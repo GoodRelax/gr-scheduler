@@ -1311,6 +1311,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `STARTUP_TEMPLATE_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#STARTUP_TEMPLATE_ELEMENT_ID` | -- | const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId |
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OpeningFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked: (asked:... |
 | `WORKING_TIMES_UNLIKE_DAY_REASON` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#WORKING_TIMES_UNLIKE_DAY_REASON` | -- | const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89' |
+| `DrawnPicture` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#DrawnPicture` | -- | interface DrawnPicture |
+| `isSameLayoutInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameLayoutInputs` | -- | function isSameLayoutInputs(a: PictureInputs, b: PictureInputs): boolean |
+| `isSamePictureInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSamePictureInputs` | -- | function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean |
+| `isSameRecord` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameRecord` | -- | function isSameRecord( a: object, b: object, isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is, |
+| `isSameScreenRegions` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameScreenRegions` | -- | function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean |
+| `PictureInputs` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#PictureInputs` | -- | interface PictureInputs |
 | `askTimeShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askTimeShift` | -- | function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, minutes: number): void |
 | `askWholeScheduleShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askWholeScheduleShift` | -- | function askWholeScheduleShift( hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, newStartDay: string, ): void |
 | `baseChangeCommandsOf` | file only | function | `src/framework/single-html-shell/field-entry.ts#baseChangeCommandsOf` | -- | function baseChangeCommandsOf( draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandOf>[2] }, document: Document, )... |
@@ -1336,12 +1342,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `noticeTimersOf` | file only | function | `src/framework/single-html-shell/frame-clock-wakes.ts#noticeTimersOf` | -- | function noticeTimersOf(hands: Pick<FrameLoopHands, 'readEnvironment' \| 'sendToSession' \| 'ask'>) |
 | `repeatTimesOfHeldEntry` | file only | function | `src/framework/single-html-shell/frame-clock-wakes.ts#repeatTimesOfHeldEntry` | -- | function repeatTimesOfHeldEntry(): RepeatTimes |
 | `AgentApiSeams` | file only | type | `src/framework/single-html-shell/frame-loop.ts#AgentApiSeams` | -- | type AgentApiSeams = Omit<AgentApiWiring, 'writerName' \| 'schemaVersion'> |
+| `AgentApiWiring` | file only | type | `src/framework/single-html-shell/frame-loop.ts#AgentApiWiring` | -- | type AgentApiWiring = Parameters<typeof installAgentApi>[0] |
 | `CONFIRMATION_MANNER` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#CONFIRMATION_MANNER` | -- | const CONFIRMATION_MANNER = 'NT-7' |
 | `ConfirmationQuestion` | file only | type | `src/framework/single-html-shell/outcome-notices-and-questions.ts#ConfirmationQuestion` | -- | type ConfirmationQuestion = FileFlowQuestion['question'] |
+| `DelayDiagnosticsDrawing` | file only | type | `src/framework/single-html-shell/frame-loop.ts#DelayDiagnosticsDrawing` | -- | type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]> |
 | `discardQuestionOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#discardQuestionOf` | -- | function discardQuestionOf(discarded: Document): FileFlowQuestion |
 | `dualCursorFollowingIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#dualCursorFollowingIn` | -- | function dualCursorFollowingIn(session: ScreenSession): DualCursorSide \| null |
 | `EDITED_BY_SCREEN` | file only | const | `src/framework/single-html-shell/frame-loop.ts#EDITED_BY_SCREEN` | -- | const EDITED_BY_SCREEN = 'user' |
 | `FIELD_FOCUS_WITHDRAWING_KEYS` | file only | const | `src/framework/single-html-shell/frame-loop.ts#FIELD_FOCUS_WITHDRAWING_KEYS` | -- | const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([ESCAPE_KEY, 'Tab']) |
+| `FixLogSource` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FixLogSource` | -- | interface FixLogSource |
 | `FOCUS_ON_DOCUMENT_BODY` | file only | const | `src/framework/single-html-shell/interaction-record.ts#FOCUS_ON_DOCUMENT_BODY` | -- | const FOCUS_ON_DOCUMENT_BODY = 'body' |
 | `FrameEnvironment` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameEnvironment` | -- | interface FrameEnvironment |
 | `FrameLoop` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameLoop` | -- | interface FrameLoop |
@@ -1351,12 +1360,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `FullScreenHost` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FullScreenHost` | -- | interface FullScreenHost |
 | `HandedImport` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#HandedImport` | -- | interface HandedImport |
 | `HEIGHT_CEILING_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#HEIGHT_CEILING_REASON` | -- | const HEIGHT_CEILING_REASON: NoticeReason = 'RS-43' |
+| `HeldDelayDiagnostics` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#HeldDelayDiagnostics` | -- | interface HeldDelayDiagnostics |
 | `HeldDocumentCall` | file only | type | `src/framework/single-html-shell/frame-loop.ts#HeldDocumentCall` | -- | type HeldDocumentCall = Extract<ReplacementCall, { readonly row: 'RD-6' }> |
 | `HISTORY_LIMITS` | file only | const | `src/framework/single-html-shell/frame-loop.ts#HISTORY_LIMITS` | -- | const HISTORY_LIMITS: HistoryLimits = |
 | `isQuestionAskedIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isQuestionAskedIn` | -- | function isQuestionAskedIn(session: ScreenSession): boolean |
 | `isSameEnvironment` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSameEnvironment` | -- | function isSameEnvironment(one: FrameEnvironment, other: FrameEnvironment): boolean |
-| `isSameRecord` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSameRecord` | -- | function isSameRecord( a: object, b: object, isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is, |
-| `isSameScreenRegions` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSameScreenRegions` | -- | function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean |
 | `isSizeSettled` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSizeSettled` | -- | function isSizeSettled(env: FrameEnvironment): boolean |
 | `MergeCandidateLine` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeCandidateLine` | -- | type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number] |
 | `MergeChoices` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeChoices` | -- | type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']> |
@@ -1370,14 +1378,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `openSurfaceNameIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#openSurfaceNameIn` | -- | function openSurfaceNameIn(session: ScreenSession): string \| null |
 | `paletteCornerInWindow` | file only | function | `src/framework/single-html-shell/frame-loop.ts#paletteCornerInWindow` | -- | function paletteCornerInWindow( corner: { readonly x: number; readonly y: number }, bandSize: { readonly width: number; readonly height: number }, windowSize... |
 | `panelShowingIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#panelShowingIn` | -- | function panelShowingIn(session: ScreenSession): PanelShowing |
+| `placeWithTop` | file only | function | `src/framework/single-html-shell/frame-loop.ts#placeWithTop` | -- | function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
 | `PointerFacing` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerFacing` | -- | type PointerFacing = 'start' \| 'end' |
 | `pointerImageOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerImageOf` | -- | function pointerImageOf( row: PointerRow, facing: PointerFacing = 'start', |
 | `PointerRow` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerRow` | -- | type PointerRow = \| 'PK-1' \| 'PK-3' \| 'PK-4' \| 'PK-5' \| 'PK-7' \| 'PK-8' \| 'PK-9' \| 'PK-10' \| 'PK-11' \| 'PK-12' \| 'PK-13' |
 | `pointerRowOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerRowOf` | -- | function pointerRowOf(hit: Grabbed \| null, isArmed: boolean): PointerRow \| null |
 | `PointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerShape` | -- | type PointerShape = \| 'default' \| 'copy' \| 'grabbing' \| 'grab' \| 'pointer' \| 'col-resize' \| 'move' \| 'ew-resize' \| 'ns-resize' \| 'nwse-resize' \| 'nesw-resize' |
+| `proposalsNotIssuedSinceRun` | file only | function | `src/framework/single-html-shell/frame-loop.ts#proposalsNotIssuedSinceRun` | -- | function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): read... |
+| `REPORT_RESTORE_ENTRY` | file only | const | `src/framework/single-html-shell/frame-loop.ts#REPORT_RESTORE_ENTRY` | -- | const REPORT_RESTORE_ENTRY: IconId = 'IC-131' |
 | `ScreenViewReadingsTaken` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#ScreenViewReadingsTaken` | -- | interface ScreenViewReadingsTaken |
 | `ScreenWiring` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#ScreenWiring` | -- | interface ScreenWiring |
 | `SEAM_ABSENT_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#SEAM_ABSENT_REASON` | -- | const SEAM_ABSENT_REASON: NoticeReason = 'RS-3' |
+| `SEARCH_FILTER_ENTRY` | file only | const | `src/framework/single-html-shell/frame-loop.ts#SEARCH_FILTER_ENTRY` | -- | const SEARCH_FILTER_ENTRY: IconId = 'IC-122' |
 | `selectedObjectsIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#selectedObjectsIn` | -- | function selectedObjectsIn(session: ScreenSession): Selection |
 | `ShowPointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#ShowPointerShape` | -- | type ShowPointerShape = (shape: PointerShape \| null) => void |
 | `STACK_SAFETY_CAP_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#STACK_SAFETY_CAP_REASON` | -- | const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24' |
@@ -1387,6 +1399,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `UnstoredZoom` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | interface UnstoredZoom |
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
 | `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
+| `writeScrollPlace` | file only | function | `src/framework/single-html-shell/frame-loop.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void |
 | `HeldPressPreviewHands` | file only | type | `src/framework/single-html-shell/held-press-preview.ts#HeldPressPreviewHands` | -- | type HeldPressPreviewHands = Pick<FrameLoopHands, 'readSession' \| 'readHeld' \| 'readValues' \| 'settingsLimitsOf'> |
 | `heldPropertyPanelWidthOf` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#heldPropertyPanelWidthOf` | -- | function heldPropertyPanelWidthOf( press: PointerPress \| null, at: Point \| null, context: InputContext, ): number \| null |
 | `isLeavingTaskGroupArea` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#isLeavingTaskGroupArea` | -- | function isLeavingTaskGroupArea(propertyPanelWidth: number, regions: ScreenRegions): boolean |
@@ -1426,6 +1439,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PointerShapeHands` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerShapeHands` | -- | type PointerShapeHands = Pick<FrameLoopHands, 'readPressed' \| 'readSession'> |
 | `PressedPointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PressedPointerShape` | -- | type PressedPointerShape = ReturnType<typeof pressedPointerShapeOf> |
 | `pressedPointerShapeOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pressedPointerShapeOf` | -- | function pressedPointerShapeOf(hands: PointerShapeHands) |
+| `windowGrabPointerOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#windowGrabPointerOf` | -- | function windowGrabPointerOf(on: ScreenPart \| null): PointerShape \| null |
 | `answerTableWindowEntry` | file only | function | `src/framework/single-html-shell/resource-list-window.ts#answerTableWindowEntry` | -- | function answerTableWindowEntry( pressed: TableWindowEntryPressed, windows: HeldResourceList, shownTasks: Pick<ShownTasksHold, 'turnOffEveryFilter' \| 'views'... |
 | `RESOURCE_LIST_SURFACE` | file only | const | `src/framework/single-html-shell/resource-list-window.ts#RESOURCE_LIST_SURFACE` | -- | const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49'] |
 | `ResourceListWindow` | file only | type | `src/framework/single-html-shell/resource-list-window.ts#ResourceListWindow` | -- | type ResourceListWindow = TableWindowState |
@@ -1448,6 +1462,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `questionIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#questionIn` | -- | function questionIn(session: ScreenSession): FileFlowQuestion \| null |
 | `raisedNoticesOf` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#raisedNoticesOf` | -- | function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[] |
 | `screenLanguageIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#screenLanguageIn` | -- | function screenLanguageIn(session: ScreenSession): DisplayLanguage |
+| `actionWithJumpViews` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#actionWithJumpViews` | -- | function actionWithJumpViews( translated: ReturnType<typeof commandFromInput>, jumpViewWrites: (taskUid: number) => readonly DocumentCommand[], ): InputActio... |
+| `jumpToSearchHit` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#jumpToSearchHit` | -- | function jumpToSearchHit(hands: FrameLoopHands, cell: SearchJumpCell \| null, frame: FrameValues, report: ReportBeforeJump): void |
+| `landingAgentHolder` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#landingAgentHolder` | -- | function landingAgentHolder( holder: AgentApiWiring['shownTasks'], oweLanding: JumpLandingHold['owe'], readFrame: () => FrameValues \| null, ): AgentApiWiring... |
+| `owedJumpHolder` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#owedJumpHolder` | -- | function owedJumpHolder(ask: () => void): JumpLandingHold |
+| `searchJumpOnRelease` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#searchJumpOnRelease` | -- | function searchJumpOnRelease(input: HumanInput, press: PointerPress \| null, on: ScreenPart \| null): SearchJumpCell \| null |
 | `EffectRunner` | file only | type | `src/framework/single-html-shell/session-effects.ts#EffectRunner` | -- | type EffectRunner<E> = (effect: E, frame: FrameValues \| null) => void |
 | `EffectRunners` | file only | type | `src/framework/single-html-shell/session-effects.ts#EffectRunners` | -- | type EffectRunners<E extends { readonly type: string }> = |
 | `runSessionEffects` | file only | function | `src/framework/single-html-shell/session-effects.ts#runSessionEffects` | -- | function runSessionEffects( effects: readonly SessionEffect[], runners: EffectRunners<SessionEffect>, frame: FrameValues \| null, ): void |
@@ -1461,6 +1480,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TableViewsHeld` | file only | type | `src/framework/single-html-shell/shown-tasks-hold.ts#TableViewsHeld` | -- | type TableViewsHeld = { readonly [T in VisibilityTable]: TableView } |
 | `TaskGroupBandCeilingCache` | file only | type | `src/framework/single-html-shell/task-group-band-ceiling-cache.ts#TaskGroupBandCeilingCache` | -- | type TaskGroupBandCeilingCache = ReturnType<typeof taskGroupBandCeilingCacheOf> |
 | `taskGroupBandCeilingCacheOf` | file only | function | `src/framework/single-html-shell/task-group-band-ceiling-cache.ts#taskGroupBandCeilingCacheOf` | -- | function taskGroupBandCeilingCacheOf() |
+| `taskGroupGrabCarryOf` | file only | function | `src/framework/single-html-shell/task-group-grab-scroll.ts#taskGroupGrabCarryOf` | -- | function taskGroupGrabCarryOf(hands: FrameLoopHands) |
+| `heldWindowsOf` | file only | function | `src/framework/single-html-shell/tool-windows-hold.ts#heldWindowsOf` | -- | function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views' \| 'letScheduleFilterGo'>) |
+| `SEARCH_PANEL_SURFACE` | file only | const | `src/framework/single-html-shell/tool-windows-hold.ts#SEARCH_PANEL_SURFACE` | -- | const SEARCH_PANEL_SURFACE = 'Search Window' |
+| `TABLE_WINDOW_OF_SURFACE` | file only | const | `src/framework/single-html-shell/tool-windows-hold.ts#TABLE_WINDOW_OF_SURFACE` | -- | const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow \| undefined } = |
+| `WindowGrab` | file only | type | `src/framework/single-html-shell/tool-windows-hold.ts#WindowGrab` | -- | type WindowGrab = NonNullable<ScreenPart['windowGrab']> |
 | `firstRowIdOf` | file only | function | `src/framework/single-html-shell/view-place.ts#firstRowIdOf` | -- | function firstRowIdOf(held: Document): string \| null |
 | `HeldViewPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#HeldViewPlace` | -- | type HeldViewPlace = ReturnType<typeof heldViewPlaceOf> |
 | `heldViewPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#heldViewPlaceOf` | -- | function heldViewPlaceOf( hands: ViewPlaceHands, isStartedFromTemplate: boolean \| undefined, ) |
@@ -2434,4 +2458,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 932 more are exported by a file and not by its entry.
+Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 956 more are exported by a file and not by its entry.

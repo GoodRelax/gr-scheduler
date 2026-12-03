@@ -1191,6 +1191,10 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-224 | `clock-readers.ts` | 内部 | semi-pure-mutable |  | 🔧 実装済（`CR-578` の波 W1） |
 | UF-225 | `outcome-notices-and-questions.ts` | 内部 | pure |  | 🔧 実装済（`CR-578` の波 W1） |
 | UF-226 | `screen-session-queries.ts` | 内部 | pure |  | 🔧 実装済（`CR-578` の波 W1） |
+| UF-227 | `tool-windows-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
+| UF-228 | `search-hit-jump.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
+| UF-229 | `task-group-grab-scroll.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
+| UF-230 | `drawn-picture-hold.ts` | 内部 | pure |  | 🔧 実装済（`CR-578` の波 W2） |
 | UF-206 | `beneath-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-740`） |
 
 ---

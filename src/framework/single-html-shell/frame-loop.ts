@@ -13,8 +13,8 @@ import {
   type EscapeTarget,
   type WindowName,
 } from '../../entity/document-model/screen-state/screen-state'
-import { emptySelection, selectionWith, selectionWithinSchedule } from '../../entity/document-model/selection/selection'
-import type { ItemRef, Selection } from '../../entity/document-model/selection/selection'
+import { emptySelection, selectionWithinSchedule } from '../../entity/document-model/selection/selection'
+import type { Selection } from '../../entity/document-model/selection/selection'
 import {
   emptyHistory,
   NOT_STORED_LIMITS,
@@ -44,15 +44,12 @@ import {
   drawnTipLanePercentsOf,
   geometryFromLayout,
   type ScheduleGeometry,
-  type ParentTaskFamilies,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   fixedFitSpanOf,
   groupDepthLimit,
-  hasRoomBelowPinsIn,
   layoutFromSchedule,
   shownSpanOf,
-  taskPlacement,
   type ScheduleLayout,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
@@ -78,9 +75,6 @@ import {
   type WriteMoment,
 } from '../../use-case/apply-document-change/apply-document-change'
 import {
-  searchJumpReachOf,
-  searchJumpWrites,
-  searchJumpCommands,
   listsOf,
   settingsOf,
   NOT_STORED_ZOOM_BOUNDS,
@@ -91,9 +85,7 @@ import {
   advanceScreenSession,
   calendarCommandOf,
   emptyScreenSession,
-  emptySearchPanelSession,
   tableViewOf,
-  isWindowStandingIn,
   type FileFlowImportAnswer,
   type FileFlowOpenRoute,
   type FileFlowOwedAction,
@@ -107,7 +99,6 @@ import {
   type ScreenValuesEvent,
   type SearchPanelSession,
   type TableView,
-  type VisibilityTable,
   type SessionEffect,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -146,7 +137,6 @@ import {
   screenEventFromInput,
   selectionFromInput,
   fitWrites,
-  grabScrollTopOf,
   zoomEntranceEndsOf,
   NOT_STORED_ZOOM_STEP,
   type HumanInput,
@@ -160,31 +150,14 @@ import {
   horizontalWholeOf,
   nextSearchPanelTextSizeStep,
   rulerWeekdayWords,
-  searchPanelAfterFilterChange,
   searchPanelAfterFilterEntry,
-  searchPanelWithColumnWidth,
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportWithInput,
   delayDiagnosticsReportShowingRow,
-  delayDiagnosticsReportWithColumnWidth,
-  delayDiagnosticsReportWithFilterClosed,
-  resourceListAfterFilterChange,
   resourceListListedUidsOf,
-  resourceListWithColumnWidth,
-  resourceListWithFilterClosed,
-  OPENED_RESOURCE_LIST,
   HOLIDAY_SETTINGS_SURFACE,
   holidaySettingsAfterEntry,
   type HolidaySettingsWindowState,
   type DelayDiagnosticsReportWindow,
-  type TableWindowState,
   drawnTaskGroupBoxesOf,
-  windowBoxAfterGrab,
-  windowPlaceOf,
-  DEFAULT_WINDOW_PLACE,
-  type WindowPlace,
-  type WindowShown,
-  searchPanelWithFilterClosed,
   searchPanelWithFilterOpened,
   searchPanelWithTableViewsCleared,
   screenViewFromRegions,
@@ -208,7 +181,7 @@ import {
   imageToJsonSchemaFile,
   converterAddress,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { jumpLandingRingOf, marqueeOverlaySvg, svgFromSchedule, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
+import { marqueeOverlaySvg, svgFromSchedule, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import {
   writeClipboard,
   type Clipboard,
@@ -222,22 +195,17 @@ import {
   writeBrowserStored,
 } from './browser-stored-values'
 import {
-  pointerImageOf,
   pressedPointerShapeOf,
+  windowGrabPointerOf,
   type Grabbed,
-  type PointerRow,
-  type PointerShape,
   type ShowPointerShape,
 } from './pointer-shape'
 import { copyForPaste, landCopyDrag, pasteWhatWasCopied } from './copy-and-paste'
 import {
   DELAY_DIAGNOSTICS_REPORT_SURFACE,
   answerDelayDiagnosticsReportEntry,
-  delayFixTablesKeeper,
   type DelayFixTables,
   type DelayFixTelling,
-  jumpLandingOf,
-  withoutDelayFixes,
 } from './delay-diagnostics-report-window'
 import {
   answerOpenChoice,
@@ -279,11 +247,9 @@ import {
 } from './held-press-preview'
 import { beneathPictureHoldOf } from './beneath-picture-hold'
 import { parentTaskHoldOf } from './parent-task-hold'
-import { shownTasksHoldOf, type ShownTasksHold, type TableViewChanges, type TableViewsHeld } from './shown-tasks-hold'
+import { shownTasksHoldOf } from './shown-tasks-hold'
 import {
-  RESOURCE_LIST_SURFACE,
   answerTableWindowEntry,
-  tableWindowReopened,
   type ResourceListWindow,
 } from './resource-list-window'
 import { interactionRecorderOf, recordFrame, recordHappening, recordLine } from './interaction-record'
@@ -291,7 +257,7 @@ import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import { runSessionEffects, type EffectRunners } from './session-effects'
 import { firstRowIdOf, heldViewPlaceOf, scrollPlaceOf, type ScrollPlace } from './view-place'
 import { answerWatermarkUnlock, matchWatermarkUnlock } from './watermark-unlock'
-import { readInstantOfWrite, readLocalMoment, readMonotonicMs, readSystemStandardTimeZone, readToday } from './clock-readers'
+import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone, readToday } from './clock-readers'
 import {
   AGENT_OPEN_FILE_ASKED,
   BROWSER_STORAGE_REFUSED_REASON,
@@ -335,6 +301,17 @@ import {
   selectedObjectsIn,
   standingNoticesIn,
 } from './screen-session-queries'
+import { SEARCH_PANEL_SURFACE, TABLE_WINDOW_OF_SURFACE, heldWindowsOf } from './tool-windows-hold'
+import { actionWithJumpViews, jumpToSearchHit, landingAgentHolder, owedJumpHolder, searchJumpOnRelease } from './search-hit-jump'
+import { taskGroupGrabCarryOf } from './task-group-grab-scroll'
+import {
+  isSameLayoutInputs,
+  isSamePictureInputs,
+  isSameRecord,
+  isSameScreenRegions,
+  type DrawnPicture,
+  type PictureInputs,
+} from './drawn-picture-hold'
 
 export { isStartupAgentApiEnabled, startupDisplayLanguage, startupThemePreference } from './browser-stored-values'
 export { pointerImageOf, pointerRowOf } from './pointer-shape'
@@ -375,6 +352,7 @@ export {
   selectedObjectsIn,
   standingNoticesIn,
 } from './screen-session-queries'
+export { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 
 export interface FrameEnvironment {
   readonly width: number
@@ -410,7 +388,7 @@ function zoomContextOf(frame: FrameValues): Pick<InputContext, 'isPictureAtStore
   return frame.shownDepth === undefined ? { isPictureAtStoredZoom } : { isPictureAtStoredZoom, shownDepth: frame.shownDepth }
 }
 
-type AgentApiWiring = Parameters<typeof installAgentApi>[0]
+export type AgentApiWiring = Parameters<typeof installAgentApi>[0]
 
 export interface HandedImport {
   readonly incoming: Document
@@ -519,8 +497,6 @@ export interface FrameLoopHands {
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
 
-const MS_PER_SECOND = 1000
-
 export const HISTORY_LIMITS: HistoryLimits = {
   maxSteps: NOT_STORED_LIMITS['S-94'],
   // Trap: S-95 is in megabytes; read as bytes, every write collapses the history to one step.
@@ -556,9 +532,7 @@ const CLOSE_SURFACE_ENTRY: IconId = 'IC-52'
 
 const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
 
-const SEARCH_PANEL_SURFACE = 'Search Window'
-
-const REPORT_RESTORE_ENTRY: IconId = 'IC-131'
+export const REPORT_RESTORE_ENTRY: IconId = 'IC-131'
 
 const HELP_MODAL_SURFACE = 'Help Window'
 
@@ -569,16 +543,16 @@ const SEARCH_FIELD_ROWS: ReadonlySet<string> = new Set([SEARCH_WORD_ROW, 'SV-7']
 const SEARCH_TASKS_ENTRY: IconId = 'IC-118'
 const SEARCH_COMMENT_BOXES_ENTRY: IconId = 'IC-119'
 const SEARCH_TEXT_SIZE_ENTRY: IconId = 'IC-127'
-const SEARCH_FILTER_ENTRY: IconId = 'IC-122'
+export const SEARCH_FILTER_ENTRY: IconId = 'IC-122'
 const SEARCH_CLEAR_ENTRY: IconId = 'IC-153'
 
 const DELAY_DIAGNOSTICS_ENTRY: IconId = 'IC-107'
 const RE_DIAGNOSE_ENTRY: IconId = 'IC-168'
 const PROGRESS_MARKER_ENTRY: IconId = 'IC-40'
 
-type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]>
+export type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]>
 
-interface HeldDelayDiagnostics {
+export interface HeldDelayDiagnostics {
   readonly of: Document
   readonly report: DelayDiagnosticsReport
   readonly drawing: DelayDiagnosticsDrawing
@@ -612,84 +586,12 @@ type DelayFixSubjectKey = Pick<FixLogRow, 'fixRow' | 'findingRow' | 'taskUid' | 
 
 // Spec: RW-16, FR-130, FR-155
 /** @purity pure */
-function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): readonly R[] {
+export function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): readonly R[] {
   const issued = log.filter((one) => !logAtRun.has(one))
   if (issued.length === 0) return proposals
   const isIssued = (row: R): boolean =>
     issued.some((one) => one.fixRow === row.fixRow && one.findingRow === row.findingRow && one.taskUid === row.taskUid && one.column === row.column)
   return proposals.filter((row) => !isIssued(row))
-}
-
-type GeometryArguments = Parameters<typeof geometryFromLayout>
-
-interface PictureInputs {
-  readonly schedule: GeometryArguments[0]
-  readonly settings: DocumentSettings
-  readonly regions: ScreenRegions
-  readonly taskGroupControlsHeightPx: number | undefined
-  readonly selection: Selection
-  readonly dualCursor: GeometryArguments[5]
-  readonly delayDiagnostics: DelayDiagnosticsDrawing | undefined
-  readonly parentTaskFamilies: ParentTaskFamilies | null
-  readonly shownTaskUids: ReadonlySet<number> | null
-}
-
-interface DrawnPicture {
-  readonly inputs: PictureInputs
-  readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
-}
-
-/** @purity pure */
-export function isSameRecord(
-  a: object,
-  b: object,
-  isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is,
-): boolean {
-  if (a === b) return true
-  const right = b as Readonly<Record<string, unknown>>
-  const fields = Object.entries(a)
-  if (fields.length !== Object.keys(right).length) return false
-  return fields.every(([key, value]) => Object.hasOwn(right, key) && isSame(value, right[key], key))
-}
-
-/** @purity pure */
-export function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean {
-  return isSameRecord(a, b, (x, y) => isSameRecord(x as object, y as object))
-}
-
-// Spec: FR-046, GR-16
-// Why: a Status Line drag writes only statusDate, which no layout reads; a new layout re-asks the zoom ends.
-/** @purity pure */
-function isSameScheduleApartFromStatusDate(a: Document['scheduleData'], b: Document['scheduleData']): boolean {
-  return isSameRecord(a, b, (x, y, key) =>
-    key === 'project'
-      ? isSameRecord(x as object, y as object, (p, q, field) => field === 'statusDate' || Object.is(p, q))
-      : Object.is(x, y))
-}
-
-// Trap: the settings and the regions are new objects on every frame; compared by identity, nothing is ever held.
-/** @purity pure */
-function isSameLayoutInputs(a: PictureInputs, b: PictureInputs): boolean {
-  return (
-    a.shownTaskUids === b.shownTaskUids &&
-    a.taskGroupControlsHeightPx === b.taskGroupControlsHeightPx &&
-    isSameScheduleApartFromStatusDate(a.schedule, b.schedule) &&
-    isSameRecord(a.settings, b.settings) &&
-    isSameScreenRegions(a.regions, b.regions)
-  )
-}
-
-/** @purity pure */
-function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean {
-  return (
-    a.schedule === b.schedule &&
-    a.selection === b.selection &&
-    a.dualCursor === b.dualCursor &&
-    a.delayDiagnostics === b.delayDiagnostics &&
-    a.parentTaskFamilies === b.parentTaskFamilies &&
-    isSameLayoutInputs(a, b)
-  )
 }
 
 // Why: the same objects come back while no input moved, so the pointer walk held per drawn geometry is not rebuilt.
@@ -774,12 +676,6 @@ function stackSafetyCapToldAfter(told: string | null, layout: ScheduleLayout): {
   if (capStop === null) return { told: null, isNew: false }
   return { told: capStop.taskGroupId, isNew: told !== capStop.taskGroupId }
 }
-
-const SEARCH_HIT_JUMPED: ScreenValuesEvent = { type: 'searchHitJumped' }
-
-const PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON: NoticeReason = 'RS-66'
-
-type SearchJumpCell = NonNullable<ScreenPart['searchJumpTarget']>
 
 const ESCAPE_SURFACE: ScreenValuesEvent = { type: 'escapePressed', rung: 'surface' }
 const ESCAPE_PROPERTIES_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung: 'propertiesPanel' }
@@ -1471,370 +1367,6 @@ function isWindowGrabPress(input: HumanInput, surface: ScreenSurface | undefined
   return surface.readScreenPartAt(input.x, input.y)?.windowGrab !== undefined
 }
 
-// Spec: SJ-1, IN-1
-/** @purity pure */
-function searchJumpOnRelease(input: HumanInput, press: PointerPress | null, on: ScreenPart | null): SearchJumpCell | null {
-  if (input.kind !== 'pointer' || input.phase !== 'up' || press?.on == null) return null
-  const pressedCell = press.on.searchJumpTarget ?? null
-  const releasedCell = on?.searchJumpTarget ?? null
-  if (pressedCell === null || releasedCell === null || press.on.windowGrab !== undefined) return null
-  const isSameCell =
-    pressedCell.kind === 'task'
-      ? releasedCell.kind === 'task' && releasedCell.taskUid === pressedCell.taskUid
-      : releasedCell.kind === 'commentBox' && releasedCell.commentBoxId === pressedCell.commentBoxId
-  return isSameCell ? releasedCell : null
-}
-
-// Spec: SJ-2, SJ-4
-/** @purity pure */
-function searchHitOf(schedule: Document['scheduleData'], cell: SearchJumpCell): { readonly item: ItemRef; readonly taskGroupId: string | null } {
-  const lists = listsOf(schedule)
-  if (cell.kind === 'task') {
-    const task = lists.tasks.find((one) => one.uid === cell.taskUid)
-    return { item: { kind: 'task', uid: cell.taskUid }, taskGroupId: task?.grs.taskGroupId ?? null }
-  }
-  const target = lists.commentBoxes.find((one) => one.id === cell.commentBoxId)?.leaderTarget
-  return { item: { kind: 'commentBox', id: cell.commentBoxId }, taskGroupId: target?.type === 'freePoint' ? target.taskGroupId : null }
-}
-
-type WindowGrab = NonNullable<ScreenPart['windowGrab']>
-
-const WINDOW_GRAB_POINTERS: { readonly [R in Exclude<WindowGrab['region'], 'titleBand'>]: PointerRow } = {
-  left: 'PK-12',
-  right: 'PK-12',
-  top: 'PK-13',
-  bottom: 'PK-13',
-  topLeft: 'PK-14',
-  bottomRight: 'PK-14',
-  topRight: 'PK-15',
-  bottomLeft: 'PK-15',
-  columnBorder: 'PK-10',
-}
-
-// Spec: IMPS-1634, IMPS-1638
-// Why: the title band keeps the host's pointer (CR-621 decision 11); an edge or a border names its row.
-/** @purity pure */
-function windowGrabPointerOf(on: ScreenPart | null): PointerShape | null {
-  const region = on?.windowGrab?.region
-  return region === undefined || region === 'titleBand' ? null : pointerImageOf(WINDOW_GRAB_POINTERS[region])
-}
-
-// Why: only the search panel and the help have a display machine; the report and resource list windows have none (RW-1, RO-1).
-/** @purity pure */
-function windowDisplayKeyOf(window: WindowName): Parameters<typeof isWindowStandingIn>[1] | null {
-  if (window === 'searchPanel') return 'searchPanelDisplayState'
-  return window === 'helpModal' ? 'helpDisplayState' : null
-}
-
-/** @purity pure */
-function windowShownIn(session: ScreenSession, window: WindowName): WindowShown | null {
-  const display = windowDisplayKeyOf(window)
-  const shown = display === null ? null : session.screen[display]
-  return shown === null || shown.kind === 'hidden' ? null : shown.child.kind
-}
-
-// Spec: WB-8, WB-9, GR-24, GR-25, GR-28, SV-18
-// Why: a maximized window neither moves nor resizes, and a minimized one only moves; its restore box moves with it.
-/** @purity pure */
-function grabbedWindowBox(grab: WindowGrab, shown: WindowShown | null, travel: { readonly dx: number; readonly dy: number }): ScreenRect | null {
-  if (grab.region === 'columnBorder' || shown === null || shown === 'maximized') return null
-  if (grab.region !== 'titleBand' && shown !== 'normal') return null
-  return windowBoxAfterGrab(grab.region, grab.windowBox, travel, grab.range, grab.floor)
-}
-
-// Why: the windows that share the layer UZ-6: the three table windows by their tables, and Holiday Settings (WC-11).
-type ToolWindow = VisibilityTable | 'holidaySettings'
-
-const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow | undefined } = {
-  [SEARCH_PANEL_SURFACE]: 'searchWindow',
-  [DELAY_DIAGNOSTICS_REPORT_SURFACE]: 'delayDiagnosisReportWindow',
-  [RESOURCE_LIST_SURFACE]: 'resourceListWindow',
-  [HOLIDAY_SETTINGS_SURFACE]: 'holidaySettings',
-}
-
-interface WindowPlaces {
-  readonly searchPanel: SearchPanelSession
-  readonly helpModal: WindowPlace
-  readonly delayDiagnosisReport: DelayDiagnosticsReportWindow | null
-  readonly resourceList: ResourceListWindow | null
-  readonly holidaySettings: HolidaySettingsWindowState | null
-  readonly closedReport: DelayDiagnosticsReportWindow | null
-  readonly closedResourceList: ResourceListWindow | null
-  readonly closedHolidaySettings: HolidaySettingsWindowState | null
-  readonly closeOnlyTitledSurface: { readonly x: number; readonly y: number } | null
-  readonly tableWindowsBackToFront: readonly ToolWindow[]
-}
-
-const STARTING_WINDOW_PLACES: WindowPlaces = {
-  searchPanel: emptySearchPanelSession,
-  helpModal: DEFAULT_WINDOW_PLACE,
-  delayDiagnosisReport: null,
-  resourceList: null,
-  holidaySettings: null,
-  closedReport: null,
-  closedResourceList: null,
-  closedHolidaySettings: null,
-  closeOnlyTitledSurface: null,
-  tableWindowsBackToFront: ['searchWindow', 'resourceListWindow', 'delayDiagnosisReportWindow', 'holidaySettings'],
-}
-
-type ResourceListInput = ReturnType<NonNullable<ScreenWiring['readResourceListInput']>>
-
-// Spec: RO-1, RW-1, WB-6, WB-11
-// Why: a closed window is remembered for its reopening; the window opened or raised goes in front.
-/** @purity pure */
-function withTableWindows(
-  held: WindowPlaces,
-  report: DelayDiagnosticsReportWindow | null,
-  resourceList: ResourceListWindow | null,
-): WindowPlaces {
-  const before = held.delayDiagnosisReport
-  const list = held.resourceList
-  const placed = {
-    ...held,
-    delayDiagnosisReport: report,
-    resourceList,
-    closedReport: report === null && before !== null ? before : held.closedReport,
-    closedResourceList: resourceList === null && list !== null ? list : held.closedResourceList,
-  }
-  if (resourceList?.isInFront === true && list?.isInFront !== true) return withTableWindowRaised(placed, 'resourceListWindow')
-  if (report?.isInFront === true && before?.isInFront !== true) return withTableWindowRaised(placed, 'delayDiagnosisReportWindow')
-  return placed
-}
-
-// Spec: IMPS-726, WC-11, WB-6, WB-11
-// Why: a closed window is remembered for its reopening (WB-6); the window opened or raised goes in front.
-/** @purity pure */
-function withHolidaySettings(held: WindowPlaces, holidaySettings: HolidaySettingsWindowState | null): WindowPlaces {
-  const before = held.holidaySettings
-  const closedHolidaySettings = holidaySettings === null && before !== null ? before : held.closedHolidaySettings
-  const placed = { ...held, holidaySettings, closedHolidaySettings }
-  return holidaySettings?.isInFront === true && before?.isInFront !== true ? withTableWindowRaised(placed, 'holidaySettings') : placed
-}
-
-/** @purity pure */
-function withFrontFlag<W extends Pick<TableWindowState, 'isInFront'>>(window: W | null, isInFront: boolean): W | null {
-  return window === null || window.isInFront === isInFront ? window : { ...window, isInFront }
-}
-
-/** @purity pure */
-function withFrontTableWindow(held: WindowPlaces, front: ToolWindow | null): WindowPlaces {
-  const delayDiagnosticsReport = withFrontFlag(held.delayDiagnosisReport, front === 'delayDiagnosisReportWindow')
-  const resourceList = withFrontFlag(held.resourceList, front === 'resourceListWindow')
-  const holidaySettings = withFrontFlag(held.holidaySettings, front === 'holidaySettings')
-  const isKept = delayDiagnosticsReport === held.delayDiagnosisReport && resourceList === held.resourceList && holidaySettings === held.holidaySettings
-  return isKept ? held : { ...held, delayDiagnosisReport: delayDiagnosticsReport, resourceList, holidaySettings }
-}
-
-// Spec: WB-11, UZ-6
-// Why: the search panel carries no flag; it is in front when none of the other windows is.
-/** @purity pure */
-function withTableWindowRaised(held: WindowPlaces, raised: ToolWindow): WindowPlaces {
-  const order = held.tableWindowsBackToFront
-  const raisedOrder = order[order.length - 1] === raised ? order : [...order.filter((one) => one !== raised), raised]
-  const flagged = withFrontTableWindow(held, raised)
-  return raisedOrder === order ? flagged : { ...flagged, tableWindowsBackToFront: raisedOrder }
-}
-
-// Spec: WB-11, UZ-6, RW-5, RO-6
-// Why: a front window closed leaves its flag to the one raised before it, which Esc then closes first (RG-16).
-/** @purity pure */
-function withFrontTableWindowSettled(held: WindowPlaces, isSearchPanelShownBefore: boolean, isSearchPanelShown: boolean): WindowPlaces {
-  const opened = isSearchPanelShown && !isSearchPanelShownBefore ? withTableWindowRaised(held, 'searchWindow') : held
-  const isOut: { readonly [W in ToolWindow]: boolean } = {
-    searchWindow: isSearchPanelShown,
-    delayDiagnosisReportWindow: opened.delayDiagnosisReport !== null,
-    resourceListWindow: opened.resourceList !== null,
-    holidaySettings: opened.holidaySettings !== null,
-  }
-  const front = [...opened.tableWindowsBackToFront].reverse().find((one) => isOut[one]) ?? null
-  return withFrontTableWindow(opened, front)
-}
-
-// Spec: WB-11, SV-7, IN-1
-// Why: raised before the places are kept, so an interrupted grab still leaves the pressed window in front.
-/** @purity pure */
-function windowPlacesAtPress(
-  session: ScreenSession,
-  held: WindowPlaces,
-  on: ScreenPart | null,
-  views: TableViewsHeld,
-): { readonly held: WindowPlaces; readonly atPress: WindowPlaces | null } {
-  const pressed = on === null ? undefined : TABLE_WINDOW_OF_SURFACE[on.part]
-  const raised = pressed === undefined ? held : withTableWindowRaised(held, pressed)
-  const closed = windowPlacesAfterOutsidePress(session, raised, on, views)
-  return { held: closed, atPress: on?.windowGrab === undefined ? null : closed }
-}
-
-type ReportInput = ReturnType<NonNullable<ScreenWiring['readDelayDiagnosticsReportInput']>>
-
-// Spec: WB-8, WB-9, GR-24, GR-25
-/** @purity pure */
-function windowPlacesAfterGrab(held: WindowPlaces, grab: WindowGrab, box: ScreenRect): WindowPlaces {
-  const place = windowPlaceOf(box)
-  const report = held.delayDiagnosisReport
-  const list = held.resourceList
-  if (grab.window === 'closeOnlyTitledSurface') return { ...held, closeOnlyTitledSurface: { x: box.x, y: box.y } }
-  if (grab.window === 'searchPanel') return { ...held, searchPanel: { ...held.searchPanel, ...place } }
-  if (grab.window === 'resourceList') return list === null ? held : { ...held, resourceList: { ...list, panel: { ...list.panel, ...place } } }
-  if (grab.window === 'holidaySettings') return held.holidaySettings === null ? held : { ...held, holidaySettings: { ...held.holidaySettings, place } }
-  if (grab.window !== 'delayDiagnosisReport') return { ...held, [grab.window]: place }
-  return report === null ? held : { ...held, delayDiagnosisReport: { ...report, panel: { ...report.panel, ...place } } }
-}
-
-// Spec: SV-18, RW-9, GR-28
-/** @purity pure */
-function windowPlacesAfterColumnDrag(held: WindowPlaces, grab: Extract<WindowGrab, { region: 'columnBorder' }>, dx: number): WindowPlaces {
-  const width = Math.min(Math.max(grab.widthAtPress + dx, grab.widthFloor), grab.widthCeiling)
-  const report = held.delayDiagnosisReport
-  if (grab.window === 'searchPanel') return { ...held, searchPanel: searchPanelWithColumnWidth(held.searchPanel, grab.column, width) }
-  const list = held.resourceList
-  if (grab.window === 'resourceList') return list === null ? held : { ...held, resourceList: resourceListWithColumnWidth(list, grab.column, width) }
-  if (grab.window !== 'delayDiagnosisReport' || report === null) return held
-  return { ...held, delayDiagnosisReport: delayDiagnosticsReportWithColumnWidth(report, grab.column, width) }
-}
-
-interface TypedTable<W> {
-  readonly window: W | null
-  readonly view: TableView
-}
-
-// Spec: RW-3, RW-8, SV-7, UN-20
-/** @purity pure */
-function reportWithInput(
-  window: DelayDiagnosticsReportWindow | null,
-  view: TableView,
-  input: ReportInput | undefined,
-  fixTables?: DelayFixTables,
-): TypedTable<DelayDiagnosticsReportWindow> {
-  return delayDiagnosticsReportWithInput(window, view, input, fixTables)
-}
-
-// Spec: RO-3, SV-7, RQ-1, UN-20
-/** @purity pure */
-function resourceListWithInput(window: ResourceListWindow | null, view: TableView, input: ResourceListInput | undefined): TypedTable<ResourceListWindow> {
-  if (window === null || input === undefined) return { window, view }
-  const typed = input.word === null ? window : { ...window, panel: { ...window.panel, word: input.word } }
-  return { window: typed, view: input.changes.reduce((held, change) => resourceListAfterFilterChange(typed, held, change), view) }
-}
-
-// Spec: SV-2, SV-7, RW-3, IF-9, UN-20
-// Why: the words stay on the screen; the Visibility and filter changes come back as views for editTableWindow (CM-112).
-/** @purity semi-pure-mutable */
-function windowPlacesAfterTyping(
-  held: WindowPlaces,
-  session: ScreenSession,
-  screen: ScreenWiring | undefined,
-  views: TableViewsHeld,
-  fixTablesOf: () => DelayFixTables | undefined = () => undefined,
-): { readonly places: WindowPlaces; readonly views: TableViewChanges } {
-  const searchPanel = searchPanelWithTypedWord(held.searchPanel, screen?.surface)
-  const reportInput = screen?.readDelayDiagnosticsReportInput?.()
-  const isHeadingPressed = reportInput?.changes.some((change) => change.kind === 'shown' && change.isHeading === true) === true
-  const report = reportWithInput(held.delayDiagnosisReport, views.delayDiagnosisReportWindow, reportInput, isHeadingPressed ? fixTablesOf() : undefined)
-  const list = resourceListWithInput(held.resourceList, views.resourceListWindow, screen?.readResourceListInput?.())
-  return {
-    places: { ...held, searchPanel, delayDiagnosisReport: report.window, resourceList: list.window },
-    views: { searchWindow: searchViewWithFilterChanges(searchPanel, views.searchWindow, session, screen), delayDiagnosisReportWindow: report.view, resourceListWindow: list.view },
-  }
-}
-
-// Spec: WB-6, RW-1, S-451, SQ-5
-/** @purity pure */
-function windowReadingsOf(held: WindowPlaces, diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'drawing'> | null, drawnTaskUids: ReadonlySet<number> | null, fixTablesOf: () => DelayFixTables | undefined) {
-  const window = held.delayDiagnosisReport
-  const report = diagnostics?.report ?? null
-  return {
-    searchPanel: held.searchPanel,
-    resourceList: held.resourceList,
-    holidaySettings: held.holidaySettings,
-    drawnTaskUids,
-    windowPlaces: { helpModal: held.helpModal, closeOnlyTitledSurface: held.closeOnlyTitledSurface },
-    delayDiagnosticsReport: window === null || report === null ? null : { window, report, fixTables: fixTablesOf() },
-    diagnosedMarkers: diagnostics?.drawing.symbolByUid,
-  }
-}
-
-// Spec: WB-6, WB-10
-/** @purity pure */
-function windowPlacesAfterClosing(held: WindowPlaces, session: ScreenSession): WindowPlaces {
-  const isHelpHidden = session.screen.helpDisplayState.kind === 'hidden'
-  const isSurfaceClosed = session.screen.openSurfaceState.kind === 'closed'
-  if (!isHelpHidden && !isSurfaceClosed) return held
-  return {
-    ...held,
-    helpModal: isHelpHidden ? DEFAULT_WINDOW_PLACE : held.helpModal,
-    closeOnlyTitledSurface: isSurfaceClosed ? null : held.closeOnlyTitledSurface,
-  }
-}
-
-/** @purity pure */
-function grabbedShown(session: ScreenSession, held: WindowPlaces, window: WindowGrab['window']): WindowShown | null {
-  if (window === 'closeOnlyTitledSurface') return 'normal'
-  if (window === 'delayDiagnosisReport') return held.delayDiagnosisReport?.shown ?? null
-  if (window === 'resourceList') return held.resourceList?.shown ?? null
-  if (window === 'holidaySettings') return held.holidaySettings?.shown ?? null
-  return windowShownIn(session, window)
-}
-
-// Spec: IN-4, SV-14, RG-16, RW-1
-/** @purity pure */
-function windowPlacesAfterEscape(session: ScreenSession, held: WindowPlaces, level: EscapeTarget | null, views: TableViewsHeld): WindowPlaces | null {
-  const report = held.delayDiagnosisReport
-  if (level === 'searchPanel') {
-    const closed = searchPanelWithFilterClosed(session, held.searchPanel, views.searchWindow)
-    return closed === null ? null : { ...held, searchPanel: closed }
-  }
-  const list = held.resourceList
-  if (level === 'resourceList' && list !== null) return withTableWindows(held, report, resourceListWithFilterClosed(list, views.resourceListWindow))
-  if (level !== 'delayDiagnosisReport' || report === null) return null
-  return withTableWindows(held, delayDiagnosticsReportWithFilterClosed(report, views.delayDiagnosisReportWindow), list)
-}
-
-// Spec: SV-7
-// Why: the open filter's own IC-122 is not outside: its press closes the filter by itself on release.
-/** @purity pure */
-function isFilterPressedOutside(on: ScreenPart | null, surface: string, open: string | null): boolean {
-  if (open === null) return false
-  if (on?.part !== surface) return true
-  return on.isInFilterMenu !== true && !(on.entry === SEARCH_FILTER_ENTRY && on.searchFilterColumn === open)
-}
-
-// Spec: SV-7, RW-1
-/** @purity pure */
-function windowPlacesAfterOutsidePress(session: ScreenSession, held: WindowPlaces, on: ScreenPart | null, views: TableViewsHeld): WindowPlaces {
-  const panel = held.searchPanel
-  const searchPanel = isFilterPressedOutside(on, SEARCH_PANEL_SURFACE, panel.filters.open)
-    ? (searchPanelWithFilterClosed(session, panel, views.searchWindow) ?? panel)
-    : panel
-  const report = held.delayDiagnosisReport
-  const isReportClosing = report !== null && isFilterPressedOutside(on, DELAY_DIAGNOSTICS_REPORT_SURFACE, report.panel.filters.open)
-  const delayDiagnosticsReport = isReportClosing ? (delayDiagnosticsReportWithFilterClosed(report, views.delayDiagnosisReportWindow) ?? report) : report
-  const list = held.resourceList
-  const isListClosing = list !== null && isFilterPressedOutside(on, RESOURCE_LIST_SURFACE, list.panel.filters.open)
-  const resourceList = isListClosing ? (resourceListWithFilterClosed(list, views.resourceListWindow) ?? list) : list
-  if (searchPanel === panel && delayDiagnosticsReport === report && resourceList === list) return held
-  return { ...held, searchPanel, delayDiagnosisReport: delayDiagnosticsReport, resourceList }
-}
-
-// Spec: TV-8, UN-20
-// Why: a window closed lets its table's Schedule Filter go as an edit, whichever entry or key closed it (TV-8).
-/** @purity pure */
-function closedTablesOf(before: WindowPlaces, after: WindowPlaces): readonly VisibilityTable[] {
-  const isReportClosed = before.delayDiagnosisReport !== null && after.delayDiagnosisReport === null
-  const isListClosed = before.resourceList !== null && after.resourceList === null
-  return [...(isReportClosed ? ['delayDiagnosisReportWindow' as const] : []), ...(isListClosed ? ['resourceListWindow' as const] : [])]
-}
-
-// Spec: TV-8, UN-20
-/** @purity non-pure */
-function closingHoldOf(read: () => WindowPlaces, write: (next: WindowPlaces) => void, letGo: (table: VisibilityTable) => void) {
-  return /** @purity non-pure */ (next: WindowPlaces): void => {
-    closedTablesOf(read(), next).forEach(letGo)
-    write(next)
-  }
-}
-
 // Spec: RW-1, S-451
 /** @purity pure */
 function isDelayDiagnosticsReportOpen(isDelayDiagnosticsShown: boolean, report: DelayDiagnosticsReportWindow | null): boolean {
@@ -1886,202 +1418,13 @@ function answerToolWindowEntry(
   return true
 }
 
-// Spec: T-335, RO-1, RW-1, TV-8, WB-6
-/** @purity non-pure */
-function tableWindowsHeldIn(read: () => WindowPlaces, write: (next: WindowPlaces) => void) {
-  const fixTables = delayFixTablesKeeper()
-  return {
-    // Spec: DX-11, DX-12, RW-16
-    /** @purity non-pure */
-    fixTablesNow(diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'fixLogAtRun'> | null, fixLog: FixLogSource): DelayFixTables | undefined {
-      const window = read().delayDiagnosisReport
-      if (diagnostics === null || window === null) return undefined
-      const log = fixLog.readDelayFixLog?.() ?? []
-      const tables = fixTables(diagnostics, window, log)
-      return { ...tables, proposals: proposalsNotIssuedSinceRun(tables.proposals, log, diagnostics.fixLogAtRun), telling: fixLog.readDelayFixTelling?.() ?? null }
-    },
-    searchPanel: (): SearchPanelSession => read().searchPanel,
-    holdSearchPanel: (panel: SearchPanelSession): void => write({ ...read(), searchPanel: panel }),
-    report: (): DelayDiagnosticsReportWindow | null => read().delayDiagnosisReport,
-    holdReport: (report: DelayDiagnosticsReportWindow | null): void => write(withTableWindows(read(), report, read().resourceList)),
-    reopenedReport: (): DelayDiagnosticsReportWindow =>
-      read().delayDiagnosisReport ?? { ...withoutDelayFixes(tableWindowReopened(null, read().closedReport, OPENED_DELAY_DIAGNOSTICS_REPORT)), markedRow: null },
-    // Spec: RW-1, RW-19, FR-130
-    // Why: the diagnosis goes on, so the fix picks and the marked row come back with the window (RW-16).
-    shownReport: (): DelayDiagnosticsReportWindow => tableWindowReopened(read().delayDiagnosisReport, read().closedReport, OPENED_DELAY_DIAGNOSTICS_REPORT),
-    /** @purity non-pure */
-    keepMarkWithin<D extends Pick<HeldDelayDiagnostics, 'reportTaskUids'>>(diagnostics: D): D {
-      const report = read().delayDiagnosisReport
-      const uid = report?.markedRow?.taskUid
-      if (report != null && uid !== undefined && !diagnostics.reportTaskUids.has(uid)) write(withTableWindows(read(), { ...report, markedRow: null }, read().resourceList))
-      return diagnostics
-    },
-    resourceList: (): ResourceListWindow | null => read().resourceList,
-    reopenedResourceList: (): ResourceListWindow => tableWindowReopened(read().resourceList, read().closedResourceList, OPENED_RESOURCE_LIST),
-    holdResourceList: (list: ResourceListWindow | null): void => write(withTableWindows(read(), read().delayDiagnosisReport, list)),
-    holidaySettings: (): HolidaySettingsWindowState | null => read().holidaySettings,
-    closedHolidaySettings: (): HolidaySettingsWindowState | null => read().closedHolidaySettings,
-    holdHolidaySettings: (window: HolidaySettingsWindowState | null): void => write(withHolidaySettings(read(), window)),
-    raiseSearchPanel: (): void => write(withTableWindowRaised(read(), 'searchWindow')),
-  }
-}
-
-type GrabScroll = Extract<InputAction, { readonly kind: 'scrollTaskGroupGrab' }>['to']
-
-type HeldGrabScroll = NonNullable<ReturnType<typeof grabScrollTopOf>>
-
-const PLAIN_MODIFIERS = { ctrl: false, shift: false, alt: false, meta: false } as const
-
-// Spec: HF-15, MK-1, WS-2
-// Why: the scroll a carry turns is a frame value until release; WS-2 refuses a write mid-gesture.
-/** @purity non-pure */
-function heldGrabScrollOf() {
-  let scroll: HeldGrabScroll | null = null
-  let scrolledFrom: Document | null = null
-  let scrolledTo: Document | null = null
-  return {
-    read: (): HeldGrabScroll | null => scroll,
-    /** @purity non-pure */
-    hold: (to: HeldGrabScroll | null): void => {
-      scroll = to
-      scrolledTo = null
-    },
-    /** @purity non-pure */
-    scrolled: (document: Document): Document => {
-      if (scroll === null) return document
-      if (scrolledFrom !== document || scrolledTo === null) {
-        scrolledFrom = document
-        scrolledTo = { ...document, documentSettings: { ...settingsOf(document), scrollPosition: placeWithTop(settingsOf(document), scroll) } }
-      }
-      return scrolledTo
-    },
-  }
-}
-
 // Spec: HF-15, HF-17, OP-10
 // Why: the left edge stays the stored one; a document with no stored place has no day, so it names none (OP-10 asks).
 /** @purity pure */
-function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' | 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace {
+export function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' | 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace {
   const place = scrollPlaceOf(stored)
   const left = place === null ? { leftEdgeDay: '', leftEdgeDayOffsetPercent: 0 } : place
   return { type: 'fixed', leftEdgeDay: left.leftEdgeDay, leftEdgeDayOffsetPercent: left.leftEdgeDayOffsetPercent, ...top }
-}
-
-// Spec: HF-15, CM-111
-// Why: an edge tick that turned nothing owes no write; writing it would mark an unchanged document as edited.
-/** @purity pure */
-function turnedGrabScrollPlace(owed: HeldGrabScroll, stored: DocumentSettings): ScrollPlace | null {
-  const place = scrollPlaceOf(stored)
-  if (owed.topEdgeTaskGroupId === place?.topEdgeTaskGroupId && owed.topEdgeTaskGroupOffsetPercent === place?.topEdgeTaskGroupOffsetPercent) return null
-  return placeWithTop(stored, owed)
-}
-
-// Spec: HF-15, S-597, S-598
-/** @purity non-pure */
-function taskGroupGrabCarryOf(hands: FrameLoopHands) {
-  const held = heldGrabScrollOf()
-  let tickedAtMs: number | null = null
-
-  /** @purity non-pure */
-  function scrollTo(to: GrabScroll): void {
-    const top = grabScrollTopOf(to)
-    if (top !== null) held.hold(top)
-    hands.ask()
-  }
-
-  // Why: turned as a plain wheel would turn it, one painted frame at a time; a host painting no frame would recurse.
-  /** @purity non-pure */
-  function edgeScroll(context: InputContext, pointer: { readonly x: number; readonly y: number }, speed: number): void {
-    const now = readMonotonicMs()
-    const since = tickedAtMs
-    tickedAtMs = speed === 0 ? null : now
-    if (speed === 0 || typeof globalThis.requestAnimationFrame !== 'function') return
-    const dy = since === null ? 0 : (speed * (now - since)) / MS_PER_SECOND
-    const turn: HumanInput = { kind: 'wheel', ...pointer, modifiers: PLAIN_MODIFIERS, notches: 0, scrollPx: { x: 0, y: dy } }
-    const turned = commandFromInput(turn, context).action
-    const top = turned?.kind === 'scrollTaskGroupGrab' ? grabScrollTopOf(turned.to) : null
-    if (top !== null) held.hold(top)
-    hands.ask()
-  }
-
-  /** @purity non-pure */
-  function readingAt(frame: FrameValues | null, pointer: { readonly x: number; readonly y: number } | null): ScreenViewReadingsTaken['taskGroupGrabbedAt'] {
-    const press = hands.readPressed()
-    const grab = hands.readSession().gesture.taskGroupGrabState
-    const isCarrying = grab.kind === 'grabbed' && grab.child.kind === 'carrying'
-    if (!isCarrying || frame === null || press === null || pointer === null) return (tickedAtMs = null)
-    const context = hands.collectInputContext(frame)
-    const follow = commandFromInput({ ...press.at, phase: 'move', x: pointer.x, y: pointer.y }, context).action
-    if (follow?.kind !== 'followTaskGroupGrab') return null
-    edgeScroll(context, pointer, follow.scrollSpeed)
-    return { taskGroupId: follow.taskGroupId, landing: follow.landing }
-  }
-
-  /** @purity non-pure */
-  function end(isInterrupted: boolean, frame: FrameValues): void {
-    const owed = held.read()
-    held.hold(null)
-    tickedAtMs = null
-    if (isInterrupted || owed === null) return
-    const place = turnedGrabScrollPlace(owed, settingsOf(hands.readHeld().document))
-    if (place !== null) writeScrollPlace(hands, place, frame)
-  }
-
-  return { scrolled: held.scrolled, scrollTo, readingAt, end }
-}
-
-// Spec: T-335, WB-6, WB-8, WB-9, SV-14, SV-18, S-419, S-451, S-455
-/** @purity non-pure */
-function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views' | 'letScheduleFilterGo'>) {
-  let held: WindowPlaces = STARTING_WINDOW_PLACES
-  let atPress: WindowPlaces | null = null
-  let isSearchPanelShownBefore = false
-  const hold = closingHoldOf(() => held, (next) => void (held = next), (table) => shownTasks().letScheduleFilterGo(table))
-  const windowsHeld = tableWindowsHeldIn(() => held, hold)
-  return {
-    ...windowsHeld,
-    /** @purity non-pure */
-    takeTypedInput(session: ScreenSession, screen: ScreenWiring | undefined, fixTablesOf?: () => DelayFixTables | undefined): TableViewChanges {
-      const typed = windowPlacesAfterTyping(held, session, screen, shownTasks().views(), fixTablesOf)
-      held = typed.places
-      return typed.views
-    },
-    /** @purity non-pure */
-    readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
-      const isSearchPanelShown = session.screen.searchPanelDisplayState.kind !== 'hidden'
-      held = withFrontTableWindowSettled(held, isSearchPanelShownBefore, isSearchPanelShown)
-      isSearchPanelShownBefore = isSearchPanelShown
-      return windowReadingsOf(held, diagnostics, drawn, () => windowsHeld.fixTablesNow(diagnostics, fixLog))
-    },
-    notePress: (session: ScreenSession, on: ScreenPart | null): void =>
-      void ({ held, atPress } = windowPlacesAtPress(session, held, on, shownTasks().views())),
-    /** @purity non-pure */
-    endPress(isInterrupted: boolean): void {
-      if (isInterrupted && atPress !== null) held = atPress
-      atPress = null
-    },
-    // Spec: IN-1, WB-6
-    /** @purity non-pure */
-    followGrab(session: ScreenSession, input: HumanInput, press: PointerPress | null): void {
-      held = windowPlacesAfterClosing(held, session)
-      const grab = press?.on?.windowGrab
-      if (input.kind !== 'pointer' || input.phase === 'down' || press == null || grab === undefined) return
-      const travel = { dx: input.x - press.at.x, dy: input.y - press.at.y }
-      if (grab.region === 'columnBorder') return void (held = windowPlacesAfterColumnDrag(held, grab, travel.dx))
-      const box = grabbedWindowBox(grab, grabbedShown(session, held, grab.window), travel)
-      if (box !== null) held = windowPlacesAfterGrab(held, grab, box)
-    },
-    // Spec: IN-4, SV-14, RG-16, WC-11
-    // Why: Holiday Settings closes here and its rung event drops the draft (holidaySettingsWindowClosed).
-    /** @purity non-pure */
-    spendEscapeRung(hands: FrameLoopHands, level: EscapeTarget | null, frame: FrameValues): void {
-      if (level === 'holidaySettings') hold(withHolidaySettings(held, null))
-      const closed = windowPlacesAfterEscape(hands.readSession(), held, level, shownTasks().views())
-      if (closed !== null) return hold(closed)
-      const rungEvent = level === null ? null : ESCAPE_RUNG_EVENTS[level]
-      if (rungEvent !== null) hands.sendToSession(rungEvent, frame)
-    },
-  }
 }
 
 // Spec: FR-134, RW-6, RW-7
@@ -2102,70 +1445,9 @@ function reportHeldOf(
   return { window, view, report: diagnostics.report, schedule: document.scheduleData, documentName, language, isTimeOfDayVisible, viewTimeZone, ...(fixTables === undefined ? {} : { fixTables }) }
 }
 
-interface FixLogSource {
+export interface FixLogSource {
   readonly readDelayFixLog?: () => readonly FixLogRow[]
   readonly readDelayFixTelling?: () => DelayFixTelling | null
-}
-
-// Spec: EL-21, SJ-0, SJ-2, UN-20
-/** @purity semi-pure-mutable */
-function actionWithJumpViews(
-  translated: ReturnType<typeof commandFromInput>,
-  jumpViewWrites: (taskUid: number) => readonly DocumentCommand[],
-): InputAction | null {
-  const action = translated.action
-  if (translated.landingMarked === undefined) return action
-  const views = jumpViewWrites(translated.landingMarked.landedTaskUid)
-  if (views.length === 0) return action
-  if (action === null) return { kind: 'changeDocument', writes: [views] }
-  if (action.kind !== 'changeDocument') return action
-  const [first = [], ...rest] = action.writes
-  return { ...action, writes: [[...views, ...first], ...rest] }
-}
-
-interface ReportBeforeJump {
-  readonly windows: { readonly report: () => DelayDiagnosticsReportWindow | null }
-  readonly jumpViewWrites: (taskUid: number) => readonly DocumentCommand[]
-  readonly answerReportEntry: (entry: IconId, filterColumn: string | null) => boolean
-  readonly oweLanding: JumpLandingHold['owe']
-  readonly openField?: (row: string) => void
-}
-
-// Spec: T-332, SJ-0, SJ-2, SJ-3, SJ-4, SJ-5, SJ-6, SJ-8, SJ-10, UN-20, IMPS-630, IMPS-632, IMPS-637
-// Why: placed on this picture; a target this picture does not draw is placed again on the picture its reveal draws (SJ-5).
-/** @purity non-pure */
-function jumpToSearchHit(hands: FrameLoopHands, cell: SearchJumpCell | null, frame: FrameValues, report: ReportBeforeJump): void {
-  if (cell === null) return
-  const viewWrites = cell.kind === 'task' ? report.jumpViewWrites(cell.taskUid) : []
-  if (report.windows.report()?.shown === 'maximized') report.answerReportEntry(REPORT_RESTORE_ENTRY, null)
-  hands.sendToSession(SEARCH_HIT_JUMPED, frame)
-  const document = hands.readHeld().document
-  const hit = searchHitOf(document.scheduleData, cell)
-  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupArea, hit.taskGroupId)
-  const reach = searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupArea, cell)
-  const plan = searchJumpWrites(document, cell, hasRoom, reach)
-  const writes = [...viewWrites, ...searchJumpCommands(plan, frame.unstoredZoom)]
-  if (writes.length > 0) hands.writeDocument(writes, frame)
-  hands.sendToSession({ type: 'objectsPicked', pickedObjects: selectionWith(emptySelection(), hit.item) }, frame)
-  noteChoiceMoved(hands, frame)
-  if (cell.kind === 'task' && typeof cell.openField === 'string') report.openField?.(cell.openField)
-  if (plan.isBlockedByPinnedTaskGroups) hands.raiseNotice(PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON, null)
-  else report.oweLanding(cell, reach.landing === null)
-}
-
-// Spec: SJ-5, SJ-6, SJ-7, SJ-8, SJ-10, AM-16
-// Why: asked again on the picture after the jump; a target the first picture did not draw is placed now (SJ-5).
-/** @purity non-pure */
-function landJump(hands: FrameLoopHands, owed: OwedJump, frame: FrameValues): boolean {
-  const { target, isPlacedAgain } = owed
-  const document = hands.readHeld().document
-  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupArea, searchHitOf(document.scheduleData, target).taskGroupId)
-  const plan = searchJumpWrites(document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupArea, target))
-  if (plan.isBlockedByPinnedTaskGroups) return false
-  const placedAgain = isPlacedAgain ? searchJumpCommands({ ...plan, showModeWrites: [] }, frame.unstoredZoom) : []
-  if (placedAgain.length > 0) hands.writeDocument(placedAgain, frame)
-  hands.sendToSession({ type: 'searchJumpLanded', ...jumpLandingOf(target) }, frame)
-  return true
 }
 
 // Spec: OP-10, FR-055, S-629
@@ -2197,79 +1479,8 @@ function writeOwedSight(hands: FrameLoopHands, taskGroupId: string | null, setti
 // Spec: HF-15, HF-17, OP-10, CM-111
 // Why: a zoom the picture holds unstored goes with the place, or the write snaps the picture back.
 /** @purity non-pure */
-function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void {
+export function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void {
   hands.writeDocument([{ type: 'editDocumentSettings', set: { ...frame.unstoredZoom, scrollPosition: place } }], frame)
-}
-
-interface OwedJump {
-  readonly target: SearchJumpCell
-  readonly isPlacedAgain: boolean
-}
-
-interface JumpLandingHold {
-  readonly owe: (target: SearchJumpCell, isPlacedAgain: boolean) => void
-  readonly land: (hands: FrameLoopHands, frame: FrameValues) => boolean
-  readonly rippleOf: (
-    screen: ScreenSession['screen'], layout: ScheduleLayout, geometry: FrameValues['geometry'], regions: ScreenRegions,
-  ) => ScreenViewReadings['jumpRipple']
-}
-
-// Spec: SJ-5, SJ-10, AM-16
-/** @purity non-pure */
-function owedJumpHolder(ask: () => void): JumpLandingHold {
-  let owed: OwedJump | null = null
-  let landings = 0
-  return {
-    /** @purity non-pure */
-    owe(target, isPlacedAgain): void {
-      owed = { target, isPlacedAgain }
-      ask()
-    },
-    /** @purity non-pure */
-    land(hands, frame): boolean {
-      const taken = owed
-      owed = null
-      if (taken === null || !landJump(hands, taken, frame)) return false
-      landings += 1
-      return true
-    },
-    /** @purity semi-pure-mutable */
-    rippleOf(screen, layout, geometry, regions) {
-      const mark = screen.landingMarkDisplayState
-      if (mark.kind !== 'shown' || mark.landedBy !== 'jump') return undefined
-      const ring = jumpLandingRingOf(layout, geometry, mark.landedTarget)
-      return ring === null ? undefined : { ...ring, within: regions.taskGroupArea, landing: landings }
-    },
-  }
-}
-
-// Spec: AM-16, SJ-0, SJ-5, SJ-9, SJ-10
-/** @purity non-pure */
-function landingAgentHolder(
-  holder: AgentApiWiring['shownTasks'], oweLanding: JumpLandingHold['owe'], readFrame: () => FrameValues | null,
-): AgentApiWiring['shownTasks'] {
-  if (holder === undefined) return undefined
-  return {
-    ...holder,
-    /** @purity non-pure */
-    holdJumpTarget: (taskUid) => {
-      holder.holdJumpTarget(taskUid)
-      const frame = readFrame()
-      oweLanding({ kind: 'task', taskUid }, frame === null || taskPlacement(frame.layout, taskUid) === null)
-    },
-  }
-}
-
-// Spec: SV-7, IF-9
-/** @purity semi-pure-mutable */
-function searchViewWithFilterChanges(
-  panel: SearchPanelSession,
-  view: TableView,
-  session: ScreenSession,
-  screen: ScreenWiring | undefined,
-): TableView {
-  const changes = screen?.readSearchFilterChanges?.() ?? []
-  return changes.reduce((held, change) => searchPanelAfterFilterChange(session, panel, held, change) ?? held, view)
 }
 
 // Spec: SV-7, IC-122
@@ -2284,13 +1495,6 @@ function filterColumnOf(input: HumanInput, context: InputContext): string | null
 function filterListedOf(input: HumanInput, context: InputContext): readonly string[] | null {
   if (input.kind !== 'pointer' || input.phase !== 'up') return null
   return context.pressed?.on?.searchFilterListed ?? null
-}
-
-// Spec: SV-2, SV-5
-/** @purity semi-pure-mutable */
-function searchPanelWithTypedWord(held: SearchPanelSession, surface: ScreenSurface | undefined): SearchPanelSession {
-  const typed = surface?.readSearchWord?.() ?? null
-  return typed === null ? held : { ...held, word: typed }
 }
 
 // Spec: SV-15, MK-10, T-023, RW-4, WC-11
@@ -3896,6 +3100,18 @@ export function frameLoop(
     sendToSession(HINT_TARGET_CHANGED, frame)
   }
 
+  // Spec: IN-4, SV-14, RG-16, WC-11
+  // Trap: asked before the windows take the rung; asked after, it reads the windows that rung already moved.
+  /** @purity non-pure */
+  function spendEscapeRung(level: EscapeTarget | null, frame: FrameValues): void {
+    const isSpentByToolWindows = windows.isEscapeSpentByToolWindows(session, level)
+    windows.letToolWindowsTakeEscape(session, level)
+    if (isSpentByToolWindows) return
+    // Why: Holiday Settings closed in the windows and its rung event drops the draft (holidaySettingsWindowClosed).
+    const rungEvent = level === null ? null : ESCAPE_RUNG_EVENTS[level]
+    if (rungEvent !== null) sendToSession(rungEvent, frame)
+  }
+
   /** @purity non-pure */
   function receiveInput(input: HumanInput): void {
     recordHappening(hands, interactionRecorder, input)
@@ -3982,7 +3198,7 @@ export function frameLoop(
     if (screenEvent !== null && isSentBeforePressDrops(screenEvent, frame)) sendToSession(screenEvent, frame)
     if (translated.landingMarked !== undefined) sendToSession(continuationMarkClickedOf(translated.landingMarked), frame)
     if (escapeLevel === 'confirmation') answerConfirmation(false, frame)
-    windows.spendEscapeRung(hands, escapeLevel, frame)
+    spendEscapeRung(escapeLevel, frame)
 
     // Trap: dropped after the translator read the press (CS-2) and before the write below,
     // because WS-2 refuses a write during a gesture (AG-9).
