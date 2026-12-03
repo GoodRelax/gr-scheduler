@@ -70,7 +70,7 @@ import {
   selectedObjectsIn,
   standingNoticesIn,
 } from './screen-session-queries'
-import { SEARCH_PANEL_SURFACE } from './tool-windows-hold'
+import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
 import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
 import type { HintHolder } from './under-pointer-hold'

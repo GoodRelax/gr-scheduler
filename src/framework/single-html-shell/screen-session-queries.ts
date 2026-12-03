@@ -16,6 +16,7 @@ import {
   type ScreenSession,
   type StandingNotice,
 } from '../../use-case/advance-screen-session/advance-screen-session'
+import { KEY } from '../../adapter/input-command-translator/input-command-translator'
 import { UI_PART_NAMES, type RaisedNotice } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenViewReadingsTaken } from './frame-run'
 
@@ -23,6 +24,13 @@ import type { ScreenViewReadingsTaken } from './frame-run'
 export const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report'
 
 export const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49']
+
+export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
+
+export const SEARCH_PANEL_SURFACE = 'Search Window'
+
+// Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
+export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab'])
 
 export const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56'
 

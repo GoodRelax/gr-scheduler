@@ -88,6 +88,7 @@ import {
   NOTICE_REASON_OF_RASTER_FAULT,
   SEAM_ABSENT_REASON,
   STACK_SAFETY_CAP_REASON,
+  WORKING_TIMES_UNLIKE_DAY_REASON,
   discardQuestionOf,
   noWorkingWeekdayReason,
   noticeReasonOfRefusals,
@@ -247,7 +248,7 @@ export function readBuildVersionUtc(): string | null {
 // Why: the head does not change while the page runs, so the version is read once, when this unit loads.
 const BUILD_VERSION_UTC = readBuildVersionUtc()
 
-// Trap: a function, not the constant; frame-loop.ts imports this unit, so the constant is unset while that one loads.
+// Trap: a function, not the constant; frame-run.ts shares an import cycle with this unit, so the constant may be unset while that one loads.
 /** @purity semi-pure-immutable */
 export function pageBuildVersionUtc(): string | null {
   return BUILD_VERSION_UTC
@@ -974,8 +975,6 @@ async function reopenDocumentIntoHold(
   if (openedFile.kind === 'none') return
   await openDocumentIntoHold(hands, flow, store, OPEN_ROUTE_REOPEN)
 }
-
-export const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89'
 
 // Spec: FR-156, BK-4, IMPS-745
 // Why: MSPDI holds no zone, so a read MSPDI is the PC's standard time, told to nobody (FR-156).

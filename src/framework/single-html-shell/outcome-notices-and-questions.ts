@@ -142,6 +142,8 @@ export const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24'
 
 export const NOTHING_TO_DO_REASON: NoticeReason = 'RS-27'
 
+export const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89'
+
 export const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly<
   Record<SpentEntranceSituation, NoticeReason>
 > = {

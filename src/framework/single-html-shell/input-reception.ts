@@ -35,13 +35,14 @@ import { drainFieldEditNotices, noteChoiceMoved, spendFieldCommit, tryWantedFiel
 import { isLeavingTaskGroupArea } from './held-press-preview'
 import { recordHappening, recordLine } from './interaction-record'
 import { answerWatermarkUnlock } from './watermark-unlock'
-import { dualCursorFollowingIn, isQuestionAskedIn, standingNoticesIn } from './screen-session-queries'
+import { PROPERTIES_PANEL_SURFACE, dualCursorFollowingIn, isQuestionAskedIn, standingNoticesIn } from './screen-session-queries'
 import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
 import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, pressedOnOf } from './pointer-press-hold'
 import { answersAtPointerOf, isSameGrab, isSameScreenPart, noteHintTarget } from './under-pointer-hold'
 import { showDiagnosisRow } from './delay-diagnostics-hold'
 import {
+  HOLIDAY_SETTINGS_WINDOW_CLOSED,
   answerSettledOnRelease,
   entrySettledOnRelease,
   filterColumnOf,
@@ -49,7 +50,7 @@ import {
   formatSettledOnRelease,
   surfaceSettledOnRelease,
 } from './shell-answers-on-entry-release'
-import { PROPERTIES_PANEL_SURFACE, type FrameLoopParts, type FrameValues } from './frame-loop'
+import type { FrameLoopParts, FrameValues } from './frame-loop'
 
 const GUIDE_CURSOR_NONE = 'none'
 
@@ -73,7 +74,6 @@ const ESCAPE_HELP: ScreenValuesEvent = { type: 'escapePressed', rung: 'helpModal
 const ESCAPE_SEARCH_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung: 'searchPanel' }
 const ESCAPE_DUAL_CURSOR: ScreenValuesEvent = { type: 'escapePressed', rung: 'dualCursorMode' }
 const ESCAPE_TOOLTIP: ScreenValuesEvent = { type: 'escapePressed', rung: 'tooltip' }
-export const HOLIDAY_SETTINGS_WINDOW_CLOSED: ScreenValuesEvent = { type: 'holidaySettingsWindowClosed' }
 // Why: the last rung asks the browser the same as the IC-11 press.
 const ESCAPE_FULL_SCREEN: ScreenValuesEvent = { type: 'fullScreenEntryPressed' }
 const LANDING_MARK_CLEAR_ASKED: ScreenValuesEvent = { type: 'landingMarkClearAsked' }

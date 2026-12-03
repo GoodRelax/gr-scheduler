@@ -44,7 +44,7 @@ import {
   type DelayFixTables,
 } from './delay-diagnostics-report-window'
 import { tableWindowReopened, type ResourceListWindow } from './resource-list-window'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE, RESOURCE_LIST_SURFACE } from './screen-session-queries'
+import { DELAY_DIAGNOSTICS_REPORT_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_PANEL_SURFACE } from './screen-session-queries'
 import type { ShownTasksHold, TableViewChanges, TableViewsHeld } from './shown-tasks-hold'
 import { proposalsNotIssuedSinceRun, type FixLogSource, type HeldDelayDiagnostics } from './delay-diagnostics-hold'
 import { SEARCH_FILTER_ENTRY } from './shell-answers-on-entry-release'
@@ -77,8 +77,6 @@ function grabbedWindowBox(grab: WindowGrab, shown: WindowShown | null, travel: {
 
 // Why: the windows that share the layer UZ-6: the three table windows by their tables, and Holiday Settings (WC-11).
 type ToolWindow = VisibilityTable | 'holidaySettings'
-
-export const SEARCH_PANEL_SURFACE = 'Search Window'
 
 export const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow | undefined } = {
   [SEARCH_PANEL_SURFACE]: 'searchWindow',

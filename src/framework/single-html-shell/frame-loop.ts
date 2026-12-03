@@ -47,7 +47,6 @@ import {
 import {
   commandFromInput,
   fitWrites,
-  KEY,
   type HumanInput,
   type InputAction,
   type InputContext,
@@ -202,6 +201,7 @@ export {
 } from './outcome-notices-and-questions'
 export type { ConfirmationQuestion } from './outcome-notices-and-questions'
 export {
+  FIELD_FOCUS_WITHDRAWING_KEYS,
   OPEN_CHOOSER_ROW,
   dualCursorFollowingIn,
   isQuestionAskedIn,
@@ -212,7 +212,6 @@ export {
 } from './screen-session-queries'
 export { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 export { paletteCornerInWindow } from './command-palette-place'
-export { proposalsNotIssuedSinceRun } from './delay-diagnostics-hold'
 export { startedDocumentOf } from './action-carry-out'
 export { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 export { isSameEnvironment, isSizeSettled } from './frame-run'
@@ -403,8 +402,6 @@ export interface FrameLoopParts extends FrameLoopHands {
   followTimedNotices: ReturnType<typeof noticeTimersOf>['followTimedNotices']
 }
 
-export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
-
 const UNSAVED_MARK_DROPPING_EVENTS: ReadonlySet<SessionEvent['type']> = new Set([
   'documentFileSaved',
   'documentOpenLanded',
@@ -428,9 +425,6 @@ function startupReadingLanded(reason: NoticeReason, count: number | null): Sessi
 }
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
-
-// Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
-export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab'])
 
 export type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number]
 export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']>
