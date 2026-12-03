@@ -29,11 +29,11 @@ import {
   compareDay,
   dayAtX,
   hasDraggedPastThreshold,
+  isAtOrAboveInTreeOrder,
   milestoneGlyphOf,
   nothingToDo,
   snapMinutesOfView,
   taskGroupAtY,
-  taskGroupRankById,
   taskShapeKindOf,
   NO_PROJECT,
   dayTextOf,
@@ -229,12 +229,7 @@ function highlightBoxPlacement(
   const releaseTaskGroup = taskGroupAtY(context.layout, release.y)
   if (taskGroup === null || releaseTaskGroup === null) return nothingToDo('noTaskGroupToPutTheAnnotationOn')
 
-  // Trap: rank task groups by tree order, not TaskGroupPlacement.y: once FR-098 pins a task group,
-  // comparing y writes pairs IV-19 refuses.
-  const rankById = taskGroupRankById((context.document.scheduleData.taskGroups ?? []))
-  const pressRank = rankById.get(taskGroup.taskGroupId) ?? 0
-  const releaseRank = rankById.get(releaseTaskGroup.taskGroupId) ?? 0
-  const isPressAbove = pressRank <= releaseRank
+  const isPressAbove = isAtOrAboveInTreeOrder(context, taskGroup.taskGroupId, releaseTaskGroup.taskGroupId)
   const top = isPressAbove ? taskGroup : releaseTaskGroup
   const bottom = isPressAbove ? releaseTaskGroup : taskGroup
   return changed([

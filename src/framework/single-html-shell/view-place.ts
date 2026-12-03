@@ -5,7 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import { automaticallyShownDepthOf, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { calendarDaysBetween, dateTextOf, dayOf } from '../../entity/document-model/schedule/schedule'
+import { calendarDaysBetween, dateTextOf, dayOf, taskGroupRankById } from '../../entity/document-model/schedule/schedule'
 import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
@@ -95,8 +95,8 @@ function firstCoveredDayOf(held: Document): string | null {
 
 /** @purity pure */
 export function firstRowIdOf(held: Document): string | null {
-  const firstTaskGroup = [...listsOf(held.scheduleData).taskGroups].sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))[0]
-  return firstTaskGroup === undefined ? null : firstTaskGroup.id
+  for (const [id, rank] of taskGroupRankById(listsOf(held.scheduleData).taskGroups)) if (rank === 0) return id
+  return null
 }
 
 const PERCENT_PER_WHOLE = 100

@@ -195,6 +195,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskGroupColor` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroupColor` | -- | type TaskGroupColor = Color |
 | `taskGroupDepthOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskGroupDepthOf` | PI-1 | タスクグループの深さ（最上位が 1）。 |
 | `taskGroupNameOf` | entry | function | `src/entity/document-model/schedule/task-group-names.ts#taskGroupNameOf` | PI-1 | タスクグループ名を `AT-53` と `AT-54` から導く。 |
+| `taskGroupRankById` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#taskGroupRankById` | PI-1 | タスクグループの木の順で数えた順位（`IV-19`・`AT-55`）。 |
 | `TaskGroupStyle` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroupStyle` | -- | interface TaskGroupStyle |
 | `taskMapOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskMapOf` | -- | function taskMapOf(tasks: readonly Task[]): ReadonlyMap<number, Task> |
 | `TaskSearchRow` | entry | type | `src/entity/document-model/schedule/schedule-search.ts#TaskSearchRow` | PI-1 | 型。 |
@@ -267,7 +268,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayFixTaskSet` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixTaskSet` | -- | interface DelayFixTaskSet |
 | `FixLogWriter` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogWriter` | -- | interface FixLogWriter |
 | `ENTITY_ROWS` | file only | const | `src/entity/document-model/schedule/schedule-entities.ts#ENTITY_ROWS` | -- | const ENTITY_ROWS: readonly EntityRows[] = [ |
-| `taskGroupRankById` | file only | function | `src/entity/document-model/schedule/schedule-invariants.ts#taskGroupRankById` | -- | function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<string, number> |
 | `assigneeNamesByTaskUid` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#assigneeNamesByTaskUid` | -- | function assigneeNamesByTaskUid(schedule: ScheduleData): ReadonlyMap<number, readonly string[]> |
 | `compareDates` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#compareDates` | -- | function compareDates(left: string \| null, right: string \| null): number |
 | `compareInstants` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#compareInstants` | -- | function compareInstants(a: number \| null, b: number \| null): number |
@@ -922,6 +922,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `InputModifiers` | entry | interface | `src/adapter/input-command-translator/input-source.ts#InputModifiers` | -- | interface InputModifiers |
 | `InputSource` | entry | interface | `src/adapter/input-command-translator/input-source.ts#InputSource` | PI-18 | 表 T-065 |
 | `InputWatcher` | entry | type | `src/adapter/input-command-translator/input-source.ts#InputWatcher` | -- | type InputWatcher = (input: HumanInput) => void |
+| `isAtOrAboveInTreeOrder` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isAtOrAboveInTreeOrder` | -- | function isAtOrAboveInTreeOrder(context: InputContext, taskGroupId: string, otherTaskGroupId: string): boolean |
 | `isCombo` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isCombo` | PI-18 | 修飾キーの組が求める組と一致するかを答える。 |
 | `isDateKeepingDrag` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isDateKeepingDrag` | -- | function isDateKeepingDrag(press: Pick<PointerPress, 'at'>): boolean |
 | `isElementVisible` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isElementVisible` | -- | function isElementVisible(settings: DocumentSettings, element: VisibleElement): boolean |
@@ -980,8 +981,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskGroupDepthOfGroup` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupDepthOfGroup` | -- | function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number |
 | `TaskGroupGrabLanding` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#TaskGroupGrabLanding` | -- | interface TaskGroupGrabLanding |
 | `TaskGroupGrabScroll` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#TaskGroupGrabScroll` | -- | type TaskGroupGrabScroll = Pick<ScrollAnchor, 'scrollTaskGroupId' \| 'scrollTaskGroupFraction'> |
-| `taskGroupRankById` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupRankById` | -- | function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<string, number> |
 | `taskGroupsAtZoomY` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupsAtZoomY` | -- | function taskGroupsAtZoomY( context: InputContext, measuredWith: DocumentSettings, zoomY: number, ): readonly TaskGroupPlacement[] |
+| `taskGroupsById` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupsById` | -- | function taskGroupsById(taskGroups: readonly TaskGroup[]): ReadonlyMap<string, TaskGroup> |
 | `TaskMilestoneGlyph` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#TaskMilestoneGlyph` | -- | type TaskMilestoneGlyph = NonNullable<TaskStyle['milestoneShape']> |
 | `TaskShapeKind` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#TaskShapeKind` | -- | type TaskShapeKind = NonNullable<TaskStyle['taskShape']> |
 | `taskShapeKindOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskShapeKindOf` | -- | function taskShapeKindOf(name: string): TaskShapeKind \| null |
@@ -1009,6 +1010,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isContinuationMarkClick` | file only | function | `src/adapter/input-command-translator/item-grab.ts#isContinuationMarkClick` | -- | function isContinuationMarkClick(press: PointerPress, release: PointerInput): boolean |
 | `commandFromKey` | file only | function | `src/adapter/input-command-translator/shortcut-keys.ts#commandFromKey` | -- | function commandFromKey(input: KeyInput, context: InputContext): TranslatedInput |
 | `isViewScaleKey` | file only | function | `src/adapter/input-command-translator/shortcut-keys.ts#isViewScaleKey` | -- | function isViewScaleKey(input: KeyInput): boolean |
+| `ModifierCombos` | file only | interface | `src/adapter/input-command-translator/shortcut-keys.ts#ModifierCombos` | -- | interface ModifierCombos |
+| `modifierCombosOf` | file only | function | `src/adapter/input-command-translator/shortcut-keys.ts#modifierCombosOf` | -- | function modifierCombosOf(modifiers: InputModifiers): ModifierCombos |
 | `commandFromRowGrab` | file only | function | `src/adapter/input-command-translator/task-group-grab.ts#commandFromRowGrab` | -- | function commandFromRowGrab( release: PointerInput, press: PointerPress, context: InputContext, heldTaskGroupId: string, ): TranslatedInput |
 | `grabbedTaskGroupId` | file only | function | `src/adapter/input-command-translator/task-group-grab.ts#grabbedTaskGroupId` | -- | function grabbedTaskGroupId(press: PointerPress): string \| null |
 | `taskGroupGrabFollow` | file only | function | `src/adapter/input-command-translator/task-group-grab.ts#taskGroupGrabFollow` | -- | function taskGroupGrabFollow(input: PointerInput, context: InputContext): TranslatedInput |
@@ -1918,6 +1921,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `downloadPageAddress` | file only | function | `src/adapter/screen-renderer/notices.ts#downloadPageAddress` | -- | function downloadPageAddress(): string |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notices.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string): LinkedWords \| null |
 | `noticesFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#noticesFromSession` | -- | function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] |
+| `questionCell` | file only | function | `src/adapter/screen-renderer/notices.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
 | `reasonNextStepLink` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonNextStepLink` | -- | function reasonNextStepLink(reason: string, language: DisplayLanguage): LinkedWords \| null |
 | `reasonSurfaceWords` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonSurfaceWords` | -- | function reasonSurfaceWords( reason: string, language: DisplayLanguage, ): { readonly text: string; readonly nextStep: string; readonly dismissText: string } |
 | `shownDateTimeOf` | file only | function | `src/adapter/screen-renderer/notices.ts#shownDateTimeOf` | -- | function shownDateTimeOf(stored: string): string |
@@ -2550,4 +2554,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1238 name(s) leave through a public entry (645 of them published by table T-064), 1037 more are exported by a file and not by its entry.
+Totals: 1240 name(s) leave through a public entry (646 of them published by table T-064), 1039 more are exported by a file and not by its entry.

@@ -25,7 +25,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, reasonNextStepLink, reasonSurfaceWords } from './notices'
+import { confirmationAnswers, downloadPageAddress, questionCell, reasonNextStepLink, reasonSurfaceWords } from './notices'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -149,8 +149,6 @@ function importReportWords(readings: ScreenViewReadings, language: DisplayLangua
 }
 
 const WATERMARK_UNLOCK_QUESTION = 'QN-9'
-
-const QUESTIONS_BY_ROW = new Map(displayWords.questions.map((entry) => [entry.specTableRowId, entry]))
 
 const FORMAT_NAME_BY_TASK_GROUP = new Map(
   displayWords.exportFormats.map((entry) => [entry.specTableRowId, entry]),
@@ -364,9 +362,7 @@ function helpEntry(entry: HelpRosterEntry, language: DisplayLanguage): HelpEntry
 
 /** @purity pure */
 function questionTextOf(row: string, language: DisplayLanguage): string {
-  const word = QUESTIONS_BY_ROW.get(row)?.text[language]
-  if (word === undefined) return NO_WORDS
-  return word === '' ? NO_WORDS : word
+  return questionCell(row, language) ?? NO_WORDS
 }
 
 /** @purity pure */

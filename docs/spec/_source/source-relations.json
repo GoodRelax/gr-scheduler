@@ -1163,7 +1163,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 88
+   "count": 89
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1178,7 +1178,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 65
+   "count": 66
   },
   {
    "from": "docs/spec/_source/published-entries.json",

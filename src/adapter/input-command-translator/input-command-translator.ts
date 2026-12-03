@@ -20,6 +20,7 @@ import {
   serial,
   taskByUid,
   taskGroupDepthOf,
+  taskGroupRankById,
   textOfDayStart,
   textOfFinishSide,
   textOfStartSide,
@@ -1337,9 +1338,13 @@ export function parentIdOf(taskGroup: TaskGroup): string | null {
 }
 
 /** @purity pure */
+export function taskGroupsById(taskGroups: readonly TaskGroup[]): ReadonlyMap<string, TaskGroup> {
+  return new Map(taskGroups.map((one) => [one.id, one]))
+}
+
+/** @purity pure */
 export function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number {
-  const taskGroups = (context.document.scheduleData.taskGroups ?? [])
-  const byId = new Map(taskGroups.map((one) => [one.id, one]))
+  const byId = taskGroupsById(context.document.scheduleData.taskGroups ?? [])
   const found = byId.get(taskGroupId)
   return found === undefined ? 1 : taskGroupDepthOf(byId, found)
 }
@@ -1420,32 +1425,13 @@ export const NO_PROJECT: Project = {}
 
 export type ActualEndHold = 'GA-3' | 'GA-4' | 'GA-12' | 'GA-13' | 'GA-16'
 
-// Trap: schedule-invariants.ts holds the same walk under the same name; change both together.
-// Spec: IV-19
+// Spec: IV-19, AT-55
+// Trap: rank task groups by tree order, not TaskGroupPlacement.y: once FR-098 pins a task group,
+// comparing y writes pairs IV-19 refuses.
 /** @purity pure */
-export function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<string, number> {
-  const childrenOf = new Map<string | null, TaskGroup[]>()
-  const holds = new Set(groups.map((group) => group.id))
-  for (const group of groups) {
-    const parent = group.parentTaskGroupId !== undefined && holds.has(group.parentTaskGroupId) ? group.parentTaskGroupId : null
-    const siblings = childrenOf.get(parent)
-    if (siblings === undefined) childrenOf.set(parent, [group])
-    else siblings.push(group)
-  }
-  for (const siblings of childrenOf.values()) siblings.sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
-
-  const rankById = new Map<string, number>()
-  /** @purity pure */
-  const walk = (parent: string | null): void => {
-    for (const group of childrenOf.get(parent) ?? []) {
-      if (rankById.has(group.id)) continue
-      rankById.set(group.id, rankById.size)
-      walk(group.id)
-    }
-  }
-  walk(null)
-  for (const group of groups) if (!rankById.has(group.id)) rankById.set(group.id, rankById.size)
-  return rankById
+export function isAtOrAboveInTreeOrder(context: InputContext, taskGroupId: string, otherTaskGroupId: string): boolean {
+  const rankById = taskGroupRankById(context.document.scheduleData.taskGroups ?? [])
+  return (rankById.get(taskGroupId) ?? 0) <= (rankById.get(otherTaskGroupId) ?? 0)
 }
 
 /** @purity pure */

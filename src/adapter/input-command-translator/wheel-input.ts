@@ -11,7 +11,6 @@ import {
   CONSUMED_ELSEWHERE,
   UNASSIGNED,
   changed,
-  isCombo,
   isScrollPositionInForce,
   scrollAreaTopOf,
   scrolledAnchor,
@@ -23,6 +22,7 @@ import {
   heldScrollAnchorOf,
   scrollPositionWrite,
 } from './input-command-translator'
+import { modifierCombosOf } from './shortcut-keys'
 import { bothAxesZoomAnswer, isPlaceSeatedIn, unstoredZoomWrites, verticalZoomAnswer, zoomTimes, zoomWrites } from './zoom-and-fit'
 
 type TaskGroupAnchor = Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'>
@@ -74,12 +74,8 @@ export function commandFromWheel(
   searchPanelBox: ScreenRect | null = null,
 ): TranslatedInput {
   if (searchPanelBox !== null && isInsideRect(input.x, input.y, searchPanelBox)) return UNASSIGNED
-  const modifiers = input.modifiers
-  const plain = isCombo(modifiers, false, false, false)
-  const ctrl = isCombo(modifiers, true, false, false)
-  const shiftOnly = isCombo(modifiers, false, true, false)
-  const altOnly = isCombo(modifiers, false, false, true)
-  const ctrlShift = isCombo(modifiers, true, true, false)
+  const { isPlain: plain, isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isAltOnly: altOnly, isCtrlShift: ctrlShift } =
+    modifierCombosOf(input.modifiers)
 
   const assigned = plain || ctrl || shiftOnly || altOnly || ctrlShift
   if (!assigned) return UNASSIGNED
