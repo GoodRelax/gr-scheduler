@@ -15,7 +15,7 @@ import {
   type BeneathPointerReading,
   type ViewerValues,
 } from '../../adapter/svg-renderer/svg-renderer'
-import { isSameRecord, isSameScreenRegions } from './frame-loop'
+import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 
 type BeneathPictureInputs = Parameters<typeof svgFromSchedule>
 

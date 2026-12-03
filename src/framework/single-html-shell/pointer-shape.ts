@@ -9,6 +9,7 @@ import { armedOf } from '../../use-case/advance-screen-session/advance-screen-se
 import type { PointerPress } from '../../adapter/input-command-translator/input-command-translator'
 import type { ScreenPart } from '../../adapter/screen-renderer/screen-renderer'
 import type { FrameLoopHands, FrameValues } from './frame-loop'
+import type { WindowGrab } from './tool-windows-hold'
 import { dualCursorFollowingIn } from './screen-session-queries'
 
 type PointerFallback = 'ew-resize' | 'move' | 'pointer' | 'grab'
@@ -293,6 +294,26 @@ export function pointerImageOf(
     default:
       return NATIVE_POINTER_BY_ROW[row]
   }
+}
+
+const WINDOW_GRAB_POINTERS: { readonly [R in Exclude<WindowGrab['region'], 'titleBand'>]: PointerRow } = {
+  left: 'PK-12',
+  right: 'PK-12',
+  top: 'PK-13',
+  bottom: 'PK-13',
+  topLeft: 'PK-14',
+  bottomRight: 'PK-14',
+  topRight: 'PK-15',
+  bottomLeft: 'PK-15',
+  columnBorder: 'PK-10',
+}
+
+// Spec: IMPS-1634, IMPS-1638
+// Why: the title band keeps the host's pointer (CR-621 decision 11); an edge or a border names its row.
+/** @purity pure */
+export function windowGrabPointerOf(on: ScreenPart | null): PointerShape | null {
+  const region = on?.windowGrab?.region
+  return region === undefined || region === 'titleBand' ? null : pointerImageOf(WINDOW_GRAB_POINTERS[region])
 }
 
 type HighlightBoxPart = NonNullable<Grabbed['boxPart']>
