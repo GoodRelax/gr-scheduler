@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 162 | 868 | 15 | 13 | 0 | 0 |
-| `unit` | TS-6 | - | 249 | 4641 | 5 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 251 | 4672 | 5 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 979 | 12463 | 30 | 17 | 14 | 5 |
+| **all** | | | 981 | 12494 | 30 | 17 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -92,12 +92,12 @@ named either way: 10 of 30.
 | `tests/unit/t-442-hover-restore-and-the-dependency-tool-more.test.ts` | DFC-3850: at every point near an unstarted Task only the figure of the answering grab a... | DFC-3850 |
 | `tests/unit/t-442-hover-restore-and-the-dependency-tool-more.test.ts` | DFC-3850: a progress label starts a line | DFC-3850 |
 
-## 6. The unit files kept for now (249) -- listing only
+## 6. The unit files kept for now (251) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 42 of 249.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 43 of 251.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -208,6 +208,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-3740-a-refused-browser-store-is-told.test.ts` | writeBrowserStored (non-pure) | - | T-233 |
 | `tests/unit/dfc-3773-the-note-under-a-crossed-line.test.ts` | openModalFromSession (pure) | yes | 1 rows |
 | `tests/unit/dfc-3773-two-incoming-tasks-on-one-current-task.test.ts` | importDocument (pure) | yes | FR-022 |
+| `tests/unit/dfc-3859-the-stages-of-one-input-keep-their-order.test.ts` | advanceScreenSession (pure), emptySelection (pure), parentTaskHoldOf (non-pure), pointerPressHoldOf (non-pure), pressedPointerShapeOf (non-pure), receiveInput (non-pure), underPointerHoldOf (non-pure) | - | NFR-010, T-283, T-286, T-289 |
 | `tests/unit/dfc-540-541-695-696-1651-the-chosen-task-groups-the-chosen-assignees-and-the-question.test.ts` | installAgentApi (non-pure) | - | FR-085, FR-099, T-371 |
 | `tests/unit/dfc-540-551-686-781-the-shell-orders-notices-and-edit-marks.test.ts` | frameLoop (non-pure), installAgentApi (non-pure) | - | FR-100 |
 | `tests/unit/dfc-540-the-write-path-guards-the-notes-used-to-hold.test.ts` | editDocument (pure), planDocumentChange (pure) | yes | FR-020, FR-063 |
@@ -266,6 +267,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/pi-1-schedule-depths-uids-and-durations.test.ts` | isoDurationTextOfMinutes (pure), nextIssuedUid (pure), taskGroupDepthOf (pure), wbsNestingOf (pure) | yes | 6 rows |
 | `tests/unit/pi-2-pi-5-pi-9-pi-11-published-checks-and-the-history-step.test.ts` | emptyHistory (pure), heightToNextTaskGroupOf (pure), historyWithStep (pure), isDayType (pure), isThemeHue (pure), isThinLineShape (pure), nextStep (pure), previousStep (pure), takeHistoryStep (pure) | yes | FR-031, T-012 |
 | `tests/unit/property-date-field-delete-empties-the-date.test.ts` | blankTaskStyle (pure), commandFromFieldCommit (pure), domScreenSurface (non-pure), editTask (pure), emptySelection (pure), geometryFromLayout (pure), layoutFromSchedule (pure), regionsFromScreen (pure) | - | FR-044, T-016, T-103 |
+| `tests/unit/rvf-42-three-rules-on-their-owners.test.ts` | chosenResourcePruningOf (pure), hasNoWorkingWeekday (pure), savedDocumentAfter (pure) | yes | FR-054, FR-081, FR-088, FR-100, T-290 |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | dayFromSerial (pure), serial (pure), serialOf (pure), serialOfDay (pure), utcWeekdayIndexOfSerial (pure) | yes | FR-017, FR-054 |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-004, FR-018, FR-029, FR-032, FR-085, T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 |
 | `tests/unit/t-020a-plan-actual-guides.test.ts` | - | - | FR-084, T-020a |
@@ -1171,6 +1173,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-3740-a-refused-browser-store-is-told.test.ts` | 5 | - | - | T-233 | IO-5, NT-5, RS-92 | - | - | - | - |
 | `tests/unit/dfc-3773-the-note-under-a-crossed-line.test.ts` | 2 | - | - | - | MG-3 | - | - | - | - |
 | `tests/unit/dfc-3773-two-incoming-tasks-on-one-current-task.test.ts` | 4 | FR-022 | - | - | MG-2, MG-3 | - | - | - | - |
+| `tests/unit/dfc-3859-the-stages-of-one-input-keep-their-order.test.ts` | 16 | NFR-010 | - | T-283, T-286, T-289 | AG-9, CS-2, FT-1, IF-9, IN-1, IN-5a, IN-5b, NT-4, NT-8, PTD-1, RG-9, RG-13, SK-19, UF-235, WS-2 | - | - | - | - |
 | `tests/unit/dfc-540-541-695-696-1651-the-chosen-task-groups-the-chosen-assignees-and-the-question.test.ts` | 7 | FR-085, FR-099 | - | T-371 | CD-5, IC-66, IN-4, QN-10, RO-1, RS-27, SK-19 | - | - | - | - |
 | `tests/unit/dfc-540-551-686-781-the-shell-orders-notices-and-edit-marks.test.ts` | 10 | FR-100 | - | - | BO-1, IN-1, IN-4a, NT-3, NT-8, WS-2 | - | - | - | - |
 | `tests/unit/dfc-540-the-write-path-guards-the-notes-used-to-hold.test.ts` | 8 | FR-020, FR-063 | - | - | CM-38, CM-42, CM-43, CM-105, CM-108, IV-12 | - | - | - | - |
@@ -1229,6 +1232,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/pi-1-schedule-depths-uids-and-durations.test.ts` | 10 | - | - | - | AT-20, EX-9, IV-4, PI-1, S-115, S-125 | - | - | - | - |
 | `tests/unit/pi-2-pi-5-pi-9-pi-11-published-checks-and-the-history-step.test.ts` | 13 | FR-031 | - | T-012 | AT-73, PI-2, PI-5, PI-9, PI-11, PI-12, S-73, S-176 | - | - | - | - |
 | `tests/unit/property-date-field-delete-empties-the-date.test.ts` | 10 | FR-044 | - | T-016, T-103 | EX-12, PR-4, PR-6, PR-7, PR-10 | - | - | - | - |
+| `tests/unit/rvf-42-three-rules-on-their-owners.test.ts` | 15 | FR-054, FR-081, FR-088, FR-100 | - | T-290 | CP-32, IV-17, PI-32 | - | - | - | - |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | 4 | FR-017, FR-054 | - | - | - | - | - | - | - |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | 53 | FR-004, FR-018, FR-029, FR-032, FR-085 | - | T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 | AT-153, HF-1, HF-2, HF-3, HF-10, HF-11, HF-12, HF-13, HF-14, HF-16, HF-17, HF-18, HF-20, HR-1, HR-1a, HR-2, HR-3, HR-4, HR-5, HR-6, HR-7, IC-82, IC-106, IN-1, OP-10, RS-28, RS-31, RS-32, TD-1, TD-2 | - | - | - | - |
 | `tests/unit/t-020a-plan-actual-guides.test.ts` | 6 | FR-084 | - | T-020a | GD-1, GD-2, GD-3, GD-4, GD-5, GD-7, S-103, S-104, S-105 | - | - | 1: DFC-3843 | - |
