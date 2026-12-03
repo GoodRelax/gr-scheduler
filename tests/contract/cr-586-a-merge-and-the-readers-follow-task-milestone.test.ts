@@ -252,7 +252,7 @@ describe('T-251 ND-1 / ND-2 read Task.milestone only (FR-002, CR-586 E-01)', () 
   })
 })
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 // Spec: T-018
 const linkTypeOf = (id: string): number => Number(bare(rowOf(T_018, id).by['`linkType`'] ?? ''))

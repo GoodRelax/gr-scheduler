@@ -314,7 +314,7 @@ describe(`CR-608 test 11 -- ${FR_032_VALUE} -- ${FR_032_ANY_ROAD}`, () => {
       moment: CALM,
       history: EMPTY_HISTORY,
       historyLimits: { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 },
-      settingsLimits: { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 },
+      settingsLimits: { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 },
       editedBy: 'user',
       updatedAt: '2026-10-01T01:00:00Z',
     })

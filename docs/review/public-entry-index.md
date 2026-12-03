@@ -500,7 +500,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ParentTaskGeometry` | file only | interface | `src/entity/layout-engine/schedule-geometry/parent-task-arrows.ts#ParentTaskGeometry` | -- | interface ParentTaskGeometry |
 | `parentTaskGeometryOf` | file only | function | `src/entity/layout-engine/schedule-geometry/parent-task-arrows.ts#parentTaskGeometryOf` | -- | function parentTaskGeometryOf(inputs: GeometryInputs, families: ParentTaskFamilies \| null): ParentTaskGeometry |
 | `ParentTaskQueryGeometry` | file only | interface | `src/entity/layout-engine/schedule-geometry/parent-task-arrows.ts#ParentTaskQueryGeometry` | -- | interface ParentTaskQueryGeometry |
-| `guidesOf` | file only | function | `src/entity/layout-engine/schedule-geometry/plan-actual-guides.ts#guidesOf` | -- | function guidesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement, actualHeight: number): readonly Path[] |
+| `guidesOf` | file only | function | `src/entity/layout-engine/schedule-geometry/plan-actual-guides.ts#guidesOf` | -- | function guidesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement, actualHeight: number, actual: BarGeometry \| null): readonly Path[] |
 | `progressLineOf` | file only | function | `src/entity/layout-engine/schedule-geometry/progress-line.ts#progressLineOf` | -- | function progressLineOf(inputs: GeometryInputs): Path |
 | `baselineBarOf` | file only | function | `src/entity/layout-engine/schedule-geometry/task-figures.ts#baselineBarOf` | -- | function baselineBarOf(placed: TaskPlacement, x0: number, x1: number, top: number, height: number, isPointInTime: boolean, settings: DrawnSettings): BarGeometry |
 | `taskGeometryOf` | file only | function | `src/entity/layout-engine/schedule-geometry/task-figures.ts#taskGeometryOf` | -- | function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement): TaskGeometry |
@@ -930,6 +930,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isOnTaskGroupArea` | -- | function isOnTaskGroupArea(context: InputContext, x: number, y: number): boolean |
 | `isParentPickingCtrlClick` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isParentPickingCtrlClick` | -- | function isParentPickingCtrlClick( press: PointerPress, release: { readonly x: number; readonly y: number }, context: Pick<InputContext, 'screen'>, ): boolean |
 | `isPlainEnterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPlainEnterKey` | PI-18 | 修飾なしの Enter のキー入力かを返す。 |
+| `isPressedOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPressedOnTaskGroupArea` | -- | function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean |
 | `isScrollPositionInForce` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isScrollPositionInForce` | -- | function isScrollPositionInForce(context: InputContext, to: ScrollAnchor): boolean |
 | `isSingleCharacterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSingleCharacterKey` | -- | function isSingleCharacterKey(key: string): boolean |
 | `isSwallowedSecondPress` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSwallowedSecondPress` | -- | function isSwallowedSecondPress(press: PointerPress, context: InputContext): boolean |
@@ -1119,7 +1120,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HaloCut` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#HaloCut` | -- | interface HaloCut |
 | `landingLinkOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#landingLinkOf` | -- | function landingLinkOf(viewer: ViewerValues): string \| null |
 | `linkKeyOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#linkKeyOf` | -- | function linkKeyOf(link: { readonly predecessorUid: number; readonly successorUid: number }): string |
-| `pointerInsideDummyTaskUidsOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#pointerInsideDummyTaskUidsOf` | -- | function pointerInsideDummyTaskUidsOf(geometry: ScheduleGeometry, pointer: Point \| null): readonly number[] |
+| `pointerOnDummyTaskUidOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#pointerOnDummyTaskUidOf` | -- | function pointerOnDummyTaskUidOf(hovered: Hit \| null): number \| null |
 | `pointerOnMarkerTaskUidOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#pointerOnMarkerTaskUidOf` | -- | function pointerOnMarkerTaskUidOf(hovered: Hit \| null): number \| null |
 | `TaskFigureParts` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#TaskFigureParts` | -- | interface TaskFigureParts |
 | `taskFigureParts` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#taskFigureParts` | -- | function taskFigureParts(input: TaskFiguresInput): TaskFigureParts |
@@ -2122,7 +2123,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `paletteColumnsOf` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsOf` | -- | function paletteColumnsOf(entranceCount: number, perRowCap: number): number |
 | `paletteColumnsStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsStyle` | -- | function paletteColumnsStyle(entranceCount: number): string |
 | `paletteElement` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteElement` | -- | function paletteElement( host: Document, palette: CommandPalette, anchors: Map<string, HTMLElement>, ): HTMLElement |
-| `paletteGroupRuleStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteGroupRuleStyle` | -- | function paletteGroupRuleStyle(): string |
+| `paletteGroupRuleStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteGroupRuleStyle` | -- | function paletteGroupRuleStyle(clearancePx: number = NOT_STORED_PALETTE_GROUP_RULE_SIZES['S-143'][1]): string |
 | `CONTROL_KEYS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_KEYS` | -- | const CONTROL_KEYS = new WeakMap<object, { row: string; key: PropertyFieldKey }>() |
 | `CONTROL_PICKS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_PICKS` | -- | const CONTROL_PICKS = new WeakMap<Element, NonNullable<FieldCommit['pick']>>() |
 | `fieldEditingOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldEditingOf` | -- | function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) |
@@ -2554,4 +2555,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1240 name(s) leave through a public entry (646 of them published by table T-064), 1039 more are exported by a file and not by its entry.
+Totals: 1241 name(s) leave through a public entry (646 of them published by table T-064), 1039 more are exported by a file and not by its entry.

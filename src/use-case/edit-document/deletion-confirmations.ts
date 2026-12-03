@@ -37,17 +37,24 @@ function deletionOwedBy(
 ): DeletionQuestion | null {
   const lists = listsOf(held.scheduleData)
   const lostTaskGroups = new Set<string>()
+  // Why: the task groups the deleted things stand on; a lost Task on any other is shown elsewhere (IMPS-260, IMPS-262).
+  const viewedTaskGroups = new Set<string>()
   const seeds = new Set<number>()
   let owed = false
   for (const command of commands) {
     if (command.type === 'deleteTaskGroup') {
       const rows = subtreeOf(lists.taskGroups, command.taskGroupId)
       if (rows === null) continue
-      for (const one of rows.taskGroups) lostTaskGroups.add(one.id)
+      for (const one of rows.taskGroups) {
+        lostTaskGroups.add(one.id)
+        viewedTaskGroups.add(one.id)
+      }
       owed = true
       continue
     }
     if (command.type !== 'deleteTask') continue
+    const deleted = lists.tasks.find((one) => one.uid === command.taskUid)
+    if (deleted !== undefined) viewedTaskGroups.add(deleted.grs.taskGroupId)
     if (!lists.tasks.some((one) => one.parentTaskUid === command.taskUid)) continue
     seeds.add(command.taskUid)
     owed = true
@@ -62,7 +69,7 @@ function deletionOwedBy(
     if (!lostTasks.has(task.uid)) continue
     items.push({
       name: task.name ?? null,
-      isShownOnAnotherTaskGroup: lostTaskGroups.size > 0 && !lostTaskGroups.has(task.grs.taskGroupId),
+      isShownOnAnotherTaskGroup: !viewedTaskGroups.has(task.grs.taskGroupId),
     })
   }
   const question: DeletionQuestion['question'] = asked ?? (lostTaskGroups.size > 0 ? 'QN-1' : 'QN-2')

@@ -43,6 +43,17 @@ const [RULE_THICKNESS_PX, RULE_SIDE_GAP_PX] = ((): readonly [number, number] => 
   return [Number.parseFloat(found[1] as string), Number.parseFloat(found[2] as string)]
 })()
 
+// Spec: S-235, IMPS-1852
+// Why: the Command Palette draws S-143's clearance through S-235 (IMPS-1852); the thickness is drawn as stated.
+const PALETTE_SCALE = ((): number => {
+  const row = T_206.rows.find((one) => one.id === 'S-235')
+  const found = /\d+(?:\.\d+)?/.exec(bare(row?.by[VALUE_COLUMN] ?? ''))
+  if (found === null) throw new Error('table T-206 no longer states S-235 as a number')
+  return Number.parseFloat(found[0])
+})()
+
+const DRAWN_RULE_SIDE_GAP_PX = RULE_SIDE_GAP_PX * PALETTE_SCALE
+
 const U_26 = ((): string => {
   const row = specTable('T-103').rows.find((one) => one.id === 'U-26')
   if (row === undefined) throw new Error('table T-103 no longer has row U-26')
@@ -805,9 +816,9 @@ describe('S-143 (利用者の裁定 2026-08-29) -- the gap reaches every side of
       const gaps = effectiveMarginPx(rule)
       for (const side of SIDES) {
         expect(
-          statesPx(gaps[side] ?? '', RULE_SIDE_GAP_PX),
+          statesPx(gaps[side] ?? '', DRAWN_RULE_SIDE_GAP_PX),
           `${side} margin of a boundary line: states ${JSON.stringify(gaps[side]) ?? 'nothing'}, ` +
-            `wanted ${RULE_SIDE_GAP_PX}px. ${styleOf(rule)}`,
+            `wanted ${DRAWN_RULE_SIDE_GAP_PX}px. ${styleOf(rule)}`,
         ).toBe(true)
       }
     }

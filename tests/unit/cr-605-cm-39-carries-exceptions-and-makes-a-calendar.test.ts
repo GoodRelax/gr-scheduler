@@ -139,7 +139,7 @@ const ONLY_NON_BASE = (pointer: number | null): Document =>
     calendarOf({ uid: 6, isBaseCalendar: false }),
   ])
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 const setCalendar = (part: Record<string, unknown>): DocumentCommand => ({ type: 'replaceCalendarRules', ...part }) as unknown as DocumentCommand
 

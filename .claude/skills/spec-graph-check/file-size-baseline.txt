@@ -5,7 +5,7 @@
 1640 src/adapter/screen-renderer/delay-diagnostics-report.ts
 1562 src/framework/dom-screen-surface/dom-screen-surface.ts
 1533 src/framework/dom-screen-surface/properties-panel-drawing.ts
-1505 src/adapter/input-command-translator/input-command-translator.ts
+1504 src/adapter/input-command-translator/input-command-translator.ts
 1440 src/entity/document-model/schedule/delay-diagnostics.ts
 1422 src/entity/document-model/schedule/delay-fixes.ts
 1345 src/framework/dom-screen-surface/search-panel-drawing.ts
@@ -16,5 +16,5 @@
 1118 src/use-case/import-document/import-document.ts
 1107 src/adapter/input-command-translator/item-grab.ts
 1068 src/framework/mcp-relay-server/mcp-relay-server.ts
-1019 src/adapter/svg-renderer/schedule-task-figures.ts
+1012 src/adapter/svg-renderer/schedule-task-figures.ts
 1006 src/adapter/screen-renderer/screen-renderer.ts

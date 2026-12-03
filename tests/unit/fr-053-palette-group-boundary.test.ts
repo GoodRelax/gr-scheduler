@@ -42,6 +42,17 @@ const [RULE_THICKNESS_PX, RULE_SIDE_GAP_PX] = ((): readonly [number, number] => 
   return [Number.parseFloat(found[1] as string), Number.parseFloat(found[2] as string)]
 })()
 
+// Spec: S-235, IMPS-1852
+// Why: the Command Palette draws S-143's clearance through S-235 (IMPS-1852); the thickness is drawn as stated.
+const PALETTE_SCALE = ((): number => {
+  const row = T_206.rows.find((one) => one.id === 'S-235')
+  const found = /\d+(?:\.\d+)?/.exec(bare(row?.by[VALUE_COLUMN] ?? ''))
+  if (found === null) throw new Error('table T-206 no longer states S-235 as a number')
+  return Number.parseFloat(found[0])
+})()
+
+const DRAWN_RULE_SIDE_GAP_PX = RULE_SIDE_GAP_PX * PALETTE_SCALE
+
 const GRAB_BAND_HEIGHT_PX = ((): number => {
   const written = cellOf('S-135a')
   const found = /-?\d+(?:\.\d+)?/.exec(written)
@@ -753,7 +764,7 @@ describe('FR-053 (MUST) -- the boundary between two groups is shown by a line', 
     for (const rule of rules) {
       const gaps = sideGapsOf(rule)
       expect(
-        gaps.some((written) => statesPx(written, RULE_SIDE_GAP_PX)),
+        gaps.some((written) => statesPx(written, DRAWN_RULE_SIDE_GAP_PX)),
         `${styleOf(rule)} states ${gaps.join(' | ') || 'no horizontal margin'}`,
       ).toBe(true)
     }

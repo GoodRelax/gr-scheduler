@@ -103,12 +103,13 @@ const HOUR_LABEL_STRIDES = [1, 2, 3] as const
 
 const WIDEST_HOUR_LABEL_STRIDE = 3
 
-// Spec: TM-5, S-83, IMPS-712
-// Why: a two-digit hour label and its gap, the width S-83's note derives its threshold from.
+// Spec: TM-5, S-83, S-135, IMPS-712
+// Why: a two-digit hour label and its gap at S-8, the width S-83's note derives its threshold from; the hour is
+// read at S-8 as the tiers are (thresholdPxPerDayOf), so the label and the gap both grow with the ruler type.
 /** @purity pure */
 function hourStrideOf(pxPerDay: number, settings: DrawnSettings): number {
-  const room = labelWidth('00', rulerFontSizePxOf(settings), settings) + settings.rulerLabelGap
-  const pxPerHour = pxPerDay / HOURS_PER_DAY
+  const room = labelWidth('00', SETTINGS_CONSTANTS.fontMin, settings) + SETTINGS_CONSTANTS.rulerLabelGap
+  const pxPerHour = thresholdPxPerDayOf(pxPerDay, settings) / HOURS_PER_DAY
   return HOUR_LABEL_STRIDES.find((stride) => stride * pxPerHour >= room) ?? WIDEST_HOUR_LABEL_STRIDE
 }
 

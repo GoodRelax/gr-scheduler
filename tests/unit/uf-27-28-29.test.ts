@@ -205,7 +205,7 @@ const HISTORY_LIMITS = {
 const SETTINGS_LIMITS: SettingsLimits = {
   zoomMin: 0.02,
   zoomMax: 64,
-  taskGroupAreaWidthWithoutPanels: 982,
+  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
 }
 
 const SCREEN: ScreenEnvironment = {
@@ -867,7 +867,7 @@ describe('IF-7 -- every current value arrives over the seam (LY-5 of table T-060
             // Why: the bound is drawn px and setTaskGroupPanelWidthPx writes a stored width, which FR-039 scales on the way in.
             set: {
               taskGroupPanelWidthPx:
-                SETTINGS_LIMITS.taskGroupAreaWidthWithoutPanels / displayRatioOf(one.document.documentSettings ?? {}),
+                SETTINGS_LIMITS.taskGroupAreaWidthWithoutTaskGroupPanel / displayRatioOf(one.document.documentSettings ?? {}),
             },
           },
         ],

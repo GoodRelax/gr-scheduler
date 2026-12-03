@@ -59,7 +59,7 @@ const contextOf = (document: Document): InputContext =>
 const SETTINGS_LIMITS: SettingsLimits = {
   zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
   zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-  taskGroupAreaWidthWithoutPanels: 982,
+  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
 }
 const STEP_BYTES = Buffer.byteLength(JSON.stringify(START), 'utf8')
 const ROOMY_LIMITS: HistoryLimits = { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: STEP_BYTES * (NOT_STORED_LIMITS['S-94'] + 4) }

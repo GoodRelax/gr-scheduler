@@ -616,7 +616,8 @@ function entranceHoverGroundCss(): string {
     `[data-unit="${UNIT_ROW}"] button[data-icon]:not([aria-disabled="true"])` +
     ':not([data-armed="true"]):not([data-pressed="true"]):not([data-pinned="true"])' +
     // Why: `!important` because entrance grounds are inline declarations, which outrank any rule.
-    `:hover{background:${stateGround(PAINT.hoveredEntrance, 'S-214')} !important;}`
+    `:hover{background:${stateGround(PAINT.hoveredEntrance, 'S-214')} !important;}` +
+    `[data-unit="${UNIT_ROW}"] button[data-armed="true"]:not([aria-disabled="true"]):hover{box-shadow:inset 0 0 0 100vmax ${stateGround(PAINT.hoveredEntrance, 'S-214')};}`
   )
 }
 
@@ -984,8 +985,7 @@ function placePanels(view: ScreenView, panels: { readonly taskGroupPanel: HTMLEl
   const place =
     propertiesEdge === null
       ? `right:0;top:${top}px;bottom:0;width:max-content;`
-      : `left:${propertiesEdge.x + propertiesEdge.width}px;` +
-        `top:${top}px;right:0;bottom:0;`
+      : `left:${propertiesEdge.x}px;top:${top}px;right:0;bottom:0;`
   propertiesPanel.setAttribute('style', propertiesPanelStyle() + place + zIndexStyle('UZ-11'))
   // Why: a new panel width re-wraps the text fields and re-sizes the date entries, so each is fitted again (FR-006).
   fitPanelFields(propertiesPanel)

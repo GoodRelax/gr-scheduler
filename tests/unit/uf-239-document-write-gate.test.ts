@@ -162,7 +162,7 @@ describe('settingsLimitsOf: the limits the gate checks settings against', () => 
     expect(limits.zoomMax).toBe(240)
   })
 
-  it('IMPS-1780: the width without panels adds the task group area and both panels, never one panel alone', () => {
+  it('IMPS-1780: the width the task group panel may take is the task group area and that panel; the open properties panel stays out', () => {
     const frame = {
       ...FRAME,
       regions: {
@@ -172,11 +172,11 @@ describe('settingsLimitsOf: the limits the gate checks settings against', () => 
         propertiesPanel: { ...SCENE.context.regions.propertiesPanel, width: 300 },
       },
     } as unknown as FrameValues
-    expect(settingsLimitsOf(frame).taskGroupAreaWidthWithoutPanels).toBe(1400)
+    expect(settingsLimitsOf(frame).taskGroupAreaWidthWithoutTaskGroupPanel).toBe(1100)
   })
 
-  it('UF-239: with no frame measured yet, the width without panels is 0', () => {
-    expect(settingsLimitsOf(null).taskGroupAreaWidthWithoutPanels).toBe(0)
+  it('UF-239: with no frame measured yet, the width without the task group panel is 0', () => {
+    expect(settingsLimitsOf(null).taskGroupAreaWidthWithoutTaskGroupPanel).toBe(0)
   })
 })
 

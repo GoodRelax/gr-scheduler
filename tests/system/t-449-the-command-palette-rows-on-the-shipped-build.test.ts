@@ -344,7 +344,6 @@ test.describe('FR-053 size and scale', () => {
 
   // Spec: IMPS-1852
   test('the gap between the shape and the entrance frame is at least S-141 x S-235 on every side', async ({ page }) => {
-    test.fail(true, 'DFC-3849: the gap above and below the shape is drawn about 1.7 px, short of S-141 x S-235')
     await opened(page)
     const { gaps } = await entranceMeasure(page)
     for (const gap of gaps) expect(gap, `gaps ${gaps.map((one) => one.toFixed(2)).join(' ')}`).toBeGreaterThanOrEqual(SHAPE_GAP * PALETTE_SCALE - 0.1)
@@ -352,7 +351,6 @@ test.describe('FR-053 size and scale', () => {
 
   // Spec: IMPS-1823, IMPS-1851, IMPS-1852
   test('the band is S-135a x S-235 high with IC-53 and IC-75 on it, minimized or not, at any display scale', async ({ page }) => {
-    test.fail(true, 'DFC-3849: the band is drawn 24 px (S-135a) high; IMPS-1852 asks S-235 on the grip height too')
     await opened(page)
     await documentWithTask(page, 'Basic design')
     const expected = BAND_HEIGHT * PALETTE_SCALE
@@ -371,7 +369,6 @@ test.describe('FR-053 size and scale', () => {
 
   // Spec: IMPS-1852
   test('the space around the rule between groups is S-143 x S-235 on every side', async ({ page }) => {
-    test.fail(true, 'DFC-3849: the space around the group rule is drawn 6 px (S-143 unscaled); IMPS-1852 asks S-235 on it')
     await opened(page)
     const spaces = await page.evaluate((palette) => {
       const groups = [...document.querySelectorAll(`${palette} [data-role="Palette Groups"]`)]

@@ -58,9 +58,7 @@ test('IMPS-1588: releasing an unset fade-out point on the day it stood on writes
 })
 
 // Spec: IMPS-1587
-test('IMPS-1587: a fade-out point pulled less than the S-208 distance still moves by the days it crossed (DFC-3847)', async ({ page }) => {
-  // Temporary: the fade grab has no start threshold (IMPS-1587); here a 5 px pull writes nothing (DFC-3847). Until: DFC-3847 is fixed.
-  test.fail(process.env['GRS_UC_SHOW_MISMATCH'] !== '1', 'DFC-3847: a fade-out grab point pulled 5 px (under S-208) does not move')
+test('IMPS-1587: a fade-out point pulled less than the S-208 distance still moves by the days it crossed', async ({ page }) => {
   await opened(page)
   const uid = await documentWithTask(page, 'Basic design')
   await applied(page, [{ type: 'editDocumentSettings', set: { dayWidthPx: 8 } }], 'a day is 8 px wide')

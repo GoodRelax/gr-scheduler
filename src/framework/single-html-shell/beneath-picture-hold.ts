@@ -56,7 +56,7 @@ function beneathPictureKeyOf(inputs: BeneathPictureInputs): BeneathPictureKey {
     schedule, layout, geometry, selection, tentativeLink,
     viewer: { themePreference, guideCursorMode, currentLandingMarkDisplayState },
     follow, watermark, weekdayWords, settings, regions,
-    reading: beneathPointerReadingOf(geometry, regions, viewer, pointer ?? null, hovered ?? null),
+    reading: beneathPointerReadingOf(regions, viewer, pointer ?? null, hovered ?? null),
   }
 }
 

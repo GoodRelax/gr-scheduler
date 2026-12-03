@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 541 | 6839 | 10 | 3 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 162 | 868 | 15 | 13 | 0 | 0 |
-| `unit` | TS-6 | - | 249 | 4641 | 5 | 1 | 2 | 1 |
+| `system` | TS-3 | - | 162 | 868 | 4 | 2 | 0 | 0 |
+| `unit` | TS-6 | - | 249 | 4641 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 979 | 12471 | 30 | 17 | 14 | 5 |
+| **all** | | | 979 | 12471 | 15 | 6 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -52,12 +52,12 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/contract/w3-t5-the-grs-json-schema-is-generated-from-the-manuscripts.contract.test.ts` | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | - |
 
-## 5. Expected-to-fail cases (30)
+## 5. Expected-to-fail cases (15)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 10 of 30.
+named either way: 10 of 15.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
@@ -73,24 +73,9 @@ named either way: 10 of 30.
 | `tests/contract/usecase-one-to-one.contract.test.ts` | T-062 | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
-| `tests/system/t-257-t-344-t-602-the-holiday-settings-window.test.ts` | DFC-3848: the heading row scrolls with the rows | DFC-3848 |
 | `tests/system/t-428-binding-parents-on-the-shipped-build.test.ts` | children 1 and 2 dragged onto task 3: nothing is written and NT-1 tells RS-55 | DFC-3844 |
-| `tests/system/t-431-the-press-order-holds-on-the-drawing-only.test.ts` | (title computed at run time) | DFC-3847 |
-| `tests/system/t-434-the-grab-order-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3847 |
-| `tests/system/t-437-the-fade-grab-points.test.ts` | (title computed at run time) | DFC-3847 |
-| `tests/system/t-447-the-screen-parts-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3842 |
-| `tests/system/t-448-the-task-group-panel-width-is-judged-on-both-panels.test.ts` | (title computed at run time) | DFC-3849 |
-| `tests/system/t-449-the-command-palette-rows-on-the-shipped-build.test.ts` | the band is S-135a x S-235 high with IC-53 and IC-75 on it, minimized or not, at any di... | DFC-3849 |
-| `tests/system/t-449-the-command-palette-rows-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3849 |
-| `tests/system/t-449-the-command-palette-rows-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3849 |
-| `tests/system/t-600-what-each-ruler-stage-prints.test.ts` | DFC-3848: at 15.00 px an hour under 13.13 px type the code strides 1 hour; F + S-135 =... | DFC-3848 |
 | `tests/system/t-621-zoom-to-fit-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3845 |
-| `tests/system/t-683-the-help-and-the-windows-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3846 |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
-| `tests/unit/t-020a-plan-actual-guides.test.ts` | DFC-3843 an arrow draws one level line from the end of its actual line to the near end... | DFC-3843 |
-| `tests/unit/t-389-deletion-rows.test.ts` | IMPS-262 (DFC-3846): a Task with descendants is listed as a task group is -- the same n... | DFC-3846 |
-| `tests/unit/t-442-hover-restore-and-the-dependency-tool-more.test.ts` | DFC-3850: at every point near an unstarted Task only the figure of the answering grab a... | DFC-3850 |
-| `tests/unit/t-442-hover-restore-and-the-dependency-tool-more.test.ts` | DFC-3850: a progress label starts a line | DFC-3850 |
 
 ## 6. The unit files kept for now (249) -- listing only
 
@@ -1003,7 +988,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-239-t-457-t-460-drawing-and-naming-on-the-built-page.test.ts` | 7 | FR-001, FR-083, FR-085, FR-091 | - | T-239, T-453, T-457, T-460 | SL-4 | - | - | - | - |
 | `tests/system/t-242-mspdi-dates-apart-from-the-watermark-more.test.ts` | 1 | FR-020 | - | T-242 | WM-5 | - | - | - | - |
 | `tests/system/t-242-t-633-the-watermark-on-the-built-page.test.ts` | 5 | FR-020, FR-086 | - | T-207, T-242, T-633 | S-99a, S-100, WM-2, WM-3 | - | - | - | - |
-| `tests/system/t-257-t-344-t-602-the-holiday-settings-window.test.ts` | 4 | - | - | T-257, T-344, T-602 | RR-2, RR-3, RS-89, WB-9, WC-5 | - | DFC-3848 | 1: DFC-3848 | - |
+| `tests/system/t-257-t-344-t-602-the-holiday-settings-window.test.ts` | 4 | - | - | T-257, T-344, T-602 | RR-2, RR-3, RS-89, WB-9, WC-5 | - | - | - | - |
 | `tests/system/t-258-the-name-list-confirmation-on-the-shipped-build.test.ts` | 3 | - | - | T-206, T-258, T-389, T-681 | CQ-2, CQ-4, IC-82, QN-1, S-242 | - | - | - | - |
 | `tests/system/t-336-enter-settles-a-name-under-the-minimized-help-more.test.ts` | 2 | FR-036 | - | T-336 | HN-3, IC-23, SK-19 | - | - | - | - |
 | `tests/system/t-349-the-branding-is-a-plain-text-link.test.ts` | 1 | FR-051 | - | T-212, T-349 | BR-5, EZ-2, S-124 | - | - | - | - |
@@ -1023,21 +1008,21 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-427-the-fix-proposal-columns-on-the-shipped-build.test.ts` | 5 | - | - | T-206, T-427 | FM-1, FM-4, FM-5, RW-9, RW-10, S-425, S-478, S-481 | - | - | - | - |
 | `tests/system/t-428-binding-parents-on-the-shipped-build.test.ts` | 3 | - | - | T-428 | NT-1, PK-17, RS-55 | - | DFC-3844 | 1: DFC-3844 | - |
 | `tests/system/t-430-the-task-group-under-the-pointer-stays-on-a-zoom.test.ts` | 1 | FR-016 | - | T-430 | - | - | - | - | - |
-| `tests/system/t-431-the-press-order-holds-on-the-drawing-only.test.ts` | 1 | FR-016 | - | T-023a, T-431 | PTD-1 | - | DFC-3847 | 1: DFC-3847 | - |
+| `tests/system/t-431-the-press-order-holds-on-the-drawing-only.test.ts` | 1 | FR-016 | - | T-023a, T-431 | PTD-1 | - | - | - | - |
 | `tests/system/t-432-the-arm-stays-after-a-placement.test.ts` | 1 | FR-016 | - | T-432 | - | - | - | - | - |
 | `tests/system/t-433-a-plain-wheel-past-the-ends.test.ts` | 1 | FR-016 | - | T-433 | MK-1, OPQ-1 | - | - | - | - |
 | `tests/system/t-433-one-line-and-one-notch-everywhere-more.test.ts` | 2 | FR-016 | - | T-206, T-433 | MK-3, S-514 | - | - | - | - |
-| `tests/system/t-434-the-grab-order-on-the-shipped-build.test.ts` | 6 | FR-016 | - | T-023d, T-212, T-434 | EZ-6, GR-14, GR-23, IC-7, S-439 | - | DFC-3847 | 1: DFC-3847 | - |
+| `tests/system/t-434-the-grab-order-on-the-shipped-build.test.ts` | 6 | FR-016 | - | T-023d, T-212, T-434 | EZ-6, GR-14, GR-23, IC-7, S-439 | - | - | - | - |
 | `tests/system/t-435-the-box-grabs-on-the-shipped-build.test.ts` | 5 | FR-016 | - | T-206, T-435 | HB-10, HB-11, IC-7, S-230, S-372, S-373, SL-8 | - | - | - | - |
-| `tests/system/t-437-the-fade-grab-points.test.ts` | 2 | FR-016 | - | T-012a, T-437 | GA-8, S-208 | - | DFC-3847 | 1: DFC-3847 | - |
+| `tests/system/t-437-the-fade-grab-points.test.ts` | 2 | FR-016 | - | T-012a, T-437 | GA-8, S-208 | - | - | - | - |
 | `tests/system/t-441-the-shown-heading-checkbox-keeps-the-host-shape.test.ts` | 1 | FR-106 | - | T-441 | - | - | - | - | - |
 | `tests/system/t-446-outside-presses-and-pictures-mid-drag-more.test.ts` | 4 | FR-152 | - | T-446 | UZ-5, UZ-11 | - | - | - | - |
-| `tests/system/t-447-the-screen-parts-on-the-shipped-build.test.ts` | 4 | FR-051 | - | T-109, T-447 | S-234 | - | DFC-3842 | 1: DFC-3842 | - |
-| `tests/system/t-448-the-task-group-panel-width-is-judged-on-both-panels.test.ts` | 1 | FR-052 | - | T-109, T-448 | CM-111 | - | DFC-3849 | 1: DFC-3849 | - |
-| `tests/system/t-449-the-command-palette-rows-on-the-shipped-build.test.ts` | 16 | FR-053 | - | T-012, T-103, T-109, T-206, T-449 | AR-3, IC-53, IC-75, S-135a, S-138, S-141, S-143, S-216, S-235, SH-5 | - | DFC-3849, DFC-3849, DFC-3849 | 3: DFC-3849, DFC-3849, DFC-3849 | - |
+| `tests/system/t-447-the-screen-parts-on-the-shipped-build.test.ts` | 4 | FR-051 | - | T-109, T-447 | S-234 | - | - | - | - |
+| `tests/system/t-448-the-task-group-panel-width-is-judged-on-both-panels.test.ts` | 1 | FR-052 | - | T-109, T-448 | CM-111 | - | - | - | - |
+| `tests/system/t-449-the-command-palette-rows-on-the-shipped-build.test.ts` | 16 | FR-053 | - | T-012, T-103, T-109, T-206, T-449 | AR-3, IC-53, IC-75, S-135a, S-138, S-141, S-143, S-216, S-235, SH-5 | - | - | - | - |
 | `tests/system/t-450-the-search-window-follows-the-document.test.ts` | 2 | FR-151 | - | T-036, T-103, T-109, T-450 | S-99g, SK-24 | - | - | - | - |
 | `tests/system/t-451-no-key-outside-table-t-036.test.ts` | 3 | - | - | T-036, T-451 | SK-1, SK-1a, U-55 | - | - | - | - |
-| `tests/system/t-600-what-each-ruler-stage-prints.test.ts` | 6 | - | - | T-238, T-600 | S-8, S-30, S-83, S-85, S-135, S-219, TM-2, TM-3, TM-4 | - | DFC-3848 | 1: DFC-3848 | - |
+| `tests/system/t-600-what-each-ruler-stage-prints.test.ts` | 6 | - | - | T-238, T-600 | S-8, S-30, S-83, S-85, S-135, S-219, TM-2, TM-3, TM-4 | - | - | - | - |
 | `tests/system/t-603-t-375-date-times-in-the-view-zone-and-in-the-picture.test.ts` | 2 | - | - | T-375, T-603 | TX-4, TX-9 | - | - | - | - |
 | `tests/system/t-608-the-shape-floor-and-no-draw-all-count.test.ts` | 3 | - | - | T-608 | GA-9, S-49, S-236 | - | - | - | - |
 | `tests/system/t-609-pinned-task-groups-on-the-shipped-build.test.ts` | 3 | FR-098 | - | T-206, T-609 | S-151, S-214 | - | - | - | - |
@@ -1045,7 +1030,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-623-the-record-keeps-the-newest-more.test.ts` | 1 | FR-102 | - | T-206, T-623 | S-207 | - | - | - | - |
 | `tests/system/t-627-highlight-and-comment-boxes-on-the-shipped-build.test.ts` | 4 | FR-019, FR-320, FR-323 | - | T-016, T-109, T-206, T-217, T-625, T-627, T-628 | HB-12, S-208, S-312 | - | - | - | - |
 | `tests/system/t-668-the-agent-api-entrance-and-its-memory.test.ts` | 3 | - | - | T-666, T-668 | IC-20 | - | - | - | - |
-| `tests/system/t-683-the-help-and-the-windows-on-the-shipped-build.test.ts` | 5 | - | - | T-236, T-390, T-391, T-680, T-683 | IN-4, MK-13, S-147, S-201, S-202, S-214, SK-4 | - | DFC-3846 | 1: DFC-3846 | - |
+| `tests/system/t-683-the-help-and-the-windows-on-the-shipped-build.test.ts` | 5 | - | - | T-236, T-390, T-391, T-680, T-683 | IN-4, MK-13, S-147, S-201, S-202, S-214, SK-4 | - | - | - | - |
 | `tests/system/t-684-the-scrollbar-hint-leaves-with-the-pointer.test.ts` | 1 | FR-037 | - | T-212, T-684 | S-124, S-439 | - | - | - | - |
 | `tests/system/t-685-the-screen-language-stays-out-of-the-document.test.ts` | 3 | FR-038 | - | T-685 | - | - | - | - | - |
 | `tests/system/t-700-the-display-settings-on-the-shipped-build.test.ts` | 8 | FR-039 | - | T-109, T-215, T-252, T-700 | DS-1, DS-4, DS-6, DS-7, DS-9, IC-104, IC-105, K-85, K-125, S-1, S-3, S-4, S-70, S-76, S-79 | - | - | - | - |
@@ -1087,7 +1072,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-429-rs-60-the-notice-is-raised.test.ts` | 5 | - | - | T-036, T-103, T-233, T-265 | MR-3, NT-5, RS-60 | - | - | - | yes |
 | `tests/unit/cr-430-table-go-the-values-a-release-puts.test.ts` | 18 | FR-011 | - | T-245, T-266 | GO-5, GO-6, GO-7, GO-8, GO-9, GO-10, GO-11, PE-8, S-63, S-129, S-130 | - | - | - | - |
 | `tests/unit/cr-439-app-header-file-status-and-entrances.test.ts` | 10 | FR-029, FR-035, FR-101 | - | - | IF-9, S-149, S-210, U-27 | - | - | - | - |
-| `tests/unit/cr-439-command-palette-armed-and-grab-band.test.ts` | 8 | FR-053 | - | T-109 | EN-1, IC-53, S-183, SC-6 | - | - | - | - |
+| `tests/unit/cr-439-command-palette-armed-and-grab-band.test.ts` | 8 | FR-053 | - | T-109 | EN-1, IC-53, S-183, S-235, SC-6 | - | - | - | - |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | 10 | - | - | T-037 | NT-1, NT-3, NT-5, NT-7, NT-8, NT-9, U-55, U-57 | - | - | 1: none | - |
 | `tests/unit/cr-439-open-modals-help-roster-report-export.test.ts` | 8 | FR-023, FR-036, FR-099 | - | T-024 | IF-9, U-30, U-54, U-62 | - | - | - | - |
 | `tests/unit/cr-439-properties-panel-fields.test.ts` | 8 | FR-006, FR-007 | - | T-016, T-017, T-294 | CL-1, CV-9, IF-9, PR-1, PR-9, PR-17 | - | - | - | - |
@@ -1203,8 +1188,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/fr-039-the-theme-starts-from-the-browser.test.ts` | 1 | FR-039 | - | - | S-72 | - | - | - | - |
 | `tests/unit/fr-043-dummy-drawn.test.ts` | 22 | FR-011, FR-013, FR-017, FR-025, FR-039, FR-041, FR-043, FR-054, FR-055, FR-080, FR-093, FR-104 | - | T-020, T-041, T-068, T-076, T-206, T-240, T-266 | BO-1, DM-1, DM-3, DM-7, EP-5, EP-14, GA-1, GA-5, GA-6, GA-16, GA-17, GA-18, GA-21, GA-22, LF-9, LF-10, NS-1, NS-3, PI-19, PM-1, PM-1a, S-1, S-5, S-6, S-63, S-99h, S-129, S-130, S-131, S-180, S-217, S-247, S-257, S-260, U-2, U-5, U-52, WY-3, ZO-1, ZO-1a, ZO-2, ZO-3, ZO-4, ZO-5 | - | - | - | - |
 | `tests/unit/fr-052-t-023d-picture-while-held.test.ts` | 48 | FR-027, FR-031, FR-051, FR-052, FR-054, FR-072, FR-075, NFR-010 | - | T-012a, T-023c, T-023d, T-027, T-028, T-203, T-252, T-266 | BT-4, FD-4, FD-5, FD-6, FT-3, GA-7, GA-8, IN-1, IN-1a, IN-4, IV-12, MK-13, RV-6, S-37, S-79, S-125, S-134, S-171, SK-6, SK-8, SL-2, UF-48, UN-16, WT-2 | - | - | - | - |
-| `tests/unit/fr-053-palette-group-boundary.test.ts` | 5 | FR-023, FR-029, FR-038, FR-053 | - | T-103, T-109, T-202, T-206, T-305 | BO-1, S-135a, S-143 | - | - | - | - |
-| `tests/unit/fr-053-palette-group-rule-isotropic-gap.test.ts` | 4 | FR-023, FR-053 | - | T-103, T-109, T-202, T-206, T-305 | BO-1, EN-1, S-143, U-26 | - | - | - | - |
+| `tests/unit/fr-053-palette-group-boundary.test.ts` | 5 | FR-023, FR-029, FR-038, FR-053 | - | T-103, T-109, T-202, T-206, T-305 | BO-1, S-135a, S-143, S-235 | - | - | - | - |
+| `tests/unit/fr-053-palette-group-rule-isotropic-gap.test.ts` | 4 | FR-023, FR-053 | - | T-103, T-109, T-202, T-206, T-305 | BO-1, EN-1, S-143, S-235, U-26 | - | - | - | - |
 | `tests/unit/fr-053-re-showing-clears-the-minimize.test.ts` | 7 | FR-053 | - | T-036, T-109, T-206 | CS-2, IC-7, IC-75, S-99e, S-200, SK-14, UF-48 | - | - | - | - |
 | `tests/unit/fr-072-a-moved-selection-does-not-open-the-panel.test.ts` | 25 | FR-006, FR-042, FR-052, FR-072, FR-091 | - | T-016, T-023, T-023d, T-036, T-109 | GA-6, GA-9, GA-18, HF-14, IC-17, IF-9, IN-1, IN-4, MK-13, PR-1, S-99g, S-171, SK-3, SK-8, SK-13, SK-19, SL-1 | - | - | - | - |
 | `tests/unit/fr-085-double-click-a-task-group-name.test.ts` | 10 | FR-031, FR-042, FR-072, FR-085 | - | T-023, T-051, T-103, T-109 | AT-53, IF-9, LR-6, MK-13, SK-19, U-27, UN-3 | - | - | - | - |
@@ -1231,7 +1216,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/property-date-field-delete-empties-the-date.test.ts` | 10 | FR-044 | - | T-016, T-103 | EX-12, PR-4, PR-6, PR-7, PR-10 | - | - | - | - |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | 4 | FR-017, FR-054 | - | - | - | - | - | - | - |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | 53 | FR-004, FR-018, FR-029, FR-032, FR-085 | - | T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 | AT-153, HF-1, HF-2, HF-3, HF-10, HF-11, HF-12, HF-13, HF-14, HF-16, HF-17, HF-18, HF-20, HR-1, HR-1a, HR-2, HR-3, HR-4, HR-5, HR-6, HR-7, IC-82, IC-106, IN-1, OP-10, RS-28, RS-31, RS-32, TD-1, TD-2 | - | - | - | - |
-| `tests/unit/t-020a-plan-actual-guides.test.ts` | 6 | FR-084 | - | T-020a | GD-1, GD-2, GD-3, GD-4, GD-5, GD-7, S-103, S-104, S-105 | - | - | 1: DFC-3843 | - |
+| `tests/unit/t-020a-plan-actual-guides.test.ts` | 6 | FR-084 | - | T-020a | GD-1, GD-2, GD-3, GD-4, GD-5, GD-7, S-103, S-104, S-105 | - | - | - | - |
 | `tests/unit/t-023-wheel-goes-to-the-browser.test.ts` | 17 | FR-016, FR-027, FR-032, FR-051 | - | T-023, T-036, T-109, T-262, T-336 | BT-4, HN-1, IN-4, IN-4a, LY-5, MK-1, MK-2, MK-3, MK-4, MK-5, MK-9, MK-10, PTD-1, PTD-5, S-99g, SK-3, SK-8, SK-11, SK-13, U-55, UF-48, WB-2, ZE-2, ZE-3 | - | - | - | - |
 | `tests/unit/t-023a-ptd-1-pan-follows-the-pointer.test.ts` | 16 | FR-080, NFR-010 | - | T-023a, T-023d, T-437 | AT-51, FT-3, GA-9, MK-7, MK-9a, PTD-1, PTD-3, PTD-7, S-1, S-75, S-176, S-177 | - | - | - | - |
 | `tests/unit/t-023c-selection-points-at-what-exists.test.ts` | 12 | FR-046, NFR-010 | - | T-023c, T-036, T-050, T-230 | RD-1, RD-2, RD-6, SK-2, SK-3, SK-6, SK-7, SK-20, SL-1, SL-2, SL-3, SL-7b, UN-13, WS-3 | - | - | - | - |
@@ -1259,7 +1244,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/t-386-assignee-editing-rows.test.ts` | 4 | FR-008 | - | T-386 | AT-85, AT-86, AT-87, AT-88, AT-89 | - | - | - | - |
 | `tests/unit/t-387-undo-steps-rows.test.ts` | 2 | FR-031 | - | T-387 | IC-5, IC-14, SL-3 | - | - | - | - |
 | `tests/unit/t-388-what-the-selection-points-at.test.ts` | 5 | FR-018, FR-081 | - | T-388 | HF-11, SK-2, SL-2, SL-4, SL-5, SL-7b, SL-8 | - | - | - | - |
-| `tests/unit/t-389-deletion-rows.test.ts` | 8 | FR-032 | - | T-389 | CD-1, CD-2, CM-27, IC-82, NT-7, SK-3, SL-2, SL-4 | - | - | 1: DFC-3846 | - |
+| `tests/unit/t-389-deletion-rows.test.ts` | 8 | FR-032 | - | T-389 | CD-1, CD-2, CM-27, IC-82, NT-7, SK-3, SL-2, SL-4 | - | - | - | - |
 | `tests/unit/t-390-the-resource-list-rows.test.ts` | 3 | FR-099 | - | T-370, T-371, T-390 | AM-8, IC-62, IC-66, IC-68, IC-71, OP-3, RO-8 | - | - | - | - |
 | `tests/unit/t-391-duplication-rows.test.ts` | 3 | FR-033 | - | T-205, T-391 | RS-24, S-89, SK-4, SK-5, SL-2, SL-4, ST-7 | - | - | - | - |
 | `tests/unit/t-392-aligning-keeps-the-period.test.ts` | 2 | - | - | T-392 | IC-37, IC-38 | - | - | - | - |
@@ -1270,7 +1255,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/t-396-the-actual-bar.test.ts` | 2 | - | - | T-396 | S-49 | - | - | - | - |
 | `tests/unit/t-428-family-arrows-sit-with-the-dependency-lines-more.test.ts` | 2 | FR-135 | - | T-020, T-428 | IC-141, IP-3, ZO-4 | - | - | - | - |
 | `tests/unit/t-430-the-vertical-zoom-ceiling-on-a-frame-bench.test.ts` | 6 | FR-016 | - | T-201, T-203, T-430 | IC-15, S-4, S-5, S-7, S-13, ZE-5 | - | - | - | - |
-| `tests/unit/t-442-hover-restore-and-the-dependency-tool-more.test.ts` | 10 | FR-107 | - | T-246, T-442 | HB-12 | - | - | 2: DFC-3850, DFC-3850 | - |
+| `tests/unit/t-442-hover-restore-and-the-dependency-tool-more.test.ts` | 10 | FR-107 | - | T-246, T-442 | HB-12 | - | - | - | - |
 | `tests/unit/t-461-the-depth-of-the-hierarchy.test.ts` | 3 | - | - | T-461 | S-125 | - | - | - | - |
 | `tests/unit/t-681-the-manner-of-telling-a-person.test.ts` | 3 | FR-076 | - | T-233, T-234, T-681 | AV-4, QN-8, RS-6, RS-7, RS-15 | - | - | - | - |
 | `tests/unit/t-727-a-left-exit-route-is-the-mirrored-rule.test.ts` | 1 | FR-009 | - | T-222, T-727 | AT-46 | - | - | - | - |

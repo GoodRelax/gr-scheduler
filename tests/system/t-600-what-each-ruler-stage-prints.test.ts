@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { applied, opened } from './manual-scenarios-stage'
-import { openByDrop, settle, specMismatch, VIEWPORT } from '../use-case/uc-harness'
+import { openByDrop, settle, VIEWPORT } from '../use-case/uc-harness'
 import { scenarioDocument, settingDefault } from '../use-case/uc-scenario-document'
 
 const DOCUMENT = scenarioDocument({
@@ -117,8 +117,6 @@ test.describe('T-600 -- the rows of the Time Ruler on the shipped build', () => 
 
   // Spec: IMPS-712
   test('IMPS-712: the hour stride is the finest of 1, 2 and 3 hours whose width holds a two-digit label', async ({ page }) => {
-    // Temporary: at 15.00 px an hour under 13.13 px type the ruler strides 1 hour where F + S-135 = 15.13 px asks for 2 (DFC-3848). Until: DFC-3848 is fixed.
-    specMismatch('DFC-3848: at 15.00 px an hour under 13.13 px type the code strides 1 hour; F + S-135 = 15.13 px asks for 2')
     await openedWithDocument(page)
     // Why: the width of a two-digit label by the S-83 note at 12 px type: 2 units x S-8 x S-30 + S-135, read at the effective size.
     const twoDigits = 2 * Number(settingDefault('T-201', 'S-8')) * parseFloat(settingDefault('T-201', 'S-30')) + parseFloat(settingDefault('T-201', 'S-135'))

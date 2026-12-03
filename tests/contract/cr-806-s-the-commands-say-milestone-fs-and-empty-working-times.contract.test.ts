@@ -11,7 +11,7 @@ import type { SettingsLimits } from '../../src/use-case/edit-document/edit-docum
 import { BEFORE_ALL, FINISH_OF, START_OF, documentOf, taskIn, type TaskSpec } from './cr-731-stage'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 // Spec: T-018, DP-1, DP-4
 const FS = 1

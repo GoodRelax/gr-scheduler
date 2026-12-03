@@ -274,7 +274,7 @@ describe('IMPS-1375 -- fileSavedAt moves only on a file write; LastSaved is made
     const settingsLimits: SettingsLimits = {
       zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
       zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-      taskGroupAreaWidthWithoutPanels: 982,
+      taskGroupAreaWidthWithoutTaskGroupPanel: 982,
     }
     const bytes = Buffer.byteLength(JSON.stringify(document), 'utf8')
     const historyLimits: HistoryLimits = { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: bytes * (NOT_STORED_LIMITS['S-94'] + 4) }

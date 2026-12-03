@@ -259,7 +259,7 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
     maxSteps: NOT_STORED_LIMITS['S-94'],
     maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
   }
-  const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+  const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
   function build(): { wiring: AgentApiWiring; read: () => Document } {
     const state = {

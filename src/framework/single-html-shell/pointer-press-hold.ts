@@ -6,7 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
-import type { PressedOn, SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import { armedOf, type PressedOn, type SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   pressedRowOf,
   type HumanInput,
@@ -89,10 +89,14 @@ export function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: Poi
   const session = parts.readSession()
   const resolving = at.clickCount >= 2 ? 'doubleClick' : 'press'
   // Trap: without the Task Group Lanes test a bar clipped under the Task Group Panel still takes the press.
-  const hit =
-    on === null && regionAtPointer(frame.regions, at.x, at.y) === 'taskGroupArea'
-      ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), resolving, landedLinkIn(session))
-      : null
+  const isOnLanes = on === null && regionAtPointer(frame.regions, at.x, at.y) === 'taskGroupArea'
+  const pressed = isOnLanes ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), resolving, landedLinkIn(session)) : null
+  // Spec: IMPS-1528, IMPS-1672
+  // Why: armed, a label starts a line too; the double-click resolution answers labels (GR-10, GR-11) before other hits.
+  const isDependencyArmed = armedOf(session.screen.currentArmModeState)?.kind === 'dependencyArmed'
+  const hit = isOnLanes && isDependencyArmed && pressed?.item.kind !== 'task'
+    ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), 'doubleClick', landedLinkIn(session))
+    : pressed
   const pressRow = pressedRowOf({ at, hit }, { screen: session.screen, dualCursorFollowing: dualCursorFollowingIn(session), selection: selectedObjectsIn(session) })
   return {
     at,

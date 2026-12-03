@@ -82,14 +82,14 @@ const documentOf = (part: Record<string, unknown> = {}): Document =>
     },
   }) as unknown as Document
 
-// Why: taskGroupAreaWidthWithoutPanels is what the caller reads off the frame's
+// Why: taskGroupAreaWidthWithoutTaskGroupPanel is what the caller reads off the frame's
 // ScreenRegions (CS-1) and hands over; the arithmetic is layoutEngine's.
 const COLLAPSED_G1 = [
   { id: 'g1', showMode: 'automatic' },
   { id: 'g1a', parentTaskGroupId: 'g1', showMode: 'hiddenUntilZoomIn' },
 ]
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }

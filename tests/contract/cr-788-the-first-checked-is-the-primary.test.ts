@@ -124,7 +124,7 @@ describe('T-109 -- IC-123..IC-126 stand on the Properties Panel too, in the assi
   })
 })
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 const ASSIGNEE_ROW = 'PR-16'
 const ALPHA = { uid: 1, name: 'Alpha' }
 const BRAVO = { uid: 2, name: 'Bravo' }
