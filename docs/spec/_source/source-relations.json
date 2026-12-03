@@ -338,13 +338,13 @@
    "family": "rows",
    "fields": {
     "evidence": 102,
-    "rows": 90,
-    "xEvidence": 170
+    "rows": 91,
+    "xEvidence": 172
    },
    "prefixes": [
     "FR"
    ],
-   "count": 362
+   "count": 365
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -352,7 +352,7 @@
    "family": "rows",
    "fields": {
     "evidence": 247,
-    "rows": 196,
+    "rows": 197,
     "xEvidence": 334
    },
    "prefixes": [
@@ -404,7 +404,7 @@
     "WM",
     "ZE"
    ],
-   "count": 777
+   "count": 778
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -517,14 +517,14 @@
    "family": "RS",
    "fields": {
     "evidence": 5,
-    "rows": 4,
-    "xEffectArgument": 21,
-    "xEvidence": 10
+    "rows": 5,
+    "xEffectArgument": 23,
+    "xEvidence": 12
    },
    "prefixes": [
     "RS"
    ],
-   "count": 40
+   "count": 45
   },
   {
    "from": "docs/spec/_source/state-machines.json",

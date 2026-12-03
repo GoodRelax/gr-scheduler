@@ -1088,6 +1088,7 @@
 | 出来事 | どこから来るか | 運ぶ値 | 動かすもの |
 | --- | --- | --- | --- |
 | `interactionRecord/interactionRecordToggled` | 入力（`IC-76` を押して離した。記録していないときは始め、記録しているときは止める —— 開始と停止は同じ 1 つの入口である）: `IC-76` ・ `FR-102` | — | `interactionRecordingStateMachine` |
+| `interactionRecord/interactionRecordHandOutFailed` | 副作用の結果（記録の文をクリップボードへ渡せなかった（書き込みが拒まれたか、クリップボードの口が無い）。止めの遷移の後に答えが来るので、記録をまた始めた後に届くこともある）: `FR-102` ・ `CHN-9` ・ `RS-15` | — | `interactionRecordingStateMachine` |
 
 ### 根 `interactionRecord` の値
 
@@ -1109,14 +1110,15 @@
 
 | 出来事 | `notRecording` | `recordingInteractions` |
 | --- | --- | --- |
-| `interactionRecord/interactionRecordToggled` | → `recordingInteractions` / `beginInteractionRecord`（記録の溜めを空にし、始めた時刻を取り、始めたことを 1 行目に書く） | → `notRecording` / `handInteractionRecordToClipboard`（止めたことを書き、記録の文を組んでクリップボードへ渡し、溜めを空にする） |
+| `interactionRecord/interactionRecordToggled` | → `recordingInteractions` / `beginInteractionRecord`（記録の溜めを空にし、始めた時刻を取り、始めたことを 1 行目に書く） | → `notRecording` / `handInteractionRecordToClipboard`（止めたことを書き、記録の文を組んでクリップボードへ渡し、渡せたときに溜めを空にする（渡せなければ `interactionRecordHandOutFailed`）） |
+| `interactionRecord/interactionRecordHandOutFailed` | → 自己 / `raiseNotice`（`RS-15`）（故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる） | → 自己 / `raiseNotice`（`RS-15`）（故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる） |
 
 - `interactionRecordingStateMachine.notRecording` —— 初期。根拠 `S-206` ・ `FR-102`
 - `interactionRecordingStateMachine.recordingInteractions` —— 根拠 `FR-102` ・ `S-206` ・ `IC-76`
 
 表に無い出来事は `interactionRecordingStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 2（葉の状態 2 × 出来事 1）、ガードの枝ごとに数えて 2。
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 4。
 
 ## `Agent API`（`agentApi`）
 
