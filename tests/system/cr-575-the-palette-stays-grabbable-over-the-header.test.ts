@@ -70,6 +70,9 @@ const SUBPIXEL = 0.5
 
 // Why: past S-124 the description still needs a frame or two to be drawn and read back.
 const SHOW_ALLOWANCE_MS = 1_500
+// Why: a premise that the box comes waits for the box itself; S-124 + 1.5 s of wall clock missed boxes
+// Why: that came late on a loaded run (the cr-551 tooltip sweep, DFC-3863). The wait's timing is cr-576's, on the page's clock.
+const SHOWN_DEADLINE_MS = 15_000
 
 interface Rect {
   readonly left: number
@@ -389,7 +392,7 @@ test.describe('CR-575 item 5 -- pressing an entrance drops its description (IN-3
       const at = centerOf(entrance)
       await page.mouse.move(at.x, at.y)
       await expect
-        .poll(() => tooltipText(page), { timeout: S_124_MS + SHOW_ALLOWANCE_MS, message: `premise: resting on ${OPEN_HELP} shows its description` })
+        .poll(() => tooltipText(page), { timeout: SHOWN_DEADLINE_MS, message: `premise: resting on ${OPEN_HELP} shows its description` })
         .not.toBe('')
 
       // Step: press without moving the pointer, so only the press can drop the trigger

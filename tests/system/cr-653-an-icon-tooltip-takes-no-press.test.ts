@@ -74,6 +74,9 @@ const HINTS: ReadonlyMap<string, readonly string[]> = new Map(
 
 // Why: past a wait the box still needs a frame or two to be drawn and read back (as CR-576's cases allow).
 const SHOW_ALLOWANCE_MS = 1_500
+// Why: a premise that the box comes waits for the box itself; S-124 + 1.5 s of wall clock missed boxes
+// Why: that came late on a loaded run (the cr-551 tooltip sweep, DFC-3863). The wait's timing is cr-576's, on the page's clock.
+const SHOWN_DEADLINE_MS = 15_000
 // Why: a point this far inside an edge is inside the box whatever fraction the layout lands on.
 const INSET_PX = 2
 
@@ -233,7 +236,7 @@ async function restUntilHinted(page: Page, icon: string, at: Point): Promise<{ t
   await page.mouse.move(at.x, at.y, { steps: 4 })
   await expect
     .poll(async () => isHintOf(icon, (await shownNow(page)).text), {
-      timeout: S_124_MS + SHOW_ALLOWANCE_MS,
+      timeout: SHOWN_DEADLINE_MS,
       message: `premise: resting on ${icon} shows its description`,
     })
     .toBe(true)
