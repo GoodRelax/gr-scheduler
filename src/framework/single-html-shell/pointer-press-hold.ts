@@ -8,6 +8,7 @@ import { grabSizesOf, itemAtPointer, type Hit } from '../../entity/layout-engine
 import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { armedOf, type PressedOn, type SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
+  isScrollbarThumbPress,
   pressedRowOf,
   type HumanInput,
   type InputContext,
@@ -63,8 +64,8 @@ function measuredAtPress(
 // Spec: GR-21
 /** @purity pure */
 export function heldWholeOf(press: PointerPress | null): HeldWholes | null {
-  const axis = press?.on?.scrollbarAxis
-  if (press === null || axis === undefined) return null
+  if (!isScrollbarThumbPress(press)) return null
+  const axis = press.on.scrollbarAxis
   return {
     horizontal: axis === 'horizontal' ? press.horizontalWholeAtPress ?? null : null,
     vertical: axis === 'vertical' ? press.verticalWholeAtPress ?? null : null,

@@ -933,7 +933,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isOnTaskGroupArea` | -- | function isOnTaskGroupArea(context: InputContext, x: number, y: number): boolean |
 | `isParentPickingCtrlClick` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isParentPickingCtrlClick` | -- | function isParentPickingCtrlClick( press: PointerPress, release: { readonly x: number; readonly y: number }, context: Pick<InputContext, 'screen'>, ): boolean |
 | `isPlainEnterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPlainEnterKey` | PI-18 | 修飾なしの Enter のキー入力かを返す。 |
+| `isPointerRelease` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#isPointerRelease` | PI-18 | 入力がポインターを離したもの（`phase` が `up`）かを答え、真なら型を `PointerInput` に絞る。 |
 | `isPressedOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPressedOnTaskGroupArea` | -- | function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean |
+| `isScrollbarThumbPress` | entry | function | `src/adapter/input-command-translator/frame-drags.ts#isScrollbarThumbPress` | PI-18 | 押下がスクロールバーのつまみ（表 T-289 の `scrollbarThumb`）で始まったかを答え、真なら押下の `on` に軸が在る形へ絞る。 |
 | `isScrollPositionInForce` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isScrollPositionInForce` | -- | function isScrollPositionInForce(context: InputContext, to: ScrollAnchor): boolean |
 | `isSingleCharacterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSingleCharacterKey` | -- | function isSingleCharacterKey(key: string): boolean |
 | `isSwallowedSecondPress` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSwallowedSecondPress` | -- | function isSwallowedSecondPress(press: PointerPress, context: InputContext): boolean |
@@ -1458,7 +1460,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `panelFaceChangeWidthResetHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#panelFaceChangeWidthResetHoldOf` | -- | function panelFaceChangeWidthResetHoldOf() |
 | `runFrame` | file only | function | `src/framework/single-html-shell/frame-run.ts#runFrame` | -- | function runFrame(parts: FrameLoopParts): void |
 | `screenViewReadingsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#screenViewReadingsOf` | -- | function screenViewReadingsOf( held: Document, regions: ScreenRegions, layout: ScheduleLayout, heldWhole: HeldWholes \| null, taken: ScreenViewReadingsTaken, ... |
-| `ScreenViewReadingsTaken` | file only | interface | `src/framework/single-html-shell/frame-run.ts#ScreenViewReadingsTaken` | -- | interface ScreenViewReadingsTaken |
+| `ScreenViewReadingsTaken` | file only | interface | `src/framework/single-html-shell/frame-run.ts#ScreenViewReadingsTaken` | -- | interface ScreenViewReadingsTaken extends Pick< ScreenViewReadings, 'pointer' \| 'pointerRestedMs' \| 'hintTargetDwellMs' \| 'iconUnderPointer' \| 'isPointerOnHe... |
 | `shownTooltipAndNoticesHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#shownTooltipAndNoticesHoldOf` | -- | function shownTooltipAndNoticesHoldOf() |
 | `toldStackSafetyCapStopHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#toldStackSafetyCapStopHoldOf` | -- | function toldStackSafetyCapStopHoldOf() |
 | `watermarkNameAndTimeHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#watermarkNameAndTimeHoldOf` | -- | function watermarkNameAndTimeHoldOf() |
@@ -2139,6 +2141,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `holidaySettingsWindowPainter` | file only | function | `src/framework/dom-screen-surface/holiday-settings-drawing.ts#holidaySettingsWindowPainter` | -- | function holidaySettingsWindowPainter(host: Document, layer: HTMLElement, fields: HeldSurfaceField) |
 | `confirmationAnswerElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#confirmationAnswerElement` | -- | function confirmationAnswerElement( host: Document, answer: Confirmation['answers'][number], ): HTMLElement |
 | `confirmationElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#confirmationElement` | -- | function confirmationElement(host: Document, confirmation: Confirmation): HTMLElement |
+| `dismissButtonElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#dismissButtonElement` | -- | function dismissButtonElement(host: Document, text: string, keyAttribute: string, key: string): HTMLElement |
 | `keepFromInput` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#keepFromInput` | -- | function keepFromInput(element: HTMLElement): void |
 | `LINK_RELATION` | file only | const | `src/framework/dom-screen-surface/notices-drawing.ts#LINK_RELATION` | -- | const LINK_RELATION = 'noopener noreferrer' |
 | `LINK_TARGET` | file only | const | `src/framework/dom-screen-surface/notices-drawing.ts#LINK_TARGET` | -- | const LINK_TARGET = '_blank' |
@@ -2163,7 +2166,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `columnWidthPx` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#columnWidthPx` | -- | function columnWidthPx(column: SearchColumnView, sizing: ColumnSizing): number |
 | `DrawnRow` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnRow` | -- | interface DrawnRow |
 | `DrawnTable` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnTable` | -- | type DrawnTable = Pick<TableWindowView, 'columns' \| 'rows' \| 'jumpAt' \| 'glyphAt' \| 'showAt' \| 'showHeading' \| 'chosenAt' \| 'fixTable'> |
-| `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterChangeWatch` | -- | function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly read: () => readonly SearchFilterChange[] } |
+| `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterChangeWatch` | -- | function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly takeFilterChanges: () => readonly SearchFilterCha... |
 | `focusSearchWordIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#focusSearchWordIn` | -- | function focusSearchWordIn(panel: HTMLElement): boolean |
 | `measuredWidthFloor` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#measuredWidthFloor` | -- | function measuredWidthFloor(fontPx: number): number |
 | `pinFixedColumns` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#pinFixedColumns` | -- | function pinFixedColumns(tableBox: Element): void |
@@ -2185,7 +2188,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `tableKeyOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableKeyOf` | -- | function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string |
 | `TableWindowIdentity` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowIdentity` | -- | interface TableWindowIdentity |
 | `TableWindowView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowView` | -- | type TableWindowView = Omit<SearchPanelView, 'table' \| 'rows'> & |
-| `typedWordWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#typedWordWatch` | -- | function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly read: () => string \| null } |
+| `typedWordWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#typedWordWatch` | -- | function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly takeTypedWord: () => string \| null } |
 | `unmeasuredSizing` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#unmeasuredSizing` | -- | function unmeasuredSizing(fontPx: number): ColumnSizing |
 | `windowStyle` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#windowStyle` | -- | function windowStyle(): string |
 | `wordFieldElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#wordFieldElement` | -- | function wordFieldElement(host: Document, word: string, fontPx: number): HTMLElement |
@@ -2558,4 +2561,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1241 name(s) leave through a public entry (646 of them published by table T-064), 1042 more are exported by a file and not by its entry.
+Totals: 1243 name(s) leave through a public entry (648 of them published by table T-064), 1043 more are exported by a file and not by its entry.

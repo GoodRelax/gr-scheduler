@@ -83,7 +83,7 @@ function watchedField(): Wired {
   const watch = typedWordWatch(layer as unknown as HTMLElement, () => {
     typed += 1
   })
-  return { built, layer, wordFieldIn: () => wordFieldOf(layer), typedCount: () => typed, readWord: watch.read }
+  return { built, layer, wordFieldIn: () => wordFieldOf(layer), typedCount: () => typed, readWord: watch.takeTypedWord }
 }
 
 // Why: the painter -- the field comes from a drawn Search Window, as in the app.

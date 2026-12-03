@@ -91,14 +91,19 @@ function travelInsideHeldHeight(context: InputContext, dy: number): number {
   return travelInside(scrollTop - (first.y - whole.fromContentY0), whole.height - visible, dy)
 }
 
+/** @purity pure */
+export function isScrollbarThumbPress(
+  press: PointerPress | null,
+): press is PointerPress & { readonly on: ScreenPart & { readonly scrollbarAxis: ScrollbarAxis } } {
+  return press?.on?.scrollbarAxis !== undefined
+}
+
 // Spec: FR-051, GR-21
 /** @purity pure */
 export function scrollbarFollow(input: PointerInput, context: InputContext): TranslatedInput {
   const press = context.pressed
-  const axis = press?.on?.scrollbarAxis
-  if (press === null || axis === undefined) return UNASSIGNED
-  if (press.followedTo === undefined) return UNASSIGNED
-  const by = scrollbarTravel(context, axis, followingTravel(input, press))
+  if (!isScrollbarThumbPress(press) || press.followedTo === undefined) return UNASSIGNED
+  const by = scrollbarTravel(context, press.on.scrollbarAxis, followingTravel(input, press))
   return panTo(context, by.dx, by.dy)
 }
 

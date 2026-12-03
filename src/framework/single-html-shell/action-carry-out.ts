@@ -11,6 +11,7 @@ import { stepCount } from '../../entity/document-model/edit-history/edit-history
 import type { ReplacementCall } from '../../use-case/apply-document-change/apply-document-change'
 import { listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import type {
+  CreatedSubject,
   FileFlowOwedAction,
   FileFlowWriteForm,
   PropertiesSubject,
@@ -128,8 +129,6 @@ export function startedDocumentOf(emptyDocument: Document, created: string, sche
   const utcOffset = utcOffsetOfKey(scheduleDataTimeZone) ?? schedule.scheduleDataTimeZone.utcOffset
   return { ...emptyDocument, scheduleData: { ...schedule, scheduleDataTimeZone: { utcOffset }, project: { ...schedule.project, creationDate: created } } }
 }
-
-type CreatedSubject = NonNullable<Extract<InputAction, { kind: 'changeDocument' }>['created']>
 
 // Spec: FR-091, HF-14, FR-019, AR-5, IMPS-829
 /** @purity pure */

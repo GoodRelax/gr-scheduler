@@ -13,7 +13,11 @@ import type {
   TableView,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { OpenChoice } from '../../use-case/import-document/import-document'
-import type { HumanInput, InputContext } from '../../adapter/input-command-translator/input-command-translator'
+import {
+  isPointerRelease,
+  type HumanInput,
+  type InputContext,
+} from '../../adapter/input-command-translator/input-command-translator'
 import {
   HOLIDAY_SETTINGS_SURFACE,
   displayLanguageOf,
@@ -25,6 +29,7 @@ import {
   type ExportFormatId,
   type HolidaySettingsWindowState,
   type IconId,
+  type ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { answerReportEntry } from './delay-diagnostics-report-window'
 import { answerOpenChoice } from './document-file-flow'
@@ -125,42 +130,38 @@ function answerToolWindowEntry(
   return true
 }
 
+// Spec: T-109
+// Why: a release settles on the part its press began on; any other input settles on none.
+/** @purity pure */
+function screenPartUnderRelease(input: HumanInput, context: InputContext): ScreenPart | null {
+  return isPointerRelease(input) ? context.pressed?.on ?? null : null
+}
+
 // Spec: SV-7, IC-122
 /** @purity pure */
 export function filterColumnOf(input: HumanInput, context: InputContext): string | null {
-  if (input.kind !== 'pointer' || input.phase !== 'up') return null
-  return context.pressed?.on?.searchFilterColumn ?? null
+  return screenPartUnderRelease(input, context)?.searchFilterColumn ?? null
 }
 
 // Spec: SV-7, IF-9, IC-125, IC-126
 /** @purity pure */
 export function filterListedOf(input: HumanInput, context: InputContext): readonly string[] | null {
-  if (input.kind !== 'pointer' || input.phase !== 'up') return null
-  return context.pressed?.on?.searchFilterListed ?? null
+  return screenPartUnderRelease(input, context)?.searchFilterListed ?? null
 }
 
 /** @purity pure */
 export function entrySettledOnRelease(input: HumanInput, context: InputContext): IconId | null {
-  if (input.kind !== 'pointer' || input.phase !== 'up') return null
-  const press = context.pressed
-  if (press === null || press.on === null) return null
-  return press.on.entry
+  return screenPartUnderRelease(input, context)?.entry ?? null
 }
 
 /** @purity pure */
 export function answerSettledOnRelease(input: HumanInput, context: InputContext): string | null {
-  if (input.kind !== 'pointer' || input.phase !== 'up') return null
-  const press = context.pressed
-  if (press === null || press.on === null) return null
-  return press.on.confirmationAnswer ?? null
+  return screenPartUnderRelease(input, context)?.confirmationAnswer ?? null
 }
 
 /** @purity pure */
 export function surfaceSettledOnRelease(input: HumanInput, context: InputContext): string | null {
-  if (input.kind !== 'pointer' || input.phase !== 'up') return null
-  const press = context.pressed
-  if (press === null || press.on === null) return null
-  return press.on.part
+  return screenPartUnderRelease(input, context)?.part ?? null
 }
 
 /** @purity pure */
@@ -168,10 +169,7 @@ export function formatSettledOnRelease(
   input: HumanInput,
   context: InputContext,
 ): ExportFormatId | null {
-  if (input.kind !== 'pointer' || input.phase !== 'up') return null
-  const press = context.pressed
-  if (press === null || press.on === null) return null
-  return press.on.format
+  return screenPartUnderRelease(input, context)?.format ?? null
 }
 
 // Spec: IMPS-613, IMPS-864, IMPS-1840
