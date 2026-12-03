@@ -240,6 +240,8 @@
 
 表に無い出来事は `armModeStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 21（葉の状態 7 × 出来事 3）、ガードの枝ごとに数えて 39。
+
 ### ステートマシン `paletteDisplayStateMachine`
 
 [![paletteDisplayStateMachine](fig-sm-paletteDisplayStateMachine.svg)](fig-sm-paletteDisplayStateMachine.svg)
@@ -256,6 +258,8 @@
 
 表に無い出来事は `paletteDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 6（葉の状態 3 × 出来事 2）、ガードの枝ごとに数えて 6。
+
 ### ステートマシン `milestoneListDisplayStateMachine`
 
 [![milestoneListDisplayStateMachine](fig-sm-milestoneListDisplayStateMachine.svg)](fig-sm-milestoneListDisplayStateMachine.svg)
@@ -268,6 +272,8 @@
 - `milestoneListDisplayStateMachine.open` —— 根拠 `S-142` ・ `IC-50`
 
 表に無い出来事は `milestoneListDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 2（葉の状態 2 × 出来事 1）、ガードの枝ごとに数えて 2。
 
 ### ステートマシン `fullScreenModeStateMachine`
 
@@ -282,6 +288,8 @@
 - `fullScreenModeStateMachine.full` —— 根拠 `S-99f` ・ `FR-071`
 
 表に無い出来事は `fullScreenModeStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 6。
 
 ### ステートマシン `openSurfaceStateMachine`
 
@@ -304,6 +312,8 @@
 
 表に無い出来事は `openSurfaceStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 18（葉の状態 2 × 出来事 9）、ガードの枝ごとに数えて 30。
+
 ### ステートマシン `watermarkDisplayStateMachine`
 
 [![watermarkDisplayStateMachine](fig-sm-watermarkDisplayStateMachine.svg)](fig-sm-watermarkDisplayStateMachine.svg)
@@ -317,6 +327,8 @@
 - `watermarkDisplayStateMachine.hidden` —— 根拠 `WM-8`
 
 表に無い出来事は `watermarkDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
 ### ステートマシン `propertiesPanelContentStateMachine`
 
@@ -338,6 +350,8 @@
 
 表に無い出来事は `propertiesPanelContentStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 21（葉の状態 3 × 出来事 7）、ガードの枝ごとに数えて 29。
+
 ### ステートマシン `dualCursorModeStateMachine`
 
 [![dualCursorModeStateMachine](fig-sm-dualCursorModeStateMachine.svg)](fig-sm-dualCursorModeStateMachine.svg)
@@ -357,6 +371,8 @@
 
 表に無い出来事は `dualCursorModeStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 12（葉の状態 3 × 出来事 4）、ガードの枝ごとに数えて 15。
+
 ### ステートマシン `scaleMessageDisplayStateMachine`
 
 [![scaleMessageDisplayStateMachine](fig-sm-scaleMessageDisplayStateMachine.svg)](fig-sm-scaleMessageDisplayStateMachine.svg)
@@ -373,6 +389,8 @@
 
 表に無い出来事は `scaleMessageDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 6（葉の状態 2 × 出来事 3）、ガードの枝ごとに数えて 6。
+
 ### ステートマシン `tooltipDisplayStateMachine`
 
 [![tooltipDisplayStateMachine](fig-sm-tooltipDisplayStateMachine.svg)](fig-sm-tooltipDisplayStateMachine.svg)
@@ -386,6 +404,8 @@
 - `tooltipDisplayStateMachine.dismissed` —— 根拠 `IN-3` ・ `IN-4`
 
 表に無い出来事は `tooltipDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
 ### ステートマシン `searchPanelDisplayStateMachine`
 
@@ -408,6 +428,8 @@
 
 表に無い出来事は `searchPanelDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 24（葉の状態 4 × 出来事 6）、ガードの枝ごとに数えて 26。
+
 ### ステートマシン `helpDisplayStateMachine`
 
 [![helpDisplayStateMachine](fig-sm-helpDisplayStateMachine.svg)](fig-sm-helpDisplayStateMachine.svg)
@@ -428,6 +450,8 @@
 
 表に無い出来事は `helpDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 20（葉の状態 4 × 出来事 5）、ガードの枝ごとに数えて 25。
+
 ### ステートマシン `landingMarkDisplayStateMachine`
 
 [![landingMarkDisplayStateMachine](fig-sm-landingMarkDisplayStateMachine.svg)](fig-sm-landingMarkDisplayStateMachine.svg)
@@ -443,6 +467,8 @@
 
 表に無い出来事は `landingMarkDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 6（葉の状態 2 × 出来事 3）、ガードの枝ごとに数えて 6。
+
 ### ステートマシン `dropCueDisplayStateMachine`
 
 [![dropCueDisplayStateMachine](fig-sm-dropCueDisplayStateMachine.svg)](fig-sm-dropCueDisplayStateMachine.svg)
@@ -456,6 +482,8 @@
 - `dropCueDisplayStateMachine.shown` —— 根拠 `OP-17` ・ `U-68`
 
 表に無い出来事は `dropCueDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
 ### ステートマシン `baseTimeZoneDraftStateMachine`
 
@@ -480,6 +508,8 @@
 
 表に無い出来事は `baseTimeZoneDraftStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 22（葉の状態 2 × 出来事 11）、ガードの枝ごとに数えて 31。
+
 ### ステートマシン `timeShiftDraftStateMachine`
 
 [![timeShiftDraftStateMachine](fig-sm-timeShiftDraftStateMachine.svg)](fig-sm-timeShiftDraftStateMachine.svg)
@@ -502,6 +532,8 @@
 - `timeShiftDraftStateMachine.amountHeld` —— 運ぶ値 `shiftMinutes`（`FR-157`。正負の分）。根拠 `FR-157` ・ `IC-162`
 
 表に無い出来事は `timeShiftDraftStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 22（葉の状態 2 × 出来事 11）、ガードの枝ごとに数えて 31。
 
 ### ステートマシン `wholeScheduleShiftDraftStateMachine`
 
@@ -526,6 +558,8 @@
 
 表に無い出来事は `wholeScheduleShiftDraftStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 22（葉の状態 2 × 出来事 11）、ガードの枝ごとに数えて 31。
+
 ### ステートマシン `calendarDraftStateMachine`
 
 [![calendarDraftStateMachine](fig-sm-calendarDraftStateMachine.svg)](fig-sm-calendarDraftStateMachine.svg)
@@ -541,6 +575,8 @@
 - `calendarDraftStateMachine.drafted` —— 運ぶ値 `calendarDraft`（`WC-2` ・ `WC-3` ・ `WC-4` ・ `WC-8`。稼働する曜日の集合（`AT-73` の符号）・週の始まり（`AT-17` の符号）・時間帯の行の並び（各行は始まりと終わりの字）・例外日の行の並び（`Exception` の形。足した行の `ordinal` は文書の最大 ＋ 1 から））。根拠 `FR-088` ・ `WC-2` ・ `WC-4` ・ `WC-8`
 
 表に無い出来事は `calendarDraftStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 8（葉の状態 2 × 出来事 4）、ガードの枝ごとに数えて 9。
 
 ## 通知（`notices`）
 
@@ -609,6 +645,8 @@
 
 表に無い出来事は `noticeDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 8（葉の状態 2 × 出来事 4）、ガードの枝ごとに数えて 16。
+
 ### ステートマシン `changeDeliveryStateMachine`
 
 [![changeDeliveryStateMachine](fig-sm-changeDeliveryStateMachine.svg)](fig-sm-changeDeliveryStateMachine.svg)
@@ -622,6 +660,8 @@
 - `changeDeliveryStateMachine.delivering` —— 根拠 `WS-2` ・ `RS-9` ・ `CA-3`
 
 表に無い出来事は `changeDeliveryStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
 ## 身振り（`gesture`）
 
@@ -688,6 +728,8 @@
 
 表に無い出来事は `pointerPressStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 12（葉の状態 3 × 出来事 4）、ガードの枝ごとに数えて 17。
+
 ### ステートマシン `taskGroupGrabStateMachine`
 
 [![taskGroupGrabStateMachine](fig-sm-taskGroupGrabStateMachine.svg)](fig-sm-taskGroupGrabStateMachine.svg)
@@ -705,6 +747,8 @@
 - `taskGroupGrabStateMachine.grabbed.carrying` —— 親 `taskGroupGrabStateMachine.grabbed`。根拠 `HF-15`
 
 表に無い出来事は `taskGroupGrabStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 12（葉の状態 3 × 出来事 4）、ガードの枝ごとに数えて 13。
 
 ## ファイル操作と問い（`fileFlow`）
 
@@ -814,6 +858,8 @@
 
 表に無い出来事は `fileOperationStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 98（葉の状態 7 × 出来事 14）、ガードの枝ごとに数えて 111。
+
 ### ステートマシン `confirmationStateMachine`
 
 [![confirmationStateMachine](fig-sm-confirmationStateMachine.svg)](fig-sm-confirmationStateMachine.svg)
@@ -833,6 +879,8 @@
 
 表に無い出来事は `confirmationStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 14（葉の状態 2 × 出来事 7）、ガードの枝ごとに数えて 21。
+
 ### ステートマシン `unsavedEditsStateMachine`
 
 [![unsavedEditsStateMachine](fig-sm-unsavedEditsStateMachine.svg)](fig-sm-unsavedEditsStateMachine.svg)
@@ -849,6 +897,8 @@
 - `unsavedEditsStateMachine.editsUnsaved` —— 根拠 `FR-100` ・ `LM-11`
 
 表に無い出来事は `unsavedEditsStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 10（葉の状態 2 × 出来事 5）、ガードの枝ごとに数えて 13。
 
 ## 名前付けと入力欄（`fieldEntry`）
 
@@ -916,6 +966,8 @@
 
 表に無い出来事は `createdTaskNamingStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 12（葉の状態 3 × 出来事 4）、ガードの枝ごとに数えて 16。
+
 ### ステートマシン `fieldEditStateMachine`
 
 [![fieldEditStateMachine](fig-sm-fieldEditStateMachine.svg)](fig-sm-fieldEditStateMachine.svg)
@@ -933,6 +985,8 @@
 - `fieldEditStateMachine.editingField` —— 運ぶ値 `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60`）。根拠 `AG-9` ・ `IN-5a` ・ `IN-4` ・ `IN-6` ・ `SK-19` ・ `IF-9`
 
 表に無い出来事は `fieldEditStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 15（葉の状態 3 × 出来事 5）、ガードの枝ごとに数えて 17。
 
 ## 選択（`selection`）
 
@@ -1015,6 +1069,8 @@
 
 表に無い出来事は `selectionStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 16（葉の状態 2 × 出来事 8）、ガードの枝ごとに数えて 20。
+
 ## 操作の記録（`interactionRecord`）
 
 **表 T-295 — 操作の記録のステートマシン**
@@ -1059,6 +1115,8 @@
 - `interactionRecordingStateMachine.recordingInteractions` —— 根拠 `FR-102` ・ `S-206` ・ `IC-76`
 
 表に無い出来事は `interactionRecordingStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 2（葉の状態 2 × 出来事 1）、ガードの枝ごとに数えて 2。
 
 ## `Agent API`（`agentApi`）
 
@@ -1116,6 +1174,8 @@
 - `agentApiEnablingStateMachine.enabled` —— 根拠 `FR-065` ・ `S-99b`
 
 表に無い出来事は `agentApiEnablingStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
 ## タスクグループの木（`taskGroupTree`）
 
@@ -1198,3 +1258,5 @@
 - `showModeStateMachine.hiddenUntilZoomIn` —— 根拠 `AT-153` ・ `HF-11` ・ `HR-4`
 
 表に無い出来事は `showModeStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 36（葉の状態 4 × 出来事 9）、ガードの枝ごとに数えて 64。
