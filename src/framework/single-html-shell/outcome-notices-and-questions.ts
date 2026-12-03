@@ -4,13 +4,13 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import { scheduleViolations } from '../../entity/document-model/schedule/schedule'
 import type {
   PlanRefusal,
   Refusal,
   ReplacementRefusal,
 } from '../../use-case/apply-document-change/apply-document-change'
-import { confirmationOwedBy, settingsOf } from '../../use-case/edit-document/edit-document'
+import { confirmationOwedBy } from '../../use-case/edit-document/edit-document'
+import { hasNoWorkingWeekday } from '../../use-case/validate-imported-document/validate-imported-document'
 import type {
   FileFlowOwedAction,
   FileFlowQuestion,
@@ -162,15 +162,10 @@ export const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly<
   derivedParentCannotBePicked: 'RS-70',
 }
 
-const NO_WORKING_WEEKDAY_INVARIANT = 'IV-17'
-
 // Spec: FR-088, IV-17
 /** @purity pure */
 export function noWorkingWeekdayReason(document: Document): StartupNoticeReason | null {
-  const violated = scheduleViolations(document.scheduleData, settingsOf(document)).some(
-    (one) => one.row === NO_WORKING_WEEKDAY_INVARIANT,
-  )
-  return violated ? NO_WORKING_WEEKDAY_REASON : null
+  return hasNoWorkingWeekday(document) ? NO_WORKING_WEEKDAY_REASON : null
 }
 
 /** @purity pure */

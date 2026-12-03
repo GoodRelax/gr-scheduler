@@ -803,6 +803,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
+| `hasNoWorkingWeekday` | entry | function | `src/use-case/validate-imported-document/validate-imported-document.ts#hasNoWorkingWeekday` | PI-13 | 文書の暦が稼働する曜日を 1 つも持たないか（`IV-17`）を答える —— 開いた文書と起動時の文書を、いまの文書にする前に断るための判じである（`FR-088`）。 |
 | `ImportCandidate` | entry | interface | `src/use-case/validate-imported-document/validate-imported-document.ts#ImportCandidate` | -- | interface ImportCandidate |
 | `ImportVerdict` | entry | type | `src/use-case/validate-imported-document/validate-imported-document.ts#ImportVerdict` | -- | type ImportVerdict = \| { readonly ok: true } \| { readonly ok: false; readonly refusals: readonly ValidationRefusal[] } const BYTES_PER_MEGABYTE = 1024 * 1024 |
 | `validateImportedDocument` | entry | function | `src/use-case/validate-imported-document/validate-imported-document.ts#validateImportedDocument` | PI-13 | `FR-023` / `NFR-009` |
@@ -2241,6 +2242,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `calendarDraftRefusalsOf` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#calendarDraftRefusalsOf` | PI-39 | 下書きの断りの全部 —— 表 T-344 の `WC-10`。 |
 | `canAddRange` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#canAddRange` | PI-39 | 時間帯の行を足せるか —— `IC-163`、`WC-8` |
 | `canDeleteRange` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#canDeleteRange` | PI-39 | 時間帯の行を消せるか —— `IC-164`、`WC-8` |
+| `chosenResourcePruningOf` | entry | function | `src/use-case/advance-screen-session/advance-screen-session.ts#chosenResourcePruningOf` | PI-39 | 文書に無くなった担当を、選んでいる担当から外す出来事を答える —— `CP-32` の「文書に無くなった対象を指さない」（`FR-081` の結び）。 |
 | `CreatedSubject` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#CreatedSubject` | PI-39 | 型。 |
 | `draftClockMinuteOf` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#draftClockMinuteOf` | -- | function draftClockMinuteOf(text: string, side: CalendarDraftRangeSide): number \| null |
 | `emptyScreenSession` | entry | const | `src/use-case/advance-screen-session/advance-screen-session.ts#emptyScreenSession` | PI-39 | 初期の状態。 |
@@ -2264,6 +2266,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `otherHoursDayTypesOf` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#otherHoursDayTypesOf` | PI-39 | 別の時間帯を持つ稼働する曜日 —— 表 T-344 の `WC-9` |
 | `PressedOn` | entry | type | `src/use-case/advance-screen-session/gesture-values.ts#PressedOn` | PI-39 | 型。 |
 | `PropertiesSubject` | entry | interface | `src/use-case/advance-screen-session/screen-values.ts#PropertiesSubject` | PI-39 | 型。 |
+| `savedDocumentAfter` | entry | function | `src/use-case/advance-screen-session/advance-screen-session.ts#savedDocumentAfter` | PI-39 | 出来事の後に保存済みとみなす文書を答える —— 未保存の印を落とす出来事（保存・開いた文書の着地・新しい文書・起動時の文書）の後で未保存の編集が無ければ、いま持っている文書を、ほかは持っていた文書を答える（`IMPS-979`）。 |
 | `ScreenSession` | entry | interface | `src/use-case/advance-screen-session/advance-screen-session.ts#ScreenSession` | PI-39 | 型。 |
 | `ScreenValues` | entry | interface | `src/use-case/advance-screen-session/screen-values.ts#ScreenValues` | PI-39 | 型。 |
 | `ScreenValuesEvent` | entry | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesEvent` | PI-39 | 型。 |
@@ -2562,4 +2565,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1242 name(s) leave through a public entry (648 of them published by table T-064), 1045 more are exported by a file and not by its entry.
+Totals: 1245 name(s) leave through a public entry (651 of them published by table T-064), 1045 more are exported by a file and not by its entry.

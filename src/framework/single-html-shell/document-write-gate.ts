@@ -27,7 +27,11 @@ import {
   type WriteMoment,
 } from '../../use-case/apply-document-change/apply-document-change'
 import { listsOf, type SettingsLimits } from '../../use-case/edit-document/edit-document'
-import type { ScreenSession, SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import {
+  chosenResourcePruningOf,
+  type ScreenSession,
+  type SessionEvent,
+} from '../../use-case/advance-screen-session/advance-screen-session'
 import { notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
@@ -78,13 +82,6 @@ const LANDING_OF_REPLACEMENT_ROW: Readonly<Record<ReplacementCall['row'], Sessio
 function landingOfReplacement(row: ReplacementCall['row'], isBackToSavedDocument: boolean): SessionEvent | null {
   const landing = LANDING_OF_REPLACEMENT_ROW[row]
   return landing === DOCUMENT_EDIT_LANDED && isBackToSavedDocument ? DOCUMENT_BACK_TO_SAVED : landing
-}
-
-/** @purity pure */
-function resourcePruningOf(session: ScreenSession, schedule: Document['scheduleData']): readonly SessionEvent[] {
-  const chosen = session.selection.chosenResources
-  const kept = chosen.filter((uid) => listsOf(schedule).resources.some((one) => one.uid === uid))
-  return kept.length === chosen.length ? [] : [{ type: 'resourcesPicked', chosenResources: kept }]
 }
 
 /** @purity pure */
@@ -160,7 +157,7 @@ export function documentHolderOf(first: Document, partsOf: () => FrameLoopParts,
       const session = parts.readSession()
       const schedule = held.document.scheduleData
       pruneChoiceTo(parts, selectionWithinSchedule(selectedObjectsIn(session), schedule), taskGroupsWithinSchedule(session, schedule))
-      for (const pruned of resourcePruningOf(parts.readSession(), held.document.scheduleData)) parts.sendToSession(pruned, null)
+      for (const pruned of chosenResourcePruningOf(parts.readSession(), held.document.scheduleData)) parts.sendToSession(pruned, null)
       // Trap: Agent API writes reach only this door; without this ask they are never painted.
       if (parts.isSizeSettled()) parts.ask()
     },

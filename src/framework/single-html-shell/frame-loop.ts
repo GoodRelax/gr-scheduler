@@ -20,6 +20,7 @@ import type { SettingsLimits } from '../../use-case/edit-document/edit-document'
 import {
   NOTICE_DISPLAY_OF_REASON,
   advanceScreenSession,
+  savedDocumentAfter,
   emptyScreenSession,
   type NoticeReason,
   type ScreenSession,
@@ -401,20 +402,6 @@ export interface FrameLoopParts extends FrameLoopHands {
   followTimedNotices: ReturnType<typeof noticeTimersOf>['followTimedNotices']
 }
 
-const UNSAVED_MARK_DROPPING_EVENTS: ReadonlySet<SessionEvent['type']> = new Set([
-  'documentFileSaved',
-  'documentOpenLanded',
-  'newDocumentLanded',
-  'startupDocumentHeld',
-])
-
-// Spec: IMPS-979
-/** @purity pure */
-function documentAtUnsavedMarkDrop(event: SessionEvent, after: ScreenSession, held: Document, kept: Document): Document {
-  if (!UNSAVED_MARK_DROPPING_EVENTS.has(event.type)) return kept
-  return after.fileFlow.unsavedEditsState.kind === 'nothingUnsaved' ? held : kept
-}
-
 // Spec: FR-076, U-62, OP-14, T-290
 // Why: the start-up reading lands with what it counted, as an opened file does; no name, no choice of its own.
 /** @purity pure */
@@ -563,7 +550,7 @@ export function frameLoop(
   function sendToSession(event: SessionEvent, frame: FrameValues | null): void {
     const step = advanceScreenSession(session, event)
     session = step.state
-    savedDocument = documentAtUnsavedMarkDrop(event, session, holder.read().document, savedDocument)
+    savedDocument = savedDocumentAfter(event, session, holder.read().document, savedDocument)
     runSessionEffects(step.effects, effectRunners, frame)
   }
 

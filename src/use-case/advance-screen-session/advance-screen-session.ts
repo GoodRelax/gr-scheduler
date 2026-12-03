@@ -1,4 +1,4 @@
-// File: AdvanceScreenSession: advances the unsaved screen session by one event.
+// File: AdvanceScreenSession: advances the unsaved screen session by one event, and answers what the shell asks after a step: the document taken as saved (IMPS-979) and the resource choice pruned to the document (CP-32).
 // @unit      UF-84   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
@@ -60,6 +60,8 @@ import {
   type SelectionValuesEffect,
   type SelectionValuesEvent,
 } from './selection-values'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { listsOf } from '../edit-document/edit-document'
 import { unchanged, type Step } from './session-step'
 
 export type {
@@ -311,4 +313,33 @@ export function advanceScreenSession(
   }
   if (isAgentApiEvent(event)) return composed(session, 'agentApi', stepAgentApiValues(session.agentApi, event))
   return composed(session, 'screen', stepScreenValues(session.screen, event))
+}
+
+// Spec: FR-081
+// Why: the choice stays within the document (CP-32); a resource the write took away is dropped from the chosen ones.
+/** @purity pure */
+export function chosenResourcePruningOf(session: ScreenSession, schedule: ScheduleData): readonly SessionEvent[] {
+  const chosen = session.selection.chosenResources
+  const kept = chosen.filter((uid) => listsOf(schedule).resources.some((one) => one.uid === uid))
+  return kept.length === chosen.length ? [] : [{ type: 'resourcesPicked', chosenResources: kept }]
+}
+
+const UNSAVED_MARK_DROPPING_EVENTS: ReadonlySet<SessionEvent['type']> = new Set([
+  'documentFileSaved',
+  'documentOpenLanded',
+  'newDocumentLanded',
+  'startupDocumentHeld',
+])
+
+// Spec: IMPS-979
+// Why: the document held when the unsaved mark drops becomes the saved one; any other event keeps the one already kept.
+/** @purity pure */
+export function savedDocumentAfter<TDocument>(
+  event: SessionEvent,
+  after: ScreenSession,
+  held: TDocument,
+  kept: TDocument,
+): TDocument {
+  if (!UNSAVED_MARK_DROPPING_EVENTS.has(event.type)) return kept
+  return after.fileFlow.unsavedEditsState.kind === 'nothingUnsaved' ? held : kept
 }

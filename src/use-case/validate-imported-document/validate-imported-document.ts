@@ -301,3 +301,14 @@ function judgedRowRefusals(document: Document): readonly ValidationRefusal[] {
     .filter((one) => !ROWS_JUDGED_ABOVE.has(one.row))
     .map((one) => refusal(one.row, one.at, one.what, 'NT-1'))
 }
+
+const NO_WORKING_WEEKDAY_INVARIANT = 'IV-17'
+
+// Spec: FR-088, IV-17
+// Why: an opened or start-up document is refused before it becomes current when its calendar has no working weekday.
+/** @purity pure */
+export function hasNoWorkingWeekday(document: Document): boolean {
+  return scheduleViolations(document.scheduleData, document.documentSettings ?? {}).some(
+    (one) => one.row === NO_WORKING_WEEKDAY_INVARIANT,
+  )
+}
