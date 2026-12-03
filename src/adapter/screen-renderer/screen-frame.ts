@@ -77,7 +77,7 @@ function dividersOf(regions: ScreenRegions, settings: DocumentSettings, session:
   const taskGroupTitle = settings.isTaskGroupPanelWidthFixed
     ? []
     : [dividerAt('taskGroupPanel', regions.taskGroupPanel, regions.taskGroupPanel.x + regions.taskGroupPanel.width)]
-  if (session.screen.propertiesPanelContentState.kind === 'hidden') return taskGroupTitle
+  if (session.screen.currentPropertiesPanelContentState.kind === 'hidden') return taskGroupTitle
   const properties = dividerAt('propertiesPanel', regions.propertiesPanel, regions.propertiesPanel.x)
   return [...taskGroupTitle, properties]
 }
@@ -118,7 +118,8 @@ export function screenFrameFromRegions(
   }
 
   return {
-    isFullScreen: session.screen.fullScreenModeState.kind === 'full',
+    isFullScreen: session.screen.currentFullScreenModeState.kind === 'full',
+    taskGroupPanel: regions.taskGroupPanel,
     dividers: dividersOf(regions, settings, session),
     scrollbars: [
       scrollbarIn(
@@ -164,11 +165,16 @@ export function horizontalWholeOf(layout: ScheduleLayout, regions: ScreenRegions
 // Why: the same union as the horizontal whole: a view scrolled down to the last task group runs past the content.
 /** @purity pure */
 export function verticalWholeOf(layout: ScheduleLayout, regions: ScreenRegions): VerticalWhole {
-  const scrollTop = layout.scrollAreaY ?? regions.taskGroupArea.y
-  const contentY0 = layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.y ?? scrollTop
+  const { scrollTop, contentY0 } = scrollAreaAndContentTopsOf(layout, regions)
   const top = Math.min(contentY0, scrollTop)
   const bottom = Math.max(contentY0 + layout.contentHeight, scrollTop + visibleHeightOf(layout, regions))
   return { fromContentY0: contentY0 - top, height: bottom - top }
+}
+
+/** @purity pure */
+function scrollAreaAndContentTopsOf(layout: ScheduleLayout, regions: ScreenRegions): { readonly scrollTop: number; readonly contentY0: number } {
+  const scrollTop = layout.scrollAreaY ?? regions.taskGroupArea.y
+  return { scrollTop, contentY0: layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.y ?? scrollTop }
 }
 
 // Trap: (FR-098) the scrolling remainder's height; the Task Group Lanes's would grow the grip as task groups are pinned.
@@ -185,8 +191,7 @@ export function scrollExtentOf(
   whole: { readonly horizontal: HorizontalWhole; readonly vertical: VerticalWhole },
 ): ScreenViewReadings['scrollExtent'] {
   const contentX0 = layout.contentX0 ?? regions.taskGroupArea.x
-  const scrollTop = layout.scrollAreaY ?? regions.taskGroupArea.y
-  const contentY0 = layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.y ?? scrollTop
+  const { scrollTop, contentY0 } = scrollAreaAndContentTopsOf(layout, regions)
   return {
     contentWidth: whole.horizontal.width,
     contentHeight: whole.vertical.height,

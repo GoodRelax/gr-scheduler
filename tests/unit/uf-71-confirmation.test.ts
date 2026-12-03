@@ -946,7 +946,7 @@ const command = (patch: Partial<CommandItem> & { icon: string }): CommandItem =>
   ...patch,
 })
 
-const FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 const HEADER: AppHeaderItems = {
   documentTitle: 'DocumentTitleHere',
@@ -995,10 +995,10 @@ const rootAsking: ScreenSession = {
     ...emptyScreenSession.screen,
     screenLanguage: LANGUAGE,
     helpLanguage: LANGUAGE,
-    milestoneListDisplayState: { kind: 'closed' },
-    paletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
-    dualCursorModeState: { kind: 'off' },
-    propertiesPanelContentState: { kind: 'hidden' },
+    currentMilestoneListDisplayState: { kind: 'closed' },
+    currentPaletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
+    currentDualCursorModeState: { kind: 'off' },
+    currentPropertiesPanelContentState: { kind: 'hidden' },
   },
 }
 

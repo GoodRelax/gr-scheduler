@@ -134,7 +134,7 @@ const NO_TASKS = { tasks: [], resources: [], assignments: [], baselineTasks: [] 
 
 const VIEW: Omit<ScreenView, 'tooltips'> = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -159,7 +159,7 @@ const ROOT: ScreenSession = {
 
 const rootWithTooltipDismissed = (dismissed: boolean): ScreenSession => ({
   ...ROOT,
-  screen: { ...ROOT.screen, tooltipDisplayState: { kind: dismissed ? 'dismissed' : 'allowed' } },
+  screen: { ...ROOT.screen, currentTooltipDisplayState: { kind: dismissed ? 'dismissed' : 'allowed' } },
 })
 
 const EMPTY_READINGS: ScreenViewReadings = {
@@ -536,6 +536,7 @@ describe('T-028 IN-3 (MUST) -- a shown explanation goes away without moving anyt
       ...VIEW,
       frame: {
         isFullScreen: false,
+        taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 },
         dividers: [],
         scrollbars: [
           {

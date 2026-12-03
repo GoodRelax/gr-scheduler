@@ -131,7 +131,7 @@ describe(`FR-046: ${FR_046_LINE_AT_INSTANT}`, () => {
 
 // Spec: FR-046, TX-3
 const STATUS_DATE_ROW = 'IC-44'
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 const statusControlOf = (document: Document): PropertyControl => {
   const control = oneFieldOf(settingsPanel(document), STATUS_DATE_ROW).controls[0]

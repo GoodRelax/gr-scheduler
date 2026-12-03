@@ -7,37 +7,47 @@ import { pinnedTaskGroupIdsOf, type DrawnSettings } from '../../document-model/d
 import type { ScreenRect, ScreenRegions } from '../screen-regions/screen-regions'
 import type { TaskGroupPlacement, ScheduleLayout, TaskPlacement } from './schedule-layout'
 
-// Spec: FR-098, LF-14, IMPS-780, IMPS-781, IMPS-782, IMPS-783, IMPS-788
-/** @purity pure */
-export function pinnedBandOf(
-  taskGroupPlacements: readonly TaskGroupPlacement[],
-  settings: DrawnSettings,
-  regions: ScreenRegions,
-): {
+interface PinnedBand {
   readonly height: number
   readonly scrollAreaY: number
   readonly scrollingContentHeight: number
   readonly pinnedIdsPlaced: ReadonlySet<string>
   readonly droppedPinnedIds: ReadonlySet<string>
   readonly shiftByTaskGroupId: ReadonlyMap<string, number>
-} {
+}
+
+// Spec: FR-098, IMPS-781
+/** @purity pure */
+function pinnedTaskGroupPlacementsOf(
+  taskGroupPlacements: readonly TaskGroupPlacement[],
+  settings: DrawnSettings,
+): ReadonlyMap<string, TaskGroupPlacement> {
   const placedById = new Map(taskGroupPlacements.map((taskGroup) => [taskGroup.taskGroupId, taskGroup] as const))
-  const banded: TaskGroupPlacement[] = []
-  const seen = new Set<string>()
+  const banded = new Map<string, TaskGroupPlacement>()
   for (const taskGroupId of pinnedTaskGroupIdsOf(settings)) {
-    if (seen.has(taskGroupId)) continue
+    if (banded.has(taskGroupId)) continue
     const taskGroup = placedById.get(taskGroupId)
     if (taskGroup === undefined) continue
-    seen.add(taskGroupId)
-    banded.push(taskGroup)
+    banded.set(taskGroupId, taskGroup)
   }
+  return banded
+}
+
+// Spec: FR-098, LF-14, IMPS-780, IMPS-781, IMPS-782, IMPS-783, IMPS-788
+/** @purity pure */
+export function pinnedBandOf(
+  taskGroupPlacements: readonly TaskGroupPlacement[],
+  settings: DrawnSettings,
+  regions: ScreenRegions,
+): PinnedBand {
+  const banded = pinnedTaskGroupPlacementsOf(taskGroupPlacements, settings)
 
   const shiftByTaskGroupId = new Map<string, number>()
   const inBand = new Set<string>()
   const dropped = new Set<string>()
   const taskGroupAreaBottom = regions.taskGroupArea.y + regions.taskGroupArea.height
   let bandY = regions.taskGroupArea.y
-  for (const taskGroup of banded) {
+  for (const taskGroup of banded.values()) {
     if (dropped.size > 0 || bandY + taskGroup.height > taskGroupAreaBottom) {
       dropped.add(taskGroup.taskGroupId)
       continue
@@ -52,8 +62,8 @@ export function pinnedBandOf(
 
   let scrollY = scrollAreaY
   for (const taskGroup of taskGroupPlacements) {
-    // Trap: seen, not inBand: a dropped pin must not come back as a scrolling task group.
-    if (seen.has(taskGroup.taskGroupId)) continue
+    // Trap: banded, not inBand: a dropped pin must not come back as a scrolling task group.
+    if (banded.has(taskGroup.taskGroupId)) continue
     shiftByTaskGroupId.set(taskGroup.taskGroupId, scrollY - taskGroup.y)
     scrollY += taskGroup.height + settings.taskGroupGap
   }

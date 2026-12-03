@@ -488,6 +488,13 @@ export function plannedDurationMinutesOf(within: WorkingCalendar, task: Task): n
   return plannedMinutesBy(workingMinutesBetween, within, task)
 }
 
+// Spec: EX-9
+/** @purity pure */
+export function isoDurationTextOfMinutes(minutes: number): string {
+  const whole = Math.max(0, Math.round(minutes))
+  return `PT${Math.floor(whole / 60)}H${whole % 60}M0S`
+}
+
 // Spec: FR-012, FR-011
 /** @purity pure */
 export function plannedLengthMinutesOf(within: WorkingCalendar, task: Task): number | null {

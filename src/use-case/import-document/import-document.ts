@@ -23,6 +23,7 @@ import type {
   TaskStyle,
 } from '../../entity/document-model/schedule/schedule'
 import { blankTaskStyle, withPredecessorLinks } from '../../entity/document-model/schedule/schedule'
+import { emptyReport, isFitToScreenRequired, mergeReportOf } from './import-report'
 
 export type ImportFormat = 'grsJson' | 'mspdi'
 
@@ -253,40 +254,9 @@ function restoredSettings(fromFile: DocumentSettings, defaults: DocumentSettings
   return { ...defaults, ...fromFile }
 }
 
-// Spec: OP-10, S-79
-// Trap: an automatic scroll place means no place chosen yet; OP-6's defaulting must not fill it.
-/** @purity pure */
-function isFitToScreenRequired(document: Document): boolean {
-  const place = document.documentSettings?.scrollPosition
-  if (place === undefined || place.type === 'automatic') return true
-  return !(document.scheduleData.taskGroups ?? NO_ROWS).some((group) => group.id === place.topEdgeTaskGroupId)
-}
-
 /** @purity pure */
 function refuse(refusal: ImportRefusal): ImportOutcome {
   return { ok: false, refusal }
-}
-
-// Spec: MG-7
-/** @purity pure */
-function emptyReport(choice: OpenChoice, importSequence: number): ImportReport {
-  return {
-    choice,
-    undo: 'oneStep',
-    isHistoryDiscarded: false,
-    isFitToScreenRequired: false,
-    source: 'notJudged',
-    importSequence,
-    candidates: [],
-    overwrittenTaskUids: [],
-    addedTaskUids: [],
-    addedAsDifferent: [],
-    taskUidsOnlyInCurrent: [],
-    taskUidsMissingSinceLastImport: [],
-    taskUidsWithoutTaskGroup: [],
-    baselineTaskUidsNotDrawn: [],
-    droppedReferences: [],
-  }
 }
 
 /** @purity pure */
@@ -627,11 +597,81 @@ function mergeListsBothOf(request: ImportRequest): { readonly current: MergeList
   return { current: mergeListsOf(request.current.scheduleData), incoming: mergeListsOf(request.incoming.scheduleData) }
 }
 
+type AnswersOrRefusal<T> = { readonly refused: ImportOutcome } | ({ readonly refused: null } & T)
+
+// Spec: FR-022, MG-2, MM-3
+/** @purity pure */
+function mappingAnswersOrRefusalOf(
+  mapping: MergeMapping | null,
+  candidates: readonly MergeCandidate[],
+): AnswersOrRefusal<{ readonly decided: ReadonlyMap<number, TaskMapping> }> {
+  if (candidates.length > 0 && mapping === null) {
+    return {
+      refused: refuse({
+        reason: 'mappingNotChosen',
+        rule: 'FR-022',
+        what: 'how to match these tasks has to be answered before they can be merged',
+        candidates,
+      }),
+    }
+  }
+  const resolution =
+    mapping === null || mapping.kind === 'cancelImport'
+      ? { decided: new Map<number, TaskMapping>(), undecided: [] as readonly MergeCandidate[] }
+      : resolvedMapping(mapping, candidates)
+  if (resolution.undecided.length > 0) {
+    return {
+      refused: refuse({
+        reason: 'candidateNotDecided',
+        rule: 'MM-3',
+        what: 'one by one was chosen and these candidates have neither their own answer nor the answer for the rest',
+        candidates: resolution.undecided,
+      }),
+    }
+  }
+  return { refused: null, decided: resolution.decided }
+}
+
+// Spec: MG-4, MG-12, T-224
+/** @purity pure */
+function conflictAnswersOrRefusalOf(
+  request: ImportRequest,
+  answers: MergeChoices,
+  current: Project,
+  incoming: Project,
+): AnswersOrRefusal<{ readonly profileRows: readonly string[]; readonly isSettingsConflicted: boolean }> {
+  const profileRows = conflictingProfileRows(current, incoming)
+  if (profileRows.length > 0 && answers.profileConflict === null) {
+    return {
+      refused: refuse({
+        reason: 'profileConflictNotChosen',
+        rule: 'MG-4',
+        what: 'the project profile conflicts and which side to keep has not been answered',
+        rows: profileRows,
+      }),
+    }
+  }
+  const settingsKeys =
+    request.format === 'grsJson'
+      ? conflictingSettingsKeys(request.current.documentSettings ?? NO_SETTINGS, request.incoming.documentSettings ?? NO_SETTINGS)
+      : []
+  if (settingsKeys.length > 0 && answers.settingsConflict === null) {
+    return {
+      refused: refuse({
+        reason: 'settingsConflictNotChosen',
+        rule: 'MG-12',
+        what: 'documentSettings conflicts; which side to keep is answered for the whole group at once',
+        keys: settingsKeys,
+      }),
+    }
+  }
+  return { refused: null, profileRows, isSettingsConflicted: settingsKeys.length > 0 }
+}
+
 /** @purity pure */
 function mergedDocument(request: ImportRequest): ImportOutcome {
   const { current, incoming } = mergeListsBothOf(request)
   const answers = answersOf(request)
-  const mapping = answers.mapping
 
   const canceled = canceledImport(answers)
   if (canceled !== null) return canceled
@@ -641,50 +681,10 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
   const plans = plannedIncomingTasks(incoming, index, source)
   const candidates = mergeCandidatesOf(incoming, plans, index)
 
-  if (candidates.length > 0 && mapping === null) {
-    return refuse({
-      reason: 'mappingNotChosen',
-      rule: 'FR-022',
-      what: 'how to match these tasks has to be answered before they can be merged',
-      candidates,
-    })
-  }
-
-  const resolution =
-    mapping === null || mapping.kind === 'cancelImport'
-      ? { decided: new Map<number, TaskMapping>(), undecided: [] as readonly MergeCandidate[] }
-      : resolvedMapping(mapping, candidates)
-  if (resolution.undecided.length > 0) {
-    return refuse({
-      reason: 'candidateNotDecided',
-      rule: 'MM-3',
-      what: 'one by one was chosen and these candidates have neither their own answer nor the answer for the rest',
-      candidates: resolution.undecided,
-    })
-  }
-
-  const profileRows = conflictingProfileRows(current.project, incoming.project)
-  if (profileRows.length > 0 && answers.profileConflict === null) {
-    return refuse({
-      reason: 'profileConflictNotChosen',
-      rule: 'MG-4',
-      what: 'the project profile conflicts and which side to keep has not been answered',
-      rows: profileRows,
-    })
-  }
-
-  const settingsKeys =
-    request.format === 'grsJson'
-      ? conflictingSettingsKeys(request.current.documentSettings ?? NO_SETTINGS, request.incoming.documentSettings ?? NO_SETTINGS)
-      : []
-  if (settingsKeys.length > 0 && answers.settingsConflict === null) {
-    return refuse({
-      reason: 'settingsConflictNotChosen',
-      rule: 'MG-12',
-      what: 'documentSettings conflicts; which side to keep is answered for the whole group at once',
-      keys: settingsKeys,
-    })
-  }
+  const mapping = mappingAnswersOrRefusalOf(answers.mapping, candidates)
+  if (mapping.refused !== null) return mapping.refused
+  const conflicts = conflictAnswersOrRefusalOf(request, answers, current.project, incoming.project)
+  if (conflicts.refused !== null) return conflicts.refused
 
   return builtMerge({
     request,
@@ -693,9 +693,9 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
     source,
     plans,
     candidates,
-    decided: resolution.decided,
-    profileRows,
-    isSettingsConflicted: settingsKeys.length > 0,
+    decided: mapping.decided,
+    profileRows: conflicts.profileRows,
+    isSettingsConflicted: conflicts.isSettingsConflicted,
   })
 }
 
@@ -1025,10 +1025,20 @@ function untouchedTaskReport(
   return { onlyInCurrent, missingSinceLastImport }
 }
 
+// Spec: MG-12
+/** @purity pure */
+function mergedDocumentSettingsOf(input: MergeInput): DocumentSettings {
+  const { request, answers } = input
+  const settings = request.current.documentSettings ?? NO_SETTINGS
+  return input.isSettingsConflicted && answers.settingsConflict === 'overwrite'
+    ? { ...settings, ...request.incoming.documentSettings }
+    : settings
+}
+
 // Spec: T-032, MG-5, MG-8, MG-13, MG-8a, IMPS-902
 /** @purity pure */
 function builtMerge(input: MergeInput): ImportOutcome {
-  const { request, answers } = input
+  const { request } = input
   const { current, incoming } = mergeListsBothOf(request)
   const tally: MergeTally = { highWater: highWaterOf(request.current.scheduleData, request.incoming.scheduleData), dropped: [] }
 
@@ -1051,11 +1061,7 @@ function builtMerge(input: MergeInput): ImportOutcome {
   const assignments = mergedAssignments(current, incoming, { task: uids.mergedUidOf, resource: resourceUidOf }, tally)
   const annotations = mergedAnnotations(current, incoming, taskGroupIds, { index: input.index, mergedUidOf: uids.mergedUidOf }, tally)
 
-  const settings = request.current.documentSettings ?? NO_SETTINGS
-  const documentSettings =
-    input.isSettingsConflicted && answers.settingsConflict === 'overwrite'
-      ? { ...settings, ...request.incoming.documentSettings }
-      : settings
+  const documentSettings = mergedDocumentSettingsOf(input)
 
   const parts: Partial<ScheduleData> = {
     project: mergedProject(input, current.project, incoming.project),
@@ -1075,20 +1081,7 @@ function builtMerge(input: MergeInput): ImportOutcome {
   return {
     ok: true,
     document,
-    report: {
-      ...emptyReport('merge', importSequence),
-      undo: 'oneStep',
-      isFitToScreenRequired: isFitToScreenRequired(document),
-      source: input.source,
-      candidates: input.candidates,
-      overwrittenTaskUids: uids.overwritten,
-      addedTaskUids: uids.added,
-      addedAsDifferent: uids.addedAsDifferent,
-      taskUidsOnlyInCurrent: untouched.onlyInCurrent,
-      taskUidsMissingSinceLastImport: untouched.missingSinceLastImport,
-      taskUidsWithoutTaskGroup: withoutTaskGroup,
-      droppedReferences: tally.dropped,
-    },
+    report: mergeReportOf(input, document, importSequence, uids, untouched, withoutTaskGroup, tally.dropped),
   }
 }
 

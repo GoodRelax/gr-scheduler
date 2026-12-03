@@ -403,7 +403,7 @@ export const STYLE = {
   heading: 'font-weight:normal;margin:0 0 0.5em 0;',
   field: 'display:flex;gap:0.5em;line-height:1.6;',
   fieldName: `color:${PAINT.quiet};min-width:9em;`,
-  // Why: the band stays clamped in frame-loop.ts (paletteCornerInWindow); a palette wider or
+  // Why: the band stays clamped in command-palette-place.ts (paletteCornerInWindow); a palette wider or
   // taller than the window is otherwise left alone, since content decides its size (S-135a note).
   commandPalette:
     `box-sizing:border-box;background:${PAINT.panel};color:${PAINT.ink};` +
@@ -616,7 +616,8 @@ function entranceHoverGroundCss(): string {
     `[data-unit="${UNIT_ROW}"] button[data-icon]:not([aria-disabled="true"])` +
     ':not([data-armed="true"]):not([data-pressed="true"]):not([data-pinned="true"])' +
     // Why: `!important` because entrance grounds are inline declarations, which outrank any rule.
-    `:hover{background:${stateGround(PAINT.hoveredEntrance, 'S-214')} !important;}`
+    `:hover{background:${stateGround(PAINT.hoveredEntrance, 'S-214')} !important;}` +
+    `[data-unit="${UNIT_ROW}"] button[data-armed="true"]:not([aria-disabled="true"]):hover{box-shadow:inset 0 0 0 100vmax ${stateGround(PAINT.hoveredEntrance, 'S-214')};}`
   )
 }
 
@@ -944,12 +945,58 @@ export const SCHEDULE_FILTER_BAR_ROLE = 'Filtered by Checks Bar'
 
 const SCHEDULE_FILTER_ENTRY = 'IC-143'
 
+// Spec: TV-11, U-32
+// Why: the Schedule Canvas range the regions laid out, read off the table windows that carry it; undefined while
+// no table window is out, and then no filter stands either.
+/** @purity pure */
+function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
+  return (view.searchPanel ?? view.delayDiagnosticsReport ?? view.resourceList)?.canvas
+}
+
+// Spec: TV-11, U-32, U-67
+// Why: under the band, the Schedule Canvas starts at the band's lower edge, so the panels start there too;
+// placed at the header's lower edge, the band covers the panels' top edge and the head controls (DFC-3853).
+/** @purity pure */
+function scheduleCanvasTopPx(view: ScreenView, headerTopPx: number): number {
+  const canvas = tableWindowCanvasOf(view)
+  if ((view.scheduleFilterBar ?? null) === null || canvas === undefined) return headerTopPx
+  return canvas.y
+}
+
+// Spec: TV-11, U-32, S-533, T-368
+// Why: the Task Group Panel takes the frame's own rectangle, not its divider: a fixed width lays none (DFC-3857);
+// the properties panel starts where the Schedule Canvas starts (scheduleCanvasTopPx), below the band while it stands.
+/** @purity non-pure */
+function placePanels(view: ScreenView, panels: { readonly taskGroupPanel: HTMLElement; readonly propertiesPanel: HTMLElement }, top: number): void {
+  const { taskGroupPanel, propertiesPanel } = panels
+  const titleBox = view.frame.taskGroupPanel
+  taskGroupPanel.setAttribute(
+    'style',
+    (titleBox.width <= 0
+      ? STYLE.hidden
+      : STYLE.taskGroupPanel +
+          `left:${titleBox.x}px;top:${titleBox.y}px;width:${titleBox.width}px;bottom:0;`) + zIndexStyle('UZ-11'),
+  )
+  if (view.propertiesPanel === null) {
+    propertiesPanel.setAttribute('style', STYLE.hidden + zIndexStyle('UZ-11'))
+    return
+  }
+  const propertiesEdge = panelEdge(view.frame, 'propertiesPanel')
+  const place =
+    propertiesEdge === null
+      ? `right:0;top:${top}px;bottom:0;width:max-content;`
+      : `left:${propertiesEdge.x}px;top:${top}px;right:0;bottom:0;`
+  propertiesPanel.setAttribute('style', propertiesPanelStyle() + place + zIndexStyle('UZ-11'))
+  // Why: a new panel width re-wraps the text fields and re-sizes the date entries, so each is fitted again (FR-006).
+  fitPanelFields(propertiesPanel)
+}
+
 // Spec: TV-11, U-67, S-497, S-498
 // Why: in the band the shell takes off the Schedule Canvas (TV-11); a filter stands only while its window is out.
 /** @purity non-pure */
 function scheduleFilterBarElements(host: Document, view: ScreenView): readonly HTMLElement[] {
   const bar = view.scheduleFilterBar ?? null
-  const canvas = (view.searchPanel ?? view.delayDiagnosticsReport ?? view.resourceList)?.canvas
+  const canvas = tableWindowCanvasOf(view)
   if (bar === null || canvas === undefined) return []
   const height = NOT_STORED_SCHEDULE_FILTER_BAR_SIZES['S-497']
   const band = made(host, 'div',
@@ -1038,6 +1085,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   // Why: the order they are added is the Tab order, so it follows the drawn run from left to right.
   const head = [collapseEveryTaskGroup, openLevelZero, openEveryTaskGroup, addTopTaskGroup, deleteEveryTaskGroup]
   taskGroupPanel.append(...head, headFoldedTaskGroups)
+  const panels = { taskGroupPanel, propertiesPanel }
 
   root.append(...Object.values(layers))
   wiring.mount.append(root)
@@ -1126,31 +1174,6 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   }
 
   /** @purity non-pure */
-  function placePanels(view: ScreenView): void {
-    const titleEdge = panelEdge(view.frame, 'taskGroupPanel')
-    taskGroupPanel.setAttribute(
-      'style',
-      (titleEdge === null
-        ? STYLE.hidden
-        : STYLE.taskGroupPanel +
-            `left:0;top:${headerTopPx()}px;width:${titleEdge.x}px;bottom:0;`) + zIndexStyle('UZ-11'),
-    )
-    if (view.propertiesPanel === null) {
-      propertiesPanel.setAttribute('style', STYLE.hidden + zIndexStyle('UZ-11'))
-      return
-    }
-    const propertiesEdge = panelEdge(view.frame, 'propertiesPanel')
-    const place =
-      propertiesEdge === null
-        ? `right:0;top:${headerTopPx()}px;bottom:0;width:max-content;`
-        : `left:${propertiesEdge.x + propertiesEdge.width}px;` +
-          `top:${headerTopPx()}px;right:0;bottom:0;`
-    propertiesPanel.setAttribute('style', propertiesPanelStyle() + place + zIndexStyle('UZ-11'))
-    // Why: a new panel width re-wraps the text fields and re-sizes the date entries, so each is fitted again (FR-006).
-    fitPanelFields(propertiesPanel)
-  }
-
-  /** @purity non-pure */
   function redrawOpenModal(surfaceModal: ScreenView['openModal']): void {
     const drawnModal = surfaceModal === null ? null : modalElement(host, surfaceModal, anchorsOf('openModal'))
     modalLayer.replaceChildren(...(drawnModal === null ? [] : [drawnModal.element]))
@@ -1223,7 +1246,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       const taskGroupsTop = taskGroupsTopPx(view.taskGroupPanel)
       for (const corner of head) {
         if (taskGroupsTop === null) corner.removeAttribute('data-corner-band')
-        else corner.setAttribute('data-corner-band', String(taskGroupsTop - headerTopPx()))
+        else corner.setAttribute('data-corner-band', String(taskGroupsTop - scheduleCanvasTopPx(view, headerTopPx())))
       }
       markHeadEntries(
         { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, addTopTaskGroup, deleteEveryTaskGroup },
@@ -1274,7 +1297,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
 
     if (changed('framePlace') || changed('commandPalette')) reportPaletteBand()
-    if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view)
+    if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view, panels, scheduleCanvasTopPx(view, headerTopPx()))
     if (isHeaderMoved || changed('notices')) {
       noticeLayer.setAttribute('style', STYLE.notices + `top:${headerTopPx()}px;` + zIndexStyle('UZ-4'))
     }

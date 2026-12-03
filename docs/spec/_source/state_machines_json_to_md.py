@@ -31,9 +31,10 @@ and the document's head carries the legend.
 
 NAMES, NOT NUMBERS (JDG-286, R4.4 of docs/development-rules/07-review-
 standards.md). A machine -- the definition -- is a noun phrase plus
-`StateMachine` and is unique across every region; the code holds its current
-state under the same noun phrase plus `State` (`armModeStateMachine` ->
-`armModeState`); a state is `machine.key`; an event is `region/key`; a
+`StateMachine` and is unique across every region; the code defines it under
+the same name and holds its current state under `current` plus the noun phrase
+plus `State` (`armModeStateMachine` -> `currentArmModeState`); a state is
+`machine.key`; an event is `region/key`; a
 transition is named by the machine, its source state and its trigger.
 
 GUARDS ARE CONDITIONS (JDG-2161, JDG-2362). Each region lists its guards,
@@ -56,10 +57,13 @@ What `load()` refuses (CR-436 section 3.1 and wave A2), on top of the schema:
     carry, `root.x` the root does not carry, `machine.x` no state of that
     machine of the region carries, an entity term (`taskGroup.x`) outside a
     documentData region or naming no column of that entity in erd.json,
-    `in(...)` / `inAfter(...)` naming no state of the region, and a function
+    `in(...)` naming no state of the region, and a function
     `xGuardLanguage` does not define or that is given the wrong number of
     arguments;
   - a function `xGuardLanguage` defines twice, or that no condition calls;
+  - an entry or exit that raises an event (`raises`) its region does not hold
+    as a `sameRegion` event, and a `sameRegion` event no entry or exit raises
+    (rule 07 R4: one receiver, and the others move on the event it raises);
   - a cell whose state is not a state of its machine, whose `to` is not a
     state of the SAME machine, or whose `{name}` target is not a value the
     event carries (such a target stands for any top-level kind of the
@@ -88,7 +92,11 @@ What `load()` refuses (CR-436 section 3.1 and wave A2), on top of the schema:
   - a region that holds documentData (SD-5 of table T-250, the task group tree)
     without the erd.json column it names, or whose machine's state keys are
     not that column's enum values in the same order -- the state type is the
-    column's, so the two lists may not drift apart.
+    column's, so the two lists may not drift apart;
+  - two branches of one cell whose guards can both hold (R4: the guards of one
+    state and one event never overlap; state_machine_guard_overlap.py says how
+    the guards are evaluated). Read only when nothing above was found, since it
+    evaluates every condition.
 
 Run with PYTHONIOENCODING=utf-8.
 """
@@ -100,6 +108,7 @@ import re
 import sys
 
 import state_machine_figures as figures
+import state_machine_guard_overlap as guard_overlap
 import state_machine_source as source
 from spec_md_printing import say
 
@@ -128,6 +137,7 @@ SOURCE_WORD = {
     'input': u'入力',
     'effectResult': u'副作用の結果',
     'otherRegion': u'ほかの領域の結果',
+    'sameRegion': u'同じ領域の状態の出入り',
     'time': u'時間',
 }
 
@@ -212,14 +222,14 @@ def guard_words(guard):
 # binds tighter than a comparison or `in`, which bind tighter than `&&`, which
 # binds tighter than `||`. The tree is tuples: ('lit', value), ('list', [x]),
 # ('path', [word, ...]), ('field', x, word), ('call', name, [x]),
-# ('state', 'in' | 'inAfter', state id), ('not', x) and (operator, left, right).
+# ('state', 'in', state id), ('not', x) and (operator, left, right).
 
 # A number, a quoted text, a word, or an operator.
 TOKEN = re.compile(r"\s*(?:(\d+)|('[^']*')|([A-Za-z][A-Za-z0-9]*)"
                    r"|(&&|\|\||==|!=|<=|>=|[!<>().,\[\]]))")
 COMPARE = ('==', '!=', '<', '<=', '>', '>=', 'in')
 LITERALS = {'true': True, 'false': False, 'null': None}
-STATE_TERMS = ('in', 'inAfter')
+STATE_TERMS = ('in',)
 
 
 def tokens(condition):
@@ -352,8 +362,10 @@ class Machine(object):
         self.children = collections.OrderedDict()
 
     def holder(self):
-        """The name the code holds this machine's current state under (R4.4)."""
-        return self.name[:-len('Machine')]
+        """The name the code holds this machine's current state under (rule 07 R4,
+        `current<Noun>State`: armModeStateMachine -> currentArmModeState)."""
+        noun = self.name[:-len('Machine')]
+        return 'current' + noun[0].upper() + noun[1:]
 
     def state_id(self, key):
         return '%s.%s' % (self.name, key)
@@ -452,10 +464,11 @@ class Machine(object):
             out, into = self.crossed(key, target)
             left += [s for s in out if s not in left]
             entered += [s for s in into if s not in entered]
-        names = [self.by_key[s]['exit']['effect'] for s in left if 'exit' in self.by_key[s]]
+        names = [self.by_key[s]['exit']['effect'] for s in left
+                 if self.by_key[s].get('exit', {}).get('effect')]
         names += [branch['effect']] if branch.get('effect') else []
         return names + [self.by_key[s]['entry']['effect'] for s in entered
-                        if 'entry' in self.by_key[s]]
+                        if self.by_key[s].get('entry', {}).get('effect')]
 
 
 class Region(object):
@@ -697,6 +710,27 @@ class Region(object):
         return out
 
 
+def raised_event_problems(region):
+    """An event an entry or exit raises is a `sameRegion` event of the region,
+    and every `sameRegion` event of the region is raised by one."""
+    found = []
+    same = set(e['key'] for e in region.events if e['source']['kind'] == 'sameRegion')
+    raised = set()
+    for machine in region.machines:
+        for state in machine.states:
+            for moment in ('entry', 'exit'):
+                event = state.get(moment, {}).get('raises')
+                if event is None:
+                    continue
+                raised.add(event)
+                if event not in same:
+                    found.append('%s %s: raises %s, which is no sameRegion event of region %s'
+                                 % (machine.state_id(state['key']), moment, event, region.name))
+    found.extend('%s: a sameRegion event no entry or exit raises' % region.event_id(event)
+                 for event in sorted(same - raised))
+    return found
+
+
 def duplicates(values):
     seen = set()
     out = []
@@ -802,12 +836,16 @@ def load():
         region.check_tables(found)
         called |= region.check_guards(functions, found)
         found.extend(document_data_problems(region))
+        found.extend(raised_event_problems(region))
         for where, cited in region.evidence():
             for one in cited:
                 if one not in known:
                     found.append('%s: %s is not defined in docs/spec' % (where, one))
     found.extend('xGuardLanguage: function %s is called by no condition' % name
                  for name in functions if name not in called)
+    if not found:
+        for region in regions:
+            found.extend(guard_overlap.overlapping_branches(region, Condition))
     return regions, found
 
 
@@ -951,7 +989,10 @@ def guard_text(guard, region=None):
 
 
 def effect_text(holder):
-    """「/ `effect`（`argument`）」of a branch, an entry or an exit."""
+    """「/ `effect`（`argument`）」of a branch, an entry or an exit; an entry or
+    exit that raises an event reads「/ 出来事 `event` を起こす」."""
+    if holder.get('raises'):
+        return u'/ 出来事 %s を起こす' % code(holder['raises'])
     cell = u'/ ' + code(holder['effect'])
     if holder.get('effectArgument'):
         cell += u'（%s）' % code(holder['effectArgument'])
@@ -1137,7 +1178,30 @@ def machine_lines(machine):
     lines += state_list(machine)
     lines.append(u'')
     lines.append(u'表に無い出来事は %s を変えない（同じ参照）。' % code(machine.name))
+    lines.append(u'')
+    crossings, cases = test_count(machine)
+    lines.append(u'試験の数の見積もり: 交点 %d（葉の状態 %d × 出来事 %d）、ガードの枝ごとに数えて %d。'
+                 % (crossings, len(machine.leaves()), len(machine.table), cases))
     return lines
+
+
+def test_count(machine):
+    """(crossings, cases) of the machine's table (R4: the test count is part of
+    the design). A crossing is one leaf state x one event of the table; a case is
+    one crossing, or one guard branch of a guarded crossing, plus its
+    fall-through when the branches leave cases open (covers_every_case)."""
+    leaves = machine.leaves()
+    crossings = cases = 0
+    for row in machine.table.values():
+        for leaf in leaves:
+            crossings += 1
+            covering = [cell for source, cell in row.items() if machine.covers(source, leaf['key'])]
+            if not covering:
+                cases += 1
+                continue
+            branches = branches_of(covering[-1])
+            cases += len(branches) + (0 if covers_every_case(branches, machine.region) else 1)
+    return crossings, cases
 
 
 # --- the document ------------------------------------------------------------

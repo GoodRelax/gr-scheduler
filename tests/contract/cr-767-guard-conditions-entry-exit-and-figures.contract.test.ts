@@ -13,7 +13,7 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { unbroken } from './spec-table'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type GuardTerm = { readonly name: string; readonly not?: boolean } | { readonly in: string }
@@ -24,7 +24,8 @@ type Branch = {
   readonly effectArgument?: string
 }
 type Cell = Branch | readonly Branch[]
-type StateEffect = { readonly effect: string; readonly effectArgument?: string }
+// Why: an entry / exit either runs an effect or raises an event of the same region (stateEffect, DFC-3742).
+type StateEffect = { readonly effect?: string; readonly raises?: string; readonly effectArgument?: string }
 type RawState = {
   readonly key: string
   readonly parent: string | null
@@ -41,6 +42,7 @@ type RawGuard = { readonly name: string; readonly condition: string }
 type RawRegion = {
   readonly region: string
   readonly root: { readonly transitions: Readonly<Record<string, Cell>> }
+  readonly events: readonly { readonly key: string }[]
   readonly guards?: readonly RawGuard[]
   readonly machines: readonly RawMachine[]
 }
@@ -258,11 +260,31 @@ function flowWith(fields: Loose): ScreenSession {
   return { ...base, fileFlow: { ...(base['fileFlow'] as Loose), ...fields } } as unknown as ScreenSession
 }
 
-const DUAL_ON_A = { dualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } }
-const DUAL_ON_B = { dualCursorModeState: { kind: 'on', child: { kind: 'placingCursorB' } } }
-const SCALE_SHOWN = { scaleMessageDisplayState: { kind: 'shown', percent: 100, end: 'max' } }
-const IDLE_NOT_ASKED = { fileOperationState: { kind: 'idle' }, confirmationState: { kind: 'notAsked' } }
-const operation = (kind: string, carried: Loose = {}): Loose => ({ fileOperationState: { kind, ...carried } })
+const DUAL_ON_A = { currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } }
+const DUAL_ON_B = { currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorB' } } }
+const SCALE_SHOWN = { currentScaleMessageDisplayState: { kind: 'shown', percent: 100, end: 'max' } }
+const IDLE_NOT_ASKED = { currentFileOperationState: { kind: 'idle' }, currentConfirmationState: { kind: 'notAsked' } }
+const operation = (kind: string, carried: Loose = {}): Loose => ({ currentFileOperationState: { kind, ...carried } })
+// Spec: FR-072, FR-156, FR-157, FR-159
+// Why: the drafts that take the event the settings' exit raises are held, so the raise shows on the screen.
+const DRAFTS_HELD = {
+  currentBaseTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' },
+  currentTimeShiftDraftState: { kind: 'amountHeld', shiftMinutes: 90 },
+  currentWholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' },
+}
+const PANEL_SUBJECT = { selection: { items: [{ kind: 'task', uid: 1 }], isOrdered: false }, taskGroupIds: [] }
+const panelIn = (kind: string): ScreenSession =>
+  screenWith({
+    ...DRAFTS_HELD,
+    currentPropertiesPanelContentState: kind === 'selectionDisplayed' ? { kind, subject: PANEL_SUBJECT } : { kind },
+  })
+const panelSample = (from: string, event: Loose, lands: string): Sample => ({
+  region: 'screen',
+  field: 'currentPropertiesPanelContentState',
+  session: panelIn(from),
+  event,
+  lands: [lands],
+})
 
 type Sample = {
   readonly region: string
@@ -273,45 +295,60 @@ type Sample = {
 }
 
 const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
+  'propertiesPanelContentStateMachine.documentSettingsDisplayed': {
+    'surfaceCloseAsked @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'surfaceCloseAsked', target: 'panel' }, 'hidden'),
+    'escapePressed @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'escapePressed', rung: 'propertiesPanel' }, 'hidden'),
+    'settingsEntryPressed @ hidden #0': panelSample('hidden', { type: 'settingsEntryPressed' }, 'documentSettingsDisplayed'),
+    'settingsEntryPressed @ selectionDisplayed #0': panelSample('selectionDisplayed', { type: 'settingsEntryPressed' }, 'documentSettingsDisplayed'),
+    'settingsEntryPressed @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'settingsEntryPressed' }, 'hidden'),
+    'propertiesOfChoiceAsked @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'propertiesOfChoiceAsked', subject: PANEL_SUBJECT }, 'selectionDisplayed'),
+    'selectionMoved @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'selectionMoved', subject: PANEL_SUBJECT }, 'selectionDisplayed'),
+    'createdNameSettled @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'createdNameSettled' }, 'hidden'),
+    'settleKeyPressed @ documentSettingsDisplayed #0': panelSample(
+      'documentSettingsDisplayed',
+      { type: 'settleKeyPressed', hasSurfaceOrConfirmation: false, hasUnsettledEntry: false },
+      'hidden',
+    ),
+  },
   'dualCursorModeStateMachine.on': {
     'escapePressed @ on #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_A),
       event: { type: 'escapePressed', rung: 'dualCursorMode' },
       lands: ['off'],
     },
     'dualCursorEntryPressed @ off #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith({}),
       event: { type: 'dualCursorEntryPressed', date: '2026-01-05', hasDaysToPlace: true },
       lands: ['on', 'placingCursorA'],
     },
     'dualCursorEntryPressed @ on #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_B),
       event: { type: 'dualCursorEntryPressed', date: '2026-01-05', hasDaysToPlace: true },
       lands: ['off'],
     },
     'guideCursorEntryPressed @ on #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_A),
       event: { type: 'guideCursorEntryPressed', guideCursor: 'crosshair' },
       lands: ['off'],
     },
     'dualCursorPlaced @ on.placingCursorA #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_A),
       event: { type: 'dualCursorPlaced', date: '2026-01-05' },
       lands: ['on', 'placingCursorB'],
     },
     'dualCursorPlaced @ on.placingCursorB #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_B),
       event: { type: 'dualCursorPlaced', date: '2026-01-05' },
       lands: ['on', 'placingCursorA'],
@@ -320,35 +357,35 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
   'scaleMessageDisplayStateMachine.shown': {
     'displayScaleStepped @ hidden #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith({}),
       event: { type: 'displayScaleStepped', percent: 100, end: 'max' },
       lands: ['shown'],
     },
     'displayScaleStepped @ shown #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith(SCALE_SHOWN),
       event: { type: 'displayScaleStepped', percent: 100, end: 'max' },
       lands: ['shown'],
     },
     'verticalZoomEndReached @ hidden #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith({}),
       event: { type: 'verticalZoomEndReached', percent: 100, end: 'max' },
       lands: ['shown'],
     },
     'verticalZoomEndReached @ shown #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith(SCALE_SHOWN),
       event: { type: 'verticalZoomEndReached', percent: 100, end: 'max' },
       lands: ['shown'],
     },
     'scaleMessageTimeElapsed @ shown #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith(SCALE_SHOWN),
       event: { type: 'scaleMessageTimeElapsed' },
       lands: ['hidden'],
@@ -357,66 +394,66 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
   'fileOperationStateMachine.readingDocumentFile': {
     'documentOpenAsked @ idle #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(IDLE_NOT_ASKED),
       event: { type: 'documentOpenAsked', openRoute: 'chooser' },
       lands: ['readingDocumentFile'],
     },
     'documentOpenAsked @ readingDocumentFile #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
       event: { type: 'documentOpenAsked', openRoute: 'drop' },
       lands: ['readingDocumentFile'],
     },
     'agentDocumentHanded @ idle #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(IDLE_NOT_ASKED),
       event: { type: 'agentDocumentHanded' },
       lands: ['readingDocumentFile'],
     },
     'documentFileWriteAsked @ readingDocumentFile #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
       event: { type: 'documentFileWriteAsked', writeForm: { kind: 'save' }, fixBundle: null },
       lands: ['readingDocumentFile'],
     },
     'documentFileRead @ readingDocumentFile #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith({
         ...operation('readingDocumentFile', { openRoute: 'reopen' }),
-        unsavedEditsState: { kind: 'editsUnsaved' },
+        currentUnsavedEditsState: { kind: 'editsUnsaved' },
       }),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['awaitingDiscardAnswer'],
     },
     'documentFileRead @ readingDocumentFile #1': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'reopen' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #2': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'baseline' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #3': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['awaitingOpenChoice'],
     },
     'documentOpenFailed @ readingDocumentFile #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
       event: { type: 'documentOpenFailed' },
       lands: ['idle'],
@@ -425,77 +462,77 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
   'fileOperationStateMachine.importingDocument': {
     'documentOpenAsked @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: { type: 'documentOpenAsked', openRoute: 'chooser' },
       lands: ['importingDocument'],
     },
     'documentFileWriteAsked @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: { type: 'documentFileWriteAsked', writeForm: { kind: 'save' }, fixBundle: null },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #1': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'reopen' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #2': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'baseline' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['importingDocument'],
     },
     'documentOpenFailed @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: { type: 'documentOpenFailed' },
       lands: ['idle'],
     },
     'openChoiceAnswered @ awaitingOpenChoice #1': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('awaitingOpenChoice')),
       event: { type: 'openChoiceAnswered', openChoice: 'replace', question: QN_5 },
       lands: ['importingDocument'],
     },
     'openChoiceAnswered @ awaitingOpenChoice #2': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('awaitingOpenChoice')),
       event: { type: 'openChoiceAnswered', openChoice: 'merge', question: QN_5 },
       lands: ['importingDocument'],
     },
     'confirmationAnswered @ awaitingDiscardAnswer #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('awaitingDiscardAnswer')),
       event: { type: 'confirmationAnswered', isProceeding: true },
       lands: ['importingDocument'],
     },
     'mergeMappingAsked @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: { type: 'mergeMappingAsked', mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] },
       lands: ['awaitingMergeMapping'],
     },
     'mergeMappingAnswered @ awaitingMergeMapping #1': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('awaitingMergeMapping', { mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] })),
       event: { type: 'mergeMappingAnswered', mergeMapping: { kind: 'allSame' } },
       lands: ['importingDocument'],
     },
     'documentOpenLanded @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: {
         type: 'documentOpenLanded',
@@ -541,8 +578,32 @@ describe('SD-1 / SD-3 (UML): entering runs the entry once, leaving runs the exit
     const exit = h.state.exit?.effect
     if (entry !== undefined) expect(count(entry), `entry ${entry}`).toBe(c.crossing === 'enters' ? 1 : 0)
     if (exit !== undefined) expect(count(exit), `exit ${exit}`).toBe(c.crossing === 'leaves' ? 1 : 0)
+    const raisedOnEntry = h.state.entry?.raises
+    const raisedOnExit = h.state.exit?.raises
+    if (raisedOnEntry !== undefined) expectRaised(h.region, sample, result.state, raisedOnEntry, c.crossing === 'enters')
+    if (raisedOnExit !== undefined) expectRaised(h.region, sample, result.state, raisedOnExit, c.crossing === 'leaves')
   })
 })
+
+// Spec: SD-1
+// Why: a raise is no effect (the schema's stateEffect); it shows as the machines that take the event moving
+// to their cell's target when the step raised it, and kept when it did not.
+function expectRaised(region: RawRegion, sample: Sample, after: ScreenSession, event: string, isRaised: boolean): void {
+  expect(region.events.find((e) => e.key === event), `${event} is an event of region ${region.region}`).toBeDefined()
+  const valuesBefore = (sample.session as unknown as Loose)[sample.region] as Loose
+  const valuesAfter = (after as unknown as Loose)[sample.region] as Loose
+  let moved = 0
+  for (const machine of region.machines.filter((m) => event in m.transitions && currentStateFieldOf(m.name) !== sample.field)) {
+    const field = currentStateFieldOf(machine.name)
+    const from = kindPathOf(valuesBefore[field]).join('.')
+    const branch = branchesOf(machine.transitions[event]?.[from]).find((b) => (b.guard ?? []).length === 0)
+    if (branch === undefined) continue
+    moved += 1
+    if (isRaised) expect(kindPathOf(valuesAfter[field]), `${event} raised: ${machine.name} leaves ${from}`).toEqual((branch.to ?? from).split('.'))
+    else expect(valuesAfter[field], `${event} not raised: ${machine.name} is kept`).toBe(valuesBefore[field])
+  }
+  expect(moved, `the sample holds a machine that takes ${event}`).toBeGreaterThan(0)
+}
 
 const MACHINES = REGIONS.flatMap((r) => r.machines.map((m) => [r.region, m.name] as const))
 

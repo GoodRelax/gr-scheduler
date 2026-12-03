@@ -37,7 +37,7 @@ const valueAt = (from: unknown, path: string): unknown =>
 
 const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
 const BOX = 'bbbbbbbb-0000-4000-8000-000000000001'
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 const { commands } = printedCommands()
 const commandOf = (id: string) => commands.find((command) => command.id === id)

@@ -22,7 +22,7 @@ const STRIP = { kind: 'taskGroupGrabStrip', taskGroupId: 'g1' }
 // the value holds the child, read back here as the dotted state key (grabbed.carrying).
 const grabOf = (session: ScreenSession): string => {
   const path: string[] = []
-  let at = ((session as unknown as Loose)['gesture'] as Loose)['taskGroupGrabState'] as Loose | undefined
+  let at = ((session as unknown as Loose)['gesture'] as Loose)['currentTaskGroupGrabState'] as Loose | undefined
   while (at !== undefined) {
     path.push(String(at['kind']))
     at = at['child'] as Loose | undefined

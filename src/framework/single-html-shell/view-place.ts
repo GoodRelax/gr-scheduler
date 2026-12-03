@@ -5,19 +5,19 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import { automaticallyShownDepthOf, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { calendarDaysBetween, dateTextOf, dayOf } from '../../entity/document-model/schedule/schedule'
+import { calendarDaysBetween, dateTextOf, dayOf, taskGroupRankById } from '../../entity/document-model/schedule/schedule'
 import { dateAtX, fitZoom, timeAxisOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_ZOOM_BOUNDS, listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
-import { NOT_STORED_ZOOM_STEP, settingsAtDepth } from '../../adapter/input-command-translator/input-command-translator'
-import { isSameEnvironment, readToday, type FrameEnvironment, type FrameLoopHands } from './frame-loop'
+import { NOT_STORED_ZOOM_STEP, settingsAtDepth, type InputContext } from '../../adapter/input-command-translator/input-command-translator'
+import type { FrameEnvironment, FrameLoopHands } from './frame-loop'
+import { isSameEnvironment } from './frame-run'
+import { readToday } from './clock-readers'
 
-const NOT_STORED_FIT_BOUNDS = {
-  step: NOT_STORED_ZOOM_STEP['S-96'],
-  min: NOT_STORED_ZOOM_BOUNDS['S-97'],
-  max: NOT_STORED_ZOOM_BOUNDS['S-98'],
-}
+const NOT_STORED_ZOOM = zoomStepAndBounds()
+
+const NOT_STORED_FIT_BOUNDS = { step: NOT_STORED_ZOOM.zoomStep, min: NOT_STORED_ZOOM.zoomMin, max: NOT_STORED_ZOOM.zoomMax }
 
 interface ViewSettings {
   readonly settings: DocumentSettings
@@ -28,6 +28,11 @@ interface ViewSettings {
 export type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }>
 
 type ViewPlace = Pick<DocumentSettings, 'dayWidthPx' | 'verticalZoom' | 'scrollPosition'>
+
+/** @purity pure */
+export function zoomStepAndBounds(): Pick<InputContext, 'zoomStep' | 'zoomMin' | 'zoomMax'> {
+  return { zoomStep: NOT_STORED_ZOOM_STEP['S-96'], zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'] }
+}
 
 // Spec: OP-10
 /** @purity pure */
@@ -90,8 +95,8 @@ function firstCoveredDayOf(held: Document): string | null {
 
 /** @purity pure */
 export function firstRowIdOf(held: Document): string | null {
-  const firstTaskGroup = [...listsOf(held.scheduleData).taskGroups].sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))[0]
-  return firstTaskGroup === undefined ? null : firstTaskGroup.id
+  for (const [id, rank] of taskGroupRankById(listsOf(held.scheduleData).taskGroups)) if (rank === 0) return id
+  return null
 }
 
 const PERCENT_PER_WHOLE = 100

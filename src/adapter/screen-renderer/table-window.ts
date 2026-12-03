@@ -40,6 +40,7 @@ import displayWords from './display-words.json'
 import iconRoster from './icon-roster.json'
 import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
 import type { WindowShown } from './window-box'
+import { iconLabel } from './tooltips'
 
 export type TableWindowSession = Omit<SearchPanelSession, 'table' | 'textSizeStep'>
 
@@ -87,8 +88,6 @@ const SORT_DIRECTIONS: { readonly [entry: IconId]: ColumnSort['direction'] } = {
 const DATE_SEPARATOR = '/'
 
 const DATE_PART_DIGITS: readonly number[] = [4, 2, 2]
-
-const ICON_WORDS = new Map(displayWords.icons.map((entry) => [entry.specTableRowId, entry]))
 
 const FILTER_SEARCH_HINT = displayWords.searchPanel.find((entry) => entry.part === 'filterSearch')?.text
 // Why: VISIBILITY_TABLES is in the order T-109 lists the surfaces of IC-143 in, the order the band names them (TV-11).
@@ -204,7 +203,7 @@ export function wordOf(held: { readonly [L in DisplayLanguage]: string } | undef
 
 /** @purity pure */
 export function entryOf(icon: IconId, language: DisplayLanguage, isChosen = false, label?: string): CommandItem {
-  const word = label ?? wordOf(ICON_WORDS.get(icon)?.label, language)
+  const word = label ?? iconLabel(icon, language)
   return { icon, isEnabled: true, isPressed: false, isArmed: false, isChosen, label: word }
 }
 

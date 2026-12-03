@@ -7,6 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import {
   clampedSettings,
   DISPLAY_SCALE_STEPS,
+  isThemeHue,
   pinnedTaskGroupIdsOf,
   SETTINGS_CONSTANTS,
   type DisplayScaleRatio,
@@ -49,7 +50,7 @@ export interface SettingsLimits {
   readonly zoomMin: number
   readonly zoomMax: number
   // Trap: never rebuild this from a window width here; regionsFromScreen owns that arithmetic.
-  readonly taskGroupAreaWidthWithoutPanels: number
+  readonly taskGroupAreaWidthWithoutTaskGroupPanel: number
 }
 
 // <generated -- do not edit by hand>
@@ -417,21 +418,6 @@ const TASK_PLACEMENT_DIRECTIONS: Readonly<Record<NonNullable<DocumentSettings['t
   topToBottom: true,
 }
 
-type ThemeHue = NonNullable<DocumentSettings['themeHue']>
-
-const THEME_HUES: Readonly<Record<ThemeHue, true>> = {
-  blue: true,
-  blueGreen: true,
-  green: true,
-  yellowGreen: true,
-  yellow: true,
-  orange: true,
-  red: true,
-  redPurple: true,
-  purple: true,
-  indigo: true,
-}
-
 const MOST_ADDITIONAL_TIME_ZONES = 4
 
 /** @purity pure */
@@ -493,7 +479,7 @@ const fitDayRangeRule: SettingsRule = (value) => {
 const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
   const width = value as number
   if (!(width > 0)) return reject('CM-111', 'FR-052', 'the task group panel must be wider than zero')
-  const taskGroupArea = limits.taskGroupAreaWidthWithoutPanels - width * displayScaleFractionOf(settings)
+  const taskGroupArea = limits.taskGroupAreaWidthWithoutTaskGroupPanel - width * displayScaleFractionOf(settings)
   return taskGroupArea > 0 ? null : reject('CM-111', 'FR-052', 'the width would leave the Task Group Lanes at or below zero')
 }
 
@@ -502,7 +488,7 @@ const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
 const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/displayScaleRatio': ruleOf('S-234', (value) => DISPLAY_SCALE_STEPS.includes(value as DisplayScaleRatio), 'not a display scale ratio'),
   '/fontSizePreset': ruleOf('S-70', isOneOf(FONT_SIZE_PRESETS), 'not a font size preset'),
-  '/themeHue': ruleOf('S-73', isOneOf(THEME_HUES), 'not a theme hue name'),
+  '/themeHue': ruleOf('S-73', isThemeHue, 'not a theme hue name'),
   '/taskPlacementDirection': ruleOf('S-58', isOneOf(TASK_PLACEMENT_DIRECTIONS), 'not a task placement direction'),
   '/viewTimeZone': ruleOf('FR-156', isViewTimeZone, 'not a view time zone of a standard-time offset'),
   '/additionalTimeZones': ruleOf(

@@ -41,22 +41,25 @@ import {
 } from '../file-system-access-file-store/file-system-access-file-store'
 import {
   frameLoop,
-  noWorkingWeekdayReason,
-  readLocalMoment,
-  readMonotonicMs,
-  readSystemStandardTimeZone,
   startedDocumentOf,
   startupDisplayLanguage,
   startupThemePreference,
-  GREATEST_KNOWN_SCHEMA_VERSION,
   FOCUS_ON_DOCUMENT_BODY,
   type FrameEnvironment,
   type FrameLoop,
   type FullScreenHost,
   type PointerShape,
+  type ShowPointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
-import { EMBEDDED_DOCUMENT_ELEMENT_ID, readBuildVersionUtc, STARTUP_TEMPLATE_ELEMENT_ID } from './document-file-flow'
+import { readLocalMoment, readMonotonicMs, readSystemStandardTimeZone } from './clock-readers'
+import { noWorkingWeekdayReason } from './outcome-notices-and-questions'
+import {
+  EMBEDDED_DOCUMENT_ELEMENT_ID,
+  GREATEST_KNOWN_SCHEMA_VERSION,
+  readBuildVersionUtc,
+  STARTUP_TEMPLATE_ELEMENT_ID,
+} from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
 import { openAgentApiRelayLink, type AgentApiRelayLink } from './agent-api-relay-link'
 
@@ -485,6 +488,21 @@ function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string):
   })
 }
 
+// Why: a held press shows the capture holder's cursor (IN-2, DFC-3854); the root holds, as the svg is redrawn.
+/** @purity non-pure */
+function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElement, captureHolder: HTMLElement): ShowPointerShape {
+  let pointerShapeShown = ''
+  /** @purity non-pure */
+  function showPointerShape(shape: PointerShape | null): void {
+    const spelling = shape ?? ''
+    if (spelling === pointerShapeShown) return
+    pointerShapeShown = spelling
+    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
+    captureHolder.style.cursor = spelling
+  }
+  return showPointerShape
+}
+
 // Spec: IMPS-977, IMPS-982
 /** @purity non-pure */
 function boot(): void {
@@ -630,14 +648,8 @@ function boot(): void {
       screenSurface.showScreenView(view)
     },
   }
-  let pointerShapeShown = ''
-  /** @purity non-pure */
-  const showPointerShape = (shape: PointerShape | null): void => {
-    const spelling = shape ?? ''
-    if (spelling === pointerShapeShown) return
-    pointerShapeShown = spelling
-    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
-  }
+  const pointerCaptureHolder = document.documentElement
+  const showPointerShape = pointerShapeWriter(scheduleCanvas, screenParts, pointerCaptureHolder)
 
   const running = frameLoop(
     domSvgSurface(scheduleCanvas),
@@ -689,6 +701,7 @@ function boot(): void {
   const inputSource = domInputSource(
     window,
     (input) => loop?.isBrowserDefaultStopped(input) ?? false,
+    pointerCaptureHolder,
   )
   inputSource.watchInput((input) => loop?.receiveInput(input))
 

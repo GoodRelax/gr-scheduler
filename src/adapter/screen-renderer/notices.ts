@@ -331,7 +331,7 @@ function unfilledReasonWord(reason: string, cell: ReasonCell, language: DisplayL
 }
 
 /** @purity pure */
-function questionCell(row: string, language: DisplayLanguage): string | undefined {
+export function questionCell(row: string, language: DisplayLanguage): string | undefined {
   const word = QUESTIONS_BY_ROW.get(row)?.text[language]
   if (word === undefined) return undefined
   return word === '' ? undefined : word

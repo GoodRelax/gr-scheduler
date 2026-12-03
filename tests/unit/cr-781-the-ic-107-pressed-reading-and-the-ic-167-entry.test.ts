@@ -38,7 +38,7 @@ const SETTINGS = ((): DocumentSettings => {
 const sessionIn = (language: Language): ScreenSession =>
   ({
     ...emptyScreenSession,
-    screen: { ...emptyScreenSession.screen, screenLanguage: language, helpLanguage: language, paletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } } },
+    screen: { ...emptyScreenSession.screen, screenLanguage: language, helpLanguage: language, currentPaletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } } },
   }) as ScreenSession
 
 const READINGS: ScreenViewReadings = {

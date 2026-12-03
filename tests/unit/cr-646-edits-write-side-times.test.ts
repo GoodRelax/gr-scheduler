@@ -236,7 +236,7 @@ describe('X-1 WT-3 / WT-4 / WT-5: actuals placed by their grab areas take the si
   })
 })
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 /** @purity pure */
 function edited(document: Document, command: DocumentCommand): Document {

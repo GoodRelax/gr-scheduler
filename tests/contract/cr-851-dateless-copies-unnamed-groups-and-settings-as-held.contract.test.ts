@@ -278,7 +278,7 @@ function settingsEdited(document: Document, set: Loose): Document {
       commands: [{ type: 'editDocumentSettings', set }] as never,
       moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
       historyLimits: { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: bytes * (NOT_STORED_LIMITS['S-94'] + 4) },
-      settingsLimits: { zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'], taskGroupAreaWidthWithoutPanels: 982 },
+      settingsLimits: { zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'], taskGroupAreaWidthWithoutTaskGroupPanel: 982 },
       editedBy: 'the case',
       updatedAt: '2026-11-29T00:00:09Z',
     } as never,

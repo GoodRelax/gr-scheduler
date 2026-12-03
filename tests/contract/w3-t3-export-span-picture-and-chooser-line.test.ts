@@ -105,7 +105,7 @@ async function chooserOf(document: Document, language: DisplayLanguage = 'ja'): 
 
 const EMPTY_VIEW = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,

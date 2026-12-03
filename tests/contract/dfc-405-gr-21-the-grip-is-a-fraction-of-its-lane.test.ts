@@ -58,7 +58,7 @@ const REGIONS: ScreenRegions = {
 const SETTINGS = { canvasPadding: CANVAS_PADDING } as unknown as DocumentSettings
 const ROOT: ScreenSession = {
   ...emptyScreenSession,
-  screen: { ...emptyScreenSession.screen, fullScreenModeState: { kind: 'normal' } },
+  screen: { ...emptyScreenSession.screen, currentFullScreenModeState: { kind: 'normal' } },
 }
 
 const sessionWith = (extent: {

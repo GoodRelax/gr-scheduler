@@ -444,7 +444,7 @@ function creations(action: InputAction | null): readonly any[] {
 // Why: every arm is held as a child of the composite armed state; this reads the
 // arm itself, the child or notArmed.
 function armOf(screen: ScreenValues): { readonly kind: string } {
-  const state = screen.armModeState
+  const state = screen.currentArmModeState
   return state.kind === 'armed' ? state.child : state
 }
 
@@ -463,7 +463,7 @@ describe('FR-083 SP-1..SP-4 and table T-023b: the entrance is a toggle', () => {
     // isolates the ruling and not the row.
     const once = pressEntrance(RECTANGLE, emptyScreenSession.screen)
     const twice = pressEntrance(RECTANGLE, once)
-    expect(twice.armModeState.kind).toBe('notArmed')
+    expect(twice.currentArmModeState.kind).toBe('notArmed')
   })
 
   // Spec: IMPS-1890
@@ -473,7 +473,7 @@ describe('FR-083 SP-1..SP-4 and table T-023b: the entrance is a toggle', () => {
     const once = pressEntrance(RECTANGLE, emptyScreenSession.screen, SOMETHING_SELECTED)
     const twice = pressEntrance(RECTANGLE, once, SOMETHING_SELECTED)
     expect(armOf(once).kind, 'the first press armed nothing').toBe('taskShapeArmed')
-    expect(twice.armModeState.kind).toBe('notArmed')
+    expect(twice.currentArmModeState.kind).toBe('notArmed')
   })
 
   // Spec: IMPS-1499
@@ -486,7 +486,7 @@ describe('FR-083 SP-1..SP-4 and table T-023b: the entrance is a toggle', () => {
       pressEntrance(RECTANGLE, emptyScreenSession.screen, SOMETHING_SELECTED),
       SOMETHING_SELECTED,
     )
-    expect(holding.armModeState).toEqual(alone.armModeState)
+    expect(holding.currentArmModeState).toEqual(alone.currentArmModeState)
   })
 
   // Spec: IMPS-1500, IMPS-1501

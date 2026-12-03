@@ -364,7 +364,7 @@ export function settingsPanel(document: Document): PropertiesPanel {
       ...emptyScreenSession.screen,
       screenLanguage: 'ja',
       helpLanguage: 'ja',
-      propertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
+      currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
     },
   } as unknown as ScreenSession
   const readings = {
@@ -444,7 +444,7 @@ export function cursorScene(scene: Scene) {
         ...emptyScreenSession.screen,
         screenLanguage: 'ja',
         helpLanguage: 'ja',
-        dualCursorModeState: { kind: 'on', child: { kind: following } },
+        currentDualCursorModeState: { kind: 'on', child: { kind: following } },
         dualCursor: placed,
       },
     } as unknown as ScreenSession

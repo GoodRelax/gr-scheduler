@@ -300,7 +300,7 @@ const svgOf = (scene: Scene, landing: Loose, theme: Theme = 'light', picture: 's
     scene.regions as never,
     scene.selection,
     picture,
-    { themePreference: theme, guideCursorMode: 'none', landingMarkDisplayState: landing } as never,
+    { themePreference: theme, guideCursorMode: 'none', currentLandingMarkDisplayState: landing } as never,
   )
 
 interface Element {

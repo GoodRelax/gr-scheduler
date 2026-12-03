@@ -9,7 +9,7 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawBranch = {
@@ -49,7 +49,7 @@ function regionNamed(name: string): RawRegion {
 const AGENT = regionNamed('agentApi')
 const OTHER_REGIONS = REGIONS.map((r) => r.region).filter((name) => name !== AGENT.region)
 const MACHINE = AGENT.machines[0] as RawMachine
-const FIELD = MACHINE.name.replace(/Machine$/, '')
+const FIELD = currentStateFieldOf(MACHINE.name)
 const PRESS = { type: 'agentApiEntryPressed' }
 const loaded = (isRememberedEnabled: boolean): Loose => ({ type: 'rememberedEnablingLoaded', isRememberedEnabled })
 const AGENT_EFFECTS = ['storeAgentApiEnabling']
@@ -211,7 +211,7 @@ describe('T-296 manuscript: agentApiEnablingStateMachine holds two flat states a
 })
 
 describe('SS-6 (T-296): the root\'s empty session holds disabled and nothing else', () => {
-  it('emptyScreenSession.agentApi is { agentApiEnablingState: { kind: disabled } }', () => {
+  it('emptyScreenSession.agentApi is { currentAgentApiEnablingState: { kind: disabled } }', () => {
     expect(agentOf(emptyScreenSession)).toEqual({ [FIELD]: { kind: MACHINE.states.find((s) => s.initial)?.key } })
   })
 })
@@ -315,7 +315,7 @@ describe('SF-3 / NFR-010 (T-296): every event of every other region leaves agent
   })
 })
 
-describe('orthogonality: no other region reads agentApiEnablingState', () => {
+describe('orthogonality: no other region reads currentAgentApiEnablingState', () => {
   const cases = BASES.flatMap(([name, base]) => otherEvents().map(([label, event]) => [`${name} x ${label}`, base, event] as const))
 
   it.each(cases)('%s gives the same other regions and effects whether enabled or not', (_, base, event) => {

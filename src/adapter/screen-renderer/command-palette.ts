@@ -149,17 +149,17 @@ function entranceFactsOf(
   return {
     settings,
     guideCursorMode: session.screen.guideCursorMode,
-    isDualCursorOn: session.screen.dualCursorModeState.kind !== 'off',
+    isDualCursorOn: session.screen.currentDualCursorModeState.kind !== 'off',
     isStatusDateDrawn: schedule?.project?.statusDate !== undefined,
     isParentTaskLinksShown: readings.isParentTaskLinksShown === true,
-    isWatermarkShown: session.screen.watermarkDisplayState.kind === 'shown',
-    isFlowAwaitingAnswer: isFlowSurfaceOpen(session.screen.openSurfaceState),
+    isWatermarkShown: session.screen.currentWatermarkDisplayState.kind === 'shown',
+    isFlowAwaitingAnswer: isFlowSurfaceOpen(session.screen.currentOpenSurfaceState),
     isResourceListFiltered: isScheduleFilterAppliedIn(settings, 'resourceListWindow'),
   }
 }
 
 /** @purity pure */
-function isFlowSurfaceOpen(open: ScreenValues['openSurfaceState']): boolean {
+function isFlowSurfaceOpen(open: ScreenValues['currentOpenSurfaceState']): boolean {
   return open.kind === 'open' && FLOW_SURFACES_AWAITING_ANSWER.has(open.surfaceName)
 }
 
@@ -266,7 +266,7 @@ interface ArmedEntry {
 }
 
 /** @purity pure */
-function armedEntry(armMode: ScreenSession['screen']['armModeState']): ArmedEntry {
+function armedEntry(armMode: ScreenSession['screen']['currentArmModeState']): ArmedEntry {
   const armed = armedOf(armMode)
   if (armed === null) return { row: 'AR-1', shape: null }
   switch (armed.kind) {
@@ -289,7 +289,7 @@ function armedEntry(armMode: ScreenSession['screen']['armModeState']): ArmedEntr
 // Provisional: OPQ-4
 /** @purity pure */
 function armedWord(
-  armed: ScreenSession['screen']['armModeState'],
+  armed: ScreenSession['screen']['currentArmModeState'],
   language: DisplayLanguage,
 ): string {
   const word = ARM_WORDS_BY_ROW.get(armedEntry(armed).row)?.text[language]
@@ -320,12 +320,12 @@ export function commandPaletteFromSession(
   readings: ScreenViewReadings,
   schedule?: ScheduleData,
 ): CommandPalette | null {
-  const palette = session.screen.paletteDisplayState
+  const palette = session.screen.currentPaletteDisplayState
   if (palette.kind === 'hidden') return null
 
   const drawnTasks = drawnTaskUids(schedule, readings)
   const language = displayLanguageOf(session)
-  const armed = session.screen.armModeState
+  const armed = session.screen.currentArmModeState
   const isMinimized = palette.child.kind === 'minimized'
   const facts = entranceFactsOf(settings, session, schedule, readings)
   const isRecording = isRecordingInteractions(readings)
@@ -344,7 +344,7 @@ export function commandPaletteFromSession(
           selection,
           drawnTasks,
           language,
-          session.screen.milestoneListDisplayState.kind === 'open',
+          session.screen.currentMilestoneListDisplayState.kind === 'open',
           armedEntry(armed),
           isRecording,
           facts,

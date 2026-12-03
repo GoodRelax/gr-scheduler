@@ -6,7 +6,9 @@
 
 import type { Step } from './session-step'
 
-export type InteractionRecordValuesEffect = { readonly type: InteractionRecordValuesEffectName }
+export type InteractionRecordValuesEffect =
+  | { readonly type: Exclude<InteractionRecordValuesEffectName, 'raiseNotice'> }
+  | { readonly type: 'raiseNotice'; readonly reason: 'RS-15' }
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/state-machines.json, region interactionRecord (table T-295).
@@ -22,20 +24,26 @@ export type InteractionRecordingState =
   | { readonly kind: 'recordingInteractions' }
 
 export interface InteractionRecordValues {
-  readonly interactionRecordingState: InteractionRecordingState
+  readonly currentInteractionRecordingState: InteractionRecordingState
 }
 
 export type InteractionRecordValuesAxes = Omit<InteractionRecordValues, never>
 
 export type InteractionRecordValuesEvent =
   | { readonly type: 'interactionRecordToggled' }
+  | { readonly type: 'interactionRecordHandOutFailed' }
 
 export type InteractionRecordValuesEffectName =
   | 'beginInteractionRecord'
   | 'handInteractionRecordToClipboard'
+  | 'raiseNotice'
+
+const interactionRecordingStateMachine: { readonly initial: InteractionRecordingState } = {
+  initial: { kind: 'notRecording' },
+}
 
 const INTERACTION_RECORD_VALUES_INITIAL_AXES: InteractionRecordValuesAxes = {
-  interactionRecordingState: { kind: 'notRecording' },
+  currentInteractionRecordingState: interactionRecordingStateMachine.initial,
 }
 // </generated>
 
@@ -47,22 +55,30 @@ export const emptyInteractionRecordValues: InteractionRecordValues = { ...INTERA
 // Why: one entrance both begins and stops (FR-102, IC-76); the record's lines stay with the shell.
 /** @purity pure */
 function onInteractionRecordToggled(values: InteractionRecordValues): InteractionRecordStep {
-  if (values.interactionRecordingState.kind === 'notRecording') {
+  if (values.currentInteractionRecordingState.kind === 'notRecording') {
     return {
-      state: { ...values, interactionRecordingState: { kind: 'recordingInteractions' } },
+      state: { ...values, currentInteractionRecordingState: { kind: 'recordingInteractions' } },
       effects: [{ type: 'beginInteractionRecord' }],
     }
   }
   return {
-    state: { ...values, interactionRecordingState: INTERACTION_RECORD_VALUES_INITIAL_AXES.interactionRecordingState },
+    state: { ...values, currentInteractionRecordingState: INTERACTION_RECORD_VALUES_INITIAL_AXES.currentInteractionRecordingState },
     effects: [{ type: 'handInteractionRecordToClipboard' }],
   }
+}
+
+// Spec: T-295, FR-102, RS-15
+// Why: the fault cell of either state (R4): the shell keeps the lines, so only the notice is told.
+/** @purity pure */
+function onInteractionRecordHandOutFailed(values: InteractionRecordValues): InteractionRecordStep {
+  return { state: values, effects: [{ type: 'raiseNotice', reason: 'RS-15' }] }
 }
 
 const HANDLERS: {
   readonly [T in InteractionRecordValuesEvent['type']]: (values: InteractionRecordValues) => InteractionRecordStep
 } = {
   interactionRecordToggled: onInteractionRecordToggled,
+  interactionRecordHandOutFailed: onInteractionRecordHandOutFailed,
 }
 
 // Spec: SF-2, SF-8, T-295

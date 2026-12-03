@@ -90,6 +90,7 @@ function carriesOf(state: string): readonly string[] {
 const HIDDEN = 'hidden'
 const SELECTION_DISPLAYED = 'selectionDisplayed'
 const SETTINGS_DISPLAYED = 'documentSettingsDisplayed'
+const SETTINGS_LEFT = 'documentSettingsLeft'
 
 describe('CR-609 -- the premises read from table T-280', () => {
   it('the settingsEntryPressed row has the three cells E-03 leaves, and none of them has a guard or an effect', () => {
@@ -114,15 +115,22 @@ describe('CR-609 -- the premises read from table T-280', () => {
   })
 
   // Spec: FR-156, FR-157, FR-159
-  it('the event carries nothing; besides this machine only the three settings drafts take it; no root cell takes it', () => {
+  // Why: DFC-3742 (rule 07 R4): one event moves one machine; the drafts move on documentSettingsLeft, which
+  // the exit of documentSettingsDisplayed raises, no longer on this event under a guard.
+  it('the event carries nothing; only this machine takes it; the three settings drafts take the event the settings exit raises; no root cell takes it', () => {
     expect(REGION.events.find((one) => one.key === EVENT)?.carries).toEqual([])
     const takers = REGION.machines.filter((one) => EVENT in one.transitions).map((one) => one.name)
-    expect(takers).toEqual([MACHINE_NAME, 'baseTimeZoneDraftStateMachine', 'timeShiftDraftStateMachine', 'wholeScheduleShiftDraftStateMachine'])
-    for (const draft of REGION.machines.filter((one) => one.name !== MACHINE_NAME && EVENT in one.transitions)) {
-      const cells = Object.values(draft.transitions[EVENT] ?? {}) as readonly { readonly guard?: readonly { readonly name: string }[] }[]
-      expect(cells.map((cell) => cell.guard?.map((one) => one.name)), draft.name).toEqual([['isLeavingDocumentSettings']])
+    expect(takers).toEqual([MACHINE_NAME])
+    const exit = (MACHINE.states.find((one) => one.key === SETTINGS_DISPLAYED) as { readonly exit?: { readonly raises?: string } } | undefined)?.exit
+    expect(exit?.raises, `${SETTINGS_DISPLAYED} exit`).toBe(SETTINGS_LEFT)
+    const leftTakers = REGION.machines.filter((one) => SETTINGS_LEFT in one.transitions).map((one) => one.name)
+    expect(leftTakers).toEqual(['baseTimeZoneDraftStateMachine', 'timeShiftDraftStateMachine', 'wholeScheduleShiftDraftStateMachine'])
+    for (const draft of REGION.machines.filter((one) => SETTINGS_LEFT in one.transitions)) {
+      const cells = Object.values(draft.transitions[SETTINGS_LEFT] ?? {}) as readonly { readonly guard?: readonly unknown[] }[]
+      expect(cells.map((cell) => cell.guard), draft.name).toEqual([undefined])
     }
     expect(Object.keys(REGION.root.transitions)).not.toContain(EVENT)
+    expect(Object.keys(REGION.root.transitions)).not.toContain(SETTINGS_LEFT)
   })
 })
 
@@ -144,12 +152,12 @@ function sessionWith(panelState: string, isSomethingSelected: boolean): ScreenSe
   const selection = isSomethingSelected
     ? {
         ...emptyScreenSession.selection,
-        selectionState: { kind: 'objectsSelected', selectedObjects: { items: [TASK_1], isOrdered: false } },
+        currentSelectionState: { kind: 'objectsSelected', selectedObjects: { items: [TASK_1], isOrdered: false } },
       }
     : emptyScreenSession.selection
   return {
     ...emptyScreenSession,
-    screen: { ...emptyScreenSession.screen, propertiesPanelContentState: panelValue(panelState) },
+    screen: { ...emptyScreenSession.screen, currentPropertiesPanelContentState: panelValue(panelState) },
     selection,
   } as unknown as ScreenSession
 }
@@ -157,7 +165,7 @@ function sessionWith(panelState: string, isSomethingSelected: boolean): ScreenSe
 const PRESS = { type: EVENT } as unknown as SessionEvent
 
 function panelOf(session: ScreenSession): Loose {
-  return (session.screen as unknown as Loose)['propertiesPanelContentState'] as Loose
+  return (session.screen as unknown as Loose)['currentPropertiesPanelContentState'] as Loose
 }
 
 function press(session: ScreenSession): ScreenSession {
@@ -187,7 +195,7 @@ describe('CR-609 -- each cell of the settingsEntryPressed row, against advanceSc
     )
     const screenBefore = before.screen as unknown as Loose
     const screenAfter = after.screen as unknown as Loose
-    for (const key of Object.keys(screenBefore).filter((one) => one !== 'propertiesPanelContentState')) {
+    for (const key of Object.keys(screenBefore).filter((one) => one !== 'currentPropertiesPanelContentState')) {
       expect(screenAfter[key], `no other cell of table T-280 takes ${EVENT}: ${key} is kept`).toBe(screenBefore[key])
     }
   })

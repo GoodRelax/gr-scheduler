@@ -19,6 +19,8 @@ import {
   planActualState,
   serial,
   taskByUid,
+  taskGroupDepthOf,
+  taskGroupRankById,
   textOfDayStart,
   textOfFinishSide,
   textOfStartSide,
@@ -79,6 +81,7 @@ import {
   armedOf,
   isWindowStandingIn,
   type ArmModeArmedState,
+  type CreatedSubject,
   type ScreenValues,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
@@ -140,10 +143,10 @@ export type {
 } from './input-source'
 import { FONT_SIZE_PRESETS } from './field-commit'
 export { commandFromFieldCommit } from './field-commit'
-export { diagnosisRowAskedOf, markerOperatedTaskUidOf, screenEventFromFieldCommit, screenEventFromInput } from './screen-state-input'
+export { isScrollbarThumbPress } from './frame-drags'
+export { diagnosisRowAskedOf, isPointerRelease, markerOperatedTaskUidOf, screenEventFromFieldCommit, screenEventFromInput } from './screen-state-input'
 export { selectionFromInput } from './selection-input'
 export { fitWrites, settingsAtDepth, taskGroupBandCeilingOf, zoomEntranceEndsOf } from './zoom-and-fit'
-
 
 export type PressRow = 'PTD-7' | 'PTD-1' | 'PTD-2' | 'PTD-3' | 'PTD-4' | 'PTD-4a' | 'PTD-5'
 
@@ -257,11 +260,6 @@ export type SpentEntranceSituation =
   | 'milestoneCannotBeAParent'
   | 'derivedParentCannotBePicked'
 
-export type CreatedSubject =
-  | { readonly kind: 'task'; readonly uid: number }
-  | { readonly kind: 'taskGroup'; readonly taskGroupId: string }
-  | { readonly kind: 'commentBox'; readonly id: string }
-
 export type InputAction =
   | {
       readonly kind: 'changeDocument'
@@ -309,9 +307,6 @@ export type InputAction =
   | { readonly kind: 'toggleDocumentSettingsProperties' }
   | { readonly kind: 'toggleAgentApi' }
   | { readonly kind: 'copyImageToJsonPrompt' }
-  | { readonly kind: 'toggleMilestoneList' }
-  | { readonly kind: 'togglePaletteMinimized' }
-  | { readonly kind: 'toggleInteractionRecord' }
 
 export interface TranslatedInput {
   readonly action: InputAction | null
@@ -509,7 +504,7 @@ export function isParentPickingCtrlClick(
   if (press.at.button !== 'left' || !isCombo(press.at.modifiers, true, false, false)) return false
   if (press.hit === null || hasDraggedPastThreshold(press, release)) return false
   const kind = press.hit.item.kind
-  return kind === 'parentTaskLink' || (kind === 'task' && armedOf(context.screen.armModeState)?.kind === 'parentTaskArmed')
+  return kind === 'parentTaskLink' || (kind === 'task' && armedOf(context.screen.currentArmModeState)?.kind === 'parentTaskArmed')
 }
 
 /** @purity pure */
@@ -717,6 +712,12 @@ export function isOnTaskGroupArea(context: InputContext, x: number, y: number): 
   return regionAtPointer(context.regions, x, y) === 'taskGroupArea'
 }
 
+// Spec: IMPS-1491
+/** @purity pure */
+export function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean {
+  return isOnTaskGroupArea(context, press.at.x, press.at.y)
+}
+
 const COPY_DRAG_GRABS: readonly string[] = ['GA-9', 'GA-14', 'GA-15']
 
 // Spec: CY-1, CY-2, MK-15
@@ -743,7 +744,7 @@ export function pressedRowOf(
   if (press.at.button === 'left' && isCtrlDragCombo(modifiers)) return 'PTD-1'
   if (context.dualCursorFollowing !== null) return 'PTD-2'
   if (press.hit !== null) return 'PTD-3'
-  const armed = armedOf(context.screen.armModeState)
+  const armed = armedOf(context.screen.currentArmModeState)
   if (armed?.kind === 'dependencyArmed') return 'PTD-4a'
   if (armed?.kind === 'parentTaskArmed') return 'PTD-5'
   if (armed !== null) return 'PTD-4'
@@ -792,12 +793,6 @@ export function milestoneGlyphOf(name: string): TaskMilestoneGlyph | null {
   return Object.prototype.hasOwnProperty.call(TASK_MILESTONE_GLYPHS, name)
     ? (name as TaskMilestoneGlyph)
     : null
-}
-
-// Trap: one creation per bundle; a second createTask would take mark + 2 while this answers mark + 1.
-/** @purity pure */
-export function nextIssuedUid(schedule: ScheduleData): number {
-  return (schedule.highestIssuedUid ?? 0) + 1
 }
 
 
@@ -942,11 +937,17 @@ export function isTypedIntoSearchWord(input: HumanInput, context: InputContext):
   return isSingleCharacterKey(key) || key === KEY.del || key === KEY.backspace || key === KEY.enter
 }
 
+// Spec: SV-5, NT-8
+// Why: one reading of "Enter with no modifier" for the translator and the shell's notice rung.
+/** @purity pure */
+export function isPlainEnterKey(input: HumanInput): boolean {
+  return input.kind === 'key' && input.key === KEY.enter && isCombo(input.modifiers, false, false, false)
+}
+
 // Spec: SV-5
 /** @purity pure */
 function isEnterInSearchPanel(input: HumanInput, context: InputContext): boolean {
-  if (input.kind !== 'key' || context.focusedWindow !== 'searchPanel') return false
-  return input.key === KEY.enter && isCombo(input.modifiers, false, false, false)
+  return context.focusedWindow === 'searchPanel' && isPlainEnterKey(input)
 }
 
 // Spec: PI-18, T-023, T-036
@@ -1047,7 +1048,7 @@ function panOnRelease(release: PointerInput, press: PointerPress, context: Input
 /** @purity pure */
 function commandFromItemPress(release: PointerInput, press: PointerPress, context: InputContext): TranslatedInput {
   if (press.hit?.item.kind === 'parentTaskLink') return commandFromParentTaskLinkRelease(release, press)
-  const armed = armedOf(context.screen.armModeState)?.kind
+  const armed = armedOf(context.screen.currentArmModeState)?.kind
   if (armed === 'parentTaskArmed') return commandFromParentTaskDrag(release, press, context)
   if (armed === 'dependencyArmed') return commandFromDependencyDrag(release, press, context)
   return commandFromGrab(release, press, context)
@@ -1078,7 +1079,7 @@ function pointerAssignment(input: PointerInput, context: InputContext): Translat
   if (press.on !== null) return commandFromEntry(input, press, context)
   // Trap: judge the region only for a press with no hit; judged by coordinates, AS-1's double
   // click on an assignee label is lost.
-  if (press.hit === null && !isOnTaskGroupArea(context, press.at.x, press.at.y)) return UNASSIGNED
+  if (press.hit === null && !isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
 
   switch (pressedRowOf(press, context)) {
     case 'PTD-7': return copyDragWrite(context, press, input)
@@ -1129,7 +1130,7 @@ export function isLandingMarkKeptBy(
 // Spec: EL-18, MK-13, SJ-10
 /** @purity pure */
 export function isSwallowedSecondPress(press: PointerPress, context: InputContext): boolean {
-  const mark = context.screen.landingMarkDisplayState
+  const mark = context.screen.currentLandingMarkDisplayState
   return press.at.clickCount >= 2 && mark.kind === 'shown' && mark.landedBy === 'continuationMark'
 }
 
@@ -1150,6 +1151,8 @@ function panFollow(input: PointerInput, context: InputContext): TranslatedInput 
   if (press === null) return UNASSIGNED
   if (press.on !== null) return UNASSIGNED
   if (press.pressRow !== 'PTD-1') return UNASSIGNED
+  // Trap: the same Task Group Lanes test as pointerAssignment's release; a Time Ruler press pans nothing (IMPS-1491).
+  if (!isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
   // Trap: without followedTo the caller records no piece, so travels from the press add up.
   if (press.followedTo === undefined) return UNASSIGNED
   // Why: a write per move, not a preview settled on release: the anchor is read from the
@@ -1230,12 +1233,6 @@ function commandFromEntry(
       return changed([lookToggleOf(entry, settingsOf(context.document))])
     case ENTRY.statusLine:
       return changed(statusLineWrites(context))
-    case ENTRY.paletteMinimize:
-      return acted({ kind: 'togglePaletteMinimized' })
-    case ENTRY.interactionRecord:
-      return acted({ kind: 'toggleInteractionRecord' })
-    case ENTRY.milestoneList:
-      return acted({ kind: 'toggleMilestoneList' })
     case ENTRY.paletteGrabBand:
       return acted({ kind: 'moveCommandPalette', by: followingTravel(release, press) })
     case ENTRY.taskGroupExpanderOpen:
@@ -1340,24 +1337,15 @@ export function parentIdOf(taskGroup: TaskGroup): string | null {
 }
 
 /** @purity pure */
-export function taskGroupGrabDepthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number {
-  let depth = 1
-  let foundAt = taskGroup.parentTaskGroupId
-  for (let guard = 0; foundAt !== undefined && guard <= byId.size; guard++) {
-    const parent = byId.get(foundAt)
-    if (parent === undefined) break
-    depth += 1
-    foundAt = parent.parentTaskGroupId
-  }
-  return depth
+export function taskGroupsById(taskGroups: readonly TaskGroup[]): ReadonlyMap<string, TaskGroup> {
+  return new Map(taskGroups.map((one) => [one.id, one]))
 }
 
 /** @purity pure */
 export function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number {
-  const taskGroups = (context.document.scheduleData.taskGroups ?? [])
-  const byId = new Map(taskGroups.map((one) => [one.id, one]))
+  const byId = taskGroupsById(context.document.scheduleData.taskGroups ?? [])
   const found = byId.get(taskGroupId)
-  return found === undefined ? 1 : taskGroupGrabDepthOf(byId, found)
+  return found === undefined ? 1 : taskGroupDepthOf(byId, found)
 }
 
 // Spec: GR-14
@@ -1436,32 +1424,13 @@ export const NO_PROJECT: Project = {}
 
 export type ActualEndHold = 'GA-3' | 'GA-4' | 'GA-12' | 'GA-13' | 'GA-16'
 
-// Trap: schedule-invariants.ts holds the same walk under the same name; change both together.
-// Spec: IV-19
+// Spec: IV-19, AT-55
+// Trap: rank task groups by tree order, not TaskGroupPlacement.y: once FR-098 pins a task group,
+// comparing y writes pairs IV-19 refuses.
 /** @purity pure */
-export function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<string, number> {
-  const childrenOf = new Map<string | null, TaskGroup[]>()
-  const holds = new Set(groups.map((group) => group.id))
-  for (const group of groups) {
-    const parent = group.parentTaskGroupId !== undefined && holds.has(group.parentTaskGroupId) ? group.parentTaskGroupId : null
-    const siblings = childrenOf.get(parent)
-    if (siblings === undefined) childrenOf.set(parent, [group])
-    else siblings.push(group)
-  }
-  for (const siblings of childrenOf.values()) siblings.sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
-
-  const rankById = new Map<string, number>()
-  /** @purity pure */
-  const walk = (parent: string | null): void => {
-    for (const group of childrenOf.get(parent) ?? []) {
-      if (rankById.has(group.id)) continue
-      rankById.set(group.id, rankById.size)
-      walk(group.id)
-    }
-  }
-  walk(null)
-  for (const group of groups) if (!rankById.has(group.id)) rankById.set(group.id, rankById.size)
-  return rankById
+export function isAtOrAboveInTreeOrder(context: InputContext, taskGroupId: string, otherTaskGroupId: string): boolean {
+  const rankById = taskGroupRankById(context.document.scheduleData.taskGroups ?? [])
+  return (rankById.get(taskGroupId) ?? 0) <= (rankById.get(otherTaskGroupId) ?? 0)
 }
 
 /** @purity pure */
@@ -1513,10 +1482,10 @@ export function escapeContextOf(context: InputContext): EscapeContext {
   return {
     isNoticeStanding: context.isNoticeStanding === true,
     isTextEntryUnsettled: context.isTextEntryUnsettled,
-    isSurfaceOpen: context.screen.openSurfaceState.kind === 'open',
+    isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
     dragInProgress: context.pressed !== null,
-    isSearchPanelStanding: isWindowStandingIn(context.screen, 'searchPanelDisplayState'),
-    isHelpStanding: isWindowStandingIn(context.screen, 'helpDisplayState'),
+    isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
+    isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
     isDelayDiagnosticsReportStanding: report !== null && report.shown !== 'minimized',
     focusedWindow: context.focusedWindow ?? null,
     isDelayDiagnosticsReportInFront: report?.isInFront === true,
@@ -1525,11 +1494,11 @@ export function escapeContextOf(context: InputContext): EscapeContext {
     isHolidaySettingsStanding: holidaySettings !== null && holidaySettings.shown !== 'minimized',
     isHolidaySettingsInFront: holidaySettings?.isInFront === true,
     isFocusInPropertiesPanel: context.isFocusInPropertiesPanel === true,
-    isArmed: context.screen.armModeState.kind !== 'notArmed',
+    isArmed: context.screen.currentArmModeState.kind !== 'notArmed',
     isPropertiesPanelOpen: context.isPropertiesPanelShowing === true,
     isSelectionStanding: context.selection.items.length > 0 || (context.chosenTaskGroups?.length ?? 0) > 0,
     dualCursorMode: context.dualCursorFollowing !== null,
-    isFullScreen: context.screen.fullScreenModeState.kind === 'full',
+    isFullScreen: context.screen.currentFullScreenModeState.kind === 'full',
   }
 }
 

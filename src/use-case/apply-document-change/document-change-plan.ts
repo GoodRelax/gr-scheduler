@@ -392,6 +392,46 @@ function importRefused(refusal: ImportRefusal): ReplacementPlan {
   return { ok: false, refusal: { step: 'WS-3', reason: 'importRefused', refusal } }
 }
 
+/** @purity pure */
+function stepMovePlanOf(input: ReplacementInput, next: HeldDocument, hasMoved: boolean): ReplacementPlan {
+  const { held } = input
+  // Trap: nothing moved, so return the very pair; a fresh object breaks WS-6's one-reference swap.
+  if (!hasMoved) return replacementSettled(held, next, input)
+  return replacementSettled(
+    held,
+    keepingColumnsOutsideHistory(next, held.document),
+    input,
+  )
+}
+
+/** @purity pure */
+function importStepPlanOf(
+  input: ReplacementInput,
+  call: Extract<ReplacementCall, { readonly row: 'RD-3' }>,
+  outcome: Extract<ReturnType<typeof importDocument>, { readonly ok: true }>,
+): ReplacementPlan {
+  const { held } = input
+  const history =
+    outcome.report.undo === 'oneStep'
+      ? historyWithStep(
+          held.history,
+          { document: held.document, commands: [], editedBy: call.editedBy },
+          stepSizeBytes(held.document),
+          call.historyLimits,
+        )
+      : held.history
+  const document: Document = {
+    ...outcome.document,
+    documentStamp: advancedStamp(
+      stampOf(outcome.document),
+      editorOf(call.editedBy),
+      call.updatedAt,
+      { isScheduleDataUpdated: hasUpdatedScheduleGroup(held.document, outcome.document) },
+    ),
+  }
+  return replacementSettled(held, { document, history }, input)
+}
+
 // Spec: T-230, T-067, UN-6, UN-18
 /** @purity pure */
 export function planDocumentReplacement(input: ReplacementInput): ReplacementPlan {
@@ -403,47 +443,18 @@ export function planDocumentReplacement(input: ReplacementInput): ReplacementPla
   switch (call.row) {
     case 'RD-1': {
       const outcome = undoEdit(held)
-      // Trap: nothing moved, so return the very pair; a fresh object breaks WS-6's one-reference swap.
-      if (!outcome.undone) return replacementSettled(held, outcome.next, input)
-      return replacementSettled(
-        held,
-        keepingColumnsOutsideHistory(outcome.next, held.document),
-        input,
-      )
+      return stepMovePlanOf(input, outcome.next, outcome.undone)
     }
 
     case 'RD-2': {
       const outcome = redoEdit(held)
-      if (!outcome.redone) return replacementSettled(held, outcome.next, input)
-      return replacementSettled(
-        held,
-        keepingColumnsOutsideHistory(outcome.next, held.document),
-        input,
-      )
+      return stepMovePlanOf(input, outcome.next, outcome.redone)
     }
 
     case 'RD-3': {
       const outcome = importDocument({ ...call.importing, current: held.document })
       if (!outcome.ok) return importRefused(outcome.refusal)
-      const history =
-        outcome.report.undo === 'oneStep'
-          ? historyWithStep(
-              held.history,
-              { document: held.document, commands: [], editedBy: call.editedBy },
-              stepSizeBytes(held.document),
-              call.historyLimits,
-            )
-          : held.history
-      const document: Document = {
-        ...outcome.document,
-        documentStamp: advancedStamp(
-          stampOf(outcome.document),
-          editorOf(call.editedBy),
-          call.updatedAt,
-          { isScheduleDataUpdated: hasUpdatedScheduleGroup(held.document, outcome.document) },
-        ),
-      }
-      return replacementSettled(held, { document, history }, input)
+      return importStepPlanOf(input, call, outcome)
     }
 
     case 'RD-4': {

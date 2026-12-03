@@ -106,7 +106,7 @@ const helpShown = (language: DisplayLanguage, window: HelpWindow): ScreenSession
       ...emptyScreenSession.screen,
       screenLanguage: language,
       helpLanguage: language,
-      helpDisplayState: { kind: 'shown', child: { kind: window } },
+      currentHelpDisplayState: { kind: 'shown', child: { kind: window } },
     },
   }) as unknown as ScreenSession
 
@@ -114,7 +114,7 @@ const rootShowing = (showing: 'selection' | 'documentSettings'): ScreenSession =
   ...emptyScreenSession,
   screen: {
     ...emptyScreenSession.screen,
-    propertiesPanelContentState:
+    currentPropertiesPanelContentState:
       showing === 'selection'
         ? { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: [] } }
         : { kind: 'documentSettingsDisplayed' },
@@ -161,7 +161,7 @@ const HOLDING_THE_TASK: Selection = selectionWith(emptySelection(), { kind: 'tas
 
 const EMPTY_VIEW: ScreenView = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null, openedFileName: null, fileSavedAt: null, fileSavedByteLength: null,
     fileNeverSavedText: '', commands: [], language: 'ja',

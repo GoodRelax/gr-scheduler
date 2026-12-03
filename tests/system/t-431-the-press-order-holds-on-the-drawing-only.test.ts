@@ -24,9 +24,7 @@ async function ctrlPull(page: Page, from: { x: number; y: number }, dx: number):
 }
 
 // Spec: IMPS-1491
-test('IMPS-1491: a Ctrl drag pans on the Task Group Lanes but not on the Time Ruler or the Task Group Panel (DFC-3847)', async ({ page }) => {
-  // Temporary: the Time Ruler and the Task Group Panel are outside the order (IMPS-1491); here a Ctrl drag on either pans (DFC-3847). Until: DFC-3847 is fixed.
-  test.fail(process.env['GRS_UC_SHOW_MISMATCH'] !== '1', 'DFC-3847: a Ctrl drag that starts on the Time Ruler or the Task Group Panel pans the Schedule Canvas')
+test('IMPS-1491: a Ctrl drag pans on the Task Group Lanes but not on the Time Ruler or the Task Group Panel', async ({ page }) => {
   await opened(page)
   const uid = await documentWithTask(page, 'Basic design')
   const plan = (await figureBox(page, `task-${uid}-plan`))!

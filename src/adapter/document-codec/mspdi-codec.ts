@@ -24,6 +24,7 @@ import {
   actualMinutesOf,
   blankTaskStyle,
   DAILY_RECURRENCE_KIND,
+  isoDurationTextOfMinutes,
   instantAfterWorkingMinutes,
   instantOf,
   instantOnSide,
@@ -164,13 +165,6 @@ function minutesOfDuration(raw: string): number | null {
   return hit[1] === '-' ? -total : total
 }
 
-// Spec: EX-9
-/** @purity pure */
-function durationOfMinutes(minutes: number): string {
-  const whole = Math.max(0, Math.round(minutes))
-  return `PT${Math.floor(whole / 60)}H${whole % 60}M0S`
-}
-
 // Spec: MR-3, RS-60
 // Why: a name the schema lets repeat is no duplicate; only a second occurrence of a single leaf is dropped.
 /** @purity pure */
@@ -225,6 +219,8 @@ type ColumnPairs = readonly (readonly [column: string, element: string])[]
 interface ColumnsReading {
   readonly values: Readonly<Record<string, unknown>>
   readonly consumed: readonly string[]
+  // Why: the UID column is the key a row is held by; null when the element holds no whole number there.
+  readonly uid: number | null
 }
 
 /** @purity pure */
@@ -250,7 +246,8 @@ function readColumns(element: XmlElement, definition: string, pairs: ColumnPairs
     values[column] = value
     consumed.push(name)
   }
-  return { values, consumed }
+  const uid = values['uid']
+  return { values, consumed, uid: typeof uid === 'number' ? uid : null }
 }
 
 /** @purity pure */
@@ -557,10 +554,9 @@ function rowsFromRoot<Row>(
 function resourceFromElement(element: XmlElement, path: string): RowReading<Resource> {
   if (isTrue(element, 'IsNull')) return { kind: 'carried' }
   const columns = readColumns(element, 'Resource', RESOURCE_COLUMNS)
-  const uid = columns.values['uid']
-  if (typeof uid !== 'number') return carriedReading(element, 'a resource')
+  if (columns.uid === null) return carriedReading(element, 'a resource')
   const passthrough = passthroughOf(element, path, [...columns.consumed, 'ID'])
-  return { kind: 'row', uid, row: { ...columns.values, ...grsOfPassthrough(passthrough) } as Resource }
+  return { kind: 'row', uid: columns.uid, row: { ...columns.values, ...grsOfPassthrough(passthrough) } as Resource }
 }
 
 // Spec: MR-4, EX-14
@@ -569,15 +565,14 @@ function resourceFromElement(element: XmlElement, path: string): RowReading<Reso
 function assignmentFromElement(summaryTarget: SummaryTarget): (element: XmlElement, path: string) => RowReading<Assignment> {
   return /** @purity semi-pure-immutable */ (element, path) => {
     const columns = readColumns(element, 'Assignment', ASSIGNMENT_COLUMNS)
-    const uid = columns.values['uid']
-    if (typeof uid !== 'number') return carriedReading(element, 'an assignment')
+    if (columns.uid === null) return carriedReading(element, 'an assignment')
     const isUnheld = (column: string, name: string): boolean =>
       textColumn(element, name) !== null && columns.values[column] === undefined
     if (summaryTarget(element, 'TaskUID') || isUnheld('taskUid', 'TaskUID') || isUnheld('resourceUid', 'ResourceUID')) {
       return { kind: 'carried' }
     }
     const passthrough = passthroughOf(element, path, columns.consumed)
-    return { kind: 'row', uid, row: { ...columns.values, ...grsOfPassthrough(passthrough) } as Assignment }
+    return { kind: 'row', uid: columns.uid, row: { ...columns.values, ...grsOfPassthrough(passthrough) } as Assignment }
   }
 }
 
@@ -769,10 +764,9 @@ function minutesOfActualDuration(raw: string | null, at: string, run: ImportRun)
 function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading<Calendar> {
   return rowsFromRoot<Calendar>(root, 'Calendars', PATHS.calendar, run, /** @purity non-pure */ (element, path) => {
     const columns = readColumns(element, 'Calendar', CALENDAR_COLUMNS)
-    const uid = columns.values['uid']
-    if (typeof uid !== 'number') return carriedReading(element, 'a calendar')
+    if (columns.uid === null) return carriedReading(element, 'a calendar')
     const weekDays = weekDaysOfCalendar(element)
-    const exceptions = exceptionsOfCalendar(element, uid, run)
+    const exceptions = exceptionsOfCalendar(element, columns.uid, run)
     // Why: -1 is the partner's word for no base calendar; GRS holds no such uid and does not inherit.
     const isNoBase = integerColumn(element, 'BaseCalendarUID') === NO_BASE_CALENDAR
     const consumed = [
@@ -787,7 +781,7 @@ function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading<Calend
       ...(weekDays === null || weekDays.length === 0 ? {} : { weekDays }),
       ...(exceptions === null || exceptions.length === 0 ? {} : { exceptions }),
     }
-    return { kind: 'row', uid, row: row as Calendar }
+    return { kind: 'row', uid: columns.uid, row: row as Calendar }
   })
 }
 
@@ -886,7 +880,7 @@ function exceptionOf(element: XmlElement): Exception | null {
   const isPeriodRead = period !== null && dates !== null
     && passthroughOf(period, PATHS.exceptionPeriod, dates.consumed) === undefined
   const read: ColumnsReading = isPeriodRead
-    ? { values: { ...columns.values, ...dates.values }, consumed: columns.consumed }
+    ? { ...columns, values: { ...columns.values, ...dates.values } }
     : columns
   return rowWithTimes(element, PATHS.exception, read, workingTimes, isPeriodRead ? ['TimePeriod'] : []) as unknown as Exception
 }
@@ -961,6 +955,11 @@ export function rowsInTreeOrder<Row, Key>(
     stack.push(...[...(family.get(key) ?? [])].reverse().filter((child) => !seen.has(keyOf(child))))
   }
   return [...out, ...rows.filter((row) => !seen.has(keyOf(row)))]
+}
+
+/** @purity pure */
+export function tasksInTreeOrder(tasks: readonly Task[]): readonly Task[] {
+  return rowsInTreeOrder(tasks, (task) => task.uid, (task) => task.parentTaskUid, (task) => task.siblingIndex)
 }
 
 // Section: writing
@@ -1101,8 +1100,7 @@ interface TaskWriting {
 
 /** @purity pure */
 function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[], run: ExportRun): readonly XmlElement[] {
-  const ordered = rowsInTreeOrder(scheduleData.tasks ?? [], (task) => task.uid, (task) => task.parentTaskUid,
-    (task) => task.siblingIndex)
+  const ordered = tasksInTreeOrder(scheduleData.tasks ?? [])
   const base = scheduleData.importedTopTaskOutlineLevel ?? 1
   const outlineLevels = new Map<number, number>()
   for (const [uid, depth] of taskDepths(ordered)) outlineLevels.set(uid, depth - 1 + base)
@@ -1211,7 +1209,7 @@ function writtenConstraintOfGrs(task: Task, writing: TaskWriting): PlacedChild[]
   if (task.grs.passthrough?.['Duration'] !== undefined) return constraint
   try {
     const minutes = plannedDurationMinutesOf(writing.within, task)
-    return minutes === null ? constraint : [...constraint, leaf('Duration', durationOfMinutes(minutes))]
+    return minutes === null ? constraint : [...constraint, leaf('Duration', isoDurationTextOfMinutes(minutes))]
   } catch (why) {
     writing.run.notices.push(notice(
       `/Project/Tasks/Task[uid=${task.uid}]/Duration`,
@@ -1234,7 +1232,7 @@ function writtenActualDuration(task: Task, within: WorkingCalendar, run: ExportR
   const actual = actualInstantsOf(within, task)
   if (actual === null) return []
   try {
-    return [leaf('ActualDuration', durationOfMinutes(actualMinutesOf(within, actual[0], actual[1])))]
+    return [leaf('ActualDuration', isoDurationTextOfMinutes(actualMinutesOf(within, actual[0], actual[1])))]
   } catch (why) {
     run.notices.push(notice(
       `/Project/Tasks/Task[uid=${task.uid}]/ActualDuration`,

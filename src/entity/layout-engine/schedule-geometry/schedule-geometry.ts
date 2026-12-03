@@ -33,6 +33,7 @@ import { taskUidsIn, type Selection } from '../../document-model/selection/selec
 import {
   inTreeOrder,
   isDroppedByShowMode,
+  isThinLineShape,
   thinEndHalfHeightOf,
   xFromDay,
   xOfInstant,
@@ -56,7 +57,7 @@ import {
 import { dualCursorGeometry, type DualCursorDates } from './dual-cursor'
 import { highlightGeometry } from './highlight-box'
 import { progressLineOf } from './progress-line'
-import { baselineBarOf, isThinShape, taskGeometryOf, thinTierMiddle } from './task-figures'
+import { baselineBarOf, taskGeometryOf, thinTierMiddle } from './task-figures'
 import { parentTaskGeometryOf, type ParentTaskFamilies, type ParentTaskGeometry } from './parent-task-arrows'
 
 export { anchorSnapsOf, commentAnchorPointOf, drawnTipLanePercentsOf, freeAnchorPointOf, leaderOf } from './comment-box'
@@ -506,7 +507,7 @@ function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions:
 // Spec: BL-2, XS-5, XS-6
 /** @purity pure */
 function planExtentOf(placed: TaskPlacement, settings: DrawnSettings): { readonly top: number; readonly height: number } {
-  if (!isThinShape(placed.shapeKind)) return { top: placed.y, height: placed.planHeight }
+  if (!isThinLineShape(placed.shapeKind)) return { top: placed.y, height: placed.planHeight }
   const half = thinEndHalfHeightOf(placed.shapeKind, settings)
   return { top: thinTierMiddle(placed, settings, false) - half, height: half * 2 }
 }

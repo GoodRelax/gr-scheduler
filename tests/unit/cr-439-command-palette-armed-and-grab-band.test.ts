@@ -45,6 +45,9 @@ const IC_53_NOT_BUTTON = '**ボタンではない**'
 const SC_6 = '`GRS` は、浮遊するコマンドパレットを流さず、画面に対して位置を保つこと。'
 
 const COMMAND_PALETTE = bare(rowOf('T-103', 'U-26').by['確定名（英）'] ?? '')
+
+// Spec: S-235
+const PALETTE_SCALE = Number.parseFloat(/\d+(?:\.\d+)?/.exec(bare(rowOf('T-206', 'S-235').by['既定'] ?? ''))?.[0] ?? '')
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 const S_183_LIGHT = bare(rowOf('T-236', 'S-183').by['明るいテーマ'] ?? '').toLowerCase()
 
@@ -69,7 +72,7 @@ const PALETTE: CommandPalette = {
 function viewWith(palette: CommandPalette | null): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,
@@ -166,7 +169,9 @@ describe('FR-053 -- the floating palette', () => {
     const band = iconEntry(palette, 'IC-53')
     expect(band.tagName).not.toBe('BUTTON')
     expect(band.getAttribute('role')).not.toBe('button')
-    expect(styleMap(band).get('height')).toBe(`${PALETTE.grabBandHeight}px`)
+    // Spec: IMPS-1852
+    // Why: the grip height is drawn through S-235, as the rest of the Command Palette is.
+    expect(styleMap(band).get('height')).toBe(`${PALETTE.grabBandHeight * PALETTE_SCALE}px`)
   })
 
   it('no palette in the description, none on the screen', () => {

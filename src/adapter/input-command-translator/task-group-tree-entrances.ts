@@ -17,6 +17,7 @@ import {
   foldsOrNothing,
   nothingToDo,
   taskGroupDepthOfGroup,
+  taskGroupsById,
   type InputContext,
   type TranslatedInput,
   settingsOf,
@@ -44,7 +45,7 @@ export function commandFromRowExpanderOpenAll(context: InputContext): Translated
 // Spec: IC-78, HF-12, T-328, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderCloseAll(context: InputContext): TranslatedInput {
-  if (!isATaskGroupOfTheShallowestLevelDrawn(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
+  if (!isATopTaskGroupPlaced(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
   return foldsOrNothing(treeWritesOf(context, { type: 'collapseBelowPressed', pressedTarget: ROOT_PRESSED }), 'noUnfoldedTaskGroupAtAll')
 }
 
@@ -73,7 +74,7 @@ export function commandFromRowEntry(
   if (entry === ENTRY.taskGroupDelete) return taskGroupDeleted(context, taskGroupId)
 
   if (entry === ENTRY.taskGroupExpanderCloseBelow) {
-    if (hasADrawnChild(context, taskGroupId) === false) {
+    if (!hasAPlacedChild(context, taskGroupId)) {
       return nothingToDo('noUnfoldedTaskGroupBelow')
     }
     return foldsOrNothing(
@@ -178,7 +179,7 @@ function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolea
   const schedule = context.document.scheduleData
   const depthLimit = zoomOnScreen(context).depth
   const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
-  const byId = new Map((schedule.taskGroups ?? []).map((one) => [one.id, one]))
+  const byId = taskGroupsById(schedule.taskGroups ?? [])
   const placedGroups = [...placed].flatMap((id) => byId.get(id) ?? [])
   const keptByExpanded = keptInViewByShowMode(placedGroups)
   const depthOf = new Map(placedTaskGroups.map((taskGroup) => [taskGroup.taskGroupId, taskGroup.depth] as const))
@@ -200,26 +201,21 @@ export function taskGroupStoodUp(context: InputContext, parentTaskGroupId: strin
   return changedAndCreated([taskGroupStandUpWrites(context.document, standUp)], { kind: 'taskGroup', taskGroupId: newTaskGroupId })
 }
 
-// Spec: IMPS-1979
+// Spec: IMPS-1979, IMPS-1981
 /** @purity pure */
-function hasADrawnChild(context: InputContext, taskGroupId: string): boolean | null {
-  const drawnIds = context.drawnTaskGroupIds
-  if (drawnIds === undefined) return null
-  const drawn = new Set(drawnIds)
-  if (!drawn.has(taskGroupId)) return false
-  // Trap: must stay the set `task-group-panel.ts` builds as `taskGroupIdsWithDrawnChildren`.
+function hasAPlacedChild(context: InputContext, taskGroupId: string): boolean {
+  const placed = placedRowIdsOf(context)
+  if (!placed.has(taskGroupId)) return false
   return (context.document.scheduleData.taskGroups ?? []).some(
-    (taskGroup) => parentIdOf(taskGroup) === taskGroupId && drawn.has(taskGroup.id),
+    (taskGroup) => parentIdOf(taskGroup) === taskGroupId && placed.has(taskGroup.id),
   )
 }
 
+// Spec: IMPS-1979, IMPS-1981
 /** @purity pure */
-function isATaskGroupOfTheShallowestLevelDrawn(context: InputContext): boolean {
-  const rootTaskGroups = (context.document.scheduleData.taskGroups ?? []).filter((taskGroup) => parentIdOf(taskGroup) === null)
-  const drawnIds = context.drawnTaskGroupIds
-  if (drawnIds === undefined) return rootTaskGroups.some((taskGroup) => taskGroup.showMode !== 'hidden')
-  const drawn = new Set(drawnIds)
-  return rootTaskGroups.some((taskGroup) => drawn.has(taskGroup.id))
+function isATopTaskGroupPlaced(context: InputContext): boolean {
+  const placed = placedRowIdsOf(context)
+  return (context.document.scheduleData.taskGroups ?? []).some((taskGroup) => parentIdOf(taskGroup) === null && placed.has(taskGroup.id))
 }
 
 /** @purity pure */

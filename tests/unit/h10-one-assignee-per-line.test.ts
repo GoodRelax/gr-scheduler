@@ -277,10 +277,10 @@ const SESSION: ScreenSession = {
     ...emptyScreenSession.screen,
     screenLanguage: 'ja',
     helpLanguage: 'ja',
-    milestoneListDisplayState: { kind: 'closed' },
-    paletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
-    dualCursorModeState: { kind: 'off' },
-    propertiesPanelContentState: {
+    currentMilestoneListDisplayState: { kind: 'closed' },
+    currentPaletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
+    currentDualCursorModeState: { kind: 'off' },
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },
@@ -520,7 +520,7 @@ const HEADER_HEIGHT = { 'App Header': 37 }
 
 const viewOf = (panel: PropertiesPanel | null): ScreenView => ({
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,

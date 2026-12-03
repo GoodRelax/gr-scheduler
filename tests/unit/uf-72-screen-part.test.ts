@@ -1026,8 +1026,9 @@ const command = (patch: Partial<CommandItem> & { icon: string }): CommandItem =>
 
 const FRAME: ScreenFrame = {
   isFullScreen: false,
-  // Why: the panel is drawn against the boundary FR-052 gives it, so the frame must
+  // Why: the panel is drawn on the frame's own panel rectangle (DFC-3857), so the frame must
   // carry one for the panel to be on the screen at all.
+  taskGroupPanel: rect(0, 40, 172, 660),
   dividers: [{ panel: 'taskGroupPanel', band: rect(170, 40, 6, 660), line: rect(172, 40, 1, 660) }],
   scrollbars: [],
 }

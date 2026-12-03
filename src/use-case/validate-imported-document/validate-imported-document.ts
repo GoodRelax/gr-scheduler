@@ -14,11 +14,13 @@ import {
   isPlanReversed,
   reversedActualMinutesOf,
   scheduleViolations,
+  wbsNestingOf,
   workingCalendarOf,
   type CalendarDay,
   type Project,
   type ScheduleData,
   type Task,
+  type WorkingCalendar,
 } from '../../entity/document-model/schedule/schedule'
 
 export interface ImportCandidate {
@@ -106,69 +108,6 @@ function sweepDateColumns<TRow extends object>(
   return found ?? NO_REFUSALS
 }
 
-interface WbsShape {
-  readonly depthByUid: ReadonlyMap<number, number>
-  readonly rings: readonly (readonly number[])[]
-}
-
-// Spec: IMPS-931
-/** @purity pure */
-function wbsShapeOf(tasks: readonly Task[]): WbsShape {
-  const byUid = new Map<number, Task>()
-  for (const task of tasks) byUid.set(task.uid, task)
-
-  const depthByUid = new Map<number, number>()
-  const broken = new Set<number>()
-  const rings: (readonly number[])[] = []
-
-  for (const task of tasks) {
-    if (depthByUid.has(task.uid) || broken.has(task.uid)) continue
-
-    const chain: number[] = []
-    const positionOnChain = new Map<number, number>()
-    let base = 0
-    let ring: readonly number[] | null = null
-    let underRing = false
-    let at: Task | undefined = task
-
-    while (at !== undefined) {
-      if (broken.has(at.uid)) {
-        underRing = true
-        break
-      }
-      const repeated = positionOnChain.get(at.uid)
-      if (repeated !== undefined) {
-        ring = chain.slice(repeated)
-        break
-      }
-      const settled = depthByUid.get(at.uid)
-      if (settled !== undefined) {
-        base = settled
-        break
-      }
-      positionOnChain.set(at.uid, chain.length)
-      chain.push(at.uid)
-      const parentUid: number | undefined = at.parentTaskUid
-      at = parentUid === undefined ? undefined : byUid.get(parentUid)
-    }
-
-    if (ring !== null) {
-      rings.push(ring)
-      for (const uid of chain) broken.add(uid)
-    } else if (underRing) {
-      for (const uid of chain) broken.add(uid)
-    } else {
-      let depth = base + chain.length
-      for (const uid of chain) {
-        depthByUid.set(uid, depth)
-        depth -= 1
-      }
-    }
-  }
-
-  return { depthByUid, rings }
-}
-
 /** @purity pure */
 function deepestOf(depthByUid: ReadonlyMap<number, number>):
   { readonly uid: number; readonly depth: number } | null {
@@ -177,6 +116,78 @@ function deepestOf(depthByUid: ReadonlyMap<number, number>):
     if (deepest === null || depth > deepest.depth) deepest = { uid, depth }
   }
   return deepest
+}
+
+// Spec: IV-4, RS-80, T-211, IMPS-938, IMPS-939
+/** @purity pure */
+function wbsRefusalsOf(tasks: readonly Task[], maxDepth: number): readonly ValidationRefusal[] {
+  const found: ValidationRefusal[] = []
+  const wbs = wbsNestingOf(tasks)
+  for (const ring of wbs.rings) {
+    found.push(
+      refusal(
+        PARENT_RING_ROW,
+        '/scheduleData/tasks',
+        `parentTaskUid closes a ring over Task uids ${ring.join(', ')}`,
+        'NT-1',
+      ),
+    )
+  }
+  const deepest = deepestOf(wbs.depthByKey)
+  if (deepest !== null && deepest.depth > maxDepth) {
+    found.push(
+      refusal(
+        OVER_MAX_DEPTH_ROW,
+        '/scheduleData/tasks',
+        `Task uid ${deepest.uid} sits at WBS depth ${deepest.depth}, `
+        + `over importMaxDepth (${maxDepth})`,
+        'NT-6',
+      ),
+    )
+  }
+  return found
+}
+
+// Spec: FR-012, IV-10, IV-14, IV-21, RS-81, IMPS-477, IMPS-478, IMPS-479, IMPS-481, IMPS-483
+/** @purity pure */
+function taskRefusalsOf(
+  task: Task,
+  foundAt: string,
+  accepted: AcceptedDays | null,
+  emptyRowUids: ReadonlySet<number>,
+  within: WorkingCalendar,
+): readonly ValidationRefusal[] {
+  const found: ValidationRefusal[] = []
+  if (accepted !== null) {
+    found.push(...sweepDateColumns(task, DATE_COLUMNS.Task, foundAt, accepted))
+  }
+
+  // Why: start and finish are required in beta, but an untrusted read may still lack them.
+  if (!emptyRowUids.has(task.uid) && (typeof task.start !== 'string' || typeof task.finish !== 'string')) {
+    found.push(
+      refusal(UNDATED_TASK_ROW, foundAt, `Task uid ${task.uid} has no start or no finish`, 'NT-1'),
+    )
+  }
+
+  if (isPlanReversed(within, task)) {
+    found.push(
+      refusal(FINISH_BEFORE_START_ROW, foundAt, `Task uid ${task.uid} finishes before it starts`, 'NT-1'),
+    )
+  }
+
+  const reversed = reversedActualMinutesOf(within, task)
+  if (reversed !== null && reversed < 0) {
+    found.push(
+      refusal(
+        REVERSED_ACTUAL_ROW,
+        foundAt,
+        `Task uid ${task.uid} has an actual of ${reversed} worked minutes, `
+        + 'ending before it starts',
+        'NT-1',
+      ),
+    )
+  }
+  return found
 }
 
 // Spec: FR-023, FR-012, NFR-009, T-211, T-214, IMPS-933, IMPS-938, IMPS-939, IMPS-477, IMPS-478, IMPS-479, IMPS-480, IMPS-481, IMPS-483, IMPS-484
@@ -216,31 +227,7 @@ export function validateImportedDocument(
     }
   }
 
-  const found: ValidationRefusal[] = []
-
-  const wbs = wbsShapeOf(tasks)
-  for (const ring of wbs.rings) {
-    found.push(
-      refusal(
-        PARENT_RING_ROW,
-        '/scheduleData/tasks',
-        `parentTaskUid closes a ring over Task uids ${ring.join(', ')}`,
-        'NT-1',
-      ),
-    )
-  }
-  const deepest = deepestOf(wbs.depthByUid)
-  if (deepest !== null && deepest.depth > bounds.importMaxDepth) {
-    found.push(
-      refusal(
-        OVER_MAX_DEPTH_ROW,
-        '/scheduleData/tasks',
-        `Task uid ${deepest.uid} sits at WBS depth ${deepest.depth}, `
-        + `over importMaxDepth (${bounds.importMaxDepth})`,
-        'NT-6',
-      ),
-    )
-  }
+  const found: ValidationRefusal[] = [...wbsRefusalsOf(tasks, bounds.importMaxDepth)]
 
   const min = dayOf(bounds.importMinDate)
   const max = dayOf(bounds.importMaxDate)
@@ -263,36 +250,7 @@ export function validateImportedDocument(
   }
 
   for (const [index, task] of tasks.entries()) {
-    const foundAt = `/scheduleData/tasks/${index}`
-    if (accepted !== null) {
-      found.push(...sweepDateColumns(task, DATE_COLUMNS.Task, foundAt, accepted))
-    }
-
-    // Why: start and finish are required in beta, but an untrusted read may still lack them.
-    if (!emptyRowUids.has(task.uid) && (typeof task.start !== 'string' || typeof task.finish !== 'string')) {
-      found.push(
-        refusal(UNDATED_TASK_ROW, foundAt, `Task uid ${task.uid} has no start or no finish`, 'NT-1'),
-      )
-    }
-
-    if (isPlanReversed(within, task)) {
-      found.push(
-        refusal(FINISH_BEFORE_START_ROW, foundAt, `Task uid ${task.uid} finishes before it starts`, 'NT-1'),
-      )
-    }
-
-    const reversed = reversedActualMinutesOf(within, task)
-    if (reversed !== null && reversed < 0) {
-      found.push(
-        refusal(
-          REVERSED_ACTUAL_ROW,
-          foundAt,
-          `Task uid ${task.uid} has an actual of ${reversed} worked minutes, `
-          + 'ending before it starts',
-          'NT-1',
-        ),
-      )
-    }
+    found.push(...taskRefusalsOf(task, `/scheduleData/tasks/${index}`, accepted, emptyRowUids, within))
   }
 
   if (accepted !== null) found.push(...listDateRefusals(schedule, accepted))

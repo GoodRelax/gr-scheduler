@@ -1,0 +1,218 @@
+// File: SingleHtmlShell frame loop: builds the export picture (FR-080, EP-11, EP-12) from the same reading as the screen.
+// @unit      UF-241  (docs/spec/05-07-design.md, table T-075)
+// @component SingleHtmlShell, layer Framework (table T-062)
+// @purity    non-pure
+
+import type { Document } from '../../entity/document-model/document/document'
+import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
+import { emptySelection } from '../../entity/document-model/selection/selection'
+import { dateTextOf } from '../../entity/document-model/schedule/schedule'
+import { geometryFromLayout } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import {
+  fixedFitSpanOf,
+  layoutFromSchedule,
+  type ScheduleLayout,
+} from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import {
+  displayScaleFractionOf,
+  regionsFromScreen,
+  type ScreenRect,
+  type ScreenRegions,
+} from '../../entity/layout-engine/screen-regions/screen-regions'
+import { settingsOf } from '../../use-case/edit-document/edit-document'
+import {
+  emptyScreenSession,
+  type ScreenSession,
+  type ScreenValues,
+} from '../../use-case/advance-screen-session/advance-screen-session'
+import type { ExportScene } from '../../adapter/image-exporter/image-exporter'
+import { displayLanguageOf, rulerWeekdayWords, screenViewFromRegions } from '../../adapter/screen-renderer/screen-renderer'
+import { svgFromSchedule, themeHueDegreesOf } from '../../adapter/svg-renderer/svg-renderer'
+import { NO_FILE_SAVED } from './document-file-flow'
+import { firstRowIdOf } from './view-place'
+import { paletteCornerOf } from './command-palette-place'
+import { environmentForRegionsOf, screenViewReadingsOf } from './frame-run'
+import type { FrameEnvironment, FrameLoopParts } from './frame-loop'
+
+// Spec: FR-080, EP-11, EP-12, EP-15, EP-16, EP-17, EP-18, EP-19, EP-20, EP-21, EP-22, EP-23, IMPS-958
+/** @purity pure */
+function pictureSessionOf(session: ScreenSession): ScreenSession {
+  const now = session.screen
+  const screen: ScreenValues = {
+    ...emptyScreenSession.screen,
+    screenLanguage: now.screenLanguage,
+    helpLanguage: now.helpLanguage,
+    themePreference: now.themePreference,
+    currentPaletteDisplayState: { kind: 'hidden' },
+  }
+  return { ...emptyScreenSession, screen }
+}
+
+export type ExportSceneWithCapStop = ExportScene & { readonly capStopTaskGroupId: string | null }
+
+interface ExportView {
+  readonly regions: ScreenRegions
+  readonly settings: DocumentSettings
+  readonly layout: ScheduleLayout
+  readonly dualCursor: ScreenSession['screen']['dualCursor']
+}
+
+// Spec: FR-080, IX-4, T-068, IX-16, EL-15, IX-8, EP-8, IMPS-958
+/** @purity pure */
+function screenExportViewOf(
+  document: Document,
+  environment: FrameEnvironment,
+  heldSettingsAt: (regions: ScreenRegions) => DocumentSettings,
+  shownTaskUids: ReadonlySet<number> | null,
+  dualCursor: ScreenSession['screen']['dualCursor'],
+): ExportView {
+  const regions = regionsFromScreen(environmentForRegionsOf(environment, 0, false), settingsOf(document))
+  const settings = heldSettingsAt(regions)
+  const layout = layoutFromSchedule(
+    document.scheduleData,
+    settings,
+    regions,
+    undefined,
+    environment.taskGroupControlsHeightPx,
+    shownTaskUids,
+  )
+  return { regions, settings, layout, dualCursor }
+}
+
+// Spec: IX-15
+// Why: the picture is the four stacked sections only (JDG-1627): the screen's bottom padding (S-56)
+// and scrollbar strip under the Task Group Lanes are cut, as the bar's thickness differs per machine.
+/** @purity pure */
+function regionsClosedUnderTaskGroupArea(regions: ScreenRegions): ScreenRegions {
+  const taskGroupAreaBottom = regions.taskGroupArea.y + regions.taskGroupArea.height
+  const closed = (rect: ScreenRect): ScreenRect => ({ ...rect, height: taskGroupAreaBottom - rect.y })
+  return {
+    ...regions,
+    scheduleCanvas: closed(regions.scheduleCanvas),
+    taskGroupPanel: closed(regions.taskGroupPanel),
+    propertiesPanel: closed(regions.propertiesPanel),
+  }
+}
+
+// Spec: IX-13, IX-14, IX-15, FX-1, FX-2, IX-16, EL-15, IMPS-950
+// Why: the screen's own composition at the S-81 width with both panels shut; one layout run (5.5),
+// laid against the S-217 height so no pinned task group is cut, then the canvas is closed under the last task group.
+/** @purity pure */
+function spanExportViewOf(
+  document: Document,
+  environment: FrameEnvironment,
+  shownTaskUids: ReadonlySet<number> | null,
+): ExportView | null {
+  const stored = settingsOf(document)
+  const span = fixedFitSpanOf(stored)
+  if (span === null) return null
+  const days = span.days
+  const regionsAt = (height: number): ScreenRegions =>
+    regionsFromScreen(
+      environmentForRegionsOf({ ...environment, width: SETTINGS_CONSTANTS.exportCanvas.width, height }, 0, false),
+      stored,
+    )
+  const reach = regionsAt(SETTINGS_CONSTANTS.exportCanvasHeightCap)
+  const top = { leftEdgeDay: dateTextOf(span.start), topEdgeTaskGroupId: firstRowIdOf(document) ?? '' }
+  const settings: DocumentSettings = {
+    ...stored,
+    dayWidthPx: reach.taskGroupArea.width / days / displayScaleFractionOf(stored),
+    verticalZoom: { ...stored.verticalZoom, ratio: 1 },
+    scrollPosition: { type: 'fixed', ...top, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupOffsetPercent: 0 },
+  }
+  const layout = layoutFromSchedule(
+    document.scheduleData,
+    settings,
+    reach,
+    undefined,
+    environment.taskGroupControlsHeightPx,
+    shownTaskUids,
+  )
+  const lastTaskGroupBottom = layout.taskGroups.reduce((bottom, taskGroup) => Math.max(bottom, taskGroup.y + taskGroup.height), reach.taskGroupArea.y)
+  const belowTaskGroupArea = reach.scheduleCanvas.y + reach.scheduleCanvas.height - (reach.taskGroupArea.y + reach.taskGroupArea.height)
+  return { regions: regionsClosedUnderTaskGroupArea(regionsAt(lastTaskGroupBottom + belowTaskGroupArea)), settings, layout, dualCursor: null }
+}
+
+// Spec: FR-025, IX-12, IMPS-949, IMPS-950
+/** @purity non-pure */
+function exportViewNow(parts: FrameLoopParts, document: Document): ExportView {
+  const framed = spanExportViewOf(document, parts.readEnvironment(), parts.shownTasks.drawnSet())
+  // Trap: the held answer, not a fresh fit, or the export is laid out at a zoom the screen
+  // is not showing.
+  const heldSettingsAt = (regions: ScreenRegions): DocumentSettings =>
+    parts.heldViewPlace.viewSettingsOnce(document, settingsOf(document), regions).settings
+  return framed ?? screenExportViewOf(document, parts.readEnvironment(), heldSettingsAt, parts.shownTasks.drawnSet(), parts.readSession().screen.dualCursor)
+}
+
+// Spec: FR-080, IX-12, EP-11, EP-12, ST-7, IMPS-964, IMPS-949, WM-1, WM-2
+// Why: the cap stop rides on the scene (CR-440 decision 9), so an export owes its telling by value.
+/** @purity semi-pure-mutable */
+export function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop | null {
+  if (!parts.isSizeSettled()) return null
+  const document = parts.readHeld().document
+  const { regions, settings, layout, dualCursor } = exportViewNow(parts, document)
+  const nothingSelected = emptySelection()
+  const geometry = geometryFromLayout(
+    document.scheduleData,
+    settings,
+    layout,
+    regions,
+    nothingSelected,
+    dualCursor,
+  )
+  return {
+    svg: svgFromSchedule(
+      document.scheduleData,
+      settings,
+      layout,
+      geometry,
+      regions,
+      nothingSelected,
+      'export',
+      parts.readSession().screen,
+      null,
+      rulerWeekdayWords(displayLanguageOf(parts.readSession())),
+      null,
+      null,
+      // Trap: not the picture's root, whose default S-144 would restore a watermark the person hid.
+      parts.watermark.shownIn(parts.readSession()),
+    ),
+    regions,
+    screenView: screenViewFromRegions(
+      regions,
+      document.scheduleData,
+      settings,
+      nothingSelected,
+      pictureSessionOf(parts.readSession()),
+      screenViewReadingsOf(document, regions, layout, null, {
+        openedFileName: null,
+        ...NO_FILE_SAVED,
+        isAgentApiEnabled: false,
+        themePreference: parts.readSession().screen.themePreference,
+        pointer: null,
+        pointerRestedMs: 0,
+        hintTargetDwellMs: 0,
+        iconUnderPointer: null,
+        hintHolderUnderPointer: null,
+        commandPaletteAt: paletteCornerOf(null, regions, parts.readEnvironment()),
+        taskGroupGrabbedAt: null,
+        isRecordingInteractions: false,
+        selectedTaskGroupIds: [],
+        selectedResourceUids: [],
+        confirmation: null,
+        mergeCandidates: [],
+        unreadColumns: [],
+        droppedTaskNames: [],
+        missingTaskNames: [],
+        notices: [],
+        searchPanel: parts.windows.searchPanel(),
+      // Trap: canUndo and canRedo stay absent; false would draw a faint undo entrance.
+      }),
+    ),
+    settings,
+    themePreference: parts.readSession().screen.themePreference,
+    themeHue: themeHueDegreesOf(settingsOf(document)),
+    capStopTaskGroupId: layout.stackSafetyCapReached?.taskGroupId ?? null,
+  }
+}

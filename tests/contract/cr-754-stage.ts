@@ -171,7 +171,7 @@ function sessionOf(language: DisplayLanguage, content: Loose): ScreenSession {
       screenLanguage: language,
       helpLanguage: language,
       themePreference: 'light',
-      propertiesPanelContentState: content,
+      currentPropertiesPanelContentState: content,
     },
   } as unknown as ScreenSession
 }
@@ -238,7 +238,7 @@ const EMPTY_HEADER: AppHeaderItems = {
   language: 'ja',
 }
 
-const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 const EMPTY_VIEW = {
   language: 'ja',

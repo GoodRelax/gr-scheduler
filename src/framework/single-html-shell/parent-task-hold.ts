@@ -10,7 +10,7 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import { taskUidsIn, type Selection } from '../../entity/document-model/selection/selection'
 import type { ParentTaskFamilies } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import type { HumanInput } from '../../adapter/input-command-translator/input-command-translator'
+import { KEY, type HumanInput } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenViewReadings } from '../../adapter/screen-renderer/screen-renderer'
 import { armedOf, type ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 
@@ -18,8 +18,6 @@ const PARENT_TASK_LINKS_ENTRY: IconId = 'IC-141'
 
 // Why: the dictionary part of the arrows' choice; either wording of the first choice keeps the tasks.
 const PARENT_TASK_LINKS_ANSWER = 'links'
-
-const ESCAPE_KEY = 'Esc'
 
 const NOTHING_PICKED: Selection = { items: [], isOrdered: true }
 
@@ -91,7 +89,7 @@ export function selectionOfParentChoice(mixed: Selection, answer: string): Selec
 // Why: the chooser takes every key and press while it stands; a press outside closes it and does nothing else.
 /** @purity pure */
 export function choiceStepOf(mixed: Selection, input: HumanInput, answer: string | null): ParentTaskChoiceStep | null {
-  if (input.kind === 'key') return input.key === ESCAPE_KEY ? { kind: 'closed' } : { kind: 'kept' }
+  if (input.kind === 'key') return input.key === KEY.escape ? { kind: 'closed' } : { kind: 'kept' }
   if (input.kind !== 'pointer' || (input.phase !== 'down' && input.phase !== 'up')) return null
   if (answer === null) return { kind: 'closed' }
   return input.phase === 'up' ? { kind: 'picked', picked: selectionOfParentChoice(mixed, answer) } : { kind: 'kept' }
@@ -99,7 +97,7 @@ export function choiceStepOf(mixed: Selection, input: HumanInput, answer: string
 
 /** @purity pure */
 function isParentTaskArmed(session: ScreenSession): boolean {
-  return armedOf(session.screen.armModeState)?.kind === 'parentTaskArmed'
+  return armedOf(session.screen.currentArmModeState)?.kind === 'parentTaskArmed'
 }
 
 // Spec: FR-135, S-484, AR-7, IMPS-1406
@@ -129,7 +127,7 @@ function parentTaskViewOf() {
         return null
       }
       if (held?.of !== schedule) held = { of: schedule, resolutions: parentTaskResolutionsOf({ scheduleData: schedule }) }
-      const state = session.selection.selectionState
+      const state = session.selection.currentSelectionState
       const chosen = state.kind === 'objectsSelected' ? state.selectedObjects : NOTHING_PICKED
       // Why: a pointer moved from a task onto one of its arrows still points at that family, or no arrow could be pressed.
       const isOnArrow = under?.item.kind === 'parentTaskLink'

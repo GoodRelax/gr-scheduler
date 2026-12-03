@@ -123,6 +123,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `InvariantKind` | entry | type | `src/entity/document-model/schedule/schedule-invariants.ts#InvariantKind` | -- | type InvariantKind = \| 'unique' \| 'reference' \| 'structure' \| 'combination' \| 'range' export interface ScheduleViolation |
 | `isDelayed` | entry | function | `src/entity/document-model/schedule/task-delay.ts#isDelayed` | PI-1 | 表 T-021b の 3 条件 |
 | `isNonRecurringException` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isNonRecurringException` | PI-1 | 例外日が繰り返しの無いものか。 |
+| `isoDurationTextOfMinutes` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isoDurationTextOfMinutes` | PI-1 | 働く分の長さを期間の字にする（`EX-9`） |
 | `isPlanReversed` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#isPlanReversed` | PI-1 | 予定の `finish` が `start` より前の瞬間か。 |
 | `isRecommendedDelayFix` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#isRecommendedDelayFix` | PI-1 | 修正案の行が推奨か —— 直し方が 1 つに決まり当てられる行であり、画面の「推奨をすべて採用」（`IC-166`）と `Agent API` の `AM-32` が選ぶ行（CR-803） |
 | `isSameDay` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#isSameDay` | PI-1 | 2 つの日時の字が同じ日か。 |
@@ -146,6 +147,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MspdiElement` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#MspdiElement` | PI-1 | 型。 |
 | `MspdiValue` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#MspdiValue` | PI-1 | 型。 |
 | `NestedRows` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#NestedRows` | -- | interface NestedRows |
+| `nextIssuedUid` | entry | function | `src/entity/document-model/schedule/schedule.ts#nextIssuedUid` | PI-1 | 次に発行する `uid`（`highestIssuedUid` に 1 を足した数）。 |
 | `nextWorkingDay` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#nextWorkingDay` | PI-1 | 起点の**翌稼働日**。 |
 | `NoWorkingDayReached` | entry | class | `src/entity/document-model/schedule/working-calendar.ts#NoWorkingDayReached` | PI-1 | 例外の型 —— 稼働日を数える歩みが、受け入れる範囲（表 T-214）の中で稼働日に着かなかった |
 | `Paint` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Paint` | PI-1 | 型。 |
@@ -191,8 +193,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskByUid` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskByUid` | PI-1 | `uid` で引く。 |
 | `TaskGroup` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroup` | -- | interface TaskGroup |
 | `TaskGroupColor` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroupColor` | -- | type TaskGroupColor = Color |
+| `taskGroupDepthOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskGroupDepthOf` | PI-1 | タスクグループの深さ（最上位が 1）。 |
 | `taskGroupNameOf` | entry | function | `src/entity/document-model/schedule/task-group-names.ts#taskGroupNameOf` | PI-1 | タスクグループ名を `AT-53` と `AT-54` から導く。 |
+| `taskGroupRankById` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#taskGroupRankById` | PI-1 | タスクグループの木の順で数えた順位（`IV-19`・`AT-55`）。 |
 | `TaskGroupStyle` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroupStyle` | -- | interface TaskGroupStyle |
+| `taskMapOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskMapOf` | -- | function taskMapOf(tasks: readonly Task[]): ReadonlyMap<number, Task> |
 | `TaskSearchRow` | entry | type | `src/entity/document-model/schedule/schedule-search.ts#TaskSearchRow` | PI-1 | 型。 |
 | `TaskStyle` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#TaskStyle` | PI-1 | 型。 |
 | `TENTHS_OF_A_MINUTE` | entry | const | `src/entity/document-model/schedule/working-calendar.ts#TENTHS_OF_A_MINUTE` | PI-1 | `linkLag` の 1 分あたりの数（`AT-47`） |
@@ -215,6 +220,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `viewRegionOf` | entry | function | `src/entity/document-model/schedule/time-zone.ts#viewRegionOf` | PI-1 | 見せる基準の鍵（`S-574`、空か標準時の行の鍵でなければスケジュールデータのタイムゾーン `AT-157`） |
 | `viewWallOfDataWall` | entry | function | `src/entity/document-model/schedule/time-zone.ts#viewWallOfDataWall` | PI-1 | スケジュールデータの壁時計の分を、見せる基準の壁時計の分へ（同じ鍵なら換算しない） |
 | `viewWallReader` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#viewWallReader` | PI-1 | スケジュールデータの壁時計の分を、見せる基準（`S-574`）の壁時計の分へ換える読み手。 |
+| `wbsNestingOf` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#wbsNestingOf` | PI-1 | タスクの WBS の木の深さと親の輪（`IV-4`）。 |
 | `WeekDay` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#WeekDay` | -- | interface WeekDay |
 | `weekDayOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#weekDayOf` | PI-1 | 時間帯も持ち回りも持たない曜日の行。 |
 | `withoutDependencyAt` | entry | function | `src/entity/document-model/schedule/schedule.ts#withoutDependencyAt` | PI-1 | `Task` の依存の並びから、1 つの先行から来る線のうち順で名指した 1 本を除く（表 T-108 の `CM-93`）。 |
@@ -262,7 +268,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayFixTaskSet` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixTaskSet` | -- | interface DelayFixTaskSet |
 | `FixLogWriter` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogWriter` | -- | interface FixLogWriter |
 | `ENTITY_ROWS` | file only | const | `src/entity/document-model/schedule/schedule-entities.ts#ENTITY_ROWS` | -- | const ENTITY_ROWS: readonly EntityRows[] = [ |
-| `taskGroupRankById` | file only | function | `src/entity/document-model/schedule/schedule-invariants.ts#taskGroupRankById` | -- | function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<string, number> |
 | `assigneeNamesByTaskUid` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#assigneeNamesByTaskUid` | -- | function assigneeNamesByTaskUid(schedule: ScheduleData): ReadonlyMap<number, readonly string[]> |
 | `compareDates` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#compareDates` | -- | function compareDates(left: string \| null, right: string \| null): number |
 | `compareInstants` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#compareInstants` | -- | function compareInstants(a: number \| null, b: number \| null): number |
@@ -289,6 +294,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DocumentSettings` | entry | interface | `src/entity/document-model/document-settings/document-settings.ts#DocumentSettings` | PI-2 | 型。 |
 | `DrawnSettings` | entry | type | `src/entity/document-model/document-settings/document-settings.ts#DrawnSettings` | PI-2 | 型。 |
 | `isCanvasElementVisible` | entry | function | `src/entity/document-model/document-settings/document-settings.ts#isCanvasElementVisible` | PI-2 | 描く要素（`scheduleCanvasElements` の鍵の 1 つ）を描くか |
+| `isThemeHue` | entry | function | `src/entity/document-model/document-settings/document-settings.ts#isThemeHue` | PI-2 | 値がテーマ色相の名（`S-73`）か。 |
 | `isTimeOfDayVisibleOf` | entry | function | `src/entity/document-model/document-settings/document-settings.ts#isTimeOfDayVisibleOf` | PI-2 | `isTimeOfDayVisible` を読む。 |
 | `pinnedTaskGroupIdsOf` | entry | function | `src/entity/document-model/document-settings/document-settings.ts#pinnedTaskGroupIdsOf` | PI-2 | `pinnedTaskGroupIds` を読む。 |
 | `ResourceTableWindow` | entry | interface | `src/entity/document-model/document-settings/document-settings.ts#ResourceTableWindow` | PI-2 | 型。 |
@@ -333,7 +339,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `nextStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#nextStep` | PI-4 | function nextStep<TStep>( history: EditHistory<TStep>, leftBehind: (step: TStep) => TStep, ): HistoryMove<TStep> |
 | `NOT_STORED_LIMITS` | entry | const | `src/entity/document-model/edit-history/edit-history.ts#NOT_STORED_LIMITS` | -- | const NOT_STORED_LIMITS: |
 | `previousStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#previousStep` | PI-4 | function previousStep<TStep>( history: EditHistory<TStep>, leftBehind: (step: TStep) => TStep, ): HistoryMove<TStep> |
-| `stepCount` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#stepCount` | -- | function stepCount<TStep>(history: EditHistory<TStep>): number |
+| `stepCount` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#stepCount` | PI-4 | 取り消せる段の数を答える。 |
 
 ## ScheduleLayout (PI-5, `src/entity/layout-engine/schedule-layout/schedule-layout.ts`)
 
@@ -356,9 +362,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `groupDepthThresholdOf` | entry | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#groupDepthThresholdOf` | PI-5 | その段を描くのに要る倍率。 |
 | `hasRoomBelowPinsIn` | entry | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#hasRoomBelowPinsIn` | PI-5 | タスクグループの領域の中で、固定したタスクグループの帯の下に、そのタスクグループを描く余地が残るか。 |
 | `hasUndecidedResume` | entry | function | `src/entity/layout-engine/schedule-layout/label-placement.ts#hasUndecidedResume` | -- | function hasUndecidedResume(task: Task, shapeKind: ShapeKind): boolean |
+| `heightToNextTaskGroupOf` | entry | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#heightToNextTaskGroupOf` | PI-5 | タスクグループ 1 つ分の縦の長さ —— 次のタスクグループの上端まで、最後のものは自分の高さ。 |
 | `inTreeOrder` | entry | function | `src/entity/layout-engine/schedule-layout/drawn-task-groups.ts#inTreeOrder` | PI-5 | タスクグループを木の順（`05-07-design.md` の 表 T-068 の `LC-9`）に並べる。 |
 | `isDroppedByShowMode` | entry | function | `src/entity/layout-engine/schedule-layout/drawn-task-groups.ts#isDroppedByShowMode` | PI-5 | そのタスクグループが、人の隠しのために描かれないか —— タスクグループそのものか祖先の `showMode` が `hidden` か `hiddenUntilZoomIn`（`FR-018` の 表 T-329 の `TD-2` ／ `TD-3`） —— ピン止めのタスクグループは描かれる。 |
 | `isPlanSpanningYears` | entry | function | `src/entity/layout-engine/schedule-layout/name-label.ts#isPlanSpanningYears` | PI-5 | 文書のすべてのタスクとマイルストーンの予定の日が 2 つ以上の暦年にまたがるか。 |
+| `isThinLineShape` | entry | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#isThinLineShape` | PI-5 | 形が線だけの形（`--->` と端点スパン）か（表 T-012）。 |
 | `keptInViewByShowMode` | entry | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#keptInViewByShowMode` | PI-5 | `showMode` が `shown` のタスクグループと、そこへ下る道が、深さによらず描かせるタスクグループ。 |
 | `labeledAssigneeUidOf` | entry | function | `src/entity/layout-engine/schedule-layout/assignee-label.ts#labeledAssigneeUidOf` | PI-5 | 担当ラベルが名を出す担当、すなわち `FR-059` の絞りで残る担当のうち、割当の並びで先頭の 1 名（主担当、`FR-008` の 表 T-225 の `AS-13`）の資源の `uid`。 |
 | `LabelLayout` | entry | interface | `src/entity/layout-engine/schedule-layout/label-placement.ts#LabelLayout` | PI-5 | 型。 |
@@ -410,13 +418,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `outsideLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#outsideLabelOf` | -- | function outsideLabelOf(assignee: string, percent: string): string |
 | `percentLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#percentLabelOf` | -- | function percentLabelOf(task: Task): string |
 | `liftedTaskGroups` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#liftedTaskGroups` | -- | function liftedTaskGroups( taskGroupPlacements: readonly TaskGroupPlacement[], band: |
-| `pinnedBandOf` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#pinnedBandOf` | -- | function pinnedBandOf( taskGroupPlacements: readonly TaskGroupPlacement[], settings: DrawnSettings, regions: ScreenRegions, ): |
+| `pinnedBandOf` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#pinnedBandOf` | -- | function pinnedBandOf( taskGroupPlacements: readonly TaskGroupPlacement[], settings: DrawnSettings, regions: ScreenRegions, ): PinnedBand |
 | `shiftedPlacements` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#shiftedPlacements` | -- | function shiftedPlacements( placements: readonly TaskPlacement[], shiftByTaskGroupId: ReadonlyMap<string, number>, droppedPinnedIds: ReadonlySet<string>, ): ... |
 | `actualPlacementOf` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#actualPlacementOf` | -- | function actualPlacementOf(shapeKind: ShapeKind): 'inside' \| 'below' \| 'sideways' |
 | `actualReachOf` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#actualReachOf` | -- | function actualReachOf( shapeKind: ShapeKind, actual: { readonly x: number; readonly width: number }, settings: DrawnSettings, ): number |
 | `drawnEdgeOverhangOf` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#drawnEdgeOverhangOf` | -- | function drawnEdgeOverhangOf(shapeKind: ShapeKind, outlineWidth: number): number |
 | `drawnExtentOf` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#drawnExtentOf` | -- | function drawnExtentOf( shapeKind: ShapeKind, settings: DrawnSettings, outlineWidth: number = unnamedOutlineWidthOf(settings), |
-| `isLaidBelow` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#isLaidBelow` | -- | function isLaidBelow(shapeKind: ShapeKind): boolean |
 | `labelFontSize` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#labelFontSize` | -- | function labelFontSize(shapeKind: ShapeKind, settings: DrawnSettings): number |
 | `labelLiftOf` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#labelLiftOf` | -- | function labelLiftOf(shapeKind: ShapeKind, settings: DrawnSettings): number |
 | `outlineWidthOf` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#outlineWidthOf` | -- | function outlineWidthOf(stroke: Pick<Stroke, 'widthPx'> \| undefined, settings: DrawnSettings): number |
@@ -493,10 +500,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ParentTaskGeometry` | file only | interface | `src/entity/layout-engine/schedule-geometry/parent-task-arrows.ts#ParentTaskGeometry` | -- | interface ParentTaskGeometry |
 | `parentTaskGeometryOf` | file only | function | `src/entity/layout-engine/schedule-geometry/parent-task-arrows.ts#parentTaskGeometryOf` | -- | function parentTaskGeometryOf(inputs: GeometryInputs, families: ParentTaskFamilies \| null): ParentTaskGeometry |
 | `ParentTaskQueryGeometry` | file only | interface | `src/entity/layout-engine/schedule-geometry/parent-task-arrows.ts#ParentTaskQueryGeometry` | -- | interface ParentTaskQueryGeometry |
-| `guidesOf` | file only | function | `src/entity/layout-engine/schedule-geometry/plan-actual-guides.ts#guidesOf` | -- | function guidesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement, actualHeight: number): readonly Path[] |
+| `guidesOf` | file only | function | `src/entity/layout-engine/schedule-geometry/plan-actual-guides.ts#guidesOf` | -- | function guidesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement, actualHeight: number, actual: BarGeometry \| null): readonly Path[] |
 | `progressLineOf` | file only | function | `src/entity/layout-engine/schedule-geometry/progress-line.ts#progressLineOf` | -- | function progressLineOf(inputs: GeometryInputs): Path |
 | `baselineBarOf` | file only | function | `src/entity/layout-engine/schedule-geometry/task-figures.ts#baselineBarOf` | -- | function baselineBarOf(placed: TaskPlacement, x0: number, x1: number, top: number, height: number, isPointInTime: boolean, settings: DrawnSettings): BarGeometry |
-| `isThinShape` | file only | function | `src/entity/layout-engine/schedule-geometry/task-figures.ts#isThinShape` | -- | function isThinShape(shapeKind: ShapeKind): boolean |
 | `taskGeometryOf` | file only | function | `src/entity/layout-engine/schedule-geometry/task-figures.ts#taskGeometryOf` | -- | function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement): TaskGeometry |
 | `thinTierMiddle` | file only | function | `src/entity/layout-engine/schedule-geometry/task-figures.ts#thinTierMiddle` | -- | function thinTierMiddle(placed: TaskPlacement, settings: DrawnSettings, isActual: boolean): number |
 
@@ -611,6 +617,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditReport` | entry | interface | `src/use-case/edit-document/edit-document.ts#EditReport` | PI-9 | 型。 |
 | `editResource` | entry | function | `src/use-case/edit-document/edit-resource.ts#editResource` | -- | function editResource(document: Document, command: ResourceCommand): EditResult |
 | `EditResult` | entry | type | `src/use-case/edit-document/edit-document.ts#EditResult` | -- | type EditResult = \| { readonly ok: true; readonly document: Document; readonly report: EditReport } \| { readonly ok: false; readonly refusals: readonly Refus... |
+| `editResultOfWrittenRecord` | entry | function | `src/use-case/edit-document/edit-document.ts#editResultOfWrittenRecord` | -- | function editResultOfWrittenRecord<T>( document: Document, held: T, record: T, refusals: readonly Refusal[], placed: (record: T) => Document, ): EditResult |
 | `editTask` | entry | function | `src/use-case/edit-document/edit-task.ts#editTask` | -- | function editTask(document: Document, command: TaskCommand, _defaultTaskGroupName: string, drawnTips = NO_DRAWN_TIPS): EditResult |
 | `editTaskGroup` | entry | function | `src/use-case/edit-document/edit-task-group.ts#editTaskGroup` | -- | function editTaskGroup( document: Document, command: TaskGroupCommand, // Why: the router hands every aggregate the default name; no task group name is settl... |
 | `fieldOf` | entry | function | `src/use-case/edit-document/edit-document.ts#fieldOf` | -- | function fieldOf(value: unknown, key: string): unknown |
@@ -618,6 +625,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `hyperlinkRefusals` | entry | function | `src/use-case/edit-document/edit-document.ts#hyperlinkRefusals` | -- | function hyperlinkRefusals(command: string, address: string \| undefined): readonly Refusal[] |
 | `InvariantRefusal` | entry | interface | `src/use-case/edit-document/edit-document.ts#InvariantRefusal` | PI-9 | 型。 |
 | `InvariantRow` | entry | type | `src/use-case/edit-document/edit-document.ts#InvariantRow` | PI-9 | 型。 |
+| `isDayType` | entry | function | `src/use-case/edit-document/edit-calendar.ts#isDayType` | PI-9 | 数が曜日の種類（1 〜 7、1 は日曜、`AT-73`）か。 |
 | `isRefusedHyperlinkAddress` | entry | function | `src/use-case/edit-document/edit-document.ts#isRefusedHyperlinkAddress` | -- | function isRefusedHyperlinkAddress(address: string): boolean |
 | `isSameValue` | entry | function | `src/use-case/edit-document/edit-document.ts#isSameValue` | -- | function isSameValue(left: unknown, right: unknown): boolean |
 | `keyOutsideOf` | entry | function | `src/use-case/edit-document/edit-document.ts#keyOutsideOf` | -- | function keyOutsideOf(row: object, allowed: object): string \| undefined |
@@ -669,6 +677,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WholeScheduleShiftCommand` | entry | type | `src/use-case/edit-document/whole-schedule-shift.ts#WholeScheduleShiftCommand` | -- | type WholeScheduleShiftCommand = \| { readonly type: 'shiftScheduleToStartDay'; readonly newStartDay: string } // </generated> const COMMAND_ROW = 'CM-99' |
 | `wholeScheduleShiftPreviewOf` | entry | function | `src/use-case/edit-document/whole-schedule-shift.ts#wholeScheduleShiftPreviewOf` | PI-9 | 全体日程シフトの確認（`QN-15`）に出すもの（表 T-379 の `WH-11`）を、書き込む前に数える。 |
 | `withOptional` | entry | function | `src/use-case/edit-document/edit-document.ts#withOptional` | PI-9 | 任意の鍵を書く —— 値が無ければ鍵を除く |
+| `withRowReplaced` | entry | function | `src/use-case/edit-document/edit-document.ts#withRowReplaced` | -- | function withRowReplaced<T>(rows: readonly T[], held: T, record: T): readonly T[] |
 | `withScheduleData` | entry | function | `src/use-case/edit-document/edit-document.ts#withScheduleData` | PI-9 | 文書のスケジュールデータの並びを差し替えた文書 |
 | `commentBoxesReleasedFrom` | file only | function | `src/use-case/edit-document/edit-annotation.ts#commentBoxesReleasedFrom` | -- | function commentBoxesReleasedFrom(data: ScheduleData, released: ReleasedTargets): readonly CommentBox[] |
 | `EditCommentBoxClear` | file only | type | `src/use-case/edit-document/edit-annotation.ts#EditCommentBoxClear` | -- | type EditCommentBoxClear = '/text' \| '/style/stroke' \| '/hyperlinkAddress' \| '/hyperlink' |
@@ -694,7 +703,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `projectSideOf` | file only | function | `src/use-case/edit-document/edit-project.ts#projectSideOf` | -- | function projectSideOf(column: string): DateTimeSide |
 | `EditResourceClear` | file only | type | `src/use-case/edit-document/edit-resource.ts#EditResourceClear` | -- | type EditResourceClear = '/name' |
 | `EditResourceSet` | file only | interface | `src/use-case/edit-document/edit-resource.ts#EditResourceSet` | -- | interface EditResourceSet |
-| `depthOf` | file only | function | `src/use-case/edit-document/edit-task-group.ts#depthOf` | -- | function depthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number |
 | `EDIT_TASK_GROUP_CLEARS` | file only | const | `src/use-case/edit-document/edit-task-group.ts#EDIT_TASK_GROUP_CLEARS` | -- | const EDIT_TASK_GROUP_CLEARS: readonly EditTaskGroupClear[] = [ |
 | `EditTaskGroupClear` | file only | type | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupClear` | -- | type EditTaskGroupClear = \| '/name' \| '/style' \| '/minHeightPx' \| '/allowedEditorGroupName' \| '/hyperlinkAddress' \| '/hyperlink' export const EDIT_TASK_GROUP... |
 | `EditTaskGroupSet` | file only | interface | `src/use-case/edit-document/edit-task-group.ts#EditTaskGroupSet` | -- | interface EditTaskGroupSet |
@@ -738,6 +746,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `nearestDerivedTaskUid` | file only | function | `src/use-case/edit-document/task-group-order.ts#nearestDerivedTaskUid` | -- | function nearestDerivedTaskUid( data: ScheduleData, byId: ReadonlyMap<string, TaskGroup>, landing: TaskGroup \| null, passes: (uid: number) => boolean = () =>... |
 | `reorderTaskGroupSiblings` | file only | function | `src/use-case/edit-document/task-group-order.ts#reorderTaskGroupSiblings` | -- | function reorderTaskGroupSiblings( document: Document, command: TaskGroupCommandOf<'reorderTaskGroupSiblings'>, byId: ReadonlyMap<string, TaskGroup>, ): Edit... |
 | `copiedTask` | file only | function | `src/use-case/edit-document/task-paste.ts#copiedTask` | -- | function copiedTask(task: Task, chosen: ReadonlySet<number>, uidOf: ReadonlyMap<number, number>): Task |
+| `newlyIssuedUidsOf` | file only | function | `src/use-case/edit-document/task-paste.ts#newlyIssuedUidsOf` | -- | function newlyIssuedUidsOf(data: ScheduleData, uids: readonly number[]): { readonly uidOf: ReadonlyMap<number, number>; readonly mark: number } |
 | `pasteTasks` | file only | function | `src/use-case/edit-document/task-paste.ts#pasteTasks` | -- | function pasteTasks( document: Document, command: TaskCommandOf<'pasteTasks'>, within: WorkingCalendar, ): EditResult |
 | `withInferredCopyParents` | file only | function | `src/use-case/edit-document/task-paste.ts#withInferredCopyParents` | -- | function withInferredCopyParents( after: ScheduleData, sources: readonly Task[], paired: readonly Task[], uidOf: ReadonlyMap<number, number>, ): readonly Task[] |
 | `beginTaskActual` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#beginTaskActual` | -- | function beginTaskActual( document: Document, command: TaskCommandOf<'beginTaskActual'>, task: Task, within: WorkingCalendar, ): EditResult |
@@ -769,6 +778,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskMapping` | entry | type | `src/use-case/import-document/import-document.ts#TaskMapping` | -- | type TaskMapping = 'same' \| 'different' |
 | `TaskMappingDecision` | entry | interface | `src/use-case/import-document/import-document.ts#TaskMappingDecision` | -- | interface TaskMappingDecision |
 | `UndoDisposition` | entry | type | `src/use-case/import-document/import-document.ts#UndoDisposition` | -- | type UndoDisposition = 'oneStep' \| 'notUndoable' |
+| `emptyReport` | file only | function | `src/use-case/import-document/import-report.ts#emptyReport` | -- | function emptyReport(choice: OpenChoice, importSequence: number): ImportReport |
+| `isFitToScreenRequired` | file only | function | `src/use-case/import-document/import-report.ts#isFitToScreenRequired` | -- | function isFitToScreenRequired(document: Document): boolean |
+| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates'>, document: Document, importSequence: number, uids: |
 
 ## UndoEdit (PI-11, `src/use-case/undo-edit/undo-edit.ts`)
 
@@ -776,6 +788,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `ChangeStep` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#ChangeStep` | -- | interface ChangeStep |
 | `HeldDocument` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#HeldDocument` | -- | interface HeldDocument |
+| `takeHistoryStep` | entry | function | `src/use-case/undo-edit/undo-edit.ts#takeHistoryStep` | PI-11 | 編集の履歴を 1 歩、前か後ろへ動かす —— 動いた先の文書と、その歩みの命令。 |
 | `undoEdit` | entry | function | `src/use-case/undo-edit/undo-edit.ts#undoEdit` | PI-11 | function undoEdit(held: HeldDocument): UndoOutcome |
 | `UndoOutcome` | entry | type | `src/use-case/undo-edit/undo-edit.ts#UndoOutcome` | -- | type UndoOutcome = \| |
 
@@ -800,8 +813,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `chooseStartupDocument` | entry | function | `src/use-case/choose-startup-document/choose-startup-document.ts#chooseStartupDocument` | PI-14 | 順は 表 T-034 |
-| `EmbeddedCandidate` | entry | type | `src/use-case/choose-startup-document/choose-startup-document.ts#EmbeddedCandidate` | -- | type EmbeddedCandidate = \| { readonly kind: 'none' } \| { readonly kind: 'read'; readonly document: Document } \| { readonly kind: 'unreadable' } \| { readonly ... |
-| `HandedCandidate` | entry | type | `src/use-case/choose-startup-document/choose-startup-document.ts#HandedCandidate` | -- | type HandedCandidate = \| { readonly kind: 'none' } \| { readonly kind: 'read'; readonly document: Document } \| { readonly kind: 'unreadable' } export interfac... |
+| `EmbeddedCandidate` | entry | type | `src/use-case/choose-startup-document/choose-startup-document.ts#EmbeddedCandidate` | -- | type EmbeddedCandidate = \| HandedCandidate \| { readonly kind: 'entryCountNotOne'; readonly entryCount: number } export interface StartupCandidates |
+| `HandedCandidate` | entry | type | `src/use-case/choose-startup-document/choose-startup-document.ts#HandedCandidate` | -- | type HandedCandidate = \| { readonly kind: 'none' } \| { readonly kind: 'read'; readonly document: Document } \| { readonly kind: 'unreadable' } // Why: the emb... |
 | `StartupCandidates` | entry | interface | `src/use-case/choose-startup-document/choose-startup-document.ts#StartupCandidates` | -- | interface StartupCandidates |
 | `StartupChoice` | entry | interface | `src/use-case/choose-startup-document/choose-startup-document.ts#StartupChoice` | -- | interface StartupChoice |
 | `StartupNotice` | entry | interface | `src/use-case/choose-startup-document/choose-startup-document.ts#StartupNotice` | -- | interface StartupNotice |
@@ -885,7 +898,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `commentAnchorAt` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#commentAnchorAt` | -- | function commentAnchorAt( layout: ScheduleLayout, snapsFrom: Pick<ScheduleGeometry, 'tasks' \| 'highlightBoxes'>, x: number, y: number, ): PlacedCommentAnchor... |
 | `compareDay` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#compareDay` | -- | function compareDay(a: CalendarDay, b: CalendarDay): number |
 | `CONSUMED_ELSEWHERE` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#CONSUMED_ELSEWHERE` | -- | const CONSUMED_ELSEWHERE: TranslatedInput = { action: null, isBrowserDefaultStopped: true } |
-| `CreatedSubject` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#CreatedSubject` | -- | type CreatedSubject = \| { readonly kind: 'task'; readonly uid: number } \| { readonly kind: 'taskGroup'; readonly taskGroupId: string } \| { readonly kind: 'co... |
 | `dayAnchorAt` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#dayAnchorAt` | -- | function dayAnchorAt( context: InputContext, x: number, ): Pick<ScrollAnchor, 'scrollDate' \| 'scrollDateFraction'> |
 | `dayAtX` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#dayAtX` | -- | function dayAtX(layout: ScheduleLayout, x: number): CalendarDay \| null |
 | `dayFromSerial` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#dayFromSerial` | -- | function dayFromSerial(value: number): CalendarDay |
@@ -913,21 +925,25 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `InputModifiers` | entry | interface | `src/adapter/input-command-translator/input-source.ts#InputModifiers` | -- | interface InputModifiers |
 | `InputSource` | entry | interface | `src/adapter/input-command-translator/input-source.ts#InputSource` | PI-18 | 表 T-065 |
 | `InputWatcher` | entry | type | `src/adapter/input-command-translator/input-source.ts#InputWatcher` | -- | type InputWatcher = (input: HumanInput) => void |
+| `isAtOrAboveInTreeOrder` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isAtOrAboveInTreeOrder` | -- | function isAtOrAboveInTreeOrder(context: InputContext, taskGroupId: string, otherTaskGroupId: string): boolean |
 | `isCombo` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isCombo` | PI-18 | 修飾キーの組が求める組と一致するかを答える。 |
 | `isDateKeepingDrag` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isDateKeepingDrag` | -- | function isDateKeepingDrag(press: Pick<PointerPress, 'at'>): boolean |
 | `isElementVisible` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isElementVisible` | -- | function isElementVisible(settings: DocumentSettings, element: VisibleElement): boolean |
 | `isLandingMarkKeptBy` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isLandingMarkKeptBy` | PI-18 | 着地の印が出ているとき、その入力が印を残すものか（表 T-303 の `EL-17` ・ `EL-18`）。 |
 | `isOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isOnTaskGroupArea` | -- | function isOnTaskGroupArea(context: InputContext, x: number, y: number): boolean |
 | `isParentPickingCtrlClick` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isParentPickingCtrlClick` | -- | function isParentPickingCtrlClick( press: PointerPress, release: { readonly x: number; readonly y: number }, context: Pick<InputContext, 'screen'>, ): boolean |
+| `isPlainEnterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPlainEnterKey` | PI-18 | 修飾なしの Enter のキー入力かを返す。 |
+| `isPointerRelease` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#isPointerRelease` | PI-18 | 入力がポインターを離したもの（`phase` が `up`）かを答え、真なら型を `PointerInput` に絞る。 |
+| `isPressedOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPressedOnTaskGroupArea` | -- | function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean |
+| `isScrollbarThumbPress` | entry | function | `src/adapter/input-command-translator/frame-drags.ts#isScrollbarThumbPress` | PI-18 | 押下がスクロールバーのつまみ（表 T-289 の `scrollbarThumb`）で始まったかを答え、真なら押下の `on` に軸が在る形へ絞る。 |
 | `isScrollPositionInForce` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isScrollPositionInForce` | -- | function isScrollPositionInForce(context: InputContext, to: ScrollAnchor): boolean |
 | `isSingleCharacterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSingleCharacterKey` | -- | function isSingleCharacterKey(key: string): boolean |
 | `isSwallowedSecondPress` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSwallowedSecondPress` | -- | function isSwallowedSecondPress(press: PointerPress, context: InputContext): boolean |
 | `isTypedIntoSearchWord` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isTypedIntoSearchWord` | PI-18 | 焦点が `Search Window` の入力欄にあるとき、そのキーが欄への打鍵としてブラウザーへ渡るものか（`IN-5a`、`FR-151` の 表 T-330 の `SV-5` の `Enter`）。 |
-| `KEY` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#KEY` | -- | const KEY = |
+| `KEY` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#KEY` | PI-18 | 翻訳器が比べるキーの名の一覧（`Esc`・`Enter`・`Y`・`N` ほか）。 |
 | `KeyInput` | entry | interface | `src/adapter/input-command-translator/input-source.ts#KeyInput` | -- | interface KeyInput |
 | `markerOperatedTaskUidOf` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#markerOperatedTaskUidOf` | PI-18 | 進捗ステータスマーク（表 T-266 の `GA-18`）を押して離した入力が状態を巡らせたか、引いて実績の終了を動かした入力なら、その `Task` の `uid` を答える（`FR-130`、表 T-270 の `PE-8`・`PE-10`）。 |
 | `milestoneGlyphOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#milestoneGlyphOf` | -- | function milestoneGlyphOf(name: string): TaskMilestoneGlyph \| null |
-| `nextIssuedUid` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#nextIssuedUid` | -- | function nextIssuedUid(schedule: ScheduleData): number |
 | `NO_PROJECT` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NO_PROJECT` | -- | const NO_PROJECT: Project = {} |
 | `NOT_STORED_HOUR_WIDTH_CEILING` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NOT_STORED_HOUR_WIDTH_CEILING` | -- | const NOT_STORED_HOUR_WIDTH_CEILING: |
 | `NOT_STORED_PROPERTIES_PANEL_FLOOR` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NOT_STORED_PROPERTIES_PANEL_FLOOR` | -- | const NOT_STORED_PROPERTIES_PANEL_FLOOR: |
@@ -969,11 +985,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskGroupAtY` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupAtY` | -- | function taskGroupAtY(layout: ScheduleLayout, y: number): TaskGroupPlacement \| null |
 | `taskGroupBandCeilingOf` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#taskGroupBandCeilingOf` | PI-18 | `FR-016` の縦軸の上限のうち、いちばん高いタスクグループの帯の高さが初めて `Task Group Lanes` の高さ以上になった倍率を、表 T-253 の手順で探した答え。 |
 | `taskGroupDepthOfGroup` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupDepthOfGroup` | -- | function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number |
-| `taskGroupGrabDepthOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupGrabDepthOf` | -- | function taskGroupGrabDepthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number |
 | `TaskGroupGrabLanding` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#TaskGroupGrabLanding` | -- | interface TaskGroupGrabLanding |
 | `TaskGroupGrabScroll` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#TaskGroupGrabScroll` | -- | type TaskGroupGrabScroll = Pick<ScrollAnchor, 'scrollTaskGroupId' \| 'scrollTaskGroupFraction'> |
-| `taskGroupRankById` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupRankById` | -- | function taskGroupRankById(groups: readonly TaskGroup[]): ReadonlyMap<string, number> |
 | `taskGroupsAtZoomY` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupsAtZoomY` | -- | function taskGroupsAtZoomY( context: InputContext, measuredWith: DocumentSettings, zoomY: number, ): readonly TaskGroupPlacement[] |
+| `taskGroupsById` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupsById` | -- | function taskGroupsById(taskGroups: readonly TaskGroup[]): ReadonlyMap<string, TaskGroup> |
 | `TaskMilestoneGlyph` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#TaskMilestoneGlyph` | -- | type TaskMilestoneGlyph = NonNullable<TaskStyle['milestoneShape']> |
 | `TaskShapeKind` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#TaskShapeKind` | -- | type TaskShapeKind = NonNullable<TaskStyle['taskShape']> |
 | `taskShapeKindOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskShapeKindOf` | -- | function taskShapeKindOf(name: string): TaskShapeKind \| null |
@@ -1001,6 +1016,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isContinuationMarkClick` | file only | function | `src/adapter/input-command-translator/item-grab.ts#isContinuationMarkClick` | -- | function isContinuationMarkClick(press: PointerPress, release: PointerInput): boolean |
 | `commandFromKey` | file only | function | `src/adapter/input-command-translator/shortcut-keys.ts#commandFromKey` | -- | function commandFromKey(input: KeyInput, context: InputContext): TranslatedInput |
 | `isViewScaleKey` | file only | function | `src/adapter/input-command-translator/shortcut-keys.ts#isViewScaleKey` | -- | function isViewScaleKey(input: KeyInput): boolean |
+| `ModifierCombos` | file only | interface | `src/adapter/input-command-translator/shortcut-keys.ts#ModifierCombos` | -- | interface ModifierCombos |
+| `modifierCombosOf` | file only | function | `src/adapter/input-command-translator/shortcut-keys.ts#modifierCombosOf` | -- | function modifierCombosOf(modifiers: InputModifiers): ModifierCombos |
 | `commandFromRowGrab` | file only | function | `src/adapter/input-command-translator/task-group-grab.ts#commandFromRowGrab` | -- | function commandFromRowGrab( release: PointerInput, press: PointerPress, context: InputContext, heldTaskGroupId: string, ): TranslatedInput |
 | `grabbedTaskGroupId` | file only | function | `src/adapter/input-command-translator/task-group-grab.ts#grabbedTaskGroupId` | -- | function grabbedTaskGroupId(press: PointerPress): string \| null |
 | `taskGroupGrabFollow` | file only | function | `src/adapter/input-command-translator/task-group-grab.ts#taskGroupGrabFollow` | -- | function taskGroupGrabFollow(input: PointerInput, context: InputContext): TranslatedInput |
@@ -1108,7 +1125,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HaloCut` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#HaloCut` | -- | interface HaloCut |
 | `landingLinkOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#landingLinkOf` | -- | function landingLinkOf(viewer: ViewerValues): string \| null |
 | `linkKeyOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#linkKeyOf` | -- | function linkKeyOf(link: { readonly predecessorUid: number; readonly successorUid: number }): string |
-| `pointerInsideDummyTaskUidsOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#pointerInsideDummyTaskUidsOf` | -- | function pointerInsideDummyTaskUidsOf(geometry: ScheduleGeometry, pointer: Point \| null): readonly number[] |
+| `pointerOnDummyTaskUidOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#pointerOnDummyTaskUidOf` | -- | function pointerOnDummyTaskUidOf(hovered: Hit \| null): number \| null |
 | `pointerOnMarkerTaskUidOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#pointerOnMarkerTaskUidOf` | -- | function pointerOnMarkerTaskUidOf(hovered: Hit \| null): number \| null |
 | `TaskFigureParts` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#TaskFigureParts` | -- | interface TaskFigureParts |
 | `taskFigureParts` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#taskFigureParts` | -- | function taskFigureParts(input: TaskFiguresInput): TaskFigureParts |
@@ -1176,6 +1193,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `notice` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#notice` | -- | function notice(at: string, what: string): MspdiNotice |
 | `PATHS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PATHS` | -- | const PATHS = |
 | `rowsInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#rowsInTreeOrder` | -- | function rowsInTreeOrder<Row, Key>( rows: readonly Row[], keyOf: (row: Row) => Key, parentOf: (row: Row) => Key \| undefined, rankOf: (row: Row) => number \| u... |
+| `tasksInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#tasksInTreeOrder` | -- | function tasksInTreeOrder(tasks: readonly Task[]): readonly Task[] |
 | `textColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#textColumn` | -- | function textColumn(element: XmlElement, name: string): string \| null |
 | `wholeNumberOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#wholeNumberOf` | -- | function wholeNumberOf(raw: string \| null \| undefined): number \| null |
 | `withoutLeadingByteOrderMark` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#withoutLeadingByteOrderMark` | -- | function withoutLeadingByteOrderMark(text: string): string |
@@ -1255,6 +1273,16 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
+| `askToStartNewDocument` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#askToStartNewDocument` | -- | function askToStartNewDocument(parts: FrameLoopParts, frame: FrameValues \| null): void |
+| `carryOutAction` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#carryOutAction` | -- | function carryOutAction(parts: FrameLoopParts, action: InputAction \| null, frame: FrameValues, hasSettledFieldEntry = false): void |
+| `carryOutOwedAction` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#carryOutOwedAction` | -- | function carryOutOwedAction(parts: FrameLoopParts, owedAction: FileFlowOwedAction, frame: FrameValues \| null): void |
+| `followChoiceOnPanel` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#followChoiceOnPanel` | -- | function followChoiceOnPanel(parts: FrameLoopParts, frame: FrameValues): void |
+| `repeatHeldEntry` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#repeatHeldEntry` | -- | function repeatHeldEntry(parts: FrameLoopParts): void |
+| `SELECTION_CLEARED` | file only | const | `src/framework/single-html-shell/action-carry-out.ts#SELECTION_CLEARED` | -- | const SELECTION_CLEARED: SessionEvent = { type: 'selectionCleared' } |
+| `showDisplayScaleMessage` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#showDisplayScaleMessage` | -- | function showDisplayScaleMessage(parts: FrameLoopParts, shown: { readonly end: 'max' \| 'min' \| null }): void |
+| `showPropertiesOfChoice` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#showPropertiesOfChoice` | -- | function showPropertiesOfChoice(parts: FrameLoopParts, pick: PanelSubjectPick): void |
+| `showVerticalZoomEndMessage` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#showVerticalZoomEndMessage` | -- | function showVerticalZoomEndMessage(parts: FrameLoopParts, shown: { readonly end: 'max' \| 'min'; readonly zoomY: number }): void |
+| `startedDocumentOf` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#startedDocumentOf` | -- | function startedDocumentOf(emptyDocument: Document, created: string, scheduleDataTimeZone: string): Document |
 | `AgentApiOfCaller` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiOfCaller` | -- | type AgentApiOfCaller = (callerName: string \| null) => AgentApi |
 | `AgentApiRelayLink` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiRelayLink` | -- | interface AgentApiRelayLink |
 | `openAgentApiRelayLink` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#openAgentApiRelayLink` | -- | function openAgentApiRelayLink( apiOf: AgentApiOfCaller, place: RelayPlace, openSocket: (address: string) => WebSocket, onLost: () => void = () => undefined, |
@@ -1266,51 +1294,104 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `startupDisplayLanguage` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#startupDisplayLanguage` | -- | function startupDisplayLanguage(): DisplayLanguage |
 | `startupThemePreference` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#startupThemePreference` | -- | function startupThemePreference(): 'light' \| 'dark' |
 | `writeBrowserStored` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#writeBrowserStored` | -- | function writeBrowserStored(row: BrowserStoredRow, value: string, tellRefusal: () => void): void |
+| `readInstantOfWrite` | file only | function | `src/framework/single-html-shell/clock-readers.ts#readInstantOfWrite` | -- | function readInstantOfWrite(): string |
+| `readLocalMoment` | file only | function | `src/framework/single-html-shell/clock-readers.ts#readLocalMoment` | -- | function readLocalMoment(): string |
+| `readMonotonicMs` | file only | function | `src/framework/single-html-shell/clock-readers.ts#readMonotonicMs` | -- | function readMonotonicMs(): number |
+| `readSystemStandardTimeZone` | file only | function | `src/framework/single-html-shell/clock-readers.ts#readSystemStandardTimeZone` | -- | function readSystemStandardTimeZone(): StandardTimeZoneKey |
+| `readToday` | file only | function | `src/framework/single-html-shell/clock-readers.ts#readToday` | -- | function readToday(): string |
+| `CommandPalettePlace` | file only | type | `src/framework/single-html-shell/command-palette-place.ts#CommandPalettePlace` | -- | type CommandPalettePlace = ReturnType<typeof commandPalettePlaceOf> |
+| `commandPalettePlaceOf` | file only | function | `src/framework/single-html-shell/command-palette-place.ts#commandPalettePlaceOf` | -- | function commandPalettePlaceOf() |
+| `PALETTE_GRAB_BAND_ENTRY` | file only | const | `src/framework/single-html-shell/command-palette-place.ts#PALETTE_GRAB_BAND_ENTRY` | -- | const PALETTE_GRAB_BAND_ENTRY: IconId = 'IC-53' |
+| `paletteCornerInWindow` | file only | function | `src/framework/single-html-shell/command-palette-place.ts#paletteCornerInWindow` | -- | function paletteCornerInWindow( corner: { readonly x: number; readonly y: number }, bandSize: { readonly width: number; readonly height: number }, windowSize... |
+| `paletteCornerOf` | file only | function | `src/framework/single-html-shell/command-palette-place.ts#paletteCornerOf` | -- | function paletteCornerOf( draggedTo: { readonly x: number; readonly y: number } \| null, regions: ScreenRegions, env: FrameEnvironment, ): { readonly x: numbe... |
 | `copiedForPasteOf` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#copiedForPasteOf` | -- | function copiedForPasteOf(chosenTaskGroups: readonly string[], selected: Selection): SelectionCopied \| null |
 | `CopyAndPasteHands` | file only | type | `src/framework/single-html-shell/copy-and-paste.ts#CopyAndPasteHands` | -- | type CopyAndPasteHands = Pick< |
 | `copyForPaste` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#copyForPaste` | -- | function copyForPaste(hands: CopyAndPasteHands): void |
 | `isPasteRefusedFor` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#isPasteRefusedFor` | -- | function isPasteRefusedFor(chosenTaskGroups: readonly string[]): boolean |
 | `landCopyDrag` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#landCopyDrag` | -- | function landCopyDrag( hands: CopyAndPasteHands, bundle: readonly DocumentCommand[], picked: Selection, frame: FrameValues, ): void |
 | `pasteWhatWasCopied` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#pasteWhatWasCopied` | -- | function pasteWhatWasCopied(hands: CopyAndPasteHands, frame: FrameValues): void |
+| `answerDelayDiagnosticsEntry` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#answerDelayDiagnosticsEntry` | -- | function answerDelayDiagnosticsEntry(entry: IconId, surface: string \| null, press: DelayDiagnosticsPress): boolean \| null |
+| `DelayDiagnosticsDrawing` | file only | type | `src/framework/single-html-shell/delay-diagnostics-hold.ts#DelayDiagnosticsDrawing` | -- | type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]> |
+| `DelayDiagnosticsHold` | file only | type | `src/framework/single-html-shell/delay-diagnostics-hold.ts#DelayDiagnosticsHold` | -- | type DelayDiagnosticsHold = ReturnType<typeof delayDiagnosticsHoldOf> |
+| `delayDiagnosticsHoldOf` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#delayDiagnosticsHoldOf` | -- | function delayDiagnosticsHoldOf() |
+| `delayDiagnosticsNow` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#delayDiagnosticsNow` | -- | function delayDiagnosticsNow(parts: DiagnosticsParts): HeldDelayDiagnostics \| null |
+| `FixLogSource` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-hold.ts#FixLogSource` | -- | interface FixLogSource |
+| `HeldDelayDiagnostics` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-hold.ts#HeldDelayDiagnostics` | -- | interface HeldDelayDiagnostics |
+| `isDelayDiagnosticsReportOpen` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#isDelayDiagnosticsReportOpen` | -- | function isDelayDiagnosticsReportOpen(isDelayDiagnosticsShown: boolean, report: DelayDiagnosticsReportWindow \| null): boolean |
+| `proposalsNotIssuedSinceRun` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#proposalsNotIssuedSinceRun` | -- | function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): read... |
+| `reportHeldNow` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#reportHeldNow` | -- | function reportHeldNow( parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession'>, window: DelayDiagnosticsReportWindow \| null, fixTablesOf: () => DelayF... |
+| `showDelayDiagnostics` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#showDelayDiagnostics` | -- | function showDelayDiagnostics(parts: DiagnosticsParts, isShown: boolean): void |
+| `showDiagnosisRow` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#showDiagnosisRow` | -- | function showDiagnosisRow(parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession' \| 'shownTasks'>, taskUid: number): void |
 | `answerDelayDiagnosticsReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#answerDelayDiagnosticsReportEntry` | -- | function answerDelayDiagnosticsReportEntry( entry: IconId, filterColumn: string \| null, held: ReportHeld \| null, outlets: ReportOutlets, listed?: readonly st... |
-| `DELAY_DIAGNOSTICS_REPORT_SURFACE` | file only | const | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#DELAY_DIAGNOSTICS_REPORT_SURFACE` | -- | const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report' |
+| `answerReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#answerReportEntry` | -- | function answerReportEntry(parts: ReportEntryParts, entry: IconId, filterColumn: string \| null, listed?: readonly string[] \| null): boolean |
+| `DELAY_DIAGNOSTICS_REPORT_SURFACE` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#DELAY_DIAGNOSTICS_REPORT_SURFACE` | -- | const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report' |
 | `DelayFixTables` | file only | type | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#DelayFixTables` | -- | type DelayFixTables = NonNullable<Parameters<typeof delayDiagnosticsReportAfterEntry>[4]['fixTables']> |
 | `delayFixTablesKeeper` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#delayFixTablesKeeper` | -- | function delayFixTablesKeeper() |
 | `DelayFixTelling` | file only | type | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#DelayFixTelling` | -- | type DelayFixTelling = NonNullable<DelayFixTables['telling']> |
-| `jumpLandingOf` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#jumpLandingOf` | -- | function jumpLandingOf(cell: NonNullable<ScreenPart['searchJumpTarget']>) |
+| `reportBeforeJumpOf` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#reportBeforeJumpOf` | -- | function reportBeforeJumpOf(parts: ReportEntryParts) |
 | `ReportHeld` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#ReportHeld` | -- | interface ReportHeld |
 | `ReportOutlets` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#ReportOutlets` | -- | interface ReportOutlets |
 | `withoutDelayFixes` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#withoutDelayFixes` | -- | function withoutDelayFixes(window: DelayDiagnosticsReportWindow): DelayDiagnosticsReportWindow |
+| `AGENT_DOCUMENT_HANDED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#AGENT_DOCUMENT_HANDED` | -- | const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' } |
 | `answerOpenChoice` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#answerOpenChoice` | -- | function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenChoice, frame: FrameValues \| null): void |
 | `answerSettledFormat` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#answerSettledFormat` | -- | function answerSettledFormat(hands: DocumentFileFlowHands, format: ExportFormatId): boolean |
 | `askToOpenDroppedFile` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#askToOpenDroppedFile` | -- | function askToOpenDroppedFile(hands: DocumentFileFlowHands): void |
 | `CarriedFixBundle` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#CarriedFixBundle` | -- | type CarriedFixBundle = Extract<SessionEffect, { readonly type: 'issueDelayFixBundle' }>['fixBundle'] |
+| `DOCUMENT_FILE_WRITE_ENDED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#DOCUMENT_FILE_WRITE_ENDED` | -- | const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' } |
+| `DOCUMENT_OPEN_FAILED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#DOCUMENT_OPEN_FAILED` | -- | const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' } |
 | `documentAsOpened` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#documentAsOpened` | -- | function documentAsOpened(document: Document): Document |
 | `DocumentFileFlow` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#DocumentFileFlow` | -- | type DocumentFileFlow = ReturnType<typeof documentFileFlowOf> |
 | `DocumentFileFlowHands` | file only | type | `src/framework/single-html-shell/document-file-flow.ts#DocumentFileFlowHands` | -- | type DocumentFileFlowHands = Pick< |
 | `documentFileFlowOf` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#documentFileFlowOf` | -- | function documentFileFlowOf( hands: DocumentFileFlowHands, viewPlace: Pick<HeldViewPlace, 'documentToWrite'>, ) |
 | `EMBEDDED_DOCUMENT_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EMBEDDED_DOCUMENT_ELEMENT_ID` | -- | const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document' |
+| `EXPORT_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#EXPORT_CHOOSER_ROW` | -- | const EXPORT_CHOOSER_ROW = 'U-54' |
 | `FileSavedReading` | file only | interface | `src/framework/single-html-shell/document-file-flow.ts#FileSavedReading` | -- | interface FileSavedReading |
+| `GREATEST_KNOWN_SCHEMA_VERSION` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#GREATEST_KNOWN_SCHEMA_VERSION` | -- | const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.schemaVersion |
 | `NO_FILE_SAVED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#NO_FILE_SAVED` | -- | const NO_FILE_SAVED: FileSavedReading = { fileSavedAt: null, fileSavedByteLength: null } |
 | `OPEN_ROUTE_FROM_CHOOSER` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#OPEN_ROUTE_FROM_CHOOSER` | -- | const OPEN_ROUTE_FROM_CHOOSER: OpenRoute = 'chooser' |
 | `OPEN_ROUTE_FROM_DROP` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#OPEN_ROUTE_FROM_DROP` | -- | const OPEN_ROUTE_FROM_DROP: OpenRoute = 'drop' |
 | `OPEN_ROUTE_REOPEN` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#OPEN_ROUTE_REOPEN` | -- | const OPEN_ROUTE_REOPEN: OpenRoute = 'reopen' |
 | `openDocumentIntoHold` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#openDocumentIntoHold` | -- | async function openDocumentIntoHold( outer: DocumentFileFlowHands, flow: OpeningFlow, store: FileStore \| null, route: OpenRoute, handed: HandedImport \| null ... |
 | `pageBuildVersionUtc` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#pageBuildVersionUtc` | -- | function pageBuildVersionUtc(): string \| null |
+| `pngOrNotice` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#pngOrNotice` | -- | async function pngOrNotice(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array \| null> |
 | `readBuildVersionUtc` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#readBuildVersionUtc` | -- | function readBuildVersionUtc(): string \| null |
 | `STARTUP_TEMPLATE_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#STARTUP_TEMPLATE_ELEMENT_ID` | -- | const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId |
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OpeningFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked: (asked:... |
-| `WORKING_TIMES_UNLIKE_DAY_REASON` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#WORKING_TIMES_UNLIKE_DAY_REASON` | -- | const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89' |
+| `agentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#agentHolderOf` | -- | function agentHolderOf(holder: DocumentHolder, landed: () => void): DocumentHolder |
+| `changeAudienceOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#changeAudienceOf` | -- | function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: Parameters<typeof notifyChangeWatchers>[0]): ChangeAudience |
+| `DOCUMENT_EDIT_LANDED` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#DOCUMENT_EDIT_LANDED` | -- | const DOCUMENT_EDIT_LANDED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: false } |
+| `documentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#documentHolderOf` | -- | function documentHolderOf(first: Document, partsOf: () => FrameLoopParts, stampWatermark: () => void): DocumentHolder |
+| `EDITED_BY_SCREEN` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#EDITED_BY_SCREEN` | -- | const EDITED_BY_SCREEN = 'user' |
+| `HISTORY_LIMITS` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#HISTORY_LIMITS` | -- | const HISTORY_LIMITS: HistoryLimits = |
+| `historyStepsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#historyStepsOf` | -- | function historyStepsOf( replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome, ): NonNullable<AgentApiWiring['histo... |
+| `placeWithTop` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#placeWithTop` | -- | function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
+| `pruneChoiceTo` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#pruneChoiceTo` | -- | function pruneChoiceTo(hands: FrameLoopHands, remainingObjects: Selection, chosenTaskGroups = hands.readSession().selection.chosenTaskGroups): Selection |
+| `replaceHeldDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocument` | -- | function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall): boolean |
+| `replaceHeldDocumentAt` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocumentAt` | -- | function replaceHeldDocumentAt(parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp']): ReplaceOutcome |
+| `settingsLimitsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#settingsLimitsOf` | -- | function settingsLimitsOf(frame: FrameValues \| null): SettingsLimits |
+| `undoneStepCount` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#undoneStepCount` | -- | function undoneStepCount<TStep>(history: EditHistory<TStep>): number |
+| `writeDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeDocument` | -- | function writeDocument( parts: FrameLoopParts, commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit = false, |
+| `writeScrollPlace` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void |
+| `DrawnPicture` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#DrawnPicture` | -- | interface DrawnPicture |
+| `drawnPictureHoldOf` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#drawnPictureHoldOf` | -- | function drawnPictureHoldOf() |
+| `isSameLayoutInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameLayoutInputs` | -- | function isSameLayoutInputs(a: PictureInputs, b: PictureInputs): boolean |
+| `isSamePictureInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSamePictureInputs` | -- | function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean |
+| `isSameRecord` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameRecord` | -- | function isSameRecord( a: object, b: object, isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is, |
+| `isSameScreenRegions` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameScreenRegions` | -- | function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean |
+| `PictureInputs` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#PictureInputs` | -- | interface PictureInputs |
+| `exportScene` | file only | function | `src/framework/single-html-shell/export-scene.ts#exportScene` | -- | function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop \| null |
+| `ExportSceneWithCapStop` | file only | type | `src/framework/single-html-shell/export-scene.ts#ExportSceneWithCapStop` | -- | type ExportSceneWithCapStop = ExportScene & { readonly capStopTaskGroupId: string \| null } |
 | `askTimeShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askTimeShift` | -- | function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, minutes: number): void |
 | `askWholeScheduleShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askWholeScheduleShift` | -- | function askWholeScheduleShift( hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, newStartDay: string, ): void |
 | `baseChangeCommandsOf` | file only | function | `src/framework/single-html-shell/field-entry.ts#baseChangeCommandsOf` | -- | function baseChangeCommandsOf( draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandOf>[2] }, document: Document, )... |
+| `CHOICE_MOVED` | file only | const | `src/framework/single-html-shell/field-entry.ts#CHOICE_MOVED` | -- | const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' } |
 | `drainFieldEditNotices` | file only | function | `src/framework/single-html-shell/field-entry.ts#drainFieldEditNotices` | -- | function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues \| null): void |
+| `FIELD_FOCUS_WITHDRAWN` | file only | const | `src/framework/single-html-shell/field-entry.ts#FIELD_FOCUS_WITHDRAWN` | -- | const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' } |
 | `FIELD_ROW_OF_IN_PLACE_TARGET` | file only | const | `src/framework/single-html-shell/field-entry.ts#FIELD_ROW_OF_IN_PLACE_TARGET` | -- | const FIELD_ROW_OF_IN_PLACE_TARGET: Readonly<Record<InPlaceKind, string>> = |
 | `FieldEntryHands` | file only | type | `src/framework/single-html-shell/field-entry.ts#FieldEntryHands` | -- | type FieldEntryHands = Pick< |
 | `FieldFocusRetries` | file only | type | `src/framework/single-html-shell/field-entry.ts#FieldFocusRetries` | -- | type FieldFocusRetries = ReturnType<typeof fieldFocusRetriesOf> |
 | `fieldFocusRetriesOf` | file only | function | `src/framework/single-html-shell/field-entry.ts#fieldFocusRetriesOf` | -- | function fieldFocusRetriesOf(hands: FieldEntryHands) |
 | `isCreatedNameEndedIn` | file only | function | `src/framework/single-html-shell/field-entry.ts#isCreatedNameEndedIn` | -- | function isCreatedNameEndedIn(session: ScreenSession): boolean |
-| `isEditingFieldIn` | file only | function | `src/framework/single-html-shell/field-entry.ts#isEditingFieldIn` | -- | function isEditingFieldIn(session: ScreenSession): boolean |
 | `isFieldFocusWanted` | file only | function | `src/framework/single-html-shell/field-entry.ts#isFieldFocusWanted` | -- | function isFieldFocusWanted(hands: FieldEntryHands): boolean |
 | `issueCalendarCommand` | file only | function | `src/framework/single-html-shell/field-entry.ts#issueCalendarCommand` | -- | function issueCalendarCommand(hands: CalendarCommandHands, command: CalendarCommand, frame: FrameValues): void |
 | `isTimeShiftWrite` | file only | function | `src/framework/single-html-shell/field-entry.ts#isTimeShiftWrite` | -- | function isTimeShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean |
@@ -1318,88 +1399,101 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `noteChoiceMoved` | file only | function | `src/framework/single-html-shell/field-entry.ts#noteChoiceMoved` | -- | function noteChoiceMoved(hands: FieldEntryHands, frame: FrameValues \| null): void |
 | `spendFieldCommit` | file only | function | `src/framework/single-html-shell/field-entry.ts#spendFieldCommit` | -- | function spendFieldCommit(hands: FieldEntryHands, frame: FrameValues): boolean |
 | `tryWantedFieldBeforeInput` | file only | function | `src/framework/single-html-shell/field-entry.ts#tryWantedFieldBeforeInput` | -- | function tryWantedFieldBeforeInput( hands: FieldEntryHands, fieldFocusRetries: Pick<FieldFocusRetries, 'focusWantedField'>, input: HumanInput, ): void |
+| `ENTRY_REPEAT_TIME_ELAPSED` | file only | const | `src/framework/single-html-shell/frame-clock-wakes.ts#ENTRY_REPEAT_TIME_ELAPSED` | -- | const ENTRY_REPEAT_TIME_ELAPSED: SessionEvent = { type: 'entryRepeatTimeElapsed' } |
 | `FrameClockWakes` | file only | type | `src/framework/single-html-shell/frame-clock-wakes.ts#FrameClockWakes` | -- | type FrameClockWakes = ReturnType<typeof frameClockWakesOf> |
 | `FrameClockWakesHands` | file only | type | `src/framework/single-html-shell/frame-clock-wakes.ts#FrameClockWakesHands` | -- | type FrameClockWakesHands = Pick< |
 | `frameClockWakesOf` | file only | function | `src/framework/single-html-shell/frame-clock-wakes.ts#frameClockWakesOf` | -- | function frameClockWakesOf(hands: FrameClockWakesHands) |
 | `noticeTimersOf` | file only | function | `src/framework/single-html-shell/frame-clock-wakes.ts#noticeTimersOf` | -- | function noticeTimersOf(hands: Pick<FrameLoopHands, 'readEnvironment' \| 'sendToSession' \| 'ask'>) |
 | `repeatTimesOfHeldEntry` | file only | function | `src/framework/single-html-shell/frame-clock-wakes.ts#repeatTimesOfHeldEntry` | -- | function repeatTimesOfHeldEntry(): RepeatTimes |
-| `AGENT_DOCUMENT_HANDED` | file only | const | `src/framework/single-html-shell/frame-loop.ts#AGENT_DOCUMENT_HANDED` | -- | const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' } |
 | `AgentApiSeams` | file only | type | `src/framework/single-html-shell/frame-loop.ts#AgentApiSeams` | -- | type AgentApiSeams = Omit<AgentApiWiring, 'writerName' \| 'schemaVersion'> |
-| `CHOICE_MOVED` | file only | const | `src/framework/single-html-shell/frame-loop.ts#CHOICE_MOVED` | -- | const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' } |
-| `CONFIRMATION_MANNER` | file only | const | `src/framework/single-html-shell/frame-loop.ts#CONFIRMATION_MANNER` | -- | const CONFIRMATION_MANNER = 'NT-7' |
-| `ConfirmationQuestion` | file only | type | `src/framework/single-html-shell/frame-loop.ts#ConfirmationQuestion` | -- | type ConfirmationQuestion = FileFlowQuestion['question'] |
-| `discardQuestionOf` | file only | function | `src/framework/single-html-shell/frame-loop.ts#discardQuestionOf` | -- | function discardQuestionOf(discarded: Document): FileFlowQuestion |
-| `DOCUMENT_FILE_WRITE_ENDED` | file only | const | `src/framework/single-html-shell/frame-loop.ts#DOCUMENT_FILE_WRITE_ENDED` | -- | const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' } |
-| `DOCUMENT_OPEN_FAILED` | file only | const | `src/framework/single-html-shell/frame-loop.ts#DOCUMENT_OPEN_FAILED` | -- | const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' } |
-| `dualCursorFollowingIn` | file only | function | `src/framework/single-html-shell/frame-loop.ts#dualCursorFollowingIn` | -- | function dualCursorFollowingIn(session: ScreenSession): DualCursorSide \| null |
-| `EDITED_BY_SCREEN` | file only | const | `src/framework/single-html-shell/frame-loop.ts#EDITED_BY_SCREEN` | -- | const EDITED_BY_SCREEN = 'user' |
-| `ENTRY_REPEAT_TIME_ELAPSED` | file only | const | `src/framework/single-html-shell/frame-loop.ts#ENTRY_REPEAT_TIME_ELAPSED` | -- | const ENTRY_REPEAT_TIME_ELAPSED: SessionEvent = { type: 'entryRepeatTimeElapsed' } |
-| `EXPORT_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/frame-loop.ts#EXPORT_CHOOSER_ROW` | -- | const EXPORT_CHOOSER_ROW = 'U-54' |
-| `FIELD_FOCUS_WITHDRAWING_KEYS` | file only | const | `src/framework/single-html-shell/frame-loop.ts#FIELD_FOCUS_WITHDRAWING_KEYS` | -- | const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([ESCAPE_KEY, 'Tab']) |
-| `FIELD_FOCUS_WITHDRAWN` | file only | const | `src/framework/single-html-shell/frame-loop.ts#FIELD_FOCUS_WITHDRAWN` | -- | const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' } |
+| `AgentApiWiring` | file only | type | `src/framework/single-html-shell/frame-loop.ts#AgentApiWiring` | -- | type AgentApiWiring = Parameters<typeof installAgentApi>[0] |
+| `CONFIRMATION_MANNER` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#CONFIRMATION_MANNER` | -- | const CONFIRMATION_MANNER = 'NT-7' |
+| `ConfirmationQuestion` | file only | type | `src/framework/single-html-shell/outcome-notices-and-questions.ts#ConfirmationQuestion` | -- | type ConfirmationQuestion = FileFlowQuestion['question'] |
+| `discardQuestionOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#discardQuestionOf` | -- | function discardQuestionOf(discarded: Document): FileFlowQuestion |
+| `dualCursorFollowingIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#dualCursorFollowingIn` | -- | function dualCursorFollowingIn(session: ScreenSession): DualCursorSide \| null |
+| `FIELD_FOCUS_WITHDRAWING_KEYS` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#FIELD_FOCUS_WITHDRAWING_KEYS` | -- | const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab']) |
 | `FOCUS_ON_DOCUMENT_BODY` | file only | const | `src/framework/single-html-shell/interaction-record.ts#FOCUS_ON_DOCUMENT_BODY` | -- | const FOCUS_ON_DOCUMENT_BODY = 'body' |
 | `FrameEnvironment` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameEnvironment` | -- | interface FrameEnvironment |
 | `FrameLoop` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameLoop` | -- | interface FrameLoop |
 | `frameLoop` | file only | function | `src/framework/single-html-shell/frame-loop.ts#frameLoop` | -- | function frameLoop( surface: SvgSurface, first: Document, env: FrameEnvironment, screen?: ScreenWiring, files?: FileStore, showPointerShape?: ShowPointerShap... |
 | `FrameLoopHands` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameLoopHands` | -- | interface FrameLoopHands |
+| `FrameLoopParts` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameLoopParts` | -- | interface FrameLoopParts extends FrameLoopHands |
 | `FrameValues` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameValues` | -- | interface FrameValues |
 | `FullScreenHost` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FullScreenHost` | -- | interface FullScreenHost |
-| `GREATEST_KNOWN_SCHEMA_VERSION` | file only | const | `src/framework/single-html-shell/frame-loop.ts#GREATEST_KNOWN_SCHEMA_VERSION` | -- | const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.schemaVersion |
 | `HandedImport` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#HandedImport` | -- | interface HandedImport |
-| `HEIGHT_CEILING_REASON` | file only | const | `src/framework/single-html-shell/frame-loop.ts#HEIGHT_CEILING_REASON` | -- | const HEIGHT_CEILING_REASON: NoticeReason = 'RS-43' |
+| `HEIGHT_CEILING_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#HEIGHT_CEILING_REASON` | -- | const HEIGHT_CEILING_REASON: NoticeReason = 'RS-43' |
 | `HeldDocumentCall` | file only | type | `src/framework/single-html-shell/frame-loop.ts#HeldDocumentCall` | -- | type HeldDocumentCall = Extract<ReplacementCall, { readonly row: 'RD-6' }> |
-| `HISTORY_LIMITS` | file only | const | `src/framework/single-html-shell/frame-loop.ts#HISTORY_LIMITS` | -- | const HISTORY_LIMITS: HistoryLimits = |
-| `isQuestionAskedIn` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isQuestionAskedIn` | -- | function isQuestionAskedIn(session: ScreenSession): boolean |
-| `isSameEnvironment` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSameEnvironment` | -- | function isSameEnvironment(one: FrameEnvironment, other: FrameEnvironment): boolean |
-| `isSameRecord` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSameRecord` | -- | function isSameRecord( a: object, b: object, isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is, |
-| `isSameScreenRegions` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSameScreenRegions` | -- | function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean |
-| `isSizeSettled` | file only | function | `src/framework/single-html-shell/frame-loop.ts#isSizeSettled` | -- | function isSizeSettled(env: FrameEnvironment): boolean |
+| `isQuestionAskedIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isQuestionAskedIn` | -- | function isQuestionAskedIn(session: ScreenSession): boolean |
+| `isSameEnvironment` | file only | function | `src/framework/single-html-shell/frame-run.ts#isSameEnvironment` | -- | function isSameEnvironment(one: FrameEnvironment, other: FrameEnvironment): boolean |
+| `isSizeSettled` | file only | function | `src/framework/single-html-shell/frame-run.ts#isSizeSettled` | -- | function isSizeSettled(env: FrameEnvironment): boolean |
 | `MergeCandidateLine` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeCandidateLine` | -- | type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number] |
 | `MergeChoices` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeChoices` | -- | type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']> |
 | `MergeMapping` | file only | type | `src/framework/single-html-shell/frame-loop.ts#MergeMapping` | -- | type MergeMapping = NonNullable<MergeChoices['mapping']> |
 | `NOT_STORED_SCROLLBAR_SIZES` | file only | const | `src/framework/single-html-shell/frame-loop.ts#NOT_STORED_SCROLLBAR_SIZES` | -- | const NOT_STORED_SCROLLBAR_SIZES: |
-| `NOTHING_TO_DO_REASON` | file only | const | `src/framework/single-html-shell/frame-loop.ts#NOTHING_TO_DO_REASON` | -- | const NOTHING_TO_DO_REASON: NoticeReason = 'RS-27' |
-| `NOTICE_REASON_OF_RASTER_FAULT` | file only | const | `src/framework/single-html-shell/frame-loop.ts#NOTICE_REASON_OF_RASTER_FAULT` | -- | const NOTICE_REASON_OF_RASTER_FAULT: Readonly<Record<RasterFaultReason, NoticeReason>> = |
-| `noticeReasonOfRefusals` | file only | function | `src/framework/single-html-shell/frame-loop.ts#noticeReasonOfRefusals` | -- | function noticeReasonOfRefusals(refusals: readonly Refusal[]): NoticeReason |
-| `noWorkingWeekdayReason` | file only | function | `src/framework/single-html-shell/frame-loop.ts#noWorkingWeekdayReason` | -- | function noWorkingWeekdayReason(document: Document): StartupNoticeReason \| null |
-| `OPEN_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/frame-loop.ts#OPEN_CHOOSER_ROW` | -- | const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56' |
-| `openSurfaceNameIn` | file only | function | `src/framework/single-html-shell/frame-loop.ts#openSurfaceNameIn` | -- | function openSurfaceNameIn(session: ScreenSession): string \| null |
-| `paletteCornerInWindow` | file only | function | `src/framework/single-html-shell/frame-loop.ts#paletteCornerInWindow` | -- | function paletteCornerInWindow( corner: { readonly x: number; readonly y: number }, bandSize: { readonly width: number; readonly height: number }, windowSize... |
-| `panelShowingIn` | file only | function | `src/framework/single-html-shell/frame-loop.ts#panelShowingIn` | -- | function panelShowingIn(session: ScreenSession): PanelShowing |
+| `NOTHING_TO_DO_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTHING_TO_DO_REASON` | -- | const NOTHING_TO_DO_REASON: NoticeReason = 'RS-27' |
+| `NOTICE_REASON_OF_RASTER_FAULT` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_RASTER_FAULT` | -- | const NOTICE_REASON_OF_RASTER_FAULT: Readonly<Record<RasterFaultReason, NoticeReason>> = |
+| `noticeReasonOfRefusals` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#noticeReasonOfRefusals` | -- | function noticeReasonOfRefusals(refusals: readonly Refusal[]): NoticeReason |
+| `noWorkingWeekdayReason` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#noWorkingWeekdayReason` | -- | function noWorkingWeekdayReason(document: Document): StartupNoticeReason \| null |
+| `OPEN_CHOOSER_ROW` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#OPEN_CHOOSER_ROW` | -- | const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56' |
+| `openSurfaceNameIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#openSurfaceNameIn` | -- | function openSurfaceNameIn(session: ScreenSession): string \| null |
+| `panelShowingIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#panelShowingIn` | -- | function panelShowingIn(session: ScreenSession): PanelShowing |
 | `PointerFacing` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerFacing` | -- | type PointerFacing = 'start' \| 'end' |
 | `pointerImageOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerImageOf` | -- | function pointerImageOf( row: PointerRow, facing: PointerFacing = 'start', |
 | `PointerRow` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerRow` | -- | type PointerRow = \| 'PK-1' \| 'PK-3' \| 'PK-4' \| 'PK-5' \| 'PK-7' \| 'PK-8' \| 'PK-9' \| 'PK-10' \| 'PK-11' \| 'PK-12' \| 'PK-13' |
 | `pointerRowOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerRowOf` | -- | function pointerRowOf(hit: Grabbed \| null, isArmed: boolean): PointerRow \| null |
 | `PointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerShape` | -- | type PointerShape = \| 'default' \| 'copy' \| 'grabbing' \| 'grab' \| 'pointer' \| 'col-resize' \| 'move' \| 'ew-resize' \| 'ns-resize' \| 'nwse-resize' \| 'nesw-resize' |
-| `readInstantOfWrite` | file only | function | `src/framework/single-html-shell/frame-loop.ts#readInstantOfWrite` | -- | function readInstantOfWrite(): string |
-| `readLocalMoment` | file only | function | `src/framework/single-html-shell/frame-loop.ts#readLocalMoment` | -- | function readLocalMoment(): string |
-| `readMonotonicMs` | file only | function | `src/framework/single-html-shell/frame-loop.ts#readMonotonicMs` | -- | function readMonotonicMs(): number |
-| `readSystemStandardTimeZone` | file only | function | `src/framework/single-html-shell/frame-loop.ts#readSystemStandardTimeZone` | -- | function readSystemStandardTimeZone(): StandardTimeZoneKey |
-| `readToday` | file only | function | `src/framework/single-html-shell/frame-loop.ts#readToday` | -- | function readToday(): string |
 | `ScreenWiring` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#ScreenWiring` | -- | interface ScreenWiring |
-| `SEAM_ABSENT_REASON` | file only | const | `src/framework/single-html-shell/frame-loop.ts#SEAM_ABSENT_REASON` | -- | const SEAM_ABSENT_REASON: NoticeReason = 'RS-3' |
-| `selectedObjectsIn` | file only | function | `src/framework/single-html-shell/frame-loop.ts#selectedObjectsIn` | -- | function selectedObjectsIn(session: ScreenSession): Selection |
+| `SEAM_ABSENT_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#SEAM_ABSENT_REASON` | -- | const SEAM_ABSENT_REASON: NoticeReason = 'RS-3' |
+| `selectedObjectsIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#selectedObjectsIn` | -- | function selectedObjectsIn(session: ScreenSession): Selection |
 | `ShowPointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#ShowPointerShape` | -- | type ShowPointerShape = (shape: PointerShape \| null) => void |
-| `STACK_SAFETY_CAP_REASON` | file only | const | `src/framework/single-html-shell/frame-loop.ts#STACK_SAFETY_CAP_REASON` | -- | const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24' |
-| `standingNoticesIn` | file only | function | `src/framework/single-html-shell/frame-loop.ts#standingNoticesIn` | -- | function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] |
-| `startedDocumentOf` | file only | function | `src/framework/single-html-shell/frame-loop.ts#startedDocumentOf` | -- | function startedDocumentOf(emptyDocument: Document, created: string, scheduleDataTimeZone: string): Document |
+| `STACK_SAFETY_CAP_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#STACK_SAFETY_CAP_REASON` | -- | const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24' |
+| `standingNoticesIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#standingNoticesIn` | -- | function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] |
 | `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = Extract< |
 | `UnstoredZoom` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | interface UnstoredZoom |
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
-| `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/frame-loop.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
+| `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
+| `ask` | file only | function | `src/framework/single-html-shell/frame-run.ts#ask` | -- | function ask(parts: FrameLoopParts): void |
+| `beneathAndMarqueeOverlayShowerOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#beneathAndMarqueeOverlayShowerOf` | -- | function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneathSvg: string, overlaySvg: string) => string |
+| `environmentForRegionsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#environmentForRegionsOf` | -- | function environmentForRegionsOf(environment: FrameEnvironment, propertyPanelWidth: number, isScheduleFiltered: boolean): ScreenEnvironment |
+| `frameValuesHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#frameValuesHoldOf` | -- | function frameValuesHoldOf() |
+| `owedOnNextFrameHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#owedOnNextFrameHoldOf` | -- | function owedOnNextFrameHoldOf() |
+| `panelFaceChangeWidthResetHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#panelFaceChangeWidthResetHoldOf` | -- | function panelFaceChangeWidthResetHoldOf() |
+| `runFrame` | file only | function | `src/framework/single-html-shell/frame-run.ts#runFrame` | -- | function runFrame(parts: FrameLoopParts): void |
+| `screenViewReadingsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#screenViewReadingsOf` | -- | function screenViewReadingsOf( held: Document, regions: ScreenRegions, layout: ScheduleLayout, heldWhole: HeldWholes \| null, taken: ScreenViewReadingsTaken, ... |
+| `ScreenViewReadingsTaken` | file only | interface | `src/framework/single-html-shell/frame-run.ts#ScreenViewReadingsTaken` | -- | interface ScreenViewReadingsTaken extends Pick< ScreenViewReadings, 'pointer' \| 'pointerRestedMs' \| 'hintTargetDwellMs' \| 'iconUnderPointer' \| 'isPointerOnHe... |
+| `shownTooltipAndNoticesHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#shownTooltipAndNoticesHoldOf` | -- | function shownTooltipAndNoticesHoldOf() |
+| `toldStackSafetyCapStopHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#toldStackSafetyCapStopHoldOf` | -- | function toldStackSafetyCapStopHoldOf() |
+| `watermarkNameAndTimeHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#watermarkNameAndTimeHoldOf` | -- | function watermarkNameAndTimeHoldOf() |
+| `zoomEntranceEndsHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#zoomEntranceEndsHoldOf` | -- | function zoomEntranceEndsHoldOf() |
 | `HeldPressPreviewHands` | file only | type | `src/framework/single-html-shell/held-press-preview.ts#HeldPressPreviewHands` | -- | type HeldPressPreviewHands = Pick<FrameLoopHands, 'readSession' \| 'readHeld' \| 'readValues' \| 'settingsLimitsOf'> |
 | `heldPropertyPanelWidthOf` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#heldPropertyPanelWidthOf` | -- | function heldPropertyPanelWidthOf( press: PointerPress \| null, at: Point \| null, context: InputContext, ): number \| null |
 | `isLeavingTaskGroupArea` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#isLeavingTaskGroupArea` | -- | function isLeavingTaskGroupArea(propertyPanelWidth: number, regions: ScreenRegions): boolean |
 | `marqueeRect` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#marqueeRect` | -- | function marqueeRect( press: PointerPress \| null, at: Point \| null, ): ScreenRect \| null |
 | `previewOfHeldPress` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#previewOfHeldPress` | -- | function previewOfHeldPress( hands: HeldPressPreviewHands, press: PointerPress \| null, at: Point \| null, context: InputContext, frame: FrameValues, ): Docume... |
 | `tentativeDependencyOf` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#tentativeDependencyOf` | -- | function tentativeDependencyOf( hands: HeldPressPreviewHands, press: PointerPress \| null, at: Point \| null, document: Document, settings: DocumentSettings, l... |
+| `collectInputContext` | file only | function | `src/framework/single-html-shell/input-context-collection.ts#collectInputContext` | -- | function collectInputContext( parts: FrameLoopParts, frame: FrameValues, isNoticeStanding: boolean = standingNoticesIn(parts.readSession()).length > 0, |
+| `SEARCH_WORD_ROW` | file only | const | `src/framework/single-html-shell/input-context-collection.ts#SEARCH_WORD_ROW` | -- | const SEARCH_WORD_ROW = 'SV-2' |
+| `isBrowserDefaultStopped` | file only | function | `src/framework/single-html-shell/input-reception.ts#isBrowserDefaultStopped` | -- | function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput): boolean |
+| `receiveInput` | file only | function | `src/framework/single-html-shell/input-reception.ts#receiveInput` | -- | function receiveInput(parts: FrameLoopParts, input: HumanInput): void |
 | `InteractionRecorder` | file only | interface | `src/framework/single-html-shell/interaction-record.ts#InteractionRecorder` | -- | interface InteractionRecorder |
-| `interactionRecorderOf` | file only | function | `src/framework/single-html-shell/interaction-record.ts#interactionRecorderOf` | -- | function interactionRecorderOf(hands: InteractionRecordHands, raiseCopyRefused: () => void): InteractionRecorder |
-| `InteractionRecordHands` | file only | type | `src/framework/single-html-shell/interaction-record.ts#InteractionRecordHands` | -- | type InteractionRecordHands = Pick<FrameLoopHands, 'readSession' \| 'readEnvironment' \| 'screen' \| 'clipboard'> |
-| `isRecordingInteractionsIn` | file only | function | `src/framework/single-html-shell/interaction-record.ts#isRecordingInteractionsIn` | -- | function isRecordingInteractionsIn(session: ScreenSession): boolean |
+| `interactionRecorderOf` | file only | function | `src/framework/single-html-shell/interaction-record.ts#interactionRecorderOf` | -- | function interactionRecorderOf(hands: InteractionRecordHands): InteractionRecorder |
+| `InteractionRecordHands` | file only | type | `src/framework/single-html-shell/interaction-record.ts#InteractionRecordHands` | -- | type InteractionRecordHands = Pick<FrameLoopHands, 'readSession' \| 'readEnvironment' \| 'screen' \| 'clipboard' \| 'sendFromFlow'> |
 | `recordFrame` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordFrame` | -- | function recordFrame( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, svg: string, drawnLayout: ScheduleLayout, ): ... |
 | `recordHappening` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordHappening` | -- | function recordHappening( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, input: HumanInput, ): void |
 | `recordLine` | file only | function | `src/framework/single-html-shell/interaction-record.ts#recordLine` | -- | function recordLine( hands: InteractionRecordHands, recorder: Pick<InteractionRecorder, 'appendRecordedLine'>, what: string, detail: string, ): void |
+| `AGENT_OPEN_FILE_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#AGENT_OPEN_FILE_ASKED` | -- | const AGENT_OPEN_FILE_ASKED: SessionEvent = |
+| `BROWSER_STORAGE_REFUSED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#BROWSER_STORAGE_REFUSED_REASON` | -- | const BROWSER_STORAGE_REFUSED_REASON: NoticeReason = 'RS-92' |
+| `changeQuestionRaisedBy` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#changeQuestionRaisedBy` | -- | function changeQuestionRaisedBy( action: Extract<InputAction, { readonly kind: 'changeDocument' }>, document: Document, ): Extract<SessionEvent, { readonly t... |
+| `COPY_REFUSED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#COPY_REFUSED_REASON` | -- | const COPY_REFUSED_REASON: NoticeReason = 'RS-15' |
+| `GRS_RESET_ENTRY` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#GRS_RESET_ENTRY` | -- | const GRS_RESET_ENTRY: IconId = 'IC-139' |
+| `grsResetEntryPressedOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#grsResetEntryPressedOf` | -- | function grsResetEntryPressedOf(document: Document, session: ScreenSession): SessionEvent |
+| `NOTICE_REASON_OF_FILE_FAULT` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_FILE_FAULT` | -- | const NOTICE_REASON_OF_FILE_FAULT: Readonly< Record<DocumentFileFaultReason, NoticeReason \| null> > = |
+| `NOTICE_REASON_OF_SPENT_ENTRANCE` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_SPENT_ENTRANCE` | -- | const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly< Record<SpentEntranceSituation, NoticeReason> > = |
+| `PICTURE_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PICTURE_COPIED_REASON` | -- | const PICTURE_COPIED_REASON: NoticeReason = 'RS-68' |
+| `PROMPT_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PROMPT_COPIED_REASON` | -- | const PROMPT_COPIED_REASON: NoticeReason = 'RS-65' |
+| `reasonOfWriteRefusal` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#reasonOfWriteRefusal` | -- | function reasonOfWriteRefusal(refusal: PlanRefusal \| ReplacementRefusal): NoticeReason \| null |
+| `RECOUNTED_PERCENT_COMPLETE_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#RECOUNTED_PERCENT_COMPLETE_REASON` | -- | const RECOUNTED_PERCENT_COMPLETE_REASON: NoticeReason = 'RS-52' |
+| `WORKING_TIMES_UNLIKE_DAY_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#WORKING_TIMES_UNLIKE_DAY_REASON` | -- | const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89' |
 | `logAgentChangeTakenBack` | file only | function | `src/framework/single-html-shell/page-log.ts#logAgentChangeTakenBack` | -- | function logAgentChangeTakenBack(history: HeldDocument['history']): void |
 | `PageLogLevel` | file only | type | `src/framework/single-html-shell/page-log.ts#PageLogLevel` | -- | type PageLogLevel = 'error' \| 'warn' \| 'info' |
 | `writePageLog` | file only | function | `src/framework/single-html-shell/page-log.ts#writePageLog` | -- | function writePageLog(level: PageLogLevel, text: string, cause?: unknown): void |
@@ -1410,20 +1504,66 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `parentTaskHoldOf` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#parentTaskHoldOf` | -- | function parentTaskHoldOf() |
 | `ParentTaskReadings` | file only | type | `src/framework/single-html-shell/parent-task-hold.ts#ParentTaskReadings` | -- | type ParentTaskReadings = Pick<ScreenViewReadings, 'isDelayDiagnosticsShown' \| 'isParentTaskLinksShown'> & |
 | `selectionOfParentChoice` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#selectionOfParentChoice` | -- | function selectionOfParentChoice(mixed: Selection, answer: string): Selection |
+| `collectPress` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#collectPress` | -- | function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: PointerInput, frame: FrameValues, on: ScreenPart \| null): PointerPress |
+| `heldWholeOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#heldWholeOf` | -- | function heldWholeOf(press: PointerPress \| null): HeldWholes \| null |
+| `HeldWholes` | file only | interface | `src/framework/single-html-shell/pointer-press-hold.ts#HeldWholes` | -- | interface HeldWholes |
+| `POINTER_RELEASED` | file only | const | `src/framework/single-html-shell/pointer-press-hold.ts#POINTER_RELEASED` | -- | const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' } |
+| `PointerPressHold` | file only | type | `src/framework/single-html-shell/pointer-press-hold.ts#PointerPressHold` | -- | type PointerPressHold = ReturnType<typeof pointerPressHoldOf> |
+| `pointerPressHoldOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#pointerPressHoldOf` | -- | function pointerPressHoldOf() |
+| `PRESS_INTERRUPTED` | file only | const | `src/framework/single-html-shell/pointer-press-hold.ts#PRESS_INTERRUPTED` | -- | const PRESS_INTERRUPTED: SessionEvent = { type: 'pressInterrupted' } |
+| `pressedOnOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#pressedOnOf` | -- | function pressedOnOf(on: ScreenPart \| null, hit: Hit \| null): PressedOn \| null |
 | `Grabbed` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#Grabbed` | -- | type Grabbed = NonNullable<ReturnType<typeof itemAtPointer>> |
 | `GrabbedArea` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#GrabbedArea` | -- | type GrabbedArea = Grabbed['grab'] |
 | `PointerShapeHands` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerShapeHands` | -- | type PointerShapeHands = Pick<FrameLoopHands, 'readPressed' \| 'readSession'> |
 | `PressedPointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PressedPointerShape` | -- | type PressedPointerShape = ReturnType<typeof pressedPointerShapeOf> |
 | `pressedPointerShapeOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pressedPointerShapeOf` | -- | function pressedPointerShapeOf(hands: PointerShapeHands) |
+| `windowGrabPointerOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#windowGrabPointerOf` | -- | function windowGrabPointerOf(on: ScreenPart \| null): PointerShape \| null |
 | `answerTableWindowEntry` | file only | function | `src/framework/single-html-shell/resource-list-window.ts#answerTableWindowEntry` | -- | function answerTableWindowEntry( pressed: TableWindowEntryPressed, windows: HeldResourceList, shownTasks: Pick<ShownTasksHold, 'turnOffEveryFilter' \| 'views'... |
-| `RESOURCE_LIST_SURFACE` | file only | const | `src/framework/single-html-shell/resource-list-window.ts#RESOURCE_LIST_SURFACE` | -- | const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49'] |
 | `ResourceListWindow` | file only | type | `src/framework/single-html-shell/resource-list-window.ts#ResourceListWindow` | -- | type ResourceListWindow = TableWindowState |
 | `scheduleFilterLetGoOf` | file only | function | `src/framework/single-html-shell/resource-list-window.ts#scheduleFilterLetGoOf` | -- | function scheduleFilterLetGoOf(view: TableView): TableView \| null |
 | `tableWindowReopened` | file only | function | `src/framework/single-html-shell/resource-list-window.ts#tableWindowReopened` | -- | function tableWindowReopened<W extends TableWindowState>(held: W \| null, closed: W \| null, opened: W): W |
+| `DIFFERENCE_REVIEW_ROW` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#DIFFERENCE_REVIEW_ROW` | -- | const DIFFERENCE_REVIEW_ROW: FileFlowSurfaceName = 'U-61' |
+| `fieldFocusWantedIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#fieldFocusWantedIn` | -- | function fieldFocusWantedIn(session: ScreenSession): string \| null |
+| `fileOperationKindIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#fileOperationKindIn` | -- | function fileOperationKindIn(session: ScreenSession): FileOperationState['kind'] |
+| `importReportLinesIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#importReportLinesIn` | -- | function importReportLinesIn(session: ScreenSession) |
+| `isAgentApiEnabledIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isAgentApiEnabledIn` | -- | function isAgentApiEnabledIn(session: ScreenSession): boolean |
+| `isAnySurfaceStanding` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isAnySurfaceStanding` | -- | function isAnySurfaceStanding(session: ScreenSession): boolean |
+| `isChangingDocumentIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isChangingDocumentIn` | -- | function isChangingDocumentIn(session: ScreenSession): boolean |
+| `isDeliveringNoticesIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isDeliveringNoticesIn` | -- | function isDeliveringNoticesIn(session: ScreenSession): boolean |
+| `isEditingFieldIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isEditingFieldIn` | -- | function isEditingFieldIn(session: ScreenSession): boolean |
+| `isFlowSurface` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isFlowSurface` | -- | function isFlowSurface(surfaceName: string): surfaceName is FileFlowSurfaceName |
+| `isRecordingInteractionsIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isRecordingInteractionsIn` | -- | function isRecordingInteractionsIn(session: ScreenSession): boolean |
+| `landedLinkIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#landedLinkIn` | -- | function landedLinkIn(session: ScreenSession): Parameters<typeof pointerWalkOf>[2] |
+| `mergeReviewIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#mergeReviewIn` | -- | function mergeReviewIn(session: ScreenSession): Pick<ScreenViewReadingsTaken, 'mergeCandidates' \| 'unreadColumns'> |
+| `NO_OBJECTS_SELECTED` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#NO_OBJECTS_SELECTED` | -- | const NO_OBJECTS_SELECTED: Selection = emptySelection() |
+| `PROPERTIES_PANEL_SURFACE` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#PROPERTIES_PANEL_SURFACE` | -- | const PROPERTIES_PANEL_SURFACE = 'Properties Panel' |
+| `questionIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#questionIn` | -- | function questionIn(session: ScreenSession): FileFlowQuestion \| null |
+| `raisedNoticesOf` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#raisedNoticesOf` | -- | function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[] |
+| `RESOURCE_LIST_SURFACE` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#RESOURCE_LIST_SURFACE` | -- | const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49'] |
+| `SEARCH_PANEL_SURFACE` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#SEARCH_PANEL_SURFACE` | -- | const SEARCH_PANEL_SURFACE = 'Search Window' |
+| `actionWithJumpViews` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#actionWithJumpViews` | -- | function actionWithJumpViews( translated: ReturnType<typeof commandFromInput>, jumpViewWrites: (taskUid: number) => readonly DocumentCommand[], ): InputActio... |
+| `jumpToSearchHit` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#jumpToSearchHit` | -- | function jumpToSearchHit(hands: FrameLoopHands, cell: SearchJumpCell \| null, frame: FrameValues, report: ReportBeforeJump): void |
+| `landingAgentHolder` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#landingAgentHolder` | -- | function landingAgentHolder( holder: AgentApiWiring['shownTasks'], oweLanding: JumpLandingHold['owe'], readFrame: () => FrameValues \| null, ): AgentApiWiring... |
+| `owedJumpHolder` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#owedJumpHolder` | -- | function owedJumpHolder(ask: () => void): JumpLandingHold |
+| `searchJumpOnRelease` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#searchJumpOnRelease` | -- | function searchJumpOnRelease(input: HumanInput, press: PointerPress \| null, on: ScreenPart \| null): SearchJumpCell \| null |
 | `EffectRunner` | file only | type | `src/framework/single-html-shell/session-effects.ts#EffectRunner` | -- | type EffectRunner<E> = (effect: E, frame: FrameValues \| null) => void |
 | `EffectRunners` | file only | type | `src/framework/single-html-shell/session-effects.ts#EffectRunners` | -- | type EffectRunners<E extends { readonly type: string }> = |
+| `effectRunnersOf` | file only | function | `src/framework/single-html-shell/session-effects.ts#effectRunnersOf` | -- | function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<SessionEffect> |
 | `runSessionEffects` | file only | function | `src/framework/single-html-shell/session-effects.ts#runSessionEffects` | -- | function runSessionEffects( effects: readonly SessionEffect[], runners: EffectRunners<SessionEffect>, frame: FrameValues \| null, ): void |
+| `ScreenEffectHands` | file only | interface | `src/framework/single-html-shell/session-effects.ts#ScreenEffectHands` | -- | interface ScreenEffectHands |
+| `screenEffectHandsOf` | file only | function | `src/framework/single-html-shell/session-effects.ts#screenEffectHandsOf` | -- | function screenEffectHandsOf( parts: FrameLoopParts, entry: Pick<ScreenEffectHands, 'askBrowserForFullScreen' \| 'storeAgentApiEnabling' \| 'startScaleMessageT... |
 | `unwiredEffect` | file only | function | `src/framework/single-html-shell/session-effects.ts#unwiredEffect` | -- | function unwiredEffect(effect: { readonly type: string }): never |
+| `answerSettledEntry` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#answerSettledEntry` | -- | function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface: string \| null, frame: FrameValues, filterColumn: string \| null, listed: readonly s... |
+| `answerSettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#answerSettledOnRelease` | -- | function answerSettledOnRelease(input: HumanInput, context: InputContext): string \| null |
+| `CLOSE_SURFACE_ENTRY` | file only | const | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#CLOSE_SURFACE_ENTRY` | -- | const CLOSE_SURFACE_ENTRY: IconId = 'IC-52' |
+| `entrySettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#entrySettledOnRelease` | -- | function entrySettledOnRelease(input: HumanInput, context: InputContext): IconId \| null |
+| `filterColumnOf` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#filterColumnOf` | -- | function filterColumnOf(input: HumanInput, context: InputContext): string \| null |
+| `filterListedOf` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#filterListedOf` | -- | function filterListedOf(input: HumanInput, context: InputContext): readonly string[] \| null |
+| `formatSettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#formatSettledOnRelease` | -- | function formatSettledOnRelease( input: HumanInput, context: InputContext, ): ExportFormatId \| null |
+| `HOLIDAY_SETTINGS_WINDOW_CLOSED` | file only | const | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#HOLIDAY_SETTINGS_WINDOW_CLOSED` | -- | const HOLIDAY_SETTINGS_WINDOW_CLOSED: ScreenValuesEvent = { type: 'holidaySettingsWindowClosed' } |
+| `PANEL_CLOSE_ASKED` | file only | const | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#PANEL_CLOSE_ASKED` | -- | const PANEL_CLOSE_ASKED: ScreenValuesEvent = { type: 'surfaceCloseAsked', target: 'panel' } |
+| `SEARCH_FILTER_ENTRY` | file only | const | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#SEARCH_FILTER_ENTRY` | -- | const SEARCH_FILTER_ENTRY: IconId = 'IC-122' |
+| `surfaceSettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#surfaceSettledOnRelease` | -- | function surfaceSettledOnRelease(input: HumanInput, context: InputContext): string \| null |
 | `drawnTaskUidsOf` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#drawnTaskUidsOf` | -- | function drawnTaskUidsOf( schedule: Schedule, search: TableVisibility, report: TableVisibility, reportTaskUids: ReadonlySet<number> \| null, resourceList: Tab... |
 | `HeldTableWindows` | file only | interface | `src/framework/single-html-shell/shown-tasks-hold.ts#HeldTableWindows` | -- | interface HeldTableWindows |
 | `isFilteredByChecks` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#isFilteredByChecks` | -- | function isFilteredByChecks(window: TableVisibility): boolean |
@@ -1433,6 +1573,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TableViewsHeld` | file only | type | `src/framework/single-html-shell/shown-tasks-hold.ts#TableViewsHeld` | -- | type TableViewsHeld = { readonly [T in VisibilityTable]: TableView } |
 | `TaskGroupBandCeilingCache` | file only | type | `src/framework/single-html-shell/task-group-band-ceiling-cache.ts#TaskGroupBandCeilingCache` | -- | type TaskGroupBandCeilingCache = ReturnType<typeof taskGroupBandCeilingCacheOf> |
 | `taskGroupBandCeilingCacheOf` | file only | function | `src/framework/single-html-shell/task-group-band-ceiling-cache.ts#taskGroupBandCeilingCacheOf` | -- | function taskGroupBandCeilingCacheOf() |
+| `taskGroupGrabCarryOf` | file only | function | `src/framework/single-html-shell/task-group-grab-scroll.ts#taskGroupGrabCarryOf` | -- | function taskGroupGrabCarryOf(hands: FrameLoopHands) |
+| `heldWindowsOf` | file only | function | `src/framework/single-html-shell/tool-windows-hold.ts#heldWindowsOf` | -- | function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views' \| 'letScheduleFilterGo'>) |
+| `TABLE_WINDOW_OF_SURFACE` | file only | const | `src/framework/single-html-shell/tool-windows-hold.ts#TABLE_WINDOW_OF_SURFACE` | -- | const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow \| undefined } = |
+| `WindowGrab` | file only | type | `src/framework/single-html-shell/tool-windows-hold.ts#WindowGrab` | -- | type WindowGrab = NonNullable<ScreenPart['windowGrab']> |
+| `answersAtPointerOf` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#answersAtPointerOf` | -- | function answersAtPointerOf( parts: Pick<FrameLoopParts, 'readSession' \| 'underPointer'>, frame: FrameValues, x: number, y: number, on: ScreenPart \| null, ):... |
+| `HintHolder` | file only | type | `src/framework/single-html-shell/under-pointer-hold.ts#HintHolder` | -- | type HintHolder = NonNullable<ScreenViewReadings['hintHolderUnderPointer']> |
+| `isSameGrab` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#isSameGrab` | -- | function isSameGrab(a: Grabbed \| null, b: Grabbed \| null): boolean |
+| `isSameScreenPart` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#isSameScreenPart` | -- | function isSameScreenPart(a: ScreenPart \| null, b: ScreenPart \| null): boolean |
+| `itemKeyOf` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#itemKeyOf` | -- | function itemKeyOf(item: Hit['item']): string |
+| `noteHintTarget` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#noteHintTarget` | -- | function noteHintTarget(parts: Pick<FrameLoopParts, 'underPointer' \| 'beginHintTargetDwell' \| 'sendToSession'>, frame: FrameValues): void |
+| `UnderPointerHold` | file only | type | `src/framework/single-html-shell/under-pointer-hold.ts#UnderPointerHold` | -- | type UnderPointerHold = ReturnType<typeof underPointerHoldOf> |
+| `underPointerHoldOf` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#underPointerHoldOf` | -- | function underPointerHoldOf() |
 | `firstRowIdOf` | file only | function | `src/framework/single-html-shell/view-place.ts#firstRowIdOf` | -- | function firstRowIdOf(held: Document): string \| null |
 | `HeldViewPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#HeldViewPlace` | -- | type HeldViewPlace = ReturnType<typeof heldViewPlaceOf> |
 | `heldViewPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#heldViewPlaceOf` | -- | function heldViewPlaceOf( hands: ViewPlaceHands, isStartedFromTemplate: boolean \| undefined, ) |
@@ -1440,6 +1592,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `scrollPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#scrollPlaceOf` | -- | function scrollPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): ScrollPlace \| null |
 | `ViewPlaceHands` | file only | type | `src/framework/single-html-shell/view-place.ts#ViewPlaceHands` | -- | type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'> |
 | `withShownDepth` | file only | function | `src/framework/single-html-shell/view-place.ts#withShownDepth` | -- | function withShownDepth(document: Document, depth: number \| null): Document |
+| `zoomStepAndBounds` | file only | function | `src/framework/single-html-shell/view-place.ts#zoomStepAndBounds` | -- | function zoomStepAndBounds(): Pick<InputContext, 'zoomStep' \| 'zoomMin' \| 'zoomMax'> |
 | `answerWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#answerWatermarkUnlock` | -- | function answerWatermarkUnlock(hands: WatermarkUnlockHands, isProceeding: boolean): boolean |
 | `matchWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#matchWatermarkUnlock` | -- | async function matchWatermarkUnlock(hands: WatermarkUnlockHands, answer: string): Promise<void> |
 | `WatermarkUnlockHands` | file only | type | `src/framework/single-html-shell/watermark-unlock.ts#WatermarkUnlockHands` | -- | type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' \| 'readValues' \| 'sendToSession' \| 'ask'> |
@@ -1603,7 +1756,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dismissKeyOf` | entry | function | `src/adapter/screen-renderer/notices.ts#dismissKeyOf` | PI-37 | 表 T-037 の `NT-8` で人が消した告げを名指す鍵 |
 | `DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | PI-37 | 表示するタイムゾーンの 4 つの選ぶ欄（表 T-369 の `FO-15`）の値が、どの欄かを運ぶ区切り |
 | `DisplayLanguage` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#DisplayLanguage` | -- | type DisplayLanguage = 'ja' \| 'en' |
-| `displayLanguageOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#displayLanguageOf` | -- | function displayLanguageOf(session: ScreenSession): DisplayLanguage |
+| `displayLanguageOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#displayLanguageOf` | PI-37 | 画面の言語（`S-99`、`screenLanguage`）を答える。 |
 | `drawnTaskGroupBoxesOf` | entry | function | `src/adapter/screen-renderer/task-group-panel.ts#drawnTaskGroupBoxesOf` | PI-37 | 描いたタスクグループごとの `Task Group Panel` のタスクグループ見出しの矩形を、配置と各部の矩形から測る（`SC-1`・`FR-098`）。 |
 | `DropCue` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DropCue` | -- | interface DropCue |
 | `DualCursorReadout` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DualCursorReadout` | -- | interface DualCursorReadout |
@@ -1774,6 +1927,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `downloadPageAddress` | file only | function | `src/adapter/screen-renderer/notices.ts#downloadPageAddress` | -- | function downloadPageAddress(): string |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notices.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string): LinkedWords \| null |
 | `noticesFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#noticesFromSession` | -- | function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] |
+| `questionCell` | file only | function | `src/adapter/screen-renderer/notices.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
 | `reasonNextStepLink` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonNextStepLink` | -- | function reasonNextStepLink(reason: string, language: DisplayLanguage): LinkedWords \| null |
 | `reasonSurfaceWords` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonSurfaceWords` | -- | function reasonSurfaceWords( reason: string, language: DisplayLanguage, ): { readonly text: string; readonly nextStep: string; readonly dismissText: string } |
 | `shownDateTimeOf` | file only | function | `src/adapter/screen-renderer/notices.ts#shownDateTimeOf` | -- | function shownDateTimeOf(stored: string): string |
@@ -1974,7 +2128,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `paletteColumnsOf` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsOf` | -- | function paletteColumnsOf(entranceCount: number, perRowCap: number): number |
 | `paletteColumnsStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsStyle` | -- | function paletteColumnsStyle(entranceCount: number): string |
 | `paletteElement` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteElement` | -- | function paletteElement( host: Document, palette: CommandPalette, anchors: Map<string, HTMLElement>, ): HTMLElement |
-| `paletteGroupRuleStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteGroupRuleStyle` | -- | function paletteGroupRuleStyle(): string |
+| `paletteGroupRuleStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteGroupRuleStyle` | -- | function paletteGroupRuleStyle(clearancePx: number = NOT_STORED_PALETTE_GROUP_RULE_SIZES['S-143'][1]): string |
 | `CONTROL_KEYS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_KEYS` | -- | const CONTROL_KEYS = new WeakMap<object, { row: string; key: PropertyFieldKey }>() |
 | `CONTROL_PICKS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_PICKS` | -- | const CONTROL_PICKS = new WeakMap<Element, NonNullable<FieldCommit['pick']>>() |
 | `fieldEditingOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldEditingOf` | -- | function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) |
@@ -1987,6 +2141,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `holidaySettingsWindowPainter` | file only | function | `src/framework/dom-screen-surface/holiday-settings-drawing.ts#holidaySettingsWindowPainter` | -- | function holidaySettingsWindowPainter(host: Document, layer: HTMLElement, fields: HeldSurfaceField) |
 | `confirmationAnswerElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#confirmationAnswerElement` | -- | function confirmationAnswerElement( host: Document, answer: Confirmation['answers'][number], ): HTMLElement |
 | `confirmationElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#confirmationElement` | -- | function confirmationElement(host: Document, confirmation: Confirmation): HTMLElement |
+| `dismissButtonElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#dismissButtonElement` | -- | function dismissButtonElement(host: Document, text: string, keyAttribute: string, key: string): HTMLElement |
 | `keepFromInput` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#keepFromInput` | -- | function keepFromInput(element: HTMLElement): void |
 | `LINK_RELATION` | file only | const | `src/framework/dom-screen-surface/notices-drawing.ts#LINK_RELATION` | -- | const LINK_RELATION = 'noopener noreferrer' |
 | `LINK_TARGET` | file only | const | `src/framework/dom-screen-surface/notices-drawing.ts#LINK_TARGET` | -- | const LINK_TARGET = '_blank' |
@@ -2011,7 +2166,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `columnWidthPx` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#columnWidthPx` | -- | function columnWidthPx(column: SearchColumnView, sizing: ColumnSizing): number |
 | `DrawnRow` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnRow` | -- | interface DrawnRow |
 | `DrawnTable` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnTable` | -- | type DrawnTable = Pick<TableWindowView, 'columns' \| 'rows' \| 'jumpAt' \| 'glyphAt' \| 'showAt' \| 'showHeading' \| 'chosenAt' \| 'fixTable'> |
-| `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterChangeWatch` | -- | function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly read: () => readonly SearchFilterChange[] } |
+| `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterChangeWatch` | -- | function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly takeFilterChanges: () => readonly SearchFilterCha... |
 | `focusSearchWordIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#focusSearchWordIn` | -- | function focusSearchWordIn(panel: HTMLElement): boolean |
 | `measuredWidthFloor` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#measuredWidthFloor` | -- | function measuredWidthFloor(fontPx: number): number |
 | `pinFixedColumns` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#pinFixedColumns` | -- | function pinFixedColumns(tableBox: Element): void |
@@ -2033,7 +2188,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `tableKeyOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableKeyOf` | -- | function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string |
 | `TableWindowIdentity` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowIdentity` | -- | interface TableWindowIdentity |
 | `TableWindowView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowView` | -- | type TableWindowView = Omit<SearchPanelView, 'table' \| 'rows'> & |
-| `typedWordWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#typedWordWatch` | -- | function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly read: () => string \| null } |
+| `typedWordWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#typedWordWatch` | -- | function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly takeTypedWord: () => string \| null } |
 | `unmeasuredSizing` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#unmeasuredSizing` | -- | function unmeasuredSizing(fontPx: number): ColumnSizing |
 | `windowStyle` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#windowStyle` | -- | function windowStyle(): string |
 | `wordFieldElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#wordFieldElement` | -- | function wordFieldElement(host: Document, word: string, fontPx: number): HTMLElement |
@@ -2085,6 +2240,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `calendarDraftRefusalsOf` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#calendarDraftRefusalsOf` | PI-39 | 下書きの断りの全部 —— 表 T-344 の `WC-10`。 |
 | `canAddRange` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#canAddRange` | PI-39 | 時間帯の行を足せるか —— `IC-163`、`WC-8` |
 | `canDeleteRange` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#canDeleteRange` | PI-39 | 時間帯の行を消せるか —— `IC-164`、`WC-8` |
+| `CreatedSubject` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#CreatedSubject` | PI-39 | 型。 |
 | `draftClockMinuteOf` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#draftClockMinuteOf` | -- | function draftClockMinuteOf(text: string, side: CalendarDraftRangeSide): number \| null |
 | `emptyScreenSession` | entry | const | `src/use-case/advance-screen-session/advance-screen-session.ts#emptyScreenSession` | PI-39 | 初期の状態。 |
 | `emptySearchPanelSession` | entry | const | `src/use-case/advance-screen-session/screen-values.ts#emptySearchPanelSession` | PI-39 | `SearchPanelSession` の初期の値 —— `_assets/tbl-settings.md` の 表 T-206 の `S-419` ・ `S-420` ・ `S-429` の既定 |
@@ -2141,10 +2297,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentApiValues` | file only | interface | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValues` | -- | interface AgentApiValues |
 | `AgentApiValuesAxes` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesAxes` | -- | type AgentApiValuesAxes = Omit<AgentApiValues, never> |
 | `AgentApiValuesEffect` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEffect` | -- | type AgentApiValuesEffect = \| { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice'> } \| { readonly type: 'raiseNotice'; readonly reason: 'RS-20' ... |
-| `AgentApiValuesEffectName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEffectName` | -- | type AgentApiValuesEffectName = \| 'storeAgentApiEnabling' \| 'raiseNotice' export type AgentApiValuesGuardName = \| 'isRememberedEnabled' const AGENT_API_VALUE... |
+| `AgentApiValuesEffectName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEffectName` | -- | type AgentApiValuesEffectName = \| 'storeAgentApiEnabling' \| 'raiseNotice' export type AgentApiValuesGuardName = \| 'isRememberedEnabled' const agentApiEnablin... |
 | `AgentApiValuesEvent` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEvent` | -- | type AgentApiValuesEvent = \| { readonly type: 'agentApiEntryPressed' } \| { readonly type: 'rememberedEnablingLoaded'; readonly isRememberedEnabled: AgentApiV... |
 | `AgentApiValuesEventCarried` | file only | interface | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEventCarried` | -- | interface AgentApiValuesEventCarried |
-| `AgentApiValuesGuardName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesGuardName` | -- | type AgentApiValuesGuardName = \| 'isRememberedEnabled' const AGENT_API_VALUES_INITIAL_AXES: AgentApiValuesAxes = |
+| `AgentApiValuesGuardName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesGuardName` | -- | type AgentApiValuesGuardName = \| 'isRememberedEnabled' const agentApiEnablingStateMachine: { readonly initial: AgentApiEnablingState } = |
 | `AgentApiValuesKey` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesKey` | -- | type AgentApiValuesKey = \| 'agentApi' \| 'agentApiEnablingStateMachine.disabled' \| 'agentApiEnablingStateMachine.enabled' export type AgentApiEnablingState = ... |
 | `emptyAgentApiValues` | file only | const | `src/use-case/advance-screen-session/agent-api-values.ts#emptyAgentApiValues` | -- | const emptyAgentApiValues: AgentApiValues = { ...AGENT_API_VALUES_INITIAL_AXES } |
 | `stepAgentApiValues` | file only | function | `src/use-case/advance-screen-session/agent-api-values.ts#stepAgentApiValues` | -- | function stepAgentApiValues(values: AgentApiValues, event: AgentApiValuesEvent): AgentApiStep |
@@ -2161,13 +2317,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `FieldEntryValuesEffectName` | file only | type | `src/use-case/advance-screen-session/field-entry-values.ts#FieldEntryValuesEffectName` | -- | type FieldEntryValuesEffectName = \| 'bringCreatedTaskGroupIntoSight' export type FieldEntryValuesGuardName = \| 'isCreatedTask' \| 'isEditedField' \| 'isNameFie... |
 | `FieldEntryValuesEvent` | file only | type | `src/use-case/advance-screen-session/field-entry-values.ts#FieldEntryValuesEvent` | -- | type FieldEntryValuesEvent = \| { readonly type: 'fieldFocusAsked'; readonly fieldRow: FieldEntryValuesEventCarried['fieldRow'] } \| { readonly type: 'creation... |
 | `FieldEntryValuesEventCarried` | file only | interface | `src/use-case/advance-screen-session/field-entry-values.ts#FieldEntryValuesEventCarried` | -- | interface FieldEntryValuesEventCarried |
-| `FieldEntryValuesGuardName` | file only | type | `src/use-case/advance-screen-session/field-entry-values.ts#FieldEntryValuesGuardName` | -- | type FieldEntryValuesGuardName = \| 'isCreatedTask' \| 'isEditedField' \| 'isNameField' const FIELD_ENTRY_VALUES_INITIAL_AXES: FieldEntryValuesAxes = |
+| `FieldEntryValuesGuardName` | file only | type | `src/use-case/advance-screen-session/field-entry-values.ts#FieldEntryValuesGuardName` | -- | type FieldEntryValuesGuardName = \| 'isCreatedTask' \| 'isEditedField' \| 'isNameField' const createdTaskNamingStateMachine: { readonly initial: CreatedTaskNami... |
 | `FieldEntryValuesKey` | file only | type | `src/use-case/advance-screen-session/field-entry-values.ts#FieldEntryValuesKey` | -- | type FieldEntryValuesKey = \| 'fieldEntry' \| 'createdTaskNamingStateMachine.idle' \| 'createdTaskNamingStateMachine.namingCreatedTask' \| 'createdTaskNamingStat... |
 | `FieldEntryValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/field-entry-values.ts#FieldEntryValuesStateCarried` | -- | interface FieldEntryValuesStateCarried |
 | `stepFieldEntryValues` | file only | function | `src/use-case/advance-screen-session/field-entry-values.ts#stepFieldEntryValues` | -- | function stepFieldEntryValues(values: FieldEntryValues, event: FieldEntryValuesEvent): FieldEntryStep |
 | `ConfirmationState` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#ConfirmationState` | -- | type ConfirmationState = \| { readonly kind: 'notAsked' } \| { readonly kind: 'questionAsked'; readonly question: FileFlowValuesStateCarried['question']; reado... |
 | `emptyFileFlowValues` | file only | const | `src/use-case/advance-screen-session/file-flow-values.ts#emptyFileFlowValues` | -- | const emptyFileFlowValues: FileFlowValues = |
-| `FileFlowCreatedSubject` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowCreatedSubject` | -- | type FileFlowCreatedSubject = \| { readonly kind: 'task'; readonly uid: number } \| { readonly kind: 'taskGroup'; readonly taskGroupId: string } \| { readonly k... |
 | `FileFlowFixBundle` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowFixBundle` | -- | type FileFlowFixBundle = readonly { readonly fixRow: string }[] |
 | `FileFlowIncomingFile` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowIncomingFile` | -- | interface FileFlowIncomingFile |
 | `FileFlowMergeCandidate` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowMergeCandidate` | -- | interface FileFlowMergeCandidate |
@@ -2203,9 +2358,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `InteractionRecordingState` | file only | type | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordingState` | -- | type InteractionRecordingState = \| { readonly kind: 'notRecording' } \| { readonly kind: 'recordingInteractions' } export interface InteractionRecordValues |
 | `InteractionRecordValues` | file only | interface | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordValues` | -- | interface InteractionRecordValues |
 | `InteractionRecordValuesAxes` | file only | type | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordValuesAxes` | -- | type InteractionRecordValuesAxes = Omit<InteractionRecordValues, never> |
-| `InteractionRecordValuesEffect` | file only | type | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordValuesEffect` | -- | type InteractionRecordValuesEffect = { readonly type: InteractionRecordValuesEffectName } |
-| `InteractionRecordValuesEffectName` | file only | type | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordValuesEffectName` | -- | type InteractionRecordValuesEffectName = \| 'beginInteractionRecord' \| 'handInteractionRecordToClipboard' const INTERACTION_RECORD_VALUES_INITIAL_AXES: Intera... |
-| `InteractionRecordValuesEvent` | file only | type | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordValuesEvent` | -- | type InteractionRecordValuesEvent = \| { readonly type: 'interactionRecordToggled' } export type InteractionRecordValuesEffectName = \| 'beginInteractionRecord... |
+| `InteractionRecordValuesEffect` | file only | type | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordValuesEffect` | -- | type InteractionRecordValuesEffect = \| { readonly type: Exclude<InteractionRecordValuesEffectName, 'raiseNotice'> } \| { readonly type: 'raiseNotice'; readonl... |
+| `InteractionRecordValuesEffectName` | file only | type | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordValuesEffectName` | -- | type InteractionRecordValuesEffectName = \| 'beginInteractionRecord' \| 'handInteractionRecordToClipboard' \| 'raiseNotice' const interactionRecordingStateMachi... |
+| `InteractionRecordValuesEvent` | file only | type | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordValuesEvent` | -- | type InteractionRecordValuesEvent = \| { readonly type: 'interactionRecordToggled' } \| { readonly type: 'interactionRecordHandOutFailed' } export type Interac... |
 | `InteractionRecordValuesKey` | file only | type | `src/use-case/advance-screen-session/interaction-record-values.ts#InteractionRecordValuesKey` | -- | type InteractionRecordValuesKey = \| 'interactionRecord' \| 'interactionRecordingStateMachine.notRecording' \| 'interactionRecordingStateMachine.recordingIntera... |
 | `stepInteractionRecordValues` | file only | function | `src/use-case/advance-screen-session/interaction-record-values.ts#stepInteractionRecordValues` | -- | function stepInteractionRecordValues( values: InteractionRecordValues, event: InteractionRecordValuesEvent, ): InteractionRecordStep |
 | `ChangeDeliveryState` | file only | type | `src/use-case/advance-screen-session/notice-values.ts#ChangeDeliveryState` | -- | type ChangeDeliveryState = \| { readonly kind: 'idle' } \| { readonly kind: 'delivering' } export interface NoticeValues |
@@ -2255,7 +2410,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SearchPanelDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#SearchPanelDisplayState` | -- | type SearchPanelDisplayState = \| { readonly kind: 'hidden' } \| { readonly kind: 'shown'; readonly child: SearchPanelDisplayShownState } export type HelpDispl... |
 | `stepScreenValues` | file only | function | `src/use-case/advance-screen-session/screen-values.ts#stepScreenValues` | -- | function stepScreenValues(values: ScreenValues, event: ScreenValuesEvent): ScreenStep |
 | `TimeShiftDraftState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#TimeShiftDraftState` | -- | type TimeShiftDraftState = \| { readonly kind: 'empty' } \| { readonly kind: 'amountHeld'; readonly shiftMinutes: ScreenValuesStateCarried['shiftMinutes'] } ex... |
-| `ToggleableWindowKey` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ToggleableWindowKey` | -- | type ToggleableWindowKey = 'searchPanelDisplayState' \| 'helpDisplayState' |
+| `ToggleableWindowKey` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ToggleableWindowKey` | -- | type ToggleableWindowKey = 'currentSearchPanelDisplayState' \| 'currentHelpDisplayState' |
 | `TooltipDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#TooltipDisplayState` | -- | type TooltipDisplayState = \| { readonly kind: 'allowed' } \| { readonly kind: 'dismissed' } export type SearchPanelDisplayState = \| { readonly kind: 'hidden' ... |
 | `WatermarkDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#WatermarkDisplayState` | -- | type WatermarkDisplayState = \| { readonly kind: 'shown' } \| { readonly kind: 'hidden' } export type PropertiesPanelContentState = \| { readonly kind: 'hidden'... |
 | `WholeScheduleShiftDraftState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#WholeScheduleShiftDraftState` | -- | type WholeScheduleShiftDraftState = \| { readonly kind: 'empty' } \| { readonly kind: 'dateHeld'; readonly newStartDate: ScreenValuesStateCarried['newStartDate... |
@@ -2270,7 +2425,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SelectionValuesEffectName` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesEffectName` | -- | type SelectionValuesEffectName = never |
 | `SelectionValuesEvent` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesEvent` | -- | type SelectionValuesEvent = \| { readonly type: 'objectsPicked'; readonly pickedObjects: SelectionValuesEventCarried['pickedObjects'] } \| { readonly type: 'em... |
 | `SelectionValuesEventCarried` | file only | interface | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesEventCarried` | -- | interface SelectionValuesEventCarried |
-| `SelectionValuesGuardName` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesGuardName` | -- | type SelectionValuesGuardName = \| 'hasPickedObjects' \| 'hasRemainingObjects' \| 'isRungSelection' const SELECTION_VALUES_INITIAL_AXES: SelectionValuesAxes = |
+| `SelectionValuesGuardName` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesGuardName` | -- | type SelectionValuesGuardName = \| 'hasPickedObjects' \| 'hasRemainingObjects' \| 'isRungSelection' const selectionStateMachine: { readonly initial: SelectionSt... |
 | `SelectionValuesKey` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesKey` | -- | type SelectionValuesKey = \| 'selection' \| 'selectionStateMachine.nothingSelected' \| 'selectionStateMachine.objectsSelected' export type SelectionState = \| { ... |
 | `SelectionValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesStateCarried` | -- | interface SelectionValuesStateCarried |
 | `stepSelectionValues` | file only | function | `src/use-case/advance-screen-session/selection-values.ts#stepSelectionValues` | -- | function stepSelectionValues(values: SelectionValues, event: SelectionValuesEvent): SelectionStep |
@@ -2406,4 +2561,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 904 more are exported by a file and not by its entry.
+Totals: 1243 name(s) leave through a public entry (648 of them published by table T-064), 1043 more are exported by a file and not by its entry.

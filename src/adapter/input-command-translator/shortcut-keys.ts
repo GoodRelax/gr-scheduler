@@ -6,7 +6,7 @@
 import { escapeTarget } from '../../entity/document-model/screen-state/screen-state'
 import { taskByUid } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
-import type { KeyInput } from './input-source'
+import type { InputModifiers, KeyInput } from './input-source'
 import {
   CONSUMED_ELSEWHERE,
   KEY,
@@ -30,20 +30,38 @@ import {
   zoomWrites,
 } from './zoom-and-fit'
 
+export interface ModifierCombos {
+  readonly isPlain: boolean
+  readonly isCtrlOnly: boolean
+  readonly isShiftOnly: boolean
+  readonly isAltOnly: boolean
+  readonly isCtrlShift: boolean
+}
+
+// Spec: T-036, MK-1, MK-2, MK-3, MK-4, MK-5
+// Why: the key table and the wheel read the same five combos; one reading keeps their names the same.
+/** @purity pure */
+export function modifierCombosOf(modifiers: InputModifiers): ModifierCombos {
+  return {
+    isPlain: isCombo(modifiers, false, false, false),
+    isCtrlOnly: isCombo(modifiers, true, false, false),
+    isShiftOnly: isCombo(modifiers, false, true, false),
+    isAltOnly: isCombo(modifiers, false, false, true),
+    isCtrlShift: isCombo(modifiers, true, true, false),
+  }
+}
+
 // Spec: T-036, IN-5a, IN-4, MK-10, SK-24, IMPS-1874, IMPS-1875, IMPS-1876, SK-10, SK-20, SK-21, SK-6, SK-7, SK-9, IMPS-1887, SK-1, SK-1a
 /** @purity pure */
 export function commandFromKey(input: KeyInput, context: InputContext): TranslatedInput {
   const key = input.key
-  const modifiers = input.modifiers
-  const plain = isCombo(modifiers, false, false, false)
-  const ctrl = isCombo(modifiers, true, false, false)
-  const ctrlShift = isCombo(modifiers, true, true, false)
+  const { isPlain: plain, isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isCtrlShift: ctrlShift } = modifierCombosOf(input.modifiers)
+  const isDeleteKey = key === KEY.del || key === KEY.backspace
 
-  // Why: a field asked for but not yet focused takes its keys too, or the first letter typed
-  // after MK-13 or HF-14 reaches SK-14 or SK-18 instead of the name.
+  // Why: a field asked for but not yet focused takes its keys too, or the first letter typed after MK-13 or HF-14 reaches SK-14 or SK-18 instead of the name.
   if (context.isTextEntryUnsettled || context.isTextFieldFocusWanted === true) {
-    if ((plain || isCombo(modifiers, false, true, false)) && isSingleCharacterKey(key)) return UNASSIGNED
-    if (plain && (key === KEY.del || key === KEY.backspace)) return UNASSIGNED
+    if ((plain || shiftOnly) && isSingleCharacterKey(key)) return UNASSIGNED
+    if (plain && isDeleteKey) return UNASSIGNED
   }
   if (context.isTextEntryUnsettled) {
     if (ctrl && (key === KEY.c || key === KEY.v || key === KEY.a)) return UNASSIGNED
@@ -67,7 +85,7 @@ export function commandFromKey(input: KeyInput, context: InputContext): Translat
   if (ctrl && key === KEY.a) return CONSUMED_ELSEWHERE
   if (ctrl && key === KEY.f) return CONSUMED_ELSEWHERE
 
-  if (plain && (key === KEY.del || key === KEY.backspace)) {
+  if (plain && isDeleteKey) {
     return changed(deleteCommandsFor(context))
   }
 

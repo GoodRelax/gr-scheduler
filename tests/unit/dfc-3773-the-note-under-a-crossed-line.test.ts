@@ -44,7 +44,7 @@ const sessionOn = (language: DisplayLanguage): ScreenSession => ({
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    openSurfaceState: { kind: 'open', surfaceName: U_61_ROW },
+    currentOpenSurfaceState: { kind: 'open', surfaceName: U_61_ROW },
   },
 })
 

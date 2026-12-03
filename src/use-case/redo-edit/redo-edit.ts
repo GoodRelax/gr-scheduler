@@ -5,7 +5,7 @@
 // @publishes table T-064 row PI-12
 
 import { nextStep } from '../../entity/document-model/edit-history/edit-history'
-import type { HeldDocument } from '../undo-edit/undo-edit'
+import { takeHistoryStep, type HeldDocument } from '../undo-edit/undo-edit'
 
 export type RedoOutcome =
   | {
@@ -21,11 +21,6 @@ export type RedoOutcome =
 // Spec: FR-031, PI-12, IMPS-204
 /** @purity pure */
 export function redoEdit(held: HeldDocument): RedoOutcome {
-  const moved = nextStep(held.history, (step) => ({ ...step, document: held.document }))
-  if (moved.step === null) return { redone: false, next: held }
-  return {
-    redone: true,
-    next: { document: moved.step.document, history: moved.history },
-    commands: moved.step.commands,
-  }
+  const stepped = takeHistoryStep(held, nextStep)
+  return stepped === null ? { redone: false, next: held } : { redone: true, ...stepped }
 }

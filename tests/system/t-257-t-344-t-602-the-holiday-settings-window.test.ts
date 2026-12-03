@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 
 import { opened } from './manual-scenarios-stage'
-import { drag, figureBox, openByDrop, press, readDocument, settle, specMismatch, VIEWPORT } from '../use-case/uc-harness'
+import { drag, figureBox, openByDrop, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
 import { scenarioDocument } from '../use-case/uc-scenario-document'
 
 const WINDOW = '[data-role="Holiday Settings"]'
@@ -78,12 +78,11 @@ test.describe('T-257 / T-344 / T-602 -- the Holiday Settings window on the shipp
 
   // Spec: RR-2
   test('RR-2: scrolling the list moves its rows only; the title bar, the weekday and hour rows, the headings and Apply stay', async ({ page }) => {
-    // Temporary: the column heading row of the list scrolls away with the rows (DFC-3848). Until: DFC-3848 is fixed.
-    specMismatch('DFC-3848: the heading row scrolls with the rows')
     await openedWindow(page)
-    expect(await page.locator(`${LIST} > div:first-child`).innerText(), 'premise: the first child of the list is the column heading row').toContain('Name')
+    // Why: the heading cells are the first cells of the list's grid; the grid itself is what scrolls (DFC-3848).
+    expect(await page.locator(`${LIST} > div > div:first-child`).innerText(), 'premise: the first cell of the list is a column heading').toContain('Name')
     expect(await markScroller(page, 'y'), 'premise: the list is longer than the window shows').toBe(true)
-    const kept = [`${WINDOW} [data-window-grab]`, `${WINDOW} [data-icon="IC-52"]`, `${WINDOW} [data-icon="IC-133"]`, `${WINDOW} [data-field-row="WC-8"]`, `${LIST} > div:first-child`, `${WINDOW} [data-icon="IC-138"]`]
+    const kept = [`${WINDOW} [data-window-grab]`, `${WINDOW} [data-icon="IC-52"]`, `${WINDOW} [data-icon="IC-133"]`, `${WINDOW} [data-field-row="WC-8"]`, `${LIST} > div > div:first-child`, `${WINDOW} [data-icon="IC-138"]`]
     const tops = async (): Promise<Record<string, number | null>> => Object.fromEntries(await Promise.all(kept.map(async (selector) => [selector, await topOf(page, selector)] as const)))
     const before = await tops()
     expect(Object.values(before).every((top) => top !== null), `premise: every kept part is drawn ${JSON.stringify(before)}`).toBe(true)

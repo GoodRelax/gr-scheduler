@@ -19,6 +19,7 @@ import {
   assigneeAnchorOf,
   deadlineHeadHalfWidthOf,
   dummyBandOf,
+  isThinLineShape,
   labelLayoutOf,
   labelReferenceOf,
   markerDiameterOf,
@@ -482,12 +483,6 @@ function stoppedWhileSuspended(task: Task, bar: BarGeometry): BarGeometry {
   return { ...bar, to: end, head: null, dots: bar.dots.slice(0, -1) }
 }
 
-// Spec: T-012, IMPS-1687
-/** @purity pure */
-export function isThinShape(shapeKind: ShapeKind): boolean {
-  return shapeKind === 'arrow' || shapeKind === 'dumbbell'
-}
-
 // Spec: XS-4, XS-5, XS-6, XS-7, IMPS-1681, IMPS-1684, IMPS-1694, IMPS-1696
 // Trap: shape-cross-sections.ts reserves the same three tiers (shapeHeightOf, labelLiftOf); change them together.
 /** @purity pure */
@@ -646,7 +641,7 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   const side = diameter * (valid && !undecided ? 1 : settings.resumeScaleInvalid)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
   const x = resumeDay === null ? stopX : xFromDay(inputs.layout, resumeDay)
-  const middle = isThinShape(placed.shapeKind)
+  const middle = isThinLineShape(placed.shapeKind)
     ? thinTierMiddle(placed, settings, true)
     : labelTierMiddleOf(placed, settings)
   const arm = side * settings.resumeArmOfMarker
@@ -714,7 +709,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   }
 
   const width = drawn.width
-  const thin = isThinShape(placed.shapeKind)
+  const thin = isThinLineShape(placed.shapeKind)
   const band = thin ? inputs.settings.thinStrokeWidth : actualHeight
   // Trap: the band follows actualPlacement (LF-9); the plan's mid-line would put an SH-3 / SH-4 dummy on the plan line.
   const middle = thin
@@ -736,7 +731,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
 // Spec: T-012, OC-10, XS-4, DS-3, IMPS-1681, IMPS-1695, IMPS-1883, IMPS-1884, IMPS-1885
 /** @purity pure */
 function labelTopOf(settings: DrawnSettings, placed: TaskPlacement, height: number): number {
-  if (!isThinShape(placed.shapeKind)) return placed.y + (placed.height - height) / 2
+  if (!isThinLineShape(placed.shapeKind)) return placed.y + (placed.height - height) / 2
   const lift = NOT_STORED_LABEL_SIZES['S-196'] * displayRatioOf(settings)
   return placed.y - lift - height
 }
@@ -779,6 +774,23 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
   }
 }
 
+// Spec: LF-9, NG-2, IMPS-398, XS-2, XS-9
+/** @purity pure */
+function actualBarOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement, actualHeight: number): BarGeometry | null {
+  if (!inputs.isActualVisible || placed.actualX === null) return null
+  const planTop = placed.y
+  const x0 = placed.actualX
+  if (placed.actualPlacement === 'sideways') {
+    const side = placed.planHeight * inputs.settings.actualOfPlan
+    const top = planTop + (placed.planHeight - side) / 2
+    return barOf(inputs, placed, x0 - side / 2, x0 + side / 2, top, side, true)
+  }
+  const top = placed.actualPlacement === 'inside'
+    ? planTop + (placed.planHeight - actualHeight) / 2
+    : planTop + placed.planHeight + inputs.settings.actualGap
+  return stoppedWhileSuspended(task, barOf(inputs, placed, x0, x0 + placed.actualWidth, top, actualHeight, true))
+}
+
 // Spec: LF-9, SWS-4, NG-1, NG-2, NG-5, NG-9, IMPS-398, IMPS-1661, IMPS-1674, IMPS-1709, IMPS-1728, IMPS-1731, IMPS-1738, XS-1, XS-2, XS-9, IMPS-1620, IMPS-456, IMPS-866, IMPS-1888
 /** @purity pure */
 export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement): TaskGeometry {
@@ -790,20 +802,7 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
     ? barOf(inputs, placed, placed.x, placed.x + placed.width, planTop, placed.planHeight, false)
     : null
 
-  let actual: BarGeometry | null = null
-  if (inputs.isActualVisible && placed.actualX !== null) {
-    const x0 = placed.actualX
-    if (placed.actualPlacement === 'sideways') {
-      const side = placed.planHeight * settings.actualOfPlan
-      const top = planTop + (placed.planHeight - side) / 2
-      actual = barOf(inputs, placed, x0 - side / 2, x0 + side / 2, top, side, true)
-    } else {
-      const top = placed.actualPlacement === 'inside'
-        ? planTop + (placed.planHeight - actualHeight) / 2
-        : planTop + placed.planHeight + settings.actualGap
-      actual = stoppedWhileSuspended(task, barOf(inputs, placed, x0, x0 + placed.actualWidth, top, actualHeight, true))
-    }
-  }
+  const actual = actualBarOf(inputs, task, placed, actualHeight)
 
   const dummies = dummiesOf(inputs, task, placed, actualHeight)
   const marker = markerOf(inputs, task, placed)
@@ -820,7 +819,7 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
         ? barOf(inputs, placed, placed.x, placed.x + placed.width, planTop, placed.planHeight, true)
         : null,
     hasPlanEndsOnOneDay: placed.hasPlanEndsOnOneDay,
-    guides: guidesOf(inputs, task, placed, actualHeight),
+    guides: guidesOf(inputs, task, placed, actualHeight, actual),
     marker,
     // Why: follows the state, not the symbol: a late suspended Task shows PM-4 and is still suspended.
     resume:

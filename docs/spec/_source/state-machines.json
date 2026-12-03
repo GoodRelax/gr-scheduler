@@ -3,7 +3,7 @@
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
   "The unsaved screen and session values as state machines (ADR-002 of Chapter 5.6), plus the task group tree (TaskGroup.showMode, the alpha TaskGroup.treeState), the one saved value this file holds (SD-5 of table T-250). The keys are the state transition table keys of the NDD review standard, appendix A.6 'List of JSON Keys': `stateMachines[]`, one machine per orthogonal concern, each with `name`, `states` (state names, without `initial`), `transitions[]` and `unhandled[]`. Every key the project adds starts with `x`: per region (`xRegions[]`) the events it receives (defined once), the values its root carries and its guards; at the top `xGuardLanguage` and `xPriorities`; per machine its region (`xRegion`) and the facts of each state (`xStates`: the values it carries, its evidence, and an `entry` and an `exit` effect, run as UML runs them: exit, the transition's effect, entry; a transition to itself runs neither); per transition `xEffectArgument`, `xEvidence` and `xNote`. Inside the value of a project key the keys carry no `x`. What the manuscript holds and does not hold is table T-250 of docs/spec/05-07-design.md; the form of the machine is table T-249. state_machine_source.py is the one reader: it checks the shape the standard asks for and hands every generator the same region view.",
-  "NAMES, NOT NUMBERS (JDG-286, R4.4 of docs/development-rules/07-review-standards.md). A machine -- the definition -- is a noun phrase of what it tracks plus `StateMachine`, unique across every region (armModeStateMachine); the code holds its CURRENT state in a field and type named the same noun phrase plus `State` (armModeState, ArmModeState). A state reads 'the machine is now <state>': a past participle or adjective (taskShapeArmed, hidden, idle) or a present participle with its object (delivering, placingCursorA), never a bare noun; its id is machine.state (paletteDisplayStateMachine.shown.expanded). An event is subject plus past tense, defined once per region, id region/key (screen/armEntryPressed). A transition is named by its machine, source state and trigger.",
+  "NAMES, NOT NUMBERS (JDG-286, R4.4 of docs/development-rules/07-review-standards.md). A machine -- the definition -- is a noun phrase of what it tracks plus `StateMachine`, unique across every region (armModeStateMachine), and the code defines it under the same name (a const holding its initial state); the code holds its CURRENT state in a field named `current` plus the noun phrase plus `State` (currentArmModeState), typed the noun phrase plus `State` (ArmModeState). A state reads 'the machine is now <state>': a past participle or adjective (taskShapeArmed, hidden, idle) or a present participle with its object (delivering, placingCursorA), never a bare noun; its id is machine.state (paletteDisplayStateMachine.shown.expanded). An event is subject plus past tense, defined once per region, id region/key (screen/armEntryPressed). A transition is named by its machine, source state and trigger.",
   "A TRANSITION IS {source, target, trigger, guard?, effect?, xEffectArgument?, xEvidence, xNote?}; two or more with the same source and trigger are told apart by their guards. A transition from `initial` is the initial transition (source and target only): its target is the initial state at its level. A composite every transition enters by naming a child (armModeStateMachine.armed) has no initial child. The parent of a state is its name without the last word. EVERY PAIR OF A LEAF STATE AND AN EVENT THE MACHINE NAMES IS ANSWERED ONCE: by a transition from the leaf or from one of its composites (a transition on a composite answers for every state below it), or by an `unhandled[]` entry {source, trigger, handling} whose `handling` is `ignore` (the machine does not change and keeps the same reference, SD-3) or `error` (the pair must not occur). `target` equal to `source` is a transition to itself. A guard term is the name of a guard in the region's `guards` -- {name, condition, evidence, note?}, defined once per region, every one named by some transition or root cell -- or {in: <state id>} of ANOTHER machine of the region. `target` may be {name}: a value the event carries, standing for any top-level kind of the machine but its initial one; parent.{name} stands for any kind of that composite state but its initial one.",
   "Generated FROM this file: _assets/tbl-state-machines.md (state_machines_json_to_md.py) -- per region the event definitions, the root's values and, per machine, its state diagram, its state transition table and its states; and, in the generated region of the unit each region names (`unit`; tools/generate_state_machine_types.py), the discriminated unions, the initial values, the guard names and, compiled from each guard's condition, one judgment per guard (SD-3; the unit writes by hand only the named functions of `xGuardLanguage` a condition calls, under the same names). The transition-table constant is printed only where code reads it -- the unit itself or another file (JDG-139; the generator's TRANSITIONS_READ) -- today task-group-folding.ts alone (TREE_STATE_TRANSITIONS, table T-328); CR-573 removed the tests that were the only readers of the others. A region that holds documentData (SD-5) gets only its events, its guard names and judgments and, where it is read, its transition-table constant; each of its judgments takes one input -- the task group the cell decides (null in a root cell), the values the event carries and the named functions -- so the transition function looks a cell's guard up by name; and its state keys must be the enum values of the erd.json column it names, in the same order.",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
@@ -406,12 +406,6 @@
     "form": "in(<machine>.<state>)",
     "meaning": {
      "ja": "同じ領域のそのステートマシンが、いまその状態か、その下の状態にいる"
-    }
-   },
-   {
-    "form": "inAfter(<machine>.<state>)",
-    "meaning": {
-     "ja": "同じ出来事の 1 段を終えた後に、同じ領域のそのステートマシンがその状態か、その下の状態にいる"
     }
    },
    {
@@ -967,6 +961,20 @@
        }
       }
      ]
+    },
+    {
+     "key": "documentSettingsLeft",
+     "source": {
+      "kind": "sameRegion",
+      "rows": [
+       "FR-072",
+       "FR-156"
+      ],
+      "note": {
+       "ja": "プロパティパネルが文書設定を出さなくなった（`propertiesPanelContentStateMachine` が `documentSettingsDisplayed` を出た。その状態の exit が起こす）"
+      }
+     },
+     "carries": []
     },
     {
      "key": "createdNameSettled",
@@ -1737,16 +1745,6 @@
      "evidence": [
       "IC-52",
       "FR-036"
-     ]
-    },
-    {
-     "name": "isLeavingDocumentSettings",
-     "condition": "in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)",
-     "evidence": [
-      "FR-072",
-      "FR-156",
-      "FR-157",
-      "FR-159"
      ]
     },
     {
@@ -3700,6 +3698,21 @@
       }
      },
      "carries": []
+    },
+    {
+     "key": "interactionRecordHandOutFailed",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "FR-102",
+       "CHN-9",
+       "RS-15"
+      ],
+      "note": {
+       "ja": "記録の文をクリップボードへ渡せなかった（書き込みが拒まれたか、クリップボードの口が無い）。止めの遷移の後に答えが来るので、記録をまた始めた後に届くこともある"
+      }
+     },
+     "carries": []
     }
    ]
   },
@@ -4944,7 +4957,17 @@
       "S-99h",
       "FR-072",
       "IC-17"
-     ]
+     ],
+     "exit": {
+      "raises": "documentSettingsLeft",
+      "evidence": [
+       "FR-072",
+       "FR-156"
+      ],
+      "note": {
+       "ja": "どの出方でも、文書設定の下書きを捨てさせる"
+      }
+     }
     }
    },
    "transitions": [
@@ -6242,120 +6265,13 @@
     {
      "source": "drafted",
      "target": "untouched",
-     "trigger": "surfaceCloseAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
+     "trigger": "documentSettingsLeft",
      "xEvidence": [
       "FR-072",
       "FR-156"
      ],
      "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "escapePressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "settingsEntryPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "propertiesOfChoiceAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "selectionMoved",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "createdNameSettled",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
-     }
-    },
-    {
-     "source": "drafted",
-     "target": "untouched",
-     "trigger": "settleKeyPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-156"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる"
+      "ja": "プロパティパネルが文書設定を出さなくなったので、下書きを捨てる"
      }
     },
     {
@@ -6382,42 +6298,12 @@
     },
     {
      "source": "untouched",
-     "trigger": "surfaceCloseAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "escapePressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "settingsEntryPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "propertiesOfChoiceAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "selectionMoved",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "createdNameSettled",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
-     "trigger": "settleKeyPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "untouched",
      "trigger": "documentReplacedByOpenOrNew",
+     "handling": "ignore"
+    },
+    {
+     "source": "untouched",
+     "trigger": "documentSettingsLeft",
      "handling": "ignore"
     }
    ]
@@ -6532,120 +6418,13 @@
     {
      "source": "amountHeld",
      "target": "empty",
-     "trigger": "surfaceCloseAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
+     "trigger": "documentSettingsLeft",
      "xEvidence": [
       "FR-072",
-      "FR-157"
+      "FR-156"
      ],
      "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "escapePressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "settingsEntryPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "propertiesOfChoiceAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "selectionMoved",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "createdNameSettled",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
-     }
-    },
-    {
-     "source": "amountHeld",
-     "target": "empty",
-     "trigger": "settleKeyPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-157"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる"
+      "ja": "プロパティパネルが文書設定を出さなくなったので、下書きを捨てる"
      }
     },
     {
@@ -6672,42 +6451,12 @@
     },
     {
      "source": "empty",
-     "trigger": "surfaceCloseAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "escapePressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "settingsEntryPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "propertiesOfChoiceAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "selectionMoved",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "createdNameSettled",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "settleKeyPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
      "trigger": "documentReplacedByOpenOrNew",
+     "handling": "ignore"
+    },
+    {
+     "source": "empty",
+     "trigger": "documentSettingsLeft",
      "handling": "ignore"
     }
    ]
@@ -6823,120 +6572,13 @@
     {
      "source": "dateHeld",
      "target": "empty",
-     "trigger": "surfaceCloseAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
+     "trigger": "documentSettingsLeft",
      "xEvidence": [
       "FR-072",
-      "FR-159"
+      "FR-156"
      ],
      "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "escapePressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "settingsEntryPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "propertiesOfChoiceAsked",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "selectionMoved",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "createdNameSettled",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
-     }
-    },
-    {
-     "source": "dateHeld",
-     "target": "empty",
-     "trigger": "settleKeyPressed",
-     "guard": [
-      {
-       "name": "isLeavingDocumentSettings"
-      }
-     ],
-     "xEvidence": [
-      "FR-072",
-      "FR-159"
-     ],
-     "xNote": {
-      "ja": "プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる"
+      "ja": "プロパティパネルが文書設定を出さなくなったので、下書きを捨てる"
      }
     },
     {
@@ -6963,42 +6605,12 @@
     },
     {
      "source": "empty",
-     "trigger": "surfaceCloseAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "escapePressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "settingsEntryPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "propertiesOfChoiceAsked",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "selectionMoved",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "createdNameSettled",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
-     "trigger": "settleKeyPressed",
-     "handling": "ignore"
-    },
-    {
-     "source": "empty",
      "trigger": "documentReplacedByOpenOrNew",
+     "handling": "ignore"
+    },
+    {
+     "source": "empty",
+     "trigger": "documentSettingsLeft",
      "handling": "ignore"
     }
    ]
@@ -9995,7 +9607,35 @@
       "CHN-9"
      ],
      "xNote": {
-      "ja": "止めたことを書き、記録の文を組んでクリップボードへ渡し、溜めを空にする"
+      "ja": "止めたことを書き、記録の文を組んでクリップボードへ渡し、渡せたときに溜めを空にする（渡せなければ `interactionRecordHandOutFailed`）"
+     }
+    },
+    {
+     "source": "notRecording",
+     "target": "notRecording",
+     "trigger": "interactionRecordHandOutFailed",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-15",
+     "xEvidence": [
+      "FR-102",
+      "RS-15"
+     ],
+     "xNote": {
+      "ja": "故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる"
+     }
+    },
+    {
+     "source": "recordingInteractions",
+     "target": "recordingInteractions",
+     "trigger": "interactionRecordHandOutFailed",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-15",
+     "xEvidence": [
+      "FR-102",
+      "RS-15"
+     ],
+     "xNote": {
+      "ja": "故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる"
      }
     }
    ]

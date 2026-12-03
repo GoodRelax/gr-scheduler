@@ -63,6 +63,7 @@ import {
   drawnTaskGroupsOf,
   grabTaskGroupOf,
   hasDraggedPastThreshold,
+  isAtOrAboveInTreeOrder,
   isDateKeepingDrag,
   snapMinutesOfView,
   isScrollPositionInForce,
@@ -72,7 +73,6 @@ import {
   pointerDaySerial,
   scrolledAnchor,
   serialOfDay,
-  taskGroupRankById,
   type ActualEndHold,
   type InPlaceTarget,
   type InputContext,
@@ -95,9 +95,9 @@ const MK_13_GRAB_TASK_GROUPS: ReadonlySet<string> = new Set([
   'GA-15', 'GA-16', 'GA-17', 'GA-21', 'GA-22', 'GR-14',
 ])
 
-const PRESS_ONLY_GRAB_TASK_GROUPS: ReadonlySet<string> = new Set(['GA-1', 'GA-2', 'GA-7', 'GA-8', 'GA-10', 'GA-11'])
+const PRESS_ONLY_GRAB_TASK_GROUPS: ReadonlySet<string> = new Set(['GA-1', 'GA-2', 'GA-10', 'GA-11'])
 
-// Why: T-270 parts a press from a pull by S-208; an end or fade grab reaches past its day column (PE-3, PE-11).
+// Why: T-270 parts a press from a pull by S-208; an end grab reaches past its day column (PE-3, PE-11); a fade grab has no threshold (IMPS-1587).
 /** @purity pure */
 function isPressInPlace(grab: string, press: PointerPress, release: PointerInput): boolean {
   const isPressOnly = MK_13_GRAB_TASK_GROUPS.has(grab) || PRESS_ONLY_GRAB_TASK_GROUPS.has(grab)
@@ -949,8 +949,7 @@ function highlightRangeWrite(
   to: { readonly upper: TaskGroupPlacement; readonly lower: TaskGroupPlacement; readonly left: CalendarDay; readonly right: CalendarDay },
 ): DocumentCommand {
   const { upper, lower, left, right } = to
-  const rankById = taskGroupRankById((context.document.scheduleData.taskGroups ?? []))
-  const isUpperFirst = (rankById.get(upper.taskGroupId) ?? 0) <= (rankById.get(lower.taskGroupId) ?? 0)
+  const isUpperFirst = isAtOrAboveInTreeOrder(context, upper.taskGroupId, lower.taskGroupId)
   const isLeftFirst = compareDay(left, right) <= 0
   // Why: the beta range is whole days (ET-26), so no held time of day is kept (the old WT-10 text).
   return {

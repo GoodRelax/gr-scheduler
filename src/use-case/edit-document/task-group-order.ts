@@ -6,49 +6,11 @@
 import type { Document } from '../../entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData, Task, TaskGroup } from '../../entity/document-model/schedule/schedule'
-import { taskByUid } from '../../entity/document-model/schedule/schedule'
+import { bySiblingIndex, taskByUid, taskGroupDepthOf, taskGroupRankById } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { refused, edited, listsOf, reject, withOptional, withScheduleData } from './edit-document'
 import type { Subtree, TaskGroupCommandOf } from './edit-task-group'
-import { depthOf, subtreeOf, wbsSubtreesOf } from './edit-task-group'
-
-const UNPLACED = Number.MAX_SAFE_INTEGER
-
-// Spec: AT-55
-// Why: task groups without a siblingIndex follow, in array order (a stable sort keeps it).
-/** @purity pure */
-function bySiblingIndex(a: TaskGroup, b: TaskGroup): number {
-  return (a.siblingIndex ?? UNPLACED) - (b.siblingIndex ?? UNPLACED)
-}
-
-// Spec: HM-9
-// Trap: schedule-invariants.ts and the input translator walk the task group tree the same way; change all three.
-/** @purity pure */
-function taskGroupTreeRankById(groups: readonly TaskGroup[]): ReadonlyMap<string, number> {
-  const childrenOf = new Map<string | undefined, TaskGroup[]>()
-  const holds = new Set(groups.map((one) => one.id))
-  for (const one of groups) {
-    const held = one.parentTaskGroupId
-    const parent = held !== undefined && holds.has(held) ? held : undefined
-    const kin = childrenOf.get(parent)
-    if (kin === undefined) childrenOf.set(parent, [one])
-    else kin.push(one)
-  }
-  for (const kin of childrenOf.values()) kin.sort(bySiblingIndex)
-
-  const rankById = new Map<string, number>()
-  /** @purity pure */
-  const walk = (parent: string | undefined): void => {
-    for (const one of childrenOf.get(parent) ?? []) {
-      if (rankById.has(one.id)) continue
-      rankById.set(one.id, rankById.size)
-      walk(one.id)
-    }
-  }
-  walk(undefined)
-  for (const one of groups) if (!rankById.has(one.id)) rankById.set(one.id, rankById.size)
-  return rankById
-}
+import { subtreeOf, wbsSubtreesOf } from './edit-task-group'
 
 // Spec: ST-2
 /** @purity pure */
@@ -63,7 +25,7 @@ function compareByStackOrder(left: Task, right: Task): number {
 export function tasksRankedByTheTaskGroupTree(data: ScheduleData): readonly Task[] {
   const tasks = listsOf(data).tasks
   if (tasks.length === 0) return tasks
-  const rankById = taskGroupTreeRankById(listsOf(data).taskGroups)
+  const rankById = taskGroupRankById(listsOf(data).taskGroups)
   /** @purity pure */
   const rankOf = (task: Task): number => rankById.get(task.grs.taskGroupId) ?? rankById.size
   const family = new Map<number | undefined, Task[]>()
@@ -154,7 +116,7 @@ function moveRefusalsOf(
   if (parentId !== undefined && carried.taskGroups.some((one) => one.id === parentId)) {
     refusals.push(reject('CM-73', 'HM-4', 'a task group may not be moved under itself or its own descendant'))
   }
-  const under = parent === undefined || parent === null ? 0 : depthOf(byId, parent)
+  const under = parent === undefined || parent === null ? 0 : taskGroupDepthOf(byId, parent)
   if (under + carried.height > SETTINGS_CONSTANTS.maxGroupDepth) {
     const reached = `the move would reach depth ${under + carried.height}`
     refusals.push(reject('CM-73', 'HM-3a', `${reached}, past the deepest depth ${SETTINGS_CONSTANTS.maxGroupDepth}`))

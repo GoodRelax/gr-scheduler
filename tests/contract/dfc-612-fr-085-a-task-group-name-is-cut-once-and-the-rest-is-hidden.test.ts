@@ -11,7 +11,7 @@ const WHOLE_LABEL = 'a very long name cut at the panel width by the approximatio
 const viewWith = (label: string, isLabelTruncated: boolean): ScreenView =>
   ({
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,

@@ -32,7 +32,6 @@ export interface InputHost {
   ): void
   readonly innerWidth: number
   readonly innerHeight: number
-  readonly document: { readonly documentElement: PointerCaptureTarget }
 }
 
 const HOST_BUTTON = { left: 0, middle: 1, right: 2 } as const
@@ -89,6 +88,19 @@ function modifiersOf(event: {
   readonly metaKey: boolean
 }): InputModifiers {
   return { ctrl: event.ctrlKey, shift: event.shiftKey, alt: event.altKey, meta: event.metaKey }
+}
+
+// Spec: IF-2
+// Why: the four pointer phases read the same fields off the event; only the phase, button and count differ.
+/** @purity pure */
+function pointerInputOf(
+  phase: PointerInput['phase'],
+  button: PointerButton,
+  clickCount: number,
+  pointer: PointerEvent,
+): PointerInput {
+  const modifiers = modifiersOf(pointer)
+  return { kind: 'pointer', phase, button, x: pointer.clientX, y: pointer.clientY, modifiers, clickCount }
 }
 
 /** @purity pure */
@@ -162,6 +174,7 @@ const NOTHING_TO_STOP: AddEventListenerOptions = { passive: true }
 export function domInputSource(
   host: InputHost,
   isBrowserDefaultStopped: (input: HumanInput) => boolean,
+  pointerCaptureHolder: PointerCaptureTarget,
 ): InputSource {
   let watcher: InputWatcher | null = null
   let gesture: Gesture | null = null
@@ -181,16 +194,15 @@ export function domInputSource(
     report(input)
   }
 
-  // Trap: capture on the root; the svg subtree is replaced every draw and loses its capture.
+  // Why: the caller names the holder; the browser shows the holder's cursor while it holds the pointer (DFC-3854).
   /** @purity non-pure */
   function holdPointer(pointerId: number): void {
-    host.document.documentElement.setPointerCapture(pointerId)
+    pointerCaptureHolder.setPointerCapture(pointerId)
   }
 
   /** @purity non-pure */
   function releasePointer(pointerId: number): void {
-    const root = host.document.documentElement
-    if (root.hasPointerCapture(pointerId)) root.releasePointerCapture(pointerId)
+    if (pointerCaptureHolder.hasPointerCapture(pointerId)) pointerCaptureHolder.releasePointerCapture(pointerId)
   }
 
   /** @purity non-pure */
@@ -218,15 +230,7 @@ export function domInputSource(
     const button = buttonOf(pointer.button)
     if (button === null) return
 
-    const input: PointerInput = {
-      kind: 'pointer',
-      phase: 'down',
-      button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      modifiers: modifiersOf(pointer),
-      clickCount: pressCount(button, pointer),
-    }
+    const input = pointerInputOf('down', button, pressCount(button, pointer), pointer)
     const isHeld = isBrowserDefaultStopped(input)
     if (isHeld) {
       pointer.preventDefault()
@@ -242,18 +246,8 @@ export function domInputSource(
     const pointer = event as PointerEvent
     const held = gesture
     if (held !== null && held.pointerId !== pointer.pointerId) return
-    deliver(
-      {
-        kind: 'pointer',
-        phase: 'move',
-        button: held === null ? HOVER_BUTTON : held.button,
-        x: pointer.clientX,
-        y: pointer.clientY,
-        modifiers: modifiersOf(pointer),
-        clickCount: held === null ? HOVER_CLICK_COUNT : held.clickCount,
-      },
-      pointer,
-    )
+    const button = held === null ? HOVER_BUTTON : held.button
+    deliver(pointerInputOf('move', button, held === null ? HOVER_CLICK_COUNT : held.clickCount, pointer), pointer)
   }
 
   /** @purity non-pure */
@@ -264,15 +258,7 @@ export function domInputSource(
     if (held === null || held.pointerId !== pointer.pointerId) return
     if (buttonOf(pointer.button) !== held.button) return
 
-    const input: PointerInput = {
-      kind: 'pointer',
-      phase: 'up',
-      button: held.button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      modifiers: modifiersOf(pointer),
-      clickCount: held.clickCount,
-    }
+    const input = pointerInputOf('up', held.button, held.clickCount, pointer)
     // Trap: cleared before reporting, so the watcher sees a settled gesture.
     gesture = null
     if (held.isHeld) releasePointer(pointer.pointerId)
@@ -288,15 +274,7 @@ export function domInputSource(
     if (held === null || held.pointerId !== pointer.pointerId) return
     gesture = null
     if (held.isHeld) releasePointer(pointer.pointerId)
-    report({
-      kind: 'pointer',
-      phase: 'lost',
-      button: held.button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      modifiers: modifiersOf(pointer),
-      clickCount: held.clickCount,
-    })
+    report(pointerInputOf('lost', held.button, held.clickCount, pointer))
   }
 
   /** @purity non-pure */

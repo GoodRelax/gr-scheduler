@@ -1119,7 +1119,7 @@ function shownChangeOf(control: HTMLInputElement, layer: Element, column: string
 
 // Why: input, the one event T-078 lets this layer hear; a check mark or a whole date is settled (IF-9, SV-7).
 /** @purity non-pure */
-export function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly read: () => readonly SearchFilterChange[] } {
+export function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly takeFilterChanges: () => readonly SearchFilterChange[] } {
   let changes: readonly SearchFilterChange[] = []
   layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
     const unchosen = unchosenListOfTick(event.target as HTMLInputElement | null, layer)
@@ -1129,13 +1129,13 @@ export function filterChangeWatch(layer: HTMLElement, onChanged: () => void, vis
     changes = [...changes, change]
     onChanged()
   })
-  /** @purity semi-pure-mutable */
-  const read = (): readonly SearchFilterChange[] => {
+  /** @purity non-pure */
+  const takeFilterChanges = (): readonly SearchFilterChange[] => {
     const taken = changes
     changes = []
     return taken
   }
-  return { read }
+  return { takeFilterChanges }
 }
 
 const FOCUS_MARKS: readonly string[] = [
@@ -1201,7 +1201,7 @@ function filterSearchKeeper(layer: HTMLElement): (menu: TableWindowView['filterM
 
 // Spec: SV-2, SV-5, IF-9
 /** @purity non-pure */
-export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly read: () => string | null } {
+export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly takeTypedWord: () => string | null } {
   let typed: string | null = null
   let isComposing = false
   /** @purity non-pure */
@@ -1228,13 +1228,13 @@ export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { r
     typed = field.value
     onWordTyped()
   })
-  /** @purity semi-pure-mutable */
-  const read = (): string | null => {
+  /** @purity non-pure */
+  const takeTypedWord = (): string | null => {
     const word = typed
     typed = null
     return word
   }
-  return { read }
+  return { takeTypedWord }
 }
 
 // Spec: SV-7, SV-18
@@ -1331,8 +1331,8 @@ export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyp
 
   return {
     draw: drawnWithRowRevealed(layer, draw),
-    readWord: typedWord.read,
-    readFilterChanges: filterChanges.read,
+    readWord: typedWord.takeTypedWord,
+    readFilterChanges: filterChanges.takeFilterChanges,
     answerAt: (asked: PointAsked): ScreenPart | null =>
       withPressedWindowFilter(tableWindowPartAt(layer.firstElementChild, placed, asked, identity.role, sizes.floorDrawn()), asked.first, layer),
     focusWord: (): boolean => focusSearchWordIn(layer),

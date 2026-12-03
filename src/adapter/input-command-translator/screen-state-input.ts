@@ -125,7 +125,7 @@ function surfaceEntered(surfaceName: string): ScreenValuesEvent {
 // Why: untouched, the first edit starts from the document's calendar; calendarDraftEdited carries the whole draft (T-280).
 /** @purity pure */
 function heldCalendarDraftOf(context: InputContext): CalendarDraft {
-  const held = context.screen.calendarDraftState
+  const held = context.screen.currentCalendarDraftState
   return held.kind === 'drafted' ? held.calendarDraft : calendarDraftOf(context.document.scheduleData)
 }
 
@@ -289,6 +289,13 @@ function isDiagnosisRowAskedFor(taskUid: number, context: InputContext): boolean
   return context.diagnosisMarkedTaskUids?.has(taskUid) === true
 }
 
+// Spec: T-109
+// Why: a release is a pointer coming up; what settles on release reads no other input.
+/** @purity pure */
+export function isPointerRelease(input: HumanInput): input is PointerInput {
+  return input.kind === 'pointer' && input.phase === 'up'
+}
+
 /** @purity pure */
 function isMarkerReleaseIn(input: PointerInput, context: InputContext): boolean {
   const press = context.pressed
@@ -366,7 +373,7 @@ export function screenEventFromInput(
 ): ScreenValuesEvent | null {
   if (isTypedIntoSearchWord(input, context)) return null
   if (input.kind === 'key') return screenEventFromKey(input, context)
-  if (input.kind !== 'pointer' || input.phase !== 'up') return null
+  if (!isPointerRelease(input)) return null
   const on = context.pressed === null ? null : context.pressed.on
   if (on?.isImportReportDismiss === true) return SURFACE_CLOSE_ASKED
   if (on === null) return screenEventAfterChartPress(input, context)

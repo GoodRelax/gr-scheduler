@@ -260,7 +260,7 @@ function helpModal(language: DisplayLanguage): HelpModal {
   const root = rootOf(language)
   const opened = {
     ...root,
-    screen: { ...root.screen, helpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
+    screen: { ...root.screen, currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
   } as unknown as ScreenSession
   const modal = helpModalFromSession(opened, { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
   if (modal === null) throw new Error('the help is open but nothing describes it')
@@ -283,7 +283,7 @@ const THEME: ScreenTheme = { preference: 'light', hue: THEME_HUE }
 
 const EMPTY_VIEW: ScreenView = {
   language: 'en',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null, openedFileName: null, fileSavedAt: null, fileSavedByteLength: null,
     fileNeverSavedText: '', commands: [], language: 'en',

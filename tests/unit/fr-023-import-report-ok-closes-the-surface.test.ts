@@ -132,7 +132,7 @@ const rootOn = (surface: string | null, language: DisplayLanguage = 'ja'): Scree
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    openSurfaceState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surface },
+    currentOpenSurfaceState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surface },
   },
 })
 
@@ -165,7 +165,7 @@ function describedOn(language: DisplayLanguage): OpenModal {
   return modal as OpenModal
 }
 
-const FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 const HEADER: AppHeaderItems = {
   documentTitle: '',
@@ -312,7 +312,7 @@ describe('FR-023 -- a press on U-62 `Import Report`\'s one entrance', () => {
       { ...emptyScreenSession, screen: baseContext.screen },
       eventOnDismiss as NonNullable<typeof eventOnDismiss>,
     ).state.screen
-    expect(afterDismiss.openSurfaceState.kind, 'S-99g is put away').toBe('closed')
+    expect(afterDismiss.currentOpenSurfaceState.kind, 'S-99g is put away').toBe('closed')
 
     const { isImportReportDismiss: _unused, ...onElsewhereRest } = onDismiss
     const onElsewhere: ScreenPart = onElsewhereRest

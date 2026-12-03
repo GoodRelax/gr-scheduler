@@ -29,7 +29,7 @@ import {
   timeOf,
 } from './cr-646-stage'
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 const A_MOMENT = '2026-10-04T09:00:00'
 
 // Spec: FR-057, CM-39

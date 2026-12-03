@@ -174,7 +174,7 @@ function settingsPanel(preference: Preference, monochrome: boolean): PropertiesP
       screenLanguage: 'ja',
       helpLanguage: 'ja',
       themePreference: preference,
-      propertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
+      currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
     },
   } as unknown as ScreenSession
   const readings = { ...READINGS_BASE, themePreference: preference, themeHue: S_73_DEFAULT } as unknown as ScreenViewReadings
@@ -193,7 +193,7 @@ const EMPTY_HEADER: AppHeaderItems = {
   language: 'ja',
 }
 
-const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 const EMPTY_VIEW = {
   language: 'ja',

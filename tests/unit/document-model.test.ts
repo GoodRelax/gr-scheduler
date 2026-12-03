@@ -531,10 +531,10 @@ describe('ScreenState (PI-36)', () => {
 
   it('starts with the palette showing and nothing armed or open (S-99e to S-99g)', () => {
     const state = EMPTY
-    expect(state.armModeState.kind).toBe('notArmed')
-    expect(state.paletteDisplayState.kind).toBe('shown')
-    expect(state.fullScreenModeState.kind).toBe('normal')
-    expect(state.openSurfaceState.kind).toBe('closed')
+    expect(state.currentArmModeState.kind).toBe('notArmed')
+    expect(state.currentPaletteDisplayState.kind).toBe('shown')
+    expect(state.currentFullScreenModeState.kind).toBe('normal')
+    expect(state.currentOpenSurfaceState.kind).toBe('closed')
   })
 
   it('IN-4 consumes in order: surface, gesture, armed, then the dual cursor', () => {
@@ -554,15 +554,15 @@ describe('ScreenState (PI-36)', () => {
 
   it('IN-4a: being armed still consumes, even in full screen', () => {
     const state = stepped(armedWith('commentBoxArmed'), { type: 'fullScreenChanged', isFullScreen: true })
-    expect(state.fullScreenModeState.kind).toBe('full')
+    expect(state.currentFullScreenModeState.kind).toBe('full')
     expect(rungOf(state, quiet)).toBe('armed')
   })
 
   it('replaces the value whole rather than setting a field', () => {
     const state = EMPTY
     const hidden = stepped(state, { type: 'paletteToggled' })
-    expect(hidden.paletteDisplayState.kind).toBe('hidden')
-    expect(state.paletteDisplayState.kind).toBe('shown')
+    expect(hidden.currentPaletteDisplayState.kind).toBe('hidden')
+    expect(state.currentPaletteDisplayState.kind).toBe('shown')
   })
 })
 
@@ -651,7 +651,7 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
     expect(rungOf(armedOnly, context)).toBe('confirmation')
     expect(rungOf(armedOnly, context)).toBe('confirmation')
     expect(context.isConfirmationStanding).toBe(true)
-    expect(armedOnly.armModeState).toEqual({ kind: 'armed', child: { kind: 'dependencyArmed' } })
+    expect(armedOnly.currentArmModeState).toEqual({ kind: 'armed', child: { kind: 'dependencyArmed' } })
   })
 })
 

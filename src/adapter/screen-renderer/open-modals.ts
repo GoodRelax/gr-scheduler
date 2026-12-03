@@ -25,7 +25,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, reasonNextStepLink, reasonSurfaceWords } from './notices'
+import { confirmationAnswers, downloadPageAddress, questionCell, reasonNextStepLink, reasonSurfaceWords } from './notices'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -149,8 +149,6 @@ function importReportWords(readings: ScreenViewReadings, language: DisplayLangua
 }
 
 const WATERMARK_UNLOCK_QUESTION = 'QN-9'
-
-const QUESTIONS_BY_ROW = new Map(displayWords.questions.map((entry) => [entry.specTableRowId, entry]))
 
 const FORMAT_NAME_BY_TASK_GROUP = new Map(
   displayWords.exportFormats.map((entry) => [entry.specTableRowId, entry]),
@@ -364,9 +362,7 @@ function helpEntry(entry: HelpRosterEntry, language: DisplayLanguage): HelpEntry
 
 /** @purity pure */
 function questionTextOf(row: string, language: DisplayLanguage): string {
-  const word = QUESTIONS_BY_ROW.get(row)?.text[language]
-  if (word === undefined) return NO_WORDS
-  return word === '' ? NO_WORDS : word
+  return questionCell(row, language) ?? NO_WORDS
 }
 
 /** @purity pure */
@@ -442,7 +438,7 @@ function openChooserWord(part: string, language: DisplayLanguage): string {
 // Why: read off the state that raised the chooser, so the rows keep what was read while it stands.
 /** @purity pure */
 function incomingFileOf(session: ScreenSession): OpenChooser['incomingFile'] {
-  const state = session.fileFlow.fileOperationState
+  const state = session.fileFlow.currentFileOperationState
   if (state.kind !== 'awaitingOpenChoice') return null
   const read = state.incomingFile
   return { fileName: read.fileName, byteLength: read.byteLength, documentTitle: read.documentTitle ?? UNTITLED_DOCUMENT_TITLE }
@@ -468,7 +464,7 @@ function openChooserOf(session: ScreenSession, heading: string, commands: readon
 // Why: the session names a surface by its U row; the drawing names it by the glossary word of that row.
 /** @purity pure */
 function openSurfaceNameOf(session: ScreenSession): string | null {
-  const open = session.screen.openSurfaceState
+  const open = session.screen.currentOpenSurfaceState
   if (open.kind === 'closed') return null
   return SURFACE_OF_ROW.get(open.surfaceName) ?? null
 }
@@ -480,7 +476,7 @@ export function helpModalFromSession(
   area: HelpWindowArea,
   buildVersionUtc: string | null = null,
 ): HelpModal | null {
-  const help = session.screen.helpDisplayState
+  const help = session.screen.currentHelpDisplayState
   if (help.kind === 'hidden') return null
   const helpLanguage = session.screen.helpLanguage ?? displayLanguageOf(session)
   const windowState = help.child.kind

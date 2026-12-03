@@ -5,11 +5,10 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import { taskByUid, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { taskByUid, taskGroupDepthOf, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { refused, edited, listsOf, reject, withScheduleData } from './edit-document'
 import type { TaskGroupCommandOf } from './edit-task-group'
-import { depthOf } from './edit-task-group'
 
 // Spec: CM-26, FR-085
 /** @purity pure */
@@ -20,7 +19,7 @@ function parentRefusalOf(
   if (parentTaskGroupId === undefined) return null
   const parent = byId.get(parentTaskGroupId)
   if (parent === undefined) return reject('CM-26', 'FR-085', `no such parent task group: ${parentTaskGroupId}`, 'notFound')
-  if (depthOf(byId, parent) < SETTINGS_CONSTANTS.maxGroupDepth) return null
+  if (taskGroupDepthOf(byId, parent) < SETTINGS_CONSTANTS.maxGroupDepth) return null
   return reject('CM-26', 'FR-085', `the parent is already at the deepest depth allowed (${SETTINGS_CONSTANTS.maxGroupDepth})`)
 }
 

@@ -213,12 +213,12 @@ describe(`FR-019 / AR-5: ${FR_019_SELECT_AND_FOCUS}`, () => {
 // Why: the selection region of the session, read as the table of selectionStateMachine prints it.
 type Loose = Record<string, unknown>
 const CREATED = { type: 'createdCommentBoxSelected', createdCommentBoxId: 'box-new' } as unknown as SessionEvent
-const withSelection = (selectionState: Loose): ScreenSession => {
+const withSelection = (currentSelectionState: Loose): ScreenSession => {
   const base = emptyScreenSession as unknown as Loose
-  return { ...base, selection: { ...(base['selection'] as Loose), selectionState } } as unknown as ScreenSession
+  return { ...base, selection: { ...(base['selection'] as Loose), currentSelectionState } } as unknown as ScreenSession
 }
 const selectionAfter = (session: ScreenSession): Loose =>
-  ((advanceScreenSession(session, CREATED).state as unknown as Loose)['selection'] as Loose)['selectionState'] as Loose
+  ((advanceScreenSession(session, CREATED).state as unknown as Loose)['selection'] as Loose)['currentSelectionState'] as Loose
 
 describe('selectionStateMachine: createdCommentBoxSelected', () => {
   it(`nothingSelected ${SM_CREATED_FROM_NOTHING}`, () => {

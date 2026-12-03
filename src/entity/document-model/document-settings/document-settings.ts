@@ -590,6 +590,28 @@ export type DisplayScaleRatio = NonNullable<DocumentSettings['displayScaleRatio'
 // Why: the views of the three tables, one key each; the table names everywhere are this type's keys.
 export type TableWindows = NonNullable<DocumentSettings['tableWindows']>
 
+type ThemeHue = NonNullable<DocumentSettings['themeHue']>
+
+// Why: themeHue is a name of table T-305 now (CR-851); a Record over the type, so a new name fails to compile here.
+const THEME_HUES: Readonly<Record<ThemeHue, true>> = {
+  blue: true,
+  blueGreen: true,
+  green: true,
+  yellowGreen: true,
+  yellow: true,
+  orange: true,
+  red: true,
+  redPurple: true,
+  purple: true,
+  indigo: true,
+}
+
+// Spec: S-73, DR-5
+/** @purity pure */
+export function isThemeHue(value: unknown): value is ThemeHue {
+  return typeof value === 'string' && Object.hasOwn(THEME_HUES, value)
+}
+
 /** @purity pure */
 export function withVerticalZoomRatio<T extends Pick<DocumentSettings, 'verticalZoom'>>(settings: T, ratio: number): T {
   return { ...settings, verticalZoom: { ...settings.verticalZoom, ratio } }
@@ -762,6 +784,20 @@ function expressionValueOf(expression: readonly SettingsBoundToken[], held: unkn
 
 // Spec: RS-51, IV-16
 /** @purity pure */
+function boundedValueOf(bound: SettingsBound, value: number, held: unknown): number {
+  let now = value
+  const ceiling = bound.maxExpression === undefined ? null : expressionValueOf(bound.maxExpression, held)
+  if (ceiling !== null && now > ceiling) now = ceiling
+  const floor = bound.minExpression === undefined ? null : expressionValueOf(bound.minExpression, held)
+  if (floor !== null && now < floor) now = floor
+  // Why: the fixed bounds last, so a floor read from another key never lifts a value past its own maximum.
+  if (bound.min !== undefined && now < bound.min) now = bound.min
+  if (bound.max !== undefined && now > bound.max) now = bound.max
+  return now
+}
+
+// Spec: RS-51, IV-16
+/** @purity pure */
 export function clampedSettings(settings: DocumentSettings): ClampResult {
   let held: unknown = settings
   const wasByKey = new Map<string, number>()
@@ -778,14 +814,7 @@ export function clampedSettings(settings: DocumentSettings): ClampResult {
       const value = reach(held, path)
       if (typeof value !== 'number' || !Number.isFinite(value)) continue
 
-      let now = value
-      const ceiling = bound.maxExpression === undefined ? null : expressionValueOf(bound.maxExpression, held)
-      if (ceiling !== null && now > ceiling) now = ceiling
-      const floor = bound.minExpression === undefined ? null : expressionValueOf(bound.minExpression, held)
-      if (floor !== null && now < floor) now = floor
-      // Why: the fixed bounds last, so a floor read from another key never lifts a value past its own maximum.
-      if (bound.min !== undefined && now < bound.min) now = bound.min
-      if (bound.max !== undefined && now > bound.max) now = bound.max
+      const now = boundedValueOf(bound, value, held)
       if (now !== value) {
         if (!wasByKey.has(key)) wasByKey.set(key, value)
         held = replace(held, path, now)

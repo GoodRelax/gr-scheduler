@@ -157,11 +157,11 @@ const sessionWith = (
     ...emptyScreenSession.screen,
     screenLanguage,
     helpLanguage,
-    propertiesPanelContentState: {
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },
-    ...(isHelpShown ? { helpDisplayState: { kind: 'shown', child: { kind: 'normal' } } } : {}),
+    ...(isHelpShown ? { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } } : {}),
   },
 }) as unknown as ScreenSession
 
@@ -190,7 +190,7 @@ const AREA = { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } }
 
 const EMPTY_VIEW: ScreenView = {
   language: 'en',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,

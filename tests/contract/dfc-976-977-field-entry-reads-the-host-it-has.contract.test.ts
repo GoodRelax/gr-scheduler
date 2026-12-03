@@ -151,7 +151,7 @@ const paletteIsUp = (built: Bench): boolean => built.last().commandPalette !== n
 // state and the host's screen wiring.
 const handsWanting = (screen: Partial<ScreenWiring> | undefined): Parameters<typeof isFieldFocusWanted>[0] =>
   ({
-    readSession: () => ({ fieldEntry: { fieldEditState: { kind: 'fieldFocusWanted', fieldRow: NAME_FIELD_ROW } } }),
+    readSession: () => ({ fieldEntry: { currentFieldEditState: { kind: 'fieldFocusWanted', fieldRow: NAME_FIELD_ROW } } }),
     screen,
   }) as never
 

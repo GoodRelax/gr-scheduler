@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import type { TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { bySiblingIndex, taskGroupDepthOf, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { displayRatioOf, type ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { PointerInput, WheelInput } from './input-source'
@@ -17,12 +17,12 @@ import {
   hasDraggedPastThreshold,
   isCombo,
   parentIdOf,
-  taskGroupGrabDepthOf,
   type InputContext,
   type PointerPress,
   type TaskGroupGrabLanding,
   type TranslatedInput,
   settingsOf,
+  taskGroupsById,
 } from './input-command-translator'
 import { taskGroupTurnedTo } from './wheel-input'
 
@@ -42,14 +42,14 @@ interface TaskGroupGrabRow {
 
 /** @purity pure */
 function taskGroupGrabTreeOf(taskGroups: readonly TaskGroup[], heldId: string): TaskGroupGrabTree {
-  const byId = new Map(taskGroups.map((one) => [one.id, one]))
+  const byId = taskGroupsById(taskGroups)
   const childrenOf = new Map<string | null, TaskGroup[]>()
   for (const one of taskGroups) {
     const siblings = childrenOf.get(parentIdOf(one)) ?? []
     siblings.push(one)
     childrenOf.set(parentIdOf(one), siblings)
   }
-  for (const siblings of childrenOf.values()) siblings.sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
+  for (const siblings of childrenOf.values()) siblings.sort(bySiblingIndex)
   return { byId, childrenOf, heldId }
 }
 
@@ -81,7 +81,7 @@ function taskGroupGrabRowsOf(context: InputContext, tree: TaskGroupGrabTree, hel
   for (const entry of context.drawnTaskGroupBoxes ?? []) {
     const taskGroup = tree.byId.get(entry.taskGroupId)
     if (taskGroup === undefined || held.has(taskGroup.id) || pinned.has(taskGroup.id)) continue
-    rows.push({ taskGroup, depth: taskGroupGrabDepthOf(tree.byId, taskGroup), box: entry.box })
+    rows.push({ taskGroup, depth: taskGroupDepthOf(tree.byId, taskGroup), box: entry.box })
   }
   return rows
 }
@@ -134,7 +134,7 @@ function drawnTaskGroupIndentOf(context: InputContext): number {
   return SETTINGS_CONSTANTS.taskGroupTitleIndent * displayRatioOf(settingsOf(context.document))
 }
 
-// Spec: HF-15, S-37, FR-004, HM-3a, IMPS-1973
+// Spec: HF-15, S-37, FR-004, HM-3a, IMPS-1973, AT-55
 /** @purity pure */
 export function taskGroupGrabLandingAt(
   context: InputContext,
@@ -156,7 +156,7 @@ export function taskGroupGrabLandingAt(
   if (highest < lowest) return null
   const indent = drawnTaskGroupIndentOf(context)
   const steps = indent > 0 ? Math.round((at.x - press.at.x) / indent) : 0
-  const depth = Math.max(lowest, Math.min(highest, taskGroupGrabDepthOf(tree.byId, held) + steps))
+  const depth = Math.max(lowest, Math.min(highest, taskGroupDepthOf(tree.byId, held) + steps))
   const gapY = above !== null ? above.box.y + above.box.height : (below?.box.y ?? at.y)
   const isPastDepthCap = depth + subtree.height - 1 > SETTINGS_CONSTANTS.maxGroupDepth
   const placedIds = new Set(context.layout.taskGroups.map((one) => one.taskGroupId))
@@ -217,7 +217,7 @@ function withChildPlaced(childIds: Map<string | null, string[]>, id: string, fro
   childIds.set(to, [...siblings.slice(0, at), id, ...siblings.slice(at)])
 }
 
-// Spec: HF-15, QN-16, CM-73, HM-3a, HM-12
+// Spec: HF-15, QN-16, CM-73, HM-3a, HM-12, AT-55
 // Why: read after the held move, in tree order; each order is CM-73's rank among the new siblings.
 /** @purity pure */
 export function taskGroupLiftMovesAfter(
@@ -339,13 +339,13 @@ function isWhereItStands(context: InputContext, heldTaskGroupId: string, landing
   if (held === undefined || parentIdOf(held) !== landing.parentId) return false
   const siblings = taskGroups
     .filter((one) => parentIdOf(one) === parentIdOf(held))
-    .sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
+    .sort(bySiblingIndex)
   return siblings.findIndex((one) => one.id === heldTaskGroupId) === landing.order
 }
 
 const DEPTH_CAP_QUESTION = 'QN-16'
 
-// Spec: HF-15, FR-085, CM-73, QN-16, HM-8, IMPS-1955
+// Spec: HF-15, FR-085, CM-73, QN-16, HM-8, IMPS-1955, AT-55
 /** @purity pure */
 export function commandFromRowGrab(
   release: PointerInput,

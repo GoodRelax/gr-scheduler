@@ -24,6 +24,7 @@ import {
   zoneClockOf,
   lastDayForLength,
   minutesPerWorkingDayOf,
+  nextIssuedUid,
   planActualState,
   taskByUid,
   textOfFinishSide,
@@ -45,6 +46,7 @@ import {
 import {
   DISPLAY_SCALE_STEPS,
   SETTINGS_CONSTANTS,
+  isThemeHue,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { displayScaleFractionOf } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -60,7 +62,6 @@ import {
   NO_PROJECT,
   dayTextOf,
   milestoneGlyphOf,
-  nextIssuedUid,
   placementAt,
   settingOr,
   type InputContext,
@@ -81,6 +82,13 @@ function settledNumber(text: string): number | null | undefined {
   if (held === null) return null
   const value = Number(held)
   return Number.isFinite(value) ? value : undefined
+}
+
+// Why: a number that cannot be cleared writes nothing when the typed text is unreadable or empty.
+/** @purity pure */
+function commandsFromRequiredNumber(text: string, write: (value: number) => DocumentCommand): readonly DocumentCommand[] {
+  const value = settledNumber(text)
+  return value === undefined || value === null ? [] : [write(value)]
 }
 
 const TYPED_LENGTH = /^([-+])?\s*(?:(\d+)\s*d)?\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?$/i
@@ -591,9 +599,12 @@ function commandFromDependencyColumn(
     const lag: Lag = { type: 'duration', minutes: typed.minutes, displayUnit: DISPLAY_UNIT_OF_LETTER[typed.unit] }
     return [{ type: 'setDependencyLag', predecessorUid, successorUid, lag }]
   }
-  const workingDays = settledNumber(text)
-  if (workingDays === undefined || workingDays === null) return []
-  return [{ type: 'setDependencyLag', predecessorUid, successorUid, lag: { type: 'workingDays', workingDays } }]
+  return commandsFromRequiredNumber(text, (workingDays) => ({
+    type: 'setDependencyLag',
+    predecessorUid,
+    successorUid,
+    lag: { type: 'workingDays', workingDays },
+  }))
 }
 
 type DependencyKey = Extract<FieldCommit['key'], { readonly holder: 'dependency' }>
@@ -606,37 +617,20 @@ function commandFromDependencyField(key: DependencyKey, text: string, context: I
   return commandFromDependencyColumn(link, key.column, text, context)
 }
 
-type ThemeHueName = NonNullable<DocumentSettings['themeHue']>
-
-// Why: themeHue is a name of table T-305 now (CR-851); a Record over the type, so a new name fails to compile here.
-const THEME_HUE_NAMES: Readonly<Record<ThemeHueName, true>> = {
-  blue: true,
-  blueGreen: true,
-  green: true,
-  yellowGreen: true,
-  yellow: true,
-  orange: true,
-  red: true,
-  redPurple: true,
-  purple: true,
-  indigo: true,
-}
-
 // Spec: IMPS-156, DR-5
 /** @purity pure */
 function commandFromThemeHue(text: string): readonly DocumentCommand[] {
-  if (!Object.prototype.hasOwnProperty.call(THEME_HUE_NAMES, text)) return []
-  return [{ type: 'editDocumentSettings', set: { themeHue: text as ThemeHueName } }]
+  if (!isThemeHue(text)) return []
+  return [{ type: 'editDocumentSettings', set: { themeHue: text } }]
 }
 
 // Spec: IMPS-573, IMPS-574
 /** @purity pure */
 function commandFromParentTaskProgressTolerance(text: string): readonly DocumentCommand[] {
-  const workingDays = settledNumber(text)
-  if (workingDays === undefined || workingDays === null) return []
-  return [
-    { type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: workingDays } } },
-  ]
+  return commandsFromRequiredNumber(text, (workingDays) => ({
+    type: 'editDocumentSettings',
+    set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: workingDays } },
+  }))
 }
 
 // Spec: FR-046, CM-104, WT-4, TX-3, IMPS-531, IMPS-532, IMPS-535, IMPS-537, IMPS-538

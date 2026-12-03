@@ -15,7 +15,7 @@ import {
   type BeneathPointerReading,
   type ViewerValues,
 } from '../../adapter/svg-renderer/svg-renderer'
-import { isSameRecord, isSameScreenRegions } from './frame-loop'
+import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 
 type BeneathPictureInputs = Parameters<typeof svgFromSchedule>
 
@@ -25,7 +25,7 @@ interface BeneathPictureKey {
   readonly geometry: ScheduleGeometry
   readonly selection: Selection
   readonly tentativeLink: BeneathPictureInputs[13]
-  readonly viewer: { readonly [Read in 'themePreference' | 'guideCursorMode' | 'landingMarkDisplayState']: ViewerValues[Read] }
+  readonly viewer: { readonly [Read in 'themePreference' | 'guideCursorMode' | 'currentLandingMarkDisplayState']: ViewerValues[Read] }
   readonly follow: BeneathPictureInputs[8]
   readonly watermark: BeneathPictureInputs[12]
   readonly weekdayWords: BeneathPictureInputs[9]
@@ -51,12 +51,12 @@ function isSameData(x: unknown, y: unknown): boolean {
 function beneathPictureKeyOf(inputs: BeneathPictureInputs): BeneathPictureKey {
   const [schedule, settings, layout, geometry, regions, selection, , viewer, follow, weekdayWords, pointer, hovered,
     watermark, tentativeLink] = inputs
-  const { themePreference, guideCursorMode, landingMarkDisplayState } = viewer
+  const { themePreference, guideCursorMode, currentLandingMarkDisplayState } = viewer
   return {
     schedule, layout, geometry, selection, tentativeLink,
-    viewer: { themePreference, guideCursorMode, landingMarkDisplayState },
+    viewer: { themePreference, guideCursorMode, currentLandingMarkDisplayState },
     follow, watermark, weekdayWords, settings, regions,
-    reading: beneathPointerReadingOf(geometry, regions, viewer, pointer ?? null, hovered ?? null),
+    reading: beneathPointerReadingOf(regions, viewer, pointer ?? null, hovered ?? null),
   }
 }
 

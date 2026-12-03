@@ -15,7 +15,7 @@ import {
   type WorkingTimeWalk,
 } from './delay-diagnostics'
 import type { DocumentSettings } from '../document-settings/document-settings'
-import { blankTaskStyle, withPredecessorLinks, withoutDependencyAt } from './schedule'
+import { blankTaskStyle, nextIssuedUid, taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
 import type { PredecessorLink, Project, ScheduleData, Task } from './schedule-entities'
 import { compareDates } from './schedule-search'
 import {
@@ -390,16 +390,11 @@ function withTaskEdited(schedule: ScheduleData, uid: number, edit: (task: Task) 
   return { ...schedule, tasks: (schedule.tasks ?? NO_ROWS).map((task) => (task.uid === uid ? edit(task) : task)) }
 }
 
-/** @purity pure */
-function nextUidOf(schedule: ScheduleData): number {
-  return (schedule.highestIssuedUid ?? 0) + 1
-}
-
 // Spec: CM-6, FA-25
 // Why: the Task CM-6 makes, with the uid CM-6 gives it, so a later row of the same bundle names the next uid.
 /** @purity pure */
 function scheduleWithCreatedTask(schedule: ScheduleData, command: Extract<DelayFixCommand, { readonly type: 'createTask' }>): ScheduleData {
-  const uid = nextUidOf(schedule)
+  const uid = nextIssuedUid(schedule)
   const created: Task = {
     uid, start: command.start, finish: command.finish, milestone: false,
     grs: { style: blankTaskStyle(false), taskGroupId: command.taskGroupId },
@@ -485,7 +480,7 @@ function contextOf(schedule: ScheduleData, calendar: WorkingCalendar): FixContex
   return {
     schedule,
     calendar,
-    byUid: new Map(tasks.map((task) => [task.uid, task])),
+    byUid: taskMapOf(tasks),
     childrenOf: groupedBy(tasks, (task) => task.parentTaskUid),
     successorsOf: successorMapOf(tasks),
     readOnlyUids: readOnlyUidsOf(schedule),

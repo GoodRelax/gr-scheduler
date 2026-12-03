@@ -173,6 +173,8 @@ export interface CommandItem {
 
 export interface ScreenFrame {
   readonly isFullScreen: boolean
+  // Why: the panel's own rectangle; a fixed width lays no divider, so the panel never hangs on one (DFC-3857).
+  readonly taskGroupPanel: ScreenRect
   readonly dividers: readonly PanelDivider[]
   readonly scrollbars: readonly Scrollbar[]
 }
@@ -938,7 +940,7 @@ const DROP_CUE_WORDS = displayWords.dropCue.find((one) => one.part === 'dropToOp
 // Spec: OP-17, U-68, U-32, T-280
 /** @purity pure */
 function dropCueOf(session: ScreenSession, canvas: ScreenRect, language: DisplayLanguage): Pick<ScreenView, 'dropCue'> {
-  if (session.screen.dropCueDisplayState.kind === 'hidden' || DROP_CUE_WORDS === undefined) return {}
+  if (session.screen.currentDropCueDisplayState.kind === 'hidden' || DROP_CUE_WORDS === undefined) return {}
   return { dropCue: { text: DROP_CUE_WORDS.text[language], area: canvas } }
 }
 
@@ -984,7 +986,7 @@ export function screenViewFromRegions(
     ...tableWindowsOf(session, readings, { schedule, settings, canvas: regions.scheduleCanvas }),
   }
 
-  const echo = session.screen.scaleMessageDisplayState
+  const echo = session.screen.currentScaleMessageDisplayState
   return {
     ...shown,
     ...pointerWordsOf(shown, regions, schedule, settings, session, readings),

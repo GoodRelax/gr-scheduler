@@ -605,11 +605,10 @@ export function markHeadEntries(entries: HeadEntries, panel: TaskGroupPanel): vo
 /** @purity pure */
 export function taskGroupsTopPx(panel: TaskGroupPanel): number | null {
   let top: number | null = null
-  for (const title of panel.pinnedTitles) {
-    if (top === null || title.box.y < top) top = title.box.y
-  }
-  for (const title of panel.titles) {
-    if (top === null || title.box.y < top) top = title.box.y
+  for (const titles of [panel.pinnedTitles, panel.titles]) {
+    for (const title of titles) {
+      if (top === null || title.box.y < top) top = title.box.y
+    }
   }
   return top
 }

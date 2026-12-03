@@ -1426,6 +1426,18 @@ section "99  the part files of a split document join back into that document"
 PYTHONIOENCODING=utf-8 python tools/spec_files.py --check || failed
 
 echo ""
+section "100 no hand-written src file grows past 1,000 lines"
+# JDG-695 (owner, 2026-09-26): a hand-written src file over 1,000 lines MUST
+# be split, and a check stops any file from crossing 1,000 again. CR-578 took
+# frame-loop.ts from 4,495 hand lines to 769; the 18 files still over the
+# limit are held at their count in file-size-baseline.txt (a ratchet like
+# checks 60 and 96: growth or a new crossing is red, a shrink asks for the
+# line to be lowered). Generated regions are left out. MEASURED 2026-12-03:
+# 219 tracked src files, 18 over the limit.
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-file-size.py --self-test || failed
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-file-size.py || failed
+
+echo ""
 section "NOT COVERED  what this run did not look at"
 # ⛔ Printed on every run, green or red. A suite that names only what it
 # checked gets read as having checked everything, so a gate that sees only

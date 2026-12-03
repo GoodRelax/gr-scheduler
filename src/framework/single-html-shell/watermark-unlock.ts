@@ -5,7 +5,10 @@
 
 import { readBrowserStored } from './browser-stored-values'
 import { isWatermarkUnlockMatched } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
-import { openSurfaceNameIn, WATERMARK_UNLOCK_ROW, type FrameLoopHands } from './frame-loop'
+import type { FrameLoopHands } from './frame-loop'
+import { openSurfaceNameIn } from './screen-session-queries'
+
+export const WATERMARK_UNLOCK_ROW = 'U-60'
 
 const HEX_DIGIT_BITS = 4
 const HEX_DIGIT_MASK = 0xf

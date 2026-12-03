@@ -337,14 +337,14 @@
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 102,
-    "rows": 90,
-    "xEvidence": 170
+    "evidence": 100,
+    "rows": 93,
+    "xEvidence": 136
    },
    "prefixes": [
     "FR"
    ],
-   "count": 362
+   "count": 329
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -352,7 +352,7 @@
    "family": "rows",
    "fields": {
     "evidence": 247,
-    "rows": 196,
+    "rows": 197,
     "xEvidence": 334
    },
    "prefixes": [
@@ -404,7 +404,7 @@
     "WM",
     "ZE"
    ],
-   "count": 777
+   "count": 778
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -517,14 +517,14 @@
    "family": "RS",
    "fields": {
     "evidence": 5,
-    "rows": 4,
-    "xEffectArgument": 21,
-    "xEvidence": 10
+    "rows": 5,
+    "xEffectArgument": 23,
+    "xEvidence": 12
    },
    "prefixes": [
     "RS"
    ],
-   "count": 40
+   "count": 45
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1158,12 +1158,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 746
+   "count": 751
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 87
+   "count": 89
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1178,12 +1178,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 64
+   "count": 66
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 57
+   "count": 58
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1198,12 +1198,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 119
+   "count": 122
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/state-machines.json",
-   "count": 55
+   "count": 56
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1740,8 +1740,8 @@
    "TR": 3,
    "TW": 3,
    "UD": 5,
-   "UF": 201,
-   "UT": 17,
+   "UF": 220,
+   "UT": 18,
    "VM": 4,
    "WS": 7
   },

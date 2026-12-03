@@ -34,7 +34,6 @@
 | `<machine>.<carry>` | 同じ領域のそのステートマシンの、いまの状態が運ぶ値。いまの状態がその値を運ばなければ `null` |
 | `taskGroup.<column>` | 文書に保存する値を持つ領域（`SD-5`）だけ: 升が木の状態を決めるタスクグループの列（`_assets/fig-erd-detail.md` の `TaskGroup`）。根の升にはタスクグループが無く、`null` を読む |
 | `in(<machine>.<state>)` | 同じ領域のそのステートマシンが、いまその状態か、その下の状態にいる |
-| `inAfter(<machine>.<state>)` | 同じ出来事の 1 段を終えた後に、同じ領域のそのステートマシンがその状態か、その下の状態にいる |
 | `<function>(<argument>, ...)` | 下の関数の値。引数の数は関数ごとに決まっている |
 | `'text', 0, true, false, null, [a, b, ...]` | 字・整数・真偽・値が無いこと・並び。`null` の欄は `null` である |
 
@@ -114,18 +113,19 @@
 | `screen/surfaceEntryPressed` | 入力: `IC-2` ・ `SK-12` | `surfaceName` | `openSurfaceStateMachine` |
 | `screen/surfaceRaisedByFlow` | 副作用の結果（ファイルの領域が面を立てる）: `OP-3` ・ `U-56` ・ `U-61` ・ `U-62` | `surfaceName` | `openSurfaceStateMachine` |
 | `screen/flowSurfaceAnswered` | 入力（`U-56` ・ `U-61` の答えの入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事も作る）: `IC-71` ・ `IC-72` ・ `IC-73` ・ `IC-95` ・ `IC-96` ・ `IC-97` ・ `OP-3` ・ `FR-022` | `surfaceName` | `openSurfaceStateMachine` |
-| `screen/surfaceCloseAsked` | 入力: `IC-52` | `target`（閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpModal`（ヘルプ、`U-30`）の 3 つ） | `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `helpDisplayStateMachine` ・ `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
-| `screen/escapePressed` | 入力（`Esc`）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | `armModeStateMachine` ・ `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `dualCursorModeStateMachine` ・ `tooltipDisplayStateMachine` ・ `searchPanelDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
+| `screen/surfaceCloseAsked` | 入力: `IC-52` | `target`（閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpModal`（ヘルプ、`U-30`）の 3 つ） | `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `helpDisplayStateMachine` |
+| `screen/escapePressed` | 入力（`Esc`）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | `armModeStateMachine` ・ `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `dualCursorModeStateMachine` ・ `tooltipDisplayStateMachine` ・ `searchPanelDisplayStateMachine` ・ `helpDisplayStateMachine` |
 | `screen/armEntryPressed` | 入力: `IC-23` ・ `IC-24` ・ `IC-25` ・ `IC-26` ・ `IC-27` ・ `IC-61` ・ `IC-35` ・ `IC-36` ・ `IC-142` ・ `FR-016` | `armKind` ／ `shapeKind` ／ `glyph` | `armModeStateMachine` |
 | `screen/watermarkEntryPressed` | 入力: `IC-41` ・ `WM-10` | — | `openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` |
 | `screen/watermarkUnlockAnswered` | 入力（`U-60` の答え）: `U-60` ・ `WM-6` ・ `WM-7` | `isProceeding` | `openSurfaceStateMachine` |
 | `screen/watermarkUnlockMatched` | 副作用の結果（照合）: `WM-6` ・ `WM-8` | — | `openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` |
 | `screen/watermarkUnlockMismatched` | 副作用の結果（照合）: `WM-8` | — | `openSurfaceStateMachine` |
-| `screen/settingsEntryPressed` | 入力: `IC-17` ・ `FR-072` | — | `propertiesPanelContentStateMachine` ・ `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
-| `screen/propertiesOfChoiceAsked` | 入力（パネルを出すことを要求が名指した押下。員数は各要求が持つ）: `FR-072` | `subject` | `propertiesPanelContentStateMachine` ・ `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
-| `screen/selectionMoved` | ほかの領域の結果（選択）: `FR-072` | `subject`（空もありうる） | `propertiesPanelContentStateMachine` ・ `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
-| `screen/createdNameSettled` | 入力（作った直後の名前の欄の編集が終わった後の `Enter` —— 表 T-292 の `createdTaskNamingStateMachine` が `createdNameEnded` に居るとき（表 T-283 の `RG-10`）。名前付けのあいだでも、ほかの欄の編集を終えた `Enter` では送らない）: `FR-091` ・ `SK-19` | — | `propertiesPanelContentStateMachine` ・ `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
-| `screen/settleKeyPressed` | 入力（`SK-19` の 2 段目）: `SK-19` ・ `FR-070` | `hasSurfaceOrConfirmation` ／ `hasUnsettledEntry` | `propertiesPanelContentStateMachine` ・ `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
+| `screen/settingsEntryPressed` | 入力: `IC-17` ・ `FR-072` | — | `propertiesPanelContentStateMachine` |
+| `screen/propertiesOfChoiceAsked` | 入力（パネルを出すことを要求が名指した押下。員数は各要求が持つ）: `FR-072` | `subject` | `propertiesPanelContentStateMachine` |
+| `screen/selectionMoved` | ほかの領域の結果（選択）: `FR-072` | `subject`（空もありうる） | `propertiesPanelContentStateMachine` |
+| `screen/documentSettingsLeft` | 同じ領域の状態の出入り（プロパティパネルが文書設定を出さなくなった（`propertiesPanelContentStateMachine` が `documentSettingsDisplayed` を出た。その状態の exit が起こす））: `FR-072` ・ `FR-156` | — | `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` |
+| `screen/createdNameSettled` | 入力（作った直後の名前の欄の編集が終わった後の `Enter` —— 表 T-292 の `createdTaskNamingStateMachine` が `createdNameEnded` に居るとき（表 T-283 の `RG-10`）。名前付けのあいだでも、ほかの欄の編集を終えた `Enter` では送らない）: `FR-091` ・ `SK-19` | — | `propertiesPanelContentStateMachine` |
+| `screen/settleKeyPressed` | 入力（`SK-19` の 2 段目）: `SK-19` ・ `FR-070` | `hasSurfaceOrConfirmation` ／ `hasUnsettledEntry` | `propertiesPanelContentStateMachine` |
 | `screen/dualCursorEntryPressed` | 入力: `IC-45` ・ `DC-1` ・ `DC-4` | `date`（置く日付） ／ `hasDaysToPlace` | `armModeStateMachine` ・ `dualCursorModeStateMachine` |
 | `screen/guideCursorEntryPressed` | 入力: `IC-47` ・ `IC-48` ・ `DC-9` | `guideCursor`（押したガイドカーソルの値（`S-66`）） | 根 ・ `dualCursorModeStateMachine` |
 | `screen/dualCursorPlaced` | 入力（`Task Group Lanes` のクリック）: `DC-2` ・ `PTD-2` | `date`（置く日付） | `dualCursorModeStateMachine` |
@@ -180,7 +180,6 @@
 | `isFlowAwaitingAnswer` | `openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']` | `OP-3` ・ `U-56` ・ `U-61` ・ `RS-27` |
 | `isFullScreen` | `event.isFullScreen` | `FR-071` |
 | `isHelpTarget` | `event.target == 'helpModal'` | `IC-52` ・ `FR-036` |
-| `isLeavingDocumentSettings` | `in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)` | `FR-072` ・ `FR-156` ・ `FR-157` ・ `FR-159` |
 | `isNewStartDateEmpty` | `event.newStartDate == ''` | `FO-17` ・ `WH-12` |
 | `isOpenAccepted` | `event.isOpenAccepted`（いまファイルを開けるか（領域 `fileFlow` の `fileOperationStateMachine.idle` で、問いが立っていない）は、呼び手が判じて運ぶ） | `OP-17` |
 | `isOtherThanShownBase` | `event.isOtherThanShownBase`（選んだタイムゾーンが、いまの見せる基準と違うかは、呼び手が判じて運ぶ） | `FO-14` |
@@ -240,6 +239,8 @@
 
 表に無い出来事は `armModeStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 21（葉の状態 7 × 出来事 3）、ガードの枝ごとに数えて 39。
+
 ### ステートマシン `paletteDisplayStateMachine`
 
 [![paletteDisplayStateMachine](fig-sm-paletteDisplayStateMachine.svg)](fig-sm-paletteDisplayStateMachine.svg)
@@ -256,6 +257,8 @@
 
 表に無い出来事は `paletteDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 6（葉の状態 3 × 出来事 2）、ガードの枝ごとに数えて 6。
+
 ### ステートマシン `milestoneListDisplayStateMachine`
 
 [![milestoneListDisplayStateMachine](fig-sm-milestoneListDisplayStateMachine.svg)](fig-sm-milestoneListDisplayStateMachine.svg)
@@ -268,6 +271,8 @@
 - `milestoneListDisplayStateMachine.open` —— 根拠 `S-142` ・ `IC-50`
 
 表に無い出来事は `milestoneListDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 2（葉の状態 2 × 出来事 1）、ガードの枝ごとに数えて 2。
 
 ### ステートマシン `fullScreenModeStateMachine`
 
@@ -282,6 +287,8 @@
 - `fullScreenModeStateMachine.full` —— 根拠 `S-99f` ・ `FR-071`
 
 表に無い出来事は `fullScreenModeStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 6。
 
 ### ステートマシン `openSurfaceStateMachine`
 
@@ -304,6 +311,8 @@
 
 表に無い出来事は `openSurfaceStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 18（葉の状態 2 × 出来事 9）、ガードの枝ごとに数えて 30。
+
 ### ステートマシン `watermarkDisplayStateMachine`
 
 [![watermarkDisplayStateMachine](fig-sm-watermarkDisplayStateMachine.svg)](fig-sm-watermarkDisplayStateMachine.svg)
@@ -318,12 +327,15 @@
 
 表に無い出来事は `watermarkDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
+
 ### ステートマシン `propertiesPanelContentStateMachine`
 
 [![propertiesPanelContentStateMachine](fig-sm-propertiesPanelContentStateMachine.svg)](fig-sm-propertiesPanelContentStateMachine.svg)
 
 | 出来事 | `hidden` | `selectionDisplayed` | `documentSettingsDisplayed` |
 | --- | --- | --- | --- |
+| exit | — | — | / 出来事 `documentSettingsLeft` を起こす（どの出方でも、文書設定の下書きを捨てさせる） |
 | `screen/surfaceCloseAsked` | — | → `hidden` [`isPanelTarget`（`event.target == 'panel'`）]<br>それ以外 → — | → `hidden` [`isPanelTarget`（`event.target == 'panel'`）]<br>それ以外 → — |
 | `screen/escapePressed` | — | → `hidden` [`isRungPropertiesPanel`（`event.rung == 'propertiesPanel'`）]<br>それ以外 → — | → `hidden` [`isRungPropertiesPanel`（`event.rung == 'propertiesPanel'`）]<br>それ以外 → — |
 | `screen/settingsEntryPressed` | → `documentSettingsDisplayed` | → `documentSettingsDisplayed` | → `hidden`（直前の選択物の有無を問わない） |
@@ -334,9 +346,11 @@
 
 - `propertiesPanelContentStateMachine.hidden` —— 初期。根拠 `S-99h`
 - `propertiesPanelContentStateMachine.selectionDisplayed` —— 運ぶ値 `subject`（選択とタスクグループの集合）。根拠 `S-99h` ・ `IR-2` ・ `FR-072`
-- `propertiesPanelContentStateMachine.documentSettingsDisplayed` —— 根拠 `S-99h` ・ `FR-072` ・ `IC-17`
+- `propertiesPanelContentStateMachine.documentSettingsDisplayed` —— exit / 出来事 `documentSettingsLeft` を起こす。根拠 `S-99h` ・ `FR-072` ・ `IC-17`
 
 表に無い出来事は `propertiesPanelContentStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 21（葉の状態 3 × 出来事 7）、ガードの枝ごとに数えて 29。
 
 ### ステートマシン `dualCursorModeStateMachine`
 
@@ -357,6 +371,8 @@
 
 表に無い出来事は `dualCursorModeStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 12（葉の状態 3 × 出来事 4）、ガードの枝ごとに数えて 15。
+
 ### ステートマシン `scaleMessageDisplayStateMachine`
 
 [![scaleMessageDisplayStateMachine](fig-sm-scaleMessageDisplayStateMachine.svg)](fig-sm-scaleMessageDisplayStateMachine.svg)
@@ -373,6 +389,8 @@
 
 表に無い出来事は `scaleMessageDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 6（葉の状態 2 × 出来事 3）、ガードの枝ごとに数えて 6。
+
 ### ステートマシン `tooltipDisplayStateMachine`
 
 [![tooltipDisplayStateMachine](fig-sm-tooltipDisplayStateMachine.svg)](fig-sm-tooltipDisplayStateMachine.svg)
@@ -386,6 +404,8 @@
 - `tooltipDisplayStateMachine.dismissed` —— 根拠 `IN-3` ・ `IN-4`
 
 表に無い出来事は `tooltipDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
 ### ステートマシン `searchPanelDisplayStateMachine`
 
@@ -408,6 +428,8 @@
 
 表に無い出来事は `searchPanelDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 24（葉の状態 4 × 出来事 6）、ガードの枝ごとに数えて 26。
+
 ### ステートマシン `helpDisplayStateMachine`
 
 [![helpDisplayStateMachine](fig-sm-helpDisplayStateMachine.svg)](fig-sm-helpDisplayStateMachine.svg)
@@ -428,6 +450,8 @@
 
 表に無い出来事は `helpDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 20（葉の状態 4 × 出来事 5）、ガードの枝ごとに数えて 25。
+
 ### ステートマシン `landingMarkDisplayStateMachine`
 
 [![landingMarkDisplayStateMachine](fig-sm-landingMarkDisplayStateMachine.svg)](fig-sm-landingMarkDisplayStateMachine.svg)
@@ -443,6 +467,8 @@
 
 表に無い出来事は `landingMarkDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 6（葉の状態 2 × 出来事 3）、ガードの枝ごとに数えて 6。
+
 ### ステートマシン `dropCueDisplayStateMachine`
 
 [![dropCueDisplayStateMachine](fig-sm-dropCueDisplayStateMachine.svg)](fig-sm-dropCueDisplayStateMachine.svg)
@@ -457,6 +483,8 @@
 
 表に無い出来事は `dropCueDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
+
 ### ステートマシン `baseTimeZoneDraftStateMachine`
 
 [![baseTimeZoneDraftStateMachine](fig-sm-baseTimeZoneDraftStateMachine.svg)](fig-sm-baseTimeZoneDraftStateMachine.svg)
@@ -466,19 +494,15 @@
 | `screen/baseTimeZoneChosen` | → `drafted` [`isOtherThanShownBase`（`event.isOtherThanShownBase`）]（いまの見せる基準と同じタイムゾーンを選んだときは移らない）<br>それ以外 → — | → 自己 [`isOtherThanShownBase`（`event.isOtherThanShownBase`）]（`chosenRegion` を書き換える）<br>→ `untouched` [not `isOtherThanShownBase`（`event.isOtherThanShownBase`）]（いまの見せる基準を選び直したので、下書きを捨てる） |
 | `screen/baseChangeEntryPressed` | — | → `untouched` / `issueBaseChangeCommand`（`keepGlobalTime` は `CM-111`（`editDocumentSettings`、見せる基準を変える）を、`keepLocalTime` は `CM-94` と `CM-111`（見せる基準をスケジュールデータのタイムゾーンへ戻す）を、1 回の書き込みで出す。確認を取らない） |
 | `screen/baseChangeCancelPressed` | — | → `untouched`（何も書かない） |
-| `screen/surfaceCloseAsked` | — | → `untouched` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる）<br>それ以外 → — |
-| `screen/escapePressed` | — | → `untouched` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる）<br>それ以外 → — |
-| `screen/settingsEntryPressed` | — | → `untouched` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる）<br>それ以外 → — |
-| `screen/propertiesOfChoiceAsked` | — | → `untouched` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる）<br>それ以外 → — |
-| `screen/selectionMoved` | — | → `untouched` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる）<br>それ以外 → — |
-| `screen/createdNameSettled` | — | → `untouched` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる）<br>それ以外 → — |
-| `screen/settleKeyPressed` | — | → `untouched` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、下書きを捨てる）<br>それ以外 → — |
+| `screen/documentSettingsLeft` | — | → `untouched`（プロパティパネルが文書設定を出さなくなったので、下書きを捨てる） |
 | `screen/documentReplacedByOpenOrNew` | — | → `untouched` |
 
 - `baseTimeZoneDraftStateMachine.untouched` —— 初期。根拠 `FO-14` ・ `FR-156`
 - `baseTimeZoneDraftStateMachine.drafted` —— 運ぶ値 `chosenRegion`（`FR-156`。表 T-376 の種が標準時の行の鍵。いまの見せる基準と違う）。根拠 `FR-156` ・ `FO-14`
 
 表に無い出来事は `baseTimeZoneDraftStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 10（葉の状態 2 × 出来事 5）、ガードの枝ごとに数えて 12。
 
 ### ステートマシン `timeShiftDraftStateMachine`
 
@@ -489,19 +513,15 @@
 | `screen/timeShiftAmountSettled` | → `amountHeld` [not `isShiftZero`（`event.shiftMinutes == 0`）]<br>それ以外 → — | → 自己 [not `isShiftZero`（`event.shiftMinutes == 0`）]（`shiftMinutes` を書き換える）<br>→ `empty` [`isShiftZero`（`event.shiftMinutes == 0`）] |
 | `screen/timeShiftEntryPressed` | — | → 自己 / `raiseTimeShiftQuestion`（下書きの量で `QN-14` を問う。続けると答えたら `CM-98` を 1 回出す。量が 0 か空のあいだは `IC-162` が薄い（`FR-029`）） |
 | `screen/timeShiftLanded` | — | → `empty` |
-| `screen/surfaceCloseAsked` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる）<br>それ以外 → — |
-| `screen/escapePressed` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる）<br>それ以外 → — |
-| `screen/settingsEntryPressed` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる）<br>それ以外 → — |
-| `screen/propertiesOfChoiceAsked` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる）<br>それ以外 → — |
-| `screen/selectionMoved` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる）<br>それ以外 → — |
-| `screen/createdNameSettled` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる）<br>それ以外 → — |
-| `screen/settleKeyPressed` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、量を捨てる）<br>それ以外 → — |
+| `screen/documentSettingsLeft` | — | → `empty`（プロパティパネルが文書設定を出さなくなったので、下書きを捨てる） |
 | `screen/documentReplacedByOpenOrNew` | — | → `empty` |
 
 - `timeShiftDraftStateMachine.empty` —— 初期。根拠 `FO-16`
 - `timeShiftDraftStateMachine.amountHeld` —— 運ぶ値 `shiftMinutes`（`FR-157`。正負の分）。根拠 `FR-157` ・ `IC-162`
 
 表に無い出来事は `timeShiftDraftStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 10（葉の状態 2 × 出来事 5）、ガードの枝ごとに数えて 12。
 
 ### ステートマシン `wholeScheduleShiftDraftStateMachine`
 
@@ -512,19 +532,15 @@
 | `screen/wholeScheduleShiftDateSettled` | → `dateHeld` [not `isNewStartDateEmpty`（`event.newStartDate == ''`）]<br>それ以外 → — | → 自己 [not `isNewStartDateEmpty`（`event.newStartDate == ''`）]（`newStartDate` を書き換える）<br>→ `empty` [`isNewStartDateEmpty`（`event.newStartDate == ''`）] |
 | `screen/wholeScheduleShiftEntryPressed` | — | → 自己 / `raiseWholeScheduleShiftQuestion`（下書きの日で `QN-15` を問う。続けると答えたら `CM-99` を 1 回出す。適用のボタンが押せないあいだ（`WH-12`）は何もしない） |
 | `screen/wholeScheduleShiftLanded` | — | → `empty` |
-| `screen/surfaceCloseAsked` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる）<br>それ以外 → — |
-| `screen/escapePressed` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる）<br>それ以外 → — |
-| `screen/settingsEntryPressed` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる）<br>それ以外 → — |
-| `screen/propertiesOfChoiceAsked` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる）<br>それ以外 → — |
-| `screen/selectionMoved` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる）<br>それ以外 → — |
-| `screen/createdNameSettled` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる）<br>それ以外 → — |
-| `screen/settleKeyPressed` | — | → `empty` [`isLeavingDocumentSettings`（`in(propertiesPanelContentStateMachine.documentSettingsDisplayed) && !inAfter(propertiesPanelContentStateMachine.documentSettingsDisplayed)`）]（プロパティパネルが文書設定を出さなくなるときだけ、新しい開始日を捨てる）<br>それ以外 → — |
+| `screen/documentSettingsLeft` | — | → `empty`（プロパティパネルが文書設定を出さなくなったので、下書きを捨てる） |
 | `screen/documentReplacedByOpenOrNew` | — | → `empty` |
 
 - `wholeScheduleShiftDraftStateMachine.empty` —— 初期。根拠 `FO-17`
 - `wholeScheduleShiftDraftStateMachine.dateHeld` —— 運ぶ値 `newStartDate`（`FR-159` ・ `WH-2`。入れた新しい開始日（日だけ、`yyyy-mm-dd`）。空は空の字）。根拠 `FR-159` ・ `WH-12`
 
 表に無い出来事は `wholeScheduleShiftDraftStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 10（葉の状態 2 × 出来事 5）、ガードの枝ごとに数えて 12。
 
 ### ステートマシン `calendarDraftStateMachine`
 
@@ -541,6 +557,8 @@
 - `calendarDraftStateMachine.drafted` —— 運ぶ値 `calendarDraft`（`WC-2` ・ `WC-3` ・ `WC-4` ・ `WC-8`。稼働する曜日の集合（`AT-73` の符号）・週の始まり（`AT-17` の符号）・時間帯の行の並び（各行は始まりと終わりの字）・例外日の行の並び（`Exception` の形。足した行の `ordinal` は文書の最大 ＋ 1 から））。根拠 `FR-088` ・ `WC-2` ・ `WC-4` ・ `WC-8`
 
 表に無い出来事は `calendarDraftStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 8（葉の状態 2 × 出来事 4）、ガードの枝ごとに数えて 9。
 
 ## 通知（`notices`）
 
@@ -609,6 +627,8 @@
 
 表に無い出来事は `noticeDisplayStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 8（葉の状態 2 × 出来事 4）、ガードの枝ごとに数えて 16。
+
 ### ステートマシン `changeDeliveryStateMachine`
 
 [![changeDeliveryStateMachine](fig-sm-changeDeliveryStateMachine.svg)](fig-sm-changeDeliveryStateMachine.svg)
@@ -622,6 +642,8 @@
 - `changeDeliveryStateMachine.delivering` —— 根拠 `WS-2` ・ `RS-9` ・ `CA-3`
 
 表に無い出来事は `changeDeliveryStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
 ## 身振り（`gesture`）
 
@@ -688,6 +710,8 @@
 
 表に無い出来事は `pointerPressStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 12（葉の状態 3 × 出来事 4）、ガードの枝ごとに数えて 17。
+
 ### ステートマシン `taskGroupGrabStateMachine`
 
 [![taskGroupGrabStateMachine](fig-sm-taskGroupGrabStateMachine.svg)](fig-sm-taskGroupGrabStateMachine.svg)
@@ -705,6 +729,8 @@
 - `taskGroupGrabStateMachine.grabbed.carrying` —— 親 `taskGroupGrabStateMachine.grabbed`。根拠 `HF-15`
 
 表に無い出来事は `taskGroupGrabStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 12（葉の状態 3 × 出来事 4）、ガードの枝ごとに数えて 13。
 
 ## ファイル操作と問い（`fileFlow`）
 
@@ -814,6 +840,8 @@
 
 表に無い出来事は `fileOperationStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 98（葉の状態 7 × 出来事 14）、ガードの枝ごとに数えて 111。
+
 ### ステートマシン `confirmationStateMachine`
 
 [![confirmationStateMachine](fig-sm-confirmationStateMachine.svg)](fig-sm-confirmationStateMachine.svg)
@@ -833,6 +861,8 @@
 
 表に無い出来事は `confirmationStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 14（葉の状態 2 × 出来事 7）、ガードの枝ごとに数えて 21。
+
 ### ステートマシン `unsavedEditsStateMachine`
 
 [![unsavedEditsStateMachine](fig-sm-unsavedEditsStateMachine.svg)](fig-sm-unsavedEditsStateMachine.svg)
@@ -849,6 +879,8 @@
 - `unsavedEditsStateMachine.editsUnsaved` —— 根拠 `FR-100` ・ `LM-11`
 
 表に無い出来事は `unsavedEditsStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 10（葉の状態 2 × 出来事 5）、ガードの枝ごとに数えて 13。
 
 ## 名前付けと入力欄（`fieldEntry`）
 
@@ -916,6 +948,8 @@
 
 表に無い出来事は `createdTaskNamingStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 12（葉の状態 3 × 出来事 4）、ガードの枝ごとに数えて 16。
+
 ### ステートマシン `fieldEditStateMachine`
 
 [![fieldEditStateMachine](fig-sm-fieldEditStateMachine.svg)](fig-sm-fieldEditStateMachine.svg)
@@ -933,6 +967,8 @@
 - `fieldEditStateMachine.editingField` —— 運ぶ値 `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60`）。根拠 `AG-9` ・ `IN-5a` ・ `IN-4` ・ `IN-6` ・ `SK-19` ・ `IF-9`
 
 表に無い出来事は `fieldEditStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 15（葉の状態 3 × 出来事 5）、ガードの枝ごとに数えて 17。
 
 ## 選択（`selection`）
 
@@ -1015,6 +1051,8 @@
 
 表に無い出来事は `selectionStateMachine` を変えない（同じ参照）。
 
+試験の数の見積もり: 交点 16（葉の状態 2 × 出来事 8）、ガードの枝ごとに数えて 20。
+
 ## 操作の記録（`interactionRecord`）
 
 **表 T-295 — 操作の記録のステートマシン**
@@ -1032,6 +1070,7 @@
 | 出来事 | どこから来るか | 運ぶ値 | 動かすもの |
 | --- | --- | --- | --- |
 | `interactionRecord/interactionRecordToggled` | 入力（`IC-76` を押して離した。記録していないときは始め、記録しているときは止める —— 開始と停止は同じ 1 つの入口である）: `IC-76` ・ `FR-102` | — | `interactionRecordingStateMachine` |
+| `interactionRecord/interactionRecordHandOutFailed` | 副作用の結果（記録の文をクリップボードへ渡せなかった（書き込みが拒まれたか、クリップボードの口が無い）。止めの遷移の後に答えが来るので、記録をまた始めた後に届くこともある）: `FR-102` ・ `CHN-9` ・ `RS-15` | — | `interactionRecordingStateMachine` |
 
 ### 根 `interactionRecord` の値
 
@@ -1053,12 +1092,15 @@
 
 | 出来事 | `notRecording` | `recordingInteractions` |
 | --- | --- | --- |
-| `interactionRecord/interactionRecordToggled` | → `recordingInteractions` / `beginInteractionRecord`（記録の溜めを空にし、始めた時刻を取り、始めたことを 1 行目に書く） | → `notRecording` / `handInteractionRecordToClipboard`（止めたことを書き、記録の文を組んでクリップボードへ渡し、溜めを空にする） |
+| `interactionRecord/interactionRecordToggled` | → `recordingInteractions` / `beginInteractionRecord`（記録の溜めを空にし、始めた時刻を取り、始めたことを 1 行目に書く） | → `notRecording` / `handInteractionRecordToClipboard`（止めたことを書き、記録の文を組んでクリップボードへ渡し、渡せたときに溜めを空にする（渡せなければ `interactionRecordHandOutFailed`）） |
+| `interactionRecord/interactionRecordHandOutFailed` | → 自己 / `raiseNotice`（`RS-15`）（故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる） | → 自己 / `raiseNotice`（`RS-15`）（故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる） |
 
 - `interactionRecordingStateMachine.notRecording` —— 初期。根拠 `S-206` ・ `FR-102`
 - `interactionRecordingStateMachine.recordingInteractions` —— 根拠 `FR-102` ・ `S-206` ・ `IC-76`
 
 表に無い出来事は `interactionRecordingStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 4。
 
 ## `Agent API`（`agentApi`）
 
@@ -1116,6 +1158,8 @@
 - `agentApiEnablingStateMachine.enabled` —— 根拠 `FR-065` ・ `S-99b`
 
 表に無い出来事は `agentApiEnablingStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
 ## タスクグループの木（`taskGroupTree`）
 
@@ -1198,3 +1242,5 @@
 - `showModeStateMachine.hiddenUntilZoomIn` —— 根拠 `AT-153` ・ `HF-11` ・ `HR-4`
 
 表に無い出来事は `showModeStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 36（葉の状態 4 × 出来事 9）、ガードの枝ごとに数えて 64。

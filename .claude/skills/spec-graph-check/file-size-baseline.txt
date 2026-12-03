@@ -1,0 +1,20 @@
+# Check 100 (check-file-size.py): hand-written src files over 1,000 lines, held at their count (JDG-695, CR-578 section 5.1).
+# One "<count> <path>" per line. A file that grows fails; a file that shrinks asks for its line to be lowered.
+# Raising a line needs the owner's OK (JDG-520). Started 2026-12-03 on the CR-578 tree (frame-loop.ts left the list: 4,495 -> 769).
+2592 src/adapter/screen-renderer/properties-panel.ts
+1640 src/adapter/screen-renderer/delay-diagnostics-report.ts
+1562 src/framework/dom-screen-surface/dom-screen-surface.ts
+1533 src/framework/dom-screen-surface/properties-panel-drawing.ts
+1504 src/adapter/input-command-translator/input-command-translator.ts
+1440 src/entity/document-model/schedule/delay-diagnostics.ts
+1422 src/entity/document-model/schedule/delay-fixes.ts
+1345 src/framework/dom-screen-surface/search-panel-drawing.ts
+1329 src/adapter/document-codec/mspdi-codec.ts
+1325 src/framework/single-html-shell/document-file-flow.ts
+1263 src/entity/layout-engine/item-hit-area/item-hit-area.ts
+1125 src/adapter/agent-api-endpoint/agent-api-members.ts
+1111 src/use-case/import-document/import-document.ts
+1107 src/adapter/input-command-translator/item-grab.ts
+1068 src/framework/mcp-relay-server/mcp-relay-server.ts
+1012 src/adapter/svg-renderer/schedule-task-figures.ts
+1006 src/adapter/screen-renderer/screen-renderer.ts

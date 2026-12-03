@@ -73,6 +73,16 @@ export function nextStepElement(host: Document, text: string, link?: LinkedWords
   return line
 }
 
+// Spec: NT-2, FR-076
+/** @purity non-pure */
+export function dismissButtonElement(host: Document, text: string, keyAttribute: string, key: string): HTMLElement {
+  const dismiss = made(host, 'button', entryStyle() + STYLE.noticeDismiss)
+  dismiss.setAttribute('type', 'button')
+  dismiss.setAttribute(keyAttribute, key)
+  dismiss.textContent = text
+  return dismiss
+}
+
 // Spec: NT-1, NT-3a, NT-8, NT-5, NT-6, NT-9
 /** @purity non-pure */
 export function noticeElement(host: Document, notice: Notice): HTMLElement {
@@ -92,11 +102,7 @@ export function noticeElement(host: Document, notice: Notice): HTMLElement {
   notice.nextSteps.forEach(/** @purity non-pure */ (step, index) => {
     drawn.append(nextStepElement(host, step, notice.nextStepLinks?.[index]))
   })
-  const dismiss = made(host, 'button', entryStyle() + STYLE.noticeDismiss)
-  dismiss.setAttribute('type', 'button')
-  dismiss.setAttribute(NOTICE_DISMISS_KEY_ATTRIBUTE, notice.dismissKey)
-  dismiss.textContent = notice.dismissText
-  drawn.append(dismiss)
+  drawn.append(dismissButtonElement(host, notice.dismissText, NOTICE_DISMISS_KEY_ATTRIBUTE, notice.dismissKey))
   return drawn
 }
 

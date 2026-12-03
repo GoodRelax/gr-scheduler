@@ -6,12 +6,13 @@
 import { isCanvasElementVisible } from '../../document-model/document-settings/document-settings'
 import { compareDays, dayOf, type Task } from '../../document-model/schedule/schedule'
 import type { TaskPlacement } from '../schedule-layout/schedule-layout'
-import { point, type GeometryInputs, type Path } from './schedule-geometry'
+import { point, type BarGeometry, type GeometryInputs, type Path } from './schedule-geometry'
 
 // Spec: T-020a, GD-1, GD-2, GD-3, GD-4, GD-5
+// Why: the drawn actual is passed in so a line-shaped one (an arrow or a dumbbell, GD-3) gives its own height.
 /** @purity pure */
 export function guidesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
-                  actualHeight: number): readonly Path[] {
+                  actualHeight: number, actual: BarGeometry | null): readonly Path[] {
   const settings = inputs.settings
   if (!isCanvasElementVisible(settings, 'isPlanBarVisible') || !isCanvasElementVisible(settings, 'isActualBarVisible') || placed.actualX === null) return []
   const middle = placed.y + placed.planHeight / 2
@@ -35,6 +36,8 @@ export function guidesOf(inputs: GeometryInputs, task: Task, placed: TaskPlaceme
   const from = rightwards ? actualX0 : actualX1
   const toDay = rightwards ? planX1 : planX0
 
+  // Spec: GD-3
+  if (actual?.form === 'line') return [[point(from, actual.from.y), point(toDay, actual.from.y)]]
   if (placed.actualPlacement === 'below') {
     const below = placed.y + placed.planHeight + settings.actualGap + actualHeight / 2
     return [[point(from, below), point(toDay, below)]]

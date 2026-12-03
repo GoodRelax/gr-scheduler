@@ -62,7 +62,7 @@ export interface TaskFiguresInput {
   readonly selected: ReadonlySet<number>
   readonly selectedLinks: ReadonlySet<string>
   readonly landingLink: string | null
-  readonly pointerInsideDummyTaskUids: readonly number[]
+  readonly pointerOnDummyTaskUid: number | null
   readonly pointerOnMarkerTaskUid: number | null
   readonly isOffScreenSkipped: boolean
   readonly drawnFrom: number
@@ -554,7 +554,7 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
     placedOf,
     visualOf,
     selected,
-    pointerInsideDummyTaskUids,
+    pointerOnDummyTaskUid,
     pointerOnMarkerTaskUid,
   } = input
 
@@ -630,7 +630,7 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
     )
     if (dummy !== null) {
       const marks = barSvg(dummy.figure, actual, plan.fill, `${taskKey}-dummies`)
-      const faintness = pointerInsideDummyTaskUids.includes(task.taskUid) ? 1 : settings.dummyOpacity
+      const faintness = pointerOnDummyTaskUid === task.taskUid ? 1 : settings.dummyOpacity
       ;(isPinnedTask ? actualPartsPinned : actualParts).push(
         `<g opacity="${rounded(faintness)}"${figureKey(`${taskKey}-dummies`)}>${marks}</g>`,
       )
@@ -910,7 +910,7 @@ export function linkKeyOf(link: { readonly predecessorUid: number; readonly succ
 // Why: read through ?. -- a caller older than the landing mark passes none, and none reads as hidden.
 /** @purity pure */
 export function landingLinkOf(viewer: ViewerValues): string | null {
-  const mark = viewer.landingMarkDisplayState
+  const mark = viewer.currentLandingMarkDisplayState
   // Why: a jump's mark (SJ-10) circles a shape and lands on no line.
   return mark?.kind === 'shown' && mark.landedLink !== null ? linkKeyOf(mark.landedLink) : null
 }
@@ -966,22 +966,13 @@ function drawnDummyOf(
   return { ink: dummy.ink, figure: dummy.figure }
 }
 
-// Spec: ZO-2, CA-1, PI-19
-// Why: the one test of whether the pointer is inside a drawn dummy's ink box, read by the drawing and by the held picture's key.
-// Trap: every task with a drawn dummy, culled or not: a culled one is not drawn, so naming it only makes the key stricter.
+// Spec: ZO-2, CA-1, PI-19, IMPS-1660
+// Why: the one test of whether the pointer is on a dummy's grab area, read by the drawing and by the held picture's key;
+// the answering grab, not the ink box: where the marker answers inside the dummy's box, only the marker darkens.
 /** @purity pure */
-export function pointerInsideDummyTaskUidsOf(geometry: ScheduleGeometry, pointer: Point | null): readonly number[] {
-  if (pointer === null) return []
-  const inside: number[] = []
-  for (const task of geometry.tasks) {
-    const ink = drawnDummyOf(task, 'screen')?.ink
-    if (ink === undefined) continue
-    const center: Point = { x: ink.x + ink.width / 2, y: ink.y + ink.height / 2 }
-    if (Math.abs(pointer.x - center.x) <= ink.width / 2 && Math.abs(pointer.y - center.y) <= ink.height / 2) {
-      inside.push(task.taskUid)
-    }
-  }
-  return inside
+export function pointerOnDummyTaskUidOf(hovered: Hit | null): number | null {
+  if (hovered === null || hovered.item.kind !== 'task' || !DUMMY_GRAB_ROWS.includes(hovered.grab)) return null
+  return hovered.item.taskUid
 }
 
 // Spec: ZO-3, T-266, CA-1, PI-19, IMPS-492, IMPS-1660
@@ -1017,3 +1008,5 @@ function endOutlineSvg(plan: BarGeometry, color: string, planStroke: number, key
 }
 
 const MARKER_GRAB_ROWS: readonly Hit['grab'][] = ['GA-18']
+
+const DUMMY_GRAB_ROWS: readonly Hit['grab'][] = ['GA-5', 'GA-6', 'GA-17', 'GA-21', 'GA-22']

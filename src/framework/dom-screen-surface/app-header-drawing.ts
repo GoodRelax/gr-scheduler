@@ -9,9 +9,8 @@ import {
   NOT_STORED_HELP_SIZES,
   ROLE,
   STYLE,
-  anchorKey,
+  anchoredEntry,
   chromeScaledPx,
-  commandEntry,
   made,
   part,
 } from './dom-screen-surface'
@@ -132,12 +131,11 @@ export function fillAppHeader(
 
   const commands = part(host, 'span', ROLE.headerCommands, `${STYLE.headerCommands}margin-left:${appHeaderGapPx()}px;`)
   for (const item of items.commands) {
-    const entry = commandEntry(host, item)
-    // Trap: after commandEntry, never before: fillEntry replaces the body and drops the code.
+    const entry = anchoredEntry(host, item, anchors)
+    // Trap: after anchoredEntry, never before: fillEntry replaces the body and drops the code.
     if (item.icon === DISPLAY_LANGUAGE_ENTRY) {
       drawLanguageReading(host, entry, items.language)
     }
-    anchors.set(anchorKey({ kind: 'icon', icon: item.icon }), entry)
     commands.append(entry)
   }
 

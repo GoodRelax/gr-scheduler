@@ -206,7 +206,7 @@ const sessionOf = (item: ItemRef | null, taskGroupIds: readonly string[]): Scree
       ...emptyScreenSession.screen,
       screenLanguage: LANGUAGE,
       helpLanguage: LANGUAGE,
-      propertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } },
+      currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } },
     },
   } as ScreenSession
 }

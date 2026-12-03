@@ -201,8 +201,7 @@ export function exportSvg(scene: ExportScene): SvgExport {
   const drawnHere =
     appHeaderSvg(regions.appHeader, screenView.appHeaderItems, scene, ratio) +
     rectSvg(scaledRect(panel, ratio), chromeGround(scene)) +
-    pinned.map((title) => taskGroupTitleSvg(title, panel, drawn, ink, ratio)).join('') +
-    titles.map((title) => taskGroupTitleSvg(title, panel, drawn, ink, ratio)).join('') +
+    [...pinned, ...titles].map((title) => taskGroupTitleSvg(title, panel, drawn, ink, ratio)).join('') +
     groupGridLinesSvg(screenView, scene, ratio) +
     rulerAbbreviationsSvg(screenView, ink, ratio) +
     dividerLinesSvg(screenView, scene, ratio)

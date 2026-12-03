@@ -34,7 +34,13 @@ import {
   part,
 } from './dom-screen-surface'
 import { drawLanguageReading, spelledFileSize } from './app-header-drawing'
-import { confirmationAnswerElement, keepFromInput, linkElement, nextStepElement } from './notices-drawing'
+import {
+  confirmationAnswerElement,
+  dismissButtonElement,
+  keepFromInput,
+  linkElement,
+  nextStepElement,
+} from './notices-drawing'
 import {
   placedWindowBoxStyle,
   windowPartAt,
@@ -717,10 +723,7 @@ function importReportElements(host: Document, modal: ImportReport): readonly HTM
   const names = made(host, 'div', STYLE.confirmationNames)
   names.replaceChildren(...lines)
 
-  const dismiss = made(host, 'button', entryStyle() + STYLE.noticeDismiss)
-  dismiss.setAttribute('type', 'button')
-  dismiss.setAttribute(IMPORT_REPORT_DISMISS_ATTRIBUTE, 'true')
-  dismiss.textContent = modal.dismissText
+  const dismiss = dismissButtonElement(host, modal.dismissText, IMPORT_REPORT_DISMISS_ATTRIBUTE, 'true')
   const wayOut = made(host, 'div', STYLE.confirmationAnswers)
   wayOut.replaceChildren(dismiss)
   return [names, wayOut]

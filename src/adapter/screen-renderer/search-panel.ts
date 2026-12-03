@@ -322,7 +322,7 @@ function searchTableOf(
 
 /** @purity pure */
 function shownIn(session: ScreenSession): SearchPanelShown | null {
-  const display = session.screen.searchPanelDisplayState
+  const display = session.screen.currentSearchPanelDisplayState
   return display.kind === 'hidden' ? null : display.child.kind
 }
 

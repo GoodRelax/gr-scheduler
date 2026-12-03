@@ -62,7 +62,7 @@ import {
   type ProjectIdentity,
   type SaveFileForm,
 } from '../../adapter/file-gateway/file-gateway'
-import { exportPng, exportSvg, type ExportScene } from '../../adapter/image-exporter/image-exporter'
+import { exportPng, exportSvg, type ExportScene, type Rasterizer } from '../../adapter/image-exporter/image-exporter'
 import {
   DEFAULT_TASK_GROUP_NAME,
   delayFixBackupFileNameOf,
@@ -71,35 +71,30 @@ import {
   type DelayFixTelling,
   type ExportFormatId,
 } from '../../adapter/screen-renderer/screen-renderer'
+import type {
+  FrameLoopHands,
+  FrameValues,
+  HandedImport,
+  MergeCandidateLine,
+  MergeChoices,
+  MergeMapping,
+} from './frame-loop'
+import { isSizeSettled } from './frame-run'
+import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
+import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import {
-  AGENT_DOCUMENT_HANDED,
   CONFIRMATION_MANNER,
-  DOCUMENT_FILE_WRITE_ENDED,
-  DOCUMENT_OPEN_FAILED,
-  EDITED_BY_SCREEN,
-  EXPORT_CHOOSER_ROW,
-  GREATEST_KNOWN_SCHEMA_VERSION,
   HEIGHT_CEILING_REASON,
-  HISTORY_LIMITS,
   NOTICE_REASON_OF_RASTER_FAULT,
-  OPEN_CHOOSER_ROW,
   SEAM_ABSENT_REASON,
   STACK_SAFETY_CAP_REASON,
+  WORKING_TIMES_UNLIKE_DAY_REASON,
   discardQuestionOf,
-  isSizeSettled,
   noWorkingWeekdayReason,
   noticeReasonOfRefusals,
-  readInstantOfWrite,
-  readLocalMoment,
-  readSystemStandardTimeZone,
   type ConfirmationQuestion,
-  type FrameLoopHands,
-  type FrameValues,
-  type HandedImport,
-  type MergeCandidateLine,
-  type MergeChoices,
-  type MergeMapping,
-} from './frame-loop'
+} from './outcome-notices-and-questions'
+import { OPEN_CHOOSER_ROW } from './screen-session-queries'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
 import startupTemplateManifest from './startup-template-manifest.json'
@@ -108,9 +103,16 @@ export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
 
 export const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId
 
+export const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.schemaVersion
+
 const OPEN_ROUTE_CONTAINER_ORDER: readonly string[] = [EMBEDDED_DOCUMENT_ELEMENT_ID, STARTUP_TEMPLATE_ELEMENT_ID]
 
 const DIAGNOSTIC_FIX_BACKUP_SAVED: SessionEvent = { type: 'diagnosticFixBackupSaved' }
+export const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' }
+export const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' }
+export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' }
+
+export const EXPORT_CHOOSER_ROW = 'U-54'
 
 const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67'
 
@@ -223,7 +225,6 @@ function savedDocumentText(document: Document, savedAt: string): string {
   return jsonFromDocument(documentStampedAt(document, savedAt), writtenVersions())
 }
 
-// Trap: read at call time; frame-loop.ts imports this unit, so its constant is not set while this unit loads.
 /** @purity pure */
 function writtenVersions(): WrittenVersions {
   const buildVersionUtc = BUILD_VERSION_UTC
@@ -247,7 +248,7 @@ export function readBuildVersionUtc(): string | null {
 // Why: the head does not change while the page runs, so the version is read once, when this unit loads.
 const BUILD_VERSION_UTC = readBuildVersionUtc()
 
-// Trap: a function, not the constant; frame-loop.ts imports this unit, so the constant is unset while that one loads.
+// Trap: a function, not the constant; frame-run.ts shares an import cycle with this unit, so the constant may be unset while that one loads.
 /** @purity semi-pure-immutable */
 export function pageBuildVersionUtc(): string | null {
   return BUILD_VERSION_UTC
@@ -471,7 +472,7 @@ type LandedFixRows = readonly FixProposalRow[]
 
 // Spec: FM-10, RW-12
 // Why: the screen's fix entrance writes as the person, the stamp's own screen writer (lastEditedBy).
-// Trap: built when called, not at load: frame-loop.ts imports this file, so EDITED_BY_SCREEN is not yet set at load.
+// Trap: built when called, not at load: document-write-gate.ts shares an import cycle with this file, so EDITED_BY_SCREEN may not yet be set at load.
 /** @purity pure */
 function screenFixWriter(): FixLogWriter {
   return { type: EDITED_BY_SCREEN }
@@ -975,8 +976,6 @@ async function reopenDocumentIntoHold(
   await openDocumentIntoHold(hands, flow, store, OPEN_ROUTE_REOPEN)
 }
 
-export const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89'
-
 // Spec: FR-156, BK-4, IMPS-745
 // Why: MSPDI holds no zone, so a read MSPDI is the PC's standard time, told to nobody (FR-156).
 /** @purity semi-pure-mutable */
@@ -1233,17 +1232,30 @@ async function exportPictureContent(
   }
 }
 
+// Spec: RS-3, FR-029
+// Why: a missing seam says why nothing was written; a silent stop would end the step with nothing said.
+/** @purity non-pure */
+function requireSeam<Seam>(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, seam: Seam | undefined): Seam | null {
+  if (seam === undefined) hands.raiseNotice(SEAM_ABSENT_REASON, null)
+  return seam ?? null
+}
+
 // Spec: IO-4, IX-6
 /** @purity non-pure */
 async function rasteredContent(
   hands: DocumentFileFlowHands,
   scene: ExportScene,
 ): Promise<ChosenFileSaveRequest['content'] | null> {
-  const seam = hands.rasterizer
-  if (seam === undefined) {
-    hands.raiseNotice(SEAM_ABSENT_REASON, null)
-    return null
-  }
+  const seam = requireSeam(hands, hands.rasterizer)
+  if (seam === null) return null
+  const pngBytes = await pngOrNotice(hands, seam, scene)
+  return pngBytes === null ? null : { bytes: pngBytes }
+}
+
+// Spec: IO-4, IX-6, FR-025
+// Why: the one PNG road of a saved picture and a copied one (H08); null after it told why.
+/** @purity non-pure */
+export async function pngOrNotice(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array | null> {
   const painted = await exportPng(seam, scene)
   if (!painted.ok) {
     hands.raiseNotice(HEIGHT_CEILING_REASON, null)
@@ -1253,7 +1265,7 @@ async function rasteredContent(
     hands.raiseNotice(NOTICE_REASON_OF_RASTER_FAULT[painted.png.fault.reason], null)
     return null
   }
-  return { bytes: painted.png.pngBytes }
+  return painted.png.pngBytes
 }
 
 // Spec: IO-7
@@ -1262,11 +1274,8 @@ async function embeddedHtmlContent(
   hands: DocumentFileFlowHands,
   written: Document,
 ): Promise<ChosenFileSaveRequest['content'] | null> {
-  const seam = hands.appShell
-  if (seam === undefined) {
-    hands.raiseNotice(SEAM_ABSENT_REASON, null)
-    return null
-  }
+  const seam = requireSeam(hands, hands.appShell)
+  if (seam === null) return null
   const made = await exportEmbeddedHtml(seam, written, writtenVersions())
   if (!made.ok) {
     hands.raiseNotice(NOTICE_REASON_OF_EMBEDDED_HTML_FAULT[made.fault.reason], null)
@@ -1303,11 +1312,7 @@ export function answerSettledFormat(hands: DocumentFileFlowHands, format: Export
   // Trap: taken down before both gates, so each gate must raise a notice; a silent return
   // closes the chooser with nothing written and nothing said (FR-029).
   hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: EXPORT_CHOOSER_ROW }, hands.readValues())
-  const store = hands.files
-  if (store === undefined) {
-    hands.raiseNotice(SEAM_ABSENT_REASON, null)
-    return true
-  }
+  if (requireSeam(hands, hands.files) === null) return true
   hands.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: 'export', format }, fixBundle: null }, hands.readValues())
   return true
 }

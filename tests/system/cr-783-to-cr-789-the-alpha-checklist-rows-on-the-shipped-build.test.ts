@@ -112,7 +112,8 @@ test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, tab
     expect(zoomed, 'premise: the zoom is applied').toBe(true)
     await settle(page)
     const ticks = await hourTicks()
-    expect(ticks[1]!.minute - ticks[0]!.minute, 'premise: the ruler shows the one-hour tier').toBe(60)
+    // Why: the hour tier strides 1, 2 or 3 hours by the label width (IMPS-712); the tier, not the stride, is the premise.
+    expect([60, 120, 180], 'premise: the ruler shows the hour tier').toContain(ticks[1]!.minute - ticks[0]!.minute)
     const perMinute = (ticks[ticks.length - 1]!.x - ticks[0]!.x) / (ticks[ticks.length - 1]!.minute - ticks[0]!.minute)
     const xOf = (minute: number): number => ticks[0]!.x + (minute - ticks[0]!.minute) * perMinute
     const nine = Math.ceil(ticks[0]!.minute / 1440) * 1440 + 1440 + 9 * 60
