@@ -25,7 +25,8 @@ import type {
 import { jumpLandingRingOf } from '../../adapter/svg-renderer/svg-renderer'
 import { jumpLandingOf } from './delay-diagnostics-report-window'
 import { noteChoiceMoved } from './field-entry'
-import { REPORT_RESTORE_ENTRY, type AgentApiWiring, type FrameLoopHands, type FrameValues } from './frame-loop'
+import { REPORT_RESTORE_ENTRY } from './shell-answers-on-entry-release'
+import type { AgentApiWiring, FrameLoopHands, FrameValues } from './frame-loop'
 
 const SEARCH_HIT_JUMPED: ScreenValuesEvent = { type: 'searchHitJumped' }
 

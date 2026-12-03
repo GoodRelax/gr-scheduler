@@ -1255,6 +1255,16 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
+| `askToStartNewDocument` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#askToStartNewDocument` | -- | function askToStartNewDocument(parts: FrameLoopParts, frame: FrameValues \| null): void |
+| `carryOutAction` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#carryOutAction` | -- | function carryOutAction(parts: FrameLoopParts, action: InputAction \| null, frame: FrameValues, hasSettledFieldEntry = false): void |
+| `carryOutOwedAction` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#carryOutOwedAction` | -- | function carryOutOwedAction(parts: FrameLoopParts, owedAction: FileFlowOwedAction, frame: FrameValues \| null): void |
+| `followChoiceOnPanel` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#followChoiceOnPanel` | -- | function followChoiceOnPanel(parts: FrameLoopParts, frame: FrameValues): void |
+| `repeatHeldEntry` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#repeatHeldEntry` | -- | function repeatHeldEntry(parts: FrameLoopParts): void |
+| `SELECTION_CLEARED` | file only | const | `src/framework/single-html-shell/action-carry-out.ts#SELECTION_CLEARED` | -- | const SELECTION_CLEARED: SessionEvent = { type: 'selectionCleared' } |
+| `showDisplayScaleMessage` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#showDisplayScaleMessage` | -- | function showDisplayScaleMessage(parts: FrameLoopParts, shown: { readonly end: 'max' \| 'min' \| null }): void |
+| `showPropertiesOfChoice` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#showPropertiesOfChoice` | -- | function showPropertiesOfChoice(parts: FrameLoopParts, pick: PanelSubjectPick): void |
+| `showVerticalZoomEndMessage` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#showVerticalZoomEndMessage` | -- | function showVerticalZoomEndMessage(parts: FrameLoopParts, shown: { readonly end: 'max' \| 'min'; readonly zoomY: number }): void |
+| `startedDocumentOf` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#startedDocumentOf` | -- | function startedDocumentOf(emptyDocument: Document, created: string, scheduleDataTimeZone: string): Document |
 | `AgentApiOfCaller` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiOfCaller` | -- | type AgentApiOfCaller = (callerName: string \| null) => AgentApi |
 | `AgentApiRelayLink` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiRelayLink` | -- | interface AgentApiRelayLink |
 | `openAgentApiRelayLink` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#openAgentApiRelayLink` | -- | function openAgentApiRelayLink( apiOf: AgentApiOfCaller, place: RelayPlace, openSocket: (address: string) => WebSocket, onLost: () => void = () => undefined, |
@@ -1326,6 +1336,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `OPEN_ROUTE_REOPEN` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#OPEN_ROUTE_REOPEN` | -- | const OPEN_ROUTE_REOPEN: OpenRoute = 'reopen' |
 | `openDocumentIntoHold` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#openDocumentIntoHold` | -- | async function openDocumentIntoHold( outer: DocumentFileFlowHands, flow: OpeningFlow, store: FileStore \| null, route: OpenRoute, handed: HandedImport \| null ... |
 | `pageBuildVersionUtc` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#pageBuildVersionUtc` | -- | function pageBuildVersionUtc(): string \| null |
+| `pngOrNotice` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#pngOrNotice` | -- | async function pngOrNotice(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array \| null> |
 | `readBuildVersionUtc` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#readBuildVersionUtc` | -- | function readBuildVersionUtc(): string \| null |
 | `STARTUP_TEMPLATE_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#STARTUP_TEMPLATE_ELEMENT_ID` | -- | const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId |
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OpeningFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked: (asked:... |
@@ -1362,18 +1373,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `repeatTimesOfHeldEntry` | file only | function | `src/framework/single-html-shell/frame-clock-wakes.ts#repeatTimesOfHeldEntry` | -- | function repeatTimesOfHeldEntry(): RepeatTimes |
 | `AgentApiSeams` | file only | type | `src/framework/single-html-shell/frame-loop.ts#AgentApiSeams` | -- | type AgentApiSeams = Omit<AgentApiWiring, 'writerName' \| 'schemaVersion'> |
 | `AgentApiWiring` | file only | type | `src/framework/single-html-shell/frame-loop.ts#AgentApiWiring` | -- | type AgentApiWiring = Parameters<typeof installAgentApi>[0] |
-| `answerSettledOnRelease` | file only | function | `src/framework/single-html-shell/frame-loop.ts#answerSettledOnRelease` | -- | function answerSettledOnRelease(input: HumanInput, context: InputContext): string \| null |
 | `CONFIRMATION_MANNER` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#CONFIRMATION_MANNER` | -- | const CONFIRMATION_MANNER = 'NT-7' |
 | `ConfirmationQuestion` | file only | type | `src/framework/single-html-shell/outcome-notices-and-questions.ts#ConfirmationQuestion` | -- | type ConfirmationQuestion = FileFlowQuestion['question'] |
 | `discardQuestionOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#discardQuestionOf` | -- | function discardQuestionOf(discarded: Document): FileFlowQuestion |
 | `dualCursorFollowingIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#dualCursorFollowingIn` | -- | function dualCursorFollowingIn(session: ScreenSession): DualCursorSide \| null |
 | `EDITED_BY_SCREEN` | file only | const | `src/framework/single-html-shell/frame-loop.ts#EDITED_BY_SCREEN` | -- | const EDITED_BY_SCREEN = 'user' |
-| `entrySettledOnRelease` | file only | function | `src/framework/single-html-shell/frame-loop.ts#entrySettledOnRelease` | -- | function entrySettledOnRelease(input: HumanInput, context: InputContext): IconId \| null |
 | `FIELD_FOCUS_WITHDRAWING_KEYS` | file only | const | `src/framework/single-html-shell/frame-loop.ts#FIELD_FOCUS_WITHDRAWING_KEYS` | -- | const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([ESCAPE_KEY, 'Tab']) |
-| `filterColumnOf` | file only | function | `src/framework/single-html-shell/frame-loop.ts#filterColumnOf` | -- | function filterColumnOf(input: HumanInput, context: InputContext): string \| null |
-| `filterListedOf` | file only | function | `src/framework/single-html-shell/frame-loop.ts#filterListedOf` | -- | function filterListedOf(input: HumanInput, context: InputContext): readonly string[] \| null |
 | `FOCUS_ON_DOCUMENT_BODY` | file only | const | `src/framework/single-html-shell/interaction-record.ts#FOCUS_ON_DOCUMENT_BODY` | -- | const FOCUS_ON_DOCUMENT_BODY = 'body' |
-| `formatSettledOnRelease` | file only | function | `src/framework/single-html-shell/frame-loop.ts#formatSettledOnRelease` | -- | function formatSettledOnRelease( input: HumanInput, context: InputContext, ): ExportFormatId \| null |
 | `FrameEnvironment` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameEnvironment` | -- | interface FrameEnvironment |
 | `FrameLoop` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameLoop` | -- | interface FrameLoop |
 | `frameLoop` | file only | function | `src/framework/single-html-shell/frame-loop.ts#frameLoop` | -- | function frameLoop( surface: SvgSurface, first: Document, env: FrameEnvironment, screen?: ScreenWiring, files?: FileStore, showPointerShape?: ShowPointerShap... |
@@ -1406,18 +1412,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pointerRowOf` | file only | function | `src/framework/single-html-shell/pointer-shape.ts#pointerRowOf` | -- | function pointerRowOf(hit: Grabbed \| null, isArmed: boolean): PointerRow \| null |
 | `PointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#PointerShape` | -- | type PointerShape = \| 'default' \| 'copy' \| 'grabbing' \| 'grab' \| 'pointer' \| 'col-resize' \| 'move' \| 'ew-resize' \| 'ns-resize' \| 'nwse-resize' \| 'nesw-resize' |
 | `PROPERTIES_PANEL_SURFACE` | file only | const | `src/framework/single-html-shell/frame-loop.ts#PROPERTIES_PANEL_SURFACE` | -- | const PROPERTIES_PANEL_SURFACE = 'Properties Panel' |
-| `REPORT_RESTORE_ENTRY` | file only | const | `src/framework/single-html-shell/frame-loop.ts#REPORT_RESTORE_ENTRY` | -- | const REPORT_RESTORE_ENTRY: IconId = 'IC-131' |
 | `ScreenViewReadingsTaken` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#ScreenViewReadingsTaken` | -- | interface ScreenViewReadingsTaken |
 | `ScreenWiring` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#ScreenWiring` | -- | interface ScreenWiring |
 | `SEAM_ABSENT_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#SEAM_ABSENT_REASON` | -- | const SEAM_ABSENT_REASON: NoticeReason = 'RS-3' |
-| `SEARCH_FILTER_ENTRY` | file only | const | `src/framework/single-html-shell/frame-loop.ts#SEARCH_FILTER_ENTRY` | -- | const SEARCH_FILTER_ENTRY: IconId = 'IC-122' |
 | `selectedObjectsIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#selectedObjectsIn` | -- | function selectedObjectsIn(session: ScreenSession): Selection |
 | `ShowPointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#ShowPointerShape` | -- | type ShowPointerShape = (shape: PointerShape \| null) => void |
 | `STACK_SAFETY_CAP_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#STACK_SAFETY_CAP_REASON` | -- | const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24' |
 | `standingNoticesIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#standingNoticesIn` | -- | function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] |
-| `startedDocumentOf` | file only | function | `src/framework/single-html-shell/frame-loop.ts#startedDocumentOf` | -- | function startedDocumentOf(emptyDocument: Document, created: string, scheduleDataTimeZone: string): Document |
 | `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = Extract< |
-| `surfaceSettledOnRelease` | file only | function | `src/framework/single-html-shell/frame-loop.ts#surfaceSettledOnRelease` | -- | function surfaceSettledOnRelease(input: HumanInput, context: InputContext): string \| null |
 | `UnstoredZoom` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | interface UnstoredZoom |
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
 | `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
@@ -1507,6 +1509,17 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EffectRunners` | file only | type | `src/framework/single-html-shell/session-effects.ts#EffectRunners` | -- | type EffectRunners<E extends { readonly type: string }> = |
 | `runSessionEffects` | file only | function | `src/framework/single-html-shell/session-effects.ts#runSessionEffects` | -- | function runSessionEffects( effects: readonly SessionEffect[], runners: EffectRunners<SessionEffect>, frame: FrameValues \| null, ): void |
 | `unwiredEffect` | file only | function | `src/framework/single-html-shell/session-effects.ts#unwiredEffect` | -- | function unwiredEffect(effect: { readonly type: string }): never |
+| `answerSettledEntry` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#answerSettledEntry` | -- | function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface: string \| null, frame: FrameValues, filterColumn: string \| null, listed: readonly s... |
+| `answerSettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#answerSettledOnRelease` | -- | function answerSettledOnRelease(input: HumanInput, context: InputContext): string \| null |
+| `CLOSE_SURFACE_ENTRY` | file only | const | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#CLOSE_SURFACE_ENTRY` | -- | const CLOSE_SURFACE_ENTRY: IconId = 'IC-52' |
+| `entrySettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#entrySettledOnRelease` | -- | function entrySettledOnRelease(input: HumanInput, context: InputContext): IconId \| null |
+| `filterColumnOf` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#filterColumnOf` | -- | function filterColumnOf(input: HumanInput, context: InputContext): string \| null |
+| `filterListedOf` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#filterListedOf` | -- | function filterListedOf(input: HumanInput, context: InputContext): readonly string[] \| null |
+| `formatSettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#formatSettledOnRelease` | -- | function formatSettledOnRelease( input: HumanInput, context: InputContext, ): ExportFormatId \| null |
+| `PANEL_CLOSE_ASKED` | file only | const | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#PANEL_CLOSE_ASKED` | -- | const PANEL_CLOSE_ASKED: ScreenValuesEvent = { type: 'surfaceCloseAsked', target: 'panel' } |
+| `REPORT_RESTORE_ENTRY` | file only | const | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#REPORT_RESTORE_ENTRY` | -- | const REPORT_RESTORE_ENTRY: IconId = 'IC-131' |
+| `SEARCH_FILTER_ENTRY` | file only | const | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#SEARCH_FILTER_ENTRY` | -- | const SEARCH_FILTER_ENTRY: IconId = 'IC-122' |
+| `surfaceSettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#surfaceSettledOnRelease` | -- | function surfaceSettledOnRelease(input: HumanInput, context: InputContext): string \| null |
 | `drawnTaskUidsOf` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#drawnTaskUidsOf` | -- | function drawnTaskUidsOf( schedule: Schedule, search: TableVisibility, report: TableVisibility, reportTaskUids: ReadonlySet<number> \| null, resourceList: Tab... |
 | `HeldTableWindows` | file only | interface | `src/framework/single-html-shell/shown-tasks-hold.ts#HeldTableWindows` | -- | interface HeldTableWindows |
 | `isFilteredByChecks` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#isFilteredByChecks` | -- | function isFilteredByChecks(window: TableVisibility): boolean |
@@ -2503,4 +2516,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 1001 more are exported by a file and not by its entry.
+Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 1014 more are exported by a file and not by its entry.

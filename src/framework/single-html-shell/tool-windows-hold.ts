@@ -47,7 +47,8 @@ import { tableWindowReopened, type ResourceListWindow } from './resource-list-wi
 import { DELAY_DIAGNOSTICS_REPORT_SURFACE, RESOURCE_LIST_SURFACE } from './screen-session-queries'
 import type { ShownTasksHold, TableViewChanges, TableViewsHeld } from './shown-tasks-hold'
 import { proposalsNotIssuedSinceRun, type FixLogSource, type HeldDelayDiagnostics } from './delay-diagnostics-hold'
-import { SEARCH_FILTER_ENTRY, type ScreenWiring } from './frame-loop'
+import { SEARCH_FILTER_ENTRY } from './shell-answers-on-entry-release'
+import type { ScreenWiring } from './frame-loop'
 
 export type WindowGrab = NonNullable<ScreenPart['windowGrab']>
 
