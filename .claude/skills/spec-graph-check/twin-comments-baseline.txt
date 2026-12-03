@@ -115,10 +115,6 @@ twin: the key names src/framework/dom-input-source/dom-input-source.ts delivers
 why: key names spelled as the input source delivers them; SingleHtmlShell->DomInputSource is declared, and no key constant is published.
 
 
-copy | frameLoop.isBrowserDefaultStopped.level :: keep in step with receiveinput which spends presses commandfrominput cannot
-twin: src/framework/single-html-shell/frame-loop.ts#receiveInput
-why: one file: receiveInput spends presses commandFromInput cannot see; fold inside the component.
-
 copy | FieldEntryCreated :: the translator s created again usecase may not read an
 twin: src/adapter/input-command-translator/input-command-translator.ts#CreatedSubject (the created union)
 why: T-061: UseCase may not read an Adapter type; but InputCommandTranslator->AdvanceScreenSession is declared, so the translator can import this type instead.
