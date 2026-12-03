@@ -1309,45 +1309,45 @@ function watchChangesThrough(wiring: AgentApiWiring, receive: ChangeReceiver): W
   }
 }
 
-// Spec: T-107, IMPS-1057, IMPS-1059, IMPS-989
-/** @purity non-pure */
-export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
-  const { source } = wiring
-
+// Spec: T-107
+/** @purity pure */
+function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<AgentApi, Extract<keyof AgentApi, `read${string}`>> {
   return {
-    agentApiVersionUtc: AGENT_API_VERSION,
-    schemaVersionUtc: wiring.schemaVersion,
-
     /** @purity semi-pure-mutable */
     readDocument: (includePassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument =>
       documentPartsOf(documentAsRead(source.readSnapshot().documentAsWritten, includePassthrough, taskUids), parts),
-
     /** @purity semi-pure-mutable */
     readStamp: (): DocumentStamp => frozenCopy(stampOf(source.readSnapshot().documentAsWritten)),
-
     /** @purity semi-pure-mutable */
     readSelection: (): Selection => frozenCopy(source.readSnapshot().selection),
-
     // Spec: AM-25, AM-19
     // Why: no delay diagnosis here, so late is only a planned day past the status date (T-021b) and
     // (?), the bottleneck and (!!) never show; the precise analysis is readDelayDiagnosis'.
     /** @purity semi-pure-mutable */
     readSearchRows: (word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage =>
       frozenCopy(searchPageOf(source.readSnapshot().document, word, followScreenFiltersAndSort, offset, limit)),
-
     /** @purity semi-pure-mutable */
     readTableRows: (table: AgentTable, word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome =>
       tableRowsOf(wiring, table, { word, followScreen: followScreenFiltersAndSort }, offset, limit),
-
     /** @purity semi-pure-mutable */
     readDrawnTasks: (): DrawnTasks => frozenCopy(wiring.shownTasks?.readShownTasks() ?? NO_SHOWN_TASKS),
-
     // Spec: AM-19, FR-134, AG-4
     // Why: diagnosed afresh, never the shell's held report: AM-19 writes no screen value, so it
     // answers whether or not S-445 is on.
     /** @purity semi-pure-mutable */
     readDelayDiagnosis: (parts: readonly string[], limit: number): DelayDiagnosisReport =>
       frozenCopy(diagnosticsPartsOf(answeredDiagnosisOf(delayDiagnosisWithFixes(source.readSnapshot().document, wiring.delayFixLog)), parts, limit)),
+  }
+}
+
+// Spec: T-107, IMPS-1057, IMPS-1059, IMPS-989
+/** @purity non-pure */
+export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
+  const { source } = wiring
+  return {
+    agentApiVersionUtc: AGENT_API_VERSION,
+    schemaVersionUtc: wiring.schemaVersion,
+    ...readingMembersOf(wiring, source),
 
     /** @purity non-pure */
     applyCommands: (request: WriteRequest): WriteOutcome => applyCommandsThrough(wiring, request),
@@ -1370,10 +1370,7 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
 
     // Spec: AG-7
     /** @purity semi-pure-mutable */
-    exportJson: (): ExportOutcome<string> => ({
-      isAccepted: true,
-      value: jsonFromDocument(source.readSnapshot().documentAsWritten, writtenVersionsOf(wiring)),
-    }),
+    exportJson: (): ExportOutcome<string> => ({ isAccepted: true, value: jsonFromDocument(source.readSnapshot().documentAsWritten, writtenVersionsOf(wiring)) }),
 
     /** @purity semi-pure-mutable */
     exportMspdi: (): ExportOutcome<string> => ({ isAccepted: true, value: mspdiOfSnapshot(source.readSnapshot()) }),

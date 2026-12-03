@@ -12,6 +12,7 @@ import type {
   CommandItem,
   DifferenceReviewLine,
   DisplayLanguage,
+  ExportChooser,
   HelpEntry,
   HelpLink,
   HelpModal,
@@ -444,6 +445,18 @@ function incomingFileOf(session: ScreenSession): OpenChooser['incomingFile'] {
   return { fileName: read.fileName, byteLength: read.byteLength, documentTitle: read.documentTitle ?? UNTITLED_DOCUMENT_TITLE }
 }
 
+// Spec: FR-038, FR-096
+/** @purity pure */
+function exportChooserOf(settings: DocumentSettings, heading: string, commands: readonly CommandItem[], language: DisplayLanguage): ExportChooser {
+  return {
+    surface: EXPORT_CHOOSER,
+    heading,
+    commands,
+    formats: exportFormatChoices(language),
+    fitSpanLine: fitSpanLineOf(settings, language),
+  }
+}
+
 // Spec: OP-16, FR-029, EZ-2
 /** @purity pure */
 function openChooserOf(session: ScreenSession, heading: string, commands: readonly CommandItem[], language: DisplayLanguage): OpenChooser {
@@ -513,15 +526,7 @@ export function openModalFromSession(
   const commands = commandsOnSurface(surface, language)
   const heading = surfaceHeading(surface, language)
 
-  if (surface === EXPORT_CHOOSER) {
-    return {
-      surface: EXPORT_CHOOSER,
-      heading,
-      commands,
-      formats: exportFormatChoices(language),
-      fitSpanLine: fitSpanLineOf(settings, language),
-    }
-  }
+  if (surface === EXPORT_CHOOSER) return exportChooserOf(settings, heading, commands, language)
 
   if (surface === OPEN_CHOOSER) return openChooserOf(session, heading, commands, language)
 

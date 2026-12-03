@@ -1,4 +1,5 @@
-excess-lines=2721 excess-branches=324
+excess-lines=2599 excess-branches=264
+# PRUNED 7 HELD lines and LOWERED readXml 87/26 -> 65/21, commandFromEntry 123/59 -> 107/48, commandFromKey 77/63 -> 65/44 and totals 2721/324 -> 2599/264 on 2026-12-04 (JDG-520): DFC-3738 RVF-35 wave R2a (Adapter) split each held function by one step: agentApiMembers (readingMembersOf), readXml (readNonElementMarkup), commandFromEntry (commandFromTaskGroupPanelEntry in the sibling task-group-tree-entrances.ts, since input-command-translator.ts is held above 1,000 lines), pointerAssignment (pointerDownAssignment, pointerMoveAssignment), screenEventFromEntry (guideCursorOrArmEntryEventOf), selectionFromInput (selectionFromKey, selectionFromItemPress), commandFromKey (clipboardOrHistoryActionOfKey, fileOrTitleActionOfKey), commandFromWheel (scrollTurnAnswer), openModalFromSession (exportChooserOf), overlayParts (statusLineSvg, guideCursorLines); no HELD line rose.
 # LOWERED domInputSource 192/0 -> 158/0, selectionFromInput 62/33 -> 62/32 and totals 2755/325 -> 2721/324 on 2026-12-04 (JDG-520): DFC-3738 wave C (RVF-38) built the four pointer inputs through pointerInputOf and read the release through isPointerRelease.
 # PRUNED 10 HELD lines and LOWERED layoutFromSchedule 255/20 -> 223/16, validateImportedDocument 118/21 -> 65/11 and totals 2947/342 -> 2755/325 on 2026-12-04 (JDG-520): DFC-3738 RVF-35 wave R1 (Entity and UseCase) split each held function by one step: clampedSettings (boundedValueOf), nestingOf (parentChainOf), routeOf (sameSideRouteOf), progressLineOf (leftmostVertexXOf), taskGeometryOf (actualBarOf), pinnedBandOf (pinnedTaskGroupPlacementsOf), layoutFromSchedule#5 (shownOutsideLabelOf, nameLabelLayoutOf, labeledRightOf), layoutFromSchedule (laneHeightsOf, laneTopsOf), planDocumentReplacement (stepMovePlanOf, importStepPlanOf), mergedDocument (mappingAnswersOrRefusalOf, conflictAnswersOrRefusalOf), builtMerge (mergeReportOf in the new sibling import-report.ts, mergedDocumentSettingsOf), validateImportedDocument (wbsRefusalsOf, taskRefusalsOf); no HELD line rose.
 # PRUNED validate-imported-document.ts::wbsShapeOf (held 55/14) and LOWERED totals 2952/342 -> 2947/342 on 2026-12-04 (JDG-520): DFC-3738 wave A (RVF-38) folded it into Schedule's wbsNestingOf over nestingOf (schedule-invariants.ts), the walk IV-4 already ran; the HELD line leaves.
@@ -92,18 +93,11 @@ excess-lines=2721 excess-branches=324
 # rewrite this file, in the same commit, to drop the old line and add the
 # new ones. Raise a number, or add or keep a HELD line, only on purpose,
 # and say why in the commit.
-HELD src/adapter/agent-api-endpoint/agent-api-members.ts::agentApiMembers lines=75 branches=0
-HELD src/adapter/document-codec/mspdi-xml.ts::readXml lines=87 branches=26
-HELD src/adapter/input-command-translator/input-command-translator.ts::commandFromEntry lines=123 branches=59
-HELD src/adapter/input-command-translator/input-command-translator.ts::pointerAssignment lines=39 branches=21
+HELD src/adapter/document-codec/mspdi-xml.ts::readXml lines=65 branches=21
+HELD src/adapter/input-command-translator/input-command-translator.ts::commandFromEntry lines=107 branches=48
 HELD src/adapter/input-command-translator/item-grab.ts::commandFromGrab lines=113 branches=55
-HELD src/adapter/input-command-translator/screen-state-input.ts::screenEventFromEntry lines=37 branches=16
-HELD src/adapter/input-command-translator/selection-input.ts::selectionFromInput lines=62 branches=32
-HELD src/adapter/input-command-translator/shortcut-keys.ts::commandFromKey lines=77 branches=63
-HELD src/adapter/input-command-translator/wheel-input.ts::commandFromWheel lines=39 branches=17
-HELD src/adapter/screen-renderer/open-modals.ts::openModalFromSession lines=56 branches=7
+HELD src/adapter/input-command-translator/shortcut-keys.ts::commandFromKey lines=65 branches=44
 HELD src/adapter/svg-renderer/schedule-grid.ts::rulerSvg lines=67 branches=10
-HELD src/adapter/svg-renderer/schedule-overlays.ts::overlayParts lines=82 branches=12
 HELD src/adapter/svg-renderer/schedule-task-figures.ts::taskFigureParts lines=177 branches=35
 HELD src/adapter/svg-renderer/svg-renderer.ts::svgFromSchedule lines=209 branches=17
 HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::layoutFromSchedule lines=223 branches=16

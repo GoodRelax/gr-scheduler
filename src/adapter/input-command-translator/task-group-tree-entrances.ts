@@ -34,6 +34,34 @@ function taskGroupPressed(taskGroupId: string): { readonly type: 'taskGroup'; re
   return { type: 'taskGroup', taskGroupId }
 }
 
+// Spec: T-109, T-328
+// Why: null for an entry that is not one of the task group tree's, so the caller reads its next entries.
+/** @purity pure */
+export function commandFromTaskGroupPanelEntry(entry: string, taskGroupId: string | null, context: InputContext): TranslatedInput | null {
+  switch (entry) {
+    case ENTRY.taskGroupExpanderOpen:
+    case ENTRY.taskGroupExpanderClose:
+    case ENTRY.taskGroupExpanderCloseBelow:
+    case ENTRY.taskGroupExpanderOpenOneLevel:
+    case ENTRY.taskGroupAddChild:
+    case ENTRY.taskGroupPin:
+    case ENTRY.taskGroupDelete:
+      return commandFromRowEntry(entry, taskGroupId, context)
+    case ENTRY.taskGroupExpanderOpenAll:
+      return commandFromRowExpanderOpenAll(context)
+    case ENTRY.taskGroupExpanderCloseAll:
+      return commandFromRowExpanderCloseAll(context)
+    case ENTRY.taskGroupExpanderOpenLevelZero:
+      return commandFromRowExpanderOpenLevelZero(context)
+    case ENTRY.taskGroupAddTopTaskGroup:
+      return taskGroupStoodUp(context, null)
+    case ENTRY.taskGroupDeleteAll:
+      return everyTaskGroupDeleted(context)
+    default:
+      return null
+  }
+}
+
 // Spec: IC-74, HF-10, T-328, HR-1, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderOpenAll(context: InputContext): TranslatedInput {

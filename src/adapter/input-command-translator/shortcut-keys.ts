@@ -17,6 +17,7 @@ import {
   escapeContextOf,
   isCombo,
   isSingleCharacterKey,
+  type InputAction,
   type InputContext,
   type TranslatedInput,
 } from './input-command-translator'
@@ -51,11 +52,37 @@ export function modifierCombosOf(modifiers: InputModifiers): ModifierCombos {
   }
 }
 
+/** @purity pure */
+function clipboardOrHistoryActionOfKey(key: string, combos: ModifierCombos): InputAction | null {
+  const { isCtrlOnly: ctrl, isCtrlShift: ctrlShift } = combos
+  if (ctrl && key === KEY.c) return { kind: 'copySelection' }
+  if (ctrl && key === KEY.v) return { kind: 'pasteClipboard' }
+  if (ctrl && key === KEY.z) return { kind: 'undoEdit' }
+  if (ctrl && key === KEY.y) return { kind: 'redoEdit' }
+  if (ctrlShift && key === KEY.z) return { kind: 'redoEdit' }
+  return null
+}
+
+// Spec: T-036, SK-9, SK-10, SK-21
+/** @purity pure */
+function fileOrTitleActionOfKey(key: string, combos: ModifierCombos): InputAction | null {
+  const { isPlain: plain, isCtrlOnly: ctrl } = combos
+  if (plain && key === KEY.f2) {
+    return { kind: 'editInPlace', target: { kind: 'documentTitle' } }
+  }
+  if (ctrl && key === KEY.o) return { kind: 'openDocumentFile' }
+  if (ctrl && key === KEY.s) return { kind: 'saveDocumentFile' }
+  if (ctrl && key === KEY.r) return { kind: 'reopenDocumentFile' }
+  if (plain && key === KEY.n) return { kind: 'startNewDocument' }
+  return null
+}
+
 // Spec: T-036, IN-5a, IN-4, MK-10, SK-24, IMPS-1874, IMPS-1875, IMPS-1876, SK-10, SK-20, SK-21, SK-6, SK-7, SK-9, IMPS-1887, SK-1, SK-1a
 /** @purity pure */
 export function commandFromKey(input: KeyInput, context: InputContext): TranslatedInput {
   const key = input.key
-  const { isPlain: plain, isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isCtrlShift: ctrlShift } = modifierCombosOf(input.modifiers)
+  const combos = modifierCombosOf(input.modifiers)
+  const { isPlain: plain, isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isCtrlShift: ctrlShift } = combos
   const isDeleteKey = key === KEY.del || key === KEY.backspace
 
   // Why: a field asked for but not yet focused takes its keys too, or the first letter typed after MK-13 or HF-14 reaches SK-14 or SK-18 instead of the name.
@@ -89,18 +116,8 @@ export function commandFromKey(input: KeyInput, context: InputContext): Translat
     return changed(deleteCommandsFor(context))
   }
 
-  if (ctrl && key === KEY.c) return acted({ kind: 'copySelection' })
-  if (ctrl && key === KEY.v) return acted({ kind: 'pasteClipboard' })
-  if (ctrl && key === KEY.z) return acted({ kind: 'undoEdit' })
-  if (ctrl && key === KEY.y) return acted({ kind: 'redoEdit' })
-  if (ctrlShift && key === KEY.z) return acted({ kind: 'redoEdit' })
-  if (plain && key === KEY.f2) {
-    return acted({ kind: 'editInPlace', target: { kind: 'documentTitle' } })
-  }
-  if (ctrl && key === KEY.o) return acted({ kind: 'openDocumentFile' })
-  if (ctrl && key === KEY.s) return acted({ kind: 'saveDocumentFile' })
-  if (ctrl && key === KEY.r) return acted({ kind: 'reopenDocumentFile' })
-  if (plain && key === KEY.n) return acted({ kind: 'startNewDocument' })
+  const shellAction = clipboardOrHistoryActionOfKey(key, combos) ?? fileOrTitleActionOfKey(key, combos)
+  if (shellAction !== null) return acted(shellAction)
 
   if (ctrlShift && key === KEY.e) return CONSUMED_ELSEWHERE
   // Why: screenEventFromInput sends F1, P and F11 (T-280, PI-18); acting here as well asks twice.

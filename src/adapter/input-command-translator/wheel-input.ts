@@ -89,17 +89,22 @@ export function commandFromWheel(
     return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, input.x, input.y))
   }
   if (altOnly) return verticalZoomAnswer(context, factor, input.x, input.y)
+  return scrollTurnAnswer(input, context, plain)
+}
 
+// Spec: MK-1, MK-5, FR-016
+/** @purity pure */
+function scrollTurnAnswer(input: WheelInput, context: InputContext, isPlain: boolean): TranslatedInput {
   // Trap: a wheel turn is reported on the vertical axis whatever keys are held, so x alone
   // reads zero for MK-5; a real sideways report is believed first.
   const sideways = input.scrollPx.x !== 0 ? input.scrollPx.x : input.scrollPx.y
   // Trap: without this a plain turn with no vertical distance zeroes S-176.
-  if (plain && input.scrollPx.y === 0) return UNASSIGNED
-  const moved = plain
+  if (isPlain && input.scrollPx.y === 0) return UNASSIGNED
+  const moved = isPlain
     ? scrolledAnchor(context, 0, input.scrollPx.y)
     : scrolledAnchor(context, sideways, 0)
   // Trap: MK-5 moves no task group, and a round trip through drawn px loses the rounding (DFC-615).
-  const row = plain ? taskGroupTurnedTo(context, input.scrollPx.y) : taskGroupKeptOf(context)
+  const row = isPlain ? taskGroupTurnedTo(context, input.scrollPx.y) : taskGroupKeptOf(context)
   const to: ScrollAnchor = { scrollDate: moved.scrollDate, scrollDateFraction: moved.scrollDateFraction, ...row }
   return scrollWriteAnswer(context, to)
 }

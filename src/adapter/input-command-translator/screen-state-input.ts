@@ -215,9 +215,13 @@ function screenEventFromEntry(entry: string, context: InputContext): ScreenValue
     case ENTRY.closeSurface:
       return surfaceCloseOf(context.pressed?.on?.part ?? null)
     default:
-      break
+      return guideCursorOrArmEntryEventOf(entry)
   }
+}
 
+// Spec: IMPS-1891
+/** @purity pure */
+function guideCursorOrArmEntryEventOf(entry: string): ScreenValuesEvent | null {
   const guideCursor = guideCursorModeOfEntry(entry)
   if (guideCursor !== null) return { type: 'guideCursorEntryPressed', guideCursor }
   const armed = armedByEntry(entry)
