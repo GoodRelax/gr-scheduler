@@ -140,7 +140,7 @@ async function settledLook(page: Page): Promise<Seen> {
 const toldRs59 = (seen: Seen): boolean => RS_59_WORDS.some((words) => seen.notices.includes(words))
 
 // Why: a real browser answers an ask after its own switch, which can leave several frames unchanged first;
-// Why: the answer is waited for before the look is settled (DFC-3861).
+// Why: the answer is waited for before the look is settled (DFC-3863).
 const BROWSER_ANSWER_MS = 10_000
 
 /** @purity non-pure */

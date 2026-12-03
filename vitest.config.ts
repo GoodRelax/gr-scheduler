@@ -85,7 +85,7 @@ import { configDefaults, defineConfig } from 'vitest/config'
 // slowed them; the run starved them.
 //
 // ---------------------------------------------------------------------------
-// A CASE HAS 15 S, NOT VITEST'S 5 S (DFC-3861)
+// A CASE HAS 15 S, NOT VITEST'S 5 S (DFC-3863)
 // ---------------------------------------------------------------------------
 //
 // MEASURED 2026-12-04 from the reports of the 32 GT-2 runs of 2026-11-28..12-03

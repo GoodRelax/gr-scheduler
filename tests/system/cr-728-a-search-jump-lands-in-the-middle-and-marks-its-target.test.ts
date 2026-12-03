@@ -121,7 +121,7 @@ async function pressAndSeeRipple(page: Page, at: Spot): Promise<number> {
 }
 
 // Why: the ripple's life is read on the page's own clock; a wall-clock wait in the test stretched past
-// S-557 x S-558 on a loaded run and found it gone (DFC-3861).
+// S-557 x S-558 on a loaded run and found it gone (DFC-3863).
 /** @purity non-pure */
 async function watchRippleLife(page: Page): Promise<void> {
   await page.evaluate((selector: string) => {

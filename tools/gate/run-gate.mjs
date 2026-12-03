@@ -11,7 +11,7 @@
 // GT-2 and PERF refuse to start while OneDrive.exe runs (JDG-2086; gate-queue.mjs says why);
 // --onedrive-running-ok after the gate name runs them anyway. While they run, load-recorder.mjs
 // writes the machine's load every 30 s (OneDrive.exe starting midway is a loud line), and each red
-// that no known-red line names is printed with the load lines around it (DFC-3861).
+// that no known-red line names is printed with the load lines around it (DFC-3863).
 //
 // Every gate holds the machine-wide lock of tools/gate/gate-queue.mjs while it runs, so two
 // sessions never run two gates at once; a second gate waits in line (rule 04 section 6.8). PERF

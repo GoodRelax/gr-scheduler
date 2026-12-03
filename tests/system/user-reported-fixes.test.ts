@@ -374,7 +374,7 @@ async function restOnBar(
   await page.mouse.move(at.x - 60, at.y - 60)
   await nextPaint(page)
   // Why: EZ-6, S-439 -- judged on the page's own clock, from the last pointer move to the first telling; a wall-clock
-  // Why: wait in the test runs past S-439 on a loaded run and reads a telling that came on time (DFC-3861).
+  // Why: wait in the test runs past S-439 on a loaded run and reads a telling that came on time (DFC-3863).
   await page.evaluate((selector: string) => {
     const seen: { movedAt: number | null; shownAt: number | null } = { movedAt: null, shownAt: null }
     ;(window as unknown as Record<string, unknown>)['grsRestOnBar'] = seen

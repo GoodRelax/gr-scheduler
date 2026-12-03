@@ -1,4 +1,4 @@
-// Records the machine's load while GT-2 or PERF runs, one line every 30 s (DFC-3861; the owner
+// Records the machine's load while GT-2 or PERF runs, one line every 30 s (DFC-3863; the owner
 // asked on 2026-12-04 whether OneDrive is watched while a gate runs: oneDriveRefusal of
 // gate-queue.mjs looks once, at the start, and nothing was recorded afterwards).
 //

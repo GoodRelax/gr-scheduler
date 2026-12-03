@@ -188,7 +188,7 @@ async function logSince(page: Page, since: number): Promise<Log> {
   }, since) as Promise<Log>
 }
 
-// Why: a loaded page draws the box later in wall time than on its own clock, which the cases judge by (DFC-3861).
+// Why: a loaded page draws the box later in wall time than on its own clock, which the cases judge by (DFC-3863).
 const LOG_READ_DEADLINE_MS = 10_000
 const LOG_READ_STEP_MS = 50
 

@@ -93,7 +93,7 @@ test.describe('T-349 BR-5', () => {
       expect(branding, 'premise: the Branding is on the screen').not.toBeNull()
       if (entrance === null || branding === null) return
       await restPointerAt(page, entrance.x + entrance.width / 2, entrance.y + entrance.height / 2)
-      // Why: the premise waits for the tooltip itself; three S-124 waits were not enough on a loaded GT-2 (DFC-3861).
+      // Why: the premise waits for the tooltip itself; three S-124 waits were not enough on a loaded GT-2 (DFC-3863).
       await expect(page.locator(TOOLTIP), 'premise: an entrance shows its tooltip').not.toHaveCount(0)
       expect(await tooltipAfterHover(page, branding.x + branding.width / 2, branding.y + branding.height / 2)).toBe(0)
 
