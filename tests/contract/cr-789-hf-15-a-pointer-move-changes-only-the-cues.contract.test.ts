@@ -111,7 +111,7 @@ const GLOBAL = globalThis as unknown as Record<string, unknown>
 function viewOf(panel: TaskGroupPanel): ScreenView {
   return {
     language: 'en',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
     appHeaderItems: {
       documentTitle: 'Plan',
       openedFileName: null,

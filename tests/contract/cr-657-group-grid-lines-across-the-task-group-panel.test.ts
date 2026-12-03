@@ -265,7 +265,7 @@ const RATIO = SETTINGS_CONSTANTS.exportCanvas.width / EXPORT_SCREEN.width
 const sceneOf = (settings: DocumentSettings, panel: TaskGroupPanel): ExportScene => {
   const view: ScreenView = {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,
