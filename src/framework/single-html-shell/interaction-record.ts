@@ -22,6 +22,8 @@ const UNREAD_IN_RECORD = '-'
 
 const PANEL_NOT_SHOWN_IN_RECORD = 'none'
 
+const HAND_OUT_FAILED = { type: 'interactionRecordHandOutFailed' } as const
+
 // Trap: single-html-shell.ts answers this when the focus is on no field and no entrance.
 export const FOCUS_ON_DOCUMENT_BODY = 'body'
 
@@ -32,7 +34,7 @@ function paletteMinimizedForRecordOf(session: ScreenSession): boolean {
   return palette.kind === 'shown' && palette.child.kind === 'minimized'
 }
 
-export type InteractionRecordHands = Pick<FrameLoopHands, 'readSession' | 'readEnvironment' | 'screen' | 'clipboard'>
+export type InteractionRecordHands = Pick<FrameLoopHands, 'readSession' | 'readEnvironment' | 'screen' | 'clipboard' | 'sendFromFlow'>
 
 export interface InteractionRecorder {
   appendRecordedLine(what: string, detail: string): void
@@ -41,7 +43,7 @@ export interface InteractionRecorder {
 }
 
 /** @purity non-pure */
-export function interactionRecorderOf(hands: InteractionRecordHands, raiseCopyRefused: () => void): InteractionRecorder {
+export function interactionRecorderOf(hands: InteractionRecordHands): InteractionRecorder {
   const recordedLines: string[] = []
   let interactionRecordDropped = 0
   let interactionRecordBeganAt = 0
@@ -80,14 +82,14 @@ export function interactionRecorderOf(hands: InteractionRecordHands, raiseCopyRe
     recordLine(hands, recorder, 'record', 'started entrance=IC-76')
   }
 
-  // Spec: IMPS-821, IMPS-822
+  // Spec: IMPS-821, IMPS-822, T-295
   /** @purity non-pure */
   function handInteractionRecordToClipboard(): void {
     appendRecordedLine('record', 'stopped entrance=IC-76')
     const text = interactionRecordText()
     const seam = hands.clipboard
-    if (seam === undefined) return raiseCopyRefused()
-    void writeClipboard(seam, { kind: 'record', text }).then((writing) => (writing.ok ? forgetRecordedLines() : raiseCopyRefused()))
+    if (seam === undefined) return hands.sendFromFlow(HAND_OUT_FAILED)
+    void writeClipboard(seam, { kind: 'record', text }).then((writing) => (writing.ok ? forgetRecordedLines() : hands.sendFromFlow(HAND_OUT_FAILED)))
   }
 
   /** @purity non-pure */
