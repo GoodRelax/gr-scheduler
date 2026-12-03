@@ -37,7 +37,7 @@ const SETTINGS = DOCUMENT.documentSettings!
 const FIRST_TASK_GROUP = DOCUMENT.scheduleData.taskGroups?.[0]?.id ?? null
 const FIRST_TASK = DOCUMENT.scheduleData.tasks?.[0]
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }

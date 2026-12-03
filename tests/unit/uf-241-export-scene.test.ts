@@ -42,13 +42,13 @@ const WATERMARK = { openedBy: 'opener-name', stampedAt: '2026-12-03T09:30:00Z' }
 const SHOWN_PALETTE_SESSION: ScreenSession = emptyScreenSession
 const HIDDEN_WATERMARK_SESSION: ScreenSession = {
   ...emptyScreenSession,
-  screen: { ...emptyScreenSession.screen, watermarkDisplayState: { kind: 'hidden' } },
+  screen: { ...emptyScreenSession.screen, currentWatermarkDisplayState: { kind: 'hidden' } },
 }
 const SELECTED_SESSION: ScreenSession = {
   ...emptyScreenSession,
   selection: {
     ...emptyScreenSession.selection,
-    selectionState: { kind: 'objectsSelected', selectedObjects: { items: [{ kind: 'task', uid: 1 }], isOrdered: true } },
+    currentSelectionState: { kind: 'objectsSelected', selectedObjects: { items: [{ kind: 'task', uid: 1 }], isOrdered: true } },
   },
 } as unknown as ScreenSession
 const DUAL_CURSOR_SESSION: ScreenSession = {
@@ -114,7 +114,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     watermark: {
       shownIn: (asked: ScreenSession) => {
         watermarkAskedWith.push(asked)
-        return asked.screen.watermarkDisplayState.kind === 'shown' ? WATERMARK : null
+        return asked.screen.currentWatermarkDisplayState.kind === 'shown' ? WATERMARK : null
       },
     },
     interactionRecorder: { appendRecordedLine: vi.fn() },
@@ -173,7 +173,7 @@ describe('exportScene without a fixed span: the picture is built from the readin
 // Spec: UF-241, FR-080, EP-11, EP-12, EP-8
 describe('exportScene: the tool surfaces and the operation state are not drawn', () => {
   it('EP-11: a Command Palette shown on the screen is treated as closed in the export', () => {
-    expect(SHOWN_PALETTE_SESSION.screen.paletteDisplayState.kind).toBe('shown')
+    expect(SHOWN_PALETTE_SESSION.screen.currentPaletteDisplayState.kind).toBe('shown')
     expect(sceneOfRig(rigOf({ session: SHOWN_PALETTE_SESSION })).screenView.commandPalette).toBeNull()
   })
 

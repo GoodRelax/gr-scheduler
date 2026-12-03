@@ -216,7 +216,7 @@ const sessionOf = (item: ItemRef, language: Language): ScreenSession => {
       ...emptyScreenSession.screen,
       screenLanguage: language,
       helpLanguage: language,
-      propertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [] } },
+      currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [] } },
     },
   } as unknown as ScreenSession
 }

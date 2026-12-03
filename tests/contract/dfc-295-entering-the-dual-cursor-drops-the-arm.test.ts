@@ -196,7 +196,7 @@ const inTheMode = (screen: ScreenValues, side: DualCursorSide | null): ScreenVal
     ? screen
     : {
         ...screen,
-        dualCursorModeState: { kind: 'on', child: { kind: side === 'cursorA' ? 'placingCursorA' : 'placingCursorB' } },
+        currentDualCursorModeState: { kind: 'on', child: { kind: side === 'cursorA' ? 'placingCursorA' : 'placingCursorB' } },
         dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-05' },
       }
 
@@ -209,9 +209,9 @@ const ARMS: ReadonlyArray<{ readonly row: string; readonly armed: Armed }> = [
   { row: 'AR-7', armed: { kind: 'parentTaskArmed' } },
 ]
 
-const armState = (armed: Armed): ScreenValues['armModeState'] => ({ kind: 'armed', child: armed })
+const armState = (armed: Armed): ScreenValues['currentArmModeState'] => ({ kind: 'armed', child: armed })
 
-const armedWith = (armed: Armed): ScreenValues => ({ ...emptyScreenSession.screen, armModeState: armState(armed) })
+const armedWith = (armed: Armed): ScreenValues => ({ ...emptyScreenSession.screen, currentArmModeState: armState(armed) })
 
 describe('DFC-295 -- the manuscript this file is driven by', () => {
   it("still closes table T-023b with the sentence about entering the mode", () => {
@@ -250,7 +250,7 @@ describe('DFC-295 -- the manuscript this file is driven by', () => {
 describe('T-023b closing paragraph (MUST) -- entering the Dual Cursor drops the arm', () => {
   it.each(ARMS)('drops $row when IC-45 is pressed and the mode is not up', ({ armed }) => {
     const after = pressing(IC_45, armedWith(armed), null)
-    expect(after.armModeState).toEqual({ kind: 'notArmed' })
+    expect(after.currentArmModeState).toEqual({ kind: 'notArmed' })
   })
 
   it('leaves the rest of the screen state alone while it drops the arm', () => {
@@ -258,21 +258,21 @@ describe('T-023b closing paragraph (MUST) -- entering the Dual Cursor drops the 
     // an open surface, the palette or full screen.
     const before: ScreenValues = {
       ...emptyScreenSession.screen,
-      armModeState: armState({ kind: 'dependencyArmed' }),
-      paletteDisplayState: { kind: 'hidden' },
-      fullScreenModeState: { kind: 'full' },
-      openSurfaceState: { kind: 'open', surfaceName: 'U-53' },
+      currentArmModeState: armState({ kind: 'dependencyArmed' }),
+      currentPaletteDisplayState: { kind: 'hidden' },
+      currentFullScreenModeState: { kind: 'full' },
+      currentOpenSurfaceState: { kind: 'open', surfaceName: 'U-53' },
     }
     const after = pressing(IC_45, before, null)
-    expect(after.armModeState).toEqual({ kind: 'notArmed' })
+    expect(after.currentArmModeState).toEqual({ kind: 'notArmed' })
     // Why: entering is itself a move of the mode and its two dates (DC-1, T-280); nothing else may move.
-    const rest = (one: ScreenValues) => ({ ...one, armModeState: null, dualCursorModeState: null, dualCursor: null })
-    expect(after.dualCursorModeState.kind, 'IC-45 entered the mode').toBe('on')
+    const rest = (one: ScreenValues) => ({ ...one, currentArmModeState: null, currentDualCursorModeState: null, dualCursor: null })
+    expect(after.currentDualCursorModeState.kind, 'IC-45 entered the mode').toBe('on')
     expect(rest(after)).toEqual(rest(before))
   })
 
   it('is idempotent: pressing IC-45 with nothing armed still answers AR-1', () => {
-    expect(pressing(IC_45, emptyScreenSession.screen, null).armModeState).toEqual({ kind: 'notArmed' })
+    expect(pressing(IC_45, emptyScreenSession.screen, null).currentArmModeState).toEqual({ kind: 'notArmed' })
   })
 })
 
@@ -283,13 +283,13 @@ describe('T-029a DC-4 -- going out leaves the arm alone', () => {
     // so un-arming on the way out would add a rule.
     const before = armedWith(armed)
     const after = pressing(IC_45, before, 'cursorA')
-    expect(after.armModeState).toEqual(armState(armed))
+    expect(after.currentArmModeState).toEqual(armState(armed))
   })
 
   it('answers the same whichever side is following', () => {
     // Why: DC-2 swaps the following side on every click, so both are reachable at DC-4's press.
     for (const side of ['cursorA', 'cursorB'] as const satisfies readonly DualCursorSide[]) {
-      expect(pressing(IC_45, armedWith({ kind: 'commentBoxArmed' }), side).armModeState, side).toEqual(
+      expect(pressing(IC_45, armedWith({ kind: 'commentBoxArmed' }), side).currentArmModeState, side).toEqual(
         armState({ kind: 'commentBoxArmed' }),
       )
     }
@@ -316,7 +316,7 @@ describe('FR-083 SP-1 / SP-4 -- the arming entrances still arm and still un-arm'
   it('SP-1: a press with nothing selected arms that entrance, and does NOT answer none', () => {
     for (const entry of ARMING_ENTRIES) {
       const after = pressing(entry, emptyScreenSession.screen, null)
-      expect(after.armModeState.kind, `${entry} (${armRowOfEntry(entry)}) armed nothing`).not.toBe('notArmed')
+      expect(after.currentArmModeState.kind, `${entry} (${armRowOfEntry(entry)}) armed nothing`).not.toBe('notArmed')
     }
   })
 
@@ -326,7 +326,7 @@ describe('FR-083 SP-1 / SP-4 -- the arming entrances still arm and still un-arm'
     for (const entry of ARMING_ENTRIES) {
       const armed = pressing(entry, emptyScreenSession.screen, null)
       const again = pressing(entry, armed, null)
-      expect(again.armModeState, `${entry} did not un-arm on the second press`).toEqual({ kind: 'notArmed' })
+      expect(again.currentArmModeState, `${entry} did not un-arm on the second press`).toEqual({ kind: 'notArmed' })
     }
   })
 
@@ -346,7 +346,7 @@ describe('FR-083 SP-1 / SP-4 -- the arming entrances still arm and still un-arm'
     for (const entry of guideCursorEntries) {
       expect(armRowOfEntry(entry), `${entry} is no longer a bare cursor entrance`).toBe('—')
       const after = pressing(entry, armedWith({ kind: 'highlightBoxArmed' }), null)
-      expect(after.armModeState, entry).toEqual(armState({ kind: 'highlightBoxArmed' }))
+      expect(after.currentArmModeState, entry).toEqual(armState({ kind: 'highlightBoxArmed' }))
     }
   })
 })

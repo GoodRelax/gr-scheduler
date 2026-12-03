@@ -435,7 +435,7 @@ function startingSession(language: DisplayLanguage, themePreference: ScreenValue
 /** @purity pure */
 function fileDragEventIn(session: ScreenSession, isOver: boolean): SessionEvent {
   if (!isOver) return { type: 'fileDragLeft' }
-  return { type: 'fileDragEntered', isOpenAccepted: session.fileFlow.fileOperationState.kind === 'idle' && !isQuestionAskedIn(session) }
+  return { type: 'fileDragEntered', isOpenAccepted: session.fileFlow.currentFileOperationState.kind === 'idle' && !isQuestionAskedIn(session) }
 }
 
 /** @purity non-pure */
@@ -691,7 +691,7 @@ export function frameLoop(
     // Spec: IMPS-977
     /** @purity semi-pure-mutable */
     hasUnsavedEdits(): boolean {
-      return session.fileFlow.unsavedEditsState.kind === 'editsUnsaved'
+      return session.fileFlow.currentUnsavedEditsState.kind === 'editsUnsaved'
     },
     /** @purity non-pure */
     holdDocument(call: HeldDocumentCall): void {

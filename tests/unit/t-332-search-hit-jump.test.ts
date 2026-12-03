@@ -172,7 +172,7 @@ describe('actionWithJumpViews: the view writes of a continuation-mark landing (E
   })
 
   it('EL-21: a landing whose action is not a document change keeps that action untouched', () => {
-    const action = { kind: 'toggleMilestoneList' } as InputAction
+    const action: InputAction = { kind: 'copyImageToJsonPrompt' }
     const translated: TranslatedInput = { action, isBrowserDefaultStopped: false, landingMarked: landing }
     expect(actionWithJumpViews(translated, () => [VIEW_WRITE])).toBe(action)
   })

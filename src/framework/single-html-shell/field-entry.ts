@@ -57,7 +57,7 @@ const FIELD_FOCUS_RETRY_FRAMES = 10
 
 /** @purity pure */
 export function isCreatedNameEndedIn(session: ScreenSession): boolean {
-  return session.fieldEntry.createdTaskNamingState.kind === 'createdNameEnded'
+  return session.fieldEntry.currentCreatedTaskNamingState.kind === 'createdNameEnded'
 }
 
 /** @purity pure */

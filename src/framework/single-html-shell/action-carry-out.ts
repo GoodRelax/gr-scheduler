@@ -94,7 +94,7 @@ type PanelSubjectPick = 'objects' | 'taskGroups' | 'inferredFromShownPanel'
 /** @purity pure */
 function subjectOfChoice(selection: Selection, taskGroupIds: readonly string[], session: ScreenSession, pick: PanelSubjectPick): PropertiesSubject | null {
   if (selection.items.length === 0 && taskGroupIds.length === 0) return null
-  const content = session.screen.propertiesPanelContentState
+  const content = session.screen.currentPropertiesPanelContentState
   const heldTaskGroups = content.kind === 'selectionDisplayed' ? content.subject.taskGroupIds : []
   const hasTaskGroupsMoved = heldTaskGroups.length !== taskGroupIds.length || heldTaskGroups.some((one, at) => one !== taskGroupIds[at])
   const isTaskGroupPick = taskGroupIds.length > 0 && (pick === 'taskGroups' || (pick === 'inferredFromShownPanel' && hasTaskGroupsMoved))
@@ -244,31 +244,9 @@ export function carryOutAction(parts: FrameLoopParts, action: InputAction | null
       if (parts.files === undefined) return
       parts.sendToSession({ type: 'documentOpenAsked', openRoute: action.openRoute ?? OPEN_ROUTE_FROM_CHOOSER }, frame)
       return
-    case 'copyPictureToClipboard': {
-      const seam = parts.clipboard
-      if (seam === undefined) return
-      const paint = parts.rasterizer
-      if (paint === undefined) {
-        parts.raiseNotice(SEAM_ABSENT_REASON, null)
-        return
-      }
-      const scene = parts.exportScene()
-      if (scene === null) return
-      const capStopInPicture = scene.capStopTaskGroupId
-      // Trap: the same PNG road as IO-4, not exportSvg; FR-025 puts one image/png on the board and forbids the SVG text beside it.
-      void pngOrNotice(parts, paint, scene).then(/** @purity non-pure */ async (pngBytes) => {
-        if (pngBytes === null) return
-        const writing = await writeClipboard(seam, {
-          kind: 'picture',
-          pngBytes,
-        })
-        // Why: RS-68 only after the board took the picture; a refused write is RS-15 alone (FR-025 MUST NOT).
-        if (!writing.ok) return void parts.raiseNotice('RS-15', null)
-        parts.raiseNotice(PICTURE_COPIED_REASON, null)
-        if (capStopInPicture !== null) parts.raiseNotice(STACK_SAFETY_CAP_REASON, null)
-      })
+    case 'copyPictureToClipboard':
+      copyPictureToClipboard(parts)
       return
-    }
     case 'reopenDocumentFile':
       if (parts.files === undefined) return
       parts.sendToSession({ type: 'documentOpenAsked', openRoute: OPEN_ROUTE_REOPEN }, frame)
@@ -416,4 +394,23 @@ function standOnWhatWasCreated(parts: FrameLoopParts, created: CreatedSubject): 
   parts.fieldFocusRetries.resetFieldFocusRetries()
   if (created.kind === 'commentBox') parts.fieldFocusRetries.wantFieldFocused(FIELD_ROW_OF_IN_PLACE_TARGET.commentBoxText)
   else parts.sendToSession({ type: 'creationLanded', created }, parts.readValues())
+}
+
+// Spec: IO-6, RS-3, FR-025
+/** @purity non-pure */
+function copyPictureToClipboard(parts: FrameLoopParts): void {
+  const seam = parts.clipboard
+  const paint = parts.rasterizer
+  if (seam === undefined || paint === undefined) return void parts.raiseNotice(SEAM_ABSENT_REASON, null)
+  const scene = parts.exportScene()
+  if (scene === null) return
+  const capStopInPicture = scene.capStopTaskGroupId
+  // Trap: the PNG road of IO-4, never exportSvg (FR-025: one image/png); RS-68 only once the board took it, a refusal is RS-15 alone.
+  void pngOrNotice(parts, paint, scene).then(/** @purity non-pure */ async (pngBytes) => {
+    if (pngBytes === null) return
+    const writing = await writeClipboard(seam, { kind: 'picture', pngBytes })
+    if (!writing.ok) return void parts.raiseNotice('RS-15', null)
+    parts.raiseNotice(PICTURE_COPIED_REASON, null)
+    if (capStopInPicture !== null) parts.raiseNotice(STACK_SAFETY_CAP_REASON, null)
+  })
 }

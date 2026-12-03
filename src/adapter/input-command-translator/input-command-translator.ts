@@ -300,9 +300,6 @@ export type InputAction =
   | { readonly kind: 'toggleDocumentSettingsProperties' }
   | { readonly kind: 'toggleAgentApi' }
   | { readonly kind: 'copyImageToJsonPrompt' }
-  | { readonly kind: 'toggleMilestoneList' }
-  | { readonly kind: 'togglePaletteMinimized' }
-  | { readonly kind: 'toggleInteractionRecord' }
 
 export interface TranslatedInput {
   readonly action: InputAction | null
@@ -500,7 +497,7 @@ export function isParentPickingCtrlClick(
   if (press.at.button !== 'left' || !isCombo(press.at.modifiers, true, false, false)) return false
   if (press.hit === null || hasDraggedPastThreshold(press, release)) return false
   const kind = press.hit.item.kind
-  return kind === 'parentTaskLink' || (kind === 'task' && armedOf(context.screen.armModeState)?.kind === 'parentTaskArmed')
+  return kind === 'parentTaskLink' || (kind === 'task' && armedOf(context.screen.currentArmModeState)?.kind === 'parentTaskArmed')
 }
 
 /** @purity pure */
@@ -708,6 +705,12 @@ export function isOnTaskGroupArea(context: InputContext, x: number, y: number): 
   return regionAtPointer(context.regions, x, y) === 'taskGroupArea'
 }
 
+// Spec: IMPS-1491
+/** @purity pure */
+export function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean {
+  return isOnTaskGroupArea(context, press.at.x, press.at.y)
+}
+
 const COPY_DRAG_GRABS: readonly string[] = ['GA-9', 'GA-14', 'GA-15']
 
 // Spec: CY-1, CY-2, MK-15
@@ -734,7 +737,7 @@ export function pressedRowOf(
   if (press.at.button === 'left' && isCtrlDragCombo(modifiers)) return 'PTD-1'
   if (context.dualCursorFollowing !== null) return 'PTD-2'
   if (press.hit !== null) return 'PTD-3'
-  const armed = armedOf(context.screen.armModeState)
+  const armed = armedOf(context.screen.currentArmModeState)
   if (armed?.kind === 'dependencyArmed') return 'PTD-4a'
   if (armed?.kind === 'parentTaskArmed') return 'PTD-5'
   if (armed !== null) return 'PTD-4'
@@ -1038,7 +1041,7 @@ function panOnRelease(release: PointerInput, press: PointerPress, context: Input
 /** @purity pure */
 function commandFromItemPress(release: PointerInput, press: PointerPress, context: InputContext): TranslatedInput {
   if (press.hit?.item.kind === 'parentTaskLink') return commandFromParentTaskLinkRelease(release, press)
-  const armed = armedOf(context.screen.armModeState)?.kind
+  const armed = armedOf(context.screen.currentArmModeState)?.kind
   if (armed === 'parentTaskArmed') return commandFromParentTaskDrag(release, press, context)
   if (armed === 'dependencyArmed') return commandFromDependencyDrag(release, press, context)
   return commandFromGrab(release, press, context)
@@ -1077,7 +1080,7 @@ function pointerAssignment(input: PointerInput, context: InputContext): Translat
   if (press.on !== null) return commandFromEntry(input, press, context)
   // Trap: judge the region only for a press with no hit; judged by coordinates, AS-1's double
   // click on an assignee label is lost.
-  if (press.hit === null && !isOnTaskGroupArea(context, press.at.x, press.at.y)) return UNASSIGNED
+  if (press.hit === null && !isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
 
   switch (pressedRowOf(press, context)) {
     case 'PTD-7': return copyDragWrite(context, press, input)
@@ -1128,7 +1131,7 @@ export function isLandingMarkKeptBy(
 // Spec: EL-18, MK-13, SJ-10
 /** @purity pure */
 export function isSwallowedSecondPress(press: PointerPress, context: InputContext): boolean {
-  const mark = context.screen.landingMarkDisplayState
+  const mark = context.screen.currentLandingMarkDisplayState
   return press.at.clickCount >= 2 && mark.kind === 'shown' && mark.landedBy === 'continuationMark'
 }
 
@@ -1149,6 +1152,8 @@ function panFollow(input: PointerInput, context: InputContext): TranslatedInput 
   if (press === null) return UNASSIGNED
   if (press.on !== null) return UNASSIGNED
   if (press.pressRow !== 'PTD-1') return UNASSIGNED
+  // Trap: the same Task Group Lanes test as pointerAssignment's release; a Time Ruler press pans nothing (IMPS-1491).
+  if (!isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
   // Trap: without followedTo the caller records no piece, so travels from the press add up.
   if (press.followedTo === undefined) return UNASSIGNED
   // Why: a write per move, not a preview settled on release: the anchor is read from the
@@ -1231,12 +1236,6 @@ function commandFromEntry(
       return changed([lookToggleOf(entry, settingsOf(context.document))])
     case ENTRY.statusLine:
       return changed(statusLineWrites(context))
-    case ENTRY.paletteMinimize:
-      return acted({ kind: 'togglePaletteMinimized' })
-    case ENTRY.interactionRecord:
-      return acted({ kind: 'toggleInteractionRecord' })
-    case ENTRY.milestoneList:
-      return acted({ kind: 'toggleMilestoneList' })
     case ENTRY.paletteGrabBand:
       return acted({ kind: 'moveCommandPalette', by: followingTravel(release, press) })
     case ENTRY.alignStart:
@@ -1468,10 +1467,10 @@ export function escapeContextOf(context: InputContext): EscapeContext {
   return {
     isNoticeStanding: context.isNoticeStanding === true,
     isTextEntryUnsettled: context.isTextEntryUnsettled,
-    isSurfaceOpen: context.screen.openSurfaceState.kind === 'open',
+    isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
     dragInProgress: context.pressed !== null,
-    isSearchPanelStanding: isWindowStandingIn(context.screen, 'searchPanelDisplayState'),
-    isHelpStanding: isWindowStandingIn(context.screen, 'helpDisplayState'),
+    isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
+    isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
     isDelayDiagnosticsReportStanding: report !== null && report.shown !== 'minimized',
     focusedWindow: context.focusedWindow ?? null,
     isDelayDiagnosticsReportInFront: report?.isInFront === true,
@@ -1480,11 +1479,11 @@ export function escapeContextOf(context: InputContext): EscapeContext {
     isHolidaySettingsStanding: holidaySettings !== null && holidaySettings.shown !== 'minimized',
     isHolidaySettingsInFront: holidaySettings?.isInFront === true,
     isFocusInPropertiesPanel: context.isFocusInPropertiesPanel === true,
-    isArmed: context.screen.armModeState.kind !== 'notArmed',
+    isArmed: context.screen.currentArmModeState.kind !== 'notArmed',
     isPropertiesPanelOpen: context.isPropertiesPanelShowing === true,
     isSelectionStanding: context.selection.items.length > 0 || (context.chosenTaskGroups?.length ?? 0) > 0,
     dualCursorMode: context.dualCursorFollowing !== null,
-    isFullScreen: context.screen.fullScreenModeState.kind === 'full',
+    isFullScreen: context.screen.currentFullScreenModeState.kind === 'full',
   }
 }
 

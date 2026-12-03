@@ -345,8 +345,8 @@ describe('premise: the scenes sit on the T-378 rows they are named after', () =>
   it('the bar shape and the milestone are armed by an entrance the spec names', () => {
     expect(RECTANGLE.surface).toBe('Command Palette')
     // Why: wave 2 of CR-767 (JDG-2364) holds the arm as a child of the composite `armed`.
-    expect(armedBy(loopOf(HOUR_TIER), RECTANGLE).armModeState).toMatchObject({ kind: 'armed', child: { kind: 'taskShapeArmed' } })
-    expect(armedBy(loopOf(HOUR_TIER), MILESTONE).armModeState).toMatchObject({ kind: 'armed', child: { kind: 'milestoneShapeArmed' } })
+    expect(armedBy(loopOf(HOUR_TIER), RECTANGLE).currentArmModeState).toMatchObject({ kind: 'armed', child: { kind: 'taskShapeArmed' } })
+    expect(armedBy(loopOf(HOUR_TIER), MILESTONE).currentArmModeState).toMatchObject({ kind: 'armed', child: { kind: 'milestoneShapeArmed' } })
   })
 })
 

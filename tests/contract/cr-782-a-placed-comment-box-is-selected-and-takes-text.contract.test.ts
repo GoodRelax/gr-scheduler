@@ -71,7 +71,7 @@ function armedPressAt(document: Document, loop: FrameLoop, at: { x: number; y: n
     layout: values.layout,
     geometry: values.geometry,
     regions: values.regions,
-    screen: { ...emptyScreenSession.screen, armModeState: { kind: 'armed', child: { kind: 'commentBoxArmed' } } },
+    screen: { ...emptyScreenSession.screen, currentArmModeState: { kind: 'armed', child: { kind: 'commentBoxArmed' } } },
     selection: emptySelection(),
     zoomStep: 3,
     zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
@@ -114,13 +114,13 @@ describe(`AR-5: ${PLACED_IS_SELECTED_AND_FOCUSED} -- the press hands the placed 
 })
 
 // Spec: SD-3, T-293
-function sessionWith(selectionState: Loose): ScreenSession {
+function sessionWith(currentSelectionState: Loose): ScreenSession {
   const base = emptyScreenSession as unknown as Loose
-  return { ...base, selection: { ...(base['selection'] as Loose), selectionState } } as unknown as ScreenSession
+  return { ...base, selection: { ...(base['selection'] as Loose), currentSelectionState } } as unknown as ScreenSession
 }
 
 function selectionStateOf(session: ScreenSession): Loose {
-  return ((session as unknown as Loose)['selection'] as Loose)['selectionState'] as Loose
+  return ((session as unknown as Loose)['selection'] as Loose)['currentSelectionState'] as Loose
 }
 
 const CREATED = { type: 'createdCommentBoxSelected', createdCommentBoxId: 'box-new' } as unknown as SessionEvent

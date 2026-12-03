@@ -107,7 +107,7 @@ export const sessionWith = (language: DisplayLanguage, screen: Readonly<Record<s
 // Spec: S-99g
 // Why: the screen with the open surface state open on `surfaceName`
 export const sessionOpenOn = (surfaceName: string, language: DisplayLanguage): ScreenSession =>
-  sessionWith(language, { openSurfaceState: { kind: 'open', surfaceName } })
+  sessionWith(language, { currentOpenSurfaceState: { kind: 'open', surfaceName } })
 
 export const viewOf = (session: ScreenSession, readings: Partial<Record<string, unknown>> = {}): ScreenView =>
   screenViewFromRegions(REGIONS, SCHEDULE, SETTINGS_WITH_VIEWS, emptySelection(), session, {

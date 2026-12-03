@@ -589,7 +589,7 @@ describe('CR-651 S-487 FR-073 -- the bundled documents carry the new column and 
 const CALM = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
-const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 const cm87 = (parentTaskProgressToleranceWorkingDays: number): DocumentCommand =>
   ({ type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays } } }) as unknown as DocumentCommand

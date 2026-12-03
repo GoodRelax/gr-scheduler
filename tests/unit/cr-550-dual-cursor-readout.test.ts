@@ -165,7 +165,7 @@ const sessionIn = (mode: Mode, placed: Placed = null, language: 'ja' | 'en' = 'j
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    dualCursorModeState: mode === 'off' ? { kind: 'off' } : { kind: 'on', child: { kind: mode } },
+    currentDualCursorModeState: mode === 'off' ? { kind: 'off' } : { kind: 'on', child: { kind: mode } },
     dualCursor: mode === 'off' ? null : placed,
   },
 })

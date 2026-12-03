@@ -59,3 +59,9 @@ export function readStateMachineView(): Json {
     })),
   }
 }
+
+// Why: spec 5.5 names the current-state value `current` + noun phrase + `State` (currentArmModeState).
+export function currentStateFieldOf(machineName: string): string {
+  const phrase = machineName.replace(/StateMachine$/, '')
+  return `current${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}State`
+}

@@ -301,7 +301,7 @@ function drawnSetKeeper() {
 // Spec: OP-18, TV-8, TV-12, WB-2, AM-27, IMPS-1866
 /** @purity non-pure */
 function openSearchPanelMinimized(hands: FrameLoopHands, windows: HeldTableWindows, isReplaced: boolean): void {
-  const shown = hands.readSession().screen.searchPanelDisplayState
+  const shown = hands.readSession().screen.currentSearchPanelDisplayState
   if (shown.kind === 'hidden') hands.sendToSession(SEARCH_PANEL_OPENED, hands.readValues())
   if (shown.kind === 'hidden' || (isReplaced && shown.child.kind === 'normal')) hands.sendToSession(SEARCH_PANEL_MINIMIZE_TOGGLED, hands.readValues())
   const panel = windows.searchPanel()
@@ -402,7 +402,7 @@ function frameFollowerOf(hands: FrameLoopHands, windows: HeldTableWindows, views
   const filters = appliedFilterFollower()
   const isSearchPanelClosed = searchPanelClosingFollower()
   const opener = { hands, windows, startDelayDiagnostics: held.diagnosis.startDelayDiagnostics }
-  const isSearchPanelShown = (): boolean => hands.readSession().screen.searchPanelDisplayState.kind !== 'hidden'
+  const isSearchPanelShown = (): boolean => hands.readSession().screen.currentSearchPanelDisplayState.kind !== 'hidden'
   return {
     /** @purity non-pure */
     followFrame(): void {

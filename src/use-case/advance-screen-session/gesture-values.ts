@@ -59,8 +59,8 @@ export type TaskGroupGrabState =
   | { readonly kind: 'grabbed'; readonly child: TaskGroupGrabGrabbedState }
 
 export interface GestureValues {
-  readonly pointerPressState: PointerPressState
-  readonly taskGroupGrabState: TaskGroupGrabState
+  readonly currentPointerPressState: PointerPressState
+  readonly currentTaskGroupGrabState: TaskGroupGrabState
 }
 
 export type GestureValuesAxes = Omit<GestureValues, never>
@@ -90,9 +90,17 @@ const GESTURE_VALUES_INITIAL_CHILDREN: {
   'taskGroupGrabStateMachine.grabbed': { kind: 'grabPressed' },
 }
 
+const pointerPressStateMachine: { readonly initial: PointerPressState } = {
+  initial: { kind: 'notPressed' },
+}
+
+const taskGroupGrabStateMachine: { readonly initial: TaskGroupGrabState } = {
+  initial: { kind: 'notGrabbed' },
+}
+
 const GESTURE_VALUES_INITIAL_AXES: GestureValuesAxes = {
-  pointerPressState: { kind: 'notPressed' },
-  taskGroupGrabState: { kind: 'notGrabbed' },
+  currentPointerPressState: pointerPressStateMachine.initial,
+  currentTaskGroupGrabState: taskGroupGrabStateMachine.initial,
 }
 
 const GESTURE_VALUES_GUARDS = {
@@ -101,16 +109,16 @@ const GESTURE_VALUES_GUARDS = {
       || ((event.pressedOn != null) && !((['grab', 'scrollbarThumb'] as readonly unknown[]).includes(event.pressedOn?.kind))) && !((event.pressedOn?.kind === 'entry') && (['IC-12', 'IC-13', 'IC-14', 'IC-15'] as readonly unknown[]).includes(event.pressedOn?.entry)),
   isHeldOnRepeatingEntry: (values: GestureValues): boolean => {
     const pointerPressPressedOn =
-      values.pointerPressState.kind === 'changingDocument' ? values.pointerPressState.pressedOn
-      : values.pointerPressState.kind === 'viewingDocument' ? values.pointerPressState.pressedOn
+      values.currentPointerPressState.kind === 'changingDocument' ? values.currentPointerPressState.pressedOn
+      : values.currentPointerPressState.kind === 'viewingDocument' ? values.currentPointerPressState.pressedOn
       : null
     return pointerPressPressedOn?.kind === 'entry'
       && (['IC-12', 'IC-13', 'IC-14', 'IC-15'] as readonly unknown[]).includes(pointerPressPressedOn?.entry)
   },
   isOnPaletteBand: (values: GestureValues): boolean => {
     const pointerPressPressedOn =
-      values.pointerPressState.kind === 'changingDocument' ? values.pointerPressState.pressedOn
-      : values.pointerPressState.kind === 'viewingDocument' ? values.pointerPressState.pressedOn
+      values.currentPointerPressState.kind === 'changingDocument' ? values.currentPointerPressState.pressedOn
+      : values.currentPointerPressState.kind === 'viewingDocument' ? values.currentPointerPressState.pressedOn
       : null
     return pointerPressPressedOn?.kind === 'paletteBand'
   },
@@ -136,15 +144,15 @@ function combined(
   taskGroupGrab: TaskGroupGrabState,
   effects: readonly GestureValuesEffect[],
 ): GestureStep {
-  if (press === values.pointerPressState && taskGroupGrab === values.taskGroupGrabState) {
+  if (press === values.currentPointerPressState && taskGroupGrab === values.currentTaskGroupGrabState) {
     return effects.length === 0 ? unchanged(values) : { state: values, effects }
   }
-  return { state: { ...values, pointerPressState: press, taskGroupGrabState: taskGroupGrab }, effects }
+  return { state: { ...values, currentPointerPressState: press, currentTaskGroupGrabState: taskGroupGrab }, effects }
 }
 
 /** @purity pure */
 function onPointerPressed(values: GestureValues, event: EventOf<'pointerPressed'>): GestureStep {
-  const { pointerPressState: press, taskGroupGrabState: taskGroupGrab } = values
+  const { currentPointerPressState: press, currentTaskGroupGrabState: taskGroupGrab } = values
   const carried = { pressRow: event.pressRow, pressedOn: event.pressedOn }
   const isChanging = GESTURE_VALUES_GUARDS.isDocumentChangingPress(event)
   const pressed: PointerPressState =
@@ -161,26 +169,26 @@ function onPointerPressed(values: GestureValues, event: EventOf<'pointerPressed'
 // the palette band asks for the corner back (FR-053).
 /** @purity pure */
 function ended(values: GestureValues, isInterrupted: boolean): GestureStep {
-  const { pointerPressState: press, taskGroupGrabState: taskGroupGrab } = values
+  const { currentPointerPressState: press, currentTaskGroupGrabState: taskGroupGrab } = values
   const restores = isInterrupted && GESTURE_VALUES_GUARDS.isOnPaletteBand(values)
   const effects: readonly GestureValuesEffect[] = restores ? [{ type: 'restorePaletteCorner' }] : NO_EFFECTS
-  const released = press.kind === 'notPressed' ? press : GESTURE_VALUES_INITIAL_AXES.pointerPressState
-  const ungrabbed = taskGroupGrab.kind === 'notGrabbed' ? taskGroupGrab : GESTURE_VALUES_INITIAL_AXES.taskGroupGrabState
+  const released = press.kind === 'notPressed' ? press : GESTURE_VALUES_INITIAL_AXES.currentPointerPressState
+  const ungrabbed = taskGroupGrab.kind === 'notGrabbed' ? taskGroupGrab : GESTURE_VALUES_INITIAL_AXES.currentTaskGroupGrabState
   return combined(values, released, ungrabbed, effects)
 }
 
 // Why: a carried grab finds no cell and keeps its reference until release (HF-15, S-208).
 /** @purity pure */
 function onTaskGroupGrabTravelPassed(values: GestureValues): GestureStep {
-  if (values.taskGroupGrabState.kind !== 'grabbed' || values.taskGroupGrabState.child.kind !== 'grabPressed') return unchanged(values)
+  if (values.currentTaskGroupGrabState.kind !== 'grabbed' || values.currentTaskGroupGrabState.child.kind !== 'grabPressed') return unchanged(values)
   const carrying: TaskGroupGrabState = { kind: 'grabbed', child: { kind: 'carrying' } }
-  return combined(values, values.pointerPressState, carrying, NO_EFFECTS)
+  return combined(values, values.currentPointerPressState, carrying, NO_EFFECTS)
 }
 
 // Why: a tick that arrives after the press ended finds no cell, so the shell need not ask again.
 /** @purity pure */
 function onEntryRepeatTimeElapsed(values: GestureValues): GestureStep {
-  const press = values.pointerPressState
+  const press = values.currentPointerPressState
   if (press.kind !== 'viewingDocument' || !GESTURE_VALUES_GUARDS.isHeldOnRepeatingEntry(values)) return unchanged(values)
   return { state: values, effects: [{ type: 'repeatHeldEntry' }] }
 }

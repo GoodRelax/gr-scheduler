@@ -78,7 +78,7 @@ const KEPT = { name: 'the document kept as saved before it' }
 const NOTHING_UNSAVED: ScreenSession = emptyScreenSession
 const EDITS_UNSAVED: ScreenSession = {
   ...emptyScreenSession,
-  fileFlow: { ...emptyScreenSession.fileFlow, unsavedEditsState: { kind: 'editsUnsaved' } },
+  fileFlow: { ...emptyScreenSession.fileFlow, currentUnsavedEditsState: { kind: 'editsUnsaved' } },
 } as unknown as ScreenSession
 
 const eventOf = (type: string): SessionEvent => ({ type }) as unknown as SessionEvent

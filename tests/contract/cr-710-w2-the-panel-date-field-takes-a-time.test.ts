@@ -39,7 +39,7 @@ const documentWith = (shows: boolean): Document => {
   return { ...base, documentSettings: { ...base.documentSettings, isTimeOfDayVisible: shows } } as unknown as Document
 }
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 const controlOf = (document: Document, uid: number, row: string): PropertyControl => {
   const field = fieldOf(panelOf(document, taskItem(uid)), row)

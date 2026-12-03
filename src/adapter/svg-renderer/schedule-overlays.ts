@@ -51,7 +51,7 @@ export interface ViewerValues {
   readonly themePreference: 'light' | 'dark'
   readonly guideCursorMode: 'none' | 'crosshair' | 'single-vertical'
   // Why: optional -- a viewer built before the landing mark carries none, and none reads as hidden.
-  readonly landingMarkDisplayState?:
+  readonly currentLandingMarkDisplayState?:
     | { readonly kind: 'hidden' }
     | { readonly kind: 'shown'; readonly landedBy: 'continuationMark' | 'jump'; readonly landedLink: { readonly predecessorUid: number;
         readonly successorUid: number } | null; readonly landedTarget: LandedTarget; readonly landedRelatedTasks?: readonly number[] }
@@ -468,7 +468,7 @@ export function jumpLandingRingParts(
   viewer: ViewerValues,
   input: RingInput & Pick<OverlaysInput, 'isOperationStateDrawn'>,
 ): { readonly pinned: readonly string[]; readonly scrolling: readonly string[] } {
-  const mark = viewer.landingMarkDisplayState
+  const mark = viewer.currentLandingMarkDisplayState
   if (!input.isOperationStateDrawn || mark?.kind !== 'shown' || mark.landedBy !== 'jump') return { pinned: [], scrolling: [] }
   const ring = jumpLandingRingOf(input.layout, input.geometry, mark.landedTarget)
   const related = relatedTaskRingParts(mark.landedRelatedTasks ?? [], input)

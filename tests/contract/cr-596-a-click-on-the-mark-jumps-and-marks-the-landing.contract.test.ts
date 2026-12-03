@@ -495,7 +495,7 @@ const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = e
     layout,
     geometry,
     regions,
-    screen: { ...emptyScreenSession.screen, landingMarkDisplayState: landing },
+    screen: { ...emptyScreenSession.screen, currentLandingMarkDisplayState: landing },
     selection,
     zoomStep: S_53,
     zoomMin: S_54,
@@ -1112,7 +1112,7 @@ const svgOf = (scene: Scene, picture: 'screen' | 'export' = 'screen', landing: L
     scene.raw.regions as never,
     scene.selection,
     picture,
-    { themePreference: theme, guideCursorMode: 'none', landingMarkDisplayState: landing } as unknown as ViewerArgument,
+    { themePreference: theme, guideCursorMode: 'none', currentLandingMarkDisplayState: landing } as unknown as ViewerArgument,
   )
 
 const inkedLines = (svg: string, theme: Theme): readonly Element[] =>
@@ -1463,28 +1463,28 @@ const stepped = (session: ScreenSession, event: SessionEvent): ScreenSession => 
 
 describe('(d) T-280 -- landingMarkDisplayStateMachine', () => {
   it(`${T_280_HIDDEN_FIRST}: the empty session holds it hidden`, () => {
-    expect(emptyScreenSession.screen.landingMarkDisplayState).toEqual({ kind: 'hidden' })
+    expect(emptyScreenSession.screen.currentLandingMarkDisplayState).toEqual({ kind: 'hidden' })
   })
 
   it(`${T_280_CLICKED}: hidden -> shown, carrying landedLink and landedTarget`, () => {
     const after = stepped(emptyScreenSession, clicked(1, 2, 2))
-    expect(after.screen.landingMarkDisplayState).toEqual(landed(1, 2, 2))
+    expect(after.screen.currentLandingMarkDisplayState).toEqual(landed(1, 2, 2))
   })
 
   it(`${T_280_CLICKED}: shown -> shown with the new contents`, () => {
     const after = stepped(stepped(emptyScreenSession, clicked(1, 2, 2)), clicked(3, 4, 3))
-    expect(after.screen.landingMarkDisplayState).toEqual(landed(3, 4, 3))
+    expect(after.screen.currentLandingMarkDisplayState).toEqual(landed(3, 4, 3))
   })
 
   it(`${T_280_CLEARED}: shown -> hidden`, () => {
     const after = stepped(stepped(emptyScreenSession, clicked(1, 2, 2)), CLEAR)
-    expect(after.screen.landingMarkDisplayState).toEqual({ kind: 'hidden' })
+    expect(after.screen.currentLandingMarkDisplayState).toEqual({ kind: 'hidden' })
   })
 
   it(`${T_280_OTHERS}: an event of another machine keeps the shown mark`, () => {
     const shown = stepped(emptyScreenSession, clicked(1, 2, 2))
     const after = stepped(shown, { type: 'choiceMoved' } as SessionEvent)
-    expect(after.screen.landingMarkDisplayState, T_280_OTHERS).toBe(shown.screen.landingMarkDisplayState)
+    expect(after.screen.currentLandingMarkDisplayState, T_280_OTHERS).toBe(shown.screen.currentLandingMarkDisplayState)
   })
 })
 

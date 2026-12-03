@@ -73,7 +73,7 @@ const sessionAfter = (events: readonly SessionEvent[]): ScreenSession =>
 const noticeRaised = (reason: string): SessionEvent => ({ type: 'noticeRaised', reason, affectedCount: null }) as unknown as SessionEvent
 
 const standingReasonsOf = (session: ScreenSession): readonly string[] => {
-  const shown = session.notices.noticeDisplayState as unknown as { readonly kind: string; readonly standing?: readonly { readonly reason: string }[] }
+  const shown = session.notices.currentNoticeDisplayState as unknown as { readonly kind: string; readonly standing?: readonly { readonly reason: string }[] }
   return shown.kind === 'shown' ? (shown.standing ?? []).map((one) => one.reason) : []
 }
 
@@ -124,7 +124,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
   })
   const carryOutAction = vi.fn((action: unknown) => {
     const kind = (action as { readonly kind?: string } | null)?.kind ?? 'none'
-    order.push(`carryOut(${kind}) pressHeld=${pointerPress.pressed() !== null} pressState=${session.gesture.pointerPressState.kind}`)
+    order.push(`carryOut(${kind}) pressHeld=${pointerPress.pressed() !== null} pressState=${session.gesture.currentPointerPressState.kind}`)
   })
   const endEntryRepeat = vi.fn(() => { order.push('endEntryRepeat') })
   const showPointerShape = vi.fn()
@@ -349,7 +349,7 @@ describe('DFC-3859 (7): the press drops after the translator read it and before 
     const rig = rigOf()
     receiveInput(rig.parts, pointerAt('down', BAR))
     receiveInput(rig.parts, pointerAt('move', DRAG_TO))
-    expect(rig.session().gesture.pointerPressState.kind).not.toBe('notPressed')
+    expect(rig.session().gesture.currentPointerPressState.kind).not.toBe('notPressed')
     rig.order.length = 0
     receiveInput(rig.parts, pointerAt('up', DRAG_TO))
     const carried = rig.order.filter((one) => one.startsWith('carryOut'))

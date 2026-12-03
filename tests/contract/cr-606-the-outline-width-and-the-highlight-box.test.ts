@@ -94,7 +94,7 @@ const LOW = AT_104?.schema?.minimum ?? Number.NaN
 const HIGH = AT_104?.schema?.maximum ?? Number.NaN
 const S_39 = stored('S-39')
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 const TASK = 1
 
 const ALPHA_NULL_WIDTH = 1

@@ -115,7 +115,7 @@ function isLandingMarkClearedBy(
   press: PointerPress | null,
   regions: ScreenRegions,
 ): boolean {
-  if (session.screen.landingMarkDisplayState.kind !== 'shown') return false
+  if (session.screen.currentLandingMarkDisplayState.kind !== 'shown') return false
   return !isLandingMarkKeptBy(input, press, regions)
 }
 
@@ -256,7 +256,7 @@ function beginPointerPress(
   on: ScreenPart | null,
   frame: FrameValues,
 ): void {
-  if (parts.readSession().gesture.pointerPressState.kind !== 'notPressed') parts.sendToSession(POINTER_RELEASED, frame)
+  if (parts.readSession().gesture.currentPointerPressState.kind !== 'notPressed') parts.sendToSession(POINTER_RELEASED, frame)
   parts.sendToSession({ type: 'pointerPressed', pressRow: press.pressRow, pressedOn: pressedOnOf(on, press.hit) }, frame)
   parts.windows.notePress(parts.readSession(), on)
 }

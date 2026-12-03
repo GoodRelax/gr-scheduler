@@ -47,7 +47,7 @@ import {
   dependencyArrowSvg,
   dependencyLinkParts,
   landingLinkOf,
-  pointerInsideDummyTaskUidsOf,
+  pointerOnDummyTaskUidOf,
   pointerOnMarkerTaskUidOf,
   taskFigureParts,
 } from './schedule-task-figures'
@@ -77,7 +77,7 @@ export interface Watermark {
 
 export interface BeneathPointerReading {
   readonly guideCursorPoint: Point | null
-  readonly pointerInsideDummyTaskUids: readonly number[]
+  readonly pointerOnDummyTaskUid: number | null
   readonly pointerOnMarkerTaskUid: number | null
 }
 
@@ -85,7 +85,6 @@ export interface BeneathPointerReading {
 // Why: svgFromSchedule draws with this answer and the shell keys its held picture on it, so the two cannot part.
 /** @purity pure */
 export function beneathPointerReadingOf(
-  geometry: ScheduleGeometry,
   regions: ScreenRegions,
   viewer: Pick<ViewerValues, 'guideCursorMode'>,
   pointer: Point | null,
@@ -93,7 +92,7 @@ export function beneathPointerReadingOf(
 ): BeneathPointerReading {
   return {
     guideCursorPoint: guideCursorPointOf(regions, viewer.guideCursorMode, pointer),
-    pointerInsideDummyTaskUids: pointerInsideDummyTaskUidsOf(geometry, pointer),
+    pointerOnDummyTaskUid: pointerOnDummyTaskUidOf(hovered),
     pointerOnMarkerTaskUid: pointerOnMarkerTaskUidOf(hovered),
   }
 }
@@ -815,7 +814,7 @@ export function svgFromSchedule(
   const marks: readonly ItemRef[] = isOperationStateDrawn ? selection.items : []
   const following = isOperationStateDrawn ? follow : null
   const reading = beneathPointerReadingOf(
-    geometry, regions, viewer, isOperationStateDrawn ? pointer : null, isOperationStateDrawn ? hovered : null,
+    regions, viewer, isOperationStateDrawn ? pointer : null, isOperationStateDrawn ? hovered : null,
   )
   const selected = new Set(marks.filter((one) => one.kind === 'task').map((one) => one.uid))
   const selectedBoxes = new Set(

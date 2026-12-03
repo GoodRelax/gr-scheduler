@@ -11,7 +11,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import { termHolds } from './guard-language'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Carried = { readonly name: string }
 type SmRow = {
@@ -126,8 +126,8 @@ function leavesOf(region: Region): SmRow[] {
 function axisAndPath(key: string): { axis: string; path: string[] } {
   const [machine, ...path] = key.split('.')
   if (machine === undefined) throw new Error(`state key ${key} has no machine`)
-  // Why: the machine is named `...StateMachine` and the value holding its current state `...State` (R4.4).
-  return { axis: machine.replace(/Machine$/, ''), path }
+  // Why: the machine is named `...StateMachine` and the value holding its current state `current...State` (R4.4).
+  return { axis: currentStateFieldOf(machine), path }
 }
 
 function regionsOf(session: ScreenSession): Loose {
@@ -166,7 +166,7 @@ const ON_SCREEN_VARIANTS: Record<string, readonly { label: string; value: Loose 
 function valuesOf(sm: SmRow): readonly { label: string; value: Loose }[] {
   const { axis, path } = axisAndPath(sm.key)
   const kind = path[0] as string
-  if (axis === 'noticeDisplayState') return ON_SCREEN_VARIANTS[kind] ?? []
+  if (axis === 'currentNoticeDisplayState') return ON_SCREEN_VARIANTS[kind] ?? []
   return [{ label: kind, value: { kind } }]
 }
 
@@ -224,7 +224,7 @@ function describeEvent(event: Loose): string {
 }
 
 function standingOf(notices: Loose): readonly Notice[] {
-  const onScreen = notices['noticeDisplayState'] as Loose
+  const onScreen = notices['currentNoticeDisplayState'] as Loose
   return onScreen['kind'] === 'shown' ? (onScreen['standing'] as readonly Notice[]) : []
 }
 
@@ -325,7 +325,7 @@ describe('SD-3 (T-286): every notices kind (both machines crossed) x every notic
 })
 
 describe('isSameReasonStanding (NT-3): a notice with a reason already standing is bundled into that one', () => {
-  const session = withNotices({ noticeDisplayState: { kind: 'shown', standing: [OLDEST, NEWEST] } })
+  const session = withNotices({ currentNoticeDisplayState: { kind: 'shown', standing: [OLDEST, NEWEST] } })
 
   it('isSameReasonStanding: the bundled notice becomes the newest, and no second notice for the reason is stacked', () => {
     const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason: OLDEST.reason, affectedCount: 2 }).state))
@@ -372,8 +372,8 @@ describe('SS-5: screen events leave the notices region at the same reference', (
     rememberedActual: null,
   }
   const standingSession = withNotices({
-    noticeDisplayState: { kind: 'shown', standing: [OLDEST] },
-    changeDeliveryState: { kind: 'delivering' },
+    currentNoticeDisplayState: { kind: 'shown', standing: [OLDEST] },
+    currentChangeDeliveryState: { kind: 'delivering' },
   })
   const cases = SCREEN.events.map((ev) => {
     const event: Loose = { type: ev.key }

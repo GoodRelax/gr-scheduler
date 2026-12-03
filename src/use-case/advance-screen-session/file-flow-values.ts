@@ -171,9 +171,9 @@ export interface FileFlowValues {
   readonly droppedTaskNames: FileFlowValuesStateCarried['droppedTaskNames']
   readonly missingTaskNames: FileFlowValuesStateCarried['missingTaskNames']
   readonly reportedCounts: FileFlowValuesStateCarried['reportedCounts']
-  readonly fileOperationState: FileOperationState
-  readonly confirmationState: ConfirmationState
-  readonly unsavedEditsState: UnsavedEditsState
+  readonly currentFileOperationState: FileOperationState
+  readonly currentConfirmationState: ConfirmationState
+  readonly currentUnsavedEditsState: UnsavedEditsState
 }
 
 export type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'reportedCounts'>
@@ -226,10 +226,22 @@ export type FileFlowValuesGuardName =
   | 'isReplaceChoice'
   | 'isReplaceWithoutChooser'
 
+const fileOperationStateMachine: { readonly initial: FileOperationState } = {
+  initial: { kind: 'idle' },
+}
+
+const confirmationStateMachine: { readonly initial: ConfirmationState } = {
+  initial: { kind: 'notAsked' },
+}
+
+const unsavedEditsStateMachine: { readonly initial: UnsavedEditsState } = {
+  initial: { kind: 'nothingUnsaved' },
+}
+
 const FILE_FLOW_VALUES_INITIAL_AXES: FileFlowValuesAxes = {
-  fileOperationState: { kind: 'idle' },
-  confirmationState: { kind: 'notAsked' },
-  unsavedEditsState: { kind: 'nothingUnsaved' },
+  currentFileOperationState: fileOperationStateMachine.initial,
+  currentConfirmationState: confirmationStateMachine.initial,
+  currentUnsavedEditsState: unsavedEditsStateMachine.initial,
 }
 
 const FILE_FLOW_VALUES_GUARDS = {
@@ -241,7 +253,7 @@ const FILE_FLOW_VALUES_GUARDS = {
     event.isBackToSavedDocument,
   isBaselineRoute: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
-      values.fileOperationState.kind === 'readingDocumentFile' ? values.fileOperationState.openRoute
+      values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
       : null
     return fileOperationOpenRoute === 'baseline'
   },
@@ -249,7 +261,7 @@ const FILE_FLOW_VALUES_GUARDS = {
     event.surfaceName === 'U-61',
   isFileOperationQuestion: (values: FileFlowValues): boolean => {
     const confirmationOwedAction =
-      values.confirmationState.kind === 'questionAsked' ? values.confirmationState.owedAction
+      values.currentConfirmationState.kind === 'questionAsked' ? values.currentConfirmationState.owedAction
       : null
     return confirmationOwedAction == null
   },
@@ -261,7 +273,7 @@ const FILE_FLOW_VALUES_GUARDS = {
     event.surfaceName === 'U-56',
   isOverwriteQuestion: (values: FileFlowValues): boolean => {
     const confirmationQuestion =
-      values.confirmationState.kind === 'questionAsked' ? values.confirmationState.question
+      values.currentConfirmationState.kind === 'questionAsked' ? values.currentConfirmationState.question
       : null
     return confirmationQuestion?.question === 'QN-4'
   },
@@ -271,7 +283,7 @@ const FILE_FLOW_VALUES_GUARDS = {
     event.openChoice === 'replace',
   isReplaceWithoutChooser: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
-      values.fileOperationState.kind === 'readingDocumentFile' ? values.fileOperationState.openRoute
+      values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
       : null
     return (fileOperationOpenRoute === 'reopen') || (fileOperationOpenRoute === 'drop')
   },
@@ -288,11 +300,11 @@ const NO_TASK_NAMES: readonly (string | null)[] = Object.freeze([])
 
 const NO_REPORTED_COUNTS: FileFlowValuesStateCarried['reportedCounts'] = Object.freeze([])
 
-const IDLE = FILE_FLOW_VALUES_INITIAL_AXES.fileOperationState
+const IDLE = FILE_FLOW_VALUES_INITIAL_AXES.currentFileOperationState
 
-const NOT_ASKED = FILE_FLOW_VALUES_INITIAL_AXES.confirmationState
+const NOT_ASKED = FILE_FLOW_VALUES_INITIAL_AXES.currentConfirmationState
 
-const NOTHING_UNSAVED = FILE_FLOW_VALUES_INITIAL_AXES.unsavedEditsState
+const NOTHING_UNSAVED = FILE_FLOW_VALUES_INITIAL_AXES.currentUnsavedEditsState
 
 const EDITS_UNSAVED: UnsavedEditsState = { kind: 'editsUnsaved' }
 
@@ -306,7 +318,7 @@ export const emptyFileFlowValues: FileFlowValues = {
 
 /** @purity pure */
 function isQuestionAsked(values: FileFlowValues): boolean {
-  return values.confirmationState.kind === 'questionAsked'
+  return values.currentConfirmationState.kind === 'questionAsked'
 }
 
 /** @purity pure */
@@ -317,7 +329,7 @@ function emptied(names: readonly (string | null)[]): readonly (string | null)[] 
 // Spec: IMPS-1053, IMPS-1054
 /** @purity pure */
 function isAskedNow(values: FileFlowValues, question: FileFlowQuestion): boolean {
-  return QUESTION_DISPLAY_OF_ROW[question.question] === 'ask' || values.unsavedEditsState.kind === 'editsUnsaved'
+  return QUESTION_DISPLAY_OF_ROW[question.question] === 'ask' || values.currentUnsavedEditsState.kind === 'editsUnsaved'
 }
 
 // Spec: OP-4, QN-5, RD-4, IMPS-1054
@@ -326,7 +338,7 @@ function discardAskedWhenUnsaved(values: FileFlowValues, question: FileFlowQuest
   if (isAskedNow(values, question)) return discardAsked(values, question)
   const importing: FileOperationState = { kind: 'importingDocument' }
   const answer: FileFlowImportAnswer = { kind: 'openChoice', openChoice: 'replace' }
-  return combined(values, { fileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
+  return combined(values, { currentFileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
 }
 
 // Why: a machine already in the wanted kind keeps its reference (SF-3).
@@ -358,23 +370,23 @@ function asked(question: FileFlowQuestion, owedAction: FileFlowOwedAction | null
 /** @purity pure */
 function discardAsked(values: FileFlowValues, question: FileFlowQuestion): FileFlowStep {
   const discarding: FileOperationState = { kind: 'awaitingDiscardAnswer' }
-  return combined(values, { fileOperationState: discarding, confirmationState: asked(question, null) }, NO_EFFECTS)
+  return combined(values, { currentFileOperationState: discarding, currentConfirmationState: asked(question, null) }, NO_EFFECTS)
 }
 
 // Spec: T-290, OP-2, OP-8, OP-13, MG-9a
 /** @purity pure */
 function onDocumentOpenAsked(values: FileFlowValues, event: EventOf<'documentOpenAsked'>): FileFlowStep {
-  if (values.fileOperationState.kind !== 'idle' || isQuestionAsked(values)) return refused(values)
+  if (values.currentFileOperationState.kind !== 'idle' || isQuestionAsked(values)) return refused(values)
   const reading: FileOperationState = { kind: 'readingDocumentFile', openRoute: event.openRoute }
-  return combined(values, { fileOperationState: reading }, [{ type: 'readDocumentFile', openRoute: event.openRoute }])
+  return combined(values, { currentFileOperationState: reading }, [{ type: 'readDocumentFile', openRoute: event.openRoute }])
 }
 
 // Why: a refused hand-over raises no notice; the caller reports the unchanged reference (AM-8).
 /** @purity pure */
 function onAgentDocumentHanded(values: FileFlowValues): FileFlowStep {
-  if (values.fileOperationState.kind !== 'idle' || isQuestionAsked(values)) return unchanged(values)
+  if (values.currentFileOperationState.kind !== 'idle' || isQuestionAsked(values)) return unchanged(values)
   const reading: FileOperationState = { kind: 'readingDocumentFile', openRoute: 'handed' }
-  return combined(values, { fileOperationState: reading }, [{ type: 'readDocumentFile', openRoute: 'handed' }])
+  return combined(values, { currentFileOperationState: reading }, [{ type: 'readDocumentFile', openRoute: 'handed' }])
 }
 
 /** @purity pure */
@@ -385,10 +397,10 @@ function isWriteBeforeFix(writeForm: FileFlowWriteForm): boolean {
 // Why: only a write before a fix carries the bundle on (FR-155); any other carries null.
 /** @purity pure */
 function onDocumentFileWriteAsked(values: FileFlowValues, event: EventOf<'documentFileWriteAsked'>): FileFlowStep {
-  if (values.fileOperationState.kind !== 'idle' || isQuestionAsked(values)) return refused(values)
+  if (values.currentFileOperationState.kind !== 'idle' || isQuestionAsked(values)) return refused(values)
   const fixBundle = isWriteBeforeFix(event.writeForm) ? event.fixBundle : null
   const writing: FileOperationState = { kind: 'writingDocumentFile', fixBundle }
-  return combined(values, { fileOperationState: writing }, [{ type: 'writeDocumentFile', writeForm: event.writeForm }])
+  return combined(values, { currentFileOperationState: writing }, [{ type: 'writeDocumentFile', writeForm: event.writeForm }])
 }
 
 // Spec: IMPS-647, IMPS-648
@@ -401,38 +413,38 @@ function fixBundleIssued(operation: FileOperationState): Effects {
 // Spec: T-290, OP-3, OP-13, OP-15, OP-19
 /** @purity pure */
 function onDocumentFileRead(values: FileFlowValues, event: EventOf<'documentFileRead'>): FileFlowStep {
-  const operation = values.fileOperationState
+  const operation = values.currentFileOperationState
   if (operation.kind !== 'readingDocumentFile') return unchanged(values)
   if (FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values)) return discardAskedWhenUnsaved(values, event.question)
   if (FILE_FLOW_VALUES_GUARDS.isBaselineRoute(values)) {
     const importing: FileOperationState = { kind: 'importingDocument' }
     const answer: FileFlowImportAnswer = { kind: 'openChoice', openChoice: 'baseline' }
-    return combined(values, { fileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
+    return combined(values, { currentFileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
   }
   const choosing: FileOperationState = { kind: 'awaitingOpenChoice', incomingFile: event.incomingFile }
-  return combined(values, { fileOperationState: choosing }, [{ type: 'raiseFlowSurface', surfaceName: 'U-56' }])
+  return combined(values, { currentFileOperationState: choosing }, [{ type: 'raiseFlowSurface', surfaceName: 'U-56' }])
 }
 
 /** @purity pure */
 function onDocumentOpenFailed(values: FileFlowValues): FileFlowStep {
-  const kind = values.fileOperationState.kind
+  const kind = values.currentFileOperationState.kind
   if (kind !== 'readingDocumentFile' && kind !== 'importingDocument') return unchanged(values)
-  return combined(values, { fileOperationState: IDLE }, NO_EFFECTS)
+  return combined(values, { currentFileOperationState: IDLE }, NO_EFFECTS)
 }
 
 // Spec: T-290, OP-3, OP-4
 /** @purity pure */
 function onOpenChoiceAnswered(values: FileFlowValues, event: EventOf<'openChoiceAnswered'>): FileFlowStep {
-  if (values.fileOperationState.kind !== 'awaitingOpenChoice') return unchanged(values)
+  if (values.currentFileOperationState.kind !== 'awaitingOpenChoice') return unchanged(values)
   if (FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event)) return discardAskedWhenUnsaved(values, event.question)
   const importing: FileOperationState = { kind: 'importingDocument' }
   const answer: FileFlowImportAnswer = { kind: 'openChoice', openChoice: event.openChoice }
-  return combined(values, { fileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
+  return combined(values, { currentFileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
 }
 
 /** @purity pure */
 function answeredOperation(values: FileFlowValues, isProceeding: boolean): Step<FileOperationState, FileFlowValuesEffect> {
-  const operation = values.fileOperationState
+  const operation = values.currentFileOperationState
   if (operation.kind === 'awaitingDiscardAnswer') {
     if (!isProceeding) return { state: IDLE, effects: [{ type: 'discardIncomingDocument' }] }
     const answer: FileFlowImportAnswer = { kind: 'openChoice', openChoice: 'replace' }
@@ -446,7 +458,7 @@ function answeredOperation(values: FileFlowValues, isProceeding: boolean): Step<
 
 /** @purity pure */
 function answeredQuestion(values: FileFlowValues, isProceeding: boolean): Step<ConfirmationState, FileFlowValuesEffect> {
-  const confirmation = values.confirmationState
+  const confirmation = values.currentConfirmationState
   if (confirmation.kind === 'notAsked') return unchanged(confirmation)
   if (!isProceeding || FILE_FLOW_VALUES_GUARDS.isFileOperationQuestion(values)) {
     return { state: NOT_ASKED, effects: NO_EFFECTS }
@@ -465,38 +477,38 @@ function onConfirmationAnswered(values: FileFlowValues, event: EventOf<'confirma
   const isProceeding = FILE_FLOW_VALUES_GUARDS.isProceeding(event)
   const operation = answeredOperation(values, isProceeding)
   const confirmation = answeredQuestion(values, isProceeding)
-  const moves = { fileOperationState: operation.state, confirmationState: confirmation.state }
+  const moves = { currentFileOperationState: operation.state, currentConfirmationState: confirmation.state }
   return combined(values, moves, [...operation.effects, ...confirmation.effects])
 }
 
 // Spec: IMPS-900
 /** @purity pure */
 function onMergeMappingAsked(values: FileFlowValues, event: EventOf<'mergeMappingAsked'>): FileFlowStep {
-  if (values.fileOperationState.kind !== 'importingDocument') return unchanged(values)
+  if (values.currentFileOperationState.kind !== 'importingDocument') return unchanged(values)
   const mapping: FileOperationState = {
     kind: 'awaitingMergeMapping',
     mergeCandidates: event.mergeCandidates,
     unreadColumns: event.unreadColumns,
   }
-  return combined(values, { fileOperationState: mapping }, [{ type: 'raiseFlowSurface', surfaceName: 'U-61' }])
+  return combined(values, { currentFileOperationState: mapping }, [{ type: 'raiseFlowSurface', surfaceName: 'U-61' }])
 }
 
 // Spec: T-290, MM-1, MM-2, MM-4
 /** @purity pure */
 function onMergeMappingAnswered(values: FileFlowValues, event: EventOf<'mergeMappingAnswered'>): FileFlowStep {
-  if (values.fileOperationState.kind !== 'awaitingMergeMapping') return unchanged(values)
+  if (values.currentFileOperationState.kind !== 'awaitingMergeMapping') return unchanged(values)
   if (FILE_FLOW_VALUES_GUARDS.isImportCanceled(event)) {
-    return combined(values, { fileOperationState: IDLE }, [{ type: 'discardIncomingDocument' }])
+    return combined(values, { currentFileOperationState: IDLE }, [{ type: 'discardIncomingDocument' }])
   }
   const importing: FileOperationState = { kind: 'importingDocument' }
   const answer: FileFlowImportAnswer = { kind: 'mergeMapping', mergeMapping: event.mergeMapping }
-  return combined(values, { fileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
+  return combined(values, { currentFileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
 }
 
 // Spec: T-290, IC-52, IN-4
 /** @purity pure */
 function onFlowSurfaceClosed(values: FileFlowValues, event: EventOf<'flowSurfaceClosed'>): FileFlowStep {
-  const kind = values.fileOperationState.kind
+  const kind = values.currentFileOperationState.kind
   const isChooser = kind === 'awaitingOpenChoice' && FILE_FLOW_VALUES_GUARDS.isOpenChooserSurface(event)
   const isReview = kind === 'awaitingMergeMapping' && FILE_FLOW_VALUES_GUARDS.isDifferenceReviewSurface(event)
   const isReport = FILE_FLOW_VALUES_GUARDS.isImportReportSurface(event)
@@ -505,7 +517,7 @@ function onFlowSurfaceClosed(values: FileFlowValues, event: EventOf<'flowSurface
   const reportedCounts = isReport && values.reportedCounts.length > 0 ? NO_REPORTED_COUNTS : values.reportedCounts
   const names = { droppedTaskNames, missingTaskNames, reportedCounts }
   if (!isChooser && !isReview) return combined(values, names, NO_EFFECTS)
-  return combined(values, { ...names, fileOperationState: IDLE }, [{ type: 'discardIncomingDocument' }])
+  return combined(values, { ...names, currentFileOperationState: IDLE }, [{ type: 'discardIncomingDocument' }])
 }
 
 // Spec: IMPS-980, IMPS-981, IMPS-471, IMPS-472, IMPS-1133
@@ -513,69 +525,69 @@ function onFlowSurfaceClosed(values: FileFlowValues, event: EventOf<'flowSurface
 /** @purity pure */
 function onDocumentOpenLanded(values: FileFlowValues, event: EventOf<'documentOpenLanded'>): FileFlowStep {
   const openedFileName = event.openedFileName ?? values.openedFileName
-  const fileOperationState = values.fileOperationState.kind === 'importingDocument' ? IDLE : values.fileOperationState
+  const currentFileOperationState = values.currentFileOperationState.kind === 'importingDocument' ? IDLE : values.currentFileOperationState
   const landed = FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event) ? NOTHING_UNSAVED : EDITS_UNSAVED
-  const unsavedEditsState = unsavedEditsMoved(values.unsavedEditsState, landed)
+  const currentUnsavedEditsState = unsavedEditsMoved(values.currentUnsavedEditsState, landed)
   if (!FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event)) {
-    return combined(values, { openedFileName, fileOperationState, unsavedEditsState }, NO_EFFECTS)
+    return combined(values, { openedFileName, currentFileOperationState, currentUnsavedEditsState }, NO_EFFECTS)
   }
   const names = {
     droppedTaskNames: event.droppedTaskNames,
     missingTaskNames: event.missingTaskNames,
     reportedCounts: event.reportedCounts,
   }
-  const moves = { openedFileName, fileOperationState, unsavedEditsState, ...names }
+  const moves = { openedFileName, currentFileOperationState, currentUnsavedEditsState, ...names }
   return combined(values, moves, [{ type: 'raiseFlowSurface', surfaceName: 'U-62' }])
 }
 
 /** @purity pure */
 function onDocumentFileSaved(values: FileFlowValues, event: EventOf<'documentFileSaved'>): FileFlowStep {
   const openedFileName = event.openedFileName ?? values.openedFileName
-  const fileOperationState = values.fileOperationState.kind === 'writingDocumentFile' ? IDLE : values.fileOperationState
-  const unsavedEditsState = unsavedEditsMoved(values.unsavedEditsState, NOTHING_UNSAVED)
-  return combined(values, { openedFileName, fileOperationState, unsavedEditsState }, fixBundleIssued(values.fileOperationState))
+  const currentFileOperationState = values.currentFileOperationState.kind === 'writingDocumentFile' ? IDLE : values.currentFileOperationState
+  const currentUnsavedEditsState = unsavedEditsMoved(values.currentUnsavedEditsState, NOTHING_UNSAVED)
+  return combined(values, { openedFileName, currentFileOperationState, currentUnsavedEditsState }, fixBundleIssued(values.currentFileOperationState))
 }
 
 // Why: a backup is no save (SX-3); the opened file and the unsaved edits stay.
 /** @purity pure */
 function onDiagnosticFixBackupSaved(values: FileFlowValues): FileFlowStep {
-  if (values.fileOperationState.kind !== 'writingDocumentFile') return unchanged(values)
-  return combined(values, { fileOperationState: IDLE }, fixBundleIssued(values.fileOperationState))
+  if (values.currentFileOperationState.kind !== 'writingDocumentFile') return unchanged(values)
+  return combined(values, { currentFileOperationState: IDLE }, fixBundleIssued(values.currentFileOperationState))
 }
 
 // Spec: T-290, FR-100, ZE-4, IMPS-978, IMPS-979, IMPS-981, IMPS-1404
 /** @purity pure */
 function onDocumentEditLanded(values: FileFlowValues, event: EventOf<'documentEditLanded'>): FileFlowStep {
-  if (values.unsavedEditsState.kind === 'editsUnsaved') {
+  if (values.currentUnsavedEditsState.kind === 'editsUnsaved') {
     if (!FILE_FLOW_VALUES_GUARDS.isBackToSavedDocument(event)) return unchanged(values)
-    return combined(values, { unsavedEditsState: NOTHING_UNSAVED }, NO_EFFECTS)
+    return combined(values, { currentUnsavedEditsState: NOTHING_UNSAVED }, NO_EFFECTS)
   }
-  return combined(values, { unsavedEditsState: EDITS_UNSAVED }, NO_EFFECTS)
+  return combined(values, { currentUnsavedEditsState: EDITS_UNSAVED }, NO_EFFECTS)
 }
 
 /** @purity pure */
 function onDocumentHeldAfresh(values: FileFlowValues): FileFlowStep {
-  return combined(values, { unsavedEditsState: unsavedEditsMoved(values.unsavedEditsState, NOTHING_UNSAVED) }, NO_EFFECTS)
+  return combined(values, { currentUnsavedEditsState: unsavedEditsMoved(values.currentUnsavedEditsState, NOTHING_UNSAVED) }, NO_EFFECTS)
 }
 
 // Spec: IMPS-1056, IMPS-981
 /** @purity pure */
 function onNewDocumentLanded(values: FileFlowValues): FileFlowStep {
-  const unsavedEditsState = unsavedEditsMoved(values.unsavedEditsState, NOTHING_UNSAVED)
-  return combined(values, { openedFileName: null, unsavedEditsState }, NO_EFFECTS)
+  const currentUnsavedEditsState = unsavedEditsMoved(values.currentUnsavedEditsState, NOTHING_UNSAVED)
+  return combined(values, { openedFileName: null, currentUnsavedEditsState }, NO_EFFECTS)
 }
 
 // Spec: IMPS-648
 /** @purity pure */
 function onDocumentFileWriteEnded(values: FileFlowValues): FileFlowStep {
-  if (values.fileOperationState.kind !== 'writingDocumentFile') return unchanged(values)
-  return combined(values, { fileOperationState: IDLE }, NO_EFFECTS)
+  if (values.currentFileOperationState.kind !== 'writingDocumentFile') return unchanged(values)
+  return combined(values, { currentFileOperationState: IDLE }, NO_EFFECTS)
 }
 
 /** @purity pure */
 function onChangeQuestionRaised(values: FileFlowValues, event: EventOf<'changeQuestionRaised'>): FileFlowStep {
   if (isQuestionAsked(values)) return unchanged(values)
-  return combined(values, { confirmationState: asked(event.question, event.owedAction) }, NO_EFFECTS)
+  return combined(values, { currentConfirmationState: asked(event.question, event.owedAction) }, NO_EFFECTS)
 }
 
 // Spec: IMPS-1053, IMPS-1054
@@ -584,20 +596,20 @@ function onNewDocumentEntryPressed(values: FileFlowValues, event: EventOf<'newDo
   if (isQuestionAsked(values)) return refused(values)
   const owedAction: FileFlowOwedAction = { kind: 'startNewDocument' }
   if (!isAskedNow(values, event.question)) return { state: values, effects: [{ type: 'carryOutOwedAction', owedAction }] }
-  return combined(values, { confirmationState: asked(event.question, owedAction) }, NO_EFFECTS)
+  return combined(values, { currentConfirmationState: asked(event.question, owedAction) }, NO_EFFECTS)
 }
 
 // Spec: IMPS-986
 /** @purity pure */
 function onGrsResetEntryPressed(values: FileFlowValues, event: EventOf<'grsResetEntryPressed'>): FileFlowStep {
   if (isQuestionAsked(values)) return refused(values)
-  return combined(values, { confirmationState: asked(event.question, { kind: 'resetGrs' }) }, NO_EFFECTS)
+  return combined(values, { currentConfirmationState: asked(event.question, { kind: 'resetGrs' }) }, NO_EFFECTS)
 }
 
 // Why: a second question replaces the first, as today's shell overwrites it (CR-460 section 8).
 /** @purity pure */
 function onOverwriteQuestionRaised(values: FileFlowValues, event: EventOf<'overwriteQuestionRaised'>): FileFlowStep {
-  return combined(values, { confirmationState: asked(event.question, null) }, NO_EFFECTS)
+  return combined(values, { currentConfirmationState: asked(event.question, null) }, NO_EFFECTS)
 }
 
 const HANDLERS: {

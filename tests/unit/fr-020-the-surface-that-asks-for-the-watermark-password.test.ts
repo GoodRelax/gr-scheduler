@@ -71,7 +71,7 @@ const rootOn = (language: DisplayLanguage, surface: string | null): ScreenSessio
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    openSurfaceState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surface },
+    currentOpenSurfaceState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surface },
   },
 })
 

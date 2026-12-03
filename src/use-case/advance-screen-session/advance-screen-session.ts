@@ -341,5 +341,5 @@ export function savedDocumentAfter<TDocument>(
   kept: TDocument,
 ): TDocument {
   if (!UNSAVED_MARK_DROPPING_EVENTS.has(event.type)) return kept
-  return after.fileFlow.unsavedEditsState.kind === 'nothingUnsaved' ? held : kept
+  return after.fileFlow.currentUnsavedEditsState.kind === 'nothingUnsaved' ? held : kept
 }

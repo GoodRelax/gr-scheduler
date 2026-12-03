@@ -28,7 +28,7 @@ export type AgentApiEnablingState =
   | { readonly kind: 'enabled' }
 
 export interface AgentApiValues {
-  readonly agentApiEnablingState: AgentApiEnablingState
+  readonly currentAgentApiEnablingState: AgentApiEnablingState
 }
 
 export type AgentApiValuesAxes = Omit<AgentApiValues, never>
@@ -44,8 +44,12 @@ export type AgentApiValuesEffectName =
 export type AgentApiValuesGuardName =
   | 'isRememberedEnabled'
 
+const agentApiEnablingStateMachine: { readonly initial: AgentApiEnablingState } = {
+  initial: { kind: 'disabled' },
+}
+
 const AGENT_API_VALUES_INITIAL_AXES: AgentApiValuesAxes = {
-  agentApiEnablingState: { kind: 'disabled' },
+  currentAgentApiEnablingState: agentApiEnablingStateMachine.initial,
 }
 
 const AGENT_API_VALUES_GUARDS = {
@@ -66,11 +70,11 @@ export const emptyAgentApiValues: AgentApiValues = { ...AGENT_API_VALUES_INITIAL
 /** @purity pure */
 // Spec: FR-365
 function onAgentApiEntryPressed(values: AgentApiValues): AgentApiStep {
-  if (values.agentApiEnablingState.kind === 'disabled') {
-    return { state: { ...values, agentApiEnablingState: ENABLED }, effects: [{ type: 'storeAgentApiEnabling' }] }
+  if (values.currentAgentApiEnablingState.kind === 'disabled') {
+    return { state: { ...values, currentAgentApiEnablingState: ENABLED }, effects: [{ type: 'storeAgentApiEnabling' }] }
   }
   return {
-    state: { ...values, agentApiEnablingState: AGENT_API_VALUES_INITIAL_AXES.agentApiEnablingState },
+    state: { ...values, currentAgentApiEnablingState: AGENT_API_VALUES_INITIAL_AXES.currentAgentApiEnablingState },
     effects: [{ type: 'storeAgentApiEnabling' }, { type: 'raiseNotice', reason: 'RS-20' }],
   }
 }
@@ -78,10 +82,10 @@ function onAgentApiEntryPressed(values: AgentApiValues): AgentApiStep {
 // Why: the startup read of S-99b comes back as an event; it neither stores nor tells anything.
 /** @purity pure */
 function onRememberedEnablingLoaded(values: AgentApiValues, event: EventOf<'rememberedEnablingLoaded'>): AgentApiStep {
-  if (values.agentApiEnablingState.kind !== 'disabled' || !AGENT_API_VALUES_GUARDS.isRememberedEnabled(event)) {
+  if (values.currentAgentApiEnablingState.kind !== 'disabled' || !AGENT_API_VALUES_GUARDS.isRememberedEnabled(event)) {
     return unchanged(values)
   }
-  return { state: { ...values, agentApiEnablingState: ENABLED }, effects: NO_EFFECTS }
+  return { state: { ...values, currentAgentApiEnablingState: ENABLED }, effects: NO_EFFECTS }
 }
 
 const HANDLERS: {

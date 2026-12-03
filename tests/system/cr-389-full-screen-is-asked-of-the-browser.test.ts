@@ -139,6 +139,17 @@ async function settledLook(page: Page): Promise<Seen> {
 
 const toldRs59 = (seen: Seen): boolean => RS_59_WORDS.some((words) => seen.notices.includes(words))
 
+// Why: a real browser answers an ask after its own switch, which can leave several frames unchanged first;
+// Why: the answer is waited for before the look is settled (DFC-3863).
+const BROWSER_ANSWER_MS = 10_000
+
+/** @purity non-pure */
+async function pressEntryUntil(page: Page, isAnswered: (seen: Seen) => boolean): Promise<Seen> {
+  await page.click(ENTRY, { timeout: 8_000 })
+  await expect.poll(async () => isAnswered(await look(page)), { timeout: BROWSER_ANSWER_MS }).toBe(true)
+  return settledLook(page)
+}
+
 // Spec: IMPS-812
 test('FR-071 (MUST): IC-11 asks the browser to enter, the look follows fullscreenchange, and a second press leaves', async () => {
   test.setTimeout(180_000)
@@ -202,12 +213,12 @@ test('FR-071 in the real browser: IC-11 enters full screen or tells RS-59, and t
   test.setTimeout(180_000)
   const opened = await openTheApp(false)
   try {
-    const seen = await pressEntry(opened.page)
+    const seen = await pressEntryUntil(opened.page, (now) => now.isDocumentElement || toldRs59(now)).catch(() => look(opened.page))
     expect(seen.isDocumentElement || toldRs59(seen), `entered or told RS-59: ${JSON.stringify(seen)}`).toBe(true)
     expect(seen.isPressed, 'the pressed look of IC-11 is document.fullscreenElement').toBe(seen.isHeld)
     // Why: the second half needs the browser to have accepted; a refusal was already held to RS-59 above.
     if (seen.isDocumentElement) {
-      expect(await pressEntry(opened.page)).toMatchObject({ isHeld: false, isPressed: false })
+      expect(await pressEntryUntil(opened.page, (now) => !now.isHeld).catch(() => look(opened.page))).toMatchObject({ isHeld: false, isPressed: false })
     }
   } finally {
     await opened.close()

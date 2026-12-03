@@ -106,7 +106,7 @@ const helpShown = (language: DisplayLanguage, window: HelpWindow): ScreenSession
       ...emptyScreenSession.screen,
       screenLanguage: language,
       helpLanguage: language,
-      helpDisplayState: { kind: 'shown', child: { kind: window } },
+      currentHelpDisplayState: { kind: 'shown', child: { kind: window } },
     },
   }) as unknown as ScreenSession
 
@@ -114,7 +114,7 @@ const rootShowing = (showing: 'selection' | 'documentSettings'): ScreenSession =
   ...emptyScreenSession,
   screen: {
     ...emptyScreenSession.screen,
-    propertiesPanelContentState:
+    currentPropertiesPanelContentState:
       showing === 'selection'
         ? { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: [] } }
         : { kind: 'documentSettingsDisplayed' },

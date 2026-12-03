@@ -116,7 +116,7 @@ const FIRST_TASK_UID = START.scheduleData.tasks?.[0]?.uid ?? 0
 const SETTINGS_LIMITS: SettingsLimits = {
   zoomMin: 0.02,
   zoomMax: 64,
-  taskGroupAreaWidthWithoutPanels: 982,
+  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
 }
 
 const REAL_LIMITS: HistoryLimits = {

@@ -53,16 +53,16 @@ interface Standing {
 const sessionOf = (on: Standing): ScreenSession => {
   const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notices: Loose; fileFlow: Loose }
   const screen: Loose = { ...empty.screen }
-  if (on.surface === true) screen['openSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
-  if (on.searchPanel === true) screen['searchPanelDisplayState'] = { kind: 'shown', child: { kind: 'normal' } }
-  if (on.armed === true) screen['armModeState'] = { kind: 'armed', child: { kind: 'parentTaskArmed' } }
-  if (on.dualCursor === true) screen['dualCursorModeState'] = { kind: 'on', child: { kind: 'placingCursorA' } }
-  if (on.fullScreen === true) screen['fullScreenModeState'] = { kind: 'full' }
+  if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
+  if (on.searchPanel === true) screen['currentSearchPanelDisplayState'] = { kind: 'shown', child: { kind: 'normal' } }
+  if (on.armed === true) screen['currentArmModeState'] = { kind: 'armed', child: { kind: 'parentTaskArmed' } }
+  if (on.dualCursor === true) screen['currentDualCursorModeState'] = { kind: 'on', child: { kind: 'placingCursorA' } }
+  if (on.fullScreen === true) screen['currentFullScreenModeState'] = { kind: 'full' }
   const notices = on.notice === true
-    ? { ...empty.notices, noticeDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
+    ? { ...empty.notices, currentNoticeDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
     : empty.notices
   const fileFlow = on.question === true
-    ? { ...empty.fileFlow, confirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
+    ? { ...empty.fileFlow, currentConfirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
     : empty.fileFlow
   return { ...empty, screen, notices, fileFlow } as unknown as ScreenSession
 }

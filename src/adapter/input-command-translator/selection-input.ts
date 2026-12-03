@@ -36,7 +36,7 @@ import {
   hasDraggedPastThreshold,
   isDateKeepingDrag,
   isCombo,
-  isOnTaskGroupArea,
+  isPressedOnTaskGroupArea,
   isParentPickingCtrlClick,
   isSwallowedSecondPress,
   pressedRowOf,
@@ -138,7 +138,7 @@ function pickRowOf(press: PointerPress, release: PointerInput, context: InputCon
 /** @purity pure */
 function isChoiceKeptByDrag(grab: GrabTaskGroup, ref: ItemRef, press: PointerPress, release: PointerInput,
                            context: InputContext): boolean {
-  const isArmedForParents = armedOf(context.screen.armModeState)?.kind === 'parentTaskArmed'
+  const isArmedForParents = armedOf(context.screen.currentArmModeState)?.kind === 'parentTaskArmed'
   const isDragGrab = BODY_GRAB_TASK_GROUPS.has(grab) || isArmedForParents
   return isDragGrab && isSelected(context.selection, ref) && hasDraggedPastThreshold(press, release)
 }
@@ -146,7 +146,7 @@ function isChoiceKeptByDrag(grab: GrabTaskGroup, ref: ItemRef, press: PointerPre
 // Spec: SL-4, MK-16
 /** @purity pure */
 function isShiftBodyMove(press: PointerPress, release: PointerInput, context: InputContext): boolean {
-  const armed = armedOf(context.screen.armModeState)?.kind
+  const armed = armedOf(context.screen.currentArmModeState)?.kind
   const isMoveArm = armed !== 'dependencyArmed' && armed !== 'parentTaskArmed'
   return isMoveArm && isDateKeepingDrag(press) && hasDraggedPastThreshold(press, release)
 }
@@ -229,7 +229,7 @@ export function selectionFromInput(
 
   const press = chartPressOf(context)
   if (press === null) return held
-  if (!isOnTaskGroupArea(context, press.at.x, press.at.y)) return held
+  if (!isPressedOnTaskGroupArea(context, press)) return held
 
   const isAdding = press.at.modifiers.shift || isParentPickingCtrlClick(press, input, context)
 

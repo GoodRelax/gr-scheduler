@@ -133,7 +133,7 @@ function endpoint(over: Shell = shell(), withholdScene = false): Endpoint {
         zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
         // Spec: FR-052, PI-9
         // Why: zero while no frame has settled; nothing this file asks reads it.
-        taskGroupAreaWidthWithoutPanels:
+        taskGroupAreaWidthWithoutTaskGroupPanel:
           frame === null
             ? 0
             : frame.regions.taskGroupArea.width +

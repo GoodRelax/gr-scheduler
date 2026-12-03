@@ -409,7 +409,7 @@ function pointerShapeUnder(
   if (on !== null) return null
   if (regionAtPointer(frame.regions, point.x, point.y) !== 'taskGroupArea') return null
   if (dualCursorFollowingIn(session) !== null) return null
-  const armed = armedOf(session.screen.armModeState)
+  const armed = armedOf(session.screen.currentArmModeState)
   if (armed?.kind === 'parentTaskArmed') return pointerImageOf('PK-17')
   const isArmedDependency = armed?.kind === 'dependencyArmed'
   const row = pointerRowOf(hit, isArmedDependency)

@@ -27,6 +27,7 @@ const LEAVING_EVENTS = [
   'createdNameSettled',
   'settleKeyPressed',
 ] as const
+const SETTINGS_LEFT = 'documentSettingsLeft'
 
 // Spec: FR-159, T-280
 describe('FR-159 / T-280 -- the manuscript still says what these cases press', () => {
@@ -52,14 +53,19 @@ describe('FR-159 / T-280 -- the manuscript still says what these cases press', (
     expect(carried('wholeScheduleShiftLanded')).toEqual([])
   })
 
-  it('Apply in dateHeld raises raiseWholeScheduleShiftQuestion; the leaving events and a replaced document drop the date', () => {
+  // Why: DFC-3742 (rule 07 R4): the date drops on documentSettingsLeft, which the exit of the panel's
+  // documentSettingsDisplayed raises, instead of on the seven leaving events under isLeavingDocumentSettings.
+  it('Apply in dateHeld raises raiseWholeScheduleShiftQuestion; leaving the settings (documentSettingsLeft) and a replaced document drop the date', () => {
     const transitions = MACHINE['transitions'] as Loose
     expect(transitions['wholeScheduleShiftEntryPressed']['dateHeld']['effect']).toBe('raiseWholeScheduleShiftQuestion')
     expect(transitions['wholeScheduleShiftEntryPressed']['empty']).toBeUndefined()
-    for (const event of LEAVING_EVENTS) {
-      expect(transitions[event]?.['dateHeld']?.['to'], event).toBe('empty')
-      expect(transitions[event]?.['dateHeld']?.['guard'], event).toEqual([{ name: 'isLeavingDocumentSettings' }])
-    }
+    for (const event of LEAVING_EVENTS) expect(transitions[event], `${event}: no cell of this machine`).toBeUndefined()
+    expect(transitions[SETTINGS_LEFT]).toEqual({ dateHeld: expect.objectContaining({ to: 'empty' }) })
+    expect(transitions[SETTINGS_LEFT]['dateHeld']['guard']).toBeUndefined()
+    expect(MACHINE['unhandled']).toContainEqual({ source: 'empty', trigger: SETTINGS_LEFT, handling: 'ignore' })
+    const panel = (REGION['machines'] as readonly Loose[]).find((one) => one['name'] === 'propertiesPanelContentStateMachine') as Loose
+    const settings = (panel['states'] as readonly Loose[]).find((one) => one['key'] === 'documentSettingsDisplayed') as Loose
+    expect((settings['exit'] as Loose | undefined)?.['raises'], 'the settings exit raises it').toBe(SETTINGS_LEFT)
     expect(transitions['documentReplacedByOpenOrNew']['dateHeld']).toMatchObject({ to: 'empty' })
     expect(transitions['documentReplacedByOpenOrNew']['dateHeld']['guard']).toBeUndefined()
   })
@@ -68,10 +74,10 @@ describe('FR-159 / T-280 -- the manuscript still says what these cases press', (
 const settingsShown = (): ScreenSession =>
   ({
     ...emptyScreenSession,
-    screen: { ...emptyScreenSession.screen, propertiesPanelContentState: { kind: 'documentSettingsDisplayed' } },
+    screen: { ...emptyScreenSession.screen, currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' } },
   }) as unknown as ScreenSession
 
-const draftOf = (session: ScreenSession): Loose => (session.screen as unknown as Loose)['wholeScheduleShiftDraftState'] as Loose
+const draftOf = (session: ScreenSession): Loose => (session.screen as unknown as Loose)['currentWholeScheduleShiftDraftState'] as Loose
 
 const step = (session: ScreenSession, event: Loose) => advanceScreenSession(session, event as unknown as SessionEvent)
 
@@ -121,10 +127,26 @@ describe(`T-280 ${MACHINE_NAME} -- against advanceScreenSession`, () => {
   it('pressing the settings entry again leaves the settings face and drops the date', () => {
     const held = settled(settingsShown(), '2029-03-05')
     const left = step(held, { type: 'settingsEntryPressed' }).state
-    expect((left.screen as unknown as Loose)['propertiesPanelContentState'], 'premise: the panel left the settings').not.toEqual({
+    expect((left.screen as unknown as Loose)['currentPropertiesPanelContentState'], 'premise: the panel left the settings').not.toEqual({
       kind: 'documentSettingsDisplayed',
     })
     expect(draftOf(left)).toEqual({ kind: 'empty' })
+  })
+
+  // Spec: FR-072, FR-159
+  it.each([
+    ['surfaceCloseAsked(target=panel)', { type: 'surfaceCloseAsked', target: 'panel' }, true],
+    ['escapePressed(rung=propertiesPanel)', { type: 'escapePressed', rung: 'propertiesPanel' }, true],
+    ['propertiesOfChoiceAsked', { type: 'propertiesOfChoiceAsked', subject: { selection: { items: [{ kind: 'task', uid: 1 }], isOrdered: false }, taskGroupIds: [] } }, true],
+    ['createdNameSettled', { type: 'createdNameSettled' }, true],
+    ['escapePressed(rung=tooltip): the settings stay', { type: 'escapePressed', rung: 'tooltip' }, false],
+    ['surfaceCloseAsked(target=surface): the settings stay', { type: 'surfaceCloseAsked', target: 'surface' }, false],
+  ] as const)('%s: the date drops in the same step only when the panel leaves the settings', (_, event, leaves) => {
+    const held = settled(settingsShown(), '2029-03-05')
+    const after = step(held, event as unknown as Loose).state
+    const panelKind = ((after.screen as unknown as Loose)['currentPropertiesPanelContentState'] as Loose)['kind']
+    expect(panelKind !== 'documentSettingsDisplayed', 'premise: whether the panel left the settings').toBe(leaves)
+    expect(draftOf(after)).toEqual(leaves ? { kind: 'empty' } : { kind: 'dateHeld', newStartDate: '2029-03-05' })
   })
 
   it('a replaced document (open or new) drops the date', () => {

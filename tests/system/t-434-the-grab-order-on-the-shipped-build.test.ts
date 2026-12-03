@@ -144,9 +144,7 @@ test('IMPS-1526: a resting pointer gets the hint of the first T-023d row with a 
 })
 
 // Spec: IMPS-1528
-test('IMPS-1528: with the dependency tool armed, a drag from a name label links that task (DFC-3847)', async ({ page }) => {
-  // Temporary: a name label counts as a hit of the dependency tool (IMPS-1528); here a drag from it links nothing (DFC-3847). Until: DFC-3847 is fixed.
-  test.fail(process.env['GRS_UC_SHOW_MISMATCH'] !== '1', 'DFC-3847: with IC-61 armed, a drag from a name label outside its bar links nothing')
+test('IMPS-1528: with the dependency tool armed, a drag from a name label links that task', async ({ page }) => {
   const { long, short, later } = await scene(page)
   const longPlan = await boxOf(page, `task-${long}-plan`)
   const label = await boxOf(page, `task-${short}-label`)

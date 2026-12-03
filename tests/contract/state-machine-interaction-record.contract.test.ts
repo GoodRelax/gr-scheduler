@@ -9,7 +9,7 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawBranch = { readonly to?: string; readonly guard?: readonly unknown[]; readonly effect?: string }
@@ -44,7 +44,7 @@ function regionNamed(name: string): RawRegion {
 const RECORD = regionNamed('interactionRecord')
 const OTHER_REGIONS = REGIONS.map((r) => r.region).filter((name) => name !== RECORD.region)
 const MACHINE = RECORD.machines[0] as RawMachine
-const FIELD = MACHINE.name.replace(/Machine$/, '')
+const FIELD = currentStateFieldOf(MACHINE.name)
 const TOGGLE = { type: 'interactionRecordToggled' }
 const RECORD_EFFECTS = ['beginInteractionRecord', 'handInteractionRecordToClipboard']
 
@@ -184,7 +184,7 @@ describe('T-295 manuscript: interactionRecordingStateMachine holds two flat stat
 })
 
 describe('SS-6 (T-295): the root\'s empty session holds notRecording and nothing else', () => {
-  it('emptyScreenSession.interactionRecord is { interactionRecordingState: { kind: notRecording } }', () => {
+  it('emptyScreenSession.interactionRecord is { currentInteractionRecordingState: { kind: notRecording } }', () => {
     expect(recordOf(emptyScreenSession)).toEqual({ [FIELD]: { kind: MACHINE.states.find((s) => s.initial)?.key } })
   })
 })
@@ -223,7 +223,7 @@ describe('T-295 / FR-102 / RS-15: the two cells of interactionRecordHandOutFaile
   })
 })
 
-describe('SF-3 / NFR-010 (T-295): every event of every other region leaves interactionRecordingState at the same reference', () => {
+describe('SF-3 / NFR-010 (T-295): every event of every other region leaves currentInteractionRecordingState at the same reference', () => {
   const cases = BASES.flatMap(([name, base]) =>
     MACHINE.states.flatMap((s) => otherEvents().map(([label, event]) => [`${name} & ${s.key} x ${label}`, s.key, base, event] as const)),
   )
@@ -237,7 +237,7 @@ describe('SF-3 / NFR-010 (T-295): every event of every other region leaves inter
   })
 })
 
-describe('orthogonality: no other region reads interactionRecordingState', () => {
+describe('orthogonality: no other region reads currentInteractionRecordingState', () => {
   const cases = BASES.flatMap(([name, base]) => otherEvents().map(([label, event]) => [`${name} x ${label}`, base, event] as const))
 
   it.each(cases)('%s gives the same other regions and effects whether recording or not', (_, base, event) => {

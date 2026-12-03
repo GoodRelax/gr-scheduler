@@ -491,7 +491,7 @@ describe('CR-560 fixture premises', () => {
 const LIMITS: SettingsLimits = {
   zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
   zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-  taskGroupAreaWidthWithoutPanels: 982,
+  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
 }
 
 const PICKED_ROOT: Selection = { items: [{ kind: 'task', uid: ROOT }], isOrdered: true } as unknown as Selection

@@ -438,7 +438,7 @@ const SCREEN_ROOT: ScreenSession = {
     ...emptyScreenSession.screen,
     screenLanguage: 'ja',
     helpLanguage: 'ja',
-    propertiesPanelContentState: {
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },
@@ -476,7 +476,7 @@ const surfaceRowOf = (surface: string): string => {
 
 const rootWithSurface = (surface: string | null): ScreenSession =>
   rootWith({
-    openSurfaceState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surfaceRowOf(surface) },
+    currentOpenSurfaceState: surface === null ? { kind: 'closed' } : { kind: 'open', surfaceName: surfaceRowOf(surface) },
   })
 
 interface Frame {
@@ -507,7 +507,7 @@ const sessionWith = (part: Partial<ScreenViewReadings>): ScreenViewReadings => (
 // Why: the milestone list is opened (S-142) so every figure entrance FR-053 shows only then has a
 // place; opening it hides nothing, so the palette's whole roster stands on this one frame.
 const PALETTE_SHOWN = frameWith({
-  root: rootWith({ milestoneListDisplayState: { kind: 'open' } }),
+  root: rootWith({ currentMilestoneListDisplayState: { kind: 'open' } }),
 })
 
 // Why: the states carry no word since FR-072 dropped the heading; the frames stay because two
@@ -515,19 +515,19 @@ const PALETTE_SHOWN = frameWith({
 const PANEL_STATES: Readonly<Record<string, Frame>> = {
   selection: frameWith({
     root: rootWith({
-      propertiesPanelContentState: {
+      currentPropertiesPanelContentState: {
         kind: 'selectionDisplayed',
         subject: { selection: emptySelection(), taskGroupIds: [] },
       },
     }),
   }),
   documentSettings: frameWith({
-    root: rootWith({ propertiesPanelContentState: { kind: 'documentSettingsDisplayed' } }),
+    root: rootWith({ currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' } }),
   }),
   noSelection: frameWith({
     selection: emptySelection(),
     root: rootWith({
-      propertiesPanelContentState: {
+      currentPropertiesPanelContentState: {
         kind: 'selectionDisplayed',
         subject: { selection: emptySelection(), taskGroupIds: [] },
       },
@@ -584,7 +584,7 @@ const searchFrame = (
     settings: { ...SETTINGS, tableWindows: { ...SETTINGS.tableWindows, searchWindow: { ...NO_SEARCH_VIEW, ...view } } },
     schedule: SCHEDULE_TO_SEARCH,
     selection: emptySelection(),
-    root: rootWith({ searchPanelDisplayState: { kind: 'shown', child: { kind: shown } } }),
+    root: rootWith({ currentSearchPanelDisplayState: { kind: 'shown', child: { kind: shown } } }),
     readings: sessionWith({ searchPanel: { ...emptySearchPanelSession, ...panel } }),
   })
 
@@ -627,7 +627,7 @@ const surfaceOpen = (surface: string): Frame => frameWith({ root: rootWithSurfac
 const HELP_SURFACE = surfacesOf('IC-129')[0] ?? ''
 
 const helpShown = (window: 'normal' | 'maximized'): Frame =>
-  frameWith({ root: rootWith({ helpDisplayState: { kind: 'shown', child: { kind: window } } }) })
+  frameWith({ root: rootWith({ currentHelpDisplayState: { kind: 'shown', child: { kind: window } } }) })
 
 const HELP_SHOWN = helpShown('normal')
 
@@ -1567,7 +1567,7 @@ for (const entry of GENERATED['assignments'] ?? []) {
 
 // Why: each arm is a child of the composite `armed`; the shapes taken (SH-1 rectangle, the
 // default diamond) do not reach the word, as T-023b gives AR-2 and AR-3 one row each.
-const ARMED_BY_ROW: Readonly<Record<string, ScreenValues['armModeState']>> = {
+const ARMED_BY_ROW: Readonly<Record<string, ScreenValues['currentArmModeState']>> = {
   'AR-1': { kind: 'notArmed' },
   'AR-2': { kind: 'armed', child: { kind: 'taskShapeArmed', shapeKind: 'rectangle' } },
   'AR-3': { kind: 'armed', child: { kind: 'milestoneShapeArmed', glyph: 'diamond' } },
@@ -1593,7 +1593,7 @@ for (const entry of GENERATED['arms'] ?? []) {
     what: `what the palette says it has armed while ${specTableRowId} is armed`,
     frame: {
       ...PALETTE_SHOWN,
-      root: withScreen(PALETTE_SHOWN.root, { armModeState: armed }),
+      root: withScreen(PALETTE_SHOWN.root, { currentArmModeState: armed }),
     },
     // Why: `?? undefined` folds the one null state into no reading, which cannot arise here:
     // PALETTE_SHOWN is not minimized, the only state whose armedText is null.
@@ -1736,7 +1736,7 @@ const OPEN_CHOOSER_SHOWN = frameWith({
     ...rootWithSurface('Open As Dialog'),
     fileFlow: {
       ...SCREEN_ROOT.fileFlow,
-      fileOperationState: {
+      currentFileOperationState: {
         kind: 'awaitingOpenChoice',
         incomingFile: { fileName: 'IncomingFileName.json', byteLength: 2048, documentTitle: null },
       },
@@ -1790,7 +1790,7 @@ for (const entry of GENERATED['dropCue'] ?? []) {
     field: 'text',
     unit: 'UF-60',
     what: "the Drop Cue's line",
-    frame: frameWith({ root: rootWith({ dropCueDisplayState: { kind: 'shown' } }) }),
+    frame: frameWith({ root: rootWith({ currentDropCueDisplayState: { kind: 'shown' } }) }),
     read: (view) => view.dropCue?.text,
   })
 }
@@ -1836,7 +1836,7 @@ for (const entry of GENERATED['scaleEcho'] ?? []) {
     unit: 'UF-62',
     what: `the word SE-2 puts after the percentage at the ${end} step`,
     frame: frameWith({
-      root: rootWith({ scaleMessageDisplayState: { kind: 'shown', percent: step, end: end as 'max' | 'min' } }),
+      root: rootWith({ currentScaleMessageDisplayState: { kind: 'shown', percent: step, end: end as 'max' | 'min' } }),
     }),
     // Why: SE-2 writes the value and % first, so the word is what follows them.
     read: (view) => view.scaleMessage?.startsWith(`${step}%`) === true ? view.scaleMessage.slice(`${step}%`.length) : undefined,
@@ -1870,7 +1870,7 @@ for (const entry of GENERATED['dualCursorReadout'] ?? []) {
     unit: 'UF-69',
     what: `line ${line} of the readout DC-3 shows beside the pointer`,
     frame: frameWith({
-      root: rootWith({ dualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } }),
+      root: rootWith({ currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } }),
       readings: sessionWith({
         pointer: {
           x: REGIONS.taskGroupArea.x + REGIONS.taskGroupArea.width / 2,
@@ -1925,7 +1925,7 @@ for (const entry of GENERATED['rowMinHeightField'] ?? []) {
 // Why: the two read-outs come from the readings (the shown span, the drawn width), so this frame
 // carries both; their dates and digits are put back as the slots to hold them to the written word.
 const SETTINGS_WITH_READOUTS = frameWith({
-  root: rootWith({ propertiesPanelContentState: { kind: 'documentSettingsDisplayed' } }),
+  root: rootWith({ currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' } }),
   readings: sessionWith({
     shownSpan: { start: '2026-11-02T00:00:00', finish: '2026-12-25T23:59:00' },
     taskGroupPanelDrawnWidth: 300,

@@ -170,7 +170,7 @@ describe('T-108 CM-93 -- deletes only the order-th line among the lines from one
     const result = editDocument(
       THREE_LINES(),
       deleteAt(1, 2, 0),
-      { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 },
+      { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 },
       'Row',
     ) as unknown as { ok: boolean; document?: Document }
     expect(result.ok).toBe(true)

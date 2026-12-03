@@ -174,7 +174,7 @@ function settingsPanel(preference: Preference, monochrome: boolean): PropertiesP
       screenLanguage: 'ja',
       helpLanguage: 'ja',
       themePreference: preference,
-      propertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
+      currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
     },
   } as unknown as ScreenSession
   const readings = { ...READINGS_BASE, themePreference: preference, themeHue: S_73_DEFAULT } as unknown as ScreenViewReadings

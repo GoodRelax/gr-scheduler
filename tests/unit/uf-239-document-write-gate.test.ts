@@ -69,16 +69,16 @@ const sessionOf = (on: Standing): ScreenSession => {
   }
   const selection = {
     ...empty.selection,
-    ...(on.selection === true ? { selectionState: { kind: 'objectsSelected', selectedObjects: SELECTED } } : {}),
+    ...(on.selection === true ? { currentSelectionState: { kind: 'objectsSelected', selectedObjects: SELECTED } } : {}),
     chosenTaskGroups: on.chosenTaskGroups ?? [],
     chosenResources: on.chosenResources ?? [],
   }
-  const gesture = on.gesture === true ? { ...empty.gesture, pointerPressState: { kind: 'changingDocument' } } : empty.gesture
-  const fieldEntry = on.editingField === true ? { ...empty.fieldEntry, fieldEditState: { kind: 'editingField', fieldRow: 'PR-1' } } : empty.fieldEntry
+  const gesture = on.gesture === true ? { ...empty.gesture, currentPointerPressState: { kind: 'changingDocument' } } : empty.gesture
+  const fieldEntry = on.editingField === true ? { ...empty.fieldEntry, currentFieldEditState: { kind: 'editingField', fieldRow: 'PR-1' } } : empty.fieldEntry
   const fileFlow = on.question === true
-    ? { ...empty.fileFlow, confirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
+    ? { ...empty.fileFlow, currentConfirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
     : empty.fileFlow
-  const notices = on.delivering === true ? { ...empty.notices, changeDeliveryState: { kind: 'delivering' } } : empty.notices
+  const notices = on.delivering === true ? { ...empty.notices, currentChangeDeliveryState: { kind: 'delivering' } } : empty.notices
   return { ...empty, selection, gesture, fieldEntry, fileFlow, notices } as unknown as ScreenSession
 }
 
@@ -162,7 +162,7 @@ describe('settingsLimitsOf: the limits the gate checks settings against', () => 
     expect(limits.zoomMax).toBe(240)
   })
 
-  it('IMPS-1780: the width without panels adds the task group area and both panels, never one panel alone', () => {
+  it('IMPS-1780: the width the task group panel may take is the task group area and that panel; the open properties panel stays out', () => {
     const frame = {
       ...FRAME,
       regions: {
@@ -172,11 +172,11 @@ describe('settingsLimitsOf: the limits the gate checks settings against', () => 
         propertiesPanel: { ...SCENE.context.regions.propertiesPanel, width: 300 },
       },
     } as unknown as FrameValues
-    expect(settingsLimitsOf(frame).taskGroupAreaWidthWithoutPanels).toBe(1400)
+    expect(settingsLimitsOf(frame).taskGroupAreaWidthWithoutTaskGroupPanel).toBe(1100)
   })
 
-  it('UF-239: with no frame measured yet, the width without panels is 0', () => {
-    expect(settingsLimitsOf(null).taskGroupAreaWidthWithoutPanels).toBe(0)
+  it('UF-239: with no frame measured yet, the width without the task group panel is 0', () => {
+    expect(settingsLimitsOf(null).taskGroupAreaWidthWithoutTaskGroupPanel).toBe(0)
   })
 })
 

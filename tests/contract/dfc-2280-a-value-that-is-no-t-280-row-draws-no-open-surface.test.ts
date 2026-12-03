@@ -84,9 +84,9 @@ describe('DFC-2280 -- T-280 openSurfaceStateMachine.open: a value that is no car
 })
 
 describe('DFC-2280 -- T-280 / FR-038: the windows carry their headings through their own views', () => {
-  it('Search Window: shown by searchPanelDisplayState, headed by its dictionary word in view.searchPanel, with no open surface', () => {
+  it('Search Window: shown by currentSearchPanelDisplayState, headed by its dictionary word in view.searchPanel, with no open surface', () => {
     for (const language of LANGUAGES) {
-      const view = viewOf(sessionWith(language, { searchPanelDisplayState: { kind: 'shown', child: { kind: 'normal' } } }), {
+      const view = viewOf(sessionWith(language, { currentSearchPanelDisplayState: { kind: 'shown', child: { kind: 'normal' } } }), {
         searchPanel: emptySearchPanelSession,
       })
       expect(view.searchPanel?.heading, language).toBe(SURFACE_HEADINGS.get(SEARCH_PANEL)?.[language])
@@ -118,7 +118,7 @@ describe('DFC-2280 -- T-280 / FR-038: the windows carry their headings through t
     for (const language of LANGUAGES) {
       const view = viewOf(
         sessionWith(language, {
-          propertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: [] } },
+          currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: [] } },
         }),
       )
       expect(view.propertiesPanel, language).not.toBeNull()

@@ -103,8 +103,8 @@ describe(`table T-284: ${T284_LEAD}`, () => {
     expect(after).not.toBe(before)
     const touched = axesOf(after['screen'])
     const untouched = axesOf(before['screen'])
-    expect(touched['paletteDisplayState']).not.toBe(untouched['paletteDisplayState'])
-    for (const axis of Object.keys(untouched).filter((k) => k !== 'paletteDisplayState' && isAxis(untouched[k]))) {
+    expect(touched['currentPaletteDisplayState']).not.toBe(untouched['currentPaletteDisplayState'])
+    for (const axis of Object.keys(untouched).filter((k) => k !== 'currentPaletteDisplayState' && isAxis(untouched[k]))) {
       expect(touched[axis], axis).toBe(untouched[axis])
     }
     for (const region of Object.keys(before).filter((k) => k !== 'screen')) {

@@ -144,7 +144,7 @@ describe(`CV-9: ${CV_9_GENERATED}`, () => {
   })
 })
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 const ROW_ID = 'g1'
 
 const oneTaskGroup = (): Document =>
@@ -306,7 +306,7 @@ const sessionShowing = (selection: Selection, taskGroupIds: readonly string[]): 
   ...emptyScreenSession,
   screen: {
     ...emptyScreenSession.screen,
-    propertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } },
+    currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } },
   },
 }) as ScreenSession
 

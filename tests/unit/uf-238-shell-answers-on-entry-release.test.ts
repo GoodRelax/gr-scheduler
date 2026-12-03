@@ -41,8 +41,8 @@ const sessionOf = (on: Standing): ScreenSession => {
   if (on.language !== undefined) screen['screenLanguage'] = on.language
   if (on.helpLanguage !== undefined) screen['helpLanguage'] = on.helpLanguage
   const fileFlow: Loose = { ...empty.fileFlow }
-  if (on.fileOperation !== undefined) fileFlow['fileOperationState'] = { kind: on.fileOperation }
-  if (on.unsaved === true) fileFlow['unsavedEditsState'] = { kind: 'editsUnsaved' }
+  if (on.fileOperation !== undefined) fileFlow['currentFileOperationState'] = { kind: on.fileOperation }
+  if (on.unsaved === true) fileFlow['currentUnsavedEditsState'] = { kind: 'editsUnsaved' }
   return { ...empty, screen, fileFlow } as unknown as ScreenSession
 }
 

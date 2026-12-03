@@ -74,7 +74,7 @@ function zoomEntryStateOf(icon: IconId, readings: ScreenViewReadings): CommandSt
 // Spec: IMPS-87, IMPS-88, IMPS-103
 /** @purity pure */
 function isShowingSettings(session: ScreenSession): boolean {
-  return session.screen.propertiesPanelContentState.kind === 'documentSettingsDisplayed'
+  return session.screen.currentPropertiesPanelContentState.kind === 'documentSettingsDisplayed'
 }
 
 const FILE_FLOW_ASKING_STATES: ReadonlySet<string> = new Set(['awaitingOpenChoice', 'awaitingDiscardAnswer', 'awaitingMergeMapping'])
@@ -82,7 +82,7 @@ const FILE_FLOW_ASKING_STATES: ReadonlySet<string> = new Set(['awaitingOpenChoic
 /** @purity pure */
 function isFileFlowAskingTheAuthor(session: ScreenSession): boolean {
   const flow = session.fileFlow
-  return FILE_FLOW_ASKING_STATES.has(flow.fileOperationState.kind) || flow.confirmationState.kind === 'questionAsked'
+  return FILE_FLOW_ASKING_STATES.has(flow.currentFileOperationState.kind) || flow.currentConfirmationState.kind === 'questionAsked'
 }
 
 const FLOW_SURFACE_AWAITING_STATES: ReadonlySet<string> = new Set(['awaitingOpenChoice', 'awaitingMergeMapping'])
@@ -92,7 +92,7 @@ const FLOW_SURFACE_AWAITING_STATES: ReadonlySet<string> = new Set(['awaitingOpen
 function fileEntryStateOf(icon: IconId, session: ScreenSession): CommandState | null {
   if (icon === OPEN_DOCUMENT_ENTRY) return { isEnabled: !isFileFlowAskingTheAuthor(session), isPressed: false }
   if (icon !== EXPORT_CHOOSER_ENTRY) return null
-  return { isEnabled: !FLOW_SURFACE_AWAITING_STATES.has(session.fileFlow.fileOperationState.kind), isPressed: false }
+  return { isEnabled: !FLOW_SURFACE_AWAITING_STATES.has(session.fileFlow.currentFileOperationState.kind), isPressed: false }
 }
 
 // Spec: IMPS-1108, IMPS-1235
@@ -122,7 +122,7 @@ function commandStateOf(
   if (scaleOrFileState !== null) return scaleOrFileState
   switch (icon) {
     case COMMAND_PALETTE_ENTRY:
-      return { isEnabled: true, isPressed: session.screen.paletteDisplayState.kind === 'shown' }
+      return { isEnabled: true, isPressed: session.screen.currentPaletteDisplayState.kind === 'shown' }
 
     case UNDO_ENTRY:
       // Why: !== false, not === true, so an absent answer leaves the entry usable.
@@ -132,7 +132,7 @@ function commandStateOf(
       return { isEnabled: readings.canRedo !== false, isPressed: false }
 
     case FULL_SCREEN_ENTRY:
-      return { isEnabled: true, isPressed: session.screen.fullScreenModeState.kind === 'full' }
+      return { isEnabled: true, isPressed: session.screen.currentFullScreenModeState.kind === 'full' }
 
     case DOCUMENT_SETTINGS_ENTRY:
       return { isEnabled: true, isPressed: isShowingSettings(session) }

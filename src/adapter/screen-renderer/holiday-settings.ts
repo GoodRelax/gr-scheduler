@@ -383,7 +383,7 @@ function upperBodyOf(draft: CalendarDraft, schedule: ScheduleData, refusals: rea
 // Why: drafted, the window reads the draft; untouched, the document's calendar (CR-743 X-b). IC-138 dims while a refusal stands.
 /** @purity pure */
 function holidaySettingsBodyOf(session: ScreenSession, schedule: ScheduleData, language: DisplayLanguage): HolidaySettingsBody {
-  const state = session.screen.calendarDraftState
+  const state = session.screen.currentCalendarDraftState
   const draft = shownCalendarDraft(state.kind === 'drafted' ? state.calendarDraft : null, schedule)
   const refusals = calendarDraftRefusalsOf(draft)
   return {

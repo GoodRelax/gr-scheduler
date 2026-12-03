@@ -165,7 +165,7 @@ interface Reader {
 }
 
 const CHANGE_WATCHERS = emptyChangeWatchers()
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 const STAMP = { scheduleDataUpdatedAt: '2026-10-18T10:00:00Z', documentUpdatedAt: '2026-10-18T10:00:00Z', lastEditedBy: { type: 'user' } }
 
 function readerOf(document: Document): Reader {

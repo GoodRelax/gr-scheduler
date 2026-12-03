@@ -321,10 +321,12 @@ const whereIs = (loop: FrameLoop, uid: number): Where => {
   return { x: box.x0, y: midY(box) }
 }
 
+// Spec: IMPS-1491
+// Why: in the middle of the Task Group Lanes: a press under the Task Group Panel is outside the order and pans nothing.
 const emptySpot = (loop: FrameLoop): Point => {
   const band = bandOf(loop, EMPTY_TASK_GROUP)
-  const near = planBox(loop, NEAR_UID)
-  return { x: (near.x0 + near.x1) / 2, y: band.y + band.height / 2 }
+  const lanes = loop.current()!.regions.taskGroupArea
+  return { x: lanes.x + lanes.width / 2, y: band.y + band.height / 2 }
 }
 
 // Why: halves, not a whole day or task group: a pan that can land only on the lock moves
@@ -340,6 +342,9 @@ const travelOf = (loop: FrameLoop): Where => ({
 // Why: half a pixel is this file's own number, as the specification states none; it is
 // far below one day and one task group, which the fractions S-176 / S-177 (FR-080) carry.
 const ONE_TO_ONE_PX = 0.5
+
+// Why: enough to bring the far bar, drawn just above the Task Group Lanes, down into them.
+const BRING_IN_PX = 60
 
 // Spec: T-023a, PTD-1, PTD-3, PTD-7, MK-7, T-023d, S-176, S-177
 describe('the manuscript still states the rule this file is about', () => {
@@ -597,19 +602,29 @@ describe.each(GESTURES.map((one) => [one.name, one.how] as const))(
     it('pans even when the press lands on a Task (構えと当たりによらず優先する)', () => {
       // Why: PTD-1 is evaluated before PTD-3, and the proof is that the other Task moves too:
       // a grab (GA-9) would carry the pressed bar alone.
+      // Why: the fixture leaves both bars outside the Task Group Lanes (under the Task Group Panel and above the lanes),
+      // where a press pans nothing (IMPS-1491); one pan from the empty spot brings the far bar in first.
       const built = stage()
-      const box = planBox(built.loop, NEAR_UID)
+      const spot = emptySpot(built.loop)
+      built.send(pointer('down', spot.x, spot.y, how))
+      built.send(pointer('move', spot.x, spot.y + BRING_IN_PX, how))
+      built.send(pointer('up', spot.x, spot.y + BRING_IN_PX, how))
+      const box = planBox(built.loop, FAR_UID)
+      const lanes = built.loop.current()!.regions.taskGroupArea
+      expect(box.x0, 'premise: the pressed bar stands in the Task Group Lanes').toBeGreaterThanOrEqual(lanes.x)
+      expect(box.y0, 'premise: the pressed bar stands in the Task Group Lanes').toBeGreaterThanOrEqual(lanes.y)
       const at: Point = { x: (box.x0 + box.x1) / 2, y: midY(box) }
       built.send(pointer('down', at.x, at.y, how))
-      const far = whereIs(built.loop, FAR_UID)
+      const near = whereIs(built.loop, NEAR_UID)
       const travel = travelOf(built.loop)
-      built.send(pointer('move', at.x + travel.x, at.y + travel.y, how))
+      // Why: upwards: the pan that brought the bar in left no room above it.
+      built.send(pointer('move', at.x + travel.x, at.y - travel.y, how))
       expect(
-        Math.abs(whereIs(built.loop, FAR_UID).x - far.x - travel.x),
+        Math.abs(whereIs(built.loop, NEAR_UID).x - near.x - travel.x),
         'table T-023a PTD-1: パン。構えと当たりによらず優先する',
       ).toBeLessThanOrEqual(ONE_TO_ONE_PX)
       expect(
-        Math.abs(whereIs(built.loop, FAR_UID).y - far.y - travel.y),
+        Math.abs(whereIs(built.loop, NEAR_UID).y - near.y + travel.y),
         'table T-023a PTD-1: 縦横の両方向で',
       ).toBeLessThanOrEqual(ONE_TO_ONE_PX)
     })

@@ -202,7 +202,7 @@ function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
       screenLanguage: language,
       helpLanguage: language,
       themePreference: preference,
-      propertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
+      currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
     },
   } as unknown as ScreenSession
   const readings = {

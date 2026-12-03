@@ -200,14 +200,12 @@ export function settingsLimitsOf(frame: FrameValues | null): SettingsLimits {
   return {
     zoomMin,
     zoomMax,
-    taskGroupAreaWidthWithoutPanels:
+    taskGroupAreaWidthWithoutTaskGroupPanel:
       frame === null
         ? 0
         // Trap: the frame's DRAWN panel widths, as the regions are: a stored one drifts the sum by a held divider's
       // travel, and FR-039 scales S-79 on the way into a drawing, so it would not add back up to the canvas.
-      : frame.regions.taskGroupArea.width +
-          frame.regions.taskGroupPanel.width +
-          frame.regions.propertiesPanel.width,
+      : frame.regions.taskGroupArea.width + frame.regions.taskGroupPanel.width,
   }
 }
 
