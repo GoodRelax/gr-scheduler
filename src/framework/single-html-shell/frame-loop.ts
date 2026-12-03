@@ -26,15 +26,7 @@ import {
   textOfDayStart,
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
-import {
-  answersAtPointer,
-  grabSizesOf,
-  pointerWalkOf,
-  selectionWithinDrawnTaskGroups,
-  type Hit,
-  type PointerAnswers,
-  type PointerWalk,
-} from '../../entity/layout-engine/item-hit-area/item-hit-area'
+import { selectionWithinDrawnTaskGroups } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
   drawnTipLanePercentsOf,
   geometryFromLayout,
@@ -274,7 +266,6 @@ import {
   isFlowSurface,
   isQuestionAskedIn,
   isRecordingInteractionsIn,
-  landedLinkIn,
   mergeReviewIn,
   panelShowingIn,
   questionIn,
@@ -305,6 +296,15 @@ import {
   type HeldWholes,
   type PointerPressHold,
 } from './pointer-press-hold'
+import {
+  answersAtPointerOf,
+  isSameGrab,
+  isSameScreenPart,
+  noteHintTarget,
+  underPointerHoldOf,
+  type HintHolder,
+  type UnderPointerHold,
+} from './under-pointer-hold'
 import {
   answerDelayDiagnosticsEntry,
   delayDiagnosticsHoldOf,
@@ -508,6 +508,8 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly shownTasks: ShownTasksHold
   readonly documentFileFlow: DocumentFileFlow
   readonly owedJump: ReturnType<typeof owedJumpHolder>
+  readonly underPointer: UnderPointerHold
+  beginHintTargetDwell(): void
   openField(row: string): void
 }
 
@@ -650,7 +652,6 @@ const HOLIDAY_SETTINGS_WINDOW_CLOSED: ScreenValuesEvent = { type: 'holidaySettin
 // Why: the last rung asks the browser the same as the IC-11 press.
 const ESCAPE_FULL_SCREEN: ScreenValuesEvent = { type: 'fullScreenEntryPressed' }
 const PANEL_CLOSE_ASKED: ScreenValuesEvent = { type: 'surfaceCloseAsked', target: 'panel' }
-const HINT_TARGET_CHANGED: ScreenValuesEvent = { type: 'hintTargetChanged' }
 const LANDING_MARK_CLEAR_ASKED: ScreenValuesEvent = { type: 'landingMarkClearAsked' }
 const NEWEST_NOTICE_DISMISS_ASKED: SessionEvent = { type: 'newestNoticeDismissAsked' }
 const DOCUMENT_REPLACED: SessionEvent = { type: 'documentReplaced' }
@@ -1432,62 +1433,11 @@ function windowFocusContextOf(
   }
 }
 
-/** @purity pure */
-function isSameScreenPart(a: ScreenPart | null, b: ScreenPart | null): boolean {
-  if (a === null || b === null) return a === b
-  return a.part === b.part && a.entry === b.entry && a.noticeBoxReasons?.join() === b.noticeBoxReasons?.join()
-}
-
-/** @purity pure */
-function isSameGrab(a: Grabbed | null, b: Grabbed | null): boolean {
-  if (a === null || b === null) return a === b
-  return a.grab === b.grab && isSameGrabbedItem(a.item, b.item)
-}
-
-/** @purity pure */
-function isSameGrabbedItem(a: Grabbed['item'], b: Grabbed['item']): boolean {
-  switch (a.kind) {
-    case 'task':
-      return b.kind === 'task' && a.taskUid === b.taskUid
-    case 'dependency':
-      return (
-        b.kind === 'dependency' &&
-        a.predecessorUid === b.predecessorUid &&
-        a.successorUid === b.successorUid
-      )
-    case 'highlightBox':
-      return b.kind === 'highlightBox' && a.id === b.id
-    case 'commentBox':
-      return b.kind === 'commentBox' && a.id === b.id
-    case 'statusLine':
-      return b.kind === 'statusLine'
-    case 'parentTaskLink':
-      return b.kind === 'parentTaskLink' && a.childUid === b.childUid
-  }
-}
-
 // Spec: IMPS-1955, IMPS-1956
 /** @purity pure */
 function taskGroupsChosenWith(chosen: readonly string[], taskGroupId: string, isExtending: boolean): readonly string[] {
   if (!isExtending) return [taskGroupId]
   return chosen.includes(taskGroupId) ? chosen.filter((one) => one !== taskGroupId) : [...chosen, taskGroupId]
-}
-
-/** @purity pure */
-export function itemKeyOf(item: Hit['item']): string {
-  switch (item.kind) {
-    case 'task':
-      return `task:${item.taskUid}`
-    case 'dependency':
-      return `dependency:${item.predecessorUid}>${item.successorUid}`
-    case 'highlightBox':
-    case 'commentBox':
-      return `${item.kind}:${item.id}`
-    case 'statusLine':
-      return item.kind
-    case 'parentTaskLink':
-      return `${item.kind}:${item.childUid}`
-  }
 }
 
 // Spec: OP-17, OP-8, T-290
@@ -1504,84 +1454,6 @@ function fileDragEventIn(session: ScreenSession, isOver: boolean): SessionEvent 
 function resetGrs(pageReload: (() => void) | undefined): void {
   clearBrowserStoredForReset()
   pageReload?.()
-}
-
-// Spec: IN-3, EZ-2
-// Why: the pressed entrance's trigger stays released until the pointer is over another part;
-// while held, a drag (IC-53 included) may outrun the entrance, so a held move keeps it released.
-/** @purity pure */
-function hintReleasedEntryAfter(
-  released: IconId | null,
-  input: PointerInput,
-  isHeld: boolean,
-  under: IconId | null,
-): IconId | null {
-  if (input.phase === 'down') return under
-  if (isHeld && input.phase === 'move') return released
-  return under === released ? released : null
-}
-
-// Spec: IN-3, EZ-2
-/** @purity pure */
-function hintEntryOf(under: IconId | null, released: IconId | null): IconId | null {
-  return under === released ? null : under
-}
-
-type HintHolder = NonNullable<ScreenViewReadings['hintHolderUnderPointer']>
-
-interface HintTarget {
-  readonly icon: IconId | null
-  readonly iconRow: string | null
-  readonly hint: HintHolder | null
-  readonly scrollbarAxis: ScreenPart['scrollbarAxis'] | null
-}
-
-const NO_HINT_TARGET: HintTarget = { icon: null, iconRow: null, hint: null, scrollbarAxis: null }
-
-// Spec: EZ-2
-/** @purity pure */
-function iconRowOf(partUnderPointer: ScreenPart | null): string | null {
-  return partUnderPointer === null || partUnderPointer.entry === null ? null : partUnderPointer.taskGroupId
-}
-
-// Spec: EZ-2, EZ-6, FR-037, IN-3
-/** @purity pure */
-function hintTargetOf(partUnderPointer: ScreenPart | null, hint: HintHolder | null): HintTarget {
-  return {
-    icon: partUnderPointer?.entry ?? null,
-    iconRow: iconRowOf(partUnderPointer),
-    hint,
-    scrollbarAxis: partUnderPointer?.scrollbarAxis ?? null,
-  }
-}
-
-interface HintWalk {
-  readonly geometry: ScheduleGeometry
-  readonly at: { readonly x: number; readonly y: number }
-  readonly holder: HintHolder | null
-}
-
-// Spec: EZ-6, T-023d, GR-26, GR-27
-// Why: kept while the point and the drawn geometry stay, so the holder read by the frame keeps its identity.
-/** @purity pure */
-function hintWalkAt(
-  walked: HintWalk | null,
-  frame: FrameValues,
-  at: { readonly x: number; readonly y: number },
-  holder: HintHolder | null,
-): HintWalk | null {
-  if (holder === null) return null
-  const isSamePoint = walked !== null && walked.at.x === at.x && walked.at.y === at.y
-  if (isSamePoint && walked.geometry === frame.geometry) return walked
-  return { geometry: frame.geometry, at, holder }
-}
-
-const NO_POINTER_ANSWERS: PointerAnswers = { hit: null, hint: null }
-
-/** @purity pure */
-function isSameHintTarget(a: HintTarget, b: HintTarget): boolean {
-  const isSameHint = a.hint?.kind === b.hint?.kind && a.hint?.taskUid === b.hint?.taskUid
-  return a.icon === b.icon && a.iconRow === b.iconRow && isSameHint && a.scrollbarAxis === b.scrollbarAxis
 }
 
 /** @purity pure */
@@ -1725,13 +1597,7 @@ export function frameLoop(
   let agentApiEnablingWatch: ((isEnabled: boolean) => void) | null = null
   // Why: a frame value, not a region state (CR-440 decision 8): the cap is the frame's layout result.
   let stackSafetyCapToldFor: string | null = null
-  let pointerAt: { readonly x: number; readonly y: number } | null = null
-  let partUnderPointer: ScreenPart | null = null
-  let hintReleasedEntry: IconId | null = null
-  let hintTarget: HintTarget = NO_HINT_TARGET
-  let grabUnderPointer: Grabbed | null = null
-  let hintWalk: HintWalk | null = null
-  let pointerWalk: PointerWalk | null = null
+  const underPointer = underPointerHoldOf()
   let drawnPicture: DrawnPicture | null = null
   let isTooltipStanding = false
   let shownNotices: ScreenView['notices'] = []
@@ -1837,7 +1703,7 @@ export function frameLoop(
     issueDelayFixBundle,
   } = documentFileFlow
   const parts: FrameLoopParts = {
-    ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump,
+    ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
     openField: (row) => void (showPropertiesOfChoice('objects'), wantFieldFocused(row)),
   }
 
@@ -1929,7 +1795,7 @@ export function frameLoop(
       selection: selectedObjectsIn(session),
       dualCursor: session.screen.dualCursor,
       delayDiagnostics: diagnostics?.drawing,
-      parentTaskFamilies: parentTasks.familiesFor(document.scheduleData, session, hintWalk?.holder ?? null, grabUnderPointer),
+      parentTaskFamilies: parentTasks.familiesFor(document.scheduleData, session, underPointer.hintHolder(), underPointer.grab()),
       shownTaskUids: shownTasks.drawnSet(document.scheduleData),
     })
     const { layout, geometry } = drawnPicture
@@ -1960,14 +1826,14 @@ export function frameLoop(
         chosenObjects,
         'screen',
         session.screen,
-        dualCursorDrawnOf(session, pointerAt),
+        dualCursorDrawnOf(session, underPointer.pointerAt()),
         rulerWeekdayWords(screenLanguageIn(session)),
-        pointerAt,
-        grabUnderPointer,
+        underPointer.pointerAt(),
+        underPointer.grab(),
         watermarkNow(),
-        tentativeDependencyOf(hands, pointerPress.pressed(), pointerAt, document, drawnSettings, layout, geometry, regions),
+        tentativeDependencyOf(hands, pointerPress.pressed(), underPointer.pointerAt(), document, drawnSettings, layout, geometry, regions),
       )
-    const overlaySvg = marqueeOverlaySvg(document.scheduleData, drawnSettings, regions, session.screen, marqueeRect(pointerPress.pressed(), pointerAt))
+    const overlaySvg = marqueeOverlaySvg(document.scheduleData, drawnSettings, regions, session.screen, marqueeRect(pointerPress.pressed(), underPointer.pointerAt()))
     const drawnSvg = showBeneathAndMarqueeOverlay(beneathSvg, overlaySvg)
     if (screen === undefined) {
       recordFrame(hands, interactionRecorder, drawnSvg, layout)
@@ -1985,16 +1851,16 @@ export function frameLoop(
           ...readFileSaved(),
           isAgentApiEnabled: isAgentApiEnabledIn(session),
           themePreference: session.screen.themePreference,
-          pointer: pointerAt,
+          pointer: underPointer.pointerAt(),
           pointerRestedMs,
           hintTargetDwellMs,
-          iconUnderPointer: hintEntryOf(partUnderPointer?.entry ?? null, hintReleasedEntry),
-          isPointerOnHelp: partUnderPointer?.part === HELP_MODAL_SURFACE,
-          isPointerOnSearchPanel: partUnderPointer?.part === SEARCH_PANEL_SURFACE,
-          hintHolderUnderPointer: hintWalk?.holder ?? null,
-          iconRowUnderPointer: iconRowOf(partUnderPointer),
+          iconUnderPointer: underPointer.iconUnderPointer(),
+          isPointerOnHelp: underPointer.part()?.part === HELP_MODAL_SURFACE,
+          isPointerOnSearchPanel: underPointer.part()?.part === SEARCH_PANEL_SURFACE,
+          hintHolderUnderPointer: underPointer.hintHolder(),
+          iconRowUnderPointer: underPointer.iconRow(),
           commandPaletteAt: palettePlace.corner(regions, environment),
-          taskGroupGrabbedAt: grabCarry.readingAt(values, pointerAt),
+          taskGroupGrabbedAt: grabCarry.readingAt(values, underPointer.pointerAt()),
           isRecordingInteractions: isRecordingInteractionsIn(session),
           selectedTaskGroupIds: session.selection.chosenTaskGroups,
           selectedResourceUids: session.selection.chosenResources,
@@ -2014,7 +1880,7 @@ export function frameLoop(
       )
     isTooltipStanding = screenView.tooltips.length > 0
     shownNotices = screenView.notices
-    followTimedNotices(standingNoticesIn(session), partUnderPointer?.noticeBoxReasons ?? [])
+    followTimedNotices(standingNoticesIn(session), underPointer.part()?.noticeBoxReasons ?? [])
     screen.surface.showScreenView(screenView)
     // Trap: only after showScreenView; the field it focuses does not exist before the draw.
     focusWantedField(screen.focusPropertyField)
@@ -2320,20 +2186,6 @@ export function frameLoop(
     if (!down && !drag) return false
     const region = regionAtPointer(frame.regions, input.x, input.y)
     return region === 'taskGroupArea' || region === 'timeRuler' || region === 'scheduleCanvas'
-  }
-
-  // Spec: T-023d, EZ-6
-  // Why: one walk per input answers the press and the hint; its regions are built once per drawn geometry.
-  /** @purity non-pure */
-  function answersAtPointerOf(frame: FrameValues, x: number, y: number, on: ScreenPart | null): PointerAnswers {
-    if (on !== null) return NO_POINTER_ANSWERS
-    if (regionAtPointer(frame.regions, x, y) !== 'taskGroupArea') return NO_POINTER_ANSWERS
-    if (dualCursorFollowingIn(session) !== null) return NO_POINTER_ANSWERS
-    const landed = landedLinkIn(session)
-    if (pointerWalk?.geometry !== frame.geometry || pointerWalk.landed !== landed) {
-      pointerWalk = pointerWalkOf(frame.geometry, grabSizesOf(), landed)
-    }
-    return answersAtPointer(pointerWalk, x, y)
   }
 
   /** @purity non-pure */
@@ -2810,28 +2662,16 @@ export function frameLoop(
       if (session.notices !== noticesBefore) return true
       // Trap: a key that acted on nothing and moved nothing would draw the frame already shown;
       // a held Shift, Ctrl or Alt repeats its press about 30 times a second.
-      return input.kind === 'key' && (hasKeyActed || !isSameGrab(grabUnderPointer, grabBefore))
+      return input.kind === 'key' && (hasKeyActed || !isSameGrab(underPointer.grab(), grabBefore))
     }
     if (input.phase !== 'move') return true
     if (pointerPress.pressed() !== null) return true
     if (sessionBefore.screen.guideCursorMode !== GUIDE_CURSOR_NONE) return true
     if (dualCursorFollowingIn(session) !== null) return true
     if (session !== sessionBefore || held.document !== before.document) return true
-    if (!isSameScreenPart(partUnderPointer, partBefore)) return true
+    if (!isSameScreenPart(underPointer.part(), partBefore)) return true
     if (isTooltipStanding) return true
-    return !isSameGrab(grabUnderPointer, grabBefore)
-  }
-
-  // Spec: EZ-2, IN-3
-  // Why: after the grab is read, since a task is a target; the icon's wait and the Esc-dismissed
-  // tooltip both follow the target, never a move inside it.
-  /** @purity non-pure */
-  function noteHintTarget(frame: FrameValues): void {
-    const next = hintTargetOf(partUnderPointer, hintWalk?.holder ?? null)
-    if (isSameHintTarget(next, hintTarget)) return
-    hintTarget = next
-    beginHintTargetDwell()
-    sendToSession(HINT_TARGET_CHANGED, frame)
+    return !isSameGrab(underPointer.grab(), grabBefore)
   }
 
   // Spec: IN-4, SV-14, RG-16, WC-11
@@ -2871,28 +2711,23 @@ export function frameLoop(
     }
     if (spentOnParentTaskChoice(input, frame)) return
 
-    const partBefore = partUnderPointer
-    const grabBefore = grabUnderPointer
+    const partBefore = underPointer.part()
+    const grabBefore = underPointer.grab()
     if (input.kind === 'pointer') {
       // Trap: first in this block; the NT-8 dismissal below returns early, and the repeat would tick for ever.
       if (input.phase === 'up' || input.phase === 'lost') endEntryRepeat()
-      // Trap: judged on the point; hosts report moves that never leave the pixel, which would hold the rest open.
-      const hasMoved = pointerAt === null || pointerAt.x !== input.x || pointerAt.y !== input.y
-      pointerAt = { x: input.x, y: input.y }
-      if (hasMoved) beginPointerRest()
-      partUnderPointer =
-        screen === undefined ? null : screen.surface.readScreenPartAt(input.x, input.y)
-      const entryUnder = partUnderPointer?.entry ?? null
-      hintReleasedEntry = hintReleasedEntryAfter(hintReleasedEntry, input, pointerPress.pressed() !== null, entryUnder)
+      if (underPointer.pointTo(input)) beginPointerRest()
+      underPointer.holdPart(screen === undefined ? null : screen.surface.readScreenPartAt(input.x, input.y), input, pointerPress.pressed() !== null)
+      const on = underPointer.part()
       if (input.phase === 'down') {
-        const press = collectPress(parts, input, frame, partUnderPointer)
+        const press = collectPress(parts, input, frame, on)
         pointerPress.hold(press)
-        palettePlace.holdCornerAtPress(partUnderPointer, frame.regions, environment)
-        beginPointerPress(press, partUnderPointer, frame)
+        palettePlace.holdCornerAtPress(on, frame.regions, environment)
+        beginPointerPress(press, on, frame)
       }
-      if (input.phase === 'up' && partUnderPointer?.noticeDismissKey != null) {
+      if (input.phase === 'up' && on?.noticeDismissKey != null) {
         endPointerPress(false, frame)
-        dismissNoticeByKey(partUnderPointer.noticeDismissKey, frame)
+        dismissNoticeByKey(on.noticeDismissKey, frame)
         ask()
         recordLine(hands, interactionRecorder, 'done', 'spent=noticeDismiss frame=yes')
         return
@@ -2918,7 +2753,7 @@ export function frameLoop(
       isPropertiesPanelOnScreen(),
       isTooltipStanding,
     )
-    const pickedObjects = parentTasks.pickedAfter(pickedObjectsOf(input, context, escapeLevel), context.selection, pointerAt)
+    const pickedObjects = parentTasks.pickedAfter(pickedObjectsOf(input, context, escapeLevel), context.selection, underPointer.pointerAt())
     const translated = commandFromInput(input, context)
     const hasChoiceMoved =
       pickedObjects !== context.selection || isTaskGroupChoiceSpentBy(input, context, escapeLevel, translated)
@@ -2943,7 +2778,7 @@ export function frameLoop(
     if (diagnosisRow !== null) showDiagnosisRow(parts, diagnosisRow)
     delayDiagnostics.dropDiagnosedTaskWithOperatedMarker(markerOperatedTaskUidOf(input, context))
     if (escapeLevel === 'gesture') endEntryRepeat()
-    jumpToSearchHit(hands, searchJumpOnRelease(input, context.pressed, partUnderPointer), frame, reportBeforeJumpOf(parts))
+    jumpToSearchHit(hands, searchJumpOnRelease(input, context.pressed, underPointer.part()), frame, reportBeforeJumpOf(parts))
 
     const settledEntry = entrySettledOnRelease(input, context)
     const settledFormat = formatSettledOnRelease(input, context)
@@ -2970,16 +2805,16 @@ export function frameLoop(
     if (hasChoiceMoved) followChoiceOnPanel(frame)
 
     // Trap: last, after the press is dropped, so a release no longer finds PTD-1 in flight.
+    const pointerAt = underPointer.pointerAt()
     if (pointerAt !== null) {
-      const answers = answersAtPointerOf(frame, pointerAt.x, pointerAt.y, partUnderPointer)
-      grabUnderPointer = answers.hit
-      hintWalk = hintWalkAt(hintWalk, frame, pointerAt, answers.hint)
+      const answers = answersAtPointerOf(parts, frame, pointerAt.x, pointerAt.y, underPointer.part())
+      underPointer.holdAnswers(answers, frame, pointerAt)
       const heldPress = pointerPress.pressed()
       showPointerShape?.(
-        windowGrabPointerOf(heldPress === null ? partUnderPointer : heldPress.on) ?? pointerShapeAt(frame, pointerAt.x, pointerAt.y, partUnderPointer, grabUnderPointer),
+        windowGrabPointerOf(heldPress === null ? underPointer.part() : heldPress.on) ?? pointerShapeAt(frame, pointerAt.x, pointerAt.y, underPointer.part(), underPointer.grab()),
       )
     }
-    if (input.kind === 'pointer') noteHintTarget(frame)
+    if (input.kind === 'pointer') noteHintTarget(parts, frame)
 
     pointerPress.holdPreview(hands, pointerAt, context, frame)
 
@@ -2992,7 +2827,7 @@ export function frameLoop(
       isVerticalZoomEndShown
     recordLine(
       hands, interactionRecorder, 'done',
-      `on=${partUnderPointer?.entry ?? '-'} grab=${grabUnderPointer?.grab ?? '-'} ` +
+      `on=${underPointer.part()?.entry ?? '-'} grab=${underPointer.grab()?.grab ?? '-'} ` +
         `esc=${escapeLevel ?? '-'} act=${translated.action?.kind ?? '-'} ` +
         `assigned=${translated.isBrowserDefaultStopped} spentByShell=${spent} ` +
         `doc=${held.document === context.document ? 'same' : 'changed'} ` +

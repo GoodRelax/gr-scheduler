@@ -24,7 +24,8 @@ import {
 import { PALETTE_GRAB_BAND_ENTRY } from './command-palette-place'
 import { heldPropertyPanelWidthOf, previewOfHeldPress } from './held-press-preview'
 import { dualCursorFollowingIn, landedLinkIn, selectedObjectsIn } from './screen-session-queries'
-import { itemKeyOf, type FrameLoopParts, type FrameValues } from './frame-loop'
+import type { FrameLoopParts, FrameValues } from './frame-loop'
+import { itemKeyOf } from './under-pointer-hold'
 
 export const POINTER_RELEASED: SessionEvent = { type: 'pointerReleased' }
 export const PRESS_INTERRUPTED: SessionEvent = { type: 'pressInterrupted' }
