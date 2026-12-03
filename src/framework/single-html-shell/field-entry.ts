@@ -14,16 +14,17 @@ import { timeShiftQuestionItems, wholeScheduleShiftQuestionItems, type FieldEdit
 import { baseChangeCommandOf, settingsOf, timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { isWorkingTimeSetUnlikeDay, scheduleDataZoneKeyOf, viewRegionOf } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
-import {
-  FIELD_FOCUS_WITHDRAWING_KEYS,
-  type FrameLoopHands,
-  type FrameValues,
-  type ScreenWiring,
+import type {
+  FrameLoopHands,
+  FrameValues,
+  ScreenWiring,
 } from './frame-loop'
 import { isSizeSettled } from './frame-run'
-import { CONFIRMATION_MANNER } from './outcome-notices-and-questions'
-import { fieldFocusWantedIn } from './screen-session-queries'
-import { WORKING_TIMES_UNLIKE_DAY_REASON } from './document-file-flow'
+import {
+  CONFIRMATION_MANNER,
+  WORKING_TIMES_UNLIKE_DAY_REASON,
+} from './outcome-notices-and-questions'
+import { FIELD_FOCUS_WITHDRAWING_KEYS, fieldFocusWantedIn } from './screen-session-queries'
 
 export const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' }
 export const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' }

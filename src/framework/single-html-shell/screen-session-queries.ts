@@ -16,13 +16,21 @@ import {
   type ScreenSession,
   type StandingNotice,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { UI_PART_NAMES, type DisplayLanguage, type RaisedNotice } from '../../adapter/screen-renderer/screen-renderer'
+import { KEY } from '../../adapter/input-command-translator/input-command-translator'
+import { UI_PART_NAMES, type RaisedNotice } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenViewReadingsTaken } from './frame-run'
 
 // Why: siblings read these in top-level initializers; this file takes no folder value, so no cycle reaches them.
 export const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report'
 
 export const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49']
+
+export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
+
+export const SEARCH_PANEL_SURFACE = 'Search Window'
+
+// Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
+export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab'])
 
 export const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56'
 
@@ -43,12 +51,6 @@ export function dualCursorFollowingIn(session: ScreenSession): DualCursorSide | 
   const mode = session.screen.dualCursorModeState
   if (mode.kind === 'off') return null
   return mode.child.kind === 'placingCursorA' ? 'cursorA' : 'cursorB'
-}
-
-// Why: never null here; startingSession seats the language before the first frame.
-/** @purity pure */
-export function screenLanguageIn(session: ScreenSession): DisplayLanguage {
-  return session.screen.screenLanguage ?? 'en'
 }
 
 /** @purity pure */

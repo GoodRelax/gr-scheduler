@@ -16,12 +16,13 @@ import { tableViewOf } from '../../use-case/advance-screen-session/advance-scree
 import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
 import {
   delayDiagnosticsReportShowingRow,
+  displayLanguageOf,
   type DelayDiagnosticsReportWindow,
   type DisplayLanguage,
   type IconId,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { DelayFixTables, DelayFixTelling } from './delay-diagnostics-report-window'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE, screenLanguageIn } from './screen-session-queries'
+import { DELAY_DIAGNOSTICS_REPORT_SURFACE } from './screen-session-queries'
 import type { FrameLoopParts } from './frame-loop'
 
 const DELAY_DIAGNOSTICS_ENTRY: IconId = 'IC-107'
@@ -173,7 +174,7 @@ export function reportHeldNow(
   window: DelayDiagnosticsReportWindow | null,
   fixTablesOf: () => DelayFixTables | undefined,
 ) {
-  return reportHeldOf(window, delayDiagnosticsNow(parts), parts.readHeld().document, screenLanguageIn(parts.readSession()), fixTablesOf())
+  return reportHeldOf(window, delayDiagnosticsNow(parts), parts.readHeld().document, displayLanguageOf(parts.readSession()), fixTablesOf())
 }
 
 // Spec: RW-19

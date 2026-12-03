@@ -27,11 +27,10 @@ import {
   type ScreenValues,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { ExportScene } from '../../adapter/image-exporter/image-exporter'
-import { rulerWeekdayWords, screenViewFromRegions } from '../../adapter/screen-renderer/screen-renderer'
+import { displayLanguageOf, rulerWeekdayWords, screenViewFromRegions } from '../../adapter/screen-renderer/screen-renderer'
 import { svgFromSchedule, themeHueDegreesOf } from '../../adapter/svg-renderer/svg-renderer'
 import { NO_FILE_SAVED } from './document-file-flow'
 import { firstRowIdOf } from './view-place'
-import { screenLanguageIn } from './screen-session-queries'
 import { paletteCornerOf } from './command-palette-place'
 import { environmentForRegionsOf, screenViewReadingsOf } from './frame-run'
 import type { FrameEnvironment, FrameLoopParts } from './frame-loop'
@@ -173,7 +172,7 @@ export function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop | nul
       'export',
       parts.readSession().screen,
       null,
-      rulerWeekdayWords(screenLanguageIn(parts.readSession())),
+      rulerWeekdayWords(displayLanguageOf(parts.readSession())),
       null,
       null,
       // Trap: not the picture's root, whose default S-144 would restore a watermark the person hid.

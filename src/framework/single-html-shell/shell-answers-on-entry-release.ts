@@ -16,6 +16,7 @@ import type { OpenChoice } from '../../use-case/import-document/import-document'
 import type { HumanInput, InputContext } from '../../adapter/input-command-translator/input-command-translator'
 import {
   HOLIDAY_SETTINGS_SURFACE,
+  displayLanguageOf,
   holidaySettingsAfterEntry,
   nextSearchPanelTextSizeStep,
   searchPanelAfterFilterEntry,
@@ -29,16 +30,17 @@ import { answerReportEntry } from './delay-diagnostics-report-window'
 import { answerOpenChoice } from './document-file-flow'
 import { answerTableWindowEntry } from './resource-list-window'
 import { GRS_RESET_ENTRY, grsResetEntryPressedOf } from './outcome-notices-and-questions'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE, DIFFERENCE_REVIEW_ROW, fileOperationKindIn, screenLanguageIn } from './screen-session-queries'
+import { DELAY_DIAGNOSTICS_REPORT_SURFACE, DIFFERENCE_REVIEW_ROW, PROPERTIES_PANEL_SURFACE, fileOperationKindIn } from './screen-session-queries'
 import {
   answerDelayDiagnosticsEntry,
   delayDiagnosticsNow,
   isDelayDiagnosticsReportOpen,
   showDelayDiagnostics,
 } from './delay-diagnostics-hold'
-import { HOLIDAY_SETTINGS_WINDOW_CLOSED } from './input-reception'
 import { askToStartNewDocument } from './action-carry-out'
-import { PROPERTIES_PANEL_SURFACE, type FrameLoopParts, type FrameValues, type MergeMapping } from './frame-loop'
+import type { FrameLoopParts, FrameValues, MergeMapping } from './frame-loop'
+
+export const HOLIDAY_SETTINGS_WINDOW_CLOSED: ScreenValuesEvent = { type: 'holidaySettingsWindowClosed' }
 
 const SCREEN_LANGUAGE_ENTRY: IconId = 'IC-21'
 const HELP_LANGUAGE_ENTRY: IconId = 'IC-128'
@@ -49,8 +51,6 @@ const INTERACTION_RECORD_ENTRY: IconId = 'IC-76'
 const NEW_DOCUMENT_ENTRY: IconId = 'IC-98'
 
 export const CLOSE_SURFACE_ENTRY: IconId = 'IC-52'
-
-export const REPORT_RESTORE_ENTRY: IconId = 'IC-131'
 
 const SEARCH_TASKS_ENTRY: IconId = 'IC-118'
 const SEARCH_COMMENT_BOXES_ENTRY: IconId = 'IC-119'
@@ -185,7 +185,7 @@ export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface
   const diagnosisAnswer = answerDelayDiagnosticsEntry(entry, surface, { isReportOpen, show: (isShown) => showDelayDiagnostics(parts, isShown), closeReport: () => answerReportEntry(parts, CLOSE_SURFACE_ENTRY, null) })
   if (diagnosisAnswer !== null) return diagnosisAnswer
   if (surface === DELAY_DIAGNOSTICS_REPORT_SURFACE && answerReportEntry(parts, entry, filterColumn, listed)) return true
-  const rows = { schedule: parts.readHeld().document.scheduleData, language: screenLanguageIn(parts.readSession()), chosenResourceUids: parts.readSession().selection.chosenResources, hands: parts, frame }
+  const rows = { schedule: parts.readHeld().document.scheduleData, language: displayLanguageOf(parts.readSession()), chosenResourceUids: parts.readSession().selection.chosenResources, hands: parts, frame }
   const tableWindowAnswer = answerToolWindowEntry({ entry, surface, filterColumn, listed }, parts.windows, parts.shownTasks, rows)
   if (tableWindowAnswer !== null) return tableWindowAnswer
   const searchStep = searchPanelAfterEntry(
@@ -202,12 +202,12 @@ export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface
     return settingsOf(parts.readHeld().document).scheduleCanvasElements?.isProgressStatusMarkVisible === false
   }
   if (entry === SCREEN_LANGUAGE_ENTRY) {
-    const language = screenLanguageIn(parts.readSession()) === 'ja' ? 'en' : 'ja'
+    const language = displayLanguageOf(parts.readSession()) === 'ja' ? 'en' : 'ja'
     parts.sendToSession({ type: 'screenLanguageChosen', screenLanguage: language }, frame)
     return true
   }
   if (entry === HELP_LANGUAGE_ENTRY) {
-    const helpLanguage = (parts.readSession().screen.helpLanguage ?? screenLanguageIn(parts.readSession())) === 'ja' ? 'en' : 'ja'
+    const helpLanguage = (parts.readSession().screen.helpLanguage ?? displayLanguageOf(parts.readSession())) === 'ja' ? 'en' : 'ja'
     parts.sendToSession({ type: 'helpLanguageChosen', helpLanguage }, frame)
     return true
   }

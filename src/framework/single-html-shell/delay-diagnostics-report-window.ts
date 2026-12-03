@@ -26,7 +26,6 @@ import {
   type DelayDiagnosticsReportWindow,
   type DisplayLanguage,
   type IconId,
-  type ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { delayDiagnosticsNow, reportHeldNow } from './delay-diagnostics-hold'
 import { COPY_REFUSED_REASON } from './outcome-notices-and-questions'
@@ -159,12 +158,6 @@ function handOn(answer: NonNullable<ReturnType<typeof delayDiagnosticsReportAfte
   if (answer.asked?.kind === 'fixWrite') outlets.askFixWrite?.(answer.asked.writeForm, answer.asked.fixBundle)
   if (answer.asked?.kind === 'fixJump') outlets.jumpToFix?.(answer.asked.target)
   return true
-}
-
-/** @purity pure */
-export function jumpLandingOf(cell: NonNullable<ScreenPart['searchJumpTarget']>) {
-  if (cell.kind !== 'task') return { landedTarget: cell, landedRelatedTasks: [] }
-  return { landedTarget: { kind: 'task' as const, taskUid: cell.taskUid }, landedRelatedTasks: cell.relatedTaskUids ?? [] }
 }
 
 /** @purity pure */

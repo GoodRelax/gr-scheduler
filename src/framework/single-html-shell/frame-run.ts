@@ -7,6 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { DualCursorSide } from '../../entity/document-model/screen-state/screen-state'
 import { textOfDayEnd, textOfDayStart } from '../../entity/document-model/schedule/schedule'
+import { stepCount } from '../../entity/document-model/edit-history/edit-history'
 import { selectionWithinDrawnTaskGroups } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
   groupDepthLimit,
@@ -33,6 +34,7 @@ import {
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
+  displayLanguageOf,
   drawnTaskGroupBoxesOf,
   horizontalWholeOf,
   panelFacesOf,
@@ -65,17 +67,16 @@ import {
   panelShowingIn,
   questionIn,
   raisedNoticesOf,
-  screenLanguageIn,
   selectedObjectsIn,
   standingNoticesIn,
 } from './screen-session-queries'
-import { SEARCH_PANEL_SURFACE } from './tool-windows-hold'
+import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
 import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
 import type { HintHolder } from './under-pointer-hold'
 import { delayDiagnosticsNow, isDelayDiagnosticsReportOpen } from './delay-diagnostics-hold'
 import { SEARCH_WORD_ROW } from './input-context-collection'
-import { placeWithTop, pruneChoiceTo, writeScrollPlace } from './document-write-gate'
+import { placeWithTop, pruneChoiceTo, undoneStepCount, writeScrollPlace } from './document-write-gate'
 import type {
   FrameEnvironment,
   FrameLoopHands,
@@ -497,7 +498,7 @@ export function runFrame(parts: FrameLoopParts): void {
       'screen',
       parts.readSession().screen,
       dualCursorDrawnOf(parts.readSession(), underPointer.pointerAt()),
-      rulerWeekdayWords(screenLanguageIn(parts.readSession())),
+      rulerWeekdayWords(displayLanguageOf(parts.readSession())),
       underPointer.pointerAt(),
       underPointer.grab(),
       parts.watermark.shownIn(parts.readSession()),
@@ -538,8 +539,8 @@ export function runFrame(parts: FrameLoopParts): void {
         ...mergeReviewIn(parts.readSession()),
         ...importReportLinesIn(parts.readSession()),
         notices: raisedNoticesOf(parts.readSession()),
-        canUndo: parts.readHeld().history.done.length > 0,
-        canRedo: parts.readHeld().history.undone.length > 0,
+        canUndo: stepCount(parts.readHeld().history) > 0,
+        canRedo: undoneStepCount(parts.readHeld().history) > 0,
         zoomEntranceEnds: parts.zoomEntranceEndsAt(values, parts.readHeld().document, parts.readEnvironment().taskGroupControlsHeightPx, parts.collectInputContext),
         ...parts.windows.readings(parts.readSession(), delayDiagnosticsNow(parts), shownTasks.drawnSet(), parts.documentFileFlow),
         ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnostics.isShown()),

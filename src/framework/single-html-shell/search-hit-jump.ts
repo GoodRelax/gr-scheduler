@@ -23,10 +23,10 @@ import type {
   ScreenViewReadings,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { jumpLandingRingOf } from '../../adapter/svg-renderer/svg-renderer'
-import { jumpLandingOf } from './delay-diagnostics-report-window'
 import { noteChoiceMoved } from './field-entry'
-import { REPORT_RESTORE_ENTRY } from './shell-answers-on-entry-release'
 import type { AgentApiWiring, FrameLoopHands, FrameValues } from './frame-loop'
+
+const REPORT_RESTORE_ENTRY: IconId = 'IC-131'
 
 const SEARCH_HIT_JUMPED: ScreenValuesEvent = { type: 'searchHitJumped' }
 
@@ -104,6 +104,12 @@ export function jumpToSearchHit(hands: FrameLoopHands, cell: SearchJumpCell | nu
   if (cell.kind === 'task' && typeof cell.openField === 'string') report.openField?.(cell.openField)
   if (plan.isBlockedByPinnedTaskGroups) hands.raiseNotice(PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON, null)
   else report.oweLanding(cell, reach.landing === null)
+}
+
+/** @purity pure */
+function jumpLandingOf(cell: NonNullable<ScreenPart['searchJumpTarget']>) {
+  if (cell.kind !== 'task') return { landedTarget: cell, landedRelatedTasks: [] }
+  return { landedTarget: { kind: 'task' as const, taskUid: cell.taskUid }, landedRelatedTasks: cell.relatedTaskUids ?? [] }
 }
 
 // Spec: SJ-5, SJ-6, SJ-7, SJ-8, SJ-10, AM-16
