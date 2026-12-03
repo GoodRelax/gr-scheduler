@@ -221,4 +221,6 @@ node tools/grs-json-converter/grs-json-convert.mjs --help
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` の、前のページを読む試験 | 新しいページと `build_converter_page.py --check` を読むように替える | 試験の席 |
 | `alpha-to-beta.mjs` の頭の注釈の、前のページと前のスクリプトの名 | 新しい名に替える（変換の中身は変えない） | 実装の席 |
 | 入手のページ `docs/download/index.html` の節 `#alpha-files`（英）・`#alpha-files-ja`（日） | リンクを `https://goodrelax.github.io/gr-scheduler/grs-json-converter/` に替え、文を「GRS JSON バージョンコンバーター」のページへの案内にする | 実装の席 |
-| GRS 本体の仕様の `S-638`（`docs/spec/_source/settings.json`。α の文書を断るときの案内 `RS-91` が指す URL） | 値を `https://goodrelax.github.io/gr-scheduler/grs-json-converter/` に替える。⚠️ GRS 本体の仕様の変更なので、GRS の CR として当てる（本書の外） | BOSS が割り振る |
+| GRS 本体の仕様の `S-638`（`docs/spec/_source/settings.json`。α の文書を断るときの案内 `RS-91` が指す URL） | 値を `https://goodrelax.github.io/gr-scheduler/grs-json-converter/` に替える。⚠️ 新しいページが無いうちに案内を向けると行き先が無いので、ページを入れるのと同じ変更で当てる。仕様の文を引く試験を grep して合わせる | 実装の席（C4） |
+
+**外への依存**: `S-638` を C4 で新しい URL へ替える（上の表の最後の行）。`S-638` は GRS 本体の仕様にあり、本書はその値を持たない。
