@@ -942,11 +942,17 @@ export function isTypedIntoSearchWord(input: HumanInput, context: InputContext):
   return isSingleCharacterKey(key) || key === KEY.del || key === KEY.backspace || key === KEY.enter
 }
 
+// Spec: SV-5, NT-8
+// Why: one reading of "Enter with no modifier" for the translator and the shell's notice rung.
+/** @purity pure */
+export function isPlainEnterKey(input: HumanInput): boolean {
+  return input.kind === 'key' && input.key === KEY.enter && isCombo(input.modifiers, false, false, false)
+}
+
 // Spec: SV-5
 /** @purity pure */
 function isEnterInSearchPanel(input: HumanInput, context: InputContext): boolean {
-  if (input.kind !== 'key' || context.focusedWindow !== 'searchPanel') return false
-  return input.key === KEY.enter && isCombo(input.modifiers, false, false, false)
+  return context.focusedWindow === 'searchPanel' && isPlainEnterKey(input)
 }
 
 // Spec: PI-18, T-023, T-036

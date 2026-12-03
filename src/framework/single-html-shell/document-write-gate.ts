@@ -9,6 +9,7 @@ import { selectionWithinSchedule, type Selection } from '../../entity/document-m
 import {
   emptyHistory,
   NOT_STORED_LIMITS,
+  type EditHistory,
   type HistoryLimits,
 } from '../../entity/document-model/edit-history/edit-history'
 import { drawnTipLanePercentsOf } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -50,6 +51,11 @@ export const HISTORY_LIMITS: HistoryLimits = {
   maxSteps: NOT_STORED_LIMITS['S-94'],
   // Trap: S-95 is in megabytes; read as bytes, every write collapses the history to one step.
   maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * BYTES_PER_MEGABYTE,
+}
+
+/** @purity pure */
+export function undoneStepCount<TStep>(history: EditHistory<TStep>): number {
+  return history.undone.length
 }
 
 const DOCUMENT_REPLACED: SessionEvent = { type: 'documentReplaced' }

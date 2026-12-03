@@ -333,7 +333,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `nextStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#nextStep` | PI-4 | function nextStep<TStep>( history: EditHistory<TStep>, leftBehind: (step: TStep) => TStep, ): HistoryMove<TStep> |
 | `NOT_STORED_LIMITS` | entry | const | `src/entity/document-model/edit-history/edit-history.ts#NOT_STORED_LIMITS` | -- | const NOT_STORED_LIMITS: |
 | `previousStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#previousStep` | PI-4 | function previousStep<TStep>( history: EditHistory<TStep>, leftBehind: (step: TStep) => TStep, ): HistoryMove<TStep> |
-| `stepCount` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#stepCount` | -- | function stepCount<TStep>(history: EditHistory<TStep>): number |
+| `stepCount` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#stepCount` | PI-4 | 取り消せる段の数を答える。 |
 
 ## ScheduleLayout (PI-5, `src/entity/layout-engine/schedule-layout/schedule-layout.ts`)
 
@@ -919,11 +919,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isLandingMarkKeptBy` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isLandingMarkKeptBy` | PI-18 | 着地の印が出ているとき、その入力が印を残すものか（表 T-303 の `EL-17` ・ `EL-18`）。 |
 | `isOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isOnTaskGroupArea` | -- | function isOnTaskGroupArea(context: InputContext, x: number, y: number): boolean |
 | `isParentPickingCtrlClick` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isParentPickingCtrlClick` | -- | function isParentPickingCtrlClick( press: PointerPress, release: { readonly x: number; readonly y: number }, context: Pick<InputContext, 'screen'>, ): boolean |
+| `isPlainEnterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPlainEnterKey` | PI-18 | 修飾なしの Enter のキー入力かを返す。 |
 | `isScrollPositionInForce` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isScrollPositionInForce` | -- | function isScrollPositionInForce(context: InputContext, to: ScrollAnchor): boolean |
 | `isSingleCharacterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSingleCharacterKey` | -- | function isSingleCharacterKey(key: string): boolean |
 | `isSwallowedSecondPress` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSwallowedSecondPress` | -- | function isSwallowedSecondPress(press: PointerPress, context: InputContext): boolean |
 | `isTypedIntoSearchWord` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isTypedIntoSearchWord` | PI-18 | 焦点が `Search Window` の入力欄にあるとき、そのキーが欄への打鍵としてブラウザーへ渡るものか（`IN-5a`、`FR-151` の 表 T-330 の `SV-5` の `Enter`）。 |
-| `KEY` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#KEY` | -- | const KEY = |
+| `KEY` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#KEY` | PI-18 | 翻訳器が比べるキーの名の一覧（`Esc`・`Enter`・`Y`・`N` ほか）。 |
 | `KeyInput` | entry | interface | `src/adapter/input-command-translator/input-source.ts#KeyInput` | -- | interface KeyInput |
 | `markerOperatedTaskUidOf` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#markerOperatedTaskUidOf` | PI-18 | 進捗ステータスマーク（表 T-266 の `GA-18`）を押して離した入力が状態を巡らせたか、引いて実績の終了を動かした入力なら、その `Task` の `uid` を答える（`FR-130`、表 T-270 の `PE-8`・`PE-10`）。 |
 | `milestoneGlyphOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#milestoneGlyphOf` | -- | function milestoneGlyphOf(name: string): TaskMilestoneGlyph \| null |
@@ -1353,6 +1354,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `replaceHeldDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocument` | -- | function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall): boolean |
 | `replaceHeldDocumentAt` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocumentAt` | -- | function replaceHeldDocumentAt(parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp']): ReplaceOutcome |
 | `settingsLimitsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#settingsLimitsOf` | -- | function settingsLimitsOf(frame: FrameValues \| null): SettingsLimits |
+| `undoneStepCount` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#undoneStepCount` | -- | function undoneStepCount<TStep>(history: EditHistory<TStep>): number |
 | `writeDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeDocument` | -- | function writeDocument( parts: FrameLoopParts, commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit = false, |
 | `writeScrollPlace` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void |
 | `DrawnPicture` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#DrawnPicture` | -- | interface DrawnPicture |
@@ -1394,7 +1396,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ConfirmationQuestion` | file only | type | `src/framework/single-html-shell/outcome-notices-and-questions.ts#ConfirmationQuestion` | -- | type ConfirmationQuestion = FileFlowQuestion['question'] |
 | `discardQuestionOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#discardQuestionOf` | -- | function discardQuestionOf(discarded: Document): FileFlowQuestion |
 | `dualCursorFollowingIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#dualCursorFollowingIn` | -- | function dualCursorFollowingIn(session: ScreenSession): DualCursorSide \| null |
-| `FIELD_FOCUS_WITHDRAWING_KEYS` | file only | const | `src/framework/single-html-shell/frame-loop.ts#FIELD_FOCUS_WITHDRAWING_KEYS` | -- | const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([ESCAPE_KEY, 'Tab']) |
+| `FIELD_FOCUS_WITHDRAWING_KEYS` | file only | const | `src/framework/single-html-shell/frame-loop.ts#FIELD_FOCUS_WITHDRAWING_KEYS` | -- | const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab']) |
 | `FOCUS_ON_DOCUMENT_BODY` | file only | const | `src/framework/single-html-shell/interaction-record.ts#FOCUS_ON_DOCUMENT_BODY` | -- | const FOCUS_ON_DOCUMENT_BODY = 'body' |
 | `FrameEnvironment` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameEnvironment` | -- | interface FrameEnvironment |
 | `FrameLoop` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#FrameLoop` | -- | interface FrameLoop |
@@ -1457,7 +1459,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `tentativeDependencyOf` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#tentativeDependencyOf` | -- | function tentativeDependencyOf( hands: HeldPressPreviewHands, press: PointerPress \| null, at: Point \| null, document: Document, settings: DocumentSettings, l... |
 | `collectInputContext` | file only | function | `src/framework/single-html-shell/input-context-collection.ts#collectInputContext` | -- | function collectInputContext( parts: FrameLoopParts, frame: FrameValues, isNoticeStanding: boolean = standingNoticesIn(parts.readSession()).length > 0, |
 | `SEARCH_WORD_ROW` | file only | const | `src/framework/single-html-shell/input-context-collection.ts#SEARCH_WORD_ROW` | -- | const SEARCH_WORD_ROW = 'SV-2' |
-| `ESCAPE_KEY` | file only | const | `src/framework/single-html-shell/input-reception.ts#ESCAPE_KEY` | -- | const ESCAPE_KEY = 'Esc' |
 | `HOLIDAY_SETTINGS_WINDOW_CLOSED` | file only | const | `src/framework/single-html-shell/input-reception.ts#HOLIDAY_SETTINGS_WINDOW_CLOSED` | -- | const HOLIDAY_SETTINGS_WINDOW_CLOSED: ScreenValuesEvent = { type: 'holidaySettingsWindowClosed' } |
 | `isBrowserDefaultStopped` | file only | function | `src/framework/single-html-shell/input-reception.ts#isBrowserDefaultStopped` | -- | function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput): boolean |
 | `receiveInput` | file only | function | `src/framework/single-html-shell/input-reception.ts#receiveInput` | -- | function receiveInput(parts: FrameLoopParts, input: HumanInput): void |
@@ -1524,7 +1525,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `questionIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#questionIn` | -- | function questionIn(session: ScreenSession): FileFlowQuestion \| null |
 | `raisedNoticesOf` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#raisedNoticesOf` | -- | function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[] |
 | `RESOURCE_LIST_SURFACE` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#RESOURCE_LIST_SURFACE` | -- | const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49'] |
-| `screenLanguageIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#screenLanguageIn` | -- | function screenLanguageIn(session: ScreenSession): DisplayLanguage |
 | `actionWithJumpViews` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#actionWithJumpViews` | -- | function actionWithJumpViews( translated: ReturnType<typeof commandFromInput>, jumpViewWrites: (taskUid: number) => readonly DocumentCommand[], ): InputActio... |
 | `jumpToSearchHit` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#jumpToSearchHit` | -- | function jumpToSearchHit(hands: FrameLoopHands, cell: SearchJumpCell \| null, frame: FrameValues, report: ReportBeforeJump): void |
 | `landingAgentHolder` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#landingAgentHolder` | -- | function landingAgentHolder( holder: AgentApiWiring['shownTasks'], oweLanding: JumpLandingHold['owe'], readFrame: () => FrameValues \| null, ): AgentApiWiring... |
@@ -1741,7 +1741,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dismissKeyOf` | entry | function | `src/adapter/screen-renderer/notices.ts#dismissKeyOf` | PI-37 | 表 T-037 の `NT-8` で人が消した告げを名指す鍵 |
 | `DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | PI-37 | 表示するタイムゾーンの 4 つの選ぶ欄（表 T-369 の `FO-15`）の値が、どの欄かを運ぶ区切り |
 | `DisplayLanguage` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#DisplayLanguage` | -- | type DisplayLanguage = 'ja' \| 'en' |
-| `displayLanguageOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#displayLanguageOf` | -- | function displayLanguageOf(session: ScreenSession): DisplayLanguage |
+| `displayLanguageOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#displayLanguageOf` | PI-37 | 画面の言語（`S-99`、`screenLanguage`）を答える。 |
 | `drawnTaskGroupBoxesOf` | entry | function | `src/adapter/screen-renderer/task-group-panel.ts#drawnTaskGroupBoxesOf` | PI-37 | 描いたタスクグループごとの `Task Group Panel` のタスクグループ見出しの矩形を、配置と各部の矩形から測る（`SC-1`・`FR-098`）。 |
 | `DropCue` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DropCue` | -- | interface DropCue |
 | `DualCursorReadout` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DualCursorReadout` | -- | interface DualCursorReadout |
@@ -2544,4 +2544,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1227 name(s) leave through a public entry (631 of them published by table T-064), 1042 more are exported by a file and not by its entry.
+Totals: 1228 name(s) leave through a public entry (635 of them published by table T-064), 1041 more are exported by a file and not by its entry.

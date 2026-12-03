@@ -47,6 +47,7 @@ import {
 import {
   commandFromInput,
   fitWrites,
+  KEY,
   type HumanInput,
   type InputAction,
   type InputContext,
@@ -132,7 +133,7 @@ import {
   showDelayDiagnostics,
   type DelayDiagnosticsHold,
 } from './delay-diagnostics-hold'
-import { ESCAPE_KEY, isBrowserDefaultStopped, receiveInput } from './input-reception'
+import { isBrowserDefaultStopped, receiveInput } from './input-reception'
 import { collectInputContext } from './input-context-collection'
 import {
   carryOutAction,
@@ -429,7 +430,7 @@ function startupReadingLanded(reason: NoticeReason, count: number | null): Sessi
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
 
 // Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
-export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([ESCAPE_KEY, 'Tab'])
+export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab'])
 
 export type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number]
 export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']>

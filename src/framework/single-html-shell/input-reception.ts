@@ -17,7 +17,9 @@ import {
   escapeContextOf,
   isCombo,
   isLandingMarkKeptBy,
+  isPlainEnterKey,
   isTypedIntoSearchWord,
+  KEY,
   markerOperatedTaskUidOf,
   screenEventFromInput,
   selectionFromInput,
@@ -49,20 +51,14 @@ import {
 } from './shell-answers-on-entry-release'
 import { PROPERTIES_PANEL_SURFACE, type FrameLoopParts, type FrameValues } from './frame-loop'
 
-export const ESCAPE_KEY = 'Esc'
-const ENTER_KEY = 'Enter'
-
 const GUIDE_CURSOR_NONE = 'none'
 
 const CONFIRMATION_PROCEED_ANSWER = 'proceed'
 
-const CONFIRMATION_PROCEED_KEY = 'Y'
-const CONFIRMATION_CANCEL_KEY = 'N'
-
 // Spec: NT-7
 /** @purity pure */
 function isConfirmationAnswerKey(key: string): boolean {
-  return key === CONFIRMATION_PROCEED_KEY || key === CONFIRMATION_CANCEL_KEY
+  return key === KEY.y || key === KEY.n
 }
 
 /** @purity pure */
@@ -108,7 +104,7 @@ const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | nu
 /** @purity pure */
 function isNoticeDismissKey(input: HumanInput): boolean {
   if (input.kind !== 'key') return false
-  return input.key === ESCAPE_KEY || (input.key === ENTER_KEY && isCombo(input.modifiers, false, false, false))
+  return input.key === KEY.escape || isPlainEnterKey(input)
 }
 
 // Spec: EL-17, EL-18, UN-8
@@ -186,8 +182,8 @@ function pickedObjectsOf(input: HumanInput, context: InputContext, escapeLevel: 
 /** @purity pure */
 function choiceEventOf(input: HumanInput, pickedObjects: Selection): SessionEvent {
   if (input.kind === 'key' && pickedObjects.items.length === 0) {
-    if (input.key === ESCAPE_KEY) return SELECTION_ESCAPE_PRESSED
-    if (input.key === ENTER_KEY) return SELECTION_SETTLE_KEY_PRESSED
+    if (input.key === KEY.escape) return SELECTION_ESCAPE_PRESSED
+    if (input.key === KEY.enter) return SELECTION_SETTLE_KEY_PRESSED
   }
   return { type: 'objectsPicked', pickedObjects }
 }
@@ -203,8 +199,8 @@ function isTaskGroupChoiceSpentBy(
   translated: ReturnType<typeof commandFromInput>,
 ): boolean {
   if (input.kind !== 'key' || (context.chosenTaskGroups?.length ?? 0) === 0) return false
-  if (input.key === ESCAPE_KEY) return escapeLevel === 'selection'
-  if (input.key !== ENTER_KEY || !isCombo(input.modifiers, false, false, false)) return false
+  if (input.key === KEY.escape) return escapeLevel === 'selection'
+  if (input.key !== KEY.enter || !isCombo(input.modifiers, false, false, false)) return false
   return translated.action === null && translated.isBrowserDefaultStopped
 }
 
@@ -223,7 +219,7 @@ function escapeLevelOf(
   isPropertiesPanelOpen: boolean,
   isTooltipStanding: boolean,
 ): EscapeTarget | null {
-  if (input.kind !== 'key' || input.key !== ESCAPE_KEY) return null
+  if (input.kind !== 'key' || input.key !== KEY.escape) return null
   return escapeTarget({ ...escapeContextOf(context), isConfirmationStanding, isPropertiesPanelOpen, isTooltipStanding })
 }
 
@@ -410,7 +406,7 @@ export function receiveInput(parts: FrameLoopParts, input: HumanInput): void {
 
   const confirmationKey = confirmationKeyIn(parts.readSession(), input)
   if (confirmationKey !== null) {
-    answerConfirmation(parts, confirmationKey === CONFIRMATION_PROCEED_KEY, frame)
+    answerConfirmation(parts, confirmationKey === KEY.y, frame)
     ask()
     recordLine(parts, interactionRecorder, 'done', `spent=confirmation=${confirmationKey} frame=yes`)
     return

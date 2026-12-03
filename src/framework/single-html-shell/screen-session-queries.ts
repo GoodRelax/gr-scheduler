@@ -16,7 +16,7 @@ import {
   type ScreenSession,
   type StandingNotice,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { UI_PART_NAMES, type DisplayLanguage, type RaisedNotice } from '../../adapter/screen-renderer/screen-renderer'
+import { UI_PART_NAMES, type RaisedNotice } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenViewReadingsTaken } from './frame-run'
 
 // Why: siblings read these in top-level initializers; this file takes no folder value, so no cycle reaches them.
@@ -43,12 +43,6 @@ export function dualCursorFollowingIn(session: ScreenSession): DualCursorSide | 
   const mode = session.screen.dualCursorModeState
   if (mode.kind === 'off') return null
   return mode.child.kind === 'placingCursorA' ? 'cursorA' : 'cursorB'
-}
-
-// Why: never null here; startingSession seats the language before the first frame.
-/** @purity pure */
-export function screenLanguageIn(session: ScreenSession): DisplayLanguage {
-  return session.screen.screenLanguage ?? 'en'
 }
 
 /** @purity pure */

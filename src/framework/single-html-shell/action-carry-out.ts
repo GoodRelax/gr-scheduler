@@ -7,6 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import { utcOffsetOfKey, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { stepCount } from '../../entity/document-model/edit-history/edit-history'
 import type { ReplacementCall } from '../../use-case/apply-document-change/apply-document-change'
 import { listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
 import type {
@@ -23,6 +24,7 @@ import {
   type PointerInput,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
+  displayLanguageOf,
   imageToJsonPromptText,
   imageToJsonSchemaFile,
   type DisplayLanguage,
@@ -63,11 +65,10 @@ import {
   isAnySurfaceStanding,
   isEditingFieldIn,
   isQuestionAskedIn,
-  screenLanguageIn,
   selectedObjectsIn,
 } from './screen-session-queries'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
-import { EDITED_BY_SCREEN } from './document-write-gate'
+import { EDITED_BY_SCREEN, undoneStepCount } from './document-write-gate'
 
 const TIME_SHIFT_LANDED: SessionEvent = { type: 'timeShiftLanded' }
 const WHOLE_SCHEDULE_SHIFT_LANDED: SessionEvent = { type: 'wholeScheduleShiftLanded' }
@@ -235,7 +236,7 @@ export function carryOutAction(parts: FrameLoopParts, action: InputAction | null
       return
     }
     case 'undoEdit':
-      if (parts.readHeld().history.done.length === 0) {
+      if (stepCount(parts.readHeld().history) === 0) {
         parts.raiseNotice(NOTHING_TO_DO_REASON, null)
         return
       }
@@ -243,7 +244,7 @@ export function carryOutAction(parts: FrameLoopParts, action: InputAction | null
       parts.replaceHeldDocument({ row: 'RD-1' })
       return
     case 'redoEdit':
-      if (parts.readHeld().history.undone.length === 0) {
+      if (undoneStepCount(parts.readHeld().history) === 0) {
         parts.raiseNotice(NOTHING_TO_DO_REASON, null)
         return
       }
@@ -383,7 +384,7 @@ function copyImageToJsonPrompt(parts: FrameLoopParts): void {
     return
   }
   // Trap: started inside the input's own call; deferred, the browser can refuse the write and the download.
-  void copyPromptAndHandSchema(seam, parts.files, screenLanguageIn(parts.readSession())).then(/** @purity non-pure */ (isCopied) => {
+  void copyPromptAndHandSchema(seam, parts.files, displayLanguageOf(parts.readSession())).then(/** @purity non-pure */ (isCopied) => {
     parts.raiseNotice(isCopied ? PROMPT_COPIED_REASON : COPY_REFUSED_REASON, null)
   })
 }
