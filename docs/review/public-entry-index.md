@@ -418,7 +418,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `outsideLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#outsideLabelOf` | -- | function outsideLabelOf(assignee: string, percent: string): string |
 | `percentLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#percentLabelOf` | -- | function percentLabelOf(task: Task): string |
 | `liftedTaskGroups` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#liftedTaskGroups` | -- | function liftedTaskGroups( taskGroupPlacements: readonly TaskGroupPlacement[], band: |
-| `pinnedBandOf` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#pinnedBandOf` | -- | function pinnedBandOf( taskGroupPlacements: readonly TaskGroupPlacement[], settings: DrawnSettings, regions: ScreenRegions, ): |
+| `pinnedBandOf` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#pinnedBandOf` | -- | function pinnedBandOf( taskGroupPlacements: readonly TaskGroupPlacement[], settings: DrawnSettings, regions: ScreenRegions, ): PinnedBand |
 | `shiftedPlacements` | file only | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#shiftedPlacements` | -- | function shiftedPlacements( placements: readonly TaskPlacement[], shiftByTaskGroupId: ReadonlyMap<string, number>, droppedPinnedIds: ReadonlySet<string>, ): ... |
 | `actualPlacementOf` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#actualPlacementOf` | -- | function actualPlacementOf(shapeKind: ShapeKind): 'inside' \| 'below' \| 'sideways' |
 | `actualReachOf` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#actualReachOf` | -- | function actualReachOf( shapeKind: ShapeKind, actual: { readonly x: number; readonly width: number }, settings: DrawnSettings, ): number |
@@ -778,6 +778,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskMapping` | entry | type | `src/use-case/import-document/import-document.ts#TaskMapping` | -- | type TaskMapping = 'same' \| 'different' |
 | `TaskMappingDecision` | entry | interface | `src/use-case/import-document/import-document.ts#TaskMappingDecision` | -- | interface TaskMappingDecision |
 | `UndoDisposition` | entry | type | `src/use-case/import-document/import-document.ts#UndoDisposition` | -- | type UndoDisposition = 'oneStep' \| 'notUndoable' |
+| `emptyReport` | file only | function | `src/use-case/import-document/import-report.ts#emptyReport` | -- | function emptyReport(choice: OpenChoice, importSequence: number): ImportReport |
+| `isFitToScreenRequired` | file only | function | `src/use-case/import-document/import-report.ts#isFitToScreenRequired` | -- | function isFitToScreenRequired(document: Document): boolean |
+| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates'>, document: Document, importSequence: number, uids: |
 
 ## UndoEdit (PI-11, `src/use-case/undo-edit/undo-edit.ts`)
 
@@ -2555,4 +2558,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1241 name(s) leave through a public entry (646 of them published by table T-064), 1039 more are exported by a file and not by its entry.
+Totals: 1241 name(s) leave through a public entry (646 of them published by table T-064), 1042 more are exported by a file and not by its entry.

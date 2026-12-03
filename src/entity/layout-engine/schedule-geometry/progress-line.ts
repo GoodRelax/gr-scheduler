@@ -26,6 +26,20 @@ function vertexXOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   return day === null ? null : xFromDay(inputs.layout, day)
 }
 
+// Spec: IMPS-1440, IMPS-1442
+/** @purity pure */
+function leftmostVertexXOf(inputs: GeometryInputs, placements: readonly TaskPlacement[],
+                           statusDate: CalendarDay): number | null {
+  let x: number | null = null
+  for (const placed of placements) {
+    const task = inputs.taskByUid.get(placed.taskUid)
+    if (task === undefined) continue
+    const vertex = vertexXOf(inputs, task, placed, statusDate)
+    if (vertex !== null && (x === null || vertex < x)) x = vertex
+  }
+  return x
+}
+
 // Spec: FR-014, LF-12, IMPS-1440, IMPS-1441, IMPS-1442, IMPS-1443, SWS-5
 /** @purity pure */
 export function progressLineOf(inputs: GeometryInputs): Path {
@@ -55,13 +69,7 @@ export function progressLineOf(inputs: GeometryInputs): Path {
       .map((top, lane) => ({ top, lane }))
       .sort((a, b) => a.top - b.top)
     for (const { top, lane } of lanesByTop) {
-      let x: number | null = null
-      for (const placed of lanes?.[lane] ?? []) {
-        const task = inputs.taskByUid.get(placed.taskUid)
-        if (task === undefined) continue
-        const vertex = vertexXOf(inputs, task, placed, statusDate)
-        if (vertex !== null && (x === null || vertex < x)) x = vertex
-      }
+      const x = leftmostVertexXOf(inputs, lanes?.[lane] ?? [], statusDate)
       points.push(point(x ?? baseX, top + half))
     }
   }

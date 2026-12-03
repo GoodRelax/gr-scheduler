@@ -50,6 +50,8 @@ import {
   labelLayoutOf,
   labelReferenceOf,
   outwardStartOf,
+  type LabelLayout,
+  type LabelReference,
 } from './label-placement'
 import { labelWidth } from './label-width'
 import { nameLabelOf, nameLabelWidthOf, isPlanSpanningYears } from './name-label'
@@ -495,6 +497,67 @@ function membersByGroupOf(schedule: ScheduleData): ReadonlyMap<string, readonly 
   return membersByGroup
 }
 
+// Spec: OC-2, AS-2, IMPS-919, IMPS-928
+/** @purity pure */
+function shownOutsideLabelOf(task: Task, settings: DrawnSettings, assigneeLabels: ReadonlyMap<number, string>): string {
+  const assigneeLabel = isCanvasElementVisible(settings, 'isAssigneeLabelVisible')
+    ? (assigneeLabels.get(task.uid) ?? NO_ASSIGNEE_MARK)
+    : ''
+  const percentLabel = isCanvasElementVisible(settings, 'isPercentCompleteLabelVisible') ? percentLabelOf(task) : ''
+  return outsideLabelOf(assigneeLabel, percentLabel)
+}
+
+// Spec: LP-1, LP-2, LP-4
+/** @purity pure */
+function nameLabelLayoutOf(task: Task, kind: ShapeKind, reference: LabelReference, referenceEnd: number, text: number,
+                         markerDiameter: number, settings: DrawnSettings): LabelLayout {
+  const hasShownMarks = isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')
+  const outwardStart = outwardStartOf(referenceEnd, task, kind, markerDiameter)
+  return labelLayoutOf(kind, reference, text, markerDiameter, hasShownMarks, outwardStart, settings)
+}
+
+// Spec: OC-3, IMPS-1950
+/** @purity pure */
+function labeledRightOf(kind: ShapeKind, planRight: number, referenceEnd: number, nameRight: number): number {
+  return isThinLineShape(kind) ? Math.max(planRight, nameRight) : Math.max(planRight, referenceEnd, nameRight)
+}
+
+// Spec: LF-2, VG-6, ST-9
+/** @purity pure */
+function laneHeightsOf(
+  measured: readonly { readonly kind: ShapeKind; readonly outline: number }[],
+  laneOf: readonly number[],
+  lanes: readonly unknown[],
+  emptyLane: number,
+  settings: DrawnSettings,
+): number[] {
+  // Trap: no Math.max(...lane): spreading a huge lane throws RangeError.
+  const laneHeights = lanes.map(() => 0)
+  measured.forEach(/** @purity non-pure */ (item, index) => {
+    const reserved = drawnExtentOf(item.kind, settings, item.outline)
+    const lane = laneOf[index]!
+    if (reserved > laneHeights[lane]!) laneHeights[lane] = reserved
+  })
+  for (let step = 0; step < laneHeights.length; step++) {
+    if (laneHeights[step] === 0) laneHeights[step] = emptyLane
+  }
+  return laneHeights
+}
+
+// Spec: ST-5, LF-2
+/** @purity pure */
+function laneTopsOf(laneHeights: readonly number[], y: number, laneGap: number, settings: DrawnSettings): number[] {
+  const upward = taskPlacementDirectionOf(settings) === 'bottomToTop'
+  const tops = new Array<number>(laneHeights.length)
+  let laneTop = y
+  for (let slot = 0; slot < laneHeights.length; slot++) {
+    const lane = upward ? laneHeights.length - 1 - slot : slot
+    tops[lane] = laneTop
+    laneTop += laneHeights[lane]! + laneGap
+  }
+  return tops
+}
+
 // Spec: T-068, VG-6, IMPS-1322, IMPS-1941, IMPS-1945, IMPS-1949, IMPS-1950, OC-6, OC-8, ST-1, ST-10, ST-3, ST-4, ST-5, ST-6, ST-8, ST-9, IMPS-770, IMPS-777, IMPS-779, TD-4, TD-5, IMPS-543, IMPS-171, IMPS-172, IMPS-173, IMPS-174, IMPS-179, IMPS-792, AS-2, IMPS-919, IMPS-1685, IMPS-1915, IMPS-928, IMPS-866, NG-6, NG-8
 /** @purity pure */
 export function layoutFromSchedule(
@@ -579,31 +642,15 @@ export function layoutFromSchedule(
         actual ?? dummyBand,
         settings,
       )
-      const hasShownMarks = isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')
-      const namedFromPlanStart = isThinLineShape(kind)
       const referenceEnd = reference.x + reference.width
-      const laid = labelLayoutOf(
-        kind,
-        reference,
-        text,
-        markerDiameter,
-        hasShownMarks,
-        outwardStartOf(referenceEnd, task, kind, markerDiameter),
-        settings,
-      )
+      const laid = nameLabelLayoutOf(task, kind, reference, referenceEnd, text, markerDiameter, settings)
       const markerAnchorX = laid.markerLeft
       const placement: LabelPlacement = laid.isFitting ? 'inside' : 'right'
       const labelX = laid.nameX
-      const labeledX1 = namedFromPlanStart
-        ? Math.max(planRight, laid.nameX + text)
-        : Math.max(planRight, referenceEnd, laid.nameX + text)
+      const labeledX1 = labeledRightOf(kind, planRight, referenceEnd, laid.nameX + text)
       // Trap: never condition this on planActualDisplay: a toggle must not move a Task (T-038).
       const spread = actual !== null && actualPlacementOf(kind) === 'inside' ? actual : null
-      const assigneeLabel = isCanvasElementVisible(settings, 'isAssigneeLabelVisible')
-        ? (assigneeLabels.get(task.uid) ?? NO_ASSIGNEE_MARK)
-        : ''
-      const percentLabel = isCanvasElementVisible(settings, 'isPercentCompleteLabelVisible') ? percentLabelOf(task) : ''
-      const outsideLabel = outsideLabelOf(assigneeLabel, percentLabel)
+      const outsideLabel = shownOutsideLabelOf(task, settings, assigneeLabels)
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
         outsideLabel === '' ? 0 : settings.assigneeLabelGap + outsideLabelWidth
@@ -652,27 +699,11 @@ export function layoutFromSchedule(
     }
     if (capStop !== null) break
 
-    // Trap: no Math.max(...lane): spreading a huge lane throws RangeError.
-    const laneHeights = lanes.map(() => 0)
-    measured.forEach(/** @purity non-pure */ (item, index) => {
-      const reserved = drawnExtentOf(item.kind, settings, item.outline)
-      const lane = laneOf[index]!
-      if (reserved > laneHeights[lane]!) laneHeights[lane] = reserved
-    })
-    for (let step = 0; step < laneHeights.length; step++) {
-      if (laneHeights[step] === 0) laneHeights[step] = emptyLane
-    }
+    const laneHeights = laneHeightsOf(measured, laneOf, lanes, emptyLane, settings)
     const packed = packedLanesOf(laneHeights, emptyLane, laneGap)
     const height = Math.max(packed, emptyLane, drawnMinHeightPxOf(row.minHeightPx, settings), bandFloorOf(row.depth, settings))
 
-    const upward = taskPlacementDirectionOf(settings) === 'bottomToTop'
-    const tops = new Array<number>(laneHeights.length)
-    let laneTop = y
-    for (let slot = 0; slot < laneHeights.length; slot++) {
-      const lane = upward ? laneHeights.length - 1 - slot : slot
-      tops[lane] = laneTop
-      laneTop += laneHeights[lane]! + laneGap
-    }
+    const tops = laneTopsOf(laneHeights, y, laneGap, settings)
 
     measured.forEach(/** @purity non-pure */ (item, index) => {
       const lane = laneOf[index]!

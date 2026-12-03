@@ -13,7 +13,7 @@
 1327 src/framework/single-html-shell/document-file-flow.ts
 1263 src/entity/layout-engine/item-hit-area/item-hit-area.ts
 1125 src/adapter/agent-api-endpoint/agent-api-members.ts
-1118 src/use-case/import-document/import-document.ts
+1111 src/use-case/import-document/import-document.ts
 1107 src/adapter/input-command-translator/item-grab.ts
 1068 src/framework/mcp-relay-server/mcp-relay-server.ts
 1012 src/adapter/svg-renderer/schedule-task-figures.ts
