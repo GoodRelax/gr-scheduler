@@ -2,9 +2,9 @@
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-03T14:48:00Z",
+    "scheduleDataUpdatedAt": "2026-12-03T14:55:00Z",
     "documentUpdatedAt": "2026-10-20T20:24:42Z",
-    "fileSavedAt": "2026-12-03T14:48:00Z",
+    "fileSavedAt": "2026-12-03T14:55:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO child session"
@@ -73,7 +73,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 716,
+    "highestIssuedUid": 719,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -89,7 +89,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-03T23:48:00"
+      "statusDate": "2026-12-03T23:55:00"
     },
     "calendars": [
       {
@@ -2123,8 +2123,8 @@
       {
         "uid": 221,
         "name": "🌑 新機能の合流と GT-2・push",
-        "start": "2026-12-04T02:03:00",
-        "finish": "2026-12-04T05:03:00",
+        "start": "2026-12-04T02:10:00",
+        "finish": "2026-12-04T05:10:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7069,8 +7069,8 @@
       {
         "uid": 219,
         "name": "🌑 CR-848・849(ダークの任意色・ハイパーリンク)の当て —— CR-851 の後、848 → 849 の順",
-        "start": "2026-12-03T23:48:00",
-        "finish": "2026-12-04T01:18:00",
+        "start": "2026-12-03T23:55:00",
+        "finish": "2026-12-04T01:25:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7761,8 +7761,8 @@
       {
         "uid": 220,
         "name": "🌑 ハイパーリンクとダークの任意色の仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-04T01:18:00",
-        "finish": "2026-12-04T02:03:00",
+        "start": "2026-12-04T01:25:00",
+        "finish": "2026-12-04T02:10:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -16178,6 +16178,24 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 717,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 718,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 719,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
@@ -16603,12 +16621,15 @@
       },
       {
         "uid": 588,
-        "name": "🌑 β の前の直し: 状態機械の席(行 16。DFC-3742)(SUB)",
-        "start": "2026-12-03T23:48:00",
-        "finish": "2026-12-04T04:18:00",
+        "name": "🌒 β の前の直し: 状態機械の席(行 16。DFC-3742)(SUB)",
+        "start": "2026-12-03T23:53:00",
+        "finish": "2026-12-04T04:23:00",
+        "stop": "2026-12-03T23:55:00",
+        "resumeValid": true,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-8 2026-11-29T07:16: Triage row 16, 5 findings; same files as the CR-578 seat (frame-loop.ts), so it runs right after it. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-9 2026-12-03T23:48: 587 is done; the state machine seat has not started (no seat named).",
+        "percentComplete": 1,
+        "actualStart": "2026-12-03T23:53:00",
+        "notes": "pmo-8 2026-11-29T07:16: Triage row 16, 5 findings; same files as the CR-578 seat (frame-loop.ts), so it runs right after it. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-9 2026-12-03T23:48: 587 is done; the state machine seat has not started (no seat named). pmo-9 2026-12-03T23:55: started 23:53 (prebeta-state-machine local_dab5dc68): reads first and drafts a table; src after the order with the DFC-3738 seat is set.",
         "parentTaskUid": 621,
         "siblingIndex": 399,
         "grs": {
@@ -17881,14 +17902,13 @@
       },
       {
         "uid": 619,
-        "name": "🌕 1 章とユースケース・β の前の直しの仕様の席",
+        "name": "🌒 1 章とユースケース・β の前の直しの仕様の席",
         "start": "2026-11-29T07:17:00",
-        "finish": "2026-11-29T21:25:00",
+        "finish": "2026-12-04T03:53:00",
         "resumeValid": false,
         "milestone": false,
-        "percentComplete": 100,
+        "percentComplete": 0,
         "actualStart": "2026-11-29T07:17:00",
-        "actualFinish": "2026-11-29T21:25:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 2 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 373,
         "grs": {
@@ -17897,7 +17917,7 @@
             "fill": {
               "color": {
                 "type": "palette",
-                "name": "dimGray"
+                "name": "blue"
               },
               "opacityPercent": 100
             },
@@ -17971,7 +17991,7 @@
         "uid": 621,
         "name": "🌒 β の前の直し: コードの席(A・後任・3 席目・CR-578・状態機械)",
         "start": "2026-11-29T21:44:00",
-        "finish": "2026-12-04T05:48:00",
+        "finish": "2026-12-04T05:53:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18053,7 +18073,7 @@
         "predecessorLinks": [
           {
             "predecessorUid": 619,
-            "type": 1,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           },
@@ -18176,8 +18196,8 @@
       {
         "uid": 625,
         "name": "🌑 仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-04T01:18:00",
-        "finish": "2026-12-04T02:03:00",
+        "start": "2026-12-04T01:25:00",
+        "finish": "2026-12-04T02:10:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18266,7 +18286,7 @@
       {
         "uid": 627,
         "name": "🌑 β の前の合流と GT-2",
-        "start": "2026-12-04T02:03:00",
+        "start": "2026-12-04T02:10:00",
         "finish": "2026-12-05T19:45:00",
         "resumeValid": false,
         "milestone": false,
@@ -18868,7 +18888,7 @@
         "predecessorLinks": [
           {
             "predecessorUid": 619,
-            "type": 1,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -19103,8 +19123,8 @@
       {
         "uid": 644,
         "name": "🌑 β の前の直し(ダークの任意色とハイパーリンク)",
-        "start": "2026-12-03T23:48:00",
-        "finish": "2026-12-04T01:18:00",
+        "start": "2026-12-03T23:55:00",
+        "finish": "2026-12-04T01:25:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -20422,12 +20442,15 @@
       },
       {
         "uid": 677,
-        "name": "🌑 β の前の直し: known-red の 13 行の不具合(DFC-3842〜3849、約 8 件)を直すコードの席(SUB)",
-        "start": "2026-12-03T23:48:00",
-        "finish": "2026-12-04T05:48:00",
+        "name": "🌒 β の前の直し: known-red の 13 行の不具合(DFC-3842〜3849、約 8 件)を直すコードの席(SUB)",
+        "start": "2026-12-03T23:53:00",
+        "finish": "2026-12-04T05:53:00",
+        "stop": "2026-12-03T23:55:00",
+        "resumeValid": true,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 06:1x (JDG-4218): GT-2 #25 adds 13 known-red lines; a code seat fixes DFC-3842..3849 before beta. Estimate (PMO, provisional): 2 h + 0.5 h for each of about 8 bugs. The seat starts in an owner-typed turn. pmo-9 2026-12-03T23:48: the BOSS 8th wrote that a code seat for DFC-3842..3850 is needed (owner order); not started.",
+        "percentComplete": 1,
+        "actualStart": "2026-12-03T23:53:00",
+        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 06:1x (JDG-4218): GT-2 #25 adds 13 known-red lines; a code seat fixes DFC-3842..3849 before beta. Estimate (PMO, provisional): 2 h + 0.5 h for each of about 8 bugs. The seat starts in an owner-typed turn. pmo-9 2026-12-03T23:48: the BOSS 8th wrote that a code seat for DFC-3842..3850 is needed (owner order); not started. pmo-9 2026-12-03T23:55: started 23:53 (prebeta-code-fix local_d8aad7b0): DFC-3842..3850 and 3860; takes the 13 known-red lines out.",
         "parentTaskUid": 621,
         "siblingIndex": 423,
         "grs": {
@@ -21938,6 +21961,24 @@
             "lagFormat": 7
           },
           {
+            "predecessorUid": 717,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 718,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 719,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 616,
             "type": 1,
             "linkLag": 0,
@@ -23161,7 +23202,7 @@
         "uid": 698,
         "name": "🌒 GRS JSON の変換ツールの仕様(サンプルのページ・仕様書・README)",
         "start": "2026-12-03T07:39:00",
-        "finish": "2026-12-04T03:36:50",
+        "finish": "2026-12-04T03:43:50",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -23192,8 +23233,8 @@
       {
         "uid": 699,
         "name": "🌑 GRS JSON の変換ツールの実装(ページ・ローカルのバッチ・GRS の案内)",
-        "start": "2026-12-04T03:36:50",
-        "finish": "2026-12-04T09:36:50",
+        "start": "2026-12-04T03:43:50",
+        "finish": "2026-12-04T09:43:50",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -23231,8 +23272,8 @@
       {
         "uid": 700,
         "name": "🌑 GRS JSON の変換ツールの試験(仕様だけを読む別の席)",
-        "start": "2026-12-04T03:36:50",
-        "finish": "2026-12-04T06:36:50",
+        "start": "2026-12-04T03:43:50",
+        "finish": "2026-12-04T06:43:50",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -23345,8 +23386,8 @@
       {
         "uid": 703,
         "name": "🌑 オーナー: 変換ツールのサンプルのページを見て BGQA18 に答える(7 問。ページの URL・古いページ・CLI・ファイル名ほか)",
-        "start": "2026-12-03T23:48:00",
-        "finish": "2026-12-04T00:36:50",
+        "start": "2026-12-03T23:55:00",
+        "finish": "2026-12-04T00:43:50",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: the owner confirms the page and its URL (an outward name) on the sample. 0.5 owner hour (PMO). pmo-9 2026-12-03T09:34: BGQA18 (temp/gqa/goodrelax-qa-b18-converter-page.md): Q0 layout, Q1 URL, Q2 old page, Q3 CLI, Q4 file name, Q5 no downgrade, Q6 one file. 7 questions at 8.6 per owner hour. The owner is away until the evening (07:50). pmo-9 2026-12-03T23:48: no owner answer in temp/owner-answers since 07:50 (BOSS 9th notes 23:4x); re-placed from now in owner hours.",
@@ -23384,8 +23425,8 @@
       {
         "uid": 704,
         "name": "🌑 変換ツールの席: 変換の仕様書(GRS 本体の仕様書と分ける)と README.md(目的・ブラウザとローカルのバッチの使い方)(SUB)",
-        "start": "2026-12-04T00:36:50",
-        "finish": "2026-12-04T03:36:50",
+        "start": "2026-12-04T00:43:50",
+        "finish": "2026-12-04T03:43:50",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: seat converter-spec, after C2. Owner: 「変換スクリプトの仕様書はGRS本体の仕様書と分ける。」 Estimate (PMO, provisional): 3 h.",
@@ -23423,8 +23464,8 @@
       {
         "uid": 705,
         "name": "🌑 変換ツールの席: 変換のページとローカルのバッチ実行を仕様書のとおりに作る(SUB)",
-        "start": "2026-12-04T03:36:50",
-        "finish": "2026-12-04T09:36:50",
+        "start": "2026-12-04T03:43:50",
+        "finish": "2026-12-04T09:43:50",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: seat converter-code; touches tools/ and docs only, so it runs beside 587 and 588. Estimate (PMO, provisional): 6 h.",
@@ -23462,8 +23503,8 @@
       {
         "uid": 706,
         "name": "🌑 変換ツールの席: GRS が α の文書を断るときの案内(RS-91・S-638)を新しいページへ向ける(SUB)",
-        "start": "2026-12-04T03:36:50",
-        "finish": "2026-12-04T05:06:50",
+        "start": "2026-12-04T03:43:50",
+        "finish": "2026-12-04T05:13:50",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: seat converter-code, with C4; touches GRS settings, spec and src lightly; merged after the CR-578 wave in flight. Estimate (PMO, provisional): 1.5 h.",
@@ -23501,8 +23542,8 @@
       {
         "uid": 707,
         "name": "🌑 変換ツールの試験: ページとローカルのバッチを仕様書だけを読んで試す(別の席。SUB)",
-        "start": "2026-12-04T03:36:50",
-        "finish": "2026-12-04T06:36:50",
+        "start": "2026-12-04T03:43:50",
+        "finish": "2026-12-04T06:43:50",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: a new spec-only tester seat (one purpose per seat), beside C4. Estimate (PMO, provisional): 3 h.",
@@ -23540,8 +23581,8 @@
       {
         "uid": 708,
         "name": "🌑 変換ツールの合流と GT-2(調整役)",
-        "start": "2026-12-04T09:36:50",
-        "finish": "2026-12-04T10:36:50",
+        "start": "2026-12-04T09:43:50",
+        "finish": "2026-12-04T10:43:50",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: the BOSS merges and runs GT-2 after the CR-578 wave (587). 1 h placeholder (PMO). Then 228 and the beta chain (Pages via 232) carry the page to github.io.",
@@ -23884,6 +23925,108 @@
             "lagFormat": 7
           }
         ]
+      },
+      {
+        "uid": 717,
+        "name": "🌒 β の前の直し: DFC-3738 の残りの席(CR-578 の続き)(SUB)",
+        "start": "2026-12-03T23:53:00",
+        "finish": "2026-12-04T03:53:00",
+        "stop": "2026-12-03T23:55:00",
+        "resumeValid": true,
+        "milestone": false,
+        "percentComplete": 1,
+        "actualStart": "2026-12-03T23:53:00",
+        "notes": "pmo-9 2026-12-03T23:55: BOSS 9th 23:5x: started 23:53 (prebeta-dfc3738 local_49919a6c) on the owner order 「5 つとも立てろ」. Estimate (PMO, provisional): 4 h.",
+        "parentTaskUid": 621,
+        "siblingIndex": 717,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "bf6fcfc8-1c8c-5eb2-8206-7e36ec30ff5f"
+        }
+      },
+      {
+        "uid": 718,
+        "name": "🌒 β の前の直し: GT-2 で揺れる試験を直す席(SUB)",
+        "start": "2026-12-03T23:53:00",
+        "finish": "2026-12-04T02:53:00",
+        "stop": "2026-12-03T23:55:00",
+        "resumeValid": true,
+        "milestone": false,
+        "percentComplete": 1,
+        "actualStart": "2026-12-03T23:53:00",
+        "notes": "pmo-9 2026-12-03T23:55: BOSS 9th 23:5x: started 23:53 (prebeta-flake-fix local_53bafcd7) on the owner order 「5 つとも立てろ」. Estimate (PMO, provisional): 3 h.",
+        "parentTaskUid": 622,
+        "siblingIndex": 718,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "37769e53-cbe6-5921-b585-5ad79148f5ae"
+        }
+      },
+      {
+        "uid": 719,
+        "name": "🌒 β の前の直し: 仕様の直しの席(DFC-3841 と、確かめられない 27 行)(SUB)",
+        "start": "2026-12-03T23:53:00",
+        "finish": "2026-12-04T03:53:00",
+        "stop": "2026-12-03T23:55:00",
+        "resumeValid": true,
+        "milestone": false,
+        "percentComplete": 1,
+        "actualStart": "2026-12-03T23:53:00",
+        "notes": "pmo-9 2026-12-03T23:55: BOSS 9th 23:5x: started 23:53 (prebeta-spec-fix local_9177238c) on the owner order 「5 つとも立てろ」. Estimate (PMO, provisional): 4 h.",
+        "parentTaskUid": 619,
+        "siblingIndex": 719,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "15d80f49-7e4b-5ac4-9660-9cd5676c97cb"
+        }
       }
     ],
     "taskGroups": [
@@ -28732,6 +28875,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 12-03 23:48 JST: BOSS 9th took over (23:4x). The test seat (589) was done 09:34; the CR-578 seat (587) was done 16:47 and landed with GT-2 #28-#32 (716, 86b0b4f68). No owner answer since 07:50: the owner waits 703, 712, 713, 583 and 545 re-placed from now."
+    },
+    {
+      "changedAt": "2026-12-03T14:55:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-03 23:55 JST: BOSS 9th: five pre-beta seats started 23:53 on the owner order: 588 (state machine), 677 (DFC-3842..3850, 3860) and new [717, 718, 719] (DFC-3738 rest, GT-2 flake fixes, spec fixes DFC-3841 + 27 rows); 578 waits them."
     }
   ]
 }
