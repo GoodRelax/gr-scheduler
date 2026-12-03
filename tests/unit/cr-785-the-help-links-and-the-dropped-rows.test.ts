@@ -157,11 +157,11 @@ const sessionWith = (
     ...emptyScreenSession.screen,
     screenLanguage,
     helpLanguage,
-    propertiesPanelContentState: {
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },
-    ...(isHelpShown ? { helpDisplayState: { kind: 'shown', child: { kind: 'normal' } } } : {}),
+    ...(isHelpShown ? { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } } : {}),
   },
 }) as unknown as ScreenSession
 

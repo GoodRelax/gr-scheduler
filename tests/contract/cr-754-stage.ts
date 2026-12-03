@@ -171,7 +171,7 @@ function sessionOf(language: DisplayLanguage, content: Loose): ScreenSession {
       screenLanguage: language,
       helpLanguage: language,
       themePreference: 'light',
-      propertiesPanelContentState: content,
+      currentPropertiesPanelContentState: content,
     },
   } as unknown as ScreenSession
 }

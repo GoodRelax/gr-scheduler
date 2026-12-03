@@ -43,7 +43,7 @@ function effectTypes(effects: readonly SessionEffect[]): readonly string[] {
 
 /** @purity pure */
 function askedQuestion(session: ScreenSession): string | null {
-  const state = session.fileFlow.confirmationState
+  const state = session.fileFlow.currentConfirmationState
   return state.kind === 'questionAsked' ? state.question.question : null
 }
 
@@ -89,7 +89,7 @@ describe('replacing through the open chooser (OP-3, OP-4)', () => {
     const before = stepped(emptyScreenSession, UP_TO_THE_REPLACE)
     const step = advanceScreenSession(before, { type: 'openChoiceAnswered', openChoice: 'replace', question: QUESTION })
     expect(askedQuestion(step.state)).toBeNull()
-    expect(step.state.fileFlow.fileOperationState.kind).toBe('importingDocument')
+    expect(step.state.fileFlow.currentFileOperationState.kind).toBe('importingDocument')
     expect(effectTypes(step.effects)).toContain('importIncomingDocument')
   })
 
@@ -97,7 +97,7 @@ describe('replacing through the open chooser (OP-3, OP-4)', () => {
     const before = stepped(emptyScreenSession, [...EDITED, ...UP_TO_THE_REPLACE])
     const step = advanceScreenSession(before, { type: 'openChoiceAnswered', openChoice: 'replace', question: QUESTION })
     expect(askedQuestion(step.state)).toBe('QN-5')
-    expect(step.state.fileFlow.fileOperationState.kind).toBe('awaitingDiscardAnswer')
+    expect(step.state.fileFlow.currentFileOperationState.kind).toBe('awaitingDiscardAnswer')
   })
 })
 
@@ -106,7 +106,7 @@ describe('reading the file again (OP-13)', () => {
     const before = stepped(emptyScreenSession, [{ type: 'documentOpenAsked', openRoute: 'reopen' }])
     const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING })
     expect(askedQuestion(step.state)).toBeNull()
-    expect(step.state.fileFlow.fileOperationState.kind).toBe('importingDocument')
+    expect(step.state.fileFlow.currentFileOperationState.kind).toBe('importingDocument')
     expect(effectTypes(step.effects)).toContain('importIncomingDocument')
   })
 
@@ -114,6 +114,6 @@ describe('reading the file again (OP-13)', () => {
     const before = stepped(emptyScreenSession, [...EDITED, { type: 'documentOpenAsked', openRoute: 'reopen' }])
     const step = advanceScreenSession(before, { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING })
     expect(askedQuestion(step.state)).toBe('QN-5')
-    expect(step.state.fileFlow.fileOperationState.kind).toBe('awaitingDiscardAnswer')
+    expect(step.state.fileFlow.currentFileOperationState.kind).toBe('awaitingDiscardAnswer')
   })
 })

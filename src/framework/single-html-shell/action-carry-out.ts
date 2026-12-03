@@ -93,7 +93,7 @@ type PanelSubjectPick = 'objects' | 'taskGroups' | 'inferredFromShownPanel'
 /** @purity pure */
 function subjectOfChoice(selection: Selection, taskGroupIds: readonly string[], session: ScreenSession, pick: PanelSubjectPick): PropertiesSubject | null {
   if (selection.items.length === 0 && taskGroupIds.length === 0) return null
-  const content = session.screen.propertiesPanelContentState
+  const content = session.screen.currentPropertiesPanelContentState
   const heldTaskGroups = content.kind === 'selectionDisplayed' ? content.subject.taskGroupIds : []
   const hasTaskGroupsMoved = heldTaskGroups.length !== taskGroupIds.length || heldTaskGroups.some((one, at) => one !== taskGroupIds[at])
   const isTaskGroupPick = taskGroupIds.length > 0 && (pick === 'taskGroups' || (pick === 'inferredFromShownPanel' && hasTaskGroupsMoved))

@@ -554,7 +554,7 @@ const svgOf = (scene: Scene, landing: LandingState, picture: 'screen' | 'export'
     scene.regions as never,
     scene.selection,
     picture,
-    { themePreference: theme, guideCursorMode: 'none', landingMarkDisplayState: landing } as never,
+    { themePreference: theme, guideCursorMode: 'none', currentLandingMarkDisplayState: landing } as never,
   )
 
 // Spec: S-587
@@ -731,7 +731,7 @@ const JUMP_LANDED = (target: SearchJumpTarget): SessionEvent => ({ type: 'search
 const CLICKED = (predecessorUid: number, successorUid: number, landedTaskUid: number): SessionEvent =>
   ({ type: 'continuationMarkClicked', landedLink: { predecessorUid, successorUid }, landedTarget: { kind: 'task', taskUid: landedTaskUid } }) as unknown as SessionEvent
 const CLEAR = { type: 'landingMarkClearAsked' } as unknown as SessionEvent
-const landingOf = (session: ScreenSession): unknown => session.screen.landingMarkDisplayState
+const landingOf = (session: ScreenSession): unknown => session.screen.currentLandingMarkDisplayState
 
 describe('(T-280) landingMarkDisplayStateMachine -- searchJumpLanded', () => {
   it(`${T_280_JUMP_ROW}: hidden -> shown, landedBy jump, landedLink null, landedTarget the target`, () => {

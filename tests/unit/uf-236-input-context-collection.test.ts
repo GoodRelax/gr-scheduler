@@ -59,21 +59,21 @@ interface Standing {
 const sessionOf = (on: Standing): ScreenSession => {
   const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notices: Loose; selection: Loose; fieldEntry: Loose }
   const screen: Loose = { ...empty.screen }
-  if (on.surface === true) screen['openSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
-  if (on.dualCursor !== undefined) screen['dualCursorModeState'] = { kind: 'on', child: { kind: on.dualCursor } }
+  if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
+  if (on.dualCursor !== undefined) screen['currentDualCursorModeState'] = { kind: 'on', child: { kind: on.dualCursor } }
   const notices = on.notice === true
-    ? { ...empty.notices, noticeDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
+    ? { ...empty.notices, currentNoticeDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
     : empty.notices
   const selection = {
     ...empty.selection,
-    ...(on.selection === true ? { selectionState: { kind: 'objectsSelected', selectedObjects: SELECTED } } : {}),
+    ...(on.selection === true ? { currentSelectionState: { kind: 'objectsSelected', selectedObjects: SELECTED } } : {}),
     chosenTaskGroups: on.chosenTaskGroups ?? [],
     chosenResources: on.chosenResources ?? [],
   }
-  const fieldEditState = on.editing === true
+  const currentFieldEditState = on.editing === true
     ? { kind: 'editingField', fieldRow: 'PR-1' }
-    : on.focusWanted === true ? { kind: 'fieldFocusWanted', fieldRow: 'PR-1' } : (empty.fieldEntry['fieldEditState'] as Loose)
-  const fieldEntry = { ...empty.fieldEntry, fieldEditState }
+    : on.focusWanted === true ? { kind: 'fieldFocusWanted', fieldRow: 'PR-1' } : (empty.fieldEntry['currentFieldEditState'] as Loose)
+  const fieldEntry = { ...empty.fieldEntry, currentFieldEditState }
   return { ...empty, screen, notices, selection, fieldEntry } as unknown as ScreenSession
 }
 

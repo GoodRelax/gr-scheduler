@@ -30,7 +30,7 @@ export const FOCUS_ON_DOCUMENT_BODY = 'body'
 // Why: paletteDisplayStateMachine.hidden has no child, so a hidden palette is never minimized.
 /** @purity pure */
 function paletteMinimizedForRecordOf(session: ScreenSession): boolean {
-  const palette = session.screen.paletteDisplayState
+  const palette = session.screen.currentPaletteDisplayState
   return palette.kind === 'shown' && palette.child.kind === 'minimized'
 }
 
@@ -189,7 +189,7 @@ export function recordFrame(
       `taskGroups=${drawnLayout.taskGroups.length} bars=${drawnLayout.placements.length} ` +
       `svgBytes=${svg.length} ${census} follow=${dualCursorFollowingIn(session) ?? '-'} ` +
       `minimized=${paletteMinimizedForRecordOf(session)} ` +
-      `glyphList=${session.screen.milestoneListDisplayState.kind === 'open'} ` +
+      `glyphList=${session.screen.currentMilestoneListDisplayState.kind === 'open'} ` +
       `notices=${standingNoticesIn(session).length} asking=${isQuestionAskedIn(session)} ` +
       `focus=${hands.screen?.readFocusPosition?.() ?? UNREAD_IN_RECORD} ` +
       `panel=${panelShowingIn(session) ?? PANEL_NOT_SHOWN_IN_RECORD} ` +

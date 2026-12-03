@@ -18,7 +18,7 @@ const helpShownIn = (helpLanguage: DisplayLanguage): ScreenSession =>
       ...emptyScreenSession.screen,
       screenLanguage: helpLanguage,
       helpLanguage,
-      helpDisplayState: { kind: 'shown', child: { kind: 'normal' } },
+      currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } },
     },
   }) as unknown as ScreenSession
 

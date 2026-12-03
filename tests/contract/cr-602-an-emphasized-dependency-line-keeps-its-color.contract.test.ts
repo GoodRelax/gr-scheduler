@@ -273,7 +273,7 @@ const svgOf = (wish: SceneWish, picture: 'screen' | 'export' = 'screen', theme: 
   return svgFromSchedule(schedule, settings, layout as never, geometry as never, regions as never, selection, picture, {
     themePreference: theme,
     guideCursorMode: 'none',
-    landingMarkDisplayState: landing,
+    currentLandingMarkDisplayState: landing,
   } as unknown as ViewerArgument)
 }
 

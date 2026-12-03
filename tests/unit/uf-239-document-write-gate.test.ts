@@ -69,16 +69,16 @@ const sessionOf = (on: Standing): ScreenSession => {
   }
   const selection = {
     ...empty.selection,
-    ...(on.selection === true ? { selectionState: { kind: 'objectsSelected', selectedObjects: SELECTED } } : {}),
+    ...(on.selection === true ? { currentSelectionState: { kind: 'objectsSelected', selectedObjects: SELECTED } } : {}),
     chosenTaskGroups: on.chosenTaskGroups ?? [],
     chosenResources: on.chosenResources ?? [],
   }
-  const gesture = on.gesture === true ? { ...empty.gesture, pointerPressState: { kind: 'changingDocument' } } : empty.gesture
-  const fieldEntry = on.editingField === true ? { ...empty.fieldEntry, fieldEditState: { kind: 'editingField', fieldRow: 'PR-1' } } : empty.fieldEntry
+  const gesture = on.gesture === true ? { ...empty.gesture, currentPointerPressState: { kind: 'changingDocument' } } : empty.gesture
+  const fieldEntry = on.editingField === true ? { ...empty.fieldEntry, currentFieldEditState: { kind: 'editingField', fieldRow: 'PR-1' } } : empty.fieldEntry
   const fileFlow = on.question === true
-    ? { ...empty.fileFlow, confirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
+    ? { ...empty.fileFlow, currentConfirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
     : empty.fileFlow
-  const notices = on.delivering === true ? { ...empty.notices, changeDeliveryState: { kind: 'delivering' } } : empty.notices
+  const notices = on.delivering === true ? { ...empty.notices, currentChangeDeliveryState: { kind: 'delivering' } } : empty.notices
   return { ...empty, selection, gesture, fieldEntry, fileFlow, notices } as unknown as ScreenSession
 }
 

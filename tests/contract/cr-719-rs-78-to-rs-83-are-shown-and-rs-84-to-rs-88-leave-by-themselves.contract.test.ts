@@ -46,7 +46,7 @@ describe(`NOTICE_DISPLAY_OF_REASON -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
 
 /** @purity pure */
 function standing(session: ScreenSession): readonly string[] {
-  const shown = session.notices.noticeDisplayState
+  const shown = session.notices.currentNoticeDisplayState
   return shown.kind === 'shown' ? shown.standing.map((one) => one.reason) : []
 }
 

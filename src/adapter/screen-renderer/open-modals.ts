@@ -438,7 +438,7 @@ function openChooserWord(part: string, language: DisplayLanguage): string {
 // Why: read off the state that raised the chooser, so the rows keep what was read while it stands.
 /** @purity pure */
 function incomingFileOf(session: ScreenSession): OpenChooser['incomingFile'] {
-  const state = session.fileFlow.fileOperationState
+  const state = session.fileFlow.currentFileOperationState
   if (state.kind !== 'awaitingOpenChoice') return null
   const read = state.incomingFile
   return { fileName: read.fileName, byteLength: read.byteLength, documentTitle: read.documentTitle ?? UNTITLED_DOCUMENT_TITLE }
@@ -464,7 +464,7 @@ function openChooserOf(session: ScreenSession, heading: string, commands: readon
 // Why: the session names a surface by its U row; the drawing names it by the glossary word of that row.
 /** @purity pure */
 function openSurfaceNameOf(session: ScreenSession): string | null {
-  const open = session.screen.openSurfaceState
+  const open = session.screen.currentOpenSurfaceState
   if (open.kind === 'closed') return null
   return SURFACE_OF_ROW.get(open.surfaceName) ?? null
 }
@@ -476,7 +476,7 @@ export function helpModalFromSession(
   area: HelpWindowArea,
   buildVersionUtc: string | null = null,
 ): HelpModal | null {
-  const help = session.screen.helpDisplayState
+  const help = session.screen.currentHelpDisplayState
   if (help.kind === 'hidden') return null
   const helpLanguage = session.screen.helpLanguage ?? displayLanguageOf(session)
   const windowState = help.child.kind

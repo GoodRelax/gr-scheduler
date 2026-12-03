@@ -84,7 +84,7 @@ describe('collectPress: the press a pointer-down hands to the gesture (CS-2, tab
   })
 
   it('PTD-5: a press with nothing hit while the parent task arm is held takes PTD-5 (AR-7)', () => {
-    const armed = sessionWith({ armModeState: { kind: 'armed', child: { kind: 'parentTaskArmed' } } })
+    const armed = sessionWith({ currentArmModeState: { kind: 'armed', child: { kind: 'parentTaskArmed' } } })
     const press = collectPress(readingsOf(armed), pressAt(EMPTY_LANE.x, EMPTY_LANE.y), FRAME, null)
     expect(press.pressRow).toBe('PTD-5')
   })
@@ -101,7 +101,7 @@ describe('collectPress: the press a pointer-down hands to the gesture (CS-2, tab
   })
 
   it('PTD-2: while the Dual Cursor mode is on, a press on a bar takes PTD-2 ahead of the hit', () => {
-    const dual = sessionWith({ dualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } })
+    const dual = sessionWith({ currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } })
     const press = collectPress(readingsOf(dual), pressAt(BAR.x, BAR.y), FRAME, null)
     expect(press.pressRow).toBe('PTD-2')
   })
@@ -122,7 +122,7 @@ describe('collectPress: the press a pointer-down hands to the gesture (CS-2, tab
     let session = sessionWith()
     const readings: Readings = { readSession: () => session }
     expect(collectPress(readings, pressAt(BAR.x, BAR.y), FRAME, null).pressRow).toBe('PTD-3')
-    session = sessionWith({ dualCursorModeState: { kind: 'on', child: { kind: 'placingCursorB' } } })
+    session = sessionWith({ currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorB' } } })
     expect(collectPress(readings, pressAt(BAR.x, BAR.y), FRAME, null).pressRow).toBe('PTD-2')
   })
 })

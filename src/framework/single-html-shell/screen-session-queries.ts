@@ -42,20 +42,20 @@ type PanelShowing = 'selection' | 'documentSettings' | null
 
 /** @purity pure */
 export function openSurfaceNameIn(session: ScreenSession): string | null {
-  const open = session.screen.openSurfaceState
+  const open = session.screen.currentOpenSurfaceState
   return open.kind === 'open' ? open.surfaceName : null
 }
 
 /** @purity pure */
 export function dualCursorFollowingIn(session: ScreenSession): DualCursorSide | null {
-  const mode = session.screen.dualCursorModeState
+  const mode = session.screen.currentDualCursorModeState
   if (mode.kind === 'off') return null
   return mode.child.kind === 'placingCursorA' ? 'cursorA' : 'cursorB'
 }
 
 /** @purity pure */
 export function panelShowingIn(session: ScreenSession): PanelShowing {
-  const content = session.screen.propertiesPanelContentState.kind
+  const content = session.screen.currentPropertiesPanelContentState.kind
   if (content === 'hidden') return null
   return content === 'selectionDisplayed' ? 'selection' : 'documentSettings'
 }
@@ -63,13 +63,13 @@ export function panelShowingIn(session: ScreenSession): PanelShowing {
 // Spec: NT-3, T-286
 /** @purity pure */
 export function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] {
-  const onScreen = session.notices.noticeDisplayState
+  const onScreen = session.notices.currentNoticeDisplayState
   return onScreen.kind === 'shown' ? onScreen.standing : []
 }
 
 /** @purity pure */
 export function isDeliveringNoticesIn(session: ScreenSession): boolean {
-  return session.notices.changeDeliveryState.kind === 'delivering'
+  return session.notices.currentChangeDeliveryState.kind === 'delivering'
 }
 
 /** @purity pure */
@@ -91,19 +91,19 @@ export function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[]
 // Spec: EL-16, EL-19, FR-098
 /** @purity pure */
 export function landedLinkIn(session: ScreenSession): Parameters<typeof pointerWalkOf>[2] {
-  const mark = session.screen.landingMarkDisplayState
+  const mark = session.screen.currentLandingMarkDisplayState
   return mark.kind === 'shown' ? mark.landedLink : null
 }
 
 // Spec: AG-9, WS-2, T-289
 /** @purity pure */
 export function isChangingDocumentIn(session: ScreenSession): boolean {
-  return session.gesture.pointerPressState.kind === 'changingDocument'
+  return session.gesture.currentPointerPressState.kind === 'changingDocument'
 }
 
 /** @purity pure */
 export function isAgentApiEnabledIn(session: ScreenSession): boolean {
-  return session.agentApi.agentApiEnablingState.kind === 'enabled'
+  return session.agentApi.currentAgentApiEnablingState.kind === 'enabled'
 }
 
 // Why: one empty selection for nothingSelected: the shell compares selections by identity.
@@ -111,13 +111,13 @@ export const NO_OBJECTS_SELECTED: Selection = emptySelection()
 
 /** @purity pure */
 export function selectedObjectsIn(session: ScreenSession): Selection {
-  const state = session.selection.selectionState
+  const state = session.selection.currentSelectionState
   return state.kind === 'objectsSelected' ? state.selectedObjects : NO_OBJECTS_SELECTED
 }
 
 /** @purity pure */
 export function isQuestionAskedIn(session: ScreenSession): boolean {
-  return session.fileFlow.confirmationState.kind === 'questionAsked'
+  return session.fileFlow.currentConfirmationState.kind === 'questionAsked'
 }
 
 // Spec: IMPS-1877, T-280
@@ -128,18 +128,18 @@ export function isAnySurfaceStanding(session: ScreenSession): boolean {
 
 /** @purity pure */
 export function questionIn(session: ScreenSession): FileFlowQuestion | null {
-  const confirmation = session.fileFlow.confirmationState
+  const confirmation = session.fileFlow.currentConfirmationState
   return confirmation.kind === 'questionAsked' ? confirmation.question : null
 }
 
 /** @purity pure */
 export function fileOperationKindIn(session: ScreenSession): FileOperationState['kind'] {
-  return session.fileFlow.fileOperationState.kind
+  return session.fileFlow.currentFileOperationState.kind
 }
 
 /** @purity pure */
 export function mergeReviewIn(session: ScreenSession): Pick<ScreenViewReadingsTaken, 'mergeCandidates' | 'unreadColumns'> {
-  const operation = session.fileFlow.fileOperationState
+  const operation = session.fileFlow.currentFileOperationState
   if (operation.kind !== 'awaitingMergeMapping') return { mergeCandidates: [], unreadColumns: [] }
   return { mergeCandidates: operation.mergeCandidates, unreadColumns: operation.unreadColumns }
 }
@@ -151,16 +151,16 @@ export function isFlowSurface(surfaceName: string): surfaceName is FileFlowSurfa
 
 /** @purity pure */
 export function fieldFocusWantedIn(session: ScreenSession): string | null {
-  const edit = session.fieldEntry.fieldEditState
+  const edit = session.fieldEntry.currentFieldEditState
   return edit.kind === 'fieldFocusWanted' ? edit.fieldRow : null
 }
 
 /** @purity pure */
 export function isEditingFieldIn(session: ScreenSession): boolean {
-  return session.fieldEntry.fieldEditState.kind === 'editingField'
+  return session.fieldEntry.currentFieldEditState.kind === 'editingField'
 }
 
 /** @purity pure */
 export function isRecordingInteractionsIn(session: ScreenSession): boolean {
-  return session.interactionRecord.interactionRecordingState.kind === 'recordingInteractions'
+  return session.interactionRecord.currentInteractionRecordingState.kind === 'recordingInteractions'
 }

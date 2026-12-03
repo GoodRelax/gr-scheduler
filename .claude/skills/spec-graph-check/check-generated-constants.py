@@ -73,8 +73,10 @@ BLOCK = re.compile(
 GENERATED_CONST = re.compile(r'^(export )?const ([A-Za-z_][A-Za-z0-9_]*)', re.M)
 
 # One line of the list: the name at the left margin, then its description.
-# The longest name is followed by a single space, so one is enough.
-LISTED = re.compile(r'^([A-Z][A-Z0-9_]*) +\S', re.M)
+# The longest name is followed by a single space, so one is enough. A state
+# machine's definition keeps the manuscript's own camelCase name (rule 07 R4:
+# the JSON `name` is the code definition's name, DFC-3742), so it is read too.
+LISTED = re.compile(r'^([A-Z][A-Z0-9_]*|[a-z][A-Za-z0-9]*StateMachine) +\S', re.M)
 
 SPEC = r'[\'"]([^\'"]+)[\'"]'
 NAMED_IMPORT = re.compile(

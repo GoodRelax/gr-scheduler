@@ -189,6 +189,36 @@ NOT_STORED_RULER_WEEKDAY_SIZES       目盛の曜日の段の文字の大きさ�
 NOT_STORED_WATERMARK_NAME            透かしに出す名前の既定値（表 T-206 の `S-99a`）
 NOT_STORED_TYPEFACES                 画面と書き出す絵のすべての字の書体の並び（表 T-206 の `S-246`）
 NOT_STORED_NAME_LABEL_WEIGHT         タスクとマイルストーンの名称ラベルの字の太さ（表 T-206 の `S-245`）
+agentApiEnablingStateMachine         ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-296。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+armModeStateMachine                  ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+baseTimeZoneDraftStateMachine        ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+calendarDraftStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+changeDeliveryStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-286。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+confirmationStateMachine             ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-290。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+createdTaskNamingStateMachine        ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-292。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+dropCueDisplayStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+dualCursorModeStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+fieldEditStateMachine                ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-292。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+fileOperationStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-290。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+fullScreenModeStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+helpDisplayStateMachine              ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+interactionRecordingStateMachine     ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-295。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+landingMarkDisplayStateMachine       ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+milestoneListDisplayStateMachine     ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+noticeDisplayStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-286。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+openSurfaceStateMachine              ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+paletteDisplayStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+pointerPressStateMachine             ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-289。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+propertiesPanelContentStateMachine   ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+scaleMessageDisplayStateMachine      ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+searchPanelDisplayStateMachine       ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+selectionStateMachine                ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-293。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+taskGroupGrabStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-289。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+timeShiftDraftStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+tooltipDisplayStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+unsavedEditsStateMachine             ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-290。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+watermarkDisplayStateMachine         ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+wholeScheduleShiftDraftStateMachine  ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 ```
 
 ⭐ **この一覧は機械が見ている** —— `.claude/skills/spec-graph-check/check-generated-constants.py` が検査 30 として走り、**木の生成された `const` と本一覧が同じ集合を名指しているか**を数える。⛔ **足し忘れれば `check.sh` が落ちる。**⭐ **わざと 1 行消して落ちることを確かめてある**（`NOT_STORED_ICON_SIZES` を抜くと `FAIL` と、木と一覧の本数の食い違いを告げる）。⚠️ **数え方は生成器を走らせない** —— `// <generated -- do not edit by hand>` 〜 `// </generated>` の中だけを読むので、**生成物が古くても答えは変わらない。**

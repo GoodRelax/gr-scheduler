@@ -306,7 +306,7 @@ const sessionShowing = (selection: Selection, taskGroupIds: readonly string[]): 
   ...emptyScreenSession,
   screen: {
     ...emptyScreenSession.screen,
-    propertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } },
+    currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } },
   },
 }) as ScreenSession
 

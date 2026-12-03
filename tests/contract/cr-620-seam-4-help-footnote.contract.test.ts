@@ -115,11 +115,11 @@ const helpShown = (screenLanguage: DisplayLanguage, helpLanguage: DisplayLanguag
     ...emptyScreenSession.screen,
     screenLanguage,
     helpLanguage,
-    propertiesPanelContentState: {
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },
-    helpDisplayState: { kind: 'shown', child: { kind: 'normal' } },
+    currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } },
   },
 })
 

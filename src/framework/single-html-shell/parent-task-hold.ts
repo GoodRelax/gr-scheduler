@@ -97,7 +97,7 @@ export function choiceStepOf(mixed: Selection, input: HumanInput, answer: string
 
 /** @purity pure */
 function isParentTaskArmed(session: ScreenSession): boolean {
-  return armedOf(session.screen.armModeState)?.kind === 'parentTaskArmed'
+  return armedOf(session.screen.currentArmModeState)?.kind === 'parentTaskArmed'
 }
 
 // Spec: FR-135, S-484, AR-7, IMPS-1406
@@ -127,7 +127,7 @@ function parentTaskViewOf() {
         return null
       }
       if (held?.of !== schedule) held = { of: schedule, resolutions: parentTaskResolutionsOf({ scheduleData: schedule }) }
-      const state = session.selection.selectionState
+      const state = session.selection.currentSelectionState
       const chosen = state.kind === 'objectsSelected' ? state.selectedObjects : NOTHING_PICKED
       // Why: a pointer moved from a task onto one of its arrows still points at that family, or no arrow could be pressed.
       const isOnArrow = under?.item.kind === 'parentTaskLink'

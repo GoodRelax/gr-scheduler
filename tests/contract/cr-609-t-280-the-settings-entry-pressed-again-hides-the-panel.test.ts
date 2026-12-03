@@ -152,12 +152,12 @@ function sessionWith(panelState: string, isSomethingSelected: boolean): ScreenSe
   const selection = isSomethingSelected
     ? {
         ...emptyScreenSession.selection,
-        selectionState: { kind: 'objectsSelected', selectedObjects: { items: [TASK_1], isOrdered: false } },
+        currentSelectionState: { kind: 'objectsSelected', selectedObjects: { items: [TASK_1], isOrdered: false } },
       }
     : emptyScreenSession.selection
   return {
     ...emptyScreenSession,
-    screen: { ...emptyScreenSession.screen, propertiesPanelContentState: panelValue(panelState) },
+    screen: { ...emptyScreenSession.screen, currentPropertiesPanelContentState: panelValue(panelState) },
     selection,
   } as unknown as ScreenSession
 }
@@ -165,7 +165,7 @@ function sessionWith(panelState: string, isSomethingSelected: boolean): ScreenSe
 const PRESS = { type: EVENT } as unknown as SessionEvent
 
 function panelOf(session: ScreenSession): Loose {
-  return (session.screen as unknown as Loose)['propertiesPanelContentState'] as Loose
+  return (session.screen as unknown as Loose)['currentPropertiesPanelContentState'] as Loose
 }
 
 function press(session: ScreenSession): ScreenSession {
@@ -195,7 +195,7 @@ describe('CR-609 -- each cell of the settingsEntryPressed row, against advanceSc
     )
     const screenBefore = before.screen as unknown as Loose
     const screenAfter = after.screen as unknown as Loose
-    for (const key of Object.keys(screenBefore).filter((one) => one !== 'propertiesPanelContentState')) {
+    for (const key of Object.keys(screenBefore).filter((one) => one !== 'currentPropertiesPanelContentState')) {
       expect(screenAfter[key], `no other cell of table T-280 takes ${EVENT}: ${key} is kept`).toBe(screenBefore[key])
     }
   })

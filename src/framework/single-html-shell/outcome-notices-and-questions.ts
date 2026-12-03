@@ -187,7 +187,7 @@ export function changeQuestionRaisedBy(
 // Why: asked even with no unsaved edits; the document is named only when it has some.
 /** @purity pure */
 export function grsResetEntryPressedOf(document: Document, session: ScreenSession): SessionEvent {
-  const isUnsaved = session.fileFlow.unsavedEditsState.kind === 'editsUnsaved'
+  const isUnsaved = session.fileFlow.currentUnsavedEditsState.kind === 'editsUnsaved'
   const items = isUnsaved ? discardQuestionOf(document).items : []
   return { type: 'grsResetEntryPressed', question: { manner: CONFIRMATION_MANNER, question: GRS_RESET_QUESTION, items } }
 }

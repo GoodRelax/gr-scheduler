@@ -70,7 +70,7 @@ const TOOLTIP_MACHINE: Machine | undefined = (
 
 const sessionWith = (kind: 'allowed' | 'dismissed'): ScreenSession => ({
   ...emptyScreenSession,
-  screen: { ...emptyScreenSession.screen, screenLanguage: 'ja', helpLanguage: 'ja', tooltipDisplayState: { kind } },
+  screen: { ...emptyScreenSession.screen, screenLanguage: 'ja', helpLanguage: 'ja', currentTooltipDisplayState: { kind } },
 })
 
 describe('CR-576 -- the manuscript these cases are driven by', () => {
@@ -253,13 +253,13 @@ describe('CR-576 claim 5 (contract) -- a dismissed hint comes back only on scree
 
   it('the step: hintTargetChanged takes dismissed to allowed', () => {
     const after = advanceScreenSession(sessionWith('dismissed'), { type: 'hintTargetChanged' } as SessionEvent)
-    expect(after.state.screen.tooltipDisplayState).toEqual({ kind: 'allowed' })
+    expect(after.state.screen.currentTooltipDisplayState).toEqual({ kind: 'allowed' })
   })
 
   it(`the step: hintTargetChanged leaves allowed as it is -- ${MACHINE_UNLISTED}`, () => {
     const before = sessionWith('allowed')
     const after = advanceScreenSession(before, { type: 'hintTargetChanged' } as SessionEvent)
-    expect(after.state.screen.tooltipDisplayState).toBe(before.screen.tooltipDisplayState)
+    expect(after.state.screen.currentTooltipDisplayState).toBe(before.screen.currentTooltipDisplayState)
   })
 
   it('the query: while dismissed, a pointer still on the same icon past any wait raises no icon hint', async () => {

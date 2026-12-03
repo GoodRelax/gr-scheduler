@@ -55,23 +55,23 @@ interface Standing {
 const sessionOf = (on: Standing): ScreenSession => {
   const empty = emptyScreenSession as unknown as Loose & { screen: Loose; selection: Loose; fileFlow: Loose; fieldEntry: Loose }
   const screen: Loose = { ...empty.screen }
-  if (on.surface === true) screen['openSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
+  if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
   if (on.language !== undefined) screen['screenLanguage'] = on.language
   if (on.panelTaskGroups !== undefined) {
-    screen['propertiesPanelContentState'] = { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: on.panelTaskGroups } }
+    screen['currentPropertiesPanelContentState'] = { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: on.panelTaskGroups } }
   }
   const selection = {
     ...empty.selection,
-    ...(on.selection === true ? { selectionState: { kind: 'objectsSelected', selectedObjects: SELECTED } } : {}),
+    ...(on.selection === true ? { currentSelectionState: { kind: 'objectsSelected', selectedObjects: SELECTED } } : {}),
     chosenTaskGroups: on.chosenTaskGroups ?? [],
     chosenResources: on.chosenResources ?? [],
   }
   const fileFlow = on.question === true
-    ? { ...empty.fileFlow, confirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
+    ? { ...empty.fileFlow, currentConfirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
     : empty.fileFlow
   const fieldEntry: Loose = { ...empty.fieldEntry }
-  if (on.createdNameEnded === true) fieldEntry['createdTaskNamingState'] = { kind: 'createdNameEnded' }
-  if (on.editingField === true) fieldEntry['fieldEditState'] = { kind: 'editingField', fieldRow: 'PR-1' }
+  if (on.createdNameEnded === true) fieldEntry['currentCreatedTaskNamingState'] = { kind: 'createdNameEnded' }
+  if (on.editingField === true) fieldEntry['currentFieldEditState'] = { kind: 'editingField', fieldRow: 'PR-1' }
   return { ...empty, screen, selection, fileFlow, fieldEntry } as unknown as ScreenSession
 }
 

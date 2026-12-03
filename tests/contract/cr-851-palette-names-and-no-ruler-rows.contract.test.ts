@@ -50,7 +50,7 @@ const svgOf = (document: Document, theme: Theme): string => {
   return svgFromSchedule(schedule, settings, layout as never, geometry as never, regions as never, selection, 'screen', {
     themePreference: theme,
     guideCursorMode: 'none',
-    landingMarkDisplayState: { kind: 'hidden' },
+    currentLandingMarkDisplayState: { kind: 'hidden' },
   } as unknown as ViewerArgument)
 }
 

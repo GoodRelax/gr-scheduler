@@ -98,8 +98,8 @@ describe(`IN-4 "${IN_4_BOTH_SELECTIONS}" -- the rung stands`, () => {
 
 describe(`IN-4 "${IN_4_BOTH_SELECTIONS}" -- the rung clears both`, () => {
   it('objects and task groups chosen together: one Esc on the 選択 rung clears the objects and the task groups', () => {
-    const after = selectionRegionOf(escapeOn(sessionWith({ selectionState: { kind: 'objectsSelected', selectedObjects: OBJECTS }, chosenTaskGroups: ROW_IDS })))
-    expect((after['selectionState'] as Loose)['kind'], IN_4_BOTH_SELECTIONS).toBe('nothingSelected')
+    const after = selectionRegionOf(escapeOn(sessionWith({ currentSelectionState: { kind: 'objectsSelected', selectedObjects: OBJECTS }, chosenTaskGroups: ROW_IDS })))
+    expect((after['currentSelectionState'] as Loose)['kind'], IN_4_BOTH_SELECTIONS).toBe('nothingSelected')
     expect(after['chosenTaskGroups'], IN_4_BOTH_SELECTIONS).toEqual([])
   })
 

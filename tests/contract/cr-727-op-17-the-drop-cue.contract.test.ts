@@ -95,20 +95,20 @@ describe('CR-727 the manuscript these cases are driven by', () => {
 // Spec: FR-087, OP-17, T-280
 describe(`FR-087 OP-17 -- ${OP_17_SHOW.slice(-60)}`, () => {
   it('starts hidden (T-280: hidden is the initial state)', () => {
-    expect(emptyScreenSession.screen.dropCueDisplayState.kind).toBe('hidden')
+    expect(emptyScreenSession.screen.currentDropCueDisplayState.kind).toBe('hidden')
   })
 
   it('a file drag entering the window while an open would be accepted shows the cue', () => {
     const next = step(emptyScreenSession, entered(true))
-    expect(next.state.screen.dropCueDisplayState.kind).toBe('shown')
+    expect(next.state.screen.currentDropCueDisplayState.kind).toBe('shown')
   })
 
   it(`${OP_17_SAME_UI} -- a second fileDragEntered while shown keeps it shown, same reference`, () => {
     const shown = shownSession()
     for (const accepted of [true, false]) {
       const next = step(shown, entered(accepted))
-      expect(next.state.screen.dropCueDisplayState.kind).toBe('shown')
-      expect(next.state.screen.dropCueDisplayState).toBe(shown.screen.dropCueDisplayState)
+      expect(next.state.screen.currentDropCueDisplayState.kind).toBe('shown')
+      expect(next.state.screen.currentDropCueDisplayState).toBe(shown.screen.currentDropCueDisplayState)
     }
   })
 })
@@ -117,8 +117,8 @@ describe(`FR-087 OP-17 -- ${OP_17_SHOW.slice(-60)}`, () => {
 describe(`FR-087 OP-17 -- ${OP_17_REFUSED.slice(-60)}`, () => {
   it('fileDragEntered with isOpenAccepted false leaves the cue hidden, same reference', () => {
     const next = step(emptyScreenSession, entered(false))
-    expect(next.state.screen.dropCueDisplayState.kind).toBe('hidden')
-    expect(next.state.screen.dropCueDisplayState).toBe(emptyScreenSession.screen.dropCueDisplayState)
+    expect(next.state.screen.currentDropCueDisplayState.kind).toBe('hidden')
+    expect(next.state.screen.currentDropCueDisplayState).toBe(emptyScreenSession.screen.currentDropCueDisplayState)
     expect(next.effects).toEqual([])
   })
 
@@ -131,13 +131,13 @@ describe(`FR-087 OP-17 -- ${OP_17_REFUSED.slice(-60)}`, () => {
 describe(`FR-087 OP-17 -- ${OP_17_HIDE.slice(-60)}`, () => {
   it('fileDragLeft (out of the window, or dropped) hides a shown cue', () => {
     const next = step(shownSession(), LEFT)
-    expect(next.state.screen.dropCueDisplayState.kind).toBe('hidden')
+    expect(next.state.screen.currentDropCueDisplayState.kind).toBe('hidden')
     expect(viewOf(next.state).dropCue).toBeUndefined()
   })
 
   it('fileDragLeft while hidden changes nothing (same reference)', () => {
     const next = step(emptyScreenSession, LEFT)
-    expect(next.state.screen.dropCueDisplayState).toBe(emptyScreenSession.screen.dropCueDisplayState)
+    expect(next.state.screen.currentDropCueDisplayState).toBe(emptyScreenSession.screen.currentDropCueDisplayState)
     expect(next.effects).toEqual([])
   })
 })
@@ -151,15 +151,15 @@ describe(`FR-087 OP-17 -- ${OP_17_NOT_SAVED.slice(-60)}`, () => {
     expect(run().effects).toEqual([])
   })
 
-  it('only the screen value dropCueDisplayState moves; every other region of the session is the same reference', () => {
+  it('only the screen value currentDropCueDisplayState moves; every other region of the session is the same reference', () => {
     const before = emptyScreenSession
     const after = step(before, entered(true)).state
     for (const key of Object.keys(before) as (keyof ScreenSession)[]) {
       if (key === 'screen') continue
       expect(after[key], String(key)).toBe(before[key])
     }
-    const { dropCueDisplayState: _a, ...screenAfter } = after.screen
-    const { dropCueDisplayState: _b, ...screenBefore } = before.screen
+    const { currentDropCueDisplayState: _a, ...screenAfter } = after.screen
+    const { currentDropCueDisplayState: _b, ...screenBefore } = before.screen
     expect(screenAfter).toEqual(screenBefore)
   })
 })

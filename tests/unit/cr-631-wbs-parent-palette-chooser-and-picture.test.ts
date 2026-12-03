@@ -107,11 +107,11 @@ const sessionWith = (selection: Selection | null, armed = false, language: 'ja' 
     screenLanguage: language,
     helpLanguage: language,
     // Why: wave 2 of CR-767 (JDG-2364) holds every arm as a child of the composite `armed`.
-    armModeState: armed ? { kind: 'armed', child: { kind: 'parentTaskArmed' } } : { kind: 'notArmed' },
+    currentArmModeState: armed ? { kind: 'armed', child: { kind: 'parentTaskArmed' } } : { kind: 'notArmed' },
   } as unknown as ScreenSession['screen'],
   selection: {
     ...emptyScreenSession.selection,
-    selectionState: selection === null ? emptyScreenSession.selection.selectionState : { kind: 'objectsSelected', selectedObjects: selection },
+    currentSelectionState: selection === null ? emptyScreenSession.selection.currentSelectionState : { kind: 'objectsSelected', selectedObjects: selection },
   } as unknown as ScreenSession['selection'],
 })
 

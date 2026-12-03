@@ -63,7 +63,7 @@ export interface SelectionValues {
   readonly chosenTaskGroups: SelectionValuesStateCarried['chosenTaskGroups']
   readonly chosenResources: SelectionValuesStateCarried['chosenResources']
   readonly copiedForPaste: SelectionValuesStateCarried['copiedForPaste']
-  readonly selectionState: SelectionState
+  readonly currentSelectionState: SelectionState
 }
 
 export type SelectionValuesAxes = Omit<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>
@@ -89,8 +89,12 @@ export type SelectionValuesGuardName =
   | 'hasRemainingObjects'
   | 'isRungSelection'
 
+const selectionStateMachine: { readonly initial: SelectionState } = {
+  initial: { kind: 'nothingSelected' },
+}
+
 const SELECTION_VALUES_INITIAL_AXES: SelectionValuesAxes = {
-  selectionState: { kind: 'nothingSelected' },
+  currentSelectionState: selectionStateMachine.initial,
 }
 
 const SELECTION_VALUES_GUARDS = {
@@ -107,7 +111,7 @@ type SelectionStep = Step<SelectionValues, SelectionValuesEffect>
 
 type EventOf<T extends SelectionValuesEvent['type']> = Extract<SelectionValuesEvent, { readonly type: T }>
 
-const NOTHING_SELECTED = SELECTION_VALUES_INITIAL_AXES.selectionState
+const NOTHING_SELECTED = SELECTION_VALUES_INITIAL_AXES.currentSelectionState
 
 const NO_CHOSEN_TASK_GROUPS: readonly string[] = []
 
@@ -153,18 +157,18 @@ function isSameCopy(a: SelectionCopied | null, b: SelectionCopied): boolean {
 // Why: rewriting a carried value with the one it already holds changes nothing (SF-3, SD-3).
 /** @purity pure */
 function selected(values: SelectionValues, objects: Selection): SelectionStep {
-  const current = values.selectionState
+  const current = values.currentSelectionState
   if (current.kind === 'objectsSelected' && isSameSelection(current.selectedObjects, objects)) {
     return unchanged(values)
   }
-  const selectionState: SelectionState = { kind: 'objectsSelected', selectedObjects: objects }
-  return { state: { ...values, selectionState }, effects: NO_EFFECTS }
+  const currentSelectionState: SelectionState = { kind: 'objectsSelected', selectedObjects: objects }
+  return { state: { ...values, currentSelectionState }, effects: NO_EFFECTS }
 }
 
 /** @purity pure */
 function deselected(values: SelectionValues): SelectionStep {
-  if (values.selectionState.kind === 'nothingSelected') return unchanged(values)
-  return { state: { ...values, selectionState: NOTHING_SELECTED }, effects: NO_EFFECTS }
+  if (values.currentSelectionState.kind === 'nothingSelected') return unchanged(values)
+  return { state: { ...values, currentSelectionState: NOTHING_SELECTED }, effects: NO_EFFECTS }
 }
 
 // Why: an empty pick clears; with nothing selected it changes nothing (the fall-through of T-293).
@@ -183,7 +187,7 @@ function withTaskGroupsAlso(step: SelectionStep, chosenTaskGroups: readonly stri
 // Why: pruning only narrows what stands; it never selects from nothing (T-293).
 /** @purity pure */
 function objectsPruned(values: SelectionValues, event: EventOf<'selectionPruned'>): SelectionStep {
-  if (values.selectionState.kind === 'nothingSelected') return unchanged(values)
+  if (values.currentSelectionState.kind === 'nothingSelected') return unchanged(values)
   return SELECTION_VALUES_GUARDS.hasRemainingObjects(event) ? selected(values, event.remainingObjects) : deselected(values)
 }
 

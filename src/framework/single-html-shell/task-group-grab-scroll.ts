@@ -93,7 +93,7 @@ export function taskGroupGrabCarryOf(hands: FrameLoopHands) {
   /** @purity non-pure */
   function readingAt(frame: FrameValues | null, pointer: { readonly x: number; readonly y: number } | null): ScreenViewReadingsTaken['taskGroupGrabbedAt'] {
     const press = hands.readPressed()
-    const grab = hands.readSession().gesture.taskGroupGrabState
+    const grab = hands.readSession().gesture.currentTaskGroupGrabState
     const isCarrying = grab.kind === 'grabbed' && grab.child.kind === 'carrying'
     if (!isCarrying || frame === null || press === null || pointer === null) return (tickedAtMs = null)
     const context = hands.collectInputContext(frame)

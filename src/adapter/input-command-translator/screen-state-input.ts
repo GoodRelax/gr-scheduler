@@ -125,7 +125,7 @@ function surfaceEntered(surfaceName: string): ScreenValuesEvent {
 // Why: untouched, the first edit starts from the document's calendar; calendarDraftEdited carries the whole draft (T-280).
 /** @purity pure */
 function heldCalendarDraftOf(context: InputContext): CalendarDraft {
-  const held = context.screen.calendarDraftState
+  const held = context.screen.currentCalendarDraftState
   return held.kind === 'drafted' ? held.calendarDraft : calendarDraftOf(context.document.scheduleData)
 }
 

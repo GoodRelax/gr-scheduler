@@ -11,7 +11,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import { branchHolds } from './guard-language'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
@@ -51,7 +51,7 @@ const SELECTION_MACHINE = SELECTION.machines[0] as RawMachine
 
 // Spec: T-293
 function fieldOf(machineName: string): string {
-  return machineName.replace(/Machine$/, '')
+  return currentStateFieldOf(machineName)
 }
 
 function branchesOf(cell: RawCell | undefined): readonly RawBranch[] {
@@ -152,7 +152,7 @@ function crossedSessions(): { name: string; session: ScreenSession }[] {
     (SELECTION_VALUES[s.key] ?? []).flatMap((carried) =>
       ROOT_VALUES.map((root, i) => ({
         name: `${s.key}${describeCarried(carried)} & root${i}`,
-        session: withSelection({ ...root, selectionState: { kind: s.key, ...carried } }),
+        session: withSelection({ ...root, currentSelectionState: { kind: s.key, ...carried } }),
       })),
     ),
   )
@@ -235,7 +235,7 @@ function expectSelectionStep(session: ScreenSession, event: Loose): void {
   }
 
   if (!machineChanges) {
-    expect(after[field], 'no written cell: selectionState is kept').toBe(now)
+    expect(after[field], 'no written cell: currentSelectionState is kept').toBe(now)
   } else {
     const value = after[field] as Loose
     expect(kindOf(value), `selection lands on ${String(branch?.to)}`).toBe(branch?.to)
@@ -248,7 +248,7 @@ function expectSelectionStep(session: ScreenSession, event: Loose): void {
 }
 
 describe('T-293 initial kinds: emptyScreenSession holds nothing selected and empty root values', () => {
-  it('selectionState starts in its initial state', () => {
+  it('currentSelectionState starts in its initial state', () => {
     expect(kindOf(selectionOf(emptyScreenSession)[fieldOf(SELECTION_MACHINE.name)])).toBe(
       SELECTION_MACHINE.states.find((s) => s.initial)?.key,
     )
@@ -308,7 +308,7 @@ const SAMPLE: Record<string, unknown> = {
 
 describe('SS-5: every event of the other regions leaves the selection region at the same reference', () => {
   const busy = withSelection({
-    selectionState: { kind: 'objectsSelected', selectedObjects: PICKED },
+    currentSelectionState: { kind: 'objectsSelected', selectedObjects: PICKED },
     chosenTaskGroups: TASK_GROUPS,
     chosenResources: RESOURCES,
     copiedForPaste: COPIED,
@@ -352,7 +352,7 @@ describe('JDG-289: the selection is orthogonal to armModeStateMachine (6 x 2)', 
   const combos = ARM_VALUES.flatMap((arm) =>
     SELECTION_MACHINE.states.map((s) => ({
       name: `${armKindOf(arm)} & ${s.key}`,
-      session: withSelection({ selectionState: { kind: s.key, ...(SELECTION_VALUES[s.key]?.[0] ?? {}) } }, { armModeState: arm }),
+      session: withSelection({ currentSelectionState: { kind: s.key, ...(SELECTION_VALUES[s.key]?.[0] ?? {}) } }, { currentArmModeState: arm }),
     })),
   )
   const armEvents = [...ARM_VALUES.slice(1).map((a) => armEvent(armKindOf(a))), { type: 'escapePressed', rung: 'armed' }]
@@ -367,7 +367,7 @@ describe('JDG-289: the selection is orthogonal to armModeStateMachine (6 x 2)', 
   it.each(combos.flatMap((c) => selectionEvents().map((e) => [`${c.name} x ${String(e['type'])}${describeCarried(e)}`, c.session, e] as const)))(
     'a selection event leaves the arm: %s',
     (_, session, event) => {
-      expect(screenOf(step(session, event).state)['armModeState']).toBe(screenOf(session)['armModeState'])
+      expect(screenOf(step(session, event).state)['currentArmModeState']).toBe(screenOf(session)['currentArmModeState'])
     },
   )
 })
@@ -375,12 +375,12 @@ describe('JDG-289: the selection is orthogonal to armModeStateMachine (6 x 2)', 
 describe('IN-4: with an arm and a selection both held, Esc clears the arm first and the selection second', () => {
   const both = ARM_VALUES.slice(1).map((arm) => [
     armKindOf(arm),
-    withSelection({ selectionState: { kind: 'objectsSelected', selectedObjects: PICKED } }, { armModeState: arm }),
+    withSelection({ currentSelectionState: { kind: 'objectsSelected', selectedObjects: PICKED } }, { currentArmModeState: arm }),
   ] as const)
 
   it.each(both)('%s & objectsSelected: the armed rung clears the arm and keeps the selection', (_, session) => {
     const first = step(session, { type: 'escapePressed', rung: 'armed' })
-    expect(kindOf(screenOf(first.state)['armModeState'])).toBe('notArmed')
+    expect(kindOf(screenOf(first.state)['currentArmModeState'])).toBe('notArmed')
     expect(selectionOf(first.state)).toBe(selectionOf(session))
     const ignored = step(session, { type: 'selectionEscapePressed', rung: 'armed' })
     expect(ignored.state).toBe(session)
@@ -389,9 +389,9 @@ describe('IN-4: with an arm and a selection both held, Esc clears the arm first 
   it.each(both)('%s & objectsSelected: the selection rung comes next, clears the selection and keeps the arm', (_, session) => {
     const disarmed = step(session, { type: 'escapePressed', rung: 'armed' }).state
     const second = step(disarmed, { type: 'selectionEscapePressed', rung: 'selection' })
-    expect(kindOf(selectionOf(second.state)['selectionState'])).toBe('nothingSelected')
-    expect(screenOf(second.state)['armModeState']).toBe(screenOf(disarmed)['armModeState'])
+    expect(kindOf(selectionOf(second.state)['currentSelectionState'])).toBe('nothingSelected')
+    expect(screenOf(second.state)['currentArmModeState']).toBe(screenOf(disarmed)['currentArmModeState'])
     const direct = step(session, { type: 'selectionEscapePressed', rung: 'selection' })
-    expect(screenOf(direct.state)['armModeState']).toBe(screenOf(session)['armModeState'])
+    expect(screenOf(direct.state)['currentArmModeState']).toBe(screenOf(session)['currentArmModeState'])
   })
 })

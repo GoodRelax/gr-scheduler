@@ -11,7 +11,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import { branchHolds } from './guard-language'
-import { readStateMachineView } from './state-machine-manuscript'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
@@ -55,7 +55,7 @@ const OTHER_REGIONS = REGIONS.map((r) => r.region).filter((name) => name !== ENT
 
 // Spec: T-292
 function fieldOf(machineName: string): string {
-  return machineName.replace(/Machine$/, '')
+  return currentStateFieldOf(machineName)
 }
 
 function branchesOf(cell: RawCell | undefined): readonly RawBranch[] {
@@ -271,8 +271,8 @@ describe('SS-5: every event of the other regions leaves the fieldEntry region at
     remainingObjects: { items: [], isOrdered: true },
   }
   const busy = withEntry({
-    createdTaskNamingState: { kind: 'namingCreatedTask', createdTaskUid: NAMED_UID },
-    fieldEditState: { kind: 'fieldFocusWanted', fieldRow: TASK_FIELD },
+    currentCreatedTaskNamingState: { kind: 'namingCreatedTask', createdTaskUid: NAMED_UID },
+    currentFieldEditState: { kind: 'fieldFocusWanted', fieldRow: TASK_FIELD },
   })
   const cases = OTHER_REGIONS.flatMap((name) =>
     regionNamed(name).events.map((ev) => {
@@ -287,14 +287,14 @@ describe('SS-5: every event of the other regions leaves the fieldEntry region at
 })
 
 describe('IN-5a / IN-5b (T-292): an edit is reported per field, and a wanted focus ends when an edit begins', () => {
-  const editing = (fieldRow: string): ScreenSession => withEntry({ fieldEditState: { kind: 'editingField', fieldRow } })
+  const editing = (fieldRow: string): ScreenSession => withEntry({ currentFieldEditState: { kind: 'editingField', fieldRow } })
 
   it('fieldFocusWanted(PR-1) x fieldEditBegan(PR-1) -> editingField(PR-1), and fieldEditEnded(PR-1) -> idle', () => {
-    const wanted = withEntry({ fieldEditState: { kind: 'fieldFocusWanted', fieldRow: TASK_FIELD } })
+    const wanted = withEntry({ currentFieldEditState: { kind: 'fieldFocusWanted', fieldRow: TASK_FIELD } })
     const began = step(wanted, { type: 'fieldEditBegan', fieldRow: TASK_FIELD }).state
-    expect(entryOf(began)['fieldEditState']).toEqual({ kind: 'editingField', fieldRow: TASK_FIELD })
+    expect(entryOf(began)['currentFieldEditState']).toEqual({ kind: 'editingField', fieldRow: TASK_FIELD })
     const ended = step(began, { type: 'fieldEditEnded', fieldRow: TASK_FIELD }).state
-    expect(kindOf(entryOf(ended)['fieldEditState'])).toBe('idle')
+    expect(kindOf(entryOf(ended)['currentFieldEditState'])).toBe('idle')
   })
 
   it('isEditedField false: fieldEditEnded on another field leaves the edit of this one', () => {
@@ -304,7 +304,7 @@ describe('IN-5a / IN-5b (T-292): an edit is reported per field, and a wanted foc
 
   it('fieldEditBegan on another field while editing switches the carried field', () => {
     const after = step(editing('U-27'), { type: 'fieldEditBegan', fieldRow: 'U-60' }).state
-    expect(entryOf(after)['fieldEditState']).toEqual({ kind: 'editingField', fieldRow: 'U-60' })
+    expect(entryOf(after)['currentFieldEditState']).toEqual({ kind: 'editingField', fieldRow: 'U-60' })
   })
 
   it('SF-3: fieldEditBegan on the field already being edited returns the same reference', () => {
@@ -315,7 +315,7 @@ describe('IN-5a / IN-5b (T-292): an edit is reported per field, and a wanted foc
   })
 
   it.each(['idle', 'editingField'])('fieldFocusWithdrawn acts only in fieldFocusWanted: %s is kept', (kind) => {
-    const session = withEntry({ fieldEditState: kind === 'idle' ? { kind } : { kind, fieldRow: 'U-27' } })
+    const session = withEntry({ currentFieldEditState: kind === 'idle' ? { kind } : { kind, fieldRow: 'U-27' } })
     expect(step(session, { type: 'fieldFocusWithdrawn' }).state).toBe(session)
   })
 })
