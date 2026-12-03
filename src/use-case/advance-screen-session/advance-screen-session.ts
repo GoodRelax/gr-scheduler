@@ -239,6 +239,7 @@ const IS_SELECTION_EVENT: { readonly [T in SelectionValuesEvent['type']]: true }
 
 const IS_INTERACTION_RECORD_EVENT: { readonly [T in InteractionRecordValuesEvent['type']]: true } = {
   interactionRecordToggled: true,
+  interactionRecordHandOutFailed: true,
 }
 
 const IS_AGENT_API_EVENT: { readonly [T in AgentApiValuesEvent['type']]: true } = {

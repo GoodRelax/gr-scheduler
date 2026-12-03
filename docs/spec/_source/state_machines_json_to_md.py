@@ -88,7 +88,11 @@ What `load()` refuses (CR-436 section 3.1 and wave A2), on top of the schema:
   - a region that holds documentData (SD-5 of table T-250, the task group tree)
     without the erd.json column it names, or whose machine's state keys are
     not that column's enum values in the same order -- the state type is the
-    column's, so the two lists may not drift apart.
+    column's, so the two lists may not drift apart;
+  - two branches of one cell whose guards can both hold (R4: the guards of one
+    state and one event never overlap; state_machine_guard_overlap.py says how
+    the guards are evaluated). Read only when nothing above was found, since it
+    evaluates every condition.
 
 Run with PYTHONIOENCODING=utf-8.
 """
@@ -100,6 +104,7 @@ import re
 import sys
 
 import state_machine_figures as figures
+import state_machine_guard_overlap as guard_overlap
 import state_machine_source as source
 from spec_md_printing import say
 
@@ -808,6 +813,9 @@ def load():
                     found.append('%s: %s is not defined in docs/spec' % (where, one))
     found.extend('xGuardLanguage: function %s is called by no condition' % name
                  for name in functions if name not in called)
+    if not found:
+        for region in regions:
+            found.extend(guard_overlap.overlapping_branches(region, Condition))
     return regions, found
 
 
@@ -1137,7 +1145,30 @@ def machine_lines(machine):
     lines += state_list(machine)
     lines.append(u'')
     lines.append(u'表に無い出来事は %s を変えない（同じ参照）。' % code(machine.name))
+    lines.append(u'')
+    crossings, cases = test_count(machine)
+    lines.append(u'試験の数の見積もり: 交点 %d（葉の状態 %d × 出来事 %d）、ガードの枝ごとに数えて %d。'
+                 % (crossings, len(machine.leaves()), len(machine.table), cases))
     return lines
+
+
+def test_count(machine):
+    """(crossings, cases) of the machine's table (R4: the test count is part of
+    the design). A crossing is one leaf state x one event of the table; a case is
+    one crossing, or one guard branch of a guarded crossing, plus its
+    fall-through when the branches leave cases open (covers_every_case)."""
+    leaves = machine.leaves()
+    crossings = cases = 0
+    for row in machine.table.values():
+        for leaf in leaves:
+            crossings += 1
+            covering = [cell for source, cell in row.items() if machine.covers(source, leaf['key'])]
+            if not covering:
+                cases += 1
+                continue
+            branches = branches_of(covering[-1])
+            cases += len(branches) + (0 if covers_every_case(branches, machine.region) else 1)
+    return crossings, cases
 
 
 # --- the document ------------------------------------------------------------
