@@ -1555,9 +1555,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EffectRunner` | file only | type | `src/framework/single-html-shell/session-effects.ts#EffectRunner` | -- | type EffectRunner<E> = (effect: E, frame: FrameValues \| null) => void |
 | `EffectRunners` | file only | type | `src/framework/single-html-shell/session-effects.ts#EffectRunners` | -- | type EffectRunners<E extends { readonly type: string }> = |
 | `effectRunnersOf` | file only | function | `src/framework/single-html-shell/session-effects.ts#effectRunnersOf` | -- | function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<SessionEffect> |
-| `runSessionEffects` | file only | function | `src/framework/single-html-shell/session-effects.ts#runSessionEffects` | -- | function runSessionEffects( effects: readonly SessionEffect[], runners: EffectRunners<SessionEffect>, frame: FrameValues \| null, ): void |
+| `runSessionEffects` | file only | function | `src/framework/single-html-shell/session-effects.ts#runSessionEffects` | -- | function runSessionEffects( effects: readonly SessionEffect[], runners: EffectRunners<SessionEffect>, frame: FrameValues \| null, queueTurn: (work: () => void... |
 | `ScreenEffectHands` | file only | interface | `src/framework/single-html-shell/session-effects.ts#ScreenEffectHands` | -- | interface ScreenEffectHands |
 | `screenEffectHandsOf` | file only | function | `src/framework/single-html-shell/session-effects.ts#screenEffectHandsOf` | -- | function screenEffectHandsOf( parts: FrameLoopParts, entry: Pick<ScreenEffectHands, EntryOwnedHandName>, ): ScreenEffectHands |
+| `sessionQueueOf` | file only | function | `src/framework/single-html-shell/session-effects.ts#sessionQueueOf` | -- | function sessionQueueOf(stepOne: SessionStepper, readHeld: () => Document) |
 | `unwiredEffect` | file only | function | `src/framework/single-html-shell/session-effects.ts#unwiredEffect` | -- | function unwiredEffect(effect: { readonly type: string }): never |
 | `answerSettledEntry` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#answerSettledEntry` | -- | function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface: string \| null, frame: FrameValues, filterColumn: string \| null, listed: readonly s... |
 | `answerSettledOnRelease` | file only | function | `src/framework/single-html-shell/shell-answers-on-entry-release.ts#answerSettledOnRelease` | -- | function answerSettledOnRelease(input: HumanInput, context: InputContext): string \| null |
@@ -2577,4 +2578,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1243 name(s) leave through a public entry (648 of them published by table T-064), 1059 more are exported by a file and not by its entry.
+Totals: 1243 name(s) leave through a public entry (648 of them published by table T-064), 1060 more are exported by a file and not by its entry.

@@ -12,9 +12,12 @@ import {
   type FileFlowWriteForm,
   type NoticeReason,
   type SessionEffect,
+  type SessionEvent,
   type VisibilityTable,
 } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
+import { writePageLog } from './page-log'
 import type { DisplayLanguage } from '../../adapter/screen-renderer/screen-renderer'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
 import { writeBrowserStored } from './browser-stored-values'
@@ -32,16 +35,94 @@ export type EffectRunners<E extends { readonly type: string }> = {
   readonly [T in E['type']]: EffectRunner<Extract<E, { readonly type: T }>>
 }
 
-// Spec: SF-6, UF-123
+// Spec: SF-11, UF-123
+// Why: these hands send events and then read what those events left (a write's change delivery, the selection a
+// created object lands, the frame a raised notice asks for); queued as a turn, each runs as an outside sender.
+const TURN_TAKING_EFFECTS: ReadonlySet<SessionEffect['type']> = new Set<SessionEffect['type']>([
+  'raiseNotice',
+  'storeScreenLanguage',
+  'askBrowserForFullScreen',
+  'readDocumentFile',
+  'writeDocumentFile',
+  'handInteractionRecordToClipboard',
+  'storeAgentApiEnabling',
+  'repeatHeldEntry',
+  'writeProgressStep',
+  'carryOutOwedAction',
+  'issueDelayFixBundle',
+  'issueBaseChangeCommand',
+  'issueCalendarCommand',
+  'letDelayDiagnosisReportScheduleFilterGo',
+  'letResourceListScheduleFilterGo',
+])
+
+/** @purity non-pure */
+function runAtOnce(work: () => void): void {
+  work()
+}
+
+// Spec: SF-6, SF-11, UF-123
 /** @purity non-pure */
 export function runSessionEffects(
   effects: readonly SessionEffect[],
   runners: EffectRunners<SessionEffect>,
   frame: FrameValues | null,
+  queueTurn: (work: () => void) => void = runAtOnce,
 ): void {
   for (const effect of effects) {
     const run = runners[effect.type] as EffectRunner<SessionEffect>
-    run(effect, frame)
+    if (TURN_TAKING_EFFECTS.has(effect.type)) queueTurn(() => run(effect, frame))
+    else run(effect, frame)
+  }
+}
+
+// Spec: SF-11
+// Why: a queue this long is effects and events feeding each other in a loop, not a burst of input.
+const MOST_QUEUED_SESSION_TURNS = 64
+
+type SessionTurn =
+  | { readonly event: SessionEvent; readonly frame: FrameValues | null; readonly held: Document }
+  | { readonly work: () => void }
+
+type SessionStepper = (event: SessionEvent, frame: FrameValues | null, held: Document) => void
+
+// Spec: SF-11, UF-48
+// Why: run to completion; a queued work runs at its turn as an outside sender, so its events finish their round
+// before it reads on. The frame and the held document ride as they were when sent.
+/** @purity non-pure */
+export function sessionQueueOf(stepOne: SessionStepper, readHeld: () => Document) {
+  let waiting: SessionTurn[] | null = null
+  /** @purity non-pure */
+  function queueBehind(queue: SessionTurn[], turn: SessionTurn): void {
+    if (queue.length < MOST_QUEUED_SESSION_TURNS) return void queue.push(turn)
+    const dropped = 'event' in turn ? `the event ${turn.event.type}` : 'a queued work'
+    writePageLog('error', `the session queue already holds ${String(MOST_QUEUED_SESSION_TURNS)} turns; dropped ${dropped} (SF-11)`)
+  }
+  /** @purity non-pure */
+  function dispatch(first: SessionTurn): void {
+    const queue: SessionTurn[] = [first]
+    try {
+      for (let turn = queue.shift(); turn !== undefined; turn = queue.shift()) {
+        waiting = 'event' in turn ? queue : null
+        if ('event' in turn) stepOne(turn.event, turn.frame, turn.held)
+        else turn.work()
+      }
+    } finally {
+      waiting = null
+    }
+  }
+  return {
+    /** @purity non-pure */
+    send(event: SessionEvent, frame: FrameValues | null): void {
+      const turn = { event, frame, held: readHeld() }
+      if (waiting === null) dispatch(turn)
+      else queueBehind(waiting, turn)
+    },
+    /** @purity non-pure */
+    queueTurn(work: () => void): void {
+      if (waiting === null) work()
+      else queueBehind(waiting, { work })
+    },
   }
 }
 

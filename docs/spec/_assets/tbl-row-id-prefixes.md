@@ -215,7 +215,7 @@
 | `SCN` | Scenario | ユースケーステストの Gherkin のシナリオ 1 本。<br>ユースケースの道を具体的な値で確かめる。<br>シナリオは docs/spec/08-10-test.md の 8.1（ANMS v0.36 の 6.2）に書き、ここの行は @manual のシナリオの結果である | 台帳 | `docs/development-records/test-records/manual-scenarios.md` | 3 |
 | `SD` | State-machine Definition | ステートマシンの原稿が持つものの条 | 仕様書 | `T-250` | 5 |
 | `SE` | Scale Echo | 表示の倍率を変えたときに出す、いまの倍率を示すメッセージの出し方と消え方 | 仕様書 | `T-260` | 5 |
-| `SF` | State-machine Form | ステートマシンの形の条 | 仕様書 | `T-249` | 10 |
+| `SF` | State-machine Form | ステートマシンの形の条 | 仕様書 | `T-249` | 11 |
 | `SG` | Snap Grain | 掴んで離した位置を寄せる単位（表 T-378） | 仕様書 | `T-378` | 4 |
 | `SH` | Shape | タスクの形状（`shapeKind`） | 仕様書 | `T-012` | 5 |
 | `SJ` | Search Jump | 検索の表の行を押したときの飛び方の段 | 仕様書 | `T-332` | 11 |

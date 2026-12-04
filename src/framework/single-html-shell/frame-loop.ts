@@ -94,7 +94,7 @@ import { parentTaskHoldOf } from './parent-task-hold'
 import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
 import { interactionRecorderOf, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
-import { effectRunnersOf, runSessionEffects, screenEffectHandsOf } from './session-effects'
+import { effectRunnersOf, runSessionEffects, screenEffectHandsOf, sessionQueueOf } from './session-effects'
 import { relayLinkSlotOf, type RelayLinkEvent, type RelayLinkHands } from './agent-api-relay-link'
 import { heldViewPlaceOf, type HeldViewPlace } from './view-place'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
@@ -508,13 +508,13 @@ export function frameLoop(
   const holder = documentHolderOf(first, () => parts, watermark.restamp)
   const audience = changeAudienceOf(() => parts, changeWatchers)
 
-  /** @purity non-pure */
-  function sendToSession(event: SessionEvent, frame: FrameValues | null): void {
+  // Spec: SF-11, UF-48
+  const { send: sendToSession, queueTurn } = sessionQueueOf(/** @purity non-pure */ (event, frame, held) => {
     const step = advanceScreenSession(session, event)
     session = step.state
-    savedDocument = documentAtUnsavedMarkDrop(event, session, holder.read().document, savedDocument)
-    runSessionEffects(step.effects, effectRunners, frame)
-  }
+    savedDocument = documentAtUnsavedMarkDrop(event, session, held, savedDocument)
+    runSessionEffects(step.effects, effectRunners, frame, queueTurn)
+  }, () => holder.read().document)
 
   const hands: FrameLoopHands = {
     readSession: () => session,
