@@ -98,7 +98,7 @@ function paintedField(): Wired & { readonly draw: (word: string) => void } {
   })
   const draw = (word: string): void => painter.draw(viewOf(word), true, () => new Map<string, HTMLElement>())
   draw('')
-  return { built, layer, wordFieldIn: () => wordFieldOf(layer), typedCount: () => typed, readWord: painter.readWord, draw }
+  return { built, layer, wordFieldIn: () => wordFieldOf(layer), typedCount: () => typed, readWord: painter.takeWord, draw }
 }
 
 function composeAll(wired: Wired, field: FakeElement): void {

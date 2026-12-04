@@ -96,6 +96,6 @@ export interface ScreenSurface {
   readFieldEditNotices?(): readonly FieldEditNotice[]
 
   // Trap: reading takes the change; null when the word has not changed since the last read.
-  /** @purity semi-pure-mutable */
-  readSearchWord?(): string | null
+  /** @purity non-pure */
+  takeSearchWord?(): string | null
 }

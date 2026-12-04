@@ -92,12 +92,12 @@ function windowReadersOf(read: () => WindowReaders | null) {
     readFocusedWindow: (): WindowName | null => read()?.readFocusedWindow() ?? null,
     /** @purity semi-pure-mutable */
     isFocusInPropertiesPanel: (): boolean => read()?.isFocusInPropertiesPanel() === true,
-    /** @purity semi-pure-mutable */
-    readSearchFilterChanges: (): readonly SearchFilterChange[] => read()?.readFilterChanges() ?? [],
-    /** @purity semi-pure-mutable */
-    readDelayDiagnosticsReportInput: () => read()?.readReportInput() ?? { word: null, changes: [] },
-    /** @purity semi-pure-mutable */
-    readResourceListInput: () => read()?.readResourceListInput() ?? { word: null, changes: [] },
+    /** @purity non-pure */
+    takeSearchFilterChanges: (): readonly SearchFilterChange[] => read()?.takeFilterChanges() ?? [],
+    /** @purity non-pure */
+    takeDelayDiagnosticsReportInput: () => read()?.takeReportInput() ?? { word: null, changes: [] },
+    /** @purity non-pure */
+    takeResourceListInput: () => read()?.takeResourceListInput() ?? { word: null, changes: [] },
   }
 }
 

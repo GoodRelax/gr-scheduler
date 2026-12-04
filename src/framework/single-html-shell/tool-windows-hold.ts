@@ -258,7 +258,7 @@ function placesHeldWith(screen: ScreenLink) {
   }
 }
 
-type ResourceListInput = ReturnType<NonNullable<ScreenWiring['readResourceListInput']>>
+type ResourceListInput = ReturnType<NonNullable<ScreenWiring['takeResourceListInput']>>
 
 // Spec: RO-1, RW-1, WB-6, WB-11
 // Why: the window opened or raised goes in front; a window closed keeps its place in the held places.
@@ -339,7 +339,7 @@ function windowPlacesAtPress(
   return { held: closed, atPress: on?.windowGrab === undefined ? null : closed }
 }
 
-type ReportInput = ReturnType<NonNullable<ScreenWiring['readDelayDiagnosticsReportInput']>>
+type ReportInput = ReturnType<NonNullable<ScreenWiring['takeDelayDiagnosticsReportInput']>>
 
 // Spec: WB-8, WB-9, GR-24, GR-25
 /** @purity pure */
@@ -393,7 +393,7 @@ function resourceListWithInput(window: ResourceListWindow | null, view: TableVie
 
 // Spec: SV-2, SV-7, RW-3, IF-9, UN-20
 // Why: the words stay on the screen; the Visibility and filter changes come back as views for editTableWindow (CM-112).
-/** @purity semi-pure-mutable */
+/** @purity non-pure */
 function windowPlacesAfterTyping(
   held: WindowPlaces,
   session: ScreenSession,
@@ -402,10 +402,10 @@ function windowPlacesAfterTyping(
   fixTablesOf: () => DelayFixTables | undefined = () => undefined,
 ): { readonly places: WindowPlaces; readonly views: TableViewChanges } {
   const searchPanel = searchPanelWithTypedWord(held.searchPanel, screen?.surface)
-  const reportInput = screen?.readDelayDiagnosticsReportInput?.()
+  const reportInput = screen?.takeDelayDiagnosticsReportInput?.()
   const isHeadingPressed = reportInput?.changes.some((change) => change.kind === 'shown' && change.isHeading === true) === true
   const report = reportWithInput(held.delayDiagnosisReport, views.delayDiagnosisReportWindow, reportInput, isHeadingPressed ? fixTablesOf() : undefined)
-  const list = resourceListWithInput(held.resourceList, views.resourceListWindow, screen?.readResourceListInput?.())
+  const list = resourceListWithInput(held.resourceList, views.resourceListWindow, screen?.takeResourceListInput?.())
   return {
     places: { ...held, searchPanel, delayDiagnosisReport: report.window, resourceList: list.window },
     views: { searchWindow: searchViewWithFilterChanges(searchPanel, views.searchWindow, session, screen), delayDiagnosisReportWindow: report.view, resourceListWindow: list.view },
@@ -594,20 +594,20 @@ export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, s
 }
 
 // Spec: SV-7, IF-9
-/** @purity semi-pure-mutable */
+/** @purity non-pure */
 function searchViewWithFilterChanges(
   panel: SearchPanelSession,
   view: TableView,
   session: ScreenSession,
   screen: ScreenWiring | undefined,
 ): TableView {
-  const changes = screen?.readSearchFilterChanges?.() ?? []
+  const changes = screen?.takeSearchFilterChanges?.() ?? []
   return changes.reduce((held, change) => searchPanelAfterFilterChange(session, panel, held, change) ?? held, view)
 }
 
 // Spec: SV-2, SV-5
-/** @purity semi-pure-mutable */
+/** @purity non-pure */
 function searchPanelWithTypedWord(held: SearchPanelSession, surface: ScreenSurface | undefined): SearchPanelSession {
-  const typed = surface?.readSearchWord?.() ?? null
+  const typed = surface?.takeSearchWord?.() ?? null
   return typed === null ? held : { ...held, word: typed }
 }

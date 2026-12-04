@@ -318,12 +318,12 @@ export interface ScreenWiring {
   readonly readFocusedWindow?: () => WindowName | null
   readonly isFocusInPropertiesPanel?: () => boolean
   // Trap: reading takes the changes, in the order the host raised them.
-  readonly readSearchFilterChanges?: () => readonly SearchFilterChange[]
-  readonly readDelayDiagnosticsReportInput?: () => {
+  readonly takeSearchFilterChanges?: () => readonly SearchFilterChange[]
+  readonly takeDelayDiagnosticsReportInput?: () => {
     readonly word: string | null
     readonly changes: readonly SearchFilterChange[]
   }
-  readonly readResourceListInput?: () => {
+  readonly takeResourceListInput?: () => {
     readonly word: string | null
     readonly changes: readonly SearchFilterChange[]
   }

@@ -1003,16 +1003,16 @@ describe('IF-9 / PI-38 -- the seam is realized and not widened', () => {
     'readFieldCommit',
     'readFieldEditNotices',
     'readScreenPartAt',
-    'readSearchWord',
     'showScreenView',
+    'takeSearchWord',
   ] as const
 
-  it('IF-9 names a sixth supply, the typed search word, which readSearchWord serves (CR-597)', () => {
+  it('IF-9 names a sixth supply, the typed search word, which takeSearchWord serves (CR-597)', () => {
     const design = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
     expect(design).toContain(
       '面は、この欄の語が変わるたびに、打ちかけの語をそのまま返すこと（MUST）',
     )
-    expect(IF_9_MEMBERS).toContain('readSearchWord')
+    expect(IF_9_MEMBERS).toContain('takeSearchWord')
   })
 
   it('gives back exactly the members the IF-9 cell has supplies', () => {

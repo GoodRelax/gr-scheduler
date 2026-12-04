@@ -1323,19 +1323,19 @@ describe('IF-9 of 表 T-065 -- one member per supply the cell names', () => {
       // Why: IF-9's begin/end notices (CR-500 wave B) replaced the boolean member (DFC-1876).
       'readFieldEditNotices',
       'readScreenPartAt',
-      'readSearchWord',
       'showScreenView',
+      'takeSearchWord',
     ])
     expect(typeof surface.readScreenPartAt).toBe('function')
-    expect(typeof surface.readSearchWord).toBe('function')
+    expect(typeof surface.takeSearchWord).toBe('function')
   })
 
   it('IF-9 (CR-597): 面は、この欄の語が変わるたびに、打ちかけの語をそのまま返すこと（MUST） -- the word has a member of its own, not readFieldCommit', () => {
     const surface = surfaceOf(wire())
 
-    expect(Object.keys(surface)).toContain('readSearchWord')
+    expect(Object.keys(surface)).toContain('takeSearchWord')
     expect(Object.keys(surface)).toContain('readFieldCommit')
-    expect(surface.readSearchWord).not.toBe(surface.readFieldCommit)
+    expect(surface.takeSearchWord).not.toBe(surface.readFieldCommit)
   })
 
   it('answers with every member ScreenPart declares and nothing else', () => {

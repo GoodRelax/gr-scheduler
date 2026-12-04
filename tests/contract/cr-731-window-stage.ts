@@ -86,7 +86,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
       held = focus
     },
     holdWindowReaders: (readers) => {
-      reportInput = readers.readReportInput
+      reportInput = readers.takeReportInput
       focusedWindow = readers.readFocusedWindow
     },
   })
@@ -122,7 +122,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
         asked.push(row)
         return held === null ? null : (held as (row: string) => unknown)(row)
       },
-      readDelayDiagnosticsReportInput: () => (reportInput === null ? { word: null, changes: [] } : reportInput()),
+      takeDelayDiagnosticsReportInput: () => (reportInput === null ? { word: null, changes: [] } : reportInput()),
     } as never,
     fileSystemAccessFileStore(browser.environment),
     undefined,
