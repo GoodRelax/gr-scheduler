@@ -1029,8 +1029,9 @@ test('DFC-106: the words a tooltip puts up are drawn at S-204 of the ground text
   await page.mouse.move(box.x - 200, box.y + 260)
   await afterPaint(page)
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  // Why: the text to measure is waited for itself; S-124 + 1.5 s of wall clock misses a late box (DFC-3863).
   await expect
-    .poll(async () => (await leafTextSizes(page, TOOLTIP)).filter((one) => one.text !== '').length, { timeout: HINT_DELAY_MS + 1500 })
+    .poll(async () => (await leafTextSizes(page, TOOLTIP)).filter((one) => one.text !== '').length, { timeout: 15_000 })
     .toBeGreaterThan(0)
     .then(
       () => undefined,
@@ -1040,7 +1041,7 @@ test('DFC-106: the words a tooltip puts up are drawn at S-204 of the ground text
   const leaves = (await leafTextSizes(page, TOOLTIP)).filter((one) => one.text !== '')
   expect(
     leaves.length,
-    `nothing was put up after resting ${HINT_DELAY_MS + 1500}ms on ${zoomIn}, so there is no text ` +
+    `nothing was put up within 15000ms of resting on ${zoomIn} (S-124 is ${HINT_DELAY_MS}ms), so there is no text ` +
       'to measure',
   ).toBeGreaterThan(0)
 

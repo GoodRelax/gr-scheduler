@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 541 | 6839 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 162 | 868 | 4 | 2 | 0 | 0 |
-| `unit` | TS-6 | - | 251 | 4672 | 1 | 1 | 2 | 1 |
+| `system` | TS-3 | - | 163 | 895 | 4 | 2 | 0 | 1 |
+| `unit` | TS-6 | - | 252 | 4705 | 1 | 1 | 2 | 2 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 981 | 12502 | 15 | 3 | 14 | 5 |
+| **all** | | | 983 | 12562 | 15 | 3 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -42,15 +42,17 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | UC | 24 | 19 | UC-019, UC-020, UC-021, UC-023, UC-024 |
 | SWS | 8 | 8 | - |
 
-## 4. Test files tied to no spec row (5)
+## 4. Test files tied to no spec row (7)
 
 | file | ledger rows it names instead |
 | --- | --- |
 | `tests/contract/cr-822-a-lock-version-change-moves-no-artifact-version.contract.test.ts` | - |
-| `tests/contract/dfc-3737-the-app-version-moves-with-its-inputs-and-the-built-page.contract.test.ts` | DFC-3737 |
+| `tests/contract/dfc-3737-the-app-version-moves-with-its-inputs-and-the-built-page.contract.test.ts` | DFC-3737, DFC-3863 |
 | `tests/contract/mspdi-xsd-local-only.test.ts` | - |
 | `tests/contract/w3-t5-the-grs-json-schema-is-generated-from-the-manuscripts.contract.test.ts` | - |
+| `tests/system/grs-json-converter-page.test.ts` | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | - |
+| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - |
 
 ## 5. Expected-to-fail cases (15)
 
@@ -77,12 +79,12 @@ named either way: 10 of 15.
 | `tests/system/t-621-zoom-to-fit-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3845 |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (251) -- listing only
+## 6. The unit files kept for now (252) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 43 of 251.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 43 of 252.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -236,6 +238,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/fr-103-t-245-what-a-released-end-puts.test.ts` | blankTaskStyle (pure), dateAtX (pure), dayOf (pure), frameLoop (non-pure), isWorkingDay (pure), textOfDay (pure), workingCalendarOf (pure) | - | FR-011, FR-012, FR-054, FR-103, FR-104, T-023d, T-214, T-220, T-245, T-266 |
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | blankTaskStyle (pure), dateAtX (pure), dayOf (pure), frameLoop (non-pure), isWorkingDay (pure), textOfDay (pure), workingCalendarOf (pure) | - | FR-011, FR-054, FR-103, T-019, T-245 |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | - | - | - |
+| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - | - | - |
 | `tests/unit/h10-one-assignee-per-line.test.ts` | blankTaskStyle (pure), commandFromFieldCommit (pure), domScreenSurface (non-pure), emptySelection (pure), geometryFromLayout (pure), labeledAssigneeUidOf (pure), layoutFromSchedule (pure), propertiesPanelFromSelection (pure), regionsFromScreen (pure), selectionWith (pure) | - | FR-059, T-016, T-027, T-202, T-225, T-305 |
 | `tests/unit/h3-a-file-drop-wakes-a-frame.test.ts` | frameLoop (non-pure) | - | FR-022, NFR-010, T-024a, T-066, T-078, T-103 |
 | `tests/unit/h4-several-copied-tasks-paste-back.test.ts` | copiedForPasteOf (pure) | yes | FR-033, T-223, T-293 |
@@ -977,6 +980,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/fr-019-hm-9-the-task-group-tree-decides-what-is-below.test.ts` | 1 | FR-019, FR-065, UC-002 | - | T-014, T-015a, T-023a, T-023b, T-023d, T-025, T-028, T-051, T-058, T-107, T-109, T-206, T-220 | AG-4, AM-3, AR-6, AT-52, AT-55, GA-9, GR-20, HF-6, HF-15, HM-3, HM-8, HM-9, IN-2, IV-10, IV-19, MC-6, PTD-5, S-138, S-208, ST-2 | - | - | - | - |
 | `tests/system/fr-052-no-band-on-a-panel-not-shown.test.ts` | 1 | FR-052 | - | T-023d, T-025, T-206 | GR-22, S-99h, S-134, S-208 | - | - | - | - |
 | `tests/system/fr-073-fr-022-the-difference-review-that-is-not-there.test.ts` | 2 | FR-022, FR-024, FR-065, FR-073, FR-076, NFR-004 | - | T-025, T-032, T-032a, T-103, T-107, T-109, T-233 | AM-2, AM-3, AM-8, AM-11, CN-1, IC-20, IC-72, IC-95, IC-96, IC-97, MC-6, MG-1, MG-6, MM-1, MM-2, MM-4, OP-3, RS-48, RS-64, S-99, S-350, TW-2, U-57, U-61 | - | - | - | - |
+| `tests/system/grs-json-converter-page.test.ts` | 27 | - | - | - | - | - | - | - | - |
 | `tests/system/manual-scenarios-automated-scn-73-to-81.test.ts` | 8 | FR-019, FR-028, FR-064, FR-095, FR-097, FR-130, FR-134, UC-008, UC-012, UC-015, UC-018 | - | T-025 | IC-107, RS-44 | - | - | - | - |
 | `tests/system/manual-scenarios-automated.test.ts` | 8 | FR-001, FR-004, FR-005, FR-008, FR-013, FR-043, FR-072, FR-103, UC-001, UC-002, UC-003, UC-005 | - | T-025 | QN-16 | - | - | - | - |
 | `tests/system/measured-sweep.test.ts` | 27 | FR-001, FR-006, FR-017, FR-020, FR-025, FR-031, FR-036, FR-038, FR-039, FR-043, FR-053, FR-055, FR-060, FR-065, FR-076, FR-080, FR-083, FR-085, FR-091, FR-092, FR-096, FR-101, NFR-004, UC-017 | - | T-006a, T-016, T-023, T-024, T-024a, T-025, T-036, T-068, T-109, T-201, T-202, T-204, T-206, T-212, T-233, T-238, T-252, T-255, T-328 | BO-1, CV-9, DI-5, DS-1, EP-1, EP-3, EP-12, EZ-2, FO-15, HF-6, HF-8, HF-9, HF-10, HF-12, HF-14, HF-17, HS-7, IC-12, IC-13, IC-14, IC-15, IN-4, IN-6, IO-1, IO-2, IO-3, IO-4, IO-6, IO-7, LF-1, MC-6, MK-3, MK-4, MK-13, MK-15, MK-16, MK-17, NT-3, NT-8, OP-13, PR-1, RS-30, RS-43, RS-53, S-3, S-4, S-5, S-13, S-37, S-81, S-124, S-136, S-142, S-179, S-197, S-200, S-203, S-204, S-210, S-216, S-217, S-234, S-235, S-236, SH-5, SK-3, SK-6, SK-7, SK-8, SK-11, SK-14, SK-16, SK-19, SK-21, SP-2, SP-4, TC-8, TM-1, TM-2, TM-3, TM-4, U-39, W-2 | - | - | - | - |
@@ -1201,6 +1205,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/fr-103-t-245-what-a-released-end-puts.test.ts` | 21 | FR-011, FR-012, FR-054, FR-103, FR-104 | - | T-023d, T-214, T-220, T-245, T-266 | GA-1, GA-2, GA-4, GO-1, GO-2, GO-3, GO-4, IN-1, IV-10, IV-12, IV-14, IV-21, RV-1, RV-6, S-120, WT-2, WT-4 | - | - | - | - |
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | 8 | FR-011, FR-054, FR-103 | - | T-019, T-245 | GA-4, GO-3, RV-1, RV-6, WT-2, WT-4 | - | - | - | - |
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 42 | - | - | - | - | - | - | - | - |
+| `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 33 | - | - | - | - | - | - | - | - |
 | `tests/unit/h10-one-assignee-per-line.test.ts` | 31 | FR-059 | - | T-016, T-027, T-202, T-225, T-305 | AS-1, AS-3, AS-4, AS-5, AS-6, AS-7, AS-10, AS-12, AS-13, CM-44, CM-45, IC-125, IC-126, PR-16, S-3, S-5, S-6, SK-3 | - | - | - | - |
 | `tests/unit/h3-a-file-drop-wakes-a-frame.test.ts` | 11 | FR-022, NFR-010 | - | T-024a, T-066, T-078, T-103 | CS-4, FT-1, IF-3, OP-2, OP-3, OP-19, QN-5, U-56, UF-48 | - | - | - | - |
 | `tests/unit/h4-several-copied-tasks-paste-back.test.ts` | 23 | FR-033 | - | T-223, T-293 | CM-8, DU-1, RS-27, SL-2, SL-4, SL-7b | - | - | - | - |

@@ -82,6 +82,9 @@ const WIGGLE_EVERY_MS = Math.round(S_124_MS / 5)
 const ONE_FRAME_MS = 17
 // Why: past a wait the box still needs a frame or two to be drawn and read back (as CR-575's cases allow).
 const SHOW_ALLOWANCE_MS = 1_500
+// Why: a premise that the box comes waits for the box itself; S-124 + 1.5 s of wall clock missed boxes
+// Why: that came late on a loaded run (the cr-551 tooltip sweep, DFC-3863). The wait's timing is cr-576's, on the page's clock.
+const SHOWN_DEADLINE_MS = 15_000
 // Why: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
 const SUBPIXEL = 0.5
 
@@ -301,7 +304,7 @@ async function wiggleInside(page: Page, center: Point, times: number): Promise<v
 async function restUntilShown(page: Page, at: Point, what: string): Promise<{ text: string; rect: Rect }> {
   await page.mouse.move(at.x, at.y)
   await expect
-    .poll(async () => (await shownNow(page)).text, { timeout: Math.max(S_124_MS, S_439_MS) + SHOW_ALLOWANCE_MS, message: what })
+    .poll(async () => (await shownNow(page)).text, { timeout: SHOWN_DEADLINE_MS, message: what })
     .not.toBe('')
   const shown = await shownNow(page)
   if (shown.rect === null) throw new Error(`${what}: a description without a box`)

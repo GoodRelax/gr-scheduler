@@ -511,6 +511,6 @@ const NOT_STORED_DOWNLOAD_ADDRESS: {
   readonly 'S-638': string
 } = {
   'S-350': 'https://goodrelax.github.io/gr-scheduler/download/',
-  'S-638': 'https://goodrelax.github.io/gr-scheduler/download/#alpha-files',
+  'S-638': 'https://goodrelax.github.io/gr-scheduler/grs-json-converter/',
 }
 // </generated>

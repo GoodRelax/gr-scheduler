@@ -5,9 +5,10 @@
 //
 // Pure: no DOM, no I/O, no clock, no randomness. The same input gives the same output.
 // The rule of every alpha key is in MAPPING.md next to this file; the comments below name
-// the rows by their alpha path. build_converter_html.py inlines this file into
-// docs/download/grs-json-alpha-to-beta-converter.html, so it must stay one plain module
-// with no imports.
+// the rows by their alpha path. It is step JCS-1 of the GRS JSON Version Converter
+// (spec/grs-json-converter-spec-ja.md): grs-json-versions.mjs calls it, and
+// build_converter_page.py inlines both into docs/grs-json-converter/index.html, so it must
+// stay one plain module with no imports.
 
 /** The only alpha shape this converter reads (both alpha releases share it). */
 export const ALPHA_SCHEMA_VERSION = '2026-10-19T00:35:37Z'
@@ -40,7 +41,7 @@ class Refusal extends Error {
  * @param {unknown} alpha the parsed JSON of the alpha file
  * @param {string} betaSchemaVersionUtc the schemaVersionUtc to write: the version of the last x-grsChanges row
  *   of the generated docs/spec/_source/grs-document.schema.json. The module holds no copy of it:
- *   build_converter_html.py injects it into the page, and the test reads the same file.
+ *   build_converter_page.py copies it into grs-json-versions.json, and the test reads the same file.
  * @returns {Converted | Refused}
  */
 export function convertAlphaToBeta(alpha, betaSchemaVersionUtc) {
