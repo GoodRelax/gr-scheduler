@@ -27,6 +27,7 @@
     "doccommands:check": "python tools/generate_document_commands.py --check",
     "dev": "vite",
     "e2e": "playwright test",
+    "press": "playwright test --config playwright.press.config.ts",
     "follow": "python tools/follow_the_manuscript.py --all",
     "formats": "python tools/generate_exchange_formats.py",
     "formats:check": "python tools/generate_exchange_formats.py --check",

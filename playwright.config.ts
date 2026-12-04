@@ -65,7 +65,11 @@ const origin = `http://localhost:${String(port)}`
 
 export default defineConfig({
   testDir: 'tests',
-  testMatch: ['use-case/**/*.test.ts', 'system/**/*.test.ts', 'nfr/**/*.test.ts'],
+  // ⚠️ `system/*.test.ts`, not `system/**`: the presses of tests/system/press/ (the ledger rows whose
+  // tests are green but whose shipped build was never pressed) stay out of `npm run e2e` and GT-2. They run on purpose with
+  // `npm run press` (playwright.press.config.ts): once on the build named for the presses, and once before
+  // the develop -> main pull request (coordinator ruling 2026-12-04).
+  testMatch: ['use-case/**/*.test.ts', 'system/*.test.ts', 'nfr/**/*.test.ts'],
   testIgnore: measuresPerformance ? [] : PERFORMANCE_GATES,
   use: {
     baseURL: origin,
