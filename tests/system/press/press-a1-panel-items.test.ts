@@ -707,6 +707,21 @@ test('DFC-2062: at the default width the parent and assignee fields stay inside 
   expect(measured.text.endsWith('\u2026') || (measured.overflow === 'ellipsis' && measured.clipped), 'the cut name shows the ellipsis').toBe(true)
 })
 
+// Spec: FR-052, IMPS-1790, S-606
+test('DFC-2962: when the panel moves from a task to a dependency it goes back to the dependency default width', async () => {
+  await openFixture()
+  await openTask(102)
+  const task = await boxOf(PANEL)
+  await openDependency(101, 102)
+  const held = await page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection())
+  const dependency = await boxOf(PANEL)
+  const rows = await panelRows()
+  const S_606 = settingValue('S-606')
+  test.info().annotations.push({ type: 'measured', description: `task panel ${task?.w.toFixed(1)}px; after pressing the line: selection ${JSON.stringify(held)}, rows ${rows.join(',')}, panel ${dependency?.w.toFixed(1)}px (S-606 ${S_606})` })
+  expect(rows).toEqual(rowsOf('PredecessorLink'))
+  expect(Math.abs((dependency?.w ?? 0) - S_606)).toBeLessThanOrEqual(1)
+})
+
 // Spec: FR-006, IMPS-43, IMPS-44, IMPS-46, IMPS-48, S-589
 test('DFC-2518: every date entry, empty or filled, is at least S-589 x its font and not narrower than the host draws it whole', async () => {
   await openTask(101)

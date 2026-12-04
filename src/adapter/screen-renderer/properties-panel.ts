@@ -2529,8 +2529,8 @@ const FACE_OF_ITEM: Readonly<Record<Selection['items'][number]['kind'], PanelFac
 
 const PANEL_FACE_ORDER: readonly PanelFace[] = ['task', 'taskGroup', 'commentBox', 'highlightBox', 'dependency']
 
-// Spec: FR-052
-// Why: the kinds of content the panel shows, each once, in table T-016's order; none while it is hidden.
+// Spec: FR-052, IMPS-1790, IMPS-25
+// Why: the kinds the panel shows, each once, in T-016's order; a task group only with no item picked; none while hidden.
 /** @purity pure */
 export function panelFacesOf(
   content: ScreenSession['screen']['currentPropertiesPanelContentState'],
@@ -2541,7 +2541,7 @@ export function panelFacesOf(
   if (content.kind === 'documentSettingsDisplayed') return ['documentSettings']
   const subject = panelSubjectOf(content.subject, selection, selectedTaskGroupIds)
   const shown = new Set<PanelFace>(subject.selection.items.flatMap((item) => FACE_OF_ITEM[item.kind] ?? []))
-  if (subject.taskGroupIds.length > 0) shown.add('taskGroup')
+  if (subject.selection.items.length === 0 && subject.taskGroupIds.length > 0) shown.add('taskGroup')
   return PANEL_FACE_ORDER.filter((face) => shown.has(face))
 }
 
