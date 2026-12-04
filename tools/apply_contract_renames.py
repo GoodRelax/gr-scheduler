@@ -331,7 +331,10 @@ def settle_marks(doc, lines, renamer, notes, finalized=None):
                     if l['from'] == mark['alphaName'] and l['from'] in hit:
                         mark = OrderedDict(mark)
                         mark['alphaName'] = l['to']
-                if mark['alphaName'] == mark['provisionalName'] and mark['basis'] != PROVISIONAL_BASIS:
+                # Only a mark this tool finalized earlier counts as applied; a mark
+                # another seat added for review (its own basis) stays.
+                if (mark['alphaName'] == mark['provisionalName']
+                        and str(mark.get('note', '')).startswith('final, not applied yet')):
                     notes.append('dropped  %s %s %s (applied)' % (renamer.manuscript, at, mark['provisionalRow']))
                     continue
             kept.append(mark)

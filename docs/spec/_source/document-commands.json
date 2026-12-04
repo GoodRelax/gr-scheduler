@@ -396,16 +396,7 @@
    },
    "source": {
     "ja": "`FR-156`"
-   },
-   "xProvisional": [
-    {
-     "provisionalRow": "PN-7",
-     "basis": "JDG-3789",
-     "alphaName": "setScheduleDataTimeZone",
-     "provisionalName": "setScheduleDataTimeZone",
-     "note": "the list folds this into editProject.set.scheduleDataTimeZone; the seat keeps a command of its own, argument scheduleDataTimeZone"
-    }
-   ]
+   }
   },
   {
    "id": "CM-98",
@@ -678,16 +669,7 @@
      ],
      "meaning": {
       "ja": "置く進捗の状態（表 T-019 の行の名）"
-     },
-     "xProvisional": [
-      {
-       "provisionalRow": "PN-6",
-       "basis": "JDG-3789",
-       "alphaName": "progressStatus",
-       "provisionalName": "progressStatus",
-       "note": "shape: flat; progressStatus is the state name and actualStart, stop, resume, actualFinish become its siblings"
-      }
-     ]
+     }
     },
     {
      "name": "actualStart",
