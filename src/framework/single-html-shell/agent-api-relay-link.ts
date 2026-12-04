@@ -4,6 +4,7 @@
 // @purity    non-pure
 
 import { answerRelayedCall } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
+import type { SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 
 // Why: read off answerRelayedCall, the name table T-064 PI-17 lists; importing the
 // types by name would cross the folder with names the table does not hold (check 26b).
@@ -15,9 +16,25 @@ export type RelayPlace = Pick<Location, 'hash' | 'host'>
 // Spec: ED-2, AG-12
 export type AgentApiOfCaller = (callerName: string | null) => AgentApi
 
-export interface AgentApiRelayLink {
+export type RelayLinkEvent = Extract<
+  SessionEvent,
+  { readonly type: 'relayLinkOpenAsked' | 'relayLinkCloseAsked' | 'relayLinkOpened' | 'relayLinkClosed' | 'relayRetryDelayPassed' }
+>
+
+export interface RelayLinkHands {
   /** @purity non-pure */
-  close(): void
+  openRelaySocket(): void
+  /** @purity non-pure */
+  startRelayRetryTimer(delayMs: number): void
+  /** @purity non-pure */
+  closeRelayLink(): void
+}
+
+export interface AgentApiRelayLink {
+  readonly hands: RelayLinkHands
+  // Why: false when the page's URL holds no key or no host, and then nothing may be opened (AG-12 (7)).
+  /** @purity non-pure */
+  aimAt(apiOf: AgentApiOfCaller): boolean
 }
 
 const JSON_RPC_VERSION = '2.0'
@@ -25,7 +42,6 @@ const KEY_PRESENTED = 'relayKeyPresented'
 const CHANGE_NOTICED = 'changeNoticed'
 const INTERNAL_ERROR = -32603
 const CLOSE_REFUSED_BY_RELAY = 1008
-const RECONNECT_DELAYS_MS: readonly number[] = [1000, 2000, 4000, 8000]
 
 interface RelayRequest {
   readonly id: number | string
@@ -83,115 +99,121 @@ function sendingOn(socket: WebSocket): (message: object) => void {
   }
 }
 
-interface RelayLinkState {
+// Why: a socket the browser refuses to make is a try that did not connect, as a close is.
+/** @purity non-pure */
+function socketOrNull(openSocket: (address: string) => WebSocket, address: string): WebSocket | null {
+  try {
+    return openSocket(address)
+  } catch {
+    return null
+  }
+}
+
+interface RelayAim {
   readonly apiOf: AgentApiOfCaller
   readonly address: string
   readonly key: string
+}
+
+const RELAY_LINK_OPENED: RelayLinkEvent = { type: 'relayLinkOpened' }
+const RELAY_LINK_NOT_MADE: RelayLinkEvent = { type: 'relayLinkClosed', isRefusedByRelay: false }
+const RELAY_RETRY_DELAY_PASSED: RelayLinkEvent = { type: 'relayRetryDelayPassed' }
+export const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked' }
+export const RELAY_LINK_CLOSE_ASKED: RelayLinkEvent = { type: 'relayLinkCloseAsked' }
+
+interface RelaySockets {
   readonly openSocket: (address: string) => WebSocket
-  readonly onLost: () => void
-  socket: WebSocket | null
-  hasEnded: boolean
-  isRetrying: boolean
-  triesMade: number
-  pendingTry: ReturnType<typeof setTimeout> | null
+  readonly send: (event: RelayLinkEvent) => void
+  aim: RelayAim | null
+  current: WebSocket | null
+  retryTimer: ReturnType<typeof setTimeout> | null
 }
 
 /** @purity non-pure */
-function giveUpRelayLink(state: RelayLinkState): void {
-  state.hasEnded = true
-  state.onLost()
-}
-
-// Spec: AG-12, RS-90
-/** @purity non-pure */
-function tryRelayAgainLater(state: RelayLinkState): void {
-  const delayMs = RECONNECT_DELAYS_MS[state.triesMade]
-  if (delayMs === undefined) {
-    giveUpRelayLink(state)
-    return
-  }
-  state.triesMade += 1
-  state.pendingTry = setTimeout(/** @purity non-pure */ () => {
-    state.pendingTry = null
-    if (!state.hasEnded && !connectRelayOnce(state)) tryRelayAgainLater(state)
-  }, delayMs)
-}
-
-// Spec: AG-12, RS-90
-// Why: the browser drops the link on waking from modern standby while the relay runs on with the
-// same port and key (CR-808), so the page tries the same address again before it tells RS-90.
-/** @purity non-pure */
-function relayLinkClosed(state: RelayLinkState, hasOpened: boolean, code: number): void {
-  if (state.hasEnded) return
-  if (hasOpened && code !== CLOSE_REFUSED_BY_RELAY) {
-    state.isRetrying = true
-    state.triesMade = 0
-    tryRelayAgainLater(state)
-  } else if (state.isRetrying) {
-    tryRelayAgainLater(state)
-  } else if (hasOpened) {
-    giveUpRelayLink(state)
-  }
-}
-
-// Spec: AG-12
-/** @purity non-pure */
-function connectRelayOnce(state: RelayLinkState): boolean {
-  let opened: WebSocket
-  try {
-    opened = state.openSocket(state.address)
-  } catch {
-    return false
-  }
-  state.socket = opened
+function watchRelaySocket(sockets: RelaySockets, opened: WebSocket, aimed: RelayAim): void {
   const sendWhileOpen = sendingOn(opened)
-  let hasOpened = false
   opened.addEventListener('open', /** @purity non-pure */ () => {
-    hasOpened = true
-    sendWhileOpen({ method: KEY_PRESENTED, params: { key: state.key } })
+    if (sockets.current !== opened) return
+    sendWhileOpen({ method: KEY_PRESENTED, params: { key: aimed.key } })
+    sockets.send(RELAY_LINK_OPENED)
   })
-  let hasClosed = false
   opened.addEventListener('close', /** @purity non-pure */ (event: CloseEvent) => {
-    // Why: one socket is one try; a repeated close event must not count a second try.
-    if (hasClosed || state.socket !== opened) return
-    hasClosed = true
-    relayLinkClosed(state, hasOpened, event.code)
+    // Why: one socket is one try: a repeated close, or the late close of a socket the page closed, counts nothing.
+    if (sockets.current !== opened) return
+    sockets.current = null
+    sockets.send({ type: 'relayLinkClosed', isRefusedByRelay: event.code === CLOSE_REFUSED_BY_RELAY })
   })
-  answerRelayRequests(state.apiOf, opened, sendWhileOpen)
-  return true
+  answerRelayRequests(aimed.apiOf, opened, sendWhileOpen)
 }
 
-// Why: the page closing the link itself (Agent API turned off) is not a loss and stops a waiting try.
 /** @purity non-pure */
-function closeRelayLink(state: RelayLinkState): void {
-  state.hasEnded = true
-  if (state.pendingTry !== null) clearTimeout(state.pendingTry)
-  state.pendingTry = null
-  state.socket?.close()
+function relayLinkHandsOf(sockets: RelaySockets): RelayLinkHands {
+  return {
+    /** @purity non-pure */
+    openRelaySocket(): void {
+      const aimed = sockets.aim
+      const opened = aimed === null ? null : socketOrNull(sockets.openSocket, aimed.address)
+      if (aimed === null || opened === null) {
+        sockets.send(RELAY_LINK_NOT_MADE)
+        return
+      }
+      sockets.current = opened
+      watchRelaySocket(sockets, opened, aimed)
+    },
+    /** @purity non-pure */
+    startRelayRetryTimer(delayMs: number): void {
+      sockets.retryTimer = setTimeout(/** @purity non-pure */ () => {
+        sockets.retryTimer = null
+        sockets.send(RELAY_RETRY_DELAY_PASSED)
+      }, delayMs)
+    },
+    // Trap: forget the socket before closing it: close() may answer with its close event at once,
+    // and that event must find a socket that is no longer the one of the moment.
+    /** @purity non-pure */
+    closeRelayLink(): void {
+      if (sockets.retryTimer !== null) clearTimeout(sockets.retryTimer)
+      sockets.retryTimer = null
+      const closing = sockets.current
+      sockets.current = null
+      closing?.close()
+    },
+  }
 }
 
-// Spec: AG-12
+// Spec: AG-12, T-296
+// Why: the shell keeps only the socket and the timer of the moment; whether to connect, wait or
+// give up is agentApiRelayLinkStateMachine's (table T-296), and each happening is sent to it.
 /** @purity non-pure */
-export function openAgentApiRelayLink(
-  apiOf: AgentApiOfCaller,
+export function agentApiRelayLinkOf(
   place: RelayPlace,
   openSocket: (address: string) => WebSocket,
-  onLost: () => void = () => undefined,
-): AgentApiRelayLink | null {
-  const key = relayKeyOf(place.hash)
-  if (key === null || place.host === '') return null
-  const state: RelayLinkState = {
-    apiOf,
-    address: `ws://${place.host}/`,
-    key,
-    openSocket,
-    onLost,
-    socket: null,
-    hasEnded: false,
-    isRetrying: false,
-    triesMade: 0,
-    pendingTry: null,
+  send: (event: RelayLinkEvent) => void,
+): AgentApiRelayLink {
+  const sockets: RelaySockets = { openSocket, send, aim: null, current: null, retryTimer: null }
+  return {
+    hands: relayLinkHandsOf(sockets),
+    /** @purity non-pure */
+    aimAt(apiOf: AgentApiOfCaller): boolean {
+      const key = relayKeyOf(place.hash)
+      sockets.aim = key === null || place.host === '' ? null : { apiOf, address: `ws://${place.host}/`, key }
+      return sockets.aim !== null
+    },
   }
-  if (!connectRelayOnce(state)) return null
-  return { close: () => closeRelayLink(state) }
+}
+
+// Why: a late hold; the effect runners are built before the page has a relay link to hand them.
+/** @purity non-pure */
+export function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands: RelayLinkHands): void } {
+  let held: RelayLinkHands | null = null
+  return {
+    hands: {
+      openRelaySocket: () => held?.openRelaySocket(),
+      startRelayRetryTimer: (delayMs) => held?.startRelayRetryTimer(delayMs),
+      closeRelayLink: () => held?.closeRelayLink(),
+    },
+    /** @purity non-pure */
+    hold(hands: RelayLinkHands): void {
+      held = hands
+    },
+  }
 }

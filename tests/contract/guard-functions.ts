@@ -78,6 +78,18 @@ export function calendarDraftRefusals(draft: unknown): readonly string[] {
   return refusals
 }
 
+// Spec: AG-12
+// Why: design-mcp-relay.md section 5 waits 1 s, 2 s, 4 s and 8 s before the retries, at most 4 of them;
+// triesMade counts the retries already started, so the list is read at that index and runs out after 4.
+const RELAY_RETRY_DELAYS_MS: readonly number[] = [1000, 2000, 4000, 8000]
+
+export function relayRetryDelayAfter(triesMade: unknown): number | null {
+  if (typeof triesMade !== 'number' || !Number.isInteger(triesMade) || triesMade < 0) {
+    throw new Error(`relayRetryDelayAfter: ${JSON.stringify(triesMade)} is not a count of tries`)
+  }
+  return RELAY_RETRY_DELAYS_MS[triesMade] ?? null
+}
+
 export type TreeRow = { readonly id: string; readonly parentId: string | null }
 
 // Spec: HR-3, HR-1a, SJ-2, HR-7, TD-6
@@ -110,4 +122,5 @@ export const GUARD_FUNCTIONS: Readonly<Record<string, GuardFunction>> = {
   reasonsOf,
   wordsRowsOf,
   calendarDraftRefusals,
+  relayRetryDelayAfter,
 }

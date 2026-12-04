@@ -526,6 +526,18 @@
     ]
    },
    {
+    "name": "relayRetryDelayAfter",
+    "parameters": [
+     "triesMade"
+    ],
+    "meaning": {
+     "ja": "繋ぎ直しを `triesMade` 回始めた後、次の試みまで待つミリ秒 —— `_assets/design-mcp-relay.md` の 5 節の待ちの並びの、0 から数えて `triesMade` 番目。並びを使い切っていれば `null`。並びはコードが 1 か所に持つ"
+    },
+    "evidence": [
+     "AG-12"
+    ]
+   },
+   {
     "name": "wordsRow",
     "parameters": [
      "reason"
@@ -4005,6 +4017,84 @@
        }
       }
      ]
+    },
+    {
+     "key": "relayLinkOpenAsked",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12",
+       "FR-065"
+      ],
+      "note": {
+       "ja": "`storeAgentApiEnabling` の後か起動のとき、`Agent API` が有効で、ページの URL が取次の口と鍵（断片）を持つ。シェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "relayLinkCloseAsked",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12",
+       "FR-065"
+      ],
+      "note": {
+       "ja": "`Agent API` の有効・無効が変わった。シェルが、`relayLinkOpenAsked` の前にも必ず送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "relayLinkOpened",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12"
+      ],
+      "note": {
+       "ja": "`openRelaySocket` が作った WebSocket が開いた。鍵を差し出すのはシェルである"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "relayLinkClosed",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12",
+       "RS-90"
+      ],
+      "note": {
+       "ja": "いまの WebSocket の最初の close。WebSocket を作れなかった（例外）ときも送る"
+      }
+     },
+     "carries": [
+      {
+       "name": "isRefusedByRelay",
+       "rows": [
+        "AG-12"
+       ],
+       "note": {
+        "ja": "閉じる符号が 1008（取次が断った）か"
+       }
+      }
+     ]
+    },
+    {
+     "key": "relayRetryDelayPassed",
+     "source": {
+      "kind": "time",
+      "rows": [
+       "AG-12"
+      ],
+      "note": {
+       "ja": "`startRelayRetryTimer` が始めた待ち（`relayRetryDelayAfter`）が明けた"
+      }
+     },
+     "carries": []
     }
    ],
    "guards": [
@@ -4014,6 +4104,21 @@
      "evidence": [
       "FR-065",
       "S-99b"
+     ]
+    },
+    {
+     "name": "isRefusedByRelay",
+     "condition": "event.isRefusedByRelay",
+     "evidence": [
+      "AG-12"
+     ]
+    },
+    {
+     "name": "hasRetryLeft",
+     "condition": "relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null",
+     "evidence": [
+      "AG-12",
+      "RS-90"
      ]
     }
    ]
@@ -10664,6 +10769,411 @@
     {
      "source": "enabled",
      "trigger": "rememberedEnablingLoaded",
+     "handling": "ignore"
+    }
+   ]
+  },
+  {
+   "name": "agentApiRelayLinkStateMachine",
+   "xRegion": "agentApi",
+   "states": [
+    "unlinked",
+    "opening",
+    "linked",
+    "waitingToRetry",
+    "retrying",
+    "relinked"
+   ],
+   "xStates": {
+    "unlinked": {
+     "carries": [],
+     "evidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    "opening": {
+     "carries": [],
+     "evidence": [
+      "AG-12"
+     ],
+     "entry": {
+      "effect": "openRelaySocket",
+      "evidence": [
+       "AG-12"
+      ]
+     }
+    },
+    "linked": {
+     "carries": [],
+     "evidence": [
+      "AG-12"
+     ]
+    },
+    "waitingToRetry": {
+     "carries": [
+      {
+       "name": "triesMade",
+       "note": {
+        "ja": "繋ぎ直しの試みを始めた数"
+       }
+      }
+     ],
+     "evidence": [
+      "AG-12"
+     ],
+     "entry": {
+      "effect": "startRelayRetryTimer",
+      "evidence": [
+       "AG-12"
+      ]
+     }
+    },
+    "retrying": {
+     "carries": [
+      {
+       "name": "triesMade"
+      }
+     ],
+     "evidence": [
+      "AG-12"
+     ],
+     "entry": {
+      "effect": "openRelaySocket",
+      "evidence": [
+       "AG-12"
+      ]
+     }
+    },
+    "relinked": {
+     "carries": [
+      {
+       "name": "triesMade"
+      }
+     ],
+     "evidence": [
+      "AG-12"
+     ]
+    }
+   },
+   "transitions": [
+    {
+     "source": "initial",
+     "target": "unlinked"
+    },
+    {
+     "source": "unlinked",
+     "target": "opening",
+     "trigger": "relayLinkOpenAsked",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    {
+     "source": "opening",
+     "target": "linked",
+     "trigger": "relayLinkOpened",
+     "xEvidence": [
+      "AG-12"
+     ]
+    },
+    {
+     "source": "opening",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796）"
+     }
+    },
+    {
+     "source": "linked",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay",
+       "not": true
+      }
+     ],
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`"
+     }
+    },
+    {
+     "source": "linked",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay"
+      }
+     ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-90",
+     "xEvidence": [
+      "AG-12",
+      "RS-90"
+     ],
+     "xNote": {
+      "ja": "最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）"
+     }
+    },
+    {
+     "source": "waitingToRetry",
+     "target": "retrying",
+     "trigger": "relayRetryDelayPassed",
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "`triesMade` に 1 を足す"
+     }
+    },
+    {
+     "source": "retrying",
+     "target": "relinked",
+     "trigger": "relayLinkOpened",
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "`triesMade` を運ぶ"
+     }
+    },
+    {
+     "source": "retrying",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "hasRetryLeft"
+      }
+     ],
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "`triesMade` を運ぶ"
+     }
+    },
+    {
+     "source": "retrying",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "hasRetryLeft",
+       "not": true
+      }
+     ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-90",
+     "xEvidence": [
+      "AG-12",
+      "RS-90"
+     ]
+    },
+    {
+     "source": "relinked",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay",
+       "not": true
+      }
+     ],
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする"
+     }
+    },
+    {
+     "source": "relinked",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay"
+      },
+      {
+       "name": "hasRetryLeft"
+      }
+     ],
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ"
+     }
+    },
+    {
+     "source": "relinked",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay"
+      },
+      {
+       "name": "hasRetryLeft",
+       "not": true
+      }
+     ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-90",
+     "xEvidence": [
+      "AG-12",
+      "RS-90"
+     ]
+    },
+    {
+     "source": "opening",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ],
+     "xNote": {
+      "ja": "待ちを止め、いまの WebSocket を閉じる。その close は切れたことに数えない"
+     }
+    },
+    {
+     "source": "linked",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    {
+     "source": "waitingToRetry",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    {
+     "source": "retrying",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    {
+     "source": "relinked",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    }
+   ],
+   "unhandled": [
+    {
+     "source": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "unlinked",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "unlinked",
+     "trigger": "relayLinkClosed",
+     "handling": "ignore"
+    },
+    {
+     "source": "unlinked",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "opening",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "opening",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "linked",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "linked",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "linked",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "waitingToRetry",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "waitingToRetry",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "handling": "ignore"
+    },
+    {
+     "source": "retrying",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "retrying",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "relinked",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "relinked",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "relinked",
+     "trigger": "relayRetryDelayPassed",
      "handling": "ignore"
     }
    ]

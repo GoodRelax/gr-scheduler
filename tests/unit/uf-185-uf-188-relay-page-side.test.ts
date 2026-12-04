@@ -7,7 +7,7 @@ import {
   type AgentApi,
   type RelayedCall,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import { openAgentApiRelayLink } from '../../src/framework/single-html-shell/agent-api-relay-link'
+import { openRelayLinkThroughSession } from '../contract/relay-link-harness'
 import { specTable } from '../contract/spec-table'
 
 type Json = Record<string, unknown>
@@ -95,7 +95,7 @@ class FakeSocket {
 }
 
 interface Opened {
-  readonly link: ReturnType<typeof openAgentApiRelayLink>
+  readonly link: ReturnType<typeof openRelayLinkThroughSession>
   readonly sockets: FakeSocket[]
   readonly fake: Fake
 }
@@ -104,7 +104,7 @@ const open = (place: { hash: string; host: string }): Opened => {
   const sockets: FakeSocket[] = []
   const fake = fakeApi()
   // Why: one Agent API per caller name (ED-2); every caller here is answered by the same fake.
-  const link = openAgentApiRelayLink(() => fake.api, place, (address) => {
+  const link = openRelayLinkThroughSession(() => fake.api, place, (address) => {
     const socket = new FakeSocket(address)
     sockets.push(socket)
     return socket as unknown as WebSocket

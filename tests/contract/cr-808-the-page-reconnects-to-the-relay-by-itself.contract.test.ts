@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { openAgentApiRelayLink } from '../../src/framework/single-html-shell/agent-api-relay-link'
+import { openRelayLinkThroughSession } from './relay-link-harness'
 import { specTable, unbroken } from './spec-table'
 
 type Json = Record<string, unknown>
@@ -89,7 +89,7 @@ const openLink = (): Harness => {
       return { stamp: 'stamp-1' }
     },
   }
-  const open = openAgentApiRelayLink as unknown as (
+  const open = openRelayLinkThroughSession as unknown as (
     api: unknown,
     place: { hash: string; host: string },
     openSocket: (address: string) => unknown,

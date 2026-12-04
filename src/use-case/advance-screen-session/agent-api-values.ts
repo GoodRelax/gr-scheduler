@@ -6,13 +6,19 @@
 
 import { NO_EFFECTS, unchanged, type Step } from './session-step'
 
+export interface AgentApiValuesStateCarried {
+  readonly triesMade: number
+}
+
 export interface AgentApiValuesEventCarried {
   readonly isRememberedEnabled: boolean
+  readonly isRefusedByRelay: boolean
 }
 
 export type AgentApiValuesEffect =
-  | { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice'> }
-  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' }
+  | { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice' | 'startRelayRetryTimer'> }
+  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' }
+  | { readonly type: 'startRelayRetryTimer'; readonly delayMs: number }
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/state-machines.json, region agentApi (table T-296).
@@ -22,13 +28,28 @@ export type AgentApiValuesKey =
   | 'agentApi'
   | 'agentApiEnablingStateMachine.disabled'
   | 'agentApiEnablingStateMachine.enabled'
+  | 'agentApiRelayLinkStateMachine.unlinked'
+  | 'agentApiRelayLinkStateMachine.opening'
+  | 'agentApiRelayLinkStateMachine.linked'
+  | 'agentApiRelayLinkStateMachine.waitingToRetry'
+  | 'agentApiRelayLinkStateMachine.retrying'
+  | 'agentApiRelayLinkStateMachine.relinked'
 
 export type AgentApiEnablingState =
   | { readonly kind: 'disabled' }
   | { readonly kind: 'enabled' }
 
+export type AgentApiRelayLinkState =
+  | { readonly kind: 'unlinked' }
+  | { readonly kind: 'opening' }
+  | { readonly kind: 'linked' }
+  | { readonly kind: 'waitingToRetry'; readonly triesMade: AgentApiValuesStateCarried['triesMade'] }
+  | { readonly kind: 'retrying'; readonly triesMade: AgentApiValuesStateCarried['triesMade'] }
+  | { readonly kind: 'relinked'; readonly triesMade: AgentApiValuesStateCarried['triesMade'] }
+
 export interface AgentApiValues {
   readonly currentAgentApiEnablingState: AgentApiEnablingState
+  readonly currentAgentApiRelayLinkState: AgentApiRelayLinkState
 }
 
 export type AgentApiValuesAxes = Omit<AgentApiValues, never>
@@ -36,25 +57,50 @@ export type AgentApiValuesAxes = Omit<AgentApiValues, never>
 export type AgentApiValuesEvent =
   | { readonly type: 'agentApiEntryPressed' }
   | { readonly type: 'rememberedEnablingLoaded'; readonly isRememberedEnabled: AgentApiValuesEventCarried['isRememberedEnabled'] }
+  | { readonly type: 'relayLinkOpenAsked' }
+  | { readonly type: 'relayLinkCloseAsked' }
+  | { readonly type: 'relayLinkOpened' }
+  | { readonly type: 'relayLinkClosed'; readonly isRefusedByRelay: AgentApiValuesEventCarried['isRefusedByRelay'] }
+  | { readonly type: 'relayRetryDelayPassed' }
 
 export type AgentApiValuesEffectName =
   | 'storeAgentApiEnabling'
   | 'raiseNotice'
+  | 'openRelaySocket'
+  | 'startRelayRetryTimer'
+  | 'closeRelayLink'
 
 export type AgentApiValuesGuardName =
   | 'isRememberedEnabled'
+  | 'isRefusedByRelay'
+  | 'hasRetryLeft'
 
 const agentApiEnablingStateMachine: { readonly initial: AgentApiEnablingState } = {
   initial: { kind: 'disabled' },
 }
 
+const agentApiRelayLinkStateMachine: { readonly initial: AgentApiRelayLinkState } = {
+  initial: { kind: 'unlinked' },
+}
+
 const AGENT_API_VALUES_INITIAL_AXES: AgentApiValuesAxes = {
   currentAgentApiEnablingState: agentApiEnablingStateMachine.initial,
+  currentAgentApiRelayLinkState: agentApiRelayLinkStateMachine.initial,
 }
 
 const AGENT_API_VALUES_GUARDS = {
   isRememberedEnabled: (event: Extract<AgentApiValuesEvent, { readonly type: 'rememberedEnablingLoaded' }>): boolean =>
     event.isRememberedEnabled,
+  isRefusedByRelay: (event: Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>): boolean =>
+    event.isRefusedByRelay,
+  hasRetryLeft: (values: AgentApiValues): boolean => {
+    const agentApiRelayLinkTriesMade =
+      values.currentAgentApiRelayLinkState.kind === 'waitingToRetry' ? values.currentAgentApiRelayLinkState.triesMade
+      : values.currentAgentApiRelayLinkState.kind === 'retrying' ? values.currentAgentApiRelayLinkState.triesMade
+      : values.currentAgentApiRelayLinkState.kind === 'relinked' ? values.currentAgentApiRelayLinkState.triesMade
+      : null
+    return relayRetryDelayAfter(agentApiRelayLinkTriesMade) != null
+  },
 }
 // </generated>
 
@@ -88,11 +134,98 @@ function onRememberedEnablingLoaded(values: AgentApiValues, event: EventOf<'reme
   return { state: { ...values, currentAgentApiEnablingState: ENABLED }, effects: NO_EFFECTS }
 }
 
+// Why: the waits before each reconnect try (design-mcp-relay.md 5); hasRetryLeft reads the count off its length.
+const RELAY_RETRY_DELAYS_MS = [1000, 2000, 4000, 8000] as const
+
+/** @purity pure */
+function relayRetryDelayAfter(triesMade: number | null): number | null {
+  return triesMade === null ? null : ((RELAY_RETRY_DELAYS_MS as readonly number[])[triesMade] ?? null)
+}
+
+const UNLINKED: AgentApiRelayLinkState = AGENT_API_VALUES_INITIAL_AXES.currentAgentApiRelayLinkState
+const OPENING: AgentApiRelayLinkState = { kind: 'opening' }
+const LINKED: AgentApiRelayLinkState = { kind: 'linked' }
+const RELAY_LOST: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-90' }
+
+/** @purity pure */
+function relayLinkStep(values: AgentApiValues, next: AgentApiRelayLinkState, effects: readonly AgentApiValuesEffect[]): AgentApiStep {
+  return { state: { ...values, currentAgentApiRelayLinkState: next }, effects }
+}
+
+/** @purity pure */
+function waitingToRetryStep(values: AgentApiValues, triesMade: number, delayMs: number): AgentApiStep {
+  return relayLinkStep(values, { kind: 'waitingToRetry', triesMade }, [{ type: 'startRelayRetryTimer', delayMs }])
+}
+
+/** @purity pure */
+function freshRetryStep(values: AgentApiValues): AgentApiStep {
+  return waitingToRetryStep(values, 0, RELAY_RETRY_DELAYS_MS[0])
+}
+
+/** @purity pure */
+function retryOrGiveUp(values: AgentApiValues, triesMade: number): AgentApiStep {
+  const delayMs = relayRetryDelayAfter(triesMade)
+  if (!AGENT_API_VALUES_GUARDS.hasRetryLeft(values) || delayMs === null) return relayLinkStep(values, UNLINKED, [RELAY_LOST])
+  return waitingToRetryStep(values, triesMade, delayMs)
+}
+
+/** @purity pure */
+function onRelayLinkOpenAsked(values: AgentApiValues): AgentApiStep {
+  if (values.currentAgentApiRelayLinkState.kind !== 'unlinked') return unchanged(values)
+  return relayLinkStep(values, OPENING, [{ type: 'openRelaySocket' }])
+}
+
+/** @purity pure */
+function onRelayLinkCloseAsked(values: AgentApiValues): AgentApiStep {
+  if (values.currentAgentApiRelayLinkState.kind === 'unlinked') return unchanged(values)
+  return relayLinkStep(values, UNLINKED, [{ type: 'closeRelayLink' }])
+}
+
+/** @purity pure */
+function onRelayLinkOpened(values: AgentApiValues): AgentApiStep {
+  const link = values.currentAgentApiRelayLinkState
+  if (link.kind === 'opening') return relayLinkStep(values, LINKED, NO_EFFECTS)
+  if (link.kind === 'retrying') return relayLinkStep(values, { kind: 'relinked', triesMade: link.triesMade }, NO_EFFECTS)
+  return unchanged(values)
+}
+
+// Why: waking from modern standby drops the link while the relay runs on (CR-808), so it is tried again before RS-90.
+/** @purity pure */
+function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClosed'>): AgentApiStep {
+  const link = values.currentAgentApiRelayLinkState
+  const isRefused = AGENT_API_VALUES_GUARDS.isRefusedByRelay(event)
+  switch (link.kind) {
+    case 'opening':
+      return relayLinkStep(values, UNLINKED, NO_EFFECTS)
+    case 'linked':
+      return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_LOST]) : freshRetryStep(values)
+    case 'retrying':
+      return retryOrGiveUp(values, link.triesMade)
+    case 'relinked':
+      return isRefused ? retryOrGiveUp(values, link.triesMade) : freshRetryStep(values)
+    case 'unlinked':
+    case 'waitingToRetry':
+      return unchanged(values)
+  }
+}
+
+/** @purity pure */
+function onRelayRetryDelayPassed(values: AgentApiValues): AgentApiStep {
+  const link = values.currentAgentApiRelayLinkState
+  if (link.kind !== 'waitingToRetry') return unchanged(values)
+  return relayLinkStep(values, { kind: 'retrying', triesMade: link.triesMade + 1 }, [{ type: 'openRelaySocket' }])
+}
+
 const HANDLERS: {
   readonly [T in AgentApiValuesEvent['type']]: (values: AgentApiValues, event: EventOf<T>) => AgentApiStep
 } = {
   agentApiEntryPressed: onAgentApiEntryPressed,
   rememberedEnablingLoaded: onRememberedEnablingLoaded,
+  relayLinkOpenAsked: onRelayLinkOpenAsked,
+  relayLinkCloseAsked: onRelayLinkCloseAsked,
+  relayLinkOpened: onRelayLinkOpened,
+  relayLinkClosed: onRelayLinkClosed,
+  relayRetryDelayPassed: onRelayRetryDelayPassed,
 }
 
 // Spec: SF-2, SF-8, T-296

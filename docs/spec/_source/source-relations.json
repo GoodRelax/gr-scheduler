@@ -337,23 +337,23 @@
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 107,
-    "rows": 93,
-    "xEvidence": 146
+    "evidence": 108,
+    "rows": 95,
+    "xEvidence": 152
    },
    "prefixes": [
     "FR"
    ],
-   "count": 346
+   "count": 355
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 269,
-    "rows": 202,
-    "xEvidence": 381
+    "evidence": 281,
+    "rows": 208,
+    "xEvidence": 398
    },
    "prefixes": [
     "AG",
@@ -404,7 +404,7 @@
     "WM",
     "ZE"
    ],
-   "count": 852
+   "count": 887
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -516,15 +516,15 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "evidence": 5,
-    "rows": 5,
-    "xEffectArgument": 23,
-    "xEvidence": 12
+    "evidence": 6,
+    "rows": 6,
+    "xEffectArgument": 26,
+    "xEvidence": 15
    },
    "prefixes": [
     "RS"
    ],
-   "count": 45
+   "count": 53
   },
   {
    "from": "docs/spec/_source/state-machines.json",

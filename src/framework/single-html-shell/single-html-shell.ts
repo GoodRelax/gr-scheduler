@@ -61,7 +61,7 @@ import {
   STARTUP_TEMPLATE_ELEMENT_ID,
 } from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
-import { openAgentApiRelayLink, type AgentApiRelayLink } from './agent-api-relay-link'
+import { RELAY_LINK_CLOSE_ASKED, RELAY_LINK_OPEN_ASKED, agentApiRelayLinkOf } from './agent-api-relay-link'
 
 const SCHEDULE_CANVAS_ROLE = 'Schedule Canvas'
 
@@ -232,7 +232,6 @@ function appShellSource(): AppShellSource {
 
 const AGENT_API_IDENTIFIER = 'grSchedulerAgentApi'
 
-const RELAY_LOST_REASON: StartupNoticeReason = 'RS-90'
 
 // Spec: ED-2, LM-16
 // Why: the writer of a caller that gave no name; the stamp's Editor needs a name for an agent (JDG-4245).
@@ -470,21 +469,20 @@ function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerNa
   return apiOf
 }
 
-// Spec: T-077, FR-065, AG-12, RS-90, IMPS-1058
+// Spec: T-077, FR-065, AG-12, IMPS-1058
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
-  let relayLink: AgentApiRelayLink | null = null
+  const relayLink = agentApiRelayLinkOf(window.location, (address) => new WebSocket(address), running.sendRelayLinkEvent)
+  running.holdRelayLink(relayLink.hands)
   running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled) => {
-    relayLink?.close()
-    relayLink = null
+    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
     if (!isEnabled) {
       Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER)
       return
     }
     const apiOf = agentApiPerCaller(running, schemaVersion)
     Reflect.set(globalThis, AGENT_API_IDENTIFIER, apiOf(null))
-    relayLink = openAgentApiRelayLink(apiOf, window.location, (address) => new WebSocket(address), () =>
-      running.raiseStartupNotice(RELAY_LOST_REASON))
+    if (relayLink.aimAt(apiOf)) running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
   })
 }
 

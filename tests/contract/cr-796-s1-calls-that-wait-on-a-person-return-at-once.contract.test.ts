@@ -15,7 +15,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
-import { openAgentApiRelayLink } from '../../src/framework/single-html-shell/agent-api-relay-link'
+import { openRelayLinkThroughSession } from './relay-link-harness'
 import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { emptyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { specTable, unbroken } from './spec-table'
@@ -282,7 +282,7 @@ describe('CR-796 / CR-808 openAgentApiRelayLink(api, place, openSocket, onLost):
   const openLink = (): { link: { close(): void } | null; socket: FakeSocket; sockets: FakeSocket[]; lost: number[] } => {
     const sockets: FakeSocket[] = []
     const lost: number[] = []
-    const open = openAgentApiRelayLink as unknown as (
+    const open = openRelayLinkThroughSession as unknown as (
       api: unknown,
       place: { hash: string; host: string },
       openSocket: (address: string) => unknown,

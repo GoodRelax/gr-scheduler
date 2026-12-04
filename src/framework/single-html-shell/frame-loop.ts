@@ -95,6 +95,7 @@ import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
 import { interactionRecorderOf, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import { effectRunnersOf, runSessionEffects, screenEffectHandsOf } from './session-effects'
+import { relayLinkSlotOf, type RelayLinkEvent, type RelayLinkHands } from './agent-api-relay-link'
 import { heldViewPlaceOf, type HeldViewPlace } from './view-place'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
@@ -259,7 +260,7 @@ export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
 
 export type StartupNoticeReason = Extract<
   NoticeReason,
-  'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-48' | 'RS-51' | 'RS-63' | 'RS-64' | 'RS-67' | 'RS-90'
+  'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-48' | 'RS-51' | 'RS-63' | 'RS-64' | 'RS-67'
 >
 
 export interface FrameLoop {
@@ -282,6 +283,10 @@ export interface FrameLoop {
   agentApiSeams(): AgentApiSeams
   /** @purity non-pure */
   watchAgentApiEnabling(watch: (isEnabled: boolean) => void): void
+  /** @purity non-pure */
+  holdRelayLink(hands: RelayLinkHands): void
+  /** @purity non-pure */
+  sendRelayLinkEvent(event: RelayLinkEvent): void
   /** @purity non-pure */
   raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null): void
   /** @purity non-pure */
@@ -493,6 +498,7 @@ export function frameLoop(
   const { windows, delayDiagnostics, parentTasks } = screenHoldsOf(screenLink, () => shownTasks)
   const owedOnNextFrame = owedOnNextFrameHoldOf()
   let agentApiEnablingWatch: ((isEnabled: boolean) => void) | null = null
+  const relayLinkSlot = relayLinkSlotOf()
   const tellNewCapStop = toldStackSafetyCapStopHoldOf()
   const underPointer = underPointerHoldOf()
   const drawnPictureAt = drawnPictureHoldOf()
@@ -574,12 +580,7 @@ export function frameLoop(
     followChoiceOnPanel: (frame) => followChoiceOnPanel(parts, frame),
   }
 
-  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, {
-    askBrowserForFullScreen,
-    startScaleMessageTimer,
-    startEntryRepeat: beginEntryRepeat,
-    storeAgentApiEnabling,
-  }))
+  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, { askBrowserForFullScreen, startScaleMessageTimer, startEntryRepeat: beginEntryRepeat, storeAgentApiEnabling, ...relayLinkSlot.hands }))
   sendToSession({ type: 'rememberedEnablingLoaded', isRememberedEnabled: isStartupAgentApiEnabled() }, null)
 
   /** @purity semi-pure-mutable */
@@ -743,6 +744,8 @@ export function frameLoop(
       agentApiEnablingWatch = watch
       if (isAgentApiEnabledIn(session)) watch(true)
     },
+    holdRelayLink: relayLinkSlot.hold,
+    sendRelayLinkEvent: (event) => sendToSession(event, null),
     /** @purity non-pure */
     raiseStartupNotice(reason: StartupNoticeReason, affectedCount: number | null = null): void {
       if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotice(reason, affectedCount)

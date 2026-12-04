@@ -52,6 +52,10 @@ export function unwiredEffect(effect: { readonly type: string }): never {
   throw new Error(`no runner is wired yet for the session effect ${effect.type}`)
 }
 
+type EntryOwnedHandName =
+  | 'askBrowserForFullScreen' | 'storeAgentApiEnabling' | 'startScaleMessageTimer' | 'startEntryRepeat'
+  | 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRelayLink'
+
 export interface ScreenEffectHands {
   readonly raiseNotice: (reason: NoticeReason) => void
   readonly storeScreenLanguage: (language: DisplayLanguage) => void
@@ -76,6 +80,9 @@ export interface ScreenEffectHands {
   readonly beginInteractionRecord: () => void
   readonly handInteractionRecordToClipboard: () => void
   readonly storeAgentApiEnabling: () => void
+  readonly openRelaySocket: () => void
+  readonly startRelayRetryTimer: (delayMs: number) => void
+  readonly closeRelayLink: () => void
   readonly focusSearchWord: () => void
   readonly raiseSearchPanel: () => void
   readonly issueBaseChangeCommand: (effect: Extract<SessionEffect, { readonly type: 'issueBaseChangeCommand' }>, frame: FrameValues | null) => void
@@ -132,10 +139,22 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
 
     beginInteractionRecord: () => hands.beginInteractionRecord(),
     handInteractionRecordToClipboard: () => hands.handInteractionRecordToClipboard(),
-
     storeAgentApiEnabling: () => hands.storeAgentApiEnabling(),
+    ...relayLinkRunnersOf(hands),
     ...screenDraftRunnersOf(hands),
     ...tableWindowExitRunnersOf(hands),
+  }
+}
+
+type RelayLinkEffectName = 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRelayLink'
+
+// Spec: AG-12, T-296
+/** @purity pure */
+function relayLinkRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, RelayLinkEffectName> {
+  return {
+    openRelaySocket: () => hands.openRelaySocket(),
+    startRelayRetryTimer: (effect) => hands.startRelayRetryTimer(effect.delayMs),
+    closeRelayLink: () => hands.closeRelayLink(),
   }
 }
 
@@ -163,11 +182,11 @@ function screenDraftRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<Sess
 }
 
 // Spec: UF-123, SF-6, SF-7
-// Why: built once with the entry's wiring; making it calls no hand, and the four entry-owned hands come in beside the parts.
+// Why: built once with the entry's wiring; making it calls no hand, and the entry-owned hands come in beside the parts.
 /** @purity non-pure */
 export function screenEffectHandsOf(
   parts: FrameLoopParts,
-  entry: Pick<ScreenEffectHands, 'askBrowserForFullScreen' | 'storeAgentApiEnabling' | 'startScaleMessageTimer' | 'startEntryRepeat'>,
+  entry: Pick<ScreenEffectHands, EntryOwnedHandName>,
 ): ScreenEffectHands {
   return {
     ...entry,

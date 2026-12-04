@@ -1,4 +1,4 @@
-// Contract test: table T-296 agentApiEnablingStateMachine (figure F-042) against advanceScreenSession.
+// Contract test: table T-296 agentApiEnablingStateMachine and agentApiRelayLinkStateMachine (figure F-042) against advanceScreenSession.
 
 
 import { describe, expect, it } from 'vitest'
@@ -9,26 +9,36 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { branchHolds, type GuardTerm } from './guard-language'
 import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawBranch = {
   readonly to?: string
-  readonly guard?: readonly { readonly name: string }[]
+  readonly guard?: readonly GuardTerm[]
   readonly effect?: string
   readonly effectArgument?: string
 }
-type RawState = { readonly key: string; readonly initial: boolean; readonly parent: string | null; readonly carries: readonly unknown[] }
+type RawState = {
+  readonly key: string
+  readonly initial: boolean
+  readonly parent: string | null
+  readonly carries: readonly { readonly name: string }[]
+  readonly entry?: { readonly effect: string }
+  readonly exit?: { readonly effect: string }
+}
 type RawMachine = {
   readonly name: string
   readonly states: readonly RawState[]
-  readonly transitions: Readonly<Record<string, Readonly<Record<string, RawBranch>>>>
+  readonly transitions: Readonly<Record<string, Readonly<Record<string, RawBranch | readonly RawBranch[]>>>>
+  readonly unhandled: readonly { readonly source: string; readonly trigger: string; readonly handling: string }[]
 }
 type RawEvent = { readonly key: string; readonly carries: readonly { readonly name: string }[] }
 type RawRegion = {
   readonly region: string
   readonly holds?: string
   readonly events: readonly RawEvent[]
+  readonly guards?: readonly { readonly name: string; readonly condition: string }[]
   readonly machines: readonly RawMachine[]
   readonly root: { readonly carries: readonly unknown[]; readonly transitions: Readonly<Record<string, RawBranch>> }
 }
@@ -46,15 +56,34 @@ function regionNamed(name: string): RawRegion {
   return region
 }
 
+function machineNamed(region: RawRegion, name: string): RawMachine {
+  const machine = region.machines.find((m) => m.name === name)
+  if (machine === undefined) throw new Error(`region ${region.region} has no machine ${name}`)
+  return machine
+}
+
 const AGENT = regionNamed('agentApi')
 const OTHER_REGIONS = REGIONS.map((r) => r.region).filter((name) => name !== AGENT.region)
-const MACHINE = AGENT.machines[0] as RawMachine
+const MACHINE = machineNamed(AGENT, 'agentApiEnablingStateMachine')
 const FIELD = currentStateFieldOf(MACHINE.name)
+const RELAY = machineNamed(AGENT, 'agentApiRelayLinkStateMachine')
+const RELAY_FIELD = currentStateFieldOf(RELAY.name)
 const PRESS = { type: 'agentApiEntryPressed' }
 const loaded = (isRememberedEnabled: boolean): Loose => ({ type: 'rememberedEnablingLoaded', isRememberedEnabled })
-const AGENT_EFFECTS = ['storeAgentApiEnabling']
+const OPEN_ASKED = { type: 'relayLinkOpenAsked' }
+const CLOSE_ASKED = { type: 'relayLinkCloseAsked' }
+const OPENED = { type: 'relayLinkOpened' }
+const closed = (isRefusedByRelay: boolean): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay })
+const DELAY_PASSED = { type: 'relayRetryDelayPassed' }
+const ENABLING_EFFECTS = ['storeAgentApiEnabling']
+const RELAY_EFFECTS = ['openRelaySocket', 'startRelayRetryTimer', 'closeRelayLink']
+const AGENT_EFFECTS = [...ENABLING_EFFECTS, ...RELAY_EFFECTS]
 const STORE = { type: 'storeAgentApiEnabling' }
 const NOTICE_RS20 = { type: 'raiseNotice', reason: 'RS-20' }
+const NOTICE_RS90 = { type: 'raiseNotice', reason: 'RS-90' }
+const OPEN_SOCKET = { type: 'openRelaySocket' }
+const CLOSE_LINK = { type: 'closeRelayLink' }
+const retryTimer = (delayMs: number): Loose => ({ type: 'startRelayRetryTimer', delayMs })
 
 function regionsOf(session: ScreenSession): Loose {
   return session as unknown as Loose
@@ -66,6 +95,10 @@ function agentOf(session: ScreenSession): Loose {
 
 function enablingOf(session: ScreenSession): Loose {
   return agentOf(session)[FIELD] as Loose
+}
+
+function relayOf(session: ScreenSession): Loose {
+  return agentOf(session)[RELAY_FIELD] as Loose
 }
 
 function step(session: ScreenSession, event: Loose): ReturnType<typeof advanceScreenSession> {
@@ -84,6 +117,14 @@ const byType = (a: Loose, b: Loose): number => String(a['type']).localeCompare(S
 
 function withEnabling(kind: string, base: ScreenSession = emptyScreenSession): ScreenSession {
   return { ...regionsOf(base), [AGENT.region]: { ...agentOf(base), [FIELD]: { kind } } } as unknown as ScreenSession
+}
+
+function relayState(kind: string, triesMade?: number): Loose {
+  return triesMade === undefined ? { kind } : { kind, triesMade }
+}
+
+function withRelay(state: Loose, base: ScreenSession = emptyScreenSession): ScreenSession {
+  return { ...regionsOf(base), [AGENT.region]: { ...agentOf(base), [RELAY_FIELD]: state } } as unknown as ScreenSession
 }
 
 const RUNGS = ['notice', 'textEntry', 'confirmation', 'surface', 'gesture', 'propertiesPanel', 'armed', 'selection', 'dualCursorMode', 'tooltip']
@@ -173,19 +214,76 @@ const OWN_EVENTS: readonly (readonly [string, Loose])[] = [
   ['rememberedEnablingLoaded(false)', loaded(false)],
 ]
 
-describe('T-296 manuscript: agentApiEnablingStateMachine holds two flat states and two events', () => {
+const RELAY_EVENTS: readonly (readonly [string, Loose])[] = [
+  ['relayLinkOpenAsked', OPEN_ASKED],
+  ['relayLinkCloseAsked', CLOSE_ASKED],
+  ['relayLinkOpened', OPENED],
+  ['relayLinkClosed(false)', closed(false)],
+  ['relayLinkClosed(true)', closed(true)],
+  ['relayRetryDelayPassed', DELAY_PASSED],
+]
+
+// Why: one value per leaf state, with the counts the retry rule turns on (before, at and past the last of 4 tries).
+const RELAY_STATES: readonly (readonly [string, Loose])[] = [
+  ['unlinked', relayState('unlinked')],
+  ['opening', relayState('opening')],
+  ['linked', relayState('linked')],
+  ...[0, 1, 3].map((t) => [`waitingToRetry(${t})`, relayState('waitingToRetry', t)] as const),
+  ...[1, 2, 3, 4].map((t) => [`retrying(${t})`, relayState('retrying', t)] as const),
+  ...[1, 2, 4].map((t) => [`relinked(${t})`, relayState('relinked', t)] as const),
+]
+
+describe('T-296 manuscript: the agentApi region holds two orthogonal machines', () => {
+  it('the machines are agentApiEnablingStateMachine and agentApiRelayLinkStateMachine', () => {
+    expect(AGENT.machines.map((m) => m.name)).toEqual(['agentApiEnablingStateMachine', 'agentApiRelayLinkStateMachine'])
+  })
+
   it('states disabled (initial) and enabled, flat, carrying no values', () => {
-    expect(AGENT.machines.map((m) => m.name)).toEqual(['agentApiEnablingStateMachine'])
     expect(MACHINE.states.map((s) => [s.key, s.initial, s.parent, s.carries.length])).toEqual([
       ['disabled', true, null, 0],
       ['enabled', false, null, 0],
     ])
   })
 
-  it('agentApiEntryPressed carries nothing; rememberedEnablingLoaded carries isRememberedEnabled', () => {
+  it('relay link states: unlinked (initial), opening, linked, and waitingToRetry / retrying / relinked carrying triesMade', () => {
+    expect(RELAY.states.map((s) => [s.key, s.initial, s.parent, s.carries.map((c) => c.name)])).toEqual([
+      ['unlinked', true, null, []],
+      ['opening', false, null, []],
+      ['linked', false, null, []],
+      ['waitingToRetry', false, null, ['triesMade']],
+      ['retrying', false, null, ['triesMade']],
+      ['relinked', false, null, ['triesMade']],
+    ])
+  })
+
+  it('entry effects: opening and retrying open the relay socket, waitingToRetry starts the retry timer; no exit', () => {
+    expect(RELAY.states.map((s) => [s.key, s.entry?.effect ?? null, s.exit?.effect ?? null])).toEqual([
+      ['unlinked', null, null],
+      ['opening', 'openRelaySocket', null],
+      ['linked', null, null],
+      ['waitingToRetry', 'startRelayRetryTimer', null],
+      ['retrying', 'openRelaySocket', null],
+      ['relinked', null, null],
+    ])
+  })
+
+  it('agentApiEntryPressed carries nothing; rememberedEnablingLoaded carries isRememberedEnabled; relayLinkClosed carries isRefusedByRelay', () => {
     expect(AGENT.events.map((e) => [e.key, e.carries.map((c) => c.name)])).toEqual([
       ['agentApiEntryPressed', []],
       ['rememberedEnablingLoaded', ['isRememberedEnabled']],
+      ['relayLinkOpenAsked', []],
+      ['relayLinkCloseAsked', []],
+      ['relayLinkOpened', []],
+      ['relayLinkClosed', ['isRefusedByRelay']],
+      ['relayRetryDelayPassed', []],
+    ])
+  })
+
+  it('the guards are isRememberedEnabled, isRefusedByRelay and hasRetryLeft', () => {
+    expect((AGENT.guards ?? []).map((g) => [g.name, g.condition])).toEqual([
+      ['isRememberedEnabled', 'event.isRememberedEnabled'],
+      ['isRefusedByRelay', 'event.isRefusedByRelay'],
+      ['hasRetryLeft', 'relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null'],
     ])
   })
 
@@ -194,13 +292,52 @@ describe('T-296 manuscript: agentApiEnablingStateMachine holds two flat states a
       disabled: { to: 'enabled' },
       enabled: { to: 'disabled', effect: 'raiseNotice', effectArgument: 'RS-20' },
     })
-    expect(MACHINE.transitions['agentApiEntryPressed']?.['disabled']?.effect).toBeUndefined()
+    expect((MACHINE.transitions['agentApiEntryPressed']?.['disabled'] as RawBranch | undefined)?.effect).toBeUndefined()
     expect(MACHINE.transitions['enablingAskedByDialogueField']).toBeUndefined()
     expect(Object.keys(MACHINE.transitions['rememberedEnablingLoaded'] ?? {})).toEqual(['disabled'])
     expect(MACHINE.transitions['rememberedEnablingLoaded']?.['disabled']).toMatchObject({
       to: 'enabled',
       guard: [{ name: 'isRememberedEnabled' }],
     })
+  })
+
+  it('the relay link cells are exactly those of T-296', () => {
+    const t = RELAY.transitions
+    expect(Object.keys(t).sort()).toEqual(['relayLinkCloseAsked', 'relayLinkClosed', 'relayLinkOpenAsked', 'relayLinkOpened', 'relayRetryDelayPassed'])
+    expect(t['relayLinkOpenAsked']).toEqual({ unlinked: expect.objectContaining({ to: 'opening' }) })
+    expect(Object.keys(t['relayLinkOpened'] ?? {}).sort()).toEqual(['opening', 'retrying'])
+    expect(t['relayLinkOpened']).toMatchObject({ opening: { to: 'linked' }, retrying: { to: 'relinked' } })
+    expect(Object.keys(t['relayLinkClosed'] ?? {}).sort()).toEqual(['linked', 'opening', 'relinked', 'retrying'])
+    expect(t['relayLinkClosed']?.['opening']).toMatchObject({ to: 'unlinked' })
+    expect((t['relayLinkClosed']?.['opening'] as RawBranch).guard).toBeUndefined()
+    expect((t['relayLinkClosed']?.['opening'] as RawBranch).effect).toBeUndefined()
+    expect(t['relayLinkClosed']?.['linked']).toMatchObject([
+      { to: 'waitingToRetry', guard: [{ name: 'isRefusedByRelay', not: true }] },
+      { to: 'unlinked', guard: [{ name: 'isRefusedByRelay' }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+    ])
+    expect(t['relayLinkClosed']?.['retrying']).toMatchObject([
+      { to: 'waitingToRetry', guard: [{ name: 'hasRetryLeft' }] },
+      { to: 'unlinked', guard: [{ name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+    ])
+    expect(t['relayLinkClosed']?.['relinked']).toMatchObject([
+      { to: 'waitingToRetry', guard: [{ name: 'isRefusedByRelay', not: true }] },
+      { to: 'waitingToRetry', guard: [{ name: 'isRefusedByRelay' }, { name: 'hasRetryLeft' }] },
+      { to: 'unlinked', guard: [{ name: 'isRefusedByRelay' }, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+    ])
+    expect(t['relayRetryDelayPassed']).toEqual({ waitingToRetry: expect.objectContaining({ to: 'retrying' }) })
+    expect(Object.keys(t['relayLinkCloseAsked'] ?? {}).sort()).toEqual(['linked', 'opening', 'relinked', 'retrying', 'waitingToRetry'])
+    for (const cell of Object.values(t['relayLinkCloseAsked'] ?? {})) expect(cell).toMatchObject({ to: 'unlinked', effect: 'closeRelayLink' })
+  })
+
+  it('every other relay link state x event is an ignore cell (the leaves x events the table leaves blank)', () => {
+    const handled = new Set(Object.entries(RELAY.transitions).flatMap(([event, row]) => Object.keys(row).map((from) => `${from} x ${event}`)))
+    const ignored = RELAY.unhandled.map((u) => {
+      expect(u.handling, `${u.source} x ${u.trigger}`).toBe('ignore')
+      return `${u.source} x ${u.trigger}`
+    })
+    const all = RELAY.states.flatMap((s) => Object.keys(RELAY.transitions).map((event) => `${s.key} x ${event}`))
+    expect(all).toHaveLength(30)
+    expect([...ignored].sort()).toEqual(all.filter((cell) => !handled.has(cell)).sort())
   })
 
   it('the root carries no values and has one cell: storeAgentApiEnabling on agentApiEntryPressed', () => {
@@ -210,30 +347,39 @@ describe('T-296 manuscript: agentApiEnablingStateMachine holds two flat states a
   })
 })
 
-describe('SS-6 (T-296): the root\'s empty session holds disabled and nothing else', () => {
-  it('emptyScreenSession.agentApi is { currentAgentApiEnablingState: { kind: disabled } }', () => {
-    expect(agentOf(emptyScreenSession)).toEqual({ [FIELD]: { kind: MACHINE.states.find((s) => s.initial)?.key } })
+describe('SS-6 (T-296): the root\'s empty session holds disabled and unlinked and nothing else', () => {
+  it('emptyScreenSession.agentApi is { currentAgentApiEnablingState: { kind: disabled }, currentAgentApiRelayLinkState: { kind: unlinked } }', () => {
+    expect(agentOf(emptyScreenSession)).toEqual({
+      [FIELD]: { kind: MACHINE.states.find((s) => s.initial)?.key },
+      [RELAY_FIELD]: { kind: RELAY.states.find((s) => s.initial)?.key },
+    })
   })
 })
 
 describe('SD-3 (T-296): every cell of the table', () => {
   describe.each(BASES)('%s base', (_, base) => {
     it('disabled x agentApiEntryPressed -> enabled / storeAgentApiEnabling (root cell only)', () => {
-      const result = step(withEnabling('disabled', base), PRESS)
-      expect(agentOf(result.state)).toEqual({ [FIELD]: { kind: 'enabled' } })
+      const session = withEnabling('disabled', base)
+      const result = step(session, PRESS)
+      expect(enablingOf(result.state)).toEqual({ kind: 'enabled' })
+      expect(relayOf(result.state), 'the relay link is another machine').toBe(relayOf(session))
       expect(effectsOf(result)).toEqual([STORE])
     })
 
     // Spec: FR-365
     it('enabled x agentApiEntryPressed -> disabled / raiseNotice(RS-20) and the root cell storeAgentApiEnabling', () => {
-      const result = step(withEnabling('enabled', base), PRESS)
-      expect(agentOf(result.state)).toEqual({ [FIELD]: { kind: 'disabled' } })
+      const session = withEnabling('enabled', base)
+      const result = step(session, PRESS)
+      expect(enablingOf(result.state)).toEqual({ kind: 'disabled' })
+      expect(relayOf(result.state), 'the relay link is another machine').toBe(relayOf(session))
       expect(effectsOf(result).sort(byType)).toEqual([NOTICE_RS20, STORE].sort(byType))
     })
 
     it('disabled x rememberedEnablingLoaded [isRememberedEnabled] -> enabled, no effect', () => {
-      const result = step(withEnabling('disabled', base), loaded(true))
-      expect(agentOf(result.state)).toEqual({ [FIELD]: { kind: 'enabled' } })
+      const session = withEnabling('disabled', base)
+      const result = step(session, loaded(true))
+      expect(enablingOf(result.state)).toEqual({ kind: 'enabled' })
+      expect(relayOf(result.state), 'the relay link is another machine').toBe(relayOf(session))
       expect(result.effects).toEqual([])
     })
 
@@ -248,6 +394,75 @@ describe('SD-3 (T-296): every cell of the table', () => {
       expect(result.effects).toEqual([])
       expect(step(session, loaded(remembered)).effects).toBe(result.effects)
     })
+  })
+})
+
+type RelayCell = readonly [label: string, from: Loose, event: Loose, lands: Loose | null, effects: readonly Loose[]]
+
+// Spec: AG-12, RS-90, SD-1, SD-3, T-296
+// Why: predictions written from the printed table; lands null is a blank cell. Delays are design-mcp-relay.md
+// section 5 (1 s, 2 s, 4 s, 8 s); entering a state runs its entry, and the cell's own effect is listed beside it.
+const RELAY_CELLS: readonly RelayCell[] = [
+  ['unlinked x relayLinkOpenAsked -> opening / entry openRelaySocket', relayState('unlinked'), OPEN_ASKED, relayState('opening'), [OPEN_SOCKET]],
+  ['opening x relayLinkOpened -> linked', relayState('opening'), OPENED, relayState('linked'), []],
+  ['opening x relayLinkClosed(false) -> unlinked, no notice, no retry', relayState('opening'), closed(false), relayState('unlinked'), []],
+  ['opening x relayLinkClosed(true) -> unlinked, no notice, no retry', relayState('opening'), closed(true), relayState('unlinked'), []],
+  ['opening x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('opening'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
+  ['linked x relayLinkClosed [not isRefusedByRelay] -> waitingToRetry(0) / entry startRelayRetryTimer(1 s)', relayState('linked'), closed(false), relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  ['linked x relayLinkClosed [isRefusedByRelay] -> unlinked / raiseNotice(RS-90)', relayState('linked'), closed(true), relayState('unlinked'), [NOTICE_RS90]],
+  ['linked x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('linked'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
+  ['waitingToRetry(0) x relayRetryDelayPassed -> retrying(1) / entry openRelaySocket', relayState('waitingToRetry', 0), DELAY_PASSED, relayState('retrying', 1), [OPEN_SOCKET]],
+  ['waitingToRetry(1) x relayRetryDelayPassed -> retrying(2) / entry openRelaySocket', relayState('waitingToRetry', 1), DELAY_PASSED, relayState('retrying', 2), [OPEN_SOCKET]],
+  ['waitingToRetry(3) x relayRetryDelayPassed -> retrying(4) / entry openRelaySocket', relayState('waitingToRetry', 3), DELAY_PASSED, relayState('retrying', 4), [OPEN_SOCKET]],
+  ['waitingToRetry(1) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('waitingToRetry', 1), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
+  ['retrying(1) x relayLinkOpened -> relinked(1)', relayState('retrying', 1), OPENED, relayState('relinked', 1), []],
+  ['retrying(4) x relayLinkOpened -> relinked(4)', relayState('retrying', 4), OPENED, relayState('relinked', 4), []],
+  ['retrying(1) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(1) / entry startRelayRetryTimer(2 s)', relayState('retrying', 1), closed(false), relayState('waitingToRetry', 1), [retryTimer(2000)]],
+  ['retrying(2) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(4 s)', relayState('retrying', 2), closed(false), relayState('waitingToRetry', 2), [retryTimer(4000)]],
+  ['retrying(3) x relayLinkClosed(true) [hasRetryLeft] -> waitingToRetry(3) / entry startRelayRetryTimer(8 s)', relayState('retrying', 3), closed(true), relayState('waitingToRetry', 3), [retryTimer(8000)]],
+  ['retrying(4) x relayLinkClosed(false) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('retrying', 4), closed(false), relayState('unlinked'), [NOTICE_RS90]],
+  ['retrying(4) x relayLinkClosed(true) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('retrying', 4), closed(true), relayState('unlinked'), [NOTICE_RS90]],
+  ['retrying(2) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('retrying', 2), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
+  ['relinked(2) x relayLinkClosed [not isRefusedByRelay] -> waitingToRetry(0) / entry startRelayRetryTimer(1 s)', relayState('relinked', 2), closed(false), relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  ['relinked(4) x relayLinkClosed [not isRefusedByRelay] -> waitingToRetry(0) / entry startRelayRetryTimer(1 s)', relayState('relinked', 4), closed(false), relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  ['relinked(1) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(1) / entry startRelayRetryTimer(2 s)', relayState('relinked', 1), closed(true), relayState('waitingToRetry', 1), [retryTimer(2000)]],
+  ['relinked(2) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(4 s)', relayState('relinked', 2), closed(true), relayState('waitingToRetry', 2), [retryTimer(4000)]],
+  ['relinked(4) x relayLinkClosed [isRefusedByRelay & not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('relinked', 4), closed(true), relayState('unlinked'), [NOTICE_RS90]],
+  ['relinked(1) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('relinked', 1), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
+  ...(
+    [
+      ['unlinked', relayState('unlinked'), [CLOSE_ASKED, OPENED, closed(false), closed(true), DELAY_PASSED]],
+      ['opening', relayState('opening'), [OPEN_ASKED, DELAY_PASSED]],
+      ['linked', relayState('linked'), [OPEN_ASKED, OPENED, DELAY_PASSED]],
+      ['waitingToRetry(1)', relayState('waitingToRetry', 1), [OPEN_ASKED, OPENED, closed(false), closed(true)]],
+      ['retrying(2)', relayState('retrying', 2), [OPEN_ASKED, DELAY_PASSED]],
+      ['relinked(2)', relayState('relinked', 2), [OPEN_ASKED, OPENED, DELAY_PASSED]],
+    ] as const
+  ).flatMap(([label, from, events]) =>
+    events.map((event): RelayCell => [`${label} x ${JSON.stringify(event)}: blank (ignore)`, from, event, null, []]),
+  ),
+]
+
+describe('SD-3 (T-296): every cell of the agentApiRelayLinkStateMachine table, entry effects included', () => {
+  describe.each(BASES)('%s base', (_, base) => {
+    it.each(RELAY_CELLS)('%s', (_, from, event, lands, effects) => {
+      const session = withRelay(from, base)
+      const result = step(session, event)
+      if (lands === null) {
+        expect(result.state, 'a blank cell: the same session reference').toBe(session)
+        expect(result.effects).toEqual([])
+        return
+      }
+      expect(relayOf(result.state)).toEqual(lands)
+      expect(enablingOf(result.state), 'the enabling is another machine').toBe(enablingOf(session))
+      expect(effectsOf(result)).toEqual(effects)
+    })
+  })
+
+  it('the predictions cover every leaf x event of the relay link table', () => {
+    const covered = new Set(RELAY_CELLS.map(([, from, event]) => `${String(from['kind'])} x ${String(event['type'])}`))
+    const all = RELAY.states.flatMap((s) => AGENT.events.filter((e) => e.key in RELAY.transitions).map((e) => `${s.key} x ${e.key}`))
+    expect(all.filter((cell) => !covered.has(cell))).toEqual([])
   })
 })
 
@@ -288,12 +503,12 @@ describe('RS-20: raiseNotice with reason RS-20 only on enabled -> disabled', () 
 })
 
 describe('SS-5: this region\'s events never change another region', () => {
-  const cases = BASES.flatMap(([name, base]) =>
-    MACHINE.states.flatMap((s) => OWN_EVENTS.map(([label, event]) => [`${name} & ${s.key} x ${label}`, s.key, base, event] as const)),
-  )
+  const cases = BASES.flatMap(([name, base]) => [
+    ...MACHINE.states.flatMap((s) => OWN_EVENTS.map(([label, event]) => [`${name} & ${s.key} x ${label}`, withEnabling(s.key, base), event] as const)),
+    ...RELAY_STATES.flatMap(([state, value]) => RELAY_EVENTS.map(([label, event]) => [`${name} & ${state} x ${label}`, withRelay(value, base), event] as const)),
+  ])
 
-  it.each(cases)('%s', (_, kind, base, event) => {
-    const session = withEnabling(kind, base)
+  it.each(cases)('%s', (_, session, event) => {
     const result = step(session, event)
     for (const other of OTHER_REGIONS) {
       expect(regionsOf(result.state)[other], `leaves ${other} at the same reference`).toBe(regionsOf(session)[other])
@@ -301,16 +516,41 @@ describe('SS-5: this region\'s events never change another region', () => {
   })
 })
 
-describe('SF-3 / NFR-010 (T-296): every event of every other region leaves agentApi at the same reference', () => {
-  const cases = BASES.flatMap(([name, base]) =>
-    MACHINE.states.flatMap((s) => otherEvents().map(([label, event]) => [`${name} & ${s.key} x ${label}`, s.key, base, event] as const)),
+describe('T-296: the two machines of agentApi are orthogonal -- one machine\'s events leave the other at the same reference', () => {
+  it.each(MACHINE.states.flatMap((s) => RELAY_EVENTS.map(([label, event]) => [`${s.key} x ${label}`, s.key, event] as const)))(
+    'enabling %s: the relay link events leave the enabling as it is',
+    (_, kind, event) => {
+      for (const [, value] of RELAY_STATES) {
+        const session = withRelay(value, withEnabling(kind))
+        expect(enablingOf(step(session, event).state)).toBe(enablingOf(session))
+      }
+    },
   )
 
-  it.each(cases)('%s', (_, kind, base, event) => {
-    const session = withEnabling(kind, base)
+  it.each(RELAY_STATES.flatMap(([state, value]) => OWN_EVENTS.map(([label, event]) => [`${state} x ${label}`, value, event] as const)))(
+    'relay link %s: the enabling events leave the relay link as it is and emit no relay link effect',
+    (_, value, event) => {
+      for (const kind of ['disabled', 'enabled']) {
+        const session = withEnabling(kind, withRelay(value))
+        const result = step(session, event)
+        expect(relayOf(result.state)).toBe(relayOf(session))
+        for (const name of effectTypes(result)) expect(RELAY_EFFECTS, `${name} is not a cell of the enabling`).not.toContain(name)
+      }
+    },
+  )
+})
+
+describe('SF-3 / NFR-010 (T-296): every event of every other region leaves agentApi at the same reference', () => {
+  const cases = BASES.flatMap(([name, base]) => [
+    ...MACHINE.states.flatMap((s) => otherEvents().map(([label, event]) => [`${name} & ${s.key} x ${label}`, withEnabling(s.key, base), event] as const)),
+    ...RELAY_STATES.flatMap(([state, value]) => otherEvents().map(([label, event]) => [`${name} & ${state} x ${label}`, withRelay(value, base), event] as const)),
+  ])
+
+  it.each(cases)('%s', (_, session, event) => {
     const result = step(session, event)
     expect(agentOf(result.state), 'the whole region is the same reference').toBe(agentOf(session))
     expect(enablingOf(result.state)).toBe(enablingOf(session))
+    expect(relayOf(result.state)).toBe(relayOf(session))
     for (const name of effectTypes(result)) expect(AGENT_EFFECTS, `${name} is not a T-296 effect of this cell`).not.toContain(name)
   })
 })
@@ -328,15 +568,30 @@ describe('orthogonality: no other region reads currentAgentApiEnablingState', ()
   })
 })
 
+describe('orthogonality: no other region reads currentAgentApiRelayLinkState', () => {
+  const cases = BASES.flatMap(([name, base]) => otherEvents().map(([label, event]) => [`${name} x ${label}`, base, event] as const))
+
+  it.each(cases)('%s gives the same other regions and effects whether linked, waiting or unlinked', (_, base, event) => {
+    const unlinked = step(withRelay(relayState('unlinked'), base), event)
+    for (const value of [relayState('linked'), relayState('waitingToRetry', 1), relayState('relinked', 2)]) {
+      const other = step(withRelay(value, base), event)
+      for (const name of OTHER_REGIONS) expect(regionsOf(other.state)[name], name).toEqual(regionsOf(unlinked.state)[name])
+      expect(other.effects).toEqual(unlinked.effects)
+    }
+  })
+})
+
 describe('FR-065: one entrance enables and disables, remembered per browser', () => {
-  it('人が `Agent API` を画面上で有効にできるようにし、**有効であるあいだ、そのことを画面上に示すこと（MUST）', () => {
+  // Spec: IMPS-1068
+  it('`GRS` は、人が `Agent API` を画面上で有効にできるようにすること。', () => {
     const once = step(emptyScreenSession, PRESS).state
     expect(enablingOf(emptyScreenSession)).toEqual({ kind: 'disabled' })
     expect(enablingOf(once)).toEqual({ kind: 'enabled' })
     expect(enablingOf(step(once, loaded(false)).state)).toEqual({ kind: 'enabled' })
   })
 
-  it('**有効化はブラウザー（オリジン）ごとに記憶すること（MUST）', () => {
+  // Spec: IMPS-1069
+  it('`GRS` は、`Agent API` の有効化を、ブラウザー（オリジン）ごとに記憶すること。', () => {
     const on = step(emptyScreenSession, PRESS)
     const off = step(on.state, PRESS)
     expect(effectTypes(on)).toContain('storeAgentApiEnabling')
@@ -345,7 +600,8 @@ describe('FR-065: one entrance enables and disables, remembered per browser', ()
     expect(step(emptyScreenSession, loaded(false)).state).toBe(emptyScreenSession)
   })
 
-  it('⛔ **有効化を文書ごとに記憶する形にしてはならない（MUST NOT）', () => {
+  // Spec: IMPS-1069
+  it('有効化を文書ごとに記憶する形は、文書を一意に指す手立てが仕様のどこにも無いので採らない。', () => {
     const enabled = withEnabling('enabled', busySession())
     for (const [label, event] of otherEvents().filter(([l]) => l.startsWith('fileFlow/'))) {
       expect(agentOf(step(enabled, event).state), label).toBe(agentOf(enabled))
@@ -354,7 +610,8 @@ describe('FR-065: one entrance enables and disables, remembered per browser', ()
     expect(effectsOf(step(emptyScreenSession, PRESS))).toEqual([STORE])
   })
 
-  it('無効にしても、既に渡した参照は取り消せないことを利用者に示すこと（MUST）', () => {
+  // Spec: FR-365
+  it('`GRS` は、`Agent API` を無効にしても既に渡した参照は取り消せないことを、利用者に示すこと。', () => {
     const on = step(emptyScreenSession, PRESS).state
     expect(effectsOf(step(on, PRESS))).toContainEqual(NOTICE_RS20)
     expect(effectsOf(step(emptyScreenSession, PRESS))).not.toContainEqual(NOTICE_RS20)
@@ -362,19 +619,108 @@ describe('FR-065: one entrance enables and disables, remembered per browser', ()
 })
 
 describe('FR-065: the enabling is its own value', () => {
-  it('the agentApi region holds the enabling alone, and a press leaves every other region at the same reference', () => {
-    expect(Object.keys(agentOf(emptyScreenSession))).toEqual([FIELD])
-    const session = busySession()
+  it('the agentApi region holds the enabling and the relay link, and a press leaves the relay link and every other region at the same reference', () => {
+    expect(Object.keys(agentOf(emptyScreenSession)).sort()).toEqual([FIELD, RELAY_FIELD].sort())
+    const session = withRelay(relayState('linked'), busySession())
     const pressed = step(session, PRESS).state
+    expect(relayOf(pressed)).toBe(relayOf(session))
     for (const other of OTHER_REGIONS) expect(regionsOf(pressed)[other], other).toBe(regionsOf(session)[other])
+  })
+})
+
+function relayRun(start: Loose, events: readonly Loose[]): { readonly kinds: string[]; readonly effects: Loose[]; readonly last: Loose } {
+  let session = withRelay(start)
+  const kinds: string[] = []
+  const effects: Loose[] = []
+  for (const event of events) {
+    const result = step(session, event)
+    session = result.state
+    kinds.push(String(relayOf(session)['kind']))
+    effects.push(...effectsOf(result))
+  }
+  return { kinds, effects, last: relayOf(session) }
+}
+
+const delaysOf = (effects: readonly Loose[]): unknown[] => effects.filter((e) => e['type'] === 'startRelayRetryTimer').map((e) => e['delayMs'])
+const noticesOf = (effects: readonly Loose[]): Loose[] => effects.filter((e) => e['type'] === 'raiseNotice')
+
+describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the relay link by itself', () => {
+  // Spec: AG-12
+  it('繋いでいた取次との接続が切れたとき、`GRS` は、ページから同じ宛先（口と鍵）へ繋ぎ直しを試みること', () => {
+    const run = relayRun(relayState('linked'), [closed(false), DELAY_PASSED])
+    expect(run.kinds).toEqual(['waitingToRetry', 'retrying'])
+    expect(run.effects).toEqual([retryTimer(1000), OPEN_SOCKET])
+  })
+
+  // Spec: AG-12, RS-90
+  it('同じ宛先へ 1 秒・2 秒・4 秒・8 秒の間を置いて 4 回まで繋ぎ直しを試み', () => {
+    const fail = [DELAY_PASSED, closed(false)]
+    const run = relayRun(relayState('linked'), [closed(false), ...fail, ...fail, ...fail, ...fail])
+    expect(delaysOf(run.effects)).toEqual([1000, 2000, 4000, 8000])
+    expect(run.effects.filter((e) => e['type'] === 'openRelaySocket')).toHaveLength(4)
+    expect(run.last).toEqual({ kind: 'unlinked' })
+  })
+
+  // Spec: AG-12, RS-90
+  it('もしどの試みも繋がらなかった場合、`GRS` は、表 T-233 の `RS-90` を告げること。', () => {
+    const fail = [DELAY_PASSED, closed(false)]
+    const run = relayRun(relayState('linked'), [closed(false), ...fail, ...fail, ...fail, ...fail])
+    expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
+    expect(noticesOf(effectsOf(step(withRelay(relayState('retrying', 3)), closed(false))))).toEqual([])
+  })
+
+  // Spec: AG-12, RS-90
+  it('繋ぎ直せたとき、`GRS` は、`RS-90` を告げないこと。', () => {
+    const run = relayRun(relayState('linked'), [closed(false), DELAY_PASSED, closed(false), DELAY_PASSED, OPENED])
+    expect(run.last).toEqual({ kind: 'relinked', triesMade: 2 })
+    expect(noticesOf(run.effects)).toEqual([])
+  })
+
+  // Spec: AG-12
+  it('繋ぎ直した接続がまた切れたら、1 秒から数え直す。', () => {
+    const run = relayRun(relayState('linked'), [closed(false), DELAY_PASSED, closed(false), DELAY_PASSED, OPENED, closed(false)])
+    expect(run.last).toEqual({ kind: 'waitingToRetry', triesMade: 0 })
+    expect(delaysOf(run.effects)).toEqual([1000, 2000, 1000])
+  })
+
+  // Spec: AG-12
+  it('取次が断った試み（鍵が違う・2 つ目のページ —— 閉じる符号 1008）と、開く前に失敗した試みは、繋がらなかったものと数える。', () => {
+    const refused = relayRun(relayState('relinked', 2), [closed(true)])
+    expect(refused.last).toEqual({ kind: 'waitingToRetry', triesMade: 2 })
+    expect(delaysOf(refused.effects)).toEqual([4000])
+    const failedRetry = relayRun(relayState('waitingToRetry', 0), [DELAY_PASSED, closed(true)])
+    expect(failedRetry.last).toEqual({ kind: 'waitingToRetry', triesMade: 1 })
+    expect(noticesOf(relayRun(relayState('relinked', 4), [closed(true)]).effects)).toEqual([NOTICE_RS90])
+  })
+
+  // Spec: AG-12, RS-90
+  it('the first try that never opened neither notices nor retries; a first link the relay refused notices at once (T-296 notes, CR-796)', () => {
+    for (const isRefusedByRelay of [false, true]) {
+      const run = relayRun(relayState('unlinked'), [OPEN_ASKED, closed(isRefusedByRelay)])
+      expect(run.kinds).toEqual(['opening', 'unlinked'])
+      expect(run.effects).toEqual([OPEN_SOCKET])
+    }
+    const refused = relayRun(relayState('unlinked'), [OPEN_ASKED, OPENED, closed(true)])
+    expect(refused.last).toEqual({ kind: 'unlinked' })
+    expect(refused.effects).toEqual([OPEN_SOCKET, NOTICE_RS90])
+  })
+
+  // Spec: AG-12, FR-065
+  it('a close asked from any state stops the link with closeRelayLink, and its own close is not counted as a drop', () => {
+    for (const [label, value] of RELAY_STATES.filter(([l]) => l !== 'unlinked')) {
+      const result = step(withRelay(value), CLOSE_ASKED)
+      expect(relayOf(result.state), label).toEqual({ kind: 'unlinked' })
+      expect(effectsOf(result), label).toEqual([CLOSE_LINK])
+      expect(step(result.state, closed(false)).state, `${label}: the close that follows is ignored`).toBe(result.state)
+    }
   })
 })
 
 // Spec: SD-3, T-296
 function expectedCell(kind: string, event: Loose): { readonly to: string | null; readonly effects: Loose[] } {
   const type = String(event['type'])
-  const cell = MACHINE.transitions[type]?.[kind]
-  const fires = cell !== undefined && (cell.guard ?? []).every((g) => event[g.name] === true)
+  const cell = MACHINE.transitions[type]?.[kind] as RawBranch | undefined
+  const fires = cell !== undefined && (cell.guard ?? []).every((g) => event[String(g.name)] === true)
   const effects: Loose[] = []
   if (fires && cell.effect !== undefined) {
     effects.push({ type: cell.effect, ...(cell.effectArgument === undefined ? {} : { reason: cell.effectArgument }) })
@@ -399,5 +745,45 @@ describe('SD-3 (T-296 read from the manuscript): every state x every event of th
     }
     expect(enablingOf(result.state)).toEqual({ kind: expected.to ?? kind })
     expect(effectsOf(result).sort(byType)).toEqual([...expected.effects].sort(byType))
+  })
+})
+
+// Spec: SD-1, SD-3, T-296
+// Why: the branch is chosen by the manuscript guards (guard-language.ts); the effect types follow the UML order,
+// exit, the branch's effect, then the entry of the state entered.
+function expectedRelayCell(value: Loose, event: Loose): { readonly to: string | null; readonly effects: string[] } {
+  const from = String(value['kind'])
+  const raw = RELAY.transitions[String(event['type'])]?.[from]
+  const branches = raw === undefined ? [] : Array.isArray(raw) ? (raw as readonly RawBranch[]) : [raw as RawBranch]
+  const scope = { region: AGENT.region, values: { [FIELD]: { kind: 'disabled' }, [RELAY_FIELD]: value }, event }
+  const branch = branches.find((b) => branchHolds(scope, b))
+  if (branch === undefined) return { to: null, effects: [] }
+  const to = branch.to ?? from
+  const state = (key: string): RawState | undefined => RELAY.states.find((s) => s.key === key)
+  const crosses = to !== from
+  const effects = [
+    ...(crosses && state(from)?.exit !== undefined ? [String(state(from)?.exit?.effect)] : []),
+    ...(branch.effect === undefined ? [] : [branch.effect]),
+    ...(crosses && state(to)?.entry !== undefined ? [String(state(to)?.entry?.effect)] : []),
+  ]
+  return { to, effects }
+}
+
+describe('SD-3 (T-296 read from the manuscript): every relay link state x every relay link event', () => {
+  const cases = BASES.flatMap(([name, base]) =>
+    RELAY_STATES.flatMap(([state, value]) => RELAY_EVENTS.map(([label, event]) => [`${name} & ${state} x ${label}`, value, base, event] as const)),
+  )
+
+  it.each(cases)('%s', (_, value, base, event) => {
+    const session = withRelay(value, base)
+    const result = step(session, event)
+    const expected = expectedRelayCell(value, event)
+    if (expected.to === null) {
+      expect(result.state, 'no cell: the same session reference').toBe(session)
+      expect(result.effects).toEqual([])
+      return
+    }
+    expect(String(relayOf(result.state)['kind'])).toBe(expected.to)
+    expect(effectTypes(result)).toEqual(expected.effects)
   })
 })

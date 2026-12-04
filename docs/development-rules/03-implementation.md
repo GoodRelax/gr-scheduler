@@ -190,6 +190,7 @@ NOT_STORED_WATERMARK_NAME            透かしに出す名前の既定値（表 
 NOT_STORED_TYPEFACES                 画面と書き出す絵のすべての字の書体の並び（表 T-206 の `S-246`）
 NOT_STORED_NAME_LABEL_WEIGHT         タスクとマイルストーンの名称ラベルの字の太さ（表 T-206 の `S-245`）
 agentApiEnablingStateMachine         ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-296。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+agentApiRelayLinkStateMachine        ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-296。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 armModeStateMachine                  ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 baseTimeZoneDraftStateMachine        ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 calendarDraftStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）

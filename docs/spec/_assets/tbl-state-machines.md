@@ -58,6 +58,7 @@
 | `calendarDraftRefusals(calendarDraft)` | 休日の設定の下書きが当てられない断りの並び（`WC-10` の 1 件 1 行）。`null` を受けると空 | `WC-10` ・ `WC-7` |
 | `noticeDisplay(reason)` | 表 T-233 の、その理由の表示の仕方（`_source/notice-reasons.json` の `display`。`'hide'` は「出さない」、`'autoDismiss'` は「時間で消す」）。表に無い理由なら `null` | `FR-076` ・ `NT-2` |
 | `reasonsOf(standing)` | 立っている通知の並びの、1 枚ずつの理由（表 T-233 の行）の並び。`null` を受けると空 | `NT-8` ・ `NT-2` |
+| `relayRetryDelayAfter(triesMade)` | 繋ぎ直しを `triesMade` 回始めた後、次の試みまで待つミリ秒 —— `_assets/design-mcp-relay.md` の 5 節の待ちの並びの、0 から数えて `triesMade` 番目。並びを使い切っていれば `null`。並びはコードが 1 か所に持つ | `AG-12` |
 | `wordsRow(reason)` | 表 T-233 で、その理由が語を借りる行（まとめ方の「語は …」）。借りなければその理由自身 | `NT-3` ・ `FR-076` |
 | `wordsRowsOf(standing)` | 立っている通知の並びの、1 枚ずつの `wordsRow` の並び。`null` を受けると空 | `NT-3` |
 
@@ -1234,6 +1235,11 @@
 | --- | --- | --- | --- |
 | `agentApi/agentApiEntryPressed` | 入力（`IC-20` を押した。無効のときは有効にし、有効のときは無効にする —— 有効にするのと無効にするのは同じ 1 つの入口である）: `IC-20` ・ `FR-065` | — | 根 ・ `agentApiEnablingStateMachine` |
 | `agentApi/rememberedEnablingLoaded` | 副作用の結果（起動のとき、シェルがブラウザー（オリジン）の記憶を読んだ結果）: `FR-065` ・ `S-99b` | `isRememberedEnabled`（`S-99b`。記憶が有効を指すか） | `agentApiEnablingStateMachine` |
+| `agentApi/relayLinkOpenAsked` | 副作用の結果（`storeAgentApiEnabling` の後か起動のとき、`Agent API` が有効で、ページの URL が取次の口と鍵（断片）を持つ。シェルが送る）: `AG-12` ・ `FR-065` | — | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayLinkCloseAsked` | 副作用の結果（`Agent API` の有効・無効が変わった。シェルが、`relayLinkOpenAsked` の前にも必ず送る）: `AG-12` ・ `FR-065` | — | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayLinkOpened` | 副作用の結果（`openRelaySocket` が作った WebSocket が開いた。鍵を差し出すのはシェルである）: `AG-12` | — | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayLinkClosed` | 副作用の結果（いまの WebSocket の最初の close。WebSocket を作れなかった（例外）ときも送る）: `AG-12` ・ `RS-90` | `isRefusedByRelay`（`AG-12`。閉じる符号が 1008（取次が断った）か） | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayRetryDelayPassed` | 時間（`startRelayRetryTimer` が始めた待ち（`relayRetryDelayAfter`）が明けた）: `AG-12` | — | `agentApiRelayLinkStateMachine` |
 
 ### `Agent API` のガード
 
@@ -1242,6 +1248,8 @@
 | ガード | 条件 | 根拠 |
 | --- | --- | --- |
 | `isRememberedEnabled` | `event.isRememberedEnabled` | `FR-065` ・ `S-99b` |
+| `isRefusedByRelay` | `event.isRefusedByRelay` | `AG-12` |
+| `hasRetryLeft` | `relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null` | `AG-12` ・ `RS-90` |
 
 ### 根 `agentApi` の値
 
@@ -1274,6 +1282,30 @@
 表に無い出来事は `agentApiEnablingStateMachine` を変えない（同じ参照）。
 
 試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
+
+### ステートマシン `agentApiRelayLinkStateMachine`
+
+[![agentApiRelayLinkStateMachine](fig-sm-agentApiRelayLinkStateMachine.svg)](fig-sm-agentApiRelayLinkStateMachine.svg)
+
+| 出来事 | `unlinked` | `opening` | `linked` | `waitingToRetry` | `retrying` | `relinked` |
+| --- | --- | --- | --- | --- | --- | --- |
+| entry | — | / `openRelaySocket` | — | / `startRelayRetryTimer` | / `openRelaySocket` | — |
+| `agentApi/relayLinkOpenAsked` | → `opening` | — | — | — | — | — |
+| `agentApi/relayLinkOpened` | — | → `linked` | — | — | → `relinked`（`triesMade` を運ぶ） | — |
+| `agentApi/relayLinkClosed` | — | → `unlinked`（一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796）） | → `waitingToRetry` [not `isRefusedByRelay`（`event.isRefusedByRelay`）]（`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`）<br>→ `unlinked` [`isRefusedByRelay`（`event.isRefusedByRelay`）] / `raiseNotice`（`RS-90`）（最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）） | — | → `waitingToRetry` [`hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（`triesMade` を運ぶ）<br>→ `unlinked` [not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `waitingToRetry` [not `isRefusedByRelay`（`event.isRefusedByRelay`）]（繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする）<br>→ `waitingToRetry` [`isRefusedByRelay`（`event.isRefusedByRelay`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ）<br>→ `unlinked` [`isRefusedByRelay`（`event.isRefusedByRelay`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） |
+| `agentApi/relayRetryDelayPassed` | — | — | — | → `retrying`（`triesMade` に 1 を足す） | — | — |
+| `agentApi/relayLinkCloseAsked` | — | → `unlinked` / `closeRelayLink`（待ちを止め、いまの WebSocket を閉じる。その close は切れたことに数えない） | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` |
+
+- `agentApiRelayLinkStateMachine.unlinked` —— 初期。根拠 `AG-12` ・ `FR-065`
+- `agentApiRelayLinkStateMachine.opening` —— entry / `openRelaySocket`。根拠 `AG-12`
+- `agentApiRelayLinkStateMachine.linked` —— 根拠 `AG-12`
+- `agentApiRelayLinkStateMachine.waitingToRetry` —— 運ぶ値 `triesMade`（繋ぎ直しの試みを始めた数）。entry / `startRelayRetryTimer`。根拠 `AG-12`
+- `agentApiRelayLinkStateMachine.retrying` —— 運ぶ値 `triesMade`。entry / `openRelaySocket`。根拠 `AG-12`
+- `agentApiRelayLinkStateMachine.relinked` —— 運ぶ値 `triesMade`。根拠 `AG-12`
+
+表に無い出来事は `agentApiRelayLinkStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 30（葉の状態 6 × 出来事 5）、ガードの枝ごとに数えて 34。
 
 ## タスクグループの木（`taskGroupTree`）
 
