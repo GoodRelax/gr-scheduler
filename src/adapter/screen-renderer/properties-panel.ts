@@ -786,7 +786,6 @@ function assigneeControls(
   }]
 }
 
-
 // Why: a oneInput row draws one input, for its first column; the commit writes the others (field-commit.ts).
 /** @purity pure */
 function drawnColumnsOf<Column>(item: { readonly oneInput: boolean; readonly columns: readonly Column[] }): readonly Column[] {
@@ -1068,8 +1067,9 @@ function dependencyText(
   return kind === undefined ? textOfValue(dependency.type) : kind.abbreviation
 }
 
-// Spec: IMPS-349, IMPS-366, IMPS-367
+// Spec: IMPS-349, IMPS-366, IMPS-367, IMPS-350, IMPS-361, TX-3
 // Why: only the lag is editable (CM-38); kind and both ends are read-only rows of table T-016.
+// Why: a host number entry shows nothing for a lag spelled with a unit (3h, 30m), so that lag is a text entry.
 /** @purity pure */
 function dependencyFields(
   schedule: ScheduleData,
@@ -1086,12 +1086,13 @@ function dependencyFields(
     const key: PropertyFieldKey = { holder: 'dependency', successorUid, ordinal, column }
     const text = dependencyText(schedule, dependency, successorUid, column, language, inTime)
     const control = controlOf(key, 'PredecessorLink', column, text, labelCoef)
+    const isSpelledLength = inTime !== null || !Number.isFinite(Number(text))
     return {
       row: item.row,
       name: itemName(item.row, language),
       text,
       isEditable,
-      controls: isEditable ? [inTime !== null ? controlInTime(control, column) : control] : [],
+      controls: isEditable ? [isSpelledLength ? controlInTime(control, column) : control] : [],
     }
   })
 }
@@ -1352,7 +1353,6 @@ type ThemeHueName = NonNullable<DocumentSettings['themeHue']>
 function themeHueOf(settings: DocumentSettings): ThemeHueName {
   return settings.themeHue ?? settingDefaultOf<ThemeHueName>('themeHue')
 }
-
 
 const THEME_HUE_SWATCH_ROW = 'S-151'
 

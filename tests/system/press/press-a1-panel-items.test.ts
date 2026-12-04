@@ -596,6 +596,25 @@ test('DFC-1798: the lag is shown and typed in working days and stored in tenths 
   await settle(page)
 })
 
+const lagEntry = (): Promise<string> =>
+  page.evaluate((panel) => {
+    const entry = document.querySelector(`${panel} div[data-field-row="PR-42"] input`) as HTMLInputElement | null
+    return entry === null ? 'no entry' : `entry type ${entry.type} value "${entry.value}" placeholder "${entry.placeholder}" shown text "${(entry.parentElement as HTMLElement).innerText.trim()}"`
+  }, PANEL)
+
+// Spec: FR-009, IMPS-350, IMPS-361
+test('DFC-2465: in a document without the time of day, an hour lag reads 3h and a minute lag 30m', async () => {
+  await openDependency(106, 107)
+  const hours = await readRow('PR-42')
+  const hourEntry = await lagEntry()
+  await openDependency(107, 110)
+  const minutes = await readRow('PR-42')
+  const minuteEntry = await lagEntry()
+  test.info().annotations.push({ type: 'measured', description: `format 5 linkLag 1800 shows ${JSON.stringify(hours?.values)} "${hours?.text}" (${hourEntry}); format 3 linkLag 300 shows ${JSON.stringify(minutes?.values)} "${minutes?.text}" (${minuteEntry})"` })
+  expect([...(hours?.values ?? []), hours?.text ?? ''].join(' ').trim()).toBe('3h')
+  expect([...(minutes?.values ?? []), minutes?.text ?? ''].join(' ').trim()).toBe('30m')
+})
+
 // Spec: FR-009, IMPS-352, IMPS-356
 test('DFC-2466: with the time of day shown, a lag typed as "1d 2h" is written in the finest unit (format 5)', async () => {
   expect(await apply([{ type: 'editDocumentSettings', set: { isTimeOfDayVisible: true } }]), 'premise: the time of day is shown').toBe(true)
