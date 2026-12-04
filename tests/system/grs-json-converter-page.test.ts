@@ -126,6 +126,20 @@ const batchOutput = (name: string, text: string): Buffer => {
 type FileSpec = { name: string; text: string }
 const normalized = (text: string): string => text.replace(/\s+/g, ' ').trim()
 const shownText = async (page: Page): Promise<string> => normalized(await page.evaluate(() => document.body.innerText))
+// Why: the spec does not promise the page reacts in the same instant as a pick, drop or click (files are
+// read asynchronously), so wait for the wanted words; NOT-shown checks then read the returned text.
+const shownWith = async (page: Page, ...wanted: string[]): Promise<string> => {
+  await expect.poll(async () => {
+    const text = await shownText(page)
+    return wanted.filter((one) => !text.includes(one))
+  }, { message: 'words still missing from the page' }).toEqual([])
+  return shownText(page)
+}
+const optionsOf = (page: Page): Promise<{ options: string[]; selected: number }> =>
+  page.getByRole('combobox').evaluate((el) => {
+    const s = el as HTMLSelectElement
+    return { options: [...s.options].map((o) => o.text), selected: s.selectedIndex }
+  })
 
 const open = async (page: Page, lang: Lang | null = null, query = ''): Promise<void> => {
   await page.goto(PAGE_URL + query)
@@ -196,19 +210,16 @@ test.describe('the spec clauses these cases read', () => {
 test.describe('JCR-16 language', () => {
   test('JCR-16: a fresh page opens in English, with the title JCW-2', async ({ page }) => {
     await open(page)
-    expect(await page.title()).toBe(word('JCW-2', 'en'))
-    const text = (await shownText(page)).replace(TAB.ja, '')
+    await expect(page).toHaveTitle(word('JCW-2', 'en'))
+    const text = (await shownWith(page, normalized(word('JCW-3', 'en')))).replace(TAB.ja, '')
     expect(text.match(CJK) ?? [], 'no Japanese on the English page').toEqual([])
   })
 
   for (const lang of LANGS) {
     test(`JCP-1..JCP-9 / JCW: every word shown before a file is the ${lang} word of table 4`, async ({ page }) => {
       await open(page, lang)
-      const text = await shownText(page)
-      for (const id of STATIC_IDS) expect(text, `${id} (${lang})`).toContain(normalized(word(id, lang)))
-      expect(text).toContain('GoodRelax Scheduler')
-      expect(text).toContain(COMMAND_EXAMPLE)
-      expect(await page.title()).toBe(word('JCW-2', lang))
+      const text = await shownWith(page, ...STATIC_IDS.map((id) => normalized(word(id, lang))), 'GoodRelax Scheduler', COMMAND_EXAMPLE)
+      await expect(page).toHaveTitle(word('JCW-2', lang))
       const other: Lang = lang === 'en' ? 'ja' : 'en'
       for (const id of STATIC_IDS) {
         if (word(id, other) !== word(id, lang)) expect(text, `${id} (${other}) is gone`).not.toContain(normalized(word(id, other)))
@@ -218,15 +229,16 @@ test.describe('JCR-16 language', () => {
 
   test('JCR-16: the choice is kept under localStorage grs-converter-lang; ?lang= wins over it', async ({ page }) => {
     await open(page, 'ja')
-    expect(await page.evaluate((key) => localStorage.getItem(key), LANG_KEY)).not.toBeNull()
+    await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), LANG_KEY)).not.toBeNull()
     await page.goto(PAGE_URL)
-    expect(await page.title(), 'the remembered language').toBe(word('JCW-2', 'ja'))
+    await expect(page, 'the remembered language').toHaveTitle(word('JCW-2', 'ja'))
     await page.goto(`${PAGE_URL}?lang=en`)
-    expect(await page.title(), '?lang=en wins over the remembered ja').toBe(word('JCW-2', 'en'))
+    await expect(page, '?lang=en wins over the remembered ja').toHaveTitle(word('JCW-2', 'en'))
     await open(page, 'en')
+    await expect(page).toHaveTitle(word('JCW-2', 'en'))
     await page.goto(`${PAGE_URL}?lang=ja`)
-    expect(await page.title()).toBe(word('JCW-2', 'ja'))
-    expect(await shownText(page)).toContain(word('JCW-3', 'ja'))
+    await expect(page).toHaveTitle(word('JCW-2', 'ja'))
+    await shownWith(page, word('JCW-3', 'ja'))
   })
 
   test('JCR-16: with storage that throws, the page still switches and converts', async ({ page }) => {
@@ -236,9 +248,9 @@ test.describe('JCR-16 language', () => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     await open(page)
-    expect(await page.title()).toBe(word('JCW-2', 'en'))
+    await expect(page).toHaveTitle(word('JCW-2', 'en'))
     await page.getByRole('button', { name: TAB.ja, exact: true }).click()
-    expect(await page.title()).toBe(word('JCW-2', 'ja'))
+    await expect(page).toHaveTitle(word('JCW-2', 'ja'))
     await load(page, { name: 'plan.json', text: ALPHA_TEXT })
     const got = await downloadOf(page, 'ja')
     expect(got?.name).toBe('plan.beta.json')
@@ -252,25 +264,21 @@ test.describe('JCR-16 language', () => {
     expect(await downloadOf(page, 'en')).not.toBeNull()
     for (const lang of ['ja', 'en'] as const) {
       await page.getByRole('button', { name: TAB[lang], exact: true }).click()
-      const text = await shownText(page)
+      const text = await shownWith(page, ...['JCW-11', 'JCW-12', 'JCW-13', 'JCW-17', 'JCW-25'].map((id) => word(id, lang)),
+        versionWord(ALPHA_ROW, lang), word('JCW-27', lang, { 件数: String(notes.length) }))
       const other: Lang = lang === 'en' ? 'ja' : 'en'
-      for (const id of ['JCW-11', 'JCW-12', 'JCW-13', 'JCW-17', 'JCW-25']) expect(text, `${id} (${lang})`).toContain(word(id, lang))
-      expect(text).toContain(versionWord(ALPHA_ROW, lang))
-      expect(text).toContain(word('JCW-27', lang, { 件数: String(notes.length) }))
       for (const id of ['JCW-12', 'JCW-25']) expect(text, `${id} (${other}) is gone`).not.toContain(word(id, other))
       expect(text).not.toContain(versionWord(ALPHA_ROW, other))
-      const options = await page.getByRole('combobox').evaluate((el) => [...(el as HTMLSelectElement).options].map((o) => o.text))
-      expect(options.map(normalized)).toEqual([versionWord(BETA_ROW, lang)].map(normalized))
+      await expect.poll(async () => (await optionsOf(page)).options.map(normalized)).toEqual([versionWord(BETA_ROW, lang)].map(normalized))
     }
   })
 
   test('JCR-16: a refusal word switches language too', async ({ page }) => {
     await open(page)
     await load(page, { name: 'new.json', text: BETA_TEXT })
-    expect(await shownText(page)).toContain(word('JCW-20', 'en'))
+    await shownWith(page, word('JCW-20', 'en'))
     await page.getByRole('button', { name: TAB.ja, exact: true }).click()
-    const text = await shownText(page)
-    expect(text).toContain(word('JCW-20', 'ja'))
+    const text = await shownWith(page, word('JCW-20', 'ja'))
     expect(text).not.toContain(word('JCW-20', 'en'))
   })
 })
@@ -286,8 +294,8 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
     expect(step3Before, 'step 3 does not look like the live step 1').not.toBe(step1)
     await load(page, { name: 'plan.json', text: ALPHA_TEXT })
     await expect(convertButton(page, 'en')).toBeEnabled()
-    expect(await lookOf(stepHeading(page, 'JCW-9', 'en')), 'step 2 looks live after a convertible file').not.toBe(step2Before)
-    expect(await lookOf(stepHeading(page, 'JCW-14', 'en')), 'step 3 looks live after a convertible file').not.toBe(step3Before)
+    await expect.poll(() => lookOf(stepHeading(page, 'JCW-9', 'en')), { message: 'step 2 looks live after a convertible file' }).not.toBe(step2Before)
+    await expect.poll(() => lookOf(stepHeading(page, 'JCW-14', 'en')), { message: 'step 3 looks live after a convertible file' }).not.toBe(step3Before)
   })
 
   test('JCP-4: the pick button chooses .json files', async ({ page }) => {
@@ -301,20 +309,12 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
     test(`JCP-5 / JCR-7: an alpha file shows its name and version; only newer versions, newest chosen (${lang})`, async ({ page }) => {
       await open(page, lang)
       await load(page, { name: 'plan.json', text: ALPHA_TEXT })
-      const text = await shownText(page)
-      for (const id of ['JCW-11', 'JCW-12', 'JCW-13']) expect(text, id).toContain(word(id, lang))
-      expect(text).toContain('plan.json')
-      expect(text).toContain(versionWord(ALPHA_ROW, lang))
+      const text = await shownWith(page, ...['JCW-11', 'JCW-12', 'JCW-13'].map((id) => word(id, lang)), 'plan.json',
+        versionWord(ALPHA_ROW, lang), `${word('JCW-17', lang)} plan.beta.json`)
       expect(text, 'JCW-10 is gone once a file is read').not.toContain(word('JCW-10', lang))
-      const select = page.getByRole('combobox')
-      const state = await select.evaluate((el) => {
-        const s = el as HTMLSelectElement
-        return { options: [...s.options].map((o) => o.text), selected: s.selectedIndex }
-      })
       const newer = TABLE_1.slice(TABLE_1.indexOf(ALPHA_ROW) + 1)
-      expect(state.options.map(normalized)).toEqual(newer.map((row) => normalized(versionWord(row, lang))))
-      expect(state.selected, 'the newest version is the default').toBe(newer.length - 1)
-      expect(text).toContain(`${word('JCW-17', lang)} plan.beta.json`)
+      await expect.poll(async () => (await optionsOf(page)).options.map(normalized)).toEqual(newer.map((row) => normalized(versionWord(row, lang))))
+      expect((await optionsOf(page)).selected, 'the newest version is the default').toBe(newer.length - 1)
     })
   }
 
@@ -325,9 +325,7 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
     expect(got?.name).toBe('plan.beta.json')
     expect(got?.bytes.equals(expectedOf(JSON.parse(ALPHA_TEXT)).bytes), 'JCR-9 bytes').toBe(true)
     expect(got?.bytes[0], 'no BOM').not.toBe(0xef)
-    const text = await shownText(page)
-    expect(text).toContain(word('JCW-25', 'en'))
-    expect(text).toContain(word('JCW-28', 'en'))
+    const text = await shownWith(page, word('JCW-25', 'en'), word('JCW-28', 'en'))
     expect(text).not.toContain(wordHead('JCW-27', 'en'))
   })
 
@@ -339,16 +337,13 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
       expect(notes.length).toBeGreaterThan(0)
       const got = await downloadOf(page, lang)
       expect(got?.bytes.equals(bytes)).toBe(true)
-      const closed = await shownText(page)
-      expect(closed).toContain(word('JCW-25', lang))
       const heading = word('JCW-27', lang, { 件数: String(notes.length) })
-      expect(closed).toContain(heading)
+      const closed = await shownWith(page, word('JCW-25', lang), heading)
       for (const note of notes) expect(closed, 'the list starts closed').not.toContain(normalized(note))
       expect(closed).not.toContain(word('JCW-28', lang))
       // Step: open the list by its heading.
       await page.getByText(heading, { exact: true }).click()
-      const opened = await shownText(page)
-      for (const note of notes) expect(opened).toContain(normalized(note))
+      await shownWith(page, ...notes.map(normalized))
     })
   }
 
@@ -357,22 +352,20 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
     await load(page, { name: 'renewal.json', text: NOTES_TEXT })
     expect(await downloadOf(page, 'en')).not.toBeNull()
     await load(page, { name: 'second.json', text: ALPHA_TEXT })
-    let text = await shownText(page)
-    expect(text).toContain('second.json')
+    let text = await shownWith(page, 'second.json', `${word('JCW-17', 'en')} second.beta.json`)
     expect(text).not.toContain('renewal.json')
     expect(text).not.toContain('renewal.beta.json')
     expect(text, 'the result word is gone').not.toContain(word('JCW-25', 'en'))
     expect(text, 'the notes are gone').not.toContain(wordHead('JCW-27', 'en'))
     expect(text).not.toContain(word('JCW-28', 'en'))
     await load(page, { name: 'third.json', text: BETA_TEXT })
-    text = await shownText(page)
-    expect(text).toContain(word('JCW-20', 'en'))
+    text = await shownWith(page, word('JCW-20', 'en'))
     expect(text).not.toContain('second.json')
     expect(text).not.toContain('second.beta.json')
     expect(text).not.toContain(versionWord(ALPHA_ROW, 'en'))
     await expect(convertButton(page, 'en')).toBeDisabled()
     await load(page, { name: 'fourth.json', text: ALPHA_TEXT })
-    text = await shownText(page)
+    text = await shownWith(page, 'fourth.json', `${word('JCW-17', 'en')} fourth.beta.json`)
     expect(text).not.toContain(word('JCW-20', 'en'))
     await expect(convertButton(page, 'en')).toBeEnabled()
   })
@@ -381,7 +374,7 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
     await open(page)
     for (const { from, out } of NAME_EXAMPLES) {
       await load(page, { name: from, text: ALPHA_TEXT })
-      expect(await shownText(page)).toContain(`${word('JCW-17', 'en')} ${out}`)
+      await shownWith(page, `${word('JCW-17', 'en')} ${out}`)
       const got = await downloadOf(page, 'en')
       expect(got?.name, from).toBe(out)
     }
@@ -408,11 +401,13 @@ test.describe('JCW-20..JCW-26 refusals', () => {
       test(`JCR-4 / JCP-5: ${one.name} (${lang})`, async ({ page }) => {
         await open(page, lang)
         await load(page, one.file)
-        const text = await shownText(page)
-        expect(text).toContain(normalized(one.expected(lang)))
+        const expected = normalized(one.expected(lang))
+        await shownWith(page, expected)
         if (one.name.startsWith('JCW-23')) {
-          const after = text.slice(text.indexOf(normalized(one.expected(lang))) + normalized(one.expected(lang)).length)
-          expect(after.trim().length, 'the browser reason follows').toBeGreaterThan(0)
+          await expect.poll(async () => {
+            const text = await shownText(page)
+            return text.slice(text.indexOf(expected) + expected.length).trim().length
+          }, { message: 'the browser reason follows' }).toBeGreaterThan(0)
         }
         await expect(convertButton(page, lang)).toBeDisabled()
       })
@@ -425,8 +420,7 @@ test.describe('JCW-20..JCW-26 refusals', () => {
       await load(page, { name: 'refused.json', text: REFUSED_TEXT })
       await expect(convertButton(page, lang)).toBeEnabled()
       expect(await downloadOf(page, lang)).toBeNull()
-      const text = await shownText(page)
-      expect(text).toContain(normalized(word('JCW-26', lang, { 理由: REFUSED_MESSAGE })))
+      const text = await shownWith(page, normalized(word('JCW-26', lang, { 理由: REFUSED_MESSAGE })))
       expect(text).not.toContain(word('JCW-25', lang))
     })
   }
@@ -437,9 +431,7 @@ test.describe('JCR-14 one file at a time, drops', () => {
     await open(page)
     const zone = page.getByText(word('JCW-7', 'en'), { exact: true })
     await dropOn(zone, [{ name: 'first.json', text: ALPHA_TEXT }, { name: 'second.json', text: BETA_TEXT }])
-    const text = await shownText(page)
-    expect(text).toContain('first.json')
-    expect(text).toContain('first.beta.json')
+    const text = await shownWith(page, 'first.json', 'first.beta.json')
     expect(text).not.toContain('second.json')
     expect(text).not.toContain(word('JCW-20', 'en'))
     const got = await downloadOf(page, 'en')
@@ -562,6 +554,7 @@ test.describe('JCR-15 / table 3 layout', () => {
       await open(page, lang)
       await load(page, { name: 'renewal.json', text: NOTES_TEXT })
       expect(await downloadOf(page, lang)).not.toBeNull()
+      await shownWith(page, word('JCW-25', lang), word('JCW-27', lang, { 件数: String(expectedOf(JSON.parse(NOTES_TEXT)).notes.length) }))
       await page.evaluate(() => { for (const one of document.querySelectorAll('details')) one.open = true })
       const found = await page.evaluate(() => {
         const body = getComputedStyle(document.body)
