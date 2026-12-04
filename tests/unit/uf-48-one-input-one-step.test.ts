@@ -23,7 +23,7 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
 const UF_48_ONE_ROAD =
-  '出来事は 1 本の送り口 `sendToSession` だけを通し、`advanceScreenSession` で 1 段進めて参照を差し替え、返った副作用をその同じ呼び出しの中で `UF-123` の実行に渡す —— `SF-6` ・ `SF-7`。'
+  '出来事は 1 本の送り口 `sendToSession` だけを通し、待ち行列から 1 つずつ取り出して `advanceScreenSession` で 1 段進めて参照を差し替え、返った副作用を `UF-123` の実行に渡し終えてから次を取り出す —— `SF-6` ・ `SF-7` ・ `SF-11`。'
 const UF_48_ESC_ONE_RUNG = '`Esc` の段は `escapeTarget` で決めて 1 段 1 行で送る（表 T-283）。'
 const UF_48_INSIDE_THE_CALL =
   '全画面表示の求めは、入口の入力（表 T-078 の `FT-1`）を受けたその呼び出しの中で、フレームを待たずに出すこと（MUST）'
@@ -152,7 +152,7 @@ const lastView = (built: Stage): ScreenView => {
 
 describe('UF-48 -- the manuscript these cases are driven by', () => {
   it.each([
-    ['UF-48 -- one road, one step, effects in the same call', UF_48_ONE_ROAD],
+    ['UF-48 -- one road, one step at a time, effects handed on before the next', UF_48_ONE_ROAD],
     ['UF-48 -- one Esc sends one rung (T-283)', UF_48_ESC_ONE_RUNG],
     ['UF-48 (MUST) -- the full-screen ask leaves inside the input call', UF_48_INSIDE_THE_CALL],
     ['SF-3 -- nothing changed, the same reference', SF_3_SAME_REFERENCE],

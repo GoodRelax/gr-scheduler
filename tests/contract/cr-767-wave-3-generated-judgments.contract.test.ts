@@ -346,6 +346,9 @@ const CHOOSING = { currentFileOperationState: { kind: 'awaitingOpenChoice', inco
 const REPORTED = { droppedTaskNames: ['Task B'], missingTaskNames: ['Task M'], reportedCounts: [{ reason: 'RS-14', count: 3 }] }
 
 const SCREEN = 'screen'
+const LINKED = { currentAgentApiRelayLinkState: { kind: 'linked' } }
+const relayLink = (kind: string, triesMade: number): Loose => ({ currentAgentApiRelayLinkState: { kind, triesMade } })
+const closed = (isRefusedByRelay: boolean): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay })
 
 // Why: per guard, scenes on one or two cells naming it, with each comparison at its boundary;
 // whether a scene is true or false is not written here -- the manuscript condition says it.
@@ -431,9 +434,11 @@ const GUARD_CASES: readonly GuardCase[] = [
   ...(
     [
       ['isRungArmed', 'armModeStateMachine', 'armed', arm({ kind: 'dependencyArmed' }), 'armed'],
+      ['isRungDelayDiagnosisReport', 'delayDiagnosisReportWindowDisplayStateMachine', 'shown.normal', { currentDelayDiagnosisReportWindowDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, 'delayDiagnosisReport'],
       ['isRungDualCursor', 'dualCursorModeStateMachine', 'on', { currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorB' } } }, 'dualCursorMode'],
       ['isRungHelp', 'helpDisplayStateMachine', 'shown.normal', { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, 'helpModal'],
       ['isRungPropertiesPanel', 'propertiesPanelContentStateMachine', 'selectionDisplayed', SELECTION_SHOWN, 'propertiesPanel'],
+      ['isRungResourceList', 'resourceListWindowDisplayStateMachine', 'shown.maximized', { currentResourceListWindowDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, 'resourceList'],
       ['isRungSearchPanel', 'searchPanelDisplayStateMachine', 'shown.maximized', { currentSearchPanelDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, 'searchPanel'],
       ['isRungSurface', 'openSurfaceStateMachine', 'open', { currentOpenSurfaceState: open('U-30') }, 'surface'],
       ['isRungTooltip', 'tooltipDisplayStateMachine', 'allowed', {}, 'tooltip'],
@@ -645,6 +650,24 @@ const GUARD_CASES: readonly GuardCase[] = [
   { region: 'agentApi', guard: 'isRememberedEnabled', machine: 'agentApiEnablingStateMachine', state: 'disabled', scenes: [
     sc('remembered enabled', {}, { type: 'rememberedEnablingLoaded', isRememberedEnabled: true }),
     sc('remembered disabled', {}, { type: 'rememberedEnablingLoaded', isRememberedEnabled: false }),
+  ] },
+  { region: 'agentApi', guard: 'isRefusedByRelay', machine: 'agentApiRelayLinkStateMachine', state: 'linked', scenes: [
+    sc('the relay refused the first link', LINKED, closed(true)),
+    sc('the first link dropped', LINKED, closed(false)),
+  ] },
+  { region: 'agentApi', guard: 'isRefusedByRelay', machine: 'agentApiRelayLinkStateMachine', state: 'relinked', scenes: [
+    sc('the relay refused a retried link', relayLink('relinked', 1), closed(true)),
+    sc('a retried link dropped', relayLink('relinked', 1), closed(false)),
+  ] },
+  { region: 'agentApi', guard: 'hasRetryLeft', machine: 'agentApiRelayLinkStateMachine', state: 'retrying', scenes: [
+    sc('the first retry failed', relayLink('retrying', 1), closed(false)),
+    sc('the third retry failed', relayLink('retrying', 3), closed(false)),
+    sc('the fourth retry failed', relayLink('retrying', 4), closed(false)),
+    sc('the fourth retry was refused', relayLink('retrying', 4), closed(true)),
+  ] },
+  { region: 'agentApi', guard: 'hasRetryLeft', machine: 'agentApiRelayLinkStateMachine', state: 'relinked', scenes: [
+    sc('refused after two retries', relayLink('relinked', 2), closed(true)),
+    sc('refused after four retries', relayLink('relinked', 4), closed(true)),
   ] },
 ]
 

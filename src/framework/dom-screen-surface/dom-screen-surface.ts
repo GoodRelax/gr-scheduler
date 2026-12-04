@@ -852,14 +852,14 @@ type TableWindowTyped = { readonly word: string | null; readonly changes: readon
 export interface WindowReaders {
   readonly readFocusedWindow: () => WindowName | null
   readonly isFocusInPropertiesPanel: () => boolean
-  readonly readFilterChanges: () => readonly SearchFilterChange[]
-  readonly readReportInput: () => TableWindowTyped
-  readonly readResourceListInput: () => TableWindowTyped
+  readonly takeFilterChanges: () => readonly SearchFilterChange[]
+  readonly takeReportInput: () => TableWindowTyped
+  readonly takeResourceListInput: () => TableWindowTyped
 }
 
 interface TableWindowInput {
-  readonly readWord: () => string | null
-  readonly readFilterChanges: () => readonly SearchFilterChange[]
+  readonly takeWord: () => string | null
+  readonly takeFilterChanges: () => readonly SearchFilterChange[]
 }
 
 /** @purity pure */
@@ -882,11 +882,11 @@ function windowReadersOf(
     const at = focused()
     return at !== null && propertiesPanel.contains(at)
   }
-  /** @purity semi-pure-mutable */
-  const readReportInput = (): TableWindowTyped => ({ word: painters.report.readWord(), changes: painters.report.readFilterChanges() })
-  /** @purity semi-pure-mutable */
-  const readResourceListInput = (): TableWindowTyped => ({ word: painters.resourceList.readWord(), changes: painters.resourceList.readFilterChanges() })
-  return { readFocusedWindow, isFocusInPropertiesPanel, readFilterChanges: painters.search.readFilterChanges, readReportInput, readResourceListInput }
+  /** @purity non-pure */
+  const takeReportInput = (): TableWindowTyped => ({ word: painters.report.takeWord(), changes: painters.report.takeFilterChanges() })
+  /** @purity non-pure */
+  const takeResourceListInput = (): TableWindowTyped => ({ word: painters.resourceList.takeWord(), changes: painters.resourceList.takeFilterChanges() })
+  return { readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput }
 }
 
 // Why: stacking comes from each element's z-index (markZOrder), not the order of the tree.
@@ -1405,7 +1405,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     readFieldCommit: fieldEditing.readFieldCommit,
     readScreenPartAt,
     readFieldEditNotices: fieldEditing.readFieldEditNotices,
-    readSearchWord: searchPanel.readWord,
+    takeSearchWord: searchPanel.takeWord,
   }
 }
 

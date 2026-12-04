@@ -72,6 +72,8 @@ const ESCAPE_PROPERTIES_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung
 const ESCAPE_ARMED: ScreenValuesEvent = { type: 'escapePressed', rung: 'armed' }
 const ESCAPE_HELP: ScreenValuesEvent = { type: 'escapePressed', rung: 'helpModal' }
 const ESCAPE_SEARCH_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung: 'searchPanel' }
+const ESCAPE_DELAY_DIAGNOSIS_REPORT: ScreenValuesEvent = { type: 'escapePressed', rung: 'delayDiagnosisReport' }
+const ESCAPE_RESOURCE_LIST: ScreenValuesEvent = { type: 'escapePressed', rung: 'resourceList' }
 const ESCAPE_DUAL_CURSOR: ScreenValuesEvent = { type: 'escapePressed', rung: 'dualCursorMode' }
 const ESCAPE_TOOLTIP: ScreenValuesEvent = { type: 'escapePressed', rung: 'tooltip' }
 // Why: the last rung asks the browser the same as the IC-11 press.
@@ -89,8 +91,8 @@ const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | nu
   gesture: null,
   searchPanel: ESCAPE_SEARCH_PANEL,
   helpModal: ESCAPE_HELP,
-  delayDiagnosisReport: null,
-  resourceList: null,
+  delayDiagnosisReport: ESCAPE_DELAY_DIAGNOSIS_REPORT,
+  resourceList: ESCAPE_RESOURCE_LIST,
   holidaySettings: HOLIDAY_SETTINGS_WINDOW_CLOSED,
   propertiesPanel: ESCAPE_PROPERTIES_PANEL,
   armed: ESCAPE_ARMED,
@@ -354,7 +356,7 @@ function spendEscapeRung(parts: Pick<FrameLoopParts, 'windows' | 'readSession' |
   const isSpentByToolWindows = parts.windows.isEscapeSpentByToolWindows(parts.readSession(), level)
   parts.windows.letToolWindowsTakeEscape(parts.readSession(), level)
   if (isSpentByToolWindows) return
-  // Why: Holiday Settings closed in the windows and its rung event drops the draft (holidaySettingsWindowClosed).
+  // Why: the rung event closes the window in its machine; Holiday Settings' also drops the draft (holidaySettingsWindowClosed).
   const rungEvent = level === null ? null : ESCAPE_RUNG_EVENTS[level]
   if (rungEvent !== null) parts.sendToSession(rungEvent, frame)
 }

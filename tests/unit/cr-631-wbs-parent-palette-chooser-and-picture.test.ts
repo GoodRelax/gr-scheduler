@@ -22,7 +22,8 @@ import {
   selectionOfParentChoice,
   parentTaskHoldOf,
 } from '../../src/framework/single-html-shell/parent-task-hold'
-import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import type { ScreenLink } from '../../src/framework/single-html-shell/screen-session-queries'
+import { advanceScreenSession, emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { specTable, unbroken } from '../contract/spec-table'
 import {
   arrowOf,
@@ -117,15 +118,21 @@ const sessionWith = (selection: Selection | null, armed = false, language: 'ja' 
 
 const SCHEDULE = scheduleOf(FAMILY)
 
+// Why: S-445 and S-484 are machines of T-280 now; the hold reads and moves them through this link.
+const screenLinkOf = (): ScreenLink => {
+  let held = emptyScreenSession
+  return { read: () => held.screen, send: (event) => void (held = advanceScreenSession(held, event).state) }
+}
+
 describe('IC-141 / S-484 / AR-7 -- when the families are drawn', () => {
   it('S-484: a fresh hold reads the links as not shown and draws no family', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     expect(hold.readings(sessionWith(null), false).isParentTaskLinksShown).toBe(false)
     expect(hold.familiesFor(SCHEDULE, sessionWith(pick(task(C))), { kind: 'task', taskUid: C }, null)).toBeNull()
   })
 
   it('IC-141: the entry toggles the links on and off; another entry does not', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     expect(hold.toggleIfLinksEntry('IC-142' as never)).toBe(false)
     expect(hold.readings(sessionWith(null), false).isParentTaskLinksShown).toBe(false)
     expect(hold.toggleIfLinksEntry('IC-141' as never)).toBe(true)
@@ -135,13 +142,13 @@ describe('IC-141 / S-484 / AR-7 -- when the families are drawn', () => {
   })
 
   it('AR-7: armed, the families are drawn though IC-141 is off', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     const families = hold.familiesFor(SCHEDULE, sessionWith(pick(task(C)), true), null, null)
     expect(families?.ownerUids).toEqual([C])
   })
 
   it('FR-135: the owners are the pointed task and the picked tasks', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     hold.toggleIfLinksEntry('IC-141' as never)
     const families = hold.familiesFor(SCHEDULE, sessionWith(pick(task(F))), { kind: 'task', taskUid: C }, null)
     expect([...(families?.ownerUids ?? [])].sort()).toEqual([C, F].sort())
@@ -149,7 +156,7 @@ describe('IC-141 / S-484 / AR-7 -- when the families are drawn', () => {
   })
 
   it('FR-135: once an arrow is picked, the owner drawn when the picking began stays an owner beside the arrow child', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     hold.toggleIfLinksEntry('IC-141' as never)
     hold.familiesFor(SCHEDULE, sessionWith(null), { kind: 'task', taskUid: P }, null)
     const families = hold.familiesFor(SCHEDULE, sessionWith(pick(link(F))), null, null)
@@ -168,7 +175,7 @@ describe('PTL-13 / PTL-14 / QN-12 -- a mixed pick asks which kind to keep', () =
   })
 
   it('PTL-13: a mixed pick is not kept -- the selection before it stays and the chooser stands at the pointer', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     const before = pick(task(D))
     const kept = hold.pickedAfter(pick(task(C), link(F)), before, AT)
     expect(itemKinds(kept)).toEqual(itemKinds(before))
@@ -177,7 +184,7 @@ describe('PTL-13 / PTL-14 / QN-12 -- a mixed pick asks which kind to keep', () =
   })
 
   it('PTL-13: a pick of one kind passes through and raises no chooser', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     const picked = pick(task(C), task(F))
     expect(itemKinds(hold.pickedAfter(picked, emptySelection(), AT))).toEqual(itemKinds(picked))
     expect(hold.isChoiceStanding()).toBe(false)
@@ -191,7 +198,7 @@ describe('PTL-13 / PTL-14 / QN-12 -- a mixed pick asks which kind to keep', () =
   })
 
   it('PTL-13: a release on an answer picks that kind and the chooser closes', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     hold.pickedAfter(pick(task(C), link(F)), emptySelection(), AT)
     const step = hold.choiceStepFor(pointerAt('up', AT) as HumanInput, 'links')
     expect(step?.kind).toBe('picked')
@@ -200,7 +207,7 @@ describe('PTL-13 / PTL-14 / QN-12 -- a mixed pick asks which kind to keep', () =
   })
 
   it('PTL-14: Esc closes the chooser without picking', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     hold.pickedAfter(pick(task(C), link(F)), emptySelection(), AT)
     expect(hold.choiceStepFor({ kind: 'key', key: KEY.escape, modifiers: MODS } as HumanInput, null)).toEqual({ kind: 'closed' })
     expect(hold.isChoiceStanding()).toBe(false)

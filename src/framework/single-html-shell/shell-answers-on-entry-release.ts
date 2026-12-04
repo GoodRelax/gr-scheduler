@@ -114,7 +114,7 @@ interface HeldHolidaySettings {
 type TableWindowEntryArguments = Parameters<typeof answerTableWindowEntry>
 
 // Spec: IMPS-726, IMPS-727, WC-1, WC-11, IC-52, IC-132
-// Why: null hands the entry on; a close drops the draft as well (holidaySettingsWindowClosed), opening another surface does not.
+// Why: null hands the entry on; the close held goes to the machine as holidaySettingsWindowClosed, which drops the draft too.
 /** @purity non-pure */
 function answerToolWindowEntry(
   pressed: TableWindowEntryArguments[0],
@@ -126,7 +126,6 @@ function answerToolWindowEntry(
   const after = holidaySettingsAfterEntry(held, windows.closedHolidaySettings(), pressed.entry, pressed.surface === HOLIDAY_SETTINGS_SURFACE)
   if (after === undefined) return answerTableWindowEntry(pressed, windows, shownTasks, rows)
   windows.holdHolidaySettings(after)
-  if (after === null) rows.hands.sendToSession(HOLIDAY_SETTINGS_WINDOW_CLOSED, rows.frame)
   return true
 }
 

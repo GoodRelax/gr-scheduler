@@ -95,7 +95,8 @@ import { parentTaskHoldOf } from './parent-task-hold'
 import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
 import { interactionRecorderOf, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
-import { effectRunnersOf, runSessionEffects, screenEffectHandsOf } from './session-effects'
+import { effectRunnersOf, runSessionEffects, screenEffectHandsOf, sessionQueueOf } from './session-effects'
+import { relayLinkSlotOf, type RelayLinkEvent, type RelayLinkHands } from './agent-api-relay-link'
 import { heldViewPlaceOf, type HeldViewPlace } from './view-place'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
@@ -111,6 +112,7 @@ import {
   isQuestionAskedIn,
   panelShowingIn,
   selectedObjectsIn,
+  type ScreenLink,
 } from './screen-session-queries'
 import { heldWindowsOf } from './tool-windows-hold'
 import { landingAgentHolder, owedJumpHolder } from './search-hit-jump'
@@ -259,7 +261,7 @@ export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
 
 export type StartupNoticeReason = Extract<
   NoticeReason,
-  'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-48' | 'RS-51' | 'RS-63' | 'RS-64' | 'RS-67' | 'RS-90'
+  'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-48' | 'RS-51' | 'RS-63' | 'RS-64' | 'RS-67'
 >
 
 export interface FrameLoop {
@@ -282,6 +284,10 @@ export interface FrameLoop {
   agentApiSeams(): AgentApiSeams
   /** @purity non-pure */
   watchAgentApiEnabling(watch: (isEnabled: boolean) => void): void
+  /** @purity non-pure */
+  holdRelayLink(hands: RelayLinkHands): void
+  /** @purity non-pure */
+  sendRelayLinkEvent(event: RelayLinkEvent): void
   /** @purity non-pure */
   raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null): void
   /** @purity non-pure */
@@ -313,12 +319,12 @@ export interface ScreenWiring {
   readonly readFocusedWindow?: () => WindowName | null
   readonly isFocusInPropertiesPanel?: () => boolean
   // Trap: reading takes the changes, in the order the host raised them.
-  readonly readSearchFilterChanges?: () => readonly SearchFilterChange[]
-  readonly readDelayDiagnosticsReportInput?: () => {
+  readonly takeSearchFilterChanges?: () => readonly SearchFilterChange[]
+  readonly takeDelayDiagnosticsReportInput?: () => {
     readonly word: string | null
     readonly changes: readonly SearchFilterChange[]
   }
-  readonly readResourceListInput?: () => {
+  readonly takeResourceListInput?: () => {
     readonly word: string | null
     readonly changes: readonly SearchFilterChange[]
   }
@@ -438,6 +444,13 @@ function fileDragEventIn(session: ScreenSession, isOver: boolean): SessionEvent 
   return { type: 'fileDragEntered', isOpenAccepted: session.fileFlow.currentFileOperationState.kind === 'idle' && !isQuestionAskedIn(session) }
 }
 
+// Spec: T-280, S-445, S-451, S-484, S-545, S-639
+// Why: the holds that read the display machines of the screen region and move them through the link.
+/** @purity non-pure */
+function screenHoldsOf(screenLink: ScreenLink, shownTasks: () => ShownTasksHold) {
+  return { windows: heldWindowsOf(shownTasks, screenLink), delayDiagnostics: delayDiagnosticsHoldOf(screenLink), parentTasks: parentTaskHoldOf(screenLink) }
+}
+
 /** @purity non-pure */
 function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
   const { frameValues, documentHolder: holder, heldViewPlace } = parts
@@ -532,11 +545,12 @@ export function frameLoop(
   const pointerPress = pointerPressHoldOf()
   const followPanelFace = panelFaceChangeWidthResetHoldOf()
   const palettePlace = commandPalettePlaceOf()
-  const windows = heldWindowsOf(() => shownTasks)
+  // Why: sent outside an input, a hold's event takes the last frame run.
+  const screenLink: ScreenLink = { read: () => session.screen, send: (event) => sendToSession(event, frameValues.read()) }
+  const { windows, delayDiagnostics, parentTasks } = screenHoldsOf(screenLink, () => shownTasks)
   const owedOnNextFrame = owedOnNextFrameHoldOf()
-  const delayDiagnostics = delayDiagnosticsHoldOf()
-  const parentTasks = parentTaskHoldOf()
   let agentApiEnablingWatch: ((isEnabled: boolean) => void) | null = null
+  const relayLinkSlot = relayLinkSlotOf()
   const tellNewCapStop = toldStackSafetyCapStopHoldOf()
   const underPointer = underPointerHoldOf()
   const drawnPictureAt = drawnPictureHoldOf()
@@ -546,13 +560,13 @@ export function frameLoop(
   const holder = documentHolderOf(first, () => parts, watermark.restamp)
   const audience = changeAudienceOf(() => parts, changeWatchers)
 
-  /** @purity non-pure */
-  function sendToSession(event: SessionEvent, frame: FrameValues | null): void {
+  // Spec: SF-11, UF-48
+  const { send: sendToSession, queueTurn } = sessionQueueOf(/** @purity non-pure */ (event, frame, held) => {
     const step = advanceScreenSession(session, event)
     session = step.state
-    savedDocument = savedDocumentAfter(event, session, holder.read().document, savedDocument)
-    runSessionEffects(step.effects, effectRunners, frame)
-  }
+    savedDocument = savedDocumentAfter(event, session, held, savedDocument)
+    runSessionEffects(step.effects, effectRunners, frame, queueTurn)
+  }, () => holder.read().document)
 
   const hands: FrameLoopHands = {
     readSession: () => session,
@@ -617,12 +631,7 @@ export function frameLoop(
     followChoiceOnPanel: (frame) => followChoiceOnPanel(parts, frame),
   }
 
-  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, {
-    askBrowserForFullScreen,
-    startScaleMessageTimer,
-    startEntryRepeat: beginEntryRepeat,
-    storeAgentApiEnabling,
-  }))
+  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, { askBrowserForFullScreen, startScaleMessageTimer, startEntryRepeat: beginEntryRepeat, storeAgentApiEnabling, ...relayLinkSlot.hands }))
   sendToSession({ type: 'rememberedEnablingLoaded', isRememberedEnabled: isStartupAgentApiEnabled() }, null)
 
   /** @purity semi-pure-mutable */
@@ -733,6 +742,8 @@ export function frameLoop(
       agentApiEnablingWatch = watch
       if (isAgentApiEnabledIn(session)) watch(true)
     },
+    holdRelayLink: relayLinkSlot.hold,
+    sendRelayLinkEvent: (event) => sendToSession(event, null),
     /** @purity non-pure */
     raiseStartupNotice(reason: StartupNoticeReason, affectedCount: number | null = null): void {
       if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotice(reason, affectedCount)

@@ -1331,8 +1331,8 @@ export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyp
 
   return {
     draw: drawnWithRowRevealed(layer, draw),
-    readWord: typedWord.takeTypedWord,
-    readFilterChanges: filterChanges.takeFilterChanges,
+    takeWord: typedWord.takeTypedWord,
+    takeFilterChanges: filterChanges.takeFilterChanges,
     answerAt: (asked: PointAsked): ScreenPart | null =>
       withPressedWindowFilter(tableWindowPartAt(layer.firstElementChild, placed, asked, identity.role, sizes.floorDrawn()), asked.first, layer),
     focusWord: (): boolean => focusSearchWordIn(layer),

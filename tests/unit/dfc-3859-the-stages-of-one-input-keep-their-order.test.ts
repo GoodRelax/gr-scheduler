@@ -22,6 +22,7 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import type { ScreenLink } from '../../src/framework/single-html-shell/screen-session-queries'
 import { G, MODS, barOf, centerOf, emptyPoint, pointerAt, sceneOf, type Loose, type Scene } from './cr-631-scene'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -184,7 +185,8 @@ const rigOf = (options: RigOptions = {}): Rig => {
     shownTasks: { jumpViewWrites: () => [] },
     owedJump: { owe: vi.fn() },
     underPointer: underPointerHoldOf(),
-    parentTasks: parentTaskHoldOf(),
+    // Why: S-484 is a machine of T-280 since DFC-3742 S4; the hold moves it through this link.
+    parentTasks: parentTaskHoldOf(machineScreenLinkOf()),
     grabCarry: { end: vi.fn() },
     interactionRecorder: { appendRecordedLine: vi.fn() },
     fieldFocusRetries: { focusWantedField: vi.fn() },
@@ -210,6 +212,11 @@ const rigOf = (options: RigOptions = {}): Rig => {
 }
 
 // Spec: T-283, UF-235, FT-1
+const machineScreenLinkOf = (): ScreenLink => {
+  let held = emptyScreenSession
+  return { read: () => held.screen, send: (event) => void (held = advanceScreenSession(held, event).state) }
+}
+
 describe('DFC-3859 premise: the stage order the cases stand on is the specification\'s', () => {
   it('table T-283 spends from the top and UF-235 spends one input once, in that order', () => {
     expect(STATE_MACHINES).toContain(T_283_UPPER_FIRST)

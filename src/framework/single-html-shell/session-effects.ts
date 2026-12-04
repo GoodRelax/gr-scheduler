@@ -12,8 +12,12 @@ import {
   type FileFlowWriteForm,
   type NoticeReason,
   type SessionEffect,
+  type SessionEvent,
+  type VisibilityTable,
 } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
+import { writePageLog } from './page-log'
 import type { DisplayLanguage } from '../../adapter/screen-renderer/screen-renderer'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
 import { writeBrowserStored } from './browser-stored-values'
@@ -31,16 +35,94 @@ export type EffectRunners<E extends { readonly type: string }> = {
   readonly [T in E['type']]: EffectRunner<Extract<E, { readonly type: T }>>
 }
 
-// Spec: SF-6, UF-123
+// Spec: SF-11, UF-123
+// Why: these hands send events and then read what those events left (a write's change delivery, the selection a
+// created object lands, the frame a raised notice asks for); queued as a turn, each runs as an outside sender.
+const TURN_TAKING_EFFECTS: ReadonlySet<SessionEffect['type']> = new Set<SessionEffect['type']>([
+  'raiseNotice',
+  'storeScreenLanguage',
+  'askBrowserForFullScreen',
+  'readDocumentFile',
+  'writeDocumentFile',
+  'handInteractionRecordToClipboard',
+  'storeAgentApiEnabling',
+  'repeatHeldEntry',
+  'writeProgressStep',
+  'carryOutOwedAction',
+  'issueDelayFixBundle',
+  'issueBaseChangeCommand',
+  'issueCalendarCommand',
+  'letDelayDiagnosisReportScheduleFilterGo',
+  'letResourceListScheduleFilterGo',
+])
+
+/** @purity non-pure */
+function runAtOnce(work: () => void): void {
+  work()
+}
+
+// Spec: SF-6, SF-11, UF-123
 /** @purity non-pure */
 export function runSessionEffects(
   effects: readonly SessionEffect[],
   runners: EffectRunners<SessionEffect>,
   frame: FrameValues | null,
+  queueTurn: (work: () => void) => void = runAtOnce,
 ): void {
   for (const effect of effects) {
     const run = runners[effect.type] as EffectRunner<SessionEffect>
-    run(effect, frame)
+    if (TURN_TAKING_EFFECTS.has(effect.type)) queueTurn(() => run(effect, frame))
+    else run(effect, frame)
+  }
+}
+
+// Spec: SF-11
+// Why: a queue this long is effects and events feeding each other in a loop, not a burst of input.
+const MOST_QUEUED_SESSION_TURNS = 64
+
+type SessionTurn =
+  | { readonly event: SessionEvent; readonly frame: FrameValues | null; readonly held: Document }
+  | { readonly work: () => void }
+
+type SessionStepper = (event: SessionEvent, frame: FrameValues | null, held: Document) => void
+
+// Spec: SF-11, UF-48
+// Why: run to completion; a queued work runs at its turn as an outside sender, so its events finish their round
+// before it reads on. The frame and the held document ride as they were when sent.
+/** @purity non-pure */
+export function sessionQueueOf(stepOne: SessionStepper, readHeld: () => Document) {
+  let waiting: SessionTurn[] | null = null
+  /** @purity non-pure */
+  function queueBehind(queue: SessionTurn[], turn: SessionTurn): void {
+    if (queue.length < MOST_QUEUED_SESSION_TURNS) return void queue.push(turn)
+    const dropped = 'event' in turn ? `the event ${turn.event.type}` : 'a queued work'
+    writePageLog('error', `the session queue already holds ${String(MOST_QUEUED_SESSION_TURNS)} turns; dropped ${dropped} (SF-11)`)
+  }
+  /** @purity non-pure */
+  function dispatch(first: SessionTurn): void {
+    const queue: SessionTurn[] = [first]
+    try {
+      for (let turn = queue.shift(); turn !== undefined; turn = queue.shift()) {
+        waiting = 'event' in turn ? queue : null
+        if ('event' in turn) stepOne(turn.event, turn.frame, turn.held)
+        else turn.work()
+      }
+    } finally {
+      waiting = null
+    }
+  }
+  return {
+    /** @purity non-pure */
+    send(event: SessionEvent, frame: FrameValues | null): void {
+      const turn = { event, frame, held: readHeld() }
+      if (waiting === null) dispatch(turn)
+      else queueBehind(waiting, turn)
+    },
+    /** @purity non-pure */
+    queueTurn(work: () => void): void {
+      if (waiting === null) work()
+      else queueBehind(waiting, { work })
+    },
   }
 }
 
@@ -50,6 +132,10 @@ export function runSessionEffects(
 export function unwiredEffect(effect: { readonly type: string }): never {
   throw new Error(`no runner is wired yet for the session effect ${effect.type}`)
 }
+
+type EntryOwnedHandName =
+  | 'askBrowserForFullScreen' | 'storeAgentApiEnabling' | 'startScaleMessageTimer' | 'startEntryRepeat'
+  | 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRelayLink'
 
 export interface ScreenEffectHands {
   readonly raiseNotice: (reason: NoticeReason) => void
@@ -75,12 +161,16 @@ export interface ScreenEffectHands {
   readonly beginInteractionRecord: () => void
   readonly handInteractionRecordToClipboard: () => void
   readonly storeAgentApiEnabling: () => void
+  readonly openRelaySocket: () => void
+  readonly startRelayRetryTimer: (delayMs: number) => void
+  readonly closeRelayLink: () => void
   readonly focusSearchWord: () => void
   readonly raiseSearchPanel: () => void
   readonly issueBaseChangeCommand: (effect: Extract<SessionEffect, { readonly type: 'issueBaseChangeCommand' }>, frame: FrameValues | null) => void
   readonly raiseTimeShiftQuestion: (shiftMinutes: number, frame: FrameValues | null) => void
   readonly raiseWholeScheduleShiftQuestion: (newStartDate: string, frame: FrameValues | null) => void
   readonly issueCalendarCommand: (effect: Extract<SessionEffect, { readonly type: 'issueCalendarCommand' }>, frame: FrameValues | null) => void
+  readonly letScheduleFilterGo: (table: VisibilityTable, frame: FrameValues | null) => void
 }
 
 // Spec: IMPS-1208, IMPS-1792, IMPS-1796
@@ -130,9 +220,33 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
 
     beginInteractionRecord: () => hands.beginInteractionRecord(),
     handInteractionRecordToClipboard: () => hands.handInteractionRecordToClipboard(),
-
     storeAgentApiEnabling: () => hands.storeAgentApiEnabling(),
+    ...relayLinkRunnersOf(hands),
     ...screenDraftRunnersOf(hands),
+    ...tableWindowExitRunnersOf(hands),
+  }
+}
+
+type RelayLinkEffectName = 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRelayLink'
+
+// Spec: AG-12, T-296
+/** @purity pure */
+function relayLinkRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, RelayLinkEffectName> {
+  return {
+    openRelaySocket: () => hands.openRelaySocket(),
+    startRelayRetryTimer: (effect) => hands.startRelayRetryTimer(effect.delayMs),
+    closeRelayLink: () => hands.closeRelayLink(),
+  }
+}
+
+type TableWindowExitEffectName = 'letDelayDiagnosisReportScheduleFilterGo' | 'letResourceListScheduleFilterGo'
+
+// Spec: TV-8, UN-20, RW-1, RO-1
+/** @purity pure */
+function tableWindowExitRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, TableWindowExitEffectName> {
+  return {
+    letDelayDiagnosisReportScheduleFilterGo: (_effect, frame) => hands.letScheduleFilterGo('delayDiagnosisReportWindow', frame),
+    letResourceListScheduleFilterGo: (_effect, frame) => hands.letScheduleFilterGo('resourceListWindow', frame),
   }
 }
 
@@ -149,11 +263,11 @@ function screenDraftRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<Sess
 }
 
 // Spec: UF-123, SF-6, SF-7
-// Why: built once with the entry's wiring; making it calls no hand, and the four entry-owned hands come in beside the parts.
+// Why: built once with the entry's wiring; making it calls no hand, and the entry-owned hands come in beside the parts.
 /** @purity non-pure */
 export function screenEffectHandsOf(
   parts: FrameLoopParts,
-  entry: Pick<ScreenEffectHands, 'askBrowserForFullScreen' | 'storeAgentApiEnabling' | 'startScaleMessageTimer' | 'startEntryRepeat'>,
+  entry: Pick<ScreenEffectHands, EntryOwnedHandName>,
 ): ScreenEffectHands {
   return {
     ...entry,
@@ -198,5 +312,6 @@ export function screenEffectHandsOf(
     raiseTimeShiftQuestion: (shiftMinutes, frame) => frame !== null && askTimeShift(parts, frame, shiftMinutes),
     raiseWholeScheduleShiftQuestion: (newStartDate, frame) => frame !== null && askWholeScheduleShift(parts, frame, newStartDate),
     issueCalendarCommand: (effect, frame) => frame !== null && issueCalendarCommand(parts, calendarCommandOf(effect.calendarDraft, parts.documentHolder.read().document.scheduleData), frame),
+    letScheduleFilterGo: (table, frame) => parts.shownTasks.letScheduleFilterGo(table, frame),
   }
 }

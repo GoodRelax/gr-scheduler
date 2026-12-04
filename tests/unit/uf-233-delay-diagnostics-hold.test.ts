@@ -19,7 +19,8 @@ import {
   type HeldDelayDiagnostics,
 } from '../../src/framework/single-html-shell/delay-diagnostics-hold'
 import { DELAY_DIAGNOSTICS_REPORT_SURFACE } from '../../src/framework/single-html-shell/delay-diagnostics-report-window'
-import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import type { ScreenLink } from '../../src/framework/single-html-shell/screen-session-queries'
+import { advanceScreenSession, emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { delayDiagnosisOf } from '../../src/use-case/run-delay-diagnostics/run-delay-diagnostics'
 import { iso, sceneOf, scheduleOf, taskOf, type SceneSpec } from './cr-631-scene'
 
@@ -29,6 +30,12 @@ type Press = Parameters<typeof answerDelayDiagnosticsEntry>[2]
 
 const LATE_UID = 1
 const AHEAD_UID = 2
+
+// Why: S-445 and S-484 are machines of T-280 now; the hold reads and moves them through this link.
+const screenLinkOf = (): ScreenLink => {
+  let held = emptyScreenSession
+  return { read: () => held.screen, send: (event) => void (held = advanceScreenSession(held, event).state) }
+}
 
 // Why: with the status date on day 10, the task of days 0-5 has not started (a delayed row and a marker); the task of days 20-25 is still ahead.
 const SPEC: SceneSpec = {
@@ -71,7 +78,7 @@ const rigOf = (options: { readonly shownReport?: DelayDiagnosticsReportWindow; r
   const reads: number[] = []
   const session = { ...emptyScreenSession, screen: { ...emptyScreenSession.screen, screenLanguage: 'en' } } as unknown as ScreenSession
   const parts = {
-    delayDiagnostics: delayDiagnosticsHoldOf(),
+    delayDiagnostics: delayDiagnosticsHoldOf(screenLinkOf()),
     windows: {
       holdReport: (report: DelayDiagnosticsReportWindow | null) => void held.push(report),
       shownReport: () => options.shownReport ?? SHOWN_REPORT,

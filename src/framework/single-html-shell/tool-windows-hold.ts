@@ -1,4 +1,4 @@
-// File: SingleHtmlShell frame loop: holds the state of the tool windows of table T-335 (help, search panel, delay diagnostics report, resource list, holiday settings) and moves it with presses, grabs, column widths, typed words, closing and the Esc rungs.
+// File: SingleHtmlShell frame loop: holds the places of the tool windows of table T-335 (help, search panel, delay diagnostics report, resource list, holiday settings), reads them with their display machines (T-280), and moves them with presses, grabs, column widths, typed words, closing and the Esc rungs.
 // @unit      UF-227  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -9,6 +9,8 @@ import {
   emptySearchPanelSession,
   type isWindowStandingIn,
   type ScreenSession,
+  type ScreenValues,
+  type ScreenValuesEvent,
   type SearchPanelSession,
   type TableView,
   type VisibilityTable,
@@ -44,7 +46,7 @@ import {
   type DelayFixTables,
 } from './delay-diagnostics-report-window'
 import { tableWindowReopened, type ResourceListWindow } from './resource-list-window'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_PANEL_SURFACE } from './screen-session-queries'
+import { DELAY_DIAGNOSTICS_REPORT_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_PANEL_SURFACE, type ScreenLink } from './screen-session-queries'
 import type { ShownTasksHold, TableViewChanges, TableViewsHeld } from './shown-tasks-hold'
 import { proposalsNotIssuedSinceRun, type FixLogSource, type HeldDelayDiagnostics } from './delay-diagnostics-hold'
 import { SEARCH_FILTER_ENTRY } from './shell-answers-on-entry-release'
@@ -52,9 +54,11 @@ import type { ScreenWiring } from './frame-loop'
 
 export type WindowGrab = NonNullable<ScreenPart['windowGrab']>
 
-// Why: only the search panel and the help have a display machine; the report and resource list windows have none (RW-1, RO-1).
+type DisplayKey = Parameters<typeof isWindowStandingIn>[1]
+
+// Why: the search panel and the help are read from their machines here; the three windows below through windowsNow.
 /** @purity pure */
-function windowDisplayKeyOf(window: WindowName): Parameters<typeof isWindowStandingIn>[1] | null {
+function windowDisplayKeyOf(window: WindowName): DisplayKey | null {
   if (window === 'searchPanel') return 'currentSearchPanelDisplayState'
   return window === 'helpModal' ? 'currentHelpDisplayState' : null
 }
@@ -85,36 +89,179 @@ export const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow |
   [HOLIDAY_SETTINGS_SURFACE]: 'holidaySettings',
 }
 
+// Why: the three windows read with their machines (S-451, S-545, S-639): a window its machine hides reads null.
 interface WindowPlaces {
   readonly searchPanel: SearchPanelSession
   readonly helpModal: WindowPlace
   readonly delayDiagnosisReport: DelayDiagnosticsReportWindow | null
   readonly resourceList: ResourceListWindow | null
   readonly holidaySettings: HolidaySettingsWindowState | null
-  readonly closedReport: DelayDiagnosticsReportWindow | null
-  readonly closedResourceList: ResourceListWindow | null
-  readonly closedHolidaySettings: HolidaySettingsWindowState | null
   readonly closeOnlyTitledSurface: { readonly x: number; readonly y: number } | null
   readonly tableWindowsBackToFront: readonly ToolWindow[]
 }
 
-const STARTING_WINDOW_PLACES: WindowPlaces = {
+type DisplayedWindow = 'delayDiagnosisReport' | 'resourceList' | 'holidaySettings'
+
+type Placed<W> = Omit<W, 'shown'>
+
+// Why: what the shell holds: each window's place, kept while it is hidden for its reopening (WB-6); never its display.
+type HeldPlaces = Omit<WindowPlaces, DisplayedWindow> & {
+  readonly delayDiagnosisReport: Placed<DelayDiagnosticsReportWindow>
+  readonly resourceList: Placed<ResourceListWindow>
+  readonly holidaySettings: Placed<HolidaySettingsWindowState>
+}
+
+/** @purity pure */
+function placeOf<W extends { readonly shown: WindowShown }>(window: W): Placed<W> {
+  const { shown: _shown, ...place } = window
+  return place
+}
+
+const STARTING_PLACES: HeldPlaces = {
   searchPanel: emptySearchPanelSession,
   helpModal: DEFAULT_WINDOW_PLACE,
-  delayDiagnosisReport: null,
-  resourceList: null,
-  holidaySettings: null,
-  closedReport: null,
-  closedResourceList: null,
-  closedHolidaySettings: null,
+  delayDiagnosisReport: placeOf(OPENED_DELAY_DIAGNOSTICS_REPORT),
+  resourceList: placeOf(OPENED_RESOURCE_LIST),
+  holidaySettings: { isInFront: true, place: DEFAULT_WINDOW_PLACE },
   closeOnlyTitledSurface: null,
   tableWindowsBackToFront: ['searchWindow', 'resourceListWindow', 'delayDiagnosisReportWindow', 'holidaySettings'],
 }
 
-type ResourceListInput = ReturnType<NonNullable<ScreenWiring['readResourceListInput']>>
+interface DisplayEvents {
+  readonly opened: ScreenValuesEvent
+  readonly minimizeToggled: ScreenValuesEvent
+  readonly maximizeToggled: ScreenValuesEvent
+  readonly closed: ScreenValuesEvent
+}
+
+const DISPLAY_OF: { readonly [W in DisplayedWindow]: { readonly key: DisplayKey; readonly events: DisplayEvents } } = {
+  delayDiagnosisReport: {
+    key: 'currentDelayDiagnosisReportWindowDisplayState',
+    events: {
+      opened: { type: 'delayDiagnosisReportWindowOpened' },
+      minimizeToggled: { type: 'delayDiagnosisReportWindowMinimizeToggled' },
+      maximizeToggled: { type: 'delayDiagnosisReportWindowMaximizeToggled' },
+      closed: { type: 'delayDiagnosisReportWindowClosed' },
+    },
+  },
+  resourceList: {
+    key: 'currentResourceListWindowDisplayState',
+    events: {
+      opened: { type: 'resourceListWindowOpened' },
+      minimizeToggled: { type: 'resourceListWindowMinimizeToggled' },
+      maximizeToggled: { type: 'resourceListWindowMaximizeToggled' },
+      closed: { type: 'resourceListWindowClosed' },
+    },
+  },
+  holidaySettings: {
+    key: 'currentHolidaySettingsWindowDisplayState',
+    events: {
+      opened: { type: 'holidaySettingsWindowOpened' },
+      minimizeToggled: { type: 'holidaySettingsWindowMinimizeToggled' },
+      maximizeToggled: { type: 'holidaySettingsWindowMaximizeToggled' },
+      closed: { type: 'holidaySettingsWindowClosed' },
+    },
+  },
+}
+
+const DISPLAYED_WINDOWS: readonly DisplayedWindow[] = ['delayDiagnosisReport', 'resourceList', 'holidaySettings']
+
+/** @purity pure */
+function shownOf(screen: ScreenValues, key: DisplayKey): WindowShown | null {
+  const display = screen[key]
+  return display.kind === 'hidden' ? null : display.child.kind
+}
+
+// Spec: T-280, WB-2, WB-3, WB-5, IC-52
+// Why: the events that take the machine from the display it is in to the one asked for; a toggle reaches every pair.
+/** @purity pure */
+function displayEventsBetween(now: WindowShown | null, wanted: WindowShown | null, events: DisplayEvents): readonly ScreenValuesEvent[] {
+  if (now === wanted) return []
+  if (wanted === null) return [events.closed]
+  if (now === null) return [events.opened, ...displayEventsBetween('normal', wanted, events)]
+  if (wanted !== 'normal') return [wanted === 'minimized' ? events.minimizeToggled : events.maximizeToggled]
+  return [now === 'minimized' ? events.minimizeToggled : events.maximizeToggled]
+}
+
+interface Handed {
+  readonly from: HeldPlaces
+  readonly now: WindowPlaces
+}
+
+// Why: the window handed out last is handed again while its place and display stand, so the drawing keeps its identity.
+/** @purity pure */
+function windowNow<W extends { readonly shown: WindowShown }>(place: Placed<W>, shown: WindowShown | null, handed: W | null | undefined, handedPlace: Placed<W> | undefined): W | null {
+  if (shown === null) return null
+  return handed != null && handed.shown === shown && handedPlace === place ? handed : ({ ...place, shown } as W)
+}
+
+// Spec: S-451, S-545, S-639, T-280
+/** @purity pure */
+function windowsNow(held: HeldPlaces, screen: ScreenValues, handed: Handed | null): WindowPlaces {
+  const shown = (window: DisplayedWindow): WindowShown | null => shownOf(screen, DISPLAY_OF[window].key)
+  return {
+    ...held,
+    delayDiagnosisReport: windowNow(held.delayDiagnosisReport, shown('delayDiagnosisReport'), handed?.now.delayDiagnosisReport, handed?.from.delayDiagnosisReport),
+    resourceList: windowNow(held.resourceList, shown('resourceList'), handed?.now.resourceList, handed?.from.resourceList),
+    holidaySettings: windowNow(held.holidaySettings, shown('holidaySettings'), handed?.now.holidaySettings, handed?.from.holidaySettings),
+  }
+}
+
+/** @purity pure */
+function placeKept<W extends { readonly shown: WindowShown }>(held: Placed<W>, window: W | null, handed: W | null | undefined, handedPlace: Placed<W> | undefined): Placed<W> {
+  if (window === null) return held
+  return window === handed && handedPlace !== undefined ? handedPlace : placeOf(window)
+}
+
+// Spec: WB-6, S-451, S-545, S-639
+// Why: a window closed keeps its place for its reopening (WB-6); its display goes to its machine as events.
+/** @purity pure */
+function placesOf(held: HeldPlaces, next: WindowPlaces, handed: Handed | null): HeldPlaces {
+  return {
+    ...next,
+    delayDiagnosisReport: placeKept(held.delayDiagnosisReport, next.delayDiagnosisReport, handed?.now.delayDiagnosisReport, handed?.from.delayDiagnosisReport),
+    resourceList: placeKept(held.resourceList, next.resourceList, handed?.now.resourceList, handed?.from.resourceList),
+    holidaySettings: placeKept(held.holidaySettings, next.holidaySettings, handed?.now.holidaySettings, handed?.from.holidaySettings),
+  }
+}
+
+// Spec: WB-6, RO-1, RW-1, WC-11
+// Why: the window as remembered for its reopening; tableWindowReopened and IC-132 bring it back normal and in front.
+/** @purity pure */
+function rememberedOf<W extends { readonly shown: WindowShown }>(place: Placed<W>): W {
+  return { ...place, shown: 'normal' } as W
+}
+
+// Spec: T-280, S-451, S-545, S-639
+/** @purity non-pure */
+function placesHeldWith(screen: ScreenLink) {
+  let places: HeldPlaces = STARTING_PLACES
+  let handed: Handed | null = null
+  return {
+    /** @purity non-pure */
+    read(): WindowPlaces {
+      const now = windowsNow(places, screen.read(), handed)
+      handed = { from: places, now }
+      return now
+    },
+    /** @purity non-pure */
+    write(next: WindowPlaces): void {
+      if (next === handed?.now) return
+      const before = screen.read()
+      places = placesOf(places, next, handed)
+      for (const window of DISPLAYED_WINDOWS) {
+        const { key, events } = DISPLAY_OF[window]
+        displayEventsBetween(shownOf(before, key), next[window]?.shown ?? null, events).forEach(screen.send)
+      }
+    },
+    places: (): HeldPlaces => places,
+  }
+}
+
+type ResourceListInput = ReturnType<NonNullable<ScreenWiring['takeResourceListInput']>>
 
 // Spec: RO-1, RW-1, WB-6, WB-11
-// Why: a closed window is remembered for its reopening; the window opened or raised goes in front.
+// Why: the window opened or raised goes in front; a window closed keeps its place in the held places.
 /** @purity pure */
 function withTableWindows(
   held: WindowPlaces,
@@ -123,25 +270,18 @@ function withTableWindows(
 ): WindowPlaces {
   const before = held.delayDiagnosisReport
   const list = held.resourceList
-  const placed = {
-    ...held,
-    delayDiagnosisReport: report,
-    resourceList,
-    closedReport: report === null && before !== null ? before : held.closedReport,
-    closedResourceList: resourceList === null && list !== null ? list : held.closedResourceList,
-  }
+  const placed = { ...held, delayDiagnosisReport: report, resourceList }
   if (resourceList?.isInFront === true && list?.isInFront !== true) return withTableWindowRaised(placed, 'resourceListWindow')
   if (report?.isInFront === true && before?.isInFront !== true) return withTableWindowRaised(placed, 'delayDiagnosisReportWindow')
   return placed
 }
 
 // Spec: IMPS-726, WC-11, WB-6, WB-11
-// Why: a closed window is remembered for its reopening (WB-6); the window opened or raised goes in front.
+// Why: the window opened or raised goes in front; a window closed keeps its place in the held places (WB-6).
 /** @purity pure */
 function withHolidaySettings(held: WindowPlaces, holidaySettings: HolidaySettingsWindowState | null): WindowPlaces {
   const before = held.holidaySettings
-  const closedHolidaySettings = holidaySettings === null && before !== null ? before : held.closedHolidaySettings
-  const placed = { ...held, holidaySettings, closedHolidaySettings }
+  const placed = { ...held, holidaySettings }
   return holidaySettings?.isInFront === true && before?.isInFront !== true ? withTableWindowRaised(placed, 'holidaySettings') : placed
 }
 
@@ -199,7 +339,7 @@ function windowPlacesAtPress(
   return { held: closed, atPress: on?.windowGrab === undefined ? null : closed }
 }
 
-type ReportInput = ReturnType<NonNullable<ScreenWiring['readDelayDiagnosticsReportInput']>>
+type ReportInput = ReturnType<NonNullable<ScreenWiring['takeDelayDiagnosticsReportInput']>>
 
 // Spec: WB-8, WB-9, GR-24, GR-25
 /** @purity pure */
@@ -253,7 +393,7 @@ function resourceListWithInput(window: ResourceListWindow | null, view: TableVie
 
 // Spec: SV-2, SV-7, RW-3, IF-9, UN-20
 // Why: the words stay on the screen; the Visibility and filter changes come back as views for editTableWindow (CM-112).
-/** @purity semi-pure-mutable */
+/** @purity non-pure */
 function windowPlacesAfterTyping(
   held: WindowPlaces,
   session: ScreenSession,
@@ -262,10 +402,10 @@ function windowPlacesAfterTyping(
   fixTablesOf: () => DelayFixTables | undefined = () => undefined,
 ): { readonly places: WindowPlaces; readonly views: TableViewChanges } {
   const searchPanel = searchPanelWithTypedWord(held.searchPanel, screen?.surface)
-  const reportInput = screen?.readDelayDiagnosticsReportInput?.()
+  const reportInput = screen?.takeDelayDiagnosticsReportInput?.()
   const isHeadingPressed = reportInput?.changes.some((change) => change.kind === 'shown' && change.isHeading === true) === true
   const report = reportWithInput(held.delayDiagnosisReport, views.delayDiagnosisReportWindow, reportInput, isHeadingPressed ? fixTablesOf() : undefined)
-  const list = resourceListWithInput(held.resourceList, views.resourceListWindow, screen?.readResourceListInput?.())
+  const list = resourceListWithInput(held.resourceList, views.resourceListWindow, screen?.takeResourceListInput?.())
   return {
     places: { ...held, searchPanel, delayDiagnosisReport: report.window, resourceList: list.window },
     views: { searchWindow: searchViewWithFilterChanges(searchPanel, views.searchWindow, session, screen), delayDiagnosisReportWindow: report.view, resourceListWindow: list.view },
@@ -310,7 +450,8 @@ function grabbedShown(session: ScreenSession, held: WindowPlaces, window: Window
   return windowShownIn(session, window)
 }
 
-// Spec: IN-4, SV-14, RG-16, RW-1
+// Spec: IN-4, SV-14, RG-16, RW-1, RO-1
+// Why: an open column filter alone is the windows'; with none open, the rung event closes the window in its machine.
 /** @purity pure */
 function windowPlacesAfterEscape(session: ScreenSession, held: WindowPlaces, level: EscapeTarget | null, views: TableViewsHeld): WindowPlaces | null {
   const report = held.delayDiagnosisReport
@@ -319,9 +460,12 @@ function windowPlacesAfterEscape(session: ScreenSession, held: WindowPlaces, lev
     return closed === null ? null : { ...held, searchPanel: closed }
   }
   const list = held.resourceList
-  if (level === 'resourceList' && list !== null) return withTableWindows(held, report, resourceListWithFilterClosed(list, views.resourceListWindow))
-  if (level !== 'delayDiagnosisReport' || report === null) return null
-  return withTableWindows(held, delayDiagnosticsReportWithFilterClosed(report, views.delayDiagnosisReportWindow), list)
+  if (level === 'resourceList' && list !== null) {
+    const closed = resourceListWithFilterClosed(list, views.resourceListWindow)
+    return closed === null ? null : { ...held, resourceList: closed }
+  }
+  const closed = level === 'delayDiagnosisReport' && report !== null ? delayDiagnosticsReportWithFilterClosed(report, views.delayDiagnosisReportWindow) : null
+  return closed === null ? null : { ...held, delayDiagnosisReport: closed }
 }
 
 // Spec: SV-7
@@ -350,27 +494,11 @@ function windowPlacesAfterOutsidePress(session: ScreenSession, held: WindowPlace
   return { ...held, searchPanel, delayDiagnosisReport: delayDiagnosticsReport, resourceList }
 }
 
-// Spec: TV-8, UN-20
-// Why: a window closed lets its table's Schedule Filter go as an edit, whichever entry or key closed it (TV-8).
-/** @purity pure */
-function closedTablesOf(before: WindowPlaces, after: WindowPlaces): readonly VisibilityTable[] {
-  const isReportClosed = before.delayDiagnosisReport !== null && after.delayDiagnosisReport === null
-  const isListClosed = before.resourceList !== null && after.resourceList === null
-  return [...(isReportClosed ? ['delayDiagnosisReportWindow' as const] : []), ...(isListClosed ? ['resourceListWindow' as const] : [])]
-}
-
-// Spec: TV-8, UN-20
-/** @purity non-pure */
-function closingHoldOf(read: () => WindowPlaces, write: (next: WindowPlaces) => void, letGo: (table: VisibilityTable) => void) {
-  return /** @purity non-pure */ (next: WindowPlaces): void => {
-    closedTablesOf(read(), next).forEach(letGo)
-    write(next)
-  }
-}
-
 // Spec: T-335, RO-1, RW-1, TV-8, WB-6
+// Why: a window closed lets its Schedule Filter go in its machine's exit (TV-8), whichever entry or key closed it.
 /** @purity non-pure */
-function tableWindowsHeldIn(read: () => WindowPlaces, write: (next: WindowPlaces) => void) {
+function tableWindowsHeldIn(held: ReturnType<typeof placesHeldWith>) {
+  const { read, write } = held
   const fixTables = delayFixTablesKeeper()
   return {
     // Spec: DX-11, DX-12, RW-16
@@ -387,10 +515,11 @@ function tableWindowsHeldIn(read: () => WindowPlaces, write: (next: WindowPlaces
     report: (): DelayDiagnosticsReportWindow | null => read().delayDiagnosisReport,
     holdReport: (report: DelayDiagnosticsReportWindow | null): void => write(withTableWindows(read(), report, read().resourceList)),
     reopenedReport: (): DelayDiagnosticsReportWindow =>
-      read().delayDiagnosisReport ?? { ...withoutDelayFixes(tableWindowReopened(null, read().closedReport, OPENED_DELAY_DIAGNOSTICS_REPORT)), markedRow: null },
+      read().delayDiagnosisReport ?? { ...withoutDelayFixes(tableWindowReopened(null, rememberedOf(held.places().delayDiagnosisReport), OPENED_DELAY_DIAGNOSTICS_REPORT)), markedRow: null },
     // Spec: RW-1, RW-19, FR-130
     // Why: the diagnosis goes on, so the fix picks and the marked row come back with the window (RW-16).
-    shownReport: (): DelayDiagnosticsReportWindow => tableWindowReopened(read().delayDiagnosisReport, read().closedReport, OPENED_DELAY_DIAGNOSTICS_REPORT),
+    shownReport: (): DelayDiagnosticsReportWindow =>
+      tableWindowReopened(read().delayDiagnosisReport, rememberedOf(held.places().delayDiagnosisReport), OPENED_DELAY_DIAGNOSTICS_REPORT),
     /** @purity non-pure */
     keepMarkWithin<D extends Pick<HeldDelayDiagnostics, 'reportTaskUids'>>(diagnostics: D): D {
       const report = read().delayDiagnosisReport
@@ -399,83 +528,86 @@ function tableWindowsHeldIn(read: () => WindowPlaces, write: (next: WindowPlaces
       return diagnostics
     },
     resourceList: (): ResourceListWindow | null => read().resourceList,
-    reopenedResourceList: (): ResourceListWindow => tableWindowReopened(read().resourceList, read().closedResourceList, OPENED_RESOURCE_LIST),
+    reopenedResourceList: (): ResourceListWindow => tableWindowReopened(read().resourceList, rememberedOf(held.places().resourceList), OPENED_RESOURCE_LIST),
     holdResourceList: (list: ResourceListWindow | null): void => write(withTableWindows(read(), read().delayDiagnosisReport, list)),
     holidaySettings: (): HolidaySettingsWindowState | null => read().holidaySettings,
-    closedHolidaySettings: (): HolidaySettingsWindowState | null => read().closedHolidaySettings,
+    closedHolidaySettings: (): HolidaySettingsWindowState => rememberedOf(held.places().holidaySettings),
     holdHolidaySettings: (window: HolidaySettingsWindowState | null): void => write(withHolidaySettings(read(), window)),
     raiseSearchPanel: (): void => write(withTableWindowRaised(read(), 'searchWindow')),
   }
 }
 
-// Spec: T-335, WB-6, WB-8, WB-9, SV-14, SV-18, S-419, S-451, S-455
+// Spec: T-335, WB-6, WB-8, WB-9, SV-14, SV-18, S-419, S-451, S-455, S-545, S-639
 /** @purity non-pure */
-export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views' | 'letScheduleFilterGo'>) {
-  let held: WindowPlaces = STARTING_WINDOW_PLACES
+export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, screen: ScreenLink) {
+  const held = placesHeldWith(screen)
+  const { read, write } = held
   let atPress: WindowPlaces | null = null
   let isSearchPanelShownBefore = false
-  const hold = closingHoldOf(() => held, (next) => void (held = next), (table) => shownTasks().letScheduleFilterGo(table))
-  const windowsHeld = tableWindowsHeldIn(() => held, hold)
+  const windowsHeld = tableWindowsHeldIn(held)
   return {
     ...windowsHeld,
     /** @purity non-pure */
-    takeTypedInput(session: ScreenSession, screen: ScreenWiring | undefined, fixTablesOf?: () => DelayFixTables | undefined): TableViewChanges {
-      const typed = windowPlacesAfterTyping(held, session, screen, shownTasks().views(), fixTablesOf)
-      held = typed.places
+    takeTypedInput(session: ScreenSession, wiring: ScreenWiring | undefined, fixTablesOf?: () => DelayFixTables | undefined): TableViewChanges {
+      const typed = windowPlacesAfterTyping(read(), session, wiring, shownTasks().views(), fixTablesOf)
+      write(typed.places)
       return typed.views
     },
     /** @purity non-pure */
     readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
       const isSearchPanelShown = session.screen.currentSearchPanelDisplayState.kind !== 'hidden'
-      held = withFrontTableWindowSettled(held, isSearchPanelShownBefore, isSearchPanelShown)
+      write(withFrontTableWindowSettled(read(), isSearchPanelShownBefore, isSearchPanelShown))
       isSearchPanelShownBefore = isSearchPanelShown
-      return windowReadingsOf(held, diagnostics, drawn, () => windowsHeld.fixTablesNow(diagnostics, fixLog))
+      return windowReadingsOf(read(), diagnostics, drawn, () => windowsHeld.fixTablesNow(diagnostics, fixLog))
     },
-    notePress: (session: ScreenSession, on: ScreenPart | null): void =>
-      void ({ held, atPress } = windowPlacesAtPress(session, held, on, shownTasks().views())),
+    /** @purity non-pure */
+    notePress(session: ScreenSession, on: ScreenPart | null): void {
+      const pressed = windowPlacesAtPress(session, read(), on, shownTasks().views())
+      write(pressed.held)
+      atPress = pressed.atPress
+    },
     /** @purity non-pure */
     endPress(isInterrupted: boolean): void {
-      if (isInterrupted && atPress !== null) held = atPress
+      if (isInterrupted && atPress !== null) write(atPress)
       atPress = null
     },
     // Spec: IN-1, WB-6
     /** @purity non-pure */
     followGrab(session: ScreenSession, input: HumanInput, press: PointerPress | null): void {
-      held = windowPlacesAfterClosing(held, session)
+      write(windowPlacesAfterClosing(read(), session))
       const grab = press?.on?.windowGrab
       if (input.kind !== 'pointer' || input.phase === 'down' || press == null || grab === undefined) return
       const travel = { dx: input.x - press.at.x, dy: input.y - press.at.y }
-      if (grab.region === 'columnBorder') return void (held = windowPlacesAfterColumnDrag(held, grab, travel.dx))
-      const box = grabbedWindowBox(grab, grabbedShown(session, held, grab.window), travel)
-      if (box !== null) held = windowPlacesAfterGrab(held, grab, box)
+      if (grab.region === 'columnBorder') return write(windowPlacesAfterColumnDrag(read(), grab, travel.dx))
+      const box = grabbedWindowBox(grab, grabbedShown(session, read(), grab.window), travel)
+      if (box !== null) write(windowPlacesAfterGrab(read(), grab, box))
     },
     // Spec: IN-4, SV-14, RG-16, WC-11
     /** @purity non-pure */
     letToolWindowsTakeEscape(session: ScreenSession, level: EscapeTarget | null): void {
-      if (level === 'holidaySettings') hold(withHolidaySettings(held, null))
-      const closed = windowPlacesAfterEscape(session, held, level, shownTasks().views())
-      if (closed !== null) hold(closed)
+      const closed = windowPlacesAfterEscape(session, read(), level, shownTasks().views())
+      if (closed !== null) write(closed)
     },
     isEscapeSpentByToolWindows:(session: ScreenSession, level: EscapeTarget | null): boolean =>
-      windowPlacesAfterEscape(session, held, level, shownTasks().views()) !== null,
+      windowPlacesAfterEscape(session, read(), level, shownTasks().views()) !== null,
   }
 }
 
 // Spec: SV-7, IF-9
-/** @purity semi-pure-mutable */
+/** @purity non-pure */
 function searchViewWithFilterChanges(
   panel: SearchPanelSession,
   view: TableView,
   session: ScreenSession,
   screen: ScreenWiring | undefined,
 ): TableView {
-  const changes = screen?.readSearchFilterChanges?.() ?? []
+  const changes = screen?.takeSearchFilterChanges?.() ?? []
   return changes.reduce((held, change) => searchPanelAfterFilterChange(session, panel, held, change) ?? held, view)
 }
 
 // Spec: SV-2, SV-5
-/** @purity semi-pure-mutable */
+/** @purity non-pure */
 function searchPanelWithTypedWord(held: SearchPanelSession, surface: ScreenSurface | undefined): SearchPanelSession {
-  const typed = surface?.readSearchWord?.() ?? null
+  const typed = surface?.takeSearchWord?.() ?? null
   return typed === null ? held : { ...held, word: typed }
 }

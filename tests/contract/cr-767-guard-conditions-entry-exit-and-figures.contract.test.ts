@@ -294,7 +294,70 @@ type Sample = {
   readonly lands: readonly string[]
 }
 
+// Spec: S-451, S-545, TV-8
+// Why: the report and resource list windows hold the same cells; each takes its own events and Esc rung.
+const windowShownIn = (field: string, child: string | null): ScreenSession =>
+  screenWith({ [field]: child === null ? { kind: 'hidden' } : { kind: 'shown', child: { kind: child } } })
+const windowSamplesOf = (stem: string, field: string, rung: string): Readonly<Record<string, Sample>> => {
+  const one = (from: string | null, event: Loose, lands: readonly string[]): Sample => ({ region: 'screen', field, session: windowShownIn(field, from), event, lands })
+  return {
+    [`${stem}Opened @ hidden #0`]: one(null, { type: `${stem}Opened` }, ['shown', 'normal']),
+    [`${stem}Opened @ shown.minimized #0`]: one('minimized', { type: `${stem}Opened` }, ['shown', 'normal']),
+    [`${stem}MinimizeToggled @ shown.normal #0`]: one('normal', { type: `${stem}MinimizeToggled` }, ['shown', 'minimized']),
+    [`${stem}MinimizeToggled @ shown.minimized #0`]: one('minimized', { type: `${stem}MinimizeToggled` }, ['shown', 'normal']),
+    [`${stem}MinimizeToggled @ shown.maximized #0`]: one('maximized', { type: `${stem}MinimizeToggled` }, ['shown', 'minimized']),
+    [`${stem}MaximizeToggled @ shown.normal #0`]: one('normal', { type: `${stem}MaximizeToggled` }, ['shown', 'maximized']),
+    [`${stem}MaximizeToggled @ shown.minimized #0`]: one('minimized', { type: `${stem}MaximizeToggled` }, ['shown', 'maximized']),
+    [`${stem}MaximizeToggled @ shown.maximized #0`]: one('maximized', { type: `${stem}MaximizeToggled` }, ['shown', 'normal']),
+    [`${stem}Closed @ shown #0`]: one('normal', { type: `${stem}Closed` }, ['hidden']),
+    ['escapePressed @ shown.normal #0']: one('normal', { type: 'escapePressed', rung }, ['hidden']),
+    ['escapePressed @ shown.maximized #0']: one('maximized', { type: 'escapePressed', rung }, ['hidden']),
+  }
+}
+
+// Spec: AG-12
+const relayLinkIn = (kind: string, triesMade: number | null): ScreenSession => {
+  const base = emptyScreenSession as unknown as Loose
+  const state = triesMade === null ? { kind } : { kind, triesMade }
+  return { ...base, agentApi: { ...(base['agentApi'] as Loose), currentAgentApiRelayLinkState: state } } as unknown as ScreenSession
+}
+const relaySample = (from: string, triesMade: number | null, event: Loose, lands: string): Sample => ({
+  region: 'agentApi',
+  field: 'currentAgentApiRelayLinkState',
+  session: relayLinkIn(from, triesMade),
+  event,
+  lands: [lands],
+})
+const RELAY_OPEN_ASKED = { type: 'relayLinkOpenAsked' }
+const RELAY_CLOSE_ASKED = { type: 'relayLinkCloseAsked' }
+const RELAY_OPENED = { type: 'relayLinkOpened' }
+const RELAY_DELAY_PASSED = { type: 'relayRetryDelayPassed' }
+const relayClosed = (isRefusedByRelay: boolean): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay })
+
 const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
+  'agentApiRelayLinkStateMachine.opening': {
+    'relayLinkOpenAsked @ unlinked #0': relaySample('unlinked', null, RELAY_OPEN_ASKED, 'opening'),
+    'relayLinkOpened @ opening #0': relaySample('opening', null, RELAY_OPENED, 'linked'),
+    'relayLinkClosed @ opening #0': relaySample('opening', null, relayClosed(false), 'unlinked'),
+    'relayLinkCloseAsked @ opening #0': relaySample('opening', null, RELAY_CLOSE_ASKED, 'unlinked'),
+  },
+  'agentApiRelayLinkStateMachine.waitingToRetry': {
+    'relayLinkClosed @ linked #0': relaySample('linked', null, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ retrying #0': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ relinked #0': relaySample('relinked', 2, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ relinked #1': relaySample('relinked', 2, relayClosed(true), 'waitingToRetry'),
+    'relayRetryDelayPassed @ waitingToRetry #0': relaySample('waitingToRetry', 0, RELAY_DELAY_PASSED, 'retrying'),
+    'relayLinkCloseAsked @ waitingToRetry #0': relaySample('waitingToRetry', 1, RELAY_CLOSE_ASKED, 'unlinked'),
+  },
+  'agentApiRelayLinkStateMachine.retrying': {
+    'relayLinkOpened @ retrying #0': relaySample('retrying', 1, RELAY_OPENED, 'relinked'),
+    'relayLinkClosed @ retrying #0': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ retrying #1': relaySample('retrying', 4, relayClosed(false), 'unlinked'),
+    'relayRetryDelayPassed @ waitingToRetry #0': relaySample('waitingToRetry', 3, RELAY_DELAY_PASSED, 'retrying'),
+    'relayLinkCloseAsked @ retrying #0': relaySample('retrying', 2, RELAY_CLOSE_ASKED, 'unlinked'),
+  },
+  'delayDiagnosisReportWindowDisplayStateMachine.shown': windowSamplesOf('delayDiagnosisReportWindow', 'currentDelayDiagnosisReportWindowDisplayState', 'delayDiagnosisReport'),
+  'resourceListWindowDisplayStateMachine.shown': windowSamplesOf('resourceListWindow', 'currentResourceListWindowDisplayState', 'resourceList'),
   'propertiesPanelContentStateMachine.documentSettingsDisplayed': {
     'surfaceCloseAsked @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'surfaceCloseAsked', target: 'panel' }, 'hidden'),
     'escapePressed @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'escapePressed', rung: 'propertiesPanel' }, 'hidden'),

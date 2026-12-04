@@ -247,6 +247,11 @@ const IS_INTERACTION_RECORD_EVENT: { readonly [T in InteractionRecordValuesEvent
 const IS_AGENT_API_EVENT: { readonly [T in AgentApiValuesEvent['type']]: true } = {
   agentApiEntryPressed: true,
   rememberedEnablingLoaded: true,
+  relayLinkOpenAsked: true,
+  relayLinkCloseAsked: true,
+  relayLinkOpened: true,
+  relayLinkClosed: true,
+  relayRetryDelayPassed: true,
 }
 
 /** @purity pure */

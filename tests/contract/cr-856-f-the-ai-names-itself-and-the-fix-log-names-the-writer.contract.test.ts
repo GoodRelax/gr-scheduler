@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { installAgentApi, type AgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
-import { openAgentApiRelayLink } from '../../src/framework/single-html-shell/agent-api-relay-link'
+import { openRelayLinkThroughSession } from './relay-link-harness'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { readRepoFile } from '../spec-files'
 import { ONE_PARENT } from './cr-731-documents'
@@ -159,7 +159,7 @@ function linkWith(hash: string, host: string, onSend?: (message: Json) => void):
   const asked: (string | null)[] = []
   const answered: Answered[] = []
   let socket: LinkSocket | null = null
-  openAgentApiRelayLink(
+  openRelayLinkThroughSession(
     (caller) => {
       asked.push(caller)
       return namedFakeApi(caller, answered)

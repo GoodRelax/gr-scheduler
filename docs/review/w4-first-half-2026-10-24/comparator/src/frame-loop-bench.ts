@@ -448,9 +448,9 @@ export class Bench {
         self.record('screen.readFieldEditNotices', taken)
         return taken
       }
-      surface.readSearchWord = (): string | null => {
+      surface.takeSearchWord = (): string | null => {
         const word = self.searchWords.length > 0 ? (self.searchWords.shift() ?? null) : null
-        self.record('screen.readSearchWord', word)
+        self.record('screen.takeSearchWord', word)
         return word
       }
     }
@@ -477,19 +477,19 @@ export class Bench {
         self.record('wiring.isFocusInPropertiesPanel', self.focusInPanel)
         return self.focusInPanel
       }
-      wiring.readSearchFilterChanges = (): Any => {
+      wiring.takeSearchFilterChanges = (): Any => {
         const taken = self.filterChanges.splice(0)
-        self.record('wiring.readSearchFilterChanges', taken)
+        self.record('wiring.takeSearchFilterChanges', taken)
         return taken
       }
-      wiring.readDelayDiagnosticsReportInput = (): Any => {
+      wiring.takeDelayDiagnosticsReportInput = (): Any => {
         const taken = self.reportInputs.shift() ?? { word: null, changes: [] }
-        self.record('wiring.readDelayDiagnosticsReportInput', taken)
+        self.record('wiring.takeDelayDiagnosticsReportInput', taken)
         return taken
       }
-      wiring.readResourceListInput = (): Any => {
+      wiring.takeResourceListInput = (): Any => {
         const taken = self.resourceInputs.shift() ?? { word: null, changes: [] }
-        self.record('wiring.readResourceListInput', taken)
+        self.record('wiring.takeResourceListInput', taken)
         return taken
       }
     }

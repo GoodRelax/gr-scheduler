@@ -206,6 +206,51 @@ function activeElementOf(host: Document): unknown {
 
 const PANEL_KEY_SEPARATOR = '#'
 
+// Why: states inside the surface, not machines of the manuscript (state-machines.json): IF-9 lets the surface
+// hand the session only row ids, so the held control and its value at focus stay here, one state per holder.
+type SurfacePanelFieldHoldState =
+  | { readonly kind: 'idle' }
+  | { readonly kind: 'holdingControl' }
+  | { readonly kind: 'holdingText'; readonly control: TextEntryControl; readonly valueAtFocus: string }
+  | { readonly kind: 'textTakenBack'; readonly control: TextEntryControl; readonly valueAtFocus: string }
+
+type SurfaceHeldText = Extract<SurfacePanelFieldHoldState, { readonly control: TextEntryControl }>
+
+type SurfaceDocumentTitleFieldState =
+  | { readonly kind: 'closed' }
+  | { readonly kind: 'open'; readonly entry: TextEntryControl; readonly valueAtFocus: string }
+  | { readonly kind: 'titleTakenBack'; readonly entry: TextEntryControl; readonly valueAtFocus: string }
+
+type SurfaceWatermarkUnlockHoldState = { readonly kind: 'notHeld' } | { readonly kind: 'held' } | { readonly kind: 'unlockTakenBack' }
+
+const surfacePanelFieldHoldStateMachine: { readonly initial: SurfacePanelFieldHoldState } = { initial: { kind: 'idle' } }
+const surfaceDocumentTitleFieldStateMachine: { readonly initial: SurfaceDocumentTitleFieldState } = { initial: { kind: 'closed' } }
+const surfaceWatermarkUnlockHoldStateMachine: { readonly initial: SurfaceWatermarkUnlockHoldState } = { initial: { kind: 'notHeld' } }
+const HOLDING_CONTROL: SurfacePanelFieldHoldState = { kind: 'holdingControl' }
+const WATERMARK_UNLOCK_HELD: SurfaceWatermarkUnlockHoldState = { kind: 'held' }
+const WATERMARK_UNLOCK_TAKEN_BACK: SurfaceWatermarkUnlockHoldState = { kind: 'unlockTakenBack' }
+
+/** @purity pure */
+function heldTextOf(hold: SurfacePanelFieldHoldState): SurfaceHeldText | null {
+  return hold.kind === 'holdingText' || hold.kind === 'textTakenBack' ? hold : null
+}
+
+/** @purity pure */
+function heldTextAs(held: SurfaceHeldText, kind: SurfaceHeldText['kind'], valueAtFocus = held.valueAtFocus): SurfaceHeldText {
+  return { kind, control: held.control, valueAtFocus }
+}
+
+// Spec: IN-6
+/** @purity pure */
+function panelFieldHoldOnFocus(control: TextEntryControl | null): SurfacePanelFieldHoldState {
+  return control === null ? HOLDING_CONTROL : { kind: 'holdingText', control, valueAtFocus: control.value }
+}
+
+/** @purity pure */
+function documentTitleEntryOf(field: SurfaceDocumentTitleFieldState): TextEntryControl | null {
+  return field.kind === 'closed' ? null : field.entry
+}
+
 // Spec: IN-6, SK-19, FR-088, WC-4, WC-8
 // Why: a surface's fields settle as the panel's do (T-344): every listener set on the panel is set on it too.
 /** @purity non-pure */
@@ -241,7 +286,8 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     const commit = fieldCommitOf(event.target)
     if (commit === null || jointRow.holds(event.target)) return
     const target: unknown = event.target
-    if (target === (heldTextControl as unknown) && (commit.text === heldTextValueAtFocus || keyedDate.holds(target, heldTextControl))) return
+    const held = heldTextOf(currentSurfacePanelFieldHoldState)
+    if (held !== null && target === (held.control as unknown) && (commit.text === held.valueAtFocus || keyedDate.holds(target, held.control))) return
     fieldCommit = commit
   }
 
@@ -256,15 +302,15 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   function focusPropertyField(row: string): boolean {
     if (row === DOCUMENT_TITLE_TASK_GROUP) {
       openDocumentTitleField()
-      const entry = documentTitleEntry
+      const entry = documentTitleEntryOf(currentSurfaceDocumentTitleFieldState)
       return entry === null || isFocusOn(entry) || focusAndChoose(entry)
     }
     // Why: a held control that takes no text stops the panel redraw, so the fields drawn may be
     // the last choice's; let it go, and the next frame draws the field this choice asks for.
-    if (isFieldHeld && heldTextControl === null) {
+    if (currentSurfacePanelFieldHoldState.kind === 'holdingControl') {
       const active: unknown = activeElementOf(host)
       if (propertiesPanel.contains(active as Node)) (active as HTMLElement).blur()
-      isFieldHeld = false
+      movePanelFieldHold(surfacePanelFieldHoldStateMachine.initial)
       return false
     }
     const control = typedControlsByTaskGroup.get(row)
@@ -287,112 +333,107 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     return active === undefined || active === control
   }
 
-  let isFieldHeld = false
-  let isNoticeShowing = false
+  // Why: what the last drawing showed (view.notices), not a state: the shell's session decides the notices.
+  let isNoticeDrawn = false
   // Spec: NT-8
   /** @purity semi-pure-mutable */
   function isPressTakenByStandingNotice(key: unknown): boolean {
-    if (!isNoticeShowing) return false
+    if (!isNoticeDrawn) return false
     return key === HOST_ENTER || key === HOST_ESCAPE_KEY
   }
-  let heldTextControl: TextEntryControl | null = null
+  let currentSurfacePanelFieldHoldState = surfacePanelFieldHoldStateMachine.initial
   /** @purity non-pure */
-  function holdText(control: TextEntryControl | null): void {
-    const was = heldTextControl
-    if (was === control) return
-    heldTextControl = control
+  function movePanelFieldHold(next: SurfacePanelFieldHoldState): void {
+    const was = heldTextOf(currentSurfacePanelFieldHoldState)?.control ?? null
+    const now = heldTextOf(next)?.control ?? null
+    currentSurfacePanelFieldHoldState = next
+    if (was === now) return
     if (was !== null) noteFieldEdit('ended', rowOf(was))
-    if (control !== null) noteFieldEdit('began', rowOf(control))
+    if (now !== null) noteFieldEdit('began', rowOf(now))
   }
-  let heldTextValueAtFocus = ''
-  let isHeldTextTakenBack = false
   // Spec: IN-4, IN-5a
   // Why: released on the Esc key release, not in a microtask: a microtask runs between two
   // keydown listeners, so one Esc would cancel the edit and put the panel away.
   /** @purity non-pure */
   function releaseTakenBackText(held: TextEntryControl): void {
-    if (heldTextControl !== held || !isHeldTextTakenBack) return
+    const hold = currentSurfacePanelFieldHoldState
+    if (hold.kind !== 'textTakenBack' || hold.control !== held) return
     letGoOfHeldText(held)
   }
-  // Trap: blur before clearing heldTextControl: onFieldChange drops the repeated change only
-  // while heldTextControl names the control, or one value is written twice.
+  // Trap: blur while the hold still names the control: onFieldChange drops the repeated change
+  // only while it does, or one value is written twice.
   /** @purity non-pure */
   function letGoOfHeldText(held: TextEntryControl): void {
     if (typeof held.blur === 'function') held.blur()
-    holdText(null)
-    heldTextValueAtFocus = ''
-    isFieldHeld = false
-    isHeldTextTakenBack = false
+    movePanelFieldHold(surfacePanelFieldHoldStateMachine.initial)
   }
   // Trap: not a new edit: the date entry raises focusin again when a script sets its value.
   listen('focusin', /** @purity non-pure */ (event: Event) => {
-    isFieldHeld = true
     jointRow.enter(event.target)
     const control = textEntryControlOf(event.target)
-    const isSameEdit = control !== null && control === heldTextControl
+    const isSameEdit = control !== null && control === heldTextOf(currentSurfacePanelFieldHoldState)?.control
     if (isSameEdit) return
-    holdText(control)
-    heldTextValueAtFocus = heldTextControl === null ? '' : heldTextControl.value
-    isHeldTextTakenBack = false
+    movePanelFieldHold(panelFieldHoldOnFocus(control))
   })
   listen('focusout', /** @purity non-pure */ (event: Event) => {
     if (!jointRow.holds((event as FocusEvent).relatedTarget)) fieldCommit = jointRow.settle() ?? fieldCommit
-    fieldCommit = keyedDate.settle(heldTextControl, heldTextValueAtFocus) ?? fieldCommit
-    isFieldHeld = false
-    holdText(null)
-    heldTextValueAtFocus = ''
-    isHeldTextTakenBack = false
+    const held = heldTextOf(currentSurfacePanelFieldHoldState)
+    fieldCommit = keyedDate.settle(held?.control ?? null, held?.valueAtFocus ?? '') ?? fieldCommit
+    movePanelFieldHold(surfacePanelFieldHoldStateMachine.initial)
   })
-  listen('input', () => (isHeldTextTakenBack = false))
+  listen('input', /** @purity non-pure */ () => {
+    const held = heldTextOf(currentSurfacePanelFieldHoldState)
+    if (held !== null) movePanelFieldHold(heldTextAs(held, 'holdingText'))
+  })
 
   listen('keydown', /** @purity non-pure */ (event: Event) => {
-    const held = heldTextControl
+    const held = heldTextOf(currentSurfacePanelFieldHoldState)
     if (held === null) return
     if (!isFreshEscape(event)) return
     if (isPressTakenByStandingNotice(HOST_ESCAPE_KEY)) return
-    if (isHeldTextTakenBack) {
-      releaseTakenBackText(held)
+    if (held.kind === 'textTakenBack') {
+      releaseTakenBackText(held.control)
       return
     }
     // Trap: do not let go of the control on this press: this listener runs before the shell's,
     // so the ladder would spend a second level on one press.
-    held.value = heldTextValueAtFocus
+    held.control.value = held.valueAtFocus
     jointRow.restore()
-    isHeldTextTakenBack = true
+    movePanelFieldHold(heldTextAs(held, 'textTakenBack'))
   })
 
   // Why: the host's date entry clears one segment per press, which leaves an invalid date that
   // commits nothing; one press empties the whole field, which commits as an emptied field does.
   listen('keydown', /** @purity non-pure */ (event: Event) => {
     fieldCommit = assigneeLineDeleted(event) ?? fieldCommit
-    const held = heldTextControl
-    if (held === null || !isDateEntry(held)) return
+    const held = heldTextOf(currentSurfacePanelFieldHoldState)
+    if (held === null || !isDateEntry(held.control)) return
     const key = event as Partial<KeyboardEvent>
     if (!isUnchordedDeleteKey(key)) return keyedDate.mark(event)
     keyedDate.clear()
     if (typeof event.preventDefault === 'function') event.preventDefault()
-    held.value = ''
-    isHeldTextTakenBack = false
+    held.control.value = ''
+    movePanelFieldHold(heldTextAs(held, 'holdingText'))
     onFieldChange(event)
   })
 
   listen(HOST_KEY_RELEASE, /** @purity non-pure */ (event: Event) => {
-    const held = heldTextControl
-    if (held === null || !isHeldTextTakenBack) return
+    const hold = currentSurfacePanelFieldHoldState
+    if (hold.kind !== 'textTakenBack') return
     if ((event as { key?: unknown }).key !== HOST_ESCAPE_KEY) return
-    releaseTakenBackText(held)
+    releaseTakenBackText(hold.control)
   })
 
   listen('keydown', /** @purity non-pure */ (event: Event) => {
-    const held = heldTextControl
+    const held = heldTextOf(currentSurfacePanelFieldHoldState)
     if (held === null || !isPlainEnter(event)) return
     if (isPressTakenByStandingNotice(HOST_ENTER)) return
     const commit = fieldCommitOf(event.target)
     if (commit === null) return
-    if (jointRow.holds(held)) fieldCommit = jointRow.settle() ?? fieldCommit
-    else if (commit.text !== heldTextValueAtFocus) fieldCommit = commit
-    heldTextValueAtFocus = commit.text
-    letGoOfHeldText(held)
+    if (jointRow.holds(held.control)) fieldCommit = jointRow.settle() ?? fieldCommit
+    else if (commit.text !== held.valueAtFocus) fieldCommit = commit
+    movePanelFieldHold(heldTextAs(held, held.kind, commit.text))
+    letGoOfHeldText(held.control)
   })
 
   // Why: on the host, not the root or readScreenPartAt: the schedule is outside this tree,
@@ -406,40 +447,38 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   /** @purity non-pure */
   function releaseWatermarkUnlockOnPressOutside(event: Event): void {
     const field = watermarkUnlockEntry
-    if (field === null || !isWatermarkUnlockHeld) return
+    if (field === null || currentSurfaceWatermarkUnlockHoldState.kind === 'notHeld') return
     if ((event as { target?: unknown }).target === (field as unknown)) return
     if (typeof field.blur === 'function') field.blur()
-    holdWatermarkUnlock(false)
-    isWatermarkUnlockTakenBack = false
+    moveWatermarkUnlockHold(surfaceWatermarkUnlockHoldStateMachine.initial)
   }
 
   /** @purity non-pure */
   function settleOnPressOutside(event: Event): void {
     releaseWatermarkUnlockOnPressOutside(event)
     settleDocumentTitleOnPressOutside(event)
-    const held = heldTextControl
+    const held = heldTextOf(currentSurfacePanelFieldHoldState)
     if (held === null) return
     const pressedOn: unknown = (event as { target?: unknown }).target
-    if (pressedOn === (held as unknown) || jointRow.holds(pressedOn)) return
+    if (pressedOn === (held.control as unknown) || jointRow.holds(pressedOn)) return
 
-    const commit = fieldCommitOf(held)
-    if (jointRow.holds(held)) fieldCommit = jointRow.settle() ?? fieldCommit
-    else if (commit !== null && commit.text !== heldTextValueAtFocus) {
+    const commit = fieldCommitOf(held.control)
+    let valueAtFocus = held.valueAtFocus
+    if (jointRow.holds(held.control)) fieldCommit = jointRow.settle() ?? fieldCommit
+    else if (commit !== null && commit.text !== held.valueAtFocus) {
       fieldCommit = commit
-      heldTextValueAtFocus = commit.text
+      valueAtFocus = commit.text
     }
-    isHeldTextTakenBack = false
+    movePanelFieldHold(heldTextAs(held, 'holdingText', valueAtFocus))
 
     if (textEntryControlOf(pressedOn) !== null) return
 
-    letGoOfHeldText(held)
+    letGoOfHeldText(held.control)
   }
 
-  let documentTitleEntry: TextEntryControl | null = null
+  let currentSurfaceDocumentTitleFieldState = surfaceDocumentTitleFieldStateMachine.initial
   let documentTitleBox: HTMLElement | null = null
   let documentTitleShown = ''
-  let documentTitleValueAtFocus = ''
-  let isDocumentTitleTakenBack = false
 
   const DOCUMENT_TITLE_TASK_GROUP = 'U-27'
   const WATERMARK_UNLOCK_ROW = 'U-60'
@@ -449,7 +488,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   /** @purity non-pure */
   function openDocumentTitleField(): void {
     const box = documentTitleBox
-    if (box === null || documentTitleEntry !== null) return
+    if (box === null || currentSurfaceDocumentTitleFieldState.kind !== 'closed') return
     const drawn = made(host, 'input', STYLE.documentTitleEntry)
     drawn.setAttribute('type', 'text')
     drawn.setAttribute('data-field-row', DOCUMENT_TITLE_TASK_GROUP)
@@ -459,10 +498,8 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     TYPED_CONTROLS.add(drawn)
     // Trap: the field goes inside the box, not in its place, or a point on the name answers no part.
     box.replaceChildren(drawn)
-    documentTitleEntry = entry
+    currentSurfaceDocumentTitleFieldState = { kind: 'open', entry, valueAtFocus: documentTitleShown }
     noteFieldEdit('began', DOCUMENT_TITLE_TASK_GROUP)
-    documentTitleValueAtFocus = documentTitleShown
-    isDocumentTitleTakenBack = false
     // Trap: watch before focusing: the host may raise focusin or focusout on the focus below.
     watchDocumentTitleField(drawn, entry)
     if (typeof entry.focus === 'function') entry.focus()
@@ -471,34 +508,32 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
 
   /** @purity non-pure */
   function closeDocumentTitleField(): void {
-    if (documentTitleEntry === null) return
-    documentTitleEntry = null
+    if (currentSurfaceDocumentTitleFieldState.kind === 'closed') return
+    currentSurfaceDocumentTitleFieldState = surfaceDocumentTitleFieldStateMachine.initial
     noteFieldEdit('ended', DOCUMENT_TITLE_TASK_GROUP)
-    documentTitleValueAtFocus = ''
-    isDocumentTitleTakenBack = false
-    // Trap: clear the entry before rewriting the box: a focusout on the removed field must find nothing.
+    // Trap: close the field before rewriting the box: a focusout on the removed field must find nothing.
     if (documentTitleBox !== null) documentTitleBox.textContent = documentTitleShown
   }
 
   // Spec: FR-035, IN-6
   /** @purity non-pure */
   function settleDocumentTitle(): void {
-    const entry = documentTitleEntry
-    if (entry === null) return
-    if (entry.value === '') {
-      entry.value = documentTitleValueAtFocus
+    const field = currentSurfaceDocumentTitleFieldState
+    if (field.kind === 'closed') return
+    if (field.entry.value === '') {
+      field.entry.value = field.valueAtFocus
       return
     }
-    if (entry.value === documentTitleValueAtFocus) return
-    const commit = fieldCommitOf(entry)
+    if (field.entry.value === field.valueAtFocus) return
+    const commit = fieldCommitOf(field.entry)
     if (commit === null) return
     fieldCommit = commit
-    documentTitleValueAtFocus = commit.text
+    currentSurfaceDocumentTitleFieldState = { ...field, valueAtFocus: commit.text }
   }
 
   /** @purity non-pure */
   function settleDocumentTitleOnPressOutside(event: Event): void {
-    const held = documentTitleEntry
+    const held = documentTitleEntryOf(currentSurfaceDocumentTitleFieldState)
     if (held === null) return
     if ((event as { target?: unknown }).target === (held as unknown)) return
     settleDocumentTitle()
@@ -509,34 +544,36 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   // Spec: SK-19, IN-4
   /** @purity non-pure */
   function watchDocumentTitleField(field: HTMLElement, entry: TextEntryControl): void {
-    const isStanding = (): boolean => documentTitleEntry === entry
+    const isStanding = (): boolean => documentTitleEntryOf(currentSurfaceDocumentTitleFieldState) === entry
+    const isTakenBack = (): boolean => isStanding() && currentSurfaceDocumentTitleFieldState.kind === 'titleTakenBack'
 
     field.addEventListener('change', /** @purity non-pure */ () => {
       if (!isStanding()) return
       settleDocumentTitle()
     })
     field.addEventListener('input', /** @purity non-pure */ () => {
-      if (!isStanding()) return
-      isDocumentTitleTakenBack = false
+      const title = currentSurfaceDocumentTitleFieldState
+      if (title.kind === 'titleTakenBack' && title.entry === entry) currentSurfaceDocumentTitleFieldState = { ...title, kind: 'open' }
     })
     field.addEventListener('focusout', /** @purity non-pure */ () => {
       if (!isStanding()) return
       closeDocumentTitleField()
     })
     field.addEventListener('keydown', /** @purity non-pure */ (event: Event) => {
-      if (!isStanding()) return
+      const title = currentSurfaceDocumentTitleFieldState
+      if (title.kind === 'closed' || title.entry !== entry) return
       if (!isFreshEscape(event)) return
       if (isPressTakenByStandingNotice(HOST_ESCAPE_KEY)) return
-      if (isDocumentTitleTakenBack) {
+      if (title.kind === 'titleTakenBack') {
         closeDocumentTitleField()
         return
       }
       // Trap: do not close the field on this press: this listener runs before the shell's (IN-4).
-      entry.value = documentTitleValueAtFocus
-      isDocumentTitleTakenBack = true
+      entry.value = title.valueAtFocus
+      currentSurfaceDocumentTitleFieldState = { ...title, kind: 'titleTakenBack' }
     })
     field.addEventListener(HOST_KEY_RELEASE, /** @purity non-pure */ (event: Event) => {
-      if (!isStanding() || !isDocumentTitleTakenBack) return
+      if (!isTakenBack()) return
       if ((event as { key?: unknown }).key !== HOST_ESCAPE_KEY) return
       closeDocumentTitleField()
     })
@@ -555,14 +592,14 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
 
   // Why: held by focus, not by contents: a keydown is answered before the character lands,
   // so the first keystroke would reach table T-036.
-  let isWatermarkUnlockHeld = false
+  let currentSurfaceWatermarkUnlockHoldState = surfaceWatermarkUnlockHoldStateMachine.initial
   /** @purity non-pure */
-  function holdWatermarkUnlock(isHeld: boolean): void {
-    if (isHeld === isWatermarkUnlockHeld) return
-    isWatermarkUnlockHeld = isHeld
-    noteFieldEdit(isHeld ? 'began' : 'ended', WATERMARK_UNLOCK_ROW)
+  function moveWatermarkUnlockHold(next: SurfaceWatermarkUnlockHoldState): void {
+    const wasHeld = currentSurfaceWatermarkUnlockHoldState.kind !== 'notHeld'
+    const isHeld = next.kind !== 'notHeld'
+    currentSurfaceWatermarkUnlockHoldState = next
+    if (isHeld !== wasHeld) noteFieldEdit(isHeld ? 'began' : 'ended', WATERMARK_UNLOCK_ROW)
   }
-  let isWatermarkUnlockTakenBack = false
   /** @purity non-pure */
   function watchWatermarkUnlock(surface: HTMLElement): void {
     // Why: focused here, not by the browser: the input seam prevents this pointerdown, and a
@@ -574,35 +611,31 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
       if (typeof field.focus === 'function') field.focus()
     })
     surface.addEventListener('focusin', /** @purity non-pure */ (event: Event) => {
-      holdWatermarkUnlock(
-        watermarkUnlockEntry !== null &&
-          (event as { target?: unknown }).target === (watermarkUnlockEntry as unknown),
-      )
-      isWatermarkUnlockTakenBack = false
+      const isOnEntry = watermarkUnlockEntry !== null && (event as { target?: unknown }).target === (watermarkUnlockEntry as unknown)
+      moveWatermarkUnlockHold(isOnEntry ? WATERMARK_UNLOCK_HELD : surfaceWatermarkUnlockHoldStateMachine.initial)
     })
     surface.addEventListener('focusout', /** @purity non-pure */ () => {
-      holdWatermarkUnlock(false)
-      isWatermarkUnlockTakenBack = false
+      moveWatermarkUnlockHold(surfaceWatermarkUnlockHoldStateMachine.initial)
     })
     surface.addEventListener('input', /** @purity non-pure */ () => {
-      isWatermarkUnlockTakenBack = false
+      if (currentSurfaceWatermarkUnlockHoldState.kind === 'unlockTakenBack') moveWatermarkUnlockHold(WATERMARK_UNLOCK_HELD)
     })
     surface.addEventListener('keydown', /** @purity non-pure */ (event: Event) => {
       const held = watermarkUnlockEntry
-      if (held === null || !isWatermarkUnlockHeld) return
+      if (held === null || currentSurfaceWatermarkUnlockHoldState.kind === 'notHeld') return
       if (!isFreshEscape(event)) return
       if (isPressTakenByStandingNotice(HOST_ESCAPE_KEY)) return
-      if (isWatermarkUnlockTakenBack) {
+      if (currentSurfaceWatermarkUnlockHoldState.kind === 'unlockTakenBack') {
         releaseTakenBackWatermarkUnlock(held)
         return
       }
       held.value = ''
-      isWatermarkUnlockTakenBack = true
+      moveWatermarkUnlockHold(WATERMARK_UNLOCK_TAKEN_BACK)
     })
 
     surface.addEventListener(HOST_KEY_RELEASE, /** @purity non-pure */ (event: Event) => {
       const held = watermarkUnlockEntry
-      if (held === null || !isWatermarkUnlockTakenBack) return
+      if (held === null || currentSurfaceWatermarkUnlockHoldState.kind !== 'unlockTakenBack') return
       if ((event as { key?: unknown }).key !== HOST_ESCAPE_KEY) return
       releaseTakenBackWatermarkUnlock(held)
     })
@@ -611,10 +644,9 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
   // Spec: IN-4, WS-2
   /** @purity non-pure */
   function releaseTakenBackWatermarkUnlock(held: TextEntryControl): void {
-    if (watermarkUnlockEntry !== held || !isWatermarkUnlockTakenBack) return
+    if (watermarkUnlockEntry !== held || currentSurfaceWatermarkUnlockHoldState.kind !== 'unlockTakenBack') return
     if (typeof held.blur === 'function') held.blur()
-    holdWatermarkUnlock(false)
-    isWatermarkUnlockTakenBack = false
+    moveWatermarkUnlockHold(surfaceWatermarkUnlockHoldStateMachine.initial)
   }
 
   /** @purity semi-pure-mutable */
@@ -632,11 +664,15 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
 
   return {
     typedControlsByTaskGroup,
-    isFieldHeld: (): boolean => isFieldHeld,
-    isHeldTextUntouched: (): boolean => heldTextControl === null || heldTextControl.value === heldTextValueAtFocus,
+    isFieldHeld: (): boolean => currentSurfacePanelFieldHoldState.kind !== 'idle',
+    /** @purity semi-pure-mutable */
+    isHeldTextUntouched: (): boolean => {
+      const held = heldTextOf(currentSurfacePanelFieldHoldState)
+      return held === null || held.control.value === held.valueAtFocus
+    },
     panelKeyAfterCommits: (described: string): string =>
       `${described}${PANEL_KEY_SEPARATOR}${commitsHandedOut}`,
-    isDocumentTitleOpen: (): boolean => documentTitleEntry !== null,
+    isDocumentTitleOpen: (): boolean => currentSurfaceDocumentTitleFieldState.kind !== 'closed',
     /** @purity non-pure */
     holdDocumentTitle: (box: HTMLElement, shown: string): void => {
       documentTitleBox = box
@@ -656,7 +692,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     },
     /** @purity non-pure */
     holdNoticeShowing: (isShowing: boolean): void => {
-      isNoticeShowing = isShowing
+      isNoticeDrawn = isShowing
     },
     focusPropertyField,
     watchSurfaceFields: watchAlso,

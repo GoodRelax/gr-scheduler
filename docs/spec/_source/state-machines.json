@@ -127,7 +127,7 @@
      }
     ],
     "also": {
-     "ja": "フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓はステートマシンを持たず、出ていて（`S-451`）最小化していないときに立つ。担当リストのウィンドウ（`S-545`）と休日設定ウィンドウ（`S-639`）も同じ"
+     "ja": "フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓は `delayDiagnosisReportWindowDisplayStateMachine` の `shown.normal` か `shown.maximized`（`S-451`）のときに立つ。担当リストのウィンドウは `resourceListWindowDisplayStateMachine`（`S-545`）、休日設定ウィンドウは `holidaySettingsWindowDisplayStateMachine`（`S-639`）の同じ状態のときに立つ"
     },
     "evidence": [
      "IN-4",
@@ -523,6 +523,18 @@
     "evidence": [
      "NT-8",
      "NT-2"
+    ]
+   },
+   {
+    "name": "relayRetryDelayAfter",
+    "parameters": [
+     "triesMade"
+    ],
+    "meaning": {
+     "ja": "繋ぎ直しを `triesMade` 回始めた後、次の試みまで待つミリ秒 —— `_assets/design-mcp-relay.md` の 5 節の待ちの並びの、0 から数えて `triesMade` 番目。並びを使い切っていれば `null`。並びはコードが 1 か所に持つ"
+    },
+    "evidence": [
+     "AG-12"
     ]
    },
    {
@@ -1666,6 +1678,203 @@
       }
      },
      "carries": []
+    },
+    {
+     "key": "delayDiagnosisRunAsked",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-107",
+       "IC-168",
+       "AM-31",
+       "OP-18"
+      ],
+      "note": {
+       "ja": "診断を始める、またはやり直す —— 窓が閉じているときの `IC-107`、窓の `IC-168`、AI の `AM-31`、遅延診断レポートの表で日程抽出している文書が開いたとき（`OP-18`）。シェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "delayDiagnosisEnded",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-40",
+       "OP-18"
+      ],
+      "note": {
+       "ja": "診断の表示を終える —— 診断を出している間の `IC-40`と、遅延診断レポートの表で日程抽出していない文書に差し替えたとき（`OP-18`）。シェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "delayDiagnosisReportWindowOpened",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-107",
+       "IC-168",
+       "RW-19",
+       "AM-31",
+       "OP-18"
+      ],
+      "note": {
+       "ja": "遅延診断レポートの窓を開く —— 診断を始めた・やり直したとき、出している診断のマーカーを押して行へ送ったとき（`RW-19`）。シェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "delayDiagnosisReportWindowMinimizeToggled",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-129"
+      ],
+      "note": {
+       "ja": "遅延診断レポートの窓のタイトルバーの最小化の入口。最小化した窓を元に戻すとき（`IC-168`・`RW-19`）と、日程抽出が入って最小化で開くとき（`OP-18`）もシェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "delayDiagnosisReportWindowMaximizeToggled",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-130",
+       "IC-131"
+      ],
+      "note": {
+       "ja": "遅延診断レポートの窓のタイトルバーの最大化・元に戻すの入口。表の行から飛んで最大化を元に戻すとき（`SJ-3`）もシェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "delayDiagnosisReportWindowClosed",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-52",
+       "IC-107",
+       "IC-40",
+       "AM-33"
+      ],
+      "note": {
+       "ja": "遅延診断レポートの窓を閉じる —— 窓の `IC-52`、窓が開いているときの `IC-107`、診断の表示を終えたとき、AI の `AM-33`。シェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "resourceListWindowOpened",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-62",
+       "OP-18"
+      ],
+      "note": {
+       "ja": "担当リストのウィンドウを開く —— 担当リストの外で押した `IC-62`、担当リストの表の日程抽出が入って開くとき（`OP-18`）。シェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "resourceListWindowMinimizeToggled",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-129"
+      ],
+      "note": {
+       "ja": "担当リストのウィンドウのタイトルバーの最小化の入口。最小化したウィンドウを `IC-62` で元に戻すときと、日程抽出が入って最小化で開くとき（`OP-18`）もシェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "resourceListWindowMaximizeToggled",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-130",
+       "IC-131"
+      ],
+      "note": {
+       "ja": "担当リストのウィンドウのタイトルバーの最大化・元に戻すの入口"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "resourceListWindowClosed",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-52"
+      ],
+      "note": {
+       "ja": "担当リストのウィンドウの閉じる入口"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "holidaySettingsWindowOpened",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-132"
+      ],
+      "note": {
+       "ja": "休日設定ウィンドウを開く `IC-132`"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "holidaySettingsWindowMinimizeToggled",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-129"
+      ],
+      "note": {
+       "ja": "休日設定ウィンドウのタイトルバーの最小化の入口。最小化したウィンドウを `IC-132` で元に戻すときもシェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "holidaySettingsWindowMaximizeToggled",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-130",
+       "IC-131"
+      ],
+      "note": {
+       "ja": "休日設定ウィンドウのタイトルバーの最大化・元に戻すの入口"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "parentTaskLinksToggled",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-141"
+      ],
+      "note": {
+       "ja": "親タスク表示の入口"
+      }
+     },
+     "carries": []
     }
    ],
    "guards": [
@@ -1800,6 +2009,14 @@
      ]
     },
     {
+     "name": "isRungDelayDiagnosisReport",
+     "condition": "event.rung == 'delayDiagnosisReport'",
+     "evidence": [
+      "IN-4",
+      "RW-1"
+     ]
+    },
+    {
      "name": "isRungDualCursor",
      "condition": "event.rung == 'dualCursorMode'",
      "evidence": [
@@ -1820,6 +2037,14 @@
      "condition": "event.rung == 'propertiesPanel'",
      "evidence": [
       "IN-4"
+     ]
+    },
+    {
+     "name": "isRungResourceList",
+     "condition": "event.rung == 'resourceList'",
+     "evidence": [
+      "IN-4",
+      "RO-1"
      ]
     },
     {
@@ -3792,6 +4017,84 @@
        }
       }
      ]
+    },
+    {
+     "key": "relayLinkOpenAsked",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12",
+       "FR-065"
+      ],
+      "note": {
+       "ja": "`storeAgentApiEnabling` の後か起動のとき、`Agent API` が有効で、ページの URL が取次の口と鍵（断片）を持つ。シェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "relayLinkCloseAsked",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12",
+       "FR-065"
+      ],
+      "note": {
+       "ja": "`Agent API` の有効・無効が変わった。シェルが、`relayLinkOpenAsked` の前にも必ず送る"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "relayLinkOpened",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12"
+      ],
+      "note": {
+       "ja": "`openRelaySocket` が作った WebSocket が開いた。鍵を差し出すのはシェルである"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "relayLinkClosed",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12",
+       "RS-90"
+      ],
+      "note": {
+       "ja": "いまの WebSocket の最初の close。WebSocket を作れなかった（例外）ときも送る"
+      }
+     },
+     "carries": [
+      {
+       "name": "isRefusedByRelay",
+       "rows": [
+        "AG-12"
+       ],
+       "note": {
+        "ja": "閉じる符号が 1008（取次が断った）か"
+       }
+      }
+     ]
+    },
+    {
+     "key": "relayRetryDelayPassed",
+     "source": {
+      "kind": "time",
+      "rows": [
+       "AG-12"
+      ],
+      "note": {
+       "ja": "`startRelayRetryTimer` が始めた待ち（`relayRetryDelayAfter`）が明けた"
+      }
+     },
+     "carries": []
     }
    ],
    "guards": [
@@ -3801,6 +4104,21 @@
      "evidence": [
       "FR-065",
       "S-99b"
+     ]
+    },
+    {
+     "name": "isRefusedByRelay",
+     "condition": "event.isRefusedByRelay",
+     "evidence": [
+      "AG-12"
+     ]
+    },
+    {
+     "name": "hasRetryLeft",
+     "condition": "relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null",
+     "evidence": [
+      "AG-12",
+      "RS-90"
      ]
     }
    ]
@@ -6747,6 +7065,749 @@
      "source": "untouched",
      "trigger": "documentReplacedByOpenOrNew",
      "handling": "ignore"
+    }
+   ]
+  },
+  {
+   "name": "delayDiagnosisDisplayStateMachine",
+   "xRegion": "screen",
+   "states": [
+    "hidden",
+    "shown"
+   ],
+   "xStates": {
+    "hidden": {
+     "carries": [],
+     "evidence": [
+      "S-445",
+      "FR-130"
+     ]
+    },
+    "shown": {
+     "carries": [],
+     "evidence": [
+      "S-445",
+      "FR-133"
+     ]
+    }
+   },
+   "transitions": [
+    {
+     "source": "initial",
+     "target": "hidden"
+    },
+    {
+     "source": "hidden",
+     "target": "shown",
+     "trigger": "delayDiagnosisRunAsked",
+     "xEvidence": [
+      "FR-130",
+      "FR-133"
+     ]
+    },
+    {
+     "source": "shown",
+     "target": "shown",
+     "trigger": "delayDiagnosisRunAsked",
+     "xEvidence": [
+      "RW-1",
+      "RW-3",
+      "FR-130"
+     ],
+     "xNote": {
+      "ja": "診断をやり直す。シェルが持っている診断を捨て、いまの文書で作り直す"
+     }
+    },
+    {
+     "source": "shown",
+     "target": "hidden",
+     "trigger": "delayDiagnosisEnded",
+     "xEvidence": [
+      "FR-130",
+      "RW-1",
+      "OP-18"
+     ],
+     "xNote": {
+      "ja": "シェルが持っている診断と、実行のときに読んだ修正の記録を捨てる。窓は `delayDiagnosisReportWindowClosed` で閉じる"
+     }
+    }
+   ],
+   "unhandled": [
+    {
+     "source": "hidden",
+     "trigger": "delayDiagnosisEnded",
+     "handling": "ignore"
+    }
+   ]
+  },
+  {
+   "name": "delayDiagnosisReportWindowDisplayStateMachine",
+   "xRegion": "screen",
+   "states": [
+    "hidden",
+    "shown",
+    "shown.normal",
+    "shown.minimized",
+    "shown.maximized"
+   ],
+   "xStates": {
+    "hidden": {
+     "carries": [],
+     "evidence": [
+      "S-451",
+      "RW-1"
+     ]
+    },
+    "shown": {
+     "carries": [],
+     "evidence": [
+      "S-451",
+      "FR-134"
+     ],
+     "exit": {
+      "effect": "letDelayDiagnosisReportScheduleFilterGo",
+      "evidence": [
+       "TV-8",
+       "UN-20",
+       "RW-1"
+      ],
+      "note": {
+       "ja": "どの閉じ方でも、遅延診断レポートの表の日程抽出を編集として解除する（`TV-8`）。入っていなければ何も書かない"
+      }
+     }
+    },
+    "shown.normal": {
+     "carries": [],
+     "evidence": [
+      "S-451",
+      "WB-1"
+     ]
+    },
+    "shown.minimized": {
+     "carries": [],
+     "evidence": [
+      "S-451",
+      "WB-2",
+      "IC-129"
+     ]
+    },
+    "shown.maximized": {
+     "carries": [],
+     "evidence": [
+      "S-451",
+      "WB-3",
+      "IC-130"
+     ]
+    }
+   },
+   "transitions": [
+    {
+     "source": "initial",
+     "target": "hidden"
+    },
+    {
+     "source": "initial",
+     "target": "shown.normal"
+    },
+    {
+     "source": "hidden",
+     "target": "shown.normal",
+     "trigger": "delayDiagnosisReportWindowOpened",
+     "xEvidence": [
+      "RW-1",
+      "FR-130",
+      "RW-19"
+     ],
+     "xNote": {
+      "ja": "診断を始めたとき・窓だけを閉じた後に診断をやり直したとき・マーカーを押して行へ送ったときに窓を開く。位置と大きさは閉じる前のまま（`WB-6`）"
+     }
+    },
+    {
+     "source": "shown.minimized",
+     "target": "shown.normal",
+     "trigger": "delayDiagnosisReportWindowOpened",
+     "xEvidence": [
+      "RW-1",
+      "WB-5"
+     ]
+    },
+    {
+     "source": "shown.normal",
+     "target": "shown.minimized",
+     "trigger": "delayDiagnosisReportWindowMinimizeToggled",
+     "xEvidence": [
+      "WB-2",
+      "IC-129"
+     ]
+    },
+    {
+     "source": "shown.minimized",
+     "target": "shown.normal",
+     "trigger": "delayDiagnosisReportWindowMinimizeToggled",
+     "xEvidence": [
+      "WB-2",
+      "WB-5"
+     ]
+    },
+    {
+     "source": "shown.maximized",
+     "target": "shown.minimized",
+     "trigger": "delayDiagnosisReportWindowMinimizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-129"
+     ]
+    },
+    {
+     "source": "shown.normal",
+     "target": "shown.maximized",
+     "trigger": "delayDiagnosisReportWindowMaximizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-130"
+     ]
+    },
+    {
+     "source": "shown.minimized",
+     "target": "shown.maximized",
+     "trigger": "delayDiagnosisReportWindowMaximizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-130"
+     ]
+    },
+    {
+     "source": "shown.maximized",
+     "target": "shown.normal",
+     "trigger": "delayDiagnosisReportWindowMaximizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-131"
+     ]
+    },
+    {
+     "source": "shown",
+     "target": "hidden",
+     "trigger": "delayDiagnosisReportWindowClosed",
+     "xEvidence": [
+      "RW-1",
+      "IC-52",
+      "FR-130"
+     ],
+     "xNote": {
+      "ja": "窓だけを閉じても `delayDiagnosisDisplayStateMachine` は動かない（`S-451` の注）"
+     }
+    },
+    {
+     "source": "shown.normal",
+     "target": "hidden",
+     "trigger": "escapePressed",
+     "guard": [
+      {
+       "name": "isRungDelayDiagnosisReport"
+      }
+     ],
+     "xEvidence": [
+      "IN-4",
+      "RW-1"
+     ]
+    },
+    {
+     "source": "shown.maximized",
+     "target": "hidden",
+     "trigger": "escapePressed",
+     "guard": [
+      {
+       "name": "isRungDelayDiagnosisReport"
+      }
+     ],
+     "xEvidence": [
+      "IN-4",
+      "RW-1"
+     ]
+    }
+   ],
+   "unhandled": [
+    {
+     "source": "shown.normal",
+     "trigger": "delayDiagnosisReportWindowOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "shown.maximized",
+     "trigger": "delayDiagnosisReportWindowOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "delayDiagnosisReportWindowMinimizeToggled",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "delayDiagnosisReportWindowMaximizeToggled",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "delayDiagnosisReportWindowClosed",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "escapePressed",
+     "handling": "ignore"
+    },
+    {
+     "source": "shown.minimized",
+     "trigger": "escapePressed",
+     "handling": "ignore"
+    }
+   ]
+  },
+  {
+   "name": "resourceListWindowDisplayStateMachine",
+   "xRegion": "screen",
+   "states": [
+    "hidden",
+    "shown",
+    "shown.normal",
+    "shown.minimized",
+    "shown.maximized"
+   ],
+   "xStates": {
+    "hidden": {
+     "carries": [],
+     "evidence": [
+      "S-545",
+      "RO-1"
+     ]
+    },
+    "shown": {
+     "carries": [],
+     "evidence": [
+      "S-545",
+      "FR-099"
+     ],
+     "exit": {
+      "effect": "letResourceListScheduleFilterGo",
+      "evidence": [
+       "TV-8",
+       "UN-20",
+       "RO-1"
+      ],
+      "note": {
+       "ja": "どの閉じ方でも、担当リストの表の日程抽出を編集として解除する（`TV-8`）。入っていなければ何も書かない"
+      }
+     }
+    },
+    "shown.normal": {
+     "carries": [],
+     "evidence": [
+      "S-545",
+      "WB-1"
+     ]
+    },
+    "shown.minimized": {
+     "carries": [],
+     "evidence": [
+      "S-545",
+      "WB-2",
+      "IC-129"
+     ]
+    },
+    "shown.maximized": {
+     "carries": [],
+     "evidence": [
+      "S-545",
+      "WB-3",
+      "IC-130"
+     ]
+    }
+   },
+   "transitions": [
+    {
+     "source": "initial",
+     "target": "hidden"
+    },
+    {
+     "source": "initial",
+     "target": "shown.normal"
+    },
+    {
+     "source": "hidden",
+     "target": "shown.normal",
+     "trigger": "resourceListWindowOpened",
+     "xEvidence": [
+      "RO-1",
+      "IC-62",
+      "FR-099"
+     ],
+     "xNote": {
+      "ja": "位置と大きさは閉じる前のまま（`WB-6`）"
+     }
+    },
+    {
+     "source": "shown.minimized",
+     "target": "shown.normal",
+     "trigger": "resourceListWindowOpened",
+     "xEvidence": [
+      "RO-1",
+      "WB-5"
+     ]
+    },
+    {
+     "source": "shown.normal",
+     "target": "shown.minimized",
+     "trigger": "resourceListWindowMinimizeToggled",
+     "xEvidence": [
+      "WB-2",
+      "IC-129"
+     ]
+    },
+    {
+     "source": "shown.minimized",
+     "target": "shown.normal",
+     "trigger": "resourceListWindowMinimizeToggled",
+     "xEvidence": [
+      "WB-2",
+      "WB-5"
+     ]
+    },
+    {
+     "source": "shown.maximized",
+     "target": "shown.minimized",
+     "trigger": "resourceListWindowMinimizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-129"
+     ]
+    },
+    {
+     "source": "shown.normal",
+     "target": "shown.maximized",
+     "trigger": "resourceListWindowMaximizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-130"
+     ]
+    },
+    {
+     "source": "shown.minimized",
+     "target": "shown.maximized",
+     "trigger": "resourceListWindowMaximizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-130"
+     ]
+    },
+    {
+     "source": "shown.maximized",
+     "target": "shown.normal",
+     "trigger": "resourceListWindowMaximizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-131"
+     ]
+    },
+    {
+     "source": "shown",
+     "target": "hidden",
+     "trigger": "resourceListWindowClosed",
+     "xEvidence": [
+      "RO-1",
+      "IC-52"
+     ]
+    },
+    {
+     "source": "shown.normal",
+     "target": "hidden",
+     "trigger": "escapePressed",
+     "guard": [
+      {
+       "name": "isRungResourceList"
+      }
+     ],
+     "xEvidence": [
+      "IN-4",
+      "RO-1"
+     ]
+    },
+    {
+     "source": "shown.maximized",
+     "target": "hidden",
+     "trigger": "escapePressed",
+     "guard": [
+      {
+       "name": "isRungResourceList"
+      }
+     ],
+     "xEvidence": [
+      "IN-4",
+      "RO-1"
+     ]
+    }
+   ],
+   "unhandled": [
+    {
+     "source": "shown.normal",
+     "trigger": "resourceListWindowOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "shown.maximized",
+     "trigger": "resourceListWindowOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "resourceListWindowMinimizeToggled",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "resourceListWindowMaximizeToggled",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "resourceListWindowClosed",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "escapePressed",
+     "handling": "ignore"
+    },
+    {
+     "source": "shown.minimized",
+     "trigger": "escapePressed",
+     "handling": "ignore"
+    }
+   ]
+  },
+  {
+   "name": "holidaySettingsWindowDisplayStateMachine",
+   "xRegion": "screen",
+   "states": [
+    "hidden",
+    "shown",
+    "shown.normal",
+    "shown.minimized",
+    "shown.maximized"
+   ],
+   "xStates": {
+    "hidden": {
+     "carries": [],
+     "evidence": [
+      "S-639",
+      "WC-11"
+     ]
+    },
+    "shown": {
+     "carries": [],
+     "evidence": [
+      "S-639",
+      "FR-088"
+     ]
+    },
+    "shown.normal": {
+     "carries": [],
+     "evidence": [
+      "S-639",
+      "WB-1"
+     ]
+    },
+    "shown.minimized": {
+     "carries": [],
+     "evidence": [
+      "S-639",
+      "WB-2",
+      "IC-129"
+     ]
+    },
+    "shown.maximized": {
+     "carries": [],
+     "evidence": [
+      "S-639",
+      "WB-3",
+      "IC-130"
+     ]
+    }
+   },
+   "transitions": [
+    {
+     "source": "initial",
+     "target": "hidden"
+    },
+    {
+     "source": "initial",
+     "target": "shown.normal"
+    },
+    {
+     "source": "hidden",
+     "target": "shown.normal",
+     "trigger": "holidaySettingsWindowOpened",
+     "xEvidence": [
+      "WC-11",
+      "IC-132",
+      "FR-088"
+     ],
+     "xNote": {
+      "ja": "位置と大きさは閉じる前のまま（`WB-6`）"
+     }
+    },
+    {
+     "source": "shown.minimized",
+     "target": "shown.normal",
+     "trigger": "holidaySettingsWindowOpened",
+     "xEvidence": [
+      "WC-11",
+      "WB-5"
+     ]
+    },
+    {
+     "source": "shown.normal",
+     "target": "shown.minimized",
+     "trigger": "holidaySettingsWindowMinimizeToggled",
+     "xEvidence": [
+      "WB-2",
+      "IC-129"
+     ]
+    },
+    {
+     "source": "shown.minimized",
+     "target": "shown.normal",
+     "trigger": "holidaySettingsWindowMinimizeToggled",
+     "xEvidence": [
+      "WB-2",
+      "WB-5"
+     ]
+    },
+    {
+     "source": "shown.maximized",
+     "target": "shown.minimized",
+     "trigger": "holidaySettingsWindowMinimizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-129"
+     ]
+    },
+    {
+     "source": "shown.normal",
+     "target": "shown.maximized",
+     "trigger": "holidaySettingsWindowMaximizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-130"
+     ]
+    },
+    {
+     "source": "shown.minimized",
+     "target": "shown.maximized",
+     "trigger": "holidaySettingsWindowMaximizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-130"
+     ]
+    },
+    {
+     "source": "shown.maximized",
+     "target": "shown.normal",
+     "trigger": "holidaySettingsWindowMaximizeToggled",
+     "xEvidence": [
+      "WB-3",
+      "IC-131"
+     ]
+    },
+    {
+     "source": "shown",
+     "target": "hidden",
+     "trigger": "holidaySettingsWindowClosed",
+     "xEvidence": [
+      "WC-11",
+      "IC-52",
+      "IN-4"
+     ],
+     "xNote": {
+      "ja": "同じ出来事で `calendarDraftStateMachine` が下書きを捨てる（`WC-11`）"
+     }
+    }
+   ],
+   "unhandled": [
+    {
+     "source": "shown.normal",
+     "trigger": "holidaySettingsWindowOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "shown.maximized",
+     "trigger": "holidaySettingsWindowOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "holidaySettingsWindowMinimizeToggled",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "holidaySettingsWindowMaximizeToggled",
+     "handling": "ignore"
+    },
+    {
+     "source": "hidden",
+     "trigger": "holidaySettingsWindowClosed",
+     "handling": "ignore"
+    }
+   ]
+  },
+  {
+   "name": "parentTaskLinksDisplayStateMachine",
+   "xRegion": "screen",
+   "states": [
+    "hidden",
+    "shown"
+   ],
+   "xStates": {
+    "hidden": {
+     "carries": [],
+     "evidence": [
+      "S-484",
+      "FR-135"
+     ]
+    },
+    "shown": {
+     "carries": [],
+     "evidence": [
+      "S-484",
+      "IC-141",
+      "FR-135"
+     ]
+    }
+   },
+   "transitions": [
+    {
+     "source": "initial",
+     "target": "hidden"
+    },
+    {
+     "source": "hidden",
+     "target": "shown",
+     "trigger": "parentTaskLinksToggled",
+     "xEvidence": [
+      "FR-135",
+      "IC-141"
+     ]
+    },
+    {
+     "source": "shown",
+     "target": "hidden",
+     "trigger": "parentTaskLinksToggled",
+     "xEvidence": [
+      "FR-135",
+      "IC-141"
+     ]
     }
    ]
   },
@@ -9708,6 +10769,411 @@
     {
      "source": "enabled",
      "trigger": "rememberedEnablingLoaded",
+     "handling": "ignore"
+    }
+   ]
+  },
+  {
+   "name": "agentApiRelayLinkStateMachine",
+   "xRegion": "agentApi",
+   "states": [
+    "unlinked",
+    "opening",
+    "linked",
+    "waitingToRetry",
+    "retrying",
+    "relinked"
+   ],
+   "xStates": {
+    "unlinked": {
+     "carries": [],
+     "evidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    "opening": {
+     "carries": [],
+     "evidence": [
+      "AG-12"
+     ],
+     "entry": {
+      "effect": "openRelaySocket",
+      "evidence": [
+       "AG-12"
+      ]
+     }
+    },
+    "linked": {
+     "carries": [],
+     "evidence": [
+      "AG-12"
+     ]
+    },
+    "waitingToRetry": {
+     "carries": [
+      {
+       "name": "triesMade",
+       "note": {
+        "ja": "繋ぎ直しの試みを始めた数"
+       }
+      }
+     ],
+     "evidence": [
+      "AG-12"
+     ],
+     "entry": {
+      "effect": "startRelayRetryTimer",
+      "evidence": [
+       "AG-12"
+      ]
+     }
+    },
+    "retrying": {
+     "carries": [
+      {
+       "name": "triesMade"
+      }
+     ],
+     "evidence": [
+      "AG-12"
+     ],
+     "entry": {
+      "effect": "openRelaySocket",
+      "evidence": [
+       "AG-12"
+      ]
+     }
+    },
+    "relinked": {
+     "carries": [
+      {
+       "name": "triesMade"
+      }
+     ],
+     "evidence": [
+      "AG-12"
+     ]
+    }
+   },
+   "transitions": [
+    {
+     "source": "initial",
+     "target": "unlinked"
+    },
+    {
+     "source": "unlinked",
+     "target": "opening",
+     "trigger": "relayLinkOpenAsked",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    {
+     "source": "opening",
+     "target": "linked",
+     "trigger": "relayLinkOpened",
+     "xEvidence": [
+      "AG-12"
+     ]
+    },
+    {
+     "source": "opening",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796）"
+     }
+    },
+    {
+     "source": "linked",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay",
+       "not": true
+      }
+     ],
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`"
+     }
+    },
+    {
+     "source": "linked",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay"
+      }
+     ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-90",
+     "xEvidence": [
+      "AG-12",
+      "RS-90"
+     ],
+     "xNote": {
+      "ja": "最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）"
+     }
+    },
+    {
+     "source": "waitingToRetry",
+     "target": "retrying",
+     "trigger": "relayRetryDelayPassed",
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "`triesMade` に 1 を足す"
+     }
+    },
+    {
+     "source": "retrying",
+     "target": "relinked",
+     "trigger": "relayLinkOpened",
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "`triesMade` を運ぶ"
+     }
+    },
+    {
+     "source": "retrying",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "hasRetryLeft"
+      }
+     ],
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "`triesMade` を運ぶ"
+     }
+    },
+    {
+     "source": "retrying",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "hasRetryLeft",
+       "not": true
+      }
+     ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-90",
+     "xEvidence": [
+      "AG-12",
+      "RS-90"
+     ]
+    },
+    {
+     "source": "relinked",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay",
+       "not": true
+      }
+     ],
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする"
+     }
+    },
+    {
+     "source": "relinked",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay"
+      },
+      {
+       "name": "hasRetryLeft"
+      }
+     ],
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ"
+     }
+    },
+    {
+     "source": "relinked",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedByRelay"
+      },
+      {
+       "name": "hasRetryLeft",
+       "not": true
+      }
+     ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-90",
+     "xEvidence": [
+      "AG-12",
+      "RS-90"
+     ]
+    },
+    {
+     "source": "opening",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ],
+     "xNote": {
+      "ja": "待ちを止め、いまの WebSocket を閉じる。その close は切れたことに数えない"
+     }
+    },
+    {
+     "source": "linked",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    {
+     "source": "waitingToRetry",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    {
+     "source": "retrying",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    },
+    {
+     "source": "relinked",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
+    }
+   ],
+   "unhandled": [
+    {
+     "source": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "unlinked",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "unlinked",
+     "trigger": "relayLinkClosed",
+     "handling": "ignore"
+    },
+    {
+     "source": "unlinked",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "opening",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "opening",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "linked",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "linked",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "linked",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "waitingToRetry",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "waitingToRetry",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "handling": "ignore"
+    },
+    {
+     "source": "retrying",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "retrying",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "relinked",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "relinked",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "relinked",
+     "trigger": "relayRetryDelayPassed",
      "handling": "ignore"
     }
    ]
