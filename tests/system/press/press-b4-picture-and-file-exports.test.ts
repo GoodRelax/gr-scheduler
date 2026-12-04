@@ -435,6 +435,11 @@ test.describe('B4 -- pictures and the chooser on the startup document', () => {
     await page.locator(panel + ' [data-icon="IC-143"]').first().click()
     await settle(page)
     await expect(page.locator('[data-role="Filtered by Checks Bar"]'), 'premise: the band is on the screen').toBeVisible()
+    // Why: the window is minimized (IC-129) before the export -- the filter stays; Save As with the window
+    // open and not minimized is ledger row DFC-3932, pressed apart from this row.
+    await page.locator(panel + ' [data-icon="IC-129"]').first().click()
+    await settle(page)
+    await expect(page.locator('[data-role="Filtered by Checks Bar"]'), 'premise: the filter stays while the window is minimized').toBeVisible()
     const filtered = (await writeOut(page, 'IO-3')).text
     const png = await rasterOf(page, (await writeOut(page, 'IO-4')).b64, 'image/png')
     const clip = await copyPicture(page)
