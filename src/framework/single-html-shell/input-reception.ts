@@ -141,11 +141,13 @@ function isSentBeforePressDrops(event: ScreenValuesEvent, frame: FrameValues): b
   return !SENT_AFTER_PRESS_DROPS.has(event.type) && !isRefusedPanelWidth(event, frame)
 }
 
-// Spec: GR-24, GR-25, GR-28, SV-15
+// Spec: GR-24, GR-25, GR-28, SV-15, GR-22, PE-0, FR-052
+// Why: half the divider band lies over a panel; a selection begun there cancels the next drag (DFC-3925).
 /** @purity semi-pure-mutable */
-function isWindowGrabPress(input: HumanInput, surface: ScreenSurface | undefined): boolean {
+function isWindowOrDividerGrabPress(input: HumanInput, surface: ScreenSurface | undefined): boolean {
   if (input.kind !== 'pointer' || input.phase !== 'down' || surface === undefined) return false
-  return surface.readScreenPartAt(input.x, input.y)?.windowGrab !== undefined
+  const on = surface.readScreenPartAt(input.x, input.y)
+  return on?.windowGrab !== undefined || (on?.dividerPanel ?? null) !== null
 }
 
 // Spec: SV-15, MK-10, T-023, RW-4, WC-11
@@ -581,7 +583,7 @@ export function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput
   if (parts.parentTasks.isChoiceStanding() && input.kind === 'key') return true
   if (confirmationKeyIn(parts.readSession(), input) !== null) return true
   if (isFloatingFieldPress(input, parts.screen?.surface)) return false
-  if (isWindowGrabPress(input, parts.screen?.surface)) return true
+  if (isWindowOrDividerGrabPress(input, parts.screen?.surface)) return true
   if (isLeftToTheHost(input, parts.screen?.surface)) return false
   if (startsNoTextSelection(parts, input, frame)) return true
   return commandFromInput(input, context).isBrowserDefaultStopped
