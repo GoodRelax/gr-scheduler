@@ -31,7 +31,8 @@ test.describe('the scenarios drawn at the checklist screen', () => {
       topEdgeTaskGroupId: fresh.scheduleData.taskGroups[0]!['id'],
       topEdgeTaskGroupOffsetPercent: 0,
     }
-    await applied(page, [{ type: 'editDocumentSettings', set: { dayWidthPx: 3.75 * 1.1 ** 48, scrollPosition: place } }], 'the ruler is widened')
+    // Why: SCN-64 asks for the one-hour ticks; IMPS-712 strides 2 hours at 48 steps (about 15 px an hour), so one step more is the first where the ruler strides 1 hour.
+    await applied(page, [{ type: 'editDocumentSettings', set: { dayWidthPx: 3.75 * 1.1 ** 49, scrollPosition: place } }], 'the ruler is widened')
     const ticks = await page.evaluate(() =>
       [...document.querySelectorAll('[data-figure^="ruler-hour-tick-"]')]
         .map((e) => ({ minute: Number((e.getAttribute('data-figure') ?? '').split('-tick-')[1]), x: e.getBoundingClientRect().x }))
