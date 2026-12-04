@@ -196,18 +196,19 @@ describe('versions and the mapping table', () => {
     expect(convert(baseDocument()).beta.schemaVersionUtc).toBe(BETA_VERSION)
     expect(alphaSchema.properties.schemaVersion.const).toBe(ALPHA_SCHEMA_VERSION)
   })
-  it('the converter page carries that same version', () => {
+  it('JCR-3 / JCR-21: grs-json-versions.json and the converter page carry that same version', () => {
     expect(BETA_VERSION, MISSING_ROW).toBeDefined()
-    const page = readFileSync(join(ROOT, 'docs/download/grs-json-alpha-to-beta-converter.html'), 'utf8')
-    expect(page).toContain(`var BETA_SCHEMA_VERSION_UTC = ${JSON.stringify(BETA_VERSION)};`)
+    const versions = readFileSync(join(ROOT, 'tools/grs-json-converter/grs-json-versions.json'), 'utf8')
+    expect(versions).toContain(JSON.stringify(BETA_VERSION))
+    const page = readFileSync(join(ROOT, 'docs/grs-json-converter/index.html'), 'utf8')
+    expect(page).toContain(JSON.stringify(BETA_VERSION))
   })
   it('MAPPING.md has one row for every key of the alpha schema', () => {
     const out = execFileSync('python', [join(ROOT, 'tools/grs-json-converter/check_mapping.py')], { encoding: 'utf8' })
     expect(out).toContain('alpha schema keys: 236; mapping rows: 236')
   })
-  it('the converter page is not stale', () => {
-    const out = execFileSync('python', [join(ROOT, 'tools/grs-json-converter/build_converter_html.py'), '--check'], { encoding: 'utf8' })
-    expect(out).toContain('up to date')
+  it('JCR-21: the converter page and grs-json-versions.json are not stale (build_converter_page.py --check exits 0)', () => {
+    expect(() => execFileSync('python', [join(ROOT, 'tools/grs-json-converter/build_converter_page.py'), '--check'], { encoding: 'utf8' })).not.toThrow()
   })
 })
 

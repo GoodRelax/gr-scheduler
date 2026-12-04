@@ -1,6 +1,6 @@
 // T-650 / T-076 / T-651: the export draws what the screen draws, leaves out the notices, the panel and the palette, and IO-6 keeps the watermark choice.
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { HumanInput } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ClipboardContent } from '../../src/adapter/clipboard-gateway/clipboard-gateway'
@@ -136,6 +136,17 @@ describe('T-650 IMPS-949 -- the export draws what the screen draws', () => {
 })
 
 describe('T-650 IMPS-958 / T-076 EP-16 -- what the export leaves out and leaves no room for', () => {
+  // Why: each case compares the pictures of two benches, and a picture carries the instant its document
+  // Why: opened (the watermark's time, to the second). Under load the two opened a second apart and differed by that alone
+  // Why: (GT-2 #35, DFC-3863), so the clock is pinned as w3-t3 pins it; the timers stay real.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-04-01T09:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   // Spec: IMPS-958
   it('an open properties panel is exported closed: the picture is the one exported with the panel closed', async () => {
     const closed = bench(scheduleOf())

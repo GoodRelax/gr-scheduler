@@ -1068,6 +1068,54 @@ function toolWindowsInOrder(...windows: readonly (readonly [HTMLElement, ToolWin
   }
 }
 
+// Why: innermost carrier per key, outermost data-role for the part (T-109), but U-27 for MK-13.
+/** @purity semi-pure-mutable */
+function readScreenPartAttributes(first: Element | null, root: Element) {
+  let node = first
+  let entry: string | null = null, format: string | null = null, group: string | null = null
+  let uid: string | null = null, panel: string | null = null, part: string | null = null
+  let dismissKey: string | null = null, answer: string | null = null, axis: string | null = null
+  let onImportReportDismiss = false
+  let onGrabStrip = false
+  while (node !== null && node !== root) {
+    entry = entry ?? node.getAttribute('data-icon')
+    format = format ?? node.getAttribute('data-format')
+    group = group ?? node.getAttribute('data-group-id')
+    uid = uid ?? node.getAttribute('data-uid')
+    panel = panel ?? node.getAttribute('data-panel')
+    dismissKey = dismissKey ?? node.getAttribute(NOTICE_DISMISS_KEY_ATTRIBUTE)
+    answer = answer ?? node.getAttribute(CONFIRMATION_ANSWER_ATTRIBUTE)
+    if (node.getAttribute(TASK_GROUP_GRAB_STRIP_MARK) !== null) onGrabStrip = true
+    axis = axis ?? node.getAttribute(SCROLLBAR_AXIS_ATTRIBUTE)
+    if (node.getAttribute(IMPORT_REPORT_DISMISS_ATTRIBUTE) !== null) onImportReportDismiss = true
+    part = outerPartOf(part, node.getAttribute('data-role'))
+    node = node.parentElement
+  }
+  return { isRootReached: node === root, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss }
+}
+
+/** @purity pure */
+function screenViewKeysOf(
+  view: ScreenView, surfaceModal: ScreenView['openModal'], helpModal: ScreenView['openModal'], propertiesPanel: string,
+): Record<string, string> {
+  return {
+    ...frameKeysOf(view.frame),
+    appHeaderItems: described(view.appHeaderItems),
+    taskGroupPanel: described(taskGroupRowsOf(view.taskGroupPanel)),
+    taskGroupGrabCues: described(taskGroupGrabCuesOf(view.taskGroupPanel)),
+    propertiesPanel,
+    commandPalette: described(view.commandPalette),
+    openModal: described(surfaceModal),
+    openModalAt: described(view.openModalAt),
+    ...helpKeysOf(helpModal),
+    notices: described(view.notices),
+    confirmation: described(view.confirmation),
+    ...toolWindowKeysOf(view),
+    scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosticsReport?.canvas, view.resourceList?.canvas]),
+    tooltips: described(view.tooltips),
+  }
+}
+
 // Spec: IF-9, PI-38
 /** @purity non-pure */
 export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
@@ -1197,22 +1245,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     const isHelpOpenModal = view.openModal !== null && view.openModal.surface === HELP_MODAL_SURFACE
     const surfaceModal = isHelpOpenModal ? null : view.openModal
     const helpModal = view.helpModal ?? (isHelpOpenModal ? view.openModal : null)
-    const keys: Record<string, string> = {
-      ...frameKeysOf(view.frame),
-      appHeaderItems: described(view.appHeaderItems),
-      taskGroupPanel: described(taskGroupRowsOf(view.taskGroupPanel)),
-      taskGroupGrabCues: described(taskGroupGrabCuesOf(view.taskGroupPanel)),
-      propertiesPanel: fieldEditing.panelKeyAfterCommits(propertiesPanelKeyOf(view.propertiesPanel)),
-      commandPalette: described(view.commandPalette),
-      openModal: described(surfaceModal),
-      openModalAt: described(view.openModalAt),
-      ...helpKeysOf(helpModal),
-      notices: described(view.notices),
-      confirmation: described(view.confirmation),
-      ...toolWindowKeysOf(view),
-      scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosticsReport?.canvas, view.resourceList?.canvas]),
-      tooltips: described(view.tooltips),
-    }
+    const propertiesPanelKey = fieldEditing.panelKeyAfterCommits(propertiesPanelKeyOf(view.propertiesPanel))
+    const keys = screenViewKeysOf(view, surfaceModal, helpModal, propertiesPanelKey)
     const changed = (name: string): boolean => keys[name] !== lastKeys[name]
     // Trap: record what was drawn, not keys: a part that declined to redraw would see no change
     // next frame and keep the old description after its control is let go.
@@ -1324,45 +1358,9 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     if (typeof ask !== 'function') return null
 
     const first: Element | null = ask.call(host, x, y)
-    let node = first
-    let entry: string | null = null
-    let format: string | null = null
-    let group: string | null = null
-    let uid: string | null = null
-    let panel: string | null = null
-    let part: string | null = null
-    let dismissKey: string | null = null
-    let answer: string | null = null
-    let onImportReportDismiss = false
-    let onGrabStrip = false
-    let axis: string | null = null
-    // Why: innermost carrier per key, outermost data-role for the part (T-109), but U-27 for MK-13.
-    while (node !== null && node !== root) {
-      const icon = node.getAttribute('data-icon')
-      if (icon !== null && entry === null) entry = icon
-      const chosen = node.getAttribute('data-format')
-      if (chosen !== null && format === null) format = chosen
-      const taskGroupId = node.getAttribute('data-group-id')
-      if (taskGroupId !== null && group === null) group = taskGroupId
-      const resource = node.getAttribute('data-uid')
-      if (resource !== null && uid === null) uid = resource
-      const resized = node.getAttribute('data-panel')
-      if (resized !== null && panel === null) panel = resized
-      const told = node.getAttribute(NOTICE_DISMISS_KEY_ATTRIBUTE)
-      if (told !== null && dismissKey === null) dismissKey = told
-      const given = node.getAttribute(CONFIRMATION_ANSWER_ATTRIBUTE)
-      if (given !== null && answer === null) answer = given
-      if (node.getAttribute(TASK_GROUP_GRAB_STRIP_MARK) !== null) onGrabStrip = true
-      const lane = node.getAttribute(SCROLLBAR_AXIS_ATTRIBUTE)
-      if (lane !== null && axis === null) axis = lane
-      if (node.getAttribute(IMPORT_REPORT_DISMISS_ATTRIBUTE) !== null) {
-        onImportReportDismiss = true
-      }
-      const role = node.getAttribute('data-role')
-      part = outerPartOf(part, role)
-      node = node.parentElement
-    }
-    if (node !== root || part === null) return windowsAnswerAt({ x, y, first, walked: null })
+    const { isRootReached, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss } =
+      readScreenPartAttributes(first, root)
+    if (!isRootReached || part === null) return windowsAnswerAt({ x, y, first, walked: null })
     return windowsAnswerAt({ x, y, first, walked: closeOnlyTitledGrabOf(modalLayer, first, {
       part: part === ROLE.taskGroupTitleTree ? ROLE.taskGroupPanel : part,
       entry,

@@ -1,6 +1,4 @@
 row	manuscript	jsonPath	alphaName	listName	provisionalName	basis	marked	note
-PN-1	agent-api-members.json	/values/rows[id=AV-4]	importOriginCountAhead		importOriginCountAhead	JDG-3789	yes	a variant; list name mspdiImportCountAhead
-PN-1	glossary.json	-	importSequenceAhead	mspdiImportCountAhead	importOriginCountAhead	JDG-3789	no	no entry in the two manuscripts; a reason of documentFaults[].reason; glossary.json term reasonMspdiImportCountAhead
 PN-2	agent-api-members.json	/values/rows[id=AV-4]	finishBeforeStart		finishBeforeStart	JDG-3789	yes	a variant; list name endBeforeStart / negativeActualLength
 PN-2	agent-api-members.json	/values/rows[id=AV-4]	finishBeforeStart		finishBeforeStart	JDG-3789	yes	a variant; list name endBeforeStart / negativeActualLength
 PN-2	glossary.json	-		endBeforeStart	finishBeforeStart	JDG-3789	no	no entry in the two manuscripts; the task plan and actual dates; glossary.json term reasonEndBeforeStart
@@ -8,17 +6,11 @@ PN-2	-	-		negativeActualLength	finishBeforeStart	JDG-3789	no	no entry in the two
 PN-3	agent-api-members.json	/values/rows[id=AV-4]	lastDayBeforeFirstDay		lastDayBeforeFirstDay	JDG-3789	yes	a variant; list name endBeforeStart
 PN-3	agent-api-members.json	/values/rows[id=AV-4]	lastDayBeforeFirstDay		lastDayBeforeFirstDay	JDG-3789	yes	a variant; list name endBeforeStart
 PN-3	glossary.json	-		endBeforeStart	lastDayBeforeFirstDay	JDG-3789	no	no entry in the two manuscripts; the highlight box days and the fit span; glossary.json term reasonEndBeforeStart
-PN-4	agent-api-members.json	/members/rows[id=AM-25]/arguments[name=followScreenFiltersAndSort]	followScreenFiltersAndSort	filters	followScreenFiltersAndSort	JDG-3789	yes	shape: a boolean, true when left out; the values asShown and none go away. The list name is filters.
-PN-4	agent-api-members.json	/members/rows[id=AM-28]/arguments[name=followScreenFiltersAndSort]	followScreenFiltersAndSort	filters	followScreenFiltersAndSort	JDG-3789	yes	shape: a boolean, true when left out; the values asShown and none go away. The list name is filters.
-PN-5	agent-api-members.json	/values/rows[id=AV-8]/fields[name=drawnTaskUids]	drawnTaskUids	drawnTaskUids	drawnTaskUids	JDG-3789	yes	shape: written only while a table filters the schedule, and then even when empty
-PN-5	agent-api-members.json	/values/rows[id=AV-8]/fields[name=filteringTableWindows]	filteringTableWindows	filteringTableWindows	filteringTableWindows	JDG-3789	yes	shape: always written, even when empty
-PN-6	document-commands.json	/rows[id=CM-13]/values[name=progressStatus]	progressStatus		progressStatus	JDG-3789	yes	shape: flat; progressStatus is the state name and actualStart, stop, resume, actualFinish become its siblings
-PN-7	document-commands.json	/rows[id=CM-94]	setScheduleDataTimeZone	editProject	setScheduleDataTimeZone	JDG-3789	yes	the list folds this into editProject.set.scheduleDataTimeZone; the seat keeps a command of its own, argument scheduleDataTimeZone
-PN-8	agent-api-members.json	/members/rows[id=AM-19]/arguments[name=parts]	outcome	outcome	isDiagnosed	JDG-3789	yes	a part name in meaning; the field of DelayDiagnosticsReport becomes a boolean
-PN-8	agent-api-members.json	/values/rows[id=AV-9]	outcome	outcome	isDiagnosed	JDG-3789	yes	a field of the type it extends (declared in src); becomes a boolean
-PN-9	agent-api-members.json	/values/rows[id=AV-9]	terminalsReached	terminalsReached	reachedEndTaskCount	JDG-3789	yes	a field of the bottleneck rows of the type it extends (declared in src)
-PN-10	agent-api-members.json	/members/rows[id=AM-19]/arguments[name=parts]	markerStates	markerStates	diagnosisMarks	JDG-3789	yes	a part name in meaning; inside, row becomes taskUid and diagnosisMark
-PN-10	agent-api-members.json	/values/rows[id=AV-9]	markerStates	markerStates	diagnosisMarks	JDG-3789	yes	a field of the type it extends (declared in src); inside, row becomes taskUid and diagnosisMark
+PN-8	agent-api-members.json	/members/rows[id=AM-19]/arguments[name=parts]	outcome	outcome	isDiagnosed	JDG-4396	yes	final, not applied yet; a part name in meaning; the field of DelayDiagnosticsReport becomes a boolean
+PN-8	agent-api-members.json	/values/rows[id=AV-9]	outcome	outcome	isDiagnosed	JDG-4396	yes	final, not applied yet; a field of the type it extends (declared in src); becomes a boolean
+PN-9	agent-api-members.json	/values/rows[id=AV-9]	terminalsReached	terminalsReached	reachedEndTaskCount	JDG-4397	yes	final, not applied yet; a field of the bottleneck rows of the type it extends (declared in src)
+PN-10	agent-api-members.json	/members/rows[id=AM-19]/arguments[name=parts]	markerStates	markerStates	diagnosisMarks	JDG-4398	yes	final, not applied yet; a part name in meaning; inside, row becomes taskUid and diagnosisMark
+PN-10	agent-api-members.json	/values/rows[id=AV-9]	markerStates	markerStates	diagnosisMarks	JDG-4398	yes	final, not applied yet; a field of the type it extends (declared in src); inside, row becomes taskUid and diagnosisMark
 PN-11	-	-		row	reason	JDG-3789	no	no entry in the two manuscripts; the finding key of readDelayDiagnosis (src); option check
 PN-11	-	-		findingRow	findingReason	JDG-3789	no	no entry in the two manuscripts; the finding key of a fix proposal row (src)
 PN-11	-	-		VC-1	dependencyCycle	JDG-3789	no	no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
@@ -87,12 +79,12 @@ PN-12	-	-	polyline	polyline		JDG-3789	no	no entry in the two manuscripts; a lead
 PN-13	agent-api-members.json	/values/rows[id=AV-3]	Refusal		Refusal	JDG-3789	yes	the list name, unchanged (JDG-3781); option b is RequestRefusal
 PN-13	agent-api-members.json	/values/rows[id=AV-3]/fields[name=commandRefusals]	CommandRefusal		CommandRefusal	JDG-3789	yes	the type this field lists, unchanged from the list (JDG-3781); the field becomes commandRefusals (settled)
 PN-13	agent-api-members.json	/values/rows[id=AV-22]	CommandRefusal		CommandRefusal	JDG-3789	yes	the type, declared by the edit of the document; unchanged from the list (JDG-3781)
-PN-14	document-commands.json	/rows[id=CM-113]	expandOneLevel		expandOneLevel	JDG-3672	yes	a band button command; the same result as a person's press (JDG-3671)
-PN-14	document-commands.json	/rows[id=CM-113]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	the pressed target, discriminator type: root or taskGroup
-PN-14	document-commands.json	/rows[id=CM-114]	expandBelow		expandBelow	JDG-3672	yes	a band button command; the same result as a person's press (JDG-3671)
-PN-14	document-commands.json	/rows[id=CM-114]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	the pressed target, discriminator type: root or taskGroup
-PN-14	document-commands.json	/rows[id=CM-115]	collapseBelow		collapseBelow	JDG-3672	yes	a band button command; the same result as a person's press (JDG-3671)
-PN-14	document-commands.json	/rows[id=CM-115]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	the pressed target, discriminator type: root or taskGroup
-PN-14	document-commands.json	/rows[id=CM-116]	retractIntoParent		retractIntoParent	JDG-3672	yes	a band button command; the same result as a person's press (JDG-3671)
-PN-14	document-commands.json	/rows[id=CM-116]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	the pressed target, discriminator type: root or taskGroup
 PN-14	document-commands.json	/shapes[name=PressedTarget]	PressedTarget		PressedTarget	JDG-3672	yes	the shape name is the worker's; the ruling names the argument and its two forms
+PN-14	document-commands.json	/rows[id=CM-113]	expandOneLevel		expandOneLevel	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-113]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-114]	expandBelow		expandBelow	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-114]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-115]	collapseBelow		collapseBelow	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-115]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-116]	retractIntoParent		retractIntoParent	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-116]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	

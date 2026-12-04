@@ -631,7 +631,7 @@ src/
 | UF-112 | `DomScreenSurface` | `tooltips-drawing.ts` | `non-pure` | ツールチップを、指す物の下に置いて描く（`IN-3`・`EZ-2`）。<br>指す物は UI パーツごとの錨の表から引く | — |
 | UF-182 | `DomScreenSurface` | `search-panel-drawing.ts` | `non-pure` | `Search Window` を描く —— 固定した見出しと列、フィルター、見出しの帯と縁の掴み | — |
 | UF-191 | `DomScreenSurface` | `window-frame-drawing.ts` | `non-pure` | ウィンドウ（表 T-335）に共通の枠を描く —— タイトルバー（`WB-7`）を描き、点がどのウィンドウのタイトルバーの帯か縁か（表 T-023d の `GR-24`・`GR-25`）を答える（`IF-9`） | — |
-| UF-84 | `AdvanceScreenSession` | `advance-screen-session.ts` | `pure` | 領域ごとのファイルを束ねて公開し、根の状態を持って 1 段進める。<br>ほかの領域や文書の値を出来事へ詰める | `FR-091`（`OW-3`） |
+| UF-84 | `AdvanceScreenSession` | `advance-screen-session.ts` | `pure` | 領域ごとのファイルを束ねて公開し、根の状態を持って 1 段進める。<br>ほかの領域や文書の値を出来事へ詰める。<br>シェルが問う 2 つの決め方 —— 出来事の後に保存済みとみなす文書（`IMPS-979`）と、文書に無くなった担当を外す出来事（`CP-32`）—— も持つ | `FR-091`（`OW-3`） |
 | UF-85 | `AdvanceScreenSession` | `session-step.ts` | `pure` | 全領域が共有する 1 段の形（`Step` ・ `unchanged` ・ 共有の空の副作用の列 ・ `assertNever`） | — |
 | UF-86 | `AdvanceScreenSession` | `screen-values.ts` | `pure` | 画面の値の領域の遷移（表 T-280）と、そこから生成した型と初期値の区画 | `FR-048`（`OW-2`）・`FR-053`（`OW-2`）・`FR-071`（`OW-2`）・`FR-107`（`OW-2`） |
 | UF-203 | `AdvanceScreenSession` | `calendar-draft.ts` | `pure` | 休日の設定（`_assets/tbl-glossary.md` の `U-65`）の下書き（表 T-280 の `calendarDraftStateMachine` が運ぶ値）を、文書の暦から組み、入口と欄の確定ごとに直し、断り（`01-04-requirements.md` の 表 T-344 の `WC-10`）を判じ、表 T-108 の `CM-39` へ写す。<br>断りの判じは `CM-39` が断るのと同じ Entity の述語を呼び、写しを持たない（同表の `WC-10`） | — |

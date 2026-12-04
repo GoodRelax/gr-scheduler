@@ -169,6 +169,117 @@ function isSameRun(
 const MAY_STOP_DEFAULT: AddEventListenerOptions = { passive: false }
 const NOTHING_TO_STOP: AddEventListenerOptions = { passive: true }
 
+interface PointerTrackingHands {
+  readonly isWatching: () => boolean
+  readonly isBrowserDefaultStopped: (input: HumanInput) => boolean
+  readonly pointerCaptureHolder: PointerCaptureTarget
+  readonly report: (input: HumanInput) => void
+  readonly deliver: (input: HumanInput, event: { preventDefault(): void }) => void
+}
+
+// Why: the one record the four pointer listeners share; unwatchInput drops it.
+interface PointerTracking {
+  readonly hands: PointerTrackingHands
+  gesture: Gesture | null
+  previousPress: PreviousPress | null
+}
+
+// Why: the caller names the holder; the browser shows the holder's cursor while it holds the pointer (DFC-3854).
+/** @purity non-pure */
+function holdPointer(holder: PointerCaptureTarget, pointerId: number): void {
+  holder.setPointerCapture(pointerId)
+}
+
+/** @purity non-pure */
+function releasePointer(holder: PointerCaptureTarget, pointerId: number): void {
+  if (holder.hasPointerCapture(pointerId)) holder.releasePointerCapture(pointerId)
+}
+
+/** @purity non-pure */
+function endGesture(state: PointerTracking, held: Gesture, pointerId: number): void {
+  state.gesture = null
+  if (held.isHeld) releasePointer(state.hands.pointerCaptureHolder, pointerId)
+}
+
+/** @purity non-pure */
+function countPress(
+  state: PointerTracking,
+  button: PointerButton,
+  pointer: { readonly clientX: number; readonly clientY: number; readonly timeStamp: number },
+): number {
+  const before = state.previousPress
+  const count = before !== null && isSameRun(before, button, pointer) ? before.count + 1 : 1
+  state.previousPress = {
+    button,
+    x: pointer.clientX,
+    y: pointer.clientY,
+    at: pointer.timeStamp,
+    count,
+  }
+  return count
+}
+
+/** @purity non-pure */
+function onPointerDown(state: PointerTracking, event: Event): void {
+  if (!state.hands.isWatching()) return
+  const pointer = event as PointerEvent
+  if (state.gesture !== null) return
+  const button = buttonOf(pointer.button)
+  if (button === null) return
+
+  const input = pointerInputOf('down', button, countPress(state, button, pointer), pointer)
+  const isHeld = state.hands.isBrowserDefaultStopped(input)
+  if (isHeld) {
+    pointer.preventDefault()
+    holdPointer(state.hands.pointerCaptureHolder, pointer.pointerId)
+  }
+  state.gesture = { pointerId: pointer.pointerId, button, clickCount: input.clickCount, isHeld }
+  state.hands.report(input)
+}
+
+/** @purity non-pure */
+function onPointerMove(state: PointerTracking, event: Event): void {
+  if (!state.hands.isWatching()) return
+  const pointer = event as PointerEvent
+  const held = state.gesture
+  if (held !== null && held.pointerId !== pointer.pointerId) return
+  const button = held === null ? HOVER_BUTTON : held.button
+  state.hands.deliver(pointerInputOf('move', button, held === null ? HOVER_CLICK_COUNT : held.clickCount, pointer), pointer)
+}
+
+/** @purity non-pure */
+function onPointerUp(state: PointerTracking, event: Event): void {
+  if (!state.hands.isWatching()) return
+  const pointer = event as PointerEvent
+  const held = state.gesture
+  if (held === null || held.pointerId !== pointer.pointerId) return
+  if (buttonOf(pointer.button) !== held.button) return
+
+  const input = pointerInputOf('up', held.button, held.clickCount, pointer)
+  // Trap: cleared before reporting, so the watcher sees a settled gesture.
+  endGesture(state, held, pointer.pointerId)
+  state.hands.deliver(input, pointer)
+}
+
+// Spec: IN-1a
+/** @purity non-pure */
+function onPointerLost(state: PointerTracking, event: Event): void {
+  if (!state.hands.isWatching()) return
+  const pointer = event as PointerEvent
+  const held = state.gesture
+  if (held === null || held.pointerId !== pointer.pointerId) return
+  endGesture(state, held, pointer.pointerId)
+  state.hands.report(pointerInputOf('lost', held.button, held.clickCount, pointer))
+}
+
+/** @purity non-pure */
+function forgetPointerTrackingOnUnwatch(state: PointerTracking): void {
+  const held = state.gesture
+  state.gesture = null
+  state.previousPress = null
+  if (held !== null && held.isHeld) releasePointer(state.hands.pointerCaptureHolder, held.pointerId)
+}
+
 // Spec: IF-2, PI-27
 /** @purity non-pure */
 export function domInputSource(
@@ -177,8 +288,6 @@ export function domInputSource(
   pointerCaptureHolder: PointerCaptureTarget,
 ): InputSource {
   let watcher: InputWatcher | null = null
-  let gesture: Gesture | null = null
-  let previousPress: PreviousPress | null = null
 
   /** @purity non-pure */
   function report(input: HumanInput): void {
@@ -194,87 +303,11 @@ export function domInputSource(
     report(input)
   }
 
-  // Why: the caller names the holder; the browser shows the holder's cursor while it holds the pointer (DFC-3854).
-  /** @purity non-pure */
-  function holdPointer(pointerId: number): void {
-    pointerCaptureHolder.setPointerCapture(pointerId)
-  }
-
-  /** @purity non-pure */
-  function releasePointer(pointerId: number): void {
-    if (pointerCaptureHolder.hasPointerCapture(pointerId)) pointerCaptureHolder.releasePointerCapture(pointerId)
-  }
-
-  /** @purity non-pure */
-  function pressCount(
-    button: PointerButton,
-    pointer: { readonly clientX: number; readonly clientY: number; readonly timeStamp: number },
-  ): number {
-    const before = previousPress
-    const count = before !== null && isSameRun(before, button, pointer) ? before.count + 1 : 1
-    previousPress = {
-      button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      at: pointer.timeStamp,
-      count,
-    }
-    return count
-  }
-
-  /** @purity non-pure */
-  function onPointerDown(event: Event): void {
-    if (watcher === null) return
-    const pointer = event as PointerEvent
-    if (gesture !== null) return
-    const button = buttonOf(pointer.button)
-    if (button === null) return
-
-    const input = pointerInputOf('down', button, pressCount(button, pointer), pointer)
-    const isHeld = isBrowserDefaultStopped(input)
-    if (isHeld) {
-      pointer.preventDefault()
-      holdPointer(pointer.pointerId)
-    }
-    gesture = { pointerId: pointer.pointerId, button, clickCount: input.clickCount, isHeld }
-    report(input)
-  }
-
-  /** @purity non-pure */
-  function onPointerMove(event: Event): void {
-    if (watcher === null) return
-    const pointer = event as PointerEvent
-    const held = gesture
-    if (held !== null && held.pointerId !== pointer.pointerId) return
-    const button = held === null ? HOVER_BUTTON : held.button
-    deliver(pointerInputOf('move', button, held === null ? HOVER_CLICK_COUNT : held.clickCount, pointer), pointer)
-  }
-
-  /** @purity non-pure */
-  function onPointerUp(event: Event): void {
-    if (watcher === null) return
-    const pointer = event as PointerEvent
-    const held = gesture
-    if (held === null || held.pointerId !== pointer.pointerId) return
-    if (buttonOf(pointer.button) !== held.button) return
-
-    const input = pointerInputOf('up', held.button, held.clickCount, pointer)
-    // Trap: cleared before reporting, so the watcher sees a settled gesture.
-    gesture = null
-    if (held.isHeld) releasePointer(pointer.pointerId)
-    deliver(input, pointer)
-  }
-
-  // Spec: IN-1a
-  /** @purity non-pure */
-  function onPointerLost(event: Event): void {
-    if (watcher === null) return
-    const pointer = event as PointerEvent
-    const held = gesture
-    if (held === null || held.pointerId !== pointer.pointerId) return
-    gesture = null
-    if (held.isHeld) releasePointer(pointer.pointerId)
-    report(pointerInputOf('lost', held.button, held.clickCount, pointer))
+  const isWatching = /** @purity semi-pure-mutable */ (): boolean => watcher !== null
+  const pointerTracking: PointerTracking = {
+    hands: { isWatching, isBrowserDefaultStopped, pointerCaptureHolder, report, deliver },
+    gesture: null,
+    previousPress: null,
   }
 
   /** @purity non-pure */
@@ -308,11 +341,11 @@ export function domInputSource(
     (event: Event) => void,
     AddEventListenerOptions,
   ])[] = [
-    ['pointerdown', onPointerDown, MAY_STOP_DEFAULT],
-    ['pointermove', onPointerMove, MAY_STOP_DEFAULT],
-    ['pointerup', onPointerUp, MAY_STOP_DEFAULT],
-    ['pointercancel', onPointerLost, NOTHING_TO_STOP],
-    ['lostpointercapture', onPointerLost, NOTHING_TO_STOP],
+    ['pointerdown', /** @purity non-pure */ (event) => onPointerDown(pointerTracking, event), MAY_STOP_DEFAULT],
+    ['pointermove', /** @purity non-pure */ (event) => onPointerMove(pointerTracking, event), MAY_STOP_DEFAULT],
+    ['pointerup', /** @purity non-pure */ (event) => onPointerUp(pointerTracking, event), MAY_STOP_DEFAULT],
+    ['pointercancel', /** @purity non-pure */ (event) => onPointerLost(pointerTracking, event), NOTHING_TO_STOP],
+    ['lostpointercapture', /** @purity non-pure */ (event) => onPointerLost(pointerTracking, event), NOTHING_TO_STOP],
     ['wheel', onWheel, MAY_STOP_DEFAULT],
     ['keydown', onKeyDown, MAY_STOP_DEFAULT],
   ]
@@ -335,10 +368,7 @@ export function domInputSource(
       for (const [type, listener, options] of listeners) {
         host.removeEventListener(type, listener, options)
       }
-      const held = gesture
-      gesture = null
-      previousPress = null
-      if (held !== null && held.isHeld) releasePointer(held.pointerId)
+      forgetPointerTrackingOnUnwatch(pointerTracking)
     },
   }
 }

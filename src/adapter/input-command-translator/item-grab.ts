@@ -160,22 +160,8 @@ export function commandFromGrab(
     case 'GA-1':
     case 'GA-10':
     case 'GA-2':
-    case 'GA-11': {
-      const task = taskInContext(context, uid)
-      if (task === null) return CONSUMED_ELSEWHERE
-      if (dayOf(task.start) === null || dayOf(task.finish) === null) return CONSUMED_ELSEWHERE
-      const isStartHeld = grab === 'GA-1' || grab === 'GA-10'
-      const released = releasedText(context, release, isStartHeld ? 'start' : 'finish', task.milestone === true)
-      if (released === null) return CONSUMED_ELSEWHERE
-      // Why: an end dragged past the other is not clamped; IV-10 is `editTask`'s, so every caller gets one answer.
-      return changed([
-        {
-          type: 'editTask',
-          taskUid: uid,
-          set: { start: isStartHeld ? released : task.start, finish: isStartHeld ? task.finish : released },
-        },
-      ])
-    }
+    case 'GA-11':
+      return planEndWrite(context, release, uid, grab === 'GA-1' || grab === 'GA-10')
     case 'GA-3':
     case 'GA-12':
     case 'GA-16':
@@ -193,31 +179,45 @@ export function commandFromGrab(
     case 'GA-14':
     case 'GA-15':
       return changed(bodyMoveWrites(context, press, release, uid))
-    case 'GA-20': {
-      if (!hasDraggedPastThreshold(press, release)) return CONSUMED_ELSEWHERE
-      const task = taskByUid(context.document.scheduleData, uid)
-      const dropped = dayAtX(context.layout, release.x)
-      if (task === null || dropped === null) return CONSUMED_ELSEWHERE
-      // Why: unreachable: PS-1, FR-011, PV-2, GO-6 and GO-7 never leave a started Task without a last day.
-      const lastDay = actualLastDay(task)
-      if (task.actualStart === undefined || lastDay === null) return CONSUMED_ELSEWHERE
-      const earliest = dayShifted(lastDay, 1)
-      const resume = compareDay(dropped, earliest) < 0 ? earliest : dropped
-      const project = context.document.scheduleData.project ?? NO_PROJECT
-      return changed([
-        {
-          type: 'setTaskProgressStatus',
-          taskUid: uid,
-          progressStatus: 'suspendedWithResumeDate',
-          actualStart: task.actualStart,
-          stop: textOfFinishSide(lastDay, project),
-          resume: textOfStartSide(resume, project, task.milestone === true),
-        },
-      ])
-    }
+    case 'GA-20':
+      return hasDraggedPastThreshold(press, release) ? resumeMarkWrite(context, release, uid) : CONSUMED_ELSEWHERE
     default:
       return CONSUMED_ELSEWHERE
   }
+}
+
+/** @purity pure */
+function planEndWrite(context: InputContext, release: PointerInput, uid: number, isStartHeld: boolean): TranslatedInput {
+  const task = taskInContext(context, uid)
+  if (task === null) return CONSUMED_ELSEWHERE
+  if (dayOf(task.start) === null || dayOf(task.finish) === null) return CONSUMED_ELSEWHERE
+  const released = releasedText(context, release, isStartHeld ? 'start' : 'finish', task.milestone === true)
+  if (released === null) return CONSUMED_ELSEWHERE
+  // Why: an end dragged past the other is not clamped; IV-10 is `editTask`'s, so every caller gets one answer.
+  return changed([
+    {
+      type: 'editTask',
+      taskUid: uid,
+      set: { start: isStartHeld ? released : task.start, finish: isStartHeld ? task.finish : released },
+    },
+  ])
+}
+
+/** @purity pure */
+function resumeMarkWrite(context: InputContext, release: PointerInput, uid: number): TranslatedInput {
+  const task = taskByUid(context.document.scheduleData, uid)
+  const dropped = dayAtX(context.layout, release.x)
+  if (task === null || dropped === null) return CONSUMED_ELSEWHERE
+  // Why: unreachable: PS-1, FR-011, PV-2, GO-6 and GO-7 never leave a started Task without a last day.
+  const lastDay = actualLastDay(task)
+  if (task.actualStart === undefined || lastDay === null) return CONSUMED_ELSEWHERE
+  const earliest = dayShifted(lastDay, 1)
+  const resume = compareDay(dropped, earliest) < 0 ? earliest : dropped
+  const project = context.document.scheduleData.project ?? NO_PROJECT
+  return changed([{
+    type: 'setTaskProgressStatus', taskUid: uid, progressStatus: 'suspendedWithResumeDate', actualStart: task.actualStart,
+    stop: textOfFinishSide(lastDay, project), resume: textOfStartSide(resume, project, task.milestone === true),
+  }])
 }
 
 // Spec: EL-18, MK-13

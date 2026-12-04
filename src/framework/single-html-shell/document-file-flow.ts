@@ -90,6 +90,7 @@ import {
   STACK_SAFETY_CAP_REASON,
   WORKING_TIMES_UNLIKE_DAY_REASON,
   discardQuestionOf,
+  mergeCandidateLineOf,
   noWorkingWeekdayReason,
   noticeReasonOfRefusals,
   type ConfirmationQuestion,
@@ -556,15 +557,9 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
   }
 }
 
+// Why: continuations, not states: the machine's effects settle them (CR-460 decision 5).
 /** @purity non-pure */
-export function documentFileFlowOf(
-  hands: DocumentFileFlowHands,
-  viewPlace: Pick<HeldViewPlace, 'documentToWrite'>,
-) {
-  // Why: continuations, not states: the machine's effects settle them (CR-460 decision 5).
-  let settleOpenChoice: ((choice: OpenChoice | null) => void) | null = null
-  // Trap: kept apart from settleOpenChoice; one shared holder settles whichever was waiting.
-  let settleMergeMapping: ((mapping: MergeMapping | null) => void) | null = null
+function overwriteQuestionAskersOf(hands: DocumentFileFlowHands) {
   let settleOverwrite: ((isProceeding: boolean) => void) | null = null
 
   // Spec: DI-4, QN-4, T-290
@@ -576,6 +571,22 @@ export function documentFileFlowOf(
       hands.sendFromFlow({ type: 'overwriteQuestionRaised', question })
     })
   }
+
+  /** @purity non-pure */
+  function answerOverwriteQuestion(isProceeding: boolean): void {
+    const settle = settleOverwrite
+    settleOverwrite = null
+    settle?.(isProceeding)
+  }
+
+  return { askToWriteOverDestination, answerOverwriteQuestion }
+}
+
+/** @purity non-pure */
+function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
+  let settleOpenChoice: ((choice: OpenChoice | null) => void) | null = null
+  // Trap: kept apart from settleOpenChoice; one shared holder settles whichever was waiting.
+  let settleMergeMapping: ((mapping: MergeMapping | null) => void) | null = null
 
   // Spec: OP-3, OP-4, OP-13, FR-022, T-290
   // Why: replace only once the discard is confirmed, null when discarded or closed; effects settle it.
@@ -600,6 +611,29 @@ export function documentFileFlowOf(
     })
   }
 
+  /** @purity non-pure */
+  function settleIncomingDocument(answer: FileFlowImportAnswer | null): void {
+    const forChoice = settleOpenChoice
+    const forMapping = settleMergeMapping
+    settleOpenChoice = null
+    settleMergeMapping = null
+    if (answer === null) {
+      forChoice?.(null)
+      forMapping?.(null)
+      return
+    }
+    if (answer.kind === 'openChoice') forChoice?.(answer.openChoice)
+    else forMapping?.(answer.mergeMapping)
+  }
+
+  return { askHowToOpen, askWhichFileToTakeFrom, settleIncomingDocument }
+}
+
+/** @purity non-pure */
+export function documentFileFlowOf(
+  hands: DocumentFileFlowHands,
+  viewPlace: Pick<HeldViewPlace, 'documentToWrite'>,
+) {
   /** @purity non-pure */
   function beginReadingDocumentFile(openRoute: FileFlowOpenRoute): void {
     const store = hands.files
@@ -630,34 +664,9 @@ export function documentFileFlowOf(
       .finally(() => hands.endFileOperation(DOCUMENT_FILE_WRITE_ENDED))
   }
 
-  /** @purity non-pure */
-  function settleIncomingDocument(answer: FileFlowImportAnswer | null): void {
-    const forChoice = settleOpenChoice
-    const forMapping = settleMergeMapping
-    settleOpenChoice = null
-    settleMergeMapping = null
-    if (answer === null) {
-      forChoice?.(null)
-      forMapping?.(null)
-      return
-    }
-    if (answer.kind === 'openChoice') forChoice?.(answer.openChoice)
-    else forMapping?.(answer.mergeMapping)
-  }
-
-  /** @purity non-pure */
-  function answerOverwriteQuestion(isProceeding: boolean): void {
-    const settle = settleOverwrite
-    settleOverwrite = null
-    settle?.(isProceeding)
-  }
-
   const flow = {
-    askToWriteOverDestination,
-    askHowToOpen,
-    askWhichFileToTakeFrom,
-    settleIncomingDocument,
-    answerOverwriteQuestion,
+    ...overwriteQuestionAskersOf(hands),
+    ...incomingDocumentQuestionAskersOf(hands),
     beginReadingDocumentFile,
     beginWritingDocumentFile,
     ...fileSavedReadingOf(hands),
@@ -925,18 +934,7 @@ export async function openDocumentIntoHold(
   const asked =
     choice === 'merge' ? importDocument({ ...importing, choice, current: hands.readHeld().document }) : null
   if (asked !== null && !asked.ok && asked.refusal.reason === 'mappingNotChosen') {
-    const mapping = await flow.askWhichFileToTakeFrom(
-      asked.refusal.candidates.map((candidate) => ({
-        currentUid: candidate.currentTaskUid,
-        incomingUid: candidate.incomingTaskUid,
-        currentName: candidate.currentTaskName,
-        incomingName: candidate.incomingTaskName,
-        ...(candidate.alsoMatchedByOrigin === undefined
-          ? {}
-          : { originMatchedName: candidate.alsoMatchedByOrigin.incomingTaskName }),
-      })),
-      newer.couldNotBeRead,
-    )
+    const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf), newer.couldNotBeRead)
     if (mapping === null) return false
     if (mapping.kind === 'cancelImport') return false
     mergeAnswers = { mapping, profileConflict: null, settingsConflict: null }

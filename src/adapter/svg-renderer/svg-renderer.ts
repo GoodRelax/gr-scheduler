@@ -8,6 +8,7 @@ import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
+  type DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import {
   DEFAULT_CALENDAR_VALUES,
@@ -753,6 +754,33 @@ export function dataRegionOf(schedule: ScheduleData): string {
   return offset === undefined ? PRINTED_TIME_ZONE : standardTimeZoneKeyOf(offset)
 }
 
+interface DefsAndLayer { readonly defsParts: readonly string[]; readonly layerParts: readonly string[] }
+
+// Spec: ZO-12
+/** @purity pure */
+function watermarkParts(area: ScreenRect, width: number, watermark: Watermark | null, themed: (specTableRowId: string) => string): DefsAndLayer {
+  if (watermark === null) return { defsParts: [], layerParts: [] }
+  const box = `x="${rounded(area.x)}" y="${rounded(area.y)}" width="${rounded(area.width)}" height="${rounded(area.height)}"`
+  const clipId = `grs-watermark-clip-${pictureId(`${rounded(area.x)}x${rounded(area.y)}|${rounded(area.width)}x${rounded(area.height)}`)}`
+  return { defsParts: [`<clipPath id="${clipId}"><rect ${box}/></clipPath>`], layerParts: [watermarkSvg(area, width, watermark, themed('S-223'), clipId)] }
+}
+
+// Spec: ZO-11
+// Why: FR-009 calls it a tentative dependency line, so it takes the line's own color, width and head.
+// Trap: the head is a definition, not ink: inside ZO-11's group it would sit in a drawn layer.
+/** @purity pure */
+function tentativeLinkParts(
+  link: ScheduleGeometry['dependencies'][number] | null, settings: DrawnSettings, themed: (specTableRowId: string) => string, width: number, height: number,
+): DefsAndLayer {
+  if (link === null) return { defsParts: [], layerParts: [] }
+  const arrowId = `grs-tentative-arrow-${pictureId(`${rounded(width)}x${rounded(height)}`)}`
+  const arrow = dependencyArrowSvg(arrowId, settings, themed('S-159'))
+  const line =
+    `<polyline points="${pointsOf(link.points)}" fill="none" stroke="${themed('S-159')}"` +
+    ` stroke-width="${rounded(settings.dependencyWidth)}" marker-end="url(#${arrowId})"/>`
+  return { defsParts: [arrow], layerParts: [line] }
+}
+
 // Spec: FR-080, T-020, T-076, FR-105, BL-3, IMPS-1450, IMPS-1412, IMPS-1622, IMPS-1623, IMPS-1739, IMPS-1740, IMPS-1741, IMPS-1743, IMPS-1744, ZO-1, ZO-11, ZO-12, ZO-1a, ZO-4, ZO-7, EP-6, GD-7, IMPS-1446
 // Trap: snapshot-source.ts reads Parameters<typeof svgFromSchedule>[3] and [4] by position; insert no parameter ahead of regions.
 /** @purity pure */
@@ -884,33 +912,11 @@ export function svgFromSchedule(
     if (inner === '' || !hasPinnedTaskGroups) return inner
     return `<g clip-path="url(#${scrollClipId})">${inner}</g>`
   }
-  const watermarkClipId = `grs-watermark-clip-${pictureId(
-    `${rounded(area.x)}x${rounded(area.y)}|${rounded(area.width)}x${rounded(area.height)}`,
-  )}`
-  if (watermark !== null) {
-    defsParts.push(
-      `<clipPath id="${watermarkClipId}"><rect x="${rounded(area.x)}" y="${rounded(area.y)}"` +
-        ` width="${rounded(area.width)}" height="${rounded(area.height)}"/></clipPath>`,
-    )
-  }
+  const watermarkLayer = watermarkParts(area, width, watermark, themed)
+  defsParts.push(...watermarkLayer.defsParts)
 
-  // Why: FR-009 calls it a tentative dependency line, so it takes the line's own color, width and head.
-  const tentative = isOperationStateDrawn ? tentativeLink : null
-  const tentativeArrowId = `grs-tentative-arrow-${pictureId(`${rounded(width)}x${rounded(height)}`)}`
-  // Trap: the head is a definition, not ink: inside ZO-11's group it would sit in a drawn layer.
-  if (tentative !== null) {
-    defsParts.push(
-      dependencyArrowSvg(tentativeArrowId, settings, themed('S-159')),
-    )
-  }
-  const tentativeParts =
-    tentative === null
-      ? []
-      : [
-          `<polyline points="${pointsOf(tentative.points)}" fill="none"` +
-            ` stroke="${themed('S-159')}" stroke-width="${rounded(settings.dependencyWidth)}"` +
-            ` marker-end="url(#${tentativeArrowId})"/>`,
-        ]
+  const tentative = tentativeLinkParts(isOperationStateDrawn ? tentativeLink : null, settings, themed, width, height)
+  defsParts.push(...tentative.defsParts)
 
   // Trap: the rows run back to front in the order the table prints them, not in row-ID order.
   const parts = [
@@ -935,13 +941,8 @@ export function svgFromSchedule(
       ...zoLayer('ZO-10', [
         ...figures.endOutlineParts, ...figures.selectionParts, ...overlays.selectionParts, ...figures.handleParts,
       ]),
-      ...zoLayer('ZO-11', tentativeParts),
-      ...zoLayer(
-        'ZO-12',
-        watermark === null
-          ? []
-          : [watermarkSvg(area, width, watermark, themed('S-223'), watermarkClipId)],
-      ),
+      ...zoLayer('ZO-11', tentative.layerParts),
+      ...zoLayer('ZO-12', watermarkLayer.layerParts),
     ]),
     // Why: the ruler draws in its own band, so table T-020 holds no row for it (the table's closing note).
     ...rulerSvg(

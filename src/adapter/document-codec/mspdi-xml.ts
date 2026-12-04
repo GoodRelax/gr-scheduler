@@ -106,33 +106,11 @@ export function readXml(text: string): XmlReading {
     }
     foundAt = open
 
-    if (text.startsWith('<!--', foundAt)) {
-      const end = text.indexOf('-->', foundAt + 4)
-      if (end < 0) return { ok: false, fault: mspdiFault(where(), 'an unterminated comment') }
-      foundAt = end + 3
-      continue
-    }
-    if (text.startsWith('<![CDATA[', foundAt)) {
-      const end = text.indexOf(']]>', foundAt + 9)
-      if (end < 0) return { ok: false, fault: mspdiFault(where(), 'an unterminated CDATA section') }
-      const frame = stack[stack.length - 1]
-      if (frame === undefined) {
-        return { ok: false, fault: mspdiFault('', 'a CDATA section outside the root element') }
-      }
-      frame.texts.push(text.slice(foundAt + 9, end))
-      foundAt = end + 3
-      continue
-    }
-    if (text.startsWith('<!DOCTYPE', foundAt)) {
-      return {
-        ok: false,
-        fault: mspdiFault('', 'a DOCTYPE declaration (FR-023 disables external entities, MUST)'),
-      }
-    }
-    if (text.startsWith('<?', foundAt)) {
-      const end = text.indexOf('?>', foundAt + 2)
-      if (end < 0) return { ok: false, fault: mspdiFault(where(), 'an unterminated processing instruction') }
-      foundAt = end + 2
+    const skipped = readNonElementMarkup(text, foundAt, stack)
+    if (skipped !== null) {
+      if (!skipped.ok) return { ok: false, fault: skipped.fault }
+      if (skipped.cdata !== null) stack[stack.length - 1]?.texts.push(skipped.cdata)
+      foundAt = skipped.after
       continue
     }
     let built: XmlElement | null = null
@@ -160,6 +138,41 @@ export function readXml(text: string): XmlReading {
   if (stack.length > 0) return { ok: false, fault: mspdiFault(where(), 'an element that was never closed') }
   if (root === null) return { ok: false, fault: mspdiFault('', 'no element at all') }
   return { ok: true, root, rootNamespace }
+}
+
+type MarkupReading =
+  | { readonly ok: true; readonly after: number; readonly cdata: string | null }
+  | { readonly ok: false; readonly fault: MspdiFault }
+
+// Why: a comment, a CDATA section, a DOCTYPE or a processing instruction builds no element; null for a tag.
+// Spec: FR-023
+/** @purity pure */
+function readNonElementMarkup(text: string, from: number, stack: readonly OpenElement[]): MarkupReading | null {
+  if (text.startsWith('<!--', from)) {
+    const end = text.indexOf('-->', from + 4)
+    if (end < 0) return { ok: false, fault: mspdiFault(pathOf(stack, stack.length), 'an unterminated comment') }
+    return { ok: true, after: end + 3, cdata: null }
+  }
+  if (text.startsWith('<![CDATA[', from)) {
+    const end = text.indexOf(']]>', from + 9)
+    if (end < 0) return { ok: false, fault: mspdiFault(pathOf(stack, stack.length), 'an unterminated CDATA section') }
+    if (stack[stack.length - 1] === undefined) {
+      return { ok: false, fault: mspdiFault('', 'a CDATA section outside the root element') }
+    }
+    return { ok: true, after: end + 3, cdata: text.slice(from + 9, end) }
+  }
+  if (text.startsWith('<!DOCTYPE', from)) {
+    return {
+      ok: false,
+      fault: mspdiFault('', 'a DOCTYPE declaration (FR-023 disables external entities, MUST)'),
+    }
+  }
+  if (text.startsWith('<?', from)) {
+    const end = text.indexOf('?>', from + 2)
+    if (end < 0) return { ok: false, fault: mspdiFault(pathOf(stack, stack.length), 'an unterminated processing instruction') }
+    return { ok: true, after: end + 2, cdata: null }
+  }
+  return null
 }
 
 /** @purity pure */

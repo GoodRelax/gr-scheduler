@@ -356,21 +356,51 @@ function dualCursorLines(input: OverlaysInput): readonly string[] {
   return lines
 }
 
+// Spec: IMPS-529, EP-6
+/** @purity pure */
+function statusLineSvg(input: OverlaysInput): string | null {
+  const { geometry, themed, isStatusLineSelected } = input
+  const status = geometry.statusLine
+  if (status === null) return null
+  // Why: S-438 is the chosen line's own width, not S-333 times S-178: the two are picked apart in px.
+  const statusWidth = NOT_STORED_DUAL_CURSOR_SIZES[isStatusLineSelected ? 'S-438' : 'S-333']
+  return (
+    `<line x1="${rounded(status.x)}" y1="${rounded(status.top)}"` +
+    ` x2="${rounded(status.x)}" y2="${rounded(status.bottom)}"` +
+    ` stroke="${themed('S-163')}" stroke-width="${rounded(statusWidth)}"` +
+    `${figureKey('status-line')}/>`
+  )
+}
+
+// Spec: EP-6
+/** @purity pure */
+function guideCursorLines(input: OverlaysInput): readonly string[] {
+  const { regions, themed, isOperationStateDrawn, guideCursorPoint, guideCursorMode } = input
+  if (!isOperationStateDrawn || guideCursorPoint === null) return []
+  const area = regions.taskGroupArea
+  const guideColor = themed('S-195')
+  const guideWidth = NOT_STORED_DUAL_CURSOR_SIZES['S-194']
+  const vertical = (x: number): string =>
+    `<line x1="${rounded(x)}" y1="${rounded(area.y)}"` +
+    ` x2="${rounded(x)}" y2="${rounded(area.y + area.height)}"` +
+    ` stroke="${guideColor}" stroke-width="${rounded(guideWidth)}"` +
+    `${figureKey('guide-cursor-vertical')}/>`
+  if (guideCursorMode === 'crosshair') {
+    return [
+      vertical(guideCursorPoint.x),
+      `<line x1="${rounded(area.x)}" y1="${rounded(guideCursorPoint.y)}"` +
+        ` x2="${rounded(area.x + area.width)}" y2="${rounded(guideCursorPoint.y)}"` +
+        ` stroke="${guideColor}" stroke-width="${rounded(guideWidth)}"` +
+        `${figureKey('guide-cursor-horizontal')}/>`,
+    ]
+  }
+  return guideCursorMode === 'single-vertical' ? [vertical(guideCursorPoint.x)] : []
+}
+
 // Spec: ZO-16, FR-110, IMPS-1544, IMPS-1547, IMPS-1548, IMPS-1565, IMPS-1566, IMPS-529, IMPS-844, EP-6
 /** @purity pure */
 export function overlayParts(input: OverlaysInput): OverlayParts {
-  const {
-    geometry,
-    settings,
-    guideCursorMode,
-    regions,
-    themed,
-    isOperationStateDrawn,
-    guideCursorPoint,
-    isStatusLineSelected,
-    selectedBoxes,
-    selectedComments,
-  } = input
+  const { geometry, settings, themed, selectedBoxes, selectedComments } = input
   const fillParts: string[] = []
   const linkParts: string[] = []
   const progressLineParts: string[] = []
@@ -386,41 +416,10 @@ export function overlayParts(input: OverlaysInput): OverlayParts {
     )
   }
 
-  const status = geometry.statusLine
-  if (status !== null) {
-    // Why: S-438 is the chosen line's own width, not S-333 times S-178: the two are picked apart in px.
-    const statusWidth = NOT_STORED_DUAL_CURSOR_SIZES[isStatusLineSelected ? 'S-438' : 'S-333']
-    linkParts.push(
-      `<line x1="${rounded(status.x)}" y1="${rounded(status.top)}"` +
-        ` x2="${rounded(status.x)}" y2="${rounded(status.bottom)}"` +
-        ` stroke="${themed('S-163')}" stroke-width="${rounded(statusWidth)}"` +
-        `${figureKey('status-line')}/>`,
-    )
-  }
-
+  const statusLine = statusLineSvg(input)
+  if (statusLine !== null) linkParts.push(statusLine)
   linkParts.push(...dualCursorLines(input))
-
-  if (isOperationStateDrawn && guideCursorPoint !== null) {
-    const area = regions.taskGroupArea
-    const guideColor = themed('S-195')
-    const guideWidth = NOT_STORED_DUAL_CURSOR_SIZES['S-194']
-    const vertical = (x: number): string =>
-      `<line x1="${rounded(x)}" y1="${rounded(area.y)}"` +
-      ` x2="${rounded(x)}" y2="${rounded(area.y + area.height)}"` +
-      ` stroke="${guideColor}" stroke-width="${rounded(guideWidth)}"` +
-      `${figureKey('guide-cursor-vertical')}/>`
-    if (guideCursorMode === 'crosshair') {
-      linkParts.push(vertical(guideCursorPoint.x))
-      linkParts.push(
-        `<line x1="${rounded(area.x)}" y1="${rounded(guideCursorPoint.y)}"` +
-          ` x2="${rounded(area.x + area.width)}" y2="${rounded(guideCursorPoint.y)}"` +
-          ` stroke="${guideColor}" stroke-width="${rounded(guideWidth)}"` +
-          `${figureKey('guide-cursor-horizontal')}/>`,
-      )
-    } else if (guideCursorMode === 'single-vertical') {
-      linkParts.push(vertical(guideCursorPoint.x))
-    }
-  }
+  linkParts.push(...guideCursorLines(input))
 
   for (const box of geometry.highlightBoxes) {
     const drawn = highlightBoxSvg(box, input, annotationColor)

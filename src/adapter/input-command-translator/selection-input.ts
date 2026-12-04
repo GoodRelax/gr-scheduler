@@ -26,6 +26,7 @@ import type { ScreenRect } from '../../entity/layout-engine/screen-regions/scree
 import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
   HumanInput,
+  KeyInput,
   PointerInput,
 } from './input-source'
 import {
@@ -173,6 +174,47 @@ function isSelectionRung(context: InputContext, judgedRung: EscapeTarget | null 
   return rung === 'selection'
 }
 
+// Spec: T-023c
+/** @purity pure */
+function selectionFromKey(input: KeyInput, context: InputContext, judgedRung: EscapeTarget | null | undefined): Selection {
+  const isSelectAll = isCombo(input.modifiers, true, false, false) && input.key === KEY.a
+  if (isSelectAll && !context.isTextEntryUnsettled) {
+    return selectionOfAll(everythingSelectable(context))
+  }
+  if (
+    isCombo(input.modifiers, false, false, false) &&
+    input.key === KEY.escape &&
+    isSelectionRung(context, judgedRung)
+  ) {
+    return emptySelection()
+  }
+  if (
+    isCombo(input.modifiers, false, false, false) &&
+    input.key === KEY.enter &&
+    context.isNoticeStanding !== true &&
+    !context.isTextEntryUnsettled &&
+    context.isPropertiesPanelShowing !== true
+  ) {
+    return emptySelection()
+  }
+  return context.selection
+}
+
+// Spec: T-023c, AR-1
+/** @purity pure */
+function selectionFromItemPress(release: PointerInput, press: PointerPress, context: InputContext, isAdding: boolean): Selection {
+  const held = context.selection
+  const grab: GrabTaskGroup | null = press.hit === null ? null : grabTaskGroupOf(press.hit)
+  const ref = press.hit === null ? null : pickableRefOf(context, press.hit.item)
+  if (isContinuationMarkClick(press, release)) return emptySelection()
+  if (ref === null || grab === null) return held
+  if (grab === 'GA-20' && !hasDraggedPastThreshold(press, release)) return held
+  if (isAdding && !hasDraggedPastThreshold(press, release)) {
+    return isSelected(held, ref) ? selectionWithout(held, ref) : selectionWith(held, ref)
+  }
+  return selectionAfterDrag(press, release, context, grab, ref)
+}
+
 // Spec: T-023c, AR-1, MK-11, MK-6, SL-6
 /** @purity pure */
 export function selectionFromInput(
@@ -182,29 +224,7 @@ export function selectionFromInput(
 ): Selection {
   const held = context.selection
 
-  if (input.kind === 'key') {
-    const isSelectAll = isCombo(input.modifiers, true, false, false) && input.key === KEY.a
-    if (isSelectAll && !context.isTextEntryUnsettled) {
-      return selectionOfAll(everythingSelectable(context))
-    }
-    if (
-      isCombo(input.modifiers, false, false, false) &&
-      input.key === KEY.escape &&
-      isSelectionRung(context, judgedRung)
-    ) {
-      return emptySelection()
-    }
-    if (
-      isCombo(input.modifiers, false, false, false) &&
-      input.key === KEY.enter &&
-      context.isNoticeStanding !== true &&
-      !context.isTextEntryUnsettled &&
-      context.isPropertiesPanelShowing !== true
-    ) {
-      return emptySelection()
-    }
-    return held
-  }
+  if (input.kind === 'key') return selectionFromKey(input, context, judgedRung)
   if (!isPointerRelease(input)) return held
 
   const press = chartPressOf(context)
@@ -214,17 +234,8 @@ export function selectionFromInput(
   const isAdding = press.at.modifiers.shift || isParentPickingCtrlClick(press, input, context)
 
   switch (pickRowOf(press, input, context)) {
-    case 'PTD-3': {
-      const grab: GrabTaskGroup | null = press.hit === null ? null : grabTaskGroupOf(press.hit)
-      const ref = press.hit === null ? null : pickableRefOf(context, press.hit.item)
-      if (isContinuationMarkClick(press, input)) return emptySelection()
-      if (ref === null || grab === null) return held
-      if (grab === 'GA-20' && !hasDraggedPastThreshold(press, input)) return held
-      if (isAdding && !hasDraggedPastThreshold(press, input)) {
-        return isSelected(held, ref) ? selectionWithout(held, ref) : selectionWith(held, ref)
-      }
-      return selectionAfterDrag(press, input, context, grab, ref)
-    }
+    case 'PTD-3':
+      return selectionFromItemPress(input, press, context, isAdding)
     case 'PTD-5': {
       const rect = marqueeRect(press.at, input)
       if (rect.width === 0 && rect.height === 0) {

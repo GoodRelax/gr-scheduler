@@ -392,16 +392,7 @@
       "meaning": {
        "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルターと並べ替えに従い、偽なら従わない",
        "en": "true (the default) follows the column filters and sort the person has set on that table; false follows neither"
-      },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-4",
-        "basis": "JDG-3789",
-        "alphaName": "followScreenFiltersAndSort",
-        "provisionalName": "followScreenFiltersAndSort",
-        "note": "shape: a boolean, true when left out; the values asShown and none go away. The list name is filters."
-       }
-      ]
+      }
      },
      {
       "name": "offset",
@@ -479,16 +470,7 @@
       "meaning": {
        "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルターと並べ替えに従い、偽なら従わない",
        "en": "true (the default) follows the column filters and sort the person has set on that table; false follows neither"
-      },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-4",
-        "basis": "JDG-3789",
-        "alphaName": "followScreenFiltersAndSort",
-        "provisionalName": "followScreenFiltersAndSort",
-        "note": "shape: a boolean, true when left out; the values asShown and none go away. The list name is filters."
-       }
-      ]
+      }
      },
      {
       "name": "offset",
@@ -583,17 +565,17 @@
       "xProvisional": [
        {
         "provisionalRow": "PN-8",
-        "basis": "JDG-3789",
+        "basis": "JDG-4396",
         "alphaName": "outcome",
         "provisionalName": "isDiagnosed",
-        "note": "a part name in meaning; the field of DelayDiagnosticsReport becomes a boolean"
+        "note": "final, not applied yet; a part name in meaning; the field of DelayDiagnosticsReport becomes a boolean"
        },
        {
         "provisionalRow": "PN-10",
-        "basis": "JDG-3789",
+        "basis": "JDG-4398",
         "alphaName": "markerStates",
         "provisionalName": "diagnosisMarks",
-        "note": "a part name in meaning; inside, row becomes taskUid and diagnosisMark"
+        "note": "final, not applied yet; a part name in meaning; inside, row becomes taskUid and diagnosisMark"
        }
       ]
      },
@@ -2071,13 +2053,6 @@
       "note": "a variant; list name endBeforeStart"
      },
      {
-      "provisionalRow": "PN-1",
-      "basis": "JDG-3789",
-      "alphaName": "importOriginCountAhead",
-      "provisionalName": "importOriginCountAhead",
-      "note": "a variant; list name mspdiImportCountAhead"
-     },
-     {
       "provisionalRow": "PN-2",
       "basis": "JDG-3789",
       "alphaName": "finishBeforeStart",
@@ -2281,15 +2256,6 @@
       "meaning": {
        "ja": "絵に描いているタスクの `uid` —— 表が日程を絞っているときだけ持ち、空でも書く"
       },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-5",
-        "basis": "JDG-3789",
-        "alphaName": "drawnTaskUids",
-        "provisionalName": "drawnTaskUids",
-        "note": "shape: written only while a table filters the schedule, and then even when empty"
-       }
-      ],
       "optional": true
      },
      {
@@ -2297,16 +2263,7 @@
       "type": "readonly TableWindowName[]",
       "meaning": {
        "ja": "日程を絞っている表のウィンドウ —— 空でもいつも書く"
-      },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-5",
-        "basis": "JDG-3789",
-        "alphaName": "filteringTableWindows",
-        "provisionalName": "filteringTableWindows",
-        "note": "shape: always written, even when empty"
-       }
-      ]
+      }
      }
     ],
     "source": {
@@ -2359,24 +2316,24 @@
      },
      {
       "provisionalRow": "PN-8",
-      "basis": "JDG-3789",
+      "basis": "JDG-4396",
       "alphaName": "outcome",
       "provisionalName": "isDiagnosed",
-      "note": "a field of the type it extends (declared in src); becomes a boolean"
+      "note": "final, not applied yet; a field of the type it extends (declared in src); becomes a boolean"
      },
      {
       "provisionalRow": "PN-9",
-      "basis": "JDG-3789",
+      "basis": "JDG-4397",
       "alphaName": "terminalsReached",
       "provisionalName": "reachedEndTaskCount",
-      "note": "a field of the bottleneck rows of the type it extends (declared in src)"
+      "note": "final, not applied yet; a field of the bottleneck rows of the type it extends (declared in src)"
      },
      {
       "provisionalRow": "PN-10",
-      "basis": "JDG-3789",
+      "basis": "JDG-4398",
       "alphaName": "markerStates",
       "provisionalName": "diagnosisMarks",
-      "note": "a field of the type it extends (declared in src); inside, row becomes taskUid and diagnosisMark"
+      "note": "final, not applied yet; a field of the type it extends (declared in src); inside, row becomes taskUid and diagnosisMark"
      }
     ]
    },

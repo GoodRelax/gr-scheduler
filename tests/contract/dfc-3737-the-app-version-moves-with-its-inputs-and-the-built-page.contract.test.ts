@@ -7,8 +7,10 @@ import { dirname, join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-// Why: each test runs git and the tool in a copy outside the tree; under the GT-2 load one took over 5 s (JDG-3116).
-vi.setConfig({ testTimeout: 20_000 })
+// Why: each test runs git and the tools in a copy outside the tree, many processes a case (JDG-3116 set 20 s). MEASURED 2026-12-04
+// Why: (DFC-3863): alone the slowest case takes 5-7 s (cr-820 and dfc-3737, two runs each); in GT-2 #34 run 4
+// Why: (192a944ed, about 30% CPU) the same cases took 18-23 s and two hit 20 s. 60 s is 3x that, and a hang still stops.
+vi.setConfig({ testTimeout: 60_000 })
 
 const VERSIONS_TOOL = join(process.cwd(), 'tools', 'artifact_versions.mjs')
 const VERSIONS_FILE = join('tools', 'artifact-versions.json')

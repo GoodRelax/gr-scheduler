@@ -4,13 +4,13 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import { scheduleViolations } from '../../entity/document-model/schedule/schedule'
 import type {
   PlanRefusal,
   Refusal,
   ReplacementRefusal,
 } from '../../use-case/apply-document-change/apply-document-change'
-import { confirmationOwedBy, settingsOf } from '../../use-case/edit-document/edit-document'
+import { confirmationOwedBy } from '../../use-case/edit-document/edit-document'
+import { hasNoWorkingWeekday } from '../../use-case/validate-imported-document/validate-imported-document'
 import type {
   FileFlowOwedAction,
   FileFlowQuestion,
@@ -22,7 +22,8 @@ import type { DocumentFileFaultReason } from '../../adapter/file-gateway/file-ga
 import type { RasterFaultReason } from '../../adapter/image-exporter/image-exporter'
 import type { InputAction, SpentEntranceSituation } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId } from '../../adapter/screen-renderer/screen-renderer'
-import type { StartupNoticeReason } from './frame-loop'
+import type { importDocument } from '../../use-case/import-document/import-document'
+import type { MergeCandidateLine, StartupNoticeReason } from './frame-loop'
 
 export const BROWSER_STORAGE_REFUSED_REASON: NoticeReason = 'RS-92'
 
@@ -161,15 +162,10 @@ export const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly<
   derivedParentCannotBePicked: 'RS-70',
 }
 
-const NO_WORKING_WEEKDAY_INVARIANT = 'IV-17'
-
 // Spec: FR-088, IV-17
 /** @purity pure */
 export function noWorkingWeekdayReason(document: Document): StartupNoticeReason | null {
-  const violated = scheduleViolations(document.scheduleData, settingsOf(document)).some(
-    (one) => one.row === NO_WORKING_WEEKDAY_INVARIANT,
-  )
-  return violated ? NO_WORKING_WEEKDAY_REASON : null
+  return hasNoWorkingWeekday(document) ? NO_WORKING_WEEKDAY_REASON : null
 }
 
 /** @purity pure */
@@ -198,5 +194,21 @@ export function discardQuestionOf(discarded: Document): FileFlowQuestion {
     manner: CONFIRMATION_MANNER,
     question: DISCARD_QUESTION,
     items: [{ name: discarded.scheduleData.project?.title ?? null, isShownOnAnotherTaskGroup: false }],
+  }
+}
+
+type MappingRefusal = Extract<Extract<ReturnType<typeof importDocument>, { readonly ok: false }>['refusal'], { readonly reason: 'mappingNotChosen' }>
+
+// Spec: IMPS-900
+/** @purity pure */
+export function mergeCandidateLineOf(candidate: MappingRefusal['candidates'][number]): MergeCandidateLine {
+  return {
+    currentUid: candidate.currentTaskUid,
+    incomingUid: candidate.incomingTaskUid,
+    currentName: candidate.currentTaskName,
+    incomingName: candidate.incomingTaskName,
+    ...(candidate.alsoMatchedByOrigin === undefined
+      ? {}
+      : { originMatchedName: candidate.alsoMatchedByOrigin.incomingTaskName }),
   }
 }

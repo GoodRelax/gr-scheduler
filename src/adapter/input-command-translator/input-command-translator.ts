@@ -110,14 +110,7 @@ import {
   taskGroupGrabFollow,
   taskGroupGrabWheel,
 } from './task-group-grab'
-import {
-  commandFromRowEntry,
-  commandFromRowExpanderCloseAll,
-  commandFromRowExpanderOpenAll,
-  commandFromRowExpanderOpenLevelZero,
-  everyTaskGroupDeleted,
-  taskGroupStoodUp,
-} from './task-group-tree-entrances'
+import { commandFromTaskGroupPanelEntry } from './task-group-tree-entrances'
 import { commandFromKey, isViewScaleKey } from './shortcut-keys'
 import { commandFromWheel } from './wheel-input'
 import {
@@ -1054,23 +1047,31 @@ function commandFromItemPress(release: PointerInput, press: PointerPress, contex
   return commandFromGrab(release, press, context)
 }
 
+// Spec: T-023a, MK-10, IMPS-1491, IMPS-1624
+/** @purity pure */
+function pointerDownAssignment(input: PointerInput, context: InputContext): TranslatedInput {
+  if (input.button === 'right') return UNASSIGNED
+  const press = context.pressed
+  if (press !== null && press.on !== null) return CONSUMED_ELSEWHERE
+  return isOnTaskGroupArea(context, input.x, input.y) ? CONSUMED_ELSEWHERE : UNASSIGNED
+}
+
+// Spec: T-023a, IN-1
+/** @purity pure */
+function pointerMoveAssignment(input: PointerInput, context: InputContext): TranslatedInput {
+  const panning = panFollow(input, context)
+  if (panning !== UNASSIGNED) return panning
+  const scrolling = scrollbarFollow(input, context)
+  if (scrolling !== UNASSIGNED) return scrolling
+  const palette = paletteFollow(input, context)
+  return palette === UNASSIGNED ? taskGroupGrabFollow(input, context) : palette
+}
+
 // Spec: T-023a, IN-1, IN-1a, MK-10, IMPS-1491, PTD-4a, DC-5, IMPS-1624
 /** @purity pure */
 function pointerAssignment(input: PointerInput, context: InputContext): TranslatedInput {
-  if (input.phase === 'down') {
-    if (input.button === 'right') return UNASSIGNED
-    const press = context.pressed
-    if (press !== null && press.on !== null) return CONSUMED_ELSEWHERE
-    return isOnTaskGroupArea(context, input.x, input.y) ? CONSUMED_ELSEWHERE : UNASSIGNED
-  }
-  if (input.phase === 'move') {
-    const panning = panFollow(input, context)
-    if (panning !== UNASSIGNED) return panning
-    const scrolling = scrollbarFollow(input, context)
-    if (scrolling !== UNASSIGNED) return scrolling
-    const palette = paletteFollow(input, context)
-    return palette === UNASSIGNED ? taskGroupGrabFollow(input, context) : palette
-  }
+  if (input.phase === 'down') return pointerDownAssignment(input, context)
+  if (input.phase === 'move') return pointerMoveAssignment(input, context)
   // Trap: consumed so the shell drops the press; one left standing makes AG-9 refuse later writes.
   if (input.phase === 'lost') return CONSUMED_ELSEWHERE
 
@@ -1202,6 +1203,8 @@ function commandFromEntry(
   if (element !== null) return commandFromVisibleElement(element, context)
   // Why: screenStateFromInput answers a guide cursor entry; no document command follows it.
   if (guideCursorModeOfEntry(entry) !== null) return CONSUMED_ELSEWHERE
+  const treeAnswer = commandFromTaskGroupPanelEntry(entry, on.taskGroupId, context)
+  if (treeAnswer !== null) return treeAnswer
 
   switch (entry) {
     case ENTRY.openDocument:
@@ -1235,16 +1238,6 @@ function commandFromEntry(
       return changed(statusLineWrites(context))
     case ENTRY.paletteGrabBand:
       return acted({ kind: 'moveCommandPalette', by: followingTravel(release, press) })
-    case ENTRY.taskGroupExpanderOpen:
-    case ENTRY.taskGroupExpanderClose:
-    case ENTRY.taskGroupExpanderCloseBelow:
-    case ENTRY.taskGroupExpanderOpenOneLevel:
-    case ENTRY.taskGroupAddChild:
-    case ENTRY.taskGroupPin:
-    case ENTRY.taskGroupDelete:
-      return commandFromRowEntry(entry, on.taskGroupId, context)
-    case ENTRY.taskGroupExpanderOpenAll:
-      return commandFromRowExpanderOpenAll(context)
     case ENTRY.alignStart:
     case ENTRY.alignFinish:
       // Trap: count chosen Tasks among drawn task groups (a fold hides one without changing Selection),
@@ -1253,14 +1246,6 @@ function commandFromEntry(
         return changed(alignWrites(context, entry === ENTRY.alignStart))
       }
       return nothingToDo('noTaskChosenToAlignWith')
-    case ENTRY.taskGroupExpanderCloseAll:
-      return commandFromRowExpanderCloseAll(context)
-    case ENTRY.taskGroupExpanderOpenLevelZero:
-      return commandFromRowExpanderOpenLevelZero(context)
-    case ENTRY.taskGroupAddTopTaskGroup:
-      return taskGroupStoodUp(context, null)
-    case ENTRY.taskGroupDeleteAll:
-      return everyTaskGroupDeleted(context)
     case ENTRY.documentSettingsProperties:
       return acted({ kind: 'toggleDocumentSettingsProperties' })
     case ENTRY.agentApi:

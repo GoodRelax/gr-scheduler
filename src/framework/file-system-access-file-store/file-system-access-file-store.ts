@@ -297,34 +297,44 @@ async function readFileOfHandle(handle: FileHandle): Promise<FileReading> {
   }
 }
 
-// Spec: PI-28, IF-3, FR-060
-// Why: a downloaded file keeps no handle; it is neither the save target nor the chooser's folder.
+interface DroppedFile {
+  readonly file: ReadableFile | null
+  readonly handle: Promise<DroppedHandle | null> | null
+  readonly ignoredFileCount: number
+}
+
+// Trap: without preventDefault the drop never arrives and the browser navigates away, losing edits.
 /** @purity non-pure */
-export function fileSystemAccessFileStore(
-  environment: FileSystemAccessEnvironment,
-): FileStore {
-  let openedHandle: FileHandle | null = null
-  // Why: apart from openedHandle: an overlay read moves the folder but never the save target.
-  let lastHandle: FileHandle | null = null
-  // Trap: a read only proposes its handle; adopting it on read let a merge save over the file it read (DFC-1224).
-  let handleReadToOpen: { readonly handle: FileHandle | null } | null = null
+function allowFileDrag(event: DropEvent): void {
+  const transfer = event.dataTransfer
+  if (transfer === null || !transfer.types.includes('Files')) return
+  event.preventDefault()
+}
 
-  let droppedFile: {
-    readonly file: ReadableFile | null
-    readonly handle: Promise<DroppedHandle | null> | null
-    readonly ignoredFileCount: number
-  } | null = null
+/** @purity non-pure */
+async function readFileOfDrop(drop: DroppedFile, proposeHandle: (handle: FileHandle | null) => void): Promise<FileReading> {
+  const dropped = drop.handle === null ? null : await drop.handle
+  const handle = dropped !== null && dropped.kind === 'file' ? dropped : null
 
-  // Trap: two concurrent reads would both set handleReadToOpen, and the loser could land last.
-  let isBusy = false
-
-  // Trap: without preventDefault the drop never arrives and the browser navigates away, losing edits.
-  /** @purity non-pure */
-  function allowFileDrag(event: DropEvent): void {
-    const transfer = event.dataTransfer
-    if (transfer === null || !transfer.types.includes('Files')) return
-    event.preventDefault()
+  try {
+    const file = drop.file ?? (handle === null ? null : await handle.getFile())
+    if (file === null) {
+      return { ok: false, fault: fault('unavailable', 'the drop carried no readable file') }
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    // Trap: propose the handle even when the drop brought none, or one file's document saves over another.
+    proposeHandle(handle)
+    const opened = { bytes, fileName: file.name }
+    if (drop.ignoredFileCount === 0) return { ok: true, file: opened }
+    return { ok: true, file: opened, ignoredFileCount: drop.ignoredFileCount }
+  } catch (thrown) {
+    return { ok: false, fault: fault('unavailable', whyOf(thrown)) }
   }
+}
+
+/** @purity non-pure */
+function watchFileDrops(dropSurface: DropSurface, proposeHandle: (handle: FileHandle | null) => void) {
+  let droppedFile: DroppedFile | null = null
 
   /** @purity non-pure */
   function takeDroppedFile(event: DropEvent): void {
@@ -345,8 +355,38 @@ export function fileSystemAccessFileStore(
   }
 
   // Trap: never remove these listeners; a store that stopped listening lets the next drop navigate away.
-  environment.dropSurface.addEventListener('dragover', allowFileDrag, { capture: true })
-  environment.dropSurface.addEventListener('drop', takeDroppedFile, { capture: true })
+  dropSurface.addEventListener('dragover', allowFileDrag, { capture: true })
+  dropSurface.addEventListener('drop', takeDroppedFile, { capture: true })
+
+  /** @purity non-pure */
+  function readDroppedFile(): Promise<FileReading> {
+    const drop = droppedFile
+    droppedFile = null
+    if (drop === null) {
+      return Promise.resolve({ ok: false, fault: fault('canceled', 'nothing was dropped') })
+    }
+    return readFileOfDrop(drop, proposeHandle)
+  }
+
+  return { readDroppedFile }
+}
+
+// Spec: PI-28, IF-3, FR-060
+// Why: a downloaded file keeps no handle; it is neither the save target nor the chooser's folder.
+/** @purity non-pure */
+export function fileSystemAccessFileStore(
+  environment: FileSystemAccessEnvironment,
+): FileStore {
+  let openedHandle: FileHandle | null = null
+  // Why: apart from openedHandle: an overlay read moves the folder but never the save target.
+  let lastHandle: FileHandle | null = null
+  // Trap: a read only proposes its handle; adopting it on read let a merge save over the file it read (DFC-1224).
+  let handleReadToOpen: { readonly handle: FileHandle | null } | null = null
+
+  // Trap: two concurrent reads would both set handleReadToOpen, and the loser could land last.
+  let isBusy = false
+
+  const fileDrop = watchFileDrops(environment.dropSurface, proposeHandle)
 
   /** @purity non-pure */
   function proposeHandle(handle: FileHandle | null): void {
@@ -370,33 +410,6 @@ export function fileSystemAccessFileStore(
     const reading = await readFileOfHandle(handle)
     if (reading.ok) noteHandleUsed(handle)
     return reading
-  }
-
-  /** @purity non-pure */
-  async function readDroppedFile(): Promise<FileReading> {
-    const drop = droppedFile
-    droppedFile = null
-    if (drop === null) {
-      return { ok: false, fault: fault('canceled', 'nothing was dropped') }
-    }
-
-    const dropped = drop.handle === null ? null : await drop.handle
-    const handle = dropped !== null && dropped.kind === 'file' ? dropped : null
-
-    try {
-      const file = drop.file ?? (handle === null ? null : await handle.getFile())
-      if (file === null) {
-        return { ok: false, fault: fault('unavailable', 'the drop carried no readable file') }
-      }
-      const bytes = new Uint8Array(await file.arrayBuffer())
-      // Trap: propose the handle even when the drop brought none, or one file's document saves over another.
-      proposeHandle(handle)
-      const opened = { bytes, fileName: file.name }
-      if (drop.ignoredFileCount === 0) return { ok: true, file: opened }
-      return { ok: true, file: opened, ignoredFileCount: drop.ignoredFileCount }
-    } catch (thrown) {
-      return { ok: false, fault: fault('unavailable', whyOf(thrown)) }
-    }
   }
 
   /** @purity non-pure */
@@ -436,7 +449,7 @@ export function fileSystemAccessFileStore(
         // Why: OP-9 / OP-15 read a second file for the overlay; it is never a candidate to adopt, so the opened file stays the FR-060 save target.
         if (route === 'baseline') return await readChosenFile(environment.openFilePicker, place, noteHandleUsed)
         if (route === 'reopen') return await readOpenedFileAgain()
-        return await readDroppedFile()
+        return await fileDrop.readDroppedFile()
       } finally {
         isBusy = false
       }
