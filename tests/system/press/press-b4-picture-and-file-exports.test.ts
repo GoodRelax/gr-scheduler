@@ -75,11 +75,50 @@ async function openApp(page: Page): Promise<void> {
   await settle(page)
 }
 
+// Spec: T-337, UZ-6, UZ-13, GR-25, S-426
+// Why: an open window (UZ-6) lies above the Save As Dialog (UZ-13) and its edge band (GR-25) reaches S-426 outside it,
+// so the format button is pressed at a point that is visible and outside that band, not at its centre.
+async function pressFormatVisibly(page: Page, format: string, windowSelector: string): Promise<void> {
+  const button = '[data-role="Save As Dialog"] [data-format="' + format + '"]'
+  await page.locator(button).waitFor({ state: 'visible' })
+  const band = settingNumber('S-426', 2)
+  expect(band, 'premise: tbl-settings.md gives S-426 as a number').toBeGreaterThan(0)
+  const point = await page.evaluate(
+    ({ button, windowSelector, band }) => {
+      const b = document.querySelector(button)!.getBoundingClientRect()
+      const w = document.querySelector(windowSelector)?.getBoundingClientRect()
+      if (w === undefined) return { x: b.left + b.width / 2, y: b.top + b.height / 2, found: true }
+      const out = { left: w.left - band, right: w.right + band, top: w.top - band, bottom: w.bottom + band }
+      let best: { x: number; y: number; score: number } | undefined
+      for (let x = Math.ceil(b.left) + 1; x <= Math.floor(b.right) - 1; x += 1) {
+        for (let y = Math.ceil(b.top) + 1; y <= Math.floor(b.bottom) - 1; y += 1) {
+          const outside = x < out.left || x > out.right || y < out.top || y > out.bottom
+          if (!outside) continue
+          const fromEdge = Math.min(x - b.left, b.right - x, y - b.top, b.bottom - y)
+          const fromBand = Math.max(out.left - x, x - out.right, out.top - y, y - out.bottom)
+          const score = Math.min(fromEdge, fromBand)
+          if (best === undefined || score > best.score) best = { x, y, score }
+        }
+      }
+      return best === undefined ? { x: 0, y: 0, found: false } : { x: best.x, y: best.y, found: true }
+    },
+    { button, windowSelector, band },
+  )
+  expect(point.found, 'T-337: some part of ' + format + ' is visible outside the open window and its GR-25 edge band').toBe(true)
+  const hit = await page.evaluate(({ button, x, y }) => {
+    const target = document.elementFromPoint(x, y)
+    return target !== null && document.querySelector(button)!.contains(target)
+  }, { button, x: point.x, y: point.y })
+  expect(hit, 'premise: the point (' + point.x + ', ' + point.y + ') shows the ' + format + ' button').toBe(true)
+  await page.mouse.click(point.x, point.y)
+}
+
 // Spec: IC-2, FR-096, T-024
-async function writeOut(page: Page, format: string): Promise<Saved> {
+async function writeOut(page: Page, format: string, besideWindow?: string): Promise<Saved> {
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
-  await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
+  if (besideWindow === undefined) await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
+  else await pressFormatVisibly(page, format, besideWindow)
   await expect.poll(async () => (await savedFiles(page)).length, { message: 'the ' + format + ' file is written', timeout: 30_000 }).toBe(before + 1)
   await settle(page)
   await dismissNotice(page, 'RS-77')
@@ -455,6 +494,30 @@ test.describe('B4 -- pictures and the chooser on the startup document', () => {
     expect(tagsWithFigure(filtered, /^task-group-.+-band$/).length, 'IX-11: the picture is filtered as the screen').toBeLessThan(tagsWithFigure(unfiltered, /^task-group-.+-band$/).length)
     const copied = await rasterOf(page, clip[0]!.b64!, 'image/png')
     expect([copied.width, copied.height], 'the clipboard picture is the PNG picture').toEqual([png.width, png.height])
+  })
+
+  // Spec: T-337, UZ-6, UZ-13, GR-25, S-426, IO-3, IO-4
+  test('DFC-3932: with the Search Window open and not minimized, Save As still writes SVG and PNG when the format button is pressed where it shows', async () => {
+    test.setTimeout(180_000)
+    // Why: the window above the dialog hides part of it (UZ-6) and its edge band covers the button centre (GR-25); a visible point outside the band still writes.
+    const panel = '[data-role="Search Window"]'
+    // Trap: the row before leaves the window minimized (WB-2), which Esc does not close (SV-14); IC-52 closes it so Ctrl+F opens it in WB-1.
+    if (await page.locator(panel).isVisible()) {
+      await page.locator(panel + ' [data-icon="IC-52"]').first().click()
+      await settle(page)
+    }
+    await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
+    await page.keyboard.press('Control+f')
+    await settle(page)
+    await expect(page.locator(panel + ' tbody tr').first(), 'premise: the Search Window is open with its body (not minimized, WB-1)').toBeVisible()
+    const svg = (await writeOut(page, 'IO-3', panel)).text
+    const png = (await writeOut(page, 'IO-4', panel)).b64
+    expect(svg, 'IO-3: the written file is an SVG').toContain('<svg')
+    expect(png.startsWith('iVBORw0KGgo'), 'IO-4: the written file starts with the PNG signature').toBe(true)
+    await expect(page.locator(panel + ' tbody tr').first(), 'premise: the Search Window stayed open while writing').toBeVisible()
+    await page.keyboard.press('Escape')
+    await settle(page)
+    await expect(page.locator(panel), 'SV-14: Esc closes the Search Window, leaving no window behind').toBeHidden()
   })
 })
 
