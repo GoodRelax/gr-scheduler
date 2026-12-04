@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 163 | 895 | 4 | 2 | 0 | 1 |
-| `unit` | TS-6 | - | 252 | 4705 | 1 | 1 | 2 | 2 |
+| `unit` | TS-6 | - | 253 | 4715 | 1 | 1 | 2 | 2 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 983 | 12582 | 15 | 3 | 14 | 7 |
+| **all** | | | 984 | 12592 | 15 | 3 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -79,12 +79,12 @@ named either way: 10 of 15.
 | `tests/system/t-621-zoom-to-fit-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3845 |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (252) -- listing only
+## 6. The unit files kept for now (253) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 43 of 252.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 43 of 253.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -257,6 +257,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/property-date-field-delete-empties-the-date.test.ts` | blankTaskStyle (pure), commandFromFieldCommit (pure), domScreenSurface (non-pure), editTask (pure), emptySelection (pure), geometryFromLayout (pure), layoutFromSchedule (pure), regionsFromScreen (pure) | - | FR-044, T-016, T-103 |
 | `tests/unit/rvf-42-three-rules-on-their-owners.test.ts` | chosenResourcePruningOf (pure), hasNoWorkingWeekday (pure), savedDocumentAfter (pure) | yes | FR-054, FR-081, FR-088, FR-100, T-290 |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | dayFromSerial (pure), serial (pure), serialOf (pure), serialOfDay (pure), utcWeekdayIndexOfSerial (pure) | yes | FR-017, FR-054 |
+| `tests/unit/sf-11-the-session-entry-runs-one-event-to-completion.test.ts` | sessionQueueOf (non-pure) | - | 4 rows |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-004, FR-018, FR-029, FR-032, FR-085, T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 |
 | `tests/unit/t-020a-plan-actual-guides.test.ts` | - | - | FR-084, T-020a |
 | `tests/unit/t-023-wheel-goes-to-the-browser.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-016, FR-027, FR-032, FR-051, T-023, T-036, T-109, T-262, T-336 |
@@ -1224,6 +1225,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/property-date-field-delete-empties-the-date.test.ts` | 10 | FR-044 | - | T-016, T-103 | EX-12, PR-4, PR-6, PR-7, PR-10 | - | - | - | - |
 | `tests/unit/rvf-42-three-rules-on-their-owners.test.ts` | 15 | FR-054, FR-081, FR-088, FR-100 | - | T-290 | CP-32, IV-17, PI-32 | - | - | - | - |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | 4 | FR-017, FR-054 | - | - | - | - | - | - | - |
+| `tests/unit/sf-11-the-session-entry-runs-one-event-to-completion.test.ts` | 10 | - | - | - | SF-11, UF-48, UF-123, UF-223 | - | - | - | - |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | 53 | FR-004, FR-018, FR-029, FR-032, FR-085 | - | T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 | AT-153, HF-1, HF-2, HF-3, HF-10, HF-11, HF-12, HF-13, HF-14, HF-16, HF-17, HF-18, HF-20, HR-1, HR-1a, HR-2, HR-3, HR-4, HR-5, HR-6, HR-7, IC-82, IC-106, IN-1, OP-10, RS-28, RS-31, RS-32, TD-1, TD-2 | - | - | - | - |
 | `tests/unit/t-020a-plan-actual-guides.test.ts` | 6 | FR-084 | - | T-020a | GD-1, GD-2, GD-3, GD-4, GD-5, GD-7, S-103, S-104, S-105 | - | - | - | - |
 | `tests/unit/t-023-wheel-goes-to-the-browser.test.ts` | 17 | FR-016, FR-027, FR-032, FR-051 | - | T-023, T-036, T-109, T-262, T-336 | BT-4, HN-1, IN-4, IN-4a, LY-5, MK-1, MK-2, MK-3, MK-4, MK-5, MK-9, MK-10, PTD-1, PTD-5, S-99g, SK-3, SK-8, SK-11, SK-13, U-55, UF-48, WB-2, ZE-2, ZE-3 | - | - | - | - |
