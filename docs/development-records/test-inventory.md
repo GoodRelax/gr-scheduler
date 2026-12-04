@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 541 | 6839 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 163 | 895 | 4 | 2 | 0 | 1 |
+| `system` | TS-3 | - | 172 | 1009 | 4 | 2 | 0 | 1 |
 | `unit` | TS-6 | - | 252 | 4705 | 1 | 1 | 2 | 2 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 983 | 12562 | 15 | 3 | 14 | 7 |
+| **all** | | | 992 | 12676 | 15 | 3 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -37,7 +37,7 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 
 | prefix | nodes | named by a test | named by none |
 | --- | --: | --: | --- |
-| FR | 157 | 142 | FR-040, FR-301, FR-321, FR-322, FR-324, FR-341, FR-342, FR-344, FR-360, FR-362, FR-363, FR-364, FR-367, FR-370, FR-381 |
+| FR | 157 | 145 | FR-040, FR-301, FR-321, FR-322, FR-324, FR-342, FR-344, FR-362, FR-363, FR-364, FR-370, FR-381 |
 | NFR | 13 | 11 | NFR-008, NFR-012 |
 | UC | 24 | 19 | UC-019, UC-020, UC-021, UC-023, UC-024 |
 | SWS | 8 | 8 | - |
@@ -988,6 +988,15 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/nfr-004-file-scheme-sweep.sws.test.ts` | 3 | FR-013, FR-016, FR-018, FR-029, FR-033, FR-034, FR-038, FR-039, FR-044, FR-052, FR-053, FR-060, FR-065, FR-068, FR-071, FR-085, FR-095, FR-134, FR-155, FR-158, NFR-004, NFR-005 | - | T-003, T-023a, T-023d, T-024, T-028, T-036, T-051, T-103, T-109, T-202, T-206, T-212, T-234, T-237, T-252, T-260, T-270, T-308, T-337, T-348 | AR-4, AR-5, AR-7, AS-1, CN-1, CN-8, DS-4, EN-1, EZ-6, GA-1, GA-2, GA-9, GA-19, GR-14, GR-16, GR-19, GR-20, GR-21, GR-22, GR-23, GR-24, GR-25, GR-26, GR-27, GR-28, HF-6, IC-7, IC-14, IC-15, IC-17, IC-20, IC-21, IC-27, IC-34, IC-45, IC-50, IC-115, IC-142, IN-4, IO-5, IO-6, IO-8, IO-9, IO-10, LM-14, MK-4, MK-6, MK-8, MK-10, MK-11, MK-12, MK-13, MK-16, MK-17, NT-7, NT-8, PTD-1, PTD-3, PTD-4, PTD-4a, PTD-5, RS-59, RT-4a, RW-7, RW-20, S-1, S-171, S-234, S-439, S-576, SE-1, SE-2, SE-4, SG-4, SK-1, SK-4, SK-11, SK-14, SK-15, SK-16, SK-16a, SK-16c, SK-18, SK-19, SK-22, SK-23, SL-1, SL-2, SL-3, SL-4, SL-8, SQ-10, SV-10, SV-11, SV-18, TL-2, TL-3, U-55, UZ-5, UZ-10, W-4, ZO-6 | - | - | - | - |
 | `tests/system/open-defect-pins.test.ts` | 10 | FR-001, FR-019, FR-029, FR-043, FR-091 | - | T-023b, T-025, T-240 | DM-3, DS-1, DS-4, DS-8, GA-1, GA-5, GA-6, PM-1a, PTD-3, PTD-4, PTD-5, S-4, S-5, S-22, S-75, S-76, S-99g, S-129, S-180, S-208, S-247 | - | - | - | - |
 | `tests/system/pinned-band-and-the-empty-document.test.ts` | 6 | FR-006, FR-085, NFR-004 | - | T-025, T-028, T-051, T-058, T-103, T-109, T-328 | CN-1, HF-1, HF-10, HF-12, HF-14, HF-17, IN-4, IN-5a, U-60 | - | - | - | - |
+| `tests/system/press/press-b1-open-and-read.test.ts` | 26 | FR-012, FR-023, FR-024, FR-027, FR-038, FR-054, FR-056, FR-057, FR-060, FR-067, FR-068, FR-073, FR-076, FR-087, FR-088, FR-096, FR-101, FR-341 | - | T-024, T-058, T-214, T-220, T-233, T-342 | AT-1, AT-82, AT-157, BT-1, DR-4, EX-3, EX-4, EX-6, EX-9, FX-1, HS-6, IC-1, IC-2, IC-20, IO-7, IV-14, IX-3, MG-3, NT-1, NT-5, NT-8, OP-1, OP-3, OP-4, OP-5, OP-6, OP-12, RS-11, RS-15, RS-25, RS-50, RS-63, RS-67, RS-77, RS-81, S-518, S-519, SK-11, SK-25, SX-2, U-58, U-61, WC-4, WC-5 | - | - | - | - |
+| `tests/system/press/press-b1-time-zone.test.ts` | 2 | FR-156 | - | T-376 | AT-157, IC-1, IC-98, OP-3, OP-4 | - | - | - | - |
+| `tests/system/press/press-b2-file-status-and-save-target.test.ts` | 12 | FR-060, FR-095, FR-096, FR-100, FR-101, UC-011 | - | T-341, T-342 | AM-4, AT-140, BK-1, BK-2, FN-5, HS-1, HS-2, HS-3, HS-4, HS-5, HS-6, HS-11, HS-12, IC-1, IC-2, IC-71, IC-72, IC-73, IC-98, OP-3, OP-4, OP-9, OP-13, QN-5, SK-11, SX-1 | - | - | - | - |
+| `tests/system/press/press-b2-surfaces-merge-and-views.test.ts` | 8 | FR-035, FR-036, FR-056, FR-073, FR-096, FR-100, FR-151, FR-360 | - | T-024, T-206, T-212, T-236, T-255, T-372 | AT-3, EN-8, EZ-2, GR-24, HS-3, IC-1, IC-2, IC-52, IC-62, IC-71, IC-72, IC-73, IC-95, IC-117, IC-143, IN-4, MG-7, MG-11, MG-14, NT-8, OP-3, OP-6, OP-16, OP-18, RS-48, RS-71, RS-72, RS-73, S-124, S-517, S-543, SK-11, TV-6, TV-8, TV-9, TV-12, U-54, U-56, U-61, U-62, U-67, UN-20, UZ-6, WB-2, WB-8, WB-10 | - | - | - | - |
+| `tests/system/press/press-b3-mspdi-and-grs-json-exports.test.ts` | 8 | FR-011, FR-018, FR-021, FR-033, FR-054, FR-095, FR-096 | - | T-024, T-033, T-058, T-059, T-108, T-228, T-350 | AG-2, AM-3, AT-154, AT-155, CM-6, CM-28, DV-4, DV-5, DV-6, DV-7, DV-8, DV-12, EX-2, EX-6, EX-8, EX-11, EX-12, EX-15, EX-16, IC-2, IC-71, IO-1, IO-2, IV-23, NR-1, NR-2, NR-3, NR-4, NR-5, NR-6, NR-7, OP-3, OP-6, S-119, S-120, S-128, S-580, SK-4, SK-5, SK-25, WT-1, WT-2, WT-5 | - | - | - | - |
+| `tests/system/press/press-b4-picture-and-file-exports.test.ts` | 17 | FR-017, FR-027, FR-067, FR-069, FR-080, FR-085, FR-096, FR-155 | - | T-024, T-076, T-201, T-204, T-206, T-236, T-241, T-341, T-352 | AT-140, AT-171, CM-111, EP-1, EP-3, EP-24, FN-1, FN-2, FN-3, FN-4, FN-5, FX-2, FX-8, HS-1, HS-11, HS-12, IC-2, IC-3, IC-169, IO-3, IO-4, IO-6, IO-7, IO-9, IX-1, IX-4, IX-5, IX-10, IX-11, IX-12, IX-13, IX-14, IX-15, IX-16, MC-6, RS-43, RW-15, RW-20, S-33, S-36, S-38, S-81, S-85, S-146, S-217, S-225, S-235, S-583, SK-11, SK-12, U-67 | - | - | - | - |
+| `tests/system/press/press-b5-agent-api-in-page.test.ts` | 21 | FR-004, FR-022, FR-023, FR-024, FR-028, FR-055, FR-057, FR-063, FR-065, FR-068, FR-073, FR-087, FR-100, FR-101, FR-367 | - | T-107, T-214, T-331, T-347, T-371 | AG-2, AG-3, AG-5, AG-9a, AG-12, AM-3, AM-7, AM-8, AM-15, AM-25, AM-26, AM-27, AM-28, AT-47, AT-140, AV-3, AV-7, AV-8, AV-15, AV-16, AV-17, AV-18, AV-19, AV-20, CM-39, CM-112, CV-1, CV-2, DR-4, ET-11, HM-3a, HS-2, HS-11, IC-10, IC-20, IC-115, IO-7, IO-10, IV-14, LM-11, OP-3, OP-16, RS-25, S-119, S-120, S-125, S-128, S-635, TV-8, U-56, U-61, WS-5, WT-6, WT-7, WT-10 | - | - | - | - |
+| `tests/system/press/press-b5-relay.test.ts` | 13 | FR-009, FR-022, FR-031, FR-150 | - | T-107, T-108 | AG-10, AG-12, AM-1, AM-3, AM-7, AM-8, AM-9, AM-10, AM-19, AM-25, AM-27, AM-30, AM-31, AV-15, CM-36, CM-39, IV-24, OP-3, OP-16, RD-1, RD-2, RS-90, S-580, SQ-5 | - | - | - | - |
+| `tests/system/press/press-b6-drop-clipboard-and-keys.test.ts` | 7 | FR-023, FR-025, FR-071, FR-087, FR-102 | - | T-036 | CHN-1, EZ-2, IC-1, IC-3, IC-71, IC-76, IO-2, IO-6, IO-7, IR-3, IV-4, IX-4, NT-5, NT-8, OP-2, OP-4, OP-11, OP-17, OP-19, QN-5, RS-14, RS-42, RS-68, SK-4, SK-5, SK-9, SK-10, SK-11, U-32, U-68 | - | - | - | - |
 | `tests/system/rows-fixed-with-nothing-holding-them.test.ts` | 12 | FR-006, FR-019, FR-051, FR-085, FR-100 | - | T-016, T-023b, T-025, T-031, T-058, T-109, T-206, T-338 | AR-5, AT-53, IR-1, MH-2, MK-13, PR-21, S-205, SC-4, UN-14, UN-16 | - | - | - | - |
 | `tests/system/single-html-policy.sws.test.ts` | 4 | SWS-8 | - | T-232 | PO-1, PO-2, PO-3, PO-5, PO-6 | - | - | - | - |
 | `tests/system/step-safety-valve-and-its-telling.test.ts` | 7 | UC-001 | - | T-025, T-103, T-201, T-205 | IO-6, NT-3, NT-3a, NT-8, RS-24, ST-7 | - | - | - | - |
