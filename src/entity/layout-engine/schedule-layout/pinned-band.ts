@@ -79,6 +79,12 @@ export function pinnedBandOf(
   }
 }
 
+// Spec: LF-14, SJ-8
+/** @purity pure */
+export function pinnedBandFieldsOf(band: PinnedBand): Pick<ScheduleLayout, 'pinnedBandHeight' | 'scrollAreaY' | 'droppedPinnedTaskGroupIds'> {
+  return { pinnedBandHeight: band.height, scrollAreaY: band.scrollAreaY, droppedPinnedTaskGroupIds: band.droppedPinnedIds }
+}
+
 // Spec: FR-098, IMPS-780, IMPS-784
 /** @purity pure */
 export function liftedTaskGroups(
@@ -117,9 +123,10 @@ export function shiftedPlacements(
 }
 
 // Spec: SJ-8
-// Why: a task group the last picture did not draw has no drawn height yet; any room below the pins is taken as enough.
+// Why: a pin left out of the band (FR-098) is never shown; another undrawn task group takes any room below the pins as enough.
 /** @purity pure */
 export function hasRoomBelowPinsIn(layout: ScheduleLayout, taskGroupArea: ScreenRect, taskGroupId: string | null): boolean {
+  if (taskGroupId !== null && layout.droppedPinnedTaskGroupIds?.has(taskGroupId) === true) return false
   const room = taskGroupArea.height - (layout.pinnedBandHeight ?? 0)
   const drawn = taskGroupId === null ? undefined : layout.taskGroups.find((taskGroup) => taskGroup.taskGroupId === taskGroupId)
   return drawn === undefined ? room > 0 : room >= drawn.height
