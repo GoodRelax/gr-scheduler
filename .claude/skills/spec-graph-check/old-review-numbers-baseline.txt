@@ -513,8 +513,8 @@ change-request/CR-837-one-table-reads-every-combination-of-the-actual-columns-wi
 change-request/CR-838-the-relay-keeps-one-draft-of-unsaved-edits-and-a-reopened-relay-page-offers-it.md	7
 change-request/CR-850-the-status-line-the-cursors-and-the-grabs-snap-to-fifteen-minutes.md	3
 docs/development-records/changelog.md	18
-docs/development-records/defects.md	42
-docs/development-records/fixed-defects.md	21
+docs/development-records/defects.md	34
+docs/development-records/fixed-defects.md	29
 docs/development-records/handoff.md	1
 docs/development-records/pending-decisions.md	2
 docs/development-records/rulings.md	17

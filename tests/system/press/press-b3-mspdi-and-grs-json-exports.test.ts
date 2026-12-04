@@ -192,9 +192,9 @@ test.describe('B3 -- MSPDI and GRS JSON exports on the shipped build', () => {
       const json = JSON.parse(text) as GrsDocument & Record<string, unknown>
       const ok = validate(json)
       expect(ok ? [] : (validate.errors ?? []).slice(0, 5).map((e) => e.instancePath + ' ' + e.message), where + ': the export follows the document schema of table T-058').toEqual([])
-      expect(text.includes('"stackOrder"'), where + ': AT-62 stackOrder is gone from the shape').toBe(false)
+      expect(text.includes('"stackOrder"'), where + ': stackOrder is gone from the shape').toBe(false)
       const project = json.scheduleData.project as Record<string, unknown>
-      expect('lastSaved' in project, where + ': AT-11 Project.lastSaved is gone (DV-12, made only at an MSPDI write)').toBe(false)
+      expect('lastSaved' in project, where + ': Project.lastSaved is gone (DV-12, made only at an MSPDI write)').toBe(false)
       const startTime = String(project['defaultStartTime'] ?? '08:00:00')
       const finishTime = String(project['defaultFinishTime'] ?? '17:00:00')
       const wrong: string[] = []

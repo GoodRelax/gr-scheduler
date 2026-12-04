@@ -107,7 +107,7 @@ test.describe('B5 in-page Agent API on the template document', () => {
     expect(outcome.isAccepted).toBe(true)
   })
 
-  // Spec: CM-71, IC-10, FR-055
+  // Spec: CM-102, IC-10, FR-055
   test('DFC-3333: zoomToFit sent alone places the same zoom and position as the Zoom to Fit button IC-10', async () => {
     await press(page, 'IC-13')
     await press(page, 'IC-13')
@@ -139,7 +139,7 @@ test.describe('B5 in-page Agent API on the template document', () => {
     expect((await readDoc(page)).scheduleData.tasks.find((t: any) => t.uid === 2)?.name).toBe(nameBefore)
   })
 
-  // Spec: CM-3, IV-14, T-214, S-119, S-120
+  // Spec: CM-104, IV-14, T-214, S-119, S-120
   test('DFC-3488: a status date outside the accepted range of table T-214 is refused and does not enter the document', async () => {
     const before = (await readDoc(page)).scheduleData.project.statusDate
     for (const outside of ['2300-03-03T17:00:00', '0075-03-03T17:00:00']) {
