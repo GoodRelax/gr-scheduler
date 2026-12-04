@@ -14,6 +14,8 @@ import {
   type FileOperationState,
   type NoticeReason,
   type ScreenSession,
+  type ScreenValues,
+  type ScreenValuesEvent,
   type StandingNotice,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { KEY } from '../../adapter/input-command-translator/input-command-translator'
@@ -28,6 +30,12 @@ export const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49']
 export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
 
 export const SEARCH_PANEL_SURFACE = 'Search Window'
+
+// Why: a hold made before the frame loop's hands reads the screen machines and moves them through this link (T-280).
+export interface ScreenLink {
+  readonly read: () => ScreenValues
+  readonly send: (event: ScreenValuesEvent) => void
+}
 
 // Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
 export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab'])

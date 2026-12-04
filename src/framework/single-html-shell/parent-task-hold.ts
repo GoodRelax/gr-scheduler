@@ -12,9 +12,12 @@ import { taskUidsIn, type Selection } from '../../entity/document-model/selectio
 import type { ParentTaskFamilies } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { KEY, type HumanInput } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenViewReadings } from '../../adapter/screen-renderer/screen-renderer'
-import { armedOf, type ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
+import { armedOf, type ScreenSession, type ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { ScreenLink } from './screen-session-queries'
 
 const PARENT_TASK_LINKS_ENTRY: IconId = 'IC-141'
+
+const PARENT_TASK_LINKS_TOGGLED: ScreenValuesEvent = { type: 'parentTaskLinksToggled' }
 
 // Why: the dictionary part of the arrows' choice; either wording of the first choice keeps the tasks.
 const PARENT_TASK_LINKS_ANSWER = 'links'
@@ -100,28 +103,26 @@ function isParentTaskArmed(session: ScreenSession): boolean {
   return armedOf(session.screen.currentArmModeState)?.kind === 'parentTaskArmed'
 }
 
-// Spec: FR-135, S-484, AR-7, IMPS-1406
+// Spec: FR-135, S-484, AR-7, IMPS-1406, T-280
+// Why: S-484 is parentTaskLinksDisplayStateMachine's alone; the view keeps only the drawn families.
 /** @purity non-pure */
-function parentTaskViewOf() {
-  let isShown = false
+function parentTaskViewOf(screen: ScreenLink) {
   let held: HeldResolutions | null = null
   let families: ParentTaskFamilies | null = null
   let anchorUids: readonly number[] = []
+  const isShown = /** @purity semi-pure-mutable */ (): boolean => screen.read().currentParentTaskLinksDisplayState.kind === 'shown'
   return {
     /** @purity non-pure */
     toggleIfLinksEntry(entry: IconId): boolean {
       if (entry !== PARENT_TASK_LINKS_ENTRY) return false
-      isShown = !isShown
+      screen.send(PARENT_TASK_LINKS_TOGGLED)
       return true
     },
-    /** @purity semi-pure-mutable */
-    isShown(): boolean {
-      return isShown
-    },
+    isShown,
     /** @purity non-pure */
     familiesFor(schedule: ScheduleData, session: ScreenSession, pointed: PointedHolder | null,
                 under: PointedItem | null): ParentTaskFamilies | null {
-      if (!isShown && !isParentTaskArmed(session)) {
+      if (!isShown() && !isParentTaskArmed(session)) {
         families = null
         anchorUids = []
         return null
@@ -171,8 +172,8 @@ function parentTaskChooserOf() {
 
 // Spec: FR-135, S-484, QN-12
 /** @purity non-pure */
-export function parentTaskHoldOf() {
-  const view = parentTaskViewOf()
+export function parentTaskHoldOf(screen: ScreenLink) {
+  const view = parentTaskViewOf(screen)
   const chooser = parentTaskChooserOf()
   return {
     ...view,

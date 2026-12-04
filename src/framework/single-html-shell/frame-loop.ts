@@ -110,6 +110,7 @@ import {
   isQuestionAskedIn,
   panelShowingIn,
   selectedObjectsIn,
+  type ScreenLink,
 } from './screen-session-queries'
 import { heldWindowsOf } from './tool-windows-hold'
 import { landingAgentHolder, owedJumpHolder } from './search-hit-jump'
@@ -451,6 +452,13 @@ function fileDragEventIn(session: ScreenSession, isOver: boolean): SessionEvent 
   return { type: 'fileDragEntered', isOpenAccepted: session.fileFlow.currentFileOperationState.kind === 'idle' && !isQuestionAskedIn(session) }
 }
 
+// Spec: T-280, S-445, S-451, S-484, S-545, S-639
+// Why: the holds that read the display machines of the screen region and move them through the link.
+/** @purity non-pure */
+function screenHoldsOf(screenLink: ScreenLink, shownTasks: () => ShownTasksHold) {
+  return { windows: heldWindowsOf(shownTasks, screenLink), delayDiagnostics: delayDiagnosticsHoldOf(screenLink), parentTasks: parentTaskHoldOf(screenLink) }
+}
+
 // Spec: IMPS-867, IMPS-868, IMPS-1817
 /** @purity non-pure */
 export function frameLoop(
@@ -480,10 +488,10 @@ export function frameLoop(
   const pointerPress = pointerPressHoldOf()
   const followPanelFace = panelFaceChangeWidthResetHoldOf()
   const palettePlace = commandPalettePlaceOf()
-  const windows = heldWindowsOf(() => shownTasks)
+  // Why: sent outside an input, a hold's event takes the last frame run.
+  const screenLink: ScreenLink = { read: () => session.screen, send: (event) => sendToSession(event, frameValues.read()) }
+  const { windows, delayDiagnostics, parentTasks } = screenHoldsOf(screenLink, () => shownTasks)
   const owedOnNextFrame = owedOnNextFrameHoldOf()
-  const delayDiagnostics = delayDiagnosticsHoldOf()
-  const parentTasks = parentTaskHoldOf()
   let agentApiEnablingWatch: ((isEnabled: boolean) => void) | null = null
   const tellNewCapStop = toldStackSafetyCapStopHoldOf()
   const underPointer = underPointerHoldOf()

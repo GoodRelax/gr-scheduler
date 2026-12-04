@@ -1,4 +1,4 @@
-// File: SingleHtmlShell frame loop: holds the delay diagnostics result (FR-130, S-445), diagnosed once per held document, and shows or hides it on the entries: drops a task whose marker was operated, points at the window's row (RW-19) and leaves out the fix proposals issued after the run (RW-16, FR-155).
+// File: SingleHtmlShell frame loop: holds the delay diagnostics result (FR-130), diagnosed once per held document, and shows or hides it (S-445, its machine of T-280) on the entries: drops a task whose marker was operated, points at the window's row (RW-19) and leaves out the fix proposals issued after the run (RW-16, FR-155).
 // @unit      UF-233  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -12,7 +12,7 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import type { geometryFromLayout } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { settingsOf } from '../../use-case/edit-document/edit-document'
-import { tableViewOf } from '../../use-case/advance-screen-session/advance-screen-session'
+import { tableViewOf, type ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
 import {
   delayDiagnosticsReportShowingRow,
@@ -22,11 +22,14 @@ import {
   type IconId,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { DelayFixTables, DelayFixTelling } from './delay-diagnostics-report-window'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE } from './screen-session-queries'
+import { DELAY_DIAGNOSTICS_REPORT_SURFACE, type ScreenLink } from './screen-session-queries'
 import type { FrameLoopParts } from './frame-loop'
 
 const DELAY_DIAGNOSTICS_ENTRY: IconId = 'IC-107'
 const RE_DIAGNOSE_ENTRY: IconId = 'IC-168'
+
+const DELAY_DIAGNOSIS_RUN_ASKED: ScreenValuesEvent = { type: 'delayDiagnosisRunAsked' }
+const DELAY_DIAGNOSIS_ENDED: ScreenValuesEvent = { type: 'delayDiagnosisEnded' }
 
 export type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]>
 
@@ -120,17 +123,16 @@ export interface FixLogSource {
 }
 
 /** @purity non-pure */
-export function delayDiagnosticsHoldOf() {
-  let delayDiagnosticsShown = false
+export function delayDiagnosticsHoldOf(screen: ScreenLink) {
   let delayDiagnosticsHeld: HeldDelayDiagnostics | null = null
   return {
     /** @purity semi-pure-mutable */
-    isShown: (): boolean => delayDiagnosticsShown,
+    isShown: (): boolean => screen.read().currentDelayDiagnosisDisplayState.kind === 'shown',
     /** @purity non-pure */
     heldOrDiagnosed: (diagnose: () => HeldDelayDiagnostics): HeldDelayDiagnostics => (delayDiagnosticsHeld ??= diagnose()),
     /** @purity non-pure */
     holdShown(isShown: boolean): void {
-      delayDiagnosticsShown = isShown
+      screen.send(isShown ? DELAY_DIAGNOSIS_RUN_ASKED : DELAY_DIAGNOSIS_ENDED)
     },
     /** @purity non-pure */
     forgetDiagnosis(): void {

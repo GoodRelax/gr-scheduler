@@ -73,7 +73,7 @@ const HOLIDAY_SETTINGS = UI_PART_NAMES['U-65']
 
 type WindowEvents = readonly [ScreenValuesEvent, ScreenValuesEvent, ScreenValuesEvent | null]
 
-// Why: the help's IC-52 stays surfaceCloseAsked (IC-52 of table T-109); the report and resource list windows have no machine (RW-1, RO-1).
+// Why: the help's IC-52 stays surfaceCloseAsked (IC-52 of table T-109); the shell answers the other windows' title entries.
 const WINDOW_EVENTS: Readonly<Record<string, WindowEvents>> = {
   [HELP_MODAL]: [{ type: 'helpMinimizeToggled' }, { type: 'helpMaximizeToggled' }, null],
   [SEARCH_PANEL]: [{ type: 'searchPanelMinimizeToggled' }, { type: 'searchPanelMaximizeToggled' }, { type: 'searchPanelClosePressed' }],

@@ -134,6 +134,8 @@ describe(`UF-123 -- ${UF_123_EVERY_KIND}`, () => {
       issueBaseChangeCommand: true,
       issueCalendarCommand: true,
       issueDelayFixBundle: true,
+      letDelayDiagnosisReportScheduleFilterGo: true,
+      letResourceListScheduleFilterGo: true,
       matchWatermarkUnlock: true,
       raiseFlowSurface: true,
       raiseNotice: true,

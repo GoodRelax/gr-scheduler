@@ -76,7 +76,7 @@
 | RG-2 | `Esc` | 確定していないその場の編集 | `fieldEditStateMachine.editingField` | `IN-4` | 面が消費する（`IF-9`） |
 | RG-3 | `Esc` | 開いている面 | `confirmationStateMachine.questionAsked` ／ `openSurfaceStateMachine.open` | `IN-4` ・ `FR-070` | 同じ段の中は、問い → 面の順。問いか面が立っているあいだは `SK-19` の 2 段目を当てない（`FR-070`）。ヘルプはこの段に立たない —— 開いているウィンドウの段に立つ（`IN-4`） |
 | RG-4 | `Esc` | 進行中のドラッグ・引きかけの矢印 | `pointerPressStateMachine.changingDocument` ／ `pointerPressStateMachine.viewingDocument` | `IN-4` | — |
-| RG-16 | `Esc` | 開いているウィンドウ | `searchPanelDisplayStateMachine.shown.normal` ／ `searchPanelDisplayStateMachine.shown.maximized` ／ `helpDisplayStateMachine.shown.normal` ／ `helpDisplayStateMachine.shown.maximized` と、フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓はステートマシンを持たず、出ていて（`S-451`）最小化していないときに立つ。担当リストのウィンドウ（`S-545`）と休日設定ウィンドウ（`S-639`）も同じ | `IN-4` ・ `SV-14` ・ `HN-2` ・ `FR-152` ・ `RW-1` ・ `RO-1` ・ `WC-11` | 1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`） |
+| RG-16 | `Esc` | 開いているウィンドウ | `searchPanelDisplayStateMachine.shown.normal` ／ `searchPanelDisplayStateMachine.shown.maximized` ／ `helpDisplayStateMachine.shown.normal` ／ `helpDisplayStateMachine.shown.maximized` と、フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓は `delayDiagnosisReportWindowDisplayStateMachine` の `shown.normal` か `shown.maximized`（`S-451`）のときに立つ。担当リストのウィンドウは `resourceListWindowDisplayStateMachine`（`S-545`）、休日設定ウィンドウは `holidaySettingsWindowDisplayStateMachine`（`S-639`）の同じ状態のときに立つ | `IN-4` ・ `SV-14` ・ `HN-2` ・ `FR-152` ・ `RW-1` ・ `RO-1` ・ `WC-11` | 1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`） |
 | RG-14 | `Esc` | プロパティパネル | `propertiesPanelContentStateMachine`（`hidden` 以外） | `IN-4` | 面ではない（`S-99g`、`S-99h`）。進行中のドラッグと開いているウィンドウの後に置く（`IN-4`）。番号は最後の次を採り、並びは表の上下が持つ。`escapePressed` の `rung` の語は `propertiesPanel` —— 開いている面（`RG-3`）の `surface` とは別の語 |
 | RG-5 | `Esc` | 構え | `armModeStateMachine.armed` | `IN-4` | — |
 | RG-6 | `Esc` | 選択 | `selectionStateMachine.objectsSelected` と、根の値 `chosenTaskGroups`（空でないとき）のどちらか —— タスクグループパネルのタスクグループだけを選んでいるときも立つ（`FR-085`） | `IN-4` ・ `FR-085` | 構えより前に置かない（`IN-4`） |
@@ -114,7 +114,7 @@
 | `screen/surfaceRaisedByFlow` | 副作用の結果（ファイルの領域が面を立てる）: `OP-3` ・ `U-56` ・ `U-61` ・ `U-62` | `surfaceName` | `openSurfaceStateMachine` |
 | `screen/flowSurfaceAnswered` | 入力（`U-56` ・ `U-61` の答えの入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事も作る）: `IC-71` ・ `IC-72` ・ `IC-73` ・ `IC-95` ・ `IC-96` ・ `IC-97` ・ `OP-3` ・ `FR-022` | `surfaceName` | `openSurfaceStateMachine` |
 | `screen/surfaceCloseAsked` | 入力: `IC-52` | `target`（閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpModal`（ヘルプ、`U-30`）の 3 つ） | `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `helpDisplayStateMachine` |
-| `screen/escapePressed` | 入力（`Esc`）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | `armModeStateMachine` ・ `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `dualCursorModeStateMachine` ・ `tooltipDisplayStateMachine` ・ `searchPanelDisplayStateMachine` ・ `helpDisplayStateMachine` |
+| `screen/escapePressed` | 入力（`Esc`）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | `armModeStateMachine` ・ `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `dualCursorModeStateMachine` ・ `tooltipDisplayStateMachine` ・ `searchPanelDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` |
 | `screen/armEntryPressed` | 入力: `IC-23` ・ `IC-24` ・ `IC-25` ・ `IC-26` ・ `IC-27` ・ `IC-61` ・ `IC-35` ・ `IC-36` ・ `IC-142` ・ `FR-016` | `armKind` ／ `shapeKind` ／ `glyph` | `armModeStateMachine` |
 | `screen/watermarkEntryPressed` | 入力: `IC-41` ・ `WM-10` | — | `openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` |
 | `screen/watermarkUnlockAnswered` | 入力（`U-60` の答え）: `U-60` ・ `WM-6` ・ `WM-7` | `isProceeding` | `openSurfaceStateMachine` |
@@ -162,8 +162,22 @@
 | `screen/wholeScheduleShiftLanded` | 副作用の結果（全体日程シフトの書き込み（`CM-99`）が受け入れられた）: `FR-159` ・ `CM-99` | — | `wholeScheduleShiftDraftStateMachine` |
 | `screen/calendarDraftEdited` | 入力（休日の設定の入口を押した、または欄を確定した（`IN-6`）。呼び手が、直した後の下書きの全部を詰める —— `untouched` からは文書の暦から組んだ下書きに直しを当てたもの）: `IC-133` ・ `IC-134` ・ `IC-135` ・ `IC-136` ・ `IC-137` ・ `IC-163` ・ `IC-164` ・ `IC-165` ・ `WC-4` | `calendarDraft`（`WC-2` ・ `WC-3` ・ `WC-4` ・ `WC-8`。直した後の下書きの全部） | `calendarDraftStateMachine` |
 | `screen/calendarApplyEntryPressed` | 入力: `IC-138` ・ `WC-7` | — | `calendarDraftStateMachine` |
-| `screen/holidaySettingsWindowClosed` | 入力（休日設定ウィンドウを閉じた —— タイトルバーの `IC-52` か、`Esc` が `IN-4` の開いているウィンドウの段（`RG-16`）で休日設定ウィンドウを閉じた）: `IC-52` ・ `IN-4` | — | `calendarDraftStateMachine` |
+| `screen/holidaySettingsWindowClosed` | 入力（休日設定ウィンドウを閉じた —— タイトルバーの `IC-52` か、`Esc` が `IN-4` の開いているウィンドウの段（`RG-16`）で休日設定ウィンドウを閉じた）: `IC-52` ・ `IN-4` | — | `calendarDraftStateMachine` ・ `holidaySettingsWindowDisplayStateMachine` |
 | `screen/documentReplacedByOpenOrNew` | 副作用の結果（文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。取り消し・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notices` の同じ鍵（書き込みの毎巡）とは別の出来事である）: `RD-4` ・ `RD-7` | — | `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine` |
+| `screen/delayDiagnosisRunAsked` | 入力（診断を始める、またはやり直す —— 窓が閉じているときの `IC-107`、窓の `IC-168`、AI の `AM-31`、遅延診断レポートの表で日程抽出している文書が開いたとき（`OP-18`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
+| `screen/delayDiagnosisEnded` | 入力（診断の表示を終える —— 診断を出している間の `IC-40`と、遅延診断レポートの表で日程抽出していない文書に差し替えたとき（`OP-18`）。シェルが送る）: `IC-40` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
+| `screen/delayDiagnosisReportWindowOpened` | 入力（遅延診断レポートの窓を開く —— 診断を始めた・やり直したとき、出している診断のマーカーを押して行へ送ったとき（`RW-19`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `RW-19` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisReportWindowDisplayStateMachine` |
+| `screen/delayDiagnosisReportWindowMinimizeToggled` | 入力（遅延診断レポートの窓のタイトルバーの最小化の入口。最小化した窓を元に戻すとき（`IC-168`・`RW-19`）と、日程抽出が入って最小化で開くとき（`OP-18`）もシェルが送る）: `IC-129` | — | `delayDiagnosisReportWindowDisplayStateMachine` |
+| `screen/delayDiagnosisReportWindowMaximizeToggled` | 入力（遅延診断レポートの窓のタイトルバーの最大化・元に戻すの入口。表の行から飛んで最大化を元に戻すとき（`SJ-3`）もシェルが送る）: `IC-130` ・ `IC-131` | — | `delayDiagnosisReportWindowDisplayStateMachine` |
+| `screen/delayDiagnosisReportWindowClosed` | 入力（遅延診断レポートの窓を閉じる —— 窓の `IC-52`、窓が開いているときの `IC-107`、診断の表示を終えたとき、AI の `AM-33`。シェルが送る）: `IC-52` ・ `IC-107` ・ `IC-40` ・ `AM-33` | — | `delayDiagnosisReportWindowDisplayStateMachine` |
+| `screen/resourceListWindowOpened` | 入力（担当リストのウィンドウを開く —— 担当リストの外で押した `IC-62`、担当リストの表の日程抽出が入って開くとき（`OP-18`）。シェルが送る）: `IC-62` ・ `OP-18` | — | `resourceListWindowDisplayStateMachine` |
+| `screen/resourceListWindowMinimizeToggled` | 入力（担当リストのウィンドウのタイトルバーの最小化の入口。最小化したウィンドウを `IC-62` で元に戻すときと、日程抽出が入って最小化で開くとき（`OP-18`）もシェルが送る）: `IC-129` | — | `resourceListWindowDisplayStateMachine` |
+| `screen/resourceListWindowMaximizeToggled` | 入力（担当リストのウィンドウのタイトルバーの最大化・元に戻すの入口）: `IC-130` ・ `IC-131` | — | `resourceListWindowDisplayStateMachine` |
+| `screen/resourceListWindowClosed` | 入力（担当リストのウィンドウの閉じる入口）: `IC-52` | — | `resourceListWindowDisplayStateMachine` |
+| `screen/holidaySettingsWindowOpened` | 入力（休日設定ウィンドウを開く `IC-132`）: `IC-132` | — | `holidaySettingsWindowDisplayStateMachine` |
+| `screen/holidaySettingsWindowMinimizeToggled` | 入力（休日設定ウィンドウのタイトルバーの最小化の入口。最小化したウィンドウを `IC-132` で元に戻すときもシェルが送る）: `IC-129` | — | `holidaySettingsWindowDisplayStateMachine` |
+| `screen/holidaySettingsWindowMaximizeToggled` | 入力（休日設定ウィンドウのタイトルバーの最大化・元に戻すの入口）: `IC-130` ・ `IC-131` | — | `holidaySettingsWindowDisplayStateMachine` |
+| `screen/parentTaskLinksToggled` | 入力（親タスク表示の入口）: `IC-141` | — | `parentTaskLinksDisplayStateMachine` |
 
 ### 画面の値のガード
 
@@ -186,9 +200,11 @@
 | `isPanelTarget` | `event.target == 'panel'` | `IC-52` ・ `FR-072` |
 | `isProceeding` | `event.isProceeding` | `WM-6` ・ `WM-9` |
 | `isRungArmed` | `event.rung == 'armed'` | `IN-4` ・ `FR-016` |
+| `isRungDelayDiagnosisReport` | `event.rung == 'delayDiagnosisReport'` | `IN-4` ・ `RW-1` |
 | `isRungDualCursor` | `event.rung == 'dualCursorMode'` | `IN-4` ・ `DC-7` |
 | `isRungHelp` | `event.rung == 'helpModal'` | `IN-4` ・ `HN-2` |
 | `isRungPropertiesPanel` | `event.rung == 'propertiesPanel'` | `IN-4` |
+| `isRungResourceList` | `event.rung == 'resourceList'` | `IN-4` ・ `RO-1` |
 | `isRungSearchPanel` | `event.rung == 'searchPanel'` | `IN-4` ・ `SV-14` |
 | `isRungSurface` | `event.rung == 'surface'` | `IN-4` |
 | `isRungTooltip` | `event.rung == 'tooltip'` | `IN-4` ・ `IN-3` |
@@ -559,6 +575,104 @@
 表に無い出来事は `calendarDraftStateMachine` を変えない（同じ参照）。
 
 試験の数の見積もり: 交点 8（葉の状態 2 × 出来事 4）、ガードの枝ごとに数えて 9。
+
+### ステートマシン `delayDiagnosisDisplayStateMachine`
+
+[![delayDiagnosisDisplayStateMachine](fig-sm-delayDiagnosisDisplayStateMachine.svg)](fig-sm-delayDiagnosisDisplayStateMachine.svg)
+
+| 出来事 | `hidden` | `shown` |
+| --- | --- | --- |
+| `screen/delayDiagnosisRunAsked` | → `shown` | → 自己（診断をやり直す。シェルが持っている診断を捨て、いまの文書で作り直す） |
+| `screen/delayDiagnosisEnded` | — | → `hidden`（シェルが持っている診断と、実行のときに読んだ修正の記録を捨てる。窓は `delayDiagnosisReportWindowClosed` で閉じる） |
+
+- `delayDiagnosisDisplayStateMachine.hidden` —— 初期。根拠 `S-445` ・ `FR-130`
+- `delayDiagnosisDisplayStateMachine.shown` —— 根拠 `S-445` ・ `FR-133`
+
+表に無い出来事は `delayDiagnosisDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 4。
+
+### ステートマシン `delayDiagnosisReportWindowDisplayStateMachine`
+
+[![delayDiagnosisReportWindowDisplayStateMachine](fig-sm-delayDiagnosisReportWindowDisplayStateMachine.svg)](fig-sm-delayDiagnosisReportWindowDisplayStateMachine.svg)
+
+| 出来事 | `hidden` | `shown.normal` | `shown.minimized` | `shown.maximized` |
+| --- | --- | --- | --- | --- |
+| exit | — | / `letDelayDiagnosisReportScheduleFilterGo`（どの閉じ方でも、遅延診断レポートの表の日程抽出を編集として解除する（`TV-8`）。入っていなければ何も書かない）（親 `shown` の升） | / `letDelayDiagnosisReportScheduleFilterGo`（どの閉じ方でも、遅延診断レポートの表の日程抽出を編集として解除する（`TV-8`）。入っていなければ何も書かない）（親 `shown` の升） | / `letDelayDiagnosisReportScheduleFilterGo`（どの閉じ方でも、遅延診断レポートの表の日程抽出を編集として解除する（`TV-8`）。入っていなければ何も書かない）（親 `shown` の升） |
+| `screen/delayDiagnosisReportWindowOpened` | → `shown.normal`（診断を始めたとき・窓だけを閉じた後に診断をやり直したとき・マーカーを押して行へ送ったときに窓を開く。位置と大きさは閉じる前のまま（`WB-6`）） | — | → `shown.normal` | — |
+| `screen/delayDiagnosisReportWindowMinimizeToggled` | — | → `shown.minimized` | → `shown.normal` | → `shown.minimized` |
+| `screen/delayDiagnosisReportWindowMaximizeToggled` | — | → `shown.maximized` | → `shown.maximized` | → `shown.normal` |
+| `screen/delayDiagnosisReportWindowClosed` | — | → `hidden`（窓だけを閉じても `delayDiagnosisDisplayStateMachine` は動かない（`S-451` の注））（親 `shown` の升） | → `hidden`（窓だけを閉じても `delayDiagnosisDisplayStateMachine` は動かない（`S-451` の注））（親 `shown` の升） | → `hidden`（窓だけを閉じても `delayDiagnosisDisplayStateMachine` は動かない（`S-451` の注））（親 `shown` の升） |
+| `screen/escapePressed` | — | → `hidden` [`isRungDelayDiagnosisReport`（`event.rung == 'delayDiagnosisReport'`）]<br>それ以外 → — | — | → `hidden` [`isRungDelayDiagnosisReport`（`event.rung == 'delayDiagnosisReport'`）]<br>それ以外 → — |
+
+- `delayDiagnosisReportWindowDisplayStateMachine.hidden` —— 初期。根拠 `S-451` ・ `RW-1`
+- `delayDiagnosisReportWindowDisplayStateMachine.shown` —— exit / `letDelayDiagnosisReportScheduleFilterGo`。根拠 `S-451` ・ `FR-134`
+- `delayDiagnosisReportWindowDisplayStateMachine.shown.normal` —— 初期。親 `delayDiagnosisReportWindowDisplayStateMachine.shown`。根拠 `S-451` ・ `WB-1`
+- `delayDiagnosisReportWindowDisplayStateMachine.shown.minimized` —— 親 `delayDiagnosisReportWindowDisplayStateMachine.shown`。根拠 `S-451` ・ `WB-2` ・ `IC-129`
+- `delayDiagnosisReportWindowDisplayStateMachine.shown.maximized` —— 親 `delayDiagnosisReportWindowDisplayStateMachine.shown`。根拠 `S-451` ・ `WB-3` ・ `IC-130`
+
+表に無い出来事は `delayDiagnosisReportWindowDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 20（葉の状態 4 × 出来事 5）、ガードの枝ごとに数えて 22。
+
+### ステートマシン `resourceListWindowDisplayStateMachine`
+
+[![resourceListWindowDisplayStateMachine](fig-sm-resourceListWindowDisplayStateMachine.svg)](fig-sm-resourceListWindowDisplayStateMachine.svg)
+
+| 出来事 | `hidden` | `shown.normal` | `shown.minimized` | `shown.maximized` |
+| --- | --- | --- | --- | --- |
+| exit | — | / `letResourceListScheduleFilterGo`（どの閉じ方でも、担当リストの表の日程抽出を編集として解除する（`TV-8`）。入っていなければ何も書かない）（親 `shown` の升） | / `letResourceListScheduleFilterGo`（どの閉じ方でも、担当リストの表の日程抽出を編集として解除する（`TV-8`）。入っていなければ何も書かない）（親 `shown` の升） | / `letResourceListScheduleFilterGo`（どの閉じ方でも、担当リストの表の日程抽出を編集として解除する（`TV-8`）。入っていなければ何も書かない）（親 `shown` の升） |
+| `screen/resourceListWindowOpened` | → `shown.normal`（位置と大きさは閉じる前のまま（`WB-6`）） | — | → `shown.normal` | — |
+| `screen/resourceListWindowMinimizeToggled` | — | → `shown.minimized` | → `shown.normal` | → `shown.minimized` |
+| `screen/resourceListWindowMaximizeToggled` | — | → `shown.maximized` | → `shown.maximized` | → `shown.normal` |
+| `screen/resourceListWindowClosed` | — | → `hidden`（親 `shown` の升） | → `hidden`（親 `shown` の升） | → `hidden`（親 `shown` の升） |
+| `screen/escapePressed` | — | → `hidden` [`isRungResourceList`（`event.rung == 'resourceList'`）]<br>それ以外 → — | — | → `hidden` [`isRungResourceList`（`event.rung == 'resourceList'`）]<br>それ以外 → — |
+
+- `resourceListWindowDisplayStateMachine.hidden` —— 初期。根拠 `S-545` ・ `RO-1`
+- `resourceListWindowDisplayStateMachine.shown` —— exit / `letResourceListScheduleFilterGo`。根拠 `S-545` ・ `FR-099`
+- `resourceListWindowDisplayStateMachine.shown.normal` —— 初期。親 `resourceListWindowDisplayStateMachine.shown`。根拠 `S-545` ・ `WB-1`
+- `resourceListWindowDisplayStateMachine.shown.minimized` —— 親 `resourceListWindowDisplayStateMachine.shown`。根拠 `S-545` ・ `WB-2` ・ `IC-129`
+- `resourceListWindowDisplayStateMachine.shown.maximized` —— 親 `resourceListWindowDisplayStateMachine.shown`。根拠 `S-545` ・ `WB-3` ・ `IC-130`
+
+表に無い出来事は `resourceListWindowDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 20（葉の状態 4 × 出来事 5）、ガードの枝ごとに数えて 22。
+
+### ステートマシン `holidaySettingsWindowDisplayStateMachine`
+
+[![holidaySettingsWindowDisplayStateMachine](fig-sm-holidaySettingsWindowDisplayStateMachine.svg)](fig-sm-holidaySettingsWindowDisplayStateMachine.svg)
+
+| 出来事 | `hidden` | `shown.normal` | `shown.minimized` | `shown.maximized` |
+| --- | --- | --- | --- | --- |
+| `screen/holidaySettingsWindowOpened` | → `shown.normal`（位置と大きさは閉じる前のまま（`WB-6`）） | — | → `shown.normal` | — |
+| `screen/holidaySettingsWindowMinimizeToggled` | — | → `shown.minimized` | → `shown.normal` | → `shown.minimized` |
+| `screen/holidaySettingsWindowMaximizeToggled` | — | → `shown.maximized` | → `shown.maximized` | → `shown.normal` |
+| `screen/holidaySettingsWindowClosed` | — | → `hidden`（同じ出来事で `calendarDraftStateMachine` が下書きを捨てる（`WC-11`））（親 `shown` の升） | → `hidden`（同じ出来事で `calendarDraftStateMachine` が下書きを捨てる（`WC-11`））（親 `shown` の升） | → `hidden`（同じ出来事で `calendarDraftStateMachine` が下書きを捨てる（`WC-11`））（親 `shown` の升） |
+
+- `holidaySettingsWindowDisplayStateMachine.hidden` —— 初期。根拠 `S-639` ・ `WC-11`
+- `holidaySettingsWindowDisplayStateMachine.shown` —— 根拠 `S-639` ・ `FR-088`
+- `holidaySettingsWindowDisplayStateMachine.shown.normal` —— 初期。親 `holidaySettingsWindowDisplayStateMachine.shown`。根拠 `S-639` ・ `WB-1`
+- `holidaySettingsWindowDisplayStateMachine.shown.minimized` —— 親 `holidaySettingsWindowDisplayStateMachine.shown`。根拠 `S-639` ・ `WB-2` ・ `IC-129`
+- `holidaySettingsWindowDisplayStateMachine.shown.maximized` —— 親 `holidaySettingsWindowDisplayStateMachine.shown`。根拠 `S-639` ・ `WB-3` ・ `IC-130`
+
+表に無い出来事は `holidaySettingsWindowDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 16（葉の状態 4 × 出来事 4）、ガードの枝ごとに数えて 16。
+
+### ステートマシン `parentTaskLinksDisplayStateMachine`
+
+[![parentTaskLinksDisplayStateMachine](fig-sm-parentTaskLinksDisplayStateMachine.svg)](fig-sm-parentTaskLinksDisplayStateMachine.svg)
+
+| 出来事 | `hidden` | `shown` |
+| --- | --- | --- |
+| `screen/parentTaskLinksToggled` | → `shown` | → `hidden` |
+
+- `parentTaskLinksDisplayStateMachine.hidden` —— 初期。根拠 `S-484` ・ `FR-135`
+- `parentTaskLinksDisplayStateMachine.shown` —— 根拠 `S-484` ・ `IC-141` ・ `FR-135`
+
+表に無い出来事は `parentTaskLinksDisplayStateMachine` を変えない（同じ参照）。
+
+試験の数の見積もり: 交点 2（葉の状態 2 × 出来事 1）、ガードの枝ごとに数えて 2。
 
 ## 通知（`notices`）
 

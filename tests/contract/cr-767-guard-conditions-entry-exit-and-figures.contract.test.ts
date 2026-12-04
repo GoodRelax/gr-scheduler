@@ -294,7 +294,30 @@ type Sample = {
   readonly lands: readonly string[]
 }
 
+// Spec: S-451, S-545, TV-8
+// Why: the report and resource list windows hold the same cells; each takes its own events and Esc rung.
+const windowShownIn = (field: string, child: string | null): ScreenSession =>
+  screenWith({ [field]: child === null ? { kind: 'hidden' } : { kind: 'shown', child: { kind: child } } })
+const windowSamplesOf = (stem: string, field: string, rung: string): Readonly<Record<string, Sample>> => {
+  const one = (from: string | null, event: Loose, lands: readonly string[]): Sample => ({ region: 'screen', field, session: windowShownIn(field, from), event, lands })
+  return {
+    [`${stem}Opened @ hidden #0`]: one(null, { type: `${stem}Opened` }, ['shown', 'normal']),
+    [`${stem}Opened @ shown.minimized #0`]: one('minimized', { type: `${stem}Opened` }, ['shown', 'normal']),
+    [`${stem}MinimizeToggled @ shown.normal #0`]: one('normal', { type: `${stem}MinimizeToggled` }, ['shown', 'minimized']),
+    [`${stem}MinimizeToggled @ shown.minimized #0`]: one('minimized', { type: `${stem}MinimizeToggled` }, ['shown', 'normal']),
+    [`${stem}MinimizeToggled @ shown.maximized #0`]: one('maximized', { type: `${stem}MinimizeToggled` }, ['shown', 'minimized']),
+    [`${stem}MaximizeToggled @ shown.normal #0`]: one('normal', { type: `${stem}MaximizeToggled` }, ['shown', 'maximized']),
+    [`${stem}MaximizeToggled @ shown.minimized #0`]: one('minimized', { type: `${stem}MaximizeToggled` }, ['shown', 'maximized']),
+    [`${stem}MaximizeToggled @ shown.maximized #0`]: one('maximized', { type: `${stem}MaximizeToggled` }, ['shown', 'normal']),
+    [`${stem}Closed @ shown #0`]: one('normal', { type: `${stem}Closed` }, ['hidden']),
+    ['escapePressed @ shown.normal #0']: one('normal', { type: 'escapePressed', rung }, ['hidden']),
+    ['escapePressed @ shown.maximized #0']: one('maximized', { type: 'escapePressed', rung }, ['hidden']),
+  }
+}
+
 const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
+  'delayDiagnosisReportWindowDisplayStateMachine.shown': windowSamplesOf('delayDiagnosisReportWindow', 'currentDelayDiagnosisReportWindowDisplayState', 'delayDiagnosisReport'),
+  'resourceListWindowDisplayStateMachine.shown': windowSamplesOf('resourceListWindow', 'currentResourceListWindowDisplayState', 'resourceList'),
   'propertiesPanelContentStateMachine.documentSettingsDisplayed': {
     'surfaceCloseAsked @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'surfaceCloseAsked', target: 'panel' }, 'hidden'),
     'escapePressed @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'escapePressed', rung: 'propertiesPanel' }, 'hidden'),

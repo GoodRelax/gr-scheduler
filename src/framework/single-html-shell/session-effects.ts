@@ -12,6 +12,7 @@ import {
   type FileFlowWriteForm,
   type NoticeReason,
   type SessionEffect,
+  type VisibilityTable,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
 import type { DisplayLanguage } from '../../adapter/screen-renderer/screen-renderer'
@@ -81,6 +82,7 @@ export interface ScreenEffectHands {
   readonly raiseTimeShiftQuestion: (shiftMinutes: number, frame: FrameValues | null) => void
   readonly raiseWholeScheduleShiftQuestion: (newStartDate: string, frame: FrameValues | null) => void
   readonly issueCalendarCommand: (effect: Extract<SessionEffect, { readonly type: 'issueCalendarCommand' }>, frame: FrameValues | null) => void
+  readonly letScheduleFilterGo: (table: VisibilityTable, frame: FrameValues | null) => void
 }
 
 // Spec: IMPS-1208, IMPS-1792, IMPS-1796
@@ -133,6 +135,18 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
 
     storeAgentApiEnabling: () => hands.storeAgentApiEnabling(),
     ...screenDraftRunnersOf(hands),
+    ...tableWindowExitRunnersOf(hands),
+  }
+}
+
+type TableWindowExitEffectName = 'letDelayDiagnosisReportScheduleFilterGo' | 'letResourceListScheduleFilterGo'
+
+// Spec: TV-8, UN-20, RW-1, RO-1
+/** @purity pure */
+function tableWindowExitRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, TableWindowExitEffectName> {
+  return {
+    letDelayDiagnosisReportScheduleFilterGo: (_effect, frame) => hands.letScheduleFilterGo('delayDiagnosisReportWindow', frame),
+    letResourceListScheduleFilterGo: (_effect, frame) => hands.letScheduleFilterGo('resourceListWindow', frame),
   }
 }
 
@@ -198,5 +212,6 @@ export function screenEffectHandsOf(
     raiseTimeShiftQuestion: (shiftMinutes, frame) => frame !== null && askTimeShift(parts, frame, shiftMinutes),
     raiseWholeScheduleShiftQuestion: (newStartDate, frame) => frame !== null && askWholeScheduleShift(parts, frame, newStartDate),
     issueCalendarCommand: (effect, frame) => frame !== null && issueCalendarCommand(parts, calendarCommandOf(effect.calendarDraft, parts.documentHolder.read().document.scheduleData), frame),
+    letScheduleFilterGo: (table, frame) => parts.shownTasks.letScheduleFilterGo(table, frame),
   }
 }

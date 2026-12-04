@@ -11,12 +11,20 @@ import { parentTaskHoldOf } from '../../src/framework/single-html-shell/parent-t
 import type { HumanInput, PointerPress } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptySelection, selectionWith, type Selection } from '../../src/entity/document-model/selection/selection'
+import type { ScreenLink } from '../../src/framework/single-html-shell/screen-session-queries'
 import {
+  advanceScreenSession,
   emptyScreenSession,
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { G, MODS, barOf, centerOf, emptyPoint, pointerAt, pressOf, sceneOf, type Loose, type Scene } from './cr-631-scene'
+
+// Why: S-484 is a machine of T-280 now; the hold reads and moves it through this link.
+const screenLinkOf = (): ScreenLink => {
+  let held = emptyScreenSession
+  return { read: () => held.screen, send: (event) => void (held = advanceScreenSession(held, event).state) }
+}
 
 const SCENE: Scene = sceneOf(null)
 
@@ -141,7 +149,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
     shownTasks: { jumpViewWrites: () => [] },
     owedJump: { owe: vi.fn() },
     underPointer: underPointerHoldOf(),
-    parentTasks: parentTaskHoldOf(),
+    parentTasks: parentTaskHoldOf(screenLinkOf()),
     grabCarry: { end: vi.fn() },
     interactionRecorder: { appendRecordedLine: vi.fn() },
     fieldFocusRetries: { focusWantedField: vi.fn() },

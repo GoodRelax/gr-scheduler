@@ -431,9 +431,11 @@ const GUARD_CASES: readonly GuardCase[] = [
   ...(
     [
       ['isRungArmed', 'armModeStateMachine', 'armed', arm({ kind: 'dependencyArmed' }), 'armed'],
+      ['isRungDelayDiagnosisReport', 'delayDiagnosisReportWindowDisplayStateMachine', 'shown.normal', { currentDelayDiagnosisReportWindowDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, 'delayDiagnosisReport'],
       ['isRungDualCursor', 'dualCursorModeStateMachine', 'on', { currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorB' } } }, 'dualCursorMode'],
       ['isRungHelp', 'helpDisplayStateMachine', 'shown.normal', { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, 'helpModal'],
       ['isRungPropertiesPanel', 'propertiesPanelContentStateMachine', 'selectionDisplayed', SELECTION_SHOWN, 'propertiesPanel'],
+      ['isRungResourceList', 'resourceListWindowDisplayStateMachine', 'shown.maximized', { currentResourceListWindowDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, 'resourceList'],
       ['isRungSearchPanel', 'searchPanelDisplayStateMachine', 'shown.maximized', { currentSearchPanelDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, 'searchPanel'],
       ['isRungSurface', 'openSurfaceStateMachine', 'open', { currentOpenSurfaceState: open('U-30') }, 'surface'],
       ['isRungTooltip', 'tooltipDisplayStateMachine', 'allowed', {}, 'tooltip'],

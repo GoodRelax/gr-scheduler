@@ -400,9 +400,9 @@ describe('5.5, T-285 RA-2: every region\'s guard list is printed as the generate
     expect([...(union as string[])].sort()).toEqual([...guards].sort())
   })
 
-  it('the manuscript defines 65 guards across the regions, isRungPropertiesPanel among them (code seat A added one, CR-856 dropped isLeavingHolidaySettings, DFC-3742 dropped isLeavingDocumentSettings)', () => {
+  it('the manuscript defines 67 guards across the regions, isRungPropertiesPanel among them (code seat A added one, CR-856 dropped isLeavingHolidaySettings, DFC-3742 dropped isLeavingDocumentSettings and its S4 added the two window rungs)', () => {
     const all = MANUSCRIPT.regions.flatMap((r) => (r.guards ?? []).map((g) => g.name))
-    expect(all).toHaveLength(65)
+    expect(all).toHaveLength(67)
     expect(all).toContain('isRungPropertiesPanel')
     expect(all).not.toContain('isLeavingDocumentSettings')
   })

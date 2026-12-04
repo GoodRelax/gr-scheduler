@@ -99,7 +99,7 @@ export interface HolidaySettingsBody {
 }
 
 // Spec: S-639, WB-6
-// Why: held by the shell and never saved; the value holds the display state (no state machine), null is hidden.
+// Why: never saved; the shell holds the place and reads shown from holidaySettingsWindowDisplayStateMachine, null is hidden.
 export interface HolidaySettingsWindowState {
   readonly shown: WindowShown
   readonly isInFront: boolean

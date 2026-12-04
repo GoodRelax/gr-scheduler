@@ -197,6 +197,8 @@ interface ScreenValuesEffectPayloads {
   readonly raiseTimeShiftQuestion: Pick<ScreenValuesStateCarried, 'shiftMinutes'>
   readonly raiseWholeScheduleShiftQuestion: Pick<ScreenValuesStateCarried, 'newStartDate'>
   readonly issueCalendarCommand: Pick<ScreenValuesStateCarried, 'calendarDraft'>
+  readonly letDelayDiagnosisReportScheduleFilterGo: NoPayload
+  readonly letResourceListScheduleFilterGo: NoPayload
 }
 
 export type ScreenValuesEffect = {
@@ -262,6 +264,25 @@ export type ScreenValuesKey =
   | 'wholeScheduleShiftDraftStateMachine.dateHeld'
   | 'calendarDraftStateMachine.untouched'
   | 'calendarDraftStateMachine.drafted'
+  | 'delayDiagnosisDisplayStateMachine.hidden'
+  | 'delayDiagnosisDisplayStateMachine.shown'
+  | 'delayDiagnosisReportWindowDisplayStateMachine.hidden'
+  | 'delayDiagnosisReportWindowDisplayStateMachine.shown'
+  | 'delayDiagnosisReportWindowDisplayStateMachine.shown.normal'
+  | 'delayDiagnosisReportWindowDisplayStateMachine.shown.minimized'
+  | 'delayDiagnosisReportWindowDisplayStateMachine.shown.maximized'
+  | 'resourceListWindowDisplayStateMachine.hidden'
+  | 'resourceListWindowDisplayStateMachine.shown'
+  | 'resourceListWindowDisplayStateMachine.shown.normal'
+  | 'resourceListWindowDisplayStateMachine.shown.minimized'
+  | 'resourceListWindowDisplayStateMachine.shown.maximized'
+  | 'holidaySettingsWindowDisplayStateMachine.hidden'
+  | 'holidaySettingsWindowDisplayStateMachine.shown'
+  | 'holidaySettingsWindowDisplayStateMachine.shown.normal'
+  | 'holidaySettingsWindowDisplayStateMachine.shown.minimized'
+  | 'holidaySettingsWindowDisplayStateMachine.shown.maximized'
+  | 'parentTaskLinksDisplayStateMachine.hidden'
+  | 'parentTaskLinksDisplayStateMachine.shown'
 
 export type ArmModeArmedState =
   | { readonly kind: 'taskShapeArmed'; readonly shapeKind: ScreenValuesStateCarried['shapeKind'] }
@@ -285,6 +306,21 @@ export type SearchPanelDisplayShownState =
   | { readonly kind: 'maximized' }
 
 export type HelpDisplayShownState =
+  | { readonly kind: 'normal' }
+  | { readonly kind: 'minimized' }
+  | { readonly kind: 'maximized' }
+
+export type DelayDiagnosisReportWindowDisplayShownState =
+  | { readonly kind: 'normal' }
+  | { readonly kind: 'minimized' }
+  | { readonly kind: 'maximized' }
+
+export type ResourceListWindowDisplayShownState =
+  | { readonly kind: 'normal' }
+  | { readonly kind: 'minimized' }
+  | { readonly kind: 'maximized' }
+
+export type HolidaySettingsWindowDisplayShownState =
   | { readonly kind: 'normal' }
   | { readonly kind: 'minimized' }
   | { readonly kind: 'maximized' }
@@ -362,6 +398,26 @@ export type CalendarDraftState =
   | { readonly kind: 'untouched' }
   | { readonly kind: 'drafted'; readonly calendarDraft: ScreenValuesStateCarried['calendarDraft'] }
 
+export type DelayDiagnosisDisplayState =
+  | { readonly kind: 'hidden' }
+  | { readonly kind: 'shown' }
+
+export type DelayDiagnosisReportWindowDisplayState =
+  | { readonly kind: 'hidden' }
+  | { readonly kind: 'shown'; readonly child: DelayDiagnosisReportWindowDisplayShownState }
+
+export type ResourceListWindowDisplayState =
+  | { readonly kind: 'hidden' }
+  | { readonly kind: 'shown'; readonly child: ResourceListWindowDisplayShownState }
+
+export type HolidaySettingsWindowDisplayState =
+  | { readonly kind: 'hidden' }
+  | { readonly kind: 'shown'; readonly child: HolidaySettingsWindowDisplayShownState }
+
+export type ParentTaskLinksDisplayState =
+  | { readonly kind: 'hidden' }
+  | { readonly kind: 'shown' }
+
 export interface ScreenValues {
   readonly screenLanguage: ScreenValuesStateCarried['screenLanguage']
   readonly helpLanguage: ScreenValuesStateCarried['helpLanguage']
@@ -388,6 +444,11 @@ export interface ScreenValues {
   readonly currentTimeShiftDraftState: TimeShiftDraftState
   readonly currentWholeScheduleShiftDraftState: WholeScheduleShiftDraftState
   readonly currentCalendarDraftState: CalendarDraftState
+  readonly currentDelayDiagnosisDisplayState: DelayDiagnosisDisplayState
+  readonly currentDelayDiagnosisReportWindowDisplayState: DelayDiagnosisReportWindowDisplayState
+  readonly currentResourceListWindowDisplayState: ResourceListWindowDisplayState
+  readonly currentHolidaySettingsWindowDisplayState: HolidaySettingsWindowDisplayState
+  readonly currentParentTaskLinksDisplayState: ParentTaskLinksDisplayState
 }
 
 export type ScreenValuesAxes = Omit<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>
@@ -452,6 +513,20 @@ export type ScreenValuesEvent =
   | { readonly type: 'calendarApplyEntryPressed' }
   | { readonly type: 'holidaySettingsWindowClosed' }
   | { readonly type: 'documentReplacedByOpenOrNew' }
+  | { readonly type: 'delayDiagnosisRunAsked' }
+  | { readonly type: 'delayDiagnosisEnded' }
+  | { readonly type: 'delayDiagnosisReportWindowOpened' }
+  | { readonly type: 'delayDiagnosisReportWindowMinimizeToggled' }
+  | { readonly type: 'delayDiagnosisReportWindowMaximizeToggled' }
+  | { readonly type: 'delayDiagnosisReportWindowClosed' }
+  | { readonly type: 'resourceListWindowOpened' }
+  | { readonly type: 'resourceListWindowMinimizeToggled' }
+  | { readonly type: 'resourceListWindowMaximizeToggled' }
+  | { readonly type: 'resourceListWindowClosed' }
+  | { readonly type: 'holidaySettingsWindowOpened' }
+  | { readonly type: 'holidaySettingsWindowMinimizeToggled' }
+  | { readonly type: 'holidaySettingsWindowMaximizeToggled' }
+  | { readonly type: 'parentTaskLinksToggled' }
 
 export type ScreenValuesEffectName =
   | 'storeScreenLanguage'
@@ -477,6 +552,8 @@ export type ScreenValuesEffectName =
   | 'raiseTimeShiftQuestion'
   | 'raiseWholeScheduleShiftQuestion'
   | 'issueCalendarCommand'
+  | 'letDelayDiagnosisReportScheduleFilterGo'
+  | 'letResourceListScheduleFilterGo'
 
 export type ScreenValuesGuardName =
   | 'hasCalendarDraftRefusal'
@@ -494,9 +571,11 @@ export type ScreenValuesGuardName =
   | 'isPanelTarget'
   | 'isProceeding'
   | 'isRungArmed'
+  | 'isRungDelayDiagnosisReport'
   | 'isRungDualCursor'
   | 'isRungHelp'
   | 'isRungPropertiesPanel'
+  | 'isRungResourceList'
   | 'isRungSearchPanel'
   | 'isRungSurface'
   | 'isRungTooltip'
@@ -510,11 +589,17 @@ const SCREEN_VALUES_INITIAL_CHILDREN: {
   readonly 'dualCursorModeStateMachine.on': DualCursorModeOnState
   readonly 'searchPanelDisplayStateMachine.shown': SearchPanelDisplayShownState
   readonly 'helpDisplayStateMachine.shown': HelpDisplayShownState
+  readonly 'delayDiagnosisReportWindowDisplayStateMachine.shown': DelayDiagnosisReportWindowDisplayShownState
+  readonly 'resourceListWindowDisplayStateMachine.shown': ResourceListWindowDisplayShownState
+  readonly 'holidaySettingsWindowDisplayStateMachine.shown': HolidaySettingsWindowDisplayShownState
 } = {
   'paletteDisplayStateMachine.shown': { kind: 'expanded' },
   'dualCursorModeStateMachine.on': { kind: 'placingCursorA' },
   'searchPanelDisplayStateMachine.shown': { kind: 'normal' },
   'helpDisplayStateMachine.shown': { kind: 'normal' },
+  'delayDiagnosisReportWindowDisplayStateMachine.shown': { kind: 'normal' },
+  'resourceListWindowDisplayStateMachine.shown': { kind: 'normal' },
+  'holidaySettingsWindowDisplayStateMachine.shown': { kind: 'normal' },
 }
 
 const armModeStateMachine: { readonly initial: ArmModeState } = {
@@ -589,6 +674,26 @@ const calendarDraftStateMachine: { readonly initial: CalendarDraftState } = {
   initial: { kind: 'untouched' },
 }
 
+const delayDiagnosisDisplayStateMachine: { readonly initial: DelayDiagnosisDisplayState } = {
+  initial: { kind: 'hidden' },
+}
+
+const delayDiagnosisReportWindowDisplayStateMachine: { readonly initial: DelayDiagnosisReportWindowDisplayState } = {
+  initial: { kind: 'hidden' },
+}
+
+const resourceListWindowDisplayStateMachine: { readonly initial: ResourceListWindowDisplayState } = {
+  initial: { kind: 'hidden' },
+}
+
+const holidaySettingsWindowDisplayStateMachine: { readonly initial: HolidaySettingsWindowDisplayState } = {
+  initial: { kind: 'hidden' },
+}
+
+const parentTaskLinksDisplayStateMachine: { readonly initial: ParentTaskLinksDisplayState } = {
+  initial: { kind: 'hidden' },
+}
+
 const SCREEN_VALUES_INITIAL_AXES: ScreenValuesAxes = {
   currentArmModeState: armModeStateMachine.initial,
   currentPaletteDisplayState: paletteDisplayStateMachine.initial,
@@ -608,6 +713,11 @@ const SCREEN_VALUES_INITIAL_AXES: ScreenValuesAxes = {
   currentTimeShiftDraftState: timeShiftDraftStateMachine.initial,
   currentWholeScheduleShiftDraftState: wholeScheduleShiftDraftStateMachine.initial,
   currentCalendarDraftState: calendarDraftStateMachine.initial,
+  currentDelayDiagnosisDisplayState: delayDiagnosisDisplayStateMachine.initial,
+  currentDelayDiagnosisReportWindowDisplayState: delayDiagnosisReportWindowDisplayStateMachine.initial,
+  currentResourceListWindowDisplayState: resourceListWindowDisplayStateMachine.initial,
+  currentHolidaySettingsWindowDisplayState: holidaySettingsWindowDisplayStateMachine.initial,
+  currentParentTaskLinksDisplayState: parentTaskLinksDisplayStateMachine.initial,
 }
 
 const SCREEN_VALUES_GUARDS = {
@@ -654,12 +764,16 @@ const SCREEN_VALUES_GUARDS = {
     event.isProceeding,
   isRungArmed: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'armed',
+  isRungDelayDiagnosisReport: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
+    event.rung === 'delayDiagnosisReport',
   isRungDualCursor: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'dualCursorMode',
   isRungHelp: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'helpModal',
   isRungPropertiesPanel: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'propertiesPanel',
+  isRungResourceList: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
+    event.rung === 'resourceList',
   isRungSearchPanel: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'searchPanel',
   isRungSurface: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
@@ -814,7 +928,7 @@ function propertiesPutAway(values: ScreenValues): ScreenStep {
 
 /** @purity pure */
 function onSurfaceCloseAsked(values: ScreenValues, event: EventOf<'surfaceCloseAsked'>): ScreenStep {
-  if (SCREEN_VALUES_GUARDS.isHelpTarget(event)) return helpHidden(values)
+  if (SCREEN_VALUES_GUARDS.isHelpTarget(event)) return windowHidden(values, 'currentHelpDisplayState')
   if (SCREEN_VALUES_GUARDS.isSurfaceTarget(event)) return surfaceClosed(values)
   if (SCREEN_VALUES_GUARDS.isPanelTarget(event)) return propertiesPutAway(values)
   return unchanged(values)
@@ -838,7 +952,12 @@ function tooltipDismissed(values: ScreenValues): ScreenStep {
   return moved(values, { currentTooltipDisplayState: { kind: 'dismissed' } })
 }
 
-export type ToggleableWindowKey = 'currentSearchPanelDisplayState' | 'currentHelpDisplayState'
+export type ToggleableWindowKey =
+  | 'currentSearchPanelDisplayState'
+  | 'currentHelpDisplayState'
+  | 'currentDelayDiagnosisReportWindowDisplayState'
+  | 'currentResourceListWindowDisplayState'
+  | 'currentHolidaySettingsWindowDisplayState'
 
 // Spec: RG-16, HN-2, T-335
 /** @purity pure */
@@ -853,10 +972,22 @@ export function isHelpStandingIn(values: ScreenValues): boolean {
   return isWindowStandingIn(values, 'currentHelpDisplayState')
 }
 
+// Why: the exit of a table window's `shown` lets its Schedule Filter go (TV-8); the other windows have no exit.
+const EXIT_EFFECTS_OF_SHOWN: { readonly [K in ToggleableWindowKey]?: readonly ScreenValuesEffect[] } = {
+  currentDelayDiagnosisReportWindowDisplayState: [{ type: 'letDelayDiagnosisReportScheduleFilterGo' }],
+  currentResourceListWindowDisplayState: [{ type: 'letResourceListScheduleFilterGo' }],
+}
+
+// Spec: T-280, SV-14, RW-1, RO-1, WC-11, TV-8
+/** @purity pure */
+function windowHidden(values: ScreenValues, key: ToggleableWindowKey): ScreenStep {
+  if (values[key].kind === 'hidden') return unchanged(values)
+  return moved(values, { [key]: { kind: 'hidden' } } as Partial<ScreenValues>, EXIT_EFFECTS_OF_SHOWN[key])
+}
+
 /** @purity pure */
 function windowRungConsumed(values: ScreenValues, key: ToggleableWindowKey): ScreenStep {
-  if (!isWindowStandingIn(values, key)) return unchanged(values)
-  return moved(values, { [key]: { kind: 'hidden' } } as Partial<ScreenValues>)
+  return isWindowStandingIn(values, key) ? windowHidden(values, key) : unchanged(values)
 }
 
 // Spec: T-280, IN-4, RG-16, IMPS-1498, IMPS-1867
@@ -866,6 +997,8 @@ function onEscapePressed(values: ScreenValues, event: EventOf<'escapePressed'>):
   if (SCREEN_VALUES_GUARDS.isRungSurface(event)) return surfaceClosed(values)
   if (SCREEN_VALUES_GUARDS.isRungPropertiesPanel(event)) return propertiesPutAway(values)
   if (SCREEN_VALUES_GUARDS.isRungHelp(event)) return windowRungConsumed(values, 'currentHelpDisplayState')
+  if (SCREEN_VALUES_GUARDS.isRungDelayDiagnosisReport(event)) return windowRungConsumed(values, 'currentDelayDiagnosisReportWindowDisplayState')
+  if (SCREEN_VALUES_GUARDS.isRungResourceList(event)) return windowRungConsumed(values, 'currentResourceListWindowDisplayState')
   if (SCREEN_VALUES_GUARDS.isRungArmed(event)) return disarmed(values)
   if (SCREEN_VALUES_GUARDS.isRungDualCursor(event)) return dualCursorCleared(values)
   if (SCREEN_VALUES_GUARDS.isRungTooltip(event)) return tooltipDismissed(values)
@@ -1176,13 +1309,6 @@ function windowDisplayToggled(
   return moved(values, { [key]: { kind: 'shown', child } } as Partial<ScreenValues>)
 }
 
-// Spec: T-280, SV-14
-/** @purity pure */
-function onSearchPanelClosePressed(values: ScreenValues): ScreenStep {
-  if (values.currentSearchPanelDisplayState.kind === 'hidden') return unchanged(values)
-  return moved(values, { currentSearchPanelDisplayState: { kind: 'hidden' } })
-}
-
 // Spec: T-280, SJ-3
 /** @purity pure */
 function onSearchHitJumped(values: ScreenValues): ScreenStep {
@@ -1205,10 +1331,26 @@ function onHelpEntryPressed(values: ScreenValues): ScreenStep {
   return moved(values, { currentHelpDisplayState: { kind: 'shown', child } })
 }
 
+// Spec: T-280, RW-1, RO-1, IC-62, WC-11, IC-132, WB-5
 /** @purity pure */
-function helpHidden(values: ScreenValues): ScreenStep {
-  if (values.currentHelpDisplayState.kind === 'hidden') return unchanged(values)
-  return moved(values, { currentHelpDisplayState: { kind: 'hidden' } })
+function windowOpened(values: ScreenValues, key: ToggleableWindowKey): ScreenStep {
+  const display = values[key]
+  if (display.kind === 'shown' && display.child.kind !== 'minimized') return unchanged(values)
+  return moved(values, { [key]: { kind: 'shown', child: { kind: 'normal' } } } as Partial<ScreenValues>)
+}
+
+// Spec: T-280, S-445, FR-130, IMPS-612, IMPS-554, IMPS-557
+/** @purity pure */
+function delayDiagnosisShownAs(values: ScreenValues, kind: DelayDiagnosisDisplayState['kind']): ScreenStep {
+  if (values.currentDelayDiagnosisDisplayState.kind === kind) return unchanged(values)
+  return moved(values, { currentDelayDiagnosisDisplayState: { kind } })
+}
+
+// Spec: T-280, S-484, FR-135, IC-141
+/** @purity pure */
+function onParentTaskLinksToggled(values: ScreenValues): ScreenStep {
+  const kind = values.currentParentTaskLinksDisplayState.kind === 'hidden' ? 'shown' : 'hidden'
+  return moved(values, { currentParentTaskLinksDisplayState: { kind } })
 }
 
 // Spec: T-280, FR-156, FO-14
@@ -1345,11 +1487,12 @@ function withDocumentSettingsLeft(before: ScreenValues, step: ScreenStep): Scree
   return { state: left.state, effects: left.effects.length === 0 ? step.effects : [...step.effects, ...left.effects] }
 }
 
-// Spec: IMPS-727, WC-11
+// Spec: IMPS-727, WC-11, S-639
 // Why: only the window's close drops the draft; another surface or a minimize keeps it.
 /** @purity pure */
 function onHolidaySettingsWindowClosed(values: ScreenValues): ScreenStep {
-  const patch = calendarDraftDropped(values)
+  const window = values.currentHolidaySettingsWindowDisplayState.kind === 'hidden' ? {} : { currentHolidaySettingsWindowDisplayState: { kind: 'hidden' } as const }
+  const patch = { ...window, ...calendarDraftDropped(values) }
   return Object.keys(patch).length === 0 ? unchanged(values) : moved(values, patch)
 }
 
@@ -1399,7 +1542,7 @@ const HANDLERS: {
   searchEntryPressed: onSearchEntryPressed,
   searchPanelMinimizeToggled: (values) => windowDisplayToggled(values, 'currentSearchPanelDisplayState', MINIMIZE_TOGGLED_TO),
   searchPanelMaximizeToggled: (values) => windowDisplayToggled(values, 'currentSearchPanelDisplayState', MAXIMIZE_TOGGLED_TO),
-  searchPanelClosePressed: onSearchPanelClosePressed,
+  searchPanelClosePressed: (values) => windowHidden(values, 'currentSearchPanelDisplayState'),
   searchHitJumped: onSearchHitJumped,
   helpEntryPressed: onHelpEntryPressed,
   helpMinimizeToggled: (values) => windowDisplayToggled(values, 'currentHelpDisplayState', MINIMIZE_TOGGLED_TO),
@@ -1422,6 +1565,20 @@ const HANDLERS: {
   calendarApplyEntryPressed: onCalendarApplyEntryPressed,
   holidaySettingsWindowClosed: onHolidaySettingsWindowClosed,
   documentReplacedByOpenOrNew: onDocumentReplacedByOpenOrNew,
+  delayDiagnosisRunAsked: (values) => delayDiagnosisShownAs(values, 'shown'),
+  delayDiagnosisEnded: (values) => delayDiagnosisShownAs(values, 'hidden'),
+  delayDiagnosisReportWindowOpened: (values) => windowOpened(values, 'currentDelayDiagnosisReportWindowDisplayState'),
+  delayDiagnosisReportWindowMinimizeToggled: (values) => windowDisplayToggled(values, 'currentDelayDiagnosisReportWindowDisplayState', MINIMIZE_TOGGLED_TO),
+  delayDiagnosisReportWindowMaximizeToggled: (values) => windowDisplayToggled(values, 'currentDelayDiagnosisReportWindowDisplayState', MAXIMIZE_TOGGLED_TO),
+  delayDiagnosisReportWindowClosed: (values) => windowHidden(values, 'currentDelayDiagnosisReportWindowDisplayState'),
+  resourceListWindowOpened: (values) => windowOpened(values, 'currentResourceListWindowDisplayState'),
+  resourceListWindowMinimizeToggled: (values) => windowDisplayToggled(values, 'currentResourceListWindowDisplayState', MINIMIZE_TOGGLED_TO),
+  resourceListWindowMaximizeToggled: (values) => windowDisplayToggled(values, 'currentResourceListWindowDisplayState', MAXIMIZE_TOGGLED_TO),
+  resourceListWindowClosed: (values) => windowHidden(values, 'currentResourceListWindowDisplayState'),
+  holidaySettingsWindowOpened: (values) => windowOpened(values, 'currentHolidaySettingsWindowDisplayState'),
+  holidaySettingsWindowMinimizeToggled: (values) => windowDisplayToggled(values, 'currentHolidaySettingsWindowDisplayState', MINIMIZE_TOGGLED_TO),
+  holidaySettingsWindowMaximizeToggled: (values) => windowDisplayToggled(values, 'currentHolidaySettingsWindowDisplayState', MAXIMIZE_TOGGLED_TO),
+  parentTaskLinksToggled: onParentTaskLinksToggled,
 }
 
 // Spec: SF-2, SF-8, T-280
