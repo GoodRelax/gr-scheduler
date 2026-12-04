@@ -50,8 +50,10 @@ const WIDTHS: readonly { readonly name: string; readonly size: { width: number; 
 // Spec: U-53
 const TOOLTIP_LAYER = `[data-role="${bare(specTable('T-103').rows.find((row) => row.id === 'U-53')?.cells[0] ?? '')}"]`
 
-// Why: the hover has to outlast S-124 and the frame that follows it; this is the allowance past it.
-const SHOW_ALLOWANCE_MS = 1_500
+// Why: this case judges the box (IN-7), not when it comes; EZ-2's wait is measured on the page's clock by
+// Why: cr-576. A wall-clock deadline of S-124 + 1.5 s missed a box that came late under load: 6 of 15 loaded
+// Why: runs, a different icon each time, every one shown within 5 s more (DFC-3863, 2026-12-04).
+const SHOWN_DEADLINE_MS = 15_000
 
 interface Measured {
   readonly icon: string
@@ -158,7 +160,7 @@ async function hoverAndRead(page: Page, icon: string): Promise<Measured | null> 
   if (at === null) return null
   await page.mouse.move(at.x, at.y)
   const shown = await expect
-    .poll(() => shownTips(page), { timeout: S_124_MS + SHOW_ALLOWANCE_MS })
+    .poll(() => shownTips(page), { timeout: SHOWN_DEADLINE_MS })
     .toBeGreaterThan(0)
     .then(
       () => true,
@@ -226,7 +228,7 @@ for (const width of WIDTHS) {
         }
       }
       test.info().annotations.push({ type: 'no tooltip seen', description: silent.join(' ') || '(none)' })
-      expect(silent, `EZ-2: hovering past S-124 (${S_124_MS} ms) showed no description`).toEqual([])
+      expect(silent, `EZ-2: resting past S-124 (${S_124_MS} ms) showed no description within ${SHOWN_DEADLINE_MS} ms`).toEqual([])
       expect(problems).toEqual([])
     } finally {
       await context.close()

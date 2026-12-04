@@ -149,6 +149,10 @@ interface Stage {
   answer(which: string): Promise<void>
 }
 
+// Why: the answer settles in one digest (a millisecond or two alone); 5 s leaves a loaded machine room.
+const ANSWER_DEADLINE_MS = 5_000
+const ANSWER_STEP_MS = 20
+
 function stage(language: DisplayLanguage = 'ja'): Stage {
   const pen = host()
   const views: ScreenView[] = []
@@ -212,8 +216,14 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
       send(pointer('up', 700, 400))
       drawn(null)
       // Why: the match ends by asking for a frame (UF-166); a fixed count of turns loses to a loaded digest worker (DFC-2417).
-      await pen.frameAsked()
-      pen.runAnimationFrames()
+      // Why: frameAsked() wakes on any frame asked for, and the waits the press starts (the hint timers) ask too; one
+      // Why: wake before the digest read U-60 still open, 1 run in 3 alone (DFC-3863). So wake until the answered
+      // Why: surface goes, up to a deadline the caller's assertion then judges.
+      const deadline = Date.now() + ANSWER_DEADLINE_MS
+      while (last().openModal?.surface === U_60 && Date.now() < deadline) {
+        await Promise.race([pen.frameAsked(), new Promise<void>((done) => setTimeout(done, ANSWER_STEP_MS))])
+        pen.runAnimationFrames()
+      }
     },
   }
 }
