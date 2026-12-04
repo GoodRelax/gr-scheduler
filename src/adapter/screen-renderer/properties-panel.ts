@@ -786,7 +786,6 @@ function assigneeControls(
   }]
 }
 
-
 // Why: a oneInput row draws one input, for its first column; the commit writes the others (field-commit.ts).
 /** @purity pure */
 function drawnColumnsOf<Column>(item: { readonly oneInput: boolean; readonly columns: readonly Column[] }): readonly Column[] {
@@ -1068,8 +1067,9 @@ function dependencyText(
   return kind === undefined ? textOfValue(dependency.type) : kind.abbreviation
 }
 
-// Spec: IMPS-349, IMPS-366, IMPS-367
+// Spec: IMPS-349, IMPS-366, IMPS-367, IMPS-350, IMPS-361, TX-3
 // Why: only the lag is editable (CM-38); kind and both ends are read-only rows of table T-016.
+// Why: a host number entry shows nothing for a lag spelled with a unit (3h, 30m), so that lag is a text entry.
 /** @purity pure */
 function dependencyFields(
   schedule: ScheduleData,
@@ -1086,12 +1086,13 @@ function dependencyFields(
     const key: PropertyFieldKey = { holder: 'dependency', successorUid, ordinal, column }
     const text = dependencyText(schedule, dependency, successorUid, column, language, inTime)
     const control = controlOf(key, 'PredecessorLink', column, text, labelCoef)
+    const isSpelledLength = inTime !== null || !Number.isFinite(Number(text))
     return {
       row: item.row,
       name: itemName(item.row, language),
       text,
       isEditable,
-      controls: isEditable ? [inTime !== null ? controlInTime(control, column) : control] : [],
+      controls: isEditable ? [isSpelledLength ? controlInTime(control, column) : control] : [],
     }
   })
 }
@@ -1352,7 +1353,6 @@ type ThemeHueName = NonNullable<DocumentSettings['themeHue']>
 function themeHueOf(settings: DocumentSettings): ThemeHueName {
   return settings.themeHue ?? settingDefaultOf<ThemeHueName>('themeHue')
 }
-
 
 const THEME_HUE_SWATCH_ROW = 'S-151'
 
@@ -2529,8 +2529,8 @@ const FACE_OF_ITEM: Readonly<Record<Selection['items'][number]['kind'], PanelFac
 
 const PANEL_FACE_ORDER: readonly PanelFace[] = ['task', 'taskGroup', 'commentBox', 'highlightBox', 'dependency']
 
-// Spec: FR-052
-// Why: the kinds of content the panel shows, each once, in table T-016's order; none while it is hidden.
+// Spec: FR-052, IMPS-1790, IMPS-25
+// Why: the kinds the panel shows, each once, in T-016's order; a task group only with no item picked; none while hidden.
 /** @purity pure */
 export function panelFacesOf(
   content: ScreenSession['screen']['currentPropertiesPanelContentState'],
@@ -2541,7 +2541,7 @@ export function panelFacesOf(
   if (content.kind === 'documentSettingsDisplayed') return ['documentSettings']
   const subject = panelSubjectOf(content.subject, selection, selectedTaskGroupIds)
   const shown = new Set<PanelFace>(subject.selection.items.flatMap((item) => FACE_OF_ITEM[item.kind] ?? []))
-  if (subject.taskGroupIds.length > 0) shown.add('taskGroup')
+  if (subject.selection.items.length === 0 && subject.taskGroupIds.length > 0) shown.add('taskGroup')
   return PANEL_FACE_ORDER.filter((face) => shown.has(face))
 }
 

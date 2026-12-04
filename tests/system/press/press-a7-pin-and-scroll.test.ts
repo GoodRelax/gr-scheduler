@@ -165,8 +165,8 @@ test('DFC-1222: a double click in the pinned band over a task scrolled under it 
   await settle(page)
 })
 
-// Spec: T-332, SJ-4, SJ-6, SJ-7, RS-66, FR-098
-test('DFC-1282: a search jump to a task on a pinned task group drawn in the band tells nothing and moves only sideways, even with no room below the band', async () => {
+// Spec: T-332, SJ-6, SJ-7, SJ-8, RS-66, FR-098
+test('DFC-1282: a search jump to a task on a pinned task group drawn in the band tells nothing and moves only sideways; one to a pinned task group left out of the band tells RS-66', async () => {
   test.setTimeout(300_000)
   const p1 = groupId(201)
   const p2 = groupId(202)
@@ -217,18 +217,39 @@ test('DFC-1282: a search jump to a task on a pinned task group drawn in the band
   const bar = await boxOf(`${CANVAS_SVG} [data-figure="task-901-plan"]`)
   const toldInBand = await toldReason(page, 'RS-66')
   const chosenInBand = JSON.stringify(await page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection()))
-  // Step: the search window is closed by its own close entrance.
+  // Step: the search window is closed by its own close entrance before the next document is dropped.
   const close = await boxOf(`${SEARCH_WINDOW} [data-icon="IC-52"]`)
   if (close !== null) {
     await page.mouse.click(close.x + close.width / 2, close.y + close.height / 2)
     await settle(page)
   }
+  // Step: five pinned task groups (S-127) on the same low window, so the last ones are left out of the band.
+  const many = Array.from({ length: 5 }, (_x, i) => groupId(500 + i))
+  const groups2: Record<string, unknown>[] = many.map((id, i) => ({ id, name: `Pin ${i}`, siblingIndex: i, style: theme }))
+  const tasks2: Record<string, unknown>[] = many.map((id, i) => taskOn(600 + i, id, '2026-07-06', '2026-07-08', i === 4 ? 'Last pinned task' : `Pin task ${i}`))
+  tasks2[4] = taskOn(604, many[4] ?? '', '2026-03-02', '2026-03-06', 'Last pinned task')
+  tasks2.push(...stack(810, many[0] ?? '', '2026-07-06', '2026-07-08'), ...stack(830, many[1] ?? '', '2026-07-06', '2026-07-08'))
+  groups2.push({ id: groupId(700), name: 'Plain', siblingIndex: 5, style: theme })
+  tasks2.push(taskOn(701, groupId(700), '2026-07-06', '2026-07-08'))
+  await openByDrop(page, 'press-a7-1282b.json', documentWith(groups2, tasks2, { pinnedTaskGroupIds: many, dayWidthPx: 24, ...fixedView('2026-06-29', many[0] ?? '') }))
+  expect((await readDocument(page)).scheduleData.tasks.some((t) => t['uid'] === 604), 'premise: the five-pin document is open').toBe(true)
+  const lastDrawn = (await page.locator(`${ROW}[data-group-id="${many[4]}"]`).count()) > 0
+  const tops2 = await rowTops()
+  const day2 = await leftDay()
+  await jumpTo('Last pinned task', 604)
+  const toldLeftOut = await toldReason(page, 'RS-66')
+  const chosenLeftOut = JSON.stringify(await page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection()))
+  const lastDrawnAfter = (await page.locator(`${ROW}[data-group-id="${many[4]}"]`).count()) > 0
+  const barAfter = await boxOf(`${CANVAS_SVG} [data-figure="task-604-plan"]`)
+  const tops2After = await rowTops()
+  const day2After = await leftDay()
+  await page.keyboard.press('Escape')
   await page.setViewportSize(VIEWPORT)
   await settle(page)
   const moved = Object.keys(topsBefore).filter((id) => topsAfter[id] !== undefined && Math.abs((topsAfter[id] ?? 0) - (topsBefore[id] ?? 0)) > 0.5)
   test.info().annotations.push({
     type: 'measured',
-    description: `window ${height}px: band bottom ${bandLow.toFixed(1)}, lanes bottom ${lanesLow.bottom.toFixed(1)}, task group height ${rowHeight.toFixed(1)}; jump to the pinned task: RS-66 told ${toldInBand}, ${moved.length} rows moved vertically, left day ${dayBefore.toFixed(2)} -> ${dayAfter.toFixed(2)}, bar middle ${bar === null ? 'none' : (bar.x + bar.width / 2).toFixed(1)} against lanes middle ${((lanesLow.left + lanesLow.right) / 2).toFixed(1)}, selection ${chosenInBand.slice(0, 80)}`,
+    description: `window ${height}px: band bottom ${bandLow.toFixed(1)}, lanes bottom ${lanesLow.bottom.toFixed(1)}, task group height ${rowHeight.toFixed(1)}; jump to the pinned task: RS-66 told ${toldInBand}, ${moved.length} rows moved vertically, left day ${dayBefore.toFixed(2)} -> ${dayAfter.toFixed(2)}, bar middle ${bar === null ? 'none' : (bar.x + bar.width / 2).toFixed(1)} against lanes middle ${((lanesLow.left + lanesLow.right) / 2).toFixed(1)}, selection ${chosenInBand.slice(0, 80)}; five pins: last pinned drawn ${lastDrawn}, RS-66 told ${toldLeftOut}, left day ${day2.toFixed(2)} -> ${day2After.toFixed(2)}, rows moved ${JSON.stringify(tops2) !== JSON.stringify(tops2After)}, selection ${chosenLeftOut.slice(0, 80)}, the fifth pin drawn after the jump ${lastDrawnAfter}, task 604 bar ${barAfter === null ? 'not drawn' : `at x ${barAfter.x.toFixed(1)} y ${barAfter.y.toFixed(1)}`}`,
   })
   expect(lanesLow.bottom - bandLow, 'premise: less room under the band than one task group').toBeLessThan(rowHeight)
   expect(chosenInBand.includes('901'), 'premise: the press on the search row jumped (SJ-4 chose the task)').toBe(true)
@@ -236,6 +257,10 @@ test('DFC-1282: a search jump to a task on a pinned task group drawn in the band
   expect(moved, 'SJ-7: SJ-5 is not done, nothing moves vertically').toEqual([])
   expect(dayAfter, 'SJ-6: the view moved sideways to the task').toBeLessThan(dayBefore - 30)
   expect(Math.abs((bar?.x ?? 0) + (bar?.width ?? 0) / 2 - (lanesLow.left + lanesLow.right) / 2), 'SJ-6: the bar middle is the lanes middle, within half a day').toBeLessThan(12)
+  expect(lastDrawn, 'premise: the fifth pinned task group is left out of the band').toBe(false)
+  expect(toldLeftOut, 'SJ-8: RS-66 for a pinned task group not drawn').toBe(true)
+  expect(Math.abs(day2After - day2), 'SJ-8: nothing moves sideways').toBeLessThan(0.01)
+  expect(JSON.stringify(tops2After), 'SJ-8: nothing moves vertically').toBe(JSON.stringify(tops2))
 })
 
 // Spec: MK-5, T-023

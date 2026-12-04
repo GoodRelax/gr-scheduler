@@ -128,6 +128,29 @@ test('DFC-3006: the App Header holds exactly the T-109 App Header rows, the AI g
   expect(aiDrawn).toEqual(['IC-115', 'IC-20'])
 })
 
+// Spec: FR-029, IMPS-1104, IMPS-1105, S-138, S-141, S-237, S-235
+test('DFC-623: every glyph entrance of the App Header is S-138 x S-235 + 2 x (S-141 x S-235 + drawn frame) wide, the frame drawn max(1px, S-237 x S-235)', async () => {
+  // Why: IMPS-1104 draws a frame under 1px after S-235 at 1px and counts the drawn frame in the outer width (DFC-3926).
+  const frame = Math.max(1, setting('S-237') * S_235)
+  const width = setting('S-138') * S_235 + 2 * (setting('S-141') * S_235 + frame)
+  const read = await page.evaluate((commands) => {
+    return [...document.querySelectorAll(`${commands} > [data-icon]`)]
+      .filter((one) => (one.textContent ?? '').trim() === '')
+      .map((one) => {
+        const style = getComputedStyle(one)
+        return { icon: one.getAttribute('data-icon') ?? '', width: one.getBoundingClientRect().width, frame: Number.parseFloat(style.borderLeftWidth) }
+      })
+  }, COMMANDS)
+  const widths = [...new Set(read.map((one) => one.width.toFixed(2)))]
+  const frames = [...new Set(read.map((one) => one.frame.toFixed(2)))]
+  test.info().annotations.push({ type: 'measured', description: `${read.length} glyph entrances; widths ${widths.join(', ')}px (spec ${width.toFixed(2)}); frames ${frames.join(', ')}px (spec ${frame.toFixed(2)})` })
+  expect(read.length).toBeGreaterThan(20)
+  for (const one of read) {
+    expect(Math.abs(one.width - width), `${one.icon} outer width`).toBeLessThanOrEqual(0.1)
+    expect(Math.abs(one.frame - frame), `${one.icon} frame`).toBeLessThanOrEqual(0.1)
+  }
+})
+
 // Spec: FR-051, BR-1, BR-2, BR-4, BR-5
 test('DFC-1352: the Branding GRS stands left of the title in its seat, S-490 x S-235 in S-147, and opens S-459 in a new tab', async () => {
   const look = await page.evaluate((branding) => {

@@ -135,7 +135,7 @@ test('DFC-2220: on the start-up screen task 1 starts S-534 right of the Row Area
 test('DFC-639: while held, the drawn width is the width the release at that point leaves -- left of the floor, at it and right of it -- and a release that keeps the value marks nothing unsaved', async () => {
   test.setTimeout(240_000)
   const seen: string[] = []
-  // Why: right of the floor first, then onto it -- once at the floor the divider stays stuck (DFC-620), so the floor comes last.
+  // Why: right of the floor first, then onto it, so each step starts from a width the last one left.
   for (const dx of [50, -20, -500]) {
     const before = await taskGroupPanelWidth()
     const pulled = await dragTaskGroupDivider(dx, 8)
@@ -213,4 +213,44 @@ test('DFC-644: the whole S-134 band of the Properties Panel edge grabs it, and t
   expect(Math.abs(narrower.after - (w0 - 40)), 'the right pull leaves the narrower width').toBeLessThan(1.5)
   expect(Math.abs(wider.after - w0), 'the left pull widens it back').toBeLessThan(1.5)
   expect(Math.abs(floor.after - S_248), 'the pull stops at S-248').toBeLessThan(1.5)
+})
+
+// Spec: FR-052, FR-039, IMPS-1245, JDG-133
+test('DFC-620: held, the Task Group Panel stops at its floor; the release does not grow the saved width; afterwards three pulls of 40 px right widen it each time and follow the pointer', async () => {
+  test.setTimeout(240_000)
+  const seen: string[] = []
+  for (const ratio of [1, 0.5]) {
+    const outcome = await page.evaluate((ratio) => {
+      const api = (window as any).grSchedulerAgentApi
+      return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editDocumentSettings', set: { displayScaleRatio: ratio, taskGroupPanelWidthPx: 300 } }] })
+    }, ratio)
+    expect(outcome.isAccepted, `premise: display scale ${ratio}`).toBe(true)
+    await settle(page)
+    const controlBefore = await taskGroupPanelWidth()
+    const control = await dragTaskGroupDivider(40, 8)
+    const savedBefore = await savedTaskGroupPanelWidth()
+    const toFloor = await dragTaskGroupDivider(-400, 10)
+    const floor = toFloor.after
+    const savedAtFloor = await savedTaskGroupPanelWidth()
+    const awayFromFloor = await dragTaskGroupDivider(-60, 6)
+    const savedAway = await savedTaskGroupPanelWidth()
+    const pulls: { held: number[]; after: number; before: number; pressedOn: string }[] = []
+    for (let i = 0; i < 3; i += 1) {
+      const before = await taskGroupPanelWidth()
+      pulls.push({ ...(await dragTaskGroupDivider(40, 8)), before })
+    }
+    seen.push(
+      `scale ${ratio}: control pull of 40 px right before the floor ${controlBefore.toFixed(2)} -> ${control.after.toFixed(2)}; saved ${savedBefore}; held to -400 px: last held widths ${toFloor.held.slice(-3).map((w) => w.toFixed(2)).join('/')}, after ${floor.toFixed(2)}, saved ${savedAtFloor}; pulled 60 px left at the floor: after ${awayFromFloor.after.toFixed(2)}, saved ${savedAway}; three 40 px right pulls: ${pulls.map((p) => `${p.before.toFixed(2)}->${p.after.toFixed(2)} (held ${p.held.map((w) => w.toFixed(1)).join(',')}, pressed on ${p.pressedOn})`).join('; ')}`,
+    )
+    test.info().annotations.push({ type: 'measured', description: seen.join(' || ') })
+    expect(control.after - controlBefore, `premise at scale ${ratio}: before the floor a 40 px pull widens the panel`).toBeGreaterThan(38.5)
+    expect(Math.abs(toFloor.held[toFloor.held.length - 1]! - toFloor.held[toFloor.held.length - 2]!), `scale ${ratio}: held past the floor, the panel stays at the floor`).toBeLessThan(0.5)
+    expect(savedAtFloor, `scale ${ratio}: JDG-133 -- the release at the floor does not grow the saved width`).toBeLessThanOrEqual(savedBefore)
+    expect(savedAway, `scale ${ratio}: pulling left at the floor does not grow the saved width`).toBeLessThanOrEqual(savedAtFloor)
+    for (const [i, p] of pulls.entries()) {
+      expect(p.after - p.before, `scale ${ratio}: pull ${i + 1} widens the panel by the 40 px pulled`).toBeGreaterThan(38.5)
+      expect(Math.abs(p.held[p.held.length - 1]! - (p.before + 40)), `scale ${ratio}: pull ${i + 1} is drawn at the pointer while held (FR-052)`).toBeLessThan(1.5)
+    }
+  }
+  test.info().annotations.push({ type: 'measured', description: seen.join(' || ') })
 })

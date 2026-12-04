@@ -56,7 +56,7 @@ import {
 import { labelWidth } from './label-width'
 import { nameLabelOf, nameLabelWidthOf, isPlanSpanningYears } from './name-label'
 import { outsideLabelOf, percentLabelOf } from './percent-label'
-import { liftedTaskGroups, pinnedBandOf, shiftedPlacements } from './pinned-band'
+import { liftedTaskGroups, pinnedBandFieldsOf, pinnedBandOf, shiftedPlacements } from './pinned-band'
 import { scrollOffsetOf, scrolledPlacements, scrolledTaskGroups } from './task-group-scroll'
 import {
   actualPlacementOf,
@@ -190,6 +190,7 @@ export interface ScheduleLayout {
   readonly contentX0: number | null
   readonly pinnedBandHeight?: number
   readonly scrollAreaY?: number
+  readonly droppedPinnedTaskGroupIds?: ReadonlySet<string>
   readonly stackSafetyCapReached: StackSafetyCapStop | null
   readonly shownTaskUids?: ReadonlySet<number> | null
 }
@@ -777,8 +778,7 @@ export function layoutFromSchedule(
     contentWidth,
     contentHeight,
     contentX0,
-    pinnedBandHeight: band.height,
-    scrollAreaY: band.scrollAreaY,
+    ...pinnedBandFieldsOf(band),
     stackSafetyCapReached: capStop,
     shownTaskUids,
   }
