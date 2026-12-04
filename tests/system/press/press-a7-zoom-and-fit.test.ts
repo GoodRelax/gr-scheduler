@@ -399,3 +399,63 @@ test('DFC-628: on a 400 px window a document of ten stacked tasks in one task gr
   expect(Math.abs((fromOpened?.ratio ?? 0) - (fromBottom?.ratio ?? 0)), 'the stop from an opened middle zoom is the same').toBeLessThanOrEqual(1e-6)
 })
 
+// Spec: MK-4, ZE-3, IMPS-1484
+// Why: the zoom keeps the point under the pointer, so from the lanes middle the grown band leaves the top and is cut.
+const altWheelToTheEnd = async (deltaY: number, limit = 80): Promise<VerticalZoom> => {
+  const lanes = await lanesOf()
+  await page.mouse.move((lanes.left + lanes.right) / 2, lanes.top + 1)
+  let before = await verticalZoomOf()
+  for (let i = 0; i < limit; i += 1) {
+    await page.keyboard.down('Alt')
+    await page.mouse.wheel(0, deltaY)
+    await page.keyboard.up('Alt')
+    await settle(page)
+    const after = await verticalZoomOf()
+    if (JSON.stringify(after) === JSON.stringify(before)) return after
+    before = after
+  }
+  throw new Error(`the Alt wheel ${deltaY} never reached an end in ${limit} turns`)
+}
+
+// Spec: FR-016, BC-2, BC-5, S-36, S-38, S-236
+test('DFC-374: on a 340 px window with a fixed view, the Alt wheel enlarge stops where the tallest band reaches the Task Group Lanes, below the text ceiling', async () => {
+  test.setTimeout(400_000)
+  const textCeiling = settingNumber('T-201', 'S-36') * settingNumber('T-201', 'S-38') * settingNumber('T-206', 'S-236')
+  await page.setViewportSize({ width: VIEWPORT.width, height: 340 })
+  await openByDrop(page, 'press-a7-374.json', stackedDocument())
+  const atOne = Math.max(...(await bandHeights()))
+  await altWheelToTheEnd(120)
+  const stopped = await altWheelToTheEnd(-120)
+  const lanes = await lanesOf()
+  const tallest = Math.max(...(await bandHeights()))
+  const fonts = await nameFonts()
+  const message = await scaleMessage()
+  await page.setViewportSize(VIEWPORT)
+  await settle(page)
+  test.info().annotations.push({
+    type: 'measured',
+    description: `window 1920x340, ten stacked tasks, fixed view at 24 px a day: tallest band ${atOne.toFixed(2)}px as opened; stopped at ${JSON.stringify(stopped)}, message "${message}"; Task Group Lanes ${(lanes.bottom - lanes.top).toFixed(2)}px; tallest band ${tallest.toFixed(2)}px; task name fonts max ${Math.max(...fonts).toFixed(2)}px against the text ceiling ${textCeiling.toFixed(2)}px`,
+  })
+  expect(Number.isFinite(textCeiling), 'premise: S-36, S-38 and S-236 state numbers').toBe(true)
+  expect(atOne, 'premise: the stacked band is lower than the lanes as opened').toBeLessThan(lanes.bottom - lanes.top)
+  expect(fonts.length, 'premise: task names are drawn').toBeGreaterThan(0)
+  expect(Math.max(...fonts), 'the stop is below the text ceiling').toBeLessThan(textCeiling - 0.02)
+  expect(tallest, 'at the stop the tallest band reaches the Task Group Lanes (BC-2, BC-5)').toBeGreaterThanOrEqual(lanes.bottom - lanes.top - 0.5)
+  expect(tallest, 'and stops there rather than going on').toBeLessThan((lanes.bottom - lanes.top) * 1.05)
+})
+
+// Spec: FR-016, BC-2, BC-5, OP-10, S-77
+test('DFC-374 probe: on a 340 px window in the fit view, the Alt wheel enlarge stops where the tallest band reaches the Task Group Lanes', async () => {
+  test.setTimeout(400_000)
+  await page.setViewportSize({ width: VIEWPORT.width, height: 340 })
+  await openByDrop(page, 'press-a7-374b.json', stackedDocument({}, false))
+  const stopped = await altWheelToTheEnd(-120)
+  const lanes = await lanesOf()
+  const tallest = Math.max(...(await bandHeights()))
+  const saved = (await readDocument(page)).documentSettings['dayWidthPx']
+  const axis = await dayAxis(page)
+  await page.setViewportSize(VIEWPORT)
+  await settle(page)
+  test.info().annotations.push({ type: 'measured', description: `fit view: stopped at ${JSON.stringify(stopped)}; lanes ${(lanes.bottom - lanes.top).toFixed(2)}px; tallest band ${tallest.toFixed(2)}px; saved dayWidthPx ${saved}; drawn day width ${(axis.xOf(1) - axis.xOf(0)).toFixed(3)}px` })
+  expect(tallest).toBeGreaterThanOrEqual(lanes.bottom - lanes.top - 0.5)
+})
