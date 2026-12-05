@@ -1,0 +1,56 @@
+# Type check, build and unit tests on every pull request into develop or main.
+#
+# Why this exists: cloud threads in Claude Projects do not run the hooks in
+# .claude/settings.json (https://code.claude.com/docs/en/claude-projects.md,
+# "What threads pick up from your repositories"), so the after-edit check and
+# the git guards are silent there. This workflow is the check that still runs
+# on whatever a cloud thread pushes. It is not GT-2: the local gate stays the
+# last word before a release (CLAUDE.md section 3.3).
+#
+# What it leaves out, on purpose:
+#   - e2e and the performance runs: the integrator runs those locally, one at a time.
+#   - npm run check (check.sh): checks 58 and 95 are red on any Linux runner
+#     for reasons unrelated to a change (CLAUDE.md section 3.4).
+#   - The MSPDI XSD readers: the schema is gitignored (JDG-644), so
+#     vitest.config.ts skips them and reports them as skipped.
+name: pr-checks
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the run it replaces.
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          # The same major as pages.yml, so the PR is checked on the Node that deploys.
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build single-file app
+        run: npm run build
+
+      - name: Unit, contract and integration tests (Vitest)
+        run: npm test
