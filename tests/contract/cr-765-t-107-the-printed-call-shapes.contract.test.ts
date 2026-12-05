@@ -26,7 +26,7 @@ const memberNamed = (name: string): PrintedMember => {
 const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 
 const GLOSSARY_POINTER = '表 T-107（`Agent API` のメンバ）と、その呼び方（引数・型・戻り値）は `_assets/tbl-agent-api-members.md` が持つ'
-const VERSION_SENTENCE = 'いまの版は `2026-11-29T22:28:22Z` である（`AM-1` が返す値）。'
+const VERSION_SENTENCE = 'いまの版は `2026-12-05T09:40:40Z` である（`AM-1` が返す値）。'
 // Why: CR-822 (JDG-2985) keeps the promise here; when and how the version is raised is docs/development-rules/10-versions.md.
 const CHANGE_RAISES_VERSION = '呼び方が変われば、版はそれまでのどの版よりも新しい時刻になる（表 T-035 の `AG-1`）。'
 const TWENTY_TWO = '**`Agent API` は 1 つの面に 28 のメンバをフラットに並べる。**'
@@ -44,18 +44,18 @@ const AM_19_POINTS_AT_25 = '`readSearchRows`（`AM-25`）の遅れは基準日�
 const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], string])[] = [
   ['AM-1', 'agentApiVersionUtc', [], 'string'],
   ['AM-2', 'schemaVersionUtc', [], 'string'],
-  ['AM-30', 'readSchema', ["part: 'document' | 'commands' | 'notes'", 'defs: readonly string[]', 'returnWholeSchema: boolean'], 'string'],
-  ['AM-3', 'readDocument', ['includePassthrough: boolean', 'taskUids: readonly number[]', 'parts: readonly string[]'], 'ScheduleDocument'],
+  ['AM-30', 'readSchema', ["part: 'document' | 'commands' | 'notes'", 'defs: readonly string[]', 'returnsWholeSchema: boolean'], 'string'],
+  ['AM-3', 'readDocument', ['includesPassthrough: boolean', 'taskUids: readonly number[]', 'parts: readonly string[]'], 'ScheduleDocument'],
   ['AM-4', 'readStamp', [], 'DocumentStamp'],
   ['AM-5', 'readSelection', [], 'Selection'],
-  ['AM-25', 'readSearchRows', ['word: string', 'followScreenFiltersAndSort: boolean', 'offset: number', 'limit: number'], 'SearchWindowPage'],
+  ['AM-25', 'readSearchRows', ['word: string', 'followsScreenFiltersAndSort: boolean', 'offset: number', 'limit: number'], 'SearchWindowPage'],
   [
     'AM-28',
     'readTableRows',
     [
       "table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'",
       'word: string',
-      'followScreenFiltersAndSort: boolean',
+      'followsScreenFiltersAndSort: boolean',
       'offset: number',
       'limit: number',
     ],
@@ -193,12 +193,12 @@ describe('AM-17 and AM-11 to AM-15: the keys only the MCP tool takes', () => {
   })
 
   // Spec: AM-11, AM-12, AM-13, AM-14, AM-15, AV-21
-  it('the six export rows print fileName and overwrite as MCP-only keys', () => {
+  it('the six export rows print fileName and canOverwrite as MCP-only keys', () => {
     for (const name of ['exportJson', 'exportMspdi', 'exportSvg', 'exportPng', 'exportEmbeddedHtml', 'exportFixLogTsv']) {
       const one = memberNamed(name)
       expect(one.arguments.map((argument) => [argument.name, argument.typeText, argument.isMcpOnly]), name).toEqual([
         ['fileName', 'string', true],
-        ['overwrite', 'boolean', true],
+        ['canOverwrite', 'boolean', true],
       ])
       expect(one.arguments[0]?.meaning, name).toContain('SavedFile')
     }

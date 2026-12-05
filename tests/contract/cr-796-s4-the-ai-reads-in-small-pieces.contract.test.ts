@@ -45,8 +45,8 @@ const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupA
 
 // Why: the calls under test take optional trailing arguments in the spec; typed loosely so the file compiles either way.
 interface Reader {
-  readDocument(includePassthrough?: boolean, taskUids?: readonly number[]): Document
-  readSearchRows(word: string, followScreenFiltersAndSort?: boolean, offset?: number, limit?: number): SearchWindowPage
+  readDocument(includesPassthrough?: boolean, taskUids?: readonly number[]): Document
+  readSearchRows(word: string, followsScreenFiltersAndSort?: boolean, offset?: number, limit?: number): SearchWindowPage
 }
 
 interface State {
@@ -208,7 +208,7 @@ const filter = (column: string, hiddenValues: string[], fromDate: string | null 
         ...(toDate === null ? {} : { lastDay: toDate.slice(0, 10) }),
       }
 // Spec: AM-3, AG-2
-describe('AM-3 readDocument(includePassthrough, taskUids) -- the passthrough fields are left out unless asked for', () => {
+describe('AM-3 readDocument(includesPassthrough, taskUids) -- the passthrough fields are left out unless asked for', () => {
   it('premise: the starting document holds passthrough keys', () => {
     expect(hasKeyDeep(wholeTemplate(), CARRY_KEYS)).toBe(true)
   })
@@ -290,13 +290,13 @@ describe('AM-3 readDocument(false, taskUids) -- the groups that belong to a task
     expect(uidsIn(schedule['tasks'], 'uid')).toEqual([101, 102, 103])
   })
 
-  it('a list with includePassthrough true keeps the passthrough fields of the task asked for', () => {
+  it('a list with includesPassthrough true keeps the passthrough fields of the task asked for', () => {
     const read = readerOf(build()).readDocument(true, [102])
     expect(uidsIn(read.scheduleData.tasks, 'uid')).toEqual([102])
     expect(hasKeyDeep((read.scheduleData.tasks ?? [])[0], CARRY_KEYS)).toBe(true)
   })
 
-  it('a list with includePassthrough false leaves the passthrough fields out of the task asked for', () => {
+  it('a list with includesPassthrough false leaves the passthrough fields out of the task asked for', () => {
     const read = readerOf(build()).readDocument(false, [102])
     expect(hasKeyDeep(read, CARRY_KEYS)).toBe(false)
   })
@@ -394,14 +394,14 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
 const searchState = (searchPanel: Loose = {}): State => stateOf(searchedDocument(searchPanel))
 
 // Spec: AM-25, T-372
-describe('AM-25 readSearchRows(word, followScreenFiltersAndSort) -- true applies the column filters and the sort of the search window; false does not', () => {
+describe('AM-25 readSearchRows(word, followsScreenFiltersAndSort) -- true applies the column filters and the sort of the search window; false does not', () => {
   it('no filter and no sort: true and false give the same rows in the default order (the start day)', () => {
     const reader = readerOf(searchState())
     expect(uidsOf(reader.readSearchRows('', true))).toEqual([201, 202, 203, 204])
     expect(uidsOf(reader.readSearchRows('', false))).toEqual([201, 202, 203, 204])
   })
 
-  it('followScreenFiltersAndSort defaults to true', () => {
+  it('followsScreenFiltersAndSort defaults to true', () => {
     const reader = readerOf(searchState({ columnFilters: [filter('taskName', ['Bravo'])] }))
     expect(uidsOf(reader.readSearchRows(''))).toEqual([201, 203, 204])
   })

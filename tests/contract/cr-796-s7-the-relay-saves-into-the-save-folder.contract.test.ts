@@ -1,4 +1,4 @@
-// CR-796 slice 7 spec-only tests: the relay saves an export into the save folder -- fileName / overwrite, AV-21, .bak (AG-12 (9), design 3.1, 5, 7).
+// CR-796 slice 7 spec-only tests: the relay saves an export into the save folder -- fileName / canOverwrite, AV-21, .bak (AG-12 (9), design 3.1, 5, 7).
 
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
@@ -266,7 +266,7 @@ const CLAUSE_WRITES =
   '書き出しの道具（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-11`〜`AM-15`）が MCP だけの鍵 `fileName` を受けたとき、`GRS` は、取次で、ページが返した値を、人が取次の設定で決めたフォルダの中へファイルとして書くこと。'
 const CLAUSE_OUTSIDE = '`GRS` は、取次で、`..`・絶対の所・ドライブ・UNC・装置名・`:` を含む名と、解いた実の所がフォルダの外へ出る名を断ること。'
 const CLAUSE_EXISTS =
-  '取次の設定「上書きの前に確認する」が入っている間、もし鍵が告げる所にファイルが既にあり、`overwrite` が真でない場合、`GRS` は、取次で、書き込みを拒むこと。'
+  '取次の設定「上書きの前に確認する」が入っている間、もし鍵が告げる所にファイルが既にあり、`canOverwrite` が真でない場合、`GRS` は、取次で、書き込みを拒むこと。'
 const CLAUSE_BACKUP = '取次が既にあるファイルを上書きするとき、`GRS` は、前の中身を `.bak` として 1 世代残すこと'
 const CLAUSE_NO_DOCUMENT = '`GRS` は、取次に、文書もドメインの規則も持たせないこと'
 
@@ -387,14 +387,14 @@ describe('AG-12 (9): a save writes the page value into the save folder and answe
     expect(readRepoFile(join(place.folder, 'first.json'), 'utf8')).toBe(FIRST_TEXT)
   })
 
-  it('design 3.1: the page is not handed fileName or overwrite -- the relay reads them and does not carry them', async () => {
+  it('design 3.1: the page is not handed fileName or canOverwrite -- the relay reads them and does not carry them', async () => {
     const { started, page } = await savingSetup()
-    await started.client.callTool('exportJson', { fileName: 'carry-check.json', overwrite: true })
+    await started.client.callTool('exportJson', { fileName: 'carry-check.json', canOverwrite: true })
     const calls = page.callsOf('exportJson')
     expect(calls).toHaveLength(1)
     const text = JSON.stringify(calls[0])
     expect(text).not.toContain('fileName')
-    expect(text).not.toContain('overwrite')
+    expect(text).not.toContain('canOverwrite')
     expect(text).not.toContain('carry-check')
   })
 
@@ -521,7 +521,7 @@ describe('AG-12 (9) / design 5: saveFolderUnavailable when the folder cannot be 
 })
 
 // Spec: AG-12, AV-21
-describe('AG-12 (9): a file that exists is not replaced unless overwrite is true, and the old content is kept as .bak', () => {
+describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is true, and the old content is kept as .bak', () => {
   it(`${CLAUSE_EXISTS} -- the setting is on by default: a second save of the name is refused with fileExists`, async () => {
     const { started, place, content } = await savingSetup()
     await started.client.callTool('exportJson', { fileName: 'a.json' })
@@ -533,20 +533,20 @@ describe('AG-12 (9): a file that exists is not replaced unless overwrite is true
     expect(filesUnder(place.folder)).toEqual(['a.json'])
   })
 
-  it(`${CLAUSE_EXISTS} -- overwrite false is refused the same way`, async () => {
+  it(`${CLAUSE_EXISTS} -- canOverwrite false is refused the same way`, async () => {
     const { started, place, content } = await savingSetup({ confirmBeforeOverwrite: true })
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
-    const result = await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: false })
+    const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: false })
     expect(reasonOf(result)).toBe('fileExists')
     expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe(FIRST_TEXT)
   })
 
-  it(`${CLAUSE_BACKUP} -- overwrite true replaces the file and the old content is a.json.bak`, async () => {
+  it(`${CLAUSE_BACKUP} -- canOverwrite true replaces the file and the old content is a.json.bak`, async () => {
     const { started, place, content } = await savingSetup()
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
-    const result = await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: true })
+    const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
     expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'a.json'), bytes: 6, backupFilePath: placeIn(place.folder, 'a.json.bak') })
     expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe('second')
     expect(readRepoFile(join(place.folder, 'a.json.bak'), 'utf8')).toBe(FIRST_TEXT)
@@ -557,18 +557,18 @@ describe('AG-12 (9): a file that exists is not replaced unless overwrite is true
     const { started, place, content } = await savingSetup()
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
-    await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: true })
+    await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
     content['exportJson'] = 'third!'
-    const result = await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: true })
+    const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
     expect(structuredOf(result)['backupFilePath']).toBe(placeIn(place.folder, 'a.json.bak'))
     expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe('third!')
     expect(readRepoFile(join(place.folder, 'a.json.bak'), 'utf8')).toBe('second')
     expect(filesUnder(place.folder)).toEqual(['a.json', 'a.json.bak'])
   })
 
-  it('AV-21: overwrite true on a name that is not there writes it, backedUpTo is null and no .bak appears', async () => {
+  it('AV-21: canOverwrite true on a name that is not there writes it, backedUpTo is null and no .bak appears', async () => {
     const { started, place } = await savingSetup()
-    const result = await started.client.callTool('exportJson', { fileName: 'new.json', overwrite: true })
+    const result = await started.client.callTool('exportJson', { fileName: 'new.json', canOverwrite: true })
     expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'new.json'), bytes: Buffer.byteLength(FIRST_TEXT), backupFilePath: null })
     expect(filesUnder(place.folder)).toEqual(['new.json'])
   })
@@ -578,13 +578,13 @@ describe('AG-12 (9): a file that exists is not replaced unless overwrite is true
     await started.client.callTool('exportPng', { fileName: 'picture.png' })
     const newer = Buffer.from([1, 2, 3, 4])
     content['exportPng'] = newer.toString('base64')
-    const result = await started.client.callTool('exportPng', { fileName: 'picture.png', overwrite: true })
+    const result = await started.client.callTool('exportPng', { fileName: 'picture.png', canOverwrite: true })
     expect(structuredOf(result)['backupFilePath']).toBe(placeIn(place.folder, 'picture.png.bak'))
     expect(readRepoFile(join(place.folder, 'picture.png')).equals(newer)).toBe(true)
     expect(readRepoFile(join(place.folder, 'picture.png.bak')).equals(PNG_BYTES)).toBe(true)
   })
 
-  it('design 7: confirmBeforeOverwrite false -- an existing file is replaced without overwrite, and the .bak is still kept', async () => {
+  it('design 7: confirmBeforeOverwrite false -- an existing file is replaced without canOverwrite, and the .bak is still kept', async () => {
     const { started, place, content } = await savingSetup({ confirmBeforeOverwrite: false })
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
@@ -598,7 +598,7 @@ describe('AG-12 (9): a file that exists is not replaced unless overwrite is true
     const { started, content } = await savingSetup()
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
-    const result = await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: true })
+    const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
     expect(JSON.stringify(result)).not.toContain('first')
   })
 })

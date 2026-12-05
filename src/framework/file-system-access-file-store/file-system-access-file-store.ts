@@ -533,10 +533,10 @@ export function fileSystemAccessFileStore(
         }
 
         // Trap: keep IF-3's order (point, read the destination, ask, write on true), or DI-4 goes unkept.
-        let canWriteOver: boolean
+        let canOverwrite: boolean
         try {
           const destination = await readWriteDestination(handle)
-          canWriteOver = await write.askToWriteOver(destination)
+          canOverwrite = await write.askToWriteOver(destination)
         } catch (thrown) {
           // Trap: a destination nobody could read is not written over; overwriting is unrecoverable (DI-2).
           return {
@@ -544,7 +544,7 @@ export function fileSystemAccessFileStore(
             fault: fault('unavailable', `${handle.name}: ${whyOf(thrown)}`),
           }
         }
-        if (!canWriteOver) {
+        if (!canOverwrite) {
           return {
             ok: false,
             fault: fault('canceled', `${handle.name}: the overwrite was not agreed to`),

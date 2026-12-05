@@ -184,9 +184,9 @@ describe('mcpToolList: one tool per row of T-107, with the input the argument co
   })
 
   // Spec: AM-11, AM-12, AM-13, AM-14, AM-15
-  it('the five export tools take { fileName, overwrite } and nothing else', () => {
+  it('the five export tools take { fileName, canOverwrite } and nothing else', () => {
     for (const name of ['exportJson', 'exportMspdi', 'exportSvg', 'exportPng', 'exportEmbeddedHtml']) {
-      expect(Object.keys(toolNamed(name).inputSchema.properties), name).toEqual(['fileName', 'overwrite'])
+      expect(Object.keys(toolNamed(name).inputSchema.properties), name).toEqual(['fileName', 'canOverwrite'])
     }
   })
 

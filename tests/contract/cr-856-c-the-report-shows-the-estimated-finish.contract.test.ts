@@ -161,7 +161,7 @@ interface TablePage {
   readonly rows: readonly TableRow[]
 }
 interface Reader {
-  readTableRows(table: string, word?: string, followScreenFiltersAndSort?: boolean): TablePage
+  readTableRows(table: string, word?: string, followsScreenFiltersAndSort?: boolean): TablePage
 }
 
 const CHANGE_WATCHERS = emptyChangeWatchers()
@@ -315,7 +315,7 @@ describe('DT-10 through the Agent API -- readTableRows(delayDiagnosisReport)', (
     expect(textIn(rowOf(page(), WALLED), 'DT-10')).toBe('')
   })
 
-  it('S-636: a saved sort on estimatedFinish orders the rows by the estimated finish, under followScreenFiltersAndSort only', () => {
+  it('S-636: a saved sort on estimatedFinish orders the rows by the estimated finish, under followsScreenFiltersAndSort only', () => {
     const keysOf = (direction: string, follow: boolean): Array<number | string> =>
       page(delayedDocument({ columnSort: { column: 'estimatedFinish', direction } }), follow).rows.map((row) => row.key)
     const ascending = keysOf('ascending', true)

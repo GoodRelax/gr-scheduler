@@ -159,7 +159,7 @@ test.describe('B5 the GRS Relay and the page it serves', () => {
   test('DFC-2641: the tools are the members of the manuscript, and each input takes the manuscript argument names and types', async () => {
     const all = members()
     expect(tools.map((one) => one.name).sort()).toEqual(all.map((one) => one.name).sort())
-    const mcpOnly = ['fileName', 'overwrite', 'waitMilliseconds']
+    const mcpOnly = ['fileName', 'canOverwrite', 'waitMilliseconds']
     const expected = (type: string): Record<string, unknown> => {
       if (type === 'string' || type === 'number' || type === 'boolean') return { type }
       if (type === 'readonly number[]') return { type: 'array', items: { type: 'number' } }

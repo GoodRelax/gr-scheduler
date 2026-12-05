@@ -41,9 +41,9 @@ const METHODS = MEMBERS.filter((name) => !PROPERTIES.has(name))
 const A_STAMP = 'stamp-41'
 
 const PARAMS_OF: Readonly<Record<string, Record<string, unknown>>> = {
-  readDocument: { includePassthrough: true, taskUids: [17], parts: ['tasks'] },
-  readSearchRows: { word: 'kick-off', followScreenFiltersAndSort: true, offset: 0, limit: 100 },
-  readTableRows: { table: 'resourceList', word: 'kick-off', followScreenFiltersAndSort: true, offset: 0, limit: 100 },
+  readDocument: { includesPassthrough: true, taskUids: [17], parts: ['tasks'] },
+  readSearchRows: { word: 'kick-off', followsScreenFiltersAndSort: true, offset: 0, limit: 100 },
+  readTableRows: { table: 'resourceList', word: 'kick-off', followsScreenFiltersAndSort: true, offset: 0, limit: 100 },
   readDelayDiagnosis: { parts: ['findings'], limit: 2 },
   applyCommands: { request: { expectedStamp: A_STAMP, commands: [{ type: 'editProject', set: { title: 'x' } }] } },
   importDocument: { source: { text: '{}' } },
@@ -136,9 +136,9 @@ describe('SEAM-1: the fake is built from table T-107', () => {
   // Spec: AM-3, AM-25
   it('the argument column gives twelve members arguments the relay carries, in their order', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
-      ['readDocument', ['includePassthrough', 'taskUids', 'parts']],
-      ['readSearchRows', ['word', 'followScreenFiltersAndSort', 'offset', 'limit']],
-      ['readTableRows', ['table', 'word', 'followScreenFiltersAndSort', 'offset', 'limit']],
+      ['readDocument', ['includesPassthrough', 'taskUids', 'parts']],
+      ['readSearchRows', ['word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
+      ['readTableRows', ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
       ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],

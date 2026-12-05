@@ -81,7 +81,7 @@ async function documentWithTaskGroups(baseURL: string, roots: number, offset: nu
     await page.waitForFunction(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
     return await page.evaluate((asked: { count: number; offset: number; schemaAddress: string; ids: readonly { root: string; child: string }[] }) => {
       type Bag = Record<string, unknown>
-      const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(includePassthrough?: boolean): unknown } }).grSchedulerAgentApi
+      const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(includesPassthrough?: boolean): unknown } }).grSchedulerAgentApi
       if (api === undefined) throw new Error('the Agent API did not open')
       const held = api.readDocument(true) as { scheduleData: Bag & { tasks?: Bag[] }; documentSettings: Bag }
       const taskStyle = ((held.scheduleData.tasks ?? [])[0]?.['grs'] as Bag | undefined)?.['style']

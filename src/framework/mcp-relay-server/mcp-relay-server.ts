@@ -131,7 +131,7 @@ const WATCH_CHANGES = 'watchChanges'
 const WAIT_MS_KEY = 'waitMilliseconds'
 // Spec: AM-11, AM-12, AM-13, AM-14, AM-15, AM-34, AG-12
 const FILE_NAME_KEY = 'fileName'
-const OVERWRITE_KEY = 'overwrite'
+const OVERWRITE_KEY = 'canOverwrite'
 const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {
   exportJson: '.json',
   exportMspdi: '.xml',
@@ -684,7 +684,7 @@ function fileExistsResult(target: SaveTarget): McpToolResult {
   return relayRefusalResult(
     'fileExists',
     `${target.path} already exists. Ask the person whether to replace it, ` +
-      'then call again with overwrite true; the old file is kept as .bak.',
+      'then call again with canOverwrite true; the old file is kept as .bak.',
   )
 }
 
@@ -899,7 +899,7 @@ function schemaPartOf(options: McpRelayOptions, part: string, defs: readonly str
       ...head,
       topLevelKeys: Object.keys(recordAt(schema, 'properties')),
       defs: Object.entries(all).map(([name, definition]) => ({ name, about: aboutOf(definition) })),
-      next: 'Call readSchema again with defs naming the definitions you need, or with returnWholeSchema true for the whole text.',
+      next: 'Call readSchema again with defs naming the definitions you need, or with returnsWholeSchema true for the whole text.',
     })
   }
   const picked = Object.fromEntries(defs.filter((name) => Object.hasOwn(all, name)).map((name) => [name, all[name]]))
@@ -920,16 +920,16 @@ function isStringList(value: unknown): value is readonly string[] {
 /** @purity pure */
 function schemaToolResultOf(options: McpRelayOptions, toolArguments: unknown): McpToolResult {
   const given = isPlainRecord(toolArguments) ? toolArguments : {}
-  const { part, defs, returnWholeSchema } = given
+  const { part, defs, returnsWholeSchema } = given
   const isSchema = typeof part === 'string' && Object.hasOwn(SCHEMA_TEXT_OF, part)
   if (!isSchema && part !== NOTES) {
     return relayRefusalResult('malformedRequest', "readSchema takes part: 'document', 'commands' or 'notes'")
   }
-  if ((defs !== undefined && !isStringList(defs)) || (returnWholeSchema !== undefined && typeof returnWholeSchema !== 'boolean')) {
-    return relayRefusalResult('malformedRequest', 'readSchema takes defs as a list of names and returnWholeSchema as true or false')
+  if ((defs !== undefined && !isStringList(defs)) || (returnsWholeSchema !== undefined && typeof returnsWholeSchema !== 'boolean')) {
+    return relayRefusalResult('malformedRequest', 'readSchema takes defs as a list of names and returnsWholeSchema as true or false')
   }
   if (!isSchema) return { content: [{ type: 'text', text: schemaNotes() }] }
-  const text = returnWholeSchema === true ? options[SCHEMA_TEXT_OF[part]!] : schemaPartOf(options, part, defs)
+  const text = returnsWholeSchema === true ? options[SCHEMA_TEXT_OF[part]!] : schemaPartOf(options, part, defs)
   return { content: [{ type: 'text', text }] }
 }
 

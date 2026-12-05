@@ -299,7 +299,7 @@ describe('AM-30 readSchema: the relay answers it itself, with the text of the ma
     ['commands', COMMANDS_URI, COMMANDS_SCHEMA],
   ])('which %s returns the same text as resources/read, with no page connected', async (which, uri, text) => {
     const { client } = await startRelay()
-    const result = await client.callTool('readSchema', { part: which, returnWholeSchema: true })
+    const result = await client.callTool('readSchema', { part: which, returnsWholeSchema: true })
     expect(result['isError']).not.toBe(true)
     const content = result['content'] as Json[]
     expect(content).toHaveLength(1)
@@ -311,7 +311,7 @@ describe('AM-30 readSchema: the relay answers it itself, with the text of the ma
   it('still answers when a page is connected, and never asks the page', async () => {
     const started = await startRelay()
     const page = await connectPage(started, () => ({ result: '1.0-fake' }))
-    const result = await started.client.callTool('readSchema', { part: 'document', returnWholeSchema: true })
+    const result = await started.client.callTool('readSchema', { part: 'document', returnsWholeSchema: true })
     expect((result['content'] as Json[])[0]?.['text']).toBe(DOCUMENT_SCHEMA)
     expect(page.callsOf('readSchema')).toHaveLength(0)
   })
@@ -366,7 +366,7 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
   it('an overwrite answers an absolute backedUpTo under the save folder', async () => {
     const { started, folder } = await savingSetup()
     writeFileSync(join(folder, 'plan.json'), 'old')
-    const saved = structuredOf(await started.client.callTool('exportJson', { fileName: 'plan.json', overwrite: true }))
+    const saved = structuredOf(await started.client.callTool('exportJson', { fileName: 'plan.json', canOverwrite: true }))
     expect(saved['isAccepted']).toBe(true)
     const backedUpTo = saved['backupFilePath'] as string
     expect(isAbsolute(backedUpTo)).toBe(true)

@@ -107,7 +107,7 @@
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `fileName` | fileName | fileName |  | 断りと理由 | The file name, relative to the save folder the person chose in the relay, under which an export is saved. |
-| 2 | `overwrite` | overwrite | overwrite |  | 断りと理由 | Whether an existing file may be replaced; ask the person first. The old file is kept as .bak. |
+| 2 | `canOverwrite` | canOverwrite | canOverwrite |  | 断りと理由 | Whether an existing file may be replaced; ask the person first. The old file is kept as .bak. |
 
 ## 外との約束の群にあり、凍結した契約で突き合わなかった語（4 語）
 

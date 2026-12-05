@@ -51,6 +51,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-11-29T06:07:34Z', fingerprint: 'eba14bc48b70234621376b296ad2374d3c4e018e3bd6a1208e338725ee34839b' },
   // Why: CR-856 (JDG-4245) adds fixedBy to FixLogRow, a type declared in src, so the listed call shapes keep their print.
   { version: '2026-11-29T22:28:22Z', fingerprint: 'eba14bc48b70234621376b296ad2374d3c4e018e3bd6a1208e338725ee34839b' },
+  // Why: CR-851 (JDG-4482) renames four Agent API flags to the one boolean naming standard.
+  { version: '2026-12-05T09:40:40Z', fingerprint: '4f7904590971f651e7804b1433465bc4d950ff0d65f44dbcd4394f68db1308b6' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

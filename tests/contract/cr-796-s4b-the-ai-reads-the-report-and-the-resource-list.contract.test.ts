@@ -60,7 +60,7 @@ interface TablePage {
 
 // Why: readTableRows is new in this slice; typed loosely so the file compiles whether or not it has landed.
 interface Reader {
-  readTableRows(table: string, word?: string, followScreenFiltersAndSort?: boolean, offset?: number, limit?: number): TablePage
+  readTableRows(table: string, word?: string, followsScreenFiltersAndSort?: boolean, offset?: number, limit?: number): TablePage
   readStamp(): unknown
 }
 
@@ -395,7 +395,7 @@ describe('AM-28 readTableRows(delayDiagnosisReport) -- the Delay Diagnosis Repor
 })
 
 // Spec: AM-28, T-372
-describe('AM-28 readTableRows(table, word, followScreenFiltersAndSort) -- true applies the saved column filters and sort of the table; false does not', () => {
+describe('AM-28 readTableRows(table, word, followsScreenFiltersAndSort) -- true applies the saved column filters and sort of the table; false does not', () => {
   const listKeys = (document: Document, filters?: boolean): Array<number | string> =>
     keysOf(readerOf(stateOf(document)).readTableRows('resourceList', '', filters))
   const reportKeys = (document: Document, filters?: boolean): Array<number | string> =>
@@ -410,7 +410,7 @@ describe('AM-28 readTableRows(table, word, followScreenFiltersAndSort) -- true a
     expect(listKeys(document, false)).toContain(302)
   })
 
-  it('followScreenFiltersAndSort defaults to true', () => {
+  it('followsScreenFiltersAndSort defaults to true', () => {
     const document = withView(resourceDocument(), 'resourceList', { columnFilters: [columnFilter('resourceName', ['Bob'])] })
     expect(listKeys(document)).not.toContain(302)
   })
@@ -461,7 +461,7 @@ describe('AM-28 readTableRows(table, word, followScreenFiltersAndSort) -- true a
 })
 
 // Spec: AM-28, AV-18
-describe('AM-28 readTableRows(table, word, followScreenFiltersAndSort, offset, limit) -- the rows come in pages of at most 100', () => {
+describe('AM-28 readTableRows(table, word, followsScreenFiltersAndSort, offset, limit) -- the rows come in pages of at most 100', () => {
   const reader = (): Reader => readerOf(stateOf(manyResourcesDocument(130)))
 
   it('more than 100 rows: 100 come back, offset 0, nextOffset 100, rowCount is the whole count', () => {

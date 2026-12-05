@@ -83,7 +83,7 @@ interface TablePage {
   readonly rows: readonly { readonly key: unknown; readonly cells: readonly { readonly column: string; readonly text: string }[] }[]
 }
 interface WideApi {
-  readTableRows(table: string, word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number): TablePage
+  readTableRows(table: string, word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TablePage
   exportFixLogTsv(): Loose
   applyFixProposals(expectedStamp: unknown, fixProposalKeys: unknown): { readonly isAccepted: boolean }
   readStamp(): unknown

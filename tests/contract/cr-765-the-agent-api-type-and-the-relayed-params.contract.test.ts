@@ -57,10 +57,10 @@ const noNotice = (): void => undefined
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
   // Spec: IMPS-1059
   it('agentApiVersion is the date-time the prose of T-107 gives and the manuscript declares (JDG-2741)', () => {
-    expect(installAgentApi(stubbedWiring).agentApiVersionUtc).toBe('2026-11-29T22:28:22Z')
-    expect(MANUSCRIPT.version).toBe('2026-11-29T22:28:22Z')
+    expect(installAgentApi(stubbedWiring).agentApiVersionUtc).toBe('2026-12-05T09:40:40Z')
+    expect(MANUSCRIPT.version).toBe('2026-12-05T09:40:40Z')
     expect(MANUSCRIPT.version).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
-    expect(PRINTED).toContain('いまの版は `2026-11-29T22:28:22Z` である（`AM-1` が返す値）')
+    expect(PRINTED).toContain('いまの版は `2026-12-05T09:40:40Z` である（`AM-1` が返す値）')
   })
 
   it('schemaVersion is the format version the page was wired with (AM-2)', () => {
@@ -135,10 +135,10 @@ describe('the AgentApi type, member by member (T-107)', () => {
     expectTypeOf<ReturnType<AgentApi['readDelayDiagnosis']>>().toEqualTypeOf<DelayDiagnosisReport>()
     // Spec: AM-3, AM-25
     expectTypeOf<Parameters<AgentApi['readDocument']>>().toEqualTypeOf<
-      [includePassthrough: boolean, taskUids: readonly number[], parts: readonly string[]]
+      [includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]]
     >()
     expectTypeOf<Parameters<AgentApi['readSearchRows']>>().toEqualTypeOf<
-      [word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number]
+      [word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number]
     >()
   })
 
@@ -203,13 +203,13 @@ describe('RelayedParams: what the relay carries to each member is the argument c
 
   it('each entry holds the named arguments of its member', () => {
     expectTypeOf<RelayedParams['readDocument']>().toEqualTypeOf<{
-      includePassthrough: boolean
+      includesPassthrough: boolean
       taskUids: readonly number[]
       parts: readonly string[]
     }>()
     expectTypeOf<RelayedParams['readSearchRows']>().toEqualTypeOf<{
       word: string
-      followScreenFiltersAndSort: boolean
+      followsScreenFiltersAndSort: boolean
       offset: number
       limit: number
     }>()

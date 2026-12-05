@@ -22,11 +22,11 @@ type DocumentStamp = WriteRequest['expectedStamp']
 export interface RelayedParams {
   agentApiVersionUtc: {}
   schemaVersionUtc: {}
-  readDocument: { includePassthrough: boolean; taskUids: readonly number[]; parts: readonly string[] }
+  readDocument: { includesPassthrough: boolean; taskUids: readonly number[]; parts: readonly string[] }
   readStamp: {}
   readSelection: {}
-  readSearchRows: { word: string; followScreenFiltersAndSort: boolean; offset: number; limit: number }
-  readTableRows: { table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'; word: string; followScreenFiltersAndSort: boolean; offset: number; limit: number }
+  readSearchRows: { word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
+  readTableRows: { table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'; word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
   readDrawnTasks: {}
   readDelayDiagnosis: { parts: readonly string[]; limit: number }
   applyCommands: { request: WriteRequest }
@@ -35,17 +35,17 @@ export interface RelayedParams {
   applyFixProposals: { expectedStamp: DocumentStamp; fixProposalKeys: readonly string[] }
   undoEdit: { expectedStamp: DocumentStamp }
   redoEdit: { expectedStamp: DocumentStamp }
-  // Why: the relay reads fileName, overwrite itself; the page takes no argument.
+  // Why: the relay reads fileName, canOverwrite itself; the page takes no argument.
   exportJson: {}
-  // Why: the relay reads fileName, overwrite itself; the page takes no argument.
+  // Why: the relay reads fileName, canOverwrite itself; the page takes no argument.
   exportMspdi: {}
-  // Why: the relay reads fileName, overwrite itself; the page takes no argument.
+  // Why: the relay reads fileName, canOverwrite itself; the page takes no argument.
   exportSvg: {}
-  // Why: the relay reads fileName, overwrite itself; the page takes no argument.
+  // Why: the relay reads fileName, canOverwrite itself; the page takes no argument.
   exportPng: {}
-  // Why: the relay reads fileName, overwrite itself; the page takes no argument.
+  // Why: the relay reads fileName, canOverwrite itself; the page takes no argument.
   exportEmbeddedHtml: {}
-  // Why: the relay reads fileName, overwrite itself; the page takes no argument.
+  // Why: the relay reads fileName, canOverwrite itself; the page takes no argument.
   exportFixLogTsv: {}
   focusTask: { taskUid: number }
   showOnlyTasks: { taskUids: readonly number[] }
@@ -58,9 +58,9 @@ export interface RelayedParams {
 
 // Why: only members with arguments, in their argument order.
 const MEMBER_PARAMETERS = {
-  readDocument: ['includePassthrough', 'taskUids', 'parts'],
-  readSearchRows: ['word', 'followScreenFiltersAndSort', 'offset', 'limit'],
-  readTableRows: ['table', 'word', 'followScreenFiltersAndSort', 'offset', 'limit'],
+  readDocument: ['includesPassthrough', 'taskUids', 'parts'],
+  readSearchRows: ['word', 'followsScreenFiltersAndSort', 'offset', 'limit'],
+  readTableRows: ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit'],
   readDelayDiagnosis: ['parts', 'limit'],
   applyCommands: ['request'],
   importDocument: ['source'],

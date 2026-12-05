@@ -335,15 +335,15 @@ export interface AgentApi {
   readonly schemaVersionUtc: string
 
   /** @purity semi-pure-mutable */
-  readDocument(includePassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument
+  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument
   /** @purity semi-pure-mutable */
   readStamp(): DocumentStamp
   /** @purity semi-pure-mutable */
   readSelection(): Selection
   /** @purity semi-pure-mutable */
-  readSearchRows(word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage
+  readSearchRows(word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage
   /** @purity semi-pure-mutable */
-  readTableRows(table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog', word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome
+  readTableRows(table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog', word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome
   /** @purity semi-pure-mutable */
   readDrawnTasks(): DrawnTasks
   /** @purity semi-pure-mutable */
@@ -403,7 +403,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '2026-11-29T22:28:22Z'
+const AGENT_API_VERSION = '2026-12-05T09:40:40Z'
 // </generated>
 
 export interface AgentApiWiring {
@@ -520,10 +520,10 @@ function diagnosticsPartsOf(diagnostics: DelayDiagnosisReport, parts: unknown, l
 }
 
 /** @purity pure */
-function documentAsRead(document: Document, includePassthrough: unknown, taskUids: unknown): Document {
+function documentAsRead(document: Document, includesPassthrough: unknown, taskUids: unknown): Document {
   const isNarrowed = Array.isArray(taskUids) && taskUids.length > 0
   const narrowed = isNarrowed ? { ...document, scheduleData: scheduleOfTasks(document.scheduleData, taskUids as readonly number[]) } : document
-  return frozenCopy(narrowed, includePassthrough === true ? NO_DROPPED_KEYS : PASSTHROUGH_KEYS)
+  return frozenCopy(narrowed, includesPassthrough === true ? NO_DROPPED_KEYS : PASSTHROUGH_KEYS)
 }
 
 type ColumnHeading = ReturnType<typeof taskSearchColumnHeadings>[number]
@@ -1314,8 +1314,8 @@ function watchChangesThrough(wiring: AgentApiWiring, receive: ChangeReceiver): W
 function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<AgentApi, Extract<keyof AgentApi, `read${string}`>> {
   return {
     /** @purity semi-pure-mutable */
-    readDocument: (includePassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument =>
-      documentPartsOf(documentAsRead(source.readSnapshot().documentAsWritten, includePassthrough, taskUids), parts),
+    readDocument: (includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument =>
+      documentPartsOf(documentAsRead(source.readSnapshot().documentAsWritten, includesPassthrough, taskUids), parts),
     /** @purity semi-pure-mutable */
     readStamp: (): DocumentStamp => frozenCopy(stampOf(source.readSnapshot().documentAsWritten)),
     /** @purity semi-pure-mutable */
@@ -1324,11 +1324,11 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
     // Why: no delay diagnosis here, so late is only a planned day past the status date (T-021b) and
     // (?), the bottleneck and (!!) never show; the precise analysis is readDelayDiagnosis'.
     /** @purity semi-pure-mutable */
-    readSearchRows: (word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage =>
-      frozenCopy(searchPageOf(source.readSnapshot().document, word, followScreenFiltersAndSort, offset, limit)),
+    readSearchRows: (word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): SearchWindowPage =>
+      frozenCopy(searchPageOf(source.readSnapshot().document, word, followsScreenFiltersAndSort, offset, limit)),
     /** @purity semi-pure-mutable */
-    readTableRows: (table: AgentTable, word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome =>
-      tableRowsOf(wiring, table, { word, followScreen: followScreenFiltersAndSort }, offset, limit),
+    readTableRows: (table: AgentTable, word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome =>
+      tableRowsOf(wiring, table, { word, followScreen: followsScreenFiltersAndSort }, offset, limit),
     /** @purity semi-pure-mutable */
     readDrawnTasks: (): DrawnTasks => frozenCopy(wiring.shownTasks?.readShownTasks() ?? NO_SHOWN_TASKS),
     // Spec: AM-19, FR-134, AG-4

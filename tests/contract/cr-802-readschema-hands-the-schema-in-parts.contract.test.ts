@@ -443,19 +443,19 @@ describe('AM-30 readSchema with full true hands the whole text', () => {
     ['commands', COMMANDS_URI],
   ])('which %s with full true is the same text as resources/read', async (which, uri) => {
     const { client } = await startRelay()
-    const text = await textOf(client, { part: which, returnWholeSchema: true })
+    const text = await textOf(client, { part: which, returnsWholeSchema: true })
     expect(text).toBe(await readResource(client, uri))
   })
 
   it('full true wins over defs', async () => {
     const { client } = await startRelay()
-    const text = await textOf(client, { part: 'document', defs: ['Task'], returnWholeSchema: true })
+    const text = await textOf(client, { part: 'document', defs: ['Task'], returnsWholeSchema: true })
     expect(text).toBe(await readResource(client, SCHEMA_URI))
   })
 
   it('full false is a table of contents', async () => {
     const { client } = await startRelay()
-    const toc = await jsonOf(client, { part: 'document', returnWholeSchema: false })
+    const toc = await jsonOf(client, { part: 'document', returnsWholeSchema: false })
     expect(Array.isArray(toc['defs'])).toBe(true)
     expect(toc['topLevelKeys']).toBeDefined()
   })
@@ -492,9 +492,9 @@ describe('AM-30 readSchema refuses a malformed request as a value', () => {
     [{ part: 'document', defs: 'Task' }],
     [{ part: 'document', defs: [1] }],
     [{ part: 'commands', defs: ['Task', 2] }],
-    [{ part: 'document', returnWholeSchema: 'yes' }],
-    [{ part: 'document', returnWholeSchema: 1 }],
-    [{ part: 'notes', returnWholeSchema: 'true' }],
+    [{ part: 'document', returnsWholeSchema: 'yes' }],
+    [{ part: 'document', returnsWholeSchema: 1 }],
+    [{ part: 'notes', returnsWholeSchema: 'true' }],
   ])('%j answers malformedRequest', async (args) => {
     const { client } = await startRelay()
     const result = await client.callTool('readSchema', args as Json)
@@ -527,10 +527,10 @@ describe('AG-12 the initialize instructions and the tool list point at the parts
     const tool = tools.find((one) => one['name'] === 'readSchema')
     const input = tool?.['inputSchema'] as Json
     const properties = input['properties'] as Record<string, Json>
-    expect(Object.keys(properties).sort()).toEqual(['defs', 'part', 'returnWholeSchema'])
+    expect(Object.keys(properties).sort()).toEqual(['defs', 'part', 'returnsWholeSchema'])
     expect([...(properties['part']?.['enum'] as string[])].sort()).toEqual(['commands', 'document', 'notes'])
     expect(properties['defs']?.['type']).toBe('array')
     expect((properties['defs']?.['items'] as Json)['type']).toBe('string')
-    expect(properties['returnWholeSchema']?.['type']).toBe('boolean')
+    expect(properties['returnsWholeSchema']?.['type']).toBe('boolean')
   })
 })

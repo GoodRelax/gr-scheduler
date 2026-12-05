@@ -105,7 +105,7 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
   })
 
   await test.step('SCN-37 UC-010.OK: the input was checked, and items GRS does not use are held as they were (FR-023, T-053)', async () => {
-    // Why: beta readDocument leaves the MSPDI pass-through out unless includePassthrough is true (agent-api-members readDocument).
+    // Why: beta readDocument leaves the MSPDI pass-through out unless includesPassthrough is true (agent-api-members readDocument).
     const doc: GrsDocument = await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument(true))
     expect(doc.scheduleData.tasks.length).toBeGreaterThan(100)
     expect(doc.scheduleData.tasks.some((t) => Object.keys(t.grs.passthrough ?? {}).length > 0)).toBe(true)

@@ -36,7 +36,7 @@ interface Seams {
 }
 
 interface WideApi {
-  readDocument(includePassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): Document
+  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): Document
   readDelayDiagnosis(parts: readonly string[], limit: number): Loose
   applyFixProposals(expectedStamp: unknown, fixProposalKeys: unknown): WriteOutcome
   runDelayDiagnosis(): WriteOutcome

@@ -197,7 +197,7 @@ describe('UF-188 openAgentApiRelayLink: answering the relay (design 3.2, 3.3)', 
       jsonrpc: '2.0',
       id: 7,
       method: 'readSearchRows',
-      params: { word: 'kick-off', followScreenFiltersAndSort: true, offset: 0, limit: 100 },
+      params: { word: 'kick-off', followsScreenFiltersAndSort: true, offset: 0, limit: 100 },
     })
     await settle()
     expect(fake.calls).toEqual([{ member: 'readSearchRows', args: ['kick-off', true, 0, 100] }])

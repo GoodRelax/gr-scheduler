@@ -10,7 +10,7 @@
   "Rows are in the order the tables print them and the code declares them, which is not the numeric order. ONE STRING IS ONE PRINTED LINE.",
   "The rules about the Agent API are NOT here -- table T-035 (AG-n) and the requirements the `source` cells name hold them."
  ],
- "version": "2026-11-29T22:28:22Z",
+ "version": "2026-12-05T09:40:40Z",
  "memberTypes": {
   "property": {
    "ja": "プロパティ"
@@ -34,12 +34,12 @@
     "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
     "Start with agentApiVersionUtc. If a tool answers with the reason pageNotConnected, ask the person to open the address it gives (all of it, the part after # included), open a document there, and press the Agent API button in the page header. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. That address changes each time the relay starts.",
     "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
-    "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnWholeSchema true; they are large, so read them only when the parts are not enough.",
+    "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; they are large, so read them only when the parts are not enough.",
     "Read in small pieces: readSearchRows returns one page of the Search Window as the person sees it (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
     "readDelayDiagnosis only computes: it changes nothing on the screen. To run the Delay Diagnosis on the screen as the person does, call runDelayDiagnosis; to apply its fix proposals as the screen's Fix does, call applyFixProposals. Say which you did: reading the values is not running them on the screen.",
     "A refusal is a value, not an error: it names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
-    "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing overwrite true, unless they told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks it in their own file window.",
+    "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless they told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks it in their own file window.",
     "The descriptions here use no row ids of the GRS specification; the specification itself is at https://goodrelax.github.io/gr-scheduler/spec-html/"
    ]
   }
@@ -228,7 +228,7 @@
       }
      },
      {
-      "name": "returnWholeSchema",
+      "name": "returnsWholeSchema",
       "type": "boolean",
       "meaning": {
        "ja": "真ならスキーマの本文の全部を返す（資源と同じ本文） —— `defs` より先に効く",
@@ -247,8 +247,8 @@
      ],
      "en": [
       "Returns a JSON Schema the relay carries, in parts.",
-      "With neither defs nor returnWholeSchema it returns a table of contents: the top-level keys and every definition name with one line about it, and the document schema version (schemaVersionUtc).",
-      "With defs it returns only those definitions, with the names of the other definitions they refer to; with returnWholeSchema true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json.",
+      "With neither defs nor returnsWholeSchema it returns a table of contents: the top-level keys and every definition name with one line about it, and the document schema version (schemaVersionUtc).",
+      "With defs it returns only those definitions, with the names of the other definitions they refer to; with returnsWholeSchema true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json.",
       "With part 'notes' it returns the short notes to read before writing.",
       "It works even before a page is connected; the schemas are those of the page the relay serves."
      ]
@@ -268,7 +268,7 @@
     "purity": "semi-pure-mutable",
     "arguments": [
      {
-      "name": "includePassthrough",
+      "name": "includesPassthrough",
       "type": "boolean",
       "meaning": {
        "ja": "MSPDI の持ち越しの欄（`carry`・`carryElements`）を含めるか —— 省けば `false`",
@@ -297,14 +297,14 @@
      "ja": [
       "文書の凍結された複製。",
       "ルートの 3 群すべてを含む。",
-      "⭐ 既定では MSPDI の持ち越しの欄（`carry`・`carryElements`）を除き、`includePassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
+      "⭐ 既定では MSPDI の持ち越しの欄（`carry`・`carryElements`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
       "GRS で作った文書では持ち越しの欄の多くが空なので、減り方はずっと小さい。",
       "`taskUids` が空でなければ、タスクに属する 6 つの群（`tasks`・`assignments`・`taskVisuals`・`taskGroupMembers`・`taskOrigins`・`baselineTasks`）をそのタスクだけにする。",
       "タスクグループの一覧だけ（id・名・親・順）を読むには `parts` に `taskGroups` だけを渡す —— タスク・暦・担当は付いてこない（利用者 2026-10-19）"
      ],
      "en": [
       "A frozen copy of the document with its three root groups.",
-      "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includePassthrough true to keep them.",
+      "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep them.",
       "A non-empty taskUids keeps only those tasks in the six task-owned groups: tasks, assignments, taskVisuals, taskGroupMembers, taskOrigins and baselineTasks.",
       "To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with it."
      ]
@@ -378,7 +378,7 @@
       }
      },
      {
-      "name": "followScreenFiltersAndSort",
+      "name": "followsScreenFiltersAndSort",
       "type": "boolean",
       "meaning": {
        "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルターと並べ替えに従い、偽なら従わない",
@@ -407,7 +407,7 @@
      "ja": [
       "語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。",
       "パネルの入力欄は読みも変えもしない。",
-      "⭐ `followScreenFiltersAndSort` が真なら、人が検索ウィンドウのタスクの表に掛けている列のフィルターと並べ替え（`_assets/tbl-settings.md` の `S-635`）をタスクの行に当てる —— 人が見ている表と同じ行が同じ順で返る。",
+      "⭐ `followsScreenFiltersAndSort` が真なら、人が検索ウィンドウのタスクの表に掛けている列のフィルターと並べ替え（`_assets/tbl-settings.md` の `S-635`）をタスクの行に当てる —— 人が見ている表と同じ行が同じ順で返る。",
       "AI が列のフィルターと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
       "タスクの行は `offset` から `limit` まで返す —— 上限 100 は、空の語の 1 行が約 445 字（1,000 行で 418,200 字を測った）なので約 4.5 万字に収める値である。",
       "答えはタスクの表の列の一覧（列の行 ID・画面の名・値の種類）と全部の行数と次の `offset` を持つ（`AV-16`）。",
@@ -420,7 +420,7 @@
      "en": [
       "Takes one word and returns the rows of the Search Window: the task table, one page at a time, and the comment-box table.",
       "The panel's own search field is neither read nor changed. An empty word narrows nothing, so the task rows are the whole outline.",
-      "With followScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change them as the person would, send editTableWindow through applyCommands; the person's table changes too.",
+      "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change them as the person would, send editTableWindow through applyCommands; the person's table changes too.",
       "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (key, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
       "Plan and actual: in a task row, plannedStart and plannedFinish are the plan (the columns Planned Start and Planned Finish; a milestone's plannedFinish is its start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
       "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
@@ -443,20 +443,20 @@
       "name": "table",
       "type": "'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'",
       "meaning": {
-       "ja": "読む表 —— 遅延診断レポートの表・担当リストの表・修正案の表・修正の記録の表（表 T-374、CR-814） —— 修正案と修正の記録の表は列のフィルターと並べ替えを文書に持たない（`FR-155`）ので、`followScreenFiltersAndSort` は効かない",
-       "en": "The table to read: the Delay Diagnosis Report table, the Resource List table, the fix proposals table or the fix log table. The two fix tables keep no column filter or sort in the document, so followScreenFiltersAndSort changes nothing for them"
+       "ja": "読む表 —— 遅延診断レポートの表・担当リストの表・修正案の表・修正の記録の表（表 T-374、CR-814） —— 修正案と修正の記録の表は列のフィルターと並べ替えを文書に持たない（`FR-155`）ので、`followsScreenFiltersAndSort` は効かない",
+       "en": "The table to read: the Delay Diagnosis Report table, the Resource List table, the fix proposals table or the fix log table. The two fix tables keep no column filter or sort in the document, so followsScreenFiltersAndSort changes nothing for them"
       }
      },
      {
       "name": "word",
       "type": "string",
       "meaning": {
-       "ja": "表の入力欄と同じ読み方で行を絞る語 —— 空なら絞らない —— 状態の列（信頼できない など）で絞るには、その列のフィルターを `editTableWindow` で掛けて `followScreenFiltersAndSort` を真で読む（CR-803）",
-       "en": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (Unreliable and the like), set that column's filter with editTableWindow through applyCommands, then read with followScreenFiltersAndSort true"
+       "ja": "表の入力欄と同じ読み方で行を絞る語 —— 空なら絞らない —— 状態の列（信頼できない など）で絞るには、その列のフィルターを `editTableWindow` で掛けて `followsScreenFiltersAndSort` を真で読む（CR-803）",
+       "en": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (Unreliable and the like), set that column's filter with editTableWindow through applyCommands, then read with followsScreenFiltersAndSort true"
       }
      },
      {
-      "name": "followScreenFiltersAndSort",
+      "name": "followsScreenFiltersAndSort",
       "type": "boolean",
       "meaning": {
        "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルターと並べ替えに従い、偽なら従わない",
@@ -484,7 +484,7 @@
     "carries": {
      "ja": [
       "遅延診断レポートの表（`FR-134` の 表 T-347）か担当リストの表（`FR-099` の 表 T-371）の行を、ページに分けて返す。",
-      "⭐ `followScreenFiltersAndSort` が真なら、人がその表に掛けている列のフィルターと並べ替え（`_assets/tbl-settings.md` の `S-636`・`S-637`）を当てる —— 人が見ている表と同じ行が同じ順で返る。",
+      "⭐ `followsScreenFiltersAndSort` が真なら、人がその表に掛けている列のフィルターと並べ替え（`_assets/tbl-settings.md` の `S-636`・`S-637`）を当てる —— 人が見ている表と同じ行が同じ順で返る。",
       "表の入力欄は読みも変えもしない。",
       "遅延診断レポートの表は、`AM-19` と同じ診断をその時に行って作る —— 画面の値も文書も書かない。",
       "1 回に返す行は `limit` まで（上限 100）で、答えは列の一覧と全部の行数と次の `offset` を持つ（`AV-18`）。",
@@ -494,7 +494,7 @@
      ],
      "en": [
       "Returns the rows of the Delay Diagnosis Report table or the Resource List table, one page at a time, with every cell as the person sees it.",
-      "With followScreenFiltersAndSort true (the default) the column filters and sort the person has set on that table are applied, so you get the same rows in the same order as on screen. The table's own search field is neither read nor changed.",
+      "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on that table are applied, so you get the same rows in the same order as on screen. The table's own search field is neither read nor changed.",
       "The Delay Diagnosis Report table is built from a fresh diagnosis, as readDelayDiagnosis does; nothing on the screen or in the document changes.",
       "Up to limit rows (at most 100) are returned from offset; the answer lists the columns, the total row count and the next offset.",
       "To change a table's column filters or sort as the person would, send editTableWindow through applyCommands. The Search Window is read with readSearchRows.",
@@ -846,7 +846,7 @@
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
@@ -888,7 +888,7 @@
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
@@ -930,7 +930,7 @@
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
@@ -973,7 +973,7 @@
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
@@ -1015,7 +1015,7 @@
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
@@ -1057,7 +1057,7 @@
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
@@ -1740,7 +1740,7 @@
      {
       "type": "'fileExists'",
       "meaning": {
-       "ja": "そのファイルが既にあり、`overwrite` が真でない（取次だけ）"
+       "ja": "そのファイルが既にあり、`canOverwrite` が真でない（取次だけ）"
       }
      },
      {

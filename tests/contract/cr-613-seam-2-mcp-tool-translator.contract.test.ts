@@ -114,10 +114,10 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
   // Spec: AM-3, AM-25
   it('the argument column of T-107 names the fourteen members with arguments and the MCP-only keys of the export rows and watchChanges', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
-      ['readSchema', ['part', 'defs', 'returnWholeSchema']],
-      ['readDocument', ['includePassthrough', 'taskUids', 'parts']],
-      ['readSearchRows', ['word', 'followScreenFiltersAndSort', 'offset', 'limit']],
-      ['readTableRows', ['table', 'word', 'followScreenFiltersAndSort', 'offset', 'limit']],
+      ['readSchema', ['part', 'defs', 'returnsWholeSchema']],
+      ['readDocument', ['includesPassthrough', 'taskUids', 'parts']],
+      ['readSearchRows', ['word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
+      ['readTableRows', ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
       ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
@@ -130,12 +130,12 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
       ['watchChanges', ['receive']],
     ])
     expect(TOOL_ONLY_KEYS).toEqual({
-      exportJson: ['fileName', 'overwrite'],
-      exportMspdi: ['fileName', 'overwrite'],
-      exportSvg: ['fileName', 'overwrite'],
-      exportPng: ['fileName', 'overwrite'],
-      exportEmbeddedHtml: ['fileName', 'overwrite'],
-      exportFixLogTsv: ['fileName', 'overwrite'],
+      exportJson: ['fileName', 'canOverwrite'],
+      exportMspdi: ['fileName', 'canOverwrite'],
+      exportSvg: ['fileName', 'canOverwrite'],
+      exportPng: ['fileName', 'canOverwrite'],
+      exportEmbeddedHtml: ['fileName', 'canOverwrite'],
+      exportFixLogTsv: ['fileName', 'canOverwrite'],
       watchChanges: ['waitMilliseconds'],
     })
   })

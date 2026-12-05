@@ -294,7 +294,7 @@ interface State {
 
 interface WideApi {
   readDelayDiagnosis(parts: readonly string[], limit: number): Loose
-  readTableRows(table: string, word: string, followScreenFiltersAndSort: boolean, offset: number, limit: number): Loose
+  readTableRows(table: string, word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): Loose
   exportFixLogTsv(): Loose
   applyFixProposals(expectedStamp: unknown, fixProposalKeys: unknown): WriteOutcome
   readStamp(): unknown
@@ -659,7 +659,7 @@ describe('AM-34 the relay: exportFixLogTsv is a tool and saves a .tsv into the s
     return { started, folder, page }
   }
 
-  it('tools/list holds exportFixLogTsv, with fileName and overwrite in its input shape', async () => {
+  it('tools/list holds exportFixLogTsv, with fileName and canOverwrite in its input shape', async () => {
     const { client } = await startRelay()
     const id = client.newId()
     client.send({ jsonrpc: '2.0', id, method: 'tools/list', params: {} })
@@ -669,7 +669,7 @@ describe('AM-34 the relay: exportFixLogTsv is a tool and saves a .tsv into the s
     const properties = ((tool?.['inputSchema'] as Json | undefined)?.['properties'] ?? {}) as Json
 
     expect(tool).toBeDefined()
-    expect(Object.keys(properties)).toEqual(expect.arrayContaining(['fileName', 'overwrite']))
+    expect(Object.keys(properties)).toEqual(expect.arrayContaining(['fileName', 'canOverwrite']))
   })
 
   it('fileName log.tsv writes the page text into the save folder and answers a saved file', async () => {

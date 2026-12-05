@@ -29410,8 +29410,8 @@
     "ja": "fileExists"
    },
    "definition": {
-    "en": "The file already exists, and overwrite true was not given.",
-    "ja": "ファイルが既にあり、overwrite が真で渡されていない。"
+    "en": "The file already exists, and canOverwrite true was not given.",
+    "ja": "ファイルが既にあり、canOverwrite が真で渡されていない。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -30767,15 +30767,28 @@
    ]
   },
   {
-   "key": "overwrite",
+   "key": "canOverwrite",
    "label": {
-    "en": "overwrite",
-    "ja": "overwrite"
+    "en": "canOverwrite",
+    "ja": "canOverwrite"
    },
    "definition": {
     "en": "Whether an existing file may be replaced; ask the person first. The old file is kept as .bak.",
     "ja": "既にあるファイルを置き換えてよいか。先に人に問う。古いファイルは .bak として残る。"
    },
+   "renames": [
+    {
+     "from": "overwrite",
+     "version": "Agent API names (CR-851)",
+     "reason": {
+      "en": "The owner ruled the name.",
+      "ja": "持ち主が名を裁定した。"
+     },
+     "basis": [
+      "JDG-4482"
+     ]
+    }
+   ],
    "xGroup": "refusals",
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -31381,10 +31394,10 @@
    ]
   },
   {
-   "key": "returnWholeSchema",
+   "key": "returnsWholeSchema",
    "label": {
-    "en": "returnWholeSchema",
-    "ja": "returnWholeSchema"
+    "en": "returnsWholeSchema",
+    "ja": "returnsWholeSchema"
    },
    "definition": {
     "en": "true returns the whole schema text, the same as the resource; it wins over defs",
@@ -31401,6 +31414,17 @@
      "basis": [
       "JDG-3780"
      ]
+    },
+    {
+     "from": "returnWholeSchema",
+     "version": "Agent API names (CR-851)",
+     "reason": {
+      "en": "The owner ruled the name.",
+      "ja": "持ち主が名を裁定した。"
+     },
+     "basis": [
+      "JDG-4482"
+     ]
     }
    ],
    "xGroup": "members",
@@ -31408,7 +31432,8 @@
    "checkedBasis": [
     "JDG-3427",
     "JDG-3780",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4482"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -31425,8 +31450,8 @@
     "ja": "readDocument"
    },
    "definition": {
-    "en": "A frozen copy of the document with its three root groups. By default the MSPDI pass-through fields (passthrough) are left out; pass includePassthrough true to keep them. A non-empty taskUids keeps only those tasks in the three task-owned groups: tasks, assignments and baselineTasks; the values that GRS keeps for each task ride in its grs. To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with it.",
-    "ja": "文書の凍結した写しで、根の 3 つの群を持つ。既定では MSPDI の持ち越しの欄（passthrough）を除き、includePassthrough に真を渡せば含める。空でない taskUids は、タスクに属する 3 つの群（tasks、assignments、baselineTasks）にそのタスクだけを残す。タスクごとの GRS の値は、そのタスクの grs に入っている。タスクグループの一覧（id、名前、親、順番）だけが欲しければ parts に ['taskGroups'] を渡す。そのときタスク・カレンダー・担当は付いてこない。"
+    "en": "A frozen copy of the document with its three root groups. By default the MSPDI pass-through fields (passthrough) are left out; pass includesPassthrough true to keep them. A non-empty taskUids keeps only those tasks in the three task-owned groups: tasks, assignments and baselineTasks; the values that GRS keeps for each task ride in its grs. To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with it.",
+    "ja": "文書の凍結した写しで、根の 3 つの群を持つ。既定では MSPDI の持ち越しの欄（passthrough）を除き、includesPassthrough に真を渡せば含める。空でない taskUids は、タスクに属する 3 つの群（tasks、assignments、baselineTasks）にそのタスクだけを残す。タスクごとの GRS の値は、そのタスクの grs に入っている。タスクグループの一覧（id、名前、親、順番）だけが欲しければ parts に ['taskGroups'] を渡す。そのときタスク・カレンダー・担当は付いてこない。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -31444,10 +31469,10 @@
    ]
   },
   {
-   "key": "includePassthrough",
+   "key": "includesPassthrough",
    "label": {
-    "en": "includePassthrough",
-    "ja": "includePassthrough"
+    "en": "includesPassthrough",
+    "ja": "includesPassthrough"
    },
    "definition": {
     "en": "Whether to keep the MSPDI pass-through field passthrough; false when omitted",
@@ -31464,13 +31489,25 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "includePassthrough",
+     "version": "Agent API names (CR-851)",
+     "reason": {
+      "en": "The owner ruled the name.",
+      "ja": "持ち主が名を裁定した。"
+     },
+     "basis": [
+      "JDG-4482"
+     ]
     }
    ],
    "xGroup": "members",
    "xParent": "readDocument",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4482"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [

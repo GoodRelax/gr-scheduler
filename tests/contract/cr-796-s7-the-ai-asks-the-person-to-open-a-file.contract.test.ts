@@ -214,11 +214,11 @@ describe('AG-12 (4): the MCP tool list carries requestOpenFile and the save keys
   })
 
   it.each(['exportJson', 'exportMspdi', 'exportSvg', 'exportPng', 'exportEmbeddedHtml'])(
-    'AM-11..AM-15: %s takes fileName (string) and overwrite (boolean)',
+    'AM-11..AM-15: %s takes fileName (string) and canOverwrite (boolean)',
     (name) => {
       const properties = propertiesOf(name)
       expect((properties['fileName'] as Json | undefined)?.['type']).toBe('string')
-      expect((properties['overwrite'] as Json | undefined)?.['type']).toBe('boolean')
+      expect((properties['canOverwrite'] as Json | undefined)?.['type']).toBe('boolean')
     },
   )
 
