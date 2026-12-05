@@ -63,10 +63,19 @@ const HEAD_LINES = [
 // Why: a drive letter, a home folder or a UNC share names the machine and often the account.
 const ABSOLUTE_PATH = /(?:^|[\s(|`'"])(?:[A-Za-z]:[\\/]|\\\\[^\s\\]|\/(?:Users|home|root|mnt|tmp|var|private)\/)/
 // Why: the account name counts only where it stands whole -- a folder or file name between path
-// separators, or a word of prose or markup. A hyphen, an underscore or a colon joins it to the next
-// word (a test file slug like the-x-namespace, a CSS selector like :x), so a short common account
-// name inside a longer word does not go red on a machine whose account is that word.
-const NAME_SEPARATORS = String.raw`\s/\\|"'\x60()\[\]{}<>=,;.!?@`
+// separators, or a word of prose, markup or Japanese text. Only an ASCII letter, a digit, a hyphen or
+// an underscore joins it to the next word (a test file slug like the-x-namespace, an identifier like
+// x_count, a longer word like malice). A colon joins it only as a prefix (a CSS selector like :x) or
+// when a word follows at once (x:y); a colon after the name and then a space or the line end
+// (x: said) leaves it whole. Any other neighbour -- a space, punctuation, a kana or a kanji -- leaves
+// it whole, so a short common account name inside a longer word does not go red on a machine whose
+// account is that word, and a name inside Japanese text (watashi wa x desu) still does.
+const NAME_JOINER = String.raw`A-Za-z0-9_\-`
+// Summary: the pattern of `escapedName` standing whole, by the joiners above.
+// @purity pure
+function wholeNamePattern(escapedName) {
+  return `(?<![${NAME_JOINER}:])${escapedName}(?![${NAME_JOINER}])(?!:[${NAME_JOINER}])`
+}
 // Why: the @manual scenarios have no tool report; the person who checked writes their results in
 // one file of the same folder, in the table ANMS v0.36 section 6.2 gives (Scenario / Result / Remark).
 export const MANUAL_RECORD = 'manual-scenarios.md'
@@ -180,7 +189,7 @@ export function recordText({ gate, sha, dirty, verdict, writtenAt, vitest, playw
 export function holdsAccountName(text, accountName) {
   if (!accountName || accountName.length < 3) return false
   const name = accountName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(?<![^${NAME_SEPARATORS}])${name}(?![^${NAME_SEPARATORS}])`, 'iu').test(text)
+  return new RegExp(wholeNamePattern(name), 'iu').test(text)
 }
 
 // Summary: the faults of one record's text; an empty list is a well-formed record.
@@ -345,6 +354,9 @@ function selfTest() {
     ['the account name as a folder of a path', name, sample.replace('tests/system/b', 'tests/system/someaccount/b'), 1],
     ['the account name as a word', name, sample.replace('- Verdict: passed', '- Verdict: stopped: run by someaccount'), 1],
     ['the account name only inside a longer word', name, sample.replace('tests/system/b', 'tests/system/the-someaccount-b'), 0],
+    ['the account name before a colon and a space', name, sample.replace('- Verdict: passed', '- Verdict: stopped: someaccount: said so'), 1],
+    ['the account name inside Japanese text', name, sample.replace('- Verdict: passed', '- Verdict: stopped: \u79c1\u306fsomeaccount\u3067\u3059'), 1],
+    ['the account name only at the end of a longer word', name, sample.replace('tests/system/b', 'tests/system/xsomeaccount'), 0],
     ['a file name that disagrees with the title', '2026-11-24-GT-2-bbbbbbbbbbbb.md', sample, 1],
   ]
   let bad = 0
