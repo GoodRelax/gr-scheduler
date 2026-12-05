@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 541 | 6859 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 541 | 6862 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 210 | 1415 | 3 | 1 | 0 | 2 |
 | `unit` | TS-6 | - | 253 | 4717 | 1 | 1 | 2 | 2 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 1031 | 13114 | 14 | 2 | 14 | 8 |
+| **all** | | | 1031 | 13117 | 14 | 2 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -598,7 +598,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-797-fr-130-the-diagnosis-is-made-only-when-asked.contract.test.ts` | 23 | FR-130, FR-133 | - | T-109, T-206, T-270, T-315, T-346 | DG-1, DG-2, DG-3, GA-18, IC-107, IC-157, IC-168, PE-8, PE-10, RW-1, RW-3, RW-16, RW-19, S-623 | - | - | - | - |
 | `tests/contract/cr-798-the-check-column-starts-unchecked-and-its-funnel-checks-or-clears-every-row.contract.test.ts` | 74 | FR-092, FR-099, FR-134, FR-151 | - | T-203, T-330, T-331, T-332, T-347, T-353, T-371, T-372 | DT-8, IC-122, IC-143, OP-18, RQ-1, SJ-0, SQ-1, SQ-10, SV-7, TV-1, TV-2, TV-5, TV-9, TV-13 | - | - | - | - |
 | `tests/contract/cr-799-the-build-version-the-stamped-page-and-the-texts-the-ai-reads.contract.test.ts` | 18 | FR-150 | - | - | AG-12 | - | - | - | - |
-| `tests/contract/cr-799-the-download-page-saves-and-versions.contract.test.ts` | 12 | FR-150 | - | - | AG-12 | - | - | - | - |
+| `tests/contract/cr-799-the-download-page-saves-and-versions.contract.test.ts` | 15 | FR-150 | - | - | AG-12 | - | - | - | - |
 | `tests/contract/cr-799-the-relay-answers-readschema-and-names-saved-files-absolutely.contract.test.ts` | 9 | - | - | - | AG-12, AM-30, AV-21 | - | - | - | - |
 | `tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts` | 53 | FR-092, FR-099, FR-151 | - | T-027, T-330, T-331, T-347, T-353, T-371 | DT-8, FM-1, IC-122, IC-125, IC-126, IC-143, RQ-1, SQ-1, SQ-10, SV-7, TV-5, TV-6, UN-20 | - | - | - | - |
 | `tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts` | 42 | FR-099, FR-151 | - | T-331, T-347, T-353, T-371 | DT-8, RQ-1, SQ-10, TV-2, TV-5, TV-6, UN-20 | - | - | - | - |

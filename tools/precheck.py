@@ -225,6 +225,21 @@ def trap_absolute_path(relative, lines):
 # system at run time instead, so this check works on any machine and names
 # nobody. ⚠️ Under three characters it is not distinctive enough to search for.
 ACCOUNT = getpass.getuser()
+# Why: the name counts only where it stands whole -- a folder or file name
+# between path separators, or a word of prose or code. A hyphen, an underscore
+# or a colon joins it to the next word, so a short name inside a longer word
+# (a file slug, an identifier, a CSS selector) is not a leak. The separators
+# are the ones tools/gate/test-record.mjs holdsAccountName uses (check 95).
+NAME_SEPARATORS = r'''\s/\\|"'`()\[\]{}<>=,;.!?@'''
+# Why: an account that every machine of its kind runs as names no person. In
+# the cloud the account is `root`, an English word the code itself spells as a
+# whole word (a `root` parameter, the `/root/` home in a path pattern), so
+# searching for it would only ever find the code, never a leak.
+SHARED_ACCOUNTS = ('root',)
+ACCOUNT_WHOLE = (
+    None if len(ACCOUNT) < 3 or ACCOUNT in SHARED_ACCOUNTS
+    else re.compile('(?<![^%s])%s(?![^%s])' % (
+        NAME_SEPARATORS, re.escape(ACCOUNT), NAME_SEPARATORS)))
 EMAIL = re.compile(r'''[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}''')
 EMAIL_FINE = ('noreply', 'example.com', 'example.org', '@example', 'localhost')
 # High-signal prefixes only. A gate that guesses at "password" in prose gets
@@ -240,7 +255,7 @@ def trap_personal_information(relative, lines):
         return []
     found = []
     for number, line in enumerate(lines, start=1):
-        if len(ACCOUNT) >= 3 and ACCOUNT in line:
+        if ACCOUNT_WHOLE is not None and ACCOUNT_WHOLE.search(line):
             found.append(
                 '%s:%d  the account name of the machine this ran on -- the '
                 'repository is public, so take it out' % (relative, number))
