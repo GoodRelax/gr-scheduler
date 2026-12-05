@@ -2,9 +2,9 @@
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-03T14:55:00Z",
+    "scheduleDataUpdatedAt": "2026-12-05T01:29:00Z",
     "documentUpdatedAt": "2026-10-20T20:24:42Z",
-    "fileSavedAt": "2026-12-03T14:55:00Z",
+    "fileSavedAt": "2026-12-05T01:29:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO child session"
@@ -73,7 +73,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 719,
+    "highestIssuedUid": 729,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -89,7 +89,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-03T23:55:00"
+      "statusDate": "2026-12-05T10:29:00"
     },
     "calendars": [
       {
@@ -2123,8 +2123,8 @@
       {
         "uid": 221,
         "name": "🌑 新機能の合流と GT-2・push",
-        "start": "2026-12-04T02:10:00",
-        "finish": "2026-12-04T05:10:00",
+        "start": "2026-12-05T12:44:00",
+        "finish": "2026-12-05T15:44:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -2162,8 +2162,8 @@
       {
         "uid": 228,
         "name": "🌑 最後の合流と PERF・GT-2(重い試験は 1 回だけ)",
-        "start": "2026-12-05T13:45:00",
-        "finish": "2026-12-05T19:45:00",
+        "start": "2026-12-05T15:44:00",
+        "finish": "2026-12-05T21:44:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-6 2026-11-25T08:45: the wait for 520 is removed (DFC-3626 withdrawn). pmo-6 2026-11-27T00:54: now also waits for the new-feature merge 221 (BOSS line 11-27). pmo-8 2026-11-29T06:57: also waits the pre-beta fixes (578); its end is expected to grow (BOSS 7th, JDG-4136). pmo-9 2026-12-03T09:34: also waits the converter merge (708): owner 12-03, a must before beta.",
@@ -2255,8 +2255,8 @@
       {
         "uid": 229,
         "name": "🌑 node tools/release_version.mjs Beta・リリースノート(英日)・README の版の行",
-        "start": "2026-12-05T19:45:00",
-        "finish": "2026-12-05T23:45:00",
+        "start": "2026-12-05T21:44:00",
+        "finish": "2026-12-06T01:44:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -2294,8 +2294,8 @@
       {
         "uid": 230,
         "name": "🌑 リリースの sha の GT-2 と develop → main の PR",
-        "start": "2026-12-05T23:45:00",
-        "finish": "2026-12-06T02:45:00",
+        "start": "2026-12-06T01:44:00",
+        "finish": "2026-12-06T04:44:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -2825,11 +2825,11 @@
       {
         "uid": 226,
         "name": "🌖 オーナー: チェックリストを実物で触る",
-        "start": "2026-12-05T09:00:00",
-        "finish": "2026-12-05T13:00:00",
+        "start": "2026-12-05T10:29:00",
+        "finish": "2026-12-05T14:29:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-03T09:34: JDG-4217: the owner touches only the manual-only list from the test seat (589); 546 folded in here.",
+        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-03T09:34: JDG-4217: the owner touches only the manual-only list from the test seat (589); 546 folded in here. pmo-9 2026-12-05T10:29: the checklist (225) is ready: 49 items, 90-110 min, on the build at e4b4fcad7.",
         "parentTaskUid": 626,
         "siblingIndex": 72,
         "grs": {
@@ -6514,12 +6514,15 @@
       },
       {
         "uid": 222,
-        "name": "🌑 実測待ちの行を出荷ビルドで押す(1/3: 日程表・パネル・ドラッグ)",
-        "start": "2026-12-05T00:03:50",
-        "finish": "2026-12-05T01:18:50",
+        "name": "🌕 実測待ちの行を出荷ビルドで押す(1/3: 日程表・パネル・ドラッグ)",
+        "start": "2026-12-04T08:47:00",
+        "finish": "2026-12-04T14:12:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "実測待ち 約 525 行。Playwright で画面ごとに押し、実測済へ。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th).",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T08:47:00",
+        "actualFinish": "2026-12-04T14:12:00",
+        "notes": "実測待ち 約 525 行。Playwright で画面ごとに押し、実測済へ。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th). pmo-9 2026-12-05T10:29: press-a local_2334bec3 (222+223) pressed 1563094dc: 383 rows measured, 7 red -> DFC-3924..3930, 63 unpressable -> checklist (131ffad92, 0ea835f91); npm run press out of GT-2.",
         "parentTaskUid": 626,
         "siblingIndex": 166,
         "grs": {
@@ -6554,20 +6557,14 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
-          },
-          {
-            "predecessorUid": 578,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 227,
         "name": "🌑 チェックリストで出た直し(仮置き)",
-        "start": "2026-12-05T13:00:00",
-        "finish": "2026-12-05T13:45:00",
+        "start": "2026-12-05T14:29:00",
+        "finish": "2026-12-05T15:14:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7069,8 +7066,8 @@
       {
         "uid": 219,
         "name": "🌑 CR-848・849(ダークの任意色・ハイパーリンク)の当て —— CR-851 の後、848 → 849 の順",
-        "start": "2026-12-03T23:55:00",
-        "finish": "2026-12-04T01:25:00",
+        "start": "2026-12-05T10:29:00",
+        "finish": "2026-12-05T11:59:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7221,12 +7218,15 @@
       },
       {
         "uid": 225,
-        "name": "🌑 利用者のチェックリスト 1 枚(今日の 5 件・新機能・押せなかった行)",
-        "start": "2026-12-05T01:18:50",
-        "finish": "2026-12-05T01:48:50",
+        "name": "🌕 利用者のチェックリスト 1 枚(今日の 5 件・新機能・押せなかった行)",
+        "start": "2026-12-04T08:47:00",
+        "finish": "2026-12-04T14:58:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T08:47:00",
+        "actualFinish": "2026-12-04T14:58:00",
+        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-05T10:29: checklist FINAL 2 (49 items, 90-110 min) at root temp/prebeta-owner-checklist-2026-12-04.md, sent to the owner 14:58; build = root dist at e4b4fcad7. pmo-9 2026-12-05T10:29: links from (222, 223, 224) set to FF: the work ran beside them and took their results before its end.",
         "parentTaskUid": 626,
         "siblingIndex": 183,
         "grs": {
@@ -7252,19 +7252,19 @@
         "predecessorLinks": [
           {
             "predecessorUid": 222,
-            "type": 1,
+            "type": 0,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
             "predecessorUid": 223,
-            "type": 1,
+            "type": 0,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
             "predecessorUid": 224,
-            "type": 1,
+            "type": 0,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -7761,8 +7761,8 @@
       {
         "uid": 220,
         "name": "🌑 ハイパーリンクとダークの任意色の仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-04T01:25:00",
-        "finish": "2026-12-04T02:10:00",
+        "start": "2026-12-05T11:59:00",
+        "finish": "2026-12-05T12:44:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -8266,12 +8266,15 @@
       },
       {
         "uid": 223,
-        "name": "🌑 実測待ちの行を出荷ビルドで押す(2/3: 遅延診断・表・検索)",
-        "start": "2026-12-05T00:03:50",
-        "finish": "2026-12-05T01:18:50",
+        "name": "🌕 実測待ちの行を出荷ビルドで押す(2/3: 遅延診断・表・検索)",
+        "start": "2026-12-04T08:47:00",
+        "finish": "2026-12-04T14:12:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th).",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T08:47:00",
+        "actualFinish": "2026-12-04T14:12:00",
+        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th). pmo-9 2026-12-05T10:29: done with 222 (press-a).",
         "parentTaskUid": 626,
         "siblingIndex": 207,
         "grs": {
@@ -8303,12 +8306,6 @@
           },
           {
             "predecessorUid": 391,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 578,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -8669,12 +8666,15 @@
       },
       {
         "uid": 224,
-        "name": "🌑 実測待ちの行を出荷ビルドで押す(3/3: ファイル・書き出し・AI 連携)",
-        "start": "2026-12-05T00:03:50",
-        "finish": "2026-12-05T01:18:50",
+        "name": "🌕 実測待ちの行を出荷ビルドで押す(3/3: ファイル・書き出し・AI 連携)",
+        "start": "2026-12-04T08:47:00",
+        "finish": "2026-12-04T14:57:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th).",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T08:47:00",
+        "actualFinish": "2026-12-04T14:57:00",
+        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-8 2026-11-28T17:12: also waits B15 (391): the presses run on the final build (BOSS 6th). pmo-8 2026-11-29T07:21: also waits the pre-beta fixes (578): the final build must include the code seats (BOSS 7th). pmo-9 2026-12-05T10:29: press-b local_3ae92a5e pressed 1563094dc: 106 rows measured (593 -> 485 実測待ち), DFC-3931/3932 new (8dc4892e9).",
         "parentTaskUid": 626,
         "siblingIndex": 216,
         "grs": {
@@ -8706,12 +8706,6 @@
           },
           {
             "predecessorUid": 391,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 578,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -10873,12 +10867,6 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 613,
-            "type": 3,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 614,
             "type": 1,
             "linkLag": 0,
@@ -10887,6 +10875,12 @@
           {
             "predecessorUid": 615,
             "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 613,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -14679,12 +14673,12 @@
       },
       {
         "uid": 545,
-        "name": "🌑 オーナー: Agent API の名を決める(今は仮の名)",
-        "start": "2026-12-04T23:03:50",
-        "finish": "2026-12-04T23:09:50",
+        "name": "🌑 オーナー: Agent API の名を決める(BGQA19 の 2 回目、残り 9 問)",
+        "start": "2026-12-05T11:29:00",
+        "finish": "2026-12-05T12:31:47",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-6 2026-11-28T09:11: BOSS 6th line 11-28, owner: main is too early; the Agent API names are provisional. The PR merge (231), Pages (232) and the tag (233) wait it. No date; PMO places a 6 min placeholder from now each round. pmo-9 2026-12-02T23:58: still open at the PMO rotation (no answer in git or notes since 11-30); re-placed from now in owner hours. pmo-9 2026-12-03T23:48: no owner answer in temp/owner-answers since 07:50 (BOSS 9th notes 23:4x); re-placed from now in owner hours.",
+        "notes": "pmo-6 2026-11-28T09:11: BOSS 6th line 11-28, owner: main is too early; the Agent API names are provisional. The PR merge (231), Pages (232) and the tag (233) wait it. No date; PMO places a 6 min placeholder from now each round. pmo-9 2026-12-02T23:58: still open at the PMO rotation (no answer in git or notes since 11-30); re-placed from now in owner hours. pmo-9 2026-12-03T23:48: no owner answer in temp/owner-answers since 07:50 (BOSS 9th notes 23:4x); re-placed from now in owner hours. pmo-9 2026-12-05T10:29: BGQA19 round 1 answered 08:12 on 12-04 (JDG-4391..4398); round 2 (15-3, 18-3, 24-2, 29, 25-28) is open.",
         "parentTaskUid": 639,
         "siblingIndex": 356,
         "grs": {
@@ -15740,13 +15734,13 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 635,
+            "predecessorUid": 669,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 669,
+            "predecessorUid": 635,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -16031,8 +16025,8 @@
       {
         "uid": 578,
         "name": "🌑 β の前の直し(B14 の仕分けの後に置く。大きさは未定で、増える見込み)",
-        "start": "2026-12-05T00:03:50",
-        "finish": "2026-12-05T00:03:50",
+        "start": "2026-12-05T15:41:33",
+        "finish": "2026-12-05T15:41:33",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T06:57: BOSS 7th 06:4x: pre-beta work from the B14 sort; size unknown, expected to grow. Zero-length placeholder until the sort arrives; 228 waits it. pmo-8 2026-11-29T07:16: now waits the 5 seats (585 spec, 586 code A, 587 CR-578, 588 state machine, 589 tests) and the 96 words (584); B15 keeps the performance and dependency checks of row 17. pmo-8 2026-11-29T23:01: also waits CR-863 (595, 596) and GT-2 #16 (592). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T03:56: also waits the CR-856 rest (604). pmo-8 2026-11-30T04:01: also waits the fixedBy part (606). pmo-8 2026-11-30T10:01: also waits the third code A seat (608). pmo-9 2026-12-03T06:02: also waits GT-2 #25 (676). pmo-9 2026-12-03T09:34: also waits the known-red fix seat (677). pmo-9 2026-12-03T09:34: also waits GT-2 #26 (709).",
@@ -16193,6 +16187,24 @@
           },
           {
             "predecessorUid": 719,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 721,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 728,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 729,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -16371,12 +16383,15 @@
       },
       {
         "uid": 583,
-        "name": "🌑 オーナー: 外に出る 96 語の案を 1 回で見る",
-        "start": "2026-12-04T00:36:50",
-        "finish": "2026-12-04T23:03:50",
+        "name": "🌕 オーナー: 外に出る 96 語の案を 1 回で見る",
+        "start": "2026-12-04T06:51:00",
+        "finish": "2026-12-04T07:17:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-8 2026-11-29T07:16: Triage row 5. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-9 2026-12-02T23:58: still open at the PMO rotation (no answer in git or notes since 11-30); re-placed from now in owner hours. pmo-9 2026-12-03T23:48: no owner answer in temp/owner-answers since 07:50 (BOSS 9th notes 23:4x); re-placed from now in owner hours.",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T06:51:00",
+        "actualFinish": "2026-12-04T07:17:00",
+        "notes": "pmo-8 2026-11-29T07:16: Triage row 5. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-9 2026-12-02T23:58: still open at the PMO rotation (no answer in git or notes since 11-30); re-placed from now in owner hours. pmo-9 2026-12-03T23:48: no owner answer in temp/owner-answers since 07:50 (BOSS 9th notes 23:4x); re-placed from now in owner hours. pmo-9 2026-12-05T10:29: the owner looked at the 96 words once and wrote comments in the table (BGQA12, 07:17); round 2 is open.",
         "parentTaskUid": 639,
         "siblingIndex": 394,
         "grs": {
@@ -16411,8 +16426,8 @@
       {
         "uid": 584,
         "name": "🌑 用語集の札の席: オーナーが見た 96 語を当てる(SUB)",
-        "start": "2026-12-04T23:03:50",
-        "finish": "2026-12-05T00:03:50",
+        "start": "2026-12-05T11:29:00",
+        "finish": "2026-12-05T12:29:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T07:16: Triage rows 5 and 6; 1 h placeholder.",
@@ -16440,7 +16455,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 583,
+            "predecessorUid": 722,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -16621,15 +16636,15 @@
       },
       {
         "uid": 588,
-        "name": "🌒 β の前の直し: 状態機械の席(行 16。DFC-3742)(SUB)",
+        "name": "🌕 β の前の直し: 状態機械の席(行 16。DFC-3742)(SUB)",
         "start": "2026-12-03T23:53:00",
-        "finish": "2026-12-04T04:23:00",
-        "stop": "2026-12-03T23:55:00",
-        "resumeValid": true,
+        "finish": "2026-12-04T02:09:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 1,
+        "percentComplete": 100,
         "actualStart": "2026-12-03T23:53:00",
-        "notes": "pmo-8 2026-11-29T07:16: Triage row 16, 5 findings; same files as the CR-578 seat (frame-loop.ts), so it runs right after it. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-9 2026-12-03T23:48: 587 is done; the state machine seat has not started (no seat named). pmo-9 2026-12-03T23:55: started 23:53 (prebeta-state-machine local_dab5dc68): reads first and drafts a table; src after the order with the DFC-3738 seat is set.",
+        "actualFinish": "2026-12-04T02:09:00",
+        "notes": "pmo-8 2026-11-29T07:16: Triage row 16, 5 findings; same files as the CR-578 seat (frame-loop.ts), so it runs right after it. Estimate (provisional, PMO): a seat is 2 h + 0.5 h per High finding; the test seat is 2 h + (726 rows + 186 files) / 100 per seat hour (the B5 speed); owner questions at 8.6 per owner hour; a word list at 30 words per owner hour (assumed). pmo-9 2026-12-03T23:48: 587 is done; the state machine seat has not started (no seat named). pmo-9 2026-12-03T23:55: started 23:53 (prebeta-state-machine local_dab5dc68): reads first and drafts a table; src after the order with the DFC-3738 seat is set. pmo-9 2026-12-05T10:29: done for its own part: S1, S2, S3, S7 landed (GT-2 #33/#34); the seat handed over at 423k at 02:09 (temp/handovers/prebeta-state-machine-handover-2026-12-04.md).",
         "parentTaskUid": 621,
         "siblingIndex": 399,
         "grs": {
@@ -17588,13 +17603,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
+            "predecessorUid": 627,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 627,
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -17904,7 +17919,7 @@
         "uid": 619,
         "name": "🌒 1 章とユースケース・β の前の直しの仕様の席",
         "start": "2026-11-29T07:17:00",
-        "finish": "2026-12-04T03:53:00",
+        "finish": "2026-12-05T15:41:33",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -17935,6 +17950,12 @@
           {
             "predecessorUid": 632,
             "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 639,
+            "type": 0,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -17974,14 +17995,14 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 618,
-            "type": 3,
+            "predecessorUid": 636,
+            "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 636,
-            "type": 1,
+            "predecessorUid": 618,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -17991,7 +18012,7 @@
         "uid": 621,
         "name": "🌒 β の前の直し: コードの席(A・後任・3 席目・CR-578・状態機械)",
         "start": "2026-11-29T21:44:00",
-        "finish": "2026-12-04T05:53:00",
+        "finish": "2026-12-05T14:52:43",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18020,13 +18041,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 636,
+            "predecessorUid": 637,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 637,
+            "predecessorUid": 636,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18036,6 +18057,12 @@
             "type": 3,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 622,
+            "type": 0,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
@@ -18043,7 +18070,7 @@
         "uid": 622,
         "name": "🌒 β の前の直し: 試験の席と外に出る 96 語",
         "start": "2026-11-30T06:42:00",
-        "finish": "2026-12-05T00:03:50",
+        "finish": "2026-12-05T12:29:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18072,8 +18099,8 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 619,
-            "type": 3,
+            "predecessorUid": 637,
+            "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
@@ -18084,8 +18111,8 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 637,
-            "type": 1,
+            "predecessorUid": 619,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -18123,13 +18150,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
+            "predecessorUid": 636,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 636,
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18168,12 +18195,6 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 316,
             "type": 1,
             "linkLag": 0,
@@ -18190,14 +18211,20 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 625,
         "name": "🌑 仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-04T01:25:00",
-        "finish": "2026-12-04T02:10:00",
+        "start": "2026-12-05T11:59:00",
+        "finish": "2026-12-05T12:44:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18234,12 +18261,13 @@
       },
       {
         "uid": 626,
-        "name": "🌑 出荷ビルドで押す試験とオーナーのチェックリスト",
-        "start": "2026-12-05T00:03:50",
-        "finish": "2026-12-05T13:45:00",
+        "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
+        "start": "2026-12-04T08:47:00",
+        "finish": "2026-12-05T15:14:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
+        "actualStart": "2026-12-04T08:47:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 6 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 72,
         "grs": {
@@ -18264,19 +18292,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 620,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 637,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 640,
+            "predecessorUid": 620,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18285,12 +18307,13 @@
       },
       {
         "uid": 627,
-        "name": "🌑 β の前の合流と GT-2",
-        "start": "2026-12-04T02:10:00",
-        "finish": "2026-12-05T19:45:00",
+        "name": "🌒 β の前の合流と GT-2",
+        "start": "2026-12-04T08:59:00",
+        "finish": "2026-12-05T21:44:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
+        "actualStart": "2026-12-04T08:59:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 2 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 55,
         "grs": {
@@ -18321,8 +18344,32 @@
             "lagFormat": 7
           },
           {
+            "predecessorUid": 637,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 618,
             "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 699,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 700,
+            "type": 3,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 625,
+            "type": 0,
             "linkLag": 0,
             "lagFormat": 7
           },
@@ -18333,37 +18380,13 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 625,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 626,
-            "type": 0,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 637,
-            "type": 1,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
             "predecessorUid": 640,
-            "type": 0,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 699,
-            "type": 0,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 700,
             "type": 0,
             "linkLag": 0,
             "lagFormat": 7
@@ -18403,13 +18426,19 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
-            "type": 0,
+            "predecessorUid": 658,
+            "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
             "predecessorUid": 627,
+            "type": 0,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 234,
             "type": 0,
             "linkLag": 0,
             "lagFormat": 7
@@ -18425,19 +18454,13 @@
             "type": 0,
             "linkLag": 0,
             "lagFormat": 7
-          },
-          {
-            "predecessorUid": 658,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 629,
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
-        "start": "2026-12-05T19:45:00",
+        "start": "2026-12-05T21:44:00",
         "finish": "2026-12-06T12:00:00",
         "resumeValid": false,
         "milestone": false,
@@ -18466,13 +18489,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 627,
+            "predecessorUid": 639,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 639,
+            "predecessorUid": 627,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18669,13 +18692,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 613,
+            "predecessorUid": 630,
             "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 630,
+            "predecessorUid": 613,
             "type": 3,
             "linkLag": 0,
             "lagFormat": 7
@@ -18822,13 +18845,19 @@
         },
         "predecessorLinks": [
           {
+            "predecessorUid": 630,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 616,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 630,
+            "predecessorUid": 634,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18836,12 +18865,6 @@
           {
             "predecessorUid": 632,
             "type": 3,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 634,
-            "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
@@ -18884,21 +18907,13 @@
             }
           },
           "taskGroupId": "b2a0e74c-4c44-5678-b53c-aecd31dc8ae5"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 619,
-            "type": 3,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ]
+        }
       },
       {
         "uid": 639,
         "name": "🌒 オーナーの合図と答え(11-29 から)",
         "start": "2026-11-29T21:44:00",
-        "finish": "2026-12-05T00:05:39",
+        "finish": "2026-12-05T14:44:20",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18937,8 +18952,8 @@
       {
         "uid": 640,
         "name": "🌑 β の前の直しのまとめ",
-        "start": "2026-12-05T00:03:50",
-        "finish": "2026-12-05T00:03:50",
+        "start": "2026-12-05T15:41:33",
+        "finish": "2026-12-05T15:41:33",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18966,7 +18981,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 619,
+            "predecessorUid": 637,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 638,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18978,25 +18999,19 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 621,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 622,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 637,
+            "predecessorUid": 621,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 638,
+            "predecessorUid": 619,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19123,8 +19138,8 @@
       {
         "uid": 644,
         "name": "🌑 β の前の直し(ダークの任意色とハイパーリンク)",
-        "start": "2026-12-03T23:55:00",
-        "finish": "2026-12-04T01:25:00",
+        "start": "2026-12-05T10:29:00",
+        "finish": "2026-12-05T11:59:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -19152,13 +19167,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 636,
+            "predecessorUid": 656,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 656,
+            "predecessorUid": 636,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19197,7 +19212,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
+            "predecessorUid": 636,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19209,7 +19224,7 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 636,
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19248,13 +19263,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
+            "predecessorUid": 627,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 627,
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19293,13 +19308,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
+            "predecessorUid": 627,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 627,
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19338,14 +19353,8 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
+            "predecessorUid": 656,
             "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 624,
-            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           },
@@ -19356,8 +19365,14 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 656,
+            "predecessorUid": 234,
             "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 624,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -19395,14 +19410,8 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
+            "predecessorUid": 656,
             "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 624,
-            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           },
@@ -19413,8 +19422,14 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 656,
+            "predecessorUid": 234,
             "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 624,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -19452,13 +19467,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
+            "predecessorUid": 627,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 627,
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19497,12 +19512,6 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 316,
             "type": 1,
             "linkLag": 0,
@@ -19516,6 +19525,12 @@
           },
           {
             "predecessorUid": 627,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19554,12 +19569,6 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 316,
             "type": 1,
             "linkLag": 0,
@@ -19573,6 +19582,12 @@
           },
           {
             "predecessorUid": 627,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -20442,15 +20457,15 @@
       },
       {
         "uid": 677,
-        "name": "🌒 β の前の直し: known-red の 13 行の不具合(DFC-3842〜3849、約 8 件)を直すコードの席(SUB)",
+        "name": "🌕 β の前の直し: known-red の 13 行の不具合(DFC-3842〜3849、約 8 件)を直すコードの席(SUB)",
         "start": "2026-12-03T23:53:00",
-        "finish": "2026-12-04T05:53:00",
-        "stop": "2026-12-03T23:55:00",
-        "resumeValid": true,
+        "finish": "2026-12-04T16:00:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 1,
+        "percentComplete": 100,
         "actualStart": "2026-12-03T23:53:00",
-        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 06:1x (JDG-4218): GT-2 #25 adds 13 known-red lines; a code seat fixes DFC-3842..3849 before beta. Estimate (PMO, provisional): 2 h + 0.5 h for each of about 8 bugs. The seat starts in an owner-typed turn. pmo-9 2026-12-03T23:48: the BOSS 8th wrote that a code seat for DFC-3842..3850 is needed (owner order); not started. pmo-9 2026-12-03T23:55: started 23:53 (prebeta-code-fix local_d8aad7b0): DFC-3842..3850 and 3860; takes the 13 known-red lines out.",
+        "actualFinish": "2026-12-04T16:00:00",
+        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 06:1x (JDG-4218): GT-2 #25 adds 13 known-red lines; a code seat fixes DFC-3842..3849 before beta. Estimate (PMO, provisional): 2 h + 0.5 h for each of about 8 bugs. The seat starts in an owner-typed turn. pmo-9 2026-12-03T23:48: the BOSS 8th wrote that a code seat for DFC-3842..3850 is needed (owner order); not started. pmo-9 2026-12-03T23:55: started 23:53 (prebeta-code-fix local_d8aad7b0): DFC-3842..3850 and 3860; takes the 13 known-red lines out. pmo-9 2026-12-05T10:29: done for its own part: known-red 13 -> 2 (8c297e2f0), SCN-64 premise (d157f3580), the press reds DFC-3925/3927/3929/3930 and 3926 rec b (827c4e45f); landed with GT-2 #34/#40. DFC-3844/3845 wait BGQA20, DFC-3928 waits BGQA24.",
         "parentTaskUid": 621,
         "siblingIndex": 423,
         "grs": {
@@ -20514,13 +20529,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 234,
+            "predecessorUid": 627,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 627,
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -21230,13 +21245,13 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 660,
+            "predecessorUid": 661,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 661,
+            "predecessorUid": 660,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -21439,13 +21454,13 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 665,
+            "predecessorUid": 666,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 666,
+            "predecessorUid": 665,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -21618,12 +21633,6 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 671,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 672,
             "type": 1,
             "linkLag": 0,
@@ -21631,6 +21640,12 @@
           },
           {
             "predecessorUid": 673,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 671,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -21755,12 +21770,6 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 613,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 614,
             "type": 1,
             "linkLag": 0,
@@ -21768,6 +21777,12 @@
           },
           {
             "predecessorUid": 615,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 613,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -21818,8 +21833,8 @@
       {
         "uid": 687,
         "name": "🌑 仕様への当ての完了",
-        "start": "2026-12-05T00:03:50",
-        "finish": "2026-12-05T00:03:50",
+        "start": "2026-12-05T15:41:33",
+        "finish": "2026-12-05T15:41:33",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -21925,12 +21940,6 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 588,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 589,
             "type": 1,
             "linkLag": 0,
@@ -21943,19 +21952,7 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 677,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 704,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 716,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -21973,7 +21970,25 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 719,
+            "predecessorUid": 720,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 721,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 728,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 729,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -21997,19 +22012,13 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 619,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 620,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 621,
+            "predecessorUid": 698,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22021,7 +22030,13 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 698,
+            "predecessorUid": 621,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 619,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22031,8 +22046,8 @@
       {
         "uid": 688,
         "name": "🌑 新レビュー基準の適用の完了",
-        "start": "2026-12-05T00:05:39",
-        "finish": "2026-12-05T00:05:39",
+        "start": "2026-12-05T15:41:33",
+        "finish": "2026-12-05T15:41:33",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22216,12 +22231,6 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 583,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 600,
             "type": 1,
             "linkLag": 0,
@@ -22276,6 +22285,42 @@
             "lagFormat": 7
           },
           {
+            "predecessorUid": 722,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 723,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 724,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 725,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 726,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 727,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 630,
             "type": 1,
             "linkLag": 0,
@@ -22283,6 +22328,12 @@
           },
           {
             "predecessorUid": 631,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 634,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22300,13 +22351,7 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 634,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 635,
+            "predecessorUid": 637,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22318,7 +22363,7 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 637,
+            "predecessorUid": 635,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22340,8 +22385,8 @@
       {
         "uid": 689,
         "name": "🌑 実装の完成",
-        "start": "2026-12-05T00:05:39",
-        "finish": "2026-12-05T00:05:39",
+        "start": "2026-12-05T15:41:33",
+        "finish": "2026-12-05T15:41:33",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22417,7 +22462,7 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 644,
+            "predecessorUid": 710,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22429,7 +22474,7 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 710,
+            "predecessorUid": 644,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22439,8 +22484,8 @@
       {
         "uid": 690,
         "name": "🌑 試験の完了",
-        "start": "2026-12-05T13:45:00",
-        "finish": "2026-12-05T13:45:00",
+        "start": "2026-12-05T15:41:33",
+        "finish": "2026-12-05T15:41:33",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22492,6 +22537,12 @@
             "lagFormat": 7
           },
           {
+            "predecessorUid": 700,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 625,
             "type": 1,
             "linkLag": 0,
@@ -22499,12 +22550,6 @@
           },
           {
             "predecessorUid": 626,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 700,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22999,19 +23044,37 @@
             "lagFormat": 7
           },
           {
+            "predecessorUid": 650,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 645,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 646,
+            "predecessorUid": 651,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
             "predecessorUid": 647,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 652,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 646,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -23024,24 +23087,6 @@
           },
           {
             "predecessorUid": 649,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 650,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 651,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 652,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -23185,13 +23230,13 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 611,
+            "predecessorUid": 678,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 678,
+            "predecessorUid": 611,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -23200,13 +23245,14 @@
       },
       {
         "uid": 698,
-        "name": "🌒 GRS JSON の変換ツールの仕様(サンプルのページ・仕様書・README)",
+        "name": "🌕 GRS JSON の変換ツールの仕様(サンプルのページ・仕様書・README)",
         "start": "2026-12-03T07:39:00",
-        "finish": "2026-12-04T03:43:50",
+        "finish": "2026-12-04T06:41:00",
         "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
+        "percentComplete": 100,
         "actualStart": "2026-12-03T07:39:00",
+        "actualFinish": "2026-12-04T06:41:00",
         "notes": "pmo-9 2026-12-03T09:34: middle level: the GRS JSON converter set (owner 12-03, a must before beta; BOSS 8th 07:3x).",
         "siblingIndex": 698,
         "grs": {
@@ -23215,7 +23261,7 @@
             "fill": {
               "color": {
                 "type": "palette",
-                "name": "blue"
+                "name": "dimGray"
               },
               "opacityPercent": 100
             },
@@ -23232,12 +23278,14 @@
       },
       {
         "uid": 699,
-        "name": "🌑 GRS JSON の変換ツールの実装(ページ・ローカルのバッチ・GRS の案内)",
-        "start": "2026-12-04T03:43:50",
-        "finish": "2026-12-04T09:43:50",
+        "name": "🌕 GRS JSON の変換ツールの実装(ページ・ローカルのバッチ・GRS の案内)",
+        "start": "2026-12-04T07:19:00",
+        "finish": "2026-12-04T08:35:00",
         "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T07:19:00",
+        "actualFinish": "2026-12-04T08:35:00",
         "notes": "pmo-9 2026-12-03T09:34: middle level: the GRS JSON converter set (owner 12-03, a must before beta; BOSS 8th 07:3x).",
         "siblingIndex": 699,
         "grs": {
@@ -23246,7 +23294,7 @@
             "fill": {
               "color": {
                 "type": "palette",
-                "name": "blue"
+                "name": "dimGray"
               },
               "opacityPercent": 100
             },
@@ -23271,12 +23319,14 @@
       },
       {
         "uid": 700,
-        "name": "🌑 GRS JSON の変換ツールの試験(仕様だけを読む別の席)",
-        "start": "2026-12-04T03:43:50",
-        "finish": "2026-12-04T06:43:50",
+        "name": "🌕 GRS JSON の変換ツールの試験(仕様だけを読む別の席)",
+        "start": "2026-12-04T07:19:00",
+        "finish": "2026-12-04T10:15:00",
         "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T07:19:00",
+        "actualFinish": "2026-12-04T10:15:00",
         "notes": "pmo-9 2026-12-03T09:34: middle level: the GRS JSON converter set (owner 12-03, a must before beta; BOSS 8th 07:3x).",
         "siblingIndex": 700,
         "grs": {
@@ -23285,7 +23335,7 @@
             "fill": {
               "color": {
                 "type": "palette",
-                "name": "blue"
+                "name": "dimGray"
               },
               "opacityPercent": 100
             },
@@ -23385,12 +23435,15 @@
       },
       {
         "uid": 703,
-        "name": "🌑 オーナー: 変換ツールのサンプルのページを見て BGQA18 に答える(7 問。ページの URL・古いページ・CLI・ファイル名ほか)",
-        "start": "2026-12-03T23:55:00",
-        "finish": "2026-12-04T00:43:50",
+        "name": "🌕 オーナー: 変換ツールのサンプルのページを見て BGQA18 に答える(7 問。ページの URL・古いページ・CLI・ファイル名ほか)",
+        "start": "2026-12-04T06:18:00",
+        "finish": "2026-12-04T06:27:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: the owner confirms the page and its URL (an outward name) on the sample. 0.5 owner hour (PMO). pmo-9 2026-12-03T09:34: BGQA18 (temp/gqa/goodrelax-qa-b18-converter-page.md): Q0 layout, Q1 URL, Q2 old page, Q3 CLI, Q4 file name, Q5 no downgrade, Q6 one file. 7 questions at 8.6 per owner hour. The owner is away until the evening (07:50). pmo-9 2026-12-03T23:48: no owner answer in temp/owner-answers since 07:50 (BOSS 9th notes 23:4x); re-placed from now in owner hours.",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T06:18:00",
+        "actualFinish": "2026-12-04T06:27:00",
+        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: the owner confirms the page and its URL (an outward name) on the sample. 0.5 owner hour (PMO). pmo-9 2026-12-03T09:34: BGQA18 (temp/gqa/goodrelax-qa-b18-converter-page.md): Q0 layout, Q1 URL, Q2 old page, Q3 CLI, Q4 file name, Q5 no downgrade, Q6 one file. 7 questions at 8.6 per owner hour. The owner is away until the evening (07:50). pmo-9 2026-12-03T23:48: no owner answer in temp/owner-answers since 07:50 (BOSS 9th notes 23:4x); re-placed from now in owner hours. pmo-9 2026-12-05T10:29: done: the owner answered BGQA18 at 06:27 (Q0-Q3 a, Q4 = original name + new version + .json, Q5 a, Q6 a); answers temp/owner-answers/goodrelax-qa-b18-answered-2026-12-04.md.",
         "parentTaskUid": 698,
         "siblingIndex": 703,
         "grs": {
@@ -23424,12 +23477,15 @@
       },
       {
         "uid": 704,
-        "name": "🌑 変換ツールの席: 変換の仕様書(GRS 本体の仕様書と分ける)と README.md(目的・ブラウザとローカルのバッチの使い方)(SUB)",
-        "start": "2026-12-04T00:43:50",
-        "finish": "2026-12-04T03:43:50",
+        "name": "🌕 変換ツールの席: 変換の仕様書(GRS 本体の仕様書と分ける)と README.md(目的・ブラウザとローカルのバッチの使い方)(SUB)",
+        "start": "2026-12-04T06:28:00",
+        "finish": "2026-12-04T06:41:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: seat converter-spec, after C2. Owner: 「変換スクリプトの仕様書はGRS本体の仕様書と分ける。」 Estimate (PMO, provisional): 3 h.",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T06:28:00",
+        "actualFinish": "2026-12-04T06:41:00",
+        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: seat converter-spec, after C2. Owner: 「変換スクリプトの仕様書はGRS本体の仕様書と分ける。」 Estimate (PMO, provisional): 3 h. pmo-9 2026-12-05T10:29: done: converter-spec C3 9af1efbac (spec tools/grs-json-converter/spec/grs-json-converter-spec-ja.md apart from the GRS spec, README en+ja; JDG-4330..4336).",
         "parentTaskUid": 698,
         "siblingIndex": 704,
         "grs": {
@@ -23463,12 +23519,15 @@
       },
       {
         "uid": 705,
-        "name": "🌑 変換ツールの席: 変換のページとローカルのバッチ実行を仕様書のとおりに作る(SUB)",
-        "start": "2026-12-04T03:43:50",
-        "finish": "2026-12-04T09:43:50",
+        "name": "🌕 変換ツールの席: 変換のページとローカルのバッチ実行を仕様書のとおりに作る(SUB)",
+        "start": "2026-12-04T07:19:00",
+        "finish": "2026-12-04T08:35:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: seat converter-code; touches tools/ and docs only, so it runs beside 587 and 588. Estimate (PMO, provisional): 6 h.",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T07:19:00",
+        "actualFinish": "2026-12-04T08:35:00",
+        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: seat converter-code; touches tools/ and docs only, so it runs beside 587 and 588. Estimate (PMO, provisional): 6 h. pmo-9 2026-12-05T10:29: done: converter-code a13ad6063 (shared grs-json-versions.mjs, CLI grs-json-convert.mjs, docs/grs-json-converter/index.html as one file); the page-test wait fix d95e415d8 (10:13).",
         "parentTaskUid": 699,
         "siblingIndex": 705,
         "grs": {
@@ -23502,12 +23561,15 @@
       },
       {
         "uid": 706,
-        "name": "🌑 変換ツールの席: GRS が α の文書を断るときの案内(RS-91・S-638)を新しいページへ向ける(SUB)",
-        "start": "2026-12-04T03:43:50",
-        "finish": "2026-12-04T05:13:50",
+        "name": "🌕 変換ツールの席: GRS が α の文書を断るときの案内(RS-91・S-638)を新しいページへ向ける(SUB)",
+        "start": "2026-12-04T07:19:00",
+        "finish": "2026-12-04T08:35:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: seat converter-code, with C4; touches GRS settings, spec and src lightly; merged after the CR-578 wave in flight. Estimate (PMO, provisional): 1.5 h.",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T07:19:00",
+        "actualFinish": "2026-12-04T08:35:00",
+        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: seat converter-code, with C4; touches GRS settings, spec and src lightly; merged after the CR-578 wave in flight. Estimate (PMO, provisional): 1.5 h. pmo-9 2026-12-05T10:29: done with 705: the converter-code seat pointed S-638 (RS-91) at the new page (BOSS 9th 06:31).",
         "parentTaskUid": 699,
         "siblingIndex": 706,
         "grs": {
@@ -23541,12 +23603,15 @@
       },
       {
         "uid": 707,
-        "name": "🌑 変換ツールの試験: ページとローカルのバッチを仕様書だけを読んで試す(別の席。SUB)",
-        "start": "2026-12-04T03:43:50",
-        "finish": "2026-12-04T06:43:50",
+        "name": "🌕 変換ツールの試験: ページとローカルのバッチを仕様書だけを読んで試す(別の席。SUB)",
+        "start": "2026-12-04T07:19:00",
+        "finish": "2026-12-04T10:15:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: a new spec-only tester seat (one purpose per seat), beside C4. Estimate (PMO, provisional): 3 h.",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T07:19:00",
+        "actualFinish": "2026-12-04T10:15:00",
+        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: a new spec-only tester seat (one purpose per seat), beside C4. Estimate (PMO, provisional): 3 h. pmo-9 2026-12-05T10:29: closed: the BOSS 9th notes name no separate tester seat; the page tests came with converter-code (a13ad6063) and were made stable by d95e415d8 (repeat-each 20 = 880/880). Asked the BOSS to confirm.",
         "parentTaskUid": 700,
         "siblingIndex": 707,
         "grs": {
@@ -23580,12 +23645,15 @@
       },
       {
         "uid": 708,
-        "name": "🌑 変換ツールの合流と GT-2(調整役)",
-        "start": "2026-12-04T09:43:50",
-        "finish": "2026-12-04T10:43:50",
+        "name": "🌕 変換ツールの合流と GT-2(調整役)",
+        "start": "2026-12-04T08:59:00",
+        "finish": "2026-12-04T10:39:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: the BOSS merges and runs GT-2 after the CR-578 wave (587). 1 h placeholder (PMO). Then 228 and the beta chain (Pages via 232) carry the page to github.io.",
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T08:59:00",
+        "actualFinish": "2026-12-04T10:39:00",
+        "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:3x: the BOSS merges and runs GT-2 after the CR-578 wave (587). 1 h placeholder (PMO). Then 228 and the beta chain (Pages via 232) carry the page to github.io. pmo-9 2026-12-05T10:29: done: GT-2 #35 ran 4 times (3 stopped on load flakes and a converter-page flake) and passed on d95e415d8 at 10:39 (record 4fb7904e6): the single-file converter page is in develop (owner order). pmo-9 2026-12-05T10:29: links from (707,) set to FF: the work ran beside them and took their results before its end.",
         "parentTaskUid": 627,
         "siblingIndex": 708,
         "grs": {
@@ -23617,7 +23685,7 @@
           },
           {
             "predecessorUid": 707,
-            "type": 1,
+            "type": 0,
             "linkLag": 0,
             "lagFormat": 7
           },
@@ -23747,8 +23815,8 @@
       {
         "uid": 712,
         "name": "🌑 オーナー: BGQA16 に答える(CR-578 の単位の表と純粋さの問い、5 問)",
-        "start": "2026-12-04T23:09:50",
-        "finish": "2026-12-04T23:44:43",
+        "start": "2026-12-05T13:41:33",
+        "finish": "2026-12-05T13:48:32",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-03T09:34: BOSS 8th notes 06:56: BGQA16 (temp/gqa/goodrelax-qa-b16-cr578-units.md) is with the owner; Q4 round 2. 5 questions at 8.6 per owner hour. pmo-9 2026-12-03T09:34: Q4 round 2 still open. pmo-9 2026-12-03T23:48: no owner answer in temp/owner-answers since 07:50 (BOSS 9th notes 23:4x); re-placed from now in owner hours.",
@@ -23778,8 +23846,8 @@
       {
         "uid": 713,
         "name": "🌑 オーナー: BGQA17 に答える(不具合の対策、5 問)",
-        "start": "2026-12-04T23:44:43",
-        "finish": "2026-12-05T00:05:39",
+        "start": "2026-12-05T13:48:32",
+        "finish": "2026-12-05T14:09:27",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-03T09:34: BOSS 8th 07:4x: BGQA17 (temp/gqa/goodrelax-qa-b17-bug-measures.md): P1-P9 timing, N1-N7 to team T, root [v] scope, faint head entrances, the word drawn. 5 questions at 8.6 per owner hour. pmo-9 2026-12-03T09:34: Q1 = a (P2/P4/P5/P6 and P3/P9 done; P1/P7/P8 after beta), Q2 = c (the NDD items are reworked later); Q3-5 round 2 open. pmo-9 2026-12-03T23:48: no owner answer in temp/owner-answers since 07:50 (BOSS 9th notes 23:4x); re-placed from now in owner hours.",
@@ -23928,15 +23996,15 @@
       },
       {
         "uid": 717,
-        "name": "🌒 β の前の直し: DFC-3738 の残りの席(CR-578 の続き)(SUB)",
+        "name": "🌕 β の前の直し: DFC-3738 の残りの席(CR-578 の続き)(SUB)",
         "start": "2026-12-03T23:53:00",
-        "finish": "2026-12-04T03:53:00",
-        "stop": "2026-12-03T23:55:00",
-        "resumeValid": true,
+        "finish": "2026-12-04T05:31:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 1,
+        "percentComplete": 100,
         "actualStart": "2026-12-03T23:53:00",
-        "notes": "pmo-9 2026-12-03T23:55: BOSS 9th 23:5x: started 23:53 (prebeta-dfc3738 local_49919a6c) on the owner order 「5 つとも立てろ」. Estimate (PMO, provisional): 4 h.",
+        "actualFinish": "2026-12-04T05:31:00",
+        "notes": "pmo-9 2026-12-03T23:55: BOSS 9th 23:5x: started 23:53 (prebeta-dfc3738 local_49919a6c) on the owner order 「5 つとも立てろ」. Estimate (PMO, provisional): 4 h. pmo-9 2026-12-05T10:29: done: DFC-3738 waves A, B, R1, C, R2a, R3, R4, R5 (final d497556fa; check 45 63 -> 20, check 60 HELD 47 -> 18); landed with GT-2 #33/#34/#36. RVF-46 waits BGQA16 Q4.",
         "parentTaskUid": 621,
         "siblingIndex": 717,
         "grs": {
@@ -23962,15 +24030,15 @@
       },
       {
         "uid": 718,
-        "name": "🌒 β の前の直し: GT-2 で揺れる試験を直す席(SUB)",
+        "name": "🌕 β の前の直し: GT-2 で揺れる試験を直す席(SUB)",
         "start": "2026-12-03T23:53:00",
-        "finish": "2026-12-04T02:53:00",
-        "stop": "2026-12-03T23:55:00",
-        "resumeValid": true,
+        "finish": "2026-12-04T09:15:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 1,
+        "percentComplete": 100,
         "actualStart": "2026-12-03T23:53:00",
-        "notes": "pmo-9 2026-12-03T23:55: BOSS 9th 23:5x: started 23:53 (prebeta-flake-fix local_53bafcd7) on the owner order 「5 つとも立てろ」. Estimate (PMO, provisional): 3 h.",
+        "actualFinish": "2026-12-04T09:15:00",
+        "notes": "pmo-9 2026-12-03T23:55: BOSS 9th 23:5x: started 23:53 (prebeta-flake-fix local_53bafcd7) on the owner order 「5 つとも立てろ」. Estimate (PMO, provisional): 3 h. pmo-9 2026-12-05T10:29: done: flake fixes 1e9d271c8 + the load recorder 055619d48, testTimeout 15 s 321476b47, fr-020 ad0f162b4, t-650 d99c655af; landed with GT-2 #35/#36.",
         "parentTaskUid": 622,
         "siblingIndex": 718,
         "grs": {
@@ -23996,15 +24064,15 @@
       },
       {
         "uid": 719,
-        "name": "🌒 β の前の直し: 仕様の直しの席(DFC-3841 と、確かめられない 27 行)(SUB)",
+        "name": "🌕 β の前の直し: 仕様の直しの席(DFC-3841 と、確かめられない 27 行)(SUB)",
         "start": "2026-12-03T23:53:00",
-        "finish": "2026-12-04T03:53:00",
-        "stop": "2026-12-03T23:55:00",
-        "resumeValid": true,
+        "finish": "2026-12-04T00:48:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 1,
+        "percentComplete": 100,
         "actualStart": "2026-12-03T23:53:00",
-        "notes": "pmo-9 2026-12-03T23:55: BOSS 9th 23:5x: started 23:53 (prebeta-spec-fix local_9177238c) on the owner order 「5 つとも立てろ」. Estimate (PMO, provisional): 4 h.",
+        "actualFinish": "2026-12-04T00:48:00",
+        "notes": "pmo-9 2026-12-03T23:55: BOSS 9th 23:5x: started 23:53 (prebeta-spec-fix local_9177238c) on the owner order 「5 つとも立てろ」. Estimate (PMO, provisional): 4 h. pmo-9 2026-12-05T10:29: done: DFC-3841 9 of 14 fixed, 27 rows counted (36f09d1b9), DFC-3861 (5cb9388eb); landed with GT-2 #33. The rest waits BGQA21.",
         "parentTaskUid": 619,
         "siblingIndex": 719,
         "grs": {
@@ -24027,6 +24095,380 @@
           },
           "taskGroupId": "15d80f49-7e4b-5ac4-9660-9cd5676c97cb"
         }
+      },
+      {
+        "uid": 720,
+        "name": "🌕 β の前の直し: 状態機械の 2 席目(S4〜S6 と fieldEditing の分割。DFC-3742)(SUB)",
+        "start": "2026-12-04T07:22:00",
+        "finish": "2026-12-04T12:51:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T07:22:00",
+        "actualFinish": "2026-12-04T12:51:00",
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 9th 07:22: owner 「S4～S6 は βの前に直せ。バラバラのフラグとかバグの元で怖すぎやろ。」 prebeta-state-machine-2 local_ae5ff203. pmo-9 2026-12-05T10:29: done: S4 5bc7f00e0, S5 2a8f4edcd, S6 2e063cc8a, field-editing split and the DFC-3742 close row 7fd766525; landed with GT-2 #37/#38; archived 14:31.",
+        "parentTaskUid": 621,
+        "siblingIndex": 720,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "bf6fcfc8-1c8c-5eb2-8206-7e36ec30ff5f"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 588,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 721,
+        "name": "🌕 GT-2 の 33〜40 回目(状態機械・DFC-3738・不具合の直し・揺れの直し・変換ツール・押した試験の結果)と develop への合流(調整役)",
+        "start": "2026-12-04T00:59:00",
+        "finish": "2026-12-04T16:25:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-04T00:59:00",
+        "actualFinish": "2026-12-04T16:25:00",
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 9th notes: #33 passed 01:23; #34 passed run 5 08:43; #35 passed run 4 10:39; #36 11:22; #37 12:27; #38 14:30; #39 15:36; #40 16:25 (e4b4fcad7). pmo-9 2026-12-05T10:29: passed through #40 (e4b4fcad7).",
+        "parentTaskUid": 622,
+        "siblingIndex": 721,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "37769e53-cbe6-5921-b585-5ad79148f5ae"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 716,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 722,
+        "name": "🌑 オーナー: BGQA12 の 2 回目に答える(外に出る 96 語。コメントへの返し)",
+        "start": "2026-12-05T10:29:00",
+        "finish": "2026-12-05T11:29:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 10th 10:2x: BGQA12 round 2 (sha c3d0a6798) is unanswered. 1 h placeholder (PMO).",
+        "parentTaskUid": 639,
+        "siblingIndex": 722,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "944f29c8-6415-5208-8150-96a901249af7"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 583,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 723,
+        "name": "🌑 オーナー: BGQA20 に答える(仕様どうしの食い違い DFC-3844・3845、2 問)",
+        "start": "2026-12-05T12:31:47",
+        "finish": "2026-12-05T12:45:44",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 10th 10:2x: BGQA20 is unanswered. 2 questions at 8.6 per owner hour.",
+        "parentTaskUid": 639,
+        "siblingIndex": 723,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "944f29c8-6415-5208-8150-96a901249af7"
+        }
+      },
+      {
+        "uid": 724,
+        "name": "🌑 オーナー: BGQA24 に答える(マイルストーンの札 DFC-3928、1 問)",
+        "start": "2026-12-05T12:45:44",
+        "finish": "2026-12-05T12:52:43",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 10th 10:2x: BGQA24 is unanswered. 1 questions at 8.6 per owner hour.",
+        "parentTaskUid": 639,
+        "siblingIndex": 724,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "944f29c8-6415-5208-8150-96a901249af7"
+        }
+      },
+      {
+        "uid": 725,
+        "name": "🌑 オーナー: BGQA21 に答える(仕様の値、7 問)",
+        "start": "2026-12-05T12:52:43",
+        "finish": "2026-12-05T13:41:33",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 10th 10:2x: BGQA21 is unanswered. 7 questions at 8.6 per owner hour.",
+        "parentTaskUid": 639,
+        "siblingIndex": 725,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "944f29c8-6415-5208-8150-96a901249af7"
+        }
+      },
+      {
+        "uid": 726,
+        "name": "🌑 オーナー: BGQA22 に答える(取次と記録の判断、4 問)",
+        "start": "2026-12-05T14:09:27",
+        "finish": "2026-12-05T14:37:22",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 10th 10:2x: BGQA22 is unanswered. 4 questions at 8.6 per owner hour.",
+        "parentTaskUid": 639,
+        "siblingIndex": 726,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "944f29c8-6415-5208-8150-96a901249af7"
+        }
+      },
+      {
+        "uid": 727,
+        "name": "🌑 オーナー: BGQA23 に答える(U-61 の続ける入口、1 問)",
+        "start": "2026-12-05T14:37:22",
+        "finish": "2026-12-05T14:44:20",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 10th 10:2x: BGQA23 is unanswered. 1 questions at 8.6 per owner hour.",
+        "parentTaskUid": 639,
+        "siblingIndex": 727,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "944f29c8-6415-5208-8150-96a901249af7"
+        }
+      },
+      {
+        "uid": 728,
+        "name": "🌑 β の前の直し: 不具合の直しの席の残り(BGQA20・24 の答えを当てる。DFC-3844・3845・3928)(SUB)",
+        "start": "2026-12-05T12:52:43",
+        "finish": "2026-12-05T14:52:43",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 9th notes 16:00: the code-fix seat waits these answers. 2 h placeholder (PMO).",
+        "parentTaskUid": 621,
+        "siblingIndex": 728,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "bf6fcfc8-1c8c-5eb2-8206-7e36ec30ff5f"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 723,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 724,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 677,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 729,
+        "name": "🌑 β の前の直し: 仕様の直しの席の残り(BGQA21 の答えを当てる)(SUB)",
+        "start": "2026-12-05T13:41:33",
+        "finish": "2026-12-05T15:41:33",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-05T10:29: BOSS 10th 10:2x: the spec-fix seat waits BGQA21. 2 h placeholder (PMO).",
+        "parentTaskUid": 619,
+        "siblingIndex": 729,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "15d80f49-7e4b-5ac4-9660-9cd5676c97cb"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 725,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 719,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
       }
     ],
     "taskGroups": [
@@ -28883,6 +29325,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 12-03 23:55 JST: BOSS 9th: five pre-beta seats started 23:53 on the owner order: 588 (state machine), 677 (DFC-3842..3850, 3860) and new [717, 718, 719] (DFC-3738 rest, GT-2 flake fixes, spec fixes DFC-3841 + 27 rows); 578 waits them."
+    },
+    {
+      "changedAt": "2026-12-05T01:29:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-05 10:29 JST: BOSS 10th took over. 12-04 facts: the converter set 703-708 done (GT-2 #35, the page is in develop); 588/720 state machine S1-S7, 717 DFC-3738, 718 flakes, 719 spec fixes, 677 code fixes done for their parts; presses 222-224 and the checklist 225 done; GT-2 #33-#40 (721). Owner: BGQA18 answered, 583 looked (BGQA12 round 2 722 open); BGQA19 round 2 (545), 20-24, 16, 17 open; the rests 728 and 729 wait BGQA20/24 and 21."
     }
   ]
 }
