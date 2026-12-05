@@ -230,7 +230,6 @@ export interface InputContext {
   readonly drawnTaskGroupBoxes?: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]
 }
 
-
 export type InPlaceTarget =
   | { readonly kind: 'documentTitle' }
   | { readonly kind: 'taskName'; readonly uid: number }
@@ -252,6 +251,7 @@ export type SpentEntranceSituation =
   | 'barShapeReleasedWithoutADrag'
   | 'milestoneCannotBeAParent'
   | 'derivedParentCannotBePicked'
+  | 'childInBatchWouldFormALoop'
 
 export type InputAction =
   | {

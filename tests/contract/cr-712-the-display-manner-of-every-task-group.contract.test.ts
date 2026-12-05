@@ -75,7 +75,7 @@ const HIDDEN = [
 const TIMED = [
   'RS-23', 'RS-33', 'RS-54', 'RS-56', 'RS-58', 'RS-59', 'RS-61', 'RS-63', 'RS-65', 'RS-66', 'RS-68',
   'RS-70', 'RS-69', 'RS-77',
-  'RS-84', 'RS-85', 'RS-86', 'RS-87', 'RS-88', 'RS-92',
+  'RS-84', 'RS-85', 'RS-86', 'RS-87', 'RS-88', 'RS-92', 'RS-95',
 ] as const
 // Why: CR-858 made RS-14 a refusal shown at once (OP-11, JDG-3584), so it left the reported rows.
 const REPORTED = ['RS-16', 'RS-50', 'RS-51', 'RS-52', 'RS-60', 'RS-71', 'RS-72', 'RS-73'] as const
@@ -146,11 +146,12 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: CR-755 retired the MSPDI time zone notice (an autoDismiss row): 85 -> 84; CR-772 retired four hidden rows: -> 80.
   // Why: CR-796 slice 1 added RS-90 (show): -> 81, show 36. CR-858 moved RS-14 from report to show: show 37, report 8.
   // Why: DFC-3740 added RS-92 (autoDismiss), a refused browser store: -> 83, autoDismiss 20.
-  it('the manuscript holds 83 reasons: show 38 (5 riding), autoDismiss 20, hide 17, report 8', () => {
+  // Why: DFC-3844 added RS-95 (autoDismiss), a batch of children with one that would form a loop: -> 84, autoDismiss 21.
+  it('the manuscript holds 84 reasons: show 38 (5 riding), autoDismiss 21, hide 17, report 8', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(83)
+    expect(ROSTER.reasons).toHaveLength(84)
     expect(count('show')).toBe(38)
-    expect(count('autoDismiss')).toBe(20)
+    expect(count('autoDismiss')).toBe(21)
     expect(count('hide')).toBe(17)
     expect(count('report')).toBe(8)
     expect(ROSTER.reasons.filter((one) => one.wordsOf !== undefined)).toHaveLength(5)
@@ -252,12 +253,12 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
 })
 
 describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`, () => {
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (78)', () => {
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (79)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(78)
+    expect(entries).toHaveLength(79)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {

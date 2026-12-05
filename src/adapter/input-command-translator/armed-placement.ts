@@ -16,7 +16,7 @@ import {
   itemAtPointer,
 } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import { taskUidsIn } from '../../entity/document-model/selection/selection'
-import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { listsOf, wbsSubtreesOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
 import { placedTaskSpanOf } from '../../use-case/place-task/place-task'
 import type { PointerInput } from './input-source'
@@ -113,7 +113,16 @@ export function commandFromParentTaskDrag(
   if (parent.milestone === true) return nothingToDo('milestoneCannotBeAParent')
   const chosen = taskUidsIn(context.selection)
   const children = chosen.includes(from.taskUid) ? chosen : [from.taskUid]
-  return changed(children.map((uid): DocumentCommand => ({ type: 'editTask', taskUid: uid, set: { parentTaskUid: parent.uid } })))
+  return parentTaskWritesOf(context.document, children, parent.uid)
+}
+
+// Spec: IMPS-1421, IMPS-1422, RS-95, RS-55
+// Why: only a batch names RS-95; a single child goes on to CM-105, whose HM-4 refusal stays RS-55 (hidden).
+/** @purity pure */
+function parentTaskWritesOf(document: InputContext['document'], children: readonly number[], parentUid: number): TranslatedInput {
+  const wouldFormALoop = children.length > 1 && wbsSubtreesOf(listsOf(document.scheduleData).tasks, children).has(parentUid)
+  if (wouldFormALoop) return nothingToDo('childInBatchWouldFormALoop')
+  return changed(children.map((uid): DocumentCommand => ({ type: 'editTask', taskUid: uid, set: { parentTaskUid: parentUid } })))
 }
 
 // Spec: PTL-10, PTL-12, RS-70, IMPS-1424

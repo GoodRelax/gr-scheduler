@@ -1,4 +1,4 @@
-// T-428 on the shipped build: an unbindable child in a batch is told by an NT-1 notice, and the armed parent setting shows PK-17 over the whole canvas
+// T-428 on the shipped build: an unbindable child in a batch is told by an NT-1 notice (RS-95), and the armed parent setting shows PK-17 over the whole canvas
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable } from '../contract/spec-table'
@@ -13,7 +13,7 @@ const NOTIFICATION_AREA = `[data-role="${bare(rowOf(specTable('T-103'), 'U-57').
 const CANVAS = '[data-role="Schedule Canvas"]'
 const ARM_PARENT_TASK = 'IC-142'
 
-// Why: task 3 hangs under task 1, so task 1 cannot be bound under task 3 (RS-55); task 2 alone could.
+// Why: task 3 hangs under task 1, so task 1 cannot be bound under task 3 (HM-4); task 2 alone could.
 const DOCUMENT = (): string => taskGroupsDocument({ rows: 3, parentTaskOf: { 3: 1 } })
 
 let browser: Browser | null = null
@@ -88,9 +88,8 @@ test.describe('T-428 binding parents on the shipped build', () => {
     }
   })
 
-  // Temporary: DFC-3844 -- nothing is written, but no NT-1 notice with the RS-55 words stands in the Notification Area. Until: DFC-3844 is fixed.
-  // Spec: IMPS-1422
-  test.fail('children 1 and 2 dragged onto task 3: nothing is written and NT-1 tells RS-55', async () => {
+  // Spec: IMPS-1422, RS-95
+  test('children 1 and 2 dragged onto task 3: nothing is written and NT-1 tells RS-95', async () => {
     const opened = await stage()
     try {
       const page = opened.page
@@ -107,7 +106,7 @@ test.describe('T-428 binding parents on the shipped build', () => {
       await dragFrom(page, 2, 3)
       expect(JSON.stringify((await readDocumentOf(page)).scheduleData), 'nothing is written').toBe(before)
       const told = await page.evaluate((selector: string) => document.querySelector(selector)?.textContent ?? '', NOTIFICATION_AREA)
-      expect(reasonWords('RS-55').some((words) => told.includes(words)), `RS-55 is told; the area said: ${told}`).toBe(true)
+      expect(reasonWords('RS-95').some((words) => told.includes(words)), `RS-95 is told; the area said: ${told}`).toBe(true)
     } finally {
       await opened.close()
     }

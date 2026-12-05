@@ -3450,6 +3450,17 @@
    }
   },
   {
+   "specTableRowId": "RS-95",
+   "text": {
+    "ja": "選んだ子の中に、結ぶと輪になるタスクがあるので、どの子も結びませんでした",
+    "en": "One of the selected children would form a loop if linked, so none was linked."
+   },
+   "nextStep": {
+    "ja": "輪になるタスクの選択を解除して、もう一度引いてください",
+    "en": "Deselect the task that would form the loop, then drag again."
+   }
+  },
+  {
    "specTableRowId": "RS-56",
    "text": {
     "ja": "同じタスクを、依存の前と後ろの両方にはできません",

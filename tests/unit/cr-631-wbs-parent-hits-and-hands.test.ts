@@ -23,6 +23,11 @@ import {
   emptyScreenSession,
   type ScreenSession,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { NOTICE_DISPLAY_OF_REASON } from '../../src/use-case/advance-screen-session/notice-values'
+import {
+  NOTICE_REASON_OF_SPENT_ENTRANCE,
+  noticeReasonOfRefusals,
+} from '../../src/framework/single-html-shell/outcome-notices-and-questions'
 import {
   arrowOf,
   barOf,
@@ -314,5 +319,25 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
     const done = gesture(scene, centerOf(barOf(scene, C)), centerOf(barOf(scene, M)))
     expect(actionOf(done.out)).toEqual({ kind: 'tellEntryHasNothingToDo', situation: 'milestoneCannotBeAParent' })
     expect(writeGroupsOf(done.out)).toEqual([])
+  })
+
+  // Spec: IMPS-1421, IMPS-1422, RS-95
+  it('IMPS-1422 / RS-95: a batch with a child that would hang under its own child writes nothing and tells RS-95', () => {
+    const scene = sceneOf(DRAWN, pick(task(P), task(C)), true)
+    const done = gesture(scene, centerOf(barOf(scene, C)), centerOf(barOf(scene, F)))
+    expect(actionOf(done.out)).toEqual({ kind: 'tellEntryHasNothingToDo', situation: 'childInBatchWouldFormALoop' })
+    expect(NOTICE_REASON_OF_SPENT_ENTRANCE.childInBatchWouldFormALoop).toBe('RS-95')
+    expect(NOTICE_DISPLAY_OF_REASON['RS-95']).toBe('autoDismiss')
+    expect(writeGroupsOf(done.out)).toEqual([])
+  })
+
+  // Spec: IMPS-1422, RS-55
+  it('IMPS-1422 / RS-55: one child dragged under its own child goes on to CM-105, whose HM-4 refusal shows no notice', () => {
+    const scene = sceneOf(DRAWN, pick(task(P)), true)
+    const done = gesture(scene, centerOf(barOf(scene, P)), centerOf(barOf(scene, F)))
+    expect(writeGroupsOf(done.out).flat()).toEqual([{ type: 'editTask', taskUid: P, set: { parentTaskUid: F } }])
+    const refusal = { command: 'CM-105', rule: 'HM-4', reasonCategory: 'taskParentCycle' }
+    expect(noticeReasonOfRefusals([refusal] as never)).toBe('RS-55')
+    expect(NOTICE_DISPLAY_OF_REASON['RS-55']).toBe('hide')
   })
 })

@@ -158,6 +158,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-90': 'f6b4a054a668daef',
   'RS-91': 'a3ef35b5342f8246',
   'RS-92': '6af742d3366d1178',
+  'RS-95': '102badc55315c2f0',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

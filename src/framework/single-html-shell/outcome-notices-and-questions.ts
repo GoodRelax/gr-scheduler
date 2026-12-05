@@ -160,6 +160,7 @@ export const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly<
   barShapeReleasedWithoutADrag: 'RS-53',
   milestoneCannotBeAParent: 'RS-69',
   derivedParentCannotBePicked: 'RS-70',
+  childInBatchWouldFormALoop: 'RS-95',
 }
 
 // Spec: FR-088, IV-17

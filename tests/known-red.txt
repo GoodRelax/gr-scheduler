@@ -13,5 +13,4 @@
 # matches the specification; when the app is fixed it turns green and its line must go.
 
 DFC-1024 | tests/unit/uf-47-48-history-bytes.test.ts | -- | STACK_TRACE_ERROR | flaky | the 5 s timeout under a loaded machine; green alone
-DFC-3844 | tests/system/t-428-binding-parents-on-the-shipped-build.test.ts | children 1 and 2 dragged onto task 3: nothing is written and NT-1 tells RS-55 | - | - | IMPS-1422: an unbindable child in a batch writes nothing but no NT-1 notice tells RS-55 (spec-only test, prebeta test seat)
 DFC-3845 | tests/system/t-621-zoom-to-fit-on-the-shipped-build.test.ts | IMPS-811 at the smallest view only WBS depth 1 is drawn -- DFC-3845 | - | - | IMPS-811: at the smallest view a WBS depth-2 task is still drawn (spec-only test, prebeta test seat)
