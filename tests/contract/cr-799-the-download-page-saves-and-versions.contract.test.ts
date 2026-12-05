@@ -25,6 +25,15 @@ const BLOCKS: readonly (readonly [string, string, string])[] = [
   ['ja', JA_BLOCK, 'id="ai-ja"'],
 ]
 
+// Why: as check 95 (test-record.mjs) does, a name counts only where it stands whole, never inside a word like :x.
+const NAME_SEPARATORS = String.raw`\s/\\|"'\x60()\[\]{}<>=,;.!?@`
+
+function holdsName(text: string, accountName: string): boolean {
+  if (accountName.length < 3) return false
+  const name = accountName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![^${NAME_SEPARATORS}])${name}(?![^${NAME_SEPARATORS}])`, 'iu').test(text)
+}
+
 function afterHeading(block: string, heading: string): string {
   const at = block.indexOf(heading)
   return at < 0 ? '' : block.slice(at)
@@ -113,12 +122,40 @@ describe('CR-799 the page holds no real user name', () => {
   })
 
   it('the names of this repository owner do not appear anywhere in the page', () => {
-    expect(PAGE.toLowerCase()).not.toContain(userInfo().username.toLowerCase())
+    expect(holdsName(PAGE, userInfo().username)).toBe(false)
     expect(PAGE).not.toMatch(/\/Users\/[A-Za-z]/)
     expect(PAGE).not.toMatch(/\\Users\\(?!&lt;name&gt;)/)
   })
 
   it('the page writes the placeholder for a name as the escaped text, never a raw <name> tag', () => {
     expect(PAGE).not.toMatch(/<name>/)
+  })
+})
+
+describe('CR-799 the owner-name check finds a name that stands whole and passes one inside a longer word', () => {
+  const FAKE = 'someaccount'
+  const LEAKS: readonly (readonly [string, string])[] = [
+    ['a folder of a Windows path', `<code>${USERS_DIR}${FAKE}\\Documents\\GRS</code>`],
+    ['a folder of a POSIX path', `<code>${['', 'home', FAKE, 'GRS'].join('/')}</code>`],
+    ['a word of prose', `<p>Saved by ${FAKE}.</p>`],
+    ['a word in another letter case', `<p>${FAKE.toUpperCase()} wrote this</p>`],
+  ]
+  const INNER: readonly (readonly [string, string])[] = [
+    ['a CSS selector', `  :${FAKE} {`],
+    ['a hyphenated file name', `tests/the-${FAKE}-namespace.test.ts`],
+    ['an identifier', `${FAKE}_count`],
+    ['a longer word', `x${FAKE}y`],
+  ]
+
+  it.each(LEAKS)('a name as %s goes red', (_where, text) => {
+    expect(holdsName(text, FAKE)).toBe(true)
+  })
+
+  it.each(INNER)('a name only inside %s stays green', (_where, text) => {
+    expect(holdsName(text, FAKE)).toBe(false)
+  })
+
+  it('a name under three characters is never searched for', () => {
+    expect(holdsName('<p>ab</p>', 'ab')).toBe(false)
   })
 })
