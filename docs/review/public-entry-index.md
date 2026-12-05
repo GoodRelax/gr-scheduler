@@ -1044,8 +1044,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `statusLineCentered` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#statusLineCentered` | -- | function statusLineCentered(context: InputContext, date: string): readonly DocumentCommand[] |
 | `statusLineWrites` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#statusLineWrites` | -- | function statusLineWrites(context: InputContext): readonly DocumentCommand[] |
 | `storedZoomOf` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#storedZoomOf` | -- | function storedZoomOf(settings: DocumentSettings): { readonly x: number; readonly y: number } |
-| `taskGroupPointIn` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#taskGroupPointIn` | -- | function taskGroupPointIn( taskGroups: readonly TaskGroupPlacement[], anchor: Pick<ScrollAnchor, 'scrollTaskGroupId' \| 'scrollTaskGroupFraction'>, ): number ... |
-| `topEdgeIn` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#topEdgeIn` | -- | function topEdgeIn( taskGroups: readonly TaskGroupPlacement[], anchor: Pick<ScrollAnchor, 'scrollTaskGroupId' \| 'scrollTaskGroupFraction'>, ): number \| null |
+| `TaskGroupAnchor` | file only | type | `src/adapter/input-command-translator/zoom-and-fit.ts#TaskGroupAnchor` | -- | type TaskGroupAnchor = Pick<ScrollAnchor, 'scrollTaskGroupId' \| 'scrollTaskGroupFraction'> |
+| `taskGroupPointIn` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#taskGroupPointIn` | -- | function taskGroupPointIn( taskGroups: readonly TaskGroupPlacement[], anchor: TaskGroupAnchor, ): number \| null |
+| `topEdgeIn` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#topEdgeIn` | -- | function topEdgeIn( taskGroups: readonly TaskGroupPlacement[], anchor: TaskGroupAnchor, ): number \| null |
 | `unstoredZoomWrites` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#unstoredZoomWrites` | -- | function unstoredZoomWrites(context: InputContext): readonly DocumentCommand[] |
 | `verticalZoomAnswer` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#verticalZoomAnswer` | -- | function verticalZoomAnswer( context: InputContext, factor: number, pointerX: number \| null, pointerY: number \| null, ): TranslatedInput |
 | `VerticalZoomPlace` | file only | interface | `src/adapter/input-command-translator/zoom-and-fit.ts#VerticalZoomPlace` | -- | interface VerticalZoomPlace |
@@ -2584,4 +2585,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1246 name(s) leave through a public entry (651 of them published by table T-064), 1063 more are exported by a file and not by its entry.
+Totals: 1246 name(s) leave through a public entry (651 of them published by table T-064), 1064 more are exported by a file and not by its entry.
