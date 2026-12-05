@@ -1,0 +1,40 @@
+group	name	newName	note
+agentApiFlag	includePassthrough	includesPassthrough	manuscript agent-api-members.json and src (CR-851, one change with the tool)
+agentApiFlag	followScreenFiltersAndSort	followsScreenFiltersAndSort	same
+agentApiFlag	returnWholeSchema	returnsWholeSchema	same
+agentApiFlag	overwrite	canOverwrite	same; the tool replaces only the qualified form because overwrite names other things
+codePerfectHas	hasMoved	isMoved	code seat (DFC-3739)
+codePerfectHas	hasChoiceMoved	isChoiceMoved	code seat
+codePerfectHas	hasKeyActed	isKeyActed	code seat
+codePerfectHas	hasSavedOpenedFile	isOpenedFileSaved	code seat
+codePerfectHas	hasUpdatedSchedule	isScheduleDataUpdated	code seat; same word as the Agent API answer (JDG-3780)
+codeOneWord	canWriteOver	canOverwrite	code seat; one thing one word with the Agent API flag
+codeReread	hasPersonsHideBelow	(code seat reads the meaning)	the name is not a sentence
+codeReread	hasPlanEndsOnOneDay	(code seat reads the meaning)	the name is not a sentence
+codeNotPredicate	alt	isAltPressed	code seat; modifier state
+codeNotPredicate	ctrl	isCtrlPressed	code seat
+codeNotPredicate	meta	isMetaPressed	code seat
+codeNotPredicate	shift	isShiftPressed	code seat
+codeNotPredicate	confirmBeforeOverwrite	confirmsBeforeOverwrite	code seat; a behavior the caller asks for (form 3)
+codeNotPredicate	deliveringNotices	isDeliveringNotices	code seat
+codeNotPredicate	dragInProgress	isDragInProgress	code seat; the refusal reason value dragInProgress (a string) stays
+codeNotPredicate	dualCursorMode	isDualCursorMode	code seat (JDG-4390)
+codeNotPredicate	editingInPlace	isEditingInPlace	code seat
+codeNotPredicate	followScreen	(code seat reads the meaning)	code seat
+codeNotPredicate	gestureInFlight	isGestureInFlight	code seat
+codeNotPredicate	latest	isLatest	code seat
+codeNotPredicate	leftRight	(code seat reads the meaning)	code seat
+codeNotPredicate	topBottom	(code seat reads the meaning)	code seat
+codeNotPredicate	monochrome	isMonochrome	code seat
+codeNotPredicate	oneInput	hasOneInput	code seat (JDG-4390)
+codeNotPredicate	predecessor	isPredecessor	code seat
+codeNotPredicate	successor	isSuccessor	code seat
+codeNotPredicate	questionAsked	isQuestionAsked	code seat
+codeNotPredicate	shown	isShown	code seat
+codeNotPredicate	spent	isSpent	code seat
+codeNotPredicate	underRing	isUnderRing	code seat
+codeNotPredicate	sweep	(code seat checks: an SVG arc flag keeps its name)	code seat
+codeNotPredicate	options	(code seat checks: a DOM option keeps its name)	code seat
+outOfScope	altKey ctrlKey shiftKey metaKey repeat capture checked excludeAcceptAllOption keepExistingData largeArc fin	(keep)	names given by the browser, SVG or WebSocket
+outOfScope	milestone resumeValid dayWorking	(keep)	MSPDI names
+outOfScope	value	(keep)	a value holder of the fix proposal (BGQA19 question 24)

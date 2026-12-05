@@ -12,7 +12,7 @@
 | P-4 | 1 つの物は、GRS JSON・文書の命令・Agent API で 1 つの語を持つ。引数は、書くキーの名を持つ。値の形が違えば、名も変える。 | `includeCarry` → `includePassthrough`、`editTaskVisual` → `editTaskStyle`、`editTableView`（引数 `table`）→ `editTableWindow`（`tableWindow`）、`VisibilityTable` → `TableWindowName`、ラグの `unit` → `displayUnit`。`set` は物の中の道から `grs` の段だけを除いて書く（`editTask.set.startSlopeCalendarDays`、`editDocumentSettings.set.scheduleCanvasElements.isPlanBarVisible`、`editTaskGroup.set.style.color`。`JDG-3781` の一覧の形を写した） | 既決（JDG-3410・JDG-3684） | 33-1・36-6・37-1・30-2・30-4・36-3-2・34-1・31-2 | 既決 | —（既決） |
 | P-5 | 名は、指す物か働きを言う。名は、代名詞（`which`）、前置詞（`from`・`at`）、たとえ（`landing`・`Landed`）、読みが 2 つある語（`Times`・`edge`・`typed`）、呼ぶ者の頭（`Agent`）を使わない。キーは過去分詞だけの語（`asked`）も使わない。 | `which` → `part`、`from` → `refusedBy`、`landing` → `placement`、`shiftScheduleTimes` → `shiftScheduleByMinutes`、`predecessorEdge` → `predecessorSide`、`path` → `existingFilePath` | 既決（N-2・JDG-820・JDG-3690）。過去分詞の 1 文だけが足し | 35-1・35-4・35-6・36-1・33-2・33-2-2・31-2・33-4・30-1・31-1・32-9 | 過去分詞の足しに ok を問う | ok（`JDG-3716`） |
 | P-6 | 略は、N-2 の許す 9 つ（`uid`・`id`・`Px`・`Utc`・`dx`・`dy`・`min`・`max`・`hex`）と、外の決まりが決める名（`$defs` の `defs`、言語の札 `ja`・`en`）だけにする。 | `waitMs` → `waitMilliseconds` | JDG-3643・JDG-3638（優先 1） | 32-10 | a（推奨）Web の語 `Url` を許す略に足す（`pageUrl`・`converterUrl` のまま） ／ b 足さない（`pageAddress`・`converterPageAddress`） | a（`JDG-3716`） |
-| P-7 | 答えと値の真偽のキーは `is…` で始める。 | `ok` → `isAccepted`、`hasUpdatedSchedule` → `isScheduleDataUpdated`、`hasReplacedEarlierWatch` → `isEarlierWatchReplaced` | N-9（優先 13）を広げる | 30-5 | a（推奨）呼ぶ側が渡すフラグは動詞で始めてよい（`includePassthrough`・`overwrite` のまま） ／ b フラグも `is…` で始める（`isOverwriteAllowed`） | a（`JDG-3780`。答えは `is…`、AI が渡すフラグは動詞で始める。`full` → `returnWholeSchema`） |
+| P-7 | 答えと値の真偽のキーは `is…` で始める。 | `ok` → `isAccepted`、`hasUpdatedSchedule` → `isScheduleDataUpdated`、`hasReplacedEarlierWatch` → `isEarlierWatchReplaced` | N-9（優先 13）を広げる | 30-5 | a（推奨）呼ぶ側が渡すフラグは動詞で始めてよい（`includePassthrough`・`overwrite` のまま） ／ b フラグも `is…` で始める（`isOverwriteAllowed`） | a（`JDG-3780`。答えは `is…`、AI が渡すフラグは動詞で始める。`full` → `returnWholeSchema`）。**後に `JDG-4480`〜`JDG-4482` の「真偽の名の基準」に替わった**（下の節） |
 | P-8 | 単位の無い数は、何を数えるかで終える: 個数は `…Count`、1 から振る順は `…Order`、0 から数える位置は `…Index`、木の深さは `…Depth`。 | `deleteDependencyAt` の `order` → `index`、`total` → `rowCount`、`taskTotal` → `taskRowCount` | JDG-3650 ②に `…Index` を足す（`commandIndex` と同じ語） | 36-2・30-5・34-2 | a（推奨）頁送りの通り名 `offset`・`nextOffset`・`limit` は残す ／ b `startIndex`・`nextStartIndex`・`maxRowCount` に改める | 改めた（`JDG-3776`・`JDG-3777`。何番目かは全部 0 から数えて `…Index`、`…Order` は使わない。GRS JSON の `siblingOrder` → `siblingIndex`。ページ送りの `offset`・`nextOffset`・`limit` は通り名のまま） |
 | P-9 | 1 つの欄が入れる型は、欄の名の名詞を PascalCase にした名を持ち、物の語を頭に足してよい（欄 `rows` の型 `TableRow`、`JDG-3782`）。値か断りのどちらかを返す答えの型は、名を `…Outcome` で終える。 | `AgentRefusal`・`Refusal` → `Refusal`・`CommandRefusal`、`AgentExport` → `ExportOutcome`、`AgentWatch` → `WatchOutcome` | N-1・JDG-820・JDG-3689 | 30-1・31-1・33-3 | 新しい決まり。ok を問う | ok（`JDG-3716`） |
 | P-10 | 断りの理由の名は「何が・どうなった」を言う。呼ぶ側の直し方が同じ断りは、物によらず 1 つの名を持ち、欄がどの物かを言う。直し方が違えば、名に物を入れる。文書の検査と命令の検査は同じ名を使う。待てば通る断りは、名を `…InProgress` で終える。 | `unknownTask` → `notFound`（欄 `missingTaskUids`）、`gestureInFlight` → `dragInProgress`、`wouldMakeCycle` → `taskGroupParentCycle`、`limitReached` → `pinLimitReached` | JDG-3285・JDG-3690・P-4 | 32-1・32-2・32-2-2・32-3・32-4・32-5・32-6・32-7・32-8・32-9・32-10 | a（推奨）上のとおり ／ b どの理由も名に物を入れる（`taskNotFound`・`settingOutOfRange`） | a（`JDG-3778`） |
@@ -43,3 +43,20 @@
 方針を BGQA4・BGQA5 の 45 問に当てた一覧は `agent-api-names-by-policy-draft.md`。持ち主が BGQA7 の問 9 で一覧のとおりと決めた（`JDG-3781`、P-12 のレビューを含む）。
 
 AI-C の独立レビュー（`JDG-3785`、`agent-api-names-ai-c-review.md`）の所見 13・16・19・20 を受けて、P-4・P-9・P-11 の文に、持ち主の裁定と一覧の形を写した（Agent API の名 2 の席、2026-11-24）。新しい決まりは足していない。
+
+## 真偽の名の基準（`JDG-4480`〜`JDG-4482`、2026-12-05。P-7 の後半に替わる）
+
+持ち主は、P-7（AI が渡すフラグは動詞で始める）と NDD の基準書 R2（真偽は `is`・`has`・`can` で始める）の二重の基準をやめ、例外の無い 1 本にした。基準は NDD の基準書に書き、GRS はそれを参照する。
+
+真偽の名は、主語（その物、またはその呼び出し）の後に置くと、真のときに正しい英文になる述語にする。
+
+| 形 | 使う場面 | 例 |
+|:---|:---|:---|
+| `is`＋形容詞・過去分詞・名詞 | 物の今の状態・性質。起きた出来事の結果も今の状態として言う | `isPlanBarVisible`・`isAccepted`・`isScheduleDataUpdated` |
+| `has`＋名詞 | 数えられる物を持つ・含む（完了形の `has moved` には使わない） | `hasOneInput`・`hasPlanDates` |
+| `can`＋動詞の原形 | できる・してよい | `canUndo`・`canOverwrite` |
+| 三人称の動詞＋目的語 | 呼ぶ側がその 1 回の呼び出しに頼む振る舞いのフラグ | `includesPassthrough`・`followsScreenFiltersAndSort`・`returnsWholeSchema` |
+
+迷ったときの順: 1 してよい・できるか → `can`、2 数えられる物を持つ・含むか → `has`、3 呼ぶ側がその 1 回に頼む振る舞いか → 三人称の動詞、4 それ以外 → `is`。範囲は GRS が名を付ける真偽で、外の規格が名を付けた物（MSPDI・ブラウザ・SVG）は写した名のまま。
+
+替える名の一覧は `agent-api-boolean-renames.tsv`。Agent API のフラグ 4 つは原本と src の 7 ファイル 40 か所が同じ名を書くので、`CR-851` の実装が道具 `tools/apply_contract_renames.py` と src の手直しで一度に替える。コードの名はコードの席が当てる（`DFC-3739`）。
