@@ -104,7 +104,7 @@
 | IV-1 | 主キーの値が、それが並ぶ配列の中で重複しないこと | 表 T-058 の鍵の欄が `PK` または `PK,FK` とする列 | 一意 | FR-023 |
 | IV-2 | 外部キーが非 `null` のとき、それが指す先の行が同じ文書にあること | 表 T-058 の鍵の欄が `FK` または `PK,FK` とする列と、表 T-057 が定めるその指し先 | 参照 | FR-023 |
 | IV-3 | ピン止めしたタスクグループが、実在する `TaskGroup` を指すこと。<br>⚠️ **表示位置は対象外** —— 指す先が無いときの扱いは表 T-024a の `OP-10` が持ち、2 本の違いは 5.4 が持つ | `_assets/tbl-settings.md` の `S-126` と、`TaskGroup` の主キーの集合 | 参照 | FR-023 |
-| IV-4 | `Task.parentTaskUid` がたどる親タスクと子タスクの関係に輪が無いこと | `Task` の主キーと `parentTaskUid` | 構造 | FR-023 |
+| IV-4 | `Task.parentTaskUid` がたどる親タスクと子タスクの関係が循環しないこと | `Task` の主キーと `parentTaskUid` | 構造 | FR-023 |
 | IV-5 | `TaskGroup.parentId` がたどる入れ子の深さが、タスクグループの深さの上限を超えないこと。<br>⚠️ **WBS の深さは対象外** —— 上限を持たない | `TaskGroup` の主キーと `parentId`、`_assets/tbl-settings.md` の `S-125` | 構造 | FR-023 |
 | IV-6 | どの `Task` も、ちょうど 1 つの `TaskGroupMember` から指されること | `Task` の主キーと `TaskGroupMember.taskUid` | 構造 | FR-023 |
 | IV-23 | どの `Task` も、ちょうど 1 つの `TaskVisual` から指されること。<br>⭐ 色も形も決めていない `Task` は、`taskUid` のほかがすべて `null` の 1 つを持つ —— 無いときの描き方を別に定めずに済む | `Task` の主キーと `TaskVisual.taskUid` | 構造 | FR-023 |
@@ -118,7 +118,7 @@
 | IV-15 | `TaskOrigin.lastSeenImportSequence` が `Project.importSequence` を超えないこと | その 2 列 | 範囲 | FR-023 |
 | IV-16 | 下限または上限の欄が別の設定値を名指している設定値が、その欄の式を満たすこと。<br>⚠️ **欄が画面の寸法を指すものは対象外** —— 静止した文書だけでは判定できない | `_assets/tbl-settings.md` の下限・上限の欄 | 範囲 | FR-023 |
 | IV-19 | ハイライトボックスの `start` が `finish` より後でないこと、および `topTaskGroupId` が `bottomTaskGroupId` より下でないこと。<br>⭐ `IV-10` が `Task` の 2 列について定めるものを、注記の 4 列について定める。<br>⚠️ **ドラッグから来た値は本行の対象ではない** —— `FR-019` が離した時点で正規化すると定めており、正規化された値は本行を必ず満たす。<br>⛔ **正規化が描かれた `y` で上下を決めると、この一文は偽になる** —— ピン留めしたタスクグループから木の上のタスクグループへ引くと満たさない（木の順位 7 から 0 へ引くと、`topTaskGroupId` ＝ 7 ／ `bottomTaskGroupId` ＝ 0 が入る）。<br>⭐ `FR-019` の正規化はタスクグループの木の順位で判ずるので、この一文は真である。<br>⛔ **打ち込みと取り込みから来た値には効かせること（MUST）** —— そちらに向きが無いとは言えない | その 4 列 | 組合せ | FR-023 |
-| IV-18 | `TaskGroup.parentId` がたどる親子に輪が無いこと。<br>⚠️ **`IV-4` は `Task.parentTaskUid` だけを見る** —— 表 T-015a の `HM-4` が禁じるのは画面の上での移動、`FR-023` が見るのは取り込みの WBS であり、この輪はどちらにも掛からない | `TaskGroup` の主キーと `parentId` | 構造 | FR-023 |
+| IV-18 | `TaskGroup.parentId` がたどる親子が循環しないこと。<br>⚠️ **`IV-4` は `Task.parentTaskUid` だけを見る** —— 表 T-015a の `HM-4` が禁じるのは画面の上での移動、`FR-023` が見るのは取り込みの WBS であり、この循環はどちらにも掛からない | `TaskGroup` の主キーと `parentId` | 構造 | FR-023 |
 | IV-20 | 文書が `TaskGroup` を 1 つ以上持つこと。<br>⭐ 原本は 表 T-050 の直下の「文書は、`TaskGroup` を必ず 1 つ以上持つこと（MUST）」である | `TaskGroup` の並び | 構造 | FR-023 |
 | IV-21 | `actualStart` と実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）がともに非 `null` の `Task` で、`FR-011` が日付から数えた実績の長さが 0 を下回らないこと。<br>⭐ `IV-10` が予定の 2 列について定めるものを、実績の日付について定める —— 下回る値は実績の両端が入れ替わった置き方であり、拒んで告げる。<br>⚠️ **0 以上で床を下回る値は本行の対象ではない** —— 着手しているタスクの床（`_assets/tbl-settings.md` の `S-129`）は `FR-011` が持つ | その 3 列と、`FR-054` が解いた文書の暦 | 組合せ | FR-023 |
 | IV-22 | `TaskVisual.shapeKind` が非 `null` のとき、それが `'milestone'` であることと、その `TaskVisual` が指す `Task` の `milestone` が真であることが一致すること。<br>⭐ マイルストーンかどうかの正は `Task.milestone` であり、形は描き方だけを持つ（`01-04-requirements.md` の 表 T-005 の `G-1`） —— 食い違う文書では、描いた形と、名称ラベルに添える予定日（同書の 表 T-251）と依存の種別（同書の `FR-009`）が別のことを言う。<br>⚠️ **`shapeKind` が `null` の `TaskVisual` は対象外** —— 形を `Task.milestone` から解く（`_assets/fig-erd-detail.md` の `AT-100`）。<br>⚠️ 画面の上の編集は食い違いを作らない —— 作るときは同書の 表 T-239 の `TC-1` が形から真偽値を決め、置いた後は同書の `FR-083` が期間を持つ形とマイルストーンの乗り換えを禁じる。<br>MSPDI の上書きで `Task.milestone` だけが変わるときは、本行で拒まず、同書の 表 T-032 の `MG-8` が形を揃える —— 取り込み元での変更であって、壊れたファイルではない | その 2 列と、`TaskVisual` から `Task` への外部キー（表 T-057） | 組合せ | FR-023 |

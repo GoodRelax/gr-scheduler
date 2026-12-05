@@ -311,16 +311,7 @@
     },
     "source": {
      "ja": "表 T-035 の `AG-4` ／ 表 T-052 の `DR-1`"
-    },
-    "xProvisional": [
-     {
-      "provisionalRow": "PN-12",
-      "basis": "JDG-3789",
-      "alphaName": "ScheduleDocument",
-      "provisionalName": "ScheduleDocument",
-      "note": "the return type"
-     }
-    ]
+    }
    },
    {
     "id": "AM-4",
@@ -536,15 +527,7 @@
     },
     "source": {
      "ja": "`FR-151` の 表 T-353"
-    },
-    "xProvisional": [
-     {
-      "provisionalRow": "PN-12",
-      "basis": "JDG-3789",
-      "alphaName": "readDrawnTasks",
-      "provisionalName": "readDrawnTasks"
-     }
-    ]
+    }
    },
    {
     "id": "AM-19",
@@ -599,7 +582,7 @@
       "`terminalPushOuts` は末端のタスクごとに、`terminalDelayMinutes`（見込みの終了が予定の終了より遅れる分）と `givenTo`（その遅れを生んだタスクと分）を持つ。",
       "日に直すには文書の `Project.minutesPerDay`（空なら既定の値 —— 文書のスキーマの説明が持つ）で割る —— 画面は押し出しを切り上げた日で出す。",
       "`walls` は診断が止まった所の並びであり、原因のタスク 1 つに 1 つ置く —— `row` は種類（`DW-1` 値が矛盾するタスク、`DW-2` 親を導けないタスク、`DW-3` 依存線の無いマイルストーン）、`causeUid` は原因のタスク、`stoppedUids` は診断しなかったタスク（原因が先頭）である。",
-      "同じ種類の壁は `causeUid` で見分ける —— 依存線が輪になったタスクのように、`stoppedUids` が同じ並びになることがある。",
+      "同じ種類の壁は `causeUid` で見分ける —— 依存線が循環したタスクのように、`stoppedUids` が同じ並びになることがある。",
       "タスクグループの先頭のマイルストーン（そのタスクグループに、それより前の日に始まるタスクが無いもの）は日程の起点であり、先行が無くても壁にしない（表 T-316 の `DW-3`、CR-817）"
      ],
      "en": [
@@ -747,15 +730,13 @@
       "遅延診断の修正案を、画面の修正（`FR-155`）と同じく 1 つの束として当てる —— 束は 1 つの取り消しの段（`UN-21`）であり、1 つでも断られれば何も当てない。",
       "当てた行は修正ログ（`DX-12`）に残り、修正案の表から外れる。",
       "⚠️ 画面と違い、先に保存しない（利用者の裁定、CR-803） —— 段は呼んだ書き手のものなので `undoEdit` で戻せ、保存は書き出しの道具の `fileName` でする。",
-      "当てても診断は作り直さない —— 作り直すのは `runDelayDiagnosis`",
-      "推奨の行には、親タスクの無いタスクグループから親タスクを作る行（表 T-373 の `FA-25`）も入る —— 作ったタスクは答えの `createdUids` に載る（CR-817）"
+      "当てても診断は作り直さない —— 作り直すのは `runDelayDiagnosis`"
      ],
      "en": [
       "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied.",
       "Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.",
       "Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName.",
-      "Issuing does not run the diagnosis again; call runDelayDiagnosis for that.",
-      "A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made."
+      "Issuing does not run the diagnosis again; call runDelayDiagnosis for that."
      ]
     },
     "source": {
@@ -1206,10 +1187,10 @@
       "xProvisional": [
        {
         "provisionalRow": "PN-12",
-        "basis": "JDG-3789",
+        "basis": "JDG-4476",
         "alphaName": "part",
         "provisionalName": "tableWindow",
-        "note": "list name window; type TableWindowName; propertiesPanel moves to the new member closePropertiesPanel"
+        "note": "final, not applied yet; list name window; type TableWindowName; propertiesPanel moves to the new member closePropertiesPanel"
        }
       ]
      }
@@ -1441,15 +1422,7 @@
       "type": "string",
       "meaning": {
        "ja": "拒まれた呼び出しのメンバ（道具）の名（例 `applyCommands`）"
-      },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-12",
-        "basis": "JDG-3789",
-        "alphaName": "member",
-        "provisionalName": "member"
-       }
-      ]
+      }
      },
      {
       "name": "reason",
@@ -1479,15 +1452,6 @@
       "meaning": {
        "ja": "拒まれた命令ごとの拒否 —— `reason` が `commandRefused` のときだけ持つ（`AG-3`）"
       },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-13",
-        "basis": "JDG-3789",
-        "alphaName": "CommandRefusal",
-        "provisionalName": "CommandRefusal",
-        "note": "the type this field lists, unchanged from the list (JDG-3781); the field becomes commandRefusals (settled)"
-       }
-      ],
       "optional": true
      },
      {
@@ -1584,16 +1548,7 @@
       "meaning": {
        "ja": "取り込みが着かなかった訳（`importNotApplied` のとき）"
       },
-      "optional": true,
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-12",
-        "basis": "JDG-3789",
-        "alphaName": "canceledByUser",
-        "provisionalName": "canceledByUser",
-        "note": "a value; list name canceled (was importCanceled)"
-       }
-      ]
+      "optional": true
      },
      {
       "name": "jsonPointer",
@@ -1622,16 +1577,7 @@
     ],
     "source": {
      "ja": "表 T-035 の `AG-9a` / `AG-2`"
-    },
-    "xProvisional": [
-     {
-      "provisionalRow": "PN-13",
-      "basis": "JDG-3789",
-      "alphaName": "Refusal",
-      "provisionalName": "Refusal",
-      "note": "the list name, unchanged (JDG-3781); option b is RequestRefusal"
-     }
-    ]
+    }
    },
    {
     "id": "AV-4",
@@ -1818,7 +1764,7 @@
      {
       "type": "'taskParentCycle'",
       "meaning": {
-       "ja": "（文書の欠陥）タスクの親子に輪がある"
+       "ja": "（文書の欠陥）タスクの親子が循環している"
       }
      },
      {
@@ -1890,7 +1836,7 @@
      {
       "type": "'taskGroupParentCycle'",
       "meaning": {
-       "ja": "（文書の欠陥）タスクグループの親子に輪がある"
+       "ja": "（文書の欠陥）タスクグループの親子が循環している"
       }
      },
      {
@@ -2016,57 +1962,7 @@
     ],
     "source": {
      "ja": "表 T-035 の `AG-9a` ／ `FR-028`"
-    },
-    "xProvisional": [
-     {
-      "provisionalRow": "PN-12",
-      "basis": "JDG-3789",
-      "alphaName": "RefusalReason",
-      "provisionalName": "RefusalReason"
-     },
-     {
-      "provisionalRow": "PN-12",
-      "basis": "JDG-3789",
-      "alphaName": "questionInProgress",
-      "provisionalName": "questionInProgress",
-      "note": "a variant; list name confirmationInProgress"
-     },
-     {
-      "provisionalRow": "PN-12",
-      "basis": "JDG-3789",
-      "alphaName": "fixProposalsEmpty",
-      "provisionalName": "fixProposalsEmpty",
-      "note": "a variant; list name noFixProposalToApply"
-     },
-     {
-      "provisionalRow": "PN-2",
-      "basis": "JDG-3789",
-      "alphaName": "finishBeforeStart",
-      "provisionalName": "finishBeforeStart",
-      "note": "a variant; list name endBeforeStart / negativeActualLength"
-     },
-     {
-      "provisionalRow": "PN-3",
-      "basis": "JDG-3789",
-      "alphaName": "lastDayBeforeFirstDay",
-      "provisionalName": "lastDayBeforeFirstDay",
-      "note": "a variant; list name endBeforeStart"
-     },
-     {
-      "provisionalRow": "PN-2",
-      "basis": "JDG-3789",
-      "alphaName": "finishBeforeStart",
-      "provisionalName": "finishBeforeStart",
-      "note": "a variant; list name endBeforeStart / negativeActualLength"
-     },
-     {
-      "provisionalRow": "PN-3",
-      "basis": "JDG-3789",
-      "alphaName": "lastDayBeforeFirstDay",
-      "provisionalName": "lastDayBeforeFirstDay",
-      "note": "a variant; list name endBeforeStart"
-     }
-    ]
+    }
    },
    {
     "id": "AV-5",
@@ -2234,16 +2130,7 @@
     ],
     "source": {
      "ja": "`AM-8` ／ `FR-087` / `FR-022`"
-    },
-    "xProvisional": [
-     {
-      "provisionalRow": "PN-12",
-      "basis": "JDG-3789",
-      "alphaName": "ScheduleDocument",
-      "provisionalName": "ScheduleDocument",
-      "note": "a variant and a field type"
-     }
-    ]
+    }
    },
    {
     "id": "AV-8",
@@ -2268,16 +2155,7 @@
     ],
     "source": {
      "ja": "`AM-26` ／ `FR-151` の 表 T-353"
-    },
-    "xProvisional": [
-     {
-      "provisionalRow": "PN-12",
-      "basis": "JDG-3789",
-      "alphaName": "DrawnTasks",
-      "provisionalName": "DrawnTasks",
-      "note": "list name ShownTasks"
-     }
-    ]
+    }
    },
    {
     "id": "AV-9",
@@ -2307,13 +2185,6 @@
      "ja": "`AM-19` ／ `FR-134` の 表 T-317"
     },
     "xProvisional": [
-     {
-      "provisionalRow": "PN-12",
-      "basis": "JDG-3789",
-      "alphaName": "DelayDiagnosisReport",
-      "provisionalName": "DelayDiagnosisReport",
-      "note": "folded with the type it extends (DelayDiagnosticsReport) into one type"
-     },
      {
       "provisionalRow": "PN-8",
       "basis": "JDG-4396",
@@ -2579,15 +2450,7 @@
       "type": "'text' | 'date'",
       "meaning": {
        "ja": "値の種類 —— 語か日付か（列のフィルターの形が違う）"
-      },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-12",
-        "basis": "JDG-3789",
-        "alphaName": "valueType",
-        "provisionalName": "valueType"
-       }
-      ]
+      }
      }
     ],
     "source": {
@@ -2746,15 +2609,7 @@
       "type": "string",
       "meaning": {
        "ja": "書いたファイルの絶対の所（保存先のフォルダの下）"
-      },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-12",
-        "basis": "JDG-3789",
-        "alphaName": "savedFilePath",
-        "provisionalName": "savedFilePath"
-       }
-      ]
+      }
      },
      {
       "name": "bytes",
@@ -2768,15 +2623,7 @@
       "type": "string | null",
       "meaning": {
        "ja": "上書きの前の中身を移した `.bak` の絶対の所（保存先のフォルダの下） —— 上書きでなければ `null`"
-      },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-12",
-        "basis": "JDG-3789",
-        "alphaName": "backupFilePath",
-        "provisionalName": "backupFilePath"
-       }
-      ]
+      }
      }
     ],
     "source": {
@@ -2860,16 +2707,7 @@
     ],
     "source": {
      "ja": "表 T-035 の `AG-3` ／ 表 T-108"
-    },
-    "xProvisional": [
-     {
-      "provisionalRow": "PN-13",
-      "basis": "JDG-3789",
-      "alphaName": "CommandRefusal",
-      "provisionalName": "CommandRefusal",
-      "note": "the type, declared by the edit of the document; unchanged from the list (JDG-3781)"
-     }
-    ]
+    }
    }
   ]
  }

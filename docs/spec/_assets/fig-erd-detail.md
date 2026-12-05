@@ -250,7 +250,7 @@ erDiagram
         Stroke stroke "GRS"
         オブジェクト font "GRS"
     }
-    Task }o--o| Task : "親タスクと子タスク（parentTaskUid）。輪を禁じる規則は 表 T-015a の HM-4 と FR-023 が持つ"
+    Task }o--o| Task : "親タスクと子タスク（parentTaskUid）。循環を禁じる規則は 表 T-015a の HM-4 と FR-023 が持つ"
     Task ||--o{ PredecessorLink : "この依存の後続（入れ子の位置が表す）"
     PredecessorLink }o--|| Task : "この依存の先行（predecessorUid）"
     TaskGroup }o--o| TaskGroup : "タスクグループの親子（parentTaskGroupId）。深さの上限は FR-004"
@@ -342,7 +342,7 @@ erDiagram
 
 | 行 ID | 親 | 子 | 多重度 | 何を表すか |
 | --- | --- | --- | --- | --- |
-| RL-1 | `Task` | `Task` | 0..n ─ 0..1 | 親タスクと子タスク（`parentTaskUid`）。輪を禁じる規則は 表 T-015a の `HM-4` と `FR-023` が持つ |
+| RL-1 | `Task` | `Task` | 0..n ─ 0..1 | 親タスクと子タスク（`parentTaskUid`）。循環を禁じる規則は 表 T-015a の `HM-4` と `FR-023` が持つ |
 | RL-2 | `Task` | `PredecessorLink` | 1 ─ 0..n | この依存の後続（入れ子の位置が表す） |
 | RL-3 | `PredecessorLink` | `Task` | 0..n ─ 1 | この依存の先行（`predecessorUid`） |
 | RL-4 | `TaskGroup` | `TaskGroup` | 0..n ─ 0..1 | タスクグループの親子（`parentTaskGroupId`）。深さの上限は `FR-004` |

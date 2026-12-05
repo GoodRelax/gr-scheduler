@@ -160,14 +160,6 @@
      "meaning": {
       "ja": "持ち回りの `ActualDuration`（`G-13`）"
      },
-     "xProvisional": [
-      {
-       "provisionalRow": "PN-12",
-       "basis": "JDG-3789",
-       "alphaName": "passthroughActualDuration",
-       "provisionalName": "passthroughActualDuration"
-      }
-     ],
      "optional": true
     }
    ]

@@ -3452,11 +3452,11 @@
   {
    "specTableRowId": "RS-95",
    "text": {
-    "ja": "選んだ子の中に、結ぶと輪になるタスクがあるので、どの子も結びませんでした",
+    "ja": "選んだ子の中に、結ぶと親子が循環するタスクがあるので、どの子も結びませんでした",
     "en": "One of the selected children would form a loop if linked, so none was linked."
    },
    "nextStep": {
-    "ja": "輪になるタスクの選択を解除して、もう一度引いてください",
+    "ja": "親子が循環するタスクの選択を解除して、もう一度引いてください",
     "en": "Deselect the task that would form the loop, then drag again."
    }
   },
@@ -3917,11 +3917,11 @@
   {
    "specTableRowId": "IV-4",
    "text": {
-    "ja": "親タスクと子タスクの関係が輪になっているので、このファイルは開けません",
+    "ja": "親タスクと子タスクの関係が循環しているので、このファイルは開けません",
     "en": "The parents and children of the tasks form a loop, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "元のファイルで親タスクと子タスクの関係の輪を解いてから開いてください",
+    "ja": "元のファイルで親タスクと子タスクの関係の循環を解いてから開いてください",
     "en": "Break the loop in the original file, then open it."
    }
   },
@@ -4060,7 +4060,7 @@
   {
    "specTableRowId": "IV-18",
    "text": {
-    "ja": "タスクグループの親子が輪になっているので、このファイルは開けません",
+    "ja": "タスクグループの親子が循環しているので、このファイルは開けません",
     "en": "The parents and children of the task groups form a loop, so this file cannot be opened."
    },
    "nextStep": {
@@ -6727,7 +6727,7 @@
   {
    "specTableRowId": "VC-1",
    "text": {
-    "ja": "依存に輪がある",
+    "ja": "依存が循環している",
     "en": "The dependencies form a loop"
    }
   },

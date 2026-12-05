@@ -38,14 +38,14 @@ function noteOf(rowId: string, name: string): string {
 
 // Spec: PI-1, S-125, S-115, AT-20, IV-4, EX-9
 const PI_1_DEPTH_TOP = 'タスクグループの深さ（最上位が 1）。'
-const PI_1_DEPTH_RING = '親の輪があっても、タスクグループの数より 1 回多く辿ったところで止まる'
+const PI_1_DEPTH_RING = '親が循環していても、タスクグループの数より 1 回多く辿ったところで止まる'
 const PI_1_NEXT_UID = '次に発行する `uid`（`highestIssuedUid` に 1 を足した数）。'
-const PI_1_WBS = 'タスクの WBS の木の深さと親の輪（`IV-4`）。'
+const PI_1_WBS = 'タスクの WBS の木の深さと親の循環（`IV-4`）。'
 const PI_1_DURATION = '働く分の長さを期間の字にする（`EX-9`）'
 const S_125_ROOT = '`parentId` が `null` の `TaskGroup` が深さ 1 である'
 const S_115_ROOT = '`parentTaskUid` が `null` の `Task` が深さ 1 である'
 const AT_20_HIGHEST = '発番済みの `uid` の最大値。'
-const IV_4_NO_RING = '`Task.parentTaskUid` がたどる親タスクと子タスクの関係に輪が無いこと'
+const IV_4_NO_RING = '`Task.parentTaskUid` がたどる親タスクと子タスクの関係が循環しないこと'
 const EX_9_FORM = '`GRS` は、書く時間の量を `PTnHnMnS` の形とすること'
 const EX_9_THREE = '`GRS` は、書く時間の量に、時・分・秒の 3 つを必ず置くこと。'
 

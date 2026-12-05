@@ -294,7 +294,7 @@
   },
   {
    "name": "applyFixProposals",
-   "description": "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied.\nIssued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.\nUnlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName.\nIssuing does not run the diagnosis again; call runDelayDiagnosis for that.\nA recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made.",
+   "description": "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied.\nIssued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.\nUnlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName.\nIssuing does not run the diagnosis again; call runDelayDiagnosis for that.",
    "inputSchema": {
     "type": "object",
     "properties": {

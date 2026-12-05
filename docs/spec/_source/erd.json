@@ -5377,7 +5377,7 @@
    "child": "Task",
    "multiplicity": "0..n ─ 0..1",
    "label": {
-    "ja": "親タスクと子タスク（`parentTaskUid`）。輪を禁じる規則は 表 T-015a の `HM-4` と `FR-023` が持つ"
+    "ja": "親タスクと子タスク（`parentTaskUid`）。循環を禁じる規則は 表 T-015a の `HM-4` と `FR-023` が持つ"
    },
    "fromColumn": "parentTaskUid",
    "toColumn": "uid"

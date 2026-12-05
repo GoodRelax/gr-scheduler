@@ -29511,7 +29511,7 @@
    },
    "definition": {
     "en": "The task parent links form a cycle.",
-    "ja": "タスクの親の結び付きが輪になっている。"
+    "ja": "タスクの親の結び付きが循環している。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -29856,7 +29856,7 @@
    },
    "definition": {
     "en": "The task group parent links form a cycle.",
-    "ja": "タスクグループの親の結び付きが輪になっている。"
+    "ja": "タスクグループの親の結び付きが循環している。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -31729,7 +31729,7 @@
    },
    "definition": {
     "en": "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log. Changes neither the screen nor the document. This is the only exact delay analysis. All amounts are working minutes. dependencyDelayMinutes is how far predecessors push the task's start; internalDelayMinutes is how far its estimated finish runs past its start plus its planned length (0 for a parent task); delayContributionMinutes is the part of the delay of end tasks (milestones and tasks with no successor) that this task causes, summed over the endTasksReached end tasks it reaches. endTaskDelays holds, for each end task, endTaskDelayMinutes (its estimated finish past its planned finish) and givenTo (the tasks that caused it, with their minutes). To turn minutes into days, divide by the document's project.minutesPerDay (480 when it is absent); the screen shows a delay contribution rounded up to whole days. diagnosisBlockers lists where the diagnosis stopped, one diagnosis blocker per cause task: row is its kind, told by the number it ends in (1 a task whose own values contradict each other, 2 a task whose parent GRS cannot infer, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first. A milestone that heads its own task group (no task of that task group starts on an earlier day) is the origin of the schedule: it needs no predecessor and is no diagnosis blocker. Two diagnosis blockers of the same kind differ by causeUid; their stoppedUids can be the same list, as for tasks whose dependencies form a loop.",
-    "ja": "遅延診断のレポートを凍結した値で返す。指摘、信用できない値、ボトルネックとボトルネック経路、修正案と修正の記録。画面も文書も変えない。正確な遅れの解析はこれだけである。量はすべて稼働の分。dependencyDelayMinutes は先行がタスクの開始をどれだけ押したか。internalDelayMinutes は終了見込みが、開始に予定の長さを足した時をどれだけ過ぎるか（親タスクは 0）。delayContributionMinutes は、このタスクが引き起こす末端タスク（マイルストーンと後続の無いタスク）の遅れの分で、届く endTasksReached 個の末端タスクについて足す。endTaskDelays は末端タスクごとに endTaskDelayMinutes（終了見込みが予定の終了を過ぎる分）と givenTo（それを引き起こしたタスクとその分）を持つ。分を日にするには、文書の project.minutesPerDay で割る（無ければ 480 で割る）。画面は遅延寄与を日に切り上げて見せる。diagnosisBlockers は診断が止まった所を、原因のタスクごとに 1 つの診断阻害として並べる。row は診断阻害の種類で、末尾の数で分かる（1 は自分の値が食い違うタスク、2 は親を推せないタスク、3 は先行の無いマイルストーン）。causeUid は原因のタスク、stoppedUids は診断せずに残ったタスクで、原因が先頭。自分のタスクグループの頭に立つマイルストーン（そのタスクグループのどのタスクもそれより前の日に始まらない）は日程の起点であり、先行が要らず、診断阻害ではない。同じ種類の 2 つの診断阻害は causeUid で違い、依存が輪になったタスクのように stoppedUids は同じ並びになりうる。"
+    "ja": "遅延診断のレポートを凍結した値で返す。指摘、信用できない値、ボトルネックとボトルネック経路、修正案と修正の記録。画面も文書も変えない。正確な遅れの解析はこれだけである。量はすべて稼働の分。dependencyDelayMinutes は先行がタスクの開始をどれだけ押したか。internalDelayMinutes は終了見込みが、開始に予定の長さを足した時をどれだけ過ぎるか（親タスクは 0）。delayContributionMinutes は、このタスクが引き起こす末端タスク（マイルストーンと後続の無いタスク）の遅れの分で、届く endTasksReached 個の末端タスクについて足す。endTaskDelays は末端タスクごとに endTaskDelayMinutes（終了見込みが予定の終了を過ぎる分）と givenTo（それを引き起こしたタスクとその分）を持つ。分を日にするには、文書の project.minutesPerDay で割る（無ければ 480 で割る）。画面は遅延寄与を日に切り上げて見せる。diagnosisBlockers は診断が止まった所を、原因のタスクごとに 1 つの診断阻害として並べる。row は診断阻害の種類で、末尾の数で分かる（1 は自分の値が食い違うタスク、2 は親を推せないタスク、3 は先行の無いマイルストーン）。causeUid は原因のタスク、stoppedUids は診断せずに残ったタスクで、原因が先頭。自分のタスクグループの頭に立つマイルストーン（そのタスクグループのどのタスクもそれより前の日に始まらない）は日程の起点であり、先行が要らず、診断阻害ではない。同じ種類の 2 つの診断阻害は causeUid で違い、依存が循環したタスクのように stoppedUids は同じ並びになりうる。"
    },
    "renames": [
     {
