@@ -67,6 +67,8 @@ export interface ZoomOnScreen {
   readonly depth: number
 }
 
+export type TaskGroupAnchor = Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'>
+
 /** @purity pure */
 export function storedZoomOf(settings: DocumentSettings): { readonly x: number; readonly y: number } {
   return {
@@ -467,7 +469,7 @@ function zoomCenterY(context: InputContext, pointerY: number | null): number {
 /** @purity pure */
 export function taskGroupPointIn(
   taskGroups: readonly TaskGroupPlacement[],
-  anchor: Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'>,
+  anchor: TaskGroupAnchor,
 ): number | null {
   const at = taskGroups.findIndex((taskGroup) => taskGroup.taskGroupId === anchor.scrollTaskGroupId)
   if (at < 0) return null
@@ -480,7 +482,7 @@ export function taskGroupPointIn(
 /** @purity pure */
 export function topEdgeIn(
   taskGroups: readonly TaskGroupPlacement[],
-  anchor: Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'>,
+  anchor: TaskGroupAnchor,
 ): number | null {
   const marked = taskGroupPointIn(taskGroups, anchor)
   if (marked !== null) return marked
@@ -519,7 +521,7 @@ function taskGroupHeldStill(
   zoomX: number | null,
   vertical: VerticalZoomPlace | null,
   centerY: number,
-): Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'> | null {
+): TaskGroupAnchor | null {
   if (vertical === null) return null
   const on = zoomOnScreen(context)
   const willBe = verticalRatioWithinBounds(context, vertical.ratio)

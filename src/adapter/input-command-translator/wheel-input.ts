@@ -23,9 +23,15 @@ import {
   scrollPositionWrite,
 } from './input-command-translator'
 import { modifierCombosOf } from './shortcut-keys'
-import { bothAxesZoomAnswer, isPlaceSeatedIn, unstoredZoomWrites, verticalZoomAnswer, zoomTimes, zoomWrites } from './zoom-and-fit'
-
-type TaskGroupAnchor = Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'>
+import {
+  bothAxesZoomAnswer,
+  isPlaceSeatedIn,
+  unstoredZoomWrites,
+  verticalZoomAnswer,
+  zoomTimes,
+  zoomWrites,
+  type TaskGroupAnchor,
+} from './zoom-and-fit'
 
 /** @purity pure */
 function taskGroupHeldOf(context: InputContext): TaskGroupAnchor {
