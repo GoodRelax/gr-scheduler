@@ -13,7 +13,8 @@
 //   node tools/gate/test-record.mjs --write --gate GT-2 --verdict passed <vitest.json> [<playwright.json>]
 //       writes one record from reports at hand (run-gate.mjs calls writeTestRecord directly)
 //   node tools/gate/test-record.mjs --self-test
-//       breaks a record in memory three ways and shows that --check goes red on each
+//       breaks a record in memory in several ways and shows that --check goes red on each, and green
+//       on a clean record and on the account name only inside a longer word
 //
 // A record is Markdown:
 //
@@ -61,6 +62,11 @@ const HEAD_LINES = [
 ]
 // Why: a drive letter, a home folder or a UNC share names the machine and often the account.
 const ABSOLUTE_PATH = /(?:^|[\s(|`'"])(?:[A-Za-z]:[\\/]|\\\\[^\s\\]|\/(?:Users|home|root|mnt|tmp|var|private)\/)/
+// Why: the account name counts only where it stands whole -- a folder or file name between path
+// separators, or a word of prose or markup. A hyphen, an underscore or a colon joins it to the next
+// word (a test file slug like the-x-namespace, a CSS selector like :x), so a short common account
+// name inside a longer word does not go red on a machine whose account is that word.
+const NAME_SEPARATORS = String.raw`\s/\\|"'\x60()\[\]{}<>=,;.!?@`
 // Why: the @manual scenarios have no tool report; the person who checked writes their results in
 // one file of the same folder, in the table ANMS v0.36 section 6.2 gives (Scenario / Result / Remark).
 export const MANUAL_RECORD = 'manual-scenarios.md'
@@ -169,6 +175,14 @@ export function recordText({ gate, sha, dirty, verdict, writtenAt, vitest, playw
   ].join('\n')
 }
 
+// Summary: whether `accountName` stands whole in `text`, case ignored; a name under three characters never does.
+// @purity pure
+export function holdsAccountName(text, accountName) {
+  if (!accountName || accountName.length < 3) return false
+  const name = accountName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![^${NAME_SEPARATORS}])${name}(?![^${NAME_SEPARATORS}])`, 'iu').test(text)
+}
+
 // Summary: the faults of one record's text; an empty list is a well-formed record.
 // @purity pure
 export function recordFaults(name, text, accountName) {
@@ -199,9 +213,7 @@ export function recordFaults(name, text, accountName) {
   }
   lines.forEach((line, index) => {
     if (ABSOLUTE_PATH.test(line)) faults.push(`${name}:${index + 1}: an absolute path`)
-    if (accountName && accountName.length >= 3 && line.toLowerCase().includes(accountName.toLowerCase())) {
-      faults.push(`${name}:${index + 1}: the account name of this machine`)
-    }
+    if (holdsAccountName(line, accountName)) faults.push(`${name}:${index + 1}: the account name of this machine`)
   })
   return faults
 }
@@ -270,9 +282,7 @@ export function manualRecordFaults(name, text, accountName, manualScenarios) {
   }
   lines.forEach((line, index) => {
     if (ABSOLUTE_PATH.test(line)) faults.push(`${name}:${index + 1}: an absolute path`)
-    if (accountName && accountName.length >= 3 && line.toLowerCase().includes(accountName.toLowerCase())) {
-      faults.push(`${name}:${index + 1}: the account name of this machine`)
-    }
+    if (holdsAccountName(line, accountName)) faults.push(`${name}:${index + 1}: the account name of this machine`)
   })
   return faults
 }
@@ -332,7 +342,9 @@ function selfTest() {
   const cases = [
     ['clean', name, sample, 0],
     ['an absolute path in a row', name, sample.replace('| tests/unit/a.test.ts', `| ${drivePath}`), 1],
-    ['the account name', name, sample.replace('tests/system/b', 'tests/system/someaccount-b'), 1],
+    ['the account name as a folder of a path', name, sample.replace('tests/system/b', 'tests/system/someaccount/b'), 1],
+    ['the account name as a word', name, sample.replace('- Verdict: passed', '- Verdict: stopped: run by someaccount'), 1],
+    ['the account name only inside a longer word', name, sample.replace('tests/system/b', 'tests/system/the-someaccount-b'), 0],
     ['a file name that disagrees with the title', '2026-11-24-GT-2-bbbbbbbbbbbb.md', sample, 1],
   ]
   let bad = 0
@@ -350,6 +362,7 @@ function selfTest() {
     ['manual: pending with no Remark', manual.replace('not checked yet', ' '), 1],
     ['manual: a scenario not tagged @manual', manual.replace('SCN-7', 'SCN-8'), 1],
     ['manual: a @manual scenario with no row', manual.replace('| SCN-7 | pending | not checked yet |\n', ''), 1],
+    ['manual: the account name as a word in a Remark', manual.replace('not checked yet', 'not checked yet by someaccount'), 1],
   ]
   for (const [label, text, wantRed] of manualCases) {
     const red = manualRecordFaults(MANUAL_RECORD, text, 'someaccount', manualIds).length > 0 ? 1 : 0

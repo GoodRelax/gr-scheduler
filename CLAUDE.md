@@ -75,9 +75,7 @@ Projects のクラウドのスレッドは、リポジトリの `CLAUDE.md`・`.
 
 | 赤 | 理由 |
 |---|---|
-| `tests/contract/cr-799-…contract.test.ts` の「owner の名がページに無い」 | クラウドの利用者名（`whoami`）が `docs/download/index.html` の語の一部に含まれる |
 | `npm run check` の 58 | 基準のブラウザ `msedge` がクラウドに無い |
-| `npm run check` の 95 | 試験記録の中の語の一部に、同じ利用者名が当たる |
 | `check.sh` の 1-4（StrictDoc export） | 環境に `strictdoc` が無いとき。`pip install "strictdoc==0.27.1"` で入る |
 | `tools/gate/run-gate.mjs`（`guard:commit`・`guard:publish`） | MSPDI の XSD（git 管理外）が無いと最初に止まる。MSPDI の XSD を読む試験も同じ理由で飛ばされる |
 
