@@ -25,13 +25,13 @@ const BLOCKS: readonly (readonly [string, string, string])[] = [
   ['ja', JA_BLOCK, 'id="ai-ja"'],
 ]
 
-// Why: as check 95 (test-record.mjs) does, a name counts only where it stands whole, never inside a word like :x.
-const NAME_SEPARATORS = String.raw`\s/\\|"'\x60()\[\]{}<>=,;.!?@`
+// Why: as check 95 (test-record.mjs) does, a name counts only where it stands whole, never inside a word like :x or malice.
+const NAME_JOINER = String.raw`A-Za-z0-9_\-`
 
 function holdsName(text: string, accountName: string): boolean {
   if (accountName.length < 3) return false
   const name = accountName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(?<![^${NAME_SEPARATORS}])${name}(?![^${NAME_SEPARATORS}])`, 'iu').test(text)
+  return new RegExp(`(?<![${NAME_JOINER}:])${name}(?![${NAME_JOINER}])(?!:[${NAME_JOINER}])`, 'iu').test(text)
 }
 
 function afterHeading(block: string, heading: string): string {
@@ -139,12 +139,17 @@ describe('CR-799 the owner-name check finds a name that stands whole and passes 
     ['a folder of a POSIX path', `<code>${['', 'home', FAKE, 'GRS'].join('/')}</code>`],
     ['a word of prose', `<p>Saved by ${FAKE}.</p>`],
     ['a word in another letter case', `<p>${FAKE.toUpperCase()} wrote this</p>`],
+    ['a word before a colon and a space', `<p>${FAKE}: said</p>`],
+    ['a word before a colon at the line end', `<dt>${FAKE}:`],
+    ['a word inside Japanese text', `<p>私は${FAKE}です</p>`],
   ]
   const INNER: readonly (readonly [string, string])[] = [
     ['a CSS selector', `  :${FAKE} {`],
     ['a hyphenated file name', `tests/the-${FAKE}-namespace.test.ts`],
     ['an identifier', `${FAKE}_count`],
     ['a longer word', `x${FAKE}y`],
+    ['a longer word that ends with the name', `m${FAKE}`],
+    ['a colon joined to a word on both sides', `${FAKE}:x`],
   ]
 
   it.each(LEAKS)('a name as %s goes red', (_where, text) => {
