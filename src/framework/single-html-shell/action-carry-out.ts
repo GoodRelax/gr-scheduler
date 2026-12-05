@@ -396,7 +396,7 @@ function standOnWhatWasCreated(parts: FrameLoopParts, created: CreatedSubject): 
   else parts.sendToSession({ type: 'creationLanded', created }, parts.readValues())
 }
 
-// Spec: IO-6, RS-3, FR-025
+// Spec: IO-6, RS-3, FR-025, IMPS-966
 /** @purity non-pure */
 function copyPictureToClipboard(parts: FrameLoopParts): void {
   const seam = parts.clipboard
@@ -405,11 +405,11 @@ function copyPictureToClipboard(parts: FrameLoopParts): void {
   const scene = parts.exportScene()
   if (scene === null) return
   const capStopInPicture = scene.capStopTaskGroupId
-  // Trap: the PNG road of IO-4, never exportSvg (FR-025: one image/png); RS-68 only once the board took it, a refusal is RS-15 alone.
+  // Trap: the PNG road of IO-4, never exportSvg (FR-025: one image/png); RS-68 only once the board took it; a host without a clipboard is RS-3, a refusal RS-15.
   void pngOrNotice(parts, paint, scene).then(/** @purity non-pure */ async (pngBytes) => {
     if (pngBytes === null) return
     const writing = await writeClipboard(seam, { kind: 'picture', pngBytes })
-    if (!writing.ok) return void parts.raiseNotice('RS-15', null)
+    if (!writing.ok) return void parts.raiseNotice(writing.fault === 'unsupported' ? SEAM_ABSENT_REASON : COPY_REFUSED_REASON, null)
     parts.raiseNotice(PICTURE_COPIED_REASON, null)
     if (capStopInPicture !== null) parts.raiseNotice(STACK_SAFETY_CAP_REASON, null)
   })
