@@ -92,6 +92,7 @@ import {
   discardQuestionOf,
   mergeCandidateLineOf,
   noWorkingWeekdayReason,
+  noticeCountsOfImportRefusals,
   noticeReasonOfRefusals,
   type ConfirmationQuestion,
 } from './outcome-notices-and-questions'
@@ -725,12 +726,7 @@ function tellImportRefusals(
   hands: Pick<DocumentFileFlowHands, 'raiseNotice'>,
   refusals: readonly { readonly rule: string }[],
 ): void {
-  const counts = new Map<NoticeReason, number>()
-  for (const one of refusals) {
-    const row = Object.hasOwn(NOTICE_DISPLAY_OF_REASON, one.rule) ? (one.rule as NoticeReason) : UNLISTED_REASON
-    counts.set(row, (counts.get(row) ?? 0) + 1)
-  }
-  for (const [row, count] of counts) hands.raiseNotice(row, count > 1 ? count : null)
+  for (const [row, count] of noticeCountsOfImportRefusals(refusals)) hands.raiseNotice(row, count > 1 ? count : null)
 }
 
 // Spec: IMPS-470

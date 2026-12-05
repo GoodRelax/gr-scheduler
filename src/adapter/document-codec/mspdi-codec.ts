@@ -655,14 +655,14 @@ interface TaskColumnsOfFile {
   readonly summaryTarget: SummaryTarget
 }
 
-// Spec: IMPS-418, IMPS-419
-// Spec: AT-24, AT-28, AT-29
-// Why: a Task holds a uid, a start and a finish; an element without all three is carried whole.
+// Spec: IMPS-418, IMPS-419, IMPS-478, IMPS-479, EX-5, AT-24, AT-28, AT-29
+// Why: only an empty row (EX-5) is carried whole; a named row without a start or finish stays for FR-023 to refuse (RS-81).
 /** @purity pure */
 function taskDraftOf(element: XmlElement, path: string, ofFile: TaskColumnsOfFile): TaskDraft | null {
   const columns = readColumns(element, 'Task', TASK_COLUMNS)
-  const { uid, start, finish } = columns.values
-  if (typeof uid !== 'number' || typeof start !== 'string' || typeof finish !== 'string') return null
+  const { uid, name, start, finish } = columns.values
+  const isEmptyRow = typeof start !== 'string' && typeof finish !== 'string' && (typeof name !== 'string' || name === '')
+  if (typeof uid !== 'number' || isEmptyRow) return null
   const links = linksOfTask(element, ofFile.summaryTarget)
   const read = passthroughOf(element, path, [...columns.consumed, ...TASK_REBUILT])
   const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }

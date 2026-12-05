@@ -40,13 +40,15 @@ export interface StartupChoice {
   readonly row: StartupRow
   readonly document: Document
   readonly notices: readonly StartupNotice[]
+  // Why: told by the rows that refused it (IMPS-1134), not as unreadable (RS-25).
+  readonly embeddedRefusals: readonly { readonly rule: string }[]
 }
 
 /** @purity pure */
-function noticesOfCandidates(candidates: StartupCandidates, isEmbeddedRefused: boolean): readonly StartupNotice[] {
+function noticesOfCandidates(candidates: StartupCandidates): readonly StartupNotice[] {
   const notices: StartupNotice[] = []
 
-  if (candidates.embedded.kind === 'unreadable' || isEmbeddedRefused) {
+  if (candidates.embedded.kind === 'unreadable') {
     notices.push({ row: 'BT-1', rule: 'FR-067', code: 'embeddedUnreadable' })
   }
   if (candidates.embedded.kind === 'entryCountNotOne') {
@@ -63,17 +65,19 @@ function noticesOfCandidates(candidates: StartupCandidates, isEmbeddedRefused: b
 // Spec: FR-023, OP-5, BT-1
 // Why: the page already holds the embedded text, so no byte length is weighed; S-113 bounds what a person hands in.
 /** @purity pure */
-function isRefusedEmbedded(embedded: EmbeddedCandidate): boolean {
-  if (embedded.kind !== 'read') return false
-  return !validateImportedDocument({ document: embedded.document, byteLength: 0, emptyRowTaskUids: [] }).ok
+function refusalsOfEmbedded(embedded: EmbeddedCandidate): readonly { readonly rule: string }[] {
+  if (embedded.kind !== 'read') return []
+  const verdict = validateImportedDocument({ document: embedded.document, byteLength: 0, emptyRowTaskUids: [] })
+  return verdict.ok ? [] : verdict.refusals
 }
 
-// Spec: BO-2, T-034, IMPS-1072, FR-023
-// Why: an embedded document that breaks a row of table T-220 is told as unreadable and the next row is opened.
+// Spec: BO-2, T-034, IMPS-1072, IMPS-1134, FR-023, FR-366
+// Why: an embedded document that breaks a row of table T-220 is told by that row and the next row is opened.
 /** @purity pure */
 export function chooseStartupDocument(candidates: StartupCandidates): StartupChoice {
   const embedded = candidates.embedded
-  const isEmbeddedRefused = isRefusedEmbedded(embedded)
+  const embeddedRefusals = refusalsOfEmbedded(embedded)
+  const isEmbeddedRefused = embeddedRefusals.length > 0
   const order: readonly (readonly [StartupRow, Document | null])[] = [
     ['BT-1', embedded.kind === 'read' && !isEmbeddedRefused ? embedded.document : null],
     ['BT-2', candidates.handed.kind === 'read' ? candidates.handed.document : null],
@@ -84,5 +88,5 @@ export function chooseStartupDocument(candidates: StartupCandidates): StartupCho
   const row = won === undefined ? 'BT-4' : won[0]
   const document = won === undefined || won[1] === null ? candidates.template : won[1]
 
-  return { row, document, notices: noticesOfCandidates(candidates, isEmbeddedRefused) }
+  return { row, document, notices: noticesOfCandidates(candidates), embeddedRefusals }
 }

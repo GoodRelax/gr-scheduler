@@ -53,7 +53,7 @@ import {
   type StartupNoticeReason,
 } from './frame-loop'
 import { readLocalMoment, readMonotonicMs, readSystemStandardTimeZone } from './clock-readers'
-import { noWorkingWeekdayReason } from './outcome-notices-and-questions'
+import { noWorkingWeekdayReason, noticeCountsOfImportRefusals } from './outcome-notices-and-questions'
 import {
   EMBEDDED_DOCUMENT_ELEMENT_ID,
   GREATEST_KNOWN_SCHEMA_VERSION,
@@ -554,6 +554,9 @@ function pageWritersOf(readLoop: () => FrameLoop | null, readThemeDocument: () =
 function raiseStartupNotices(running: FrameLoop, chosen: ReturnType<typeof chooseStartupDocument>, embedded: ReturnType<typeof embeddedStartupDocument>): void {
   for (const notice of chosen.notices) {
     running.raiseStartupNotice(startupNoticeReasonOf(notice.code, embedded.isRefusedAsNewer))
+  }
+  for (const [row, count] of noticeCountsOfImportRefusals(chosen.embeddedRefusals)) {
+    running.raiseStartupNotice(row, count > 1 ? count : null)
   }
   if (embedded.refusal !== null) running.raiseStartupNotice(embedded.refusal)
   if (chosen.row === 'BT-1' && embedded.clampedCount > 0) {

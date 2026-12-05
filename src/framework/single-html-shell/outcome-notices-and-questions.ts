@@ -23,7 +23,8 @@ import type { RasterFaultReason } from '../../adapter/image-exporter/image-expor
 import type { InputAction, SpentEntranceSituation } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId } from '../../adapter/screen-renderer/screen-renderer'
 import type { importDocument } from '../../use-case/import-document/import-document'
-import type { MergeCandidateLine, StartupNoticeReason } from './frame-loop'
+import { NOTICE_DISPLAY_OF_REASON } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { ImportRefusalRow, MergeCandidateLine, StartupNoticeReason } from './frame-loop'
 
 export const BROWSER_STORAGE_REFUSED_REASON: NoticeReason = 'RS-92'
 
@@ -161,6 +162,22 @@ export const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly<
   milestoneCannotBeAParent: 'RS-69',
   derivedParentCannotBePicked: 'RS-70',
   childInBatchWouldFormALoop: 'RS-95',
+}
+
+const UNLISTED_IMPORT_REFUSAL_ROW: ImportRefusalRow = 'RS-15'
+
+// Spec: IMPS-1134, FR-076
+// Why: one notice per refusing row, counted; a rule with no row of its own falls to RS-15.
+/** @purity pure */
+export function noticeCountsOfImportRefusals(
+  refusals: readonly { readonly rule: string }[],
+): ReadonlyMap<ImportRefusalRow, number> {
+  const counts = new Map<ImportRefusalRow, number>()
+  for (const one of refusals) {
+    const row = Object.hasOwn(NOTICE_DISPLAY_OF_REASON, one.rule) ? (one.rule as ImportRefusalRow) : UNLISTED_IMPORT_REFUSAL_ROW
+    counts.set(row, (counts.get(row) ?? 0) + 1)
+  }
+  return counts
 }
 
 // Spec: FR-088, IV-17
