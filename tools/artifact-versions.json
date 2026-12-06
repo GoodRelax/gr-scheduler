@@ -4,14 +4,14 @@
   "grsApp: the GRS HTML (dist/index.html), stamped by vite.config.ts into <meta name=\"grs-build-version\">. grsRelay: grs-relay.mcpb, grs-relay.mjs and the relay's serverInfo. serverSyncDemo: grs-server-sync-demo.zip.",
   "node tools/artifact_versions.mjs check (check.sh section 85) is red when an input changed after the line holding the artifact's BuiltAt last changed."
  ],
- "grsAppBuiltAt": "2026-12-06T22:44:45Z",
+ "grsAppBuiltAt": "2026-12-06T23:02:30Z",
  "grsAppInputs": [
   "src",
   "index.html",
   "vite.config.ts",
   "package-lock.json"
  ],
-  "grsRelayBuiltAt": "2026-12-06T22:47:02Z",
+  "grsRelayBuiltAt": "2026-12-06T23:02:32Z",
  "grsRelayInputs": [
   "src",
   "dist/index.html",
@@ -22,7 +22,7 @@
   "docs/spec/_source/grs-commands.schema.json",
   "package-lock.json"
  ],
- "serverSyncDemoBuiltAt": "2026-12-06T22:47:02Z",
+ "serverSyncDemoBuiltAt": "2026-12-06T23:02:32Z",
  "serverSyncDemoInputs": [
   "demo/server-sync",
   "dist/index.html",
