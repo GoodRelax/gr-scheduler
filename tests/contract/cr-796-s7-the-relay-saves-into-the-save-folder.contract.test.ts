@@ -534,7 +534,7 @@ describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is t
   })
 
   it(`${CLAUSE_EXISTS} -- canOverwrite false is refused the same way`, async () => {
-    const { started, place, content } = await savingSetup({ confirmBeforeOverwrite: true })
+    const { started, place, content } = await savingSetup({ confirmsBeforeOverwrite: true })
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
     const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: false })
@@ -584,8 +584,8 @@ describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is t
     expect(readRepoFile(join(place.folder, 'picture.png.bak')).equals(PNG_BYTES)).toBe(true)
   })
 
-  it('design 7: confirmBeforeOverwrite false -- an existing file is replaced without canOverwrite, and the .bak is still kept', async () => {
-    const { started, place, content } = await savingSetup({ confirmBeforeOverwrite: false })
+  it('design 7: confirmsBeforeOverwrite false -- an existing file is replaced without canOverwrite, and the .bak is still kept', async () => {
+    const { started, place, content } = await savingSetup({ confirmsBeforeOverwrite: false })
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
     const result = await started.client.callTool('exportJson', { fileName: 'a.json' })
