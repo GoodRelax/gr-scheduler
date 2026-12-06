@@ -3923,8 +3923,8 @@
   {
    "specTableRowId": "RS-29",
    "text": {
-    "ja": "このタスクグループは、描かれている子を 1 つも持っていません",
-    "en": "This task group draws no child, so there is nothing to collapse."
+    "ja": "このタスクグループの子は、みな折りたたまれて見えます",
+    "en": "Every child of this task group already appears folded, so there is nothing to collapse."
    },
    "nextStep": {
     "ja": "配下のタスクグループを戻してから、もう一度押してください",
@@ -3945,8 +3945,8 @@
   {
    "specTableRowId": "RS-31",
    "text": {
-    "ja": "すべてのタスクグループが、もう展開して描かれています",
-    "en": "Every task group is already expanded and drawn."
+    "ja": "折りたたまれて見えるタスクグループがありません",
+    "en": "No task group appears folded, so there is nothing to expand."
    },
    "nextStep": {
     "ja": "どれかのタスクグループを折りたたむか、縦に縮小してから、もう一度押してください",
