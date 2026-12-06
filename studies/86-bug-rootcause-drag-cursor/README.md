@@ -75,7 +75,7 @@ status: draft
 2. **タスクの本体を引いている間はてのひらのまま**、が今の仕様である。持ち主の言う「動かし始めたらグー」は仕様に無い。タスクグループパネルの行のつまみは、押している間 `grabbing` に替わる（`task-group-panel-drawing.ts` 327 行）ので、同じ画面の中で掴んだ時の形が揃っていない。
 3. 仕様は「保つ」と言うが、**「ポインターが何の上にあっても、画面に出る形がそれである」とは言っていない。** 何の上でも、捕まえていてもいなくても同じ形が出ることを、要求として書いていない。
 
-書くべき形（Designer に回す案。BGQA30 の問 1 の答えで決まる）:
+書くべき形（Designer に回す。BGQA30 の問 1 は a に決まった（2026-12-06）: 引き始めたらグー、押しただけはてのひら）:
 
 - 表 T-269 に `PK-19` 握った手（閲覧環境の `grabbing`、環境のまま）を足し、`IN-2` の「握った手」を `PK-19` で名指す。
 - `IMPS-1628` の次に足す（EARS）: 「掴み代の形が `PK-8` の所から、`S-208` を超えて引いたとき、`GRS` は、離すまでポインターの形を `PK-19` にすること。」
@@ -83,7 +83,9 @@ status: draft
 
 ## 5. 直接の原因（Windows で測る）
 
-⚠️ 未了。Linux の Chromium では再現しないので、持ち主の PC で同じ測り方をする道具を作った（[`cursor-probe.mjs`](cursor-probe.mjs)。Windows の `GetCursorInfo` で今出ているカーソルの持ち手を読み、`mouse_event` で本物のマウスを動かす。Linux では [`x11-cursor-shim.py`](x11-cursor-shim.py) を `powershell.exe` の名で `PATH` に置くと、同じ道具が XTest と XFixes で動く。3 節の数はこの道具でも取り直した）。同じ PC で GT-2 が回っている間はマウスと Edge がぶつかるので、GT-2 の後に回す。測るもの:
+⚠️ 未了。Linux の Chromium では再現しないので、持ち主の PC で同じ測り方をする道具を作った（[`cursor-probe.mjs`](cursor-probe.mjs)。Windows の `GetCursorInfo` で今出ているカーソルの持ち手を読み、`mouse_event` で本物のマウスを動かす。Linux では [`x11-cursor-shim.py`](x11-cursor-shim.py) を `powershell.exe` の名で `PATH` に置くと、同じ道具が XTest と XFixes で動く。3 節の数はこの道具でも取り直した。`--force-device-scale-factor=2.625`（持ち主の Edge の `devicePixelRatio`）でも Linux では正しい形が出た）。
+
+⚠️ 2026-12-06 に持ち主の PC で 1 回走らせたが、無効だった。Remote Control から注入したマウスの動きがページに届かず（`pointermove` が 0）、`GetCursorInfo` の持ち手も 0（カーソルが隠れていた）だった。そこで、持ち主が目で見る 3 枚を用意した（`b30-1-bare.html` はブラウザーだけの確かめ、`b30-2-readout.html` は今の GRS に左下の読み取りを足したもの、`b30-3-trial-rule.html` は C1 の CSS を 1 行足したもの）。2 で矢印のときの `html=` が `grab`・`grabbing` なら道 B（直しは C1）、空か `default` なら道 A（直しは C2）である。同じ PC で GT-2 が回っている間はマウスと Edge がぶつかるので、GT-2 の後に回す。測るもの:
 
 1. 3.1 の最小のページ —— Windows の Edge が捕まえた要素の形を出すか。
 2. 3.2 の 2 つの操作 —— 矢印になる時点と、そのときの `<html>`・`Schedule Canvas`・ポインターの下の要素の `cursor`。
@@ -102,7 +104,7 @@ status: draft
 |:---|:---|:---|:---|
 | C1 | 道 B を断つ | `src/framework/dom-screen-surface/dom-screen-surface.ts` 632 行の `POINTER_SHAPE_CSS`、`single-html-shell.ts` 491〜501 行の `pointerShapeWriter` | 押している間は `<html>` に印（属性）を立て、`html[印], html[印] *{cursor:inherit !important}` の規則で、**画面のどの要素も保っている形を継ぐ**ようにする。ブラウザーが捕まえた要素で決めても、ポインターの下の要素で決めても、同じ形になる |
 | C2 | 道 A を断つ | `pointer-shape.ts` 372〜389 行の `pointerShapeAt`、398〜425 行の `pointerShapeUnder` | 押している間の形を、押した時に 1 度だけ決めて、押下の記録（`PointerPress`）に持たせる。押している間は位置で選び直す道を通らない。`pointerShapeUnder` が中で `readPressed()` を読み直すのをやめ、押下を引数で受ける |
-| C3 | 握った手を行で持つ | `pointer-shape.ts` 15〜33・261〜272・407 行 | 4 節の `PK-19` を足し、`'grabbing'` の文字を `pointerImageOf('PK-19')` に替える。問 1 が a なら、`PK-8` の掴み代から `S-208` を超えて引いた後は `PK-19` を返す |
+| C3 | 握った手を行で持つ（BGQA30 の問 1 = a） | `pointer-shape.ts` 15〜33・261〜272・407 行 | 4 節の `PK-19` を足し、`'grabbing'` の文字を `pointerImageOf('PK-19')` に替える。`PK-8` の掴み代から `S-208` を超えて引いた後は `PK-19` を返す（押しただけの間は `PK-8`） |
 
 ### 5.1 足すべき試験（Gherkin）
 
@@ -126,7 +128,7 @@ Feature: 押している間のポインターの形（IN-2, IMPS-1270, IMPS-1628
     When 離す
     Then 画面のカーソルはポインターの下の形（範囲選択の合図）に戻る
 
-  Scenario: タスクの本体を引き始めたら握った手、離すまで保つ（BGQA30 の問 1 が a のとき）
+  Scenario: タスクの本体を引き始めたら握った手、離すまで保つ（BGQA30 の問 1 = a）
     Given ポインターがタスクの本体（GA-9）の上にあり、画面のカーソルはてのひら（PK-8）である
     When 左ボタンを押す
     Then 画面のカーソルはてのひらのままである
@@ -185,7 +187,7 @@ Feature: 押している間のポインターの形（IN-2, IMPS-1270, IMPS-1628
 
 | # | 何をするか | どこ | 効く相手 |
 |:---|:---|:---|:---|
-| R1 | 画面に出ているカーソルを読む試験を持つ。クラウド（Linux）は Xvfb ＋ XTest ＋ XFixes で読める（本書 3 節で動いた）。手元（Windows）は `GetCursorInfo`。「捕まえた要素の CSS の値」を読む `shownCursorAt` は、名前を `capturedCursorStyleAt` に改め、「出ている形」の証拠に使わない | `tests/system/`、`tests/system/live-app.ts` 132 行 | 仮説を正解にした試験（6 節） |
+| R1 | 画面に出ているカーソルを読む試験を持つ（BGQA30 の問 2 は a に決まった: クラウドの CI で PR ごとに Linux の画面を読み、Windows は版の前に 1 回）。クラウド（Linux）は Xvfb ＋ XTest ＋ XFixes で読める（本書 3 節で動いた）。手元（Windows）は `GetCursorInfo`。「捕まえた要素の CSS の値」を読む `shownCursorAt` は、名前を `capturedCursorStyleAt` に改め、「出ている形」の証拠に使わない | `tests/system/`、`tests/system/live-app.ts` 132 行 | 仮説を正解にした試験（6 節） |
 | R2 | 台帳の `実測済` は、利用者が見る物を測ったときだけにする。代わりの物（CSS の値）を測ったときは `実測待ち` に留め、何を測っていないかを書く | 規則 05 の 7 節（台帳の状態） | `DFC-3854` の誤った `実測済` |
 | R3 | 7 節の名前を改める（1・2・3・4・5・6）。中の名前なので外に出る名前の裁定は要らないが、命名の仕事なので Opus high が作り、Opus high が確かめる | `pointer-shape.ts`・`single-html-shell.ts`・`dom-screen-surface.ts`・`input-reception.ts`・`frame-loop.ts`（src で 50 か所ほど、9 節） | 名前が考え違いを隠した |
 | R4 | 4 節の仕様の行を足す（`PK-19`、引いている間の形、何の上でも同じ形が出る） | `spec-ch4-09.md` 表 T-269・T-441、`spec-ch4-17.md` 表 T-028 | 名の無い形、決まりの無い振る舞い |
