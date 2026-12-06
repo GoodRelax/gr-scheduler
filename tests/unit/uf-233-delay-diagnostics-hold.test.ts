@@ -179,7 +179,7 @@ describe('delayDiagnosticsNow: the diagnosis held while S-445 is true (FR-130, S
     const held = delayDiagnosticsNow(rig.parts)
     expect(held?.of).toBe(document)
     expect(held?.report).toEqual(delayDiagnosisOf(document))
-    expect(held?.drawing.shown).toBe(true)
+    expect(held?.drawing.isShown).toBe(true)
     expect([...(held?.reportTaskUids ?? [])]).toEqual([LATE_UID])
     expect([...(held?.markedTaskUids ?? [])]).toEqual([LATE_UID])
   })

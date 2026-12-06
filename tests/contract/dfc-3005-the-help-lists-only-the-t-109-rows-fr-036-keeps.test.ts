@@ -11,7 +11,7 @@ const FR_036_HELP_ONLY = '`GRS` は、表 T-109 のうち `面` が `Help Window
 // Spec: IMPS-1143
 const FR_036_LEFT_OUT =
   '`GRS` は、表 T-109 のうち、`面` が `Search Window`・`Delay Diagnosis Report`・`Properties Panel`・`Resource List`・`Holiday Settings`・`Open As Dialog`・`Difference Review` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75` を、段に載せないこと。'
-const FR_036_MERGED = '`GRS` は、表 T-109 で `構え` の欄が `AR-3` の行と `IC-50` を、1 つの項目にまとめること。'
+const FR_036_MERGED = '`GRS` は、表 T-109 で `構えている図形` の欄が `AR-3` の行と `IC-50` を、1 つの項目にまとめること。'
 
 // Why: the dialogue entrance the row asked to drop is retired from table T-109, so it is caught as an IC row the table does not hold.
 const IC_ID = /^IC-\d+$/
@@ -37,7 +37,7 @@ const KEPT: readonly string[] = T_109_ROWS.filter(
 
 // Why: FR-036 merges the AR-3 rows and IC-50 into ONE item, so that item stands for every one of them.
 const MERGED: ReadonlySet<string> = new Set([
-  ...specTable('T-109').rows.filter((one) => (one.by['構え'] ?? '').includes('`AR-3`')).map((one) => one.id),
+  ...specTable('T-109').rows.filter((one) => (one.by['構えている図形'] ?? '').includes('`AR-3`')).map((one) => one.id),
   'IC-50',
 ])
 

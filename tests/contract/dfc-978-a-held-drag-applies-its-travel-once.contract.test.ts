@@ -81,14 +81,14 @@ const PALETTE_BOX: ScreenRect = { x: 8, y: SCREEN.height - 56, width: 120, heigh
 
 // Spec: AR-2, T-109
 const TASK_SHAPE_ARMING_ENTRY: IconId = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-2'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-2'))
   if (found === undefined) throw new Error('table T-109 has no entry whose arming is AR-2')
   return found.id
 })()
 
 const inside = (box: ScreenRect, at: Point): boolean =>
   at.x >= box.x && at.x < box.x + box.width && at.y >= box.y && at.y < box.y + box.height
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
 
 afterEach(() => {

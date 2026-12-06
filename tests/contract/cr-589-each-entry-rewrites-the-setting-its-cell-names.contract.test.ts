@@ -19,7 +19,7 @@ import { bare, specTable, unbroken, type SpecRow } from './spec-table'
 const SURFACE = '面'
 const RULE = '正'
 const SWITCH = '切り替える設定値'
-const STANCE = '構え'
+const STANCE = '構えている図形'
 const PURPOSE = '何の入口か'
 const T_202_KEY = 'キー'
 const T_202_TYPE = '型'
@@ -197,7 +197,7 @@ function documentWith(settings: Readonly<Record<string, unknown>>): Document {
 }
 
 const SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const PRESS_AT = { x: 500, y: 300 }
 const LOOK_AT = { x: 433, y: 377 }
 const pointer = (phase: PointerPhase, at: { readonly x: number; readonly y: number }): PointerInput => ({

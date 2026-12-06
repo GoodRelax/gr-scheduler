@@ -103,14 +103,14 @@ const fixtureDocument = (): Document => {
 
 // Spec: AR-4, T-109
 const DEPENDENCY_ARMING_ENTRY: IconId = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-4'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-4'))
   if (found === undefined) throw new Error('table T-109 has no entry whose arming is AR-4')
   return found.id
 })()
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 const PALETTE_BOX: ScreenRect = { x: 8, y: SCREEN.height - 56, width: 120, height: 48 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
 
 afterEach(() => {

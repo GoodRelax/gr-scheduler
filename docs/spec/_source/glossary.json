@@ -143,7 +143,7 @@
    "parent": "grsJson",
    "title": {
     "en": "Task graphic style, origin and baseline",
-    "ja": "タスクの描き方・取り込み元・前回予定"
+    "ja": "タスクの描き方・インポート元・前回予定"
    }
   },
   {
@@ -349,7 +349,7 @@
    "parent": "settings",
    "title": {
     "en": "Level of detail",
-    "ja": "LOD"
+    "ja": "詳細度"
    }
   },
   {
@@ -533,7 +533,7 @@
    },
    "description": {
     "en": "One term per folder src/<layer>/<component>; its children are the names it exports that two or more other components import.",
-    "ja": "src/<層>/<コンポーネント> のフォルダごとに 1 語。子は、そのコンポーネントが出し、ほかの 2 つ以上のコンポーネントが取り込む名前。"
+    "ja": "src/<層>/<コンポーネント> のフォルダごとに 1 語。子は、そのコンポーネントが出し、ほかの 2 つ以上のコンポーネントがインポートする名前。"
    }
   },
   {
@@ -2003,7 +2003,7 @@
    },
    "definition": {
     "en": "The second layer from the inside (src/use-case). It holds the operations that change the document and the steps up to their confirmation, the checks on imported documents, the change notices, and the transitions of the screen and session flows.",
-    "ja": "内側から 2 つ目の層（src/use-case）。文書を変える操作と確定までの手順、取り込んだ文書の検査、変更の通知、画面とセッションの流れの遷移を持つ。"
+    "ja": "内側から 2 つ目の層（src/use-case）。文書を変える操作と確定までの手順、インポートした文書の検査、変更の通知、画面とセッションの流れの遷移を持つ。"
    },
    "xGroup": "designShape",
    "xParent": "ca",
@@ -2521,7 +2521,7 @@
    },
    "definition": {
     "en": "Milestone: a task that marks a point in time in place of a span. The boolean task property `milestone` holds whether the task is a milestone, and GRS also writes this value to MSPDI.",
-    "ja": "マイルストーン: 期間の代わりに、ある時点を示すタスク。タスクの真偽のプロパティー `milestone` が、マイルストーンかどうかを持ち、GRS はこの値を MSPDI にも書き出す。"
+    "ja": "マイルストーン: 期間の代わりに、ある時点を示すタスク。タスクの真偽のプロパティー `milestone` が、マイルストーンかどうかを持ち、GRS はこの値を MSPDI にもエクスポートする。"
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
@@ -3867,6 +3867,26 @@
     "spec",
     "screen",
     "agentApi"
+   ]
+  },
+  {
+   "key": "wholeScheduleShift",
+   "label": {
+    "en": "Whole Schedule Shift",
+    "ja": "全体日程シフト"
+   },
+   "definition": {
+    "en": "The Whole Schedule Shift: moving the dates of the schedule all at once so that the earliest start falls on a new start date, each date keeping how many working days it lies from the start.",
+    "ja": "全体日程シフト: 日程のいちばん早い開始が新しい開始日に来るよう、日程の日付を、開始から何稼働日目かを保って一斉に移すこと。"
+   },
+   "xGroup": "scheduleConcepts",
+   "checkedBasis": [
+    "JDG-4287",
+    "JDG-4522"
+   ],
+   "xUses": [
+    "spec",
+    "screen"
    ]
   },
   {
@@ -6169,7 +6189,7 @@
    },
    "definition": {
     "en": "Same as MSPDI Project/Title. GRS shows the value as the Project Title in the App Header and builds the default file name in the Save As Dialog from the value. When absent, the browser tab shows Untitled.",
-    "ja": "MSPDI の Project/Title と同じ。GRS はこの値をプロジェクトタイトルとしてアプリヘッダーに出し、別名保存ダイアログの既定のファイル名もこの値から作る。無ければブラウザーのタブには Untitled と出る。"
+    "ja": "MSPDI の Project/Title と同じ。GRS はこの値をプロジェクトタイトルとしてアプリヘッダーに出し、別名で保存ダイアログの既定のファイル名もこの値から作る。無ければブラウザーのタブには Untitled と出る。"
    },
    "xGroup": "project",
    "checkedBasis": [
@@ -8167,7 +8187,7 @@
    },
    "definition": {
     "en": "Project/UID of the MSPDI file that GRS imported this task from. Absent when that MSPDI file had none.",
-    "ja": "GRS がこのタスクを取り込んだ元の MSPDI のファイルの Project/UID。そのファイルが持っていなければ無い。"
+    "ja": "GRS がこのタスクをインポートした元の MSPDI のファイルの Project/UID。そのファイルが持っていなければ無い。"
    },
    "renames": [
     {
@@ -8201,7 +8221,7 @@
    },
    "definition": {
     "en": "The value can differ from uid, because GRS may give the imported task a new uid.",
-    "ja": "GRS が取り込んだタスクに新しい uid を付けることがあるので、この値は uid と違うことがある。"
+    "ja": "GRS がインポートしたタスクに新しい uid を付けることがあるので、この値は uid と違うことがある。"
    },
    "renames": [
     {
@@ -8235,7 +8255,7 @@
    },
    "definition": {
     "en": "The id of the import that brought the task in; every import makes a new one. This id stands in for sourceProjectUid when the MSPDI file had no Project/UID.",
-    "ja": "タスクを持ち込んだ取り込みの id。取り込みのたびに新しく作る。MSPDI のファイルに Project/UID が無いときは、この id が sourceProjectUid の代わりになる。"
+    "ja": "タスクを持ち込んだインポートの id。インポートのたびに新しく作る。MSPDI のファイルに Project/UID が無いときは、この id が sourceProjectUid の代わりになる。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "checkedBasis": [
@@ -8257,7 +8277,7 @@
    },
    "definition": {
     "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained this task. A value below the current count means that the latest import left this task out.",
-    "ja": "このタスクを含むファイルを取り込んだ最後の時の scheduleData.mspdiImportCount の写し。値が今の回数より小さいとき、最新の取り込みはこのタスクを含まなかった。"
+    "ja": "このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount の写し。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった。"
    },
    "renames": [
     {
@@ -8291,7 +8311,7 @@
    },
    "definition": {
     "en": "Which MSPDI file and task an imported task came from.",
-    "ja": "取り込んだタスクがどの MSPDI ファイルのどのタスクから来たか。"
+    "ja": "インポートしたタスクがどの MSPDI ファイルのどのタスクから来たか。"
    },
    "renames": [
     {
@@ -12172,7 +12192,7 @@
    },
    "definition": {
     "en": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives this OutlineLevel to the top WBS tasks when writing MSPDI.",
-    "ja": "取り込んだファイルの最上位のタスクの MSPDI OutlineLevel。この値はプロジェクトの要約タスクを数えない。GRS は MSPDI を書くとき、WBS の最上位のタスクにこの OutlineLevel を付ける。"
+    "ja": "インポートしたファイルの最上位のタスクの MSPDI OutlineLevel。この値はプロジェクトの要約タスクを数えない。GRS は MSPDI を書くとき、WBS の最上位のタスクにこの OutlineLevel を付ける。"
    },
    "renames": [
     {
@@ -12208,7 +12228,7 @@
    },
    "definition": {
     "en": "How many times GRS has imported an MSPDI file into this Schedule Document; 0 means never. GRS compares ImportOrigin.mspdiImportCountWhenLastIncluded with this number.",
-    "ja": "GRS がこのスケジュール文書へ MSPDI のファイルを取り込んだ回数。0 は一度も無いことを表す。GRS は ImportOrigin.mspdiImportCountWhenLastIncluded とこの数を比べる。"
+    "ja": "GRS がこのスケジュール文書へ MSPDI のファイルをインポートした回数。0 は一度も無いことを表す。GRS は ImportOrigin.mspdiImportCountWhenLastIncluded とこの数を比べる。"
    },
    "renames": [
     {
@@ -12271,7 +12291,7 @@
    },
    "definition": {
     "en": "The UTC time when GRS imported the MSPDI file.",
-    "ja": "MSPDI ファイルを取り込んだ UTC の時刻。"
+    "ja": "MSPDI ファイルをインポートした UTC の時刻。"
    },
    "xGroup": "documentRoot",
    "xParent": "lastMspdiImport",
@@ -12835,7 +12855,7 @@
    },
    "definition": {
     "en": "Schedule Data: the MSPDI part, which GRS exports to MSPDI, and the GRS part, which only GRS uses.",
-    "ja": "スケジュールデータ。GRS が MSPDI へ書き出す MSPDI の部分と、GRS だけが使う GRS の部分。"
+    "ja": "スケジュールデータ。GRS が MSPDI へエクスポートする MSPDI の部分と、GRS だけが使う GRS の部分。"
    },
    "xGroup": "documentRoot",
    "checkedBasis": [
@@ -13546,6 +13566,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -13756,17 +13779,19 @@
    "key": "saveAsDialog",
    "label": {
     "en": "Save As Dialog",
-    "ja": "別名保存ダイアログ"
+    "ja": "別名で保存ダイアログ"
    },
    "definition": {
     "en": "The Save As Dialog: chooses the format to export and save in.",
-    "ja": "別名保存ダイアログ: 書き出して保存する形式を選ぶ。"
+    "ja": "別名で保存ダイアログ: 別名で保存する形式を選ぶ。"
    },
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "checkedBasis": [
     "JDG-3356",
-    "JDG-3364"
+    "JDG-3364",
+    "JDG-4283",
+    "JDG-4519"
    ],
    "xSpecTableRowId": "U-54",
    "xUses": [
@@ -13786,6 +13811,18 @@
       "JDG-3364"
      ],
      "xLanguage": "en"
+    },
+    {
+     "from": "別名保存ダイアログ",
+     "version": "CR-855",
+     "reason": {
+      "en": "The owner aligned the file operations to 開く・保存・別名で保存・インポート・エクスポート (BGQA12 question 3).",
+      "ja": "持ち主がファイルの操作の語を 開く・保存・別名で保存・インポート・エクスポート にそろえた（BGQA12 の問 3）。"
+     },
+     "basis": [
+      "JDG-4283"
+     ],
+     "xLanguage": "ja"
     }
    ]
   },
@@ -13901,22 +13938,38 @@
    "key": "importReportDialog",
    "label": {
     "en": "Import Report Dialog",
-    "ja": "読込報告ダイアログ"
+    "ja": "インポート報告ダイアログ"
    },
    "definition": {
     "en": "The Import Report Dialog: tells the results of one load, reason by reason, once the load has landed. It asks nothing; it has one OK.",
-    "ja": "読込報告ダイアログ: 1 回の読み込みの結果を、読み込みが着地したときに理由ごとに並べて告げる。何も問わず、OK を 1 つだけ持つ。"
+    "ja": "インポート報告ダイアログ: 1 回のインポートの結果を、インポートが着地したときに理由ごとに並べて告げる。何も問わず、OK を 1 つだけ持つ。"
    },
    "xGroup": "screenAreas",
    "xParent": "dialog",
    "checkedBasis": [
     "JDG-3356",
-    "JDG-3363"
+    "JDG-3363",
+    "JDG-4283",
+    "JDG-4519"
    ],
    "xSpecTableRowId": "U-62",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "読込報告ダイアログ",
+     "version": "CR-855",
+     "reason": {
+      "en": "The owner aligned the file operations to 開く・保存・別名で保存・インポート・エクスポート (BGQA12 question 3).",
+      "ja": "持ち主がファイルの操作の語を 開く・保存・別名で保存・インポート・エクスポート にそろえた（BGQA12 の問 3）。"
+     },
+     "basis": [
+      "JDG-4283"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -14162,6 +14215,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -15168,6 +15224,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -15289,6 +15348,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -15306,6 +15368,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -15868,27 +15933,56 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
    "key": "armedShape",
    "label": {
-    "en": "ArmedShape",
-    "ja": "構え"
+    "en": "Armed Shape",
+    "ja": "構えている図形"
    },
    "definition": {
-    "en": "The Armed Shape: what the next drag will create or link, chosen on the palette. It is not a selection.",
-    "ja": "構え: パレットで選んでいて、次に引いたら作られる、または結ばれるもの。選択ではない。"
+    "en": "The Armed Shape: what the next drag will create or link, chosen on the palette. It is not the Selection, which is what is chosen on the schedule.",
+    "ja": "構えている図形: パレットで選んでいて、次に引いたら作られる、または結ばれるもの。日程表で選んだもの（選択）とは別。"
    },
    "xGroup": "otherUiParts",
    "xSpecTableRowId": "U-38",
-   "xNonLiteral": {
-    "en": "The English names the shape that is armed; the Japanese names the state of being armed. A literal translation is long on screen and hides the contrast with Selection.",
-    "ja": "英語は構えている形状というものを指し、日本語は構えているという状態を指す。直訳の「構えた形状」は画面の語として長く、選択との対比が読めない。"
-   },
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "ArmedShape",
+     "version": "CR-855",
+     "reason": {
+      "en": "The owner named it Armed Shape, with a space (BGQA12).",
+      "ja": "持ち主が空白を入れた Armed Shape と名付けた（BGQA12）。"
+     },
+     "basis": [
+      "JDG-4281"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "構え",
+     "version": "CR-855",
+     "reason": {
+      "en": "The owner named the thing the next drag creates; the state word alone did not say it (BGQA12 question 2).",
+      "ja": "次のドラッグで作る物を名で言うよう、持ち主が決めた（BGQA12 の問 2）。"
+     },
+     "basis": [
+      "JDG-4281"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4281",
+    "JDG-4518"
    ]
   },
   {
@@ -15910,6 +16004,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -15999,6 +16096,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -16061,54 +16161,145 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
    "key": "timeAxisLevelOfDetail",
    "label": {
-    "en": "timeAxisLevelOfDetail",
-    "ja": "timeAxisLevelOfDetail"
+    "en": "Time Axis Level of Detail",
+    "ja": "時間軸詳細度"
    },
    "definition": {
-    "en": "Time axis level of detail: how fine the Time Ruler is, from years down to days and weekdays, following the horizontal zoom.",
-    "ja": "時間軸 LOD: タイムルーラーの細かさ。横のズームに従い、年から日と曜日まで変わる。"
+    "en": "Time Axis Level of Detail: how fine the Time Ruler is, from years down to days and weekdays, following the horizontal zoom.",
+    "ja": "時間軸詳細度: タイムルーラーの細かさ。横のズームに従い、年から日と曜日まで変わる。"
    },
    "xGroup": "otherUiParts",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "timeAxisLevelOfDetail",
+     "version": "CR-855",
+     "reason": {
+      "en": "The label was a code identifier; the owner ruled the name and that LOD is not understood.",
+      "ja": "名がコードの識別子のままだった。持ち主が名を決め、LOD は分からないとした。"
+     },
+     "basis": [
+      "JDG-4282"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "timeAxisLevelOfDetail",
+     "version": "CR-855",
+     "reason": {
+      "en": "The label was a code identifier; the owner ruled the name and that LOD is not understood.",
+      "ja": "名がコードの識別子のままだった。持ち主が名を決め、LOD は分からないとした。"
+     },
+     "basis": [
+      "JDG-4282"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4282"
    ]
   },
   {
    "key": "groupLevelOfDetail",
    "label": {
-    "en": "groupLevelOfDetail",
-    "ja": "groupLevelOfDetail"
+    "en": "Group Level of Detail",
+    "ja": "グループ詳細度"
    },
    "definition": {
-    "en": "Group level of detail: deep task groups are not drawn when the vertical size is small.",
-    "ja": "グループ LOD: 縦の大きさが小さいとき、深いタスクグループを描かない。"
+    "en": "Group Level of Detail: deep task groups are not drawn when the vertical size is small.",
+    "ja": "グループ詳細度: 縦の大きさが小さいとき、深いタスクグループを描かない。"
    },
    "xGroup": "otherUiParts",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "groupLevelOfDetail",
+     "version": "CR-855",
+     "reason": {
+      "en": "The label was a code identifier; the owner ruled the name and that LOD is not understood.",
+      "ja": "名がコードの識別子のままだった。持ち主が名を決め、LOD は分からないとした。"
+     },
+     "basis": [
+      "JDG-4282"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "groupLevelOfDetail",
+     "version": "CR-855",
+     "reason": {
+      "en": "The label was a code identifier; the owner ruled the name and that LOD is not understood.",
+      "ja": "名がコードの識別子のままだった。持ち主が名を決め、LOD は分からないとした。"
+     },
+     "basis": [
+      "JDG-4282"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4282"
    ]
   },
   {
    "key": "exportFormats",
    "label": {
-    "en": "exportFormats",
-    "ja": "exportFormats"
+    "en": "Export Formats",
+    "ja": "エクスポートフォーマット"
    },
    "definition": {
-    "en": "The export formats offered in the Save As Dialog.",
-    "ja": "別名保存ダイアログが選ばせる書き出しの形式。"
+    "en": "Export Formats: the formats offered in the Save As Dialog to export to.",
+    "ja": "エクスポートフォーマット: 別名で保存ダイアログで選ぶ、エクスポートの形式。"
    },
    "xGroup": "otherUiParts",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "exportFormats",
+     "version": "CR-855",
+     "reason": {
+      "en": "The label was a code identifier; the owner ruled the name.",
+      "ja": "名がコードの識別子のままだった。持ち主が名を決めた。"
+     },
+     "basis": [
+      "JDG-4283"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "exportFormats",
+     "version": "CR-855",
+     "reason": {
+      "en": "The label was a code identifier; the owner ruled the name.",
+      "ja": "名がコードの識別子のままだった。持ち主が名を決めた。"
+     },
+     "basis": [
+      "JDG-4283"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4283",
+    "JDG-4519"
    ]
   },
   {
@@ -16148,6 +16339,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -16255,6 +16449,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -16271,6 +16468,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -16287,12 +16487,15 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
    "key": "cursorsGroup",
    "label": {
-    "en": "Cursors",
+    "en": "Cursor",
     "ja": "カーソル"
    },
    "definition": {
@@ -16303,25 +16506,70 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "Cursors",
+     "version": "CR-855",
+     "reason": {
+      "en": "Names are singular (JDG-3901); the owner accepted the proposal.",
+      "ja": "名は単数（JDG-3901）。持ち主が案を受けた。"
+     },
+     "basis": [
+      "JDG-4284"
+     ],
+     "xLanguage": "en"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4284"
    ]
   },
   {
    "key": "currentToolGroup",
    "label": {
-    "en": "Current Tool",
-    "ja": "構え"
+    "en": "Armed Shape",
+    "ja": "構えている図形"
    },
    "definition": {
-    "en": "The palette group that shows the tool now armed.",
-    "ja": "いま構えている道具を示す、パレットグループ。"
+    "en": "The palette group that shows the Armed Shape.",
+    "ja": "構えている図形を示す、パレットグループ。"
    },
    "xGroup": "paletteGroupNames",
    "checkedBasis": [
-    "JDG-2250"
+    "JDG-2250",
+    "JDG-4281",
+    "JDG-4518"
    ],
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "Current Tool",
+     "version": "CR-855",
+     "reason": {
+      "en": "The group shows the Armed Shape; the owner aligned its English heading with that name (BGQA12 question 2).",
+      "ja": "組は構えている図形を見せるので、英語の見出しをその名にそろえた（BGQA12 の問 2）。"
+     },
+     "basis": [
+      "JDG-4281"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "構え",
+     "version": "CR-855",
+     "reason": {
+      "en": "The group shows the Armed Shape and its English heading is that name now, so its Japanese heading is that name too (BGQA12 question 2).",
+      "ja": "組は構えている図形を見せ、英語の見出しがその名になったので、日本語の見出しもその名にそろえた（BGQA12 の問 2）。"
+     },
+     "basis": [
+      "JDG-4281"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -16389,22 +16637,38 @@
    "key": "saveAsIcon",
    "label": {
     "en": "Save As…",
-    "ja": "書き出して保存"
+    "ja": "別名で保存"
    },
    "definition": {
     "en": "Choose a format and save",
-    "ja": "書き出す形式を選んで保存する"
+    "ja": "エクスポートフォーマットを選んで保存する"
    },
    "xGroup": "icons",
    "checkedBasis": [
     "JDG-79",
     "JDG-1166",
-    "JDG-2251"
+    "JDG-2251",
+    "JDG-4283",
+    "JDG-4519"
    ],
    "xSpecTableRowId": "IC-2",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "書き出して保存",
+     "version": "CR-855",
+     "reason": {
+      "en": "The owner aligned the file operations to 開く・保存・別名で保存・インポート・エクスポート (BGQA12 question 3).",
+      "ja": "持ち主がファイルの操作の語を 開く・保存・別名で保存・インポート・エクスポート にそろえた（BGQA12 の問 3）。"
+     },
+     "basis": [
+      "JDG-4283"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -16707,20 +16971,36 @@
    "key": "undoIcon",
    "label": {
     "en": "Undo",
-    "ja": "取り消す"
+    "ja": "元に戻す"
    },
    "definition": {
     "en": "Undo the last edit",
-    "ja": "直前の編集を取り消す"
+    "ja": "直前の編集を元に戻す"
    },
    "xGroup": "icons",
    "checkedBasis": [
-    "JDG-1166"
+    "JDG-1166",
+    "JDG-4287",
+    "JDG-4522"
    ],
    "xSpecTableRowId": "IC-5",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "取り消す",
+     "version": "CR-855",
+     "reason": {
+      "en": "The owner ruled one Japanese word for undo: 元に戻す.",
+      "ja": "持ち主が undo の日本語を 元に戻す にそろえた。"
+     },
+     "basis": [
+      "JDG-4287"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -16731,7 +17011,7 @@
    },
    "definition": {
     "en": "Redo the edit that was undone",
-    "ja": "取り消した編集をやり直す"
+    "ja": "元に戻した編集をやり直す"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -17547,6 +17827,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -17564,6 +17847,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -17581,6 +17867,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -17598,6 +17887,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -17702,6 +17994,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -17768,6 +18063,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -17785,6 +18083,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -17931,6 +18232,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -17948,6 +18252,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -17965,6 +18272,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18058,6 +18368,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18075,6 +18388,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18092,26 +18408,45 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
    "key": "currentToolIcon",
    "label": {
-    "en": "Current Tool",
+    "en": "Armed Shape",
     "ja": "構えている図形"
    },
    "definition": {
-    "en": "The selected tool; Esc clears it",
+    "en": "The armed shape; Esc clears it",
     "ja": "いま構えている図形。Esc で解除"
    },
    "xGroup": "icons",
    "checkedBasis": [
-    "JDG-2250"
+    "JDG-2250",
+    "JDG-4281",
+    "JDG-4518"
    ],
    "xSpecTableRowId": "IC-54",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "Current Tool",
+     "version": "CR-855",
+     "reason": {
+      "en": "The entry shows the Armed Shape; the owner aligned its English name with that name (BGQA12 question 2).",
+      "ja": "入口は構えている図形を見せるので、英語の名をその名にそろえた（BGQA12 の問 2）。"
+     },
+     "basis": [
+      "JDG-4281"
+     ],
+     "xLanguage": "en"
+    }
    ]
   },
   {
@@ -18129,6 +18464,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18146,6 +18484,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18362,6 +18703,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18379,6 +18723,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18396,6 +18743,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18413,6 +18763,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18549,6 +18902,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18566,6 +18922,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18583,6 +18942,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -18927,7 +19289,7 @@
    },
    "definition": {
     "en": "Write the Fix Log table to a .tsv file that a spreadsheet opens as it is",
-    "ja": "修正の記録の表を .tsv のファイルに書き出す。表計算ソフトでそのまま開ける"
+    "ja": "修正の記録の表を .tsv のファイルにエクスポートする。表計算ソフトでそのまま開ける"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -19115,6 +19477,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -19132,6 +19497,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -19189,6 +19557,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -19206,6 +19577,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -19223,6 +19597,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -19293,7 +19670,7 @@
    },
    "definition": {
     "en": "Apply the draft to the document; it can be undone",
-    "ja": "下書きを文書へ適用する。取り消せる"
+    "ja": "下書きを文書へ適用する。元に戻せる"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -19320,6 +19697,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -19337,6 +19717,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -19547,7 +19930,7 @@
    "key": "interactionLogIcon",
    "label": {
     "en": "Interaction Log",
-    "ja": "デバッグ用ログ取得の開始/停止"
+    "ja": "操作ログ"
    },
    "definition": {
     "en": "Start or stop recording pointer input and drawing; stopping puts the record on the clipboard",
@@ -19558,23 +19941,57 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "デバッグ用ログ取得の開始/停止",
+     "version": "CR-855",
+     "reason": {
+      "en": "The Japanese name described the action; the owner accepted a short name.",
+      "ja": "日本語の名が働きの説明だった。持ち主が短い名を受けた。"
+     },
+     "basis": [
+      "JDG-4284"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4284"
    ]
   },
   {
    "key": "useOpenedFileIcon",
    "label": {
     "en": "Use Opened File",
-    "ja": "開いたファイルから取る"
+    "ja": "開いたファイルを使う"
    },
    "definition": {
     "en": "Take the duplicated tasks from the file that was opened",
-    "ja": "重複しているタスクを、開いたファイルの値で取り込む"
+    "ja": "重複しているタスクを、開いたファイルの値でインポートする"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-95",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "開いたファイルから取る",
+     "version": "CR-855",
+     "reason": {
+      "en": "The owner ruled the Japanese name.",
+      "ja": "持ち主が日本語の名を決めた。"
+     },
+     "basis": [
+      "JDG-4284"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4284"
    ]
   },
   {
@@ -19585,31 +20002,67 @@
    },
    "definition": {
     "en": "Keep the duplicated tasks as separate things, both of them; the added ones can no longer be written back to their master",
-    "ja": "重複しているタスクを、別のものとして両方とも残す。追加した側は取り込み元へ戻せなくなる"
+    "ja": "重複しているタスクを、別のものとして両方とも残す。追加した側はインポート元へ戻せなくなる"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-96",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
    "key": "cancelImportIcon",
    "label": {
     "en": "Cancel Import",
-    "ja": "取り込みをやめる"
+    "ja": "インポートをやめる"
    },
    "definition": {
     "en": "Stop the import and put the document back exactly as it was",
-    "ja": "取り込みをやめ、取り込み前と同じ状態へ戻す"
+    "ja": "インポートをやめ、インポート前と同じ状態へ戻す"
    },
    "xGroup": "icons",
    "checkedBasis": [
     "JDG-1863",
-    "JDG-2251"
+    "JDG-2251",
+    "JDG-4283",
+    "JDG-4519"
    ],
    "xSpecTableRowId": "IC-97",
+   "xUses": [
+    "screen",
+    "spec"
+   ],
+   "renames": [
+    {
+     "from": "取り込みをやめる",
+     "version": "CR-855",
+     "reason": {
+      "en": "The owner aligned the file operations to 開く・保存・別名で保存・インポート・エクスポート (BGQA12 question 3).",
+      "ja": "持ち主がファイルの操作の語を 開く・保存・別名で保存・インポート・エクスポート にそろえた（BGQA12 の問 3）。"
+     },
+     "basis": [
+      "JDG-4283"
+     ],
+     "xLanguage": "ja"
+    }
+   ]
+  },
+  {
+   "key": "openAnywayIcon",
+   "label": {
+    "en": "Open Anyway",
+    "ja": "続けて開く"
+   },
+   "definition": {
+    "en": "Leave out the broken parts and open the rest",
+    "ja": "壊れた所を捨てて、残りを開く"
+   },
+   "xGroup": "icons",
+   "xSpecTableRowId": "IC-170",
    "xUses": [
     "screen",
     "spec"
@@ -19650,6 +20103,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -19800,6 +20256,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -19869,6 +20328,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -20029,6 +20491,9 @@
    ],
    "xTags": [
     "milestoneShape"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -20978,6 +21443,9 @@
    ],
    "xTags": [
     "predecessorLinkType"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -21000,6 +21468,9 @@
    ],
    "xTags": [
     "linkLag"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -21022,6 +21493,9 @@
    ],
    "xTags": [
     "predecessorUid"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -21041,6 +21515,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22166,6 +22643,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22275,6 +22755,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22292,6 +22775,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22309,6 +22795,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22326,6 +22815,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22343,6 +22835,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22353,13 +22848,16 @@
    },
    "definition": {
     "en": "A manner of notice: When the limit is reached.",
-    "ja": "通知の作法: 資源の上限に達したとき。"
+    "ja": "通知の作法: 上限に達したとき。"
    },
    "xGroup": "notices",
    "xSpecTableRowId": "NT-6",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4284"
    ]
   },
   {
@@ -22369,14 +22867,18 @@
     "ja": "acceptedWithCaution"
    },
    "definition": {
-    "en": "A manner of notice: When a caution accompanies acceptance.",
-    "ja": "通知の作法: 受け付けたうえで注意を伝えるとき。"
+    "en": "A manner of notice: When accepted with a caution.",
+    "ja": "通知の作法: 注意付きで受け付けたとき。"
    },
    "xGroup": "notices",
    "xSpecTableRowId": "NT-5",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4285",
+    "JDG-4520"
    ]
   },
   {
@@ -22394,6 +22896,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22448,18 +22953,50 @@
   {
    "key": "notificationWidth",
    "label": {
-    "en": "notificationWidth",
-    "ja": "notificationWidth"
+    "en": "notificationBoxWidth",
+    "ja": "notificationBoxWidth"
    },
    "definition": {
-    "en": "A manner of notice: How wide the box of a notification is.",
-    "ja": "通知の作法: 通知の箱の幅。"
+    "en": "A manner of notice: Width of notification box.",
+    "ja": "通知の作法: 通知ボックスの幅。"
    },
    "xGroup": "notices",
    "xSpecTableRowId": "NT-9",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4286",
+    "JDG-4521"
+   ],
+   "renames": [
+    {
+     "from": "notificationWidth",
+     "version": "CR-855",
+     "reason": {
+      "en": "The width belongs to the notification box and has no unit, so the name says box and carries no Px (BGQA12 question 5).",
+      "ja": "幅は通知ボックスのもので単位を持たないので、名に Box を入れ Px を付けない（BGQA12 の問 5）。"
+     },
+     "basis": [
+      "JDG-4286",
+      "JDG-4521"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "notificationWidth",
+     "version": "CR-855",
+     "reason": {
+      "en": "The width belongs to the notification box and has no unit, so the name says box and carries no Px (BGQA12 question 5).",
+      "ja": "幅は通知ボックスのもので単位を持たないので、名に Box を入れ Px を付けない（BGQA12 の問 5）。"
+     },
+     "basis": [
+      "JDG-4286",
+      "JDG-4521"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -22469,14 +23006,17 @@
     "ja": "deleteTaskGroupQuestion"
    },
    "definition": {
-    "en": "The question that asks: \"Delete this task group and the tasks on it?\"",
-    "ja": "次を問う問い: 「このタスクグループと、タスクグループに載っているタスクを削除しますか？」"
+    "en": "The question that asks: \"Delete this task group, the task groups below it and the tasks they carry?\"",
+    "ja": "次を問う問い: 「このタスクグループと、その配下のタスクグループと、載っているタスクを削除しますか？」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-1",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22494,6 +23034,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22504,13 +23047,16 @@
    },
    "definition": {
     "en": "The question that asks: \"Delete the selected resources? They will be unassigned from the tasks below.\"",
-    "ja": "次を問う問い: 「選んでいる担当を削除しますか？ 下のタスクの割り当てが外れます」"
+    "ja": "次を問う問い: 「選択中の担当を削除しますか？ 以下のタスクの担当が外れます」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-3",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4284"
    ]
   },
   {
@@ -22528,6 +23074,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22538,13 +23087,17 @@
    },
    "definition": {
     "en": "The question that asks: \"Close the current document? Unsaved edits and the undo history will be lost.\"",
-    "ja": "次を問う問い: 「いまの文書を閉じますか？ 保存していない編集と、元に戻す履歴は失われます」"
+    "ja": "次を問う問い: 「いまの文書を閉じますか？ 保存していない編集と、「元に戻す」の履歴は失われます」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-5",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4287",
+    "JDG-4522"
    ]
   },
   {
@@ -22554,14 +23107,17 @@
     "ja": "hideWatermarkQuestion"
    },
    "definition": {
-    "en": "The question that asks: \"Hide the watermark? This needs the watermark unlock password. The watermark is a record that this was on screen, not access control.\"",
-    "ja": "次を問う問い: 「透かしを非表示にしますか？ 透かし解除パスワードが要ります。透かしはアクセス制御ではなく、画面に出した証跡です」"
+    "en": "The question that asks: \"Hide the watermark? This needs the watermark unlock password. The watermark is evidence of what was shown on screen.\"",
+    "ja": "次を問う問い: 「透かしを非表示にしますか？ 透かし解除パスワードが要ります。透かしは画面に表示した証跡です」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-9",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4288"
    ]
   },
   {
@@ -22579,6 +23135,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22588,14 +23147,17 @@
     "ja": "resetGrsQuestion"
    },
    "definition": {
-    "en": "The question that asks: \"Reset GRS? What GRS keeps in this browser (such as the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too.\"",
-    "ja": "次を問う問い: 「GRS をリセットしますか？ GRS がこのブラウザーに覚えた値（画面の言語など）を消して、ページを読み直します。保存していない編集があれば、それも失われます」"
+    "en": "The question that asks: \"Reset GRS? What GRS keeps in this browser (such as the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too.\n* If resetting does not fix the problem, try the following.\nCtrl+F5: Reload\nF12 (developer tools) → Application (Storage in Firefox) → clear GRS's local storage\"",
+    "ja": "次を問う問い: 「GRS をリセットしますか？ GRS がこのブラウザーに覚えた値（画面の言語など）を消して、ページを読み直します。保存していない編集があれば、それも失われます\n※ リセットしても不具合が直らない場合、以下をお試しください。\nCtrl+F5: 再読み込み\nF12（開発者ツール）→ Application（Firefox では「ストレージ」）→ GRS のローカルストレージをクリア」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-11",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22613,6 +23175,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22623,13 +23188,17 @@
    },
    "definition": {
     "en": "The question that asks: \"Run the Time Shift and move every schedule date-time at once? What will be rewritten is shown below. One Undo brings it back.\"",
-    "ja": "次を問う問い: 「タイムシフトを実行して、日程の日時を一斉にずらしますか？ 書き換える内容は下に示します。取り消し 1 回で戻せます」"
+    "ja": "次を問う問い: 「タイムシフトを実行して、日程の日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-14",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4287",
+    "JDG-4522"
    ]
   },
   {
@@ -22639,14 +23208,18 @@
     "ja": "wholeScheduleShiftQuestion"
    },
    "definition": {
-    "en": "The question that asks: \"Shift the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back.\"",
-    "ja": "次を問う問い: 「全体日程シフトを実行して、日程全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。取り消し 1 回で戻せます」"
+    "en": "The question that asks: \"Run the Whole Schedule Shift and move the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back.\"",
+    "ja": "次を問う問い: 「全体日程シフトを実行して、日程全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-15",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4287",
+    "JDG-4522"
    ]
   },
   {
@@ -22664,6 +23237,9 @@
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4280"
    ]
   },
   {
@@ -22673,14 +23249,17 @@
     "ja": "aiOpenFileQuestion"
    },
    "definition": {
-    "en": "The question that asks: \"The AI asks you to open a file. Open the file window?\"",
-    "ja": "次を問う問い: 「AI がファイルを開くよう求めています。ファイルを選ぶ窓を開きますか？」"
+    "en": "The question that asks: \"The AI asks you to open a file. Open the file dialog?\"",
+    "ja": "次を問う問い: 「AI がファイルを開くよう求めています。ファイルを選ぶダイアログを開きますか？」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-17",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4284"
    ]
   },
   {
@@ -22691,13 +23270,17 @@
    },
    "definition": {
     "en": "The question that asks: \"Continue? This can't be undone.\"",
-    "ja": "次を問う問い: 「この操作を続けますか？ 取り消しで戻せない変更が起きます」"
+    "ja": "次を問う問い: 「この操作を続けますか？ 元に戻せない変更が起きます」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-8",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4287",
+    "JDG-4522"
    ]
   },
   {
@@ -24245,7 +24828,7 @@
    },
    "definition": {
     "en": "Where a file operation stands: reading, asking, importing or writing.",
-    "ja": "ファイルの操作がどこまで進んだか。読む・問う・取り込む・書く。"
+    "ja": "ファイルの操作がどこまで進んだか。読む・問う・インポートする・書く。"
    },
    "xGroup": "stateMachines",
    "xUses": [
@@ -24333,7 +24916,7 @@
    },
    "definition": {
     "en": "The document read is being imported.",
-    "ja": "読んだ文書を取り込んでいる。"
+    "ja": "読んだ文書をインポートしている。"
    },
    "xGroup": "stateMachines",
    "xParent": "fileOperationStateMachine",
@@ -25596,10 +26179,13 @@
    },
    "definition": {
     "en": "Where a milestone name starts, as a ratio to the width of the diamond.",
-    "ja": "マイルストーン名の書き出しの位置の、菱形の幅に対する比。"
+    "ja": "マイルストーン名の書き始めの位置の、菱形の幅に対する比。"
    },
    "xGroup": "labels",
    "xSpecTableRowId": "K-133",
+   "checkedBasis": [
+    "JDG-4524"
+   ],
    "xUses": [
     "spec",
     "src"
@@ -26043,8 +26629,8 @@
     "ja": "groupLevelOfDetailBase"
    },
    "definition": {
-    "en": "The first term of the group level of detail.",
-    "ja": "グループ LOD の初項。"
+    "en": "The first term of the Group Level of Detail.",
+    "ja": "グループ詳細度の初項。"
    },
    "xGroup": "levelOfDetail",
    "xSpecTableRowId": "K-56",
@@ -26060,8 +26646,8 @@
     "ja": "groupLevelOfDetailRatio"
    },
    "definition": {
-    "en": "The common ratio of the group level of detail.",
-    "ja": "グループ LOD の公比。"
+    "en": "The common ratio of the Group Level of Detail.",
+    "ja": "グループ詳細度の公比。"
    },
    "xGroup": "levelOfDetail",
    "xSpecTableRowId": "K-57",
@@ -26283,7 +26869,7 @@
    },
    "definition": {
     "en": "The size of the SVG and PNG pictures that are exported.",
-    "ja": "書き出す SVG と PNG の絵の大きさ。"
+    "ja": "エクスポートする SVG と PNG の絵の大きさ。"
    },
    "xGroup": "exportAndLimits",
    "xSpecTableRowId": "K-87",
@@ -26300,7 +26886,7 @@
    },
    "definition": {
     "en": "The largest height of an exported picture.",
-    "ja": "書き出す絵の高さの上限。"
+    "ja": "エクスポートする絵の高さの上限。"
    },
    "xGroup": "exportAndLimits",
    "xSpecTableRowId": "K-119",
@@ -26317,7 +26903,7 @@
    },
    "definition": {
     "en": "The largest file that can be imported.",
-    "ja": "取り込めるファイルの大きさの上限。"
+    "ja": "インポートできるファイルの大きさの上限。"
    },
    "xGroup": "exportAndLimits",
    "xSpecTableRowId": "K-97",
@@ -26334,7 +26920,7 @@
    },
    "definition": {
     "en": "The largest number of tasks that can be imported.",
-    "ja": "取り込めるタスクの数の上限。"
+    "ja": "インポートできるタスクの数の上限。"
    },
    "xGroup": "exportAndLimits",
    "xSpecTableRowId": "K-98",
@@ -26351,7 +26937,7 @@
    },
    "definition": {
     "en": "The deepest nesting of parent tasks that can be imported.",
-    "ja": "取り込める親タスクの入れ子の深さの上限。"
+    "ja": "インポートできる親タスクの入れ子の深さの上限。"
    },
    "xGroup": "exportAndLimits",
    "xSpecTableRowId": "K-99",
@@ -27118,7 +27704,7 @@
    },
    "definition": {
     "en": "The exported value.",
-    "ja": "書き出した値。"
+    "ja": "エクスポートした値。"
    },
    "xGroup": "valueTypes",
    "xOwner": "ExportOutcome",
@@ -27142,7 +27728,7 @@
    },
    "definition": {
     "en": "The answer to an export: the exported value, or a refusal.",
-    "ja": "書き出しへの答え。書き出した値か、断りの値。"
+    "ja": "エクスポートへの答え。エクスポートした値か、断りの値。"
    },
    "renames": [
     {
@@ -27337,7 +27923,7 @@
    },
    "definition": {
     "en": "The answer to an import: landed, with the stamp; pendingQuestion, when GRS gave the person a question and wrote nothing yet; or refused.",
-    "ja": "取り込みへの答え。着地したなら刻印を、人に問いを出してまだ何も書いていないなら問うたことを、そうでなければ断りの値を持つ。"
+    "ja": "インポートへの答え。着地したなら刻印を、人に問いを出してまだ何も書いていないなら問うたことを、そうでなければ断りの値を持つ。"
    },
    "renames": [
     {
@@ -28701,7 +29287,7 @@
    },
    "definition": {
     "en": "Why the call, a command or an imported document was refused: one of the refusal reasons below.",
-    "ja": "呼び出し、命令、または取り込んだ文書が断られた理由。下の断りの理由のどれか。"
+    "ja": "呼び出し、命令、またはインポートした文書が断られた理由。下の断りの理由のどれか。"
    },
    "xGroup": "refusals",
    "xOwner": "AgentApi",
@@ -28994,7 +29580,7 @@
    },
    "definition": {
     "en": "The picture is taller than the height that can be exported.",
-    "ja": "絵が、書き出せる高さより高い。"
+    "ja": "絵が、エクスポートできる高さより高い。"
    },
    "renames": [
     {
@@ -29171,7 +29757,7 @@
    },
    "definition": {
     "en": "The import was not applied: the person canceled it, an open was in progress, or the document did not pass validation.",
-    "ja": "取り込みを当てなかった。人が取りやめたか、開く操作の途中だったか、文書が検査を通らなかった。"
+    "ja": "インポートを当てなかった。人が取りやめたか、開く操作の途中だったか、文書が検査を通らなかった。"
    },
    "renames": [
     {
@@ -29286,7 +29872,7 @@
    },
    "definition": {
     "en": "The imported document did not pass the import checks. documentFaults lists each fault.",
-    "ja": "取り込んだ文書が取り込みの検査を通らなかった。documentFaults が誤りを 1 つずつ並べる。"
+    "ja": "インポートした文書がインポートの検査を通らなかった。documentFaults が誤りを 1 つずつ並べる。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -30032,7 +30618,7 @@
    },
    "definition": {
     "en": "The file to import is larger than 32 MB.",
-    "ja": "取り込むファイルが 32 MB より大きい。"
+    "ja": "インポートするファイルが 32 MB より大きい。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -30057,7 +30643,7 @@
    },
    "definition": {
     "en": "The document to import has more than 20000 tasks.",
-    "ja": "取り込む文書のタスクが 20000 より多い。"
+    "ja": "インポートする文書のタスクが 20000 より多い。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -30082,7 +30668,7 @@
    },
    "definition": {
     "en": "The tasks to import are nested (by parentTaskUid) deeper than 64 levels.",
-    "ja": "取り込むタスクの入れ子（parentTaskUid による）が 64 段より深い。"
+    "ja": "インポートするタスクの入れ子（parentTaskUid による）が 64 段より深い。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -30660,7 +31246,7 @@
    },
    "definition": {
     "en": "One fault for each problem found in the imported document, with its place and message.",
-    "ja": "取り込んだ文書で見つかった問題ごとの誤り。所と説明を持つ。"
+    "ja": "インポートした文書で見つかった問題ごとの誤り。所と説明を持つ。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -30756,7 +31342,7 @@
    },
    "definition": {
     "en": "The file name, relative to the save folder the person chose in the relay, under which an export is saved.",
-    "ja": "書き出しを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名。"
+    "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名。"
    },
    "xGroup": "refusals",
    "xSince": "2026-11-01T00:00:00Z",
@@ -30900,7 +31486,7 @@
    },
    "definition": {
     "en": "Why an import did not land.",
-    "ja": "取り込みが着地しなかった理由。"
+    "ja": "インポートが着地しなかった理由。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -30986,7 +31572,7 @@
    },
    "definition": {
     "en": "The person canceled the import.",
-    "ja": "人が取り込みを取りやめた。"
+    "ja": "人がインポートを取りやめた。"
    },
    "renames": [
     {
@@ -31883,7 +32469,7 @@
    },
    "definition": {
     "en": "Imports a document into the open one. When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome; the person's choice is then written as their own edit, so watchChanges reports it.",
-    "ja": "開いている文書へ文書を取り込む。人が取り込み方（置き換える、足す、前回予定として重ねる）を選ぶ必要があるときは、問うたという答えをすぐに返す。人の選んだ結果は人自身の編集として書かれるので、watchChanges が知らせる。"
+    "ja": "開いている文書へ文書をインポートする。人がインポート方（置き換える、足す、前回予定として重ねる）を選ぶ必要があるときは、問うたという答えをすぐに返す。人の選んだ結果は人自身の編集として書かれるので、watchChanges が知らせる。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -31907,7 +32493,7 @@
    },
    "definition": {
     "en": "The document to import: the document itself, { document }, or { text } holding GRS JSON",
-    "ja": "取り込む文書。文書そのもの、{ document }、または GRS JSON を持つ { text }。"
+    "ja": "インポートする文書。文書そのもの、{ document }、または GRS JSON を持つ { text }。"
    },
    "xGroup": "members",
    "xParent": "importDocument",
@@ -31955,7 +32541,7 @@
    },
    "definition": {
     "en": "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table. Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made.",
-    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つの束として当てる。束は取り消しの 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLog）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存は書き出しの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。"
+    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つの束として当てる。束は取り消しの 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLog）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。"
    },
    "renames": [
     {
@@ -32122,7 +32708,7 @@
    },
    "definition": {
     "en": "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses that span. Pass fileName (ending in .svg) to have the relay save it in the person's save folder instead.",
-    "ja": "書き出す絵を SVG の文字列で返す。文書が全体表示の期間を固定していれば、絵はその期間を使う。fileName（.svg で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "ja": "エクスポートする絵を SVG の文字列で返す。文書が全体表示の期間を固定していれば、絵はその期間を使う。fileName（.svg で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -32145,7 +32731,7 @@
    },
    "definition": {
     "en": "Returns the exported picture as a PNG image; a failure is a value too. Pass fileName (ending in .png) to have the relay save it in the person's save folder instead.",
-    "ja": "書き出す絵を PNG の画像で返す。失敗も値で返す。fileName（.png で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
+    "ja": "エクスポートする絵を PNG の画像で返す。失敗も値で返す。fileName（.png で終わる）を渡すと、代わりに取次が人の保存先のフォルダに保存する。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -37198,7 +37784,7 @@
    },
    "definition": {
     "en": "The reason a notice is shown: a reason row, or an invariant row of the import checks.",
-    "ja": "通知を出す理由。理由の行か、取り込みの検査の不変条件の行。"
+    "ja": "通知を出す理由。理由の行か、インポートの検査の不変条件の行。"
    },
    "xGroup": "usecaseComponents",
    "xParent": "advanceScreenSession",
@@ -37508,7 +38094,7 @@
    },
    "definition": {
     "en": "A call that replaces the whole held document: undo, redo, import or start-up.",
-    "ja": "持っている文書をまるごと置き換える呼び出し。取り消し、やり直し、取り込み、起動。"
+    "ja": "持っている文書をまるごと置き換える呼び出し。取り消し、やり直し、インポート、起動。"
    },
    "xGroup": "usecaseComponents",
    "xParent": "applyDocumentChangeType",
@@ -37576,7 +38162,7 @@
    },
    "definition": {
     "en": "Replaces the whole held document, as undo, redo or import do.",
-    "ja": "取り消し・やり直し・取り込みと同じく、持っている文書をまるごと置き換える。"
+    "ja": "取り消し・やり直し・インポートと同じく、持っている文書をまるごと置き換える。"
    },
    "xGroup": "usecaseComponents",
    "xParent": "applyDocumentChangeType",
@@ -37734,7 +38320,7 @@
    },
    "definition": {
     "en": "Takes in a document and merges it. (src/use-case/import-document)",
-    "ja": "文書を取り込み、合流させる。（src/use-case/import-document）"
+    "ja": "文書をインポートし、合流させる。（src/use-case/import-document）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [
@@ -37753,7 +38339,7 @@
    },
    "definition": {
     "en": "A request to import: the current and the incoming document, the format, the choice, and which checks passed.",
-    "ja": "取り込みの依頼。今の文書と入ってくる文書、形式、選んだ取り込み方、通った検査。"
+    "ja": "インポートの依頼。今の文書と入ってくる文書、形式、選んだインポート方、通った検査。"
    },
    "xGroup": "usecaseComponents",
    "xParent": "importDocumentType",
@@ -37770,7 +38356,7 @@
    },
    "definition": {
     "en": "Imports a document as the request says and returns the outcome.",
-    "ja": "依頼のとおりに文書を取り込み、結果を返す。"
+    "ja": "依頼のとおりに文書をインポートし、結果を返す。"
    },
    "xGroup": "usecaseComponents",
    "xParent": "importDocumentType",
@@ -37862,7 +38448,7 @@
    },
    "definition": {
     "en": "Checks untrusted input. Shared by every intake path. (src/use-case/validate-imported-document)",
-    "ja": "信用できない入力を検査する。どの取り込みの道も共に使う。（src/use-case/validate-imported-document）"
+    "ja": "信用できない入力を検査する。どのインポートの道も共に使う。（src/use-case/validate-imported-document）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [
@@ -38138,7 +38724,7 @@
    },
    "definition": {
     "en": "Builds the SVG picture that is exported.",
-    "ja": "書き出す SVG の絵を作る。"
+    "ja": "エクスポートする SVG の絵を作る。"
    },
    "xGroup": "adapterComponents",
    "xParent": "imageExporter",
@@ -38332,7 +38918,7 @@
    },
    "definition": {
     "en": "Which part of the screen something is: the part name and, where it applies, its icon, export format, task group, resource or panel.",
-    "ja": "あるものが画面のどの部分か。部分の名と、当てはまるときはアイコン、書き出しの形式、タスクグループ、担当、パネル。"
+    "ja": "あるものが画面のどの部分か。部分の名と、当てはまるときはアイコン、エクスポートフォーマット、タスクグループ、担当、パネル。"
    },
    "xGroup": "adapterComponents",
    "xParent": "screenRenderer",

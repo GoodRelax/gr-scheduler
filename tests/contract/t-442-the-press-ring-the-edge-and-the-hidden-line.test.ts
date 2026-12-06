@@ -89,7 +89,7 @@ describe('T-442 a selection moved past the last task group', () => {
     const rowPitch = midY(boxOfBar(drawnTask(one.loop, FRESH_ARROW_UID).plan, 'Task 10')) -
       midY(boxOfBar(drawnTask(one.loop, lower).plan, 'the lower Task'))
     expect(rowPitch, 'premise: the task groups are stacked downwards').toBeGreaterThan(0)
-    const shift = { ...NO_MODIFIERS, shift: true }
+    const shift = { ...NO_MODIFIERS, isShiftPressed: true }
     one.send(pointer('down', from.x, from.y, shift))
     one.send(pointer('move', from.x, from.y + rowPitch * 3, shift))
     one.send(pointer('up', from.x, from.y + rowPitch * 3, shift))

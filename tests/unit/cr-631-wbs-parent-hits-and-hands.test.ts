@@ -77,7 +77,7 @@ describe('CR-631 -- the rows of table T-351 these cases are driven by', () => {
     expect(flat(rowText('T-023a', 'PTD-5'))).toContain('親タスクを構えている（AR-7）')
     expect(flat(rowText('T-023c', 'SL-1'))).toContain('`GRS` は、矢印のうち実線の矢印（明記の親タスク）だけを選択の対象とすること（破線の矢印は 表 T-318 で導いた親タスク）。')
     expect(flat(rowText('T-023c', 'SL-4'))).toContain('親タスクと子タスクを選ぶとき（実線の矢印のクリックと、表 T-023b の `AR-7` を構えているときのバーのクリック）に限り、`GRS` は、動かさない `Ctrl` ＋クリックでも `Shift` と同じく選択を 1 つずつ増減すること。')
-    expect(cellOf('T-109', 'IC-142', '構え')).toContain('AR-7')
+    expect(cellOf('T-109', 'IC-142', '構えている図形')).toContain('AR-7')
   })
 })
 
@@ -150,14 +150,14 @@ describe('PTL-10 / PTL-12 / FR-135 -- the arrow as a thing to press', () => {
 
   it('PTL-10 / SL-4: Shift adds a second arrow to the picked one', () => {
     const scene = sceneOf({ ...DRAWN, selectedLinkChildUids: [F] }, pick(link(F)))
-    const done = gesture(scene, midOfArrow(scene, P), midOfArrow(scene, P), { shift: true })
+    const done = gesture(scene, midOfArrow(scene, P), midOfArrow(scene, P), { isShiftPressed: true })
     expect(kindsOf(done.selection)).toEqual([`parentTaskLink ${F}`, `parentTaskLink ${P}`].sort())
   })
 
   it('SL-4: an unmoved Ctrl click on a solid arrow adds it as Shift does, and does not pan', () => {
     const scene = sceneOf({ ...DRAWN, selectedLinkChildUids: [F] }, pick(link(F)))
     const at = midOfArrow(scene, P)
-    const done = gesture(scene, at, at, { ctrl: true })
+    const done = gesture(scene, at, at, { isCtrlPressed: true })
     expect(isParentPickingCtrlClick(done.press, at, scene.context)).toBe(true)
     expect(kindsOf(done.selection)).toEqual([`parentTaskLink ${F}`, `parentTaskLink ${P}`].sort())
     expect(writeGroupsOf(done.out), 'no PTD-1 pan writes').toEqual([])
@@ -281,7 +281,7 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
   it('PTL-3 / SL-4: armed, an unmoved Ctrl click on a bar adds it as Shift does', () => {
     const scene = sceneOf(DRAWN, pick(task(F)), true)
     const at = centerOf(barOf(scene, C))
-    const done = gesture(scene, at, at, { ctrl: true })
+    const done = gesture(scene, at, at, { isCtrlPressed: true })
     expect(isParentPickingCtrlClick(done.press, at, scene.context)).toBe(true)
     expect(kindsOf(done.selection)).toEqual([`task ${C}`, `task ${F}`].sort())
   })

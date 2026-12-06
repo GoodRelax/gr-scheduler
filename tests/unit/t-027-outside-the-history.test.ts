@@ -156,7 +156,7 @@ function bench(): Bench {
           newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: held.document.documentStamp,
           commands,
-          moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
+          moment: { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false },
           historyLimits: ROOMY_LIMITS,
           settingsLimits: SETTINGS_LIMITS,
           editedBy: WRITER,
@@ -172,7 +172,7 @@ function bench(): Bench {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
           newTaskGroupId: 'fresh-task-group',
           expectedStamp: held.document.documentStamp,
-          moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
+          moment: { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false },
           call: { row: 'RD-1' },
         },
         holder,
@@ -492,7 +492,7 @@ describe('表 T-027 UN-13 -- a 見せ方 column the table does NOT exclude IS re
 describe('表 T-027 UN-9 / UN-10 / UN-11 -- outside the document, not merely outside the history', () => {
   it('表 T-108 holds no command for the selection, the display language or the 構え', () => {
     const duties = specTable('T-108').rows.map((row) => row.by['何を担うか'] ?? '')
-    for (const word of ['選択', '表示言語', '構え']) {
+    for (const word of ['選択', '表示言語', '構えている図形']) {
       expect(duties.filter((duty) => duty.includes(word)), word).toHaveLength(0)
     }
     const owners = specTable('T-108').rows.flatMap((row) => bareAll(row.by['正'] ?? ''))

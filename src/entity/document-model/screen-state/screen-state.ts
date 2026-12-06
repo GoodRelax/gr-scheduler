@@ -53,11 +53,11 @@ export interface EscapeContext extends WindowStanding {
   readonly isNoticeStanding?: boolean
   readonly isTextEntryUnsettled: boolean
   readonly isSurfaceOpen: boolean
-  readonly dragInProgress: boolean
+  readonly isDragInProgress: boolean
   readonly isFocusInPropertiesPanel?: boolean
   readonly isArmed: boolean
   readonly isSelectionStanding?: boolean
-  readonly dualCursorMode: boolean
+  readonly isDualCursorMode: boolean
   readonly isConfirmationStanding?: boolean
   readonly isPropertiesPanelOpen?: boolean
   readonly isTooltipStanding?: boolean
@@ -111,14 +111,14 @@ export function escapeTarget(context: EscapeContext): EscapeTarget | null {
   if (context.isTextEntryUnsettled) return 'textEntry'
   if (context.isConfirmationStanding === true) return 'confirmation'
   if (context.isSurfaceOpen) return 'surface'
-  if (context.dragInProgress) return 'gesture'
+  if (context.isDragInProgress) return 'gesture'
   // Why: a focused panel field is nearer to the person than any window, so its rung answers the Esc first (IN-4).
   const window = context.isFocusInPropertiesPanel === true ? null : windowClosedByEscape(context)
   if (window !== null) return window
   if (context.isPropertiesPanelOpen === true) return 'propertiesPanel'
   if (context.isArmed) return 'armed'
   if (context.isSelectionStanding === true) return 'selection'
-  if (context.dualCursorMode) return 'dualCursorMode'
+  if (context.isDualCursorMode) return 'dualCursorMode'
   if (context.isTooltipStanding === true) return 'tooltip'
   // Why: full screen is the outermost state; leaving it while something nearer stands would cancel the wrong thing (IN-4).
   if (context.isFullScreen === true) return 'fullScreen'

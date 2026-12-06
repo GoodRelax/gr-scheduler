@@ -169,7 +169,7 @@
      "Esc"
     ],
     "rung": {
-     "ja": "構え"
+     "ja": "構えている図形"
     },
     "states": [
      {
@@ -790,6 +790,7 @@
        "IC-95",
        "IC-96",
        "IC-97",
+       "IC-170",
        "OP-3",
        "FR-022"
       ],
@@ -2675,7 +2676,7 @@
        "FR-155"
       ],
       "note": {
-       "ja": "`Ctrl` ＋ `S`、書き出しの形式を選んだ、遅延診断の修正案の `IC-157` ・ `IC-158` を押した"
+       "ja": "`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-157` ・ `IC-158` を押した"
       }
      },
      "carries": [
@@ -2688,7 +2689,7 @@
         "SX-3"
        ],
        "note": {
-        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだ書き出しの形式か、直す前の保存 —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）"
+        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存 —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）"
        }
       },
       {
@@ -2746,10 +2747,11 @@
        "IC-95",
        "IC-96",
        "IC-97",
-       "FR-022"
+       "FR-022",
+       "FR-382"
       ],
       "note": {
-       "ja": "`U-61` の 3 つの入口"
+       "ja": "`U-61` の 3 つの入口。壊れた所の問い（`FR-382`）では `IC-97` だけが出る"
       }
      },
      "carries": [
@@ -2825,7 +2827,7 @@
       {
        "name": "owedAction",
        "note": {
-        "ja": "「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶ窓を開くこと"
+        "ja": "「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶダイアログを開くこと"
        }
       }
      ]
@@ -2980,6 +2982,53 @@
      ]
     },
     {
+     "key": "brokenSpotsAsked",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "FR-382",
+       "U-61"
+      ],
+      "note": {
+       "ja": "`readDocumentFile` が、版が同じ文書に壊れた所（表 T-660 の `IMPS-2012`）を見つけた。開き方を問う前に問う"
+      }
+     },
+     "carries": [
+      {
+       "name": "unreadColumns",
+       "rows": [
+        "FR-382"
+       ],
+       "note": {
+        "ja": "捨てる知らない列の名"
+       }
+      },
+      {
+       "name": "leftOutTaskNames",
+       "rows": [
+        "FR-382"
+       ],
+       "note": {
+        "ja": "続けたときに捨てる `Task` の名前（子孫タスクを含む）。副作用の実行が詰める"
+       }
+      }
+     ]
+    },
+    {
+     "key": "brokenSpotsAccepted",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "IC-170",
+       "FR-382"
+      ],
+      "note": {
+       "ja": "`U-61` の「続けて開く」"
+      }
+     },
+     "carries": []
+    },
+    {
      "key": "documentOpenLanded",
      "source": {
       "kind": "effectResult",
@@ -2991,7 +3040,7 @@
        "OP-14"
       ],
       "note": {
-       "ja": "取り込みが着地した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る"
+       "ja": "インポートが着地した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る"
       }
      },
      "carries": [
@@ -3008,7 +3057,7 @@
         "MG-11"
        ],
        "note": {
-        "ja": "合流で、前回の取り込みでは届いていて今回届かなかった `Task` の名前。合流でなければ空"
+        "ja": "合流で、前回のインポートでは届いていて今回届かなかった `Task` の名前。合流でなければ空"
        }
       },
       {
@@ -3018,7 +3067,7 @@
         "U-62"
        ],
        "note": {
-        "ja": "読込の中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）の組の列。相乗りする理由は同じ理由に数える。着地しなかった読込の件数は運ばない"
+        "ja": "インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）の組の列。相乗りする理由は同じ理由に数える。着地しなかったインポートの件数は運ばない"
        }
       },
       {
@@ -3114,7 +3163,7 @@
        "SX-2"
       ],
       "note": {
-       "ja": "`GRS JSON` 以外の形式の書き出しが終わった（表 T-340 の `SX-2`）、または保存・書き出しが書けなかった（告げるのは副作用の中身）"
+       "ja": "`GRS JSON` 以外の形式のエクスポートが終わった（表 T-340 の `SX-2`）、または保存・エクスポートが書けなかった（告げるのは副作用の中身）"
       }
      },
      "carries": []
@@ -8541,6 +8590,8 @@
     "awaitingDiscardAnswer",
     "importingDocument",
     "awaitingMergeMapping",
+    "awaitingBrokenSpotsAnswer",
+    "leavingOutBrokenSpots",
     "writingDocumentFile"
    ],
    "xStates": {
@@ -8639,6 +8690,53 @@
       "FR-022",
       "U-61",
       "FR-073"
+     ]
+    },
+    "awaitingBrokenSpotsAnswer": {
+     "carries": [
+      {
+       "name": "openRoute",
+       "rows": [
+        "OP-2",
+        "OP-13"
+       ],
+       "note": {
+        "ja": "続けたときに戻る `readingDocumentFile` の開く道"
+       }
+      },
+      {
+       "name": "unreadColumns",
+       "rows": [
+        "FR-382"
+       ]
+      },
+      {
+       "name": "leftOutTaskNames",
+       "rows": [
+        "FR-382"
+       ]
+      }
+     ],
+     "evidence": [
+      "FR-382",
+      "U-61"
+     ]
+    },
+    "leavingOutBrokenSpots": {
+     "carries": [
+      {
+       "name": "openRoute",
+       "rows": [
+        "OP-2",
+        "OP-13"
+       ],
+       "note": {
+        "ja": "読んだときの開く道。開く手順の残りの分かれ道に使う"
+       }
+      }
+     ],
+     "evidence": [
+      "FR-382"
      ]
     },
     "writingDocumentFile": {
@@ -9179,6 +9277,190 @@
      "xNote": {
       "ja": "運んだ `fixBundle` は捨てる —— 書けなかったときは直さない（`FR-155`）"
      }
+    },
+    {
+     "source": "readingDocumentFile",
+     "target": "awaitingBrokenSpotsAnswer",
+     "trigger": "brokenSpotsAsked",
+     "effect": "raiseFlowSurface",
+     "xEffectArgument": "U-61",
+     "xEvidence": [
+      "FR-382"
+     ]
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "target": "leavingOutBrokenSpots",
+     "trigger": "brokenSpotsAccepted",
+     "effect": "importIncomingDocument",
+     "xEvidence": [
+      "FR-382",
+      "IC-170"
+     ],
+     "xNote": {
+      "ja": "答えは「壊れた所を捨てる」。副作用の実行が壊れた所を捨て、開く手順の残りを進める（ファイルは読み直さない —— `readingDocumentFile` へ戻すと入場の `readDocumentFile` が読み直す）"
+     }
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "target": "idle",
+     "trigger": "mergeMappingAnswered",
+     "effect": "discardIncomingDocument",
+     "xEvidence": [
+      "MM-4",
+      "FR-382"
+     ],
+     "xNote": {
+      "ja": "この状態で出る合流の入口は `IC-97` だけなので、どの答えもインポートをやめる"
+     }
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "target": "idle",
+     "trigger": "flowSurfaceClosed",
+     "guard": [
+      {
+       "name": "isDifferenceReviewSurface"
+      }
+     ],
+     "effect": "discardIncomingDocument",
+     "xEvidence": [
+      "IC-52",
+      "IN-4",
+      "FR-382"
+     ]
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "target": "awaitingBrokenSpotsAnswer",
+     "trigger": "documentOpenAsked",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8"
+     ]
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "target": "awaitingBrokenSpotsAnswer",
+     "trigger": "documentFileWriteAsked",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8"
+     ]
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "target": "leavingOutBrokenSpots",
+     "trigger": "documentOpenAsked",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8",
+      "FR-382"
+     ]
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "target": "leavingOutBrokenSpots",
+     "trigger": "documentFileWriteAsked",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "OP-8",
+      "FR-382"
+     ]
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "target": "awaitingDiscardAnswer",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "unsavedEditsStateMachine.editsUnsaved"
+      }
+     ],
+     "xEvidence": [
+      "OP-13",
+      "OP-19",
+      "OP-4",
+      "FR-382"
+     ]
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "target": "importingDocument",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "unsavedEditsStateMachine.nothingUnsaved"
+      }
+     ],
+     "xEvidence": [
+      "OP-13",
+      "OP-19",
+      "QN-5",
+      "RD-4",
+      "FR-382"
+     ],
+     "xNote": {
+      "ja": "保存していない編集が無いので問わずに置き換える（表 T-234 の `QN-5` の問うか）"
+     }
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "target": "importingDocument",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isBaselineRoute"
+      }
+     ],
+     "xEvidence": [
+      "OP-15",
+      "OP-9",
+      "RD-3",
+      "FR-382"
+     ]
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "target": "awaitingOpenChoice",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser",
+       "not": true
+      },
+      {
+       "name": "isBaselineRoute",
+       "not": true
+      }
+     ],
+     "effect": "raiseFlowSurface",
+     "xEffectArgument": "U-56",
+     "xEvidence": [
+      "OP-3",
+      "OP-5",
+      "FR-382"
+     ]
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "target": "idle",
+     "trigger": "documentOpenFailed",
+     "xEvidence": [
+      "OP-5",
+      "OP-13",
+      "FR-382"
+     ]
     }
    ],
    "unhandled": [
@@ -9526,6 +9808,186 @@
      "source": "awaitingMergeMapping",
      "trigger": "documentFileWriteEnded",
      "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "agentDocumentHanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "documentFileRead",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "documentOpenFailed",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "openChoiceAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "confirmationAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "mergeMappingAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "documentOpenLanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "documentFileSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "diagnosticFixBackupSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "documentFileWriteEnded",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingBrokenSpotsAnswer",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "idle",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "idle",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "readingDocumentFile",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingOpenChoice",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingOpenChoice",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingDiscardAnswer",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingDiscardAnswer",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "importingDocument",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "importingDocument",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingMergeMapping",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "awaitingMergeMapping",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "writingDocumentFile",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "writingDocumentFile",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "agentDocumentHanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "brokenSpotsAccepted",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "brokenSpotsAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "confirmationAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "diagnosticFixBackupSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "documentFileSaved",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "documentFileWriteEnded",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "documentOpenLanded",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "flowSurfaceClosed",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "mergeMappingAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "mergeMappingAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "leavingOutBrokenSpots",
+     "trigger": "openChoiceAnswered",
+     "handling": "ignore"
     }
    ]
   },
@@ -9563,7 +10025,7 @@
       {
        "name": "owedAction",
        "note": {
-        "ja": "「続ける」で行う書き込みの束か、新しく始めることか、GRS リセット（`FR-153`）か、ファイルを選ぶ窓を開くこと（`QN-17`）。ファイル操作の問いでは無い"
+        "ja": "「続ける」で行う書き込みの束か、新しく始めることか、GRS リセット（`FR-153`）か、ファイルを選ぶダイアログを開くこと（`QN-17`）。ファイル操作の問いでは無い"
        }
       }
      ],

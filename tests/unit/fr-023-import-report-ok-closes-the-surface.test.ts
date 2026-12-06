@@ -256,7 +256,7 @@ describe('FR-023 -- a press on U-62 `Import Report`\'s one entrance', () => {
   })
 
   it('closes S-99g when `screenStateFromInput` reads that member, and leaves it open otherwise', () => {
-    const noMods: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+    const noMods: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
     const down: PointerInput = {
       kind: 'pointer',
       phase: 'down',

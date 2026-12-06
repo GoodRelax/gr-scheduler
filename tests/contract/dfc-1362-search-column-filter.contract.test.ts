@@ -80,7 +80,7 @@ const SV_14_REMEMBER = '`GRS` は、語・表の切り替え・列の幅・位�
 const SV_14_STAYS = '検索ウィンドウを閉じたとき、`GRS` は、表示の列の値（`SQ-10`）・列のフィルター・並べ替えを残すこと。'
 
 const IN_4_ORDER =
-  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
+  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構えている図形 → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 const IN_4_SEARCH =
   '⭐ 閉じる番の検索ウィンドウ（`FR-151`）は、列のフィルターが開いているときはフィルターだけを閉じ、次の `Esc` でパネルを閉じる（表 T-330 の `SV-14`）。'
 
@@ -775,9 +775,9 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
     ({
       isTextEntryUnsettled: false,
       isSurfaceOpen: false,
-      dragInProgress: false,
+      isDragInProgress: false,
       isArmed: false,
-      dualCursorMode: false,
+      isDualCursorMode: false,
       isSearchPanelStanding: false,
       ...over,
     }) as unknown as EscapeContext
@@ -788,11 +788,11 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
   })
 
   it('IN-4: the window step comes after an unsettled edit, an open surface and a drag, before an arm and Dual Cursor', () => {
-    const below = context({ isSearchPanelStanding: true, isArmed: true, dualCursorMode: true })
+    const below = context({ isSearchPanelStanding: true, isArmed: true, isDualCursorMode: true })
     expect(escapeTarget(below)).toBe('searchPanel')
     expect(escapeTarget(context({ isSearchPanelStanding: true, isTextEntryUnsettled: true }))).toBe('textEntry')
     expect(escapeTarget(context({ isSearchPanelStanding: true, isSurfaceOpen: true }))).toBe('surface')
-    expect(escapeTarget(context({ isSearchPanelStanding: true, dragInProgress: true }))).toBe('gesture')
+    expect(escapeTarget(context({ isSearchPanelStanding: true, isDragInProgress: true }))).toBe('gesture')
   })
 
   it('IN-4: with no panel standing, Esc does not go to the search panel step', () => {

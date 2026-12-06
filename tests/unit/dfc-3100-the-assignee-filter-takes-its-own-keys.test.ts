@@ -121,7 +121,7 @@ describe(`IF-9 -- focusing the filter begins a field edit (fieldEditBegan)`, () 
   })
 })
 
-const keyOf = (key: string): KeyInput => ({ kind: 'key', key, modifiers: { ctrl: false, shift: false, alt: false, meta: false } })
+const keyOf = (key: string): KeyInput => ({ kind: 'key', key, modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } })
 
 // Why: a selected Task stands behind the panel, so SK-3 would have something to delete if the key reached it.
 const contextWith = (isTextEntryUnsettled: boolean): InputContext => ({

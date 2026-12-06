@@ -41,7 +41,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 ))
 
 const FR_025_NO_SCALE =
-  '`GRS` は、出力サイズを表 T-204 の `S-81` に固定すること。`GRS` は、出力サイズを書き出しのたびに選ばせないこと。`GRS` は、出力の倍率を持たないこと'
+  '`GRS` は、出力サイズを表 T-204 の `S-81` に固定すること。`GRS` は、出力サイズをエクスポートのたびに選ばせないこと。`GRS` は、出力の倍率を持たないこと'
 
 const FR_025_DROP_RETIRED_KEY =
   '保存済みの文書がその鍵を持っているとき、`GRS` は、読むときにその鍵を捨てること —— 表 T-024a の `OP-6` が知らない鍵をそう扱い、退役した鍵はその日から知らない鍵である。`GRS` は、捨てた鍵を書き戻さないこと。'
@@ -288,7 +288,7 @@ describe('FR-025 IX-3 (MUST NOT) -- the retired exportPngScale key is dropped on
       'exportPngScale' in (decoded.document.documentSettings as unknown as Record<string, unknown>),
       'IX-3 (MUST NOT): reading kept a retired key',
     ).toBe(false)
-    expect(decoded.unreadColumns, 'IX-3: the drop is not told').toEqual([])
+    expect('unreadColumns' in decoded, 'IX-3: the drop is not told').toBe(false)
   })
 
   // Spec: IMPS-961

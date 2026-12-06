@@ -534,7 +534,7 @@
    "standsFor": "Derived Value",
    "meaning": {
     "en": "A value made at export (the document does not hold it; export derives it)",
-    "ja": "書き出すときに作る値（文書は持たず、書き出しで導く）"
+    "ja": "エクスポートするときに作る値（文書は持たず、エクスポートで導く）"
    },
    "section": "T-059",
    "xOwner": "spec"
@@ -604,7 +604,7 @@
    "standsFor": "Export Part",
    "meaning": {
     "en": "The UI parts drawn on the exported picture, and the UI parts not drawn",
-    "ja": "書き出す絵に描く UI パーツと、描かない UI パーツ"
+    "ja": "エクスポートする絵に描く UI パーツと、描かない UI パーツ"
    },
    "section": "T-076",
    "xOwner": "spec"
@@ -624,7 +624,7 @@
    "standsFor": "Export",
    "meaning": {
     "en": "One clause of the export rules",
-    "ja": "書き出しの規約の条"
+    "ja": "エクスポートの規約の条"
    },
    "section": "T-033",
    "xOwner": "spec"
@@ -674,7 +674,7 @@
    "standsFor": "File Name",
    "meaning": {
     "en": "One step of tidying the name that export proposes",
-    "ja": "書き出しの提案する名の整え方の段"
+    "ja": "エクスポートの提案する名の整え方の段"
    },
    "section": "T-352",
    "xOwner": "spec"
@@ -970,7 +970,7 @@
    "standsFor": "Image eXport",
    "meaning": {
     "en": "One clause of the image export rules",
-    "ja": "画像の書き出しの規則の条"
+    "ja": "画像のエクスポートの規則の条"
    },
    "section": "T-241",
    "xOwner": "spec"
@@ -1009,8 +1009,8 @@
    "prefix": "L",
    "standsFor": "Level of Detail",
    "meaning": {
-    "en": "A kind of increase or decrease of the amount shown (LOD)",
-    "ja": "表示量の増減（LOD）の種別"
+    "en": "A kind of increase or decrease of the amount shown (level of detail)",
+    "ja": "表示量の増減（詳細度）の種別"
    },
    "section": "T-005a",
    "xOwner": "spec"
@@ -1093,7 +1093,7 @@
    "standsFor": "Merge",
    "meaning": {
     "en": "One clause of the rules for merging an imported document",
-    "ja": "取り込んだ文書を合流させるときの規則の条"
+    "ja": "インポートした文書を合流させるときの規則の条"
    },
    "section": "T-032",
    "xOwner": "spec"
@@ -1226,7 +1226,7 @@
    "standsFor": "",
    "meaning": {
     "en": "One clause of the normalization applied before exported pictures are compared, and of the match judgment",
-    "ja": "書き出した絵を比べる前に当てる正規化と、一致の判定の条"
+    "ja": "エクスポートした絵を比べる前に当てる正規化と、一致の判定の条"
    },
    "section": "T-231",
    "xOwner": "spec"
@@ -1852,7 +1852,7 @@
    "standsFor": "Save or Export",
    "meaning": {
     "en": "A row of whether a successful write to a file is treated as a save or as an export",
-    "ja": "ファイルへ書けた後に、保存として扱うか書き出しとして扱うかの行"
+    "ja": "ファイルへ書けた後に、保存として扱うかエクスポートとして扱うかの行"
    },
    "section": "T-340",
    "xOwner": "spec"

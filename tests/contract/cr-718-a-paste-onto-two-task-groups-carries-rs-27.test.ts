@@ -34,8 +34,8 @@ describe('FR-033 / FR-076 -- the clauses this file is driven by still stand', ()
   })
 })
 
-const COPY = keyOf('C', { ctrl: true })
-const PASTE = keyOf('V', { ctrl: true })
+const COPY = keyOf('C', { isCtrlPressed: true })
+const PASTE = keyOf('V', { isCtrlPressed: true })
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')
 
 /** @purity pure */
@@ -64,7 +64,7 @@ afterEach(() => {
 })
 
 /** @purity non-pure */
-function pickTaskGroup(bench: ShellBench, taskGroupId: string, modifier: 'ctrl' | 'shift' | 'meta' | null): void {
+function pickTaskGroup(bench: ShellBench, taskGroupId: string, modifier: 'isCtrlPressed' | 'isShiftPressed' | 'isMetaPressed' | null): void {
   bench.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as never)
   bench.click(60, 120, modifier === null ? {} : { [modifier]: true })
   bench.aim(null)
@@ -86,7 +86,7 @@ function copiedTask(bench: ShellBench, uid: number): void {
 // Why: no row names the modifier that adds a task group to the chosen task groups, so each is tried on a fresh shell until two task groups stand chosen.
 /** @purity non-pure */
 function copiedThenTaskGroupsChosen(rows: readonly string[]): ShellBench {
-  for (const modifier of ['ctrl', 'shift', 'meta'] as const) {
+  for (const modifier of ['isCtrlPressed', 'isShiftPressed', 'isMetaPressed'] as const) {
     const bench = shell(threeTaskGroups())
     benches.push(bench)
     copiedTask(bench, 1)

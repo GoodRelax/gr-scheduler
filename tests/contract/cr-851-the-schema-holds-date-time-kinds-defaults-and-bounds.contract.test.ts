@@ -284,7 +284,7 @@ describe('IMPS-1375 -- fileSavedAt moves only on a file write; LastSaved is made
         newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
         expectedStamp: document.documentStamp,
         commands: [{ type: 'editDocumentSettings', set: { themeHue: 'green' } }] as never,
-        moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
+        moment: { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false },
         historyLimits,
         settingsLimits,
         editedBy: 'the case',

@@ -1,6 +1,6 @@
 # CR-870 —— 試験が確かめられなかった仕様の値 7 件を、持ち主の答え（BGQA21）で決める
 
-> 状態: ⭐ **仕様を当てた（語と説明の置き場は持ち主の裁定待ち）** —— 2026-12-06、Projects のスレッド「仕様の値の決定を仕様に書く」（Designer、枝 `claude/project-thread-2vv3ya`、起点 develop `40801b11`）。
+> 状態: ⭐ **仕様を当てた** —— 語と説明の置き場も、2026-12-06 に持ち主が BGQA21 の 2 回目で決めた（問 1・問 2・問 3 = a）。2026-12-06、Projects のスレッド「仕様の値の決定を仕様に書く」（Designer、枝 `claude/project-thread-2vv3ya`、起点 develop `40801b11`）。
 > 当てる裁定: BGQA21（持ち主 2026-12-06）の問 1 = a、問 2 = a、問 3 = a ＋「MSPDIのスキーマに準拠していない旨表示してエラーとしろ。MSPDI12と15だっけ？正式名称を併記しろ。」、問 4 = a、問 5 = d ＋「画面に透かしが出ているとき、SVG, PNG, クリップボードにはその透かしが入る。」、問 6 = d ＋「音声入力は想定してないよ。」、問 7 = a ＋「タスクの編集は不要だが、tips でタスクの説明が出るようにはしろ。」。`JDG-` の番号は統合役が `rulings.md` に写すときに振る。
 > ⭐ 覆す決め: `EZ-6` の「`Dual Cursor` のモードの間は説明を出さない」（持ち主の裁定ではなく、`DC-3` と重なるのを避けた仕様の席の決め）。
 > 新しい ID: 表 T-742 の `VM-5`〜`VM-31`、表 T-233 の `RS-96`、表 T-646 の `IMPS-2021`、表 T-004 の `LM-2c`、シナリオ `SCN-95`〜`SCN-97`。どれも 2026-12-06 に develop `40801b11` と開いている PR（#15・#17〜#25）の差分を数えて、まだ誰も使っていない番号を選んだ（開いている PR の最大: `SCN-94`・`IMPS-2020`・`RS-95`・`CR-869`。表 T-004 の `LM-` は `LM-24` まで、`LM-2c` はどこにも無い）。
@@ -35,7 +35,7 @@
 5. 決定 5 —— 問 4 の「後に作った線」は、その `Task` の `predecessorLinks` の並びで後にある線、と書いた（新しい線は末尾に足す）。
 6. 決定 6 —— 問 5 で `WM-1` の 3 文目（「透かしを画像に載せるかどうかを利用者に選ばせること」）は残した。選ぶ手段は `WM-2`（画面で消せば画像からも消える）が持つ。
 7. 決定 7 —— 問 6 で `IN-5` は表の中に「（欠番 …）」の行として残した（`MK-17` と同じ形）。新しい制限は `LM-2` の枝の `LM-2c` にした（`LM-2a`・`LM-2b` と同じ並び）。
-8. 決定 8 —— 問 7 の説明は、ふだんと同じ中身（表 T-348）・同じ待ち（`S-439`）・同じ消え方とし、置き場だけを `DC-3` の 3 行のすぐ下にした。置き場は持ち主に問う（BGQA21 の次の回の問 3）。
+8. 決定 8 —— 問 7 の説明は、ふだんと同じ中身（表 T-348）・同じ待ち（`S-439`）・同じ消え方とし、置き場だけを `DC-3` の 3 行のすぐ下にした。⭐ 持ち主が BGQA21 の 2 回目の問 3 = a で決めた（もう覆す決めではない）。
 9. 決定 9 —— `SCN-76` の `@manual` の印は残した。外すと手の試験の記録（統合役の台帳）が動くので、統合役が決める。
 
 ---
@@ -74,15 +74,15 @@ rulings.md を EZ-6・PTD-2・WM-1・IN-5・IMPS-378・RW-4・DX-1 で引いた:
 GRS JSON  変わらない（JDG-3807 の凍結に触れない —— 問 4 は文書に何も足さない）
 ```
 
-## 3. 語（持ち主の裁定待ち —— BGQA21 の次の回）
+## 3. 語（BGQA21 の 2 回目の問 1・問 2 = a で決まった）
 
-| 所 | 案（推奨） | 置き場 |
+| 所 | 決まった語 | 置き場 |
 |---|---|---|
-| `RS-96` の文 | 読み込んだファイルは MSPDI のスキーマに準拠していないので、開けません ／ The file that was read does not conform to the MSPDI schema, so it cannot be opened. | `display-words.json` の `reasons`（本 CR で推奨の案を入れた） |
+| `RS-96` の文 | 読み込んだファイルは MSPDI のスキーマに準拠していないので、開けません ／ The file that was read does not conform to the MSPDI schema, so it cannot be opened. | `display-words.json` の `reasons`（本 CR で入れた） |
 | `RS-96` の次の手 | 作った道具で MSPDI（XML）として保存し直してから開いてください。GRS が読むスキーマ: Microsoft Office Project 2007 XML Data Interchange Schema（mspdi_pj12.xsd）、Project 2013 SDK の mspdi_pj15.xsd ／ Save it again as MSPDI (XML) from the tool that made it, then open it. Schemas GRS reads: Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd) and mspdi_pj15.xsd from the Project 2013 SDK. | 同上 |
 | まとめの `notDiagnosed` | 基準日が無いので診断しなかった ／ Not diagnosed: there is no status date. | `display-words.json` の `delayReportSummary`（⚠️ 本 CR では足さない —— 第 6 節） |
 
-正式名称の出典: pj12 は Microsoft Learn の「Project XML Data Interchange Schema Reference」（MicrosoftDocs/office-developer-msproject-xml-docs の `project-xml-data-interchange-schema-reference.md`）の 1 文「the Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd)」。pj15 は Microsoft が別の名を公に出していない —— 公式 URL が無く（付録 A.1）、Project 2013 SDK の中の `mspdi_pj15.xsd` だけが正である。⚠️ XSD の冒頭の注釈に名があるかは、クラウドの席からは確かめられなかった（XSD は git の外、Microsoft のサイトに届かない）。
+正式名称の出典: pj12 は Microsoft Learn の「Project XML Data Interchange Schema Reference」（MicrosoftDocs/office-developer-msproject-xml-docs の `project-xml-data-interchange-schema-reference.md`）の 1 文「the Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd)」。pj15 は Microsoft が別の名を公に出していない —— 公式 URL が無く（付録 A.1）、Project 2013 SDK の中の `mspdi_pj15.xsd` だけが正である。⚠️ XSD の冒頭の注釈に名があるかは、クラウドの席からは確かめられなかった（XSD は git の外、Microsoft のサイトに届かない）。統合役が手元の `mspdi_pj15.xsd` の頭を読み、名があれば語の pj15 の所をその名に替える（持ち主の 2 回目の問 1 の注のとおり）。
 
 ## 4. 編集の順
 
@@ -105,4 +105,4 @@ GRS JSON  変わらない（JDG-3807 の凍結に触れない —— 問 4 は�
    - 問 6: `src/adapter/input-command-translator/screen-state-input.ts` の `// Spec:` の注から欠番の `IN-5` を外す。
    - 問 4: 今の GRS のままでよい（試験だけ `SCN-97` に結ぶ）。問 5: 今の GRS のままでよい（試験だけ `SCN-95` に結ぶ）。
 2. **基準書の正本（gr-sw-maker）と 07・検査 97** —— 問 1 の a は、`R1b` の 2 か所（漏れの数の 4 つ目と「各要求に検証方法」）を「実装仕様も、テストか検証方法の一覧の行を持てばよい（載せてよいのは作りの決まりを言う行だけ）」に広げ、検査 97 の below-unbuilt に表 T-742 を効かせる。原本を先に直す決まりがあるので、gr-sw-maker に触れる席が行い、07 と `check-trace-gaps.py` を追いつかせる。
-3. **統合役** —— BGQA21 の 7 つの答えを `rulings.md` に写す。`SCN-76` の `@manual` を外すかを決める。PR #19（BGQA12 の語、書き出し → エクスポート・取り込み → インポート）が先に入ったら、本 CR の新しい文の語も合わせる（`WM-1`・`SCN-38`・`SCN-95`・`IMPS-2021`・`RS-96` の場面の文）。
+3. **統合役** —— BGQA21 の 7 つの答えを `rulings.md` に写す。`SCN-76` の `@manual` を外すかを決める。PR #19（BGQA12 の語、書き出し → エクスポート・取り込み → インポート）が先に入ったので、develop を取り込み、本 CR の新しい文の語も合わせた（`WM-1`・`SCN-38`・`SCN-76`・`SCN-95`・`IMPS-2021`・`VM-16`）。

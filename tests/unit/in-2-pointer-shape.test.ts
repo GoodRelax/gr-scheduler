@@ -72,7 +72,7 @@ const ACTUAL_END_ALLOWANCE = allowanceOf('S-257')
 
 // Why: SK-1 leaves no keyboard route to placing a figure, so arming is reached by a palette entry only.
 const ARMING_ENTRY: IconId = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-2'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-2'))
   if (found === undefined) throw new Error('table T-109 has no entry whose 構え is AR-2')
   return found.id
 })()
@@ -258,7 +258,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 interface HowPressed {
   readonly button?: PointerButton
@@ -276,7 +276,7 @@ const pointer = (phase: PointerPhase, at: Point, how: HowPressed = {}): PointerI
 })
 
 // Spec: PTD-1
-const CTRL_DRAG: HowPressed = { modifiers: { ctrl: true } }
+const CTRL_DRAG: HowPressed = { modifiers: { isCtrlPressed: true } }
 const MIDDLE_DRAG: HowPressed = { button: 'middle' }
 
 interface Stage {

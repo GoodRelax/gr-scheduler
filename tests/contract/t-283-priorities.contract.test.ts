@@ -20,7 +20,7 @@ const PUBLISHED = unbroken(
 )
 
 const IN_4_ORDER =
-  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
+  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構えている図形 → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 const IN_4_QUESTION_THEN_SURFACE =
   '⭐ 開いている面の段では、問いが先、立っている面が後である —— 手前のものから閉じる（`FR-152` の 表 T-337）。'
 const IN_4_SEARCH_PANEL_RUNG =
@@ -268,7 +268,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isNoticeStanding: false,
   isTextEntryUnsettled: false,
   isSurfaceOpen: false,
-  dragInProgress: false,
+  isDragInProgress: false,
   isSearchPanelStanding: false,
   isDelayDiagnosticsReportStanding: false,
   isResourceListStanding: false,
@@ -276,7 +276,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isHelpStanding: false,
   isArmed: false,
   isSelectionStanding: false,
-  dualCursorMode: false,
+  isDualCursorMode: false,
   isConfirmationStanding: false,
   isPropertiesPanelOpen: false,
   isTooltipStanding: false,
@@ -291,7 +291,7 @@ const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
   ['RG-2', 'textEntry', 'isTextEntryUnsettled'],
   ['RG-3', 'confirmation', 'isConfirmationStanding'],
   ['RG-3', 'surface', 'isSurfaceOpen'],
-  ['RG-4', 'gesture', 'dragInProgress'],
+  ['RG-4', 'gesture', 'isDragInProgress'],
   ['RG-16', 'searchPanel', 'isSearchPanelStanding'],
   ['RG-16', 'delayDiagnosisReport', 'isDelayDiagnosticsReportStanding'],
   ['RG-16', 'resourceList', 'isResourceListStanding'],
@@ -300,7 +300,7 @@ const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
   ['RG-14', 'propertiesPanel', 'isPropertiesPanelOpen'],
   ['RG-5', 'armed', 'isArmed'],
   ['RG-6', 'selection', 'isSelectionStanding'],
-  ['RG-7', 'dualCursorMode', 'dualCursorMode'],
+  ['RG-7', 'dualCursorMode', 'isDualCursorMode'],
   ['RG-8', 'tooltip', 'isTooltipStanding'],
   ['RG-17', 'fullScreen', 'isFullScreen'],
 ]

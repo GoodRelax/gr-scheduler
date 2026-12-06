@@ -117,10 +117,10 @@ function wheelRows(): readonly WheelRow[] {
       row: id,
       operation,
       modifiers: {
-        ctrl: operation.includes('Ctrl'),
-        shift: operation.includes('Shift'),
-        alt: operation.includes('Alt'),
-        meta: false,
+        isCtrlPressed: operation.includes('Ctrl'),
+        isShiftPressed: operation.includes('Shift'),
+        isAltPressed: operation.includes('Alt'),
+        isMetaPressed: false,
       },
     }
   })
@@ -262,7 +262,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const key = (which: string, modifiers: Partial<InputModifiers> = {}): KeyInput => ({
   kind: 'key',
@@ -272,9 +272,9 @@ const key = (which: string, modifiers: Partial<InputModifiers> = {}): KeyInput =
 
 const ESCAPE = (): HumanInput => key('Esc')
 const OPEN_HELP = (): HumanInput => key('F1')
-const SELECT_ALL = (): HumanInput => key('A', { ctrl: true })
+const SELECT_ALL = (): HumanInput => key('A', { isCtrlPressed: true })
 const DELETE = (): HumanInput => key('Delete')
-const SAVE = (): HumanInput => key('S', { ctrl: true })
+const SAVE = (): HumanInput => key('S', { isCtrlPressed: true })
 
 const HELP_MODAL = ((specTable('T-109').rows.find((one) => one.id === 'IC-129')?.by['面'] ?? '').split(' / ')[0] ?? '')
   .replace(/[`*]/g, '')
@@ -408,7 +408,7 @@ describe('the manuscript still says what these cases read', () => {
     const spellings = HANDED_OVER.map((one) => JSON.stringify(one.modifiers))
     expect(new Set(spellings).size, 'one turn per row').toBe(HANDED_OVER.length)
     const unmodified = HANDED_OVER.filter(
-      (one) => !one.modifiers.ctrl && !one.modifiers.shift && !one.modifiers.alt,
+      (one) => !one.modifiers.isCtrlPressed && !one.modifiers.isShiftPressed && !one.modifiers.isAltPressed,
     )
     expect(unmodified.map((one) => one.row), 'exactly one bare turn').toEqual(['MK-1'])
   })
@@ -489,7 +489,7 @@ describe('表 T-023 の結び -- while a surface stands, every wheel row belongs
     // Why: the other half of the exception, else the cases above are met by a build that never stopped a
     // wheel; the bare turn is left out because no rule says what it answers with nothing standing.
     const modified = HANDED_OVER.filter(
-      (one) => one.modifiers.ctrl || one.modifiers.shift || one.modifiers.alt,
+      (one) => one.modifiers.isCtrlPressed || one.modifiers.isShiftPressed || one.modifiers.isAltPressed,
     )
     expect(modified.length, 'MK-10 still has rows of this table to reach').toBeGreaterThan(0)
     for (const one of modified) {

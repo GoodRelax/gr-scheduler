@@ -116,7 +116,7 @@ function stageOf(monochrome: boolean): Stage {
   const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const shown = {
-    shown: true,
+    isShown: true,
     symbolByUid: new Map(Object.entries(DIAGNOSED).map(([row, uid]) => [uid, row as Exclude<DgRow, 'DG-4'>])),
   }
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null, shown)

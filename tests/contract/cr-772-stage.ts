@@ -100,7 +100,7 @@ export const under = (id: string, scene: Scene = {}): number => boxOf(id, scene)
 
 export const indentPx = (document: Document = documentOf()): number => S_37 * displayRatioOf(document.documentSettings ?? {})
 
-const NO_MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 export function pressOn(heldId: string, isCarried: boolean, pressY = 150): PointerPress {
   return {

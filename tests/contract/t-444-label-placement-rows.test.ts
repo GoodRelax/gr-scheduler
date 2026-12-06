@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
+import type { ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { TaskPlacement } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { bare, specTable } from './spec-table'
@@ -19,7 +20,6 @@ import {
   S_25,
   S_260,
   S_302,
-  S_303,
   S_305,
   SCREEN,
   SPAN_DOT,
@@ -463,16 +463,62 @@ describe('T-444 the name and the fades', () => {
 })
 
 describe('T-444 the assignee and percent label', () => {
-  // Spec: IMPS-1716
-  it('milestone: stands S-302 left of the S-303 point of the basis diamond', () => {
-    const scene = sceneOf({
-      tasks: [taskOf({ name: SHORT, start: day(6), finish: day(6), milestone: true, actualStart: day(8), actualFinish: day(8), percentComplete: 100 })],
+  const milestone = (plan: number, actual: number, settings: Readonly<Record<string, unknown>> = {}): Scene =>
+    sceneOf({
+      tasks: [
+        taskOf({ name: SHORT, start: day(plan), finish: day(plan), milestone: true, actualStart: day(actual), actualFinish: day(actual), percentComplete: 100, predecessorLinks: [{ predecessorUid: 2, type: 1 }] }),
+        taskOf({ uid: 2, name: SHORT, start: day(2), finish: day(9) }),
+      ],
       assignedTaskUids: [1],
-      settings: { ...MARK, ...LABELS },
+      settings: { ...MARK, ...LABELS, ...settings },
     })
-    const basis = actualBand(scene)
-    const label = bandOfRect(must(scene.taskOf(1).assigneeLabel, 'an assignee label'))
-    expect(label.right).toBeCloseTo(basis.left + (basis.right - basis.left) * S_303 - ASSIGNEE_GAP, 6)
+  const assigneeOf = (scene: Scene): Band => bandOfRect(must(scene.taskOf(1).assigneeLabel, 'an assignee label'))
+  const lastBendOf = (scene: Scene): { readonly x: number; readonly y: number } => {
+    const line = must((scene.geometry as ScheduleGeometry).dependencies.find((one) => one.successorUid === 1), 'a dependency line into the milestone')
+    expect(line.points.length, 'premise: the line bends before the diamond').toBeGreaterThanOrEqual(3)
+    return must(line.points[line.points.length - 2], 'the last bend')
+  }
+
+  // Spec: IMPS-1716, SCN-94
+  it('milestone: a plan earlier than its actual hangs the label S-302 left of the left end of the plan diamond', () => {
+    const scene = milestone(6, 8)
+    expect(planBand(scene).right, 'premise: the plan diamond stands left of the actual one').toBeLessThan(actualBand(scene).left)
+    expect(assigneeOf(scene).right).toBeCloseTo(planBand(scene).left - ASSIGNEE_GAP, 6)
+  })
+
+  // Spec: IMPS-1716
+  it('milestone: an actual earlier than its plan hangs the label S-302 left of the left end of the basis diamond', () => {
+    const scene = milestone(8, 6)
+    expect(actualBand(scene).right, 'premise: the actual diamond stands left of the plan one').toBeLessThan(planBand(scene).left)
+    expect(assigneeOf(scene).right).toBeCloseTo(actualBand(scene).left - ASSIGNEE_GAP, 6)
+  })
+
+  // Spec: IMPS-1716
+  it('milestone: plan and actual on the same day hang the label from the left end that stands further left', () => {
+    const scene = milestone(6, 6)
+    const plan = planBand(scene)
+    const actual = actualBand(scene)
+    expect(Math.abs(plan.left - actual.left), 'premise: the two diamonds differ in size').toBeGreaterThan(1)
+    expect(assigneeOf(scene).right).toBeCloseTo(Math.min(plan.left, actual.left) - ASSIGNEE_GAP, 6)
+  })
+
+  // Spec: IMPS-1716, S-227
+  it('milestone: with the plan hidden, a plan earlier than its actual is not weighed and the label hangs from the basis diamond', () => {
+    const scene = milestone(6, 8, NO_PLAN)
+    expect(scene.taskOf(1).plan, 'premise: the plan is not drawn').toBeNull()
+    expect(assigneeOf(scene).right).toBeCloseTo(actualBand(scene).left - ASSIGNEE_GAP, 6)
+  })
+
+  // Spec: IMPS-1716, IMPS-373, S-76
+  it('milestone: at any vertical scale the last bend of the dependency line stands outside the label box', () => {
+    for (const ratio of [1, 2, 4, 8]) {
+      const scene = milestone(10, 13, { 'verticalZoom.ratio': ratio })
+      const label = assigneeOf(scene)
+      const bend = lastBendOf(scene)
+      expect(planBand(scene).right - planBand(scene).left, `premise: the diamond grows at ratio ${String(ratio)}`).toBeGreaterThan(0)
+      const isInside = bend.x > label.left + EPS && bend.x < label.right - EPS && bend.y > label.top + EPS && bend.y < label.bottom - EPS
+      expect(isInside, `the bend (${String(bend.x)}, ${String(bend.y)}) at ratio ${String(ratio)}`).toBe(false)
+    }
   })
 
   for (const shape of LINE_SHAPES) {

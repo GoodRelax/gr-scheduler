@@ -287,12 +287,12 @@ function actualEnds(task: Task): Ends {
 // Spec: VC-11, VC-12, FR-054
 /** @purity pure */
 function extremeEnd(children: readonly Task[], endsOf: (task: Task) => Ends, side: keyof Ends,
-                    column: 'start' | 'finish' | 'actualStart' | 'actualFinish', latest: boolean): EndOfChildren {
+                    column: 'start' | 'finish' | 'actualStart' | 'actualFinish', isLatest: boolean): EndOfChildren {
   let best: EndOfChildren = { text: null, day: null }
   for (const child of children) {
     const day = endsOf(child)[side]
     if (day === null) continue
-    if (best.day === null || (latest ? compareDays(day, best.day) > 0 : compareDays(day, best.day) < 0)) {
+    if (best.day === null || (isLatest ? compareDays(day, best.day) > 0 : compareDays(day, best.day) < 0)) {
       best = { text: child[column] ?? null, day }
     }
   }
@@ -326,13 +326,13 @@ function boundSides<T>(linkType: number, predecessor: { readonly start: T; reado
 }
 
 /** @purity pure */
-export function extremeText(texts: readonly (string | null | undefined)[], latest: boolean): string | null {
+export function extremeText(texts: readonly (string | null | undefined)[], isLatest: boolean): string | null {
   let best: string | null = null
   for (const text of texts) {
     const day = dayOf(text)
     if (day === null) continue
     const held = dayOf(best)
-    if (held === null || (latest ? compareDays(day, held) > 0 : compareDays(day, held) < 0)) best = text ?? null
+    if (held === null || (isLatest ? compareDays(day, held) > 0 : compareDays(day, held) < 0)) best = text ?? null
   }
   return best
 }

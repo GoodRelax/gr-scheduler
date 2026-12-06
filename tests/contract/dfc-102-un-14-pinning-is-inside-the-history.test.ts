@@ -152,7 +152,7 @@ function bench(): Bench {
           newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: held.document.documentStamp,
           commands,
-          moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
+          moment: { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false },
           historyLimits: ROOMY_LIMITS,
           settingsLimits: SETTINGS_LIMITS,
           editedBy: WRITER,
@@ -168,7 +168,7 @@ function bench(): Bench {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME_FIXTURE,
           newTaskGroupId: 'fresh-task-group',
           expectedStamp: held.document.documentStamp,
-          moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
+          moment: { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false },
           // Why: table T-230 forbids a replacement naming no row; RD-1 is the undo row.
           call: { row: 'RD-1' },
         },

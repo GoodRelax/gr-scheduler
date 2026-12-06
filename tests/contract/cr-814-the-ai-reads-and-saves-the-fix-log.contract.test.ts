@@ -349,8 +349,8 @@ function benchOf(withLogSource: boolean): Bench {
       },
     },
     audience: {
-      deliver: (document: Document, hasUpdatedSchedule: boolean) =>
-        notifyChangeWatchers(CHANGE_WATCHERS, { document, hasUpdatedSchedule }),
+      deliver: (document: Document, isScheduleDataUpdated: boolean) =>
+        notifyChangeWatchers(CHANGE_WATCHERS, { document, isScheduleDataUpdated }),
     },
     rasterizer: undefined,
     takeInDocument: undefined,

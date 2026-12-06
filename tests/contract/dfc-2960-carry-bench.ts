@@ -477,7 +477,7 @@ export function carryBench(document?: Document): CarryBench {
       show()
     },
     esc: () => {
-      built.send({ kind: 'key', key: 'Esc', modifiers: { ctrl: false, shift: false, alt: false, meta: false } })
+      built.send({ kind: 'key', key: 'Esc', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } })
       show()
     },
     show,

@@ -56,7 +56,7 @@ const CLOSE_ENTRANCE = 'IC-52'
 const MERGE = 'IC-72'
 const REFUSAL = 'RS-27'
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const release: PointerInput = { kind: 'pointer', phase: 'up', button: 'left', x: 1, y: 1, modifiers: NO_MODIFIERS, clickCount: 1 }
 
 const context = contextOf(documentOf({ tasks: [] }))

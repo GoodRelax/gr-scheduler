@@ -57,7 +57,7 @@ const ST_7_NOT_ONLY_THE_SCREEN_ROAD =
   '`GRS` は、安全弁の通知先を画面を描く経路に限らないこと。'
 
 const ST_7_TELL_AFTER_THE_EXPORT =
-  'もし絵を書き出す経路（`FR-080`）で段数が安全弁に達した場合、`GRS` は、書き出しを終えたあとで同じ通知を画面に上げること。'
+  'もし絵をエクスポートする経路（`FR-080`）で段数が安全弁に達した場合、`GRS` は、エクスポートを終えたあとで同じ通知を画面に上げること。'
 
 const ST_7_CAP_IS_THE_HIGHEST_ALLOWED =
   '`GRS` は、安全弁の値（`_assets/tbl-settings.md` の `S-89`）を「許される段数の上限」として扱うこと。'
@@ -101,10 +101,10 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -341,7 +341,7 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',

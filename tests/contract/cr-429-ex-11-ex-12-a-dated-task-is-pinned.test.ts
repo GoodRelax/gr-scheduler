@@ -31,19 +31,19 @@ import {
 } from '../unit/cr-429-mspdi-schema'
 
 const EX_11_PINNED =
-  '`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintType` に、`2`（この日に開始、`mspdi_pj12.xsd:1996`）を書くこと —— 日付は人が決める（表 T-002 の `SO-10`）。`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintDate` に、書き出した `Start` と同じ値（開始の側の時刻を含む、表 T-350）を書くこと'
+  '`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintType` に、`2`（この日に開始、`mspdi_pj12.xsd:1996`）を書くこと —— 日付は人が決める（表 T-002 の `SO-10`）。`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintDate` に、エクスポートした `Start` と同じ値（開始の側の時刻を含む、表 T-350）を書くこと'
 
 const EX_11_NOT_UNEDITED = '`GRS` は、編集していないタスクに `ConstraintType` と `ConstraintDate` を書かないこと（`EX-2`）。'
 
 const EX_11_GRS_EVERY_TASK = '`grs` の文書では全タスクに書く。'
 
 const EX_11_MSPDI_ON_EDIT =
-  'MSPDI から読んだ文書を書き出すとき、`GRS` は、`ConstraintType` ／ `ConstraintDate` を書き足さないこと。MSPDI から読んだ文書で日付を編集したとき、またはタスクを足したとき、`GRS` は、編集したタスクまたは足したタスクの持ち回りの `ConstraintType` ／ `ConstraintDate` ／ `Duration` を置き換えること'
+  'MSPDI から読んだ文書をエクスポートするとき、`GRS` は、`ConstraintType` ／ `ConstraintDate` を書き足さないこと。MSPDI から読んだ文書で日付を編集したとき、またはタスクを足したとき、`GRS` は、編集したタスクまたは足したタスクの持ち回りの `ConstraintType` ／ `ConstraintDate` ／ `Duration` を置き換えること'
 
 const EX_12_DURATION = '`GRS` は、日付を編集したタスクの `Duration` を `DV-8` のとおり作り直すこと。'
 
 const EX_12_MANUAL =
-  '日付を編集したタスクが `ManualStart` / `ManualFinish` / `ManualDuration` を持つとき、`GRS` は、持っている列を、新しい日付から、取り込んだときと同じ綴り（`EX-4`）で作り直すこと —— `ManualStart` ／ `ManualFinish` は、書き出した `Start` ／ `Finish` と同じ日時を表す。'
+  '日付を編集したタスクが `ManualStart` / `ManualFinish` / `ManualDuration` を持つとき、`GRS` は、持っている列を、新しい日付から、インポートしたときと同じ綴り（`EX-4`）で作り直すこと —— `ManualStart` ／ `ManualFinish` は、エクスポートした `Start` ／ `Finish` と同じ日時を表す。'
 
 const EX_12_NO_SLACK = '`GRS` は、日付を編集したタスクに余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）を書かないこと'
 

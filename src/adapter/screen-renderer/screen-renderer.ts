@@ -57,9 +57,9 @@ export const FIT_SPAN_COPY_TEXT = 'copyCurrent'
 export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 
 export const ASSIGNEE_LIST_SEPARATOR = ','
-import { helpModalFromSession, openModalFromSession } from './open-modals'
+import { helpModalFromSession, openModalFromSession, type BrokenSpotsWords } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
-export { dateEntryWidthOf, panelFacesOf } from './properties-panel'
+export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
 import { drawnTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSchedule, taskGroupTitleFontPxOf } from './task-group-panel'
 import { searchPanelFromSession, type SearchPanelView } from './search-panel'
@@ -261,7 +261,7 @@ export interface TaskGroupTitle {
   // Why: every task group below that is not drawn, whatever keeps it out (HF-18, JDG-3692).
   readonly foldedTaskGroupCount?: number
   // Why: a task group below is not drawn because a person hid it or a task group on the way down (HF-18, JDG-3692).
-  readonly hasPersonsHideBelow?: boolean
+  readonly hasPersonHiddenTaskGroupBelow?: boolean
   readonly isHeld?: boolean
   readonly isPinned: boolean
   readonly isSelected: boolean
@@ -566,9 +566,7 @@ export type OpenModal =
       readonly surface: 'Difference Review'
       readonly candidates: readonly DifferenceReviewLine[]
       readonly unreadColumns: readonly string[]
-      readonly unreadText: string
-      readonly unreadNextStep: string
-      readonly unreadNextStepLink?: LinkedWords
+      readonly brokenSpots: BrokenSpotsWords | null
       readonly separateNote: string
     })
   | (OpenSurface & {
@@ -767,6 +765,7 @@ export interface ScreenViewReadings {
   readonly selectedResourceUids: readonly number[]
   readonly mergeCandidates?: readonly MergeCandidateLine[]
   readonly unreadColumns?: readonly string[]
+  readonly leftOutTaskNames?: readonly (string | null)[] | null
   readonly droppedTaskNames?: readonly (string | null)[]
   readonly missingTaskNames?: readonly (string | null)[]
   readonly reportedCounts?: readonly { readonly reason: string; readonly count: number }[]

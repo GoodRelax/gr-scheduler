@@ -64,7 +64,7 @@ const IN_7_BOTTOM =
 const IN_7_NOT_ABOVE =
   '上へ返しても上端が窓の上端から `S-339` の内側に収まらないとき、`GRS` は、説明を返さずに下に置くこと'
 const DC_3_NO_EZ_6 = '本モードにいる間、`GRS` は、`EZ-6` の説明を出さないこと'
-const DC_3_NOT_EXPORTED = '`GRS` は、3 行を書き出し（表 T-076）に出さないこと'
+const DC_3_NOT_EXPORTED = '`GRS` は、3 行をエクスポート（表 T-076）に出さないこと'
 const EZ_6_NOT_IN_MODE =
   '`Dual Cursor` のモード（表 T-029a の `DC-1` から `DC-4` のあいだ）にいる間、`GRS` は、本行の説明を出さないこと'
 

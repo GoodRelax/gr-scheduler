@@ -165,7 +165,7 @@ const EL_20_NOT_DROPPED =
   '`GRS` は、立つ所が無いとして線を落とさないこと。'
 const EL_20_LEVEL_ZERO =
   '段 0 は表示の値を持たないので（表 T-051 の `IMPS-1991`）、`GRS` は、段 0 を理由に端を見えていない端としないこと。'
-const EL_20_LOD = '`GRS` は、折りたたみとグループ LOD の両方で描かない端を、`EL-20` の端とすること。'
+const EL_20_LOD = '`GRS` は、折りたたみとグループ詳細度の両方で描かない端を、`EL-20` の端とすること。'
 const EL_21_OPEN =
   '印の先の端が `EL-20` の端である続きマークを押して離したとき、`GRS` は、送る前に、端の `Task` のタスクグループと祖先をすべて見える状態に展開すること（書く `showMode` の値は 表 T-332 の `SJ-2` の 1 文目が持つ）。'
 const EL_21_SEND = '`EL-21` で展開した後、`GRS` は、`EL-11` ・ `EL-12` に従って送ること。'
@@ -557,7 +557,7 @@ const firstRiseOf = (drawn: readonly Pt[]): 'up' | 'down' | 'none' => {
   return 'none'
 }
 
-const MODS: InputModifiers ={ ctrl: false, shift: false, alt: false, meta: false }
+const MODS: InputModifiers ={ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointerAt = (phase: PointerInput['phase'], at: Pt, clickCount = 1, button: PointerInput['button'] = 'left'): PointerInput =>
   ({ kind: 'pointer', phase, button, x: at.x, y: at.y, modifiers: MODS, clickCount }) as unknown as PointerInput
@@ -1502,7 +1502,7 @@ const keyOf = (id: string): KeyInput => {
   const last = parts[parts.length - 1]
   if (last === undefined) throw new Error(`table T-036 row ${id} states no assignment`)
   const named = (name: string): boolean => parts.slice(0, -1).includes(name)
-  return { kind: 'key', key: last, modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: false } }
+  return { kind: 'key', key: last, modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: false } }
 }
 const UNDO = keyOf('SK-6')
 
@@ -1701,7 +1701,7 @@ describe(`(e) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
 
   it(`${EL_17_MODIFIER_KEEPS} -- a modifier-only key down keeps it`, () => {
     const shell = landedShell()
-    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, shift: true } })
+    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, isShiftPressed: true } })
     expect(isLandingShown(shell), EL_17_MODIFIER_KEEPS).toBe(true)
   })
 

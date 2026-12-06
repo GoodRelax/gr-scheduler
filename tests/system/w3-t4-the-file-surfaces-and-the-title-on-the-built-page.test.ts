@@ -16,7 +16,7 @@ const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'sing
 
 const MK_13_ONE_PRESS =
   '（`FR-035`）を開くこと。`GRS` は、`Project Title` の 1 回の押下でその場で編集する欄を開かないこと。'
-const FR_096_ONE_COLUMN = '`GRS` は、書き出しの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。'
+const FR_096_ONE_COLUMN = '`GRS` は、エクスポートの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。'
 const FR_096_NOT_SIDEWAYS =
   '`GRS` は、選択面の形式を横に並べないこと。'
 const FR_096_HEADING =
@@ -202,7 +202,7 @@ test.describe(`FR-096 -- ${FR_096_HEADING}`, () => {
     }, EXPORT_CHOOSER)
     if (read === null) throw new Error('the Save As Dialog is not on the page')
     // Why: CR-770 (JDG-2251) renamed the English heading of the Save As Dialog to Save As.
-    const headings = ['ファイルに保存', 'Save As']
+    const headings = ['別名で保存', 'Save As']
     const heading = read.texts.find((one) => headings.includes(one.text))
     expect(heading, `${FR_096_HEADING}: the title is the heading word`).toBeDefined()
     const ids = read.icons.map((one) => one.id)

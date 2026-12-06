@@ -59,7 +59,7 @@ const MH_4_FOLLOW =
 const MH_4_WHILE_EDITING = '欄を編集している間も、`GRS` は、現在の高さを書き換えること。'
 const MH_4_KEEP_INPUT = '`GRS` は、現在の高さを書き換えるとき、編集している入力の字と焦点を動かさないこと。'
 const MH_6_WORD_ONLY =
-  '選んだタスクグループを `GRS` がいまの倍率で描いていない間（`FR-018` のグループ LOD で絵から外した間）、`GRS` は、現在の高さの行の数の代わりに、タスクグループを描いていないことを示す語だけを示すこと。'
+  '選んだタスクグループを `GRS` がいまの倍率で描いていない間（`FR-018` のグループ詳細度で絵から外した間）、`GRS` は、現在の高さの行の数の代わりに、タスクグループを描いていないことを示す語だけを示すこと。'
 const MH_6_NO_NUMBER = '`GRS` は、現在の高さの行の数の代わりに、タスクグループを描いていないことを示す語だけを示すこと。'
 const MH_6_BACK = '`GRS` がタスクグループをまた描いたとき、`GRS` は、次に描く絵で現在の高さの行を数に戻すこと。'
 const FR_042_HELD_AS_PX = '`GRS` は、指定した最小の高さを、表示の倍率（`_assets/tbl-settings.md` の 表 T-202 の `S-234`）が 100 のときの画面の px として持つこと。'
@@ -236,7 +236,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ ctrl: false, shift: false, alt: false, meta: false, ...part })
+const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false, ...part })
 
 const pointerAt = (phase: 'down' | 'up', x: number, y: number, clickCount = 1): PointerInput => ({
   kind: 'pointer',
@@ -260,7 +260,7 @@ function keyOfRow(id: string): KeyInput {
   return {
     kind: 'key',
     key: spans[spans.length - 1]!,
-    modifiers: { ctrl: held.has('Ctrl'), shift: held.has('Shift'), alt: held.has('Alt'), meta: false },
+    modifiers: { isCtrlPressed: held.has('Ctrl'), isShiftPressed: held.has('Shift'), isAltPressed: held.has('Alt'), isMetaPressed: false },
   }
 }
 
@@ -360,7 +360,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
         kind: 'wheel',
         x: area.x + area.width / 2,
         y: area.y + area.height / 2,
-        modifiers: MODS({ alt: true }),
+        modifiers: MODS({ isAltPressed: true }),
         notches,
         scrollPx: { x: 0, y: notches * 100 },
       }

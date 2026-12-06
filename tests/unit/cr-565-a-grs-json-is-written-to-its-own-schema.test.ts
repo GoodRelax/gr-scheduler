@@ -22,7 +22,7 @@ import { DESIGN, DISPLAY_WORDS, REQUIREMENTS } from './cr-541-stage'
 
 // Spec: FR-024
 const FR_024_FITS_THE_SCHEMA =
-  '`GRS` は、書き出す `GRS JSON` を、その造りが刊行するスキーマ（`_source/grs-document.schema.json`）に適合させること。'
+  '`GRS` は、エクスポートする `GRS JSON` を、その造りが刊行するスキーマ（`_source/grs-document.schema.json`）に適合させること。'
 // Spec: IMPS-944
 const FR_024_NO_KEY_WRITTEN_BACK = '`GRS` は、読んだ文書が持っていた、スキーマに無い鍵を書き戻さないこと。'
 // Spec: IMPS-943
@@ -30,18 +30,19 @@ const FR_024_OWN_VERSION = '`GRS` は、載せる形式の版を、この造り�
 // Spec: OP-6
 const OP_6_DROPPED_NOT_WRITTEN_BACK = '範囲へ収めること（表 T-233 の `RS-51`）。`GRS` は、捨てた鍵を書き戻さないこと'
 // Spec: FR-073, IMPS-1002
-const FR_073_NOT_REFUSED_FOR_BEING_NEWER = 'もし読み込んだ文書の形式の版が読めない版である場合、`GRS` は文書を受けて開くこと —— 拒むのは、スケジュールデータの群が合わない場合（`IMPS-1007`）だけである。'
+const FR_073_NOT_REFUSED_FOR_BEING_NEWER = 'もし開いた文書の形式の版が読めない版であり、読めなかった列（`IMPS-1004`）が 1 つも無い場合、`GRS` は文書を受けて開くこと。'
 const FR_073_NOT_OPENED_SILENTLY = '`GRS` は、読めない版の文書を黙って開かないこと。'
-const FR_073_DROPPED_ON_GOING_ON = '作成者が続けることを選んだとき、`GRS` は、読めなかった列を捨てて文書を開くこと。'
+// Spec: IMPS-1005, FR-360
+const FR_073_NOT_OPENED_WITH_COLUMNS_DROPPED = '`GRS` は、読めない版の文書の読めなかった列を捨てて文書を開かないこと。'
 const FR_073_NOT_CARRIED = '`GRS` は、読めなかった列を持ち回って書き戻さないこと。'
-// Spec: IMPS-1005
-const FR_073_NOT_DROPPED_UNLISTED = '`GRS` は、読めなかった列を、続ける前に並べて見せてから捨てること。'
+// Spec: FR-360
+const FR_360_REFUSED_WITH_RS_64 = 'もし開いた文書の形式の版が読めない版（表 T-660 の `IMPS-1001`）であり、読めなかった列（表 T-660 の `IMPS-1004`）が 1 つ以上ある場合、`GRS` は、文書を開かずに拒み、表 T-233 の `RS-64` を告げること。'
 // Spec: IMPS-1008
 const FR_073_RS_63 = 'もし読めない版の文書に読めなかった列が 1 つも無い場合、`GRS` は、問わずに文書を開くこと。読めなかった列が 1 つも無い読めない版の文書を開いたとき、`GRS` は、表 T-233 の `RS-63` を告げること。'
 const FR_073_SCHEDULE_REFUSED_WHOLE =
-  'もし文書のスケジュールデータの群が動いている造りのスキーマに合わない場合、`GRS` は版によらず文書ごと拒むこと。'
+  'もし文書のスケジュールデータの群が動いている造りのスキーマに合わない場合、`GRS` は版によらず文書ごと拒むこと —— 例外は、版が同じ文書の壊れた所（`FR-382`）だけである。'
 const FR_073_LEAD_TO_THE_LATEST =
-  '`GRS` が 表 T-233 の `RS-48`・`RS-63`・`RS-64` のどの理由を告げるときも、`GRS` は、最新版を入手する所（`_assets/tbl-settings.md` の 表 T-206 の `S-350`）を案内すること。'
+  '`GRS` が 表 T-233 の `RS-63`・`RS-64` のどの理由を告げるときも、`GRS` は、最新版を入手する所（`_assets/tbl-settings.md` の 表 T-206 の `S-350`）を案内すること。'
 const FR_073_NOT_COPIED_INTO_WORDS = '`GRS` は、最新版を入手する所を、告げる語に書き写さないこと。'
 const FR_073_A_LINK = '`GRS` は、差し込んだ所を、字を `S-350` の値そのものとした押せるリンクとして示すこと。'
 const FR_073_NO_REFERENCE = '`GRS` は、開いた頁へ、`GRS` の頁への参照と参照元を渡さないこと。'
@@ -61,12 +62,12 @@ const REQUIREMENT_CLAUSES: readonly (readonly [string, string])[] = [
   ['OP-6 (MUST NOT) a dropped key is not written back', OP_6_DROPPED_NOT_WRITTEN_BACK],
   ['FR-073 (MUST NOT) not refused for being newer', FR_073_NOT_REFUSED_FOR_BEING_NEWER],
   ['FR-073 (MUST NOT) not opened silently', FR_073_NOT_OPENED_SILENTLY],
-  ['FR-073 (MUST) the unread columns are dropped on going on', FR_073_DROPPED_ON_GOING_ON],
+  ['FR-073 (MUST NOT) the unread columns are not dropped to open', FR_073_NOT_OPENED_WITH_COLUMNS_DROPPED],
   ['FR-073 (MUST NOT) they are not carried and written back', FR_073_NOT_CARRIED],
-  ['FR-073 (MUST NOT) nothing is dropped unlisted', FR_073_NOT_DROPPED_UNLISTED],
+  ['FR-360 (MUST) an unread column refuses the newer document with RS-64', FR_360_REFUSED_WITH_RS_64],
   ['FR-073 (MUST) nothing unread opens unasked and tells RS-63', FR_073_RS_63],
   ['FR-073 (MUST) schedule data of the wrong shape refuses the whole document', FR_073_SCHEDULE_REFUSED_WHOLE],
-  ['FR-073 (MUST) every one of the three reasons leads to the latest version', FR_073_LEAD_TO_THE_LATEST],
+  ['FR-073 (MUST) both reasons lead to the latest version', FR_073_LEAD_TO_THE_LATEST],
   ['FR-073 (MUST NOT) the place is not copied into the words', FR_073_NOT_COPIED_INTO_WORDS],
   ['FR-073 (MUST) the place is shown as a link', FR_073_A_LINK],
   ['FR-073 (MUST NOT) the opened page gets no reference', FR_073_NO_REFERENCE],
@@ -140,8 +141,9 @@ describe('FR-024 (MUST) -- what is written fits this build s own schema, at this
     expect(validateDocument(written).errors, FR_024_FITS_THE_SCHEMA).toEqual([])
   })
 
-  it('a document read with unknown, retired and wrong-typed settings and an unread column writes strictly valid', () => {
-    const text = handed(NEWER, (root) => {
+  // Spec: FR-382, IMPS-2015
+  it('a document read with unknown, retired and wrong-typed settings and an unknown column it went on past writes strictly valid', () => {
+    const text = handed(THIS_BUILD, (root) => {
       const settings = settingsOf(root)
       settings[UNKNOWN_KEY] = 7
       settings['exportPngScale'] = 2
@@ -149,7 +151,9 @@ describe('FR-024 (MUST) -- what is written fits this build s own schema, at this
       settings['displayScaleRatio'] = 'not a step'
       firstTaskOf(root)[UNKNOWN_COLUMN] = 'from a later build'
     })
-    const out = jsonFromDocument(opened(text).document)
+    const read = documentFromJson(text, THIS_BUILD)
+    if (read.ok || read.repair === undefined) throw new Error('the broken spot was not offered to go on past (FR-382)')
+    const out = jsonFromDocument(read.repair.reading.document)
     const written = JSON.parse(out) as Group
     expect(validateDocument(written).errors, FR_024_FITS_THE_SCHEMA).toEqual([])
     for (const key of [UNKNOWN_KEY, 'exportPngScale', RETIRED_NESTED_KEY, 'laterWidth', UNKNOWN_COLUMN]) {
@@ -162,7 +166,7 @@ describe('OP-6 (MUST) -- documentSettings is read for what this build s schema k
   it('an unknown key is dropped, not written back, and not told on a document that is not newer', () => {
     const read = opened(handed(THIS_BUILD, (root) => void (settingsOf(root)[UNKNOWN_KEY] = 7)))
     expect(Object.hasOwn(read.document.documentSettings ?? {}, UNKNOWN_KEY)).toBe(false)
-    expect(read.unreadColumns).toEqual([])
+    expect(read.formatVersion, 'OP-6: the document is not newer, so nothing about it is unread').toBe('known')
     expect(Object.hasOwn(settingsOf(writtenOf(read.document)), UNKNOWN_KEY), OP_6_DROPPED_NOT_WRITTEN_BACK).toBe(false)
   })
 
@@ -176,7 +180,7 @@ describe('OP-6 (MUST) -- documentSettings is read for what this build s schema k
     const settings = read.document.documentSettings as unknown as Group
     expect(settings['displayScaleRatio']).toEqual(settingDefaultOf('displayScaleRatio'))
     expect(settings['fontSizePreset']).toBe('large')
-    expect(read.unreadColumns, 'OP-6: not told on a document that is not newer').toEqual([])
+    expect(read.formatVersion, 'OP-6: the document is not newer, so nothing about it is unread').toBe('known')
   })
 
   it('a nested item that became a tool constant (CR-572) is dropped whole, like any unknown key', () => {
@@ -186,19 +190,23 @@ describe('OP-6 (MUST) -- documentSettings is read for what this build s schema k
       }),
     )
     expect(Object.hasOwn(read.document.documentSettings ?? {}, RETIRED_NESTED_KEY)).toBe(false)
-    expect(read.unreadColumns, 'OP-6: not told on a document that is not newer').toEqual([])
+    expect(read.formatVersion, 'OP-6: the document is not newer, so nothing about it is unread').toBe('known')
   })
 
-  // Spec: IMPS-1004, IMPS-1319
-  it('on a newer document, a dropped key and a key put back to its default are listed as unread (OP-6, FR-073)', () => {
-    const read = opened(
+  // Spec: IMPS-1004, IMPS-1319, FR-360
+  it('on a newer document, a key it would drop and a key it would put back to its default refuse it with RS-64 (FR-360)', () => {
+    const read = documentFromJson(
       handed(NEWER, (root) => {
         settingsOf(root)[UNKNOWN_KEY] = 7
         settingsOf(root)['displayScaleRatio'] = 'not a step'
       }),
+      THIS_BUILD,
     )
-    expect(read.unreadColumns.some((one) => one.includes(UNKNOWN_KEY)), FR_073_NOT_DROPPED_UNLISTED).toBe(true)
-    expect(read.unreadColumns.some((one) => one.includes('displayScaleRatio')), FR_073_NOT_DROPPED_UNLISTED).toBe(true)
+    expect(read.ok, FR_360_REFUSED_WITH_RS_64).toBe(false)
+    if (read.ok) return
+    expect(read.reason, FR_360_REFUSED_WITH_RS_64).toBe('RS-64')
+    expect(read.faults.some((one) => one.at.includes(UNKNOWN_KEY)), FR_360_REFUSED_WITH_RS_64).toBe(true)
+    expect(read.faults.some((one) => one.at.includes('displayScaleRatio')), FR_360_REFUSED_WITH_RS_64).toBe(true)
   })
 
   it('no settings key refuses the document, however many are wrong at once (Chapter 6.1, MUST NOT)', () => {
@@ -229,17 +237,20 @@ describe('FR-073 (MUST) -- schedule data of the wrong shape refuses the whole do
     if (!read.ok) expect(read.reason).toBe('RS-64')
   })
 
-  // Spec: IMPS-1316
-  it('an unknown schedule column of a document that is not newer is refused, not dropped (Chapter 6.1)', () => {
+  // Spec: IMPS-1316, IMPS-1319, FR-382
+  it('an unknown schedule column of a document that is not newer is not opened silently, and is offered to drop (Chapter 6.1, FR-382)', () => {
     const read = documentFromJson(handed(THIS_BUILD, (root) => void (firstTaskOf(root)[UNKNOWN_COLUMN] = 1)), THIS_BUILD)
     expect(read.ok, NO_LENIENCY_FOR_SCHEDULE).toBe(false)
+    if (read.ok) return
+    expect(read.reason).toBe('RS-25')
+    expect(read.repair?.unknownColumns, 'FR-382: the column is listed before it is dropped').toEqual([UNKNOWN_COLUMN])
   })
 })
 
 describe('FR-073 -- the reason words name the place of the latest version by its seat', () => {
   const reasons = (DISPLAY_WORDS as { reasons: { specTableRowId: string; nextStep?: { ja: string; en: string } }[] }).reasons
   // Spec: IMPS-1009
-  it.each(['RS-48', 'RS-63', 'RS-64'])('%s holds the {downloadUrl} seat in both languages, and never S-350 itself', (row) => {
+  it.each(['RS-63', 'RS-64'])('%s holds the {downloadUrl} seat in both languages, and never S-350 itself', (row) => {
     const next = reasons.find((one) => one.specTableRowId === row)?.nextStep
     expect(next, `${row} has no next step`).toBeDefined()
     for (const said of [next?.ja ?? '', next?.en ?? '']) {
@@ -265,7 +276,7 @@ const keyOf = (id: string): KeyInput => {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
@@ -275,7 +286,7 @@ const partNameOf = (id: string): string => {
   return name
 }
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: PointerPhase): PointerInput => ({
   kind: 'pointer',
   phase,
@@ -427,14 +438,26 @@ describe('FR-073 through the shell -- a newer document opened and saved', () => 
     expect(told?.nextSteps, FR_073_LEAD_TO_THE_LATEST).toEqual([withDownloadAddress(wordsOf('RS-64').next)])
   })
 
-  it('a newer document, once saved, carries this build s schemaVersion and fits the schema', async () => {
+  // Spec: FR-360
+  it('a newer document with an unread column is refused and tells RS-64, its next step naming S-350', async () => {
     const run = bench()
+    const before = JSON.stringify(run.loop.document())
     await run.openAndReplace(
       handed(NEWER, (root) => {
         titled(root)
         settingsOf(root)[UNKNOWN_KEY] = 7
       }),
     )
+    expect(JSON.stringify(run.loop.document()), FR_360_REFUSED_WITH_RS_64).toBe(before)
+    const told = toldOf(run.last(), 'RS-64')
+    expect(told, FR_360_REFUSED_WITH_RS_64).toBeDefined()
+    expect(told?.nextSteps, FR_073_LEAD_TO_THE_LATEST).toEqual([withDownloadAddress(wordsOf('RS-64').next)])
+    expect(run.last().openModal ?? null, 'IMPS-1005: nothing is asked').toBeNull()
+  })
+
+  it('a newer document, once saved, carries this build s schemaVersion and fits the schema', async () => {
+    const run = bench()
+    await run.openAndReplace(handed(NEWER, titled))
     expect(titleOf(run.loop.document()), 'the handed document replaced the open one').toBe(HANDED_TITLE)
     await run.save()
     const bytes = run.saved[run.saved.length - 1]
@@ -442,6 +465,5 @@ describe('FR-073 through the shell -- a newer document opened and saved', () => 
     const written = JSON.parse(new TextDecoder().decode(bytes)) as Group
     expect(written['schemaVersionUtc'], FR_024_OWN_VERSION).toBe(THIS_BUILD)
     expect(validateDocument(written).errors, FR_024_FITS_THE_SCHEMA).toEqual([])
-    expect(Object.hasOwn(settingsOf(written), UNKNOWN_KEY), FR_073_NOT_CARRIED).toBe(false)
   })
 })

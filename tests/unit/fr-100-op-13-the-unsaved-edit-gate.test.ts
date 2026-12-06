@@ -63,10 +63,10 @@ const keyOf = (id: string): KeyInput => {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -243,7 +243,7 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -427,7 +427,7 @@ describe('T-234 QN-5 -- the question that stands before an unsaved edit is disca
 // Spec: OP-13, SK-21, OP-3, OP-4, U-56
 describe('T-024a OP-13 -- reading the open file again', () => {
   it('⭐ SK-21 is the key table T-036 assigns, and it reaches IF-3 by the reopen route', async () => {
-    expect(SK_21.modifiers.ctrl, 'table T-036 no longer spells SK-21 with Ctrl').toBe(true)
+    expect(SK_21.modifiers.isCtrlPressed, 'table T-036 no longer spells SK-21 with Ctrl').toBe(true)
 
     const built = await stage({ kind: 'writable', fileName: 'plan-a.json' })
     await built.rename('Renamed by the case')

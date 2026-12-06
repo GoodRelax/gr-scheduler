@@ -146,10 +146,15 @@ export function fileOperationKindIn(session: ScreenSession): FileOperationState[
 }
 
 /** @purity pure */
-export function mergeReviewIn(session: ScreenSession): Pick<ScreenViewReadingsTaken, 'mergeCandidates' | 'unreadColumns'> {
+export function mergeReviewIn(
+  session: ScreenSession,
+): Pick<ScreenViewReadingsTaken, 'mergeCandidates' | 'unreadColumns' | 'leftOutTaskNames'> {
   const operation = session.fileFlow.currentFileOperationState
-  if (operation.kind !== 'awaitingMergeMapping') return { mergeCandidates: [], unreadColumns: [] }
-  return { mergeCandidates: operation.mergeCandidates, unreadColumns: operation.unreadColumns }
+  if (operation.kind === 'awaitingBrokenSpotsAnswer') {
+    return { mergeCandidates: [], unreadColumns: operation.unreadColumns, leftOutTaskNames: operation.leftOutTaskNames }
+  }
+  if (operation.kind !== 'awaitingMergeMapping') return { mergeCandidates: [], unreadColumns: [], leftOutTaskNames: null }
+  return { mergeCandidates: operation.mergeCandidates, unreadColumns: operation.unreadColumns, leftOutTaskNames: null }
 }
 
 /** @purity pure */

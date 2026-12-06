@@ -160,7 +160,7 @@ describe('the manuscript these cases are driven by', () => {
   })
 })
 
-const ARM_COLUMN = '構え'
+const ARM_COLUMN = '構えている図形'
 const WHAT_COLUMN = '何の入口か'
 const SURFACE_COLUMN = '面'
 const VALUE_COLUMN = '値'
@@ -347,7 +347,7 @@ const BASE: InputContext = {
   newHighlightBoxId: 'highlight-box-minted-outside',
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',

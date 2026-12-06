@@ -51,7 +51,7 @@ const NT_7_NAMES = '消えるもの・解かれるものがあるとき、`GRS` 
 const NT_8_DISMISS = '`GRS` は、告げた通知を人がその場で消す入口を、その通知に置くこと'
 const NT_8_NOT_ON_NT_7 = '`GRS` は、`NT-7` の確認に、通知を消す入口を置かないこと'
 const NT_9_ONE_LINE = '`GRS` は、通知が示すものと `NT-8` の入口を、1 行に並べること。'
-const NT_9_NO_CAP = '`GRS` は、通知の箱の幅を中身に合わせて変えること —— 固定の幅や、画面に対する割合で頭打ちにすると'
+const NT_9_NO_CAP = '`GRS` は、通知ボックスの幅を中身に合わせて変えること —— 固定の幅や、画面に対する割合で頭打ちにすると'
 
 const NOTIFICATION_AREA = englishName('U-57')
 const CONFIRMATION = englishName('U-55')

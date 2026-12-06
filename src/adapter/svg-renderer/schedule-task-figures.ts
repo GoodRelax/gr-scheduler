@@ -905,11 +905,11 @@ export function landingLinkOf(viewer: ViewerValues): string | null {
 }
 
 // Why: the geometry judged EL-1 once and wrote it as the elision; an end it does not see is not drawn, so not outlined.
-const SEEN_ENDS: Readonly<Record<DependencyLink['elision'], { readonly predecessor: boolean; readonly successor: boolean }>> = {
-  'EL-3': { predecessor: true, successor: true },
-  'EL-4': { predecessor: true, successor: false },
-  'EL-5': { predecessor: false, successor: true },
-  'EL-6': { predecessor: false, successor: false },
+const SEEN_ENDS: Readonly<Record<DependencyLink['elision'], { readonly isPredecessorEndSeen: boolean; readonly isSuccessorEndSeen: boolean }>> = {
+  'EL-3': { isPredecessorEndSeen: true, isSuccessorEndSeen: true },
+  'EL-4': { isPredecessorEndSeen: true, isSuccessorEndSeen: false },
+  'EL-5': { isPredecessorEndSeen: false, isSuccessorEndSeen: true },
+  'EL-6': { isPredecessorEndSeen: false, isSuccessorEndSeen: false },
 }
 
 // Spec: SL-8, EL-16
@@ -921,8 +921,8 @@ function endedTasksOf(input: TaskFiguresInput): ReadonlySet<number> {
   for (const link of input.geometry.dependencies) {
     if (emphasisOf(link, input) === 'none') continue
     const seen = SEEN_ENDS[link.elision]
-    if (seen.predecessor) out.add(link.predecessorUid)
-    if (seen.successor) out.add(link.successorUid)
+    if (seen.isPredecessorEndSeen) out.add(link.predecessorUid)
+    if (seen.isSuccessorEndSeen) out.add(link.successorUid)
   }
   return out
 }

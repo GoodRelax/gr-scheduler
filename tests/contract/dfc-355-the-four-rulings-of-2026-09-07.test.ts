@@ -104,10 +104,10 @@ const EP_1_TITLE_DOES_NOT_MOVE =
   '`GRS` は、`Project Title` を画面と同じ位置に描くこと。'
 
 const EP_1_ONE_ROW_FOR_SIZE_AND_INSET =
-  '`GRS` は、`Project Title` の字の大きさと左の余白を、画面と書き出しで同じ 1 つの行から読むこと'
+  '`GRS` は、`Project Title` の字の大きさと左の余白を、画面とエクスポートで同じ 1 つの行から読むこと'
 
 const EP_1_NO_EXPORT_ONLY_CONSTANT =
-  '`GRS` は、書き出し専用の定数を持たないこと'
+  '`GRS` は、エクスポート専用の定数を持たないこと'
 
 const EP_1_DOES_NOT_MEASURE_THE_DOM =
   '`GRS` は、DOM を直接測って揃えないこと'

@@ -34,7 +34,7 @@ const FR_088_EXCEPTIONS = '`GRS` は、繰り返しの無い例外日（表 T-05
 // Spec: IMPS-728
 const FR_088_DAY_WORKING = '`GRS` は、例外日の行ごとに休みか稼働か（`AT-81`）を選べるようにすること —— 交換相手の `Exception` が休みと稼働の両方を持つ。'
 const FR_088_RECURRING_DELETE =
-  '`GRS` は、取り込んだ繰り返しの例外日を一覧に出すこと。`GRS` は、取り込んだ繰り返しの例外日を消せるようにすること。`GRS` は、取り込んだ繰り返しの例外日を直させないこと。'
+  '`GRS` は、インポートした繰り返しの例外日を一覧に出すこと。`GRS` は、インポートした繰り返しの例外日を消せるようにすること。`GRS` は、インポートした繰り返しの例外日を直させないこと。'
 const FR_088_UNDO = '`GRS` は、暦の変更を取り消しの対象とすること（表 T-027 の `UN-13`）。'
 // Spec: FR-054, IMPS-762
 const FR_054_RESOLVE =
@@ -167,7 +167,7 @@ const projectOf = (document: Document): { calendarUid: number | null; uidHighWat
   weekStartDay: document.scheduleData.project?.weekStartDay ?? null,
 })
 
-const CALM = { gestureInFlight: false, editingInPlace: false, deliveringNotices: false }
+const CALM = { isGestureInFlight: false, isEditingInPlace: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 
 interface Bench {

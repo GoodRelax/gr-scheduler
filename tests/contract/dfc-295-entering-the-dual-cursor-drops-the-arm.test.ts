@@ -116,7 +116,7 @@ const DOCUMENT = {
   },
 } as unknown as Document
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointerOf = (phase: PointerInput['phase']): PointerInput => ({
   kind: 'pointer',

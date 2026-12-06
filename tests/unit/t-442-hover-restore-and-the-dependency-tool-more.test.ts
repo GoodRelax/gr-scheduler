@@ -83,7 +83,7 @@ describe('T-442 a highlight box in a selection moved past the last task group', 
     bench.pressAndRelease(one, at(upper))
     const drawn = frame.geometry.highlightBoxes.find((h) => h.id === HIGHLIGHT_ID)
     expect(drawn, 'premise: the highlight box is drawn').toBeDefined()
-    const shift = { ...bench.NO_MODIFIERS, shift: true }
+    const shift = { ...bench.NO_MODIFIERS, isShiftPressed: true }
     // Why: a highlight box is grabbed by its frame, not its body (T-246 HB-12); a quarter along the top edge is clear of the handles.
     const inBox = { x: drawn!.box.x + drawn!.box.width / 4, y: drawn!.box.y }
     one.send(bench.pointer('down', inBox.x, inBox.y, shift))

@@ -32,7 +32,7 @@
 | 行 ID | 列（`GRS JSON`）| 入力の型 | 対象 | 出す種類 | 備考 | MSPDI |
 | --- | --- | --- | --- | --- | --- | --- |
 | PR-1 | `name` | 文字 | `Task` | `both` | バーに描くラベル | `Task/Name` |
-| PR-34 | `uid` | 数値（読み取り専用） | `Task` | `both` | **読み取り専用。<br>** 文書の中で一意・不変の番号（`_assets/fig-erd-detail.md` の `AT-24`）。<br>表示するだけであり、書き出しの順で変わる `Task/ID`（`DV-4`）ではない | `Task/UID` |
+| PR-34 | `uid` | 数値（読み取り専用） | `Task` | `both` | **読み取り専用。<br>** 文書の中で一意・不変の番号（`_assets/fig-erd-detail.md` の `AT-24`）。<br>表示するだけであり、エクスポートの順で変わる `Task/ID`（`DV-4`）ではない | `Task/UID` |
 | PR-16 | `assignee` | 選択 | `Task` | `both` | 編集できる。<br>入口と選び方は `FR-008` の表 T-225 が持つ。<br> ⚠️ **`Task` の列ではない** —— 実体は `Assignment` であり、表示する名は割当から導出する | `Assignment/ResourceUID`（`mspdi_pj12.xsd:3207`・`xsd:integer`）。<br>名は `Resource/Name` |
 | PR-3 | `start` | 日時 | `Task` | `task` | **予定**の開始日 | `Task/Start` |
 | PR-47 | `finish` | 日時 | `Task` | `task` | **予定**の終了日。<br>⭐ 開始日と別の行にする —— 1 行に 2 つの日付を並べると、名が 2 つの値を兼ね、狭いパネルで折り返す | `Task/Finish` |

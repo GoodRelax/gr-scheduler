@@ -41,7 +41,7 @@ MANUSCRIPT = 'SINGLE SOURCE OF TRUTH'
 EXEMPT = {
     'glossary.json': {
         '/terms[]/renames[]/from': (
-            71, 'a NAME, not prose: a rename of a Japanese label keeps the former '
+            80, 'a NAME, not prose: a rename of a Japanese label keeps the former '
                 'label as written, and xLanguage ja says its language (NDD '
                 'review standard A.2 step 2). 29 on 2026-11-25: the BGQA11 '
                 'renames (JDG-3901, JDG-3903) applied by '
@@ -56,6 +56,8 @@ EXEMPT = {
                 'Japanese labels of report columns (JDG-4112, JDG-4113). '
                 '71 on 2026-11-29: BGQA9 round 7 renamed ten more Japanese '
                 'labels (JDG-3913, JDG-3914, JDG-3916). '
+                '80 on 2026-12-06: BGQA12 renamed nine more Japanese labels '
+                '(JDG-4280..4288, JDG-4518..4524). '
                 'Each later Japanese label rename raises the count by one.'),
     },
     'erd.json': {

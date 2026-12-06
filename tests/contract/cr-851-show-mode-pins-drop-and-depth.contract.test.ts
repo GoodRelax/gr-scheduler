@@ -56,7 +56,7 @@ const titleOf = (bench: ShellBench, id: string) => {
   if (found === undefined) throw new Error(`premise: ${id} is drawn`)
   return found
 }
-const undo = (bench: ShellBench): void => bench.send(keyOf('Z', { ctrl: true }))
+const undo = (bench: ShellBench): void => bench.send(keyOf('Z', { isCtrlPressed: true }))
 
 describe('IMPS-778 (CR-862): a press on a pinned task group drawn under a hide first opens the way, in the same undo step', () => {
   it('IMPS-778 premise: the pinned g3 is drawn although its ancestor g1 is hidden, and g2 is not', () => {
@@ -159,7 +159,7 @@ describe('HF-18: the folded count and the left band of a task group a person fol
     const bench = benchOf({ g2: 'hidden' })
     const title = titleOf(bench, 'g1')
     expect(title.foldedTaskGroupCount).toBe(3)
-    expect(title.hasPersonsHideBelow).toBe(true)
+    expect(title.hasPersonHiddenTaskGroupBelow).toBe(true)
   })
 
   it('HF-18: a pinned g3 drawn under that hide is not counted (2)', () => {
@@ -171,7 +171,7 @@ describe('HF-18: the folded count and the left band of a task group a person fol
     const bench = benchOf({})
     const title = titleOf(bench, 'g1')
     expect(title.foldedTaskGroupCount ?? 0).toBe(0)
-    expect(title.hasPersonsHideBelow ?? false).toBe(false)
+    expect(title.hasPersonHiddenTaskGroupBelow ?? false).toBe(false)
   })
 })
 

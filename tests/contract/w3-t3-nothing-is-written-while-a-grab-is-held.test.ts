@@ -90,7 +90,7 @@ describe('T-023d -- a held grab draws, and writes only on release', () => {
       button: 'left',
       x: from.x + movePx,
       y: from.y,
-      modifiers: { ctrl: false, shift: false, alt: false, meta: false },
+      modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
       clickCount: 1,
     })
     expect(scheduleText(stage), 'premise: the release wrote the move').not.toBe(before)

@@ -65,7 +65,7 @@ const FR_063_SCHEDULE_STAMP_STAYS = '`GRS` は、スケジュールデータの�
 const FR_063_NOT_IN_THE_LOOK =
   '`GRS` は、画面のどの操作も書き換えない値（道具の定数）と、見る人の画面の値（`_assets/tbl-settings.md` の 表 T-206）を、見せ方の群に入れないこと。'
 const FR_080_THE_SCREEN_SHRUNK = '`GRS` が占める画面の全体を'
-const FR_041_SCREEN_AND_PICTURE_ALIKE = '`GRS` は、表 T-236 の行のどれも、画面と書き出した絵とで等しい値で塗ること。'
+const FR_041_SCREEN_AND_PICTURE_ALIKE = '`GRS` は、表 T-236 の行のどれも、画面とエクスポートした絵とで等しい値で塗ること。'
 const DC_7_CLEARS = '本モードを出たとき、`GRS` は、置いた 2 本を消すこと'
 const DC_7_TO_NULL = '置いた 2 本を消したとき、`GRS` は、`dualCursor` を `null` へ戻すこと。'
 const DC_6_NOT_IN_THE_DOCUMENT = '2 本の日付は画面の値であり（`_assets/tbl-settings.md` の 表 T-206 の `S-65`）、文書に入らない'
@@ -97,7 +97,7 @@ function keyOf(id: string): KeyInput {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
@@ -145,7 +145,7 @@ const SCALE_ORDER: readonly string[] = specTable('T-215').rows.map((row) => {
 })
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerInput['phase'], x: number, y: number): PointerInput => ({
   kind: 'pointer', phase, button: 'left', x, y, modifiers: NO_MODIFIERS, clickCount: 1,
