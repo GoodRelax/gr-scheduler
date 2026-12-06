@@ -44,6 +44,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `CommentBoxStyle` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#CommentBoxStyle` | PI-1 | 型。 |
 | `compareDays` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#compareDays` | PI-1 | 2 つの日の前後 |
 | `compareDelayFixRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#compareDelayFixRows` | PI-1 | 修正案の行の既定の並びの比べ方（表 T-374） |
+| `completedCustomColor` | entry | function | `src/entity/document-model/schedule/stored-color.ts#completedCustomColor` | -- | function completedCustomColor(color: CustomColor): CustomColor |
 | `CustomColor` | entry | type | `src/entity/document-model/schedule/stored-color.ts#CustomColor` | -- | type CustomColor = Extract<Color, { readonly type: 'custom' }> |
 | `customColorChosen` | entry | function | `src/entity/document-model/schedule/stored-color.ts#customColorChosen` | PI-1 | カスタムカラーを選んだときの新しい綴り。 |
 | `customSideOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#customSideOf` | PI-1 | いま描いている明暗の側の値を返す（未定義の側は `CV-3` で読み込むときに導いてある）。 |
@@ -150,6 +151,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `nextIssuedUid` | entry | function | `src/entity/document-model/schedule/schedule.ts#nextIssuedUid` | PI-1 | 次に発行する `uid`（`highestIssuedUid` に 1 を足した数）。 |
 | `nextWorkingDay` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#nextWorkingDay` | PI-1 | 起点の**翌稼働日**。 |
 | `NoWorkingDayReached` | entry | class | `src/entity/document-model/schedule/working-calendar.ts#NoWorkingDayReached` | PI-1 | 例外の型 —— 稼働日を数える歩みが、受け入れる範囲（表 T-214）の中で稼働日に着かなかった |
+| `oppositeSideHexOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#oppositeSideHexOf` | -- | function oppositeSideHexOf(hex: string): string |
 | `Paint` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Paint` | PI-1 | 型。 |
 | `PaletteColor` | entry | type | `src/entity/document-model/schedule/stored-color.ts#PaletteColor` | -- | type PaletteColor = Extract<Color, { readonly type: 'palette' }> |
 | `parentCandidatesOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#parentCandidatesOf` | PI-1 | 親の決まらない子の候補の並び（表 T-318 の `IP-4`、`FR-135` の番号の枠） |
@@ -223,6 +225,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `wbsNestingOf` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#wbsNestingOf` | PI-1 | タスクの WBS の木の深さと親の循環（`IV-4`）。 |
 | `WeekDay` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#WeekDay` | -- | interface WeekDay |
 | `weekDayOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#weekDayOf` | PI-1 | 時間帯も持ち回りも持たない曜日の行。 |
+| `withCompletedCustomColors` | entry | function | `src/entity/document-model/schedule/stored-color.ts#withCompletedCustomColors` | -- | function withCompletedCustomColors<T>(value: T, settled?: T): T |
 | `withoutDependencyAt` | entry | function | `src/entity/document-model/schedule/schedule.ts#withoutDependencyAt` | PI-1 | `Task` の依存の並びから、1 つの先行から来る線のうち順で名指した 1 本を除く（表 T-108 の `CM-93`）。 |
 | `withPredecessorLinks` | entry | function | `src/entity/document-model/schedule/schedule.ts#withPredecessorLinks` | PI-1 | `Task` の先行の依存の並びを差し替える。 |
 | `WORKING_DAY_LAG_FORMAT` | entry | const | `src/entity/document-model/schedule/working-calendar.ts#WORKING_DAY_LAG_FORMAT` | PI-1 | `GRS` が解するラグの形式 `7`（`FR-009`・`AT-48`） |
@@ -2601,4 +2604,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1246 name(s) leave through a public entry (652 of them published by table T-064), 1080 more are exported by a file and not by its entry.
+Totals: 1249 name(s) leave through a public entry (652 of them published by table T-064), 1080 more are exported by a file and not by its entry.
