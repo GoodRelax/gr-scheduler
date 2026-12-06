@@ -435,19 +435,6 @@
    "oneInput": false
   },
   {
-   "specTableRowId": "PR-48",
-   "columns": [
-    "id"
-   ],
-   "inputKinds": [
-    "命令"
-   ],
-   "isReadOnly": false,
-   "appliesTo": "CommentBox",
-   "shownFor": null,
-   "oneInput": false
-  },
-  {
    "specTableRowId": "PR-53",
    "columns": [
     "hyperlinkAddress"
@@ -467,6 +454,19 @@
    ],
    "inputKinds": [
     "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "CommentBox",
+   "shownFor": null,
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-48",
+   "columns": [
+    "id"
+   ],
+   "inputKinds": [
+    "命令"
    ],
    "isReadOnly": false,
    "appliesTo": "CommentBox",

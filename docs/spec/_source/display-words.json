@@ -1789,13 +1789,6 @@
    }
   },
   {
-   "specTableRowId": "PR-48",
-   "label": {
-    "ja": "最前面に配置",
-    "en": "Bring to Front"
-   }
-  },
-  {
    "specTableRowId": "PR-53",
    "label": {
     "ja": "ハイパーリンク URL",
@@ -1807,6 +1800,13 @@
    "label": {
     "ja": "ハイパーリンクのタイトル",
     "en": "Hyperlink Title"
+   }
+  },
+  {
+   "specTableRowId": "PR-48",
+   "label": {
+    "ja": "最前面に配置",
+    "en": "Bring to Front"
    }
   },
   {

@@ -44,7 +44,7 @@ const BOX_FONT_NOT_FLOORED = 'コメントボックスの字は本要求の下�
 const FR_006_FONT_SIZE_BELOW_BODY = '`GRS` は、コメントボックスの字の大きさ（表 T-016 の `PR-50`）の行を、本文の欄（`PR-21`）のすぐ下に置くこと。`GRS` は、コメントボックスの字の大きさの行を、見た目の行に数えないこと。'
 const FR_006_LOOK_ORDER = '`GRS` は、どの対象でも、見た目の行を 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べること。'
 // Spec: PR-48
-const PR_48_BELOW_FONT_SIZE = '本文の欄とフォントサイズの欄（`PR-50`）のすぐ下に置く'
+const PR_48_BELOW_FONT_SIZE = '本文の欄・フォントサイズの欄（`PR-50`）・ハイパーリンクの 2 つの欄（`PR-53`・`PR-54`）のすぐ下に置く'
 // Spec: PR-50
 const PR_50_SHOWS_DEFAULT = '列が `null` の箱は、既定の値（`_assets/tbl-settings.md` の表 T-217 の `S-624`）を欄に出す'
 const PR_50_EMPTY_IS_NULL = '欄を空にして確定すると `null` に戻る。'
@@ -548,10 +548,11 @@ describe('T-016 PR-50 and FR-006: the Font Size row sits right after the body ro
     expect(rows.filter((one) => one === 'PR-50')).toHaveLength(1)
   })
 
-  it(`${PR_48_BELOW_FONT_SIZE} -- the comment box panel lists PR-48 immediately after PR-50`, () => {
+  it(`${PR_48_BELOW_FONT_SIZE} -- the comment box panel lists PR-50, PR-53, PR-54 and PR-48 in a row`, () => {
     const rows = panelWith(null).fields.map((one) => one.row)
     expect(rows).toContain('PR-48')
-    expect(rows.indexOf('PR-48')).toBe(rows.indexOf('PR-50') + 1)
+    const from = rows.indexOf('PR-50')
+    expect(rows.slice(from, from + 4)).toEqual(['PR-50', 'PR-53', 'PR-54', 'PR-48'])
   })
 
   it('the row carries one number control on CommentBox.fontSizePx, labelled フォントサイズ', () => {
