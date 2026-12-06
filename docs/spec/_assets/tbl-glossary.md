@@ -228,7 +228,7 @@
 | K-131 | ラベル | `milestoneNameMarkerGap` | マイルストーン名をマーカーから離す隙間 |
 | K-132 | ラベル | `assigneeLabelGap` | 担当と進捗のラベルを開始から離す隙間 |
 | K-147 | ラベル | `progressMarkerEdgeGap` | 進捗ステータスマークを棒の端から離す隙間 |
-| K-133 | ラベル | `milestoneNameStartOfWidth` | マイルストーン名の書き出し ÷ 菱形の幅 |
+| K-133 | ラベル | `milestoneNameStartOfWidth` | マイルストーン名の書き始め ÷ 菱形の幅 |
 | K-33 | ラベル | `labelBaseline` | ベースライン補正 |
 | K-34 | ラベル | `labelHaloOfFont` | 縁取りの太さ ÷ フォント |
 | K-35 | ラベル | `truncateUnits` | 打ち切り幅（半角換算） |

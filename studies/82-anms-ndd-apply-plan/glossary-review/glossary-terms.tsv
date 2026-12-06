@@ -1013,7 +1013,7 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 1012	milestoneNameMarkerGap	specAndCode	labels				milestoneNameMarkerGap	milestoneNameMarkerGap			spec src	K-131		The gap between a milestone name and its mark.	マイルストーン名と印のあいだの隙間。
 1013	assigneeLabelGap	specAndCode	labels				assigneeLabelGap	assigneeLabelGap			spec src	K-132		The gap between the start of a task and its assignee and progress labels.	タスクの開始と、担当と進捗のラベルのあいだの隙間。
 1014	progressMarkerEdgeGap	specAndCode	labels				progressMarkerEdgeGap	progressMarkerEdgeGap			spec src	K-147		The gap between the end of a bar and the Progress Mark.	バーの端と進捗マークのあいだの隙間。
-1015	milestoneNameStartOfWidth	specAndCode	labels				milestoneNameStartOfWidth	milestoneNameStartOfWidth			spec src	K-133		Where a milestone name starts, as a ratio to the width of the diamond.	マイルストーン名の書き出しの位置の、菱形の幅に対する比。
+1015	milestoneNameStartOfWidth	specAndCode	labels				milestoneNameStartOfWidth	milestoneNameStartOfWidth			spec src	K-133		Where a milestone name starts, as a ratio to the width of the diamond.	マイルストーン名の書き始めの位置の、菱形の幅に対する比。
 1016	labelBaseline	specAndCode	labels				labelBaseline	labelBaseline			spec src	K-33		The correction of the text baseline of labels (the line letters sit on, not the earlier plan).	ラベルの文字のベースラインの補正。前回予定のことではない。
 1017	labelHaloOfFont	specAndCode	labels				labelHaloOfFont	labelHaloOfFont			spec src	K-34		The thickness of the halo around label text as a ratio to the text size.	ラベルの文字の縁取りの太さの、文字の大きさに対する比。
 1018	truncateUnits	specAndCode	labels				truncateUnits	truncateUnits			spec src	K-35		The width at which a label is cut, counted in half-width characters.	ラベルを打ち切る幅。半角の文字数で数える。

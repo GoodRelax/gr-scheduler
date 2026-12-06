@@ -21,7 +21,7 @@ describe('CR-720 -- the sentences of LF-19 and of FR-017 that place a ruler labe
 
   it('LF-19 keeps a pulled label out while its right end passes the next label minus S-135', () => {
     expect(unbroken(LF_19_CELL)).toContain(
-      '寄せたラベルの右端（帯の左端にそのラベルの幅を足した位置）が、同じ行の次のラベルの書き出しから `S-135` を引いた位置を越えるあいだは、寄せたラベルを描いてはならない（MUST NOT）',
+      '寄せたラベルの右端（帯の左端にそのラベルの幅を足した位置）が、同じ行の次のラベルの書き始めから `S-135` を引いた位置を越えるあいだは、寄せたラベルを描いてはならない（MUST NOT）',
     )
   })
 

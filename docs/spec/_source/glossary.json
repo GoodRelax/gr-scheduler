@@ -26118,7 +26118,7 @@
    },
    "definition": {
     "en": "Where a milestone name starts, as a ratio to the width of the diamond.",
-    "ja": "マイルストーン名の書き出しの位置の、菱形の幅に対する比。"
+    "ja": "マイルストーン名の書き始めの位置の、菱形の幅に対する比。"
    },
    "xGroup": "labels",
    "xSpecTableRowId": "K-133",
