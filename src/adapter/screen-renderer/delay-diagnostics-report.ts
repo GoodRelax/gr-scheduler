@@ -864,7 +864,7 @@ export function delayDiagnosticsReportMarkdownOf(
   }))
   const dates = {
     documentName: stamp.documentName,
-    statusDateLine: filled(partWordsIn(SUMMARY_WORDS, language)('statusDate'), { date: dateText(report.statusDate) }),
+    statusDateLine: report.outcome === 'notDiagnosed' ? null : filled(partWordsIn(SUMMARY_WORDS, language)('statusDate'), { date: dateText(report.statusDate) }),
     madeAt: stamp.madeAt,
     summaryLine: summaryLineOf(summaryOf(report, all, language, false), language),
   }

@@ -73,7 +73,7 @@ import {
 import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
 import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
-import type { HintHolder } from './under-pointer-hold'
+import { familyPointedIn, type HintHolder } from './under-pointer-hold'
 import { delayDiagnosticsNow, isDelayDiagnosticsReportOpen } from './delay-diagnostics-hold'
 import { SEARCH_WORD_ROW } from './input-context-collection'
 import { placeWithTop, pruneChoiceTo, undoneStepCount, writeScrollPlace } from './document-write-gate'
@@ -453,8 +453,6 @@ function layOutFramePicture(
   const diagnostics = delayDiagnosticsNow(parts)
   // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
   const drawnSettings = diagnostics === null ? settings : withProgressMarksShown(settings)
-  // Why: the Dual Cursor mode answers a hint for EZ-6 alone (CR-870); pointing there marks no parent family, as before.
-  const pointed = dualCursorFollowingIn(parts.readSession()) === null ? underPointer.hintHolder() : null
   const { layout, geometry } = parts.drawnPictureAt({
     schedule: document.scheduleData,
     settings: drawnSettings,
@@ -463,7 +461,7 @@ function layOutFramePicture(
     selection: selectedObjectsIn(parts.readSession()),
     dualCursor: parts.readSession().screen.dualCursor,
     delayDiagnostics: diagnostics?.drawing,
-    parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), pointed, underPointer.grab()),
+    parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), familyPointedIn(parts.readSession(), underPointer.hintHolder()), underPointer.grab()),
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),
   })
   return { drawnSettings, layout, geometry }

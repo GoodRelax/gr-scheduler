@@ -13,7 +13,7 @@ import {
 } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
-import type { ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { ScreenSession, ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { PointerInput } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenPart, ScreenViewReadings } from '../../adapter/screen-renderer/screen-renderer'
 import type { Grabbed } from './pointer-shape'
@@ -209,6 +209,12 @@ export function answersAtPointerOf(
   const session = parts.readSession()
   const answers = answersAtPointer(parts.underPointer.walkOver(frame.geometry, landedLinkIn(session)), x, y)
   return dualCursorFollowingIn(session) === null ? answers : { hit: null, hint: answers.hint }
+}
+
+// Spec: PTD-2, IMPS-1406
+/** @purity pure */
+export function familyPointedIn(session: ScreenSession, holder: HintHolder | null): HintHolder | null {
+  return dualCursorFollowingIn(session) === null ? holder : null
 }
 
 // Spec: EZ-2, IN-3

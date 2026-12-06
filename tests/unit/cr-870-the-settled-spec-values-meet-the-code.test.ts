@@ -15,7 +15,7 @@ import { belowReadoutPlace, showPointTip, tooltipElement } from '../../src/frame
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { decodedDocument } from '../../src/framework/single-html-shell/document-intake'
 import { pressedPointerShapeOf } from '../../src/framework/single-html-shell/pointer-shape'
-import { answersAtPointerOf, underPointerHoldOf } from '../../src/framework/single-html-shell/under-pointer-hold'
+import { answersAtPointerOf, familyPointedIn, underPointerHoldOf } from '../../src/framework/single-html-shell/under-pointer-hold'
 import type { FrameLoopParts, FrameValues } from '../../src/framework/single-html-shell/frame-loop'
 import {
   NOTICE_DISPLAY_OF_REASON,
@@ -61,12 +61,18 @@ const IMPS_2021_REFUSE =
 const IMPS_2021_NO_COUNT = '`GRS` は、`RS-96` に件数を添えないこと'
 const IMPS_378_TARGETS =
   '② ⓪・① に当たらない線どうしで、向かう先の `Task` が違うときは、向かう先の `Task` が文書の並び（`tasks` の順）で後にある線が手前である'
+const EZ_6_TURNS =
+  '`Dual Cursor` のモードにいる間、本行の説明を 3 行の下に置くと窓に収まらないとき、`GRS` は、表 T-028 の `IN-7` の後段と同じに返すこと'
+const PTD_2_NO_FAMILY =
+  '`GRS` は、本モード中の説明のための当たりを、家族の矢印（`FR-135` の 表 T-428 の `IMPS-1406`）の持ち主にしないこと'
+const RW_6_NO_DATE_LINE =
+  'もし実行の結果（表 T-317 の `DX-1`）が「基準日が無いので診断しなかった」の場合、`GRS` は、中身に基準日の行を書かないこと'
 const WM_1_IMAGES =
   '画面に透かしを出している間、`GRS` は、エクスポートする SVG・PNG と、クリップボードへ渡す画像（表 T-024 の `IO-6`）に、画面と同じ透かしを描くこと'
 
 // Spec: EZ-6, PTD-2, IN-2, RW-4, IMPS-2021, IMPS-378, WM-1
 describe('CR-870 -- the clauses these tests are driven by still stand', () => {
-  it.each([EZ_6_BELOW, EZ_6_KEEPS_READOUT, PTD_2_NO_PRESS_HIT, PTD_2_HINT_HIT, IN_2_ARROW, RW_4_NOT_DIAGNOSED, IMPS_2021_REFUSE, IMPS_2021_NO_COUNT, IMPS_378_TARGETS, WM_1_IMAGES])(
+  it.each([EZ_6_BELOW, EZ_6_KEEPS_READOUT, PTD_2_NO_PRESS_HIT, PTD_2_HINT_HIT, IN_2_ARROW, RW_4_NOT_DIAGNOSED, IMPS_2021_REFUSE, IMPS_2021_NO_COUNT, IMPS_378_TARGETS, WM_1_IMAGES, EZ_6_TURNS, PTD_2_NO_FAMILY, RW_6_NO_DATE_LINE])(
     '%s',
     (clause) => {
       expect(REQUIREMENTS).toContain(clause)
@@ -195,22 +201,29 @@ describe('SCN-96 -- while measuring with the Dual Cursor, a pointer rested on a 
     expect(readoutLayer.children, 'the readout stays in its layer beside the tip').toHaveLength(1)
   })
 
-  it('near the right edge the tip turns to the readout right edge, inside S-339', () => {
+  it(`${EZ_6_TURNS}: near the right edge the tip turns to the readout right edge, inside S-339`, () => {
     const { readout, tip } = placedPair({ x: 960, y: 120 }, { width: 1000, height: 700 })
     expect(tip.left + tip.width, 'right edges lined up').toBe(readout.left + readout.width)
     expect(tip.left).toBeGreaterThanOrEqual(MARGIN)
     expect(overlaps(tip, readout)).toBe(false)
   })
 
-  it('near the bottom edge the tip turns above the readout, never over it', () => {
+  it(`${EZ_6_TURNS}: near the bottom edge the tip turns above the readout, never over it`, () => {
     const { readout, tip } = placedPair({ x: 100, y: 560 }, { width: 1000, height: 700 })
     expect(tip.top + tip.height, 'right above the three lines').toBe(readout.top)
     expect(overlaps(tip, readout)).toBe(false)
   })
 
-  it('belowReadoutPlace: when neither below nor above fits, the tip stays below', () => {
+  it(`${EZ_6_TURNS}: when neither below nor above fits, the tip stays below`, () => {
     const readout = { left: 100, top: 30, right: 300, bottom: 90 }
     expect(belowReadoutPlace(readout, TIP_SIZE, { width: 1000, height: 150 })).toEqual({ left: 100, top: 90 })
+  })
+
+  it(`${PTD_2_NO_FAMILY}: the hint of the mode points at no parent family; out of the mode it does`, () => {
+    const holder = { kind: 'task' as const, taskUid: G }
+    expect(familyPointedIn(emptyScreenSession, holder), 'premise: out of the mode the pointed task owns its family').toEqual(holder)
+    expect(familyPointedIn(measuring('placingCursorA'), holder)).toBeNull()
+    expect(familyPointedIn(measuring('placingCursorB'), holder)).toBeNull()
   })
 
   it('belowReadoutPlace: when the tip is wider than the room, its left edge stands S-339 in', () => {
@@ -280,6 +293,19 @@ describe('SCN-59 -- with no status date, the summary says the run did not diagno
     expect(shown.length).toBeGreaterThan(2)
   })
 
+  it.each(['ja', 'en'] as const)(
+    'SCN-59 UC-015 (%s): Given no status date, When the report is copied as Markdown, Then no status date line is written @UC-015.RJ1',
+    (language) => {
+      const statusDateWord = summaryWord('statusDate')[language].replace('{date}', '').trim()
+      const isDateLine = (line: string): boolean => line.startsWith(`- ${statusDateWord}`)
+      const lines = markdownOf(NOT_DIAGNOSED, language).split('\n')
+      expect(lines.filter(isDateLine), 'RW-6: the status date line is left out').toEqual([])
+      expect(lines, 'the summary line is the notDiagnosed word alone').toContain(summaryWord('notDiagnosed')[language])
+      const diagnosed = markdownOf(DIAGNOSED, language).split('\n')
+      expect(diagnosed.filter(isDateLine), 'premise: a diagnosed copy writes it').toEqual([`- ${summaryWord('statusDate')[language].replace('{date}', '2027/01/08')}`])
+    },
+  )
+
   it.each(['ja', 'en'] as const)('%s: the Markdown copy (RW-6) writes the same one-word summary, with no count', (language) => {
     const text = markdownOf(NOT_DIAGNOSED, language)
     expect(text).toContain(summaryWord('notDiagnosed')[language])
@@ -321,7 +347,10 @@ describe('SCN-38 / SCN-76 -- an MSPDI that does not conform to the schema is ref
       expect(said).toContain('MSPDI')
       expect(said).toContain('Microsoft Office Project 2007 XML Data Interchange Schema')
       expect(said).toContain('mspdi_pj12.xsd')
-      expect(said).toContain('The Microsoft Project 2013 XML Data Interchange Schema')
+      expect(said, 'in a sentence the pj15 name starts with a lower-case "the" (M1)').toContain(
+        'the Microsoft Project 2013 XML Data Interchange Schema',
+      )
+      expect(said).not.toContain('The Microsoft Project 2013')
       expect(said).toContain('mspdi_pj15.xsd')
     }
   })
