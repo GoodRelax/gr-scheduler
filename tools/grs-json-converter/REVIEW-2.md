@@ -77,8 +77,8 @@ too (IV-4, IV-10, IV-11, IV-17, IV-21, IV-24, and IV-14 outside the tasks) is st
    deletes a task with a day outside the accepted range (its second version only ignored that refusal, and
    then counted the task's other refusals against a file the beta opens). Run it after any change
    to `alpha-to-beta.mjs` or to the beta open checks (`schedule-invariants.ts`, `validate-imported-document.ts`,
-   `json-codec.ts`). It is not in CI: it needs the alpha source (a second checkout of main) and about two
-   minutes, and changing CI is the owner's call. Until the owner decides, the PR that touches those files runs
+   `json-codec.ts`). It is not in CI: it needs the alpha source (a second checkout of main) and about three
+   and a half minutes (200 s for --n 3000 on 4 cloud cores, 2026-12-06), and changing CI is the owner's call. Until the owner decides, the PR that touches those files runs
    it by hand and pastes its last line; the beta-open check in the unit tests (1) and the guard (2) stand in CI.
 4. R13 states the rule the converter now follows: never refuse what the alpha GRS opened, unless it refused it too.
 
