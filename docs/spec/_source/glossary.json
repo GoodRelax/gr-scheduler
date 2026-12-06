@@ -15870,6 +15870,690 @@
    ]
   },
   {
+   "key": "pointerShape",
+   "label": {
+    "en": "Pointer Shape",
+    "ja": "ポインターの形"
+   },
+   "definition": {
+    "en": "The Pointer Shape: the shape the Pointer takes to show what a press does at that place. GRS either borrows a shape of the browser or draws its own picture.",
+    "ja": "ポインターの形: その場所で押すと何が起きるかを示す、ポインターの形。GRS はブラウザーの形を借りるか、自分で絵を描く。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointer",
+   "checkedBasis": [
+    "JDG-4545"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "pointingHand",
+   "label": {
+    "en": "Pointing Hand",
+    "ja": "指"
+   },
+   "definition": {
+    "en": "The Pointing Hand: the browser hand with one raised finger, over a place where a press does something at once, such as a button, a link or a Progress Status Mark.",
+    "ja": "指: 指を 1 本立てたブラウザーの手。ボタン・リンク・進捗ステータスマークのように、押せばすぐ何かが起きる所で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-7",
+   "checkedBasis": [
+    "JDG-4546"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "openHand",
+   "label": {
+    "en": "Open Hand",
+    "ja": "てのひら"
+   },
+   "definition": {
+    "en": "The Open Hand: the browser hand with open fingers, over a Grab Area that moves when dragged, such as the body of a task, a Comment Box or a Grip.",
+    "ja": "てのひら: 指を開いたブラウザーの手。タスクの本体・コメントボックス・グリップのように、引けば動く掴み領域の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-8",
+   "checkedBasis": [
+    "JDG-4546"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "closedHand",
+   "label": {
+    "en": "Closed Hand",
+    "ja": "握った手"
+   },
+   "definition": {
+    "en": "The Closed Hand: the browser hand with closed fingers, while a person holds something and moves it, such as a pan of the view or a task dragged from the Open Hand.",
+    "ja": "握った手: 指を握ったブラウザーの手。表示のパンや、てのひらから引き始めたタスクのように、人が掴んで動かしているあいだ出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "checkedBasis": [
+    "JDG-4546"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "dividerDoubleArrow",
+   "label": {
+    "en": "Divider Double Arrow",
+    "ja": "仕切りの両矢印"
+   },
+   "definition": {
+    "en": "The Divider Double Arrow: the browser shape of a vertical divider with arrows to the left and right, over a vertical line that moves sideways, such as the Status Line, the edge between panels or the edge between table columns.",
+    "ja": "仕切りの両矢印: 縦の仕切りに左右の矢印が付いたブラウザーの形。基準日線・パネルの境界・表の列の境目のように、左右へ動く縦の線の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-10",
+   "renames": [
+    {
+     "from": "左右の境目",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner named pointer shapes by their look, not by where they appear (BGQA32 question 3).",
+      "ja": "持ち主が、ポインターの形を出る場所ではなく見た目で名付けると決めた（BGQA32 の問 3）。"
+     },
+     "basis": [
+      "JDG-4547"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4547"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "fourWayArrow",
+   "label": {
+    "en": "Four-Way Arrow",
+    "ja": "四方の矢印"
+   },
+   "definition": {
+    "en": "The Four-Way Arrow: the browser shape with arrows up, down, left and right, over a point that moves in every direction, such as the Leader Target of a Comment Box.",
+    "ja": "四方の矢印: 上下左右に矢印が付いたブラウザーの形。コメントボックスの線先のように、どの向きへも動く点の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-11",
+   "renames": [
+    {
+     "from": "上下左右",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner named pointer shapes by their look, not by where they appear (BGQA32 question 3).",
+      "ja": "持ち主が、ポインターの形を出る場所ではなく見た目で名付けると決めた（BGQA32 の問 3）。"
+     },
+     "basis": [
+      "JDG-4547"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4547"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "leftRightDoubleArrow",
+   "label": {
+    "en": "Left-Right Double Arrow",
+    "ja": "左右の両矢印"
+   },
+   "definition": {
+    "en": "The Left-Right Double Arrow: the browser shape that stretches to the left and right, over the left and right edges of a window and of a Highlight Box.",
+    "ja": "左右の両矢印: 左右へ引き伸ばすブラウザーの形。ウィンドウとハイライトボックスの左右の辺の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-12",
+   "renames": [
+    {
+     "from": "左右の辺",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner named pointer shapes by their look, not by where they appear (BGQA32 question 3).",
+      "ja": "持ち主が、ポインターの形を出る場所ではなく見た目で名付けると決めた（BGQA32 の問 3）。"
+     },
+     "basis": [
+      "JDG-4547"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4547"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "upDownDoubleArrow",
+   "label": {
+    "en": "Up-Down Double Arrow",
+    "ja": "上下の両矢印"
+   },
+   "definition": {
+    "en": "The Up-Down Double Arrow: the browser shape that stretches up and down, over the top and bottom edges of a window and of a Highlight Box.",
+    "ja": "上下の両矢印: 上下へ引き伸ばすブラウザーの形。ウィンドウとハイライトボックスの上下の辺の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-13",
+   "renames": [
+    {
+     "from": "上下の辺",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner named pointer shapes by their look, not by where they appear (BGQA32 question 3).",
+      "ja": "持ち主が、ポインターの形を出る場所ではなく見た目で名付けると決めた（BGQA32 の問 3）。"
+     },
+     "basis": [
+      "JDG-4547"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4547"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "fallingDiagonalDoubleArrow",
+   "label": {
+    "en": "Falling Diagonal Double Arrow",
+    "ja": "右下がりの両矢印"
+   },
+   "definition": {
+    "en": "The Falling Diagonal Double Arrow: the browser shape that stretches to the top left and the bottom right, over those corners of a window and of a Highlight Box.",
+    "ja": "右下がりの両矢印: 左上と右下へ引き伸ばすブラウザーの形。ウィンドウとハイライトボックスのその隅の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-14",
+   "renames": [
+    {
+     "from": "左上と右下の隅",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner named pointer shapes by their look, not by where they appear (BGQA32 question 3).",
+      "ja": "持ち主が、ポインターの形を出る場所ではなく見た目で名付けると決めた（BGQA32 の問 3）。"
+     },
+     "basis": [
+      "JDG-4547"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4547"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "risingDiagonalDoubleArrow",
+   "label": {
+    "en": "Rising Diagonal Double Arrow",
+    "ja": "右上がりの両矢印"
+   },
+   "definition": {
+    "en": "The Rising Diagonal Double Arrow: the browser shape that stretches to the top right and the bottom left, over those corners of a window and of a Highlight Box.",
+    "ja": "右上がりの両矢印: 右上と左下へ引き伸ばすブラウザーの形。ウィンドウとハイライトボックスのその隅の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-15",
+   "renames": [
+    {
+     "from": "右上と左下の隅",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner named pointer shapes by their look, not by where they appear (BGQA32 question 3).",
+      "ja": "持ち主が、ポインターの形を出る場所ではなく見た目で名付けると決めた（BGQA32 の問 3）。"
+     },
+     "basis": [
+      "JDG-4547"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4547"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "defaultArrow",
+   "label": {
+    "en": "Default Arrow",
+    "ja": "既定の矢印"
+   },
+   "definition": {
+    "en": "The Default Arrow: the plain arrow of the browser, where the Pointer hits nothing; a drag from there selects a range.",
+    "ja": "既定の矢印: ブラウザーのふだんの矢印。ポインターが何にも当たらない所で出し、そこから引けば範囲選択になる。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "checkedBasis": [
+    "JDG-4548",
+    "JDG-4552"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "drawingCrosshair",
+   "label": {
+    "en": "Drawing Crosshair",
+    "ja": "作図の十字"
+   },
+   "definition": {
+    "en": "The Drawing Crosshair: the thin cross of the browser, while a shape is armed and a press draws it.",
+    "ja": "作図の十字: ブラウザーの細い十字。図形を構えていて、押せばそれを描くあいだ出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "renames": [
+    {
+     "from": "作図の合図",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner put shape names in place of role words (BGQA32 question 6).",
+      "ja": "持ち主が、役の言葉の代わりに形の名を使うと決めた（BGQA32 の問 6）。"
+     },
+     "basis": [
+      "JDG-4552"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4548",
+    "JDG-4552"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "copyArrow",
+   "label": {
+    "en": "Copy Arrow",
+    "ja": "コピーの矢印"
+   },
+   "definition": {
+    "en": "The Copy Arrow: the browser arrow with a small plus, while a person drags the selection with Ctrl to copy it.",
+    "ja": "コピーの矢印: 小さな + が付いたブラウザーの矢印。人が Ctrl を押しながら選択を引いてコピーしているあいだ出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-16",
+   "renames": [
+    {
+     "from": "コピー",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner settled the name so that it says the shape and differs from other names (BGQA32 question 4).",
+      "ja": "持ち主が、形を言い、ほかの名と綴りが重ならない名に決めた（BGQA32 の問 4）。"
+     },
+     "basis": [
+      "JDG-4548"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4548"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "prohibitionSign",
+   "label": {
+    "en": "Prohibition Sign",
+    "ja": "禁止の印"
+   },
+   "definition": {
+    "en": "The Prohibition Sign: the browser circle with a slash, over a place where a press does nothing because the operation cannot be done there.",
+    "ja": "禁止の印: 斜線の入ったブラウザーの丸。その操作ができないので押しても何も起きない所の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-18",
+   "renames": [
+    {
+     "from": "禁止",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner settled the name so that it says the shape and differs from other names (BGQA32 question 4).",
+      "ja": "持ち主が、形を言い、ほかの名と綴りが重ならない名に決めた（BGQA32 の問 4）。"
+     },
+     "basis": [
+      "JDG-4548"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4548",
+    "JDG-4549"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "iBeam",
+   "label": {
+    "en": "I-Beam",
+    "ja": "I ビーム"
+   },
+   "definition": {
+    "en": "The I-Beam: the browser shape like the letter I, over a field where a person types text, such as the text of a Comment Box being edited. The browser chooses it; GRS sets no rule for it.",
+    "ja": "I ビーム: I の字のようなブラウザーの形。直しているコメントボックスの文のように、人が文字を打つ欄の上で出す。ブラウザーが選び、GRS は決まりを持たない。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "checkedBasis": [
+    "JDG-4553"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "boxArrow",
+   "label": {
+    "en": "Box Arrow",
+    "ja": "箱の矢印"
+   },
+   "definition": {
+    "en": "The Box Arrow: a wide, box-like arrow that GRS draws over the start and finish ends of the Task Bars. Its fill tells the Plan from the Actual.",
+    "ja": "箱の矢印: タスクバーの開始と終了の端の上で GRS が描く、幅の広い箱型の矢印。塗りで予定と実績を分ける。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-1",
+   "checkedBasis": [
+    "JDG-4550",
+    "JDG-4551"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "hollowLeftBoxArrow",
+   "label": {
+    "en": "Hollow Left Box Arrow",
+    "ja": "白抜きの左の箱の矢印"
+   },
+   "definition": {
+    "en": "The Hollow Left Box Arrow: the white Box Arrow pointing left, over the start of the Plan Bar.",
+    "ja": "白抜きの左の箱の矢印: 左を向いた白の箱の矢印。予定バーの開始の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "boxArrow",
+   "xSpecTableRowId": "PK-1",
+   "checkedBasis": [
+    "JDG-4551"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "hollowRightBoxArrow",
+   "label": {
+    "en": "Hollow Right Box Arrow",
+    "ja": "白抜きの右の箱の矢印"
+   },
+   "definition": {
+    "en": "The Hollow Right Box Arrow: the white Box Arrow pointing right, over the finish of the Plan Bar.",
+    "ja": "白抜きの右の箱の矢印: 右を向いた白の箱の矢印。予定バーの終了の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "boxArrow",
+   "xSpecTableRowId": "PK-1",
+   "checkedBasis": [
+    "JDG-4551"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "filledLeftBoxArrow",
+   "label": {
+    "en": "Filled Left Box Arrow",
+    "ja": "塗りの左の箱の矢印"
+   },
+   "definition": {
+    "en": "The Filled Left Box Arrow: the black Box Arrow pointing left, over the start of the Actual Bar or of the Actual Dummy.",
+    "ja": "塗りの左の箱の矢印: 左を向いた黒の箱の矢印。実績バーか実績ダミーの開始の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "boxArrow",
+   "xSpecTableRowId": "PK-1",
+   "checkedBasis": [
+    "JDG-4551"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "filledRightBoxArrow",
+   "label": {
+    "en": "Filled Right Box Arrow",
+    "ja": "塗りの右の箱の矢印"
+   },
+   "definition": {
+    "en": "The Filled Right Box Arrow: the black Box Arrow pointing right, over the finish of the Actual Bar or of the Actual Dummy.",
+    "ja": "塗りの右の箱の矢印: 右を向いた黒の箱の矢印。実績バーか実績ダミーの終了の上で出す。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "boxArrow",
+   "xSpecTableRowId": "PK-1",
+   "checkedBasis": [
+    "JDG-4551"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "slopeTriangle",
+   "label": {
+    "en": "Slope Triangle (Start / Finish)",
+    "ja": "スロープの三角（開始 ／ 終了）"
+   },
+   "definition": {
+    "en": "The Slope Triangle: a right triangle that GRS draws over a Slope Handle. The start one spreads to the top left, the finish one to the bottom right.",
+    "ja": "スロープの三角: スロープハンドルの上で GRS が描く直角三角形。開始のものは左上へ、終了のものは右下へ広がる。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-3",
+   "renames": [
+    {
+     "from": "三角 入 ／ 出",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner settled the name: Slope replaced Fade, and the names say the shape (BGQA32 question 5).",
+      "ja": "持ち主が名を決めた。フェードはスロープに改めており、名は形を言う（BGQA32 の問 5）。"
+     },
+     "basis": [
+      "JDG-4550"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4550"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "lineArrow",
+   "label": {
+    "en": "Line Arrow",
+    "ja": "線の矢印"
+   },
+   "definition": {
+    "en": "The Line Arrow: a thin arrow with a narrow head that GRS draws over a Dependency Line.",
+    "ja": "線の矢印: 依存線の上で GRS が描く、細い軸と細い矢じりの矢印。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-4",
+   "checkedBasis": [
+    "JDG-4550"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "hollowCircle",
+   "label": {
+    "en": "Hollow Circle",
+    "ja": "白抜きの円"
+   },
+   "definition": {
+    "en": "The Hollow Circle: the white circle that GRS draws over the Plan of a milestone.",
+    "ja": "白抜きの円: マイルストーンの予定の上で GRS が描く白の円。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-5",
+   "checkedBasis": [
+    "JDG-4550"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "filledCircle",
+   "label": {
+    "en": "Filled Circle",
+    "ja": "塗りの円"
+   },
+   "definition": {
+    "en": "The Filled Circle: the black circle that GRS draws over the Actual or the Actual Dummy of a milestone.",
+    "ja": "塗りの円: マイルストーンの実績か実績ダミーの上で GRS が描く黒の円。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-5",
+   "checkedBasis": [
+    "JDG-4550"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "resumeBentArrow",
+   "label": {
+    "en": "Resume Bent Arrow",
+    "ja": "再開の折れ矢印"
+   },
+   "definition": {
+    "en": "The Resume Bent Arrow: the bent arrow of the Resume Mark, which GRS draws over the Resume Mark.",
+    "ja": "再開の折れ矢印: 再開マークと同じ折れ矢印。再開マークの上で GRS が描く。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-9",
+   "checkedBasis": [
+    "JDG-4550"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
+   "key": "parentChildLink",
+   "label": {
+    "en": "Parent-Child Link",
+    "ja": "親子をつなぐ形"
+   },
+   "definition": {
+    "en": "The Parent-Child Link: a parent bar above, a child bar below and an upward arrow between them, which GRS draws while the Parent Task tool is armed.",
+    "ja": "親子をつなぐ形: 上に親のバー、下に子のバー、その間に上向きの矢印。親タスクの道具を構えているあいだ GRS が描く。"
+   },
+   "xGroup": "pointerParts",
+   "xParent": "pointerShape",
+   "xSpecTableRowId": "PK-17",
+   "renames": [
+    {
+     "from": "親タスクと子タスクをつなぐ形",
+     "version": "BGQA32",
+     "reason": {
+      "en": "The owner settled the name: Slope replaced Fade, and the names say the shape (BGQA32 question 5).",
+      "ja": "持ち主が名を決めた。フェードはスロープに改めており、名は形を言う（BGQA32 の問 5）。"
+     },
+     "basis": [
+      "JDG-4550"
+     ],
+     "xAppliedToSpec": false,
+     "xLanguage": "ja"
+    }
+   ],
+   "checkedBasis": [
+    "JDG-4550"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "item",
    "label": {
     "en": "Selectable Object",
