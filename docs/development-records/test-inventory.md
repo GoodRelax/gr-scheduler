@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 542 | 6883 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 210 | 1416 | 2 | 0 | 0 | 2 |
+| `system` | TS-3 | - | 210 | 1417 | 4 | 0 | 0 | 2 |
 | `unit` | TS-6 | - | 253 | 4726 | 1 | 1 | 2 | 2 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1032 | 13149 | 13 | 1 | 14 | 8 |
+| **all** | | | 1032 | 13150 | 15 | 1 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -55,12 +55,12 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - |
 
-## 5. Expected-to-fail cases (13)
+## 5. Expected-to-fail cases (15)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 10 of 13.
+named either way: 10 of 15.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
@@ -74,6 +74,8 @@ named either way: 10 of 13.
 | `tests/contract/state-machine-gesture.contract.test.ts` | %s (DFC-687) | DFC-687 |
 | `tests/contract/state-machine-gesture.contract.test.ts` | pointerPressed on entry %s (DFC-687) | DFC-687 |
 | `tests/contract/usecase-one-to-one.contract.test.ts` | T-062 | none |
+| `tests/system/cr-571-the-search-panel-through-the-keys.test.ts` | (title computed at run time) | DFC-3923 |
+| `tests/system/cr-597-the-search-panel-word-jump-and-grab.test.ts` | (title computed at run time) | DFC-3923 |
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
@@ -905,11 +907,11 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-570-tree-state-drawing-and-arming.test.ts` | 6 | - | - | T-233, T-329 | HF-2, HF-10, HF-11, HF-13, RS-28, RS-29, RS-30, RS-31, RS-32 | - | - | - | - |
 | `tests/system/cr-570-tree-state-on-the-large-sample.test.ts` | 12 | FR-055 | - | T-051, T-328, T-329 | HF-2, HF-3, HF-8, HF-10, HF-11, HF-13, IC-15, MK-4, OP-3, OP-10, ZE-1, ZE-2, ZE-3 | - | - | - | - |
 | `tests/system/cr-570-tree-state-paste.test.ts` | 2 | FR-033 | - | T-223 | DU-2 | - | - | - | - |
-| `tests/system/cr-571-the-search-panel-through-the-keys.test.ts` | 7 | - | - | T-076, T-103, T-330 | EP-17, EP-18, EP-19, EP-20, EP-21, EP-23, IN-4, IN-5a, MK-10, SK-24, SV-2, SV-14 | - | - | - | - |
+| `tests/system/cr-571-the-search-panel-through-the-keys.test.ts` | 8 | - | - | T-076, T-103, T-330 | EP-17, EP-18, EP-19, EP-20, EP-21, EP-23, IN-4, IN-5a, MK-10, SK-24, SV-2, SV-14 | - | - | 1: DFC-3923 | - |
 | `tests/system/cr-574-help-window.test.ts` | 17 | FR-036, FR-038, FR-069 | - | T-036, T-103, T-109, T-206, T-335, T-336, T-337 | GR-24, GR-25, HN-1, HN-2, HN-4, HN-5, HN-7, IC-2, IC-22, IC-52, IC-62, IC-128, IC-129, IC-130, IC-131, IN-4, OP-3, OPQ-19, S-201, S-202, S-203, S-350, S-423, S-434, S-436, S-458, S-459, SK-12, UZ-5, UZ-7, UZ-13, WB-2, WB-3, WB-4, WB-5, WB-6, WB-8, WB-9 | - | - | - | - |
 | `tests/system/cr-575-the-palette-stays-grabbable-over-the-header.test.ts` | 7 | FR-053, FR-152 | - | T-103, T-109, T-212, T-337 | GR-19, IC-22, IC-75, IN-3, OP-3, S-124, UZ-5, UZ-7, UZ-8 | - | - | - | - |
 | `tests/system/cr-576-icon-and-task-hints-wait-on-their-own-clocks.test.ts` | 7 | FR-038 | - | T-023d, T-109, T-212 | EZ-2, EZ-6, IC-20, IN-3, IN-4, OP-3, S-124, S-439, TL-5, TL-10, TL-11, U-31, U-53, UZ-2 | - | - | - | - |
-| `tests/system/cr-597-the-search-panel-word-jump-and-grab.test.ts` | 14 | - | - | T-103, T-107, T-109 | AM-25, AT-114, GR-24, GR-25, IF-9, IN-1, IN-4, RG-16, SJ-1, SJ-2, SJ-4, SQ-1, SQ-2, SQ-7, SV-2, SV-5, SV-10, SV-11, U-32, WS-2 | - | - | - | - |
+| `tests/system/cr-597-the-search-panel-word-jump-and-grab.test.ts` | 14 | - | - | T-103, T-107, T-109 | AM-25, AT-114, GR-24, GR-25, IF-9, IN-1, IN-4, RG-16, SJ-1, SJ-2, SJ-4, SQ-1, SQ-2, SQ-7, SV-2, SV-5, SV-10, SV-11, U-32, WS-2 | - | - | 1: DFC-3923 | - |
 | `tests/system/cr-610-cr-612-the-built-page-saves-and-opens.test.ts` | 8 | FR-027, FR-067, FR-095 | - | T-024, T-226, T-342 | BT-1, BT-4, HS-1, HS-2, HS-3, HS-8, IC-2, NT-1, OP-2, OP-19, RS-67, SK-25, SX-1, U-31 | - | - | - | - |
 | `tests/system/cr-613-cr-620-built-relay.test.ts` | 11 | NFR-004, UC-012 | - | T-232 | AG-12, CN-1, PO-7 | - | - | - | - |
 | `tests/system/cr-617-the-delay-diagnostics-report-window.test.ts` | 7 | FR-038, FR-130, UC-015 | - | T-103, T-109, T-347 | IC-40, IC-52, IC-107, IC-108, IC-140, IC-168, RG-16, RW-1, RW-2, RW-3, RW-5, S-451 | - | - | - | - |

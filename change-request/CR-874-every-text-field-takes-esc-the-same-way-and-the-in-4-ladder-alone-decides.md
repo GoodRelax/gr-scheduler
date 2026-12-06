@@ -69,6 +69,9 @@ SV-14 を指す所      要求 5 件 / 参照 12 か所
 | `IF-9` の面（`DomScreenSurface`）と、`Esc` の段を組む所 | 新しい答え「焦点が文字入力を受ける欄の中にあるか」を足し、`IN-4` の第 2 階層をこの答えで立てる。変換中（`KeyboardEvent.isComposing` が真）の `Esc` は段を消費せず、既定動作を止めない |
 | `docs/spec/_source/state-machines.json`（表 T-283） | ⛔ **必ず直す**（コードと同じ波で —— 規則 02 の 3.5）。`RG-2` の「段ごとの状態のキー」を `fieldEditStateMachine.editingField` から「フレームの値（焦点が文字入力を受ける欄の中にあるか —— `IF-9`）」へ、注「面が消費する（`IF-9`）」を「段が当て、面は欄を戻して焦点を入れ物へ移す（`IF-9`）」へ替える。表 T-292 の `editingField` は変えない |
 
+⭐ 赤で固定した試験（`test.fail`、台帳の行 `DFC-3923`）: `tests/system/cr-571-the-search-panel-through-the-keys.test.ts` の「Esc with the focus in the field leaves the field and keeps the panel; the next Esc closes it」と、`tests/system/cr-597-the-search-panel-word-jump-and-grab.test.ts` の RG-16 の場面。コードが本 CR に合うと緑になって赤く知らせるので、そのとき `test.fail` を外す。
+⚠️ コードを合わせたら、検索の欄・プロパティパネルの欄に焦点を置いたまま `Esc` を押す今の試験を全部走らせ直す（`tests/system` で `Escape` と `SV-2` を grep する）。焦点が欄にあるかどうかで 1 回目の `Esc` の答えが変わる。
+
 試験の観点（仕様だけを読む別のサブエージェントが書く。Gherkin）:
 
 ```gherkin
