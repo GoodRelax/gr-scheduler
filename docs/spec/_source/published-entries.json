@@ -1161,6 +1161,24 @@
      }
     },
     {
+     "name": "withCompletedCustomColors",
+     "note": {
+      "ja": [
+       "片側が未定義のカスタムカラーを、受けた所で `CV-3` で導いて埋める（導いた側に印を付ける）。",
+       "`CV-3`"
+      ]
+     }
+    },
+    {
+     "name": "hslOf",
+     "note": {
+      "ja": [
+       "`#rrggbb` を HSL で読む。",
+       "`CV-3` と `CV-10` が同じ 1 本を読む"
+      ]
+     }
+    },
+    {
      "name": "taskGroupNameOf",
      "note": {
       "ja": [

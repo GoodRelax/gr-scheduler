@@ -14,6 +14,7 @@ import {
   DEFAULT_CALENDAR_VALUES,
   PRINTED_TIME_ZONE,
   customSideOf,
+  hslOf,
   standardTimeZoneKeyOf,
   type Color,
   type ScheduleData,
@@ -462,14 +463,6 @@ function clampedPercent(value: number): number {
   return Math.min(100, Math.max(0, value))
 }
 
-/** @purity pure */
-function hueSector(red: number, green: number, blue: number, high: number, chroma: number): number {
-  if (chroma === 0) return 0
-  if (high === red) return ((green - blue) / chroma) % 6
-  if (high === green) return (blue - red) / chroma + 2
-  return (red - green) / chroma + 4
-}
-
 interface Hsl {
   readonly h: number
   readonly s: number
@@ -479,16 +472,8 @@ interface Hsl {
 // Spec: CV-10
 /** @purity pure */
 function hexToHsl(hex: string): Hsl {
-  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map(
-    (at) => parseInt(hex.slice(at, at + 2), 16) / 255,
-  )
-  const high = Math.max(red, green, blue)
-  const low = Math.min(red, green, blue)
-  const lightness = (high + low) / 2
-  const chroma = high - low
-  const saturation = chroma === 0 ? 0 : chroma / (1 - Math.abs(2 * lightness - 1))
-  const hue = (hueSector(red, green, blue, high, chroma) * 60 + 360) % 360
-  return { h: hue, s: saturation * 100, l: lightness * 100 }
+  const read = hslOf(hex)
+  return { h: read.hue, s: read.saturation * 100, l: read.lightness * 100 }
 }
 
 /** @purity pure */

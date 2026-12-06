@@ -52,7 +52,7 @@ function hueSectorOf(red: number, green: number, blue: number, high: number, chr
 }
 
 /** @purity pure */
-function hslOf(hex: string): Hsl {
+export function hslOf(hex: string): Hsl {
   const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + HEX_CHANNEL_DIGITS), HEX_RADIX) / CHANNEL_MAX)
   const high = Math.max(red, green, blue)
   const low = Math.min(red, green, blue)
@@ -66,6 +66,7 @@ function hslOf(hex: string): Hsl {
 /** @purity pure */
 function hexOf(hsl: Hsl): string {
   const reach = hsl.saturation * Math.min(hsl.lightness, 1 - hsl.lightness)
+  /** @purity pure */
   const channel = (offset: number): string => {
     const k = (offset + hsl.hue / (HUE_SECTOR_DEGREES / 2)) % 12
     const value = hsl.lightness - reach * Math.max(-1, Math.min(k - 3, 9 - k, 1))

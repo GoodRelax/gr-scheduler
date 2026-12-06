@@ -54,6 +54,7 @@ import {
 } from './frame-loop'
 import { readLocalMoment, readMonotonicMs, readSystemStandardTimeZone } from './clock-readers'
 import { noWorkingWeekdayReason, noticeCountsOfImportRefusals } from './outcome-notices-and-questions'
+import { startupChoiceAsRead } from './document-intake'
 import {
   EMBEDDED_DOCUMENT_ELEMENT_ID,
   GREATEST_KNOWN_SCHEMA_VERSION,
@@ -645,11 +646,11 @@ function boot(): void {
   const fileStore = fileSystemAccessFileStore(fileSystemAccessEnvironment())
 
   const embedded = embeddedStartupDocument()
-  const chosen = chooseStartupDocument({
+  const chosen = startupChoiceAsRead(chooseStartupDocument({
     embedded: embedded.candidate,
     handed: { kind: 'none' },
     template,
-  })
+  }))
   themeDocument = chosen.document
   page.paintPageGround()
 
