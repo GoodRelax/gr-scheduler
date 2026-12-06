@@ -18,7 +18,14 @@ Rules that hold for every row (not repeated in the rows):
 - R2 Keys are written in the order of the beta schema's `properties` (JDG-3714).
 - R3 A schedule date-time (`$defs/DateTime`) becomes `YYYY-MM-DDTHH:MM:SS`: a fraction of a second and a
   zone suffix are cut, never applied (the alpha description: "never shifted by an offset"; JDG-3261).
-  A year that is not four digits cannot be written: the document is refused. `$defs/Time` becomes
+  It is read as the alpha GRS read it (`calendar-day.ts`, FR-054): spaces around it trimmed, `T` or a space
+  before the time, the seconds optional. A date without a time of day was the whole day to the alpha GRS:
+  it takes `00:00:00` on a start side and `23:59:00` (the GRS day end, `textOfDayEnd`) on a finish side
+  (`finish`, `actualFinish`, `stop`, the baseline `finish`, an exception `toDate`) (DFC-4029). A task
+  date-time the alpha GRS could not read is dropped with a `DATA LOSS` note, and a missing planned end is
+  filled as F2 fills it (the alpha open deleted such a task with its WBS subtree; the converter keeps the
+  task). Elsewhere in the schedule such a value is refused (the alpha GRS refused it too, IV-14); in
+  `documentSettings` it is dropped with a note, since the alpha GRS put its default in place (OP-6). `$defs/Time` becomes
   `HH:MM:SS` the same way.
 - R4 A UTC time (documentStamp, changeLog) becomes `YYYY-MM-DDTHH:MM:SSZ` (JDG-3521, JDG-3625).
 - R5 A UUID is written in lower case (beta `$defs/Uuid`).
@@ -51,6 +58,12 @@ Rules that hold for every row (not repeated in the rows):
   notes stay within 65535 (REVIEW-1 F9, decided by the apply seat).
 - R12 A derived UUID: SHA-256 of the UTF-8 text, the first 16 bytes laid out as a version-4 UUID (version
   nibble 4, variant bits 10), lower case. Pure: the same input file gives the same UUID (REVIEW-1 F8).
+- R13 What the alpha GRS opened is never refused for a rule the beta GRS adds (DFC-4029). The alpha GRS
+  checked keys and references only in part, so it opened, drew and saved files that the beta GRS refuses.
+  Before any row below runs, `withAlphaFaultsMended` mends each such fault on a copy, the way the alpha GRS
+  read it; a value the beta has no place for is dropped with a `DATA LOSS` note. The faults and their mends
+  are in the section "Faults the alpha GRS opened" at the end. A fault the alpha GRS refused too (IV-4,
+  IV-10, IV-11, IV-17, IV-21, IV-24, and IV-14 outside the tasks) is still refused.
 
 | alpha path | beta path | rule | ruling |
 |---|---|---|---|
@@ -63,7 +76,7 @@ Rules that hold for every row (not repeated in the rows):
 | `/schedule/resources` | `scheduleData.resources[]` | Array order kept; a resource whose uid is outside the beta range goes whole to `scheduleData.passthroughResources[]` as an MSPDI Resource element (UID, Name, Type, IsCostResource, CalendarUID, then its carry) (seat choice, after the beta sample's UID 0 resource) | JDG-3613, JDG-3750 |
 | `/schedule/assignments` | `scheduleData.assignments[]` | Array order kept; an assignment whose uid, taskUid or resourceUid is outside the beta range (MSPDI -65535 = no resource) goes whole to `scheduleData.passthroughAssignments[]` as an MSPDI Assignment element (UID, TaskUID, ResourceUID, then its carry) (seat choice, after the beta sample) | JDG-3613, JDG-3750 |
 | `/schedule/taskGroups` | `scheduleData.taskGroups[]` | Written depth first (parents before children, siblings by `siblingIndex`) | JDG-3554, beta description of taskGroups |
-| `/schedule/taskGroupMembers` | `scheduleData.tasks[].grs.taskGroupId` | Each task takes the `taskGroupId` of its member row. A task with no row, or with a row that names no task group, is refused (the beta key is required and no group can be invented) (seat choice). A second row for the same task is dropped (note) | JDG-3614, JDG-3615 |
+| `/schedule/taskGroupMembers` | `scheduleData.tasks[].grs.taskGroupId` | Each task takes the `taskGroupId` of its member row. A task with no row, or with a row that names no task group, goes into a task group by R13 (IV-6; the alpha GRS kept but did not draw it). A second row for the same task is dropped (note) | JDG-3614, JDG-3615 |
 | `/schedule/taskVisuals` | `scheduleData.tasks[].grs.style` | One row per task; a task without a row is read as a row of nulls (IV-23 says every task has one) | JDG-3384, JDG-3699 |
 | `/schedule/commentBoxes` | `scheduleData.commentBoxes[]` | Array order kept | JDG-3371 |
 | `/schedule/highlightBoxes` | `scheduleData.highlightBoxes[]` | Array order kept | JDG-3528 |
@@ -151,7 +164,7 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/Project/sourceFormat` | `scheduleData.sourceFormat` | `grs` -> `grs`, `pj12` -> `mspdi12`, `pj15` -> `mspdi15` | JDG-3633 |
 | `/$defs/Project/scheduleDataTimeZone` | `scheduleData.scheduleDataTimeZone.utcOffset` | `UTC+09:00` -> `+09:00` | JDG-3644, JDG-3645 |
 | `/$defs/Task/uid` | `scheduleData.tasks[].uid` | Copied; outside the beta range (0 included) the task gets a fresh uid above every uid in use (tasks, calendars, resources, assignments, `uidHighWaterMark`), `highestIssuedUid` is raised to it, and every reference is rewritten: `parentTaskUid`, `dependencies[].predecessorUid`, `assignments[].taskUid`, `taskGroupMembers`, `taskVisuals`, `taskOrigins`, `derivedFromTaskUid`, `anchorTaskUid`, `baselineTasks[].uid`, the `shownTaskUids` of the tables (note `old -> new`) (REVIEW-1 F10, decided by the apply seat) | JDG-3564, JDG-3640 |
-| `/$defs/Task/parentTaskUid` | `scheduleData.tasks[].parentTaskUid` | Copied | JDG-3694 |
+| `/$defs/Task/parentTaskUid` | `scheduleData.tasks[].parentTaskUid` | Copied; a parent the document does not hold -> omitted, the task stands at the top level (R13, note); a loop is refused (the alpha GRS refused it too, IV-4) | JDG-3694 |
 | `/$defs/Task/wbsOrder` | `scheduleData.tasks[].siblingIndex` | Rank among the tasks with the same parent: 0, 1, 2 by wbsOrder, null last, ties in array order (the schema says siblingIndex; renames.tsv's siblingOrder is older) | JDG-3622 (6) |
 | `/$defs/Task/name` | `scheduleData.tasks[].name` | Copied; empty -> omitted. Over 512 by R11; the full name is also appended to the task `notes` | JDG-3315 |
 | `/$defs/Task/start` | `scheduleData.tasks[].start` | R3; required, and never a refusal: a task with only a finish takes it as its start; a task with neither takes `project.startDate`, else the earliest planned start or finish of any task, for both ends (zero length; a milestone keeps start = finish); the file is refused only when no date exists anywhere. Every filled uid is listed in one note (REVIEW-1 F2, decided by the apply seat; alpha drew no plan bar for such a task) | JDG-3634 priority 21 |
@@ -166,7 +179,7 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/Task/resume` | `scheduleData.tasks[].resume` | R3 | JDG-3261 |
 | `/$defs/Task/resumeValid` | `scheduleData.tasks[].resumeValid` | Copied | JDG-3553 |
 | `/$defs/Task/percentComplete` | `scheduleData.tasks[].percentComplete` | Copied (GRS recounts it on opening) | JDG-3341 |
-| `/$defs/Task/fadeInDays` | `scheduleData.tasks[].grs.startSlopeCalendarDays` | Copied | JDG-3732, JDG-3312 |
+| `/$defs/Task/fadeInDays` | `scheduleData.tasks[].grs.startSlopeCalendarDays` | Copied; with `fadeOutDays` longer than the plan in calendar days, cut as alpha drew a rectangle, this slope first (IV-12, R13, note) | JDG-3732, JDG-3312 |
 | `/$defs/Task/fadeOutDays` | `scheduleData.tasks[].grs.finishSlopeCalendarDays` | Copied | JDG-3732 |
 | `/$defs/Task/dependencies` | `scheduleData.tasks[].predecessorLinks[]` | Order kept | JDG-3604 |
 | `/$defs/Task/carry` | `scheduleData.tasks[].grs.passthrough` | R9, except `Hyperlink` and `HyperlinkAddress` (1..512 characters), which the beta Task holds as `hyperlink` and `hyperlinkAddress` (seat choice: a key that the beta names takes the value) | JDG-3606, JDG-3314, JDG-3629 |
@@ -178,9 +191,9 @@ Rules that hold for every row (not repeated in the rows):
 | `/$defs/Dependency/carry` | `scheduleData.tasks[].predecessorLinks[].grs.passthrough` | R9 | JDG-3606, JDG-3748 |
 | `/$defs/Dependency/carryElements` | `scheduleData.tasks[].predecessorLinks[].grs.passthrough` | R9 | JDG-3606, JDG-3748 |
 | `/$defs/TaskGroup/id` | `scheduleData.taskGroups[].id` | Copied, lower case (task groups keep their UUID ids) | JDG-3557, JDG-3565 |
-| `/$defs/TaskGroup/parentId` | `scheduleData.taskGroups[].parentTaskGroupId` | Lower case; a parent that names no task group is refused | JDG-3622 (5), JDG-3650 (4) |
+| `/$defs/TaskGroup/parentId` | `scheduleData.taskGroups[].parentTaskGroupId` | Lower case; a parent that names no task group -> omitted, the group stands at the top level, where the alpha GRS drew it; a loop is cut; a group deeper than S-125 moves up (R13, notes) | JDG-3622 (5), JDG-3650 (4) |
 | `/$defs/TaskGroup/name` | `scheduleData.taskGroups[].name` | Copied; empty -> omitted. `null` meant "derived": alpha showed the current name of the `derivedFromTaskUid` task. The beta does not follow task names (JDG-3315) and shows an absent name as an empty title, so the converter writes the name alpha showed, once (note with the count) (seat choice: the first picture stays the alpha picture) | JDG-3315, JDG-3303 |
-| `/$defs/TaskGroup/derivedFromTaskUid` | `scheduleData.taskGroups[].representativeTaskUid` | Copied; outside the beta range -> omitted (note) | JDG-3639 |
+| `/$defs/TaskGroup/derivedFromTaskUid` | `scheduleData.taskGroups[].representativeTaskUid` | Copied; outside the beta range, or a task the document does not hold (R13), -> omitted (note) | JDG-3639 |
 | `/$defs/TaskGroup/order` | `scheduleData.taskGroups[].siblingIndex` | Rank among siblings: 0, 1, 2 by order, ties in array order | JDG-3622 (6) |
 | `/$defs/TaskGroup/treeState` | `scheduleData.taskGroups[].showMode` | The alpha value of G speaks about G's children, the beta value about the group itself (README item 3 of study 83). G `collapsed` -> each child of G `hiddenUntilZoomIn`; G `expanded` or `temporarilyExpanded` -> each child `shown`; G `auto` -> nothing for the children (absent = `automatic`); G `hidden` -> G `hidden`, which wins over a value from the parent. A group that receives nothing is written without `showMode`. `temporarilyExpanded` -> `shown`: JDG-3663 has no temporary value and writes plain shown (REVIEW-1 F13) | JDG-3662, JDG-3663, JDG-3664, JDG-3685, JDG-3736; seat choice on hidden winning (decided by the apply seat) |
 | `/$defs/TaskGroup/editPermission` | `scheduleData.taskGroups[].allowedEditorGroupName` | Copied; empty -> omitted | JDG-3730 |
@@ -295,3 +308,36 @@ Beta keys with no alpha source, not written: `buildVersionUtc`, `scheduleData.la
 `documentSettings.verticalZoom.automaticallyShownDepth`, `tasks[].hyperlink`/`hyperlinkAddress` (unless in
 the task carry), `taskGroups[].hyperlink`/`hyperlinkAddress`, `commentBoxes[].hyperlink`/`hyperlinkAddress`,
 `exceptions[].period` (unless in the exception carry), `ColumnFilter.isBlankHidden` on a date filter.
+
+## Faults the alpha GRS opened (R13, DFC-4029)
+
+The alpha GRS ran its IV-1 and IV-2 walk without the nested rows and with most lists missed, and left out
+several other table T-220 rows, so the files below opened in the alpha GRS. The beta GRS refuses each one.
+Every row was found by `differential/alpha-beta-differential.mts`, which opens files with the alpha code and the
+beta code side by side, and each has a case in `tests/unit/grs-json-converter/alpha-to-beta.test.ts`
+(describe "DFC-4029"). Mends run in this order, on a copy, before the per-key rows.
+
+| beta rule | what the alpha GRS opened | mend |
+|---|---|---|
+| R5 | A task group, highlight box or comment box id that is not a UUID | A UUID derived from it (R12); every reference that names the same text is rewritten (note) |
+| IV-1 | A task, calendar, resource or assignment uid that an earlier row holds | A fresh uid above every uid in use; references keep the earlier row, as the alpha GRS found it (note) |
+| IV-1 | A task group, highlight box or comment box id that an earlier row holds | A UUID derived from the list, the place and the id (R12); references keep the earlier row (note) |
+| IV-1 | A second baseline row for one task | Dropped (DATA LOSS note) |
+| IV-7 | No calendar | The built-in calendar the alpha GRS counted days by (Monday to Friday working) is written, and the project uses it (note) |
+| IV-2 | `project.calendarUid` names no calendar | It names the calendar the alpha GRS counted days by: the base calendar of the lowest ordinal, else the built-in one (note) |
+| IV-2 | A task, resource or base calendar uid names no calendar | Dropped (note) |
+| IV-2 | A task group parent names no task group | The group stands at the top level, where the alpha GRS drew it (note) |
+| IV-18 | A loop of task group parents | Cut at its first group in the file, which stands at the top level (note) |
+| IV-5 | Task groups nested deeper than S-125 (5) | A deeper group moves up to level 5, under its ancestor there (note) |
+| IV-2 | A task parent names no task | The task stands at the top level of the WBS (note) |
+| IV-6 | A task with no member row, or whose row names no task group (the alpha GRS kept but did not draw it) | It goes into the task group of its nearest parent task that has one, else the first top-level task group, and is drawn (note) |
+| IV-20 | No task group | One task group without a name is written and holds every task (note) |
+| IV-2 | A dependency on a task the document does not hold (the alpha GRS drew no line) | Dropped (DATA LOSS note with successor and predecessor uids) |
+| IV-2 | An assignment of a task or a resource the document does not hold | Dropped (DATA LOSS note with the assignment, task and resource uids) |
+| IV-2 | A task group derived from a task the document does not hold | The reference is dropped (note) |
+| IV-15 | A task import origin later than the import count, or origins with an import count of 0 | The count becomes at least 1; a later origin is set to the count (note) |
+| IV-9 | A task with a transparent fill and outline, or a highlight box with no seen fill and no frame (unseen in the alpha GRS) | The theme outline or frame is added (note) |
+| IV-12 | Slopes longer, together, than the plan in calendar days | Cut as alpha drew a rectangle, the start slope first (note) |
+| IV-19 | A highlight box whose top task group is below its bottom one | The two are swapped, as alpha drew between them (note) |
+| R3 | A date-time without seconds, with a space, with spaces around it, or a date alone | Read as the alpha GRS read it (R3) |
+| IV-14 | A task date-time that is not a date-time (the alpha open deleted the task and its WBS subtree) | Only the value is dropped (DATA LOSS note); a missing planned end is filled as F2 fills it; the task and its subtree stay (option B, chosen by the BOSS-Coordinator on the PR 41 review) |
