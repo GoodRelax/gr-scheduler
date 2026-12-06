@@ -51,12 +51,12 @@ interface PanelIndex extends OpenArming {
 type IndexCore = Omit<PanelIndex, keyof OpenArming>
 
 interface OpenArming {
-  readonly appearsCollapsedIds: ReadonlySet<string>
-  readonly taskGroupIdsWithAnAppearsCollapsedTaskGroupBelow: ReadonlySet<string>
+  readonly collapsedIds: ReadonlySet<string>
+  readonly taskGroupIdsWithACollapsedTaskGroupBelow: ReadonlySet<string>
   readonly taskGroupIdsWithAChildToOpen: ReadonlySet<string>
   readonly taskGroupIdsWithAChildToFold: ReadonlySet<string>
-  readonly hasATaskGroupAppearingCollapsed: boolean
-  readonly hasATopTaskGroupAppearingCollapsed: boolean
+  readonly hasACollapsedTaskGroup: boolean
+  readonly hasACollapsedTopTaskGroup: boolean
 }
 
 const TRUNCATION_MARK = '\u2026'
@@ -128,7 +128,7 @@ function taskGroupDepth(
 // Trap: task-group-tree-entrances.ts arms IC-58 by this same test (isOpenAllBelowArmed); change both together.
 /** @purity pure */
 function isOpenAllBelowOn(group: TaskGroup, index: PanelIndex): boolean {
-  return !index.appearsCollapsedIds.has(group.id) && index.taskGroupIdsWithAnAppearsCollapsedTaskGroupBelow.has(group.id)
+  return !index.collapsedIds.has(group.id) && index.taskGroupIdsWithACollapsedTaskGroupBelow.has(group.id)
 }
 
 // Spec: HF-1, HF-11, RS-29, IMPS-1979
@@ -137,7 +137,7 @@ function expanderOf(group: TaskGroup, index: PanelIndex): TaskGroupExpander {
   return {
     canOpen: isOpenAllBelowOn(group, index),
     canClose: index.boxByTaskGroupId.has(group.id),
-    canCloseBelow: !index.appearsCollapsedIds.has(group.id) && index.taskGroupIdsWithAChildToFold.has(group.id),
+    canCloseBelow: !index.collapsedIds.has(group.id) && index.taskGroupIdsWithAChildToFold.has(group.id),
   }
 }
 
@@ -224,11 +224,11 @@ function placedRowIdsOf(readings: ScreenViewReadings): ReadonlySet<string> {
 }
 
 // Spec: IMPS-1979, T-329, TD-1, TD-2, TD-3, TD-4, TD-5, TD-6, TD-7, FR-018
-// Why: appears collapsed is what rows TD-1 to TD-7 do not draw -- a person's folds and retracts, the vertical zoom and
+// Why: collapsed is what rows TD-1 to TD-7 do not draw -- a person's folds and retracts, the vertical zoom and
 // the pins (BGQA17 5-3); a task group the schedule filter (TD-8) leaves out, or only scrolled away, does not.
-// Why: a placed task group is drawn, so it never appears collapsed; TD-7 reads the task groups TD-2 / TD-3 let through.
+// Why: a placed task group is drawn, so it is never collapsed; TD-7 reads the task groups TD-2 / TD-3 let through.
 /** @purity pure */
-function appearsCollapsedIdsOf(
+function collapsedIdsOf(
   taskGroups: readonly TaskGroup[],
   groupsById: ReadonlyMap<string, TaskGroup>,
   placed: ReadonlySet<string>,
@@ -239,15 +239,15 @@ function appearsCollapsedIdsOf(
   const unhiddenIds = new Set(unhidden.map((group) => group.id))
   const keptByShown = keptInViewByShowMode(unhidden)
   const depthLimit = groupDepthLimit(settings)
-  const appearsCollapsed = new Set<string>()
+  const collapsed = new Set<string>()
   for (const group of taskGroups) {
     if (placed.has(group.id)) continue
     const isDrawnByTheTree =
       unhiddenIds.has(group.id) &&
       (taskGroupDepth(group, groupsById, settings) <= depthLimit || pinned.has(group.id) || keptByShown.has(group.id))
-    if (!isDrawnByTheTree) appearsCollapsed.add(group.id)
+    if (!isDrawnByTheTree) collapsed.add(group.id)
   }
-  return appearsCollapsed
+  return collapsed
 }
 
 // Spec: HF-2, HF-10, HF-11, HF-12, HF-13, HF-16, RS-28, RS-29, RS-30, RS-31, IMPS-1979, IMPS-1981
@@ -260,15 +260,15 @@ function openArmingOf(
   readings: ScreenViewReadings,
 ): OpenArming {
   const { taskGroups, groupsById } = taskGroupsIndexedOf(schedule)
-  const appearsCollapsedIds = appearsCollapsedIdsOf(taskGroups, groupsById, placedRowIdsOf(readings), settings)
-  const taskGroupIdsWithAnAppearsCollapsedTaskGroupBelow = new Set<string>()
+  const collapsedIds = collapsedIdsOf(taskGroups, groupsById, placedRowIdsOf(readings), settings)
+  const taskGroupIdsWithACollapsedTaskGroupBelow = new Set<string>()
   for (const group of taskGroups) {
-    if (!appearsCollapsedIds.has(group.id)) continue
+    if (!collapsedIds.has(group.id)) continue
     // Trap: climbed guards a parentId ring; without it the climb never returns.
     const climbed = new Set<string>()
     for (let at = group.parentTaskGroupId; at !== undefined && !climbed.has(at);) {
       climbed.add(at)
-      taskGroupIdsWithAnAppearsCollapsedTaskGroupBelow.add(at)
+      taskGroupIdsWithACollapsedTaskGroupBelow.add(at)
       at = groupsById.get(at)?.parentTaskGroupId
     }
   }
@@ -277,17 +277,17 @@ function openArmingOf(
   const taskGroupIdsWithAChildToFold = new Set<string>()
   for (const child of taskGroups) {
     if (child.parentTaskGroupId === undefined) continue
-    if (appearsCollapsedIds.has(child.id)) taskGroupIdsWithAChildToOpen.add(child.parentTaskGroupId)
+    if (collapsedIds.has(child.id)) taskGroupIdsWithAChildToOpen.add(child.parentTaskGroupId)
     else taskGroupIdsWithAChildToFold.add(child.parentTaskGroupId)
   }
 
   return {
-    appearsCollapsedIds,
-    taskGroupIdsWithAnAppearsCollapsedTaskGroupBelow,
+    collapsedIds,
+    taskGroupIdsWithACollapsedTaskGroupBelow,
     taskGroupIdsWithAChildToOpen,
     taskGroupIdsWithAChildToFold,
-    hasATaskGroupAppearingCollapsed: appearsCollapsedIds.size > 0,
-    hasATopTaskGroupAppearingCollapsed: taskGroups.some((group) => group.parentTaskGroupId === undefined && appearsCollapsedIds.has(group.id)),
+    hasACollapsedTaskGroup: collapsedIds.size > 0,
+    hasACollapsedTopTaskGroup: taskGroups.some((group) => group.parentTaskGroupId === undefined && collapsedIds.has(group.id)),
   }
 }
 
@@ -475,20 +475,20 @@ export function taskGroupPanelFromSchedule(
     pinnedTitles,
     titles,
     groupGridLines: groupGridLinesOf([...pinnedTitles, ...titles], index, settings),
-    canOpenEveryTaskGroup: index.hasATaskGroupAppearingCollapsed,
+    canOpenEveryTaskGroup: index.hasACollapsedTaskGroup,
     canCloseEveryTaskGroup: canCloseEveryTaskGroupIn(index),
-    canOpenLevelZero: index.hasATopTaskGroupAppearingCollapsed,
+    canOpenLevelZero: index.hasACollapsedTopTaskGroup,
     foldedTaskGroupCount: index.foldedTaskGroupCountAtLevelZero,
     ...grabCuesOf(grabbed, readings.pointer, schedule),
   }
 }
 
 // Spec: HF-12, IMPS-1108, IMPS-1112, IMPS-1979, T-328
-// Why: faint while every top-level task group appears collapsed; a pin draws one whose own value hides it (CR-862),
+// Why: faint while every top-level task group is collapsed; a pin draws one whose own value hides it (CR-862),
 // so the press writes only while a shown or automatic task group is left.
 /** @purity pure */
 function canCloseEveryTaskGroupIn(index: PanelIndex): boolean {
-  if (index.rootGroups.every((taskGroup) => index.appearsCollapsedIds.has(taskGroup.id))) return false
+  if (index.rootGroups.every((taskGroup) => index.collapsedIds.has(taskGroup.id))) return false
   return [...index.groupsById.values()].some(/** @purity pure */ (taskGroup) => {
     const showMode = taskGroup.showMode ?? 'automatic'
     return showMode === 'shown' || showMode === 'automatic'
