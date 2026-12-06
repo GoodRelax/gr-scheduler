@@ -3,7 +3,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { watermarkSvg } from '../../src/adapter/svg-renderer/schedule-overlays'
-import { WATERMARK_MARKS } from '../../src/adapter/svg-renderer/svg-renderer'
+import { WATERMARK_MARKS, svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
+import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { SCREEN, day, sceneOf, scheduleOf, taskOf, type SceneWish } from './cr-430-cross-section-scene'
 
 const AREA = { x: 188, y: 72, width: 1714, height: 990 }
 const MARK = { openedBy: 'user', stampedAt: '2026-12-06T09:10:35Z' }
@@ -34,5 +38,44 @@ describe('WM-13 -- the text size is S-221 times the picture width, in both theme
   it.each([true, false])('Given the theme is dark = %s, When the watermark is drawn at width 1920, Then the text is S-221 x 1920', (isDarkTheme) => {
     const group = groupOf(watermarkSvg(AREA, WIDTH, MARK, '#5b6068', 'clip', isDarkTheme))
     expect(Number(attributeOf(group, 'font-size'))).toBeCloseTo(Number(WATERMARK_MARKS['S-221']) * WIDTH, 2)
+  })
+})
+
+const WISH: SceneWish = { tasks: [taskOf({ uid: 1, name: 'one', start: day(2), finish: day(6) })] }
+
+// Why: svgFromSchedule is where the viewer's theme preference becomes the dark flag, so drive the whole picture rather than watermarkSvg alone.
+const pictureIn = (themePreference: 'light' | 'dark'): string => {
+  const scene = sceneOf(WISH)
+  const schedule = scheduleOf(WISH)
+  const regions = regionsFromScreen(SCREEN, scene.settings)
+  const layout = layoutFromSchedule(schedule, scene.settings, regions)
+  const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, scene.selection, null)
+  return svgFromSchedule(
+    schedule,
+    scene.settings,
+    layout,
+    geometry,
+    regions,
+    scene.selection,
+    'screen',
+    { themePreference, guideCursorMode: 'none' },
+    null,
+    [],
+    null,
+    null,
+    MARK,
+    null,
+  )
+}
+
+// Spec: WM-14, S-102, S-640, S-72
+describe('WM-14 -- svgFromSchedule hands the viewer theme preference to the watermark', () => {
+  it.each([
+    ['dark', 'S-640'],
+    ['light', 'S-102'],
+  ] as const)('Given the viewer theme preference is %s, When the whole picture is drawn with a watermark, Then the watermark opacity is %s', (themePreference, row) => {
+    const group = groupOf(pictureIn(themePreference))
+    expect(group).not.toBe('')
+    expect(attributeOf(group, 'opacity')).toBe(WATERMARK_MARKS[row])
   })
 })
