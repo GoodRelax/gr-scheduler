@@ -165,12 +165,21 @@ function outsideOf(marks: readonly ShiftMark[]): readonly string[] {
   return marks.flatMap((mark) => (mark.outside === null ? [] : [mark.outside]))
 }
 
-// Why: the Task and baseline days the pass moves, so the shift counts their working days once, before any day moves
-// (RVF-46); a comment box or a setting outside them is still moved right, only counted on its own.
+// Why: every day movedDocument moves, so the shift counts and walks once, before any day moves, and no day is
+// counted afresh on its own (RVF-46).
 /** @purity pure */
 function daysToMoveOf(document: Document): readonly CalendarDay[] {
   const lists = listsOf(document.scheduleData)
-  return [...cellDaysOf(lists.tasks, TASK_COLUMNS), ...cellDaysOf(lists.baselineTasks, BASELINE_COLUMNS)]
+  const { scrollPosition, fitDayRange } = document.documentSettings ?? {}
+  return [
+    ...cellDaysOf(lists.tasks, TASK_COLUMNS),
+    ...cellDaysOf(lists.baselineTasks, BASELINE_COLUMNS),
+    ...cellDaysOf(lists.highlightBoxes, HIGHLIGHT_COLUMNS),
+    ...cellDaysOf(lists.commentBoxes.map((box) => box.leaderTarget), LEADER_COLUMNS as readonly (keyof CommentBox['leaderTarget'] & string)[]),
+    ...cellDaysOf(document.scheduleData.project === undefined ? [] : [document.scheduleData.project], PROJECT_COLUMNS),
+    ...cellDaysOf(scrollPosition?.type === 'fixed' ? [scrollPosition] : [], SCROLL_COLUMNS),
+    ...cellDaysOf(fitDayRange?.type === 'fixed' ? [fitDayRange] : [], FIT_COLUMNS),
+  ]
 }
 
 /** @purity pure */

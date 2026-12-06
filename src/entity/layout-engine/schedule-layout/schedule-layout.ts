@@ -240,24 +240,25 @@ interface EdgeAsk {
   readonly reading: DateTimeSide
 }
 
+// Why: only the edges the run reads: actualSpanOf reads the actual end only after an actual start.
 /** @purity pure */
 function edgeAsksOf(task: Task): readonly EdgeAsk[] {
   const startSide = startSideOf(task)
-  return [
+  const plan: readonly EdgeAsk[] = [
     { text: task.start, side: 'start', reading: startSide },
     { text: task.finish, side: 'finish', reading: 'finish' },
     { text: task.actualStart, side: 'start', reading: startSide },
-    { text: actualEndOf(task), side: 'finish', reading: 'finish' },
     { text: task.deadline, side: 'start', reading: 'finish' },
   ]
+  return task.actualStart === null || task.actualStart === undefined ? plan : [...plan, { text: actualEndOf(task), side: 'finish', reading: 'finish' }]
 }
 
+// Why: day() is asked for the plan's start and finish alone (isPlanOnOneDay, nameLabelOf).
 /** @purity pure */
-function daysByTextOf(asks: readonly EdgeAsk[]): ReadonlyMap<string, CalendarDay | null> {
+function daysByTextOf(tasks: readonly Task[]): ReadonlyMap<string, CalendarDay | null> {
   const days = new Map<string, CalendarDay | null>()
-  for (const ask of asks) {
-    const key = ask.text ?? ''
-    if (!days.has(key)) days.set(key, dayOf(ask.text))
+  for (const text of tasks.flatMap((task) => [task.start, task.finish])) {
+    if (!days.has(text ?? '')) days.set(text ?? '', dayOf(text))
   }
   return days
 }
@@ -288,7 +289,7 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
                       laidTasks: readonly Task[]): DayReader & EdgeReader {
   const onSide = instantOnSideReader(within)
   const asks = laidTasks.flatMap(edgeAsksOf)
-  const days = daysByTextOf(asks)
+  const days = daysByTextOf(laidTasks)
   /** @purity pure */
   const day = (text: StoredText): CalendarDay | null => {
     const held = days.get(text ?? '')

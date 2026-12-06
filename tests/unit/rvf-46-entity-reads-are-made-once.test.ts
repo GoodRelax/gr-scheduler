@@ -1,6 +1,6 @@
 // RVF-46 (BGQA16 question 4, answer a): the Entity readers make what they read once, up front, and answer the same as a fresh read.
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   DaySpanTooWide,
@@ -9,11 +9,22 @@ import {
   instantOnSide,
   instantOnSideReader,
   serial,
+  standardTimeZoneKeyOf,
+  viewWallReader,
   workingCalendarOf,
   workingDayShiftOf,
+  workingTimeCounterOf,
   type CalendarDay,
+  type Task,
+  type WorkingCalendar,
 } from '../../src/entity/document-model/schedule/schedule'
+import * as timeZone from '../../src/entity/document-model/schedule/time-zone'
 import { HOLIDAY_2029_03_20, WORKED, documentOf } from '../contract/cr-757-stage'
+
+vi.mock(import('../../src/entity/document-model/schedule/time-zone'), async (actual) => {
+  const real = await actual()
+  return { ...real, zoneClockOf: vi.fn(real.zoneClockOf) }
+})
 
 const day = (text: string): CalendarDay => {
   const found = dayOf(text)
@@ -74,5 +85,49 @@ describe('FR-054 / WC-8 -- a reader made once and a single read give one instant
     const reader = instantOnSideReader(WORKED_CALENDAR)
     expect(reader(text, side)).toBe(instantOnSide(WORKED_CALENDAR, text, side))
     expect(reader(text, side)).toBe(reader(text, side))
+  })
+})
+
+// Why: a calendar that counts the reads made of it once counting is switched on, after the reader is made.
+const countingCalendarOf = (calendar: WorkingCalendar): { readonly calendar: WorkingCalendar; readonly reads: { isOn: boolean; count: number } } => {
+  const reads = { isOn: false, count: 0 }
+  const counted = new Proxy(calendar, {
+    get(target, key, receiver) {
+      if (reads.isOn) reads.count += 1
+      return Reflect.get(target, key, receiver) as unknown
+    },
+  })
+  return { calendar: counted, reads }
+}
+
+const PLAN = { start: '2028-04-04', finish: '2028-04-07', milestone: false } as unknown as Task
+
+// Spec: FR-054, FR-011, FR-012, FR-156
+describe('RVF-46 -- a reader holds no state that a call adds to', () => {
+  it('Given a reader of instants When it is called once and then again Then neither call reads the calendar', () => {
+    const { calendar, reads } = countingCalendarOf(WORKED_CALENDAR)
+    const reader = instantOnSideReader(calendar)
+    reads.isOn = true
+    const first = reader('2028-04-04', 'start')
+    expect(reader('2028-04-04', 'start')).toBe(first)
+    expect(reads.count).toBe(0)
+  })
+
+  it('Given a working-time counter When it counts a plan once and then again Then neither count reads the calendar', () => {
+    const { calendar, reads } = countingCalendarOf(WORKED_CALENDAR)
+    const counter = workingTimeCounterOf(calendar)
+    reads.isOn = true
+    const first = counter.plannedLengthMinutes(PLAN)
+    expect(counter.plannedLengthMinutes(PLAN)).toBe(first)
+    expect(reads.count).toBe(0)
+  })
+
+  it('Given a view clock reader across two zones When it is called once and then again Then neither call makes a zone clock', () => {
+    const reader = viewWallReader(standardTimeZoneKeyOf('+09:00'), { type: 'fixed', utcOffset: '+00:00' })
+    const made = vi.mocked(timeZone.zoneClockOf).mock.calls.length
+    const first = reader(600)
+    expect(first).not.toBe(600)
+    expect(reader(600)).toBe(first)
+    expect(vi.mocked(timeZone.zoneClockOf).mock.calls.length).toBe(made)
   })
 })
