@@ -1522,7 +1522,7 @@
       "name": "converterUrl",
       "type": "string",
       "meaning": {
-       "ja": "α の文書を β にする変換の HTML の所（`formatTooOld` のとき）"
+       "ja": "α の文書を β の形に変換するページの URL（`formatTooOld` のとき）"
       },
       "optional": true
      },
