@@ -1194,6 +1194,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isObject` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isObject` | -- | function isObject(value: unknown): value is Record<string, unknown> |
 | `leaf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#leaf` | -- | function leaf(name: string, text: string): PlacedChild |
 | `MSPDI_NAMESPACE` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#MSPDI_NAMESPACE` | -- | const MSPDI_NAMESPACE = 'http://schemas.microsoft.com/project/2007' |
+| `MspdiRefusalReason` | file only | type | `src/adapter/document-codec/mspdi-xml.ts#MspdiRefusalReason` | -- | type MspdiRefusalReason = 'notConformingToSchema' \| 'strayProjectSummary' |
 | `mspdiVersionOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#mspdiVersionOf` | -- | function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' \| 'mspdi15' |
 | `notice` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#notice` | -- | function notice(at: string, what: string): MspdiNotice |
 | `PATHS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PATHS` | -- | const PATHS = |
@@ -2233,9 +2234,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskGroupGrabCuesOf` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupGrabCuesOf` | -- | function taskGroupGrabCuesOf(panel: TaskGroupPanel): TaskGroupGrabCues |
 | `taskGroupRowsOf` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupRowsOf` | -- | function taskGroupRowsOf(panel: TaskGroupPanel): TaskGroupPanel |
 | `taskGroupsTopPx` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupsTopPx` | -- | function taskGroupsTopPx(panel: TaskGroupPanel): number \| null |
+| `belowReadoutPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#belowReadoutPlace` | -- | function belowReadoutPlace(readout: Box, size: Size, room: Size): { readonly left: number; readonly top: number } |
 | `keepTooltipsInside` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#keepTooltipsInside` | -- | function keepTooltipsInside(layer: HTMLElement): void |
 | `pointTipPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#pointTipPlace` | -- | function pointTipPlace(point: Point, size: Size, room: Size): { readonly left: number; readonly top: number } |
-| `showPointTip` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#showPointTip` | -- | function showPointTip( host: Document, layer: HTMLElement, tip: { readonly lines: readonly string[]; readonly at: Point } \| undefined, ): void |
+| `showPointTip` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#showPointTip` | -- | function showPointTip( host: Document, layer: HTMLElement, tip: { readonly lines: readonly string[]; readonly at: Point } \| undefined, tipsLayer?: HTMLElemen... |
 | `tooltipAnchorTable` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipAnchorTable` | -- | function tooltipAnchorTable(root: HTMLElement) |
 | `tooltipElement` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipElement` | -- | function tooltipElement( host: Document, tip: Tooltip, anchorFor: (key: string, anchor: TooltipAnchor) => HTMLElement \| undefined, ): HTMLElement |
 | `PlacedWindow` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PlacedWindow` | -- | interface PlacedWindow |
@@ -2597,4 +2599,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1246 name(s) leave through a public entry (651 of them published by table T-064), 1076 more are exported by a file and not by its entry.
+Totals: 1246 name(s) leave through a public entry (651 of them published by table T-064), 1078 more are exported by a file and not by its entry.

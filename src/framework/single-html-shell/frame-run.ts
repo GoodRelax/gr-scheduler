@@ -453,6 +453,8 @@ function layOutFramePicture(
   const diagnostics = delayDiagnosticsNow(parts)
   // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
   const drawnSettings = diagnostics === null ? settings : withProgressMarksShown(settings)
+  // Why: the Dual Cursor mode answers a hint for EZ-6 alone (CR-870); pointing there marks no parent family, as before.
+  const pointed = dualCursorFollowingIn(parts.readSession()) === null ? underPointer.hintHolder() : null
   const { layout, geometry } = parts.drawnPictureAt({
     schedule: document.scheduleData,
     settings: drawnSettings,
@@ -461,7 +463,7 @@ function layOutFramePicture(
     selection: selectedObjectsIn(parts.readSession()),
     dualCursor: parts.readSession().screen.dualCursor,
     delayDiagnostics: diagnostics?.drawing,
-    parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), underPointer.hintHolder(), underPointer.grab()),
+    parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), pointed, underPointer.grab()),
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),
   })
   return { drawnSettings, layout, geometry }

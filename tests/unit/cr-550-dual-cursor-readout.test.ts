@@ -1,4 +1,4 @@
-// CR-550: the Dual Cursor readout beside the pointer (DC-3) and EZ-6 standing down in the mode.
+// CR-550: the Dual Cursor readout beside the pointer (DC-3); CR-870: EZ-6 shown in the mode, below the readout.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -63,10 +63,11 @@ const IN_7_BOTTOM =
   '下端が窓の下端から `S-339` の内側に収まらないとき、`GRS` は、下端を点から `S-460` だけ上に揃えて、説明をポインターの上へ返すこと —— 説明は常にマウスカーソルの下に出し、下に収まらないときだけ上へ返す'
 const IN_7_NOT_ABOVE =
   '上へ返しても上端が窓の上端から `S-339` の内側に収まらないとき、`GRS` は、説明を返さずに下に置くこと'
-const DC_3_NO_EZ_6 = '本モードにいる間、`GRS` は、`EZ-6` の説明を出さないこと'
+// Why: CR-870 (BGQA21 Q7 = a) turned these two from "not shown" to "shown", and placed the tip below the readout.
+const DC_3_EZ_6_SHOWN = '本モードにいる間も、`GRS` は、`EZ-6` の説明を出すこと'
 const DC_3_NOT_EXPORTED = '`GRS` は、3 行をエクスポート（表 T-076）に出さないこと'
-const EZ_6_NOT_IN_MODE =
-  '`Dual Cursor` のモード（表 T-029a の `DC-1` から `DC-4` のあいだ）にいる間、`GRS` は、本行の説明を出さないこと'
+const EZ_6_IN_MODE =
+  '`Dual Cursor` のモード（表 T-029a の `DC-1` から `DC-4` のあいだ）にいる間も、`GRS` は、本行の説明を出すこと'
 
 const CLAUSES = [
   DC_3_THREE_LINES,
@@ -83,9 +84,9 @@ const CLAUSES = [
   IN_7_LEFT,
   IN_7_BOTTOM,
   IN_7_NOT_ABOVE,
-  DC_3_NO_EZ_6,
+  DC_3_EZ_6_SHOWN,
   DC_3_NOT_EXPORTED,
-  EZ_6_NOT_IN_MODE,
+  EZ_6_IN_MODE,
 ]
 
 describe('CR-550 -- the clauses still stand in the manuscript', () => {
@@ -415,16 +416,16 @@ const taskTooltips = (mode: Mode): number => {
   ).length
 }
 
-// Spec: EZ-6
-describe('EZ-6 -- not while the Dual Cursor mode stands', () => {
-  it(DC_3_NO_EZ_6, () => {
+// Spec: EZ-6, DC-3
+describe('EZ-6 -- shown while the Dual Cursor mode stands (CR-870)', () => {
+  it(DC_3_EZ_6_SHOWN, () => {
     expect(taskTooltips('off'), 'premise: out of the mode the task tooltip is due').toBe(1)
-    expect(taskTooltips('placingCursorA')).toBe(0)
+    expect(taskTooltips('placingCursorA'), 'placing cursor A: the task tooltip is still due').toBe(1)
   })
 
-  it(EZ_6_NOT_IN_MODE, () => {
+  it(EZ_6_IN_MODE, () => {
     expect(taskTooltips('off'), 'premise').toBe(1)
-    expect(taskTooltips('placingCursorB')).toBe(0)
+    expect(taskTooltips('placingCursorB'), 'placing cursor B: the task tooltip is still due').toBe(1)
   })
 })
 
