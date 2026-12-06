@@ -9,7 +9,6 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type {
   DualCursorSide,
-  EscapeContext,
   RememberedActual,
   WindowName,
 } from '../../entity/document-model/screen-state/screen-state'
@@ -79,11 +78,12 @@ import {
 import { settingsOf, type DocumentCommand, type VisibleElement } from '../../use-case/edit-document/edit-document'
 import {
   armedOf,
-  isWindowStandingIn,
   type ArmModeArmedState,
   type CreatedSubject,
   type ScreenValues,
 } from '../../use-case/advance-screen-session/advance-screen-session'
+
+export { escapeContextOf } from './shortcut-keys'
 import type {
   HumanInput,
   InputModifiers,
@@ -206,7 +206,7 @@ export interface InputContext {
   readonly isTextFieldFocusWanted?: boolean
   // Why: judged by where the keys go, never counted as AG-9's state (IN-5a).
   readonly isSearchWordFocused?: boolean
-  readonly isWindowTextEntryFocused?: boolean
+  readonly isTextEntryFocused?: boolean
   readonly focusedWindow?: WindowName | null
   readonly isFocusInPropertiesPanel?: boolean
   readonly delayDiagnosticsReport?: {
@@ -1457,42 +1457,6 @@ export function taskGroupsAtZoomY(
     zoomY,
     context.taskGroupControlsHeightPx,
   )
-}
-
-// Spec: IN-4, IN-1, SV-18
-// Why: a held press is on the window's frame, not in the field; its Esc interrupts the drag (IN-1).
-/** @purity pure */
-function isWindowTextEntryRungOf(context: InputContext): boolean {
-  return context.isWindowTextEntryFocused === true && context.pressed === null
-}
-
-// Spec: IN-4
-/** @purity pure */
-export function escapeContextOf(context: InputContext): EscapeContext {
-  const report = context.delayDiagnosticsReport ?? null
-  const resourceList = context.resourceList ?? null
-  const holidaySettings = context.holidaySettings ?? null
-  return {
-    isNoticeStanding: context.isNoticeStanding === true,
-    isTextEntryUnsettled: context.isTextEntryUnsettled || isWindowTextEntryRungOf(context),
-    isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
-    isDragInProgress: context.pressed !== null,
-    isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
-    isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
-    isDelayDiagnosticsReportStanding: report !== null && report.shown !== 'minimized',
-    focusedWindow: context.focusedWindow ?? null,
-    isDelayDiagnosticsReportInFront: report?.isInFront === true,
-    isResourceListStanding: resourceList !== null && resourceList.shown !== 'minimized',
-    isResourceListInFront: resourceList?.isInFront === true,
-    isHolidaySettingsStanding: holidaySettings !== null && holidaySettings.shown !== 'minimized',
-    isHolidaySettingsInFront: holidaySettings?.isInFront === true,
-    isFocusInPropertiesPanel: context.isFocusInPropertiesPanel === true,
-    isArmed: context.screen.currentArmModeState.kind !== 'notArmed',
-    isPropertiesPanelOpen: context.isPropertiesPanelShowing === true,
-    isSelectionStanding: context.selection.items.length > 0 || (context.chosenTaskGroups?.length ?? 0) > 0,
-    isDualCursorMode: context.dualCursorFollowing !== null,
-    isFullScreen: context.screen.currentFullScreenModeState.kind === 'full',
-  }
 }
 
 // <generated -- do not edit by hand>

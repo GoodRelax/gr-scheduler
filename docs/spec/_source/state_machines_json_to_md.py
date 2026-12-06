@@ -889,6 +889,9 @@ def load_priorities(regions):
     for rung in rungs:
         where = 'priorities %s' % rung['id']
         for state in rung['states']:
+            # Why: a frame value (an IF-9 answer) is no machine's state, so no machine is looked up (CR-874).
+            if 'frame' in state:
+                continue
             if 'in' in state:
                 head, _, key = state['in'].partition('.')
             else:
@@ -1317,6 +1320,8 @@ def language_lines(language):
 
 
 def rung_state_text(state):
+    if 'frame' in state:
+        return u'フレームの値（%s）' % text(state['frame'])
     if 'in' in state:
         return code(state['in'])
     return u'%s（%s 以外）' % (code(state['machine']), code(state['except']))

@@ -11,6 +11,7 @@ import type {
 import {
   domScreenSurface,
   type ScreenTheme,
+  type WindowReaders,
 } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import {
   descendants,
@@ -131,11 +132,13 @@ interface Editing {
   readonly built: Stage
   readonly surface: ScreenSurface
   readonly entry: FakeElement
+  readonly takeBackTextEntry: () => boolean
 }
 
 function typing(text: string): Editing {
   const built = stage({ 'App Header': 37 })
-  const surface = domScreenSurface(wiringOf(built, THEME))
+  let readers: WindowReaders | null = null
+  const surface = domScreenSurface({ ...wiringOf(built, THEME), holdWindowReaders: (held) => (readers = held) })
   surface.showScreenView(VIEW)
   const panel = oneByRole(built.root(), PROPERTIES_PANEL)
   const entry = descendants(panel).find(
@@ -146,7 +149,7 @@ function typing(text: string): Editing {
   raise(built, entry, 'focusin')
   entry.value = text
   raise(built, entry, 'input')
-  return { built, surface, entry }
+  return { built, surface, entry, takeBackTextEntry: (): boolean => (readers as WindowReaders | null)?.takeBackTextEntry() === true }
 }
 
 function pressOutside({ built, entry }: Editing): void {
@@ -206,26 +209,34 @@ describe('SK-19 -- その場の編集を確定する', () => {
 describe('IN-4 -- Esc cancels the edit in place', () => {
   it('IN-4 取り消したときは、編集を始める前の値へ戻すこと（MUST） / 書きかけの文字を文書へ書いてはならない', () => {
     const editing = typing('Half typed')
-    raise(editing.built, editing.entry, 'keydown', { key: ESC_KEY })
+    expect(editing.takeBackTextEntry(), 'the rung found the focused field').toBe(true)
     expect(editing.surface.readFieldCommit()).toBeNull()
     expect(editing.entry.value).toBe(STARTED_WITH)
   })
 
-  // Why: one press clears one rung, so the surface lets go of the field on keyup; a browser sends both.
-  it('IN-4 -- after one Esc press (down and up) no unsettled edit is left, nothing is handed back, the value is restored', () => {
+  it('IN-4 -- after the field rung no unsettled edit is left, nothing is handed back, and the focus is in the panel', () => {
     const editing = typing('Half typed')
-    raise(editing.built, editing.entry, 'keydown', { key: ESC_KEY })
-    raise(editing.built, editing.entry, 'keyup', { key: ESC_KEY })
+    editing.takeBackTextEntry()
     expect(textEntryStandsOpen(editing.surface)).toBe(false)
     expect(editing.surface.readFieldCommit()).toBeNull()
     expect(editing.entry.value).toBe(STARTED_WITH)
+    expect(editing.built.world.activeElement).toBe(oneByRole(editing.built.root(), PROPERTIES_PANEL))
   })
 
   it('IN-4 -- a press outside after the Esc writes nothing either', () => {
     const editing = typing('Half typed')
-    raise(editing.built, editing.entry, 'keydown', { key: ESC_KEY })
+    editing.takeBackTextEntry()
     pressOutside(editing)
     expect(editing.surface.readFieldCommit()).toBeNull()
+  })
+
+  // Why: IF-9 MUST NOT -- the surface does not decide Esc by itself; only the rung's ask takes the field back.
+  it('IF-9 -- an Esc keydown on the field alone takes nothing back', () => {
+    const editing = typing('Half typed')
+    raise(editing.built, editing.entry, 'keydown', { key: ESC_KEY })
+    raise(editing.built, editing.entry, 'keyup', { key: ESC_KEY })
+    expect(editing.entry.value).toBe('Half typed')
+    expect(editing.built.world.activeElement).toBe(editing.entry)
   })
 })
 

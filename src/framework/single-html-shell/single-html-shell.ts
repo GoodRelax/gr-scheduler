@@ -99,9 +99,9 @@ function windowReadersOf(read: () => WindowReaders | null) {
     /** @purity non-pure */
     takeResourceListInput: () => read()?.takeResourceListInput() ?? { word: null, changes: [] },
     /** @purity non-pure */
-    noteWindowTextEntryFocus: (): boolean => read()?.noteWindowTextEntryFocus() === true,
+    noteTextEntryFocus: (): boolean => read()?.noteTextEntryFocus() === true,
     /** @purity non-pure */
-    takeBackWindowTextEntry: (): boolean => read()?.takeBackWindowTextEntry() === true,
+    takeBackTextEntry: (): boolean => read()?.takeBackTextEntry() === true,
   }
 }
 

@@ -411,7 +411,7 @@
    "to": "docs/spec/05-07-design.md",
    "family": "rows",
    "fields": {
-    "evidence": 21,
+    "evidence": 22,
     "rows": 25,
     "xEvidence": 40
    },
@@ -424,7 +424,7 @@
     "RD",
     "WS"
    ],
-   "count": 86
+   "count": 87
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -748,7 +748,7 @@
   {
    "from": "docs/development-rules/manuscript-schemas/state-machines.schema.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 16
+   "count": 17
   },
   {
    "from": "docs/development-rules/manuscript-schemas/state-machines.schema.json",
@@ -1328,7 +1328,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 26
+   "count": 27
   },
   {
    "from": "docs/spec/_source/state-machines.json",

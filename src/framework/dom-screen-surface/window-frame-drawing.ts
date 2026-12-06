@@ -1,4 +1,4 @@
-// File: DomScreenSurface: the frame every window of table T-335 shares: its title row, and the title band and edge grabs.
+// File: DomScreenSurface: the frame every window of table T-335 shares: its title row, the title band and edge grabs, its focus, and the readers the shell holds.
 // @unit      UF-191  (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
@@ -9,7 +9,7 @@ import {
   type ScreenPart,
   type WindowShown,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { WindowName } from '../../adapter/screen-renderer/screen-renderer'
+import type { SearchFilterChange, WindowName } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   NOT_STORED_HELP_SIZES,
@@ -150,4 +150,171 @@ export function windowPartAt(
 /** @purity pure */
 export function windowPartOf(part: string): ScreenPart {
   return { part, entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }
+}
+
+type FocusMark = readonly (readonly [string, string | null])[]
+
+// Why: the window itself holds the focus after an Esc has left its text field (IN-4, CR-874).
+const WINDOW_FOCUS_MARK: FocusMark = [['window', 'true']]
+
+const TEXT_ENTRY_TYPES: ReadonlySet<string> = new Set(['', 'text', 'search'])
+
+/** @purity semi-pure-mutable */
+function isInside(layer: Element, node: Element | null): boolean {
+  return node !== null && layer.contains(node)
+}
+
+/** @purity pure */
+function isSameFocusMark(one: FocusMark, other: FocusMark | null): boolean {
+  return other !== null && one.length === other.length && one.every(([name, value], at) => other[at]?.[0] === name && other[at]?.[1] === value)
+}
+
+// Spec: IN-4
+// Why: the window root takes the focus without a ring; it is no control, only the holder of the field (CR-874).
+/** @purity non-pure */
+function focusWindowRoot(layer: Element): void {
+  const root = layer.firstElementChild as HTMLElement | null
+  if (root === null || typeof root.focus !== 'function') return
+  root.tabIndex = -1
+  root.style.outline = 'none'
+  root.focus({ preventScroll: true })
+}
+
+// Spec: IN-4, IF-9
+/** @purity semi-pure-mutable */
+function textEntryIn(host: Document, layer: Element): HTMLInputElement | HTMLTextAreaElement | null {
+  const active = (host as Partial<Document>).activeElement ?? null
+  if (active === null || !isInside(layer, active) || typeof active.getAttribute !== 'function') return null
+  if (active.tagName === 'TEXTAREA') return active as HTMLTextAreaElement
+  if (active.tagName !== 'INPUT') return null
+  return TEXT_ENTRY_TYPES.has((active.getAttribute('type') ?? '').toLowerCase()) ? (active as HTMLInputElement) : null
+}
+
+/** @purity semi-pure-mutable */
+function focusMarkAmong(host: Document, layer: Element, marks: readonly string[]): FocusMark | null {
+  const active = (host as Partial<Document>).activeElement ?? null
+  if (active === null || !isInside(layer, active)) return null
+  if (active === layer.firstElementChild) return WINDOW_FOCUS_MARK
+  return marks.map((name) => [name, active.getAttribute(name)] as const)
+}
+
+/** @purity non-pure */
+function focusTwinAmong(layer: Element, mark: FocusMark, wordFieldAttribute: string): void {
+  if (mark === WINDOW_FOCUS_MARK) return focusWindowRoot(layer)
+  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
+  const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
+  const target = twin ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
+  target?.focus()
+}
+
+// Spec: IN-4, SV-14
+/** @purity pure */
+export function windowFocusOf(marks: readonly string[], wordFieldAttribute: string) {
+  /** @purity semi-pure-mutable */
+  const focusMarkIn = (host: Document, layer: Element): FocusMark | null => focusMarkAmong(host, layer, marks)
+  /** @purity non-pure */
+  const focusTwinIn = (layer: Element, mark: FocusMark): void => focusTwinAmong(layer, mark, wordFieldAttribute)
+  return {
+    // Why: a redraw drops the focused control; focus goes back inside, so IN-4 still reads the panel (JDG-633).
+    /** @purity non-pure */
+    drawnKeepingFocus(host: Document, layer: Element, drawIt: () => void): void {
+      const mark = (layer.firstElementChild ?? null) === null ? null : focusMarkIn(host, layer)
+      drawIt()
+      if (mark === null || isInside(layer, (host as Partial<Document>).activeElement ?? null)) return
+      focusTwinIn(layer, mark)
+    },
+
+    // Spec: IN-4, IF-9, SV-2, SV-7
+    // Trap: no focus listener (T-078); the shell asks on every input before the key lands, so the first ask after
+    // the focus came in reads the value the IN-4 field rung takes the field back to (CR-874).
+    /** @purity non-pure */
+    textEntryKeeper(host: Document, layer: HTMLElement) {
+      let held: { readonly mark: FocusMark; readonly value: string } | null = null
+      return {
+        /** @purity non-pure */
+        noteTextEntryFocus(): boolean {
+          const field = textEntryIn(host, layer)
+          const mark = field === null ? null : focusMarkIn(host, layer)
+          if (field === null || mark === null) held = null
+          else if (held === null || !isSameFocusMark(held.mark, mark)) held = { mark, value: field.value }
+          return field !== null
+        },
+        /** @purity non-pure */
+        takeBackTextEntry(): boolean {
+          const field = textEntryIn(host, layer)
+          if (field === null) return false
+          const before = held !== null && isSameFocusMark(held.mark, focusMarkIn(host, layer)) ? held.value : field.value
+          held = null
+          if (field.value !== before) {
+            field.value = before
+            // Why: the watchers hear the taken-back word as typed, so the table is built again for it (SV-5).
+            field.dispatchEvent(new Event('input', { bubbles: true }))
+          }
+          focusWindowRoot(layer)
+          return true
+        },
+      }
+    },
+  }
+}
+
+type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
+
+export interface WindowReaders {
+  readonly readFocusedWindow: () => WindowName | null
+  readonly isFocusInPropertiesPanel: () => boolean
+  readonly takeFilterChanges: () => readonly SearchFilterChange[]
+  readonly takeReportInput: () => TableWindowTyped
+  readonly takeResourceListInput: () => TableWindowTyped
+  // Spec: IN-4, IF-9
+  // Why: asked on every input; it also notes a window field's value the first time the focus is found in it.
+  readonly noteTextEntryFocus: () => boolean
+  readonly takeBackTextEntry: () => boolean
+}
+
+interface TableWindowInput {
+  readonly takeWord: () => string | null
+  readonly takeFilterChanges: () => readonly SearchFilterChange[]
+  readonly noteTextEntryFocus: () => boolean
+  readonly takeBackTextEntry: () => boolean
+}
+
+/** @purity pure */
+export function windowReadersOf(
+  host: Document,
+  windows: Partial<Readonly<Record<WindowName, Element>>>,
+  propertiesPanel: Element,
+  painters: {
+    readonly search: TableWindowInput; readonly report: TableWindowInput; readonly resourceList: TableWindowInput
+    readonly fields: Pick<TableWindowInput, 'takeBackTextEntry'> & { readonly isTextEntryFocused: () => boolean }
+  },
+): WindowReaders {
+  /** @purity semi-pure-mutable */
+  const focused = (): Element | null => (host as Partial<Document>).activeElement ?? null
+  /** @purity semi-pure-mutable */
+  const readFocusedWindow = (): WindowName | null => {
+    const at = focused()
+    const held = Object.entries(windows).find(([, layer]) => at !== null && layer.contains(at))
+    return held === undefined ? null : (held[0] as WindowName)
+  }
+  /** @purity semi-pure-mutable */
+  const isFocusInPropertiesPanel = (): boolean => {
+    const at = focused()
+    return at !== null && propertiesPanel.contains(at)
+  }
+  /** @purity non-pure */
+  const takeReportInput = (): TableWindowTyped => ({ word: painters.report.takeWord(), changes: painters.report.takeFilterChanges() })
+  /** @purity non-pure */
+  const takeResourceListInput = (): TableWindowTyped => ({ word: painters.resourceList.takeWord(), changes: painters.resourceList.takeFilterChanges() })
+  const tableWindows = [painters.search, painters.report, painters.resourceList]
+  // Trap: every window notes, not only the first focused one; a window the focus has left forgets its value.
+  /** @purity non-pure */
+  const noteTextEntryFocus = (): boolean =>
+    tableWindows.map((one) => one.noteTextEntryFocus()).includes(true) || painters.fields.isTextEntryFocused()
+  /** @purity non-pure */
+  const takeBackTextEntry = (): boolean => tableWindows.some((one) => one.takeBackTextEntry()) || painters.fields.takeBackTextEntry()
+  return {
+    readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput,
+    noteTextEntryFocus, takeBackTextEntry,
+  }
 }

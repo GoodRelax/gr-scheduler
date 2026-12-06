@@ -271,8 +271,20 @@
    }
   },
   "rungState": {
-   "description": "A state standing on a rung: one state, or every top-level state of a machine but one.",
+   "description": "A state standing on a rung: one state, every top-level state of a machine but one, or a frame value the surface answers (IF-9).",
    "oneOf": [
+    {
+     "type": "object",
+     "required": [
+      "frame"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "frame": {
+       "$ref": "#/$defs/text"
+      }
+     }
+    },
     {
      "type": "object",
      "required": [

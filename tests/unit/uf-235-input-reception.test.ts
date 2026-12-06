@@ -121,6 +121,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
       selection: on.selection === true ? SELECTED : emptySelection(),
       pressed: held,
       isTextEntryUnsettled: on.textEntry === true,
+      isTextEntryFocused: on.textEntry === true,
       isNoticeStanding,
       isSurfaceStanding: on.surface === true,
       isPropertiesPanelShowing: on.propertiesPanel === true,
@@ -208,11 +209,13 @@ const BELOW_GESTURE: Standing = { ...BELOW_WINDOW, gesture: true }
 const BELOW_SURFACE: Standing = { ...BELOW_GESTURE, surface: true }
 const BELOW_QUESTION: Standing = { ...BELOW_SURFACE, question: true }
 const BELOW_TEXT_ENTRY: Standing = { ...BELOW_QUESTION, textEntry: true }
+// Why: from the press to its release no field stands the field rung (IN-4, CR-874), so its case holds no press.
+const BELOW_TEXT_ENTRY_UNPRESSED: Standing = { ...BELOW_TEXT_ENTRY, gesture: false }
 const BELOW_NOTICE: Standing = { ...BELOW_TEXT_ENTRY, notice: true }
 
 const ESCAPE_RUNGS: readonly RungCase[] = [
   { row: 'RG-1', rung: 'notice', standing: BELOW_NOTICE, spent: [{ type: 'newestNoticeDismissAsked' }] },
-  { row: 'RG-2', rung: 'textEntry', standing: BELOW_TEXT_ENTRY, spent: [] },
+  { row: 'RG-2', rung: 'textEntry', standing: BELOW_TEXT_ENTRY_UNPRESSED, spent: [] },
   { row: 'RG-3', rung: 'confirmation', standing: BELOW_QUESTION, spent: [{ type: 'confirmationAnswered', isProceeding: false }] },
   { row: 'RG-3', rung: 'surface', standing: BELOW_SURFACE, spent: [{ type: 'escapePressed', rung: 'surface' }] },
   { row: 'RG-4', rung: 'gesture', standing: BELOW_GESTURE, spent: [{ type: 'pressInterrupted' }] },
@@ -231,6 +234,12 @@ describe('receiveInput: one Esc is spent once, by the first rung of table T-283 
     const rig = rigOf(standing)
     receiveInput(rig.parts, ESC)
     expect(rungEventsOf(rig)).toEqual(spent)
+  })
+
+  it('IN-4: with a press held, a focused field stands no rung, and the Esc interrupts the press', () => {
+    const rig = rigOf({ ...BELOW_GESTURE, textEntry: true })
+    receiveInput(rig.parts, ESC)
+    expect(rungEventsOf(rig)).toEqual([{ type: 'pressInterrupted' }])
   })
 
   it('IN-4a: with nothing to close or cancel, an Esc spends no rung and owes no frame', () => {

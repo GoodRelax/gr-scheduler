@@ -81,7 +81,7 @@ export function collectInputContext(
     isTextEntryUnsettled: isEditingFieldIn(parts.readSession()),
     isTextFieldFocusWanted: isFieldFocusWanted(parts),
     isSearchWordFocused: SEARCH_FIELD_ROWS.has(parts.screen?.readFocusPosition?.() ?? ''),
-    isWindowTextEntryFocused: parts.screen?.noteWindowTextEntryFocus?.() === true,
+    isTextEntryFocused: parts.screen?.noteTextEntryFocus?.() === true,
     ...windowFocusContextOf(parts.screen, parts.readSession(), {
       report: parts.windows.report(), resourceList: parts.windows.resourceList(), holidaySettings: parts.windows.holidaySettings(),
       schedule: parts.readHeld().document.scheduleData, view: parts.shownTasks.views().resourceListWindow,

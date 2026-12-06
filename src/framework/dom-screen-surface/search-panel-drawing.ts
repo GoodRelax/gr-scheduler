@@ -36,6 +36,7 @@ import {
 import {
   windowPartAt,
   windowPartOf,
+  windowFocusOf,
   windowTitleRowElement,
   type PlacedWindow,
   type PointAsked,
@@ -1149,59 +1150,7 @@ const FOCUS_MARKS: readonly string[] = [
   DELAY_FIX_PART_ATTRIBUTE,
 ]
 
-type FocusMark = readonly (readonly [string, string | null])[]
-
-// Why: the window itself holds the focus after an Esc has left its text field (IN-4, CR-874).
-const WINDOW_FOCUS_MARK: FocusMark = [['window', 'true']]
-
-// Spec: IN-4, SV-14
-/** @purity semi-pure-mutable */
-function focusMarkIn(host: Document, layer: Element): FocusMark | null {
-  const active = (host as Partial<Document>).activeElement ?? null
-  if (active === null || !isInside(layer, active)) return null
-  if (active === layer.firstElementChild) return WINDOW_FOCUS_MARK
-  return FOCUS_MARKS.map((name) => [name, active.getAttribute(name)] as const)
-}
-
-/** @purity pure */
-function isSameFocusMark(one: FocusMark, other: FocusMark | null): boolean {
-  return other !== null && one.length === other.length && one.every(([name, value], at) => other[at]?.[0] === name && other[at]?.[1] === value)
-}
-
-// Spec: IN-4
-// Why: the window root takes the focus without a ring; it is no control, only the holder of the field (CR-874).
-/** @purity non-pure */
-function focusWindowRoot(layer: Element): void {
-  const root = layer.firstElementChild as HTMLElement | null
-  if (root === null || typeof root.focus !== 'function') return
-  root.tabIndex = -1
-  root.style.outline = 'none'
-  root.focus({ preventScroll: true })
-}
-
-// Why: a redraw drops the focused control; focus goes back inside, so IN-4 still reads the panel (JDG-633).
-/** @purity non-pure */
-function focusKeptIn(host: Document, layer: Element, mark: FocusMark | null): void {
-  if (mark === null || isInside(layer, (host as Partial<Document>).activeElement ?? null)) return
-  focusTwinIn(layer, mark)
-}
-
-/** @purity non-pure */
-function focusTwinIn(layer: Element, mark: FocusMark): void {
-  if (mark === WINDOW_FOCUS_MARK) return focusWindowRoot(layer)
-  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
-  const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
-  const target = twin ?? layer.querySelector<HTMLElement>(`[${SEARCH_WORD_FIELD_ATTRIBUTE}]`)
-  target?.focus()
-}
-
-// Spec: IN-4, SV-14
-/** @purity non-pure */
-function drawnKeepingFocus(host: Document, layer: Element, drawIt: () => void): void {
-  const mark = (layer.firstElementChild ?? null) === null ? null : focusMarkIn(host, layer)
-  drawIt()
-  focusKeptIn(host, layer, mark)
-}
+const WINDOW_FOCUS = windowFocusOf(FOCUS_MARKS, SEARCH_WORD_FIELD_ATTRIBUTE)
 
 // Spec: SV-7, IF-9
 /** @purity non-pure */
@@ -1263,53 +1212,6 @@ export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { r
   return { takeTypedWord }
 }
 
-const TEXT_ENTRY_TYPES: ReadonlySet<string> = new Set(['', 'text', 'search'])
-
-// Spec: IN-4, IF-9
-// Why: a field that takes typed characters; a check box or a date picker is no field the IN-4 field rung stands on.
-/** @purity semi-pure-mutable */
-function textEntryIn(host: Document, layer: Element): HTMLInputElement | HTMLTextAreaElement | null {
-  const active = (host as Partial<Document>).activeElement ?? null
-  if (active === null || !isInside(layer, active) || typeof active.getAttribute !== 'function') return null
-  if (active.tagName === 'TEXTAREA') return active as HTMLTextAreaElement
-  if (active.tagName !== 'INPUT') return null
-  return TEXT_ENTRY_TYPES.has((active.getAttribute('type') ?? '').toLowerCase()) ? (active as HTMLInputElement) : null
-}
-
-// Spec: IN-4, IF-9, SV-2, SV-7
-// Why: the IN-4 field rung takes the field back to the value it had when the focus came in, and leaves the
-// field for the window that holds it; the surface does this only when the shell's rung asks (CR-874).
-// Trap: no focus listener (T-078 lets this layer hear text entry only); the shell asks on every input, before
-// the browser puts the key in the field, so the first ask after the focus came in reads the value before typing.
-/** @purity non-pure */
-export function textEntryKeeper(host: Document, layer: HTMLElement) {
-  let held: { readonly mark: FocusMark; readonly value: string } | null = null
-  return {
-    /** @purity non-pure */
-    noteTextEntryFocus(): boolean {
-      const field = textEntryIn(host, layer)
-      const mark = field === null ? null : focusMarkIn(host, layer)
-      if (field === null || mark === null) held = null
-      else if (held === null || !isSameFocusMark(held.mark, mark)) held = { mark, value: field.value }
-      return field !== null
-    },
-    /** @purity non-pure */
-    takeBackTextEntry(): boolean {
-      const field = textEntryIn(host, layer)
-      if (field === null) return false
-      const before = held !== null && isSameFocusMark(held.mark, focusMarkIn(host, layer)) ? held.value : field.value
-      held = null
-      if (field.value !== before) {
-        field.value = before
-        // Why: the watchers hear the taken-back word as typed, so the table is built again for it (SV-5).
-        field.dispatchEvent(new Event('input', { bubbles: true }))
-      }
-      focusWindowRoot(layer)
-      return true
-    },
-  }
-}
-
 // Spec: SV-7, SV-18
 /** @purity pure */
 export function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string {
@@ -1369,12 +1271,12 @@ export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyp
   const typedWord = typedWordWatch(layer, onWordTyped)
   const filterChanges = filterChangeWatch(layer, onWordTyped, identity.visibilityColumn)
   const keepFilterSearch = filterSearchKeeper(layer)
-  const textEntry = textEntryKeeper(host, layer)
+  const textEntry = WINDOW_FOCUS.textEntryKeeper(host, layer)
   const sizes = tableSizingKeeper(host, layer)
 
   /** @purity non-pure */
   const draw: PanelDraw = (panel, isChanged, anchorsOf) => {
-    if (isChanged) drawnKeepingFocus(host, layer, () => drawPanel(panel, anchorsOf))
+    if (isChanged) WINDOW_FOCUS.drawnKeepingFocus(host, layer, () => drawPanel(panel, anchorsOf))
   }
 
   /** @purity non-pure */
@@ -1413,9 +1315,4 @@ export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyp
     noteTextEntryFocus: textEntry.noteTextEntryFocus,
     takeBackTextEntry: textEntry.takeBackTextEntry,
   }
-}
-
-/** @purity semi-pure-mutable */
-function isInside(layer: Element, node: Element | null): boolean {
-  return node !== null && layer.contains(node)
 }

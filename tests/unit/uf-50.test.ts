@@ -436,6 +436,7 @@ interface KeyFields {
   altKey: boolean
   metaKey: boolean
   timeStamp: number
+  isComposing?: boolean
 }
 
 function hostKey(over: Partial<KeyFields> = {}): Fake<KeyFields> {
@@ -940,6 +941,17 @@ describe('MK-10 -- the browser is stopped only for an input this tool assigned',
 
     expect(escape.preventedCount()).toBe(0)
     expect(other.preventedCount()).toBe(1)
+  })
+
+  it('reports no Esc pressed during conversion, and leaves it to the browser (IN-4, CR-874)', () => {
+    const run = harness()
+    run.answer(true)
+    run.watch()
+    const composing = hostKey({ key: 'Escape', code: 'Escape', isComposing: true })
+    run.fake.send('keydown', composing)
+
+    expect(run.heard).toEqual([])
+    expect(composing.preventedCount()).toBe(0)
   })
 
   it('lets Ctrl+C and Ctrl+V through during unsettled text entry (IN-5a, MUST)', () => {

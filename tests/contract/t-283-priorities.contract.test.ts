@@ -49,6 +49,7 @@ const PI_36_ESCAPE_TARGET = [
 const UNDER_THE_NAME = String.fromCharCode(0x3000).repeat(2)
 
 interface StateRef {
+  readonly frame?: { readonly ja: string }
   readonly in?: string
   readonly machine?: string
   readonly except?: string
@@ -80,6 +81,8 @@ const TABLE = specTable('T-283')
 const rungsOf = (key: string): readonly Rung[] => RUNGS.filter((r) => r.keys.includes(key))
 
 const stateKeyExists = (ref: StateRef): boolean => {
+  // Why: a frame value is an IF-9 answer, no machine's state (RG-2, CR-874).
+  if (ref.frame !== undefined) return ref.frame.ja.includes('`IF-9`')
   if (ref.in !== undefined) {
     const [machine, ...path] = ref.in.split('.')
     return MACHINES.get(machine ?? '')?.states.some((s) => s.key === path.join('.')) ?? false
