@@ -2527,7 +2527,7 @@ const FACE_OF_ITEM: Readonly<Record<Selection['items'][number]['kind'], PanelFac
   parentTaskLink: null,
 }
 
-// Spec: FR-052, IMPS-1789, IMPS-2020, IMPS-25
+// Spec: FR-052, IMPS-1789, IMPS-2021, IMPS-25
 // Why: the kind of the one object whose fields the panel draws, picked as fieldsOfSubject picks it; null while it draws none.
 /** @purity pure */
 export function panelFaceOf(

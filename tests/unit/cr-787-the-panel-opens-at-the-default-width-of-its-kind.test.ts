@@ -23,20 +23,20 @@ const FR_052_ROWS =
 // Spec: IMPS-1789
 const IMPS_1789_SETTINGS = 'プロパティパネルが文書設定を出している間、`GRS` は、幅を決める中身の種を文書設定の面とすること。'
 const IMPS_1789_ONE_OBJECT =
-  'プロパティパネルが選択を出している間、`GRS` は、幅を決める中身の種を、`FR-006` の `IMPS-2020` が欄を描く 1 つの物の種（`IMPS-1788` の種）とすること。'
+  'プロパティパネルが選択を出している間、`GRS` は、幅を決める中身の種を、`FR-006` の `IMPS-2021` が欄を描く 1 つの物の種（`IMPS-1788` の種）とすること。'
 const IMPS_1789_NOT_THE_SET = '`GRS` は、選んでいる物の種の集まりで、プロパティパネルの幅を決めないこと。'
 const IMPS_1789_LAST_DECIDED =
-  'プロパティパネルがどの物の欄も描いていない間（`IMPS-2020` が欄を描く物を持たないとき、または欄を描く物が `IMPS-1788` の種のどれにも当たらないとき）、`GRS` は、幅を決める中身の種を、最後に決まった中身の種のままとすること。'
+  'プロパティパネルがどの物の欄も描いていない間（`IMPS-2021` が欄を描く物を持たないとき、または欄を描く物が `IMPS-1788` の種のどれにも当たらないとき）、`GRS` は、幅を決める中身の種を、最後に決まった中身の種のままとすること。'
 const IMPS_1789_FIRST_IS_TASK = '`GRS` が起動してから幅を決める中身の種が 1 度も決まっていない間、`GRS` は、幅を決める中身の種を `Task` とすること。'
 // Spec: IMPS-1790
 const IMPS_1790_JUDGED_BY_1789 = '`GRS` は、出す中身の種が変わったかを、`IMPS-1789` の「幅を決める中身の種」で判じること。'
-// Spec: IMPS-2020
-const IMPS_2020_AT_MOST_ONE = 'プロパティパネルが選択を出している間、`GRS` は、欄を描く物を 1 つまでとすること。'
-const IMPS_2020_ONLY_ONE = '物を 1 つだけ選んでいるとき、`GRS` は、選んでいる物の欄を描くこと。'
-const IMPS_2020_LAST_PICKED =
+// Spec: IMPS-2021
+const IMPS_2021_AT_MOST_ONE = 'プロパティパネルが選択を出している間、`GRS` は、欄を描く物を 1 つまでとすること。'
+const IMPS_2021_ONLY_ONE = '物を 1 つだけ選んでいるとき、`GRS` は、選んでいる物の欄を描くこと。'
+const IMPS_2021_LAST_PICKED =
   '物をいくつも選び、選択が選んだ順（表 T-023c の `SL-7b`）を持つとき、`GRS` は、最後に選んだ物の欄だけを描くこと。'
-const IMPS_2020_NO_ORDER = '物をいくつも選び、選択が選んだ順を持たないとき（`SL-7b`）、`GRS` は、どの物の欄も描かないこと。'
-const IMPS_2020_TASK_GROUP =
+const IMPS_2021_NO_ORDER = '物をいくつも選び、選択が選んだ順を持たないとき（`SL-7b`）、`GRS` は、どの物の欄も描かないこと。'
+const IMPS_2021_TASK_GROUP =
   'プロパティパネルがタスクグループを出している間（`IMPS-25`）、`GRS` は、タスクグループパネルで選んだタスクグループが 1 つだけのときにだけ、そのタスクグループの欄を描くこと。'
 const FR_052_KIND_CHANGE = '出す中身の種が変わったとき、`GRS` は、プロパティパネルの幅を、新しい種の既定の幅へ戻すこと。'
 const FR_052_SAME_KIND = '同じ種の別の物を出したときと、パネルを閉じて同じ種で開き直したとき、`GRS` は、人が境界で決めた幅を保つこと。'
@@ -75,11 +75,11 @@ describe('CR-787 -- the manuscript these cases are driven by', () => {
     ['IMPS-1789 -- with no object drawn the last decided kind stays', IMPS_1789_LAST_DECIDED],
     ['IMPS-1789 -- before any decision the kind is Task', IMPS_1789_FIRST_IS_TASK],
     ['IMPS-1790 -- a change of kind is judged by the IMPS-1789 kind', IMPS_1790_JUDGED_BY_1789],
-    ['IMPS-2020 -- at most one object has its fields drawn', IMPS_2020_AT_MOST_ONE],
-    ['IMPS-2020 -- the only selected object', IMPS_2020_ONLY_ONE],
-    ['IMPS-2020 -- with a pick order, the last picked', IMPS_2020_LAST_PICKED],
-    ['IMPS-2020 -- with no pick order, none', IMPS_2020_NO_ORDER],
-    ['IMPS-2020 -- a task group only when exactly one is chosen', IMPS_2020_TASK_GROUP],
+    ['IMPS-2021 -- at most one object has its fields drawn', IMPS_2021_AT_MOST_ONE],
+    ['IMPS-2021 -- the only selected object', IMPS_2021_ONLY_ONE],
+    ['IMPS-2021 -- with a pick order, the last picked', IMPS_2021_LAST_PICKED],
+    ['IMPS-2021 -- with no pick order, none', IMPS_2021_NO_ORDER],
+    ['IMPS-2021 -- a task group only when exactly one is chosen', IMPS_2021_TASK_GROUP],
   ])('still says it, word for word: %s', (_name, clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
@@ -94,7 +94,7 @@ describe('CR-787 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// Spec: FR-052, IMPS-1789, IMPS-2020
+// Spec: FR-052, IMPS-1789, IMPS-2021
 describe('FR-052 -- panelFaceOf names the kind of the one object whose fields the panel draws', () => {
   const selectionOf = (items: Selection['items'], isOrdered = true): Selection => ({ items, isOrdered })
   const shown = (selection: Selection, taskGroupIds: readonly string[] = []) =>
@@ -117,13 +117,13 @@ describe('FR-052 -- panelFaceOf names the kind of the one object whose fields th
     expect(shown(selectionOf([DEPENDENCY]))).toBe('dependency')
   })
 
-  it('IMPS-2020: several items with a pick order draw the last picked one, so its kind decides', () => {
+  it('IMPS-2021: several items with a pick order draw the last picked one, so its kind decides', () => {
     expect(shown(selectionOf([TASK, DEPENDENCY]))).toBe('dependency')
     expect(shown(selectionOf([DEPENDENCY, TASK]))).toBe('task')
     expect(shown(selectionOf([DEPENDENCY, { kind: 'highlightBox', id: 'h1' }, { kind: 'commentBox', id: 'c1' }]))).toBe('commentBox')
   })
 
-  it('IMPS-2020: several items without a pick order draw no object', () => {
+  it('IMPS-2021: several items without a pick order draw no object', () => {
     expect(shown(selectionOf([TASK, DEPENDENCY], false))).toBeNull()
     expect(shown(selectionOf([TASK, { kind: 'task', uid: 2 }], false))).toBeNull()
   })
@@ -133,11 +133,11 @@ describe('FR-052 -- panelFaceOf names the kind of the one object whose fields th
     expect(shown(selectionOf([{ kind: 'parentTaskLink', childUid: 1 }]))).toBeNull()
   })
 
-  it('IMPS-2020: exactly one task group with no item is the task group face', () => {
+  it('IMPS-2021: exactly one task group with no item is the task group face', () => {
     expect(shown(selectionOf([]), ['g1'])).toBe('taskGroup')
   })
 
-  it('IMPS-2020: two task groups draw no object', () => {
+  it('IMPS-2021: two task groups draw no object', () => {
     expect(shown(selectionOf([]), ['g1', 'g2'])).toBeNull()
   })
 })
@@ -485,7 +485,7 @@ describe(`FR-052 -- ${FR_052_SAME_KIND}`, () => {
   })
 })
 
-// Spec: FR-052, FR-006, IMPS-1789, IMPS-1790, IMPS-2020
+// Spec: FR-052, FR-006, IMPS-1789, IMPS-1790, IMPS-2021
 // Why: the ScreenView shows which object is drawn only as fields and `showing`; these cases check that
 // fields are drawn or not, and the width, never which object the fields belong to.
 describe('CR-866 -- the width follows the one object whose fields are drawn', () => {
