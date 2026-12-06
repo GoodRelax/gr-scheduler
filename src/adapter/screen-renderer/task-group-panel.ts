@@ -61,7 +61,8 @@ interface OpenArming {
   readonly collapsedIds: ReadonlySet<string>
   readonly taskGroupIdsWithACollapsedTaskGroupBelow: ReadonlySet<string>
   readonly taskGroupIdsWithAChildToOpen: ReadonlySet<string>
-  readonly taskGroupIdsWithAChildToCollapse: ReadonlySet<string>
+  readonly taskGroupIdsWithATaskGroupToCollapseBelow: ReadonlySet<string>
+  readonly hasATaskGroupToCollapse: boolean
   readonly hasACollapsedTaskGroup: boolean
   readonly hasACollapsedTopTaskGroup: boolean
 }
@@ -144,7 +145,7 @@ function expanderOf(group: TaskGroup, index: PanelIndex): TaskGroupExpander {
   return {
     canOpen: isOpenAllBelowOn(group, index),
     canClose: index.boxByTaskGroupId.has(group.id),
-    canCloseBelow: !index.collapsedIds.has(group.id) && index.taskGroupIdsWithAChildToCollapse.has(group.id),
+    canCloseBelow: !index.collapsedIds.has(group.id) && index.taskGroupIdsWithATaskGroupToCollapseBelow.has(group.id),
   }
 }
 
@@ -258,9 +259,24 @@ function collapsedIdsOf(
   return collapsed
 }
 
+// Trap: climbed guards a parentId ring; without it the climb never returns.
+/** @purity pure */
+function ancestorIdsOf(groups: readonly TaskGroup[], groupsById: ReadonlyMap<string, TaskGroup>): ReadonlySet<string> {
+  const ancestorIds = new Set<string>()
+  for (const group of groups) {
+    const climbed = new Set<string>()
+    for (let at = group.parentTaskGroupId; at !== undefined && !climbed.has(at);) {
+      climbed.add(at)
+      ancestorIds.add(at)
+      at = groupsById.get(at)?.parentTaskGroupId
+    }
+  }
+  return ancestorIds
+}
+
 // Spec: HF-2, HF-10, HF-11, HF-12, HF-13, HF-16, RS-28, RS-29, RS-30, RS-31, IMPS-1979, IMPS-1981
 // Trap: task-group-tree-entrances.ts arms IC-58, IC-74, IC-77, IC-90 and IC-92 by these same tests (isOpenAllBelowArmed,
-// isEveryTaskGroupOpenArmed, hasAChildToCollapse, isOpenOneLevelArmed, commandFromRowExpanderOpenLevelZero); change both together.
+// isEveryTaskGroupOpenArmed, hasATaskGroupToCollapseBelow, isOpenOneLevelArmed, commandFromRowExpanderOpenLevelZero); change both together.
 /** @purity pure */
 function openArmingOf(
   schedule: ScheduleData,
@@ -269,31 +285,24 @@ function openArmingOf(
 ): OpenArming {
   const { taskGroups, groupsById } = taskGroupsIndexedOf(schedule)
   const collapsedIds = collapsedIdsOf(taskGroups, groupsById, placedRowIdsOf(readings), settings)
-  const taskGroupIdsWithACollapsedTaskGroupBelow = new Set<string>()
-  for (const group of taskGroups) {
-    if (!collapsedIds.has(group.id)) continue
-    // Trap: climbed guards a parentId ring; without it the climb never returns.
-    const climbed = new Set<string>()
-    for (let at = group.parentTaskGroupId; at !== undefined && !climbed.has(at);) {
-      climbed.add(at)
-      taskGroupIdsWithACollapsedTaskGroupBelow.add(at)
-      at = groupsById.get(at)?.parentTaskGroupId
-    }
-  }
+  const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
+  // Why: a press collapses one more only through an unpinned task group not collapsed yet (IMPS-1980).
+  /** @purity pure */
+  const isToCollapse = (group: TaskGroup): boolean => !collapsedIds.has(group.id) && !pinned.has(group.id)
+  const taskGroupIdsWithACollapsedTaskGroupBelow = ancestorIdsOf(taskGroups.filter((group) => collapsedIds.has(group.id)), groupsById)
+  const taskGroupIdsWithATaskGroupToCollapseBelow = ancestorIdsOf(taskGroups.filter(isToCollapse), groupsById)
 
   const taskGroupIdsWithAChildToOpen = new Set<string>()
-  const taskGroupIdsWithAChildToCollapse = new Set<string>()
   for (const child of taskGroups) {
-    if (child.parentTaskGroupId === undefined) continue
-    if (collapsedIds.has(child.id)) taskGroupIdsWithAChildToOpen.add(child.parentTaskGroupId)
-    else taskGroupIdsWithAChildToCollapse.add(child.parentTaskGroupId)
+    if (child.parentTaskGroupId !== undefined && collapsedIds.has(child.id)) taskGroupIdsWithAChildToOpen.add(child.parentTaskGroupId)
   }
 
   return {
     collapsedIds,
     taskGroupIdsWithACollapsedTaskGroupBelow,
     taskGroupIdsWithAChildToOpen,
-    taskGroupIdsWithAChildToCollapse,
+    taskGroupIdsWithATaskGroupToCollapseBelow,
+    hasATaskGroupToCollapse: taskGroups.some(isToCollapse),
     hasACollapsedTaskGroup: collapsedIds.size > 0,
     hasACollapsedTopTaskGroup: taskGroups.some((group) => group.parentTaskGroupId === undefined && collapsedIds.has(group.id)),
   }
@@ -491,16 +500,11 @@ export function taskGroupPanelFromSchedule(
   }
 }
 
-// Spec: HF-12, IMPS-1108, IMPS-1112, IMPS-1979, T-328
-// Why: faint while every top-level task group is collapsed; a pin draws one whose own value hides it (CR-862),
-// so the press writes only while a shown or automatic task group is left.
+// Spec: HF-12, IMPS-1108, IMPS-1112, IMPS-1979, IMPS-1980, T-328
+// Why: faint while the press collapses none more: every task group is collapsed or a pin draws it (CR-862).
 /** @purity pure */
 function canCloseEveryTaskGroupIn(index: PanelIndex): boolean {
-  if (index.rootGroups.every((taskGroup) => index.collapsedIds.has(taskGroup.id))) return false
-  return [...index.groupsById.values()].some(/** @purity pure */ (taskGroup) => {
-    const showMode = taskGroup.showMode ?? 'automatic'
-    return showMode === 'shown' || showMode === 'automatic'
-  })
+  return index.hasATaskGroupToCollapse
 }
 
 // Spec: FR-017, FR-156, S-313, EP-3, IMPS-715

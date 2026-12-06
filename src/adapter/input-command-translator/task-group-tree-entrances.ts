@@ -74,7 +74,7 @@ export function commandFromRowExpanderOpenAll(context: InputContext): Translated
 // Spec: IC-78, HF-12, T-328, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderCloseAll(context: InputContext): TranslatedInput {
-  if (!hasATopTaskGroupToCollapse(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
+  if (!hasATaskGroupToCollapse(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
   return foldsOrNothing(treeWritesOf(context, { type: 'collapseBelowPressed', pressedTarget: ROOT_PRESSED }), 'noUnfoldedTaskGroupAtAll')
 }
 
@@ -103,7 +103,7 @@ export function commandFromRowEntry(
   if (entry === ENTRY.taskGroupDelete) return taskGroupDeleted(context, taskGroupId)
 
   if (entry === ENTRY.taskGroupExpanderCloseBelow) {
-    if (!hasAChildToCollapse(context, taskGroupId)) {
+    if (!hasATaskGroupToCollapseBelow(context, taskGroupId)) {
       return nothingToDo('noUnfoldedTaskGroupBelow')
     }
     return foldsOrNothing(
@@ -236,23 +236,25 @@ export function taskGroupStoodUp(context: InputContext, parentTaskGroupId: strin
   return changedAndCreated([taskGroupStandUpWrites(context.document, standUp)], { kind: 'taskGroup', taskGroupId: newTaskGroupId })
 }
 
-// Spec: IC-77, HF-11, RS-29, IMPS-1979, IMPS-1980
 /** @purity pure */
-function hasAChildToCollapse(context: InputContext, taskGroupId: string): boolean {
+function taskGroupsToCollapseOf(context: InputContext): readonly TaskGroup[] {
   const collapsed = collapsedIdsOf(context)
-  if (collapsed.has(taskGroupId)) return false
-  return (context.document.scheduleData.taskGroups ?? []).some(
-    (taskGroup) => parentIdOf(taskGroup) === taskGroupId && !collapsed.has(taskGroup.id),
-  )
+  const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
+  return (context.document.scheduleData.taskGroups ?? []).filter((one) => !collapsed.has(one.id) && !pinned.has(one.id))
 }
 
-// Spec: IC-78, HF-12, RS-32, IMPS-1979
+// Spec: IC-77, HF-11, RS-29, IMPS-1979, IMPS-1980
 /** @purity pure */
-function hasATopTaskGroupToCollapse(context: InputContext): boolean {
-  const collapsed = collapsedIdsOf(context)
-  return (context.document.scheduleData.taskGroups ?? []).some(
-    (taskGroup) => parentIdOf(taskGroup) === null && !collapsed.has(taskGroup.id),
-  )
+function hasATaskGroupToCollapseBelow(context: InputContext, taskGroupId: string): boolean {
+  if (collapsedIdsOf(context).has(taskGroupId)) return false
+  const parentOf = new Map((context.document.scheduleData.taskGroups ?? []).map((one) => [one.id, parentIdOf(one)] as const))
+  return taskGroupsToCollapseOf(context).some((taskGroup) => isTaskGroupUnder(parentOf, parentIdOf(taskGroup), taskGroupId))
+}
+
+// Spec: IC-78, HF-12, RS-32, IMPS-1979, IMPS-1980
+/** @purity pure */
+function hasATaskGroupToCollapse(context: InputContext): boolean {
+  return taskGroupsToCollapseOf(context).length > 0
 }
 
 /** @purity pure */

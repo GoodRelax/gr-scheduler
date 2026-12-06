@@ -206,6 +206,14 @@ describe('Scenario (TD-2, TD-5): Given A collapsed below by a person and A1 pinn
     expect(a?.canOpenOneLevel).toBe(false)
     expect(a?.expander.canOpen).toBe(true)
   })
+
+  it("Then A's Collapse Below (IC-77) is faint, and pressing it writes nothing: the pin keeps A1 drawn and A1A is collapsed already (HF-11)", async () => {
+    const built = await paletteStage({ document: aCollapsedA1Pinned() as never })
+    expect(titleOf(built.last(), A)?.expander.canCloseBelow).toBe(false)
+    const before = taskGroupsOf(built)
+    await built.press(TASK_GROUP_PANEL, 'IC-77', { taskGroupId: A })
+    expect(taskGroupsOf(built)).toBe(before)
+  })
 })
 
 const DEEP = Array.from({ length: 7 }, (_, index) => `c8710000-0000-4000-8000-0000000d000${index + 1}`)
@@ -244,13 +252,10 @@ const AGREEMENT_CASES: readonly (readonly [string, () => DocumentJson])[] = [
   ['every task group shown, the filter draws B1', () => withFilter(taskGroupDocument(treeWith({ [A]: 'shown', [A1]: 'shown', [A1A]: 'shown', [B]: 'shown', [B1]: 'shown' })), [B1])],
   ['the zoom draws every level, the filter draws B', () => withFilter(taskGroupDocument(treeWith(), EVERY_LEVEL_DEEP), [B])],
   ['B1 retracted, the filter draws B', () => withFilter(taskGroupDocument(treeWith({ [B1]: 'hidden' })), [B])],
-]
-
-// Why: A's IC-77 is dark (the pin draws A1) yet the press writes nothing (A1 already hides); develop does the same.
-const PINNED_CHILD_ALREADY_HIDING: readonly (readonly [string, () => DocumentJson])[] = [
   ['A collapsed below, A1 pinned', () => taskGroupDocument(treeWith({ [A1]: 'hiddenUntilZoomIn', [A1A]: 'hiddenUntilZoomIn' }), { pinnedTaskGroupIds: [A1] })],
   ['A collapsed below, A1 pinned, the zoom draws one level, the filter draws A1A', () =>
     withFilter(taskGroupDocument(treeWith({ [A1]: 'hiddenUntilZoomIn', [A1A]: 'hiddenUntilZoomIn' }), { ...ONE_LEVEL_DEEP, pinnedTaskGroupIds: [A1] }), [A1A])],
+  ['B1 pinned and shown', () => taskGroupDocument(treeWith({ [B1]: 'shown' }), { pinnedTaskGroupIds: [B1] })],
 ]
 
 async function expectDarkExactlyWhenItWrites(documentOf: () => DocumentJson): Promise<void> {
@@ -268,10 +273,6 @@ async function expectDarkExactlyWhenItWrites(documentOf: () => DocumentJson): Pr
 // Spec: HF-13, IMPS-1979, IMPS-1980, FR-029
 describe('Scenario (HF-13): Given each document below; When each folding control the panel draws is pressed; Then it writes exactly when it is drawn dark', () => {
   it.each(AGREEMENT_CASES)('%s', async (_name, documentOf) => {
-    await expectDarkExactlyWhenItWrites(documentOf)
-  })
-
-  it.fails.each(PINNED_CHILD_ALREADY_HIDING)('%s (known: IC-77 over a pinned child that already hides)', async (_name, documentOf) => {
     await expectDarkExactlyWhenItWrites(documentOf)
   })
 })
