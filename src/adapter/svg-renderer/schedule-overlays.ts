@@ -154,7 +154,7 @@ function watermarkOpacityOf(isDarkTheme: boolean): string {
   return isDarkTheme ? WATERMARK_MARKS['S-640'] : WATERMARK_MARKS['S-102']
 }
 
-// Spec: FR-020, T-207, EP-7, IMPS-872, WM-13, WM-14, S-102, S-640
+// Spec: FR-020, T-207, EP-7, IMPS-872, WM-13, WM-14, WM-15, S-102, S-640
 /** @purity pure */
 export function watermarkSvg(
   area: ScreenRect,
@@ -181,8 +181,9 @@ export function watermarkSvg(
     }
   }
   // Trap: the clip sits on the outer, unrotated group; on the rotated one it would turn too.
+  // Trap: without pointer-events="none" the text lies over grab points and takes the press meant for them (WM-15).
   return (
-    `<g data-role="${WATERMARK_ROLE}" clip-path="url(#${clipId})"` +
+    `<g data-role="${WATERMARK_ROLE}" clip-path="url(#${clipId})" pointer-events="none"` +
     ` opacity="${watermarkOpacityOf(isDarkTheme)}" fill="${ink}"` +
     ` font-size="${rounded(size)}" text-anchor="middle">` +
     `<g transform="rotate(${WATERMARK_MARKS['S-220']} ${rounded(centerX)}` +

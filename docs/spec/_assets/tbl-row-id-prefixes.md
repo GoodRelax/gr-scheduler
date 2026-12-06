@@ -265,7 +265,7 @@
 | `PTL` | Parent Task Link | 親タスクを結ぶ・外す・辿る手の 1 行（表 T-351） | 仕様書 | `T-351` | 17 |
 | `PUR` | Purpose | 本プロジェクトが取り組む理由（ANMS v0.36 の 1.2） | 仕様書 | `T-401` | 3 |
 | `WH` | WHole schedule shift | 全体日程シフトの移し方（表 T-379） | 仕様書 | `T-379` | 12 |
-| `WM` | Watermark | 透かしの規則の条 | 仕様書 | `T-242` | 14 |
+| `WM` | Watermark | 透かしの規則の条 | 仕様書 | `T-242` | 15 |
 | `WP` | Wipe | GRS リセットが消すか残すかを決める 1 つのもの（表 T-345） | 仕様書 | `T-345` | 9 |
 | `WR` | — | 要求が表や図を指すときの書き方 —— 1 つが正、もう 1 つが禁じられた形である | 規則 | `docs/development-rules/08-spec-template/spec-writing-rules.md` | 2 |
 | `WS` | Write Step | 文書を変える手順の段 | 仕様書 | `T-067` | 7 |

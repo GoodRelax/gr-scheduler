@@ -1,4 +1,4 @@
-// CR-873: WM-14 -- the watermark takes S-640 while the theme is dark and S-102 otherwise; S-221 sizes the text.
+// CR-873: WM-14 -- the watermark takes S-640 while the theme is dark and S-102 otherwise; S-221 sizes the text; WM-15 -- it takes no pointer events.
 
 import { describe, expect, it } from 'vitest'
 
@@ -77,5 +77,24 @@ describe('WM-14 -- svgFromSchedule hands the viewer theme preference to the wate
     const group = groupOf(pictureIn(themePreference))
     expect(group).not.toBe('')
     expect(attributeOf(group, 'opacity')).toBe(WATERMARK_MARKS[row])
+  })
+})
+
+// Why: pointer-events is inherited in SVG, so the outer group decides for every text inside, unless a descendant sets its own.
+const watermarkPartOf = (svg: string): string => svg.match(/<g data-role="Watermark"[\s\S]*?<\/g><\/g>/)?.[0] ?? ''
+
+// Spec: WM-15
+describe('WM-15 -- the watermark layer takes no pointer events', () => {
+  it.each([true, false])('Given the theme is dark = %s, When the watermark is drawn, Then its group says pointer-events none and nothing inside says otherwise', (isDarkTheme) => {
+    const part = watermarkSvg(AREA, WIDTH, MARK, '#5b6068', 'clip', isDarkTheme)
+    expect(attributeOf(groupOf(part), 'pointer-events')).toBe('none')
+    expect([...part.matchAll(/pointer-events="([^"]+)"/g)].map((one) => one[1])).toEqual(['none'])
+  })
+
+  it.each(['dark', 'light'] as const)('Given the viewer theme preference is %s, When the whole picture is drawn with a watermark, Then the watermark layer takes no pointer events', (themePreference) => {
+    const part = watermarkPartOf(pictureIn(themePreference))
+    expect(part).not.toBe('')
+    expect(attributeOf(groupOf(part), 'pointer-events')).toBe('none')
+    expect([...part.matchAll(/pointer-events="([^"]+)"/g)].map((one) => one[1])).toEqual(['none'])
   })
 })

@@ -3,7 +3,7 @@
 > 状態: ⭐ **仕様とコードを当てた** —— 2026-12-06、Projects のスレッド「透かしを薄くしても機械で読めるか確かめる」（枝 `claude/project-thread-o842mh`、PR 26。develop `b2473bb2` を取り込んだ上）。
 > 当てる裁定: BGQA31 の問 1 と問 2 の答え（持ち主 2026-12-06）。JDG の番号は統合役が台帳に記録するときに付ける。
 > 測った中身: `studies/87-watermark-machine-readability/README.md`（濃さ 9 段 × 字 4 段 × 明暗、Web 会議を模した劣化 5 通り、日時を変えて 2 回）。
-> 新しい ID: `S-640`（表 T-207）。2026-12-06 に develop `b2473bb2` と開いている PR の枝（PR 23・25・27・28・29・30）で測った: S の最大はどれも `S-639`（`grep -o '"id": "S-[0-9]*"' docs/spec/_source/settings.json`、PR は `gh api .../pulls/<n>/files` の `settings.json` の差分）。CR の番号は、開いている PR が `CR-869`〜`CR-872` を使うので `CR-873`。
+> 新しい ID: `S-640`（表 T-207）と `WM-15`（表 T-242。GT-2 #52 の赤を受けて足した。`WM` の最大は develop でも開いている PR の枝でも `WM-14`）。2026-12-06 に develop `b2473bb2` と開いている PR の枝（PR 23・25・27・28・29・30）で測った: S の最大はどれも `S-639`（`grep -o '"id": "S-[0-9]*"' docs/spec/_source/settings.json`、PR は `gh api .../pulls/<n>/files` の `settings.json` の差分）。CR の番号は、開いている PR が `CR-869`〜`CR-872` を使うので `CR-873`。
 
 ---
 
@@ -55,6 +55,7 @@
 | 8 | 生成した定数として読む濃さに `S-640` を足す | `FR-020` の 表 T-242 の `WM-13` | 同 |
 | 9 | 判別するのは機械である（Web 会議で撮られた絵から判別できればよい）、と、明暗テーマで `S-640` と `S-102` を分ける 2 文と理由。持ち主の「ぎりぎり分かる」に合わせ、「人の目に見えなくてもよい」とは書かない | 同 `WM-14` | 同 |
 | 10 | 濃さの指し先に `S-102` と `S-640` | `LM-13` | `docs/spec/spec-ch1-3.md` |
+| 10a | 新しい行: 透かしの層はポインターの出来事を受けない。字を大きくしたので、掴み点や図形の上に字が乗り、押す・引くを横取りした（GT-2 #52 の playwright の赤 2 件: `t-435` の強調の箱の掴み点、`uc-008` の `SCN-29` のドラッグ） | `FR-020` の 表 T-242 の `WM-15` | `docs/spec/spec-ch4-13.md` |
 | 11 | `WATERMARK_MARKS` に `S-640` を載せる | 生成器 | `tools/generate_entity_types.py` |
 
 ## 2. 影響（`impact.py` と `induced.py` で測った。7 節に再現の手順）
@@ -84,9 +85,9 @@ FR-020 を指す要求       7 件: FR-110 FR-086 FR-080 FR-025 FR-076 NFR-007 �
 | --- | --- | --- | --- | --- |
 | tables | 変わらない | 400 | 400 | 当たり |
 | figures | 変わらない | 30 | 30 | 当たり |
-| rows | +1（`S-640`） | 3555 | 3556 | 当たり |
+| rows | +2（`S-640`・`WM-15`） | 3555 | 3557 | 当たり |
 | uids | 変わらない | 232 | 232 | 当たり |
-| 行 ID の登録簿（spec） | +1 | 5450 | 5451 | 当たり |
+| 行 ID の登録簿（spec） | +2 | 5450 | 5452 | 当たり |
 | 検査 12 | 0 のまま | 0 | 0 | 当たり |
 | 検査 13（助言） | 変わらない | 3 | 3 | 当たり |
 | 検査 14（助言） | 変わらない | 105 | 105 | 当たり |
@@ -101,7 +102,8 @@ FR-020 を指す要求       7 件: FR-110 FR-086 FR-080 FR-025 FR-076 NFR-007 �
 | `src/entity/document-model/document-settings/document-settings.ts` の `SETTINGS_CONSTANTS`（生成） | `watermarkOpacity` `0.05` |
 | `src/adapter/svg-renderer/schedule-overlays.ts` の `watermarkSvg` | 引数 `isDarkTheme` を足し、濃さを `watermarkOpacityOf`（暗いなら `S-640`、そうでなければ `S-102`）で選ぶ |
 | `src/adapter/svg-renderer/svg-renderer.ts` の `watermarkParts` | `svgFromSchedule` の `dark` を渡す |
-| `tests/unit/cr-873-the-watermark-opacity-follows-the-theme.test.ts`（新） | 暗いテーマで `S-640`、そうでなければ `S-102`、`S-640` が `S-102` より濃いこと、字が `S-221` × 幅であること。`svgFromSchedule` に `themePreference` の `'dark'` と `'light'` を渡し、絵全体の透かしの濃さが `S-640` と `S-102` になること |
+| `src/adapter/svg-renderer/schedule-overlays.ts` の `watermarkSvg` の外の `<g>` | `pointer-events="none"` を足す（`WM-15`）。SVG ではこの性質が子へ継がれるので、中の `text` もポインターを受けない |
+| `tests/unit/cr-873-the-watermark-opacity-follows-the-theme.test.ts`（新） | 暗いテーマで `S-640`、そうでなければ `S-102`、`S-640` が `S-102` より濃いこと、字が `S-221` × 幅であること。`svgFromSchedule` に `themePreference` の `'dark'` と `'light'` を渡し、絵全体の透かしの濃さが `S-640` と `S-102` になること。透かしの層が `pointer-events="none"` を持ち、中に別の値が無いこと（`watermarkSvg` 単体と `svgFromSchedule` の絵全体の両方） |
 | `tests/contract/fr-020-the-four-values-live-in-the-tables-not-in-src.test.ts` | 逐語の文と値を新しい仕様に合わせ、`WM-14` の明暗の 2 文と `S-640` の行を確かめる場面を足した |
 
 試験の場面（Gherkin）:
@@ -110,6 +112,7 @@ FR-020 を指す要求       7 件: FR-110 FR-086 FR-080 FR-025 FR-076 NFR-007 �
 - Given 明暗テーマが `'dark'` でない、When 透かしを描く、Then 濃さは `S-102`。
 - Given 幅 1920 の絵、When 透かしを描く、Then 字の大きさは `S-221` × 1920（どちらのテーマでも）。
 - Given 見る人の明暗の好み（`themePreference`）が `'dark'`、When `svgFromSchedule` で透かし付きの絵全体を描く、Then 透かしの濃さは `S-640`（`'light'` なら `S-102`）。
+- Given 透かしが出ている（明暗どちらのテーマでも）、When 透かし付きの絵全体を描く、Then 透かしの層は `pointer-events="none"` を持ち、中の字も別の値を持たない。
 
 ## 6. 台帳（統合役に頼む文）
 
