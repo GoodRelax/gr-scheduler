@@ -29,7 +29,7 @@ const OP_17_HIDE =
 const OP_17_REFUSED =
   'ドロップしても受け付けない間（ファイルの操作が進行中か、問いが開いている間（`OP-8`、`_assets/tbl-state-machines.md` の 表 T-290 の `fileFlow/documentOpenAsked` が `RS-27` で断る状態））、`GRS` は、案内を出さないこと'
 const OP_17_NOT_SAVED =
-  '2 つ以上のファイルがドラッグされているとき、`GRS` は、案内を 1 つだけ出すこと（ドロップした後は `OP-11`）。`GRS` は、案内を文書に保存しないこと —— 画面の値である（`_assets/tbl-state-machines.md` の 表 T-280 の `dropCueDisplayStateMachine`）。`GRS` は、案内を取り消しの対象にしないこと'
+  '2 つ以上のファイルがドラッグされているとき、`GRS` は、案内を 1 つだけ出すこと（ドロップした後は `OP-11`）。`GRS` は、案内を文書に保存しないこと —— 画面の値である（`_assets/tbl-state-machines.md` の 表 T-280 の `dropCueDisplayStateMachine`）。`GRS` は、案内を「元に戻す」の対象にしないこと'
 const OP_17_AREA = '`GRS` は、案内で `Schedule Canvas`（`U-32`）の範囲を覆うこと。'
 const OP_17_SAME_UI = 'ドラッグがウィンドウの中の別の UI パーツへ移ったとき、`GRS` は、案内を出したままとすること。'
 const OP_2_LAST = 'ファイルがドラッグされている間、`GRS` は、ドロップすれば開くことを `OP-17` の案内で示すこと'
