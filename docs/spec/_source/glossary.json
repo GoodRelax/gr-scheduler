@@ -2105,7 +2105,7 @@
    },
    "definition": {
     "en": "Edit history: the sequence of change steps that undo and redo move along. Each step remembers its writer, so an AI can undo its own steps alone. GRS holds the history in the page memory and discards it when GRS opens the document again.",
-    "ja": "編集の履歴: 取り消しとやり直しがたどる変更の段の並び。段ごとに書いた者を覚えているので、AI は自分の段だけを取り消せる。GRS は履歴をページのメモリに持ち、文書を開き直すとその履歴を捨てる。"
+    "ja": "編集の履歴: 「元に戻す」とやり直しがたどる変更の段の並び。段ごとに書いた者を覚えているので、AI は自分の段だけを元に戻せる。GRS は履歴をページのメモリに持ち、文書を開き直すとその履歴を捨てる。"
    },
    "xGroup": "designShape",
    "checkedBasis": [
@@ -29336,7 +29336,7 @@
    },
    "definition": {
     "en": "The step to undo or redo was written by a different writer, not by the caller.",
-    "ja": "取り消すかやり直す段を書いたのが、呼んだ書き手ではなく別の書き手である。"
+    "ja": "元に戻すかやり直す段を書いたのが、呼んだ書き手ではなく別の書き手である。"
    },
    "renames": [
     {
@@ -29693,7 +29693,7 @@
    },
    "definition": {
     "en": "The history has no step to undo (or to redo).",
-    "ja": "履歴に、取り消す（またはやり直す）段が無い。"
+    "ja": "履歴に、元に戻す（またはやり直す）段が無い。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -32541,7 +32541,7 @@
    },
    "definition": {
     "en": "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table. Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made.",
-    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つの束として当てる。束は取り消しの 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLog）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。"
+    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つの束として当てる。束は「元に戻す」の 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLog）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。"
    },
    "renames": [
     {
@@ -32616,7 +32616,7 @@
    },
    "definition": {
     "en": "Undoes the newest step of the edit history, but only a step you wrote yourself; a step the person wrote is refused with notOwnEdit. Hand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp. A focusTask that expanded a task group wrote a step of its own: after creating a task and then calling focusTask, the first undoEdit undoes the expansion and the second the creation.",
-    "ja": "編集の履歴のいちばん新しい段を取り消す。ただし呼んだ側が自分で書いた段だけで、人が書いた段は notOwnEdit で断る。最後に読んだ刻印を expectedStamp として渡し、違う刻印は staleStamp で断る。タスクグループを展開した focusTask は自分の段を書く。タスクを作ってから focusTask を呼んだあとは、1 回目の undoEdit が展開を、2 回目が作成を取り消す。"
+    "ja": "編集の履歴のいちばん新しい段を元に戻す。ただし呼んだ側が自分で書いた段だけで、人が書いた段は notOwnEdit で断る。最後に読んだ刻印を expectedStamp として渡し、違う刻印は staleStamp で断る。タスクグループを展開した focusTask は自分の段を書く。タスクを作ってから focusTask を呼んだあとは、1 回目の undoEdit が展開を、2 回目が作成を元に戻す。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -32639,7 +32639,7 @@
    },
    "definition": {
     "en": "Redoes the step undone last, but only a step you wrote yourself; a step the person wrote is refused with notOwnEdit. Hand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp.",
-    "ja": "いちばん最後に取り消した段をやり直す。ただし呼んだ側が自分で書いた段だけで、人が書いた段は notOwnEdit で断る。最後に読んだ刻印を expectedStamp として渡し、違う刻印は staleStamp で断る。"
+    "ja": "いちばん最後に元に戻した段をやり直す。ただし呼んだ側が自分で書いた段だけで、人が書いた段は notOwnEdit で断る。最後に読んだ刻印を expectedStamp として渡し、違う刻印は staleStamp で断る。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -32898,7 +32898,7 @@
    },
    "definition": {
     "en": "Runs the Delay Diagnosis on the screen, as the person's flame button does: it diagnoses, opens the Delay Diagnosis Report window and shows the diagnosis marks on the Progress Marks. When the window is already open it runs the diagnosis again, as its Re-diagnose button does. It changes no document, so the stamp stays and no undo step is added. readDelayDiagnosis reads the values; this tool only shows them on the screen.",
-    "ja": "人が炎のボタンを押したのと同じく、画面で遅延診断を行う。診断し、遅延診断レポートのウィンドウを開き、進捗マークに診断の印を出す。ウィンドウが既に開いていれば、その再診断のボタンと同じく診断をやり直す。文書は変えないので、刻印はそのままで、取り消しの段も足さない。値を読むのは readDelayDiagnosis で、この道具は画面に出すだけである。"
+    "ja": "人が炎のボタンを押したのと同じく、画面で遅延診断を行う。診断し、遅延診断レポートのウィンドウを開き、進捗マークに診断の印を出す。ウィンドウが既に開いていれば、その再診断のボタンと同じく診断をやり直す。文書は変えないので、刻印はそのままで、「元に戻す」の段も足さない。値を読むのは readDelayDiagnosis で、この道具は画面に出すだけである。"
    },
    "renames": [
     {
@@ -35974,7 +35974,7 @@
    },
    "definition": {
     "en": "The code type of the edit history: the steps done and the steps undone.",
-    "ja": "編集の履歴のコードの型。行った段と、取り消した段。"
+    "ja": "編集の履歴のコードの型。行った段と、元に戻した段。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",
@@ -38094,7 +38094,7 @@
    },
    "definition": {
     "en": "A call that replaces the whole held document: undo, redo, import or start-up.",
-    "ja": "持っている文書をまるごと置き換える呼び出し。取り消し、やり直し、インポート、起動。"
+    "ja": "持っている文書をまるごと置き換える呼び出し。「元に戻す」、やり直し、インポート、起動。"
    },
    "xGroup": "usecaseComponents",
    "xParent": "applyDocumentChangeType",
@@ -38162,7 +38162,7 @@
    },
    "definition": {
     "en": "Replaces the whole held document, as undo, redo or import do.",
-    "ja": "取り消し・やり直し・インポートと同じく、持っている文書をまるごと置き換える。"
+    "ja": "「元に戻す」・やり直し・インポートと同じく、持っている文書をまるごと置き換える。"
    },
    "xGroup": "usecaseComponents",
    "xParent": "applyDocumentChangeType",

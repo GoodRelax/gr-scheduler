@@ -223,7 +223,7 @@ describe('表 T-027 -- pinning is 対象, and the neighboring row says so too', 
   })
 
   it('⭐ UN-14 states the cost this file measures: pinning pushes a 段', () => {
-    expect(UN_14).toContain('ピン止めとピン外しが取り消しの 1 段を積む')
+    expect(UN_14).toContain('ピン止めとピン外しが「元に戻す」の 1 段を積む')
   })
 
   it('⭐ table T-203 still gives S-126 the key these cases watch', () => {

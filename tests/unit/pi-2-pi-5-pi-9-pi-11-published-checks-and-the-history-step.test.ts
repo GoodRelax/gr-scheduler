@@ -54,8 +54,8 @@ const PI_11_NONE = 'その向きに歩みが無ければ `null`。'
 const S_176_PITCH = '次のタスクグループの上端までの距離であり、最後のタスクグループは自身の帯'
 const AT_73_RANGE = '`1` が日曜で、土曜の `7` まで 1 ずつ増える'
 const AT_73_NO_ZERO = 'は例外日を表すので本列は採らない'
-const FR_031_UNDO = '作成者が取り消しを求めたとき、`GRS` は、直前の編集を取り消すこと。'
-const IMPS_204_REDO = '`GRS` は、取り消した編集をやり直せるようにすること。'
+const FR_031_UNDO = '作成者が「元に戻す」を求めたとき、`GRS` は、直前の編集を元に戻すこと。'
+const IMPS_204_REDO = '`GRS` は、元に戻した編集をやり直せるようにすること。'
 
 const THIN_NOTATIONS: readonly string[] = ['--->', '*----*']
 

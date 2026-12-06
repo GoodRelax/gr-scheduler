@@ -213,7 +213,7 @@
     "App Header"
    ],
    "group": "履歴",
-   "entryTo": "編集を取り消す",
+   "entryTo": "編集を元に戻す",
    "authority": "`FR-031`",
    "arms": null,
    "armsShape": null
@@ -224,7 +224,7 @@
     "App Header"
    ],
    "group": "履歴",
-   "entryTo": "取り消した編集をやり直す",
+   "entryTo": "元に戻した編集をやり直す",
    "authority": "`FR-031`",
    "arms": null,
    "armsShape": null
