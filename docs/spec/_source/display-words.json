@@ -3065,6 +3065,17 @@
    }
   },
   {
+   "specTableRowId": "RS-96",
+   "text": {
+    "ja": "読み込んだファイルは MSPDI のスキーマに準拠していないので、開けません",
+    "en": "The file that was read does not conform to the MSPDI schema, so it cannot be opened."
+   },
+   "nextStep": {
+    "ja": "作った道具で MSPDI（XML）として保存し直してから開いてください。GRS が読むスキーマ: Microsoft Office Project 2007 XML Data Interchange Schema（mspdi_pj12.xsd）、Project 2013 SDK の mspdi_pj15.xsd",
+    "en": "Save it again as MSPDI (XML) from the tool that made it, then open it. Schemas GRS reads: Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd) and mspdi_pj15.xsd from the Project 2013 SDK."
+   }
+  },
+  {
    "specTableRowId": "RS-16",
    "text": {
     "ja": "重ねたファイルの一部のタスクは、現在の文書に対応するものが無いので描いていません",
