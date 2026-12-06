@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { HumanInput, InputModifiers } from '../../src/adapter/input-command-translator/input-command-translator'
-import { panelFacesOf, type ScreenPart, type ScreenSurface, type ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import { panelFaceOf, type ScreenPart, type ScreenSurface, type ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
@@ -20,7 +20,24 @@ const FR_052_STARTS =
   '`GRS` は、プロパティパネルの幅を、出している中身の種の既定の幅から始めること'
 const FR_052_ROWS =
   '文書設定の面は `S-171`、表 T-016 の `適用先` が `Task`・`TaskGroup`・`CommentBox`・`HighlightBox`・`Dependency` の物は `S-602`〜`S-606`（`Task` から `Dependency` まで、挙げた順）。'
-const FR_052_WIDEST = 'いくつもの種を一度に出しているとき、`GRS` は、プロパティパネルの幅を、出している種の既定の幅のうち最も広いものから始めること。'
+// Spec: IMPS-1789
+const IMPS_1789_SETTINGS = 'プロパティパネルが文書設定を出している間、`GRS` は、幅を決める中身の種を文書設定の面とすること。'
+const IMPS_1789_ONE_OBJECT =
+  'プロパティパネルが選択を出している間、`GRS` は、幅を決める中身の種を、`FR-006` の `IMPS-2020` が欄を描く 1 つの物の種（`IMPS-1788` の種）とすること。'
+const IMPS_1789_NOT_THE_SET = '`GRS` は、選んでいる物の種の集まりで、プロパティパネルの幅を決めないこと。'
+const IMPS_1789_LAST_DECIDED =
+  'プロパティパネルがどの物の欄も描いていない間（`IMPS-2020` が欄を描く物を持たないとき、または欄を描く物が `IMPS-1788` の種のどれにも当たらないとき）、`GRS` は、幅を決める中身の種を、最後に決まった中身の種のままとすること。'
+const IMPS_1789_FIRST_IS_TASK = '`GRS` が起動してから幅を決める中身の種が 1 度も決まっていない間、`GRS` は、幅を決める中身の種を `Task` とすること。'
+// Spec: IMPS-1790
+const IMPS_1790_JUDGED_BY_1789 = '`GRS` は、出す中身の種が変わったかを、`IMPS-1789` の「幅を決める中身の種」で判じること。'
+// Spec: IMPS-2020
+const IMPS_2020_AT_MOST_ONE = 'プロパティパネルが選択を出している間、`GRS` は、欄を描く物を 1 つまでとすること。'
+const IMPS_2020_ONLY_ONE = '物を 1 つだけ選んでいるとき、`GRS` は、選んでいる物の欄を描くこと。'
+const IMPS_2020_LAST_PICKED =
+  '物をいくつも選び、選択が選んだ順（表 T-023c の `SL-7b`）を持つとき、`GRS` は、最後に選んだ物の欄だけを描くこと。'
+const IMPS_2020_NO_ORDER = '物をいくつも選び、選択が選んだ順を持たないとき（`SL-7b`）、`GRS` は、どの物の欄も描かないこと。'
+const IMPS_2020_TASK_GROUP =
+  'プロパティパネルがタスクグループを出している間（`IMPS-25`）、`GRS` は、タスクグループパネルで選んだタスクグループが 1 つだけのときにだけ、そのタスクグループの欄を描くこと。'
 const FR_052_KIND_CHANGE = '出す中身の種が変わったとき、`GRS` は、プロパティパネルの幅を、新しい種の既定の幅へ戻すこと。'
 const FR_052_SAME_KIND = '同じ種の別の物を出したときと、パネルを閉じて同じ種で開き直したとき、`GRS` は、人が境界で決めた幅を保つこと。'
 const FR_052_WRITES_NOTHING = '`GRS` は、プロパティパネルの幅を、文書にもブラウザーの保管庫にも書かないこと。'
@@ -48,11 +65,21 @@ describe('CR-787 -- the manuscript these cases are driven by', () => {
   it.each([
     ['FR-052 (MUST) -- the width starts at the default of the kind shown', FR_052_STARTS],
     ['FR-052 -- the kinds and their rows', FR_052_ROWS],
-    ['FR-052 -- several kinds start at the widest', FR_052_WIDEST],
     ['FR-052 (MUST) -- a kind change goes back to the new default', FR_052_KIND_CHANGE],
     ['FR-052 -- the same kind and a reopen keep the dragged width', FR_052_SAME_KIND],
     ['FR-052 (MUST NOT) -- the width is written nowhere', FR_052_WRITES_NOTHING],
     ['FR-072 -- while shown, the content follows the selection', FR_072_FOLLOWS],
+    ['IMPS-1789 -- the settings face decides the kind', IMPS_1789_SETTINGS],
+    ['IMPS-1789 -- the kind is that of the one object whose fields are drawn', IMPS_1789_ONE_OBJECT],
+    ['IMPS-1789 -- the set of selected kinds decides nothing', IMPS_1789_NOT_THE_SET],
+    ['IMPS-1789 -- with no object drawn the last decided kind stays', IMPS_1789_LAST_DECIDED],
+    ['IMPS-1789 -- before any decision the kind is Task', IMPS_1789_FIRST_IS_TASK],
+    ['IMPS-1790 -- a change of kind is judged by the IMPS-1789 kind', IMPS_1790_JUDGED_BY_1789],
+    ['IMPS-2020 -- at most one object has its fields drawn', IMPS_2020_AT_MOST_ONE],
+    ['IMPS-2020 -- the only selected object', IMPS_2020_ONLY_ONE],
+    ['IMPS-2020 -- with a pick order, the last picked', IMPS_2020_LAST_PICKED],
+    ['IMPS-2020 -- with no pick order, none', IMPS_2020_NO_ORDER],
+    ['IMPS-2020 -- a task group only when exactly one is chosen', IMPS_2020_TASK_GROUP],
   ])('still says it, word for word: %s', (_name, clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
@@ -67,37 +94,51 @@ describe('CR-787 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// Spec: FR-052
-describe('FR-052 -- panelFacesOf names the kinds the panel shows, each once, in table T-016 order', () => {
-  const selectionOf = (items: Selection['items']): Selection => ({ items, isOrdered: true })
+// Spec: FR-052, IMPS-1789, IMPS-2020
+describe('FR-052 -- panelFaceOf names the kind of the one object whose fields the panel draws', () => {
+  const selectionOf = (items: Selection['items'], isOrdered = true): Selection => ({ items, isOrdered })
   const shown = (selection: Selection, taskGroupIds: readonly string[] = []) =>
-    panelFacesOf({ kind: 'selectionDisplayed', subject: { selection, taskGroupIds } } as never, selection, taskGroupIds)
+    panelFaceOf({ kind: 'selectionDisplayed', subject: { selection, taskGroupIds } } as never, selection, taskGroupIds)
+  const TASK = { kind: 'task', uid: 1 } as const
+  const DEPENDENCY = { kind: 'dependency', successorUid: 2, ordinal: 0 } as const
 
-  it('FR-052: a hidden panel shows no kind', () => {
-    expect(panelFacesOf({ kind: 'hidden' } as never, selectionOf([]), [])).toEqual([])
+  it('FR-052: a hidden panel draws no object', () => {
+    expect(panelFaceOf({ kind: 'hidden' } as never, selectionOf([]), [])).toBeNull()
   })
 
   it('FR-052 (MUST): the settings face is its own kind (S-171)', () => {
-    expect(panelFacesOf({ kind: 'documentSettingsDisplayed' } as never, selectionOf([{ kind: 'task', uid: 1 }]), [])).toEqual(['documentSettings'])
+    expect(panelFaceOf({ kind: 'documentSettingsDisplayed' } as never, selectionOf([TASK]), [])).toBe('documentSettings')
   })
 
-  it('FR-052 (MUST): each T-016 kind alone is one face', () => {
-    expect(shown(selectionOf([{ kind: 'task', uid: 1 }]))).toEqual(['task'])
-    expect(shown(selectionOf([]), ['g1'])).toEqual(['taskGroup'])
-    expect(shown(selectionOf([{ kind: 'commentBox', id: 'c1' }]))).toEqual(['commentBox'])
-    expect(shown(selectionOf([{ kind: 'highlightBox', id: 'h1' }]))).toEqual(['highlightBox'])
-    expect(shown(selectionOf([{ kind: 'dependency', successorUid: 2, ordinal: 0 }]))).toEqual(['dependency'])
+  it('FR-052 (MUST): each T-016 kind alone is its own face', () => {
+    expect(shown(selectionOf([TASK]))).toBe('task')
+    expect(shown(selectionOf([{ kind: 'commentBox', id: 'c1' }]))).toBe('commentBox')
+    expect(shown(selectionOf([{ kind: 'highlightBox', id: 'h1' }]))).toBe('highlightBox')
+    expect(shown(selectionOf([DEPENDENCY]))).toBe('dependency')
   })
 
-  it('FR-052: several kinds come back once each, in the order Task, TaskGroup, CommentBox, HighlightBox, Dependency', () => {
-    const selection = selectionOf([
-      { kind: 'dependency', successorUid: 2, ordinal: 0 },
-      { kind: 'highlightBox', id: 'h1' },
-      { kind: 'task', uid: 1 },
-      { kind: 'commentBox', id: 'c1' },
-      { kind: 'task', uid: 2 },
-    ])
-    expect(shown(selection)).toEqual(['task', 'commentBox', 'highlightBox', 'dependency'])
+  it('IMPS-2020: several items with a pick order draw the last picked one, so its kind decides', () => {
+    expect(shown(selectionOf([TASK, DEPENDENCY]))).toBe('dependency')
+    expect(shown(selectionOf([DEPENDENCY, TASK]))).toBe('task')
+    expect(shown(selectionOf([DEPENDENCY, { kind: 'highlightBox', id: 'h1' }, { kind: 'commentBox', id: 'c1' }]))).toBe('commentBox')
+  })
+
+  it('IMPS-2020: several items without a pick order draw no object', () => {
+    expect(shown(selectionOf([TASK, DEPENDENCY], false))).toBeNull()
+    expect(shown(selectionOf([TASK, { kind: 'task', uid: 2 }], false))).toBeNull()
+  })
+
+  it('IMPS-1789: an item that is none of the IMPS-1788 kinds draws no object', () => {
+    expect(shown(selectionOf([{ kind: 'statusLine' }]))).toBeNull()
+    expect(shown(selectionOf([{ kind: 'parentTaskLink', childUid: 1 }]))).toBeNull()
+  })
+
+  it('IMPS-2020: exactly one task group with no item is the task group face', () => {
+    expect(shown(selectionOf([]), ['g1'])).toBe('taskGroup')
+  })
+
+  it('IMPS-2020: two task groups draw no object', () => {
+    expect(shown(selectionOf([]), ['g1', 'g2'])).toBeNull()
   })
 })
 
@@ -161,6 +202,7 @@ interface Bench {
   key(which: string): void
   pressIc17(): void
   dragBoundaryBy(dx: number): void
+  dragFromTo(from: Point, to: Point): void
   view(): ScreenView
   width(): number
   isWidthStored(): boolean
@@ -192,7 +234,8 @@ function bench(): Bench {
       } as unknown as ScreenPart
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, documentOf() as never, SCREEN, {
+  // Why: the range select of SCN-93 draws its rectangle through showMarqueeOverlaySvg; the bench does not paint it.
+  const loop = frameLoop({ showSvg: () => undefined, showMarqueeOverlaySvg: () => undefined } as never, documentOf() as never, SCREEN, {
     surface,
     language: 'ja',
     // Why: stands in for the host that focuses the field MK-13 names; this bench does not draw the DOM.
@@ -237,6 +280,12 @@ function bench(): Bench {
       send(pointer('move', { x: at.x + dx / 2, y: at.y }))
       send(pointer('move', { x: at.x + dx, y: at.y }))
       send(pointer('up', { x: at.x + dx, y: at.y }))
+    },
+    dragFromTo: (from, to) => {
+      send(pointer('down', from))
+      send(pointer('move', { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }))
+      send(pointer('move', to))
+      send(pointer('up', to))
     },
     view,
     width: () => loop.current()?.regions.propertiesPanel.width ?? Number.NaN,
@@ -337,14 +386,23 @@ describe(`FR-052 -- ${FR_052_STARTS}`, () => {
   })
 
   // Spec: IMPS-1789
-  it(`FR-052: ${FR_052_WIDEST} -- a Task added to a shown dependency line starts at the wider S-602`, () => {
+  it('IMPS-1789: a dependency line added by Shift to a shown Task opens at S-606, the last picked kind, not the wider S-602', () => {
     const built = bench()
     built.doubleClick(onTask(built, 1))
-    built.click(onDependency(built))
-    expect(built.width(), 'premise: the dependency line alone is S-606').toBeCloseTo(S_606, 6)
+    expect(built.width(), 'premise: the Task alone is S-602').toBeCloseTo(S_602, 6)
+    built.click(onDependency(built), { shift: true })
+    expect(S_606, 'premise: the two defaults differ').not.toBe(S_602)
+    expect(built.width()).toBeCloseTo(S_606, 6)
+  })
+
+  // Spec: IMPS-1789, IMPS-1790
+  it('IMPS-1789: a Task added by Shift after a dependency line goes to S-602, because the last picked kind changed', () => {
+    const built = bench()
+    built.doubleClick(onTask(built, 1))
+    built.click(onDependency(built), { shift: true })
+    expect(built.width(), 'premise: the last picked is the dependency line, S-606').toBeCloseTo(S_606, 6)
     built.click(onTask(built, 3), { shift: true })
-    expect(Math.max(S_602, S_606)).toBe(S_602)
-    expect(built.width()).toBeCloseTo(Math.max(S_602, S_606), 6)
+    expect(built.width()).toBeCloseTo(S_602, 6)
   })
 
   it('FR-052 (MUST NOT): moving between kinds writes no width to the document and makes no edit', () => {
@@ -427,3 +485,60 @@ describe(`FR-052 -- ${FR_052_SAME_KIND}`, () => {
   })
 })
 
+// Spec: FR-052, FR-006, IMPS-1789, IMPS-1790, IMPS-2020
+// Why: the ScreenView shows which object is drawn only as fields and `showing`; these cases check that
+// fields are drawn or not, and the width, never which object the fields belong to.
+describe('CR-866 -- the width follows the one object whose fields are drawn', () => {
+  it('SCN-91 UC-007 a dependency line added by Shift opens at the width of its kind, not the widest @UC-007.OK', () => {
+    const built = bench()
+    built.doubleClick(onTask(built, 1))
+    expect(built.width(), 'premise: the Task alone is S-602').toBeCloseTo(S_602, 6)
+    expect(hitAt(built, onDependency(built)), 'premise: the line is there').toMatchObject({ kind: 'dependency', successorUid: 2 })
+    built.click(onDependency(built), { shift: true })
+    expect(built.view().propertiesPanel?.showing, 'Then the panel shows the selection').toBe('selection')
+    expect(built.view().propertiesPanel?.fields.length, 'Then the fields of the one last picked object are drawn').toBeGreaterThan(0)
+    expect(built.width(), 'And the width is the default of the dependency line, S-606').toBeCloseTo(S_606, 6)
+    expect(built.width(), 'But it is not the widest, S-602').not.toBeCloseTo(S_602, 6)
+  })
+
+  it('SCN-92 UC-007 the last picked kind changing sends a dragged width back to the default of the new kind @UC-007.OK', () => {
+    const built = bench()
+    built.doubleClick(onTask(built, 1))
+    built.click(onDependency(built), { shift: true })
+    built.dragBoundaryBy(-40)
+    expect(built.width(), 'premise: the drag widened the panel').toBeCloseTo(S_606 + 40, 6)
+    built.click(onTask(built, 3), { shift: true })
+    expect(built.view().propertiesPanel?.showing, 'Then the panel shows the selection').toBe('selection')
+    expect(built.view().propertiesPanel?.fields.length, 'Then the fields of the one last picked object are drawn').toBeGreaterThan(0)
+    expect(built.width(), 'And the width goes back to S-602').toBeCloseTo(S_602, 6)
+  })
+
+  it('SCN-93 UC-007 a range select draws no object and keeps the width @UC-007.OK', () => {
+    const built = bench()
+    built.doubleClick(onTask(built, 1))
+    built.click(onDependency(built))
+    expect(built.width(), 'premise: the line alone is S-606').toBeCloseTo(S_606, 6)
+    built.dragBoundaryBy(-40)
+    expect(built.width(), 'premise: the drag widened the panel').toBeCloseTo(S_606 + 40, 6)
+    const place = (uid: number) => {
+      const found = built.loop.current()?.layout.placements.find((one) => one.taskUid === uid)
+      if (found === undefined) throw new Error(`Task ${String(uid)} is not placed`)
+      return found
+    }
+    const one = place(1)
+    const two = place(2)
+    const three = place(3)
+    const from = { x: Math.min(one.x, two.x) - 20, y: one.y - 2 }
+    const to = { x: Math.max(one.x + one.width, two.x + two.width) + 20, y: two.y + two.height + 2 }
+    expect(hitAt(built, to), 'premise: the press (the lower right corner of the range) is on empty ground').toBeNull()
+    expect(to.y, 'premise: the drag stops above Task 3').toBeLessThan(three.y)
+    // Why: the drag runs from the lower right corner up and left, because a press above the first row is not empty ground.
+    built.dragFromTo(to, from)
+    expect((built.loop.agentApiSeams().source.readSnapshot().selection as unknown as Selection).items, 'Then the range took Task 1 and Task 2').toEqual(
+      expect.arrayContaining([{ kind: 'task', uid: 1 }, { kind: 'task', uid: 2 }]),
+    )
+    expect(built.view().propertiesPanel?.fields ?? [], 'Then no object has its fields drawn').toHaveLength(0)
+    expect(built.width(), 'And the width stays 40 px wider than S-606').toBeCloseTo(S_606 + 40, 6)
+    expect(built.width(), 'But it is not S-602').not.toBeCloseTo(S_602, 6)
+  })
+})
