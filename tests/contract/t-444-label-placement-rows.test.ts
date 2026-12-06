@@ -463,16 +463,41 @@ describe('T-444 the name and the fades', () => {
 })
 
 describe('T-444 the assignee and percent label', () => {
-  // Spec: IMPS-1716
-  it('milestone: stands S-302 left of the S-303 point of the basis diamond', () => {
-    const scene = sceneOf({
-      tasks: [taskOf({ name: SHORT, start: day(6), finish: day(6), milestone: true, actualStart: day(8), actualFinish: day(8), percentComplete: 100 })],
+  const milestone = (plan: number, actual: number, settings: Readonly<Record<string, unknown>> = {}): Scene =>
+    sceneOf({
+      tasks: [taskOf({ name: SHORT, start: day(plan), finish: day(plan), milestone: true, actualStart: day(actual), actualFinish: day(actual), percentComplete: 100 })],
       assignedTaskUids: [1],
-      settings: { ...MARK, ...LABELS },
+      settings: { ...MARK, ...LABELS, ...settings },
     })
-    const basis = actualBand(scene)
-    const label = bandOfRect(must(scene.taskOf(1).assigneeLabel, 'an assignee label'))
-    expect(label.right).toBeCloseTo(basis.left + (basis.right - basis.left) * S_303 - ASSIGNEE_GAP, 6)
+  const pointOf = (diamond: Band): number => diamond.left + (diamond.right - diamond.left) * S_303
+  const assigneeRight = (scene: Scene): number => bandOfRect(must(scene.taskOf(1).assigneeLabel, 'an assignee label')).right
+
+  // Spec: IMPS-1716, SCN-94
+  it('milestone: a plan earlier than its actual hangs the label S-302 left of the S-303 point of the plan diamond', () => {
+    const scene = milestone(6, 8)
+    expect(planBand(scene).right, 'premise: the plan diamond stands left of the actual one').toBeLessThan(actualBand(scene).left)
+    expect(assigneeRight(scene)).toBeCloseTo(pointOf(planBand(scene)) - ASSIGNEE_GAP, 6)
+  })
+
+  // Spec: IMPS-1716
+  it('milestone: an actual earlier than its plan hangs the label S-302 left of the S-303 point of the basis diamond', () => {
+    const scene = milestone(8, 6)
+    expect(actualBand(scene).right, 'premise: the actual diamond stands left of the plan one').toBeLessThan(planBand(scene).left)
+    expect(assigneeRight(scene)).toBeCloseTo(pointOf(actualBand(scene)) - ASSIGNEE_GAP, 6)
+  })
+
+  // Spec: IMPS-1716
+  it('milestone: plan and actual on the same day hang the label from the basis diamond', () => {
+    const scene = milestone(6, 6)
+    expect(Math.abs(pointOf(planBand(scene)) - pointOf(actualBand(scene))), 'premise: the two diamonds differ in size').toBeGreaterThan(1)
+    expect(assigneeRight(scene)).toBeCloseTo(pointOf(actualBand(scene)) - ASSIGNEE_GAP, 6)
+  })
+
+  // Spec: IMPS-1716, S-227
+  it('milestone: with the plan hidden, a plan earlier than its actual is not weighed and the label hangs from the basis diamond', () => {
+    const scene = milestone(6, 8, NO_PLAN)
+    expect(scene.taskOf(1).plan, 'premise: the plan is not drawn').toBeNull()
+    expect(assigneeRight(scene)).toBeCloseTo(pointOf(actualBand(scene)) - ASSIGNEE_GAP, 6)
   })
 
   for (const shape of LINE_SHAPES) {

@@ -655,10 +655,12 @@ export function layoutFromSchedule(
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
         outsideLabel === '' ? 0 : settings.assigneeLabelGap + outsideLabelWidth
+      // Trap: weigh the plan diamond whatever S-227 says, as Math.min(x, actual.x) does: a toggle must not move a lane (T-038).
       const assigneeAnchor = assigneeAnchorOf(
         kind,
         reference,
         actual === null ? x : Math.min(x, actual.x),
+        { x, width },
         settings,
       )
       const deadlineX = deadlineXOf(task, kind, reader, originSerial, pxPerDay, originX)
