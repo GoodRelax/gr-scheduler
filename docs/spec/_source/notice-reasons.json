@@ -274,6 +274,17 @@
    "display": "show"
   },
   {
+   "id": "RS-96",
+   "scene": {
+    "ja": "読んだ MSPDI XML が `MSPDI` のスキーマに合わない —— XML として閉じていないか、根の要素が `Project` でない（`FR-023` の 表 T-646 の `IMPS-2022`）"
+   },
+   "manner": "NT-1",
+   "source": {
+    "ja": "`FR-023`"
+   },
+   "display": "show"
+  },
+  {
    "id": "RS-16",
    "scene": {
     "ja": "重ねる側のタスクに、`UID` の一致する現在のタスクが無い"

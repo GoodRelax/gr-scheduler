@@ -546,7 +546,7 @@ function reportFilterReadinessOf(view: TableView, rows: readonly DelayReportRow[
   return scheduleFilterReadinessOf('delayDiagnosisReportWindow', view, () => rowed)
 }
 
-// Spec: RW-4, DX-2, DX-7
+// Spec: RW-4, RW-6, DX-1, DX-2, DX-7, IMPS-548
 /** @purity pure */
 function summaryOf(
   report: DelayDiagnosticsReport,
@@ -555,6 +555,7 @@ function summaryOf(
   isWindow: boolean,
 ): readonly DelayReportLine[] {
   const word = partWordsIn(SUMMARY_WORDS, language)
+  if (report.outcome === 'notDiagnosed') return [{ status: null, text: word('notDiagnosed') }]
   const counts = DELAY_REPORT_STATUSES.map((status) => ({
     status,
     ...(isWindow ? { glyph: STATUS_GLYPHS[status] } : {}),
@@ -572,7 +573,7 @@ function summaryOf(
 function summaryLineOf(summary: readonly DelayReportLine[], language: DisplayLanguage): string {
   const [date, ...rest] = summary.map((one) => one.text)
   const word = partWordsIn(SUMMARY_WORDS, language)
-  return `${date ?? ''}${word('afterStatusDate')}${rest.join(word('between'))}`
+  return rest.length === 0 ? (date ?? '') : `${date ?? ''}${word('afterStatusDate')}${rest.join(word('between'))}`
 }
 
 // Spec: FR-134, FR-155, T-346, RW-2, RW-11, S-636, IMPS-643
@@ -861,12 +862,11 @@ export function delayDiagnosticsReportMarkdownOf(
     heading: partWordOf(COLUMN_WORDS, one.column, language),
     condition: filterConditionText(one, (value) => markdownLabelOf(one.column, value, language)),
   }))
-  const summary = summaryOf(report, all, language, false)
   const dates = {
     documentName: stamp.documentName,
-    statusDateLine: summary[0]?.text ?? '',
+    statusDateLine: report.outcome === 'notDiagnosed' ? null : filled(partWordsIn(SUMMARY_WORDS, language)('statusDate'), { date: dateText(report.statusDate) }),
     madeAt: stamp.madeAt,
-    summaryLine: summaryLineOf(summary, language),
+    summaryLine: summaryLineOf(summaryOf(report, all, language, false), language),
   }
   const fixes = fixMarkdownOf(window, fixTables, fixWordsOf(schedule, language, report, times))
   return delayDiagnosticsReportMarkdown(rows, { word: window.panel.word, columns }, markdownWordsOf(language), dates, fixes)

@@ -73,7 +73,7 @@ import {
 import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
 import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
-import type { HintHolder } from './under-pointer-hold'
+import { familyPointedIn, type HintHolder } from './under-pointer-hold'
 import { delayDiagnosticsNow, isDelayDiagnosticsReportOpen } from './delay-diagnostics-hold'
 import { SEARCH_WORD_ROW } from './input-context-collection'
 import { placeWithTop, pruneChoiceTo, undoneStepCount, writeScrollPlace } from './document-write-gate'
@@ -461,7 +461,7 @@ function layOutFramePicture(
     selection: selectedObjectsIn(parts.readSession()),
     dualCursor: parts.readSession().screen.dualCursor,
     delayDiagnostics: diagnostics?.drawing,
-    parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), underPointer.hintHolder(), underPointer.grab()),
+    parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), familyPointedIn(parts.readSession(), underPointer.hintHolder()), underPointer.grab()),
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),
   })
   return { drawnSettings, layout, geometry }

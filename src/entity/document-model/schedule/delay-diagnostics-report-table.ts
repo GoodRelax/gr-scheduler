@@ -77,9 +77,10 @@ export interface DelayReportWords {
   readonly statuses: Readonly<Record<DelayReportStatus, { readonly symbol: string; readonly word: string }>>
 }
 
+// Why: statusDateLine is null for a run that did not diagnose, and that line is left out (RW-6, CR-870).
 export interface DelayReportDates {
   readonly documentName: string
-  readonly statusDateLine: string
+  readonly statusDateLine: string | null
   readonly madeAt: string
   readonly summaryLine: string
 }
@@ -230,7 +231,7 @@ export function delayDiagnosticsReportMarkdown(
     `# ${words.heading}`,
     '',
     labeled(words.documentName, dates.documentName),
-    labeled('', dates.statusDateLine),
+    ...(dates.statusDateLine === null ? [] : [labeled('', dates.statusDateLine)]),
     labeled(words.madeAt, dates.madeAt),
     labeled(words.filter, filterText(filter, words.none)),
     '',

@@ -3037,7 +3037,7 @@ def annotation_bounds_block():
 # what goes out -- that row's own note says 「成果物へ入るのは下の SHA-256 だけ
 # である」.
 #
-# ⭐ S-102 AND THE THREE OF CR-348 REACH THE DRAWING SIDE. ⛔ Do not leave a
+# ⭐ S-102, S-640 AND THE THREE OF CR-348 REACH THE DRAWING SIDE. ⛔ Do not leave a
 # value out on the ground that nothing draws it yet: FR-020 (MUST) has GRS lay
 # the mark over the Task Group Lanes, and FR-020 (MUST) names S-220 / S-221 / S-222
 # and S-223 as the values it is drawn with and (MUST NOT) forbids them in
@@ -3053,9 +3053,10 @@ WATERMARK_TARGETS = {
     # The raw password (S-100) stays out, and FR-020 (MUST NOT) is why; the
     # digest S-99c keeps in `localStorage` replaces this one when it is set.
     'WATERMARK_UNLOCK_DIGEST': (['S-101'], []),
-    # The angle, the size, the spacing and the opacity; the ink is S-223 and
+    # The angle, the size, the spacing and the two opacities (S-102 when the
+    # theme is not dark, S-640 when it is -- WM-14); the ink is S-223 and
     # rides in SCHEDULE_COLORS.
-    'WATERMARK_MARKS': (['S-220', 'S-221', 'S-222', 'S-102'], []),
+    'WATERMARK_MARKS': (['S-220', 'S-221', 'S-222', 'S-102', 'S-640'], []),
 }
 
 

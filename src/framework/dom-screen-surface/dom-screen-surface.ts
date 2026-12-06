@@ -1357,7 +1357,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
 
     lastKeys = drawnKeys
-    showUnpressableWords(host, scaleMessageLayer, readoutLayer, view)
+    showUnpressableWords(host, scaleMessageLayer, { readout: readoutLayer, tips: tooltipLayer }, view)
     showDropCue(host, dropCueLayer, view.dropCue)
     showJumpRipple(host, jumpRippleLayer, view.jumpRipple, readTheme().isMonochrome === true)
     // Trap: shown synchronously, never inside a frame callback: a first paint that waits for one leaves a white screen until an input arrives.
@@ -1446,17 +1446,17 @@ function showScaleMessage(host: Document, layer: HTMLElement, text: string | und
   layer.append(box)
 }
 
-// Spec: SE-5, DC-3, CU-3, DC-9
+// Spec: SE-5, DC-3, CU-3, DC-9, EZ-6
 /** @purity non-pure */
 function showUnpressableWords(
   host: Document,
   scaleMessageLayer: HTMLElement,
-  readoutLayer: HTMLElement,
+  pointLayers: { readonly readout: HTMLElement; readonly tips: HTMLElement },
   view: ScreenView,
 ): void {
   showScaleMessage(host, scaleMessageLayer, view.scaleMessage)
   const label = view.guideCursorLabel
-  showPointTip(host, readoutLayer, view.dualCursorReadout ?? (label === undefined ? undefined : { lines: [label.text], at: label.at }))
+  showPointTip(host, pointLayers.readout, view.dualCursorReadout ?? (label === undefined ? undefined : { lines: [label.text], at: label.at }), pointLayers.tips)
 }
 
 // Spec: OP-17, U-68, S-214, S-553

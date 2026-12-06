@@ -758,11 +758,13 @@ interface DefsAndLayer { readonly defsParts: readonly string[]; readonly layerPa
 
 // Spec: ZO-12
 /** @purity pure */
-function watermarkParts(area: ScreenRect, width: number, watermark: Watermark | null, themed: (specTableRowId: string) => string): DefsAndLayer {
+function watermarkParts(
+  area: ScreenRect, width: number, watermark: Watermark | null, themed: (specTableRowId: string) => string, isDarkTheme: boolean,
+): DefsAndLayer {
   if (watermark === null) return { defsParts: [], layerParts: [] }
   const box = `x="${rounded(area.x)}" y="${rounded(area.y)}" width="${rounded(area.width)}" height="${rounded(area.height)}"`
   const clipId = `grs-watermark-clip-${pictureId(`${rounded(area.x)}x${rounded(area.y)}|${rounded(area.width)}x${rounded(area.height)}`)}`
-  return { defsParts: [`<clipPath id="${clipId}"><rect ${box}/></clipPath>`], layerParts: [watermarkSvg(area, width, watermark, themed('S-223'), clipId)] }
+  return { defsParts: [`<clipPath id="${clipId}"><rect ${box}/></clipPath>`], layerParts: [watermarkSvg(area, width, watermark, themed('S-223'), clipId, isDarkTheme)] }
 }
 
 // Spec: ZO-11
@@ -912,7 +914,7 @@ export function svgFromSchedule(
     if (inner === '' || !hasPinnedTaskGroups) return inner
     return `<g clip-path="url(#${scrollClipId})">${inner}</g>`
   }
-  const watermarkLayer = watermarkParts(area, width, watermark, themed)
+  const watermarkLayer = watermarkParts(area, width, watermark, themed, dark)
   defsParts.push(...watermarkLayer.defsParts)
 
   const tentative = tentativeLinkParts(isOperationStateDrawn ? tentativeLink : null, settings, themed, width, height)
@@ -1286,11 +1288,13 @@ export const WATERMARK_MARKS: {
   readonly 'S-221': string
   readonly 'S-222': string
   readonly 'S-102': string
+  readonly 'S-640': string
 } = {
   'S-220': '-30',
-  'S-221': '0.01125',
+  'S-221': '0.0135',
   'S-222': '14.44',
-  'S-102': '0.06',
+  'S-102': '0.05',
+  'S-640': '0.06',
 }
 // </generated>
 

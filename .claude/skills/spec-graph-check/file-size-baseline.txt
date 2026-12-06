@@ -9,7 +9,7 @@
 1440 src/entity/document-model/schedule/delay-diagnostics.ts
 1422 src/entity/document-model/schedule/delay-fixes.ts
 1345 src/framework/dom-screen-surface/search-panel-drawing.ts
-1329 src/adapter/document-codec/mspdi-codec.ts
+1326 src/adapter/document-codec/mspdi-codec.ts
 1274 src/framework/single-html-shell/document-file-flow.ts
 1263 src/entity/layout-engine/item-hit-area/item-hit-area.ts
 1122 src/adapter/agent-api-endpoint/agent-api-members.ts

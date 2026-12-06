@@ -147,7 +147,14 @@ export function parentTaskParts(
   return parts
 }
 
-// Spec: FR-020, T-207, EP-7, IMPS-872, WM-13, WM-14
+// Spec: WM-14, S-102, S-640
+// Why: a dark ground loses the faint mark to video compression sooner, so the dark theme keeps its own opacity.
+/** @purity pure */
+function watermarkOpacityOf(isDarkTheme: boolean): string {
+  return isDarkTheme ? WATERMARK_MARKS['S-640'] : WATERMARK_MARKS['S-102']
+}
+
+// Spec: FR-020, T-207, EP-7, IMPS-872, WM-13, WM-14, WM-15, S-102, S-640
 /** @purity pure */
 export function watermarkSvg(
   area: ScreenRect,
@@ -155,6 +162,7 @@ export function watermarkSvg(
   mark: Watermark,
   ink: string,
   clipId: string,
+  isDarkTheme: boolean,
 ): string {
   const size = Number(WATERMARK_MARKS['S-221']) * pictureWidth
   const step = Number(WATERMARK_MARKS['S-222']) * size
@@ -173,9 +181,10 @@ export function watermarkSvg(
     }
   }
   // Trap: the clip sits on the outer, unrotated group; on the rotated one it would turn too.
+  // Trap: without pointer-events="none" the text lies over grab points and takes the press meant for them (WM-15).
   return (
-    `<g data-role="${WATERMARK_ROLE}" clip-path="url(#${clipId})"` +
-    ` opacity="${WATERMARK_MARKS['S-102']}" fill="${ink}"` +
+    `<g data-role="${WATERMARK_ROLE}" clip-path="url(#${clipId})" pointer-events="none"` +
+    ` opacity="${watermarkOpacityOf(isDarkTheme)}" fill="${ink}"` +
     ` font-size="${rounded(size)}" text-anchor="middle">` +
     `<g transform="rotate(${WATERMARK_MARKS['S-220']} ${rounded(centerX)}` +
     ` ${rounded(centerY)})">` +
