@@ -25,6 +25,7 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { chooseStartupDocument } from '../../src/use-case/choose-startup-document/choose-startup-document'
+import { startupChoiceAsRead } from '../../src/framework/single-html-shell/document-intake'
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 const MARK = 'isCalculatedFromOppositeColorScheme'
@@ -258,23 +259,23 @@ describe('opening a document with a one-sided custom color', () => {
   })
 
   // Spec: CV-3
-  it('the startup choice completes the embedded document too', () => {
+  it('the startup document is read with the embedded document completed', () => {
     const choice = chooseStartupDocument({
       embedded: { kind: 'read', document: documentWithFill(LIGHT_ONLY) },
       handed: { kind: 'none' },
       template: documentFromJsonOrThrow(TEMPLATE_TEXT),
     } as never)
-    expect(fillOf(choice.document)).toEqual({ type: 'custom', light: { hexColor: '#c0504d' }, dark: CALCULATED_DARK })
+    expect(fillOf(startupChoiceAsRead(choice).document)).toEqual({ type: 'custom', light: { hexColor: '#c0504d' }, dark: CALCULATED_DARK })
   })
 
   // Spec: CV-3
-  it('the startup choice completes a handed dark-only document with a calculated light side', () => {
+  it('the startup document is read with a handed dark-only document given a calculated light side', () => {
     const choice = chooseStartupDocument({
       embedded: { kind: 'none' },
       handed: { kind: 'read', document: documentWithFill(DARK_ONLY) },
       template: documentFromJsonOrThrow(TEMPLATE_TEXT),
     } as never)
-    expect(fillOf(choice.document)).toEqual({ type: 'custom', light: CALCULATED_LIGHT, dark: { hexColor: '#e08080' } })
+    expect(fillOf(startupChoiceAsRead(choice).document)).toEqual({ type: 'custom', light: CALCULATED_LIGHT, dark: { hexColor: '#e08080' } })
   })
 })
 

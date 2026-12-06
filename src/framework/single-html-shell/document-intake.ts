@@ -4,6 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
+import { withCompletedCustomColors } from '../../entity/document-model/schedule/schedule'
 import { editDocument, listsOf, wbsSubtreesOf } from '../../use-case/edit-document/edit-document'
 import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -129,4 +130,12 @@ export function withTaskSubtreesDropped(
     if (result.ok) document = result.document
   }
   return { document, droppedNames }
+}
+
+// Spec: CV-3, BO-2
+/** @purity pure */
+export function startupChoiceAsRead<T extends { readonly document: Document }>(choice: T): T {
+  const document = withCompletedCustomColors(choice.document)
+  if (document === choice.document) return choice
+  return { ...choice, document }
 }
