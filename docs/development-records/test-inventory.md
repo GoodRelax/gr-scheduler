@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 541 | 6865 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 541 | 6866 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 210 | 1415 | 2 | 0 | 0 | 2 |
 | `unit` | TS-6 | - | 253 | 4717 | 1 | 1 | 2 | 2 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1031 | 13121 | 13 | 1 | 14 | 8 |
+| **all** | | | 1031 | 13122 | 13 | 1 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -842,7 +842,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-440-a-marker-inside-the-actual.test.ts` | 1 | FR-105 | - | T-440 | GA-3, GA-18, S-584 | - | - | - | - |
 | `tests/contract/t-442-the-press-ring-the-edge-and-the-hidden-line.test.ts` | 3 | FR-107 | - | T-442 | - | - | - | - | - |
 | `tests/contract/t-444-grab-lanes.test.ts` | 5 | FR-109 | - | T-444 | GA-18, GA-20 | - | - | - | - |
-| `tests/contract/t-444-label-placement-rows.test.ts` | 37 | FR-109 | - | T-236, T-271, T-444 | GA-20, RF-3, S-5, S-10, S-22, S-25, S-31, S-32, S-146, S-196, S-227, S-233, S-260, S-302, S-303, S-584, VG-2, XS-1, XS-3, XS-4, XS-6, XS-7, XS-8, XS-9 | - | - | - | - |
+| `tests/contract/t-444-label-placement-rows.test.ts` | 38 | FR-109 | - | T-236, T-271, T-444 | GA-20, RF-3, S-5, S-10, S-22, S-25, S-31, S-32, S-76, S-146, S-196, S-227, S-233, S-260, S-302, S-584, VG-2, XS-1, XS-3, XS-4, XS-6, XS-7, XS-8, XS-9 | - | - | - | - |
 | `tests/contract/t-445-the-ruler-stays-in-its-band.test.ts` | 1 | FR-110 | - | T-445 | - | - | - | - | - |
 | `tests/contract/t-447-the-task-group-panel-and-the-settings.test.ts` | 2 | FR-051 | - | T-447 | - | - | - | - | - |
 | `tests/contract/t-455-marker-and-resume-sizes.test.ts` | 3 | FR-094 | - | T-201, T-455 | DS-1, S-22, S-25, S-26, S-27, SH-1, SH-2, SH-3, SH-4 | - | - | - | - |

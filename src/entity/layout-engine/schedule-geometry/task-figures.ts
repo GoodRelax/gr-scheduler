@@ -765,8 +765,7 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
     placed.shapeKind,
     drawnReferenceOf(inputs, placed),
     drawnStart,
-    inputs.isPlanVisible ? { x: placed.x, width: placed.width } : null,
-    settings,
+    inputs.isPlanVisible ? placed.x : null,
   )
   return {
     x: anchor - settings.assigneeLabelGap - width,

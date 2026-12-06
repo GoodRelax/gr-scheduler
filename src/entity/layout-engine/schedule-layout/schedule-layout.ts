@@ -660,8 +660,7 @@ export function layoutFromSchedule(
         kind,
         reference,
         actual === null ? x : Math.min(x, actual.x),
-        { x, width },
-        settings,
+        x,
       )
       const deadlineX = deadlineXOf(task, kind, reader, originSerial, pxPerDay, originX)
       const labeled = { x0: assigneeAnchor - outsideWidth, x1: labeledX1 }

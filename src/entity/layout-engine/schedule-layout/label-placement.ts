@@ -116,32 +116,15 @@ export function labelLayoutOf(
   }
 }
 
-// Why: a diamond stands on its day at its middle; plan and actual diamonds differ in size, so their left ends do not tell the day.
-// Trap: one stand time read through two sums can differ in the last bit; within this tolerance it is a tie (IMPS-1716).
-const SAME_STAND_PX = 1e-6
-
-// Spec: IMPS-1716
-/** @purity pure */
-function standsEarlier(
-  diamond: { readonly x: number; readonly width: number },
-  than: { readonly x: number; readonly width: number },
-): boolean {
-  return diamond.x + diamond.width / 2 < than.x + than.width / 2 - SAME_STAND_PX
-}
-
 // Spec: FR-109, OC-2, IMPS-1715, IMPS-1716, IMPS-1717
 /** @purity pure */
 export function assigneeAnchorOf(
   shapeKind: ShapeKind,
   reference: LabelReference,
   drawnStartX: number,
-  planDiamond: { readonly x: number; readonly width: number } | null,
-  settings: DrawnSettings,
+  planDiamondLeft: number | null,
 ): number {
-  if (shapeKind === 'milestone') {
-    const from = planDiamond !== null && standsEarlier(planDiamond, reference) ? planDiamond : reference
-    return from.x + from.width * settings.milestoneNameStartOfWidth
-  }
+  if (shapeKind === 'milestone') return planDiamondLeft === null ? reference.x : Math.min(planDiamondLeft, reference.x)
   return isThinLineShape(shapeKind) ? reference.x : drawnStartX
 }
 

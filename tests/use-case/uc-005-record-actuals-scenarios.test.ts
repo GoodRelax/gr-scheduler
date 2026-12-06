@@ -101,12 +101,10 @@ test('SCN-94 UC-005 a milestone whose plan stands before its actual hangs the as
   const label = (await figureBox(page, 'task-' + DONE_UID + '-oc2-label'))!
   expect(plan.x + plan.w, 'premise: the plan diamond stands left of the actual diamond').toBeLessThan(actual.x)
   expect(label, 'premise: the assignee and percent label is drawn').not.toBeNull()
-  const share = Number(settingDefault('T-201', 'S-303'))
   const gap = Number(settingDefault('T-201', 'S-302')) * displayRatioOf({ displayScaleRatio: 1 })
-  const planPoint = plan.x + plan.w * share
-  const actualPoint = actual.x + actual.w * share
-  expect(Math.abs(label.x + label.w - (planPoint - gap)), 'the label ends S-302 left of the S-303 point of the plan diamond').toBeLessThanOrEqual(1.5)
-  expect(Math.abs(label.x + label.w - (actualPoint - gap)), 'the label does not hang from the actual diamond').toBeGreaterThan(1.5)
+  const right = label.x + label.w
+  expect(Math.abs(right - (plan.x - gap)), 'the label ends S-302 left of the left end of the plan diamond').toBeLessThanOrEqual(1.5)
+  expect(right, 'the label does not hang from the actual diamond').toBeLessThan(actual.x - gap - 1.5)
   const route = await routeOf(page, 'dep-' + SURVEY_UID + '-' + DONE_UID)
   expect(route.length, 'premise: the dependency line is drawn with a bend').toBeGreaterThanOrEqual(3)
   const bend = route[route.length - 2]!
