@@ -2,9 +2,9 @@
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-06T21:13:00Z",
+    "scheduleDataUpdatedAt": "2026-12-06T22:06:00Z",
     "documentUpdatedAt": "2026-10-20T20:24:42Z",
-    "fileSavedAt": "2026-12-06T21:13:00Z",
+    "fileSavedAt": "2026-12-06T22:06:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO child session"
@@ -73,7 +73,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 764,
+    "highestIssuedUid": 776,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -89,7 +89,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-07T06:13:00"
+      "statusDate": "2026-12-07T07:06:00"
     },
     "calendars": [
       {
@@ -2122,12 +2122,12 @@
       },
       {
         "uid": 221,
-        "name": "🌑 新機能の合流と GT-2・push",
-        "start": "2026-12-07T08:28:00",
-        "finish": "2026-12-07T11:28:00",
+        "name": "🌑 CR-848・849(ダークの任意色とリンク)の develop への取り込みと GT-2(統合役)",
+        "start": "2026-12-07T14:32:00",
+        "finish": "2026-12-07T15:32:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
+        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T06:21: moved after beta. BOSS-Coordinator 12-07 06:20: CR-848/849 go after beta for good. Another seat checked c81170107: the JSON keys, the schema, the commands and the refusal reasons are in already; only drawing and screen parts come later. This meets the owner rule of 12-03: 「外に出る名前に影響しないなら、β版リリースの後でよい」. pmo-8 2026-12-07T06:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-9 2026-12-07T07:06: back before beta and before 226. Owner 12-07 06:28: 「今からやるよ。」 (to the question whether CR-848/849 go into beta and start now). This overturns the after-beta move of 06:20. pmo-9 2026-12-07T07:06: 1 h instead of 3 h (recent runs took 22-30 min).",
         "parentTaskUid": 627,
         "siblingIndex": 55,
         "grs": {
@@ -2152,7 +2152,13 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 220,
+            "predecessorUid": 775,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 774,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -2222,12 +2228,6 @@
           },
           {
             "predecessorUid": 526,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 221,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -7090,11 +7090,11 @@
       {
         "uid": 219,
         "name": "🌑 CR-848・849(ダークの任意色・ハイパーリンク)の当て —— CR-851 の後、848 → 849 の順",
-        "start": "2026-12-07T06:13:00",
-        "finish": "2026-12-07T07:43:00",
+        "start": "2026-12-07T08:47:00",
+        "finish": "2026-12-07T12:47:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T05:58: CR-848/849 are drafted, not applied (their own status line); they change the screen, so the owner UI test waits them through 221. Asked the BOSS-Coordinator: before or after beta? pmo-9 2026-12-07T06:13: BOSS-Coordinator 06:12: CR-848/849 stay before 226 unless they prove not needed for beta.",
+        "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T05:58: CR-848/849 are drafted, not applied (their own status line); they change the screen, so the owner UI test waits them through 221. Asked the BOSS-Coordinator: before or after beta? pmo-9 2026-12-07T06:13: BOSS-Coordinator 06:12: CR-848/849 stay before 226 unless they prove not needed for beta. pmo-9 2026-12-07T06:21: moved after beta. BOSS-Coordinator 12-07 06:20: CR-848/849 go after beta for good. Another seat checked c81170107: the JSON keys, the schema, the commands and the refusal reasons are in already; only drawing and screen parts come later. This meets the owner rule of 12-03: 「外に出る名前に影響しないなら、β版リリースの後でよい」. pmo-8 2026-12-07T06:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-9 2026-12-07T07:06: back before beta and before 226. Owner 12-07 06:28: 「今からやるよ。」 (to the question whether CR-848/849 go into beta and start now). This overturns the after-beta move of 06:20. pmo-9 2026-12-07T07:06: 4 h placeholder (PMO); the 1.5 h of October was for the old shape.",
         "parentTaskUid": 644,
         "siblingIndex": 180,
         "grs": {
@@ -7132,6 +7132,30 @@
           },
           {
             "predecessorUid": 556,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 770,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 769,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 768,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 771,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -7785,11 +7809,11 @@
       {
         "uid": 220,
         "name": "🌑 ハイパーリンクとダークの任意色の仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-07T07:43:00",
-        "finish": "2026-12-07T08:28:00",
+        "start": "2026-12-07T12:47:00",
+        "finish": "2026-12-07T13:32:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
+        "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T06:21: moved after beta. BOSS-Coordinator 12-07 06:20: CR-848/849 go after beta for good. Another seat checked c81170107: the JSON keys, the schema, the commands and the refusal reasons are in already; only drawing and screen parts come later. This meets the owner rule of 12-03: 「外に出る名前に影響しないなら、β版リリースの後でよい」. pmo-8 2026-12-07T06:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-9 2026-12-07T07:06: back before beta and before 226. Owner 12-07 06:28: 「今からやるよ。」 (to the question whether CR-848/849 go into beta and start now). This overturns the after-beta move of 06:20.",
         "parentTaskUid": 625,
         "siblingIndex": 195,
         "grs": {
@@ -8775,7 +8799,7 @@
         "finish": "2026-12-12T17:51:43",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "10-31 08:50: 速さは 12.6 行／時（10-25 の 97 行を 7.7 時間）。残り 445 行 ÷ 12.6 ＝ 35.3 時間を、用語集の後のオーナーの時間帯に置いた。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
+        "notes": "10-31 08:50: 速さは 12.6 行／時（10-25 の 97 行を 7.7 時間）。残り 445 行 ÷ 12.6 ＝ 35.3 時間を、用語集の後のオーナーの時間帯に置いた。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-9 2026-12-07T07:06: the CR-848/849 rows of this review are taken out to 770, before beta.",
         "parentTaskUid": 624,
         "siblingIndex": 218,
         "grs": {
@@ -16052,8 +16076,8 @@
       {
         "uid": 578,
         "name": "🌑 β の前の直し(B14 の仕分けの後に置く。大きさは未定で、増える見込み)",
-        "start": "2026-12-07T12:10:00",
-        "finish": "2026-12-07T12:10:00",
+        "start": "2026-12-07T15:32:00",
+        "finish": "2026-12-07T15:32:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T06:57: BOSS 7th 06:4x: pre-beta work from the B14 sort; size unknown, expected to grow. Zero-length placeholder until the sort arrives; 228 waits it. pmo-8 2026-11-29T07:16: now waits the 5 seats (585 spec, 586 code A, 587 CR-578, 588 state machine, 589 tests) and the 96 words (584); B15 keeps the performance and dependency checks of row 17. pmo-8 2026-11-29T23:01: also waits CR-863 (595, 596) and GT-2 #16 (592). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T03:56: also waits the CR-856 rest (604). pmo-8 2026-11-30T04:01: also waits the fixedBy part (606). pmo-8 2026-11-30T10:01: also waits the third code A seat (608). pmo-9 2026-12-03T06:02: also waits GT-2 #25 (676). pmo-9 2026-12-03T09:34: also waits the known-red fix seat (677). pmo-9 2026-12-03T09:34: also waits GT-2 #26 (709).",
@@ -16298,6 +16322,24 @@
           },
           {
             "predecessorUid": 755,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 765,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 221,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 776,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18161,12 +18203,12 @@
         "uid": 622,
         "name": "🌕 β の前の直し: 試験の席と外に出る 96 語",
         "start": "2026-11-30T06:42:00",
-        "finish": "2026-12-07T05:57:00",
+        "finish": "2026-12-07T06:59:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 100,
         "actualStart": "2026-11-30T06:42:00",
-        "actualFinish": "2026-12-07T05:57:00",
+        "actualFinish": "2026-12-07T06:59:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 3 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 393,
         "grs": {
@@ -18314,9 +18356,9 @@
       },
       {
         "uid": 625,
-        "name": "🌑 仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-07T07:43:00",
-        "finish": "2026-12-07T08:28:00",
+        "name": "🌑 ダークの任意色とハイパーリンクの試験(仕様だけを読む別の席)",
+        "start": "2026-12-07T12:47:00",
+        "finish": "2026-12-07T13:32:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18341,15 +18383,7 @@
             }
           },
           "taskGroupId": "65e828f5-5721-58d5-9b8d-a7e3777b7e8e"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 644,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ]
+        }
       },
       {
         "uid": 626,
@@ -18472,7 +18506,7 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 625,
+            "predecessorUid": 767,
             "type": 0,
             "linkLag": 0,
             "lagFormat": 7
@@ -18484,8 +18518,14 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 640,
+            "predecessorUid": 644,
             "type": 0,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 626,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -19025,12 +19065,12 @@
         "uid": 639,
         "name": "🌕 オーナーの合図と答え(11-29 から)",
         "start": "2026-11-29T21:44:00",
-        "finish": "2026-12-07T05:54:00",
+        "finish": "2026-12-07T06:44:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 100,
         "actualStart": "2026-11-29T21:44:00",
-        "actualFinish": "2026-12-07T05:54:00",
+        "actualFinish": "2026-12-07T06:44:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 9 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 356,
         "grs": {
@@ -19065,8 +19105,8 @@
       {
         "uid": 640,
         "name": "🌑 β の前の直しのまとめ",
-        "start": "2026-12-07T12:10:00",
-        "finish": "2026-12-07T12:10:00",
+        "start": "2026-12-07T15:32:00",
+        "finish": "2026-12-07T15:32:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -19250,9 +19290,9 @@
       },
       {
         "uid": 644,
-        "name": "🌑 β の前の直し(ダークの任意色とハイパーリンク)",
-        "start": "2026-12-07T06:13:00",
-        "finish": "2026-12-07T07:43:00",
+        "name": "🌑 ダークの任意色とハイパーリンク(CR-848・849)",
+        "start": "2026-12-07T08:47:00",
+        "finish": "2026-12-07T14:32:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -19287,6 +19327,12 @@
           },
           {
             "predecessorUid": 636,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 767,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22131,12 +22177,6 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 740,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 741,
             "type": 1,
             "linkLag": 0,
@@ -22144,6 +22184,48 @@
           },
           {
             "predecessorUid": 755,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 765,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 768,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 769,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 770,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 771,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 774,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 776,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22191,6 +22273,12 @@
             "lagFormat": 7
           },
           {
+            "predecessorUid": 767,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 621,
             "type": 1,
             "linkLag": 0,
@@ -22201,8 +22289,8 @@
       {
         "uid": 688,
         "name": "🌑 新レビュー基準の適用の完了",
-        "start": "2026-12-07T12:10:00",
-        "finish": "2026-12-07T12:10:00",
+        "start": "2026-12-07T15:32:00",
+        "finish": "2026-12-07T15:32:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22488,6 +22576,12 @@
             "lagFormat": 7
           },
           {
+            "predecessorUid": 772,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 630,
             "type": 1,
             "linkLag": 0,
@@ -22552,8 +22646,8 @@
       {
         "uid": 689,
         "name": "🌑 実装の完成",
-        "start": "2026-12-07T12:10:00",
-        "finish": "2026-12-07T12:10:00",
+        "start": "2026-12-07T15:32:00",
+        "finish": "2026-12-07T15:32:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22600,6 +22694,12 @@
           },
           {
             "predecessorUid": 711,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 775,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22755,6 +22855,12 @@
         },
         "predecessorLinks": [
           {
+            "predecessorUid": 221,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 233,
             "type": 1,
             "linkLag": 0,
@@ -22762,6 +22868,12 @@
           },
           {
             "predecessorUid": 690,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 627,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -24855,12 +24967,12 @@
       },
       {
         "uid": 735,
-        "name": "🌑 β の前の直し: 残る PR #23・#32・#37 の仕上げと合流(カーソルの調べ・Esc、CR-874)(統合役)",
-        "start": "2026-12-07T06:13:00",
-        "finish": "2026-12-07T09:13:00",
+        "name": "🌑 β の前の直し: 残る PR #23・#32・#37・#39 の仕上げと合流(カーソルの調べ・Esc、CR-874)(統合役)",
+        "start": "2026-12-07T07:06:00",
+        "finish": "2026-12-07T10:06:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T03:47: Integrator 12-07 03:45: #23 (study 86), #28/#31 (CR-871; BGQA33 answered), #32 (CR-874; two playwright quotes to fix), #35 (CR-875). 3 h placeholder (PMO) with the GT-2. pmo-9 2026-12-07T05:58: PR #37 (opened 04:41) goes in with #32 after the Verifier; #35 is in GT-2 #58; #28/#31 have their own task; #23 waits an order.",
+        "notes": "pmo-9 2026-12-07T03:47: Integrator 12-07 03:45: #23 (study 86), #28/#31 (CR-871; BGQA33 answered), #32 (CR-874; two playwright quotes to fix), #35 (CR-875). 3 h placeholder (PMO) with the GT-2. pmo-9 2026-12-07T05:58: PR #37 (opened 04:41) goes in with #32 after the Verifier; #35 is in GT-2 #58; #28/#31 have their own task; #23 waits an order. pmo-9 2026-12-07T07:06: GT-2 #59 with #32 and #37 stopped on one playwright red at 06:59, so they wait the next run; #39 (one Esc test file) passed the Verifier and goes with it; #23 waits an order.",
         "parentTaskUid": 621,
         "siblingIndex": 735,
         "grs": {
@@ -24963,11 +25075,11 @@
       {
         "uid": 738,
         "name": "🌑 β の前の直し: PR #28・#31 の確かめと合流(折りたたみの言葉と操作子、CR-871)(統合役)",
-        "start": "2026-12-07T06:13:00",
-        "finish": "2026-12-07T08:13:00",
+        "start": "2026-12-07T07:06:00",
+        "finish": "2026-12-07T09:06:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T05:58: The Verifier reads them next (integrator 05:54). 2 h placeholder (PMO).",
+        "notes": "pmo-9 2026-12-07T05:58: The Verifier reads them next (integrator 05:54). 2 h placeholder (PMO). pmo-9 2026-12-07T07:06: BGQA33 is closed; no owner wait is left.",
         "parentTaskUid": 621,
         "siblingIndex": 738,
         "grs": {
@@ -24996,14 +25108,20 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 772,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 739,
         "name": "🌑 β の前の直し: 仕様の「子孫」を「配下」に改める新しい CR(BGQA33 の問 4 = a)(SUB)",
-        "start": "2026-12-07T06:13:00",
-        "finish": "2026-12-07T08:13:00",
+        "start": "2026-12-07T07:06:00",
+        "finish": "2026-12-07T09:06:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Integrator 05:54: a new CR apart from CR-871. 2 h placeholder (PMO).",
@@ -25083,8 +25201,8 @@
       {
         "uid": 741,
         "name": "🌑 β の前の直し: BGQA32 の答えの残りを当てる CR(カーソルの形、JDG-4545〜4553)(SUB)",
-        "start": "2026-12-07T06:13:00",
-        "finish": "2026-12-07T09:13:00",
+        "start": "2026-12-07T07:06:00",
+        "finish": "2026-12-07T10:06:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Integrator 12-07: a later CR applies the rest; PR #36 put the names in the glossary. The owner wants every GQA answer in before the AI tests (05:37). 3 h placeholder (PMO).",
@@ -25122,8 +25240,8 @@
       {
         "uid": 742,
         "name": "🌑 オーナーの UI 試験の前の GT-2(残る PR を全部入れた版)(統合役)",
-        "start": "2026-12-07T12:10:00",
-        "finish": "2026-12-07T13:10:00",
+        "start": "2026-12-07T15:32:00",
+        "finish": "2026-12-07T16:32:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Owner 12-07 05:38: 「あ、俺のUIテストは、最後の最後って意味。」 1 h placeholder (PMO; recent runs took 22-30 min).",
@@ -25155,20 +25273,14 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
-          },
-          {
-            "predecessorUid": 221,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 743,
         "name": "🌑 その版を出荷ビルドで押す(npm run press、Playwright)(統合役)",
-        "start": "2026-12-07T13:10:00",
-        "finish": "2026-12-07T14:10:00",
+        "start": "2026-12-07T16:32:00",
+        "finish": "2026-12-07T17:32:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: 222-224 pressed 1563094dc; this run covers the newest build. 1 h placeholder (PMO; one run took about 8 min on 12-04, the rest is for reading reds).",
@@ -25206,8 +25318,8 @@
       {
         "uid": 744,
         "name": "🌑 Edge で Claude in Chrome(ブラウザーの拡張)を使って試す(http の頁で押す・打つ・見る)(統合役)",
-        "start": "2026-12-07T14:10:00",
-        "finish": "2026-12-07T16:10:00",
+        "start": "2026-12-07T17:32:00",
+        "finish": "2026-12-07T19:32:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Owner 12-07 05:37: 「ついでに EdgeでChrome拡張もテストするんだよね？」 Scope by the BOSS-Coordinator: press, type and look on an http page. 2 h placeholder (PMO).",
@@ -25245,8 +25357,8 @@
       {
         "uid": 745,
         "name": "🌑 チェックリストを最新の版に合わせて書き直す(クラウドの席)",
-        "start": "2026-12-07T16:10:00",
-        "finish": "2026-12-07T17:10:00",
+        "start": "2026-12-07T19:32:00",
+        "finish": "2026-12-07T20:32:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: 225 was written on 1563094dc. It may start beside the tests; it ends before 226 (BOSS-Coordinator 05:39). 1 h placeholder (PMO).",
@@ -25632,7 +25744,7 @@
           },
           {
             "predecessorUid": 622,
-            "type": 1,
+            "type": 3,
             "linkLag": 0,
             "lagFormat": 7
           }
@@ -25807,7 +25919,7 @@
         "finish": "2026-12-07T21:06:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours; the owner may merge at any time, and the page follows within minutes.",
+        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours; the owner may merge at any time, and the page follows within minutes. pmo-9 2026-12-07T06:21: BOSS-Coordinator 06:17: the 4th and the 5th update stay apart.",
         "siblingIndex": 757,
         "grs": {
           "style": {
@@ -25955,8 +26067,8 @@
       {
         "uid": 761,
         "name": "🌑 5 回目の更新: 残る PR と変換ツールの直しが入った版の grs-beta.html を main への PR に出す(統合役)",
-        "start": "2026-12-07T16:10:00",
-        "finish": "2026-12-07T16:40:00",
+        "start": "2026-12-07T19:32:00",
+        "finish": "2026-12-07T20:02:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T06:13: BOSS-Coordinator 12-07 06:12: the owner runs the UI test (226) on grs-beta.html, so the page gets the build with the PRs left and the converter fixes before 226. 30 min placeholder (PMO).",
@@ -26009,7 +26121,7 @@
         "finish": "2026-12-07T21:12:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours.",
+        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours. pmo-9 2026-12-07T06:21: BOSS-Coordinator 06:17: the 4th and the 5th update stay apart.",
         "siblingIndex": 762,
         "grs": {
           "style": {
@@ -26122,6 +26234,438 @@
         "predecessorLinks": [
           {
             "predecessorUid": 763,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 765,
+        "name": "🌕 β の前の確かめ: CR-848・849 を β の後に足しても、GRS JSON の形と外に出る名を壊さないか(クラウドの席)",
+        "start": "2026-12-07T06:17:00",
+        "finish": "2026-12-07T06:20:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-07T06:17:00",
+        "actualFinish": "2026-12-07T06:20:00",
+        "notes": "pmo-9 2026-12-07T06:21: BOSS-Coordinator 12-07 06:20: CR-848/849 go after beta for good. Another seat checked c81170107: the JSON keys, the schema, the commands and the refusal reasons are in already; only drawing and screen parts come later. This meets the owner rule of 12-03: 「外に出る名前に影響しないなら、β版リリースの後でよい」. pmo-9 2026-12-07T06:21: done: no outward name or JSON shape changes. Times = the two integrator lines (asked 06:17, result 06:20).",
+        "parentTaskUid": 621,
+        "siblingIndex": 765,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "bf6fcfc8-1c8c-5eb2-8206-7e36ec30ff5f"
+        }
+      },
+      {
+        "uid": 766,
+        "name": "🌕 オーナー: BGQA34 に答える(CR-849 のリンクの画面の言葉、6 問)",
+        "start": "2026-12-07T06:36:00",
+        "finish": "2026-12-07T06:40:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-07T06:36:00",
+        "actualFinish": "2026-12-07T06:40:00",
+        "notes": "pmo-9 2026-12-07T06:21: BOSS-Coordinator 12-07 06:20: the owner rules on the screen words when CR-849 is added. 6 min placeholder in owner hours. pmo-8 2026-12-07T06:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-9 2026-12-07T07:06: back before beta and before 226. Owner 12-07 06:28: 「今からやるよ。」 (to the question whether CR-848/849 go into beta and start now). This overturns the after-beta move of 06:20. pmo-9 2026-12-07T07:06: BGQA34 is ready (6 questions left; integrator 06:3x). 8.6 questions per owner hour. pmo-9 2026-12-07T07:06: done: BGQA34 Q1-Q6 all a at 06:40 (integrator). Start = the sheet was laid out about 06:36.",
+        "parentTaskUid": 767,
+        "siblingIndex": 766,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "45f59397-f232-5c41-8d44-a14937d71313"
+        }
+      },
+      {
+        "uid": 767,
+        "name": "🌒 CR-848・849 の仕様(ダークの任意色とリンク)",
+        "start": "2026-12-07T06:28:00",
+        "finish": "2026-12-07T08:47:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 0,
+        "actualStart": "2026-12-07T06:28:00",
+        "notes": "pmo-9 2026-12-07T07:06: middle level: CR-848/849 before beta (owner 12-07 06:28).",
+        "siblingIndex": 767,
+        "grs": {
+          "style": {
+            "taskShape": "chevron",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "5321b390-7f24-598b-8fb6-6de6c53cf32f"
+        }
+      },
+      {
+        "uid": 768,
+        "name": "🌒 CR-849(タスク・コメント・タスクグループのリンク)の仕様を今の名に書き直す(Designer、クラウドの席)",
+        "start": "2026-12-07T06:28:00",
+        "finish": "2026-12-07T08:28:00",
+        "stop": "2026-12-07T07:06:00",
+        "resumeValid": true,
+        "milestone": false,
+        "percentComplete": 32,
+        "actualStart": "2026-12-07T06:28:00",
+        "notes": "pmo-9 2026-12-07T07:06: Owner 12-07 06:28: 「今からやるよ。」 (to the question whether CR-848/849 go into beta and start now). This overturns the after-beta move of 06:20. Started about 06:28 (integrator). 2 h placeholder (PMO, within the half day of the BOSS-Coordinator).",
+        "parentTaskUid": 767,
+        "siblingIndex": 768,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "45f59397-f232-5c41-8d44-a14937d71313"
+        }
+      },
+      {
+        "uid": 769,
+        "name": "🌒 CR-848(任意色のもう一方の明暗を導く)の仕様を今の名に書き直す(Designer、クラウドの席)",
+        "start": "2026-12-07T06:47:00",
+        "finish": "2026-12-07T08:47:00",
+        "stop": "2026-12-07T07:06:00",
+        "resumeValid": true,
+        "milestone": false,
+        "percentComplete": 16,
+        "actualStart": "2026-12-07T06:47:00",
+        "notes": "pmo-9 2026-12-07T07:06: Owner 12-07 06:28: 「今からやるよ。」 (to the question whether CR-848/849 go into beta and start now). This overturns the after-beta move of 06:20. 2 h placeholder (PMO). Draft PR #40 opened 06:47; that is taken as the start, as the seat start is not recorded.",
+        "parentTaskUid": 767,
+        "siblingIndex": 769,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "45f59397-f232-5c41-8d44-a14937d71313"
+        }
+      },
+      {
+        "uid": 770,
+        "name": "🌕 オーナー: CR-849 の保存に関わる行を全行見る(3 行)",
+        "start": "2026-12-07T06:36:00",
+        "finish": "2026-12-07T06:40:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-07T06:36:00",
+        "actualFinish": "2026-12-07T06:40:00",
+        "notes": "pmo-9 2026-12-07T07:06: JDG-3274: the owner checks every row of the outward contract. BOSS-Coordinator 06:37: 3 rows for CR-849; the CR-848 rows are asked in BGQA35. 12.6 rows per owner hour (measured 10-25). pmo-9 2026-12-07T07:06: done with BGQA34 (question 6 holds the rows).",
+        "parentTaskUid": 767,
+        "siblingIndex": 770,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "45f59397-f232-5c41-8d44-a14937d71313"
+        }
+      },
+      {
+        "uid": 771,
+        "name": "🌕 オーナー: BGQA35 に答える(CR-848 の保存に関わる 4 行、2 問)",
+        "start": "2026-12-07T06:45:00",
+        "finish": "2026-12-07T06:54:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-07T06:45:00",
+        "actualFinish": "2026-12-07T06:54:00",
+        "notes": "pmo-9 2026-12-07T07:06: Integrator: laid out about 06:45. pmo-9 2026-12-07T07:06: done: closed at 06:54, all a (integrator).",
+        "parentTaskUid": 767,
+        "siblingIndex": 771,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "45f59397-f232-5c41-8d44-a14937d71313"
+        }
+      },
+      {
+        "uid": 772,
+        "name": "🌕 オーナー: BGQA33 の 3・4 巡目に答える(畳むボタンの理由の言葉ほか)",
+        "start": "2026-12-07T06:40:00",
+        "finish": "2026-12-07T06:44:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-07T06:40:00",
+        "actualFinish": "2026-12-07T06:44:00",
+        "notes": "pmo-9 2026-12-07T07:06: Integrator: round 4 was out by 06:4x. pmo-9 2026-12-07T07:06: done: closed at 06:44 (integrator). Start = the line that told of round 4.",
+        "parentTaskUid": 639,
+        "siblingIndex": 772,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "944f29c8-6415-5208-8150-96a901249af7"
+        }
+      },
+      {
+        "uid": 773,
+        "name": "🌕 オーナー: BGQA34 の 2 巡目に答える(アイコンとボタンの名前・知らせの文、2 問)",
+        "start": "2026-12-07T06:54:00",
+        "finish": "2026-12-07T06:57:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-07T06:54:00",
+        "actualFinish": "2026-12-07T06:57:00",
+        "notes": "pmo-9 2026-12-07T07:06: Owner in BGQA34 Q2: 「形の名称も提案しろ。」 pmo-9 2026-12-07T07:06: done: answered at 06:57 (integrator); the notice text came back as 「意味わからない」 and goes to round 3. Start = the line that told of round 2.",
+        "parentTaskUid": 767,
+        "siblingIndex": 773,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "45f59397-f232-5c41-8d44-a14937d71313"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 766,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 774,
+        "name": "🌑 オーナー: BGQA34 の 3 巡目に答える(知らせの文の言葉、1 問)",
+        "start": "2026-12-07T07:06:00",
+        "finish": "2026-12-07T07:12:58",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T07:06: Expected (integrator 06:5x); not out yet. A screen text only: it stops neither the spec nor the code, but it goes in before the merge (221). 1 question at 8.6 per owner hour.",
+        "parentTaskUid": 767,
+        "siblingIndex": 774,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "45f59397-f232-5c41-8d44-a14937d71313"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 773,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 775,
+        "name": "🌑 CR-848・849(ダークの任意色とリンク)の確かめ(Verifier)",
+        "start": "2026-12-07T13:32:00",
+        "finish": "2026-12-07T14:32:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T07:06: 1 h placeholder (PMO).",
+        "parentTaskUid": 644,
+        "siblingIndex": 775,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "131ed8b9-25c6-5828-9b14-3f1dbde388f0"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 220,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 776,
+        "name": "🌕 GT-2 の 59 回目(PR #32・#37、Esc、CR-874。赤 1 本で止まった)(統合役)",
+        "start": "2026-12-07T06:32:00",
+        "finish": "2026-12-07T06:59:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-07T06:32:00",
+        "actualFinish": "2026-12-07T06:59:00",
+        "notes": "pmo-9 2026-12-07T07:06: On 7a5aac966; started 06:32 (run-gate.mjs process start). 30 min placeholder (PMO). pmo-9 2026-12-07T07:06: stopped: 1 difference from known-red in playwright (1183 passed, 1 failed; record for 7a5aac966, written 06:59).",
+        "parentTaskUid": 622,
+        "siblingIndex": 776,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "37769e53-cbe6-5921-b585-5ad79148f5ae"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 740,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -26585,7 +27129,7 @@
       },
       {
         "id": "cd5d50fa-7ad3-5a5c-b8f0-523883c803d6",
-        "name": "仕様だけを読む試験(別のサブエージェント)",
+        "name": "ダークの任意色とハイパーリンクの試験(仕様だけを読む別の席)",
         "parentTaskGroupId": "65e828f5-5721-58d5-9b8d-a7e3777b7e8e",
         "siblingIndex": 0,
         "style": {
@@ -26832,7 +27376,7 @@
       },
       {
         "id": "131ed8b9-25c6-5828-9b14-3f1dbde388f0",
-        "name": "β の前の直し(ダークの任意色とハイパーリンク)",
+        "name": "ダークの任意色とハイパーリンク(CR-848・849)",
         "parentTaskGroupId": "6a3184cc-3d93-5d6b-833f-271b59d5323e",
         "siblingIndex": 0,
         "style": {
@@ -27340,6 +27884,19 @@
           }
         },
         "showMode": "shown"
+      },
+      {
+        "id": "45f59397-f232-5c41-8d44-a14937d71313",
+        "name": "CR-848・849 の仕様(ダークの任意色とリンク)",
+        "parentTaskGroupId": "5321b390-7f24-598b-8fb6-6de6c53cf32f",
+        "siblingIndex": 95,
+        "style": {
+          "color": {
+            "type": "theme"
+          }
+        },
+        "representativeTaskUid": 767,
+        "showMode": "hiddenUntilZoomIn"
       }
     ],
     "baselineTasks": [
@@ -31035,6 +31592,22 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 12-07 06:13 JST: Owner 12-07 06:00: publish grs-beta.html and the converter page (PR #38, 752). Owner 06:10: not before every converter bug is fixed. New chain: converter seat (753) -> Verifier (754) -> develop and GT-2 (755) -> PR #38 rebuilt (756) -> owner merge (757) -> Pages (758). The 5th update (761, 762, 763) carries the build for the owner UI test (226); 749 and 750 become the 6th."
+    },
+    {
+      "changedAt": "2026-12-06T21:21:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-07 06:21 JST: BOSS-Coordinator 06:20: CR-848/849 (219-221) go after beta: the check is done (765); the owner rules on the CR-849 screen words when it is added (766). The 4th and 5th page updates stay apart."
+    },
+    {
+      "changedAt": "2026-12-06T22:06:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-07 07:06 JST: Owner 12-07 06:28: CR-848/849 go into beta, starting now. The owner answered BGQA34 and read the 3 saved rows at 06:40 (766, 770). Chain: specs (768, 769) -> 219 -> 220 -> Verifier (775) -> 221 -> 578. BGQA35 (771) and BGQA33 (772) are closed; BGQA34 round 2 (773) is answered; round 3 (774, one notice text) is the one owner question left. GT-2 #59 (776, PR #32 and #37) stopped at 06:59 on one playwright red."
     }
   ]
 }
