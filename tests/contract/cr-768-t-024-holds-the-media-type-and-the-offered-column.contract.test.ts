@@ -26,12 +26,12 @@ const FR_096_NO_COPY_OF_MEDIA_TYPE = '⚠️ 媒体の型は本要求と子の�
 const FR_096_MEDIA_TYPE_IS_OURS =
   '⭐ 媒体の型は `GRS` が決める値である —— 宿主がよく知る型を渡すと、宿主はその型に結び付いたほかの拡張子まで選択面に並べる（利用者が `.html` だけと定めた）ので、`.svg`・`.html`・`.md` には `GRS` の `x-` の型を渡す。'
 const FR_096_CHOOSES_BY_THE_COLUMN =
-  '作成者が書き出しを選んだとき、`GRS` は、表 T-024 のうち「`IC-2` に出す」の欄が「出す」の形式から、作成者に形式を選ばせること。'
+  '作成者がエクスポートを選んだとき、`GRS` は、表 T-024 のうち「`IC-2` に出す」の欄が「出す」の形式から、作成者に形式を選ばせること。'
 const FR_096_NO_CLIPBOARD =
-  '`GRS` は、`IO-6`（クリップボード）を、書き出しの選択面に出さないこと。'
+  '`GRS` は、`IO-6`（クリップボード）を、エクスポートの選択面に出さないこと。'
 const FR_096_OLD_BAN = '媒体型を、本書のどの表にも持たせてはならない'
 const FR_096_OLD_PLACE = '持ち場は `05-07-design.md` の Framework 層とすること（MUST）'
-const FR_096_OLD_CHOICE = '表 T-024 のうち書出の方向を持ち、ファイルとして出る形式'
+const FR_096_OLD_CHOICE = '表 T-024 のうちエクスポートの方向を持ち、ファイルとして出る形式'
 
 const T_024_MEDIA_NOTE = '⭐ **媒体の型の欄も、ファイルとして出る行がすべて持つ** —— `FR-096` が保存の選択面に渡す値の正が本表である。'
 const T_024_OFFERED_NOTE = '⭐ **「`IC-2` に出す」の欄は、`FR-096` の選択面に並ぶ行を決める**'
@@ -122,7 +122,7 @@ describe('CR-768 -- IO-8, the Markdown row for the Delay Diagnosis Report', () =
   it('is a Markdown format that only goes out, with the extension .md and the media type text/x-grs-markdown', () => {
     const row = rowOf('IO-8')
     expect(specTable('T-024').rows.find((one) => one.id === 'IO-8')?.by['形式']).toBe('Markdown')
-    expect(row.direction).toBe('書出のみ')
+    expect(row.direction).toBe('エクスポートのみ')
     expect(row.extension).toBe('.md')
     expect(row.mediaType).toBe('text/x-grs-markdown')
   })
@@ -160,10 +160,10 @@ describe('CR-768 -- every row of table T-024 against the rules its notes and FR-
 
   // Why: CR-827 note -- rows taken in still differ in extension, so the extension and first-character pair names one row.
   it('the rows taken in never share an extension; IO-10 is not taken in and is not offered on IC-2', () => {
-    const takenIn = fileRows().filter((one) => one.direction.includes('取り込み'))
+    const takenIn = fileRows().filter((one) => one.direction.includes('インポート'))
     const extensions = takenIn.map((one) => one.extension)
     expect(new Set(extensions).size).toBe(extensions.length)
-    expect(rowOf('IO-10').direction).toBe('書出のみ')
+    expect(rowOf('IO-10').direction).toBe('エクスポートのみ')
     expect(rowOf('IO-10').offered).toBe(NOT_OFFERED_WORD)
   })
 
@@ -177,11 +177,11 @@ describe('CR-768 -- every row of table T-024 against the rules its notes and FR-
     }
   })
 
-  it('an offered row is a file that goes out: it has an extension and a media type, and its direction includes 書出', () => {
+  it('an offered row is a file that goes out: it has an extension and a media type, and its direction includes エクスポート', () => {
     for (const row of offeredRows()) {
       expect(row.extension, row.id).not.toBeNull()
       expect(row.mediaType, row.id).not.toBeNull()
-      expect(row.direction, row.id).toContain('書出')
+      expect(row.direction, row.id).toContain('エクスポート')
     }
   })
 

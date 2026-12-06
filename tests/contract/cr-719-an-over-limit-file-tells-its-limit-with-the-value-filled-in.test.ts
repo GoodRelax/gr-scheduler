@@ -7,7 +7,7 @@ import { assertReadable, filled, firstTask, grsJsonOf, LIMITS, BYTES_PER_MEGABYT
 import { specTable } from './spec-table'
 
 const FR_076_NO_COPIED_SETTING_VALUE = '⚠️ `FR-038` の辞書は、設定値を理由の語に書き写さない。'
-const FR_023_NO_PARTIAL_APPLY = '`GRS` は、取り込まない入力を部分的に適用しないこと。'
+const FR_023_NO_PARTIAL_APPLY = '`GRS` は、インポートしない入力を部分的に適用しないこと。'
 const NT_1_SAYS_WHY_IN_WORDS = 'もし入力を受け付けない場合、`GRS` は、どの項目が、なぜ誤りかを文字で示すこと'
 
 describe('FR-076 / FR-023 -- the clauses this file is driven by still stand', () => {

@@ -288,7 +288,8 @@ test.describe('DFC-3854 the pointer shape while a press is held', () => {
     }
   })
 
-  test('IMPS-1628: a held press on a task body keeps the grab shape on the element holding the pointer while it moves', async () => {
+  // Why: 4 px stays within S-208; past it IMPS-2023 turns the palm into PK-19, read on screen by the JDG-4529 tests.
+  test('IMPS-1628, IMPS-2023: a held press on a task body keeps the grab shape on the element holding the pointer while it moves within S-208', async () => {
     const stage = await opened()
     try {
       const { page } = stage

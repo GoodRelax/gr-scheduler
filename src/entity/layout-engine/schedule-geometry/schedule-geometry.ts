@@ -57,7 +57,7 @@ import {
 import { dualCursorGeometry, type DualCursorDates } from './dual-cursor'
 import { highlightGeometry } from './highlight-box'
 import { progressLineOf } from './progress-line'
-import { baselineBarOf, taskGeometryOf, thinTierMiddle } from './task-figures'
+import { baselineBarOf, dummyEndsByFromOf, taskGeometryOf, thinTierMiddle } from './task-figures'
 import { parentTaskGeometryOf, type ParentTaskFamilies, type ParentTaskGeometry } from './parent-task-arrows'
 
 export { anchorSnapsOf, commentAnchorPointOf, drawnTipLanePercentsOf, freeAnchorPointOf, leaderOf } from './comment-box'
@@ -282,8 +282,8 @@ export interface GeometryInputs {
   readonly isActualVisible: boolean
   readonly selectedTaskUids: ReadonlySet<number>
   readonly selectedLinks: ReadonlySet<string>
-  // Trap: made and dropped inside one call; holding it longer is a cache Chapter 5.6 must first record (R2.20).
-  readonly dummyEndByFrom: Map<string, CalendarDay>
+  // Trap: made once per call and only read after; holding it longer is a cache Chapter 5.6 must first record (R2.20).
+  readonly dummyEndByFrom: ReadonlyMap<string, CalendarDay>
   readonly delayDiagnostics?: {
     readonly isShown: boolean
     readonly symbolByUid: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>
@@ -298,7 +298,7 @@ interface EndReading {
   readonly groupById: ReadonlyMap<string, TaskGroup>
   readonly groupOfTask: ReadonlyMap<number, string>
   readonly pinnedIds: ReadonlySet<string>
-  readonly treePositionOf: () => ReadonlyMap<string, number>
+  readonly treePosition: ReadonlyMap<string, number>
 }
 
 /** @purity pure */
@@ -309,7 +309,6 @@ function readingOf(schedule: ScheduleData, inputs: GeometryInputs, regions: Scre
   }
   const taskGroups = schedule.taskGroups ?? []
   const groupById = new Map(taskGroups.map((group) => [group.id, group]))
-  let treePosition: ReadonlyMap<string, number> | null = null
   return {
     inputs,
     regions,
@@ -318,11 +317,7 @@ function readingOf(schedule: ScheduleData, inputs: GeometryInputs, regions: Scre
     groupById,
     groupOfTask,
     pinnedIds: new Set(pinnedTaskGroupIdsOf(inputs.settings)),
-    /** @purity non-pure */
-    treePositionOf: () => {
-      treePosition ??= new Map(inTreeOrder(taskGroups, groupById).map((group, at) => [group.id, at]))
-      return treePosition
-    },
+    treePosition: new Map(inTreeOrder(taskGroups, groupById).map((group, at) => [group.id, at])),
   }
 }
 
@@ -384,7 +379,7 @@ function standingYOf(taskGroup: TaskGroupPlacement, reading: EndReading): number
 // Spec: EL-20, LC-9
 /** @purity pure */
 function unhiddenYOf(own: TaskGroup, reading: EndReading): number {
-  const position = reading.treePositionOf()
+  const position = reading.treePosition
   const ownAt = position.get(own.id) ?? Number.POSITIVE_INFINITY
   return scrollingFloorOf(reading, (one) => (position.get(one.taskGroupId) ?? ownAt) < ownAt)
 }
@@ -590,7 +585,7 @@ export function geometryFromLayout(
   parentTaskFamilies: ParentTaskFamilies | null = null,
 ): ScheduleGeometry {
   const settings = drawnSettingsOf(storedSettings)
-  const inputs: GeometryInputs = {
+  const facts: Omit<GeometryInputs, 'dummyEndByFrom'> = {
     settings,
     layout,
     within: workingCalendarOf(schedule),
@@ -601,9 +596,9 @@ export function geometryFromLayout(
     isActualVisible: isCanvasElementVisible(settings, 'isActualBarVisible'),
     selectedTaskUids: new Set(taskUidsIn(selection)),
     selectedLinks: selectedLinksOf(schedule, selection),
-    dummyEndByFrom: new Map<string, CalendarDay>(),
     ...(delayDiagnostics === undefined ? {} : { delayDiagnostics }),
   }
+  const inputs: GeometryInputs = { ...facts, dummyEndByFrom: dummyEndsByFromOf(facts) }
 
   const tasks: TaskGeometry[] = []
   for (const placed of layout.placements) {

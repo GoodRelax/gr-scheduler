@@ -43,8 +43,8 @@ const AM_25_NO_PANEL = 'パネルの入力欄は読みも変えもしない'
 const AM_16_DOES = '指定したタスクが載るタスクグループと祖先を展開し、見える位置へ表示を寄せる'
 const SJ_9_WHICH_STEPS = '`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-16` で、`SJ-0`・`SJ-2`・`SJ-5` 〜 `SJ-8`・`SJ-10` を行うこと。'
 const SJ_9_ANSWER = '`GRS` は、`AM-16` では `SJ-4` を行わないこと。'
-const SJ_2_ONE_STEP = '`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を取り消しの 1 段とすること。'
-const SJ_2_NO_STEP = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、取り消しの段に積まないこと。'
+const SJ_2_ONE_STEP = '`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を「元に戻す」の 1 段とすること。'
+const SJ_2_NO_STEP = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、「元に戻す」の段に積まないこと。'
 
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),

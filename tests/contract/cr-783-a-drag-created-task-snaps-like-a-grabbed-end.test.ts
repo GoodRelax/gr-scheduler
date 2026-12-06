@@ -43,7 +43,7 @@ const rowOf = (table: string, id: string) => {
 const HEADING_DEFAULT_VALUE = '既定値'
 const HEADING_DEFAULT = '既定'
 const HEADING_VALUE = '値'
-const HEADING_ARM = '構え'
+const HEADING_ARM = '構えている図形'
 const HEADING_WHAT = '何の入口か'
 const HEADING_SURFACE = '面'
 

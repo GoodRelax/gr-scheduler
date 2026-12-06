@@ -26,7 +26,7 @@ const STATE_MACHINES = readRepoFile(join(SPEC, '_assets', 'tbl-state-machines.md
 const CP_32_WITHIN_DOCUMENT = '文書に無くなった対象を指さない（`FR-081` の結び）'
 // Spec: IMPS-979
 const IMPS_979_BACK_TO_SAVED =
-  '取り消し・やり直しで、未保存の編集が無くなった時点（保存・置き換えて開く・新しく始める・起動）に持っていた文書そのものへ戻ったとき、`GRS` は、未保存の編集を無いものとすること。'
+  '「元に戻す」・やり直しで、未保存の編集が無くなった時点（保存・置き換えて開く・新しく始める・起動）に持っていた文書そのものへ戻ったとき、`GRS` は、未保存の編集を無いものとすること。'
 // Spec: IV-17
 const IV_17_ONE_WORKING_WEEKDAY = '`FR-054` が解いた文書の暦が、稼働する曜日を 1 つ以上持つこと。'
 const IV_17_UNRESOLVED_EXEMPT = '数え上げに使わない暦は、稼働する曜日を 1 つも持たなくてよい'

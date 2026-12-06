@@ -48,7 +48,7 @@ const OPEN_HELP = rowOf(T_109, 'IC-22').id
 const PALETTE_NAME = bare(rowOf(T_103, 'U-26').by['確定名（英）'] ?? '')
 const NO_ARM = new Set(['', '—', '-'])
 const ARMING_IN_THE_PALETTE: readonly string[] = T_109.rows
-  .filter((row) => bareAll(row.by['面'] ?? '').includes(PALETTE_NAME) && !NO_ARM.has((row.by['構え'] ?? '').trim()))
+  .filter((row) => bareAll(row.by['面'] ?? '').includes(PALETTE_NAME) && !NO_ARM.has((row.by['構えている図形'] ?? '').trim()))
   .map((row) => row.id)
 
 const numberOf = (cell: string): number => {

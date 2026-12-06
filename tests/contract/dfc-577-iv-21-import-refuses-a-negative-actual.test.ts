@@ -45,7 +45,7 @@ const FR_011_NEGATIVE_LENGTH =
 const OP_5_REGARDLESS_OF_PATH = '`GRS` は、経路によらず、読んだ内容に `FR-023` の検証を通すこと。'
 
 const FR_023_STATEMENT =
-  '外部からファイルを読み込むとき、`GRS` は、それを信頼できない入力として、生成したスキーマ（Chapter 6.1 の `IMPS-1306`）と Chapter 6.1 の 表 T-220 のすべての行で確かめること。'
+  '外部からファイルを開くとき、`GRS` は、それを信頼できない入力として、生成したスキーマ（Chapter 6.1 の `IMPS-1306`）と Chapter 6.1 の 表 T-220 のすべての行で確かめること。'
 
 // Spec: T-220, IV-21, FR-011, T-024a, OP-5, FR-023
 describe('DFC-577 premise -- the clauses this test is built from', () => {

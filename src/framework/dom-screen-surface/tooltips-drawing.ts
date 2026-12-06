@@ -184,6 +184,39 @@ export function pointTipPlace(point: Point, size: Size, room: Size): { readonly 
   return { left, top: isTurnedUp ? above : below }
 }
 
+type Box = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
+
+// Spec: EZ-6, DC-3, IN-7
+// Why: right below the DC-3 readout, never over it (CR-870); turned back as IN-7 turns a point tip.
+/** @purity pure */
+export function belowReadoutPlace(readout: Box, size: Size, room: Size): { readonly left: number; readonly top: number } {
+  const margin = NOT_STORED_HELP_SIZES['S-339']
+  const rightTurned = readout.left + size.width > room.width - margin ? readout.right - size.width : readout.left
+  const left = Math.max(margin, rightTurned)
+  const below = readout.bottom
+  const above = readout.top - size.height
+  const isTurnedUp = below + size.height > room.height - margin && above >= margin
+  return { left, top: isTurnedUp ? above : below }
+}
+
+/** @purity non-pure */
+function placePointTipsBelowReadout(layer: HTMLElement, readoutLayer: HTMLElement): void {
+  const readout = readoutLayer.firstElementChild
+  if (readout === null) return
+  const tips = Array.from(layer.children).filter((drawn) => pointOf.has(drawn))
+  if (tips.length === 0) return
+  const room = layer.getBoundingClientRect()
+  const shown = readout.getBoundingClientRect()
+  const box = { left: shown.left - room.left, top: shown.top - room.top, right: shown.right - room.left, bottom: shown.bottom - room.top }
+  for (const drawn of tips) {
+    const point = pointOf.get(drawn)
+    if (point === undefined) continue
+    const placed = belowReadoutPlace(box, drawn.getBoundingClientRect(), room)
+    const style = pointTipStyle(placed.left, placed.top, point.ink)
+    if (drawn.getAttribute('style') !== style) drawn.setAttribute('style', style)
+  }
+}
+
 // Spec: EZ-2, IN-7
 // Why: measured once, when shown: the surface places again only for a changed set, never for a resize (IN-7, JDG-728).
 /** @purity non-pure */
@@ -239,11 +272,23 @@ export function tooltipAnchorTable(root: HTMLElement) {
 
 const shownPointTipOf = new WeakMap<Element, string>()
 
+// Spec: DC-3, CU-3, IN-7, EZ-6
+/** @purity non-pure */
+export function showPointTip(
+  host: Document,
+  layer: HTMLElement,
+  tip: { readonly lines: readonly string[]; readonly at: Point } | undefined,
+  tipsLayer?: HTMLElement,
+): void {
+  drawPointTip(host, layer, tip)
+  if (tipsLayer !== undefined) placePointTipsBelowReadout(tipsLayer, layer)
+}
+
 // Spec: DC-3, CU-3, IN-7
 // Why: placed after it is in the layer, since only then does it have a size to turn back by.
 // Trap: the layer carries no data-role, so readScreenPartAt never answers it and a press reaches the chart.
 /** @purity non-pure */
-export function showPointTip(
+function drawPointTip(
   host: Document,
   layer: HTMLElement,
   tip: { readonly lines: readonly string[]; readonly at: Point } | undefined,

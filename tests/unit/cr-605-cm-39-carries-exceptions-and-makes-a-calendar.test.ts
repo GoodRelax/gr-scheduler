@@ -34,8 +34,8 @@ const FR_088_EXCEPTIONS = '`GRS` は、繰り返しの無い例外日（表 T-05
 // Spec: IMPS-728
 const FR_088_DAY_WORKING = '`GRS` は、例外日の行ごとに休みか稼働か（`AT-81`）を選べるようにすること —— 交換相手の `Exception` が休みと稼働の両方を持つ。'
 const FR_088_RECURRING_DELETE =
-  '`GRS` は、取り込んだ繰り返しの例外日を一覧に出すこと。`GRS` は、取り込んだ繰り返しの例外日を消せるようにすること。`GRS` は、取り込んだ繰り返しの例外日を直させないこと。'
-const FR_088_UNDO = '`GRS` は、暦の変更を取り消しの対象とすること（表 T-027 の `UN-13`）。'
+  '`GRS` は、インポートした繰り返しの例外日を一覧に出すこと。`GRS` は、インポートした繰り返しの例外日を消せるようにすること。`GRS` は、インポートした繰り返しの例外日を直させないこと。'
+const FR_088_UNDO = '`GRS` は、暦の変更を「元に戻す」の対象とすること（表 T-027 の `UN-13`）。'
 // Spec: FR-054, IMPS-762
 const FR_054_RESOLVE =
   '`Project.calendarUid` が指していないとき、および指す先が無いとき、`GRS` は、`isBaseCalendar` が真の `Calendar` のうち `ordinal` が最小のものを文書の暦とすること。`Project.calendarUid` が指していないか指す先が無く、`isBaseCalendar` が真の `Calendar` も無いとき、`GRS` は、表 T-209 の既定を文書の暦とすること。'
@@ -47,7 +47,7 @@ const AT_67_NEXT = '`GRS` が足す暦（合流の `MG-5` ほか）は、既に�
 // Spec: AT-20
 const AT_20_MAX = '発番済みの `uid` の最大値。'
 // Spec: WC-7
-const WC_7_NO_WRITE = '⭐ 下書きが文書と同じなら書かない —— 何も変えなかった書き込みは取り消しの段を残さない（`FR-031`）'
+const WC_7_NO_WRITE = '⭐ 下書きが文書と同じなら書かない —— 何も変えなかった書き込みは「元に戻す」の段を残さない（`FR-031`）'
 // Spec: S-106
 const S_106_CELL = '月・火・水・木・金'
 // Spec: S-107

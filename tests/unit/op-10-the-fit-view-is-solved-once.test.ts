@@ -33,9 +33,9 @@ const OP_10_MEASURED =
   '⚠️ 実測（出荷ビルドで `IC-12` / `IC-13` / `IC-15` / `IC-10` を押した）: 毎フレームやり直すと、人が書いた倍率が次のフレームで上書きされ、4 つとも絵を 1 度も動かさない。'
 const OP_10_ANOTHER_DOCUMENT = '別の文書を開いたとき、`GRS` は、この除外を解くこと'
 const OP_10_NOT_UNDO_REDO_MERGE =
-  '取り消し・やり直し・合流が行われたとき、`GRS` は、`BT-4` の除外を保つこと —— 表 T-230 の 履歴 の欄が「別の文書になったか」を既に答えており、`FR-065` の判定と同じ列を使う'
+  '「元に戻す」・やり直し・合流が行われたとき、`GRS` は、`BT-4` の除外を保つこと —— 表 T-230 の 履歴 の欄が「別の文書になったか」を既に答えており、`FR-065` の判定と同じ列を使う'
 const FR_080_SAME_AS_THE_SCREEN =
-  '表示の切り替え・表示の倍率（`FR-039` の `S-234`）・ズームの段階・LOD による増減の結果を、書き出しでも同じにすること。'
+  '表示の切り替え・表示の倍率（`FR-039` の `S-234`）・ズームの段階・詳細度による増減の結果を、エクスポートでも同じにすること。'
 const FR_091_CLOSES_THE_PANEL =
   '作った直後の名称を `Enter` で確定したとき、`GRS` は、同じ 1 回の押下でプロパティパネルを閉じること。'
 const FR_052_JUDGES_ON_THE_TASK_GROUP_AREA =
@@ -90,7 +90,7 @@ const WIDEN_THE_VERTICAL_AXIS = 'IC-15'
 
 const RECTANGLE = ((): string => {
   const found = specTable('T-109').rows.filter(
-    (one) => bare(one.by['構え'] ?? '') === 'AR-2' && bare(one.by['何の入口か'] ?? '') === 'SH-1',
+    (one) => bare(one.by['構えている図形'] ?? '') === 'AR-2' && bare(one.by['何の入口か'] ?? '') === 'SH-1',
   )
   if (found.length !== 1) throw new Error(`table T-109 arms SH-1 from ${found.length} entrances`)
   return (found[0] as unknown as Loose).id as string
@@ -377,7 +377,7 @@ describe('表 T-024a の OP-10 -- 本ファイルを動かす条文', () => {
     }
   })
 
-  it('FR-080 は、書き出す絵を画面と同じ倍率で描くと定めている', () => {
+  it('FR-080 は、エクスポートする絵を画面と同じ倍率で描くと定めている', () => {
     expect(REQUIREMENTS).toContain(FR_080_SAME_AS_THE_SCREEN)
   })
 
@@ -522,8 +522,8 @@ describe('OP-10 の答えを取り直す出来事', () => {
   })
 })
 
-describe('FR-080 -- 書き出す絵は、画面が立っている答えで描く', () => {
-  it('パネルが開いて Task Group Lanes が狭まっても、書き出す絵の倍率と表示位置は画面の答えのままである', () => {
+describe('FR-080 -- エクスポートする絵は、画面が立っている答えで描く', () => {
+  it('パネルが開いて Task Group Lanes が狭まっても、エクスポートする絵の倍率と表示位置は画面の答えのままである', () => {
     const pen = pump()
     const built = bench(documentWithNoViewPlace(), SCREEN, pen)
     const onTheScreen = built.picture()
@@ -538,7 +538,7 @@ describe('FR-080 -- 書き出す絵は、画面が立っている答えで描く
     expect(built.picture().pxPerDay).not.toBe(narrowAnswer.pxPerDay)
   })
 
-  it('書き出す絵は OP-10 の答えの 6 つの値を持つ -- 文書が持つ `null` ではない', () => {
+  it('エクスポートする絵は OP-10 の答えの 6 つの値を持つ -- 文書が持つ `null` ではない', () => {
     const built = bench(documentWithNoViewPlace())
     const exported = built.exportedViewPlace()
     expect(exported.leftEdgeDay).not.toBeNull()

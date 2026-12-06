@@ -669,16 +669,32 @@ function dummyAxisOf(inputs: GeometryInputs): { readonly pxPerDay: number; reado
 }
 
 // Spec: IMPS-446
+// Why: the last day the writer puts (edit-task.ts), not the half-open end: a one-day dummy ends on its own day (JDG-15).
+/** @purity pure */
+function dummyLastDayOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>, from: CalendarDay): CalendarDay {
+  return lastDayForLength(inputs.within, from, inputs.settings.actualInitialDuration)
+}
+
+// Spec: IMPS-446, DM-2
+// Why: the last day of every dummy dummiesOf reaches, made once before the first Task is drawn (RVF-46); the test is
+// dummiesOf's own, so no Task meets a walk it did not meet before.
 // Trap: keyed by textOfDay, since two equal CalendarDay records are not one Map key.
 /** @purity pure */
+export function dummyEndsByFromOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>): ReadonlyMap<string, CalendarDay> {
+  const ends = new Map<string, CalendarDay>()
+  if (!inputs.isActualVisible || isTimeOfDayVisibleOf(inputs.settings)) return ends
+  for (const placed of inputs.layout.placements) {
+    if (placed.actualX !== null || placed.actualPlacement === 'sideways') continue
+    const from = dayOf(inputs.taskByUid.get(placed.taskUid)?.start)
+    if (from !== null && !ends.has(textOfDay(from))) ends.set(textOfDay(from), dummyLastDayOf(inputs, from))
+  }
+  return ends
+}
+
+// Spec: IMPS-446
+/** @purity pure */
 function dummyEndOf(inputs: GeometryInputs, from: CalendarDay): CalendarDay {
-  const key = textOfDay(from)
-  const held = inputs.dummyEndByFrom.get(key)
-  if (held !== undefined) return held
-  // Why: the last day the writer puts (edit-task.ts), not the half-open end: a one-day dummy ends on its own day (JDG-15).
-  const made = lastDayForLength(inputs.within, from, inputs.settings.actualInitialDuration)
-  inputs.dummyEndByFrom.set(key, made)
-  return made
+  return inputs.dummyEndByFrom.get(textOfDay(from)) ?? dummyLastDayOf(inputs, from)
 }
 
 // Spec: DM-14, DM-2, DM-7, IMPS-435, IMPS-442, IMPS-444, IMPS-445, T-240, NG-2, IMPS-430, IMPS-1708, DM-9
@@ -750,7 +766,7 @@ function labelBoxOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement): 
   }
 }
 
-// Spec: OC-2, FR-090, XS-3, XS-4, XS-8, SH-5, F-024, IMPS-1714, IMPS-1715, IMPS-1718, IMPS-926, IMPS-927, IMPS-924
+// Spec: OC-2, FR-090, XS-3, XS-4, XS-8, SH-5, F-024, IMPS-1714, IMPS-1715, IMPS-1716, IMPS-1718, IMPS-926, IMPS-927, IMPS-924, S-227
 /** @purity pure */
 function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): ScreenRect | null {
   if (placed.outsideLabel === '') return null
@@ -760,11 +776,12 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
   const drawnStart = inputs.isActualVisible && placed.actualX !== null
     ? Math.min(placed.x, placed.actualX)
     : placed.x
+  // Why: a hidden plan diamond is not drawn, so it is not weighed (IMPS-1716 reads "drawn" as IMPS-1715 does).
   const anchor = assigneeAnchorOf(
     placed.shapeKind,
     drawnReferenceOf(inputs, placed),
     drawnStart,
-    settings,
+    inputs.isPlanVisible ? placed.x : null,
   )
   return {
     x: anchor - settings.assigneeLabelGap - width,

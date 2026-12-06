@@ -67,7 +67,7 @@ function rowsOf(tableId: string): readonly string[] {
 // reading the exchange formats file is generated on.
 function outwardFormatsOfT024(): readonly string[] {
   return specTable('T-024')
-    .rows.filter((row) => ROW_ID.test(row.id) && (row.by['方向'] ?? '').includes('書出'))
+    .rows.filter((row) => ROW_ID.test(row.id) && (row.by['方向'] ?? '').includes('エクスポート'))
     .map((row) => row.id)
 }
 

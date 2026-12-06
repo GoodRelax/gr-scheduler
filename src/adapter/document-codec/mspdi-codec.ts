@@ -55,9 +55,9 @@ import {
   type FadeColumn,
 } from './mspdi-fade-frames'
 import { taskGroupsFromTasks } from './mspdi-imported-task-groups'
-import { mspdiFault, readXml, writtenXml, type MspdiFault, type XmlElement } from './mspdi-xml'
+import { mspdiFault, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type XmlElement } from './mspdi-xml'
 
-export type { MspdiFault } from './mspdi-xml'
+export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
 
 export interface MspdiNotice {
   readonly at: string
@@ -71,7 +71,7 @@ export type MspdiDecoding =
       readonly notices: readonly MspdiNotice[]
       readonly duplicateLeaves: number
     }
-  | { readonly ok: false; readonly faults: readonly MspdiFault[] }
+  | { readonly ok: false; readonly reason: MspdiRefusalReason; readonly faults: readonly MspdiFault[] }
 
 export interface MspdiEncoding {
   readonly text: string
@@ -315,20 +315,17 @@ interface ImportRun {
   readonly notices: MspdiNotice[]
 }
 
-// Spec: FR-021, FR-023, IO-1
+// Spec: FR-021, FR-023, IO-1, IMPS-2022
 /** @purity pure */
 export function documentFromMspdi(text: string, current: Document): MspdiDecoding {
   const reading = readXml(withoutLeadingByteOrderMark(text))
-  if (!reading.ok) return { ok: false, faults: [reading.fault] }
+  if (!reading.ok) return { ok: false, reason: 'notConformingToSchema', faults: [reading.fault] }
   const root = reading.root
   if (root.name !== 'Project') {
-    return {
-      ok: false,
-      faults: [mspdiFault('', `the root element is <${root.name}>, not <Project> (mspdi_pj12.xsd)`)],
-    }
+    return { ok: false, reason: 'notConformingToSchema', faults: [mspdiFault('', `the root element is <${root.name}>, not <Project> (mspdi_pj12.xsd)`)] }
   }
   const stray = straySummaryFaults(root)
-  if (stray.length > 0) return { ok: false, faults: stray }
+  if (stray.length > 0) return { ok: false, reason: 'strayProjectSummary', faults: stray }
   const run: ImportRun = { notices: [] }
   const scheduleData = scheduleDataFromRoot(root, reading.rootNamespace, current.scheduleData, run)
   return {

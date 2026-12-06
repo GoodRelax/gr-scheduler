@@ -297,7 +297,7 @@ describe('表 T-230 RD-1 / RD-2 -- 刻印: 入ってきたまま', () => {
 })
 
 // Spec: RD-1, RD-2, WS-4, AG-10, FR-031
-describe('表 T-230 RD-1 / RD-2 -- 取り消しの 1 段: 積まない', () => {
+describe('表 T-230 RD-1 / RD-2 -- 「元に戻す」の 1 段: 積まない', () => {
   it('one edit and one undo -> a second Ctrl+Z with nothing earlier to reach -> the document does not move', () => {
     // Why: one edit and one undo spend the history; had the walk pushed a step, a second Ctrl+Z would hand the edited
     // document back, and WS-6 replaces one reference, so an unmoved document is the same value.
@@ -448,10 +448,10 @@ describe('the specification still says what these cases copy', () => {
     for (const row of ['RD-1', 'RD-2'] as const) {
       const cells = rowOf('T-230', row).by
       expect(cells['刻印'], `${row} 刻印`).toBe('入ってきたまま')
-      expect(cells['取り消しの 1 段'], `${row} 取り消しの 1 段`).toBe('積まない')
+      expect(cells['「元に戻す」の 1 段'], `${row} 「元に戻す」の 1 段`).toBe('積まない')
       expect(cells['履歴'], `${row} 履歴`).toBe('問う先が答えたものを据える')
     }
-    expect(rowOf('T-230', 'RD-1').by['呼び手']).toBe('取り消し（人の押下と `Agent API` の `undoEdit`）')
+    expect(rowOf('T-230', 'RD-1').by['呼び手']).toBe('「元に戻す」（人の押下と `Agent API` の `undoEdit`）')
     expect(rowOf('T-230', 'RD-2').by['呼び手']).toBe('やり直し（人の押下と `Agent API` の `redoEdit`）')
     expect(rowOf('T-230', 'RD-1').by['`WS-3` の位置に立つもの']).toContain('UndoEdit')
     expect(rowOf('T-230', 'RD-2').by['`WS-3` の位置に立つもの']).toContain('RedoEdit')
