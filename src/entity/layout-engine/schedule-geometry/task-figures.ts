@@ -750,7 +750,7 @@ function labelBoxOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement): 
   }
 }
 
-// Spec: OC-2, FR-090, XS-3, XS-4, XS-8, SH-5, F-024, IMPS-1714, IMPS-1715, IMPS-1718, IMPS-926, IMPS-927, IMPS-924
+// Spec: OC-2, FR-090, XS-3, XS-4, XS-8, SH-5, F-024, IMPS-1714, IMPS-1715, IMPS-1716, IMPS-1718, IMPS-926, IMPS-927, IMPS-924, S-227
 /** @purity pure */
 function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): ScreenRect | null {
   if (placed.outsideLabel === '') return null
@@ -760,11 +760,12 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
   const drawnStart = inputs.isActualVisible && placed.actualX !== null
     ? Math.min(placed.x, placed.actualX)
     : placed.x
+  // Why: a hidden plan diamond is not drawn, so it is not weighed (IMPS-1716 reads "drawn" as IMPS-1715 does).
   const anchor = assigneeAnchorOf(
     placed.shapeKind,
     drawnReferenceOf(inputs, placed),
     drawnStart,
-    settings,
+    inputs.isPlanVisible ? placed.x : null,
   )
   return {
     x: anchor - settings.assigneeLabelGap - width,
