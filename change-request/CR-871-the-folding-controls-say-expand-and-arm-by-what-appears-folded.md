@@ -32,7 +32,7 @@
 4. ⭐ 札（「1 階層展開」）も鍵（`showTopLevelOnlyIcon`）も替えないので、用語集の `renames[]` には書かない。
 5. ⭐ 新しい語の英語の名は `Appears Folded`、鍵は `appearsFolded` とした。仕様の中だけの語（`xUses` は `spec`）で、画面にも GRS JSON にも出ない。群は木の語（根・深さ・配下・祖先）と同じ `scheduleConcepts` に置いた。`checkedBasis` は、Integrator が rulings に行を書いて番号が付いてから足す。
 6. ⭐ `HF-12`（頭の配下を折り畳み）に、薄くするときの文を 1 つ足した。今までは `IMPS-1979`・`IMPS-1980` から読み取るしかなかった（BGQA17 の場面 4 で、持ち主はこの濃さを確かめた）。
-7. ⭐ 通知の理由の場面の文 `RS-29`・`RS-31`（表 T-233、`display` は `hide`）を新しい語に合わせた。`RS-28`・`RS-30` は「描かれている」を使っていないので替えない。画面に出る語（`display-words.json` の `RS-31`「すべてのタスクグループが、もう展開して描かれています」）は替えない —— 画面の語は 96 語の席の受け持ちで、`display` が `hide` なので画面に出ない。
+7. ⭐ 通知の理由の場面の文 `RS-29`・`RS-31`（表 T-233、`display` は `hide`）と、その言葉（`display-words.json`）を新しい語に合わせた。`RS-31` の言葉「すべてのタスクグループが、もう展開して描かれています」は、日程抽出の間に偽になる（描かれていないタスクグループが残る）。BOSS-Coordinator が直すと決めた（2026-12-06、PR 31 の席の指摘）。`RS-29` の言葉「描かれている子を 1 つも持っていません」も同じ語を使うので、同じ書き換えでそろえた。次の一歩の言葉は、どちらも偽にならないので替えない。`RS-28`・`RS-30` は「描かれている」を使っていないので替えない。
 8. ⭐ 試験のうち、変えた仕様の文をそのまま写していたものは、新しい文に写し直す（第 1 節の 6）。振る舞いを確かめる部分には触れない。
 
 ---
@@ -46,7 +46,7 @@
 | 3 | `FR-004` の RATIONALE の 2 文を「展開される」に | 表 T-015 の `HR-2` の理由の文、`HF-16` を名指す理由の文 | `docs/spec/spec-ch4-02.md` |
 | 4 | 用語集に「折りたたまれて見える」を足す | 鍵 `appearsFolded` | `docs/spec/_source/glossary.json` → `npm run glossary`（`studies/82-anms-ndd-apply-plan/glossary-review/` の 2 つも同じ生成器が書く）・`npm run gen:relations`（`source-relations.json` の数） |
 | 5 | 操作子の濃さの行を「折りたたまれて見える」で書く | 表 T-051 の `HF-2`・`HF-10`・`HF-12`・`HF-13`・`HF-16`、`IMPS-1979`・`IMPS-1980`・`IMPS-1981` と `IMPS-1979` の理由の文 | `docs/spec/spec-ch4-02.md` |
-| 6 | 理由の場面の文 | 表 T-233 の `RS-29`・`RS-31` | `docs/spec/_source/notice-reasons.json` → `npm run noticereasons`（`_assets/tbl-notice-reasons.md`） |
+| 6 | 理由の場面の文と言葉 | 表 T-233 の `RS-29`・`RS-31` | `docs/spec/_source/notice-reasons.json` → `npm run noticereasons`（`_assets/tbl-notice-reasons.md`）、`docs/spec/_source/display-words.json` → `npm run words`（`src/adapter/screen-renderer/display-words.json`） |
 | 7 | 変更履歴の 1 行 | — | `docs/development-records/changelog.md` |
 
 替えた文（語）:
@@ -73,6 +73,8 @@
 | `IMPS-1981` | 倍率で描かれていないタスクグループ（表 T-329 が描かないタスクグループ、スクロールで画面の外にあるだけのタスクグループは数えない） | 倍率で折りたたまれて見えるタスクグループ（表 T-329 の `TD-4` が描かないタスクグループ） |
 | `RS-29` の場面 | そのタスクグループは、描かれている子を 1 つも持たない | そのタスクグループの子は、みな折りたたまれて見える |
 | `RS-31` の場面 | 描かれていないタスクグループが 1 つも無い | 折りたたまれて見えるタスクグループが 1 つも無い |
+| `RS-29` の言葉 | このタスクグループは、描かれている子を 1 つも持っていません／This task group draws no child, so there is nothing to collapse. | このタスクグループの子は、みな折りたたまれて見えます／Every child of this task group already appears folded, so there is nothing to collapse. |
+| `RS-31` の言葉 | すべてのタスクグループが、もう展開して描かれています／Every task group is already expanded and drawn. | 折りたたまれて見えるタスクグループがありません／No task group appears folded, so there is nothing to expand. |
 
 ## 2. 影響（2026-12-06、木 `e2f6bbdf` で測った）
 
@@ -102,5 +104,6 @@ IMPS-1979〜1981  表の行として解決しない（induced.py は「仕様の
 GRS JSON         変わらない
 Agent API・MCP   変わらない
 試験             仕様の文をそのまま写した試験は、新しい文に写し直す。振る舞いの試験は替えない
+                 t-233 の照合の値（試験の式で計算）: RS-29 e1e9b843248cfb66 → 428d701d737be7f9、RS-31 fbf6b90b3bd24213 → 76755c2e5a076e2b
 数の予測         表 0・行 0・要求 0・図 0 の増減。用語集に語 1 つ、HF-12 に文 1 つ、IMPS-1979 に文 2 つ、IMPS-1979 の理由の文 2 つを足す
 ```
