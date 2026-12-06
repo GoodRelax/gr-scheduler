@@ -100,13 +100,14 @@ const ALPHA_TEXT = readText(ALPHA_SAMPLE)
 const NOTES_TEXT = readText(ALPHA_WITH_NOTES)
 const BETA_TEXT = expectedOf(JSON.parse(ALPHA_TEXT)).bytes.toString('utf8')
 const REFUSED_TEXT = (() => {
+  // Why: the alpha GRS refused a task that is its own parent too (IV-4), so JCS-1 still refuses it (DFC-4029).
   const doc = JSON.parse(ALPHA_TEXT)
-  doc.schedule.taskGroupMembers = []
+  doc.schedule.tasks[0].parentTaskUid = doc.schedule.tasks[0].uid
   return JSON.stringify(doc)
 })()
 const REFUSED_MESSAGE = (() => {
   const r = convertAlphaToBeta(JSON.parse(REFUSED_TEXT), BETA_VERSION)
-  return r.ok ? 'precondition: JCS-1 must refuse a task in no task group' : r.message
+  return r.ok ? 'precondition: JCS-1 must refuse a task that is its own parent' : r.message
 })()
 
 const batchOutput = (name: string, text: string): Buffer => {

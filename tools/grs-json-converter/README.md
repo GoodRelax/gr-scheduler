@@ -80,6 +80,8 @@ failed    old-files/other.json: <the reason>
 | `grs-json-convert.mjs` | The batch command |
 | `build_converter_page.py` | Writes the converter page (`docs/grs-json-converter/index.html`) and `grs-json-versions.json` |
 | `converter-page-template.html` | The source of the converter page (layout, look and behaviour) |
+| `differential/alpha-beta-differential.mts` | For maintainers: opens files with the alpha GRS code and the beta GRS code side by side and checks that every file the alpha GRS opens still opens in the beta GRS after conversion (needs a checkout of the alpha source; see the head of the file) |
+| `REVIEW-1.md`, `REVIEW-2.md` | Reviews of the conversion: the findings and how each was fixed |
 
 ## Report a problem
 

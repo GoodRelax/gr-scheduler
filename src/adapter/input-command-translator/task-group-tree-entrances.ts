@@ -4,7 +4,8 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import { keptInViewByShowMode } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { taskGroupDepthOf, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { isDroppedByShowMode, keptInViewByShowMode } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { DEFAULT_TASK_GROUP_NAME } from '../screen-renderer/screen-renderer'
 import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { taskGroupStandUpWrites, taskGroupTreeWrites } from '../../use-case/arrange-task-groups/arrange-task-groups'
@@ -73,18 +74,18 @@ export function commandFromRowExpanderOpenAll(context: InputContext): Translated
 // Spec: IC-78, HF-12, T-328, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderCloseAll(context: InputContext): TranslatedInput {
-  if (!isATopTaskGroupPlaced(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
+  if (!hasATaskGroupToCollapse(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
   return foldsOrNothing(treeWritesOf(context, { type: 'collapseBelowPressed', pressedTarget: ROOT_PRESSED }), 'noUnfoldedTaskGroupAtAll')
 }
 
-// Spec: IC-92, HF-16, T-328, IMPS-1990
+// Spec: IC-92, HF-16, T-328, IMPS-1990, IMPS-1979
 /** @purity pure */
 export function commandFromRowExpanderOpenLevelZero(context: InputContext): TranslatedInput {
-  const placed = placedRowIdsOf(context)
-  const hasAnUnplacedTopTaskGroup = (context.document.scheduleData.taskGroups ?? []).some(
-    (taskGroup) => parentIdOf(taskGroup) === null && !placed.has(taskGroup.id),
+  const collapsed = collapsedIdsOf(context)
+  const hasACollapsedTopTaskGroup = (context.document.scheduleData.taskGroups ?? []).some(
+    (taskGroup) => parentIdOf(taskGroup) === null && collapsed.has(taskGroup.id),
   )
-  if (!hasAnUnplacedTopTaskGroup) return nothingToDo(null)
+  if (!hasACollapsedTopTaskGroup) return nothingToDo(null)
   return foldsOrNothing(treeWritesOf(context, { type: 'expandOneLevelPressed', pressedTarget: ROOT_PRESSED }), null)
 }
 
@@ -102,7 +103,7 @@ export function commandFromRowEntry(
   if (entry === ENTRY.taskGroupDelete) return taskGroupDeleted(context, taskGroupId)
 
   if (entry === ENTRY.taskGroupExpanderCloseBelow) {
-    if (!hasAPlacedChild(context, taskGroupId)) {
+    if (!hasATaskGroupToCollapseBelow(context, taskGroupId)) {
       return nothingToDo('noUnfoldedTaskGroupBelow')
     }
     return foldsOrNothing(
@@ -177,48 +178,54 @@ function placedRowIdsOf(context: InputContext): ReadonlySet<string> {
   return new Set(context.layout.taskGroups.map((taskGroup) => taskGroup.taskGroupId))
 }
 
-// Spec: IMPS-1979, IMPS-1981
-// Trap: task-group-panel.ts arms IC-74, IC-58 and IC-90 by these three same tests; change both together.
+// Spec: IMPS-1979, T-329, TD-1, TD-2, TD-3, TD-4, TD-5, TD-6, TD-7, FR-018
+// Why: rows TD-1 to TD-7 decide it, never the schedule filter (TD-8) or the scroll; a placed task group is drawn.
 /** @purity pure */
-function isEveryTaskGroupOpenArmed(context: InputContext): boolean {
+function collapsedIdsOf(context: InputContext): ReadonlySet<string> {
   const placed = placedRowIdsOf(context)
-  return (context.document.scheduleData.taskGroups ?? []).some((taskGroup) => !placed.has(taskGroup.id))
-}
-
-// Spec: IC-58, HF-2, RS-28, T-329, IMPS-1979, IMPS-1981, IMPS-1980
-/** @purity pure */
-function isOpenAllBelowArmed(context: InputContext, taskGroupId: string): boolean {
-  const placed = placedRowIdsOf(context)
-  if (!placed.has(taskGroupId)) return false
-  const schedule = context.document.scheduleData
-  const parentOf = new Map((schedule.taskGroups ?? []).map((one) => [one.id, parentIdOf(one)] as const))
-  return (schedule.taskGroups ?? []).some(
-    (taskGroup) => !placed.has(taskGroup.id) && isTaskGroupUnder(parentOf, parentIdOf(taskGroup), taskGroupId),
+  const taskGroups = context.document.scheduleData.taskGroups ?? []
+  const byId = taskGroupsById(taskGroups)
+  const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
+  const unhidden = taskGroups.filter(/** @purity pure */ (taskGroup) => !isDroppedByShowMode(taskGroup, byId, pinned))
+  const unhiddenIds = new Set(unhidden.map((taskGroup) => taskGroup.id))
+  const keptByShown = keptInViewByShowMode(unhidden)
+  const depthLimit = zoomOnScreen(context).depth
+  /** @purity pure */
+  const isDrawnByTheTree = (taskGroup: TaskGroup): boolean =>
+    unhiddenIds.has(taskGroup.id) &&
+    (taskGroupDepthOf(byId, taskGroup) <= depthLimit || pinned.has(taskGroup.id) || keptByShown.has(taskGroup.id))
+  return new Set(
+    taskGroups.filter((taskGroup) => !placed.has(taskGroup.id) && !isDrawnByTheTree(taskGroup)).map((taskGroup) => taskGroup.id),
   )
 }
 
-// Spec: IC-90, HF-13, RS-30, T-329, HR-7
+// Spec: IC-74, HF-10, RS-31, IMPS-1979, IMPS-1981
+// Trap: task-group-panel.ts arms IC-74, IC-58 and IC-90 by these three same tests; change both together.
+/** @purity pure */
+function isEveryTaskGroupOpenArmed(context: InputContext): boolean {
+  return collapsedIdsOf(context).size > 0
+}
+
+// Spec: IC-58, HF-2, RS-28, IMPS-1979, IMPS-1981, IMPS-1980
+/** @purity pure */
+function isOpenAllBelowArmed(context: InputContext, taskGroupId: string): boolean {
+  const collapsed = collapsedIdsOf(context)
+  if (collapsed.has(taskGroupId)) return false
+  const schedule = context.document.scheduleData
+  const parentOf = new Map((schedule.taskGroups ?? []).map((one) => [one.id, parentIdOf(one)] as const))
+  return (schedule.taskGroups ?? []).some(
+    (taskGroup) => collapsed.has(taskGroup.id) && isTaskGroupUnder(parentOf, parentIdOf(taskGroup), taskGroupId),
+  )
+}
+
+// Spec: IC-90, HF-13, RS-30, IMPS-1979, HR-7
 /** @purity pure */
 function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolean {
-  const placedTaskGroups = context.layout.taskGroups
-  const placed = placedRowIdsOf(context)
-  if (!placed.has(taskGroupId)) return false
-  const settings = settingsOf(context.document)
-  const schedule = context.document.scheduleData
-  const depthLimit = zoomOnScreen(context).depth
-  const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
-  const byId = taskGroupsById(schedule.taskGroups ?? [])
-  const placedGroups = [...placed].flatMap((id) => byId.get(id) ?? [])
-  const keptByExpanded = keptInViewByShowMode(placedGroups)
-  const depthOf = new Map(placedTaskGroups.map((taskGroup) => [taskGroup.taskGroupId, taskGroup.depth] as const))
-  return (schedule.taskGroups ?? []).some(/** @purity pure */ (child) => {
-    if (parentIdOf(child) !== taskGroupId) return false
-    const depth = depthOf.get(child.id)
-    if (depth === undefined) return true
-    const isDrawnWithoutTemporary =
-      depth <= depthLimit || pinned.has(child.id) || keptByExpanded.has(child.id)
-    return !isDrawnWithoutTemporary
-  })
+  const collapsed = collapsedIdsOf(context)
+  if (collapsed.has(taskGroupId)) return false
+  return (context.document.scheduleData.taskGroups ?? []).some(
+    (child) => parentIdOf(child) === taskGroupId && collapsed.has(child.id),
+  )
 }
 
 // Spec: HF-14, HF-17, T-328, AT-153, HR-8
@@ -229,21 +236,25 @@ export function taskGroupStoodUp(context: InputContext, parentTaskGroupId: strin
   return changedAndCreated([taskGroupStandUpWrites(context.document, standUp)], { kind: 'taskGroup', taskGroupId: newTaskGroupId })
 }
 
-// Spec: IMPS-1979, IMPS-1981
 /** @purity pure */
-function hasAPlacedChild(context: InputContext, taskGroupId: string): boolean {
-  const placed = placedRowIdsOf(context)
-  if (!placed.has(taskGroupId)) return false
-  return (context.document.scheduleData.taskGroups ?? []).some(
-    (taskGroup) => parentIdOf(taskGroup) === taskGroupId && placed.has(taskGroup.id),
-  )
+function taskGroupsToCollapseOf(context: InputContext): readonly TaskGroup[] {
+  const collapsed = collapsedIdsOf(context)
+  const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
+  return (context.document.scheduleData.taskGroups ?? []).filter((one) => !collapsed.has(one.id) && !pinned.has(one.id))
 }
 
-// Spec: IMPS-1979, IMPS-1981
+// Spec: IC-77, HF-11, RS-29, IMPS-1979, IMPS-1980
 /** @purity pure */
-function isATopTaskGroupPlaced(context: InputContext): boolean {
-  const placed = placedRowIdsOf(context)
-  return (context.document.scheduleData.taskGroups ?? []).some((taskGroup) => parentIdOf(taskGroup) === null && placed.has(taskGroup.id))
+function hasATaskGroupToCollapseBelow(context: InputContext, taskGroupId: string): boolean {
+  if (collapsedIdsOf(context).has(taskGroupId)) return false
+  const parentOf = new Map((context.document.scheduleData.taskGroups ?? []).map((one) => [one.id, parentIdOf(one)] as const))
+  return taskGroupsToCollapseOf(context).some((taskGroup) => isTaskGroupUnder(parentOf, parentIdOf(taskGroup), taskGroupId))
+}
+
+// Spec: IC-78, HF-12, RS-32, IMPS-1979, IMPS-1980
+/** @purity pure */
+function hasATaskGroupToCollapse(context: InputContext): boolean {
+  return taskGroupsToCollapseOf(context).length > 0
 }
 
 /** @purity pure */

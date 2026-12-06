@@ -201,7 +201,7 @@ export type {
   DelayReportTextRow,
   DelayReportWords,
 } from './delay-diagnostics-report-table'
-export { customColorChosen, customSideOf, isStoredColor, isTaskGroupColor, THEME_COLOR } from './stored-color'
+export { completedCustomColor, customColorChosen, customSideOf, hslOf, isStoredColor, isTaskGroupColor, oppositeSideHexOf, THEME_COLOR, withCompletedCustomColors } from './stored-color'
 export type { CustomColor, PaletteColor } from './stored-color'
 export { bySiblingIndex, scheduleViolations, taskGroupRankById, wbsNestingOf } from './schedule-invariants'
 export type { InvariantKind, ScheduleViolation } from './schedule-invariants'

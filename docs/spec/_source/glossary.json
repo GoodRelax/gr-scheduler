@@ -3043,6 +3043,25 @@
    ]
   },
   {
+   "key": "collapsed",
+   "label": {
+    "en": "Collapsed",
+    "ja": "折りたたまれている"
+   },
+   "definition": {
+    "en": "Collapsed: the picture that a person's folds and retracts, the vertical zoom and the pins decide does not draw the task group (rows TD-1 to TD-7 of table T-329). The levels the vertical zoom leaves out are collapsed too; a row drawn because of a pin is not. A task group that the schedule filter does not draw (TD-8), or that is only scrolled off the screen, is not collapsed. The folding controls are faint by this term. Where only a person's own fold is meant, write \"collapsed by a person\".",
+    "ja": "折りたたまれている: 人の折りたたみと格納・縦の倍率・ピン止めの 3 つで決まる絵が、そのタスクグループを描かないこと（表 T-329 の TD-1 〜 TD-7）。縦の倍率で省いた段も含み、ピン止めで描いている行は含まない。日程抽出で描かないこと（TD-8）と、スクロールで画面の外にあるだけのことは含まない。折りたたみの操作子の濃さは、この語で決める。人が手でたたんだことだけを言うときは「人が折りたたんだ」と書く。"
+   },
+   "xGroup": "scheduleConcepts",
+   "xUses": [
+    "spec",
+    "screen"
+   ],
+   "xTags": [
+    "taskGroup"
+   ]
+  },
+  {
    "key": "multiBarGantt",
    "label": {
     "en": "Multi-bar Gantt",
@@ -20581,8 +20600,8 @@
     "ja": "1 階層展開"
    },
    "definition": {
-    "en": "Bring back only the shallowest task groups, leaving what is under them collapsed",
-    "ja": "最も浅い段のタスクグループだけを戻す。その配下は折りたたんだままにする"
+    "en": "Expand the top-level task groups, leaving what is under them collapsed",
+    "ja": "最上位のタスクグループを展開する。その配下は折りたたんだままにする"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-92",
@@ -32375,13 +32394,14 @@
     "ja": "converterUrl"
    },
    "definition": {
-    "en": "Where to get the HTML page that converts an old document.",
-    "ja": "古い文書を変換する HTML のページを入手する所。"
+    "en": "The URL of the page that converts an alpha document to the beta shape.",
+    "ja": "α の文書を β の形に変換するページの URL。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4573"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [

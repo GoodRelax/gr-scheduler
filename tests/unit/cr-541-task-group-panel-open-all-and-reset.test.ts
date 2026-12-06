@@ -12,7 +12,7 @@ const Q02 = '`Expand Below Button` を押したとき、`GRS` は、タスクグ
 const Q03 = '`GRS` は、`Expand Below Button` を、押しても何も変わらないときだけ `FR-029` に従って薄く描くこと。'
 const Q04 = '`GRS` は、並びのいちばん右のボタンの外形と、タスクグループパネルの右端とのあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-313` とすること。'
 const Q05 = '`HF-10` のボタンを押したとき、`GRS` は、タスクグループが取る値を 表 T-328 の `expandBelowPressed` の行（根を押したもの、`IMPS-1990`）に従わせること。'
-const Q06 = '`GRS` は、描かれていないタスクグループ（`FR-018` の 表 T-329）が 1 つも無いときだけ、`HF-10` のボタンを `FR-029` に従って薄く描くこと。'
+const Q06 = '`GRS` は、折りたたまれているタスクグループ（`IMPS-1979`）が 1 つも無いときだけ、`HF-10` のボタンを `FR-029` に従って薄く描くこと。'
 // Spec: IMPS-778
 const FR_018_ONLY_T_328 = '`GRS` は、`showMode` の値を書き換える入口と先の値を、`_assets/tbl-state-machines.md` の 表 T-328 に従わせること —— 段 0 は表示の値を持たない。`GRS` は、表 T-328 に無い操作で `showMode` の値を書き換えないこと。'
 
