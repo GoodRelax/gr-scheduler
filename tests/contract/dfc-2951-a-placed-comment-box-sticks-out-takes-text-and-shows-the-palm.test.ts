@@ -294,14 +294,14 @@ describe(`FR-106: ${FR_106_PALM}`, () => {
     expect(lastShape(built, tipOf(built.loop))).toBe(MOVE)
   })
 
-  // Spec: IMPS-2022, IMPS-1632, S-208
+  // Spec: IMPS-2023, IMPS-1632, S-208
   it('pressed on the body, the palm stays within S-208 and turns into the closed hand (PK-19) past it, until the release', () => {
     const { built, box } = hovered()
     const at = { x: box.body.x + box.body.width / 2, y: box.body.y + box.body.height / 2 }
     expect(lastShape(built, at), 'premise: the body rests in the palm').toBe(PALM)
     built.send(pointer('down', at.x, at.y))
     expect(lastShape(built, { x: at.x + S_208, y: at.y }), 'S-208 is not yet passed').toBe(PALM)
-    expect(lastShape(built, { x: at.x + S_208 + 1, y: at.y }), 'IMPS-2022').toBe(CLOSED_HAND)
+    expect(lastShape(built, { x: at.x + S_208 + 1, y: at.y }), 'IMPS-2023').toBe(CLOSED_HAND)
     expect(lastShape(built, at), 'back near the press point the hand stays closed').toBe(CLOSED_HAND)
   })
 })

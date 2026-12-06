@@ -361,7 +361,7 @@ function pointerInkOf(hit: Grabbed): PointerInk {
 
 export type PointerShapeHands = Pick<FrameLoopHands, 'readPressed' | 'readSession'>
 
-// Spec: IMPS-2022, PK-8, PK-19
+// Spec: IMPS-2023, PK-8, PK-19
 // Why: both are environment shapes, one spelling per row, so a held palm is told by its shape alone.
 const PALM_POINTER = pointerImageOf('PK-8')
 const CLOSED_HAND_POINTER = pointerImageOf('PK-19')
@@ -373,7 +373,7 @@ export function pressedPointerShapeOf(hands: PointerShapeHands) {
     readonly shape: PointerShape | null
   } | null = null
 
-  // Spec: IMPS-1628, IMPS-2022, IMPS-1258, IMPS-1270
+  // Spec: IMPS-1628, IMPS-2023, IMPS-1258, IMPS-1270
   // Why: keyed on the press's own point and read off what it grabbed, so every rebuild keeps the shape;
   // a palm press turns into the closed hand once dragged past S-208 and keeps it until the release.
   /** @purity non-pure */

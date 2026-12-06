@@ -632,7 +632,7 @@ describe('FR-106: while pressed, the pointer keeps the shape it had when pressed
     expect(built.latest(), FR_106_KEEPS).toBe(atPress)
   })
 
-  // Spec: IMPS-1270, IMPS-2022
+  // Spec: IMPS-1270, IMPS-2023
   it('a press on the bar body does not take the resting shape of the empty canvas it is dragged over', () => {
     const built = stage()
     const body = barBody(built.loop)
@@ -644,12 +644,12 @@ describe('FR-106: while pressed, the pointer keeps the shape it had when pressed
     built.send(pointer('down', body))
     built.send(pointer('move', away))
     expect(built.latest(), 'IMPS-1258: the shape is not chosen again by what is under the pointer').not.toBe(restingAway)
-    expect(built.latest(), IMPS_2022_CLOSED_HAND).toBe(CLOSED_HAND)
+    expect(built.latest(), IMPS_2023_CLOSED_HAND).toBe(CLOSED_HAND)
   })
 })
 
-// Spec: IMPS-2022
-const IMPS_2022_CLOSED_HAND =
+// Spec: IMPS-2023
+const IMPS_2023_CLOSED_HAND =
   '表 T-269 の `PK-8` の掴み代を押し、押した点から `_assets/tbl-settings.md` の 表 T-206 の `S-208` を超えて動かしたとき、`GRS` は、離すまで、ポインターの形を 表 T-269 の `PK-19` にすること。'
 
 // Spec: PK-8, PK-19
@@ -665,11 +665,11 @@ const CLOSED_HAND = environmentShapeOf('PK-19')
 // Spec: S-208
 const PAST_S_208 = allowanceOf('S-208')
 
-// Spec: IMPS-2022, IMPS-1657, PK-8, PK-19, S-208, SCN-98
-describe('FR-106 IMPS-2022: a palm grab dragged past S-208 shows the closed hand until the release', () => {
-  it('the manuscript still holds the IMPS-2022 sentence quoted here', () => {
+// Spec: IMPS-2023, IMPS-1657, PK-8, PK-19, S-208, SCN-98
+describe('FR-106 IMPS-2023: a palm grab dragged past S-208 shows the closed hand until the release', () => {
+  it('the manuscript still holds the IMPS-2023 sentence quoted here', () => {
     const requirements = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
-    expect(requirements).toContain(IMPS_2022_CLOSED_HAND)
+    expect(requirements).toContain(IMPS_2023_CLOSED_HAND)
   })
 
   it('the bar body rests in the palm (GA-9, PK-8), not in the closed hand', () => {
@@ -698,7 +698,7 @@ describe('FR-106 IMPS-2022: a palm grab dragged past S-208 shows the closed hand
     shapeAt(built, body)
     built.send(pointer('down', body))
     built.send(pointer('move', { x: body.x + PAST_S_208 + 1, y: body.y }))
-    expect(built.latest(), IMPS_2022_CLOSED_HAND).toBe(CLOSED_HAND)
+    expect(built.latest(), IMPS_2023_CLOSED_HAND).toBe(CLOSED_HAND)
     expect(built.latest(), 'one closed hand for both drags').toBe(panning)
   })
 
