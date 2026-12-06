@@ -37,6 +37,8 @@
 7. 決定 7 —— 問 6 で `IN-5` は表の中に「（欠番 …）」の行として残した（`MK-17` と同じ形）。新しい制限は `LM-2` の枝の `LM-2c` にした（`LM-2a`・`LM-2b` と同じ並び）。
 8. 決定 8 —— 問 7 の説明は、ふだんと同じ中身（表 T-348）・同じ待ち（`S-439`）・同じ消え方とし、置き場だけを `DC-3` の 3 行のすぐ下にした。⭐ 持ち主が BGQA21 の 2 回目の問 3 = a で決めた（もう覆す決めではない）。
 9. 決定 9 —— `SCN-76` の `@manual` の印は残した。外すと手の試験の記録（統合役の台帳）が動くので、統合役が決める。
+10. 決定 10 —— Reviewer の指摘（2026-12-06、PR #27・#34）を受けて足した 4 文: `EZ-6` の置き場が窓に収まらないときは `IN-7` の後段と同じに返す（S1）。`PTD-2` に、本モード中の説明の当たりは家族の矢印（`IMPS-1406`）の持ち主にならない（S2）。`WM-1` の「選ばせる」は画面の透かしの表示・非表示（`WM-2`）で選ぶことであり、画像だけを別に選ぶ入口は持たない（S3）。`RW-6` の Markdown は、診断しなかったときに基準日の行を書かない（M2）。
+11. 決定 11 —— `RS-96` の英文と和文の途中の pj15 の名の頭を、小文字の "the" にした（Reviewer の M1 の 1、BOSS-Coordinator の決め 2026-12-06）。XSD の注釈は文頭なので "The" と書くが、文の途中では小文字にする。「読み込んだファイル」は持ち主の選んだ語のまま残した（M1 の 2）。
 
 ---
 
@@ -79,7 +81,7 @@ GRS JSON  変わらない（JDG-3807 の凍結に触れない —— 問 4 は�
 | 所 | 決まった語 | 置き場 |
 |---|---|---|
 | `RS-96` の文 | 読み込んだファイルは MSPDI のスキーマに準拠していないので、開けません ／ The file that was read does not conform to the MSPDI schema, so it cannot be opened. | `display-words.json` の `reasons`（本 CR で入れた） |
-| `RS-96` の次の手 | 作った道具で MSPDI（XML）として保存し直してから開いてください。GRS が読むスキーマ: Microsoft Office Project 2007 XML Data Interchange Schema（mspdi_pj12.xsd）、The Microsoft Project 2013 XML Data Interchange Schema（mspdi_pj15.xsd） ／ Save it again as MSPDI (XML) from the tool that made it, then open it. Schemas GRS reads: Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd) and The Microsoft Project 2013 XML Data Interchange Schema (mspdi_pj15.xsd). | 同上 |
+| `RS-96` の次の手 | 作った道具で MSPDI（XML）として保存し直してから開いてください。GRS が読むスキーマ: Microsoft Office Project 2007 XML Data Interchange Schema（mspdi_pj12.xsd）、the Microsoft Project 2013 XML Data Interchange Schema（mspdi_pj15.xsd） ／ Save it again as MSPDI (XML) from the tool that made it, then open it. Schemas GRS reads: Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd) and the Microsoft Project 2013 XML Data Interchange Schema (mspdi_pj15.xsd). | 同上 |
 | まとめの `notDiagnosed` | 基準日が無いので診断しなかった ／ Not diagnosed: there is no status date. | `display-words.json` の `delayReportSummary`（⚠️ 本 CR では足さない —— 第 6 節） |
 
 正式名称の出典: pj12 は Microsoft Learn の「Project XML Data Interchange Schema Reference」（MicrosoftDocs/office-developer-msproject-xml-docs の `project-xml-data-interchange-schema-reference.md`）の 1 文「the Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd)」。pj15 は公式 URL が無く（付録 A.1）、Project 2013 SDK の中の `mspdi_pj15.xsd` が正である —— その冒頭の注釈の 1 行目が「The Microsoft Project 2013 XML Data Interchange Schema」（改訂日 2012-07-18）であることを、統合役が手元の複製で読んだ（2026-12-06）。
