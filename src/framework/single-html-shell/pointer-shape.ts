@@ -6,7 +6,7 @@
 import type { itemAtPointer } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { PointerPress } from '../../adapter/input-command-translator/input-command-translator'
+import { hasDraggedPastThreshold, type PointerPress } from '../../adapter/input-command-translator/input-command-translator'
 import type { ScreenPart } from '../../adapter/screen-renderer/screen-renderer'
 import type { FrameLoopHands, FrameValues } from './frame-loop'
 import type { WindowGrab } from './tool-windows-hold'
@@ -55,6 +55,7 @@ export type PointerRow =
   | 'PK-16'
   | 'PK-17'
   | 'PK-18'
+  | 'PK-19'
 
 export type PointerFacing = 'start' | 'end'
 
@@ -269,6 +270,7 @@ const NATIVE_POINTER_BY_ROW: Readonly<Record<Exclude<PointerRow, 'PK-1' | 'PK-3'
   'PK-15': 'nesw-resize',
   'PK-16': 'copy',
   'PK-18': 'not-allowed',
+  'PK-19': 'grabbing',
 }
 
 // Spec: T-269, IMPS-1629, IMPS-1643
@@ -359,6 +361,11 @@ function pointerInkOf(hit: Grabbed): PointerInk {
 
 export type PointerShapeHands = Pick<FrameLoopHands, 'readPressed' | 'readSession'>
 
+// Spec: IMPS-2022, PK-8, PK-19
+// Why: both are environment shapes, one spelling per row, so a held palm is told by its shape alone.
+const PALM_POINTER = pointerImageOf('PK-8')
+const CLOSED_HAND_POINTER = pointerImageOf('PK-19')
+
 /** @purity non-pure */
 export function pressedPointerShapeOf(hands: PointerShapeHands) {
   let pointerShapeOfPress: {
@@ -366,8 +373,9 @@ export function pressedPointerShapeOf(hands: PointerShapeHands) {
     readonly shape: PointerShape | null
   } | null = null
 
-  // Spec: IMPS-1628, IMPS-1258, IMPS-1270
-  // Why: keyed on the press's own point and read off what it grabbed, so every rebuild keeps the shape.
+  // Spec: IMPS-1628, IMPS-2022, IMPS-1258, IMPS-1270
+  // Why: keyed on the press's own point and read off what it grabbed, so every rebuild keeps the shape;
+  // a palm press turns into the closed hand once dragged past S-208 and keeps it until the release.
   /** @purity non-pure */
   function pointerShapeAt(
     frame: FrameValues,
@@ -385,6 +393,9 @@ export function pressedPointerShapeOf(hands: PointerShapeHands) {
       const { at } = pressed
       pointerShapeOfPress = { at, shape: pointerShapeUnder(hands, frame, at, pressed.on, pressed.hit) }
     }
+    if (pointerShapeOfPress.shape === PALM_POINTER && hasDraggedPastThreshold(pressed, { x, y })) {
+      pointerShapeOfPress = { at: pointerShapeOfPress.at, shape: CLOSED_HAND_POINTER }
+    }
     return pointerShapeOfPress.shape
   }
 
@@ -393,7 +404,7 @@ export function pressedPointerShapeOf(hands: PointerShapeHands) {
 
 export type PressedPointerShape = ReturnType<typeof pressedPointerShapeOf>
 
-// Spec: IN-2, AR-4, IMPS-1426
+// Spec: IN-2, AR-4, IMPS-1426, PK-19
 /** @purity semi-pure-mutable */
 function pointerShapeUnder(
   hands: PointerShapeHands,
@@ -404,7 +415,7 @@ function pointerShapeUnder(
 ): PointerShape | null {
   const pressed = hands.readPressed()
   const session = hands.readSession()
-  if (pressed !== null && pressed.pressRow === 'PTD-1') return 'grabbing'
+  if (pressed !== null && pressed.pressRow === 'PTD-1') return CLOSED_HAND_POINTER
   if (pressed !== null && pressed.pressRow === 'PTD-7') return pointerImageOf('PK-16')
   if (on !== null) return null
   if (regionAtPointer(frame.regions, point.x, point.y) !== 'taskGroupArea') return null

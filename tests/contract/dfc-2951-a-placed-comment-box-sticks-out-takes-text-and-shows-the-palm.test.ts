@@ -63,6 +63,22 @@ const MOVE = ((): string => {
   return found[1] as string
 })()
 
+// Spec: T-269, PK-19
+const CLOSED_HAND = ((): string => {
+  const cell = specTable('T-269').rows.find((one) => one.id === 'PK-19')?.by['形'] ?? ''
+  const found = /`([a-z-]+)`/.exec(cell)
+  if (found === null) throw new Error('table T-269 PK-19 names no environment shape')
+  return found[1] as string
+})()
+
+// Spec: T-206, S-208
+const S_208 = ((): number => {
+  const row = specTable('T-206').rows.find((one) => one.id === 'S-208')
+  const found = /([0-9]+)px/.exec((row?.cells ?? []).join(' ').replace(/`/g, ''))
+  if (found === null) throw new Error('table T-206 row S-208 holds no px')
+  return Number(found[1])
+})()
+
 const BODY_FIELD = 'PR-21'
 // Why: task group of Task 3 in the cr-777 document; 27 April is right of every task, so the press snaps to nothing (AR-5).
 const FREE_GROUP = groupOf(3)
@@ -276,5 +292,16 @@ describe(`FR-106: ${FR_106_PALM}`, () => {
   it(`control (${FR_106_MOVE}): the tip shows the move shape, not the palm`, () => {
     const { built } = hovered()
     expect(lastShape(built, tipOf(built.loop))).toBe(MOVE)
+  })
+
+  // Spec: IMPS-2022, IMPS-1632, S-208
+  it('pressed on the body, the palm stays within S-208 and turns into the closed hand (PK-19) past it, until the release', () => {
+    const { built, box } = hovered()
+    const at = { x: box.body.x + box.body.width / 2, y: box.body.y + box.body.height / 2 }
+    expect(lastShape(built, at), 'premise: the body rests in the palm').toBe(PALM)
+    built.send(pointer('down', at.x, at.y))
+    expect(lastShape(built, { x: at.x + S_208, y: at.y }), 'S-208 is not yet passed').toBe(PALM)
+    expect(lastShape(built, { x: at.x + S_208 + 1, y: at.y }), 'IMPS-2022').toBe(CLOSED_HAND)
+    expect(lastShape(built, at), 'back near the press point the hand stays closed').toBe(CLOSED_HAND)
   })
 })
