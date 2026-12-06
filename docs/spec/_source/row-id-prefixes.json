@@ -2114,8 +2114,8 @@
    "prefix": "VM",
    "standsFor": "Verification Method",
    "meaning": {
-    "en": "A requirement verified by inspection, analysis or demonstration instead of a test",
-    "ja": "テストでなく検査・解析・実演で確かめる要求の行"
+    "en": "A requirement or an implementation specification verified by inspection, analysis or demonstration instead of a test",
+    "ja": "テストでなく検査・解析・実演で確かめる要求と実装仕様の行"
    },
    "section": "T-742",
    "xOwner": "spec"
