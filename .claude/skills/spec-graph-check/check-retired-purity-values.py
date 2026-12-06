@@ -53,6 +53,9 @@ TREES = [
      u'terms under studies/76 (BGQA question 11 = a)'),
     ('docs/development-records/history/',
      u'the wave histories, as they were written'),
+    ('docs/development-records/owner-qa/',
+     u"the owner's Q&A sheets (GQA), questions and answers as they were "
+     u'written (owner 2026-12-06: moved here from temp/gqa and studies/)'),
 ]
 
 # ---- Files under an excluded tree that are scanned all the same -------------
