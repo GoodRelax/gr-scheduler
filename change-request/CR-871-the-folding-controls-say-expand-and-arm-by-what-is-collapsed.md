@@ -1,7 +1,7 @@
 # CR-871 —— 折りたたみの操作子の語を「展開する」にそろえ、濃さを「折りたたまれているか」で決める
 
 > 状態: ⭐ **当てた** —— 2026-12-06、席 Designer（BOSS-Coordinator の子、枝 `claude/project-thread-mrhdv6`）。
-> 当てる裁定: BGQA17 の問 3-2 の答え「a ただし、「最上位のタスクグループを展開する」かな。展開するで統一したはず。」と、問 5-3 の答え「a」、BGQA33 の問 1 の答え「a かつ、このタスクグループの配下は、もう折りたたまれています の英訳は The descendants of this task group are already collapsed. だな。」（持ち主 2026-12-06）。rulings の行は Integrator が書く（報告に文を添えた）。
+> 当てる裁定: BGQA17 の問 3-2 の答え「a ただし、「最上位のタスクグループを展開する」かな。展開するで統一したはず。」と、問 5-3 の答え「a」、BGQA33 の問 1 の答え「a かつ、このタスクグループの配下は、もう折りたたまれています の英訳は The descendants of this task group are already collapsed. だな。」と問 2 の答え「a  祖先、子孫で統一しよう」（持ち主 2026-12-06）。問 2 のうち本 CR で当てたのは「祖先」だけで、「子孫」の扱いは BGQA33 の 3 巡目で問う。rulings の行は Integrator が書く（報告に文を添えた）。
 > 基にする裁定: `JDG-3688`（頭の ∨・∨∨・∧∧ の説明の文。頭の ∨ は「最上位のタスクグループを展開する。」）、BGQA17 の問 4-2 の答え「a」（押しても何も変わらない Root の操作子は薄くする）。
 > 新しい ID: 無い。新しい語が 1 つ —— 用語集の `collapsed`（折りたたまれている／Collapsed）。BGQA17 の問 5-3 で「折りたたまれている」として置き、BGQA33 の問 1 で持ち主が「折りたたまれている」に替えた。英語は画面のほかの語（Collapse Below・collapsed）に合わせて collapse の形にした（BOSS-Coordinator の決め、2026-12-06、Reviewer の指摘 1）。
 > 後に残す仕事: 濃さを決めるコードの 2 か所（`task-group-panel.ts` と `task-group-tree-entrances.ts`）を本 CR に合わせる。BOSS-Coordinator が別の仕事として出す。それまでは、日程抽出の間だけ、コードが仕様と食い違う（第 2 節の「画面」）。
@@ -36,6 +36,7 @@
 8. ⭐ `IMPS-1981` は、新しい定義では `IMPS-1979` の例外でなくなった（「折りたたまれている」が `TD-4` を含む）。行は消さず（ID を再び使わせない）、本則のとおりであると書き直し、`IMPS-1979` の「（`IMPS-1981` の例外を除く）」2 か所を消した（Reviewer の指摘 5）。
 9. ⭐ `HF-16` の 1 文目の「最も浅い段を 1 階層だけ展開するボタン」を「最上位のタスクグループを展開するボタン」にした。用語集の定義と名簿の言い方（問 3-2）とそろえた（Reviewer の指摘 6）。
 10. ⭐ 試験のうち、変えた仕様の文をそのまま写していたものは、新しい文に写し直す（第 1 節の 6）。振る舞いを確かめる部分には触れない。
+11. ⭐ `HF-14` の行と理由の文の「先祖」3 か所を「祖先」にした（BGQA33 の問 2 の答え a、BOSS-Coordinator が本 CR の範囲で当てると決めた、2026-12-06）。用語集の `ancestor`（祖先）と同じ語にした。ほかの木の語（「子孫」と「配下」）は 3 巡目の答えを待って別の CR で当てる。
 
 ---
 
@@ -49,7 +50,8 @@
 | 4 | 用語集に「折りたたまれている」を足す | 鍵 `collapsed` | `docs/spec/_source/glossary.json` → `npm run glossary`（`studies/82-anms-ndd-apply-plan/glossary-review/` の 2 つも同じ生成器が書く）・`npm run gen:relations`（`source-relations.json` の数） |
 | 5 | 操作子の濃さの行を「折りたたまれている」で書く | 表 T-051 の `HF-2`・`HF-10`・`HF-12`・`HF-13`・`HF-16`、`IMPS-1979`・`IMPS-1980`・`IMPS-1981` と `IMPS-1979` の理由の文 | `docs/spec/spec-ch4-02.md` |
 | 6 | 理由の場面の文と言葉 | 表 T-233 の `RS-29`・`RS-31` | `docs/spec/_source/notice-reasons.json` → `npm run noticereasons`（`_assets/tbl-notice-reasons.md`）、`docs/spec/_source/display-words.json` → `npm run words`（`src/adapter/screen-renderer/display-words.json`） |
-| 7 | 変更履歴の 1 行 | — | `docs/development-records/changelog.md` |
+| 7 | 「先祖」を「祖先」に | 表 T-051 の `HF-14` の行と、`HF-14` を名指す理由の文 | `docs/spec/spec-ch4-02.md` |
+| 8 | 変更履歴の 1 行 | — | `docs/development-records/changelog.md` |
 
 替えた文（語）:
 
@@ -78,6 +80,7 @@
 | `RS-31` の場面 | 描かれていないタスクグループが 1 つも無い | 折りたたまれているタスクグループが 1 つも無い |
 | `RS-29` の言葉 | このタスクグループは、描かれている子を 1 つも持っていません／This task group draws no child, so there is nothing to collapse. | このタスクグループの配下は、もう折りたたまれています／The descendants of this task group are already collapsed. |
 | `RS-31` の言葉 | すべてのタスクグループが、もう展開して描かれています／Every task group is already expanded and drawn. | 折りたたまれているタスクグループがありません／No task group is collapsed, so there is nothing to expand. |
+| `HF-14`（行 1 か所、理由の文 2 か所） | 押した親と先祖を／先祖はどれも／先祖を描き続けるのは | 押した親と祖先を／祖先はどれも／祖先を描き続けるのは |
 
 ## 2. 影響（2026-12-06、木 `e2f6bbdf` で測った）
 
