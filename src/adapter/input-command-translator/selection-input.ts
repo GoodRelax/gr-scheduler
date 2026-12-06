@@ -231,7 +231,7 @@ export function selectionFromInput(
   if (press === null) return held
   if (!isPressedOnTaskGroupArea(context, press)) return held
 
-  const isAdding = press.at.modifiers.shift || isParentPickingCtrlClick(press, input, context)
+  const isAdding = press.at.modifiers.isShiftPressed || isParentPickingCtrlClick(press, input, context)
 
   switch (pickRowOf(press, input, context)) {
     case 'PTD-3':

@@ -209,7 +209,7 @@ function taskGroupTitleOf(
     isPinned,
     isSelected: chosenTaskGroupIds.has(group.id),
     foldedTaskGroupCount: index.foldedTaskGroupCountByTaskGroupId.get(group.id) ?? 0,
-    hasPersonsHideBelow: index.taskGroupIdsHoldingAPersonsHide.has(group.id),
+    hasPersonHiddenTaskGroupBelow: index.taskGroupIdsHoldingAPersonsHide.has(group.id),
     isHeld,
   }
 }

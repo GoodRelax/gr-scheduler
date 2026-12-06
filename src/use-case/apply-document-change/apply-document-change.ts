@@ -45,7 +45,7 @@ export interface DocumentHolder {
 
 export interface ChangeAudience {
   /** @purity non-pure */
-  deliver(document: Document, hasUpdatedSchedule: boolean): void
+  deliver(document: Document, isScheduleDataUpdated: boolean): void
 }
 
 export type ApplyOutcome =
@@ -53,7 +53,7 @@ export type ApplyOutcome =
   | {
       readonly ok: true
       readonly document: Document
-      readonly hasUpdatedSchedule: boolean
+      readonly isScheduleDataUpdated: boolean
       readonly report: EditReport
     }
 
@@ -62,7 +62,7 @@ export type ReplaceOutcome =
   | {
       readonly ok: true
       readonly document: Document
-      readonly hasUpdatedSchedule: boolean
+      readonly isScheduleDataUpdated: boolean
     }
 
 // Why: the delivery window is the caller's session state (changeDeliveryStateMachine.delivering),
@@ -70,12 +70,12 @@ export type ReplaceOutcome =
 /** @purity non-pure */
 function replaceThenTell(
   next: HeldDocument,
-  hasUpdatedSchedule: boolean,
+  isScheduleDataUpdated: boolean,
   holder: DocumentHolder,
   audience: ChangeAudience,
 ): void {
   holder.replace(next)
-  audience.deliver(next.document, hasUpdatedSchedule)
+  audience.deliver(next.document, isScheduleDataUpdated)
 }
 
 // Spec: CP-8, T-067
@@ -96,14 +96,14 @@ export function applyDocumentChange(
 
   replaceThenTell(
     { document: plan.document, history: plan.history },
-    plan.hasUpdatedSchedule,
+    plan.isScheduleDataUpdated,
     holder,
     audience,
   )
   return {
     ok: true,
     document: plan.document,
-    hasUpdatedSchedule: plan.hasUpdatedSchedule,
+    isScheduleDataUpdated: plan.isScheduleDataUpdated,
     report: plan.report,
   }
 }
@@ -122,6 +122,6 @@ export function replaceDocument(
   })
   if (!plan.ok) return plan
 
-  replaceThenTell(plan.next, plan.hasUpdatedSchedule, holder, audience)
-  return { ok: true, document: plan.next.document, hasUpdatedSchedule: plan.hasUpdatedSchedule }
+  replaceThenTell(plan.next, plan.isScheduleDataUpdated, holder, audience)
+  return { ok: true, document: plan.next.document, isScheduleDataUpdated: plan.isScheduleDataUpdated }
 }

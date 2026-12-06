@@ -154,7 +154,7 @@ const contextFor = (document: Document, part: Partial<InputContext> = {}): Input
   }
 }
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const keyOf = (key: string, modifiers: InputModifiers = NO_MODS): KeyInput => ({
   kind: 'key',

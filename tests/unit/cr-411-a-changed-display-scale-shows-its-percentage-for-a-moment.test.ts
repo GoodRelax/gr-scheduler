@@ -102,14 +102,14 @@ interface Bench {
 }
 
 const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({
-  ctrl: false,
-  shift: false,
-  alt: false,
-  meta: false,
+  isCtrlPressed: false,
+  isShiftPressed: false,
+  isAltPressed: false,
+  isMetaPressed: false,
   ...part,
 })
 const key = (sign: string, part: Partial<InputModifiers> = {}): KeyInput => ({ kind: 'key', key: sign, modifiers: MODS(part) })
-const CTRL_SHIFT = { ctrl: true, shift: true }
+const CTRL_SHIFT = { isCtrlPressed: true, isShiftPressed: true }
 const SK_22 = key('+', CTRL_SHIFT)
 const SK_23 = key('-', CTRL_SHIFT)
 // Why: JDG-301 took Ctrl + Shift + 0 out of table T-036, so it is no longer assigned.

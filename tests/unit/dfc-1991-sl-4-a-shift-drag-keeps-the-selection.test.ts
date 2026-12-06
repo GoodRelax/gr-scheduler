@@ -106,28 +106,28 @@ describe('T-270 / SL-4 / SL-7a -- Shift with a press on a selected task', () => 
   it('T-270 / SL-4: a Shift press on the body of a selected task, dragged well past S-208, leaves both selected', () => {
     const scene = both()
     const from = bodyOf(scene, A)
-    const done = gesture(scene, from, farFrom(from), { shift: true })
+    const done = gesture(scene, from, farFrom(from), { isShiftPressed: true })
     expect(uidsOf(done.selection)).toEqual([A, B].sort((a, b) => a - b))
   })
 
   it('SL-4: a Shift press and release on the body of a selected task, unmoved, removes it and keeps the other', () => {
     const scene = both()
     const at = bodyOf(scene, A)
-    const done = gesture(scene, at, at, { shift: true })
+    const done = gesture(scene, at, at, { isShiftPressed: true })
     expect(uidsOf(done.selection)).toEqual([B])
   })
 
   it('SL-4: a Shift click on the body of an unselected task adds it to the selection', () => {
     const scene = sceneOf(null, pick(task(B)))
     const at = bodyOf(scene, A)
-    const done = gesture(scene, at, at, { shift: true })
+    const done = gesture(scene, at, at, { isShiftPressed: true })
     expect(uidsOf(done.selection)).toEqual([A, B].sort((a, b) => a - b))
   })
 
   it('T-270 / SL-7a: a Shift press on an end of a selected task, dragged past S-208, narrows the selection to that task', () => {
     const scene = both()
     const from = endOf(scene, A)
-    const done = gesture(scene, from, farFrom(from), { shift: true })
+    const done = gesture(scene, from, farFrom(from), { isShiftPressed: true })
     expect(uidsOf(done.selection)).toEqual([A])
   })
 })

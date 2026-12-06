@@ -227,10 +227,10 @@ const heldWithOneSettingsStep = (): HeldDocument => ({
 })
 
 const CALM: WriteMoment = {
-  gestureInFlight: false,
-  editingInPlace: false,
-  questionAsked: false,
-  deliveringNotices: false,
+  isGestureInFlight: false,
+  isEditingInPlace: false,
+  isQuestionAsked: false,
+  isDeliveringNotices: false,
 }
 
 const answersOf = (part: Partial<MergeChoices> = {}): MergeChoices => ({
@@ -274,7 +274,7 @@ const acceptedImport = (outcome: ImportOutcome): Document => {
 
 interface Delivery {
   readonly document: Document
-  readonly hasUpdatedSchedule: boolean
+  readonly isScheduleDataUpdated: boolean
   readonly visibleToASubscriber: Document
 }
 
@@ -307,9 +307,9 @@ function bench(start: HeldDocument, onDeliver?: (self: Bench) => void): Bench {
   }
 
   const audience: ChangeAudience = {
-    deliver: (document, hasUpdatedSchedule) => {
+    deliver: (document, isScheduleDataUpdated) => {
       order.push('WS-7')
-      delivered.push({ document, hasUpdatedSchedule, visibleToASubscriber: held.document })
+      delivered.push({ document, isScheduleDataUpdated, visibleToASubscriber: held.document })
       if (onDeliver !== undefined) onDeliver(one)
     },
   }
@@ -335,11 +335,11 @@ function bench(start: HeldDocument, onDeliver?: (self: Bench) => void): Bench {
   return one
 }
 
-const accepted = (outcome: ReplaceOutcome): { document: Document; hasUpdatedSchedule: boolean } => {
+const accepted = (outcome: ReplaceOutcome): { document: Document; isScheduleDataUpdated: boolean } => {
   if (!outcome.ok) {
     throw new Error(`the replacement was refused: ${JSON.stringify(outcome.refusal)}`)
   }
-  return { document: outcome.document, hasUpdatedSchedule: outcome.hasUpdatedSchedule }
+  return { document: outcome.document, isScheduleDataUpdated: outcome.isScheduleDataUpdated }
 }
 
 interface RowDrive {
@@ -563,9 +563,9 @@ describe('WS-1 -- 照合するのは申告された刻印と現在の文書で�
 // Spec: WS-2, AG-9
 describe('WS-2 -- 書ける時機かを見る、三つの moment', () => {
   const MOMENTS: readonly (readonly [keyof WriteMoment, string])[] = [
-    ['gestureInFlight', 'dragInProgress'],
-    ['editingInPlace', 'inPlaceEditInProgress'],
-    ['deliveringNotices', 'noticeDeliveryInProgress'],
+    ['isGestureInFlight', 'dragInProgress'],
+    ['isEditingInPlace', 'inPlaceEditInProgress'],
+    ['isDeliveringNotices', 'noticeDeliveryInProgress'],
   ]
 
   for (const [moment, reason] of MOMENTS) {
@@ -882,7 +882,7 @@ describe('WS-6 then WS-7 -- 差し替えの後に通知を配る', () => {
 
   it('GIVEN a refused write WHEN it is turned away THEN neither WS-6 nor WS-7 runs', () => {
     const one = bench(heldWithOneStep())
-    one.run(driveOf('RD-6').call, { moment: { ...CALM, gestureInFlight: true } })
+    one.run(driveOf('RD-6').call, { moment: { ...CALM, isGestureInFlight: true } })
     expect(one.order).toEqual([])
   })
 })
@@ -894,8 +894,8 @@ describe('スケジュールデータの群が動いたか -- 出て行く文書
     )
     const one = bench(heldWithOneStep())
     const outcome = accepted(one.run({ row: 'RD-6', document: OUT_OF_A_FILE }))
-    expect(outcome.hasUpdatedSchedule).toBe(true)
-    expect(one.delivered[0]?.hasUpdatedSchedule).toBe(true)
+    expect(outcome.isScheduleDataUpdated).toBe(true)
+    expect(one.delivered[0]?.isScheduleDataUpdated).toBe(true)
   })
 
   it('GIVEN two equal `scheduleUpdatedAt` WHEN the replacement lands THEN WS-7 is told it did not move, however different the rest is', () => {
@@ -907,8 +907,8 @@ describe('スケジュールデータの群が動いたか -- 出て行く文書
     expect(SAME_SCHEDULE_STAMP.documentStamp).not.toEqual(CURRENT.documentStamp)
     const one = bench(heldWithOneStep())
     const outcome = accepted(one.run({ row: 'RD-6', document: SAME_SCHEDULE_STAMP }))
-    expect(outcome.hasUpdatedSchedule).toBe(false)
-    expect(one.delivered[0]?.hasUpdatedSchedule).toBe(false)
+    expect(outcome.isScheduleDataUpdated).toBe(false)
+    expect(one.delivered[0]?.isScheduleDataUpdated).toBe(false)
   })
 
   it('GIVEN an undo restoring an EARLIER 刻 WHEN it lands THEN it still counts as moved -- an equality, never an order', () => {
@@ -918,8 +918,8 @@ describe('スケジュールデータの群が動いたか -- 出て行く文書
 
     const one = bench(drive.start)
     const outcome = accepted(one.run(drive.call))
-    expect(outcome.hasUpdatedSchedule).toBe(true)
-    expect(one.delivered[0]?.hasUpdatedSchedule).toBe(true)
+    expect(outcome.isScheduleDataUpdated).toBe(true)
+    expect(one.delivered[0]?.isScheduleDataUpdated).toBe(true)
   })
 
   it('GIVEN every drive WHEN their two 刻 are compared THEN half differ and half match, so the row-by-row case can answer either way', () => {
@@ -958,8 +958,8 @@ describe('スケジュールデータの群が動いたか -- 出て行く文書
         const moved = drive.outgoingScheduleUpdatedAt !== drive.incomingScheduleUpdatedAt
         const one = bench(drive.start)
         const outcome = accepted(one.run(drive.call))
-        expect(outcome.hasUpdatedSchedule, where).toBe(moved)
-        expect(one.delivered[0]?.hasUpdatedSchedule, where).toBe(moved)
+        expect(outcome.isScheduleDataUpdated, where).toBe(moved)
+        expect(one.delivered[0]?.isScheduleDataUpdated, where).toBe(moved)
       }
     }
   })
@@ -972,8 +972,8 @@ describe('スケジュールデータの群が動いたか -- 出て行く文書
       const moved = drive.outgoingScheduleUpdatedAt !== drive.incomingScheduleUpdatedAt
       const one = bench(drive.start)
       const outcome = accepted(one.run(drive.call, { expectedStamp: null }))
-      expect(outcome.hasUpdatedSchedule, instants).toBe(moved)
-      expect(one.delivered[0]?.hasUpdatedSchedule, instants).toBe(moved)
+      expect(outcome.isScheduleDataUpdated, instants).toBe(moved)
+      expect(one.delivered[0]?.isScheduleDataUpdated, instants).toBe(moved)
     }
   })
 })

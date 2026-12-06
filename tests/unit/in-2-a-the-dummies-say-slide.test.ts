@@ -216,7 +216,7 @@ afterEach(() => {
   else GLOBAL.requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const move = (at: Point): PointerInput => ({
   kind: 'pointer',

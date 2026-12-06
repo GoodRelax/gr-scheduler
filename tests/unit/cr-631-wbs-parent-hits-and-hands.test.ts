@@ -150,14 +150,14 @@ describe('PTL-10 / PTL-12 / FR-135 -- the arrow as a thing to press', () => {
 
   it('PTL-10 / SL-4: Shift adds a second arrow to the picked one', () => {
     const scene = sceneOf({ ...DRAWN, selectedLinkChildUids: [F] }, pick(link(F)))
-    const done = gesture(scene, midOfArrow(scene, P), midOfArrow(scene, P), { shift: true })
+    const done = gesture(scene, midOfArrow(scene, P), midOfArrow(scene, P), { isShiftPressed: true })
     expect(kindsOf(done.selection)).toEqual([`parentTaskLink ${F}`, `parentTaskLink ${P}`].sort())
   })
 
   it('SL-4: an unmoved Ctrl click on a solid arrow adds it as Shift does, and does not pan', () => {
     const scene = sceneOf({ ...DRAWN, selectedLinkChildUids: [F] }, pick(link(F)))
     const at = midOfArrow(scene, P)
-    const done = gesture(scene, at, at, { ctrl: true })
+    const done = gesture(scene, at, at, { isCtrlPressed: true })
     expect(isParentPickingCtrlClick(done.press, at, scene.context)).toBe(true)
     expect(kindsOf(done.selection)).toEqual([`parentTaskLink ${F}`, `parentTaskLink ${P}`].sort())
     expect(writeGroupsOf(done.out), 'no PTD-1 pan writes').toEqual([])
@@ -281,7 +281,7 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
   it('PTL-3 / SL-4: armed, an unmoved Ctrl click on a bar adds it as Shift does', () => {
     const scene = sceneOf(DRAWN, pick(task(F)), true)
     const at = centerOf(barOf(scene, C))
-    const done = gesture(scene, at, at, { ctrl: true })
+    const done = gesture(scene, at, at, { isCtrlPressed: true })
     expect(isParentPickingCtrlClick(done.press, at, scene.context)).toBe(true)
     expect(kindsOf(done.selection)).toEqual([`task ${C}`, `task ${F}`].sort())
   })

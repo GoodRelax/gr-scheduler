@@ -435,28 +435,28 @@ export const NO_FILE_SAVED: FileSavedReading = { fileSavedAt: null, fileSavedByt
 /** @purity non-pure */
 function fileSavedReadingOf(hands: Pick<DocumentFileFlowHands, 'files'>) {
   let fileSaved: FileSavedReading = NO_FILE_SAVED
-  let hasSavedOpenedFile = false
+  let isOpenedFileSaved = false
   return {
     /** @purity semi-pure-mutable */
     readFileSaved: (): FileSavedReading => fileSaved,
     /** @purity semi-pure-mutable */
-    hasSavedOpenedFile: (): boolean => hasSavedOpenedFile,
+    isOpenedFileSaved: (): boolean => isOpenedFileSaved,
     /** @purity non-pure */
     noteFileSaved(byteLength: number, savedAt: string): void {
       fileSaved = { fileSavedAt: savedAt, fileSavedByteLength: byteLength }
-      hasSavedOpenedFile = true
+      isOpenedFileSaved = true
     },
     /** @purity non-pure */
     noteFileOpened(savedAt: string | null, byteLength: number): void {
       fileSaved = savedAt === null ? NO_FILE_SAVED : { fileSavedAt: savedAt, fileSavedByteLength: byteLength }
-      hasSavedOpenedFile = false
+      isOpenedFileSaved = false
     },
     // Spec: FR-095, HS-5, IMPS-1056
     /** @purity non-pure */
     forgetOpenedFile(): void {
       hands.files?.forgetOpenedFile()
       fileSaved = NO_FILE_SAVED
-      hasSavedOpenedFile = false
+      isOpenedFileSaved = false
     },
   }
 }
@@ -1054,10 +1054,10 @@ export async function takeInHandedDocument(
 // Why: a file opened as MSPDI or as a single .html is not written over with GRS JSON; its first save
 // asks for a file. OP-12 opens a file only when its extension names its format, so the extension tells.
 /** @purity pure */
-function isOverwritableOpenedFile(openedFile: OpenedFileState, hasSavedOpenedFile: boolean): boolean {
+function isOverwritableOpenedFile(openedFile: OpenedFileState, isOpenedFileSaved: boolean): boolean {
   if (openedFile.kind === 'none') return false
   // Trap: judging a file this run saved by its extension asks again on every save whose name lacks it.
-  return hasSavedOpenedFile || openedFile.fileName.endsWith(extensionOfForm(SAVE_FORM))
+  return isOpenedFileSaved || openedFile.fileName.endsWith(extensionOfForm(SAVE_FORM))
 }
 
 // Spec: SX-1, HS-4, T-340
@@ -1083,7 +1083,7 @@ function byteLengthOfText(text: string): number {
 /** @purity non-pure */
 async function saveHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'hasSavedOpenedFile'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'isOpenedFileSaved'>,
   store: FileStore,
   saved: Document,
 ): Promise<void> {
@@ -1093,7 +1093,7 @@ async function saveHeldDocumentToFile(
 
   const openedFile = await store.readOpenedFileState()
   const saving: DocumentFileSaving =
-    !isOverwritableOpenedFile(openedFile, flow.hasSavedOpenedFile())
+    !isOverwritableOpenedFile(openedFile, flow.isOpenedFileSaved())
       ? await saveDocumentFile(store, chosenFileSave(flow, { text }, project, SAVE_FORM))
       : await saveDocumentFile(store, {
           destination: 'openedFile',
@@ -1131,7 +1131,7 @@ async function backupHeldDocumentToFile(
 /** @purity non-pure */
 function documentFileWriting(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'hasSavedOpenedFile' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'isOpenedFileSaved' | 'readFileSaved'>,
   store: FileStore,
   asked: Document,
   writeForm: FileFlowWriteForm,

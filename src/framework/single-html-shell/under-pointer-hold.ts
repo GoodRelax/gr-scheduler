@@ -163,9 +163,9 @@ export function underPointerHoldOf() {
     // Trap: judged on the point; hosts report moves that never leave the pixel, which would hold the rest open.
     /** @purity non-pure */
     pointTo(at: PointerPoint): boolean {
-      const hasMoved = pointerAt === null || pointerAt.x !== at.x || pointerAt.y !== at.y
+      const isMoved = pointerAt === null || pointerAt.x !== at.x || pointerAt.y !== at.y
       pointerAt = { x: at.x, y: at.y }
-      return hasMoved
+      return isMoved
     },
     /** @purity non-pure */
     holdPart(part: ScreenPart | null, input: PointerInput, isHeld: boolean): void {

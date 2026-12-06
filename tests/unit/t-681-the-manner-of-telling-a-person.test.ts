@@ -70,7 +70,7 @@ describe('T-681 -- a reason or a question with no row', () => {
       ({ part: 'Task Group Panel', entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as ScreenPart
     ask(panel('IC-82', 'g1'))
     ask(panel('IC-106', null))
-    built.send(keyOf('A', { ctrl: true }))
+    built.send(keyOf('A', { isCtrlPressed: true }))
     built.send(keyOf('Delete'))
     asked.push(String(built.last().confirmation?.question))
     const rows = new Set(NOTICES.questions.map((one) => one.id))

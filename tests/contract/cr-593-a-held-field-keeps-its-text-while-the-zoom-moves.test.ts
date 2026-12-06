@@ -106,7 +106,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ ctrl: false, shift: false, alt: false, meta: false, ...part })
+const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false, ...part })
 
 const pointerAt = (phase: 'down' | 'up', x: number, y: number, clickCount = 1): PointerInput => ({
   kind: 'pointer',
@@ -130,7 +130,7 @@ function keyOfRow(id: string): KeyInput {
   return {
     kind: 'key',
     key: spans[spans.length - 1]!,
-    modifiers: { ctrl: held.has('Ctrl'), shift: held.has('Shift'), alt: held.has('Alt'), meta: false },
+    modifiers: { isCtrlPressed: held.has('Ctrl'), isShiftPressed: held.has('Shift'), isAltPressed: held.has('Alt'), isMetaPressed: false },
   }
 }
 
@@ -304,7 +304,7 @@ describe(`T-067 WS-2 "${WS_2_EXEMPT}" -- through the shell, a half-typed field`,
   it.each(HALF_TYPED)(`%s: Alt + wheel (MK-4) moves zoomY; "${MH_4_KEEP_INPUT}"`, (row, text) => {
     const { built, input, label } = heldOn(row, text)
     const zoomBefore = zoomYOf(built.loop)
-    built.wheel({ alt: true }, IN)
+    built.wheel({ isAltPressed: true }, IN)
     expect(zoomYOf(built.loop), WS_2_EXEMPT).not.toBe(zoomBefore)
     expectTheFieldKept(built, row, input, text, label)
   })
@@ -312,12 +312,12 @@ describe(`T-067 WS-2 "${WS_2_EXEMPT}" -- through the shell, a half-typed field`,
   it.each(HALF_TYPED)('%s: Ctrl + Shift + wheel (MK-5) moves the scroll position; the field keeps its text and focus', (row, text) => {
     const calm = bench(sceneOf())
     const calmBefore = scrollOf(calm.loop)
-    calm.wheel({ ctrl: true, shift: true }, 1)
+    calm.wheel({ isCtrlPressed: true, isShiftPressed: true }, 1)
     expect(scrollOf(calm.loop), 'premise: MK-5 moves the scroll position with no field held').not.toBe(calmBefore)
 
     const { built, input, label } = heldOn(row, text)
     const before = scrollOf(built.loop)
-    built.wheel({ ctrl: true, shift: true }, 1)
+    built.wheel({ isCtrlPressed: true, isShiftPressed: true }, 1)
     expect(scrollOf(built.loop), WS_2_EXEMPT).not.toBe(before)
     expectTheFieldKept(built, row, input, text, label)
   })

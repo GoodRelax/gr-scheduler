@@ -206,7 +206,7 @@ type PropertyItem = {
   readonly row: string
   readonly appliesTo: AppliesTo
   readonly shownFor: string | null
-  readonly oneInput: boolean
+  readonly hasOneInput: boolean
 } & (
   | { readonly heldBy: 'task'; readonly columns: readonly string[] }
   | { readonly heldBy: 'taskVisual'; readonly columns: readonly string[] }
@@ -280,7 +280,7 @@ const PROPERTY_ITEMS: readonly PropertyItem[] = propertyItems.items.map(/** @pur
     row: item.specTableRowId,
     appliesTo,
     shownFor: item.shownFor,
-    oneInput: item.oneInput,
+    hasOneInput: item.oneInput,
     heldBy: heldByOf(item.specTableRowId, appliesTo),
     columns: item.columns,
   } as PropertyItem
@@ -788,8 +788,8 @@ function assigneeControls(
 
 // Why: a oneInput row draws one input, for its first column; the commit writes the others (field-commit.ts).
 /** @purity pure */
-function drawnColumnsOf<Column>(item: { readonly oneInput: boolean; readonly columns: readonly Column[] }): readonly Column[] {
-  return item.oneInput ? item.columns.slice(0, 1) : item.columns
+function drawnColumnsOf<Column>(item: { readonly hasOneInput: boolean; readonly columns: readonly Column[] }): readonly Column[] {
+  return item.hasOneInput ? item.columns.slice(0, 1) : item.columns
 }
 
 /** @purity pure */

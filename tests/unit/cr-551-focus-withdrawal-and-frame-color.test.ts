@@ -73,7 +73,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const partOn = (part: string, entry: string | null, taskGroupId: string | null = null): ScreenPart =>
   ({ part, entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as unknown as ScreenPart
 
@@ -283,7 +283,7 @@ describe('IN-5a -- a withdrawn focus request lets its keys go', () => {
     const first = titleBox(built, 'g1')
     built.click(first.x + first.width / 2, first.y + first.height / 2, taskGroupPart('g1'))
     const second = titleBox(built, 'g2')
-    built.click(second.x + second.width / 2, second.y + second.height / 2, taskGroupPart('g2'), { shift: true })
+    built.click(second.x + second.width / 2, second.y + second.height / 2, taskGroupPart('g2'), { isShiftPressed: true })
     const before = paletteShown(built)
     built.key(PALETTE_KEY)
     expect(paletteShown(built)).toBe(!before)
@@ -295,7 +295,7 @@ describe('IN-5a -- a withdrawn focus request lets its keys go', () => {
     const first = titleBox(built, 'g1')
     built.click(first.x + first.width / 2, first.y + first.height / 2, taskGroupPart('g1'))
     const second = titleBox(built, 'g2')
-    built.doubleClick(second.x + second.width / 2, second.y + second.height / 2, taskGroupPart('g2'), { shift: true })
+    built.doubleClick(second.x + second.width / 2, second.y + second.height / 2, taskGroupPart('g2'), { isShiftPressed: true })
     const fields = built.view().propertiesPanel?.fields.map((one) => one.row) ?? []
     expect(fields, 'premise: with two task groups chosen the task-group-name field is not drawn').not.toContain('AT-53')
     const before = paletteShown(built)

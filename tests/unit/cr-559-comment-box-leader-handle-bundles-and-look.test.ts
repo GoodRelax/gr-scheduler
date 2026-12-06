@@ -341,7 +341,7 @@ function stageOf(document: Document): Stage {
 
 const stage = (fixture: Fixture = {}): Stage => stageOf(fixtureDocument(fixture))
 
-const NO_MODIFIERS = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, at: Point): PointerInput => ({
   kind: 'pointer',
@@ -353,7 +353,7 @@ const pointer = (phase: PointerPhase, at: Point): PointerInput => ({
   clickCount: 1,
 })
 
-const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
+const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, isCtrlPressed: true } })
 
 const valuesOf = (loop: FrameLoop) => {
   const values = loop.current()

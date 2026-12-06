@@ -50,7 +50,7 @@ const pickTask = (built: ShellBench, uid: number, shift = false): void => {
   if (points.length === 0) throw new Error(`Task ${uid} drew no plan bar to press`)
   const xs = points.map((one) => one.x)
   const ys = points.map((one) => one.y)
-  built.click((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, { shift })
+  built.click((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, { isShiftPressed: shift })
 }
 
 const pressTaskGroupDelete = (built: ShellBench, taskGroupId: string): void => {

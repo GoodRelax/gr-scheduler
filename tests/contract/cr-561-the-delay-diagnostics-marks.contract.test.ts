@@ -145,7 +145,7 @@ const STAGE: Stage = (() => {
   return { schedule, settings, regions, layout, geometry }
 })()
 
-type Diagnostics = { readonly shown: boolean; readonly symbolByUid: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> }
+type Diagnostics = { readonly isShown: boolean; readonly symbolByUid: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> }
 
 // Why: taskGeometryOf is the one exported reader of GeometryInputs, the seam that carries delayDiagnostics.
 function inputsOf(diagnostics: Diagnostics | undefined): GeometryInputs {
@@ -180,7 +180,7 @@ const todayOf = (uid: number): TaskGeometry => {
 
 const MAP = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>()
 const shownWith = (uid: number, symbol: 'DG-1' | 'DG-2' | 'DG-3'): Diagnostics => ({
-  shown: true,
+  isShown: true,
   symbolByUid: new Map([...MAP, [uid, symbol]]),
 })
 
@@ -478,7 +478,7 @@ describe('FR-133 / T-315 -- the mark takes the DG state while the diagnostics ar
   }
 
   it(`DG-1 .. DG-3: ${FR_133_HIGHEST.slice(0, 40)}... -- geometryFromLayout carries the input to every Task`, () => {
-    const shown: Diagnostics = { shown: true, symbolByUid: new Map([[LATE, 'DG-1'], [GOING, 'DG-2'], [LATER, 'DG-3']]) }
+    const shown: Diagnostics = { isShown: true, symbolByUid: new Map([[LATE, 'DG-1'], [GOING, 'DG-2'], [LATER, 'DG-3']]) }
     const whole = geometryFromLayout(STAGE.schedule, STAGE.settings, STAGE.layout, STAGE.regions, emptySelection(), null, shown)
     const symbolOf = (uid: number) => whole.tasks.find((one) => one.taskUid === uid)?.marker?.symbol
     expect([symbolOf(LATE), symbolOf(GOING), symbolOf(LATER), symbolOf(LATE_TOO)]).toEqual(['DG-1', 'DG-2', 'DG-3', 'PM-4'])
@@ -487,7 +487,7 @@ describe('FR-133 / T-315 -- the mark takes the DG state while the diagnostics ar
   // Spec: IMPS-624
   it(`${T_315_ONLY_SHOWN} -- shown false keeps the mark of today (control)`, () => {
     for (const uid of [LATE, GOING, LATER]) {
-      const hidden: Diagnostics = { shown: false, symbolByUid: shownWith(uid, 'DG-2').symbolByUid }
+      const hidden: Diagnostics = { isShown: false, symbolByUid: shownWith(uid, 'DG-2').symbolByUid }
       expect(taskFigureOf(uid, hidden).marker, `task ${uid}`).toEqual(todayOf(uid).marker)
     }
   })
@@ -498,12 +498,12 @@ describe('FR-133 / T-315 -- the mark takes the DG state while the diagnostics ar
 
   // Spec: IMPS-604
   it(`${FR_133_OTHERS} -- shown, but the Task is not in the map (control)`, () => {
-    const others: Diagnostics = { shown: true, symbolByUid: new Map([[LATE_TOO, 'DG-1']]) }
+    const others: Diagnostics = { isShown: true, symbolByUid: new Map([[LATE_TOO, 'DG-1']]) }
     for (const uid of [LATE, GOING, LATER]) expect(taskFigureOf(uid, others).marker, `task ${uid}`).toEqual(todayOf(uid).marker)
   })
 
   it(`DG-4: ${T_315_DG_4} -- a late Task outside the map stays PM-4 while shown`, () => {
-    const shown: Diagnostics = { shown: true, symbolByUid: new Map([[LATE, 'DG-2'], [GOING, 'DG-3']]) }
+    const shown: Diagnostics = { isShown: true, symbolByUid: new Map([[LATE, 'DG-2'], [GOING, 'DG-3']]) }
     expect(taskFigureOf(LATE_TOO, shown).marker?.symbol).toBe('PM-4')
     expect(taskFigureOf(LATE_TOO, shown).marker).toEqual(todayOf(LATE_TOO).marker)
   })
@@ -528,7 +528,7 @@ describe('FR-013 / T-315 -- the ground and the ink of each DG mark, both themes'
 
     // Spec: IMPS-623
     it(`DG-4 (${theme}): ${T_315_DG_4.slice(0, 30)}... -- PM-4 keeps S-326 while shown, and no DG ground (control)`, () => {
-      const shown: Diagnostics = { shown: true, symbolByUid: new Map([[LATE, 'DG-2']]) }
+      const shown: Diagnostics = { isShown: true, symbolByUid: new Map([[LATE, 'DG-2']]) }
       const read = readingOf(LATE_TOO, shown, theme, groundIdOf('DG-4'), inkIdOf('DG-4'))
       expect(groundIdOf('DG-4'), 'premise: T-315 names S-326 for DG-4').toBe('S-326')
       expect(read.grounds.length, read.mark).toBeGreaterThanOrEqual(1)
@@ -539,7 +539,7 @@ describe('FR-013 / T-315 -- the ground and the ink of each DG mark, both themes'
     })
 
     it(`${T_315_ONLY_SHOWN} (${theme}) -- shown false draws the ground of today, no DG ground (control)`, () => {
-      const hidden: Diagnostics = { shown: false, symbolByUid: new Map([[LATE, 'DG-1']]) }
+      const hidden: Diagnostics = { isShown: false, symbolByUid: new Map([[LATE, 'DG-1']]) }
       const read = readingOf(LATE, hidden, theme, 'S-326', 'S-327')
       expect(read.grounds.length, read.mark).toBeGreaterThanOrEqual(1)
       for (const row of ['DG-1', 'DG-2', 'DG-3'] as const) {

@@ -271,7 +271,7 @@ function wiringFor(state: State, pageFitWrites?: (() => readonly DocumentCommand
       },
     },
     audience: {
-      deliver: (document, hasUpdatedSchedule) => notifyChangeWatchers(CHANGE_WATCHERS, { document, hasUpdatedSchedule }),
+      deliver: (document, isScheduleDataUpdated) => notifyChangeWatchers(CHANGE_WATCHERS, { document, isScheduleDataUpdated }),
     },
     rasterizer: undefined,
     takeInDocument: undefined,

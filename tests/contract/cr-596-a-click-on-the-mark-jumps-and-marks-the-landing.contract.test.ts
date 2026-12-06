@@ -557,7 +557,7 @@ const firstRiseOf = (drawn: readonly Pt[]): 'up' | 'down' | 'none' => {
   return 'none'
 }
 
-const MODS: InputModifiers ={ ctrl: false, shift: false, alt: false, meta: false }
+const MODS: InputModifiers ={ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointerAt = (phase: PointerInput['phase'], at: Pt, clickCount = 1, button: PointerInput['button'] = 'left'): PointerInput =>
   ({ kind: 'pointer', phase, button, x: at.x, y: at.y, modifiers: MODS, clickCount }) as unknown as PointerInput
@@ -1502,7 +1502,7 @@ const keyOf = (id: string): KeyInput => {
   const last = parts[parts.length - 1]
   if (last === undefined) throw new Error(`table T-036 row ${id} states no assignment`)
   const named = (name: string): boolean => parts.slice(0, -1).includes(name)
-  return { kind: 'key', key: last, modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: false } }
+  return { kind: 'key', key: last, modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: false } }
 }
 const UNDO = keyOf('SK-6')
 
@@ -1701,7 +1701,7 @@ describe(`(e) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
 
   it(`${EL_17_MODIFIER_KEEPS} -- a modifier-only key down keeps it`, () => {
     const shell = landedShell()
-    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, shift: true } })
+    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, isShiftPressed: true } })
     expect(isLandingShown(shell), EL_17_MODIFIER_KEEPS).toBe(true)
   })
 

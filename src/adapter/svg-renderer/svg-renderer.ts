@@ -406,8 +406,8 @@ function themeSolveOf(hue: number, isDarkTheme: boolean, isMonochrome: boolean):
 function solvedThemeTableOf(): readonly (readonly ThemeSolve[])[] {
   return [false, true].flatMap(/** @purity semi-pure-immutable */ (dark) => {
     const fixed = fixedGroundPairsOf(dark)
-    return [false, true].map((monochrome) =>
-      Array.from({ length: HUES_IN_A_TURN }, (_, hue) => solvedThemeOf(hue, dark, monochrome, fixed)),
+    return [false, true].map((isMonochrome) =>
+      Array.from({ length: HUES_IN_A_TURN }, (_, hue) => solvedThemeOf(hue, dark, isMonochrome, fixed)),
     )
   })
 }
@@ -803,10 +803,10 @@ export function svgFromSchedule(
 ): string {
   const settings = drawnSettingsOf(storedSettings)
   const hue = themeHueDegreesOf(settings)
-  const monochrome = settings.isThemeMonochrome === true
+  const isMonochrome = settings.isThemeMonochrome === true
   const dark = viewer.themePreference === 'dark'
-  const themed = themedColors(hue, dark, monochrome)
-  const chosen: ChosenColor = (stored, form) => chosenColorOf(colorTextOf(stored, dark), form, dark, monochrome, themed)
+  const themed = themedColors(hue, dark, isMonochrome)
+  const chosen: ChosenColor = (stored, form) => chosenColorOf(colorTextOf(stored, dark), form, dark, isMonochrome, themed)
   const placedOf = new Map(layout.placements.map((one) => [one.taskUid, one]))
   const { visualOf, strokeOfBox, colorOfGroup } = storedPaintsOf(schedule)
   // Trap: gate every operation mark on isOperationStateDrawn, or it leaks into an export (EP-12, DC-8).
@@ -850,7 +850,7 @@ export function svgFromSchedule(
     guideCursorMode: viewer.guideCursorMode,
     picture,
     isOperationStateDrawn,
-    isMonochrome: monochrome,
+    isMonochrome: isMonochrome,
     themed,
     chosen,
     colorOfGroup,

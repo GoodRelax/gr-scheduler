@@ -147,7 +147,7 @@ function documentOf(): Record<string, any> {
   return document
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 interface Point {
   readonly x: number
@@ -342,7 +342,7 @@ describe(`FR-052 -- ${FR_052_STARTS}`, () => {
     built.doubleClick(onTask(built, 1))
     built.click(onDependency(built))
     expect(built.width(), 'premise: the dependency line alone is S-606').toBeCloseTo(S_606, 6)
-    built.click(onTask(built, 3), { shift: true })
+    built.click(onTask(built, 3), { isShiftPressed: true })
     expect(Math.max(S_602, S_606)).toBe(S_602)
     expect(built.width()).toBeCloseTo(Math.max(S_602, S_606), 6)
   })

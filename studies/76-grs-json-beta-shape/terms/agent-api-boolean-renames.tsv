@@ -3,36 +3,36 @@ agentApiFlag	includePassthrough	includesPassthrough	manuscript agent-api-members
 agentApiFlag	followScreenFiltersAndSort	followsScreenFiltersAndSort	same
 agentApiFlag	returnWholeSchema	returnsWholeSchema	same
 agentApiFlag	overwrite	canOverwrite	same; the tool replaces only the qualified form because overwrite names other things
-codePerfectHas	hasMoved	isMoved	code seat (DFC-3739)
-codePerfectHas	hasChoiceMoved	isChoiceMoved	code seat
-codePerfectHas	hasKeyActed	isKeyActed	code seat
-codePerfectHas	hasSavedOpenedFile	isOpenedFileSaved	code seat
-codePerfectHas	hasUpdatedSchedule	isScheduleDataUpdated	code seat; same word as the Agent API answer (JDG-3780)
-codeOneWord	canWriteOver	canOverwrite	code seat; one thing one word with the Agent API flag
-codeReread	hasPersonsHideBelow	(code seat reads the meaning)	the name is not a sentence
-codeReread	hasPlanEndsOnOneDay	(code seat reads the meaning)	the name is not a sentence
-codeNotPredicate	alt	isAltPressed	code seat; modifier state
-codeNotPredicate	ctrl	isCtrlPressed	code seat
-codeNotPredicate	meta	isMetaPressed	code seat
-codeNotPredicate	shift	isShiftPressed	code seat
-codeNotPredicate	confirmBeforeOverwrite	confirmsBeforeOverwrite	code seat; a behavior the caller asks for (form 3)
-codeNotPredicate	deliveringNotices	isDeliveringNotices	code seat
-codeNotPredicate	dragInProgress	isDragInProgress	code seat; the refusal reason value dragInProgress (a string) stays
-codeNotPredicate	dualCursorMode	isDualCursorMode	code seat (JDG-4390)
-codeNotPredicate	editingInPlace	isEditingInPlace	code seat
-codeNotPredicate	followScreen	(code seat reads the meaning)	code seat
-codeNotPredicate	gestureInFlight	isGestureInFlight	code seat
-codeNotPredicate	latest	isLatest	code seat
-codeNotPredicate	leftRight	(code seat reads the meaning)	code seat
-codeNotPredicate	topBottom	(code seat reads the meaning)	code seat
-codeNotPredicate	monochrome	isMonochrome	code seat
-codeNotPredicate	oneInput	hasOneInput	code seat (JDG-4390)
-codeNotPredicate	predecessor	isPredecessor	code seat
-codeNotPredicate	successor	isSuccessor	code seat
-codeNotPredicate	questionAsked	isQuestionAsked	code seat
-codeNotPredicate	shown	isShown	code seat
-codeNotPredicate	spent	isSpent	code seat
-codeNotPredicate	underRing	isUnderRing	code seat
+codePerfectHas	hasMoved	isMoved	code seat; done (DFC-3739)
+codePerfectHas	hasChoiceMoved	isChoiceMoved	code seat; done (DFC-3739)
+codePerfectHas	hasKeyActed	isKeyActed	code seat; done (DFC-3739)
+codePerfectHas	hasSavedOpenedFile	isOpenedFileSaved	code seat; done (DFC-3739)
+codePerfectHas	hasUpdatedSchedule	isScheduleDataUpdated	code seat; same word as the Agent API answer (JDG-3780); done (DFC-3739)
+codeOneWord	canWriteOver	canOverwrite	code seat; one thing one word with the Agent API flag; done in CR-851 (9fd8cc9d)
+codeReread	hasPersonsHideBelow	hasPersonHiddenTaskGroupBelow	code seat read the meaning: a task group below is not drawn because a person hid it (HF-18); done (DFC-3739)
+codeReread	hasPlanEndsOnOneDay	isPlanOnOneDay	code seat read the meaning: the plan starts and finishes on one day; the property and its function; done (DFC-3739)
+codeNotPredicate	alt	isAltPressed	code seat; modifier state; done (DFC-3739)
+codeNotPredicate	ctrl	isCtrlPressed	code seat; done (DFC-3739)
+codeNotPredicate	meta	isMetaPressed	code seat; done (DFC-3739)
+codeNotPredicate	shift	isShiftPressed	code seat; done (DFC-3739)
+codeNotPredicate	confirmBeforeOverwrite	(kept)	code seat; held: the internal option carries the .mcpb user_config key and the relay flag --confirmBeforeOverwrite, which are outside names; renaming them needs the owner (GQA)
+codeNotPredicate	deliveringNotices	isDeliveringNotices	code seat; done (DFC-3739)
+codeNotPredicate	dragInProgress	isDragInProgress	code seat; the refusal reason value dragInProgress (a string) stays; done (DFC-3739)
+codeNotPredicate	dualCursorMode	isDualCursorMode	code seat (JDG-4390); done (DFC-3739)
+codeNotPredicate	editingInPlace	isEditingInPlace	code seat; done (DFC-3739)
+codeNotPredicate	followScreen	followsScreenFiltersAndSort	code seat read the meaning: the call flag it carries (form 3); one thing one word with the Agent API flag; done (DFC-3739)
+codeNotPredicate	gestureInFlight	isGestureInFlight	code seat; done (DFC-3739)
+codeNotPredicate	latest	isLatest	code seat; done (DFC-3739)
+codeNotPredicate	leftRight	hasLeftRightPair	code seat read the meaning: the box has the left and right midpoint grab points; the holder hasSideHandles becomes sideHandles (an object, not a boolean); done (DFC-3739)
+codeNotPredicate	topBottom	hasTopBottomPair	code seat read the meaning: the box has the top and bottom midpoint grab points; done (DFC-3739)
+codeNotPredicate	monochrome	isMonochrome	code seat; done (DFC-3739)
+codeNotPredicate	oneInput	hasOneInput	code seat (JDG-4390); done (DFC-3739)
+codeNotPredicate	predecessor	isPredecessorEndSeen	code seat read the meaning: whether the elision sees the predecessor end (SEEN_ENDS); isPredecessor would say the end is a predecessor; done (DFC-3739)
+codeNotPredicate	successor	isSuccessorEndSeen	code seat; same as predecessor; done (DFC-3739)
+codeNotPredicate	questionAsked	isQuestionAsked	code seat; done (DFC-3739)
+codeNotPredicate	shown	isShown	code seat; done (DFC-3739)
+codeNotPredicate	spent	isSpent	code seat; done (DFC-3739)
+codeNotPredicate	underRing	isUnderRing	code seat; done (DFC-3739)
 codeNotPredicate	sweep	(code seat checks: an SVG arc flag keeps its name)	code seat
 codeNotPredicate	options	(code seat checks: a DOM option keeps its name)	code seat
 outOfScope	altKey ctrlKey shiftKey metaKey repeat capture checked excludeAcceptAllOption keepExistingData largeArc fin	(keep)	names given by the browser, SVG or WebSocket

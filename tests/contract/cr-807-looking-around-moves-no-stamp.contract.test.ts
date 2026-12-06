@@ -40,7 +40,7 @@ const FIRST_TASK = DOCUMENT.scheduleData.tasks?.[0]
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 
 const WRITER = 'cr-807-tester'
 // Why: a writer name other than the person's signs the stamp as an agent (AT-224, ED-2).
@@ -116,7 +116,7 @@ describe('FR-063 star: a write made only of T-027 outside-history rows moves no 
     if (!planned.ok) return
     expect(read(planned.document), 'premise: the value moved').not.toEqual(read(DOCUMENT))
     expect(planned.document.documentStamp).toEqual(STAMP)
-    expect(planned.hasUpdatedSchedule).toBe(false)
+    expect(planned.isScheduleDataUpdated).toBe(false)
   })
 
   it('a batch of several outside-history writes keeps the stamp too', () => {

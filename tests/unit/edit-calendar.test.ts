@@ -76,7 +76,7 @@ const documentOf = (part: Record<string, unknown> = {}): Document =>
   }) as unknown as Document
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 
@@ -316,7 +316,7 @@ describe('EditCalendar (UF-16) -- CM-39 of table T-108', () => {
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
     expect(plan.history.done).toHaveLength(1)
-    expect(plan.hasUpdatedSchedule).toBe(true)
+    expect(plan.isScheduleDataUpdated).toBe(true)
     expect(workingOf(plan.document, 1)).toEqual([2, 3, 4, 5, 6, 7])
     expect(plan.document.scheduleData.project?.weekStartDay).toBe(0)
   })

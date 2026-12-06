@@ -591,7 +591,7 @@ function idleLoop() {
 }
 
 const ctrlKey = (key: string): HumanInput =>
-  ({ kind: 'key', key, modifiers: { ctrl: true, shift: false, alt: false, meta: false } }) satisfies KeyInput
+  ({ kind: 'key', key, modifiers: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } }) satisfies KeyInput
 
 describe('T-255 + T-023 MK-10 (MUST NOT) -- the browser zoom keys stay the browser`s', () => {
   it.each(['+', '-'])('Ctrl + %s is not stopped', (key) => {

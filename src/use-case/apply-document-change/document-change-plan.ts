@@ -34,10 +34,10 @@ import { redoEdit } from '../redo-edit/redo-edit'
 import { undoEdit, type ChangeStep, type HeldDocument } from '../undo-edit/undo-edit'
 
 export interface WriteMoment {
-  readonly gestureInFlight: boolean
-  readonly editingInPlace: boolean
-  readonly questionAsked: boolean
-  readonly deliveringNotices: boolean
+  readonly isGestureInFlight: boolean
+  readonly isEditingInPlace: boolean
+  readonly isQuestionAsked: boolean
+  readonly isDeliveringNotices: boolean
 }
 
 export interface PlanInput {
@@ -79,7 +79,7 @@ export type ChangePlan =
       readonly ok: true
       readonly document: Document
       readonly history: EditHistory<ChangeStep>
-      readonly hasUpdatedSchedule: boolean
+      readonly isScheduleDataUpdated: boolean
       readonly report: EditReport
     }
 
@@ -215,11 +215,11 @@ function isViewOnly(commands: readonly DocumentCommand[]): boolean {
 // Spec: AG-9, WS-2, NT-7, RS-74
 /** @purity pure */
 function refusalOfMoment(moment: WriteMoment, commands: readonly DocumentCommand[] = []): MomentRefusal | null {
-  if (moment.gestureInFlight) return { step: 'WS-2', reason: 'dragInProgress' }
+  if (moment.isGestureInFlight) return { step: 'WS-2', reason: 'dragInProgress' }
   const isViewOnlyWrite = isViewOnly(commands)
-  if (moment.editingInPlace && !isViewOnlyWrite) return { step: 'WS-2', reason: 'inPlaceEditInProgress' }
-  if (moment.questionAsked && !isViewOnlyWrite) return { step: 'WS-2', reason: 'questionInProgress' }
-  if (moment.deliveringNotices) return { step: 'WS-2', reason: 'noticeDeliveryInProgress' }
+  if (moment.isEditingInPlace && !isViewOnlyWrite) return { step: 'WS-2', reason: 'inPlaceEditInProgress' }
+  if (moment.isQuestionAsked && !isViewOnlyWrite) return { step: 'WS-2', reason: 'questionInProgress' }
+  if (moment.isDeliveringNotices) return { step: 'WS-2', reason: 'noticeDeliveryInProgress' }
   return null
 }
 
@@ -270,14 +270,14 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
           input.historyLimits,
         )
 
-  const hasUpdatedSchedule = hasUpdatedScheduleGroup(input.document, settled)
+  const isScheduleDataUpdated = hasUpdatedScheduleGroup(input.document, settled)
   const document: Document =
     settled === input.document || recorded.length === 0
       ? settled
       : {
           ...settled,
           documentStamp: advancedStamp(stampOf(settled), editorOf(input.editedBy), input.updatedAt, {
-            isScheduleDataUpdated: hasUpdatedSchedule,
+            isScheduleDataUpdated: isScheduleDataUpdated,
           }),
         }
 
@@ -285,7 +285,7 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
     ok: true,
     document,
     history,
-    hasUpdatedSchedule,
+    isScheduleDataUpdated,
     report: { recountedTaskUids: [...recountedTaskUids] },
   }
 }
@@ -341,7 +341,7 @@ export type ReplacementPlan =
   | {
       readonly ok: true
       readonly next: HeldDocument
-      readonly hasUpdatedSchedule: boolean
+      readonly isScheduleDataUpdated: boolean
     }
 
 // Spec: IMPS-1067
@@ -360,14 +360,14 @@ function replacementSettled(
   const settled = documentHoldingOneTaskGroup(next.document, input.defaultTaskGroupName, input.newTaskGroupId)
   const pair: HeldDocument =
     settled === next.document ? next : { document: settled, history: next.history }
-  return { ok: true, next: pair, hasUpdatedSchedule: hasUpdatedScheduleBetween(held.document, pair.document) }
+  return { ok: true, next: pair, isScheduleDataUpdated: hasUpdatedScheduleBetween(held.document, pair.document) }
 }
 
 // Spec: BK-6
 /** @purity pure */
 function startedAfresh(outgoing: Document, call: Extract<ReplacementCall, { readonly row: 'RD-7' }>): Document {
-  const hasUpdatedSchedule = hasUpdatedScheduleGroup(outgoing, call.document)
-  const documentStamp = advancedStamp(stampOf(call.document), editorOf(call.editedBy), call.updatedAt, { isScheduleDataUpdated: hasUpdatedSchedule })
+  const isScheduleDataUpdated = hasUpdatedScheduleGroup(outgoing, call.document)
+  const documentStamp = advancedStamp(stampOf(call.document), editorOf(call.editedBy), call.updatedAt, { isScheduleDataUpdated: isScheduleDataUpdated })
   return { ...call.document, documentStamp }
 }
 
@@ -393,10 +393,10 @@ function importRefused(refusal: ImportRefusal): ReplacementPlan {
 }
 
 /** @purity pure */
-function stepMovePlanOf(input: ReplacementInput, next: HeldDocument, hasMoved: boolean): ReplacementPlan {
+function stepMovePlanOf(input: ReplacementInput, next: HeldDocument, isMoved: boolean): ReplacementPlan {
   const { held } = input
   // Trap: nothing moved, so return the very pair; a fresh object breaks WS-6's one-reference swap.
-  if (!hasMoved) return replacementSettled(held, next, input)
+  if (!isMoved) return replacementSettled(held, next, input)
   return replacementSettled(
     held,
     keepingColumnsOutsideHistory(next, held.document),

@@ -276,7 +276,7 @@ function settingsEdited(document: Document, set: Loose): Document {
       newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       expectedStamp: document.documentStamp,
       commands: [{ type: 'editDocumentSettings', set }] as never,
-      moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
+      moment: { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false },
       historyLimits: { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: bytes * (NOT_STORED_LIMITS['S-94'] + 4) },
       settingsLimits: { zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'], taskGroupAreaWidthWithoutTaskGroupPanel: 982 },
       editedBy: 'the case',

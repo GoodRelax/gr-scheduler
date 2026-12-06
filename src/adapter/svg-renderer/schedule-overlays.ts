@@ -185,7 +185,7 @@ export function watermarkSvg(
 }
 
 // Spec: FR-019, HB-8, HB-9, HB-10, HB-11
-// Why: the drawn points must be the ones that answer, so the midpoints follow the geometry's hasSideHandles.
+// Why: the drawn points must be the ones that answer, so the midpoints follow the geometry's sideHandles.
 /** @purity pure */
 function grabPointsOfBox(box: HighlightGeometry): readonly Point[] {
   const { x, y, width, height } = box.box
@@ -195,8 +195,8 @@ function grabPointsOfBox(box: HighlightGeometry): readonly Point[] {
     { x: x + width, y },
     { x, y: y + height },
   ]
-  if (box.hasSideHandles.leftRight) points.push({ x, y: y + height / 2 }, { x: x + width, y: y + height / 2 })
-  if (box.hasSideHandles.topBottom) points.push({ x: x + width / 2, y }, { x: x + width / 2, y: y + height })
+  if (box.sideHandles.hasLeftRightPair) points.push({ x, y: y + height / 2 }, { x: x + width, y: y + height / 2 })
+  if (box.sideHandles.hasTopBottomPair) points.push({ x: x + width / 2, y }, { x: x + width / 2, y: y + height })
   return points
 }
 

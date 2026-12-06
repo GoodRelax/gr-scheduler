@@ -256,7 +256,7 @@ export const barOf = (scene: Scene, uid: number): Box => {
 
 export const centerOf = (box: Box): Pt => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
 
-export const MODS = { ctrl: false, shift: false, alt: false, meta: false }
+export const MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 export const pointerAt = (
   phase: PointerInput['phase'],

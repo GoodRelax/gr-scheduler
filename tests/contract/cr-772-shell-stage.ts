@@ -21,7 +21,7 @@ export const longDocument = (): Document =>
   taskGroupDocument(Array.from({ length: COUNT }, (_one, at) => ({ id: idOf(at), parentId: null }))) as unknown as Document
 
 const U_22_PART = bare(specTable('T-103').rows.find((one) => one.id === 'U-22')?.by['確定名（英）'] ?? '')
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',

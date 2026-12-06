@@ -79,7 +79,7 @@ const SCREEN: FrameEnvironment = {
   scrollbarThickness: 8,
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const SETTLE_KEY_NAME = keyNameOf('SK-19')
 

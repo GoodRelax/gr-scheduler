@@ -34,7 +34,7 @@ const READ_WHERE_LET_GO = 'も同じ掴み代で応えること（MUST）。⭐ 
 
 const minutesOf = (text: unknown): number => Date.parse(`${String(text).slice(0, 16)}:00Z`) / 60000
 
-const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
+const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, isCtrlPressed: true } })
 
 const dragTip = (built: Stage, to: { x: number; y: number }): void => {
   const tip = tipOf(built.loop)

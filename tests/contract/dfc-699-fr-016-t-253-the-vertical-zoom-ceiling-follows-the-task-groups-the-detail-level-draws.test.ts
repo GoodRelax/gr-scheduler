@@ -55,7 +55,7 @@ const stopsUpToTheEnd = (built: ShellBench): { readonly zoomY: number; readonly 
   const stops = [{ zoomY: zoomYOf(built), band: tallestBandOf(built) }]
   for (let press = 0, previous = ''; press < PRESS_LIMIT && zoomPlaceOf(built) !== previous; press++) {
     previous = zoomPlaceOf(built)
-    built.send(keyOf('+', { alt: true }))
+    built.send(keyOf('+', { isAltPressed: true }))
     if (zoomPlaceOf(built) !== previous) stops.push({ zoomY: zoomYOf(built), band: tallestBandOf(built) })
   }
   return stops

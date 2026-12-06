@@ -199,7 +199,7 @@ function pump(): Pump {
 
 const SVG: Loose = { showSvg: () => undefined }
 
-const NO_MODIFIERS = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: string, x: number, y: number): Loose => ({
   kind: 'pointer',
   phase,
@@ -320,8 +320,8 @@ function bench(document: Loose, env: FrameEnvironment = SCREEN, pen: Pump = pump
       send(pointer('move', 640, 300))
       send(pointer('up', 640, 300))
     },
-    undo: () => send(key('Z', { ctrl: true })),
-    redo: () => send(key('Y', { ctrl: true })),
+    undo: () => send(key('Z', { isCtrlPressed: true })),
+    redo: () => send(key('Y', { isCtrlPressed: true })),
     oneMoreFrame: () => send(pointer('move', 700, 400)),
     resizeTo: (next) => {
       loop.resize(next)

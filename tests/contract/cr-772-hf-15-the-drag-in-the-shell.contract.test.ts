@@ -50,7 +50,7 @@ describe('HF-15 -- one drag writes once, and one undo takes it back', () => {
     const moved = rootsOf(built)
     expect(moved.indexOf(idOf(2))).toBe(5)
     expect(moved).not.toEqual(ORIGINAL)
-    built.send(key('Z', { ctrl: true }))
+    built.send(key('Z', { isCtrlPressed: true }))
     expect(rootsOf(built)).toEqual(ORIGINAL)
   })
 

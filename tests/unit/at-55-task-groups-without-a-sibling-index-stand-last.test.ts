@@ -53,7 +53,7 @@ const TREE_ORDER: readonly string[] = ['P', 'R', 'R0', 'R1', 'Q', 'S']
 const ROW_TOP = 100
 const ROW_HEIGHT = 24
 const PRESS_X = 200
-const NO_MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 /** @purity pure */
 function documentOf(taskGroups: readonly TaskGroup[]): Document {

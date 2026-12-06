@@ -194,7 +194,7 @@ function readerOf(): Reader {
         state.history = next.history
       },
     },
-    audience: { deliver: (document, hasUpdatedSchedule) => notifyChangeWatchers(CHANGE_WATCHERS, { document, hasUpdatedSchedule }) },
+    audience: { deliver: (document, isScheduleDataUpdated) => notifyChangeWatchers(CHANGE_WATCHERS, { document, isScheduleDataUpdated }) },
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,

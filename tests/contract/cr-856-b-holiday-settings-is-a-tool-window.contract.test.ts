@@ -153,7 +153,7 @@ describe('CR-856 B -- the state machines (T-280)', () => {
 // Why: the shell over the real frame loop and DOM surface (CR-610); entrances are pressed as the drawn parts.
 const HOLIDAY = partName('U-65')
 // Why: T-036 SK-8 assigns Esc; its cell carries a note after the key, so the key is written out here.
-const ESC: KeyInput = { kind: 'key', key: 'Esc', modifiers: { ctrl: false, shift: false, alt: false, meta: false } }
+const ESC: KeyInput = { kind: 'key', key: 'Esc', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } }
 const MONDAY = '2'
 const FRIDAY = 6
 const OTHER_NAME = 'CR-856 the other document'

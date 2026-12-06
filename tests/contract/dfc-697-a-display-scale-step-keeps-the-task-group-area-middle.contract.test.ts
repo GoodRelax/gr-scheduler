@@ -77,8 +77,8 @@ const middleOf = (frame: FrameValues) => {
   }
 }
 
-const SK_22 = keyOf('+', { ctrl: true, shift: true })
-const SK_23 = keyOf('-', { ctrl: true, shift: true })
+const SK_22 = keyOf('+', { isCtrlPressed: true, isShiftPressed: true })
+const SK_23 = keyOf('-', { isCtrlPressed: true, isShiftPressed: true })
 const LOWEST = DISPLAY_SCALE_STEPS[0]!
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 

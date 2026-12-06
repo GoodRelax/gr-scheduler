@@ -196,7 +196,7 @@ function customProperties(style: string): ReadonlyMap<string, string> {
 const theme = (preference: Preference, hue: number, monochrome: boolean): ScreenTheme => ({
   preference,
   hue,
-  monochrome,
+  isMonochrome: monochrome,
 })
 
 function propertyOf(of: ScreenTheme, name: string): string {

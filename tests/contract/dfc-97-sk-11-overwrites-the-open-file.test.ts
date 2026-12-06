@@ -69,10 +69,10 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -204,9 +204,9 @@ async function pressSave(one: Bench): Promise<void> {
 describe('the manuscript still says what these cases read', () => {
   it('⭐ 表 T-036 still assigns `Ctrl` ＋ `S` to SK-11, and points it at FR-060', () => {
     expect(SK_11.key).toBe('S')
-    expect(SK_11.modifiers.ctrl, 'table T-036 no longer spells SK-11 with Ctrl').toBe(true)
-    expect(SK_11.modifiers.shift).toBe(false)
-    expect(SK_11.modifiers.alt).toBe(false)
+    expect(SK_11.modifiers.isCtrlPressed, 'table T-036 no longer spells SK-11 with Ctrl').toBe(true)
+    expect(SK_11.modifiers.isShiftPressed).toBe(false)
+    expect(SK_11.modifiers.isAltPressed).toBe(false)
     // Why: the raw cell, not bare(): bare() answers the first code span of a cell,
     // and this phrase sits further along.
     const action = rowOf(T_036, 'SK-11').by['操作'] ?? ''

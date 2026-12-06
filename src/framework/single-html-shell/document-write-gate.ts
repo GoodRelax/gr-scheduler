@@ -169,13 +169,13 @@ export function documentHolderOf(first: Document, partsOf: () => FrameLoopParts,
 export function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: Parameters<typeof notifyChangeWatchers>[0]): ChangeAudience {
   return {
     /** @purity non-pure */
-    deliver(document: Document, hasUpdatedSchedule: boolean): void {
+    deliver(document: Document, isScheduleDataUpdated: boolean): void {
       const parts = partsOf()
       parts.sendToSession(DOCUMENT_REPLACED, null)
       try {
         // Why: the AI writes back against the saved file, so the notice carries the lower line's AT-140, not the held one (HS-12).
         const handed = documentStampedAt(document, parts.documentFileFlow.readFileSaved().fileSavedAt)
-        const outcome = notifyChangeWatchers(changeWatchers, { document: handed, hasUpdatedSchedule })
+        const outcome = notifyChangeWatchers(changeWatchers, { document: handed, isScheduleDataUpdated })
         parts.sendToSession({ type: 'changeDelivered', silentWatchers: outcome.failures.length }, null)
       } catch (fault) {
         // Trap: the window must close on a throw too, or WS-2 refuses every later write.
@@ -225,10 +225,10 @@ function collectWriteMoment(hands: FrameLoopHands, isSettlingFieldCommit = false
   if (!isSettlingFieldCommit) drainFieldEditNotices(hands, hands.readValues())
   const session = hands.readSession()
   return {
-    gestureInFlight: isChangingDocumentIn(session),
-    editingInPlace: !isSettlingFieldCommit && isEditingFieldIn(session),
-    questionAsked: isQuestionAskedIn(session),
-    deliveringNotices: isDeliveringNoticesIn(session),
+    isGestureInFlight: isChangingDocumentIn(session),
+    isEditingInPlace: !isSettlingFieldCommit && isEditingFieldIn(session),
+    isQuestionAsked: isQuestionAskedIn(session),
+    isDeliveringNotices: isDeliveringNoticesIn(session),
   }
 }
 

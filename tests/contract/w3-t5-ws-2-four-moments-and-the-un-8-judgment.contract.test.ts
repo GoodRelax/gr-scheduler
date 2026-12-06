@@ -37,10 +37,10 @@ const ORDER: readonly {
   readonly rs: string
   readonly word: string
 }[] = [
-  { key: 'gestureInFlight', reason: 'dragInProgress', rs: 'RS-7', word: '身振りの最中' },
-  { key: 'editingInPlace', reason: 'inPlaceEditInProgress', rs: 'RS-8', word: '確定していない' },
-  { key: 'questionAsked', reason: 'questionInProgress', rs: 'RS-74', word: '確認の問い' },
-  { key: 'deliveringNotices', reason: 'noticeDeliveryInProgress', rs: 'RS-9', word: '通知を配っている' },
+  { key: 'isGestureInFlight', reason: 'dragInProgress', rs: 'RS-7', word: '身振りの最中' },
+  { key: 'isEditingInPlace', reason: 'inPlaceEditInProgress', rs: 'RS-8', word: '確定していない' },
+  { key: 'isQuestionAsked', reason: 'questionInProgress', rs: 'RS-74', word: '確認の問い' },
+  { key: 'isDeliveringNotices', reason: 'noticeDeliveryInProgress', rs: 'RS-9', word: '通知を配っている' },
 ]
 
 // Spec: T-108
@@ -74,7 +74,7 @@ const RENAME = { type: kindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name: '
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 
 /** @purity non-pure */
 function write(commands: readonly DocumentCommand[], moment: WriteMoment): ApplyOutcome {
@@ -111,10 +111,10 @@ function everyMoment(): readonly WriteMoment[] {
   const all: WriteMoment[] = []
   for (let bits = 0; bits < 16; bits += 1) {
     all.push({
-      gestureInFlight: (bits & 1) !== 0,
-      editingInPlace: (bits & 2) !== 0,
-      questionAsked: (bits & 4) !== 0,
-      deliveringNotices: (bits & 8) !== 0,
+      isGestureInFlight: (bits & 1) !== 0,
+      isEditingInPlace: (bits & 2) !== 0,
+      isQuestionAsked: (bits & 4) !== 0,
+      isDeliveringNotices: (bits & 8) !== 0,
     })
   }
   return all
@@ -159,20 +159,20 @@ describe(`T-067 WS-2 "${WS_2_FOUR_MOMENTS}"`, () => {
 describe(`T-067 WS-2 "${WS_2_ONLY_THIS_ROW_JUDGES}"`, () => {
   // Why: the caller hands the raw moments in; WS-2 alone lets an UN-8-only batch through an unsettled edit or a question.
   it.each([
-    ['an unsettled edit', { ...CALM, editingInPlace: true }],
-    ['a standing question', { ...CALM, questionAsked: true }],
-    ['an unsettled edit and a standing question', { ...CALM, editingInPlace: true, questionAsked: true }],
+    ['an unsettled edit', { ...CALM, isEditingInPlace: true }],
+    ['a standing question', { ...CALM, isQuestionAsked: true }],
+    ['an unsettled edit and a standing question', { ...CALM, isEditingInPlace: true, isQuestionAsked: true }],
   ] as const)('[setZoom] handed in with %s is accepted by WS-2 itself', (_name, moment) => {
     const outcome = write([ZOOM], moment)
     expect(refusalOf(outcome), `${WS_2_ONLY_THIS_ROW_JUDGES} / ${WS_2_UN_8_DURING_A_QUESTION}`).toBeNull()
   })
 
   it('[setZoom, setTaskName] with a standing question is refused for the question (RS-74)', () => {
-    expect(refusalOf(write([ZOOM, RENAME], { ...CALM, questionAsked: true }))).toEqual({ step: 'WS-2', reason: 'questionInProgress' })
+    expect(refusalOf(write([ZOOM, RENAME], { ...CALM, isQuestionAsked: true }))).toEqual({ step: 'WS-2', reason: 'questionInProgress' })
   })
 
   it('[setZoom] with a gesture in flight or notice delivery is still refused: the exemption is not theirs', () => {
-    expect(refusalOf(write([ZOOM], { ...CALM, gestureInFlight: true }))).toEqual({ step: 'WS-2', reason: 'dragInProgress' })
-    expect(refusalOf(write([ZOOM], { ...CALM, deliveringNotices: true }))).toEqual({ step: 'WS-2', reason: 'noticeDeliveryInProgress' })
+    expect(refusalOf(write([ZOOM], { ...CALM, isGestureInFlight: true }))).toEqual({ step: 'WS-2', reason: 'dragInProgress' })
+    expect(refusalOf(write([ZOOM], { ...CALM, isDeliveringNotices: true }))).toEqual({ step: 'WS-2', reason: 'noticeDeliveryInProgress' })
   })
 })

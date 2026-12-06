@@ -50,10 +50,10 @@ const documentOf = (
     },
   }) as unknown as Document
 
-// Why: hasUpdatedSchedule is WS-5's own judgment.
-const confirmedOf = (document: Document, hasUpdatedSchedule = false): ConfirmedChange => ({
+// Why: isScheduleDataUpdated is WS-5's own judgment.
+const confirmedOf = (document: Document, isScheduleDataUpdated = false): ConfirmedChange => ({
   document,
-  hasUpdatedSchedule,
+  isScheduleDataUpdated,
 })
 
 const markAt = (confirmed: ConfirmedChange): WatcherMark => ({
@@ -201,7 +201,7 @@ describe('ChangeNotice (UF-25) -- what one watcher has not been told', () => {
     if (first === null) return
     expect(first.mark.seenScheduleDataUpdatedAt).toBe(T1)
 
-    // Why: hasUpdatedSchedule is false here because a second announcement of
+    // Why: isScheduleDataUpdated is false here because a second announcement of
     // the SAME write is not a second write -- only the mark equality is left to select on.
     const saidAgain = confirmedOf(confirmed.document, false)
     expect(changeNoticeFor(SELF, first.mark, saidAgain)).toBeNull()
@@ -220,7 +220,7 @@ describe('ChangeNotice (UF-25) -- what one watcher has not been told', () => {
     const once = changeNoticeFor(SELF, SEEN, confirmed)
     const twice = changeNoticeFor(SELF, SEEN, confirmed)
     expect(once).toEqual(twice)
-    expect(confirmed.hasUpdatedSchedule).toBe(true)
+    expect(confirmed.isScheduleDataUpdated).toBe(true)
     expect(confirmed.document.documentStamp).toEqual({
       scheduleDataUpdatedAt: T1,
       documentUpdatedAt: T0,

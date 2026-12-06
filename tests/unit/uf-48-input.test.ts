@@ -219,7 +219,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const key = (which: string, modifiers: Partial<InputModifiers> = {}): KeyInput => ({
   kind: 'key',
@@ -250,26 +250,26 @@ const pointer = (
 // Why: not the whole table: SK-1 and SK-1a have no assignment, and SK-8 and SK-19 are assigned
 // only in states that cases of their own drive.
 const T_036_DRIVEN = [
-  { row: 'SK-2', spelled: 'Ctrl+A', input: () => key('A', { ctrl: true }) },
+  { row: 'SK-2', spelled: 'Ctrl+A', input: () => key('A', { isCtrlPressed: true }) },
   { row: 'SK-3', spelled: 'Delete', input: () => key('Delete') },
-  { row: 'SK-4', spelled: 'Ctrl+C', input: () => key('C', { ctrl: true }) },
-  { row: 'SK-5', spelled: 'Ctrl+V', input: () => key('V', { ctrl: true }) },
-  { row: 'SK-6', spelled: 'Ctrl+Z', input: () => key('Z', { ctrl: true }) },
-  { row: 'SK-7', spelled: 'Ctrl+Y', input: () => key('Y', { ctrl: true }) },
+  { row: 'SK-4', spelled: 'Ctrl+C', input: () => key('C', { isCtrlPressed: true }) },
+  { row: 'SK-5', spelled: 'Ctrl+V', input: () => key('V', { isCtrlPressed: true }) },
+  { row: 'SK-6', spelled: 'Ctrl+Z', input: () => key('Z', { isCtrlPressed: true }) },
+  { row: 'SK-7', spelled: 'Ctrl+Y', input: () => key('Y', { isCtrlPressed: true }) },
   { row: 'SK-9', spelled: 'F2', input: () => key('F2') },
-  { row: 'SK-10', spelled: 'Ctrl+O', input: () => key('O', { ctrl: true }) },
-  { row: 'SK-11', spelled: 'Ctrl+S', input: () => key('S', { ctrl: true }) },
-  { row: 'SK-12', spelled: 'Ctrl+Shift+E', input: () => key('E', { ctrl: true, shift: true }) },
+  { row: 'SK-10', spelled: 'Ctrl+O', input: () => key('O', { isCtrlPressed: true }) },
+  { row: 'SK-11', spelled: 'Ctrl+S', input: () => key('S', { isCtrlPressed: true }) },
+  { row: 'SK-12', spelled: 'Ctrl+Shift+E', input: () => key('E', { isCtrlPressed: true, isShiftPressed: true }) },
   { row: 'SK-13', spelled: 'F1', input: () => key('F1') },
   { row: 'SK-14', spelled: 'P', input: () => key('P') },
   { row: 'SK-15', spelled: 'F11', input: () => key('F11') },
-  { row: 'SK-16', spelled: 'Shift++', input: () => key('+', { shift: true }) },
-  { row: 'SK-16a', spelled: 'Alt++', input: () => key('+', { alt: true }) },
-  { row: 'SK-22', spelled: 'Ctrl+Shift++', input: () => key('+', { ctrl: true, shift: true }) },
-  { row: 'SK-23', spelled: 'Ctrl+Shift+-', input: () => key('-', { ctrl: true, shift: true }) },
+  { row: 'SK-16', spelled: 'Shift++', input: () => key('+', { isShiftPressed: true }) },
+  { row: 'SK-16a', spelled: 'Alt++', input: () => key('+', { isAltPressed: true }) },
+  { row: 'SK-22', spelled: 'Ctrl+Shift++', input: () => key('+', { isCtrlPressed: true, isShiftPressed: true }) },
+  { row: 'SK-23', spelled: 'Ctrl+Shift+-', input: () => key('-', { isCtrlPressed: true, isShiftPressed: true }) },
   { row: 'SK-18', spelled: 'F', input: () => key('F') },
-  { row: 'SK-24', spelled: 'Ctrl+F', input: () => key('F', { ctrl: true }) },
-  { row: 'SK-20', spelled: 'Ctrl+Shift+D', input: () => key('D', { ctrl: true, shift: true }) },
+  { row: 'SK-24', spelled: 'Ctrl+F', input: () => key('F', { isCtrlPressed: true }) },
+  { row: 'SK-20', spelled: 'Ctrl+Shift+D', input: () => key('D', { isCtrlPressed: true, isShiftPressed: true }) },
 ] as const
 
 // Spec: MK-10
@@ -277,8 +277,8 @@ const MK_10_CTRL_P = '`Ctrl+P`（印刷）まで奪うと、ブラウザーの�
 const MK_10_CTRL_F = '`GRS` は、表 T-036 の `SK-24` に割り当てた `Ctrl+F` のブラウザーの既定動作も止めること。'
 
 const NOT_ASSIGNED = [
-  { why: 'MK-10 names it: `Ctrl+P`（印刷）', input: () => key('P', { ctrl: true }) },
-  { why: 'JDG-301 took Ctrl+Shift+0 out of table T-036', input: () => key('0', { ctrl: true, shift: true }) },
+  { why: 'MK-10 names it: `Ctrl+P`（印刷）', input: () => key('P', { isCtrlPressed: true }) },
+  { why: 'JDG-301 took Ctrl+Shift+0 out of table T-036', input: () => key('0', { isCtrlPressed: true, isShiftPressed: true }) },
   {
     why: 'table T-023 gives the right button no row, so the context menu stays the browser’s',
     input: () => pointer('down', 500, 400, { button: 'right' }),
@@ -833,7 +833,7 @@ describe('FR-046 and SK-20 -- the day written into statusDate is the LOCAL calen
       const pane = host()
       const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
 
-      loop.receiveInput(key('D', { ctrl: true, shift: true }))
+      loop.receiveInput(key('D', { isCtrlPressed: true, isShiftPressed: true }))
       pane.runAnimationFrames()
 
       expect(dayText(projectOf(loop.document()).statusDate)).toEqual(machine.localDay)
@@ -846,10 +846,10 @@ describe('FR-046 and SK-20 -- the day written into statusDate is the LOCAL calen
     const pane = host()
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
 
-    loop.receiveInput(key('D', { ctrl: true, shift: true }))
+    loop.receiveInput(key('D', { isCtrlPressed: true, isShiftPressed: true }))
     expect(projectOf(loop.document()).statusDate).not.toBeUndefined()
 
-    loop.receiveInput(key('D', { ctrl: true, shift: true }))
+    loop.receiveInput(key('D', { isCtrlPressed: true, isShiftPressed: true }))
     pane.runAnimationFrames()
 
     expect(projectOf(loop.document()).statusDate).toBeUndefined()
@@ -872,7 +872,7 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
     const pane = frozen()
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
 
-    loop.receiveInput(key('D', { ctrl: true, shift: true }))
+    loop.receiveInput(key('D', { isCtrlPressed: true, isShiftPressed: true }))
 
     expect(stampOf(loop.document()).lastEditedBy).toEqual({ type: ED_1_WORD })
   })
@@ -883,7 +883,7 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
     const pane = frozen()
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
 
-    loop.receiveInput(key('D', { ctrl: true, shift: true }))
+    loop.receiveInput(key('D', { isCtrlPressed: true, isShiftPressed: true }))
 
     const stamp = stampOf(loop.document())
     const toTheSecond = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
@@ -900,7 +900,7 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
     const before = stampOf(loop.document()).scheduleDataUpdatedAt
 
-    loop.receiveInput(key('D', { ctrl: true, shift: true }))
+    loop.receiveInput(key('D', { isCtrlPressed: true, isShiftPressed: true }))
 
     expect(stampOf(loop.document()).scheduleDataUpdatedAt).not.toBe(before)
     expect(stampOf(loop.document()).scheduleDataUpdatedAt).toBe(INSTANT)
@@ -912,7 +912,7 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
     const before = stampOf(loop.document())
 
-    loop.receiveInput(key('+', { shift: true }))
+    loop.receiveInput(key('+', { isShiftPressed: true }))
 
     const after = stampOf(loop.document())
     expect(after.scheduleDataUpdatedAt).toBe(before.scheduleDataUpdatedAt)
@@ -924,7 +924,7 @@ describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
     const before = stampOf(loop.document())
 
-    loop.receiveInput(key('+', { shift: true }))
+    loop.receiveInput(key('+', { isShiftPressed: true }))
 
     const after = stampOf(loop.document())
     expect(loop.document().documentSettings).not.toEqual(twoTaskGroupDocument().documentSettings)

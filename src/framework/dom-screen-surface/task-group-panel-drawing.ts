@@ -496,7 +496,7 @@ function markFoldedBelow(host: Document, row: HTMLElement, title: TaskGroupTitle
   if (foldedTaskGroups > 0) {
     row.append(foldedTaskGroupCountElement(host, foldedTaskGroups, taskGroupControlRight(TASK_GROUP_CONTROL_STEPS.pin)))
   }
-  if (title.hasPersonsHideBelow === true) {
+  if (title.hasPersonHiddenTaskGroupBelow === true) {
     row.setAttribute('style', (row.getAttribute('style') ?? '') + `box-shadow:inset ${taskGroupBandPx()}px 0 0 0 ${PAINT.caution};`)
   }
 }

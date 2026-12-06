@@ -105,7 +105,7 @@ export function stageDocument(): Document {
 
 export const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 export const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',

@@ -300,7 +300,7 @@ const pointer = (phase: PointerPhase, at: Point): PointerInput => ({
   button: 'left',
   x: at.x,
   y: at.y,
-  modifiers: { ctrl: false, shift: false, alt: false, meta: false },
+  modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
   clickCount: 1,
 })
 
@@ -532,7 +532,7 @@ describe(`T-023d: which part of the box a press answers -- ${EIGHT_THEN_FRAME}`,
       expect(hit?.grab, name).toBe('GR-14')
       expect(hit?.boxPart ?? { kind: 'body' }, `${name}: a short side holds no midpoint`).toEqual({ kind: 'body' })
     }
-    expect(drawn.hasSideHandles).toEqual({ leftRight: false, topBottom: false })
+    expect(drawn.sideHandles).toEqual({ hasLeftRightPair: false, hasTopBottomPair: false })
   })
 
   it('HB-10 / HB-11: a side at least S-373 long keeps its midpoint while the other side has none', () => {
@@ -542,7 +542,7 @@ describe(`T-023d: which part of the box a press answers -- ${EIGHT_THEN_FRAME}`,
     expect(drawn.box.width).toBeGreaterThanOrEqual(S_373)
     expect(hitAt(built.loop, grabPoint('top').at(drawn.box))?.boxPart).toEqual({ kind: 'edge', side: 'top' })
     expect(hitAt(built.loop, grabPoint('left').at(drawn.box))?.boxPart ?? { kind: 'body' }).toEqual({ kind: 'body' })
-    expect(drawn.hasSideHandles).toEqual({ leftRight: false, topBottom: true })
+    expect(drawn.sideHandles).toEqual({ hasLeftRightPair: false, hasTopBottomPair: true })
   })
 
   it('the frame reaches half the drawn stroke width plus S-293 from the line, and no further', () => {
