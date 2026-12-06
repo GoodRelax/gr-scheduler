@@ -8,7 +8,7 @@ export interface MspdiFault {
   readonly what: string
 }
 
-// Spec: IMPS-2021, MR-4
+// Spec: IMPS-2022, MR-4
 // Why: notConformingToSchema is a file not closed as XML or with a root that is not Project, told by RS-96;
 // strayProjectSummary refuses a row of a readable file (MR-4), which has no row of its own in table T-233.
 export type MspdiRefusalReason = 'notConformingToSchema' | 'strayProjectSummary'

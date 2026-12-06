@@ -103,13 +103,13 @@ async function exportMspdi(document: Document): Promise<{ built: ShellStage; tex
   return { built, text: new TextDecoder().decode(target.bytes()) }
 }
 
-// Spec: IMPS-2021, RS-96, SCN-38, SCN-76
+// Spec: IMPS-2022, RS-96, SCN-38, SCN-76
 // Why: CR-870 (BGQA21 Q3 = a) moved these files from the fallback RS-15 to RS-96, told once and with no count.
-describe('T-233 RS-96 / IMPS-2021 -- opening an MSPDI that does not conform to the schema tells RS-96, not RS-15', () => {
+describe('T-233 RS-96 / IMPS-2022 -- opening an MSPDI that does not conform to the schema tells RS-96, not RS-15', () => {
   it('a file that is not well-formed XML raises RS-96 once, and the document stays as it was', async () => {
     const built = await shellStage()
     await openBy(built, 'broken.xml', '<Project><Tasks><Task></Project>', 'IC-71')
-    expect(told(built.last(), RS_96), 'IMPS-2021: RS-96 was not raised once').toEqual([{ reason: RS_96, affectedCount: null }])
+    expect(told(built.last(), RS_96), 'IMPS-2022: RS-96 was not raised once').toEqual([{ reason: RS_96, affectedCount: null }])
     expect(spoken(built.last(), RS_96), 'FR-038: the notice does not say the words of RS-96').toBe(true)
     expect(toldRs15(built.last()), 'IMPS-1126: the fallback RS-15 was raised').toEqual([])
     expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid), 'the unreadable file changed the document').toEqual([1])
@@ -118,7 +118,7 @@ describe('T-233 RS-96 / IMPS-2021 -- opening an MSPDI that does not conform to t
   it('a file whose root element is not <Project> raises RS-96 once with no count, and no RS-15', async () => {
     const built = await shellStage()
     await openBy(built, 'other.xml', '<?xml version="1.0"?><Other/>', 'IC-71')
-    expect(told(built.last(), RS_96), 'IMPS-2021: RS-96 was not raised once, or carried a count').toEqual([{ reason: RS_96, affectedCount: null }])
+    expect(told(built.last(), RS_96), 'IMPS-2022: RS-96 was not raised once, or carried a count').toEqual([{ reason: RS_96, affectedCount: null }])
     expect(toldRs15(built.last()), 'SCN-76: RS-15 was raised').toEqual([])
     expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid)).toEqual([1])
   })
@@ -126,7 +126,7 @@ describe('T-233 RS-96 / IMPS-2021 -- opening an MSPDI that does not conform to t
   it('an unreadable file read to merge (IC-72) raises RS-96 too', async () => {
     const built = await shellStage()
     await openBy(built, 'other.xml', '<?xml version="1.0"?><Other/>', 'IC-72')
-    expect(told(built.last(), RS_96), 'IMPS-2021: RS-96 was not raised').toHaveLength(1)
+    expect(told(built.last(), RS_96), 'IMPS-2022: RS-96 was not raised').toHaveLength(1)
     expect(toldRs15(built.last())).toEqual([])
   })
 

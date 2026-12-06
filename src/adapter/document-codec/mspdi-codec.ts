@@ -315,7 +315,7 @@ interface ImportRun {
   readonly notices: MspdiNotice[]
 }
 
-// Spec: FR-021, FR-023, IO-1, IMPS-2021
+// Spec: FR-021, FR-023, IO-1, IMPS-2022
 /** @purity pure */
 export function documentFromMspdi(text: string, current: Document): MspdiDecoding {
   const reading = readXml(withoutLeadingByteOrderMark(text))

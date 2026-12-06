@@ -158,9 +158,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-91': 'a3ef35b5342f8246',
   'RS-92': '6af742d3366d1178',
   'RS-95': 'eb6cf5484ca7134d',
-  // Why: CR-870 -- read with its scene (IMPS-2021) on 2026-12-06; the words and next step are BGQA21 round 2, Q1 = a,
-  // with "the" in lower case before the pj15 name inside the sentence (review M1, BOSS-Coordinator 2026-12-06).
-  'RS-96': '83e6351637d92015',
+  // Why: CR-870 -- words of BGQA21 round 2 Q1 = a, "the" in lower case before the pj15 name (review M1, 2026-12-06);
+  // re-read with its scene when the scene row moved to IMPS-2022 at integration (CR-866 holds IMPS-2021).
+  'RS-96': '8909457a15030aba',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

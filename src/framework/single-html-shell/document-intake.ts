@@ -64,7 +64,7 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
   }
 }
 
-// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2021
+// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022
 /** @purity pure */
 export function decodedDocument(
   format: ExchangeFormat,

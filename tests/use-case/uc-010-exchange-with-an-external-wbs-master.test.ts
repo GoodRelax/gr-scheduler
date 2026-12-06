@@ -84,7 +84,7 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
     await settle(page)
     await expect(page.locator('[data-role="Open As Dialog"]')).toHaveCount(0)
     await expect.soft(page.locator('[data-role="Notification Area"]')).not.toHaveText('')
-    // Why: CR-870 (IMPS-2021) -- RS-96 names the schema; the fallback RS-15 did not.
+    // Why: CR-870 (IMPS-2022) -- RS-96 names the schema; the fallback RS-15 did not.
     await expect(page.locator('[data-role="Notification Area"]')).toContainText('mspdi_pj12.xsd')
     expect((await readDocument(page)).scheduleData.tasks.length).toBe(before.scheduleData.tasks.length)
     await page.keyboard.press('Escape')

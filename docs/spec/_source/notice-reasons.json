@@ -276,7 +276,7 @@
   {
    "id": "RS-96",
    "scene": {
-    "ja": "読んだ MSPDI XML が `MSPDI` のスキーマに合わない —— XML として閉じていないか、根の要素が `Project` でない（`FR-023` の 表 T-646 の `IMPS-2021`）"
+    "ja": "読んだ MSPDI XML が `MSPDI` のスキーマに合わない —— XML として閉じていないか、根の要素が `Project` でない（`FR-023` の 表 T-646 の `IMPS-2022`）"
    },
    "manner": "NT-1",
    "source": {

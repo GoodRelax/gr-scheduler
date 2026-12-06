@@ -56,9 +56,9 @@ const PTD_2_HINT_HIT = '`GRS` は、ポインターを止めたときの説明�
 const IN_2_ARROW = '`Dual Cursor` モードの間、`GRS` は、日程の上のポインターの形を、どこでも既定の矢印（閲覧環境の `default`）とすること'
 const RW_4_NOT_DIAGNOSED =
   '`GRS` は、まとめに、基準日と件数に代えて、辞書の `delayReportSummary` の `notDiagnosed` の語（「基準日が無いので診断しなかった」）だけを出すこと'
-const IMPS_2021_REFUSE =
+const IMPS_2022_REFUSE =
   'もし読んだ MSPDI XML が XML として閉じていないか、根の要素が `Project` でない場合、`GRS` は、`MSPDI` のスキーマに準拠していないことを、`FR-076` の 表 T-233 の `RS-96` で告げること'
-const IMPS_2021_NO_COUNT = '`GRS` は、`RS-96` に件数を添えないこと'
+const IMPS_2022_NO_COUNT = '`GRS` は、`RS-96` に件数を添えないこと'
 const IMPS_378_TARGETS =
   '② ⓪・① に当たらない線どうしで、向かう先の `Task` が違うときは、向かう先の `Task` が文書の並び（`tasks` の順）で後にある線が手前である'
 const EZ_6_TURNS =
@@ -70,9 +70,9 @@ const RW_6_NO_DATE_LINE =
 const WM_1_IMAGES =
   '画面に透かしを出している間、`GRS` は、エクスポートする SVG・PNG と、クリップボードへ渡す画像（表 T-024 の `IO-6`）に、画面と同じ透かしを描くこと'
 
-// Spec: EZ-6, PTD-2, IN-2, RW-4, IMPS-2021, IMPS-378, WM-1
+// Spec: EZ-6, PTD-2, IN-2, RW-4, IMPS-2022, IMPS-378, WM-1
 describe('CR-870 -- the clauses these tests are driven by still stand', () => {
-  it.each([EZ_6_BELOW, EZ_6_KEEPS_READOUT, PTD_2_NO_PRESS_HIT, PTD_2_HINT_HIT, IN_2_ARROW, RW_4_NOT_DIAGNOSED, IMPS_2021_REFUSE, IMPS_2021_NO_COUNT, IMPS_378_TARGETS, WM_1_IMAGES, EZ_6_TURNS, PTD_2_NO_FAMILY, RW_6_NO_DATE_LINE])(
+  it.each([EZ_6_BELOW, EZ_6_KEEPS_READOUT, PTD_2_NO_PRESS_HIT, PTD_2_HINT_HIT, IN_2_ARROW, RW_4_NOT_DIAGNOSED, IMPS_2022_REFUSE, IMPS_2022_NO_COUNT, IMPS_378_TARGETS, WM_1_IMAGES, EZ_6_TURNS, PTD_2_NO_FAMILY, RW_6_NO_DATE_LINE])(
     '%s',
     (clause) => {
       expect(REQUIREMENTS).toContain(clause)
@@ -322,7 +322,7 @@ const CUT_SHORT = `<?xml version="1.0" encoding="UTF-8"?><Project xmlns="${MSPDI
 const NOT_PROJECT = '<?xml version="1.0" encoding="UTF-8"?><Schedule><Name>master</Name></Schedule>'
 const KNOWN = { greatestKnownVersion: '1.0.0', containerOrder: [] as readonly string[] }
 
-// Spec: IMPS-2021, RS-96, T-233
+// Spec: IMPS-2022, RS-96, T-233
 describe('SCN-38 / SCN-76 -- an MSPDI that does not conform to the schema is refused with RS-96', () => {
   it('SCN-38 UC-010: a file cut short is not taken in, and is told by RS-96 @UC-010.RJ1', () => {
     const read = documentFromMspdi(CUT_SHORT, here())
