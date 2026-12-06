@@ -7,12 +7,10 @@ import {
   validateImportedDocument,
 } from '../../../src/use-case/validate-imported-document/validate-imported-document'
 
-// Why: document-file-flow.ts takes GREATEST_KNOWN_SCHEMA_VERSION from this same manifest; importing that module
-// would pull the whole shell into a unit test.
+// Why: document-file-flow.ts reads the version from this manifest; importing it would pull in the whole shell.
 const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.schemaVersion
 
-// Why: DFC-4029; a JSON Schema cannot say the table T-220 rows, so the steps of document-file-flow.ts run here:
-// documentFromJson, validateImportedDocument, then the IV-17 check. [] when the beta GRS opens the document.
+// Why: DFC-4029; the schema cannot say T-220, so the open steps of document-file-flow.ts run here ([] = opens).
 export function betaOpenRefusals(beta: unknown): string[] {
   const text = JSON.stringify(beta)
   const read = documentFromJson(text, GREATEST_KNOWN_SCHEMA_VERSION)

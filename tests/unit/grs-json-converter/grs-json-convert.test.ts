@@ -353,8 +353,7 @@ describe('JCR-26 / JCR-7 skipped', () => {
 
 describe('JCR-25 / JCB-7 failed inputs: a failed line, nothing written for it, the next input still converted, exit 1', () => {
   const refusedAlpha = (): string => {
-    // Why: the alpha GRS refused a task that is its own parent too (IV-4), so JCS-1 still refuses it; DFC-4029
-    // mends what the alpha GRS opened, such as a task in no task group.
+    // Why: the alpha GRS refused a task that is its own parent too (IV-4), so JCS-1 still refuses it (DFC-4029).
     const doc = structuredClone(ALPHA_DOC)
     doc.schedule.tasks[0].parentTaskUid = doc.schedule.tasks[0].uid
     return JSON.stringify(doc)

@@ -906,8 +906,7 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
 })
 
 // Section: DFC-4029 guard
-// Why: nothing tied the converter to the rules the beta GRS refuses under; a new T-220 row or foreign key now
-// fails here until a case above, or the proof that the alpha GRS refused such a file too, is written down.
+// Why: a new T-220 row or foreign key fails here until a case above, or proof the alpha GRS refused it, is added.
 describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
   const ALPHA_REFUSED_TOO = 'the alpha GRS refused such a file too (checked by the differential run)'
   const RULES: Record<string, string> = {

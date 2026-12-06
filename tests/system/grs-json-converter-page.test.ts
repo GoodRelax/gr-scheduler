@@ -100,8 +100,7 @@ const ALPHA_TEXT = readText(ALPHA_SAMPLE)
 const NOTES_TEXT = readText(ALPHA_WITH_NOTES)
 const BETA_TEXT = expectedOf(JSON.parse(ALPHA_TEXT)).bytes.toString('utf8')
 const REFUSED_TEXT = (() => {
-  // Why: the alpha GRS refused a task that is its own parent too (IV-4), so JCS-1 still refuses it; DFC-4029
-  // mends what the alpha GRS opened, such as a task in no task group.
+  // Why: the alpha GRS refused a task that is its own parent too (IV-4), so JCS-1 still refuses it (DFC-4029).
   const doc = JSON.parse(ALPHA_TEXT)
   doc.schedule.tasks[0].parentTaskUid = doc.schedule.tasks[0].uid
   return JSON.stringify(doc)
