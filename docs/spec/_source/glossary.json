@@ -32375,13 +32375,14 @@
     "ja": "converterUrl"
    },
    "definition": {
-    "en": "Where to get the HTML page that converts an old document.",
-    "ja": "古い文書を変換する HTML のページを入手する所。"
+    "en": "The URL of the page that converts an alpha document to the beta shape.",
+    "ja": "α の文書を β の形に変換するページの URL。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4573"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [

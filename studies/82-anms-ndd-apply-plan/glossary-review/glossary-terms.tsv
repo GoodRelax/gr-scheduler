@@ -1253,7 +1253,7 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 1252	causeDocumentInvalid	checked	refusals	cause		cause	documentInvalid	documentInvalid		JDG-3427 JDG-3781	agentApi mcpText spec src			The document did not pass validation.	文書が検査を通らなかった。
 1253	causeCanceled	checked	refusals	cause		cause	canceled	canceled		JDG-3427 JDG-3781	agentApi mcpText spec src			The person canceled the import.	人がインポートを取りやめた。
 1254	knownSchemaVersionUtc	checked	refusals				knownSchemaVersionUtc	knownSchemaVersionUtc		JDG-3427 JDG-3625 JDG-3781	agentApi mcpText spec src			The newest schemaVersionUtc this build knows.	このビルドが知る、いちばん新しい schemaVersionUtc。
-1255	converterUrl	checked	refusals				converterUrl	converterUrl		JDG-3427 JDG-3781	agentApi mcpText spec src			Where to get the HTML page that converts an old document.	古い文書を変換する HTML のページを入手する所。
+1255	converterUrl	checked	refusals				converterUrl	converterUrl		JDG-3427 JDG-3781 JDG-4573	agentApi mcpText spec src			The URL of the page that converts an alpha document to the beta shape.	α の文書を β の形に変換するページの URL。
 1256	refusalSentName	checked	refusals			Refusal	sentName	sentName		JDG-3427 JDG-3781	agentApi mcpText spec src			The retired name that was sent.	送った、退けた名前。
 1257	replacementName	checked	refusals				replacementName	replacementName		JDG-3427 JDG-3781	agentApi mcpText spec src			The name to use instead of a retired name; absent when there is none.	退けた名前の代わりに使う名前。無ければ書かない。
 1258	min	checked	refusals				min	min		JDG-3427 JDG-3781	agentApi mcpText spec src			The lower limit of the value that was out of range.	範囲の外にあった値の下限。
