@@ -18,7 +18,7 @@ const NOTICE_ROSTER = unbroken(readRepoFile(
 ))
 
 const FR_020_LAYS_IT_ON =
-  '開いた者の名前と実行時の日時を、`Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）へ斜めに繰り返し薄く（濃さは `_assets/tbl-settings.md` の 表 T-207 の `S-102`）重ねること'
+  '開いた者の名前と実行時の日時を、`Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）へ斜めに繰り返し薄く（濃さは `_assets/tbl-settings.md` の 表 T-207 の `S-102`、暗いテーマでは `S-640`）重ねること'
 const FR_020_ISO_8601 =
   '`GRS` は、透かしの日時を UTC とし、`ISO 8601`（`RFC 3339` の書式、`YYYY-MM-DDThh:mm:ssZ`）で秒まで示すこと。'
 const FR_020_NOT_SAVED = '`GRS` は、透かしの設定を文書に保存しないこと。'
@@ -30,9 +30,13 @@ const FR_020_FOUR_VALUES =
   '`GRS` は、斜めに繰り返し薄く重ねるときの 4 つの量（斜めの角度・文字の大きさ・繰り返しの間隔・インクの色）を、`_assets/tbl-settings.md` の 表 T-207 の `S-220`（角度）・`S-221`（文字の大きさの係数）・`S-222`（繰り返しの間隔の係数）と、表 T-236 の `S-223`（インクの色）から採ること'
 const FR_020_NOT_HARDCODED =
   '`GRS` は、4 つの量の値を、表から生成した定数として読むこと'
-const FR_020_OPACITY_SAME_TREATMENT = '`GRS` は、濃さ（表 T-207 の `S-102`）も、表から生成した定数として読むこと'
+const FR_020_OPACITY_SAME_TREATMENT = '`GRS` は、濃さ（表 T-207 の `S-102` と `S-640`）も、表から生成した定数として読むこと'
 const FR_020_BARELY_LEGIBLE =
-  '`GRS` は、透かしを、ぎりぎり判別できる濃さ（表 T-207 の `S-102`）で描くこと —— ⭐ **目的は撮影されたときの証跡であり**（`LM-1`）、読ませることではない。'
+  '`GRS` は、透かしを、ぎりぎり判別できる濃さで描くこと —— ⭐ **目的は撮影されたときの証跡であり**（`LM-1`）、読ませることではない。'
+// Spec: WM-14
+const FR_020_DARK_OPACITY =
+  '明暗テーマ（`_assets/tbl-settings.md` の 表 T-206 の `S-72`）が `\'dark\'` である間、`GRS` は、透かしを 表 T-207 の `S-640` の濃さで描くこと。'
+const FR_020_LIGHT_OPACITY = '明暗テーマが `\'dark\'` でない間、`GRS` は、透かしを 表 T-207 の `S-102` の濃さで描くこと。'
 
 describe('the manuscript still says what these cases read', () => {
   it('FR-020 still lays the mark on diagonally, repeated, faint, inside Task Group Lanes only', () => {
@@ -64,6 +68,11 @@ describe('the manuscript still says what these cases read', () => {
   it('FR-020 still asks for barely-legible, never for readable (利用者の裁定 2026-09-04)', () => {
     expect(REQUIREMENTS).toContain(FR_020_BARELY_LEGIBLE)
   })
+
+  it('FR-020 still splits the opacity by theme: S-640 while dark, S-102 otherwise (CR-873)', () => {
+    expect(REQUIREMENTS).toContain(FR_020_DARK_OPACITY)
+    expect(REQUIREMENTS).toContain(FR_020_LIGHT_OPACITY)
+  })
 })
 
 const T_207 = specTable('T-207')
@@ -85,7 +94,7 @@ describe('table T-207 still holds the three values FR-020 names by row (S-220 / 
 
   it('S-221 -- the character-size coefficient -- multiplies the WRITTEN picture width (FR-020), not a literal 1600', () => {
     const row = rowOf(T_207, 'S-221')
-    expect(bare(row.by['値'] ?? '')).toBe('0.01125')
+    expect(bare(row.by['値'] ?? '')).toBe('0.0135')
     expect(bare(row.by['下限'] ?? '')).toBe('0.01')
     expect(bare(row.by['上限'] ?? '')).toBe('1')
     // Why: checked directly, so a case that hard-coded S-81's value instead
@@ -105,12 +114,20 @@ describe('table T-207 still holds the three values FR-020 names by row (S-220 / 
   it('S-102 -- watermarkOpacity -- sits inside the same table, outside the contrast range (LM-13)', () => {
     const row = rowOf(T_207, 'S-102')
     expect(bare(row.by['名前'] ?? '')).toBe('watermarkOpacity')
-    expect(bare(row.by['値'] ?? '')).toBe('0.06')
+    expect(bare(row.by['値'] ?? '')).toBe('0.05')
     expect(bare(row.by['下限'] ?? '')).toBe('0.02')
     expect(bare(row.by['上限'] ?? '')).toBe('0.30')
     // Why: this range's top must not exceed what NFR-007 / LM-13 already
     // excludes from the contrast floor.
     expect(row.by['備考'] ?? '').toContain('コントラストの適合範囲から外してある')
+  })
+
+  it('S-640 -- the dark theme opacity -- sits beside S-102 with the same bounds and stays at the old 0.06 (CR-873)', () => {
+    const row = rowOf(T_207, 'S-640')
+    expect(bare(row.by['値'] ?? '')).toBe('0.06')
+    expect(bare(row.by['下限'] ?? '')).toBe('0.02')
+    expect(bare(row.by['上限'] ?? '')).toBe('0.30')
+    expect(row.by['備考'] ?? '').toContain('S-102')
   })
 })
 

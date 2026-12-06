@@ -1,4 +1,4 @@
-// DFC-557 (spec-only): what the MSPDI codec reports is told as a notice (RS-15 of table T-233), never dropped.
+// DFC-557 (spec-only): what the MSPDI codec reports is told as a notice (RS-15, or RS-96 since CR-870), never dropped.
 
 import { describe, expect, it } from 'vitest'
 
@@ -78,15 +78,21 @@ function importedWith(definitions: string): Document {
 const FRAME_ONE = frameDefinition(188743767, 'Number1', 'theirOne')
 const FRAME_TWO = frameDefinition(188743768, 'Number2', 'theirTwo')
 const RS_15 = 'RS-15'
+const RS_96 = 'RS-96'
+
+// Spec: FR-102, T-233
+function told(view: ScreenView, reason: string): readonly { reason: string; affectedCount: number | null }[] {
+  return raised(view).filter((one) => one.reason === reason)
+}
 
 // Spec: FR-102, T-233
 function toldRs15(view: ScreenView): readonly { reason: string; affectedCount: number | null }[] {
-  return raised(view).filter((one) => one.reason === RS_15)
+  return told(view, RS_15)
 }
 
 // Spec: T-233, FR-038
-function spokenRs15(view: ScreenView): boolean {
-  return view.notices.some((one) => one.text === reasonWords(RS_15).text.ja)
+function spoken(view: ScreenView, reason: string): boolean {
+  return view.notices.some((one) => one.text === reasonWords(reason).text.ja)
 }
 
 async function exportMspdi(document: Document): Promise<{ built: ShellStage; text: string }> {
@@ -97,26 +103,38 @@ async function exportMspdi(document: Document): Promise<{ built: ShellStage; tex
   return { built, text: new TextDecoder().decode(target.bytes()) }
 }
 
-describe('T-233 RS-15 / FR-102 -- opening an MSPDI that cannot be read tells it', () => {
-  it('a file that is not well-formed XML raises RS-15, and the document stays as it was', async () => {
+// Spec: IMPS-2022, RS-96, SCN-38, SCN-76
+// Why: CR-870 (BGQA21 Q3 = a) moved these files from the fallback RS-15 to RS-96, told once and with no count.
+describe('T-233 RS-96 / IMPS-2022 -- opening an MSPDI that does not conform to the schema tells RS-96, not RS-15', () => {
+  it('a file that is not well-formed XML raises RS-96 once, and the document stays as it was', async () => {
     const built = await shellStage()
     await openBy(built, 'broken.xml', '<Project><Tasks><Task></Project>', 'IC-71')
-    expect(toldRs15(built.last()), 'T-233: RS-15 was not raised').toHaveLength(1)
-    expect(spokenRs15(built.last()), 'FR-038: the notice does not say the words of RS-15').toBe(true)
+    expect(told(built.last(), RS_96), 'IMPS-2022: RS-96 was not raised once').toEqual([{ reason: RS_96, affectedCount: null }])
+    expect(spoken(built.last(), RS_96), 'FR-038: the notice does not say the words of RS-96').toBe(true)
+    expect(toldRs15(built.last()), 'IMPS-1126: the fallback RS-15 was raised').toEqual([])
     expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid), 'the unreadable file changed the document').toEqual([1])
   })
 
-  it('a file whose root element is not <Project> raises RS-15', async () => {
+  it('a file whose root element is not <Project> raises RS-96 once with no count, and no RS-15', async () => {
     const built = await shellStage()
     await openBy(built, 'other.xml', '<?xml version="1.0"?><Other/>', 'IC-71')
-    expect(toldRs15(built.last()), 'T-233: RS-15 was not raised').toHaveLength(1)
+    expect(told(built.last(), RS_96), 'IMPS-2022: RS-96 was not raised once, or carried a count').toEqual([{ reason: RS_96, affectedCount: null }])
+    expect(toldRs15(built.last()), 'SCN-76: RS-15 was raised').toEqual([])
     expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid)).toEqual([1])
   })
 
-  it('an unreadable file read to merge (IC-72) raises RS-15 too', async () => {
+  it('an unreadable file read to merge (IC-72) raises RS-96 too', async () => {
     const built = await shellStage()
     await openBy(built, 'other.xml', '<?xml version="1.0"?><Other/>', 'IC-72')
-    expect(toldRs15(built.last()), 'T-233: RS-15 was not raised').toHaveLength(1)
+    expect(told(built.last(), RS_96), 'IMPS-2022: RS-96 was not raised').toHaveLength(1)
+    expect(toldRs15(built.last())).toEqual([])
+  })
+
+  it('a readable file refused for a stray UID 0 task (MR-4) still falls to RS-15, not RS-96', async () => {
+    const built = await shellStage()
+    await openBy(built, 'stray.xml', mspdi(GOOD_TASK + GOOD_TASK.replace('<UID>51</UID>', '<UID>0</UID>')), 'IC-71')
+    expect(toldRs15(built.last()), 'IMPS-1126: MR-4 has no row of its own and falls to RS-15').toHaveLength(1)
+    expect(told(built.last(), RS_96), 'RS-96 is for a file that does not conform to the schema').toEqual([])
   })
 })
 
