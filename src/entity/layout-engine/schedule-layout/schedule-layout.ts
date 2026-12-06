@@ -23,7 +23,6 @@ import {
   serial,
   shownInstantReader,
   startSideOf,
-  textOfDay,
   workingCalendarOf,
   type CalendarDay,
   type DateTimeSide,
@@ -233,44 +232,86 @@ function edgeSlotOf(side: 'start' | 'finish', reading: DateTimeSide): number {
   return (side === 'start' ? 0 : 2) + (reading === 'start' ? 0 : 1)
 }
 
+// Why: one date text a Task holds, with the edge it is read on: the start and the actual start on the Task's start
+// side, the finish and the actual end on the finish side, the deadline as a start read on the finish side (DA-4).
+interface EdgeAsk {
+  readonly text: StoredText
+  readonly side: 'start' | 'finish'
+  readonly reading: DateTimeSide
+}
+
 /** @purity pure */
-function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, shown: InstantOnSide): DayReader & EdgeReader {
+function edgeAsksOf(task: Task): readonly EdgeAsk[] {
+  const startSide = startSideOf(task)
+  return [
+    { text: task.start, side: 'start', reading: startSide },
+    { text: task.finish, side: 'finish', reading: 'finish' },
+    { text: task.actualStart, side: 'start', reading: startSide },
+    { text: actualEndOf(task), side: 'finish', reading: 'finish' },
+    { text: task.deadline, side: 'start', reading: 'finish' },
+  ]
+}
+
+/** @purity pure */
+function daysByTextOf(asks: readonly EdgeAsk[]): ReadonlyMap<string, CalendarDay | null> {
   const days = new Map<string, CalendarDay | null>()
-  const walks = new Map<string, CalendarDay>()
-  const edges = [0, 1, 2, 3].map(() => new Map<string, number | null>())
-  const onSide = instantOnSideReader(within)
-  /** @purity non-pure */
-  const day = (text: StoredText): CalendarDay | null => {
-    const key = text ?? ''
-    const held = days.get(key)
-    if (held !== undefined) return held
-    const made = dayOf(text)
-    days.set(key, made)
-    return made
+  for (const ask of asks) {
+    const key = ask.text ?? ''
+    if (!days.has(key)) days.set(key, dayOf(ask.text))
   }
+  return days
+}
+
+/** @purity pure */
+function edgesBySlotOf(asks: readonly EdgeAsk[],
+                       edgeOf: (ask: EdgeAsk) => number | null): readonly ReadonlyMap<string, number | null>[] {
+  const edges = [0, 1, 2, 3].map(() => new Map<string, number | null>())
+  for (const ask of asks) {
+    const slot = edges[edgeSlotOf(ask.side, ask.reading)]!
+    const key = ask.text ?? ''
+    if (!slot.has(key)) slot.set(key, edgeOf(ask))
+  }
+  return edges
+}
+
+// Why: the Tasks layoutFromSchedule lays: the members of the drawn rows that the filter keeps (TV-3, FR-003).
+/** @purity pure */
+function laidTasksOf(rows: readonly { readonly id: string }[], membersByGroup: ReadonlyMap<string, readonly Task[]>,
+                     shownTaskUids: ReadonlySet<number> | null): readonly Task[] {
+  return rows.flatMap((row) => membersByGroup.get(row.id) ?? []).filter((task) => shownTaskUids === null || shownTaskUids.has(task.uid))
+}
+
+// Why: every day and edge the laid Tasks read is made once, before the first Task is laid (RVF-46, BGQA16 question 4
+// answer a), so the reader only looks them up; a text no laid Task holds is read afresh and answers the same.
+/** @purity pure */
+function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, shown: InstantOnSide,
+                      laidTasks: readonly Task[]): DayReader & EdgeReader {
+  const onSide = instantOnSideReader(within)
+  const asks = laidTasks.flatMap(edgeAsksOf)
+  const days = daysByTextOf(asks)
+  /** @purity pure */
+  const day = (text: StoredText): CalendarDay | null => {
+    const held = days.get(text ?? '')
+    return held !== undefined ? held : dayOf(text)
+  }
+  /** @purity pure */
+  const edgeOf = (ask: EdgeAsk): number | null => {
+    const instant = edgeInstantOf(ask.text ?? null, ask.side, () => onSide(ask.text, ask.reading), isTimeOfDayVisible, day)
+    return instant === null ? null : instant / MINUTES_PER_CALENDAR_DAY
+  }
+  const edges = edgesBySlotOf(asks, edgeOf)
   return {
-    /** @purity non-pure */
+    /** @purity pure */
     edge(text: StoredText, side: 'start' | 'finish', reading: DateTimeSide): number | null {
-      const slot = edges[edgeSlotOf(side, reading)]!
-      const key = text ?? ''
-      const held = slot.get(key)
-      if (held !== undefined) return held
-      const instant = edgeInstantOf(text ?? null, side, () => onSide(text, reading), isTimeOfDayVisible, day)
-      const made = instant === null ? null : instant / MINUTES_PER_CALENDAR_DAY
-      slot.set(key, made)
-      return made
+      const held = edges[edgeSlotOf(side, reading)]?.get(text ?? '')
+      return held !== undefined ? held : edgeOf({ text, side, reading })
     },
     shown,
     isTimeOfDayVisible,
     day,
-    /** @purity non-pure */
+    /** @purity pure */
     walk(from: CalendarDay, workingDays: number): CalendarDay {
-      const key = `${textOfDay(from)}/${String(workingDays)}`
-      const held = walks.get(key)
-      if (held !== undefined) return held
-      const made = dateFromWorkingDays(within, from, workingDays)
-      walks.set(key, made)
-      return made
+      return dateFromWorkingDays(within, from, workingDays)
     },
   }
 }
@@ -585,7 +626,7 @@ export function layoutFromSchedule(
   const assigneeLabels = assigneeLabelsOf(schedule)
 
   const within = workingCalendarOf(schedule)
-  const reader = dayReaderFor(within, isTimeOfDayVisibleOf(settings), shownInstantReader(schedule, storedSettings.viewTimeZone))
+  const reader = dayReaderFor(within, isTimeOfDayVisibleOf(settings), shownInstantReader(schedule, storedSettings.viewTimeZone), laidTasksOf(rows, membersByGroup, shownTaskUids))
   // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
   const isYearShownInDates = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
   const placements: TaskPlacement[] = []

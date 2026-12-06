@@ -165,6 +165,23 @@ function outsideOf(marks: readonly ShiftMark[]): readonly string[] {
   return marks.flatMap((mark) => (mark.outside === null ? [] : [mark.outside]))
 }
 
+// Why: the Task and baseline days the pass moves, so the shift counts their working days once, before any day moves
+// (RVF-46); a comment box or a setting outside them is still moved right, only counted on its own.
+/** @purity pure */
+function daysToMoveOf(document: Document): readonly CalendarDay[] {
+  const lists = listsOf(document.scheduleData)
+  return [...cellDaysOf(lists.tasks, TASK_COLUMNS), ...cellDaysOf(lists.baselineTasks, BASELINE_COLUMNS)]
+}
+
+/** @purity pure */
+function cellDaysOf<TRow extends object>(rows: readonly TRow[], columns: readonly (keyof TRow & string)[]): readonly CalendarDay[] {
+  return rows.flatMap((row) => columns.flatMap(/** @purity pure */ (column) => {
+    const cell: unknown = row[column]
+    const day = typeof cell === 'string' ? dayOf(cell) : null
+    return day === null ? [] : [day]
+  }))
+}
+
 type ShiftPlan = { readonly shift: WorkingDayShift | null; readonly currentStart: CalendarDay | null } | { readonly refusal: Refusal }
 
 // Spec: WH-1, WH-2, WH-3, WH-9
@@ -175,7 +192,7 @@ function shiftPlanOf(document: Document, newStartDay: string): ShiftPlan {
   if (!isAcceptedDay(newStart)) return { refusal: reject(COMMAND_ROW, 'IV-14', `the new start day leaves the accepted days: ${newStartDay}`) }
   const currentStart = earliestPlanStartDayOf(listsOf(document.scheduleData).tasks)
   if (currentStart === null) return { shift: null, currentStart }
-  const shift = workingDayShiftOf(workingCalendarOf(document.scheduleData), currentStart, newStart)
+  const shift = workingDayShiftOf(workingCalendarOf(document.scheduleData), currentStart, newStart, daysToMoveOf(document))
   return { shift: shift.workingDays === 0 ? null : shift, currentStart }
 }
 

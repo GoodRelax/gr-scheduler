@@ -20,7 +20,7 @@ import {
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
 import { planActualState } from './plan-actual-state'
-import { standardTimeZoneKeyOf, viewRegionOf, viewWallOfDataWall, zoneClockOf, type ZoneClock } from './time-zone'
+import { standardTimeZoneKeyOf, viewRegionOf, viewWallOfDataWall, zoneClockOf } from './time-zone'
 import {
   DEFAULT_CALENDAR_VALUES,
   type Calendar,
@@ -272,70 +272,138 @@ export interface WorkingDayShift {
 }
 
 // Spec: FR-159, T-379, WH-2, WH-3, WH-4, WH-5
-// Why: the one mapping the write, the question's counts and the Agent API share (R2.21); ranks are walked once per pass.
+// Why: the one mapping the write, the question's counts and the Agent API share (R2.21); counts and walk are made
+// once here and moveDay only reads them (RVF-46). A day outside them is counted afresh, alone.
 /** @purity pure */
-export function workingDayShiftOf(within: WorkingCalendar, currentStart: CalendarDay, newStart: CalendarDay): WorkingDayShift {
+export function workingDayShiftOf(within: WorkingCalendar, currentStart: CalendarDay, newStart: CalendarDay,
+                                  daysToMove: readonly CalendarDay[] = []): WorkingDayShift {
   const index = indexOfCalendar(within)
   const uid = within.calendar.uid
   const fromZero = rankZeroSerial(index, currentStart, uid)
   const toZero = rankZeroSerial(index, newStart, uid)
-  const rankOf = rankCounter(index, fromZero)
-  const serialOfRank = rankWalker(index, toZero, uid)
+  const reach = serialReachOf([fromZero, toZero, ...daysToMove.map(serial)])
+  const counts = rankCountsOf(index, fromZero, reach.last - fromZero, fromZero - reach.first + 1)
+  const walk = rankWalkOf(index, toZero, uid, lastOf(counts.ahead), lastOf(counts.behind))
   /** @purity pure */
   const moveDay = (day: CalendarDay): MovedDay => {
     const at = serial(day)
     const isPulled = !isWorkingDayAt(index, at)
     const source = isPulled ? previousWorkingSerial(index, at, uid) : at
-    return { day: dayFromSerial(serialOfRank(rankOf(source))), isPulled }
+    return { day: dayFromSerial(serialAtRank(index, walk, rankAt(index, counts, source))), isPulled }
   }
   return {
     fromZero: dayFromSerial(fromZero),
     toZero: dayFromSerial(toZero),
     isNewStartNonWorking: toZero !== serial(newStart),
-    workingDays: rankOf(toZero),
+    workingDays: rankAt(index, counts, toZero),
     moveDay,
   }
 }
 
-// Spec: WH-3
-// Why: half-open counts from the rank-0 day, grown on demand and kept for the pass (workingDaysBetween's count).
 /** @purity pure */
-function rankCounter(index: CalendarIndex, zero: number): (atSerial: number) => number {
-  const ahead = [0]
-  const behind = [0]
-  return /** @purity non-pure */ (atSerial) => {
-    const offset = atSerial - zero
-    const counts = offset >= 0 ? ahead : behind
-    const size = Math.abs(offset)
-    if (size > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(dayFromSerial(zero), dayFromSerial(atSerial))
-    while (counts.length <= size) {
-      const step = counts.length
-      const covered = offset >= 0 ? zero + step - 1 : zero - step
-      counts.push((counts[step - 1] ?? 0) + (isWorkingDayAt(index, covered) ? 1 : 0))
-    }
-    return offset >= 0 ? (counts[size] ?? 0) : -(counts[size] ?? 0)
+function serialReachOf(serials: readonly number[]): { readonly first: number; readonly last: number } {
+  let first = Number.POSITIVE_INFINITY
+  let last = Number.NEGATIVE_INFINITY
+  for (const at of serials) {
+    first = Math.min(first, at)
+    last = Math.max(last, at)
   }
+  return { first, last }
+}
+
+/** @purity pure */
+function lastOf(values: readonly number[]): number {
+  return values[values.length - 1] ?? 0
+}
+
+// Why: ahead[n] counts the working days in [zero, zero + n), behind[n] those in [zero - n, zero).
+interface RankCounts {
+  readonly zero: number
+  readonly ahead: readonly number[]
+  readonly behind: readonly number[]
+}
+
+// Spec: WH-3
+/** @purity pure */
+function rankCountsOf(index: CalendarIndex, zero: number, aheadSize: number, behindSize: number): RankCounts {
+  return {
+    zero,
+    ahead: countsFrom(index, zero, 1, Math.min(aheadSize, ACCEPTED_DAY_SPAN)),
+    behind: countsFrom(index, zero, -1, Math.min(behindSize, ACCEPTED_DAY_SPAN)),
+  }
+}
+
+/** @purity pure */
+function countsFrom(index: CalendarIndex, zero: number, step: 1 | -1, size: number): readonly number[] {
+  const counts = [0]
+  for (let at = 1; at <= size; at += 1) {
+    const covered = step > 0 ? zero + at - 1 : zero - at
+    counts.push((counts[at - 1] ?? 0) + (isWorkingDayAt(index, covered) ? 1 : 0))
+  }
+  return counts
+}
+
+// Spec: WH-3
+/** @purity pure */
+function rankAt(index: CalendarIndex, counts: RankCounts, atSerial: number): number {
+  const offset = atSerial - counts.zero
+  const size = Math.abs(offset)
+  if (size > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(dayFromSerial(counts.zero), dayFromSerial(atSerial))
+  const held = offset >= 0 ? counts.ahead : counts.behind
+  if (size >= held.length) return rankAt(index, rankCountsOf(index, counts.zero, offset, -offset), atSerial)
+  return offset >= 0 ? (held[size] ?? 0) : -(held[size] ?? 0)
+}
+
+// Why: ahead[n] is the n-th working day after zero, behind[n] the n-th before; a stopped side found none (T-214).
+interface RankWalk {
+  readonly zero: number
+  readonly calendarUid: number
+  readonly ahead: readonly number[]
+  readonly behind: readonly number[]
+  readonly isAheadStopped: boolean
+  readonly isBehindStopped: boolean
 }
 
 // Spec: WH-4
 /** @purity pure */
-function rankWalker(index: CalendarIndex, zero: number, calendarUid: number): (rank: number) => number {
-  const ahead = [zero]
-  const behind = [zero]
-  return /** @purity non-pure */ (rank) => {
-    const days = rank >= 0 ? ahead : behind
-    const step = rank >= 0 ? 1 : -1
-    while (days.length <= Math.abs(rank)) {
-      let at = (days[days.length - 1] ?? zero) + step
-      let walked = 0
-      while (!isWorkingDayAt(index, at)) {
-        if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(calendarUid)
-        at += step
-      }
-      days.push(at)
-    }
-    return days[Math.abs(rank)] ?? zero
+function rankWalkOf(index: CalendarIndex, zero: number, calendarUid: number, aheadRank: number, behindRank: number): RankWalk {
+  const ahead = workingDaysWalked(index, zero, 1, aheadRank)
+  const behind = workingDaysWalked(index, zero, -1, behindRank)
+  return {
+    zero,
+    calendarUid,
+    ahead: ahead.days,
+    behind: behind.days,
+    isAheadStopped: ahead.isStopped,
+    isBehindStopped: behind.isStopped,
   }
+}
+
+/** @purity pure */
+function workingDaysWalked(index: CalendarIndex, zero: number, step: 1 | -1,
+                           rank: number): { readonly days: readonly number[]; readonly isStopped: boolean } {
+  const days = [zero]
+  while (days.length <= rank) {
+    let at = (days[days.length - 1] ?? zero) + step
+    let walked = 0
+    while (!isWorkingDayAt(index, at)) {
+      if (walked++ > ACCEPTED_DAY_SPAN) return { days, isStopped: true }
+      at += step
+    }
+    days.push(at)
+  }
+  return { days, isStopped: false }
+}
+
+// Spec: WH-4
+/** @purity pure */
+function serialAtRank(index: CalendarIndex, walk: RankWalk, rank: number): number {
+  const isAhead = rank >= 0
+  const held = isAhead ? walk.ahead : walk.behind
+  const size = Math.abs(rank)
+  if (size < held.length) return held[size] ?? walk.zero
+  if (isAhead ? walk.isAheadStopped : walk.isBehindStopped) throw new NoWorkingDayReached(walk.calendarUid)
+  return serialAtRank(index, rankWalkOf(index, walk.zero, walk.calendarUid, isAhead ? size : 0, isAhead ? 0 : size), rank)
 }
 
 // Spec: FR-159, WH-1, WT-1, WT-5, FR-054
@@ -391,31 +459,38 @@ export function sideOfTaskColumn(task: MilestoneMark, column: string): DateTimeS
 export type InstantOnSide = (text: StoredText, side: DateTimeSide) => number | null
 
 // Spec: FR-054, WC-8
-// Why: one calendar index per reader (hold it for one pass), built only when a date without a time needs it.
+// Why: one calendar index per reader (hold it for one pass), built once when the reader is made (RVF-46).
 /** @purity pure */
 export function instantOnSideReader(within: WorkingCalendar | ScheduleData): InstantOnSide {
-  let index: TimeIndex | null = null
-  return instantOnSideOver(() => (index ??= timeIndexOf('calendar' in within ? within : workingCalendarOf(within))))
+  const index = timeIndexOf('calendar' in within ? within : workingCalendarOf(within))
+  return /** @purity pure */ (text, side) => instantOnSideAt(index, text, side)
 }
 
 // Spec: IMPS-767
 /** @purity pure */
-function instantOnSideOver(indexOnce: () => TimeIndex): InstantOnSide {
-  return /** @purity semi-pure-immutable */ (text, side) => {
-    const day = typeof text === 'string' && isDateWithoutTime(text) ? dayOf(text) : null
-    if (day === null) return instantOf(text)
-    const index = indexOnce()
-    const own = spansAt(index, serial(day))
-    const spans = own.length > 0 ? own : index.workingSet()
-    const edge = side === 'start' ? spans[0]?.from ?? 0 : spans[spans.length - 1]?.to ?? MINUTES_PER_CALENDAR_DAY
-    return serial(day) * MINUTES_PER_CALENDAR_DAY + edge
-  }
+function instantOnSideAt(index: TimeIndex, text: StoredText, side: DateTimeSide): number | null {
+  const day = dayWithoutTimeOf(text)
+  return day === null ? instantOf(text) : instantOfDayOnSide(index, day, side)
+}
+
+/** @purity pure */
+function dayWithoutTimeOf(text: StoredText): CalendarDay | null {
+  return typeof text === 'string' && isDateWithoutTime(text) ? dayOf(text) : null
+}
+
+/** @purity pure */
+function instantOfDayOnSide(index: TimeIndex, day: CalendarDay, side: DateTimeSide): number {
+  const own = spansAt(index, serial(day))
+  const spans = own.length > 0 ? own : index.workingSet
+  const edge = side === 'start' ? spans[0]?.from ?? 0 : spans[spans.length - 1]?.to ?? MINUTES_PER_CALENDAR_DAY
+  return serial(day) * MINUTES_PER_CALENDAR_DAY + edge
 }
 
 // Spec: FR-054, WC-8
 /** @purity pure */
 export function instantOnSide(within: WorkingCalendar, text: StoredText, side: DateTimeSide): number | null {
-  return instantOnSideReader(within)(text, side)
+  const day = dayWithoutTimeOf(text)
+  return day === null ? instantOf(text) : instantOfDayOnSide(timeIndexOf(within), day, side)
 }
 
 // Spec: FR-156, S-574, T-375
@@ -423,11 +498,9 @@ export function instantOnSide(within: WorkingCalendar, text: StoredText, side: D
 export function viewWallReader(dataRegion: string, viewTimeZone: unknown): (dataWall: number) => number {
   const viewRegion = viewRegionOf(dataRegion, viewTimeZone)
   if (viewRegion === dataRegion) return (dataWall) => dataWall
-  let clocks: readonly [ZoneClock, ZoneClock] | null = null
-  return /** @purity non-pure */ (dataWall) => {
-    clocks ??= [zoneClockOf(dataRegion), zoneClockOf(viewRegion)]
-    return viewWallOfDataWall(clocks[0], clocks[1], dataWall)
-  }
+  const dataClock = zoneClockOf(dataRegion)
+  const viewClock = zoneClockOf(viewRegion)
+  return (dataWall) => viewWallOfDataWall(dataClock, viewClock, dataWall)
 }
 
 // Spec: FR-054, FR-156, FR-158, T-375
@@ -443,7 +516,7 @@ export function shownInstantReader(schedule: ScheduleData, viewTimeZone: unknown
 
 /** @purity pure */
 export function plannedInstantsOf(within: WorkingCalendar, task: PlannedEnds): readonly [number, number] | null {
-  return plannedInstantsBy(instantOnSideReader(within), task)
+  return plannedInstantsBy((text, side) => instantOnSide(within, text, side), task)
 }
 
 /** @purity pure */
@@ -456,7 +529,7 @@ function plannedInstantsBy(onSide: InstantOnSide, task: PlannedEnds): readonly [
 // Spec: FR-011, T-019
 /** @purity pure */
 export function actualInstantsOf(within: WorkingCalendar, task: Task): readonly [number, number] | null {
-  return actualInstantsBy(instantOnSideReader(within), task)
+  return actualInstantsBy((text, side) => instantOnSide(within, text, side), task)
 }
 
 /** @purity pure */
@@ -528,7 +601,7 @@ interface TimeIndex {
   readonly days: CalendarIndex
   readonly weekdaySpans: readonly (readonly MinuteSpan[])[]
   readonly exceptionSpans: ReadonlyMap<number, readonly MinuteSpan[]>
-  readonly workingSet: () => readonly MinuteSpan[]
+  readonly workingSet: readonly MinuteSpan[]
 }
 
 const NO_SPANS: readonly MinuteSpan[] = []
@@ -608,12 +681,11 @@ function timeIndexOf(within: WorkingCalendar): TimeIndex {
     const own = spansOfTimes(exception.workingTimes)
     exceptionSpans.set(place, exception.dayWorking !== true ? NO_SPANS : own.length > 0 ? own : DEFAULT_SPANS)
   }
-  let workingSet: readonly MinuteSpan[] | undefined
   return {
     days: indexOfCalendar(within),
     weekdaySpans,
     exceptionSpans,
-    workingSet: () => (workingSet ??= spansOfTimes(workingTimeSetOf(within).workingTimes)),
+    workingSet: spansOfTimes(workingTimeSetOf(within).workingTimes),
   }
 }
 
@@ -679,7 +751,7 @@ function edgeSpansOf(index: TimeIndex, startSerial: number, endSerial: number): 
   return /** @purity pure */ (at) => {
     const held = spansAt(index, at)
     const isEdge = at === startSerial || at === endSerial
-    return isEdge && !isWorkingDayAt(index.days, at) ? index.workingSet() : held
+    return isEdge && !isWorkingDayAt(index.days, at) ? index.workingSet : held
   }
 }
 
@@ -704,16 +776,15 @@ export interface WorkingTimeCounter {
 }
 
 // Spec: FR-011, FR-012, IMPS-460, IMPS-461
-// Why: one calendar index for a whole recount; built per Task it parsed the calendar again for each Task (DFC-2472).
+// Why: one calendar index for a whole recount, made with the counter; built per Task it parsed again (DFC-2472).
 /** @purity pure */
 export function workingTimeCounterOf(within: WorkingCalendar): WorkingTimeCounter {
-  let index: TimeIndex | null = null
-  const indexOnce = (): TimeIndex => (index ??= timeIndexOf(within))
-  const onSide = instantOnSideOver(indexOnce)
+  const index = timeIndexOf(within)
+  const onSide: InstantOnSide = (text, side) => instantOnSideAt(index, text, side)
   const lengthOf = (ends: readonly [number, number] | null): number | null =>
-    ends === null ? null : ends[1] === ends[0] ? 0 : actualMinutesAt(indexOnce(), ends[0], ends[1])
+    ends === null ? null : ends[1] === ends[0] ? 0 : actualMinutesAt(index, ends[0], ends[1])
   return {
-    /** @purity non-pure */
+    /** @purity pure */
     plannedLengthMinutes: (task) => {
       const plan = plannedInstantsBy(onSide, task)
       return plan !== null && task.milestone === true ? 0 : lengthOf(plan)
