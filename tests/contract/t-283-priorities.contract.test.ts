@@ -31,7 +31,7 @@ const IN_4_FOCUS_OUTSIDE =
   '`GRS` は、焦点がウィンドウの外にあることを理由に、開いているウィンドウを段から外さないこと'
 const IN_4_PANEL_FOCUS_FIRST =
   '焦点がプロパティパネル（`FR-006`）の中にある間、`GRS` は、開いているウィンドウの段より先に、プロパティパネルの段で `Esc` を受けること'
-const SV_14_FILTER_FIRST = '列のフィルターが開いている間、 `Esc` を押したとき、`GRS` は、列のフィルターだけを閉じること。'
+const SV_14_FILTER_FIRST = '`Esc` が同じ段で検索ウィンドウに当たり、列のフィルターが開いているとき、`GRS` は、列のフィルターだけを閉じること。'
 const IN_4_SELECTION_AFTER_ARM = '⭐ **選択は構えの次に置く** —— **構えより前に置くと、構えたまま何かを選んでいるとき、構えを解除する手立てが `Esc` から消える'
 const NT_8_FIRST = '`GRS` は、この消去を、`Enter` と `Esc` のどの階層よりも先に行うこと'
 const NT_8_NOTHING_TO_CLEAR = '消すものが 1 つも無いとき、`GRS` は、`Enter` と `Esc` をこの階層で消費せずに次の階層へ渡すこと'
