@@ -10,7 +10,8 @@
 #
 # then add up the ranges in the headings (1-4 is four, 5-10 is six, and so
 # on). A heading may carry several numbers because one script answers them.
-# The ranges today are 1 + 4 + 8 + 4 + 79. (Recounted 2026-11-27 at check 99
+# The ranges today are 1 + 4 + 8 + 4 + 80. (Recounted 2026-12-06 at check 101
+# (inline script and style hashes against the page's Content-Security-Policy): 79 + 1. Recounted 2026-11-27 at check 99
 # (the part files of the split documents, plan B9): 78 + 1. Recounted 2026-11-25 at check 98
 # (screen words in code, JDG-3836): 77 + 1. Recounted 2026-11-24 at checks 95-97
 # (the test record of JDG-3827, @purity coverage of R7, the R1b gap counts): 74 + 3. Recounted 2026-11-08 at check 94
@@ -1440,6 +1441,19 @@ section "100 no hand-written src file grows past 1,000 lines"
 # 219 tracked src files, 18 over the limit.
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-file-size.py --self-test || failed
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-file-size.py || failed
+
+echo ""
+section "101 each inline script and style of a shipped page matches its Content-Security-Policy hash"
+# GT-2 #48: a letter changed in docs/about/index.html's language table left the
+# script's sha256 out of the policy, the browser blocked the script, and
+# ?lang=en stayed Japanese. Reads the tracked docs/ and dist/ pages with a
+# policy meta tag; names the page, the element, its line and the right hash.
+# After editing a page's script or style, `check-csp-hashes.py --fix` re-hashes.
+# MEASURED 2026-12-06: 4 pages with a policy, 0 problems. MEASURED by breaking
+# it: one space added inside docs/about/index.html's first <script> went red
+# naming the page, line 10 and the new hash; --fix returned it to green.
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-csp-hashes.py --self-test || failed
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-csp-hashes.py || failed
 
 echo ""
 section "NOT COVERED  what this run did not look at"

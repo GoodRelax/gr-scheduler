@@ -280,7 +280,7 @@ describe('the manuscript still says what these cases read', () => {
     )
     // Why: the retired consequence may still be printed as a named non-reason, quoted for check 42, so each
     // occurrence must be followed by the words that forbid resting on it.
-    const retired = '取り消しが 2 段になる'
+    const retired = '『元に戻す』が 2 段になる'
     for (let at = inSix.indexOf(retired); at >= 0; at = inSix.indexOf(retired, at + 1)) {
       expect(
         inSix.slice(at, at + 200),

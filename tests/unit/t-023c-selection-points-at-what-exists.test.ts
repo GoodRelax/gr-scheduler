@@ -356,7 +356,7 @@ describe('the manuscript still says what these cases read', () => {
   it('the rule still names more than one entrance, which is why more than one is walked', () => {
     // Why: read rather than copied, so an entrance added to that sentence reaches this file.
     const rule = closingRuleLine()
-    for (const entrance of ['表 T-050 の連鎖', 'タスクグループの削除', '取り消し／やり直し', '別の文書を開く']) {
+    for (const entrance of ['表 T-050 の連鎖', 'タスクグループの削除', '「元に戻す」／やり直し', '別の文書を開く']) {
       expect(rule, `the rule still names ${entrance}`).toContain(entrance)
     }
   })

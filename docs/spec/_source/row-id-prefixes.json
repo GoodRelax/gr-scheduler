@@ -2025,7 +2025,7 @@
    "standsFor": "Undo",
    "meaning": {
     "en": "What undo covers and what it does not",
-    "ja": "取り消しの対象と対象外"
+    "ja": "「元に戻す」の対象と対象外"
    },
    "section": "T-027",
    "xOwner": "spec"

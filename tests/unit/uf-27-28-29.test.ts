@@ -171,7 +171,7 @@ const STARTING_STAMP = {
   fileSavedAt: '2026-08-19T09:00:00Z',
 } as const
 
-const SJ_2_NO_STEP = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、取り消しの段に積まないこと。'
+const SJ_2_NO_STEP = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、「元に戻す」の段に積まないこと。'
 
 const OPEN_SCHEDULE: Loose = {
   ...SMALL_SCHEDULE,

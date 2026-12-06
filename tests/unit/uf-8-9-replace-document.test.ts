@@ -63,7 +63,7 @@ const headingWith = (needle: string): string => {
 const COL_WS3 = headingWith('WS-3')
 const COL_HISTORY = headingWith('履歴')
 const COL_STAMP = headingWith('刻印')
-const COL_UNDO_STEP = headingWith('取り消し')
+const COL_UNDO_STEP = headingWith('元に戻す')
 
 const cellOf = (row: string, column: string): string => {
   const found = T_230.rows.find((one) => one.id === row)
@@ -692,8 +692,8 @@ describe('表 T-230 の刻印の欄 -- 行ごとに', () => {
 })
 
 // Spec: WS-4, T-027
-describe('表 T-230 の取り消しの 1 段の欄 -- 行ごとに', () => {
-  it('GIVEN the 取り消しの 1 段 column WHEN its six cells are read THEN five say 積まない and one delegates to 表 T-027', () => {
+describe('表 T-230 の「元に戻す」の 1 段の欄 -- 行ごとに', () => {
+  it('GIVEN the 「元に戻す」の 1 段 column WHEN its six cells are read THEN five say 積まない and one delegates to 表 T-027', () => {
     const delegating = ROWS.filter((row) => cellOf(row, COL_UNDO_STEP).includes('T-027'))
     expect(delegating).toEqual(['RD-3'])
     for (const row of ROWS) {
@@ -1023,7 +1023,7 @@ describe('表 T-230 RD-7 -- 扱いは `RD-4` と同じであり、選んだの�
     expect(landed.documentStamp!.fileSavedAt).toBe(drive.ws3Document.documentStamp!.fileSavedAt)
   })
 
-  it('取り消しの 1 段: RD-7 (積まない) pushes none', () => {
+  it('「元に戻す」の 1 段: RD-7 (積まない) pushes none', () => {
     const drive = driveOf('RD-7')
     const one = bench(drive.start)
     accepted(one.run(drive.call))

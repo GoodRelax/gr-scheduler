@@ -26,7 +26,7 @@ export const HF_15_BETWEEN = '描かれていないタスクグループのあ�
 export const HF_15_WITH_DESCENDANTS = '上のタスクグループの直後に入れること。`GRS` は、運んだタスクグループを配下ごと動かすこと。'
 export const HF_15_ONLY_THE_GRABBED = '複数のタスクグループを選んでいる間も、`GRS` は、掴んだ 1 つだけを動かすこと。'
 export const HF_15_NO_WRITE_IN_PLACE = '元の場所と同じ所で離したとき、`GRS` は書き込まないこと。'
-export const HF_15_ONE_WRITE = '元の場所と違う所で離したとき、`GRS` は、表 T-108 の `CM-73` を 1 回書くこと（取り消しの 1 手、`UN-4`）。'
+export const HF_15_ONE_WRITE = '元の場所と違う所で離したとき、`GRS` は、表 T-108 の `CM-73` を 1 回書くこと（「元に戻す」の 1 手、`UN-4`）。'
 export const HF_15_ESCAPE = '運んでいる間に `Esc` を押したとき、`GRS` は運ぶのをやめること（`IN-4`）。'
 export const HF_15_DRAW_TARGET =
   '運んでいる間に `Esc` を押したとき、`GRS` は運ぶのをやめること（`IN-4`）。タスクグループを握っている間、`GRS` は落ち先を描くこと。'
