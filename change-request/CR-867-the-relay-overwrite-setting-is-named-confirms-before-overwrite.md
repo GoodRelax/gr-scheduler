@@ -22,7 +22,7 @@
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
 1. ⭐ 古い名を読み替える互換は作らない（裁定 a にない）。古いキーで「切」を保存していた人は、拡張を入れ直したとき既定の「入」に戻る。古い引数 `--confirmBeforeOverwrite false` を手で渡すコマンド行の人も、引数が読まれず「入」になる。どちらも上書きの前に確かめる側、つまり安全な側に倒れる。
-2. ⭐ 試験は束の設定のキーがちょうど 2 つ（`saveFolder`・`confirmsBeforeOverwrite`）であることを確かめる。古い名の 2 つ目の綴りが混ざれば赤になる。
+2. ⭐ 試験は束の設定のキーがちょうど 2 つ（`saveFolder`・`confirmsBeforeOverwrite`）であることと、束が渡す引数の名を組んだ入口が同じ名で読むことを確かめる。古い名の 2 つ目の綴りが混ざるか、片方だけ名が変われば赤になる。
 3. ⭐ 用語集に設定のキーの項は足さない。今の用語集は取次の設定を項に持たず（`saveFolder` は拒否の欄の名として載る）、この CR は名を替えるだけである。
 4. ⭐ 改名の記録（古い CR・変更履歴の古い行・`studies/`・GQA・rulings の引用）は書き換えない。
 
@@ -53,7 +53,7 @@ Agent API        変わらない —— 呼び方（表 T-107）に設定は入�
 
 ## 3. リリースノートに載せる文
 
-β 版のリリースノートに、次の 1 行を載せる（リリースの調整役が書く）。
+β 版のリリースノートに、次の 1 行を載せる（リリースの調整役が書く）。画面に出る題は変わらないので、名が変わったことは書かず、利用者がすることと起きることだけを書く。
 
-- 日本語: GRS Relay の「Confirm before overwrite」（上書きの前に確認する）を切にしていた人は、拡張の設定で切にし直してください。設定の名が変わり、既定の入に戻ります。
-- English: If you had turned off "Confirm before overwrite" in the GRS Relay extension settings, turn it off again. The setting was renamed and is back to its default, on.
+- 日本語: GRS Relay の拡張機能の設定で「Confirm before overwrite」（上書きの前に確認する）をオフにしていた人は、もう一度オフにしてください。この版に更新すると、既定のオンに戻ります。
+- English: If you turned off "Confirm before overwrite" in the GRS Relay extension settings, turn it off again. Updating to this version resets it to its default, on.

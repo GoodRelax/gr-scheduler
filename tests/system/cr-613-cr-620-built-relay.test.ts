@@ -132,6 +132,19 @@ test('design 7 / AG-12 (9): the manifest asks for saveFolder and confirmsBeforeO
   ])
 })
 
+// Spec: AG-12
+test('design 7 / AG-12 (9): every --argument the manifest passes is read by the built entry under the same name', () => {
+  const manifest = JSON.parse((bundled().get('manifest.json') ?? Buffer.alloc(0)).toString('utf8')) as {
+    server?: { mcp_config?: { args?: string[] } }
+  }
+  const passed = (manifest.server?.mcp_config?.args ?? []).filter((one) => one.startsWith('--')).map((one) => one.slice(2))
+  const entry = (bundled().get(SERVER_ENTRY) ?? Buffer.alloc(0)).toString('utf8')
+  const read = [...entry.matchAll(/argumentOf\("([A-Za-z]+)"\)/g)].map((found) => found[1])
+  expect(passed).toEqual(['saveFolder', 'confirmsBeforeOverwrite'])
+  expect([...new Set(read)].sort()).toEqual([...passed].sort())
+  expect(entry).toContain('confirmsBeforeOverwrite: argumentOf("confirmsBeforeOverwrite") !== "false"')
+})
+
 // Why: design 6 (CR-799, CR-820) -- the version is the UTC time held as grsRelayBuiltAt in tools/artifact-versions.json (never asked of git):
 // builtAt for people, YEAR.MMDD.HHMMSS for semver.
 function expectedBuild(): { builtAt: string; semver: string } {
