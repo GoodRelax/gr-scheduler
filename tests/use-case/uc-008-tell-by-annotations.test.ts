@@ -12,8 +12,7 @@ const OFFSET = { dx: 60, dy: -40 }
 
 // Why: AR-5 and AR-6 act only where the press hits nothing; on a drawn bar the existing item wins
 // (T-023b), so a fixed point breaks whenever the sample moves a bar under it (DFC-2132).
-// Trap: a grab area reaches past the drawn bar by up to 12 px (S-250 and its kin), so a band pixel can still press a bar end.
-// Why: bare means the band also lies under every point that far away; CR-873 found a first band pixel 9.8 px left of a bar.
+// Trap: a grab area reaches up to 12 px past a bar (S-250 and kin), so the band must also lie under every point that far away (CR-873).
 const GRAB_REACH = Math.max(...Object.values(grabSizesOf())) + 1
 const bareSpotNear = (page: Page, near: { x: number; y: number }): Promise<{ x: number; y: number }> =>
   page.evaluate(({ x, y, reach }) => {
