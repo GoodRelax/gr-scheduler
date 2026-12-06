@@ -1,4 +1,4 @@
-// CR-871 (BGQA17 5-3, scene 3) Feature: the schedule filter (TD-8) does not arm the folding controls; what appears folded (IMPS-1979) does.
+// CR-871 (BGQA17 5-3, scene 3) Feature: the schedule filter (TD-8) does not arm the folding controls; what appears collapsed (IMPS-1979) does.
 
 import { describe, expect, it } from 'vitest'
 
@@ -54,11 +54,11 @@ const drawnIds = (view: ScreenView): readonly string[] =>
   [...view.taskGroupPanel.pinnedTitles, ...view.taskGroupPanel.titles].map((one) => one.taskGroupId)
 
 describe('CR-871 -- the manuscript these cases are driven by', () => {
-  it('IMPS-1979: the schedule filter and the scroll do not make a task group appear folded', () => {
+  it('IMPS-1979: the schedule filter and the scroll do not make a task group appear collapsed', () => {
     expect(REQUIREMENTS).toContain(IMPS_1979_NOT_THE_FILTER)
   })
 
-  it('HF-10: the head Expand Below is faint only while no task group appears folded', () => {
+  it('HF-10: the head Expand Below is faint only while no task group appears collapsed', () => {
     expect(REQUIREMENTS).toContain(HF_10_FAINT)
   })
 })
@@ -80,7 +80,7 @@ describe('Scenario (BGQA17 scene 3): Given a tree A > A1 > A1a and B > B1 drawn 
     for (const id of [B, B1]) expect(drawn, id).toContain(id)
   })
 
-  it('Then IC-74 and the head Expand One Level (IC-92) are faint: none of them appears folded', async () => {
+  it('Then IC-74 and the head Expand One Level (IC-92) are faint: none of them appears collapsed', async () => {
     const built = await expandedThenFiltered()
     expect(built.last().taskGroupPanel.canOpenEveryTaskGroup).toBe(false)
     expect(built.last().taskGroupPanel.canOpenLevelZero).toBe(false)
@@ -147,7 +147,7 @@ describe('Scenario: Given every task group shown; When the schedule filter draws
   })
 })
 
-describe('Scenario: Given every task group automatic and drawn by the zoom, none appearing folded; When the schedule filter draws only the task of B1', () => {
+describe('Scenario: Given every task group automatic and drawn by the zoom, none appearing collapsed; When the schedule filter draws only the task of B1', () => {
   async function filteredToB1() {
     return paletteStage({ document: withFilter(taskGroupDocument(treeWith(), EVERY_LEVEL_DEEP), [B1]) as never })
   }

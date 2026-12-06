@@ -207,7 +207,7 @@ describe('each task group (HF-18, HF-2, HF-6, HF-15, FR-098)', () => {
     expect(row?.textContent ?? '').toMatch(/(^|\D)4(\D|$)/)
   })
 
-  it('HF-2 薄く描くこと / FR-029 -- the open-all control of a task group with no descendant appearing folded (IMPS-1979) is faint, yet not host-disabled', () => {
+  it('HF-2 薄く描くこと / FR-029 -- the open-all control of a task group with no descendant appearing collapsed (IMPS-1979) is faint, yet not host-disabled', () => {
     const built = drawn({ pinnedTitles: [], titles: [PLAIN, title('g-live', 100)] })
     const openAll = iconFor('HF-2')
     const faint = iconEntry(taskGroupNode(built, 'g-plain')[0] as FakeElement, openAll)
