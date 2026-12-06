@@ -19616,6 +19616,23 @@
    ]
   },
   {
+   "key": "openAnywayIcon",
+   "label": {
+    "en": "Open Anyway",
+    "ja": "続けて開く"
+   },
+   "definition": {
+    "en": "Leave out the broken parts and open the rest",
+    "ja": "壊れた所を捨てて、残りを開く"
+   },
+   "xGroup": "icons",
+   "xSpecTableRowId": "IC-170",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "grsResetIcon",
    "label": {
     "en": "GRS Reset",

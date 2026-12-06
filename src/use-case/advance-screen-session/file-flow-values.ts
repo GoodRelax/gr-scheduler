@@ -71,6 +71,7 @@ export type FileFlowSurfaceName = 'U-56' | 'U-61' | 'U-62'
 export type FileFlowImportAnswer =
   | { readonly kind: 'openChoice'; readonly openChoice: FileFlowOpenChoice }
   | { readonly kind: 'mergeMapping'; readonly mergeMapping: FileFlowMergeMapping }
+  | { readonly kind: 'brokenSpotsLeftOut' }
 
 export interface FileFlowIncomingFile {
   readonly fileName: string | null
@@ -87,6 +88,7 @@ export interface FileFlowValuesStateCarried {
   readonly openRoute: FileFlowOpenRoute
   readonly mergeCandidates: readonly FileFlowMergeCandidate[]
   readonly unreadColumns: readonly string[]
+  readonly leftOutTaskNames: readonly (string | null)[]
   readonly question: FileFlowQuestion
   // Why: null is a question a file operation raised; its answer is carried on by that machine.
   readonly owedAction: FileFlowOwedAction | null
@@ -108,8 +110,9 @@ export interface FileFlowValuesEventCarried {
   readonly missingTaskNames: FileFlowValuesStateCarried['missingTaskNames']
   readonly reportedCounts: FileFlowValuesStateCarried['reportedCounts']
   readonly openedFileName: string | null
-  readonly mergeCandidates: readonly FileFlowMergeCandidate[]
-  readonly unreadColumns: readonly string[]
+  readonly mergeCandidates: FileFlowValuesStateCarried['mergeCandidates']
+  readonly unreadColumns: FileFlowValuesStateCarried['unreadColumns']
+  readonly leftOutTaskNames: FileFlowValuesStateCarried['leftOutTaskNames']
   readonly fixBundle: FileFlowFixBundle | null
 }
 
@@ -143,6 +146,8 @@ export type FileFlowValuesKey =
   | 'fileOperationStateMachine.awaitingDiscardAnswer'
   | 'fileOperationStateMachine.importingDocument'
   | 'fileOperationStateMachine.awaitingMergeMapping'
+  | 'fileOperationStateMachine.awaitingBrokenSpotsAnswer'
+  | 'fileOperationStateMachine.leavingOutBrokenSpots'
   | 'fileOperationStateMachine.writingDocumentFile'
   | 'confirmationStateMachine.notAsked'
   | 'confirmationStateMachine.questionAsked'
@@ -156,6 +161,8 @@ export type FileOperationState =
   | { readonly kind: 'awaitingDiscardAnswer' }
   | { readonly kind: 'importingDocument' }
   | { readonly kind: 'awaitingMergeMapping'; readonly mergeCandidates: FileFlowValuesStateCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesStateCarried['unreadColumns'] }
+  | { readonly kind: 'awaitingBrokenSpotsAnswer'; readonly openRoute: FileFlowValuesStateCarried['openRoute']; readonly unreadColumns: FileFlowValuesStateCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesStateCarried['leftOutTaskNames'] }
+  | { readonly kind: 'leavingOutBrokenSpots'; readonly openRoute: FileFlowValuesStateCarried['openRoute'] }
   | { readonly kind: 'writingDocumentFile'; readonly fixBundle: FileFlowValuesStateCarried['fixBundle'] }
 
 export type ConfirmationState =
@@ -192,6 +199,8 @@ export type FileFlowValuesEvent =
   | { readonly type: 'documentFileRead'; readonly question: FileFlowValuesEventCarried['question']; readonly incomingFile: FileFlowValuesEventCarried['incomingFile'] }
   | { readonly type: 'documentOpenFailed' }
   | { readonly type: 'mergeMappingAsked'; readonly mergeCandidates: FileFlowValuesEventCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns'] }
+  | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames'] }
+  | { readonly type: 'brokenSpotsAccepted' }
   | { readonly type: 'documentOpenLanded'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice'] }
   | { readonly type: 'overwriteQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'documentFileSaved'; readonly openedFileName: FileFlowValuesEventCarried['openedFileName'] }
@@ -254,6 +263,8 @@ const FILE_FLOW_VALUES_GUARDS = {
   isBaselineRoute: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
       values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
+      : values.currentFileOperationState.kind === 'awaitingBrokenSpotsAnswer' ? values.currentFileOperationState.openRoute
+      : values.currentFileOperationState.kind === 'leavingOutBrokenSpots' ? values.currentFileOperationState.openRoute
       : null
     return fileOperationOpenRoute === 'baseline'
   },
@@ -284,6 +295,8 @@ const FILE_FLOW_VALUES_GUARDS = {
   isReplaceWithoutChooser: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
       values.currentFileOperationState.kind === 'readingDocumentFile' ? values.currentFileOperationState.openRoute
+      : values.currentFileOperationState.kind === 'awaitingBrokenSpotsAnswer' ? values.currentFileOperationState.openRoute
+      : values.currentFileOperationState.kind === 'leavingOutBrokenSpots' ? values.currentFileOperationState.openRoute
       : null
     return (fileOperationOpenRoute === 'reopen') || (fileOperationOpenRoute === 'drop')
   },
@@ -410,11 +423,12 @@ function fixBundleIssued(operation: FileOperationState): Effects {
   return [{ type: 'issueDelayFixBundle', fixBundle: operation.fixBundle }]
 }
 
-// Spec: T-290, OP-3, OP-13, OP-15, OP-19
+// Spec: T-290, OP-3, OP-13, OP-15, OP-19, IMPS-2015
+// Why: a document read with its broken spots left out goes on as a read one does (FR-382).
 /** @purity pure */
 function onDocumentFileRead(values: FileFlowValues, event: EventOf<'documentFileRead'>): FileFlowStep {
   const operation = values.currentFileOperationState
-  if (operation.kind !== 'readingDocumentFile') return unchanged(values)
+  if (operation.kind !== 'readingDocumentFile' && operation.kind !== 'leavingOutBrokenSpots') return unchanged(values)
   if (FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values)) return discardAskedWhenUnsaved(values, event.question)
   if (FILE_FLOW_VALUES_GUARDS.isBaselineRoute(values)) {
     const importing: FileOperationState = { kind: 'importingDocument' }
@@ -428,7 +442,7 @@ function onDocumentFileRead(values: FileFlowValues, event: EventOf<'documentFile
 /** @purity pure */
 function onDocumentOpenFailed(values: FileFlowValues): FileFlowStep {
   const kind = values.currentFileOperationState.kind
-  if (kind !== 'readingDocumentFile' && kind !== 'importingDocument') return unchanged(values)
+  if (kind !== 'readingDocumentFile' && kind !== 'importingDocument' && kind !== 'leavingOutBrokenSpots') return unchanged(values)
   return combined(values, { currentFileOperationState: IDLE }, NO_EFFECTS)
 }
 
@@ -493,24 +507,52 @@ function onMergeMappingAsked(values: FileFlowValues, event: EventOf<'mergeMappin
   return combined(values, { currentFileOperationState: mapping }, [{ type: 'raiseFlowSurface', surfaceName: 'U-61' }])
 }
 
-// Spec: T-290, MM-1, MM-2, MM-4
+// Spec: FR-382, IMPS-2014, IMPS-2017
+/** @purity pure */
+function onBrokenSpotsAsked(values: FileFlowValues, event: EventOf<'brokenSpotsAsked'>): FileFlowStep {
+  const operation = values.currentFileOperationState
+  if (operation.kind !== 'readingDocumentFile') return unchanged(values)
+  const asking: FileOperationState = {
+    kind: 'awaitingBrokenSpotsAnswer',
+    openRoute: operation.openRoute,
+    unreadColumns: event.unreadColumns,
+    leftOutTaskNames: event.leftOutTaskNames,
+  }
+  return combined(values, { currentFileOperationState: asking }, [{ type: 'raiseFlowSurface', surfaceName: 'U-61' }])
+}
+
+// Spec: FR-382, IMPS-2015, IC-170
+/** @purity pure */
+function onBrokenSpotsAccepted(values: FileFlowValues): FileFlowStep {
+  const operation = values.currentFileOperationState
+  if (operation.kind !== 'awaitingBrokenSpotsAnswer') return unchanged(values)
+  const leaving: FileOperationState = { kind: 'leavingOutBrokenSpots', openRoute: operation.openRoute }
+  const answer: FileFlowImportAnswer = { kind: 'brokenSpotsLeftOut' }
+  return combined(values, { currentFileOperationState: leaving }, [{ type: 'importIncomingDocument', answer }])
+}
+
+// Spec: T-290, MM-1, MM-2, MM-4, IMPS-2016, IMPS-2020
+// Why: the broken-spots question shows IC-97 alone of the merge entries, so any answer there cancels.
 /** @purity pure */
 function onMergeMappingAnswered(values: FileFlowValues, event: EventOf<'mergeMappingAnswered'>): FileFlowStep {
-  if (values.currentFileOperationState.kind !== 'awaitingMergeMapping') return unchanged(values)
-  if (FILE_FLOW_VALUES_GUARDS.isImportCanceled(event)) {
+  const kind = values.currentFileOperationState.kind
+  const isMapping = kind === 'awaitingMergeMapping'
+  if (kind === 'awaitingBrokenSpotsAnswer' || (isMapping && FILE_FLOW_VALUES_GUARDS.isImportCanceled(event))) {
     return combined(values, { currentFileOperationState: IDLE }, [{ type: 'discardIncomingDocument' }])
   }
+  if (!isMapping) return unchanged(values)
   const importing: FileOperationState = { kind: 'importingDocument' }
   const answer: FileFlowImportAnswer = { kind: 'mergeMapping', mergeMapping: event.mergeMapping }
   return combined(values, { currentFileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
 }
 
-// Spec: T-290, IC-52, IN-4
+// Spec: T-290, IC-52, IN-4, IMPS-2016
 /** @purity pure */
 function onFlowSurfaceClosed(values: FileFlowValues, event: EventOf<'flowSurfaceClosed'>): FileFlowStep {
   const kind = values.currentFileOperationState.kind
   const isChooser = kind === 'awaitingOpenChoice' && FILE_FLOW_VALUES_GUARDS.isOpenChooserSurface(event)
-  const isReview = kind === 'awaitingMergeMapping' && FILE_FLOW_VALUES_GUARDS.isDifferenceReviewSurface(event)
+  const isAsking = kind === 'awaitingMergeMapping' || kind === 'awaitingBrokenSpotsAnswer'
+  const isReview = isAsking && FILE_FLOW_VALUES_GUARDS.isDifferenceReviewSurface(event)
   const isReport = FILE_FLOW_VALUES_GUARDS.isImportReportSurface(event)
   const droppedTaskNames = isReport ? emptied(values.droppedTaskNames) : values.droppedTaskNames
   const missingTaskNames = isReport ? emptied(values.missingTaskNames) : values.missingTaskNames
@@ -628,6 +670,8 @@ const HANDLERS: {
   documentFileRead: onDocumentFileRead,
   documentOpenFailed: onDocumentOpenFailed,
   mergeMappingAsked: onMergeMappingAsked,
+  brokenSpotsAsked: onBrokenSpotsAsked,
+  brokenSpotsAccepted: onBrokenSpotsAccepted,
   documentOpenLanded: onDocumentOpenLanded,
   overwriteQuestionRaised: onOverwriteQuestionRaised,
   documentFileSaved: onDocumentFileSaved,

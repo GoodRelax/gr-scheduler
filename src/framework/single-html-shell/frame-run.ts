@@ -264,6 +264,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly confirmation: RaisedConfirmation | null
   readonly mergeCandidates: readonly MergeCandidateLine[]
   readonly unreadColumns: readonly string[]
+  readonly leftOutTaskNames: Exclude<ScreenViewReadings['leftOutTaskNames'], undefined>
   readonly droppedTaskNames: readonly (string | null)[]
   readonly missingTaskNames: ScreenSession['fileFlow']['missingTaskNames']
   readonly reportedCounts?: ScreenSession['fileFlow']['reportedCounts']

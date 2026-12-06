@@ -1088,7 +1088,7 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
     const note = (read.document.scheduleData.commentBoxes as unknown as readonly Record<string, any>[])[0]!
     expect(Object.keys(note['style'])).not.toContain('stroke')
-    expect(read.unreadColumns, 'the missing stroke was told as unread').toEqual([])
+    expect('unreadColumns' in read, 'the missing stroke was told as unread').toBe(false)
     expect(read.clampedCount, 'the missing stroke was told as clamped').toBe(0)
     const svg = stage({ notes: [{ withoutStroke: true }] }).lastSvg()
     expect(leaderTags(svg), 'a leader line was drawn').toEqual([])

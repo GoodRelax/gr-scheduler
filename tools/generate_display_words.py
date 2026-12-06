@@ -476,7 +476,10 @@ DROP_CUE_PARTS = ('dropToOpen',)
 # row, so it is HELD HERE, the same move as OPEN_CHOOSER_PARTS. KEYS, not words.
 # DFC-3773: originMatchNote is the line under a candidate that another incoming
 # task also reaches by origin (MG-3); {name} is that task's name.
-DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote')
+# CR-865: the two lines and the two headings the same surface shows when it
+# asks about the broken spots of a same-version document (FR-382, IMPS-2014).
+DIFFERENCE_REVIEW_PARTS = ('separateNote', 'originMatchNote', 'brokenSpotsText', 'brokenSpotsNextStep',
+                           'leftOutColumnsHeading', 'leftOutTasksHeading')
 # CR-677: the one line the Save As Dialog (U-54, FR-096) shows under its
 # format grid while the document fixes its fit span (S-532, CR-690). No
 # table holds it as a row, so it is HELD HERE, the same move as

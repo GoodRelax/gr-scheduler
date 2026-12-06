@@ -802,7 +802,7 @@ describe('GRS JSON read: a highlight box missing a look key gets nothing added, 
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
     const box = (read.document.scheduleData.highlightBoxes as unknown as readonly Record<string, any>[])[0]!
     expect(Object.keys(box['style'])).not.toContain('stroke')
-    expect(read.unreadColumns, 'the missing stroke was told as unread').toEqual([])
+    expect('unreadColumns' in read, 'the missing stroke was told as unread').toBe(false)
     expect(read.clampedCount, 'the missing stroke was told as clamped').toBe(0)
     const svg = stage({ boxes: [{ withoutStroke: true }] }).lastSvg()
     expect(tagsOf(svg, FRAME_FIGURE(BOX_ID)), 'an outline was drawn').toEqual([])

@@ -1,4 +1,4 @@
-// DFC-357 / FR-073 fix-confirmation anchor: a newer document is opened, not refused.
+// DFC-357 / FR-073 fix-confirmation anchor: a newer document with nothing unread is opened, not refused (FR-360 refuses the rest).
 
 import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
@@ -18,13 +18,13 @@ function templateCopy(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(startupTemplate)) as Record<string, unknown>
 }
 
-function handed(version: string): string {
+function handed(version: string, isColumnPlanted = true): string {
   const root = templateCopy()
   root['schemaVersionUtc'] = version
   const schedule = root['scheduleData'] as { tasks: Record<string, unknown>[] }
   const first = schedule.tasks[0]
   if (first === undefined) throw new Error('the startup template holds no task to plant on')
-  first[COLUMN_FROM_THE_FUTURE] = 'carried, not dropped'
+  if (isColumnPlanted) first[COLUMN_FROM_THE_FUTURE] = 'carried, not dropped'
   return JSON.stringify(root)
 }
 
@@ -33,28 +33,22 @@ describe('DFC-357 / FR-073 -- a version newer than this build is opened, not ref
     expect(NEWER_THAN_KNOWN > GREATEST_KNOWN).toBe(true)
   })
 
-  it('opens it (MUST), and does not refuse it (MUST NOT)', () => {
-    const read = documentFromJson(handed(NEWER_THAN_KNOWN), GREATEST_KNOWN)
+  // Spec: IMPS-1002, IMPS-1008
+  it('opens it when nothing in it goes unread (MUST), and does not refuse it (MUST NOT)', () => {
+    const read = documentFromJson(handed(NEWER_THAN_KNOWN, false), GREATEST_KNOWN)
     expect(read.ok, read.ok ? '' : `refused: ${JSON.stringify(read.faults)}`).toBe(true)
     if (!read.ok) return
     expect(read.formatVersion).toBe('newerThanKnown')
   })
 
-  it('names the column it could not read, so that the telling has something to lay out', () => {
+  // Spec: FR-360, IMPS-1005
+  it('refuses it with RS-64 when a column in it cannot be read, naming the column, rather than dropping it to open', () => {
     const read = documentFromJson(handed(NEWER_THAN_KNOWN), GREATEST_KNOWN)
-    expect(read.ok).toBe(true)
-    if (!read.ok) return
-    expect(read.unreadColumns).toEqual([COLUMN_FROM_THE_FUTURE])
-  })
-
-  // Spec: IMPS-1006
-  it('drops the unread column from the document it opens, rather than carrying it (MUST)', () => {
-    const read = documentFromJson(handed(NEWER_THAN_KNOWN), GREATEST_KNOWN)
-    expect(read.ok).toBe(true)
-    if (!read.ok) return
-    const tasks = (read.document as unknown as { scheduleData: { tasks: Record<string, unknown>[] } })
-      .scheduleData.tasks
-    expect(tasks[0] !== undefined && Object.hasOwn(tasks[0], COLUMN_FROM_THE_FUTURE)).toBe(false)
+    expect(read.ok, 'FR-360: a newer document with an unread column is not opened').toBe(false)
+    if (read.ok) return
+    expect(read.reason, 'FR-360: the refusal carries RS-64').toBe('RS-64')
+    expect(read.faults.some((one) => one.at.endsWith(COLUMN_FROM_THE_FUTURE))).toBe(true)
+    expect(read.repair, 'IMPS-1005: nothing is offered to go on past').toBeUndefined()
   })
 
   // Why: the contrast rule 04 section 2 asks for -- if the repair had gone
@@ -90,6 +84,5 @@ describe('DFC-357 / FR-073 -- a version newer than this build is opened, not ref
     expect(read.ok).toBe(true)
     if (!read.ok) return
     expect(read.formatVersion).toBe('notCompared')
-    expect(read.unreadColumns).toEqual([])
   })
 })
