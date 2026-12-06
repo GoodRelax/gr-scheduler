@@ -4808,6 +4808,21 @@ def ordered_like(value, shape):
                 if key in value)
 
 
+# DFC-4029: the one task group empty_document hands the converter and takes out
+# of the beta again; table T-342 holds no task group.
+EMPTY_STAND_IN_TASK_GROUP = {
+    'id': '00000000-0000-4000-8000-000000000000',
+    'parentId': None,
+    'name': 'stand-in',
+    'derivedFromTaskUid': None,
+    'order': 0,
+    'treeState': 'auto',
+    'editPermission': None,
+    'color': None,
+    'minHeightPx': None,
+}
+
+
 def empty_document():
     """Table T-342 -- the empty document FR-095 starts afresh with.
 
@@ -4848,7 +4863,10 @@ def empty_document():
             'tasks': [],
             'resources': [],
             'assignments': [],
-            'taskGroups': [],
+            # DFC-4029: the converter mends an alpha document with no task group by
+            # adding one and saying so, and beta_of refuses any converter note. So one
+            # stand-in task group goes in here and comes out of the beta below.
+            'taskGroups': [EMPTY_STAND_IN_TASK_GROUP],
             'taskGroupMembers': [],
             'taskVisuals': [],
             'commentBoxes': [],
@@ -4868,6 +4886,14 @@ def empty_document():
         'changeLog': [],
     }
     document = beta_of(alpha, settings)
+    groups = document['scheduleData']['taskGroups']
+    insist([group['id'] for group in groups] == [EMPTY_STAND_IN_TASK_GROUP['id']],
+           'the converter wrote other task groups than the stand-in one: %s'
+           % ', '.join(str(group.get('id')) for group in groups))
+    insist(not document['scheduleData'].get('taskGroupMembers'),
+           'the converter put a task in the stand-in task group')
+    # T-342: no task group, which the beta writes by leaving the key out.
+    del document['scheduleData']['taskGroups']
     check_schema(document)
     return document
 
