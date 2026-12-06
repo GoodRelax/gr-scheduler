@@ -105,8 +105,10 @@ TREE_WORD = dict((key, word) for key, _, word in TREES)
 # neither registers nor faults them.
 SCOPED_TREES = ('review',)
 
-# Folders that are not manuscripts.
-SKIP_DIRS = ('output', '__pycache__')
+# Folders that are not manuscripts. docs/development-records/owner-qa holds the
+# owner's Q&A sheets (GQA, owner 2026-12-06); their option tables quote rows of
+# the specification and define none.
+SKIP_DIRS = ('output', '__pycache__', 'owner-qa')
 
 # Files that are verbatim copies of an external master, not manuscripts of
 # this repository: their example tables ("FR-012", "CH-001") define no row of
