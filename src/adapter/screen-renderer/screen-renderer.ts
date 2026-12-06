@@ -566,9 +566,6 @@ export type OpenModal =
       readonly surface: 'Difference Review'
       readonly candidates: readonly DifferenceReviewLine[]
       readonly unreadColumns: readonly string[]
-      readonly unreadText: string
-      readonly unreadNextStep: string
-      readonly unreadNextStepLink?: LinkedWords
       readonly separateNote: string
     })
   | (OpenSurface & {

@@ -311,33 +311,24 @@ const STARTUP_NOTICE_REASON: Readonly<Record<StartupNoticeCode, StartupNoticeRea
   handedUnreadable: 'RS-26',
 }
 
-const NEWER_FORMAT_UNREAD_REASON: StartupNoticeReason = 'RS-48'
-
 const NEWER_FORMAT_OPENED_REASON: StartupNoticeReason = 'RS-63'
 
 const NEWER_FORMAT_REFUSED_REASON: StartupNoticeReason = 'RS-64'
 
-// Spec: IMPS-1008
-/** @purity pure */
-function newerFormatReasonOf(unreadColumns: readonly string[]): StartupNoticeReason {
-  return unreadColumns.length > 0 ? NEWER_FORMAT_UNREAD_REASON : NEWER_FORMAT_OPENED_REASON
-}
-
 interface StartupReadings {
   readonly clampedCount: number
-  readonly unreadColumns: readonly string[]
   readonly isNewerFormat: boolean
   readonly isRefusedAsNewer: boolean
 }
 
-const NOTHING_READ: StartupReadings = { clampedCount: 0, unreadColumns: [], isNewerFormat: false, isRefusedAsNewer: false }
+const NOTHING_READ: StartupReadings = { clampedCount: 0, isNewerFormat: false, isRefusedAsNewer: false }
 
+// Spec: FR-360, IMPS-2019
 /** @purity pure */
 function startupReadingsOf(read: ReturnType<typeof documentFromJson>): StartupReadings {
   if (!read.ok) return { ...NOTHING_READ, isRefusedAsNewer: read.reason === NEWER_FORMAT_REFUSED_REASON }
   return {
     clampedCount: read.clampedCount,
-    unreadColumns: read.unreadColumns,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     isRefusedAsNewer: false,
   }
@@ -563,8 +554,8 @@ function raiseStartupNotices(running: FrameLoop, chosen: ReturnType<typeof choos
     running.raiseStartupNotice('RS-51', embedded.clampedCount)
   }
   // Temporary: spec says a recount on reading is told (FR-012, RS-52); here BT-1 recounts untold (DFC-1816). Until: DFC-1816 is fixed.
-  // Temporary: spec says unread columns ask whether to go on (FR-073, U-61); here only RS-48 is told (DFC-561). Until: DFC-561 is fixed.
-  if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(newerFormatReasonOf(embedded.unreadColumns))
+  // Why: a newer embedded document with an unread column was refused at decoding and told RS-64 above (FR-360).
+  if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(NEWER_FORMAT_OPENED_REASON)
 }
 
 // Spec: IMPS-977, IMPS-982

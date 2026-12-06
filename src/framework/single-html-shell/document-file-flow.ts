@@ -144,8 +144,6 @@ const MERGE_OVERWROTE_REASON: NoticeReason = 'RS-71'
 
 const MERGE_KEPT_REASON: NoticeReason = 'RS-72'
 
-const NEWER_FORMAT_UNREAD_REASON: NoticeReason = 'RS-48'
-
 const NEWER_FORMAT_OPENED_REASON: NoticeReason = 'RS-63'
 
 const READING_BROKE_REASON: NoticeReason = 'RS-75'
@@ -298,7 +296,6 @@ interface DecodedIntake {
   readonly recountedCount: number
   readonly duplicateLeaves: number
   readonly unlistedNoticeCount: number
-  readonly unreadColumns: readonly string[]
   readonly isNewerFormat: boolean
 }
 
@@ -332,7 +329,6 @@ function decodedDocument(
           recountedCount: read.recountedCount,
           duplicateLeaves: 0,
           unlistedNoticeCount: 0,
-          unreadColumns: read.unreadColumns,
           isNewerFormat: read.formatVersion === 'newerThanKnown',
         }
       : { refusal: read.reason }
@@ -346,7 +342,6 @@ function decodedDocument(
         recountedCount: 0,
         duplicateLeaves: read.duplicateLeaves,
         unlistedNoticeCount: read.notices.length,
-        unreadColumns: [],
         isNewerFormat: false,
       }
     : { unlistedFaultCount: read.faults.length }
@@ -376,21 +371,14 @@ function tellUnlisted(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, count: 
 
 interface NewerFormatReading {
   readonly isNewerFormat: boolean
-  readonly couldNotBeRead: readonly string[]
-  readonly isUnreadAsked: boolean
 }
 
-const NOT_NEWER: NewerFormatReading = { isNewerFormat: false, couldNotBeRead: [], isUnreadAsked: false }
+const NOT_NEWER: NewerFormatReading = { isNewerFormat: false }
 
-// Spec: IMPS-1000, IMPS-1003, IMPS-1008
+// Spec: IMPS-1000, IMPS-1003, IMPS-1008, FR-360
 /** @purity non-pure */
 function tellNewerFormat(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reading: NewerFormatReading): void {
-  const { isNewerFormat, couldNotBeRead, isUnreadAsked } = reading
-  if (!isNewerFormat) return
-  if (couldNotBeRead.length === 0) return hands.raiseNotice(NEWER_FORMAT_OPENED_REASON, null)
-  // Temporary: spec says unread columns ask whether to go on (FR-073, U-61); here U-61 stands
-  // only for a merge with candidates, so the other opens tell RS-48 after opening (DFC-855). Until: DFC-855 is fixed.
-  if (!isUnreadAsked) hands.raiseNotice(NEWER_FORMAT_UNREAD_REASON, null)
+  if (reading.isNewerFormat) hands.raiseNotice(NEWER_FORMAT_OPENED_REASON, null)
 }
 
 // Spec: DI-3
@@ -602,13 +590,11 @@ function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
 
   // Spec: IMPS-900
   /** @purity non-pure */
-  function askWhichFileToTakeFrom(
-    mergeCandidates: readonly MergeCandidateLine[],
-    unreadColumns: readonly string[],
-  ): Promise<MergeMapping | null> {
+  function askWhichFileToTakeFrom(mergeCandidates: readonly MergeCandidateLine[]): Promise<MergeMapping | null> {
     return new Promise<MergeMapping | null>(/** @purity non-pure */ (answer) => {
       settleMergeMapping = answer
-      hands.sendFromFlow({ type: 'mergeMappingAsked', mergeCandidates, unreadColumns })
+      // Why: a merge lists no unread column; a newer document with one was refused before (FR-360).
+      hands.sendFromFlow({ type: 'mergeMappingAsked', mergeCandidates, unreadColumns: [] })
     })
   }
 
@@ -737,7 +723,7 @@ function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, hand
   return {
     readIn: { format: importedFormatOf(handed.format), byteLength: handed.byteLength, fileName: null } as ReadInFile,
     incoming: handed.incoming,
-    newer: { ...NOT_NEWER, isNewerFormat: handed.isNewerFormat, couldNotBeRead: handed.unreadColumns },
+    newer: { isNewerFormat: handed.isNewerFormat },
   }
 }
 
@@ -875,7 +861,7 @@ export async function openDocumentIntoHold(
     handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
     incoming = reading.format === 'mspdi' ? withSystemTimeZone(decoded.document) : decoded.document
     tellDecodedIntake(hands, decoded)
-    newer = { ...NOT_NEWER, isNewerFormat: decoded.isNewerFormat, couldNotBeRead: decoded.unreadColumns }
+    newer = { isNewerFormat: decoded.isNewerFormat }
   }
   const readIn = handedIn
 
@@ -930,7 +916,7 @@ export async function openDocumentIntoHold(
   const asked =
     choice === 'merge' ? importDocument({ ...importing, choice, current: hands.readHeld().document }) : null
   if (asked !== null && !asked.ok && asked.refusal.reason === 'mappingNotChosen') {
-    const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf), newer.couldNotBeRead)
+    const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
     if (mapping === null) return false
     if (mapping.kind === 'cancelImport') return false
     mergeAnswers = { mapping, profileConflict: null, settingsConflict: null }
@@ -948,7 +934,7 @@ export async function openDocumentIntoHold(
 
   if (!landed) return false
   const request = { ...importing, choice, merge: mergeAnswers, current: importedAgainst }
-  landImportedDocument(reading, request, droppedNames, { ...newer, isUnreadAsked: mergeAnswers !== null })
+  landImportedDocument(reading, request, droppedNames, newer)
   return landed
 }
 
@@ -993,7 +979,7 @@ function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, de
   tellUnlisted(hands, decoded.unlistedNoticeCount)
 }
 
-type HandedFirstReading = Pick<HandedImport, 'unreadColumns' | 'isNewerFormat'> & {
+type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & {
   readonly recountedCount?: number
 }
 
@@ -1011,8 +997,8 @@ function askingOpeningFlow(flow: OpeningFlow, onAsked: (asked: typeof ASKED_MERG
       return answer
     },
     /** @purity non-pure */
-    askWhichFileToTakeFrom: (mergeCandidates, unreadColumns) => {
-      const answer = flow.askWhichFileToTakeFrom(mergeCandidates, unreadColumns)
+    askWhichFileToTakeFrom: (mergeCandidates) => {
+      const answer = flow.askWhichFileToTakeFrom(mergeCandidates)
       onAsked(ASKED_MERGE_SURFACE)
       return answer
     },
@@ -1020,7 +1006,7 @@ function askingOpeningFlow(flow: OpeningFlow, onAsked: (asked: typeof ASKED_MERG
 }
 
 // Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905
-// Trap: the handed document's unread columns were dropped at its first decode; a caller holding that reading passes it.
+// Trap: the handed document was read once already; a caller holding that reading passes it.
 /** @purity non-pure */
 export async function takeInHandedDocument(
   hands: DocumentFileFlowHands,
@@ -1039,7 +1025,6 @@ export async function takeInHandedDocument(
       incoming,
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
-      unreadColumns: firstReading?.unreadColumns ?? (reread.ok ? reread.unreadColumns : []),
       isNewerFormat: firstReading?.isNewerFormat ?? (reread.ok && reread.formatVersion === 'newerThanKnown'),
       // Trap: the reread finds nothing to recount; the count is the first reading's.
       recountedCount: firstReading?.recountedCount ?? 0,

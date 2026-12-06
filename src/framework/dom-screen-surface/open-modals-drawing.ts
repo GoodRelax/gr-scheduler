@@ -39,7 +39,6 @@ import {
   dismissButtonElement,
   keepFromInput,
   linkElement,
-  nextStepElement,
 } from './notices-drawing'
 import {
   placedWindowBoxStyle,
@@ -507,14 +506,6 @@ function mergeCandidateElements(host: Document, modal: DifferenceReview): HTMLEl
 /** @purity non-pure */
 function unreadColumnElements(host: Document, modal: DifferenceReview): HTMLElement[] {
   const lines: HTMLElement[] = []
-  if (modal.unreadText !== '') {
-    const said = made(host, 'div', '')
-    said.textContent = modal.unreadText
-    lines.push(said)
-  }
-  if (modal.unreadNextStep !== '') {
-    lines.push(nextStepElement(host, modal.unreadNextStep, modal.unreadNextStepLink))
-  }
   for (const column of modal.unreadColumns) {
     const line = made(host, 'div', STYLE.field)
     line.setAttribute('data-unread-column', column)

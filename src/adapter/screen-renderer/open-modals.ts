@@ -20,13 +20,12 @@ import type {
   ExportFormatChoice,
   IconId,
   ImportReportLine,
-  LinkedWords,
   OpenChooser,
   OpenModal,
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, questionCell, reasonNextStepLink, reasonSurfaceWords } from './notices'
+import { confirmationAnswers, downloadPageAddress, questionCell, reasonSurfaceWords } from './notices'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -82,27 +81,6 @@ const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
 const IMPORT_REPORT_REASON = 'RS-50'
 
 const MISSING_TASKS_REASON = 'RS-73'
-
-const NEWER_FORMAT_VERSION_REASON = 'RS-48'
-
-// Spec: IMPS-1319, IMPS-1005
-/** @purity pure */
-function unreadWords(readings: ScreenViewReadings, language: DisplayLanguage): {
-  readonly unreadText: string
-  readonly unreadNextStep: string
-  readonly unreadNextStepLink?: LinkedWords
-} {
-  if ((readings.unreadColumns ?? []).length === 0) {
-    return { unreadText: '', unreadNextStep: '' }
-  }
-  const said = reasonSurfaceWords(NEWER_FORMAT_VERSION_REASON, language)
-  const link = reasonNextStepLink(NEWER_FORMAT_VERSION_REASON, language)
-  return {
-    unreadText: said.text,
-    unreadNextStep: said.nextStep,
-    ...(link === null ? {} : { unreadNextStepLink: link }),
-  }
-}
 
 // Spec: MG-14, U-62, RS-73
 // Why: a reason with no names has no words on the surface (MG-14 tells no zero count).
@@ -547,7 +525,6 @@ export function openModalFromSession(
       commands,
       candidates: differenceReviewLinesOf(readings, language),
       unreadColumns: readings.unreadColumns ?? [],
-      ...unreadWords(readings, language),
       separateNote: separateNoteOf(readings, language),
     }
   }

@@ -3307,17 +3307,6 @@
    }
   },
   {
-   "specTableRowId": "RS-48",
-   "text": {
-    "ja": "この文書は新しい形式で書かれており、読めなかった項目があります",
-    "en": "This document is in a newer format, and some items could not be read."
-   },
-   "nextStep": {
-    "ja": "続けると、読めなかった項目は保存したときに失われます。失いたくないときは、最新版を {downloadUrl} からダウンロードして開いてください",
-    "en": "If you continue, what could not be read is lost when you save. To keep it, download the latest version from {downloadUrl} and open the document there."
-   }
-  },
-  {
    "specTableRowId": "RS-63",
    "text": {
     "ja": "この文書は、この版より新しい形式で書かれています",

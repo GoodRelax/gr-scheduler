@@ -756,7 +756,6 @@ function focusTaskThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, taskU
 }
 
 interface HandedFormatReading {
-  readonly unreadColumns: readonly string[]
   readonly isNewerFormat: boolean
   readonly recountedCount: number
 }
@@ -765,7 +764,6 @@ type HandedReading =
   | {
       readonly ok: true
       readonly document: Document
-      readonly unreadColumns: readonly string[]
       readonly isNewerFormat: boolean
       readonly recountedCount: number
     }
@@ -778,8 +776,9 @@ type HandedText =
 const NONE_OF_THE_SHAPES =
   'importDocument takes the document, { document } or { text }; none of the three was given'
 
+// Spec: FR-360, IMPS-2019
 // Why: every shape is decoded by the codec, so { document } and the bare document refuse
-// exactly what { text } refuses, with the codec's reason (DFC-911).
+// exactly what { text } refuses, with the codec's reason (DFC-911); a repair is never taken.
 /** @purity pure */
 function handedDocument(
   handed: ImportSource,
@@ -793,7 +792,6 @@ function handedDocument(
     return {
       ok: true,
       document: read.document,
-      unreadColumns: read.unreadColumns,
       isNewerFormat,
       recountedCount: read.recountedCount,
     }
