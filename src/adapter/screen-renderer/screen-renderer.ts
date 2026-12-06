@@ -265,6 +265,7 @@ export interface TaskGroupTitle {
   readonly isHeld?: boolean
   readonly isPinned: boolean
   readonly isSelected: boolean
+  readonly hyperlink?: { readonly address: string; readonly title: string | null }
 }
 
 export interface TaskGroupExpander {

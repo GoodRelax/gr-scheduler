@@ -285,6 +285,7 @@ interface FieldEditingHands {
   readonly listen: (type: string, listener: (event: Event) => void) => void
   readonly noteFieldEdit: (kind: FieldEditNotice['kind'], row: string) => void
   readonly keepFieldCommit: (commit: FieldCommit | null) => void
+  readonly keepPastedTitleCommit: (commit: FieldCommit) => void
   readonly isPressTakenByStandingNotice: (key: unknown) => boolean
 }
 
@@ -292,6 +293,8 @@ interface FieldEditingHands {
 /** @purity non-pure */
 function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, listen: FieldEditingHands['listen']) {
   let fieldCommit: FieldCommit | null = null
+  // Why: its own slot, so the URL settled later on the same row does not overwrite the title the paste filled.
+  let pastedTitleCommit: FieldCommit | null = null
   let commitsHandedOut = 0
   const fieldEditNotices: FieldEditNotice[] = []
   // Why: what the last drawing showed (view.notices), not a state: the shell's session decides the notices.
@@ -308,6 +311,10 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
     keepFieldCommit: (commit: FieldCommit | null): void => {
       if (commit !== null) fieldCommit = commit
     },
+    /** @purity non-pure */
+    keepPastedTitleCommit: (commit: FieldCommit): void => {
+      pastedTitleCommit = commit
+    },
     /** @purity semi-pure-mutable */
     isPressTakenByStandingNotice: (key: unknown): boolean => {
       if (!isNoticeDrawn) return false
@@ -318,6 +325,12 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
     hands,
     /** @purity semi-pure-mutable */
     readFieldCommit: (): FieldCommit | null => {
+      if (pastedTitleCommit !== null) {
+        const pasted = pastedTitleCommit
+        pastedTitleCommit = null
+        commitsHandedOut += 1
+        return pasted
+      }
       const held = fieldCommit
       fieldCommit = null
       if (held !== null) commitsHandedOut += 1
@@ -494,6 +507,73 @@ function settlePanelFieldOnPressOutside(panel: PanelFieldHold, event: Event): vo
   letGoOfHeldText(panel, held.control)
 }
 
+const HYPERLINK_ADDRESS_COLUMN = 'hyperlinkAddress'
+const HYPERLINK_TITLE_COLUMN = 'hyperlink'
+const HTML_CLIPBOARD_TYPE = 'text/html'
+
+interface PastedHyperlink {
+  readonly address: string
+  readonly title: string
+}
+
+// Spec: PR-51, PR-53, PR-55, CHN-9, JDG-3316
+// Why: only this one paste's own data is read; GRS never reaches for the clipboard itself (navigator.clipboard.read).
+/** @purity semi-pure-mutable */
+function pastedHyperlinkOf(event: Event): PastedHyperlink | null {
+  const html = (event as Partial<ClipboardEvent>).clipboardData?.getData(HTML_CLIPBOARD_TYPE) ?? ''
+  if (html === '' || typeof DOMParser !== 'function') return null
+  const anchor = new DOMParser().parseFromString(html, 'text/html').querySelector('a[href]')
+  const address = anchor?.getAttribute('href')?.trim() ?? ''
+  if (anchor === null || anchor === undefined || address === '') return null
+  return { address, title: (anchor.textContent ?? '').replace(/\s+/g, ' ').trim() }
+}
+
+/** @purity pure */
+function holderOf(key: PropertyFieldKey): string {
+  return JSON.stringify({ ...key, column: '' })
+}
+
+// Spec: PR-52, PR-54, PR-56
+/** @purity semi-pure-mutable */
+function titleControlOf(panel: PanelFieldHold, address: PropertyFieldKey): { readonly control: HTMLInputElement; readonly row: string; readonly key: PropertyFieldKey } | null {
+  const holder = holderOf(address)
+  for (const drawn of panel.hands.propertiesPanel.querySelectorAll(FIELD_ROW_SELECTOR)) {
+    const named = CONTROL_KEYS.get(drawn)
+    if (named === undefined || named.key.column !== HYPERLINK_TITLE_COLUMN || holderOf(named.key) !== holder) continue
+    return { control: drawn as HTMLInputElement, row: named.row, key: named.key }
+  }
+  return null
+}
+
+// Why: typed as the host types, so the field settles on Enter or on leaving it like any typed text, and undo keeps it.
+/** @purity non-pure */
+function typeIntoControl(host: Document, control: TextEntryControl, text: string): void {
+  const isTyped = typeof host.execCommand === 'function' && host.execCommand('insertText', false, text)
+  if (isTyped) return
+  control.value = text
+  ;(control as Partial<HTMLElement>).dispatchEvent?.(new Event('input', { bubbles: true }))
+}
+
+// Spec: PR-51, PR-53, PR-55, CHN-9, JDG-3316
+// Why: a link copied from a page carries its address in an <a href> and its page name as the link's words;
+// a title already written is the person's and is not overwritten.
+/** @purity non-pure */
+function fillHyperlinkOnPaste(panel: PanelFieldHold, event: Event): void {
+  const control = textEntryControlOf(event.target)
+  const named = control === null ? undefined : CONTROL_KEYS.get(event.target as Element)
+  if (control === null || named === undefined || named.key.column !== HYPERLINK_ADDRESS_COLUMN) return
+  const pasted = pastedHyperlinkOf(event)
+  if (pasted === null) return
+  if (typeof event.preventDefault === 'function') event.preventDefault()
+  typeIntoControl(panel.hands.host, control, pasted.address)
+  markPanelTextTyped(panel)
+  if (pasted.title === '') return
+  const title = titleControlOf(panel, named.key)
+  if (title === null || title.control.value.trim() !== '') return
+  title.control.value = pasted.title
+  panel.hands.keepPastedTitleCommit({ row: title.row, key: title.key, text: pasted.title })
+}
+
 // Trap: keep this order: on one press the panel takes back, then reads a date key, then Enter.
 /** @purity non-pure */
 function listenPanelFieldEdits(panel: PanelFieldHold): void {
@@ -506,6 +586,7 @@ function listenPanelFieldEdits(panel: PanelFieldHold): void {
   listen('keydown', (event: Event) => answerPanelDeleteOrDateKey(panel, event))
   listen(HOST_KEY_RELEASE, (event: Event) => releasePanelFieldOnEscapeRelease(panel, event))
   listen('keydown', (event: Event) => settlePanelFieldOnEnter(panel, event))
+  listen('paste', (event: Event) => fillHyperlinkOnPaste(panel, event))
 }
 
 /** @purity semi-pure-mutable */

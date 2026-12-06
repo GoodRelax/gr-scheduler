@@ -7,7 +7,7 @@ import {
   isCanvasElementVisible,
   type DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import type { Color, CommentBox, HighlightBox } from '../../entity/document-model/schedule/schedule'
+import { scheduleViolations, type Color, type CommentBox, type HighlightBox, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   leaderOf,
   type CommentGeometry,
@@ -32,6 +32,7 @@ import {
   NOT_STORED_JUMP_LANDING_RING_SIZES,
   NOT_STORED_SELECTION_SIZES,
   WATERMARK_MARKS,
+  bandBaselineYOf,
   emphasizedWidthOf,
   escaped,
   figureKey,
@@ -42,6 +43,7 @@ import {
   typefaceAttribute,
   type ChosenColor,
   type DualCursorFollow,
+  type SchedulePicture,
   type Watermark,
 } from './svg-renderer'
 
@@ -78,6 +80,9 @@ export interface OverlaysInput {
   readonly strokeOfBox: ReadonlyMap<HighlightBox['id'], Color | undefined>
   readonly selectedBoxes: ReadonlySet<HighlightBox['id']>
   readonly selectedComments: ReadonlySet<CommentBox['id']>
+  // Why: optional, so a caller with no document draws no hyperlink mark (IMPS-2030, IMPS-2032).
+  readonly schedule?: ScheduleData
+  readonly picture?: SchedulePicture
 }
 
 export interface OverlayParts {
@@ -446,7 +451,94 @@ export function overlayParts(input: OverlaysInput): OverlayParts {
       )
     }
   }
+  annotationParts.push(...hyperlinkMarkParts(input))
   return { fillParts, linkParts, progressLineParts, annotationParts, selectionParts }
+}
+
+// Spec: IMPS-2030, IMPS-2032, IV-25
+export interface DrawnHyperlink {
+  readonly address: string
+  readonly title: string | null
+}
+
+type LinkedRow = { readonly hyperlinkAddress?: string; readonly hyperlink?: string }
+
+// Spec: IV-25
+// Why: the places of the addresses that run in the page, as the document invariant reads them.
+/** @purity pure */
+function drawnHyperlinksOf<TKey>(schedule: ScheduleData, list: 'tasks' | 'commentBoxes', keyOf: (row: never) => TKey): ReadonlyMap<TKey, DrawnHyperlink> {
+  const running = new Set(scheduleViolations(schedule, {}, ['IV-25']).map(/** @purity pure */ (one) => one.at))
+  const drawn = new Map<TKey, DrawnHyperlink>()
+  for (const [index, row] of ((schedule[list] ?? []) as readonly LinkedRow[]).entries()) {
+    const address = row.hyperlinkAddress?.trim() ?? ''
+    if (address === '' || running.has(`/scheduleData/${list}/${index}/hyperlinkAddress`)) continue
+    const title = row.hyperlink?.trim() ?? ''
+    drawn.set(keyOf(row as never), { address, title: title === '' ? null : title })
+  }
+  return drawn
+}
+
+// Spec: IMPS-2031
+// Why: a new tab that hears neither this page nor the press; the input source leaves the press to the browser.
+const HYPERLINK_LINK_ATTRIBUTES = 'target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-grs-hyperlink="icon"'
+
+// Why: the paths of table T-109 IC-171 (figure F-019) on its 24-unit grid: a square with an arrow out of its top right.
+const HYPERLINK_GLYPH_PATHS: readonly string[] = [
+  'M10 5 H6 a2 2 0 0 0 -2 2 v11 a2 2 0 0 0 2 2 h11 a2 2 0 0 0 2 -2 v-4',
+  'M14 4 H20 V10',
+  'M20 4 L11 13',
+]
+
+const HYPERLINK_GLYPH_GRID = 24
+
+const TASK_MARK_OF_FONT = 0.7
+const COMMENT_MARK_OF_FONT = 0.9
+
+// Spec: IC-171, IMPS-2030, IMPS-2031, IMPS-2032
+// Why: on the screen the mark is the browser's own link; the exported picture draws the same mark without one.
+/** @purity pure */
+function hyperlinkMarkSvg(link: DrawnHyperlink, box: ScreenRect, ink: string, picture: SchedulePicture, key: string): string {
+  const paths = HYPERLINK_GLYPH_PATHS.map(/** @purity pure */ (d) =>
+    `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ).join('')
+  const glyph =
+    `<g transform="translate(${rounded(box.x)} ${rounded(box.y)}) scale(${rounded(box.width / HYPERLINK_GLYPH_GRID)})">` +
+    `<rect width="${HYPERLINK_GLYPH_GRID}" height="${HYPERLINK_GLYPH_GRID}" fill="transparent"/>${paths}</g>`
+  if (picture !== 'screen') return `<g${figureKey(key)}>${glyph}</g>`
+  const hint = link.title === null ? link.address : `${link.title}\n${link.address}`
+  return (
+    `<a href="${escaped(link.address)}" ${HYPERLINK_LINK_ATTRIBUTES} style="cursor:pointer"${figureKey(key)}>` +
+    `<title>${escaped(hint)}</title>${glyph}</a>`
+  )
+}
+
+// Spec: IMPS-2030, IMPS-2032
+// Why: a task's mark on its name label's top right, its middle on the glyphs' top; a comment's on the box's corner.
+/** @purity pure */
+function hyperlinkMarkParts(input: OverlaysInput): readonly string[] {
+  const { schedule, geometry, layout, themed } = input
+  if (schedule === undefined) return []
+  const picture = input.picture ?? 'screen'
+  const parts: string[] = []
+  const ofTask = drawnHyperlinksOf(schedule, 'tasks', /** @purity pure */ (row: { readonly uid: number }) => row.uid)
+  for (const [taskUid, link] of ofTask) {
+    const task = geometry.tasks.find(/** @purity pure */ (one) => one.taskUid === taskUid)
+    const placed = layout.placements.find(/** @purity pure */ (one) => one.taskUid === taskUid)
+    if (task?.label === null || task === undefined || placed === undefined || placed.label === '') continue
+    const size = placed.labelFontSize * TASK_MARK_OF_FONT
+    const top = bandBaselineYOf(task.label, placed.labelFontSize) - placed.labelFontSize * 0.75 - size / 2
+    const box = { x: task.label.x + task.label.width + 1, y: top, width: size, height: size }
+    parts.push(hyperlinkMarkSvg(link, box, themed('S-168'), picture, `task-${taskUid}-hyperlink`))
+  }
+  const ofComment = drawnHyperlinksOf(schedule, 'commentBoxes', /** @purity pure */ (row: { readonly id: string }) => row.id)
+  for (const box of geometry.commentBoxes) {
+    const link = ofComment.get(box.id)
+    if (link === undefined) continue
+    const size = box.fontSize * COMMENT_MARK_OF_FONT
+    const at = { x: box.body.x + box.body.width - size / 2, y: box.body.y - size / 2, width: size, height: size }
+    parts.push(hyperlinkMarkSvg(link, at, input.chosen(box.textColor, 'outline') ?? themed('S-147'), picture, `comment-${box.id}-hyperlink`))
+  }
+  return parts
 }
 
 // Spec: SJ-10, S-555, S-556, S-588, S-227

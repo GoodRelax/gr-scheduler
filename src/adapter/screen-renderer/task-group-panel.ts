@@ -7,7 +7,7 @@ import type {
   DocumentSettings,
   DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import { PRINTED_TIME_ZONE, standardTimeZoneKeyOf, taskGroupNameOf, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { PRINTED_TIME_ZONE, scheduleViolations, standardTimeZoneKeyOf, taskGroupNameOf, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
   drawnSettingsOf,
@@ -47,6 +47,8 @@ interface PanelIndex extends OpenArming {
   readonly taskGroupIdsHoldingAPersonsHide: ReadonlySet<string>
   readonly rootGroups: readonly TaskGroup[]
   readonly schedule: ScheduleData
+  // Spec: IV-25
+  readonly runningLinkGroupIds?: ReadonlySet<string>
 }
 
 type IndexCore = Omit<PanelIndex, keyof OpenArming>
@@ -211,7 +213,31 @@ function taskGroupTitleOf(
     foldedTaskGroupCount: index.foldedTaskGroupCountByTaskGroupId.get(group.id) ?? 0,
     hasPersonHiddenTaskGroupBelow: index.taskGroupIdsHoldingAPersonsHide.has(group.id),
     isHeld,
+    ...hyperlinkPartOf(group, index.runningLinkGroupIds),
   }
+}
+
+// Spec: IV-25
+// Why: the task group ids whose address runs in the page, as the document invariant reads them.
+/** @purity pure */
+function runningLinkGroupsOf(schedule: ScheduleData): ReadonlySet<string> {
+  const groups = schedule.taskGroups ?? []
+  const found = new Set<string>()
+  for (const one of scheduleViolations(schedule, {}, ['IV-25'])) {
+    const index = /^\/scheduleData\/taskGroups\/(\d+)\//.exec(one.at)?.[1]
+    const group = index === undefined ? undefined : groups[Number(index)]
+    if (group !== undefined) found.add(group.id)
+  }
+  return found
+}
+
+// Spec: HF-21
+/** @purity pure */
+function hyperlinkPartOf(group: TaskGroup, running: ReadonlySet<string> | undefined): Pick<TaskGroupTitle, 'hyperlink'> {
+  const address = group.hyperlinkAddress?.trim() ?? ''
+  if (address === '' || running?.has(group.id) === true) return {}
+  const title = group.hyperlink?.trim() ?? ''
+  return { hyperlink: { address, title: title === '' ? null : title } }
 }
 
 // Why: the task groups the picture places, off-screen ones included: a task group only scrolled away is drawn
@@ -279,6 +305,7 @@ function panelIndexWithArmingOf(
   return {
     ...panelIndexOf(schedule, readings, placedRowIdsOf(readings)),
     ...openArmingOf(schedule, settings, readings),
+    runningLinkGroupIds: runningLinkGroupsOf(schedule),
   }
 }
 

@@ -284,7 +284,9 @@ function grabCueElements(host: Document, cues: TaskGroupGrabCues): readonly HTML
 export function fillTaskGroupGrabCues(host: Document, layer: HTMLElement, tree: HTMLElement, panel: TaskGroupPanel): void {
   const cues = taskGroupGrabCuesOf(panel)
   layer.replaceChildren(...grabCueElements(host, cues))
-  tree.setAttribute(TASK_GROUP_CARRIED_MARK, String(cues.dropCue != null || cues.grabCopy != null))
+  const isCarried = cues.dropCue != null || cues.grabCopy != null
+  tree.setAttribute(TASK_GROUP_CARRIED_MARK, String(isCarried))
+  if (isCarried && pendingTaskGroupLink !== null) pendingTaskGroupLink.isCarried = true
 }
 
 // Spec: HF-18
@@ -421,6 +423,89 @@ function appendControlPair(host: Document, row: HTMLElement, title: TaskGroupTit
   controlPair.append(addChild)
 }
 
+// Spec: HF-21, IMPS-2031
+// Why: the browser's own link, so Ctrl and the wheel open as the browser opens; a plain press waits for a second.
+const HYPERLINK_ATTRIBUTE = 'data-grs-hyperlink'
+const TASK_GROUP_NAME_LINK = 'taskGroupName'
+const SECOND_PRESS_WAIT_MS = 500
+const MAIN_BUTTON = 0
+
+interface PendingTaskGroupLink {
+  readonly taskGroupId: string
+  readonly address: string
+  timer: ReturnType<typeof setTimeout> | null
+  isCarried: boolean
+}
+
+// Why: one per page: the press redraws the panel and replaces the element pressed.
+let pendingTaskGroupLink: PendingTaskGroupLink | null = null
+let isTaskGroupLinkWatched = false
+
+/** @purity non-pure */
+function forgetPendingTaskGroupLink(): void {
+  if (pendingTaskGroupLink?.timer !== null && pendingTaskGroupLink?.timer !== undefined) clearTimeout(pendingTaskGroupLink.timer)
+  pendingTaskGroupLink = null
+}
+
+// Spec: HF-21, S-208
+// Why: in the capture phase, as the press may hold the pointer (HF-15); a press carried past S-208 opens nothing.
+/** @purity non-pure */
+function watchTaskGroupLinkRelease(host: Document): void {
+  if (isTaskGroupLinkWatched || typeof host.addEventListener !== 'function') return
+  isTaskGroupLinkWatched = true
+  host.addEventListener('pointerup', /** @purity non-pure */ () => {
+    const held = pendingTaskGroupLink
+    if (held === null || held.timer !== null) return
+    held.timer = setTimeout(/** @purity non-pure */ () => {
+      pendingTaskGroupLink = null
+      if (!held.isCarried) host.defaultView?.open(held.address, '_blank', 'noopener,noreferrer')
+    }, SECOND_PRESS_WAIT_MS)
+  }, true)
+}
+
+// Spec: HF-21, MK-13
+// Why: a second press within the wait is MK-13's double click, which opens the name field and never the link.
+/** @purity non-pure */
+function pressTaskGroupLink(host: Document, taskGroupId: string, address: string, event: Event): void {
+  const pointer = event as PointerEvent
+  if (pointer.button !== MAIN_BUTTON || pointer.ctrlKey || pointer.metaKey) return
+  watchTaskGroupLinkRelease(host)
+  const held = pendingTaskGroupLink
+  if (held !== null && held.taskGroupId === taskGroupId && held.timer !== null) {
+    forgetPendingTaskGroupLink()
+    return
+  }
+  forgetPendingTaskGroupLink()
+  pendingTaskGroupLink = { taskGroupId, address, timer: null, isCarried: false }
+}
+
+// Spec: HF-21, S-503, HF-15
+/** @purity non-pure */
+function taskGroupLabelElement(host: Document, title: TaskGroupTitle): HTMLElement {
+  const sized = STYLE.taskGroupLabel + `font-size:${title.fontPx}px;`
+  const link = title.hyperlink
+  if (link === undefined) {
+    const label = made(host, 'span', sized)
+    label.textContent = title.label
+    return label
+  }
+  const label = made(host, 'a', sized + `color:${PAINT.link};text-decoration:underline;cursor:pointer;`)
+  label.textContent = title.label
+  label.setAttribute('href', link.address)
+  label.setAttribute('target', '_blank')
+  label.setAttribute('rel', 'noopener noreferrer')
+  label.setAttribute('referrerpolicy', 'no-referrer')
+  label.setAttribute(HYPERLINK_ATTRIBUTE, TASK_GROUP_NAME_LINK)
+  label.setAttribute('title', link.title === null ? link.address : `${link.title}\n${link.address}`)
+  label.setAttribute('draggable', 'false')
+  label.addEventListener('pointerdown', (event: Event) => pressTaskGroupLink(host, title.taskGroupId, link.address, event))
+  label.addEventListener('click', /** @purity non-pure */ (event: Event) => {
+    const pointer = event as MouseEvent
+    if (!pointer.ctrlKey && !pointer.metaKey) event.preventDefault()
+  })
+  return label
+}
+
 // Spec: FR-098, GR-20, HF-4, HF-15, HF-18, IMPS-1965, IMPS-1968, IMPS-1969, IMPS-1971, EN-3, IMPS-791, IMPS-1972, IMPS-1987, IMPS-793
 /** @purity non-pure */
 function taskGroupTitleElement(host: Document, title: TaskGroupTitle, isPinned: boolean, anchoredIn: TaskGroupAnchors): HTMLElement {
@@ -454,8 +539,7 @@ function taskGroupTitleElement(host: Document, title: TaskGroupTitle, isPinned: 
   }
 
   // Trap: the size goes on the name alone; on the task group the em-sized marks would follow it (HF-5).
-  const label = made(host, 'span', STYLE.taskGroupLabel + `font-size:${title.fontPx}px;`)
-  label.textContent = title.label
+  const label = taskGroupLabelElement(host, title)
 
   // Trap: append the ground before every control: with no z-index, paint order is tree order.
   const ground = made(

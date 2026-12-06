@@ -91,6 +91,7 @@ const REFUSAL_SITUATIONS: readonly RefusalSituation[] = [
   { reason: 'RS-86', command: null, rule: 'IV-12' },
   { reason: 'RS-87', command: null, rule: 'IV-14' },
   { reason: 'RS-88', command: null, rule: 'IV-21' },
+  { reason: 'RS-97', command: null, rule: 'AV-4', reasonCategory: 'hyperlinkSchemeNotAllowed' },
 ]
 
 // Spec: IMPS-338, IMPS-1422, IMPS-1125, IMPS-1130
