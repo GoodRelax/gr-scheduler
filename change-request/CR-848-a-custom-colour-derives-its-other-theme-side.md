@@ -4,6 +4,7 @@
 > 名の読み替え（2026-10-25 の起草 → 今）: `kind` → `type`、`{"value":…}` → `{"hexColor":…}`、`"source":"chosen"` → 印なし、`"source":"derived"` → `"isCalculatedFromOppositeColorScheme":true`。以下の本文はこの読み替えで読む。
 > 当てるもの: `JDG-3075`〜`JDG-3077`・`JDG-3183`（`DFC-3394`）、`JDG-3265`・`JDG-3309`（片側だけの入力）。`JDG-326` の ②（補正しない）を、作成者が選んだ側についてだけ残し、表 T-017b の `CV-3` を覆す。
 > 新しい行 ID: 無い（使ってよい帯は `IMPS-2040` 以降。使わなかった）。
+> コードの遅れ: `src` はまだ古い `CV-3` のまま（`stored-color.ts` の `customSideOf`）。既存の `DFC-3394` が持ち、BGQA35 の答えの後に Implementer が本書で当てる。
 
 ---
 
