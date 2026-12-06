@@ -74,7 +74,7 @@ export function commandFromRowExpanderOpenAll(context: InputContext): Translated
 // Spec: IC-78, HF-12, T-328, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderCloseAll(context: InputContext): TranslatedInput {
-  if (!hasATopTaskGroupToFold(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
+  if (!hasATopTaskGroupToCollapse(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
   return foldsOrNothing(treeWritesOf(context, { type: 'collapseBelowPressed', pressedTarget: ROOT_PRESSED }), 'noUnfoldedTaskGroupAtAll')
 }
 
@@ -103,7 +103,7 @@ export function commandFromRowEntry(
   if (entry === ENTRY.taskGroupDelete) return taskGroupDeleted(context, taskGroupId)
 
   if (entry === ENTRY.taskGroupExpanderCloseBelow) {
-    if (!hasAChildToFold(context, taskGroupId)) {
+    if (!hasAChildToCollapse(context, taskGroupId)) {
       return nothingToDo('noUnfoldedTaskGroupBelow')
     }
     return foldsOrNothing(
@@ -238,7 +238,7 @@ export function taskGroupStoodUp(context: InputContext, parentTaskGroupId: strin
 
 // Spec: IC-77, HF-11, RS-29, IMPS-1979, IMPS-1980
 /** @purity pure */
-function hasAChildToFold(context: InputContext, taskGroupId: string): boolean {
+function hasAChildToCollapse(context: InputContext, taskGroupId: string): boolean {
   const collapsed = collapsedIdsOf(context)
   if (collapsed.has(taskGroupId)) return false
   return (context.document.scheduleData.taskGroups ?? []).some(
@@ -248,7 +248,7 @@ function hasAChildToFold(context: InputContext, taskGroupId: string): boolean {
 
 // Spec: IC-78, HF-12, RS-32, IMPS-1979
 /** @purity pure */
-function hasATopTaskGroupToFold(context: InputContext): boolean {
+function hasATopTaskGroupToCollapse(context: InputContext): boolean {
   const collapsed = collapsedIdsOf(context)
   return (context.document.scheduleData.taskGroups ?? []).some(
     (taskGroup) => parentIdOf(taskGroup) === null && !collapsed.has(taskGroup.id),

@@ -7,7 +7,14 @@ import type {
   DocumentSettings,
   DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import { PRINTED_TIME_ZONE, standardTimeZoneKeyOf, taskGroupNameOf, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import {
+  PRINTED_TIME_ZONE,
+  standardTimeZoneKeyOf,
+  taskGroupDepthOf,
+  taskGroupNameOf,
+  type ScheduleData,
+  type TaskGroup,
+} from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
   drawnSettingsOf,
@@ -54,7 +61,7 @@ interface OpenArming {
   readonly collapsedIds: ReadonlySet<string>
   readonly taskGroupIdsWithACollapsedTaskGroupBelow: ReadonlySet<string>
   readonly taskGroupIdsWithAChildToOpen: ReadonlySet<string>
-  readonly taskGroupIdsWithAChildToFold: ReadonlySet<string>
+  readonly taskGroupIdsWithAChildToCollapse: ReadonlySet<string>
   readonly hasACollapsedTaskGroup: boolean
   readonly hasACollapsedTopTaskGroup: boolean
 }
@@ -137,7 +144,7 @@ function expanderOf(group: TaskGroup, index: PanelIndex): TaskGroupExpander {
   return {
     canOpen: isOpenAllBelowOn(group, index),
     canClose: index.boxByTaskGroupId.has(group.id),
-    canCloseBelow: !index.collapsedIds.has(group.id) && index.taskGroupIdsWithAChildToFold.has(group.id),
+    canCloseBelow: !index.collapsedIds.has(group.id) && index.taskGroupIdsWithAChildToCollapse.has(group.id),
   }
 }
 
@@ -227,6 +234,7 @@ function placedRowIdsOf(readings: ScreenViewReadings): ReadonlySet<string> {
 // Why: collapsed is what rows TD-1 to TD-7 do not draw -- a person's folds and retracts, the vertical zoom and
 // the pins (BGQA17 5-3); a task group the schedule filter (TD-8) leaves out, or only scrolled away, does not.
 // Why: a placed task group is drawn, so it is never collapsed; TD-7 reads the task groups TD-2 / TD-3 let through.
+// Why: the depth is uncapped, as the layout reads it; the capped taskGroupDepth would call a too-deep one drawn.
 /** @purity pure */
 function collapsedIdsOf(
   taskGroups: readonly TaskGroup[],
@@ -244,7 +252,7 @@ function collapsedIdsOf(
     if (placed.has(group.id)) continue
     const isDrawnByTheTree =
       unhiddenIds.has(group.id) &&
-      (taskGroupDepth(group, groupsById, settings) <= depthLimit || pinned.has(group.id) || keptByShown.has(group.id))
+      (taskGroupDepthOf(groupsById, group) <= depthLimit || pinned.has(group.id) || keptByShown.has(group.id))
     if (!isDrawnByTheTree) collapsed.add(group.id)
   }
   return collapsed
@@ -252,7 +260,7 @@ function collapsedIdsOf(
 
 // Spec: HF-2, HF-10, HF-11, HF-12, HF-13, HF-16, RS-28, RS-29, RS-30, RS-31, IMPS-1979, IMPS-1981
 // Trap: task-group-tree-entrances.ts arms IC-58, IC-74, IC-77, IC-90 and IC-92 by these same tests (isOpenAllBelowArmed,
-// isEveryTaskGroupOpenArmed, hasAChildToFold, isOpenOneLevelArmed, commandFromRowExpanderOpenLevelZero); change both together.
+// isEveryTaskGroupOpenArmed, hasAChildToCollapse, isOpenOneLevelArmed, commandFromRowExpanderOpenLevelZero); change both together.
 /** @purity pure */
 function openArmingOf(
   schedule: ScheduleData,
@@ -274,18 +282,18 @@ function openArmingOf(
   }
 
   const taskGroupIdsWithAChildToOpen = new Set<string>()
-  const taskGroupIdsWithAChildToFold = new Set<string>()
+  const taskGroupIdsWithAChildToCollapse = new Set<string>()
   for (const child of taskGroups) {
     if (child.parentTaskGroupId === undefined) continue
     if (collapsedIds.has(child.id)) taskGroupIdsWithAChildToOpen.add(child.parentTaskGroupId)
-    else taskGroupIdsWithAChildToFold.add(child.parentTaskGroupId)
+    else taskGroupIdsWithAChildToCollapse.add(child.parentTaskGroupId)
   }
 
   return {
     collapsedIds,
     taskGroupIdsWithACollapsedTaskGroupBelow,
     taskGroupIdsWithAChildToOpen,
-    taskGroupIdsWithAChildToFold,
+    taskGroupIdsWithAChildToCollapse,
     hasACollapsedTaskGroup: collapsedIds.size > 0,
     hasACollapsedTopTaskGroup: taskGroups.some((group) => group.parentTaskGroupId === undefined && collapsedIds.has(group.id)),
   }
