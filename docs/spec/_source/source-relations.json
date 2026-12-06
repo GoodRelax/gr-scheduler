@@ -125,7 +125,7 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "specTableRowId": 182
+    "specTableRowId": 183
    },
    "prefixes": [
     "AR",
@@ -149,7 +149,7 @@
     "VS",
     "ZN"
    ],
-   "count": 182
+   "count": 183
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -1273,12 +1273,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 482
+   "count": 485
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 902
+   "count": 913
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1635,7 +1635,7 @@
    "MR": 4,
    "ND": 5,
    "NG": 10,
-   "NT": 10,
+   "NT": 11,
    "OC": 10,
    "OD": 7,
    "OP": 20,
@@ -1784,7 +1784,7 @@
    "PI": 52
   },
   "docs/spec/_source/settings.json": {
-   "S": 525
+   "S": 528
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16
