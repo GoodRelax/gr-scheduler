@@ -1,7 +1,7 @@
 # CR-870 —— 試験が確かめられなかった仕様の値 7 件を、持ち主の答え（BGQA21）で決める
 
 > 状態: ⭐ **仕様を当てた** —— 語と説明の置き場も、2026-12-06 に持ち主が BGQA21 の 2 回目で決めた（問 1・問 2・問 3 = a）。2026-12-06、Projects のスレッド「仕様の値の決定を仕様に書く」（Designer、枝 `claude/project-thread-2vv3ya`、起点 develop `40801b11`）。
-> 当てる裁定: BGQA21（持ち主 2026-12-06）の問 1 = a、問 2 = a、問 3 = a ＋「MSPDIのスキーマに準拠していない旨表示してエラーとしろ。MSPDI12と15だっけ？正式名称を併記しろ。」、問 4 = a、問 5 = d ＋「画面に透かしが出ているとき、SVG, PNG, クリップボードにはその透かしが入る。」、問 6 = d ＋「音声入力は想定してないよ。」、問 7 = a ＋「タスクの編集は不要だが、tips でタスクの説明が出るようにはしろ。」。`JDG-` の番号は統合役が `rulings.md` に写すときに振る。
+> 当てる裁定: BGQA21（持ち主 2026-12-06）の問 1 = a、問 2 = a、問 3 = a ＋「MSPDIのスキーマに準拠していない旨表示してエラーとしろ。MSPDI12と15だっけ？正式名称を併記しろ。」、問 4 = a、問 5 = d ＋「画面に透かしが出ているとき、SVG, PNG, クリップボードにはその透かしが入る。」、問 6 = d ＋「音声入力は想定してないよ。」、問 7 = a ＋「タスクの編集は不要だが、tips でタスクの説明が出るようにはしろ。」。`rulings.md` には統合役が `JDG-4531`〜`JDG-4533` として写した。
 > ⭐ 覆す決め: `EZ-6` の「`Dual Cursor` のモードの間は説明を出さない」（持ち主の裁定ではなく、`DC-3` と重なるのを避けた仕様の席の決め）。
 > 新しい ID: 表 T-742 の `VM-5`〜`VM-31`、表 T-233 の `RS-96`、表 T-646 の `IMPS-2021`、表 T-004 の `LM-2c`、シナリオ `SCN-95`〜`SCN-97`。どれも 2026-12-06 に develop `40801b11` と開いている PR（#15・#17〜#25）の差分を数えて、まだ誰も使っていない番号を選んだ（開いている PR の最大: `SCN-94`・`IMPS-2020`・`RS-95`・`CR-869`。表 T-004 の `LM-` は `LM-24` まで、`LM-2c` はどこにも無い）。
 
@@ -79,10 +79,10 @@ GRS JSON  変わらない（JDG-3807 の凍結に触れない —— 問 4 は�
 | 所 | 決まった語 | 置き場 |
 |---|---|---|
 | `RS-96` の文 | 読み込んだファイルは MSPDI のスキーマに準拠していないので、開けません ／ The file that was read does not conform to the MSPDI schema, so it cannot be opened. | `display-words.json` の `reasons`（本 CR で入れた） |
-| `RS-96` の次の手 | 作った道具で MSPDI（XML）として保存し直してから開いてください。GRS が読むスキーマ: Microsoft Office Project 2007 XML Data Interchange Schema（mspdi_pj12.xsd）、Project 2013 SDK の mspdi_pj15.xsd ／ Save it again as MSPDI (XML) from the tool that made it, then open it. Schemas GRS reads: Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd) and mspdi_pj15.xsd from the Project 2013 SDK. | 同上 |
+| `RS-96` の次の手 | 作った道具で MSPDI（XML）として保存し直してから開いてください。GRS が読むスキーマ: Microsoft Office Project 2007 XML Data Interchange Schema（mspdi_pj12.xsd）、The Microsoft Project 2013 XML Data Interchange Schema（mspdi_pj15.xsd） ／ Save it again as MSPDI (XML) from the tool that made it, then open it. Schemas GRS reads: Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd) and The Microsoft Project 2013 XML Data Interchange Schema (mspdi_pj15.xsd). | 同上 |
 | まとめの `notDiagnosed` | 基準日が無いので診断しなかった ／ Not diagnosed: there is no status date. | `display-words.json` の `delayReportSummary`（⚠️ 本 CR では足さない —— 第 6 節） |
 
-正式名称の出典: pj12 は Microsoft Learn の「Project XML Data Interchange Schema Reference」（MicrosoftDocs/office-developer-msproject-xml-docs の `project-xml-data-interchange-schema-reference.md`）の 1 文「the Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd)」。pj15 は Microsoft が別の名を公に出していない —— 公式 URL が無く（付録 A.1）、Project 2013 SDK の中の `mspdi_pj15.xsd` だけが正である。⚠️ XSD の冒頭の注釈に名があるかは、クラウドの席からは確かめられなかった（XSD は git の外、Microsoft のサイトに届かない）。統合役が手元の `mspdi_pj15.xsd` の頭を読み、名があれば語の pj15 の所をその名に替える（持ち主の 2 回目の問 1 の注のとおり）。
+正式名称の出典: pj12 は Microsoft Learn の「Project XML Data Interchange Schema Reference」（MicrosoftDocs/office-developer-msproject-xml-docs の `project-xml-data-interchange-schema-reference.md`）の 1 文「the Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd)」。pj15 は公式 URL が無く（付録 A.1）、Project 2013 SDK の中の `mspdi_pj15.xsd` が正である —— その冒頭の注釈の 1 行目が「The Microsoft Project 2013 XML Data Interchange Schema」（改訂日 2012-07-18）であることを、統合役が手元の複製で読んだ（2026-12-06）。
 
 ## 4. 編集の順
 
