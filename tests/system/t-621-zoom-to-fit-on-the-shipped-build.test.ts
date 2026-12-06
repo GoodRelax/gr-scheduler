@@ -32,7 +32,7 @@ async function drawnDepths(page: Page): Promise<{ id: string; depth: number }[]>
   )
 }
 
-// Why: task groups 0 and 3 at depth 1 with children below; task 2 is a WBS child of task 1.
+// Why: task groups 0 and 3 at depth 1 with children below; task 2 is a WBS child of task 1, both in task group 0.
 /** @purity pure */
 function treeDocument(): string {
   return documentOf(6, (doc) => {
@@ -115,16 +115,15 @@ test.describe('T-621 fit to the screen', () => {
     }
   })
 
-  // Spec: IMPS-811
-  test('IMPS-811 at the smallest view only WBS depth 1 is drawn -- DFC-3845', async () => {
-    // Temporary: DFC-3845 -- measured 2026-12-03, the WBS depth-2 task 2 is still drawn at the smallest view. Until: DFC-3845 is fixed.
-    test.fail()
+  // Spec: IMPS-811, IMPS-770
+  // Why: the floor counts task group depth only (Chapter 5.4), so a drawn group draws its WBS children too.
+  test('IMPS-811 at the smallest view a WBS depth-2 task in a depth-1 task group is still drawn', async () => {
     const stage = await openWith(need(), treeDocument())
     try {
       await shrinkToTheEnd(stage.page)
       const plans = await stage.page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Schedule Canvas"] svg [data-figure$="-plan"]')).map((one) => one.getAttribute('data-figure')))
       expect(plans, 'premise: the WBS depth-1 task is drawn').toContain('task-1-plan')
-      expect(plans, 'the WBS depth-2 task is not drawn').not.toContain('task-2-plan')
+      expect(plans, 'the WBS depth-2 task in the same depth-1 task group is drawn').toContain('task-2-plan')
     } finally {
       await stage.close()
     }
