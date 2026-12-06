@@ -19469,8 +19469,8 @@
     "ja": "1 階層展開"
    },
    "definition": {
-    "en": "Bring back only the shallowest task groups, leaving what is under them collapsed",
-    "ja": "最も浅い段のタスクグループだけを戻す。その配下は折りたたんだままにする"
+    "en": "Expand the top-level task groups, leaving what is under them collapsed",
+    "ja": "最上位のタスクグループを展開する。その配下は折りたたんだままにする"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-92",

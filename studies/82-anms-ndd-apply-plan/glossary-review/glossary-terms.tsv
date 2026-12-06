@@ -739,7 +739,7 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 738	overlayAsBaselineIcon	checked	icons				Overlay as Baseline	重ねる		JDG-1864 JDG-3434	screen spec	IC-73		Overlay the contents of the file being opened as the baseline	開くファイルの内容を前回予定として重ねる
 739	expandAllIcon	checked	icons				Expand Below	配下を展開		JDG-3688 JDG-3901 JDG-3902	screen spec	IC-74		Expand every task group that was collapsed	折りたたんだタスクグループをすべて展開する
 740	collapseAllIcon	checked	icons				Collapse Below	配下を折り畳み		JDG-3688 JDG-3901 JDG-3902	screen spec	IC-78		Collapse every task group	すべてのタスクグループを折りたたむ
-741	showTopLevelOnlyIcon	checked	icons				Expand One Level	1 階層展開		JDG-3688 JDG-3901 JDG-3906	screen spec	IC-92		Bring back only the shallowest task groups, leaving what is under them collapsed	最も浅い段のタスクグループだけを戻す。その配下は折りたたんだままにする
+741	showTopLevelOnlyIcon	checked	icons				Expand One Level	1 階層展開		JDG-3688 JDG-3901 JDG-3906	screen spec	IC-92		Expand the top-level task groups, leaving what is under them collapsed	最上位のタスクグループを展開する。その配下は折りたたんだままにする
 742	addTopTaskGroupIcon	checked	icons				Add Top Task Group	最も浅い段に追加		JDG-1157	screen spec	IC-93		Add one task group at the shallowest level, and type its name there	最も浅い段にタスクグループを 1 つ追加する。名前はその場で打つ
 743	interactionLogIcon	screen	icons				Interaction Log	デバッグ用ログ取得の開始/停止			screen spec	IC-76		Start or stop recording pointer input and drawing; stopping puts the record on the clipboard	マウス操作と画面描画の記録を始める。もう一度押すと止まり、記録をクリップボードへ入れる
 744	useOpenedFileIcon	screen	icons				Use Opened File	開いたファイルから取る			screen spec	IC-95		Take the duplicated tasks from the file that was opened	重複しているタスクを、開いたファイルの値で取り込む
