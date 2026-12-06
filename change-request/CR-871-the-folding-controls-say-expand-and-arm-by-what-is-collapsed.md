@@ -4,7 +4,7 @@
 > 当てる裁定: BGQA17 の問 3-2 の答え「a ただし、「最上位のタスクグループを展開する」かな。展開するで統一したはず。」と、問 5-3 の答え「a」、BGQA33 の問 1 の答え「a かつ、このタスクグループの配下は、もう折りたたまれています の英訳は The descendants of this task group are already collapsed. だな。」と問 2 の答え「a  祖先、子孫で統一しよう」（持ち主 2026-12-06）。問 2 のうち本 CR で当てたのは「祖先」だけで、「子孫」の扱いは BGQA33 の 3 巡目で問う。rulings の行は Integrator が書く（報告に文を添えた）。
 > 基にする裁定: `JDG-3688`（頭の ∨・∨∨・∧∧ の説明の文。頭の ∨ は「最上位のタスクグループを展開する。」）、BGQA17 の問 4-2 の答え「a」（押しても何も変わらない Root の操作子は薄くする）。
 > 新しい ID: 無い。新しい語が 1 つ —— 用語集の `collapsed`（折りたたまれている／Collapsed）。BGQA17 の問 5-3 で「折りたたまれている」として置き、BGQA33 の問 1 で持ち主が「折りたたまれている」に替えた。英語は画面のほかの語（Collapse Below・collapsed）に合わせて collapse の形にした（BOSS-Coordinator の決め、2026-12-06、Reviewer の指摘 1）。
-> 後に残す仕事: 濃さを決めるコードの 2 か所（`task-group-panel.ts` と `task-group-tree-entrances.ts`）を本 CR に合わせる。BOSS-Coordinator が別の仕事として出す。それまでは、日程抽出の間だけ、コードが仕様と食い違う（第 2 節の「画面」）。
+> 後に残す仕事: 濃さを決めるコードの 2 か所（`task-group-panel.ts` と `task-group-tree-entrances.ts`）を本 CR に合わせる。BOSS-Coordinator が別の仕事として出す。それまでは、日程抽出の間だけ、コードが仕様と食い違う（第 2 節の「画面」）。BGQA33 の問 3・問 4 の答え a（仕様書も「配下」で書き、用語集は鍵 `descendant`・日本語の名「配下」の見出し 1 つにする）は本 CR では当てない。仕様の「子孫」53 か所を「配下」に直す仕事は、本 CR が develop に入った後に別の CR で行う（BOSS-Coordinator の決め、2026-12-06）。
 
 ---
 
