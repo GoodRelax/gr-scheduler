@@ -1,9 +1,9 @@
-# CR-849 —— タスク・コメントボックス・タスクグループがリンクを持つ
+# CR-849 —— タスク・コメントボックス・タスクグループがハイパーリンクを持つ
 
 > 状態: ⭐ **仕様を当てた（BGQA34 の 1〜3 巡目の答え）。コードは後の Implementer の波**（5 節） —— 2026-12-06、Projects の Designer のスレッド「タスクにリンクを付ける仕様を書く」（枝 `claude/project-thread-p5bkph`、起点 develop `c8117010`）。
 > 書き直した理由: 2026-10-25 の起草は、`CR-851` が当たる前の名（`kind`、`01-04-requirements.md` のような古いファイル、`AT-169`〜`AT-174` の仮の席）で書いていた。今の develop では、データの欄・MSPDI の写し・命令の拒否が既に仕様とコードにある（1 節）。本書は、残る画面と読み込みの行だけを今の名で書く。⛔ JSON の形と、既に出した名（`hyperlinkAddress`・`hyperlink`・`hyperlinkSchemeNotAllowed`）は変えない（`JDG-3807`）。
-> 当てる裁定: `JDG-3081`〜`JDG-3085`・`JDG-3185`・`JDG-3314`・`JDG-3316`・`JDG-3317`・`JDG-3319`・`JDG-3320`（`DFC-3393`）。BGQA34 の 3 巡の答え（`docs/development-records/owner-qa/goodrelax-qa-b34-cr849-hyperlink.md`、閉じた。`JDG-` は統合役が `JDG-4555` から振る）。
-> 新しい ID: `IMPS-2030`〜`IMPS-2033`、`HF-21`、`PR-51`〜`PR-56`、`IV-25`、`RS-97`・`RS-98`、`IC-171`、`SCN-105`・`SCN-106`。`RS-98` と SCN の 2 つは BOSS が後から予約した（SCN-99〜104 はほかの開いている PR のために空けてある）。2026-12-06 に BOSS が CR-849 に予約した（`IMPS-2024` は別の席へ渡ったので `IMPS-2030` から）。予約の前に develop `c8117010` で測った最大: `IMPS-2023`・`HF-20`・`PR-50`・`IV-24`・`RS-96`・`IC-170`（`grep -ohE "\b<接頭辞>-[0-9]+\b" docs/spec/*.md docs/spec/_assets/*.md docs/spec/_source/*.json .claude/skills/spec-graph-check/retired.py | sort -t- -k2 -n -u | tail -1`）。開いている PR 23・28・31・32・37 の枝の差分にも、これらの ID は無い（`git diff origin/develop...<枝> -- docs/spec change-request | grep "^+" | grep -oE "(IMPS|HF|PR|IV|RS|IC)-[0-9]+"`）。
+> 当てる裁定: `JDG-3081`〜`JDG-3085`・`JDG-3185`・`JDG-3314`・`JDG-3316`・`JDG-3317`・`JDG-3319`・`JDG-3320`（`DFC-3393`）。BGQA34 の 3 巡の答え（`docs/development-records/owner-qa/goodrelax-qa-b34-cr849-hyperlink.md`、閉じた。`JDG-4560`〜`JDG-4569`、BOSS が割り当てた）。
+> 新しい ID: `IMPS-2030`〜`IMPS-2033`、`HF-21`、`PR-51`〜`PR-56`、`IV-25`、`RS-97`・`RS-98`、`IC-171`、`SCN-105`〜`SCN-110`。`RS-98` と `SCN-105`・`SCN-106` は BOSS が後から予約した（SCN-99〜104 はほかの開いている PR のために空けてある）。`SCN-107`〜`SCN-110` は PR 44 のレビュー（M4）で足し、BOSS に予約を確かめてもらう（足す前に、開いている枝の差分に `SCN-107` 以上が無いことを `git diff origin/develop...<枝> -- docs/spec | grep "^+" | grep -oE "SCN-1[0-9][0-9]"` で確かめた）。2026-12-06 に BOSS が CR-849 に予約した（`IMPS-2024` は別の席へ渡ったので `IMPS-2030` から）。予約の前に develop `c8117010` で測った最大: `IMPS-2023`・`HF-20`・`PR-50`・`IV-24`・`RS-96`・`IC-170`（`grep -ohE "\b<接頭辞>-[0-9]+\b" docs/spec/*.md docs/spec/_assets/*.md docs/spec/_source/*.json .claude/skills/spec-graph-check/retired.py | sort -t- -k2 -n -u | tail -1`）。開いている PR 23・28・31・32・37 の枝の差分にも、これらの ID は無い（`git diff origin/develop...<枝> -- docs/spec change-request | grep "^+" | grep -oE "(IMPS|HF|PR|IV|RS|IC)-[0-9]+"`）。
 > 触ってよいファイル: `change-request/CR-849-…md`、`docs/spec/spec-ch1-3.md`（`CHN-9`）、`docs/spec/spec-ch4-02.md`（表 T-051・表 T-275）、`docs/spec/spec-ch4-04.md`（`FR-033` の注）、`docs/spec/spec-ch4-08.md`（`MK-13`）、`docs/spec/spec-ch4-09.md`（表 T-444）、`docs/spec/spec-ch4-13.md`（`FR-023`）、`docs/spec/spec-ch4-15.md`（表 T-663）、`docs/spec/spec-ch4-16.md`（`FR-036` の `IMPS-1143`）、`docs/spec/spec-ch4-17.md`（`RC-13`）、`docs/spec/spec-ch6-7.md`（表 T-220）、`docs/spec/08-10-test.md`（SCN）、`docs/spec/_assets/fig-icons.svg`（図 F-019）、`docs/spec/_source/` の `settings.json`・`property-items.json`・`display-words.json`・`notice-reasons.json`・`glossary.json`・`glossary-tables.json`・`icons.json`、それらから `npm run gen` が書く生成物、`docs/development-records/changelog.md`（1 行足す）、読む側の直し 2 か所（`src/adapter/screen-renderer/properties-panel.ts` の `HELD_BY_ON_A_TASK` に 2 行、`tools/generate_help_roster.py` の `LEFT_OUT_ROWS` に 1 つ —— 02 の 3.5、原稿の行と読む側を同じ波にする）、仕様の数と逐語を主張する試験 5 つ（`tests/contract/cr-712-…`・`tests/contract/t-233-…`・`tests/contract/cr-665-…`・`tests/contract/dfc-3005-…`・`tests/unit/cr-405-…` —— 知らせの数・不変条件の数・指紋、ヘルプに載せない行の `IC-171`）、`npm run gen` が書く `docs/development-records/test-inventory.md` と `studies/82-anms-ndd-apply-plan/glossary-review/` の 2 つ、`docs/development-records/owner-qa/goodrelax-qa-b34-cr849-hyperlink.md`。ほかは読むだけ。
 
 ---
@@ -14,11 +14,11 @@
 
 | 主張（起草の時） | 今の develop で見たもの | 本書での扱い |
 |---|---|---|
-| GRS JSON にリンクの列は無い | 在る。`_assets/fig-erd-detail.md` の `AT-206`・`AT-207`（`Task`）、`AT-214`・`AT-215`（`TaskGroup`）、`AT-221`・`AT-222`（`CommentBox`）。スキーマ `_source/grs-document.schema.json` にも在る | 触らない。β の形は `JDG-3807` で確定 |
-| MSPDI のリンクは素通しで運ぶ | タスクの 2 欄は交換相手の欄（`Task/Hyperlink`・`Task/HyperlinkAddress`）を持ち、`src/adapter/document-codec/mspdi-codec.ts` の `TASK_COLUMNS` が写す | 触らない。`EX-17` は足さない（データの表の交換相手の欄が既に言う） |
+| GRS JSON にハイパーリンクの列は無い | 在る。`_assets/fig-erd-detail.md` の `AT-206`・`AT-207`（`Task`）、`AT-214`・`AT-215`（`TaskGroup`）、`AT-221`・`AT-222`（`CommentBox`）。スキーマ `_source/grs-document.schema.json` にも在る | 触らない。β の形は `JDG-3807` で確定 |
+| MSPDI のハイパーリンクは素通しで運ぶ | タスクの 2 欄は交換相手の欄（`Task/Hyperlink`・`Task/HyperlinkAddress`）を持ち、`src/adapter/document-codec/mspdi-codec.ts` の `TASK_COLUMNS` が写す | 触らない。`EX-17` は足さない（データの表の交換相手の欄が既に言う） |
 | 命令の拒否は無い | 在る。`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-4` の `hyperlinkSchemeNotAllowed`、`edit-document.ts` の `isRefusedHyperlinkAddress` | 触らない |
 | GRS はクリップボードを読まない | 表 T-008 の `CHN-9` が「送信のみ・読まない」 | 人がハイパーリンク URL の欄に貼った 1 回の中身だけを読む（`JDG-3316`、BGQA34 の問 6） |
-| 読んだファイルの危ない形のリンクを断る | 断らない。読み込みは `isRefusedHyperlinkAddress` を呼ばない | GRS JSON は開かない、MSPDI は外して知らせる（BGQA34 の問 5） |
+| 読んだファイルの危ない形のハイパーリンクを断る | 断らない。読み込みは `isRefusedHyperlinkAddress` を呼ばない | GRS JSON は開かない、MSPDI は外して知らせる（BGQA34 の問 5） |
 
 ### 0.2 裁定の鎖
 
@@ -26,19 +26,21 @@
 
 ### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
 
-- `CH-1`（構造化した日程データを出す）—— 日程の要素から、その根拠の文書へ 1 押しで行ける。MS Project のリンクと往復で揃う。
+- `CH-1`（構造化した日程データを出す）—— 日程の要素から、その根拠の文書へ 1 押しで行ける。MS Project のハイパーリンクと往復で揃う。
 
 ### ② レビュー観点のどの条項を当て、何が出たか
 
 - 07 の R1（要求品質）—— 押したときの振舞いを、`Branding` の 表 T-349 の `BR-4` と同じ 3 文（新しいタブ・同じタブにしない・参照と参照元を知らせない）で書いた。`BR-4` を指すだけにしなかったのは、`BR-4` の文が `Branding` と `S-459` を名指すからである。タスクグループとコメントボックスは、タスクの行（`IMPS-2031`）を指す —— 1 か所が持ち、ほかは指す。
 - 07 の R1（検証可能性）—— 待ちの長さ（500 ms）と、動かしたら開かない境目（`S-208`）を数で書いた。
-- 出たこと: 起草の「`MK-13` の 1 回の押下」は `MK-13`（ダブルクリックの行）の持ち物ではない。1 回の押下と待ちは `HF-21` が持ち、`MK-13` には「リンクを開かない」の 1 文だけを足した。
+- 出たこと: 起草の「`MK-13` の 1 回の押下」は `MK-13`（ダブルクリックの行）の持ち物ではない。1 回の押下と待ちは `HF-21` が持ち、`MK-13` には「ハイパーリンクを開かない」の 1 文だけを足した。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**。BGQA34 の「私が問わずに決めたこと」にも並べた）
 
 1. ⭐ アイコンの押下は、名称ラベルの押下と数えない（`IMPS-2031` の最後の文）。アイコンを押すたびにタスクが選ばれたり、名前の欄が開いたりしないため。
-2. ⭐ タスクグループ名を 1 回押したときも、タスクグループを選ぶ振舞い（`HF-15`）は変えない（`HF-21` の最後の文）。リンクを持つかどうかで、選ぶ操作が変わらないため。
+2. ⭐ タスクグループ名を 1 回押したときも、タスクグループを選ぶ振舞い（`HF-15`）は変えない（`HF-21` の最後の文）。ハイパーリンクを持つかどうかで、選ぶ操作が変わらないため。
 3. ⭐ アイコンは `hyperlinkAddress` があるときだけ描く。題だけでは描かない（押しても開く所が無い）。
+4. ⭐ コメントボックスの 2 行（`PR-53`・`PR-54`）は、最前面に配置（`PR-48`）の下、線の太さの上に置く。今の 2 つの決まり（`PR-50` のフォントサイズは本文のすぐ下、`PR-48` の最前面に配置は本文とフォントサイズのすぐ下）を崩さず、問 3 a の「文字の欄の後、見た目の欄の前」も守れる席はここだけだからである。BGQA34 の 4 巡目の問 10 で、覆す道（本文のすぐ下に置き、2 つの決まりを書き換える）を示した。
+5. ⭐ ハイパーリンクのアイコンの説明は、1 行目に辞書の説明の文（`IC-171` の「ハイパーリンクを新しいタブで開く／Open the hyperlink in a new tab」）を出し、続けてタイトルと URL の 2 行を出す（`IMPS-2031`、`EZ-2` のとおり）。ほかのアイコンと同じく、押すと何が起きるかを先に言うためである。BGQA34 の 4 巡目の問 9 で、文と 1 行目の有無を問うている。
 
 ---
 
@@ -49,7 +51,7 @@
 | 1 | タスク・マイルストーンのハイパーリンクのアイコン（`IC-171`、外部リンクの印）を名称ラベルの右肩の上に描く。画像のエクスポートにも描く | 表 T-444 の `IMPS-2030` | `docs/spec/spec-ch4-09.md` |
 | 2 | アイコンを押したら新しいタブで開く（同じタブにしない・参照と参照元を知らせない・指の形・説明はタイトルと URL の 2 行・名称ラベルの押下と数えない） | 表 T-444 の `IMPS-2031` | 同 |
 | 3 | コメントボックスのアイコンを本文の箱の右肩の上に描き、振舞いはタスクと同じ | 表 T-663 の `IMPS-2032` | `docs/spec/spec-ch4-15.md` |
-| 4 | タスクグループ名を青い字（`S-503`）に下線、アイコンなし、閲覧環境のリンクとして描く。1 回の押下は 500 ms 待って開く、2 回目が来たら `MK-13`、`Ctrl` とホイールは閲覧環境、`S-208` を越えたら開かない、選ぶ振舞いは変えない、エクスポートにも描く | 表 T-051 の `HF-21` | `docs/spec/spec-ch4-02.md` |
+| 4 | タスクグループ名を青い字（`S-503`）に下線、アイコンなし、閲覧環境のハイパーリンクとして描く。1 回の押下は 500 ms 待って開く、2 回目が来たら `MK-13`、`Ctrl` とホイールは閲覧環境、`S-208` を越えたら開かない、選ぶ振舞いは変えない、エクスポートにも描く | 表 T-051 の `HF-21` | `docs/spec/spec-ch4-02.md` |
 | 5 | タスクグループ名のダブルクリックでハイパーリンクを開かない | 表 T-023 の `MK-13` | `docs/spec/spec-ch4-08.md` |
 | 6 | リンクの字の色の行に、タスクグループ名を足す | 表 T-236 の `S-503` | `docs/spec/_source/settings.json` |
 | 7 | プロパティパネルの 2 行 × 3 実体（ハイパーリンク URL ／ ハイパーリンクのタイトル）。タスクは備考の下、コメントボックスは最前面に配置の下、タスクグループは編集できるグループの下。貼り付けの読み方は URL の行の注 | 表 T-016 の `PR-51`〜`PR-56` | `docs/spec/_source/property-items.json`・`display-words.json` |
@@ -103,15 +105,16 @@ impact.py BR-4: FR-051 だけが指す —— BR-4 は変えない（新しい�
 | プロパティパネルの 6 行の書き込み（`editTask`・`editCommentBox`・`editTaskGroup` の `hyperlinkAddress`・`hyperlink`）、`RS-97` の知らせ、貼り付けの読み取り（`paste` の中身の `text/html` の `<a href>` と文字、タイトルの欄に字があれば上書きしない） | 表 T-016 の `PR-51`〜`PR-56`、表 T-008 の `CHN-9` |
 | 編集グループでの断り | 表 T-275 の `GP-1` |
 | アイコン（`IC-171`）を名称ラベルとコメントボックスの右肩に描く、押して開く、説明 2 行、エクスポートにも描く | 表 T-444 の `IMPS-2030`・`IMPS-2031`、表 T-663 の `IMPS-2032` |
-| タスクグループ名の青い字・下線・本物のリンク・500 ms の待ち・`Ctrl` とホイール | 表 T-051 の `HF-21`、`MK-13` |
+| タスクグループ名の青い字・下線・本物のハイパーリンク・500 ms の待ち・`Ctrl` とホイール | 表 T-051 の `HF-21`、`MK-13` |
 
-試験は仕様だけを読む別のサブエージェントが書く。受け入れの場面は `SCN-105`・`SCN-106`。
+試験は仕様だけを読む別のサブエージェントが書く。受け入れの場面は `SCN-105`〜`SCN-110`（アイコン、タスクグループ名、貼り付け、`RS-97`、`RS-98`、`IV-25`）。
 
 ## 6. 台帳（統合役に頼む文）
 
 | 台帳 | 行 |
 | --- | --- |
-| `rulings.md` | BGQA34 の答えを 1 問 1 行で（`JDG-4555` から。番号は統合役が確かめる）: 問 1 a（パネルの 2 行の名前と貼り付けでタイトルも入れる）、問 2 a（形と説明）、問 2-2 a（外部リンクの印／External Link Icon、ボタンの名）、問 3 a（置き場）、問 4 a（編集グループで断る）、問 5 a（GRS JSON は開かない、MSPDI は外して知らせる）、問 6 a（外とつながる 8 行を確認、`JDG-3274`）、問 7 の自由回答（「押すとページの中で動くリンク が意味わからない。ハイパーリンク なら ハイパーリンクと書け。」）、問 7-2 a（3 つの形を全部書く）、問 8 a（「ハイパーリンク」にそろえる）。どれも状態は「適用済 —— 仕様は `CR-849`（コードは後の波）」。`JDG-3081`〜`JDG-3085`・`JDG-3185`・`JDG-3314`・`JDG-3316`・`JDG-3317`・`JDG-3319`・`JDG-3320` の状態を「適用済 —— 仕様は `CR-849`」へ |
+| `rulings.md` | BGQA34 の答えを 1 問 1 行で（`JDG-4560`〜`JDG-4569`。BOSS が割り当てた）: 問 1 a（パネルの 2 行の名前と貼り付けでタイトルも入れる）、問 2 a（形と説明）、問 2-2 a（外部リンクの印／External Link Icon、ボタンの名）、問 3 a（置き場）、問 4 a（編集グループで断る）、問 5 a（GRS JSON は開かない、MSPDI は外して知らせる）、問 6 a（外とつながる 8 行を確認、`JDG-3274`）、問 7 の自由回答（「押すとページの中で動くリンク が意味わからない。ハイパーリンク なら ハイパーリンクと書け。」）、問 7-2 a（3 つの形を全部書く）、問 8 a（「ハイパーリンク」にそろえる）。どれも状態は「適用済 —— 仕様は `CR-849`（コードは後の波）」。`JDG-3081`〜`JDG-3085`・`JDG-3185`・`JDG-3314`・`JDG-3316`・`JDG-3317`・`JDG-3319`・`JDG-3320` の状態を「適用済 —— 仕様は `CR-849`」へ |
 | `defects.md` | `DFC-3393` の状態を「仕様は `CR-849` で入った。コードは後の波」へ |
-| 検査の基準線 | 検査 37: `T-023 MK-13` の指紋（`MK-13` に 1 文を足した。辞書の語は変わらず、読み合わせた）を `--write-baseline` で。検査 97: below-unbuilt を 389 から新しい数へ（仕様が先に入り、コードは後の波）。検査 23: `property-items.json` の `/items[]/inputKinds[]` の免除 45 → 51（`PR-51`〜`PR-56` の「文字」6 つ。分類の語で、文ではない）。検査 84: `.claude/skills/spec-graph-check/source-names-allow.txt` に `screen | PR-51 | hyperlinkAddress | Hyperlink URL | JDG-3807: the frozen beta key (the MSPDI name HyperlinkAddress); the screen word is BGQA34 Q8 a` の形で `PR-51`・`PR-53`・`PR-55` の 3 行（`hyperlink` と Hyperlink Title は合う）。検査 37: `dictionary-table-pairing.txt` に新しい組 8 つ（`T-016` の `PR-51`〜`PR-56`、`T-109` の `IC-171`、`T-220` の `IV-25` —— 表の行と辞書の語を読み合わせた）を `--write-baseline` で |
+| 検査の基準線 | 検査 37: `T-023 MK-13` の指紋（`MK-13` に 1 文を足した。辞書の語は変わらず、読み合わせた）を `--write-baseline` で。検査 97: below-unbuilt を 389 から 393 へ（2026-12-06、`bash .claude/skills/spec-graph-check/check.sh` の検査 97 の行で測った）（仕様が先に入り、コードは後の波）。検査 23: `property-items.json` の `/items[]/inputKinds[]` の免除 45 → 51（`PR-51`〜`PR-56` の「文字」6 つ。分類の語で、文ではない）。検査 84: `.claude/skills/spec-graph-check/source-names-allow.txt` に `screen | PR-51 | hyperlinkAddress | Hyperlink URL | JDG-3807: the frozen beta key (the MSPDI name HyperlinkAddress); the screen word is BGQA34 Q8 a` の形で `PR-51`・`PR-53`・`PR-55` の 3 行（`hyperlink` と Hyperlink Title は合う）。検査 37: `dictionary-table-pairing.txt` に新しい組 8 つ（`T-016` の `PR-51`〜`PR-56`、`T-109` の `IC-171`、`T-220` の `IV-25` —— 表の行と辞書の語を読み合わせた）を `--write-baseline` で |
+| `perf-pending.md`（検査 66） | 次の番号の行に `CR-849`（仕様の行と生成物の語だけが変わる。この CR で毎フレームの仕事は変わらない —— `src/adapter/screen-renderer/display-words.json`・`icon-roster.json`・`icon-glyphs.json`・`notice-values.ts` などの生成された辞書と、`properties-panel.ts` の `HELD_BY_ON_A_TASK` の 2 行。アイコンと青い字を描く仕事は後の Implementer の波で入り、その波の行で測る）、コミットは本 CR の枝のコミット、触った `src/` のファイルは `src/adapter/screen-renderer/properties-panel.ts`／`display-words.json`・`icon-roster.json`・`property-items.json`（生成）／`src/framework/dom-screen-surface/icon-glyphs.json`（生成）／`src/use-case/advance-screen-session/notice-values.ts`（生成） |
 | 版 | `dist/` の組み直しと `grsApp`・`grsRelay` の版の bump（検査 85） |
