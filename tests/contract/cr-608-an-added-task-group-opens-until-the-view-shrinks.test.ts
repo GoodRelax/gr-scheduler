@@ -76,7 +76,7 @@ afterEach(() => {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
 })
 
-const NO_MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: 'down' | 'up') => ({
   kind: 'pointer',
   phase,

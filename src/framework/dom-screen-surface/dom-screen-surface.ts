@@ -485,7 +485,7 @@ export interface ScreenTheme {
   readonly preference: 'light' | 'dark'
   readonly hue: number
   // Why: optional, so a theme read before monochrome reached the screen still paints in color.
-  readonly monochrome?: boolean
+  readonly isMonochrome?: boolean
 }
 
 // Spec: FR-041, S-74, CF-1, IMPS-138, IMPS-168, IMPS-169
@@ -494,10 +494,10 @@ export interface ScreenTheme {
 /** @purity pure */
 function hued(specTableRowId: string, written: string, isFollowingHue: boolean, theme: ScreenTheme): string {
   if (isScheduleColorRow(specTableRowId)) {
-    return colorOf(specTableRowId, theme.hue, theme.preference === 'dark', theme.monochrome === true)
+    return colorOf(specTableRowId, theme.hue, theme.preference === 'dark', theme.isMonochrome === true)
   }
   const colored = isFollowingHue ? written.replace(/\bH\b/g, String(theme.hue)) : written
-  return theme.monochrome === true ? achromatic(colored) : colored
+  return theme.isMonochrome === true ? achromatic(colored) : colored
 }
 
 // Spec: FR-041, IMPS-137, IMPS-150
@@ -1344,7 +1344,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     lastKeys = drawnKeys
     showUnpressableWords(host, scaleMessageLayer, readoutLayer, view)
     showDropCue(host, dropCueLayer, view.dropCue)
-    showJumpRipple(host, jumpRippleLayer, view.jumpRipple, readTheme().monochrome === true)
+    showJumpRipple(host, jumpRippleLayer, view.jumpRipple, readTheme().isMonochrome === true)
     // Trap: shown synchronously, never inside a frame callback: a first paint that waits for one leaves a white screen until an input arrives.
     root.setAttribute('style', STYLE.rootShown + typefaceStyle() + themeStyle(readTheme()))
   }

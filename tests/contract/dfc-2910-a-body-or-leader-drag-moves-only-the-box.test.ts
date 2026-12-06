@@ -36,7 +36,7 @@ const FREE_ROW = groupOf(3)
 const START_OFFSET = { dx: 60, dy: -30 }
 const PULL = { dx: 60, dy: 20 }
 
-const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
+const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, isCtrlPressed: true } })
 
 const tipColumnsOf = (built: Stage) => {
   const row = commentStored(built.loop)

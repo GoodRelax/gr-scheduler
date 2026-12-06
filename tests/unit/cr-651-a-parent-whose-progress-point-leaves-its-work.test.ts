@@ -586,7 +586,7 @@ describe('CR-651 S-487 FR-073 -- the bundled documents carry the new column and 
   })
 })
 
-const CALM = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }

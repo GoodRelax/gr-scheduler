@@ -57,7 +57,7 @@ const IN_3_UNTIL_THE_TRIGGER_GOES =
   '`GRS` は、ツールチップを、ポインターまたはフォーカスがその対象から外れるか、人が消すか、その内容が有効でなくなるまで出し続けること（**引き金が外れるまで出ていること**）'
 
 const IN_4_THE_LADDER =
-  '`Esc` をブラウザーへ渡すこと。`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
+  '`Esc` をブラウザーへ渡すこと。`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構えている図形 → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 
 const IN_4_SELECTION_NOT_ABOVE_THE_ARM =
   '**選択は構えの次に置く** —— **構えより前に置くと、構えたまま何かを選んでいるとき、構えを解除する手立てが `Esc` から消える。**'
@@ -86,7 +86,7 @@ const LADDER_AS_PRINTED = [
   '開いている面',
   '進行中のドラッグ・引きかけの矢印',
   '開いているウィンドウ',
-  '構え',
+  '構えている図形',
   '選択',
   '`Dual Cursor` モード',
   '出ている説明',
@@ -101,9 +101,9 @@ const LADDER_AS_PRINTED = [
 const QUIET: EscapeContext = {
   isTextEntryUnsettled: false,
   isSurfaceOpen: false,
-  dragInProgress: false,
+  isDragInProgress: false,
   isArmed: false,
-  dualCursorMode: false,
+  isDualCursorMode: false,
 }
 
 const contextOf = (part: Partial<EscapeContext> = {}): EscapeContext => ({ ...QUIET, ...part })
@@ -220,7 +220,7 @@ describe('DFC-307 -- the manuscript these cases are driven by', () => {
   })
 
   it('still puts 選択 between 構え and the Dual Cursor mode, and still forbids it above 構え', () => {
-    expect(IN_4_THE_LADDER).toContain('構え → 選択 → `Dual Cursor` モード')
+    expect(IN_4_THE_LADDER).toContain('構えている図形 → 選択 → `Dual Cursor` モード')
     expect(REQUIREMENTS).toContain(IN_4_SELECTION_NOT_ABOVE_THE_ARM)
     expect(REQUIREMENTS).toContain(IN_4_NO_PANEL_CONDITION)
   })
@@ -245,7 +245,7 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
   })
 
   it('is spent AFTER the Dual Cursor mode, which is the rung above it', () => {
-    const both = contextOf({ dualCursorMode: true, isTooltipStanding: true })
+    const both = contextOf({ isDualCursorMode: true, isTooltipStanding: true })
     expect(escapeTarget(both)).toBe('dualCursorMode')
     expect(escapeTarget(contextOf({ isTooltipStanding: true }))).toBe(
       'tooltip',
@@ -273,7 +273,7 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
       },
       {
         rung: 'gesture',
-        context: contextOf({ dragInProgress: true, isTooltipStanding: true }),
+        context: contextOf({ isDragInProgress: true, isTooltipStanding: true }),
       },
       {
         rung: 'armed',
@@ -285,7 +285,7 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
       },
       {
         rung: 'dualCursorMode',
-        context: contextOf({ dualCursorMode: true, isTooltipStanding: true }),
+        context: contextOf({ isDualCursorMode: true, isTooltipStanding: true }),
       },
     ]
     for (const { rung, context } of standing) {
@@ -294,7 +294,7 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
   })
 })
 
-const NO_MODS = { ctrl: false, shift: false, alt: false, meta: false } as const
+const NO_MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } as const
 
 // Spec: SK-8
 const ESCAPE_KEY = {
@@ -346,7 +346,7 @@ describe('T-028 IN-4 (MUST, 利用者の裁定 2026-09-08) -- the selection is a
   })
 
   it('is spent before the Dual Cursor mode, which is the rung below it', () => {
-    const both = contextOf({ isSelectionStanding: true, dualCursorMode: true })
+    const both = contextOf({ isSelectionStanding: true, isDualCursorMode: true })
     expect(escapeTarget(both)).toBe('selection')
   })
 

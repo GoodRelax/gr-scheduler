@@ -232,9 +232,9 @@ describe('DFC-3859 (1): a key that acted on nothing and moved nothing owes no fr
   })
 
   it.each([
-    { name: 'Shift', modifiers: { shift: true } },
-    { name: 'Control', modifiers: { ctrl: true } },
-    { name: 'Alt', modifiers: { alt: true } },
+    { name: 'Shift', modifiers: { isShiftPressed: true } },
+    { name: 'Control', modifiers: { isCtrlPressed: true } },
+    { name: 'Alt', modifiers: { isAltPressed: true } },
   ])('a held $name repeating its press 30 times draws nothing', ({ name, modifiers }) => {
     const rig = rigOf()
     for (let at = 0; at < 30; at += 1) receiveInput(rig.parts, keyOf(name, modifiers))
@@ -246,7 +246,7 @@ describe('DFC-3859 (1): a key that acted on nothing and moved nothing owes no fr
     const rig = rigOf()
     receiveInput(rig.parts, pointerAt('move', BAR))
     rig.ask.mockClear()
-    for (let at = 0; at < 30; at += 1) receiveInput(rig.parts, keyOf('Shift', { shift: true }))
+    for (let at = 0; at < 30; at += 1) receiveInput(rig.parts, keyOf('Shift', { isShiftPressed: true }))
     expect(rig.ask).not.toHaveBeenCalled()
   })
 })
@@ -276,7 +276,7 @@ describe('DFC-3859 (3): field-edit notices are drained before the session is rea
   it('a Shift arriving with a field-edit-began notice: the notice reaches the session and no frame is owed', () => {
     const rig = rigOf({ fieldEditNotices: [{ kind: 'began', row: 'PR-1' }] })
     const before = rig.session()
-    receiveInput(rig.parts, keyOf('Shift', { shift: true }))
+    receiveInput(rig.parts, keyOf('Shift', { isShiftPressed: true }))
     expect(rig.sent).toEqual([{ type: 'fieldEditBegan', fieldRow: 'PR-1' }])
     expect(rig.session()).not.toBe(before)
     expect(rig.ask).not.toHaveBeenCalled()
@@ -376,10 +376,10 @@ describe('DFC-3859 (8): the pointer is followed last, after the press is dropped
 
   it('a Ctrl pan from the background: grabbing while held, and the plain pointer of the point once released', () => {
     const rig = rigOf()
-    receiveInput(rig.parts, pointerAt('down', EMPTY, { ctrl: true }))
-    receiveInput(rig.parts, pointerAt('move', { x: EMPTY.x + 40, y: EMPTY.y }, { ctrl: true }))
+    receiveInput(rig.parts, pointerAt('down', EMPTY, { isCtrlPressed: true }))
+    receiveInput(rig.parts, pointerAt('move', { x: EMPTY.x + 40, y: EMPTY.y }, { isCtrlPressed: true }))
     expect(rig.showPointerShape).toHaveBeenLastCalledWith('grabbing')
-    receiveInput(rig.parts, pointerAt('up', { x: EMPTY.x + 40, y: EMPTY.y }, { ctrl: true }))
+    receiveInput(rig.parts, pointerAt('up', { x: EMPTY.x + 40, y: EMPTY.y }, { isCtrlPressed: true }))
     expect(rig.heldPress()).toBeNull()
     expect(rig.showPointerShape).toHaveBeenLastCalledWith('default')
   })

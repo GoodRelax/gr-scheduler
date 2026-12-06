@@ -52,7 +52,7 @@ const COPY_PROMPT = 'IC-115'
 // Spec: S-554
 const S_554 = numberIn(rowOf('T-206', 'S-554').by['既定'] ?? '')
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const uuidOf = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
@@ -343,7 +343,7 @@ describe('Day -- every Day field the page writes is YYYY-MM-DD, and the written 
   // Spec: MK-1, MK-5, FR-016
   it.each([
     ['MK-1 (wheel, down)', { ...NO_MODS }, { x: 0, y: 300 }],
-    ['MK-5 (Ctrl+Shift+wheel, sideways)', { ...NO_MODS, ctrl: true, shift: true }, { x: 0, y: 300 }],
+    ['MK-5 (Ctrl+Shift+wheel, sideways)', { ...NO_MODS, isCtrlPressed: true, isShiftPressed: true }, { x: 0, y: 300 }],
   ] as const)('after a scroll by %s: the written file holds days and validates', async (_name, modifiers, scrollPx) => {
     const stage = stageOf(jumpScene(FAR_PLACE))
     const area = stage.loop.current()?.regions.taskGroupArea

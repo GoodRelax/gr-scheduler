@@ -31,8 +31,8 @@ const alignedOf = (entry: IconId): { start: string; finish: string } => {
   }
   built.send(pointer('down', centerOf(MOVED)))
   built.send(pointer('up', centerOf(MOVED)))
-  built.send(pointer('down', centerOf(ANCHOR), { ...NO_MODIFIERS, shift: true }))
-  built.send(pointer('up', centerOf(ANCHOR), { ...NO_MODIFIERS, shift: true }))
+  built.send(pointer('down', centerOf(ANCHOR), { ...NO_MODIFIERS, isShiftPressed: true }))
+  built.send(pointer('up', centerOf(ANCHOR), { ...NO_MODIFIERS, isShiftPressed: true }))
   built.arm()
   const task = (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === MOVED)!
   return { start: task.start, finish: task.finish }

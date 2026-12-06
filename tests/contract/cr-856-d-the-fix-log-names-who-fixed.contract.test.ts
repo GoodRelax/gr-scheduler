@@ -28,7 +28,7 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 const FM_10_ROW =
   '| FM-10 | 修正の記録 | 修正者 | その行を当てた束の書き手 —— 画面の修正の入口（表 T-346 の `RW-12`）で当てた行は人、`Agent API` で当てた行は AI（文書の刻印の `lastEditedBy` の書き手と同じ分け方）。<br>AI が名乗った名があれば添える。<br>⚠️ 人の名は出さない —— `GRS` は利用者アカウントを持たない（表 T-009 の `XO-2`） | 辞書の `delayFixes` の `fixedByPerson`・`fixedByAgent`・`fixedByNamedAgent` の語 | 値の一覧 | FR-155 |'
 const IMPS_681_ROW = '| IMPS-681 | 表 T-374 の欄の順 | `GRS` は、表 T-374 の欄を 表 T-374 の行の順に左から並べること。 | FR-155 |'
-const RW_20_ROWS_IN_ORDER = '`GRS` は、`.tsv` の 2 行目からに、書き出す時の並べ替えとフィルターを済ませた行を、表の欄の順に、表に出ているのと同じ字で書き'
+const RW_20_ROWS_IN_ORDER = '`GRS` は、`.tsv` の 2 行目からに、エクスポートする時の並べ替えとフィルターを済ませた行を、表の欄の順に、表に出ているのと同じ字で書き'
 
 const LOG_TABLE = '修正の記録'
 const BOTH_TABLES = '両方'

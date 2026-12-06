@@ -205,7 +205,7 @@ function stageOf(document: Document): Stage {
     },
     commitField: (one) => {
       commit = one
-      loop.receiveInput({ kind: 'key', key: 'Enter', modifiers: { ctrl: false, shift: false, alt: false, meta: false } })
+      loop.receiveInput({ kind: 'key', key: 'Enter', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } })
       drain()
     },
     lastSvg: () => svg,
@@ -214,7 +214,7 @@ function stageOf(document: Document): Stage {
 
 const stage = (fixture: Fixture = {}): Stage => stageOf(fixtureDocument(fixture))
 
-const NO_MODIFIERS = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: PointerPhase, at: Point): PointerInput => ({
   kind: 'pointer',
   phase,
@@ -224,7 +224,7 @@ const pointer = (phase: PointerPhase, at: Point): PointerInput => ({
   modifiers: { ...NO_MODIFIERS },
   clickCount: 1,
 })
-const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
+const undo = (built: Stage): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, isCtrlPressed: true } })
 
 const drawnNote = (loop: FrameLoop, id: string = NOTE_ID): CommentGeometry => {
   const values = loop.current()

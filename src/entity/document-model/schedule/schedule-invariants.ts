@@ -133,7 +133,7 @@ interface ParentChain<TKey> {
   readonly chain: readonly TKey[]
   readonly base: number
   readonly ring: readonly TKey[] | null
-  readonly underRing: boolean
+  readonly isUnderRing: boolean
 }
 
 // Spec: IV-4, IV-5, IV-18
@@ -144,17 +144,17 @@ function parentChainOf<TKey, TRow>(row: TRow, walk: ParentChainInputs<TKey, TRow
   let at: TRow | undefined = row
   while (at !== undefined) {
     const key = walk.keyOf(at)
-    if (walk.unsettled.has(key)) return { chain, base: 0, ring: null, underRing: true }
+    if (walk.unsettled.has(key)) return { chain, base: 0, ring: null, isUnderRing: true }
     const repeated = positionOnChain.get(key)
-    if (repeated !== undefined) return { chain, base: 0, ring: chain.slice(repeated), underRing: false }
+    if (repeated !== undefined) return { chain, base: 0, ring: chain.slice(repeated), isUnderRing: false }
     const settled = walk.depthByKey.get(key)
-    if (settled !== undefined) return { chain, base: settled, ring: null, underRing: false }
+    if (settled !== undefined) return { chain, base: settled, ring: null, isUnderRing: false }
     positionOnChain.set(key, chain.length)
     chain.push(key)
     const parent = walk.parentOf(at)
     at = parent === null ? undefined : walk.byKey.get(parent)
   }
-  return { chain, base: 0, ring: null, underRing: false }
+  return { chain, base: 0, ring: null, isUnderRing: false }
 }
 
 // Spec: IV-4, IV-5, IV-18
@@ -176,11 +176,11 @@ function nestingOf<TKey, TRow>(
     const from = keyOf(row)
     if (depthByKey.has(from) || unsettled.has(from)) continue
 
-    const { chain, base, ring, underRing } = parentChainOf(row, walk)
+    const { chain, base, ring, isUnderRing } = parentChainOf(row, walk)
     if (ring !== null) {
       rings.push(ring)
       for (const key of chain) unsettled.add(key)
-    } else if (underRing) {
+    } else if (isUnderRing) {
       for (const key of chain) unsettled.add(key)
     } else {
       let depth = base + chain.length

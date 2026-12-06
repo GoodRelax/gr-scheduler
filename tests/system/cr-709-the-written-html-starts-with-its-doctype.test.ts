@@ -10,7 +10,7 @@ const REQUIREMENTS = readRepoFile(resolve('docs/spec/01-04-requirements.md'), 'u
 
 // Why: ends exactly at its marker, cut from the manuscript as check 39 reads it.
 // Spec: IO-7
-const IO_7_DOCTYPE = '`GRS` は、書き出す `.html` を、文書型の宣言 `<!DOCTYPE html>` で始めること'
+const IO_7_DOCTYPE = '`GRS` は、エクスポートする `.html` を、文書型の宣言 `<!DOCTYPE html>` で始めること'
 
 // Spec: IC-2, T-024
 const writeOut = async (page: Page, format: string): Promise<{ name: string; text: string }> => {

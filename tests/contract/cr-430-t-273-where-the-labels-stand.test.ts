@@ -30,7 +30,7 @@ const SHAPE = '形'
 const MARKER = 'マーカー'
 const FITS = '入る'
 const MARKER_AT = 'マーカーの位置'
-const NAME_FROM = '名前の書き出し'
+const NAME_FROM = '名前の書き始め'
 
 const says = (row: string): string =>
   `T-273 ${row} [${cellOf('T-273', row, SHAPE)} / ${MARKER}: ${cellOf('T-273', row, MARKER)} / ` +

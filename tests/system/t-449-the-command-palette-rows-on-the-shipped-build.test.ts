@@ -42,7 +42,7 @@ const RULE_GAP = Number(/×\s*(\d+)\s*px/.exec(defaultOf('S-143'))?.[1] ?? '')
 // Why: SH-5 lists the milestone shapes by area; each T-109 row that arms AR-3 names one of them.
 const MILESTONES_BY_AREA: readonly string[] = (() => {
   const shapes = bare(rowOf(specTable('T-012'), 'SH-5').cells[0] ?? '').split(/\s+/).filter((one) => one !== '')
-  const arming = T_109.rows.filter((row) => (row.by['構え'] ?? '').includes('AR-3'))
+  const arming = T_109.rows.filter((row) => (row.by['構えている図形'] ?? '').includes('AR-3'))
   return shapes.map((shape) => {
     const found = arming.filter((row) => (row.by['何の入口か'] ?? '').includes(shape))
     if (found.length !== 1) throw new Error(`table T-109 holds ${found.length} AR-3 rows for the SH-5 shape ${shape}`)

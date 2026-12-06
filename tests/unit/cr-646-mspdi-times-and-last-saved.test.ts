@@ -82,7 +82,7 @@ describe('CR-646 the manuscript as these cases read it', () => {
   })
 
   it('DV-12 (T-059): LastSaved is made at export, local time without a zone, to the second', () => {
-    expect(ERD_DETAIL).toContain('| DV-12 | `Project` | `lastSaved` | `Project/LastSaved` | 書き出すその瞬間の、その場所の時刻（帯を持たず秒まで）')
+    expect(ERD_DETAIL).toContain('| DV-12 | `Project` | `lastSaved` | `Project/LastSaved` | エクスポートするその瞬間の、その場所の時刻（帯を持たず秒まで）')
   })
 
   it('IV-23 (T-220): every Task is pointed at by exactly one TaskVisual', () => {

@@ -120,7 +120,7 @@ function entriesOn(surface: string): readonly string[] {
 
 // Why: the one Japanese word matched here: the direction column is prose with no other join,
 // as the extension and first character belong to the rows OP-1 takes in.
-const OUT_DIRECTION = '書出'
+const OUT_DIRECTION = 'エクスポート'
 
 /** @purity pure */
 function outDirectionRows(): readonly string[] {
@@ -129,7 +129,7 @@ function outDirectionRows(): readonly string[] {
     .map((row) => row.id)
 }
 
-const IN_DIRECTION = '取り込み'
+const IN_DIRECTION = 'インポート'
 
 // Spec: OP-1
 /** @purity pure */
@@ -238,10 +238,10 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -498,7 +498,7 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -1902,12 +1902,12 @@ describe('the tables are read by position, so the positions are pinned', () => {
     expect(SK_10).toEqual({
       kind: 'key',
       key: 'O',
-      modifiers: { ctrl: true, shift: false, alt: false, meta: false },
+      modifiers: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
     })
     expect(SK_12).toEqual({
       kind: 'key',
       key: 'E',
-      modifiers: { ctrl: true, shift: true, alt: false, meta: false },
+      modifiers: { isCtrlPressed: true, isShiftPressed: true, isAltPressed: false, isMetaPressed: false },
     })
   })
 

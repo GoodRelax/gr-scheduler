@@ -254,7 +254,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DerivedParentTask` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DerivedParentTask` | -- | interface DerivedParentTask |
 | `EstimatedDelayDiagnosticsReport` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EstimatedDelayDiagnosticsReport` | -- | interface EstimatedDelayDiagnosticsReport extends DelayDiagnosticsReport |
 | `estimatedFinishesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#estimatedFinishesOf` | -- | function estimatedFinishesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, string> |
-| `extremeText` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#extremeText` | -- | function extremeText(texts: readonly (string \| null \| undefined)[], latest: boolean): string \| null |
+| `extremeText` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#extremeText` | -- | function extremeText(texts: readonly (string \| null \| undefined)[], isLatest: boolean): string \| null |
 | `FindingKind` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingKind` | -- | type FindingKind = 'contradiction' \| 'suspicion' \| 'omission' |
 | `FindingValue` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingValue` | -- | type FindingValue = string \| number \| boolean \| null \| readonly number[] |
 | `laggedInstant` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#laggedInstant` | -- | function laggedInstant(walk: WorkingTimeWalk, at: number, lagMinutes: number): number |
@@ -1176,6 +1176,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isTimeText` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#isTimeText` | -- | function isTimeText(text: string): boolean |
 | `isUnknownKeyFault` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#isUnknownKeyFault` | -- | function isUnknownKeyFault(one: JsonFault): boolean |
 | `jsonFault` | file only | function | `src/adapter/document-codec/grs-json-schema.ts#jsonFault` | -- | function jsonFault(at: string, what: string): JsonFault |
+| `BrokenSpotsRepair` | file only | interface | `src/adapter/document-codec/json-codec.ts#BrokenSpotsRepair` | -- | interface BrokenSpotsRepair |
 | `HeldValues` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#HeldValues` | -- | type HeldValues = Readonly<Record<string, MspdiValue>> |
 | `holdsPj15Only` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#holdsPj15Only` | -- | function holdsPj15Only(held: HeldValues, path: string): boolean |
 | `isHeldValues` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#isHeldValues` | -- | function isHeldValues(value: MspdiValue \| undefined): value is HeldValues |
@@ -1366,6 +1367,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `readBuildVersionUtc` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#readBuildVersionUtc` | -- | function readBuildVersionUtc(): string \| null |
 | `STARTUP_TEMPLATE_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#STARTUP_TEMPLATE_ELEMENT_ID` | -- | const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId |
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OpeningFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked: (asked:... |
+| `BrokenIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#BrokenIntake` | -- | interface BrokenIntake |
+| `decodedDocument` | file only | function | `src/framework/single-html-shell/document-intake.ts#decodedDocument` | -- | function decodedDocument( format: ExchangeFormat, text: string, current: Document, known: { readonly greatestKnownVersion: string; readonly containerOrder: r... |
+| `DecodedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#DecodedIntake` | -- | interface DecodedIntake |
+| `NOT_OPENABLE_HTML_REASON` | file only | const | `src/framework/single-html-shell/document-intake.ts#NOT_OPENABLE_HTML_REASON` | -- | const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67' |
+| `RefusedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#RefusedIntake` | -- | interface RefusedIntake |
+| `UnreadableMspdi` | file only | interface | `src/framework/single-html-shell/document-intake.ts#UnreadableMspdi` | -- | interface UnreadableMspdi |
+| `withTaskSubtreesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withTaskSubtreesDropped` | -- | function withTaskSubtreesDropped( hands: SettingsLimitsHands, incoming: Document, droppedSeeds: ReadonlySet<number>, ): { readonly document: Document; readon... |
+| `withUnusableDatesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withUnusableDatesDropped` | -- | function withUnusableDatesDropped( hands: SettingsLimitsHands, incoming: Document, verdict: ReturnType<typeof validateImportedDocument>, ): { readonly docume... |
 | `agentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#agentHolderOf` | -- | function agentHolderOf(holder: DocumentHolder, landed: () => void): DocumentHolder |
 | `changeAudienceOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#changeAudienceOf` | -- | function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: Parameters<typeof notifyChangeWatchers>[0]): ChangeAudience |
 | `DOCUMENT_EDIT_LANDED` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#DOCUMENT_EDIT_LANDED` | -- | const DOCUMENT_EDIT_LANDED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: false } |
@@ -1458,7 +1467,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ShowPointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#ShowPointerShape` | -- | type ShowPointerShape = (shape: PointerShape \| null) => void |
 | `STACK_SAFETY_CAP_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#STACK_SAFETY_CAP_REASON` | -- | const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24' |
 | `standingNoticesIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#standingNoticesIn` | -- | function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] |
-| `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = \| Extract<NoticeReason, 'RS-15' \| 'RS-21' \| 'RS-25' \| 'RS-26' \| 'RS-48' \| 'RS-51' \| 'RS-63' \| 'RS-64' \| 'RS-67'> \| ImportRefusalRo... |
+| `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = \| Extract<NoticeReason, 'RS-15' \| 'RS-21' \| 'RS-25' \| 'RS-26' \| 'RS-51' \| 'RS-63' \| 'RS-64' \| 'RS-67'> \| ImportRefusalRow export i... |
 | `UnstoredZoom` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | interface UnstoredZoom |
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
 | `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
@@ -1546,7 +1555,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isFlowSurface` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isFlowSurface` | -- | function isFlowSurface(surfaceName: string): surfaceName is FileFlowSurfaceName |
 | `isRecordingInteractionsIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isRecordingInteractionsIn` | -- | function isRecordingInteractionsIn(session: ScreenSession): boolean |
 | `landedLinkIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#landedLinkIn` | -- | function landedLinkIn(session: ScreenSession): Parameters<typeof pointerWalkOf>[2] |
-| `mergeReviewIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#mergeReviewIn` | -- | function mergeReviewIn(session: ScreenSession): Pick<ScreenViewReadingsTaken, 'mergeCandidates' \| 'unreadColumns'> |
+| `mergeReviewIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#mergeReviewIn` | -- | function mergeReviewIn( session: ScreenSession, ): Pick<ScreenViewReadingsTaken, 'mergeCandidates' \| 'unreadColumns' \| 'leftOutTaskNames'> |
 | `NO_OBJECTS_SELECTED` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#NO_OBJECTS_SELECTED` | -- | const NO_OBJECTS_SELECTED: Selection = emptySelection() |
 | `PROPERTIES_PANEL_SURFACE` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#PROPERTIES_PANEL_SURFACE` | -- | const PROPERTIES_PANEL_SURFACE = 'Properties Panel' |
 | `questionIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#questionIn` | -- | function questionIn(session: ScreenSession): FileFlowQuestion \| null |
@@ -1745,12 +1754,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dateEntryWidthOf` | entry | function | `src/adapter/screen-renderer/properties-panel.ts#dateEntryWidthOf` | PI-37 | 日付の欄（引数が偽）と、日付と時刻の欄（真）が要る幅を、字の大きさに対する倍率で答える（`FR-006`、`_assets/tbl-settings.md` の 表 T-206 の `S-589`・`S-590`）。 |
 | `DEFAULT_TASK_GROUP_NAME` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DEFAULT_TASK_GROUP_NAME` | PI-37 | タスクグループを既定の名前で立てるときの語。 |
 | `DEFAULT_WINDOW_PLACE` | entry | const | `src/adapter/screen-renderer/window-box.ts#DEFAULT_WINDOW_PLACE` | PI-37 | 覚えた位置も大きさも無いウィンドウの値 —— 既定の箱で描く（表 T-335 の `WB-1`・`WB-6`）。 |
-| `DELAY_DIAGNOSTICS_REPORT_EXTENSION` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DELAY_DIAGNOSTICS_REPORT_EXTENSION` | PI-37 | 書き出すファイルの拡張子（表 T-024 の `IO-8`、表 T-346 の `RW-7`）。 |
-| `DELAY_FIX_LOG_EXTENSION` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DELAY_FIX_LOG_EXTENSION` | PI-37 | 修正の記録を書き出すファイルの拡張子（表 T-024 の `IO-9`、表 T-346 の `RW-20`）。 |
+| `DELAY_DIAGNOSTICS_REPORT_EXTENSION` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DELAY_DIAGNOSTICS_REPORT_EXTENSION` | PI-37 | エクスポートするファイルの拡張子（表 T-024 の `IO-8`、表 T-346 の `RW-7`）。 |
+| `DELAY_FIX_LOG_EXTENSION` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DELAY_FIX_LOG_EXTENSION` | PI-37 | 修正の記録をエクスポートするファイルの拡張子（表 T-024 の `IO-9`、表 T-346 の `RW-20`）。 |
 | `delayDiagnosticsReportAfterEntry` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportAfterEntry` | PI-37 | 遅延診断レポートの窓の入口（表 T-346 の `RW-2`・表 T-330 の `SV-7`・`SV-8`、表 T-335 の `WB-2`・`WB-3`）を押した後の窓の値を答える。 |
 | `delayDiagnosticsReportAfterFilterChange` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportAfterFilterChange` | PI-37 | 列のフィルターの変化（表 T-330 の `SV-7`）を遅延診断レポートの窓の値へ当てる。 |
-| `delayDiagnosticsReportFileNameOf` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportFileNameOf` | PI-37 | 書き出すファイルの提案の名を作る（表 T-346 の `RW-7`）。 |
-| `delayDiagnosticsReportMarkdownOf` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportMarkdownOf` | PI-37 | 窓のいまの並べ替えとフィルターで、コピーと書き出しの Markdown の文字列を作る（表 T-346 の `RW-6`）。 |
+| `delayDiagnosticsReportFileNameOf` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportFileNameOf` | PI-37 | エクスポートするファイルの提案の名を作る（表 T-346 の `RW-7`）。 |
+| `delayDiagnosticsReportMarkdownOf` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportMarkdownOf` | PI-37 | 窓のいまの並べ替えとフィルターで、コピーとエクスポートの Markdown の文字列を作る（表 T-346 の `RW-6`）。 |
 | `delayDiagnosticsReportShowingRow` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportShowingRow` | PI-37 | 診断結果の表を出し、押したマーカーの `Task` の行を隠している語と列のフィルターの条件だけを外し、その行にいまの行の印を付けた窓の値と見え方を答える（表 T-346 の `RW-19`）。 |
 | `DelayDiagnosticsReportView` | entry | interface | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DelayDiagnosticsReportView` | -- | interface DelayDiagnosticsReportView extends Omit<SearchPanelView, 'table' \| 'rows'>, Partial<DelayFixView> |
 | `DelayDiagnosticsReportWindow` | entry | interface | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DelayDiagnosticsReportWindow` | PI-37 | 遅延診断レポートの窓の値の型 —— 表示の状態・語・フィルター・並べ替え・位置・大きさ・列の幅・前後（`RW-5`） —— 保存しない（`FR-134`） |
@@ -1822,8 +1831,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `OpenModal` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#OpenModal` | -- | type OpenModal = \| HelpModal \| ExportChooser \| OpenChooser \| (OpenSurface & |
 | `PaletteGroup` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PaletteGroup` | -- | interface PaletteGroup |
 | `PanelDivider` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PanelDivider` | -- | interface PanelDivider |
-| `PanelFace` | entry | type | `src/adapter/screen-renderer/properties-panel.ts#PanelFace` | PI-37 | `panelFacesOf` が答える中身の種の型 |
-| `panelFacesOf` | entry | function | `src/adapter/screen-renderer/properties-panel.ts#panelFacesOf` | PI-37 | プロパティパネルがいま出している中身の種を、表 T-016 の `適用先` の順に 1 つずつ答える（文書設定の面は `documentSettings`、出していないときは空）。 |
+| `PanelFace` | entry | type | `src/adapter/screen-renderer/properties-panel.ts#PanelFace` | PI-37 | `panelFaceOf` が答える中身の種の型 |
+| `panelFaceOf` | entry | function | `src/adapter/screen-renderer/properties-panel.ts#panelFaceOf` | PI-37 | プロパティパネルが欄を描いている 1 つの物の種を答える（`FR-006` の `IMPS-2021`、文書設定の面は `documentSettings`、どの物の欄も描いていないときは `null`）。 |
 | `ParentTaskChoice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ParentTaskChoice` | -- | interface ParentTaskChoice |
 | `PropertiesPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertiesPanel` | -- | interface PropertiesPanel |
 | `PropertyBadge` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyBadge` | -- | interface PropertyBadge |
@@ -1950,6 +1959,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `timeZoneLinesOf` | file only | function | `src/adapter/screen-renderer/notices.ts#timeZoneLinesOf` | -- | function timeZoneLinesOf(key: string, language: DisplayLanguage): readonly [string, string] |
 | `wholeScheduleShiftFieldWord` | file only | function | `src/adapter/screen-renderer/notices.ts#wholeScheduleShiftFieldWord` | -- | function wholeScheduleShiftFieldWord(part: string, language: DisplayLanguage): string |
 | `zoneOffsetTextOf` | file only | function | `src/adapter/screen-renderer/notices.ts#zoneOffsetTextOf` | -- | function zoneOffsetTextOf(offsetMinutes: number): string |
+| `BrokenSpotsWords` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#BrokenSpotsWords` | -- | interface BrokenSpotsWords |
 | `exportNameBodyOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#exportNameBodyOf` | -- | function exportNameBodyOf(documentName: string): string |
 | `helpModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpModalFromSession` | -- | function helpModalFromSession( session: ScreenSession, area: HelpWindowArea, buildVersionUtc: string \| null = null, |
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
@@ -2271,7 +2281,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isHelpStandingIn` | entry | function | `src/use-case/advance-screen-session/screen-values.ts#isHelpStandingIn` | PI-39 | ヘルプが立っているか（`helpDisplayStateMachine` が `shown.normal` か `shown.maximized`）。 |
 | `isWindowStandingIn` | entry | function | `src/use-case/advance-screen-session/screen-values.ts#isWindowStandingIn` | PI-39 | ウィンドウ（`FR-036` の 表 T-335）が立っているか —— 表示のステートマシンが `shown.normal` か `shown.maximized`。 |
 | `NO_ROW_CHECKED` | entry | const | `src/use-case/advance-screen-session/screen-values.ts#NO_ROW_CHECKED` | PI-39 | `TableVisibility` の初めの値 —— どの行もチェックが外れ（「非表示」）、日程抽出していない（表 T-353 の `TV-2`） |
-| `NOTICE_DISPLAY_OF_REASON` | entry | const | `src/use-case/advance-screen-session/notice-values.ts#NOTICE_DISPLAY_OF_REASON` | PI-39 | 理由ごとの表示の仕方 —— 表 T-233 の表示の仕方の欄（`show` ・ `autoDismiss` ・ `hide` ・ `report`）と、取り込みの拒否が運ぶ 表 T-220 の行の家族の値（`_source/notice-reasons.json` から生成）。 |
+| `NOTICE_DISPLAY_OF_REASON` | entry | const | `src/use-case/advance-screen-session/notice-values.ts#NOTICE_DISPLAY_OF_REASON` | PI-39 | 理由ごとの表示の仕方 —— 表 T-233 の表示の仕方の欄（`show` ・ `autoDismiss` ・ `hide` ・ `report`）と、インポートの拒否が運ぶ 表 T-220 の行の家族の値（`_source/notice-reasons.json` から生成）。 |
 | `NOTICE_MANNER_OF_REASON` | entry | const | `src/use-case/advance-screen-session/notice-values.ts#NOTICE_MANNER_OF_REASON` | PI-39 | 理由ごとの作法 —— 表 T-233 の作法の欄（表 T-037 の行）。 |
 | `NOTICE_WORDS_ROW_OF_REASON` | entry | const | `src/use-case/advance-screen-session/notice-values.ts#NOTICE_WORDS_ROW_OF_REASON` | PI-39 | 理由ごとに語を刷る行 —— 表 T-233 のまとめ方の欄（相乗りしない行は自身、`_source/notice-reasons.json` から生成）。 |
 | `NoticeReason` | entry | type | `src/use-case/advance-screen-session/notice-values.ts#NoticeReason` | PI-39 | 型。 |
@@ -2562,7 +2572,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `missingTaskNamesOf` | entry | function | `src/use-case/merge-schedules/merge-schedules.ts#missingTaskNamesOf` | PI-53 | 同じマスタの前回の取り込みから消えたタスクの名（表 T-032 の `MG-11`） |
+| `missingTaskNamesOf` | entry | function | `src/use-case/merge-schedules/merge-schedules.ts#missingTaskNamesOf` | PI-53 | 同じマスタの前回のインポートから消えたタスクの名（表 T-032 の `MG-11`） |
 
 ## OperateThroughAgentApi (PI-54, `src/use-case/operate-through-agent-api/operate-through-agent-api.ts`)
 
@@ -2587,4 +2597,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1246 name(s) leave through a public entry (651 of them published by table T-064), 1066 more are exported by a file and not by its entry.
+Totals: 1246 name(s) leave through a public entry (651 of them published by table T-064), 1076 more are exported by a file and not by its entry.

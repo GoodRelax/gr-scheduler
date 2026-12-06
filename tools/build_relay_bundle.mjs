@@ -137,8 +137,8 @@ function manifestOf() {
           `\${__dirname}/${SERVER_ENTRY}`,
           '--saveFolder',
           '${user_config.saveFolder}',
-          '--confirmBeforeOverwrite',
-          '${user_config.confirmBeforeOverwrite}',
+          '--confirmsBeforeOverwrite',
+          '${user_config.confirmsBeforeOverwrite}',
         ],
       },
     },
@@ -152,7 +152,7 @@ function manifestOf() {
         default: '${DOCUMENTS}/GRS',
         required: false,
       },
-      confirmBeforeOverwrite: {
+      confirmsBeforeOverwrite: {
         type: 'boolean',
         title: 'Confirm before overwrite',
         description: 'Refuse to replace an existing file until the AI has asked you. The old file is kept as .bak either way.',

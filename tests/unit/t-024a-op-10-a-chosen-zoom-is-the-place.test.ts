@@ -81,13 +81,13 @@ const entrancesOf = (row: string): string => {
   return found.by[ENTRANCE_COLUMN] ?? ''
 }
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 // Why: the spelling is this file's reading of the T-036 assignment column; a premise case checks each row
 // still names its entrance, so a reassigned key fails there by name instead of pressing the wrong thing.
-const SHIFT_PLUS: KeyInput = { kind: 'key', key: '+', modifiers: { ...NO_MODS, shift: true } }
-const SHIFT_MINUS: KeyInput = { kind: 'key', key: '-', modifiers: { ...NO_MODS, shift: true } }
-const ALT_PLUS: KeyInput = { kind: 'key', key: '+', modifiers: { ...NO_MODS, alt: true } }
+const SHIFT_PLUS: KeyInput = { kind: 'key', key: '+', modifiers: { ...NO_MODS, isShiftPressed: true } }
+const SHIFT_MINUS: KeyInput = { kind: 'key', key: '-', modifiers: { ...NO_MODS, isShiftPressed: true } }
+const ALT_PLUS: KeyInput = { kind: 'key', key: '+', modifiers: { ...NO_MODS, isAltPressed: true } }
 const PRESS_F: KeyInput = { kind: 'key', key: 'F', modifiers: NO_MODS }
 
 // Why: BT-4 lends a valid calendar, project and settings, but isStartedFromTemplate is left off,

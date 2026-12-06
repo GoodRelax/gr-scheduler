@@ -313,8 +313,8 @@ function laterDay(a: CalendarDay | null, b: CalendarDay | null): CalendarDay | n
 }
 
 /** @purity pure */
-function endOf(tasks: readonly Task[], column: 'start' | 'finish' | 'actualStart' | 'actualFinish', latest: boolean): string | null {
-  return extremeText(tasks.map((task) => task[column] ?? null), latest)
+function endOf(tasks: readonly Task[], column: 'start' | 'finish' | 'actualStart' | 'actualFinish', isLatest: boolean): string | null {
+  return extremeText(tasks.map((task) => task[column] ?? null), isLatest)
 }
 
 /** @purity pure */

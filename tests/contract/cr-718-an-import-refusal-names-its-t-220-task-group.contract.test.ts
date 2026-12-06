@@ -17,11 +17,11 @@ import { specTable, unbroken } from './spec-table'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const AN_IMPORT_REFUSAL_CARRIES_ITS_T_220_ROW =
-  'もし取り込みの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。⚠️ `FR-038` の辞書は、取り込みの検証が拒んだときの語と次の一手を、表 T-220 の行 ID で持つ。'
+  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。⚠️ `FR-038` の辞書は、インポートの検証が拒んだときの語と次の一手を、表 T-220 の行 ID で持つ。'
 const NO_FALL_TO_A_T_233_ROW =
-  '`GRS` は、取り込みの検証が拒んだ通知を、表 T-233 の行（`RS-15` を含む）へ振り替えないこと。'
+  '`GRS` は、インポートの検証が拒んだ通知を、表 T-233 の行（`RS-15` を含む）へ振り替えないこと。'
 const A_REFUSAL_VALUE_CARRIES_THE_ROW_ID =
-  '取り込みの検証（`FR-023`）が拒んだとき、`GRS` は、理由の区分を、拒んだ `05-07-design.md` の 表 T-220 の行の行 ID とすること'
+  'インポートの検証（`FR-023`）が拒んだとき、`GRS` は、理由の区分を、拒んだ `05-07-design.md` の 表 T-220 の行の行 ID とすること'
 const IV_10 = '`start` と `finish` がともに非 `null` の `Task` で、`finish` が `start` より前でないこと'
 // Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
 const IV_14 = '日付と日時の列が、日時として読め（時刻は 1 分の単位）、受け入れる日付の範囲に収まること。'

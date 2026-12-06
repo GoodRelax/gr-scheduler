@@ -34,7 +34,7 @@ import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_039_ONE_TYPEFACE_LIST =
-  '`GRS` は、画面に描くすべての字と、書き出す絵の字を、`_assets/tbl-settings.md` の 表 T-206 の `S-246` の書体の並びで描くこと。'
+  '`GRS` は、画面に描くすべての字と、エクスポートする絵の字を、`_assets/tbl-settings.md` の 表 T-206 の `S-246` の書体の並びで描くこと。'
 const FR_039_NOT_PER_SURFACE = '`GRS` は、面ごとに書体の並びを変えないこと。'
 const FR_039_NAMES_ARE_HEAVIER =
   '`GRS` は、表 T-012 の形状の名称ラベル（表 T-038 の `OC-1`）を、`_assets/tbl-settings.md` の 表 T-206 の `S-245` の太さで描くこと。'
@@ -235,7 +235,7 @@ afterEach(() => {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
 })
 
-const MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const F1: KeyInput = { kind: 'key', key: 'F1', modifiers: MODS }
 const pointer = (phase: 'down' | 'up'): PointerInput => ({
   kind: 'pointer',

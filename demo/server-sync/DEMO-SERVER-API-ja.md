@@ -18,7 +18,7 @@ HTTPS を使ってください。HTTP では、`localhost` を除き、GRS が�
 |---|---|---|
 | ページ | `GET /` | `GRS-Demo.html`（`text/html; charset=utf-8`） |
 | 一覧 | `GET /api/files` | `200` と JSON の配列: `[{"name": "Plan.json", "size": 48211, "modified": "2026-10-18T13:05:00Z"}]` |
-| 読む | `GET /api/files/{name}` | `200` とそのファイルの GRS JSON。無ければ `404`（「ファイルに保存」で新しい名を選んだときも、こう読まれる） |
+| 読む | `GET /api/files/{name}` | `200` とそのファイルの GRS JSON。無ければ `404`（「別名で保存」で新しい名を選んだときも、こう読まれる） |
 | 書く | `PUT /api/files/{name}` | 本文は GRS JSON の丸ごと。古いものと置き換えて保存し、`2xx` を返す |
 
 - `{name}` は UTF-8 で URL エンコードされて届きます（`encodeURIComponent`）。`.json` で終わるファイル名 1 つで、フォルダは含みません。

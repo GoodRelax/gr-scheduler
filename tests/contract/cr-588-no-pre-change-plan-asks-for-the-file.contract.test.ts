@@ -70,8 +70,8 @@ const OP_15_NO_PLAN_MEANS_ZERO =
   '⭐ 「重ねる予定が無い」とは、文書の `BaselineTask`（`_assets/fig-erd-detail.md` の `ET-18`）が 0 件であることとする —— `OP-9` の「一致が 1 つも無いときは枠が空になる」の後もこれに当たる。'
 const OP_15_WITH_A_PLAN_ONLY_TOGGLES = '⚠️ 重ねる予定が在るときの `IC-4` は `S-69` を切り替えるだけであり、本行に当たらない'
 const FR_015_TURNS_S_69_ON =
-  '重ねを読み込んだとき、`GRS` は、`_assets/tbl-settings.md` の 表 T-202 の `S-69` を真にすること。'
-const UN_18_ONE_STEP = '| UN-18 | 対象 | 重ねの取り込み（表 T-024a の `OP-9`、`FR-015`）。`GRS` は、重ねの取り込みを、取り込み 1 回ごとに 1 段とすること。'
+  '重ねを開いたとき、`GRS` は、`_assets/tbl-settings.md` の 表 T-202 の `S-69` を真にすること。'
+const UN_18_ONE_STEP = '| UN-18 | 対象 | 重ねのインポート（表 T-024a の `OP-9`、`FR-015`）。`GRS` は、重ねのインポートを、インポート 1 回ごとに 1 段とすること。'
 // Why: CR-710 names the time-of-day toggle of FR-158 in UN-7 (JDG-1975).
 const UN_7_TOGGLES_OUTSIDE = '| UN-7 | 対象外 | 表示の切り替え（各トグル。`FR-158` の「時刻を表示する」を含む） |'
 const S_69_ROW = '| S-69 | `scheduleCanvasElements.isBaselineOutlineVisible` | 真偽 | `false` |'
@@ -225,7 +225,7 @@ const documentWith = (baselineTasks: readonly unknown[], isBaselineVisible: bool
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointerOf = (phase: PointerInput['phase']): PointerInput => ({
   kind: 'pointer',
@@ -449,7 +449,7 @@ const ROOMY_LIMITS: HistoryLimits = {
   maxSteps: NOT_STORED_LIMITS['S-94'],
   maxTotalSizeBytes: STEP_BYTES * (NOT_STORED_LIMITS['S-94'] + 4),
 }
-const CALM = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 
 function replacedBy(from: HeldDocument, call: ReplacementCall): HeldDocument {
   let held = from
@@ -494,7 +494,7 @@ describe('FR-015 / UN-18 / UN-7 (S-6) -- the overlay import turns S-69 on, in on
   })
 
   // Spec: IMPS-1451, IMPS-1453
-  it('FR-015 「重ねを読み込んだときは … S-69 を真にすること（MUST）」: importDocument(baseline) lands S-69 true', () => {
+  it('FR-015 「重ねを開いたときは … S-69 を真にすること（MUST）」: importDocument(baseline) lands S-69 true', () => {
     const request: ImportRequest = { ...BASELINE_CALL, current: START }
     const outcome = importDocument(request)
     if (!outcome.ok) throw new Error(`the overlay was refused: ${JSON.stringify(outcome.refusal)}`)
@@ -508,7 +508,7 @@ describe('FR-015 / UN-18 / UN-7 (S-6) -- the overlay import turns S-69 on, in on
     expect(s69Of(after.document)).toBe(true)
   })
 
-  it('UN-18 「取り込み 1 回を 1 段とする」: the overlay import (with its S-69 write) is exactly one step', () => {
+  it('UN-18 「インポート 1 回を 1 段とする」: the overlay import (with its S-69 write) is exactly one step', () => {
     const { before, after } = heldAfterOverlay()
     expect(stepCount(after.history) - stepCount(before.history)).toBe(1)
     const outcome = importDocument({ ...BASELINE_CALL, current: START })

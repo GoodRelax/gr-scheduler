@@ -79,10 +79,10 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -362,7 +362,7 @@ describe('the manuscript still says what these cases read', () => {
     expect(sk19).toContain('出ている通知が無い間、 `Enter` を押したとき、`GRS` は、その場の編集（名称・担当名・タスクグループ名・文書名・プロパティの入力）を確定すること。')
     expect(sk19).toContain('プロパティの入力')
     expect(SK_19.key).toBe('Enter')
-    expect(SK_19.modifiers).toEqual({ ctrl: false, shift: false, alt: false, meta: false })
+    expect(SK_19.modifiers).toEqual({ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false })
   })
 })
 

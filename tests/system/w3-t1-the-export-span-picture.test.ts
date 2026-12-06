@@ -21,9 +21,9 @@ const IX_15_NO_FIT = '`S-217` を超えるときは `IX-5` ・ `IX-6` のとお�
 const IX_16 = '| IX-16 | 期間の絵に描く UI パーツ | `GRS` は、期間の絵に描く UI パーツを表 T-076 に従って決めること'
 // Spec: IMPS-1045
 const FR_096_SPAN = '`GRS` は、期間の行の語を、`FR-038` の辞書の `exportChooser` の `fitSpan` の語とすること。`GRS` は、語の中の 2 つの日を、`FR-055` の 表 T-367 の `FX-8` の形で書くこと。'
-const EP_3_NO_DOM = '画面は名前を箱の上端に寄せて置き（`FR-085`）、書き出しは字をベースラインで置くので、測らずに同じ高さへ揃えるには上端からの補正が要る —— `EP-1` の `Project Title` と同じ考え方である。`GRS` は、タスクグループ名の位置を DOM を測って揃えないこと'
+const EP_3_NO_DOM = '画面は名前を箱の上端に寄せて置き（`FR-085`）、エクスポートは字をベースラインで置くので、測らずに同じ高さへ揃えるには上端からの補正が要る —— `EP-1` の `Project Title` と同じ考え方である。`GRS` は、タスクグループ名の位置を DOM を測って揃えないこと'
 const WB_10_MOVE = 'タイトルバーの帯（表 T-023d の `GR-24`）で動かす。`GRS` は、帯で動かすときの追従と、位置が決まる時点と、中断を `WB-8` と同じとすること'
-const FR_077_NO_FLOOR = '`GRS` は、書き出した画像の側に可読の下限を課さないこと。'
+const FR_077_NO_FLOOR = '`GRS` は、エクスポートした画像の側に可読の下限を課さないこと。'
 const FR_096_GAP = '`GRS` は、上下に隣り合う 2 つの形式のボタンのあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-517` の隔たりとすること。 | FR-362 |\n| IMPS-1043 | 選択面の幅 | `GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。'
 
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {

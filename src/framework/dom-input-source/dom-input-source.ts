@@ -87,7 +87,7 @@ function modifiersOf(event: {
   readonly altKey: boolean
   readonly metaKey: boolean
 }): InputModifiers {
-  return { ctrl: event.ctrlKey, shift: event.shiftKey, alt: event.altKey, meta: event.metaKey }
+  return { isCtrlPressed: event.ctrlKey, isShiftPressed: event.shiftKey, isAltPressed: event.altKey, isMetaPressed: event.metaKey }
 }
 
 // Spec: IF-2

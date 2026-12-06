@@ -43,7 +43,7 @@ export const numberIn = (cell: string): number => {
   return value
 }
 
-export const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+export const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 export const keyOf = (key: string, mods: Partial<InputModifiers> = {}): HumanInput => ({
   kind: 'key',
   key,

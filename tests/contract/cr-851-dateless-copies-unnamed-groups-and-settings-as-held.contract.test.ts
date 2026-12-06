@@ -60,12 +60,12 @@ describe('IMPS-907, IMPS-915, IMPS-941, TC-12 -- the rows these cases read', () 
   it('IMPS-915 still shows an unnamed task group with an empty title and copies a name only at the MSPDI import', () => {
     const text = rowText('T-642', 'IMPS-915', IMPLEMENTATION)
     expect(text).toContain('名前を持たないタスクグループの題を空で表示')
-    expect(text).toContain('MSPDI を取り込むとき、`GRS` は、作るタスクグループに、代表のタスク（`representativeTaskUid`、取り込んだ親タスク）の名前を写すこと')
-    expect(text).toContain('MSPDI の取り込みのほかでは、タスクグループの名前を、代表のタスクの名前から写さない')
+    expect(text).toContain('MSPDI をインポートするとき、`GRS` は、作るタスクグループに、代表のタスク（`representativeTaskUid`、インポートした親タスク）の名前を写すこと')
+    expect(text).toContain('MSPDI のインポートのほかでは、タスクグループの名前を、代表のタスクの名前から写さない')
   })
 
   it('IMPS-941 still writes the presentation settings as the document holds them', () => {
-    expect(rowText('T-649', 'IMPS-941', IMPLEMENTATION)).toContain('見せ方の群の設定値を、文書が持つ値のとおりに書き出す')
+    expect(rowText('T-649', 'IMPS-941', IMPLEMENTATION)).toContain('見せ方の群の設定値を、文書が持つ値のとおりにエクスポートする')
   })
 
   it('TC-12 still gives the on-the-fly task group the placed task and no name', () => {
@@ -276,7 +276,7 @@ function settingsEdited(document: Document, set: Loose): Document {
       newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
       expectedStamp: document.documentStamp,
       commands: [{ type: 'editDocumentSettings', set }] as never,
-      moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
+      moment: { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false },
       historyLimits: { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: bytes * (NOT_STORED_LIMITS['S-94'] + 4) },
       settingsLimits: { zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'], taskGroupAreaWidthWithoutTaskGroupPanel: 982 },
       editedBy: 'the case',

@@ -248,7 +248,7 @@ describe(`(c) the Agent API write path -- ${CLAUSE_UNCHANGED_WRITE_RAISES_NOTHIN
 })
 
 // Spec: SK-6, T-036
-const UNDO = { kind: 'key', key: 'Z', modifiers: { ctrl: true, shift: false, alt: false, meta: false } } as never
+const UNDO = { kind: 'key', key: 'Z', modifiers: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } } as never
 
 const highlightFinish = (stage: ExportStage): string =>
   (stage.loop.document().scheduleData.highlightBoxes as unknown as { lastDay: string }[] | undefined)?.[0]?.lastDay ?? ''

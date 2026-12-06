@@ -147,7 +147,7 @@ const ONE_TASK_GROUP = documentOf({
   tasks: [taskOf(1, 'on the only row', 'g1')],
 })
 
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
@@ -222,7 +222,7 @@ describe('table T-050 -- deleting the last task group', () => {
   // Spec: IMPS-266
   it('moves the schedule instant, because a TaskGroup is schedule-group data', () => {
     const plan = accepted(planOf(ONE_TASK_GROUP, [{ type: 'deleteTaskGroup', taskGroupId: 'g1' }]))
-    expect(plan.hasUpdatedSchedule).toBe(true)
+    expect(plan.isScheduleDataUpdated).toBe(true)
   })
 
   it('gives the deleted task group back on ONE press of undo', () => {

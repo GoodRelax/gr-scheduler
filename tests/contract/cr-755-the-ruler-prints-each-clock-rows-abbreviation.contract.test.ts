@@ -41,7 +41,7 @@ const FR_017_NO_ABBREVIATION =
 const FR_017_FONT_AND_EDGE =
   '字は目盛のラベルと同じ大きさと色とし、右端はタスクグループパネルの右端から `_assets/tbl-settings.md` の 表 T-206 の `S-313` 内側とする。'
 const FR_017_BELOW_HEAD = '略称を刷る段は 2 段目より下なので重ならない。'
-const FR_017_PICTURE = '書き出す絵（`FR-025`）にも刷る（表 T-076 の `EP-2`・`EP-3`）。'
+const FR_017_PICTURE = 'エクスポートする絵（`FR-025`）にも刷る（表 T-076 の `EP-2`・`EP-3`）。'
 
 describe('FR-017 -- the manuscript these cases are built from still reads as quoted', () => {
   it.each([FR_017_ZONE_ROWS, FR_017_ABBREVIATION, FR_017_FIXED, FR_017_NO_ABBREVIATION, FR_017_FONT_AND_EDGE, FR_017_BELOW_HEAD, FR_017_PICTURE])(

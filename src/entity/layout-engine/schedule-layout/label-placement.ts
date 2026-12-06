@@ -122,11 +122,9 @@ export function assigneeAnchorOf(
   shapeKind: ShapeKind,
   reference: LabelReference,
   drawnStartX: number,
-  settings: DrawnSettings,
+  planDiamondLeft: number | null,
 ): number {
-  if (shapeKind === 'milestone') {
-    return reference.x + reference.width * settings.milestoneNameStartOfWidth
-  }
+  if (shapeKind === 'milestone') return planDiamondLeft === null ? reference.x : Math.min(planDiamondLeft, reference.x)
   return isThinLineShape(shapeKind) ? reference.x : drawnStartX
 }
 

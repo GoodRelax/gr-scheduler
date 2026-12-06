@@ -27,9 +27,9 @@ const FR_076_A_HIDDEN_REASON_STANDS_NO_CARD =
 const FR_076_THE_TEXT_DOES_NOT_DECIDE_AGAIN =
   '⚠️ 要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さない。'
 const FR_076_AN_IMPORT_REFUSAL_CARRIES_ITS_T_220_ROW =
-  'もし取り込みの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
 const FR_076_NO_FALL_TO_A_T_233_ROW =
-  '`GRS` は、取り込みの検証が拒んだ通知を、表 T-233 の行（`RS-15` を含む）へ振り替えないこと。'
+  '`GRS` は、インポートの検証が拒んだ通知を、表 T-233 の行（`RS-15` を含む）へ振り替えないこと。'
 
 const IV_10_FINISH_NOT_BEFORE_START =
   '`start` と `finish` がともに非 `null` の `Task` で、`finish` が `start` より前でないこと'

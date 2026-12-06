@@ -25,7 +25,7 @@ type GrabScroll = Extract<InputAction, { readonly kind: 'scrollTaskGroupGrab' }>
 
 type HeldGrabScroll = NonNullable<ReturnType<typeof grabScrollTopOf>>
 
-const PLAIN_MODIFIERS = { ctrl: false, shift: false, alt: false, meta: false } as const
+const PLAIN_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } as const
 
 // Spec: HF-15, MK-1, WS-2
 // Why: the scroll a carry turns is a frame value until release; WS-2 refuses a write mid-gesture.

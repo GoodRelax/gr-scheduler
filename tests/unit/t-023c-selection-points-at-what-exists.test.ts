@@ -283,7 +283,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const key = (which: string, modifiers: Partial<InputModifiers> = {}): KeyInput => ({
   kind: 'key',
@@ -291,11 +291,11 @@ const key = (which: string, modifiers: Partial<InputModifiers> = {}): KeyInput =
   modifiers: { ...NO_MODIFIERS, ...modifiers },
 })
 
-const SELECT_ALL = (): HumanInput => key('A', { ctrl: true })
+const SELECT_ALL = (): HumanInput => key('A', { isCtrlPressed: true })
 const DELETE = (): HumanInput => key('Delete')
-const UNDO = (): HumanInput => key('Z', { ctrl: true })
-const REDO = (): HumanInput => key('Y', { ctrl: true })
-const STATUS_LINE_SWITCH = (): HumanInput => key('D', { ctrl: true, shift: true })
+const UNDO = (): HumanInput => key('Z', { isCtrlPressed: true })
+const REDO = (): HumanInput => key('Y', { isCtrlPressed: true })
+const STATUS_LINE_SWITCH = (): HumanInput => key('D', { isCtrlPressed: true, isShiftPressed: true })
 
 interface Stage {
   readonly loop: FrameLoop

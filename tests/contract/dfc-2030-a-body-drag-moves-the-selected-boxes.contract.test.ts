@@ -178,7 +178,7 @@ function bench(at: Layout): Bench {
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, at: Point, modifiers: Partial<InputModifiers> = {}): PointerInput => ({
   kind: 'pointer',
@@ -250,7 +250,7 @@ function drag(built: Bench, from: Point, by: Point, modifiers: Partial<InputModi
   built.send(pointer('up', to, modifiers))
 }
 
-const undo = (built: Bench): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
+const undo = (built: Bench): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, isCtrlPressed: true } })
 
 interface Seen {
   readonly selStart: string
@@ -310,8 +310,8 @@ const WHOLE = [`commentBox:${COMMENT_ID}`, `highlightBox:${HIGHLIGHT_ID}`, `task
 
 function selectAll(built: Bench): void {
   click(built, bodyOf(built.loop, SEL))
-  click(built, pointOnBox(built.loop, 'highlightBox'), { shift: true })
-  click(built, pointOnBox(built.loop, 'commentBox'), { shift: true })
+  click(built, pointOnBox(built.loop, 'highlightBox'), { isShiftPressed: true })
+  click(built, pointOnBox(built.loop, 'commentBox'), { isShiftPressed: true })
   expect(selectedOf(built), 'premise: SL-4 builds a Selection of the task and both boxes').toEqual(WHOLE)
 }
 
@@ -360,7 +360,7 @@ describe(`DFC-2030 T-270 "${T_270_WHOLE}"`, () => {
     const built = bench(SPREAD)
     const before = seen(built)
     selectAll(built)
-    drag(built, bodyOf(built.loop, SEL), travel(built.loop, WEEK, 1), { shift: true })
+    drag(built, bodyOf(built.loop, SEL), travel(built.loop, WEEK, 1), { isShiftPressed: true })
     const after = seen(built)
     expect(after.selStart).toBe(before.selStart)
     expect(after.selTaskGroup).toBe(before.selTaskGroup + 1)
@@ -388,7 +388,7 @@ describe(`DFC-2030 T-270 "${T_270_WHOLE}"`, () => {
     const built = bench(SPREAD)
     const before = seen(built)
     selectAll(built)
-    drag(built, bodyOf(built.loop, SEL), travel(built.loop, WEEK, 1), { ctrl: true, shift: true })
+    drag(built, bodyOf(built.loop, SEL), travel(built.loop, WEEK, 1), { isCtrlPressed: true, isShiftPressed: true })
     const after = seen(built)
     expect(after.taskCount, 'one copy of the task').toBe(before.taskCount + 1)
     expect(after.boxCount, 'no box is copied').toBe(before.boxCount)

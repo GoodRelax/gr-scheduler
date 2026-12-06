@@ -63,7 +63,7 @@ const SETTINGS_LIMITS: SettingsLimits = {
 }
 const STEP_BYTES = Buffer.byteLength(JSON.stringify(START), 'utf8')
 const ROOMY_LIMITS: HistoryLimits = { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: STEP_BYTES * (NOT_STORED_LIMITS['S-94'] + 4) }
-const CALM = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 
 interface Bench {
   readonly held: HeldDocument

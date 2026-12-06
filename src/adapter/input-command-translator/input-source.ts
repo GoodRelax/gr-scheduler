@@ -7,10 +7,10 @@
 export type PointerButton = 'left' | 'middle' | 'right'
 
 export interface InputModifiers {
-  readonly ctrl: boolean
-  readonly shift: boolean
-  readonly alt: boolean
-  readonly meta: boolean
+  readonly isCtrlPressed: boolean
+  readonly isShiftPressed: boolean
+  readonly isAltPressed: boolean
+  readonly isMetaPressed: boolean
 }
 
 export type PointerPhase = 'down' | 'move' | 'up' | 'lost'

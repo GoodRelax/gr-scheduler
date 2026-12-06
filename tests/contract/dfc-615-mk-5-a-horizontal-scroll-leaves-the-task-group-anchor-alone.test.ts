@@ -53,7 +53,7 @@ const sidewaysWheel = (built: ShellBench, direction: 1 | -1): HumanInput => {
     kind: 'wheel',
     x: area.x + area.width / 2,
     y: area.y + area.height / 2,
-    modifiers: { ctrl: true, shift: true, alt: false, meta: false },
+    modifiers: { isCtrlPressed: true, isShiftPressed: true, isAltPressed: false, isMetaPressed: false },
     notches: direction,
     scrollPx: { x: 0, y: direction * 100 },
   }

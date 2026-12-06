@@ -30,7 +30,7 @@ const CA_1 = wholeRow('T-071', 'CA-1')
 const CA_1_KEY = '鍵は下の絵が読むものであり、どれかが変わったフレームで組み直す'
 const CA_1_NOT_THE_POINTER = '指の位置そのものを鍵に入れてはならない（MUST NOT）'
 const CA_1_KEY_IS_ALL = '鍵に入れたものだけが絵に効くこと（MUST）'
-const CA_1_NO_EXPORT = '書き出し（FR-080）の絵は覚えない'
+const CA_1_NO_EXPORT = 'エクスポート（FR-080）の絵は覚えない'
 
 beforeEach(() => {
   built.mockClear()

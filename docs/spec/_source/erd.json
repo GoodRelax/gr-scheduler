@@ -16,7 +16,7 @@
   "banner": {
    "ja": [
     "> ⛔ 本書は生成物である。手で直さない —— 直しても次の `npm run gen` で消える。",
-    "> 唯一の正は `_source/erd.json` であり、本書はそれを `_source/erd_json_to_md.py` が書き出したものである。",
+    "> 唯一の正は `_source/erd.json` であり、本書はそれを `_source/erd_json_to_md.py` が生成したものである。",
     "> **作り直す**: `npm run gen` ／ **ズレを検出する**: `npm run gen:check`（検査 16 が呼ぶ）。説明の散文は `05-07-design.md` が持つ。"
    ]
   },
@@ -32,10 +32,10 @@
   },
   "words": {
    "export_yes": {
-    "ja": "書き出す"
+    "ja": "エクスポートする"
    },
    "export_no": {
-    "ja": "**書き出さない**"
+    "ja": "**エクスポートしない**"
    },
    "carry_yes": {
     "ja": "あり"
@@ -95,7 +95,7 @@
        "名前",
        "何を表すか",
        "鍵",
-       "`MSPDI` へ書き出すか",
+       "`MSPDI` へエクスポートするか",
        "`carry` の器",
        "traces"
       ]
@@ -145,11 +145,11 @@
     },
     {
      "title": {
-      "ja": "5. 列にせず、書き出すときに作るもの"
+      "ja": "5. 列にせず、エクスポートするときに作るもの"
      },
      "block": "derived",
      "caption": {
-      "ja": "表 T-059 — 書き出すときに作る値"
+      "ja": "表 T-059 — エクスポートするときに作る値"
      },
      "row_prefix": "DV",
      "header": {
@@ -758,7 +758,7 @@
      "origin": "Consume",
      "exchange": "",
      "meaning": {
-      "ja": "取り込んだファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。書き出しはこの数から書く"
+      "ja": "インポートしたファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。エクスポートはこの数から書く"
      },
      "schemaNote": {
       "en": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives this OutlineLevel to the top WBS tasks when writing MSPDI."
@@ -778,7 +778,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "取り込みごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`"
+      "ja": "インポートごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`"
      },
      "schema": {
       "type": "integer",
@@ -795,7 +795,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "最後の MSPDI の取り込み（取り込むたびに上書き。一度も取り込んでいなければ無い）。人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる"
+      "ja": "最後の MSPDI のインポート（インポートするたびに上書き。一度もインポートしていなければ無い）。人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる"
      },
      "schemaNote": {
       "en": "People and AI agents read this object; GRS compares mspdiImportCount instead."
@@ -814,7 +814,7 @@
        "origin": "GRS",
        "exchange": "",
        "meaning": {
-        "ja": "取り込んだ時（UTC）"
+        "ja": "インポートした時（UTC）"
        },
        "schema": {
         "$ref": "#/$defs/UtcInstant"
@@ -829,7 +829,7 @@
        "origin": "GRS",
        "exchange": "",
        "meaning": {
-        "ja": "取り込んだファイルの名（フォルダーを除く）。GRS はファイル名だけを書き、フォルダーを決して書かない。こうして、ファイルは個人のパスを持たない"
+        "ja": "インポートしたファイルの名（フォルダーを除く）。GRS はファイル名だけを書き、フォルダーを決して書かない。こうして、ファイルは個人のパスを持たない"
        },
        "schemaNote": {
         "en": "GRS writes the file name only, never the folder, so that the file keeps no personal path."
@@ -2651,7 +2651,7 @@
        "origin": "GRS",
        "exchange": "",
        "meaning": {
-        "ja": "取り込み元の控え（型 ImportOrigin。取り込んだタスクだけ）。GRS で作ったタスクは importOrigin を持たない"
+        "ja": "インポート元の控え（型 ImportOrigin。インポートしたタスクだけ）。GRS で作ったタスクは importOrigin を持たない"
        },
        "schemaNote": {
         "en": "A task made in GRS has no importOrigin."
@@ -2858,7 +2858,7 @@
    "seat": 12,
    "name": "ImportOrigin",
    "description": {
-    "ja": "取り込み元の記録。どの MSPDI ファイルのどのタスクから来たか。合流の照合に使う。タスクの `grs.importOrigin` に入れ子で持つ",
+    "ja": "インポート元の記録。どの MSPDI ファイルのどのタスクから来たか。合流の照合に使う。タスクの `grs.importOrigin` に入れ子で持つ",
     "en": "Which MSPDI file and task an imported task came from."
    },
    "export": false,
@@ -2900,7 +2900,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "元のファイルでの、このタスクの UID。GRS が取り込んだタスクに新しい uid を付けることがあるので、この値は uid と違うことがある"
+      "ja": "元のファイルでの、このタスクの UID。GRS がインポートしたタスクに新しい uid を付けることがあるので、この値は uid と違うことがある"
      },
      "schemaNote": {
       "en": "The value can differ from uid, because GRS may give the imported task a new uid."
@@ -2920,7 +2920,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "取り込みの id（取り込みのたびに GRS が作る）。MSPDI ファイルに Project UID が無かったとき、この id が sourceProjectUid の代わりをする"
+      "ja": "インポートの id（インポートのたびに GRS が作る）。MSPDI ファイルに Project UID が無かったとき、この id が sourceProjectUid の代わりをする"
      },
      "schemaNote": {
       "en": "This id stands in for sourceProjectUid when the MSPDI file had no Project UID."
@@ -2938,7 +2938,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "このタスクを最後に含んでいた取り込みが何回目か。このタスクを含むファイルを取り込んだ最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新の取り込みはこのタスクを含まなかった"
+      "ja": "このタスクを最後に含んでいたインポートが何回目か。このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった"
      },
      "schemaNote": {
       "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained this task. A value below the current count means that the latest import left this task out."
@@ -3378,7 +3378,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりに書き出す —— 鍵の無い帯は書き出しても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く"
+      "ja": "この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりにエクスポートする —— 鍵の無い帯はエクスポートしても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く"
      },
      "schemaNote": {
       "en": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
@@ -5554,7 +5554,7 @@
    "child": "ImportOrigin",
    "multiplicity": "1 ─ 0..1",
    "label": {
-    "ja": "取り込み元の記録（`grs.importOrigin` に入れ子）"
+    "ja": "インポート元の記録（`grs.importOrigin` に入れ子）"
    },
    "fromColumn": null,
    "toColumn": null,
@@ -5690,7 +5690,7 @@
    "name": "lastSaved",
    "exchange": "Project/LastSaved",
    "source": {
-    "ja": "書き出すその瞬間の、その場所の時刻（帯を持たず秒まで）。文書には持たない —— ファイルへ書けた時刻は `AT-140` だけが持つ（`FR-101`）。往復の突き合わせでは比べない（`05-07-design.md` の 表 T-228 の `NR-7`）"
+    "ja": "エクスポートするその瞬間の、その場所の時刻（帯を持たず秒まで）。文書には持たない —— ファイルへ書けた時刻は `AT-140` だけが持つ（`FR-101`）。往復の突き合わせでは比べない（`05-07-design.md` の 表 T-228 の `NR-7`）"
    }
   },
   {
@@ -5699,7 +5699,7 @@
    "name": "saveVersion",
    "exchange": "Project/SaveVersion",
    "source": {
-    "ja": "取り込んだ値をそのまま返す。取り込まずに作った文書は `12`（`EX-1`）"
+    "ja": "インポートした値をそのまま返す。インポートせずに作った文書は `12`（`EX-1`）"
    }
   },
   {
@@ -5717,7 +5717,7 @@
    "name": "id",
    "exchange": "Task/ID",
    "source": {
-    "ja": "書き出す順に振り直す。**`uid` とは別物で、可変である**"
+    "ja": "エクスポートする順に振り直す。**`uid` とは別物で、可変である**"
    }
   },
   {
@@ -5762,7 +5762,7 @@
    "name": "actualDuration",
    "exchange": "Task/ActualDuration",
    "source": {
-    "ja": "`FR-011` が日時から数えた実績の長さ（分）。**人がそのタスクの実績を編集していないあいだは、取り込んだ原値をそのまま返す**（表 T-019 の注記）"
+    "ja": "`FR-011` が日時から数えた実績の長さ（分）。**人がそのタスクの実績を編集していないあいだは、インポートした原値をそのまま返す**（表 T-019 の注記）"
    }
   },
   {
@@ -5771,7 +5771,7 @@
    "name": "id",
    "exchange": "Resource/ID",
    "source": {
-    "ja": "書き出す順に振り直す。**`uid` とは別物**"
+    "ja": "エクスポートする順に振り直す。**`uid` とは別物**"
    }
   },
   {

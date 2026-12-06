@@ -37,7 +37,7 @@ const IMPS_2010_ROW =
   '| IMPS-2010 | 欄と確定 | `GRS` は、`PF-1` 〜 `PF-7` を文字の欄とし、`PF-8` を基準日（表 T-369 の `FO-8`）と同じ日付の欄とすること。<br>`GRS` は、`PF-9` を読むだけの行とし、編集できると示さないこと。<br>作成者が欄を確定したとき、`GRS` は、表 T-108 の `CM-104` を 1 回発行すること。<br>作成者が文字の欄を空にして確定したとき、`GRS` は、その列を消す `CM-104` を発行すること。<br>作成者が `PF-8` の欄を空にして確定したとき、`GRS` は、欄を元の値に戻すこと。<br>`GRS` は、欄の確定を取り消しの対象とすること（表 T-027 の `UN-13`）。 | FR-074 |'
 const FO_18_ROW =
   '| FO-18 | 文書情報（見出しの 1 行と、表 T-224 の項目の欄 —— 1 つの組） | 辞書の `documentInfo` の `heading` | `FR-074` の 表 T-661 の `IMPS-2009`・`IMPS-2010` | FR-072 |'
-const DI_1_NAME_AT_WRITE = '`GRS` は、比べる `Project.name` を、書き出す時点の文書の値とすること —— `FR-074` の欄で直したら、直した名で比べる。'
+const DI_1_NAME_AT_WRITE = '`GRS` は、比べる `Project.name` を、エクスポートする時点の文書の値とすること —— `FR-074` の欄で直したら、直した名で比べる。'
 
 const T_224 = specTable('T-224').rows
 const ITEM_IDS: readonly string[] = T_224.map((row) => row.id)

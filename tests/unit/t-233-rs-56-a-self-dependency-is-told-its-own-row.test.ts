@@ -53,7 +53,7 @@ const RS_56 = 'RS-56'
 const DEPENDENCY_ARM = 'AR-4'
 
 const DEPENDENCY_ENTRANCE = ((): { row: string; surface: string } => {
-  const found = T_109.rows.filter((row) => bare(row.by['構え'] ?? '') === DEPENDENCY_ARM)
+  const found = T_109.rows.filter((row) => bare(row.by['構えている図形'] ?? '') === DEPENDENCY_ARM)
   if (found.length !== 1) {
     throw new Error(`table T-109 arms ${DEPENDENCY_ARM} from ${found.length} entrances`)
   }
@@ -94,7 +94,7 @@ const SCREEN: FrameEnvironment = {
   scrollbarThickness: 8,
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: string, x: number, y: number): HumanInput =>
   ({

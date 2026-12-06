@@ -157,7 +157,7 @@ export interface TaskGeometry {
   readonly plan: BarGeometry | null
   readonly actual: BarGeometry | null
   readonly milestoneFigure: BarGeometry | null
-  readonly hasPlanEndsOnOneDay: boolean
+  readonly isPlanOnOneDay: boolean
   readonly guides: readonly Path[]
   readonly marker: MarkerGeometry | null
   readonly resume: ResumeGeometry | null
@@ -216,7 +216,7 @@ export interface HighlightGeometry {
   readonly strokeWidthPx: number | null
   readonly fillColor: Color
   readonly fillOpacity: number
-  readonly hasSideHandles: { readonly leftRight: boolean; readonly topBottom: boolean }
+  readonly sideHandles: { readonly hasLeftRightPair: boolean; readonly hasTopBottomPair: boolean }
 }
 
 export interface CommentGeometry {
@@ -285,7 +285,7 @@ export interface GeometryInputs {
   // Trap: made and dropped inside one call; holding it longer is a cache Chapter 5.6 must first record (R2.20).
   readonly dummyEndByFrom: Map<string, CalendarDay>
   readonly delayDiagnostics?: {
-    readonly shown: boolean
+    readonly isShown: boolean
     readonly symbolByUid: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>
   }
 }

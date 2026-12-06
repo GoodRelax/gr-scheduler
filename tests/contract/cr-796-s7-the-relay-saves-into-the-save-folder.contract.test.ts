@@ -263,7 +263,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
 }
 
 const CLAUSE_WRITES =
-  '書き出しの道具（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-11`〜`AM-15`）が MCP だけの鍵 `fileName` を受けたとき、`GRS` は、取次で、ページが返した値を、人が取次の設定で決めたフォルダの中へファイルとして書くこと。'
+  'エクスポートの道具（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-11`〜`AM-15`）が MCP だけの鍵 `fileName` を受けたとき、`GRS` は、取次で、ページが返した値を、人が取次の設定で決めたフォルダの中へファイルとして書くこと。'
 const CLAUSE_OUTSIDE = '`GRS` は、取次で、`..`・絶対の所・ドライブ・UNC・装置名・`:` を含む名と、解いた実の所がフォルダの外へ出る名を断ること。'
 const CLAUSE_EXISTS =
   '取次の設定「上書きの前に確認する」が入っている間、もし鍵が告げる所にファイルが既にあり、`canOverwrite` が真でない場合、`GRS` は、取次で、書き込みを拒むこと。'
@@ -534,7 +534,7 @@ describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is t
   })
 
   it(`${CLAUSE_EXISTS} -- canOverwrite false is refused the same way`, async () => {
-    const { started, place, content } = await savingSetup({ confirmBeforeOverwrite: true })
+    const { started, place, content } = await savingSetup({ confirmsBeforeOverwrite: true })
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
     const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: false })
@@ -584,8 +584,8 @@ describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is t
     expect(readRepoFile(join(place.folder, 'picture.png.bak')).equals(PNG_BYTES)).toBe(true)
   })
 
-  it('design 7: confirmBeforeOverwrite false -- an existing file is replaced without canOverwrite, and the .bak is still kept', async () => {
-    const { started, place, content } = await savingSetup({ confirmBeforeOverwrite: false })
+  it('design 7: confirmsBeforeOverwrite false -- an existing file is replaced without canOverwrite, and the .bak is still kept', async () => {
+    const { started, place, content } = await savingSetup({ confirmsBeforeOverwrite: false })
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
     const result = await started.client.callTool('exportJson', { fileName: 'a.json' })

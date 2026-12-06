@@ -340,9 +340,9 @@ describe('IN-4, T-283 RG-14 (PI-36): escapeTarget gives propertiesPanel when onl
   const NOTHING: EscapeContext = {
     isTextEntryUnsettled: false,
     isSurfaceOpen: false,
-    dragInProgress: false,
+    isDragInProgress: false,
     isArmed: false,
-    dualCursorMode: false,
+    isDualCursorMode: false,
   }
 
   it("only the properties panel open -> 'propertiesPanel'", () => {

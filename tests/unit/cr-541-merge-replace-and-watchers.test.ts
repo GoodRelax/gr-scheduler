@@ -20,7 +20,7 @@ const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
-const Q29 = '同じ id のタスクグループ（`TaskGroup`）または注記が両側にあり、中身が違うとき、`GRS` は、現在の文書の中身を保つこと —— `MG-1` の既定と同じ安全側である。同じ id のタスクグループまたは注記が両側にあり、中身が違うとき、`GRS` は、取り込み元の違いを捨てること。'
+const Q29 = '同じ id のタスクグループ（`TaskGroup`）または注記が両側にあり、中身が違うとき、`GRS` は、現在の文書の中身を保つこと —— `MG-1` の既定と同じ安全側である。同じ id のタスクグループまたは注記が両側にあり、中身が違うとき、`GRS` は、インポート元の違いを捨てること。'
 const Q30 = '人が置き換えを選んで MSPDI を読んだとき、`GRS` は、`documentSettings` のすべての項目を既定値とすること'
 const Q31 = '書き手が同じ名前（表 T-229 の `ED-2`）で 2 度購読したとき、`GRS` は、古い購読を新しい購読で置き換えること。'
 const Q32 = '古い購読を置き換えたとき、`GRS` は、置き換えたことを新しい購読の戻り値で答えること'
@@ -151,7 +151,7 @@ describe('AG-6 -- the same name subscribed twice', () => {
         lastEditedBy: { type: 'agent', name: 'someone else' },
       },
     } as Document
-    notifyChangeWatchers(WATCHERS, { document: changed, hasUpdatedSchedule: true })
+    notifyChangeWatchers(WATCHERS, { document: changed, isScheduleDataUpdated: true })
     expect(first, 'the replaced subscription is no longer told').toHaveLength(0)
     expect(second, 'the new subscription is told').toHaveLength(1)
   })

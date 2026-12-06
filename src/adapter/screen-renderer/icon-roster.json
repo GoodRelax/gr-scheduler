@@ -6,7 +6,7 @@
   "group": "群",
   "entryTo": "何の入口か",
   "authority": "正",
-  "arms": "構え"
+  "arms": "構えている図形"
  },
  "icons": [
   {
@@ -48,7 +48,7 @@
     "App Header"
    ],
    "group": "文書",
-   "entryTo": "書き出す形式を選ぶ",
+   "entryTo": "エクスポートフォーマットを選ぶ",
    "authority": "`FR-096`（表 T-036 の `SK-12`）",
    "arms": null,
    "armsShape": null
@@ -675,7 +675,7 @@
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "親タスクを結ぶ構えに入る（表 T-023b の `AR-7`）。<br>⭐ 親タスク表示（`IC-141`）のすぐ右に並べる —— 親タスクと子タスクを見る入口の右隣に、親タスクと子タスクを結ぶ入口を探せる。<br>⚠️ 群は `表示` であるが、押せば構える（`構え` の欄） —— 場所のために群を選ぶ先例は `IC-61` と `IC-103` の注が持つ",
+   "entryTo": "親タスクを結ぶ構えに入る（表 T-023b の `AR-7`）。<br>⭐ 親タスク表示（`IC-141`）のすぐ右に並べる —— 親タスクと子タスクを見る入口の右隣に、親タスクと子タスクを結ぶ入口を探せる。<br>⚠️ 群は `表示` であるが、押せば構える（`構えている図形` の欄） —— 場所のために群を選ぶ先例は `IC-61` と `IC-103` の注が持つ",
    "authority": "`FR-135`",
    "arms": "AR-7",
    "armsShape": null
@@ -813,7 +813,7 @@
    "surfaces": [
     "Command Palette"
    ],
-   "group": "構え",
+   "group": "構えている図形",
    "entryTo": "いま構えている図形を示す。<br>**ボタンではない**",
    "authority": "表 T-023b",
    "arms": null,
@@ -1118,7 +1118,7 @@
     "Delay Diagnosis Report"
    ],
    "group": null,
-   "entryTo": "`.md` のファイルに書き出す（ボタンの名は `.md`）。<br>中身は `IC-108` のコピーと同じ文字列、置き場と名は 表 T-346 の `RW-7`",
+   "entryTo": "`.md` のファイルにエクスポートする（ボタンの名は `.md`）。<br>中身は `IC-108` のコピーと同じ文字列、置き場と名は 表 T-346 の `RW-7`",
    "authority": "`FR-134`",
    "arms": null,
    "armsShape": null
@@ -1206,7 +1206,7 @@
     "Delay Diagnosis Report"
    ],
    "group": null,
-   "entryTo": "修正の記録の表を `.tsv` のファイルに書き出す。<br>置き場・名・中身は 表 T-346 の `RW-20`",
+   "entryTo": "修正の記録の表を `.tsv` のファイルにエクスポートする。<br>置き場・名・中身は 表 T-346 の `RW-20`",
    "authority": "`FR-155` ・ 表 T-346 の `RW-20`",
    "arms": null,
    "armsShape": null
@@ -1514,7 +1514,7 @@
     "Difference Review"
    ],
    "group": null,
-   "entryTo": "重複しているタスクを、開いたファイルの値で取り込む（表 T-032a の `MM-1`）",
+   "entryTo": "重複しているタスクを、開いたファイルの値でインポートする（表 T-032a の `MM-1`）",
    "authority": "`FR-022`",
    "arms": null,
    "armsShape": null
@@ -1536,8 +1536,19 @@
     "Difference Review"
    ],
    "group": null,
-   "entryTo": "取り込みをやめ、取り込み前の状態へ戻す（表 T-032a の `MM-4`）",
+   "entryTo": "インポートをやめ、インポート前の状態へ戻す（表 T-032a の `MM-4`）。<br>⭐ 版が同じ文書の壊れた所を問うとき（`FR-382`）も、同じ入口でインポートをやめる",
    "authority": "`FR-022`",
+   "arms": null,
+   "armsShape": null
+  },
+  {
+   "specTableRowId": "IC-170",
+   "surfaces": [
+    "Difference Review"
+   ],
+   "group": null,
+   "entryTo": "版が同じ文書の壊れた所を捨てて、残りを開く（`FR-382`）。<br>⭐ 壊れた所を問うときだけ置き、合流で問うときは置かない —— そのときの面の入口は、この入口と `IC-97` の 2 つである（表 T-660 の `IMPS-2020`）",
+   "authority": "`FR-382`",
    "arms": null,
    "armsShape": null
   },
@@ -1598,7 +1609,7 @@
   "U-32": "Schedule Canvas",
   "U-36": "Agent API",
   "U-37": "WatermarkUnlockPassword",
-  "U-38": "ArmedShape",
+  "U-38": "Armed Shape",
   "U-39": "Selection",
   "U-40": "Marquee",
   "U-41": "Percent Complete Label",

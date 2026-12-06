@@ -25,7 +25,7 @@ describe('DFC-3102 / DFC-3103 -- the clauses these cases press', () => {
   })
 })
 
-const shifted = (key: string): KeyInput => ({ kind: 'key', key, modifiers: { ctrl: false, shift: true, alt: false, meta: false } })
+const shifted = (key: string): KeyInput => ({ kind: 'key', key, modifiers: { isCtrlPressed: false, isShiftPressed: true, isAltPressed: false, isMetaPressed: false } })
 
 const contextWith = (isTextEntryUnsettled: boolean): InputContext => ({
   ...contextOf(DOCUMENT),

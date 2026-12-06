@@ -169,12 +169,12 @@
    "family": "IC",
    "fields": {
     "firstRow": 5,
-    "specTableRowId": 140
+    "specTableRowId": 141
    },
    "prefixes": [
     "IC"
    ],
-   "count": 145
+   "count": 146
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -205,12 +205,12 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 79
+    "specTableRowId": 78
    },
    "prefixes": [
     "RS"
    ],
-   "count": 79
+   "count": 78
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -283,12 +283,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 85
+    "manner": 84
    },
    "prefixes": [
     "NT"
    ],
-   "count": 85
+   "count": 84
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -337,14 +337,14 @@
    "to": "docs/spec UIDs",
    "family": "rows",
    "fields": {
-    "evidence": 108,
-    "rows": 95,
-    "xEvidence": 152
+    "evidence": 110,
+    "rows": 102,
+    "xEvidence": 163
    },
    "prefixes": [
     "FR"
    ],
-   "count": 355
+   "count": 375
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -352,8 +352,8 @@
    "family": "rows",
    "fields": {
     "evidence": 281,
-    "rows": 208,
-    "xEvidence": 398
+    "rows": 212,
+    "xEvidence": 415
    },
    "prefixes": [
     "AG",
@@ -404,7 +404,7 @@
     "WM",
     "ZE"
    ],
-   "count": 887
+   "count": 908
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -413,7 +413,7 @@
    "fields": {
     "evidence": 21,
     "rows": 25,
-    "xEvidence": 38
+    "xEvidence": 40
    },
    "prefixes": [
     "CA",
@@ -424,7 +424,7 @@
     "RD",
     "WS"
    ],
-   "count": 84
+   "count": 86
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -473,13 +473,13 @@
    "family": "IC",
    "fields": {
     "evidence": 30,
-    "rows": 100,
-    "xEvidence": 55
+    "rows": 102,
+    "xEvidence": 57
    },
    "prefixes": [
     "IC"
    ],
-   "count": 185
+   "count": 189
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -487,15 +487,15 @@
    "family": "U",
    "fields": {
     "effectArgument": 1,
-    "evidence": 15,
-    "rows": 29,
-    "xEffectArgument": 2,
+    "evidence": 16,
+    "rows": 30,
+    "xEffectArgument": 4,
     "xEvidence": 3
    },
    "prefixes": [
     "U"
    ],
-   "count": 50
+   "count": 54
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -504,12 +504,12 @@
    "fields": {
     "evidence": 11,
     "rows": 27,
-    "xEvidence": 17
+    "xEvidence": 18
    },
    "prefixes": [
     "QN"
    ],
-   "count": 55
+   "count": 56
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -518,13 +518,13 @@
    "fields": {
     "evidence": 6,
     "rows": 6,
-    "xEffectArgument": 26,
+    "xEffectArgument": 30,
     "xEvidence": 15
    },
    "prefixes": [
     "RS"
    ],
-   "count": 53
+   "count": 57
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -978,7 +978,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 96
+   "count": 98
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1003,7 +1003,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 52
+   "count": 57
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1053,12 +1053,12 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec UIDs",
-   "count": 152
+   "count": 155
   },
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 184
+   "count": 185
   },
   {
    "from": "docs/spec/_source/icons.json",
@@ -1068,7 +1068,7 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 204
+   "count": 206
   },
   {
    "from": "docs/spec/_source/icons.json",
@@ -1153,7 +1153,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 222
+   "count": 223
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1193,7 +1193,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/property-items.json",
-   "count": 2
+   "count": 1
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1303,7 +1303,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 8
+   "count": 7
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1318,12 +1318,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec UIDs",
-   "count": 21
+   "count": 22
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 115
+   "count": 116
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1348,12 +1348,12 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 60
+   "count": 63
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 23
+   "count": 25
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1740,7 +1740,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 5,
-   "UF": 220,
+   "UF": 221,
    "UT": 18,
    "VM": 4,
    "WS": 7
@@ -1765,7 +1765,7 @@
    "RL": 33
   },
   "docs/spec/_source/glossary.json": {
-   "IC": 138,
+   "IC": 139,
    "K": 129,
    "N": 15,
    "P": 22,
@@ -1775,7 +1775,7 @@
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 14,
-   "RS": 84
+   "RS": 83
   },
   "docs/spec/_source/property-items.json": {
    "PR": 44

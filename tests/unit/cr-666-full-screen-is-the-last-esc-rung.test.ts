@@ -24,7 +24,7 @@ import { specTable, unbroken } from '../contract/spec-table'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const IN_4_ORDER =
-  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
+  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構えている図形 → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 const IN_4_FULL_SCREEN_LAST =
   '⭐ **全画面表示を最後に置くのは、利用者が「もう何もキャンセルできない状態になってから」全画面表示を出ると定めたからである**'
 const IN_4_FULL_SCREEN_RUNG_ASKS =
@@ -79,7 +79,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isTextEntryUnsettled: false,
   isConfirmationStanding: false,
   isSurfaceOpen: false,
-  dragInProgress: false,
+  isDragInProgress: false,
   isSearchPanelStanding: false,
   isHelpStanding: false,
   isDelayDiagnosticsReportStanding: false,
@@ -88,7 +88,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isPropertiesPanelOpen: false,
   isArmed: false,
   isSelectionStanding: false,
-  dualCursorMode: false,
+  isDualCursorMode: false,
   isTooltipStanding: false,
   isFullScreen: false,
 }
@@ -105,14 +105,14 @@ const RUNGS_ABOVE_FULL_SCREEN: readonly (readonly [string, Flag, EscapeTarget])[
   ['an unsettled text entry', 'isTextEntryUnsettled', 'textEntry'],
   ['a standing confirmation', 'isConfirmationStanding', 'confirmation'],
   ['an open surface', 'isSurfaceOpen', 'surface'],
-  ['a gesture in flight', 'dragInProgress', 'gesture'],
+  ['a gesture in flight', 'isDragInProgress', 'gesture'],
   ['the search panel', 'isSearchPanelStanding', 'searchPanel'],
   ['the help modal', 'isHelpStanding', 'helpModal'],
   ['the delay diagnostics report', 'isDelayDiagnosticsReportStanding', 'delayDiagnosisReport'],
   ['the properties panel', 'isPropertiesPanelOpen', 'propertiesPanel'],
   ['an armed tool', 'isArmed', 'armed'],
   ['a selection', 'isSelectionStanding', 'selection'],
-  ['Dual Cursor mode', 'dualCursorMode', 'dualCursorMode'],
+  ['Dual Cursor mode', 'isDualCursorMode', 'dualCursorMode'],
   ['a standing tooltip', 'isTooltipStanding', 'tooltip'],
 ]
 

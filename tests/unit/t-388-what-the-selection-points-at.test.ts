@@ -15,7 +15,7 @@ afterEach(() => {
 
 // Spec: HF-11, SK-2
 const FOLD_ALL_BELOW = rowOf('T-109', 'IC-77').id
-const SELECT_ALL = keyOf('A', { ctrl: true })
+const SELECT_ALL = keyOf('A', { isCtrlPressed: true })
 
 type Seat = { readonly uid: number; readonly on: string; readonly part?: Record<string, unknown> }
 
@@ -44,7 +44,7 @@ const pickTask = (built: ShellBench, uid: number, shift = false): void => {
   const points = barPoints(drawn?.plan)
   if (points.length === 0) throw new Error(`Task ${uid} drew no plan bar to press`)
   const at = centerOf(points)
-  built.click(at.x, at.y, { shift })
+  built.click(at.x, at.y, { isShiftPressed: shift })
 }
 
 const fold = (built: ShellBench, taskGroupId: string): void => {

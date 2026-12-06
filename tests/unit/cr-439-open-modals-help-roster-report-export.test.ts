@@ -52,8 +52,8 @@ const FR_036 = '利用者がヘルプを開いたとき、`GRS` は、ショー�
 const FR_099 = '作成者が担当リストを求めたとき、`GRS` は、文書が持つ担当の一覧を出すこと。'
 // Spec: IMPS-929
 const FR_023 = '`GRS` は、`innerHTML` への直挿しを行わないこと。'
-const U_62 = '1 回の読込（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面'
-const IF_9_FORMAT = '書き出しの選択面では 表 T-024 のどの形式の上かを答える'
+const U_62 = '1 回のインポート（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面'
+const IF_9_FORMAT = 'エクスポートの選択面では 表 T-024 のどの形式の上かを答える'
 const IF_9_ENTRY_OR_FORMAT = '入口と形式は別の表の行であり、一方の上にあるとき他方は `null` である'
 
 const [HELP_MODAL] = englishNames('U-30') as [string]
@@ -203,7 +203,7 @@ describe('Help Window (U-30) -- FR-036', () => {
 })
 
 describe('Import Report (U-62) -- U-62 and FR-023', () => {
-  it('U-62 取り込みが落とした Task の名前を理由ごとに並べて告げる面 -- every dropped name is listed, with the text and the next step', () => {
+  it('U-62 インポートが落とした Task の名前を理由ごとに並べて告げる面 -- every dropped name is listed, with the text and the next step', () => {
     const { built } = drawn(REPORT)
     const report = oneByRole(built.root(), IMPORT_REPORT)
     expect(report.textContent).toContain('Some tasks were dropped')
@@ -233,7 +233,7 @@ describe('Import Report (U-62) -- U-62 and FR-023', () => {
 })
 
 describe('Save As Dialog (U-54) -- IF-9', () => {
-  it('IF-9 書き出しの選択面では 表 T-024 のどの形式の上かを答える -- and the entry is null there', () => {
+  it('IF-9 エクスポートの選択面では 表 T-024 のどの形式の上かを答える -- and the entry is null there', () => {
     const { built, surface } = drawn(CHOOSER)
     const chooser = oneByRole(built.root(), EXPORT_CHOOSER)
     const choices = descendants(chooser).filter((one) => one.tagName === 'BUTTON')

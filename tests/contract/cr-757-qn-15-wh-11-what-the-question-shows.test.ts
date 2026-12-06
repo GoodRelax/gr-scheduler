@@ -88,10 +88,10 @@ describe('the dictionary section wholeScheduleShiftField -- the words JDG-2109 s
 
   it('QN-15 has its question text in both languages', () => {
     expect(questionWord('QN-15', 'ja')).toBe(
-      '全体日程シフトを実行して、日程全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。取り消し 1 回で戻せます',
+      '全体日程シフトを実行して、日程全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます',
     )
     expect(questionWord('QN-15', 'en')).toBe(
-      'Shift the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back.',
+      'Run the Whole Schedule Shift and move the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back.',
     )
   })
 })

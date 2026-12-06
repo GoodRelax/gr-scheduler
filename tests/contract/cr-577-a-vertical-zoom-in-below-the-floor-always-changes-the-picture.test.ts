@@ -366,7 +366,7 @@ const underPinnedClock = (work: () => void): void => {
   }
 }
 
-const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ ctrl: false, shift: false, alt: false, meta: false, ...part })
+const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false, ...part })
 
 // Spec: T-036
 function keyOfRow(id: string): KeyInput {
@@ -377,7 +377,7 @@ function keyOfRow(id: string): KeyInput {
   return {
     kind: 'key',
     key: spans[spans.length - 1]!,
-    modifiers: { ctrl: held.has('Ctrl'), shift: held.has('Shift'), alt: held.has('Alt'), meta: false },
+    modifiers: { isCtrlPressed: held.has('Ctrl'), isShiftPressed: held.has('Shift'), isAltPressed: held.has('Alt'), isMetaPressed: false },
   }
 }
 
@@ -539,13 +539,13 @@ type Press = readonly [string, (built: Bench) => void]
 const ZOOM_IN: readonly Press[] = [
   ['IC-15', (built) => built.pressEntrance('IC-15')],
   ['SK-16a', (built) => built.send(SK_16A)],
-  ['MK-4 (Alt + wheel, raising)', (built) => built.wheel({ alt: true }, IN)],
+  ['MK-4 (Alt + wheel, raising)', (built) => built.wheel({ isAltPressed: true }, IN)],
 ]
 
 const ZOOM_OUT: readonly Press[] = [
   ['IC-14', (built) => built.pressEntrance('IC-14')],
   ['SK-16c', (built) => built.send(SK_16C)],
-  ['MK-4 (Alt + wheel, lowering)', (built) => built.wheel({ alt: true }, OUT)],
+  ['MK-4 (Alt + wheel, lowering)', (built) => built.wheel({ isAltPressed: true }, OUT)],
 ]
 
 const ABOVE_THE_FLOOR: Place = { ratio: 1.2, depth: S_125 }
@@ -773,7 +773,7 @@ describe('T7 -- above ratio 1 at the deepest depth one press is one S-53 step', 
 describe('T8 -- MK-2 at ratio 1', () => {
   it(`${ZE_6_NOT_MK_2} -- Ctrl + wheel at ratio 1 steps both axes by S-53`, () => {
     const built = bench(documentOf(SHALLOW, AT_THE_FLOOR(1)))
-    built.wheel({ ctrl: true }, IN)
+    built.wheel({ isCtrlPressed: true }, IN)
     expect(built.zoomY(), `${ZE_6_NOT_MK_2} ${FR_016_ONE_NOTCH}`).toBeCloseTo(RATIO_FLOOR * S_53, 12)
     expect(built.zoomX(), T_262_NOT_MK_2).toBeCloseTo(S_53, 12)
   })

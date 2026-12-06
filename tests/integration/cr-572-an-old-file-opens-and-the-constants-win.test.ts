@@ -67,10 +67,11 @@ function oldFileText(): string {
 }
 
 /** @purity pure */
-function opened(): { document: Document; unreadColumns: readonly string[]; formatVersion: string } {
+function opened(): { document: Document; isUnreadTold: boolean; formatVersion: string } {
   const read = documentFromJson(oldFileText(), BUILT_VERSION)
   if (!read.ok) throw new Error(`OP-6 (MUST NOT refuse): refused ${JSON.stringify(read.faults)}`)
-  return { document: read.document, unreadColumns: read.unreadColumns, formatVersion: read.formatVersion }
+  // Why: an opened reading carries no unread list since FR-360, so a key told as unread would show as a field.
+  return { document: read.document, isUnreadTold: 'unreadColumns' in read, formatVersion: read.formatVersion }
 }
 
 const ICON: IconId = 'IC-7'
@@ -159,7 +160,7 @@ describe('CR-572 item 3 -- an old file opens and the carried keys are dropped (O
   })
 
   it(`OP-6 「${OP_6_TELLS_NOTHING_WHEN_KNOWN}」: no unread column is reported`, () => {
-    expect(opened().unreadColumns).toEqual([])
+    expect(opened().isUnreadTold).toBe(false)
   })
 
   it(`OP-6 「${OP_6_NEVER_WRITES_BACK}」: the next save writes none of them`, () => {

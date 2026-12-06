@@ -73,7 +73,7 @@ const verticalZoomToItsEnd = (built: ShellBench): number => {
   let previous = Number.NaN
   for (let press = 0; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
     previous = zoomYOf(built)
-    built.send(keyOf('+', { alt: true }))
+    built.send(keyOf('+', { isAltPressed: true }))
   }
   return zoomYOf(built)
 }
@@ -93,7 +93,7 @@ const bandsUpToTheEnd = (built: ShellBench): number[] => {
   const bands = [tallestBandOf(built)]
   for (let press = 0, previous = Number.NaN; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
     previous = zoomYOf(built)
-    built.send(keyOf('+', { alt: true }))
+    built.send(keyOf('+', { isAltPressed: true }))
     if (zoomYOf(built) !== previous) bands.push(tallestBandOf(built))
   }
   return bands
@@ -158,7 +158,7 @@ const shiftWheelIn = (x: number, y: number): HumanInput => ({
   kind: 'wheel',
   x,
   y,
-  modifiers: { ...NO_MODS, shift: true },
+  modifiers: { ...NO_MODS, isShiftPressed: true },
   notches: -1,
   scrollPx: { x: 0, y: 0 },
 })
@@ -202,7 +202,7 @@ describe('DFC-699 / FR-016, MK-3, SK-16 -- a time-axis zoom leaves the day at it
     const area = before.regions.taskGroupArea
     const middle = area.x + area.width / 2
     const held = daySerialAt(before, middle)
-    built.send(keyOf('+', { shift: true }))
+    built.send(keyOf('+', { isShiftPressed: true }))
     const after = frameOf(built)
     expect(after.layout.pxPerDay, 'premise: SK-16 zoomed the time axis').toBeGreaterThan(before.layout.pxPerDay)
     expect(daySerialAt(after, after.regions.taskGroupArea.x + after.regions.taskGroupArea.width / 2)).toBeCloseTo(held, DAY_DIGITS)

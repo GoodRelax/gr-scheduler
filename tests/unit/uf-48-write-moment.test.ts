@@ -163,7 +163,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const key = (which: string, modifiers: Partial<InputModifiers> = {}): KeyInput => ({
   kind: 'key',
@@ -192,9 +192,9 @@ const pointer = (
 
 // Why: SK-20 is the write driven, because it needs no selection and writes Project.statusDate from
 // the keyboard alone, so a refusal cannot be mistaken for nothing selected.
-const BASE_DATE_LINE = (): HumanInput => key('D', { ctrl: true, shift: true })
-const UNDO = (): HumanInput => key('Z', { ctrl: true })
-const REDO = (): HumanInput => key('Y', { ctrl: true })
+const BASE_DATE_LINE = (): HumanInput => key('D', { isCtrlPressed: true, isShiftPressed: true })
+const UNDO = (): HumanInput => key('Z', { isCtrlPressed: true })
+const REDO = (): HumanInput => key('Y', { isCtrlPressed: true })
 const ESCAPE = (): HumanInput => key('Esc')
 
 function planCenter(loop: FrameLoop, uid: number): { x: number; y: number } {
@@ -482,7 +482,7 @@ describe('AG-9 exempts the two gestures table T-027 leaves outside the undo reco
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN)
     const center = planCenter(loop, 1)
 
-    loop.receiveInput(pointer('down', center.x, center.y, { modifiers: { ctrl: true } }))
+    loop.receiveInput(pointer('down', center.x, center.y, { modifiers: { isCtrlPressed: true } }))
 
     loop.receiveInput(BASE_DATE_LINE())
 

@@ -330,12 +330,12 @@ function bench(startWithFrame = true, schedule: Loose = SMALL_SCHEDULE): Bench {
     audience: {
       // Trap: WS-5's judgment is the second argument of deliver and must be carried through: AG-6
       // selects a live watcher by it, and nothing downstream can work it out again.
-      deliver: (document, hasUpdatedSchedule) => {
+      deliver: (document, isScheduleDataUpdated) => {
         // Why: as the shell does, open the window at the head and close it in a
         // `finally` so a throwing watcher cannot leave WS-2 refusing for ever.
         state.isDeliveringNotices = true
         try {
-          notifyChangeWatchers(CHANGE_WATCHERS, { document, hasUpdatedSchedule })
+          notifyChangeWatchers(CHANGE_WATCHERS, { document, isScheduleDataUpdated })
         } finally {
           state.isDeliveringNotices = false
         }
@@ -411,7 +411,7 @@ function bench(startWithFrame = true, schedule: Loose = SMALL_SCHEDULE): Bench {
           newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: state.document.documentStamp,
           commands,
-          moment: { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false },
+          moment: { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false },
           historyLimits: state.historyLimits,
           settingsLimits: SETTINGS_LIMITS,
           editedBy,

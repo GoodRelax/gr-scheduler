@@ -43,7 +43,7 @@ const rowOf = (table: string, id: string) => {
 const HEADING_DEFAULT_VALUE = '既定値'
 const HEADING_DEFAULT = '既定'
 const HEADING_VALUE = '値'
-const HEADING_ARM = '構え'
+const HEADING_ARM = '構えている図形'
 const HEADING_WHAT = '何の入口か'
 const HEADING_SURFACE = '面'
 
@@ -189,9 +189,9 @@ function loopOf(scene: Scene): FrameLoop {
   return loop
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const PLAIN: Partial<InputModifiers> = {}
-const ALT: Partial<InputModifiers> = { alt: true }
+const ALT: Partial<InputModifiers> = { isAltPressed: true }
 
 const pointer = (phase: PointerPhase, at: { x: number; y: number }, modifiers: Partial<InputModifiers> = {}): PointerInput => ({
   kind: 'pointer',

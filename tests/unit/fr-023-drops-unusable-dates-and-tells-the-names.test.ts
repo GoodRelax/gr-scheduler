@@ -40,10 +40,10 @@ const REQUIREMENTS = unbroken(readRepoFile(
 ))
 
 const FR_023_DROP_AND_TAKE_IN =
-  'その行を落として残りを取り込むこと。\n\n**表 T-647 — 使えない日付を持つ行を落として取り込むことの実装仕様**\n\n| 行 ID | 何についてか | 実装仕様 | traces |\n| --- | --- | --- | --- |\n| IMPS-934 | 文書が使えない日付 | `GRS` は、日付の列が「文書が使えない日付」を持つ入力を、黙って取り込まないこと。「文書が使えない日付」とは、日として読めない値（空文字を含む）と、表 T-214 の範囲の外にある値をいう。`GRS` は、空文字を特例にしないこと。 | FR-341 |\n| IMPS-935 | 人に選ばせること | `GRS` は、使えない日付を持つ入力の扱いを人に選ばせないこと。'
+  'その行を落として残りをインポートすること。\n\n**表 T-647 — 使えない日付を持つ行を落としてインポートすることの実装仕様**\n\n| 行 ID | 何についてか | 実装仕様 | traces |\n| --- | --- | --- | --- |\n| IMPS-934 | 文書が使えない日付 | `GRS` は、日付の列が「文書が使えない日付」を持つ入力を、黙ってインポートしないこと。「文書が使えない日付」とは、日として読めない値（空文字を含む）と、表 T-214 の範囲の外にある値をいう。`GRS` は、空文字を特例にしないこと。 | FR-341 |\n| IMPS-935 | 人に選ばせること | `GRS` は、使えない日付を持つ入力の扱いを人に選ばせないこと。'
 
 const FR_023_CD1_AND_TELL_NAMES =
-  '`GRS` は、落としたものを 表 T-050 の `CD-1` に従わせること。 | FR-341 |\n| IMPS-937 | 落とした `Task` を告げること | 取り込んだあとで、`GRS` は、落とした `Task` の名前を並べて告げること'
+  '`GRS` は、落としたものを 表 T-050 の `CD-1` に従わせること。 | FR-341 |\n| IMPS-937 | 落とした `Task` を告げること | インポートしたあとで、`GRS` は、落とした `Task` の名前を並べて告げること'
 
 const FR_023_NOT_COUNT_NOT_TRANSLATED =
   'NT-8` が持つ。`GRS` は、落とした `Task` の件数だけを告げて済ませないこと。`GRS` は、告げる名前を訳さないこと。'
@@ -98,10 +98,10 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -277,7 +277,7 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -366,7 +366,7 @@ describe('FR-023 -- a Task with an unusable date is dropped, and the rest lands'
     const uids = uidsOf(loop.document())
     expect(
       uids,
-      'FR-023 (MUST): その行を落として残りを取り込むこと -- GoodTask should have ' +
+      'FR-023 (MUST): その行を落として残りをインポートすること -- GoodTask should have ' +
         'landed even though the file also carried a row with no usable date',
     ).toContain(11)
     expect(
@@ -421,7 +421,7 @@ describe('FR-023 (MUST) -- the dropped names are told, by name and never by coun
     expect(modal?.surface).toBe(IMPORT_REPORT)
     expect(
       modal?.droppedTaskNames,
-      'FR-023 (MUST): 取り込んだあとで、落とした Task の名前を並べて告げること',
+      'FR-023 (MUST): インポートしたあとで、落とした Task の名前を並べて告げること',
     ).toEqual(['BadDateTask', 'BadTaskChild'])
   })
 

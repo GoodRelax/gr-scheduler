@@ -50,7 +50,7 @@ function rowOf(table: SpecTable, id: string): SpecRow {
 const CV_9_ONE_LIST =
   '`GRS` は、タスクグループの色の欄が並べる名 —— 表 T-294 の名のうち、タスクグループの帯の欄が「—」でないもの（透明は「描かない」を持つので一覧に入る） —— を、`TaskGroup.color` が受ける名の唯一の一覧とすること。'
 const CV_9_REFUSED =
-  '`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-107`（`FR-042`）でも、`GRS JSON` の取り込み（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。'
+  '`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-107`（`FR-042`）でも、`GRS JSON` のインポート（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。'
 const CV_9_GENERATED =
   '`GRS` は、タスクグループの色の欄が並べる名の一覧を列の形（`_assets/fig-erd-detail.md` の `AT-58`）から生成すること。'
 const CV_9_SLOTS_KEPT = '`GRS` は、欄に並べない名と入口（コメントボックスの線の欄と字の欄の透明、タスクグループの色の欄の黒）の場所を空けたままとすること。'
@@ -84,7 +84,7 @@ const TRANSPARENT = nameOf(rowOf(T_294, 'S-324'))
 describe('CR-586 premise -- the clauses these cases are built from', () => {
   it('CV-9, CV-2, RS-25 and CM-107 still read as quoted', () => {
     const cv9 = rowOf(T_017B, 'CV-9').cells.join(' ')
-    for (const clause of [CV_9_ONE_LIST, CV_9_REFUSED, CV_9_GENERATED, '`GRS` は、タスクグループの色の欄が並べる名の一覧を、欄・命令・取り込みのどれにも手で書き写さないこと。', CV_9_SLOTS_KEPT]) {
+    for (const clause of [CV_9_ONE_LIST, CV_9_REFUSED, CV_9_GENERATED, '`GRS` は、タスクグループの色の欄が並べる名の一覧を、欄・命令・インポートのどれにも手で書き写さないこと。', CV_9_SLOTS_KEPT]) {
       expect(cv9).toContain(clause)
     }
     expect(cv9).toContain(CV_9_FRAME_TRANSPARENT)

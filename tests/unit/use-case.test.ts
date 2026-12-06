@@ -90,7 +90,7 @@ const COLLAPSED_G1 = [
 ]
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 
@@ -293,9 +293,9 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
   it('WS-2 refuses mid-gesture, mid-edit and while notices are going out', () => {
     const document = documentOf()
     for (const [key, reason] of [
-      ['gestureInFlight', 'dragInProgress'],
-      ['editingInPlace', 'inPlaceEditInProgress'],
-      ['deliveringNotices', 'noticeDeliveryInProgress'],
+      ['isGestureInFlight', 'dragInProgress'],
+      ['isEditingInPlace', 'inPlaceEditInProgress'],
+      ['isDeliveringNotices', 'noticeDeliveryInProgress'],
     ] as const) {
       const plan = planOf(document, [{ type: 'editProject', clear: ['/statusDate'] }], {
         moment: { ...CALM, [key]: true },
@@ -334,13 +334,13 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
   it('WS-5 moves the schedule instant for the schedule group and not for the presentation group', () => {
     const document = documentOf()
     const schedule = planOf(document, [{ type: 'editProject', set: { title: 'B' } }])
-    expect(schedule.ok && schedule.hasUpdatedSchedule).toBe(true)
+    expect(schedule.ok && schedule.isScheduleDataUpdated).toBe(true)
     expect(schedule.ok && schedule.document.documentStamp?.scheduleDataUpdatedAt).toBe(
       '2026-08-17T01:00:00Z',
     )
 
     const presentation = planOf(document, [{ type: 'editDocumentSettings', set: { taskPlacementDirection: 'topToBottom' } }])
-    expect(presentation.ok && presentation.hasUpdatedSchedule).toBe(false)
+    expect(presentation.ok && presentation.isScheduleDataUpdated).toBe(false)
     // Why: FR-063 (MUST NOT) forbids a presentation-only update from moving
     // the schedule-data group's instant.
     expect(presentation.ok && presentation.document.documentStamp?.scheduleDataUpdatedAt).toBe(
@@ -394,7 +394,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
 
     // Why: FR-063 (MUST NOT) forbids a presentation-only update from moving
     // the schedule-data instant, and fitScheduleToScreen touches nothing else.
-    expect(plan.hasUpdatedSchedule).toBe(false)
+    expect(plan.isScheduleDataUpdated).toBe(false)
     expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe(
       document.documentStamp?.scheduleDataUpdatedAt,
     )
@@ -432,7 +432,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
 
     // Why: UN-17 files this as in scope, and treeState is a schedule-data
     // column, so FR-063 (MUST) moves the schedule-data instant.
-    expect(plan.hasUpdatedSchedule).toBe(true)
+    expect(plan.isScheduleDataUpdated).toBe(true)
     expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe('2026-08-17T01:00:00Z')
   })
 
@@ -490,7 +490,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
       },
     }
     const audience: ChangeAudience = {
-      deliver: (given: Document, hasUpdatedSchedule: boolean) => {
+      deliver: (given: Document, isScheduleDataUpdated: boolean) => {
         seen.push('deliver')
         // Why: the subscriber must read the NEW document -- the whole
         // reason table T-067 fixes this order.
@@ -498,7 +498,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         expect(held.document).toBe(given)
         // Why: AG-6 selects a live watcher by WS-5's judgment, and R2.7
         // carries that judgment to the audience rather than re-derive it.
-        expect(hasUpdatedSchedule).toBe(true)
+        expect(isScheduleDataUpdated).toBe(true)
       },
     }
     const outcome = applyDocumentChange(

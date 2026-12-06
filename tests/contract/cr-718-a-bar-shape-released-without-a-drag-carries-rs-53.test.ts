@@ -58,7 +58,7 @@ interface Entrance {
 /** @purity pure */
 function entranceArming(arm: string, shapeRow: string | null): Entrance {
   const found = specTable('T-109').rows.filter(
-    (row) => bare(row.by['構え'] ?? '') === arm && (shapeRow === null || bare(row.by['何の入口か'] ?? '') === shapeRow),
+    (row) => bare(row.by['構えている図形'] ?? '') === arm && (shapeRow === null || bare(row.by['何の入口か'] ?? '') === shapeRow),
   )
   if (found.length === 0) throw new Error(`table T-109 arms ${arm} ${shapeRow ?? ''} from no entrance`)
   const first = found[0] as (typeof found)[number]

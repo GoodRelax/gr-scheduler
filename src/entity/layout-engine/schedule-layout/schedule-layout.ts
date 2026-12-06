@@ -130,7 +130,7 @@ export interface TaskPlacement {
   readonly stack: number
   readonly x: number
   readonly width: number
-  readonly hasPlanEndsOnOneDay: boolean
+  readonly isPlanOnOneDay: boolean
   readonly y: number
   readonly height: number
   readonly planHeight: number
@@ -352,7 +352,7 @@ function xAtEdge(edge: number, originSerial: number, pxPerDay: number, originX: 
 }
 
 /** @purity pure */
-function hasPlanEndsOnOneDay(task: Task, reader: DayReader): boolean {
+function isPlanOnOneDay(task: Task, reader: DayReader): boolean {
   const from = reader.day(task.start)
   const toDay = reader.day(task.finish)
   if (from === null || toDay === null) return false
@@ -607,7 +607,7 @@ export function layoutFromSchedule(
         const kind = shapeKindOf(task)
         const span = spanWidthOf(task, pxPerDay, reader)
         const glyph = milestoneGlyphOf(task)
-        const oneDay = hasPlanEndsOnOneDay(task, reader)
+        const oneDay = isPlanOnOneDay(task, reader)
         return { task, kind, glyph, span, oneDay, outline: outlineWidthOf(task.grs.style.stroke, settings), width: shapeWidthOf(span, kind, settings) }
       })
       .sort(
@@ -655,11 +655,12 @@ export function layoutFromSchedule(
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
         outsideLabel === '' ? 0 : settings.assigneeLabelGap + outsideLabelWidth
+      // Trap: weigh the plan diamond whatever S-227 says, as Math.min(x, actual.x) does: a toggle must not move a lane (T-038).
       const assigneeAnchor = assigneeAnchorOf(
         kind,
         reference,
         actual === null ? x : Math.min(x, actual.x),
-        settings,
+        x,
       )
       const deadlineX = deadlineXOf(task, kind, reader, originSerial, pxPerDay, originX)
       const labeled = { x0: assigneeAnchor - outsideWidth, x1: labeledX1 }
@@ -716,7 +717,7 @@ export function layoutFromSchedule(
         stack: lane,
         x: item.x,
         width: item.width,
-        hasPlanEndsOnOneDay: item.oneDay,
+        isPlanOnOneDay: item.oneDay,
         ...placedFadeOf(item.task, item.fade),
         y: tops[lane]! + drawnEdgeOverhangOf(item.kind, item.outline) + labelLiftOf(item.kind, settings),
         outlineWidth: item.outline,

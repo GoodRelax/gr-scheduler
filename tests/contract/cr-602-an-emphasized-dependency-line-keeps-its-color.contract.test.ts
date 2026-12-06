@@ -561,7 +561,7 @@ afterEach(() => {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = REAL_RAF
 })
 
-const MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointerAt = (phase: PointerInput['phase'], x: number, y: number): PointerInput =>
   ({ kind: 'pointer', phase, button: 'left', x, y, modifiers: MODS, clickCount: 1 }) as unknown as PointerInput
 

@@ -384,17 +384,17 @@ function browserKept(answer: TranslatedInput): TranslatedInput {
 
 /** @purity pure */
 function isCtrlHeld(modifiers: InputModifiers): boolean {
-  return modifiers.ctrl || modifiers.meta
+  return modifiers.isCtrlPressed || modifiers.isMetaPressed
 }
 
 /** @purity pure */
 export function isCombo(
   modifiers: InputModifiers,
-  ctrl: boolean,
-  shift: boolean,
-  alt: boolean,
+  isCtrlWanted: boolean,
+  isShiftWanted: boolean,
+  isAltWanted: boolean,
 ): boolean {
-  return isCtrlHeld(modifiers) === ctrl && modifiers.shift === shift && modifiers.alt === alt
+  return isCtrlHeld(modifiers) === isCtrlWanted && modifiers.isShiftPressed === isShiftWanted && modifiers.isAltPressed === isAltWanted
 }
 
 /** @purity pure */
@@ -421,7 +421,7 @@ export function snapMinutesOfView(context: InputContext): number {
 // Spec: MK-16, CY-5, CY-11, T-270, IMPS-1653, IMPS-1655
 /** @purity pure */
 export function isDateKeepingDrag(press: Pick<PointerPress, 'at'>): boolean {
-  return press.at.modifiers.shift && !press.at.modifiers.alt
+  return press.at.modifiers.isShiftPressed && !press.at.modifiers.isAltPressed
 }
 
 /** @purity pure */
@@ -1186,7 +1186,7 @@ function commandFromEntry(
       return acted({
         kind: 'chooseTaskGroup',
         taskGroupId: on.taskGroupId,
-        isExtending: press.at.modifiers.shift,
+        isExtending: press.at.modifiers.isShiftPressed,
       })
     }
     if (on.part === DOCUMENT_TITLE_PART && press.at.clickCount >= 2) {
@@ -1468,7 +1468,7 @@ export function escapeContextOf(context: InputContext): EscapeContext {
     isNoticeStanding: context.isNoticeStanding === true,
     isTextEntryUnsettled: context.isTextEntryUnsettled,
     isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
-    dragInProgress: context.pressed !== null,
+    isDragInProgress: context.pressed !== null,
     isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
     isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
     isDelayDiagnosticsReportStanding: report !== null && report.shown !== 'minimized',
@@ -1482,7 +1482,7 @@ export function escapeContextOf(context: InputContext): EscapeContext {
     isArmed: context.screen.currentArmModeState.kind !== 'notArmed',
     isPropertiesPanelOpen: context.isPropertiesPanelShowing === true,
     isSelectionStanding: context.selection.items.length > 0 || (context.chosenTaskGroups?.length ?? 0) > 0,
-    dualCursorMode: context.dualCursorFollowing !== null,
+    isDualCursorMode: context.dualCursorFollowing !== null,
     isFullScreen: context.screen.currentFullScreenModeState.kind === 'full',
   }
 }
