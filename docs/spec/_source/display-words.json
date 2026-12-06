@@ -6637,6 +6637,13 @@
     "ja": "信用できない {count} 件",
     "en": "Unreliable {count}"
    }
+  },
+  {
+   "part": "notDiagnosed",
+   "text": {
+    "ja": "基準日が無いので診断しなかった",
+    "en": "Not diagnosed: there is no status date."
+   }
   }
  ],
  "delayReportMarkdown": [

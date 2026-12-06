@@ -77,13 +77,14 @@ describe('answersAtPointerOf: one walk answers the grab and the hint under the p
     expect(answersAtPointerOf(answerPartsOf(), FRAME, HEADER.x, HEADER.y, null)).toEqual({ hit: null, hint: null })
   })
 
+  // Why: CR-870 (BGQA21 Q7 = a) -- the hint is answered in the mode too (EZ-6), the press still is not (PTD-2).
   it.each(['placingCursorA', 'placingCursorB'])(
-    'EZ-6: in Dual Cursor mode (%s) a task bar answers no hint, since the DC-3 readout sits at the same point',
+    'EZ-6, PTD-2: in Dual Cursor mode (%s) a task bar answers its hint holder, but no grab',
     (child) => {
       const session = sessionWith({ currentDualCursorModeState: { kind: 'on', child: { kind: child } } })
       const answers = answersAtPointerOf(answerPartsOf(session), FRAME, BAR.x, BAR.y, null)
-      expect(answers.hint).toBeNull()
-      expect(answers.hit).toBeNull()
+      expect(answers.hint, 'EZ-6: the hint is hit in the mode').toEqual({ kind: 'task', taskUid: G })
+      expect(answers.hit, 'PTD-2: no press hit in the mode, so nothing is grabbed').toBeNull()
     },
   )
 
