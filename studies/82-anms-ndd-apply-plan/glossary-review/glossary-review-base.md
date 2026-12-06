@@ -19,7 +19,7 @@
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `appearsCollapsed` | Appears Collapsed | 折りたたまれて見える |  | 日程の考え | Appears collapsed: the picture that a person's folds and retracts, the vertical zoom and the pins decide does not draw the task group (rows TD-1 to TD-7 of table T-329). A task group that the schedule filter does not draw (TD-8), or that is only scrolled off the screen, does not appear collapsed. The folding controls are faint by this term. |
+| 1 | `collapsed` | Collapsed | 折りたたまれている |  | 日程の考え | Collapsed: the picture that a person's folds and retracts, the vertical zoom and the pins decide does not draw the task group (rows TD-1 to TD-7 of table T-329). The levels the vertical zoom leaves out are collapsed too; a row drawn because of a pin is not. A task group that the schedule filter does not draw (TD-8), or that is only scrolled off the screen, is not collapsed. The folding controls are faint by this term. Where only a person's own fold is meant, write "collapsed by a person". |
 | 2 | `paletteGroups` | Palette Groups | パレットグループ |  | 画面の大きな区分 | The Palette Groups: the blocks the Command Palette arranges its entries in. |
 | 3 | `taskBars` | Task Bars | タスクバー |  | タスクグループレーンズに描く部品 | Task Bars: the Plan Bar and the Actual Bar together. A rectangle is a shape, not a bar. |
 | 4 | `resizeHandle` | Resize Handle | サイズ変更ハンドル |  | マウスで操作するもの | A Resize Handle: one of the eight handles at the corners and sides of a Highlight Box. |

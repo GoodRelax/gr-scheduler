@@ -3924,7 +3924,7 @@
    "specTableRowId": "RS-29",
    "text": {
     "ja": "このタスクグループの配下は、もう折りたたまれています",
-    "en": "Everything under this task group is already collapsed."
+    "en": "The descendants of this task group are already collapsed."
    },
    "nextStep": {
     "ja": "配下のタスクグループを戻してから、もう一度押してください",
@@ -3945,8 +3945,8 @@
   {
    "specTableRowId": "RS-31",
    "text": {
-    "ja": "折りたたまれて見えるタスクグループがありません",
-    "en": "No task group appears collapsed, so there is nothing to expand."
+    "ja": "折りたたまれているタスクグループがありません",
+    "en": "No task group is collapsed, so there is nothing to expand."
    },
    "nextStep": {
     "ja": "どれかのタスクグループを折りたたむか、縦に縮小してから、もう一度押してください",
