@@ -1153,12 +1153,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 223
+   "count": 225
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 751
+   "count": 753
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1198,7 +1198,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 122
+   "count": 124
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1643,7 +1643,7 @@
    "PA": 5,
    "PE": 10,
    "PF": 9,
-   "PK": 16,
+   "PK": 17,
    "PL": 5,
    "PLM": 9,
    "PM": 5,
