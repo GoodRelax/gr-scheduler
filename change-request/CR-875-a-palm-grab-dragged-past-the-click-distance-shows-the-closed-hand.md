@@ -2,7 +2,7 @@
 
 > 状態: ⭐ **仕様とコードと試験を当てた** —— 2026-12-06、Projects の Designer＋Implementer のスレッド「タスクを引いている間グーにする」（枝 `claude/project-thread-yo0tm1`、起点 develop `948796eb`）。
 > 当てる裁定: `JDG-4528`（BGQA30 の問 1 の答え **a**、持ち主 2026-12-06）。原因の調べは study 86（PR 23、`studies/86-bug-rootcause-drag-cursor/README.md`）の 4 節・5 節の C3。
-> ⚠️ **名は仮である。** `PK-19` の名「握った手」と、表 T-269 の形の欄の語は、BGQA32（マウスカーソルの用語をそろえる、別スレッド）の裁定に合わせて直す。本 CR は新しい外の名を確定させない（`PK-19` の名は画面にも `GRS JSON` にも出ない）。
+> ⭐ **名は BGQA32 の問 2 の a で決まった**（持ち主 2026-12-06）: `PK-19` は 日本語「握った手」、英語「Closed Hand」。表 T-269 の名と形の欄は、その裁定のとおりである（JDG の番号は統合役が振る）。`PK-19` の名は画面にも `GRS JSON` にも出ない。
 > 新しい ID: `PK-19`（表 T-269）、`IMPS-2022`（表 T-441）、`SCN-98`（8.1 節の `UC-003` の Feature）。2026-12-06 に develop `948796eb` と、開いているすべての枝（`git fetch origin '+refs/heads/*:refs/remotes/origin/*'` の後、`git grep -ohE "IMPS-[0-9]+" <枝> -- docs/spec change-request`、SCN も同じ形）で測った: IMPS の最大は `IMPS-2021`（develop と PR 27〜34 の枝）、SCN の最大は `SCN-97`（`claude/project-thread-2vv3ya` と `claude/project-thread-8pe50a`）、`PK` の最大は `PK-18`（develop）。CR の番号は BOSS が `CR-875` を渡した。
 
 ---
@@ -107,7 +107,7 @@ IMPS-1628 の文を逐語で引く試験  4 ファイル —— 文を変えな�
 
 | 台帳 | 行 |
 | --- | --- |
-| `rulings.md` | `JDG-4528` —— 状態を「指示 —— 後の CR が当てる」から「適用済 —— 仕様・コード・試験は `CR-875`（PR の commit）。名は BGQA32 の裁定待ちの仮の名」へ |
+| `rulings.md` | `JDG-4528` —— 状態を「指示 —— 後の CR が当てる」から「適用済 —— 仕様・コード・試験は `CR-875`（PR の commit）」へ。BGQA32 の問 2 の a の行（`PK-19` は 握った手／Closed Hand）の着地先に、`CR-875` の表 T-269 の `PK-19` を書く |
 | `defects.md` | study 86 の報告 1（タスクを引いても握った手にならない）を行にするなら、状態「直した（`CR-875`）、画面の確かめは `JDG-4529` の試験が入るまで実測待ち」で |
 | 性能 | 押している間のポインターの形に比べを 1 つ足しただけ。測り直しは要らないと見るが、`perf-pending` に入れるかは統合役が決める |
 | 版 | `dist/` の組み直しと版の bump は統合役（規則 10） |
