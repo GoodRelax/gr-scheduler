@@ -5,7 +5,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { VIEWPORT, launch, press, settle } from '../use-case/uc-harness'
+import { VIEWPORT, enableAgentApi, launch, press, readDocument, settle } from '../use-case/uc-harness'
 import { taskBodyPoint } from './live-app'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
@@ -111,12 +111,14 @@ test.describe('IN-4 -- Esc takes an entry back to its value at focus and the foc
       const after = await focusIn(page, APP_HEADER)
       expect(after.isHeader, 'the focus is out of the header').toBe(false)
       expect(after.isPage, 'the focus is on the page').toBe(true)
+      await expect(page.locator(APP_HEADER + ' input, ' + APP_HEADER + ' textarea'), 'the title field is closed').toHaveCount(0)
       expect((await page.locator(DOCUMENT_TITLE).innerText()).trim()).toBe(before)
     })
   })
 
   test('the Properties Panel field: the first Esc keeps the panel and its focus, the second Esc closes it', async ({ page }) => {
     await launch(page)
+    await enableAgentApi(page)
     const entry = page.locator(PROPERTIES_PANEL + ' input[data-field-row], ' + PROPERTIES_PANEL + ' textarea[data-field-row]').first()
     let startedWith = ''
     await test.step('Given a task Properties Panel stands and the person typed into its first field', async () => {
@@ -146,6 +148,7 @@ test.describe('IN-4 -- Esc takes an entry back to its value at focus and the foc
       await page.keyboard.press('Escape')
       await settle(page)
       await expect(page.locator(PROPERTIES_PANEL), 'the panel stays in the page but is no longer shown').toBeHidden()
+      expect(JSON.stringify(await readDocument(page)), 'the typed text never reached the document').not.toContain('XYZ')
     })
   })
 })
