@@ -3214,15 +3214,15 @@
     "en": "The descendants of this task group are already collapsed."
    },
    "nextStep": {
-    "ja": "配下のタスクグループを戻してから、もう一度押してください",
-    "en": "Bring a task group under this one back first, then try again."
+    "ja": "配下を展開してから、もう一度押してください",
+    "en": "Expand something under this task group first, then try again."
    }
   },
   {
    "specTableRowId": "RS-30",
    "text": {
-    "ja": "このタスクグループの直下に、画面へ戻せる子がありません",
-    "en": "No child of this task group is out of the picture to bring back."
+    "ja": "このタスクグループの直下に、折りたたまれている子がありません",
+    "en": "No child of this task group is collapsed, so there is nothing to expand."
    },
    "nextStep": {
     "ja": "配下を折りたたむか、直下のタスクグループを親に格納してから、もう一度押してください",

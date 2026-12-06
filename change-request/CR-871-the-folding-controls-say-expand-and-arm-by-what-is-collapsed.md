@@ -1,7 +1,7 @@
 # CR-871 —— 折りたたみの操作子の語を「展開する」にそろえ、濃さを「折りたたまれているか」で決める
 
 > 状態: ⭐ **当てた** —— 2026-12-06、席 Designer（BOSS-Coordinator の子、枝 `claude/project-thread-mrhdv6`）。
-> 当てる裁定: BGQA17 の問 3-2 の答え「a ただし、「最上位のタスクグループを展開する」かな。展開するで統一したはず。」と、問 5-3 の答え「a」、BGQA33 の問 1 の答え「a かつ、このタスクグループの配下は、もう折りたたまれています の英訳は The descendants of this task group are already collapsed. だな。」と問 2 の答え「a  祖先、子孫で統一しよう」（持ち主 2026-12-06）。問 2 のうち本 CR で当てたのは「祖先」だけで、「子孫」の扱いは BGQA33 の 3 巡目で問う。rulings の行は Integrator が書く（報告に文を添えた）。
+> 当てる裁定: BGQA17 の問 3-2 の答え「a ただし、「最上位のタスクグループを展開する」かな。展開するで統一したはず。」と、問 5-3 の答え「a」（`JDG-4530`）、BGQA33 の問 1 の答え「a かつ、このタスクグループの配下は、もう折りたたまれています の英訳は The descendants of this task group are already collapsed. だな。」と問 2 の答え「a  祖先、子孫で統一しよう」（持ち主 2026-12-06）。問 2 のうち本 CR で当てたのは「祖先」だけで、「子孫」の扱いは BGQA33 の 3 巡目で問う。rulings の行は Integrator が書く（報告に文を添えた）。
 > 基にする裁定: `JDG-3688`（頭の ∨・∨∨・∧∧ の説明の文。頭の ∨ は「最上位のタスクグループを展開する。」）、BGQA17 の問 4-2 の答え「a」（押しても何も変わらない Root の操作子は薄くする）。
 > 新しい ID: 無い。新しい語が 1 つ —— 用語集の `collapsed`（折りたたまれている／Collapsed）。BGQA17 の問 5-3 で「折りたたまれている」として置き、BGQA33 の問 1 で持ち主が「折りたたまれている」に替えた。英語は画面のほかの語（Collapse Below・collapsed）に合わせて collapse の形にした（BOSS-Coordinator の決め、2026-12-06、Reviewer の指摘 1）。
 > 後に残す仕事: 濃さを決めるコードの 2 か所（`task-group-panel.ts` と `task-group-tree-entrances.ts`）を本 CR に合わせる。BOSS-Coordinator が別の仕事として出す。それまでは、日程抽出の間だけ、コードが仕様と食い違う（第 2 節の「画面」）。BGQA33 の問 3・問 4 の答え a（仕様書も「配下」で書き、用語集は鍵 `descendant`・日本語の名「配下」の見出し 1 つにする）は本 CR では当てない。仕様の「子孫」53 か所を「配下」に直す仕事は、本 CR が develop に入った後に別の CR で行う（BOSS-Coordinator の決め、2026-12-06）。
@@ -37,6 +37,9 @@
 9. ⭐ `HF-16` の 1 文目の「最も浅い段を 1 階層だけ展開するボタン」を「最上位のタスクグループを展開するボタン」にした。用語集の定義と名簿の言い方（問 3-2）とそろえた（Reviewer の指摘 6）。
 10. ⭐ 試験のうち、変えた仕様の文をそのまま写していたものは、新しい文に写し直す（第 1 節の 6）。振る舞いを確かめる部分には触れない。
 11. ⭐ `HF-14` の行と理由の文の「先祖」3 か所を「祖先」にした（BGQA33 の問 2 の答え a、BOSS-Coordinator が本 CR の範囲で当てると決めた、2026-12-06）。用語集の `ancestor`（祖先）と同じ語にした。ほかの木の語（「子孫」と「配下」）は 3 巡目の答えを待って別の CR で当てる。
+12. ⭐ `RS-30`（`HF-13` の理由）の場面と言葉を「折りたたまれている」にそろえた。前の言葉「画面へ戻せる子がありません」／"out of the picture to bring back" は、日程抽出で直下の子を外すと偽になる（`RS-31` を直したのと同じ理由。PR 28・31 の確かめ、指摘 S2、2026-12-06）。次の一歩は偽にならないので替えない。
+13. ⭐ `RS-29` の次の一歩「配下のタスクグループを戻してから」／"Bring a task group under this one back first" を「配下を展開してから」／"Expand something under this task group first" にした。「戻す」は格納を解く語として残す（② の P-4、指摘 S5）。
+14. ⭐ `HF-12` に足した薄くする文の「だけ」をやめ、`IMPS-1980`（押しても折りたたまれているタスクグループが 1 つも増えない）で言い直した。最上位がどれも自分の値では隠れていて、ピン止めで描かれているだけのとき（表 T-329 の `TD-2`）、最上位は折りたたまれていないのに、押しても何も変わらない。前の文ではこのときボタンが濃くなった（指摘 S4）。理由は `RS-32` のままにする。
 
 ---
 
@@ -49,7 +52,7 @@
 | 3 | `FR-004` の RATIONALE の 2 文を「展開される」に | 表 T-015 の `HR-2` の理由の文、`HF-16` を名指す理由の文 | `docs/spec/spec-ch4-02.md` |
 | 4 | 用語集に「折りたたまれている」を足す | 鍵 `collapsed` | `docs/spec/_source/glossary.json` → `npm run glossary`（`studies/82-anms-ndd-apply-plan/glossary-review/` の 2 つも同じ生成器が書く）・`npm run gen:relations`（`source-relations.json` の数） |
 | 5 | 操作子の濃さの行を「折りたたまれている」で書く | 表 T-051 の `HF-2`・`HF-10`・`HF-12`・`HF-13`・`HF-16`、`IMPS-1979`・`IMPS-1980`・`IMPS-1981` と `IMPS-1979` の理由の文 | `docs/spec/spec-ch4-02.md` |
-| 6 | 理由の場面の文と言葉 | 表 T-233 の `RS-29`・`RS-31` | `docs/spec/_source/notice-reasons.json` → `npm run noticereasons`（`_assets/tbl-notice-reasons.md`）、`docs/spec/_source/display-words.json` → `npm run words`（`src/adapter/screen-renderer/display-words.json`） |
+| 6 | 理由の場面の文と言葉 | 表 T-233 の `RS-29`・`RS-30`・`RS-31` | `docs/spec/_source/notice-reasons.json` → `npm run noticereasons`（`_assets/tbl-notice-reasons.md`）、`docs/spec/_source/display-words.json` → `npm run words`（`src/adapter/screen-renderer/display-words.json`） |
 | 7 | 「先祖」を「祖先」に | 表 T-051 の `HF-14` の行と、`HF-14` を名指す理由の文 | `docs/spec/spec-ch4-02.md` |
 | 8 | 変更履歴の 1 行 | — | `docs/development-records/changelog.md` |
 
@@ -69,7 +72,7 @@
 |:---|:---|:---|
 | `HF-2` | 押したタスクグループの配下に `FR-018` の 表 T-329 で描かれていないタスクグループが 1 つでもあるとき | 押したタスクグループの配下に、折りたたまれているタスクグループ（`IMPS-1979`）が 1 つでもあるとき |
 | `HF-10` | 描かれていないタスクグループ（`FR-018` の 表 T-329）が 1 つも無いときだけ | 折りたたまれているタスクグループ（`IMPS-1979`）が 1 つも無いときだけ |
-| `HF-12` | （無い） | 最上位のタスクグループがみな折りたたまれているときだけ（`IMPS-1979`）、`HF-12` のボタンを `FR-029` に従って薄く描くこと |
+| `HF-12` | （無い） | 押しても折りたたまれているタスクグループが 1 つも増えないとき（`IMPS-1980`）、`HF-12` のボタンを `FR-029` に従って薄く描くこと —— 最上位がみな折りたたまれているときと、残る最上位がどれも自分の値では隠れていてピン止めで描かれているだけのとき（表 T-329 の `TD-2`）がこれに当たる |
 | `HF-13` | 展開できる直下の子を、`FR-018` の 表 T-329 で描かれていない子とすること | 展開できる直下の子を、折りたたまれている子（`IMPS-1979`）とすること |
 | `HF-16` | 展開できる段が無いとき | 折りたたまれている最上位のタスクグループ（`IMPS-1979`）が 1 つも無いとき |
 | `IMPS-1979` | 対象を、いま描かれているタスクグループとする。描かれていないタスクグループの折りたたみを数えない | 対象を、折りたたまれていないタスクグループとする。折りたたまれているタスクグループの中に残る折りたたみを数えない。「折りたたまれている」を表 T-329 の `TD-1`〜`TD-7` が描かないこととする。日程抽出（`TD-8`）で描かないものとスクロールで画面の外にあるだけのものを数えない |
@@ -80,6 +83,9 @@
 | `RS-31` の場面 | 描かれていないタスクグループが 1 つも無い | 折りたたまれているタスクグループが 1 つも無い |
 | `RS-29` の言葉 | このタスクグループは、描かれている子を 1 つも持っていません／This task group draws no child, so there is nothing to collapse. | このタスクグループの配下は、もう折りたたまれています／The descendants of this task group are already collapsed. |
 | `RS-31` の言葉 | すべてのタスクグループが、もう展開して描かれています／Every task group is already expanded and drawn. | 折りたたまれているタスクグループがありません／No task group is collapsed, so there is nothing to expand. |
+| `RS-30` の場面 | 直下に、画面へ戻せる子が 1 つも無い | 直下に、折りたたまれている子が 1 つも無い |
+| `RS-30` の言葉 | このタスクグループの直下に、画面へ戻せる子がありません／No child of this task group is out of the picture to bring back. | このタスクグループの直下に、折りたたまれている子がありません／No child of this task group is collapsed, so there is nothing to expand. |
+| `RS-29` の次の一歩 | 配下のタスクグループを戻してから、もう一度押してください／Bring a task group under this one back first, then try again. | 配下を展開してから、もう一度押してください／Expand something under this task group first, then try again. |
 | `HF-14`（行 1 か所、理由の文 2 か所） | 押した親と先祖を／先祖はどれも／先祖を描き続けるのは | 押した親と祖先を／祖先はどれも／祖先を描き続けるのは |
 
 ## 2. 影響（2026-12-06、木 `e2f6bbdf` で測った）
@@ -110,6 +116,6 @@ IMPS-1979〜1981  表の行として解決しない（induced.py は「仕様の
 GRS JSON         変わらない
 Agent API・MCP   変わらない
 試験             仕様の文をそのまま写した試験は、新しい文に写し直す。振る舞いの試験は替えない
-                 t-233 の照合の値（試験の式で計算し、差し替えて 88 件が通ることを確かめた）: RS-29 e1e9b843248cfb66 → f8fdb22f0f5b37c0、RS-31 fbf6b90b3bd24213 → c9a46e62e4ec7924
+                 t-233 の照合の値（試験の式で計算し、差し替えて 88 件が通ることを確かめた）: RS-29 e1e9b843248cfb66 → d61fc2af7e7e1858、RS-30 ea287abd76bfec91 → 0ea6eafa2811d553、RS-31 fbf6b90b3bd24213 → c9a46e62e4ec7924（RS-29・RS-30 は 2026-12-06 の指摘 S2・S5 の後の値）
 数の予測         表 0・行 0・要求 0・図 0 の増減。用語集に語 1 つ、HF-12 に文 1 つ、IMPS-1979 に文 2 つ、IMPS-1979 の理由の文 2 つを足す
 ```
