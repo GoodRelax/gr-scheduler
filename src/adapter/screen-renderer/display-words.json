@@ -4081,8 +4081,8 @@
     "en": "This document is in an older (alpha) format, and this version cannot open it."
    },
    "nextStep": {
-    "ja": "変換の HTML を {converterUrl} からダウンロードし、文書を変換してから開いてください",
-    "en": "Download the converter from {converterUrl}, convert the document, then open the converted file."
+    "ja": "{converterUrl} の変換のページで文書を変換してから、変換したファイルを開いてください",
+    "en": "Convert the document on the converter page at {converterUrl}, then open the converted file."
    }
   },
   {

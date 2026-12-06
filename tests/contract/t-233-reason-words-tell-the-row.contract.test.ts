@@ -155,7 +155,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-88': '0e1f8f1cef6b1cc1',
   'RS-89': 'afc4b6d7567c09ae',
   'RS-90': '0c3fc24d20083e1e',
-  'RS-91': 'a3ef35b5342f8246',
+  'RS-91': '7a68db50473c635f',
   'RS-92': '6af742d3366d1178',
   'RS-95': 'eb6cf5484ca7134d',
   // Why: CR-870 -- words of BGQA21 round 2 Q1 = a, "the" in lower case before the pj15 name (review M1, 2026-12-06);
