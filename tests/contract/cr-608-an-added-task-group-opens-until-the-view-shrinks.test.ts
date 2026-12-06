@@ -45,7 +45,7 @@ const HF_14_DRAWS = '⇒ `FR-018` の 表 T-329 の `TD-6`・`TD-7` が、いま
 const HF_14_NO_ZOOM = '`GRS` は、立てたタスクグループを見せるために、縦の倍率を書き換えないこと。'
 const HF_14_TEMPORARY = '縦を縮める入力をしたとき、`GRS` は、立てたタスクグループと押した親の値を書き換えないこと（表 T-328 に縦を縮める行は無い）。'
 const HF_14_ONE_PARENT = '`GRS` は、`shown` で立てるタスクグループを、立てたタスクグループ 1 つだけとすること。'
-const HF_14_NO_ANCESTOR = '`GRS` は、押した親と先祖を、表 T-328 の `childTaskGroupAddPressed` の行のほかで書き換えないこと —— 行が書くのは道の `hidden` と `hiddenUntilZoomIn` だけである。'
+const HF_14_NO_ANCESTOR = '`GRS` は、押した親と祖先を、表 T-328 の `childTaskGroupAddPressed` の行のほかで書き換えないこと —— 行が書くのは道の `hidden` と `hiddenUntilZoomIn` だけである。'
 const UN_14_ONE_STEP = '1 回の押下がタスクグループの木の状態を書き換えたとき、`GRS` は、書き換えたタスクグループがいくつでも、1 つの段に入れること。'
 const FR_018_ADDED = '足したタスクグループは `shown` で立ち、足した先の親と道は、隠れているときだけ `automatic` へ戻る（`AT-153`、表 T-328 の `childTaskGroupAddPressed`、表 T-051 の `HF-14`）'
 
