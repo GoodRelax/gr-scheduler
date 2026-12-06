@@ -35,7 +35,7 @@ const T_233_REFUSAL_CARRIES_THE_ROW =
   'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
 const FR_095_ASK_ONLY_WITH_EDITS = '保存していない編集がある間、作成者が新しく始めることを選んだとき、`GRS` は、開いている文書を捨てる前に、表 T-024a の `OP-4` と同じ確認を求めること。'
 const NT_7_DROPPED_AS_RS_27 =
-  '問いが立っている間、`GRS` は、画面からの書き込み（取り消し・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと'
+  '問いが立っている間、`GRS` は、画面からの書き込み（「元に戻す」・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと'
 
 const NOTIFICATION_AREA = '[data-role="Notification Area"]'
 const IMPORT_REPORT = '[data-role="Import Report"]'

@@ -28,7 +28,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 
 const WS_2_EXEMPT =
   '⚠️ 編集入力の確定前でも、`01-04-requirements.md` の 表 T-027 の `UN-8`（ズーム・スクロール・パン）だけから成る書き込みは拒否しない'
-const WS_2_UNTOUCHED = '確定される欄の値にも取り消しの段にも触れず'
+const WS_2_UNTOUCHED = '確定される欄の値にも「元に戻す」の段にも触れず'
 const WS_2_WHY_MH_4 = '同書の 表 T-338 の `MH-4` が欄を編集しながら倍率を変えることを求める'
 const AG_9_EDITING = '人が編集入力を確定していない間（プロパティパネルで入力中など）、`GRS` は、`Agent API` の書き込みを拒否すること'
 const MH_4_WHILE_EDITING = '欄を編集している間も、`GRS` は、現在の高さを書き換えること。'
