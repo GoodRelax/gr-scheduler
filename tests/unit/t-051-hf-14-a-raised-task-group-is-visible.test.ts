@@ -302,7 +302,7 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⛔⛔ HF-14 still opens only the one parent that was pressed', () => {
     expect(says('T-051', 'HF-14')).toContain('`GRS` は、`shown` で立てるタスクグループを、立てたタスクグループ 1 つだけとすること。')
-    expect(says('T-051', 'HF-14')).toContain('`GRS` は、押した親と先祖を、表 T-328 の `childTaskGroupAddPressed` の行のほかで書き換えないこと —— 行が書くのは道の `hidden` と `hiddenUntilZoomIn` だけである。')
+    expect(says('T-051', 'HF-14')).toContain('`GRS` は、押した親と祖先を、表 T-328 の `childTaskGroupAddPressed` の行のほかで書き換えないこと —— 行が書くのは道の `hidden` と `hiddenUntilZoomIn` だけである。')
   })
 
   it('⭐ HF-14 scopes its open against HF-7, and HF-7 lets an added task group outrank the zoom', () => {

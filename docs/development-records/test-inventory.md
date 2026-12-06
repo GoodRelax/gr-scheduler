@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 542 | 6887 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 543 | 6908 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 211 | 1421 | 2 | 0 | 0 | 2 |
 | `unit` | TS-6 | - | 256 | 4774 | 1 | 1 | 2 | 2 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1036 | 13206 | 13 | 1 | 14 | 8 |
+| **all** | | | 1037 | 13227 | 13 | 1 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -115,7 +115,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-439-open-modals-help-roster-report-export.test.ts` | domScreenSurface (non-pure) | - | FR-023, FR-036, FR-099, T-024 |
 | `tests/unit/cr-439-properties-panel-fields.test.ts` | domScreenSurface (non-pure) | - | FR-006, FR-007, T-016, T-017, T-294 |
 | `tests/unit/cr-439-screen-frame-divider-and-scrollbars.test.ts` | domScreenSurface (non-pure) | - | FR-052, T-065, T-103 |
-| `tests/unit/cr-439-task-group-panel-controls-and-pins.test.ts` | domScreenSurface (non-pure) | - | FR-029, FR-032, FR-098, FR-306, T-051, T-109, T-329 |
+| `tests/unit/cr-439-task-group-panel-controls-and-pins.test.ts` | domScreenSurface (non-pure) | - | FR-029, FR-032, FR-098, FR-306, T-051, T-109 |
 | `tests/unit/cr-439-text-field-editing-keys-and-press-outside.test.ts` | domScreenSurface (non-pure) | - | T-036 |
 | `tests/unit/cr-439-tooltips-text-assignment-and-hover.test.ts` | domScreenSurface (non-pure) | - | T-040 |
 | `tests/unit/cr-541-merge-replace-and-watchers.test.ts` | documentFromMspdi (pure), emptyChangeWatchers (pure), importDocument (pure), mspdiFromDocument (pure), notifyChangeWatchers (non-pure), unwatchChanges (non-pure), watchChanges (non-pure) | - | 4 rows |
@@ -645,7 +645,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-862-a-pinned-task-group-is-drawn-even-when-hidden.test.ts` | 20 | FR-018 | VT-2 | T-109, T-328, T-329 | EL-20, HF-2, HF-3, HF-11, HF-13, HF-14, S-87, S-88, S-126, SJ-2, TD-1, TD-2, TD-3, TD-4, TD-5, TD-8, UN-14 | - | - | - | - |
 | `tests/contract/cr-863-a-plan-without-parent-tasks-is-not-unreliable.contract.test.ts` | 28 | FR-133 | - | T-310, T-316, T-318 | DG-1, DG-2, DW-2, DW-3, DX-7, DX-8, IP-1, IP-2, IP-3, IP-4, IP-5, VO-3, VO-4, VO-5 | - | - | - | - |
 | `tests/contract/cr-865-a-newer-or-broken-file-is-refused-or-asked.contract.test.ts` | 20 | FR-360, FR-382 | - | - | AM-8, CD-1, IC-71, IC-72, OP-6, OP-19, RS-64, RS-91, U-61 | - | - | - | - |
-| `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 9 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
+| `tests/contract/cr-871-the-schedule-filter-does-not-arm-the-folding-controls.test.ts` | 20 | FR-029 | - | - | HF-10, HF-11, HF-12, HF-13, IC-58, IC-74, IC-77, IC-78, IC-90, IC-92, TD-2, TD-4, TD-5, TD-8 | - | - | - | - |
+| `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
 | `tests/contract/dfc-102-un-14-pinning-is-inside-the-history.test.ts` | 11 | FR-027, FR-031, FR-052, FR-063, FR-098 | - | T-027, T-034, T-067, T-203, T-230 | BT-4, CM-68, CM-69, LY-5, PI-8, RD-1, S-94, S-126, UN-14, UN-16, WS-4, WS-7 | - | - | - | - |
@@ -1135,7 +1136,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-439-open-modals-help-roster-report-export.test.ts` | 8 | FR-023, FR-036, FR-099 | - | T-024 | IF-9, U-30, U-54, U-62 | - | - | - | - |
 | `tests/unit/cr-439-properties-panel-fields.test.ts` | 8 | FR-006, FR-007 | - | T-016, T-017, T-294 | CL-1, CV-9, IF-9, PR-1, PR-9, PR-17 | - | - | - | - |
 | `tests/unit/cr-439-screen-frame-divider-and-scrollbars.test.ts` | 8 | FR-052 | - | T-065, T-103 | IF-9, SC-4, U-21, U-24 | - | - | - | - |
-| `tests/unit/cr-439-task-group-panel-controls-and-pins.test.ts` | 10 | FR-029, FR-032, FR-098, FR-306 | - | T-051, T-109, T-329 | HF-2, HF-6, HF-10, HF-12, HF-15, HF-18, HF-20, IC-60, IC-82, IC-106 | - | - | - | - |
+| `tests/unit/cr-439-task-group-panel-controls-and-pins.test.ts` | 10 | FR-029, FR-032, FR-098, FR-306 | - | T-051, T-109 | HF-2, HF-6, HF-10, HF-12, HF-15, HF-18, HF-20, IC-60, IC-82, IC-106 | - | - | - | - |
 | `tests/unit/cr-439-text-field-editing-keys-and-press-outside.test.ts` | 12 | - | - | T-036 | IF-9, IN-4, IN-5a, IN-6, SK-19 | - | - | - | - |
 | `tests/unit/cr-439-tooltips-text-assignment-and-hover.test.ts` | 6 | - | - | T-040 | EZ-2, EZ-6, IN-3, S-204, U-53, UZ-2 | - | - | - | - |
 | `tests/unit/cr-541-merge-replace-and-watchers.test.ts` | 4 | - | - | - | AG-6, MG-12, OP-6, S-75 | - | - | - | - |

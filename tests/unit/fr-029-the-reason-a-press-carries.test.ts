@@ -75,11 +75,11 @@ const FR_029_NOT_THE_FALLBACK = '押された入口の場面に当たる行が �
 // Spec: IMPS-1113
 const FR_029_RS_27_IS_THE_FALLBACK = 'もし押された入口の場面に当たる行が 表 T-233 に無い場合、`GRS` は落ち先の `RS-27`（出さない）を運ぶこと。'
 const FR_029_NOT_ON_HOVER = '`GRS` は、ポインターが入口に乗っただけで、行えない理由を出さないこと。'
-const T_051_ONLY_DRAWN_TASK_GROUPS =
-  '`GRS` は、描かれていないタスクグループの折りたたみを数えないこと（`IMPS-1981` の例外を除く）。'
+const T_051_NOT_INSIDE_WHAT_IS_COLLAPSED =
+  '`GRS` は、折りたたまれているタスクグループの中に残る折りたたみを数えないこと。'
 // Spec: IMPS-1980
 const T_051_NO_CHANGE_MEANS_SPENT =
-  '`IMPS-1979` の操作で、描かれるタスクグループが 1 つも増減しないとき、`GRS` は、対象が 1 つも無いものとして扱うこと（数えるのは配下のタスクグループの数ではなく、操作の前後で描かれるタスクグループの差である）。'
+  '`IMPS-1979` の操作で、折りたたまれているタスクグループが 1 つも増減しないとき、`GRS` は、対象が 1 つも無いものとして扱うこと（数えるのは配下のタスクグループの数ではなく、操作の前後で折りたたまれているタスクグループの差である）。'
 
 // Why: a Notice carries words but not its reason, so a notice is pinned to a
 // row of T-233 by the words the manuscript's dictionary holds for that row.
@@ -415,10 +415,10 @@ describe('the manuscript still says what these cases read', () => {
     expect(REQUIREMENTS).toContain(FR_029_NOT_ON_HOVER)
   })
 
-  it('⛔ 表 T-051 still counts the DRAWN task groups, and calls a still picture spent', () => {
+  it('⛔ 表 T-051 still counts what is collapsed (IMPS-1979), and calls a still picture spent', () => {
     // Why: without it, IC-77 on a row whose only child is a leaf would still be
     // armed, and the RS-29 case would assert the opposite of the manuscript.
-    expect(REQUIREMENTS).toContain(T_051_ONLY_DRAWN_TASK_GROUPS)
+    expect(REQUIREMENTS).toContain(T_051_NOT_INSIDE_WHAT_IS_COLLAPSED)
     expect(REQUIREMENTS).toContain(T_051_NO_CHANGE_MEANS_SPENT)
   })
 

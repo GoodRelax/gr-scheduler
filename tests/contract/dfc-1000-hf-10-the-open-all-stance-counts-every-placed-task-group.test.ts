@@ -1,4 +1,4 @@
-// DFC-1000 spec-only cases: T-051 HF-10 / CR-570 decision 15 -- the head open-all entrance (IC-74) is armed while any task group the picture has not drawn exists, a task group scrolled out of the window included; pressed, it opens that task group and tells nothing; with every task group drawn it is faint and a press tells RS-31.
+// DFC-1000 spec-only cases: T-051 HF-10 / CR-570 decision 15 -- the head open-all entrance (IC-74) is armed while any task group is collapsed (IMPS-1979), a task group scrolled out of the window included; pressed, it opens that task group and tells nothing; with none collapsed it is faint and a press tells RS-31.
 
 import { describe, expect, it } from 'vitest'
 
@@ -12,8 +12,8 @@ const HEAD_OPEN_ALL = 'IC-74'
 const TASK_GROUP_PANEL = 'Task Group Panel'
 const NOTHING_TO_OPEN = 'RS-31'
 
-const HF_10_NOT_IN_HF_18 =
-  '押したタスクグループの配下に `FR-018` の 表 T-329 で描かれていないタスクグループが 1 つでもあるとき、`GRS` は、`Expand Below Button` の押しが何かを変えると判ずること'
+const HF_2_ARMED_BY_WHAT_IS_COLLAPSED =
+  '押したタスクグループの配下に、折りたたまれているタスクグループ（`IMPS-1979`）が 1 つでもあるとき、`GRS` は、`Expand Below Button` の押しが何かを変えると判ずること'
 const FIRST = 'f0000000-0000-4000-8000-000000000000'
 const FIRST_CHILD = 'f0000000-0000-4000-8000-0000000000c1'
 const TASK_GROUPS = 40
@@ -46,8 +46,8 @@ const showModeOf = (document: { scheduleData: { taskGroups: readonly { id: strin
   document.scheduleData.taskGroups.find((one) => one.id === id)?.showMode ?? 'automatic'
 
 describe('DFC-1000 -- the manuscript these cases are driven by', () => {
-  it('HF-2 / HF-10: an open entrance is armed by task groups the picture has not drawn under it, not by what is folded by hand', () => {
-    expect(REQUIREMENTS).toContain(HF_10_NOT_IN_HF_18)
+  it('HF-2 / HF-10: an open entrance is armed by task groups that are collapsed under it (IMPS-1979), not by the schedule filter or the scroll', () => {
+    expect(REQUIREMENTS).toContain(HF_2_ARMED_BY_WHAT_IS_COLLAPSED)
   })
 
   it('T-109 IC-74 is the entrance of HF-10 on the Task Group Panel', () => {

@@ -3934,19 +3934,19 @@
   {
    "specTableRowId": "RS-29",
    "text": {
-    "ja": "このタスクグループは、描かれている子を 1 つも持っていません",
-    "en": "This task group draws no child, so there is nothing to collapse."
+    "ja": "このタスクグループの配下に、折りたためるタスクグループがありません",
+    "en": "No task group under this one is left to collapse."
    },
    "nextStep": {
-    "ja": "配下のタスクグループを戻してから、もう一度押してください",
-    "en": "Bring a task group under this one back first, then try again."
+    "ja": "配下を展開するか、配下のピン止めを外してから、もう一度押してください",
+    "en": "Expand something under this task group, or unpin a task group under it, then try again."
    }
   },
   {
    "specTableRowId": "RS-30",
    "text": {
-    "ja": "このタスクグループの直下に、画面へ戻せる子がありません",
-    "en": "No child of this task group is out of the picture to bring back."
+    "ja": "このタスクグループの直下に、折りたたまれている子がありません",
+    "en": "No child of this task group is collapsed, so there is nothing to expand."
    },
    "nextStep": {
     "ja": "配下を折りたたむか、直下のタスクグループを親に格納してから、もう一度押してください",
@@ -3956,8 +3956,8 @@
   {
    "specTableRowId": "RS-31",
    "text": {
-    "ja": "すべてのタスクグループが、もう展開して描かれています",
-    "en": "Every task group is already expanded and drawn."
+    "ja": "折りたたまれているタスクグループがありません",
+    "en": "No task group is collapsed, so there is nothing to expand."
    },
    "nextStep": {
     "ja": "どれかのタスクグループを折りたたむか、縦に縮小してから、もう一度押してください",
