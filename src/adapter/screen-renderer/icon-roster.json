@@ -1481,7 +1481,7 @@
     "Task Group Panel"
    ],
    "group": null,
-   "entryTo": "最も浅い段を 1 階層だけ展開する",
+   "entryTo": "最上位のタスクグループを展開する",
    "authority": "表 T-051 の `HF-16`",
    "arms": null,
    "armsShape": null
