@@ -18,6 +18,7 @@ import {
 import {
   charUnits,
   groupDepthLimit,
+  isDroppedByShowMode,
   keptInViewByShowMode,
   labelWidth,
   rulerTierOf,
@@ -39,8 +40,6 @@ import { isCanvasElementShown, settingDefaultOf } from './screen-renderer'
 
 interface PanelIndex extends OpenArming {
   readonly groupsById: ReadonlyMap<string, TaskGroup>
-  readonly taskGroupIdsWithPlacedChildren: ReadonlySet<string>
-  readonly placedTaskGroupIds: ReadonlySet<string>
   readonly boxByTaskGroupId: ReadonlyMap<string, ScreenRect>
   readonly foldedTaskGroupCountByTaskGroupId: ReadonlyMap<string, number>
   readonly foldedTaskGroupCountAtLevelZero: number
@@ -52,10 +51,12 @@ interface PanelIndex extends OpenArming {
 type IndexCore = Omit<PanelIndex, keyof OpenArming>
 
 interface OpenArming {
-  readonly taskGroupIdsWithAnUnplacedTaskGroupBelow: ReadonlySet<string>
+  readonly appearsFoldedIds: ReadonlySet<string>
+  readonly taskGroupIdsWithAnAppearsFoldedTaskGroupBelow: ReadonlySet<string>
   readonly taskGroupIdsWithAChildToOpen: ReadonlySet<string>
-  readonly isAnyTaskGroupUnplaced: boolean
-  readonly isATopTaskGroupUnplaced: boolean
+  readonly taskGroupIdsWithAChildToFold: ReadonlySet<string>
+  readonly isAnyTaskGroupAppearsFolded: boolean
+  readonly isATopTaskGroupAppearsFolded: boolean
 }
 
 const TRUNCATION_MARK = '\u2026'
@@ -123,20 +124,20 @@ function taskGroupDepth(
   return depth
 }
 
-// Spec: HF-2, RS-28, T-329
+// Spec: HF-2, RS-28, IMPS-1979, IMPS-1981
 // Trap: task-group-tree-entrances.ts arms IC-58 by this same test (isOpenAllBelowArmed); change both together.
 /** @purity pure */
 function isOpenAllBelowOn(group: TaskGroup, index: PanelIndex): boolean {
-  return index.taskGroupIdsWithAnUnplacedTaskGroupBelow.has(group.id)
+  return !index.appearsFoldedIds.has(group.id) && index.taskGroupIdsWithAnAppearsFoldedTaskGroupBelow.has(group.id)
 }
 
-// Spec: HF-1
+// Spec: HF-1, HF-11, RS-29, IMPS-1979
 /** @purity pure */
 function expanderOf(group: TaskGroup, index: PanelIndex): TaskGroupExpander {
   return {
     canOpen: isOpenAllBelowOn(group, index),
     canClose: index.boxByTaskGroupId.has(group.id),
-    canCloseBelow: index.taskGroupIdsWithPlacedChildren.has(group.id),
+    canCloseBelow: !index.appearsFoldedIds.has(group.id) && index.taskGroupIdsWithAChildToFold.has(group.id),
   }
 }
 
@@ -222,51 +223,71 @@ function placedRowIdsOf(readings: ScreenViewReadings): ReadonlySet<string> {
   return new Set(placed)
 }
 
-// Spec: HF-2, HF-10, HF-13, RS-28, RS-30, RS-31, T-329
-// Trap: task-group-tree-entrances.ts arms IC-58, IC-74, IC-90 and IC-92 by these same tests (isOpenAllBelowArmed,
-// isEveryTaskGroupOpenArmed, isOpenOneLevelArmed, commandFromRowExpanderOpenLevelZero); change both together.
-// Why: a child counts for the one-level open unless it is drawn by the depth, a pin or a shown task group's path
-// (decision 5 of CR-570). Every task group TD-6 / TD-7 keeps is placed, so the placed task groups are enough.
+// Spec: IMPS-1979, T-329, TD-1, TD-2, TD-3, TD-4, TD-5, TD-6, TD-7, FR-018
+// Why: appears folded is what rows TD-1 to TD-7 do not draw -- a person's folds and retracts, the vertical zoom and
+// the pins (BGQA17 5-3); a task group the schedule filter (TD-8) leaves out, or only scrolled away, does not.
+// Why: a placed task group is drawn, so it never appears folded; TD-7 reads the task groups TD-2 / TD-3 let through.
+/** @purity pure */
+function appearsFoldedIdsOf(
+  taskGroups: readonly TaskGroup[],
+  groupsById: ReadonlyMap<string, TaskGroup>,
+  placed: ReadonlySet<string>,
+  settings: DrawnSettings,
+): ReadonlySet<string> {
+  const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
+  const unhidden = taskGroups.filter(/** @purity pure */ (group) => !isDroppedByShowMode(group, groupsById, pinned))
+  const unhiddenIds = new Set(unhidden.map((group) => group.id))
+  const keptByShown = keptInViewByShowMode(unhidden)
+  const depthLimit = groupDepthLimit(settings)
+  const appearsFolded = new Set<string>()
+  for (const group of taskGroups) {
+    if (placed.has(group.id)) continue
+    const isDrawnByTheTree =
+      unhiddenIds.has(group.id) &&
+      (taskGroupDepth(group, groupsById, settings) <= depthLimit || pinned.has(group.id) || keptByShown.has(group.id))
+    if (!isDrawnByTheTree) appearsFolded.add(group.id)
+  }
+  return appearsFolded
+}
+
+// Spec: HF-2, HF-10, HF-11, HF-12, HF-13, HF-16, RS-28, RS-29, RS-30, RS-31, IMPS-1979, IMPS-1981
+// Trap: task-group-tree-entrances.ts arms IC-58, IC-74, IC-77, IC-90 and IC-92 by these same tests (isOpenAllBelowArmed,
+// isEveryTaskGroupOpenArmed, hasAChildToFold, isOpenOneLevelArmed, commandFromRowExpanderOpenLevelZero); change both together.
 /** @purity pure */
 function openArmingOf(
   schedule: ScheduleData,
   settings: DrawnSettings,
   readings: ScreenViewReadings,
 ): OpenArming {
-  const placed = placedRowIdsOf(readings)
   const { taskGroups, groupsById } = taskGroupsIndexedOf(schedule)
-  const taskGroupIdsWithAnUnplacedTaskGroupBelow = new Set<string>()
+  const appearsFoldedIds = appearsFoldedIdsOf(taskGroups, groupsById, placedRowIdsOf(readings), settings)
+  const taskGroupIdsWithAnAppearsFoldedTaskGroupBelow = new Set<string>()
   for (const group of taskGroups) {
-    if (placed.has(group.id)) continue
+    if (!appearsFoldedIds.has(group.id)) continue
     // Trap: climbed guards a parentId ring; without it the climb never returns.
     const climbed = new Set<string>()
     for (let at = group.parentTaskGroupId; at !== undefined && !climbed.has(at);) {
       climbed.add(at)
-      taskGroupIdsWithAnUnplacedTaskGroupBelow.add(at)
+      taskGroupIdsWithAnAppearsFoldedTaskGroupBelow.add(at)
       at = groupsById.get(at)?.parentTaskGroupId
     }
   }
 
-  const depthLimit = groupDepthLimit(settings)
-  const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
-  const placedGroups = [...placed].flatMap((id) => groupsById.get(id) ?? [])
-  const keptByExpanded = keptInViewByShowMode(placedGroups)
   const taskGroupIdsWithAChildToOpen = new Set<string>()
+  const taskGroupIdsWithAChildToFold = new Set<string>()
   for (const child of taskGroups) {
     if (child.parentTaskGroupId === undefined) continue
-    const isDrawnWithoutTemporary =
-      placed.has(child.id) &&
-      (taskGroupDepth(child, groupsById, settings) <= depthLimit ||
-        pinned.has(child.id) ||
-        keptByExpanded.has(child.id))
-    if (!isDrawnWithoutTemporary) taskGroupIdsWithAChildToOpen.add(child.parentTaskGroupId)
+    if (appearsFoldedIds.has(child.id)) taskGroupIdsWithAChildToOpen.add(child.parentTaskGroupId)
+    else taskGroupIdsWithAChildToFold.add(child.parentTaskGroupId)
   }
 
   return {
-    taskGroupIdsWithAnUnplacedTaskGroupBelow,
+    appearsFoldedIds,
+    taskGroupIdsWithAnAppearsFoldedTaskGroupBelow,
     taskGroupIdsWithAChildToOpen,
-    isAnyTaskGroupUnplaced: taskGroups.some((group) => !placed.has(group.id)),
-    isATopTaskGroupUnplaced: taskGroups.some((group) => group.parentTaskGroupId === undefined && !placed.has(group.id)),
+    taskGroupIdsWithAChildToFold,
+    isAnyTaskGroupAppearsFolded: appearsFoldedIds.size > 0,
+    isATopTaskGroupAppearsFolded: taskGroups.some((group) => group.parentTaskGroupId === undefined && appearsFoldedIds.has(group.id)),
   }
 }
 
@@ -378,19 +399,9 @@ function panelIndexOf(
     boxByTaskGroupId.set(placed.taskGroupId, placed.box)
   }
 
-  // Why: placed, not on the screen: a task group only scrolled away is drawn (IMPS-1981, DFC-3856).
-  const taskGroupIdsWithPlacedChildren = new Set<string>()
-  for (const group of taskGroups) {
-    if (group.parentTaskGroupId === undefined) continue
-    if (!placed.has(group.id)) continue
-    taskGroupIdsWithPlacedChildren.add(group.parentTaskGroupId)
-  }
-
   const rootGroups = childrenByParentId.get(undefined) ?? []
   return {
     groupsById,
-    taskGroupIdsWithPlacedChildren,
-    placedTaskGroupIds: placed,
     boxByTaskGroupId,
     ...foldedCountsOf(childrenByParentId, placed),
     rootGroups,
@@ -464,20 +475,20 @@ export function taskGroupPanelFromSchedule(
     pinnedTitles,
     titles,
     groupGridLines: groupGridLinesOf([...pinnedTitles, ...titles], index, settings),
-    canOpenEveryTaskGroup: index.isAnyTaskGroupUnplaced,
+    canOpenEveryTaskGroup: index.isAnyTaskGroupAppearsFolded,
     canCloseEveryTaskGroup: canCloseEveryTaskGroupIn(index),
-    canOpenLevelZero: index.isATopTaskGroupUnplaced,
+    canOpenLevelZero: index.isATopTaskGroupAppearsFolded,
     foldedTaskGroupCount: index.foldedTaskGroupCountAtLevelZero,
     ...grabCuesOf(grabbed, readings.pointer, schedule),
   }
 }
 
-// Spec: HF-12, IMPS-1108, IMPS-1112, IMPS-1981, T-328
-// Why: a pin draws a top-level task group whose own value already hides it (CR-862), so a drawn top level alone
-// does not mean the press writes; the head's Collapse Below writes only to a shown or automatic task group.
+// Spec: HF-12, IMPS-1108, IMPS-1112, IMPS-1979, T-328
+// Why: faint while every top-level task group appears folded; a pin draws one whose own value hides it (CR-862),
+// so the press writes only while a shown or automatic task group is left.
 /** @purity pure */
 function canCloseEveryTaskGroupIn(index: PanelIndex): boolean {
-  if (!index.rootGroups.some((taskGroup) => index.placedTaskGroupIds.has(taskGroup.id))) return false
+  if (index.rootGroups.every((taskGroup) => index.appearsFoldedIds.has(taskGroup.id))) return false
   return [...index.groupsById.values()].some(/** @purity pure */ (taskGroup) => {
     const showMode = taskGroup.showMode ?? 'automatic'
     return showMode === 'shown' || showMode === 'automatic'
