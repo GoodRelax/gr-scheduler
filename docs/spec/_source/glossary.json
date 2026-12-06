@@ -3881,7 +3881,8 @@
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
-    "JDG-4287"
+    "JDG-4287",
+    "JDG-4522"
    ],
    "xUses": [
     "spec",
@@ -13789,7 +13790,8 @@
    "checkedBasis": [
     "JDG-3356",
     "JDG-3364",
-    "JDG-4283"
+    "JDG-4283",
+    "JDG-4519"
    ],
    "xSpecTableRowId": "U-54",
    "xUses": [
@@ -13947,7 +13949,8 @@
    "checkedBasis": [
     "JDG-3356",
     "JDG-3363",
-    "JDG-4283"
+    "JDG-4283",
+    "JDG-4519"
    ],
    "xSpecTableRowId": "U-62",
    "xUses": [
@@ -15978,7 +15981,8 @@
     }
    ],
    "checkedBasis": [
-    "JDG-4281"
+    "JDG-4281",
+    "JDG-4518"
    ]
   },
   {
@@ -16294,7 +16298,8 @@
     }
    ],
    "checkedBasis": [
-    "JDG-4283"
+    "JDG-4283",
+    "JDG-4519"
    ]
   },
   {
@@ -16533,7 +16538,8 @@
    "xGroup": "paletteGroupNames",
    "checkedBasis": [
     "JDG-2250",
-    "JDG-4281"
+    "JDG-4281",
+    "JDG-4518"
    ],
    "xUses": [
     "screen",
@@ -16642,7 +16648,8 @@
     "JDG-79",
     "JDG-1166",
     "JDG-2251",
-    "JDG-4283"
+    "JDG-4283",
+    "JDG-4519"
    ],
    "xSpecTableRowId": "IC-2",
    "xUses": [
@@ -16973,7 +16980,8 @@
    "xGroup": "icons",
    "checkedBasis": [
     "JDG-1166",
-    "JDG-4287"
+    "JDG-4287",
+    "JDG-4522"
    ],
    "xSpecTableRowId": "IC-5",
    "xUses": [
@@ -18418,7 +18426,8 @@
    "xGroup": "icons",
    "checkedBasis": [
     "JDG-2250",
-    "JDG-4281"
+    "JDG-4281",
+    "JDG-4518"
    ],
    "xSpecTableRowId": "IC-54",
    "xUses": [
@@ -20019,7 +20028,8 @@
    "checkedBasis": [
     "JDG-1863",
     "JDG-2251",
-    "JDG-4283"
+    "JDG-4283",
+    "JDG-4519"
    ],
    "xSpecTableRowId": "IC-97",
    "xUses": [
@@ -22867,7 +22877,8 @@
     "spec"
    ],
    "checkedBasis": [
-    "JDG-4285"
+    "JDG-4285",
+    "JDG-4520"
    ]
   },
   {
@@ -22942,8 +22953,8 @@
   {
    "key": "notificationWidth",
    "label": {
-    "en": "notificationWidth",
-    "ja": "notificationWidth"
+    "en": "notificationBoxWidth",
+    "ja": "notificationBoxWidth"
    },
    "definition": {
     "en": "A manner of notice: Width of notification box.",
@@ -22956,7 +22967,36 @@
     "spec"
    ],
    "checkedBasis": [
-    "JDG-4286"
+    "JDG-4286",
+    "JDG-4521"
+   ],
+   "renames": [
+    {
+     "from": "notificationWidth",
+     "version": "CR-855",
+     "reason": {
+      "en": "The width belongs to the notification box and has no unit, so the name says box and carries no Px (BGQA12 question 5).",
+      "ja": "幅は通知ボックスのもので単位を持たないので、名に Box を入れ Px を付けない（BGQA12 の問 5）。"
+     },
+     "basis": [
+      "JDG-4286",
+      "JDG-4521"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "notificationWidth",
+     "version": "CR-855",
+     "reason": {
+      "en": "The width belongs to the notification box and has no unit, so the name says box and carries no Px (BGQA12 question 5).",
+      "ja": "幅は通知ボックスのもので単位を持たないので、名に Box を入れ Px を付けない（BGQA12 の問 5）。"
+     },
+     "basis": [
+      "JDG-4286",
+      "JDG-4521"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -23056,7 +23096,8 @@
     "spec"
    ],
    "checkedBasis": [
-    "JDG-4287"
+    "JDG-4287",
+    "JDG-4522"
    ]
   },
   {
@@ -23156,7 +23197,8 @@
     "spec"
    ],
    "checkedBasis": [
-    "JDG-4287"
+    "JDG-4287",
+    "JDG-4522"
    ]
   },
   {
@@ -23176,7 +23218,8 @@
     "spec"
    ],
    "checkedBasis": [
-    "JDG-4287"
+    "JDG-4287",
+    "JDG-4522"
    ]
   },
   {
@@ -23236,7 +23279,8 @@
     "spec"
    ],
    "checkedBasis": [
-    "JDG-4287"
+    "JDG-4287",
+    "JDG-4522"
    ]
   },
   {
@@ -26139,6 +26183,9 @@
    },
    "xGroup": "labels",
    "xSpecTableRowId": "K-133",
+   "checkedBasis": [
+    "JDG-4524"
+   ],
    "xUses": [
     "spec",
     "src"

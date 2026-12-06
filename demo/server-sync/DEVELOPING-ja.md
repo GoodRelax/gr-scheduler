@@ -114,4 +114,4 @@ node tools/gate/gate-queue.mjs run -- node demo/server-sync/tests/server-sync-de
 - 自己署名の証明書は `Cert:\CurrentUser\My`（個人）と、[はい] と答えたときは `Cert:\CurrentUser\Root`（信頼されたルート証明機関）に、「GRS Demo Server (localhost)」の名で残ります。要らなくなったら `start-server.cmd -RemoveCertificate` で両方から消せます（Windows が消してよいかを問います）。`certmgr.msc` からも消せます。
 - 会社の PC では、方針で「信頼されたルート証明機関」に入れられないことがあります。そのときは [いいえ] と同じく、警告を通り抜けて使います。
 - ポート 8443 が使われていると起動しません。`start-server.cmd -Port 9443` で別の番号にします。
-- デモの「単一 HTML」書き出しは、デモのスクリプトごと書き出します（通常の GRS の書き出しは変わりません）。
+- デモの「単一 HTML」のエクスポートは、デモのスクリプトごとエクスポートします（通常の GRS のエクスポートは変わりません）。
