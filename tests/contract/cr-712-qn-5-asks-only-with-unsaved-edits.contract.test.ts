@@ -20,7 +20,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 
 const FR_095_ASK_ONLY_WITH_EDITS = '保存していない編集がある間、作成者が新しく始めることを選んだとき、`GRS` は、開いている文書を捨てる前に、表 T-024a の `OP-4` と同じ確認を求めること。'
 const FR_095_WHY_NOT_ASKED =
-  '保存していない編集が無いときに問わないのは、そのとき失うのが取り消しの履歴だけであり、利用者がそれを問いの負担より軽いと裁いたからである'
+  '保存していない編集が無いときに問わないのは、そのとき失うのが「元に戻す」の履歴だけであり、利用者がそれを問いの負担より軽いと裁いたからである'
 const FR_095_OLD_STATEMENT = '捨てる前に、未保存の編集の有無によらず、表 T-024a の `OP-4` と同じ確認を求めること（MUST）'
 const QN_5_ONLY_WITH_EDITS = '保存していない編集があるときだけ立つ'
 const QN_5_OLD_SCENE = '未保存の編集の有無によらず立つ'

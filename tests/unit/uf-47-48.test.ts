@@ -115,7 +115,7 @@ const headingWith = (needle: string): string => {
 const COL_WS3 = headingWith('WS-3')
 const COL_HISTORY = headingWith('履歴')
 const COL_STAMP = headingWith('刻印')
-const COL_UNDO_STEP = headingWith('取り消し')
+const COL_UNDO_STEP = headingWith('元に戻す')
 
 const cellOf = (row: string, column: string): string => {
   const found = T_230.rows.find((one) => one.id === row)
@@ -1244,8 +1244,8 @@ describe('表 T-230 -- the row the caller names settles the history, the stamp a
         )
       })
 
-      it('取り消しの 1 段: the replacement itself is not a step, so one write leaves exactly one', () => {
-        expect(cellOf(row, COL_UNDO_STEP), `表 T-230 ${row} の取り消しの 1 段`).toBe('積まない')
+      it('「元に戻す」の 1 段: the replacement itself is not a step, so one write leaves exactly one', () => {
+        expect(cellOf(row, COL_UNDO_STEP), `表 T-230 ${row} の「元に戻す」の 1 段`).toBe('積まない')
 
         const pane = host()
         const loop = frameLoop(pane.surface, titled('Before'), SCREEN)

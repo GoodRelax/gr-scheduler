@@ -37,7 +37,7 @@ const FR_130_ONLY_END = '`GRS` は、`IC-40`（`FR-049`）を押したときに�
 const PE_8_DROPS = '押して巡らせても引いても、`GRS` は、マーカーのタスクの `DG-1` 〜 `DG-3` の印を次の診断まで外すこと（`FR-130`）。'
 const RW_16_ISSUED_LEAVE =
   '束を発行したとき、`GRS` は、発行した行を、次に診断するまで修正案の表から外すこと。'
-const RW_16_UNDO_BRINGS_BACK = '束を取り消したとき、`GRS` は、束の行を修正案の表に戻すこと（利用者が定めた）。'
+const RW_16_UNDO_BRINGS_BACK = '束を元に戻したとき、`GRS` は、束の行を修正案の表に戻すこと（利用者が定めた）。'
 const RW_3_ORDER = '`GRS` は、タイトルバーの下の 1 行に、左から、`IC-168`（再診断 —— 語の入口、語は `_assets/tbl-settings.md` の 表 T-206 の `S-623` の太さ、`RW-1`）・`IC-140`（`[.md]`）・`IC-108`（クリップボードへコピーする）・入力欄を置くこと。'
 const RW_3_EVERY_TABLE = '`GRS` は、`IC-168` を 3 つの表（`RW-11`）のどれを出しているときも置くこと。'
 

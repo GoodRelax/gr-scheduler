@@ -12,7 +12,7 @@ const cellOf = (table: string, id: string, heading: string): string =>
 const FR_151_NOT_SAVED = '`GRS` は、検索ウィンドウの表示・位置・大きさ・語・列の幅を文書に保存しないこと。'
 const FR_151_SAVED = '`GRS` は、検索の表・遅延診断レポートの表・担当リストの表の見え方 —— 表示の列の値・日程抽出の入切・列のフィルター・並べ替え —— を文書に保存すること'
 const FR_151_WHY = '（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`） —— 日程抽出した日程を、そのまま人に渡すためである（利用者が定めた）。'
-const FR_151_EDIT = '3 つの表の見え方が変わったとき、`GRS` は、見え方の変更を取り消しの 1 段（`FR-031` の 表 T-027 の `UN-20`）とすること。'
+const FR_151_EDIT = '3 つの表の見え方が変わったとき、`GRS` は、見え方の変更を「元に戻す」の 1 段（`FR-031` の 表 T-027 の `UN-20`）とすること。'
 const FR_151_RECEIVER = '`IMPS-1866` —— 受け取った人は、開いた直後に赤い入口と帯で、日程抽出した日程だと読める。'
 const FR_134_NOT_WRITTEN = '`GRS` は、レポートと窓の状態（出ているか・位置・大きさ・語・列の幅）を文書に書かないこと。'
 const FR_134_SAVED = '`GRS` は、レポートの表の見え方を文書に保存すること（`FR-151`、表 T-203 の `S-636`）。'
@@ -28,7 +28,7 @@ const OP_18_DROP = '`GRS` は、文書に無い `uid`（表 T-372 の `checkedTa
 const OP_18_NOT_EDIT = '⚠️ 開いたことは未保存の編集ではない —— 文書が持つ値を読んだだけである'
 
 const TV_6_COUNTS = '日程抽出したとき、`GRS` は、日程抽出したことを `UN-20` の 1 段とすること。'
-const TV_8_EDIT = '日程抽出を解除したとき（ウィンドウを閉じて解除したときを含む）、`GRS` は、解除を表の見え方の変更として未保存の編集とすること（表 T-027 の `UN-20`）。日程抽出を解除したとき（ウィンドウを閉じて解除したときを含む）、`GRS` は、解除を取り消しの 1 段とすること（表 T-027 の `UN-20`）。解除を取り消したとき、`GRS` は、日程抽出し直すこと。ウィンドウを閉じた解除を取り消したとき、`GRS` は、ウィンドウを最小化（`FR-036` の 表 T-335 の `WB-2`）で戻すこと。'
+const TV_8_EDIT = '日程抽出を解除したとき（ウィンドウを閉じて解除したときを含む）、`GRS` は、解除を表の見え方の変更として未保存の編集とすること（表 T-027 の `UN-20`）。日程抽出を解除したとき（ウィンドウを閉じて解除したときを含む）、`GRS` は、解除を「元に戻す」の 1 段とすること（表 T-027 の `UN-20`）。解除を元に戻したとき、`GRS` は、日程抽出し直すこと。ウィンドウを閉じた解除を元に戻したとき、`GRS` は、ウィンドウを最小化（`FR-036` の 表 T-335 の `WB-2`）で戻すこと。'
 const TV_8_BAND = '帯の「日程抽出を解除」を押したとき、`GRS` は、すべての表の解除を合わせて 1 段とすること。'
 const TV_9_REPLACED = '文書を置き換えたとき（開く・新規・インポート）、`GRS` は、3 つの表の見え方を、置き換えた文書が持つ見え方（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`）に替えること。文書を置き換えたとき（開く・新規・インポート）、`GRS` は、日程抽出している表のウィンドウを出すこと（表 T-024a の `OP-18`）。'
 const TV_9_NONE = '見え方を持たない文書（新規・MSPDI）に置き換えたとき、`GRS` は、3 つの表の見え方を既定 —— どの行もチェックが外れ（「非表示」）、どの表も日程抽出せず、列のフィルターと並べ替えも無い —— にすること。'
@@ -59,6 +59,7 @@ describe('CR-723 -- FR-151, FR-134, FR-099 narrow what is not saved and say what
   it('FR-151: the old ban on saving the Visibility, the eye and the undo record is gone', () => {
     expect(REQUIREMENTS).not.toContain('表ごとの表示の列の値と日程抽出の入切も文書に保存してはならない')
     expect(REQUIREMENTS).not.toContain('取り消しの記録にも載せない')
+    expect(REQUIREMENTS).not.toContain('「元に戻す」の記録にも載せない')
     expect(REQUIREMENTS).not.toContain('パネルの表示・位置・大きさ・語・フィルター・並べ替え・列の幅を文書に保存してはならない')
   })
 
@@ -153,7 +154,7 @@ describe('CR-723 -- UN-20 is the undo row of a view, CD-1 and CD-5 take the hidd
     const cells = row?.cells.map((one) => unbroken(one)).join(' | ') ?? ''
     expect(cells).toContain('`editTableWindow`')
     expect(cells).toContain('表 1 つの見え方（日程抽出の入切・チェックを入れた行・列のフィルター・並べ替え')
-    expect(AGENT_API_MEMBERS).toContain('出す命令は `editTableWindow`（表 T-108 の `CM-112`）1 つであり、未保存の編集（`FR-100`）で取り消しの 1 段である（`FR-031` の 表 T-027 の `UN-20`）')
+    expect(AGENT_API_MEMBERS).toContain('出す命令は `editTableWindow`（表 T-108 の `CM-112`）1 つであり、未保存の編集（`FR-100`）で「元に戻す」の 1 段である（`FR-031` の 表 T-027 の `UN-20`）')
   })
 })
 
@@ -222,7 +223,7 @@ describe('CR-723 -- table T-203 rows S-635 to S-637 hold the 13 keys as fields o
   it('TaskTableWindow.isScheduleFilteredByChecks holds the reason, the minimized opening and the pointer to table T-206', () => {
     const row = t372Rows().find((one) => pairOf(one) === 'TaskTableWindow.isScheduleFilteredByChecks')
     const say = unbroken(row?.[3] ?? '')
-    expect(say).toContain('変えれば取り消せることは `FR-151` が持つ（表 T-027 の `UN-20`）')
+    expect(say).toContain('変えれば元に戻せることは `FR-151` が持つ（表 T-027 の `UN-20`）')
     expect(say).toContain('開いた文書で真なら、その表のウィンドウを最小化で出す（表 T-024a の `OP-18`）')
     expect(say).toContain('語・ウィンドウの位置と大きさ・列の幅は 表 T-206 の行である')
   })

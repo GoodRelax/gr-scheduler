@@ -32,7 +32,7 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 }
 
 const HF_20_OPENS = '⚠️ すべて消すとき、段 0 は展開するものを持たない —— 段 0 は表示の値を持たない（`IMPS-1991`）。'
-const HF_20_ONE_STEP = '取り消し 1 回で、消す前のタスクグループとその表示の方法へ戻る'
+const HF_20_ONE_STEP = '「元に戻す」1 回で、消す前のタスクグループとその表示の方法へ戻る'
 const HF_20_NO_VIEW_WRITE = 'すべて消すとき、`GRS` は、倍率と表示位置を書かないこと。'
 const FR_032_VALUE = '`GRS` は、作るタスクグループに `showMode` の鍵を持たせないこと'
 const FR_032_ANY_ROAD = 'タスクグループを 0 にしたのがどの操作でも同じ値で立てる'

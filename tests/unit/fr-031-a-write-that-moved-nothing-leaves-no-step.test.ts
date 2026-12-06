@@ -34,7 +34,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 ))
 
 const NO_VALUE_MOVED_NO_STEP =
-  'が文書の値を 1 つも変えなかったとき、`GRS` は、取り消しの段を残さないこと'
+  'が文書の値を 1 つも変えなかったとき、`GRS` は、「元に戻す」の段を残さないこと'
 
 const THE_RULE_SITS_ON_TOP_OF_THE_TABLE =
   '⭐ 本表の 対象／対象外 は命令の種類で決まる分類であり、`IMPS-1999` はその上に載る'

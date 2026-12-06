@@ -1253,7 +1253,7 @@ def region_lines(region):
         lines.append(u'⭐ 本領域の状態は文書に保存する値である（`05-07-design.md` の 表 T-250 の `SD-5`） —— '
                      u'状態の型は `_assets/fig-erd-detail.md` の %s の列挙が持ち、状態のキーはその値と同じ並びである。  '
                      % code(region.raw['column']))
-        lines.append(u'値が変われば、起こしたものによらず未保存の編集であり、取り消しの 1 段である（`01-04-requirements.md` の `FR-018`）。')
+        lines.append(u'値が変われば、起こしたものによらず未保存の編集であり、「元に戻す」の 1 段である（`01-04-requirements.md` の `FR-018`）。')
     name = text(region.raw['name'])
     # A name that ends in code (`Agent API`) takes a space before the particle, as the prose does.
     lines += [u'', u'### %s%sの出来事' % (name, u' ' if name.endswith(u'`') else u''), u'']
