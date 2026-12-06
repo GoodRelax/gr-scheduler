@@ -2,9 +2,9 @@
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-06T20:58:00Z",
+    "scheduleDataUpdatedAt": "2026-12-06T21:13:00Z",
     "documentUpdatedAt": "2026-10-20T20:24:42Z",
-    "fileSavedAt": "2026-12-06T20:58:00Z",
+    "fileSavedAt": "2026-12-06T21:13:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO child session"
@@ -73,7 +73,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 751,
+    "highestIssuedUid": 764,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -89,7 +89,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-07T05:58:00"
+      "statusDate": "2026-12-07T06:13:00"
     },
     "calendars": [
       {
@@ -2123,8 +2123,8 @@
       {
         "uid": 221,
         "name": "🌑 新機能の合流と GT-2・push",
-        "start": "2026-12-07T08:13:00",
-        "finish": "2026-12-07T11:13:00",
+        "start": "2026-12-07T08:28:00",
+        "finish": "2026-12-07T11:28:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -2162,8 +2162,8 @@
       {
         "uid": 228,
         "name": "🌑 最後の合流と PERF・GT-2(重い試験は 1 回だけ)",
-        "start": "2026-12-08T01:45:00",
-        "finish": "2026-12-08T07:45:00",
+        "start": "2026-12-08T07:47:00",
+        "finish": "2026-12-08T13:47:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-6 2026-11-25T08:45: the wait for 520 is removed (DFC-3626 withdrawn). pmo-6 2026-11-27T00:54: now also waits for the new-feature merge 221 (BOSS line 11-27). pmo-8 2026-11-29T06:57: also waits the pre-beta fixes (578); its end is expected to grow (BOSS 7th, JDG-4136). pmo-9 2026-12-03T09:34: also waits the converter merge (708): owner 12-03, a must before beta.",
@@ -2255,8 +2255,8 @@
       {
         "uid": 229,
         "name": "🌑 node tools/release_version.mjs Beta・リリースノート(英日)・README の版の行",
-        "start": "2026-12-08T07:45:00",
-        "finish": "2026-12-08T11:45:00",
+        "start": "2026-12-08T13:47:00",
+        "finish": "2026-12-08T17:47:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -2294,8 +2294,8 @@
       {
         "uid": 230,
         "name": "🌑 リリースの sha の GT-2 と develop → main の PR",
-        "start": "2026-12-08T11:45:00",
-        "finish": "2026-12-08T14:45:00",
+        "start": "2026-12-08T17:47:00",
+        "finish": "2026-12-08T20:47:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T05:58: the PR also carries the new docs/grs-beta.html (749).",
@@ -2831,11 +2831,11 @@
       {
         "uid": 226,
         "name": "🌖 オーナー: チェックリストを実物で触る",
-        "start": "2026-12-07T21:00:00",
-        "finish": "2026-12-08T01:00:00",
+        "start": "2026-12-07T21:17:00",
+        "finish": "2026-12-08T07:02:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-03T09:34: JDG-4217: the owner touches only the manual-only list from the test seat (589); 546 folded in here. pmo-9 2026-12-05T10:29: the checklist (225) is ready: 49 items, 90-110 min, on the build at e4b4fcad7. pmo-9 2026-12-06T20:20: still open: the owner checklist (49 items) on the root dist (BOSS 10th handover 12-06). pmo-9 2026-12-07T03:47: still open (integrator 12-07 03:45): the owner checklist. pmo-9 2026-12-07T05:58: moved behind every AI-side test. Owner 12-07 05:38: 「あ、俺のUIテストは、最後の最後って意味。」",
+        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-03T09:34: JDG-4217: the owner touches only the manual-only list from the test seat (589); 546 folded in here. pmo-9 2026-12-05T10:29: the checklist (225) is ready: 49 items, 90-110 min, on the build at e4b4fcad7. pmo-9 2026-12-06T20:20: still open: the owner checklist (49 items) on the root dist (BOSS 10th handover 12-06). pmo-9 2026-12-07T03:47: still open (integrator 12-07 03:45): the owner checklist. pmo-9 2026-12-07T05:58: moved behind every AI-side test. Owner 12-07 05:38: 「あ、俺のUIテストは、最後の最後って意味。」 pmo-9 2026-12-07T06:13: on grs-beta.html, after its 5th update (763). BOSS-Coordinator 12-07 06:12: the owner runs the UI test (226) on grs-beta.html, so the page gets the build with the PRs left and the converter fixes before 226.",
         "parentTaskUid": 626,
         "siblingIndex": 72,
         "grs": {
@@ -2867,6 +2867,12 @@
           },
           {
             "predecessorUid": 745,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 763,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -6581,8 +6587,8 @@
       {
         "uid": 227,
         "name": "🌑 チェックリストで出た直し(仮置き)",
-        "start": "2026-12-08T01:00:00",
-        "finish": "2026-12-08T01:45:00",
+        "start": "2026-12-08T07:02:00",
+        "finish": "2026-12-08T07:47:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -7084,11 +7090,11 @@
       {
         "uid": 219,
         "name": "🌑 CR-848・849(ダークの任意色・ハイパーリンク)の当て —— CR-851 の後、848 → 849 の順",
-        "start": "2026-12-07T05:58:00",
-        "finish": "2026-12-07T07:28:00",
+        "start": "2026-12-07T06:13:00",
+        "finish": "2026-12-07T07:43:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T05:58: CR-848/849 are drafted, not applied (their own status line); they change the screen, so the owner UI test waits them through 221. Asked the BOSS-Coordinator: before or after beta?",
+        "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T05:58: CR-848/849 are drafted, not applied (their own status line); they change the screen, so the owner UI test waits them through 221. Asked the BOSS-Coordinator: before or after beta? pmo-9 2026-12-07T06:13: BOSS-Coordinator 06:12: CR-848/849 stay before 226 unless they prove not needed for beta.",
         "parentTaskUid": 644,
         "siblingIndex": 180,
         "grs": {
@@ -7779,8 +7785,8 @@
       {
         "uid": 220,
         "name": "🌑 ハイパーリンクとダークの任意色の仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-07T07:28:00",
-        "finish": "2026-12-07T08:13:00",
+        "start": "2026-12-07T07:43:00",
+        "finish": "2026-12-07T08:28:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。",
@@ -16046,8 +16052,8 @@
       {
         "uid": 578,
         "name": "🌑 β の前の直し(B14 の仕分けの後に置く。大きさは未定で、増える見込み)",
-        "start": "2026-12-07T08:58:00",
-        "finish": "2026-12-07T08:58:00",
+        "start": "2026-12-07T12:10:00",
+        "finish": "2026-12-07T12:10:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T06:57: BOSS 7th 06:4x: pre-beta work from the B14 sort; size unknown, expected to grow. Zero-length placeholder until the sort arrives; 228 waits it. pmo-8 2026-11-29T07:16: now waits the 5 seats (585 spec, 586 code A, 587 CR-578, 588 state machine, 589 tests) and the 96 words (584); B15 keeps the performance and dependency checks of row 17. pmo-8 2026-11-29T23:01: also waits CR-863 (595, 596) and GT-2 #16 (592). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T03:56: also waits the CR-856 rest (604). pmo-8 2026-11-30T04:01: also waits the fixedBy part (606). pmo-8 2026-11-30T10:01: also waits the third code A seat (608). pmo-9 2026-12-03T06:02: also waits GT-2 #25 (676). pmo-9 2026-12-03T09:34: also waits the known-red fix seat (677). pmo-9 2026-12-03T09:34: also waits GT-2 #26 (709).",
@@ -16286,6 +16292,12 @@
           },
           {
             "predecessorUid": 741,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 755,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18091,7 +18103,7 @@
         "uid": 621,
         "name": "🌒 β の前の直し: コードの席(A・後任・3 席目・CR-578・状態機械)",
         "start": "2026-11-29T21:44:00",
-        "finish": "2026-12-07T08:58:00",
+        "finish": "2026-12-07T12:10:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18303,8 +18315,8 @@
       {
         "uid": 625,
         "name": "🌑 仕様だけを読む試験(別のサブエージェント)",
-        "start": "2026-12-07T07:28:00",
-        "finish": "2026-12-07T08:13:00",
+        "start": "2026-12-07T07:43:00",
+        "finish": "2026-12-07T08:28:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18343,7 +18355,7 @@
         "uid": 626,
         "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
         "start": "2026-12-04T08:47:00",
-        "finish": "2026-12-08T01:45:00",
+        "finish": "2026-12-08T07:47:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18388,6 +18400,12 @@
             "type": 0,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 763,
+            "type": 0,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
@@ -18395,7 +18413,7 @@
         "uid": 627,
         "name": "🌒 β の前の合流と GT-2",
         "start": "2026-12-04T08:59:00",
-        "finish": "2026-12-08T07:45:00",
+        "finish": "2026-12-08T13:47:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18540,7 +18558,7 @@
       {
         "uid": 629,
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
-        "start": "2026-12-08T07:45:00",
+        "start": "2026-12-08T13:47:00",
         "finish": "2026-12-09T00:00:00",
         "resumeValid": false,
         "milestone": false,
@@ -19047,8 +19065,8 @@
       {
         "uid": 640,
         "name": "🌑 β の前の直しのまとめ",
-        "start": "2026-12-07T08:58:00",
-        "finish": "2026-12-07T08:58:00",
+        "start": "2026-12-07T12:10:00",
+        "finish": "2026-12-07T12:10:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -19233,8 +19251,8 @@
       {
         "uid": 644,
         "name": "🌑 β の前の直し(ダークの任意色とハイパーリンク)",
-        "start": "2026-12-07T05:58:00",
-        "finish": "2026-12-07T07:28:00",
+        "start": "2026-12-07T06:13:00",
+        "finish": "2026-12-07T07:43:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -21928,8 +21946,8 @@
       {
         "uid": 687,
         "name": "🌑 仕様への当ての完了",
-        "start": "2026-12-07T08:58:00",
-        "finish": "2026-12-07T08:58:00",
+        "start": "2026-12-07T12:10:00",
+        "finish": "2026-12-07T12:10:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22125,6 +22143,12 @@
             "lagFormat": 7
           },
           {
+            "predecessorUid": 755,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
             "predecessorUid": 616,
             "type": 1,
             "linkLag": 0,
@@ -22177,8 +22201,8 @@
       {
         "uid": 688,
         "name": "🌑 新レビュー基準の適用の完了",
-        "start": "2026-12-07T08:58:00",
-        "finish": "2026-12-07T08:58:00",
+        "start": "2026-12-07T12:10:00",
+        "finish": "2026-12-07T12:10:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22528,8 +22552,8 @@
       {
         "uid": 689,
         "name": "🌑 実装の完成",
-        "start": "2026-12-07T08:58:00",
-        "finish": "2026-12-07T08:58:00",
+        "start": "2026-12-07T12:10:00",
+        "finish": "2026-12-07T12:10:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22627,8 +22651,8 @@
       {
         "uid": 690,
         "name": "🌑 試験の完了",
-        "start": "2026-12-08T01:45:00",
-        "finish": "2026-12-08T01:45:00",
+        "start": "2026-12-08T07:47:00",
+        "finish": "2026-12-08T07:47:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -24832,8 +24856,8 @@
       {
         "uid": 735,
         "name": "🌑 β の前の直し: 残る PR #23・#32・#37 の仕上げと合流(カーソルの調べ・Esc、CR-874)(統合役)",
-        "start": "2026-12-07T05:58:00",
-        "finish": "2026-12-07T08:58:00",
+        "start": "2026-12-07T06:13:00",
+        "finish": "2026-12-07T09:13:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T03:47: Integrator 12-07 03:45: #23 (study 86), #28/#31 (CR-871; BGQA33 answered), #32 (CR-874; two playwright quotes to fix), #35 (CR-875). 3 h placeholder (PMO) with the GT-2. pmo-9 2026-12-07T05:58: PR #37 (opened 04:41) goes in with #32 after the Verifier; #35 is in GT-2 #58; #28/#31 have their own task; #23 waits an order.",
@@ -24939,8 +24963,8 @@
       {
         "uid": 738,
         "name": "🌑 β の前の直し: PR #28・#31 の確かめと合流(折りたたみの言葉と操作子、CR-871)(統合役)",
-        "start": "2026-12-07T05:58:00",
-        "finish": "2026-12-07T07:58:00",
+        "start": "2026-12-07T06:13:00",
+        "finish": "2026-12-07T08:13:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: The Verifier reads them next (integrator 05:54). 2 h placeholder (PMO).",
@@ -24978,8 +25002,8 @@
       {
         "uid": 739,
         "name": "🌑 β の前の直し: 仕様の「子孫」を「配下」に改める新しい CR(BGQA33 の問 4 = a)(SUB)",
-        "start": "2026-12-07T05:58:00",
-        "finish": "2026-12-07T07:58:00",
+        "start": "2026-12-07T06:13:00",
+        "finish": "2026-12-07T08:13:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Integrator 05:54: a new CR apart from CR-871. 2 h placeholder (PMO).",
@@ -25059,8 +25083,8 @@
       {
         "uid": 741,
         "name": "🌑 β の前の直し: BGQA32 の答えの残りを当てる CR(カーソルの形、JDG-4545〜4553)(SUB)",
-        "start": "2026-12-07T05:58:00",
-        "finish": "2026-12-07T08:58:00",
+        "start": "2026-12-07T06:13:00",
+        "finish": "2026-12-07T09:13:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Integrator 12-07: a later CR applies the rest; PR #36 put the names in the glossary. The owner wants every GQA answer in before the AI tests (05:37). 3 h placeholder (PMO).",
@@ -25098,8 +25122,8 @@
       {
         "uid": 742,
         "name": "🌑 オーナーの UI 試験の前の GT-2(残る PR を全部入れた版)(統合役)",
-        "start": "2026-12-07T11:13:00",
-        "finish": "2026-12-07T12:13:00",
+        "start": "2026-12-07T12:10:00",
+        "finish": "2026-12-07T13:10:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Owner 12-07 05:38: 「あ、俺のUIテストは、最後の最後って意味。」 1 h placeholder (PMO; recent runs took 22-30 min).",
@@ -25143,8 +25167,8 @@
       {
         "uid": 743,
         "name": "🌑 その版を出荷ビルドで押す(npm run press、Playwright)(統合役)",
-        "start": "2026-12-07T12:13:00",
-        "finish": "2026-12-07T13:13:00",
+        "start": "2026-12-07T13:10:00",
+        "finish": "2026-12-07T14:10:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: 222-224 pressed 1563094dc; this run covers the newest build. 1 h placeholder (PMO; one run took about 8 min on 12-04, the rest is for reading reds).",
@@ -25182,8 +25206,8 @@
       {
         "uid": 744,
         "name": "🌑 Edge で Claude in Chrome(ブラウザーの拡張)を使って試す(http の頁で押す・打つ・見る)(統合役)",
-        "start": "2026-12-07T13:13:00",
-        "finish": "2026-12-07T15:13:00",
+        "start": "2026-12-07T14:10:00",
+        "finish": "2026-12-07T16:10:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Owner 12-07 05:37: 「ついでに EdgeでChrome拡張もテストするんだよね？」 Scope by the BOSS-Coordinator: press, type and look on an http page. 2 h placeholder (PMO).",
@@ -25221,8 +25245,8 @@
       {
         "uid": 745,
         "name": "🌑 チェックリストを最新の版に合わせて書き直す(クラウドの席)",
-        "start": "2026-12-07T15:13:00",
-        "finish": "2026-12-07T16:13:00",
+        "start": "2026-12-07T16:10:00",
+        "finish": "2026-12-07T17:10:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: 225 was written on 1563094dc. It may start beside the tests; it ends before 226 (BOSS-Coordinator 05:39). 1 h placeholder (PMO).",
@@ -25400,12 +25424,12 @@
       },
       {
         "uid": 749,
-        "name": "🌑 次の更新: 228 の GT-2 を通った版から grs-beta.html を作り、main への PR に入れる(統合役)",
-        "start": "2026-12-08T07:45:00",
-        "finish": "2026-12-08T08:15:00",
+        "name": "🌑 6 回目の更新: 228 の GT-2 を通った β の版から grs-beta.html を作り、main への PR に入れる(統合役)",
+        "start": "2026-12-08T13:47:00",
+        "finish": "2026-12-08T14:17:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T05:58: docs/grs-beta.html lives on main only, so merging develop does not renew it; the PR must carry a new file. 30 min placeholder (PMO).",
+        "notes": "pmo-9 2026-12-07T05:58: docs/grs-beta.html lives on main only, so merging develop does not renew it; the PR must carry a new file. 30 min placeholder (PMO). pmo-9 2026-12-07T06:13: now the 6th update (the beta build), after PR #38 and the update for the owner UI test.",
         "siblingIndex": 749,
         "grs": {
           "style": {
@@ -25444,12 +25468,12 @@
       },
       {
         "uid": 750,
-        "name": "🌑 次の更新: grs-beta.html に新しい β が出たことを確かめる(main への合流と Pages の配備の後)(統合役)",
+        "name": "🌑 6 回目の更新: grs-beta.html に β の版が出たことを確かめる(main への合流と Pages の配備の後)(統合役)",
         "start": "2026-12-08T23:00:00",
         "finish": "2026-12-08T23:10:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T05:58: After the owner merges (231) and Pages deploys (232): compare the sha256 of the page with the file on main. 10 min placeholder (PMO).",
+        "notes": "pmo-9 2026-12-07T05:58: After the owner merges (231) and Pages deploys (232): compare the sha256 of the page with the file on main. 10 min placeholder (PMO). pmo-9 2026-12-07T06:13: now the 6th update (the beta build), after PR #38 and the update for the owner UI test.",
         "siblingIndex": 750,
         "grs": {
           "style": {
@@ -25494,7 +25518,7 @@
       },
       {
         "uid": 751,
-        "name": "🌑 grs-beta.html の更新の完了",
+        "name": "🌑 grs-beta.html と変換ページの公開の完了",
         "start": "2026-12-08T23:10:00",
         "finish": "2026-12-08T23:10:00",
         "resumeValid": false,
@@ -25543,6 +25567,561 @@
           },
           {
             "predecessorUid": 750,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 759,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 760,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 764,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 752,
+        "name": "🌕 4 回目の更新: grs-beta.html(GT-2 の 58 回目を通った版)と変換ページを main への PR #38 に出す(統合役)",
+        "start": "2026-12-07T06:00:00",
+        "finish": "2026-12-07T06:08:00",
+        "resumeValid": false,
+        "milestone": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-07T06:00:00",
+        "actualFinish": "2026-12-07T06:08:00",
+        "notes": "pmo-9 2026-12-07T06:13: Owner 12-07 06:00: 「変換用ページをmainにリリースして .io にだせ」「grs-beta.html の単体html をmain出せ」「GT-2とPlaywriteでお前たちがテストしたら、mainに出してよい」 pmo-9 2026-12-07T06:13: PR #38 opened 06:08 (GitHub createdAt): docs/grs-beta.html from develop feb760dff, docs/grs-json-converter/ and tools/grs-json-converter/. Start = the owner order. pmo-9 2026-12-07T06:13: held by the owner at 06:10 and kept as a draft; it is rebuilt after the converter fixes.",
+        "siblingIndex": 752,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "purple"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 740,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 622,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 753,
+        "name": "🌒 β の前の直し: 変換ツールのバグを全部直す(DFC-4029 ほか。原因の分析・再発防止・実装・試験)(クラウドの席)",
+        "start": "2026-12-07T06:10:00",
+        "finish": "2026-12-07T10:10:00",
+        "stop": "2026-12-07T06:13:00",
+        "resumeValid": true,
+        "milestone": false,
+        "percentComplete": 1,
+        "actualStart": "2026-12-07T06:10:00",
+        "notes": "pmo-9 2026-12-07T06:13: Owner 12-07 06:10: 「だめだ。 変換ツールのバグは全部直せ。 バグが入った原因分析とその再発防止をしろ。 その上で適切な実装とテストを行え。 新規セッションで並行してやれるだろ？」 Start = the owner order; the integrator says the cloud seat is up. 4 h placeholder (PMO).",
+        "parentTaskUid": 621,
+        "siblingIndex": 753,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "bf6fcfc8-1c8c-5eb2-8206-7e36ec30ff5f"
+        }
+      },
+      {
+        "uid": 754,
+        "name": "🌑 β の前の直し: 変換ツールの直しを Verifier が確かめる",
+        "start": "2026-12-07T10:10:00",
+        "finish": "2026-12-07T11:10:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: Integrator 06:1x: seat -> Verifier -> develop -> GT-2. 1 h placeholder (PMO).",
+        "parentTaskUid": 621,
+        "siblingIndex": 754,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "bf6fcfc8-1c8c-5eb2-8206-7e36ec30ff5f"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 753,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 755,
+        "name": "🌑 β の前の直し: 変換ツールの直しの develop への取り込みと GT-2(統合役)",
+        "start": "2026-12-07T11:10:00",
+        "finish": "2026-12-07T12:10:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: 1 h placeholder (PMO).",
+        "parentTaskUid": 621,
+        "siblingIndex": 755,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "bf6fcfc8-1c8c-5eb2-8206-7e36ec30ff5f"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 754,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 756,
+        "name": "🌑 4 回目の更新: PR #38 を、直した変換ツールと新しい grs-beta.html で組み直す(統合役)",
+        "start": "2026-12-07T12:10:00",
+        "finish": "2026-12-07T12:40:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: 30 min placeholder (PMO).",
+        "siblingIndex": 756,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "purple"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 755,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 752,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 621,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 757,
+        "name": "🌑 オーナー: PR #38 を承認して main へ合流する(grs-beta.html と変換ページ)",
+        "start": "2026-12-07T21:00:00",
+        "finish": "2026-12-07T21:06:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours; the owner may merge at any time, and the page follows within minutes.",
+        "siblingIndex": 757,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "purple"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 756,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 758,
+        "name": "🌑 4 回目の更新: Pages に配備し、2 つの頁が出たことを確かめる(統合役)",
+        "start": "2026-12-07T21:06:00",
+        "finish": "2026-12-07T21:11:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: The merge starts the deploy by itself; the last five runs ended within 2 min. 5 min placeholder (PMO).",
+        "siblingIndex": 758,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "purple"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 757,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 759,
+        "name": "🌑 公開 4 回目: grs-beta.html(変換ツールの直しの GT-2 を通った版、PR #38)",
+        "start": "2026-12-07T21:11:00",
+        "finish": "2026-12-07T21:11:00",
+        "milestone": true,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: Replaces the build of 11-30.",
+        "siblingIndex": 759,
+        "grs": {
+          "style": {
+            "milestoneShape": "diamond",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 758,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 760,
+        "name": "🌑 公開 1 回目: 変換ページ(grs-json-converter、PR #38)",
+        "start": "2026-12-07T21:11:00",
+        "finish": "2026-12-07T21:11:00",
+        "milestone": true,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: https://goodrelax.github.io/gr-scheduler/grs-json-converter/",
+        "siblingIndex": 760,
+        "grs": {
+          "style": {
+            "milestoneShape": "diamond",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 758,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 761,
+        "name": "🌑 5 回目の更新: 残る PR と変換ツールの直しが入った版の grs-beta.html を main への PR に出す(統合役)",
+        "start": "2026-12-07T16:10:00",
+        "finish": "2026-12-07T16:40:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: BOSS-Coordinator 12-07 06:12: the owner runs the UI test (226) on grs-beta.html, so the page gets the build with the PRs left and the converter fixes before 226. 30 min placeholder (PMO).",
+        "siblingIndex": 761,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "purple"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 743,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 744,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 756,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 762,
+        "name": "🌑 オーナー: UI 試験の前の頁の PR を承認して main へ合流する",
+        "start": "2026-12-07T21:06:00",
+        "finish": "2026-12-07T21:12:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours.",
+        "siblingIndex": 762,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "purple"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 761,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 757,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 763,
+        "name": "🌑 5 回目の更新: Pages に配備し、頁が出たことを確かめる(統合役)",
+        "start": "2026-12-07T21:12:00",
+        "finish": "2026-12-07T21:17:00",
+        "milestone": false,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: 5 min placeholder (PMO).",
+        "siblingIndex": 763,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "purple"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 762,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 758,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 764,
+        "name": "🌑 公開 5 回目: grs-beta.html(オーナーの UI 試験に使う版)",
+        "start": "2026-12-07T21:17:00",
+        "finish": "2026-12-07T21:17:00",
+        "milestone": true,
+        "percentComplete": 0,
+        "notes": "pmo-9 2026-12-07T06:13: BOSS-Coordinator 12-07 06:12: the owner runs the UI test (226) on grs-beta.html, so the page gets the build with the PRs left and the converter fixes before 226.",
+        "siblingIndex": 764,
+        "grs": {
+          "style": {
+            "milestoneShape": "diamond",
+            "fill": {
+              "color": {
+                "type": "palette",
+                "name": "blue"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "004e6a0a-6fa5-51b7-9739-d699bf488b42"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 763,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -26752,7 +27331,7 @@
       },
       {
         "id": "004e6a0a-6fa5-51b7-9739-d699bf488b42",
-        "name": "grs-beta.html の公開(main と Pages)",
+        "name": "grs-beta.html と変換ページの公開(main と Pages)",
         "parentTaskGroupId": "1e8a8fb7-bb48-5e58-afac-4b8319c810e3",
         "siblingIndex": 7,
         "style": {
@@ -30448,6 +31027,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 12-07 05:58 JST: Owner 12-07 05:38: the owner UI test (226) comes last. New order: PRs left (735, 738), the GQA answers left to apply (739, 741) and 219-221 -> GT-2 (742) -> npm run press (743) -> Edge with Claude in Chrome (744) -> checklist rewrite (745) -> 226 -> 227 -> 228. GT-2 #57 passed (736); #58 (740). Owner 05:54: grs-beta.html has its own rows: three past publications and the next one (749, 750)."
+    },
+    {
+      "changedAt": "2026-12-06T21:13:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-07 06:13 JST: Owner 12-07 06:00: publish grs-beta.html and the converter page (PR #38, 752). Owner 06:10: not before every converter bug is fixed. New chain: converter seat (753) -> Verifier (754) -> develop and GT-2 (755) -> PR #38 rebuilt (756) -> owner merge (757) -> Pages (758). The 5th update (761, 762, 763) carries the build for the owner UI test (226); 749 and 750 become the 6th."
     }
   ]
 }
