@@ -17,7 +17,7 @@ const CLAUSE_EVERY_TASK_GROUP =
   'モノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っている間、`GRS` は、`_assets/tbl-settings.md` の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）、日程の図の中にも画面の枠（罫 `S-149`・パネルの地 `S-150`・強調 `S-151`・掴み代の印 `S-231`・文字 `S-147`・押下の緑 `S-183` ほか）にも、例外を置かずに無彩色にして描くこと。'
 const CLAUSE_ANY_HUE_COLUMN =
   '⚠️ `IMPS-168` は、色相の欄を問わず 表 T-236 のすべての行を灰にする —— 色相の欄が決めるのはテーマ色に追随するかだけである（`IMPS-138`）。'
-const CLAUSE_SAME_VALUE = '`GRS` は、表 T-236 の行のどれも、画面と書き出した絵とで等しい値で塗ること。'
+const CLAUSE_SAME_VALUE = '`GRS` は、表 T-236 の行のどれも、画面とエクスポートした絵とで等しい値で塗ること。'
 const CLAUSE_FOLLOW_T236 =
   '`GRS` は、画面の色を `_assets/tbl-settings.md` の 表 T-236 に従わせること。'
 const CLAUSE_COLOR_ONLY =

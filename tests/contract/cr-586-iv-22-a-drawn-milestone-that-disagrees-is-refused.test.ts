@@ -51,10 +51,10 @@ const IV_22_RULE =
 const IV_22_NULL_EXEMPT = '⚠️ **`shapeKind` が `null` の `TaskVisual` は対象外**'
 // Spec: T-233
 const T_233_CLOSING =
-  'もし取り込みの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
 // Spec: T-251
 const NO_MISMATCHED_DOCUMENT =
-  '⚠️ 2 つが食い違う文書は作らせない —— `GRS JSON` から来た食い違いは `05-07-design.md` の 表 T-220 の `IV-22` が取り込みで拒み'
+  '⚠️ 2 つが食い違う文書は作らせない —— `GRS JSON` から来た食い違いは `05-07-design.md` の 表 T-220 の `IV-22` がインポートで拒み'
 // Spec: OP-5
 const OP_5_BEFORE_OP_3 = '`GRS` は、その検証を `OP-3` を問う前に通すこと'
 
@@ -349,7 +349,7 @@ const refusalNoticeIn = (notices: readonly Notice[]): Notice | undefined =>
 
 // Spec: CV-9
 const CV_9_REFUSED =
-  '`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-107`（`FR-042`）でも、`GRS JSON` の取り込み（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。'
+  '`GRS` は、タスクグループの色の欄が並べる名の一覧の外の名（黒）を、`CM-107`（`FR-042`）でも、`GRS JSON` のインポート（`05-07-design.md` の 表 T-220 の前文のスキーマ、拒んだときの理由は 表 T-233 の `RS-25`）でも受けないこと。'
 const BLACK = bare(rowOf(specTable('T-294'), 'S-315').by['保存する綴り'] ?? '')
 
 describe('the GRS JSON open path refuses IV-22 and a bandless task group color (CR-586 seam S-5, FR-076, T-233 closing)', () => {

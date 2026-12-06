@@ -32,7 +32,7 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture builds documents and fake hosts as loose shapes */
 
 const SURFACE_COLUMN = '面'
-const ARM_COLUMN = '構え'
+const ARM_COLUMN = '構えている図形'
 
 const COMMENT_BOX_ARM = 'AR-5'
 

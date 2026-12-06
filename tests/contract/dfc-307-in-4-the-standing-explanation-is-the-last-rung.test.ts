@@ -57,7 +57,7 @@ const IN_3_UNTIL_THE_TRIGGER_GOES =
   '`GRS` は、ツールチップを、ポインターまたはフォーカスがその対象から外れるか、人が消すか、その内容が有効でなくなるまで出し続けること（**引き金が外れるまで出ていること**）'
 
 const IN_4_THE_LADDER =
-  '`Esc` をブラウザーへ渡すこと。`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
+  '`Esc` をブラウザーへ渡すこと。`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構えている図形 → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 
 const IN_4_SELECTION_NOT_ABOVE_THE_ARM =
   '**選択は構えの次に置く** —— **構えより前に置くと、構えたまま何かを選んでいるとき、構えを解除する手立てが `Esc` から消える。**'
@@ -86,7 +86,7 @@ const LADDER_AS_PRINTED = [
   '開いている面',
   '進行中のドラッグ・引きかけの矢印',
   '開いているウィンドウ',
-  '構え',
+  '構えている図形',
   '選択',
   '`Dual Cursor` モード',
   '出ている説明',
@@ -220,7 +220,7 @@ describe('DFC-307 -- the manuscript these cases are driven by', () => {
   })
 
   it('still puts 選択 between 構え and the Dual Cursor mode, and still forbids it above 構え', () => {
-    expect(IN_4_THE_LADDER).toContain('構え → 選択 → `Dual Cursor` モード')
+    expect(IN_4_THE_LADDER).toContain('構えている図形 → 選択 → `Dual Cursor` モード')
     expect(REQUIREMENTS).toContain(IN_4_SELECTION_NOT_ABOVE_THE_ARM)
     expect(REQUIREMENTS).toContain(IN_4_NO_PANEL_CONDITION)
   })

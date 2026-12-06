@@ -39,7 +39,7 @@ const T_109 = specTable('T-109')
 
 const MARK_COLUMN = '表記'
 const SURFACE_COLUMN = '面'
-const ARM_COLUMN = '構え'
+const ARM_COLUMN = '構えている図形'
 const ENTRANCE_COLUMN = '何の入口か'
 
 for (const [table, headings, column] of [

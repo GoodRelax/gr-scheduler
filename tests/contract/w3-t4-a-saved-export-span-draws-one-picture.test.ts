@@ -50,7 +50,7 @@ const IX_17_REFUSE = 'もし欄か命令に、`S-519` が `S-518` より前の�
 const IX_17_FIELD =
   '名を辞書が 表 T-104 の `K-141` に持つ語とすること。`GRS` は、開始日と終了日の 2 つを、宿主の日付の入力'
 const FR_096_NO_NOTICE =
-  '`GRS` は、期間を固定した書き出しのたびに、期間を固定していることを告げる知らせを立てないこと'
+  '`GRS` は、期間を固定したエクスポートのたびに、期間を固定していることを告げる知らせを立てないこと'
 
 const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersionUtc: string }).schemaVersionUtc
 

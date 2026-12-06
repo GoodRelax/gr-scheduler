@@ -179,7 +179,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
 
   it('RS-77 is the new EX-3 row: NT-5, autoDismiss, sourced from EX-3', () => {
     const row = reasonRow('RS-77')
-    expect(row.scene.ja).toContain('工数を持つ文書を `MSPDI` へ書き出し、工数を書き換えなかった')
+    expect(row.scene.ja).toContain('工数を持つ文書を `MSPDI` へエクスポートし、工数を書き換えなかった')
     expect(row.manner).toBe('NT-5')
     expect(row.source.ja).toBe('表 T-033 の `EX-3`')
     expect(row.display).toBe('autoDismiss')
@@ -194,7 +194,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   it('table T-033 EX-3 names RS-77, once after the export', () => {
     const ex3 = specTable('T-033').rows.find((one) => one.id === 'EX-3')
     expect(ex3, 'table T-033 has EX-3').toBeDefined()
-    expect((ex3?.cells ?? []).join(' ')).toContain('相手側での更新が要ることを、書き出しの後に 1 回通知すること（表 T-233 の `RS-77`）')
+    expect((ex3?.cells ?? []).join(' ')).toContain('相手側での更新が要ることを、エクスポートの後に 1 回通知すること（表 T-233 の `RS-77`）')
   })
 
   it('a refusal of the import check rides as the manuscript says: T-220, NT-1, show, IV-17 on RS-21', () => {

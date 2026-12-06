@@ -56,7 +56,7 @@ it('T-028 IN-2 -- the manuscript still carries the dependency-arm clause quoted 
 
 // Spec: AR-4
 const DEPENDENCY_ARMING_ENTRY: IconId = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-4'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-4'))
   if (found === undefined) throw new Error('table T-109 has no entry whose 構え is AR-4')
   return found.id
 })()

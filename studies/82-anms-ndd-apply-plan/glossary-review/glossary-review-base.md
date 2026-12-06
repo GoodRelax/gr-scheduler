@@ -8,99 +8,17 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 82 |
+| 画面に出る語 | 0 |
 | MCP の説明だけに出る語 | 2 |
 | 外との約束の群にあり、凍結した契約で突き合わなかった語 | 4 |
 | 仕様とコードの中だけの語 | 427 |
-| 確かめ済み（拠り所あり） | 1057 |
-| 計 | 1572 |
+| 確かめ済み（拠り所あり） | 1140 |
+| 計 | 1573 |
 
-## 画面に出る語（82 語）
+## 画面に出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `paletteGroups` | Palette Groups | パレットグループ |  | 画面の大きな区分 | The Palette Groups: the blocks the Command Palette arranges its entries in. |
-| 2 | `taskBars` | Task Bars | タスクバー |  | タスクグループレーンズに描く部品 | Task Bars: the Plan Bar and the Actual Bar together. A rectangle is a shape, not a bar. |
-| 3 | `resizeHandle` | Resize Handle | サイズ変更ハンドル |  | マウスで操作するもの | A Resize Handle: one of the eight handles at the corners and sides of a Highlight Box. |
-| 4 | `paletteGrip` | Palette Grip | パレットグリップ |  | マウスで操作するもの | The Palette Grip: the band at the top of the Command Palette. |
-| 5 | `taskGroupGrip` | Task Group Grip | タスクグループグリップ |  | マウスで操作するもの | The Task Group Grip: the grip just before a task group name. |
-| 6 | `selection` | Selection | 選択 |  | そのほかの UI パーツ | The Selection: choosing things that already exist, and the set of things chosen. |
-| 7 | `armedShape` | ArmedShape | 構え |  | そのほかの UI パーツ | The Armed Shape: what the next drag will create or link, chosen on the palette. It is not a selection. |
-| 8 | `marquee` | Marquee | 範囲選択 |  | そのほかの UI パーツ | Marquee: selecting by dragging a rectangle from a place that hits nothing. |
-| 9 | `guideCursor` | Guide Cursor | ガイドカーソル |  | そのほかの UI パーツ | The Guide Cursor: the line that follows the pointer, as a crosshair or a single vertical line. |
-| 10 | `watermarkUnlockPassword` | Watermark Unlock Password | 透かし解除パスワード |  | そのほかの UI パーツ | The Watermark Unlock Password: the password asked before the watermark is hidden. |
-| 11 | `timeAxisLevelOfDetail` | timeAxisLevelOfDetail | timeAxisLevelOfDetail |  | そのほかの UI パーツ | Time axis level of detail: how fine the Time Ruler is, from years down to days and weekdays, following the horizontal zoom. |
-| 12 | `groupLevelOfDetail` | groupLevelOfDetail | groupLevelOfDetail |  | そのほかの UI パーツ | Group level of detail: deep task groups are not drawn when the vertical size is small. |
-| 13 | `exportFormats` | exportFormats | exportFormats |  | そのほかの UI パーツ | The export formats offered in the Save As Dialog. |
-| 14 | `mspdiXmlFormat` | MSPDI XML | MSPDI XML |  | そのほかの UI パーツ | MSPDI XML: the exchange format for other scheduling tools. |
-| 15 | `placeGroup` | Place | 置く |  | パレットグループ | The palette group of entries that arm a task shape or a milestone shape. |
-| 16 | `alignGroup` | Align | 揃える |  | パレットグループ | The palette group of entries that arm a dependency line or an annotation, and that align the selection to its start or finish. |
-| 17 | `displayGroup` | Display | 表示 |  | パレットグループ | The palette group of entries that show or hide parts of the drawing. |
-| 18 | `cursorsGroup` | Cursors | カーソル |  | パレットグループ | The palette group of the planned dates, status date and cursor entries. |
-| 19 | `highlightBoxIcon` | Highlight Box | ハイライトボックス |  | アイコン | Highlight Box: drag over the range to enclose |
-| 20 | `alignToStartIcon` | Align to Start | 開始日で揃える |  | アイコン | Align the selected items to their start |
-| 21 | `alignToFinishIcon` | Align to Finish | 終了日で揃える |  | アイコン | Align the selected items to their finish |
-| 22 | `progressLineIcon` | Progress Line | イナズマ線 |  | アイコン | Show or hide the Progress Line |
-| 23 | `dateGridLinesIcon` | Date Grid Lines | 日付罫線 |  | アイコン | Show or hide the Date Grid Lines |
-| 24 | `assigneeLabelIcon` | Assignee Label | 担当ラベル |  | アイコン | Show or hide the Assignee Label |
-| 25 | `percentCompleteLabelIcon` | Percent Complete Label | 完了率ラベル |  | アイコン | Show or hide the Percent Complete Label |
-| 26 | `plannedDatesIcon` | Planned Dates | 予定日 |  | アイコン | Show or hide the planned dates to the right of task and milestone names |
-| 27 | `statusDateIcon` | Status Date | 基準日 |  | アイコン | Place, move, or clear the status date; the Status Line is drawn there |
-| 28 | `crosshairIcon` | Crosshair | 十字 |  | アイコン | Turn the crosshair Guide Cursor on or off |
-| 29 | `closeIcon` | Close | 閉じる |  | アイコン | Close the open window; Esc closes it too |
-| 30 | `dragToMoveIcon` | Drag to Move | 掴んで動かす |  | アイコン | Grab here to move the Command Palette |
-| 31 | `minimizePaletteIcon` | Minimize | 最小化 |  | アイコン | Minimize or restore the Command Palette |
-| 32 | `wheelIcon` | Wheel | ホイール |  | アイコン | Marks turning the mouse wheel |
-| 33 | `helpLanguageIcon` | Help Language | ヘルプの言語 |  | アイコン | Choose the language of the help only; the current one shows on the entry |
-| 34 | `pinIcon` | Pin | ピン止め |  | アイコン | Pin or unpin the task group so it stays on screen |
-| 35 | `deleteTaskGroupIcon` | Delete Task Group | タスクグループを削除 |  | アイコン | Delete this task group, the task groups below it and the tasks they carry |
-| 36 | `deleteAllTaskGroupsIcon` | Delete All Task Groups | すべてのタスクグループを削除 |  | アイコン | Delete all task groups and the tasks they carry |
-| 37 | `tasksIcon` | Tasks | タスク |  | アイコン | Show the table of tasks and milestones |
-| 38 | `minimizeWindowIcon` | Minimize | 最小化 |  | アイコン | Minimize or restore the window |
-| 39 | `maximizeIcon` | Maximize | 最大化 |  | アイコン | Maximize the window |
-| 40 | `restoreIcon` | Restore | 元のサイズに戻す |  | アイコン | Restore the window to its size |
-| 41 | `selectedIcon` | Selected | 選択中 |  | アイコン | This resource is selected; click to deselect it |
-| 42 | `notSelectedIcon` | Not Selected | 未選択 |  | アイコン | This resource is not selected; click to select it |
-| 43 | `addTimeRangeIcon` | + | ＋ |  | アイコン | Add a working-time range |
-| 44 | `deleteTimeRangeIcon` | Delete | 削除 |  | アイコン | Delete this range (the document changes only when applied) |
-| 45 | `timeIcon` | Time | 時刻 |  | アイコン | Type a time to the minute (e.g. 8:00; an end of 0:00 is 24:00) |
-| 46 | `replaceIcon` | Replace | 置き換える |  | アイコン | Replace the current document with the file being opened |
-| 47 | `mergeIcon` | Merge | 合流させる |  | アイコン | Add the contents of the file being opened to the current document |
-| 48 | `interactionLogIcon` | Interaction Log | デバッグ用ログ取得の開始/停止 |  | アイコン | Start or stop recording pointer input and drawing; stopping puts the record on the clipboard |
-| 49 | `useOpenedFileIcon` | Use Opened File | 開いたファイルから取る |  | アイコン | Take the duplicated tasks from the file that was opened |
-| 50 | `keepBothIcon` | Keep Both | 両方とも残す |  | アイコン | Keep the duplicated tasks as separate things, both of them; the added ones can no longer be written back to their master |
-| 51 | `timeShiftIcon` | Time Shift | タイムシフト |  | アイコン | Shift every schedule date-time by the amount entered; asks first |
-| 52 | `taskPlannedDateField` | Planned Date | 予定日 | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the planned date of the selected task. |
-| 53 | `taskActualDateField` | Actual Date | 実績日 | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the actual date of the selected task. |
-| 54 | `taskMilestoneShapeField` | Milestone Shape | マイルストーン形状 | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the milestone shape of the selected task. |
-| 55 | `dependencyTypeField` | Type | 種別 | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the type of the selected dependency. |
-| 56 | `dependencyLagField` | Lag | ラグ | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the lag of the selected dependency. |
-| 57 | `dependencyPredecessorField` | Predecessor | 先行 | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the predecessor of the selected dependency. |
-| 58 | `dependencySuccessorField` | Successor | 後続 | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the successor of the selected dependency. |
-| 59 | `fixTablesTaskTypeColumn` | Task Type | タスク種別 | fixTables | 表の列 | The column Task Type of the fix proposal and fix log tables of the Delay Diagnosis Report Window. |
-| 60 | `inputNotAccepted` | inputNotAccepted | inputNotAccepted |  | 通知の作法 | A manner of notice: When input is not accepted. |
-| 61 | `timedNotification` | timedNotification | timedNotification |  | 通知の作法 | A manner of notice: A notification that goes away with time. |
-| 62 | `destructiveResult` | destructiveResult | destructiveResult |  | 通知の作法 | A manner of notice: When the result is destructive. |
-| 63 | `failureNotification` | failureNotification | failureNotification |  | 通知の作法 | A manner of notice: A notification of failure. |
-| 64 | `pendingAtStartup` | pendingAtStartup | pendingAtStartup |  | 通知の作法 | A manner of notice: Matters pending at startup. |
-| 65 | `limitReached` | limitReached | limitReached |  | 通知の作法 | A manner of notice: When the limit is reached. |
-| 66 | `acceptedWithCaution` | acceptedWithCaution | acceptedWithCaution |  | 通知の作法 | A manner of notice: When a caution accompanies acceptance. |
-| 67 | `askWhetherToGoOn` | askWhetherToGoOn | askWhetherToGoOn |  | 通知の作法 | A manner of notice: When asking whether to go on. |
-| 68 | `notificationWidth` | notificationWidth | notificationWidth |  | 通知の作法 | A manner of notice: How wide the box of a notification is. |
-| 69 | `deleteTaskGroupQuestion` | deleteTaskGroupQuestion | deleteTaskGroupQuestion |  | 問い | The question that asks: "Delete this task group and the tasks on it?" |
-| 70 | `deleteTaskQuestion` | deleteTaskQuestion | deleteTaskQuestion |  | 問い | The question that asks: "Delete this task and the tasks under it?" |
-| 71 | `deleteResourcesQuestion` | deleteResourcesQuestion | deleteResourcesQuestion |  | 問い | The question that asks: "Delete the selected resources? They will be unassigned from the tasks below." |
-| 72 | `overwriteOtherDocumentQuestion` | overwriteOtherDocumentQuestion | overwriteOtherDocumentQuestion |  | 問い | The question that asks: "This is not the document that was opened. Overwrite it? The changes made since will be lost." |
-| 73 | `closeDocumentQuestion` | closeDocumentQuestion | closeDocumentQuestion |  | 問い | The question that asks: "Close the current document? Unsaved edits and the undo history will be lost." |
-| 74 | `hideWatermarkQuestion` | hideWatermarkQuestion | hideWatermarkQuestion |  | 問い | The question that asks: "Hide the watermark? This needs the watermark unlock password. The watermark is a record that this was on screen, not access control." |
-| 75 | `deleteAllTaskGroupsQuestion` | deleteAllTaskGroupsQuestion | deleteAllTaskGroupsQuestion |  | 問い | The question that asks: "Delete all task groups and the tasks on them?" |
-| 76 | `resetGrsQuestion` | resetGrsQuestion | resetGrsQuestion |  | 問い | The question that asks: "Reset GRS? What GRS keeps in this browser (such as the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too." |
-| 77 | `tasksOrParentArrowsQuestion` | tasksOrParentArrowsQuestion | tasksOrParentArrowsQuestion |  | 問い | The question that asks: "Tasks and parent arrows are selected together. Which do you want to select?" |
-| 78 | `timeShiftQuestion` | timeShiftQuestion | timeShiftQuestion |  | 問い | The question that asks: "Run the Time Shift and move every schedule date-time at once? What will be rewritten is shown below. One Undo brings it back." |
-| 79 | `wholeScheduleShiftQuestion` | wholeScheduleShiftQuestion | wholeScheduleShiftQuestion |  | 問い | The question that asks: "Shift the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back." |
-| 80 | `liftTooDeepTaskGroupsQuestion` | liftTooDeepTaskGroupsQuestion | liftTooDeepTaskGroupsQuestion |  | 問い | The question that asks: "Task groups nest at most {maxGroupDepth} levels. Lift the too-deep task groups to level {maxGroupDepth} and finish the move?" |
-| 81 | `aiOpenFileQuestion` | aiOpenFileQuestion | aiOpenFileQuestion |  | 問い | The question that asks: "The AI asks you to open a file. Open the file window?" |
-| 82 | `irreversibleOperationQuestion` | irreversibleOperationQuestion | irreversibleOperationQuestion |  | 問い | The question that asks: "Continue? This can't be undone." |
 
 ## MCP の説明だけに出る語（2 語）
 
@@ -303,12 +221,12 @@
 | 179 | `minShapeWidth` | minShapeWidth | minShapeWidth |  | 形の細部 | The smallest width a shape keeps even when its span is zero. |
 | 180 | `progressLineWidth` | progressLineWidth | progressLineWidth |  | イナズマ線 | The thickness of the Progress Line. |
 | 181 | `progressLineOverhang` | progressLineOverhang | progressLineOverhang |  | イナズマ線 | How far the Progress Line sticks out above and below. |
-| 182 | `rulerTierPxPerDayMonth` | rulerTierPxPerDayMonth | rulerTierPxPerDayMonth |  | LOD | The pixels per day at which the Time Ruler goes from years to years and months. |
-| 183 | `rulerTierPxPerDayWeek` | rulerTierPxPerDayWeek | rulerTierPxPerDayWeek |  | LOD | The pixels per day at which the Time Ruler goes from years and months to years, months and weeks. |
-| 184 | `rulerTierPxPerDayDay` | rulerTierPxPerDayDay | rulerTierPxPerDayDay |  | LOD | The pixels per day at which the Time Ruler goes on to days and weekdays. |
-| 185 | `groupLevelOfDetailBase` | groupLevelOfDetailBase | groupLevelOfDetailBase |  | LOD | The first term of the group level of detail. |
-| 186 | `groupLevelOfDetailRatio` | groupLevelOfDetailRatio | groupLevelOfDetailRatio |  | LOD | The common ratio of the group level of detail. |
-| 187 | `stackSafetyCap` | stackSafetyCap | stackSafetyCap |  | LOD | The safety limit on the number of Stack Tiers in one task group; when reached, stacking stops and says so. |
+| 182 | `rulerTierPxPerDayMonth` | rulerTierPxPerDayMonth | rulerTierPxPerDayMonth |  | 詳細度 | The pixels per day at which the Time Ruler goes from years to years and months. |
+| 183 | `rulerTierPxPerDayWeek` | rulerTierPxPerDayWeek | rulerTierPxPerDayWeek |  | 詳細度 | The pixels per day at which the Time Ruler goes from years and months to years, months and weeks. |
+| 184 | `rulerTierPxPerDayDay` | rulerTierPxPerDayDay | rulerTierPxPerDayDay |  | 詳細度 | The pixels per day at which the Time Ruler goes on to days and weekdays. |
+| 185 | `groupLevelOfDetailBase` | groupLevelOfDetailBase | groupLevelOfDetailBase |  | 詳細度 | The first term of the Group Level of Detail. |
+| 186 | `groupLevelOfDetailRatio` | groupLevelOfDetailRatio | groupLevelOfDetailRatio |  | 詳細度 | The common ratio of the Group Level of Detail. |
+| 187 | `stackSafetyCap` | stackSafetyCap | stackSafetyCap |  | 詳細度 | The safety limit on the number of Stack Tiers in one task group; when reached, stacking stops and says so. |
 | 188 | `themePreference` | themePreference | themePreference |  | テーマとズーム | The light or dark theme the reader chooses; dark mode is the common name of its dark value. Not saved in the document. |
 | 189 | `zoomStep` | zoomStep | zoomStep |  | テーマとズーム | The zoom factor of one wheel notch. Not saved in the document. |
 | 190 | `zoomMin` | zoomMin | zoomMin |  | テーマとズーム | The lower limit of the zoom. Not saved in the document. |
@@ -590,18 +508,17 @@
 | U-65 | `holidaySettingsWindow` | `Holiday Settings` | Holiday Settings Window | 休日設定ウィンドウ | JDG-3356 JDG-3365 JDG-3464 |
 | U-60 | `watermarkUnlockDialog` | `Watermark Unlock` | Watermark Unlock Dialog | 透かし解除ダイアログ | JDG-3356 |
 | U-61 | `differenceReviewDialog` | `Difference Review` | Difference Review Dialog | 差分確認ダイアログ | JDG-3356 JDG-3363 |
-| U-62 | `importReportDialog` | `Import Report` | Import Report Dialog | 読込報告ダイアログ | JDG-3356 JDG-3363 |
+| U-62 | `importReportDialog` | `Import Report` | Import Report Dialog | インポート報告ダイアログ | JDG-3356 JDG-3363 JDG-4283 |
 | U-55 | `confirmationMessage` | `Confirmation` | Confirmation Message | 確認メッセージ | JDG-3363 JDG-3364 |
 | U-1 | `taskGroupLane` | `Task Groups` | Task Group Lane | タスクグループレーン | JDG-3361 JDG-3374 JDG-3733 |
-| U-37 | `watermarkUnlockPassword` | `WatermarkUnlockPassword` | Watermark Unlock Password | 透かし解除パスワード | — |
+| U-37 | `watermarkUnlockPassword` | `WatermarkUnlockPassword` | Watermark Unlock Password | 透かし解除パスワード | JDG-4280 |
 
-## 前の名を別の語が名に使う例（3 件）
+## 前の名を別の語が名に使う例（2 件）
 
 基準書の付録 A.2 は、前の名を別の語に使い回さないとする。下の名は持ち主が凍結した契約で決めたので、持ち主が扱いを決める。
 
 | キー | 前の名 | 今その名を持つ語 | 改名の拠り所 |
 | --- | --- | --- | --- |
-| `cursors` | `Cursors` | `cursorsGroup` | JDG-3375 JDG-3901 |
 | `singleHtmlFormat` | `Single HTML` | `singleHtml` | JDG-3353 |
 | `commandRefusal` | `Refusal` | `refusalType` | JDG-3781 |
 

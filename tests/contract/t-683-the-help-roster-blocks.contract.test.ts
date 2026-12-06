@@ -12,7 +12,7 @@ const ON_A_COLUMN = new Set(ITEMS.map((one) => one.row))
 
 // Why: the headings are Japanese; written as escapes to keep this file ASCII.
 const ENTRANCE = '\u5165\u53e3'
-const ARMING = '\u69cb\u3048'
+const ARMING = '\u69cb\u3048\u3066\u3044\u308b\u56f3\u5f62'
 const T109 = specTable('T-109')
 const T036 = specTable('T-036')
 const T023 = specTable('T-023')

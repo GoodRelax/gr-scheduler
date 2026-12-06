@@ -68,7 +68,7 @@ const EP_9_NO_SECOND_NUMBER =
   '`GRS` は、罫の太さの値を 1 か所だけに置くこと'
 
 const EP_9_SCREEN_AND_EXPORT_SAME_PLACE =
-  '`GRS` は、画面と書き出しでも同じ 1 か所を読むこと'
+  '`GRS` は、画面とエクスポートでも同じ 1 か所を読むこと'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-016 (MUST NOT) -- reaching the ceiling is not shown by a dead entrance', FR_016_CEILING_HIT_NOT_A_DEAD_ENTRANCE],
@@ -197,7 +197,7 @@ function rectWidthsOf(svg: string): number[] {
 }
 
 // Spec: EP-9
-describe('T-076 EP-9 (MUST) -- 「画面と書き出しも同じ 1 か所を読むこと」', () => {
+describe('T-076 EP-9 (MUST) -- 「画面とエクスポートも同じ 1 か所を読むこと」', () => {
   it('the export draws the divider line at the width the screen frame carries, not a re-derived one', () => {
     const frame = frameOf()
     const scene: ExportScene = {

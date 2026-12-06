@@ -197,7 +197,7 @@ describe('T-394 -- the abbreviations of the kinds', () => {
 describe('T-394 -- no separate way to choose the kind', () => {
   // Spec: IMPS-342
   it('one palette entry arms the dependency line, the command that makes one takes the two sides and no kind, and no command changes a kind', () => {
-    const arming = specTable('T-109').rows.filter((one) => (one.by['構え'] ?? '').includes('AR-4'))
+    const arming = specTable('T-109').rows.filter((one) => (one.by['構えている図形'] ?? '').includes('AR-4'))
     expect(arming).toHaveLength(1)
     const schema = JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-commands.schema.json'), 'utf8')) as Record<string, any>
     const defs = schema['$defs'] as Record<string, any>

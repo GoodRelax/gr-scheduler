@@ -72,7 +72,7 @@ const ACTUAL_END_ALLOWANCE = allowanceOf('S-257')
 
 // Why: SK-1 leaves no keyboard route to placing a figure, so arming is reached by a palette entry only.
 const ARMING_ENTRY: IconId = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-2'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-2'))
   if (found === undefined) throw new Error('table T-109 has no entry whose 構え is AR-2')
   return found.id
 })()

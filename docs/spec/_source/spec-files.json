@@ -25,7 +25,7 @@
     {"file": "spec-ch4-11.md", "uid": "DOC-SPEC-CH4-11", "title": "gr-scheduler 仕様書 — 要求（Chapter 4 の 11）", "startsAt": "#### ショートカットキーで操作する"},
     {"file": "spec-ch4-12.md", "uid": "DOC-SPEC-CH4-12", "title": "gr-scheduler 仕様書 — 要求（Chapter 4 の 12）", "startsAt": "#### 倍率の入口を押し続けて刻み続ける"},
     {"file": "spec-ch4-13.md", "uid": "DOC-SPEC-CH4-13", "title": "gr-scheduler 仕様書 — 要求（Chapter 4 の 13）", "startsAt": "#### 表示する要素を切り替える"},
-    {"file": "spec-ch4-14.md", "uid": "DOC-SPEC-CH4-14", "title": "gr-scheduler 仕様書 — 要求（Chapter 4 の 14）", "startsAt": "#### 画面の全体を、同じ比で縮めて書き出す"},
+    {"file": "spec-ch4-14.md", "uid": "DOC-SPEC-CH4-14", "title": "gr-scheduler 仕様書 — 要求（Chapter 4 の 14）", "startsAt": "#### 画面の全体を、同じ比で縮めてエクスポートする"},
     {"file": "spec-ch4-15.md", "uid": "DOC-SPEC-CH4-15", "title": "gr-scheduler 仕様書 — 要求（Chapter 4 の 15）", "startsAt": "#### 文書の形式の版を判別する"},
     {"file": "spec-ch4-16.md", "uid": "DOC-SPEC-CH4-16", "title": "gr-scheduler 仕様書 — 要求（Chapter 4 の 16）", "startsAt": "#### マニュアルを読まずに使えるようにする手立てを持つ"},
     {"file": "spec-ch4-17.md", "uid": "DOC-SPEC-CH4-17", "title": "gr-scheduler 仕様書 — 要求（Chapter 4 の 17）", "startsAt": "#### 速い操作を、遅い操作へ手を伸ばしたときに教える"}

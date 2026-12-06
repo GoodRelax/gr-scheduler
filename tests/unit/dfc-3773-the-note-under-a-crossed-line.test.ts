@@ -24,7 +24,7 @@ const SETTINGS = SETTINGS_DEFAULTS as unknown as DocumentSettings
 
 // Spec: MG-3
 const NOTE_WORDS: Readonly<Record<DisplayLanguage, string>> = {
-  ja: '前回「Foundation pour」から取り込んだタスクです',
+  ja: '前回「Foundation pour」からインポートしたタスクです',
   en: 'Imported from "Foundation pour" last time',
 }
 

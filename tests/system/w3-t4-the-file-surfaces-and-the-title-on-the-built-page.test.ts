@@ -16,7 +16,7 @@ const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'sing
 
 const MK_13_ONE_PRESS =
   '（`FR-035`）を開くこと。`GRS` は、`Project Title` の 1 回の押下でその場で編集する欄を開かないこと。'
-const FR_096_ONE_COLUMN = '`GRS` は、書き出しの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。'
+const FR_096_ONE_COLUMN = '`GRS` は、エクスポートの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。'
 const FR_096_NOT_SIDEWAYS =
   '`GRS` は、選択面の形式を横に並べないこと。'
 const FR_096_HEADING =

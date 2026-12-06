@@ -27,7 +27,7 @@ const REQUIREMENTS = unbroken(readRepoFile(
 // Why: the quote ends at its (MUST) marker, the window check 39 looks for, and stops at the paragraph
 // break, since a string cannot hold the manuscript's line break without changing its bytes.
 const T_019_CARRY_NOTE =
-  '取り込んだ `ActualDuration` の原値があり、人が `Task` の実績を編集していない間、`GRS` は、作った値によらず、原値をそのまま書き戻すこと（Carry —— 表 T-005 の `G-13`）。'
+  'インポートした `ActualDuration` の原値があり、人が `Task` の実績を編集していない間、`GRS` は、作った値によらず、原値をそのまま書き戻すこと（Carry —— 表 T-005 の `G-13`）。'
 
 const T_019_ONLY_WHEN_EDITED = '人が `Task` の実績を編集したとき、`GRS` は、`ActualDuration` を作った値へ置き換えること。'
 
@@ -212,7 +212,7 @@ describe('表 T-019 の注 -- the manuscript this file is driven by', () => {
     const row = T_059.rows.find((one) => one.id === 'DV-11')
     expect(row, 'table T-059 no longer holds DV-11').not.toBeUndefined()
     expect(row?.cells.join(' ')).toContain('Task/ActualDuration')
-    expect(row?.cells.join(' ')).toContain('取り込んだ原値をそのまま返す')
+    expect(row?.cells.join(' ')).toContain('インポートした原値をそのまま返す')
   })
 
   it('表 T-108 still names the three commands that edit the actuals', () => {
