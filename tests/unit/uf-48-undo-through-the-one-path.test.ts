@@ -163,7 +163,7 @@ function frozenHost(): Host {
   return host()
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const key = (which: string, modifiers: Partial<InputModifiers> = {}): KeyInput => ({
   kind: 'key',
@@ -187,9 +187,9 @@ const pointer = (
 })
 
 // Spec: SK-20, SK-6, SK-7, UN-13
-const THE_ONE_EDIT: HumanInput = key('D', { ctrl: true, shift: true })
-const UNDO: HumanInput = key('Z', { ctrl: true })
-const REDO: HumanInput = key('Y', { ctrl: true })
+const THE_ONE_EDIT: HumanInput = key('D', { isCtrlPressed: true, isShiftPressed: true })
+const UNDO: HumanInput = key('Z', { isCtrlPressed: true })
+const REDO: HumanInput = key('Y', { isCtrlPressed: true })
 
 // Spec: FR-046, UN-8
 // Why: showing the status line slides the view to center it, and undo leaves the view where it is;

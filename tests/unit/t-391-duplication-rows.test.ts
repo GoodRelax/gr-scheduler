@@ -14,8 +14,8 @@ afterEach(() => {
 })
 
 // Spec: SK-4, SK-5
-const COPY = keyOf('C', { ctrl: true })
-const PASTE = keyOf('V', { ctrl: true })
+const COPY = keyOf('C', { isCtrlPressed: true })
+const PASTE = keyOf('V', { isCtrlPressed: true })
 // Spec: S-89, ST-7
 const STACK_SAFETY_CAP = numberIn(specTable('T-205').rows.find((one) => one.id === 'S-89')?.cells[1] ?? '')
 
@@ -41,7 +41,7 @@ const planCenter = (built: ShellBench, uid: number): Pt => {
 // Spec: SL-2, SL-4
 const pick = (built: ShellBench, uid: number, shift = false): void => {
   const at = planCenter(built, uid)
-  built.click(at.x, at.y, { shift })
+  built.click(at.x, at.y, { isShiftPressed: shift })
 }
 
 const link = (predecessorUid: number): Link => ({ predecessorUid, type: 1 })
@@ -81,7 +81,7 @@ describe('T-391 -- the paste that reaches the stack safety valve', () => {
     const built = shell(taskGroupDocument([{ id: 'g1', parentId: null }], {}, { highestIssuedUid: 1000, tasks: stacked }))
     benches.push(built)
     // Why: only the lowest tiers fit on the screen; select-all takes what is drawn, which is all a copy needs.
-    built.send(keyOf('A', { ctrl: true }))
+    built.send(keyOf('A', { isCtrlPressed: true }))
     built.send(COPY)
     built.send(PASTE)
     expect(STACK_SAFETY_CAP, 'premise: S-89 reads').toBeGreaterThan(1)

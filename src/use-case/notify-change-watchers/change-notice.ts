@@ -13,7 +13,7 @@ export interface WatcherMark {
 
 export interface ConfirmedChange {
   readonly document: Document
-  readonly hasUpdatedSchedule: boolean
+  readonly isScheduleDataUpdated: boolean
 }
 
 // Why: the stamp, never the document: the receiver reads again what it needs (AG-6).
@@ -45,7 +45,7 @@ export function changeNoticeFor(
   if (stamp === undefined) return null
 
   const isScheduleUnseen =
-    confirmed.hasUpdatedSchedule || stamp.scheduleDataUpdatedAt !== seen.seenScheduleDataUpdatedAt
+    confirmed.isScheduleDataUpdated || stamp.scheduleDataUpdatedAt !== seen.seenScheduleDataUpdatedAt
   if (!isScheduleUnseen || isEditedBy(stamp.lastEditedBy, watcher)) return null
 
   const mark: WatcherMark =

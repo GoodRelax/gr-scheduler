@@ -275,11 +275,11 @@ function stage(): Stage {
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
-const CTRL: Partial<InputModifiers> = { ctrl: true }
-const SHIFT: Partial<InputModifiers> = { shift: true }
-const CTRL_SHIFT: Partial<InputModifiers> = { ctrl: true, shift: true }
-const ALT: Partial<InputModifiers> = { alt: true }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
+const CTRL: Partial<InputModifiers> = { isCtrlPressed: true }
+const SHIFT: Partial<InputModifiers> = { isShiftPressed: true }
+const CTRL_SHIFT: Partial<InputModifiers> = { isCtrlPressed: true, isShiftPressed: true }
+const ALT: Partial<InputModifiers> = { isAltPressed: true }
 
 const pointer = (
   phase: PointerPhase,

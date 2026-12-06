@@ -203,7 +203,7 @@ describe('DFC-2410 -- MK-5: a sideways wheel on a document with no view position
   it(`${OP_10_CHOSEN} -- the picture is the same after one notch`, () => {
     const built = viewless()
     const before = pictureOf(built)
-    wheel(built, { ctrl: true, shift: true }, SCROLL_SIDEWAYS)
+    wheel(built, { isCtrlPressed: true, isShiftPressed: true }, SCROLL_SIDEWAYS)
     const after = pictureOf(built)
     expect(after.drawn).toEqual(before.drawn)
     expect(after.band).toBeCloseTo(before.band, 9)
@@ -214,7 +214,7 @@ describe('DFC-2410 -- MK-5: a sideways wheel on a document with no view position
   it('MK-5 points at a place even though the view position was null: the group is a drawn one', () => {
     const built = viewless()
     const ids = pictureOf(built).drawn
-    wheel(built, { ctrl: true, shift: true }, SCROLL_SIDEWAYS)
+    wheel(built, { isCtrlPressed: true, isShiftPressed: true }, SCROLL_SIDEWAYS)
     const place = placeOf(built)
     expect(place['topEdgeTaskGroupId'], 'S-78 points at a task group').not.toBeUndefined()
     expect(ids, 'the task group is one that was drawn').toContain(String(place['topEdgeTaskGroupId']))
@@ -224,7 +224,7 @@ describe('DFC-2410 -- MK-5: a sideways wheel on a document with no view position
   it('MK-5 moves no task group: the top one is the first drawn, with no offset', () => {
     const built = viewless()
     const first = pictureOf(built).drawn[0]
-    wheel(built, { ctrl: true, shift: true }, SCROLL_SIDEWAYS)
+    wheel(built, { isCtrlPressed: true, isShiftPressed: true }, SCROLL_SIDEWAYS)
     expect(placeOf(built)['topEdgeTaskGroupId']).toBe(first)
     expect(Number(placeOf(built)['topEdgeTaskGroupOffsetPercent'])).toBe(0)
   })
@@ -232,7 +232,7 @@ describe('DFC-2410 -- MK-5: a sideways wheel on a document with no view position
   it('the picture is the same after several more notches', () => {
     const built = viewless()
     const before = pictureOf(built)
-    for (let turn = 0; turn < 3; turn += 1) wheel(built, { ctrl: true, shift: true }, SCROLL_SIDEWAYS)
+    for (let turn = 0; turn < 3; turn += 1) wheel(built, { isCtrlPressed: true, isShiftPressed: true }, SCROLL_SIDEWAYS)
     const after = pictureOf(built)
     expect(after.drawn).toEqual(before.drawn)
     expect(after.barWidth).toBeCloseTo(before.barWidth, 9)
@@ -249,7 +249,7 @@ describe('DFC-2410 -- the real progress table, which stores no view position', (
 
   it.each([
     ['MK-1', {}, SCROLL_DOWN],
-    ['MK-5', { ctrl: true, shift: true }, SCROLL_SIDEWAYS],
+    ['MK-5', { isCtrlPressed: true, isShiftPressed: true }, SCROLL_SIDEWAYS],
   ] as const)(`${OP_10_CHOSEN} -- %s leaves the drawn task groups and the drawn zoom as they were`, (_row, modifiers, scrollPx) => {
     const built = keep(shell(real()))
     const before = pictureOf(built)
@@ -319,14 +319,14 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
 
     it.each([
       ['MK-1', {}, { x: 0, y: 200 }],
-      ['MK-5', { ctrl: true, shift: true }, { x: 150, y: 0 }],
+      ['MK-5', { isCtrlPressed: true, isShiftPressed: true }, { x: 150, y: 0 }],
     ] as const)('%s: off the stored zoom, setZoom comes first and setScrollPosition last', (_row, modifiers, scrollPx) => {
       expect(kindsOf(wheelOn(contextOf(false), modifiers, scrollPx))).toEqual([SET_ZOOM, SET_SCROLL_POSITION])
     })
 
     it.each([
       ['MK-1', {}, { x: 0, y: 200 }],
-      ['MK-5', { ctrl: true, shift: true }, { x: 150, y: 0 }],
+      ['MK-5', { isCtrlPressed: true, isShiftPressed: true }, { x: 150, y: 0 }],
     ] as const)('%s: at the stored zoom, only setScrollPosition', (_row, modifiers, scrollPx) => {
       expect(kindsOf(wheelOn(contextOf(true), modifiers, scrollPx))).toEqual([SET_SCROLL_POSITION])
     })

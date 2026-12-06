@@ -49,7 +49,7 @@ function delayDiagnosticsOf(document: Document, fixLogAtRun: ReadonlySet<FixLogR
   const report = delayDiagnosisOf(document)
   const symbolByUid = new Map(diagnosedMarkerRowsOf(report, document.scheduleData))
   const reportTaskUids = new Set(delayDiagnosticsReportRows(report, document.scheduleData).map((row) => row.taskUid))
-  return { of: document, report, drawing: { shown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
+  return { of: document, report, drawing: { isShown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
 }
 
 // Spec: IMPS-560

@@ -44,8 +44,8 @@ describe('FR-033 / T-233 -- the clauses this file is driven by still stand', () 
   })
 })
 
-const COPY = keyOf('C', { ctrl: true })
-const PASTE = keyOf('V', { ctrl: true })
+const COPY = keyOf('C', { isCtrlPressed: true })
+const PASTE = keyOf('V', { isCtrlPressed: true })
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')
 const EDIT_PERMISSION_NAME = 'fixture edit permission'
 
@@ -84,7 +84,7 @@ interface Stage {
   taskGroupOfTask(uid: number): string | undefined
 }
 
-function stageOf(document: Record<string, any>, modifier: 'ctrl' | 'shift' | 'meta'): Stage {
+function stageOf(document: Record<string, any>, modifier: 'isCtrlPressed' | 'isShiftPressed' | 'isMetaPressed'): Stage {
   const bench = shell(document)
   benches.push(bench)
   const middleOf = (uid: number): { x: number; y: number } => {
@@ -101,7 +101,7 @@ function stageOf(document: Record<string, any>, modifier: 'ctrl' | 'shift' | 'me
     copyTasks: (uids) => {
       uids.forEach((uid, index) => {
         const at = middleOf(uid)
-        bench.click(at.x, at.y, index === 0 ? {} : { shift: true })
+        bench.click(at.x, at.y, index === 0 ? {} : { isShiftPressed: true })
       })
       bench.send(COPY)
     },
@@ -121,7 +121,7 @@ const copyTasks = (stage: Stage, uids: readonly number[]): void => stage.copyTas
 // Why: no row names the modifier that adds a task group to the picked task groups (as in the cr-541 Q15
 // case), so each is tried on a fresh shell; the premise fails only when none picks two.
 function copiedThenTwoTaskGroupsPicked(document: () => Record<string, any>, uids: readonly number[]): Stage {
-  for (const modifier of ['ctrl', 'shift', 'meta'] as const) {
+  for (const modifier of ['isCtrlPressed', 'isShiftPressed', 'isMetaPressed'] as const) {
     const stage = stageOf(document(), modifier)
     copyTasks(stage, uids)
     stage.pickTaskGroup('task-group-2', false)
@@ -171,7 +171,7 @@ const newTasks = (stage: Stage, act: () => void): any[] => {
 // also caught one chosen task group or none would turn them red.
 describe('controls -- one task group or no task group chosen, the Task paste goes through', () => {
   it(`${SAME_TASK_GROUP} -- one copied Task, ONE task group chosen: one copy, on its source task group`, () => {
-    const stage = stageOf(threeTaskGroups(false), 'ctrl')
+    const stage = stageOf(threeTaskGroups(false), 'isCtrlPressed')
     copyTasks(stage, [1])
     stage.pickTaskGroup('task-group-2', false)
     expect(stage.pickedTaskGroups(), 'premise: one task group is chosen').toEqual(['task-group-2'])
@@ -181,7 +181,7 @@ describe('controls -- one task group or no task group chosen, the Task paste goe
   })
 
   it(`${MANY_TASKS_ALL_COPIED} -- two copied Tasks, ONE task group chosen: two copies`, () => {
-    const stage = stageOf(threeTaskGroups(false), 'ctrl')
+    const stage = stageOf(threeTaskGroups(false), 'isCtrlPressed')
     copyTasks(stage, [1, 2])
     stage.pickTaskGroup('task-group-3', false)
     expect(stage.pickedTaskGroups(), 'premise: one task group is chosen').toEqual(['task-group-3'])
@@ -190,7 +190,7 @@ describe('controls -- one task group or no task group chosen, the Task paste goe
   })
 
   it(`${PARENT_FROM_THE_TASK_GROUP} / ${NO_SAME_UID} -- one copied Task, NO task group chosen`, () => {
-    const stage = stageOf(threeTaskGroups(false), 'ctrl')
+    const stage = stageOf(threeTaskGroups(false), 'isCtrlPressed')
     copyTasks(stage, [1])
     expect(stage.pickedTaskGroups(), 'premise: no task group is chosen').toEqual([])
     const made = newTasks(stage, () => stage.bench.send(PASTE))
@@ -206,7 +206,7 @@ describe('controls -- one task group or no task group chosen, the Task paste goe
 describe('FR-033 editPermission exception -- one task group chosen, the copy lands on it', () => {
   // Temporary: spec says a copy from an editPermission task group lands on the chosen task group (FR-033); here it lands on its source task group (DFC-730). Until: DFC-730 is fixed.
   it.fails(`${EDIT_PERMISSION_LANDS_ON_CHOSEN_TASK_GROUP} -- one Task from an editPermission task group, ONE task group chosen`, () => {
-    const stage = stageOf(threeTaskGroups(true), 'ctrl')
+    const stage = stageOf(threeTaskGroups(true), 'isCtrlPressed')
     copyTasks(stage, [1])
     stage.pickTaskGroup('task-group-2', false)
     expect(stage.pickedTaskGroups(), 'premise: one task group is chosen').toEqual(['task-group-2'])

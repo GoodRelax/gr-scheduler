@@ -177,7 +177,7 @@ describe(`GR-14 / S-292: ${NEAREST} -- anchorSnapAt`, () => {
       strokeWidthPx: 1,
       fillColor: { type: 'theme' },
       fillOpacity: 1,
-      hasSideHandles: { leftRight: true, topBottom: true },
+      sideHandles: { hasLeftRightPair: true, hasTopBottomPair: true },
     }
     const empty = { tasks: [], highlightBoxes: [narrow] }
     expect(anchorSnapAt(empty, 102, 100, grabSizesOf())?.target.snapPoint).toBe('topLeftCorner')
@@ -193,7 +193,7 @@ describe(`GR-14 / S-292: ${NEAREST} -- anchorSnapAt`, () => {
       strokeWidthPx: 1,
       fillColor: { type: 'theme' },
       fillOpacity: 1,
-      hasSideHandles: { leftRight: true, topBottom: true },
+      sideHandles: { hasLeftRightPair: true, hasTopBottomPair: true },
     }
     const both = { tasks: geometry.tasks, highlightBoxes: [over] }
     const snap = anchorSnapAt(both, topLeft.at.x, topLeft.at.y, grabSizesOf())

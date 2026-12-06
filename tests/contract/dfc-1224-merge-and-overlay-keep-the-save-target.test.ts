@@ -61,7 +61,7 @@ const keyOf = (id: string): KeyInput => {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
@@ -200,7 +200,7 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase): PointerInput => ({
   kind: 'pointer', phase, button: 'left', x: 500, y: 300, modifiers: { ...NO_MODIFIERS }, clickCount: 1,

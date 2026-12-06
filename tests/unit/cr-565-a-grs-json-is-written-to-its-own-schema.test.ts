@@ -265,7 +265,7 @@ const keyOf = (id: string): KeyInput => {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
@@ -275,7 +275,7 @@ const partNameOf = (id: string): string => {
   return name
 }
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: PointerPhase): PointerInput => ({
   kind: 'pointer',
   phase,

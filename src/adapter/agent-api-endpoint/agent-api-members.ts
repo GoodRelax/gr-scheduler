@@ -549,10 +549,10 @@ function pageBoundsOf(offset: unknown, limit: unknown): { readonly start: number
 }
 
 /** @purity pure */
-function searchPageOf(document: Document, word: string, followScreen: unknown, offset: unknown, limit: unknown): SearchWindowPage {
+function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown): SearchWindowPage {
   const found = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '')
   const held = document.documentSettings?.tableWindows?.searchWindow
-  const isAsShown = followScreen !== false && held !== undefined
+  const isAsShown = followsScreenFiltersAndSort !== false && held !== undefined
   const rows = isAsShown ? filteredSearchRows(found, held) : found
   const { start, end } = pageBoundsOf(offset, limit)
   return {
@@ -602,8 +602,8 @@ function tableRowsListedOf(document: Document, table: AgentTable, word: string, 
 }
 
 /** @purity semi-pure-mutable */
-function tableRowsPageOf(document: Document, table: AgentTable, look: { readonly word: unknown; readonly followScreen: unknown; readonly log: DelayFixLogSource | undefined }, offset: unknown, limit: unknown): TableRowsOutcome {
-  const rows = tableRowsListedOf(document, table, typeof look.word === 'string' ? look.word : '', look.followScreen !== false, look.log)
+function tableRowsPageOf(document: Document, table: AgentTable, look: { readonly word: unknown; readonly followsScreenFiltersAndSort: unknown; readonly log: DelayFixLogSource | undefined }, offset: unknown, limit: unknown): TableRowsOutcome {
+  const rows = tableRowsListedOf(document, table, typeof look.word === 'string' ? look.word : '', look.followsScreenFiltersAndSort !== false, look.log)
   const { start, end } = pageBoundsOf(offset, limit)
   return {
     isAccepted: true,
@@ -956,7 +956,7 @@ function writeThroughTheOnePath(
   return {
     isAccepted: true,
     stamp: stampHandedOut(stampOf(outcome.document), snapshot),
-    isScheduleDataUpdated: outcome.hasUpdatedSchedule,
+    isScheduleDataUpdated: outcome.isScheduleDataUpdated,
     createdUids: createdUidsOf(snapshot.document, outcome.document),
   }
 }
@@ -977,10 +977,10 @@ export function messageOf(thrown: unknown): string {
 /** @purity pure */
 function writeMomentOf(snapshot: AgentSnapshot): WriteMoment {
   return {
-    gestureInFlight: snapshot.isGestureInFlight,
-    editingInPlace: snapshot.isEditingInPlace,
-    questionAsked: snapshot.isQuestionAsked,
-    deliveringNotices: snapshot.isDeliveringNotices,
+    isGestureInFlight: snapshot.isGestureInFlight,
+    isEditingInPlace: snapshot.isEditingInPlace,
+    isQuestionAsked: snapshot.isQuestionAsked,
+    isDeliveringNotices: snapshot.isDeliveringNotices,
   }
 }
 
@@ -1012,7 +1012,7 @@ function historyStepThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, row
   if (!outcome.ok) {
     return { isAccepted: false, refusal: agentRefusal(member, reasonOfStepRefusal(outcome.refusal), snapshot, stepRefusalWhat(outcome.refusal), []) }
   }
-  return { isAccepted: true, stamp: stampHandedOut(stampOf(outcome.document), snapshot), isScheduleDataUpdated: outcome.hasUpdatedSchedule, createdUids: [] }
+  return { isAccepted: true, stamp: stampHandedOut(stampOf(outcome.document), snapshot), isScheduleDataUpdated: outcome.isScheduleDataUpdated, createdUids: [] }
 }
 
 // Spec: IMPS-833
@@ -1274,7 +1274,7 @@ function fixLogTsvOf(document: Document, log: DelayFixLogSource | undefined): Ex
 }
 
 /** @purity semi-pure-mutable */
-function tableRowsOf(wiring: AgentApiWiring, table: AgentTable, look: { readonly word: string; readonly followScreen: boolean }, offset: number, limit: number): TableRowsOutcome {
+function tableRowsOf(wiring: AgentApiWiring, table: AgentTable, look: { readonly word: string; readonly followsScreenFiltersAndSort: boolean }, offset: number, limit: number): TableRowsOutcome {
   const snapshot = wiring.source.readSnapshot()
   if (!isAgentTable(table)) {
     const refusal = agentRefusal('readTableRows', 'malformedRequest', snapshot, `no such table: ${String(table)}`, [])
@@ -1328,7 +1328,7 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
       frozenCopy(searchPageOf(source.readSnapshot().document, word, followsScreenFiltersAndSort, offset, limit)),
     /** @purity semi-pure-mutable */
     readTableRows: (table: AgentTable, word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome =>
-      tableRowsOf(wiring, table, { word, followScreen: followsScreenFiltersAndSort }, offset, limit),
+      tableRowsOf(wiring, table, { word, followsScreenFiltersAndSort }, offset, limit),
     /** @purity semi-pure-mutable */
     readDrawnTasks: (): DrawnTasks => frozenCopy(wiring.shownTasks?.readShownTasks() ?? NO_SHOWN_TASKS),
     // Spec: AM-19, FR-134, AG-4

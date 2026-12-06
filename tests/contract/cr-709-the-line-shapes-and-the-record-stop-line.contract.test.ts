@@ -233,7 +233,7 @@ describe(`CT-4 -- ${CT_4_LINE_COLOR}`, () => {
 
 
 const RECORD_ENTRANCE = 'IC-76'
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, at: { x: number; y: number }): PointerInput => ({
   kind: 'pointer',

@@ -197,7 +197,7 @@ afterEach(() => {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
 })
 
-const P_KEY: KeyInput = { kind: 'key', key: 'P', modifiers: { ctrl: false, shift: false, alt: false, meta: false } }
+const P_KEY: KeyInput = { kind: 'key', key: 'P', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } }
 
 const drawnAt = (displayScale: number): FakeElement => {
   const waiting: ((time: number) => void)[] = []

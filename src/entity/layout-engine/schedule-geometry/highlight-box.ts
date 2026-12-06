@@ -41,9 +41,9 @@ export function opacityOf(paint: Pick<Paint, 'opacityPercent'>): number {
 
 // Spec: HB-10, HB-11
 /** @purity pure */
-function sideHandlesOf(width: number, height: number): HighlightGeometry['hasSideHandles'] {
+function sideHandlesOf(width: number, height: number): HighlightGeometry['sideHandles'] {
   const shortest = NOT_STORED_HIGHLIGHT_HANDLE_SIZES['S-373']
-  return { leftRight: isAtLeastDrawnPx(height, shortest), topBottom: isAtLeastDrawnPx(width, shortest) }
+  return { hasLeftRightPair: isAtLeastDrawnPx(height, shortest), hasTopBottomPair: isAtLeastDrawnPx(width, shortest) }
 }
 
 interface DrawnTaskGroupsInTree {
@@ -122,7 +122,7 @@ export function highlightGeometry(schedule: ScheduleData, layout: ScheduleLayout
       strokeWidthPx: box.style.stroke === undefined ? null : drawnAnnotationNumber(box.style.stroke.widthPx, 'S-369'),
       fillColor: box.style.fill.color,
       fillOpacity: opacityOf(box.style.fill),
-      hasSideHandles: sideHandlesOf(width, height),
+      sideHandles: sideHandlesOf(width, height),
     })
   }
   return out

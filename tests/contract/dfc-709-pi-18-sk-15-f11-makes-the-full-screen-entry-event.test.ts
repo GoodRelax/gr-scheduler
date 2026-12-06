@@ -39,7 +39,7 @@ const SK_15_KEY = bare(rowOf('T-036', 'SK-15').by['割当'] ?? '')
 const SK_15_ENTRANCE = bare(rowOf('T-036', 'SK-15').by['入口'] ?? '')
 const FULL_SCREEN_ENTRANCE = 'IC-11'
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const keyOf = (key: string, modifiers: Partial<InputModifiers> = {}): KeyInput => ({
   kind: 'key',
   key,
@@ -101,7 +101,7 @@ describe('DFC-709 -- PI-18 screenEventFromInput on the full-screen entrance', ()
   })
 
   it('SK-15 assigns F11 alone: F11 with Ctrl makes no full-screen event (MK-10 stops only what the tool assigned)', () => {
-    expect(screenEventFromInput(keyOf(SK_15_KEY, { ctrl: true }), context)).toBeNull()
+    expect(screenEventFromInput(keyOf(SK_15_KEY, { isCtrlPressed: true }), context)).toBeNull()
   })
 
   it('SK-15: another function key makes no full-screen event', () => {
@@ -120,6 +120,6 @@ describe('DFC-709 -- FR-071 / MK-10 the F11 key itself', () => {
   })
 
   it('MK-10 (MUST NOT): F11 with Ctrl is not assigned, so the browser keeps it', () => {
-    expect(commandFromInput(keyOf(SK_15_KEY, { ctrl: true }), context).isBrowserDefaultStopped).toBe(false)
+    expect(commandFromInput(keyOf(SK_15_KEY, { isCtrlPressed: true }), context).isBrowserDefaultStopped).toBe(false)
   })
 })

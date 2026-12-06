@@ -71,11 +71,11 @@ function keyOf(id: string): KeyInput {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') } satisfies InputModifiers,
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') } satisfies InputModifiers,
   }
 }
 const SK_10 = keyOf('SK-10')
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const realRaf = (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame
 afterEach(() => {

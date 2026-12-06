@@ -110,10 +110,10 @@ const stage = (settings: Record<string, unknown>): Stage => {
   }
 }
 
-const MODS = (part: Partial<InputModifiers>): InputModifiers => ({ ctrl: false, shift: false, alt: false, meta: false, ...part })
+const MODS = (part: Partial<InputModifiers>): InputModifiers => ({ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false, ...part })
 const key = (sign: string, part: Partial<InputModifiers>): KeyInput => ({ kind: 'key', key: sign, modifiers: MODS(part) })
 
-const CTRL_SHIFT = { ctrl: true, shift: true }
+const CTRL_SHIFT = { isCtrlPressed: true, isShiftPressed: true }
 const LOWEST = DISPLAY_SCALE_STEPS[0]!
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 const stepAfter = (scale: number, by: number): number => DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.indexOf(scale) + by]!
@@ -188,7 +188,7 @@ describe('MK-10 (MUST NOT) -- Ctrl + [+] / [-] / [0] without Shift are the brows
   it.each(['+', '-', '0'])('leaves the document alone and the browser default running for Ctrl + %s', (sign) => {
     const start = AWAY_VIEW
     const built = stage(start)
-    expect(built.press(key(sign, { ctrl: true })), `${MK_10_KEEPS_UNASSIGNED} -- ${T_036_PLAIN_CTRL_IS_THE_BROWSERS}`).toBe(
+    expect(built.press(key(sign, { isCtrlPressed: true })), `${MK_10_KEEPS_UNASSIGNED} -- ${T_036_PLAIN_CTRL_IS_THE_BROWSERS}`).toBe(
       false,
     )
     const after = built.settings()

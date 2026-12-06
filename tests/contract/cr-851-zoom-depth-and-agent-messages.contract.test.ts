@@ -128,7 +128,7 @@ describe('MK-2: Ctrl+wheel zooms both axes; its vertical half is the same step a
       kind: 'wheel',
       x: area.x + area.width / 2,
       y: area.y + area.height / 2,
-      modifiers: { ctrl: true, shift: false, alt: false, meta: false },
+      modifiers: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
       notches: -1,
       scrollPx: { x: 0, y: -100 },
     } as never)

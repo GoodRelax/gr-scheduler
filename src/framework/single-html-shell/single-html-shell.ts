@@ -510,7 +510,7 @@ function pageWritersOf(readLoop: () => FrameLoop | null, readThemeDocument: () =
     return {
       preference: loop === null ? startupTheme : loop.themePreference(),
       hue: themeHueDegreesOf(held ?? {}),
-      monochrome: held?.isThemeMonochrome === true,
+      isMonochrome: held?.isThemeMonochrome === true,
     }
   }
 

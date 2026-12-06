@@ -268,7 +268,7 @@ const documentOf = (taskGroups: readonly TaskGroup[]): Document =>
 const EMPTY_OF_TASK_GROUPS = documentOf([])
 const ONE_TASK_GROUP = documentOf([groupOf('g1', 'automatic')])
 
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const TASK_GROUP_WORD = (() => {
   const found = displayWords.defaultNames.find((one) => one.use === 'taskGroup')

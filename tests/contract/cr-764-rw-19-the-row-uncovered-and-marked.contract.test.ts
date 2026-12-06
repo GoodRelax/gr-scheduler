@@ -366,7 +366,7 @@ describe(`RW-19 -- ${RW_19_STEPS_IN_ORDER}`, () => {
 })
 
 describe('PI-18 diagnosisRowAskedOf -- the published note: only a released press on a diagnosis marker answers', () => {
-  const PRESS_AT = { kind: 'pointer', phase: 'down', button: 'left', x: 200, y: 120, modifiers: { ctrl: false, shift: false, alt: false, meta: false }, clickCount: 1 }
+  const PRESS_AT = { kind: 'pointer', phase: 'down', button: 'left', x: 200, y: 120, modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }, clickCount: 1 }
   const release = (dx = 0): HumanInput => ({ ...PRESS_AT, phase: 'up', x: PRESS_AT.x + dx }) as unknown as HumanInput
   const OPEN_REPORT = { shown: 'normal', isInFront: true, markedRowTaskUid: null }
   const contextOf = (taskUid: number, marked: readonly number[], grab = 'GA-18', report: unknown = undefined): InputContext =>

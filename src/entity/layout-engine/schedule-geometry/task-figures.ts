@@ -542,7 +542,7 @@ export function baselineBarOf(placed: TaskPlacement, x0: number, x1: number, top
 /** @purity pure */
 function diagnosedSymbolOf(inputs: GeometryInputs, taskUid: number): 'DG-1' | 'DG-2' | 'DG-3' | undefined {
   const diagnostics = inputs.delayDiagnostics
-  if (diagnostics === undefined || !diagnostics.shown) return undefined
+  if (diagnostics === undefined || !diagnostics.isShown) return undefined
   return diagnostics.symbolByUid.get(taskUid)
 }
 
@@ -818,7 +818,7 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
       placed.shapeKind === 'milestone'
         ? barOf(inputs, placed, placed.x, placed.x + placed.width, planTop, placed.planHeight, true)
         : null,
-    hasPlanEndsOnOneDay: placed.hasPlanEndsOnOneDay,
+    isPlanOnOneDay: placed.isPlanOnOneDay,
     guides: guidesOf(inputs, task, placed, actualHeight, actual),
     marker,
     // Why: follows the state, not the symbol: a late suspended Task shows PM-4 and is still suspended.

@@ -219,7 +219,7 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
     const afterDelete = built.loop.document()
     expect((afterDelete.scheduleData.tasks ?? []).some((one) => one.uid === SECOND_BAR_UID), 'premise: the task was deleted').toBe(false)
     expect(leaderOf((afterDelete.scheduleData.commentBoxes ?? [])[0]!)['taskUid'] ?? null, 'the tip still names the deleted task').toBeNull()
-    built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
+    built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, isCtrlPressed: true } })
     expect(built.loop.document().scheduleData).toEqual(before.scheduleData)
   })
 
@@ -236,7 +236,7 @@ describe(`FR-019: ${DELETE_REWRITES}`, () => {
     const afterDelete = built.loop.document()
     expect(afterDelete.scheduleData.highlightBoxes ?? [], 'premise: the box was deleted').toHaveLength(0)
     expect(leaderOf((afterDelete.scheduleData.commentBoxes ?? [])[0]!)['highlightBoxId'] ?? null, 'the tip still names the deleted box').toBeNull()
-    built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
+    built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, isCtrlPressed: true } })
     expect(built.loop.document().scheduleData).toEqual(before.scheduleData)
   })
 })

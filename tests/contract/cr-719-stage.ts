@@ -156,7 +156,7 @@ export function templateDocument(): Document {
 }
 
 const SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 // Why: any happening spends a settled value; a pointer move decides nothing else.
 const SPENDING_HAPPENING: HumanInput = {

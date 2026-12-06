@@ -108,7 +108,7 @@ const dayCeilingOf = (stage: ExportStage): number => {
   return frame.regions.taskGroupArea.width / (notStored('S-229') * stored('S-1') * RATIO)
 }
 
-const CTRL_Z = { kind: 'key', key: 'z', modifiers: { ctrl: true, shift: false, alt: false, meta: false } } as unknown as HumanInput
+const CTRL_Z = { kind: 'key', key: 'z', modifiers: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } } as unknown as HumanInput
 
 describe('FR-158, FR-072 T-369 FO-13: the field of the switch', () => {
   it.each(['ja', 'en'] as const)('K-146 is one check box named by the dictionary -- %s', async (language) => {

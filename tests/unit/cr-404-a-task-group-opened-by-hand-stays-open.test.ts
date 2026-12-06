@@ -268,7 +268,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: 'down' | 'up') => ({
   kind: 'pointer',
   phase,
@@ -357,7 +357,7 @@ function stage(document: Record<string, any>): Stage {
       send(pointer('up'))
     },
     key: (k, mods = {}) => send(key(k, mods)),
-    undo: () => send(key('Z', { ctrl: true })),
+    undo: () => send(key('Z', { isCtrlPressed: true })),
     drawn: () => (loop.current()?.layout.taskGroups ?? []).map((one: any) => one.taskGroupId),
     notices: () => last().notices.map((one: any) => one.text),
     title: (taskGroupId) => {
@@ -500,7 +500,7 @@ describe("the user's failure (JDG-145) -- the startup template, zoomed down, [v]
 
   it('[v] draws the children, answers no RS-30, saves shown through JSON, keeps them while zooming down, and [^^] gives the depth rule back', () => {
     const built = stage(templateDocument())
-    for (let step = 0; step < 60 && (built.depth() ?? 5) >= 4; step++) built.key('-', { alt: true })
+    for (let step = 0; step < 60 && (built.depth() ?? 5) >= 4; step++) built.key('-', { isAltPressed: true })
     const kids = childrenOf(target.id).map((one: any) => one.id)
     const grandKids = kids.flatMap((id: string) => childrenOf(id).map((one: any) => one.id))
     expect(built.depth(), 'premise: the depth-3 task group itself is drawn, its depth-4 children are not').toBe(3)
@@ -520,7 +520,7 @@ describe("the user's failure (JDG-145) -- the startup template, zoomed down, [v]
     expect(decoded.ok, 'the saved document reads back').toBe(true)
     if (decoded.ok) for (const kid of kids) expect(modeAmong((decoded.document.scheduleData as any).taskGroups, kid)).toBe('shown')
 
-    for (let step = 0; step < 60 && (built.depth() ?? 5) >= 2; step++) built.key('-', { alt: true })
+    for (let step = 0; step < 60 && (built.depth() ?? 5) >= 2; step++) built.key('-', { isAltPressed: true })
     expect(built.depth(), 'premise: down to depth 1').toBe(S_629_FLOOR)
     for (const kid of kids) expect(built.modeOf(kid), 'T-328: a vertical-zoom shrink leaves shown alone').toBe('shown')
     for (const id of [target.id, ...ancestorsOf(target.id), ...kids]) {
@@ -540,7 +540,7 @@ describe("the user's failure (JDG-145) -- the startup template, zoomed down, [v]
 
   it('[^] (HF-3) on the task group whose children were shown by [v] makes it hidden', () => {
     const built = stage(templateDocument())
-    for (let step = 0; step < 60 && (built.depth() ?? 5) >= 4; step++) built.key('-', { alt: true })
+    for (let step = 0; step < 60 && (built.depth() ?? 5) >= 4; step++) built.key('-', { isAltPressed: true })
     built.press(OPEN_ONE_LEVEL, target.id)
     for (const kid of childrenOf(target.id)) expect(built.modeOf(kid.id)).toBe('shown')
     built.press(HIDE, target.id)
@@ -794,7 +794,7 @@ describe(`FR-018 -- ${FR_018_ONLY_T_328}`, () => {
   it('a vertical-zoom shrink writes no show mode (JDG-3663): shown stays; Ctrl+Z gives the same values and keeps the new zoom', () => {
     const built = stage(smallDocument({ depth: 4, shown: [C1, C2, Z1, B2a, G1] }))
     const before = built.modes()
-    built.key('-', { alt: true })
+    built.key('-', { isAltPressed: true })
     const shrunk = JSON.stringify(built.zoom())
     expect(built.depth()).toBeLessThan(4)
     expect(built.modes(), 'T-328: no show-mode event on a shrink').toEqual(before)
@@ -808,8 +808,8 @@ describe(`FR-018 -- ${FR_018_ONLY_T_328}`, () => {
     const built = stage(smallDocument({ depth: 4, shown: [C1, C2, Z1, B2a] }))
     const before = built.modes()
     const zoomBefore = JSON.stringify(built.zoom())
-    built.key('+', { alt: true })
-    built.key('+', { alt: true })
+    built.key('+', { isAltPressed: true })
+    built.key('+', { isAltPressed: true })
     expect(JSON.stringify(built.zoom())).not.toBe(zoomBefore)
     expect(built.modes()).toEqual(before)
   })
