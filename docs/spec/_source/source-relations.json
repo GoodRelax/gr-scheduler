@@ -1153,7 +1153,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 222
+   "count": 223
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1193,7 +1193,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/property-items.json",
-   "count": 2
+   "count": 1
   },
   {
    "from": "docs/spec/_source/published-entries.json",

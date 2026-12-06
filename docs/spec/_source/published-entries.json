@@ -5197,10 +5197,10 @@
      }
     },
     {
-     "name": "panelFacesOf",
+     "name": "panelFaceOf",
      "note": {
       "ja": [
-       "プロパティパネルがいま出している中身の種を、表 T-016 の `適用先` の順に 1 つずつ答える（文書設定の面は `documentSettings`、出していないときは空）。",
+       "プロパティパネルが欄を描いている 1 つの物の種を答える（`FR-006` の `IMPS-2021`。文書設定の面は `documentSettings`、どの物の欄も描いていないときは `null`）。",
        "`SingleHtmlShell` の `frameLoop` が、中身の種の既定の幅（`FR-052`、`_assets/tbl-settings.md` の 表 T-206 の `S-171`・`S-602`〜`S-606`）を選ぶのに読む"
       ]
      }
@@ -5209,7 +5209,7 @@
      "name": "PanelFace",
      "note": {
       "ja": [
-       "`panelFacesOf` が答える中身の種の型"
+       "`panelFaceOf` が答える中身の種の型"
       ]
      }
     },
