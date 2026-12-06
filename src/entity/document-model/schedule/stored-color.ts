@@ -18,14 +18,80 @@ const SIDE_HEX = /^#[0-9a-fA-F]{6}$/
 
 const PALETTE_NAMES: readonly unknown[] = COLUMN_SHAPES.Color['name']?.choices ?? []
 
-// Spec: CV-3, AT-235, AT-236, AT-232, IMPS-122
-// Why: the drawn side of a custom color; a side the color lacks reads the other side, as CV-3 says.
-// Temporary: the derived dark side of DFC-3394 (hue kept, lightness inverted) is the drawing side's; here a lacking
-// side still reads the other side's value. Until: DFC-3394 lands its rule.
+// Spec: CV-3, AT-235, AT-236, IMPS-122
 /** @purity pure */
 export function customSideOf(color: CustomColor, isDarkTheme: boolean): string {
-  const drawn = isDarkTheme ? (color.dark ?? color.light) : (color.light ?? color.dark)
+  const drawn = isDarkTheme ? color.dark : color.light
   return drawn?.hexColor.toLowerCase() ?? ''
+}
+
+const HEX_RADIX = 16
+
+const CHANNEL_MAX = 255
+
+const HUE_TURN_DEGREES = 360
+
+const HUE_SECTOR_DEGREES = 60
+
+const HUE_SECTORS = 6
+
+const HEX_CHANNEL_DIGITS = 2
+
+interface Hsl {
+  readonly hue: number
+  readonly saturation: number
+  readonly lightness: number
+}
+
+/** @purity pure */
+function hueSectorOf(red: number, green: number, blue: number, high: number, chroma: number): number {
+  if (chroma === 0) return 0
+  if (high === red) return ((green - blue) / chroma) % HUE_SECTORS
+  if (high === green) return (blue - red) / chroma + 2
+  return (red - green) / chroma + 4
+}
+
+/** @purity pure */
+function hslOf(hex: string): Hsl {
+  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + HEX_CHANNEL_DIGITS), HEX_RADIX) / CHANNEL_MAX)
+  const high = Math.max(red, green, blue)
+  const low = Math.min(red, green, blue)
+  const lightness = (high + low) / 2
+  const chroma = high - low
+  const saturation = chroma === 0 ? 0 : chroma / (1 - Math.abs(2 * lightness - 1))
+  const hue = (hueSectorOf(red, green, blue, high, chroma) * HUE_SECTOR_DEGREES + HUE_TURN_DEGREES) % HUE_TURN_DEGREES
+  return { hue, saturation, lightness }
+}
+
+/** @purity pure */
+function hexOf(hsl: Hsl): string {
+  const reach = hsl.saturation * Math.min(hsl.lightness, 1 - hsl.lightness)
+  const channel = (offset: number): string => {
+    const k = (offset + hsl.hue / (HUE_SECTOR_DEGREES / 2)) % 12
+    const value = hsl.lightness - reach * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+    return Math.round(value * CHANNEL_MAX).toString(HEX_RADIX).padStart(HEX_CHANNEL_DIGITS, '0')
+  }
+  return `#${channel(0)}${channel(8)}${channel(4)}`
+}
+
+// Spec: CV-3, JDG-3183
+/** @purity pure */
+export function oppositeSideHexOf(hex: string): string {
+  const hsl = hslOf(hex)
+  return hexOf({ ...hsl, lightness: 1 - hsl.lightness })
+}
+
+/** @purity pure */
+function calculatedSideFrom(side: ColorSide): ColorSide {
+  return { hexColor: oppositeSideHexOf(side.hexColor), isCalculatedFromOppositeColorScheme: true }
+}
+
+/** @purity pure */
+export function completedCustomColor(color: CustomColor): CustomColor {
+  if (color.light !== undefined && color.dark !== undefined) return color
+  if (color.light !== undefined) return { type: 'custom', light: color.light, dark: calculatedSideFrom(color.light) }
+  if (color.dark !== undefined) return { type: 'custom', light: calculatedSideFrom(color.dark), dark: color.dark }
+  return color
 }
 
 /** @purity pure */
@@ -52,9 +118,7 @@ export function isStoredColor(value: unknown): value is Color {
   return (!('light' in color) || isColorSide(color['light'])) && (!('dark' in color) || isColorSide(color['dark']))
 }
 
-// Spec: ET-35, AT-242, CV-9
-// Why: the beta schema's TaskGroupColor is Color less black (its allOf "not"); the column table carries Color's
-// names only, so the one name a task group refuses is held here.
+// Why: the schema's TaskGroupColor is Color less black (allOf "not"); the column table carries Color's names only.
 const NAMES_NO_TASK_GROUP_TAKES: readonly unknown[] = ['black']
 
 // Spec: ET-35, AT-242, CV-9
@@ -63,15 +127,53 @@ export function isTaskGroupColor(value: unknown): value is TaskGroupColor {
   return isStoredColor(value) && !(value.type === 'palette' && NAMES_NO_TASK_GROUP_TAKES.includes(value.name))
 }
 
-// Spec: CV-4, AT-232, IMPS-121
-// Why: null when chosen is not one #rrggbb, i.e. not a pick from the custom entrance. The other side is kept only
-// when a person chose it (no isCalculatedFromOppositeColorScheme): a calculated side follows the new pick instead.
+// Spec: CV-4, CV-3, AT-232, IMPS-121
 /** @purity pure */
 export function customColorChosen(previous: Color | undefined, chosen: string, isDarkTheme: boolean): CustomColor | null {
   if (!SIDE_HEX.test(chosen)) return null
   const picked: ColorSide = { hexColor: chosen.toLowerCase() }
   const kept = previous?.type === 'custom' ? (isDarkTheme ? previous.light : previous.dark) : undefined
-  const other = kept !== undefined && kept.isCalculatedFromOppositeColorScheme !== true ? kept : undefined
-  if (isDarkTheme) return other === undefined ? { type: 'custom', dark: picked } : { type: 'custom', light: other, dark: picked }
-  return other === undefined ? { type: 'custom', light: picked } : { type: 'custom', light: picked, dark: other }
+  const other = kept !== undefined && kept.isCalculatedFromOppositeColorScheme !== true ? kept : calculatedSideFrom(picked)
+  return isDarkTheme ? { type: 'custom', light: other, dark: picked } : { type: 'custom', light: picked, dark: other }
+}
+
+/** @purity pure */
+function isCustomColorLackingSide(value: object): value is CustomColor {
+  return (value as { readonly type?: unknown }).type === 'custom'
+    && isStoredColor(value)
+    && value.type === 'custom'
+    && (value.light === undefined || value.dark === undefined)
+}
+
+/** @purity pure */
+function completedNode(value: unknown, settled: unknown): unknown {
+  if (value === settled || value === null || typeof value !== 'object') return value
+  if (isCustomColorLackingSide(value)) return completedCustomColor(value)
+  const settledNode = settled !== null && typeof settled === 'object' ? (settled as Record<string, unknown>) : undefined
+  if (Array.isArray(value)) {
+    const items: readonly unknown[] = value
+    const settledItems: readonly unknown[] | undefined = Array.isArray(settledNode) ? settledNode : undefined
+    let copied: unknown[] | null = null
+    for (const [at, item] of items.entries()) {
+      const done = completedNode(item, settledItems?.[at])
+      if (done === item) continue
+      copied ??= [...items]
+      copied[at] = done
+    }
+    return copied ?? value
+  }
+  let copied: Record<string, unknown> | null = null
+  for (const [key, item] of Object.entries(value)) {
+    const done = completedNode(item, settledNode?.[key])
+    if (done === item) continue
+    copied ??= { ...(value as Record<string, unknown>) }
+    copied[key] = done
+  }
+  return copied ?? value
+}
+
+// Spec: CV-2, CV-3, AT-232, IMPS-143
+/** @purity pure */
+export function withCompletedCustomColors<T>(value: T, settled?: T): T {
+  return completedNode(value, settled) as T
 }

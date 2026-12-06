@@ -17,7 +17,7 @@ import {
   type EditHistory,
   type HistoryLimits,
 } from '../../entity/document-model/edit-history/edit-history'
-import type { TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { withCompletedCustomColors, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import {
   editDocument,
   settingsOf,
@@ -242,7 +242,7 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
   return { held, refusals, recountedTaskUids }
 }
 
-// Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575
+// Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, CV-3
 /** @purity pure */
 export function planDocumentChange(input: PlanInput): ChangePlan {
   const stale = refusalOfStamp(input.expectedStamp, input.document.documentStamp)
@@ -256,7 +256,8 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
     return { ok: false, refusal: { step: 'WS-3', reason: 'refused', refusals } }
   }
 
-  const settled = documentHoldingOneTaskGroup(held, input.defaultTaskGroupName, madeTaskGroupIdOf(input.commands, input.newTaskGroupId))
+  const completed = withCompletedCustomColors(held, input.document)
+  const settled = documentHoldingOneTaskGroup(completed, input.defaultTaskGroupName, madeTaskGroupIdOf(input.commands, input.newTaskGroupId))
 
   // Trap: identity means nothing moved only while every edit-document arm returns the document it got.
   const recorded = input.commands.filter(isUndoable)
@@ -357,7 +358,9 @@ function replacementSettled(
   next: HeldDocument,
   input: ReplacementInput,
 ): ReplacementPlan {
-  const settled = documentHoldingOneTaskGroup(next.document, input.defaultTaskGroupName, input.newTaskGroupId)
+  // Why: CV-3: a file's one-sided custom color is completed as it is read, outside the history and unsaved state.
+  const completed = withCompletedCustomColors(next.document, held.document)
+  const settled = documentHoldingOneTaskGroup(completed, input.defaultTaskGroupName, input.newTaskGroupId)
   const pair: HeldDocument =
     settled === next.document ? next : { document: settled, history: next.history }
   return { ok: true, next: pair, isScheduleDataUpdated: hasUpdatedScheduleBetween(held.document, pair.document) }

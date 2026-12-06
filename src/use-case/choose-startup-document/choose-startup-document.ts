@@ -5,6 +5,7 @@
 // @publishes table T-064 row PI-14
 
 import type { Document } from '../../entity/document-model/document/document'
+import { withCompletedCustomColors } from '../../entity/document-model/schedule/schedule'
 import { validateImportedDocument } from '../validate-imported-document/validate-imported-document'
 
 export type StartupRow = 'BT-1' | 'BT-2' | 'BT-4'
@@ -86,7 +87,9 @@ export function chooseStartupDocument(candidates: StartupCandidates): StartupCho
 
   const won = order.find((entry) => entry[1] !== null)
   const row = won === undefined ? 'BT-4' : won[0]
-  const document = won === undefined || won[1] === null ? candidates.template : won[1]
+  // Spec: CV-3
+  // Why: an embedded or shipped document may hold a custom color with one side; it is completed as it is read.
+  const document = withCompletedCustomColors(won === undefined || won[1] === null ? candidates.template : won[1])
 
   return { row, document, notices: noticesOfCandidates(candidates), embeddedRefusals }
 }
