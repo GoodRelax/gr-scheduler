@@ -105,6 +105,7 @@ FR-020 を指す要求       7 件: FR-110 FR-086 FR-080 FR-025 FR-076 NFR-007 �
 | `src/adapter/svg-renderer/svg-renderer.ts` の `watermarkParts` | `svgFromSchedule` の `dark` を渡す |
 | `src/adapter/svg-renderer/schedule-overlays.ts` の `watermarkSvg` の外の `<g>` | `pointer-events="none"` を足す（`WM-15`）。SVG ではこの性質が子へ継がれるので、中の `text` もポインターを受けない |
 | `tests/unit/cr-873-the-watermark-opacity-follows-the-theme.test.ts`（新） | 暗いテーマで `S-640`、そうでなければ `S-102`、`S-640` が `S-102` より濃いこと、字が `S-221` × 幅であること。`svgFromSchedule` に `themePreference` の `'dark'` と `'light'` を渡し、絵全体の透かしの濃さが `S-640` と `S-102` になること。透かしの層が `pointer-events="none"` を持ち、中に別の値が無いこと（`watermarkSvg` 単体と `svgFromSchedule` の絵全体の両方） |
+| `tests/use-case/uc-008-tell-by-annotations.test.ts` の `bareSpotNear` | 地の点を選ぶとき、その点だけでなく、掴み代の最も広い幅（表 T-207 の `S-250` ほか、12px）に 1px 足した距離の 8 点も地であることを求める。`WM-15` で透かしの字が `elementFromPoint` に答えなくなると、選んだ点がバー 962 の左端から 9.8px 左（`S-250` の掴み代の内側）になり、`IC-36` の引きがバーの端を掴んで角丸の四角が作られなかった（GT-2 の `SCN-29` の赤）。develop で緑だったのは、透かしの字がその点を覆い、試験が点を選び直していたからである。試験の求めること（`AR-6` は何も掴まない所で働く）は変えていない |
 | `tests/contract/fr-020-the-four-values-live-in-the-tables-not-in-src.test.ts` | 逐語の文と値を新しい仕様に合わせ、`WM-14` の明暗の 2 文と `S-640` の行を確かめる場面を足した |
 
 試験の場面（Gherkin）:

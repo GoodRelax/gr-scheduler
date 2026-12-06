@@ -1,6 +1,7 @@
 // Use-case test for UC-008 (tell by annotations), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { DROP_STEPS, VIEWPORT, bandAt, dayAxis, dayNumber, drag, enableAgentApi, figureBox, launch, press, pressRowControl, readDocument, settle } from './uc-harness'
+import { grabSizesOf } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -11,21 +12,27 @@ const OFFSET = { dx: 60, dy: -40 }
 
 // Why: AR-5 and AR-6 act only where the press hits nothing; on a drawn bar the existing item wins
 // (T-023b), so a fixed point breaks whenever the sample moves a bar under it (DFC-2132).
+// Trap: a grab area reaches past the drawn bar by up to 12 px (S-250 and its kin), so a band pixel can still press a bar end.
+// Why: bare means the band also lies under every point that far away; CR-873 found a first band pixel 9.8 px left of a bar.
+const GRAB_REACH = Math.max(...Object.values(grabSizesOf())) + 1
 const bareSpotNear = (page: Page, near: { x: number; y: number }): Promise<{ x: number; y: number }> =>
-  page.evaluate(({ x, y }) => {
+  page.evaluate(({ x, y, reach }) => {
+    const isBand = (px: number, py: number): boolean =>
+      /^task-group-.*-band$/.test(document.elementFromPoint(px, py)?.getAttribute('data-figure') ?? '')
+    const isBare = (px: number, py: number): boolean =>
+      [-reach, 0, reach].every((ox) => [-reach, 0, reach].every((oy) => isBand(px + ox, py + oy)))
     // Why: the task group under the point is tried first; a bar can fill a whole task group, so nearby task groups follow.
     for (let row = 0; row < 30; row++) {
       for (const dy of [row * 10, -row * 10]) {
         for (let step = 0; step < 60; step++) {
           for (const dx of [step * 10, -step * 10]) {
-            const hit = document.elementFromPoint(x + dx, y + dy)?.getAttribute('data-figure') ?? ''
-            if (/^task-group-.*-band$/.test(hit)) return { x: x + dx, y: y + dy }
+            if (isBare(x + dx, y + dy)) return { x: x + dx, y: y + dy }
           }
         }
       }
     }
     throw new Error('no bare spot near ' + x + ',' + y)
-  }, near)
+  }, { ...near, reach: GRAB_REACH })
 
 const cornerRadius = async (page: Page, id: string): Promise<number> => Number(await page.locator('[data-figure="box-' + id + '"]').getAttribute('rx'))
 
