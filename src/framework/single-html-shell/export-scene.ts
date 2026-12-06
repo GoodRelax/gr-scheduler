@@ -165,6 +165,7 @@ function readExportPictureReadings(parts: FrameLoopParts, regions: ScreenRegions
     confirmation: null,
     mergeCandidates: [],
     unreadColumns: [],
+    leftOutTaskNames: null,
     droppedTaskNames: [],
     missingTaskNames: [],
     notices: [],

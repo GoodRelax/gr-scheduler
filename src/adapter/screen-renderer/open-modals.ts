@@ -389,6 +389,42 @@ function helpBlockNotes(language: DisplayLanguage): HelpModal['blockNotes'] {
   return HELP_BLOCK_NOTES.map((entry) => ({ block: entry.block, text: entry.text[language] }))
 }
 
+const MERGE_ONLY_ENTRIES: ReadonlySet<string> = new Set(['IC-95', 'IC-96'])
+
+const OPEN_ANYWAY_ENTRY = 'IC-170'
+
+// Spec: FR-382, IMPS-2014
+// Why: a list of names only while U-61 asks about broken spots; null on a merge.
+export interface BrokenSpotsWords {
+  readonly text: string
+  readonly nextStep: string
+  readonly columnsHeading: string
+  readonly tasksHeading: string
+  readonly leftOutTaskNames: readonly (string | null)[]
+}
+
+/** @purity pure */
+function brokenSpotsWordsOf(readings: ScreenViewReadings, language: DisplayLanguage): BrokenSpotsWords | null {
+  const leftOutTaskNames = readings.leftOutTaskNames ?? null
+  if (leftOutTaskNames === null) return null
+  const word = (part: string): string => DIFFERENCE_REVIEW_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+  return {
+    text: word('brokenSpotsText'),
+    nextStep: word('brokenSpotsNextStep'),
+    columnsHeading: word('leftOutColumnsHeading'),
+    tasksHeading: word('leftOutTasksHeading'),
+    leftOutTaskNames,
+  }
+}
+
+// Spec: IMPS-2020, FR-022
+// Why: one surface, two uses: the broken-spots question offers IC-170 and IC-97, a merge every entry but IC-170.
+/** @purity pure */
+function differenceReviewCommands(commands: readonly CommandItem[], isBrokenSpots: boolean): readonly CommandItem[] {
+  return commands.filter(/** @purity pure */ (item) =>
+    isBrokenSpots ? !MERGE_ONLY_ENTRIES.has(item.icon) : item.icon !== OPEN_ANYWAY_ENTRY)
+}
+
 // Spec: MG-10, U-61
 /** @purity pure */
 function separateNoteOf(readings: ScreenViewReadings, language: DisplayLanguage): string {
@@ -519,12 +555,14 @@ export function openModalFromSession(
   }
 
   if (surface === DIFFERENCE_REVIEW) {
+    const brokenSpots = brokenSpotsWordsOf(readings, language)
     return {
       surface: DIFFERENCE_REVIEW,
       heading,
-      commands,
+      commands: differenceReviewCommands(commands, brokenSpots !== null),
       candidates: differenceReviewLinesOf(readings, language),
       unreadColumns: readings.unreadColumns ?? [],
+      brokenSpots,
       separateNote: separateNoteOf(readings, language),
     }
   }

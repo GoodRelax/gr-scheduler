@@ -1498,6 +1498,17 @@
    }
   },
   {
+   "specTableRowId": "IC-170",
+   "label": {
+    "ja": "続けて開く",
+    "en": "Open Anyway"
+   },
+   "hint": {
+    "ja": "壊れた所を捨てて、残りを開く",
+    "en": "Leave out the broken parts and open the rest"
+   }
+  },
+  {
    "specTableRowId": "IC-139",
    "label": {
     "ja": "GRS リセット",
@@ -3868,8 +3879,8 @@
   {
    "specTableRowId": "RS-25",
    "text": {
-    "ja": "読み込んだファイルの中身が、決められた形に合いません",
-    "en": "The contents of the file that was read do not match the settled shape."
+    "ja": "読み込んだファイルの中身が、この版のスキーマに合いません",
+    "en": "The contents of the file that was read do not match this version's schema."
    },
    "nextStep": {
     "ja": "書き出したときのファイルをそのまま開いてください",
@@ -5007,6 +5018,34 @@
    "text": {
     "ja": "前回「{name}」から取り込んだタスクです",
     "en": "Imported from \"{name}\" last time"
+   }
+  },
+  {
+   "part": "brokenSpotsText",
+   "text": {
+    "ja": "読み込んだファイルに、この版のスキーマに合わない所があります",
+    "en": "Parts of the file that was read do not match this version's schema."
+   }
+  },
+  {
+   "part": "brokenSpotsNextStep",
+   "text": {
+    "ja": "続けて開くと、下に並べた列とタスクを捨てて開きます。捨てたくないときは、取り込みをやめて、書き出したときのファイルを開いてください",
+    "en": "If you open anyway, the columns and tasks listed below are left out. To keep them, cancel the import and open the file as it was saved."
+   }
+  },
+  {
+   "part": "leftOutColumnsHeading",
+   "text": {
+    "ja": "捨てる列",
+    "en": "Columns left out"
+   }
+  },
+  {
+   "part": "leftOutTasksHeading",
+   "text": {
+    "ja": "捨てるタスク（配下を含む）",
+    "en": "Tasks left out (with the tasks under them)"
    }
   }
  ],

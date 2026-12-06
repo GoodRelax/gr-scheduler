@@ -1367,6 +1367,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `readBuildVersionUtc` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#readBuildVersionUtc` | -- | function readBuildVersionUtc(): string \| null |
 | `STARTUP_TEMPLATE_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#STARTUP_TEMPLATE_ELEMENT_ID` | -- | const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId |
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OpeningFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked: (asked:... |
+| `BrokenIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#BrokenIntake` | -- | interface BrokenIntake |
+| `decodedDocument` | file only | function | `src/framework/single-html-shell/document-intake.ts#decodedDocument` | -- | function decodedDocument( format: ExchangeFormat, text: string, current: Document, known: { readonly greatestKnownVersion: string; readonly containerOrder: r... |
+| `DecodedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#DecodedIntake` | -- | interface DecodedIntake |
+| `NOT_OPENABLE_HTML_REASON` | file only | const | `src/framework/single-html-shell/document-intake.ts#NOT_OPENABLE_HTML_REASON` | -- | const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67' |
+| `RefusedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#RefusedIntake` | -- | interface RefusedIntake |
+| `UnreadableMspdi` | file only | interface | `src/framework/single-html-shell/document-intake.ts#UnreadableMspdi` | -- | interface UnreadableMspdi |
+| `withTaskSubtreesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withTaskSubtreesDropped` | -- | function withTaskSubtreesDropped( hands: SettingsLimitsHands, incoming: Document, droppedSeeds: ReadonlySet<number>, ): { readonly document: Document; readon... |
+| `withUnusableDatesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withUnusableDatesDropped` | -- | function withUnusableDatesDropped( hands: SettingsLimitsHands, incoming: Document, verdict: ReturnType<typeof validateImportedDocument>, ): { readonly docume... |
 | `agentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#agentHolderOf` | -- | function agentHolderOf(holder: DocumentHolder, landed: () => void): DocumentHolder |
 | `changeAudienceOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#changeAudienceOf` | -- | function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: Parameters<typeof notifyChangeWatchers>[0]): ChangeAudience |
 | `DOCUMENT_EDIT_LANDED` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#DOCUMENT_EDIT_LANDED` | -- | const DOCUMENT_EDIT_LANDED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: false } |
@@ -1547,7 +1555,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isFlowSurface` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isFlowSurface` | -- | function isFlowSurface(surfaceName: string): surfaceName is FileFlowSurfaceName |
 | `isRecordingInteractionsIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#isRecordingInteractionsIn` | -- | function isRecordingInteractionsIn(session: ScreenSession): boolean |
 | `landedLinkIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#landedLinkIn` | -- | function landedLinkIn(session: ScreenSession): Parameters<typeof pointerWalkOf>[2] |
-| `mergeReviewIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#mergeReviewIn` | -- | function mergeReviewIn(session: ScreenSession): Pick<ScreenViewReadingsTaken, 'mergeCandidates' \| 'unreadColumns'> |
+| `mergeReviewIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#mergeReviewIn` | -- | function mergeReviewIn( session: ScreenSession, ): Pick<ScreenViewReadingsTaken, 'mergeCandidates' \| 'unreadColumns' \| 'leftOutTaskNames'> |
 | `NO_OBJECTS_SELECTED` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#NO_OBJECTS_SELECTED` | -- | const NO_OBJECTS_SELECTED: Selection = emptySelection() |
 | `PROPERTIES_PANEL_SURFACE` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#PROPERTIES_PANEL_SURFACE` | -- | const PROPERTIES_PANEL_SURFACE = 'Properties Panel' |
 | `questionIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#questionIn` | -- | function questionIn(session: ScreenSession): FileFlowQuestion \| null |
@@ -1951,6 +1959,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `timeZoneLinesOf` | file only | function | `src/adapter/screen-renderer/notices.ts#timeZoneLinesOf` | -- | function timeZoneLinesOf(key: string, language: DisplayLanguage): readonly [string, string] |
 | `wholeScheduleShiftFieldWord` | file only | function | `src/adapter/screen-renderer/notices.ts#wholeScheduleShiftFieldWord` | -- | function wholeScheduleShiftFieldWord(part: string, language: DisplayLanguage): string |
 | `zoneOffsetTextOf` | file only | function | `src/adapter/screen-renderer/notices.ts#zoneOffsetTextOf` | -- | function zoneOffsetTextOf(offsetMinutes: number): string |
+| `BrokenSpotsWords` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#BrokenSpotsWords` | -- | interface BrokenSpotsWords |
 | `exportNameBodyOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#exportNameBodyOf` | -- | function exportNameBodyOf(documentName: string): string |
 | `helpModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpModalFromSession` | -- | function helpModalFromSession( session: ScreenSession, area: HelpWindowArea, buildVersionUtc: string \| null = null, |
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
@@ -2588,4 +2597,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の取り消しが戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1246 name(s) leave through a public entry (651 of them published by table T-064), 1067 more are exported by a file and not by its entry.
+Totals: 1246 name(s) leave through a public entry (651 of them published by table T-064), 1076 more are exported by a file and not by its entry.

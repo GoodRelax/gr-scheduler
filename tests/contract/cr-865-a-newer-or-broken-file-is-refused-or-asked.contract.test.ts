@@ -242,3 +242,84 @@ describe('FR-382 -- a same-version document with broken spots is read into a rep
     expect(decoded.ok, IMPS_2018_MUST_NOT).toBe(true)
   })
 })
+
+const DIFFERENCE_REVIEW = 'Difference Review'
+
+type BrokenSpotsModal = {
+  readonly surface?: string
+  readonly commands?: readonly { readonly icon: string }[]
+  readonly unreadColumns?: readonly string[]
+  readonly brokenSpots?: { readonly leftOutTaskNames: readonly (string | null)[]; readonly columnsHeading: string } | null
+  readonly separateNote?: string
+}
+
+const brokenFile = (): { bytes: Uint8Array; parent: Group; child: Group } => {
+  const root = templateRoot(THIS_BUILD)
+  const { parent, child } = parentAndChild(root)
+  const other = tasksOf(root).find((one) => one !== parent && one !== child && one['parentTaskUid'] !== child['uid'])
+  if (other === undefined) throw new Error('premise: the template holds a task outside the dropped subtree')
+  other[COLUMN_FROM_THE_FUTURE] = 1
+  parent['percentComplete'] = 'half'
+  return { bytes: UTF8.encode(JSON.stringify(root)), parent, child }
+}
+
+const modalOf = (built: ShellStage): BrokenSpotsModal | null => built.last().openModal as BrokenSpotsModal | null
+
+const taskUidsOf = (built: ShellStage): readonly number[] => (built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid)
+
+// Spec: FR-382, IMPS-2014, IMPS-2015, IMPS-2016, IMPS-2017, IMPS-2020
+describe('FR-382 -- opening a same-version file with broken spots asks first, on the Difference Review', () => {
+  it('Given a broken same-version file When it is opened Then U-61 lists the column and the tasks to leave out before the open choice, with Open Anyway and Cancel Import only', async () => {
+    const built = await shellStage()
+    const { bytes, parent, child } = brokenFile()
+    await built.open(built.file('broken.json', bytes))
+    const modal = modalOf(built)
+    expect(modal?.surface, 'IMPS-2017: asked before the replace-or-merge choice').toBe(DIFFERENCE_REVIEW)
+    expect(modal?.unreadColumns, 'IMPS-2014: the unknown column is listed').toEqual([COLUMN_FROM_THE_FUTURE])
+    const names = modal?.brokenSpots?.leftOutTaskNames ?? []
+    expect(names, 'IMPS-2014: the broken task and its child are named, never only counted').toEqual(
+      expect.arrayContaining([parent['name'], child['name']]),
+    )
+    expect((modal?.commands ?? []).map((one) => one.icon), 'IMPS-2020: two entries').toEqual(['IC-97', 'IC-170'])
+    expect(modal?.separateNote, 'IMPS-2020: no MG-10 note').toBe('')
+    expect(titleOf(built)).toBe('Here')
+  })
+
+  it('Given the broken-spots question When Open Anyway is pressed and the document replaces Then the column and the task with its child are gone', async () => {
+    const built = await shellStage()
+    const { bytes, parent, child } = brokenFile()
+    await built.open(built.file('broken.json', bytes))
+    await built.press(DIFFERENCE_REVIEW, 'IC-170')
+    expect(modalOf(built)?.surface, 'IMPS-2015: the open goes on to the open choice').toBe(OPEN_CHOOSER())
+    await built.press(OPEN_CHOOSER(), 'IC-71')
+    await settle()
+    expect(titleOf(built), 'FR-382: the file opened').not.toBe('Here')
+    const uids = taskUidsOf(built)
+    expect(uids, 'IMPS-2015: the broken task is dropped').not.toContain(parent['uid'])
+    expect(uids, 'IMPS-2015: CD-1 drops its child too').not.toContain(child['uid'])
+    const kept = built.loop.document().scheduleData.tasks ?? []
+    expect(kept.some((one) => Object.hasOwn(one, COLUMN_FROM_THE_FUTURE)), 'IMPS-2015: the column is dropped').toBe(false)
+  })
+
+  it('Given the broken-spots question When Cancel Import is pressed Then the open document is unchanged and nothing is told', async () => {
+    const built = await shellStage()
+    const told = toldTexts(built).length
+    await built.open(built.file('broken.json', brokenFile().bytes))
+    await built.press(DIFFERENCE_REVIEW, 'IC-97')
+    await settle()
+    expect(titleOf(built), 'IMPS-2016: the open document stays').toBe('Here')
+    expect(modalOf(built), 'IMPS-2016: no open choice follows').toBeNull()
+    expect(toldTexts(built).length, 'IMPS-2016: nothing is told').toBe(told)
+  })
+
+  it('Given the broken-spots question When the surface is closed Then it is the same as Cancel Import', async () => {
+    const built = await shellStage()
+    const told = toldTexts(built).length
+    await built.open(built.file('broken.json', brokenFile().bytes))
+    await built.press(DIFFERENCE_REVIEW, 'IC-52')
+    await settle()
+    expect(titleOf(built), 'IMPS-2016: the open document stays').toBe('Here')
+    expect(modalOf(built)).toBeNull()
+    expect(toldTexts(built).length, 'IMPS-2016: nothing is told').toBe(told)
+  })
+})

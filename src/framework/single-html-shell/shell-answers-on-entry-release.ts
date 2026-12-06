@@ -171,6 +171,20 @@ export function formatSettledOnRelease(
   return screenPartUnderRelease(input, context)?.format ?? null
 }
 
+const OPEN_ANYWAY_ENTRY: IconId = 'IC-170'
+
+const CANCEL_IMPORT_ENTRY: IconId = 'IC-97'
+
+// Spec: FR-382, IMPS-2015, IMPS-2016, IMPS-2020
+/** @purity non-pure */
+function answerBrokenSpots(parts: FrameLoopParts, entry: IconId, frame: FrameValues): boolean {
+  if (entry !== OPEN_ANYWAY_ENTRY && entry !== CANCEL_IMPORT_ENTRY) return false
+  parts.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: DIFFERENCE_REVIEW_ROW }, frame)
+  if (entry === OPEN_ANYWAY_ENTRY) parts.sendToSession({ type: 'brokenSpotsAccepted' }, frame)
+  else parts.sendToSession({ type: 'mergeMappingAnswered', mergeMapping: { kind: 'cancelImport' } }, frame)
+  return true
+}
+
 // Spec: IMPS-1840
 /** @purity non-pure */
 function answerShellOwnEntry(parts: FrameLoopParts, entry: IconId, frame: FrameValues): boolean {
@@ -241,12 +255,17 @@ export function answerSettledEntry(parts: FrameLoopParts, entry: IconId, surface
     answerOpenChoice(parts, openChoice, frame)
     return true
   }
+  return answerDifferenceReviewEntry(parts, entry, frame)
+}
+
+// Spec: FR-022, MM-1, MM-2, MM-4, IMPS-2020
+/** @purity non-pure */
+function answerDifferenceReviewEntry(parts: FrameLoopParts, entry: IconId, frame: FrameValues): boolean {
+  const kind = fileOperationKindIn(parts.readSession())
+  if (kind === 'awaitingBrokenSpotsAnswer') return answerBrokenSpots(parts, entry, frame)
   const mergeMapping = MERGE_MAPPING_OF_ENTRY[entry]
-  if (mergeMapping !== undefined) {
-    if (fileOperationKindIn(parts.readSession()) !== 'awaitingMergeMapping') return false
-    parts.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: DIFFERENCE_REVIEW_ROW }, frame)
-    parts.sendToSession({ type: 'mergeMappingAnswered', mergeMapping }, frame)
-    return true
-  }
-  return false
+  if (mergeMapping === undefined || kind !== 'awaitingMergeMapping') return false
+  parts.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: DIFFERENCE_REVIEW_ROW }, frame)
+  parts.sendToSession({ type: 'mergeMappingAnswered', mergeMapping }, frame)
+  return true
 }

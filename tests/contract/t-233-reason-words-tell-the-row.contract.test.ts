@@ -96,7 +96,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-22': '10eb5895e870b2fa',
   'RS-23': 'b9fa9d67de247443',
   'RS-24': 'ecaeb30723d6a2eb',
-  'RS-25': 'b5ecfa5dbaf254af',
+  'RS-25': 'f83dda67496abde3',
   'RS-26': 'a2d15b5a681f8f37',
   'RS-27': 'c5082717955315b1',
   'RS-28': '17384e3e95f1923c',

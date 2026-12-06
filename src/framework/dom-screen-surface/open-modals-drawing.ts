@@ -503,10 +503,32 @@ function mergeCandidateElements(host: Document, modal: DifferenceReview): HTMLEl
   return lines
 }
 
+// Spec: FR-382, IMPS-2014
+// Why: a heading with nothing under it is not drawn.
 /** @purity non-pure */
 function unreadColumnElements(host: Document, modal: DifferenceReview): HTMLElement[] {
+  const broken = modal.brokenSpots
+  if (broken === null) return columnLines(host, modal.unreadColumns)
+  const lines = reasonLines(host, broken.text, broken.nextStep, [])
+  if (modal.unreadColumns.length > 0) lines.push(headingLine(host, broken.columnsHeading), ...columnLines(host, modal.unreadColumns))
+  if (broken.leftOutTaskNames.length > 0) {
+    lines.push(headingLine(host, broken.tasksHeading), ...reasonLines(host, '', '', broken.leftOutTaskNames).slice(1))
+  }
+  return lines
+}
+
+/** @purity non-pure */
+function headingLine(host: Document, text: string): HTMLElement {
+  const line = made(host, 'div', STYLE.fieldName)
+  line.setAttribute('data-broken-spots-heading', 'true')
+  line.textContent = text
+  return line
+}
+
+/** @purity non-pure */
+function columnLines(host: Document, columns: readonly string[]): HTMLElement[] {
   const lines: HTMLElement[] = []
-  for (const column of modal.unreadColumns) {
+  for (const column of columns) {
     const line = made(host, 'div', STYLE.field)
     line.setAttribute('data-unread-column', column)
     const name = made(host, 'span', STYLE.fieldName)
