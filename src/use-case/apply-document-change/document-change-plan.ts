@@ -277,7 +277,7 @@ export function planDocumentChange(input: PlanInput): ChangePlan {
       : {
           ...settled,
           documentStamp: advancedStamp(stampOf(settled), editorOf(input.editedBy), input.updatedAt, {
-            isScheduleDataUpdated: isScheduleDataUpdated,
+            isScheduleDataUpdated,
           }),
         }
 
@@ -367,7 +367,7 @@ function replacementSettled(
 /** @purity pure */
 function startedAfresh(outgoing: Document, call: Extract<ReplacementCall, { readonly row: 'RD-7' }>): Document {
   const isScheduleDataUpdated = hasUpdatedScheduleGroup(outgoing, call.document)
-  const documentStamp = advancedStamp(stampOf(call.document), editorOf(call.editedBy), call.updatedAt, { isScheduleDataUpdated: isScheduleDataUpdated })
+  const documentStamp = advancedStamp(stampOf(call.document), editorOf(call.editedBy), call.updatedAt, { isScheduleDataUpdated })
   return { ...call.document, documentStamp }
 }
 

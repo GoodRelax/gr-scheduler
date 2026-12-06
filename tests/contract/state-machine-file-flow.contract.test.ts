@@ -114,7 +114,7 @@ const FILE_OPERATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
 
 const CONFIRMATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
   notAsked: [{}],
-  isQuestionAsked: [
+  questionAsked: [
     { question: question('QN-1'), owedAction: CHANGE_WRITES },
     { question: question('QN-5'), owedAction: START_NEW },
     { question: question('QN-5'), owedAction: null },

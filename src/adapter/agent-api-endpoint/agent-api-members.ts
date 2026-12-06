@@ -1328,7 +1328,7 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
       frozenCopy(searchPageOf(source.readSnapshot().document, word, followsScreenFiltersAndSort, offset, limit)),
     /** @purity semi-pure-mutable */
     readTableRows: (table: AgentTable, word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TableRowsOutcome =>
-      tableRowsOf(wiring, table, { word, followsScreenFiltersAndSort: followsScreenFiltersAndSort }, offset, limit),
+      tableRowsOf(wiring, table, { word, followsScreenFiltersAndSort }, offset, limit),
     /** @purity semi-pure-mutable */
     readDrawnTasks: (): DrawnTasks => frozenCopy(wiring.shownTasks?.readShownTasks() ?? NO_SHOWN_TASKS),
     // Spec: AM-19, FR-134, AG-4

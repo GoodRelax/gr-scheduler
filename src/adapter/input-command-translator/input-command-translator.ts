@@ -390,11 +390,11 @@ function isCtrlHeld(modifiers: InputModifiers): boolean {
 /** @purity pure */
 export function isCombo(
   modifiers: InputModifiers,
-  isCtrlPressed: boolean,
-  isShiftPressed: boolean,
-  isAltPressed: boolean,
+  isCtrlWanted: boolean,
+  isShiftWanted: boolean,
+  isAltWanted: boolean,
 ): boolean {
-  return isCtrlHeld(modifiers) === isCtrlPressed && modifiers.isShiftPressed === isShiftPressed && modifiers.isAltPressed === isAltPressed
+  return isCtrlHeld(modifiers) === isCtrlWanted && modifiers.isShiftPressed === isShiftWanted && modifiers.isAltPressed === isAltWanted
 }
 
 /** @purity pure */

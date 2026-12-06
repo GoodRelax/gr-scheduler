@@ -850,7 +850,7 @@ export function svgFromSchedule(
     guideCursorMode: viewer.guideCursorMode,
     picture,
     isOperationStateDrawn,
-    isMonochrome: isMonochrome,
+    isMonochrome,
     themed,
     chosen,
     colorOfGroup,

@@ -33,8 +33,8 @@ codeNotPredicate	questionAsked	isQuestionAsked	code seat; done (DFC-3739)
 codeNotPredicate	shown	isShown	code seat; done (DFC-3739)
 codeNotPredicate	spent	isSpent	code seat; done (DFC-3739)
 codeNotPredicate	underRing	isUnderRing	code seat; done (DFC-3739)
-codeNotPredicate	sweep	(code seat checks: an SVG arc flag keeps its name)	code seat
-codeNotPredicate	options	(code seat checks: a DOM option keeps its name)	code seat
+codeNotPredicate	sweep	(kept)	code seat checked: the arc field of schedule-geometry.ts (readonly sweep: boolean) carries the SVG arc command sweep-flag, an SVG name; kept (DFC-3739)
+codeNotPredicate	options	(kept)	code seat checked: the options parameter of dom-input-source.ts is the DOM addEventListener options (boolean | AddEventListenerOptions), a DOM name; kept (DFC-3739)
 outOfScope	altKey ctrlKey shiftKey metaKey repeat capture checked excludeAcceptAllOption keepExistingData largeArc fin	(keep)	names given by the browser, SVG or WebSocket
 outOfScope	milestone resumeValid dayWorking	(keep)	MSPDI names
 outOfScope	value	(keep)	a value holder of the fix proposal (BGQA19 question 24)
