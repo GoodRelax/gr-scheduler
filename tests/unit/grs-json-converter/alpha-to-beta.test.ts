@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
 
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
+import { betaOpenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
 
@@ -71,6 +72,8 @@ const convert = (alpha: unknown): { beta: Obj; notes: string[] } => {
   if (!result.ok) throw new Error(`refused: ${result.message}`)
   expect(errorsOf(result.beta)).toEqual([])
   expect(orderBreaks(result.beta, betaSchema, '')).toEqual([])
+  // Why: DFC-4029; the schema alone let through files that the beta GRS refuses, so every output must also open.
+  expect(betaOpenRefusals(result.beta)).toEqual([])
   return { beta: result.beta as Obj, notes: result.notes }
 }
 
@@ -159,7 +162,8 @@ describe('every alpha file the repository holds converts to a valid beta documen
     const alpha = file === EMPTY_DOCUMENT ? alphaEmptyDocument() : read(file)
     const { beta } = convert(alpha)
     expect(beta.scheduleData.tasks?.length ?? 0).toBe(alpha.schedule.tasks.length)
-    expect(beta.scheduleData.taskGroups?.length ?? 0).toBe(alpha.schedule.taskGroups.length)
+    // Why: DFC-4029; a document without a task group gets one (IV-20).
+    expect(beta.scheduleData.taskGroups?.length ?? 0).toBe(Math.max(1, alpha.schedule.taskGroups.length))
     expect(beta.changeLogEntries?.length ?? 0).toBe(alpha.changeLog.length)
     expect(JSON.stringify(beta)).not.toMatch(/:null[,}\]]/)
   })
@@ -178,11 +182,6 @@ describe('refusals', () => {
     const wrong = convertWith({ ...baseDocument(), schemaVersion: '2026-01-01T00:00:00Z' })
     expect((wrong as { message: string }).message).toContain(ALPHA_SCHEMA_VERSION)
     expect(convertWith({ schemaVersionUtc: '2026-11-29T06:07:34Z', scheduleData: {} })).toMatchObject({ ok: false, reason: 'notAlphaDocument' })
-  })
-  it('refuses a task that is in no task group', () => {
-    const noGroup = baseDocument()
-    noGroup.schedule.taskGroupMembers = []
-    expect(convertWith(noGroup)).toMatchObject({ ok: false, reason: 'invalidAlphaDocument' })
   })
   it('refuses to run without a beta schemaVersionUtc (the module holds no copy of it)', () => {
     expect(() => convertAlphaToBeta(baseDocument(), undefined as unknown as string)).toThrow(TypeError)
@@ -300,7 +299,8 @@ describe('colors (JDG-3260, JDG-3265, JDG-3278, JDG-3310)', () => {
     expect(style.fill).toBeUndefined()
     expect(style.stroke.color).toEqual({ type: 'palette', name: 'dimGray' })
     const box = beta.scheduleData.highlightBoxes[0]
-    expect(box.style).toEqual({ fill: { color: { type: 'theme' }, opacityPercent: 0 } })
+    // Why: DFC-4029; a box with neither a seen fill nor a frame breaks IV-9, so it gets the theme frame.
+    expect(box.style).toEqual({ fill: { color: { type: 'theme' }, opacityPercent: 0 }, stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } })
   })
   it('a task group without a color takes the theme band; transparent leaves it uncolored', () => {
     const doc = baseDocument()
@@ -534,7 +534,7 @@ describe('REVIEW-1 adversarial inputs', () => {
     expect(notes.join('\n')).toContain('Uids: 4')
   })
   it('a1 (F2): without a project start the earliest task date stands in; with no date anywhere the file is refused', () => {
-    const doc = withTasks(baseDocument(), [alphaTask(1, { start: null, finish: null }), alphaTask(2, { start: '2026-12-03T09:00:00' })])
+    const doc = withTasks(baseDocument(), [alphaTask(1, { start: null, finish: null }), alphaTask(2, { start: null })])
     expect(convert(doc).beta.scheduleData.tasks[0].start).toBe('2026-12-02T17:00:00')
     const none = withTasks(baseDocument(), [alphaTask(1, { start: null, finish: null })])
     const refused = convertWith(none)
@@ -678,5 +678,271 @@ describe('REVIEW-1 adversarial inputs', () => {
     ])
     expect(convert(doc).beta.scheduleData.tasks[0].grs.importOrigin.importSessionId).toBe(derived)
     expect(notes.join('\n')).not.toContain('DATA LOSS')
+  })
+})
+
+// Section: DFC-4029, files the alpha GRS opened (found by differential/alpha-beta-differential.mts)
+describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS opens', () => {
+  const H1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const C1 = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+  const MISSING = '9f9f9f9f-9f9f-4f9f-8f9f-9f9f9f9f9f9f'
+  const twoTasks = (): Obj => {
+    const doc = baseDocument()
+    doc.schedule.taskGroups = [alphaGroup(G1), alphaGroup(G2, { order: 1 })]
+    doc.schedule.tasks = [alphaTask(1), alphaTask(2, { wbsOrder: 2 })]
+    doc.schedule.taskGroupMembers = [{ taskUid: 1, taskGroupId: G1 }, { taskUid: 2, taskGroupId: G2 }]
+    doc.schedule.taskVisuals = [visual(1), visual(2)]
+    return doc
+  }
+  const resource = (uid: number, more: Obj = {}): Obj => ({ uid, name: `R${uid}`, resourceKind: 1, isCostResource: false, calendarUid: null, carry: {}, carryElements: [], ...more })
+  const assignment = (uid: number, taskUid: number, resourceUid: number): Obj => ({ uid, taskUid, resourceUid, carry: {}, carryElements: [] })
+  const link = (predecessorUid: number): Obj => ({ predecessorUid, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] })
+  const box = (id: string, more: Obj = {}): Obj => ({
+    id, start: '2026-12-01T00:00:00', finish: '2026-12-02T00:00:00', topTaskGroupId: G1, bottomTaskGroupId: G1,
+    strokeColor: null, cornerRadiusPx: null, strokeWidthPx: null, fillColor: null, fillTransparencyPercent: null, ...more,
+  })
+  const joined = (notes: string[]): string => notes.join('\n')
+
+  it('IV-2: a dependency on a task the document does not hold is dropped with a DATA LOSS note (the GRS plan, task 330)', () => {
+    const doc = twoTasks()
+    doc.schedule.tasks[1].dependencies = [link(1), link(330)]
+    const { beta, notes } = convert(doc)
+    expect(beta.scheduleData.tasks[1].predecessorLinks).toEqual([{ predecessorUid: 1, type: 1, linkLag: 0, lagFormat: 7 }])
+    expect(joined(notes)).toMatch(/DATA LOSS: a dependency on a task the document does not hold was dropped.*2 <- 330/)
+  })
+
+  it('IV-2: an assignment of a task or a resource the document does not hold is dropped with a DATA LOSS note', () => {
+    const doc = twoTasks()
+    doc.schedule.resources = [resource(5)]
+    doc.schedule.assignments = [assignment(10, 1, 5), assignment(11, 777, 5), assignment(12, 2, 778)]
+    const { beta, notes } = convert(doc)
+    expect(beta.scheduleData.assignments).toEqual([{ uid: 10, taskUid: 1, resourceUid: 5 }])
+    expect(joined(notes)).toMatch(/DATA LOSS: an assignment of a task or a resource the document does not hold was dropped.*2 times/)
+  })
+
+  it('IV-2: calendar references that name no calendar point where the alpha GRS counted days', () => {
+    const doc = twoTasks()
+    doc.schedule.project.calendarUid = 99
+    doc.schedule.tasks[0].calendarUid = 98
+    doc.schedule.resources = [resource(5, { calendarUid: 97 })]
+    doc.schedule.calendars[0].baseCalendarUid = 96
+    const { beta, notes } = convert(doc)
+    expect(beta.scheduleData.project.calendarUid).toBe(1)
+    expect(beta.scheduleData.tasks[0].calendarUid).toBeUndefined()
+    expect(beta.scheduleData.resources[0].calendarUid).toBeUndefined()
+    expect(beta.scheduleData.calendars[0].baseCalendarUid).toBeUndefined()
+    expect(joined(notes)).toContain('project.calendarUid named calendar 99')
+  })
+
+  it('IV-7: a document without a calendar gets the built-in Monday-to-Friday calendar the alpha GRS used', () => {
+    const doc = twoTasks()
+    doc.schedule.calendars = []
+    const { beta, notes } = convert(doc)
+    const [calendar] = beta.scheduleData.calendars
+    expect(beta.scheduleData.project.calendarUid).toBe(calendar.uid)
+    expect(calendar.weekDays.filter((day: Obj) => day.isWorkingDay !== false && day.dayWorking !== false).length).toBeGreaterThan(0)
+    expect(joined(notes)).toContain('The document had no calendar')
+  })
+
+  it('IV-2 / IV-18 / IV-5: task group parents that name nothing, loops and nesting past 5 levels are mended', () => {
+    const doc = twoTasks()
+    const ids = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'].map((tail) => `0000000${tail.slice(1)}-0000-4000-8000-0000000000${tail.slice(1).padStart(2, '0')}`)
+    doc.schedule.taskGroups = [
+      alphaGroup(G1, { parentId: MISSING }),
+      alphaGroup(G2, { parentId: G3, order: 1 }),
+      alphaGroup(G3, { parentId: G2, order: 2 }),
+      ...ids.map((id, i) => alphaGroup(id, { parentId: i === 0 ? null : ids[i - 1], order: 3 + i })),
+    ]
+    doc.schedule.taskGroupMembers[1].taskGroupId = ids[6]
+    const { beta, notes } = convert(doc)
+    expect(groupById(beta, G1).parentTaskGroupId).toBeUndefined()
+    expect(groupById(beta, G2).parentTaskGroupId).toBeUndefined()
+    expect(groupById(beta, G3).parentTaskGroupId).toBe(G2)
+    expect(groupById(beta, ids[5] as string).parentTaskGroupId).toBe(ids[3])
+    expect(groupById(beta, ids[6] as string).parentTaskGroupId).toBe(ids[3])
+    expect(joined(notes)).toContain('A loop of task groups')
+    expect(joined(notes)).toContain('nested deeper than the 5 levels')
+  })
+
+  it('IV-2 / IV-6: a task whose parent or task group is missing is placed where the beta can draw it', () => {
+    const doc = twoTasks()
+    doc.schedule.tasks.push(alphaTask(3, { parentTaskUid: 2 }), alphaTask(4, { parentTaskUid: 555 }))
+    doc.schedule.taskVisuals.push(visual(3), visual(4))
+    doc.schedule.taskGroupMembers.push({ taskUid: 4, taskGroupId: MISSING })
+    const { beta, notes } = convert(doc)
+    const byUid = new Map(beta.scheduleData.tasks.map((task: Obj) => [task.uid, task]))
+    expect((byUid.get(3) as Obj).grs.taskGroupId).toBe(G2)
+    expect((byUid.get(4) as Obj).grs.taskGroupId).toBe(G1)
+    expect((byUid.get(4) as Obj).parentTaskUid).toBeUndefined()
+    expect(joined(notes)).toContain('A task was in no task group that the alpha GRS could draw')
+  })
+
+  it('IV-20: a document without a task group gets one without a name, which holds every task', () => {
+    const doc = twoTasks()
+    doc.schedule.taskGroups = []
+    doc.schedule.taskGroupMembers = []
+    const { beta } = convert(doc)
+    expect(beta.scheduleData.taskGroups).toHaveLength(1)
+    expect(beta.scheduleData.taskGroups[0].name).toBeUndefined()
+    expect(beta.scheduleData.tasks.every((task: Obj) => task.grs.taskGroupId === beta.scheduleData.taskGroups[0].id)).toBe(true)
+  })
+
+  it('IV-1: repeated uids and ids get fresh ones; a second baseline row is dropped with a DATA LOSS note', () => {
+    const doc = twoTasks()
+    doc.schedule.tasks.push(alphaTask(2, { name: 'Twin' }))
+    doc.schedule.calendars.push({ ...structuredClone(doc.schedule.calendars[0]), name: 'Twin' })
+    doc.schedule.resources = [resource(5), resource(5)]
+    doc.schedule.assignments = [assignment(10, 1, 5), assignment(10, 2, 5)]
+    doc.schedule.taskGroups.push(alphaGroup(G1, { name: 'Twin', order: 9 }))
+    doc.schedule.highlightBoxes = [box(H1), box(H1)]
+    doc.schedule.baselineTasks = [
+      { uid: 1, name: 'B', start: '2026-12-01T08:00:00', finish: '2026-12-02T17:00:00', milestone: false, carry: {}, carryElements: [] },
+      { uid: 1, name: 'B2', start: '2026-12-01T08:00:00', finish: '2026-12-02T17:00:00', milestone: false, carry: {}, carryElements: [] },
+    ]
+    const { beta, notes } = convert(doc)
+    const data = beta.scheduleData
+    for (const list of ['tasks', 'calendars', 'resources', 'assignments', 'baselineTasks']) {
+      const keys = data[list].map((row: Obj) => row.uid)
+      expect(new Set(keys).size, list).toBe(keys.length)
+    }
+    for (const list of ['taskGroups', 'highlightBoxes']) {
+      const keys = data[list].map((row: Obj) => row.id)
+      expect(new Set(keys).size, list).toBe(keys.length)
+    }
+    expect(data.tasks.find((task: Obj) => task.name === 'Twin').grs.taskGroupId).toBe(G1)
+    expect(data.baselineTasks).toHaveLength(1)
+    expect(joined(notes)).toContain('DATA LOSS: a second baseline row for one task was dropped')
+    expect(data.highestIssuedUid).toBeGreaterThanOrEqual(Math.max(...data.tasks.map((task: Obj) => task.uid)))
+  })
+
+  it('R5: a task group, highlight box or comment box id that is not a UUID gets a derived UUID, references follow', () => {
+    const doc = twoTasks()
+    const odd = '2026-12-01T08:00:00+0900'
+    doc.schedule.taskGroups[0].id = odd
+    doc.schedule.taskGroupMembers[0].taskGroupId = odd
+    doc.schedule.taskGroups[1].parentId = odd
+    doc.documentSettings.pinnedTaskGroupIds = [odd]
+    const { beta, notes } = convert(doc)
+    const renamed = beta.scheduleData.tasks[0].grs.taskGroupId
+    expect(renamed).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(groupById(beta, G2).parentTaskGroupId).toBe(renamed)
+    expect(beta.documentSettings.pinnedTaskGroupIds).toEqual([renamed])
+    expect(joined(notes)).toContain('id was not a UUID')
+  })
+
+  it('IV-2: a task group derived from a task the document does not hold drops the reference', () => {
+    const doc = twoTasks()
+    doc.schedule.taskGroups[0].derivedFromTaskUid = 777
+    const { beta } = convert(doc)
+    expect(groupById(beta, G1).representativeTaskUid).toBeUndefined()
+  })
+
+  it('IV-9: a task or a highlight box drawn with nothing gets the theme line', () => {
+    const doc = twoTasks()
+    doc.schedule.taskVisuals[0] = visual(1, { fillColor: 'transparent', strokeColor: 'transparent' })
+    doc.schedule.highlightBoxes = [box(H1, { fillColor: '#123456', fillTransparencyPercent: 100, strokeColor: 'transparent' })]
+    const { beta } = convert(doc)
+    expect(beta.scheduleData.tasks[0].grs.style.stroke).toEqual({ color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 })
+    expect(beta.scheduleData.highlightBoxes[0].style.stroke.color).toEqual({ type: 'theme' })
+  })
+
+  it('IV-12: slopes longer than the plan are cut as alpha drew a rectangle, the start slope first', () => {
+    const doc = twoTasks()
+    doc.schedule.tasks[0] = alphaTask(1, { start: '2026-12-01T08:00:00', finish: '2026-12-04T17:00:00', fadeInDays: 2, fadeOutDays: 5 })
+    const grs = convert(doc).beta.scheduleData.tasks[0].grs
+    expect([grs.startSlopeCalendarDays, grs.finishSlopeCalendarDays]).toEqual([2, 1])
+  })
+
+  it('IV-15: an import origin later than the import count, or origins with no count, are brought within it', () => {
+    const doc = twoTasks()
+    doc.schedule.project.importSequence = 0
+    doc.schedule.taskOrigins = [
+      { taskUid: 1, sourceProjectId: null, sourceUid: 5, lastSeenImportSequence: 3, importSessionId: C1 },
+      { taskUid: 2, sourceProjectId: null, sourceUid: 6, lastSeenImportSequence: 0, importSessionId: C1 },
+    ]
+    const { beta } = convert(doc)
+    expect(beta.scheduleData.mspdiImportCount).toBe(1)
+    expect(beta.scheduleData.tasks.map((task: Obj) => task.grs.importOrigin.mspdiImportCountWhenLastIncluded)).toEqual([1, 1])
+  })
+
+  it('IV-19: a highlight box whose top task group is below its bottom one has them swapped', () => {
+    const doc = twoTasks()
+    doc.schedule.highlightBoxes = [box(H1, { topTaskGroupId: G2, bottomTaskGroupId: G1 })]
+    const hb = convert(doc).beta.scheduleData.highlightBoxes[0]
+    expect([hb.firstTaskGroupId, hb.lastTaskGroupId]).toEqual([G1, G2])
+  })
+
+  it('R3: date-times are read as the alpha GRS read them; a date alone is the whole day', () => {
+    const doc = twoTasks()
+    doc.schedule.tasks[0] = alphaTask(1, { start: '2026-12-01', finish: '2026-12-03', actualStart: ' 2026-12-01 08:00 ', actualFinish: '2026-12-02T17:00:00.000+09:00' })
+    doc.documentSettings.scrollDate = 'not a date'
+    const { beta, notes } = convert(doc)
+    expect(beta.scheduleData.tasks[0]).toMatchObject({ start: '2026-12-01T00:00:00', finish: '2026-12-03T23:59:00', actualStart: '2026-12-01T08:00:00', actualFinish: '2026-12-02T17:00:00' })
+    expect(joined(notes)).toContain('documentSettings.scrollDate held "not a date"')
+  })
+
+  it('a task that is its own parent is still refused: the alpha GRS refused it too (IV-4)', () => {
+    const doc = twoTasks()
+    doc.schedule.tasks[0].parentTaskUid = 1
+    expect(convertWith(doc)).toMatchObject({ ok: false, reason: 'invalidAlphaDocument' })
+  })
+})
+
+// Section: DFC-4029 guard
+// Why: nothing tied the converter to the rules the beta GRS refuses under; a new T-220 row or foreign key now
+// fails here until a case above, or the proof that the alpha GRS refused such a file too, is written down.
+describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
+  const ALPHA_REFUSED_TOO = 'the alpha GRS refused such a file too (checked by the differential run)'
+  const RULES: Record<string, string> = {
+    'IV-1': 'IV-1: repeated uids and ids',
+    'IV-2': 'every foreign key below',
+    'IV-3': 'pinnedOf drops a pinned task group the document does not hold',
+    'IV-4': ALPHA_REFUSED_TOO,
+    'IV-5': 'IV-2 / IV-18 / IV-5 case',
+    'IV-6': 'IV-2 / IV-6 case',
+    'IV-7': 'IV-7 case',
+    'IV-9': 'IV-9 case',
+    'IV-10': ALPHA_REFUSED_TOO,
+    'IV-11': ALPHA_REFUSED_TOO,
+    'IV-12': 'IV-12 case',
+    'IV-14': ALPHA_REFUSED_TOO,
+    'IV-15': 'IV-15 case',
+    'IV-16': 'the settings rules clamp to the beta bounds (scale names cases)',
+    'IV-17': ALPHA_REFUSED_TOO,
+    'IV-18': 'IV-2 / IV-18 / IV-5 case',
+    'IV-19': 'IV-19 case; a reversed day range is sorted (R6)',
+    'IV-20': 'IV-20 case',
+    'IV-21': ALPHA_REFUSED_TOO,
+    'IV-22': 'convertTaskStyle writes the shape from Task.milestone',
+    'IV-23': 'convertTask writes a style for every task',
+    'IV-24': ALPHA_REFUSED_TOO,
+  }
+  const FOREIGN_KEYS: Record<string, string> = {
+    'Assignment.resourceUid -> Resource.uid': 'assignment case',
+    'Assignment.taskUid -> Task.uid': 'assignment case',
+    'Calendar.baseCalendarUid -> Calendar.uid': 'calendar references case',
+    'HighlightBox.firstTaskGroupId -> TaskGroup.id': 'convertHighlightBoxes drops a box whose task group is missing',
+    'HighlightBox.lastTaskGroupId -> TaskGroup.id': 'convertHighlightBoxes drops a box whose task group is missing',
+    'LeaderTarget.highlightBoxId -> HighlightBox.id': 'REVIEW-1 a3 (F11)',
+    'LeaderTarget.taskGroupId -> TaskGroup.id': 'freePointOf',
+    'LeaderTarget.taskUid -> Task.uid': 'REVIEW-1 a3 (F11)',
+    'PredecessorLink.predecessorUid -> Task.uid': 'dependency case',
+    'Project.calendarUid -> Calendar.uid': 'calendar references case',
+    'Resource.calendarUid -> Calendar.uid': 'calendar references case',
+    'Task.calendarUid -> Calendar.uid': 'calendar references case',
+    'Task.grs.taskGroupId -> TaskGroup.id': 'IV-2 / IV-6 case',
+    'Task.parentTaskUid -> Task.uid': 'IV-2 / IV-6 case',
+    'TaskGroup.parentTaskGroupId -> TaskGroup.id': 'IV-2 / IV-18 / IV-5 case',
+    'TaskGroup.representativeTaskUid -> Task.uid': 'derived-from case',
+  }
+  it('the table T-220 rows the beta GRS refuses under are the ones listed here', () => {
+    const source = readFileSync(join(ROOT, 'src/entity/document-model/schedule/schedule-invariants.ts'), 'utf8')
+    const rows = [...source.matchAll(/^\s+row: '(IV-\d+)',$/gm)].map((hit) => hit[1])
+    expect(rows.sort()).toEqual(Object.keys(RULES).sort())
+  })
+  it('the beta foreign keys are the ones listed here', async () => {
+    const { ENTITY_ROWS } = await import('../../../src/entity/document-model/schedule/schedule-entities')
+    const keys = ENTITY_ROWS.flatMap((entry) => entry.foreignKeys.map((key) => `${entry.entity}.${key.fromColumn} -> ${key.child}.${key.toColumn}`))
+    expect(keys.sort()).toEqual(Object.keys(FOREIGN_KEYS).sort())
   })
 })

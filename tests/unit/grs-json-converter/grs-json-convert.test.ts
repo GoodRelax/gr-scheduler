@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
+import { betaOpenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
 
@@ -243,6 +244,13 @@ describe('JCR-25 / JCR-27 / JCB-6 converting one alpha file', () => {
     expect(readJson(join(cwd, 'out', 'plan.beta.json')).schemaVersionUtc).toBe(BETA_VERSION)
   })
 
+  it('DFC-4029: the beta GRS opens the converted file (schema, table T-220 rows and IV-17)', () => {
+    const cwd = freshFolder()
+    write(join(cwd, 'plan.json'), ALPHA_TEXT)
+    run(['--out', 'out', 'plan.json'], cwd)
+    expect(betaOpenRefusals(readJson(join(cwd, 'out', 'plan.beta.json')))).toEqual([])
+  })
+
   it('JCR-10: the input file is never changed', () => {
     const cwd = freshFolder()
     const input = write(join(cwd, 'plan.json'), ALPHA_TEXT)
@@ -345,8 +353,10 @@ describe('JCR-26 / JCR-7 skipped', () => {
 
 describe('JCR-25 / JCB-7 failed inputs: a failed line, nothing written for it, the next input still converted, exit 1', () => {
   const refusedAlpha = (): string => {
+    // Why: the alpha GRS refused a task that is its own parent too (IV-4), so JCS-1 still refuses it; DFC-4029
+    // mends what the alpha GRS opened, such as a task in no task group.
     const doc = structuredClone(ALPHA_DOC)
-    doc.schedule.taskGroupMembers = []
+    doc.schedule.tasks[0].parentTaskUid = doc.schedule.tasks[0].uid
     return JSON.stringify(doc)
   }
   const cases: { name: string; file: string; text: () => string; args?: string[]; reasonHas?: () => string }[] = [
@@ -360,7 +370,7 @@ describe('JCR-25 / JCB-7 failed inputs: a failed line, nothing written for it, t
       name: 'a stage refuses (JCR-6: the reason of the stage is shown)', file: 'refused.json', text: refusedAlpha,
       reasonHas: () => {
         const r = convertAlphaToBeta(JSON.parse(refusedAlpha()), BETA_VERSION)
-        if (r.ok) throw new Error('precondition: JCS-1 refuses a task in no task group')
+        if (r.ok) throw new Error('precondition: JCS-1 refuses a task that is its own parent')
         return r.message
       },
     },

@@ -17,6 +17,8 @@ export const ALPHA_SCHEMA_VERSION = '2026-10-19T00:35:37Z'
 export const SCHEMA_ADDRESS = 'https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json'
 
 const MAX_UID = 2147483647
+/** S-125: how deep task groups may nest (IV-5); the alpha and the beta share it. */
+const MAX_TASK_GROUP_DEPTH = 5
 const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
 /**
@@ -154,17 +156,54 @@ function isLongerThan(value, maxLength) {
   return typeof value === 'string' && [...value].length > maxLength
 }
 
-const DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/
 const TIME = /^(\d{2}):(\d{2}):(\d{2})/
 
+// The alpha GRS read a date-time lexically (calendar-day.ts, FR-054): spaces around it are trimmed, the date is
+// YYYY-MM-DD, then "T" or a space and a time HH:MM, with optional :SS, fraction and zone, which are not applied.
+const ALPHA_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/
+
 /**
- * R3: a schedule date-time to YYYY-MM-DDTHH:MM:SS; fraction and zone are cut, never applied.
- * @param {unknown} value @param {string} where @returns {string | undefined}
+ * A date-time as the alpha GRS read it, or null where the alpha GRS read none.
+ * @param {unknown} value @returns {{ day: string, time: string | undefined } | null}
  */
-function dateTime(value, where) {
+function alphaDateTimeOf(value) {
+  if (typeof value !== 'string') return null
+  const hit = ALPHA_DATE_TIME.exec(value.trim())
+  if (hit === null) return null
+  const [year, month, day] = [Number(hit[1]), Number(hit[2]), Number(hit[3])]
+  const round = new Date(Date.UTC(year, month - 1, day))
+  if (round.getUTCFullYear() !== year || round.getUTCMonth() !== month - 1 || round.getUTCDate() !== day) return null
+  if (hit[4] === undefined) return { day: `${hit[1]}-${hit[2]}-${hit[3]}`, time: undefined }
+  const [hour, minute, second] = [Number(hit[4]), Number(hit[5]), Number(hit[6] ?? 0)]
+  if (hour >= 24 || minute >= 60 || second >= 60) return null
+  return { day: `${hit[1]}-${hit[2]}-${hit[3]}`, time: `${hit[4]}:${hit[5]}:${hit[6] ?? '00'}` }
+}
+
+/**
+ * R3: a schedule date-time to YYYY-MM-DDTHH:MM:SS, read as the alpha GRS read it; fraction and zone are cut, never
+ * applied. A date without a time of day, which the alpha GRS read as the whole day (dayOf, finishSideDayOf),
+ * takes 00:00:00 on a start side and 23:59:00 on a finish side, the time the GRS writes for the end of a day
+ * (textOfDayEnd) (DFC-4029).
+ * @param {unknown} value @param {string} where @param {'start' | 'finish'} [side] @returns {string | undefined}
+ */
+function dateTime(value, where, side = 'start') {
   if (value === null || value === undefined) return undefined
-  if (typeof value === 'string' && DATE_TIME.test(value)) return value.slice(0, 19)
+  const read = alphaDateTimeOf(value)
+  if (read !== null) return `${read.day}T${read.time ?? (side === 'finish' ? '23:59:00' : '00:00:00')}`
   throw new Refusal('unconvertibleValue', `${where} holds the date-time ${JSON.stringify(value)}, which the beta shape cannot hold (it needs YYYY-MM-DDTHH:MM:SS with a four-digit year).`)
+}
+
+/**
+ * A date-time of documentSettings. The alpha GRS put the default in place of a value it could not read (OP-6),
+ * so such a value is dropped, with a note, instead of refusing the file (DFC-4029).
+ * @param {unknown} value @param {string} where @param {Notes} notes @returns {string | undefined}
+ */
+function settingDateTime(value, where, notes) {
+  if (value === null || value === undefined) return undefined
+  const read = alphaDateTimeOf(value)
+  if (read !== null) return `${read.day}T${read.time ?? '00:00:00'}`
+  notes.add(`${where} held ${JSON.stringify(value)}, which the alpha GRS could not read and replaced with its default; it was dropped`)
+  return undefined
 }
 
 /** @param {unknown} value @param {string} where @returns {string | undefined} */
@@ -283,6 +322,19 @@ function uuidDerivedFrom(source) {
   bytes[8] = (bytes[8] & 0x3f) | 0x80
   const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+/**
+ * A time zone of documentSettings. The alpha GRS put the default in place of a value it could not read (OP-6), so
+ * such a value is dropped with a note instead of refusing the file (DFC-4029).
+ * @param {unknown} value @param {string} where @param {Notes} notes
+ * @returns {{ utcOffset: string, daylight: boolean } | undefined}
+ */
+function settingZoneOf(value, where, notes) {
+  if (value === null || value === undefined) return undefined
+  if (typeof value === 'string' && /^UTC[+-]\d{2}:\d{2}( DST)?$/.test(value)) return utcOffsetOf(value)
+  notes.add(`${where} held ${JSON.stringify(value)}, which the alpha GRS could not read and replaced with its default; it was dropped`)
+  return undefined
 }
 
 /** @param {string} offsetKey such as "UTC+09:00" or "UTC-04:00 DST" */
@@ -466,7 +518,7 @@ function passthroughList(written, carried, precedingKey) {
 function convertDocument(alpha, betaSchemaVersionUtc, notes) {
   const checked = checkedAlphaDocument(alpha)
   const sessionIdOf = importSessionIdDeriver(checked)
-  const read = withUidsInRange(checked, notes)
+  const read = withAlphaFaultsMended(withUidsInRange(checked, notes), notes)
   const groups = convertTaskGroups(read.schedule, read.documentSettings, notes)
   const scheduleData = convertScheduleData(read.schedule, groups, sessionIdOf, notes)
   const beta = /** @type {Obj} */ ({})
@@ -521,6 +573,366 @@ function checkedAlphaDocument(alpha) {
     if (!Array.isArray(schedule[key])) throw new Refusal('invalidAlphaDocument', `The file says it is an alpha GRS JSON document but schedule.${key} is not an array.`)
   }
   return alpha
+}
+
+// --- what the alpha GRS opened but the beta GRS refuses (DFC-4029) --------------------------
+
+/**
+ * R13: the alpha GRS checked keys and references only in part (its IV-1 and IV-2 walk missed the nested rows and
+ * most lists), so it opened, drew and saved documents that the beta GRS refuses under IV-1, IV-2, IV-6, IV-7 and
+ * IV-18. Each such fault is mended here, on a copy, the way the alpha GRS read it, before any other rule runs.
+ * A value that the beta has no place for is dropped with a "DATA LOSS" note. Returns the copy.
+ * The table of every fault and its mend is in MAPPING.md, section "Faults the alpha GRS opened".
+ * @param {Obj} alpha @param {Notes} notes @returns {Obj}
+ */
+function withAlphaFaultsMended(alpha, notes) {
+  const copy = JSON.parse(JSON.stringify(alpha))
+  const schedule = copy.schedule
+  const issuer = uidIssuer(copy)
+  mendIdsThatAreNotUuids(copy, notes)
+  mendRepeatedKeys(schedule, issuer, notes)
+  mendCalendars(schedule, issuer, notes)
+  mendTaskGroupTree(schedule, notes)
+  mendTaskParents(schedule, notes)
+  mendTaskGroupMembers(schedule, notes)
+  mendDanglingReferences(schedule, notes)
+  mendImportCounts(schedule, notes)
+  if (issuer.isRaised()) copy.schedule.project.uidHighWaterMark = issuer.last()
+  return copy
+}
+
+/**
+ * IV-15: no task import origin may be last included in an MSPDI import later than the import count. The alpha
+ * GRS opened such counts. An origin later than the count is set to the count; origins with no import counted
+ * (count 0 or none) raise the count to 1, the first import, since an origin is made only by an import.
+ * @param {Obj} schedule @param {Notes} notes
+ */
+function mendImportCounts(schedule, notes) {
+  const origins = arrayOf(schedule.taskOrigins).filter(isObject)
+  if (origins.length === 0) return
+  const project = schedule.project
+  if (!isInteger(project.importSequence) || project.importSequence < 1) {
+    notes.add(`The document held task import origins but an MSPDI import count of ${JSON.stringify(project.importSequence ?? null)}; the count is written as 1, the first import`)
+    project.importSequence = 1
+  }
+  for (const origin of origins) {
+    if (!isInteger(origin.lastSeenImportSequence) || origin.lastSeenImportSequence <= project.importSequence) continue
+    notes.add(`A task import origin was last included in an import later than the MSPDI import count (${project.importSequence}); it is written as included in the latest import`, origin.taskUid)
+    origin.lastSeenImportSequence = project.importSequence
+  }
+}
+
+/**
+ * Fresh uids above every uid in use (the four lists that highestIssuedUid counts, and uidHighWaterMark).
+ * @param {Obj} alpha
+ */
+function uidIssuer(alpha) {
+  const schedule = alpha.schedule
+  const lists = [schedule.tasks, schedule.calendars, schedule.resources, schedule.assignments]
+  let last = lists.flat().reduce((high, row) => (isObject(row) && isUid(row.uid) && row.uid > high ? row.uid : high), 0)
+  if (isUid(schedule.project.uidHighWaterMark)) last = Math.max(last, schedule.project.uidHighWaterMark)
+  let raised = false
+  return {
+    /** @param {string} what @returns {number} */
+    next(what) {
+      if (last >= MAX_UID) throw new Refusal('unconvertibleValue', `A ${what} needs a fresh uid, and no free uid is left in 1..2147483647.`)
+      last += 1
+      raised = true
+      return last
+    },
+    last: () => last,
+    isRaised: () => raised,
+  }
+}
+
+/** @param {unknown} id */
+function idKey(id) {
+  return typeof id === 'string' ? id.toLowerCase() : id
+}
+
+/**
+ * R5. The alpha GRS opened a task group, highlight box or comment box whose id is not a UUID. Such an id is
+ * replaced by a UUID derived from it, and every reference that names the same text is rewritten, as the alpha
+ * GRS matched ids by their text.
+ * @param {Obj} alpha @param {Notes} notes
+ */
+function mendIdsThatAreNotUuids(alpha, notes) {
+  const schedule = alpha.schedule
+  const settings = alpha.documentSettings
+  for (const [key, what, references] of /** @type {[string, string, [unknown, string][]][]} */ ([
+    ['taskGroups', 'task group', [
+      [schedule.taskGroups, 'parentId'], [schedule.taskGroupMembers, 'taskGroupId'], [schedule.highlightBoxes, 'topTaskGroupId'],
+      [schedule.highlightBoxes, 'bottomTaskGroupId'], [schedule.commentBoxes, 'anchorTaskGroupId'], [[settings], 'scrollTaskGroupId'],
+    ]],
+    ['highlightBoxes', 'highlight box', [[schedule.commentBoxes, 'anchorHighlightBoxId']]],
+    ['commentBoxes', 'comment box', []],
+  ])) {
+    /** @type {Map<string, string>} */
+    const renamed = new Map()
+    for (const row of arrayOf(schedule[key])) {
+      if (!isObject(row) || typeof row.id !== 'string' || UUID.test(row.id.toLowerCase())) continue
+      const fresh = renamed.get(row.id) ?? uuidDerivedFrom(`grs-alpha-to-beta id that is not a UUID\n${key}\n${row.id}`)
+      renamed.set(row.id, fresh)
+      notes.add(`A ${what} id was not a UUID; it was replaced by a UUID derived from it, and every reference to it was rewritten`, `${JSON.stringify(row.id)} -> ${fresh}`)
+      row.id = fresh
+    }
+    if (renamed.size === 0) continue
+    for (const [rows, column] of references) {
+      for (const row of arrayOf(rows)) if (isObject(row) && renamed.has(row[column])) row[column] = renamed.get(row[column])
+    }
+    if (key === 'taskGroups' && Array.isArray(settings.pinnedTaskGroupIds)) {
+      settings.pinnedTaskGroupIds = settings.pinnedTaskGroupIds.map((/** @type {unknown} */ id) => (typeof id === 'string' && renamed.has(id) ? renamed.get(id) : id))
+    }
+  }
+}
+
+/**
+ * IV-1. A second task, calendar, resource or assignment with a uid already held gets a fresh uid; every
+ * reference keeps pointing at the first, as the alpha GRS found the first. A second task group, highlight box or
+ * comment box with an id already held gets an id derived from the file. A second baseline row for one task is
+ * dropped. A uid outside the beta range is left to R8.
+ * @param {Obj} schedule @param {ReturnType<typeof uidIssuer>} issuer @param {Notes} notes
+ */
+function mendRepeatedKeys(schedule, issuer, notes) {
+  for (const [key, what] of /** @type {[string, string][]} */ ([['tasks', 'task'], ['calendars', 'calendar'], ['resources', 'resource'], ['assignments', 'assignment']])) {
+    const seen = new Set()
+    for (const row of arrayOf(schedule[key])) {
+      if (!isObject(row) || !isUid(row.uid)) continue
+      if (!seen.has(row.uid)) {
+        seen.add(row.uid)
+        continue
+      }
+      const fresh = issuer.next(what)
+      notes.add(`A ${what} held a uid that an earlier ${what} already held; it was given a fresh uid, and every reference to the uid still points at the earlier ${what}`, `${row.uid} -> ${fresh}`)
+      row.uid = fresh
+    }
+  }
+  for (const [key, what] of /** @type {[string, string][]} */ ([['taskGroups', 'task group'], ['highlightBoxes', 'highlight box'], ['commentBoxes', 'comment box']])) {
+    const seen = new Set()
+    arrayOf(schedule[key]).forEach((row, index) => {
+      if (!isObject(row) || typeof row.id !== 'string') return
+      if (!seen.has(idKey(row.id))) {
+        seen.add(idKey(row.id))
+        return
+      }
+      const fresh = uuidDerivedFrom(`grs-alpha-to-beta repeated id\n${key}\n${index}\n${row.id}`)
+      notes.add(`A ${what} held an id that an earlier ${what} already held; it was given a new id, and every reference to the id still points at the earlier ${what}`, `${row.id} -> ${fresh}`)
+      row.id = fresh
+      seen.add(fresh)
+    })
+  }
+  if (Array.isArray(schedule.baselineTasks)) {
+    const seen = new Set()
+    schedule.baselineTasks = schedule.baselineTasks.filter((/** @type {unknown} */ row) => {
+      if (!isObject(row) || !seen.has(row.uid)) {
+        if (isObject(row)) seen.add(row.uid)
+        return true
+      }
+      notes.add('DATA LOSS: a second baseline row for one task was dropped; the first row is kept', row.uid)
+      return false
+    })
+  }
+}
+
+/**
+ * IV-7 and IV-2 on calendars. The alpha GRS counted days by the project calendar, else the base calendar of the
+ * lowest ordinal, else a built-in Monday-to-Friday calendar (working-calendar.ts, FR-054). A document without a
+ * calendar gets that built-in calendar; a project calendar uid that names no calendar is pointed at the
+ * calendar the alpha GRS used. A task, resource or base calendar uid that names no calendar is dropped (the
+ * alpha GRS found nothing there).
+ * @param {Obj} schedule @param {ReturnType<typeof uidIssuer>} issuer @param {Notes} notes
+ */
+function mendCalendars(schedule, issuer, notes) {
+  const calendars = schedule.calendars
+  const held = () => new Set(calendars.filter(isObject).map((/** @type {Obj} */ row) => row.uid))
+  const builtIn = () => {
+    const uid = issuer.next('calendar')
+    calendars.push({
+      uid, name: null, isBaseCalendar: true, baseCalendarUid: null, ordinal: 0, carry: {}, carryElements: [],
+      weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType, ordinal) => ({
+        ordinal, dayType, dayWorking: dayType >= 2 && dayType <= 6, workingTimes: [], carry: {}, carryElements: [],
+      })),
+      exceptions: [],
+    })
+    return uid
+  }
+  const project = schedule.project
+  if (calendars.length === 0) {
+    const uid = builtIn()
+    notes.add(`The document had no calendar; the calendar the alpha GRS counted days by in its place (Monday to Friday working) is written as calendar ${uid}, and the project uses it`)
+    project.calendarUid = uid
+  } else if (isUid(project.calendarUid) && !held().has(project.calendarUid)) {
+    const base = calendars.filter((/** @type {unknown} */ row) => isObject(row) && row.isBaseCalendar === true)
+      .reduce((/** @type {Obj | undefined} */ best, /** @type {Obj} */ row) => (best === undefined || (row.ordinal ?? 0) < (best.ordinal ?? 0) ? row : best), undefined)
+    const uid = base === undefined ? builtIn() : base.uid
+    notes.add(`project.calendarUid named calendar ${project.calendarUid}, which the document does not hold; it now names calendar ${uid}, the one the alpha GRS counted days by in its place`)
+    project.calendarUid = uid
+  }
+  const uids = held()
+  for (const [rows, what] of /** @type {[unknown, string][]} */ ([[schedule.tasks, 'task'], [schedule.resources, 'resource']])) {
+    for (const row of arrayOf(rows)) {
+      if (!isObject(row) || !isUid(row.calendarUid) || uids.has(row.calendarUid)) continue
+      notes.add(`A ${what} named a calendar the document does not hold; the reference was dropped`, `${row.uid} -> ${row.calendarUid}`)
+      row.calendarUid = null
+    }
+  }
+  for (const row of calendars) {
+    if (!isObject(row) || !isUid(row.baseCalendarUid) || uids.has(row.baseCalendarUid)) continue
+    notes.add('A calendar named a base calendar the document does not hold; the reference was dropped', `${row.uid} -> ${row.baseCalendarUid}`)
+    row.baseCalendarUid = null
+  }
+}
+
+/**
+ * IV-2 and IV-18 on task groups. The alpha GRS drew a task group whose parent is not in the document at the top
+ * level (inTreeOrder in drawn-task-groups.ts); so does the beta now. A loop of task groups is cut at its first
+ * group in array order, which then stands at the top level. A group deeper than S-125 moves up (IV-5).
+ * @param {Obj} schedule @param {Notes} notes
+ */
+function mendTaskGroupTree(schedule, notes) {
+  const groups = arrayOf(schedule.taskGroups).filter(isObject)
+  const ids = new Set(groups.map((group) => idKey(group.id)))
+  for (const group of groups) {
+    if (group.parentId === null || group.parentId === undefined || ids.has(idKey(group.parentId))) continue
+    notes.add('A task group named a parent task group the document does not hold; it stands at the top level, where the alpha GRS drew it', group.id)
+    group.parentId = null
+  }
+  for (;;) {
+    const reached = new Set()
+    /** @type {Map<unknown, Obj[]>} */
+    const children = new Map()
+    for (const group of groups) {
+      const parent = group.parentId === null || group.parentId === undefined ? null : idKey(group.parentId)
+      children.set(parent, [...(children.get(parent) ?? []), group])
+    }
+    const walk = (/** @type {unknown} */ parent) => {
+      for (const child of children.get(parent) ?? []) {
+        if (reached.has(idKey(child.id))) continue
+        reached.add(idKey(child.id))
+        walk(idKey(child.id))
+      }
+    }
+    walk(null)
+    const cut = groups.find((group) => !reached.has(idKey(group.id)))
+    if (cut === undefined) break
+    notes.add('A loop of task groups (each the parent of the next) was cut: its first task group in the file stands at the top level', cut.id)
+    cut.parentId = null
+  }
+  // IV-5: S-125 allows task groups 5 deep. The alpha GRS drew deeper ones; a group deeper than that moves up to
+  // the deepest level allowed, under its ancestor there, keeping its place in the tree order.
+  const byId = new Map(groups.map((group) => [idKey(group.id), group]))
+  /** @param {Obj} group @returns {Obj[]} the ancestors, nearest first */
+  const ancestorsOf = (group) => {
+    const out = []
+    for (let at = byId.get(idKey(group.parentId)); at !== undefined; at = byId.get(idKey(at.parentId))) out.push(at)
+    return out
+  }
+  for (const group of groups) {
+    const ancestors = ancestorsOf(group)
+    if (ancestors.length < MAX_TASK_GROUP_DEPTH) continue
+    const keeper = /** @type {Obj} */ (ancestors[ancestors.length - (MAX_TASK_GROUP_DEPTH - 1)])
+    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels the beta allows (IV-5); it moved up to level ${MAX_TASK_GROUP_DEPTH}, under its ancestor there`, `${group.id} -> under ${keeper.id}`)
+    group.parentId = keeper.id
+  }
+}
+
+/**
+ * IV-2 on Task.parentTaskUid. A task whose parent task is not in the document stands at the top level of the WBS.
+ * (A loop of parent tasks is refused: the alpha GRS refused it too, IV-4.)
+ * @param {Obj} schedule @param {Notes} notes
+ */
+function mendTaskParents(schedule, notes) {
+  const uids = new Set(schedule.tasks.filter(isObject).map((/** @type {Obj} */ task) => task.uid))
+  for (const task of schedule.tasks) {
+    if (!isObject(task) || task.parentTaskUid === null || task.parentTaskUid === undefined || uids.has(task.parentTaskUid)) continue
+    notes.add('A task named a parent task the document does not hold; it stands at the top level of the WBS', `${task.uid} -> ${task.parentTaskUid}`)
+    task.parentTaskUid = null
+  }
+}
+
+/**
+ * IV-6. The alpha GRS drew a task only through its task group member row; a task without one, or whose row names
+ * a task group that is not in the document, was not drawn but was kept, searched and saved. The beta needs a task
+ * group for every task: such a task goes into the task group of its nearest parent task that has one, else into
+ * the first top-level task group. A document without a task group (IV-20) gets one task group without a name,
+ * which then holds every task.
+ * @param {Obj} schedule @param {Notes} notes
+ */
+function mendTaskGroupMembers(schedule, notes) {
+  const tasks = schedule.tasks.filter(isObject)
+  if (arrayOf(schedule.taskGroups).filter(isObject).length === 0) {
+    const id = uuidDerivedFrom(`grs-alpha-to-beta task group for tasks without one\n${JSON.stringify(tasks.map((/** @type {Obj} */ task) => task.uid))}`)
+    schedule.taskGroups = [{ id, parentId: null, name: null, derivedFromTaskUid: null, order: 0, treeState: 'auto', editPermission: null, color: null, minHeightPx: null }]
+    notes.add(`The document had no task group (so the alpha GRS drew no task), which the beta needs at least one of (IV-20); one task group without a name is written, and holds every task, ${id}`)
+  }
+  const groups = arrayOf(schedule.taskGroups).filter(isObject)
+  const ids = new Set(groups.map((group) => idKey(group.id)))
+  const uids = new Set(tasks.map((/** @type {Obj} */ task) => task.uid))
+  /** @type {Map<unknown, unknown>} */
+  const groupOf = new Map()
+  schedule.taskGroupMembers = schedule.taskGroupMembers.filter((/** @type {unknown} */ member) => {
+    if (!isObject(member) || !uids.has(member.taskUid) || groupOf.has(member.taskUid)) return true
+    if (!ids.has(idKey(member.taskGroupId))) {
+      notes.add('A task group member row named a task group the document does not hold and was dropped', `${member.taskUid} -> ${member.taskGroupId}`)
+      return false
+    }
+    groupOf.set(member.taskUid, member.taskGroupId)
+    return true
+  })
+  const top = groups.filter((group) => group.parentId === null || group.parentId === undefined)
+    .map((group, index) => ({ group, index }))
+    .sort((a, b) => (a.group.order ?? 0) - (b.group.order ?? 0) || a.index - b.index)[0]?.group ?? groups[0]
+  const parentOf = new Map(tasks.map((/** @type {Obj} */ task) => [task.uid, task.parentTaskUid]))
+  for (const task of tasks) {
+    if (groupOf.has(task.uid)) continue
+    let found
+    const seen = new Set([task.uid])
+    for (let at = parentOf.get(task.uid); at !== null && at !== undefined && !seen.has(at); at = parentOf.get(at)) {
+      seen.add(at)
+      if (groupOf.has(at)) {
+        found = groupOf.get(at)
+        break
+      }
+    }
+    const groupId = found ?? top.id
+    notes.add(`A task was in no task group that the alpha GRS could draw (so the alpha GRS did not draw it); it is put in the task group of its nearest parent task, else in the first top-level task group, and is drawn now`, `${task.uid} -> ${groupId}`)
+    schedule.taskGroupMembers.push({ taskUid: task.uid, taskGroupId: groupId })
+  }
+}
+
+/**
+ * IV-2 on the rows that only point: a dependency on a task, an assignment of a task or a resource, and the task
+ * a task group was derived from. The alpha GRS drew nothing for a pointer at nothing. A dependency or an
+ * assignment that points at nothing has no place in the beta and is dropped (DATA LOSS note with what it held);
+ * a derived-from task uid that points at nothing is dropped. A uid outside the beta range is left to R8.
+ * @param {Obj} schedule @param {Notes} notes
+ */
+function mendDanglingReferences(schedule, notes) {
+  const taskUids = new Set(schedule.tasks.filter(isObject).map((/** @type {Obj} */ task) => task.uid))
+  const resourceUids = new Set(arrayOf(schedule.resources).filter(isObject).map((/** @type {Obj} */ row) => row.uid))
+  for (const task of schedule.tasks) {
+    if (!isObject(task) || !Array.isArray(task.dependencies)) continue
+    task.dependencies = task.dependencies.filter((/** @type {unknown} */ link) => {
+      if (!isObject(link) || !isUid(link.predecessorUid) || taskUids.has(link.predecessorUid)) return true
+      notes.add('DATA LOSS: a dependency on a task the document does not hold was dropped (the alpha GRS drew no line for it); successor <- predecessor', `${task.uid} <- ${link.predecessorUid}`)
+      return false
+    })
+  }
+  if (Array.isArray(schedule.assignments)) {
+    schedule.assignments = schedule.assignments.filter((/** @type {unknown} */ row) => {
+      if (!isObject(row)) return true
+      const lostTask = isUid(row.taskUid) && !taskUids.has(row.taskUid)
+      const lostResource = isUid(row.resourceUid) && !resourceUids.has(row.resourceUid)
+      if (!lostTask && !lostResource) return true
+      notes.add('DATA LOSS: an assignment of a task or a resource the document does not hold was dropped; assignment (task, resource)', `${row.uid} (${row.taskUid}, ${row.resourceUid})`)
+      return false
+    })
+  }
+  for (const group of arrayOf(schedule.taskGroups)) {
+    if (!isObject(group) || !isUid(group.derivedFromTaskUid) || taskUids.has(group.derivedFromTaskUid)) continue
+    notes.add('A task group named the task it was derived from, which the document does not hold; the reference was dropped', `${group.id} -> ${group.derivedFromTaskUid}`)
+    group.derivedFromTaskUid = null
+  }
 }
 
 // --- uids outside the beta range (F10) -------------------------------------------
@@ -640,7 +1052,7 @@ function convertChangeLog(changeLog, notes) {
 // --- task groups --------------------------------------------------------------
 
 /**
- * @typedef {{ list: Obj[], ids: Set<string>, nameOf: Map<string, string> }} Groups
+ * @typedef {{ list: Obj[], ids: Set<string>, nameOf: Map<string, string>, rank: Map<string, number> }} Groups
  */
 
 /**
@@ -706,7 +1118,8 @@ function convertTaskGroups(schedule, settings, notes) {
   if (seen.size !== alphaById.size) {
     throw new Refusal('invalidAlphaDocument', 'The task group tree has a cycle: some task groups cannot be reached from the top level.')
   }
-  return { list, ids, nameOf }
+  const rank = new Map(list.map((group, index) => [/** @type {string} */ (group.id), index]))
+  return { list, ids, nameOf, rank }
 }
 
 /**
@@ -934,7 +1347,7 @@ function convertException(row, calendarUid, notes) {
   const out = {}
   put(out, 'name', text(row.name, 512, `${where} name`, notes))
   put(out, 'fromDate', dateTime(row.fromDate, `${where} fromDate`))
-  put(out, 'toDate', dateTime(row.toDate, `${where} toDate`))
+  put(out, 'toDate', dateTime(row.toDate, `${where} toDate`, 'finish'))
   if (typeof row.dayWorking === 'boolean') out.dayWorking = row.dayWorking
   if (isInteger(row.recurrenceKind) && row.recurrenceKind >= 1 && row.recurrenceKind <= 9) out.type = row.recurrenceKind
   const carry = isObject(row.carry) ? row.carry : {}
@@ -1084,7 +1497,7 @@ function plannedDatesOf(tasks, project, notes) {
   const ends = tasks.map((task) => ({
     task,
     start: dateTime(task.start, `The start of task ${task.uid}`),
-    finish: dateTime(task.finish, `The finish of task ${task.uid}`),
+    finish: dateTime(task.finish, `The finish of task ${task.uid}`, 'finish'),
   }))
   /** @type {{ value: string, source: string } | undefined} */
   let fallback
@@ -1129,6 +1542,23 @@ function planFallbackOf(ends, project, uid) {
  */
 
 /**
+ * IV-12: the two slopes may not be longer, together, than the plan in calendar days. The alpha GRS opened such
+ * slopes, and a task whose plan the converter fills (F2) may hold slopes longer than the filled plan. They are cut as the alpha GRS drew a rectangle (clampedFade in
+ * schedule-layout.ts): the start slope first, the finish slope gets what is left (DFC-4029).
+ * @param {Obj} grs @param {{ start: string, finish: string }} plan @param {number} uid @param {Notes} notes
+ */
+function fitSlopesInPlan(grs, plan, uid, notes) {
+  const fadeIn = grs.startSlopeCalendarDays ?? 0
+  const fadeOut = grs.finishSlopeCalendarDays ?? 0
+  const span = Math.round((Date.parse(`${plan.finish.slice(0, 10)}T00:00:00Z`) - Date.parse(`${plan.start.slice(0, 10)}T00:00:00Z`)) / 86400000)
+  if (fadeIn + fadeOut <= span) return
+  const keptIn = Math.min(fadeIn, Math.max(span, 0))
+  if (grs.startSlopeCalendarDays !== undefined) grs.startSlopeCalendarDays = keptIn
+  if (grs.finishSlopeCalendarDays !== undefined) grs.finishSlopeCalendarDays = Math.min(fadeOut, Math.max(span, 0) - keptIn)
+  notes.add('The start and finish slopes of a task were longer, together, than its plan in calendar days (IV-12), and were cut to fit it, as alpha drew them: the start slope first', uid)
+}
+
+/**
  * @param {Obj} task @param {TaskJoin} joined @param {Notes} notes
  */
 function convertTask(task, joined, notes) {
@@ -1145,13 +1575,13 @@ function convertTask(task, joined, notes) {
   put(out, 'name', text(task.name, 512, `The name of ${where}`, notes))
   out.start = joined.plan.start
   out.finish = joined.plan.finish
-  put(out, 'stop', dateTime(task.stop, `The stop of ${where}`))
+  put(out, 'stop', dateTime(task.stop, `The stop of ${where}`, 'finish'))
   put(out, 'resume', dateTime(task.resume, `The resume of ${where}`))
   if (typeof task.resumeValid === 'boolean') out.resumeValid = task.resumeValid
   if (typeof task.milestone === 'boolean') out.milestone = task.milestone
   if (isInteger(task.percentComplete) && task.percentComplete >= 0) out.percentComplete = task.percentComplete
   put(out, 'actualStart', dateTime(task.actualStart, `The actual start of ${where}`))
-  put(out, 'actualFinish', dateTime(task.actualFinish, `The actual finish of ${where}`))
+  put(out, 'actualFinish', dateTime(task.actualFinish, `The actual finish of ${where}`, 'finish'))
   if (task.calendarUid !== null && task.calendarUid !== undefined) {
     if (isUid(task.calendarUid)) out.calendarUid = task.calendarUid
     else notes.add('A task calendar uid outside 1..2147483647 (MSPDI -1 = the project calendar) was dropped', task.uid)
@@ -1167,6 +1597,7 @@ function convertTask(task, joined, notes) {
   const grs = {}
   if (isInteger(task.fadeInDays) && task.fadeInDays >= 0) grs.startSlopeCalendarDays = task.fadeInDays
   if (isInteger(task.fadeOutDays) && task.fadeOutDays >= 0) grs.finishSlopeCalendarDays = task.fadeOutDays
+  fitSlopesInPlan(grs, joined.plan, task.uid, notes)
   grs.style = convertTaskStyle(task, joined.visual, notes)
   grs.taskGroupId = joined.groupId
   put(grs, 'importOrigin', convertOrigin(joined.origin, task.uid, joined.sessionIdOf, notes))
@@ -1247,6 +1678,11 @@ function convertTaskStyle(task, visual, notes) {
     const width = isInteger(visual.strokeWidthPx) ? Math.max(1, Math.round(visual.strokeWidthPx * 0.625)) : 1
     style.stroke = { color: stroke, opacityPercent: 100, widthPx: clamp(width, 1, 10) }
   }
+  if (style.fill === undefined && style.stroke === undefined) {
+    // IV-9: the beta draws no task with neither fill nor line; the alpha GRS opened and drew it unseen (DFC-4029).
+    style.stroke = { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 }
+    notes.add('A task drawn with a transparent fill and a transparent outline (unseen in the alpha GRS) gets the theme outline, since the beta draws no task with neither', task.uid)
+  }
   return style
 }
 
@@ -1288,7 +1724,7 @@ function convertBaselineTasks(rows, notes) {
   const out = []
   for (const row of arrayOf(rows)) {
     const start = dateTime(row.start, `The baseline start of task ${row.uid}`)
-    const finish = dateTime(row.finish, `The baseline finish of task ${row.uid}`)
+    const finish = dateTime(row.finish, `The baseline finish of task ${row.uid}`, 'finish')
     if (!isUid(row.uid) || start === undefined || finish === undefined) {
       notes.add('DATA LOSS: a baseline task with a uid outside 1..2147483647 or without start or finish was dropped', row.uid)
       continue
@@ -1348,9 +1784,17 @@ function convertHighlightBoxes(rows, groups, notes) {
     style.fill = boxFill(row.fillColor, row.fillTransparencyPercent, 50, notes, `highlight box ${id} fill`)
     const stroke = colorOf(row.strokeColor, notes, `highlight box ${id} frame`)
     if (stroke !== 'transparent') style.stroke = { color: stroke, opacityPercent: 100, widthPx: boxStrokeWidth(row.strokeWidthPx) }
+    if (style.fill.opacityPercent === 0 && style.stroke === undefined) {
+      // IV-9: the beta draws no highlight box with neither a seen fill nor a frame; the alpha GRS drew it unseen (DFC-4029).
+      style.stroke = { color: { type: 'theme' }, opacityPercent: 100, widthPx: boxStrokeWidth(row.strokeWidthPx) }
+      notes.add('A highlight box with a transparent fill and a transparent frame (unseen in the alpha GRS) gets the theme frame, since the beta draws no box with neither', id)
+    }
     // R6: alpha drew from the day of the earlier end through the whole day of the later end (highlight-box.ts).
     const [firstDay, lastDay] = [dayPartOf(start), dayPartOf(finish)].sort()
-    out.push({ id, style, firstDay, lastDay, firstTaskGroupId: top, lastTaskGroupId: bottom })
+    // IV-19: alpha drew between the two task groups in either order; the beta needs the upper one first.
+    const [first, last] = (groups.rank.get(top) ?? 0) <= (groups.rank.get(bottom) ?? 0) ? [top, bottom] : [bottom, top]
+    if (first !== top) notes.add('A highlight box whose top task group was below its bottom task group has the two swapped, as alpha drew it between them', id)
+    out.push({ id, style, firstDay, lastDay, firstTaskGroupId: first, lastTaskGroupId: last })
   }
   return out
 }
@@ -1492,13 +1936,12 @@ function convertSettings(settings, schedule, scheduleData, groups, notes) {
   out.fontSizePreset = { S: 'small', M: 'medium', L: 'large' }[/** @type {string} */ (settings.fontSizeStep)] ?? 'medium'
   out.isThemeMonochrome = settings.isThemeMonochrome === true
   out.themeHue = themeHueOf(schedule.project.themeHue, notes)
-  out.viewTimeZone = settings.viewTimeZone === null || settings.viewTimeZone === undefined
-    ? { type: 'sameAsScheduleData' }
-    : { type: 'fixed', utcOffset: utcOffsetOf(String(settings.viewTimeZone)).utcOffset }
-  put(out, 'additionalTimeZones', arrayOf(settings.displayTimeZones).slice(0, 4).map((key) => {
-    const { utcOffset, daylight } = utcOffsetOf(String(key))
-    return { utcOffset, zoneNameType: daylight ? 'daylight' : 'standard' }
-  }))
+  const viewZone = settingZoneOf(settings.viewTimeZone, 'documentSettings.viewTimeZone', notes)
+  out.viewTimeZone = viewZone === undefined ? { type: 'sameAsScheduleData' } : { type: 'fixed', utcOffset: viewZone.utcOffset }
+  put(out, 'additionalTimeZones', arrayOf(settings.displayTimeZones).slice(0, 4)
+    .map((key) => settingZoneOf(key, 'A time zone of documentSettings.displayTimeZones', notes))
+    .filter((zone) => zone !== undefined)
+    .map(({ utcOffset, daylight }) => ({ utcOffset, zoneNameType: daylight ? 'daylight' : 'standard' })))
   out.isTimeOfDayVisible = settings.isTimeOfDayVisible === true
   out.dayWidthPx = clamp(tidy(3.75 * (typeof settings.zoomX === 'number' ? settings.zoomX : 1)), 0.075, 900)
   out.fitDayRange = fitDayRangeOf(settings, notes)
@@ -1543,8 +1986,8 @@ function convertSettings(settings, schedule, scheduleData, groups, notes) {
 /** @param {Obj} settings @param {Notes} notes */
 function fitDayRangeOf(settings, notes) {
   if (settings.isFitSpanFixed !== true) return { type: 'automatic' }
-  const start = dateTime(settings.fitSpanStart, 'documentSettings.fitSpanStart')
-  const finish = dateTime(settings.fitSpanFinish, 'documentSettings.fitSpanFinish')
+  const start = settingDateTime(settings.fitSpanStart, 'documentSettings.fitSpanStart', notes)
+  const finish = settingDateTime(settings.fitSpanFinish, 'documentSettings.fitSpanFinish', notes)
   // As alpha read it (FX-1, json-codec pairedFitSpan): days only; one dated end is copied to the other,
   // a reversed finish is pulled to the start, and no dated end reads unfixed.
   const firstDay = start === undefined ? (finish === undefined ? undefined : dayPartOf(finish)) : dayPartOf(start)
@@ -1579,7 +2022,7 @@ function pinnedOf(ids, groups, notes) {
 
 /** @param {Obj} settings @param {Groups} groups @param {Notes} notes */
 function scrollPositionOf(settings, groups, notes) {
-  const date = dateTime(settings.scrollDate, 'documentSettings.scrollDate')
+  const date = settingDateTime(settings.scrollDate, 'documentSettings.scrollDate', notes)
   const groupId = typeof settings.scrollTaskGroupId === 'string' ? settings.scrollTaskGroupId.toLowerCase() : undefined
   const known = groupId !== undefined && groups.ids.has(groupId)
   if (date === undefined || !known) {
@@ -1686,8 +2129,8 @@ function columnFiltersOf(filters, window, notes) {
       notes.add(`A second column filter on one column of the ${window} was dropped`, column)
       continue
     }
-    const fromDate = dateTime(filter.fromDate, `A column filter of the ${window}`)
-    const toDate = dateTime(filter.toDate, `A column filter of the ${window}`)
+    const fromDate = settingDateTime(filter.fromDate, `A column filter of the ${window}`, notes)
+    const toDate = settingDateTime(filter.toDate, `A column filter of the ${window}`, notes)
     if (fromDate !== undefined || toDate !== undefined) {
       /** @type {Obj} */
       const range = { type: 'dateRange', column }
