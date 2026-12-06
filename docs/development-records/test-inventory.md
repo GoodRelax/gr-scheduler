@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 541 | 6862 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 210 | 1415 | 3 | 1 | 0 | 2 |
+| `system` | TS-3 | - | 210 | 1415 | 2 | 0 | 0 | 2 |
 | `unit` | TS-6 | - | 253 | 4717 | 1 | 1 | 2 | 2 |
 | `use-case` | TS-1 | VT-1 | 21 | 30 | 0 | 0 | 0 | 0 |
-| **all** | | | 1031 | 13117 | 14 | 2 | 14 | 8 |
+| **all** | | | 1031 | 13117 | 13 | 1 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -55,12 +55,12 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | - |
 
-## 5. Expected-to-fail cases (14)
+## 5. Expected-to-fail cases (13)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 10 of 14.
+named either way: 10 of 13.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
@@ -76,7 +76,6 @@ named either way: 10 of 14.
 | `tests/contract/usecase-one-to-one.contract.test.ts` | T-062 | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
-| `tests/system/t-621-zoom-to-fit-on-the-shipped-build.test.ts` | (title computed at run time) | DFC-3845 |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
 ## 6. The unit files kept for now (253) -- listing only
@@ -1080,7 +1079,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-603-t-375-date-times-in-the-view-zone-and-in-the-picture.test.ts` | 2 | - | - | T-375, T-603 | TX-4, TX-9 | - | - | - | - |
 | `tests/system/t-608-the-shape-floor-and-no-draw-all-count.test.ts` | 3 | - | - | T-608 | GA-9, S-49, S-236 | - | - | - | - |
 | `tests/system/t-609-pinned-task-groups-on-the-shipped-build.test.ts` | 3 | FR-098 | - | T-206, T-609 | S-151, S-214 | - | - | - | - |
-| `tests/system/t-621-zoom-to-fit-on-the-shipped-build.test.ts` | 4 | FR-055 | - | T-203, T-621 | - | - | DFC-3845 | 1: DFC-3845 | - |
+| `tests/system/t-621-zoom-to-fit-on-the-shipped-build.test.ts` | 4 | FR-055 | - | T-203, T-621 | - | - | - | - | - |
 | `tests/system/t-623-the-record-keeps-the-newest-more.test.ts` | 1 | FR-102 | - | T-206, T-623 | S-207 | - | - | - | - |
 | `tests/system/t-627-highlight-and-comment-boxes-on-the-shipped-build.test.ts` | 4 | FR-019, FR-320, FR-323 | - | T-016, T-109, T-206, T-217, T-625, T-627, T-628 | HB-12, S-208, S-312 | - | - | - | - |
 | `tests/system/t-668-the-agent-api-entrance-and-its-memory.test.ts` | 3 | - | - | T-666, T-668 | IC-20 | - | - | - | - |

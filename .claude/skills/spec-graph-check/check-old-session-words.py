@@ -56,6 +56,9 @@ EXEMPT = (
     # GT-2 on 9eb28ce44 (28 words against a baseline of 16) for a copy nobody wrote.
     'plan/gr-scheduler-plan-previous.json',
     'docs/development-records/history/',
+    # The owner's Q&A sheets (GQA), questions and answers as they were written
+    # (owner 2026-12-06: moved here from temp/gqa and studies/).
+    'docs/development-records/owner-qa/',
     'docs/development-records/measurements/',
     'docs/review/',
     'docs/spec/',
