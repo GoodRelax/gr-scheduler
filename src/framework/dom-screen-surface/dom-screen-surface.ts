@@ -15,10 +15,12 @@ import {
   type ScreenPart,
   type ScreenSurface,
   type ScreenView,
-  type SearchFilterChange,
   type TooltipAnchor,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
+import { windowReadersOf, type WindowReaders } from './window-frame-drawing'
+
+export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
 import { fillScreenFrame, horizontalScrollbar, panelEdge } from './screen-frame-drawing'
@@ -847,48 +849,6 @@ export interface ScreenSurfaceWiring {
   readonly readTheme: () => ScreenTheme
 }
 
-type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
-
-export interface WindowReaders {
-  readonly readFocusedWindow: () => WindowName | null
-  readonly isFocusInPropertiesPanel: () => boolean
-  readonly takeFilterChanges: () => readonly SearchFilterChange[]
-  readonly takeReportInput: () => TableWindowTyped
-  readonly takeResourceListInput: () => TableWindowTyped
-}
-
-interface TableWindowInput {
-  readonly takeWord: () => string | null
-  readonly takeFilterChanges: () => readonly SearchFilterChange[]
-}
-
-/** @purity pure */
-function windowReadersOf(
-  host: Document,
-  windows: Partial<Readonly<Record<WindowName, Element>>>,
-  propertiesPanel: Element,
-  painters: { readonly search: TableWindowInput; readonly report: TableWindowInput; readonly resourceList: TableWindowInput },
-): WindowReaders {
-  /** @purity semi-pure-mutable */
-  const focused = (): Element | null => (host as Partial<Document>).activeElement ?? null
-  /** @purity semi-pure-mutable */
-  const readFocusedWindow = (): WindowName | null => {
-    const at = focused()
-    const held = Object.entries(windows).find(([, layer]) => at !== null && layer.contains(at))
-    return held === undefined ? null : (held[0] as WindowName)
-  }
-  /** @purity semi-pure-mutable */
-  const isFocusInPropertiesPanel = (): boolean => {
-    const at = focused()
-    return at !== null && propertiesPanel.contains(at)
-  }
-  /** @purity non-pure */
-  const takeReportInput = (): TableWindowTyped => ({ word: painters.report.takeWord(), changes: painters.report.takeFilterChanges() })
-  /** @purity non-pure */
-  const takeResourceListInput = (): TableWindowTyped => ({ word: painters.resourceList.takeWord(), changes: painters.resourceList.takeFilterChanges() })
-  return { readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput }
-}
-
 // Why: stacking comes from each element's z-index (markZOrder), not the order of the tree.
 /** @purity non-pure */
 // Spec: IMPS-1751, IMPS-1753
@@ -1397,7 +1357,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     searchPanel: searchPanelLayer, delayDiagnosisReport: reportLayer, resourceList: resourceListLayer,
     holidaySettings: holidaySettingsLayer, helpModal: helpLayer,
   }
-  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchPanel, report, resourceList }))
+  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchPanel, report, resourceList, fields: fieldEditing }))
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
   return {

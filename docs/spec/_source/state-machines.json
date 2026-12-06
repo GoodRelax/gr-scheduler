@@ -50,14 +50,17 @@
     },
     "states": [
      {
-      "in": "fieldEditStateMachine.editingField"
+      "frame": {
+       "ja": "焦点が文字入力を受ける欄の中にあるか —— `IF-9`"
+      }
      }
     ],
     "evidence": [
-     "IN-4"
+     "IN-4",
+     "IF-9"
     ],
     "note": {
-     "ja": "面が消費する（`IF-9`）"
+     "ja": "段が当て、面は欄を戻して焦点を入れ物へ移す（`IF-9`）"
     }
    },
    {

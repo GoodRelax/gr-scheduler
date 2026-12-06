@@ -3,7 +3,8 @@
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { escapeTarget } from '../../entity/document-model/screen-state/screen-state'
+import { escapeTarget, type EscapeContext } from '../../entity/document-model/screen-state/screen-state'
+import { isWindowStandingIn } from '../../use-case/advance-screen-session/advance-screen-session'
 import { taskByUid } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
 import type { InputModifiers, KeyInput } from './input-source'
@@ -14,7 +15,6 @@ import {
   acted,
   changed,
   changedInOrder,
-  escapeContextOf,
   isCombo,
   isSingleCharacterKey,
   type InputAction,
@@ -210,4 +210,40 @@ function deleteCommandsFor(context: InputContext): readonly DocumentCommand[] {
     }
   }
   return commands
+}
+
+// Spec: IN-4, IN-1, IF-9
+// Why: the focus answer stands the rung (IF-9); a held press gives the Esc to its interruption (IN-1).
+/** @purity pure */
+function isTextEntryRungOf(context: InputContext): boolean {
+  return context.isTextEntryFocused === true && context.pressed === null
+}
+
+// Spec: IN-4
+/** @purity pure */
+export function escapeContextOf(context: InputContext): EscapeContext {
+  const report = context.delayDiagnosticsReport ?? null
+  const resourceList = context.resourceList ?? null
+  const holidaySettings = context.holidaySettings ?? null
+  return {
+    isNoticeStanding: context.isNoticeStanding === true,
+    isTextEntryUnsettled: isTextEntryRungOf(context),
+    isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
+    isDragInProgress: context.pressed !== null,
+    isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
+    isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
+    isDelayDiagnosticsReportStanding: report !== null && report.shown !== 'minimized',
+    focusedWindow: context.focusedWindow ?? null,
+    isDelayDiagnosticsReportInFront: report?.isInFront === true,
+    isResourceListStanding: resourceList !== null && resourceList.shown !== 'minimized',
+    isResourceListInFront: resourceList?.isInFront === true,
+    isHolidaySettingsStanding: holidaySettings !== null && holidaySettings.shown !== 'minimized',
+    isHolidaySettingsInFront: holidaySettings?.isInFront === true,
+    isFocusInPropertiesPanel: context.isFocusInPropertiesPanel === true,
+    isArmed: context.screen.currentArmModeState.kind !== 'notArmed',
+    isPropertiesPanelOpen: context.isPropertiesPanelShowing === true,
+    isSelectionStanding: context.selection.items.length > 0 || (context.chosenTaskGroups?.length ?? 0) > 0,
+    isDualCursorMode: context.dualCursorFollowing !== null,
+    isFullScreen: context.screen.currentFullScreenModeState.kind === 'full',
+  }
 }

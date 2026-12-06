@@ -354,7 +354,9 @@ function owesFrame(
 // Spec: IN-4, SV-14, RG-16, WC-11
 // Trap: asked before the windows take the rung; asked after, it reads the windows that rung already moved.
 /** @purity non-pure */
-function spendEscapeRung(parts: Pick<FrameLoopParts, 'windows' | 'readSession' | 'sendToSession'>, level: EscapeTarget | null, frame: FrameValues): void {
+function spendEscapeRung(parts: Pick<FrameLoopParts, 'windows' | 'readSession' | 'sendToSession' | 'screen'>, level: EscapeTarget | null, frame: FrameValues): void {
+  // Why: the rung, not the surface, takes the field back and moves the focus to its holder (IF-9, CR-874).
+  if (level === 'textEntry' && parts.screen?.takeBackTextEntry?.() === true) return
   const isSpentByToolWindows = parts.windows.isEscapeSpentByToolWindows(parts.readSession(), level)
   parts.windows.letToolWindowsTakeEscape(parts.readSession(), level)
   if (isSpentByToolWindows) return

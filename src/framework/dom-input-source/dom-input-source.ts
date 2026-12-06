@@ -119,6 +119,13 @@ function isHeldEscapeRepeat(event: { readonly key: string; readonly repeat: bool
   return event.key === HOST_ESCAPE && event.repeat
 }
 
+// Spec: IN-4
+// Why: an Esc during conversion stops the conversion; left to the browser, it spends no rung (CR-874).
+/** @purity pure */
+function isEscapeWhileComposing(event: { readonly key: string; readonly isComposing?: boolean }): boolean {
+  return event.key === HOST_ESCAPE && event.isComposing === true
+}
+
 // Spec: IMPS-1517, IMPS-1518, IMPS-1519
 /** @purity pure */
 function pixelsPerUnit(deltaMode: number, pageSize: number): number {
@@ -332,7 +339,7 @@ export function domInputSource(
   function onKeyDown(event: Event): void {
     if (watcher === null) return
     const key = event as KeyboardEvent
-    if (isHeldEscapeRepeat(key)) return
+    if (isHeldEscapeRepeat(key) || isEscapeWhileComposing(key)) return
     deliver({ kind: 'key', key: keyOf(key), modifiers: modifiersOf(key) }, key)
   }
 

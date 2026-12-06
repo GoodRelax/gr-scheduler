@@ -24,7 +24,7 @@ const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-
 const STATE_MACHINES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
 
 const IF_9_WORD =
-  '上の MUST NOT の例外は、検索ウィンドウ（`U-64`）の入力欄（`FR-151` の 表 T-330 の `SV-2`）の 1 つだけとする —— 面は、この欄の語が変わるたびに、打ちかけの語をそのまま返すこと（MUST）'
+  '確定していない中身を返さない MUST NOT の例外は、検索ウィンドウ（`U-64`）の入力欄（`FR-151` の 表 T-330 の `SV-2`）の 1 つだけとする —— 面は、この欄の語が変わるたびに、打ちかけの語をそのまま返すこと（MUST）'
 const IF_9_POINT =
   '⭐ ウィンドウ（`01-04-requirements.md` の `FR-036` の 表 T-335 —— ヘルプ・検索ウィンドウ・遅延診断レポートの窓）の上の点には、上の UI パーツと入口の答えに加えて下の 2 つ目を、検索ウィンドウの上の点には 1 つ目も答えること（MUST）'
 const IF_9_OTHER_CELLS = 'ほかのセルの上では、この答えを `null` とする —— `SJ-1` のとおり、ほかのセルは飛ばない。'
@@ -612,11 +612,15 @@ test.describe(`SV-10 -- ${SV_10_FOLLOW}`, () => {
 })
 
 test.describe(`RG-16 -- ${RG_16_ROW}`, () => {
-  test('Esc with the focus in the panel closes it', async () => {
+  test('Esc with the focus in the panel closes it, after the first Esc has left the typed field (IN-4, CR-874)', async () => {
     const one = await stage()
     try {
       await openSearch(one.page, TASK_WORD)
       expect(await boxOf(one.page, SEARCH_PANEL)).not.toBeNull()
+      await one.page.keyboard.press('Escape')
+      await settle(one.page)
+      expect(await boxOf(one.page, SEARCH_PANEL), 'the first Esc leaves the field and keeps the panel').not.toBeNull()
+      expect(await one.page.evaluate((panel: string) => document.querySelector(panel)?.contains(document.activeElement) === true, SEARCH_PANEL), 'the focus stays in the panel').toBe(true)
       await one.page.keyboard.press('Escape')
       await settle(one.page)
       expect(await boxOf(one.page, SEARCH_PANEL)).toBeNull()

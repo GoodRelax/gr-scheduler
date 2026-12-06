@@ -320,6 +320,11 @@ export interface ScreenWiring {
   readonly readFocusPosition?: () => string
   readonly readFocusedWindow?: () => WindowName | null
   readonly isFocusInPropertiesPanel?: () => boolean
+  // Spec: IN-4, IF-9
+  // Why: the focus in a text field stands the IN-4 field rung; the rung, not the surface, takes it back (CR-874).
+  // Trap: asked on every input before the key reaches the field; it notes the value the rung takes the field back to.
+  readonly noteTextEntryFocus?: () => boolean
+  readonly takeBackTextEntry?: () => boolean
   // Trap: reading takes the changes, in the order the host raised them.
   readonly takeSearchFilterChanges?: () => readonly SearchFilterChange[]
   readonly takeDelayDiagnosticsReportInput?: () => {

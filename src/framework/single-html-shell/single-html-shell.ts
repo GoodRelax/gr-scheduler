@@ -98,6 +98,10 @@ function windowReadersOf(read: () => WindowReaders | null) {
     takeDelayDiagnosticsReportInput: () => read()?.takeReportInput() ?? { word: null, changes: [] },
     /** @purity non-pure */
     takeResourceListInput: () => read()?.takeResourceListInput() ?? { word: null, changes: [] },
+    /** @purity non-pure */
+    noteTextEntryFocus: (): boolean => read()?.noteTextEntryFocus() === true,
+    /** @purity non-pure */
+    takeBackTextEntry: (): boolean => read()?.takeBackTextEntry() === true,
   }
 }
 

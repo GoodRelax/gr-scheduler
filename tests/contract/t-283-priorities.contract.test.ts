@@ -31,7 +31,7 @@ const IN_4_FOCUS_OUTSIDE =
   '`GRS` は、焦点がウィンドウの外にあることを理由に、開いているウィンドウを段から外さないこと'
 const IN_4_PANEL_FOCUS_FIRST =
   '焦点がプロパティパネル（`FR-006`）の中にある間、`GRS` は、開いているウィンドウの段より先に、プロパティパネルの段で `Esc` を受けること'
-const SV_14_FILTER_FIRST = '列のフィルターが開いている間、 `Esc` を押したとき、`GRS` は、列のフィルターだけを閉じること。'
+const SV_14_FILTER_FIRST = '`Esc` が同じ段で検索ウィンドウに当たり、列のフィルターが開いているとき、`GRS` は、列のフィルターだけを閉じること。'
 const IN_4_SELECTION_AFTER_ARM = '⭐ **選択は構えの次に置く** —— **構えより前に置くと、構えたまま何かを選んでいるとき、構えを解除する手立てが `Esc` から消える'
 const NT_8_FIRST = '`GRS` は、この消去を、`Enter` と `Esc` のどの階層よりも先に行うこと'
 const NT_8_NOTHING_TO_CLEAR = '消すものが 1 つも無いとき、`GRS` は、`Enter` と `Esc` をこの階層で消費せずに次の階層へ渡すこと'
@@ -49,6 +49,7 @@ const PI_36_ESCAPE_TARGET = [
 const UNDER_THE_NAME = String.fromCharCode(0x3000).repeat(2)
 
 interface StateRef {
+  readonly frame?: { readonly ja: string }
   readonly in?: string
   readonly machine?: string
   readonly except?: string
@@ -80,6 +81,8 @@ const TABLE = specTable('T-283')
 const rungsOf = (key: string): readonly Rung[] => RUNGS.filter((r) => r.keys.includes(key))
 
 const stateKeyExists = (ref: StateRef): boolean => {
+  // Why: a frame value is an IF-9 answer, no machine's state (RG-2, CR-874).
+  if (ref.frame !== undefined) return ref.frame.ja.includes('`IF-9`')
   if (ref.in !== undefined) {
     const [machine, ...path] = ref.in.split('.')
     return MACHINES.get(machine ?? '')?.states.some((s) => s.key === path.join('.')) ?? false

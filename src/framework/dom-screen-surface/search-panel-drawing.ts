@@ -36,6 +36,7 @@ import {
 import {
   windowPartAt,
   windowPartOf,
+  windowFocusOf,
   windowTitleRowElement,
   type PlacedWindow,
   type PointAsked,
@@ -1149,33 +1150,7 @@ const FOCUS_MARKS: readonly string[] = [
   DELAY_FIX_PART_ATTRIBUTE,
 ]
 
-type FocusMark = readonly (readonly [string, string | null])[]
-
-// Spec: IN-4, SV-14
-/** @purity semi-pure-mutable */
-function focusMarkIn(host: Document, layer: Element): FocusMark | null {
-  const active = (host as Partial<Document>).activeElement ?? null
-  if (active === null || !isInside(layer, active)) return null
-  return FOCUS_MARKS.map((name) => [name, active.getAttribute(name)] as const)
-}
-
-// Why: a redraw drops the focused control; focus goes back inside, so IN-4 still reads the panel (JDG-633).
-/** @purity non-pure */
-function focusKeptIn(host: Document, layer: Element, mark: FocusMark | null): void {
-  if (mark === null || isInside(layer, (host as Partial<Document>).activeElement ?? null)) return
-  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
-  const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
-  const target = twin ?? layer.querySelector<HTMLElement>(`[${SEARCH_WORD_FIELD_ATTRIBUTE}]`)
-  target?.focus()
-}
-
-// Spec: IN-4, SV-14
-/** @purity non-pure */
-function drawnKeepingFocus(host: Document, layer: Element, drawIt: () => void): void {
-  const mark = (layer.firstElementChild ?? null) === null ? null : focusMarkIn(host, layer)
-  drawIt()
-  focusKeptIn(host, layer, mark)
-}
+const WINDOW_FOCUS = windowFocusOf(FOCUS_MARKS, SEARCH_WORD_FIELD_ATTRIBUTE)
 
 // Spec: SV-7, IF-9
 /** @purity non-pure */
@@ -1296,11 +1271,12 @@ export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyp
   const typedWord = typedWordWatch(layer, onWordTyped)
   const filterChanges = filterChangeWatch(layer, onWordTyped, identity.visibilityColumn)
   const keepFilterSearch = filterSearchKeeper(layer)
+  const textEntry = WINDOW_FOCUS.textEntryKeeper(host, layer)
   const sizes = tableSizingKeeper(host, layer)
 
   /** @purity non-pure */
   const draw: PanelDraw = (panel, isChanged, anchorsOf) => {
-    if (isChanged) drawnKeepingFocus(host, layer, () => drawPanel(panel, anchorsOf))
+    if (isChanged) WINDOW_FOCUS.drawnKeepingFocus(host, layer, () => drawPanel(panel, anchorsOf))
   }
 
   /** @purity non-pure */
@@ -1336,10 +1312,7 @@ export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyp
     answerAt: (asked: PointAsked): ScreenPart | null =>
       withPressedWindowFilter(tableWindowPartAt(layer.firstElementChild, placed, asked, identity.role, sizes.floorDrawn()), asked.first, layer),
     focusWord: (): boolean => focusSearchWordIn(layer),
+    noteTextEntryFocus: textEntry.noteTextEntryFocus,
+    takeBackTextEntry: textEntry.takeBackTextEntry,
   }
-}
-
-/** @purity semi-pure-mutable */
-function isInside(layer: Element, node: Element | null): boolean {
-  return node !== null && layer.contains(node)
 }
