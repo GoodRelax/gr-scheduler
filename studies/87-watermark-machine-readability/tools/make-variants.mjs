@@ -1,6 +1,7 @@
 // Renders the shipped GRS page, redraws its watermark at each trial opacity and size,
 // and writes each trial as a standalone SVG and as the PNG that SVG rasterizes to (1920 x 1080).
 // Usage: node make-variants.mjs <out-dir>
+// GRS_WATERMARK_SIZES / GRS_WATERMARK_OPACITIES (comma lists) narrow the trials; GRS_WATERMARK_LABEL sets the label.
 import { chromium } from 'playwright'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -11,9 +12,10 @@ const repo = path.resolve(here, '../../..')
 const out = path.resolve(process.argv[2] ?? path.join(here, '../out'))
 const LABEL = process.env.GRS_WATERMARK_LABEL ?? 'user 2026-12-06T09:10:35Z'
 // S-221 now 0.01125 (21.6 px at 1920); each step is x1.2 in size.
-const SIZES = [0.01125, 0.0135, 0.0162, 0.01944]
+const listOf = (text, fallback) => (text ? text.split(',').map(Number) : fallback)
+const SIZES = listOf(process.env.GRS_WATERMARK_SIZES, [0.01125, 0.0135, 0.0162, 0.01944])
 // S-102 now 0.06; trials go down to 0.005.
-const OPACITIES = [0, 0.06, 0.04, 0.03, 0.02, 0.015, 0.01, 0.0075, 0.005]
+const OPACITIES = listOf(process.env.GRS_WATERMARK_OPACITIES, [0, 0.06, 0.04, 0.03, 0.02, 0.015, 0.01, 0.0075, 0.005])
 const ANGLE = -30
 const STEP = 14.44
 

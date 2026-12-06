@@ -7,6 +7,17 @@
 
 決めることは [BGQA31](../../docs/development-records/owner-qa/goodrelax-qa-b31-watermark-strength.md) に出した。仕様とコードは直していない。
 
+## 決まった値（BGQA31、2026-12-06）
+
+持ち主の答え: 問 1「aとbの間。 文字を大きく。 ダークモードだけ今のコントラストにする。 とにかくWeb会議でキャプチャーされてもぎりぎり分かるラインを狙え。」、問 2「b」（本物の会議では確かめない）。`CR-873` が当てた。
+
+| テーマ | 濃さ | 字（1920 幅） | 良い回線の会議 | 撮り直しの JPEG |
+|:---|:---|:---|:---|:---|
+| 明るい | `S-102` 0.05 | `S-221` 0.0135（25.92px） | 0/0 | 0/0 |
+| 暗い | `S-640` 0.06（今のまま） | 同じ | 0/0 | 0/0 |
+
+数は 14 桁のうち間違えた桁の数（1 回目／2 回目）。明るいテーマの 0.05 と、間の 0.045 は答えの後に足して測った（`results/bgqa31-run*.jsonl`。0.045 も 0/0 だった）。0.05 にしたのは、Windows の書体と本物の会議で確かめないぶんの余裕である。悪い回線（p2）とひどい場合（p4）は、どちらのテーマも読めない（7〜14 桁の誤り）。
+
 ## 結論
 
 1. **書き出したファイルそのもの（SVG・PNG・クリップボード）なら、目にほぼ見えない濃さでも機械で読める。** SVG は濃さに関係なく文字がそのまま入っている（`<text>` の中身。0.005 の SVG にも 49 個あった）。PNG は 0.0075 まで、明暗とも字の大きさ 31px 以下なら 14 桁を全部読めた。
@@ -100,10 +111,10 @@
 
 ```bash
 # リポジトリの根で。要るもの: dist/index.html、tesseract（eng）、ffmpeg（libx264）、ImageMagick、python3 の cv2・numpy・Pillow
-studies/86-watermark-machine-readability/tools/run-all.sh /tmp/grs-wm-1 "user 2026-12-06T09:10:35Z"
-studies/86-watermark-machine-readability/tools/run-all.sh /tmp/grs-wm-2 "user 2027-03-18T14:52:07Z"
-python -I studies/86-watermark-machine-readability/tools/summarize.py /tmp/grs-wm-1 /tmp/grs-wm-2
-python -I studies/86-watermark-machine-readability/tools/visibility.py /tmp/grs-wm-1
+studies/87-watermark-machine-readability/tools/run-all.sh /tmp/grs-wm-1 "user 2026-12-06T09:10:35Z"
+studies/87-watermark-machine-readability/tools/run-all.sh /tmp/grs-wm-2 "user 2027-03-18T14:52:07Z"
+python -I studies/87-watermark-machine-readability/tools/summarize.py /tmp/grs-wm-1 /tmp/grs-wm-2
+python -I studies/87-watermark-machine-readability/tools/visibility.py /tmp/grs-wm-1
 ```
 
 クラウドの 4 コアで、330 枚を読む段が 4 分 16 秒だった（`time` で測った。描く段と劣化の段は測っていない）。Chromium の場所は環境変数 `GRS_CHROMIUM` で変えられる（既定 `/opt/pw-browsers/chromium`）。
