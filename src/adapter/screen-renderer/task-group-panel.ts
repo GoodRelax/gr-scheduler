@@ -55,8 +55,8 @@ interface OpenArming {
   readonly taskGroupIdsWithAnAppearsFoldedTaskGroupBelow: ReadonlySet<string>
   readonly taskGroupIdsWithAChildToOpen: ReadonlySet<string>
   readonly taskGroupIdsWithAChildToFold: ReadonlySet<string>
-  readonly isAnyTaskGroupAppearsFolded: boolean
-  readonly isATopTaskGroupAppearsFolded: boolean
+  readonly hasATaskGroupAppearingFolded: boolean
+  readonly hasATopTaskGroupAppearingFolded: boolean
 }
 
 const TRUNCATION_MARK = '\u2026'
@@ -286,8 +286,8 @@ function openArmingOf(
     taskGroupIdsWithAnAppearsFoldedTaskGroupBelow,
     taskGroupIdsWithAChildToOpen,
     taskGroupIdsWithAChildToFold,
-    isAnyTaskGroupAppearsFolded: appearsFoldedIds.size > 0,
-    isATopTaskGroupAppearsFolded: taskGroups.some((group) => group.parentTaskGroupId === undefined && appearsFoldedIds.has(group.id)),
+    hasATaskGroupAppearingFolded: appearsFoldedIds.size > 0,
+    hasATopTaskGroupAppearingFolded: taskGroups.some((group) => group.parentTaskGroupId === undefined && appearsFoldedIds.has(group.id)),
   }
 }
 
@@ -475,9 +475,9 @@ export function taskGroupPanelFromSchedule(
     pinnedTitles,
     titles,
     groupGridLines: groupGridLinesOf([...pinnedTitles, ...titles], index, settings),
-    canOpenEveryTaskGroup: index.isAnyTaskGroupAppearsFolded,
+    canOpenEveryTaskGroup: index.hasATaskGroupAppearingFolded,
     canCloseEveryTaskGroup: canCloseEveryTaskGroupIn(index),
-    canOpenLevelZero: index.isATopTaskGroupAppearsFolded,
+    canOpenLevelZero: index.hasATopTaskGroupAppearingFolded,
     foldedTaskGroupCount: index.foldedTaskGroupCountAtLevelZero,
     ...grabCuesOf(grabbed, readings.pointer, schedule),
   }

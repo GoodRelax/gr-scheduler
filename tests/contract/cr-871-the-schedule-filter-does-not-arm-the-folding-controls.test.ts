@@ -30,6 +30,7 @@ function treeWith(showModes: Readonly<Record<string, ShowMode>> = {}): TaskGroup
 }
 
 const ONE_LEVEL_DEEP = { verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } }
+const EVERY_LEVEL_DEEP = { verticalZoom: { ratio: 1, automaticallyShownDepth: 3 } }
 
 const filteredTo = (taskGroupIds: readonly string[]) => ({
   searchWindow: { isScheduleFilteredByChecks: true, checkedTaskUids: taskGroupIds.map((id) => TASK_OF[id]) },
@@ -42,6 +43,11 @@ function withFilter(document: DocumentJson, taskGroupIds: readonly string[]): Do
   copy.documentSettings = { ...copy.documentSettings, tableWindows: filteredTo(taskGroupIds) }
   return copy
 }
+
+type Stage = Awaited<ReturnType<typeof paletteStage>>
+const taskGroupsOf = (built: Stage): string => JSON.stringify(built.loop.document().scheduleData.taskGroups)
+const showModeOf = (built: Stage, id: string): string | undefined =>
+  (built.loop.document().scheduleData.taskGroups ?? []).find((one) => one.id === id)?.showMode
 
 const titleOf = (view: ScreenView, id: string) => view.taskGroupPanel.titles.find((one) => one.taskGroupId === id)
 const drawnIds = (view: ScreenView): readonly string[] =>
@@ -107,6 +113,13 @@ describe("Scenario: Given every task group shown but B1 retracted into B by a pe
     expect(b?.canOpenOneLevel).toBe(true)
   })
 
+  it("Then pressing B's IC-90 brings B1 back", async () => {
+    const document = withFilter(taskGroupDocument(treeWith(shownButB1Retracted)), [B])
+    const built = await paletteStage({ document: document as never })
+    await built.press(TASK_GROUP_PANEL, 'IC-90', { taskGroupId: B })
+    expect(showModeOf(built, B1)).not.toBe('hidden')
+  })
+
   it('Then pressing IC-74 brings B1 back', async () => {
     const document = withFilter(taskGroupDocument(treeWith(shownButB1Retracted)), [B])
     const built = await paletteStage({ document: document as never })
@@ -124,5 +137,43 @@ describe('Scenario: Given every task group shown; When the schedule filter draws
     const built = await paletteStage({ document: document as never })
     expect(drawnIds(built.last()), 'precondition: the filter leaves A1 out').not.toContain(A1)
     expect(titleOf(built.last(), A)?.expander.canCloseBelow).toBe(true)
+  })
+
+  it("Then pressing A's IC-77 folds A1, though A1 is not drawn", async () => {
+    const document = withFilter(taskGroupDocument(treeWith(allShown)), [A])
+    const built = await paletteStage({ document: document as never })
+    await built.press(TASK_GROUP_PANEL, 'IC-77', { taskGroupId: A })
+    expect(showModeOf(built, A1)).toBe('hiddenUntilZoomIn')
+  })
+})
+
+describe('Scenario: Given every task group automatic and drawn by the zoom, none appearing folded; When the schedule filter draws only the task of B1', () => {
+  async function filteredToB1() {
+    return paletteStage({ document: withFilter(taskGroupDocument(treeWith(), EVERY_LEVEL_DEEP), [B1]) as never })
+  }
+
+  it('Then pressing IC-74 writes nothing: the filter is no fold to open', async () => {
+    const built = await filteredToB1()
+    expect(drawnIds(built.last()), 'precondition: the filter leaves A out').not.toContain(A)
+    const before = taskGroupsOf(built)
+    await built.press(TASK_GROUP_PANEL, HEAD_OPEN_ALL)
+    expect(taskGroupsOf(built)).toBe(before)
+  })
+
+  it('Then pressing the head Expand One Level (IC-92) writes nothing', async () => {
+    const built = await filteredToB1()
+    const before = taskGroupsOf(built)
+    await built.press(TASK_GROUP_PANEL, 'IC-92')
+    expect(taskGroupsOf(built)).toBe(before)
+  })
+})
+
+describe("Scenario: Given every task group automatic and drawn by the zoom; When the schedule filter draws only the task of B, so B1 is left out", () => {
+  it("Then pressing B's Expand One Level (IC-90) writes nothing", async () => {
+    const built = await paletteStage({ document: withFilter(taskGroupDocument(treeWith(), EVERY_LEVEL_DEEP), [B]) as never })
+    expect(drawnIds(built.last()), 'precondition: the filter leaves B1 out').not.toContain(B1)
+    const before = taskGroupsOf(built)
+    await built.press(TASK_GROUP_PANEL, 'IC-90', { taskGroupId: B })
+    expect(taskGroupsOf(built)).toBe(before)
   })
 })

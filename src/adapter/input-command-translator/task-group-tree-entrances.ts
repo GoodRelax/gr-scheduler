@@ -74,7 +74,7 @@ export function commandFromRowExpanderOpenAll(context: InputContext): Translated
 // Spec: IC-78, HF-12, T-328, IMPS-1990
 /** @purity pure */
 export function commandFromRowExpanderCloseAll(context: InputContext): TranslatedInput {
-  if (!isATopTaskGroupNotAppearingFolded(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
+  if (!hasATopTaskGroupToFold(context)) return nothingToDo('noUnfoldedTaskGroupAtAll')
   return foldsOrNothing(treeWritesOf(context, { type: 'collapseBelowPressed', pressedTarget: ROOT_PRESSED }), 'noUnfoldedTaskGroupAtAll')
 }
 
@@ -248,7 +248,7 @@ function hasAChildToFold(context: InputContext, taskGroupId: string): boolean {
 
 // Spec: IC-78, HF-12, RS-32, IMPS-1979
 /** @purity pure */
-function isATopTaskGroupNotAppearingFolded(context: InputContext): boolean {
+function hasATopTaskGroupToFold(context: InputContext): boolean {
   const appearsFolded = appearsFoldedIdsOf(context)
   return (context.document.scheduleData.taskGroups ?? []).some(
     (taskGroup) => parentIdOf(taskGroup) === null && !appearsFolded.has(taskGroup.id),
