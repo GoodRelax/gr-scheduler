@@ -21,8 +21,10 @@ Rules that hold for every row (not repeated in the rows):
   It is read as the alpha GRS read it (`calendar-day.ts`, FR-054): spaces around it trimmed, `T` or a space
   before the time, the seconds optional. A date without a time of day was the whole day to the alpha GRS:
   it takes `00:00:00` on a start side and `23:59:00` (the GRS day end, `textOfDayEnd`) on a finish side
-  (`finish`, `actualFinish`, `stop`, the baseline `finish`, an exception `toDate`) (DFC-4029). A value the
-  alpha GRS could not read is refused in the schedule (the alpha GRS refused it too, IV-14); in
+  (`finish`, `actualFinish`, `stop`, the baseline `finish`, an exception `toDate`) (DFC-4029). A task
+  date-time the alpha GRS could not read is dropped with a `DATA LOSS` note, and a missing planned end is
+  filled as F2 fills it (the alpha open deleted such a task with its WBS subtree; the converter keeps the
+  task). Elsewhere in the schedule such a value is refused (the alpha GRS refused it too, IV-14); in
   `documentSettings` it is dropped with a note, since the alpha GRS put its default in place (OP-6). `$defs/Time` becomes
   `HH:MM:SS` the same way.
 - R4 A UTC time (documentStamp, changeLog) becomes `YYYY-MM-DDTHH:MM:SSZ` (JDG-3521, JDG-3625).
@@ -61,7 +63,7 @@ Rules that hold for every row (not repeated in the rows):
   Before any row below runs, `withAlphaFaultsMended` mends each such fault on a copy, the way the alpha GRS
   read it; a value the beta has no place for is dropped with a `DATA LOSS` note. The faults and their mends
   are in the section "Faults the alpha GRS opened" at the end. A fault the alpha GRS refused too (IV-4,
-  IV-10, IV-11, IV-14, IV-17, IV-21, IV-24) is still refused.
+  IV-10, IV-11, IV-17, IV-21, IV-24, and IV-14 outside the tasks) is still refused.
 
 | alpha path | beta path | rule | ruling |
 |---|---|---|---|
@@ -338,3 +340,4 @@ beta code side by side, and each has a case in `tests/unit/grs-json-converter/al
 | IV-12 | Slopes longer, together, than the plan in calendar days | Cut as alpha drew a rectangle, the start slope first (note) |
 | IV-19 | A highlight box whose top task group is below its bottom one | The two are swapped, as alpha drew between them (note) |
 | R3 | A date-time without seconds, with a space, with spaces around it, or a date alone | Read as the alpha GRS read it (R3) |
+| IV-14 | A task date-time that is not a date-time (the alpha open deleted the task and its WBS subtree) | Only the value is dropped (DATA LOSS note); a missing planned end is filled as F2 fills it; the task and its subtree stay (option B, chosen by the BOSS-Coordinator on the PR 41 review) |

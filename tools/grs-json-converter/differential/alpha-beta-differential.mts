@@ -28,8 +28,11 @@ const aMspdi = await import(`${A}/adapter/document-codec/mspdi-codec.ts`)
 const aVal = await import(`${A}/use-case/validate-imported-document/validate-imported-document.ts`)
 const aEnt = await import(`${A}/entity/document-model/schedule/schedule-entities.ts`)
 const aInv = await import(`${A}/entity/document-model/schedule/schedule-invariants.ts`)
+const aEdit = await import(`${A}/use-case/edit-document/edit-document.ts`)
 const bCodec = await import(`${B}/adapter/document-codec/json-codec.ts`)
 const bVal = await import(`${B}/use-case/validate-imported-document/validate-imported-document.ts`)
+const bEdit = await import(`${B}/use-case/edit-document/edit-document.ts`)
+const bWbs = await import(`${B}/use-case/exchange-with-wbs-master/exchange-with-wbs-master.ts`)
 const conv = await import(`${BETA_ROOT}/tools/grs-json-converter/alpha-to-beta.mjs`)
 const manifest = JSON.parse(readFileSync(`${B}/framework/single-html-shell/startup-template-manifest.json`, 'utf8'))
 const V = manifest.schemaVersion
@@ -40,19 +43,49 @@ export function alphaOpens(text: string): { ok: boolean; why?: string } {
 function alphaOpensInner(text: string): { ok: boolean; why?: string } {
   const d = aCodec.documentFromJson(text)
   if (!d.ok) return { ok: false, why: 'decode ' + JSON.stringify(d.faults ?? d).slice(0, 200) }
-  const v = aVal.validateImportedDocument({ document: d.document, byteLength: text.length, emptyRowTaskUids: [] })
+  let document = d.document
+  let v = aVal.validateImportedDocument({ document, byteLength: text.length, emptyRowTaskUids: [] })
+  // The alpha open flow (document-file-flow.ts, taskUidsWithAnUnusableDate) deleted every task that an IV-14
+  // refusal points into, with its WBS subtree, and judged the document again; such a file opened.
+  const seeds = v.ok ? [] : [...new Set(v.refusals.filter((one: any) => one.rule === 'IV-14')
+    .map((one: any) => /^\/schedule\/tasks\/(\d+)\//.exec(one.at)?.[1]).filter((at: any) => at !== undefined)
+    .map((at: any) => document.schedule.tasks[Number(at)]?.uid).filter((uid: any) => uid !== undefined))]
+  if (seeds.length > 0) {
+    for (const uid of seeds) {
+      if (!document.schedule.tasks.some((one: any) => one.uid === uid)) continue
+      const result = aEdit.editDocument(document, { kind: 'deleteTask', taskUid: uid }, ALPHA_LIMITS, 'Task group')
+      if (result.ok) document = result.document
+    }
+    v = aVal.validateImportedDocument({ document, byteLength: text.length, emptyRowTaskUids: [] })
+  }
   if (!v.ok) return { ok: false, why: 'validate ' + JSON.stringify(v.refusals).slice(0, 200) }
   // alpha frame-loop.ts noWorkingWeekdayReason: the open flow refuses an IV-17 breach
-  if (aInv.scheduleViolations(d.document.schedule, d.document.documentSettings).some((one: any) => one.row === 'IV-17')) return { ok: false, why: 'IV-17' }
+  if (aInv.scheduleViolations(document.schedule, document.documentSettings).some((one: any) => one.row === 'IV-17')) return { ok: false, why: 'IV-17' }
   return { ok: true }
 }
+// Why: deleteTask reads no zoom or panel limit; the open flow passed the limits of no frame.
+const ALPHA_LIMITS = { zoomMin: 0.01, zoomMax: 100, taskGroupAreaWidthWithoutPanels: 1000 }
+const BETA_LIMITS = { zoomMin: 0.01, zoomMax: 100, taskGroupAreaWidthWithoutTaskGroupPanel: 1000 }
 export function betaOpens(text: string): { ok: boolean; rules: string[]; why?: string } {
   const d = bCodec.documentFromJson(text, V)
   if (!d.ok) return { ok: false, rules: (d.faults ?? []).map((f: any) => 'schema ' + String(f.at ?? f.path ?? '').replace(/\/\d+/g, '/#') + ' ' + String(f.what ?? f.message ?? '').replace(/\d+/g, 'N').slice(0, 60)), why: JSON.stringify(d.faults).slice(0, 300) }
-  const v = bVal.validateImportedDocument({ document: d.document, byteLength: text.length, emptyRowTaskUids: [] })
-  const rules = v.ok ? [] : v.refusals.map((r: any) => `${r.rule} ${String(r.at).replace(/\/\d+/g, '/#')}`)
-  if (bVal.hasNoWorkingWeekday(d.document)) rules.push('IV-17')
-  return { ok: rules.length === 0, rules, why: v.ok ? undefined : JSON.stringify(v.refusals).slice(0, 300) }
+  let document = d.document
+  let v = bVal.validateImportedDocument({ document, byteLength: text.length, emptyRowTaskUids: [] })
+  // The beta open flow (document-file-flow.ts, withUnusableDatesDropped) deletes every task that an IV-14
+  // refusal points into, with its WBS subtree, and judges the document again, as the alpha one did.
+  const seeds: Set<number> = v.ok ? new Set() : bWbs.taskUidsWithAnUnusableDate(v.refusals, bEdit.listsOf(document.scheduleData).tasks)
+  if (seeds.size > 0) {
+    for (const uid of seeds) {
+      if (!bEdit.listsOf(document.scheduleData).tasks.some((one: any) => one.uid === uid)) continue
+      const result = bEdit.editDocument(document, { type: 'deleteTask', taskUid: uid }, BETA_LIMITS, 'Task group')
+      if (result.ok) document = result.document
+    }
+    v = bVal.validateImportedDocument({ document, byteLength: text.length, emptyRowTaskUids: [] })
+  }
+  const kept = v.ok ? [] : v.refusals
+  const rules = kept.map((r: any) => `${r.rule} ${String(r.at).replace(/\/\d+/g, '/#')}`)
+  if (bVal.hasNoWorkingWeekday(document)) rules.push('IV-17')
+  return { ok: rules.length === 0, rules, why: kept.length === 0 ? undefined : JSON.stringify(kept).slice(0, 300) }
 }
 
 // ---- corpus: the alpha files of the alpha checkout, and its MSPDI samples as the alpha GRS saves them

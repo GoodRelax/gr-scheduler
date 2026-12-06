@@ -534,7 +534,11 @@ describe('REVIEW-1 adversarial inputs', () => {
     expect(notes.join('\n')).toContain('Uids: 4')
   })
   it('a1 (F2): without a project start the earliest task date stands in; with no date anywhere the file is refused', () => {
-    const doc = withTasks(baseDocument(), [alphaTask(1, { start: null, finish: null }), alphaTask(2, { start: null })])
+    const doc = withTasks(baseDocument(), [
+      alphaTask(1, { start: null, finish: null }),
+      alphaTask(2, { start: '2026-12-03T09:00:00', finish: '2026-12-04T17:00:00' }),
+      alphaTask(3, { start: null, finish: '2026-12-02T17:00:00' }),
+    ])
     expect(convert(doc).beta.scheduleData.tasks[0].start).toBe('2026-12-02T17:00:00')
     const none = withTasks(baseDocument(), [alphaTask(1, { start: null, finish: null })])
     const refused = convertWith(none)
@@ -881,6 +885,19 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect(joined(notes)).toContain('documentSettings.scrollDate held "not a date"')
   })
 
+  it('IV-14: a task date that is not a date-time is dropped with a DATA LOSS note; the task and its children stay', () => {
+    const doc = twoTasks()
+    doc.schedule.tasks[0] = alphaTask(1, { start: '2026-02-30T08:00:00', finish: '2026-12-02T17:00:00', deadline: 'soon', actualStart: '2026-12-01T25:00:00' })
+    doc.schedule.tasks[1].parentTaskUid = 1
+    const { beta, notes } = convert(doc)
+    const task = beta.scheduleData.tasks.find((one: Obj) => one.uid === 1)
+    expect(task).toMatchObject({ start: '2026-12-02T17:00:00', finish: '2026-12-02T17:00:00' })
+    expect(task.deadline).toBeUndefined()
+    expect(task.actualStart).toBeUndefined()
+    expect(beta.scheduleData.tasks.find((one: Obj) => one.uid === 2).parentTaskUid).toBe(1)
+    expect(notes.filter((one) => one.startsWith('DATA LOSS: ') && one.includes('is not a date-time'))).toHaveLength(3)
+  })
+
   it('a task that is its own parent is still refused: the alpha GRS refused it too (IV-4)', () => {
     const doc = twoTasks()
     doc.schedule.tasks[0].parentTaskUid = 1
@@ -905,7 +922,7 @@ describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
     'IV-10': ALPHA_REFUSED_TOO,
     'IV-11': ALPHA_REFUSED_TOO,
     'IV-12': 'IV-12 case',
-    'IV-14': ALPHA_REFUSED_TOO,
+    'IV-14': 'IV-14 case (a task date that is not a date-time); a day out of range is dropped by the beta open as by the alpha one',
     'IV-15': 'IV-15 case',
     'IV-16': 'the settings rules clamp to the beta bounds (scale names cases)',
     'IV-17': ALPHA_REFUSED_TOO,
@@ -937,7 +954,8 @@ describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
   }
   it('the table T-220 rows the beta GRS refuses under are the ones listed here', () => {
     const source = readFileSync(join(ROOT, 'src/entity/document-model/schedule/schedule-invariants.ts'), 'utf8')
-    const rows = [...source.matchAll(/^\s+row: '(IV-\d+)',$/gm)].map((hit) => hit[1])
+    // Why: any spelling of a row key counts, one line or many (a one-line row slipped past an anchored match).
+    const rows = [...new Set([...source.matchAll(/\brow:\s*['"`](IV-\d+)['"`]/g)].map((hit) => hit[1]))]
     expect(rows.sort()).toEqual(Object.keys(RULES).sort())
   })
   it('the beta foreign keys are the ones listed here', async () => {

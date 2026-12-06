@@ -37,11 +37,13 @@ all). Every kind of failure below was found by it; after the fix every run passe
 | R5 | a task group id that is not a UUID | refused |
 | R3 | a date-time without seconds, with a space, with spaces around it, or a date alone | refused |
 | OP-6 | a `documentSettings` date-time or time zone the alpha GRS could not read (it used the default) | refused |
+| IV-14 | a task date that is not a date-time (`2026-02-30`, `soon`): the alpha open deleted the task and its WBS subtree and opened the rest | refused (found by the Verifier of PR 41; the first differential run did not copy that step) |
 
 The fix is R13 in MAPPING.md and its section "Faults the alpha GRS opened": each fault is mended the way the
 alpha GRS read it; what the beta has no place for (a dependency or an assignment that points at nothing, a second
-baseline row) is dropped with a `DATA LOSS` note. A fault the alpha GRS refused too (IV-4, IV-10, IV-11, IV-14,
-IV-17, IV-21, IV-24) is still refused.
+baseline row) is dropped with a `DATA LOSS` note. A task date that is not a date-time loses only that value
+(DATA LOSS note), and the task and its subtree stay; the alpha GRS deleted them. A fault the alpha GRS refused
+too (IV-4, IV-10, IV-11, IV-17, IV-21, IV-24, and IV-14 outside the tasks) is still refused.
 
 ## Why the faults got in
 
@@ -54,7 +56,9 @@ IV-17, IV-21, IV-24) is still refused.
    converter was not checked again.
 3. The input was taken to be what the alpha specification allows, not what the alpha GRS opened. The alpha open
    judged only IV-23 and IV-24 of table T-220 (alpha `validate-imported-document.ts`, `judgedRowRefusals`), plus
-   its own checks for IV-4, IV-10, IV-14, IV-17 and IV-21; and its IV-1/IV-2 walk skipped nested rows (alpha
+   its own checks for IV-4, IV-10, IV-14, IV-17 and IV-21, and its open flow deleted a task whose date it could
+   not read (IV-14 into a task) with its WBS subtree, then opened the rest (`document-file-flow.ts`,
+   `taskUidsWithAnUnusableDate`); and its IV-1/IV-2 walk skipped nested rows (alpha
    `ENTITY_ROWS` nested entries carry no `hasManyRows`). So the alpha GRS opened, drew and saved files that break
    IV-1, IV-2, IV-5, IV-6, IV-7, IV-9, IV-12, IV-15, IV-18, IV-19 and IV-20. REVIEW-1 built its adversarial inputs
    to be valid under the pinned alpha schema, which says nothing about references either.
@@ -68,9 +72,21 @@ IV-17, IV-21, IV-24) is still refused.
    the existing cases).
 2. A guard test lists every table T-220 row and every beta foreign key with how the converter answers it. A new
    row or key fails the test until a case (or the proof that the alpha GRS refused such a file too) is added.
-3. The differential run is kept in the repository. Run it after any change to `alpha-to-beta.mjs` or to the beta
-   open checks (`schedule-invariants.ts`, `validate-imported-document.ts`, `json-codec.ts`).
+3. The differential run is kept in the repository and copies each open flow, the alpha step that deletes a task
+   with an unreadable date included (its first version did not, and missed that fault), and the beta step that
+   deletes a task with a day outside the accepted range (its second version only ignored that refusal, and
+   then counted the task's other refusals against a file the beta opens). Run it after any change
+   to `alpha-to-beta.mjs` or to the beta open checks (`schedule-invariants.ts`, `validate-imported-document.ts`,
+   `json-codec.ts`). It is not in CI: it needs the alpha source (a second checkout of main) and about two
+   minutes, and changing CI is the owner's call. Until the owner decides, the PR that touches those files runs
+   it by hand and pastes its last line; the beta-open check in the unit tests (1) and the guard (2) stand in CI.
 4. R13 states the rule the converter now follows: never refuse what the alpha GRS opened, unless it refused it too.
+
+## Kept out on purpose
+
+A dropped dependency or assignment is not kept in `grs.passthrough`: the beta writes passthrough back to MSPDI,
+and a link or an assignment to a uid that the file does not hold would make a broken MSPDI file. The DATA LOSS
+note keeps the uids for the person.
 
 ## Not covered here
 

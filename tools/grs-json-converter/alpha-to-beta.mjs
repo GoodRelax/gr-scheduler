@@ -194,6 +194,22 @@ function dateTime(value, where, side = 'start') {
 }
 
 /**
+ * A date-time of a task. The alpha open deleted a task whose date it could not read, with its WBS subtree
+ * (document-file-flow.ts, taskUidsWithAnUnusableDate), and opened the rest. The converter keeps the task and
+ * drops only the value it cannot read, with a DATA LOSS note (DFC-4029); a missing planned end is then filled
+ * as F2 fills it.
+ * @param {unknown} value @param {string} where @param {Notes} notes @param {'start' | 'finish'} [side]
+ * @returns {string | undefined}
+ */
+function taskDateTime(value, where, notes, side = 'start') {
+  if (value === null || value === undefined) return undefined
+  const read = alphaDateTimeOf(value)
+  if (read !== null) return `${read.day}T${read.time ?? (side === 'finish' ? '23:59:00' : '00:00:00')}`
+  notes.add(`DATA LOSS: ${where} held ${JSON.stringify(value)}, which is not a date-time; the value was dropped (the alpha GRS dropped the whole task and the tasks under it)`)
+  return undefined
+}
+
+/**
  * A date-time of documentSettings. The alpha GRS put the default in place of a value it could not read (OP-6),
  * so such a value is dropped, with a note, instead of refusing the file (DFC-4029).
  * @param {unknown} value @param {string} where @param {Notes} notes @returns {string | undefined}
@@ -831,7 +847,7 @@ function mendTaskGroupTree(schedule, notes) {
     const ancestors = ancestorsOf(group)
     if (ancestors.length < MAX_TASK_GROUP_DEPTH) continue
     const keeper = /** @type {Obj} */ (ancestors[ancestors.length - (MAX_TASK_GROUP_DEPTH - 1)])
-    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels the beta allows (IV-5); it moved up to level ${MAX_TASK_GROUP_DEPTH}, under its ancestor there`, `${group.id} -> under ${keeper.id}`)
+    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels the beta allows; it moved up to level ${MAX_TASK_GROUP_DEPTH}, under its ancestor there`, `${group.id} -> under ${keeper.id}`)
     group.parentId = keeper.id
   }
 }
@@ -863,7 +879,7 @@ function mendTaskGroupMembers(schedule, notes) {
   if (arrayOf(schedule.taskGroups).filter(isObject).length === 0) {
     const id = uuidDerivedFrom(`grs-alpha-to-beta task group for tasks without one\n${JSON.stringify(tasks.map((/** @type {Obj} */ task) => task.uid))}`)
     schedule.taskGroups = [{ id, parentId: null, name: null, derivedFromTaskUid: null, order: 0, treeState: 'auto', editPermission: null, color: null, minHeightPx: null }]
-    notes.add(`The document had no task group (so the alpha GRS drew no task), which the beta needs at least one of (IV-20); one task group without a name is written, and holds every task, ${id}`)
+    notes.add(`The document had no task group (so the alpha GRS drew no task), which the beta needs at least one of; one task group without a name is written, and holds every task, ${id}`)
   }
   const groups = arrayOf(schedule.taskGroups).filter(isObject)
   const ids = new Set(groups.map((group) => idKey(group.id)))
@@ -1496,8 +1512,8 @@ function plannedDatesOf(tasks, project, notes) {
   const placed = []
   const ends = tasks.map((task) => ({
     task,
-    start: dateTime(task.start, `The start of task ${task.uid}`),
-    finish: dateTime(task.finish, `The finish of task ${task.uid}`, 'finish'),
+    start: taskDateTime(task.start, `The start of task ${task.uid}`, notes),
+    finish: taskDateTime(task.finish, `The finish of task ${task.uid}`, notes, 'finish'),
   }))
   /** @type {{ value: string, source: string } | undefined} */
   let fallback
@@ -1555,7 +1571,7 @@ function fitSlopesInPlan(grs, plan, uid, notes) {
   const keptIn = Math.min(fadeIn, Math.max(span, 0))
   if (grs.startSlopeCalendarDays !== undefined) grs.startSlopeCalendarDays = keptIn
   if (grs.finishSlopeCalendarDays !== undefined) grs.finishSlopeCalendarDays = Math.min(fadeOut, Math.max(span, 0) - keptIn)
-  notes.add('The start and finish slopes of a task were longer, together, than its plan in calendar days (IV-12), and were cut to fit it, as alpha drew them: the start slope first', uid)
+  notes.add('The start and finish slopes of a task were longer, together, than its plan in calendar days, and were cut to fit it, as the alpha GRS drew them: the start slope first', uid)
 }
 
 /**
@@ -1575,18 +1591,18 @@ function convertTask(task, joined, notes) {
   put(out, 'name', text(task.name, 512, `The name of ${where}`, notes))
   out.start = joined.plan.start
   out.finish = joined.plan.finish
-  put(out, 'stop', dateTime(task.stop, `The stop of ${where}`, 'finish'))
-  put(out, 'resume', dateTime(task.resume, `The resume of ${where}`))
+  put(out, 'stop', taskDateTime(task.stop, `The stop of ${where}`, notes, 'finish'))
+  put(out, 'resume', taskDateTime(task.resume, `The resume of ${where}`, notes))
   if (typeof task.resumeValid === 'boolean') out.resumeValid = task.resumeValid
   if (typeof task.milestone === 'boolean') out.milestone = task.milestone
   if (isInteger(task.percentComplete) && task.percentComplete >= 0) out.percentComplete = task.percentComplete
-  put(out, 'actualStart', dateTime(task.actualStart, `The actual start of ${where}`))
-  put(out, 'actualFinish', dateTime(task.actualFinish, `The actual finish of ${where}`, 'finish'))
+  put(out, 'actualStart', taskDateTime(task.actualStart, `The actual start of ${where}`, notes))
+  put(out, 'actualFinish', taskDateTime(task.actualFinish, `The actual finish of ${where}`, notes, 'finish'))
   if (task.calendarUid !== null && task.calendarUid !== undefined) {
     if (isUid(task.calendarUid)) out.calendarUid = task.calendarUid
     else notes.add('A task calendar uid outside 1..2147483647 (MSPDI -1 = the project calendar) was dropped', task.uid)
   }
-  put(out, 'deadline', dateTime(task.deadline, `The deadline of ${where}`))
+  put(out, 'deadline', taskDateTime(task.deadline, `The deadline of ${where}`, notes))
   put(out, 'hyperlink', hyperlink)
   put(out, 'hyperlinkAddress', hyperlinkAddress)
   put(out, 'notes', text(notesWithFullName(task), 65535, `The notes of ${where}`, notes))
@@ -1793,7 +1809,7 @@ function convertHighlightBoxes(rows, groups, notes) {
     const [firstDay, lastDay] = [dayPartOf(start), dayPartOf(finish)].sort()
     // IV-19: alpha drew between the two task groups in either order; the beta needs the upper one first.
     const [first, last] = (groups.rank.get(top) ?? 0) <= (groups.rank.get(bottom) ?? 0) ? [top, bottom] : [bottom, top]
-    if (first !== top) notes.add('A highlight box whose top task group was below its bottom task group has the two swapped, as alpha drew it between them', id)
+    if (first !== top) notes.add('A highlight box whose top task group was below its bottom task group has the two swapped, as the alpha GRS drew it between them', id)
     out.push({ id, style, firstDay, lastDay, firstTaskGroupId: first, lastTaskGroupId: last })
   }
   return out
