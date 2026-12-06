@@ -38,7 +38,7 @@ import {
   displayLanguageOf,
   drawnTaskGroupBoxesOf,
   horizontalWholeOf,
-  panelFacesOf,
+  panelFaceOf,
   rulerWeekdayWords,
   screenViewFromRegions,
   scrollExtentOf,
@@ -334,18 +334,18 @@ export function environmentForRegionsOf(environment: FrameEnvironment, propertyP
   return { width, height, appHeaderHeight, scrollbarThickness, propertyPanelWidth, topBandHeight }
 }
 
-// Spec: IMPS-1788, IMPS-1794
+// Spec: IMPS-1788, IMPS-1789, IMPS-1794
+// Why: until a kind has settled the width (IMPS-1789), the panel opens at the Task default.
 /** @purity pure */
 function propertiesPanelWidthOf(session: ScreenSession, held: number | null): number {
   if (panelShowingIn(session) === null) return 0
-  const width = held ?? session.screen.propertyPanelWidth ?? defaultPanelWidthOf(panelFacesIn(session))
+  const width = held ?? session.screen.propertyPanelWidth ?? defaultPanelWidthOf(panelFaceIn(session) ?? 'task')
   return Math.max(NOT_STORED_PROPERTIES_PANEL_FLOOR['S-248'], width)
 }
 
-// Spec: IMPS-1788, IMPS-1789, IMPS-68
-// Why: several kinds shown at once open at the widest of their defaults; a subject that is gone, at the task's.
+// Spec: IMPS-1788, IMPS-68
 /** @purity pure */
-function defaultPanelWidthOf(faces: readonly PanelFace[]): number {
+function defaultPanelWidthOf(face: PanelFace): number {
   const sizes = NOT_STORED_PROPERTIES_PANEL_SIZES
   const widthOf: Readonly<Record<PanelFace, number>> = {
     documentSettings: sizes['S-171'],
@@ -355,31 +355,30 @@ function defaultPanelWidthOf(faces: readonly PanelFace[]): number {
     highlightBox: sizes['S-605'],
     dependency: sizes['S-606'],
   }
-  return Math.max(...(faces.length === 0 ? ['task' as const] : faces).map((face) => widthOf[face]))
+  return widthOf[face]
 }
 
 /** @purity pure */
-function panelFacesIn(session: ScreenSession): readonly PanelFace[] {
-  return panelFacesOf(session.screen.currentPropertiesPanelContentState, selectedObjectsIn(session), session.selection.chosenTaskGroups)
+function panelFaceIn(session: ScreenSession): PanelFace | null {
+  return panelFaceOf(session.screen.currentPropertiesPanelContentState, selectedObjectsIn(session), session.selection.chosenTaskGroups)
 }
 
-// Spec: IMPS-1790, IMPS-1791
-// Why: only another kind of content resets the width; the same kind, or shut and reopened on it, keeps it.
+// Spec: IMPS-1789, IMPS-1790, IMPS-1791
+// Why: only another kind of the one object drawn resets the width; the same kind, a reopen on it, or no object drawn keeps it.
 /** @purity pure */
-function panelFaceWidthEventOf(session: ScreenSession, lastFaces: string | null): SessionEvent | null {
-  const faces = panelFacesIn(session)
-  const shown = faces.join()
-  if (faces.length === 0 || shown === lastFaces) return null
-  return { type: 'propertyPanelWidthSettled', propertyPanelWidth: defaultPanelWidthOf(faces) }
+function panelFaceWidthEventOf(session: ScreenSession, lastFace: PanelFace | null): SessionEvent | null {
+  const face = panelFaceIn(session)
+  if (face === null || face === lastFace) return null
+  return { type: 'propertyPanelWidthSettled', propertyPanelWidth: defaultPanelWidthOf(face) }
 }
 
 /** @purity non-pure */
 export function panelFaceChangeWidthResetHoldOf() {
-  let lastPanelFacesKey: string | null = null
+  let lastPanelFace: PanelFace | null = null
   return /** @purity non-pure */ function followPanelFace(hands: FrameLoopHands): void {
-    const event = panelFaceWidthEventOf(hands.readSession(), lastPanelFacesKey)
+    const event = panelFaceWidthEventOf(hands.readSession(), lastPanelFace)
     if (event === null) return
-    lastPanelFacesKey = panelFacesIn(hands.readSession()).join()
+    lastPanelFace = panelFaceIn(hands.readSession())
     hands.sendToSession(event, null)
   }
 }
