@@ -2,9 +2,9 @@
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-06T21:18:00Z",
+    "scheduleDataUpdatedAt": "2026-12-06T21:21:00Z",
     "documentUpdatedAt": "2026-10-20T20:24:42Z",
-    "fileSavedAt": "2026-12-06T21:18:00Z",
+    "fileSavedAt": "2026-12-06T21:21:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO child session"
@@ -89,7 +89,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-07T06:18:00"
+      "statusDate": "2026-12-07T06:21:00"
     },
     "calendars": [
       {
@@ -2127,7 +2127,7 @@
         "finish": "2026-12-09T08:15:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T06:18: moved after beta for now. BOSS-Coordinator 12-07 06:17: CR-848/849 go after beta for now; another seat checks that adding them later breaks neither the GRS JSON shape nor an outward name, then the owner is asked; a problem brings them back. pmo-8 2026-12-07T06:18: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
+        "notes": "11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T06:21: moved after beta. BOSS-Coordinator 12-07 06:20: CR-848/849 go after beta for good. Another seat checked c81170107: the JSON keys, the schema, the commands and the refusal reasons are in already; only drawing and screen parts come later. This meets the owner rule of 12-03: 「外に出る名前に影響しないなら、β版リリースの後でよい」. pmo-8 2026-12-07T06:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
         "parentTaskUid": 628,
         "siblingIndex": 55,
         "grs": {
@@ -2714,8 +2714,8 @@
       {
         "uid": 252,
         "name": "🌖 オーナー: 憲章の下書き(temp/charter-draft/CHARTER-ja.md)を直す",
-        "start": "2026-12-09T00:00:00",
-        "finish": "2026-12-09T21:15:00",
+        "start": "2026-12-09T00:06:00",
+        "finish": "2026-12-09T21:21:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "利用者 2026-10-22「プロジェクト憲章も次の子セッションに引き継がせろ。」下書きは git に無視される所にある。 10-31 15:25: まだ決まっていない（オーナーの番）。事実として今から置き直した。 10-31 17:36: まだ決まっていない（オーナーの番）。事実として 328 の後へ置き直した。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
@@ -3412,8 +3412,8 @@
       {
         "uid": 253,
         "name": "🌑 プロジェクト憲章(利用者が直した CHARTER-ja.md から)の仕上げ",
-        "start": "2026-12-09T21:15:00",
-        "finish": "2026-12-09T21:45:00",
+        "start": "2026-12-09T21:21:00",
+        "finish": "2026-12-09T21:51:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "利用者が下書きを直した後に続ける。コミットするかは利用者が決める。 10-31: 用語集が決まるまで待つ（利用者 2026-10-30「まだ子セッションを進めたらだめだろ。 用語集が決まるまで待たせろ。」）。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
@@ -7088,7 +7088,7 @@
         "finish": "2026-12-09T04:30:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T05:58: CR-848/849 are drafted, not applied (their own status line); they change the screen, so the owner UI test waits them through 221. Asked the BOSS-Coordinator: before or after beta? pmo-9 2026-12-07T06:13: BOSS-Coordinator 06:12: CR-848/849 stay before 226 unless they prove not needed for beta. pmo-9 2026-12-07T06:18: moved after beta for now. BOSS-Coordinator 12-07 06:17: CR-848/849 go after beta for now; another seat checks that adding them later breaks neither the GRS JSON shape nor an outward name, then the owner is asked; a problem brings them back. pmo-8 2026-12-07T06:18: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
+        "notes": "10-25: 利用者が 1 週間かけて行ごとにレビューする（2026-10-25「ちなみにJSONとAPIはあと1週間かけて丁寧にレビューする。 それぐらいの価値があるだろ？」）。CR-851 の当て（296）の後。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T05:58: CR-848/849 are drafted, not applied (their own status line); they change the screen, so the owner UI test waits them through 221. Asked the BOSS-Coordinator: before or after beta? pmo-9 2026-12-07T06:13: BOSS-Coordinator 06:12: CR-848/849 stay before 226 unless they prove not needed for beta. pmo-9 2026-12-07T06:21: moved after beta. BOSS-Coordinator 12-07 06:20: CR-848/849 go after beta for good. Another seat checked c81170107: the JSON keys, the schema, the commands and the refusal reasons are in already; only drawing and screen parts come later. This meets the owner rule of 12-03: 「外に出る名前に影響しないなら、β版リリースの後でよい」. pmo-8 2026-12-07T06:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
         "parentTaskUid": 644,
         "siblingIndex": 180,
         "grs": {
@@ -7795,7 +7795,7 @@
         "finish": "2026-12-09T05:15:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T06:18: moved after beta for now. BOSS-Coordinator 12-07 06:17: CR-848/849 go after beta for now; another seat checks that adding them later breaks neither the GRS JSON shape nor an outward name, then the owner is asked; a problem brings them back. pmo-8 2026-12-07T06:18: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
+        "notes": "作り手は自分の単位を試験しない。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-9 2026-12-07T06:21: moved after beta. BOSS-Coordinator 12-07 06:20: CR-848/849 go after beta for good. Another seat checked c81170107: the JSON keys, the schema, the commands and the refusal reasons are in already; only drawing and screen parts come later. This meets the owner rule of 12-03: 「外に出る名前に影響しないなら、β版リリースの後でよい」. pmo-8 2026-12-07T06:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
         "parentTaskUid": 625,
         "siblingIndex": 195,
         "grs": {
@@ -8777,8 +8777,8 @@
       {
         "uid": 307,
         "name": "🌖 オーナー: CR-851・848・849 の行のレビューに答える(残り 445 行)",
-        "start": "2026-12-09T21:15:00",
-        "finish": "2026-12-12T17:51:43",
+        "start": "2026-12-09T21:21:00",
+        "finish": "2026-12-12T17:57:43",
         "milestone": false,
         "percentComplete": 0,
         "notes": "10-31 08:50: 速さは 12.6 行／時（10-25 の 97 行を 7.7 時間）。残り 445 行 ÷ 12.6 ＝ 35.3 時間を、用語集の後のオーナーの時間帯に置いた。 11-02 06:50: 新しい N1（316、11-22 14:59）に合わせ、24 時間 29 分 45 秒後ろへ置いた（順と中身は変えない。BOSS の求め）。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
@@ -9833,8 +9833,8 @@
       {
         "uid": 382,
         "name": "🌖 オーナー: CR-850(基準日線を 15 分に)と CR-858(落とした GRS JSON は選択なしで開く)の出荷のタグ Alpha-20261031T105821Z を打つ",
-        "start": "2026-12-12T17:51:43",
-        "finish": "2026-12-12T18:06:43",
+        "start": "2026-12-12T17:57:43",
+        "finish": "2026-12-12T18:12:43",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-01 15:49: タグ Alpha-20261031T105821Z はまだ無い。オーナーが打つ（BOSS の一言）。オーナー待ちの事実として置く。見積は PMO の置き（15 分）。 名に括弧つきの題を足した（検査 79）。 15:52: オーナー待ちのまま。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
@@ -10472,8 +10472,8 @@
       {
         "uid": 398,
         "name": "🌖 オーナー: B BGQA の問 18 に答える(数え直しの案 b か。答え待ち)",
-        "start": "2026-12-12T18:06:43",
-        "finish": "2026-12-12T18:36:43",
+        "start": "2026-12-12T18:12:43",
+        "finish": "2026-12-12T18:42:43",
         "milestone": false,
         "percentComplete": 0,
         "notes": "11-22: 答え待ち（事実）。オーナーの時間 0.5 時間は PMO の置き。答えが来るまで B の数え直し・N1・β の日付は動かさない。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: backlog with no seat; now waits the last develop merge (228), when hands are free (BOSS 6th, option 1). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
@@ -10656,8 +10656,8 @@
       {
         "uid": 402,
         "name": "🌑 B 数え直し(JDG-3566..3690 の裁定で決まった語を確定に数えるか。SUB)",
-        "start": "2026-12-12T18:36:43",
-        "finish": "2026-12-12T22:36:43",
+        "start": "2026-12-12T18:42:43",
+        "finish": "2026-12-12T22:42:43",
         "milestone": false,
         "percentComplete": 0,
         "notes": "案 b: BGQA 問 18 の答えが b なら数え直す。数は後任 14 が出す。答えが a か c のとき、このタスクは要らない。4 時間は PMO の置き。 pmo-7 2026-11-28T08:01: BOSS 6th: the planned dates had passed; re-placed from now mechanically (no re-plan). pmo-8 2026-11-28T17:14: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T17:12: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-28T22:30: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T06:57: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:16: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T07:29: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:13: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T10:38: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule. pmo-8 2026-11-29T12:56: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
@@ -15721,8 +15721,8 @@
       {
         "uid": 570,
         "name": "🌑 オーナー: β のスキーマの GRS を、この計画ファイルで評価する",
-        "start": "2026-12-12T18:36:43",
-        "finish": "2026-12-12T18:42:43",
+        "start": "2026-12-12T18:42:43",
+        "finish": "2026-12-12T18:48:43",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-28T17:12: Owner 17:2x: evaluate the beta-schema GRS with this project plan. No date (6 min placeholder like 546); kept apart from the UI test 546, which the owner can run on the current grs-beta.html now. pmo-8 2026-11-29T23:01: ready: the published grs-beta.html opens plan b1b3f819b as it is (PMO measure PASS 403/403, 22:2x); the BOSS hands it to the owner (JDG-4211). pmo-8 2026-11-29T23:06: ready: the BOSS gave the owner the way to open the beta plan file. pmo-9 2026-12-02T23:58: still open at the PMO rotation (no answer in git or notes since 11-30); re-placed from now in owner hours. pmo-8 2026-12-03T09:34: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
@@ -17682,8 +17682,8 @@
       {
         "uid": 611,
         "name": "🌑 確定の数え直し(BGQA の問 18)",
-        "start": "2026-12-12T18:06:43",
-        "finish": "2026-12-12T22:36:43",
+        "start": "2026-12-12T18:12:43",
+        "finish": "2026-12-12T22:42:43",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18271,7 +18271,7 @@
         "uid": 624,
         "name": "🌑 β の後の名の当てと行のレビュー",
         "start": "2026-12-09T04:30:00",
-        "finish": "2026-12-12T17:51:43",
+        "finish": "2026-12-12T17:57:43",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -18507,7 +18507,7 @@
         "uid": 628,
         "name": "🌒 228 の後の片付けの合流と測り",
         "start": "2026-11-04T19:00:00",
-        "finish": "2026-12-12T18:06:43",
+        "finish": "2026-12-12T18:12:43",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -19041,13 +19041,14 @@
       },
       {
         "uid": 639,
-        "name": "🌒 オーナーの合図と答え(11-29 から)",
+        "name": "🌕 オーナーの合図と答え(11-29 から)",
         "start": "2026-11-29T21:44:00",
-        "finish": "2026-12-07T21:06:00",
+        "finish": "2026-12-07T05:54:00",
         "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
+        "percentComplete": 100,
         "actualStart": "2026-11-29T21:44:00",
+        "actualFinish": "2026-12-07T05:54:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 9 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 356,
         "grs": {
@@ -19056,7 +19057,7 @@
             "fill": {
               "color": {
                 "type": "palette",
-                "name": "blue"
+                "name": "dimGray"
               },
               "opacityPercent": 100
             },
@@ -19268,7 +19269,7 @@
       {
         "uid": 644,
         "name": "🌑 ダークの任意色とハイパーリンク(CR-848・849)",
-        "start": "2026-12-09T03:00:00",
+        "start": "2026-12-09T00:00:00",
         "finish": "2026-12-09T04:30:00",
         "resumeValid": false,
         "milestone": false,
@@ -19304,12 +19305,6 @@
           },
           {
             "predecessorUid": 636,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 639,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19580,8 +19575,8 @@
       {
         "uid": 650,
         "name": "🌑 プロジェクト憲章",
-        "start": "2026-12-09T00:00:00",
-        "finish": "2026-12-09T21:45:00",
+        "start": "2026-12-09T00:06:00",
+        "finish": "2026-12-09T21:51:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -22236,8 +22231,8 @@
       {
         "uid": 688,
         "name": "🌑 新レビュー基準の適用の完了",
-        "start": "2026-12-07T21:06:00",
-        "finish": "2026-12-07T21:06:00",
+        "start": "2026-12-07T12:10:00",
+        "finish": "2026-12-07T12:10:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22523,12 +22518,6 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 766,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
             "predecessorUid": 630,
             "type": 1,
             "linkLag": 0,
@@ -22577,13 +22566,13 @@
             "lagFormat": 7
           },
           {
-            "predecessorUid": 640,
+            "predecessorUid": 639,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
           },
           {
-            "predecessorUid": 639,
+            "predecessorUid": 640,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -22593,8 +22582,8 @@
       {
         "uid": 689,
         "name": "🌑 実装の完成",
-        "start": "2026-12-07T21:06:00",
-        "finish": "2026-12-07T21:06:00",
+        "start": "2026-12-07T12:10:00",
+        "finish": "2026-12-07T12:10:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -22884,8 +22873,8 @@
       {
         "uid": 694,
         "name": "🌑 β の後の仕様への当ての完了",
-        "start": "2026-12-12T17:51:43",
-        "finish": "2026-12-12T17:51:43",
+        "start": "2026-12-12T17:57:43",
+        "finish": "2026-12-12T17:57:43",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -23292,8 +23281,8 @@
       {
         "uid": 696,
         "name": "🌑 β の後の合流と測りの完了",
-        "start": "2026-12-12T18:06:43",
-        "finish": "2026-12-12T18:06:43",
+        "start": "2026-12-12T18:12:43",
+        "finish": "2026-12-12T18:12:43",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -23385,8 +23374,8 @@
       {
         "uid": 697,
         "name": "🌑 β の後の用語と基準の残りの完了",
-        "start": "2026-12-12T22:36:43",
-        "finish": "2026-12-12T22:36:43",
+        "start": "2026-12-12T22:42:43",
+        "finish": "2026-12-12T22:42:43",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -24891,8 +24880,8 @@
       {
         "uid": 735,
         "name": "🌑 β の前の直し: 残る PR #23・#32・#37 の仕上げと合流(カーソルの調べ・Esc、CR-874)(統合役)",
-        "start": "2026-12-07T06:18:00",
-        "finish": "2026-12-07T09:18:00",
+        "start": "2026-12-07T06:21:00",
+        "finish": "2026-12-07T09:21:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T03:47: Integrator 12-07 03:45: #23 (study 86), #28/#31 (CR-871; BGQA33 answered), #32 (CR-874; two playwright quotes to fix), #35 (CR-875). 3 h placeholder (PMO) with the GT-2. pmo-9 2026-12-07T05:58: PR #37 (opened 04:41) goes in with #32 after the Verifier; #35 is in GT-2 #58; #28/#31 have their own task; #23 waits an order.",
@@ -24998,8 +24987,8 @@
       {
         "uid": 738,
         "name": "🌑 β の前の直し: PR #28・#31 の確かめと合流(折りたたみの言葉と操作子、CR-871)(統合役)",
-        "start": "2026-12-07T06:18:00",
-        "finish": "2026-12-07T08:18:00",
+        "start": "2026-12-07T06:21:00",
+        "finish": "2026-12-07T08:21:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: The Verifier reads them next (integrator 05:54). 2 h placeholder (PMO).",
@@ -25037,8 +25026,8 @@
       {
         "uid": 739,
         "name": "🌑 β の前の直し: 仕様の「子孫」を「配下」に改める新しい CR(BGQA33 の問 4 = a)(SUB)",
-        "start": "2026-12-07T06:18:00",
-        "finish": "2026-12-07T08:18:00",
+        "start": "2026-12-07T06:21:00",
+        "finish": "2026-12-07T08:21:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Integrator 05:54: a new CR apart from CR-871. 2 h placeholder (PMO).",
@@ -25118,8 +25107,8 @@
       {
         "uid": 741,
         "name": "🌑 β の前の直し: BGQA32 の答えの残りを当てる CR(カーソルの形、JDG-4545〜4553)(SUB)",
-        "start": "2026-12-07T06:18:00",
-        "finish": "2026-12-07T09:18:00",
+        "start": "2026-12-07T06:21:00",
+        "finish": "2026-12-07T09:21:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: Integrator 12-07: a later CR applies the rest; PR #36 put the names in the glossary. The owner wants every GQA answer in before the AI tests (05:37). 3 h placeholder (PMO).",
@@ -25836,7 +25825,7 @@
         "finish": "2026-12-07T21:06:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours; the owner may merge at any time, and the page follows within minutes. pmo-9 2026-12-07T06:18: BOSS-Coordinator 06:17: the 4th and the 5th update stay apart.",
+        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours; the owner may merge at any time, and the page follows within minutes. pmo-9 2026-12-07T06:21: BOSS-Coordinator 06:17: the 4th and the 5th update stay apart.",
         "siblingIndex": 757,
         "grs": {
           "style": {
@@ -26038,7 +26027,7 @@
         "finish": "2026-12-07T21:12:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours. pmo-9 2026-12-07T06:18: BOSS-Coordinator 06:17: the 4th and the 5th update stay apart.",
+        "notes": "pmo-9 2026-12-07T06:13: 6 min placeholder in owner hours. pmo-9 2026-12-07T06:21: BOSS-Coordinator 06:17: the 4th and the 5th update stay apart.",
         "siblingIndex": 762,
         "grs": {
           "style": {
@@ -26159,12 +26148,15 @@
       },
       {
         "uid": 765,
-        "name": "🌑 β の前の確かめ: CR-848・849 を β の後に足しても、GRS JSON の形と外に出る名を壊さないか(別の席)",
-        "start": "2026-12-07T06:18:00",
-        "finish": "2026-12-07T08:18:00",
+        "name": "🌕 β の前の確かめ: CR-848・849 を β の後に足しても、GRS JSON の形と外に出る名を壊さないか(クラウドの席)",
+        "start": "2026-12-07T06:17:00",
+        "finish": "2026-12-07T06:20:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T06:18: BOSS-Coordinator 12-07 06:17: CR-848/849 go after beta for now; another seat checks that adding them later breaks neither the GRS JSON shape nor an outward name, then the owner is asked; a problem brings them back. 2 h placeholder (PMO).",
+        "percentComplete": 100,
+        "actualStart": "2026-12-07T06:17:00",
+        "actualFinish": "2026-12-07T06:20:00",
+        "notes": "pmo-9 2026-12-07T06:21: BOSS-Coordinator 12-07 06:20: CR-848/849 go after beta for good. Another seat checked c81170107: the JSON keys, the schema, the commands and the refusal reasons are in already; only drawing and screen parts come later. This meets the owner rule of 12-03: 「外に出る名前に影響しないなら、β版リリースの後でよい」. pmo-9 2026-12-07T06:21: done: no outward name or JSON shape changes. Times = the two integrator lines (asked 06:17, result 06:20).",
         "parentTaskUid": 621,
         "siblingIndex": 765,
         "grs": {
@@ -26190,13 +26182,13 @@
       },
       {
         "uid": 766,
-        "name": "🌑 オーナー: CR-848・849(ダークの任意色とハイパーリンク)を β の前にするか後にするかを決める",
-        "start": "2026-12-07T21:00:00",
-        "finish": "2026-12-07T21:06:00",
+        "name": "🌑 オーナー: CR-849 の画面の言葉を決める(β の後、リンクを足すとき)",
+        "start": "2026-12-09T00:00:00",
+        "finish": "2026-12-09T00:06:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-9 2026-12-07T06:18: BOSS-Coordinator 12-07 06:17: CR-848/849 go after beta for now; another seat checks that adding them later breaks neither the GRS JSON shape nor an outward name, then the owner is asked; a problem brings them back. 6 min placeholder in owner hours.",
-        "parentTaskUid": 639,
+        "notes": "pmo-9 2026-12-07T06:21: BOSS-Coordinator 12-07 06:20: the owner rules on the screen words when CR-849 is added. 6 min placeholder in owner hours. pmo-8 2026-12-07T06:21: provisional (5 seat lanes after 228; owner tasks in owner hours); re-placed each round by the same rule.",
+        "parentTaskUid": 644,
         "siblingIndex": 766,
         "grs": {
           "style": {
@@ -26216,11 +26208,11 @@
               "widthPx": 1
             }
           },
-          "taskGroupId": "944f29c8-6415-5208-8150-96a901249af7"
+          "taskGroupId": "131ed8b9-25c6-5828-9b14-3f1dbde388f0"
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 765,
+            "predecessorUid": 234,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -31136,12 +31128,12 @@
       "changeDescription": "Fact at 12-07 06:13 JST: Owner 12-07 06:00: publish grs-beta.html and the converter page (PR #38, 752). Owner 06:10: not before every converter bug is fixed. New chain: converter seat (753) -> Verifier (754) -> develop and GT-2 (755) -> PR #38 rebuilt (756) -> owner merge (757) -> Pages (758). The 5th update (761, 762, 763) carries the build for the owner UI test (226); 749 and 750 become the 6th."
     },
     {
-      "changedAt": "2026-12-06T21:18:00Z",
+      "changedAt": "2026-12-06T21:21:00Z",
       "changedBy": {
         "editorType": "agent",
         "name": "PMO child session"
       },
-      "changeDescription": "Fact at 12-07 06:18 JST: BOSS-Coordinator 06:17: CR-848/849 (219-221) move after beta for now; a check before beta (765) and the owner decision (766) come first. The 4th and 5th page updates stay apart."
+      "changeDescription": "Fact at 12-07 06:21 JST: BOSS-Coordinator 06:20: CR-848/849 (219-221) go after beta: the check is done (765); the owner rules on the CR-849 screen words when it is added (766). The 4th and 5th page updates stay apart."
     }
   ]
 }
