@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 542 | 6886 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 542 | 6887 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 210 | 1416 | 2 | 0 | 0 | 2 |
-| `unit` | TS-6 | - | 256 | 4764 | 1 | 1 | 2 | 2 |
+| `unit` | TS-6 | - | 256 | 4771 | 1 | 1 | 2 | 2 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1035 | 13190 | 13 | 1 | 14 | 8 |
+| **all** | | | 1035 | 13198 | 13 | 1 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -365,7 +365,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-430-ty-1-to-9-type-order.test.ts` | 17 | - | - | T-222, T-268, T-273 | LP-2, RP-2, S-63, TY-1, TY-2, TY-3, TY-4, TY-5, TY-6, TY-7, TY-8, TY-9 | - | - | - | - |
 | `tests/contract/cr-435-every-requirement-names-a-unit.contract.test.ts` | 11 | - | - | T-075, T-277 | - | - | - | - | - |
 | `tests/contract/cr-441-fr-016-the-marker-drag-shows-the-actual-end.test.ts` | 5 | FR-016, FR-106 | - | T-270 | PE-8, S-63 | - | - | - | - |
-| `tests/contract/cr-441-t-274-principles-and-rows-both-ways.contract.test.ts` | 11 | FR-104 | - | T-020, T-269, T-274 | GA-24, PK-10, PK-11, PK-15, PK-16, PK-17, PK-18, PP-6, PP-7, ZO-13, ZO-14, ZO-15, ZO-16 | - | - | - | - |
+| `tests/contract/cr-441-t-274-principles-and-rows-both-ways.contract.test.ts` | 11 | FR-104 | - | T-020, T-269, T-274 | GA-24, PK-10, PK-11, PK-15, PK-16, PK-17, PK-18, PK-19, PP-6, PP-7, ZO-13, ZO-14, ZO-15, ZO-16 | - | - | - | - |
 | `tests/contract/cr-541-wheel-escape-select-all-and-display-scale.test.ts` | 10 | FR-016, FR-029 | - | - | IC-105, IN-4, IN-5a, MK-1, SE-1, SE-5, SK-2, ZE-2 | - | - | - | - |
 | `tests/contract/cr-557-a-pressed-hue-swatch-is-one-undoable-step.test.ts` | 9 | FR-031, FR-041 | - | T-027, T-103, T-108, T-202, T-305 | CM-111, S-3, S-4, S-73, U-25, UN-13 | - | - | - | - |
 | `tests/contract/cr-557-the-theme-hue-field-heads-the-settings-panel.test.ts` | 14 | FR-041, FR-072 | - | T-103, T-104, T-202, T-206, T-224, T-236, T-305, T-366, T-369 | CF-2, CF-3, FO-1, FO-2, FO-3, FO-4, FO-5, FO-6, FO-7, FO-8, FO-9, FO-10, FO-11, FO-12, FO-13, FO-15, FO-16, FO-18, IC-44, K-60, K-71, K-85, K-125, K-140, K-141, K-142, K-143, S-2, S-4, S-73, S-151, S-368, S-525, TH-3, TH-5, TH-10, U-25 | - | - | - | - |
@@ -710,7 +710,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-295-entering-the-dual-cursor-drops-the-arm.test.ts` | 13 | FR-048, FR-083 | VT-2 | T-023a, T-023b, T-029a, T-109, T-280 | AR-1, DC-1, DC-2, DC-4, DC-5, IC-45, IN-1, IN-4, PTD-5, SP-1, SP-4 | - | - | - | - |
 | `tests/contract/dfc-2950-fr-073-a-shape-change-raises-the-format-version.contract.test.ts` | 18 | FR-073 | - | T-052, T-058 | DR-4, S-541 | - | - | - | - |
 | `tests/contract/dfc-2950-the-format-version-covers-the-comment-tip-columns.test.ts` | 7 | FR-024, FR-027, FR-073 | - | - | AT-163, AT-164, AT-165, AT-166, AT-167, DR-4, RS-25 | - | - | - | - |
-| `tests/contract/dfc-2951-a-placed-comment-box-sticks-out-takes-text-and-shows-the-palm.test.ts` | 16 | FR-019, FR-106 | - | T-217, T-269 | AR-5, CM-46, LF-17, PK-8, PK-11, PR-21, S-600 | - | - | - | - |
+| `tests/contract/dfc-2951-a-placed-comment-box-sticks-out-takes-text-and-shows-the-palm.test.ts` | 17 | FR-019, FR-106 | - | T-206, T-217, T-269 | AR-5, CM-46, LF-17, PK-8, PK-11, PK-19, PR-21, S-208, S-600 | - | - | - | - |
 | `tests/contract/dfc-2960-hf-15-the-carried-cues-are-in-front-and-the-rows-stay.test.ts` | 8 | - | - | - | HF-6, HF-15, S-597, S-599 | - | - | - | - |
 | `tests/contract/dfc-2961-hf-15-the-drop-is-a-ringed-line-at-the-boundary.test.ts` | 15 | FR-085 | - | T-206 | HF-15, S-37, S-150, S-151, S-213, S-215, S-620 | - | - | - | - |
 | `tests/contract/dfc-2968-a-snapped-tip-is-searched-and-jumped-to-where-it-is-drawn.test.ts` | 12 | FR-019 | - | T-331, T-332 | CM-7, CM-53, SJ-6, SQ-9 | - | - | - | - |
@@ -972,7 +972,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/dfc-3101-to-dfc-3103-keys-typed-into-an-entry-stay-in-the-entry.test.ts` | 4 | - | - | T-036 | IN-5a, IN-6, PR-1, PR-4, PR-16, SK-16, SK-16b, SV-2 | - | - | - | - |
 | `tests/system/dfc-3626-an-armed-press-on-the-status-line-grabs-the-line.test.ts` | 2 | UC-004 | - | T-023b | AR-2, AR-3, GR-16, IC-23, IC-106, PTD-4, S-137, TC-6 | - | - | - | - |
 | `tests/system/dfc-3710-the-fill-opacity-fields-on-the-shipped-build.test.ts` | 2 | - | - | - | PR-24, PR-27, S-370, S-371, S-375 | - | - | - | - |
-| `tests/system/dfc-3853-dfc-3854-the-head-under-the-filter-band-and-the-shape-of-a-held-drag.test.ts` | 5 | - | - | T-109, T-329, T-368 | AM-3, GR-22, HF-10, HF-12, HR-2, IC-1, IC-71, IC-143, IN-2, OP-3, PTD-1, S-56, S-79, S-533, TV-2, TV-5, TV-11, U-32, U-50 | - | - | - | - |
+| `tests/system/dfc-3853-dfc-3854-the-head-under-the-filter-band-and-the-shape-of-a-held-drag.test.ts` | 5 | - | - | T-109, T-329, T-368 | AM-3, GR-22, HF-10, HF-12, HR-2, IC-1, IC-71, IC-143, IN-2, OP-3, PK-19, PTD-1, S-56, S-79, S-208, S-533, TV-2, TV-5, TV-11, U-32, U-50 | - | - | - | - |
 | `tests/system/dfc-3856-the-root-head-on-the-frozen-owner-plan.test.ts` | 5 | - | - | T-109 | HF-10, HF-12, HF-16, HR-7, IC-1, IC-71, OP-3, TV-11 | - | - | - | - |
 | `tests/system/display-words-reasons-and-watermark.test.ts` | 5 | FR-020, UC-003 | - | T-025, T-103, T-233, T-234 | IC-66, QN-3, U-14 | - | - | - | - |
 | `tests/system/divider-color-corner-and-sticky-field.test.ts` | 4 | FR-006, FR-019, FR-029, FR-039, FR-065, FR-072 | - | T-016, T-023b, T-025, T-109, T-206, T-217, T-236, T-305 | AM-3, IC-16, IC-17, IN-2, MK-13, PR-21, PR-28, S-72, S-73, S-132, S-134, S-149, S-193, S-208 | - | - | - | - |
@@ -1265,7 +1265,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/hf-12-the-head-fold-all-over-a-drawn-pin.test.ts` | 2 | - | - | T-328 | HF-12, RS-32 | - | - | - | - |
 | `tests/unit/in-2-a-the-dummies-say-slide.test.ts` | 19 | FR-043 | - | T-023d, T-028, T-266, T-269 | BT-4, DM-1, GA-1, GA-3, GA-4, GA-5, GA-6, GA-9, GA-16, GA-17, IF-9, IN-2, PK-1, PTD-5, S-257, S-260, SH-5 | - | - | - | - |
 | `tests/unit/in-2-b-armed-dependency-shows-the-arrow.test.ts` | 13 | FR-043 | - | T-023d, T-028, T-109, T-269 | AR-4, GA-1, GA-4, GA-5, GA-6, GA-16, GA-17, IN-2, PK-5, SK-1 | - | - | - | - |
-| `tests/unit/in-2-pointer-shape.test.ts` | 43 | FR-027, FR-043, FR-053, FR-075, FR-106, NFR-010 | - | T-012, T-023b, T-028, T-109, T-266, T-269 | AR-1, AR-2, AR-4, AR-6, BT-4, FT-3, GA-1, GA-2, GA-3, GA-4, GA-5, GA-6, GA-7, GA-8, GA-9, GA-16, GA-17, GR-10, GR-11, IF-9, IN-1, IN-2, PK-5, PTD-1, PTD-2, PTD-3, PTD-4, PTD-4a, PTD-5, S-250, S-253, S-257, S-260, SH-5, SK-1 | - | - | - | - |
+| `tests/unit/in-2-pointer-shape.test.ts` | 50 | FR-027, FR-043, FR-053, FR-075, FR-106, NFR-010 | - | T-012, T-023b, T-028, T-109, T-266, T-269 | AR-1, AR-2, AR-4, AR-6, BT-4, FT-3, GA-1, GA-2, GA-3, GA-4, GA-5, GA-6, GA-7, GA-8, GA-9, GA-16, GA-17, GR-10, GR-11, IF-9, IN-1, IN-2, PK-5, PK-8, PK-19, PTD-1, PTD-2, PTD-3, PTD-4, PTD-4a, PTD-5, S-208, S-250, S-253, S-257, S-260, SH-5, SK-1 | - | - | - | - |
 | `tests/unit/in-4-escape-closes-the-panel.test.ts` | 17 | FR-027, FR-029, FR-043, FR-051, FR-052, FR-072, NFR-010 | - | T-028, T-109, T-206, T-336 | BT-4, FT-1, GA-6, GA-9, GA-18, HN-2, IC-52, IC-129, IN-1, IN-4, IN-4a, MK-10, MK-13, S-99g, S-99h, S-171, S-602, SK-8, SK-13, UF-48, UN-16, WB-2 | - | - | - | - |
 | `tests/unit/io-7-bt-1-the-exported-file-reopens-itself.test.ts` | 6 | FR-023, FR-024, FR-062, FR-067 | - | T-024, T-034, T-220 | BT-1, BT-2, BT-4, IO-7, IV-2 | - | - | - | - |
 | `tests/unit/mk-13-the-name-field-is-armed.test.ts` | 13 | FR-006, FR-023, FR-072 | - | T-023, T-202, T-225, T-305 | AS-1, AS-5, AS-6, AS-9, MK-13, PR-16 | - | - | - | - |
