@@ -258,7 +258,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 interface HowPressed {
   readonly button?: PointerButton
@@ -276,7 +276,7 @@ const pointer = (phase: PointerPhase, at: Point, how: HowPressed = {}): PointerI
 })
 
 // Spec: PTD-1
-const CTRL_DRAG: HowPressed = { modifiers: { ctrl: true } }
+const CTRL_DRAG: HowPressed = { modifiers: { isCtrlPressed: true } }
 const MIDDLE_DRAG: HowPressed = { button: 'middle' }
 
 interface Stage {

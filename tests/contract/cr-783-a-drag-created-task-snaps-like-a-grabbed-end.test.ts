@@ -189,9 +189,9 @@ function loopOf(scene: Scene): FrameLoop {
   return loop
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const PLAIN: Partial<InputModifiers> = {}
-const ALT: Partial<InputModifiers> = { alt: true }
+const ALT: Partial<InputModifiers> = { isAltPressed: true }
 
 const pointer = (phase: PointerPhase, at: { x: number; y: number }, modifiers: Partial<InputModifiers> = {}): PointerInput => ({
   kind: 'pointer',

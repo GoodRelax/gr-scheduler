@@ -521,6 +521,14 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       event: { type: 'documentOpenFailed' },
       lands: ['idle'],
     },
+    // Spec: FR-382, IMPS-2017
+    'brokenSpotsAsked @ readingDocumentFile #0': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
+      event: { type: 'brokenSpotsAsked', unreadColumns: ['colour'], leftOutTaskNames: ['Design'] },
+      lands: ['awaitingBrokenSpotsAnswer'],
+    },
   },
   'fileOperationStateMachine.importingDocument': {
     'documentOpenAsked @ importingDocument #0': {
@@ -548,6 +556,21 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
       region: 'fileFlow',
       field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'baseline' })),
+      event: { type: 'documentFileRead', question: QN_5 },
+      lands: ['importingDocument'],
+    },
+    // Spec: FR-382, IMPS-2015
+    'documentFileRead @ leavingOutBrokenSpots #1': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('leavingOutBrokenSpots', { openRoute: 'reopen' })),
+      event: { type: 'documentFileRead', question: QN_5 },
+      lands: ['importingDocument'],
+    },
+    'documentFileRead @ leavingOutBrokenSpots #2': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('leavingOutBrokenSpots', { openRoute: 'baseline' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['importingDocument'],
     },

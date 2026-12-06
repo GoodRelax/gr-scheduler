@@ -199,10 +199,10 @@ function bench(parentShowMode: string, childShowMode: string): Bench {
       },
     },
     audience: {
-      deliver: (document, hasUpdatedSchedule) => {
+      deliver: (document, isScheduleDataUpdated) => {
         state.isDeliveringNotices = true
         try {
-          notifyChangeWatchers(CHANGE_WATCHERS, { document, hasUpdatedSchedule })
+          notifyChangeWatchers(CHANGE_WATCHERS, { document, isScheduleDataUpdated })
         } finally {
           state.isDeliveringNotices = false
         }

@@ -145,14 +145,14 @@ describe('control -- a quotation this file leans on can go red', () => {
 
 describe('PE-0 -- 日程表のどこでも, a press and a drag start no text selection', () => {
   const MODIFIER_TURNS: readonly InputModifiers[] = [
-    { ctrl: false, shift: false, alt: false, meta: false },
-    { ctrl: true, shift: false, alt: false, meta: false },
-    { ctrl: false, shift: true, alt: false, meta: false },
-    { ctrl: false, shift: false, alt: true, meta: false },
-    { ctrl: true, shift: true, alt: false, meta: false },
-    { ctrl: true, shift: false, alt: true, meta: false },
-    { ctrl: false, shift: true, alt: true, meta: false },
-    { ctrl: true, shift: true, alt: true, meta: false },
+    { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
+    { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
+    { isCtrlPressed: false, isShiftPressed: true, isAltPressed: false, isMetaPressed: false },
+    { isCtrlPressed: false, isShiftPressed: false, isAltPressed: true, isMetaPressed: false },
+    { isCtrlPressed: true, isShiftPressed: true, isAltPressed: false, isMetaPressed: false },
+    { isCtrlPressed: true, isShiftPressed: false, isAltPressed: true, isMetaPressed: false },
+    { isCtrlPressed: false, isShiftPressed: true, isAltPressed: true, isMetaPressed: false },
+    { isCtrlPressed: true, isShiftPressed: true, isAltPressed: true, isMetaPressed: false },
   ]
 
   const places = (one: Stage): readonly { readonly what: string; readonly at: Point }[] => {

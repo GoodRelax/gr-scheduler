@@ -258,8 +258,8 @@ export function stage(scene: Scene): Stage {
   }
 }
 
-export const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
-export const ALT: Partial<InputModifiers> = { alt: true }
+export const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
+export const ALT: Partial<InputModifiers> = { isAltPressed: true }
 export const PLAIN: Partial<InputModifiers> = {}
 
 export const pointer = (phase: PointerPhase, at: Point, modifiers: Partial<InputModifiers> = {}): PointerInput => ({

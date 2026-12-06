@@ -84,7 +84,7 @@ const SCREEN: FrameEnvironment = {
   scrollbarThickness: 8,
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 // Why: a pointer move spends the value and decides nothing else; the SK-19 key
 // would raise the telling and dismiss it again (NT-8), leaving none.

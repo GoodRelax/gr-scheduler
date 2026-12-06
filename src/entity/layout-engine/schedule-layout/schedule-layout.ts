@@ -130,7 +130,7 @@ export interface TaskPlacement {
   readonly stack: number
   readonly x: number
   readonly width: number
-  readonly hasPlanEndsOnOneDay: boolean
+  readonly isPlanOnOneDay: boolean
   readonly y: number
   readonly height: number
   readonly planHeight: number
@@ -352,7 +352,7 @@ function xAtEdge(edge: number, originSerial: number, pxPerDay: number, originX: 
 }
 
 /** @purity pure */
-function hasPlanEndsOnOneDay(task: Task, reader: DayReader): boolean {
+function isPlanOnOneDay(task: Task, reader: DayReader): boolean {
   const from = reader.day(task.start)
   const toDay = reader.day(task.finish)
   if (from === null || toDay === null) return false
@@ -607,7 +607,7 @@ export function layoutFromSchedule(
         const kind = shapeKindOf(task)
         const span = spanWidthOf(task, pxPerDay, reader)
         const glyph = milestoneGlyphOf(task)
-        const oneDay = hasPlanEndsOnOneDay(task, reader)
+        const oneDay = isPlanOnOneDay(task, reader)
         return { task, kind, glyph, span, oneDay, outline: outlineWidthOf(task.grs.style.stroke, settings), width: shapeWidthOf(span, kind, settings) }
       })
       .sort(
@@ -716,7 +716,7 @@ export function layoutFromSchedule(
         stack: lane,
         x: item.x,
         width: item.width,
-        hasPlanEndsOnOneDay: item.oneDay,
+        isPlanOnOneDay: item.oneDay,
         ...placedFadeOf(item.task, item.fade),
         y: tops[lane]! + drawnEdgeOverhangOf(item.kind, item.outline) + labelLiftOf(item.kind, settings),
         outlineWidth: item.outline,

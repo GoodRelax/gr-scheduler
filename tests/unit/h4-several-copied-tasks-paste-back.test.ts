@@ -130,8 +130,8 @@ const P = 1
 const A = 2
 const A1 = 3
 const B = 4
-const COPY = keyOf('C', { ctrl: true })
-const PASTE = keyOf('V', { ctrl: true })
+const COPY = keyOf('C', { isCtrlPressed: true })
+const PASTE = keyOf('V', { isCtrlPressed: true })
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')
 const RS_27_WORDS: string = (DISPLAY_WORDS.reasons as { specTableRowId: string; text: { ja: string } }[]).find(
   (one) => one.specTableRowId === 'RS-27',
@@ -198,7 +198,7 @@ function staged(): Staged {
     pickTasks: (uids) => {
       uids.forEach((uid, index) => {
         const at = middleOf(uid)
-        bench.click(at.x, at.y, index === 0 ? {} : { shift: true })
+        bench.click(at.x, at.y, index === 0 ? {} : { isShiftPressed: true })
       })
     },
     tasks: () => schedule().tasks,
@@ -270,7 +270,7 @@ describe('two task groups chosen at copy time -- the brief contract, NOT a spec 
   it('brief + copyTaken RS-27: Ctrl+C with two task groups chosen is told RS-27 and holds nothing to paste', () => {
     let built: ShellBench | null = null
     let pickTaskGroup: ((taskGroupId: string, adding: boolean) => void) | null = null
-    for (const modifier of ['ctrl', 'shift', 'meta'] as const) {
+    for (const modifier of ['isCtrlPressed', 'isShiftPressed', 'isMetaPressed'] as const) {
       const trial = shell(wbsDocument())
       benches.push(trial)
       const pick = (taskGroupId: string, adding: boolean): void => {

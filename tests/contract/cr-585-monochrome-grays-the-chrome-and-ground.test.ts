@@ -232,7 +232,7 @@ const FIXED_NAMES = Object.keys(NAME_TO_TASK_GROUP).filter((name) => !HUE_ROWS.i
 const theme = (preference: Preference, hue: number, monochrome: boolean): ScreenTheme => ({
   preference,
   hue,
-  monochrome,
+  isMonochrome: monochrome,
 })
 
 describe('CR-585 premises', () => {

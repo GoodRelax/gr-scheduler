@@ -1,12 +1,10 @@
-// System tests: a newer-version document and an unclear merge both stand the Difference Review.
+// System tests: a newer document with an unread column is refused (FR-360); an unclear merge stands the Difference Review.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'
-import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, type SpecTable } from '../contract/spec-table'
-import { DOWNLOAD_ADDRESS, DOWNLOAD_URL_SEAT } from '../fixtures/download-address'
 import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
@@ -16,7 +14,6 @@ const T032A: SpecTable = specTable('T-032a')
 const T103: SpecTable = specTable('T-103')
 const T107: SpecTable = specTable('T-107')
 const T109: SpecTable = specTable('T-109')
-const T233: SpecTable = specTable('T-233')
 
 // Spec: T-025, MC-6
 const BASE_SCREEN = screenOf(rowOf(T025, 'MC-6'))
@@ -32,25 +29,12 @@ const MERGE_CHOICES: readonly string[] = T032A.rows.map((row) => row.id)
 
 // Spec: T-109, IC-95, IC-96, T-032a, MM-1, MM-2
 // Why: IC-97 (MM-4) is left out: MG-6 puts the document back as it was, so the
-// check that the unreadable column was dropped would go red for no breach.
+// checks that the merge landed would go red for no breach.
 const REVIEW_ANSWERS: readonly string[] = [rowOf(T109, 'IC-95').id, rowOf(T109, 'IC-96').id]
 
-// Spec: T-233, RS-48
-const REASON_NEWER_VERSION = rowOf(T233, 'RS-48').id
-
-// Why: matched by its dictionary words in both languages (S-99 is not set here),
-// never by the row ID, which FR-076 keeps out of what a person reads.
-const REASON_WORDS: readonly string[] = (() => {
-  const raw = JSON.parse(
-    readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
-  ) as { reasons?: { specTableRowId: string; text?: { ja?: string; en?: string } }[] }
-  const found = (raw.reasons ?? []).find((one) => one.specTableRowId === REASON_NEWER_VERSION)
-  const said = [found?.text?.ja ?? '', found?.text?.en ?? ''].filter((one) => one !== '')
-  if (said.length === 0) {
-    throw new Error(`the dictionary holds no words for ${REASON_NEWER_VERSION}`)
-  }
-  return said
-})()
+// Spec: FR-360, AG-9a
+// Why: the refusal value AM-8 carries for RS-64, which FR-360 makes the answer to an unread column.
+const REFUSED_AS_NEWER = 'formatTooNew'
 
 // Spec: T-107, AM-2, AM-3, AM-8, AM-11
 const AM_2 = bare(rowOf(T107, 'AM-2').cells[1] ?? '')
@@ -58,15 +42,10 @@ const AM_3 = bare(rowOf(T107, 'AM-3').cells[1] ?? '')
 const AM_8 = bare(rowOf(T107, 'AM-8').cells[1] ?? '')
 const AM_11 = bare(rowOf(T107, 'AM-11').cells[1] ?? '')
 
-const FR_073_DROP_ON_GOING_ON = 'FR-073 (MUST) drops the unread columns on going on, never writes them back'
+const FR_360_REFUSED = 'FR-360 (MUST) refuses a newer document with an unread column, telling RS-64'
 const FR_024_OWN_VERSION = 'FR-024 (MUST) states this build s own format version'
-const FR_073_LEAD_TO_THE_LATEST = 'FR-073 (MUST) leads to the place of the latest version'
-const FR_073_A_LINK = 'FR-073 (MUST) shows that place as a link that opens a new tab'
-const FR_073_NO_REFERENCE_PASSED = 'FR-073 (MUST NOT) passes the opened page no reference and no referrer'
-const FR_073_NOT_COPIED_INTO_WORDS = 'FR-073 (MUST NOT) leaves no seat unfilled'
 
-// Why: a name no schema of this build mentions is the only way to ask whether an
-// unreadable column was dropped: absent from a write means dropped.
+// Why: a name no schema of this build mentions, so the newer document carries a column this build cannot read.
 const COLUMN_FROM_THE_FUTURE = 'aColumnNoBuildOfThisToolCanRead'
 
 // Why: raises the version the build states through AM-2, not a constant date, so
@@ -103,16 +82,13 @@ interface Measured {
   readonly heldBackSurvived: boolean
   readonly uidsInBoth: readonly number[]
   readonly imports: readonly ImportOutcome[]
+  readonly refusedWithColumn: ImportOutcome
   readonly reviewStood: boolean
   readonly reviewText: string
   readonly uidsNamedOnTheSurface: readonly number[]
   readonly strangersOnTheSurface: number
   readonly noticeText: string
-  readonly reasonNamed: boolean
-  readonly columnSurvivedTheWrite: boolean
   readonly writtenAtBuildVersion: boolean
-  readonly downloadLinks: readonly { readonly text: string; readonly target: string; readonly rel: string }[]
-  readonly seatLeftOnThePage: boolean
   readonly writeAnswer: string
 }
 
@@ -196,7 +172,7 @@ async function pressIfThere(page: Page, icon: string): Promise<boolean> {
 interface SweepArgs {
   readonly members: { readonly read: string; readonly merge: string; readonly write: string }
   readonly parts: { readonly review: string; readonly notices: string }
-  readonly marks: { readonly column: string; readonly reason: string }
+  readonly marks: { readonly column: string }
   readonly handedVersion: string
   readonly patienceMs: number
 }
@@ -206,6 +182,7 @@ interface Begun {
   readonly uidHeldBack: number
   readonly uidsInBoth: readonly number[]
   readonly imports: readonly ImportOutcome[]
+  readonly refusedWithColumn: ImportOutcome
   readonly awaiting: string
 }
 
@@ -215,15 +192,11 @@ interface OnScreen {
   readonly uidsNamedOnTheSurface: readonly number[]
   readonly strangersOnTheSurface: number
   readonly noticeText: string
-  readonly reasonNamed: boolean
-  readonly downloadLinks: readonly { readonly text: string; readonly target: string; readonly rel: string }[]
-  readonly seatLeftOnThePage: boolean
 }
 
 interface Finished {
   readonly tasksAfter: number
   readonly heldBackSurvived: boolean
-  readonly columnSurvivedTheWrite: boolean
   readonly writtenAtBuildVersion: boolean
   readonly writeAnswer: string
   readonly awaited: { readonly settled: boolean; readonly accepted: boolean; readonly answer: string } | null
@@ -243,7 +216,7 @@ async function sweep(page: Page): Promise<Measured> {
   const args: SweepArgs = {
     members: { read: AM_3, merge: AM_8, write: AM_11 },
     parts: { review: DIFFERENCE_REVIEW, notices: NOTIFICATION_AREA },
-    marks: { column: COLUMN_FROM_THE_FUTURE, reason: REASON_NEWER_VERSION },
+    marks: { column: COLUMN_FROM_THE_FUTURE },
     handedVersion,
     // Why: a ceiling, not a delay: every wait races it, so a promise that never
     // settles is reported rather than left to hang the hook.
@@ -303,11 +276,11 @@ async function sweep(page: Page): Promise<Measured> {
     }
     handed.schemaVersionUtc = given.handedVersion
     const handedTasks = tasksOf(handed)
-    const first = handedTasks[0]
-    if (first !== undefined) first[given.marks.column] = 'carried, not dropped'
-    const project = handed.scheduleData?.project
-    if (project !== undefined) project[given.marks.column] = 'carried, not dropped'
     const uidsInBoth = handedTasks.map((task) => Number(task.uid))
+    // Why: the same newer document with one column this build cannot read, handed first (FR-360).
+    const withColumn = JSON.parse(JSON.stringify(handed)) as Bag
+    const plantedOn = tasksOf(withColumn)[0]
+    if (plantedOn !== undefined) plantedOn[given.marks.column] = 'from a later build'
 
     const reading = (answer: unknown): { accepted: boolean; answer: string } => {
       const bag = answer as { accepted?: unknown; isAccepted?: unknown } | null
@@ -319,6 +292,17 @@ async function sweep(page: Page): Promise<Measured> {
         answer: String(JSON.stringify(answer) ?? 'undefined').slice(0, 400),
       }
     }
+
+    // Why: refused before any person is asked, so the answer settles within the ceiling.
+    const refusedAnswer = (await Promise.race([
+      Promise.resolve(call(given.members.merge, { document: withColumn })).then(
+        (value: unknown) => value,
+        (thrown: unknown) => ({ threw: String(thrown) }),
+      ),
+      new Promise((settle) => window.setTimeout(() => settle({ stillWaiting: true }), given.patienceMs)),
+    ])) as unknown
+    const refusedSeen = reading(refusedAnswer)
+    const refusedWithColumn = { shape: '{ document } with an unread column', ...refusedSeen }
 
     // Why: the argument shape is not settled by the spec, so the bare document is
     // tried first and the wrapped form second.
@@ -352,7 +336,7 @@ async function sweep(page: Page): Promise<Measured> {
       if (seen.accepted) break
     }
 
-    return { tasksBefore: before.length, uidHeldBack, uidsInBoth, imports, awaiting }
+    return { tasksBefore: before.length, uidHeldBack, uidsInBoth, imports, refusedWithColumn, awaiting }
   }, args)
 
   // Spec: OP-3, IC-72
@@ -367,10 +351,7 @@ async function sweep(page: Page): Promise<Measured> {
     (given: {
       review: string
       notices: string
-      reasonWords: string[]
       uidsInBoth: number[]
-      address: string
-      seat: string
     }) => {
       const textOf = (role: string): string =>
         Array.from(document.querySelectorAll(`[data-role="${role}"]`))
@@ -394,31 +375,18 @@ async function sweep(page: Page): Promise<Measured> {
       const printed = leafWordsOf(given.review).flatMap((said) =>
         (said.match(/\d+/g) ?? []).map(Number),
       )
-      const onPage = document.body.textContent ?? ''
       return {
         reviewStood: document.querySelector(`[data-role="${given.review}"]`) !== null,
         reviewText,
         uidsNamedOnTheSurface: given.uidsInBoth.filter((uid) => printed.includes(uid)),
         strangersOnTheSurface: printed.filter((n) => !shared.has(n)).length,
         noticeText: textOf(given.notices),
-        reasonNamed: given.reasonWords.some((said) => onPage.includes(said)),
-        downloadLinks: Array.from(document.querySelectorAll('a'))
-          .filter((link) => link.getAttribute('href') === given.address)
-          .map((link) => ({
-            text: (link.textContent ?? '').trim(),
-            target: link.getAttribute('target') ?? '',
-            rel: link.getAttribute('rel') ?? '',
-          })),
-        seatLeftOnThePage: onPage.includes(given.seat),
       }
     },
     {
       review: DIFFERENCE_REVIEW,
       notices: NOTIFICATION_AREA,
-      reasonWords: [...REASON_WORDS],
       uidsInBoth: [...begun.uidsInBoth],
-      address: DOWNLOAD_ADDRESS,
-      seat: DOWNLOAD_URL_SEAT,
     },
   )
 
@@ -438,7 +406,6 @@ async function sweep(page: Page): Promise<Measured> {
   const finished: Finished = await page.evaluate(
     async (given: {
       members: { read: string; write: string }
-      column: string
       uidHeldBack: number
       patienceMs: number
       buildVersion: string
@@ -490,7 +457,6 @@ async function sweep(page: Page): Promise<Measured> {
       return {
         tasksAfter: after.length,
         heldBackSurvived: after.some((task) => Number(task.uid) === given.uidHeldBack),
-        columnSurvivedTheWrite: written.includes(given.column),
         writtenAtBuildVersion: written.includes(given.buildVersion) && !written.includes(given.handedVersion),
         writeAnswer: written.slice(0, 300),
         awaited,
@@ -498,7 +464,6 @@ async function sweep(page: Page): Promise<Measured> {
     },
     {
       members: { read: AM_3, write: AM_11 },
-      column: COLUMN_FROM_THE_FUTURE,
       uidHeldBack: begun.uidHeldBack,
       patienceMs: args.patienceMs,
       buildVersion,
@@ -536,11 +501,8 @@ async function sweep(page: Page): Promise<Measured> {
     uidsNamedOnTheSurface: onScreen.uidsNamedOnTheSurface,
     strangersOnTheSurface: onScreen.strangersOnTheSurface,
     noticeText: onScreen.noticeText,
-    reasonNamed: onScreen.reasonNamed,
-    columnSurvivedTheWrite: finished.columnSurvivedTheWrite,
+    refusedWithColumn: begun.refusedWithColumn,
     writtenAtBuildVersion: finished.writtenAtBuildVersion,
-    downloadLinks: onScreen.downloadLinks,
-    seatLeftOnThePage: onScreen.seatLeftOnThePage,
     writeAnswer: finished.writeAnswer,
   }
 }
@@ -561,12 +523,12 @@ test('FR-073 -- the format version is a UTC instant to the second, in one fixed 
   ).toBe(true)
 })
 
-// Spec: FR-073, FR-022, T-032, MG-1, T-103, U-61, T-233, RS-48, S-350
+// Spec: FR-073, FR-360, FR-022, T-032, MG-1, T-103, U-61
 // Why: no swsCase is declared: no SWS node is about the difference review (TW-2),
 // so the rows are named here instead.
 // Trap: keep this case, the one that can go red, last in the file: a failure
 // followed by another case was measured to leave the run unfinished.
-test('FR-073 / FR-022 / MG-1 -- a newer document is shown, asked about, and dropped on going on', () => {
+test('FR-360 / FR-022 / MG-1 -- a newer document with an unread column is refused; one with nothing unread is merged after asking', () => {
   const m = taken()
   const unmet: string[] = []
 
@@ -591,50 +553,18 @@ test('FR-073 / FR-022 / MG-1 -- a newer document is shown, asked about, and drop
     )
   }
 
-  if (!m.reviewText.includes(COLUMN_FROM_THE_FUTURE)) {
+  if (m.refusedWithColumn.accepted || !m.refusedWithColumn.answer.includes(REFUSED_AS_NEWER)) {
     unmet.push(
-      `the surface did not name the column it could not read (${COLUMN_FROM_THE_FUTURE}); it ` +
-        `said ${JSON.stringify(m.reviewText.slice(0, 200))}`,
+      `${FR_360_REFUSED} -- ${AM_8} answered the newer document carrying ${COLUMN_FROM_THE_FUTURE} with ` +
+        JSON.stringify(m.refusedWithColumn.answer.slice(0, 200)),
     )
   }
 
-  if (!m.reasonNamed) {
-    unmet.push(
-      `nothing on the screen told ${REASON_NEWER_VERSION} of table T-233 in either of its ` +
-        `words (${REASON_WORDS.map((said) => JSON.stringify(said)).join(' / ')}); the ` +
-        `${NOTIFICATION_AREA} said ${JSON.stringify(m.noticeText.slice(0, 200))}`,
-    )
-  }
-
-  if (m.columnSurvivedTheWrite) {
-    unmet.push(
-      `${FR_073_DROP_ON_GOING_ON} -- the column that could not be read was written back by ${AM_11}: ` +
-        `the written document carries ${COLUMN_FROM_THE_FUTURE} (answer began ${JSON.stringify(m.writeAnswer)})`,
-    )
-  }
   if (!m.writtenAtBuildVersion) {
     unmet.push(
       `${FR_024_OWN_VERSION} -- ${AM_11} did not state the build's version ${m.buildVersion} ` +
         `(answer began ${JSON.stringify(m.writeAnswer)})`,
     )
-  }
-  const link = m.downloadLinks[0]
-  if (m.downloadLinks.length === 0 || link === undefined) {
-    unmet.push(`${FR_073_LEAD_TO_THE_LATEST} -- no link on the page has S-350 as its href`)
-  } else {
-    if (link.text !== DOWNLOAD_ADDRESS) {
-      unmet.push(`${FR_073_A_LINK} -- the link reads ${JSON.stringify(link.text)}, not S-350`)
-    }
-    if (link.target !== '_blank') {
-      unmet.push(`${FR_073_A_LINK} -- the link opens in ${JSON.stringify(link.target)}, not a new tab`)
-    }
-    const rel = link.rel.split(/\s+/)
-    if (!rel.includes('noopener') || !rel.includes('noreferrer')) {
-      unmet.push(`${FR_073_NO_REFERENCE_PASSED} -- the link's rel is ${JSON.stringify(link.rel)}`)
-    }
-  }
-  if (m.seatLeftOnThePage) {
-    unmet.push(`${FR_073_NOT_COPIED_INTO_WORDS} -- the seat ${DOWNLOAD_URL_SEAT} is printed on the page`)
   }
 
   // Why: choices only is measured as a surface that names none of the tasks that

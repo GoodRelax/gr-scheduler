@@ -281,7 +281,7 @@ export function restoreAnimationFrames(): void {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = REAL_RAF
 }
 
-export const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+export const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 /** @purity pure */
 export function pointer(phase: PointerPhase, x: number, y: number): PointerInput {

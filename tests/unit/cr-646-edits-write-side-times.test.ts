@@ -332,7 +332,7 @@ describe('X-2 WT-6..WT-8: the whole-day columns an annotation or a scroll writes
       kind: 'wheel',
       x: 700,
       y: taskGroupY(built, BAR),
-      modifiers: { ctrl: false, shift: true, alt: false, meta: false },
+      modifiers: { isCtrlPressed: false, isShiftPressed: true, isAltPressed: false, isMetaPressed: false },
       notches: 3,
       scrollPx: { x: 300, y: 0 },
     })

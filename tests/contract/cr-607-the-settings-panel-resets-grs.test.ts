@@ -246,7 +246,7 @@ const LEFT_AFTER_RESET = [KEYS['S-99c'], ...Object.keys(FOREIGN_KEYS)].sort()
 const MUTATING = /^(setItem|removeItem|clear)\b/
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: 'down' | 'up', x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -769,7 +769,7 @@ describe('table T-027 UN-19 -- the reset stacks no undo step', () => {
     return {
       kind: 'key',
       key: last,
-      modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+      modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
     }
   }
 

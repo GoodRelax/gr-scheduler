@@ -206,7 +206,7 @@ type PropertyItem = {
   readonly row: string
   readonly appliesTo: AppliesTo
   readonly shownFor: string | null
-  readonly oneInput: boolean
+  readonly hasOneInput: boolean
 } & (
   | { readonly heldBy: 'task'; readonly columns: readonly string[] }
   | { readonly heldBy: 'taskVisual'; readonly columns: readonly string[] }
@@ -280,7 +280,7 @@ const PROPERTY_ITEMS: readonly PropertyItem[] = propertyItems.items.map(/** @pur
     row: item.specTableRowId,
     appliesTo,
     shownFor: item.shownFor,
-    oneInput: item.oneInput,
+    hasOneInput: item.oneInput,
     heldBy: heldByOf(item.specTableRowId, appliesTo),
     columns: item.columns,
   } as PropertyItem
@@ -788,8 +788,8 @@ function assigneeControls(
 
 // Why: a oneInput row draws one input, for its first column; the commit writes the others (field-commit.ts).
 /** @purity pure */
-function drawnColumnsOf<Column>(item: { readonly oneInput: boolean; readonly columns: readonly Column[] }): readonly Column[] {
-  return item.oneInput ? item.columns.slice(0, 1) : item.columns
+function drawnColumnsOf<Column>(item: { readonly hasOneInput: boolean; readonly columns: readonly Column[] }): readonly Column[] {
+  return item.hasOneInput ? item.columns.slice(0, 1) : item.columns
 }
 
 /** @purity pure */
@@ -2527,22 +2527,20 @@ const FACE_OF_ITEM: Readonly<Record<Selection['items'][number]['kind'], PanelFac
   parentTaskLink: null,
 }
 
-const PANEL_FACE_ORDER: readonly PanelFace[] = ['task', 'taskGroup', 'commentBox', 'highlightBox', 'dependency']
-
-// Spec: FR-052, IMPS-1790, IMPS-25
-// Why: the kinds the panel shows, each once, in T-016's order; a task group only with no item picked; none while hidden.
+// Spec: FR-052, IMPS-1789, IMPS-2021, IMPS-25
+// Why: the kind of the one object whose fields the panel draws, picked as fieldsOfSubject picks it; null while it draws none.
 /** @purity pure */
-export function panelFacesOf(
+export function panelFaceOf(
   content: ScreenSession['screen']['currentPropertiesPanelContentState'],
   selection: Selection,
   selectedTaskGroupIds: readonly string[],
-): readonly PanelFace[] {
-  if (content.kind === 'hidden') return []
-  if (content.kind === 'documentSettingsDisplayed') return ['documentSettings']
+): PanelFace | null {
+  if (content.kind === 'hidden') return null
+  if (content.kind === 'documentSettingsDisplayed') return 'documentSettings'
   const subject = panelSubjectOf(content.subject, selection, selectedTaskGroupIds)
-  const shown = new Set<PanelFace>(subject.selection.items.flatMap((item) => FACE_OF_ITEM[item.kind] ?? []))
-  if (subject.selection.items.length === 0 && subject.taskGroupIds.length > 0) shown.add('taskGroup')
-  return PANEL_FACE_ORDER.filter((face) => shown.has(face))
+  const item = subjectOf(subject.selection)
+  if (item !== null) return FACE_OF_ITEM[item.kind]
+  return onlyTaskGroupId(subject.taskGroupIds) === null ? null : 'taskGroup'
 }
 
 // Spec: FR-072, U-25, T-280

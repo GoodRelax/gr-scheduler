@@ -236,7 +236,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ ctrl: false, shift: false, alt: false, meta: false, ...part })
+const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false, ...part })
 
 const pointerAt = (phase: 'down' | 'up', x: number, y: number, clickCount = 1): PointerInput => ({
   kind: 'pointer',
@@ -260,7 +260,7 @@ function keyOfRow(id: string): KeyInput {
   return {
     kind: 'key',
     key: spans[spans.length - 1]!,
-    modifiers: { ctrl: held.has('Ctrl'), shift: held.has('Shift'), alt: held.has('Alt'), meta: false },
+    modifiers: { isCtrlPressed: held.has('Ctrl'), isShiftPressed: held.has('Shift'), isAltPressed: held.has('Alt'), isMetaPressed: false },
   }
 }
 
@@ -360,7 +360,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
         kind: 'wheel',
         x: area.x + area.width / 2,
         y: area.y + area.height / 2,
-        modifiers: MODS({ alt: true }),
+        modifiers: MODS({ isAltPressed: true }),
         notches,
         scrollPx: { x: 0, y: notches * 100 },
       }

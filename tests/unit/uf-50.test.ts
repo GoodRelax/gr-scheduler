@@ -22,44 +22,44 @@ import { specTable } from '../contract/spec-table'
 // hostKey/hostCode are a common layout's, so only the physical key is shared.
 const T_036_KEYS = [
   { row: 'SK-19', hostKey: 'Enter', hostCode: 'Enter', mods: {}, key: 'Enter' },
-  { row: 'SK-2', hostKey: 'a', hostCode: 'KeyA', mods: { ctrl: true }, key: 'A' },
+  { row: 'SK-2', hostKey: 'a', hostCode: 'KeyA', mods: { isCtrlPressed: true }, key: 'A' },
   { row: 'SK-3', hostKey: 'Delete', hostCode: 'Delete', mods: {}, key: 'Delete' },
   { row: 'SK-3', hostKey: 'Backspace', hostCode: 'Backspace', mods: {}, key: 'Backspace' },
-  { row: 'SK-4', hostKey: 'c', hostCode: 'KeyC', mods: { ctrl: true }, key: 'C' },
-  { row: 'SK-5', hostKey: 'v', hostCode: 'KeyV', mods: { ctrl: true }, key: 'V' },
-  { row: 'SK-6', hostKey: 'z', hostCode: 'KeyZ', mods: { ctrl: true }, key: 'Z' },
-  { row: 'SK-7', hostKey: 'y', hostCode: 'KeyY', mods: { ctrl: true }, key: 'Y' },
-  { row: 'SK-7', hostKey: 'Z', hostCode: 'KeyZ', mods: { ctrl: true, shift: true }, key: 'Z' },
+  { row: 'SK-4', hostKey: 'c', hostCode: 'KeyC', mods: { isCtrlPressed: true }, key: 'C' },
+  { row: 'SK-5', hostKey: 'v', hostCode: 'KeyV', mods: { isCtrlPressed: true }, key: 'V' },
+  { row: 'SK-6', hostKey: 'z', hostCode: 'KeyZ', mods: { isCtrlPressed: true }, key: 'Z' },
+  { row: 'SK-7', hostKey: 'y', hostCode: 'KeyY', mods: { isCtrlPressed: true }, key: 'Y' },
+  { row: 'SK-7', hostKey: 'Z', hostCode: 'KeyZ', mods: { isCtrlPressed: true, isShiftPressed: true }, key: 'Z' },
   { row: 'SK-8', hostKey: 'Escape', hostCode: 'Escape', mods: {}, key: 'Esc' },
   { row: 'SK-9', hostKey: 'F2', hostCode: 'F2', mods: {}, key: 'F2' },
-  { row: 'SK-10', hostKey: 'o', hostCode: 'KeyO', mods: { ctrl: true }, key: 'O' },
+  { row: 'SK-10', hostKey: 'o', hostCode: 'KeyO', mods: { isCtrlPressed: true }, key: 'O' },
   { row: 'SK-25', hostKey: 'n', hostCode: 'KeyN', mods: {}, key: 'N' },
-  { row: 'SK-11', hostKey: 's', hostCode: 'KeyS', mods: { ctrl: true }, key: 'S' },
-  { row: 'SK-12', hostKey: 'E', hostCode: 'KeyE', mods: { ctrl: true, shift: true }, key: 'E' },
+  { row: 'SK-11', hostKey: 's', hostCode: 'KeyS', mods: { isCtrlPressed: true }, key: 'S' },
+  { row: 'SK-12', hostKey: 'E', hostCode: 'KeyE', mods: { isCtrlPressed: true, isShiftPressed: true }, key: 'E' },
   { row: 'SK-13', hostKey: 'F1', hostCode: 'F1', mods: {}, key: 'F1' },
   { row: 'SK-14', hostKey: 'p', hostCode: 'KeyP', mods: {}, key: 'P' },
   { row: 'SK-15', hostKey: 'F11', hostCode: 'F11', mods: {}, key: 'F11' },
-  { row: 'SK-16', hostKey: '+', hostCode: 'Equal', mods: { shift: true }, key: '+' },
-  { row: 'SK-16b', hostKey: '_', hostCode: 'Minus', mods: { shift: true }, key: '-' },
-  { row: 'SK-16a', hostKey: '=', hostCode: 'Equal', mods: { alt: true }, key: '+' },
-  { row: 'SK-16c', hostKey: '-', hostCode: 'Minus', mods: { alt: true }, key: '-' },
-  { row: 'SK-22', hostKey: '+', hostCode: 'Equal', mods: { ctrl: true, shift: true }, key: '+' },
-  { row: 'SK-23', hostKey: '_', hostCode: 'Minus', mods: { ctrl: true, shift: true }, key: '-' },
+  { row: 'SK-16', hostKey: '+', hostCode: 'Equal', mods: { isShiftPressed: true }, key: '+' },
+  { row: 'SK-16b', hostKey: '_', hostCode: 'Minus', mods: { isShiftPressed: true }, key: '-' },
+  { row: 'SK-16a', hostKey: '=', hostCode: 'Equal', mods: { isAltPressed: true }, key: '+' },
+  { row: 'SK-16c', hostKey: '-', hostCode: 'Minus', mods: { isAltPressed: true }, key: '-' },
+  { row: 'SK-22', hostKey: '+', hostCode: 'Equal', mods: { isCtrlPressed: true, isShiftPressed: true }, key: '+' },
+  { row: 'SK-23', hostKey: '_', hostCode: 'Minus', mods: { isCtrlPressed: true, isShiftPressed: true }, key: '-' },
   { row: 'SK-18', hostKey: 'f', hostCode: 'KeyF', mods: {}, key: 'F' },
-  { row: 'SK-20', hostKey: 'd', hostCode: 'KeyD', mods: { ctrl: true, shift: true }, key: 'D' },
+  { row: 'SK-20', hostKey: 'd', hostCode: 'KeyD', mods: { isCtrlPressed: true, isShiftPressed: true }, key: 'D' },
   // Spec: SK-21
-  { row: 'SK-21', hostKey: 'r', hostCode: 'KeyR', mods: { ctrl: true }, key: 'R' },
+  { row: 'SK-21', hostKey: 'r', hostCode: 'KeyR', mods: { isCtrlPressed: true }, key: 'R' },
   // Spec: SK-24, FR-151
-  { row: 'SK-24', hostKey: 'f', hostCode: 'KeyF', mods: { ctrl: true }, key: 'F' },
+  { row: 'SK-24', hostKey: 'f', hostCode: 'KeyF', mods: { isCtrlPressed: true }, key: 'F' },
 ] as const
 
 // Why: the sign keys are recognized by the physical key, and the keypad is
 // the second physical key that produces each of them.
 const T_036_NUMPAD = [
-  { row: 'SK-16', hostKey: '+', hostCode: 'NumpadAdd', mods: { shift: true }, key: '+' },
-  { row: 'SK-16b', hostKey: '-', hostCode: 'NumpadSubtract', mods: { shift: true }, key: '-' },
-  { row: 'SK-22', hostKey: '+', hostCode: 'NumpadAdd', mods: { ctrl: true, shift: true }, key: '+' },
-  { row: 'SK-23', hostKey: '-', hostCode: 'NumpadSubtract', mods: { ctrl: true, shift: true }, key: '-' },
+  { row: 'SK-16', hostKey: '+', hostCode: 'NumpadAdd', mods: { isShiftPressed: true }, key: '+' },
+  { row: 'SK-16b', hostKey: '-', hostCode: 'NumpadSubtract', mods: { isShiftPressed: true }, key: '-' },
+  { row: 'SK-22', hostKey: '+', hostCode: 'NumpadAdd', mods: { isCtrlPressed: true, isShiftPressed: true }, key: '+' },
+  { row: 'SK-23', hostKey: '-', hostCode: 'NumpadSubtract', mods: { isCtrlPressed: true, isShiftPressed: true }, key: '-' },
 ] as const
 
 // Spec: MK-6, MK-7, MK-8, MK-11
@@ -243,7 +243,7 @@ const LISTENED_FOR = [
 // passive by default, so leaving it out would let the page zoom under MK-2.
 const MUST_NOT_BE_PASSIVE = ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown'] as const
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const modifiersOf = (over: Partial<InputModifiers>): InputModifiers => ({ ...NO_MODIFIERS, ...over })
 
@@ -455,10 +455,10 @@ const withMods = <T extends { ctrlKey: boolean; shiftKey: boolean; altKey: boole
   mods: Partial<InputModifiers>,
 ): Partial<T> =>
   ({
-    ctrlKey: mods.ctrl ?? false,
-    shiftKey: mods.shift ?? false,
-    altKey: mods.alt ?? false,
-    metaKey: mods.meta ?? false,
+    ctrlKey: mods.isCtrlPressed ?? false,
+    shiftKey: mods.isShiftPressed ?? false,
+    altKey: mods.isAltPressed ?? false,
+    metaKey: mods.isMetaPressed ?? false,
   }) as Partial<T>
 
 interface Harness {
@@ -999,13 +999,13 @@ describe('MK-10 -- the browser is stopped only for an input this tool assigned',
 describe('MK-12 -- all four modifiers travel together on every happening', () => {
   const COMBINATIONS: readonly Partial<InputModifiers>[] = [
     {},
-    { ctrl: true },
-    { shift: true },
-    { alt: true },
-    { meta: true },
-    { ctrl: true, shift: true },
-    { ctrl: true, alt: true },
-    { ctrl: true, shift: true, alt: true, meta: true },
+    { isCtrlPressed: true },
+    { isShiftPressed: true },
+    { isAltPressed: true },
+    { isMetaPressed: true },
+    { isCtrlPressed: true, isShiftPressed: true },
+    { isCtrlPressed: true, isAltPressed: true },
+    { isCtrlPressed: true, isShiftPressed: true, isAltPressed: true, isMetaPressed: true },
   ]
 
   it('carries them on a pointer happening', () => {
@@ -1044,8 +1044,8 @@ describe('MK-12 -- all four modifiers travel together on every happening', () =>
 
     expect(run.heard.map((one) => one.modifiers)).toEqual([
       NO_MODIFIERS,
-      modifiersOf({ shift: true }),
-      modifiersOf({ shift: true, alt: true }),
+      modifiersOf({ isShiftPressed: true }),
+      modifiersOf({ isShiftPressed: true, isAltPressed: true }),
     ])
   })
 })
@@ -1192,7 +1192,7 @@ describe('MK-1 〜 MK-5 -- one wheel happening carries detents and pixels', () =
 
     expect(run.heard[0]).toMatchObject({
       kind: 'wheel',
-      modifiers: modifiersOf({ ctrl: true, shift: true }),
+      modifiers: modifiersOf({ isCtrlPressed: true, isShiftPressed: true }),
       notches: 1,
     })
   })
@@ -1225,7 +1225,7 @@ describe('表 T-036 -- the key is spelled as the assignment column spells it', (
 
     expect(run.heard).toEqual([
       { kind: 'key', key: 'P', modifiers: NO_MODIFIERS },
-      { kind: 'key', key: 'P', modifiers: modifiersOf({ shift: true }) },
+      { kind: 'key', key: 'P', modifiers: modifiersOf({ isShiftPressed: true }) },
     ])
   })
 

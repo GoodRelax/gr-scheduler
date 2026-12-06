@@ -197,7 +197,7 @@ function documentWith(settings: Readonly<Record<string, unknown>>): Document {
 }
 
 const SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const PRESS_AT = { x: 500, y: 300 }
 const LOOK_AT = { x: 433, y: 377 }
 const pointer = (phase: PointerPhase, at: { readonly x: number; readonly y: number }): PointerInput => ({

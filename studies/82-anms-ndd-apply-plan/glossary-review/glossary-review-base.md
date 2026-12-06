@@ -8,14 +8,14 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 82 |
+| 画面に出る語 | 83 |
 | MCP の説明だけに出る語 | 2 |
 | 外との約束の群にあり、凍結した契約で突き合わなかった語 | 4 |
 | 仕様とコードの中だけの語 | 427 |
 | 確かめ済み（拠り所あり） | 1057 |
-| 計 | 1572 |
+| 計 | 1573 |
 
-## 画面に出る語（82 語）
+## 画面に出る語（83 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -69,38 +69,39 @@
 | 48 | `interactionLogIcon` | Interaction Log | デバッグ用ログ取得の開始/停止 |  | アイコン | Start or stop recording pointer input and drawing; stopping puts the record on the clipboard |
 | 49 | `useOpenedFileIcon` | Use Opened File | 開いたファイルから取る |  | アイコン | Take the duplicated tasks from the file that was opened |
 | 50 | `keepBothIcon` | Keep Both | 両方とも残す |  | アイコン | Keep the duplicated tasks as separate things, both of them; the added ones can no longer be written back to their master |
-| 51 | `timeShiftIcon` | Time Shift | タイムシフト |  | アイコン | Shift every schedule date-time by the amount entered; asks first |
-| 52 | `taskPlannedDateField` | Planned Date | 予定日 | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the planned date of the selected task. |
-| 53 | `taskActualDateField` | Actual Date | 実績日 | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the actual date of the selected task. |
-| 54 | `taskMilestoneShapeField` | Milestone Shape | マイルストーン形状 | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the milestone shape of the selected task. |
-| 55 | `dependencyTypeField` | Type | 種別 | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the type of the selected dependency. |
-| 56 | `dependencyLagField` | Lag | ラグ | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the lag of the selected dependency. |
-| 57 | `dependencyPredecessorField` | Predecessor | 先行 | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the predecessor of the selected dependency. |
-| 58 | `dependencySuccessorField` | Successor | 後続 | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the successor of the selected dependency. |
-| 59 | `fixTablesTaskTypeColumn` | Task Type | タスク種別 | fixTables | 表の列 | The column Task Type of the fix proposal and fix log tables of the Delay Diagnosis Report Window. |
-| 60 | `inputNotAccepted` | inputNotAccepted | inputNotAccepted |  | 通知の作法 | A manner of notice: When input is not accepted. |
-| 61 | `timedNotification` | timedNotification | timedNotification |  | 通知の作法 | A manner of notice: A notification that goes away with time. |
-| 62 | `destructiveResult` | destructiveResult | destructiveResult |  | 通知の作法 | A manner of notice: When the result is destructive. |
-| 63 | `failureNotification` | failureNotification | failureNotification |  | 通知の作法 | A manner of notice: A notification of failure. |
-| 64 | `pendingAtStartup` | pendingAtStartup | pendingAtStartup |  | 通知の作法 | A manner of notice: Matters pending at startup. |
-| 65 | `limitReached` | limitReached | limitReached |  | 通知の作法 | A manner of notice: When the limit is reached. |
-| 66 | `acceptedWithCaution` | acceptedWithCaution | acceptedWithCaution |  | 通知の作法 | A manner of notice: When a caution accompanies acceptance. |
-| 67 | `askWhetherToGoOn` | askWhetherToGoOn | askWhetherToGoOn |  | 通知の作法 | A manner of notice: When asking whether to go on. |
-| 68 | `notificationWidth` | notificationWidth | notificationWidth |  | 通知の作法 | A manner of notice: How wide the box of a notification is. |
-| 69 | `deleteTaskGroupQuestion` | deleteTaskGroupQuestion | deleteTaskGroupQuestion |  | 問い | The question that asks: "Delete this task group and the tasks on it?" |
-| 70 | `deleteTaskQuestion` | deleteTaskQuestion | deleteTaskQuestion |  | 問い | The question that asks: "Delete this task and the tasks under it?" |
-| 71 | `deleteResourcesQuestion` | deleteResourcesQuestion | deleteResourcesQuestion |  | 問い | The question that asks: "Delete the selected resources? They will be unassigned from the tasks below." |
-| 72 | `overwriteOtherDocumentQuestion` | overwriteOtherDocumentQuestion | overwriteOtherDocumentQuestion |  | 問い | The question that asks: "This is not the document that was opened. Overwrite it? The changes made since will be lost." |
-| 73 | `closeDocumentQuestion` | closeDocumentQuestion | closeDocumentQuestion |  | 問い | The question that asks: "Close the current document? Unsaved edits and the undo history will be lost." |
-| 74 | `hideWatermarkQuestion` | hideWatermarkQuestion | hideWatermarkQuestion |  | 問い | The question that asks: "Hide the watermark? This needs the watermark unlock password. The watermark is a record that this was on screen, not access control." |
-| 75 | `deleteAllTaskGroupsQuestion` | deleteAllTaskGroupsQuestion | deleteAllTaskGroupsQuestion |  | 問い | The question that asks: "Delete all task groups and the tasks on them?" |
-| 76 | `resetGrsQuestion` | resetGrsQuestion | resetGrsQuestion |  | 問い | The question that asks: "Reset GRS? What GRS keeps in this browser (such as the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too." |
-| 77 | `tasksOrParentArrowsQuestion` | tasksOrParentArrowsQuestion | tasksOrParentArrowsQuestion |  | 問い | The question that asks: "Tasks and parent arrows are selected together. Which do you want to select?" |
-| 78 | `timeShiftQuestion` | timeShiftQuestion | timeShiftQuestion |  | 問い | The question that asks: "Run the Time Shift and move every schedule date-time at once? What will be rewritten is shown below. One Undo brings it back." |
-| 79 | `wholeScheduleShiftQuestion` | wholeScheduleShiftQuestion | wholeScheduleShiftQuestion |  | 問い | The question that asks: "Shift the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back." |
-| 80 | `liftTooDeepTaskGroupsQuestion` | liftTooDeepTaskGroupsQuestion | liftTooDeepTaskGroupsQuestion |  | 問い | The question that asks: "Task groups nest at most {maxGroupDepth} levels. Lift the too-deep task groups to level {maxGroupDepth} and finish the move?" |
-| 81 | `aiOpenFileQuestion` | aiOpenFileQuestion | aiOpenFileQuestion |  | 問い | The question that asks: "The AI asks you to open a file. Open the file window?" |
-| 82 | `irreversibleOperationQuestion` | irreversibleOperationQuestion | irreversibleOperationQuestion |  | 問い | The question that asks: "Continue? This can't be undone." |
+| 51 | `openAnywayIcon` | Open Anyway | 続けて開く |  | アイコン | Leave out the broken parts and open the rest |
+| 52 | `timeShiftIcon` | Time Shift | タイムシフト |  | アイコン | Shift every schedule date-time by the amount entered; asks first |
+| 53 | `taskPlannedDateField` | Planned Date | 予定日 | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the planned date of the selected task. |
+| 54 | `taskActualDateField` | Actual Date | 実績日 | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the actual date of the selected task. |
+| 55 | `taskMilestoneShapeField` | Milestone Shape | マイルストーン形状 | Task | プロパティパネルの欄 | The Properties Panel field that shows and edits the milestone shape of the selected task. |
+| 56 | `dependencyTypeField` | Type | 種別 | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the type of the selected dependency. |
+| 57 | `dependencyLagField` | Lag | ラグ | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the lag of the selected dependency. |
+| 58 | `dependencyPredecessorField` | Predecessor | 先行 | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the predecessor of the selected dependency. |
+| 59 | `dependencySuccessorField` | Successor | 後続 | Dependency | プロパティパネルの欄 | The Properties Panel field that shows and edits the successor of the selected dependency. |
+| 60 | `fixTablesTaskTypeColumn` | Task Type | タスク種別 | fixTables | 表の列 | The column Task Type of the fix proposal and fix log tables of the Delay Diagnosis Report Window. |
+| 61 | `inputNotAccepted` | inputNotAccepted | inputNotAccepted |  | 通知の作法 | A manner of notice: When input is not accepted. |
+| 62 | `timedNotification` | timedNotification | timedNotification |  | 通知の作法 | A manner of notice: A notification that goes away with time. |
+| 63 | `destructiveResult` | destructiveResult | destructiveResult |  | 通知の作法 | A manner of notice: When the result is destructive. |
+| 64 | `failureNotification` | failureNotification | failureNotification |  | 通知の作法 | A manner of notice: A notification of failure. |
+| 65 | `pendingAtStartup` | pendingAtStartup | pendingAtStartup |  | 通知の作法 | A manner of notice: Matters pending at startup. |
+| 66 | `limitReached` | limitReached | limitReached |  | 通知の作法 | A manner of notice: When the limit is reached. |
+| 67 | `acceptedWithCaution` | acceptedWithCaution | acceptedWithCaution |  | 通知の作法 | A manner of notice: When a caution accompanies acceptance. |
+| 68 | `askWhetherToGoOn` | askWhetherToGoOn | askWhetherToGoOn |  | 通知の作法 | A manner of notice: When asking whether to go on. |
+| 69 | `notificationWidth` | notificationWidth | notificationWidth |  | 通知の作法 | A manner of notice: How wide the box of a notification is. |
+| 70 | `deleteTaskGroupQuestion` | deleteTaskGroupQuestion | deleteTaskGroupQuestion |  | 問い | The question that asks: "Delete this task group and the tasks on it?" |
+| 71 | `deleteTaskQuestion` | deleteTaskQuestion | deleteTaskQuestion |  | 問い | The question that asks: "Delete this task and the tasks under it?" |
+| 72 | `deleteResourcesQuestion` | deleteResourcesQuestion | deleteResourcesQuestion |  | 問い | The question that asks: "Delete the selected resources? They will be unassigned from the tasks below." |
+| 73 | `overwriteOtherDocumentQuestion` | overwriteOtherDocumentQuestion | overwriteOtherDocumentQuestion |  | 問い | The question that asks: "This is not the document that was opened. Overwrite it? The changes made since will be lost." |
+| 74 | `closeDocumentQuestion` | closeDocumentQuestion | closeDocumentQuestion |  | 問い | The question that asks: "Close the current document? Unsaved edits and the undo history will be lost." |
+| 75 | `hideWatermarkQuestion` | hideWatermarkQuestion | hideWatermarkQuestion |  | 問い | The question that asks: "Hide the watermark? This needs the watermark unlock password. The watermark is a record that this was on screen, not access control." |
+| 76 | `deleteAllTaskGroupsQuestion` | deleteAllTaskGroupsQuestion | deleteAllTaskGroupsQuestion |  | 問い | The question that asks: "Delete all task groups and the tasks on them?" |
+| 77 | `resetGrsQuestion` | resetGrsQuestion | resetGrsQuestion |  | 問い | The question that asks: "Reset GRS? What GRS keeps in this browser (such as the display language) is cleared and the page is reloaded. Unsaved edits, if any, are lost too." |
+| 78 | `tasksOrParentArrowsQuestion` | tasksOrParentArrowsQuestion | tasksOrParentArrowsQuestion |  | 問い | The question that asks: "Tasks and parent arrows are selected together. Which do you want to select?" |
+| 79 | `timeShiftQuestion` | timeShiftQuestion | timeShiftQuestion |  | 問い | The question that asks: "Run the Time Shift and move every schedule date-time at once? What will be rewritten is shown below. One Undo brings it back." |
+| 80 | `wholeScheduleShiftQuestion` | wholeScheduleShiftQuestion | wholeScheduleShiftQuestion |  | 問い | The question that asks: "Shift the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back." |
+| 81 | `liftTooDeepTaskGroupsQuestion` | liftTooDeepTaskGroupsQuestion | liftTooDeepTaskGroupsQuestion |  | 問い | The question that asks: "Task groups nest at most {maxGroupDepth} levels. Lift the too-deep task groups to level {maxGroupDepth} and finish the move?" |
+| 82 | `aiOpenFileQuestion` | aiOpenFileQuestion | aiOpenFileQuestion |  | 問い | The question that asks: "The AI asks you to open a file. Open the file window?" |
+| 83 | `irreversibleOperationQuestion` | irreversibleOperationQuestion | irreversibleOperationQuestion |  | 問い | The question that asks: "Continue? This can't be undone." |
 
 ## MCP の説明だけに出る語（2 語）
 

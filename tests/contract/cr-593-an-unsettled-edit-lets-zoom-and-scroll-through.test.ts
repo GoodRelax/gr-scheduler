@@ -98,10 +98,10 @@ const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthW
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
-const EDITING: WriteMoment = { ...CALM, editingInPlace: true }
-const GESTURE: WriteMoment = { ...CALM, gestureInFlight: true }
-const DELIVERING: WriteMoment = { ...CALM, deliveringNotices: true }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
+const EDITING: WriteMoment = { ...CALM, isEditingInPlace: true }
+const GESTURE: WriteMoment = { ...CALM, isGestureInFlight: true }
+const DELIVERING: WriteMoment = { ...CALM, isDeliveringNotices: true }
 
 const planOf = (commands: readonly DocumentCommand[], moment: WriteMoment) =>
   planDocumentChange({
@@ -182,8 +182,8 @@ describe(`T-067 WS-2 "${WS_2_REFUSES}" -- the exemption belongs to the unsettled
 
   // Why: WS-2 does not say which reason wins when two moments hold at once, so only the refusal is read.
   it.each([
-    ['a gesture in flight with an unsettled edit', { ...GESTURE, editingInPlace: true }],
-    ['notice delivery with an unsettled edit', { ...DELIVERING, editingInPlace: true }],
+    ['a gesture in flight with an unsettled edit', { ...GESTURE, isEditingInPlace: true }],
+    ['notice delivery with an unsettled edit', { ...DELIVERING, isEditingInPlace: true }],
   ] as const)('%s still refuses [setZoom]', (_name, moment) => {
     const plan = planOf([ZOOM], moment)
     expect(plan.ok).toBe(false)

@@ -122,10 +122,10 @@ export function recordLine(
 /** @purity pure */
 function recordedModifiers(modifiers: HumanInput['modifiers']): string {
   const held =
-    (modifiers.ctrl ? 'C' : '') +
-    (modifiers.shift ? 'S' : '') +
-    (modifiers.alt ? 'A' : '') +
-    (modifiers.meta ? 'M' : '')
+    (modifiers.isCtrlPressed ? 'C' : '') +
+    (modifiers.isShiftPressed ? 'S' : '') +
+    (modifiers.isAltPressed ? 'A' : '') +
+    (modifiers.isMetaPressed ? 'M' : '')
   return held === '' ? '-' : held
 }
 

@@ -95,7 +95,7 @@ describe('collectPress: the press a pointer-down hands to the gesture (CS-2, tab
   })
 
   it('PTD-1: a Ctrl left drag start away from the selection is a pan (PTD-1)', () => {
-    const ctrl = { ...MODS, ctrl: true }
+    const ctrl = { ...MODS, isCtrlPressed: true }
     const press = collectPress(readingsOf(), pressAt(EMPTY_LANE.x, EMPTY_LANE.y, { modifiers: ctrl }), FRAME, null)
     expect(press.pressRow).toBe('PTD-1')
   })

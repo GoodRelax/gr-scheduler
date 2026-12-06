@@ -18,8 +18,8 @@ import {
   type Project,
   utcOffsetOfKey,
 } from '../../entity/document-model/schedule/schedule'
-import { editDocument, listsOf, settingsOf, wbsSubtreesOf } from '../../use-case/edit-document/edit-document'
-import { holdsWorkValues, taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
+import { editDocument, settingsOf } from '../../use-case/edit-document/edit-document'
+import { holdsWorkValues } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
 import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
 import { missingTaskNamesOf } from '../../use-case/merge-schedules/merge-schedules'
 import type {
@@ -39,9 +39,7 @@ import {
 import { importDocument, type ImportRequest, type OpenChoice } from '../../use-case/import-document/import-document'
 import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
 import {
-  documentFromEmbeddedHtml,
   documentFromJson,
-  documentFromMspdi,
   exportEmbeddedHtml,
   extensionOfFormat,
   formatFromFile,
@@ -97,6 +95,15 @@ import {
   type ConfirmationQuestion,
 } from './outcome-notices-and-questions'
 import { OPEN_CHOOSER_ROW } from './screen-session-queries'
+import {
+  decodedDocument,
+  withTaskSubtreesDropped,
+  withUnusableDatesDropped,
+  type BrokenIntake,
+  type DecodedIntake,
+  type RefusedIntake,
+  type UnreadableMspdi,
+} from './document-intake'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
 import startupTemplateManifest from './startup-template-manifest.json'
@@ -107,7 +114,10 @@ export const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.conta
 
 export const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.schemaVersion
 
-const OPEN_ROUTE_CONTAINER_ORDER: readonly string[] = [EMBEDDED_DOCUMENT_ELEMENT_ID, STARTUP_TEMPLATE_ELEMENT_ID]
+const OPENED_FILE_KNOWN = {
+  greatestKnownVersion: GREATEST_KNOWN_SCHEMA_VERSION,
+  containerOrder: [EMBEDDED_DOCUMENT_ELEMENT_ID, STARTUP_TEMPLATE_ELEMENT_ID],
+}
 
 const DIAGNOSTIC_FIX_BACKUP_SAVED: SessionEvent = { type: 'diagnosticFixBackupSaved' }
 export const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' }
@@ -116,13 +126,9 @@ export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWrit
 
 export const EXPORT_CHOOSER_ROW = 'U-54'
 
-const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67'
-
 const OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-4'
 
 type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitingOpenChoice' }>['incomingFile']
-
-type JsonRefusalReason = Extract<ReturnType<typeof documentFromJson>, { readonly ok: false }>['reason']
 
 const NOTICE_REASON_OF_FORMAT_MISMATCH: Readonly<Record<FormatMismatch, NoticeReason>> = {
   extension: 'RS-11',
@@ -143,8 +149,6 @@ const OVERLAY_NOT_DRAWN_REASON: NoticeReason = 'RS-16'
 const MERGE_OVERWROTE_REASON: NoticeReason = 'RS-71'
 
 const MERGE_KEPT_REASON: NoticeReason = 'RS-72'
-
-const NEWER_FORMAT_UNREAD_REASON: NoticeReason = 'RS-48'
 
 const NEWER_FORMAT_OPENED_REASON: NoticeReason = 'RS-63'
 
@@ -168,8 +172,6 @@ const NOTICE_REASON_OF_EMBEDDED_HTML_FAULT: Readonly<
   unusableElementId: 'RS-42',
   moreThanOneEntry: 'RS-42',
 }
-
-const NO_DROPPED_SEEDS: ReadonlySet<number> = new Set<number>()
 
 export const OPEN_ROUTE_FROM_DROP: OpenRoute = 'drop'
 
@@ -292,72 +294,12 @@ function importedFormatOf(format: ExchangeFormat): ImportedFormat {
   return format === 'singleHtml' ? 'grsJson' : format
 }
 
-interface DecodedIntake {
-  readonly document: Document
-  readonly clampedCount: number
-  readonly recountedCount: number
-  readonly duplicateLeaves: number
-  readonly unlistedNoticeCount: number
-  readonly unreadColumns: readonly string[]
-  readonly isNewerFormat: boolean
-}
-
-interface RefusedIntake {
-  readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON
-}
-
-// Why: table T-233 has no row for why an MSPDI could not be read, so each fault falls to RS-15.
-interface UnreadableMspdi {
-  readonly unlistedFaultCount: number
-}
-
-// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071
-/** @purity pure */
-function decodedDocument(
-  format: ExchangeFormat,
-  text: string,
-  current: Document,
-): DecodedIntake | RefusedIntake | UnreadableMspdi {
-  if (format === 'grsJson' || format === 'singleHtml') {
-    // Trap: omit this argument and OP-7 silently answers notCompared (FR-073).
-    const read =
-      format === 'grsJson'
-        ? documentFromJson(text, GREATEST_KNOWN_SCHEMA_VERSION)
-        : documentFromEmbeddedHtml(text, OPEN_ROUTE_CONTAINER_ORDER, GREATEST_KNOWN_SCHEMA_VERSION)
-    if (!read.ok && read.reason === 'entryCountNotOne') return { refusal: NOT_OPENABLE_HTML_REASON }
-    return read.ok
-      ? {
-          document: read.document,
-          clampedCount: read.clampedCount,
-          recountedCount: read.recountedCount,
-          duplicateLeaves: 0,
-          unlistedNoticeCount: 0,
-          unreadColumns: read.unreadColumns,
-          isNewerFormat: read.formatVersion === 'newerThanKnown',
-        }
-      : { refusal: read.reason }
-  }
-  const read = documentFromMspdi(text, current)
-  return read.ok
-    ? {
-        document: read.document,
-        clampedCount: 0,
-        // Why: an MSPDI keeps the percent complete it carried (FR-012, FR-021).
-        recountedCount: 0,
-        duplicateLeaves: read.duplicateLeaves,
-        unlistedNoticeCount: read.notices.length,
-        unreadColumns: [],
-        isNewerFormat: false,
-      }
-    : { unlistedFaultCount: read.faults.length }
-}
-
 // Spec: IMPS-1007
 /** @purity non-pure */
 function acceptedIntake(
   hands: Pick<DocumentFileFlowHands, 'raiseNotice'>,
-  decoded: DecodedIntake | RefusedIntake | UnreadableMspdi,
-): DecodedIntake | null {
+  decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake,
+): DecodedIntake | BrokenIntake | null {
   if ('unlistedFaultCount' in decoded) {
     tellUnlisted(hands, decoded.unlistedFaultCount)
     return null
@@ -376,21 +318,14 @@ function tellUnlisted(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, count: 
 
 interface NewerFormatReading {
   readonly isNewerFormat: boolean
-  readonly couldNotBeRead: readonly string[]
-  readonly isUnreadAsked: boolean
 }
 
-const NOT_NEWER: NewerFormatReading = { isNewerFormat: false, couldNotBeRead: [], isUnreadAsked: false }
+const NOT_NEWER: NewerFormatReading = { isNewerFormat: false }
 
-// Spec: IMPS-1000, IMPS-1003, IMPS-1008
+// Spec: IMPS-1000, IMPS-1003, IMPS-1008, FR-360
 /** @purity non-pure */
 function tellNewerFormat(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reading: NewerFormatReading): void {
-  const { isNewerFormat, couldNotBeRead, isUnreadAsked } = reading
-  if (!isNewerFormat) return
-  if (couldNotBeRead.length === 0) return hands.raiseNotice(NEWER_FORMAT_OPENED_REASON, null)
-  // Temporary: spec says unread columns ask whether to go on (FR-073, U-61); here U-61 stands
-  // only for a merge with candidates, so the other opens tell RS-48 after opening (DFC-855). Until: DFC-855 is fixed.
-  if (!isUnreadAsked) hands.raiseNotice(NEWER_FORMAT_UNREAD_REASON, null)
+  if (reading.isNewerFormat) hands.raiseNotice(NEWER_FORMAT_OPENED_REASON, null)
 }
 
 // Spec: DI-3
@@ -435,28 +370,28 @@ export const NO_FILE_SAVED: FileSavedReading = { fileSavedAt: null, fileSavedByt
 /** @purity non-pure */
 function fileSavedReadingOf(hands: Pick<DocumentFileFlowHands, 'files'>) {
   let fileSaved: FileSavedReading = NO_FILE_SAVED
-  let hasSavedOpenedFile = false
+  let isOpenedFileSaved = false
   return {
     /** @purity semi-pure-mutable */
     readFileSaved: (): FileSavedReading => fileSaved,
     /** @purity semi-pure-mutable */
-    hasSavedOpenedFile: (): boolean => hasSavedOpenedFile,
+    isOpenedFileSaved: (): boolean => isOpenedFileSaved,
     /** @purity non-pure */
     noteFileSaved(byteLength: number, savedAt: string): void {
       fileSaved = { fileSavedAt: savedAt, fileSavedByteLength: byteLength }
-      hasSavedOpenedFile = true
+      isOpenedFileSaved = true
     },
     /** @purity non-pure */
     noteFileOpened(savedAt: string | null, byteLength: number): void {
       fileSaved = savedAt === null ? NO_FILE_SAVED : { fileSavedAt: savedAt, fileSavedByteLength: byteLength }
-      hasSavedOpenedFile = false
+      isOpenedFileSaved = false
     },
     // Spec: FR-095, HS-5, IMPS-1056
     /** @purity non-pure */
     forgetOpenedFile(): void {
       hands.files?.forgetOpenedFile()
       fileSaved = NO_FILE_SAVED
-      hasSavedOpenedFile = false
+      isOpenedFileSaved = false
     },
   }
 }
@@ -588,6 +523,7 @@ function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
   let settleOpenChoice: ((choice: OpenChoice | null) => void) | null = null
   // Trap: kept apart from settleOpenChoice; one shared holder settles whichever was waiting.
   let settleMergeMapping: ((mapping: MergeMapping | null) => void) | null = null
+  const brokenSpots = brokenSpotsAskerOf(hands)
 
   // Spec: OP-3, OP-4, OP-13, FR-022, T-290
   // Why: replace only once the discard is confirmed, null when discarded or closed; effects settle it.
@@ -602,13 +538,11 @@ function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
 
   // Spec: IMPS-900
   /** @purity non-pure */
-  function askWhichFileToTakeFrom(
-    mergeCandidates: readonly MergeCandidateLine[],
-    unreadColumns: readonly string[],
-  ): Promise<MergeMapping | null> {
+  function askWhichFileToTakeFrom(mergeCandidates: readonly MergeCandidateLine[]): Promise<MergeMapping | null> {
     return new Promise<MergeMapping | null>(/** @purity non-pure */ (answer) => {
       settleMergeMapping = answer
-      hands.sendFromFlow({ type: 'mergeMappingAsked', mergeCandidates, unreadColumns })
+      // Why: a merge lists no unread column; a newer document with one was refused before (FR-360).
+      hands.sendFromFlow({ type: 'mergeMappingAsked', mergeCandidates, unreadColumns: [] })
     })
   }
 
@@ -621,13 +555,42 @@ function incomingDocumentQuestionAskersOf(hands: DocumentFileFlowHands) {
     if (answer === null) {
       forChoice?.(null)
       forMapping?.(null)
+      brokenSpots.settleBrokenSpots(false)
       return
     }
     if (answer.kind === 'openChoice') forChoice?.(answer.openChoice)
-    else forMapping?.(answer.mergeMapping)
+    else if (answer.kind === 'mergeMapping') forMapping?.(answer.mergeMapping)
+    else brokenSpots.settleBrokenSpots(true)
   }
 
-  return { askHowToOpen, askWhichFileToTakeFrom, settleIncomingDocument }
+  const { askWhetherToLeaveOutBrokenSpots } = brokenSpots
+  return { askHowToOpen, askWhichFileToTakeFrom, askWhetherToLeaveOutBrokenSpots, settleIncomingDocument }
+}
+
+// Spec: FR-382, IMPS-2014, IMPS-2016, IMPS-2017
+/** @purity non-pure */
+function brokenSpotsAskerOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) {
+  let settle: ((isLeftOut: boolean) => void) | null = null
+
+  /** @purity non-pure */
+  function askWhetherToLeaveOutBrokenSpots(
+    unreadColumns: readonly string[],
+    leftOutTaskNames: readonly (string | null)[],
+  ): Promise<boolean> {
+    return new Promise<boolean>(/** @purity non-pure */ (answer) => {
+      settle = answer
+      hands.sendFromFlow({ type: 'brokenSpotsAsked', unreadColumns, leftOutTaskNames })
+    })
+  }
+
+  /** @purity non-pure */
+  function settleBrokenSpots(isLeftOut: boolean): void {
+    const waiting = settle
+    settle = null
+    waiting?.(isLeftOut)
+  }
+
+  return { askWhetherToLeaveOutBrokenSpots, settleBrokenSpots }
 }
 
 /** @purity non-pure */
@@ -678,7 +641,7 @@ export function documentFileFlowOf(
 
 export type DocumentFileFlow = ReturnType<typeof documentFileFlowOf>
 
-type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'noteFileOpened'>
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened'>
 
 interface ReadInFile {
   readonly format: ImportedFormat
@@ -737,7 +700,7 @@ function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, hand
   return {
     readIn: { format: importedFormatOf(handed.format), byteLength: handed.byteLength, fileName: null } as ReadInFile,
     incoming: handed.incoming,
-    newer: { ...NOT_NEWER, isNewerFormat: handed.isNewerFormat, couldNotBeRead: handed.unreadColumns },
+    newer: { isNewerFormat: handed.isNewerFormat },
   }
 }
 
@@ -816,27 +779,6 @@ export function documentAsOpened(document: Document): Document {
   return kept === held ? document : { ...document, documentSettings: { ...settings, tableWindows: kept } }
 }
 
-// Spec: FR-023, CD-1
-// Why: a Task whose date cannot be used goes with its WBS subtree, and the open goes on without it.
-/** @purity pure */
-function withUnusableDatesDropped(
-  hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>,
-  incoming: Document,
-  verdict: ReturnType<typeof validateImportedDocument>,
-): { readonly document: Document; readonly droppedNames: readonly (string | null)[] } {
-  const tasks = listsOf(incoming.scheduleData).tasks
-  const droppedSeeds = verdict.ok ? NO_DROPPED_SEEDS : taskUidsWithAnUnusableDate(verdict.refusals, tasks)
-  const lost = wbsSubtreesOf(tasks, droppedSeeds)
-  const droppedNames = tasks.filter((task) => lost.has(task.uid)).map((task) => task.name ?? null)
-  let document = incoming
-  for (const uid of droppedSeeds) {
-    if (!listsOf(document.scheduleData).tasks.some((one) => one.uid === uid)) continue
-    const result = editDocument(document, { type: 'deleteTask', taskUid: uid }, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
-    if (result.ok) document = result.document
-  }
-  return { document, droppedNames }
-}
-
 // Spec: OP-2, OP-5, OP-12, OP-18, T-230
 /** @purity non-pure */
 export async function openDocumentIntoHold(
@@ -870,12 +812,12 @@ export async function openDocumentIntoHold(
       hands.raiseNotice(NOTICE_REASON_OF_FORMAT_MISMATCH[reading.mismatch], null)
       return false
     }
-    const decoded = acceptedIntake(hands, decodedDocument(reading.format, file.text, current))
+    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, decodedDocument(reading.format, file.text, current, OPENED_FILE_KNOWN)))
     if (decoded === null) return false
     handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
     incoming = reading.format === 'mspdi' ? withSystemTimeZone(decoded.document) : decoded.document
     tellDecodedIntake(hands, decoded)
-    newer = { ...NOT_NEWER, isNewerFormat: decoded.isNewerFormat, couldNotBeRead: decoded.unreadColumns }
+    newer = { isNewerFormat: decoded.isNewerFormat }
   }
   const readIn = handedIn
 
@@ -930,7 +872,7 @@ export async function openDocumentIntoHold(
   const asked =
     choice === 'merge' ? importDocument({ ...importing, choice, current: hands.readHeld().document }) : null
   if (asked !== null && !asked.ok && asked.refusal.reason === 'mappingNotChosen') {
-    const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf), newer.couldNotBeRead)
+    const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
     if (mapping === null) return false
     if (mapping.kind === 'cancelImport') return false
     mergeAnswers = { mapping, profileConflict: null, settingsConflict: null }
@@ -948,8 +890,22 @@ export async function openDocumentIntoHold(
 
   if (!landed) return false
   const request = { ...importing, choice, merge: mergeAnswers, current: importedAgainst }
-  landImportedDocument(reading, request, droppedNames, { ...newer, isUnreadAsked: mergeAnswers !== null })
+  landImportedDocument(reading, request, droppedNames, newer)
   return landed
+}
+
+// Spec: FR-382, IMPS-2014, IMPS-2015, IMPS-2016
+/** @purity non-pure */
+async function brokenSpotsLeftOut(
+  hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>,
+  flow: Pick<OpeningFlow, 'askWhetherToLeaveOutBrokenSpots'>,
+  broken: DecodedIntake | BrokenIntake | null,
+): Promise<DecodedIntake | null> {
+  if (broken === null || !('repaired' in broken)) return broken
+  const seeds = new Set(broken.brokenTaskUids)
+  const dropping = withTaskSubtreesDropped(hands, broken.repaired.document, seeds)
+  const isLeftOut = await flow.askWhetherToLeaveOutBrokenSpots(broken.unreadColumns, dropping.droppedNames)
+  return isLeftOut ? { ...broken.repaired, document: dropping.document } : null
 }
 
 /** @purity non-pure */
@@ -993,7 +949,7 @@ function tellDecodedIntake(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, de
   tellUnlisted(hands, decoded.unlistedNoticeCount)
 }
 
-type HandedFirstReading = Pick<HandedImport, 'unreadColumns' | 'isNewerFormat'> & {
+type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & {
   readonly recountedCount?: number
 }
 
@@ -1011,8 +967,8 @@ function askingOpeningFlow(flow: OpeningFlow, onAsked: (asked: typeof ASKED_MERG
       return answer
     },
     /** @purity non-pure */
-    askWhichFileToTakeFrom: (mergeCandidates, unreadColumns) => {
-      const answer = flow.askWhichFileToTakeFrom(mergeCandidates, unreadColumns)
+    askWhichFileToTakeFrom: (mergeCandidates) => {
+      const answer = flow.askWhichFileToTakeFrom(mergeCandidates)
       onAsked(ASKED_MERGE_SURFACE)
       return answer
     },
@@ -1020,7 +976,7 @@ function askingOpeningFlow(flow: OpeningFlow, onAsked: (asked: typeof ASKED_MERG
 }
 
 // Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905
-// Trap: the handed document's unread columns were dropped at its first decode; a caller holding that reading passes it.
+// Trap: the handed document was read once already; a caller holding that reading passes it.
 /** @purity non-pure */
 export async function takeInHandedDocument(
   hands: DocumentFileFlowHands,
@@ -1039,7 +995,6 @@ export async function takeInHandedDocument(
       incoming,
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
-      unreadColumns: firstReading?.unreadColumns ?? (reread.ok ? reread.unreadColumns : []),
       isNewerFormat: firstReading?.isNewerFormat ?? (reread.ok && reread.formatVersion === 'newerThanKnown'),
       // Trap: the reread finds nothing to recount; the count is the first reading's.
       recountedCount: firstReading?.recountedCount ?? 0,
@@ -1054,10 +1009,10 @@ export async function takeInHandedDocument(
 // Why: a file opened as MSPDI or as a single .html is not written over with GRS JSON; its first save
 // asks for a file. OP-12 opens a file only when its extension names its format, so the extension tells.
 /** @purity pure */
-function isOverwritableOpenedFile(openedFile: OpenedFileState, hasSavedOpenedFile: boolean): boolean {
+function isOverwritableOpenedFile(openedFile: OpenedFileState, isOpenedFileSaved: boolean): boolean {
   if (openedFile.kind === 'none') return false
   // Trap: judging a file this run saved by its extension asks again on every save whose name lacks it.
-  return hasSavedOpenedFile || openedFile.fileName.endsWith(extensionOfForm(SAVE_FORM))
+  return isOpenedFileSaved || openedFile.fileName.endsWith(extensionOfForm(SAVE_FORM))
 }
 
 // Spec: SX-1, HS-4, T-340
@@ -1083,7 +1038,7 @@ function byteLengthOfText(text: string): number {
 /** @purity non-pure */
 async function saveHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'hasSavedOpenedFile'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'isOpenedFileSaved'>,
   store: FileStore,
   saved: Document,
 ): Promise<void> {
@@ -1093,7 +1048,7 @@ async function saveHeldDocumentToFile(
 
   const openedFile = await store.readOpenedFileState()
   const saving: DocumentFileSaving =
-    !isOverwritableOpenedFile(openedFile, flow.hasSavedOpenedFile())
+    !isOverwritableOpenedFile(openedFile, flow.isOpenedFileSaved())
       ? await saveDocumentFile(store, chosenFileSave(flow, { text }, project, SAVE_FORM))
       : await saveDocumentFile(store, {
           destination: 'openedFile',
@@ -1131,7 +1086,7 @@ async function backupHeldDocumentToFile(
 /** @purity non-pure */
 function documentFileWriting(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'hasSavedOpenedFile' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'isOpenedFileSaved' | 'readFileSaved'>,
   store: FileStore,
   asked: Document,
   writeForm: FileFlowWriteForm,

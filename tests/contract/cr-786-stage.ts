@@ -88,7 +88,7 @@ export function highlightIdsOf(document: Document): readonly string[] {
 
 // Spec: FR-031, T-027
 const HISTORY: HistoryLimits = { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: Number.MAX_SAFE_INTEGER }
-const CALM = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const DEFAULT_TASK_GROUP_NAME = 'cr-786 default task group name'
 const UNDO_ROW = 'RD-1'
 

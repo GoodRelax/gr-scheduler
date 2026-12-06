@@ -330,7 +330,7 @@ function owesFrame(
   partBefore: ScreenPart | null,
   grabBefore: Grabbed | null,
   noticesBefore: ScreenSession['notices'],
-  hasKeyActed: boolean,
+  isKeyActed: boolean,
 ): boolean {
   const { pointerPress, underPointer } = parts
   const session = parts.readSession()
@@ -339,7 +339,7 @@ function owesFrame(
     if (pointerPress.pressed() !== null) return true
     if (document !== before.document || session !== sessionBefore) return true
     if (session.notices !== noticesBefore) return true
-    return input.kind === 'key' && (hasKeyActed || !isSameGrab(underPointer.grab(), grabBefore))
+    return input.kind === 'key' && (isKeyActed || !isSameGrab(underPointer.grab(), grabBefore))
   }
   if (input.phase !== 'move') return true
   if (pointerPress.pressed() !== null) return true
@@ -367,7 +367,7 @@ interface TranslationOutcome {
   readonly context: InputContext
   readonly escapeLevel: EscapeTarget | null
   readonly translated: ReturnType<typeof commandFromInput>
-  readonly hasChoiceMoved: boolean
+  readonly isChoiceMoved: boolean
   readonly screenEvent: ScreenValuesEvent | null
 }
 
@@ -379,7 +379,7 @@ interface ReadingsBeforeInput {
 }
 
 interface InputOutcome {
-  readonly spent: boolean
+  readonly isSpent: boolean
   readonly hasSettledFieldEntry: boolean
   readonly isVerticalZoomEndShown: boolean
   readonly diagnosisRow: ReturnType<typeof diagnosisRowAskedOf>
@@ -444,9 +444,9 @@ function sendInputEvents(parts: FrameLoopParts, input: HumanInput, frame: FrameV
   const escapeLevel = escapeLevelNow(parts, input, context)
   const pickedObjects = parts.parentTasks.pickedAfter(pickedObjectsOf(input, context, escapeLevel), context.selection, parts.underPointer.pointerAt())
   const translated = commandFromInput(input, context)
-  const hasChoiceMoved =
+  const isChoiceMoved =
     pickedObjects !== context.selection || isTaskGroupChoiceSpentBy(input, context, escapeLevel, translated)
-  if (hasChoiceMoved) {
+  if (isChoiceMoved) {
     sendToSession(choiceEventOf(input, pickedObjects), frame)
     noteChoiceMoved(parts, frame)
   }
@@ -455,7 +455,7 @@ function sendInputEvents(parts: FrameLoopParts, input: HumanInput, frame: FrameV
   if (translated.landingMarked !== undefined) sendToSession(continuationMarkClickedOf(translated.landingMarked), frame)
   if (escapeLevel === 'confirmation') answerConfirmation(parts, false, frame)
   spendEscapeRung(parts, escapeLevel, frame)
-  return { context, escapeLevel, translated, hasChoiceMoved, screenEvent }
+  return { context, escapeLevel, translated, isChoiceMoved, screenEvent }
 }
 
 /** @purity non-pure */
@@ -492,14 +492,14 @@ function answerSettledRelease(parts: FrameLoopParts, input: HumanInput, context:
 }
 
 /** @purity non-pure */
-function carryOutActionUnlessSpent(parts: FrameLoopParts, input: HumanInput, frame: FrameValues, translated: TranslationOutcome['translated'], spent: boolean, hasSettledFieldEntry: boolean): boolean {
-  if (!spent) parts.carryOutAction(actionWithJumpViews(translated, parts.shownTasks.jumpViewWrites), frame, hasSettledFieldEntry)
-  if (!spent && translated.displayScaleShown !== undefined) {
+function carryOutActionUnlessSpent(parts: FrameLoopParts, input: HumanInput, frame: FrameValues, translated: TranslationOutcome['translated'], isSpent: boolean, hasSettledFieldEntry: boolean): boolean {
+  if (!isSpent) parts.carryOutAction(actionWithJumpViews(translated, parts.shownTasks.jumpViewWrites), frame, hasSettledFieldEntry)
+  if (!isSpent && translated.displayScaleShown !== undefined) {
     parts.showDisplayScaleMessage(translated.displayScaleShown)
   }
-  const verticalZoomEnd = spent ? undefined : translated.verticalZoomEndShown
+  const verticalZoomEnd = isSpent ? undefined : translated.verticalZoomEndShown
   if (verticalZoomEnd !== undefined) parts.showVerticalZoomEndMessage(verticalZoomEnd)
-  parts.pointerPress.follow(input, !spent && translated.action !== null)
+  parts.pointerPress.follow(input, !isSpent && translated.action !== null)
   return verticalZoomEnd !== undefined
 }
 
@@ -521,29 +521,29 @@ function followPointerAfterInput(parts: FrameLoopParts, input: HumanInput, frame
 
 /** @purity pure */
 function hasInputActed(translation: TranslationOutcome, outcome: InputOutcome): boolean {
-  const { escapeLevel, translated, hasChoiceMoved, screenEvent } = translation
+  const { escapeLevel, translated, isChoiceMoved, screenEvent } = translation
   return (
-    outcome.spent || outcome.hasSettledFieldEntry || hasChoiceMoved || escapeLevel !== null || translated.action !== null ||
+    outcome.isSpent || outcome.hasSettledFieldEntry || isChoiceMoved || escapeLevel !== null || translated.action !== null ||
     translated.displayScaleShown !== undefined || outcome.isVerticalZoomEndShown || screenEvent !== null || outcome.diagnosisRow !== null
   )
 }
 
 /** @purity non-pure */
 function askFrameIfOwed(parts: FrameLoopParts, input: HumanInput, before: ReadingsBeforeInput, translation: TranslationOutcome, outcome: InputOutcome): void {
-  const { context, escapeLevel, translated, hasChoiceMoved } = translation
+  const { context, escapeLevel, translated, isChoiceMoved } = translation
   const { underPointer } = parts
-  const hasKeyActed = hasInputActed(translation, outcome)
+  const isKeyActed = hasInputActed(translation, outcome)
   // Why: a wheel at a vertical-axis end changes nothing owesFrame reads, yet its message is new (ZE-5).
   const owesAFrame =
-    owesFrame(parts, input, context, before.session, before.part, before.grab, before.notices, hasKeyActed) ||
+    owesFrame(parts, input, context, before.session, before.part, before.grab, before.notices, isKeyActed) ||
     outcome.isVerticalZoomEndShown
   recordLine(
     parts, parts.interactionRecorder, 'done',
     `on=${underPointer.part()?.entry ?? '-'} grab=${underPointer.grab()?.grab ?? '-'} ` +
       `esc=${escapeLevel ?? '-'} act=${translated.action?.kind ?? '-'} ` +
-      `assigned=${translated.isBrowserDefaultStopped} spentByShell=${outcome.spent} ` +
+      `assigned=${translated.isBrowserDefaultStopped} spentByShell=${outcome.isSpent} ` +
       `doc=${parts.readHeld().document === context.document ? 'same' : 'changed'} ` +
-      `sel=${hasChoiceMoved ? 'changed' : 'same'} ` +
+      `sel=${isChoiceMoved ? 'changed' : 'same'} ` +
       `frame=${owesAFrame}`,
   )
   if (owesAFrame) parts.ask()
@@ -563,12 +563,12 @@ export function receiveInput(parts: FrameLoopParts, input: HumanInput): void {
   const sessionBefore = parts.readSession()
   const translation = sendInputEvents(parts, input, frame, isNoticeStandingOnArrival)
   const diagnosisRow = followPressDrop(parts, input, frame, translation)
-  const spent = answerSettledRelease(parts, input, translation.context, frame)
-  const isVerticalZoomEndShown = carryOutActionUnlessSpent(parts, input, frame, translation.translated, spent, hasSettledFieldEntry)
-  if (translation.hasChoiceMoved) parts.followChoiceOnPanel(frame)
+  const isSpent = answerSettledRelease(parts, input, translation.context, frame)
+  const isVerticalZoomEndShown = carryOutActionUnlessSpent(parts, input, frame, translation.translated, isSpent, hasSettledFieldEntry)
+  if (translation.isChoiceMoved) parts.followChoiceOnPanel(frame)
   followPointerAfterInput(parts, input, frame, translation.context)
   const before = { notices: noticesBefore, session: sessionBefore, part: partBefore, grab: grabBefore }
-  askFrameIfOwed(parts, input, before, translation, { spent, hasSettledFieldEntry, isVerticalZoomEndShown, diagnosisRow })
+  askFrameIfOwed(parts, input, before, translation, { isSpent, hasSettledFieldEntry, isVerticalZoomEndShown, diagnosisRow })
 }
 
 /** @purity non-pure */

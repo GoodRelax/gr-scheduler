@@ -208,7 +208,7 @@ describe('T-394 -- crossing lines read which is in front', () => {
       const built = stage(documentOf(CROSSING))
       built.arm()
       for (const [from, to] of order) built.drag(rightHalf(planBoxOf(built.geometry(), from)), leftHalf(planBoxOf(built.geometry(), to)))
-      built.send({ kind: 'key', key: 'Escape', modifiers: { ctrl: false, shift: false, alt: false, meta: false } } as never)
+      built.send({ kind: 'key', key: 'Escape', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } } as never)
       const empty = { x: 1200, y: 600 }
       built.send(pointer('down', empty))
       built.send(pointer('up', empty))

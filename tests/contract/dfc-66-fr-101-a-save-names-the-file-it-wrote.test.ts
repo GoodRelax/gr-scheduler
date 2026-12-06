@@ -69,10 +69,10 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -120,7 +120,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -241,7 +241,7 @@ describe('the manuscript still says what these cases read', () => {
     expect(settledName('U-58')).toBe('Opened File Name')
     expect(settledName('U-59')).toBe('File Saved At')
     expect(SK_11.key).not.toBe('')
-    expect(SK_11.modifiers.ctrl).toBe(true)
+    expect(SK_11.modifiers.isCtrlPressed).toBe(true)
   })
 })
 

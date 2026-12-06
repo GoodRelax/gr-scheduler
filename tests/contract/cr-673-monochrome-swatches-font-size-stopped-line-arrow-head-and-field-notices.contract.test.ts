@@ -237,7 +237,7 @@ function s151LightnessOf(preference: Preference): number {
 
 // Spec: K-60
 function swatchColors(preference: Preference, monochrome: boolean): Rgb[] {
-  const built = wire({ preference, hue: S_73_DEFAULT, monochrome }, HEADER_HEIGHT)
+  const built = wire({ preference, hue: S_73_DEFAULT, isMonochrome: monochrome }, HEADER_HEIGHT)
   surfaceOf(built).showScreenView({ ...EMPTY_VIEW, propertiesPanel: settingsPanel(preference, monochrome) })
   const panel = oneByRole(built.root(), U_25)
   const inField = (node: FakeElement): boolean => {

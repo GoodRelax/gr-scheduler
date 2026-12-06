@@ -252,7 +252,7 @@ const pointer = (phase: 'down' | 'up', at: Pt, clickCount: number): PointerInput
     button: 'left',
     x: at.x,
     y: at.y,
-    modifiers: { ctrl: false, shift: false, alt: false, meta: false },
+    modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
     clickCount,
   }) as unknown as PointerInput
 

@@ -376,7 +376,7 @@ function stage(fixture: Fixture = {}): Stage {
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, at: Point): PointerInput => ({
   kind: 'pointer',

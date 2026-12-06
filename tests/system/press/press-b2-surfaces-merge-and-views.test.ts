@@ -100,6 +100,17 @@ async function openWithIc1(page: Page, name: string, text: string, choice: 'IC-7
   if (await page.locator(`${CONFIRMATION} [data-confirmation-answer="proceed"]`).count()) await answerConfirmation(page, 'proceed')
 }
 
+// Spec: IC-1, FR-360
+// Why: a refused file never raises the Open As Dialog, so nothing is waited for but the paint.
+/** @purity non-pure */
+async function openWithIc1Refused(page: Page, name: string, text: string): Promise<void> {
+  await handNextOpen(page, name, text)
+  await press(page, 'IC-1')
+  await nextPaint(page)
+  await settle(page)
+  await expect(page.locator(OPEN_AS), `FR-360: ${name} raised the Open As Dialog`).toHaveCount(0)
+}
+
 // Spec: SK-11
 /** @purity non-pure */
 async function saveWithKeys(page: Page): Promise<{ name: string; text: string }> {
@@ -346,8 +357,8 @@ test.describe('B2 merges, newer files and constants', () => {
     await clearNotices(page)
   })
 
-  // Spec: FR-073, IMPS-1000, IMPS-1004, FR-360, U-61, RS-48
-  test('DFC-689: a merge of a newer file lists in the Difference Review only the unread columns of that file, and each load tells RS-48', async () => {
+  // Spec: FR-073, IMPS-1004, IMPS-1005, FR-360, RS-64
+  test('FR-360 (CR-865): a newer file with an unread column is refused with RS-64 before the Open As Dialog, and nothing is asked', async () => {
     const version = await page.evaluate(() => String((window as any).grSchedulerAgentApi.schemaVersionUtc))
     const newer = (column: string): string => {
       const document = JSON.parse(smallJson) as { schemaVersionUtc: string; scheduleData: { tasks: Array<Record<string, unknown>> } }
@@ -355,23 +366,12 @@ test.describe('B2 merges, newer files and constants', () => {
       document.scheduleData.tasks[0]![column] = 'carried by this file only'
       return JSON.stringify(document)
     }
-    await clearNotices(page)
-    await openWithIc1(page, 'newer-a.json', newer('columnOnlyInFileA'), 'IC-71')
-    expect((await toldLines()).join('\n'), 'IMPS-1000: the first newer file is told as unreadable').toContain(reasonOf('RS-48'))
-    if (await page.locator(REVIEW).count()) {
-      await page.click(icon('IC-95', REVIEW))
-      await settle(page)
+    for (const [name, column] of [['newer-a.json', 'columnOnlyInFileA'], ['newer-b.json', 'columnOnlyInFileB']] as const) {
+      await clearNotices(page)
+      await openWithIc1Refused(page, name, newer(column))
+      expect((await toldLines()).join('\n'), `FR-360: ${name} is refused with RS-64`).toContain(reasonOf('RS-64'))
+      await expect(page.locator(REVIEW), `IMPS-1005: nothing is asked about ${name}`).toHaveCount(0)
     }
-    await clearNotices(page)
-    await openWithIc1(page, 'newer-b.json', newer('columnOnlyInFileB'), 'IC-72')
-    await expect(page.locator(REVIEW), 'premise: the merge stands the Difference Review').toHaveCount(1)
-    const review = await page.locator(REVIEW).innerText()
-    expect(review, 'U-61: the unread column of this file is listed').toContain('columnOnlyInFileB')
-    expect(review, 'U-61: no unread column of the earlier file').not.toContain('columnOnlyInFileA')
-    expect((await toldLines()).join('\n'), 'IMPS-1000: the second newer file is told as unreadable too').toContain(reasonOf('RS-48'))
-    if (await page.locator(icon('IC-97', REVIEW)).count()) await page.click(icon('IC-97', REVIEW))
-    else await page.keyboard.press('Escape')
-    await settle(page)
     await clearNotices(page)
   })
 

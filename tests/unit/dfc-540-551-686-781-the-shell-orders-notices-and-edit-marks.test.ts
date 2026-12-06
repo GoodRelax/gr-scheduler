@@ -112,9 +112,9 @@ describe('FR-100 (DFC-551 4) -- Undo and Redo with nothing to undo make no unsav
   it('Ctrl+Z, then Ctrl+Y on a document nobody has edited leave hasUnsavedEdits false', () => {
     const built = benchOf()
     expect(built.loop.hasUnsavedEdits()).toBe(false)
-    built.send(keyOf('Z', { ctrl: true }))
+    built.send(keyOf('Z', { isCtrlPressed: true }))
     expect(built.loop.hasUnsavedEdits(), 'FR-100 MUST NOT: nothing was undone').toBe(false)
-    built.send(keyOf('Y', { ctrl: true }))
+    built.send(keyOf('Y', { isCtrlPressed: true }))
     expect(built.loop.hasUnsavedEdits(), 'FR-100 MUST NOT: nothing was redone').toBe(false)
   })
 })

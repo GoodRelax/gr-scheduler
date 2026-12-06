@@ -115,7 +115,7 @@ describe('CD-5 / FR-099 (DFC-540 7) -- the roster counts what an assignment poin
 describe('IN-4 (DFC-1651) -- one Esc answers a standing question and leaves the selection', () => {
   it('Esc on QN-10 answers No; the tasks stay selected; the next Esc clears the selection', () => {
     const built = benchOf()
-    built.send(keyOf('A', { ctrl: true }))
+    built.send(keyOf('A', { isCtrlPressed: true }))
     expect(selectedTasks(built), 'premise: both tasks are selected').toEqual([1, 2])
     take(built, surfaceOf(DELETE_EVERY_TASK_GROUP), DELETE_EVERY_TASK_GROUP)
     expect(built.last().confirmation?.question, 'premise: QN-10 stands').toBe('QN-10')

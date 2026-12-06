@@ -262,7 +262,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const key = (which: string, modifiers: Partial<InputModifiers> = {}): KeyInput => ({
   kind: 'key',
@@ -286,7 +286,7 @@ const pointer = (
 })
 
 // Spec: SK-6
-const UNDO = (): HumanInput => key('Z', { ctrl: true })
+const UNDO = (): HumanInput => key('Z', { isCtrlPressed: true })
 // Spec: SK-8, IN-4
 const ESCAPE = (): HumanInput => key('Esc')
 

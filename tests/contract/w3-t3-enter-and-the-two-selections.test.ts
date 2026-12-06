@@ -31,7 +31,7 @@ const TASK_GROUP_PANEL = bare(specTable('T-103').rows.find((one) => one.id === '
 // Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
 
-const ENTER: HumanInput = { kind: 'key', key: 'Enter', modifiers: { ctrl: false, shift: false, alt: false, meta: false } }
+const ENTER: HumanInput = { kind: 'key', key: 'Enter', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } }
 
 const TASK_GROUP_A = '7a000000-0000-4000-8000-00000000000a'
 const TASK_GROUP_B = '7a000000-0000-4000-8000-00000000000b'
@@ -95,7 +95,7 @@ describe('FR-091 -- one Enter closes and clears only for a name just created', (
     const control = nameField?.controls.find((one) => one.key.column === 'name')
     expect(control, `premise: the panel shows the name field of the picked task: ${JSON.stringify(panel)} ${JSON.stringify(pickedItems(stage))} ${JSON.stringify(stage.lastView().notices)}`).toBeDefined()
     stage.beginEditing(nameField?.row ?? '')
-    await stage.press({ kind: 'key', key: 'x', modifiers: { ctrl: false, shift: false, alt: false, meta: false } })
+    await stage.press({ kind: 'key', key: 'x', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } })
     stage.commitNext({ row: nameField?.row ?? '', key: control?.key, text: 'renamed later' } as unknown as FieldCommit)
     await stage.press(ENTER)
     const renamed = (stage.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === 2)

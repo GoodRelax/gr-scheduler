@@ -88,7 +88,7 @@ const TASK_SHAPE_ARMING_ENTRY: IconId = ((): string => {
 
 const inside = (box: ScreenRect, at: Point): boolean =>
   at.x >= box.x && at.x < box.x + box.width && at.y >= box.y && at.y < box.y + box.height
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
 
 afterEach(() => {

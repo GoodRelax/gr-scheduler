@@ -15,7 +15,7 @@ import { editDocument } from '../../src/use-case/edit-document/edit-document'
 import { documentOf, personOf, seatOf, taskOf } from '../contract/cr-606-stage'
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const TASK_GROUP_NAME = 'task group'
@@ -121,13 +121,13 @@ describe('FR-020 / FR-063 (DFC-540 4) -- a Resource or Dependency write that cha
       const plan = planOf(document, [command])
       expect(plan.ok, String(command['type'])).toBe(true)
       if (!plan.ok) continue
-      expect(plan.hasUpdatedSchedule, String(command['type'])).toBe(false)
+      expect(plan.isScheduleDataUpdated, String(command['type'])).toBe(false)
       expect(plan.document.documentStamp?.scheduleDataUpdatedAt, String(command['type'])).toBe(before)
     }
     const moved = planOf(document, [nameCommand(ANNA, 'Anna B')])
     expect(moved.ok).toBe(true)
     if (!moved.ok) return
-    expect(moved.hasUpdatedSchedule).toBe(true)
+    expect(moved.isScheduleDataUpdated).toBe(true)
     expect(moved.document.documentStamp?.scheduleDataUpdatedAt).toBe('2099-01-01T00:00:00Z')
   })
 })

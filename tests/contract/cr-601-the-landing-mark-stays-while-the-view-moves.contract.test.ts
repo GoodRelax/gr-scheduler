@@ -183,7 +183,7 @@ const outlinesOf = (svg: string): readonly Element[] =>
     (one) => one.zo === 'ZO-10' && strokeOf(one) === S_159_LIGHT && attrOf(one.attrs, 'stroke-dasharray') === null,
   )
 
-const MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
@@ -195,7 +195,7 @@ type Loose = Record<string, unknown>
 const wheelModifiersOf = (id: string): InputModifiers => {
   const said = cellOf('T-023', id, '操作')
   if (!said.includes('ホイール')) throw new Error(`table T-023 row ${id} is not a wheel row`)
-  return { ctrl: /\bCtrl\b/.test(said), shift: /\bShift\b/.test(said), alt: /\bAlt\b/.test(said), meta: false }
+  return { isCtrlPressed: /\bCtrl\b/.test(said), isShiftPressed: /\bShift\b/.test(said), isAltPressed: /\bAlt\b/.test(said), isMetaPressed: false }
 }
 const WHEEL_ROWS = ['MK-1', 'MK-2', 'MK-3', 'MK-4', 'MK-5'] as const
 
@@ -206,15 +206,15 @@ const keyOf = (id: string): KeyInput => {
   const last = parts[parts.length - 1]
   if (last === undefined) throw new Error(`table T-036 row ${id} states no assignment`)
   const named = (name: string): boolean => parts.slice(0, -1).includes(name)
-  return { kind: 'key', key: last, modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: false } }
+  return { kind: 'key', key: last, modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: false } }
 }
 const VIEW_KEY_ROWS = ['SK-16', 'SK-16a', 'SK-16b', 'SK-16c', 'SK-22', 'SK-23'] as const
 
 const MODIFIER_KEYS: readonly (readonly [string, Partial<InputModifiers>])[] = [
-  ['Control', { ctrl: true }],
-  ['Shift', { shift: true }],
-  ['Alt', { alt: true }],
-  ['Meta', { meta: true }],
+  ['Control', { isCtrlPressed: true }],
+  ['Shift', { isShiftPressed: true }],
+  ['Alt', { isAltPressed: true }],
+  ['Meta', { isMetaPressed: true }],
 ]
 
 const modifierKey = (key: string, held: Partial<InputModifiers>): KeyInput => ({
@@ -485,7 +485,7 @@ describe(`(a) the shell -- EL-17: ${EL_17_VIEW_ONLY}`, () => {
 
   it(`${EL_17_WHEEL} -- a wheel with Alt and Ctrl together (no row of T-023) keeps it`, () => {
     const shell = landedShell()
-    shell.send(wheelAt(middleOf(shell.taskGroupArea()), { ...MODS, ctrl: true, alt: true }))
+    shell.send(wheelAt(middleOf(shell.taskGroupArea()), { ...MODS, isCtrlPressed: true, isAltPressed: true }))
     keepsIt(shell, EL_17_WHEEL)
   })
 
@@ -512,7 +512,7 @@ describe(`(a) the shell -- EL-17: ${EL_17_VIEW_ONLY}`, () => {
   it(`${EL_17_PAN} -- a Ctrl+left press and drag on an empty place of the Task Group Lanes keeps it`, () => {
     const shell = landedShell()
     const before = viewOf(shell)
-    dragFrom(shell, emptyPlace(shell), { x: -120, y: 0 }, 'left', { ctrl: true })
+    dragFrom(shell, emptyPlace(shell), { x: -120, y: 0 }, 'left', { isCtrlPressed: true })
     expect(viewOf(shell), 'premise: the pan moved the view').not.toBe(before)
     keepsIt(shell, EL_17_PAN)
   })
@@ -586,9 +586,9 @@ describe(`(b) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
 
   it(`${EL_17_CLEAR} -- a modifier held, then a key with no assignment, clears it`, () => {
     const shell = landedShell()
-    shell.send(modifierKey('Control', { ctrl: true }))
+    shell.send(modifierKey('Control', { isCtrlPressed: true }))
     expect(isLandingShown(shell), 'premise: the modifier alone kept it').toBe(true)
-    shell.send({ kind: 'key', key: 'Q', modifiers: { ...MODS, ctrl: true } })
+    shell.send({ kind: 'key', key: 'Q', modifiers: { ...MODS, isCtrlPressed: true } })
     expect(isLandingShown(shell), EL_17_CLEAR).toBe(false)
   })
 
@@ -664,7 +664,7 @@ describe('(d) the translator seam -- isLandingMarkKeptBy', () => {
   it.each([
     ['Enter', { kind: 'key', key: 'Enter', modifiers: MODS } as KeyInput],
     ['F (SK-18)', keyOf('SK-18')],
-    ['Ctrl + Q (no assignment)', { kind: 'key', key: 'Q', modifiers: { ...MODS, ctrl: true } } as KeyInput],
+    ['Ctrl + Q (no assignment)', { kind: 'key', key: 'Q', modifiers: { ...MODS, isCtrlPressed: true } } as KeyInput],
     ['+ with no modifier (no assignment)', { kind: 'key', key: '+', modifiers: MODS } as KeyInput],
   ] as const)(`${EL_17_CLEAR} -- the key %s is not kept`, (_name, input) => {
     expect(kept(input), EL_17_CLEAR).toBe(false)
@@ -675,11 +675,11 @@ describe('(d) the translator seam -- isLandingMarkKeptBy', () => {
   })
 
   it(`${EL_17_PAN} -- a Ctrl-only left press read as PTD-1 is kept`, () => {
-    expect(kept(down('left', { ctrl: true }), pressOf(null, 'PTD-1')), EL_17_PAN).toBe(true)
+    expect(kept(down('left', { isCtrlPressed: true }), pressOf(null, 'PTD-1')), EL_17_PAN).toBe(true)
   })
 
   it(`${EL_17_CLEAR} -- a Ctrl-only left press on a selected Task body (PTD-7) is not kept`, () => {
-    expect(kept(down('left', { ctrl: true }), pressOf(null, 'PTD-7')), EL_17_CLEAR).toBe(false)
+    expect(kept(down('left', { isCtrlPressed: true }), pressOf(null, 'PTD-7')), EL_17_CLEAR).toBe(false)
   })
 
   it.each(['horizontal', 'vertical'] as const)(`${EL_17_SCROLLBAR} -- a press on the %s scrollbar is kept`, (axis) => {

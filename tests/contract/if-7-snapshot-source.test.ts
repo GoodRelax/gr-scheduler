@@ -84,7 +84,7 @@ function openThePanel(one: Shell): void {
   const xs = task.plan.points.map((each) => each.x)
   const ys = task.plan.points.map((each) => each.y)
   const at = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
-  const modifiers = { ctrl: false, shift: false, alt: false, meta: false }
+  const modifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
   for (const phase of ['down', 'up'] as const) {
     one.loop.receiveInput({ kind: 'pointer', phase, button: 'left', x: at.x, y: at.y, modifiers, clickCount: 2 })
   }

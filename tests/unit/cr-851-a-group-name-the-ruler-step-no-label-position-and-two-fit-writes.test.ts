@@ -165,7 +165,7 @@ describe(`IMPS-1925 -- ${IMPS_1925}`, () => {
   })
 })
 
-const NO_MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 describe(`IMPS-220 / SK-18 -- ${IMPS_220}`, () => {
   it('pressing F (the Fit entrance IC-10) is one document change made of two writes', () => {

@@ -52,7 +52,6 @@ export type JsonDecoding =
       readonly clampedCount: number
       readonly recountedCount: number
       readonly formatVersion: FormatVersionReading
-      readonly unreadColumns: readonly string[]
       // Why: the codec only tells the absence; the caller picks the depth as Zoom to Fit does.
       readonly isAutomaticallyShownDepthAbsent: boolean
       readonly isUidLimitReached: boolean
@@ -61,7 +60,18 @@ export type JsonDecoding =
       readonly ok: false
       readonly reason: JsonRefusalReason
       readonly faults: readonly JsonFault[]
+      // Why: present only when every fault is a broken spot of a same-version document (FR-382).
+      readonly repair?: BrokenSpotsRepair
     }
+
+// Spec: FR-382, IMPS-2012, IMPS-2014, IMPS-2015
+// Why: the codec keeps each broken Task as a bare row under its uid, so the caller drops it by CD-1 and
+// no second removal chain exists (IMPS-936); the bare row is never opened on its own.
+export interface BrokenSpotsRepair {
+  readonly reading: Extract<JsonDecoding, { readonly ok: true }>
+  readonly unknownColumns: readonly string[]
+  readonly brokenTaskUids: readonly number[]
+}
 
 export interface WrittenVersions {
   readonly schemaVersionUtc: string
@@ -86,6 +96,99 @@ function columnOf(at: string): string {
 /** @purity pure */
 function refusal(faults: readonly JsonFault[], reason: JsonRefusalReason = SCHEMA_REFUSAL_REASON): JsonDecoding {
   return { ok: false, reason, faults }
+}
+
+const SCHEDULE_DATA_PREFIX = '/scheduleData/'
+
+const TASK_ROW_PREFIX = '/scheduleData/tasks/'
+
+// Spec: IMPS-2012, IMPS-2013
+// Why: the index of the Task row a fault sits strictly inside; a fault on the row itself names no column.
+/** @purity pure */
+function taskRowIndexOf(at: string): number | null {
+  if (!at.startsWith(TASK_ROW_PREFIX)) return null
+  const rest = at.slice(TASK_ROW_PREFIX.length)
+  const cut = rest.indexOf('/')
+  if (cut <= 0) return null
+  const index = Number(rest.slice(0, cut))
+  return Number.isInteger(index) && index >= 0 ? index : null
+}
+
+/** @purity pure */
+function rawTasksOf(parsed: unknown): readonly unknown[] {
+  const data = isObject(parsed) ? parsed['scheduleData'] : undefined
+  const tasks = isObject(data) ? data['tasks'] : undefined
+  return Array.isArray(tasks) ? tasks : []
+}
+
+/** @purity pure */
+function readableUidOf(row: unknown): number | null {
+  const uid = isObject(row) ? row['uid'] : undefined
+  return typeof uid === 'number' && Number.isInteger(uid) ? uid : null
+}
+
+// Spec: IMPS-2015, CD-1
+// Why: only what CD-1 reads to find the subtree is kept, with the name the question lists (IMPS-2014).
+/** @purity pure */
+function bareTaskRow(row: Readonly<Record<string, unknown>>, uid: number): Record<string, unknown> {
+  const parent = row['parentTaskUid']
+  const name = row['name']
+  const group = isObject(row['grs']) ? row['grs']['taskGroupId'] : undefined
+  return {
+    uid,
+    ...(typeof name === 'string' ? { name } : {}),
+    start: null,
+    finish: null,
+    ...(typeof parent === 'number' && Number.isInteger(parent) ? { parentTaskUid: parent } : {}),
+    grs: { style: {}, taskGroupId: typeof group === 'string' ? group : '' },
+  }
+}
+
+/** @purity pure */
+function withTaskRowsBared(parsed: unknown, bared: ReadonlyMap<number, number>): unknown {
+  if (bared.size === 0 || !isObject(parsed) || !isObject(parsed['scheduleData'])) return parsed
+  const data = parsed['scheduleData']
+  const tasks = rawTasksOf(parsed).map(/** @purity pure */ (row, index) => {
+    const uid = bared.get(index)
+    return uid === undefined || !isObject(row) ? row : bareTaskRow(row, uid)
+  })
+  return { ...parsed, scheduleData: { ...data, tasks } }
+}
+
+interface BrokenSpots {
+  readonly shaped: unknown
+  readonly unknownColumns: readonly string[]
+  readonly brokenTaskUids: readonly number[]
+}
+
+// Spec: FR-382, IMPS-2012, IMPS-2013, IMPS-2018
+// Why: null when any fault is no broken spot, and the document is refused whole as before (IMPS-1007).
+/** @purity pure */
+function brokenSpotsOf(shaped: unknown, refusing: readonly JsonFault[]): BrokenSpots | null {
+  const tasks = rawTasksOf(shaped)
+  const bared = new Map<number, number>()
+  for (const one of refusing) {
+    if (isUnknownKeyFault(one)) {
+      if (!one.at.startsWith(SCHEDULE_DATA_PREFIX)) return null
+      continue
+    }
+    const index = taskRowIndexOf(one.at)
+    if (index === null || isMissingKeyFault(one)) return null
+    const uid = readableUidOf(tasks[index])
+    if (uid === null) return null
+    bared.set(index, uid)
+  }
+  const columnFaults = refusing.filter(/** @purity pure */ (one) => {
+    if (!isUnknownKeyFault(one)) return false
+    const index = taskRowIndexOf(one.at)
+    return index === null || !bared.has(index)
+  })
+  const unbared = columnFaults.reduce((value, one) => withoutKeyAt(value, segmentsOf(one.at)), shaped)
+  return {
+    shaped: withTaskRowsBared(unbared, bared),
+    unknownColumns: [...new Set(columnFaults.map((one) => columnOf(one.at)))],
+    brokenTaskUids: [...new Set(bared.values())],
+  }
 }
 
 /** @purity pure */
@@ -124,8 +227,8 @@ function withSettingsReplaced(parsed: unknown, defaultsByKey: ReadonlyMap<string
 
 interface SettingsReading {
   readonly shaped: unknown
-  readonly dropped: readonly string[]
-  readonly defaulted: readonly string[]
+  // Why: the faults that dropped or defaulted a key, which IMPS-1004 counts as unread columns.
+  readonly unread: readonly JsonFault[]
   readonly rest: readonly JsonFault[]
 }
 
@@ -136,7 +239,7 @@ interface SettingsReading {
 function readSettingsFaults(parsed: unknown, faults: readonly JsonFault[]): SettingsReading {
   const prefix = `/${SETTINGS_GROUP}/`
   const rest: JsonFault[] = []
-  const dropped: string[] = []
+  const unread: JsonFault[] = []
   const defaults = new Map<string, unknown>()
   let shaped = parsed
   for (const one of faults) {
@@ -148,16 +251,16 @@ function readSettingsFaults(parsed: unknown, faults: readonly JsonFault[]): Sett
     const key = segments[1] ?? ''
     if (isUnknownKeyFault(one)) {
       shaped = withoutKeyAt(shaped, segments)
-      dropped.push(one.at)
+      unread.push(one)
       continue
     }
     if (segments.length === 2 && isMissingKeyFault(one)) continue
     defaults.set(key, settingDefaultOf(key))
+    unread.push(one)
   }
   return {
     shaped: withSettingsReplaced(shaped, defaults),
-    dropped,
-    defaulted: [...defaults.keys()],
+    unread,
     rest,
   }
 }
@@ -165,23 +268,14 @@ function readSettingsFaults(parsed: unknown, faults: readonly JsonFault[]): Sett
 interface SortedFaults {
   readonly refusing: readonly JsonFault[]
   readonly shaped: unknown
-  readonly unreadColumns: readonly string[]
 }
 
-// Spec: OP-6, FR-073, IMPS-1316, IMPS-1002, IMPS-1319, IMPS-1004, IMPS-1005, IMPS-1006, IMPS-944
+// Spec: OP-6, FR-073, FR-360, IMPS-1316, IMPS-1002, IMPS-1319, IMPS-1004, IMPS-1005, IMPS-1006, IMPS-944
+// Why: a newer document opens only when nothing went unread; every unread column refuses it (FR-360).
 /** @purity pure */
 function sortedFaults(parsed: unknown, faults: readonly JsonFault[], isNewer: boolean): SortedFaults {
   const settings = readSettingsFaults(parsed, faults)
-  const unreadFaults = isNewer ? settings.rest.filter(isUnknownKeyFault) : []
-  const shaped = unreadFaults.reduce((value, one) => withoutKeyAt(value, segmentsOf(one.at)), settings.shaped)
-  const unreadColumns = isNewer
-    ? [...new Set([
-        ...settings.dropped.map(columnOf),
-        ...settings.defaulted,
-        ...unreadFaults.map((one) => columnOf(one.at)),
-      ])]
-    : []
-  return { refusing: settings.rest.filter((one) => !unreadFaults.includes(one)), shaped, unreadColumns }
+  return { refusing: isNewer ? [...settings.rest, ...settings.unread] : settings.rest, shaped: settings.shaped }
 }
 
 // Spec: IMPS-1001, IMPS-1012
@@ -223,7 +317,7 @@ function withOwnRootKeys(parsed: unknown, greatestKnownSchemaVersion: string | u
   return { ...addressless, [VERSION_KEY]: greatestKnownSchemaVersion }
 }
 
-// Spec: FR-023, FR-073, OP-7, FR-012, IMPS-1306, IMPS-1307, IMPS-1002, IMPS-1007, FR-302
+// Spec: FR-023, FR-073, FR-360, FR-382, OP-7, FR-012, IMPS-1306, IMPS-1307, IMPS-1002, IMPS-1007, FR-302
 /** @purity pure */
 export function documentFromJson(
   text: string,
@@ -246,11 +340,19 @@ export function documentFromJson(
   const faults: JsonFault[] = []
   collectSchemaFaults(own, faults)
   const isNewer = formatVersion === 'newerThanKnown'
-  const { refusing, shaped, unreadColumns } = sortedFaults(own, faults, isNewer)
-  if (refusing.length > 0) return refusal(refusing, isNewer ? NEWER_SCHEMA_REFUSAL_REASON : SCHEMA_REFUSAL_REASON)
+  const { refusing, shaped } = sortedFaults(own, faults, isNewer)
+  if (refusing.length > 0) {
+    if (isNewer) return refusal(refusing, NEWER_SCHEMA_REFUSAL_REASON)
+    const broken = formatVersion === 'known' ? brokenSpotsOf(shaped, refusing) : null
+    if (broken === null) return refusal(refusing)
+    const reading = settledReading(withCountedHighestIssuedUid(broken.shaped as Document), formatVersion)
+    if (!reading.ok) return refusal(refusing)
+    const repair = { reading, unknownColumns: broken.unknownColumns, brokenTaskUids: broken.brokenTaskUids }
+    return { ok: false, reason: SCHEMA_REFUSAL_REASON, faults: refusing, repair }
+  }
 
   const read = withCountedHighestIssuedUid(shaped as Document)
-  return settledReading(read, formatVersion, unreadColumns)
+  return settledReading(read, formatVersion)
 }
 
 /** @purity pure */
@@ -319,7 +421,6 @@ function settledSettings(settings: DocumentSettings | undefined, scheduleData: S
 function settledReading(
   read: Document,
   formatVersion: FormatVersionReading,
-  unreadColumns: readonly string[],
 ): JsonDecoding {
   const recount = recountedPercentComplete(read.scheduleData)
   const scheduleData: ScheduleData = recount.schedule
@@ -334,7 +435,6 @@ function settledReading(
     clampedCount: settling.clampedCount,
     recountedCount: recount.movedTaskUids.length,
     formatVersion,
-    unreadColumns,
     isAutomaticallyShownDepthAbsent: document.documentSettings?.verticalZoom?.automaticallyShownDepth === undefined,
     isUidLimitReached: (document.scheduleData.highestIssuedUid ?? 0) >= GREATEST_UID,
   }
