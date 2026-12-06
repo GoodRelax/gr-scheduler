@@ -341,6 +341,38 @@
    }
   },
   {
+   "id": "PR-51",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "shownFor": "both",
+   "note": {
+    "ja": "リンク先の URL（`fig-erd-detail.md` の `AT-207`）。空にして確定するとプロパティを除く。`javascript:`・`vbscript:`・`data:` で始まる値は確定を断る（Chapter 6.1 の 表 T-220 の `IV-25`）。⭐ 人がこの欄に貼ったときは、その 1 回の貼り付けの中身だけを読み、HTML の `<a href>` があれば URL をこの欄に、リンクの文字（ページ名）を同じ実体の `hyperlink` の欄に入れる —— `hyperlink` の欄に既に字があるときは題を上書きしない。HTML が無ければ貼った文字だけをこの欄に入れる（表 T-008 の `CHN-9`）。持つタスクとマイルストーンは名称ラベルの右肩の上にハイパーリンクのアイコンを描く（`FR-109` の 表 T-444 の `IMPS-2030`）"
+   },
+   "mspdi": {
+    "ja": "`Task/HyperlinkAddress`"
+   }
+  },
+  {
+   "id": "PR-52",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "shownFor": "both",
+   "note": {
+    "ja": "リンクのタイトル（`fig-erd-detail.md` の `AT-206`）。リンク先ではない。空にして確定するとプロパティを除く"
+   },
+   "mspdi": {
+    "ja": "`Task/Hyperlink`"
+   }
+  },
+  {
    "id": "PR-40",
    "columns": [
     "grs.style.stroke.widthPx"
@@ -437,6 +469,38 @@
    }
   },
   {
+   "id": "PR-55",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "appliesTo": "TaskGroup",
+   "note": {
+    "ja": "リンク先の URL（`fig-erd-detail.md` の `AT-214`）。空にして確定するとプロパティを除く。`javascript:`・`vbscript:`・`data:` で始まる値は確定を断る（Chapter 6.1 の 表 T-220 の `IV-25`）。⭐ 人がこの欄に貼ったときは、その 1 回の貼り付けの中身だけを読み、HTML の `<a href>` があれば URL をこの欄に、リンクの文字（ページ名）を同じ実体の `hyperlink` の欄に入れる —— `hyperlink` の欄に既に字があるときは題を上書きしない。HTML が無ければ貼った文字だけをこの欄に入れる（表 T-008 の `CHN-9`）。持つタスクグループの名前は青い字に下線で描く（表 T-051 の `HF-21`）"
+   },
+   "mspdi": {
+    "ja": "無い（`GRS JSON` のみ）"
+   }
+  },
+  {
+   "id": "PR-56",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "appliesTo": "TaskGroup",
+   "note": {
+    "ja": "リンクのタイトル（`fig-erd-detail.md` の `AT-215`）。リンク先ではない。空にして確定するとプロパティを除く"
+   },
+   "mspdi": {
+    "ja": "無い（`GRS JSON` のみ）"
+   }
+  },
+  {
    "id": "PR-19",
    "columns": [
     "style.color"
@@ -495,6 +559,38 @@
    "appliesTo": "CommentBox",
    "note": {
     "ja": "[最前面に配置] —— 押すと、そのコメントボックスをコメントボックスの並びの最後へ移し（`CM-100`）、ほかのコメントボックスより前に描く（表 T-020 の `ZO-9`）。列は書き換えない。⭐ 本文の欄とフォントサイズの欄（`PR-50`）のすぐ下に置く —— 重ねて隠れた箱を選んで本文を打つ流れの、すぐ手の届く所である"
+   },
+   "mspdi": {
+    "ja": "無い（`GRS JSON` のみ）"
+   }
+  },
+  {
+   "id": "PR-53",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "appliesTo": "CommentBox",
+   "note": {
+    "ja": "リンク先の URL（`fig-erd-detail.md` の `AT-221`）。空にして確定するとプロパティを除く。`javascript:`・`vbscript:`・`data:` で始まる値は確定を断る（Chapter 6.1 の 表 T-220 の `IV-25`）。⭐ 人がこの欄に貼ったときは、その 1 回の貼り付けの中身だけを読み、HTML の `<a href>` があれば URL をこの欄に、リンクの文字（ページ名）を同じ実体の `hyperlink` の欄に入れる —— `hyperlink` の欄に既に字があるときは題を上書きしない。HTML が無ければ貼った文字だけをこの欄に入れる（表 T-008 の `CHN-9`）。持つ箱は本文の箱の右肩の上にハイパーリンクのアイコンを描く（`FR-097` の 表 T-663 の `IMPS-2032`）"
+   },
+   "mspdi": {
+    "ja": "無い（`GRS JSON` のみ）"
+   }
+  },
+  {
+   "id": "PR-54",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "appliesTo": "CommentBox",
+   "note": {
+    "ja": "リンクのタイトル（`fig-erd-detail.md` の `AT-222`）。リンク先ではない。空にして確定するとプロパティを除く"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"

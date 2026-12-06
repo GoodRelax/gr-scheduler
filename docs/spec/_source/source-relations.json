@@ -156,12 +156,12 @@
    "to": "docs/spec/05-07-design.md",
    "family": "rows",
    "fields": {
-    "specTableRowId": 21
+    "specTableRowId": 22
    },
    "prefixes": [
     "IV"
    ],
-   "count": 21
+   "count": 22
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -169,12 +169,12 @@
    "family": "IC",
    "fields": {
     "firstRow": 5,
-    "specTableRowId": 141
+    "specTableRowId": 142
    },
    "prefixes": [
     "IC"
    ],
-   "count": 146
+   "count": 147
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -205,24 +205,24 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 79
+    "specTableRowId": 81
    },
    "prefixes": [
     "RS"
    ],
-   "count": 79
+   "count": 81
   },
   {
    "from": "docs/spec/_source/display-words.json",
    "to": "docs/spec/_source/property-items.json",
    "family": "PR",
    "fields": {
-    "specTableRowId": 44
+    "specTableRowId": 50
    },
    "prefixes": [
     "PR"
    ],
-   "count": 44
+   "count": 50
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -283,12 +283,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 85
+    "manner": 87
    },
    "prefixes": [
     "NT"
    ],
-   "count": 85
+   "count": 87
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -307,20 +307,20 @@
    "to": "docs/spec/_source/erd.json",
    "family": "column names",
    "fields": {
-    "columns": 43
+    "columns": 49
    },
    "prefixes": [],
-   "count": 43
+   "count": 49
   },
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "appliesTo": 21
+    "appliesTo": 25
    },
    "prefixes": [],
-   "count": 21
+   "count": 25
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1053,12 +1053,12 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec UIDs",
-   "count": 155
+   "count": 158
   },
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 185
+   "count": 187
   },
   {
    "from": "docs/spec/_source/icons.json",
@@ -1068,7 +1068,7 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 206
+   "count": 208
   },
   {
    "from": "docs/spec/_source/icons.json",
@@ -1093,17 +1093,17 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec UIDs",
-   "count": 69
+   "count": 71
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 113
+   "count": 115
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 38
+   "count": 42
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1117,18 +1117,28 @@
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
+   "to": "docs/spec/_source/property-items.json",
+   "count": 8
+  },
+  {
+   "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/_source/settings.json",
    "count": 18
   },
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec UIDs",
-   "count": 31
+   "count": 33
   },
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 50
+   "count": 60
+  },
+  {
+   "from": "docs/spec/_source/property-items.json",
+   "to": "docs/spec/05-07-design.md",
+   "count": 6
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1138,7 +1148,7 @@
   {
    "from": "docs/spec/_source/property-items.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 13
+   "count": 19
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1278,7 +1288,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 902
+   "count": 904
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1611,7 +1621,7 @@
    "GR": 14,
    "HB": 12,
    "HC": 4,
-   "HF": 20,
+   "HF": 21,
    "HM": 13,
    "HN": 7,
    "HR": 9,
@@ -1714,7 +1724,7 @@
    "EG": 8,
    "FT": 5,
    "IF": 8,
-   "IV": 22,
+   "IV": 23,
    "JF": 4,
    "LC": 11,
    "LF": 18,
@@ -1765,7 +1775,7 @@
    "RL": 33
   },
   "docs/spec/_source/glossary.json": {
-   "IC": 139,
+   "IC": 140,
    "K": 129,
    "N": 15,
    "P": 22,
@@ -1775,10 +1785,10 @@
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 14,
-   "RS": 84
+   "RS": 86
   },
   "docs/spec/_source/property-items.json": {
-   "PR": 44
+   "PR": 50
   },
   "docs/spec/_source/published-entries.json": {
    "PI": 52

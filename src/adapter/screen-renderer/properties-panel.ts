@@ -261,6 +261,8 @@ const HELD_BY_ON_A_TASK: Readonly<Record<TaskPropertyItemRow, PropertyItem['held
   'PR-39': 'taskVisual',
   'PR-40': 'taskVisual',
   'PR-47': 'task',
+  'PR-51': 'task',
+  'PR-52': 'task',
 }
 
 /** @purity pure */
@@ -2651,6 +2653,8 @@ type TaskPropertyItemRow =
   | 'PR-37'
   | 'PR-38'
   | 'PR-2'
+  | 'PR-51'
+  | 'PR-52'
   | 'PR-40'
   | 'PR-39'
   | 'PR-12'

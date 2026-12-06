@@ -20798,6 +20798,23 @@
    ]
   },
   {
+   "key": "openHyperlinkIcon",
+   "label": {
+    "en": "Open Hyperlink",
+    "ja": "ハイパーリンクを開く"
+   },
+   "definition": {
+    "en": "Open the hyperlink in a new tab",
+    "ja": "ハイパーリンクを新しいタブで開く"
+   },
+   "xGroup": "icons",
+   "xSpecTableRowId": "IC-171",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "grsResetIcon",
    "label": {
     "en": "GRS Reset",

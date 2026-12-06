@@ -266,6 +266,32 @@
    "oneInput": false
   },
   {
+   "specTableRowId": "PR-51",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "Task",
+   "shownFor": "both",
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-52",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "Task",
+   "shownFor": "both",
+   "oneInput": false
+  },
+  {
    "specTableRowId": "PR-40",
    "columns": [
     "grs.style.stroke.widthPx"
@@ -344,6 +370,32 @@
    "oneInput": false
   },
   {
+   "specTableRowId": "PR-55",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "TaskGroup",
+   "shownFor": null,
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-56",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "TaskGroup",
+   "shownFor": null,
+   "oneInput": false
+  },
+  {
    "specTableRowId": "PR-19",
    "columns": [
     "style.color"
@@ -389,6 +441,32 @@
    ],
    "inputKinds": [
     "命令"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "CommentBox",
+   "shownFor": null,
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-53",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "CommentBox",
+   "shownFor": null,
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-54",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
    ],
    "isReadOnly": false,
    "appliesTo": "CommentBox",

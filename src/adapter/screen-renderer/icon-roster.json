@@ -1553,6 +1553,18 @@
    "armsShape": null
   },
   {
+   "specTableRowId": "IC-171",
+   "surfaces": [
+    "Schedule Canvas",
+    "Comment Box"
+   ],
+   "group": null,
+   "entryTo": "ハイパーリンクの所（`hyperlinkAddress`）を閲覧環境の新しいタブで開く。<br>図形は外部リンクの印（四角から右上へ出る矢印）。<br>置き場はタスクとマイルストーンの名称ラベルの右肩の上（`FR-109` の 表 T-444 の `IMPS-2030`）と、コメントボックスの本文の箱の右肩の上（`FR-097` の 表 T-663 の `IMPS-2032`）。<br>⭐ `hyperlinkAddress` を持つものにだけ描く —— 押したときの振舞いは `IMPS-2031` が持つ",
+   "authority": "`FR-109`",
+   "arms": null,
+   "armsShape": null
+  },
+  {
    "specTableRowId": "IC-139",
    "surfaces": [
     "Properties Panel"
