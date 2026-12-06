@@ -613,7 +613,6 @@ test.describe(`SV-10 -- ${SV_10_FOLLOW}`, () => {
 
 test.describe(`RG-16 -- ${RG_16_ROW}`, () => {
   test('Esc with the focus in the panel closes it, after the first Esc has left the typed field (IN-4, CR-874)', async () => {
-    test.fail(true, 'DFC-3923: CR-874 is specified, the code is not yet (the first Esc closes the panel)')
     const one = await stage()
     try {
       await openSearch(one.page, TASK_WORD)

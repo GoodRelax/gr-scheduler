@@ -206,6 +206,7 @@ export interface InputContext {
   readonly isTextFieldFocusWanted?: boolean
   // Why: judged by where the keys go, never counted as AG-9's state (IN-5a).
   readonly isSearchWordFocused?: boolean
+  readonly isWindowTextEntryFocused?: boolean
   readonly focusedWindow?: WindowName | null
   readonly isFocusInPropertiesPanel?: boolean
   readonly delayDiagnosticsReport?: {
@@ -1458,6 +1459,13 @@ export function taskGroupsAtZoomY(
   )
 }
 
+// Spec: IN-4, IN-1, SV-18
+// Why: a held press is on the window's frame, not in the field; its Esc interrupts the drag (IN-1).
+/** @purity pure */
+function isWindowTextEntryRungOf(context: InputContext): boolean {
+  return context.isWindowTextEntryFocused === true && context.pressed === null
+}
+
 // Spec: IN-4
 /** @purity pure */
 export function escapeContextOf(context: InputContext): EscapeContext {
@@ -1466,7 +1474,7 @@ export function escapeContextOf(context: InputContext): EscapeContext {
   const holidaySettings = context.holidaySettings ?? null
   return {
     isNoticeStanding: context.isNoticeStanding === true,
-    isTextEntryUnsettled: context.isTextEntryUnsettled,
+    isTextEntryUnsettled: context.isTextEntryUnsettled || isWindowTextEntryRungOf(context),
     isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
     isDragInProgress: context.pressed !== null,
     isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),

@@ -330,6 +330,11 @@ export interface ScreenWiring {
     readonly word: string | null
     readonly changes: readonly SearchFilterChange[]
   }
+  // Spec: IN-4, IF-9
+  // Why: a text field of a table window stands the IN-4 field rung; the rung, not the surface, takes it back (CR-874).
+  // Trap: asked on every input before the key reaches the field; it notes the value the rung takes the field back to.
+  readonly noteWindowTextEntryFocus?: () => boolean
+  readonly takeBackWindowTextEntry?: () => boolean
 }
 
 export interface FrameLoopHands {

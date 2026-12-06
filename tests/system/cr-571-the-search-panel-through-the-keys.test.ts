@@ -195,7 +195,6 @@ test.describe(`IN-4 / SV-14 -- ${SV_14_ESC}`, () => {
 
 test.describe(`IN-4 -- ${IN_4_FOCUS_RUNG} ${IN_4_LEAVE}`, () => {
   test('Esc with the focus in the field leaves the field and keeps the panel; the next Esc closes it', async () => {
-    test.fail(true, 'DFC-3923: CR-874 is specified, the code is not yet (the first Esc closes the panel)')
     const one = await stage()
     try {
       await one.page.keyboard.press(SK_24_KEY)

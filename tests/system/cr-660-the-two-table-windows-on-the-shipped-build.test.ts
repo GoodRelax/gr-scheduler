@@ -597,6 +597,14 @@ test.describe('T-330 SV-7 -- how the open filter closes (area 3)', () => {
       expect(await menuCount(page, PANEL), SV_7_CLOSE).toBe(0)
       await openFilter(page, PANEL, 'SQ-2')
       expect(await menuCount(page, PANEL)).toBe(1)
+      // Step: SV-2 left the focus in the word field, so the first Esc only leaves the field (IN-4, CR-874)
+      await page.keyboard.press('Escape')
+      await settle(page)
+      expect(await menuCount(page, PANEL), 'IN-4: the first Esc leaves the field and keeps the filter').toBe(1)
+      expect(await page.evaluate((asked: string) => {
+        const active = document.activeElement
+        return document.querySelector(asked)?.contains(active) === true && !(active instanceof HTMLInputElement)
+      }, PANEL), 'IN-4: the focus left the field for the panel').toBe(true)
       await page.keyboard.press('Escape')
       await settle(page)
       expect(await menuCount(page, PANEL), 'SV-14: Esc closes the filter').toBe(0)

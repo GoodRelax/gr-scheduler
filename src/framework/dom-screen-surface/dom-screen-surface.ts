@@ -855,11 +855,17 @@ export interface WindowReaders {
   readonly takeFilterChanges: () => readonly SearchFilterChange[]
   readonly takeReportInput: () => TableWindowTyped
   readonly takeResourceListInput: () => TableWindowTyped
+  // Spec: IN-4, IF-9
+  // Why: asked on every input; it also notes the field's value the first time the focus is found in it.
+  readonly noteWindowTextEntryFocus: () => boolean
+  readonly takeBackWindowTextEntry: () => boolean
 }
 
 interface TableWindowInput {
   readonly takeWord: () => string | null
   readonly takeFilterChanges: () => readonly SearchFilterChange[]
+  readonly noteTextEntryFocus: () => boolean
+  readonly takeBackTextEntry: () => boolean
 }
 
 /** @purity pure */
@@ -886,7 +892,16 @@ function windowReadersOf(
   const takeReportInput = (): TableWindowTyped => ({ word: painters.report.takeWord(), changes: painters.report.takeFilterChanges() })
   /** @purity non-pure */
   const takeResourceListInput = (): TableWindowTyped => ({ word: painters.resourceList.takeWord(), changes: painters.resourceList.takeFilterChanges() })
-  return { readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput }
+  const tableWindows = [painters.search, painters.report, painters.resourceList]
+  // Trap: every window notes, not only the first focused one; a window the focus has left forgets its value.
+  /** @purity non-pure */
+  const noteWindowTextEntryFocus = (): boolean => tableWindows.map((one) => one.noteTextEntryFocus()).includes(true)
+  /** @purity non-pure */
+  const takeBackWindowTextEntry = (): boolean => tableWindows.some((one) => one.takeBackTextEntry())
+  return {
+    readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput,
+    noteWindowTextEntryFocus, takeBackWindowTextEntry,
+  }
 }
 
 // Why: stacking comes from each element's z-index (markZOrder), not the order of the tree.
