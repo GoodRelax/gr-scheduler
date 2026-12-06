@@ -132,7 +132,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-62': '34079abfe2bdd00d',
   'RS-65': 'a159e9808bbc345e',
   'RS-66': 'd9e8487ac0fcf751',
-  'RS-67': '5b61421942b7c0be',
+  'RS-67': '660f207a24d95e6b',
   'RS-68': 'f2d7f18901dcc0a0',
   'RS-69': '622c7c9858d60d6a',
   'RS-70': '164e7929c5bca997',

@@ -4367,8 +4367,8 @@
     "en": "This file is not an .html that GRS can open."
    },
    "nextStep": {
-    "ja": "GRS のヘッダーのエクスポートで作ったファイルか、ファイルの出どころを確かめてください",
-    "en": "Check that it was saved from the GRS header, or where the file came from."
+    "ja": "「別名で保存」で作ったファイルか、ファイルの出どころを確かめてください",
+    "en": "Check that it was made with Save As… in GRS, or where the file came from."
    }
   },
   {
@@ -4523,8 +4523,8 @@
     "en": "A reference points at something that does not exist, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "エクスポートしたときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4534,8 +4534,8 @@
     "en": "A pin record points at a task group that does not exist, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "エクスポートしたときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4567,8 +4567,8 @@
     "en": "A task sits on no task group (or on more than one), so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "エクスポートしたときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4578,8 +4578,8 @@
     "en": "A task's appearance record is missing or repeated, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "エクスポートしたときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4589,8 +4589,8 @@
     "en": "The file has no calendar, so it cannot be opened."
    },
    "nextStep": {
-    "ja": "エクスポートしたときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4655,8 +4655,8 @@
     "en": "The import records in the file disagree, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "エクスポートしたときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4688,8 +4688,8 @@
     "en": "The parents and children of the task groups form a loop, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "エクスポートしたときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4699,8 +4699,8 @@
     "en": "The file has no task group, so it cannot be opened."
    },
    "nextStep": {
-    "ja": "エクスポートしたときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {

@@ -202,7 +202,7 @@ test.describe(`FR-096 -- ${FR_096_HEADING}`, () => {
     }, EXPORT_CHOOSER)
     if (read === null) throw new Error('the Save As Dialog is not on the page')
     // Why: CR-770 (JDG-2251) renamed the English heading of the Save As Dialog to Save As.
-    const headings = ['ファイルに保存', 'Save As']
+    const headings = ['別名で保存', 'Save As']
     const heading = read.texts.find((one) => headings.includes(one.text))
     expect(heading, `${FR_096_HEADING}: the title is the heading word`).toBeDefined()
     const ids = read.icons.map((one) => one.id)
