@@ -56,7 +56,7 @@ const OD_5_COLOR = '`GRS` は、非稼働日を `_assets/tbl-settings.md` の �
 // Spec: OD-6
 const OD_6_ONE = '`GRS` は、続いた非稼働日を 1 つの矩形にまとめること。`GRS` は、見えている矩形をすべて 1 つの図形の要素にまとめて描くこと'
 // Spec: OD-7
-const OD_7_EXPORT = '画像を書き出すとき（`FR-025`）も、`GRS` は、画面と同じ日を同じ色で塗ること'
+const OD_7_EXPORT = '画像をエクスポートするとき（`FR-025`）も、`GRS` は、画面と同じ日を同じ色で塗ること'
 // Spec: S-450
 const S_450_NO_HUE = '⛔ テーマ色に追随させない'
 // Spec: AT-82

@@ -36,8 +36,8 @@ const SJ_1_WHERE = '`GRS` は、飛ぶ入口を、タスクの表では `SQ-1` �
 const SJ_1_OTHERS = ' `SJ-1` のほかのセルを押したとき、`GRS` は、飛ばないこと。'
 const SJ_2_OPEN =
   '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にすること。`GRS` は、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること'
-const SJ_2_ONE_STEP = '`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を未保存の編集（`FR-100`）とすること。`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を取り消しの 1 段とすること。'
-const SJ_2_NO_STEP = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、取り消しの段に積まないこと'
+const SJ_2_ONE_STEP = '`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を未保存の編集（`FR-100`）とすること。`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を「元に戻す」の 1 段とすること。'
+const SJ_2_NO_STEP = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、「元に戻す」の段に積まないこと'
 const SJ_4_CHOOSE = '`GRS` は、飛ぶ先のタスクかコメントボックスを選ぶこと（表 T-023c の `SL-1`）。'
 const SJ_4_PANEL_KEPT =
   '`GRS` は、表 T-346 の `RW-13` のほかでは、飛ぶことを理由に、プロパティパネル（`_assets/tbl-settings.md` の `S-99h`）を出したり閉じたりしないこと'

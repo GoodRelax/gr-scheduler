@@ -47,11 +47,11 @@
   {
    "specTableRowId": "IC-2",
    "label": {
-    "ja": "書き出して保存",
+    "ja": "別名で保存",
     "en": "Save As…"
    },
    "hint": {
-    "ja": "書き出す形式を選んで保存する",
+    "ja": "エクスポートフォーマットを選んで保存する",
     "en": "Choose a format and save"
    }
   },
@@ -212,11 +212,11 @@
   {
    "specTableRowId": "IC-5",
    "label": {
-    "ja": "取り消す",
+    "ja": "元に戻す",
     "en": "Undo"
    },
    "hint": {
-    "ja": "直前の編集を取り消す",
+    "ja": "直前の編集を元に戻す",
     "en": "Undo the last edit"
    }
   },
@@ -227,7 +227,7 @@
     "en": "Redo"
    },
    "hint": {
-    "ja": "取り消した編集をやり直す",
+    "ja": "元に戻した編集をやり直す",
     "en": "Redo the edit that was undone"
    }
   },
@@ -807,11 +807,11 @@
    "specTableRowId": "IC-54",
    "label": {
     "ja": "構えている図形",
-    "en": "Current Tool"
+    "en": "Armed Shape"
    },
    "hint": {
     "ja": "いま構えている図形。Esc で解除",
-    "en": "The selected tool; Esc clears it"
+    "en": "The armed shape; Esc clears it"
    }
   },
   {
@@ -1173,7 +1173,7 @@
     "en": "Save As .tsv"
    },
    "hint": {
-    "ja": "修正の記録の表を .tsv のファイルに書き出す。表計算ソフトでそのまま開ける",
+    "ja": "修正の記録の表を .tsv のファイルにエクスポートする。表計算ソフトでそのまま開ける",
     "en": "Write the Fix Log table to a .tsv file that a spreadsheet opens as it is"
    }
   },
@@ -1382,7 +1382,7 @@
     "en": "Apply"
    },
    "hint": {
-    "ja": "下書きを文書へ適用する。取り消せる",
+    "ja": "下書きを文書へ適用する。元に戻せる",
     "en": "Apply the draft to the document; it can be undone"
    }
   },
@@ -1466,7 +1466,7 @@
   {
    "specTableRowId": "IC-76",
    "label": {
-    "ja": "デバッグ用ログ取得の開始/停止",
+    "ja": "操作ログ",
     "en": "Interaction Log"
    },
    "hint": {
@@ -1477,11 +1477,11 @@
   {
    "specTableRowId": "IC-95",
    "label": {
-    "ja": "開いたファイルから取る",
+    "ja": "開いたファイルを使う",
     "en": "Use Opened File"
    },
    "hint": {
-    "ja": "重複しているタスクを、開いたファイルの値で取り込む",
+    "ja": "重複しているタスクを、開いたファイルの値でインポートする",
     "en": "Take the duplicated tasks from the file that was opened"
    }
   },
@@ -1492,18 +1492,18 @@
     "en": "Keep Both"
    },
    "hint": {
-    "ja": "重複しているタスクを、別のものとして両方とも残す。追加した側は取り込み元へ戻せなくなる",
+    "ja": "重複しているタスクを、別のものとして両方とも残す。追加した側はインポート元へ戻せなくなる",
     "en": "Keep the duplicated tasks as separate things, both of them; the added ones can no longer be written back to their master"
    }
   },
   {
    "specTableRowId": "IC-97",
    "label": {
-    "ja": "取り込みをやめる",
+    "ja": "インポートをやめる",
     "en": "Cancel Import"
    },
    "hint": {
-    "ja": "取り込みをやめ、取り込み前と同じ状態へ戻す",
+    "ja": "インポートをやめ、インポート前と同じ状態へ戻す",
     "en": "Stop the import and put the document back exactly as it was"
    }
   },
@@ -2125,7 +2125,7 @@
   {
    "specTableRowId": "K-133",
    "label": {
-    "ja": "マイルストーン名の書き出し ÷ 菱形の幅",
+    "ja": "マイルストーン名の書き始め ÷ 菱形の幅",
     "en": "milestoneNameStartOfWidth"
    }
   },
@@ -2279,14 +2279,14 @@
   {
    "specTableRowId": "K-56",
    "label": {
-    "ja": "グループ LOD の初項",
+    "ja": "グループ詳細度の初項",
     "en": "groupLevelOfDetailBase"
    }
   },
   {
    "specTableRowId": "K-57",
    "label": {
-    "ja": "グループ LOD の公比",
+    "ja": "グループ詳細度の公比",
     "en": "groupLevelOfDetailRatio"
    }
   },
@@ -2524,7 +2524,7 @@
   {
    "specTableRowId": "K-86",
    "label": {
-    "ja": "取り込みの連番",
+    "ja": "インポートの連番",
     "en": "importSequence"
    }
   },
@@ -2608,14 +2608,14 @@
   {
    "specTableRowId": "K-97",
    "label": {
-    "ja": "取り込むファイルの上限",
+    "ja": "インポートするファイルの上限",
     "en": "importMaxBytes"
    }
   },
   {
    "specTableRowId": "K-98",
    "label": {
-    "ja": "取り込む Task の件数の上限",
+    "ja": "インポートする Task の件数の上限",
     "en": "importMaxItems"
    }
   },
@@ -2720,7 +2720,7 @@
   {
    "specTableRowId": "K-119",
    "label": {
-    "ja": "書き出す絵の高さの上限",
+    "ja": "エクスポートする絵の高さの上限",
     "en": "exportCanvasHeightCap"
    }
   },
@@ -2786,14 +2786,14 @@
    "firstRow": "IC-103",
    "name": {
     "ja": "カーソル",
-    "en": "Cursors"
+    "en": "Cursor"
    }
   },
   {
    "firstRow": "IC-54",
    "name": {
-    "ja": "構え",
-    "en": "Current Tool"
+    "ja": "構えている図形",
+    "en": "Armed Shape"
    }
   }
  ],
@@ -2815,7 +2815,7 @@
   {
    "name": "Save As Dialog",
    "heading": {
-    "ja": "ファイルに保存",
+    "ja": "別名で保存",
     "en": "Save As"
    }
   },
@@ -2887,15 +2887,15 @@
   {
    "specTableRowId": "NT-6",
    "manner": {
-    "ja": "資源の上限に達したとき",
+    "ja": "上限に達したとき",
     "en": "When the limit is reached"
    }
   },
   {
    "specTableRowId": "NT-5",
    "manner": {
-    "ja": "受け付けたうえで注意を伝えるとき",
-    "en": "When a caution accompanies acceptance"
+    "ja": "注意付きで受け付けたとき",
+    "en": "When accepted with a caution"
    }
   },
   {
@@ -2915,8 +2915,8 @@
   {
    "specTableRowId": "NT-9",
    "manner": {
-    "ja": "通知の箱の幅",
-    "en": "How wide the box of a notification is"
+    "ja": "通知ボックスの幅",
+    "en": "Width of notification box"
    }
   }
  ],
@@ -2939,7 +2939,7 @@
     "en": "No file is open, so there is nothing to overwrite."
    },
    "nextStep": {
-    "ja": "保存先を選んで書き出してください",
+    "ja": "「別名で保存」で保存先を選んでください",
     "en": "Choose a destination and save it."
    }
   },
@@ -2950,7 +2950,7 @@
     "en": "Writing to a file is not available here."
    },
    "nextStep": {
-    "ja": "別の保存先を選んで書き出してください",
+    "ja": "「別名で保存」で別の保存先を選んでください",
     "en": "Choose another destination and save it."
    }
   },
@@ -2968,11 +2968,11 @@
   {
    "specTableRowId": "RS-5",
    "text": {
-    "ja": "この形式は書き出し専用なので、開いたファイルへは上書きできません",
+    "ja": "この形式はエクスポート専用なので、開いたファイルへは上書きできません",
     "en": "This format only goes out, so it cannot overwrite the opened file."
    },
    "nextStep": {
-    "ja": "保存先を選んで書き出してください",
+    "ja": "「別名で保存」で保存先を選んでください",
     "en": "Choose a destination and save it."
    }
   },
@@ -3076,6 +3076,17 @@
    }
   },
   {
+   "specTableRowId": "RS-96",
+   "text": {
+    "ja": "読み込んだファイルは MSPDI のスキーマに準拠していないので、開けません",
+    "en": "The file that was read does not conform to the MSPDI schema, so it cannot be opened."
+   },
+   "nextStep": {
+    "ja": "作った道具で MSPDI（XML）として保存し直してから開いてください。GRS が読むスキーマ: Microsoft Office Project 2007 XML Data Interchange Schema（mspdi_pj12.xsd）、the Microsoft Project 2013 XML Data Interchange Schema（mspdi_pj15.xsd）",
+    "en": "Save it again as MSPDI (XML) from the tool that made it, then open it. Schemas GRS reads: Microsoft Office Project 2007 XML Data Interchange Schema (mspdi_pj12.xsd) and the Microsoft Project 2013 XML Data Interchange Schema (mspdi_pj15.xsd)."
+   }
+  },
+  {
    "specTableRowId": "RS-16",
    "text": {
     "ja": "重ねたファイルの一部のタスクは、現在の文書に対応するものが無いので描いていません",
@@ -3126,7 +3137,7 @@
     "en": "Some tasks did not fit, so they are not drawn."
    },
    "nextStep": {
-    "ja": "タスクグループを折りたたむか、期間を絞ってから書き出してください",
+    "ja": "タスクグループを折りたたむか、期間を絞ってからエクスポートしてください",
     "en": "Collapse some task groups or narrow the period, then export again."
    }
   },
@@ -3155,11 +3166,11 @@
   {
    "specTableRowId": "RS-25",
    "text": {
-    "ja": "読み込んだファイルの中身が、この版のスキーマに合いません",
+    "ja": "開いたファイルの中身が、この版のスキーマに合いません",
     "en": "The contents of the file that was read do not match this version's schema."
    },
    "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
+    "ja": "保存したときのファイルをそのまま開いてください",
     "en": "Open the file as it was saved."
    }
   },
@@ -3199,19 +3210,19 @@
   {
    "specTableRowId": "RS-29",
    "text": {
-    "ja": "このタスクグループの配下は、もう折りたたまれています",
-    "en": "The descendants of this task group are already collapsed."
+    "ja": "このタスクグループの配下に、折りたためるタスクグループがありません",
+    "en": "No task group under this one is left to collapse."
    },
    "nextStep": {
-    "ja": "配下のタスクグループを戻してから、もう一度押してください",
-    "en": "Bring a task group under this one back first, then try again."
+    "ja": "配下を展開するか、配下のピン止めを外してから、もう一度押してください",
+    "en": "Expand something under this task group, or unpin a task group under it, then try again."
    }
   },
   {
    "specTableRowId": "RS-30",
    "text": {
-    "ja": "このタスクグループの直下に、画面へ戻せる子がありません",
-    "en": "No child of this task group is out of the picture to bring back."
+    "ja": "このタスクグループの直下に、折りたたまれている子がありません",
+    "en": "No child of this task group is collapsed, so there is nothing to expand."
    },
    "nextStep": {
     "ja": "配下を折りたたむか、直下のタスクグループを親に格納してから、もう一度押してください",
@@ -3291,7 +3302,7 @@
     "en": "There are too many task groups to draw at this size."
    },
    "nextStep": {
-    "ja": "タスクグループを折りたたむか、期間を絞ってから書き出してください",
+    "ja": "タスクグループを折りたたむか、期間を絞ってからエクスポートしてください",
     "en": "Collapse some task groups or narrow the period, then export again."
    }
   },
@@ -3364,11 +3375,11 @@
   {
    "specTableRowId": "RS-50",
    "text": {
-    "ja": "下記の無効なタスクを削除して取り込みました",
+    "ja": "下記の無効なタスクを削除してインポートしました",
     "en": "The invalid tasks listed below were removed, and the rest was imported."
    },
    "nextStep": {
-    "ja": "元のファイルの日付を直して読み直すか、取り消しで取り込む前へ戻せます",
+    "ja": "元のファイルの日付を直して読み直すか、「元に戻す」でインポートの前へ戻せます",
     "en": "Fix the dates in the original file and read it again, or undo to get back to before the import."
    }
   },
@@ -3390,7 +3401,7 @@
     "en": "The percent complete was counted again from the dates."
    },
    "nextStep": {
-    "ja": "暦を変えたときは、取り消しで暦ごと戻せます。ファイルを開いたときは、元の値が日付と食い違っていました",
+    "ja": "暦を変えたときは、「元に戻す」で暦ごと戻せます。ファイルを開いたときは、元の値が日付と食い違っていました",
     "en": "After a calendar change, Undo puts both back. After opening a file, its stored values disagreed with its dates."
    }
   },
@@ -3430,12 +3441,12 @@
   {
    "specTableRowId": "RS-54",
    "text": {
-    "ja": "構えている形状は、選んでいるものには当てられません",
-    "en": "The selected tool cannot be applied to what is selected."
+    "ja": "構えている図形は、選んでいるものには当てられません",
+    "en": "The armed shape cannot be applied to what is selected."
    },
    "nextStep": {
-    "ja": "構えはそのまま使えます。選択を解除して、空いている所に引いてください",
-    "en": "The tool is still selected; clear the selection and drag on empty space."
+    "ja": "構えている図形はそのまま使えます。選択を解除して、空いている所に引いてください",
+    "en": "The shape is still armed; clear the selection and drag on empty space."
    }
   },
   {
@@ -3643,8 +3654,8 @@
     "en": "This file is not an .html that GRS can open."
    },
    "nextStep": {
-    "ja": "GRS のヘッダーの書き出しで作ったファイルか、ファイルの出どころを確かめてください",
-    "en": "Check that it was saved from the GRS header, or where the file came from."
+    "ja": "「別名で保存」で作ったファイルか、ファイルの出どころを確かめてください",
+    "en": "Check that it was made with Save As… in GRS, or where the file came from."
    }
   },
   {
@@ -3683,18 +3694,18 @@
   {
    "specTableRowId": "RS-71",
    "text": {
-    "ja": "取り込んだファイルの値で、対応するタスクを上書きしました",
+    "ja": "インポートしたファイルの値で、対応するタスクを上書きしました",
     "en": "The matching tasks were overwritten with the values of the file you brought in."
    },
    "nextStep": {
-    "ja": "上書きしたくなかったときは、取り消しで合流する前へ戻せます",
+    "ja": "上書きしたくなかったときは、「元に戻す」で合流する前へ戻せます",
     "en": "If that was not wanted, undo to get back to before the merge."
    }
   },
   {
    "specTableRowId": "RS-72",
    "text": {
-    "ja": "取り込んだファイルに無かったタスクは、消さずに残しました",
+    "ja": "インポートしたファイルに無かったタスクは、消さずに残しました",
     "en": "Tasks the file did not carry were kept, not deleted."
    },
    "nextStep": {
@@ -3705,11 +3716,11 @@
   {
    "specTableRowId": "RS-73",
    "text": {
-    "ja": "前回の取り込みでは届いていた下記のタスクが、今回は届きませんでした",
+    "ja": "前回のインポートでは届いていた下記のタスクが、今回は届きませんでした",
     "en": "The tasks listed below came with the last import but not with this one."
    },
    "nextStep": {
-    "ja": "要らないものは、タスクグループレーンズで選んで削除してください。残せば、書き出したときに相手側にまた現れます",
+    "ja": "要らないものは、タスクグループレーンズで選んで削除してください。残せば、エクスポートしたときに相手側にまた現れます",
     "en": "Select and delete on the schedule any you no longer need; kept ones reappear on the other side when you export."
    }
   },
@@ -3742,7 +3753,7 @@
     "en": "Writing to the file failed partway for an unexpected reason; the file may not hold it."
    },
    "nextStep": {
-    "ja": "別の保存先を選んで、もう一度書き出してください",
+    "ja": "「別名で保存」で別の保存先を選び、もう一度保存してください",
     "en": "Choose another destination and save it again."
    }
   },
@@ -3784,8 +3795,8 @@
   {
    "specTableRowId": "QN-1",
    "text": {
-    "ja": "このタスクグループと、タスクグループに載っているタスクを削除しますか？",
-    "en": "Delete this task group and the tasks on it?"
+    "ja": "このタスクグループと、その配下のタスクグループと、載っているタスクを削除しますか？",
+    "en": "Delete this task group, the task groups below it and the tasks they carry?"
    }
   },
   {
@@ -3798,7 +3809,7 @@
   {
    "specTableRowId": "QN-3",
    "text": {
-    "ja": "選んでいる担当を削除しますか？ 下のタスクの割り当てが外れます",
+    "ja": "選択中の担当を削除しますか？ 以下のタスクの担当が外れます",
     "en": "Delete the selected resources? They will be unassigned from the tasks below."
    }
   },
@@ -3812,15 +3823,15 @@
   {
    "specTableRowId": "QN-5",
    "text": {
-    "ja": "いまの文書を閉じますか？ 保存していない編集と、元に戻す履歴は失われます",
+    "ja": "いまの文書を閉じますか？ 保存していない編集と、「元に戻す」の履歴は失われます",
     "en": "Close the current document? Unsaved edits and the undo history will be lost."
    }
   },
   {
    "specTableRowId": "QN-9",
    "text": {
-    "ja": "透かしを非表示にしますか？ 透かし解除パスワードが要ります。透かしはアクセス制御ではなく、画面に出した証跡です",
-    "en": "Hide the watermark? This needs the watermark unlock password. The watermark is a record that this was on screen, not access control."
+    "ja": "透かしを非表示にしますか？ 透かし解除パスワードが要ります。透かしは画面に表示した証跡です",
+    "en": "Hide the watermark? This needs the watermark unlock password. The watermark is evidence of what was shown on screen."
    }
   },
   {
@@ -3847,15 +3858,15 @@
   {
    "specTableRowId": "QN-14",
    "text": {
-    "ja": "タイムシフトを実行して、日程の日時を一斉にずらしますか？ 書き換える内容は下に示します。取り消し 1 回で戻せます",
+    "ja": "タイムシフトを実行して、日程の日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
     "en": "Run the Time Shift and move every schedule date-time at once? What will be rewritten is shown below. One Undo brings it back."
    }
   },
   {
    "specTableRowId": "QN-15",
    "text": {
-    "ja": "全体日程シフトを実行して、日程全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。取り消し 1 回で戻せます",
-    "en": "Shift the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back."
+    "ja": "全体日程シフトを実行して、日程全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
+    "en": "Run the Whole Schedule Shift and move the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back."
    }
   },
   {
@@ -3868,14 +3879,14 @@
   {
    "specTableRowId": "QN-17",
    "text": {
-    "ja": "AI がファイルを開くよう求めています。ファイルを選ぶ窓を開きますか？",
-    "en": "The AI asks you to open a file. Open the file window?"
+    "ja": "AI がファイルを開くよう求めています。ファイルを選ぶダイアログを開きますか？",
+    "en": "The AI asks you to open a file. Open the file dialog?"
    }
   },
   {
    "specTableRowId": "QN-8",
    "text": {
-    "ja": "この操作を続けますか？ 取り消しで戻せない変更が起きます",
+    "ja": "この操作を続けますか？ 元に戻せない変更が起きます",
     "en": "Continue? This can't be undone."
    }
   }
@@ -3899,8 +3910,8 @@
     "en": "A reference points at something that does not exist, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -3910,8 +3921,8 @@
     "en": "A pin record points at a task group that does not exist, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -3943,8 +3954,8 @@
     "en": "A task sits on no task group (or on more than one), so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -3954,8 +3965,8 @@
     "en": "A task's appearance record is missing or repeated, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -3965,8 +3976,8 @@
     "en": "The file has no calendar, so it cannot be opened."
    },
    "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4027,12 +4038,12 @@
   {
    "specTableRowId": "IV-15",
    "text": {
-    "ja": "ファイルの中の取り込みの記録が食い違っているので、このファイルは開けません",
+    "ja": "ファイルの中のインポートの記録が食い違っているので、このファイルは開けません",
     "en": "The import records in the file disagree, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4064,8 +4075,8 @@
     "en": "The parents and children of the task groups form a loop, so this file cannot be opened."
    },
    "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4075,8 +4086,8 @@
     "en": "The file has no task group, so it cannot be opened."
    },
    "nextStep": {
-    "ja": "書き出したときのファイルをそのまま開いてください",
-    "en": "Open the file exactly as it was exported."
+    "ja": "保存したときのファイルをそのまま開いてください",
+    "en": "Open the file as it was saved."
    }
   },
   {
@@ -4279,28 +4290,28 @@
   {
    "part": "separateNote",
    "text": {
-    "ja": "別のものとして取り込むと、このタスクは元の WBS の台帳とつながらなくなり、相手側へ戻せなくなります",
+    "ja": "別のものとしてインポートすると、このタスクは元の WBS の台帳とつながらなくなり、相手側へ戻せなくなります",
     "en": "Taken in as a separate task, it loses its link to the original WBS ledger and cannot be written back to the other side"
    }
   },
   {
    "part": "originMatchNote",
    "text": {
-    "ja": "前回「{name}」から取り込んだタスクです",
+    "ja": "前回「{name}」からインポートしたタスクです",
     "en": "Imported from \"{name}\" last time"
    }
   },
   {
    "part": "brokenSpotsText",
    "text": {
-    "ja": "読み込んだファイルに、この版のスキーマに合わない所があります",
+    "ja": "開いたファイルに、この版のスキーマに合わない所があります",
     "en": "Parts of the file that was read do not match this version's schema."
    }
   },
   {
    "part": "brokenSpotsNextStep",
    "text": {
-    "ja": "続けて開くと、下に並べた列とタスクを捨てて開きます。捨てたくないときは、取り込みをやめて、書き出したときのファイルを開いてください",
+    "ja": "続けて開くと、下に並べた列とタスクを捨てて開きます。捨てたくないときは、インポートをやめて、保存したときのファイルを開いてください",
     "en": "If you open anyway, the columns and tasks listed below are left out. To keep them, cancel the import and open the file as it was saved."
    }
   },
@@ -4507,7 +4518,7 @@
    "specTableRowId": "IC-54",
    "text": {
     "ja": "(構えている間だけ出る)",
-    "en": "(while a tool is selected)"
+    "en": "(while a shape is armed)"
    }
   }
  ],
@@ -6044,7 +6055,7 @@
   {
    "part": "otherHoursWeekdays",
    "text": {
-    "ja": "{weekdays}は別の時間帯を持つ —— 取り込んだまま保ち、ここでは直さない",
+    "ja": "{weekdays}は別の時間帯を持つ —— インポートしたまま保ち、ここでは直さない",
     "en": "{weekdays} hold other working hours; kept as imported, not edited here"
    }
   },
@@ -6626,6 +6637,13 @@
     "ja": "信用できない {count} 件",
     "en": "Unreliable {count}"
    }
+  },
+  {
+   "part": "notDiagnosed",
+   "text": {
+    "ja": "基準日が無いので診断しなかった",
+    "en": "Not diagnosed: there is no status date."
+   }
   }
  ],
  "delayReportMarkdown": [
@@ -7069,7 +7087,7 @@
   {
    "part": "fixedNotice",
    "text": {
-    "ja": "{n} 件を修正しました。取り消しで 1 回で戻せます",
+    "ja": "{n} 件を修正しました。元に戻す 1 回で直せます",
     "en": "Fixed {n}. Undo reverts them in one step."
    }
   },

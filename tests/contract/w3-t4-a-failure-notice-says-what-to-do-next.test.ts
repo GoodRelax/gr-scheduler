@@ -6,7 +6,7 @@ import { REQUIREMENTS, SPEC_WORDS, shellStage, surfaceOfEntrance } from './cr-61
 import { bare, specTable } from './spec-table'
 
 const NT_3A = '敗の通知 | `GRS` は、失敗の通知に、次に取れる手段を添えること'
-const NT_3A_NOT_BARE = '`GRS` は、失敗の通知に、次に取れる手段を添えること —— 再試行・別のファイルへの保存・書き出しなど'
+const NT_3A_NOT_BARE = '`GRS` は、失敗の通知に、次に取れる手段を添えること —— 再試行・別のファイルへの保存・エクスポートなど'
 
 const T_233 = specTable('T-233')
 const UNLOCK_SURFACE = 'Watermark Unlock'

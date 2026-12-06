@@ -16,7 +16,7 @@ afterEach(restoreAnimationFrames)
 
 const FR_096_CHOOSES_BY_THE_COLUMN = '表 T-024 のうち「`IC-2` に出す」の欄が「出す」の形式'
 const FR_096_ORDER = '`GRS` は、選択面が形式を並べる順を、表 T-024 の行の並び（行 ID の順ではない）とすること。'
-const SX_2_KEEPS_THE_TARGET = '`GRS` は、上書きする先を変えないこと —— 書き出した先は交換や絵のためのファイルであり、この文書のファイルではない'
+const SX_2_KEEPS_THE_TARGET = '`GRS` は、上書きする先を変えないこと —— エクスポートした先は交換や絵のためのファイルであり、この文書のファイルではない'
 
 const PLAIN_SHELL =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +

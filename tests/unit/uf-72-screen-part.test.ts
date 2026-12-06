@@ -1191,7 +1191,7 @@ describe('the specification still says what these cases copy', () => {
   it('IN-4 of 表 T-028 still consumes the open surface FIRST, before the arm', () => {
     const manner = specTable('T-028').rows.find((one) => one.id === 'IN-4')?.cells.join(' ') ?? ''
     expect(manner).toContain('開いている面')
-    expect(manner.indexOf('開いている面')).toBeLessThan(manner.indexOf('構え'))
+    expect(manner.indexOf('開いている面')).toBeLessThan(manner.indexOf('構えている図形'))
   })
 
   it('表 T-109 still puts every arming entry on the Command Palette', () => {

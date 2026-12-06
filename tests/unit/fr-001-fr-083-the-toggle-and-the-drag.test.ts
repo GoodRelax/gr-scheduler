@@ -160,7 +160,7 @@ describe('the manuscript these cases are driven by', () => {
   })
 })
 
-const ARM_COLUMN = '構え'
+const ARM_COLUMN = '構えている図形'
 const WHAT_COLUMN = '何の入口か'
 const SURFACE_COLUMN = '面'
 const VALUE_COLUMN = '値'

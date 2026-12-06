@@ -17,7 +17,7 @@ const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'),
 const HF_10_COUNT_PLACE =
   '`GRS` は、`HF-12` の折りたたみ込んだタスクグループの数を、頭の並びのいちばん左のボタン（すべて折りたたむ）のすぐ左に置き、数の右端をボタンの外形の左端に接すること。'
 // Spec: FR-096
-const FR_096_ONE_COLUMN = '`GRS` は、書き出しの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。'
+const FR_096_ONE_COLUMN = '`GRS` は、エクスポートの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。'
 const FR_096_SAME_SIZE = '`GRS` は、形式のボタンの幅と高さをすべて揃えること。'
 const FR_096_WIDTH_FROM_THE_ROW =
   '`GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。'

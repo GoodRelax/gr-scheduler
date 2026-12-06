@@ -10,7 +10,7 @@ export const HF_15_WHY_NOT_QUIET = '黙って止めると、配下を畳んで�
 export const HF_15_LIFT =
   '`GRS` は、移動のあと上限より深くなるタスクグループを、上限 − 1 の段の祖先の子として引き上げること。`GRS` は、引き上げたタスクグループを、上限の段の祖先の直後へ、木の順（親の次に子）のまま並べること。'
 export const HF_15_TASKS_STAY = '`GRS` は、引き上げたタスクグループに載っている `Task` を、引き上げたタスクグループに載せたままにすること（`HM-3`）。'
-export const HF_15_ONE_UNDO = '`GRS` は、移動と引き上げを、取り消しの 1 手とすること（`UN-4`）。'
+export const HF_15_ONE_UNDO = '`GRS` は、移動と引き上げを、「元に戻す」の 1 手とすること（`UN-4`）。'
 
 export const UC_002_2A_ASK = '配下が深さの上限を超える段で離したとき、`GRS` は、書き込む前に 表 T-234 の `QN-16` で問うこと。'
 export const UC_002_2A_ANSWERS = '`QN-16` の答えが `proceed` のとき、`GRS` は、深すぎる配下を上限の段へ引き上げて移動すること。`QN-16` の答えが `cancel` のとき、`GRS` は書き込まないこと。'

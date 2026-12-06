@@ -15,17 +15,17 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Spec: EX-15, T-033
 const EX_15_GRS_MADE =
-  'MSPDI を取り込まずに作った文書を書き出すとき、`GRS` は、根の要素の名前空間 URI に pj12 の `targetNamespace`（`http://schemas.microsoft.com/project/2007`）を書くこと。'
+  'MSPDI をインポートせずに作った文書をエクスポートするとき、`GRS` は、根の要素の名前空間 URI に pj12 の `targetNamespace`（`http://schemas.microsoft.com/project/2007`）を書くこと。'
 
 // Spec: EX-16, T-033
 const EX_16_SAME_PLACE =
-  '`GRS` は、取り込んだフェード日数の値（`Task` の子の `ExtendedAttribute` のうち、`EX-6` の見分け方でフェードの枠と分かったもの）を、取り込んだときの位置へ書き戻すこと'
+  '`GRS` は、インポートしたフェード日数の値（`Task` の子の `ExtendedAttribute` のうち、`EX-6` の見分け方でフェードの枠と分かったもの）を、インポートしたときの位置へ書き戻すこと'
 const EX_16_MARKER =
   '`GRS` は、フェード日数の位置を、値を解釈した要素の代わりに、値（`Value`）を持たない同じ名前の印としてその `Task` の `carryElements` に残すこと'
 
 // Spec: FR-021
 const NO_STOP_UNTIL_EDITED =
-  '取り込み元が `Stop` を持たなかった `Task` の実績を人が編集していない間、`GRS` は、書き出しに `Stop` を書かないこと。'
+  'インポート元が `Stop` を持たなかった `Task` の実績を人が編集していない間、`GRS` は、エクスポートに `Stop` を書かないこと。'
 
 const PJ12_NAMESPACE = 'http://schemas.microsoft.com/project/2007'
 const SAVED_AT = '2026-10-07T09:00:00'

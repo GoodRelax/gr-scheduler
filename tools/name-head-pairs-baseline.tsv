@@ -938,7 +938,7 @@ notice	noticeReason
 noticeDisplayStateMachine	noticeDisplayStateMachineHidden
 noticeDisplayStateMachine	noticeDisplayStateMachineShown
 notification	notificationArea
-notification	notificationWidth
+notification	notificationBoxWidth
 open	openChooser
 open	openFile
 open	openFileDialog

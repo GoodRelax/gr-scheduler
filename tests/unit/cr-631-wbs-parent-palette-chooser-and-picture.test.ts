@@ -68,7 +68,7 @@ const QN_12_TWO = '答えは辞書の `parentTaskChoice` の 2 つの語の択�
 const QN_12_FIRST = '1 つ目の択は、`AR-7` を構えていれば「親タスクと子タスクの関係を定義するため子タスクを選択」、構えていなければ「タスクを選択」と短くする。'
 const QN_12_NEAR = '面はポインターの近くに立ち、`Esc` か面の外を押せば選ばずに閉じる（`PTL-14`）'
 const WL_POINTER = '`AR-7` を構えている間、`GRS` は、ポインターの形を `Schedule Canvas` の全体で 表 T-269 の `PK-17` とすること。'
-const FR_135_SCREEN_ONLY = '`GRS` は、家族の矢印と、`?`・候補の枠と番号を画面にだけ描き、書き出す絵（表 T-076）には描かないこと。'
+const FR_135_SCREEN_ONLY = '`GRS` は、家族の矢印と、`?`・候補の枠と番号を画面にだけ描き、エクスポートする絵（表 T-076）には描かないこと。'
 const FR_135_SELECTED = '`GRS` は、選んだ矢印を、依存線と同じく、矢印の太さに 表 T-206 の `S-447` を足した太さで描くこと（表 T-023c の `SL-8`）。'
 
 describe('CR-631 -- the manuscript these cases are driven by', () => {

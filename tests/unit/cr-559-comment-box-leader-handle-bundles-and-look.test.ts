@@ -39,7 +39,7 @@ const BODY_NO_TASK_GROUP =
   '線先を引いて離した位置の下に描かれたタスクグループが無いとき、`GRS` は、本文の箱と線先のどちらも動かさず、表 T-233 の `RS-44` を運ぶこと。'
 const ANCHOR_MOVES_ALONE =
   '線先（線先から 表 T-206 の `S-292`）を掴んで引いたとき、`GRS` は、線先だけを動かし、本文の箱を画面の上で動かさないこと。'
-const ONE_UNDO = '`GRS` は、`IMPS-1541` の束を、1 度の取り消し（`FR-031`）で 2 つとも戻すこと。'
+const ONE_UNDO = '`GRS` は、`IMPS-1541` の束を、1 度の「元に戻す」（`FR-031`）で 2 つとも戻すこと。'
 const HANDLE_WHILE_SELECTED =
   'コメントボックスを選んでいる間（表 T-023c の `SL-8`）、`GRS` は、線先に四角の印を描き、線先を掴めることを示すこと。'
 const HANDLE_SHAPE =

@@ -148,10 +148,11 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: DFC-3740 added RS-92 (autoDismiss), a refused browser store: -> 83, autoDismiss 20.
   // Why: DFC-3844 added RS-95 (autoDismiss), a batch of children with one that would form a loop: -> 84, autoDismiss 21.
   // Why: CR-865 retired the show row for the unread columns of a newer document, which FR-360 now refuses: -> 83, show 37.
-  it('the manuscript holds 83 reasons: show 37 (5 riding), autoDismiss 21, hide 17, report 8', () => {
+  // Why: CR-870 added RS-96 (show, NT-1), an MSPDI that does not conform to the schema: -> 84, show 38.
+  it('the manuscript holds 84 reasons: show 38 (5 riding), autoDismiss 21, hide 17, report 8', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(83)
-    expect(count('show')).toBe(37)
+    expect(ROSTER.reasons).toHaveLength(84)
+    expect(count('show')).toBe(38)
     expect(count('autoDismiss')).toBe(21)
     expect(count('hide')).toBe(17)
     expect(count('report')).toBe(8)
@@ -180,7 +181,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
 
   it('RS-77 is the new EX-3 row: NT-5, autoDismiss, sourced from EX-3', () => {
     const row = reasonRow('RS-77')
-    expect(row.scene.ja).toContain('工数を持つ文書を `MSPDI` へ書き出し、工数を書き換えなかった')
+    expect(row.scene.ja).toContain('工数を持つ文書を `MSPDI` へエクスポートし、工数を書き換えなかった')
     expect(row.manner).toBe('NT-5')
     expect(row.source.ja).toBe('表 T-033 の `EX-3`')
     expect(row.display).toBe('autoDismiss')
@@ -195,7 +196,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   it('table T-033 EX-3 names RS-77, once after the export', () => {
     const ex3 = specTable('T-033').rows.find((one) => one.id === 'EX-3')
     expect(ex3, 'table T-033 has EX-3').toBeDefined()
-    expect((ex3?.cells ?? []).join(' ')).toContain('相手側での更新が要ることを、書き出しの後に 1 回通知すること（表 T-233 の `RS-77`）')
+    expect((ex3?.cells ?? []).join(' ')).toContain('相手側での更新が要ることを、エクスポートの後に 1 回通知すること（表 T-233 の `RS-77`）')
   })
 
   it('a refusal of the import check rides as the manuscript says: T-220, NT-1, show, IV-17 on RS-21', () => {
@@ -254,12 +255,13 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
 })
 
 describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`, () => {
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (78)', () => {
+  // Why: CR-870 added RS-96 with words of its own: 78 -> 79.
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (79)', () => {
     const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(78)
+    expect(entries).toHaveLength(79)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {

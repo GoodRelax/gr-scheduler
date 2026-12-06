@@ -37,7 +37,7 @@
    "isReadOnly": true,
    "shownFor": "both",
    "note": {
-    "ja": "**読み取り専用。** 文書の中で一意・不変の番号（`_assets/fig-erd-detail.md` の `AT-24`）。表示するだけであり、書き出しの順で変わる `Task/ID`（`DV-4`）ではない"
+    "ja": "**読み取り専用。** 文書の中で一意・不変の番号（`_assets/fig-erd-detail.md` の `AT-24`）。表示するだけであり、エクスポートの順で変わる `Task/ID`（`DV-4`）ではない"
    },
    "mspdi": {
     "ja": "`Task/UID`"

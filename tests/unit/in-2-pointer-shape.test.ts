@@ -72,7 +72,7 @@ const ACTUAL_END_ALLOWANCE = allowanceOf('S-257')
 
 // Why: SK-1 leaves no keyboard route to placing a figure, so arming is reached by a palette entry only.
 const ARMING_ENTRY: IconId = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-2'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-2'))
   if (found === undefined) throw new Error('table T-109 has no entry whose 構え is AR-2')
   return found.id
 })()
@@ -632,8 +632,8 @@ describe('FR-106: while pressed, the pointer keeps the shape it had when pressed
     expect(built.latest(), FR_106_KEEPS).toBe(atPress)
   })
 
-  // Spec: IMPS-1270
-  it('a press on the bar body keeps the grab shape while dragged over empty canvas (not only ends)', () => {
+  // Spec: IMPS-1270, IMPS-2023
+  it('a press on the bar body does not take the resting shape of the empty canvas it is dragged over', () => {
     const built = stage()
     const body = barBody(built.loop)
     const away = emptyCanvas(built.loop)
@@ -643,7 +643,101 @@ describe('FR-106: while pressed, the pointer keeps the shape it had when pressed
     // Step: press on the body, then drag to where the resting shape differs
     built.send(pointer('down', body))
     built.send(pointer('move', away))
-    expect(built.latest(), FR_106_KEEPS).toBe(atPress)
+    expect(built.latest(), 'IMPS-1258: the shape is not chosen again by what is under the pointer').not.toBe(restingAway)
+    expect(built.latest(), IMPS_2023_CLOSED_HAND).toBe(CLOSED_HAND)
+  })
+})
+
+// Spec: IMPS-2023
+const IMPS_2023_CLOSED_HAND =
+  '表 T-269 の `PK-8` の掴み代を押し、押した点から `_assets/tbl-settings.md` の 表 T-206 の `S-208` を超えて動かしたとき、`GRS` は、離すまで、ポインターの形を 表 T-269 の `PK-19` にすること。'
+
+// Spec: PK-8, PK-19
+// Why: both rows take the environment's own shape, and table T-269 spells it in back quotes in the shape cell.
+const environmentShapeOf = (row: string): string => {
+  const cell = rowOf('T-269', row).by['形'] ?? ''
+  const found = /`([a-z-]+)`/.exec(cell)
+  if (found === null) throw new Error(`table T-269 row ${row} spells no environment shape: ${cell}`)
+  return found[1] as string
+}
+const CLOSED_HAND = environmentShapeOf('PK-19')
+
+// Spec: S-208
+const PAST_S_208 = allowanceOf('S-208')
+
+// Spec: IMPS-2023, IMPS-1657, PK-8, PK-19, S-208, SCN-98
+describe('FR-106 IMPS-2023: a palm grab dragged past S-208 shows the closed hand until the release', () => {
+  it('the manuscript still holds the IMPS-2023 sentence quoted here', () => {
+    const requirements = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
+    expect(requirements).toContain(IMPS_2023_CLOSED_HAND)
+  })
+
+  it('the bar body rests in the palm (GA-9, PK-8), not in the closed hand', () => {
+    const built = stage()
+    const atRest = shapeAt(built, barBody(built.loop))
+    expect(atRest, 'premise: the body shows something').not.toBeNull()
+    expect(atRest).not.toBe(CLOSED_HAND)
+  })
+
+  it('keeps the palm while the press has moved S-208 and no further (a press alone only chooses)', () => {
+    const built = stage()
+    const body = barBody(built.loop)
+    const palm = shapeAt(built, body)
+    built.send(pointer('down', body))
+    expect(built.latest(), 'IMPS-1628 at the press').toBe(palm)
+    built.send(pointer('move', { x: body.x + PAST_S_208, y: body.y }))
+    expect(built.latest(), 'S-208 is not yet passed').toBe(palm)
+    built.send(pointer('move', { x: body.x, y: body.y + PAST_S_208 }))
+    expect(built.latest(), 'S-208 down is not yet passed either').toBe(palm)
+  })
+
+  it('shows the closed hand once dragged past S-208, the same hand a Ctrl pan shows (IN-2)', () => {
+    const built = stage()
+    const panning = shapeWhilePanning(built, emptyCanvas(built.loop), CTRL_DRAG)
+    const body = barBody(built.loop)
+    shapeAt(built, body)
+    built.send(pointer('down', body))
+    built.send(pointer('move', { x: body.x + PAST_S_208 + 1, y: body.y }))
+    expect(built.latest(), IMPS_2023_CLOSED_HAND).toBe(CLOSED_HAND)
+    expect(built.latest(), 'one closed hand for both drags').toBe(panning)
+  })
+
+  it('keeps the closed hand when dragged back to the press point and on over empty canvas', () => {
+    const built = stage()
+    const body = barBody(built.loop)
+    shapeAt(built, body)
+    built.send(pointer('down', body))
+    built.send(pointer('move', { x: body.x, y: body.y + PAST_S_208 + 1 }))
+    built.send(pointer('move', body))
+    expect(built.latest(), '「離すまで」: back inside S-208 the hand stays closed').toBe(CLOSED_HAND)
+    built.send(pointer('move', emptyCanvas(built.loop)))
+    expect(built.latest(), '「離すまで」: over empty canvas the hand stays closed').toBe(CLOSED_HAND)
+  })
+
+  it('gives the shape under the pointer back on release, and the next press starts in the palm again', () => {
+    const built = stage()
+    const body = barBody(built.loop)
+    const away = emptyCanvas(built.loop)
+    const restingAway = shapeAt(built, away)
+    const palm = shapeAt(built, body)
+    built.send(pointer('down', body))
+    built.send(pointer('move', away))
+    built.send(pointer('up', away))
+    expect(built.latest(), 'IN-1: released, the shape follows the place again').toBe(restingAway)
+    const later = barBody(built.loop)
+    shapeAt(built, later)
+    built.send(pointer('down', later))
+    expect(built.latest(), 'a new press is a palm again until it moves past S-208').toBe(palm)
+  })
+
+  it('leaves a press on an end alone: its box arrow is kept past S-208 (IMPS-1628)', () => {
+    const built = stage()
+    const end = planEnds(built.loop)[1] as Point
+    const arrow = shapeAt(built, end)
+    built.send(pointer('down', end))
+    built.send(pointer('move', { x: end.x + PAST_S_208 + 1, y: end.y }))
+    expect(built.latest(), FR_106_KEEPS).toBe(arrow)
+    expect(built.latest()).not.toBe(CLOSED_HAND)
   })
 })
 

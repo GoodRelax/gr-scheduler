@@ -6,11 +6,11 @@ import { specTable } from './spec-table'
 import { currentDocument, day, edited, writtenText } from '../unit/cr-429-mspdi-fixtures'
 import { holdsPj15OnlyElement, parseXml, schemaFaults, textAt } from '../unit/cr-429-mspdi-schema'
 
-const EX_1_GRS_MADE = 'MSPDI を取り込まずに作った文書を書き出すとき、`GRS` は、書き出すものを pj12 に妥当にすること。'
+const EX_1_GRS_MADE = 'MSPDI をインポートせずに作った文書をエクスポートするとき、`GRS` は、エクスポートするものを pj12 に妥当にすること。'
 
 const EX_1_ONLY_EXCEPTION = '⚠️ 例外は、どちらのスキーマにも無い要素を持ち回るときだけである（`EX-10`）'
 
-const DV_2_TWELVE = '取り込んだ値をそのまま返す。取り込まずに作った文書は `12`（`EX-1`）'
+const DV_2_TWELVE = 'インポートした値をそのまま返す。インポートせずに作った文書は `12`（`EX-1`）'
 
 function rowText(table: string, id: string): string {
   const row = specTable(table).rows.find((each) => each.id === id)

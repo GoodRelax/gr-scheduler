@@ -282,7 +282,7 @@ test('CR-653 -- IN-3, UZ-2, EZ-2 and GR-19 still say what these cases press, wor
   for (const icon of [PLACE_A_RECTANGLE, ARM_A_DEPENDENCY]) {
     const row = rowOf(T_109, icon)
     expect(bareAll(row.by['面'] ?? ''), `premise: ${icon} sits on the ${PALETTE_NAME}`).toContain(PALETTE_NAME)
-    expect(NO_ARM.has((row.by['構え'] ?? '').trim()), `premise: ${icon} arms something`).toBe(false)
+    expect(NO_ARM.has((row.by['構えている図形'] ?? '').trim()), `premise: ${icon} arms something`).toBe(false)
   }
 })
 

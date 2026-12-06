@@ -24,11 +24,11 @@ const FR_073_NO_LEDGER_ROW_BEFORE_USE = '⚠️ `S-541` が `null` の間も、�
 const CH_6_2_ID = '刊行するスキーマの `$id` は、`_assets/tbl-settings.md` の 表 T-206 の `S-540` の所とすること。'
 // Spec: IMPS-1384
 const CH_6_2_WRITTEN_FIRST =
-  '`GRS JSON` を書き出すとき、`GRS` は、ルートの先頭の鍵に `"$schema"` を書くこと。`GRS` は、`"$schema"` の値を `S-540` の所とすること。'
+  '`GRS JSON` をエクスポートするとき、`GRS` は、ルートの先頭の鍵に `"$schema"` を書くこと。`GRS` は、`"$schema"` の値を `S-540` の所とすること。'
 const CH_6_2_ROOT_ACCEPTS = '刊行するスキーマのルートは、`"$schema"` を必須の鍵として受けること。'
 const CH_6_2_NOT_REFUSED_BY_VALUE = '`GRS JSON` を読むとき、`GRS` は、`"$schema"` の値を理由に文書を拒まないこと。'
 const CH_6_2_LEDGER = '刊行するスキーマは、ルートの注釈の語 `x-grsChanges` に、変更の台帳を配列で持つこと。'
-const CH_6_2_NO_LEDGER_WRITTEN = '`GRS JSON` を書き出すとき、`GRS` は、変更の台帳を載せないこと。'
+const CH_6_2_NO_LEDGER_WRITTEN = '`GRS JSON` をエクスポートするとき、`GRS` は、変更の台帳を載せないこと。'
 const CH_6_2_SCHEMA_PLACE = '起こしたスキーマの置き場は、`_source/grs-document.schema.json` とすること。'
 
 const SPEC_DIR = join(process.cwd(), 'docs', 'spec')
