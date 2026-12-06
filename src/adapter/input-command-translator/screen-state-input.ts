@@ -352,7 +352,7 @@ function screenEventAfterMarkerPress(
   }
 }
 
-// Spec: SK-12, SK-15, SK-24, IN-5a, T-280, PI-18, IMPS-1874, SK-13, SK-14, IN-5, IMPS-812, IMPS-818
+// Spec: SK-12, SK-15, SK-24, IN-5a, T-280, PI-18, IMPS-1874, SK-13, SK-14, IMPS-812, IMPS-818
 /** @purity pure */
 function screenEventFromKey(input: KeyInput, context: InputContext): ScreenValuesEvent | null {
   if (isCombo(input.modifiers, true, true, false) && input.key === KEY.e) {

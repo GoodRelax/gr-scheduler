@@ -536,6 +536,7 @@ function hintShownOf(
 }
 
 // Spec: EZ-6, DC-3, S-439, T-023d
+// Why: shown in the Dual Cursor mode too (CR-870); the surface sets it below the DC-3 readout, never over it.
 /** @purity pure */
 function taskTooltipOf(
   session: ScreenSession,
@@ -546,7 +547,7 @@ function taskTooltipOf(
   const pointer = readings.pointer
   const holder = readings.hintHolderUnderPointer ?? null
   const isDue = readings.pointerRestedMs >= SETTINGS_CONSTANTS.taskHintDelayMs
-  if (pointer === null || holder === null || isDualCursorOn(session) || !isDue) return null
+  if (pointer === null || holder === null || !isDue) return null
   const shown = hintShownOf(holder, schedule, displayLanguageOf(session), times, readings.diagnosedMarkers)
   if (shown === null || shown.text === '') return null
   const rows = shown.rows === undefined ? {} : { rows: shown.rows }
