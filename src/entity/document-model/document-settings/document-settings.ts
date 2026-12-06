@@ -563,7 +563,7 @@ export const SETTINGS_CONSTANTS: {
   thinFontScale: 0.85,
   thinStrokeWidth: 2.8,
   truncateUnits: 48,
-  watermarkOpacity: 0.06,
+  watermarkOpacity: 0.05,
   workingTimesPerDayMax: 5,
   zoomMax: 240,
   zoomMin: 0.02,
