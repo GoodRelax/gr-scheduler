@@ -16,7 +16,14 @@ import {
   withCompletedCustomColors,
 } from '../../src/entity/document-model/schedule/schedule'
 import type { ChangeStep, DocumentCommand } from '../../src/use-case/apply-document-change/apply-document-change'
+import { applyDocumentChange, type ChangeAudience, type DocumentHolder, type HeldDocument } from '../../src/use-case/apply-document-change/apply-document-change'
 import { planDocumentChange, planDocumentReplacement } from '../../src/use-case/apply-document-change/document-change-plan'
+import {
+  advanceScreenSession,
+  emptyScreenSession,
+  type ScreenSession,
+  type SessionEvent,
+} from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { chooseStartupDocument } from '../../src/use-case/choose-startup-document/choose-startup-document'
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
@@ -340,5 +347,145 @@ describe('the drawn value of a whole custom color is the side of the theme now d
   it('a calculated side is drawn as the value it holds, not worked out again', () => {
     const made = { type: 'custom', light: { hexColor: '#c0504d' }, dark: { hexColor: '#010203', [MARK]: true } }
     expect(customSideOf(made as never, true)).toBe('#010203')
+  })
+})
+
+// Why: RD-3 and RD-4 take an ImportCall; the incoming and the held documents come from the template, so only the color differs.
+const IMPORT_BASE = {
+  format: 'grsJson',
+  isValidationPassed: true,
+  isAnotherOpenInProgress: false,
+  isUnsavedEditsDiscardConfirmed: true,
+  importSessionId: 'session-cr-848',
+}
+
+function defaultSettingsOf(): Loose {
+  return documentFromJsonOrThrow(TEMPLATE_TEXT).documentSettings as unknown as Loose
+}
+
+function importPlan(row: 'RD-3' | 'RD-4', incoming: Document) {
+  const held: HeldDocument = { document: documentWithFill({ type: 'theme' }), history: EMPTY_HISTORY }
+  const importing =
+    row === 'RD-3'
+      ? { ...IMPORT_BASE, incoming, choice: 'merge', merge: { mapping: { kind: 'allSame' }, profileConflict: null, settingsConflict: null }, defaultSettings: defaultSettingsOf() }
+      : { ...IMPORT_BASE, incoming, choice: 'replace', merge: null, defaultSettings: defaultSettingsOf() }
+  const call =
+    row === 'RD-3'
+      ? { row, importing, historyLimits: HISTORY_LIMITS, editedBy: 'the case', updatedAt: '2026-12-07T01:00:00Z' }
+      : { row, importing }
+  return planDocumentReplacement({
+    defaultTaskGroupName: 'Task group',
+    newTaskGroupId: 'fresh-task-group',
+    held,
+    expectedStamp: null,
+    moment: CALM,
+    call,
+  } as never)
+}
+
+describe('opening by merge or by replace completes a one-sided custom color', () => {
+  // Spec: CV-3, RD-3
+  it('a merge (RD-3) holds both sides of an incoming light-only task fill, the dark side marked', () => {
+    const plan = importPlan('RD-3', documentWithFill(LIGHT_ONLY))
+    if (!plan.ok) throw new Error(`premise: the merge is accepted, was ${JSON.stringify(plan.refusal)}`)
+    expect(fillOf(plan.next.document)).toEqual({ type: 'custom', light: { hexColor: '#c0504d' }, dark: CALCULATED_DARK })
+  })
+
+  // Spec: CV-3, RD-4
+  it('a replace (RD-4) holds both sides of a light-only task fill, the dark side marked', () => {
+    const plan = importPlan('RD-4', documentWithFill(LIGHT_ONLY))
+    if (!plan.ok) throw new Error(`premise: the replace is accepted, was ${JSON.stringify(plan.refusal)}`)
+    expect(fillOf(plan.next.document)).toEqual({ type: 'custom', light: { hexColor: '#c0504d' }, dark: CALCULATED_DARK })
+  })
+
+  // Spec: CV-3, RD-4
+  it('a replace (RD-4) leaves the history empty', () => {
+    const plan = importPlan('RD-4', documentWithFill(LIGHT_ONLY))
+    if (!plan.ok) throw new Error('premise: the replace is accepted')
+    expect(plan.next.history.done).toHaveLength(0)
+    expect(plan.next.history.undone).toHaveLength(0)
+  })
+})
+
+describe('a command through the document holder with a one-sided custom color', () => {
+  // Spec: CV-3
+  it('the document the holder keeps and the one handed to the audience hold both sides, the calculated one marked', () => {
+    const document = documentFromJsonOrThrow(TEMPLATE_TEXT)
+    let held: HeldDocument = { document, history: EMPTY_HISTORY }
+    const delivered: Document[] = []
+    const holder: DocumentHolder = { read: () => held, replace: (next) => void (held = next) }
+    const audience: ChangeAudience = { deliver: (doc) => void delivered.push(doc) }
+    const taskUid = document.scheduleData.tasks![0]!.uid
+    const outcome = applyDocumentChange(
+      {
+        defaultTaskGroupName: 'Task group',
+        newTaskGroupId: '00000000-0000-4000-8000-0000000000f3',
+        expectedStamp: document.documentStamp,
+        commands: [{ type: 'editTaskStyle', taskUid, set: { fill: { color: DARK_ONLY, opacityPercent: 100 } } }] as never,
+        moment: CALM,
+        historyLimits: HISTORY_LIMITS,
+        settingsLimits: LIMITS,
+        editedBy: 'agent',
+        updatedAt: '2026-12-07T01:00:00Z',
+      } as never,
+      holder,
+      audience,
+    )
+    if (!outcome.ok) throw new Error(`premise: the command is accepted, was ${JSON.stringify(outcome.refusal)}`)
+    const expected = { type: 'custom', light: CALCULATED_LIGHT, dark: { hexColor: '#e08080' } }
+    expect(fillOf(held.document)).toEqual(expected)
+    expect(fillOf(delivered[0]!)).toEqual(expected)
+  })
+})
+
+describe('opening does not make the document unsaved', () => {
+  const landed = {
+    type: 'documentOpenLanded',
+    droppedTaskNames: [],
+    missingTaskNames: [],
+    reportedCounts: [],
+    openedFileName: null,
+    openChoice: 'replace',
+  }
+
+  // Spec: CV-3
+  it('after a replace that completed a light-only file, the open lands and the unsaved state stays nothingUnsaved', () => {
+    const plan = importPlan('RD-4', documentWithFill(LIGHT_ONLY))
+    if (!plan.ok) throw new Error('premise: the replace is accepted')
+    expect(fillOf(plan.next.document).dark).toEqual(CALCULATED_DARK)
+    const flow = (emptyScreenSession as unknown as Loose)['fileFlow'] as Loose
+    const session = { ...(emptyScreenSession as unknown as Loose), fileFlow: { ...flow, currentUnsavedEditsState: { kind: 'nothingUnsaved' } } } as unknown as ScreenSession
+    const result = advanceScreenSession(session, landed as unknown as SessionEvent)
+    const after = (result.state as unknown as Loose)['fileFlow'] as Loose
+    expect(after['currentUnsavedEditsState']).toEqual({ kind: 'nothingUnsaved' })
+  })
+})
+
+describe('marks and values already in a file are kept on opening', () => {
+  // Spec: CV-3, CV-2
+  it('a light side with a value and the mark, and no dark side: the light value and mark stay, the dark side is calculated with the mark', () => {
+    const plan = replacement(documentWithFill({ type: 'custom', light: { hexColor: '#c0504d', [MARK]: true } }))
+    if (!plan.ok) throw new Error('premise: the replacement is accepted')
+    expect(fillOf(plan.next.document)).toEqual({
+      type: 'custom',
+      light: { hexColor: '#c0504d', [MARK]: true },
+      dark: CALCULATED_DARK,
+    })
+  })
+
+  // Spec: CV-3, CV-2
+  it('marks on both sides are held unchanged, and neither value is calculated again', () => {
+    const both = { type: 'custom', light: { hexColor: '#c0504d', [MARK]: true }, dark: { hexColor: '#123456', [MARK]: true } }
+    const plan = replacement(documentWithFill(both))
+    if (!plan.ok) throw new Error('premise: the replacement is accepted')
+    expect(fillOf(plan.next.document)).toEqual(both)
+  })
+
+  // Spec: CV-3
+  it('a side that has a value is not calculated again even if the value differs from the formula', () => {
+    const odd = { type: 'custom', light: { hexColor: '#c0504d' }, dark: { hexColor: '#010203', [MARK]: true } }
+    const plan = replacement(documentWithFill(odd))
+    if (!plan.ok) throw new Error('premise: the replacement is accepted')
+    expect(fillOf(plan.next.document)).toEqual(odd)
   })
 })

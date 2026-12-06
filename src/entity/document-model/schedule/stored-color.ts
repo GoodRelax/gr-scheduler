@@ -21,7 +21,7 @@ const PALETTE_NAMES: readonly unknown[] = COLUMN_SHAPES.Color['name']?.choices ?
 // Spec: CV-3, AT-235, AT-236, IMPS-122
 /** @purity pure */
 export function customSideOf(color: CustomColor, isDarkTheme: boolean): string {
-  const drawn = isDarkTheme ? (color.dark ?? color.light) : (color.light ?? color.dark)
+  const drawn = isDarkTheme ? color.dark : color.light
   return drawn?.hexColor.toLowerCase() ?? ''
 }
 
@@ -118,6 +118,7 @@ export function isStoredColor(value: unknown): value is Color {
   return (!('light' in color) || isColorSide(color['light'])) && (!('dark' in color) || isColorSide(color['dark']))
 }
 
+// Why: the schema's TaskGroupColor is Color less black (allOf "not"); the column table carries Color's names only.
 const NAMES_NO_TASK_GROUP_TAKES: readonly unknown[] = ['black']
 
 // Spec: ET-35, AT-242, CV-9
@@ -172,7 +173,6 @@ function completedNode(value: unknown, settled: unknown): unknown {
 }
 
 // Spec: CV-2, CV-3, AT-232, IMPS-143
-// Why: settled is a tree already held whole; its very nodes are skipped, so a write walks only what it changed.
 /** @purity pure */
 export function withCompletedCustomColors<T>(value: T, settled?: T): T {
   return completedNode(value, settled) as T
