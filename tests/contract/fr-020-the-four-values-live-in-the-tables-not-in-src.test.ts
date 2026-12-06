@@ -25,7 +25,7 @@ const FR_020_NOT_SAVED = '`GRS` は、透かしの設定を文書に保存しな
 // Spec: IMPS-872
 const FR_020_NOT_OUTSIDE_TASK_GROUP_AREA = '`GRS` は、`Task Group Lanes` の外へ透かしを重ねないこと。'
 const FR_020_HIDE_PROPAGATES_TO_EXPORT =
-  '画面で透かしを非表示にしたとき、`GRS` は、書き出す絵からも透かしを消すこと'
+  '画面で透かしを非表示にしたとき、`GRS` は、エクスポートする絵からも透かしを消すこと'
 const FR_020_FOUR_VALUES =
   '`GRS` は、斜めに繰り返し薄く重ねるときの 4 つの量（斜めの角度・文字の大きさ・繰り返しの間隔・インクの色）を、`_assets/tbl-settings.md` の 表 T-207 の `S-220`（角度）・`S-221`（文字の大きさの係数）・`S-222`（繰り返しの間隔の係数）と、表 T-236 の `S-223`（インクの色）から採ること'
 const FR_020_NOT_HARDCODED =
@@ -90,7 +90,7 @@ describe('table T-207 still holds the three values FR-020 names by row (S-220 / 
     expect(bare(row.by['上限'] ?? '')).toBe('1')
     // Why: checked directly, so a case that hard-coded S-81's value instead
     // of reading it would still be caught by this row's own remark.
-    expect(row.by['備考'] ?? '').toContain('書き出す絵の幅')
+    expect(row.by['備考'] ?? '').toContain('エクスポートする絵の幅')
     expect(row.by['備考'] ?? '').toContain('S-81')
   })
 
@@ -173,7 +173,7 @@ describe('the Task-group-area confinement is not stated only once', () => {
   it('table T-206 (S-144) still agrees that hiding the mark on screen hides it in the export too', () => {
     const s144 = rowOf(specTable('T-206'), 'S-144')
     expect(bare(s144.by['既定'] ?? '')).toBe('出す')
-    expect(s144.by['保存しない理由'] ?? '').toContain('書き出す絵からも消える')
+    expect(s144.by['保存しない理由'] ?? '').toContain('エクスポートする絵からも消える')
     expect(s144.by['保存しない理由'] ?? '').toContain('FR-020')
   })
 

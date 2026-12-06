@@ -20,7 +20,7 @@ const SETTINGS_BOOK = read('_assets', 'tbl-settings.md')
 
 const ONLY_CONTENT_IS_HELD =
   '第 1 段で絵が変わり、**かつ** 第 2 段で文書の内容であるものだけを文書が持つ（`documentSettings`）。'
-const WRITE_EVERY_KEY = '`GRS` は、見せ方の群の設定値を、文書が持つ値のとおりに書き出すこと'
+const WRITE_EVERY_KEY = '`GRS` は、見せ方の群の設定値を、文書が持つ値のとおりにエクスポートすること'
 const NO_CONSTANT_NO_VIEWER_VALUE =
   '`GRS` は、画面のどの操作も書き換えない値（道具の定数）と、見る人の画面の値（`_assets/tbl-settings.md` の 表 T-206）を、見せ方の群に入れないこと'
 const THIS_BUILDS_VERSION = '`GRS` は、載せる形式の版を、この造りの版とすること'

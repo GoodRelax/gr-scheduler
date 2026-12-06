@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 const ABOUT_URL = pathToFileURL(resolve('docs/about/index.html')).href
 const FEATURES_HEADING = '\u7279\u5FB4'
 const TOC_SUBTITLE = '\u3067\u304D\u308B\u3053\u3068\u3068\u30013 \u3064\u306E\u7279\u5FB4'
-const GROUP_6_ITEMS = ['SVG\u30FBPNG\u30FB\u5358\u4E00 HTML \u3092\u66F8\u304D\u51FA\u3059', 'Agent \u7528 API \u3092\u63D0\u4F9B\u3057\u3001MCP \u3067\u9023\u643A\u3059\u308B \u203B']
+const GROUP_6_ITEMS = ['SVG\u30FBPNG\u30FB\u5358\u4E00 HTML \u3092\u30A8\u30AF\u30B9\u30DD\u30FC\u30C8\u3059\u308B', 'Agent \u7528 API \u3092\u63D0\u4F9B\u3057\u3001MCP \u3067\u9023\u643A\u3059\u308B \u203B']
 const SIZES = [
   { width: 1920, height: 1080 },
   { width: 1536, height: 864 },

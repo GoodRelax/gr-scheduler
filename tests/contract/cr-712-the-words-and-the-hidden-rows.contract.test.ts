@@ -35,10 +35,10 @@ const DICTIONARY = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.
 }
 
 const MG_10_ALWAYS_ON_U_61 =
-  '`GRS` は、「別のものとして取り込む」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、別のものとして取り込むタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと'
+  '`GRS` は、「別のものとしてインポートする」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、別のものとしてインポートするタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと'
 const MG_10_NOT_A_NOTICE = '`GRS` は、戻せなくなることを通知では告げないこと —— 選ぶ人が選ぶ前に読むものであり、`OK` を押させるものではない'
 const T_233_REFUSAL_CARRIES_THE_ROW =
-  'もし取り込みの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
 const FR_029_CARRY_THE_REASON = '利用者が薄く描いた入口を押したときに限り、`GRS` は行えない理由を通知の仕組みへ運ぶこと'
 const FR_029_THE_COLUMN_DECIDES =
   '行えない理由を画面に出すかどうかは 表 T-233 の表示の仕方の欄が決める —— 薄さが行えないことを既に示しているので、多くの行は出さない'
@@ -70,26 +70,26 @@ const REASON_WORDS: readonly (readonly [string, string, string, string | null, s
 // Why: CR-770 (JDG-2251) rewrote the English to the UI writing convention (a final period, try again); the ja stay CR-712's.
 const IMPORT_REFUSAL_WORDS: readonly (readonly [string, string, string, string, string])[] = [
   ["IV-1", "同じ ID のものが 2 つ以上あるので、このファイルは開けません", "元のファイルの ID の重なりを直してから開いてください", "Two or more items share one ID, so this file cannot be opened.", "Fix the repeated IDs in the original file, then open it."],
-  ["IV-2", "存在しないものを指している参照があるので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "A reference points at something that does not exist, so this file cannot be opened.", "Open the file exactly as it was exported."],
-  ["IV-3", "ピン止めの記録が存在しないタスクグループを指しているので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "A pin record points at a task group that does not exist, so this file cannot be opened.", "Open the file exactly as it was exported."],
+  ["IV-2", "存在しないものを指している参照があるので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "A reference points at something that does not exist, so this file cannot be opened.", "Open the file as it was saved."],
+  ["IV-3", "ピン止めの記録が存在しないタスクグループを指しているので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "A pin record points at a task group that does not exist, so this file cannot be opened.", "Open the file as it was saved."],
   ["IV-4", "親タスクと子タスクの関係が循環しているので、このファイルは開けません", "元のファイルで親タスクと子タスクの関係の循環を解いてから開いてください", "The parents and children of the tasks form a loop, so this file cannot be opened.", "Break the loop in the original file, then open it."],
   ["IV-5", "タスクグループの入れ子が段の上限より深いので、このファイルは開けません", "元のファイルで入れ子を浅くしてから開いてください", "Task groups are nested deeper than the level limit, so this file cannot be opened.", "Make the nesting shallower in the original file, then open it."],
-  ["IV-6", "どのタスクグループにも載っていない（または 2 つ以上に載っている）タスクがあるので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "A task sits on no task group (or on more than one), so this file cannot be opened.", "Open the file exactly as it was exported."],
-  ["IV-7", "暦が 1 つも無いので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "The file has no calendar, so it cannot be opened.", "Open the file exactly as it was exported."],
+  ["IV-6", "どのタスクグループにも載っていない（または 2 つ以上に載っている）タスクがあるので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "A task sits on no task group (or on more than one), so this file cannot be opened.", "Open the file as it was saved."],
+  ["IV-7", "暦が 1 つも無いので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "The file has no calendar, so it cannot be opened.", "Open the file as it was saved."],
   // Why: retired by JDG-3315 (CR-851): the unnamed task group row left table T-220 and the dictionary, so it went.
   ["IV-9", "塗りと線の両方が透明なものがあるので、このファイルは開けません", "どちらかに色を付けてください", "Something has both its fill and its line transparent, so this file cannot be opened.", "Give one of them a color."],
   ["IV-10", "終了の日が、開始の日より前になっているタスクがあるので、このファイルは開けません", "元のファイルでそのタスクの日付を直してから開いてください", "A task finishes before it starts, so this file cannot be opened.", "Fix that task's dates in the original file, then open it."],
   ["IV-11", "フェードが付いているのに終了日の無いタスクがあるので、このファイルは開けません", "元のファイルで終了日を入れるかフェードを外してから開いてください", "A task has a fade but no finish date, so this file cannot be opened.", "In the original file, enter a finish date or remove the fade, then open it."],
   ["IV-12", "フェードの日数の和がタスクの期間より長いタスクがあるので、このファイルは開けません", "元のファイルでフェードを短くするか期間を延ばしてから開いてください", "A task's fade days add up to more than its span, so this file cannot be opened.", "In the original file, shorten the fades or lengthen the span, then open it."],
   ["IV-14", "日付として読めない値か、扱える範囲の外の日付です", "正しい日付を入れてください", "The value is not a date, or the date is outside the range that can be handled.", "Enter a valid date."],
-  ["IV-15", "ファイルの中の取り込みの記録が食い違っているので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "The import records in the file disagree, so this file cannot be opened.", "Open the file exactly as it was exported."],
+  ["IV-15", "ファイルの中のインポートの記録が食い違っているので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "The import records in the file disagree, so this file cannot be opened.", "Open the file as it was saved."],
   ["IV-16", "設定値の上限と下限が逆になっているので、このファイルは開けません", "元のファイルの設定値を直してから開いてください", "A setting's upper and lower limits are reversed, so this file cannot be opened.", "Fix the settings in the original file, then open it."],
-  ["IV-18", "タスクグループの親子が循環しているので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "The parents and children of the task groups form a loop, so this file cannot be opened.", "Open the file exactly as it was exported."],
+  ["IV-18", "タスクグループの親子が循環しているので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "The parents and children of the task groups form a loop, so this file cannot be opened.", "Open the file as it was saved."],
   ["IV-19", "始まりと終わり（または上と下）が逆のハイライトボックスがあるので、このファイルは開けません", "元のファイルでハイライトボックスの向きを直してから開いてください", "A highlight box has its start and end (or top and bottom) reversed, so this file cannot be opened.", "Put the highlight box's ends in order in the original file, then open it."],
-  ["IV-20", "タスクグループが 1 つも無いので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "The file has no task group, so it cannot be opened.", "Open the file exactly as it was exported."],
+  ["IV-20", "タスクグループが 1 つも無いので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "The file has no task group, so it cannot be opened.", "Open the file as it was saved."],
   ["IV-21", "実績の終了が実績の開始より前のタスクがあるので、このファイルは開けません", "元のファイルで実績の日付を直してから開いてください", "A task's actual finish is before its actual start, so this file cannot be opened.", "Fix the actual dates in the original file, then open it."],
   ["IV-22", "マイルストーンの形なのにマイルストーンでない（またはその逆の）タスクがあるので、このファイルは開けません", "元のファイルでそのタスクの形とマイルストーンの印を揃えてから開いてください", "A task drawn as a milestone is not a milestone (or the other way around), so this file cannot be opened.", "In the original file, make that task's shape and its milestone flag agree, then open it."],
-  ["IV-23", "タスクの見た目の記録が欠けているか重なっているので、このファイルは開けません", "書き出したときのファイルをそのまま開いてください", "A task's appearance record is missing or repeated, so this file cannot be opened.", "Open the file exactly as it was exported."],
+  ["IV-23", "タスクの見た目の記録が欠けているか重なっているので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "A task's appearance record is missing or repeated, so this file cannot be opened.", "Open the file as it was saved."],
 ]
 
 /** @purity pure */
@@ -125,7 +125,7 @@ describe('E-08 -- the words of the reasons the review rewrote', () => {
       'leftOutTasksHeading',
     ])
     expect(DICTIONARY.differenceReview?.[0]?.text).toEqual({
-      ja: '別のものとして取り込むと、このタスクは元の WBS の台帳とつながらなくなり、相手側へ戻せなくなります',
+      ja: '別のものとしてインポートすると、このタスクは元の WBS の台帳とつながらなくなり、相手側へ戻せなくなります',
       en: 'Taken in as a separate task, it loses its link to the original WBS ledger and cannot be written back to the other side',
     })
   })

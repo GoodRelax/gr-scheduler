@@ -120,7 +120,7 @@ function entriesOn(surface: string): readonly string[] {
 
 // Why: the one Japanese word matched here: the direction column is prose with no other join,
 // as the extension and first character belong to the rows OP-1 takes in.
-const OUT_DIRECTION = '書出'
+const OUT_DIRECTION = 'エクスポート'
 
 /** @purity pure */
 function outDirectionRows(): readonly string[] {
@@ -129,7 +129,7 @@ function outDirectionRows(): readonly string[] {
     .map((row) => row.id)
 }
 
-const IN_DIRECTION = '取り込み'
+const IN_DIRECTION = 'インポート'
 
 // Spec: OP-1
 /** @purity pure */

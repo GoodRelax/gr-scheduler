@@ -23,8 +23,8 @@ function currentDocument(): Document {
 
 // Spec: EX-15
 const EX_15_KEEP_THE_IMPORTED_URI =
-  '取り込んだ文書を書き出すとき、`GRS` は、根の要素（`Project`）の名前空間 URI を、取り込み元の根が名乗った URI のまま書くこと。'
-const EX_15_PJ12_WHEN_NOT_IMPORTED = 'MSPDI を取り込まずに作った文書を書き出すとき、`GRS` は、根の要素の名前空間 URI に pj12 の `targetNamespace`（`http://schemas.microsoft.com/project/2007`）を書くこと。'
+  'インポートした文書をエクスポートするとき、`GRS` は、根の要素（`Project`）の名前空間 URI を、インポート元の根が名乗った URI のまま書くこと。'
+const EX_15_PJ12_WHEN_NOT_IMPORTED = 'MSPDI をインポートせずに作った文書をエクスポートするとき、`GRS` は、根の要素の名前空間 URI に pj12 の `targetNamespace`（`http://schemas.microsoft.com/project/2007`）を書くこと。'
 const EX_15_THE_PARTNER_URI = '⚠️ 交換相手が自ら書く URI は `http://schemas.microsoft.com/project` であり、公式スキーマの `targetNamespace` と違う'
 
 /** @purity pure */

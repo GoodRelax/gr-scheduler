@@ -75,7 +75,7 @@ const SJ_10_NOT_DRAWN =
   'もし `SJ-8` で画面に出せなかった場合か、飛ぶ先の予定の形を描いていない場合（予定を持たないタスク、予定を表示していないとき —— `S-227` が偽）、`GRS` は、囲みも波紋も描かないこと。'
 const SJ_10_NOT_SAVED =
   '`GRS` は、飛んだ先の印の保存と取り消しを、`EL-16` の送った先の印と同じにすること（`_assets/tbl-state-machines.md` の 表 T-280 の `landingMarkDisplayStateMachine`）。'
-const SJ_10_EXPORT = '`GRS` は、書き出す絵（`FR-080`）に飛んだ先の印を描かないこと。'
+const SJ_10_EXPORT = '`GRS` は、エクスポートする絵（`FR-080`）に飛んだ先の印を描かないこと。'
 const SJ_10_NO_GAP = '`GRS` は、飛んだ先の印で、掴み代（`FR-105`）と縦の隙間（`FR-094`）を変えないこと。'
 const SJ_5_MIDDLE =
   '`GRS` は、飛ぶ先の予定の形（タスクは描いた予定の図形、コメントボックスは箱）の縦の中点が、ピン止めの帯（`FR-098`）の下に残る `Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）の上の縁から、残る `Task Group Lanes` の高さに `_assets/tbl-settings.md` の `S-554` を掛けた所に来るよう、`S-78` と `S-176` を置くこと。'

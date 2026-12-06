@@ -22,10 +22,10 @@ import {
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 // Spec: IMPS-878
-const FR_021_READS_BY_T_265 = '`GRS` は、取り込むときの読み方を表 T-265 に従わせること。'
+const FR_021_READS_BY_T_265 = '`GRS` は、インポートするときの読み方を表 T-265 に従わせること。'
 
 const EX_1_BOTH_VERSIONS =
-  '書き出すものが pj15 だけが持つ要素を含まないとき、`GRS` は、書き出すものを pj12 に妥当にすること。書き出すものが pj15 だけが持つ要素を含むとき、`GRS` は、書き出すものを pj15 に妥当にすること。'
+  'エクスポートするものが pj15 だけが持つ要素を含まないとき、`GRS` は、エクスポートするものを pj12 に妥当にすること。エクスポートするものが pj15 だけが持つ要素を含むとき、`GRS` は、エクスポートするものを pj15 に妥当にすること。'
 
 const NR_6_NAMES = '名前の違う子どうしの順は比べない。'
 

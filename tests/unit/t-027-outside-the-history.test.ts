@@ -492,7 +492,7 @@ describe('表 T-027 UN-13 -- a 見せ方 column the table does NOT exclude IS re
 describe('表 T-027 UN-9 / UN-10 / UN-11 -- outside the document, not merely outside the history', () => {
   it('表 T-108 holds no command for the selection, the display language or the 構え', () => {
     const duties = specTable('T-108').rows.map((row) => row.by['何を担うか'] ?? '')
-    for (const word of ['選択', '表示言語', '構え']) {
+    for (const word of ['選択', '表示言語', '構えている図形']) {
       expect(duties.filter((duty) => duty.includes(word)), word).toHaveLength(0)
     }
     const owners = specTable('T-108').rows.flatMap((row) => bareAll(row.by['正'] ?? ''))

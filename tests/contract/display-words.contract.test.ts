@@ -273,7 +273,7 @@ const T220_SHARING: Readonly<Record<string, string>> = (
 // Spec: FR-076
 const IMPORT_REFUSAL_MANNER = ((): string => {
   const requirements = readRepoFile(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8')
-  const found = /もし取り込みの検証が拒んだ場合、`GRS` は `(NT-\d+[a-z]?)` の通知に、拒んだ Chapter 6\.1 の 表 T-220 の行の行 ID を理由として運ぶこと/.exec(requirements)
+  const found = /もしインポートの検証が拒んだ場合、`GRS` は `(NT-\d+[a-z]?)` の通知に、拒んだ Chapter 6\.1 の 表 T-220 の行の行 ID を理由として運ぶこと/.exec(requirements)
   if (found === null) throw new Error('FR-076 no longer names the manner an import refusal is told in')
   return found[1] as string
 })()

@@ -42,7 +42,7 @@ const T_024_NOT_ON_IC_2 =
 const DESIGN_6_2_NO_COPY =
   'プロンプトの原稿に、`GRS JSON` のスキーマと土台の文書をコピーしないこと。生成器は、土台の文書をプロンプトの原稿の後ろへ連ねること。生成器は、`GRS JSON` のスキーマを、プロンプトと同じ生成物に入れること。'
 const IF_3_DOWNLOAD =
-  '⭐ 選ばせる面を開かずに閲覧環境のダウンロードへ渡す書き出し（`01-04-requirements.md` の 表 T-024 の `IO-10`、`FR-068`）も担う —— ハンドルを持たず、上書きする先にも最後に読み書きしたファイルにもならない。'
+  '⭐ 選ばせる面を開かずに閲覧環境のダウンロードへ渡すエクスポート（`01-04-requirements.md` の 表 T-024 の `IO-10`、`FR-068`）も担う —— ハンドルを持たず、上書きする先にも最後に読み書きしたファイルにもならない。'
 
 const SCHEMA_FILE_NAME = 'grs-document.schema.json'
 const COPY_PROMPT = 'IC-115'
@@ -105,7 +105,7 @@ describe('CR-827 -- table T-024 row IO-10 and channel CHN-2', () => {
   it('IO-10 is a JSON Schema written only, as .json and application/json, not offered on IC-2, with no first character', () => {
     const io10 = row('IO-10')
     expect(io10['形式']).toContain('JSON Schema 2020-12')
-    expect(bare(io10['方向'] ?? '')).toBe('書出のみ')
+    expect(bare(io10['方向'] ?? '')).toBe('エクスポートのみ')
     expect(bare(io10[EXTENSION] ?? '')).toBe('.json')
     expect(bare(io10[MEDIA_TYPE] ?? '')).toBe('application/json')
     expect(bare(io10['`IC-2` に出す'] ?? '')).toBe('出さない')

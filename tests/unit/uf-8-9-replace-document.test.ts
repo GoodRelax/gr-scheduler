@@ -656,7 +656,7 @@ describe('WS-2 -- 書ける時機かを見る、三つの moment', () => {
 
 // Spec: WS-5
 describe('表 T-230 の刻印の欄 -- 行ごとに', () => {
-  it('GIVEN the 刻印 column WHEN its six cells are read THEN two say 進める: the 取り込み row and the 初期化 row', () => {
+  it('GIVEN the 刻印 column WHEN its six cells are read THEN two say 進める: the インポート row and the 初期化 row', () => {
     const advancing = ROWS.filter((row) => cellOf(row, COL_STAMP).includes('進める'))
     expect(advancing).toEqual(['RD-3', 'RD-7'])
     for (const row of ROWS) {

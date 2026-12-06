@@ -214,7 +214,7 @@ describe('npm run gen:check -- the generators catch a planted drift (run on a sc
   }, 60_000)
 
   it('an extension changed on IO-8 drifts the exchange formats and the file store', () => {
-    const [formats, types] = planted(REQUIREMENTS_IN_COPY, '| 書出のみ | `.md` |', '| 書出のみ | `.txt` |', ['generate_exchange_formats', 'generate_entity_types'])
+    const [formats, types] = planted(REQUIREMENTS_IN_COPY, '| エクスポートのみ | `.md` |', '| エクスポートのみ | `.txt` |', ['generate_exchange_formats', 'generate_entity_types'])
     expect(formats?.status).not.toBe(0)
     expect(formats?.out).toContain('exchange-formats.json')
     expect(types?.status).not.toBe(0)

@@ -4,7 +4,7 @@
 **Version**: 0.1
 
 > ⛔ 本書は生成物である。手で直さない —— 直しても次の `npm run gen` で消える。
-> 唯一の正は `_source/erd.json` であり、本書はそれを `_source/erd_json_to_md.py` が書き出したものである。
+> 唯一の正は `_source/erd.json` であり、本書はそれを `_source/erd_json_to_md.py` が生成したものである。
 > **作り直す**: `npm run gen` ／ **ズレを検出する**: `npm run gen:check`（検査 16 が呼ぶ）。説明の散文は `05-07-design.md` が持つ。
 
 ## 1. 詳細 ERD
@@ -265,7 +265,7 @@ erDiagram
     Assignment }o--o| Task : "就くタスク（taskUid）"
     Assignment }o--o| Resource : "就く担当（resourceUid）"
     Task ||--|| TaskStyle : "タスクの見せ方（grs.style に入れ子）"
-    Task ||--o| ImportOrigin : "取り込み元の記録（grs.importOrigin に入れ子）"
+    Task ||--o| ImportOrigin : "インポート元の記録（grs.importOrigin に入れ子）"
     LeaderTarget }o--o| TaskGroup : "自由点の線先のタスクグループ（taskGroupId）"
     HighlightBox }o--o| TaskGroup : "囲む範囲の最初のタスクグループ（firstTaskGroupId）"
     HighlightBox }o--o| TaskGroup : "囲む範囲の最後のタスクグループ（lastTaskGroupId）"
@@ -291,48 +291,48 @@ erDiagram
 
 **表 T-056 — エンティティ**
 
-| 行 ID | 名前 | 何を表すか | 鍵 | `MSPDI` へ書き出すか | `carry` の器 | traces |
+| 行 ID | 名前 | 何を表すか | 鍵 | `MSPDI` へエクスポートするか | `carry` の器 | traces |
 | --- | --- | --- | --- | --- | --- | --- |
-| ET-20 | `ScheduleDocument` | GRS JSON の 1 ファイル。根の鍵の並びと必須を持つ | — （1 ファイルに 1 つ） | **書き出さない** | — | FR-024, FR-073 |
-| ET-21 | `ScheduleData` | スケジュールデータ。頭の値、MSPDI と同じ 5 つのリスト、通過のリスト、GRS だけの 4 つのリスト | — （文書に 1 つしか無い） | **書き出さない** | — | FR-021, FR-024 |
-| ET-1 | `Project` | プロジェクトの基本情報と、文書ぜんたいに掛かる暦の既定 | — （文書に 1 つしか無い。`uid` は主キーにしない） | 書き出す | あり | FR-024, FR-074 |
-| ET-6 | `Calendar` | 暦 1 つ。稼働日と非稼働日を決める | `uid` | 書き出す | あり | FR-054, FR-088 |
-| ET-7 | `WeekDay` | 曜日ごとの稼働の定め（弱エンティティ） | 親の暦 ＋ 配列の位置 | 書き出す | あり | FR-054, FR-088 |
-| ET-8 | `Exception` | 暦の例外日（弱エンティティ） | 親の暦 ＋ 配列の位置 | 書き出す | あり | FR-054, FR-088 |
-| ET-19 | `WorkingTime` | 1 つの曜日か例外日の稼働の時間帯 1 本（弱エンティティ） | 親の曜日か例外日 ＋ 配列の位置 | 書き出す | — | FR-054, FR-088 |
-| ET-2 | `Task` | タスク 1 つ。予定と実績を同じ行が持つ | `uid` | 書き出す | あり | FR-001, FR-004, FR-006, FR-010 |
-| ET-3 | `PredecessorLink` | 依存 1 本（MSPDI の PredecessorLink）。**後続タスクの下に入れ子で持つ** | — （後続タスクの下での位置が表す） | 書き出す | あり | FR-009 |
-| ET-12 | `ImportOrigin` | 取り込み元の記録。どの MSPDI ファイルのどのタスクから来たか。合流の照合に使う。タスクの `grs.importOrigin` に入れ子で持つ | — （タスクの下での位置が表す） | **書き出さない** | — | FR-022, FR-056 |
-| ET-9 | `Resource` | 担当 1 人（または 1 つの資源） | `uid` | 書き出す | あり | FR-008, FR-099 |
-| ET-10 | `Assignment` | どの担当がどのタスクに就くか | `uid` | 書き出す | あり | FR-008 |
-| ET-4 | `TaskGroup` | タスクグループ。1 本のタスクグループレーンと、タスクグループパネルの 1 行 | `id` | **書き出さない** | — | FR-004, FR-085 |
-| ET-18 | `BaselineTask` | 変更前の予定のタスク 1 つ。輪郭を重ねて描くためだけに持つ | `uid` | **書き出さない** | — | FR-015 |
-| ET-14 | `HighlightBox` | ハイライトボックス 1 つ。日付とタスクグループの範囲を囲む | `id` | **書き出さない** | — | FR-320, FR-322 |
-| ET-13 | `CommentBox` | コメントボックス 1 つ。引出し線の付いた文の箱。線先は `leaderTarget` が持つ | `id` | **書き出さない** | — | FR-019, FR-097 |
-| ET-22 | `LeaderTarget` | コメントボックスの線先。自由点・タスク・ハイライトボックスのどれかに立つ | — （コメントボックスの下での位置が表す） | **書き出さない** | — | FR-019, FR-323 |
-| ET-16 | `DocumentStamp` | 文書刻印。データと文書が変わった時、保存した時、最後に編集した者 | — （文書に 1 つしか無い） | **書き出さない** | — | FR-063 |
-| ET-23 | `Editor` | 最後に編集した者 | — （文書刻印の下での位置が表す） | **書き出さない** | — | FR-063 |
-| ET-17 | `ChangeLogEntry` | 変更履歴の 1 項目。**会話そのものは保存しない**（`UC-013` の拡張 4a） | — （配列の位置） | **書き出さない** | — | UC-013, FR-024 |
-| ET-24 | `Uid` | タスク・担当・割当・暦の識別子（MSPDI UID と同じ整数） | — | **書き出さない** | — | FR-021 |
-| ET-25 | `Uuid` | GRS だけが定めるオブジェクトの識別子（小文字の UUID） | — | **書き出さない** | — | FR-019, FR-024 |
-| ET-26 | `Day` | 時刻の無い日付 | — | **書き出さない** | — | FR-320 |
-| ET-27 | `Time` | 時刻（00:00:00 〜 23:59:59） | — | **書き出さない** | — | FR-054, FR-057 |
-| ET-28 | `DateTime` | 時差を持たない地方の日付と時刻（MSPDI と同じ形） | — | **書き出さない** | — | FR-021, FR-024 |
-| ET-29 | `UtcInstant` | UTC の時刻（秒まで） | — | **書き出さない** | — | FR-024, FR-063 |
-| ET-30 | `StandardUtcOffset` | 標準時の UTC との差（夏時間を足さない） | — | **書き出さない** | — | FR-156 |
-| ET-31 | `MspdiValue` | 1 つの MSPDI の値（文字列・配列・子要素名をキーにするオブジェクト） | — | **書き出さない** | — | FR-021 |
-| ET-32 | `Passthrough` | 1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `Task` の `grs.passthrough` は、要素の名でない鍵 `#StopCountedFrom`（`Stop` を持たない `Task` の止まりを数えた元の `ActualDuration` の字、`IMPS-423`）も持つ —— `#` は XML の名に入らないので、要素の名と重ならない | — | **書き出さない** | — | FR-021 |
-| ET-15 | `MspdiElement` | GRS が実体として持たない MSPDI の要素まるごと（通過のリストの要素） | — | **書き出さない** | — | FR-021 |
-| ET-33 | `ColorSide` | 色の片側（明るいテーマか暗いテーマ）の値 | — | **書き出さない** | — | FR-007 |
-| ET-34 | `Color` | 色。テーマ色・パレットの名・自分で決めた色の 3 通り | — | **書き出さない** | — | FR-007, FR-041 |
-| ET-35 | `TaskGroupColor` | タスクグループの色。`Color` から黒を除く | — | **書き出さない** | — | FR-042 |
-| ET-36 | `Paint` | 塗り。色と不透明度 | — | **書き出さない** | — | FR-007 |
-| ET-37 | `Stroke` | 枠線。色と不透明度と太さ | — | **書き出さない** | — | FR-007 |
-| ET-38 | `ShapeStyle` | 図形の塗りと枠線 | — | **書き出さない** | — | FR-007 |
-| ET-11 | `TaskStyle` | タスクの見せ方。形と塗りと枠線。タスクの `grs.style` に入れ子で持つ | — | **書き出さない** | — | FR-007, FR-083 |
-| ET-39 | `TaskGroupStyle` | タスクグループの見せ方（色） | — | **書き出さない** | — | FR-042 |
-| ET-40 | `HighlightBoxStyle` | ハイライトボックスの見せ方（角の丸み・塗り・枠線） | — | **書き出さない** | — | FR-322 |
-| ET-41 | `CommentBoxStyle` | コメントボックスの見せ方（塗り・枠線・字） | — | **書き出さない** | — | FR-324 |
+| ET-20 | `ScheduleDocument` | GRS JSON の 1 ファイル。根の鍵の並びと必須を持つ | — （1 ファイルに 1 つ） | **エクスポートしない** | — | FR-024, FR-073 |
+| ET-21 | `ScheduleData` | スケジュールデータ。頭の値、MSPDI と同じ 5 つのリスト、通過のリスト、GRS だけの 4 つのリスト | — （文書に 1 つしか無い） | **エクスポートしない** | — | FR-021, FR-024 |
+| ET-1 | `Project` | プロジェクトの基本情報と、文書ぜんたいに掛かる暦の既定 | — （文書に 1 つしか無い。`uid` は主キーにしない） | エクスポートする | あり | FR-024, FR-074 |
+| ET-6 | `Calendar` | 暦 1 つ。稼働日と非稼働日を決める | `uid` | エクスポートする | あり | FR-054, FR-088 |
+| ET-7 | `WeekDay` | 曜日ごとの稼働の定め（弱エンティティ） | 親の暦 ＋ 配列の位置 | エクスポートする | あり | FR-054, FR-088 |
+| ET-8 | `Exception` | 暦の例外日（弱エンティティ） | 親の暦 ＋ 配列の位置 | エクスポートする | あり | FR-054, FR-088 |
+| ET-19 | `WorkingTime` | 1 つの曜日か例外日の稼働の時間帯 1 本（弱エンティティ） | 親の曜日か例外日 ＋ 配列の位置 | エクスポートする | — | FR-054, FR-088 |
+| ET-2 | `Task` | タスク 1 つ。予定と実績を同じ行が持つ | `uid` | エクスポートする | あり | FR-001, FR-004, FR-006, FR-010 |
+| ET-3 | `PredecessorLink` | 依存 1 本（MSPDI の PredecessorLink）。**後続タスクの下に入れ子で持つ** | — （後続タスクの下での位置が表す） | エクスポートする | あり | FR-009 |
+| ET-12 | `ImportOrigin` | インポート元の記録。どの MSPDI ファイルのどのタスクから来たか。合流の照合に使う。タスクの `grs.importOrigin` に入れ子で持つ | — （タスクの下での位置が表す） | **エクスポートしない** | — | FR-022, FR-056 |
+| ET-9 | `Resource` | 担当 1 人（または 1 つの資源） | `uid` | エクスポートする | あり | FR-008, FR-099 |
+| ET-10 | `Assignment` | どの担当がどのタスクに就くか | `uid` | エクスポートする | あり | FR-008 |
+| ET-4 | `TaskGroup` | タスクグループ。1 本のタスクグループレーンと、タスクグループパネルの 1 行 | `id` | **エクスポートしない** | — | FR-004, FR-085 |
+| ET-18 | `BaselineTask` | 変更前の予定のタスク 1 つ。輪郭を重ねて描くためだけに持つ | `uid` | **エクスポートしない** | — | FR-015 |
+| ET-14 | `HighlightBox` | ハイライトボックス 1 つ。日付とタスクグループの範囲を囲む | `id` | **エクスポートしない** | — | FR-320, FR-322 |
+| ET-13 | `CommentBox` | コメントボックス 1 つ。引出し線の付いた文の箱。線先は `leaderTarget` が持つ | `id` | **エクスポートしない** | — | FR-019, FR-097 |
+| ET-22 | `LeaderTarget` | コメントボックスの線先。自由点・タスク・ハイライトボックスのどれかに立つ | — （コメントボックスの下での位置が表す） | **エクスポートしない** | — | FR-019, FR-323 |
+| ET-16 | `DocumentStamp` | 文書刻印。データと文書が変わった時、保存した時、最後に編集した者 | — （文書に 1 つしか無い） | **エクスポートしない** | — | FR-063 |
+| ET-23 | `Editor` | 最後に編集した者 | — （文書刻印の下での位置が表す） | **エクスポートしない** | — | FR-063 |
+| ET-17 | `ChangeLogEntry` | 変更履歴の 1 項目。**会話そのものは保存しない**（`UC-013` の拡張 4a） | — （配列の位置） | **エクスポートしない** | — | UC-013, FR-024 |
+| ET-24 | `Uid` | タスク・担当・割当・暦の識別子（MSPDI UID と同じ整数） | — | **エクスポートしない** | — | FR-021 |
+| ET-25 | `Uuid` | GRS だけが定めるオブジェクトの識別子（小文字の UUID） | — | **エクスポートしない** | — | FR-019, FR-024 |
+| ET-26 | `Day` | 時刻の無い日付 | — | **エクスポートしない** | — | FR-320 |
+| ET-27 | `Time` | 時刻（00:00:00 〜 23:59:59） | — | **エクスポートしない** | — | FR-054, FR-057 |
+| ET-28 | `DateTime` | 時差を持たない地方の日付と時刻（MSPDI と同じ形） | — | **エクスポートしない** | — | FR-021, FR-024 |
+| ET-29 | `UtcInstant` | UTC の時刻（秒まで） | — | **エクスポートしない** | — | FR-024, FR-063 |
+| ET-30 | `StandardUtcOffset` | 標準時の UTC との差（夏時間を足さない） | — | **エクスポートしない** | — | FR-156 |
+| ET-31 | `MspdiValue` | 1 つの MSPDI の値（文字列・配列・子要素名をキーにするオブジェクト） | — | **エクスポートしない** | — | FR-021 |
+| ET-32 | `Passthrough` | 1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `Task` の `grs.passthrough` は、要素の名でない鍵 `#StopCountedFrom`（`Stop` を持たない `Task` の止まりを数えた元の `ActualDuration` の字、`IMPS-423`）も持つ —— `#` は XML の名に入らないので、要素の名と重ならない | — | **エクスポートしない** | — | FR-021 |
+| ET-15 | `MspdiElement` | GRS が実体として持たない MSPDI の要素まるごと（通過のリストの要素） | — | **エクスポートしない** | — | FR-021 |
+| ET-33 | `ColorSide` | 色の片側（明るいテーマか暗いテーマ）の値 | — | **エクスポートしない** | — | FR-007 |
+| ET-34 | `Color` | 色。テーマ色・パレットの名・自分で決めた色の 3 通り | — | **エクスポートしない** | — | FR-007, FR-041 |
+| ET-35 | `TaskGroupColor` | タスクグループの色。`Color` から黒を除く | — | **エクスポートしない** | — | FR-042 |
+| ET-36 | `Paint` | 塗り。色と不透明度 | — | **エクスポートしない** | — | FR-007 |
+| ET-37 | `Stroke` | 枠線。色と不透明度と太さ | — | **エクスポートしない** | — | FR-007 |
+| ET-38 | `ShapeStyle` | 図形の塗りと枠線 | — | **エクスポートしない** | — | FR-007 |
+| ET-11 | `TaskStyle` | タスクの見せ方。形と塗りと枠線。タスクの `grs.style` に入れ子で持つ | — | **エクスポートしない** | — | FR-007, FR-083 |
+| ET-39 | `TaskGroupStyle` | タスクグループの見せ方（色） | — | **エクスポートしない** | — | FR-042 |
+| ET-40 | `HighlightBoxStyle` | ハイライトボックスの見せ方（角の丸み・塗り・枠線） | — | **エクスポートしない** | — | FR-322 |
+| ET-41 | `CommentBoxStyle` | コメントボックスの見せ方（塗り・枠線・字） | — | **エクスポートしない** | — | FR-324 |
 
 ## 3. 関係
 
@@ -357,7 +357,7 @@ erDiagram
 | RL-14 | `Assignment` | `Task` | 0..n ─ 0..1 | 就くタスク（`taskUid`） |
 | RL-15 | `Assignment` | `Resource` | 0..n ─ 0..1 | 就く担当（`resourceUid`） |
 | RL-16 | `Task` | `TaskStyle` | 1 ─ 1 | タスクの見せ方（`grs.style` に入れ子） |
-| RL-17 | `Task` | `ImportOrigin` | 1 ─ 0..1 | 取り込み元の記録（`grs.importOrigin` に入れ子） |
+| RL-17 | `Task` | `ImportOrigin` | 1 ─ 0..1 | インポート元の記録（`grs.importOrigin` に入れ子） |
 | RL-18 | `LeaderTarget` | `TaskGroup` | 0..n ─ 0..1 | 自由点の線先のタスクグループ（`taskGroupId`） |
 | RL-19 | `HighlightBox` | `TaskGroup` | 0..n ─ 0..1 | 囲む範囲の最初のタスクグループ（`firstTaskGroupId`） |
 | RL-20 | `HighlightBox` | `TaskGroup` | 0..n ─ 0..1 | 囲む範囲の最後のタスクグループ（`lastTaskGroupId`） |
@@ -394,11 +394,11 @@ erDiagram
 | AT-157 | `ScheduleData` | `scheduleDataTimeZone` | オブジェクト | 否 | — | GRS | — | データの日時の時差。GRS はこのゾーンを MSPDI へ書かない |
 | AT-176 | `ScheduleData` | `scheduleDataTimeZone.utcOffset` | UTC との差 | 否 | — | GRS | — | UTC との差（"+09:00" の形。標準時の行だけ） |
 | AT-143 | `ScheduleData` | `sourceFormat` | 列挙（3 値） | 可 | — | GRS | — | 元の形式 |
-| AT-139 | `ScheduleData` | `importedTopTaskOutlineLevel` | 整数（0 以上） | 可 | — | Consume | — | 取り込んだファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。書き出しはこの数から書く。**既定は `1`** |
-| AT-21 | `ScheduleData` | `mspdiImportCount` | 整数（0 以上） | 可 | — | GRS | — | 取り込みごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`。**既定は `0`** |
-| AT-177 | `ScheduleData` | `lastMspdiImport` | オブジェクト | 可 | — | GRS | — | 最後の MSPDI の取り込み（取り込むたびに上書き。一度も取り込んでいなければ無い）。人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる |
-| AT-178 | `ScheduleData` | `lastMspdiImport.importedAt` | UTC の時刻 | 否 | — | GRS | — | 取り込んだ時（UTC） |
-| AT-179 | `ScheduleData` | `lastMspdiImport.fileName` | 文字列（1〜255 字） | 否 | — | GRS | — | 取り込んだファイルの名（フォルダーを除く）。GRS はファイル名だけを書き、フォルダーを決して書かない。こうして、ファイルは個人のパスを持たない |
+| AT-139 | `ScheduleData` | `importedTopTaskOutlineLevel` | 整数（0 以上） | 可 | — | Consume | — | インポートしたファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。エクスポートはこの数から書く。**既定は `1`** |
+| AT-21 | `ScheduleData` | `mspdiImportCount` | 整数（0 以上） | 可 | — | GRS | — | インポートごとの通し番号。値は `tbl-settings.md` の `S-71`、進め方と照合は表 T-032 の `MG-13`。**既定は `0`** |
+| AT-177 | `ScheduleData` | `lastMspdiImport` | オブジェクト | 可 | — | GRS | — | 最後の MSPDI のインポート（インポートするたびに上書き。一度もインポートしていなければ無い）。人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる |
+| AT-178 | `ScheduleData` | `lastMspdiImport.importedAt` | UTC の時刻 | 否 | — | GRS | — | インポートした時（UTC） |
+| AT-179 | `ScheduleData` | `lastMspdiImport.fileName` | 文字列（1〜255 字） | 否 | — | GRS | — | インポートしたファイルの名（フォルダーを除く）。GRS はファイル名だけを書き、フォルダーを決して書かない。こうして、ファイルは個人のパスを持たない |
 | AT-20 | `ScheduleData` | `highestIssuedUid` | 整数（0〜2147483647） | 可 | — | GRS | — | 発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う** |
 | AT-180 | `ScheduleData` | `project` | `Project` | 可 | — | GRS | — | プロジェクト（1 件）。scheduleData.project は、プロジェクト全体の値だけを持つ。MSPDI のリスト（calendars, tasks, resources, assignments）は、MSPDI のように project の中に入らず、scheduleData の中で project と並ぶ |
 | AT-181 | `ScheduleData` | `calendars` | `Calendar[]` | 可 | — | GRS | — | 暦。GRS は、project.calendarUid が指す暦のほかの暦を、MSPDI へ書き戻すためだけに持つ |
@@ -489,7 +489,7 @@ erDiagram
 | AT-41 | `Task` | `grs.finishSlopeCalendarDays` | 整数（0 以上） | 可 | — | Consume | `Task/ExtendedAttribute` | 終了のスロープ（終了の端を斜めに落とす暦日。確定していない日付）。終了のスロープ（暦日）。GRS は予定バーの終了の端を内側へ（終了から開始の向きへ）斜めにして、確定していない終了を示す。GRS はスケジュールを変えない |
 | AT-209 | `Task` | `grs.style` | `TaskStyle` | 否 | — | GRS | — | 見た目（型 TaskStyle） |
 | AT-61 | `Task` | `grs.taskGroupId` | 文字列（UUID） | 否 | FK | GRS | — | 載せるタスクグループ |
-| AT-210 | `Task` | `grs.importOrigin` | `ImportOrigin` | 可 | — | GRS | — | 取り込み元の控え（型 ImportOrigin。取り込んだタスクだけ）。GRS で作ったタスクは importOrigin を持たない |
+| AT-210 | `Task` | `grs.importOrigin` | `ImportOrigin` | 可 | — | GRS | — | インポート元の控え（型 ImportOrigin。インポートしたタスクだけ）。GRS で作ったタスクは importOrigin を持たない |
 | AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | 持ち越した MSPDI の値。このタスクの MSPDI の値のうち、GRS が使わないもの。GRS はそれらを MSPDI へ書き戻すために持つ |
 | AT-42 | `Task` | `predecessorLinks` | `PredecessorLink[]` | 可 | — | Consume | `Task/PredecessorLink` | 先行への結び付き |
 | AT-45 | `PredecessorLink` | `predecessorUid` | 整数（`Uid`） | 否 | FK | Consume | `PredecessorLink/PredecessorUID` | 先行タスク。**後続は入れ子の位置が表す** |
@@ -499,9 +499,9 @@ erDiagram
 | AT-211 | `PredecessorLink` | `grs` | オブジェクト | 可 | — | GRS | — | GRS の値 |
 | AT-49 | `PredecessorLink` | `grs.passthrough` | `Passthrough` | 否 | — | Carry | — | 持ち越した MSPDI の値 |
 | AT-106 | `ImportOrigin` | `sourceProjectUid` | 文字列（16 字以下） | 可 | — | GRS | — | 元のファイルの Project の UID |
-| AT-107 | `ImportOrigin` | `sourceTaskUid` | 整数（0〜2147483647） | 否 | — | GRS | — | 元のファイルでの、このタスクの UID。GRS が取り込んだタスクに新しい uid を付けることがあるので、この値は uid と違うことがある |
-| AT-109 | `ImportOrigin` | `importSessionId` | 文字列（UUID） | 否 | — | GRS | — | 取り込みの id（取り込みのたびに GRS が作る）。MSPDI ファイルに Project UID が無かったとき、この id が sourceProjectUid の代わりをする |
-| AT-108 | `ImportOrigin` | `mspdiImportCountWhenLastIncluded` | 整数（1 以上） | 否 | — | GRS | — | このタスクを最後に含んでいた取り込みが何回目か。このタスクを含むファイルを取り込んだ最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新の取り込みはこのタスクを含まなかった |
+| AT-107 | `ImportOrigin` | `sourceTaskUid` | 整数（0〜2147483647） | 否 | — | GRS | — | 元のファイルでの、このタスクの UID。GRS がインポートしたタスクに新しい uid を付けることがあるので、この値は uid と違うことがある |
+| AT-109 | `ImportOrigin` | `importSessionId` | 文字列（UUID） | 否 | — | GRS | — | インポートの id（インポートのたびに GRS が作る）。MSPDI ファイルに Project UID が無かったとき、この id が sourceProjectUid の代わりをする |
+| AT-108 | `ImportOrigin` | `mspdiImportCountWhenLastIncluded` | 整数（1 以上） | 否 | — | GRS | — | このタスクを最後に含んでいたインポートが何回目か。このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった |
 | AT-85 | `Resource` | `uid` | 整数（`Uid`） | 否 | PK | Own | `Resource/UID` | 担当の識別子 |
 | AT-86 | `Resource` | `name` | 文字列（512 字以下） | 可 | — | Own | `Resource/Name` | 担当名 |
 | AT-87 | `Resource` | `type` | 整数（列挙 2 値） | 可 | — | Own | `Resource/Type` | 資材か作業か（判別子ではない）。番号に関わらず、どの担当も同じキーを持つ |
@@ -523,7 +523,7 @@ erDiagram
 | AT-54 | `TaskGroup` | `representativeTaskUid` | 整数（`Uid`） | 可 | FK | GRS | — | この帯を代表する WBS のタスク。このタスクグループが代表する WBS のタスクの uid |
 | AT-214 | `TaskGroup` | `hyperlinkAddress` | 文字列（1〜512 字） | 可 | — | GRS | — | リンク先の URL |
 | AT-215 | `TaskGroup` | `hyperlink` | 文字列（1〜512 字） | 可 | — | GRS | — | リンクのタイトル。タスクグループのリンクのタイトルで、アドレスではない |
-| AT-153 | `TaskGroup` | `showMode` | 列挙（4 値） | 可 | — | GRS | — | この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。"shown": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。"hidden": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"automatic": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。"hiddenUntilZoomIn": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりに書き出す —— 鍵の無い帯は書き出しても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く。**既定は `'automatic'`** |
+| AT-153 | `TaskGroup` | `showMode` | 列挙（4 値） | 可 | — | GRS | — | この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。"shown": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。"hidden": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"automatic": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。"hiddenUntilZoomIn": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりにエクスポートする —— 鍵の無い帯はエクスポートしても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く。**既定は `'automatic'`** |
 | AT-144 | `TaskGroup` | `allowedEditorGroupName` | 文字列（1〜512 字） | 可 | — | GRS | — | 編集してよい組の名。このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである |
 | AT-134 | `BaselineTask` | `uid` | 整数（`Uid`） | 否 | PK | GRS | — | 重ねる相手での識別子。**現在の文書のタスクとはこの一致で対応づける**（`FR-015`） |
 | AT-135 | `BaselineTask` | `name` | 文字列（1〜512 字） | 可 | — | GRS | — | タスク名 |
@@ -594,25 +594,25 @@ erDiagram
 | AT-152 | `CommentBoxStyle` | `font.color` | `Color` | 否 | — | GRS | — | 文字の色 |
 | AT-168 | `CommentBoxStyle` | `font.sizePx` | 整数（8〜24） | 否 | — | GRS | — | 文字の大きさ。横と縦のズームは、この大きさを変えない |
 
-## 5. 列にせず、書き出すときに作るもの
+## 5. 列にせず、エクスポートするときに作るもの
 
 **Type**: SECTION
 
-**表 T-059 — 書き出すときに作る値**
+**表 T-059 — エクスポートするときに作る値**
 
 | 行 ID | エンティティ | 交換相手での名前 | 交換相手の要素 | 何から作るか |
 | --- | --- | --- | --- | --- |
 | DV-1 | `Project` | `finishDate` | `Project/FinishDate` | 最も遅い `Task.finish` の字面をそのまま書く —— 終了の側の時刻（`01-04-requirements.md` の 表 T-350）を継ぐ |
-| DV-12 | `Project` | `lastSaved` | `Project/LastSaved` | 書き出すその瞬間の、その場所の時刻（帯を持たず秒まで）。文書には持たない —— ファイルへ書けた時刻は `AT-140` だけが持つ（`FR-101`）。往復の突き合わせでは比べない（`05-07-design.md` の 表 T-228 の `NR-7`） |
-| DV-2 | `Project` | `saveVersion` | `Project/SaveVersion` | 取り込んだ値をそのまま返す。取り込まずに作った文書は `12`（`EX-1`） |
+| DV-12 | `Project` | `lastSaved` | `Project/LastSaved` | エクスポートするその瞬間の、その場所の時刻（帯を持たず秒まで）。文書には持たない —— ファイルへ書けた時刻は `AT-140` だけが持つ（`FR-101`）。往復の突き合わせでは比べない（`05-07-design.md` の 表 T-228 の `NR-7`） |
+| DV-2 | `Project` | `saveVersion` | `Project/SaveVersion` | インポートした値をそのまま返す。インポートせずに作った文書は `12`（`EX-1`） |
 | DV-3 | `Project` | `currencyCode` | `Project/CurrencyCode` | `carry` に控えた原値 |
-| DV-4 | `Task` | `id` | `Task/ID` | 書き出す順に振り直す。**`uid` とは別物で、可変である** |
+| DV-4 | `Task` | `id` | `Task/ID` | エクスポートする順に振り直す。**`uid` とは別物で、可変である** |
 | DV-5 | `Task` | `outlineLevel` | `Task/OutlineLevel` | `parentTaskUid` の木の深さ。**浅く丸めない**（`FR-004`） |
 | DV-6 | `Task` | `outlineNumber` | `Task/OutlineNumber` | 木の道すじ。**照合の鍵にしない** |
 | DV-7 | `Task` | `summary` | `Task/Summary` | 子を持つかどうか |
 | DV-8 | `Task` | `duration` | `Task/Duration` | `start` から `finish` までの、文書の暦の稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。⭐ 交換相手の `Duration` の定義（稼働する時間の合計）と同じであり、公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く（Microsoft Learn の Project XML の `Task` の要素の例）。**人が編集していないタスクは受け取った値をそのまま返す** |
-| DV-11 | `Task` | `actualDuration` | `Task/ActualDuration` | `FR-011` が日時から数えた実績の長さ（分）。**人がそのタスクの実績を編集していないあいだは、取り込んだ原値をそのまま返す**（表 T-019 の注記） |
-| DV-10 | `Resource` | `id` | `Resource/ID` | 書き出す順に振り直す。**`uid` とは別物** |
+| DV-11 | `Task` | `actualDuration` | `Task/ActualDuration` | `FR-011` が日時から数えた実績の長さ（分）。**人がそのタスクの実績を編集していないあいだは、インポートした原値をそのまま返す**（表 T-019 の注記） |
+| DV-10 | `Resource` | `id` | `Resource/ID` | エクスポートする順に振り直す。**`uid` とは別物** |
 | DV-13 | `Exception` | `occurrences` | `…/Exception/Occurrences` | `carry` に控えた原値。無く、行が `01-04-requirements.md` の 表 T-033 の `EX-13` に当たるときは `1` |
 | DV-14 | `Exception` | `enteredByOccurrences` | `…/Exception/EnteredByOccurrences` | `carry` に控えた原値。無く、行が `EX-13` に当たるときは `0`（範囲を終わりの日で決める） |
 | DV-15 | `Assignment` | `units` | `Assignment/Units` | `carry` に控えた原値。無いときは `1`（`01-04-requirements.md` の 表 T-033 の `EX-14`）。`GRS` は解釈しない |

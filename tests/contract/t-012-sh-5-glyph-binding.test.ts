@@ -11,7 +11,7 @@ const T_012 = specTable('T-012')
 const T_109 = specTable('T-109')
 
 const MARK_COLUMN = '表記'
-const T_109_ARM_COLUMN = '構え'
+const T_109_ARM_COLUMN = '構えている図形'
 const T_109_ENTRANCE_COLUMN = '何の入口か'
 const T_109_SURFACE_COLUMN = '面'
 
