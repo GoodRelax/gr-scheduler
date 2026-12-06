@@ -46,7 +46,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `compareDelayFixRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#compareDelayFixRows` | PI-1 | 修正案の行の既定の並びの比べ方（表 T-374） |
 | `CustomColor` | entry | type | `src/entity/document-model/schedule/stored-color.ts#CustomColor` | -- | type CustomColor = Extract<Color, { readonly type: 'custom' }> |
 | `customColorChosen` | entry | function | `src/entity/document-model/schedule/stored-color.ts#customColorChosen` | PI-1 | カスタムカラーを選んだときの新しい綴り。 |
-| `customSideOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#customSideOf` | PI-1 | 未定義の側を他方で埋めて、描く側の値を返す。 |
+| `customSideOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#customSideOf` | PI-1 | いま描いている明暗の側の値を返す（未定義の側は `CV-3` で読み込むときに導いてある）。 |
 | `DAILY_RECURRENCE_KIND` | entry | const | `src/entity/document-model/schedule/working-calendar.ts#DAILY_RECURRENCE_KIND` | PI-1 | 日次の繰り返しの種別 `1`（`AT-82`）。 |
 | `dataWallOfViewWall` | entry | function | `src/entity/document-model/schedule/time-zone.ts#dataWallOfViewWall` | PI-1 | 見せる基準の壁時計の分を、スケジュールデータの壁時計の分へ |
 | `DATE_COLUMNS` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#DATE_COLUMNS` | PI-1 | 表 T-058 の型の欄が日付とする列の全数。 |
