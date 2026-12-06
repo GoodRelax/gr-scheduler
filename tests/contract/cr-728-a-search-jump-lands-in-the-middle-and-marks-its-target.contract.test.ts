@@ -874,7 +874,7 @@ interface Shell {
   document(): Document
 }
 
-const MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const shellOf = (document: Document): Shell => {
   const waiting: ((time: number) => void)[] = []
@@ -1013,13 +1013,13 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
   it('a zoom by the wheel with Ctrl keeps the mark', () => {
     const shell = marked()
     const place = emptyPlace(shell)
-    shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: { ...MODS, ctrl: true }, notches: -1, scrollPx: { x: 0, y: -100 } } as unknown as HumanInput)
+    shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: { ...MODS, isCtrlPressed: true }, notches: -1, scrollPx: { x: 0, y: -100 } } as unknown as HumanInput)
     expect(ringCount(shell), EL_17_VIEW_KEEPS).toBe(1)
   })
 
   it(`${EL_17_MODIFIER}: a modifier-only key keeps the mark`, () => {
     const shell = marked()
-    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, shift: true } } as unknown as HumanInput)
+    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, isShiftPressed: true } } as unknown as HumanInput)
     expect(ringCount(shell), EL_17_MODIFIER).toBe(1)
   })
 
@@ -1094,7 +1094,7 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
     focus(shell, 12)
     const afterJump = JSON.stringify(shell.document().documentSettings)
     expect(ringCount(shell), 'premise: marked').toBe(1)
-    shell.send({ kind: 'key', key: 'z', modifiers: { ...MODS, ctrl: true } } as unknown as HumanInput)
+    shell.send({ kind: 'key', key: 'z', modifiers: { ...MODS, isCtrlPressed: true } } as unknown as HumanInput)
     expect(JSON.stringify(shell.document().documentSettings), 'Undo does not take the view back, so no step was stacked').toBe(afterJump)
   })
 })

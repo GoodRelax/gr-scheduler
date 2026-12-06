@@ -77,10 +77,10 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -283,13 +283,13 @@ describe('FR-029 / 表 T-233 -- the manuscript this file is driven by', () => {
     expect(keyOf('SK-10')).toEqual({
       kind: 'key',
       key: 'O',
-      modifiers: { ctrl: true, shift: false, alt: false, meta: false },
+      modifiers: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
     })
-    expect(keyOf('SK-11').modifiers.ctrl).toBe(true)
+    expect(keyOf('SK-11').modifiers.isCtrlPressed).toBe(true)
     expect(keyOf('SK-21')).toEqual({
       kind: 'key',
       key: 'R',
-      modifiers: { ctrl: true, shift: false, alt: false, meta: false },
+      modifiers: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
     })
     expect(rowOf(T_036, 'SK-21').cells.join(' ')).toContain('読み直す')
   })

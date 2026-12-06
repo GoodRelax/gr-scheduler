@@ -233,7 +233,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 interface HowPressed {
   readonly button?: PointerButton

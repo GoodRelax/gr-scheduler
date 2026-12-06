@@ -90,8 +90,8 @@ const scaleOf = (built: ShellBench): number => Number(built.loop.document().docu
 const percentOf = (ratio: number): number => Math.round(ratio * 100)
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 const LOWEST = DISPLAY_SCALE_STEPS[0]!
-const SK_22 = keyOf('+', { ctrl: true, shift: true })
-const SK_23 = keyOf('-', { ctrl: true, shift: true })
+const SK_22 = keyOf('+', { isCtrlPressed: true, isShiftPressed: true })
+const SK_23 = keyOf('-', { isCtrlPressed: true, isShiftPressed: true })
 const pressHeader = (built: ShellBench, icon: string): void => built.press('App Header', icon, null)
 
 // Spec: SE-1, IC-105
@@ -149,12 +149,12 @@ describe('SE-5 -- no FR-029 notice at an end', () => {
     let previous = Number.NaN
     for (let step = 0; step < 80 && zoomY() !== previous; step += 1) {
       previous = zoomY()
-      built.send(keyOf(sign, { alt: true }))
+      built.send(keyOf(sign, { isAltPressed: true }))
     }
     const atEnd = zoomY()
     // Why: the loop stops on the first press that changed nothing, which is already one end press.
     const noticesBefore = built.notices().length
-    built.send(keyOf(sign, { alt: true }))
+    built.send(keyOf(sign, { isAltPressed: true }))
     expect(zoomY(), 'premise: at the end the press does not change zoomY').toBe(atEnd)
     expect(built.notices().length, 'the end press raises no notice').toBe(noticesBefore)
     expect(noticesBefore, 'and none was standing from the presses that led there').toBe(0)
@@ -206,7 +206,7 @@ describe('IN-4 -- Esc cancels the drag before the panel', () => {
 describe('IN-5a -- Ctrl+A reaches the text field', () => {
   it(Q40, () => {
     const built = keep(shell(taskGroupDocument(manyTaskGroups(3)), { unsettledText: true }))
-    const ctrlA = keyOf('A', { ctrl: true })
+    const ctrlA = keyOf('A', { isCtrlPressed: true })
     expect(built.loop.isBrowserDefaultStopped(ctrlA), 'the browser keeps its select-all').toBe(false)
     built.send(ctrlA)
     const picked = built.loop.agentApiSeams().source.readSnapshot().selection
@@ -215,7 +215,7 @@ describe('IN-5a -- Ctrl+A reaches the text field', () => {
 
   it(`${Q40} -- control: with no text entry, Ctrl+A is SK-2`, () => {
     const built = keep(shell(taskGroupDocument(manyTaskGroups(3))))
-    const ctrlA = keyOf('A', { ctrl: true })
+    const ctrlA = keyOf('A', { isCtrlPressed: true })
     built.send(ctrlA)
     const picked = built.loop.agentApiSeams().source.readSnapshot().selection
     expect(picked.items.length).toBeGreaterThan(0)

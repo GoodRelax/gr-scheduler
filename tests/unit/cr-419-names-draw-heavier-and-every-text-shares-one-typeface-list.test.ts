@@ -235,7 +235,7 @@ afterEach(() => {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
 })
 
-const MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const F1: KeyInput = { kind: 'key', key: 'F1', modifiers: MODS }
 const pointer = (phase: 'down' | 'up'): PointerInput => ({
   kind: 'pointer',

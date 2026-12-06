@@ -93,7 +93,7 @@ interface Rig {
   readonly sent: SessionEvent[]
   readonly notices: string[]
   readonly order: string[]
-  readonly delivered: { document: Document; hasUpdatedSchedule: boolean }[]
+  readonly delivered: { document: Document; isScheduleDataUpdated: boolean }[]
   readonly stampWatermark: ReturnType<typeof vi.fn>
   readonly holdCreatedTasks: ReturnType<typeof vi.fn>
   readonly ask: ReturnType<typeof vi.fn>
@@ -105,7 +105,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}, first: Document = DO
   const sent: SessionEvent[] = []
   const notices: string[] = []
   const order: string[] = []
-  const delivered: { document: Document; hasUpdatedSchedule: boolean }[] = []
+  const delivered: { document: Document; isScheduleDataUpdated: boolean }[] = []
   const ask = vi.fn(() => { order.push('ask') })
   const holdCreatedTasks = vi.fn()
   let holder: DocumentHolder | null = null
@@ -135,9 +135,9 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}, first: Document = DO
     },
     documentFileFlow: { forgetOpenedFile: () => { order.push('forgetOpenedFile') } },
     changeAudience: {
-      deliver: (document: Document, hasUpdatedSchedule: boolean) => {
+      deliver: (document: Document, isScheduleDataUpdated: boolean) => {
         order.push(`deliver(held ${heldIsNew()})`)
-        delivered.push({ document, hasUpdatedSchedule })
+        delivered.push({ document, isScheduleDataUpdated })
       },
     },
   } as unknown as Loose

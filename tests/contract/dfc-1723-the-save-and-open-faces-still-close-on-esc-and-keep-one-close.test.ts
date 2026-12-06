@@ -44,7 +44,7 @@ describe('DFC-1723 the manuscript these cases are driven by', () => {
   })
 })
 
-const ESC: KeyInput = { kind: 'key', key: 'Esc', modifiers: { ctrl: false, shift: false, alt: false, meta: false } }
+const ESC: KeyInput = { kind: 'key', key: 'Esc', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } }
 
 interface Face {
   readonly name: string

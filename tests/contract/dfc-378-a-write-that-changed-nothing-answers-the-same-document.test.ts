@@ -67,7 +67,7 @@ const documentOf = (part: Record<string, unknown> = {}): Document =>
   }) as unknown as Document
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 
@@ -291,7 +291,7 @@ describe('FR-063 -- what the write path reads off the reference the arms keep', 
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
-    expect(plan.hasUpdatedSchedule).toBe(false)
+    expect(plan.isScheduleDataUpdated).toBe(false)
     expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe('2026-08-17T00:00:00Z')
   })
 
@@ -301,12 +301,12 @@ describe('FR-063 -- what the write path reads off the reference the arms keep', 
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
-    expect(plan.hasUpdatedSchedule).toBe(true)
+    expect(plan.isScheduleDataUpdated).toBe(true)
     expect(plan.document.documentStamp?.scheduleDataUpdatedAt).toBe('2026-08-17T01:00:00Z')
   })
 
   it('a no-op on the presentation group leaves the schedule instant alone either way', () => {
-    // Why: hasUpdatedSchedule is already false for this arm; what this case
+    // Why: isScheduleDataUpdated is already false for this arm; what this case
     // adds is the DOCUMENT reference, which is what FR-020's trail reads.
     const document = documentOf()
     const plan = planOf(document, [
@@ -314,7 +314,7 @@ describe('FR-063 -- what the write path reads off the reference the arms keep', 
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
-    expect(plan.hasUpdatedSchedule).toBe(false)
+    expect(plan.isScheduleDataUpdated).toBe(false)
     expect(plan.document.scheduleData).toBe(document.scheduleData)
     expect(plan.document.documentSettings).toBe(document.documentSettings)
   })

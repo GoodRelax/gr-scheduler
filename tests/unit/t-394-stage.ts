@@ -73,7 +73,7 @@ export const DEPENDENCY_ARMING_ENTRY: IconId = ((): string => {
 
 export const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 0, scrollbarThickness: 0 }
 const PALETTE_BOX: ScreenRect = { x: 8, y: SCREEN.height - 56, width: 120, height: 48 }
-export const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+export const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const inside = (box: ScreenRect, at: Point): boolean =>
   at.x >= box.x && at.x < box.x + box.width && at.y >= box.y && at.y < box.y + box.height

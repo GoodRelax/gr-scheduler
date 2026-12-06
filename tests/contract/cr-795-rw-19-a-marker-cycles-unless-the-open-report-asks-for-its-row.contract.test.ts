@@ -54,7 +54,7 @@ describe('CR-795 -- the clauses this file is driven by', () => {
 
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
-const MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const PRESS_AT = { kind: 'pointer', phase: 'down', button: 'left', x: 200, y: 120, modifiers: MODS, clickCount: 1 }
 const release = (): HumanInput => ({ ...PRESS_AT, phase: 'up' }) as unknown as HumanInput
 

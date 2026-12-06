@@ -260,7 +260,7 @@ const topEdgeTaskGroupIdOf = (settings: DocumentSettings): string | undefined =>
 }
 
 const shiftWheelOut = (x: number, y: number) =>
-  ({ kind: 'wheel', x, y, modifiers: { ctrl: false, shift: true, alt: false, meta: false }, notches: 1, scrollPx: { x: 0, y: 0 } }) as const
+  ({ kind: 'wheel', x, y, modifiers: { isCtrlPressed: false, isShiftPressed: true, isAltPressed: false, isMetaPressed: false }, notches: 1, scrollPx: { x: 0, y: 0 } }) as const
 
 describe('CR-690 -- the manuscript still says what these cases press', () => {
   it.each(CLAUSES)('%s', (clause) => {

@@ -32,7 +32,7 @@ const PAN_FROM = { x: 760, y: 420 }
 const PAN_STEPS = 12
 const PAN_STEP_PX = 9
 
-const CTRL = { ctrl: true }
+const CTRL = { isCtrlPressed: true }
 
 const send = async (built: PaletteStage, input: HumanInput): Promise<void> => {
   await built.key(input as never)

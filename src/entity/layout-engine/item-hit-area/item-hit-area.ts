@@ -1041,11 +1041,11 @@ function grabPointsOf(box: HighlightGeometry): readonly { readonly at: Point; re
     { at: { x: right, y }, part: corner('right', 'top') },
     { at: { x, y: bottom }, part: corner('left', 'bottom') },
   ]
-  if (box.hasSideHandles.leftRight) {
+  if (box.sideHandles.hasLeftRightPair) {
     points.push({ at: { x, y: middleY }, part: { kind: 'edge', side: 'left' } })
     points.push({ at: { x: right, y: middleY }, part: { kind: 'edge', side: 'right' } })
   }
-  if (box.hasSideHandles.topBottom) {
+  if (box.sideHandles.hasTopBottomPair) {
     points.push({ at: { x: middleX, y }, part: { kind: 'edge', side: 'top' } })
     points.push({ at: { x: middleX, y: bottom }, part: { kind: 'edge', side: 'bottom' } })
   }

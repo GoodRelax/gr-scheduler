@@ -151,7 +151,7 @@ describe('AG-6 -- the same name subscribed twice', () => {
         lastEditedBy: { type: 'agent', name: 'someone else' },
       },
     } as Document
-    notifyChangeWatchers(WATCHERS, { document: changed, hasUpdatedSchedule: true })
+    notifyChangeWatchers(WATCHERS, { document: changed, isScheduleDataUpdated: true })
     expect(first, 'the replaced subscription is no longer told').toHaveLength(0)
     expect(second, 'the new subscription is told').toHaveLength(1)
   })

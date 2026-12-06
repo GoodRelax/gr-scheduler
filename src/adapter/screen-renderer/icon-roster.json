@@ -1536,8 +1536,19 @@
     "Difference Review"
    ],
    "group": null,
-   "entryTo": "インポートをやめ、インポート前の状態へ戻す（表 T-032a の `MM-4`）",
+   "entryTo": "インポートをやめ、インポート前の状態へ戻す（表 T-032a の `MM-4`）。<br>⭐ 版が同じ文書の壊れた所を問うとき（`FR-382`）も、同じ入口でインポートをやめる",
    "authority": "`FR-022`",
+   "arms": null,
+   "armsShape": null
+  },
+  {
+   "specTableRowId": "IC-170",
+   "surfaces": [
+    "Difference Review"
+   ],
+   "group": null,
+   "entryTo": "版が同じ文書の壊れた所を捨てて、残りを開く（`FR-382`）。<br>⭐ 壊れた所を問うときだけ置き、合流で問うときは置かない —— そのときの面の入口は、この入口と `IC-97` の 2 つである（表 T-660 の `IMPS-2020`）",
+   "authority": "`FR-382`",
    "arms": null,
    "armsShape": null
   },

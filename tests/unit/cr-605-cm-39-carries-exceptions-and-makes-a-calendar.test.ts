@@ -167,7 +167,7 @@ const projectOf = (document: Document): { calendarUid: number | null; uidHighWat
   weekStartDay: document.scheduleData.project?.weekStartDay ?? null,
 })
 
-const CALM = { gestureInFlight: false, editingInPlace: false, deliveringNotices: false }
+const CALM = { isGestureInFlight: false, isEditingInPlace: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 
 interface Bench {

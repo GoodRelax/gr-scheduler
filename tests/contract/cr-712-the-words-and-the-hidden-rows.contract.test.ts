@@ -114,9 +114,16 @@ describe('E-08 -- the words of the reasons the review rewrote', () => {
     })
   })
 
-  // Why: DFC-3773 added originMatchNote after it (MG-3); separateNote stays the first part, with its words.
+  // Why: DFC-3773 added originMatchNote (MG-3) and CR-865 the broken-spots words (FR-382); separateNote stays first.
   it('differenceReview is a part list led by separateNote', () => {
-    expect(DICTIONARY.differenceReview?.map((one) => one.part)).toEqual(['separateNote', 'originMatchNote'])
+    expect(DICTIONARY.differenceReview?.map((one) => one.part)).toEqual([
+      'separateNote',
+      'originMatchNote',
+      'brokenSpotsText',
+      'brokenSpotsNextStep',
+      'leftOutColumnsHeading',
+      'leftOutTasksHeading',
+    ])
     expect(DICTIONARY.differenceReview?.[0]?.text).toEqual({
       ja: '別のものとしてインポートすると、このタスクは元の WBS の台帳とつながらなくなり、相手側へ戻せなくなります',
       en: 'Taken in as a separate task, it loses its link to the original WBS ledger and cannot be written back to the other side',

@@ -176,7 +176,7 @@ const taskGroupsInFirstScreenful = (layout: ScheduleLayout) =>
       taskGroup.y < REGIONS.taskGroupArea.y + REGIONS.taskGroupArea.height && taskGroup.y + taskGroup.height > REGIONS.taskGroupArea.y,
   )
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 // Why: SK-18 of table T-036 prints its key upper case, and so does this press.
 const PRESS_F: KeyInput = { kind: 'key', key: 'F', modifiers: NO_MODS }
 

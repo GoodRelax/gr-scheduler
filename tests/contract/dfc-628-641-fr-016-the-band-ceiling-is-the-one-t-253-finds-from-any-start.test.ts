@@ -97,7 +97,7 @@ function zoomedInToItsEnd(startZoomY: number): number {
   let previous = Number.NaN
   for (let press = 0; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
     previous = zoomYOf(built)
-    built.send(keyOf('+', { alt: true }))
+    built.send(keyOf('+', { isAltPressed: true }))
   }
   return zoomYOf(built)
 }
@@ -144,10 +144,10 @@ describe('FR-016 / T-253 BC-3..BC-5 -- the vertical zoom ends at the ceiling the
     let previous = Number.NaN
     for (let press = 0; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
       previous = zoomYOf(built)
-      built.send(keyOf('+', { alt: true }))
+      built.send(keyOf('+', { isAltPressed: true }))
     }
     const settled = zoomYOf(built)
-    built.send(keyOf('+', { alt: true }))
+    built.send(keyOf('+', { isAltPressed: true }))
     expect(zoomYOf(built)).toBe(settled)
   })
 })
@@ -191,7 +191,7 @@ describe('FR-016 / T-253 BC-2 -- a band exactly as tall as the Task Group Lanes 
     let previous = Number.NaN
     for (let press = 0; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
       previous = zoomYOf(built)
-      built.send(keyOf('+', { alt: true }))
+      built.send(keyOf('+', { isAltPressed: true }))
     }
     expect(zoomYOf(built), BC_2_EQUAL_REACHES).toBeLessThanOrEqual(START_ZOOM_Y)
   })

@@ -104,7 +104,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerInput['phase'], x: number, y: number, clickCount = 1): PointerInput => ({
   kind: 'pointer', phase, button: 'left', x, y, modifiers: NO_MODIFIERS, clickCount,

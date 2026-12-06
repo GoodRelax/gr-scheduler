@@ -205,6 +205,8 @@ const IS_FILE_FLOW_EVENT: { readonly [T in FileFlowValuesEvent['type']]: true } 
   documentFileRead: true,
   documentOpenFailed: true,
   mergeMappingAsked: true,
+  brokenSpotsAsked: true,
+  brokenSpotsAccepted: true,
   documentOpenLanded: true,
   overwriteQuestionRaised: true,
   documentFileSaved: true,

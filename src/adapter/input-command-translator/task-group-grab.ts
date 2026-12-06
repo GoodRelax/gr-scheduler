@@ -357,7 +357,7 @@ export function commandFromRowGrab(
     return acted({
       kind: 'chooseTaskGroup',
       taskGroupId: heldTaskGroupId,
-      isExtending: press.at.modifiers.shift,
+      isExtending: press.at.modifiers.isShiftPressed,
     })
   }
   const landing = taskGroupGrabLandingAt(context, heldTaskGroupId, release, press)

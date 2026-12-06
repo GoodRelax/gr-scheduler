@@ -204,8 +204,8 @@ function stage(scene: Scene): Stage {
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
-const CTRL_SHIFT: Partial<InputModifiers> = { ctrl: true, shift: true }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
+const CTRL_SHIFT: Partial<InputModifiers> = { isCtrlPressed: true, isShiftPressed: true }
 const PLAIN: Partial<InputModifiers> = {}
 
 const pointer = (phase: PointerPhase, at: Point, modifiers: Partial<InputModifiers> = {}): PointerInput => ({
@@ -333,10 +333,10 @@ function contextOf(built: Stage): InputContext {
   } as unknown as InputContext
 }
 
-const CTRL_SHIFT_ALT: Partial<InputModifiers> = { ctrl: true, shift: true, alt: true }
-const SHIFT: Partial<InputModifiers> = { shift: true }
-const ALT: Partial<InputModifiers> = { alt: true }
-const SHIFT_ALT: Partial<InputModifiers> = { shift: true, alt: true }
+const CTRL_SHIFT_ALT: Partial<InputModifiers> = { isCtrlPressed: true, isShiftPressed: true, isAltPressed: true }
+const SHIFT: Partial<InputModifiers> = { isShiftPressed: true }
+const ALT: Partial<InputModifiers> = { isAltPressed: true }
+const SHIFT_ALT: Partial<InputModifiers> = { isShiftPressed: true, isAltPressed: true }
 
 // Why: the intermediate move carries the release-time keys by default, as a hand holding the key does.
 function dragWith(

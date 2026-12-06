@@ -494,7 +494,7 @@ describe('DocumentSettings (PI-2)', () => {
   })
 })
 
-type Flags = Pick<EscapeContext, 'isTextEntryUnsettled' | 'dragInProgress' | 'dualCursorMode'> & {
+type Flags = Pick<EscapeContext, 'isTextEntryUnsettled' | 'isDragInProgress' | 'isDualCursorMode'> & {
   readonly isConfirmationStanding?: boolean
 }
 
@@ -518,8 +518,8 @@ const rungOf = (screen: ScreenValues, flags: Flags): ReturnType<typeof escapeTar
   const context = {
     screen,
     isTextEntryUnsettled: flags.isTextEntryUnsettled,
-    pressed: flags.dragInProgress ? {} : null,
-    dualCursorFollowing: flags.dualCursorMode ? 'cursorA' : null,
+    pressed: flags.isDragInProgress ? {} : null,
+    dualCursorFollowing: flags.isDualCursorMode ? 'cursorA' : null,
     selection: { items: [] },
   } as unknown as InputContext
   const standing = flags.isConfirmationStanding === undefined ? {} : { isConfirmationStanding: flags.isConfirmationStanding }
@@ -527,7 +527,7 @@ const rungOf = (screen: ScreenValues, flags: Flags): ReturnType<typeof escapeTar
 }
 
 describe('ScreenState (PI-36)', () => {
-  const quiet = { isTextEntryUnsettled: false, dragInProgress: false, dualCursorMode: false }
+  const quiet = { isTextEntryUnsettled: false, isDragInProgress: false, isDualCursorMode: false }
 
   it('starts with the palette showing and nothing armed or open (S-99e to S-99g)', () => {
     const state = EMPTY
@@ -541,10 +541,10 @@ describe('ScreenState (PI-36)', () => {
     const armed = armedWith('dependencyArmed')
     const opened = withSurface(armed, 'help')
 
-    expect(rungOf(opened, { isTextEntryUnsettled: false, dragInProgress: true, dualCursorMode: true })).toBe('surface')
-    expect(rungOf(armed, { isTextEntryUnsettled: false, dragInProgress: true, dualCursorMode: true })).toBe('gesture')
-    expect(rungOf(armed, { ...quiet, dualCursorMode: true })).toBe('armed')
-    expect(rungOf(EMPTY, { ...quiet, dualCursorMode: true }))
+    expect(rungOf(opened, { isTextEntryUnsettled: false, isDragInProgress: true, isDualCursorMode: true })).toBe('surface')
+    expect(rungOf(armed, { isTextEntryUnsettled: false, isDragInProgress: true, isDualCursorMode: true })).toBe('gesture')
+    expect(rungOf(armed, { ...quiet, isDualCursorMode: true })).toBe('armed')
+    expect(rungOf(EMPTY, { ...quiet, isDualCursorMode: true }))
       .toBe('dualCursorMode')
   })
 
@@ -570,12 +570,12 @@ describe('ScreenState (PI-36)', () => {
 // Why: S-99g makes a surface what Esc's first level closes and U-55 calls a Confirmation a surface,
 // so a standing question sits on that first level, ahead of the surface it was raised over.
 describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', () => {
-  const quiet = { isTextEntryUnsettled: false, dragInProgress: false, dualCursorMode: false }
+  const quiet = { isTextEntryUnsettled: false, isDragInProgress: false, isDualCursorMode: false }
   const everything = {
     isTextEntryUnsettled: false,
     isConfirmationStanding: true,
-    dragInProgress: true,
-    dualCursorMode: true,
+    isDragInProgress: true,
+    isDualCursorMode: true,
   }
   // Why: S-99g holds exactly one open surface, so this value never carries a second; the question is raised outside it.
   const loaded = withSurface(armedWith('dependencyArmed'), 'help')
@@ -586,7 +586,7 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
   })
 
   it('IN-4 (DFC-540 6): over an open surface a standing question is spent first, the surface only on the next press', () => {
-    expect(rungOf(loaded, { ...everything, dragInProgress: false, dualCursorMode: false })).toBe('confirmation')
+    expect(rungOf(loaded, { ...everything, isDragInProgress: false, isDualCursorMode: false })).toBe('confirmation')
     expect(rungOf(loaded, { ...quiet, isConfirmationStanding: true })).toBe('confirmation')
     expect(rungOf(loaded, { ...quiet, isConfirmationStanding: false })).toBe('surface')
   })
@@ -600,9 +600,9 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
       const target = rungOf(state, context)
       walked.push(target)
       if (target === 'confirmation') context = { ...context, isConfirmationStanding: false }
-      else if (target === 'gesture') context = { ...context, dragInProgress: false }
+      else if (target === 'gesture') context = { ...context, isDragInProgress: false }
       else if (target === 'armed') state = stepped(state, { type: 'escapePressed', rung: 'armed' })
-      else if (target === 'dualCursorMode') context = { ...context, dualCursorMode: false }
+      else if (target === 'dualCursorMode') context = { ...context, isDualCursorMode: false }
     }
     expect(walked).toEqual([
       'confirmation',
@@ -618,8 +618,8 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
       rungOf(EMPTY, {
         isTextEntryUnsettled: false,
         isConfirmationStanding: true,
-        dragInProgress: true,
-        dualCursorMode: false,
+        isDragInProgress: true,
+        isDualCursorMode: false,
       }),
     ).toBe('confirmation')
   })

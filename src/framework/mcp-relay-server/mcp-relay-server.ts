@@ -39,7 +39,7 @@ export interface McpRelayOptions {
   readonly commandsSchema: string
   readonly callDeadlineMs?: number
   readonly saveFolder?: string
-  readonly confirmBeforeOverwrite?: boolean
+  readonly confirmsBeforeOverwrite?: boolean
 }
 
 export interface McpRelay {
@@ -730,7 +730,7 @@ async function saveResultOf(
   const fileName = toolArguments[FILE_NAME_KEY]
   const problem = saveNameProblemOf(fileName, extension)
   if (problem !== null) return relayRefusalResult('badFileName', problem)
-  const mayReplace = toolArguments[OVERWRITE_KEY] === true || state.options.confirmBeforeOverwrite === false
+  const mayReplace = toolArguments[OVERWRITE_KEY] === true || state.options.confirmsBeforeOverwrite === false
   /** @purity non-pure */
   const judged = async (): Promise<SaveTarget | McpToolResult> => {
     const target = await saveTargetOf(state.options, fileName as string)

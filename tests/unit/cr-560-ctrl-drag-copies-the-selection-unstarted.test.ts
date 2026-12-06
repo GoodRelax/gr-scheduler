@@ -65,7 +65,7 @@ const keyOf = (id: string): KeyInput => {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
@@ -341,9 +341,9 @@ function stage(): Stage {
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
-const CTRL: Partial<InputModifiers> = { ctrl: true }
-const SHIFT: Partial<InputModifiers> = { shift: true }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
+const CTRL: Partial<InputModifiers> = { isCtrlPressed: true }
+const SHIFT: Partial<InputModifiers> = { isShiftPressed: true }
 
 const pointer = (
   phase: PointerPhase,
@@ -566,8 +566,8 @@ describe('T-023a PTD-7 / T-308 CY-1, CY-2: which press starts a copy (pressedRow
     const built = stage()
     const context = contextOf(built, PICKED_ROOT)
     const body = bodyOf(built.loop, ROOT)
-    expect(pressAt(built, context, body, { ctrl: true, shift: true }).pressRow).toBe('PTD-7')
-    expect(pressAt(built, context, body, { ctrl: true, alt: true }).pressRow).not.toBe('PTD-7')
+    expect(pressAt(built, context, body, { isCtrlPressed: true, isShiftPressed: true }).pressRow).toBe('PTD-7')
+    expect(pressAt(built, context, body, { isCtrlPressed: true, isAltPressed: true }).pressRow).not.toBe('PTD-7')
   })
 
   it('PTD-7 asks for a left drag: the middle button on the selected body pans', () => {

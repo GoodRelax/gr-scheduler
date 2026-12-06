@@ -288,7 +288,7 @@ describe('FR-025 IX-3 (MUST NOT) -- the retired exportPngScale key is dropped on
       'exportPngScale' in (decoded.document.documentSettings as unknown as Record<string, unknown>),
       'IX-3 (MUST NOT): reading kept a retired key',
     ).toBe(false)
-    expect(decoded.unreadColumns, 'IX-3: the drop is not told').toEqual([])
+    expect('unreadColumns' in decoded, 'IX-3: the drop is not told').toBe(false)
   })
 
   // Spec: IMPS-961

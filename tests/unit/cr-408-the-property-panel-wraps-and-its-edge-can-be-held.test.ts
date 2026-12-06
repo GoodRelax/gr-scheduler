@@ -148,7 +148,7 @@ afterEach(() => {
 })
 
 const pointer = (phase: PointerInput['phase'], x: number, y: number, clickCount = 1): PointerInput => ({
-  kind: 'pointer', phase, button: 'left', x, y, modifiers: { ctrl: false, shift: false, alt: false, meta: false }, clickCount,
+  kind: 'pointer', phase, button: 'left', x, y, modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }, clickCount,
 })
 
 interface LoopStage {

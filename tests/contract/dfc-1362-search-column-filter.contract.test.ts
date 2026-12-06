@@ -775,9 +775,9 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
     ({
       isTextEntryUnsettled: false,
       isSurfaceOpen: false,
-      dragInProgress: false,
+      isDragInProgress: false,
       isArmed: false,
-      dualCursorMode: false,
+      isDualCursorMode: false,
       isSearchPanelStanding: false,
       ...over,
     }) as unknown as EscapeContext
@@ -788,11 +788,11 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
   })
 
   it('IN-4: the window step comes after an unsettled edit, an open surface and a drag, before an arm and Dual Cursor', () => {
-    const below = context({ isSearchPanelStanding: true, isArmed: true, dualCursorMode: true })
+    const below = context({ isSearchPanelStanding: true, isArmed: true, isDualCursorMode: true })
     expect(escapeTarget(below)).toBe('searchPanel')
     expect(escapeTarget(context({ isSearchPanelStanding: true, isTextEntryUnsettled: true }))).toBe('textEntry')
     expect(escapeTarget(context({ isSearchPanelStanding: true, isSurfaceOpen: true }))).toBe('surface')
-    expect(escapeTarget(context({ isSearchPanelStanding: true, dragInProgress: true }))).toBe('gesture')
+    expect(escapeTarget(context({ isSearchPanelStanding: true, isDragInProgress: true }))).toBe('gesture')
   })
 
   it('IN-4: with no panel standing, Esc does not go to the search panel step', () => {

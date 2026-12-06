@@ -101,9 +101,9 @@ const LADDER_AS_PRINTED = [
 const QUIET: EscapeContext = {
   isTextEntryUnsettled: false,
   isSurfaceOpen: false,
-  dragInProgress: false,
+  isDragInProgress: false,
   isArmed: false,
-  dualCursorMode: false,
+  isDualCursorMode: false,
 }
 
 const contextOf = (part: Partial<EscapeContext> = {}): EscapeContext => ({ ...QUIET, ...part })
@@ -245,7 +245,7 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
   })
 
   it('is spent AFTER the Dual Cursor mode, which is the rung above it', () => {
-    const both = contextOf({ dualCursorMode: true, isTooltipStanding: true })
+    const both = contextOf({ isDualCursorMode: true, isTooltipStanding: true })
     expect(escapeTarget(both)).toBe('dualCursorMode')
     expect(escapeTarget(contextOf({ isTooltipStanding: true }))).toBe(
       'tooltip',
@@ -273,7 +273,7 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
       },
       {
         rung: 'gesture',
-        context: contextOf({ dragInProgress: true, isTooltipStanding: true }),
+        context: contextOf({ isDragInProgress: true, isTooltipStanding: true }),
       },
       {
         rung: 'armed',
@@ -285,7 +285,7 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
       },
       {
         rung: 'dualCursorMode',
-        context: contextOf({ dualCursorMode: true, isTooltipStanding: true }),
+        context: contextOf({ isDualCursorMode: true, isTooltipStanding: true }),
       },
     ]
     for (const { rung, context } of standing) {
@@ -294,7 +294,7 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
   })
 })
 
-const NO_MODS = { ctrl: false, shift: false, alt: false, meta: false } as const
+const NO_MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } as const
 
 // Spec: SK-8
 const ESCAPE_KEY = {
@@ -346,7 +346,7 @@ describe('T-028 IN-4 (MUST, 利用者の裁定 2026-09-08) -- the selection is a
   })
 
   it('is spent before the Dual Cursor mode, which is the rung below it', () => {
-    const both = contextOf({ isSelectionStanding: true, dualCursorMode: true })
+    const both = contextOf({ isSelectionStanding: true, isDualCursorMode: true })
     expect(escapeTarget(both)).toBe('selection')
   })
 

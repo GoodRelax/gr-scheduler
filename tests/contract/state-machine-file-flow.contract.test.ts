@@ -109,6 +109,9 @@ const FILE_OPERATION_VALUES: Readonly<Record<string, readonly Loose[]>> = {
   awaitingDiscardAnswer: [{}],
   importingDocument: [{}],
   awaitingMergeMapping: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] }],
+  // Spec: FR-382, IMPS-2014
+  awaitingBrokenSpotsAnswer: ['chooser', 'drop'].map((openRoute) => ({ openRoute, unreadColumns: ['colour'], leftOutTaskNames: ['Design', null] })),
+  leavingOutBrokenSpots: ['chooser', 'drop', 'reopen', 'baseline'].map((openRoute) => ({ openRoute })),
   writingDocumentFile: [{ fixBundle: null }, { fixBundle: FIX_BUNDLE }],
 }
 
@@ -192,6 +195,8 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   documentFileRead: [{ question: question('QN-5'), incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } }],
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
+  brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }, { unreadColumns: [], leftOutTaskNames: [null] }],
+  brokenSpotsAccepted: [{}],
   documentOpenLanded: [
     { droppedTaskNames: ['Task C', null], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace' },
     { droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
@@ -257,6 +262,8 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
     case 'writeDocumentFile':
       return { type: 'writeDocumentFile', writeForm: event['writeForm'] }
     case 'importIncomingDocument':
+      // Spec: FR-382, IMPS-2015
+      if (event['type'] === 'brokenSpotsAccepted') return { type: 'importIncomingDocument', answer: { kind: 'brokenSpotsLeftOut' } }
       if (event['type'] === 'mergeMappingAnswered') {
         return { type: 'importIncomingDocument', answer: { kind: 'mergeMapping', mergeMapping: event['mergeMapping'] } }
       }
@@ -289,7 +296,11 @@ function expectedCarried(target: string, before: Loose, event: Loose): Loose {
   if (target === kindOf(before) && target !== 'questionAsked') {
     return Object.fromEntries(Object.entries(before).filter(([k]) => k !== 'kind'))
   }
+  if (target === 'leavingOutBrokenSpots') return { openRoute: before['openRoute'] }
   if (target === 'readingDocumentFile') return { openRoute: type === 'agentDocumentHanded' ? 'handed' : event['openRoute'] }
+  if (target === 'awaitingBrokenSpotsAnswer') {
+    return { openRoute: before['openRoute'], unreadColumns: event['unreadColumns'], leftOutTaskNames: event['leftOutTaskNames'] }
+  }
   if (target === 'awaitingMergeMapping') return { mergeCandidates: event['mergeCandidates'], unreadColumns: event['unreadColumns'] }
   if (target === 'writingDocumentFile') {
     const kind = (event['writeForm'] as Loose)['kind']

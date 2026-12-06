@@ -149,7 +149,7 @@ function keyOfRow(id: string): KeyInput {
   return {
     kind: 'key',
     key: spans[spans.length - 1]!,
-    modifiers: { ctrl: held.has('Ctrl'), shift: held.has('Shift'), alt: held.has('Alt'), meta: false },
+    modifiers: { isCtrlPressed: held.has('Ctrl'), isShiftPressed: held.has('Shift'), isAltPressed: held.has('Alt'), isMetaPressed: false },
   }
 }
 
@@ -171,9 +171,9 @@ describe('CR-423 -- the premises read from the manuscript', () => {
   })
 
   it('reads SK-16a, SK-16c and SK-22 as Alt + plus, Alt + minus and Ctrl + Shift + plus', () => {
-    expect(keyOfRow('SK-16a')).toEqual({ kind: 'key', key: '+', modifiers: { ctrl: false, shift: false, alt: true, meta: false } })
-    expect(keyOfRow('SK-16c')).toEqual({ kind: 'key', key: '-', modifiers: { ctrl: false, shift: false, alt: true, meta: false } })
-    expect(keyOfRow('SK-22').modifiers).toEqual({ ctrl: true, shift: true, alt: false, meta: false })
+    expect(keyOfRow('SK-16a')).toEqual({ kind: 'key', key: '+', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: true, isMetaPressed: false } })
+    expect(keyOfRow('SK-16c')).toEqual({ kind: 'key', key: '-', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: true, isMetaPressed: false } })
+    expect(keyOfRow('SK-22').modifiers).toEqual({ isCtrlPressed: true, isShiftPressed: true, isAltPressed: false, isMetaPressed: false })
   })
 })
 
@@ -287,10 +287,10 @@ afterEach(() => {
 })
 
 const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({
-  ctrl: false,
-  shift: false,
-  alt: false,
-  meta: false,
+  isCtrlPressed: false,
+  isShiftPressed: false,
+  isAltPressed: false,
+  isMetaPressed: false,
   ...part,
 })
 
@@ -402,13 +402,13 @@ const IN = -1
 type VerticalZoomInput = readonly [string, (built: Bench) => void]
 
 const ZOOM_OUT_INPUTS: readonly VerticalZoomInput[] = [
-  ['MK-4 (Alt + wheel, lowering)', (built) => built.wheel({ alt: true }, OUT)],
+  ['MK-4 (Alt + wheel, lowering)', (built) => built.wheel({ isAltPressed: true }, OUT)],
   ['SK-16c', (built) => built.send(SK_16C)],
   ['IC-14', (built) => built.pressEntrance('IC-14')],
 ]
 
 const ZOOM_IN_INPUTS: readonly VerticalZoomInput[] = [
-  ['MK-4 (Alt + wheel, raising)', (built) => built.wheel({ alt: true }, IN)],
+  ['MK-4 (Alt + wheel, raising)', (built) => built.wheel({ isAltPressed: true }, IN)],
   ['SK-16a', (built) => built.send(SK_16A)],
   ['IC-15', (built) => built.pressEntrance('IC-15')],
 ]
@@ -689,13 +689,13 @@ describe('ZE-5 / SE-5 -- the end message is not a notice', () => {
 describe('T-262 is not applied to MK-2', () => {
   it('⚠️ 本表は `MK-2`（両軸のズーム）に当てない -- Ctrl + wheel at the vertical-axis lower end still writes zoomX, its vertical half stays, and shows no message', () => {
     const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
-    built.wheel({ ctrl: true }, OUT)
+    built.wheel({ isCtrlPressed: true }, OUT)
     expect(built.zoomX(), T_262_NOT_FOR_MK_2).not.toBe(1)
     expect(built.zoomY(), 'MK-2: the vertical half takes the vertical step').toBe(AT_THE_LOWER_END)
     expect(built.depth(), 'MK-2: the vertical half takes the vertical step').toBe(LOWEST_DEPTH)
     expect(built.messages(), T_262_NOT_FOR_MK_2).toEqual([])
     const off = bench(documentOf(DEEP, OFF_THE_END, LOWEST_DEPTH))
-    off.wheel({ ctrl: true }, OUT)
+    off.wheel({ isCtrlPressed: true }, OUT)
     expect(off.zoomY() / OFF_THE_END, 'MK-2: off the end both axes by the same factor').toBeCloseTo(off.zoomX(), 10)
   })
 })
