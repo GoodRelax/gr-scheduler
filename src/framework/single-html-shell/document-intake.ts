@@ -21,6 +21,8 @@ type SettingsLimitsHands = Pick<DocumentFileFlowHands, 'settingsLimitsOf'>
 
 export const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67'
 
+const NOT_MSPDI_SCHEMA_REASON: Extract<NoticeReason, 'RS-96'> = 'RS-96'
+
 type JsonRefusalReason = Extract<ReturnType<typeof documentFromJson>, { readonly ok: false }>['reason']
 
 const NO_DROPPED_SEEDS: ReadonlySet<number> = new Set<number>()
@@ -35,7 +37,7 @@ export interface DecodedIntake {
 }
 
 export interface RefusedIntake {
-  readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON
+  readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON | typeof NOT_MSPDI_SCHEMA_REASON
 }
 
 // Spec: FR-382, IMPS-2012
@@ -45,7 +47,7 @@ export interface BrokenIntake {
   readonly brokenTaskUids: readonly number[]
 }
 
-// Why: table T-233 has no row for why an MSPDI could not be read, so each fault falls to RS-15.
+// Why: a readable MSPDI refused for a row (MR-4) has no row of its own in table T-233, so each fault falls to RS-15.
 export interface UnreadableMspdi {
   readonly unlistedFaultCount: number
 }
@@ -62,7 +64,7 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
   }
 }
 
-// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071
+// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2021
 /** @purity pure */
 export function decodedDocument(
   format: ExchangeFormat,
@@ -83,6 +85,7 @@ export function decodedDocument(
     return { repaired: decodedJsonIntake(reading), unreadColumns: unknownColumns, brokenTaskUids }
   }
   const read = documentFromMspdi(text, current)
+  if (!read.ok && read.reason === 'notConformingToSchema') return { refusal: NOT_MSPDI_SCHEMA_REASON }
   return read.ok
     ? {
         document: read.document,

@@ -110,6 +110,20 @@ test('SCN-59 UC-015 GRS does not diagnose while no status date is placed @UC-015
   const drawn = await allMarkerFills(page)
   for (const color of DIAGNOSIS_ONLY) expect(drawn, 'no diagnosis mark is drawn').not.toContain(color)
   await expect(page.locator(REPORT + ' tbody tr')).toHaveCount(0)
+  // Why: CR-870 (RW-4, IMPS-548) -- the summary says the run did not diagnose, with no date and no count.
+  const notDiagnosed = wordOf('delayReportSummary', 'notDiagnosed')
+  const unreliable = wordOf('delayReportSummary', 'unreliable')
+  const summary = (await page.locator(REPORT).innerText()).replace(/\s+/g, ' ')
+  expect([notDiagnosed.en, notDiagnosed.ja].some((said) => summary.includes(said)), 'the summary says no diagnosis was made').toBe(true)
+  expect([unreliable.en, unreliable.ja].some((said) => summary.includes(said.replace('{count}', '0'))), 'no count beside it').toBe(false)
+  const count = wordOf('delayReportSummary', 'count')
+  const statuses = WORDS['delayReportStatuses'] as Array<{ text: Words }>
+  for (const status of statuses) {
+    for (const language of ['en', 'ja'] as const) {
+      const said = count[language].replace('{status}', status.text[language]).replace('{count}', '0')
+      expect(summary.includes(said), `no status count (${said})`).toBe(false)
+    }
+  }
 })
 
 // Spec: FR-131, FR-155
