@@ -619,16 +619,22 @@ const PALETTE_FAINT_CSS =
   `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.commandPalette}"]:not(:hover)` +
   `{opacity:${PALETTE_FAINTNESS};}`
 
-// Spec: IMPS-1117
+// Why: marks an entrance whose ground is a state fill other than EN-1 / EN-2 (EN-6, EN-8), so the hover keeps that fill.
+export const STATE_FILLED_ATTRIBUTE = 'data-state-filled'
+
+// Spec: IMPS-1117, IMPS-1118, EN-6, EN-8
 /** @purity pure */
 function entranceHoverGroundCss(): string {
   return (
     // Trap: `[data-icon]` without `button` tints the whole grab band, since IC-75 sits inside it.
     `[data-unit="${UNIT_ROW}"] button[data-icon]:not([aria-disabled="true"])` +
-    ':not([data-armed="true"]):not([data-pressed="true"]):not([data-pinned="true"])' +
+    `:not([data-armed="true"]):not([data-pressed="true"]):not([data-pinned="true"]):not([${STATE_FILLED_ATTRIBUTE}])` +
     // Why: `!important` because entrance grounds are inline declarations, which outrank any rule.
     `:hover{background:${stateGround(PAINT.hoveredEntrance, 'S-214')} !important;}` +
-    `[data-unit="${UNIT_ROW}"] button[data-armed="true"]:not([aria-disabled="true"]):hover{box-shadow:inset 0 0 0 100vmax ${stateGround(PAINT.hoveredEntrance, 'S-214')};}`
+    // Trap: replacing a state fill with the faint hover ground leaves the S-146 glyph on a near-white ground (DFC-4033).
+    `[data-unit="${UNIT_ROW}"] button[data-armed="true"]:not([aria-disabled="true"]):hover,` +
+    `[data-unit="${UNIT_ROW}"] button[${STATE_FILLED_ATTRIBUTE}]:not([aria-disabled="true"]):hover` +
+    `{box-shadow:inset 0 0 0 100vmax ${stateGround(PAINT.hoveredEntrance, 'S-214')};}`
   )
 }
 
@@ -793,6 +799,7 @@ export function commandEntry(host: Document, item: CommandItem): HTMLElement {
   if (item.isEnabled && item.isPressed) standing.push('EN-2')
   if (item.isEnabled && item.isChosen) standing.push('EN-6')
   const entry = made(host, 'button', base + entranceStateFill(standing))
+  if (standing.includes('EN-6') || standing.includes('EN-8')) entry.setAttribute(STATE_FILLED_ATTRIBUTE, 'true')
   entry.setAttribute('type', 'button')
   entry.setAttribute('data-icon', item.icon)
   entry.setAttribute('data-enabled', String(item.isEnabled))

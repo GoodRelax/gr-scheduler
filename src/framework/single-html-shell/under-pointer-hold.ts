@@ -175,6 +175,14 @@ export function underPointerHoldOf() {
       hintReleasedEntry = hintReleasedEntryAfter(hintReleasedEntry, input, isHeld, entryUnder)
     },
     /** @purity non-pure */
+    holdPartStill(part: ScreenPart | null): boolean {
+      if (isSameScreenPart(part, partUnderPointer)) return false
+      partUnderPointer = part
+      const entryUnder = partUnderPointer?.entry ?? null
+      hintReleasedEntry = entryUnder === hintReleasedEntry ? hintReleasedEntry : null
+      return true
+    },
+    /** @purity non-pure */
     walkOver(geometry: ScheduleGeometry, landed: Parameters<typeof pointerWalkOf>[2]): PointerWalk {
       if (pointerWalk?.geometry !== geometry || pointerWalk.landed !== landed) {
         pointerWalk = pointerWalkOf(geometry, grabSizesOf(), landed)
@@ -229,4 +237,18 @@ export function noteHintTarget(parts: Pick<FrameLoopParts, 'underPointer' | 'beg
   underPointer.holdHintTarget(next)
   parts.beginHintTargetDwell()
   parts.sendToSession(HINT_TARGET_CHANGED, frame)
+}
+
+// Spec: IN-3, SV-14
+// Why: a key (Esc closing a window) can take the part from under a still pointer, so read it again after each draw.
+/** @purity non-pure */
+export function rereadPartAfterDraw(
+  parts: Pick<FrameLoopParts, 'underPointer' | 'pointerPress' | 'screen' | 'beginHintTargetDwell' | 'sendToSession'>,
+  frame: FrameValues,
+): void {
+  const { underPointer, screen } = parts
+  const at = underPointer.pointerAt()
+  if (at === null || screen === undefined || parts.pointerPress.pressed() !== null) return
+  if (!underPointer.holdPartStill(screen.surface.readScreenPartAt(at.x, at.y))) return
+  noteHintTarget(parts, frame)
 }

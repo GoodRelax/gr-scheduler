@@ -73,7 +73,7 @@ import {
 import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
 import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
-import { familyPointedIn, type HintHolder } from './under-pointer-hold'
+import { familyPointedIn, rereadPartAfterDraw, type HintHolder } from './under-pointer-hold'
 import { delayDiagnosticsNow, isDelayDiagnosticsReportOpen } from './delay-diagnostics-hold'
 import { SEARCH_WORD_ROW } from './input-context-collection'
 import { placeWithTop, pruneChoiceTo, undoneStepCount, writeScrollPlace } from './document-write-gate'
@@ -586,6 +586,7 @@ export function runFrame(parts: FrameLoopParts): void {
       screenViewReadingsOf(document, regions, layout, heldWholeOf(pointerPress.pressed()), readScreenViewReadingsTaken(parts, values, pointerRestedMs, hintTargetDwellMs)),
     )
   showScreenViewAndPlaceFocus(parts, screen, screenView)
+  rereadPartAfterDraw(parts, values)
   // Why: recorded once the focus is placed, so IR-1 reads where this frame left it.
   recordFrame(parts, parts.interactionRecorder, drawnSvg, layout)
 }

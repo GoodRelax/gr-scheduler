@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 545 | 6916 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 213 | 1440 | 2 | 0 | 0 | 1 |
+| `system` | TS-3 | - | 214 | 1442 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 259 | 4839 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1044 | 13319 | 13 | 1 | 14 | 5 |
+| **all** | | | 1045 | 13321 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -980,6 +980,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/dfc-3710-the-fill-opacity-fields-on-the-shipped-build.test.ts` | 2 | - | - | - | PR-24, PR-27, S-370, S-371, S-375 | - | - | - | - |
 | `tests/system/dfc-3853-dfc-3854-the-head-under-the-filter-band-and-the-shape-of-a-held-drag.test.ts` | 5 | - | - | T-109, T-329, T-368 | AM-3, GR-22, HF-10, HF-12, HR-2, IC-1, IC-71, IC-143, IN-2, OP-3, PK-19, PTD-1, S-56, S-79, S-208, S-533, TV-2, TV-5, TV-11, U-32, U-50 | - | - | - | - |
 | `tests/system/dfc-3856-the-root-head-on-the-frozen-owner-plan.test.ts` | 5 | - | - | T-109 | HF-10, HF-12, HF-16, HR-7, IC-1, IC-71, OP-3, TV-11 | - | - | - | - |
+| `tests/system/dfc-4033-dfc-4035-edge-look-fixes.test.ts` | 2 | - | - | T-212 | EN-6, EZ-2, IN-3, RW-11, S-124, S-439, SV-3, SV-14 | - | - | - | - |
 | `tests/system/display-words-reasons-and-watermark.test.ts` | 5 | FR-020, UC-003 | - | T-025, T-103, T-233, T-234 | IC-66, QN-3, U-14 | - | - | - | - |
 | `tests/system/divider-color-corner-and-sticky-field.test.ts` | 4 | FR-006, FR-019, FR-029, FR-039, FR-065, FR-072 | - | T-016, T-023b, T-025, T-109, T-206, T-217, T-236, T-305 | AM-3, IC-16, IC-17, IN-2, MK-13, PR-21, PR-28, S-72, S-73, S-132, S-134, S-149, S-193, S-208 | - | - | - | - |
 | `tests/system/drawn-svg-normalization.sws.test.ts` | 4 | FR-020, SWS-7 | - | T-025, T-218, T-231 | NS-1, TS-3, WY-2 | - | - | - | - |
