@@ -448,6 +448,7 @@ export const STYLE = {
   notices:
     'position:absolute;left:0;right:0;pointer-events:none;' +
     'display:flex;flex-direction:column;align-items:center;',
+  // Spec: NT-10, S-641, S-642, S-643
   notice:
     `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.noticeGround};` +
     `color:${PAINT.ink};border:1px solid ${PAINT.noticeRule};pointer-events:auto;` +
