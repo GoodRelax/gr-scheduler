@@ -544,8 +544,8 @@ function typeIntoControl(host: Document, control: TextEntryControl, text: string
   ;(control as Partial<HTMLElement>).dispatchEvent?.(new Event('input', { bubbles: true }))
 }
 
-// Spec: PR-51, PR-53, PR-55, CHN-9, JDG-3316
-// Why: a link copied from a page carries its page name as the link's words; a title already written is kept.
+// Spec: PR-51, PR-53, PR-55, CHN-9, JDG-3316, SCN-107
+// Why: a copied link carries its page name as its words; it replaces the whole address but keeps a written title.
 /** @purity non-pure */
 function fillHyperlinkOnPaste(panel: PanelFieldHold, event: Event): void {
   const control = textEntryControlOf(event.target)
@@ -554,6 +554,7 @@ function fillHyperlinkOnPaste(panel: PanelFieldHold, event: Event): void {
   const pasted = pastedHyperlinkOf(event)
   if (pasted === null) return
   if (typeof event.preventDefault === 'function') event.preventDefault()
+  if (typeof control.select === 'function') control.select()
   typeIntoControl(panel.hands.host, control, pasted.address)
   if (pasted.title === '') return
   const title = titleControlOf(panel, named.key)

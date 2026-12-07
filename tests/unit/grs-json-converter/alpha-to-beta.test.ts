@@ -898,6 +898,19 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect(notes.filter((one) => one.startsWith('DATA LOSS: ') && one.includes('is not a date-time'))).toHaveLength(3)
   })
 
+  it('IV-25: a carried hyperlink address that runs in the page is dropped with its title and a DATA LOSS note', () => {
+    const doc = twoTasks()
+    doc.schedule.tasks[0].carry = { Priority: '500', Hyperlink: 'Page A', HyperlinkAddress: ' Java\tScript:alert(1)' }
+    doc.schedule.tasks[1].carry = { Hyperlink: 'Page B', HyperlinkAddress: 'https://example.com/b' }
+    const { beta, notes } = convert(doc)
+    const [first, second] = beta.scheduleData.tasks
+    expect(first.hyperlinkAddress).toBeUndefined()
+    expect(first.hyperlink).toBeUndefined()
+    expect(first.grs.passthrough).toEqual({ Priority: '500' })
+    expect(second).toMatchObject({ hyperlink: 'Page B', hyperlinkAddress: 'https://example.com/b' })
+    expect(notes.filter((one) => one.startsWith('DATA LOSS: ') && one.includes('(IV-25)'))).toHaveLength(1)
+  })
+
   it('a task that is its own parent is still refused: the alpha GRS refused it too (IV-4)', () => {
     const doc = twoTasks()
     doc.schedule.tasks[0].parentTaskUid = 1
@@ -932,6 +945,7 @@ describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
     'IV-22': 'convertTaskStyle writes the shape from Task.milestone',
     'IV-23': 'convertTask writes a style for every task',
     'IV-24': ALPHA_REFUSED_TOO,
+    'IV-25': 'IV-25 case (a carried hyperlink address that runs in the page)',
   }
   const FOREIGN_KEYS: Record<string, string> = {
     'Assignment.resourceUid -> Resource.uid': 'assignment case',
