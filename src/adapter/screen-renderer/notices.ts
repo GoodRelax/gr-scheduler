@@ -399,6 +399,15 @@ function isStartupPending(notice: Notice): boolean {
   return notice.manner === STARTUP_PENDING_MANNER
 }
 
+const COUNT_SLOT = '{count}'
+
+// Spec: NT-3, IMPS-2033, RS-98, JDG-4568
+/** @purity pure */
+function countedText(word: string, affectedCount: number | null): Pick<Notice, 'text' | 'affectedCount'> {
+  if (affectedCount === null || !word.includes(COUNT_SLOT)) return { text: word, affectedCount }
+  return { text: word.split(COUNT_SLOT).join(String(affectedCount)), affectedCount: null }
+}
+
 /** @purity pure */
 function toldNotice(raised: RaisedNotice, language: DisplayLanguage): Notice {
   const nextStep = reasonWord(raised.reason, 'nextStep', language)
@@ -406,10 +415,9 @@ function toldNotice(raised: RaisedNotice, language: DisplayLanguage): Notice {
   return {
     manner: raised.manner,
     mannerText: mannerText(raised.manner, language),
-    text: reasonWord(raised.reason, 'text', language),
+    ...countedText(reasonWord(raised.reason, 'text', language), raised.affectedCount),
     nextSteps: nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep],
     ...(link === null ? {} : { nextStepLinks: [link] }),
-    affectedCount: raised.affectedCount,
     dismissText: dismissText(language),
     dismissKey: dismissKeyOf(raised),
     raisedNotices: [raised],
