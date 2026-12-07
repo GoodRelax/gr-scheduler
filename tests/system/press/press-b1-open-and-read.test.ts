@@ -466,12 +466,15 @@ test('DFC-720: Ctrl+S on a document opened from MSPDI writes GRS JSON and never 
   }
 })
 
-// Spec: EX-3, EX-6, RS-77, RS-15, IMPS-1126
-test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-15), a progress edit on a file with work (RS-77), no free fade frame (RS-15)', async () => {
+// Spec: EX-3, EX-6, RS-77, RS-15, RS-96, IMPS-2022, SCN-76, IMPS-1126
+test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-96), a progress edit on a file with work (RS-77), no free fade frame (RS-15)', async () => {
   const before = await documentText()
   await openFile('press-557-broken.xml', '<?xml version="1.0"?><Project xmlns="http://schemas.microsoft.com/project"><Tasks><Task></Project>')
   const toldBroken = await shownNow()
-  expect(toldBroken, `the unreadable MSPDI was not told with RS-15; shown: ${toldBroken.slice(0, 300)}`).toContain(reason('RS-15').text.en)
+  // Why: IMPS-2022 tells a file that is not closed XML with RS-96 and the schema names, and SCN-76 says RS-15 is not shown.
+  expect(toldBroken, `the unreadable MSPDI was not told with RS-96; shown: ${toldBroken.slice(0, 300)}`).toContain(reason('RS-96').text.en)
+  expect(toldBroken, 'IMPS-2022: RS-96 names the MSPDI schemas GRS reads').toContain(reason('RS-96').nextStep.en)
+  expect(toldBroken, 'SCN-76: the unreadable MSPDI is not told with RS-15').not.toContain(reason('RS-15').text.en)
   expect(await documentText(), 'the unreadable file changed the document').toBe(before)
   await dismissAll()
   const withWork = mspdiTask(51, 'Work task', '<Start>2026-04-06T08:00:00</Start><Finish>2026-04-10T17:00:00</Finish><Duration>PT40H0M0S</Duration><DurationFormat>7</DurationFormat><Work>PT40H0M0S</Work>')

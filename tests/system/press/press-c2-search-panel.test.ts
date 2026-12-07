@@ -141,8 +141,20 @@ const filterMarks = (): Promise<{ readonly value: string; readonly label: string
   }, P)
 
 const menuCount = (): Promise<number> => page.locator(`${P} [data-search-filter-menu]`).count()
+// Spec: IF-9
+// Why: the question IF-9 answers -- is the focus in a field that takes typed text -- read off the page.
+const focusedTextField = (): Promise<boolean> =>
+  page.evaluate(() => {
+    const at = document.activeElement
+    if (at instanceof HTMLTextAreaElement) return true
+    if (at instanceof HTMLInputElement) return ['text', 'search', ''].includes(at.type)
+    return at instanceof HTMLElement && at.isContentEditable
+  })
 
+// Why: the table scrolls sideways, and a heading near the right edge can lie under the table's vertical scrollbar
+// (measured in Chromium on Linux: SQ-13's IC-122 at x 947 in a 960 px window), so the heading is scrolled into view first.
 const openFilter = async (column: string): Promise<void> => {
+  await page.evaluate((asked: string) => document.querySelector(asked)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }), `${P} thead th[data-column="${column}"]`)
   await pressSelector(`${P} thead th[data-column="${column}"] [data-icon="IC-122"]`)
   await expect(page.locator(`${P} [data-search-filter-menu]`)).toHaveCount(1)
 }
@@ -452,8 +464,8 @@ test('DFC-1645: the filter opens as a dropdown under its heading cell, from IC-1
   }
 })
 
-// Spec: SV-7, SV-8, SV-14, IN-4
-test('DFC-1362: IC-122 opens the filter, a value toggles rows, IC-124 sorts, the first Esc closes only the filter', async () => {
+// Spec: SV-7, SV-8, SV-14, IN-4, IF-9
+test('DFC-1362: IC-122 opens the filter, a value toggles rows, IC-124 sorts, the first Esc closes only the filter, the next leaves the field, the third closes the panel', async () => {
   const total = await rowCount()
   await openFilter('SQ-5')
   const marks = await filterMarks()
@@ -474,12 +486,18 @@ test('DFC-1362: IC-122 opens the filter, a value toggles rows, IC-124 sorts, the
   const menusAfterEsc = await menuCount()
   const panelAfterEsc = await page.locator(P).count()
   const focusInside = await page.evaluate((asked: string) => document.querySelector(asked)?.contains(document.activeElement) ?? false, P)
+  const fieldAfterEsc = await focusedTextField()
   await page.keyboard.press('Escape')
   await settle(page)
   const panelAfterSecond = await page.locator(`${P} tbody`).count()
+  const fieldAfterSecond = await focusedTextField()
+  const focusInsideAfterSecond = await page.evaluate((asked: string) => document.querySelector(asked)?.contains(document.activeElement) ?? false, P)
+  await page.keyboard.press('Escape')
+  await settle(page)
+  const panelAfterThird = await page.locator(`${P} tbody`).count()
   test.info().annotations.push({
     type: 'measured',
-    description: `${marks.length} values; ${total} rows, without "${done}" ${narrowed} (${withValue} had it), re-checked ${back}; IC-124 first row "${first}" (expected "${last}"); 1st Esc: menus ${menusAfterEsc}, panel ${panelAfterEsc}, focus in panel ${String(focusInside)}; 2nd Esc: panel ${panelAfterSecond}`,
+    description: `${marks.length} values; ${total} rows, without "${done}" ${narrowed} (${withValue} had it), re-checked ${back}; IC-124 first row "${first}" (expected "${last}"); 1st Esc: menus ${menusAfterEsc}, panel ${panelAfterEsc}, focus in panel ${String(focusInside)}, focus in a text field ${String(fieldAfterEsc)}; 2nd Esc: panel ${panelAfterSecond}, focus in a text field ${String(fieldAfterSecond)}, focus in panel ${String(focusInsideAfterSecond)}; 3rd Esc: panel ${panelAfterThird}`,
   })
   expect(narrowed).toBe(total - withValue)
   expect(back).toBe(total)
@@ -487,7 +505,13 @@ test('DFC-1362: IC-122 opens the filter, a value toggles rows, IC-124 sorts, the
   expect(menusAfterEsc, 'the first Esc closes the filter').toBe(0)
   expect(panelAfterEsc, 'the first Esc keeps the panel').toBe(1)
   expect(focusInside, 'the focus stays in the panel').toBe(true)
-  expect(panelAfterSecond, 'the second Esc closes the panel').toBe(0)
+  // Why: the closed filter hands the focus back to the word field (SV-2); while it is there IN-4 takes the next Esc
+  // as the field's own edit, which leaves the field for the panel, so the panel closes on the third (CR-874).
+  expect(fieldAfterEsc, 'premise of IN-4: after the filter closes the focus is in a text field').toBe(true)
+  expect(panelAfterSecond, 'IN-4: the second Esc leaves the field and keeps the panel').toBe(1)
+  expect(fieldAfterSecond, 'IN-4: the second Esc takes the focus out of the field').toBe(false)
+  expect(focusInsideAfterSecond, 'IN-4: the focus left the field for the panel').toBe(true)
+  expect(panelAfterThird, 'SV-14: the third Esc closes the panel').toBe(0)
   await openPanel()
   await clearViews()
 })
