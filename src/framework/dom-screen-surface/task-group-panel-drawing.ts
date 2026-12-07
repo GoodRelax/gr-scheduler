@@ -440,6 +440,21 @@ interface PendingTaskGroupLink {
 // Why: one per page: the press redraws the panel and replaces the element pressed.
 let pendingTaskGroupLink: PendingTaskGroupLink | null = null
 let isTaskGroupLinkWatched = false
+let isPressDraggedPast: NonNullable<ScreenSurfaceWiring['isPressDraggedPast']> = () => false
+
+// Spec: HF-21, S-208
+// Why: the press point and S-208 are the input translator's, read through the shell, so the link and the drag part at one distance.
+/** @purity non-pure */
+export function watchTaskGroupLinkDrags(wiring: Pick<ScreenSurfaceWiring, 'isPressDraggedPast'>): void {
+  isPressDraggedPast = wiring.isPressDraggedPast ?? isPressDraggedPast
+}
+
+/** @purity non-pure */
+function noteTaskGroupLinkDrag(event: Event): void {
+  const held = pendingTaskGroupLink
+  const pointer = event as PointerEvent
+  if (held !== null && held.timer === null && isPressDraggedPast({ x: pointer.clientX, y: pointer.clientY })) held.isCarried = true
+}
 
 /** @purity non-pure */
 function forgetPendingTaskGroupLink(): void {
@@ -453,7 +468,9 @@ function forgetPendingTaskGroupLink(): void {
 function watchTaskGroupLinkRelease(host: Document): void {
   if (isTaskGroupLinkWatched || typeof host.addEventListener !== 'function') return
   isTaskGroupLinkWatched = true
-  host.addEventListener('pointerup', /** @purity non-pure */ () => {
+  host.addEventListener('pointermove', noteTaskGroupLinkDrag, true)
+  host.addEventListener('pointerup', /** @purity non-pure */ (event: Event) => {
+    noteTaskGroupLinkDrag(event)
     const held = pendingTaskGroupLink
     if (held === null || held.timer !== null) return
     held.timer = setTimeout(/** @purity non-pure */ () => {

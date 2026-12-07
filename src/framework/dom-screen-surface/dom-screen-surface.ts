@@ -26,7 +26,7 @@ import { appHeaderStyle, fillAppHeader } from './app-header-drawing'
 import { confirmationElement, noticeElement } from './notices-drawing'
 import { PALETTE_GRAB_BAND_ENTRY, paletteElement } from './command-palette-drawing'
 import { fieldEditingOf } from './field-editing'
-import { keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
+import { hyperlinkMarkPartOf, keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
 import {
   fillPropertiesPanel,
   fitPanelFields,
@@ -47,7 +47,7 @@ import {
   headFoldedTaskGroupCountRight,
   markFoldedTaskGroupCount,
   markHeadEntries,
-  taskGroupControlsHeightReporter,
+  taskGroupControlsHeightReporter, watchTaskGroupLinkDrags,
   taskGroupControlsMeasureKey,
   taskGroupGrabCuesOf,
   taskGroupRowsOf,
@@ -666,7 +666,7 @@ export function boxStyle(box: ScreenRect): string {
 /** @purity pure */
 export function anchorKey(anchor: TooltipAnchor): string {
   if (anchor.kind === 'icon') {
-    return [anchor.kind, anchor.surface, anchor.icon, anchor.taskGroupId].filter((one) => one !== undefined).join(' ')
+    return [anchor.kind, anchor.surface, anchor.icon, anchor.taskGroupId, anchor.hyperlinkFigure].filter((one) => one !== undefined).join(' ')
   }
   if (anchor.kind === 'taskGroupTitle') return `taskGroupTitle ${anchor.taskGroupId}`
   if (anchor.kind === 'scrollbar') return `scrollbar ${anchor.axis}`
@@ -842,6 +842,7 @@ export interface ScreenSurfaceWiring {
   readonly holdFocusPropertyField?: (focus: (row: string) => boolean) => void
   readonly holdReadWatermarkUnlockAnswer?: (read: () => string) => void
   readonly onSearchWordTyped?: () => void
+  readonly isPressDraggedPast?: (at: { readonly x: number; readonly y: number }) => boolean
   // Why: on the wiring, not the seam: the focus and the settled filter changes are no member IF-9 lists.
   readonly holdWindowReaders?: (readers: WindowReaders) => void
   readonly readTheme: () => ScreenTheme
@@ -1075,8 +1076,7 @@ function readScreenPartAttributes(first: Element | null, root: Element) {
   let entry: string | null = null, format: string | null = null, group: string | null = null
   let uid: string | null = null, panel: string | null = null, part: string | null = null
   let dismissKey: string | null = null, answer: string | null = null, axis: string | null = null
-  let onImportReportDismiss = false
-  let onGrabStrip = false
+  let onImportReportDismiss = false, onGrabStrip = false
   while (node !== null && node !== root) {
     entry = entry ?? node.getAttribute('data-icon')
     format = format ?? node.getAttribute('data-format')
@@ -1185,11 +1185,11 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   }
 
   const reportRowControlsHeight = taskGroupControlsHeightReporter(taskGroupTitleTree, readClockMs, wiring)
+  watchTaskGroupLinkDrags(wiring)
 
   const help = helpWindowPainter(host, helpLayer)
 
   const searchPanel = searchPanelPainter(host, searchPanelLayer, () => wiring.onSearchWordTyped?.())
-
   const report = searchPanelPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY)
 
   const resourceList = searchPanelPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY)
@@ -1360,7 +1360,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     const first: Element | null = ask.call(host, x, y)
     const { isRootReached, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss } =
       readScreenPartAttributes(first, root)
-    if (!isRootReached || part === null) return windowsAnswerAt({ x, y, first, walked: null })
+    if (!isRootReached || part === null) return windowsAnswerAt({ x, y, first, walked: hyperlinkMarkPartOf(first) })
     return windowsAnswerAt({ x, y, first, walked: closeOnlyTitledGrabOf(modalLayer, first, {
       part: part === ROLE.taskGroupTitleTree ? ROLE.taskGroupPanel : part,
       entry,

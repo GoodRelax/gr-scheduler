@@ -48,6 +48,7 @@ import {
 import {
   commandFromInput,
   fitWrites,
+  hasDraggedPastThreshold,
   type HumanInput,
   type InputAction,
   type InputContext,
@@ -296,6 +297,9 @@ export interface FrameLoop {
   fullScreenChanged(isFullScreen: boolean): void
   /** @purity non-pure */
   pressContinued(): void
+  // Spec: HF-21, S-208
+  /** @purity semi-pure-mutable */
+  isPressDraggedPast(at: { readonly x: number; readonly y: number }): boolean
   /** @purity non-pure */
   fileDropped(): void
   /** @purity non-pure */
@@ -759,14 +763,12 @@ export function frameLoop(
       if (session !== before && isSizeSettled(environment)) ask(parts)
     },
     /** @purity non-pure */
-    pressContinued(): void {
-      if (isSizeSettled(environment)) ask(parts)
-    },
+    pressContinued: () => void (isSizeSettled(environment) && ask(parts)),
+    /** @purity semi-pure-mutable */
+    isPressDraggedPast: (at) => isHeldPressDraggedPast(pointerPress, at),
     // Why: the store took the file in its capture listener; a host with no store still wakes (FT-1).
     /** @purity non-pure */
-    fileDropped(): void {
-      askToOpenDroppedFile(hands)
-    },
+    fileDropped: () => askToOpenDroppedFile(hands),
     // Spec: OP-17, T-280
     /** @purity non-pure */
     fileDragMoved(isOver: boolean): void {
@@ -775,6 +777,14 @@ export function frameLoop(
       if (session !== before && isSizeSettled(environment)) ask(parts)
     },
   }
+}
+
+// Spec: HF-21, S-208
+// Why: the translator's own press and threshold, so a task group name's link and its drag part at one distance.
+/** @purity semi-pure-mutable */
+function isHeldPressDraggedPast(pointerPress: PointerPressHold, at: { readonly x: number; readonly y: number }): boolean {
+  const pressed = pointerPress.pressed()
+  return pressed !== null && hasDraggedPastThreshold(pressed, at)
 }
 
 // <generated -- do not edit by hand>

@@ -674,7 +674,7 @@ export type TooltipRow =
   | { readonly kind: 'note'; readonly text: string }
 
 export type TooltipAnchor =
-  | { readonly kind: 'icon'; readonly icon: IconId; readonly surface?: string; readonly taskGroupId?: string }
+  | { readonly kind: 'icon'; readonly icon: IconId; readonly surface?: string; readonly taskGroupId?: string; readonly hyperlinkFigure?: string }
   | { readonly kind: 'task'; readonly taskUid: number }
   | { readonly kind: 'deadline'; readonly taskUid: number }
   | { readonly kind: 'baseline'; readonly taskUid: number }

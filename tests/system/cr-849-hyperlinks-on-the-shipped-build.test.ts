@@ -1,6 +1,10 @@
 // CR-849 on the shipped build: hyperlink marks (IMPS-2030 .. IMPS-2032), task group name links (HF-21), PR-51 paste, RS-97.
 
+import { readRepoFile } from '../spec-files'
+import { join } from 'node:path'
+
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { bare, specTable } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { settle } from './cr-570-tree-state-stage'
 import { readDocumentOf, rowIdOf } from './w3-t1-stage'
@@ -10,6 +14,21 @@ const COMMENT = 'aaaaaaaa-0000-4000-8000-000000000002'
 const TASK_ADDRESS = 'https://example.com/spec'
 const GROUP_ADDRESS = 'https://example.com/board'
 const COMMENT_ADDRESS = 'https://example.com/note'
+
+// Spec: S-124, T-212
+const S_124_MS = Number(/\d+/.exec(bare(specTable('T-212').rows.find((row) => row.id === 'S-124')?.by['値'] ?? ''))?.[0])
+// Spec: S-208, T-206
+const S_208_PX = Number(/\d+/.exec(bare(specTable('T-206').rows.find((row) => row.id === 'S-208')?.by['既定'] ?? ''))?.[0])
+
+// Spec: IC-171, FR-038
+const IC_171_HINTS: readonly string[] = Object.values(
+  (JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+    icons: { specTableRowId: string; hint?: Record<string, string> }[]
+  }).icons.find((one) => one.specTableRowId === 'IC-171')?.hint ?? {},
+)
+
+// Spec: U-53
+const TOOLTIP = `[data-role="${bare(specTable('T-103').rows.find((row) => row.id === 'U-53')?.cells[0] ?? '')}"] [role="tooltip"][data-anchor*="IC-171"]`
 
 let browser: Browser | null = null
 
@@ -88,10 +107,10 @@ test('SCN-105: a task with an address carries the mark, a press on it opens a ne
       href: one.getAttribute('href'),
       target: one.getAttribute('target'),
       rel: one.getAttribute('rel'),
-      hint: one.querySelector('title')?.textContent ?? '',
+      nativeHint: one.querySelector('title'),
       cursor: getComputedStyle(one).cursor,
     }))
-    expect(mark).toEqual({ href: TASK_ADDRESS, target: '_blank', rel: 'noopener noreferrer', hint: `Basic design\n${TASK_ADDRESS}`, cursor: 'pointer' })
+    expect(mark).toEqual({ href: TASK_ADDRESS, target: '_blank', rel: 'noopener noreferrer', nativeHint: null, cursor: 'pointer' })
 
     const at = await centerOf(page, `${CANVAS_SVG} [data-figure="task-1-hyperlink"]`)
     expect(at).not.toBeNull()
@@ -103,6 +122,45 @@ test('SCN-105: a task with an address carries the mark, a press on it opens a ne
     await opened.close()
     await settle(page)
     expect(await page.$(`${PROPERTIES}[data-showing="selection"]`), 'the press chose no task').toBeNull()
+  } finally {
+    await stage.close()
+  }
+})
+
+/** @purity semi-pure-mutable */
+async function tooltipLines(page: Page): Promise<string[] | null> {
+  return page.evaluate((wanted: string) => {
+    const tip = document.querySelector(wanted) as HTMLElement | null
+    return tip === null ? null : tip.innerText.split('\n').map((line) => line.trim()).filter((line) => line !== '')
+  }, TOOLTIP)
+}
+
+// Spec: IMPS-2031, EZ-2, S-124
+for (const { figure, lines } of [
+  { figure: 'task-1-hyperlink', lines: ['Basic design', TASK_ADDRESS] },
+  { figure: `comment-${COMMENT}-hyperlink`, lines: [COMMENT_ADDRESS] },
+]) test(`IMPS-2031: the mark's EZ-2 hint is the IC-171 words, then the title and the address (${figure})`, async () => {
+  const stage = await openWith(need(), linkedDocument())
+  try {
+    const { page } = stage
+    const at = await centerOf(page, `${CANVAS_SVG} [data-figure="${figure}"]`)
+    expect(at).not.toBeNull()
+    if (at === null) return
+    await page.mouse.move(at.x, at.y)
+    await page.waitForTimeout(S_124_MS / 2)
+    expect(await tooltipLines(page), 'EZ-2: nothing before S-124').toBeNull()
+    await expect.poll(() => tooltipLines(page), { timeout: 15_000 }).not.toBeNull()
+    const shown = (await tooltipLines(page)) ?? []
+    expect(IC_171_HINTS, 'the first line is the IC-171 words').toContain(shown[0])
+    expect(shown.slice(1)).toEqual(lines)
+
+    const placed = await page.$eval(TOOLTIP, (one) => one.getBoundingClientRect().top)
+    await page.mouse.move(at.x + 1, at.y + 1)
+    await settle(page)
+    expect(await page.$eval(TOOLTIP, (one) => one.getBoundingClientRect().top), 'EZ-2: a move inside keeps it in place').toBe(placed)
+
+    await page.mouse.move(at.x - 200, at.y + 200)
+    await expect.poll(() => tooltipLines(page), { timeout: 10_000 }).toBeNull()
   } finally {
     await stage.close()
   }
@@ -155,6 +213,31 @@ test('SCN-106: one press on a linked task group name opens it after the wait, a 
     const double = await popupAfter(page, () => page.mouse.dblclick(at.x, at.y), 900)
     expect(double, 'a double click opens no link').toEqual([])
     await page.waitForSelector(`${PROPERTIES}[data-showing="selection"]`, { timeout: 10_000 })
+  } finally {
+    await stage.close()
+  }
+})
+
+// Spec: HF-21, S-208
+for (const { name, dx, dy } of [
+  { name: 'down', dx: 0, dy: 80 },
+  { name: 'right', dx: 40, dy: 0 },
+  { name: 'just past S-208', dx: 0, dy: S_208_PX + 2 },
+]) test(`HF-21: a press on a linked task group name moved past S-208 opens no link (${name})`, async () => {
+  const stage = await openWith(need(), linkedDocument())
+  try {
+    const { page } = stage
+    await answerTargets(page)
+    const at = await centerOf(page, GROUP_LINK(2))
+    expect(at).not.toBeNull()
+    if (at === null) return
+    const opened = await popupAfter(page, async () => {
+      await page.mouse.move(at.x, at.y)
+      await page.mouse.down()
+      await page.mouse.move(at.x + dx, at.y + dy, { steps: 8 })
+      await page.mouse.up()
+    }, 900)
+    expect(opened, 'a press carried past S-208 is a drag, never the link').toEqual([])
   } finally {
     await stage.close()
   }

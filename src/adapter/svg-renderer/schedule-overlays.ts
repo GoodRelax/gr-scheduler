@@ -456,29 +456,33 @@ export function overlayParts(input: OverlaysInput): OverlayParts {
 }
 
 // Spec: IMPS-2030, IMPS-2032, IV-25
-export interface DrawnHyperlink {
+interface DrawnHyperlink {
   readonly address: string
-  readonly title: string | null
 }
 
-type LinkedRow = { readonly hyperlinkAddress?: string; readonly hyperlink?: string }
+type LinkedRow = { readonly hyperlinkAddress?: string }
 
 // Spec: IV-25
 // Why: the places of the addresses that run in the page, as the document invariant reads them.
 /** @purity pure */
-function drawnHyperlinksOf<TKey>(schedule: ScheduleData, list: 'tasks' | 'commentBoxes', keyOf: (row: never) => TKey): ReadonlyMap<TKey, DrawnHyperlink> {
-  const running = new Set(scheduleViolations(schedule, {}, ['IV-25']).map(/** @purity pure */ (one) => one.at))
+function runningHyperlinksOf(schedule: ScheduleData): ReadonlySet<string> {
+  return new Set(scheduleViolations(schedule, {}, ['IV-25']).map(/** @purity pure */ (one) => one.at))
+}
+
+/** @purity pure */
+function drawnHyperlinksOf<TKey>(
+  schedule: ScheduleData, running: ReadonlySet<string>, list: 'tasks' | 'commentBoxes', keyOf: (row: never) => TKey,
+): ReadonlyMap<TKey, DrawnHyperlink> {
   const drawn = new Map<TKey, DrawnHyperlink>()
   for (const [index, row] of ((schedule[list] ?? []) as readonly LinkedRow[]).entries()) {
     const address = row.hyperlinkAddress?.trim() ?? ''
     if (address === '' || running.has(`/scheduleData/${list}/${index}/hyperlinkAddress`)) continue
-    const title = row.hyperlink?.trim() ?? ''
-    drawn.set(keyOf(row as never), { address, title: title === '' ? null : title })
+    drawn.set(keyOf(row as never), { address })
   }
   return drawn
 }
 
-// Spec: IMPS-2031
+// Spec: IMPS-2031, EZ-2
 // Why: a new tab that hears neither this page nor the press; the input source leaves the press to the browser.
 const HYPERLINK_LINK_ATTRIBUTES = 'target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-grs-hyperlink="icon"'
 
@@ -505,11 +509,7 @@ function hyperlinkMarkSvg(link: DrawnHyperlink, box: ScreenRect, ink: string, pi
     `<g transform="translate(${rounded(box.x)} ${rounded(box.y)}) scale(${rounded(box.width / HYPERLINK_GLYPH_GRID)})">` +
     `<rect width="${HYPERLINK_GLYPH_GRID}" height="${HYPERLINK_GLYPH_GRID}" fill="transparent"/>${paths}</g>`
   if (picture !== 'screen') return `<g${figureKey(key)}>${glyph}</g>`
-  const hint = link.title === null ? link.address : `${link.title}\n${link.address}`
-  return (
-    `<a href="${escaped(link.address)}" ${HYPERLINK_LINK_ATTRIBUTES} style="cursor:pointer"${figureKey(key)}>` +
-    `<title>${escaped(hint)}</title>${glyph}</a>`
-  )
+  return `<a href="${escaped(link.address)}" ${HYPERLINK_LINK_ATTRIBUTES} style="cursor:pointer"${figureKey(key)}>${glyph}</a>`
 }
 
 // Spec: IMPS-2030, IMPS-2032
@@ -520,17 +520,20 @@ function hyperlinkMarkParts(input: OverlaysInput): readonly string[] {
   if (schedule === undefined) return []
   const picture = input.picture ?? 'screen'
   const parts: string[] = []
-  const ofTask = drawnHyperlinksOf(schedule, 'tasks', /** @purity pure */ (row: { readonly uid: number }) => row.uid)
-  for (const [taskUid, link] of ofTask) {
-    const task = geometry.tasks.find(/** @purity pure */ (one) => one.taskUid === taskUid)
-    const placed = layout.placements.find(/** @purity pure */ (one) => one.taskUid === taskUid)
-    if (task?.label === null || task === undefined || placed === undefined || placed.label === '') continue
+  const running = runningHyperlinksOf(schedule)
+  const ofTask = drawnHyperlinksOf(schedule, running, 'tasks', /** @purity pure */ (row: { readonly uid: number }) => row.uid)
+  const figures = new Map(geometry.tasks.map(/** @purity pure */ (one) => [one.taskUid, one]))
+  for (const placed of layout.placements) {
+    const { taskUid } = placed
+    const link = ofTask.get(taskUid)
+    const task = figures.get(taskUid)
+    if (link === undefined || task?.label === null || task === undefined || placed.label === '') continue
     const size = placed.labelFontSize * TASK_MARK_OF_FONT
     const top = bandBaselineYOf(task.label, placed.labelFontSize) - placed.labelFontSize * 0.75 - size / 2
     const box = { x: task.label.x + task.label.width + 1, y: top, width: size, height: size }
     parts.push(hyperlinkMarkSvg(link, box, themed('S-168'), picture, `task-${taskUid}-hyperlink`))
   }
-  const ofComment = drawnHyperlinksOf(schedule, 'commentBoxes', /** @purity pure */ (row: { readonly id: string }) => row.id)
+  const ofComment = drawnHyperlinksOf(schedule, running, 'commentBoxes', /** @purity pure */ (row: { readonly id: string }) => row.id)
   for (const box of geometry.commentBoxes) {
     const link = ofComment.get(box.id)
     if (link === undefined) continue
