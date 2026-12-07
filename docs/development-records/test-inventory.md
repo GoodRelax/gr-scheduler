@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1442 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 259 | 4839 | 1 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 259 | 4843 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1045 | 13321 | 13 | 1 | 14 | 5 |
+| **all** | | | 1045 | 13325 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -312,7 +312,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-223-page-log.test.ts` | logAgentChangeTakenBack (non-pure), writePageLog (non-pure) | - | FR-031, UC-013 |
 | `tests/unit/uf-232-collect-press.test.ts` | collectPress (semi-pure-mutable), regionAtPointer (pure) | - | FR-052, T-289 |
 | `tests/unit/uf-233-delay-diagnostics-hold.test.ts` | advanceScreenSession (pure), answerDelayDiagnosticsEntry (non-pure), delayDiagnosisOf (pure), delayDiagnosticsHoldOf (non-pure), delayDiagnosticsNow (non-pure), emptySelection (pure), proposalsNotIssuedSinceRun (pure), showDelayDiagnostics (non-pure), showDiagnosisRow (non-pure) | - | FR-130, FR-133, FR-155, T-280 |
-| `tests/unit/uf-234-under-pointer-hold.test.ts` | answersAtPointerOf (non-pure), noteHintTarget (non-pure), regionAtPointer (pure), underPointerHoldOf (non-pure) | - | FR-037, T-023d |
+| `tests/unit/uf-234-under-pointer-hold.test.ts` | answersAtPointerOf (non-pure), noteHintTarget (non-pure), regionAtPointer (pure), rereadPartAfterDraw (non-pure), underPointerHoldOf (non-pure) | - | FR-037, T-023d |
 | `tests/unit/uf-235-input-reception.test.ts` | advanceScreenSession (pure), emptySelection (pure), isBrowserDefaultStopped (non-pure), parentTaskHoldOf (non-pure), receiveInput (non-pure), selectionWith (pure), underPointerHoldOf (non-pure) | - | FR-048, FR-071, FR-085, NFR-010, T-280, T-283, T-286 |
 | `tests/unit/uf-236-input-context-collection.test.ts` | collectInputContext (non-pure), emptySelection (pure), selectionWith (pure) | - | FR-134, T-280 |
 | `tests/unit/uf-237-action-carry-out.test.ts` | carryOutAction (non-pure), carryOutOwedAction (non-pure), emptySelection (pure), followChoiceOnPanel (non-pure), repeatHeldEntry (non-pure), selectionWith (pure), showPropertiesOfChoice (non-pure) | - | FR-025, FR-029, FR-031, FR-033, FR-053, FR-060, FR-068, FR-072, FR-085, FR-091, FR-095, FR-099, FR-150, FR-153, FR-159, FR-305, T-036, T-233, T-234 |
@@ -1341,7 +1341,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-223-page-log.test.ts` | 4 | FR-031, UC-013 | - | - | UF-223 | - | - | - | - |
 | `tests/unit/uf-232-collect-press.test.ts` | 11 | FR-052 | - | T-289 | AR-7, CS-2, GR-21, MK-9a, PTD-1, PTD-2, PTD-3, PTD-5, UF-232 | - | - | - | - |
 | `tests/unit/uf-233-delay-diagnostics-hold.test.ts` | 24 | FR-130, FR-133, FR-155 | - | T-280 | IC-52, IC-107, IC-168, RW-1, RW-3, RW-11, RW-14, RW-16, RW-19, S-445, S-451, S-484, UF-233 | - | - | - | - |
-| `tests/unit/uf-234-under-pointer-hold.test.ts` | 19 | FR-037 | - | T-023d | DC-1, DC-4, EZ-2, EZ-6, GR-23, IN-3, PTD-2, UF-234 | - | - | - | - |
+| `tests/unit/uf-234-under-pointer-hold.test.ts` | 23 | FR-037 | - | T-023d | DC-1, DC-4, EZ-2, EZ-6, GR-23, IN-3, PTD-2, SV-14, UF-234 | - | - | - | - |
 | `tests/unit/uf-235-input-reception.test.ts` | 26 | FR-048, FR-071, FR-085, NFR-010 | - | T-280, T-283, T-286 | CS-2, FT-1, IN-4, IN-4a, NT-4, NT-7, NT-8, RG-1, RG-2, RG-3, RG-4, RG-5, RG-6, RG-7, RG-8, RG-9, RG-12, RG-13, RG-14, RG-16, RG-17, S-484, SK-19, UF-235 | - | - | - | - |
 | `tests/unit/uf-236-input-context-collection.test.ts` | 47 | FR-134 | - | T-280 | IF-9, IN-5a, PI-18, RW-19, S-53, S-54, S-55, S-96, S-97, S-98, SV-2, SV-7, UF-236 | - | - | - | - |
 | `tests/unit/uf-237-action-carry-out.test.ts` | 64 | FR-025, FR-029, FR-031, FR-033, FR-053, FR-060, FR-068, FR-072, FR-085, FR-091, FR-095, FR-099, FR-150, FR-153, FR-159, FR-305 | - | T-036, T-233, T-234 | CY-8, FT-1, HF-14, IC-1, IC-13, IC-98, IC-115, IO-4, IO-6, IO-10, LM-14, NT-8, OP-2, OP-4, OP-13, OP-15, OW-2, PR-1, PR-21, QN-5, QN-17, RD-1, RD-2, RD-7, RS-3, RS-15, RS-24, RS-27, RS-42, RS-43, RS-65, RS-68, S-173, SK-4, SK-5, SK-6, SK-7, SK-9, SK-10, SK-11, SK-19, SK-21, SK-25, UF-237, WS-2 | - | - | - | - |
