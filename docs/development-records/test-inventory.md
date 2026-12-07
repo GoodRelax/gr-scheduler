@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 544 | 6915 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 545 | 6916 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 212 | 1429 | 2 | 0 | 0 | 1 |
+| `system` | TS-3 | - | 213 | 1440 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 259 | 4839 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1042 | 13307 | 13 | 1 | 14 | 5 |
+| **all** | | | 1044 | 13319 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -737,6 +737,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-3772-op-12-the-extension-ignores-case.contract.test.ts` | 7 | - | - | T-024 | IO-1, IO-2, IO-7, OP-12 | - | - | - | - |
 | `tests/contract/dfc-378-a-write-that-changed-nothing-answers-the-same-document.test.ts` | 19 | FR-020, FR-035, FR-039, FR-052, FR-063 | - | T-206 | CM-104, CM-111, S-3, S-75, UF-17 | - | - | - | - |
 | `tests/contract/dfc-3820-the-focused-report-window-is-named-for-the-esc-rung.contract.test.ts` | 2 | - | - | - | IN-4, RG-16, U-66 | - | - | - | - |
+| `tests/contract/dfc-4032-rs-98-puts-the-count-in-its-words.contract.test.ts` | 1 | - | - | - | NT-3, RS-98 | - | - | - | - |
 | `tests/contract/dfc-405-gr-21-the-grip-is-a-fraction-of-its-lane.test.ts` | 6 | - | - | T-206 | GR-21, S-205 | - | - | - | - |
 | `tests/contract/dfc-406-d-411-the-reason-a-refused-write-carries.test.ts` | 8 | FR-009 | - | T-016, T-037, T-233 | AG-9a, IV-2, NT-1, NT-3a, NT-8, RS-10, RS-55, RS-56, RS-58, RS-82, SK-19, UF-48 | - | - | - | - |
 | `tests/contract/dfc-407-417-418-the-three-fixes-of-2026-09-09.test.ts` | 5 | FR-013, FR-039, FR-043, FR-078, FR-094 | - | T-012, T-108, T-201, T-231, T-252 | AG-5, NS-3, S-24, S-63, S-64, S-328, SH-5 | - | - | - | - |
@@ -964,6 +965,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-827-the-image-prompt-hands-the-schema-as-a-file.test.ts` | 5 | FR-068 | - | T-109 | IC-21, IC-115, RS-65 | - | - | - | - |
 | `tests/system/cr-828-the-browser-block-says-nothing-is-sent.test.ts` | 3 | FR-036 | - | T-025, T-103, T-109, T-255 | MC-6 | - | - | - | - |
 | `tests/system/cr-832-the-license-text-stretches-the-help-down.test.ts` | 6 | FR-038, FR-069 | - | T-025, T-103, T-109, T-337 | GR-24, IC-128, MC-6, S-201, U-32, WB-3 | - | - | - | - |
+| `tests/system/cr-849-hyperlink-gaps-from-the-spec.test.ts` | 11 | FR-023, FR-025, FR-087, UC-010, UC-017, UC-018 | - | T-236 | CHN-9, HF-21, IC-1, IC-2, IC-71, IO-3, IV-25, MK-13, NT-5, OP-3, PR-53, PR-56, RS-97, RS-98, S-503, SK-19, U-56 | - | - | - | - |
 | `tests/system/cr-849-hyperlinks-on-the-shipped-build.test.ts` | 8 | FR-038 | - | T-206, T-212 | CHN-9, EZ-2, HF-21, IC-171, IV-25, MK-13, PR-51, PR-52, RS-97, S-124, S-208, U-53 | - | - | - | - |
 | `tests/system/cr-850-the-grabs-the-field-and-the-cursors-on-the-dev-server.test.ts` | 9 | FR-033, FR-046, FR-103 | - | T-109 | CU-3, CY-5, DC-3, FO-8, GO-2, S-577, S-578, SG-1, TC-6, TC-10 | - | - | - | - |
 | `tests/system/cr-850-the-status-line-drags-in-fifteen-minute-steps.test.ts` | 2 | FR-046 | - | T-109 | S-577, S-578 | - | - | - | - |
