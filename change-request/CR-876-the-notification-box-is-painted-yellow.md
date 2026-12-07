@@ -24,7 +24,7 @@
 `docs/development-rules/07-review-standards.md` の **R1**（要求品質）と **`R2`**（規則の在り処が 1 つ）。
 出たこと（`R2`）: 塗る規則は 表 T-037 の `NT-10` が持ち、値は 表 T-236 の `S-641`〜`S-643` が持つ。値の行の備考は規則を書き写さず、`NT-10` を名指すだけにした。
 出たこと（R1、検証可能性）: 字のコントラスト比を実測して値の行に書いた（`TG-4` の 4.5 : 1）。暗いテーマの控えめな字は、今の `S-148` では通知ボックスの地に対し 4.21 : 1 で割るので、`S-643` を足した。
-出たこと（OKPN / OMPV）: 足した 3 行はどれも色 1 種類だけを取り、明と暗の 2 つの値はテーマの列が分ける（表 T-236 のほかの行と同じ形）。鍵の名・`GRS JSON` のキー・`Agent API` の名は作らない。
+出たこと（OKPN / OMPV）: 足した 3 行はどれも色 1 種類だけを取り、明と暗の 2 つの値はテーマの列が分ける（表 T-236 のほかの行と同じ形）。`GRS JSON` のキー・`Agent API` の名は作らない。用語集の名は `NT-10` の作法の名 `notificationBoxColor` 1 つで、色の 1 種類だけを指す。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
@@ -34,7 +34,7 @@
 3a. ⭐ **`NT-8` の消す入口は、入口の色（`S-150`・`S-149`）のままにした。** 明では入口の地が通知ボックスの地とほぼ同じ（1.005 : 1）になるが、入口は自分の語で見分けられる。`NT-10` に 1 文で書いた。
 4. ⭐ **通知の理由（`NT-1` の拒否、`NT-5` の注意付き）で色を分けない。** すべての通知を同じ黄色で塗る。`NT-5` が求める拒否との見分けは本 CR の外である（今も色では分けていない）。
 5. ⭐ **テーマ色の色相（`TH-`）に追随させない**（hue の列は「—」）。追随すると黄色でなくなる。モノクロ（`S-74`、`FR-041`）では、表 T-236 のほかの「—」の行と同じく彩度 0 の灰になる（明 #e2e2e2、暗 #252525）。そのときも文字は 13.43 / 12.86 : 1、次の手段の文字は 4.71 / 7.23 : 1 で `TG-4` を満たすので、`S-641` と `S-643` の備考に書いた。
-6. ⭐ **`display-words.json` の `notices` に `NT-10` の作法の語（「通知ボックスの色」／ "Color of notification box"）を足した。** 生成器（`npm run words`）が、表 T-037 の全行に語を求めるため。作法の語は通知の理由が `NT-10` を名乗るときだけ画面に出るが、`NT-10` を名乗る通知は無いので、画面には出ない。語の形は `JDG-4286`（「通知ボックスの幅 ／ Width of notification box」）に従った。⚠️ 用語集（`glossary.json`）の `xGroup: "notices"` の行は `NT-10` に足していない —— 足すと新しい名（例: `notificationBoxColor`）を付けることになり、命名は持ち主の裁定が要るため。
+6. ⭐ **`display-words.json` の `notices` に `NT-10` の作法の語（「通知ボックスの色」／ "Color of notification box"）を足した。** 生成器（`npm run words`）が、表 T-037 の全行に語を求めるため。作法の語は通知の理由が `NT-10` を名乗るときだけ画面に出るが、`NT-10` を名乗る通知は無いので、画面には出ない。語の形は `JDG-4286`（「通知ボックスの幅 ／ Width of notification box」）に従った。⭐ 用語集（`glossary.json`）の `xGroup: "notices"` に `NT-10` の行（鍵と名 `notificationBoxColor`）を足した。持ち主が「通知ボックスの色 / Color of notification box でOK。notificationBoxColor でもいい。NDD基準に合致するほうで選べ。」と答えた（2026-12-06）。2 つは択一ではなく、`NT-9` が作法の語「通知ボックスの幅 ／ Width of notification box」と用語集の名 `notificationBoxWidth` を対で持つのと同じ形で、両方を使う。名は NEIM（持ち主の物 + 属性）で読め、色は単位を持たないので単位を付けない（07 の R2 の Naming）。
 7. ⭐ **通知を出す場所の呼び名は、用語集どおり「通知ボックス」にした。** 草案は「通知の帯」と書いたが、`NT-9` の作法の語と `JDG-4286` が「通知ボックス」と呼び、「帯」は仕様で別の物（タスクグループの帯 `S-164` ほか）に使われるので、Reviewer の指摘（M2）で揃えた。
 
 ---
@@ -48,6 +48,7 @@
 | 3 | 新しい行: 通知ボックスの控えめな文字の色（明 #5b6068、暗 #d9c98a） | 表 T-236 の `S-643` | 同 |
 | 4 | 新しい行: 通知ボックスの地を `S-641`、枠を `S-642`、字を `S-147`、次の手段の字を `S-643` で塗る | `FR-076` の 表 T-037 の `NT-10` | `docs/spec/spec-ch4-16.md` |
 | 5 | `NT-10` の作法の語 | `notices` | `docs/spec/_source/display-words.json`（生成: `src/adapter/screen-renderer/display-words.json`） |
+| 5a | `NT-10` の用語集の行（`notificationBoxColor`） | `xGroup: "notices"` | `docs/spec/_source/glossary.json`（生成: `studies/82-anms-ndd-apply-plan/glossary-review/` の 2 つ） |
 | 6 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
 
 ## 2. 影響（`impact.py` と `induced.py` で測った。7 節に再現の手順）
@@ -98,7 +99,7 @@
 
 | 台帳 | 行 |
 | --- | --- |
-| `rulings.md` | 持ち主の依頼（2026-12-06）—— 逐語「1つ小さい案件追加してくれ。Notifiationでるだろ？ ヘッダーの下に。あれの色を変えたい。気づくように薄い黄色にしてくれ。ダークの場合は濃い黄色かな？ 簡単なサンプルを見せろ。」と、見本の選び「L1 薄い黄色 + D1 濃い黄土」（示した案: L1 + D1（推奨）／ L1 + D2 鮮やかな黄 #d9a800 に黒い字 ／ L2 #fff1a8 + D1）。着地先 `S-641`・`S-642`・`S-643`・`NT-10`。状態 仕様に適用済、コードは未。⭐ 作法の語「通知ボックスの色 ／ Color of notification box」は `JDG-4286`（「通知ボックスの幅 ／ Width of notification box」）の形に従った。⭐ 当てる席が問わずに決めたこと: `CR-876` の ③ |
+| `rulings.md` | 持ち主の依頼（2026-12-06）—— 逐語「1つ小さい案件追加してくれ。Notifiationでるだろ？ ヘッダーの下に。あれの色を変えたい。気づくように薄い黄色にしてくれ。ダークの場合は濃い黄色かな？ 簡単なサンプルを見せろ。」と、見本の選び「L1 薄い黄色 + D1 濃い黄土」（示した案: L1 + D1（推奨）／ L1 + D2 鮮やかな黄 #d9a800 に黒い字 ／ L2 #fff1a8 + D1）。着地先 `S-641`・`S-642`・`S-643`・`NT-10`。状態 仕様に適用済、コードは未。⭐ 作法の語「通知ボックスの色 ／ Color of notification box」と用語集の名 `notificationBoxColor` は `JDG-4286`（「通知ボックスの幅 ／ Width of notification box」、`notificationBoxWidth`）の形に従い、持ち主が承けた —— 逐語「通知ボックスの色 / Color of notification box でOK。notificationBoxColor でもいい。NDD基準に合致するほうで選べ。」（2026-12-06）。読み: 2 つは択一ではなく対で使う（作法の語は画面の語、`notificationBoxColor` は用語集の鍵と名）。⭐ 当てる席が問わずに決めたこと: `CR-876` の ③ |
 | `perf-pending.md` | 次の番号で —— `CR-876`（通知ボックスの色の設定 3 行と作法の語 1 つ。生成器が `src/adapter/screen-renderer/display-words.json` に語を 1 つ足しただけで、毎フレームの仕事は変わらない）／ `fdcfcb6b` と本 CR の直しのコミット ／ `src/adapter/screen-renderer/display-words.json` |
 | 検査の基準線 | `.claude/skills/spec-graph-check/dictionary-table-pairing.txt` の `T-037 NT-10 0a50cbaf692512e4` —— 本 CR が `--write-baseline` で足した。読み合わせて残すか取り直すかを決める |
 | `defects.md` | 無し |
