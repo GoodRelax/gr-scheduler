@@ -104,7 +104,6 @@ export function decodedDocument(
 }
 
 // Spec: IMPS-2033, IV-25, RS-98
-// Why: one link does not refuse a whole MS Project file; only the task's two link columns go, before T-220 judges.
 /** @purity pure */
 export function withRunningHyperlinksDropped(scheduleData: ScheduleData): {
   readonly scheduleData: ScheduleData

@@ -545,8 +545,7 @@ function typeIntoControl(host: Document, control: TextEntryControl, text: string
 }
 
 // Spec: PR-51, PR-53, PR-55, CHN-9, JDG-3316
-// Why: a link copied from a page carries its address in an <a href> and its page name as the link's words;
-// a title already written is the person's and is not overwritten.
+// Why: a link copied from a page carries its page name as the link's words; a title already written is kept.
 /** @purity non-pure */
 function fillHyperlinkOnPaste(panel: PanelFieldHold, event: Event): void {
   const control = textEntryControlOf(event.target)
