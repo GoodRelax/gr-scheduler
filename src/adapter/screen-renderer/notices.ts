@@ -399,11 +399,9 @@ function isStartupPending(notice: Notice): boolean {
   return notice.manner === STARTUP_PENDING_MANNER
 }
 
-// Why: a word that names its own place for the number (RS-98, JDG-4568) takes the number there.
 const COUNT_SLOT = '{count}'
 
-// Spec: NT-3, IMPS-2033, RS-98
-// Why: the number goes into the words when they hold COUNT_SLOT, and is then not drawn again after them.
+// Spec: NT-3, IMPS-2033, RS-98, JDG-4568
 /** @purity pure */
 function countedText(word: string, affectedCount: number | null): Pick<Notice, 'text' | 'affectedCount'> {
   if (affectedCount === null || !word.includes(COUNT_SLOT)) return { text: word, affectedCount }
