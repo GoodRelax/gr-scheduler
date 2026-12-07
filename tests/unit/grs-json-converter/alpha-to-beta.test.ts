@@ -908,7 +908,19 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect(first.hyperlink).toBeUndefined()
     expect(first.grs.passthrough).toEqual({ Priority: '500' })
     expect(second).toMatchObject({ hyperlink: 'Page B', hyperlinkAddress: 'https://example.com/b' })
-    expect(notes.filter((one) => one.startsWith('DATA LOSS: ') && one.includes('(IV-25)'))).toHaveLength(1)
+    expect(notes.filter((one) => one.startsWith('DATA LOSS: '))).toEqual([
+      'DATA LOSS: task 1 held a hyperlink that starts with javascript:, vbscript: or data: (" Java\\tScript:alert(1)"); the address and its title were dropped',
+    ])
+  })
+
+  it('IV-25: the DATA LOSS line shows only the first 80 characters of a long address', () => {
+    const doc = twoTasks()
+    const long = `data:image/png;base64,${'A'.repeat(400)}`
+    doc.schedule.tasks[0].carry = { HyperlinkAddress: long }
+    const { notes } = convert(doc)
+    const line = notes.find((one) => one.startsWith('DATA LOSS: task 1 held a hyperlink'))
+    expect(line).toContain(`("${long.slice(0, 80)}...")`)
+    expect(line).not.toContain(long.slice(0, 81))
   })
 
   it('a task that is its own parent is still refused: the alpha GRS refused it too (IV-4)', () => {
