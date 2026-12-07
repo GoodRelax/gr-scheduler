@@ -1575,6 +1575,16 @@ function fitSlopesInPlan(grs, plan, uid, notes) {
 }
 
 const RUNNING_HYPERLINK_SCHEMES = ['javascript:', 'vbscript:', 'data:']
+const SHOWN_ADDRESS_LENGTH = 80
+
+/**
+ * A long data: address (an image, say) would fill the report; its head is enough to find it.
+ * @param {string} address @returns {string}
+ */
+function shownAddress(address) {
+  const characters = [...address]
+  return characters.length <= SHOWN_ADDRESS_LENGTH ? address : `${characters.slice(0, SHOWN_ADDRESS_LENGTH).join('')}...`
+}
 
 /**
  * IV-25 (JDG-3185): an address that runs in the page, read as the browser reads it -- no outer blanks or
@@ -1598,7 +1608,7 @@ function convertTask(task, joined, notes) {
   const carry = isObject(task.carry) ? task.carry : {}
   const isRunning = typeof carry.HyperlinkAddress === 'string' && isRunningHyperlinkAddress(carry.HyperlinkAddress)
   if (isRunning) {
-    notes.add(`DATA LOSS: ${where} held the hyperlink address ${JSON.stringify(carry.HyperlinkAddress)}, which runs in the page (IV-25); the address and its title were dropped, as an MSPDI file's are on opening (IMPS-2033)`)
+    notes.add(`DATA LOSS: ${where} held a hyperlink that starts with javascript:, vbscript: or data: (${JSON.stringify(shownAddress(carry.HyperlinkAddress))}); the address and its title were dropped`)
   }
   const hyperlink = !isRunning && typeof carry.Hyperlink === 'string' && carry.Hyperlink !== '' && [...carry.Hyperlink].length <= 512 ? carry.Hyperlink : undefined
   const hyperlinkAddress = !isRunning && typeof carry.HyperlinkAddress === 'string' && carry.HyperlinkAddress !== '' && [...carry.HyperlinkAddress].length <= 512 ? carry.HyperlinkAddress : undefined
