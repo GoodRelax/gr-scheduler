@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 544 | 6915 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 212 | 1428 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 259 | 4837 | 1 | 1 | 2 | 0 |
+| `system` | TS-3 | - | 212 | 1429 | 2 | 0 | 0 | 1 |
+| `unit` | TS-6 | - | 259 | 4838 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1042 | 13304 | 13 | 1 | 14 | 5 |
+| **all** | | | 1042 | 13306 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -964,7 +964,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-827-the-image-prompt-hands-the-schema-as-a-file.test.ts` | 5 | FR-068 | - | T-109 | IC-21, IC-115, RS-65 | - | - | - | - |
 | `tests/system/cr-828-the-browser-block-says-nothing-is-sent.test.ts` | 3 | FR-036 | - | T-025, T-103, T-109, T-255 | MC-6 | - | - | - | - |
 | `tests/system/cr-832-the-license-text-stretches-the-help-down.test.ts` | 6 | FR-038, FR-069 | - | T-025, T-103, T-109, T-337 | GR-24, IC-128, MC-6, S-201, U-32, WB-3 | - | - | - | - |
-| `tests/system/cr-849-hyperlinks-on-the-shipped-build.test.ts` | 7 | FR-038 | - | T-206, T-212 | CHN-9, EZ-2, HF-21, IC-171, IV-25, MK-13, PR-51, PR-52, RS-97, S-124, S-208, U-53 | - | - | - | - |
+| `tests/system/cr-849-hyperlinks-on-the-shipped-build.test.ts` | 8 | FR-038 | - | T-206, T-212 | CHN-9, EZ-2, HF-21, IC-171, IV-25, MK-13, PR-51, PR-52, RS-97, S-124, S-208, U-53 | - | - | - | - |
 | `tests/system/cr-850-the-grabs-the-field-and-the-cursors-on-the-dev-server.test.ts` | 9 | FR-033, FR-046, FR-103 | - | T-109 | CU-3, CY-5, DC-3, FO-8, GO-2, S-577, S-578, SG-1, TC-6, TC-10 | - | - | - | - |
 | `tests/system/cr-850-the-status-line-drags-in-fifteen-minute-steps.test.ts` | 2 | FR-046 | - | T-109 | S-577, S-578 | - | - | - | - |
 | `tests/system/cr-858-a-real-drop-opens-a-grs-json-without-the-chooser.test.ts` | 13 | FR-067, FR-087 | - | T-024a | IC-1, OP-4, OP-11, OP-17, OP-19, QN-5, RS-14 | - | - | - | - |
@@ -1264,7 +1264,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/fr-100-op-13-the-unsaved-edit-gate.test.ts` | 10 | FR-060, FR-100 | - | T-024a, T-036, T-103, T-234 | IF-3, LM-11, NT-7, OP-3, OP-4, OP-13, QN-5, SK-21, U-55, U-56 | - | - | - | - |
 | `tests/unit/fr-103-t-245-what-a-released-end-puts.test.ts` | 21 | FR-011, FR-012, FR-054, FR-103, FR-104 | - | T-023d, T-214, T-220, T-245, T-266 | GA-1, GA-2, GA-4, GO-1, GO-2, GO-3, GO-4, IN-1, IV-10, IV-12, IV-14, IV-21, RV-1, RV-6, S-120, WT-2, WT-4 | - | - | - | - |
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | 8 | FR-011, FR-054, FR-103 | - | T-019, T-245 | GA-4, GO-3, RV-1, RV-6, WT-2, WT-4 | - | - | - | - |
-| `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 60 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20 | - | - | - | - |
+| `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 61 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-25 | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 34 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |
 | `tests/unit/h10-one-assignee-per-line.test.ts` | 31 | FR-059 | - | T-016, T-027, T-202, T-225, T-305 | AS-1, AS-3, AS-4, AS-5, AS-6, AS-7, AS-10, AS-12, AS-13, CM-44, CM-45, IC-125, IC-126, PR-16, S-3, S-5, S-6, SK-3 | - | - | - | - |
 | `tests/unit/h3-a-file-drop-wakes-a-frame.test.ts` | 11 | FR-022, NFR-010 | - | T-024a, T-066, T-078, T-103 | CS-4, FT-1, IF-3, OP-2, OP-3, OP-19, QN-5, U-56, UF-48 | - | - | - | - |

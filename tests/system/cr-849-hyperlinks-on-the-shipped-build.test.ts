@@ -291,6 +291,22 @@ for (const { held, title } of [
   }
 })
 
+// Spec: SCN-107, PR-51, PR-52
+test('SCN-107: a page link pasted into a URL field that holds an address replaces it and keeps the written title', async () => {
+  const stage = await openWith(need(), documentOf(4, (doc) => {
+    doc.scheduleData.tasks[0].hyperlinkAddress = 'https://example.com/old'
+    doc.scheduleData.tasks[0].hyperlink = 'Kept title'
+  }))
+  try {
+    const { page } = stage
+    await openTaskOnePanel(page)
+    await pasteLink(page)
+    await expect.poll(() => taskOneLinkOf(page), { timeout: 10_000 }).toEqual({ address: 'https://example.com/page', title: 'Kept title' })
+  } finally {
+    await stage.close()
+  }
+})
+
 // Spec: PR-51, IV-25, RS-97
 test('RS-97: a running address typed into the URL row is not set', async () => {
   const stage = await openWith(need(), documentOf(4, () => undefined))
