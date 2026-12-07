@@ -98,7 +98,7 @@ EXEMPT = {
     },
     'property-items.json': {
         '/items[]/inputKinds[]': (
-            45, 'a CLASSIFICATION, not prose: the seven tokens 文字 / 複数行 / '
+            51, 'a CLASSIFICATION, not prose: the seven tokens 文字 / 複数行 / '
                 '日付 / 数値 / 真偽 / 選択 / 色 that table T-016 has always '
                 'printed in its 入力の型 column, one per GRS JSON column. The '
                 'schema of this manuscript states them as an enum, which is '
@@ -143,7 +143,11 @@ EXEMPT = {
                 'from the user (JDG-2532). '
                 '⭐ 44 -> 45 on 2026-10-19: CR-809 adds PR-50 (the '
                 'comment box text size), one more 数値 token, with its column '
-                '(JDG-300).'),
+                '(JDG-300). '
+                '⭐ 45 -> 51 on 2026-12-07: CR-849 adds PR-51..PR-56 (the '
+                'hyperlink address and title of a task, a comment box and a '
+                'task group), six more 文字 tokens of the same closed enum; '
+                'raised with leave from the user (JDG-4580).'),
     },
     'spec-files.json': {
         '/documents[]/parts[]/startsAt': (
