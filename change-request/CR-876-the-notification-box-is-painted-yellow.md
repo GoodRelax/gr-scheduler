@@ -84,6 +84,7 @@
 | `src/framework/dom-screen-surface/dom-screen-surface.ts` の `PAINT_ROW`・`PAINT`・`STYLE.notice`・`STYLE.noticeNextStep` | `noticeGround: 'S-641'`・`noticeRule: 'S-642'`・`noticeQuiet: 'S-643'` を足し、`STYLE.notice` の `background` と `border` を、`STYLE.noticeNextStep` の `color` を替える。`--gr-*` の変数を出す所に 3 つを足す |
 | モノクロ（`S-74`） | 表 T-236 の「—」の行と同じく彩度 0 になることを確かめる（`hued`） |
 | `NT-8` の消す入口（`entryStyle()`） | 替えない（地 `S-150`、枠 `S-149` のまま） |
+| `STYLE.noticeNextStep` と、それを共有していたほかの面（`Import Report`・`Difference Review`、`open-modals-drawing.ts`） | 型を分ける —— `STYLE.noticeNextStep` は通知ボックスだけが使い、`S-643` で塗る。`Import Report` と `Difference Review` は新しい `STYLE.reportNextStep`（`S-148`）を使い、色は今のまま |
 | 試験（新） | 下の Gherkin |
 
 試験の場面（Gherkin）:
@@ -94,6 +95,7 @@
 - Given 問いの面（`NT-7`）が開いている、Then その面の地は `S-641` ではない。
 - Given `isThemeMonochrome`（`S-74`）が `true`、When 通知が立つ、Then 通知ボックスの地は `S-641` を彩度 0 にした色（明 #e2e2e2、暗 #252525）。
 - Given 通知が立っている、Then `NT-8` の消す入口の地は `S-150`、枠は `S-149`。
+- Given 明暗テーマが `'dark'`、When `Import Report`（`U-62`）か `Difference Review`（`U-61`）が次の手段の文字を描く、Then その文字の色は `S-148`（#9aa1ab）のままで、`S-643` ではない —— `S-643` は通知ボックスの中だけに当てる（`NT-10`）。
 
 ## 6. 台帳（統合役に頼む文）
 
