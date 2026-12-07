@@ -1574,6 +1574,29 @@ function fitSlopesInPlan(grs, plan, uid, notes) {
   notes.add('The start and finish slopes of a task were longer, together, than its plan in calendar days, and were cut to fit it, as the alpha GRS drew them: the start slope first', uid)
 }
 
+const RUNNING_HYPERLINK_SCHEMES = ['javascript:', 'vbscript:', 'data:']
+const SHOWN_ADDRESS_LENGTH = 80
+
+/**
+ * A long data: address (an image, say) would fill the report; its head is enough to find it.
+ * @param {string} address @returns {string}
+ */
+function shownAddress(address) {
+  const characters = [...address]
+  return characters.length <= SHOWN_ADDRESS_LENGTH ? address : `${characters.slice(0, SHOWN_ADDRESS_LENGTH).join('')}...`
+}
+
+/**
+ * IV-25 (JDG-3185): an address that runs in the page, read as the browser reads it -- no outer blanks or
+ * controls, no inner tabs or line breaks, any case -- the same reading as schedule-invariants.ts.
+ * @param {string} address @returns {boolean}
+ */
+function isRunningHyperlinkAddress(address) {
+  const read = [...address].filter((char) => char !== '\t' && char !== '\n' && char !== '\r').join('')
+    .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '').toLowerCase()
+  return RUNNING_HYPERLINK_SCHEMES.some((scheme) => read.startsWith(scheme))
+}
+
 /**
  * @param {Obj} task @param {TaskJoin} joined @param {Notes} notes
  */
@@ -1583,8 +1606,12 @@ function convertTask(task, joined, notes) {
     throw new Refusal('invalidAlphaDocument', `Task ${task.uid} is in no task group; the beta shape needs one for every task.`)
   }
   const carry = isObject(task.carry) ? task.carry : {}
-  const hyperlink = typeof carry.Hyperlink === 'string' && carry.Hyperlink !== '' && [...carry.Hyperlink].length <= 512 ? carry.Hyperlink : undefined
-  const hyperlinkAddress = typeof carry.HyperlinkAddress === 'string' && carry.HyperlinkAddress !== '' && [...carry.HyperlinkAddress].length <= 512 ? carry.HyperlinkAddress : undefined
+  const isRunning = typeof carry.HyperlinkAddress === 'string' && isRunningHyperlinkAddress(carry.HyperlinkAddress)
+  if (isRunning) {
+    notes.add(`DATA LOSS: ${where} held a hyperlink that starts with javascript:, vbscript: or data: (${JSON.stringify(shownAddress(carry.HyperlinkAddress))}); the address and its title were dropped`)
+  }
+  const hyperlink = !isRunning && typeof carry.Hyperlink === 'string' && carry.Hyperlink !== '' && [...carry.Hyperlink].length <= 512 ? carry.Hyperlink : undefined
+  const hyperlinkAddress = !isRunning && typeof carry.HyperlinkAddress === 'string' && carry.HyperlinkAddress !== '' && [...carry.HyperlinkAddress].length <= 512 ? carry.HyperlinkAddress : undefined
 
   /** @type {Obj} */
   const out = { uid: task.uid }
@@ -1626,7 +1653,9 @@ function convertTask(task, joined, notes) {
     if ('mspdi' in converted) carriedLinks.push(converted.mspdi)
     else links.push(converted.link)
   }
-  const lifted = [hyperlink === undefined ? '' : 'Hyperlink', hyperlinkAddress === undefined ? '' : 'HyperlinkAddress']
+  const lifted = isRunning
+    ? ['Hyperlink', 'HyperlinkAddress']
+    : [hyperlink === undefined ? '' : 'Hyperlink', hyperlinkAddress === undefined ? '' : 'HyperlinkAddress']
   const passthrough = passthroughOf(task, notes, where, undefined, lifted) ?? {}
   if (carriedLinks.length > 0) joinValues(passthrough, 'PredecessorLink', carriedLinks, notes, where)
   put(grs, 'passthrough', passthrough)
