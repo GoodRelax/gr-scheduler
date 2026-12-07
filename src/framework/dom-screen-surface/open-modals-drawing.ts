@@ -701,7 +701,7 @@ function reasonLines(host: Document, text: string, nextStep: string, taskNames: 
   said.textContent = text
   const lines: HTMLElement[] = [said]
   if (nextStep !== '') {
-    const step = made(host, 'div', STYLE.noticeNextStep)
+    const step = made(host, 'div', STYLE.reportNextStep)
     step.textContent = nextStep
     lines.push(step)
   }
@@ -718,7 +718,7 @@ function reasonLines(host: Document, text: string, nextStep: string, taskNames: 
 /** @purity non-pure */
 function originMatchNoteElements(host: Document, note: string): HTMLElement[] {
   if (note === '') return []
-  const said = made(host, 'div', STYLE.noticeNextStep)
+  const said = made(host, 'div', STYLE.reportNextStep)
   said.setAttribute(ORIGIN_MATCH_NOTE_ATTRIBUTE, 'true')
   said.textContent = note
   return [said]
@@ -728,7 +728,7 @@ function originMatchNoteElements(host: Document, note: string): HTMLElement[] {
 /** @purity non-pure */
 function separateNoteElements(host: Document, note: string): HTMLElement[] {
   if (note === '') return []
-  const said = made(host, 'div', STYLE.noticeNextStep)
+  const said = made(host, 'div', STYLE.reportNextStep)
   said.setAttribute(SEPARATE_NOTE_ATTRIBUTE, 'true')
   said.textContent = note
   return [said]

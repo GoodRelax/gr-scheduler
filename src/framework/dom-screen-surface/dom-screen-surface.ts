@@ -454,6 +454,8 @@ export const STYLE = {
     'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;',
   noticeDismiss: 'flex:none;',
   noticeNextStep: `color:${PAINT.noticeQuiet};`,
+  // Why: Import Report and Difference Review are not notification boxes, so NT-10 leaves their text on S-148.
+  reportNextStep: `color:${PAINT.quiet};`,
   noticeLink: `color:${PAINT.ink};text-decoration:underline;`,
   confirmation: STOPPING_BOX + 'display:flex;flex-direction:column;overflow:hidden;',
   confirmationHeader:

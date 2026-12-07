@@ -1,5 +1,8 @@
 // CR-876 tests: the notification box is painted by S-641 (ground), S-642 (rule), S-643 (quiet text); NT-8 entry and NT-7 box keep their rows.
 
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import { entryStyle, PAINT, STYLE, themeStyle } from '../../src/framework/dom-screen-surface/dom-screen-surface'
@@ -51,6 +54,7 @@ describe('CR-876 the notification box is painted yellow', () => {
     expect(lightnessOf(dark)).toBe(0x25)
   })
 
+  // Spec: NT-10, NT-8, S-149, S-150
   it('Given a notice stands, Then the box takes the notice rows and the NT-8 entry keeps S-150 and S-149', () => {
     expect(STYLE.notice).toContain(`background:${PAINT.noticeGround};`)
     expect(STYLE.notice).toContain(`border:1px solid ${PAINT.noticeRule};`)
@@ -59,8 +63,19 @@ describe('CR-876 the notification box is painted yellow', () => {
     expect(entryStyle()).toContain(`solid ${PAINT.rule};`)
   })
 
+  // Spec: NT-10, NT-7
   it('Given the question surface (NT-7) is open, Then its ground is not the notification ground', () => {
     expect(STYLE.confirmation).toContain(`background:${PAINT.ground};`)
     expect(STYLE.confirmation).not.toContain(PAINT.noticeGround)
+  })
+
+  // Spec: NT-10, U-61, U-62, S-148
+  it('Given Import Report or Difference Review shows a next step, Then its text stays on S-148, not S-643', () => {
+    expect(STYLE.reportNextStep).toBe(`color:${PAINT.quiet};`)
+    const modals = readFileSync(join(process.cwd(), 'src/framework/dom-screen-surface/open-modals-drawing.ts'), 'utf8')
+    expect(modals).not.toContain('STYLE.noticeNextStep')
+    expect(modals.split('STYLE.reportNextStep').length - 1).toBe(3)
+    const notices = readFileSync(join(process.cwd(), 'src/framework/dom-screen-surface/notices-drawing.ts'), 'utf8')
+    expect(notices).toContain('STYLE.noticeNextStep')
   })
 })
