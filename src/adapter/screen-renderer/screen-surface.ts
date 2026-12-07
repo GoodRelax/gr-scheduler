@@ -60,6 +60,8 @@ export interface ScreenPart {
   readonly isInFilterMenu?: boolean
   // Why: the weekday's AT-73 code or the row's place in the draft a repeated Holiday Settings entrance means.
   readonly holidaySettingsTarget?: string
+  // Why: the figure key of the hyperlink mark (IC-171) under the pointer: one mark per task or comment box (IMPS-2031).
+  readonly hyperlinkFigure?: string
 }
 
 export interface FieldCommit {

@@ -48,6 +48,7 @@ const LEFT_OFF_ROWS: readonly string[] = [
   'IC-52',
   'IC-53',
   'IC-75',
+  'IC-171',
 ]
 
 // Spec: FR-036, MC-6

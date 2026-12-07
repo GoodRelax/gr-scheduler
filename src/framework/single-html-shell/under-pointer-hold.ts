@@ -90,10 +90,11 @@ interface HintTarget {
 
 const NO_HINT_TARGET: HintTarget = { icon: null, iconRow: null, hint: null, scrollbarAxis: null }
 
-// Spec: EZ-2
+// Spec: EZ-2, IMPS-2031
 /** @purity pure */
 function iconRowOf(partUnderPointer: ScreenPart | null): string | null {
-  return partUnderPointer === null || partUnderPointer.entry === null ? null : partUnderPointer.taskGroupId
+  if (partUnderPointer === null || partUnderPointer.entry === null) return null
+  return partUnderPointer.hyperlinkFigure ?? partUnderPointer.taskGroupId
 }
 
 // Spec: EZ-2, EZ-6, FR-037, IN-3

@@ -20817,6 +20817,43 @@
    ]
   },
   {
+   "key": "openHyperlinkIcon",
+   "label": {
+    "en": "Open Hyperlink",
+    "ja": "ハイパーリンクを開く"
+   },
+   "definition": {
+    "en": "Open the hyperlink in a new tab",
+    "ja": "ハイパーリンクを新しいタブで開く"
+   },
+   "xGroup": "icons",
+   "xSpecTableRowId": "IC-171",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "externalLinkIcon",
+   "label": {
+    "en": "External Link Icon",
+    "ja": "外部リンクの印"
+   },
+   "definition": {
+    "en": "The External Link Icon: the shape of the Open Hyperlink icon, an arrow leaving a square toward its upper right. It means that pressing opens a page outside GRS.",
+    "ja": "外部リンクの印: ハイパーリンクを開くアイコンの形。四角から右上へ出る矢印で、押すと GRS の外のページが開くことを表す。"
+   },
+   "xGroup": "icons",
+   "xParent": "openHyperlinkIcon",
+   "xSpecTableRowId": "IC-171",
+   "checkedBasis": [
+    "JDG-4562"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "grsResetIcon",
    "label": {
     "en": "GRS Reset",

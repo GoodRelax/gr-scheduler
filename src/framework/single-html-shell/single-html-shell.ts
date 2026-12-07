@@ -614,9 +614,7 @@ function boot(): void {
     readClockMs: readMonotonicMs,
     readTheme: page.heldTheme,
     /** @purity non-pure */
-    holdFocusPropertyField: (focus) => {
-      focusPropertyFieldHeld = focus
-    },
+    holdFocusPropertyField: (focus) => void (focusPropertyFieldHeld = focus),
     /** @purity non-pure */
     holdReadWatermarkUnlockAnswer: (read) => {
       readWatermarkUnlockAnswerHeld = read
@@ -625,6 +623,8 @@ function boot(): void {
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
     /** @purity non-pure */
     onSearchWordTyped: () => loop?.pressContinued(),
+    /** @purity semi-pure-mutable */
+    isPressDraggedPast: (at) => loop?.isPressDraggedPast(at) ?? false,
     /** @purity non-pure */
     onTaskGroupControlsHeightMeasured: (heightPx) => {
       taskGroupControlsHeightPx = heightPx

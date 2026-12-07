@@ -474,7 +474,7 @@ function entryRefusalUnderPointer(shown: Omit<ScreenView, 'tooltips'>, readings:
   return view?.entryRefusals?.find((one) => one.icon === icon)?.reason ?? null
 }
 
-// Spec: EZ-2, IN-3, S-124, TV-5, FR-092
+// Spec: EZ-2, IN-3, S-124, TV-5, FR-092, IMPS-2031
 // Why: the shell keeps the icon under the pointer while the pointer is on the icon's shown box,
 // and hintTargetDwellMs counts from entering the icon, so a move inside neither restarts nor hides it.
 /** @purity pure */
@@ -482,6 +482,7 @@ function iconTooltipOf(
   shown: Omit<ScreenView, 'tooltips'>,
   session: ScreenSession,
   readings: ScreenViewReadings,
+  schedule: ScheduleData,
 ): Tooltip | null {
   const icon = readings.iconUnderPointer
   const isDue = readings.hintTargetDwellMs >= SETTINGS_CONSTANTS.iconHintDelayMs
@@ -492,11 +493,38 @@ function iconTooltipOf(
   const row = readings.iconRowUnderPointer ?? null
   const refusal = entryRefusalUnderPointer(shown, readings, icon)
   const hint = iconHint(icon, hintLanguage)
+  const assignment = entryAssignment(icon, hintLanguage)
+  if (icon === HYPERLINK_ICON && row !== null) {
+    const lines = hyperlinkLinesOf(schedule, row)
+    const text = [hint, ...lines].join(LINE_BREAK)
+    return lines.length === 0 ? null : { anchor: { kind: 'icon', icon, hyperlinkFigure: row }, text, assignment }
+  }
   return {
     anchor: { kind: 'icon', icon, ...surfaceAnchorOf(readings), ...(row === null ? {} : { taskGroupId: row }) },
     text: refusal === null ? hint : `${hint}${LINE_BREAK}${refusal}`,
-    assignment: entryAssignment(icon, hintLanguage),
+    assignment,
   }
+}
+
+const HYPERLINK_ICON = 'IC-171'
+
+// Why: SvgRenderer keys the mark task-<uid>-hyperlink or comment-<id>-hyperlink (IMPS-2030, IMPS-2032).
+const HYPERLINK_FIGURE = /^(task|comment)-(.+)-hyperlink$/
+
+// Spec: IMPS-2031
+// Why: the title's line, when there is one, then the address's line; no line for a mark no longer drawn.
+/** @purity pure */
+function hyperlinkLinesOf(schedule: ScheduleData, figure: string): readonly string[] {
+  const keyed = HYPERLINK_FIGURE.exec(figure)
+  if (keyed === null) return []
+  const [, owner, key] = keyed
+  const linked = owner === 'task'
+    ? taskByUid(schedule, Number(key))
+    : (schedule.commentBoxes ?? []).find(/** @purity pure */ (one) => one.id === key) ?? null
+  const address = linked?.hyperlinkAddress?.trim() ?? ''
+  if (address === '') return []
+  const title = linked?.hyperlink?.trim() ?? ''
+  return title === '' ? [address] : [title, address]
 }
 
 type HintHolder = NonNullable<ScreenViewReadings['hintHolderUnderPointer']>
@@ -567,7 +595,7 @@ export function tooltipsFromScreenView(
 
   const pointer = readings.pointer
   const language = displayLanguageOf(session)
-  const tooltips: Tooltip[] = [iconTooltipOf(shown, session, readings), taskTooltipOf(session, readings, schedule, settings)]
+  const tooltips: Tooltip[] = [iconTooltipOf(shown, session, readings, schedule), taskTooltipOf(session, readings, schedule, settings)]
     .filter((one): one is Tooltip => one !== null)
 
   if (pointer === null) return tooltips

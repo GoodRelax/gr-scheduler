@@ -161,6 +161,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-870 -- words of BGQA21 round 2 Q1 = a, "the" in lower case before the pj15 name (review M1, 2026-12-06);
   // re-read with its scene when the scene row moved to IMPS-2022 at integration (CR-866 holds IMPS-2021).
   'RS-96': '8909457a15030aba',
+  'RS-97': '01a583f5534e7aa0',
+  'RS-98': 'ccce7ce84b84a45a',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

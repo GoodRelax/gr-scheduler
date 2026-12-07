@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import { withCompletedCustomColors } from '../../entity/document-model/schedule/schedule'
+import { scheduleViolations, withCompletedCustomColors, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import { editDocument, listsOf, wbsSubtreesOf } from '../../use-case/edit-document/edit-document'
 import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -33,6 +33,7 @@ export interface DecodedIntake {
   readonly clampedCount: number
   readonly recountedCount: number
   readonly duplicateLeaves: number
+  readonly droppedHyperlinks: number
   readonly unlistedNoticeCount: number
   readonly isNewerFormat: boolean
 }
@@ -60,12 +61,13 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
     clampedCount: read.clampedCount,
     recountedCount: read.recountedCount,
     duplicateLeaves: 0,
+    droppedHyperlinks: 0,
     unlistedNoticeCount: 0,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
   }
 }
 
-// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022
+// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033
 /** @purity pure */
 export function decodedDocument(
   format: ExchangeFormat,
@@ -87,17 +89,36 @@ export function decodedDocument(
   }
   const read = documentFromMspdi(text, current)
   if (!read.ok && read.reason === 'notConformingToSchema') return { refusal: NOT_MSPDI_SCHEMA_REASON }
-  return read.ok
-    ? {
-        document: read.document,
-        clampedCount: 0,
-        // Why: an MSPDI keeps the percent complete it carried (FR-012, FR-021).
-        recountedCount: 0,
-        duplicateLeaves: read.duplicateLeaves,
-        unlistedNoticeCount: read.notices.length,
-        isNewerFormat: false,
-      }
-    : { unlistedFaultCount: read.faults.length }
+  if (!read.ok) return { unlistedFaultCount: read.faults.length }
+  const dropped = withRunningHyperlinksDropped(read.document.scheduleData)
+  return {
+    document: { ...read.document, scheduleData: dropped.scheduleData },
+    droppedHyperlinks: dropped.droppedHyperlinks,
+    clampedCount: 0,
+    // Why: an MSPDI keeps the percent complete it carried (FR-012, FR-021).
+    recountedCount: 0,
+    duplicateLeaves: read.duplicateLeaves,
+    unlistedNoticeCount: read.notices.length,
+    isNewerFormat: false,
+  }
+}
+
+// Spec: IMPS-2033, IV-25, RS-98
+// Why: one link does not refuse a whole MS Project file; only the task's two link columns go, before T-220 judges.
+/** @purity pure */
+export function withRunningHyperlinksDropped(scheduleData: ScheduleData): {
+  readonly scheduleData: ScheduleData
+  readonly droppedHyperlinks: number
+} {
+  const breaking = new Set(scheduleViolations(scheduleData, {}, ['IV-25']).map((one) => one.at))
+  let droppedHyperlinks = 0
+  const tasks = (scheduleData.tasks ?? []).map(/** @purity pure */ (task, index) => {
+    if (!breaking.has(`/scheduleData/tasks/${index}/hyperlinkAddress`)) return task
+    droppedHyperlinks += 1
+    const { hyperlinkAddress: _address, hyperlink: _title, ...kept } = task
+    return kept
+  })
+  return droppedHyperlinks === 0 ? { scheduleData, droppedHyperlinks } : { scheduleData: { ...scheduleData, tasks }, droppedHyperlinks }
 }
 
 // Spec: FR-023, CD-1

@@ -277,6 +277,7 @@
 | IMPS-1030 | 箱の文字の大きさ | 箱の `CommentBox.style.font.sizePx`（`_assets/fig-erd-detail.md` の `AT-168`）が `null` でないとき、`GRS` は、箱の文字の大きさを `sizePx` の値（px）とすること。<br>箱の `sizePx` が `null` のとき、`GRS` は、箱の文字の大きさを `_assets/tbl-settings.md` の 表 T-217 の `S-624` の既定とすること。<br>`GRS` は、1 行の高さを、文字の大きさに等しいものとして数えること。 | FR-097 |
 | IMPS-1031 | 文字の大きさの範囲 | `GRS` は、`AT-168` の範囲を、`_assets/tbl-settings.md` の 表 T-217 の `S-624` とすること。<br>`GRS` は、範囲の外の値を置く命令（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-109`）を拒むこと。<br>`GRS` は、読んだ値を範囲へ寄せて描くこと（`FR-019` の太さと同じ規則）。 | FR-097 |
 | IMPS-1032 | 可読の下限 | `GRS` は、コメントボックスの文字の大きさに、`FR-077` の可読の下限を当てないこと。 | FR-097 |
+| IMPS-2032 | ハイパーリンクのアイコン | コメントボックスが `hyperlinkAddress`（`_assets/fig-erd-detail.md` の `AT-221`）を持つとき、`GRS` は、本文の箱の右肩の上にハイパーリンクのアイコンを描くこと。<br>`GRS` は、コメントボックスのハイパーリンクのアイコンの描き方と、押したときの振舞いを、タスクのハイパーリンクのアイコン（`FR-109` の 表 T-444 の `IMPS-2030`・`IMPS-2031`）と同じにすること。 | FR-097 |
 
 **ORIGIN**: UC-008.OK
 

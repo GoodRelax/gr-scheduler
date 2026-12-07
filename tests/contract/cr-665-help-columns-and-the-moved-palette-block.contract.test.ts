@@ -29,7 +29,7 @@ const T_256_SPLIT =
 const T_256_CONTINUED_HEADING =
   '⚠️ 表 T-256 は、群を名で名指す。`GRS` は、移した塊の見出しを、パレットの続きであることを言う語とすること'
 const FR_036_LEFT_OFF =
-  's`・`Open As Dialog`・`Difference Review` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75` を、段に載せないこと。'
+  's`・`Open As Dialog`・`Difference Review` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75`・`IC-171` を、段に載せないこと。'
 const T_256_USER_WORDS = '（語は `FR-038` の辞書が持つ、利用者が「コマンドパレット（続き）」と定めた）'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
@@ -199,9 +199,9 @@ describe(`FR-036 (MUST NOT): ${FR_036_LEFT_OFF}`, () => {
     for (const id of ['IC-71', 'IC-72', 'IC-73', 'IC-95', 'IC-96', 'IC-97']) expect(LEFT_OFF_ROWS).toContain(id)
   })
 
-  it.each(LANGUAGES)('%s: no item of the help is an Open As Dialog or Difference Review row, nor IC-52 / IC-53 / IC-75', (language) => {
+  it.each(LANGUAGES)('%s: no item of the help is an Open As Dialog or Difference Review row, nor IC-52 / IC-53 / IC-75 / IC-171', (language) => {
     const rows = helpOf(language).entries.map((entry) => entry.row)
-    const banned = [...LEFT_OFF_ROWS, 'IC-52', 'IC-53', 'IC-75']
+    const banned = [...LEFT_OFF_ROWS, 'IC-52', 'IC-53', 'IC-75', 'IC-171']
     expect(rows.filter((row) => banned.includes(row))).toEqual([])
   })
 })

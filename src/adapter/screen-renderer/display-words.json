@@ -1509,6 +1509,17 @@
    }
   },
   {
+   "specTableRowId": "IC-171",
+   "label": {
+    "ja": "ハイパーリンクを開く",
+    "en": "Open Hyperlink"
+   },
+   "hint": {
+    "ja": "ハイパーリンクを新しいタブで開く",
+    "en": "Open the hyperlink in a new tab"
+   }
+  },
+  {
    "specTableRowId": "IC-139",
    "label": {
     "ja": "GRS リセット",
@@ -1677,6 +1688,20 @@
    }
   },
   {
+   "specTableRowId": "PR-51",
+   "label": {
+    "ja": "ハイパーリンク URL",
+    "en": "Hyperlink URL"
+   }
+  },
+  {
+   "specTableRowId": "PR-52",
+   "label": {
+    "ja": "ハイパーリンクのタイトル",
+    "en": "Hyperlink Title"
+   }
+  },
+  {
    "specTableRowId": "PR-40",
    "label": {
     "ja": "線の太さ",
@@ -1719,6 +1744,20 @@
    }
   },
   {
+   "specTableRowId": "PR-55",
+   "label": {
+    "ja": "ハイパーリンク URL",
+    "en": "Hyperlink URL"
+   }
+  },
+  {
+   "specTableRowId": "PR-56",
+   "label": {
+    "ja": "ハイパーリンクのタイトル",
+    "en": "Hyperlink Title"
+   }
+  },
+  {
    "specTableRowId": "PR-19",
    "label": {
     "ja": "色",
@@ -1737,6 +1776,20 @@
    "label": {
     "ja": "フォントサイズ",
     "en": "Font Size"
+   }
+  },
+  {
+   "specTableRowId": "PR-53",
+   "label": {
+    "ja": "ハイパーリンク URL",
+    "en": "Hyperlink URL"
+   }
+  },
+  {
+   "specTableRowId": "PR-54",
+   "label": {
+    "ja": "ハイパーリンクのタイトル",
+    "en": "Hyperlink Title"
    }
   },
   {
@@ -4504,6 +4557,28 @@
    }
   },
   {
+   "specTableRowId": "RS-97",
+   "text": {
+    "ja": "javascript:・vbscript:・data: で始まるハイパーリンクは入れられません",
+    "en": "A hyperlink that starts with javascript:, vbscript: or data: cannot be set."
+   },
+   "nextStep": {
+    "ja": "http か https のハイパーリンクにしてください",
+    "en": "Use an http or https hyperlink."
+   }
+  },
+  {
+   "specTableRowId": "RS-98",
+   "text": {
+    "ja": "javascript:・vbscript:・data: で始まるハイパーリンクを {count} 個外しました",
+    "en": "Removed {count} hyperlinks that start with javascript:, vbscript: or data:."
+   },
+   "nextStep": {
+    "ja": "ハイパーリンクが要るときは、MS Project で http か https に直してから取り込み直してください",
+    "en": "If you need them, change them to http or https in MS Project, then import again."
+   }
+  },
+  {
    "specTableRowId": "RS-15",
    "text": {
     "ja": "操作を終えられませんでした",
@@ -4745,6 +4820,17 @@
    "nextStep": {
     "ja": "元のファイルで時間帯を直してから開いてください",
     "en": "Fix the working-time ranges in the original file, then open it."
+   }
+  },
+  {
+   "specTableRowId": "IV-25",
+   "text": {
+    "ja": "javascript:・vbscript:・data: で始まるハイパーリンクがあるので、このファイルは開けません",
+    "en": "The file has a hyperlink that starts with javascript:, vbscript: or data:, so it cannot be opened."
+   },
+   "nextStep": {
+    "ja": "元のファイルで、そのハイパーリンクを http か https に直してから開いてください",
+    "en": "Change that hyperlink to http or https in the original file, then open it."
    }
   }
  ],

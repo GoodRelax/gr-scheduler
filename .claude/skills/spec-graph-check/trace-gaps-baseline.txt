@@ -58,4 +58,5 @@ leaf-unbuilt 3
 # LOWERED below-unbuilt 409 -> 389 on 2026-12-03 (prebeta test seat, bundle 3, DFC-3703): a second
 #   spec-only body settled 20 of the 22 rows the packages had not reached; measured on develop
 #   485659407 plus this commit.
-below-unbuilt 389
+# LOWERED below-unbuilt 389 -> 387 on 2026-12-07 (CR-849, PR #44 and PR #47; JDG-520).
+below-unbuilt 387
