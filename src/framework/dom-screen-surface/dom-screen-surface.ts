@@ -139,6 +139,9 @@ const PAINT_ROW = {
   ink: 'S-147',
   quiet: 'S-148',
   rule: 'S-149',
+  noticeGround: 'S-641',
+  noticeRule: 'S-642',
+  noticeQuiet: 'S-643',
   panel: 'S-150',
   grabStrip: 'S-231',
   shadow: 'S-170',
@@ -173,6 +176,9 @@ export const PAINT = {
   ink: painted('ink'),
   quiet: painted('quiet'),
   rule: painted('rule'),
+  noticeGround: painted('noticeGround'),
+  noticeRule: painted('noticeRule'),
+  noticeQuiet: painted('noticeQuiet'),
   panel: painted('panel'),
   grabStrip: painted('grabStrip'),
   shadow: painted('shadow'),
@@ -443,11 +449,13 @@ export const STYLE = {
     'position:absolute;left:0;right:0;pointer-events:none;' +
     'display:flex;flex-direction:column;align-items:center;',
   notice:
-    `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.ground};` +
-    `color:${PAINT.ink};border:1px solid ${PAINT.rule};pointer-events:auto;` +
+    `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.noticeGround};` +
+    `color:${PAINT.ink};border:1px solid ${PAINT.noticeRule};pointer-events:auto;` +
     'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;',
   noticeDismiss: 'flex:none;',
-  noticeNextStep: `color:${PAINT.quiet};`,
+  noticeNextStep: `color:${PAINT.noticeQuiet};`,
+  // Why: Import Report and Difference Review are not notification boxes, so NT-10 leaves their text on S-148.
+  reportNextStep: `color:${PAINT.quiet};`,
   noticeLink: `color:${PAINT.ink};text-decoration:underline;`,
   confirmation: STOPPING_BOX + 'display:flex;flex-direction:column;overflow:hidden;',
   confirmationHeader:
@@ -1886,5 +1894,8 @@ export const SCREEN_COLORS: {
   'S-544': { light: '#ffffff', dark: '#ffffff', isFollowingHue: false },
   'S-573': { light: '#07695a', dark: '#4fd1b5', isFollowingHue: false },
   'S-587': { light: '#b31959', dark: '#f283b1', isFollowingHue: false },
+  'S-641': { light: '#fff8c5', dark: '#4a3b00', isFollowingHue: false },
+  'S-642': { light: '#d4a72c', dark: '#8a6d00', isFollowingHue: false },
+  'S-643': { light: '#5b6068', dark: '#d9c98a', isFollowingHue: false },
 }
 // </generated>

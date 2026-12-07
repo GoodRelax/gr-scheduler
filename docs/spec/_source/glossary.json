@@ -23785,6 +23785,26 @@
    ]
   },
   {
+   "key": "notificationBoxColor",
+   "label": {
+    "en": "notificationBoxColor",
+    "ja": "notificationBoxColor"
+   },
+   "definition": {
+    "en": "A manner of notice: Color of notification box.",
+    "ja": "通知の作法: 通知ボックスの色。"
+   },
+   "xGroup": "notices",
+   "xSpecTableRowId": "NT-10",
+   "xUses": [
+    "screen",
+    "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4286"
+   ]
+  },
+  {
    "key": "deleteTaskGroupQuestion",
    "label": {
     "en": "deleteTaskGroupQuestion",

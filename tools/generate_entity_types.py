@@ -2388,7 +2388,10 @@ COLOR_TARGETS = {
                        # shape as S-503: one row read by both units.
                        'S-573',
                        # CR-763: the landing ring and ripple's color (SJ-10).
-                       'S-587'],
+                       'S-587',
+                       # CR-876: the notification box's ground, rule and quiet
+                       # text (NT-10); the box is DOM, so it reads them here.
+                       'S-641', 'S-642', 'S-643'],
     # The schedule itself: bars, the two lines, markers, bands -- and the time
     # ruler, which is drawn on this side too (`_source/components.json` gives
     # SvgRenderer the edge labeled "ruler and task groups" and gives ScreenRenderer no

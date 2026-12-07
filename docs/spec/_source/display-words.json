@@ -2971,6 +2971,13 @@
     "ja": "通知ボックスの幅",
     "en": "Width of notification box"
    }
+  },
+  {
+   "specTableRowId": "NT-10",
+   "manner": {
+    "ja": "通知ボックスの色",
+    "en": "Color of notification box"
+   }
   }
  ],
  "reasons": [
