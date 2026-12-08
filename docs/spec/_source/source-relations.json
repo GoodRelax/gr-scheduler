@@ -773,7 +773,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 220
+   "count": 226
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -1762,8 +1762,8 @@
    "OPQ": 24
   },
   "docs/spec/_source/agent-api-members.json": {
-   "AM": 28,
-   "AV": 20
+   "AM": 29,
+   "AV": 21
   },
   "docs/spec/_source/document-commands.json": {
    "CM": 49

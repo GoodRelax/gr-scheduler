@@ -329,6 +329,12 @@ export interface SavedFile {
   readonly backupFilePath: string | null
 }
 
+// Spec: AV-23
+export interface PageConnection {
+  readonly pageUrl: string
+  readonly isPageConnected: boolean
+}
+
 // Spec: T-107
 export interface AgentApi {
   readonly agentApiVersionUtc: string
@@ -403,7 +409,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '2026-12-05T09:40:40Z'
+const AGENT_API_VERSION = '2026-12-08T16:04:41Z'
 // </generated>
 
 export interface AgentApiWiring {

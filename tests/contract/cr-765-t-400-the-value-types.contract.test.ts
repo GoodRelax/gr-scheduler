@@ -57,6 +57,7 @@ const EXPECTED_TYPES = [
   ['AV-20', 'TableCell'],
   ['AV-21', 'SavedFile'],
   ['AV-22', 'CommandRefusal'],
+  ['AV-23', 'PageConnection'],
 ] as const
 
 // Spec: T-400
@@ -128,6 +129,8 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   'AV-21': [['isAccepted', 'savedFilePath', 'bytes', 'backupFilePath']],
   // Spec: AV-22
   'AV-22': [['commandIndex', 'commandType', 'jsonPointer', 'reason', 'message', 'sentName', 'replacementName', 'min', 'max']],
+  // Spec: AV-23
+  'AV-23': [['pageUrl', 'isPageConnected']],
 }
 
 // Spec: AV-4
@@ -221,23 +224,23 @@ const inClosure = (): Set<string> => {
   return seen
 }
 
-describe('T-400 is printed beside T-107 with twenty rows, AV-1 to AV-11 and AV-14 to AV-22 (CR-796)', () => {
+describe('T-400 is printed beside T-107 with twenty-one rows, AV-1 to AV-11 and AV-14 to AV-23 (CR-796, CR-846)', () => {
   it('the shared table reader finds it in tbl-agent-api-members.md; the columns are row id, type name, fields, source', () => {
     expect(specTable('T-400').file).toBe(join('_assets', 'tbl-agent-api-members.md'))
     expect(headings).toEqual([...T_400_HEADINGS])
     expect(caption).toContain('表 T-400 — `Agent API` が受け渡す値の型')
   })
 
-  it('the rows are AV-1 to AV-11 and AV-14 to AV-22 in order, each a distinct type name', () => {
+  it('the rows are AV-1 to AV-11 and AV-14 to AV-23 in order, each a distinct type name', () => {
     expect(values.map((one) => [one.id, one.bareName])).toEqual(EXPECTED_TYPES.map((one) => [...one]))
-    expect(new Set(values.map((one) => one.bareName)).size).toBe(20)
+    expect(new Set(values.map((one) => one.bareName)).size).toBe(21)
     expect(valueRow('AV-5').typeName).toBe('ExportOutcome<TValue>')
   })
 
-  it('the prefix AV is registered for table T-400 with its 20 rows', () => {
+  it('the prefix AV is registered for table T-400 with its 21 rows', () => {
     const registered = PREFIXES.split('\n').find((line) => line.startsWith('| `AV` |')) ?? ''
     expect(registered).toContain('`T-400`')
-    expect(registered.trim().endsWith('| 20 |')).toBe(true)
+    expect(registered.trim().endsWith('| 21 |')).toBe(true)
   })
 
   it('AV-14 is declared by another component and printed here with the field names of this table', () => {
@@ -254,14 +257,14 @@ describe('T-400 fields, row by row', () => {
 
 describe('every row of T-400 is used by a member, and every type a member names is a row of T-400', () => {
   // Why: AV-21 is the one value no member's type names; only the relay answers it (see AV-21)
-  it('the rows a member reaches, directly or through the rows it points at, are all twenty but AV-21, which only the relay answers', () => {
+  it('the rows a member reaches, directly or through the rows it points at, are all twenty-one but AV-21, which only the relay answers', () => {
     expect([...inClosure()].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)))).toEqual(
       values.map((one) => one.id).filter((id) => id !== 'AV-21'),
     )
     expect(valueRow('AV-21').sourceCell).toContain('取次だけが返す')
   })
 
-  it('the rows a member points at directly are AV-1, AV-2, AV-5 to AV-11, AV-15, AV-16 and AV-18 (CR-796)', () => {
+  it('the rows a member points at directly are AV-1, AV-2, AV-5 to AV-11, AV-15, AV-16, AV-18 and AV-23 (CR-796, CR-846)', () => {
     const direct = new Set(
       members.flatMap((one) => [...one.arguments.flatMap((argument) => argument.pointsAt), ...one.returnsPointsAt]).filter((id) => id.startsWith('AV-')),
     )
@@ -278,6 +281,7 @@ describe('every row of T-400 is used by a member, and every type a member names 
       'AV-15',
       'AV-16',
       'AV-18',
+      'AV-23',
     ])
   })
 

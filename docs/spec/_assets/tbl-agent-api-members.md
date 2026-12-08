@@ -12,9 +12,9 @@
 規則は 表 T-035 と、「正」の列が指す要求が持つ。  
 本書は 表 T-107 と 表 T-400 の全行を印字する。
 
-**`Agent API` は 1 つの面に 28 のメンバをフラットに並べる。**  
+**`Agent API` は 1 つの面に 29 のメンバをフラットに並べる。**  
 用途別に分けない理由は Chapter 5.2 が持つ（`R2.5`）。  
-いまの版は `2026-12-05T09:40:40Z` である（`AM-1` が返す値）。  
+いまの版は `2026-12-08T16:04:41Z` である（`AM-1` が返す値）。  
 版は、文書の形式の版（`FR-073`）と同じ書式の日時である —— 呼び方が変われば、版はそれまでのどの版よりも新しい時刻になる（表 T-035 の `AG-1`）。  
 版の決め方と上げ方は `docs/development-rules/10-versions.md` の表が持つ。  
 ⭐ **呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない。  
@@ -24,8 +24,9 @@
 
 | 行 ID | 群 | 確定名 | 品詞と純粋性 | 引数 | 戻り値 | 何を担うか | 正 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AM-1 | 版 | `agentApiVersionUtc` | プロパティ・`semi-pure-immutable` | — | `string` | `Agent API` の版 —— `schemaVersion` と同じ書式の日時の文字列（`YYYY-MM-DDTHH:MM:SSZ`）。<br>呼ぶ側が最初に読む | 表 T-035 の `AG-1` |
+| AM-1 | 版 | `agentApiVersionUtc` | プロパティ・`semi-pure-immutable` | — | `string` | `Agent API` の版 —— `schemaVersion` と同じ書式の日時の文字列（`YYYY-MM-DDTHH:MM:SSZ`）。<br>呼ぶ側が `readPageUrl`（`AM-36`）の次に読む | 表 T-035 の `AG-1` |
 | AM-2 | 版 | `schemaVersionUtc` | プロパティ・`semi-pure-immutable` | — | `string` | この版の `GRS` が読み書きする文書の形式の版。<br>いま開いている文書が持つ値は `AM-3` で読む | 表 T-052 の `DR-4` |
+| AM-36 | 読む | `readPageUrl` | 動詞＋目的語・`semi-pure-mutable` | — | `PageConnection`（`AV-23`） | 取次が自分で、ページのアドレスと、いまページが繋がっているかを返す（CR-846）。<br>`pageUrl` は、人が開くと取次にページが繋がるアドレスの全部（`#` の後ろの鍵まで）であり、`isPageConnected` は、いまページが取次に繋がっているかである。<br>ページは `AM-36` を持たない（表 T-035 の `AG-12` の ④）—— 取次が中に持つものだけで答えるので、ページが繋がる前にも答え、拒否 `pageNotConnected` を返さない。 | 表 T-035 の `AG-12` の ④ ／ `_assets/design-mcp-relay.md` の 3.1 |
 | AM-30 | 読む | `readSchema` | 動詞＋目的語・`semi-pure-immutable` | `part`: `'document'` か `'commands'` か `'notes'` —— 読むもの —— `document` は `GRS JSON` の文書のスキーマ、`commands` は `applyCommands` の命令のスキーマ、`notes` は書く前に読む短い注意（下の「スキーマの注意」）<br>`defs`: `readonly string[]` —— 返す定義の名（スキーマの `$defs` の名、例 `Task`・`Dependency`）—— 渡せばその定義だけを返す<br>`returnsWholeSchema`: `boolean` —— 真ならスキーマの本文の全部を返す（資源と同じ本文） —— `defs` より先に効く | `string` | 取次が中に持つスキーマを部分ごとに返す（CR-802）。<br>`defs` も `full` も無ければ目次を返す —— 一番上の鍵と、`$defs` の名を 1 つに 1 行の説明で、文書のスキーマの版（`schemaVersion`）と共に。<br>`defs` を渡せばその定義だけを、それが `$ref` で指すほかの定義の名と共に返し、`full` が真なら本文の全部（資源 `grs-document.schema.json`・`grs-commands.schema.json` と同じ本文）を返す。<br>`which` が `notes` なら、書く前に読む短い注意を返す。<br>ページはこのメンバを持たない（表 T-035 の `AG-12` の ④）—— 取次が中に持つものだけで答えるので、ページが繋がる前にも答える。 | 表 T-035 の `AG-12` の ④ ／ `_assets/design-mcp-relay.md` の 3.1 |
 | AM-3 | 読む | `readDocument` | 動詞＋目的語・`semi-pure-mutable` | `includesPassthrough`: `boolean` —— MSPDI の持ち越しの欄（`carry`・`carryElements`）を含めるか —— 省けば `false`<br>`taskUids`: `readonly number[]` —— 読むタスクの `uid` の並び —— 空か省けば全部<br>`parts`: `readonly string[]` —— 残す部分の名 —— スケジュールデータの群の鍵（`tasks`・`calendars`・`resources`・`assignments`・`taskGroups` ほか）と `documentSettings`・`changeLog` —— 空なら全部、`project`・`documentStamp` はいつも残す（CR-803） | `ScheduleDocument`（表 T-064 の `PI-34`） | 文書の凍結された複製。<br>ルートの 3 群すべてを含む。<br>⭐ 既定では MSPDI の持ち越しの欄（`carry`・`carryElements`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。<br>GRS で作った文書では持ち越しの欄の多くが空なので、減り方はずっと小さい。<br>`taskUids` が空でなければ、タスクに属する 6 つの群（`tasks`・`assignments`・`taskVisuals`・`taskGroupMembers`・`taskOrigins`・`baselineTasks`）をそのタスクだけにする。<br>タスクグループの一覧だけ（id・名・親・順）を読むには `parts` に `taskGroups` だけを渡す —— タスク・暦・担当は付いてこない（利用者 2026-10-19） | 表 T-035 の `AG-4` ／ 表 T-052 の `DR-1` |
 | AM-4 | 読む | `readStamp` | 動詞＋目的語・`semi-pure-mutable` | — | `DocumentStamp`（表 T-064 の `PI-3`） | 文書の刻印。<br>楽観ロックの照合に用いる | 表 T-035 の `AG-2` ／ `FR-063` |
@@ -88,6 +89,7 @@
 | AV-20 | `TableCell` | `column`: `string` —— 列の行 ID（表 T-347 の `DT-1` など、表 T-371 の `RQ-1` など）<br>`text`: `string` —— 英語の画面に出す値の文字 —— 画面の言語は文書にも呼び出しにも無いので英語に決め、選んでいる担当の印（`RQ-3`）は人の画面の選択を持たないのでいつも選んでいない値になる | `AM-28` |
 | AV-21 | `SavedFile` | `isAccepted`: `true` —— 書いた<br>`savedFilePath`: `string` —— 書いたファイルの絶対の所（保存先のフォルダの下）<br>`bytes`: `number` —— 書いたバイト数<br>`backupFilePath`: `string` か `null` —— 上書きの前の中身を移した `.bak` の絶対の所（保存先のフォルダの下） —— 上書きでなければ `null` | ⚠️ 取次だけが返す（MCP だけの鍵 `fileName` の答え） ／ 表 T-035 の `AG-12` の ⑨ ／ `_assets/design-mcp-relay.md` の 5 |
 | AV-22 | `CommandRefusal` | `commandIndex`: `number` —— 束の中の命令の位置（0 から）<br>`commandType`: `string` —— 拒まれた命令の名（命令の `type`）<br>`jsonPointer`: `string`（省くことがある） —— 命令の中の誤りの所（JSON Pointer、例 `/set/finish`）<br>`reason`: `RefusalReason`（`AV-4`） —— 拒まれた理由<br>`message`: `string` —— 人が読む英語の説明 —— 仕様の行 ID を含めない<br>`sentName`: `string`（省くことがある） —— 送られた退いた名（`retiredName` のとき）<br>`replacementName`: `string`（省くことがある） —— 代わりの名 —— 代わりが無ければ持たない（`retiredName` のとき）<br>`min`: `number`（省くことがある） —— 範囲の下限（`outOfRange` のとき）<br>`max`: `number`（省くことがある） —— 範囲の上限（`outOfRange`・`taskGroupTreeTooDeep`・`pinLimitReached` のとき） | 表 T-035 の `AG-3` ／ 表 T-108 |
+| AV-23 | `PageConnection` | `pageUrl`: `string` —— 人が開くと取次にページが繋がるアドレスの全部 —— `http://127.0.0.1:` に始まり、`#` の後ろの鍵まで含み、取次が起動するたびに変わる<br>`isPageConnected`: `boolean` —— いまページが取次に繋がっているか —— 繋がっていれば `true` | ⚠️ 取次だけが返す ／ `AM-36` ／ 表 T-035 の `AG-12` の ④ ／ `_assets/design-mcp-relay.md` の 3.1 |
 
 **MCP の初期化の答えに載せる案内**
 
@@ -95,8 +97,9 @@
 読むのは AI なので英語で書き、1 つの文字列を 1 行として改行で繋ぐ。
 
 ```text
+Call readPageUrl first when the person asks for the address (URL) of the GRS page and before any work starts. readPageUrl answers even before a GRS page connects, with pageUrl, the whole address the person opens to connect the GRS page to GRS Relay, and isPageConnected, which says whether a GRS page holds a connection to GRS Relay now.
 GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.
-Start with agentApiVersionUtc. If a tool answers with the reason pageNotConnected, ask the person to open the address the answer gives (the whole address, the part after # included), open a document there, and press the Agent API button in the page header. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. The relay's address changes each time the relay starts.
+Then read agentApiVersionUtc. If readPageUrl answers isPageConnected false, or a tool answers with the reason pageNotConnected, ask the person to open pageUrl (the whole address, the part after # included), open a document in the GRS page at pageUrl, and press the Agent API button in the page header. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.
 Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.
 The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; the whole schemas are large, so read the whole schemas only when the parts are not enough.
 Read in small pieces: readSearchRows returns one page of the Search Window as the person sees the Search Window (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.

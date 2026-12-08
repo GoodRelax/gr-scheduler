@@ -10,10 +10,10 @@
 | --- | ---: |
 | 画面に出る語 | 3 |
 | MCP の説明だけに出る語 | 2 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 4 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 7 |
 | 仕様とコードの中だけの語 | 426 |
 | 確かめ済み（拠り所あり） | 1169 |
-| 計 | 1604 |
+| 計 | 1607 |
 
 ## 画面に出る語（3 語）
 
@@ -30,14 +30,17 @@
 | 1 | `fileName` | fileName | fileName |  | 断りと理由 | The file name, relative to the save folder the person chose in the relay, under which an export is saved. |
 | 2 | `canOverwrite` | canOverwrite | canOverwrite |  | 断りと理由 | Whether an existing file may be replaced; ask the person first. The old file is kept as .bak. |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（4 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（7 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `columnKey` | ColumnKey | ColumnKey |  | 共通の型とキー | The stable English name of a table column; each table takes only the names of the columns in that table. |
-| 2 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
-| 3 | `grsDocumentSchema` | grsDocumentSchema | grsDocumentSchema |  | 配るもの | grs-document.schema.json: the published JSON Schema of GRS JSON. |
-| 4 | `grsCommandsSchema` | grsCommandsSchema | grsCommandsSchema |  | 配るもの | grs-commands.schema.json: the JSON Schema of the document commands that applyCommands takes. |
+| 2 | `isPageConnected` | isPageConnected | isPageConnected |  | 受け渡す値の型 | Whether a GRS page holds a connection to GRS Relay now; false before the person opens pageUrl and while the GRS page reconnects. |
+| 3 | `pageConnection` | PageConnection | PageConnection |  | 受け渡す値の型 | The answer to readPageUrl: pageUrl, the whole address to open, and isPageConnected. |
+| 4 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
+| 5 | `readPageUrl` | readPageUrl | readPageUrl |  | メンバ | Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl without the GRS page, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts. |
+| 6 | `grsDocumentSchema` | grsDocumentSchema | grsDocumentSchema |  | 配るもの | grs-document.schema.json: the published JSON Schema of GRS JSON. |
+| 7 | `grsCommandsSchema` | grsCommandsSchema | grsCommandsSchema |  | 配るもの | grs-commands.schema.json: the JSON Schema of the document commands that applyCommands takes. |
 
 ## 仕様とコードの中だけの語（426 語）
 
