@@ -29959,7 +29959,7 @@
     "ja": "isPageConnected"
    },
    "definition": {
-    "en": "Whether a GRS page is connected to the relay now; false before the person opens pageUrl and while the page reconnects.",
+    "en": "Whether a GRS page holds a connection to GRS Relay now; false before the person opens pageUrl and while the GRS page reconnects.",
     "ja": "いま GRS のページが取次につながっているか。人が pageUrl を開く前と、ページがつなぎ直している間は偽。"
    },
    "xGroup": "valueTypes",
@@ -32671,7 +32671,7 @@
     "ja": "agentApiVersionUtc"
    },
    "definition": {
-    "en": "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ. Read it right after readPageUrl.",
+    "en": "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ. Read agentApiVersionUtc right after readPageUrl.",
     "ja": "Agent API の版。YYYY-MM-DDTHH:MM:SSZ の形の UTC の日時の文字列。readPageUrl の次に読む。"
    },
    "renames": [
@@ -32744,7 +32744,7 @@
     "ja": "readPageUrl"
    },
    "definition": {
-    "en": "Returns the address (URL) of the GRS page the relay serves and whether a page is connected to the relay now. The relay answers it itself, even before a page is connected. Call it when the person asks for the address, and before you start work.",
+    "en": "Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl itself, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts.",
     "ja": "取次が配る GRS のページのアドレスと、いまページが取次につながっているかを返す。取次が自分で答え、ページがつながる前でも答える。人がアドレスを尋ねたときと、作業を始める前に呼ぶ。"
    },
    "xGroup": "members",

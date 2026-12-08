@@ -35,10 +35,10 @@
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `columnKey` | ColumnKey | ColumnKey |  | 共通の型とキー | The stable English name of a table column; each table takes only the names of the columns in that table. |
-| 2 | `isPageConnected` | isPageConnected | isPageConnected |  | 受け渡す値の型 | Whether a GRS page is connected to the relay now; false before the person opens pageUrl and while the page reconnects. |
+| 2 | `isPageConnected` | isPageConnected | isPageConnected |  | 受け渡す値の型 | Whether a GRS page holds a connection to GRS Relay now; false before the person opens pageUrl and while the GRS page reconnects. |
 | 3 | `pageConnection` | PageConnection | PageConnection |  | 受け渡す値の型 | The answer to readPageUrl: pageUrl, the whole address to open, and isPageConnected. |
 | 4 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
-| 5 | `readPageUrl` | readPageUrl | readPageUrl |  | メンバ | Returns the address (URL) of the GRS page the relay serves and whether a page is connected to the relay now. The relay answers it itself, even before a page is connected. Call it when the person asks for the address, and before you start work. |
+| 5 | `readPageUrl` | readPageUrl | readPageUrl |  | メンバ | Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl itself, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts. |
 | 6 | `grsDocumentSchema` | grsDocumentSchema | grsDocumentSchema |  | 配るもの | grs-document.schema.json: the published JSON Schema of GRS JSON. |
 | 7 | `grsCommandsSchema` | grsCommandsSchema | grsCommandsSchema |  | 配るもの | grs-commands.schema.json: the JSON Schema of the document commands that applyCommands takes. |
 
