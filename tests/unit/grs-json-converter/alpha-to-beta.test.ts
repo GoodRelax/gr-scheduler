@@ -543,7 +543,7 @@ describe('REVIEW-1 adversarial inputs', () => {
     const none = withTasks(baseDocument(), [alphaTask(1, { start: null, finish: null })])
     const refused = convertWith(none)
     expect(refused).toMatchObject({ ok: false, reason: 'unconvertibleValue' })
-    expect((refused as { message: string }).message).toContain('no date to put in their place')
+    expect((refused as { message: string }).message).toContain('no date to put in place of the missing dates')
   })
 
   it('a2 (F3, F4, F12): an end at midnight keeps its own day; a null corner radius draws no rounding; no whole-day note', () => {
@@ -570,7 +570,7 @@ describe('REVIEW-1 adversarial inputs', () => {
     expect(fit(null, '2026-12-08T23:59:00').range).toEqual({ type: 'fixed', firstDay: '2026-12-08', lastDay: '2026-12-08' })
     const reversed = fit('2026-12-10T00:00:00', '2026-12-02T23:59:00')
     expect(reversed.range).toEqual({ type: 'fixed', firstDay: '2026-12-10', lastDay: '2026-12-10' })
-    expect(reversed.notes.join('\n')).toContain('pulled to its first day')
+    expect(reversed.notes.join('\n')).toContain('pulled to the first day')
     expect(fit(null, null).range).toEqual({ type: 'automatic' })
   })
 
@@ -587,7 +587,7 @@ describe('REVIEW-1 adversarial inputs', () => {
       { type: 'freePoint', dateTime: '2026-12-03T00:00:00', taskGroupId: G1, taskGroupTopOffsetPercent: 25 },
       { type: 'freePoint', dateTime: '2026-12-03T00:00:00', taskGroupId: G1, taskGroupTopOffsetPercent: 50 },
     ])
-    expect(notes.join('\n')).toContain('written at its alpha fallback point')
+    expect(notes.join('\n')).toContain('written at the alpha fallback point')
   })
 
   it('a4 (F9): a string over a beta bound is cut to the bound in code points; notes[] and the task notes keep the full text', () => {
@@ -909,7 +909,7 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect(first.grs.passthrough).toEqual({ Priority: '500' })
     expect(second).toMatchObject({ hyperlink: 'Page B', hyperlinkAddress: 'https://example.com/b' })
     expect(notes.filter((one) => one.startsWith('DATA LOSS: '))).toEqual([
-      'DATA LOSS: task 1 held a hyperlink that starts with javascript:, vbscript: or data: (" Java\\tScript:alert(1)"); the address and its title were dropped',
+      'DATA LOSS: task 1 held a hyperlink that starts with javascript:, vbscript: or data: (" Java\\tScript:alert(1)"); the address and the hyperlink title were dropped',
     ])
   })
 

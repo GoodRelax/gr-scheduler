@@ -5231,7 +5231,7 @@
     "ja": "grs"
    },
    "definition": {
-    "en": "An MSPDI object keeps the values that only GRS uses under the key grs of that object.",
+    "en": "An MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.",
     "ja": "MSPDI のオブジェクトは、GRS だけが使う値を、そのオブジェクトのキー grs の下に持つ。"
    },
    "xGroup": "sharedTypes",
@@ -5678,7 +5678,7 @@
     "ja": "widthPx"
    },
    "definition": {
-    "en": "The width of a stroke in pixels, from 1 to 10. Horizontal and vertical zoom leave this width unchanged.",
+    "en": "The width of a stroke in pixels, from 1 to 10. Horizontal and vertical zoom leave the width unchanged.",
     "ja": "線の太さ（ピクセル、1〜10）。横と縦のズームは、この太さを変えない。"
    },
    "renames": [
@@ -6153,7 +6153,7 @@
     "ja": "calendarUid"
    },
    "definition": {
-    "en": "Same as MSPDI Project/CalendarUID. GRS counts all working days with this one calendar. When this key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
+    "en": "Same as MSPDI Project/CalendarUID. GRS counts all working days with the one calendar that the key names. When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
     "ja": "MSPDI の Project/CalendarUID と同じ。GRS はすべての稼働日をこの 1 つのカレンダーで数える。このキーが無いか、calendars[] のどの uid にも合わないときは、isBaseCalendar が真の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う。"
    },
    "xGroup": "project",
@@ -7250,7 +7250,7 @@
     "ja": "representativeTaskUid"
    },
    "definition": {
-    "en": "The uid of the WBS task that this task group stands for.",
+    "en": "The uid of the WBS task that the task group stands for.",
     "ja": "このタスクグループが代表する WBS のタスクの uid。"
    },
    "renames": [
@@ -7286,7 +7286,7 @@
     "ja": "showMode"
    },
    "definition": {
-    "en": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
+    "en": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
     "ja": "このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループを配下ごと親に格納する。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"
    },
    "renames": [
@@ -7432,7 +7432,7 @@
     "ja": "allowedEditorGroupName"
    },
    "definition": {
-    "en": "The name of the group of people allowed to edit the tasks in this task group. GRS treats those tasks as read-only for every person and AI agent, because GRS alone holds no group of its own.",
+    "en": "The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people.",
     "ja": "このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである。"
    },
    "renames": [
@@ -8273,7 +8273,7 @@
     "ja": "importSessionId"
    },
    "definition": {
-    "en": "The id of the import that brought the task in; every import makes a new one. This id stands in for sourceProjectUid when the MSPDI file had no Project/UID.",
+    "en": "The id of the import that brought the task in; every import makes a new one. The id stands in for sourceProjectUid when the MSPDI file had no Project/UID.",
     "ja": "タスクを持ち込んだインポートの id。インポートのたびに新しく作る。MSPDI のファイルに Project/UID が無いときは、この id が sourceProjectUid の代わりになる。"
    },
    "xGroup": "graphicStyleAndOrigin",
@@ -8295,7 +8295,7 @@
     "ja": "mspdiImportCountWhenLastIncluded"
    },
    "definition": {
-    "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained this task. A value below the current count means that the latest import left this task out.",
+    "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out.",
     "ja": "このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount の写し。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった。"
    },
    "renames": [
@@ -8416,7 +8416,7 @@
     "ja": "taskGroupTopOffsetPercent"
    },
    "definition": {
-    "en": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of that Task Group Lane, in percent of the lane height.",
+    "en": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of the Task Group Lane of the task group that taskGroupId names, in percent of the lane height.",
     "ja": "type が \"freePoint\" のときだけ書く。線先がそのタスクグループレーンの上の縁からどれだけ下にあるか（レーンの高さに対する %）。"
    },
    "renames": [
@@ -9171,7 +9171,7 @@
     "ja": "sizePx"
    },
    "definition": {
-    "en": "The size of the comment box text in pixels, from 8 to 24. Horizontal and vertical zoom leave this size unchanged.",
+    "en": "The size of the comment box text in pixels, from 8 to 24. Horizontal and vertical zoom leave the size unchanged.",
     "ja": "コメントボックスの文字の大きさ（ピクセル、8〜24）。横と縦のズームは、この大きさを変えない。"
    },
    "renames": [
@@ -9857,7 +9857,7 @@
     "ja": "表示の倍率"
    },
    "definition": {
-    "en": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by this ratio when drawing, and saves those values unscaled.",
+    "en": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by the ratio when drawing, and saves the Px values unscaled.",
     "ja": "GRS は、名前が Px で終わるキーの値（CSS ピクセル）に、描くときにこの倍率を掛ける。GRS はそれらの値を、倍率を掛けずに保存する。"
    },
    "renames": [
@@ -9895,7 +9895,7 @@
     "ja": "文字サイズ"
    },
    "definition": {
-    "en": "Font Size: the size step of the text that GRS draws on the schedule (small, medium or large). GRS holds the pixel size of each step, and displayScaleRatio scales that size.",
+    "en": "Font Size: the size step of the text that GRS draws on the schedule (small, medium or large). GRS holds the pixel size of each step, and displayScaleRatio scales the pixel size.",
     "ja": "文字サイズ: GRS が日程に描く文字の大きさの段（small・medium・large）。GRS は各段のピクセルの大きさを持ち、displayScaleRatio がその大きさを拡大・縮小する。"
    },
    "renames": [
@@ -10108,7 +10108,7 @@
     "ja": "verticalZoom"
    },
    "definition": {
-    "en": "When this key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses that value as Zoom to Fit does.",
+    "en": "When the key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses automaticallyShownDepth as Zoom to Fit does.",
     "ja": "このキーが無いとき、GRS は「全体を収める」と同じように両方の値を選ぶ。automaticallyShownDepth だけが無いときは、GRS はその値を「全体を収める」と同じように選ぶ。"
    },
    "xGroup": "documentSettings",
@@ -10316,7 +10316,7 @@
     "ja": "表示の上端が指すタスクグループのどこにあるか"
    },
    "definition": {
-    "en": "Only when type is \"fixed\". How far the top edge lies below the top of that task group, not of the screen, in percent of the lane height plus the gap below.",
+    "en": "Only when type is \"fixed\". How far the top edge lies below the top of the task group that topEdgeTaskGroupId names, not of the screen, in percent of the lane height plus the gap below.",
     "ja": "type が \"fixed\" のときだけ書く。上端が、画面の上ではなくそのタスクグループの上から、どれだけ下にあるか。単位は、レーンの高さと下の隙間を足した長さに対する % である。"
    },
    "renames": [
@@ -10675,7 +10675,7 @@
     "ja": "zoneNameType"
    },
    "definition": {
-    "en": "Which name of the zone GRS shows for this clock: the standard-time name or the daylight-time name. This value does not change the offset.",
+    "en": "Which name of the zone GRS shows for the clock: the standard-time name or the daylight-time name. The value does not change the offset.",
     "ja": "GRS がこの時計に見せるゾーンの名: 標準時の名か夏時間の名。この値は時差を変えない。"
    },
    "renames": [
@@ -10968,7 +10968,7 @@
     "ja": "進捗ステータスマーク"
    },
    "definition": {
-    "en": "When this value is true, GRS draws the Resume Marks and the Progress Status Marks.",
+    "en": "When the value is true, GRS draws the Resume Marks and the Progress Status Marks.",
     "ja": "この値が true のとき、GRS は再開マークと進捗ステータスマークを描く。"
    },
    "renames": [
@@ -11119,7 +11119,7 @@
     "ja": "scheduleCanvasElements"
    },
    "definition": {
-    "en": "GRS writes the keys in this order: bars, labels, lines.",
+    "en": "GRS writes the keys in the following order: bars, labels, lines.",
     "ja": "GRS はキーを、バー、ラベル、線の順に書く。"
    },
    "xGroup": "documentSettings",
@@ -11142,7 +11142,7 @@
     "ja": "タスク配置方向"
    },
    "definition": {
-    "en": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; this value does not order the task groups.",
+    "en": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; the value does not order the task groups.",
     "ja": "タスク配置方向。タスク配置方向は、1 本のタスクグループレーンの中で重なるタスクを、GRS が積み段に積む向きである。この値はタスクグループの順を決めない。"
    },
    "renames": [
@@ -11798,7 +11798,7 @@
     "ja": "columnFilters"
    },
    "definition": {
-    "en": "The column filters of this table, one per filtered column, by the column names of this table. Absent means no column has a filter.",
+    "en": "The column filters of the table, one per filtered column, by the column names of the table. Absent means no column has a filter.",
     "ja": "この表の列のフィルタ。フィルタを掛けた列ごとに 1 つ、この表の列の名前で持つ。無ければどの列にもフィルタは無い。"
    },
    "xGroup": "documentSettings",
@@ -12210,7 +12210,7 @@
     "ja": "importedTopTaskOutlineLevel"
    },
    "definition": {
-    "en": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives this OutlineLevel to the top WBS tasks when writing MSPDI.",
+    "en": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives the top WBS tasks the OutlineLevel importedTopTaskOutlineLevel when writing MSPDI.",
     "ja": "インポートしたファイルの最上位のタスクの MSPDI OutlineLevel。この値はプロジェクトの要約タスクを数えない。GRS は MSPDI を書くとき、WBS の最上位のタスクにこの OutlineLevel を付ける。"
    },
    "renames": [
@@ -12285,7 +12285,7 @@
     "ja": "lastMspdiImport"
    },
    "definition": {
-    "en": "People and AI agents read this object; GRS compares mspdiImportCount instead.",
+    "en": "People and AI agents read lastMspdiImport; GRS compares mspdiImportCount instead.",
     "ja": "人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる。"
    },
    "xGroup": "documentRoot",
@@ -12501,7 +12501,7 @@
     "ja": "precedingCalendarUid"
    },
    "definition": {
-    "en": "The uid of the nearest calendar in calendars[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+    "en": "The uid of the nearest calendar in calendars[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
     "ja": "MSPDI でこの要素より前にある、calendars[] の中のいちばん近いカレンダーの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ。"
    },
    "xGroup": "documentRoot",
@@ -12547,7 +12547,7 @@
     "ja": "precedingTaskUid"
    },
    "definition": {
-    "en": "The uid of the nearest task in tasks[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+    "en": "The uid of the nearest task in tasks[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
     "ja": "MSPDI でこの要素より前にある、tasks[] の中のいちばん近いタスクの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ。"
    },
    "xGroup": "documentRoot",
@@ -12592,7 +12592,7 @@
     "ja": "precedingResourceUid"
    },
    "definition": {
-    "en": "The uid of the nearest resource in resources[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+    "en": "The uid of the nearest resource in resources[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
     "ja": "MSPDI でこの要素より前にある、resources[] の中のいちばん近い担当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ。"
    },
    "xGroup": "documentRoot",
@@ -12637,7 +12637,7 @@
     "ja": "precedingAssignmentUid"
    },
    "definition": {
-    "en": "The uid of the nearest assignment in assignments[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+    "en": "The uid of the nearest assignment in assignments[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
     "ja": "MSPDI でこの要素より前にある、assignments[] の中のいちばん近い割当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ。"
    },
    "xGroup": "documentRoot",
@@ -12931,7 +12931,7 @@
     "ja": "buildVersionUtc"
    },
    "definition": {
-    "en": "This value serves debugging only; schemaVersionUtc tells whether GRS can read the file.",
+    "en": "The value serves debugging only; schemaVersionUtc tells whether GRS can read the file.",
     "ja": "この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、schemaVersionUtc が示す。"
    },
    "renames": [
@@ -34609,7 +34609,7 @@
     "ja": "beginTaskActual"
    },
    "definition": {
-    "en": "Starts the actual of the task `taskUid` after the person dragged its dummy actual (the placeholder mark of an actual that has not started). `grabbedArea` names the mark that was dragged, `releasedPlace` is where it was let go, and `snapMinutes` is the snap step in minutes that sets the length of the actual.",
+    "en": "Starts the actual of the task `taskUid` after the person dragged the dummy actual of the task (the placeholder mark of an actual that has not started). `grabbedArea` names the mark that was dragged, `releasedPlace` is where the mark was let go, and `snapMinutes` is the snap step in minutes that sets the length of the actual.",
     "ja": "人がタスク taskUid の実績ダミー（まだ始まっていない実績の代わりの印）をドラッグした後に、その実績を始める。grabbedArea はドラッグした印を、releasedPlace は離した所を、snapMinutes は実績の長さを決める刻み（分）を言う。"
    },
    "xGroup": "taskCommands",
@@ -35390,7 +35390,7 @@
     "ja": "deleteDependency"
    },
    "definition": {
-    "en": "Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line in that direction is deleted; to delete only one, use `deleteDependencyAt`.",
+    "en": "Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line from `predecessorUid` to `successorUid` is deleted; to delete only one, use `deleteDependencyAt`.",
     "ja": "predecessorUid から successorUid への依存線を削除する。その向きの線はすべて消える。1 本だけ消すには deleteDependencyAt を使う。"
    },
    "xGroup": "dependencyCommands",
@@ -35414,7 +35414,7 @@
     "ja": "deleteDependencyAt"
    },
    "definition": {
-    "en": "Deletes one dependency line among those in the same direction, named by `successorUid`, `predecessorUid` and its position `index` (0 is the first) in the successor's list of dependencies. Refused if no such line exists. Lines in the same direction have no name of their own, so the position in the list is the only way to name one.",
+    "en": "Deletes one dependency line among the lines in the same direction, named by `successorUid`, `predecessorUid` and the position `index` of the line (0 is the first) in the successor's list of dependencies. Refused if no such line exists. Lines in the same direction have no separate names, so the position in the list is the only way to name one.",
     "ja": "同じ向きの線のうちの 1 本を削除する。successorUid、predecessorUid と、後続の依存の並びの中の位置 index（0 が最初）で名指す。その線が無ければ断る。同じ向きの線は自分の名前を持たないので、並びの中の位置が 1 本を名指す唯一の方法である。"
    },
    "xGroup": "dependencyCommands",
@@ -35707,7 +35707,7 @@
     "ja": "pasteTaskGroupSubtree"
    },
    "definition": {
-    "en": "Duplicates the subtree of task groups rooted at `sourceTaskGroupId`, placing the copy of the root under `parentTaskGroupId` (absent: top level). `newTaskGroupIdBySourceTaskGroupId` maps each source `id` to the `id` of its copy.",
+    "en": "Duplicates the subtree of task groups rooted at `sourceTaskGroupId`, placing the copy of the root under `parentTaskGroupId` (absent: top level). `newTaskGroupIdBySourceTaskGroupId` maps each source `id` to the `id` of the copy.",
     "ja": "sourceTaskGroupId を根とするタスクグループの部分木を複製し、根の写しを parentTaskGroupId（無ければ最上位）の下に置く。newTaskGroupIdBySourceTaskGroupId は、元の id それぞれから写しの id への対応である。"
    },
    "xGroup": "taskGroupCommands",
@@ -35859,7 +35859,7 @@
     "ja": "moveTaskGroup"
    },
    "definition": {
-    "en": "Changes the parent and the place among its siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`.",
+    "en": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`.",
     "ja": "タスクグループ taskGroupId の親と兄弟の中の位置を、parentTaskGroupId（無ければ最上位）と siblingIndex に変える。"
    },
    "xGroup": "taskGroupCommands",
@@ -36274,7 +36274,7 @@
     "ja": "pinTaskGroup"
    },
    "definition": {
-    "en": "Pins the task group `taskGroupId` by adding it to the pinned task groups.",
+    "en": "Pins the task group `taskGroupId` by adding the task group to the pinned task groups.",
     "ja": "タスクグループ taskGroupId をピン止めしたタスクグループに足して、ピン止めする。"
    },
    "xGroup": "settingsCommands",
@@ -36301,7 +36301,7 @@
     "ja": "unpinTaskGroup"
    },
    "definition": {
-    "en": "Unpins the task group `taskGroupId` by removing it from the pinned task groups. When the last one is removed, the `pinnedTaskGroupIds` property is removed too; [] is never written.",
+    "en": "Unpins the task group `taskGroupId` by removing the task group from the pinned task groups. When the last one is removed, the `pinnedTaskGroupIds` property is removed too; [] is never written.",
     "ja": "タスクグループ taskGroupId をピン止めしたタスクグループから外す。最後の 1 つを外すと pinnedTaskGroupIds のプロパティも取り除き、[] は書かない。"
    },
    "xGroup": "settingsCommands",
@@ -36325,7 +36325,7 @@
     "ja": "zoomToFit"
    },
    "definition": {
-    "en": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does; the page works out the zoom and the scroll position itself. Send it in a batch of its own, after the edits that change the rows, because it measures the screen as drawn before its batch. Unlike the button, it does not unfold task groups; send setTaskGroupShowModesToAutomaticExceptHidden in an earlier batch for that. It is refused while the page has not drawn its screen yet.",
+    "en": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does; the page works out the zoom and the scroll position. Send `zoomToFit` in a separate batch, after the edits that change the rows, because `zoomToFit` measures the screen as drawn before the current batch. Unlike the button, `zoomToFit` does not unfold task groups; to unfold task groups, send setTaskGroupShowModesToAutomaticExceptHidden in an earlier batch. GRS refuses `zoomToFit` while the page has not drawn the screen yet.",
     "ja": "全体表示のボタンと同じく、日程全体をページの画面に収める。ズームとスクロールの位置はページが自分で決める。束の前に描いた画面を測るので、行を変える編集の後に、それだけの束で送る。ボタンと違ってタスクグループを開かないので、そのためには前の束で setTaskGroupShowModesToAutomaticExceptHidden を送る。ページがまだ画面を描いていないあいだは断る。"
    },
    "renames": [

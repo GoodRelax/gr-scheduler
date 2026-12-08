@@ -3,7 +3,7 @@
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
  "$comment": "Generated from docs/spec/_source/erd.json (the root, the schedule data and the shared types) and docs/spec/_source/settings.json (documentSettings and the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is docs/spec/_source/erd_json_to_schema.py. x-grsChanges is the change ledger of this format: one element per changed column, oldest first, each with version, kind (added, removed, renamed, converted, refused), entity and column, plus default (added), to (renamed) or rule (converted). It tells how the latest GRS reads a document of an older version. It stays empty until GRS goes into official use.",
  "title": "GRS JSON document",
- "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that this GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nA key inside an MSPDI object (project, calendars, tasks, resources, assignments and their parts) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of that object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nPassthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.\nActual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from those date-times when GRS opens a GRS JSON file.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nThe shape of GRS JSON:\n$schema           Address of this schema\nschemaVersionUtc  Version of the shape\nbuildVersionUtc   GRS build that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
+ "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nA key inside an MSPDI object (project, calendars, tasks, resources, assignments and the parts of each MSPDI object) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nPassthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.\nActual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from the actual date-times when GRS opens a GRS JSON file.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\nschemaVersionUtc  Version of the shape\nbuildVersionUtc   GRS build that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
  "x-grsChanges": [
   {
    "version": "2026-11-29T06:07:34Z",
@@ -16,7 +16,7 @@
  "properties": {
   "$schema": {
    "description": "The address of the latest GRS schema; every document holds the same address.",
-   "title": "Address of this schema",
+   "title": "Address of the GRS JSON Schema",
    "type": "string",
    "examples": [
     "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json"
@@ -28,7 +28,7 @@
    "$ref": "#/$defs/UtcInstant"
   },
   "buildVersionUtc": {
-   "description": "This value serves debugging only; schemaVersionUtc tells whether GRS can read the file.",
+   "description": "The value serves debugging only; schemaVersionUtc tells whether GRS can read the file.",
    "title": "GRS build that wrote the file",
    "$ref": "#/$defs/UtcInstant"
   },
@@ -42,7 +42,7 @@
    "description": "GRS writes the keys from the widest effect to the narrowest.",
    "properties": {
     "displayScaleRatio": {
-     "description": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by this ratio when drawing, and saves those values unscaled.",
+     "description": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by the ratio when drawing, and saves the Px values unscaled.",
      "type": "number",
      "enum": [
       0.5,
@@ -59,7 +59,7 @@
      "default": 1
     },
     "fontSizePreset": {
-     "description": "GRS holds the pixel size of each step, and displayScaleRatio scales that size.",
+     "description": "GRS holds the pixel size of each step, and displayScaleRatio scales the pixel size.",
      "type": "string",
      "enum": [
       "small",
@@ -69,7 +69,7 @@
      "default": "medium"
     },
     "isThemeMonochrome": {
-     "description": "This value changes only the drawing; the colors saved in the Schedule Document stay the same.",
+     "description": "The value changes only the drawing; the colors saved in the Schedule Document stay the same.",
      "type": "boolean",
      "default": false
     },
@@ -95,7 +95,7 @@
      "description": "The Display Base Time Zone: the time zone in which GRS shows date-times on the Schedule Canvas and the Time Ruler.",
      "properties": {
       "type": {
-       "description": "\"sameAsScheduleData\": GRS shows date-times in the time zone of scheduleData.scheduleDataTimeZone and follows that time zone when the time zone changes.",
+       "description": "\"sameAsScheduleData\": GRS shows date-times in the time zone of scheduleData.scheduleDataTimeZone and follows scheduleData.scheduleDataTimeZone when the time zone changes.",
        "type": "string",
        "enum": [
         "sameAsScheduleData",
@@ -156,7 +156,7 @@
        },
        "zoneNameType": {
         "type": "string",
-        "description": "Which name of the zone GRS shows for this clock: the standard-time name or the daylight-time name. This value does not change the offset.",
+        "description": "Which name of the zone GRS shows for the clock: the standard-time name or the daylight-time name. The value does not change the offset.",
         "enum": [
          "standard",
          "daylight"
@@ -269,7 +269,7 @@
        ]
       },
       "firstDay": {
-       "description": "Write this key only when type is \"fixed\". The first day of the Fit Span, as a day in the Display Base Time Zone.",
+       "description": "Write the key only when type is \"fixed\". The first day of the Fit Span, as a day in the Display Base Time Zone.",
        "$ref": "#/$defs/Day"
       },
       "lastDay": {
@@ -315,7 +315,7 @@
     },
     "verticalZoom": {
      "type": "object",
-     "description": "When this key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses that value as Zoom to Fit does.",
+     "description": "When the key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses automaticallyShownDepth as Zoom to Fit does.",
      "properties": {
       "ratio": {
        "description": "The vertical size of the Task Graphics as a ratio to the default size.",
@@ -353,7 +353,7 @@
      "maxItems": 5
     },
     "taskPlacementDirection": {
-     "description": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; this value does not order the task groups.",
+     "description": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; the value does not order the task groups.",
      "type": "string",
      "enum": [
       "bottomToTop",
@@ -365,7 +365,7 @@
      "type": "object",
      "properties": {
       "type": {
-       "description": "\"automatic\": nobody has chosen a place, so GRS chooses one on opening; this value does not mean today or the status date.",
+       "description": "\"automatic\": nobody has chosen a place, so GRS chooses one on opening; the value does not mean today or the status date.",
        "type": "string",
        "enum": [
         "automatic",
@@ -373,7 +373,7 @@
        ]
       },
       "leftEdgeDay": {
-       "description": "Write this key only when type is \"fixed\". The day at the left edge of the view, as a day in the time zone of scheduleData.scheduleDataTimeZone.",
+       "description": "Write the key only when type is \"fixed\". The day at the left edge of the view, as a day in the time zone of scheduleData.scheduleDataTimeZone.",
        "$ref": "#/$defs/Day"
       },
       "leftEdgeDayOffsetPercent": {
@@ -383,11 +383,11 @@
        "minimum": 0
       },
       "topEdgeTaskGroupId": {
-       "description": "Write this key only when type is \"fixed\". The id of the task group at the top edge of the view. When that task group no longer exists, GRS treats the scroll position as \"automatic\".",
+       "description": "Write the key only when type is \"fixed\". The id of the task group at the top edge of the view. When the task group that topEdgeTaskGroupId names no longer exists, GRS treats the scroll position as \"automatic\".",
        "$ref": "#/$defs/Uuid"
       },
       "topEdgeTaskGroupOffsetPercent": {
-       "description": "Only when type is \"fixed\". How far the top edge lies below the top of that task group, not of the screen, in percent of the lane height plus the gap below.",
+       "description": "Only when type is \"fixed\". How far the top edge lies below the top of the task group that topEdgeTaskGroupId names, not of the screen, in percent of the lane height plus the gap below.",
        "type": "number",
        "exclusiveMaximum": 100,
        "minimum": 0
@@ -436,7 +436,7 @@
     },
     "scheduleCanvasElements": {
      "type": "object",
-     "description": "GRS writes the keys in this order: bars, labels, lines.",
+     "description": "GRS writes the keys in the following order: bars, labels, lines.",
      "properties": {
       "isPlanBarVisible": {
        "type": "boolean",
@@ -459,12 +459,12 @@
        "default": false
       },
       "isProgressStatusMarkVisible": {
-       "description": "When this value is true, GRS draws the Resume Marks and the Progress Status Marks.",
+       "description": "When the value is true, GRS draws the Resume Marks and the Progress Status Marks.",
        "type": "boolean",
        "default": true
       },
       "isPlanDatesVisible": {
-       "description": "GRS draws the planned start and finish dates to the right of each Name Label when this value is true.",
+       "description": "GRS draws the planned start and finish dates to the right of each Name Label when the value is true.",
        "type": "boolean",
        "default": false
       },
@@ -473,7 +473,7 @@
        "default": true
       },
       "isProgressLineVisible": {
-       "description": "GRS draws the Progress Line when this value is true.",
+       "description": "GRS draws the Progress Line when the value is true.",
        "type": "boolean",
        "default": false
       },
@@ -655,7 +655,7 @@
    "type": "object",
    "properties": {
     "scheduleDataTimeZone": {
-     "description": "GRS does not write this zone to MSPDI.",
+     "description": "GRS does not write scheduleDataTimeZone to MSPDI.",
      "type": "object",
      "properties": {
       "utcOffset": {
@@ -676,7 +676,7 @@
      ]
     },
     "importedTopTaskOutlineLevel": {
-     "description": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives this OutlineLevel to the top WBS tasks when writing MSPDI.",
+     "description": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives the top WBS tasks the OutlineLevel importedTopTaskOutlineLevel when writing MSPDI.",
      "type": "integer",
      "minimum": 0,
      "default": 1
@@ -687,7 +687,7 @@
      "default": 0
     },
     "lastMspdiImport": {
-     "description": "People and AI agents read this object; GRS compares mspdiImportCount instead.",
+     "description": "People and AI agents read lastMspdiImport; GRS compares mspdiImportCount instead.",
      "type": "object",
      "properties": {
       "importedAt": {
@@ -717,7 +717,7 @@
      "$ref": "#/$defs/Project"
     },
     "calendars": {
-     "description": "GRS keeps the calendars other than the one that project.calendarUid names only to write them back to MSPDI.",
+     "description": "GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -731,7 +731,7 @@
       "type": "object",
       "properties": {
        "precedingCalendarUid": {
-        "description": "The uid of the nearest calendar in calendars[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+        "description": "The uid of the nearest calendar in calendars[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
         "$ref": "#/$defs/Uid"
        },
        "mspdiElement": {
@@ -745,7 +745,7 @@
      }
     },
     "tasks": {
-     "description": "The tasks of the schedule: each item is one task or one milestone. Its place in the WBS comes from parentTaskUid and siblingIndex, not from the order of this list.",
+     "description": "The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -760,7 +760,7 @@
       "type": "object",
       "properties": {
        "precedingTaskUid": {
-        "description": "The uid of the nearest task in tasks[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+        "description": "The uid of the nearest task in tasks[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
         "$ref": "#/$defs/Uid"
        },
        "mspdiElement": {
@@ -788,7 +788,7 @@
       "type": "object",
       "properties": {
        "precedingResourceUid": {
-        "description": "The uid of the nearest resource in resources[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+        "description": "The uid of the nearest resource in resources[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
         "$ref": "#/$defs/Uid"
        },
        "mspdiElement": {
@@ -815,7 +815,7 @@
       "type": "object",
       "properties": {
        "precedingAssignmentUid": {
-        "description": "The uid of the nearest assignment in assignments[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+        "description": "The uid of the nearest assignment in assignments[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
         "$ref": "#/$defs/Uid"
        },
        "mspdiElement": {
@@ -829,7 +829,7 @@
      }
     },
     "taskGroups": {
-     "description": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a tree of their own, apart from the parent and child tasks of the WBS; this list holds them depth first.",
+     "description": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -931,15 +931,15 @@
      "$ref": "#/$defs/DateTime"
     },
     "calendarUid": {
-     "description": "When this key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
+     "description": "When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
      "$ref": "#/$defs/Uid"
     },
     "defaultStartTime": {
-     "description": "GRS gives this time of day to a start that GRS sets by the day, and uses 08:00:00 when the key is absent.",
+     "description": "GRS gives defaultStartTime as the time of day to a start that GRS sets by the day, and uses 08:00:00 when the key is absent.",
      "$ref": "#/$defs/Time"
     },
     "defaultFinishTime": {
-     "description": "GRS gives this time of day to a finish that GRS sets by the day and to a milestone start, and uses 17:00:00 when the key is absent.",
+     "description": "GRS gives defaultFinishTime as the time of day to a finish that GRS sets by the day and to a milestone start, and uses 17:00:00 when the key is absent.",
      "$ref": "#/$defs/Time"
     },
     "minutesPerDay": {
@@ -953,7 +953,7 @@
      "type": "integer"
     },
     "weekStartDay": {
-     "description": "The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on this day.",
+     "description": "The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on the day that weekStartDay names.",
      "type": "integer",
      "enum": [
       0,
@@ -967,7 +967,7 @@
      "default": 1
     },
     "statusDate": {
-     "description": "GRS draws the Status Line at this date-time and runs Delay Diagnosis for this date. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run.",
+     "description": "GRS draws the Status Line at statusDate and runs Delay Diagnosis for statusDate. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run.",
      "$ref": "#/$defs/DateTime"
     },
     "grs": {
@@ -1000,7 +1000,7 @@
      "default": false
     },
     "baseCalendarUid": {
-     "description": "GRS writes this value back but does not inherit: GRS counts only the days that this calendar lists.",
+     "description": "GRS writes the value back but does not inherit: GRS counts only the days that the calendar holding baseCalendarUid lists.",
      "$ref": "#/$defs/Uid"
     },
     "grs": {
@@ -1083,7 +1083,7 @@
   },
   "Exception": {
    "type": "object",
-   "description": "GRS keeps an exception without fromDate or toDate for MSPDI and leaves it out of the count.",
+   "description": "GRS keeps an exception without fromDate or toDate for MSPDI and leaves the exception out of the count.",
    "properties": {
     "name": {
      "type": "string",
@@ -1133,7 +1133,7 @@
      "additionalProperties": false
     },
     "workingTimes": {
-     "description": "On a working exception, these spans replace the spans of the day of the week; a working exception without workingTimes uses 08:00-12:00 and 13:00-17:00. On a non-working exception, GRS keeps workingTimes for MSPDI and counts no working time.",
+     "description": "On a working exception, the workingTimes spans replace the spans of the day of the week; a working exception without workingTimes uses 08:00-12:00 and 13:00-17:00. On a non-working exception, GRS keeps workingTimes for MSPDI and counts no working time.",
      "type": "array",
      "minItems": 1,
      "maxItems": 5,
@@ -1146,7 +1146,7 @@
   },
   "WorkingTime": {
    "type": "object",
-   "description": "GRS refuses overlapping spans in one day and spans that do not start before they end (a toTime of 00:00:00 counts as 24:00); touching spans are fine.",
+   "description": "GRS refuses overlapping spans in one day and spans whose fromTime is not before the toTime (a toTime of 00:00:00 counts as 24:00); touching spans are fine.",
    "properties": {
     "fromTime": {
      "$ref": "#/$defs/Time"
@@ -1160,7 +1160,7 @@
   },
   "Task": {
    "type": "object",
-   "description": "GRS decides the progress status by these checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date-time; resume present, suspended with a resume date-time; otherwise in progress.",
+   "description": "GRS decides the progress status by the following checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date-time; resume present, suspended with a resume date-time; otherwise in progress.",
    "properties": {
     "uid": {
      "$ref": "#/$defs/Uid"
@@ -1205,7 +1205,7 @@
      "$ref": "#/$defs/DateTime"
     },
     "calendarUid": {
-     "description": "GRS keeps this value only to write it back to MSPDI.",
+     "description": "GRS keeps the value only to write the value back to MSPDI.",
      "$ref": "#/$defs/Uid"
     },
     "deadline": {
@@ -1258,7 +1258,7 @@
        "$ref": "#/$defs/ImportOrigin"
       },
       "passthrough": {
-       "description": "The MSPDI values of this task that GRS does not use; GRS keeps them to write them back to MSPDI.",
+       "description": "The MSPDI values of the task that GRS does not use; GRS keeps the values to write the values back to MSPDI.",
        "$ref": "#/$defs/Passthrough"
       }
      },
@@ -1413,11 +1413,11 @@
      "maximum": 2147483647
     },
     "importSessionId": {
-     "description": "This id stands in for sourceProjectUid when the MSPDI file had no Project UID.",
+     "description": "The id stands in for sourceProjectUid when the MSPDI file had no Project UID.",
      "$ref": "#/$defs/Uuid"
     },
     "mspdiImportCountWhenLastIncluded": {
-     "description": "A copy of scheduleData.mspdiImportCount at the last import whose file contained this task. A value below the current count means that the latest import left this task out.",
+     "description": "A copy of scheduleData.mspdiImportCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out.",
      "type": "integer",
      "minimum": 1
     }
@@ -1452,7 +1452,7 @@
      "default": false
     },
     "calendarUid": {
-     "description": "GRS keeps this value only to write it back to MSPDI.",
+     "description": "GRS keeps the value only to write the value back to MSPDI.",
      "$ref": "#/$defs/Uid"
     },
     "grs": {
@@ -1530,12 +1530,12 @@
      "$ref": "#/$defs/TaskGroupStyle"
     },
     "minHeightPx": {
-     "description": "Vertical zoom leaves this minimum unchanged.",
+     "description": "Vertical zoom leaves the minimum unchanged.",
      "type": "integer",
      "minimum": 1
     },
     "representativeTaskUid": {
-     "description": "The uid of the WBS task that this task group stands for.",
+     "description": "The uid of the WBS task that the task group stands for.",
      "$ref": "#/$defs/Uid"
     },
     "hyperlinkAddress": {
@@ -1550,7 +1550,7 @@
      "maxLength": 512
     },
     "showMode": {
-     "description": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
+     "description": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
      "type": "string",
      "enum": [
       "shown",
@@ -1561,7 +1561,7 @@
      "default": "automatic"
     },
     "allowedEditorGroupName": {
-     "description": "The name of the group of people allowed to edit the tasks in this task group. GRS treats those tasks as read-only for every person and AI agent, because GRS alone holds no group of its own.",
+     "description": "The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people.",
      "type": "string",
      "minLength": 1,
      "maxLength": 512
@@ -1655,7 +1655,7 @@
      "$ref": "#/$defs/LeaderTarget"
     },
     "bodyOffsetPx": {
-     "description": "The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged.",
+     "description": "The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave the offset unchanged.",
      "type": "object",
      "properties": {
       "dx": {
@@ -1710,7 +1710,7 @@
      "$ref": "#/$defs/Uuid"
     },
     "taskGroupTopOffsetPercent": {
-     "description": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of that Task Group Lane, in percent of the lane height.",
+     "description": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of the Task Group Lane of the task group that taskGroupId names, in percent of the lane height.",
      "type": "number",
      "minimum": 0,
      "maximum": 100
@@ -1821,7 +1821,7 @@
    "type": "object",
    "properties": {
     "scheduleDataUpdatedAt": {
-     "description": "A change of documentSettings alone does not move this time.",
+     "description": "A change of documentSettings alone does not move scheduleDataUpdatedAt.",
      "$ref": "#/$defs/UtcInstant"
     },
     "documentUpdatedAt": {
@@ -1964,7 +1964,7 @@
    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
   },
   "Day": {
-   "description": "A date without a time of day, in the time zone that each key names where that matters. A range of days (firstDay to lastDay) includes both ends.",
+   "description": "A date without a time of day, in the time zone that each key names where the time zone matters. A range of days (firstDay to lastDay) includes both ends.",
    "type": "string",
    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
   },
@@ -2036,7 +2036,7 @@
    ]
   },
   "Passthrough": {
-   "description": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes them back to MSPDI.",
+   "description": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes the child elements back to MSPDI.",
    "type": "object",
    "minProperties": 1,
    "additionalProperties": {
@@ -2073,7 +2073,7 @@
    "type": "object",
    "properties": {
     "type": {
-     "description": "\"theme\": GRS takes the theme color for the place that holds this color, in the hue of documentSettings.themeHue. With \"custom\", GRS calculates a side that light or dark lacks from the other side.",
+     "description": "\"theme\": GRS takes the theme color for the place that holds the color, in the hue of documentSettings.themeHue. With \"custom\", GRS calculates a side that light or dark lacks from the other side.",
      "type": "string",
      "enum": [
       "theme",
@@ -2218,7 +2218,7 @@
      "default": 100
     },
     "widthPx": {
-     "description": "Horizontal and vertical zoom leave this width unchanged.",
+     "description": "Horizontal and vertical zoom leave the width unchanged.",
      "type": "integer",
      "minimum": 1,
      "maximum": 10
@@ -2337,7 +2337,7 @@
        "$ref": "#/$defs/Color"
       },
       "sizePx": {
-       "description": "Horizontal and vertical zoom leave this size unchanged.",
+       "description": "Horizontal and vertical zoom leave the size unchanged.",
        "type": "integer",
        "minimum": 8,
        "maximum": 24
@@ -2360,7 +2360,7 @@
    "type": "object",
    "properties": {
     "type": {
-     "description": "An absent firstDay or lastDay leaves that end open.",
+     "description": "An absent firstDay leaves the start open, and an absent lastDay leaves the end open.",
      "type": "string",
      "enum": [
       "values",
@@ -2481,7 +2481,7 @@
    "type": "object",
    "properties": {
     "isScheduleFilteredByChecks": {
-     "description": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in this table.",
+     "description": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in the table.",
      "type": "boolean",
      "default": false
     },
@@ -2493,7 +2493,7 @@
      }
     },
     "columnFilters": {
-     "description": "The column filters of this table, one for each filtered column.",
+     "description": "The column filters of the table, one for each filtered column.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -2526,7 +2526,7 @@
      }
     },
     "columnFilters": {
-     "description": "The column filters of this table, one for each filtered column.",
+     "description": "The column filters of the table, one for each filtered column.",
      "type": "array",
      "minItems": 1,
      "items": {

@@ -74,7 +74,7 @@ describe('CM-102 is in table T-108 and its source with no values', () => {
     expect(text).toMatch(/page computes the zoom and the scroll position/)
     expect(text).toContain('sets the show mode of every task group that is `shown` or `hiddenUntilZoomIn` to `automatic`')
     expect(text).toContain('a task group that is `hidden` stays hidden')
-    expect(text).toMatch(/refused while the page has not drawn its screen/)
+    expect(text).toMatch(/refuses `zoomToFit` while the page has not drawn the screen/)
   })
 })
 

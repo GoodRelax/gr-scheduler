@@ -117,18 +117,18 @@ The descriptions here use no row ids of the GRS specification; the GRS specifica
 読むのは AI なので英語で書き、1 つの文字列を 1 行として改行で繋ぐ。
 
 ```text
-GRS JSON notes: the points that are easy to get wrong. The schema descriptions say the same at more length; when they differ, the schema wins.
+GRS JSON notes: the points that are easy to get wrong. The schema descriptions say the same at more length; when the notes and the schema descriptions differ, the schema wins.
 Times. Every date-time is a wall clock in scheduleData.scheduleDataTimeZone (for example UTC+09:00), written YYYY-MM-DDTHH:MM:SS to the minute, with no Z and no offset; GRS never converts one.
-A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too, for example the start of the working day for a start and its end for a finish.
-project.statusDate is an instant like the other date-times: when the document shows time of day the status line and the progress line stand at its time of day, otherwise at its day.
-Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when it is absent.
+A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too. For example, with the default working hours (08:00 to 17:00), a task that starts on 2026-12-07 has the start 2026-12-07T08:00:00, and a task that finishes on 2026-12-11 has the finish 2026-12-11T17:00:00.
+project.statusDate is a date-time like the other date-times. When the document shows the time of day, GRS draws the status line and the progress line at the time the status date holds; when the document shows days only, GRS draws both lines at the day the status date holds.
+Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when project.minutesPerDay is absent.
 Dependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.
 PredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.
 linkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.
 Progress. percentComplete follows from the dates: to record progress write actualStart and actualFinish, or stop while the task is unfinished.
-New uids. Tasks, resources, assignments and calendars share one counter: a new uid is scheduleData.highestIssuedUid plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name it.
-Milestones. Task.milestone is the fact; the task style draws it: a milestone has milestoneShape, any other task has taskShape.
-Absent values. A value that is not there is a property left out, never null; to remove an optional property, name it in the clear list of an edit command.
-Comment boxes. The text size of one comment box is its style.font.sizePx, 8 to 24 px. Change it with editCommentBox and set /style/font/sizePx.
+New uids. Tasks, resources, assignments and calendars share one counter: a new uid is scheduleData.highestIssuedUid plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name the new uid.
+Milestones. Task.milestone is the fact; the task style draws the milestone: a milestone has milestoneShape, any other task has taskShape.
+Absent values. A value that is not there is a property left out, never null; to remove an optional property, name the property in the clear list of an edit command.
+Comment boxes. The text size of one comment box is the comment box's style.font.sizePx, 8 to 24 px. Change the text size with editCommentBox and set /style/font/sizePx.
 Writing. Send applyCommands with the stamp you last read as expectedStamp; the whole batch is applied or refused as one, and a refusal is a value that names the reason.
 ```
