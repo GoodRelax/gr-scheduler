@@ -287,10 +287,9 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
   </li>
   <li><b>Check that GRS Relay is on.</b> In <span class="menu">Settings › Extensions</span>, open <b>GRS Relay</b>: the <span class="menu">Enabled</span> switch is on.</li>
   <li><b>Ask Claude for the address of the GRS page.</b> In Claude Desktop, start a new conversation in <span class="menu">Claude Code</span> (or <span class="menu">Claude (chat)</span>) and send the text below as written:
-    <div class="prompt-box"><pre class="prompt" id="prompt-ask-en">Call agentApiVersionUtc of GRS Relay and show the pageUrl agentApiVersionUtc returns exactly, including everything after #.</pre><button type="button" class="copy" data-copy="prompt-ask-en" data-done="Copied">Copy</button></div>
+    <div class="prompt-box"><pre class="prompt" id="prompt-ask-en">Call the GRS Relay MCP tool readPageUrl and show the returned pageUrl exactly, including everything after #.</pre><button type="button" class="copy" data-copy="prompt-ask-en" data-done="Copied">Copy</button></div>
     If Claude asks whether Claude may use a tool of GRS Relay, allow the tool. Claude answers with an address that starts with <code>http://127.0.0.1:</code> and has a long part after <code>#</code>. If Claude gives no such address, see <a href="#no-address-en">Claude gives no address</a> below.
-    <div class="note">The address differs between Claude (chat) and Claude Code. Open the address you got where you will work with Claude.</div>
-    <p class="small">We plan to make asking for the address simpler in the beta.</p></li>
+    <div class="note">The address differs between Claude (chat) and Claude Code. Open the address you got where you will work with Claude.</div></li>
   <li><b>Open the address in your browser.</b> Copy the <b>whole</b> address, including the part after <code>#</code>, and open the address in a new tab. GRS opens.</li>
   <li><b>Open your schedule in the new tab</b> with the <span class="menu">Open…</span> button <svg class="ic" aria-hidden="true"><use href="#ic-open"/></svg> in the header. You can also try GRS with the sample that is shown.
     <div class="note">Use the tab opened from the address for work with Claude. A GRS.html you opened from a file on your PC does not connect to Claude.</div>
@@ -366,13 +365,12 @@ Please tell me the address of the page to open.
 [Clues]
 - GRS Relay is an MCP server installed as an extension in Claude Desktop.
   GRS Relay serves the GRS page at an address of the form http://127.0.0.1:&lt;port&gt;/#&lt;key&gt;.
-- The address is in the pageUrl field of the refusal (reason pageNotConnected)
-  that a GRS Relay tool returns while no page is connected.
-  agentApiVersionUtc is the lightest tool.
-  If agentApiVersionUtc returns an ordinary value (a date-time), a page is already connected and no address is needed.
+- The GRS Relay tool readPageUrl answers the address, even while no page is connected.
+  readPageUrl returns pageUrl (the whole address) and isPageConnected.
+  If isPageConnected is true, a page is already connected and no address is needed.
 - In Claude Code, the tool descriptions may not be loaded at first.
-  Search the tools for "agentApiVersionUtc" or "GRS_Relay"
-  (names look like mcp__GRS_Relay__agentApiVersionUtc).
+  Search the tools for "readPageUrl" or "GRS_Relay"
+  (names look like mcp__GRS_Relay__readPageUrl).
 - Claude (chat) and Claude Code run separate GRS Relays, so the two addresses differ.
   All Claude Code conversations share one address; the chat has a different one.
 - If the current conversation has no GRS Relay tool at all, the extension has not reached the current conversation.
@@ -463,10 +461,9 @@ Please tell me the address of the page to open.
   </li>
   <li><b>有効になっているか確認します。</b><span class="menu">設定 › 拡張機能</span> の「コンピューターにインストール済み」で <b>GRS Relay</b> の <span class="menu">設定</span> を押し、<span class="menu">有効</span> のスイッチがオンなら大丈夫です。</li>
   <li><b>GRS のページのアドレスを Claude に尋ねます。</b>Claude Desktop の <span class="menu">Claude Code</span>（または <span class="menu">Claude（チャット）</span>）で新しい会話を始め、次の文をそのまま送ってください。
-    <div class="prompt-box"><pre class="prompt" id="prompt-ask-ja">GRS Relay の agentApiVersionUtc を呼び、返ってきた pageUrl を # 以降まで一字も変えずに示せ。</pre><button type="button" class="copy" data-copy="prompt-ask-ja" data-done="コピーしました">コピー</button></div>
+    <div class="prompt-box"><pre class="prompt" id="prompt-ask-ja">GRS Relay の MCP ツール readPageUrl を呼び、返ってきた pageUrl を # 以降まで一字も変えずに示せ。</pre><button type="button" class="copy" data-copy="prompt-ask-ja" data-done="コピーしました">コピー</button></div>
     GRS Relay のツールの使用許可を Claude が求めたら、許可してください。Claude は <code>http://127.0.0.1:</code> で始まり、<code>#</code> の後ろに長い文字列が続くアドレスを答えます。答えないときは、下の <a href="#no-address-ja">Claude がアドレスを答えない</a> を見てください。
-    <div class="note">アドレスは Claude（チャット）と Claude Code で別々です。Claude と作業する所で尋ねたアドレスを開いてください。</div>
-    <p class="small">アドレスを尋ねる手順は、β 版で簡単にする予定です。</p></li>
+    <div class="note">アドレスは Claude（チャット）と Claude Code で別々です。Claude と作業する所で尋ねたアドレスを開いてください。</div></li>
   <li><b>Claude が答えたアドレスをブラウザで開きます。</b><code>#</code> の後ろまで含めて、アドレスを<b>まるごと</b>コピーし、新しいタブで開いてください。GRS が開きます。</li>
   <li><b>アドレスから開いたタブで日程を開きます。</b>ヘッダーの <span class="menu">開く</span> ボタン <svg class="ic" aria-hidden="true"><use href="#ic-open"/></svg> を使います。表示されている見本で試すこともできます。
     <div class="note">Claude と作業するときは、アドレスから開いたタブを使ってください。PC のファイルから開いた GRS.html は Claude に接続できません。</div>
@@ -542,13 +539,12 @@ GRS の日程を読み書きしてもらうために、GRS のページをブラ
 【手がかり】
 - GRS Relay は、Claude Desktop に拡張機能としてインストールした MCP サーバーです。
   GRS のページを http://127.0.0.1:&lt;口の番号&gt;/#&lt;鍵&gt; というアドレスで出しています。
-- アドレスは、ページが接続されていないときに GRS Relay のツールが返す断り
-  （reason が pageNotConnected）の pageUrl の欄に入っています。
-  agentApiVersionUtc がいちばん軽いツールです。
-  答えが普通の値（日時）なら、ページはもう接続されていて、アドレスは要りません。
+- GRS Relay のツール readPageUrl が、アドレスを答えます。ページが接続されていないときも答えます。
+  readPageUrl は、pageUrl（アドレスの全体）と isPageConnected を返します。
+  isPageConnected が true なら、ページはもう接続されていて、アドレスは要りません。
 - Claude Code では、ツールの説明が最初は読み込まれていないことがあります。
-  ツールを「agentApiVersionUtc」や「GRS_Relay」で検索してください
-  （名前は mcp__GRS_Relay__agentApiVersionUtc のような形です）。
+  ツールを「readPageUrl」や「GRS_Relay」で検索してください
+  （名前は mcp__GRS_Relay__readPageUrl のような形です）。
 - Claude（チャット）と Claude Code は、別々の GRS Relay を動かすので、アドレスも別です。
   Claude Code の会話どうしは同じアドレスで、チャットのアドレスとは違います。
 - この会話に GRS Relay のツールが一つも無いなら、拡張機能がこの会話に渡っていません。

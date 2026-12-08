@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 545 | 6915 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 546 | 6922 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1442 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 259 | 4843 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1045 | 13324 | 13 | 1 | 14 | 5 |
+| **all** | | | 1046 | 13331 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -620,6 +620,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-826-fr-133-no-question-mark-or-flame-on-a-task-not-due-yet.contract.test.ts` | 14 | FR-133 | - | T-310 | DG-1, DG-2, DG-3, DT-1, DW-1, DX-6, DX-7, DX-8 | - | - | - | - |
 | `tests/contract/cr-827-the-image-prompt-hands-the-schema-as-a-file.contract.test.ts` | 10 | FR-068 | - | T-008, T-024 | CHN-2, IC-2, IC-115, IO-10 | - | - | - | - |
 | `tests/contract/cr-830-a-plan-end-takes-the-margin-of-a-dependency-line.test.ts` | 6 | FR-104 | - | T-266 | GA-2, GA-19, RP-1, S-253, S-285 | - | - | - | - |
+| `tests/contract/cr-846-the-relay-answers-its-page-address-with-read-page-url.contract.test.ts` | 7 | - | - | - | AG-12, AM-36, AV-23 | - | - | - | - |
 | `tests/contract/cr-850-the-status-line-the-cursors-and-the-grabs-snap-to-fifteen-minutes.contract.test.ts` | 18 | FR-046 | - | T-378 | CU-3, SG-1, SG-2, TX-3, WT-4 | - | - | - | - |
 | `tests/contract/cr-851-agent-api-show-mode-commands.contract.test.ts` | 14 | FR-028, FR-100 | VT-2 | T-328 | AT-153, AV-3, AV-4, AV-22, CM-26, CM-28, CM-72, CM-73, CM-102, CM-113, CM-114, CM-115, CM-116, HF-2, HF-3, HF-8, HF-10, HF-11, HF-12, HF-13, HF-16, IC-58, IC-59, IC-74, IC-77, IC-78, IC-90, IC-92 | - | - | - | - |
 | `tests/contract/cr-851-apply-3-rulings.contract.test.ts` | 16 | - | - | T-050 | AT-148, CM-27, MR-4, RS-25 | - | - | - | - |
