@@ -29953,6 +29953,44 @@
    ]
   },
   {
+   "key": "isPageConnected",
+   "label": {
+    "en": "isPageConnected",
+    "ja": "isPageConnected"
+   },
+   "definition": {
+    "en": "Whether a GRS page is connected to the relay now; false before the person opens pageUrl and while the page reconnects.",
+    "ja": "いま GRS のページが取次につながっているか。人が pageUrl を開く前と、ページがつなぎ直している間は偽。"
+   },
+   "xGroup": "valueTypes",
+   "xSince": "2026-12-08T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "pageConnection",
+   "label": {
+    "en": "PageConnection",
+    "ja": "PageConnection"
+   },
+   "definition": {
+    "en": "The answer to readPageUrl: pageUrl, the whole address to open, and isPageConnected.",
+    "ja": "readPageUrl への答え。開くアドレスの全部 pageUrl と、isPageConnected を持つ。"
+   },
+   "xGroup": "valueTypes",
+   "xSince": "2026-12-08T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "refusedBy",
    "label": {
     "en": "refusedBy",
@@ -32633,8 +32671,8 @@
     "ja": "agentApiVersionUtc"
    },
    "definition": {
-    "en": "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ. Read it first.",
-    "ja": "Agent API の版。YYYY-MM-DDTHH:MM:SSZ の形の UTC の日時の文字列。最初に読む。"
+    "en": "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ. Read it right after readPageUrl.",
+    "ja": "Agent API の版。YYYY-MM-DDTHH:MM:SSZ の形の UTC の日時の文字列。readPageUrl の次に読む。"
    },
    "renames": [
     {
@@ -32692,6 +32730,25 @@
     "JDG-3781"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "readPageUrl",
+   "label": {
+    "en": "readPageUrl",
+    "ja": "readPageUrl"
+   },
+   "definition": {
+    "en": "Returns the address (URL) of the GRS page the relay serves and whether a page is connected to the relay now. The relay answers it itself, even before a page is connected. Call it when the person asks for the address, and before you start work.",
+    "ja": "取次が配る GRS のページのアドレスと、いまページが取次につながっているかを返す。取次が自分で答え、ページがつながる前でも答える。人がアドレスを尋ねたときと、作業を始める前に呼ぶ。"
+   },
+   "xGroup": "members",
+   "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
     "mcpText",

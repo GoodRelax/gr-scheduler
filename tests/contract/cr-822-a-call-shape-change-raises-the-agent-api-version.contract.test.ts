@@ -53,6 +53,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-11-29T22:28:22Z', fingerprint: 'eba14bc48b70234621376b296ad2374d3c4e018e3bd6a1208e338725ee34839b' },
   // Why: CR-851 (JDG-4482) renames four Agent API flags to the one boolean naming standard.
   { version: '2026-12-05T09:40:40Z', fingerprint: '4f7904590971f651e7804b1433465bc4d950ff0d65f44dbcd4394f68db1308b6' },
+  // Why: CR-846 (JDG-3175) adds readPageUrl, which the relay answers, and its answer type PageConnection.
+  { version: '2026-12-08T16:04:41Z', fingerprint: '8ebae8a2b85f41988b3e5c3b6f575128af2a5a41c331a311e713d93820b2307a' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

@@ -89,9 +89,9 @@ const T_107 = [
   { row: 'AM-17', name: 'watchChanges', isProperty: false },
 ] as const
 
-// Why: AM-30 readSchema is answered by the relay itself, so the page's surface has no such
-// member (AG-12).
-const SURFACE_LACKS: readonly string[] = ['AM-30']
+// Why: AM-30 readSchema and AM-36 readPageUrl are answered by the relay itself, so the page's
+// surface has no such member (AG-12, CR-846).
+const SURFACE_LACKS: readonly string[] = ['AM-30', 'AM-36']
 const PROPERTY = 'プロパティ'
 const AM_25_RETURNS = '語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。'
 
@@ -590,7 +590,7 @@ describe('AM-1 / AM-2 -- the two versions', () => {
   it('AM-1 is the date-time of JDG-2741 -- the tripwire rule 06 asks PND-60 to leave behind', () => {
     // Why: no table states the starting value, so this case is the tripwire that falls over when
     // the pending decision is settled the other way.
-    expect(bench().api.agentApiVersionUtc).toBe('2026-12-05T09:40:40Z')
+    expect(bench().api.agentApiVersionUtc).toBe('2026-12-08T16:04:41Z')
   })
 
   it("AM-2 answers the build's version, not the open document's (T-107 AM-2)", () => {
