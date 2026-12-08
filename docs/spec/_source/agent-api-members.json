@@ -32,15 +32,15 @@
   "text": {
    "en": [
     "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
-    "Start with agentApiVersionUtc. If a tool answers with the reason pageNotConnected, ask the person to open the address it gives (all of it, the part after # included), open a document there, and press the Agent API button in the page header. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. That address changes each time the relay starts.",
+    "Start with agentApiVersionUtc. If a tool answers with the reason pageNotConnected, ask the person to open the address the answer gives (the whole address, the part after # included), open a document there, and press the Agent API button in the page header. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. The relay's address changes each time the relay starts.",
     "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
-    "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; they are large, so read them only when the parts are not enough.",
-    "Read in small pieces: readSearchRows returns one page of the Search Window as the person sees it (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
-    "readDelayDiagnosis only computes: it changes nothing on the screen. To run the Delay Diagnosis on the screen as the person does, call runDelayDiagnosis; to apply its fix proposals as the screen's Fix does, call applyFixProposals. Say which you did: reading the values is not running them on the screen.",
-    "A refusal is a value, not an error: it names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
+    "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; the whole schemas are large, so read the whole schemas only when the parts are not enough.",
+    "Read in small pieces: readSearchRows returns one page of the Search Window as the person sees the Search Window (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
+    "readDelayDiagnosis only computes: readDelayDiagnosis changes nothing on the screen. To run the Delay Diagnosis on the screen as the person does, call runDelayDiagnosis; to apply the fix proposals of the diagnosis as the screen's Fix does, call applyFixProposals. Say which you did: readDelayDiagnosis reads the values and does not run the Delay Diagnosis on the screen.",
+    "A refusal is a value, not an error: the refusal names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
-    "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless they told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks it in their own file window.",
-    "The descriptions here use no row ids of the GRS specification; the specification itself is at https://goodrelax.github.io/gr-scheduler/spec-html/"
+    "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
+    "The descriptions here use no row ids of the GRS specification; the GRS specification is at https://goodrelax.github.io/gr-scheduler/spec-html/"
    ]
   }
  },
@@ -82,9 +82,9 @@
   "pageNotConnected": {
    "en": [
     "No GRS page is connected to the relay.",
-    "If the page was connected a moment ago, it is reconnecting by itself (it tries for about 15 s while the relay keeps running): call readStamp again after that, and ask the person only if it still answers pageNotConnected.",
+    "If the page was connected a moment ago, the page reconnects automatically and retries for about 15 s while the relay keeps running: call readStamp again after 15 s, and ask the person only if readStamp still answers pageNotConnected.",
     "Ask the person to open {pageUrl} in a browser: the whole address, the part after # included.",
-    "Then they open the document in that page (a document open in another tab or window does not count) and press the Agent API button in the page header."
+    "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
    ]
   },
   "relayTimedOut": {
@@ -171,7 +171,7 @@
      ],
      "en": [
       "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ.",
-      "Read it first."
+      "Read agentApiVersionUtc first."
      ]
     },
     "source": {
@@ -194,8 +194,8 @@
       "いま開いている文書が持つ値は `AM-3` で読む"
      ],
      "en": [
-      "The version of the GRS JSON format this GRS reads and writes.",
-      "The open document carries its own value, which readDocument returns."
+      "The version of the GRS JSON format the connected GRS reads and writes.",
+      "The open document carries the document's own schemaVersionUtc, which readDocument returns."
      ]
     },
     "source": {
@@ -224,7 +224,7 @@
       "type": "readonly string[]",
       "meaning": {
        "ja": "返す定義の名（スキーマの `$defs` の名、例 `Task`・`Dependency`）—— 渡せばその定義だけを返す",
-       "en": "Names of definitions to return, as named in the schema's $defs (for example Task, Dependency); only those are returned"
+       "en": "Names of definitions to return, as named in the schema's $defs (for example Task, Dependency); readSchema returns only the named definitions"
       }
      },
      {
@@ -232,7 +232,7 @@
       "type": "boolean",
       "meaning": {
        "ja": "真ならスキーマの本文の全部を返す（資源と同じ本文） —— `defs` より先に効く",
-       "en": "true returns the whole schema text, the same as the resource; it wins over defs"
+       "en": "true returns the whole schema text, the same as the resource; returnsWholeSchema wins over defs"
       }
      }
     ],
@@ -247,10 +247,10 @@
      ],
      "en": [
       "Returns a JSON Schema the relay carries, in parts.",
-      "With neither defs nor returnsWholeSchema it returns a table of contents: the top-level keys and every definition name with one line about it, and the document schema version (schemaVersionUtc).",
-      "With defs it returns only those definitions, with the names of the other definitions they refer to; with returnsWholeSchema true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json.",
-      "With part 'notes' it returns the short notes to read before writing.",
-      "It works even before a page is connected; the schemas are those of the page the relay serves."
+      "With neither defs nor returnsWholeSchema readSchema returns a table of contents: the top-level keys and every definition name with one line about the definition, and the document schema version (schemaVersionUtc).",
+      "With defs readSchema returns only the named definitions, with the names of the other definitions the named definitions refer to; with returnsWholeSchema true readSchema returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json.",
+      "With part 'notes' readSchema returns the short notes to read before writing.",
+      "readSchema works even before a page is connected; the schemas are the schemas of the page the relay serves."
      ]
     },
     "source": {
@@ -303,10 +303,10 @@
       "タスクグループの一覧だけ（id・名・親・順）を読むには `parts` に `taskGroups` だけを渡す —— タスク・暦・担当は付いてこない（利用者 2026-10-19）"
      ],
      "en": [
-      "A frozen copy of the document with its three root groups.",
-      "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep them.",
-      "A non-empty taskUids keeps only those tasks in the six task-owned groups: tasks, assignments, taskVisuals, taskGroupMembers, taskOrigins and baselineTasks.",
-      "To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with it."
+      "A frozen copy of the document with the three root groups of the document.",
+      "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep the pass-through fields.",
+      "A non-empty taskUids keeps only the listed tasks in the six task-owned groups: tasks, assignments, taskVisuals, taskGroupMembers, taskOrigins and baselineTasks.",
+      "To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with the task group list."
      ]
     },
     "source": {
@@ -330,7 +330,7 @@
      ],
      "en": [
       "The document stamp, for optimistic locking.",
-      "Hand it back as expectedStamp when you write."
+      "Hand the stamp back as expectedStamp when you write."
      ]
     },
     "source": {
@@ -353,7 +353,7 @@
       "選んだ順序を保つ"
      ],
      "en": [
-      "What the person has selected now, in the order it was selected."
+      "What the person has selected now, in the order the person selected the items."
      ]
     },
     "source": {
@@ -374,7 +374,7 @@
       "type": "string",
       "meaning": {
        "ja": "探す語 —— タスクの行はタスク名か担当の名に、コメントボックスの行は本文に、この語を含むものを返す（大文字と小文字、全角と半角を区別しない） —— 空なら絞らない（全体の目次として読める）",
-       "en": "The word to look for: a task row is kept when its task name or an assignee name holds the word, a comment box row when its text does; upper and lower case and full and half width are not told apart. An empty word narrows nothing, so the answer is the whole outline"
+       "en": "The word to look for: a task row is kept when the task name or an assignee name holds the word, a comment box row when the comment box text holds the word; upper and lower case and full and half width are not told apart. An empty word narrows nothing, so the answer is the whole outline"
       }
      },
      {
@@ -420,9 +420,9 @@
      "en": [
       "Takes one word and returns the rows of the Search Window: the task table, one page at a time, and the comment-box table.",
       "The panel's own search field is neither read nor changed. An empty word narrows nothing, so the task rows are the whole outline.",
-      "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change them as the person would, send editTableWindow through applyCommands; the person's table changes too.",
+      "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change the filters and sort as the person would, send editTableWindow through applyCommands; the person's table changes too.",
       "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (key, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
-      "Plan and actual: in a task row, plannedStart and plannedFinish are the plan (the columns Planned Start and Planned Finish; a milestone's plannedFinish is its start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
+      "Plan and actual: in a task row, plannedStart and plannedFinish are the plan (the columns Planned Start and Planned Finish; a milestone's plannedFinish is the milestone's start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
       "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
      ]
     },
@@ -444,7 +444,7 @@
       "type": "'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'",
       "meaning": {
        "ja": "読む表 —— 遅延診断レポートの表・担当リストの表・修正案の表・修正の記録の表（表 T-374、CR-814） —— 修正案と修正の記録の表は列のフィルターと並べ替えを文書に持たない（`FR-155`）ので、`followsScreenFiltersAndSort` は効かない",
-       "en": "The table to read: the Delay Diagnosis Report table, the Resource List table, the fix proposals table or the fix log table. The two fix tables keep no column filter or sort in the document, so followsScreenFiltersAndSort changes nothing for them"
+       "en": "The table to read: the Delay Diagnosis Report table, the Resource List table, the fix proposals table or the fix log table. The two fix tables keep no column filter or sort in the document, so followsScreenFiltersAndSort changes nothing for the two fix tables"
       }
      },
      {
@@ -452,7 +452,7 @@
       "type": "string",
       "meaning": {
        "ja": "表の入力欄と同じ読み方で行を絞る語 —— 空なら絞らない —— 状態の列（信頼できない など）で絞るには、その列のフィルターを `editTableWindow` で掛けて `followsScreenFiltersAndSort` を真で読む（CR-803）",
-       "en": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (Unreliable and the like), set that column's filter with editTableWindow through applyCommands, then read with followsScreenFiltersAndSort true"
+       "en": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (for example Unreliable), set the status column's filter with editTableWindow through applyCommands, then read with followsScreenFiltersAndSort true"
       }
      },
      {
@@ -493,12 +493,12 @@
       "修正案と修正の記録の表は、`readDelayDiagnosis` の `fixProposals`・`fixLog` と同じ行を、窓が出すとおりの列でページに分けて返す（CR-814）"
      ],
      "en": [
-      "Returns the rows of the Delay Diagnosis Report table or the Resource List table, one page at a time, with every cell as the person sees it.",
+      "Returns the rows of the Delay Diagnosis Report table or the Resource List table, one page at a time, with every cell as the person sees the cell.",
       "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on that table are applied, so you get the same rows in the same order as on screen. The table's own search field is neither read nor changed.",
       "The Delay Diagnosis Report table is built from a fresh diagnosis, as readDelayDiagnosis does; nothing on the screen or in the document changes.",
       "Up to limit rows (at most 100) are returned from offset; the answer lists the columns, the total row count and the next offset.",
       "To change a table's column filters or sort as the person would, send editTableWindow through applyCommands. The Search Window is read with readSearchRows.",
-      "The fix proposals and fix log tables list the same rows readDelayDiagnosis returns in fixProposals and fixLog, as the report window shows them, a page at a time."
+      "The fix proposals and fix log tables list the same rows readDelayDiagnosis returns in fixProposals and fixLog, as the report window shows the rows, a page at a time."
      ]
     },
     "source": {
@@ -586,15 +586,15 @@
       "タスクグループの先頭のマイルストーン（そのタスクグループに、それより前の日に始まるタスクが無いもの）は日程の起点であり、先行が無くても壁にしない（表 T-316 の `DW-3`、CR-817）"
      ],
      "en": [
-      "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who fixed it (fixedBy: the person, or the AI and the name it gave when it connected).",
+      "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who made the fix (fixedBy: the person, or the AI and the name the AI gave when the AI connected).",
       "Changes neither the screen nor the document.",
-      "This is the only exact delay analysis.",
-      "All amounts are working minutes. inheritedDelayMinutes is how far predecessors push the task's start; selfDelayMinutes is how far its projected finish runs past its start plus its planned length (0 for a parent task); pushOutMinutes is the part of the delay of end tasks (milestones and tasks with no successor) this task causes, summed over the terminalsReached end tasks it reaches.",
-      "terminalPushOuts holds, for each end task, terminalDelayMinutes (its projected finish past its planned finish) and givenTo (the tasks that caused it, with their minutes).",
-      "To turn minutes into days, divide by the document's project.minutesPerDay (when it is null, the value its description in the document schema gives); the screen shows a push-out rounded up to whole days.",
-      "walls lists where the diagnosis stopped, one wall per cause task: row is its kind, told by the number it ends in (1 a task whose own values contradict each other, 2 a task whose parent cannot be inferred, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first.",
-      "A milestone that heads its own task group (no task of that task group starts on an earlier day) is the schedule's origin: it needs no predecessor and is no wall.",
-      "Two walls of the same kind differ by causeUid; their stoppedUids can be the same list, as for tasks whose dependencies form a loop."
+      "readDelayDiagnosis is the only exact delay analysis.",
+      "All amounts are working minutes. inheritedDelayMinutes is how far predecessors push the task's start; selfDelayMinutes is how far the task's projected finish runs past the task's start plus the task's planned length (0 for a parent task); pushOutMinutes is the part of the delay of end tasks (milestones and tasks with no successor) the task causes, summed over the terminalsReached end tasks the task reaches.",
+      "terminalPushOuts holds, for each end task, terminalDelayMinutes (the end task's projected finish past the end task's planned finish) and givenTo (the tasks that caused the delay, with the minutes of each task).",
+      "To turn minutes into days, divide by the document's project.minutesPerDay (when project.minutesPerDay is null, the value the description of project.minutesPerDay in the document schema gives); the screen shows a push-out rounded up to whole days.",
+      "walls lists where the diagnosis stopped, one wall per cause task: row is the kind of the wall, told by the number row ends in (1 a task whose own values contradict each other, 2 a task whose parent cannot be inferred, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first.",
+      "A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no wall.",
+      "Two walls of the same kind differ by causeUid; the stoppedUids of the two walls can be the same list, as for tasks whose dependencies form a loop."
      ]
     },
     "source": {
@@ -650,7 +650,7 @@
       "type": "ImportSource",
       "meaning": {
        "ja": "インポートする文書",
-       "en": "The document to import: the document itself, { document }, or { text } holding GRS JSON"
+       "en": "The document to import: the document object, { document }, or { text } holding GRS JSON"
       }
      }
     ],
@@ -662,7 +662,7 @@
      ],
      "en": [
       "Imports a document into the open one.",
-      "When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome; the person's choice is then written as their own edit, so watchChanges reports it."
+      "When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome; the person's choice is then written as the person's own edit, so watchChanges reports the choice."
      ]
     },
     "source": {
@@ -689,8 +689,8 @@
      ],
      "en": [
       "Asks the person to open a file: the page shows a question and the call returns at once.",
-      "If the person goes on, their own file window opens and they pick the file; the document they open reaches you through watchChanges as their edit.",
-      "After the person picks a file, the page asks them how to open it, with the buttons Replace, Merge and Overlay as Baseline. Tell the person to expect that question.",
+      "If the person goes on, the person's own file window opens and the person picks the file; the document the person opens reaches you through watchChanges as the person's edit.",
+      "After the person picks a file, the page asks the person how to open the file, with the buttons Replace, Merge and Overlay as Baseline. Tell the person to expect the question.",
       "To know when the file is in, call watchChanges (or call readStamp until the stamp changes); then read project.title with readDocument to see which document is open."
      ]
     },
@@ -720,7 +720,7 @@
       "type": "readonly string[]",
       "meaning": {
        "ja": "当てる修正案の行の `key`（`readDelayDiagnosis` の `fixProposals`）—— 空なら画面の「推奨をすべて採用」（`IC-166`）と同じ行",
-       "en": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists them in fixProposals; an empty list issues the recommended rows, as the screen's adopt-all button picks them"
+       "en": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists the keys in fixProposals; an empty list issues the recommended rows, as the screen's adopt-all button picks the recommended rows"
       }
      }
     ],
@@ -735,8 +735,8 @@
      "en": [
       "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied.",
       "Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.",
-      "Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName.",
-      "Issuing does not run the diagnosis again; call runDelayDiagnosis for that."
+      "Unlike the screen, applyFixProposals does not save first: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.",
+      "Issuing does not run the diagnosis again; call runDelayDiagnosis to run the diagnosis again."
      ]
     },
     "source": {
@@ -772,7 +772,7 @@
      "en": [
       "Undoes the newest step of the edit history, but only a step you wrote yourself; a step the person wrote is refused with notOwnEdit.",
       "Hand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp.",
-      "A focusTask that expanded a task group wrote a step of its own: after creating a task and then calling focusTask, the first undoEdit undoes the expansion and the second the creation."
+      "A focusTask that expanded a task group wrote a separate step: after creating a task and then calling focusTask, the first undoEdit undoes the expansion and the second the creation."
      ]
     },
     "source": {
@@ -830,7 +830,7 @@
      ],
      "en": [
       "Returns the document as GRS JSON text.",
-      "Pass fileName (ending in .json) to have the relay save it in the person's save folder instead."
+      "Pass fileName (ending in .json) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -842,7 +842,7 @@
       "type": "string",
       "meaning": {
        "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -850,7 +850,7 @@
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -872,7 +872,7 @@
      ],
      "en": [
       "Returns the document as Microsoft Project XML (MSPDI).",
-      "Pass fileName (ending in .xml) to have the relay save it in the person's save folder instead."
+      "Pass fileName (ending in .xml) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -884,7 +884,7 @@
       "type": "string",
       "meaning": {
        "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -892,7 +892,7 @@
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -913,8 +913,8 @@
       "⭐ MCP だけの鍵 `fileName`（拡張子 `.svg`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
-      "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses that span.",
-      "Pass fileName (ending in .svg) to have the relay save it in the person's save folder instead."
+      "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses the fixed span.",
+      "Pass fileName (ending in .svg) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -926,7 +926,7 @@
       "type": "string",
       "meaning": {
        "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -934,7 +934,7 @@
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -957,7 +957,7 @@
      ],
      "en": [
       "Returns the exported picture as a PNG image; a failure is a value too.",
-      "Pass fileName (ending in .png) to have the relay save it in the person's save folder instead."
+      "Pass fileName (ending in .png) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -969,7 +969,7 @@
       "type": "string",
       "meaning": {
        "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -977,7 +977,7 @@
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -999,7 +999,7 @@
      ],
      "en": [
       "Returns one .html file that holds GRS and the document together.",
-      "Pass fileName (ending in .html) to have the relay save it in the person's save folder instead."
+      "Pass fileName (ending in .html) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -1011,7 +1011,7 @@
       "type": "string",
       "meaning": {
        "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -1019,7 +1019,7 @@
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -1041,7 +1041,7 @@
      ],
      "en": [
       "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order.",
-      "Pass fileName (ending in .tsv) to have the relay save it in the person's save folder instead."
+      "Pass fileName (ending in .tsv) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -1053,7 +1053,7 @@
       "type": "string",
       "meaning": {
        "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
@@ -1061,7 +1061,7 @@
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -1092,8 +1092,8 @@
       "寄せるだけなら段を足さない（表示の位置は履歴に残らない）。"
      ],
      "en": [
-      "Expands the task groups and ancestors the task sits in and scrolls it into view.",
-      "This is a write: when the task can only be shown by changing what is shown (expanding a collapsed task group, or showing a task a table's schedule filter hides), that change is a step of its own in the edit history, written by you. Scrolling alone adds no step."
+      "Expands the task groups and ancestors the task sits in and scrolls the task into view.",
+      "focusTask is a write: when the task can only be shown by changing what is shown (expanding a collapsed task group, or showing a task a table's schedule filter hides), the change is a separate step in the edit history, written by you. Scrolling alone adds no step."
      ]
     },
     "source": {
@@ -1131,9 +1131,9 @@
       "出す命令は `editTableWindow`（表 T-108 の `CM-112`）1 つであり、未保存の編集（`FR-100`）で「元に戻す」の 1 段である（`FR-031` の 表 T-027 の `UN-20`）"
      ],
      "en": [
-      "Shows only the listed tasks: rewrites the visibility column of the Search Window task table and turns on that table's schedule filter, as the person can.",
+      "Shows only the listed tasks: rewrites the visibility column of the Search Window task table and turns on the schedule filter of the Search Window task table, as the person can.",
       "An empty list turns the filter off and keeps the visibility values.",
-      "Opens the Search Window minimized if it is not shown, and the page shows its band so the person sees what happened. The Delay Diagnosis Report and Resource List filters are not touched."
+      "Opens the Search Window minimized if the Search Window is not shown, and the page shows the Search Window band so the person sees what happened. The Delay Diagnosis Report and Resource List filters are not touched."
      ]
     },
     "source": {
@@ -1158,10 +1158,10 @@
       "診断の値を読むのは `readDelayDiagnosis`（`AM-19`）であり、こちらは画面に出すだけである（CR-803）"
      ],
      "en": [
-      "Runs the Delay Diagnosis on the screen, as the person's flame button does: it diagnoses, opens the Delay Diagnosis Report window and shows the diagnosis marks on the progress markers.",
-      "When the window is already open it runs the diagnosis again, as its Re-diagnose button does.",
-      "It changes no document, so the stamp stays and no undo step is added.",
-      "readDelayDiagnosis reads the values; this tool only shows them on the screen."
+      "Runs the Delay Diagnosis on the screen, as the person's flame button does: runDelayDiagnosis diagnoses, opens the Delay Diagnosis Report window and shows the diagnosis marks on the progress markers.",
+      "When the window is already open, runDelayDiagnosis runs the diagnosis again, as the Re-diagnose button of the window does.",
+      "runDelayDiagnosis changes no document, so the stamp stays and no undo step is added.",
+      "readDelayDiagnosis reads the values; runDelayDiagnosis only shows the values on the screen."
      ]
     },
     "source": {
@@ -1203,9 +1203,9 @@
       "閉じていれば何もしない —— 文書は変えない"
      ],
      "en": [
-      "Closes the Delay Diagnosis Report window, as its close button does.",
+      "Closes the Delay Diagnosis Report window, as the close button of the window does.",
       "The window closes alone and the diagnosis marks stay on the progress markers.",
-      "When it is already closed nothing happens. It changes no document."
+      "When the Delay Diagnosis Report window is already closed, nothing happens. closeWindow changes no document."
      ]
     },
     "source": {
@@ -1228,8 +1228,8 @@
       "閉じていれば何もしない —— 文書は変えない"
      ],
      "en": [
-      "Closes the Properties Panel, as its close button does.",
-      "When it is already closed nothing happens. It changes no document."
+      "Closes the Properties Panel, as the close button of the panel does.",
+      "When the Properties Panel is already closed, nothing happens. closePropertiesPanel changes no document."
      ]
     },
     "source": {
@@ -1260,7 +1260,7 @@
       "type": "number",
       "meaning": {
        "ja": "待つ長さ（ミリ秒） —— 切れたら「まだ無い」を値で返す（`AG-12` の ⑤） —— 取次の締め切り（`_assets/design-mcp-relay.md` の 5）より短い 40,000 で頭打ちにする",
-       "en": "How long to wait, in milliseconds; when it runs out you get 'nothing yet'. Capped at 40000, below the relay's 45-second deadline"
+       "en": "How long to wait, in milliseconds; when the wait runs out you get 'nothing yet'. Capped at 40000, below the relay's 45-second deadline"
       }
      }
     ],

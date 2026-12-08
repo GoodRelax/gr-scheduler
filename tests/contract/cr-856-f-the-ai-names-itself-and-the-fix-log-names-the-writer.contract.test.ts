@@ -31,7 +31,7 @@ const DX_12_ROW =
   '| DX-12 | 修正の記録 | 行ごとに: 日時、書いた者（`FR-155` の 表 T-374 の `FM-10` —— 人か AI か、AI が名乗った名）、表 T-373 の行 ID、観点の行 ID、`Task` の `uid` と名前、列、修正前、修正後 —— `FR-155` | FR-134 |'
 const FIX_LOG_FIELD_JA = '修正の記録の行（`DX-12`） —— `fixedBy` は、その行を当てた書き手（人か AI か、AI が名乗った名）'
 const READ_DIAGNOSIS_EN =
-  'The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who fixed it (fixedBy: the person, or the AI and the name it gave when it connected).'
+  'The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who made the fix (fixedBy: the person, or the AI and the name the AI gave when the AI connected).'
 // Why: the Agent API version this tree raised from (the version before CR-856 gave FixLogRow its writer).
 const VERSION_BEFORE = '2026-11-29T06:07:34Z'
 

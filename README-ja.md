@@ -15,7 +15,7 @@ HTML ファイル 1 つで動くガントチャートの日程管理ツールで
 ## 状態: α 版
 
 - 版 `20261031T105821Z`、タグ `Alpha-20261031T105821Z`（2026-10-31）。
-- この版でできること・分かっている制約・インストール方法は、[リリースノート](docs/release-notes/Alpha-20261031T105821Z-ja.md) と [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases) を見てください。
+- 今の版でできること・分かっている制約・インストール方法は、[リリースノート](docs/release-notes/Alpha-20261031T105821Z-ja.md) と [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases) を見てください。
 - 残っている項目は [引継書](docs/development-records/handoff.md) と [変更要求](change-request/) にあります。
 - α 版のあいだは、版が上がると GRS JSON の形が変わることがあり、古い版で保存したファイルを新しい版で開けない場合があります。使っている版の `GRS.html` を、ファイルと一緒に残しておいてください。
 
@@ -32,7 +32,7 @@ GRS Relay は、AI アプリと GRS のページを結ぶ MCP サーバーです
 
 - **GRS JSON** —— GRS の形式です。1 つのファイルに日程表の全体が入ります。
 - **MSPDI**（Microsoft Project の XML）—— インポートとエクスポート。
-- **単一 HTML** —— アプリと日程表を 1 つの HTML ファイルにまとめてエクスポートできます。受け取った人は、その .html ファイルをブラウザーで開くだけで日程表を見て、編集できます。GRS を持っていない相手にも、そのまま配れます。
+- **単一 HTML** —— アプリと日程表を 1 つの HTML ファイルにまとめてエクスポートできます。受け取った人は、受け取った .html ファイルをブラウザーで開くだけで日程表を見て、編集できます。GRS を持っていない相手にも、そのまま配れます。
 
 ## 文書
 

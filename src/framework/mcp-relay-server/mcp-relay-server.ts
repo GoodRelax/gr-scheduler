@@ -96,14 +96,14 @@ const SCHEMA_RESOURCES: readonly SchemaResource[] = [
     uri: 'grs-relay://grs-document.schema.json',
     name: 'grs-document.schema.json',
     title: 'GRS JSON document schema',
-    description: 'The JSON Schema of the GRS JSON document, the same version as the page this relay serves.',
+    description: 'The JSON Schema of the GRS JSON document, the same version as the page the relay serves.',
     text: 'documentSchema',
   },
   {
     uri: 'grs-relay://grs-commands.schema.json',
     name: 'grs-commands.schema.json',
     title: 'GRS document commands schema',
-    description: 'The JSON Schema of the commands applyCommands takes: every command kind with its fields.',
+    description: 'The JSON Schema of the commands applyCommands takes: every command kind with the fields of each command kind.',
     text: 'commandsSchema',
   },
 ]
@@ -683,7 +683,7 @@ async function saveTargetOf(options: McpRelayOptions, fileName: string): Promise
 function fileExistsResult(target: SaveTarget): McpToolResult {
   return relayRefusalResult(
     'fileExists',
-    `${target.path} already exists. Ask the person whether to replace it, ` +
+    `${target.path} already exists. Ask the person whether to replace the file, ` +
       'then call again with canOverwrite true; the old file is kept as .bak.',
   )
 }
