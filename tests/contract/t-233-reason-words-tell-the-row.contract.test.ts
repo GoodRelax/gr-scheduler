@@ -149,8 +149,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-82': '18fda15e27abdb78',
   'RS-83': '0958905eddaa61e0',
   'RS-84': '0e7ce40d0a0ba296',
-  'RS-85': 'a1c7cd4f457dcc72',
-  'RS-86': '118c544dd5ae1637',
+  // Why: DFC-4037 (JDG-3913) -- the fade became the slope in the scene and in the words of RS-85 and RS-86; re-read together on 2026-12-08.
+  'RS-85': 'b3c925ce118619a7',
+  'RS-86': '68e58c5af7e93fe1',
   'RS-87': 'b6b6bb28f94a91c1',
   'RS-88': '0e1f8f1cef6b1cc1',
   'RS-89': '6223323e361df6ff',

@@ -229,7 +229,7 @@
    },
    "hint": {
     "ja": "検索ウィンドウを出す。出ていれば前に出して入力欄へ戻る",
-    "en": "Open the search panel; if the search panel is open, bring the search panel to the front and return to the search box"
+    "en": "Open the Search Window; if the Search Window is open, bring the Search Window to the front and return to the search box"
    }
   },
   {
@@ -4324,23 +4324,23 @@
   {
    "specTableRowId": "RS-85",
    "text": {
-    "ja": "終了日の無いタスクには、フェードを付けられません",
-    "en": "A task with no finish date cannot have a fade."
+    "ja": "終了日の無いタスクには、スロープを付けられません",
+    "en": "A task with no finish date cannot have a slope."
    },
    "nextStep": {
-    "ja": "先に終了日を入れてから、フェードを付けてください",
-    "en": "Enter a finish date first, then add the fade."
+    "ja": "先に終了日を入れてから、スロープを付けてください",
+    "en": "Enter a finish date first, then add the slope."
    }
   },
   {
    "specTableRowId": "RS-86",
    "text": {
-    "ja": "フェードの日数の和がタスクの期間より長くなるので、変えられません",
-    "en": "The fade days would add up to more than the task's span, so the change was not made."
+    "ja": "スロープの日数の和がタスクの期間より長くなるので、変えられません",
+    "en": "The slope days would add up to more than the task's span, so the change was not made."
    },
    "nextStep": {
-    "ja": "フェードを短くするか、タスクの期間を延ばしてください",
-    "en": "Shorten the fades, or lengthen the task's span."
+    "ja": "スロープを短くするか、タスクの期間を延ばしてください",
+    "en": "Shorten the slopes, or lengthen the task's span."
    }
   },
   {
@@ -4711,23 +4711,23 @@
   {
    "specTableRowId": "IV-11",
    "text": {
-    "ja": "フェードが付いているのに終了日の無いタスクがあるので、このファイルは開けません",
-    "en": "A task has a fade but no finish date, so GRS cannot open the file."
+    "ja": "スロープが付いているのに終了日の無いタスクがあるので、このファイルは開けません",
+    "en": "A task has a slope but no finish date, so GRS cannot open the file."
    },
    "nextStep": {
-    "ja": "元のファイルで終了日を入れるかフェードを外してから開いてください",
-    "en": "In the original file, enter a finish date or remove the fade, then open the file."
+    "ja": "元のファイルで終了日を入れるかスロープを外してから開いてください",
+    "en": "In the original file, enter a finish date or remove the slope, then open the file."
    }
   },
   {
    "specTableRowId": "IV-12",
    "text": {
-    "ja": "フェードの日数の和がタスクの期間より長いタスクがあるので、このファイルは開けません",
-    "en": "The fade days of a task add up to more than the span of the task, so GRS cannot open the file."
+    "ja": "スロープの日数の和がタスクの期間より長いタスクがあるので、このファイルは開けません",
+    "en": "The slope days of a task add up to more than the span of the task, so GRS cannot open the file."
    },
    "nextStep": {
-    "ja": "元のファイルでフェードを短くするか期間を延ばしてから開いてください",
-    "en": "In the original file, shorten the fades or lengthen the span, then open the file."
+    "ja": "元のファイルでスロープを短くするか期間を延ばしてから開いてください",
+    "en": "In the original file, shorten the slopes or lengthen the span, then open the file."
    }
   },
   {
