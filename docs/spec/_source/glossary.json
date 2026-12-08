@@ -32744,7 +32744,7 @@
     "ja": "readPageUrl"
    },
    "definition": {
-    "en": "Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl itself, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts.",
+    "en": "Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl without the GRS page, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts.",
     "ja": "取次が配る GRS のページのアドレスと、いまページが取次につながっているかを返す。取次が自分で答え、ページがつながる前でも答える。人がアドレスを尋ねたときと、作業を始める前に呼ぶ。"
    },
    "xGroup": "members",

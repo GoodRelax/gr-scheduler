@@ -38,7 +38,7 @@
 | 2 | `isPageConnected` | isPageConnected | isPageConnected |  | 受け渡す値の型 | Whether a GRS page holds a connection to GRS Relay now; false before the person opens pageUrl and while the GRS page reconnects. |
 | 3 | `pageConnection` | PageConnection | PageConnection |  | 受け渡す値の型 | The answer to readPageUrl: pageUrl, the whole address to open, and isPageConnected. |
 | 4 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
-| 5 | `readPageUrl` | readPageUrl | readPageUrl |  | メンバ | Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl itself, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts. |
+| 5 | `readPageUrl` | readPageUrl | readPageUrl |  | メンバ | Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl without the GRS page, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts. |
 | 6 | `grsDocumentSchema` | grsDocumentSchema | grsDocumentSchema |  | 配るもの | grs-document.schema.json: the published JSON Schema of GRS JSON. |
 | 7 | `grsCommandsSchema` | grsCommandsSchema | grsCommandsSchema |  | 配るもの | grs-commands.schema.json: the JSON Schema of the document commands that applyCommands takes. |
 
