@@ -54,7 +54,7 @@ const OPEN_ALL_NOT_OUTERMOST =
   '`GRS` は、焦点が `Tab` で進む順を、頭の並びの左から右とすること。`GRS` は、`HF-10` の「配下を展開」を並びのいちばん外へ置かないこと。'
 
 // Spec: FR-016, GA-7
-const FADE_FROM_POINTER = '`GRS` は、フェードの日数をポインターの位置から求めること。'
+const FADE_FROM_POINTER = '`GRS` は、スロープの日数をポインターの位置から求めること。'
 
 const CLAUSES = [
   FONT_SIZE_STEP_FIELD,

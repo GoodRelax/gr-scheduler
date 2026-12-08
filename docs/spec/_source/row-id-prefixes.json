@@ -653,8 +653,8 @@
    "prefix": "FD",
    "standsFor": "Fade",
    "meaning": {
-    "en": "The cases of the shape of the Fade",
-    "ja": "フェードの形の場合分け"
+    "en": "The cases of the shape of the Slope",
+    "ja": "スロープの形の場合分け"
    },
    "section": "T-012a",
    "xOwner": "spec"

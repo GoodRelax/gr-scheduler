@@ -145,9 +145,9 @@ describe('DFC-3479 -- the rows these cases are driven by', () => {
   it('T-270 PE-3 / PE-11: a press and release selects; a horizontal pull sets the end or the fade days', () => {
     expect(specRow('T-270', 'PE-3').by['押して離す（動かさない）']).toBe('選ぶ')
     expect(specRow('T-270', 'PE-3').by['横に引く']).toContain('その端を離した所にする')
-    expect(specRow('T-270', 'PE-11').by['掴んだもの']).toBe('フェードの掴み点')
+    expect(specRow('T-270', 'PE-11').by['掴んだもの']).toBe('スロープハンドル')
     expect(specRow('T-270', 'PE-11').by['押して離す（動かさない）']).toBe('選ぶ')
-    expect(specRow('T-270', 'PE-11').by['横に引く']).toBe('入 ／ 出の日数を変える')
+    expect(specRow('T-270', 'PE-11').by['横に引く']).toBe('開始 ／ 終了のスロープの日数を変える')
   })
 
   it('T-245 GO-1 / GO-2: the start grabs GA-1 / GA-10 and the finish grabs GA-2 / GA-11 set that end to the released place', () => {

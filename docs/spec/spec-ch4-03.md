@@ -119,7 +119,7 @@
 `IMPS-9` —— 打った本文と、本文の字の大きさを並べて読ませる（利用者が定めた）。  
 ⚠️ 本書は表 T-016 を書き写さない —— 表 T-016 は `_source/property-items.json` から生成される（規則 02 と、`_assets/tbl-settings.md` ・ `display-words.json` ・ `erd.json` の 3 例と同じ形である）。  
 書き写すと正が 2 か所になる。  
-`IMPS-13` —— 列名をそのまま出すと、`strokeColor` のように値を見れば分かる語が名の側で場所を食い、`fadeInDays` / `fadeOutDays` のように 1 行に入らないものが出る。  
+`IMPS-13` —— 列名をそのまま出すと、`strokeColor` のように値を見れば分かる語が名の側で場所を食い、`startSlopeCalendarDays` / `finishSlopeCalendarDays` のように 1 行に入らないものが出る。  
 `IMPS-14` —— 列を 2 つ以上持つ行がある（例: 表 T-016 の `PR-14`）。  
 `IMPS-16` —— 「名称」だけでは何の名かが読めない。  
 ⚠️ 本書は、本文で表 T-016 の `対象` の欄の値を数え上げない —— 数え上げると、表に行を足すたびに 2 か所を直すことになり、必ず片方が遅れる。  

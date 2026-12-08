@@ -347,9 +347,9 @@ function numberedPoints(points: readonly Point[]): Map<number, Point> {
       throw new Error(`table T-012a 点 ${number} has a 縦 this file cannot read: ${where.y}`)
     }
     const edge = where.y === TOP ? onTop : onBottom
-    // Why: on each edge the point whose x names a fade is the inner one; the one
+    // Why: on each edge the point whose x names a slope is the inner one; the one
     // naming start or end alone is the outer corner.
-    const isInner = where.x.includes('fade')
+    const isInner = where.x.includes('SlopeCalendarDays')
     const left = edge[0] as Point
     const right = edge[1] as Point
     if (where.y === TOP) by.set(number, isInner ? left : right)
@@ -550,12 +550,12 @@ describe('table T-023d: while GA-7 is held the fade is DRAWN and not WRITTEN', (
     const nowAt = numberedPoints(outlineOf(drawnTask(built.loop, FADED_UID).plan)).get(4) as Point
     expect(
       nowAt.x,
-      'T-023d: 置くことになるフェードの形と掴み点を描いて示すこと（MUST）',
+      'T-023d: 置くことになるスロープの形と掴み点を描いて示すこと（MUST）',
     ).toBeCloseTo(dayEdge, 6)
     expect(nowAt.x).toBeGreaterThan(wasAt.x)
   })
 
-  it('leaves `fadeInDays` in the document untouched while the button is down (MUST NOT)', () => {
+  it('leaves `startSlopeCalendarDays` in the document untouched while the button is down (MUST NOT)', () => {
     const built = withFadeHandles()
     const before = taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays
     dragGrabPoint(built, 0, 3)
@@ -1032,7 +1032,7 @@ describe('FD-6 and IV-12: the fade a release writes is cut to the Task', () => {
     (Date.parse(`${FADE_FINISH}T00:00:00Z`) - Date.parse(`${FADE_START}T00:00:00Z`)) / 86_400_000,
   )
 
-  it('cuts `fadeInDays` to the Task\'s own span, however far the pointer went', () => {
+  it('cuts `startSlopeCalendarDays` to the Task\'s own span, however far the pointer went', () => {
     const built = withFadeHandles()
     const scale = pxPerDay(built.loop)
     const from = fadeHandlesOf(built.loop)[0] as Point
@@ -1042,7 +1042,7 @@ describe('FD-6 and IV-12: the fade a release writes is cut to the Task', () => {
     built.send(pointer('up', far, from.y))
     expect(
       taskOf(built.loop, FADED_UID).grs.startSlopeCalendarDays as number,
-      'FD-6: `fadeIn` を `[0, 期間]` に丸めた後……本表の「期間」は暦日で数えること（MUST）',
+      'FD-6: `startSlopeCalendarDays` を `[0, 期間]` に丸めた後……本表の「期間」は暦日で数えること（MUST）',
       // Why: the weaker reading of the span on purpose: FD-6 does not say whether it
       // counts the finishing day.
     ).toBeLessThanOrEqual(CALENDAR_DAYS + 1)
@@ -1059,7 +1059,7 @@ describe('FD-6 and IV-12: the fade a release writes is cut to the Task', () => {
     const task = taskOf(built.loop, FADED_UID)
     expect(
       (task.grs.startSlopeCalendarDays ?? 0) + (task.grs.finishSlopeCalendarDays ?? 0),
-      'IV-12: `fadeInDays` と `fadeOutDays` の和が、その `Task` の期間を超えないこと',
+      'IV-12: `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと',
     ).toBeLessThanOrEqual(CALENDAR_DAYS + 1)
   })
 
@@ -1076,7 +1076,7 @@ describe('FD-6 and IV-12: the fade a release writes is cut to the Task', () => {
     built.send(pointer('move', far, from.y))
     expect(
       (fadeHandlesOf(built.loop)[0] as Point).x,
-      'T-023d: 置くことになるフェードの形と掴み点を描いて示すこと（MUST）+ FD-6',
+      'T-023d: 置くことになるスロープの形と掴み点を描いて示すこと（MUST）+ FD-6',
     ).toBeLessThanOrEqual(right + 1)
   })
 })

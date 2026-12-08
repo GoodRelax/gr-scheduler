@@ -473,7 +473,7 @@
 | 425 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
 | 426 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
-## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（38 語）
+## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（36 語）
 
 辞書の名は持ち主が裁定した名か、レビューで量る名である。裁定した名は CR-855 が改名の手順で仕様へ当てる。
 
@@ -485,8 +485,6 @@
 | P-18 | `widthPx` | `strokeColor` / `fillColor` / `strokeWidthPx` | widthPx | widthPx | JDG-3483 JDG-3490 JDG-3607 JDG-3781 JDG-3807 |
 | P-23 | `predecessorLinkType` | `linkType` | type | type | JDG-3463 JDG-3483 JDG-3490 JDG-3520 JDG-3548 JDG-3628 JDG-3807 |
 | N-12 | `predecessorLink` | `Dependency` | PredecessorLink | PredecessorLink | JDG-3520 JDG-3807 |
-| P-21 | `startSlopeCalendarDays` | `fadeInDays` / `fadeOutDays` | startSlopeCalendarDays | startSlopeCalendarDays | JDG-3781 JDG-3807 |
-| P-21 | `finishSlopeCalendarDays` | `fadeInDays` / `fadeOutDays` | finishSlopeCalendarDays | finishSlopeCalendarDays | JDG-3781 JDG-3807 |
 | N-26 | `showMode` | `treeState` | showMode | showMode | JDG-3781 JDG-3807 |
 | P-10 | `taskShape` | `shapeKind` | taskShape | taskShape | JDG-3781 JDG-3807 |
 | P-14 | `taskShapeDumbbell` | `'endpointSpan'` | dumbbell | dumbbell | JDG-3807 |
@@ -560,8 +558,8 @@
 | P-16 | `milestoneGlyph` | `milestoneShape`: `milestoneShape` |
 | P-17 | `actualPlacement` | — |
 | P-19 | `transparent` | — |
-| P-21 | `fadeInDays` | `startSlopeCalendarDays`: `startSlopeCalendarDays`, `finishSlopeCalendarDays`: `finishSlopeCalendarDays` |
-| P-21 | `fadeOutDays` | `startSlopeCalendarDays`: `startSlopeCalendarDays`, `finishSlopeCalendarDays`: `finishSlopeCalendarDays` |
+| P-21 | `startSlopeCalendarDays` | `startSlopeCalendarDays`: `startSlopeCalendarDays`, `finishSlopeCalendarDays`: `finishSlopeCalendarDays` |
+| P-21 | `finishSlopeCalendarDays` | `startSlopeCalendarDays`: `startSlopeCalendarDays`, `finishSlopeCalendarDays`: `finishSlopeCalendarDays` |
 | U-1 | `Task Groups` | `taskGroupLane`: `taskGroupLane` |
 | U-5 | `Progress Status Mark` | `progressMark`: `progressMark` |
 | U-6 | `Resume Mark` | `resumeMark`: `resumeMark` |

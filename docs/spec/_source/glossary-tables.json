@@ -371,9 +371,9 @@
     },
     {
      "id": "P-21",
-     "name": "`fadeInDays` / `fadeOutDays`",
+     "name": "`startSlopeCalendarDays` / `finishSlopeCalendarDays`",
      "japanese": {
-      "ja": "フェードイン日数 / フェードアウト日数"
+      "ja": "開始のスロープ（暦日） / 終了のスロープ（暦日）"
      }
     },
     {
@@ -2056,21 +2056,21 @@
     {
      "id": "K-94",
      "group": {
-      "ja": "フェード"
+      "ja": "スロープ"
      },
      "name": "`{written:fadeHandleHalfPx}`",
      "japanese": {
-      "ja": "フェード掴み点の半辺"
+      "ja": "スロープハンドルの半辺"
      }
     },
     {
      "id": "K-95",
      "group": {
-      "ja": "フェード"
+      "ja": "スロープ"
      },
      "name": "`{written:fadeHandleStrokePx}`",
      "japanese": {
-      "ja": "フェード掴み点の枠線"
+      "ja": "スロープハンドルの枠線"
      }
     },
     {
