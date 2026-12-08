@@ -85,7 +85,7 @@
 | `DC` | Dual Cursor | `Dual Cursor` の操作の条 | 仕様書 | `T-029a` | 9 |
 | `DEV` | Device | 配置図に載る機器（⛔ `D-` は台帳の欠陥の行と紛れるので使わない。<br>`words` は発明した語ではない） | 仕様書 | `T-007` | 6 |
 | `DF` | — | 文書の形の条 —— 交換相手の木をどう写し、解釈しない要素をどこへ置くか | 仕様書 | `T-053` | 5 |
-| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 2049 |
+| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 2050 |
 | `DG` | — | 遅延診断が進捗ステータスマークに与える状態 | 仕様書 | `T-315` | 4 |
 | `DI` | Document Identity | 同じ文書かどうかの見分け方と、上書きの確認の条 | 仕様書 | `T-227` | 6 |
 | `DL` | Delay | 遅れの量の数え方の場合分け | 仕様書 | `T-021b` | 3 |
@@ -142,7 +142,7 @@
 | `ISS` | Issue | 目的を果たすために答えを出す価値のある、本質的な問い（ANMS v0.36 の 1.4） | 仕様書 | `T-403` | 1 |
 | `IV` | Invariant | 文書が満たす不変条件 | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-220` | 23 |
 | `IX` | Image eXport | 画像のエクスポートの規則の条 | 仕様書 | `T-241` | 16 |
-| `JDG` | Judgment | 利用者の裁定（⛔ `R-` はデータの経路と紛れるので使わない。<br>`RL` が「実体のあいだの関係」であり `RLG-` は 1 字違い、`RUL-` は「規則」と紛れるので選ばなかった） | 台帳 | `docs/development-records/rulings.md` | 2577 |
+| `JDG` | Judgment | 利用者の裁定（⛔ `R-` はデータの経路と紛れるので使わない。<br>`RL` が「実体のあいだの関係」であり `RLG-` は 1 字違い、`RUL-` は「規則」と紛れるので選ばなかった） | 台帳 | `docs/development-records/rulings.md` | 2579 |
 | `JF` | — | `src/` の `.json` の置き場 | 仕様書 | `T-248` | 4 |
 | `K` | Key | 設定値のキー 1 つ | 仕様書 | `T-104` | 129 |
 | `L` | Level of Detail | 表示量の増減（詳細度）の種別 | 仕様書 | `T-005a` | 2 |

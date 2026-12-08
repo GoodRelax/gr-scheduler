@@ -17367,7 +17367,7 @@
     "ja": "開く"
    },
    "definition": {
-    "en": "Open a file (or drop one onto the schedule); how its contents are used is chosen after reading",
+    "en": "Open a file (or drop a file onto the schedule); you choose how GRS uses the contents of the file after GRS reads the file",
     "ja": "ファイルを開く。スケジュールキャンバスにファイルを落としても開ける。読んだ内容の扱いは開いたあとで選ぶ"
    },
    "xGroup": "icons",
@@ -17446,7 +17446,7 @@
     "ja": "前回予定"
    },
    "definition": {
-    "en": "Show or hide the baseline. With no baseline yet, choose its file.",
+    "en": "Show or hide the baseline. With no baseline yet, choose the baseline file.",
     "ja": "前回予定の表示切替。前回予定が無いときは、そのファイルを選ぶ"
    },
    "xGroup": "icons",
@@ -17778,7 +17778,7 @@
     "ja": "検索"
    },
    "definition": {
-    "en": "Open the search panel; if it is open, bring it to the front and return to its search box",
+    "en": "Open the search panel; if the search panel is open, bring the search panel to the front and return to the search box",
     "ja": "検索ウィンドウを出す。出ていれば前に出して入力欄へ戻る"
    },
    "xGroup": "icons",
@@ -17833,8 +17833,8 @@
     "ja": "日程の画像をデータ化するプロンプト"
    },
    "definition": {
-    "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in PowerPoint, Excel, etc. into JSON data GoodRelax Scheduler can process, and download its schema file",
-    "ja": "AIにPPTやExcelなどで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、そのスキーマのファイルをダウンロードする"
+    "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data",
+    "ja": "AIに、例えばPPTやExcelで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -17876,7 +17876,7 @@
    },
    "definition": {
     "en": "Show or hide the document's drawing settings in the Properties Panel, where the theme color is chosen",
-    "ja": "文書の描画設定をプロパティパネルに表示する。もう一度押すとパネルを閉じる。テーマ色もここで選ぶ"
+    "ja": "文書の描画設定をプロパティパネルに表示する。もう一度押すとパネルを閉じる。テーマ色もプロパティパネルで選ぶ"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-17",
@@ -18529,7 +18529,7 @@
     "ja": "コメントボックス"
    },
    "definition": {
-    "en": "Comment Box: drag where it should stand to place one",
+    "en": "Comment Box: drag where the comment box should stand to place a comment box",
     "ja": "コメントボックスを構える。置きたい位置をドラッグすると置く"
    },
    "xGroup": "icons",
@@ -18587,7 +18587,7 @@
     "ja": "開始日で揃える"
    },
    "definition": {
-    "en": "Align the selected items to their start",
+    "en": "Align the starts of the selected items",
     "ja": "選んだものを開始日で揃える"
    },
    "xGroup": "icons",
@@ -18607,7 +18607,7 @@
     "ja": "終了日で揃える"
    },
    "definition": {
-    "en": "Align the selected items to their finish",
+    "en": "Align the finishes of the selected items",
     "ja": "選んだものを終了日で揃える"
    },
    "xGroup": "icons",
@@ -18696,7 +18696,7 @@
     "ja": "透かしを非表示（パスワードが必要）"
    },
    "definition": {
-    "en": "Show or hide the watermark; the unlock password is asked only to hide it",
+    "en": "Show or hide the watermark; GRS asks for the unlock password only to hide the watermark",
     "ja": "透かしの表示切替。非表示にするときだけ透かし解除パスワードを求める"
    },
    "xGroup": "icons",
@@ -18883,7 +18883,7 @@
     "ja": "親タスク設定"
    },
    "definition": {
-    "en": "Set Parent Task: select the children, then drag from a child to its parent",
+    "en": "Set Parent Task: select the children, then drag from a child to the parent",
     "ja": "親タスクを結ぶ構え。子を選び、子タスクから親タスクへ引く"
    },
    "xGroup": "icons",
@@ -18903,7 +18903,7 @@
     "ja": "文字サイズ"
    },
    "definition": {
-    "en": "Step the font size up by one; after the largest step it goes back to the smallest",
+    "en": "Step the font size up by one; after the largest step the font size goes back to the smallest",
     "ja": "文字サイズを 1 段大きくする。いちばん大きい段の次はいちばん小さい段へ戻る"
    },
    "xGroup": "icons",
@@ -18992,8 +18992,8 @@
     "ja": "基準日"
    },
    "definition": {
-    "en": "Place, move, or clear the status date; the Status Line is drawn there",
-    "ja": "基準日を置く・動かす・消す。基準日線はその位置に引く"
+    "en": "Place, move, or clear the status date; GRS draws the Status Line at the status date",
+    "ja": "基準日を置く・動かす・消す。基準日線は基準日の位置に引く"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-44",
@@ -19108,7 +19108,7 @@
     "ja": "閉じる"
    },
    "definition": {
-    "en": "Close the open window; Esc closes it too",
+    "en": "Close the open window; Esc closes the window too",
     "ja": "開いている面を閉じる。Esc でも閉じる"
    },
    "xGroup": "icons",
@@ -19128,8 +19128,8 @@
     "ja": "掴んで動かす"
    },
    "definition": {
-    "en": "Grab here to move the Command Palette",
-    "ja": "ここを掴むとコマンドパレットを動かせる"
+    "en": "Grab the handle to move the Command Palette",
+    "ja": "取っ手を掴むとコマンドパレットを動かせる"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-53",
@@ -19168,7 +19168,7 @@
     "ja": "構えている図形"
    },
    "definition": {
-    "en": "The armed shape; Esc clears it",
+    "en": "The armed shape; Esc clears the armed shape",
     "ja": "いま構えている図形。Esc で解除"
    },
    "xGroup": "icons",
@@ -19244,7 +19244,7 @@
     "ja": "配下を展開"
    },
    "definition": {
-    "en": "Expand every task group below this one",
+    "en": "Expand every task group below the task group",
     "ja": "このタスクグループの配下をすべて展開する"
    },
    "xGroup": "icons",
@@ -19282,7 +19282,7 @@
     "ja": "親に格納"
    },
    "definition": {
-    "en": "Retract this task group itself into its parent",
+    "en": "Retract this task group, with everything under it, into its parent task group. To show it again, press [∨] on the parent task group.",
     "ja": "このタスクグループ自身を親に格納する"
    },
    "xGroup": "icons",
@@ -19334,7 +19334,7 @@
     "ja": "配下を折り畳み"
    },
    "definition": {
-    "en": "Collapse every task group below this one",
+    "en": "Collapse every task group below the task group",
     "ja": "このタスクグループの配下をすべて折りたたむ"
    },
    "xGroup": "icons",
@@ -19372,7 +19372,7 @@
     "ja": "1 階層展開"
    },
    "definition": {
-    "en": "Expand only this task group's own children, leaving deeper task groups collapsed",
+    "en": "Expand only the children of the task group, leaving deeper task groups collapsed",
     "ja": "このタスクグループの直下の子だけを展開する。孫より下は折りたたんだままにする"
    },
    "xGroup": "icons",
@@ -19423,8 +19423,8 @@
     "ja": "配下に追加"
    },
    "definition": {
-    "en": "Add one task group below this one, and type its name there",
-    "ja": "このタスクグループの配下にタスクグループを 1 つ追加する。名前はその場で打つ"
+    "en": "Add one task group below the task group, and type the name of the new task group in place",
+    "ja": "このタスクグループの配下にタスクグループを 1 つ追加する。名前は追加した所で打つ"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -19443,7 +19443,7 @@
     "ja": "ピン止め"
    },
    "definition": {
-    "en": "Pin or unpin the task group so it stays on screen",
+    "en": "Pin or unpin the task group so the task group stays on screen",
     "ja": "タスクグループをピン止めして画面に残す。もう一度押すと外す"
    },
    "xGroup": "icons",
@@ -19463,8 +19463,8 @@
     "ja": "タスクグループを削除"
    },
    "definition": {
-    "en": "Delete this task group, the task groups below it and the tasks they carry",
-    "ja": "このタスクグループと、その配下のタスクグループと、載っているタスクを削除する"
+    "en": "Delete the task group, the task groups below the task group, and the tasks on all of the task groups",
+    "ja": "このタスクグループと、このタスクグループの配下のタスクグループと、載っているタスクを削除する"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-82",
@@ -19483,7 +19483,7 @@
     "ja": "すべてのタスクグループを削除"
    },
    "definition": {
-    "en": "Delete all task groups and the tasks they carry",
+    "en": "Delete all task groups and the tasks on the task groups",
     "ja": "すべてのタスクグループと、載っているタスクを削除する"
    },
    "xGroup": "icons",
@@ -19561,7 +19561,7 @@
     "ja": "フィルタをクリア"
    },
    "definition": {
-    "en": "Clear every column filter in this table and put the rows back in their original order",
+    "en": "Clear every column filter in the table and put the rows back in the original order",
     "ja": "この表のすべての列のフィルターをクリアし、並びを元の順に戻す"
    },
    "xGroup": "icons",
@@ -19581,7 +19581,7 @@
     "ja": "チェックで日程抽出"
    },
    "definition": {
-    "en": "Turn the Schedule Filter on or off: draw only the tasks this table shows",
+    "en": "Turn the Schedule Filter on or off: draw only the tasks the table shows",
     "ja": "日程抽出の切替。この表で「表示」の行のタスクだけをタスクグループレーンズに描く"
    },
    "xGroup": "icons",
@@ -19682,7 +19682,7 @@
     "ja": "元のサイズに戻す"
    },
    "definition": {
-    "en": "Restore the window to its size",
+    "en": "Restore the window to the previous size",
     "ja": "最大化したウィンドウを元のサイズに戻す"
    },
    "xGroup": "icons",
@@ -19702,7 +19702,7 @@
     "ja": "フィルタ"
    },
    "definition": {
-    "en": "Open this column's filter and sort",
+    "en": "Open the filter and sort of the column",
     "ja": "この列のフィルターと並べ替えを開く"
    },
    "xGroup": "icons",
@@ -19722,7 +19722,7 @@
     "ja": "昇順"
    },
    "definition": {
-    "en": "Sort by this column, ascending",
+    "en": "Sort by the column, ascending",
     "ja": "この列で昇順に並べる"
    },
    "xGroup": "icons",
@@ -19742,7 +19742,7 @@
     "ja": "降順"
    },
    "definition": {
-    "en": "Sort by this column, descending",
+    "en": "Sort by the column, descending",
     "ja": "この列で降順に並べる"
    },
    "xGroup": "icons",
@@ -19843,7 +19843,7 @@
     "ja": ".md"
    },
    "definition": {
-    "en": "Write this report as a Markdown file",
+    "en": "Write the report as a Markdown file",
     "ja": "本レポートをMarkdownで出力する"
    },
    "xGroup": "icons",
@@ -19863,7 +19863,7 @@
     "ja": "Copy"
    },
    "definition": {
-    "en": "Copy this report to the clipboard as Markdown",
+    "en": "Copy the report to the clipboard as Markdown",
     "ja": "遅延診断レポートを Markdown でクリップボードへコピーする"
    },
    "xGroup": "icons",
@@ -20217,7 +20217,7 @@
     "ja": "選択中"
    },
    "definition": {
-    "en": "This resource is selected; click to deselect it",
+    "en": "The resource is selected; click to deselect the resource",
     "ja": "この担当は選ばれている。押すと選択を解除"
    },
    "xGroup": "icons",
@@ -20237,7 +20237,7 @@
     "ja": "未選択"
    },
    "definition": {
-    "en": "This resource is not selected; click to select it",
+    "en": "The resource is not selected; click to select the resource",
     "ja": "この担当は選ばれていない。押すと選択"
    },
    "xGroup": "icons",
@@ -20257,7 +20257,7 @@
     "ja": "曜日"
    },
    "definition": {
-    "en": "Switch this weekday between working and not working (the document changes only when applied)",
+    "en": "Switch the weekday between working and not working (the document changes only when applied)",
     "ja": "この曜日を稼働にするか休みにするかを切り替える（適用するまで文書は変わらない）"
    },
    "xGroup": "icons",
@@ -20317,7 +20317,7 @@
     "ja": "削除"
    },
    "definition": {
-    "en": "Delete this range (the document changes only when applied)",
+    "en": "Delete the range (the document changes only when applied)",
     "ja": "この時間帯を消す（適用するまで文書は変わらない）"
    },
    "xGroup": "icons",
@@ -20377,7 +20377,7 @@
     "ja": "削除"
    },
    "definition": {
-    "en": "Delete this exception day row (the document changes only when applied)",
+    "en": "Delete the exception day row (the document changes only when applied)",
     "ja": "この例外日の行を削除する（適用するまで文書は変わらない）"
    },
    "xGroup": "icons",
@@ -20397,7 +20397,7 @@
     "ja": "休み"
    },
    "definition": {
-    "en": "Switch this exception day between day off and working",
+    "en": "Switch the exception day between day off and working",
     "ja": "この例外日を休みにするか稼働にするかを切り替える"
    },
    "xGroup": "icons",
@@ -20417,7 +20417,7 @@
     "ja": "適用"
    },
    "definition": {
-    "en": "Apply the draft to the document; it can be undone",
+    "en": "Apply the draft to the document; Undo takes the change back",
     "ja": "下書きを文書へ適用する。元に戻せる"
    },
    "xGroup": "icons",
@@ -20661,8 +20661,8 @@
     "ja": "最も浅い段に追加"
    },
    "definition": {
-    "en": "Add one task group at the shallowest level, and type its name there",
-    "ja": "最も浅い段にタスクグループを 1 つ追加する。名前はその場で打つ"
+    "en": "Add one task group at the shallowest level, and type the name of the new task group in place",
+    "ja": "最も浅い段にタスクグループを 1 つ追加する。名前は追加した所で打つ"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -20749,7 +20749,7 @@
     "ja": "両方とも残す"
    },
    "definition": {
-    "en": "Keep the duplicated tasks as separate things, both of them; the added ones can no longer be written back to their master",
+    "en": "Keep both copies of each duplicated task as separate tasks; the added copies can no longer be written back to the master",
     "ja": "重複しているタスクを、別のものとして両方とも残す。追加した側はインポート元へ戻せなくなる"
    },
    "xGroup": "icons",
@@ -20860,7 +20860,7 @@
     "ja": "GRS リセット"
    },
    "definition": {
-    "en": "Clear what GRS keeps in this browser and reload the page; asks first",
+    "en": "Clear what GRS keeps in the browser and reload the page; asks first",
     "ja": "GRS がこのブラウザーに覚えた値を消して、ページを読み直す。先に確かめる"
    },
    "xGroup": "icons",
@@ -24074,7 +24074,7 @@
     "ja": "irreversibleOperationQuestion"
    },
    "definition": {
-    "en": "The question that asks: \"Continue? This can't be undone.\"",
+    "en": "The question that asks: \"Continue? Undo cannot take back the change.\"",
     "ja": "次を問う問い: 「この操作を続けますか？ 元に戻せない変更が起きます」"
    },
    "xGroup": "questions",
