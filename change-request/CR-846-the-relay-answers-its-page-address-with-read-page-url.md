@@ -34,7 +34,7 @@
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
-1. ❓ **答えの型の名を `PageConnection` にした（表 T-400 の `AV-23`）。** 持ち主はキー 2 つを決めたが、型の名は問うていない。読む道具の答えの型は、拒否を持たないとき `…Outcome` を付けない（`DocumentStamp`・`DrawnTasks`）。中身が「ページのつながり（アドレスと、つながっているか）」なので `PageConnection` とした。型の名は MCP の道具の説明には出ず、`AgentApi` の型と 表 T-400 にだけ出る。新しい外の名なので、持ち主の裁定を取る（7 節）。
+1. ✅ **答えの型の名を `PageConnection` にした（表 T-400 の `AV-23`）。** 持ち主が BGQA39 で認めた（2026-12-08、逐語「PageConnection にしてよい」）。 持ち主はキー 2 つを決めたが、型の名は問うていない。読む道具の答えの型は、拒否を持たないとき `…Outcome` を付けない（`DocumentStamp`・`DrawnTasks`）。中身が「ページのつながり（アドレスと、つながっているか）」なので `PageConnection` とした。型の名は MCP の道具の説明には出ず、`AgentApi` の型と 表 T-400 にだけ出る。
 2. ⭐ **`AM-36` を 表 T-107 の `AM-30` の前に置いた。** 案内が最初に呼ばせる道具であり、取次が答える 2 つを並べるため。道具の一覧（`tools/list`）もこの順になる。
 3. ⭐ **案内の 1 行目を新しく足し、前の 1 行目（取次が何をするか）は 2 行目に下げた。** 持ち主の答え（`JDG-3175`）が「1 行目で呼ばせる」と言うため。前の 2 行目の「Start with agentApiVersionUtc.」は「Then read agentApiVersionUtc.」に、`AM-1` の説明の「Read it first.」は「Read it right after readPageUrl.」に替えた —— 「最初に」が 2 つの道具を指すと、AI がどちらを先に呼ぶか迷う。用語集の `agentApiVersionUtc` の定義も同じに直した。
 4. ⭐ **`AM-36` は引数を持たない。** 答えは 2 つの値だけで、部分を選ぶ要が無い。MCP の入力は空のオブジェクトである（design の 3.1「引数を持たないメンバ…は空のオブジェクトを受ける」）。
@@ -161,11 +161,12 @@ Feature: The relay answers its page address itself (AG-12 (4), AM-36)
 
 | 台帳 | 行 |
 | --- | --- |
+| `rulings.md` | 持ち主の答え（2026-12-08、BGQA39）—— 逐語「PageConnection にしてよい」。答えの型の名を `PageConnection`（表 T-400 の `AV-23`）とする。状態 仕様に適用済 |
 | `rulings.md` | `JDG-3175`・`JDG-3176`・`JDG-4581`〜`JDG-4584` の着地先の道を `change-request/CR-846-the-relay-answers-its-page-address-with-read-page-url.md` に直す |
 | `defects.md` | `DFC-3400` の状態を「仕様に適用済、コードは未（`CR-846`）」に |
 | `perf-pending.md` | 次の番号で —— `CR-846`（取次が答える道具 1 つ。生成器が `mcp-tool-descriptions.json` と `agent-api-members.ts` を書き替えただけで、毎フレームの仕事は変わらない） |
 
-持ち主への問い（BOSS が束ねる）: ❓ 1 つ —— 答えの型の名 `PageConnection`（0 節の ③ の 1）。
+持ち主への問い: 残 0。答えの型の名 `PageConnection` は持ち主が BGQA39 で認めた。
 
 ## 8. 測り方の再現
 
