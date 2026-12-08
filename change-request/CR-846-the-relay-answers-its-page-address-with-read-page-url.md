@@ -1,7 +1,7 @@
 # CR-846 —— 取次が、ページのアドレスとつながりを `readPageUrl` で自分で答える
 
 > 状態: ⭐ **仕様を当てた（コードはまだ）**。2026-12-08、Projects の Designer のスレッド「readPageUrl を β の Relay に入れる仕様を書く」（枝 `claude/project-thread-bwpkop`、起点 develop `2e93809a`）。
-> 当てる裁定: `JDG-3175`（恒久の直しは B1 —— 取次が自分で答える道具を足し、案内文の 1 行目で呼ばせる）、`JDG-3176`（Chat と Code で取次を 1 つにする直しは β の後。本 CR の範囲の外）、`JDG-4482`（真偽の名の基準）。持ち主の 2026-12-08 の答え（GQA「getPageUrl を β に入れるか」の問 1〜3、`/mnt/project-files/bxx-getpageurl/goodrelax-qa-bxx-getpageurl.md`）—— 問 1: β に入れる。最後の合流に間に合わなければ β を待たせる（答え b）。問 2: 道具の名は `readPageUrl`（仮の名 `getPageUrl` は使わない。規則 03 の「`getX` と書かない」）。問 3: 答えのキーは `pageUrl` と `isPageConnected` の 2 つで、ページがつながっていなくても答える。JDG の番号は統合役が台帳に記録するときに付ける。持ち主は 2026-12-08 にユースケース・責務・機能の前提を確かめ、「OKそれでやれ」と答えた。
+> 当てる裁定: `JDG-3175`（恒久の直しは B1 —— 取次が自分で答える道具を足し、案内文の 1 行目で呼ばせる）、`JDG-3176`（Chat と Code で取次を 1 つにする直しは β の後。本 CR の範囲の外）、`JDG-4482`（真偽の名の基準）。持ち主の 2026-12-08 の答え（GQA「getPageUrl を β に入れるか」の問 1〜3、`/mnt/project-files/bxx-getpageurl/goodrelax-qa-bxx-getpageurl.md`）—— 問 1: β に入れる。最後の合流に間に合わなければ β を待たせる（答え b）。問 2: 道具の名は `readPageUrl`（仮の名 `getPageUrl` は使わない。規則 03 の「`getX` と書かない」）。問 3: 答えのキーは `pageUrl` と `isPageConnected` の 2 つで、ページがつながっていなくても答える。台帳では問 1 が `JDG-4583`、問 2 が `JDG-4581`、問 3 が `JDG-4582`、問 4 が `JDG-4584`（GQA は `docs/development-records/owner-qa/goodrelax-qa-b38-getpageurl.md`）。持ち主は 2026-12-08 にユースケース・責務・機能の前提を確かめ、「OKそれでやれ」と答えた。
 > ⚠️ `JDG-3175`・`JDG-3176` の行は、本 CR の道を `CR-846-the-relay-answers-its-page-address-with-get-page-url.md` と書いている。名が `readPageUrl` に決まったので、道を `CR-846-the-relay-answers-its-page-address-with-read-page-url.md` にした（6 節で統合役に頼む）。
 > 新しい ID: 表 T-107 の `AM-36`、表 T-400 の `AV-23`。2026-12-08 に develop `2e93809a` で測った: `AM` の最大は `AM-35`、`AV` の最大は `AV-22`（`grep -ohE "\bAM-[0-9]+\b" docs/spec/_source/agent-api-members.json | sort -t- -k2 -n -u | tail -1`、`AV` も同じ）。開いている PR は 0 本（`gh api "repos/GoodRelax/gr-scheduler/pulls?state=open"`）。CR の番号 `CR-846` は `JDG-3175` が本 CR に充てた番号で、`change-request/` にまだ無かった。
 > 触ってよいファイル: 本書、`docs/spec/_source/agent-api-members.json`（`AM-36`・`AV-23`・`AM-1` の説明・案内・版）、`docs/spec/_source/glossary.json`（3 語と `agentApiVersionUtc` の定義）、`docs/spec/spec-ch4-15.md`（`AG-12` の ②④⑧）、`docs/spec/spec-ch5-01.md`（ISP の行・`UT-4`・`UF-28` のメンバの数）、`docs/spec/spec-ch5-02.md`（`NF-3` の数）、`docs/spec/_source/published-entries.json`（`PI-17` の数）、`docs/spec/_assets/design-mcp-relay.md`（3.1・5・6）、`docs/development-records/changelog.md`（1 行）、それらから `npm run gen` が書く生成物、表 T-107 と 表 T-400 の数・並び・版を押さえる試験 9 ファイル（02 の 3.5）。⛔ `docs/download/index.html` は触らない（ページの文は Implementer の波で直す。文は持ち主が問 4 で決めた —— 6 節）。
@@ -161,9 +161,7 @@ Feature: The relay answers its page address itself (AG-12 (4), AM-36)
 
 | 台帳 | 行 |
 | --- | --- |
-| `rulings.md` | 持ち主の答え（2026-12-08、GQA「getPageUrl を β に入れるか」）—— 問 1「b」（β に入れる。最後の合流に間に合わなければ β を待たせる）・問 2（名は `readPageUrl`。`getPageUrl` は使わない）・問 3（キーは `pageUrl` と `isPageConnected`。ページがつながっていなくても答える）。着地先 `AM-36`・`AV-23`・`AG-12` の ②④⑧。状態 仕様に適用済、コードは未。⭐ 持ち主が 2026-12-08 にユースケース・責務・機能の前提を確かめた —— 逐語「OKそれでやれ。」 |
-| `rulings.md` | 持ち主の答え（2026-12-08、問 4）—— 逐語「この文はこれでOK。」。決めた文: 英語（正）「Call the GRS Relay MCP tool readPageUrl and show the returned pageUrl exactly, including everything after #.」、日本語（併記）「GRS Relay の MCP ツール readPageUrl を呼び、返ってきた pageUrl を # 以降まで一字も変えずに示せ。」。「β 版で簡単にする予定です」の行は日英とも消す。着地先 design の 6（本 CR）と `docs/download/index.html`（Implementer の波）。状態 仕様に適用済、ページは未 |
-| `rulings.md` | `JDG-3175`・`JDG-3176` の着地先の道を `change-request/CR-846-the-relay-answers-its-page-address-with-read-page-url.md` に直す |
+| `rulings.md` | `JDG-3175`・`JDG-3176`・`JDG-4581`〜`JDG-4584` の着地先の道を `change-request/CR-846-the-relay-answers-its-page-address-with-read-page-url.md` に直す |
 | `defects.md` | `DFC-3400` の状態を「仕様に適用済、コードは未（`CR-846`）」に |
 | `perf-pending.md` | 次の番号で —— `CR-846`（取次が答える道具 1 つ。生成器が `mcp-tool-descriptions.json` と `agent-api-members.ts` を書き替えただけで、毎フレームの仕事は変わらない） |
 
