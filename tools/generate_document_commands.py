@@ -158,7 +158,7 @@ COMMANDS_SCHEMA_COMMENT = (
     'a oneOf naming them in the order of the table; a command with a choice of shapes holds a oneOf of its own.')
 COMMANDS_SCHEMA_DESCRIPTION = (
     'One command of the batch applyCommands takes: type names the command, the other keys are '
-    'the values it carries. A value that writes a column of the document has the shape of that column '
+    'the values the command carries. A value that writes a column of the document has the shape of the same column '
     'in grs-document.schema.json.')
 # CR-796: the head of the kind description; one line per command follows, from its English.
 KIND_DESCRIPTION = (

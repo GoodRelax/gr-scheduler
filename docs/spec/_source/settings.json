@@ -1701,7 +1701,7 @@
       "ja": "帯の中で、重なるタスクを日付の早い順に置く向き。タスク配置方向。タスク配置方向は、1 本のタスクグループレーンの中で重なるタスクを、GRS が積み段に積む向きである。この値はタスクグループの順を決めない。向きを選ぶ理由は表 T-014 の `ST-5` が持つ"
      },
      "schemaNote": {
-      "en": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; this value does not order the task groups."
+      "en": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; the value does not order the task groups."
      },
      "required": false,
      "schema": {
@@ -1725,7 +1725,7 @@
       "ja": "Schedule Canvas に描く物。GRS はキーを、バー、ラベル、線の順に書く。"
      },
      "schemaNote": {
-      "en": "GRS writes the keys in this order: bars, labels, lines."
+      "en": "GRS writes the keys in the following order: bars, labels, lines."
      },
      "required": false,
      "schema": {
@@ -1829,7 +1829,7 @@
       "ja": "名称ラベルの右に添える予定日。規則と書き方は `FR-002` の 表 T-251。既定は隠す —— 担当ラベル（`S-60`）と同じく、外へ出したラベルが長くなって段数が増えるため（`FR-049`）"
      },
      "schemaNote": {
-      "en": "GRS draws the planned start and finish dates to the right of each Name Label when this value is true."
+      "en": "GRS draws the planned start and finish dates to the right of each Name Label when the value is true."
      },
      "required": false,
      "schema": {
@@ -1872,7 +1872,7 @@
       "ja": "進捗ステータスマーク（`FR-013`）と再開マーク（`FR-044`）。寸法をズームに追随させない規則は `FR-094` が持つ。遅延診断を出しているあいだは、偽でもマーカーを描く —— 理由は画面の値 `delayDiagnosticsShown`（表 T-206 の `S-445`、`FR-133`）が持つ。⭐ 既定を真とするのは、利用者が進捗の遅れをすぐに見たいと求めたからである —— 遅れの印（表 T-021 の `PM-4`）はマーカーの上に出るので、隠すと開いた文書で遅れが見えない"
      },
      "schemaNote": {
-      "en": "When this value is true, GRS draws the Resume Marks and the Progress Status Marks."
+      "en": "When the value is true, GRS draws the Resume Marks and the Progress Status Marks."
      },
      "required": false,
      "schema": {
@@ -1895,7 +1895,7 @@
       "ja": "イナズマ線。基準日と実績から引くので、**新規文書には出しても意味のある形にならない**"
      },
      "schemaNote": {
-      "en": "GRS draws the Progress Line when this value is true."
+      "en": "GRS draws the Progress Line when the value is true."
      },
      "required": false,
      "schema": {
@@ -1976,7 +1976,7 @@
       "ja": "文字の大きさの段。GRS は各段のピクセルの大きさを持ち、displayScaleRatio がその大きさを拡大・縮小する。**各段が何 px かは表 T-215 が持つ**（`small` が `S`、`medium` が `M`、`large` が `L`）"
      },
      "schemaNote": {
-      "en": "GRS holds the pixel size of each step, and displayScaleRatio scales that size."
+      "en": "GRS holds the pixel size of each step, and displayScaleRatio scales the pixel size."
      },
      "required": false,
      "schema": {
@@ -2002,7 +2002,7 @@
       "ja": "表示の倍率（1 が等倍）。GRS は、名前が Px で終わるキーの値（CSS ピクセル）に、描くときにこの倍率を掛ける。GRS はそれらの値を、倍率を掛けずに保存する。スケジュールキャンバスの図形と字をまとめて縮める・拡げる。**描く比の求め方と、何に掛けるかは `FR-039` の 表 T-252 が持つ**。⭐ 段の並びは型の欄の順である。⭐ 既定の 1 は 2026-09-16 の出荷ビルドの 5/8 の大きさ、2 は出荷ビルドの 5/4 の大きさである（描く比は `S-236` の注）。⭐ 文書に保存する —— 適切な出力の倍率はプロジェクトの規模で変わる。⚠️ 文書を開いたときに保存した値で描くことと、型の欄に無い値を持つ文書の扱いは `FR-039` が持つ"
      },
      "schemaNote": {
-      "en": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by this ratio when drawing, and saves those values unscaled."
+      "en": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by the ratio when drawing, and saves the Px values unscaled."
      },
      "required": false,
      "schema": {
@@ -2087,7 +2087,7 @@
       "ja": "最初の日（fixed）。このキーは、type が \"fixed\" のときだけ書く。表示の基準タイムゾーンでの、全体表示時の期間の最初の日。⭐ 期間が当たるのは、`fitDayRange.type`（表 T-203 の `S-532`）が `'fixed'` のときの全体表示と画像のエクスポートだけである —— 規則は `FR-055` の 表 T-367 が持つ（エクスポートの絵は `FR-025` の 表 T-241 の `IX-12` 〜 `IX-16`）。⭐ 文書に保存する —— 作成者が見せる範囲と渡す絵の範囲であり、同じ文書から同じ絵を出すための値である。⚠️ `S-519` と対で持つ —— 前後逆の値の扱いは `FX-1` が持つ"
      },
      "schemaNote": {
-      "en": "Write this key only when type is \"fixed\". The first day of the Fit Span, as a day in the Display Base Time Zone."
+      "en": "Write the key only when type is \"fixed\". The first day of the Fit Span, as a day in the Display Base Time Zone."
      },
      "required": false,
      "schema": {
@@ -2173,7 +2173,7 @@
       "ja": "判別子。\"sameAsScheduleData\": GRS は scheduleData.scheduleDataTimeZone のタイムゾーンで日時を見せ、そのタイムゾーンが変わればそれに従う。"
      },
      "schemaNote": {
-      "en": "\"sameAsScheduleData\": GRS shows date-times in the time zone of scheduleData.scheduleDataTimeZone and follows that time zone when the time zone changes."
+      "en": "\"sameAsScheduleData\": GRS shows date-times in the time zone of scheduleData.scheduleDataTimeZone and follows scheduleData.scheduleDataTimeZone when the time zone changes."
      },
      "required": true,
      "schema": {
@@ -2231,7 +2231,7 @@
         },
         "zoneNameType": {
          "type": "string",
-         "description": "Which name of the zone GRS shows for this clock: the standard-time name or the daylight-time name. This value does not change the offset.",
+         "description": "Which name of the zone GRS shows for the clock: the standard-time name or the daylight-time name. The value does not change the offset.",
          "enum": [
           "standard",
           "daylight"
@@ -2494,7 +2494,7 @@
       "ja": "モノクロにするか"
      },
      "schemaNote": {
-      "en": "This value changes only the drawing; the colors saved in the Schedule Document stay the same."
+      "en": "The value changes only the drawing; the colors saved in the Schedule Document stay the same."
      },
      "required": false,
      "schema": {
@@ -2539,7 +2539,7 @@
       "ja": "縦のズーム。このキーが無いとき、GRS は「全体表示」と同じように両方の値を選ぶ。automaticallyShownDepth だけが無いときは、GRS はその値を「全体表示」と同じように選ぶ。"
      },
      "schemaNote": {
-      "en": "When this key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses that value as Zoom to Fit does."
+      "en": "When the key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses automaticallyShownDepth as Zoom to Fit does."
      },
      "required": false,
      "schema": {
@@ -2659,7 +2659,7 @@
       "ja": "判別子。\"automatic\": まだ誰も場所を選んでいないので、GRS が開くときに場所を選ぶ。この値は今日や基準日を意味しない。"
      },
      "schemaNote": {
-      "en": "\"automatic\": nobody has chosen a place, so GRS chooses one on opening; this value does not mean today or the status date."
+      "en": "\"automatic\": nobody has chosen a place, so GRS chooses one on opening; the value does not mean today or the status date."
      },
      "required": true,
      "schema": {
@@ -2683,7 +2683,7 @@
       "ja": "表示の左端の日。`scrollPosition.type`（`S-631`）が `'fixed'` のときだけ書く —— 日付は `scheduleData.scheduleDataTimeZone` で数える。`type`（`S-631`）の `'automatic'` は「人がまだ場所を決めていない」を表す。開く側の規則は表 T-024a の `OP-10`"
      },
      "schemaNote": {
-      "en": "Write this key only when type is \"fixed\". The day at the left edge of the view, as a day in the time zone of scheduleData.scheduleDataTimeZone."
+      "en": "Write the key only when type is \"fixed\". The day at the left edge of the view, as a day in the time zone of scheduleData.scheduleDataTimeZone."
      },
      "required": false,
      "schema": {
@@ -2703,7 +2703,7 @@
       "ja": "表示の上端が指すタスクグループ。⚠️ **整数ではない。** 存在しない id を指していたときの規則は表 T-024a の `OP-10`"
      },
      "schemaNote": {
-      "en": "Write this key only when type is \"fixed\". The id of the task group at the top edge of the view. When that task group no longer exists, GRS treats the scroll position as \"automatic\"."
+      "en": "Write the key only when type is \"fixed\". The id of the task group at the top edge of the view. When the task group that topEdgeTaskGroupId names no longer exists, GRS treats the scroll position as \"automatic\"."
      },
      "required": false,
      "schema": {
@@ -2727,7 +2727,7 @@
       "ja": "上の端が、その帯の上から何 % の所か（fixed）。type が \"fixed\" のときだけ書く。上端が、画面の上ではなくそのタスクグループの上から、どれだけ下にあるか。単位は、レーンの高さと下の隙間を足した長さに対する % である。その長さは、そのタスクグループが占める送り（そのタスクグループの帯の高さと、その下の隙間を合わせた長さ。次のタスクグループの上端までの距離であり、最後のタスクグループは自身の帯）であり、px ではない （`FR-080`）。⚠️ **帯の高さではなく送りである理由は `FR-016` が持つ** —— 同要求のパンの規則が、何に対する比かまで定めている。⚠️ 上限の 100 は含まない。100 以上になったら錠を 1 つ隣へ送る —— 同じ位置を 2 通りに書けると往復の比較（`NS-4`）が偽になる"
      },
      "schemaNote": {
-      "en": "Only when type is \"fixed\". How far the top edge lies below the top of that task group, not of the screen, in percent of the lane height plus the gap below."
+      "en": "Only when type is \"fixed\". How far the top edge lies below the top of the task group that topEdgeTaskGroupId names, not of the screen, in percent of the lane height plus the gap below."
      },
      "required": false,
      "schema": {
@@ -3131,7 +3131,7 @@
       "ja": "判別子。firstDay か lastDay が無いと、その端は限らない。"
      },
      "schemaNote": {
-      "en": "An absent firstDay or lastDay leaves that end open."
+      "en": "An absent firstDay leaves the start open, and an absent lastDay leaves the end open."
      },
      "required": true,
      "schema": {
@@ -3289,7 +3289,7 @@
       "ja": "チェックで日程抽出するか（チェックしたタスクだけを描く）。チェックでスケジュールを絞るかどうか: true のとき、GRS はスケジュールキャンバスに、この表でチェックしたタスクだけを描く。 ⚠️ 以下は退役した `S-560` の注である: 検索の表で日程抽出しているか（`FR-151` の 表 T-353 の `TV-5`）。⭐ 文書に保存する理由と、変えれば元に戻せることは `FR-151` が持つ（表 T-027 の `UN-20`）。⭐ 開いた文書で真なら、その表のウィンドウを最小化で出す（表 T-024a の `OP-18`）。⚠️ 語・ウィンドウの位置と大きさ・列の幅は 表 T-206 の行である（`S-419`・`S-420`・`S-546`）"
      },
      "schemaNote": {
-      "en": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in this table."
+      "en": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in the table."
      },
      "required": false,
      "schema": {
@@ -3325,7 +3325,7 @@
       "ja": "列のフィルター（掛けた列ごとに 1 つ）。この表の列のフィルター（フィルターを掛けた列ごとに 1 つ）。 ⚠️ 以下は退役した `S-562` の注である: 検索ウィンドウの 2 つの表（タスクの表・コメントボックスの表）の列のフィルター（表 T-330 の `SV-7`）。フィルターを掛けている列だけを、列ごとに 1 つ持つ。`S-560` と同じく文書に保存する。表に無い列の行 ID は開くときに捨てる（表 T-024a の `OP-18`）。⭐ 表示の列（表 T-331 の `SQ-10`・表 T-347 の `DT-8`・表 T-371 の `RQ-1`）は列のフィルターを持たない（`SV-7`） —— その列を指す値も、表に無い列と同じく開くときに捨てる"
      },
      "schemaNote": {
-      "en": "The column filters of this table, one for each filtered column."
+      "en": "The column filters of the table, one for each filtered column."
      },
      "required": false,
      "schema": {
@@ -3409,7 +3409,7 @@
       "ja": "列のフィルター（掛けた列ごとに 1 つ）。この表の列のフィルター（フィルターを掛けた列ごとに 1 つ）。 ⚠️ 以下は退役した `S-571` の注である: 担当リストの表の列のフィルター（`FR-099` の 表 T-370）。持ち方と読み方は `S-562` と同じ"
      },
      "schemaNote": {
-      "en": "The column filters of this table, one for each filtered column."
+      "en": "The column filters of the table, one for each filtered column."
      },
      "required": false,
      "schema": {

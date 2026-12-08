@@ -503,19 +503,19 @@
     "ja": "GRS JSON の 1 ファイル。根の鍵の並びと必須を持つ",
     "en": [
      "Terms:",
-     "GRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that this GRS JSON Schema defines.",
+     "GRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.",
      "MSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.",
-     "A key inside an MSPDI object (project, calendars, tasks, resources, assignments and their parts) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.",
+     "A key inside an MSPDI object (project, calendars, tasks, resources, assignments and the parts of each MSPDI object) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.",
      "Concepts:",
      "WBS is the tree of parent and child tasks, as in MSPDI.",
      "Task groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.",
-     "An MSPDI object keeps the values that only GRS uses under the key grs of that object.",
+     "An MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.",
      "GRS counts working days using a single calendar: the calendar that project.calendarUid names.",
      "Passthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.",
-     "Actual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from those date-times when GRS opens a GRS JSON file.",
+     "Actual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from the actual date-times when GRS opens a GRS JSON file.",
      "Delay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.",
      "The shape of GRS JSON:",
-     "$schema           Address of this schema",
+     "$schema           Address of the GRS JSON Schema",
      "schemaVersionUtc  Version of the shape",
      "buildVersionUtc   GRS build that wrote the file",
      "documentStamp     Last change, last save and last editor",
@@ -559,7 +559,7 @@
       "en": "The address of the latest GRS schema; every document holds the same address."
      },
      "schema": {
-      "title": "Address of this schema",
+      "title": "Address of the GRS JSON Schema",
       "type": "string",
       "examples": [
        "{{S-540}}"
@@ -597,7 +597,7 @@
       "ja": "書いた GRS のビルドの版（UTC の時刻）。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、schemaVersionUtc が示す"
      },
      "schemaNote": {
-      "en": "This value serves debugging only; schemaVersionUtc tells whether GRS can read the file."
+      "en": "The value serves debugging only; schemaVersionUtc tells whether GRS can read the file."
      },
      "schema": {
       "title": "GRS build that wrote the file",
@@ -705,7 +705,7 @@
       "ja": "データの日時の時差。GRS はこのゾーンを MSPDI へ書かない"
      },
      "schemaNote": {
-      "en": "GRS does not write this zone to MSPDI."
+      "en": "GRS does not write scheduleDataTimeZone to MSPDI."
      },
      "schema": {
       "type": "object",
@@ -761,7 +761,7 @@
       "ja": "インポートしたファイルのタスクが`OutlineLevel` を数え始める数（`FR-021`。プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`）。エクスポートはこの数から書く"
      },
      "schemaNote": {
-      "en": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives this OutlineLevel to the top WBS tasks when writing MSPDI."
+      "en": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives the top WBS tasks the OutlineLevel importedTopTaskOutlineLevel when writing MSPDI."
      },
      "schema": {
       "type": "integer",
@@ -798,7 +798,7 @@
       "ja": "最後の MSPDI のインポート（インポートするたびに上書き。一度もインポートしていなければ無い）。人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる"
      },
      "schemaNote": {
-      "en": "People and AI agents read this object; GRS compares mspdiImportCount instead."
+      "en": "People and AI agents read lastMspdiImport; GRS compares mspdiImportCount instead."
      },
      "schema": {
       "type": "object",
@@ -892,7 +892,7 @@
       "ja": "暦。GRS は、project.calendarUid が指す暦のほかの暦を、MSPDI へ書き戻すためだけに持つ"
      },
      "schemaNote": {
-      "en": "GRS keeps the calendars other than the one that project.calendarUid names only to write them back to MSPDI."
+      "en": "GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI."
      },
      "schema": {
       "type": "array",
@@ -934,7 +934,7 @@
         "ja": "前にある、いちばん近い暦の uid（先頭では書かない）。MSPDI でこの要素より前にある、calendars[] の中のいちばん近い暦の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ"
        },
        "schemaNote": {
-        "en": "The uid of the nearest calendar in calendars[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order."
+        "en": "The uid of the nearest calendar in calendars[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order."
        },
        "schema": {
         "$ref": "#/$defs/Uid"
@@ -969,7 +969,7 @@
       "ja": "タスク。スケジュールのタスク。各項目は 1 つのタスクか 1 つのマイルストーンである。WBS の中の位置は、この配列の順ではなく、parentTaskUid と siblingIndex が決める"
      },
      "schemaNote": {
-      "en": "The tasks of the schedule: each item is one task or one milestone. Its place in the WBS comes from parentTaskUid and siblingIndex, not from the order of this list."
+      "en": "The tasks of the schedule: each item is one task or one milestone. The place of a task in the WBS comes from parentTaskUid and siblingIndex, not from the order of the tasks list."
      },
      "schema": {
       "type": "array",
@@ -1014,7 +1014,7 @@
         "ja": "前にある、いちばん近いタスクの uid（先頭では書かない）。MSPDI でこの要素より前にある、tasks[] の中のいちばん近いタスクの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ"
        },
        "schemaNote": {
-        "en": "The uid of the nearest task in tasks[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order."
+        "en": "The uid of the nearest task in tasks[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order."
        },
        "schema": {
         "$ref": "#/$defs/Uid"
@@ -1091,7 +1091,7 @@
         "ja": "前にある、いちばん近い担当の uid（先頭では書かない）。MSPDI でこの要素より前にある、resources[] の中のいちばん近い担当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ"
        },
        "schemaNote": {
-        "en": "The uid of the nearest resource in resources[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order."
+        "en": "The uid of the nearest resource in resources[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order."
        },
        "schema": {
         "$ref": "#/$defs/Uid"
@@ -1165,7 +1165,7 @@
         "ja": "前にある、いちばん近い割当の uid（先頭では書かない）。MSPDI でこの要素より前にある、assignments[] の中のいちばん近い割当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ"
        },
        "schemaNote": {
-        "en": "The uid of the nearest assignment in assignments[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order."
+        "en": "The uid of the nearest assignment in assignments[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order."
        },
        "schema": {
         "$ref": "#/$defs/Uid"
@@ -1200,7 +1200,7 @@
       "ja": "タスクグループ。タスクグループはチャートの 1 行（タスクグループレーン）で、GRS は grs.taskGroupId でそのタスクグループを指すタスクを、すべてその行に描く。タスクグループは、WBS のタスクの親子とは別の、自分の木を作る。この配列は深さ優先で並べる"
      },
      "schemaNote": {
-      "en": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a tree of their own, apart from the parent and child tasks of the WBS; this list holds them depth first."
+      "en": "The task groups. A task group is one row of the Schedule Canvas, a Task Group Lane, where GRS draws every task that names the task group in grs.taskGroupId. Task groups nest in a separate tree, apart from the parent and child tasks of the WBS; the taskGroups list holds the task groups depth first."
      },
      "schema": {
       "type": "array",
@@ -1494,7 +1494,7 @@
       "ja": "稼働日を数える暦。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初の暦を使い、それも無ければ組み込みの月曜〜金曜の暦を使う"
      },
      "schemaNote": {
-      "en": "When this key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar."
+      "en": "When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -1512,7 +1512,7 @@
       "ja": "既定の開始時刻。GRS は、GRS が日単位で決める開始に、この時刻を付ける。キーが無いとき、GRS は 08:00:00 を使う"
      },
      "schemaNote": {
-      "en": "GRS gives this time of day to a start that GRS sets by the day, and uses {{S-482}} when the key is absent."
+      "en": "GRS gives defaultStartTime as the time of day to a start that GRS sets by the day, and uses {{S-482}} when the key is absent."
      },
      "schema": {
       "$ref": "#/$defs/Time"
@@ -1530,7 +1530,7 @@
       "ja": "既定の終了時刻。GRS は、GRS が日単位で決める終了とマイルストーンの開始に、この時刻を付ける。キーが無いとき、GRS は 17:00:00 を使う"
      },
      "schemaNote": {
-      "en": "GRS gives this time of day to a finish that GRS sets by the day and to a milestone start, and uses {{S-483}} when the key is absent."
+      "en": "GRS gives defaultFinishTime as the time of day to a finish that GRS sets by the day and to a milestone start, and uses {{S-483}} when the key is absent."
      },
      "schema": {
       "$ref": "#/$defs/Time"
@@ -1596,7 +1596,7 @@
       "ja": "週の始まりの曜日。暦ではなくここが置き場である（`FR-088`）。**`0` が日曜で、土曜の `6` まで 1 ずつ増える**（正は Chapter 6.2 が指す公式 XSD）。⛔ **`WeekDay.dayType` とは番号が 1 ずれる** —— 同じ曜日が別の数で書かれる。"
      },
      "schemaNote": {
-      "en": "The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on this day."
+      "en": "The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on the day that weekStartDay names."
      },
      "schema": {
       "type": "integer",
@@ -1624,7 +1624,7 @@
       "ja": "基準日。GRS はこの日時に基準日線を描き、この日について遅延診断を行う。statusDate が無いとき、GRS は基準日線を描かず、遅延診断は動かない"
      },
      "schemaNote": {
-      "en": "GRS draws the Status Line at this date-time and runs Delay Diagnosis for this date. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run."
+      "en": "GRS draws the Status Line at statusDate and runs Delay Diagnosis for statusDate. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run."
      },
      "schema": {
       "$ref": "#/$defs/DateTime"
@@ -1742,7 +1742,7 @@
       "ja": "受け継ぐ元の暦。GRS はこの値を書き戻すが、受け継がない。GRS は、この暦が並べる日だけを数える"
      },
      "schemaNote": {
-      "en": "GRS writes this value back but does not inherit: GRS counts only the days that this calendar lists."
+      "en": "GRS writes the value back but does not inherit: GRS counts only the days that the calendar holding baseCalendarUid lists."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -1945,7 +1945,7 @@
    "name": "Exception",
    "description": {
     "ja": "暦の例外日（弱エンティティ）",
-    "en": "GRS keeps an exception without fromDate or toDate for MSPDI and leaves it out of the count."
+    "en": "GRS keeps an exception without fromDate or toDate for MSPDI and leaves the exception out of the count."
    },
    "export": true,
    "carry": true,
@@ -2120,7 +2120,7 @@
       "ja": "稼働の時間帯。稼働する例外では、これらの時間帯が曜日の時間帯に代わる。workingTimes の無い稼働する例外は、08:00-12:00 と 13:00-17:00 を使う。稼働しない例外では、GRS は workingTimes を MSPDI のために保ち、稼働時間を数えない"
      },
      "schemaNote": {
-      "en": "On a working exception, these spans replace the spans of the day of the week; a working exception without workingTimes uses 08:00-12:00 and 13:00-17:00. On a non-working exception, GRS keeps workingTimes for MSPDI and counts no working time."
+      "en": "On a working exception, the workingTimes spans replace the spans of the day of the week; a working exception without workingTimes uses 08:00-12:00 and 13:00-17:00. On a non-working exception, GRS keeps workingTimes for MSPDI and counts no working time."
      },
      "schema": {
       "type": "array",
@@ -2138,7 +2138,7 @@
    "name": "WorkingTime",
    "description": {
     "ja": "1 つの曜日か例外日の稼働の時間帯 1 本（弱エンティティ）",
-    "en": "GRS refuses overlapping spans in one day and spans that do not start before they end (a toTime of 00:00:00 counts as 24:00); touching spans are fine."
+    "en": "GRS refuses overlapping spans in one day and spans whose fromTime is not before the toTime (a toTime of 00:00:00 counts as 24:00); touching spans are fine."
    },
    "export": true,
    "carry": false,
@@ -2194,7 +2194,7 @@
    "name": "Task",
    "description": {
     "ja": "タスク 1 つ。予定と実績を同じ行が持つ",
-    "en": "GRS decides the progress status by these checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date-time; resume present, suspended with a resume date-time; otherwise in progress."
+    "en": "GRS decides the progress status by the following checks in order, and the first match wins: no actualStart, not started; actualFinish present, finished; resumeValid false, suspended with no resume date-time; resume present, suspended with a resume date-time; otherwise in progress."
    },
    "export": true,
    "carry": true,
@@ -2452,7 +2452,7 @@
       "ja": "交換相手のタスクごとの暦。稼働日の数え上げには使わない（`FR-054`）"
      },
      "schemaNote": {
-      "en": "GRS keeps this value only to write it back to MSPDI."
+      "en": "GRS keeps the value only to write the value back to MSPDI."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -2672,7 +2672,7 @@
         "ja": "持ち越した MSPDI の値。このタスクの MSPDI の値のうち、GRS が使わないもの。GRS はそれらを MSPDI へ書き戻すために持つ"
        },
        "schemaNote": {
-        "en": "The MSPDI values of this task that GRS does not use; GRS keeps them to write them back to MSPDI."
+        "en": "The MSPDI values of the task that GRS does not use; GRS keeps the values to write the values back to MSPDI."
        },
        "schema": {
         "$ref": "#/$defs/Passthrough"
@@ -2923,7 +2923,7 @@
       "ja": "インポートの id（インポートのたびに GRS が作る）。MSPDI ファイルに Project UID が無かったとき、この id が sourceProjectUid の代わりをする"
      },
      "schemaNote": {
-      "en": "This id stands in for sourceProjectUid when the MSPDI file had no Project UID."
+      "en": "The id stands in for sourceProjectUid when the MSPDI file had no Project UID."
      },
      "schema": {
       "$ref": "#/$defs/Uuid"
@@ -2941,7 +2941,7 @@
       "ja": "このタスクを最後に含んでいたインポートが何回目か。このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount のコピー。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった"
      },
      "schemaNote": {
-      "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained this task. A value below the current count means that the latest import left this task out."
+      "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out."
      },
      "schema": {
       "type": "integer",
@@ -3049,7 +3049,7 @@
       "ja": "交換相手の担当ごとの暦。稼働日の数え上げには使わない（`FR-054`）"
      },
      "schemaNote": {
-      "en": "GRS keeps this value only to write it back to MSPDI."
+      "en": "GRS keeps the value only to write the value back to MSPDI."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -3307,7 +3307,7 @@
       "ja": "タスクグループの最小の高さ。表示の倍率 100 のときの画面の px（縦のズームでは伸び縮みしない）。描くときに掛ける比は `FR-039` の 表 T-252 の `DS-13`、欄の出し方は `FR-042` の 表 T-338 が持つ"
      },
      "schemaNote": {
-      "en": "Vertical zoom leaves this minimum unchanged."
+      "en": "Vertical zoom leaves the minimum unchanged."
      },
      "schema": {
       "type": "integer",
@@ -3326,7 +3326,7 @@
       "ja": "この帯を代表する WBS のタスク。このタスクグループが代表する WBS のタスクの uid"
      },
      "schemaNote": {
-      "en": "The uid of the WBS task that this task group stands for."
+      "en": "The uid of the WBS task that the task group stands for."
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -3381,7 +3381,7 @@
       "ja": "この帯を出すかの意図（書かなければ automatic。hidden と hiddenUntilZoomIn は配下も隠す）。このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループと配下のすべてのタスクグループを隠す。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。⭐ GRS は、この鍵を文書が持つとおりにエクスポートする —— 鍵の無い帯はエクスポートしても鍵を持たず（鍵が無いことが automatic を言う。値の無い鍵は書かない）、編集が値を書いた帯は automatic も値のまま書く"
      },
      "schemaNote": {
-      "en": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
+      "en": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
      },
      "schema": {
       "type": "string",
@@ -3406,7 +3406,7 @@
       "ja": "編集してよい組の名。このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである"
      },
      "schemaNote": {
-      "en": "The name of the group of people allowed to edit the tasks in this task group. GRS treats those tasks as read-only for every person and AI agent, because GRS alone holds no group of its own."
+      "en": "The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people."
      },
      "schema": {
       "type": "string",
@@ -3722,7 +3722,7 @@
       "ja": "留めた点から本文の左下隅までのずれ（`FR-019`）"
      },
      "schemaNote": {
-      "en": "The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged."
+      "en": "The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave the offset unchanged."
      },
      "schema": {
       "type": "object",
@@ -3953,7 +3953,7 @@
       "ja": "帯の中の高さ（上の縁から %）（freePoint）。type が \"freePoint\" のときだけ書く。線先がそのタスクグループレーンの上の縁からどれだけ下にあるか（レーンの高さに対する %）"
      },
      "schemaNote": {
-      "en": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of that Task Group Lane, in percent of the lane height."
+      "en": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of the Task Group Lane of the task group that taskGroupId names, in percent of the lane height."
      },
      "schema": {
       "type": "number",
@@ -4072,7 +4072,7 @@
       "ja": "スケジュールデータの群が動いた刻。動かす条件は `FR-063`。**監視（`AG-6`）が見るのはこれだけである**"
      },
      "schemaNote": {
-      "en": "A change of documentSettings alone does not move this time."
+      "en": "A change of documentSettings alone does not move scheduleDataUpdatedAt."
      },
      "schema": {
       "$ref": "#/$defs/UtcInstant"
@@ -4438,7 +4438,7 @@
    "kind": "type",
    "description": {
     "ja": "時刻の無い日付",
-    "en": "A date without a time of day, in the time zone that each key names where that matters. A range of days (firstDay to lastDay) includes both ends."
+    "en": "A date without a time of day, in the time zone that each key names where the time zone matters. A range of days (firstDay to lastDay) includes both ends."
    },
    "export": false,
    "carry": false,
@@ -4591,7 +4591,7 @@
    "kind": "type",
    "description": {
     "ja": "1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `Task` の `grs.passthrough` は、要素の名でない鍵 `#StopCountedFrom`（`Stop` を持たない `Task` の止まりを数えた元の `ActualDuration` の字、`IMPS-423`）も持つ —— `#` は XML の名に入らないので、要素の名と重ならない",
-    "en": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes them back to MSPDI."
+    "en": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes the child elements back to MSPDI."
    },
    "export": false,
    "carry": false,
@@ -4773,7 +4773,7 @@
       "ja": "判別子。\"theme\": GRS は、この色を持つ所のテーマ色を、documentSettings.themeHue の色相で使う。\"custom\" では、light か dark の無い側を、GRS がもう一方の側から計算する"
      },
      "schemaNote": {
-      "en": "\"theme\": GRS takes the theme color for the place that holds this color, in the hue of documentSettings.themeHue. With \"custom\", GRS calculates a side that light or dark lacks from the other side."
+      "en": "\"theme\": GRS takes the theme color for the place that holds the color, in the hue of documentSettings.themeHue. With \"custom\", GRS calculates a side that light or dark lacks from the other side."
      },
      "schema": {
       "type": "string",
@@ -4989,7 +4989,7 @@
       "ja": "太さ。横と縦のズームは、この太さを変えない"
      },
      "schemaNote": {
-      "en": "Horizontal and vertical zoom leave this width unchanged."
+      "en": "Horizontal and vertical zoom leave the width unchanged."
      },
      "schema": {
       "type": "integer",
@@ -5357,7 +5357,7 @@
         "ja": "文字の大きさ。横と縦のズームは、この大きさを変えない"
        },
        "schemaNote": {
-        "en": "Horizontal and vertical zoom leave this size unchanged."
+        "en": "Horizontal and vertical zoom leave the size unchanged."
        },
        "schema": {
         "type": "integer",

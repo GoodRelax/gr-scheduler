@@ -354,8 +354,8 @@
      "基準日を消すと基準日線を描かない。"
     ],
     "en": [
-     "Edits the basic information of the document: its title, name, subject, category, company, manager, author, revision, start date and status date.",
-     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
+     "Edits the basic information of the document: the title, name, subject, category, company, manager, author, revision, start date and status date.",
+     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "Without `statusDate`, no status date line is drawn."
     ]
    },
@@ -382,8 +382,8 @@
      "スケジュールデータのタイムゾーンを付け替える（換算しない —— 保存の数字は変えず、見せる基準を戻す `editDocumentSettings`（`CM-111` の `/viewTimeZone`）と 1 回の書き込みにする）"
     ],
     "en": [
-     "Switches the time zone of the schedule data to `scheduleDataTimeZone` without converting: the stored numbers stay the same and only the zone they are read in changes.",
-     "Send it in one write together with `editDocumentSettings` that sets `/viewTimeZone` back to the standard."
+     "Switches the time zone of the schedule data to `scheduleDataTimeZone` without converting: the stored numbers stay the same and only the zone that GRS reads the numbers in changes.",
+     "Send `setScheduleDataTimeZone` in one write together with `editDocumentSettings` that sets `/viewTimeZone` back to the standard."
     ]
    },
    "source": {
@@ -413,8 +413,8 @@
      "`Agent API` から受けたときは確認の面を経ない（`FR-076` の作法）"
     ],
     "en": [
-     "Shifts all schedule date-times at once by `minutes` (positive moves later, negative moves earlier). It is one write; the properties it rewrites and the ones it leaves untouched are fixed by the specification.",
-     "When it arrives from the Agent API, it is applied without asking the person for confirmation."
+     "Shifts all schedule date-times at once by `minutes` (positive moves later, negative moves earlier). The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.",
+     "When `shiftScheduleByMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation."
     ]
    },
    "source": {
@@ -444,8 +444,8 @@
      "`Agent API` からの命令は、問わずにそのまま当てる（`CM-98` と同じ扱い）"
     ],
     "en": [
-     "Moves the whole schedule to start on `newStartDay` (YYYY-MM-DD), shifting by working days. It is one write; which properties move, what stays, and how the move is made are fixed by the specification.",
-     "When it arrives from the Agent API, it is applied as sent without asking, the same as `shiftScheduleByMinutes`."
+     "Moves the whole schedule to start on `newStartDay` (YYYY-MM-DD), shifting by working days. The move is one write; the specification fixes which properties move, what stays, and how GRS makes the move.",
+     "When `shiftScheduleToStartDay` arrives from the Agent API, GRS applies the command as sent without asking, the same as `shiftScheduleByMinutes`."
     ]
    },
    "source": {
@@ -503,9 +503,9 @@
     "en": [
      "Creates an unnamed task with the given `start` and `finish`, placed on the task group `taskGroupId`.",
      "Give exactly one of `taskShape` (`rectangle`, `chevron`, `arrow` or `dumbbell`) and `milestoneShape`; `milestoneShape` makes the task a milestone.",
-     "The new task's uid is `scheduleData.highestIssuedUid` plus 1, and that value moves to it, so a later command of the same batch that creates something with a uid takes the next number.",
+     "The new task's uid is `scheduleData.highestIssuedUid` plus 1, and `scheduleData.highestIssuedUid` moves to the new uid, so a later command of the same batch that creates something with a uid takes the next number.",
      "Example: when `highestIssuedUid` is 41, the batch [`createTask`, `createTask`, `editTask` with `taskUid` 42, `editTask` with `taskUid` 43] can name both new tasks.",
-     "A `taskGroupId` that names no task group makes a new unnamed top-level task group with that id."
+     "A `taskGroupId` that names no task group makes a new unnamed top-level task group with the given id."
     ]
    },
    "source": {
@@ -571,7 +571,7 @@
     ],
     "en": [
      "Duplicates the tasks listed in `sourceTaskUids`. Descendant tasks that are not listed are not copied.",
-     "`placement` is sent only for a Ctrl-drag copy; it carries where the copy is placed."
+     "`placement` is sent only for a Ctrl-drag copy; `placement` carries where the copy is placed."
     ]
    },
    "source": {
@@ -627,8 +627,8 @@
      "`start`・`finish` を動かすと `percentComplete` と持ち回りの値を作り直す。"
     ],
     "en": [
-     "Edits the task `taskUid`: its name, notes, planned start and finish, deadline, start and finish slopes, parent task and hyperlink.",
-     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
+     "Edits the task `taskUid`: the name, notes, planned start and finish, deadline, start and finish slopes, parent task and hyperlink.",
+     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "Nothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates."
     ]
    },
@@ -702,7 +702,7 @@
      "状態が値を持たない列は消す。"
     ],
     "en": [
-     "Puts the task `taskUid` into one progress status and writes the actual date-times that status needs.",
+     "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.",
      "`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed."
     ]
    },
@@ -757,8 +757,8 @@
      "実績を置き始める"
     ],
     "en": [
-     "Starts recording the actual of the task `taskUid` after its dummy actual was dragged.",
-     "`grabbedPoint` names the point that was grabbed, `releasedPlace` is where it was let go, and `snapMinutes` is the snap step in minutes that sets the length of the dummy actual."
+     "Starts recording the actual of the task `taskUid` after the dummy actual of the task was dragged.",
+     "`grabbedPoint` names the point that was grabbed, `releasedPlace` is where the point was let go, and `snapMinutes` is the snap step in minutes that sets the length of the dummy actual."
     ]
    },
    "source": {
@@ -875,8 +875,8 @@
      "`taskShape` はマイルストーンでないタスクだけ、`milestoneShape` はマイルストーンだけが持つ。"
     ],
     "en": [
-     "Edits how the task `taskUid` is drawn: its shape, fill and stroke.",
-     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
+     "Edits how the task `taskUid` is drawn: the shape, fill and stroke.",
+     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "Only a task that is not a milestone takes `taskShape`, and only a milestone takes `milestoneShape`."
     ]
    },
@@ -960,7 +960,7 @@
     ],
     "en": [
      "Deletes the task group `taskGroupId`.",
-     "When it deletes the last task group, a new top-level task group named `Untitled` is made, because the document always holds one."
+     "When `deleteTaskGroup` deletes the last task group, GRS makes a new top-level task group named `Untitled`, because the document always holds one."
     ]
    },
    "source": {
@@ -1015,7 +1015,7 @@
     ],
     "en": [
      "Duplicates the subtree of task groups rooted at `sourceTaskGroupId`, placing the copy of the root under `parentTaskGroupId` (absent: top level).",
-     "`newTaskGroupIdBySourceTaskGroupId` maps each source `id` to the `id` of its copy. `showMode` is the value of the copied root (absent: `automatic`); the copies below keep the values of their sources."
+     "`newTaskGroupIdBySourceTaskGroupId` maps each source `id` to the `id` of the copy. `showMode` is the value of the copied root (absent: `automatic`); the copies below keep the values of the source task groups."
     ]
    },
    "source": {
@@ -1065,9 +1065,9 @@
      "⚠️ `allowedEditorGroupName` はまだ実装していない —— 書けば断る。"
     ],
     "en": [
-     "Edits the task group `taskGroupId`: its name, color, minimum height, the group allowed to edit it, and its hyperlink.",
-     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
-     "The name does not follow the name of the task it represents. `allowedEditorGroupName` is not implemented yet: a command that writes or clears it is refused."
+     "Edits the task group `taskGroupId`: the name, color, minimum height, the group allowed to edit the task group, and the hyperlink.",
+     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
+     "The name does not follow the name of the task that the task group represents. `allowedEditorGroupName` is not implemented yet: a command that writes or clears `allowedEditorGroupName` is refused."
     ]
    },
    "source": {
@@ -1105,7 +1105,7 @@
      "兄弟の並びを変える"
     ],
     "en": [
-     "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. That order becomes their `siblingIndex`, counted from 0."
+     "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0."
     ]
    },
    "source": {
@@ -1135,7 +1135,7 @@
      "1 つのタスクグループだけに表示の方法を置く（子孫には広げない）"
     ],
     "en": [
-     "Sets the show mode of the task group `taskGroupId` to `showMode`; it does not change the task groups below it."
+     "Sets the show mode of the task group `taskGroupId` to `showMode`; the command does not change the task groups below the task group."
     ]
    },
    "source": {
@@ -1173,7 +1173,7 @@
     ],
     "en": [
      "Does what pressing Expand One Level does: the child task groups of `pressedTarget` are shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.",
-     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group."
+     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`."
     ]
    },
    "source": {
@@ -1219,7 +1219,7 @@
     ],
     "en": [
      "Does what pressing Expand Below does: every task group below `pressedTarget` is shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.",
-     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group."
+     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`."
     ]
    },
    "source": {
@@ -1264,8 +1264,8 @@
      "配下を折りたたむ操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `collapseBelowPressed` の升）"
     ],
     "en": [
-     "Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps its show mode.",
-     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group."
+     "Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps the show mode of the pressed task group.",
+     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`."
     ]
    },
    "source": {
@@ -1311,8 +1311,8 @@
      "根には親が無いので、根を押した物にする命令は断る"
     ],
     "en": [
-     "Does what pressing Retract Into Parent does: the pressed task group and every task group below it become `hidden`.",
-     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group.",
+     "Does what pressing Retract Into Parent does: the pressed task group and every task group below the pressed task group become `hidden`.",
+     "`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`.",
      "The root has no parent, so `{\"type\": \"root\"}` is refused."
     ]
    },
@@ -1344,7 +1344,7 @@
     ],
     "en": [
      "Sets the show mode of every task group to `automatic`, except task groups whose show mode is `hidden`.",
-     "It is a part of `zoomToFit`, which sends it; applyCommands does not take it alone."
+     "The command is a part of `zoomToFit`, which sends the command; applyCommands does not take the command alone."
     ]
    },
    "source": {
@@ -1390,7 +1390,7 @@
      "タスクグループの親と並びを変える"
     ],
     "en": [
-     "Changes the parent and the place among its siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays."
+     "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays."
     ]
    },
    "source": {
@@ -1481,7 +1481,7 @@
      "依存線を消す（先行と後続の組で名指し、その向きの線をすべて —— 1 本だけは `CM-93`）"
     ],
     "en": [
-     "Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line in that direction is deleted; to delete only one, use `deleteDependencyAt`."
+     "Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line from `predecessorUid` to `successorUid` is deleted; to delete only one, use `deleteDependencyAt`."
     ]
    },
    "source": {
@@ -1522,8 +1522,8 @@
      "その線が無ければ断る —— 同じ向きの線は線ごとの名を持たず、並びの中の順でしか名指せない"
     ],
     "en": [
-     "Deletes one dependency line among those in the same direction, named by `successorUid`, `predecessorUid` and its position `index` (0 is the first) in the successor's `predecessorLinks`.",
-     "Refused if no such line exists. Lines in the same direction have no name of their own, so the position in the list is the only way to name one."
+     "Deletes one dependency line among the lines in the same direction, named by `successorUid`, `predecessorUid` and the position `index` of the line (0 is the first) in the successor's `predecessorLinks`.",
+     "Refused if no such line exists. Lines in the same direction have no separate names, so the position in the list is the only way to name one."
     ]
    },
    "source": {
@@ -1564,7 +1564,7 @@
     ],
     "en": [
      "Changes the lag of every dependency line from `predecessorUid` to `successorUid`.",
-     "`lag` is either a count of working days (`type` `workingDays`) or a length in minutes with the unit it is shown in (`type` `duration`)."
+     "`lag` is either a count of working days (`type` `workingDays`) or a length in minutes with the unit that GRS shows the length in (`type` `duration`)."
     ]
    },
    "source": {
@@ -1626,7 +1626,7 @@
     "en": [
      "Edits the calendar: the working weekdays, one set of working times for a working day, the exception days, and the day the week starts on.",
      "`workingDayTypes` lists the working weekdays (1 is Sunday; weekdays not listed are days off). `weekStartDay` is the day the week starts on. `exceptions` is the complete list of exception days after the edit. `workingTimes` is one set of working times for a working day.",
-     "If the document still has the default calendar, create a calendar first and then edit it.",
+     "If the document still has the default calendar, create a calendar first and then edit the new calendar.",
      "The times of `fromDate` and `toDate` of an exception day are aligned by the side that writes the command into the document.",
      "`workingTimes` holds 1 to 5 spans: an empty list is refused. To go back to the default working times, pass the two default spans 08:00:00-12:00:00 and 13:00:00-17:00:00."
     ]
@@ -1692,8 +1692,8 @@
      "どちらにも無いプロパティは触らない。"
     ],
     "en": [
-     "Edits the resource `resourceUid`: its name.",
-     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are."
+     "Edits the resource `resourceUid`: the name.",
+     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged."
     ]
    },
    "source": {
@@ -1835,8 +1835,8 @@
      "線先は `leaderTarget` の `type`（`freePoint`・`task`・`highlightBox`）が選ぶ形で渡す。"
     ],
     "en": [
-     "Places a comment box with the given `commentBoxId`, with no text yet, its leader pointing at `leaderTarget`.",
-     "`leaderTarget.type` chooses a free point, a task or a highlight box, and the other keys it needs follow that choice."
+     "Places a comment box with the given `commentBoxId`, with no text yet, the leader of the comment box pointing at `leaderTarget`.",
+     "`leaderTarget.type` chooses a free point, a task or a highlight box, and the other keys that the chosen target needs follow `leaderTarget.type`."
     ]
    },
    "source": {
@@ -1911,8 +1911,8 @@
      "どちらにも無いプロパティは触らない。"
     ],
     "en": [
-     "Edits the comment box `commentBoxId`: its text, leader target, body offset, fill, stroke, font and hyperlink.",
-     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are."
+     "Edits the comment box `commentBoxId`: the text, leader target, body offset, fill, stroke, font and hyperlink.",
+     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged."
     ]
    },
    "source": {
@@ -2049,8 +2049,8 @@
      "どちらにも無いプロパティは触らない。"
     ],
     "en": [
-     "Edits the highlight box `highlightBoxId`: its days, task groups, fill and stroke.",
-     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are."
+     "Edits the highlight box `highlightBoxId`: the days, task groups, fill and stroke.",
+     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged."
     ]
    },
    "source": {
@@ -2138,7 +2138,7 @@
     ],
     "en": [
      "Edits the document settings, which say how the schedule is shown.",
-     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
+     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "The pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`."
     ]
    },
@@ -2200,7 +2200,7 @@
     ],
     "en": [
      "Edits how the table of one window looks; `tableWindow` names the window.",
-     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
+     "`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
      "`checkedTaskUids` belongs to the Search Window and the Delay Diagnosis Report window only, `checkedResourceUids` and `isUnassignedChecked` to the Resource List window only."
     ]
    },
@@ -2230,7 +2230,7 @@
      "タスクグループをピン止めする"
     ],
     "en": [
-     "Pins the task group `taskGroupId` by adding it to the pinned task groups."
+     "Pins the task group `taskGroupId` by adding the task group to the pinned task groups."
     ]
    },
    "source": {
@@ -2259,7 +2259,7 @@
      "ピン止めを外す"
     ],
     "en": [
-     "Unpins the task group `taskGroupId` by removing it from the pinned task groups. When the last one is removed, the `pinnedTaskGroupIds` property is removed."
+     "Unpins the task group `taskGroupId` by removing the task group from the pinned task groups. When the last one is removed, the `pinnedTaskGroupIds` property is removed."
     ]
    },
    "source": {
@@ -2283,10 +2283,10 @@
      "画面をまだ描いていないページと、画面を持たない呼び手は断る"
     ],
     "en": [
-     "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does: the page computes the zoom and the scroll position from its own screen size, so you need not know it.",
-     "The page computes them from the screen as drawn before this batch, so send it in a batch of its own after the edits that change the rows.",
-     "Like the Zoom to Fit button, it also sets the show mode of every task group that is `shown` or `hiddenUntilZoomIn` to `automatic`; a task group that is `hidden` stays hidden.",
-     "It is refused while the page has not drawn its screen yet."
+     "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does: the page computes the zoom and the scroll position from the screen size of the page, so you need not know the screen size.",
+     "The page computes the zoom and the scroll position from the screen as drawn before the current batch, so send `zoomToFit` in a separate batch after the edits that change the rows.",
+     "Like the Zoom to Fit button, `zoomToFit` also sets the show mode of every task group that is `shown` or `hiddenUntilZoomIn` to `automatic`; a task group that is `hidden` stays hidden.",
+     "GRS refuses `zoomToFit` while the page has not drawn the screen yet."
     ]
    },
    "source": {

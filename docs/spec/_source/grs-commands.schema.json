@@ -3,7 +3,7 @@
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-commands.schema.json",
  "$comment": "Generated from docs/spec/_source/document-commands.json (table T-108, the commands applyCommands takes), the column shapes from docs/spec/_source/grs-document.schema.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is tools/generate_document_commands.py. One definition per command under $defs, keyed by its name, and a oneOf naming them in the order of the table; a command with a choice of shapes holds a oneOf of its own.",
  "title": "GRS document commands",
- "description": "One command of the batch applyCommands takes: type names the command, the other keys are the values it carries. A value that writes a column of the document has the shape of that column in grs-document.schema.json.",
+ "description": "One command of the batch applyCommands takes: type names the command, the other keys are the values the command carries. A value that writes a column of the document has the shape of the same column in grs-document.schema.json.",
  "oneOf": [
   {
    "$ref": "#/$defs/editProject"
@@ -156,7 +156,7 @@
  "$defs": {
   "editProject": {
    "type": "object",
-   "description": "Edits the basic information of the document: its title, name, subject, category, company, manager, author, revision, start date and status date.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\nWithout `statusDate`, no status date line is drawn.",
+   "description": "Edits the basic information of the document: the title, name, subject, category, company, manager, author, revision, start date and status date.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nWithout `statusDate`, no status date line is drawn.",
    "properties": {
     "type": {
      "const": "editProject"
@@ -204,7 +204,7 @@
       "statusDate": {
        "type": "string",
        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
-       "description": "GRS draws the Status Line at this date-time and runs Delay Diagnosis for this date. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run."
+       "description": "GRS draws the Status Line at statusDate and runs Delay Diagnosis for statusDate. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run."
       }
      },
      "additionalProperties": false
@@ -248,7 +248,7 @@
   },
   "setScheduleDataTimeZone": {
    "type": "object",
-   "description": "Switches the time zone of the schedule data to `scheduleDataTimeZone` without converting: the stored numbers stay the same and only the zone they are read in changes.\nSend it in one write together with `editDocumentSettings` that sets `/viewTimeZone` back to the standard.",
+   "description": "Switches the time zone of the schedule data to `scheduleDataTimeZone` without converting: the stored numbers stay the same and only the zone that GRS reads the numbers in changes.\nSend `setScheduleDataTimeZone` in one write together with `editDocumentSettings` that sets `/viewTimeZone` back to the standard.",
    "properties": {
     "type": {
      "const": "setScheduleDataTimeZone"
@@ -293,7 +293,7 @@
       "utcOffset"
      ],
      "additionalProperties": false,
-     "description": "GRS does not write this zone to MSPDI."
+     "description": "GRS does not write scheduleDataTimeZone to MSPDI."
     }
    },
    "required": [
@@ -304,7 +304,7 @@
   },
   "shiftScheduleByMinutes": {
    "type": "object",
-   "description": "Shifts all schedule date-times at once by `minutes` (positive moves later, negative moves earlier). It is one write; the properties it rewrites and the ones it leaves untouched are fixed by the specification.\nWhen it arrives from the Agent API, it is applied without asking the person for confirmation.",
+   "description": "Shifts all schedule date-times at once by `minutes` (positive moves later, negative moves earlier). The shift is one write; the specification fixes which properties the shift rewrites and which properties the shift leaves untouched.\nWhen `shiftScheduleByMinutes` arrives from the Agent API, GRS applies the command without asking the person for confirmation.",
    "properties": {
     "type": {
      "const": "shiftScheduleByMinutes"
@@ -321,7 +321,7 @@
   },
   "shiftScheduleToStartDay": {
    "type": "object",
-   "description": "Moves the whole schedule to start on `newStartDay` (YYYY-MM-DD), shifting by working days. It is one write; which properties move, what stays, and how the move is made are fixed by the specification.\nWhen it arrives from the Agent API, it is applied as sent without asking, the same as `shiftScheduleByMinutes`.",
+   "description": "Moves the whole schedule to start on `newStartDay` (YYYY-MM-DD), shifting by working days. The move is one write; the specification fixes which properties move, what stays, and how GRS makes the move.\nWhen `shiftScheduleToStartDay` arrives from the Agent API, GRS applies the command as sent without asking, the same as `shiftScheduleByMinutes`.",
    "properties": {
     "type": {
      "const": "shiftScheduleToStartDay"
@@ -338,7 +338,7 @@
   },
   "createTask": {
    "type": "object",
-   "description": "Creates an unnamed task with the given `start` and `finish`, placed on the task group `taskGroupId`.\nGive exactly one of `taskShape` (`rectangle`, `chevron`, `arrow` or `dumbbell`) and `milestoneShape`; `milestoneShape` makes the task a milestone.\nThe new task's uid is `scheduleData.highestIssuedUid` plus 1, and that value moves to it, so a later command of the same batch that creates something with a uid takes the next number.\nExample: when `highestIssuedUid` is 41, the batch [`createTask`, `createTask`, `editTask` with `taskUid` 42, `editTask` with `taskUid` 43] can name both new tasks.\nA `taskGroupId` that names no task group makes a new unnamed top-level task group with that id.",
+   "description": "Creates an unnamed task with the given `start` and `finish`, placed on the task group `taskGroupId`.\nGive exactly one of `taskShape` (`rectangle`, `chevron`, `arrow` or `dumbbell`) and `milestoneShape`; `milestoneShape` makes the task a milestone.\nThe new task's uid is `scheduleData.highestIssuedUid` plus 1, and `scheduleData.highestIssuedUid` moves to the new uid, so a later command of the same batch that creates something with a uid takes the next number.\nExample: when `highestIssuedUid` is 41, the batch [`createTask`, `createTask`, `editTask` with `taskUid` 42, `editTask` with `taskUid` 43] can name both new tasks.\nA `taskGroupId` that names no task group makes a new unnamed top-level task group with the given id.",
    "properties": {
     "type": {
      "const": "createTask"
@@ -417,7 +417,7 @@
   },
   "pasteTasks": {
    "type": "object",
-   "description": "Duplicates the tasks listed in `sourceTaskUids`. Descendant tasks that are not listed are not copied.\n`placement` is sent only for a Ctrl-drag copy; it carries where the copy is placed.",
+   "description": "Duplicates the tasks listed in `sourceTaskUids`. Descendant tasks that are not listed are not copied.\n`placement` is sent only for a Ctrl-drag copy; `placement` carries where the copy is placed.",
    "properties": {
     "type": {
      "const": "pasteTasks"
@@ -458,7 +458,7 @@
   },
   "editTask": {
    "type": "object",
-   "description": "Edits the task `taskUid`: its name, notes, planned start and finish, deadline, start and finish slopes, parent task and hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\nNothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates.",
+   "description": "Edits the task `taskUid`: the name, notes, planned start and finish, deadline, start and finish slopes, parent task and hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nNothing is copied to a task group. Moving `start` or `finish` recomputes `percentComplete` and the pass-through values that depend on the dates.",
    "properties": {
     "type": {
      "const": "editTask"
@@ -568,7 +568,7 @@
   },
   "setTaskProgressStatus": {
    "type": "object",
-   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.",
+   "description": "Puts the task `taskUid` into one progress status and writes the actual date-times that the progress status needs.\n`actualStart` is given unless the status is `notStarted`; `stop` for `inProgress` and both suspended statuses; `resume` only for `suspendedWithResumeDate`; `actualFinish` only for `finished`. The dates a status does not hold are removed.",
    "properties": {
     "type": {
      "const": "setTaskProgressStatus"
@@ -615,7 +615,7 @@
   },
   "beginTaskActual": {
    "type": "object",
-   "description": "Starts recording the actual of the task `taskUid` after its dummy actual was dragged.\n`grabbedPoint` names the point that was grabbed, `releasedPlace` is where it was let go, and `snapMinutes` is the snap step in minutes that sets the length of the dummy actual.",
+   "description": "Starts recording the actual of the task `taskUid` after the dummy actual of the task was dragged.\n`grabbedPoint` names the point that was grabbed, `releasedPlace` is where the point was let go, and `snapMinutes` is the snap step in minutes that sets the length of the dummy actual.",
    "properties": {
     "type": {
      "const": "beginTaskActual"
@@ -736,7 +736,7 @@
   },
   "editTaskStyle": {
    "type": "object",
-   "description": "Edits how the task `taskUid` is drawn: its shape, fill and stroke.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\nOnly a task that is not a milestone takes `taskShape`, and only a milestone takes `milestoneShape`.",
+   "description": "Edits how the task `taskUid` is drawn: the shape, fill and stroke.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nOnly a task that is not a milestone takes `taskShape`, and only a milestone takes `milestoneShape`.",
    "properties": {
     "type": {
      "const": "editTaskStyle"
@@ -1133,7 +1133,7 @@
      "type": "integer",
      "minimum": 1,
      "maximum": 2147483647,
-     "description": "The uid of the WBS task that this task group stands for."
+     "description": "The uid of the WBS task that the task group stands for."
     },
     "siblingIndex": {
      "type": "integer",
@@ -1148,7 +1148,7 @@
       "automatic",
       "hiddenUntilZoomIn"
      ],
-     "description": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
+     "description": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
     }
    },
    "required": [
@@ -1160,7 +1160,7 @@
   },
   "deleteTaskGroup": {
    "type": "object",
-   "description": "Deletes the task group `taskGroupId`.\nWhen it deletes the last task group, a new top-level task group named `Untitled` is made, because the document always holds one.",
+   "description": "Deletes the task group `taskGroupId`.\nWhen `deleteTaskGroup` deletes the last task group, GRS makes a new top-level task group named `Untitled`, because the document always holds one.",
    "properties": {
     "type": {
      "const": "deleteTaskGroup"
@@ -1179,7 +1179,7 @@
   },
   "pasteTaskGroupSubtree": {
    "type": "object",
-   "description": "Duplicates the subtree of task groups rooted at `sourceTaskGroupId`, placing the copy of the root under `parentTaskGroupId` (absent: top level).\n`newTaskGroupIdBySourceTaskGroupId` maps each source `id` to the `id` of its copy. `showMode` is the value of the copied root (absent: `automatic`); the copies below keep the values of their sources.",
+   "description": "Duplicates the subtree of task groups rooted at `sourceTaskGroupId`, placing the copy of the root under `parentTaskGroupId` (absent: top level).\n`newTaskGroupIdBySourceTaskGroupId` maps each source `id` to the `id` of the copy. `showMode` is the value of the copied root (absent: `automatic`); the copies below keep the values of the source task groups.",
    "properties": {
     "type": {
      "const": "pasteTaskGroupSubtree"
@@ -1209,7 +1209,7 @@
       "automatic",
       "hiddenUntilZoomIn"
      ],
-     "description": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
+     "description": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
     }
    },
    "required": [
@@ -1221,7 +1221,7 @@
   },
   "editTaskGroup": {
    "type": "object",
-   "description": "Edits the task group `taskGroupId`: its name, color, minimum height, the group allowed to edit it, and its hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\nThe name does not follow the name of the task it represents. `allowedEditorGroupName` is not implemented yet: a command that writes or clears it is refused.",
+   "description": "Edits the task group `taskGroupId`: the name, color, minimum height, the group allowed to edit the task group, and the hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nThe name does not follow the name of the task that the task group represents. `allowedEditorGroupName` is not implemented yet: a command that writes or clears `allowedEditorGroupName` is refused.",
    "properties": {
     "type": {
      "const": "editTaskGroup"
@@ -1395,13 +1395,13 @@
       "minHeightPx": {
        "type": "integer",
        "minimum": 1,
-       "description": "Vertical zoom leaves this minimum unchanged."
+       "description": "Vertical zoom leaves the minimum unchanged."
       },
       "allowedEditorGroupName": {
        "type": "string",
        "minLength": 1,
        "maxLength": 512,
-       "description": "The name of the group of people allowed to edit the tasks in this task group. GRS treats those tasks as read-only for every person and AI agent, because GRS alone holds no group of its own."
+       "description": "The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people."
       },
       "hyperlinkAddress": {
        "type": "string",
@@ -1453,7 +1453,7 @@
   },
   "reorderTaskGroupSiblings": {
    "type": "object",
-   "description": "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. That order becomes their `siblingIndex`, counted from 0.",
+   "description": "Reorders the sibling task groups under `parentTaskGroupId` (absent: the top level) into the order given by `orderedTaskGroupIds`. The order of `orderedTaskGroupIds` becomes the `siblingIndex` of each task group, counted from 0.",
    "properties": {
     "type": {
      "const": "reorderTaskGroupSiblings"
@@ -1481,7 +1481,7 @@
   },
   "setTaskGroupShowMode": {
    "type": "object",
-   "description": "Sets the show mode of the task group `taskGroupId` to `showMode`; it does not change the task groups below it.",
+   "description": "Sets the show mode of the task group `taskGroupId` to `showMode`; the command does not change the task groups below the task group.",
    "properties": {
     "type": {
      "const": "setTaskGroupShowMode"
@@ -1499,7 +1499,7 @@
       "automatic",
       "hiddenUntilZoomIn"
      ],
-     "description": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
+     "description": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
     }
    },
    "required": [
@@ -1511,7 +1511,7 @@
   },
   "expandOneLevel": {
    "type": "object",
-   "description": "Does what pressing Expand One Level does: the child task groups of `pressedTarget` are shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group.",
+   "description": "Does what pressing Expand One Level does: the child task groups of `pressedTarget` are shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`.",
    "properties": {
     "type": {
      "const": "expandOneLevel"
@@ -1559,7 +1559,7 @@
   },
   "expandBelow": {
    "type": "object",
-   "description": "Does what pressing Expand Below does: every task group below `pressedTarget` is shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group.",
+   "description": "Does what pressing Expand Below does: every task group below `pressedTarget` is shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`.",
    "properties": {
     "type": {
      "const": "expandBelow"
@@ -1607,7 +1607,7 @@
   },
   "collapseBelow": {
    "type": "object",
-   "description": "Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps its show mode.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group.",
+   "description": "Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps the show mode of the pressed task group.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`.",
    "properties": {
     "type": {
      "const": "collapseBelow"
@@ -1655,7 +1655,7 @@
   },
   "retractIntoParent": {
    "type": "object",
-   "description": "Does what pressing Retract Into Parent does: the pressed task group and every task group below it become `hidden`.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on that task group.\nThe root has no parent, so `{\"type\": \"root\"}` is refused.",
+   "description": "Does what pressing Retract Into Parent does: the pressed task group and every task group below the pressed task group become `hidden`.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`.\nThe root has no parent, so `{\"type\": \"root\"}` is refused.",
    "properties": {
     "type": {
      "const": "retractIntoParent"
@@ -1703,7 +1703,7 @@
   },
   "setTaskGroupShowModesToAutomaticExceptHidden": {
    "type": "object",
-   "description": "Sets the show mode of every task group to `automatic`, except task groups whose show mode is `hidden`.\nIt is a part of `zoomToFit`, which sends it; applyCommands does not take it alone.",
+   "description": "Sets the show mode of every task group to `automatic`, except task groups whose show mode is `hidden`.\nThe command is a part of `zoomToFit`, which sends the command; applyCommands does not take the command alone.",
    "properties": {
     "type": {
      "const": "setTaskGroupShowModesToAutomaticExceptHidden"
@@ -1716,7 +1716,7 @@
   },
   "moveTaskGroup": {
    "type": "object",
-   "description": "Changes the parent and the place among its siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays.",
+   "description": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`. `showMode`, when given, is written too; when left out, the current value stays.",
    "properties": {
     "type": {
      "const": "moveTaskGroup"
@@ -1745,7 +1745,7 @@
       "automatic",
       "hiddenUntilZoomIn"
      ],
-     "description": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
+     "description": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in."
     }
    },
    "required": [
@@ -1796,7 +1796,7 @@
   },
   "deleteDependency": {
    "type": "object",
-   "description": "Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line in that direction is deleted; to delete only one, use `deleteDependencyAt`.",
+   "description": "Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line from `predecessorUid` to `successorUid` is deleted; to delete only one, use `deleteDependencyAt`.",
    "properties": {
     "type": {
      "const": "deleteDependency"
@@ -1821,7 +1821,7 @@
   },
   "deleteDependencyAt": {
    "type": "object",
-   "description": "Deletes one dependency line among those in the same direction, named by `successorUid`, `predecessorUid` and its position `index` (0 is the first) in the successor's `predecessorLinks`.\nRefused if no such line exists. Lines in the same direction have no name of their own, so the position in the list is the only way to name one.",
+   "description": "Deletes one dependency line among the lines in the same direction, named by `successorUid`, `predecessorUid` and the position `index` of the line (0 is the first) in the successor's `predecessorLinks`.\nRefused if no such line exists. Lines in the same direction have no separate names, so the position in the list is the only way to name one.",
    "properties": {
     "type": {
      "const": "deleteDependencyAt"
@@ -1850,7 +1850,7 @@
   },
   "setDependencyLag": {
    "type": "object",
-   "description": "Changes the lag of every dependency line from `predecessorUid` to `successorUid`.\n`lag` is either a count of working days (`type` `workingDays`) or a length in minutes with the unit it is shown in (`type` `duration`).",
+   "description": "Changes the lag of every dependency line from `predecessorUid` to `successorUid`.\n`lag` is either a count of working days (`type` `workingDays`) or a length in minutes with the unit that GRS shows the length in (`type` `duration`).",
    "properties": {
     "type": {
      "const": "setDependencyLag"
@@ -1920,7 +1920,7 @@
   },
   "replaceCalendarRules": {
    "type": "object",
-   "description": "Edits the calendar: the working weekdays, one set of working times for a working day, the exception days, and the day the week starts on.\n`workingDayTypes` lists the working weekdays (1 is Sunday; weekdays not listed are days off). `weekStartDay` is the day the week starts on. `exceptions` is the complete list of exception days after the edit. `workingTimes` is one set of working times for a working day.\nIf the document still has the default calendar, create a calendar first and then edit it.\nThe times of `fromDate` and `toDate` of an exception day are aligned by the side that writes the command into the document.\n`workingTimes` holds 1 to 5 spans: an empty list is refused. To go back to the default working times, pass the two default spans 08:00:00-12:00:00 and 13:00:00-17:00:00.",
+   "description": "Edits the calendar: the working weekdays, one set of working times for a working day, the exception days, and the day the week starts on.\n`workingDayTypes` lists the working weekdays (1 is Sunday; weekdays not listed are days off). `weekStartDay` is the day the week starts on. `exceptions` is the complete list of exception days after the edit. `workingTimes` is one set of working times for a working day.\nIf the document still has the default calendar, create a calendar first and then edit the new calendar.\nThe times of `fromDate` and `toDate` of an exception day are aligned by the side that writes the command into the document.\n`workingTimes` holds 1 to 5 spans: an empty list is refused. To go back to the default working times, pass the two default spans 08:00:00-12:00:00 and 13:00:00-17:00:00.",
    "properties": {
     "type": {
      "const": "replaceCalendarRules"
@@ -1951,7 +1951,7 @@
       5,
       6
      ],
-     "description": "The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on this day."
+     "description": "The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on the day that weekStartDay names."
     },
     "exceptions": {
      "type": "array",
@@ -2093,7 +2093,7 @@
   },
   "editResource": {
    "type": "object",
-   "description": "Edits the resource `resourceUid`: its name.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
+   "description": "Edits the resource `resourceUid`: the name.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
    "properties": {
     "type": {
      "const": "editResource"
@@ -2230,7 +2230,7 @@
   },
   "createCommentBox": {
    "type": "object",
-   "description": "Places a comment box with the given `commentBoxId`, with no text yet, its leader pointing at `leaderTarget`.\n`leaderTarget.type` chooses a free point, a task or a highlight box, and the other keys it needs follow that choice.",
+   "description": "Places a comment box with the given `commentBoxId`, with no text yet, the leader of the comment box pointing at `leaderTarget`.\n`leaderTarget.type` chooses a free point, a task or a highlight box, and the other keys that the chosen target needs follow `leaderTarget.type`.",
    "properties": {
     "type": {
      "const": "createCommentBox"
@@ -2400,7 +2400,7 @@
   },
   "editCommentBox": {
    "type": "object",
-   "description": "Edits the comment box `commentBoxId`: its text, leader target, body offset, fill, stroke, font and hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
+   "description": "Edits the comment box `commentBoxId`: the text, leader target, body offset, fill, stroke, font and hyperlink.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
    "properties": {
     "type": {
      "const": "editCommentBox"
@@ -2565,7 +2565,7 @@
         "dy"
        ],
        "additionalProperties": false,
-       "description": "The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave this offset unchanged."
+       "description": "The offset from the Leader Target to the lower-left corner of the Comment Box body; horizontal and vertical zoom leave the offset unchanged."
       },
       "style": {
        "type": "object",
@@ -2998,7 +2998,7 @@
            "type": "integer",
            "minimum": 8,
            "maximum": 24,
-           "description": "Horizontal and vertical zoom leave this size unchanged."
+           "description": "Horizontal and vertical zoom leave the size unchanged."
           }
          },
          "additionalProperties": false
@@ -3135,7 +3135,7 @@
   },
   "editHighlightBox": {
    "type": "object",
-   "description": "Edits the highlight box `highlightBoxId`: its days, task groups, fill and stroke.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.",
+   "description": "Edits the highlight box `highlightBoxId`: the days, task groups, fill and stroke.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.",
    "properties": {
     "type": {
      "const": "editHighlightBox"
@@ -3519,7 +3519,7 @@
   },
   "editDocumentSettings": {
    "type": "object",
-   "description": "Edits the document settings, which say how the schedule is shown.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\nThe pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`.",
+   "description": "Edits the document settings, which say how the schedule is shown.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\nThe pinned task groups are written by `pinTaskGroup` and `unpinTaskGroup`, and how a table looks by `editTableWindow`.",
    "properties": {
     "type": {
      "const": "editDocumentSettings"
@@ -3542,7 +3542,7 @@
         1.75,
         2
        ],
-       "description": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by this ratio when drawing, and saves those values unscaled."
+       "description": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by the ratio when drawing, and saves the Px values unscaled."
       },
       "fontSizePreset": {
        "type": "string",
@@ -3551,11 +3551,11 @@
         "medium",
         "large"
        ],
-       "description": "GRS holds the pixel size of each step, and displayScaleRatio scales that size."
+       "description": "GRS holds the pixel size of each step, and displayScaleRatio scales the pixel size."
       },
       "isThemeMonochrome": {
        "type": "boolean",
-       "description": "This value changes only the drawing; the colors saved in the Schedule Document stay the same."
+       "description": "The value changes only the drawing; the colors saved in the Schedule Document stay the same."
       },
       "themeHue": {
        "type": "string",
@@ -3853,7 +3853,7 @@
         "bottomToTop",
         "topToBottom"
        ],
-       "description": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; this value does not order the task groups."
+       "description": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; the value does not order the task groups."
       },
       "scrollPosition": {
        "type": "object",
@@ -3947,18 +3947,18 @@
         },
         "isProgressStatusMarkVisible": {
          "type": "boolean",
-         "description": "When this value is true, GRS draws the Resume Marks and the Progress Status Marks."
+         "description": "When the value is true, GRS draws the Resume Marks and the Progress Status Marks."
         },
         "isPlanDatesVisible": {
          "type": "boolean",
-         "description": "GRS draws the planned start and finish dates to the right of each Name Label when this value is true."
+         "description": "GRS draws the planned start and finish dates to the right of each Name Label when the value is true."
         },
         "isDependencyLineVisible": {
          "type": "boolean"
         },
         "isProgressLineVisible": {
          "type": "boolean",
-         "description": "GRS draws the Progress Line when this value is true."
+         "description": "GRS draws the Progress Line when the value is true."
         },
         "isDateGridLinesVisible": {
          "type": "boolean"
@@ -4015,7 +4015,7 @@
   },
   "editTableWindow": {
    "type": "object",
-   "description": "Edits how the table of one window looks; `tableWindow` names the window.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay as they are.\n`checkedTaskUids` belongs to the Search Window and the Delay Diagnosis Report window only, `checkedResourceUids` and `isUnassignedChecked` to the Resource List window only.",
+   "description": "Edits how the table of one window looks; `tableWindow` names the window.\n`set` writes the listed properties and `clear` removes the listed optional ones (JSON Pointers into the edited object); a property named in both is refused. Properties named in neither stay unchanged.\n`checkedTaskUids` belongs to the Search Window and the Delay Diagnosis Report window only, `checkedResourceUids` and `isUnassignedChecked` to the Resource List window only.",
    "properties": {
     "type": {
      "const": "editTableWindow"
@@ -4038,7 +4038,7 @@
        "properties": {
         "isScheduleFilteredByChecks": {
          "type": "boolean",
-         "description": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in this table."
+         "description": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in the table."
         },
         "checkedTaskUids": {
          "type": "array",
@@ -4295,7 +4295,7 @@
        "properties": {
         "isScheduleFilteredByChecks": {
          "type": "boolean",
-         "description": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in this table."
+         "description": "Filter Schedule by Checks, on or off: when true, GRS draws on the Schedule Canvas only the tasks checked in the table."
         },
         "checkedTaskUids": {
          "type": "array",
@@ -4777,7 +4777,7 @@
   },
   "pinTaskGroup": {
    "type": "object",
-   "description": "Pins the task group `taskGroupId` by adding it to the pinned task groups.",
+   "description": "Pins the task group `taskGroupId` by adding the task group to the pinned task groups.",
    "properties": {
     "type": {
      "const": "pinTaskGroup"
@@ -4796,7 +4796,7 @@
   },
   "unpinTaskGroup": {
    "type": "object",
-   "description": "Unpins the task group `taskGroupId` by removing it from the pinned task groups. When the last one is removed, the `pinnedTaskGroupIds` property is removed.",
+   "description": "Unpins the task group `taskGroupId` by removing the task group from the pinned task groups. When the last one is removed, the `pinnedTaskGroupIds` property is removed.",
    "properties": {
     "type": {
      "const": "unpinTaskGroup"
@@ -4815,7 +4815,7 @@
   },
   "zoomToFit": {
    "type": "object",
-   "description": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does: the page computes the zoom and the scroll position from its own screen size, so you need not know it.\nThe page computes them from the screen as drawn before this batch, so send it in a batch of its own after the edits that change the rows.\nLike the Zoom to Fit button, it also sets the show mode of every task group that is `shown` or `hiddenUntilZoomIn` to `automatic`; a task group that is `hidden` stays hidden.\nIt is refused while the page has not drawn its screen yet.",
+   "description": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does: the page computes the zoom and the scroll position from the screen size of the page, so you need not know the screen size.\nThe page computes the zoom and the scroll position from the screen as drawn before the current batch, so send `zoomToFit` in a separate batch after the edits that change the rows.\nLike the Zoom to Fit button, `zoomToFit` also sets the show mode of every task group that is `shown` or `hiddenUntilZoomIn` to `automatic`; a task group that is `hidden` stays hidden.\nGRS refuses `zoomToFit` while the page has not drawn the screen yet.",
    "properties": {
     "type": {
      "const": "zoomToFit"
