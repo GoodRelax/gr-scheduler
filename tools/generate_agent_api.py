@@ -333,12 +333,24 @@ def relayed_region(doc):
     return ('table %s' % doc['members']['table']['id'], out)
 
 
-def relay_server_region(doc):
-    """The region of mcp-relay-server.ts: the one member that waits (AG-12 (5))
-    and the export members that save (AG-12 (9)), with the extension each writes.
+def constant_name(member_name):
+    """readPageUrl -> READ_PAGE_URL.
 
     @purity pure
     """
+    return re.sub(r'(?<!^)(?=[A-Z])', '_', member_name).upper()
+
+
+def relay_server_region(doc):
+    """The region of mcp-relay-server.ts: the members the relay answers itself (AG-12 (4)),
+    the one member that waits (AG-12 (5)) and the export members that save (AG-12 (9)),
+    with the extension each writes.
+
+    @purity pure
+    """
+    answered = [member for member in doc['members']['rows'] if member.get('answeredBy') == 'relay']
+    if not answered:
+        stop('the relay answers at least one member itself (AG-12 (4)); the manuscript marks none answeredBy relay')
     keyed = [member for member in doc['members']['rows'] if 'mcpOnlyKeys' in member]
     waiting = [member for member in keyed if len(member['mcpOnlyKeys']) == 1]
     saving = [member for member in keyed if len(member['mcpOnlyKeys']) != 1]
@@ -357,8 +369,12 @@ def relay_server_region(doc):
         extensions.append((one['name'], found[0]))
     member = waiting[0]
     saving_ids = ', '.join(one['id'] for one in saving)
-    return ('table %s, the MCP-only keys of %s and %s'
-            % (doc['members']['table']['id'], member['id'], saving_ids), [
+    answered_ids = ', '.join(one['id'] for one in answered)
+    return ('table %s, the members %s the relay answers, the MCP-only keys of %s and %s'
+            % (doc['members']['table']['id'], answered_ids, member['id'], saving_ids), [
+        '// Spec: %s, AG-12' % answered_ids,
+        "// Why: the relay answers the members named below from what it carries, so the members work before a page is connected (AG-12 (4)).",
+    ] + ["const %s = '%s'" % (constant_name(one['name']), one['name']) for one in answered] + [
         '// Spec: %s, AG-12' % member['id'],
         "const WATCH_CHANGES = '%s'" % member['name'],
         "const WAIT_MS_KEY = '%s'" % member['mcpOnlyKeys'][0]['name'],

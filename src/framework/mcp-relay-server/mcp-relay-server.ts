@@ -3,7 +3,7 @@
 // @component McpRelayServer, layer Framework (table T-062)
 // @purity    non-pure
 // @publishes table T-064 row PI-41
-// Generated region: the member and key AG-12 (5) waits on and the keys AG-12 (9) saves by, from
+// Generated region: the members AG-12 (4) answers, the member and key (5) waits on and the keys (9) saves by, from
 // docs/spec/_source/agent-api-members.json (table T-107). Do not edit by hand; npm run gen.
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
@@ -107,8 +107,6 @@ const SCHEMA_RESOURCES: readonly SchemaResource[] = [
     text: 'commandsSchema',
   },
 ]
-// Why: the one member the relay answers from what it carries, so it works before a page is connected (AG-12 (4)).
-const READ_SCHEMA = 'readSchema'
 const SCHEMA_TEXT_OF: Readonly<Record<string, SchemaResource['text']>> = {
   document: 'documentSchema',
   commands: 'commandsSchema',
@@ -125,7 +123,11 @@ const DEFAULT_CALL_DEADLINE_MS = 45_000
 const LONGEST_WATCH_WAIT_MS = 40_000
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/agent-api-members.json (table T-107, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
+// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
+// Spec: AM-36, AM-30, AG-12
+// Why: the relay answers the members named below from what it carries, so the members work before a page is connected (AG-12 (4)).
+const READ_PAGE_URL = 'readPageUrl'
+const READ_SCHEMA = 'readSchema'
 // Spec: AM-17, AG-12
 const WATCH_CHANGES = 'watchChanges'
 const WAIT_MS_KEY = 'waitMilliseconds'
@@ -802,6 +804,7 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   const toolArguments = isPlainRecord(params) ? params['arguments'] : undefined
   if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
   if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
+  if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, isPageConnected: state.page !== null } }) }
   const isSaving = Object.prototype.hasOwnProperty.call(SAVED_EXTENSION_OF, name)
   // Why: the save keys are the relay's own (AG-12 (9)); the page is never handed them.
   const call = relayedCallOf(isPlainRecord(toolArguments) && !isSaving ? { name, arguments: toolArguments } : { name })
@@ -1079,7 +1082,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
   server.on('upgrade', (request, socket, head) => acceptUpgrade(state, request, socket as Socket, head))
   server.on('error', (error) => logAt(state, 'error', String(error)))
   const stopReading = readMcpInput(state)
-  // Why: an MCP host keeps a server's stderr in its log files, so the key is cut here; pageNotConnected hands the whole address (RVF-64).
-  logAt(state, 'info', `open http://${host}/#... (the whole address comes with the pageNotConnected answer)`)
+  // Why: an MCP host keeps a server's stderr in its log files, so the key is cut here; readPageUrl hands the whole address (RVF-64).
+  logAt(state, 'info', `open http://${host}/#... (readPageUrl answers the whole address)`)
   return { port, pageUrl: state.pageUrl, close: () => closeRelay(state, server, stopReading) }
 }
