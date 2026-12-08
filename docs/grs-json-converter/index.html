@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-ucvMpd9bffJGu2MpKN7uLCA6ku0JJy6IwyFcvYqzygQ='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-vgqR/mCPr9rBaTpNGKII6a6tHyljN126KIZtgTDAGgw='; script-src 'sha256-eMJdtWSuvp0Pi/WgP/yt8lbxbH4oPf12Zrrh8XuKxB0='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GRS JSON Version Converter</title>
 <style>
@@ -1111,7 +1111,7 @@ function mendTaskGroupTree(schedule, notes) {
     const ancestors = ancestorsOf(group)
     if (ancestors.length < MAX_TASK_GROUP_DEPTH) continue
     const keeper = /** @type {Obj} */ (ancestors[ancestors.length - (MAX_TASK_GROUP_DEPTH - 1)])
-    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels the beta allows; the task group moved up to level ${MAX_TASK_GROUP_DEPTH}, under the ancestor of the task group at level ${MAX_TASK_GROUP_DEPTH}`, `${group.id} -> under ${keeper.id}`)
+    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels the beta allows; the task group moved up to level ${MAX_TASK_GROUP_DEPTH}, under the task group's ancestor at level ${MAX_TASK_GROUP_DEPTH}`, `${group.id} -> under ${keeper.id}`)
     group.parentId = keeper.id
   }
 }

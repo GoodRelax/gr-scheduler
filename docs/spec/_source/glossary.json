@@ -6153,7 +6153,7 @@
     "ja": "calendarUid"
    },
    "definition": {
-    "en": "Same as MSPDI Project/CalendarUID. GRS counts all working days with this one calendar. When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
+    "en": "Same as MSPDI Project/CalendarUID. GRS counts all working days with the one calendar that the key names. When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
     "ja": "MSPDI の Project/CalendarUID と同じ。GRS はすべての稼働日をこの 1 つのカレンダーで数える。このキーが無いか、calendars[] のどの uid にも合わないときは、isBaseCalendar が真の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う。"
    },
    "xGroup": "project",
@@ -11798,7 +11798,7 @@
     "ja": "columnFilters"
    },
    "definition": {
-    "en": "The column filters of the table, one per filtered column, by the column names of this table. Absent means no column has a filter.",
+    "en": "The column filters of the table, one per filtered column, by the column names of the table. Absent means no column has a filter.",
     "ja": "この表の列のフィルタ。フィルタを掛けた列ごとに 1 つ、この表の列の名前で持つ。無ければどの列にもフィルタは無い。"
    },
    "xGroup": "documentSettings",
@@ -34552,7 +34552,7 @@
     "ja": "beginTaskActual"
    },
    "definition": {
-    "en": "Starts the actual of the task `taskUid` after the person dragged its dummy actual (the placeholder mark of an actual that has not started). `grabbedArea` names the mark that was dragged, `releasedPlace` is where the point was let go, and `snapMinutes` is the snap step in minutes that sets the length of the actual.",
+    "en": "Starts the actual of the task `taskUid` after the person dragged the dummy actual of the task (the placeholder mark of an actual that has not started). `grabbedArea` names the mark that was dragged, `releasedPlace` is where the mark was let go, and `snapMinutes` is the snap step in minutes that sets the length of the actual.",
     "ja": "人がタスク taskUid の実績ダミー（まだ始まっていない実績の代わりの印）をドラッグした後に、その実績を始める。grabbedArea はドラッグした印を、releasedPlace は離した所を、snapMinutes は実績の長さを決める刻み（分）を言う。"
    },
    "xGroup": "taskCommands",
@@ -36268,7 +36268,7 @@
     "ja": "zoomToFit"
    },
    "definition": {
-    "en": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does; the page works out the zoom and the scroll position itself. Send it in a batch of its own, after the edits that change the rows, because it measures the screen as drawn before its batch. Unlike the button, it does not unfold task groups; send setTaskGroupShowModesToAutomaticExceptHidden in an earlier batch for that. GRS refuses `zoomToFit` while the page has not drawn the screen yet.",
+    "en": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does; the page works out the zoom and the scroll position. Send `zoomToFit` in a separate batch, after the edits that change the rows, because `zoomToFit` measures the screen as drawn before the current batch. Unlike the button, `zoomToFit` does not unfold task groups; to unfold task groups, send setTaskGroupShowModesToAutomaticExceptHidden in an earlier batch. GRS refuses `zoomToFit` while the page has not drawn the screen yet.",
     "ja": "全体表示のボタンと同じく、日程全体をページの画面に収める。ズームとスクロールの位置はページが自分で決める。束の前に描いた画面を測るので、行を変える編集の後に、それだけの束で送る。ボタンと違ってタスクグループを開かないので、そのためには前の束で setTaskGroupShowModesToAutomaticExceptHidden を送る。ページがまだ画面を描いていないあいだは断る。"
    },
    "renames": [

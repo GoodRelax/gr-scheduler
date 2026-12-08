@@ -847,7 +847,7 @@ function mendTaskGroupTree(schedule, notes) {
     const ancestors = ancestorsOf(group)
     if (ancestors.length < MAX_TASK_GROUP_DEPTH) continue
     const keeper = /** @type {Obj} */ (ancestors[ancestors.length - (MAX_TASK_GROUP_DEPTH - 1)])
-    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels the beta allows; the task group moved up to level ${MAX_TASK_GROUP_DEPTH}, under the ancestor of the task group at level ${MAX_TASK_GROUP_DEPTH}`, `${group.id} -> under ${keeper.id}`)
+    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels the beta allows; the task group moved up to level ${MAX_TASK_GROUP_DEPTH}, under the task group's ancestor at level ${MAX_TASK_GROUP_DEPTH}`, `${group.id} -> under ${keeper.id}`)
     group.parentId = keeper.id
   }
 }

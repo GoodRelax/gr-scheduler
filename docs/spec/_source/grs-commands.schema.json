@@ -1607,7 +1607,7 @@
   },
   "collapseBelow": {
    "type": "object",
-   "description": "Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps the show mode of the pressed task group.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`.",
+   "description": "Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps the current show mode.\n`pressedTarget` is `{\"type\": \"root\"}` for the button at the head of the task group panel, or `{\"type\": \"taskGroup\", \"taskGroupId\": ...}` for the button on the task group `taskGroupId`.",
    "properties": {
     "type": {
      "const": "collapseBelow"
