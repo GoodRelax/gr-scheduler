@@ -560,9 +560,9 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 559	dateGridLines	checked	drawnParts	graphics			Date Grid Lines	日付罫線		JDG-3374	screen spec	U-17		The Date Grid Lines: vertical lines at each date.	日付罫線: 日付ごとの縦の線。
 560	groupGridLines	checked	drawnParts	graphics			Task Group Grid Lines	タスクグループ罫線		JDG-3745 JDG-3901	screen spec	U-18		The Group Grid Lines: horizontal lines between task groups.	グループ罫線: タスクグループのあいだの横の線。
 561	pointer	checked	pointerParts				Pointer	ポインター		JDG-3375	screen spec	U-42		The Pointer: the point the mouse points at. Do not call it a cursor.	ポインター: マウスが指す点。カーソルとは呼ばない。
-562	grabPoint	checked	pointerParts				Grab Point	掴み点		JDG-3366	screen spec	U-43		A Grab Point: a place to grab as a point or a corner, such as the end of a bar, a fade point or the corner of a box.	掴み点: 点や角として掴める場所。バーの端、フェードの点、ボックスの角など。
+562	grabPoint	checked	pointerParts				Grab Point	掴み点		JDG-3366	screen spec	U-43		A Grab Point: a place to grab as a point or a corner, such as the end of a bar, a Slope Handle or the corner of a box.	掴み点: 点や角として掴める場所。バーの端、スロープハンドル、ボックスの角など。
 563	handle	checked	pointerParts	grabPoint			Handle	ハンドル		JDG-3366	screen spec			A Handle: the mark of a Grab Point, drawn only while the thing is selected.	ハンドル: 選んでいるあいだだけ描く、掴み点の印。
-564	fadeHandle	checked	pointerParts	handle			Slope Handle	スロープハンドル		JDG-3913 JDG-3916	screen spec			The Slope Handle: the handle that sets the fade of a Plan Bar.	スロープハンドル: 予定バーのフェードを決めるハンドル。
+564	fadeHandle	checked	pointerParts	handle			Slope Handle	スロープハンドル		JDG-3913 JDG-3916	screen spec			The Slope Handle: the handle that sets the slope of a Plan Bar.	スロープハンドル: 予定バーのスロープを決めるハンドル。
 565	resizeHandle	checked	pointerParts	handle			Resize Handle	サイズ変更ハンドル		JDG-4280	screen spec			A Resize Handle: one of the eight handles at the corners and sides of a Highlight Box.	サイズ変更ハンドル: ハイライトボックスの角と辺にある 8 つのハンドル。
 566	leaderAnchorHandle	checked	pointerParts	handle			Leader Target Handle	線先ハンドル		JDG-3913 JDG-3916	screen spec			The Leader Target Handle: the handle of the Leader Target of a Comment Box.	線先ハンドル: コメントボックスの線先のハンドル。
 567	grabArea	checked	pointerParts				Grab Area	掴み領域		JDG-3366	screen spec	U-43		A Grab Area: a place to grab as a surface or a line, such as the body of a bar, a Dependency Line or a band.	掴み領域: 面や線として掴める場所。バーの本体、依存線、帯など。
@@ -657,7 +657,7 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 656	lightDarkIcon	checked	icons				Light / Dark	明暗テーマ		JDG-1166	screen spec	IC-16		Choose the light or the dark theme	ライトモードかダークモードの選択
 657	undoIcon	checked	icons				Undo	元に戻す		JDG-1166 JDG-4287 JDG-4522	screen spec	IC-5		Undo the last edit	直前の編集を元に戻す
 658	redoIcon	checked	icons				Redo	やり直す		JDG-1166	screen spec	IC-6		Redo the edit that was undone	元に戻した編集をやり直す
-659	searchIcon	checked	icons				Search	検索		JDG-1166	screen spec	IC-117		Open the search panel; if the search panel is open, bring the search panel to the front and return to the search box	検索ウィンドウを出す。出ていれば前に出して入力欄へ戻る
+659	searchIcon	checked	icons				Search	検索		JDG-1166	screen spec	IC-117		Open the Search Window; if the Search Window is open, bring the Search Window to the front and return to the search box	検索ウィンドウを出す。出ていれば前に出して入力欄へ戻る
 660	delayDiagnosisIcon	checked	icons				Delay Diagnosis	遅延診断		JDG-3512 JDG-3698	screen spec	IC-107		Run the Delay Diagnosis; runs it again and opens the report if the report is closed, or closes only the report while it is open	遅延診断を行う。レポートを閉じていれば診断をやり直して開き、開いていればレポートだけを閉じる
 661	scheduleImageToJSONPromptIcon	checked	icons				Schedule Image-to-JSON Prompt	日程の画像をデータ化するプロンプト		JDG-504 JDG-511 JDG-1166	screen spec	IC-115		Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data	AIに、例えばPPTやExcelで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする
 662	agentAPIIcon	checked	icons				Agent API	Agent API		JDG-1166	screen spec	IC-20		Turn the Agent API on or off. See Help for details.	Agent API を有効にする。もう一度押すと無効にする。詳細はヘルプを参照。

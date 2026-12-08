@@ -15146,8 +15146,8 @@
     "ja": "掴み点"
    },
    "definition": {
-    "en": "A Grab Point: a place to grab as a point or a corner, such as the end of a bar, a fade point or the corner of a box.",
-    "ja": "掴み点: 点や角として掴める場所。バーの端、フェードの点、ボックスの角など。"
+    "en": "A Grab Point: a place to grab as a point or a corner, such as the end of a bar, a Slope Handle or the corner of a box.",
+    "ja": "掴み点: 点や角として掴める場所。バーの端、スロープハンドル、ボックスの角など。"
    },
    "xGroup": "pointerParts",
    "checkedBasis": [
@@ -15186,8 +15186,8 @@
     "ja": "スロープハンドル"
    },
    "definition": {
-    "en": "The Slope Handle: the handle that sets the fade of a Plan Bar.",
-    "ja": "スロープハンドル: 予定バーのフェードを決めるハンドル。"
+    "en": "The Slope Handle: the handle that sets the slope of a Plan Bar.",
+    "ja": "スロープハンドル: 予定バーのスロープを決めるハンドル。"
    },
    "renames": [
     {
@@ -17778,7 +17778,7 @@
     "ja": "検索"
    },
    "definition": {
-    "en": "Open the search panel; if the search panel is open, bring the search panel to the front and return to the search box",
+    "en": "Open the Search Window; if the Search Window is open, bring the Search Window to the front and return to the search box",
     "ja": "検索ウィンドウを出す。出ていれば前に出して入力欄へ戻る"
    },
    "xGroup": "icons",
