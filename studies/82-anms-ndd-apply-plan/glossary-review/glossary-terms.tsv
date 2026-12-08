@@ -639,10 +639,10 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 638	currentToolGroup	checked	paletteGroupNames				Armed Shape	構えている図形		JDG-2250 JDG-4281 JDG-4518	screen spec			The palette group that shows the Armed Shape.	構えている図形を示す、パレットグループ。
 639	commandPaletteIcon	checked	icons				Command Palette	コマンドパレット		JDG-1166	screen spec	IC-7		Show or hide the Command Palette	コマンドパレットの表示切替
 640	newIcon	checked	icons				New	新規作成		JDG-1166	screen spec	IC-98		Discard the current document and create a new one	現在の文書を破棄して、新規に文書を作成する
-641	openIcon	checked	icons				Open…	開く		JDG-1166 JDG-2374	screen spec	IC-1		Open a file (or drop one onto the schedule); how its contents are used is chosen after reading	ファイルを開く。スケジュールキャンバスにファイルを落としても開ける。読んだ内容の扱いは開いたあとで選ぶ
+641	openIcon	checked	icons				Open…	開く		JDG-1166 JDG-2374	screen spec	IC-1		Open a file (or drop a file onto the schedule); you choose how GRS uses the contents of the file after GRS reads the file	ファイルを開く。スケジュールキャンバスにファイルを落としても開ける。読んだ内容の扱いは開いたあとで選ぶ
 642	saveAsIcon	checked	icons				Save As…	別名で保存		JDG-79 JDG-1166 JDG-2251 JDG-4283 JDG-4519	screen spec	IC-2		Choose a format and save	エクスポートフォーマットを選んで保存する
 643	copyImageIcon	checked	icons				Copy Image	画像をコピー		JDG-1166	screen spec	IC-3		Copy the current picture to the clipboard	いまの画像をクリップボードへコピーする
-644	baselineIcon	checked	icons				Baseline	前回予定		JDG-3434	screen spec	IC-4		Show or hide the baseline. With no baseline yet, choose its file.	前回予定の表示切替。前回予定が無いときは、そのファイルを選ぶ
+644	baselineIcon	checked	icons				Baseline	前回予定		JDG-3434	screen spec	IC-4		Show or hide the baseline. With no baseline yet, choose the baseline file.	前回予定の表示切替。前回予定が無いときは、そのファイルを選ぶ
 645	planBarIcon	checked	icons				Plan Bar	予定の表示切替		JDG-1166	screen spec	IC-8		Show or hide the plan	予定の表示切替
 646	actualBarIcon	checked	icons				Actual Bar	実績の表示切替		JDG-1166	screen spec	IC-9		Show or hide the actual	実績の表示切替
 647	zoomToFitIcon	checked	icons				Zoom to Fit	全体表示		JDG-3376 JDG-3901	screen spec	IC-10		Show the whole schedule	日程の全体を表示
@@ -657,11 +657,11 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 656	lightDarkIcon	checked	icons				Light / Dark	明暗テーマ		JDG-1166	screen spec	IC-16		Choose the light or the dark theme	ライトモードかダークモードの選択
 657	undoIcon	checked	icons				Undo	元に戻す		JDG-1166 JDG-4287 JDG-4522	screen spec	IC-5		Undo the last edit	直前の編集を元に戻す
 658	redoIcon	checked	icons				Redo	やり直す		JDG-1166	screen spec	IC-6		Redo the edit that was undone	元に戻した編集をやり直す
-659	searchIcon	checked	icons				Search	検索		JDG-1166	screen spec	IC-117		Open the search panel; if it is open, bring it to the front and return to its search box	検索ウィンドウを出す。出ていれば前に出して入力欄へ戻る
+659	searchIcon	checked	icons				Search	検索		JDG-1166	screen spec	IC-117		Open the search panel; if the search panel is open, bring the search panel to the front and return to the search box	検索ウィンドウを出す。出ていれば前に出して入力欄へ戻る
 660	delayDiagnosisIcon	checked	icons				Delay Diagnosis	遅延診断		JDG-3512 JDG-3698	screen spec	IC-107		Run the Delay Diagnosis; runs it again and opens the report if the report is closed, or closes only the report while it is open	遅延診断を行う。レポートを閉じていれば診断をやり直して開き、開いていればレポートだけを閉じる
-661	scheduleImageToJSONPromptIcon	checked	icons				Schedule Image-to-JSON Prompt	日程の画像をデータ化するプロンプト		JDG-504 JDG-511 JDG-1166	screen spec	IC-115		Copy to the clipboard a prompt that has an AI convert a schedule made in PowerPoint, Excel, etc. into JSON data GoodRelax Scheduler can process, and download its schema file	AIにPPTやExcelなどで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、そのスキーマのファイルをダウンロードする
+661	scheduleImageToJSONPromptIcon	checked	icons				Schedule Image-to-JSON Prompt	日程の画像をデータ化するプロンプト		JDG-504 JDG-511 JDG-1166	screen spec	IC-115		Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data	AIにPPTやExcelで作った日程（例）をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする
 662	agentAPIIcon	checked	icons				Agent API	Agent API		JDG-1166	screen spec	IC-20		Turn the Agent API on or off. See Help for details.	Agent API を有効にする。もう一度押すと無効にする。詳細はヘルプを参照。
-663	documentSettingsIcon	checked	icons				Document Settings	文書設定		JDG-3365 JDG-3901	screen spec	IC-17		Show or hide the document's drawing settings in the Properties Panel, where the theme color is chosen	文書の描画設定をプロパティパネルに表示する。もう一度押すとパネルを閉じる。テーマ色もここで選ぶ
+663	documentSettingsIcon	checked	icons				Document Settings	文書設定		JDG-3365 JDG-3901	screen spec	IC-17		Show or hide the document's drawing settings in the Properties Panel, where the theme color is chosen	文書の描画設定をプロパティパネルに表示する。もう一度押すとパネルを閉じる。テーマ色もプロパティパネルで選ぶ
 664	screenLanguageIcon	checked	icons				Screen Language	画面の言語		JDG-1166	screen spec	IC-21		Choose the screen language	画面の言語選択
 665	helpIcon	checked	icons				Help	ヘルプ		JDG-1166	screen spec	IC-22		Open the list of shortcut keys and icons	ショートカットキーとアイコンの一覧を開く
 666	rectangleIcon	checked	icons				Rectangle	矩形		JDG-3711	screen spec	IC-23		Rectangle: drag on empty space to create a rectangle task	矩形を構える。何にも当たらない場所をドラッグすると矩形のタスクを作る
@@ -684,58 +684,58 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 683	milestoneSmilingFaceIcon	checked	icons				Milestone (Smiling Face)	マイルストーン（笑顔）		JDG-3703 JDG-3901	screen spec	IC-88		Milestone (Smiling Face): drag on empty space to create one	嬉しい顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る
 684	milestoneBeerMugIcon	checked	icons				Milestone (Beer Mug)	マイルストーン（ビールジョッキ）		JDG-3703	screen spec	IC-89		Milestone (Beer Mug): drag on empty space to create one	ビールジョッキ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る
 685	linkTasksIcon	checked	icons				Link Tasks	依存線を引く		JDG-79 JDG-2251	screen spec	IC-61		Link Tasks: draw a dependency line from one task to another	依存線を構える。タスクからタスクへ引く
-686	calloutIcon	checked	icons				Comment Box	コメントボックス		JDG-2250 JDG-3371 JDG-3901	screen spec	IC-35		Comment Box: drag where it should stand to place one	コメントボックスを構える。置きたい位置をドラッグすると置く
+686	calloutIcon	checked	icons				Comment Box	コメントボックス		JDG-2250 JDG-3371 JDG-3901	screen spec	IC-35		Comment Box: drag where the comment box should stand to place a comment box	コメントボックスを構える。置きたい位置をドラッグすると置く
 687	highlightBoxIcon	checked	icons				Highlight Box	ハイライトボックス		JDG-4280	screen spec	IC-36		Highlight Box: drag over the range to enclose	ハイライトボックスを構える。囲みたい範囲をドラッグする
-688	alignToStartIcon	checked	icons				Align to Start	開始日で揃える		JDG-4280	screen spec	IC-37		Align the selected items to their start	選んだものを開始日で揃える
-689	alignToFinishIcon	checked	icons				Align to Finish	終了日で揃える		JDG-4280	screen spec	IC-38		Align the selected items to their finish	選んだものを終了日で揃える
+688	alignToStartIcon	checked	icons				Align to Start	開始日で揃える		JDG-4280	screen spec	IC-37		Align the starts of the selected items	選んだものを開始日で揃える
+689	alignToFinishIcon	checked	icons				Align to Finish	終了日で揃える		JDG-4280	screen spec	IC-38		Align the finishes of the selected items	選んだものを終了日で揃える
 690	progressLineIcon	checked	icons				Progress Line	イナズマ線		JDG-4280	screen spec	IC-39		Show or hide the Progress Line	イナズマ線を表示する。もう一度押すと非表示にする
 691	progressMarkerIcon	checked	icons				Progress Status Mark	進捗ステータスマーク		JDG-3742 JDG-3901	screen spec	IC-40		Show or hide the Progress Status Mark and the Resume Mark	進捗ステータスマークと再開マークを表示する。もう一度押すと非表示にする
-692	watermarkIcon	checked	icons				Hide the Watermark (Password Required)	透かしを非表示（パスワードが必要）		JDG-80 JDG-1865 JDG-3901	screen spec	IC-41		Show or hide the watermark; the unlock password is asked only to hide it	透かしの表示切替。非表示にするときだけ透かし解除パスワードを求める
+692	watermarkIcon	checked	icons				Hide the Watermark (Password Required)	透かしを非表示（パスワードが必要）		JDG-80 JDG-1865 JDG-3901	screen spec	IC-41		Show or hide the watermark; GRS asks for the unlock password only to hide the watermark	透かしの表示切替。非表示にするときだけ透かし解除パスワードを求める
 693	dateGridLinesIcon	checked	icons				Date Grid Lines	日付罫線		JDG-4280	screen spec	IC-42		Show or hide the Date Grid Lines	日付罫線を表示する。もう一度押すと非表示にする
 694	groupGridLinesIcon	checked	icons				Task Group Grid Lines	タスクグループ罫線		JDG-3745 JDG-3901	screen spec	IC-43		Show or hide the Group Grid Lines	グループ罫線を表示する。もう一度押すと非表示にする
 695	assigneeLabelIcon	checked	icons				Assignee Label	担当ラベル		JDG-4280	screen spec	IC-79		Show or hide the Assignee Label	担当ラベルを表示する。もう一度押すと非表示にする
 696	percentCompleteLabelIcon	checked	icons				Percent Complete Label	完了率ラベル		JDG-4280	screen spec	IC-80		Show or hide the Percent Complete Label	完了率ラベルを表示する。もう一度押すと非表示にする
 697	showDependencyLinesIcon	checked	icons				Show Dependency Lines	依存線の表示		JDG-79	screen spec	IC-81		Show or hide every Dependency Line	依存線を表示する。もう一度押すと非表示にする
 698	showParentTasksIcon	checked	icons				Show Parent Tasks	親タスク表示		JDG-1667	screen spec	IC-141		Show or hide the parent tasks as arrows from child to parent	親タスクと子タスクを、子タスクから親タスクへの矢印で表示する。もう一度押すと非表示にする
-699	setParentTaskIcon	checked	icons				Set Parent Task	親タスク設定		JDG-1667	screen spec	IC-142		Set Parent Task: select the children, then drag from a child to its parent	親タスクを結ぶ構え。子を選び、子タスクから親タスクへ引く
-700	canvasFontSizeIcon	checked	icons				Font Size	文字サイズ		JDG-1245	screen spec	IC-99		Step the font size up by one; after the largest step it goes back to the smallest	文字サイズを 1 段大きくする。いちばん大きい段の次はいちばん小さい段へ戻る
+699	setParentTaskIcon	checked	icons				Set Parent Task	親タスク設定		JDG-1667	screen spec	IC-142		Set Parent Task: select the children, then drag from a child to the parent	親タスクを結ぶ構え。子を選び、子タスクから親タスクへ引く
+700	canvasFontSizeIcon	checked	icons				Font Size	文字サイズ		JDG-1245	screen spec	IC-99		Step the font size up by one; after the largest step the font size goes back to the smallest	文字サイズを 1 段大きくする。いちばん大きい段の次はいちばん小さい段へ戻る
 701	stackDirectionIcon	checked	icons				Task Placement Direction	タスク配置方向		JDG-3913 JDG-3916	screen spec	IC-101		Swap the direction the bars are stacked in, up or down	タスク配置方向を、上向きと下向きで入れ替える
 702	plannedDatesIcon	checked	icons				Planned Dates	予定日		JDG-4280	screen spec	IC-103		Show or hide the planned dates to the right of task and milestone names	タスクとマイルストーンの名前の右に予定日を表示する。もう一度押すと非表示にする
-703	statusDateIcon	checked	icons				Status Date	基準日		JDG-4280	screen spec	IC-44		Place, move, or clear the status date; the Status Line is drawn there	基準日を置く・動かす・消す。基準日線はその位置に引く
+703	statusDateIcon	checked	icons				Status Date	基準日		JDG-4280	screen spec	IC-44		Place, move, or clear the status date; GRS draws the Status Line at the status date	基準日を置く・動かす・消す。基準日線は基準日の位置に引く
 704	crosshairIcon	checked	icons				Crosshair	十字		JDG-4280	screen spec	IC-47		Turn the crosshair Guide Cursor on or off	ガイドカーソルを十字にする。もう一度押すと消す
 705	singleVerticalIcon	checked	icons				Single Vertical Line	縦 1 本		JDG-3913 JDG-3916	screen spec	IC-48		Turn the single vertical Guide Cursor on or off	ガイドカーソルを縦 1 本にする。もう一度押すと消す
 706	dualCursorIcon	checked	icons				Dual Cursor	デュアルカーソル		JDG-3375	screen spec	IC-45		Place the two Dual Cursor lines	デュアルカーソルの 2 本を置く
 707	milestoneListIcon	checked	icons				Milestone	マイルストーン		JDG-79	screen spec	IC-50		Expand or collapse the list of milestone shapes	マイルストーン形状の一覧を展開する。もう一度押すと折りたたむ
-708	closeIcon	checked	icons				Close	閉じる		JDG-4280	screen spec	IC-52		Close the open window; Esc closes it too	開いている面を閉じる。Esc でも閉じる
-709	dragToMoveIcon	checked	icons				Drag to Move	掴んで動かす		JDG-4280	screen spec	IC-53		Grab here to move the Command Palette	ここを掴むとコマンドパレットを動かせる
+708	closeIcon	checked	icons				Close	閉じる		JDG-4280	screen spec	IC-52		Close the open window; Esc closes the window too	開いている面を閉じる。Esc でも閉じる
+709	dragToMoveIcon	checked	icons				Drag to Move	掴んで動かす		JDG-4280	screen spec	IC-53		Grab the handle to move the Command Palette	取っ手を掴むとコマンドパレットを動かせる
 710	minimizePaletteIcon	checked	icons				Minimize	最小化		JDG-4280	screen spec	IC-75		Minimize or restore the Command Palette	コマンドパレットを最小化する。もう一度押すと戻る
-711	currentToolIcon	checked	icons				Armed Shape	構えている図形		JDG-2250 JDG-4281 JDG-4518	screen spec	IC-54		The armed shape; Esc clears it	いま構えている図形。Esc で解除
+711	currentToolIcon	checked	icons				Armed Shape	構えている図形		JDG-2250 JDG-4281 JDG-4518	screen spec	IC-54		The armed shape; Esc clears the armed shape	いま構えている図形。Esc で解除
 712	wheelIcon	checked	icons				Wheel	ホイール		JDG-4280	screen spec	IC-102		Marks turning the mouse wheel	ホイールを回す操作を示す印
 713	helpLanguageIcon	checked	icons				Help Language	ヘルプの言語		JDG-4280	screen spec	IC-128		Choose the language of the help only; the current one shows on the entry	ヘルプの中の言語だけを選ぶ。いまの言語は入口に出る
-714	expandBelowIcon	checked	icons				Expand Below	配下を展開		JDG-3659 JDG-3901 JDG-3902	screen spec	IC-58		Expand every task group below this one	このタスクグループの配下をすべて展開する
-715	collapseIcon	checked	icons				Retract Into Parent	親に格納		JDG-3658 JDG-3659 JDG-3901 JDG-3902	screen spec	IC-59		Retract this task group itself into its parent	このタスクグループ自身を親に格納する
-716	collapseBelowIcon	checked	icons				Collapse Below	配下を折り畳み		JDG-3659 JDG-3901 JDG-3902	screen spec	IC-77		Collapse every task group below this one	このタスクグループの配下をすべて折りたたむ
-717	expandOneLevelIcon	checked	icons				Expand One Level	1 階層展開		JDG-3659 JDG-3901 JDG-3902 JDG-3906	screen spec	IC-90		Expand only this task group's own children, leaving deeper task groups collapsed	このタスクグループの直下の子だけを展開する。孫より下は折りたたんだままにする
-718	addBelowIcon	checked	icons				Add Below	配下に追加		JDG-1157	screen spec	IC-91		Add one task group below this one, and type its name there	このタスクグループの配下にタスクグループを 1 つ追加する。名前はその場で打つ
-719	pinIcon	checked	icons				Pin	ピン止め		JDG-4280	screen spec	IC-60		Pin or unpin the task group so it stays on screen	タスクグループをピン止めして画面に残す。もう一度押すと外す
-720	deleteTaskGroupIcon	checked	icons				Delete Task Group	タスクグループを削除		JDG-4280	screen spec	IC-82		Delete this task group, the task groups below it and the tasks they carry	このタスクグループと、その配下のタスクグループと、載っているタスクを削除する
-721	deleteAllTaskGroupsIcon	checked	icons				Delete All Task Groups	すべてのタスクグループを削除		JDG-4280	screen spec	IC-106		Delete all task groups and the tasks they carry	すべてのタスクグループと、載っているタスクを削除する
+714	expandBelowIcon	checked	icons				Expand Below	配下を展開		JDG-3659 JDG-3901 JDG-3902	screen spec	IC-58		Expand every task group below the task group	このタスクグループの配下をすべて展開する
+715	collapseIcon	checked	icons				Retract Into Parent	親に格納		JDG-3658 JDG-3659 JDG-3901 JDG-3902	screen spec	IC-59		Retract this task group, with everything under it, into its parent task group. To show it again, press [∨] on the parent task group.	このタスクグループ自身を親に格納する
+716	collapseBelowIcon	checked	icons				Collapse Below	配下を折り畳み		JDG-3659 JDG-3901 JDG-3902	screen spec	IC-77		Collapse every task group below the task group	このタスクグループの配下をすべて折りたたむ
+717	expandOneLevelIcon	checked	icons				Expand One Level	1 階層展開		JDG-3659 JDG-3901 JDG-3902 JDG-3906	screen spec	IC-90		Expand only the children of the task group, leaving deeper task groups collapsed	このタスクグループの直下の子だけを展開する。孫より下は折りたたんだままにする
+718	addBelowIcon	checked	icons				Add Below	配下に追加		JDG-1157	screen spec	IC-91		Add one task group below the task group, and type the name of the new task group in place	このタスクグループの配下にタスクグループを 1 つ追加する。名前は追加した所で打つ
+719	pinIcon	checked	icons				Pin	ピン止め		JDG-4280	screen spec	IC-60		Pin or unpin the task group so the task group stays on screen	タスクグループをピン止めして画面に残す。もう一度押すと外す
+720	deleteTaskGroupIcon	checked	icons				Delete Task Group	タスクグループを削除		JDG-4280	screen spec	IC-82		Delete the task group, the task groups below the task group, and the tasks on all of the task groups	このタスクグループと、このタスクグループの配下のタスクグループと、載っているタスクを削除する
+721	deleteAllTaskGroupsIcon	checked	icons				Delete All Task Groups	すべてのタスクグループを削除		JDG-4280	screen spec	IC-106		Delete all task groups and the tasks on the task groups	すべてのタスクグループと、載っているタスクを削除する
 722	tasksIcon	checked	icons				Tasks	タスク		JDG-4280	screen spec	IC-118		Show the table of tasks and milestones	タスクとマイルストーンの表を出す
 723	calloutsIcon	checked	icons				Comment Box	コメントボックス		JDG-2250 JDG-3371 JDG-3901	screen spec	IC-119		Show the table of callouts	コメントボックスの表を出す
-724	clearFiltersIcon	checked	icons				Clear Filters	フィルタをクリア		JDG-1778	screen spec	IC-153		Clear every column filter in this table and put the rows back in their original order	この表のすべての列のフィルターをクリアし、並びを元の順に戻す
-725	scheduleFilterIcon	checked	icons				Filter Schedule by Checks	チェックで日程抽出		JDG-3728 JDG-3901 JDG-3905	screen spec	IC-143		Turn the Schedule Filter on or off: draw only the tasks this table shows	日程抽出の切替。この表で「表示」の行のタスクだけをタスクグループレーンズに描く
+724	clearFiltersIcon	checked	icons				Clear Filters	フィルタをクリア		JDG-1778	screen spec	IC-153		Clear every column filter in the table and put the rows back in the original order	この表のすべての列のフィルターをクリアし、並びを元の順に戻す
+725	scheduleFilterIcon	checked	icons				Filter Schedule by Checks	チェックで日程抽出		JDG-3728 JDG-3901 JDG-3905	screen spec	IC-143		Turn the Schedule Filter on or off: draw only the tasks the table shows	日程抽出の切替。この表で「表示」の行のタスクだけをタスクグループレーンズに描く
 726	minimizeWindowIcon	checked	icons				Minimize	最小化		JDG-4280	screen spec	IC-129		Minimize or restore the window	ウィンドウを最小化する。もう一度押すと戻る
 727	maximizeIcon	checked	icons				Maximize	最大化		JDG-4280	screen spec	IC-130		Maximize the window	ウィンドウを最大化する
-728	restoreIcon	checked	icons				Restore	元のサイズに戻す		JDG-4280	screen spec	IC-131		Restore the window to its size	最大化したウィンドウを元のサイズに戻す
-729	filterIcon	checked	icons				Filter	フィルタ		JDG-1850	screen spec	IC-122		Open this column's filter and sort	この列のフィルターと並べ替えを開く
-730	sortAscendingIcon	checked	icons				Sort Ascending	昇順		JDG-1854	screen spec	IC-123		Sort by this column, ascending	この列で昇順に並べる
-731	sortDescendingIcon	checked	icons				Sort Descending	降順		JDG-1854	screen spec	IC-124		Sort by this column, descending	この列で降順に並べる
+728	restoreIcon	checked	icons				Restore	元のサイズに戻す		JDG-4280	screen spec	IC-131		Restore the window to the previous size	最大化したウィンドウを元のサイズに戻す
+729	filterIcon	checked	icons				Filter	フィルタ		JDG-1850	screen spec	IC-122		Open the filter and sort of the column	この列のフィルターと並べ替えを開く
+730	sortAscendingIcon	checked	icons				Sort Ascending	昇順		JDG-1854	screen spec	IC-123		Sort by the column, ascending	この列で昇順に並べる
+731	sortDescendingIcon	checked	icons				Sort Descending	降順		JDG-1854	screen spec	IC-124		Sort by the column, descending	この列で降順に並べる
 732	checkAllIcon	checked	icons				Check All	すべてチェック		JDG-1852	screen spec	IC-125		Check every value shown in the list	一覧に出ているすべての値にチェックを付ける
 733	uncheckAllIcon	checked	icons				Uncheck All	チェックをすべて外す		JDG-1852	screen spec	IC-126		Uncheck every value shown in the list	一覧に出ているすべての値のチェックを外す
 734	tableFontSizeIcon	checked	icons				Font Size	文字サイズ		JDG-1245	screen spec	IC-127		Change the font size of the title bar, table, and search box (cycles through 9, 10, and 12 px)	タイトルバーと表と入力欄の文字サイズを変える（9・10・12 px を順に巡る）
 735	diagnoseAgainIcon	checked	icons				Diagnose Again	再診断		JDG-2807 JDG-3512	screen spec	IC-168		Run the Delay Diagnosis again on the current document; the report stays open and the schedule marks are rebuilt	いまの文書で遅延診断をやり直す。レポートは開いたまま、タスクグループレーンズの印も作り直す
-736	saveAsMarkdownIcon	checked	icons				Save as Markdown…	.md		JDG-2374	screen spec	IC-140		Write this report as a Markdown file	本レポートをMarkdownで出力する
-737	copyReportIcon	checked	icons				Copy	Copy		JDG-1234	screen spec	IC-108		Copy this report to the clipboard as Markdown	遅延診断レポートを Markdown でクリップボードへコピーする
+736	saveAsMarkdownIcon	checked	icons				Save as Markdown…	.md		JDG-2374	screen spec	IC-140		Write the report as a Markdown file	本レポートをMarkdownで出力する
+737	copyReportIcon	checked	icons				Copy	Copy		JDG-1234	screen spec	IC-108		Copy the report to the clipboard as Markdown	遅延診断レポートを Markdown でクリップボードへコピーする
 738	diagnosisIcon	checked	icons				Diagnosis	診断結果		JDG-1948	screen spec	IC-154		Show the diagnosis table	診断の結果の表を出す
 739	fixProposalsIcon	checked	icons				Fix Proposals	修正案		JDG-1948 JDG-2141	screen spec	IC-155		Show the fix proposals (before and after)	修正案の表を出す（修正前と修正後）
 740	fixLogIcon	checked	icons				Fix Log	修正の記録		JDG-1948 JDG-2154	screen spec	IC-156		Show the log of fixes	修正の記録の表を出す
@@ -751,32 +751,32 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 750	deselectAllIcon	checked	icons				Deselect All	選択をすべて解除		JDG-1861	screen spec	IC-64		Deselect every resource in the Resource List	リストの選択をすべて解除する
 751	selectUnreferencedIcon	checked	icons				Select Unreferenced	未参照を選択		JDG-1861	screen spec	IC-65		Select the resources no Assignment refers to	どの割当からも参照されていない担当を選択する
 752	deleteResourcesIcon	checked	icons				Delete	削除		JDG-1157	screen spec	IC-66		Delete the selected resources; the question names the tasks whose Assignment would be released	選んだ担当を削除する。割当が解かれるタスクの名前を問いが示す
-753	selectedIcon	checked	icons				Selected	選択中		JDG-4280	screen spec	IC-67		This resource is selected; click to deselect it	この担当は選ばれている。押すと選択を解除
-754	notSelectedIcon	checked	icons				Not Selected	未選択		JDG-4280	screen spec	IC-68		This resource is not selected; click to select it	この担当は選ばれていない。押すと選択
-755	weekdayIcon	checked	icons				Weekday	曜日		JDG-1157	screen spec	IC-133		Switch this weekday between working and not working (the document changes only when applied)	この曜日を稼働にするか休みにするかを切り替える（適用するまで文書は変わらない）
+753	selectedIcon	checked	icons				Selected	選択中		JDG-4280	screen spec	IC-67		The resource is selected; click to deselect the resource	この担当は選ばれている。押すと選択を解除
+754	notSelectedIcon	checked	icons				Not Selected	未選択		JDG-4280	screen spec	IC-68		The resource is not selected; click to select the resource	この担当は選ばれていない。押すと選択
+755	weekdayIcon	checked	icons				Weekday	曜日		JDG-1157	screen spec	IC-133		Switch the weekday between working and not working (the document changes only when applied)	この曜日を稼働にするか休みにするかを切り替える（適用するまで文書は変わらない）
 756	weekStartsOnIcon	checked	icons				Week Starts On	週の始まり		JDG-1157	screen spec	IC-134		Choose the weekday the week ticks start on	週の目盛が書く曜日を選ぶ
 757	addTimeRangeIcon	checked	icons				+	＋		JDG-4280	screen spec	IC-163		Add a working-time range	時間帯を 1 本足す
-758	deleteTimeRangeIcon	checked	icons				Delete	削除		JDG-4280	screen spec	IC-164		Delete this range (the document changes only when applied)	この時間帯を消す（適用するまで文書は変わらない）
+758	deleteTimeRangeIcon	checked	icons				Delete	削除		JDG-4280	screen spec	IC-164		Delete the range (the document changes only when applied)	この時間帯を消す（適用するまで文書は変わらない）
 759	timeIcon	checked	icons				Time	時刻		JDG-4280	screen spec	IC-165		Type a time to the minute (e.g. 8:00; an end of 0:00 is 24:00)	時刻を 1 分の単位で打つ（例 8:00、終わりの 0:00 は 24:00）
 760	addExceptionDayIcon	checked	icons				Add	追加		JDG-1157	screen spec	IC-135		Add an exception day row	例外日の行を追加する
-761	deleteExceptionDayIcon	checked	icons				Delete	削除		JDG-1157	screen spec	IC-136		Delete this exception day row (the document changes only when applied)	この例外日の行を削除する（適用するまで文書は変わらない）
-762	dayOffIcon	checked	icons				Day Off	休み		JDG-1157	screen spec	IC-137		Switch this exception day between day off and working	この例外日を休みにするか稼働にするかを切り替える
-763	applyIcon	checked	icons				Apply	適用		JDG-1157	screen spec	IC-138		Apply the draft to the document; it can be undone	下書きを文書へ適用する。元に戻せる
+761	deleteExceptionDayIcon	checked	icons				Delete	削除		JDG-1157	screen spec	IC-136		Delete the exception day row (the document changes only when applied)	この例外日の行を削除する（適用するまで文書は変わらない）
+762	dayOffIcon	checked	icons				Day Off	休み		JDG-1157	screen spec	IC-137		Switch the exception day between day off and working	この例外日を休みにするか稼働にするかを切り替える
+763	applyIcon	checked	icons				Apply	適用		JDG-1157	screen spec	IC-138		Apply the draft to the document; Undo takes the change back	下書きを文書へ適用する。元に戻せる
 764	replaceIcon	checked	icons				Replace	置き換える		JDG-4280	screen spec	IC-71		Replace the current document with the file being opened	開くファイルで現在の文書を置き換える
 765	mergeIcon	checked	icons				Merge	合流させる		JDG-4280	screen spec	IC-72		Add the contents of the file being opened to the current document	開くファイルの内容を現在の文書に追加する
 766	overlayAsBaselineIcon	checked	icons				Overlay as Baseline	重ねる		JDG-1864 JDG-3434	screen spec	IC-73		Overlay the contents of the file being opened as the baseline	開くファイルの内容を前回予定として重ねる
 767	expandAllIcon	checked	icons				Expand Below	配下を展開		JDG-3688 JDG-3901 JDG-3902	screen spec	IC-74		Expand every task group that was collapsed	折りたたんだタスクグループをすべて展開する
 768	collapseAllIcon	checked	icons				Collapse Below	配下を折り畳み		JDG-3688 JDG-3901 JDG-3902	screen spec	IC-78		Collapse every task group	すべてのタスクグループを折りたたむ
 769	showTopLevelOnlyIcon	checked	icons				Expand One Level	1 階層展開		JDG-3688 JDG-3901 JDG-3906	screen spec	IC-92		Expand the top-level task groups, leaving what is under them collapsed	最上位のタスクグループを展開する。その配下は折りたたんだままにする
-770	addTopTaskGroupIcon	checked	icons				Add Top Task Group	最も浅い段に追加		JDG-1157	screen spec	IC-93		Add one task group at the shallowest level, and type its name there	最も浅い段にタスクグループを 1 つ追加する。名前はその場で打つ
+770	addTopTaskGroupIcon	checked	icons				Add Top Task Group	最も浅い段に追加		JDG-1157	screen spec	IC-93		Add one task group at the shallowest level, and type the name of the new task group in place	最も浅い段にタスクグループを 1 つ追加する。名前は追加した所で打つ
 771	interactionLogIcon	checked	icons				Interaction Log	操作ログ		JDG-4284	screen spec	IC-76		Start or stop recording pointer input and drawing; stopping puts the record on the clipboard	マウス操作と画面描画の記録を始める。もう一度押すと止まり、記録をクリップボードへ入れる
 772	useOpenedFileIcon	checked	icons				Use Opened File	開いたファイルを使う		JDG-4284	screen spec	IC-95		Take the duplicated tasks from the file that was opened	重複しているタスクを、開いたファイルの値でインポートする
-773	keepBothIcon	checked	icons				Keep Both	両方とも残す		JDG-4280	screen spec	IC-96		Keep the duplicated tasks as separate things, both of them; the added ones can no longer be written back to their master	重複しているタスクを、別のものとして両方とも残す。追加した側はインポート元へ戻せなくなる
+773	keepBothIcon	checked	icons				Keep Both	両方とも残す		JDG-4280	screen spec	IC-96		Keep both copies of each duplicated task as separate tasks; the added copies can no longer be written back to the master	重複しているタスクを、別のものとして両方とも残す。追加した側はインポート元へ戻せなくなる
 774	cancelImportIcon	checked	icons				Cancel Import	インポートをやめる		JDG-1863 JDG-2251 JDG-4283 JDG-4519	screen spec	IC-97		Stop the import and put the document back exactly as it was	インポートをやめ、インポート前と同じ状態へ戻す
 775	openAnywayIcon	screen	icons				Open Anyway	続けて開く			screen spec	IC-170		Leave out the broken parts and open the rest	壊れた所を捨てて、残りを開く
 776	openHyperlinkIcon	screen	icons				Open Hyperlink	ハイパーリンクを開く			screen spec	IC-171		Open the hyperlink in a new tab	ハイパーリンクを新しいタブで開く
 777	externalLinkIcon	checked	icons	openHyperlinkIcon			External Link Icon	外部リンクの印		JDG-4562	spec	IC-171		The External Link Icon: the shape of the Open Hyperlink icon, an arrow leaving a square toward its upper right. It means that pressing opens a page outside GRS.	外部リンクの印: ハイパーリンクを開くアイコンの形。四角から右上へ出る矢印で、押すと GRS の外のページが開くことを表す。
-778	grsResetIcon	checked	icons				GRS Reset	GRS リセット		JDG-851	screen spec	IC-139		Clear what GRS keeps in this browser and reload the page; asks first	GRS がこのブラウザーに覚えた値を消して、ページを読み直す。先に確かめる
+778	grsResetIcon	checked	icons				GRS Reset	GRS リセット		JDG-851	screen spec	IC-139		Clear what GRS keeps in the browser and reload the page; asks first	GRS がこのブラウザーに覚えた値を消して、ページを読み直す。先に確かめる
 779	timeShiftIcon	checked	icons				Time Shift	タイムシフト		JDG-4280	screen spec	IC-162		Shift every schedule date-time by the amount entered; asks first	入れた量だけ、日程の日時を一斉にずらす。実行の前に確かめる
 780	taskTaskNameField	checked	propertiesPanelFields		taskNameField	Task	Task Name	タスク名		JDG-1651	screen spec	PR-1		The Properties Panel field that shows and edits the name of the selected task; for a milestone it reads Milestone Name.	選んだタスクの名前を表示し編集する、プロパティパネルの欄。マイルストーンではマイルストーン名と出る。
 781	taskUidField	checked	propertiesPanelFields		uidField	Task	UID	UID	Unique Identifier	JDG-1651 JDG-3524	screen spec	PR-34		The Properties Panel field that shows the uid of the selected task; it cannot be edited.	選んだタスクの uid を表示する、プロパティパネルの欄。編集はできない。
