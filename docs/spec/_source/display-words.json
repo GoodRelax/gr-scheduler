@@ -260,7 +260,7 @@
     "en": "Schedule Image-to-JSON Prompt"
    },
    "hint": {
-    "ja": "AIにPPTやExcelで作った日程（例）をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする",
+    "ja": "AIに、例えばPPTやExcelで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする",
     "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data"
    }
   },
@@ -3132,7 +3132,7 @@
    },
    "nextStep": {
     "ja": "元のファイルで、開始日か終了日の無いタスクに開始日と終了日を入れてから開いてください",
-    "en": "In the original file, give every task a start date and a finish date, then open the file."
+    "en": "In the original file, give each task that lacks a date a start date and a finish date, then open the file."
    }
   },
   {
@@ -3238,7 +3238,7 @@
    "specTableRowId": "RS-26",
    "text": {
     "ja": "起動時に渡されたファイルを読めなかったので、開いていません",
-    "en": "The file handed at startup could not be read, so it was not opened."
+    "en": "The file handed at startup could not be read, so GRS did not open the file."
    },
    "nextStep": {
     "ja": "起動時に渡されたファイルを選び直して開いてください",
@@ -3513,7 +3513,7 @@
    "specTableRowId": "RS-55",
    "text": {
     "ja": "タスクグループは、自分自身や、自分の下にあるタスクグループの中へは動かせません",
-    "en": "A task group cannot be moved under itself or under one of its own descendants."
+    "en": "A task group cannot be moved under the same task group or under a task group below the moved task group."
    },
    "nextStep": {
     "ja": "先に外へ出してから、親にしたいタスクグループの下へ動かしてください",
@@ -3579,7 +3579,7 @@
    "specTableRowId": "RS-83",
    "text": {
     "ja": "このタスクはどのタスクグループにも載っていないので、動かせません",
-    "en": "The task being moved sits on no task group, so it was not moved."
+    "en": "The task being moved sits on no task group, so GRS did not move the task."
    },
    "nextStep": {
     "ja": "画面を見直して、もう一度行ってください",
@@ -3969,7 +3969,7 @@
    "specTableRowId": "QN-8",
    "text": {
     "ja": "この操作を続けますか？ 元に戻せない変更が起きます",
-    "en": "Continue? Undo can't take the step back."
+    "en": "Continue? Undo cannot take back the change."
    }
   }
  ],
@@ -4143,7 +4143,7 @@
    "specTableRowId": "IV-19",
    "text": {
     "ja": "始まりと終わり（または上と下）が逆のハイライトボックスがあるので、このファイルは開けません",
-    "en": "A highlight box has its start and end (or top and bottom) reversed, so GRS cannot open the file."
+    "en": "A highlight box has the start and end (or top and bottom) reversed, so GRS cannot open the file."
    },
    "nextStep": {
     "ja": "元のファイルでハイライトボックスの向きを直してから開いてください",

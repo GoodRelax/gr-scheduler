@@ -17834,7 +17834,7 @@
    },
    "definition": {
     "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data",
-    "ja": "AIにPPTやExcelで作った日程（例）をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする"
+    "ja": "AIに、例えばPPTやExcelで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -24074,7 +24074,7 @@
     "ja": "irreversibleOperationQuestion"
    },
    "definition": {
-    "en": "The question that asks: \"Continue? This can't be undone.\"",
+    "en": "The question that asks: \"Continue? Undo cannot take back the change.\"",
     "ja": "次を問う問い: 「この操作を続けますか？ 元に戻せない変更が起きます」"
    },
    "xGroup": "questions",

@@ -84,7 +84,7 @@
     "No GRS page is connected to the relay.",
     "If the page was connected a moment ago, the page reconnects automatically and retries for about 15 s while the relay keeps running: call readStamp again after 15 s, and ask the person only if readStamp still answers pageNotConnected.",
     "Ask the person to open {pageUrl} in a browser: the whole address, the part after # included.",
-    "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and press the Agent API button in the page header."
+    "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
    ]
   },
   "relayTimedOut": {
