@@ -32,9 +32,12 @@ interface ManuscriptMember {
 }
 
 const MEMBERS: readonly ManuscriptMember[] = MANUSCRIPT.members.rows
-const RELAY_ANSWERED = 'readSchema'
+const READ_SCHEMA = 'readSchema'
+const READ_PAGE_URL = 'readPageUrl'
+// Why: AG-12 (4) names exactly two members the relay answers itself (CR-846); the page never sees them.
+const RELAY_ANSWERED: ReadonlySet<string> = new Set([READ_SCHEMA, READ_PAGE_URL])
 const WATCH = 'watchChanges'
-const PAGE_MEMBERS = MEMBERS.filter((member) => member.name !== RELAY_ANSWERED)
+const PAGE_MEMBERS = MEMBERS.filter((member) => !RELAY_ANSWERED.has(member.name))
 const PAGE_METHODS = PAGE_MEMBERS.filter((member) => member.kind === 'method' && member.name !== WATCH)
 
 const noNotice = (): void => undefined
@@ -62,9 +65,12 @@ describe('DFC-2641 -- the specification these cases are driven by', () => {
   })
 
   // Why: T-107 gained AM-36 readPageUrl (CR-846), so the manuscript holds 29 members; each is walked row by row below.
-  it('the manuscript holds the 29 members of T-107, and AM-30 is readSchema', () => {
+  it('the manuscript holds the 29 members of T-107, AM-30 is readSchema and AM-36 is readPageUrl', () => {
     expect(MEMBERS).toHaveLength(29)
-    expect(MEMBERS.find((member) => member.id === 'AM-30')?.name).toBe(RELAY_ANSWERED)
+    expect(MEMBERS.find((member) => member.id === 'AM-30')?.name).toBe(READ_SCHEMA)
+    expect(MEMBERS.find((member) => member.id === 'AM-36')?.name).toBe(READ_PAGE_URL)
+    const relayRows = MANUSCRIPT.members.rows.filter((row: { answeredBy?: string }) => row.answeredBy === 'relay')
+    expect(relayRows.map((row: { name: string }) => row.name).sort()).toEqual([...RELAY_ANSWERED].sort())
   })
 })
 

@@ -107,8 +107,9 @@ const SCHEMA_RESOURCES: readonly SchemaResource[] = [
     text: 'commandsSchema',
   },
 ]
-// Why: the one member the relay answers from what it carries, so it works before a page is connected (AG-12 (4)).
+// Why: the two members the relay answers from what it carries, so they work before a page is connected (AG-12 (4)).
 const READ_SCHEMA = 'readSchema'
+const READ_PAGE_URL = 'readPageUrl'
 const SCHEMA_TEXT_OF: Readonly<Record<string, SchemaResource['text']>> = {
   document: 'documentSchema',
   commands: 'commandsSchema',
@@ -802,6 +803,7 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   const toolArguments = isPlainRecord(params) ? params['arguments'] : undefined
   if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
   if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
+  if (name === READ_PAGE_URL) return { result: pageConnectionResultOf(state) }
   const isSaving = Object.prototype.hasOwnProperty.call(SAVED_EXTENSION_OF, name)
   // Why: the save keys are the relay's own (AG-12 (9)); the page is never handed them.
   const call = relayedCallOf(isPlainRecord(toolArguments) && !isSaving ? { name, arguments: toolArguments } : { name })
@@ -825,6 +827,14 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   } finally {
     state.mcpCancels.delete(cancelKey)
   }
+}
+
+// Spec: AM-36, AV-23, AG-12
+// Why: the relay answers from its own state and never asks the page, so it answers before a page connects and while
+// a dropped page reconnects -- never with pageNotConnected. pageUrl is the address pageNotConnected carries.
+/** @purity non-pure */
+function pageConnectionResultOf(state: RelayState): McpToolResult {
+  return mcpToolResultOf(READ_PAGE_URL, { result: { pageUrl: state.pageUrl, isPageConnected: state.page !== null } })
 }
 
 // Spec: ED-2, AG-12
@@ -1079,7 +1089,8 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
   server.on('upgrade', (request, socket, head) => acceptUpgrade(state, request, socket as Socket, head))
   server.on('error', (error) => logAt(state, 'error', String(error)))
   const stopReading = readMcpInput(state)
-  // Why: an MCP host keeps a server's stderr in its log files, so the key is cut here; pageNotConnected hands the whole address (RVF-64).
-  logAt(state, 'info', `open http://${host}/#... (the whole address comes with the pageNotConnected answer)`)
+  // Why: an MCP host keeps a server's stderr in its log files, so the key is cut here; readPageUrl and
+  // pageNotConnected hand the whole address (RVF-64, AM-36).
+  logAt(state, 'info', `open http://${host}/#... (readPageUrl answers the whole address)`)
   return { port, pageUrl: state.pageUrl, close: () => closeRelay(state, server, stopReading) }
 }
