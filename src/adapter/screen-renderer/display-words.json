@@ -7769,8 +7769,8 @@
   {
    "part": "keepThisLink",
    "text": {
-    "ja": "この依存線を残す",
-    "en": "Keep This Dependency Line"
+    "ja": "依存線を残す",
+    "en": "Keep the Dependency Line"
    }
   },
   {
@@ -7832,14 +7832,14 @@
   {
    "part": "deleteLink",
    "text": {
-    "ja": "その依存線を消す",
+    "ja": "依存線を消す",
     "en": "Delete the Dependency Line"
    }
   },
   {
    "part": "moveStatusDateToActual",
    "text": {
-    "ja": "基準日をその実績の日へ進める",
+    "ja": "基準日を実績の日へ進める",
     "en": "Move the Status Date to the Actual Date"
    }
   },
