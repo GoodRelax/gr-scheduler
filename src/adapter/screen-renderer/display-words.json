@@ -3079,7 +3079,7 @@
     "fadeHandleHalfPx"
    ],
    "label": {
-    "ja": "フェード掴み点の半辺",
+    "ja": "スロープハンドルの半辺",
     "en": "fadeHandleHalfPx"
    }
   },
@@ -3089,7 +3089,7 @@
     "fadeHandleStrokePx"
    ],
    "label": {
-    "ja": "フェード掴み点の枠線",
+    "ja": "スロープハンドルの枠線",
     "en": "fadeHandleStrokePx"
    }
   },

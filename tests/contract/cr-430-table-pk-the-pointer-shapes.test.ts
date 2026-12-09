@@ -32,7 +32,7 @@ const T_269_WHITE_IS_PLAN = '`GRS` は、白 ＝ 予定、黒 ＝ 実績とダ�
 const T_269_NO_DISPLAY_SCALE =
   '`GRS` は、ポインターの画像に表示の倍率を掛けないこと。'
 const T_269_FALLBACKS =
-  'もし画像のポインターを描けない環境である場合、`GRS` は、動く向きを示す環境の形に替えること —— 端の箱の矢印・フェードの三角・マイルストーンの実績とダミーの ●・再開の折れ矢印は `ew-resize`、マイルストーンの予定の ○ は `move`（横にも縦にも動く）、依存線の線の矢印は `pointer`（押して選ぶだけ）、親タスクと子タスクをつなぐ形は `pointer`（押して選び、引いて結ぶ）とする。'
+  'もし画像のポインターを描けない環境である場合、`GRS` は、動く向きを示す環境の形に替えること —— 端の箱の矢印・スロープの三角・マイルストーンの実績とダミーの ●・再開の折れ矢印は `ew-resize`、マイルストーンの予定の ○ は `move`（横にも縦にも動く）、依存線の線の矢印は `pointer`（押して選ぶだけ）、親タスクと子タスクをつなぐ形は `pointer`（押して選び、引いて結ぶ）とする。'
 const T_269_ARMED_WINS = '依存線の道具を構えている間、`GRS` は表 T-269 の形を当てないこと。'
 const T_269_TWO_HEADINGS =
   '幅の広い箱型の矢印（← ／ →）'
@@ -118,8 +118,9 @@ const FALLBACK_BY_VARIANT = ((): Readonly<Record<string, string>> => {
     const keyword = found[2] ?? ''
     for (const variant of IMAGE_VARIANTS) {
       // Why: any part of the name, not the first: a row keyed on its leading word alone would miss.
+      // A bracketed qualifier after the name (as in PK-3) is a part of its own, so the name before it still matches.
       const parts = cellOf(variant.row, NAME)
-        .split(/[\s／]+/)
+        .split(/[\s／（）]+/)
         .filter((one) => one !== '')
       const signs = signsOf(variant)
       const named = signs.length > 0 ? signs.some((one) => words.includes(one)) : parts.some((one) => words.includes(one))
