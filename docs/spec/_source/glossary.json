@@ -19281,7 +19281,7 @@
     "ja": "親に格納"
    },
    "definition": {
-    "en": "Retract this task group, with everything under it, into its parent task group. To show it again, press [∨] on the parent task group.",
+    "en": "Retract the task group, with everything under the task group, into the parent task group. To show the task group again, press [∨] on the parent task group.",
     "ja": "このタスクグループ自身を親に格納する"
    },
    "xGroup": "icons",

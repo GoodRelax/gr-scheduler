@@ -187,11 +187,12 @@ describe('JDG-3678 / JDG-3688: the show-mode buttons carry the ruled words', () 
   const rulingRow = (id: string): string => RULINGS.split('\n').find((line) => line.startsWith(`| ${id} `)) ?? ''
 
   // Why: JDG-4219 (2026-12-03) overturned JDG-3678's second sentence: the hint now names the parent's expand button.
-  it('JDG-4219: the IC-59 English hint ends with the sentence the ruling quotes, naming the parent task group', () => {
+  // Why: JDG-4591 (2026-12-09, CR-878) took the pronouns out of the English and quotes the whole new hint, so the latch reads that row.
+  it('JDG-4591: the IC-59 English hint ends with the sentence the ruling quotes, naming the parent task group', () => {
     const hint = String(iconOf(SPEC_WORDS, 'IC-59')['hint']['en'])
-    const second = hint.slice(hint.indexOf('To show it again'))
-    expect(second).toMatch(/^To show it again, press \[.+\] on the parent task group\.$/)
-    expect(rulingRow('JDG-4219')).toContain(second)
+    const second = hint.slice(hint.indexOf('To show the task group again'))
+    expect(second).toMatch(/^To show the task group again, press \[.+\] on the parent task group\.$/)
+    expect(rulingRow('JDG-4591')).toContain(hint)
   })
 
   // Spec: IC-74, IC-58, IC-78, IC-77, IC-92, IC-90

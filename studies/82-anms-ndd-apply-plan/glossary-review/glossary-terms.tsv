@@ -713,7 +713,7 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 712	wheelIcon	checked	icons				Wheel	ホイール		JDG-4280	screen spec	IC-102		Marks turning the mouse wheel	ホイールを回す操作を示す印
 713	helpLanguageIcon	checked	icons				Help Language	ヘルプの言語		JDG-4280	screen spec	IC-128		Choose the language of the help only; the current one shows on the entry	ヘルプの中の言語だけを選ぶ。いまの言語は入口に出る
 714	expandBelowIcon	checked	icons				Expand Below	配下を展開		JDG-3659 JDG-3901 JDG-3902	screen spec	IC-58		Expand every task group below the task group	このタスクグループの配下をすべて展開する
-715	collapseIcon	checked	icons				Retract Into Parent	親に格納		JDG-3658 JDG-3659 JDG-3901 JDG-3902	screen spec	IC-59		Retract this task group, with everything under it, into its parent task group. To show it again, press [∨] on the parent task group.	このタスクグループ自身を親に格納する
+715	collapseIcon	checked	icons				Retract Into Parent	親に格納		JDG-3658 JDG-3659 JDG-3901 JDG-3902	screen spec	IC-59		Retract the task group, with everything under the task group, into the parent task group. To show the task group again, press [∨] on the parent task group.	このタスクグループ自身を親に格納する
 716	collapseBelowIcon	checked	icons				Collapse Below	配下を折り畳み		JDG-3659 JDG-3901 JDG-3902	screen spec	IC-77		Collapse every task group below the task group	このタスクグループの配下をすべて折りたたむ
 717	expandOneLevelIcon	checked	icons				Expand One Level	1 階層展開		JDG-3659 JDG-3901 JDG-3902 JDG-3906	screen spec	IC-90		Expand only the children of the task group, leaving deeper task groups collapsed	このタスクグループの直下の子だけを展開する。孫より下は折りたたんだままにする
 718	addBelowIcon	checked	icons				Add Below	配下に追加		JDG-1157	screen spec	IC-91		Add one task group below the task group, and type the name of the new task group in place	このタスクグループの配下にタスクグループを 1 つ追加する。名前は追加した所で打つ
