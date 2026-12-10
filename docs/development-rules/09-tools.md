@@ -431,6 +431,7 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 | `tools/schema-only-writer/`（`measure.mjs`・`validate.py`） | スキーマだけを渡した新しいサブエージェントが書いた GRS JSON を検証し、出荷物で開いて測る（手順は同じ場所の README） | サブエージェントの癖の個体差 | 人が手で |
 | `tools/handover_guard/`（`common.py`・`registry.py`・`hooks.py`・`handoff_check.py`・`self_test.py`） | 調整役の交代の守り。状態は git の共通ディレクトリのセッション台帳（手元だけ）。`hooks.py` が警告線を越えたら知らせ、`handoff_check.py` が引継書の中身を見る（検査 88）。入口は `guard.py`（第 14 節） | フックが効いていること自体（`.claude/settings.json` が有効かは別に確かめる） | フックと検査 88 |
 | `.claude/hooks/block-sweeping-git.py` | PreToolUse の守り。ほかのセッションの変更を巻き込む git の命令（全部を足す・全部を退避する）を断る | 断る形の列挙にない言い回し | フック |
+| `.claude/hooks/block-windows-device-names.py` | PreToolUse の守り。Windows の予約名（`CON`・`PRN`・`AUX`・`NUL`・`COM0`〜`9`・`LPT0`〜`9`、拡張子付きも）のファイルを書く呼び出しと、予約名へのリダイレクト（`2>nul` など）を断る。`--self-test` で 32 通りを確かめる | 命令が走らせるプログラム（スクリプト・`cp`・`touch`）が書く名前。リダイレクトでない引数 | フック |
 | `.claude/skills/spec-graph-check/check-code-point-words.py` | 検査 77。試験が符号位置で綴った画面の語が、仕様が持つ語であることを見る | 符号位置で綴らず別の書き方をした語 | 検査 77 |
 | `.claude/skills/spec-graph-check/check-conflict-markers.py` | 検査 74。追跡しているテキストに git の合流の印（`<<<<<<<`・`|||||||`・`>>>>>>>`）が残っていないこと | 印に似せた散文（行頭の形だけを見る） | 検査 74 |
 | `.claude/skills/spec-graph-check/check-grs-json-ledger.py` | 検査 76。`SCHEMA_VERSION` の形・変更の台帳・住所が FR-073 と合うこと | 形の中身の正しさ | 検査 76 |
