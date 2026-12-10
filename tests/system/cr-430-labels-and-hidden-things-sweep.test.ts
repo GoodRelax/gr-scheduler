@@ -37,7 +37,7 @@ const T_266_WHERE = '掴む所'
 
 // Spec: T-266
 const FAMILY_WORDS: readonly (readonly [string, string])[] = [
-  ['fade', 'フェード'],
+  ['fade', 'スロープ'],
   ['marker', '進捗ステータスマーク'],
   ['resume', '再開マーク'],
   ['dependency', '依存線'],

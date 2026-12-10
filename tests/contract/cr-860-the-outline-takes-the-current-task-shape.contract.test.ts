@@ -42,7 +42,7 @@ const BL_2_POINT_OR_SPAN =
 const BL_2_MISMATCH =
   'もし `milestone` と一致する `Task` の形とで、マイルストーンかどうかが食い違い、`milestone` が真である場合、`GRS` は、輪郭の形を `AT-101` の既定の図形とすること。もし `milestone` と一致する `Task` の形とで、マイルストーンかどうかが食い違い、`milestone` が偽である場合、`GRS` は、輪郭の形を矩形（`SH-1`）とすること。'
 const BL_2_NO_FADE =
-  '`GRS` は、輪郭にフェード（`FR-075`）を継がないこと。`GRS` は、矢羽根の切り欠きと矢じりの横幅（`05-07-design.md` の 表 T-221 の `LF-6` / `LF-7`）を輪郭自身の横幅と縦幅から求めること。'
+  '`GRS` は、輪郭にスロープ（`FR-075`）を継がないこと。`GRS` は、矢羽根の切り欠きと矢じりの横幅（`05-07-design.md` の 表 T-221 の `LF-6` / `LF-7`）を輪郭自身の横幅と縦幅から求めること。'
 const BL_3_NO_FILL = '`GRS` は、輪郭を塗らず、輪郭の線だけを描くこと。'
 // Spec: T-221, LF-6, LF-7, LF-10
 const LF_6_PLAN = '予定側は、横幅に `chevronNotchOfWidth` を掛けた値と、縦幅に `chevronNotchOfHeight` を掛けた値の小さいほう。'

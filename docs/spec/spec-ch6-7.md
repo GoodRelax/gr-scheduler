@@ -112,8 +112,8 @@
 | IV-17 | `FR-054` が解いた文書の暦が、稼働する曜日を 1 つ以上持つこと。<br>⚠️ **解かれなかった暦は対象外** —— 数え上げに使わない暦は、稼働する曜日を 1 つも持たなくてよい | `FR-054` の解き方と、その暦の `WeekDay` の並び | 構造 | FR-023 |
 | IV-9 | `Task` の `grs.style` が `fill` と `stroke` の両方を欠かないこと、および `HighlightBox` が `style.stroke` を欠いたまま `style.fill.opacityPercent` を 0 にしないこと | `TaskStyle` の `fill`・`stroke` と、`HighlightBoxStyle` の `fill.opacityPercent`・`stroke` | 組合せ | FR-023 |
 | IV-10 | `start` と `finish` がともに非 `null` の `Task` で、`finish` が `start` より前でないこと | その 2 列 | 組合せ | FR-023 |
-| IV-11 | `fadeInDays` または `fadeOutDays` を持つ `Task` が、`finish` を持つこと | その 3 列 | 組合せ | FR-023 |
-| IV-12 | `fadeInDays` と `fadeOutDays` の和が、その `Task` の期間を超えないこと。<br>⭐ **日数は暦日で数えること（MUST）** —— ⛔ 稼働日で数えると `FD-6`（暦日）と食い違う。<br>`FD-6` が正である。<br>⛔ ここでいう「期間」は、表 T-012a の `FD-6` と同じく暦日で数えること（MUST） | その 2 列と `start` ／ `finish` | 組合せ | FR-023 |
+| IV-11 | `startSlopeCalendarDays` または `finishSlopeCalendarDays` を持つ `Task` が、`finish` を持つこと | その 3 列 | 組合せ | FR-023 |
+| IV-12 | `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと。<br>⭐ **日数は暦日で数えること（MUST）** —— ⛔ 稼働日で数えると `FD-6`（暦日）と食い違う。<br>`FD-6` が正である。<br>⛔ ここでいう「期間」は、表 T-012a の `FD-6` と同じく暦日で数えること（MUST） | その 2 列と `start` ／ `finish` | 組合せ | FR-023 |
 | IV-14 | 日付と日時の列が、日時として読め（時刻は 1 分の単位）、受け入れる日付の範囲に収まること。<br>⭐ 秒が `00` でない時刻は分へ切り捨てて読むので、本行に反しない —— 時刻を書いていない日付の字も読める（どちらの読みも `FR-054`）。<br>⭐ 時刻を書いた字は、時を 2 桁で書いたものだけが読める —— `2026-01-05T8:00:00` は読めない（`FR-054`）。<br>⚠️ **空文字は「読めない」側である** —— 空を許す列の空は `null` である | 表 T-058 の型の欄が日付または日時とする列と、表 T-214 | 範囲 | FR-023 |
 | IV-15 | `TaskOrigin.lastSeenImportSequence` が `Project.importSequence` を超えないこと | その 2 列 | 範囲 | FR-023 |
 | IV-16 | 下限または上限の欄が別の設定値を名指している設定値が、その欄の式を満たすこと。<br>⚠️ **欄が画面の寸法を指すものは対象外** —— 静止した文書だけでは判定できない | `_assets/tbl-settings.md` の下限・上限の欄 | 範囲 | FR-023 |

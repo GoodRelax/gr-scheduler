@@ -74,7 +74,7 @@
 | P-17 | `actualPlacement` | 実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`shapeKind` から導出する |
 | P-18 | `strokeColor` / `fillColor` / `strokeWidthPx` | 線色 / 塗り色 / 線の太さ |
 | P-19 | `'transparent'` | 透明。<br>`strokeColor` / `fillColor` / `TaskGroup.color` が取りうる値であり、`tbl-settings.md` の 表 T-294 の保存する綴りの 1 つである（`S-324`）。<br>`null`（選んでいない）とは別物である |
-| P-21 | `fadeInDays` / `fadeOutDays` | フェードイン日数 / フェードアウト日数 |
+| P-21 | `startSlopeCalendarDays` / `finishSlopeCalendarDays` | 開始のスロープ（暦日） / 終了のスロープ（暦日） |
 | P-22 | `parentTaskUid` | 親タスク（深さは導出する） |
 | P-23 | `linkType` | 依存の種別（4 値は表 T-018 が持つ） |
 
@@ -295,8 +295,8 @@
 | K-91 | 予実の補助線 | `planActualGuideWeight` | 補助線の太さ |
 | K-92 | 予実の補助線 | `planActualGuidePattern` | 補助線の破線の刻み |
 | K-93 | 予実の補助線 | `planActualGuideColor` | 補助線の色 |
-| K-94 | フェード | `fadeHandleHalfPx` | フェード掴み点の半辺 |
-| K-95 | フェード | `fadeHandleStrokePx` | フェード掴み点の枠線 |
+| K-94 | スロープ | `fadeHandleHalfPx` | スロープハンドルの半辺 |
+| K-95 | スロープ | `fadeHandleStrokePx` | スロープハンドルの枠線 |
 | K-97 | 保存と上限 | `importMaxBytes` | インポートするファイルの上限 |
 | K-98 | 保存と上限 | `importMaxItems` | インポートする `Task` の件数の上限 |
 | K-99 | 保存と上限 | `importMaxDepth` | 親タスクの入れ子の深さの上限 |

@@ -845,7 +845,7 @@
    },
    "hint": {
     "ja": "このタスクグループ自体を配下ごと親のタスクグループへしまう。再表示するには親のタスクグループの [∨] を押下する。",
-    "en": "Retract this task group, with everything under it, into its parent task group. To show it again, press [∨] on the parent task group."
+    "en": "Retract the task group, with everything under the task group, into the parent task group. To show the task group again, press [∨] on the parent task group."
    }
   },
   {
@@ -3079,7 +3079,7 @@
     "fadeHandleHalfPx"
    ],
    "label": {
-    "ja": "フェード掴み点の半辺",
+    "ja": "スロープハンドルの半辺",
     "en": "fadeHandleHalfPx"
    }
   },
@@ -3089,7 +3089,7 @@
     "fadeHandleStrokePx"
    ],
    "label": {
-    "ja": "フェード掴み点の枠線",
+    "ja": "スロープハンドルの枠線",
     "en": "fadeHandleStrokePx"
    }
   },
