@@ -3,8 +3,8 @@
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "buildVersionUtc": "2026-12-07T15:45:26Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-11T23:02:43Z",
-    "documentUpdatedAt": "2026-12-11T23:02:43Z",
+    "scheduleDataUpdatedAt": "2026-12-11T23:19:00Z",
+    "documentUpdatedAt": "2026-12-11T23:19:00Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -75,7 +75,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 795,
+    "highestIssuedUid": 797,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -12887,6 +12887,76 @@
           },
           {
             "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 796,
+        "name": "🌑 github.io や file:/// で開いた GRS を後から GRS Relay につなぐ CR の仕様(Designer、見込み)",
+        "start": "2026-12-12T08:00:00",
+        "finish": "2026-12-12T11:00:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-12T08:20: BOSS-Coordinator 08:18: expected before 797 (the CR is not raised yet). 3 h placeholder (PMO).",
+        "parentTaskUid": 649,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "58ad5f2e-37d3-5bfc-905d-ec92ea43038b"
+        }
+      },
+      {
+        "uid": 797,
+        "name": "🌑 β の後: 会社が Claude で GRS をトライアル・改造するための手順書(冒頭にユースケース、サーバー側の開発手順も含む)",
+        "start": "2026-12-12T11:00:00",
+        "finish": "2026-12-12T15:00:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-12T08:20: owner request on the GRWB board, relayed by BOSS-Coordinator 08:18. After the beta release (234) and the CR of 796. 4 h placeholder (PMO).",
+        "parentTaskUid": 649,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "58ad5f2e-37d3-5bfc-905d-ec92ea43038b"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 796,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -32455,6 +32525,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 12-12 08:00 JST (pmo-10, through GRS Relay): owner tasks 757, 762, 785, 786 done; GT-2 #63 (742) passed 12-08 00:11; PR #23 and #45 (782) merged; Pages deployed twice (758-760, 763-764); Edge test (744) done before the press (743, no record). Unplanned done work added as 787-795 (PR #51-#63, GT-2 #64-#70 all passed). Beta (234, plan 12-10 00:00) is not out: 228, 743, 745, 739 and the owner UI test 226 have no record. The plan after 12-07 is stale: re-plan when the coordinator asks (question 8)."
+    },
+    {
+      "changedAt": "2026-12-11T23:19:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-12 08:19 JST: owner request (GRWB board, via BOSS-Coordinator): after the beta, a guide for a company to try and change GRS with Claude, server-side development included, use cases first (797). It waits the beta (234) and the expected CR to connect a github.io or file:/// GRS to GRS Relay later (796, Designer)."
     }
   ]
 }
