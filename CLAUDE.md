@@ -34,10 +34,11 @@ gr-scheduler は、1 つの HTML ファイルで動くガントチャートの�
 Projects のクラウドのスレッドは、リポジトリの `CLAUDE.md`・`.claude/rules/`・スキル・エージェントは読むが、
 `.claude/settings.json` の **フック・許可の規則・`env` は読まない**。
 
-つまりクラウドでは、次の 3 本が黙って止まっている:
+つまりクラウドでは、次の 4 本が黙って止まっている:
 
 - `.claude/hooks/block-sweeping-git.py` —— 巻き込む git コマンドと、`tools/push_guard.py` による push の判定
 - `.claude/hooks/check-after-edit.py` —— 書いた直後のファイル 1 つの検査
+- `.claude/hooks/block-windows-device-names.py` —— Windows の予約名（`nul.txt` など）のファイルを書くことと、`> nul` の書き間違い
 - `tools/handover_guard/guard.py` —— 手元の調整役の交代の仕組み（クラウドでは使わない）
 
 ---
@@ -50,6 +51,11 @@ Projects のクラウドのスレッドは、リポジトリの `CLAUDE.md`・`.
 - 枝は `develop` から切る。PR の行き先は `develop`。⛔ `main` へは PR も push もしない（main に入るのは develop→main の PR だけで、マージはオーナーが行う）。
 - ⛔ `develop` へ直接 push しない。force-push・履歴の書き換え・タグ・CI の設定の変更はオーナーに聞く。
 - commit の前に `python tools/privacy_count.py --staged` を打ち、出た 1 行（数）を報告に書く。0 でなければ commit しない。
+
+### 3.1a ファイルの名前（`block-windows-device-names.py` の代わり）
+
+- ⛔ `CON`・`PRN`・`AUX`・`NUL`・`COM0`〜`9`・`LPT0`〜`9` を、拡張子を付けてもファイル名にしない（`nul.txt`・`aux.json` も Windows の予約名）。OneDrive は同期を拒んで止まる（2026-12-11、試験用の `nul.txt` が OneDrive を止めた）。
+- ⛔ bash で出力を捨てるときは `/dev/null`。`> nul`・`2>nul` は cmd の書き方で、bash では `nul` という名のファイルを作る。
 
 ### 3.2 書いた直後の検査（`check-after-edit.py` の代わり）
 
