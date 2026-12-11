@@ -1,10 +1,10 @@
 # CR-879 —— 取次が AI に、遅延診断の答えの読み方と、完了したタスクの予定を黙って動かさないことを告げる
 
-> 状態: ⭐ **仕様を当てた**（コードの直しは要らない —— 生成器が `mcp-tool-descriptions.json` を書き替えるだけ。6 節）。2026-12-11、Projects の Designer のスレッド「β の Relay の案内と道具の説明を直す」（枝 `claude/project-thread-3c8ea4`、起点 develop `a6e65d48`）。
-> 当てる裁定: 持ち主の 2026-12-12（JST）の答え —— BGQA40 の問 2・問 3 に a（GQA は持ち主の PC の `docs/development-records/owner-qa/goodrelax-qa-b40-owner-rulings.md`、まだ commit 前）。問 2: ダウンロードのページの食い違いを直す。Designer が日英の文の案を作り、持ち主が案を見てから入れる。問 3: 初見の AI が迷った 2 点を直す。Designer が AI 向けの道具の説明と、完了済みのタスクの扱いの案を作る。新しい名前や挙動の変更が要るときは案を持ち主に見せる。
+> 状態: ⭐ **仕様を当てた**（コードの直しは要らない —— 生成器が `mcp-tool-descriptions.json` を書き替えるだけ。6 節）。⚠️ **BGQA41 の問 1（完了したタスクの扱い）の答えが出るまで、PR は draft のまま止める**（`JDG-4596` —— 挙動の案は持ち主に見せる）。答えが a 以外なら、案内の行を直してから draft を外す。2026-12-11、Projects の Designer のスレッド「β の Relay の案内と道具の説明を直す」（枝 `claude/project-thread-3c8ea4`、起点 develop `a6e65d48`）。
+> 当てる裁定: `JDG-4595`（BGQA40 の問 2）・`JDG-4596`（BGQA40 の問 3）—— 持ち主の 2026-12-12（JST）の答え a（GQA は `docs/development-records/owner-qa/goodrelax-qa-b40-owner-rulings.md`）。問 2: ダウンロードのページの食い違いを直す。Designer が日英の文の案を作り、持ち主が案を見てから入れる。問 3: 初見の AI が迷った 2 点を直す。Designer が AI 向けの道具の説明と、完了済みのタスクの扱いの案を作る。新しい名前や挙動の変更が要るときは案を持ち主に見せる。
 > 材料: スレッド「β の Relay を初見の AI で試す」の 2026-12-08 の報告（初見の AI に「遅れているタスクを挙げて」「1 週間後ろへ動かして」を頼んだ結果）。
 > 新しい ID: 無い。表・行・要求・図の数は変わらない。CR の番号は、2026-12-11 に develop `a6e65d48` の `change-request/` の最大（`CR-878`）の次を取った（`ls change-request | grep -oE "^CR-[0-9]+" | sort -t- -k2 -n | tail -1`）。開いている PR は 0 本だった（`gh api "repos/GoodRelax/gr-scheduler/pulls?state=open"`）。
-> 触ってよいファイル: 本書、`docs/spec/_source/agent-api-members.json`（`AM-19` の説明・案内）、`docs/spec/spec-ch4-15.md`（`AG-12` の ⑧）、`docs/development-records/changelog.md`（1 行）、それらから生成器が書く生成物（`tbl-agent-api-members.md`・`source-relations.json`・`mcp-tool-descriptions.json`）。⛔ `docs/download/index.html` は触らない（3 節 —— develop で直し済み）。
+> 触ってよいファイル: 本書、`docs/spec/_source/agent-api-members.json`（`AM-19` の説明・案内）、`docs/spec/spec-ch4-15.md`（`AG-12` の ⑧）、`docs/development-records/changelog.md`（1 行）、`tests/contract/cr-765-t-107-the-printed-call-shapes.contract.test.ts`（名と `AM-` の対の数 6 → 8）、それらから生成器が書く生成物（`tbl-agent-api-members.md`・`source-relations.json`・`mcp-tool-descriptions.json`・`test-inventory.md`）。⛔ `docs/download/index.html` は触らない（3 節 —— develop で直し済み）。
 
 ---
 
@@ -14,9 +14,10 @@
 
 | 裁定・記録 | 何を決めたか | 本 CR との関係 |
 | --- | --- | --- |
-| BGQA40 の問 2（a） | ダウンロードのページの食い違いを直す | 3 節 —— develop の `94d163f4`（PR 55、2026-12-08 16:35 UTC）が既に直していた。試しはその前の文を読んだ |
-| BGQA40 の問 3（a） | 初見の AI が迷った 2 点を直す | 1 節の 1〜3 |
+| `JDG-4595`（BGQA40 の問 2、a） | ダウンロードのページの食い違いを直す | 3 節 —— develop の `94d163f4`（PR 55、2026-12-08 16:35 UTC）が既に直していた。試しはその前の文を読んだ |
+| `JDG-4596`（BGQA40 の問 3、a） | 初見の AI が迷った 2 点を直す | 1 節の 1〜3 |
 | `JDG-4398`（`PN-10`） | `markerStates` を `diagnosisMarks` に、中の `row` を `taskUid` と `diagnosisMark` に改める（確定、未適用） | 本 CR は名を変えない。説明は今の名で書き、改名の波が説明も直す |
+| `JDG-3285` | 外へ出す値に行 ID を使わず、変わらない名にする（`CR-851` が当てる） | `lateDays.row`・`findings.row`・`walls.row` もその波で名に変わる。本 CR の説明は行 ID を綴らず末尾の数で読ませるつなぎであり、その波で直す（4 節） |
 | `CR-846` | 案内の 1 行目は `readPageUrl` | 1 行目は動かさない。足す行は書き込みの断りの行の後 |
 
 ### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
@@ -27,7 +28,7 @@
 
 `docs/development-rules/07-review-standards.md` の **R1**（要求品質）・**R1b**（外に出る文 —— 代名詞を使わず指す物の名を書く・主語と動詞）・**`R2`**（規則の在り処が 1 つ）。
 出たこと（`R2`）: 案内に何を書くかの規則は `AG-12` の ⑧ が 1 か所で持ち、文そのものは `agent-api-members.json` の案内と `AM-19` の説明が持つ。
-出たこと（R1b）: 足した英語の文で it・its・this・that を指す語に使わない（「each row of that table」の that は表の名を受ける限定で、前の文の物を指さない）。用語集の英語の名（Finished・Delayed・In progress・Not started・Suspended・Unreliable, fix needed・Bottleneck・Bottleneck path）をそのまま使った。
+出たこと（R1b）: 足した英語の文で it・its・this・that を指す語に使わない（レビューの指摘で「each row of that table」を「each row of the Delay Diagnosis Report table」に直した）。受け身の「row is told by …」を「the number at the end of row tells …」に直した。用語集の英語の名（Finished・Delayed・In progress・Not started・Unreliable, fix needed・Bottleneck・Bottleneck path）をそのまま使った。中断は用語集に単独の名が無いので、用語集の `Delayed` の定義と同じく小文字の suspended と書いた。
 出たこと（`R2` の OKPN / OMPV、原稿のデータ要素）: 触ったデータ要素は `agent-api-members.json` の案内の英語の文と `AM-19` の説明の文だけで、キー・値・型・行 ID を足さず、変えない。OKPN: 説明が名指す `lateDays.row`・`markerStates.row` は、それぞれ 表 T-021b の場合と 表 T-315 の印の 1 種類の値だけを取る（`walls.row` が 表 T-316 の壁の種類だけを取るのと同じ形）。OMPV: 説明は値の末尾の数を並びごとに読ませ、同じ数（1〜3）が並びごとに別の意味を持つことを並びの名で分けて書いた —— 1 つの値が 1 つの並びの中で 2 つの意味を持つことはない。
 出たこと（R1、検証可能性）: 6 節の Gherkin で、説明と案内に語が載ることを確かめる。
 
@@ -35,8 +36,9 @@
 
 1. ⭐ **完了したタスクは、人が名指さなければ動かさず、動かさなかったタスクを人に告げる、とした（1 節の 3）。** 他の案は「動かす前に人に尋ねる」と「何も書かない」。尋ねると、完了したタスクを含む頼みのたびに会話が 1 往復増える。名指したときは動かすので、人がわざと動かす道は残る。⚠️ これは AI のふるまいの案なので、BGQA の問 1 で持ち主に見せる（7 節）。
 2. ⭐ **`GRS` のふるまいは変えない。** 完了したタスクの予定を動かす命令を `GRS` が断る案は採らない —— 人の画面では完了したタスクの予定を動かせ、`AG-5` は AI の書き込みを人と同じ検査に通す。
+5. ⭐ **案内の行は、一部のタスクを `editTask` で動かすときだけに当てる。** 日程の全体を動かす `shiftScheduleByMinutes`（表 T-108 の `CM-98`）と `shiftScheduleToStartDay`（`CM-99`）は実績と基準日も一緒に動かす（表 T-377 の `BS-1`、表 T-379 の `WH-7`）ので、予定と実績は離れない。行にそのことを 1 文で書いた —— 書かないと、人が「全体を 1 週間後ろへ」と頼んだときに AI が全体の移動を避け、タスクを 1 つずつ動かしてかえって基準日と実績がずれる（レビューの指摘）。
 3. ⭐ **新しい名を足さない。** `lateDays` に `name` を足す案は採らない —— 答えの形が変わり `Agent API` の版が上がる。遅延診断レポートの表（`readTableRows`）が名とステータスと理由を人の語で既に持つので、説明でその道を指した。
-4. ⭐ **「長い並びの一部だけを見せるときは全部の件数を言う」を `AM-19` の説明に入れた。** 初見の AI が一覧を 30 件で切った。`limit` の既定は件数を切らない（`0` は上限なし）ので、切ったのは AI であり、説明で告げるほかない。
+4. ⭐ **「長い並びの一部だけを見せるときは全部の件数を言う」を `AM-19` の説明に入れ、`AG-12` の ⑧ にも上げた。** 初見の AI が一覧を 30 件で切った。`limit` の既定は件数を切らない（`0` は上限なし）ので、切ったのは AI であり、説明で告げるほかない。
 
 ---
 
@@ -46,7 +48,7 @@
 | --- | --- | --- | --- |
 | 1 | `AM-19` の説明に、`lateDays` の `row`（末尾の数 1〜3 が 表 T-021b の場合）と `markerStates` の `row`（末尾の数 1〜4 が 表 T-315 の印）の読み方、`findings` の `row` を人に見せないことを足す | `AM-19` | `docs/spec/_source/agent-api-members.json`（生成: `tbl-agent-api-members.md`・`mcp-tool-descriptions.json`） |
 | 2 | `AM-19` の説明に、`uid` だけで指す並び（`lateDays`・`markerStates`・`walls`・`givenTo`・`path`）と、人にタスクを見せるときは `readTableRows` の遅延診断レポートの表か `readDocument` の `taskUids` で名を読むことを足す。長い並びの一部だけを見せるときは全部の件数を言う | `AM-19` | 同 |
-| 3 | 案内に 1 行足す: 完了したタスクの予定を動かしても実績は動かない。人が名指さないときは動かさず、動かさなかったタスクを告げる | `AG-12` の ⑧ | 同（`mcpInstructions`） |
+| 3 | 案内に 1 行足す: `editTask` で完了したタスクの予定を動かしても実績は動かない。一部のタスクを動かすとき、人が名指さないときは動かさず、動かさなかったタスクを告げる。全体の移動（`CM-98`・`CM-99`）は実績も動かす | `AG-12` の ⑧ | 同（`mcpInstructions`） |
 | 4 | `AG-12` の ⑧ に、3 の案内と 1・2 の説明を書くことを足す | `AG-12` | `docs/spec/spec-ch4-15.md` |
 | 5 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
 
@@ -54,13 +56,13 @@
 
 ```text
 案内（書き込みの断りの行の後）:
-A Finished task (a task with actualFinish) keeps the actual dates when the plan of the Finished task moves, so the plan and the actual drift apart. When the person asks to move tasks without naming a Finished task, for example to move a task group a week later, leave the Finished tasks out of the move, and after writing tell the person which Finished tasks you left out. Move the plan of a Finished task only when the person names the Finished task or says to include Finished tasks.
+A Finished task (a task with actualFinish) keeps the actual dates when editTask moves the plan of the Finished task, so the plan and the actual drift apart. When the person asks to move some of the tasks, not the whole schedule, and names no Finished task, for example to move a task group a week later, leave the Finished tasks out of the move, and after writing tell the person which Finished tasks you left out. Move the plan of a Finished task only when the person names the Finished task or says to include Finished tasks. shiftScheduleByMinutes and shiftScheduleToStartDay move the actual dates and the status date together with the plan, so a shift of the whole schedule keeps the plan and the actual together.
 
 readDelayDiagnosis の説明（末尾）:
-lateDays lists every task that is Delayed against the status date, one entry per task: uid, days (the working days of the delay) and row, the case told by the number row ends in (1 In progress past the planned finish, 2 Not started past the planned start, 3 Suspended past the planned resume date).
-markerStates gives the diagnosis mark of each task: row is told by the number row ends in (1 Unreliable, fix needed; 2 Bottleneck; 3 Bottleneck path; 4 Delayed).
+lateDays lists every task that is Delayed against the status date, one entry per task: uid, days (the working days of the delay) and row; the number at the end of row tells the case (1 In progress past the planned finish, 2 Not started past the planned start, 3 suspended past the planned resume date).
+markerStates gives the diagnosis mark of each task; the number at the end of row tells the mark (1 Unreliable, fix needed; 2 Bottleneck; 3 Bottleneck path; 4 Delayed).
 In findings, kind says contradiction, suspicion or omission, and row names the viewpoint; the person never sees row, so do not show row to the person.
-lateDays, markerStates, walls, givenTo and path name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of that table carries the task name, the status and the reason in the words the person sees. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid or a row alone.
+lateDays, markerStates, walls, givenTo and path name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid or a row alone.
 When you show only part of a long list, say how many entries the whole list holds.
 ```
 
@@ -95,7 +97,7 @@ impact.py AM-19: FR-134（生成された 01-04-requirements.md）、5.3、8.1�
 
 ## 4. 範囲の外
 
-- `markerStates` と `lateDays` の名と、中の `row` の値の改名（`JDG-4398` の波）。
+- `markerStates` と `lateDays` の名と、中の `row` の値の改名（`JDG-4398`・`JDG-3285` の波、`CR-851`）。⚠️ 本 CR の「末尾の数で読ませる」説明は、その波までのつなぎである。案内の最後の行（The descriptions here use no row ids …）とは、行 ID を綴らないので食い違わない。改名の波は `AM-19` の説明の 5 文も直す。
 - 完了したタスクの予定を動かす命令を `GRS` が断ること（0 の ③ の 2）。
 - Claude（チャット）の側での試し直し —— 12-08 の試しは Claude Code の側だけだった。
 
@@ -117,7 +119,7 @@ impact.py AM-19: FR-134（生成された 01-04-requirements.md）、5.3、8.1�
 
 コードの直しは要らない —— 取次は `mcp-tool-descriptions.json` の文をそのまま運ぶ。⚠️ 取次の中身（`grsRelayInputs`）が変わるので、取次の版の bump と `dist` の組み直しは統合役に頼む（規則 10、7 節）。
 
-試験の場面（Gherkin）—— `SCN-` の番号は BOSS が予約する決まりなので、本 CR では番号を取らない:
+試験の場面（Gherkin）—— `SCN-` の番号は BOSS が予約する決まりなので、本 CR では番号を取らない。⭐ 試験は、BGQA41 の問 1 の答えの後に BOSS が起こす Implementer の波で、番号を取って書く（説明の文が答えで変わりうるため）:
 
 ```gherkin
 Feature: The relay tells the AI how to read the delay diagnosis and to leave Finished tasks alone (AG-12 (8), AM-19)
@@ -127,6 +129,7 @@ Feature: The relay tells the AI how to read the delay diagnosis and to leave Fin
     Then the instructions hold a line that names "Finished task" and "actualFinish"
     And the line says to leave the Finished tasks out of the move
     And the line says to tell the person which Finished tasks were left out
+    And the line says that shiftScheduleByMinutes and shiftScheduleToStartDay move the actual dates too
 
   Scenario: The description of readDelayDiagnosis explains the row values of lateDays and markerStates
     When the MCP client lists the tools of the relay
@@ -143,10 +146,11 @@ Feature: The relay tells the AI how to read the delay diagnosis and to leave Fin
 
 | 台帳 | 行 |
 | --- | --- |
-| `rulings.md` | 持ち主の答え（2026-12-12 JST、BGQA40 の問 2・問 3 に a）。状態: 問 3 は仕様に適用済（`CR-879`）、問 2 は develop で直し済み（`94d163f4`）、公開は次の合流 |
+| `rulings.md` | `JDG-4596` の状態を「仕様に適用済（`CR-879`、PR 64）。完了したタスクの行は BGQA41 の問 1 の答え待ち」に |
+| `rulings.md` | `JDG-4595` の状態を「develop で直し済み（`94d163f4`、PR 55）。公開は次の develop → main の合流。文は BGQA41 の問 2 で持ち主が見る」に |
 | `artifact-versions` | `CR-879` は取次の中身（`mcp-tool-descriptions.json`）を変える。`node tools/artifact_versions.mjs bump grsRelay` と `dist` の組み直しを合流で |
 
-持ち主への問い: 残 2（1 枚の GQA にまとめた。番号は BOSS-Coordinator から受ける）。
+持ち主への問い: 残 2（BGQA41、`docs/development-records/owner-qa/goodrelax-qa-b41-relay-guide.md`）。
 
 1. ❓ 完了したタスクの扱い —— 推奨: 人が名指さなければ動かさず、動かさなかったタスクを告げる（1 節の 3 の文）。
 2. ❓ ダウンロードのページの文 —— 推奨: develop の今の文（3 節の表の右の列）をそのまま公開する。

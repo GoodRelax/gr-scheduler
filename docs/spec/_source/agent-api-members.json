@@ -40,7 +40,7 @@
     "readDelayDiagnosis only computes: readDelayDiagnosis changes nothing on the screen. To run the Delay Diagnosis on the screen as the person does, call runDelayDiagnosis; to apply the fix proposals of the diagnosis as the screen's Fix does, call applyFixProposals. Say which you did: readDelayDiagnosis reads the values and does not run the Delay Diagnosis on the screen.",
     "A refusal is a value, not an error: the refusal names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
-    "A Finished task (a task with actualFinish) keeps the actual dates when the plan of the Finished task moves, so the plan and the actual drift apart. When the person asks to move tasks without naming a Finished task, for example to move a task group a week later, leave the Finished tasks out of the move, and after writing tell the person which Finished tasks you left out. Move the plan of a Finished task only when the person names the Finished task or says to include Finished tasks.",
+    "A Finished task (a task with actualFinish) keeps the actual dates when editTask moves the plan of the Finished task, so the plan and the actual drift apart. When the person asks to move some of the tasks, not the whole schedule, and names no Finished task, for example to move a task group a week later, leave the Finished tasks out of the move, and after writing tell the person which Finished tasks you left out. Move the plan of a Finished task only when the person names the Finished task or says to include Finished tasks. shiftScheduleByMinutes and shiftScheduleToStartDay move the actual dates and the status date together with the plan, so a shift of the whole schedule keeps the plan and the actual together.",
     "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
     "The descriptions here use no row ids of the GRS specification; the GRS specification is at https://goodrelax.github.io/gr-scheduler/spec-html/"
    ]
@@ -613,10 +613,10 @@
       "`walls` は診断が止まった所の並びであり、原因のタスク 1 つに 1 つ置く —— `row` は種類（`DW-1` 値が矛盾するタスク、`DW-2` 親を導けないタスク、`DW-3` 依存線の無いマイルストーン）、`causeUid` は原因のタスク、`stoppedUids` は診断しなかったタスク（原因が先頭）である。",
       "同じ種類の壁は `causeUid` で見分ける —— 依存線が循環したタスクのように、`stoppedUids` が同じ並びになることがある。",
       "タスクグループの先頭のマイルストーン（そのタスクグループに、それより前の日に始まるタスクが無いもの）は日程の起点であり、先行が無くても壁にしない（表 T-316 の `DW-3`、CR-817）。",
-      "`lateDays` は基準日に対して遅れた `Task` を 1 つに 1 つ並べる —— `uid`、`days`（遅れの稼働日）、`row`（場合を末尾の数で見分ける: 1 進行中のまま予定の終了を過ぎた、2 未着手のまま予定の開始を過ぎた、3 中断のまま再開予定を過ぎた —— 表 T-021b の `DL-1` 〜 `DL-3`、CR-879）。",
-      "`markerStates` は `Task` ごとの診断の印であり、`row` は末尾の数で見分ける（1 信用できない・要修正、2 ボトルネック、3 ボトルネック経路、4 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`、CR-879）。",
+      "`lateDays` は基準日に対して遅れた `Task` を 1 つに 1 つ並べる —— `uid`、`days`（遅れの稼働日）、`row`（末尾の数が場合を言う: 1 進行中のまま予定の終了を過ぎた、2 未着手のまま予定の開始を過ぎた、3 中断のまま再開予定を過ぎた —— 表 T-021b の `DL-1` 〜 `DL-3`、CR-879）。",
+      "`markerStates` は `Task` ごとの診断の印であり、`row` の末尾の数が印を言う（1 信用できない・要修正、2 ボトルネック、3 ボトルネック経路、4 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`、CR-879）。",
       "`findings` の `kind` は矛盾・疑義・記載漏れを言い、`row` は観点の行 ID である —— 人は `row` を見ないので、人に `row` を見せない（CR-879）。",
-      "`lateDays`・`markerStates`・`walls`・`givenTo`・`path` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・ステータス・理由を人が見る語で持つ）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` や `row` だけを見せない（CR-879）。",
+      "`lateDays`・`markerStates`・`walls`・`givenTo`・`path` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` や `row` だけを見せない（CR-879）。",
       "長い並びの一部だけを人に見せるときは、並びの全部の件数を言う（CR-879）"
      ],
      "en": [
@@ -629,10 +629,10 @@
       "walls lists where the diagnosis stopped, one wall per cause task: row is the kind of the wall, told by the number row ends in (1 a task whose own values contradict each other, 2 a task whose parent cannot be inferred, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first.",
       "A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no wall.",
       "Two walls of the same kind differ by causeUid; the stoppedUids of the two walls can be the same list, as for tasks whose dependencies form a loop.",
-      "lateDays lists every task that is Delayed against the status date, one entry per task: uid, days (the working days of the delay) and row, the case told by the number row ends in (1 In progress past the planned finish, 2 Not started past the planned start, 3 Suspended past the planned resume date).",
-      "markerStates gives the diagnosis mark of each task: row is told by the number row ends in (1 Unreliable, fix needed; 2 Bottleneck; 3 Bottleneck path; 4 Delayed).",
+      "lateDays lists every task that is Delayed against the status date, one entry per task: uid, days (the working days of the delay) and row; the number at the end of row tells the case (1 In progress past the planned finish, 2 Not started past the planned start, 3 suspended past the planned resume date).",
+      "markerStates gives the diagnosis mark of each task; the number at the end of row tells the mark (1 Unreliable, fix needed; 2 Bottleneck; 3 Bottleneck path; 4 Delayed).",
       "In findings, kind says contradiction, suspicion or omission, and row names the viewpoint; the person never sees row, so do not show row to the person.",
-      "lateDays, markerStates, walls, givenTo and path name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of that table carries the task name, the status and the reason in the words the person sees. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid or a row alone.",
+      "lateDays, markerStates, walls, givenTo and path name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid or a row alone.",
       "When you show only part of a long list, say how many entries the whole list holds."
      ]
     },
