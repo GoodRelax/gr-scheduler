@@ -1,0 +1,163 @@
+# CR-879 —— 取次が AI に、遅延診断の答えの読み方と、完了したタスクの予定を黙って動かさないことを告げる
+
+> 状態: ⭐ **仕様を当てた**（コードの直しは要らない —— 生成器が `mcp-tool-descriptions.json` を書き替えるだけ。6 節）。2026-12-11、Projects の Designer のスレッド「β の Relay の案内と道具の説明を直す」（枝 `claude/project-thread-3c8ea4`、起点 develop `a6e65d48`）。
+> 当てる裁定: 持ち主の 2026-12-12（JST）の答え —— BGQA40 の問 2・問 3 に a（GQA は持ち主の PC の `docs/development-records/owner-qa/goodrelax-qa-b40-owner-rulings.md`、まだ commit 前）。問 2: ダウンロードのページの食い違いを直す。Designer が日英の文の案を作り、持ち主が案を見てから入れる。問 3: 初見の AI が迷った 2 点を直す。Designer が AI 向けの道具の説明と、完了済みのタスクの扱いの案を作る。新しい名前や挙動の変更が要るときは案を持ち主に見せる。
+> 材料: スレッド「β の Relay を初見の AI で試す」の 2026-12-08 の報告（初見の AI に「遅れているタスクを挙げて」「1 週間後ろへ動かして」を頼んだ結果）。
+> 新しい ID: 無い。表・行・要求・図の数は変わらない。CR の番号は、2026-12-11 に develop `a6e65d48` の `change-request/` の最大（`CR-878`）の次を取った（`ls change-request | grep -oE "^CR-[0-9]+" | sort -t- -k2 -n | tail -1`）。開いている PR は 0 本だった（`gh api "repos/GoodRelax/gr-scheduler/pulls?state=open"`）。
+> 触ってよいファイル: 本書、`docs/spec/_source/agent-api-members.json`（`AM-19` の説明・案内）、`docs/spec/spec-ch4-15.md`（`AG-12` の ⑧）、`docs/development-records/changelog.md`（1 行）、それらから生成器が書く生成物（`tbl-agent-api-members.md`・`source-relations.json`・`mcp-tool-descriptions.json`）。⛔ `docs/download/index.html` は触らない（3 節 —— develop で直し済み）。
+
+---
+
+## 0. ⛔ 立ちどまって答える 3 つ
+
+### 0.1 裁定の鎖（`rulings.md` を「readDelayDiagnosis」「lateDays」「完了」「AG-12」で引いた）
+
+| 裁定・記録 | 何を決めたか | 本 CR との関係 |
+| --- | --- | --- |
+| BGQA40 の問 2（a） | ダウンロードのページの食い違いを直す | 3 節 —— develop の `94d163f4`（PR 55、2026-12-08 16:35 UTC）が既に直していた。試しはその前の文を読んだ |
+| BGQA40 の問 3（a） | 初見の AI が迷った 2 点を直す | 1 節の 1〜3 |
+| `JDG-4398`（`PN-10`） | `markerStates` を `diagnosisMarks` に、中の `row` を `taskUid` と `diagnosisMark` に改める（確定、未適用） | 本 CR は名を変えない。説明は今の名で書き、改名の波が説明も直す |
+| `CR-846` | 案内の 1 行目は `readPageUrl` | 1 行目は動かさない。足す行は書き込みの断りの行の後 |
+
+### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
+
+`CH-8`（人の画面と同じ操作を、取次を通して AI エージェントへ開く）を前へ進める。初見の AI が、遅延診断の答えの行 ID（`DL-1` など）と `uid` をそのまま人に見せず、人が読める名と語で答えるようにする。人が気づかないまま、完了したタスクの予定が AI に動かされることを防ぐ。
+
+### ② レビュー観点のどの条項を当て、何が出たか
+
+`docs/development-rules/07-review-standards.md` の **R1**（要求品質）・**R1b**（外に出る文 —— 代名詞を使わず指す物の名を書く・主語と動詞）・**`R2`**（規則の在り処が 1 つ）。
+出たこと（`R2`）: 案内に何を書くかの規則は `AG-12` の ⑧ が 1 か所で持ち、文そのものは `agent-api-members.json` の案内と `AM-19` の説明が持つ。
+出たこと（R1b）: 足した英語の文で it・its・this・that を指す語に使わない（「each row of that table」の that は表の名を受ける限定で、前の文の物を指さない）。用語集の英語の名（Finished・Delayed・In progress・Not started・Suspended・Unreliable, fix needed・Bottleneck・Bottleneck path）をそのまま使った。
+出たこと（`R2` の OKPN / OMPV、原稿のデータ要素）: 触ったデータ要素は `agent-api-members.json` の案内の英語の文と `AM-19` の説明の文だけで、キー・値・型・行 ID を足さず、変えない。OKPN: 説明が名指す `lateDays.row`・`markerStates.row` は、それぞれ 表 T-021b の場合と 表 T-315 の印の 1 種類の値だけを取る（`walls.row` が 表 T-316 の壁の種類だけを取るのと同じ形）。OMPV: 説明は値の末尾の数を並びごとに読ませ、同じ数（1〜3）が並びごとに別の意味を持つことを並びの名で分けて書いた —— 1 つの値が 1 つの並びの中で 2 つの意味を持つことはない。
+出たこと（R1、検証可能性）: 6 節の Gherkin で、説明と案内に語が載ることを確かめる。
+
+### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
+
+1. ⭐ **完了したタスクは、人が名指さなければ動かさず、動かさなかったタスクを人に告げる、とした（1 節の 3）。** 他の案は「動かす前に人に尋ねる」と「何も書かない」。尋ねると、完了したタスクを含む頼みのたびに会話が 1 往復増える。名指したときは動かすので、人がわざと動かす道は残る。⚠️ これは AI のふるまいの案なので、BGQA の問 1 で持ち主に見せる（7 節）。
+2. ⭐ **`GRS` のふるまいは変えない。** 完了したタスクの予定を動かす命令を `GRS` が断る案は採らない —— 人の画面では完了したタスクの予定を動かせ、`AG-5` は AI の書き込みを人と同じ検査に通す。
+3. ⭐ **新しい名を足さない。** `lateDays` に `name` を足す案は採らない —— 答えの形が変わり `Agent API` の版が上がる。遅延診断レポートの表（`readTableRows`）が名とステータスと理由を人の語で既に持つので、説明でその道を指した。
+4. ⭐ **「長い並びの一部だけを見せるときは全部の件数を言う」を `AM-19` の説明に入れた。** 初見の AI が一覧を 30 件で切った。`limit` の既定は件数を切らない（`0` は上限なし）ので、切ったのは AI であり、説明で告げるほかない。
+
+---
+
+## 1. 対応
+
+| # | 直すこと | 仕様の ID | 置き場 |
+| --- | --- | --- | --- |
+| 1 | `AM-19` の説明に、`lateDays` の `row`（末尾の数 1〜3 が 表 T-021b の場合）と `markerStates` の `row`（末尾の数 1〜4 が 表 T-315 の印）の読み方、`findings` の `row` を人に見せないことを足す | `AM-19` | `docs/spec/_source/agent-api-members.json`（生成: `tbl-agent-api-members.md`・`mcp-tool-descriptions.json`） |
+| 2 | `AM-19` の説明に、`uid` だけで指す並び（`lateDays`・`markerStates`・`walls`・`givenTo`・`path`）と、人にタスクを見せるときは `readTableRows` の遅延診断レポートの表か `readDocument` の `taskUids` で名を読むことを足す。長い並びの一部だけを見せるときは全部の件数を言う | `AM-19` | 同 |
+| 3 | 案内に 1 行足す: 完了したタスクの予定を動かしても実績は動かない。人が名指さないときは動かさず、動かさなかったタスクを告げる | `AG-12` の ⑧ | 同（`mcpInstructions`） |
+| 4 | `AG-12` の ⑧ に、3 の案内と 1・2 の説明を書くことを足す | `AG-12` | `docs/spec/spec-ch4-15.md` |
+| 5 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
+
+足した英語の文（AI が読む。正）:
+
+```text
+案内（書き込みの断りの行の後）:
+A Finished task (a task with actualFinish) keeps the actual dates when the plan of the Finished task moves, so the plan and the actual drift apart. When the person asks to move tasks without naming a Finished task, for example to move a task group a week later, leave the Finished tasks out of the move, and after writing tell the person which Finished tasks you left out. Move the plan of a Finished task only when the person names the Finished task or says to include Finished tasks.
+
+readDelayDiagnosis の説明（末尾）:
+lateDays lists every task that is Delayed against the status date, one entry per task: uid, days (the working days of the delay) and row, the case told by the number row ends in (1 In progress past the planned finish, 2 Not started past the planned start, 3 Suspended past the planned resume date).
+markerStates gives the diagnosis mark of each task: row is told by the number row ends in (1 Unreliable, fix needed; 2 Bottleneck; 3 Bottleneck path; 4 Delayed).
+In findings, kind says contradiction, suspicion or omission, and row names the viewpoint; the person never sees row, so do not show row to the person.
+lateDays, markerStates, walls, givenTo and path name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of that table carries the task name, the status and the reason in the words the person sees. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid or a row alone.
+When you show only part of a long list, say how many entries the whole list holds.
+```
+
+## 2. 影響（`impact.py` と `induced.py` で測った。8 節に再現の手順）
+
+```
+誘導部分グラフ（AG-12 AM-19 T-107 T-021b T-319 FR-150）: 閉路 1（大きさ 2: AG-12 FR-150）
+  → 本 CR は FR-150 を書かない。AG-12 だけを 1 度に書いた
+impact.py AM-19: FR-134（生成された 01-04-requirements.md）、5.3、8.1、tbl-agent-api-members.md、
+                 tbl-published-entries.md、tbl-notice-reasons.md、tbl-state-machines.md（Agent API の出来事）
+                 —— どれも AM-19 の名を引くだけで、説明の文を引かない
+外部契約: Agent API の呼び方（メンバの名・引数・戻り値の型）は変わらない → 版は上げない（規則 10 の 2 節）。
+          GRS JSON は変わらない。道具の説明と案内の文だけが変わる。
+生成: tbl-agent-api-members.md・source-relations.json（agent-api-members.json → 01-04-requirements.md の数）・
+      mcp-tool-descriptions.json（案内 1 行と readDelayDiagnosis の説明）
+```
+
+⚠️ 届いた行ごとに `rulings.md` を引いた（02 の 1「測るときの注意」）: `AG-12` の ⑧ の文を止める裁定は無い。`markerStates` の改名（`JDG-4398`）は確定・未適用であり、本 CR の説明は改名の波で一緒に直る。
+
+## 3. ダウンロードのページ（BGQA40 の問 2）—— develop で直し済み
+
+試し（2026-12-08 16:41〜16:47 UTC）が読んだ文は、その直前の develop `94d163f4`（PR 55、16:35 UTC）より前の文だった。今の develop と main を比べた（`git show origin/main:docs/download/index.html` と develop の同じファイル）。
+
+| 所 | main（公開中、古い） | develop（直し済み） |
+| --- | --- | --- |
+| できないこと（英） | Open or save files on your PC. You open and save in the GRS tab. | Open a file on your PC without you, or save a file outside the GRS Relay save folder. |
+| できないこと（日） | PC のファイルを開く・保存する。開くのも保存するのも、GRS のタブで行います。 | あなたの操作なしに PC のファイルを開く。GRS Relay の保存先のフォルダの外へ保存する。 |
+| PC の外へ出ないもの（英） | GRS Relay keeps no copy and saves nothing. | GRS Relay keeps no copy, and writes a file only when Claude saves into the save folder. |
+| PC の外へ出ないもの（日） | GRS Relay はコピーを持たず、何も保存しません。 | GRS Relay はコピーを持たず、Claude が保存先のフォルダへ保存するときだけファイルを書きます。 |
+
+⭐ develop の文は、手順の「Claude に保存を頼める」・できることの「頼まれたとき保存先のフォルダへ保存する」・design の 7（取次が書くのは保存先のフォルダの中だけ）と食い違わない。日英の 2 つは同じことを言う。⇒ **本 CR はページを直さない。** 公開のページは、次の develop → main の合流で直る。持ち主には develop の文を案として見せる（7 節の問 2）。
+
+## 4. 範囲の外
+
+- `markerStates` と `lateDays` の名と、中の `row` の値の改名（`JDG-4398` の波）。
+- 完了したタスクの予定を動かす命令を `GRS` が断ること（0 の ③ の 2）。
+- Claude（チャット）の側での試し直し —— 12-08 の試しは Claude Code の側だけだった。
+
+## 5. 数（予測 → 実測）
+
+測り方: `PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/md-checks.py .` の最後の行と、検査 27 の `prefixes/rows walked: spec` を、当てる前（develop `a6e65d48`）と後で比べた。
+
+| 数 | 予測 | 当てる前 | 当てた後 | 当たり |
+| --- | --- | --- | --- | --- |
+| tables | 変わらない | 400 | 400 | 当たり |
+| figures | 変わらない | 30 | 30 | 当たり |
+| rows | 変わらない | 3605 | 3605 | 当たり |
+| uids | 変わらない | 232 | 232 | 当たり |
+| 行 ID の登録簿（spec） | 変わらない | 5506 | 5506 | 当たり |
+| 道具の数（`mcp-tool-descriptions.json` の `tools`） | 変わらない | 29 | 29 | 当たり |
+| 案内の行（`instructions` の改行で分けた数） | +1 | 11 | 12 | 当たり |
+
+## 6. 継ぎ目（コード）と試験
+
+コードの直しは要らない —— 取次は `mcp-tool-descriptions.json` の文をそのまま運ぶ。⚠️ 取次の中身（`grsRelayInputs`）が変わるので、取次の版の bump と `dist` の組み直しは統合役に頼む（規則 10、7 節）。
+
+試験の場面（Gherkin）—— `SCN-` の番号は BOSS が予約する決まりなので、本 CR では番号を取らない:
+
+```gherkin
+Feature: The relay tells the AI how to read the delay diagnosis and to leave Finished tasks alone (AG-12 (8), AM-19)
+
+  Scenario: The instructions say not to move a Finished task the person did not name
+    When the MCP client initializes the relay
+    Then the instructions hold a line that names "Finished task" and "actualFinish"
+    And the line says to leave the Finished tasks out of the move
+    And the line says to tell the person which Finished tasks were left out
+
+  Scenario: The description of readDelayDiagnosis explains the row values of lateDays and markerStates
+    When the MCP client lists the tools of the relay
+    Then the description of readDelayDiagnosis tells what the numbers 1 to 3 of the row of lateDays mean
+    And the description tells what the numbers 1 to 4 of the row of markerStates mean
+
+  Scenario: The description of readDelayDiagnosis tells how to name a task given by uid
+    When the MCP client lists the tools of the relay
+    Then the description of readDelayDiagnosis names readTableRows with table delayDiagnosisReport
+    And the description names readDocument with taskUids
+```
+
+## 7. 台帳（統合役に頼む文）と、持ち主への問い
+
+| 台帳 | 行 |
+| --- | --- |
+| `rulings.md` | 持ち主の答え（2026-12-12 JST、BGQA40 の問 2・問 3 に a）。状態: 問 3 は仕様に適用済（`CR-879`）、問 2 は develop で直し済み（`94d163f4`）、公開は次の合流 |
+| `artifact-versions` | `CR-879` は取次の中身（`mcp-tool-descriptions.json`）を変える。`node tools/artifact_versions.mjs bump grsRelay` と `dist` の組み直しを合流で |
+
+持ち主への問い: 残 2（1 枚の GQA にまとめた。番号は BOSS-Coordinator から受ける）。
+
+1. ❓ 完了したタスクの扱い —— 推奨: 人が名指さなければ動かさず、動かさなかったタスクを告げる（1 節の 3 の文）。
+2. ❓ ダウンロードのページの文 —— 推奨: develop の今の文（3 節の表の右の列）をそのまま公開する。
+
+## 8. 測り方の再現
+
+```bash
+bash .claude/skills/spec-graph-check/check.sh
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py AM-19
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py AG-12
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/induced.py AG-12 AM-19 T-107 T-021b T-319 FR-150
+node -e "const d=require('./src/adapter/mcp-tool-translator/mcp-tool-descriptions.json');console.log(d.tools.length, d.instructions.split('\n').length)"
+git show origin/main:docs/download/index.html | grep -n "saves nothing\|何も保存しません"
+```
