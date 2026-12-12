@@ -129,10 +129,10 @@ impact.py AV-3 / AV-4: 08-10-test.md の 8.1、A.3（OPQ-24）、05-07-design.md
 
 | 置き場 | 直すこと |
 | --- | --- |
-| `src/framework/mcp-relay-server/mcp-relay-server.ts` | `readPageUrl` と同じく、`openPageInBrowser` をページへ運ばずに取次が答える。ページが繋がっていれば何も起動せず `{ isAccepted: true, pageUrl, isPageConnected: true }`。繋がっていなければ、OS が URL を既定のブラウザーへ渡す道具を `node:child_process` で起動する（Windows・macOS・Linux それぞれ。⛔ `shell: true` を使わない。引数は `pageUrl` 1 つ）。OS が起動の道具を始められなかったら（`spawn` の `error`、道具が無いときを含む）`browserNotOpened` の拒否（`refusedBy: 'relay'`、`pageUrl` を添える）。始められたら（`spawn` の出来事）すぐ開いたものとして答え、道具の終わりを待たない。⛔ 終了の符号を判定に使わない（Windows の `explorer.exe` は開けても 1 を返す）。⛔ 鍵を記録に書かない |
+| `src/framework/mcp-relay-server/mcp-relay-server.ts` | `readPageUrl` と同じく、`openPageInBrowser` をページへ運ばずに取次が答える。ページが繋がっていれば何も起動せず `{ isAccepted: true, pageUrl, isPageConnected: true }`。繋がっていなければ、OS が URL を既定のブラウザーへ渡す道具を `node:child_process` で起動する（Windows・macOS・Linux それぞれ。⛔ `shell: true` を使わない。呼ぶたびに変わる引数は `pageUrl` 1 つだけ。Windows は `System32` の `rundll32.exe` に決まった `url.dll,FileProtocolHandler` と `pageUrl` の 2 つ、macOS の `/usr/bin/open` と Linux の `xdg-open` には `pageUrl` だけ —— PR 68 の検証の m1）。OS が起動の道具を始められなかったら（`spawn` の `error`、道具が無いときを含む）`browserNotOpened` の拒否（`refusedBy: 'relay'`、`pageUrl` を添える）。始められたら（`spawn` の出来事）すぐ開いたものとして答え、道具の終わりを待たない。⛔ 終了の符号を判定に使わない（Windows の `explorer.exe` は開けても 1 を返す）。⛔ 鍵を記録に書かない |
 | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts` | `browserNotOpened` の拒否を、`relayTimedOutResult` と同じ形で写す関数（文は `relayRefusals.browserNotOpened`、`{pageUrl}` を埋める） |
 | `tests/` | 下の Gherkin。起動する道具は差し替えられる形にし、試験は本物のブラウザーを起動しない |
-| 手で確かめる | Windows の実機の Edge と Chrome で、開いたページの URL が `#` の後ろの鍵まで欠けずに届くこと、選んだ起動の道具が開けたときに返す終了の符号（判定には使わないが、記録に残す）を測る（統合役の e2e か、持ち主の手の確かめ） |
+| 手で確かめる | Windows の実機の Edge と Chrome で、開いたページの URL が `#` の後ろの鍵まで欠けずに届くこと、選んだ起動の道具が開けたときに返す終了の符号（判定には使わないが、記録に残す）、管理された PC（Defender・EDR）で `rundll32 url.dll,FileProtocolHandler` に警告が出ないかを測る（統合役の e2e か、持ち主の手の確かめ） |
 
 試験の場面（Gherkin）:
 
@@ -143,7 +143,7 @@ Feature: The relay opens the GRS page in the default browser (AG-12 (4), AM-37)
     Given the relay has started and no GRS page is connected
     When the AI calls openPageInBrowser
     Then the relay starts the system tool that hands a URL to the default browser, once
-    And the relay hands the tool one argument, the pageUrl that readPageUrl answers, without a shell
+    And the only argument that changes from call to call is the pageUrl that readPageUrl answers, handed without a shell
     And the answer holds isAccepted true, the same pageUrl and isPageConnected false
 
   Scenario: A page is already connected
