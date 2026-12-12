@@ -915,10 +915,7 @@ export function svgFromSchedule(
       ...zoLayer('ZO-1a', [...figures.guidePartsPinned, scrolling(figures.guideParts)]),
       ...zoLayer('ZO-2', [...figures.actualPartsPinned, scrolling(figures.actualParts)]),
       ...zoLayer('ZO-15', [...baselines.baselinePartsPinned, scrolling(baselines.baselineParts)]),
-      ...zoLayer('ZO-4', [
-        ...links.pinnedLinkParts, scrolling(links.linkParts),
-        ...parentTaskParts(geometry, settings, themed, isOperationStateDrawn),
-      ]),
+      ...zoLayer('ZO-4', [...links.pinnedLinkParts, scrolling(links.linkParts), ...parentTaskParts(geometry, settings, themed, isOperationStateDrawn)]),
       ...zoLayer('ZO-13', [...figures.deadlinePartsPinned, scrolling(figures.deadlineParts)]),
       ...zoLayer('ZO-8', [...overlays.linkParts, ...ring.pinned, scrolling(ring.scrolling)]),
       ...zoLayer('ZO-3', [...figures.markerPartsPinned, scrolling(figures.markerParts)]),
@@ -926,6 +923,7 @@ export function svgFromSchedule(
       ...zoLayer('ZO-16', overlays.progressLineParts),
       ...zoLayer('ZO-9', overlays.annotationParts),
       ...zoLayer('ZO-10', [
+        ...links.pinnedSelectedLinkParts, scrolling(links.selectedLinkParts),
         ...figures.endOutlineParts, ...figures.selectionParts, ...overlays.selectionParts, ...figures.handleParts,
       ]),
       ...zoLayer('ZO-11', tentative.layerParts),

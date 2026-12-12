@@ -1191,9 +1191,12 @@ const sameVertices = (a: readonly Pt[], b: readonly Pt[]): boolean =>
   a.length > 0 && a.every((one) => b.some((other) => near(one, other))) && b.every((one) => a.some((other) => near(one, other)))
 
 // Spec: SL-8, ZO-10
+// Why: ZO-10 also holds the selected line itself (CR-883); its key starts with dep-, an end outline's never does.
 const outlinesOf = (svg: string, theme: Theme = 'light'): readonly Element[] =>
   elementsOf(svg).filter(
-    (one) => one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null,
+    (one) =>
+      one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null &&
+      !(attrOf(one.attrs, 'data-figure') ?? '').startsWith('dep-'),
   )
 
 // Spec: SL-8
@@ -1274,9 +1277,10 @@ describe(`(c) EL-16 / EL-19 -- the landing line: ${EL_19_WHOLE}`, () => {
       'screen',
       landed(1, 2, 2),
     )
-    for (const svg of [plain, withSelected]) {
+    // Why: ZO-10 holds the selected line itself (CR-883), so with one selected ZO-4 inks the other two.
+    for (const [svg, inZo4Count] of [[plain, 3], [withSelected, 2]] as const) {
       const inZo4 = inkedLines(svg, 'light').filter((one) => one.zo === 'ZO-4')
-      expect(inZo4.length, 'premise: three lines drawn in ZO-4').toBe(3)
+      expect(inZo4.length, `premise: ${inZo4Count} lines inked in ZO-4`).toBe(inZo4Count)
       const last = inZo4.at(-1)!
       expect(samePath(pointsAttr(last.attrs), route), FR_009_ZERO).toBe(true)
       expect(widthOf(last), FR_009_ZERO).toBeCloseTo(EMPHASIZED_WIDTH(), 2)
