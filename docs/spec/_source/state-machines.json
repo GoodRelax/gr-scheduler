@@ -990,6 +990,19 @@
      "carries": []
     },
     {
+     "key": "relayConnectionWithdrawn",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-14"
+      ],
+      "note": {
+       "ja": "Agent API が有効から無効に変わったとき、シェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
      "key": "settingsEntryPressed",
      "source": {
       "kind": "input",
@@ -5432,6 +5445,22 @@
      "xNote": {
       "ja": "窓を閉じない"
      }
+    },
+    {
+     "source": "open",
+     "target": "closed",
+     "trigger": "relayConnectionWithdrawn",
+     "guard": [
+      {
+       "name": "isRelayConnectionSurface"
+      }
+     ],
+     "xEvidence": [
+      "AG-14"
+     ],
+     "xNote": {
+      "ja": "ほかの面が開いているときは受け流す。ほかの面を閉じない"
+     }
     }
    ],
    "unhandled": [
@@ -5478,6 +5507,11 @@
     {
      "source": "closed",
      "trigger": "relayAddressMismatched",
+     "handling": "ignore"
+    },
+    {
+     "source": "closed",
+     "trigger": "relayConnectionWithdrawn",
      "handling": "ignore"
     }
    ]

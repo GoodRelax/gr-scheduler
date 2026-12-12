@@ -1297,6 +1297,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `showVerticalZoomEndMessage` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#showVerticalZoomEndMessage` | -- | function showVerticalZoomEndMessage(parts: FrameLoopParts, shown: { readonly end: 'max' \| 'min'; readonly zoomY: number }): void |
 | `startedDocumentOf` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#startedDocumentOf` | -- | function startedDocumentOf(emptyDocument: Document, created: string, scheduleDataTimeZone: string): Document |
 | `AgentApiOfCaller` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiOfCaller` | -- | type AgentApiOfCaller = (callerName: string \| null) => AgentApi |
+| `AgentApiPublication` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiPublication` | -- | interface AgentApiPublication |
 | `AgentApiRelayLink` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiRelayLink` | -- | interface AgentApiRelayLink |
 | `agentApiRelayLinkOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#agentApiRelayLinkOf` | -- | function agentApiRelayLinkOf( place: RelayPlace, openSocket: (address: string) => WebSocket, send: (event: RelayLinkEvent) => void, ): AgentApiRelayLink |
 | `answerRelayConnection` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#answerRelayConnection` | -- | function answerRelayConnection(hands: RelayConnectionHands, isProceeding: boolean): boolean |
@@ -1311,6 +1312,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RelayLinkHands` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayLinkHands` | -- | interface RelayLinkHands |
 | `relayLinkSlotOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayLinkSlotOf` | -- | function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands: RelayLinkHands): void } |
 | `RelayPlace` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayPlace` | -- | type RelayPlace = Pick<Location, 'hash' \| 'host'> |
+| `wireAgentApiRelayLink` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#wireAgentApiRelayLink` | -- | function wireAgentApiRelayLink( running: RelayWiringLoop, relayLink: Pick<AgentApiRelayLink, 'aimAt' \| 'aimAtPasted'>, publication: AgentApiPublication, ): void |
 | `beneathPictureHoldOf` | file only | function | `src/framework/single-html-shell/beneath-picture-hold.ts#beneathPictureHoldOf` | -- | function beneathPictureHoldOf(): (...inputs: BeneathPictureInputs) => string |
 | `clearBrowserStoredForReset` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#clearBrowserStoredForReset` | -- | function clearBrowserStoredForReset(): void |
 | `isStartupAgentApiEnabled` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#isStartupAgentApiEnabled` | -- | function isStartupAgentApiEnabled(): boolean |
@@ -2638,4 +2640,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1253 name(s) leave through a public entry (655 of them published by table T-064), 1110 more are exported by a file and not by its entry.
+Totals: 1253 name(s) leave through a public entry (655 of them published by table T-064), 1112 more are exported by a file and not by its entry.

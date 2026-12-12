@@ -9,6 +9,7 @@ import {
   relayConnectionOf,
   relayLinkSlotOf,
 } from '../../src/framework/single-html-shell/agent-api-relay-link'
+import { openSurfaceNameIn } from '../../src/framework/single-html-shell/screen-session-queries'
 import {
   advanceScreenSession,
   emptyScreenSession,
@@ -116,6 +117,29 @@ describe('relayConnectionOf', () => {
     connection.loopMembers.raiseRelayConnectionDialog()
     expect(hands.sent).toEqual([{ type: 'relayConnectionAsked' }])
     expect(hands.asks).toBe(1)
+  })
+
+  // Spec: AG-14
+  it('withdrawRelayConnection closes U-69, forgets the held address, and asks for a frame', () => {
+    const { hands, connection } = connectionOver('pasted')
+    connection.loopMembers.watchPastedRelayAddress(() => true)
+    connection.checkRelayAddress()
+    const opened = advanceScreenSession(emptyScreenSession, { type: 'relayConnectionAsked' } as SessionEvent).state
+    hands.session = opened
+    connection.loopMembers.withdrawRelayConnection()
+    expect(hands.sent.at(-1)).toEqual({ type: 'relayConnectionWithdrawn' })
+    expect(openSurfaceNameIn(hands.session)).toBeNull()
+    expect(connection.readHeldAddress()).toBe('')
+    expect(hands.asks).toBe(2)
+  })
+
+  it('withdrawRelayConnection leaves another open surface open', () => {
+    const watermarkUnlock = advanceScreenSession(emptyScreenSession, { type: 'watermarkEntryPressed' } as SessionEvent).state
+    const { hands, connection } = connectionOver('', watermarkUnlock)
+    const before = openSurfaceNameIn(hands.session)
+    expect(before).not.toBeNull()
+    connection.loopMembers.withdrawRelayConnection()
+    expect(openSurfaceNameIn(hands.session)).toBe(before)
   })
 
   it('sendRelayLinkEvent sends the event without a frame', () => {

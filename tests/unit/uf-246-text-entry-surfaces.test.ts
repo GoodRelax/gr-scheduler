@@ -40,8 +40,16 @@ describe('U-69 through textEntrySurfaceHandlersOf', () => {
     expect(surfaceOf(stepped(asked.session, ev({ type: 'relayConnectionAnswered', isProceeding: false })).session)).toBeNull()
   })
 
+  it('withdrawn (the Agent API turned disabled) closes U-69 and leaves another open surface open', () => {
+    const asked = stepped(emptyScreenSession, ev({ type: 'relayConnectionAsked' }))
+    expect(surfaceOf(stepped(asked.session, ev({ type: 'relayConnectionWithdrawn' })).session)).toBeNull()
+    const watermarkUnlock = stepped(emptyScreenSession, ev({ type: 'watermarkEntryPressed' })).session
+    expect(surfaceOf(watermarkUnlock)).not.toBeNull()
+    expect(advanceScreenSession(watermarkUnlock, ev({ type: 'relayConnectionWithdrawn' })).state).toBe(watermarkUnlock)
+  })
+
   it('the answers and the check results leave a closed surface as it is', () => {
-    for (const type of ['relayAddressMatched', 'relayAddressMismatched']) {
+    for (const type of ['relayAddressMatched', 'relayAddressMismatched', 'relayConnectionWithdrawn']) {
       expect(advanceScreenSession(emptyScreenSession, ev({ type })).state).toBe(emptyScreenSession)
     }
   })
@@ -74,7 +82,7 @@ describe('textEntrySurfaceHandlersOf', () => {
       surfaceOpenedOver: (values) => ({ state: values, effects: [] }),
     })
     expect(Object.keys(handlers).sort()).toEqual([
-      'relayAddressMatched', 'relayAddressMismatched', 'relayConnectionAnswered', 'relayConnectionAsked',
+      'relayAddressMatched', 'relayAddressMismatched', 'relayConnectionAnswered', 'relayConnectionAsked', 'relayConnectionWithdrawn',
       'watermarkEntryPressed', 'watermarkUnlockAnswered', 'watermarkUnlockMatched', 'watermarkUnlockMismatched',
     ])
     const values = emptyScreenSession.screen

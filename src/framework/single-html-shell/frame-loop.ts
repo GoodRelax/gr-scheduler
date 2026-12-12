@@ -295,6 +295,10 @@ export interface FrameLoop {
   // Spec: AG-14
   /** @purity non-pure */
   raiseRelayConnectionDialog(): void
+  // Spec: AG-14
+  // Why: the Agent API turned disabled; the GRS Relay Connection Dialog closes, and another surface stays open.
+  /** @purity non-pure */
+  withdrawRelayConnection(): void
   /** @purity non-pure */
   holdRelayLink(hands: RelayLinkHands): void
   /** @purity non-pure */

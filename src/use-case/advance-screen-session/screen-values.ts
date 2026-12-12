@@ -475,6 +475,7 @@ export type ScreenValuesEvent =
   | { readonly type: 'relayConnectionAnswered'; readonly isProceeding: ScreenValuesEventCarried['isProceeding'] }
   | { readonly type: 'relayAddressMatched' }
   | { readonly type: 'relayAddressMismatched' }
+  | { readonly type: 'relayConnectionWithdrawn' }
   | { readonly type: 'settingsEntryPressed' }
   | { readonly type: 'propertiesOfChoiceAsked'; readonly subject: ScreenValuesEventCarried['subject'] }
   | { readonly type: 'selectionMoved'; readonly subject: ScreenValuesEventCarried['subject'] }

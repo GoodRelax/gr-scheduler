@@ -125,6 +125,7 @@
 | `screen/relayConnectionAnswered` | 入力（`U-69` の答え（接続する・キャンセル））: `U-69` ・ `AG-14` | `isProceeding` | `openSurfaceStateMachine` |
 | `screen/relayAddressMatched` | 副作用の結果（照合。シェルは送る前に、取次の宛先を窓のアドレスに据える）: `AG-14` | — | `openSurfaceStateMachine` |
 | `screen/relayAddressMismatched` | 副作用の結果（照合）: `AG-14` ・ `RS-99` | — | `openSurfaceStateMachine` |
+| `screen/relayConnectionWithdrawn` | 副作用の結果（Agent API が有効から無効に変わったとき、シェルが送る）: `AG-14` | — | `openSurfaceStateMachine` |
 | `screen/settingsEntryPressed` | 入力: `IC-17` ・ `FR-072` | — | `propertiesPanelContentStateMachine` |
 | `screen/propertiesOfChoiceAsked` | 入力（パネルを出すことを要求が名指した押下。員数は各要求が持つ）: `FR-072` | `subject` | `propertiesPanelContentStateMachine` |
 | `screen/selectionMoved` | ほかの領域の結果（選択）: `FR-072` | `subject`（空もありうる） | `propertiesPanelContentStateMachine` |
@@ -331,13 +332,14 @@
 | `screen/relayConnectionAnswered` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isProceeding`（`event.isProceeding`）] / `checkRelayAddress`（シェルが入力欄の文字を取次のアドレスの形と照らす）<br>→ `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isProceeding`（`event.isProceeding`）]（キャンセル。`Agent API` は有効のまま、取次へ繋がない）<br>それ以外 → — |
 | `screen/relayAddressMatched` | — | → `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）]（シェルが `relayLinkCloseAsked` と、`isAimedByDialog` を真にした `relayLinkOpenAsked` を送る）<br>それ以外 → — |
 | `screen/relayAddressMismatched` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）] / `raiseNotice`（`RS-99`）（窓を閉じない）<br>それ以外 → — |
+| `screen/relayConnectionWithdrawn` | — | → `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）]（ほかの面が開いているときは受け流す。ほかの面を閉じない）<br>それ以外 → — |
 
 - `openSurfaceStateMachine.closed` —— 初期。根拠 `S-99g`
 - `openSurfaceStateMachine.open` —— 運ぶ値 `surfaceName`（`U-54` ・ `U-56` ・ `U-60` ・ `U-61` ・ `U-62` ・ `U-69`）。根拠 `S-99g` ・ `IC-52`
 
 表に無い出来事は `openSurfaceStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 26（葉の状態 2 × 出来事 13）、ガードの枝ごとに数えて 44。
+試験の数の見積もり: 交点 28（葉の状態 2 × 出来事 14）、ガードの枝ごとに数えて 47。
 
 ### ステートマシン `watermarkDisplayStateMachine`
 

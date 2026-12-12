@@ -272,7 +272,9 @@ export function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands:
   }
 }
 
-type RelayLoopMembers = Pick<FrameLoop, 'holdRelayLink' | 'sendRelayLinkEvent' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog'>
+type RelayLoopMembers = Pick<
+  FrameLoop, 'holdRelayLink' | 'sendRelayLinkEvent' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog' | 'withdrawRelayConnection'
+>
 
 // Spec: AG-14, RS-99, RS-100
 // Why: the address lives in the relay link and here alone; neither the browser nor the document keeps it (AG-14 (3)).
@@ -310,6 +312,12 @@ export function relayConnectionOf(
       held = ''
       raise()
     },
+    /** @purity non-pure */
+    withdrawRelayConnection: () => {
+      held = ''
+      parts.sendToSession({ type: 'relayConnectionWithdrawn' }, null)
+      parts.ask()
+    },
   }
   return { checkRelayAddress, readHeldAddress: () => held, loopMembers }
 }
@@ -319,4 +327,43 @@ export function relayConnectionOf(
 function isDialogTryFailingOn(session: ReturnType<FrameLoopParts['readSession']>, event: RelayLinkEvent): boolean {
   const link = session.agentApi.currentAgentApiRelayLinkState
   return link.kind === 'opening' && link.isAimedByDialog && event.type === 'relayLinkClosed' && !event.isRefusedForVersion
+}
+
+type RelayWiringLoop = Pick<
+  FrameLoop, 'sendRelayLinkEvent' | 'watchAgentApiEnabling' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog' | 'withdrawRelayConnection'
+>
+
+// Why: the page's one global of the Agent API; publish(null) takes it away.
+export interface AgentApiPublication {
+  readonly apiOfNow: () => AgentApiOfCaller
+  readonly publish: (api: AgentApi | null) => void
+}
+
+// Spec: T-077, FR-065, AG-12, AG-14, IMPS-1058
+// Why: a page opened with a key connects at once; a page without one asks for the address only on a press (AG-14 (1)).
+/** @purity non-pure */
+export function wireAgentApiRelayLink(
+  running: RelayWiringLoop,
+  relayLink: Pick<AgentApiRelayLink, 'aimAt' | 'aimAtPasted'>,
+  publication: AgentApiPublication,
+): void {
+  running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled, isPressed) => {
+    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
+    if (!isEnabled) {
+      publication.publish(null)
+      relayLink.aimAt(null)
+      running.withdrawRelayConnection()
+      return
+    }
+    const apiOf = publication.apiOfNow()
+    publication.publish(apiOf(null))
+    if (relayLink.aimAt(apiOf)) running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
+    else if (isPressed) running.raiseRelayConnectionDialog()
+  })
+  running.watchPastedRelayAddress(/** @purity non-pure */ (text) => {
+    if (!relayLink.aimAtPasted(text)) return false
+    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
+    running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED_BY_DIALOG)
+    return true
+  })
 }

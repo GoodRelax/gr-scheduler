@@ -62,7 +62,7 @@ import {
   STARTUP_TEMPLATE_ELEMENT_ID,
 } from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
-import { RELAY_LINK_CLOSE_ASKED, RELAY_LINK_OPEN_ASKED, RELAY_LINK_OPEN_ASKED_BY_DIALOG, agentApiRelayLinkOf } from './agent-api-relay-link'
+import { agentApiRelayLinkOf, wireAgentApiRelayLink } from './agent-api-relay-link'
 
 const SCHEDULE_CANVAS_ROLE = 'Schedule Canvas'
 
@@ -478,23 +478,10 @@ function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerNa
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
   const relayLink = agentApiRelayLinkOf(window.location, (address) => new WebSocket(address), running.sendRelayLinkEvent)
   running.holdRelayLink(relayLink.hands)
-  running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled, isPressed) => {
-    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
-    if (!isEnabled) {
-      Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER)
-      relayLink.aimAt(null)
-      return
-    }
-    const apiOf = agentApiPerCaller(running, schemaVersion)
-    Reflect.set(globalThis, AGENT_API_IDENTIFIER, apiOf(null))
-    if (relayLink.aimAt(apiOf)) running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
-    else if (isPressed) running.raiseRelayConnectionDialog()
-  })
-  running.watchPastedRelayAddress(/** @purity non-pure */ (text) => {
-    if (!relayLink.aimAtPasted(text)) return false
-    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
-    running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED_BY_DIALOG)
-    return true
+  wireAgentApiRelayLink(running, relayLink, {
+    apiOfNow: () => agentApiPerCaller(running, schemaVersion),
+    /** @purity non-pure */
+    publish: (api) => void (api === null ? Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER) : Reflect.set(globalThis, AGENT_API_IDENTIFIER, api)),
   })
 }
 

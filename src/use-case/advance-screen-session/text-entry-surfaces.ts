@@ -10,6 +10,7 @@ import { unchanged } from './session-step'
 type TextEntryEventType =
   | 'watermarkEntryPressed' | 'watermarkUnlockAnswered' | 'watermarkUnlockMatched' | 'watermarkUnlockMismatched'
   | 'relayConnectionAsked' | 'relayConnectionAnswered' | 'relayAddressMatched' | 'relayAddressMismatched'
+  | 'relayConnectionWithdrawn'
 
 // Why: the guards and step makers stay in screen-values.ts beside the generated region they are built from.
 export interface TextEntrySurfaceTools {
@@ -37,6 +38,9 @@ const CLOSED: Partial<ScreenValues> = { currentOpenSurfaceState: { kind: 'closed
 /** @purity pure */
 export function textEntrySurfaceHandlersOf(tools: TextEntrySurfaceTools): TextEntrySurfaceHandlers {
   const { guards, moved, stayed, surfaceOpenedOver } = tools
+  /** @purity pure */
+  const closeRelayConnectionSurface = (values: ScreenValues): ScreenStep =>
+    guards.isRelayConnectionSurface(values) ? moved(values, CLOSED) : unchanged(values)
   return {
     /** @purity pure */
     watermarkEntryPressed: (values) => {
@@ -66,8 +70,10 @@ export function textEntrySurfaceHandlersOf(tools: TextEntrySurfaceTools): TextEn
       if (!guards.isRelayConnectionSurface(values)) return unchanged(values)
       return guards.isProceeding(event) ? stayed(values, [{ type: 'checkRelayAddress' }]) : moved(values, CLOSED)
     },
-    relayAddressMatched: (values) => (guards.isRelayConnectionSurface(values) ? moved(values, CLOSED) : unchanged(values)),
+    relayAddressMatched: closeRelayConnectionSurface,
     relayAddressMismatched: (values) =>
       guards.isRelayConnectionSurface(values) ? stayed(values, [{ type: 'raiseNotice', reason: 'RS-99' }]) : unchanged(values),
+    // Why: the Agent API turned disabled, so the address the dialog asks for has no use; another surface stays open (AG-14).
+    relayConnectionWithdrawn: closeRelayConnectionSurface,
   }
 }
