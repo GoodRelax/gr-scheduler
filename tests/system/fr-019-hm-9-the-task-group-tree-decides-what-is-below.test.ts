@@ -4,6 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable, type SpecTable } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { lastCellOf, rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 const T014: SpecTable = specTable('T-014')
 const T015A: SpecTable = specTable('T-015a')
@@ -215,6 +216,13 @@ async function pressAt(page: Page, at: { x: number; y: number }): Promise<void> 
 
 /** @purity non-pure */
 async function pressEntrance(page: Page, icon: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, icon)
+  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, icon: string): Promise<boolean> {
   const at = await page.evaluate((wanted: string) => {
     const entry = document.querySelector(`[data-icon="${wanted}"]`)
     if (entry === null) return null

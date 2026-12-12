@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from '../system/relay-connection-dialog'
 
 export const APP_URL = pathToFileURL(resolve('dist/index.html')).href
 export const VIEWPORT = { width: 1920, height: 1080 }
@@ -102,12 +103,14 @@ export const press = async (page: Page, id: string, within = ''): Promise<void> 
   await nextPaint(page)
   await page.click(icon(id, within))
   await settle(page)
+  if (id === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
 }
 
 // Spec: IC-20, FR-065
 export const enableAgentApi = async (page: Page): Promise<void> => {
-  await page.click(icon('IC-20'))
+  await page.click(icon(AGENT_API_ENTRANCE_ROW))
   await expect.poll(() => page.evaluate(() => typeof (window as any).grSchedulerAgentApi)).toBe('object')
+  await cancelRelayConnectionDialog(page)
 }
 
 export const readDocument = (page: Page): Promise<GrsDocument> => page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument())

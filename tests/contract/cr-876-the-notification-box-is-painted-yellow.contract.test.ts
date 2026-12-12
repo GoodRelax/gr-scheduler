@@ -58,7 +58,7 @@ describe('CR-876 the notification box is painted yellow', () => {
   it('Given a notice stands, Then the box takes the notice rows and the NT-8 entry keeps S-150 and S-149', () => {
     expect(STYLE.notice).toContain(`background:${PAINT.noticeGround};`)
     expect(STYLE.notice).toContain(`border:1px solid ${PAINT.noticeRule};`)
-    expect(STYLE.noticeNextStep).toBe(`color:${PAINT.noticeQuiet};`)
+    expect(STYLE.noticeNextStep).toBe(`color:${PAINT.noticeQuiet};white-space:pre-line;`)
     expect(entryStyle()).toContain(`background:${PAINT.panel};`)
     expect(entryStyle()).toContain(`solid ${PAINT.rule};`)
   })

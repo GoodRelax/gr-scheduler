@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { VIEWPORT, launch, openByDrop, settle } from '../../use-case/uc-harness'
 import { bare, specTable, unbroken } from '../../contract/spec-table'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -131,6 +132,7 @@ const drawnTaskUids = (): Promise<string[]> =>
 const enableAgentApi = async (): Promise<void> => {
   if ((await page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)) === 'object') return
   await page.click('[data-icon="IC-20"]')
+  await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
   await settle(page)
 }

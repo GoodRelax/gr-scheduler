@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { VIEWPORT, launch, nextPaint, settle } from '../../use-case/uc-harness'
 import { bare, specTable, unbroken } from '../../contract/spec-table'
 import { shownCursorAt, taskBodyPoint, watchPointerCapture } from '../live-app'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -776,6 +777,7 @@ test('DFC-2606: the status column shows Delayed with its glyph without the diagn
 // Spec: SV-7
 test('DFC-2323: a press on a task outside the open filter closes the filter and selects the task with the same press', async () => {
   await page.click('[data-icon="IC-20"]')
+  await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
   await settle(page)
   await openFilter('SQ-5')

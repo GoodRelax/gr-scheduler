@@ -15,6 +15,7 @@ import {
   screenOf,
 } from '../system/live-app'
 import { rowOf } from '../system/sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from '../system/relay-connection-dialog'
 
 const T024: SpecTable = specTable('T-024')
 const T025: SpecTable = specTable('T-025')
@@ -247,6 +248,13 @@ function taken(): Measured {
 
 /** @purity non-pure */
 async function pressEntrance(page: Page, icon: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, icon)
+  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, icon: string): Promise<boolean> {
   const at = await page.evaluate((mark: string) => {
     const entry = document.querySelector(`[data-icon="${mark}"]`)
     if (entry === null) return null
