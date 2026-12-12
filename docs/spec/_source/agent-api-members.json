@@ -33,7 +33,7 @@
    "en": [
     "Call readPageUrl first when the person asks for the address (URL) of the GRS page and before any work starts. readPageUrl answers even before a GRS page connects, with pageUrl, the whole address the person opens to connect the GRS page to GRS Relay, and isPageConnected, which says whether a GRS page holds a connection to GRS Relay now.",
     "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
-    "Then read agentApiVersionUtc. If readPageUrl answers isPageConnected false, or a tool answers with the reason pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
+    "Then read agentApiVersionUtc. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 15 s after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
     "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
     "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; the whole schemas are large, so read the whole schemas only when the parts are not enough.",
     "Read in small pieces: readSearchRows returns one page of the Search Window as the person sees the Search Window (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
@@ -98,7 +98,7 @@
    "en": [
     "GRS Relay could not open {pageUrl} in the default browser of the person's computer.",
     "Ask the person to open {pageUrl} in a browser: the whole address, the part after # included.",
-    "Then the person opens a document in the page at {pageUrl} and presses the Agent API button in the page header."
+    "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
    ]
   }
  },
@@ -228,7 +228,7 @@
      ],
      "en": [
       "Returns the address (URL) of the GRS page that GRS Relay serves, and whether a GRS page holds a connection to GRS Relay now.",
-      "Call readPageUrl when the person asks for the address and before any work starts. If isPageConnected is false, ask the person to open pageUrl in a browser (the whole address, the part after # included), open a document in the GRS page at pageUrl, and press the Agent API button in the page header, so that the GRS page can connect to GRS Relay.",
+      "Call readPageUrl when the person asks for the address and before any work starts. If isPageConnected is false, open pageUrl with openPageInBrowser, or ask the person to open pageUrl in a browser (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header, so that the GRS page can connect to GRS Relay.",
       "readPageUrl answers even before a GRS page connects. pageUrl changes each time GRS Relay starts."
      ]
     },
@@ -252,13 +252,15 @@
       "取次が自分で、人の PC の既定のブラウザーで、`AM-36` が返すのと同じアドレスの全部（`pageUrl`）を開き、`pageUrl` と `isPageConnected` を返す（CR-880）。",
       "いまページが取次に繋がっているとき、取次は何も開かずに、`isPageConnected` を真として返す —— 取次は 2 つ目のページを断る（表 T-035 の `AG-12` の ③）。",
       "開いたページは、人がそのページで `IC-20` を押して `Agent API` を有効にするまで、取次に繋がらない —— 開いた直後の `isPageConnected` は偽である。",
+      "人が `IC-20` を押すまでの間にもう一度呼ばれると、取次はもう 1 つタブを開く —— 説明は、AI に 1 回だけ呼ばせ、待つ間は `AM-36` を呼ばせる。",
       "ページは `AM-37` を持たない（表 T-035 の `AG-12` の ④）。"
      ],
      "en": [
       "Opens pageUrl, the whole address (URL) of the GRS page that GRS Relay serves, in the default browser of the person's computer, and returns pageUrl and isPageConnected.",
-      "Call instead of asking the person to copy pageUrl into a browser. The call takes no argument: GRS Relay opens only pageUrl.",
+      "Call openPageInBrowser once instead of asking the person to copy pageUrl into a browser. openPageInBrowser takes no argument: GRS Relay opens only pageUrl.",
       "If a GRS page already holds a connection to GRS Relay, GRS Relay opens nothing and answers isPageConnected true: GRS Relay accepts one GRS page at a time.",
-      "Right after the browser opens the GRS page, isPageConnected is false: the GRS page connects to GRS Relay only while the Agent API button is pressed in the GRS page. Ask the person to open a document in the GRS page and press the Agent API button in the page header.",
+      "Right after the browser opens the GRS page, isPageConnected is false: the GRS page connects to GRS Relay only after the person opens a document in the GRS page and presses the Agent API button in the page header. Ask the person to do the two steps.",
+      "While you wait for the person, call readPageUrl to see isPageConnected. Do not call openPageInBrowser again: each call opens one more browser tab until the GRS page connects.",
       "If GRS Relay cannot start the default browser, the answer is a refusal with the reason browserNotOpened and pageUrl: ask the person to open pageUrl in a browser, the whole address, the part after # included."
      ]
     },

@@ -146,14 +146,14 @@ impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参�
 
 | 領域・ステートマシン | 足すもの |
 | --- | --- |
-| `agentApi` の出来事 `agentApi/agentApiEntryPressed` | 運ぶ値 `isUrlWithoutRelayKey`（`AG-14` の ①。ページの URL が断片に鍵を持たないか、口を持たない） |
+| `screen` の新しい出来事 `screen/relayConnectionAsked` | 副作用の結果（`storeAgentApiEnabling` の後、`IC-20` の押しで `Agent API` が無効から有効になり、ページの URL が断片に鍵を持たないか口を持たないとき、シェルが送る —— `agentApi/relayLinkOpenAsked` と同じ作り）: `AG-14` の ①。運ぶ値は無い。⭐ 出来事は 1 つの領域にしか届かず、ガードの `in` も同じ領域に限るので、`agentApi` の出来事で `openSurface` を動かさない（Implementer の指摘、2026-12-12）。記憶から有効にした起動（`rememberedEnablingLoaded`）では送らない |
 | `agentApi` の出来事 `agentApi/relayLinkOpenAsked` | 運ぶ値 `isAimedByDialog`（`AG-14` の ③。窓で渡したアドレスへ繋ぐか） |
 | `agentApi` の出来事 `agentApi/relayLinkClosed` | 運ぶ値 `isRefusedForVersion`（`AG-12` の ⑦。閉じる符号が 4000 か） |
 | `agentApiRelayLinkStateMachine.opening` | 運ぶ値 `isAimedByDialog` |
 | 升 `opening` × `relayLinkClosed` | → `unlinked` [`isAimedByDialog`] / `raiseNotice`（`RS-100`）（`AG-14` の ⑤）<br>→ `unlinked` [not `isAimedByDialog`]（今のまま。告げない） |
 | 升 `linked`・`retrying`・`relinked` × `relayLinkClosed` | 今の枝より先に → `unlinked` [`isRefusedForVersion`] / `raiseNotice`（`RS-101`）（`AG-12` の ②。繋ぎ直さない） |
 | `openSurface` の面 | `surfaceName` の値に `U-69` を足す。ガード `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） |
-| 升 `openSurface` の閉 × `agentApi/agentApiEntryPressed` | → 開（`U-69`）[`agentApiEnablingStateMachine.disabled` & `isUrlWithoutRelayKey`]（`AG-14` の ①）。開いている面があれば差し替える（`S-99g`、`U-60` と同じ升の形） |
+| 升 `openSurface` の閉 × `screen/relayConnectionAsked` | → 開（`U-69`）（`AG-14` の ①）。開いている面があれば差し替える（`S-99g`、`U-60` と同じ升の形） |
 | 新しい出来事 `relayConnectionAnswered`（入力: `U-69` の 2 つのボタン。運ぶ値 `isProceeding`） | [`isRelayConnectionSurface` & `isProceeding`] / `checkRelayAddress`（シェルが入力欄の文字を照らす）<br>[`isRelayConnectionSurface` & not `isProceeding`] → 閉（`AG-14` の ④） |
 | 新しい出来事 `relayAddressMatched`（副作用の結果） | → 閉 / シェルが宛先を窓のアドレスに据え、`relayLinkCloseAsked` と `relayLinkOpenAsked`（`isAimedByDialog` 真）を送る（`AG-14` の ③） |
 | 新しい出来事 `relayAddressMismatched`（副作用の結果） | → 自己（開いたまま）/ `raiseNotice`（`RS-99`）（`AG-14` の ③） |
