@@ -157,16 +157,16 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-89': '6223323e361df6ff',
   'RS-90': '1865b12dbce8efb2',
   'RS-91': '36d84a098406734b',
-  'RS-92': '3836ead469a0a6c0',
+  'RS-92': '5a28b4e0f4f3f4aa',
   'RS-95': 'cd8a6776ff0cb8b3',
   // Why: CR-870 -- words of BGQA21 round 2 Q1 = a, "the" in lower case before the pj15 name (review M1, 2026-12-06);
   // re-read with its scene when the scene row moved to IMPS-2022 at integration (CR-866 holds IMPS-2021).
   'RS-96': 'dabf97be40b39762',
   'RS-97': '01a583f5534e7aa0',
   'RS-98': '3525f342e46f4e4a',
-  // Why: CR-882 -- words of BGQA43 Q6 = a (RS-99) and BGQA49 Q1-3 = a (RS-100), read with their scenes (2026-12-12).
+  // Why: CR-882 -- words of BGQA43 Q6 = a (RS-99), BGQA49 Q1-3, BGQA51 and BGQA52 (RS-100, and RS-92 private window), read with their scenes (2026-12-12).
   'RS-99': 'b5c80ed773f2cb79',
-  'RS-100': '113761a92844cc7c',
+  'RS-100': '2412946234ac9ed1',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {
