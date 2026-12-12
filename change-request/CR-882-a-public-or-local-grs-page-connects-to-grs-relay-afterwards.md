@@ -309,14 +309,14 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
 | `perf-pending.md` | 本 CR が 323 の行を足した（検査 66）。統合役は手元の測定で行を閉じる |
 | 図 | `npm run gen:relations` は `source-relations.json` を書いたが、図を描く道具（drawio-uml）がクラウドに無いので図は描き直していない（`CR-880` と同じく、統合役が手元で描き直す） |
 
-持ち主への問い: ❓ 3 つ。1 と 2 は BGQA49 の問 1 の 2・問 2 の 2 に入れる（BOSS-Coordinator が持つ GQA）。
+持ち主への問い: 残 ❓ 1 つ（問 1）。2 と 3 は BGQA49 で答えが出た（2026-12-12）。
 
-1. ❓ **`RS-100` の起こし直した文を確かめる（BGQA49 の問 1 の 2）。** 本 CR が当てた文:
+1. ❓ **`RS-100` の文を、人がすることを番号付きの手順で書き直す（BGQA49 の問 1 の 3）。** 持ち主は問 1 の 2 の文を差し戻した（「AI に readPageUrl を呼ばせてください。の意味が分からん」「もっとシンプルにならんのか？ ならない場合はせめて 1. 2. ... と箇条書きにしろ」「GRS の「Agent API」ボタン（ロボの顔マーク）ってことか？ ならそう書け …ボタンかアイコンかは用語集に合わせろ」）。問 1 の 3 の案は報告で BOSS-Coordinator に渡した。答えが出るまで、本 CR は問 1 の 2 の文を置いたままにする。問 1 の 2 の文（差し戻し）:
    - 文: 「GRS のページは GRS Relay に接続できませんでした」/ "The GRS page could not connect to GRS Relay."
    - 次の一手: 「アドレス バーの左のボタンで「ローカル ネットワーク」を許可してください。次に、AI に readPageUrl を呼ばせてください。AI が新しい pageUrl を答えます。最後に、「Agent API」を押し、「GRS Relay に接続する」の窓の入力欄に、AI が答えた pageUrl を貼ってください」/ "Allow "Local network" with the button at the left of the address bar. Next, ask the AI to call readPageUrl. The AI answers a new pageUrl. Last, press Agent API, and paste the pageUrl that the AI answered into the field of the Connect to GRS Relay window."
    - ⭐ `RS-100` を告げた後、`Agent API` は無効に戻る（`AG-14` の ⑤）ので、次の一手は「Agent API を押す」から窓を立て直させる。
-2. ❓ **`QN-18` の問いの文を確かめる（BGQA49 の問 2 の 2）。** 本 CR が当てた文: 「GRS のページと GRS Relay の版が違います。ダウンロードページを開きますか？ ダウンロードページで、GRS と GRS Relay の両方を新しい版にしてください」/ "The GRS page and GRS Relay are different versions. Open the download page? On the download page, download the latest GRS and GRS Relay." 答えは「はい」「いいえ」。「はい」でダウンロードページ（`S-350`）を新しいタブで開き、「いいえ」では何もしない。どちらでも繋ぎ直さない。
-3. ❓ **面 `U-69` の用語集の名を `GRS Relay Connection Dialog`（`GRS Relay 接続ダイアログ`）にするか。** 画面には出ない（画面の題は窓の語の `title`「GRS Relay に接続する」）が、仕様と試験と用語集が使う名である。
+2. ✅ **`QN-18` の問いの文（BGQA49 の問 2 の 2 は a、案のまま）。** 本 CR が当てた文: 「GRS のページと GRS Relay の版が違います。ダウンロードページを開きますか？ ダウンロードページで、GRS と GRS Relay の両方を新しい版にしてください」/ "The GRS page and GRS Relay are different versions. Open the download page? On the download page, download the latest GRS and GRS Relay." 答えは「はい」「いいえ」。「はい」でダウンロードページ（`S-350`）を新しいタブで開き、「いいえ」では何もしない。どちらでも繋ぎ直さない。
+3. ✅ **面 `U-69` の用語集の名は `GRS Relay Connection Dialog`（`GRS Relay 接続ダイアログ`）（BGQA49 の問 3 は a）。** 画面には出ない（画面の題は窓の語の `title`「GRS Relay に接続する」）が、仕様と試験と用語集が使う名である。
    - a（推奨）: `GRS Relay Connection Dialog` —— `GRS Relay` を略さない（UW-11）。`Watermark Unlock Dialog` と同じ「何の＋Dialog」の形。
    - b: `Relay Connection Dialog` —— 短いが、`GRS Relay` の略になる。
 
