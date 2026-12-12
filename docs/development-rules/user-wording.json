@@ -28,7 +28,7 @@
   {"id": "UW-2", "ja": "ダウンロードページ", "en": "download page", "meaning": "配るファイルを置いたページの名", "avoidJa": ["入手のページ", "入手の頁"], "avoidEn": [], "appliesTo": ["readme", "release-notes", "about-page"], "remark": ""},
   {"id": "UW-3", "ja": "インストールする", "en": "install", "meaning": "アプリ・MCP サーバー・拡張機能を足す", "avoidJa": ["入れる"], "avoidEn": ["put in"], "appliesTo": ["readme", "release-notes", "download-page", "demo-readme"], "remark": ""},
   {"id": "UW-4", "ja": "インストール方法", "en": "How to install", "meaning": "足し方を説く節の見出し", "avoidJa": ["入れ方"], "avoidEn": [], "appliesTo": ["readme", "release-notes", "download-page"], "remark": ""},
-  {"id": "UW-5", "ja": "ダウンロードせずに使う", "en": "use it without downloading", "meaning": "ブラウザーで開くだけの使い方", "avoidJa": ["入れずに使う"], "avoidEn": ["no install"], "appliesTo": ["readme", "release-notes", "download-page"], "remark": ""},
+  {"id": "UW-5", "ja": "ダウンロードせずに使う", "en": "use GRS without downloading", "meaning": "ブラウザーで開くだけの使い方", "avoidJa": ["入れずに使う"], "avoidEn": ["no install"], "appliesTo": ["readme", "release-notes", "download-page"], "remark": ""},
   {"id": "UW-6", "ja": "再インストールする", "en": "reinstall", "meaning": "足したものを足し直す", "avoidJa": ["入れ直す"], "avoidEn": ["put back"], "appliesTo": ["release-notes", "download-page"], "remark": ""},
   {"id": "UW-7", "ja": "アンインストールする", "en": "uninstall", "meaning": "足したものを取り除く", "avoidJa": ["外す", "抜く"], "avoidEn": ["take out"], "appliesTo": ["release-notes", "download-page"], "remark": ""},
   {"id": "UW-8", "ja": "起動する", "en": "start", "meaning": "アプリ・サーバーを動かし始める", "avoidJa": ["立ち上げる", "起こす"], "avoidEn": ["wake"], "appliesTo": ["readme", "release-notes", "download-page", "demo-readme"], "remark": ""},

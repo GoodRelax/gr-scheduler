@@ -13,7 +13,7 @@
 | UW-2 | ダウンロードページ | download page | 配るファイルを置いたページの名 | 入手のページ・入手の頁 | - | `readme`, `release-notes`, `about-page` | - |
 | UW-3 | インストールする | install | アプリ・MCP サーバー・拡張機能を足す | 入れる | put in | `readme`, `release-notes`, `download-page`, `demo-readme` | - |
 | UW-4 | インストール方法 | How to install | 足し方を説く節の見出し | 入れ方 | - | `readme`, `release-notes`, `download-page` | - |
-| UW-5 | ダウンロードせずに使う | use it without downloading | ブラウザーで開くだけの使い方 | 入れずに使う | no install | `readme`, `release-notes`, `download-page` | - |
+| UW-5 | ダウンロードせずに使う | use GRS without downloading | ブラウザーで開くだけの使い方 | 入れずに使う | no install | `readme`, `release-notes`, `download-page` | - |
 | UW-6 | 再インストールする | reinstall | 足したものを足し直す | 入れ直す | put back | `release-notes`, `download-page` | - |
 | UW-7 | アンインストールする | uninstall | 足したものを取り除く | 外す・抜く | take out | `release-notes`, `download-page` | - |
 | UW-8 | 起動する | start | アプリ・サーバーを動かし始める | 立ち上げる・起こす | wake | `readme`, `release-notes`, `download-page`, `demo-readme` | - |
