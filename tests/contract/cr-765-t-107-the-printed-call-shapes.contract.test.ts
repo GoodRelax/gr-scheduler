@@ -257,6 +257,7 @@ describe('AM-25 and AM-19 divide the delay analysis between them, and say so in 
         checked += 1
       }
     }
-    expect(checked).toBe(6)
+    // Why: CR-879 adds two pairs to AM-19 (readTableRows AM-28, readDocument AM-3), so the six become eight.
+    expect(checked).toBe(8)
   })
 })
