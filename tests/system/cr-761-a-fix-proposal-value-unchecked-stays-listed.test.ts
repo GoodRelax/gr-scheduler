@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { bare, specTable } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { BASE_SCREEN, openDocument, pressEntrance, settle } from './cr-570-tree-state-stage'
+import { dismissImportReport } from './import-report'
 import { rowOf } from './sws-case'
 import { taskGroupsDocument } from './w3-t1-stage'
 
@@ -137,6 +138,7 @@ test('SV-7 / T-374: a task unchecked in the fix proposals stays listed unchecked
   const page = stage.page
   try {
     await openDocument(page, 'cr-761.json', proposingDocument())
+    await dismissImportReport(page)
     expect(await pressEntrance(page, 'IC-107'), 'IC-107 is on the screen').toBe(true)
     expect(await pressEntrance(page, 'IC-155'), 'IC-155 is on the screen').toBe(true)
     const rows = await proposalRows(page)
