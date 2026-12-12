@@ -647,7 +647,7 @@ src/
 | UF-125 | `AdvanceScreenSession` | `agent-api-values.ts` | `pure` | `Agent API` の領域の遷移（表 T-296）と、そこから生成した型と初期値の区画 | — |
 | UF-186 | `McpToolTranslator` | `mcp-tool-translator.ts` | `pure` | MCP の道具の一覧・呼び出し・答えを、`Agent API` のメンバの中継の呼び出しと答えへ相互に写す（表 T-035 の `AG-12` の ④ ⑤、`_assets/design-mcp-relay.md` の 3.1） —— ページが繋がっていないときの答えも、理由の区分 `pageNotConnected` の拒否の値として写す | `FR-150`（`OW-2`） |
 | UF-187 | `McpRelayServer` | `mcp-relay-server.ts` | `non-pure` | MCP の客の呼び出しを、自分が `127.0.0.1` で配ったページへ運び、答えを返す（表 T-035 の `AG-12` の ① 〜 ③ ⑤ ⑦、`_assets/design-mcp-relay.md` の 3 〜 5） —— 起動ごとの鍵・繋いだページ・待っている呼び出し・溜めた変更の通知を現在値として持つ。<br>`AM-37` では、`UF-244` で人の PC の既定のブラウザーに自分が配るページのアドレスを開かせ、答えを返す（表 T-035 の `AG-12` の ④） | — |
-| UF-244 | `McpRelayServer` | `default-browser.ts` | `non-pure` | `AM-37` で、OS が URL を既定のブラウザーへ渡す道具を選び、シェルを通さずに取次のページのアドレス 1 つを渡して起動し、`AM-37` の答え（表 T-400 の `AV-24`）を組む（表 T-035 の `AG-12` の ④、`_assets/design-mcp-relay.md` の 5・7、CR-880） —— 起動の判定は、OS が道具を始められたかだけである | — |
+| UF-244 | `McpRelayServer` | `default-browser.ts` | `non-pure` | `AM-37` で、OS が URL を既定のブラウザーへ渡す道具を選び、シェルを通さずに起動し（呼ぶたびに変わる引数は取次のページのアドレス 1 つだけ）、`AM-37` の答え（表 T-400 の `AV-24`）を組む（表 T-035 の `AG-12` の ④、`_assets/design-mcp-relay.md` の 5・7、CR-880） —— 起動の判定は、OS が道具を始められたかだけである | — |
 | UF-245 | `McpRelayServer` | `page-admission.ts` | `pure` | 取次に繋ぎに来たページを受けるかを判じる（表 T-035 の `AG-12` の ⑦、`_assets/design-mcp-relay.md` の 3.2、CR-882） —— WebSocket の昇格の求めの origin が 3 つ（取次の origin・`https://goodrelax.github.io`・`null`）のどれかかと、最初の文の鍵が起動ごとの鍵と合うかを先に、鍵が合ったときだけ 2 つの版（表 T-107 の `AM-1`・`AM-2`）が取次の版と合うかを後に照らし、受ける・鍵の違い・版の違いのどれかを返す。<br>締め切りの時計・接続を閉じること・記録は `UF-187` に残る | — |
 
 ⚠️ `semi-pure-mutable` と `non-pure` が同じユニットに載ることは `R7.9` に反しない。  
