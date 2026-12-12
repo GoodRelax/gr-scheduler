@@ -3,7 +3,7 @@ TODO-INTEGRATOR list: version, tag, commit, date; drawing-speed statement; inter
 Material: changelog.md rows 20261107T231746Z to 20261209T003000Z, the change-request folder, and git log. Cross-check the CR list with: git log --format=%s 28109ba0..origin/develop | grep -oE 'CR-?[0-9]{3}' | sort -u (the changelog alone misses CR-863).
 CR-879 and CR-880 (planned): write a CR only when the build holds the CR. If the build holds CR-879, add a row to the AI table (guidance for an AI that sees GRS for the first time). If the build holds CR-880, add a row (the tool that opens the page of GRS in the default browser; use the ruled name). Otherwise write nothing about the CR.
 Fixed defects: list a DFC only when fixed-defects.md holds the row on the day of the release. Candidates measured on 2026-12-12 in defects.md: DFC-2310, DFC-3631, DFC-4029 (measured); DFC-3844, DFC-4032, DFC-4033, DFC-4035 (waiting for a measurement). DFC-3845 changed the specification only. DFC-4031 is not fixed.
-Open for the owner: UW-5 "use it without downloading" uses the pronoun "it", which rule 07 does not allow outside the fixed phrases. -->
+Open for the owner: GQA pending (BGQA number from the integrator) on UW-5, whose English "use it without downloading" breaks rule 07; the draft already says "Use GRS without downloading". -->
 
 # GoodRelax Scheduler -- Beta-TODO-INTEGRATOR
 
@@ -55,7 +55,7 @@ GoodRelax Scheduler (GRS) Beta is the first beta release of a schedule chart edi
 
 ## How to install
 
-- **Use it without downloading:** open <https://goodrelax.github.io/gr-scheduler/> in your browser.
+- **Use GRS without downloading:** open <https://goodrelax.github.io/gr-scheduler/> in your browser.
 - **Offline:** download `GRS.html` from <https://goodrelax.github.io/gr-scheduler/download/> (or from the assets of the release), save `GRS.html` anywhere and open `GRS.html` in your browser.
 - **With an AI:** download `grs-relay.mcpb` and follow the steps on the download page. If you use an alpha GRS Relay, reinstall GRS Relay.
 - **Server-sync demo (Windows):** download `grs-server-sync-demo.zip`, unzip the file and follow the README of the demo.
@@ -77,13 +77,13 @@ Each line links to the change request, where the details are. The lines cover th
 | [CR-866](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-866-the-property-panel-width-follows-the-one-object-it-draws.md) | The width of the Properties Panel follows the kind of the one object whose fields the panel shows. |
 | [CR-871](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-871-the-folding-controls-say-expand-and-arm-by-what-is-collapsed.md) | The task group buttons say "expand", and the buttons fade by whether a task group is collapsed: the Expand One Level Button, the Expand Below Button and the Collapse Below Button. |
 | [CR-874](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-874-every-text-field-takes-esc-the-same-way-and-the-in-4-ladder-alone-decides.md) | Esc works the same way in every text field: the first Esc cancels the edit in progress and returns the focus from the field to the container of the field. |
-| [CR-875](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-875-a-palm-grab-dragged-past-the-click-distance-shows-the-closed-hand.md) | When you drag from an Open Hand past the click distance, the pointer shows the closed hand until you release the button. |
+| [CR-875](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-875-a-palm-grab-dragged-past-the-click-distance-shows-the-closed-hand.md) | When you press a Grab Margin under the Open Hand and drag past the click distance, the pointer shows the Closed Hand until you release the button. |
 | [CR-873](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-873-the-watermark-is-fainter-larger-and-keeps-its-dark-theme-contrast.md) | The watermark is fainter and larger. The dark theme keeps the opacity of the earlier version. |
 | [CR-876](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-876-the-notification-box-is-painted-yellow.md) | GRS paints the notification box yellow, so a notice is easier to notice. |
-| [CR-856](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-856-five-behaviors-the-term-rulings-change.md) | Four behaviors changed after the term rulings: the Document Settings gain a "document information" group; the Holiday Settings Window replaces the holiday settings face; the Delay Diagnosis report gains an "estimated finish" column; and the Fix Log gains a "fixed by" column (a person or an AI). |
+| [CR-856](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-856-five-behaviors-the-term-rulings-change.md) | Four behaviors changed after the term rulings: the Document Settings gain a "document information" group; the holiday settings become the Holiday Settings Window; the Delay Diagnosis Report Window gains an "estimated finish" column; and the Fix Log gains a "fixed by" column (a person or an AI). |
 | [CR-870](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-870-the-seven-spec-values-bgqa21-left-open-are-settled.md) | The specification settles seven behaviors that the specification had left open. Pressing the Delay Diagnosis with no status date says that GRS did not diagnose because no status date exists. GRS refuses a file that does not match the MSPDI schema and names the schema. When two dependency lines point to different targets, GRS draws the later line in the document order in front. |
 | [CR-863](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-863-delay-diagnosis-does-not-mark-a-plan-without-parent-tasks-unreliable.md) | The Delay Diagnosis no longer marks a plan as unreliable when the plan has no parent tasks. |
-| [CR-878](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-878-the-fix-choice-buttons-name-the-dependency-line-without-pointing-words.md) | The buttons that choose a fix name the dependency line without a pointing word: "Delete Dependency Line" in place of "Delete the Dependency Line", and "Advance Status Date to Actual Date" in place of "Advance Status Date to the Actual Date". |
+| [CR-878](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-878-the-fix-choice-buttons-name-the-dependency-line-without-pointing-words.md) | The buttons that choose a fix name the dependency line without a pointing word: "Keep the Dependency Line" in place of "Keep This Dependency Line". The other two buttons keep the English names "Delete the Dependency Line" and "Move the Status Date to the Actual Date". |
 
 ### Files and GRS JSON
 
@@ -111,7 +111,8 @@ The main renames of the Agent API:
 | `readDocument`: `includeCarry` | `includesPassthrough` |
 | `readSearchRows`, `readTableRows`: `filters` | `followsScreenFiltersAndSort` (a boolean) |
 | `closeWindow`: `which`; `watchChanges`: `waitMs` | `tableWindow`; `waitMilliseconds` |
-| the six export tools: `overwrite`; `fixKeys` | `canOverwrite`; `fixProposalKeys` |
+| the six export tools: `overwrite` | `canOverwrite` |
+| `applyFixProposals` (alpha `issueDelayFixes`): `fixKeys` | `fixProposalKeys` |
 | `applyCommands`: `kind`, and many command names (for example `fitScheduleToScreen`, `cycleTaskPlanActualState`) | `type`, `zoomToFit`, `cycleTaskProgressStatus`, and the other renamed commands |
 | `delayDiagnosticsReport`, `delayFixLog`, `delayFixProposals` | `delayDiagnosisReport`, `fixLog`, `fixProposals` |
 

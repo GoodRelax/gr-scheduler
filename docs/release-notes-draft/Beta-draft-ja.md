@@ -3,7 +3,7 @@ TODO-INTEGRATOR の一覧: 版・タグ・コミット・日付、描画速度�
 材料: changelog.md の 20261107T231746Z 〜 20261209T003000Z の行、change-request フォルダ、git log。CR の一覧は git log --format=%s 28109ba0..origin/develop | grep -oE 'CR-?[0-9]{3}' | sort -u でも照らす（変更履歴だけでは CR-863 が漏れる）。
 CR-879 と CR-880（予定）: ビルドに入った CR だけを書く。CR-879 が入ったら、AI の表に 1 行足す（初めて GRS を見る AI に向けた案内）。CR-880 が入ったら、1 行足す（既定のブラウザーで GRS のページを開く道具。裁定された名を使う）。入らなかった CR は何も書かない。
 直した不具合: リリースの日に fixed-defects.md に行がある DFC だけを載せる。2026-12-12 に defects.md で測った候補: DFC-2310・DFC-3631・DFC-4029（実測済）、DFC-3844・DFC-4032・DFC-4033・DFC-4035（実測待ち）。DFC-3845 は仕様だけの修正。DFC-4031 は直っていない。
-持ち主への問い: UW-5「ダウンロードせずに使う」の英語 "use it without downloading" は代名詞 "it" を含み、規則 07 の決まった言い回しの許しに入っていない。 -->
+持ち主への問い: GQA 待ち（BGQA の番号は統合役が付ける）。UW-5 の英語 "use it without downloading" が規則 07 に反する。下書きは "Use GRS without downloading" にしてある。 -->
 
 # GoodRelax Scheduler -- Beta-TODO-INTEGRATOR
 
@@ -80,10 +80,10 @@ GoodRelax Scheduler（GRS）の最初の β 版です。1 つの HTML ファイ�
 | [CR-875](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-875-a-palm-grab-dragged-past-the-click-distance-shows-the-closed-hand.md) | てのひらの掴み代を押してクリックの距離を超えて引くと、ボタンを離すまで握った手のポインターを出す。 |
 | [CR-873](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-873-the-watermark-is-fainter-larger-and-keeps-its-dark-theme-contrast.md) | 透かしを薄く、大きくした。暗いテーマの濃さは前の版のまま保つ。 |
 | [CR-876](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-876-the-notification-box-is-painted-yellow.md) | GRS は通知ボックスを黄色で塗る。通知に気づきやすくなった。 |
-| [CR-856](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-856-five-behaviors-the-term-rulings-change.md) | 語の裁定で 4 つの振る舞いが変わった。文書設定に「文書情報」の組が増えた。休日の設定が休日設定ウィンドウになった。遅延診断のレポートに「終了見込み」の列が増えた。修正の記録に「修正者」（人か AI か）の列が増えた。 |
+| [CR-856](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-856-five-behaviors-the-term-rulings-change.md) | 語の裁定で 4 つの振る舞いが変わった。文書設定に「文書情報」の組が増えた。休日の設定が休日設定ウィンドウになった。遅延診断レポートウィンドウに「終了見込み」の列が増えた。修正の記録に「修正者」（人か AI か）の列が増えた。 |
 | [CR-870](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-870-the-seven-spec-values-bgqa21-left-open-are-settled.md) | 仕様が決めていなかった 7 つの振る舞いを決めた。基準日が無いまま遅延診断を押すと、基準日が無いので診断しなかったことを知らせる。MSPDI のスキーマに合わないファイルは、スキーマの名を添えて断る。向かう先の違う依存線は、文書の並びで後の線を手前に描く。 |
 | [CR-863](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-863-delay-diagnosis-does-not-mark-a-plan-without-parent-tasks-unreliable.md) | 遅延診断は、親タスクの無い予定を「信頼できない」と印さなくなった。 |
-| [CR-878](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-878-the-fix-choice-buttons-name-the-dependency-line-without-pointing-words.md) | 修正の候補を選ぶボタンの名から指す語を外した。「その依存線を消す」は「依存線を消す」に、「基準日を、その実績の日へ進める」は「基準日を実績の日へ進める」になった。 |
+| [CR-878](https://github.com/GoodRelax/gr-scheduler/blob/main/change-request/CR-878-the-fix-choice-buttons-name-the-dependency-line-without-pointing-words.md) | 修正の候補を選ぶボタンの名から指す語を外した。「この依存線を残す」は「依存線を残す」に、「その依存線を消す」は「依存線を消す」に、「基準日を、その実績の日へ進める」は「基準日を実績の日へ進める」になった。 |
 
 ### ファイルと GRS JSON
 
@@ -111,7 +111,8 @@ Agent API の主な改名:
 | `readDocument` の `includeCarry` | `includesPassthrough` |
 | `readSearchRows`・`readTableRows` の `filters` | `followsScreenFiltersAndSort`（真偽の値） |
 | `closeWindow` の `which`、`watchChanges` の `waitMs` | `tableWindow`、`waitMilliseconds` |
-| 書き出しの 6 つの道具の `overwrite`、`fixKeys` | `canOverwrite`、`fixProposalKeys` |
+| 書き出しの 6 つの道具の `overwrite` | `canOverwrite` |
+| `applyFixProposals`（α 版は `issueDelayFixes`）の `fixKeys` | `fixProposalKeys` |
 | `applyCommands` の `kind` と、多くの命令の名（例: `fitScheduleToScreen`・`cycleTaskPlanActualState`） | `type`・`zoomToFit`・`cycleTaskProgressStatus` ほか、改めた命令の名 |
 | `delayDiagnosticsReport`・`delayFixLog`・`delayFixProposals` | `delayDiagnosisReport`・`fixLog`・`fixProposals` |
 
