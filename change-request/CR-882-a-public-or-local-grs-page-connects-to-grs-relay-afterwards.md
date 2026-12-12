@@ -5,10 +5,10 @@
 > 持ち主の裁定: BGQA43（`/mnt/project-files/b-relay-attach/goodrelax-qa-bxx-relay-attach.md` の問 3〜6）—— 問 3 a（`PO-7` に `ws://127.0.0.1:*` を足す、`CN-6` の注も）、問 4 b（取次の origin・`https://goodrelax.github.io`・`null` を受ける。会社用の GRS は会社専用に作る）、問 5 a（繋ぐときに `agentApiVersionUtc` と `schemaVersion` を比べ、違えば断って告げる）、問 6 a（窓と知らせの言葉は案のとおり）。
 > PR #65（`CR-880`）の上に積んだ —— `AG-12` の ④ と `design-mcp-relay.md` の 3.1・5・7 を同じ所で直すので、ぶつかりを無くすためである。統合役は PR #65 を先に、本 CR を後に取り込む。
 > 新しい ID（2026-12-12 01:30 UTC に、本枝の起点 `3f0a228b` と、開いている PR #64・#66・#67・#68 の枝の差分で測った。`retired.py` も引いた）:
-> 表 T-035 の `AG-14`（`AG` は `AG-1`〜`AG-12`、`AG-11` は退役。`AG-13` は `docs/review/inventory/A04-decided-discarded.md` が昔の別の意味で使ったので飛ばした —— 02 の 2.6「古い名前を別の用語に使い回さない」）、表 T-103 の `U-69`（最大は `U-68`）、表 T-233 の `RS-99`・`RS-100`（最大は `RS-98`）、表 T-234 の `QN-18`（最大は `QN-17`）、`EP-25`（最大は `EP-24`）。⭐ 初めの版は版の違いを理由 `RS-101` で告げたが、BGQA49 の問 2（持ち主「ダウンロードページを開きますか？ yes/ no が欲しい」）で問い `QN-18` に替え、`RS-101` は出さなかった（一度も develop に入っていないので退役の行は要らない）。
+> 表 T-035 の `AG-14`（`AG` は `AG-1`〜`AG-12`、`AG-11` は退役。`AG-13` は `docs/review/inventory/A04-decided-discarded.md` が昔の別の意味で使ったので飛ばした —— 02 の 2.6「古い名前を別の用語に使い回さない」）、表 T-103 の `U-69`（最大は `U-68`）、表 T-233 の `RS-99`・`RS-100`（最大は `RS-98`）、表 T-234 の `QN-18`（最大は `QN-17`）、`EP-25`（最大は `EP-24`）、表 T-075 の `UF-245`・`UF-246`（最大は `UF-244`。2026-12-12 02:40 UTC に開いている PR の枝 11 本の差分と develop を引いた —— どこにも無い）。⭐ 初めの版は版の違いを理由 `RS-101` で告げたが、BGQA49 の問 2（持ち主「ダウンロードページを開きますか？ yes/ no が欲しい」）で問い `QN-18` に替え、`RS-101` は出さなかった（一度も develop に入っていないので退役の行は要らない）。
 > 測った命令: `grep -ohE "\bAG-[0-9]+[a-z]?\b" -r docs/spec | sort -u`、`grep -ohE "\bU-[0-9]+\b" -r docs/spec | sort -t- -k2 -n -u | tail -1`（`RS`・`EP` も同じ）、`git diff origin/develop...origin/<枝> | grep -oE "\b(AG-1[1-9]|U-69|RS-99|RS-10[0-9]|EP-25)\b"`（どの枝にも無い）。
 > CR の番号: `change-request/` の最大は `CR-878`、開いている PR が `CR-879`（#64）・`CR-880`（#65・#68）・`CR-881`（#67）を使う（`gh api "repos/GoodRelax/gr-scheduler/pulls?state=open"`、2026-12-12 01:05 UTC）ので `CR-882` とした。
-> 触ってよいファイル: 本書、`docs/spec/spec-ch6-7.md`（`PO-7`）、`docs/spec/spec-ch1-3.md`（`CN-6`・`CHN-13`）、`docs/spec/spec-ch4-15.md`（`AG-12` の ① ② ⑦、`AG-14`）、`docs/spec/spec-ch4-09.md`（`UZ-13`）、`docs/spec/spec-ch4-14.md`（`EP-25`）、`docs/spec/spec-ch4-13.md`（`FR-020` の後の文の「表 T-103 の 65 行」を 66 行に —— 検査 9 が数を照らす）、`docs/spec/_assets/design-mcp-relay.md`（1・3.1・3.2・4・5・7）、`docs/spec/_source/glossary-tables.json`（`U-69`）、`docs/spec/_source/glossary.json`（1 語）、`docs/spec/_source/notice-reasons.json`（`RS-99`・`RS-100`・`QN-18`）、`docs/spec/_source/display-words.json`（理由 2 つと問い 1 つの語と窓の語）、`tools/generate_display_words.py`（窓の語の群を 1 つ）、`docs/development-records/changelog.md`（1 行）・`docs/development-records/perf-pending.md`（1 行）・`docs/development-records/test-inventory.md`（生成）、それらから `npm run gen` が書く生成物（`source-relations.json` を含む）、表 T-233 と辞書の数と対を押さえる試験 3 ファイル（`cr-712-…`・`t-233-reason-words-tell-the-row…`・`display-words.contract…`）。
+> 触ってよいファイル: 本書、`docs/spec/spec-ch6-7.md`（`PO-7`）、`docs/spec/spec-ch1-3.md`（`CN-6`・`CHN-13`）、`docs/spec/spec-ch4-15.md`（`AG-12` の ① ② ⑦、`AG-14`）、`docs/spec/spec-ch4-09.md`（`UZ-13`）、`docs/spec/spec-ch4-14.md`（`EP-25`）、`docs/spec/spec-ch4-13.md`（`FR-020` の後の文の「表 T-103 の 65 行」を 66 行に —— 検査 9 が数を照らす）、`docs/spec/spec-ch5-01.md`（表 T-075 の `UF-245`・`UF-246`、表 T-063 の `UT-11`・`UT-19`、表 T-074 の `SU-3` の数）、`tools/generate_unit_tree.py` が書く空のユニット 2 つ、`docs/spec/_assets/design-mcp-relay.md`（1・3.1・3.2・4・5・7）、`docs/spec/_source/glossary-tables.json`（`U-69`）、`docs/spec/_source/glossary.json`（1 語）、`docs/spec/_source/notice-reasons.json`（`RS-99`・`RS-100`・`QN-18`）、`docs/spec/_source/display-words.json`（理由 2 つと問い 1 つの語と窓の語）、`tools/generate_display_words.py`（窓の語の群を 1 つ）、`docs/development-records/changelog.md`（1 行）・`docs/development-records/perf-pending.md`（1 行）・`docs/development-records/test-inventory.md`（生成）、それらから `npm run gen` が書く生成物（`source-relations.json` を含む）、表 T-233 と辞書の数と対を押さえる試験 3 ファイル（`cr-712-…`・`t-233-reason-words-tell-the-row…`・`display-words.contract…`）。
 
 ---
 
@@ -54,6 +54,8 @@
 10. ⭐ **新しい場面の行（`SCN-`）は仕様に足さず、Gherkin を 6 節に置いた。** `CR-846`・`CR-880` の形。
 11. ⭐ **状態機械の原稿（`state-machines.json`）は本 CR で直さず、6 節に升を書いて実装の波に渡した。** 02 の 3.5（原稿の行と、それを読むコードを同じ波で着地させる）—— 原稿に出来事と升を足すと、生成した型が変わり、読むコードが無いまま型検査と状態機械の網羅の試験が赤くなる。
 12. ⭐ **取次の MCP の案内（`mcpInstructions`）とダウンロードページの手順は本 CR で変えない（4 節）。** 窓の説明が、AI に `readPageUrl` を呼ばせて `pageUrl` を貼るよう人に言うので、AI の側は今の案内で足りる。
+13. ⭐ **分けるユニットの名と純粋性を決めた（PR #74 の頼み、実装の担当の推奨に沿う）。** `page-admission.ts`（`pure`）は、受けるかの判じだけを持ち、時計・接続を閉じること・記録は `mcp-relay-server.ts` に残す —— 判じを純粋にしておけば、`ws` の客を立てずに試験で照らせる。`text-entry-surfaces.ts`（`pure`）は、`U-60` と `U-69` の段を持つ —— 2 つの面は「立てる・答える・合う・合わない」の同じ形である。同じ部品の中のファイルの循環は検査 19（LR-3、部品の間だけを見る）に掛からない。基準線を上げる案（JDG-520 の形）は、持ち主の裁定が要るので採らなかった。
+14. ⭐ **実装が `published-entries.json` の `PI-37`（`ScreenRenderer`）に足した `downloadPageAddress` を追認した（PR #74 の頼み）。** 置き場は正しい —— `S-350` の値は `ScreenRenderer` の `notices.ts` が持ち、同じ `PI-37` に同じ種類の `converterAddress`（変換のページの宛先）が既にある。`SingleHtmlShell` が `notices.ts` へ直に手を伸ばすと検査 19（LR-2）が断る。⭐ 原稿の行は、読むコードと同じ波（PR #74）で着地させる（02 の 3.5）—— 本枝に足すと、輸出の無い名として検査 26b が赤くなる。
 
 ---
 
@@ -74,6 +76,7 @@
 | 11 | 1 に窓の道、3.1 の「版を比べない」を「比べる」に、3.2 に最初の文の 2 つの版と 3 つの origin、4 の 3・4、5 に窓の初めの試みと閉じる符号 4000、7 に 3 つの origin と `null` の守り | — | `docs/spec/_assets/design-mcp-relay.md` |
 | 12 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
 | 13 | 測る待ちの表に 1 行（`src/` の生成物が変わるので —— 検査 66） | — | `docs/development-records/perf-pending.md` |
+| 14 | 実装（PR #74）で手書きの上限 1,000 行（JDG-695、検査 100）を超えた 2 ファイルを分けるユニットを 2 つ足す: 取次がページを受けるかの判じ（origin・鍵・版）と、文字を照らす 2 つの面（`U-60`・`U-69`）の段。基準線は上げない | 表 T-075 の `UF-245`・`UF-246`、表 T-063 の `UT-11`・`UT-19`、表 T-074 の `SU-3`（222 → 224） | `docs/spec/spec-ch5-01.md`、空のユニット `src/framework/mcp-relay-server/page-admission.ts`・`src/use-case/advance-screen-session/text-entry-surfaces.ts`（生成）、`changelog.md` の 0.29 の行の「2 つより多いユニット」の数 |
 
 ## 2. 影響（`impact.py` と `induced.py` で測った。8 節に再現の手順）
 
@@ -130,9 +133,10 @@ impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参�
 | --- | --- | --- | --- | --- |
 | tables | 変わらない | 400 | 400 | 当たり |
 | figures | 変わらない | 30 | 30 | 当たり |
-| rows | +6（`AG-14`・`U-69`・`RS-99`・`RS-100`・`QN-18`・`EP-25`） | 3609（PR #65 の先 `96afda17` を取り込んだ後。`3f0a228b` では 3607） | 3615 | 当たり |
+| rows | +6（`AG-14`・`U-69`・`RS-99`・`RS-100`・`QN-18`・`EP-25`）、のちに +2（`UF-245`・`UF-246`） | 3609（PR #65 の先 `96afda17` を取り込んだ後。`3f0a228b` では 3607） | 3617 | 当たり |
 | uids | 変わらない | 232 | 232 | 当たり |
 | 接頭辞ごとの行（`AG` / `EP` / `RS` / `QN` / `U`） | +1 / +1 / +2 / +1 / +1 | 12 / 24 / 86 / 14 / 65 | 13 / 25 / 88 / 15 / 66 | 当たり（BGQA49 の後に測り直した） |
+| 接頭辞 `UF` の行 | +2 | 222 | 224 | 当たり（`generate_unit_tree.py` も「224 units」と答えた） |
 | 窓の語の群（`display-words.json` の部分） | +5 | 0 | 5 | 当たり |
 
 ## 6. 継ぎ目（状態機械の原稿とコード）と試験 —— 別の席（Implementer）に回す
@@ -165,6 +169,8 @@ impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参�
 | 置き場 | 直すこと |
 | --- | --- |
 | `vite.config.ts` | `connect-src 'self' ws://127.0.0.1:*`（`PO-7`） |
+| `page-admission.ts`（`UF-245`、空で生成済み） | `mcp-relay-server.ts` から、origin・鍵・版の判じ（今の `presentedKeyOf`・`isSameVersion`・`sameKey`・`isTakenOrigin`・`upgradeRefusalOf` の判じの部分）を移す。`mcp-relay-server.ts` は 1,067 行以下（基準線）に戻す |
+| `text-entry-surfaces.ts`（`UF-246`、空で生成済み） | `screen-values.ts` から、`U-60`・`U-69` の段（`onWatermarkEntryPressed` 〜 `onRelayAddressMismatched`）を移す。`screen-values.ts` は 1,000 行以下に戻す |
 | `src/framework/mcp-relay-server/mcp-relay-server.ts` | `upgradeRefusalOf` の origin の照らしを 3 つ（`state.origin`・`https://goodrelax.github.io`・`null`）に。`relayKeyPresented` の `params` の `agentApiVersionUtc`・`schemaVersionUtc` を取次の版（生成の定数）と比べ、違うか無いときは閉じる符号 4000 で閉じる。⭐ 鍵を先に照らし、鍵が合った接続でだけ版を照らす（鍵が違えば版によらず 1008）。接続を受けてから 10 秒のうちに最初の文が来なければ 1008 で閉じる（design の 3.2）。`warn` の記録を 1 行（版は書いてよい、鍵は書かない） |
 | `src/framework/single-html-shell/agent-api-relay-link.ts` | `aimAt` が窓のアドレスも受ける形（URL の断片の鍵か、窓で渡した口と鍵）。最初の文に 2 つの版を足す。close の符号 4000 を `isRefusedForVersion` で送る。アドレスの形の照らし（純粋な関数。鍵は base64url の 43 文字） |
 | 窓（`open-modals.ts`・`open-modals-drawing.ts`・`field-editing.ts`） | `U-60` と同じ形の面 —— 題・入力欄（伏せない、`type="text"`）・説明・2 つの語のボタン。語は `display-words.json` の `relayConnectionDialog` |
