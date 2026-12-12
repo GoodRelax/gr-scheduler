@@ -55,6 +55,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-12-05T09:40:40Z', fingerprint: '4f7904590971f651e7804b1433465bc4d950ff0d65f44dbcd4394f68db1308b6' },
   // Why: CR-846 (JDG-3175) adds readPageUrl, which the relay answers, and its answer type PageConnection.
   { version: '2026-12-08T16:04:41Z', fingerprint: '8ebae8a2b85f41988b3e5c3b6f575128af2a5a41c331a311e713d93820b2307a' },
+  // Why: CR-880 adds openPageInBrowser, which the relay answers, its answer type PageOpeningOutcome and the reason browserNotOpened.
+  { version: '2026-12-12T00:05:18Z', fingerprint: 'aca8d49dc7d75696466e43c54cf6000341174c818aa8ed2bdcf011caed7bef09' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

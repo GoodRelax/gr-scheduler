@@ -29990,6 +29990,25 @@
    ]
   },
   {
+   "key": "pageOpeningOutcome",
+   "label": {
+    "en": "PageOpeningOutcome",
+    "ja": "PageOpeningOutcome"
+   },
+   "definition": {
+    "en": "The answer to openPageInBrowser: pageUrl and isPageConnected, or a refusal when GRS Relay cannot start the default browser.",
+    "ja": "openPageInBrowser への答え。pageUrl と isPageConnected を持つか、取次が既定のブラウザーを起動できなかったときの拒否である。"
+   },
+   "xGroup": "valueTypes",
+   "xSince": "2026-12-12T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "refusedBy",
    "label": {
     "en": "refusedBy",
@@ -30799,6 +30818,27 @@
     "JDG-3781"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonBrowserNotOpened",
+   "label": {
+    "en": "browserNotOpened",
+    "ja": "browserNotOpened"
+   },
+   "definition": {
+    "en": "GRS Relay could not start the default browser of the person's computer to open pageUrl.",
+    "ja": "取次が pageUrl を開くために、人の PC の既定のブラウザーを起動できなかった。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -32748,6 +32788,25 @@
    },
    "xGroup": "members",
    "xSince": "2026-12-08T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "openPageInBrowser",
+   "label": {
+    "en": "openPageInBrowser",
+    "ja": "openPageInBrowser"
+   },
+   "definition": {
+    "en": "Opens pageUrl in the default browser of the person's computer and returns pageUrl and isPageConnected. GRS Relay answers openPageInBrowser without the GRS page and opens nothing while a GRS page holds a connection to GRS Relay.",
+    "ja": "人の PC の既定のブラウザーで pageUrl を開き、pageUrl と isPageConnected を返す。取次が自分で答え、ページが取次につながっている間は何も開かない。"
+   },
+   "xGroup": "members",
+   "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
     "mcpText",

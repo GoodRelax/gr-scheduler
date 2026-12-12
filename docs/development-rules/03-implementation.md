@@ -144,6 +144,7 @@ AGENT_API_VERSION                    `Agent API` の版（`AM-1` が返す値。
 ELSEWHERE_DECLARED_FIELDS_MATCH      ほかのコンポーネントが宣言する 表 T-400 の型（`AV-13`・`AV-14`）の欄の名を型で照らす印（同じ生成器。`CR-765`）
 MEMBER_PARAMETERS                    引数を持つメンバごとの引数の名の順（表 T-107 の引数の欄。同じ生成器が `relayed-call.ts` に刷る。`CR-765`）
 READ_PAGE_URL                        取次が自分で答えるメンバ `readPageUrl` の確定名（表 T-107 の `AM-36` の `answeredBy: relay`、`AG-12` の ④。同じ生成器が `mcp-relay-server.ts` に刷る。`CR-846`）
+OPEN_PAGE_IN_BROWSER                 取次が自分で答えるメンバ `openPageInBrowser` の確定名（表 T-107 の `AM-37` の `answeredBy: relay`、`AG-12` の ④。同じ生成器。`CR-880`）
 READ_SCHEMA                          取次が自分で答えるメンバ `readSchema` の確定名（表 T-107 の `AM-30` の `answeredBy: relay`、`AG-12` の ④。同じ生成器。`CR-846`）
 WATCH_CHANGES                        取次が待つメンバの確定名（表 T-107 の `AM-17`。同じ生成器が `mcp-relay-server.ts` に刷る。`CR-765`）
 WAIT_MS_KEY                          そのメンバの MCP だけの鍵（`AM-17` の `waitMs`、`AG-12` の ⑤。同じ生成器。`CR-765`）

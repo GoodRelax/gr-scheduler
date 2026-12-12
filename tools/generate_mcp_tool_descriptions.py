@@ -66,8 +66,8 @@ BANNER = (
     % (REL_SOURCE, MEMBER_TABLE, REL_SELF)
 )
 
-# CR-799: the refusals the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5).
-RELAY_REFUSALS = ('pageNotConnected', 'relayTimedOut')
+# CR-799, CR-880: the refusals the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5).
+RELAY_REFUSALS = ('pageNotConnected', 'relayTimedOut', 'browserNotOpened')
 
 
 def say(message):
