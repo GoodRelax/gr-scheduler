@@ -1,5 +1,5 @@
 // File: DefaultBrowser: opens the relay's own pageUrl in the default browser of the person's computer (AM-37).
-// @unit      UF-187   (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-244   (docs/spec/05-07-design.md, table T-075)
 // @component McpRelayServer, layer Framework (table T-062)
 // @purity    non-pure
 
@@ -29,10 +29,6 @@ export interface BrowserTool {
 type McpToolResult = ReturnType<typeof mcpToolResultOf>
 type BrowserToolEnd = 'opened' | 'failed'
 
-// Why: some browser tools end only when the browser closes; past this wait the relay answers as opened, well
-// inside the call deadline (design-mcp-relay.md 5). An estimate, not measured yet.
-const BROWSER_TOOL_WAIT_MS = 5_000
-
 // Spec: AM-37, AG-12
 // Why: cmd's start would need a shell, so Windows starts rundll32 from System32, which hands the URL to ShellExecute;
 // without SystemRoot the relay names no path and starts nothing, so a rundll32 elsewhere on PATH never runs.
@@ -46,6 +42,8 @@ export function browserToolOf(platform: NodeJS.Platform, pageUrl: string, system
   return { command: 'xdg-open', args: [pageUrl] }
 }
 
+// Why: only whether the OS started the tool decides; some tools end only when the browser closes and an exit code
+// says nothing the relay can trust about the page, so the relay answers on spawn (design-mcp-relay.md 5).
 /** @purity non-pure */
 function runBrowserTool(options: DefaultBrowserOptions, pageUrl: string): Promise<BrowserToolEnd> {
   const tool = browserToolOf(options.platform ?? process.platform, pageUrl, process.env['SystemRoot'])
@@ -59,17 +57,10 @@ function runBrowserTool(options: DefaultBrowserOptions, pageUrl: string): Promis
       resolve('failed')
       return
     }
-    const timer = setTimeout(/** @purity non-pure */ () => {
+    child.once('error', /** @purity non-pure */ () => resolve('failed'))
+    child.once('spawn', /** @purity non-pure */ () => {
       child.unref()
       resolve('opened')
-    }, BROWSER_TOOL_WAIT_MS)
-    child.once('error', /** @purity non-pure */ () => {
-      clearTimeout(timer)
-      resolve('failed')
-    })
-    child.once('exit', /** @purity non-pure */ (code: number | null) => {
-      clearTimeout(timer)
-      resolve(code === 0 ? 'opened' : 'failed')
     })
   })
 }

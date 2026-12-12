@@ -252,8 +252,7 @@ const structuredOf = (result: Json): Json => result['structuredContent'] as Json
 const OPEN_PAGE_IN_BROWSER = 'openPageInBrowser'
 const READ_PAGE_URL = 'readPageUrl'
 const BROWSER_NOT_OPENED = 'browserNotOpened'
-const BROWSER_TOOL_WAIT_MS = 5_000
-const ANSWER_WITHIN_MS = 6_000
+const ANSWER_WITHIN_MS = 1_000
 
 // Why: the fake browser tool records each start and ends as the scenario says, so no browser starts.
 type ToolEnd = { readonly exitCode: number } | 'startError' | 'throws' | 'keepsRunning'
@@ -275,8 +274,12 @@ function fakeStarter(end: ToolEnd): { starts: ToolStart[]; startProcess: (comman
     child.unref = () => {
       start.isUnref = true
     }
-    if (end === 'startError') setTimeout(() => child.emit('error', new Error('spawn xdg-open ENOENT')), 10)
-    else if (end !== 'keepsRunning') setTimeout(() => child.emit('exit', end.exitCode, null), 10)
+    if (end === 'startError') {
+      setTimeout(() => child.emit('error', new Error('spawn xdg-open ENOENT')), 10)
+      return child as unknown as ChildProcess
+    }
+    setTimeout(() => child.emit('spawn'), 10)
+    if (end !== 'keepsRunning') setTimeout(() => child.emit('exit', end.exitCode, null), 20)
     return child as unknown as ChildProcess
   }
   return { starts, startProcess }
@@ -337,7 +340,6 @@ describe('CR-880 AM-37 openPageInBrowser: the relay opens the GRS page in the de
   it.each<[string, ToolEnd]>([
     ['the tool is missing', 'startError'],
     ['the start throws', 'throws'],
-    ['the tool ends with a non-zero code', { exitCode: 3 }],
   ])('the relay cannot start the default browser (%s): browserNotOpened with pageUrl', async (_what, end) => {
     const { relay, client } = await startRelayWith(end)
     const address = await answerOf(client, READ_PAGE_URL)
@@ -354,21 +356,32 @@ describe('CR-880 AM-37 openPageInBrowser: the relay opens the GRS page in the de
     expect(String(refusal?.['message'])).not.toMatch(/\{[A-Za-z]+\}/)
   })
 
-  it(
-    'the browser tool does not end: the relay answers within 6 seconds as opened and lets the tool go',
-    async () => {
-      const { client, starts } = await startRelayWith('keepsRunning')
-      const began = Date.now()
-      const answer = await answerOf(client, OPEN_PAGE_IN_BROWSER, ANSWER_WITHIN_MS)
-      const took = Date.now() - began
-      expect(took).toBeLessThan(ANSWER_WITHIN_MS)
-      expect(took).toBeGreaterThanOrEqual(BROWSER_TOOL_WAIT_MS - POLL_MS)
-      expect(answer['isAccepted']).toBe(true)
-      expect(answer['isPageConnected']).toBe(false)
-      expect(starts[0]?.isUnref).toBe(true)
-    },
-    ANSWER_WITHIN_MS + WAIT_MS,
-  )
+  it('the browser tool starts and exits with code 1: the answer is accepted, the exit code decides nothing', async () => {
+    const { client, starts } = await startRelayWith({ exitCode: 1 })
+    const answer = await answerOf(client, OPEN_PAGE_IN_BROWSER)
+    expect(starts).toHaveLength(1)
+    expect(answer['isAccepted']).toBe(true)
+    expect(answer['isPageConnected']).toBe(false)
+  })
+
+  it('the browser tool starts and keeps running: the relay answers without waiting for the tool to exit', async () => {
+    const { client, starts } = await startRelayWith('keepsRunning')
+    const began = Date.now()
+    const answer = await answerOf(client, OPEN_PAGE_IN_BROWSER, ANSWER_WITHIN_MS)
+    expect(Date.now() - began).toBeLessThan(ANSWER_WITHIN_MS)
+    expect(answer['isAccepted']).toBe(true)
+    expect(answer['isPageConnected']).toBe(false)
+    expect(starts[0]?.isUnref).toBe(true)
+  })
+
+  it('the AI is told to call openPageInBrowser once and to call readPageUrl while waiting', () => {
+    const description = String(mcpToolList().find((one) => one.name === OPEN_PAGE_IN_BROWSER)?.description)
+    const third = mcpInstructions().split('\n')[2] ?? ''
+    for (const text of [description, third]) {
+      expect(text).toContain(`${OPEN_PAGE_IN_BROWSER} once`)
+      expect(text).toMatch(/[Ww]hile you wait for the person, call readPageUrl/)
+    }
+  })
 
   it('opening the page does not enable the Agent API: readPageUrl still answers isPageConnected false', async () => {
     const { client } = await startRelayWith({ exitCode: 0 })
@@ -379,7 +392,7 @@ describe('CR-880 AM-37 openPageInBrowser: the relay opens the GRS page in the de
 
   it('the key never reaches the log', async () => {
     const lines: string[] = []
-    const { startProcess } = fakeStarter({ exitCode: 1 })
+    const { startProcess } = fakeStarter('startError')
     const { relay, client } = await startRelay({ platform: 'linux', startProcess, log: (line: string) => lines.push(line) })
     await client.callTool(OPEN_PAGE_IN_BROWSER)
     expect(lines.join('\n')).not.toContain(keyOf(relay.pageUrl))
