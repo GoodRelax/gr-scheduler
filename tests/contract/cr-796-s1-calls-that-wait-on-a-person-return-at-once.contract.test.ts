@@ -288,8 +288,9 @@ describe('CR-796 / CR-808 openAgentApiRelayLink(api, place, openSocket, onLost):
       openSocket: (address: string) => unknown,
       onLost: () => void,
     ) => { close(): void } | null
+    // Why: the link reads the page's two versions off the Agent API when the socket opens (CR-882).
     const link = open(
-      {},
+      () => ({}),
       { hash: '#a-key', host: '127.0.0.1:54690' },
       () => {
         const made = new FakeSocket()

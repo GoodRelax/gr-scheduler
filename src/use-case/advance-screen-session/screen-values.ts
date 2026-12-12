@@ -177,7 +177,8 @@ interface ScreenValuesEffectPayloads {
   readonly askBrowserForFullScreen: NoPayload
   readonly tellFlowSurfaceClosed: { readonly surfaceName: string }
   readonly matchWatermarkUnlock: NoPayload
-  readonly raiseNotice: { readonly reason: 'RS-41' | 'RS-27' }
+  readonly checkRelayAddress: NoPayload
+  readonly raiseNotice: { readonly reason: 'RS-41' | 'RS-27' | 'RS-99' }
   readonly clearSelection: NoPayload
   readonly storePlacedDualCursorClearingGuide: { readonly date: string }
   readonly storeFixedCursorADate: { readonly date: string }
@@ -469,6 +470,10 @@ export type ScreenValuesEvent =
   | { readonly type: 'watermarkUnlockAnswered'; readonly isProceeding: ScreenValuesEventCarried['isProceeding'] }
   | { readonly type: 'watermarkUnlockMatched' }
   | { readonly type: 'watermarkUnlockMismatched' }
+  | { readonly type: 'relayConnectionAsked' }
+  | { readonly type: 'relayConnectionAnswered'; readonly isProceeding: ScreenValuesEventCarried['isProceeding'] }
+  | { readonly type: 'relayAddressMatched' }
+  | { readonly type: 'relayAddressMismatched' }
   | { readonly type: 'settingsEntryPressed' }
   | { readonly type: 'propertiesOfChoiceAsked'; readonly subject: ScreenValuesEventCarried['subject'] }
   | { readonly type: 'selectionMoved'; readonly subject: ScreenValuesEventCarried['subject'] }
@@ -539,6 +544,7 @@ export type ScreenValuesEffectName =
   | 'tellFlowSurfaceClosed'
   | 'raiseNotice'
   | 'matchWatermarkUnlock'
+  | 'checkRelayAddress'
   | 'clearSelection'
   | 'storeClearedDualCursor'
   | 'storePlacedDualCursorClearingGuide'
@@ -583,6 +589,7 @@ export type ScreenValuesGuardName =
   | 'isShiftZero'
   | 'isSurfaceTarget'
   | 'isWatermarkUnlockSurface'
+  | 'isRelayConnectionSurface'
 
 const SCREEN_VALUES_INITIAL_CHILDREN: {
   readonly 'paletteDisplayStateMachine.shown': PaletteDisplayShownState
@@ -760,7 +767,7 @@ const SCREEN_VALUES_GUARDS = {
     event.isOtherThanShownBase,
   isPanelTarget: (event: Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>): boolean =>
     event.target === 'panel',
-  isProceeding: (event: Extract<ScreenValuesEvent, { readonly type: 'watermarkUnlockAnswered' }>): boolean =>
+  isProceeding: (event: Extract<ScreenValuesEvent, { readonly type: 'watermarkUnlockAnswered' | 'relayConnectionAnswered' }>): boolean =>
     event.isProceeding,
   isRungArmed: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'armed',
@@ -804,6 +811,12 @@ const SCREEN_VALUES_GUARDS = {
       : null
     return openSurfaceSurfaceName === 'U-60'
   },
+  isRelayConnectionSurface: (values: ScreenValues): boolean => {
+    const openSurfaceSurfaceName =
+      values.currentOpenSurfaceState.kind === 'open' ? values.currentOpenSurfaceState.surfaceName
+      : null
+    return openSurfaceSurfaceName === 'U-69'
+  },
 }
 // </generated>
 
@@ -812,6 +825,8 @@ type ScreenStep = Step<ScreenValues, ScreenValuesEffect>
 type EventOf<T extends ScreenValuesEvent['type']> = Extract<ScreenValuesEvent, { readonly type: T }>
 
 const WATERMARK_UNLOCK_SURFACE = 'U-60'
+
+const RELAY_CONNECTION_SURFACE = 'U-69'
 
 const NO_REMEMBERED_ACTUALS: Readonly<Record<number, RememberedActual>> = Object.freeze({})
 
@@ -1061,6 +1076,36 @@ function onWatermarkUnlockMatched(values: ScreenValues): ScreenStep {
 function onWatermarkUnlockMismatched(values: ScreenValues): ScreenStep {
   if (!SCREEN_VALUES_GUARDS.isWatermarkUnlockSurface(values)) return unchanged(values)
   return stayed(values, [{ type: 'raiseNotice', reason: 'RS-41' }])
+}
+
+// Spec: AG-14, S-99g
+// Why: the shell asks only after a press of IC-20 turned the Agent API on, on a page without a relay key.
+/** @purity pure */
+function onRelayConnectionAsked(values: ScreenValues): ScreenStep {
+  return surfaceOpenedOver(values, RELAY_CONNECTION_SURFACE, true, !SCREEN_VALUES_GUARDS.isRelayConnectionSurface(values))
+}
+
+// Spec: AG-14
+// Why: Cancel leaves the Agent API enabled and connects nothing; Connect has the shell check the pasted address.
+/** @purity pure */
+function onRelayConnectionAnswered(values: ScreenValues, event: EventOf<'relayConnectionAnswered'>): ScreenStep {
+  if (!SCREEN_VALUES_GUARDS.isRelayConnectionSurface(values)) return unchanged(values)
+  if (SCREEN_VALUES_GUARDS.isProceeding(event)) return stayed(values, [{ type: 'checkRelayAddress' }])
+  return moved(values, { currentOpenSurfaceState: { kind: 'closed' } })
+}
+
+// Spec: AG-14
+/** @purity pure */
+function onRelayAddressMatched(values: ScreenValues): ScreenStep {
+  if (!SCREEN_VALUES_GUARDS.isRelayConnectionSurface(values)) return unchanged(values)
+  return moved(values, { currentOpenSurfaceState: { kind: 'closed' } })
+}
+
+// Spec: AG-14, RS-99
+/** @purity pure */
+function onRelayAddressMismatched(values: ScreenValues): ScreenStep {
+  if (!SCREEN_VALUES_GUARDS.isRelayConnectionSurface(values)) return unchanged(values)
+  return stayed(values, [{ type: 'raiseNotice', reason: 'RS-99' }])
 }
 
 // Spec: IMPS-82, IMPS-83, IMPS-84, IMPS-85
@@ -1521,6 +1566,10 @@ const HANDLERS: {
   watermarkUnlockAnswered: onWatermarkUnlockAnswered,
   watermarkUnlockMatched: onWatermarkUnlockMatched,
   watermarkUnlockMismatched: onWatermarkUnlockMismatched,
+  relayConnectionAsked: onRelayConnectionAsked,
+  relayConnectionAnswered: onRelayConnectionAnswered,
+  relayAddressMatched: onRelayAddressMatched,
+  relayAddressMismatched: onRelayAddressMismatched,
   settingsEntryPressed: onSettingsEntryPressed,
   propertiesOfChoiceAsked: onPropertiesOfChoiceAsked,
   selectionMoved: onSelectionMoved,

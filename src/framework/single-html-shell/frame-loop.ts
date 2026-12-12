@@ -286,7 +286,15 @@ export interface FrameLoop {
   /** @purity semi-pure-mutable */
   agentApiSeams(): AgentApiSeams
   /** @purity non-pure */
-  watchAgentApiEnabling(watch: (isEnabled: boolean) => void): void
+  // Why: isPressed is false for the startup enabling read from the browser's memory (AG-14 (1)).
+  watchAgentApiEnabling(watch: (isEnabled: boolean, isPressed: boolean) => void): void
+  // Spec: AG-14
+  // Why: answers whether the pasted text aimed the relay link; only then does the Relay Connection Dialog close.
+  /** @purity non-pure */
+  watchPastedRelayAddress(aim: (text: string) => boolean): void
+  // Spec: AG-14
+  /** @purity non-pure */
+  raiseRelayConnectionDialog(): void
   /** @purity non-pure */
   holdRelayLink(hands: RelayLinkHands): void
   /** @purity non-pure */
@@ -320,6 +328,7 @@ export interface ScreenWiring {
   // Why: only false (the focus did not enter) asks again; a host that cannot tell answers otherwise.
   readonly focusPropertyField?: (row: string) => unknown
   readonly readWatermarkUnlockAnswer?: () => string
+  readonly readPastedRelayAddress?: () => string
   // Trap: answers a row ID or FOCUS_ON_DOCUMENT_BODY, never the field's contents (FR-102 MUST NOT).
   readonly readFocusPosition?: () => string
   readonly readFocusedWindow?: () => WindowName | null
@@ -560,7 +569,8 @@ export function frameLoop(
   const screenLink: ScreenLink = { read: () => session.screen, send: (event) => sendToSession(event, frameValues.read()) }
   const { windows, delayDiagnostics, parentTasks } = screenHoldsOf(screenLink, () => shownTasks)
   const owedOnNextFrame = owedOnNextFrameHoldOf()
-  let agentApiEnablingWatch: ((isEnabled: boolean) => void) | null = null
+  let agentApiEnablingWatch: ((isEnabled: boolean, isPressed: boolean) => void) | null = null
+  let pastedRelayAddressAim: ((text: string) => boolean) | null = null
   const relayLinkSlot = relayLinkSlotOf()
   const tellNewCapStop = toldStackSafetyCapStopHoldOf()
   const underPointer = underPointerHoldOf()
@@ -642,7 +652,7 @@ export function frameLoop(
     followChoiceOnPanel: (frame) => followChoiceOnPanel(parts, frame),
   }
 
-  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, { askBrowserForFullScreen, startScaleMessageTimer, startEntryRepeat: beginEntryRepeat, storeAgentApiEnabling, ...relayLinkSlot.hands }))
+  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, { askBrowserForFullScreen, startScaleMessageTimer, startEntryRepeat: beginEntryRepeat, storeAgentApiEnabling, checkRelayAddress, ...relayLinkSlot.hands }))
   sendToSession({ type: 'rememberedEnablingLoaded', isRememberedEnabled: isStartupAgentApiEnabled() }, null)
 
   /** @purity semi-pure-mutable */
@@ -685,7 +695,17 @@ export function frameLoop(
     // value would make the installer overwrite a reference already handed out.
     const isEnabled = isAgentApiEnabledIn(session)
     writeBrowserStored('S-99b', String(isEnabled), () => raiseNotice(BROWSER_STORAGE_REFUSED_REASON, null))
-    agentApiEnablingWatch?.(isEnabled)
+    agentApiEnablingWatch?.(isEnabled, true)
+  }
+
+  // Spec: AG-14, RS-99
+  // Why: the address lives in the relay link alone; neither the browser nor the document keeps it (AG-14 (3)).
+  /** @purity non-pure */
+  function checkRelayAddress(): void {
+    const pasted = parts.screen?.readPastedRelayAddress?.() ?? ''
+    const isAimed = pastedRelayAddressAim?.(pasted) ?? false
+    sendToSession({ type: isAimed ? 'relayAddressMatched' : 'relayAddressMismatched' }, null)
+    if (isSizeSettled(environment)) ask(parts)
   }
 
   const snapshotSource = snapshotSourceOf(parts)
@@ -749,9 +769,18 @@ export function frameLoop(
     /** @purity semi-pure-mutable */
     agentApiSeams: () => agentApiSeamsOf(parts, snapshotSource, changeWatchers),
     /** @purity non-pure */
-    watchAgentApiEnabling(watch: (isEnabled: boolean) => void): void {
+    watchAgentApiEnabling(watch: (isEnabled: boolean, isPressed: boolean) => void): void {
       agentApiEnablingWatch = watch
-      if (isAgentApiEnabledIn(session)) watch(true)
+      if (isAgentApiEnabledIn(session)) watch(true, false)
+    },
+    /** @purity non-pure */
+    watchPastedRelayAddress(aim: (text: string) => boolean): void {
+      pastedRelayAddressAim = aim
+    },
+    /** @purity non-pure */
+    raiseRelayConnectionDialog(): void {
+      sendToSession({ type: 'relayConnectionAsked' }, null)
+      if (isSizeSettled(environment)) ask(parts)
     },
     holdRelayLink: relayLinkSlot.hold,
     sendRelayLinkEvent: (event) => sendToSession(event, null),

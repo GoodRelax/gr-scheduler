@@ -46,6 +46,7 @@ const TURN_TAKING_EFFECTS: ReadonlySet<SessionEffect['type']> = new Set<SessionE
   'writeDocumentFile',
   'handInteractionRecordToClipboard',
   'storeAgentApiEnabling',
+  'checkRelayAddress',
   'repeatHeldEntry',
   'writeProgressStep',
   'carryOutOwedAction',
@@ -135,13 +136,14 @@ export function unwiredEffect(effect: { readonly type: string }): never {
 
 type EntryOwnedHandName =
   | 'askBrowserForFullScreen' | 'storeAgentApiEnabling' | 'startScaleMessageTimer' | 'startEntryRepeat'
-  | 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRelayLink'
+  | 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRelayLink' | 'checkRelayAddress'
 
 export interface ScreenEffectHands {
   readonly raiseNotice: (reason: NoticeReason) => void
   readonly storeScreenLanguage: (language: DisplayLanguage) => void
   readonly askBrowserForFullScreen: () => void
   readonly matchWatermarkUnlock: () => void
+  readonly checkRelayAddress: () => void
   readonly clearSelection: () => void
   readonly startScaleMessageTimer: () => void
   readonly startEntryRepeat: () => void
@@ -199,6 +201,7 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
     askBrowserForFullScreen: () => hands.askBrowserForFullScreen(),
     tellFlowSurfaceClosed: (effect, frame) => hands.tellFlowSurfaceClosed(effect.surfaceName, frame),
     matchWatermarkUnlock: () => hands.matchWatermarkUnlock(),
+    checkRelayAddress: () => hands.checkRelayAddress(),
     clearSelection: () => hands.clearSelection(),
     startScaleMessageTimer: () => hands.startScaleMessageTimer(),
     restartScaleMessageTimer: () => hands.startScaleMessageTimer(),

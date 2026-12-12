@@ -71,6 +71,7 @@ const AGENT_API_LINK_KEY = 'agentApi'
 
 // Provisional: OPQ-8
 const WATERMARK_UNLOCK_ENTRY_ATTRIBUTE = 'data-watermark-unlock'
+const RELAY_ADDRESS_ENTRY_ATTRIBUTE = 'data-relay-address'
 
 // Spec: IMPS-1153, IMPS-1168, IMPS-1169, IMPS-1170, IMPS-1171, IMPS-1172
 // Trap: a height bound here (flex:1 with min-height:0, or column-fill over a bounded box) sends a
@@ -351,6 +352,7 @@ function helpBlockNoteElement(host: Document, note: HelpModal['blockNotes'][numb
 interface DrawnModal {
   readonly element: HTMLElement
   readonly watermarkUnlockEntry: TextEntryControl | null
+  readonly relayAddressEntry: TextEntryControl | null
   readonly helpColumns: HelpColumnsDrawn | null
 }
 
@@ -444,6 +446,7 @@ export function modalElement(
   const header = modalTitleRow(host, modal, anchors)
   const body: HTMLElement[] = []
   let watermarkUnlockEntry: TextEntryControl | null = null
+  let relayAddressEntry: TextEntryControl | null = null
   let helpColumns: HelpColumnsDrawn | null = null
 
   if ('entries' in modal) {
@@ -469,8 +472,14 @@ export function modalElement(
     body.push(...asked.elements)
   }
 
+  if ('addressHint' in modal) {
+    const asked = relayConnectionElements(host, modal)
+    relayAddressEntry = asked.relayAddressEntry
+    body.push(...asked.elements)
+  }
+
   drawn.replaceChildren(header, ...(isCloseOnlyTitled(modal) ? [closeOnlyTitledBody(host, body)] : body))
-  return { element: drawn, watermarkUnlockEntry, helpColumns }
+  return { element: drawn, watermarkUnlockEntry, relayAddressEntry, helpColumns }
 }
 
 type DifferenceReview = Extract<OpenModal, { readonly surface: 'Difference Review' }>
@@ -560,6 +569,34 @@ function watermarkUnlockElements(
     answers.append(confirmationAnswerElement(host, answer))
   }
   return { elements: [question, answerEntry, answers], watermarkUnlockEntry: answerEntry }
+}
+
+// Spec: AG-14
+/** @purity non-pure */
+function relayConnectionElements(
+  host: Document,
+  modal: Extract<OpenModal, { readonly surface: 'Relay Connection Dialog' }>,
+): { readonly elements: readonly HTMLElement[]; readonly relayAddressEntry: TextEntryControl } {
+  const label = made(host, 'div', '')
+  label.textContent = modal.addressLabel
+
+  // Why: type=text, not password: the person checks the pasted address by eye (AG-14 (2)).
+  const addressEntry = host.createElement('input')
+  addressEntry.setAttribute('type', 'text')
+  addressEntry.setAttribute('style', STYLE.watermarkUnlockEntry)
+  addressEntry.setAttribute('aria-label', modal.addressLabel)
+  addressEntry.setAttribute('spellcheck', 'false')
+  addressEntry.setAttribute('autocomplete', 'off')
+  addressEntry.setAttribute(RELAY_ADDRESS_ENTRY_ATTRIBUTE, 'true')
+
+  const hint = made(host, 'div', '')
+  hint.textContent = modal.addressHint
+
+  const answers = made(host, 'div', STYLE.confirmationAnswers)
+  for (const answer of modal.answers) {
+    answers.append(confirmationAnswerElement(host, answer))
+  }
+  return { elements: [label, addressEntry, hint, answers], relayAddressEntry: addressEntry }
 }
 
 /** @purity pure */

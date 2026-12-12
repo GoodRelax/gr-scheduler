@@ -24,6 +24,7 @@ import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-docume
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { ONE_PARENT } from './cr-731-documents'
 import { TEMPLATE } from './cr-731-stage'
+import { relayPageVersionsOf } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 type Loose = Record<string, unknown>
@@ -174,8 +175,8 @@ class FakePage {
     this.sendFrame(0x1, Buffer.from(JSON.stringify(message), 'utf8'))
   }
 
-  presentKey(key: string): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key } })
+  presentKey(key: string, documentSchema: string = DOCUMENT_SCHEMA): void {
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...relayPageVersionsOf(documentSchema) } })
   }
 
   callsOf(method: string): Json[] {

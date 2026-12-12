@@ -564,6 +564,12 @@ export type OpenModal =
       readonly answers: readonly ConfirmationAnswer[]
     })
   | (OpenSurface & {
+      readonly surface: 'Relay Connection Dialog'
+      readonly addressLabel: string
+      readonly addressHint: string
+      readonly answers: readonly ConfirmationAnswer[]
+    })
+  | (OpenSurface & {
       readonly surface: 'Difference Review'
       readonly candidates: readonly DifferenceReviewLine[]
       readonly unreadColumns: readonly string[]

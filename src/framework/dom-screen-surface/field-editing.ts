@@ -266,6 +266,7 @@ type KeyedDate = ReturnType<typeof keyedDateOf>
 
 const DOCUMENT_TITLE_TASK_GROUP = 'U-27'
 const WATERMARK_UNLOCK_ROW = 'U-60'
+const RELAY_CONNECTION_ROW = 'U-69'
 const DOCUMENT_TITLE_KEY: PropertyFieldKey = { holder: 'project', column: 'title' }
 
 interface FieldEditingHands {
@@ -731,6 +732,7 @@ function watchDocumentTitleField(documentTitle: DocumentTitleField, field: HTMLE
 interface WatermarkUnlockHold {
   readonly hands: FieldEditingHands
   watermarkUnlockEntry: TextEntryControl | null
+  entryRow: 'U-60' | 'U-69'
   watermarkUnlockSurface: HTMLElement | null
   currentSurfaceWatermarkUnlockHoldState: SurfaceWatermarkUnlockHoldState
 }
@@ -738,25 +740,34 @@ interface WatermarkUnlockHold {
 interface DrawnWatermarkUnlockModal {
   readonly element: HTMLElement
   readonly watermarkUnlockEntry: TextEntryControl | null
+  readonly relayAddressEntry: TextEntryControl | null
 }
 
 /** @purity pure */
 function watermarkUnlockHoldOf(hands: FieldEditingHands): WatermarkUnlockHold {
-  return { hands, watermarkUnlockEntry: null, watermarkUnlockSurface: null, currentSurfaceWatermarkUnlockHoldState: surfaceWatermarkUnlockHoldStateMachine.initial }
+  return { hands, watermarkUnlockEntry: null, entryRow: WATERMARK_UNLOCK_ROW, watermarkUnlockSurface: null, currentSurfaceWatermarkUnlockHoldState: surfaceWatermarkUnlockHoldStateMachine.initial }
 }
 
 /** @purity non-pure */
 function holdWatermarkUnlock(unlock: WatermarkUnlockHold, drawnModal: DrawnWatermarkUnlockModal | null): void {
-  unlock.watermarkUnlockEntry = drawnModal === null ? null : drawnModal.watermarkUnlockEntry
+  const relayAddressEntry = drawnModal === null ? null : drawnModal.relayAddressEntry
+  unlock.watermarkUnlockEntry = drawnModal === null ? null : (drawnModal.watermarkUnlockEntry ?? relayAddressEntry)
+  unlock.entryRow = relayAddressEntry === null ? WATERMARK_UNLOCK_ROW : RELAY_CONNECTION_ROW
   unlock.watermarkUnlockSurface = drawnModal === null ? null : drawnModal.element
-  if (drawnModal !== null && drawnModal.watermarkUnlockEntry !== null) {
+  if (drawnModal !== null && unlock.watermarkUnlockEntry !== null) {
     watchWatermarkUnlock(unlock, drawnModal.element)
   }
 }
 
 /** @purity semi-pure-mutable */
 function readWatermarkUnlockAnswer(unlock: WatermarkUnlockHold): string {
-  return unlock.watermarkUnlockEntry === null ? '' : unlock.watermarkUnlockEntry.value
+  return unlock.watermarkUnlockEntry === null || unlock.entryRow !== WATERMARK_UNLOCK_ROW ? '' : unlock.watermarkUnlockEntry.value
+}
+
+// Spec: AG-14
+/** @purity semi-pure-mutable */
+function readPastedRelayAddress(unlock: WatermarkUnlockHold): string {
+  return unlock.watermarkUnlockEntry === null || unlock.entryRow !== RELAY_CONNECTION_ROW ? '' : unlock.watermarkUnlockEntry.value
 }
 
 /** @purity non-pure */
@@ -764,7 +775,7 @@ function moveWatermarkUnlockHold(unlock: WatermarkUnlockHold, next: SurfaceWater
   const wasHeld = unlock.currentSurfaceWatermarkUnlockHoldState.kind !== 'notHeld'
   const isHeld = next.kind !== 'notHeld'
   unlock.currentSurfaceWatermarkUnlockHoldState = next
-  if (isHeld !== wasHeld) unlock.hands.noteFieldEdit(isHeld ? 'began' : 'ended', WATERMARK_UNLOCK_ROW)
+  if (isHeld !== wasHeld) unlock.hands.noteFieldEdit(isHeld ? 'began' : 'ended', unlock.entryRow)
 }
 
 // Spec: IN-6, FR-020
@@ -846,6 +857,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     focusPropertyField: (row: string): boolean => focusPropertyField(panel, documentTitle, row),
     watchSurfaceFields: watchAlso,
     readWatermarkUnlockAnswer: (): string => readWatermarkUnlockAnswer(unlock),
+    readPastedRelayAddress: (): string => readPastedRelayAddress(unlock),
     readFieldCommit: shared.readFieldCommit,
     readFieldEditNotices: shared.readFieldEditNotices,
     // Spec: IN-4, IF-9

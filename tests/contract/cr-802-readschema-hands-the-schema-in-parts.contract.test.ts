@@ -6,6 +6,7 @@ import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
+import { relayPageVersionsOf } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -189,8 +190,8 @@ class FakePage {
     this.sendFrame(0x1, Buffer.from(JSON.stringify(message), 'utf8'))
   }
 
-  presentKey(key: string): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key } })
+  presentKey(key: string, documentSchema: string = REAL_DOCUMENT_SCHEMA): void {
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...relayPageVersionsOf(documentSchema) } })
   }
 
   callsOf(method: string): Json[] {
@@ -252,6 +253,7 @@ function openSocket(port: number, answerer: Answerer): Promise<FakePage> {
 interface Started {
   readonly relay: McpRelay
   readonly client: StdioClient
+  readonly documentSchema: string
 }
 
 async function startRelay(options: Json = {}): Promise<Started> {
@@ -267,7 +269,7 @@ async function startRelay(options: Json = {}): Promise<Started> {
     ...options,
   } as Parameters<typeof startMcpRelay>[0])
   relays.push(relay)
-  return { relay, client }
+  return { relay, client, documentSchema: typeof options['documentSchema'] === 'string' ? options['documentSchema'] : REAL_DOCUMENT_SCHEMA }
 }
 
 const keyOf = (pageUrl: string): string => pageUrl.slice(pageUrl.indexOf('#') + 1)
@@ -278,9 +280,9 @@ const refusalOf = (result: Json): Json | undefined =>
 const reasonOf = (result: Json): unknown => refusalOf(result)?.['reason']
 
 
-async function connectPage({ relay, client }: Started, answerer: Answerer): Promise<FakePage> {
+async function connectPage({ relay, client, documentSchema }: Started, answerer: Answerer): Promise<FakePage> {
   const page = await openSocket(relay.port, answerer)
-  page.presentKey(keyOf(relay.pageUrl))
+  page.presentKey(keyOf(relay.pageUrl), documentSchema)
   const deadline = Date.now() + WAIT_MS
   for (;;) {
     const result = await client.callTool('agentApiVersionUtc')

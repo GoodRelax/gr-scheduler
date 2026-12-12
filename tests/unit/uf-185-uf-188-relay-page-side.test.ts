@@ -171,9 +171,17 @@ describe('UF-188 openAgentApiRelayLink: when the page connects (AG-12 (2) (7))',
     expect(opened.sockets.map((one) => one.address)).toEqual([`ws://${A_HOST}/`])
   })
 
-  it('AG-12 (7): on open the first message presents the key from the hash', () => {
-    const { socket } = openedWithKey()
-    expect(socket.sent[0]).toEqual({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: A_KEY } })
+  // Spec: AG-12
+  // Why: the two versions ride with the key, so the relay can refuse a page of another version (AG-12 (7), CR-882).
+  it('AG-12 (7): on open the first message presents the key from the hash and the page\'s two versions', () => {
+    const { socket, fake } = openedWithKey()
+    expect(socket.sent[0]).toEqual({
+      jsonrpc: '2.0',
+      method: 'relayKeyPresented',
+      params: { key: A_KEY, agentApiVersionUtc: '9.8.7-fake' },
+    })
+    // Why: this fake holds schemaVersionUtc as a callable, which JSON leaves out; cr-882 tests the real value.
+    expect(typeof fake.api.schemaVersionUtc).toBe('function')
   })
 
   it('AG-12 (7): nothing is sent before the socket opens', () => {

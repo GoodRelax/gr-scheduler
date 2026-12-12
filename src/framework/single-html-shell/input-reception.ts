@@ -35,6 +35,7 @@ import { drainFieldEditNotices, noteChoiceMoved, spendFieldCommit, tryWantedFiel
 import { isLeavingTaskGroupArea } from './held-press-preview'
 import { recordHappening, recordLine } from './interaction-record'
 import { answerWatermarkUnlock } from './watermark-unlock'
+import { answerRelayConnection } from './agent-api-relay-link'
 import { PROPERTIES_PANEL_SURFACE, dualCursorFollowingIn, isQuestionAskedIn, standingNoticesIn } from './screen-session-queries'
 import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
@@ -488,6 +489,8 @@ function answerSettledRelease(parts: FrameLoopParts, input: HumanInput, context:
     // Trap: U-60 is offered the answer before answerConfirmation; it answers false unless standing.
     (settledAnswer !== null &&
       answerWatermarkUnlock(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
+    (settledAnswer !== null &&
+      answerRelayConnection(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER)) ||
     (settledAnswer !== null &&
       answerConfirmation(parts, settledAnswer === CONFIRMATION_PROCEED_ANSWER, frame))
   )

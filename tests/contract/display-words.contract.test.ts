@@ -35,6 +35,7 @@ import {
   type CommandItem,
   type HelpEntry,
   type DisplayLanguage,
+  type OpenModal,
   type ScreenViewReadings,
   type ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -1798,10 +1799,34 @@ for (const entry of GENERATED['dropCue'] ?? []) {
 }
 
 // Spec: AG-14, U-69
-// Why: no frame raises U-69 until the CR-882 implementation wave (its section 6), so each part is a
-// stated omission; that wave replaces this loop with places.
+// Why: the title is the heading, the field's name and the hint stand by the field, and Connect and
+// Cancel are the two answers, proceed then cancel (AG-14 (2)).
+const RELAY_CONNECTION_READ: Readonly<Record<string, (modal: Extract<OpenModal, { readonly surface: 'Relay Connection Dialog' }>) => string | undefined>> = {
+  title: (modal) => modal.heading,
+  addressLabel: (modal) => modal.addressLabel,
+  addressHint: (modal) => modal.addressHint,
+  connect: (modal) => modal.answers.find((one) => one.answer === 'proceed')?.text,
+  cancel: (modal) => modal.answers.find((one) => one.answer === 'cancel')?.text,
+}
 for (const entry of GENERATED['relayConnectionDialog'] ?? []) {
-  drop('relayConnectionDialog', keyOf('relayConnectionDialog', entry), 'CR-882: no frame raises the Relay Connection Dialog (U-69) before its implementation wave')
+  const part = keyOf('relayConnectionDialog', entry)
+  const read = RELAY_CONNECTION_READ[part]
+  if (read === undefined) {
+    drop('relayConnectionDialog', part, 'AG-14 (2) names no place of the Relay Connection Dialog for this part')
+    continue
+  }
+  place({
+    section: 'relayConnectionDialog',
+    key: part,
+    field: 'text',
+    unit: 'UF-66',
+    what: `the Relay Connection Dialog's ${part} word`,
+    frame: surfaceOpen('Relay Connection Dialog'),
+    read: (view) => {
+      const modal = view.openModal
+      return modal !== null && 'addressHint' in modal ? read(modal) : undefined
+    },
+  })
 }
 
 // Spec: FR-096, IX-12, FX-1, FX-8

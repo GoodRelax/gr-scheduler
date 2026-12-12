@@ -121,6 +121,10 @@
 | `screen/watermarkUnlockAnswered` | 入力（`U-60` の答え）: `U-60` ・ `WM-6` ・ `WM-7` | `isProceeding` | `openSurfaceStateMachine` |
 | `screen/watermarkUnlockMatched` | 副作用の結果（照合）: `WM-6` ・ `WM-8` | — | `openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` |
 | `screen/watermarkUnlockMismatched` | 副作用の結果（照合）: `WM-8` | — | `openSurfaceStateMachine` |
+| `screen/relayConnectionAsked` | 副作用の結果（`storeAgentApiEnabling` の後、`IC-20` の押しで `Agent API` が有効になり、ページの URL が断片に鍵を持たないか口を持たない。シェルが送る（CR-882））: `AG-14` ・ `IC-20` | — | `openSurfaceStateMachine` |
+| `screen/relayConnectionAnswered` | 入力（`U-69` の答え（接続する・キャンセル））: `U-69` ・ `AG-14` | `isProceeding` | `openSurfaceStateMachine` |
+| `screen/relayAddressMatched` | 副作用の結果（照合。シェルは送る前に、取次の宛先を窓のアドレスに据える）: `AG-14` | — | `openSurfaceStateMachine` |
+| `screen/relayAddressMismatched` | 副作用の結果（照合）: `AG-14` ・ `RS-99` | — | `openSurfaceStateMachine` |
 | `screen/settingsEntryPressed` | 入力: `IC-17` ・ `FR-072` | — | `propertiesPanelContentStateMachine` |
 | `screen/propertiesOfChoiceAsked` | 入力（パネルを出すことを要求が名指した押下。員数は各要求が持つ）: `FR-072` | `subject` | `propertiesPanelContentStateMachine` |
 | `screen/selectionMoved` | ほかの領域の結果（選択）: `FR-072` | `subject`（空もありうる） | `propertiesPanelContentStateMachine` |
@@ -199,7 +203,7 @@
 | `isOpenAccepted` | `event.isOpenAccepted`（いまファイルを開けるか（領域 `fileFlow` の `fileOperationStateMachine.idle` で、問いが立っていない）は、呼び手が判じて運ぶ） | `OP-17` |
 | `isOtherThanShownBase` | `event.isOtherThanShownBase`（選んだタイムゾーンが、いまの見せる基準と違うかは、呼び手が判じて運ぶ） | `FO-14` |
 | `isPanelTarget` | `event.target == 'panel'` | `IC-52` ・ `FR-072` |
-| `isProceeding` | `event.isProceeding` | `WM-6` ・ `WM-9` |
+| `isProceeding` | `event.isProceeding` | `WM-6` ・ `WM-9` ・ `AG-14` |
 | `isRungArmed` | `event.rung == 'armed'` | `IN-4` ・ `FR-016` |
 | `isRungDelayDiagnosisReport` | `event.rung == 'delayDiagnosisReport'` | `IN-4` ・ `RW-1` |
 | `isRungDualCursor` | `event.rung == 'dualCursorMode'` | `IN-4` ・ `DC-7` |
@@ -213,6 +217,7 @@
 | `isShiftZero` | `event.shiftMinutes == 0` | `FO-16` ・ `FR-157` |
 | `isSurfaceTarget` | `event.target == 'surface'` | `IC-52` |
 | `isWatermarkUnlockSurface` | `openSurfaceStateMachine.surfaceName == 'U-60'` | `U-60` ・ `WM-6` |
+| `isRelayConnectionSurface` | `openSurfaceStateMachine.surfaceName == 'U-69'` | `U-69` ・ `AG-14` |
 
 ### 根 `screen` の値
 
@@ -322,13 +327,17 @@
 | `screen/watermarkUnlockAnswered` | — | → 自己 [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & `isProceeding`（`event.isProceeding`）] / `matchWatermarkUnlock`<br>→ `closed` [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & not `isProceeding`（`event.isProceeding`）]<br>それ以外 → — |
 | `screen/watermarkUnlockMatched` | — | → `closed` [`watermarkDisplayStateMachine.shown` にいる & `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）]<br>それ以外 → — |
 | `screen/watermarkUnlockMismatched` | — | → 自己 [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）] / `raiseNotice`（`RS-41`）（面を閉じない）<br>それ以外 → — |
+| `screen/relayConnectionAsked` | → `open`（`surfaceName` は `U-69`） | → 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、窓に差し替える。`surfaceName` を書き換える（`U-69`））<br>→ 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotice`（`RS-27`）（開く道の答えを待つ面（`U-56`・`U-61`）は差し替えない。`Agent API` は有効のまま）<br>それ以外 → — |
+| `screen/relayConnectionAnswered` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isProceeding`（`event.isProceeding`）] / `checkRelayAddress`（シェルが入力欄の文字を取次のアドレスの形と照らす）<br>→ `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isProceeding`（`event.isProceeding`）]（キャンセル。`Agent API` は有効のまま、取次へ繋がない）<br>それ以外 → — |
+| `screen/relayAddressMatched` | — | → `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）]（シェルが `relayLinkCloseAsked` と、`isAimedByDialog` を真にした `relayLinkOpenAsked` を送る）<br>それ以外 → — |
+| `screen/relayAddressMismatched` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）] / `raiseNotice`（`RS-99`）（窓を閉じない）<br>それ以外 → — |
 
 - `openSurfaceStateMachine.closed` —— 初期。根拠 `S-99g`
-- `openSurfaceStateMachine.open` —— 運ぶ値 `surfaceName`（`U-54` ・ `U-56` ・ `U-60` ・ `U-61` ・ `U-62`）。根拠 `S-99g` ・ `IC-52`
+- `openSurfaceStateMachine.open` —— 運ぶ値 `surfaceName`（`U-54` ・ `U-56` ・ `U-60` ・ `U-61` ・ `U-62` ・ `U-69`）。根拠 `S-99g` ・ `IC-52`
 
 表に無い出来事は `openSurfaceStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 18（葉の状態 2 × 出来事 9）、ガードの枝ごとに数えて 30。
+試験の数の見積もり: 交点 26（葉の状態 2 × 出来事 13）、ガードの枝ごとに数えて 44。
 
 ### ステートマシン `watermarkDisplayStateMachine`
 
@@ -1022,8 +1031,8 @@
 | `fieldEntry/fieldFocusAsked` | 入力（欄に焦点を置くことを要求が名指した押下（名称・タスクグループ名・担当・注記の本文・枠の色・文書名））: `MK-13` ・ `FR-035` ・ `FR-097` | `fieldRow`（`PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `PR-22` ・ `U-27`） | `fieldEditStateMachine` |
 | `fieldEntry/creationLanded` | 副作用の結果（作る書き込みが着地し、作ったものが文書に在る）: `TC-9` ・ `FR-091` ・ `HF-14` ・ `HF-17` | `created`（作ったタスクの UID か、足したタスクグループの ID） | 根 ・ `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
 | `fieldEntry/fieldFocusWithdrawn` | 入力（`Esc`、欄の外の押し、パネルを閉じたこと、人が焦点を別の所へ動かしたこと、選択が変わったこと、求めた欄がパネルに無いこと。呼び手が決める）: `IN-5a` ・ `IN-5b` ・ `IN-4` | — | `fieldEditStateMachine` |
-| `fieldEntry/fieldEditBegan` | 入力（宿主が知らせる: 文字入力の欄で編集が始まった（焦点が入った）。人の押下・キーで入っても、求めた焦点が入っても同じ）: `IF-9` ・ `IN-5b` ・ `AG-9` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60`。編集が始まった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
-| `fieldEntry/fieldEditEnded` | 入力（宿主が知らせる: その欄の編集が終わった（確定・取り消し・欄が消えた —— どれでも））: `IF-9` ・ `SK-19` ・ `IN-4` ・ `IN-6` ・ `FR-091` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60`。編集が終わった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
+| `fieldEntry/fieldEditBegan` | 入力（宿主が知らせる: 文字入力の欄で編集が始まった（焦点が入った）。人の押下・キーで入っても、求めた焦点が入っても同じ）: `IF-9` ・ `IN-5b` ・ `AG-9` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60` ・ `U-69`。編集が始まった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
+| `fieldEntry/fieldEditEnded` | 入力（宿主が知らせる: その欄の編集が終わった（確定・取り消し・欄が消えた —— どれでも））: `IF-9` ・ `SK-19` ・ `IN-4` ・ `IN-6` ・ `FR-091` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60` ・ `U-69`。編集が終わった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
 | `fieldEntry/choiceMoved` | ほかの領域の結果（選択。作ったものを選んだ変化は `creationLanded` が運ぶので送らない）: `FR-091` ・ `FR-072` | — | `createdTaskNamingStateMachine` |
 
 ### 名前付けと入力欄のガード
@@ -1085,7 +1094,7 @@
 
 - `fieldEditStateMachine.idle` —— 初期。根拠 `IN-5a` ・ `IN-5b` ・ `AG-9`
 - `fieldEditStateMachine.fieldFocusWanted` —— 運ぶ値 `fieldRow`（`PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `PR-22` ・ `U-27`）。根拠 `IN-5a` ・ `IN-5b` ・ `MK-13` ・ `HF-14` ・ `FR-091` ・ `FR-035`
-- `fieldEditStateMachine.editingField` —— 運ぶ値 `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60`）。根拠 `AG-9` ・ `IN-5a` ・ `IN-4` ・ `IN-6` ・ `SK-19` ・ `IF-9`
+- `fieldEditStateMachine.editingField` —— 運ぶ値 `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60` ・ `U-69`）。根拠 `AG-9` ・ `IN-5a` ・ `IN-4` ・ `IN-6` ・ `SK-19` ・ `IF-9`
 
 表に無い出来事は `fieldEditStateMachine` を変えない（同じ参照）。
 
@@ -1241,10 +1250,10 @@
 | --- | --- | --- | --- |
 | `agentApi/agentApiEntryPressed` | 入力（`IC-20` を押した。無効のときは有効にし、有効のときは無効にする —— 有効にするのと無効にするのは同じ 1 つの入口である）: `IC-20` ・ `FR-065` | — | 根 ・ `agentApiEnablingStateMachine` |
 | `agentApi/rememberedEnablingLoaded` | 副作用の結果（起動のとき、シェルがブラウザー（オリジン）の記憶を読んだ結果）: `FR-065` ・ `S-99b` | `isRememberedEnabled`（`S-99b`。記憶が有効を指すか） | `agentApiEnablingStateMachine` |
-| `agentApi/relayLinkOpenAsked` | 副作用の結果（`storeAgentApiEnabling` の後か起動のとき、`Agent API` が有効で、ページの URL が取次の口と鍵（断片）を持つ。シェルが送る）: `AG-12` ・ `FR-065` | — | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayLinkOpenAsked` | 副作用の結果（`storeAgentApiEnabling` の後か起動のとき、`Agent API` が有効で、ページの URL が取次の口と鍵（断片）を持つ。シェルが送る）: `AG-12` ・ `FR-065` | `isAimedByDialog`（`AG-14`。窓（`U-69`）で渡したアドレスへ繋ぐか。URL の断片の鍵へ繋ぐときは偽） | `agentApiRelayLinkStateMachine` |
 | `agentApi/relayLinkCloseAsked` | 副作用の結果（`Agent API` の有効・無効が変わった。シェルが、`relayLinkOpenAsked` の前にも必ず送る）: `AG-12` ・ `FR-065` | — | `agentApiRelayLinkStateMachine` |
 | `agentApi/relayLinkOpened` | 副作用の結果（`openRelaySocket` が作った WebSocket が開いた。鍵を差し出すのはシェルである）: `AG-12` | — | `agentApiRelayLinkStateMachine` |
-| `agentApi/relayLinkClosed` | 副作用の結果（いまの WebSocket の最初の close。WebSocket を作れなかった（例外）ときも送る）: `AG-12` ・ `RS-90` | `isRefusedByRelay`（`AG-12`。閉じる符号が 1008（取次が断った）か） | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayLinkClosed` | 副作用の結果（いまの WebSocket の最初の close。WebSocket を作れなかった（例外）ときも送る）: `AG-12` ・ `RS-90` | `isRefusedByRelay`（`AG-12`。閉じる符号が 1008（取次が断った）か） ／ `isRefusedForVersion`（`AG-12`。閉じる符号が 4000（取次が版の違いで断った）か） | `agentApiRelayLinkStateMachine` |
 | `agentApi/relayRetryDelayPassed` | 時間（`startRelayRetryTimer` が始めた待ち（`relayRetryDelayAfter`）が明けた）: `AG-12` | — | `agentApiRelayLinkStateMachine` |
 
 ### `Agent API` のガード
@@ -1256,6 +1265,8 @@
 | `isRememberedEnabled` | `event.isRememberedEnabled` | `FR-065` ・ `S-99b` |
 | `isRefusedByRelay` | `event.isRefusedByRelay` | `AG-12` |
 | `hasRetryLeft` | `relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null` | `AG-12` ・ `RS-90` |
+| `isTryAimedByDialog` | `agentApiRelayLinkStateMachine.isAimedByDialog == true` | `AG-14` |
+| `isRefusedForVersion` | `event.isRefusedForVersion` | `AG-12` ・ `RS-101` |
 
 ### 根 `agentApi` の値
 
@@ -1298,12 +1309,12 @@
 | entry | — | / `openRelaySocket` | — | / `startRelayRetryTimer` | / `openRelaySocket` | — |
 | `agentApi/relayLinkOpenAsked` | → `opening` | — | — | — | — | — |
 | `agentApi/relayLinkOpened` | — | → `linked` | — | — | → `relinked`（`triesMade` を運ぶ） | — |
-| `agentApi/relayLinkClosed` | — | → `unlinked`（一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796）） | → `waitingToRetry` [not `isRefusedByRelay`（`event.isRefusedByRelay`）]（`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`）<br>→ `unlinked` [`isRefusedByRelay`（`event.isRefusedByRelay`）] / `raiseNotice`（`RS-90`）（最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）） | — | → `waitingToRetry` [`hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（`triesMade` を運ぶ）<br>→ `unlinked` [not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `waitingToRetry` [not `isRefusedByRelay`（`event.isRefusedByRelay`）]（繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする）<br>→ `waitingToRetry` [`isRefusedByRelay`（`event.isRefusedByRelay`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ）<br>→ `unlinked` [`isRefusedByRelay`（`event.isRefusedByRelay`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） |
+| `agentApi/relayLinkClosed` | — | → `unlinked` [`isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`）] / `raiseNotice`（`RS-100`）（窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる（CR-882））<br>→ `unlinked` [not `isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`）]（一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796）） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotice`（`RS-101`）（取次が版の違いで断った: 繋ぎ直さずに告げる（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedByRelay`（`event.isRefusedByRelay`）]（`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`）] / `raiseNotice`（`RS-90`）（最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）） | — | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotice`（`RS-101`）（取次が版の違いで断った: 繋ぎ直さずに告げる（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（`triesMade` を運ぶ）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotice`（`RS-101`）（取次が版の違いで断った: 繋ぎ直さずに告げる（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedByRelay`（`event.isRefusedByRelay`）]（繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする）<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） |
 | `agentApi/relayRetryDelayPassed` | — | — | — | → `retrying`（`triesMade` に 1 を足す） | — | — |
 | `agentApi/relayLinkCloseAsked` | — | → `unlinked` / `closeRelayLink`（待ちを止め、いまの WebSocket を閉じる。その close は切れたことに数えない） | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` |
 
 - `agentApiRelayLinkStateMachine.unlinked` —— 初期。根拠 `AG-12` ・ `FR-065`
-- `agentApiRelayLinkStateMachine.opening` —— entry / `openRelaySocket`。根拠 `AG-12`
+- `agentApiRelayLinkStateMachine.opening` —— 運ぶ値 `isAimedByDialog`（`relayLinkOpenAsked` が運んだ値）。entry / `openRelaySocket`。根拠 `AG-12` ・ `AG-14`
 - `agentApiRelayLinkStateMachine.linked` —— 根拠 `AG-12`
 - `agentApiRelayLinkStateMachine.waitingToRetry` —— 運ぶ値 `triesMade`（繋ぎ直しの試みを始めた数）。entry / `startRelayRetryTimer`。根拠 `AG-12`
 - `agentApiRelayLinkStateMachine.retrying` —— 運ぶ値 `triesMade`。entry / `openRelaySocket`。根拠 `AG-12`
@@ -1311,7 +1322,7 @@
 
 表に無い出来事は `agentApiRelayLinkStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 30（葉の状態 6 × 出来事 5）、ガードの枝ごとに数えて 34。
+試験の数の見積もり: 交点 30（葉の状態 6 × 出来事 5）、ガードの枝ごとに数えて 38。
 
 ## タスクグループの木（`taskGroupTree`）
 

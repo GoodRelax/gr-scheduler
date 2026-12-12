@@ -8,16 +8,19 @@ import { NO_EFFECTS, unchanged, type Step } from './session-step'
 
 export interface AgentApiValuesStateCarried {
   readonly triesMade: number
+  readonly isAimedByDialog: boolean
 }
 
 export interface AgentApiValuesEventCarried {
   readonly isRememberedEnabled: boolean
   readonly isRefusedByRelay: boolean
+  readonly isAimedByDialog: boolean
+  readonly isRefusedForVersion: boolean
 }
 
 export type AgentApiValuesEffect =
   | { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice' | 'startRelayRetryTimer'> }
-  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' }
+  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' | 'RS-100' | 'RS-101' }
   | { readonly type: 'startRelayRetryTimer'; readonly delayMs: number }
 
 // <generated -- do not edit by hand>
@@ -41,7 +44,7 @@ export type AgentApiEnablingState =
 
 export type AgentApiRelayLinkState =
   | { readonly kind: 'unlinked' }
-  | { readonly kind: 'opening' }
+  | { readonly kind: 'opening'; readonly isAimedByDialog: AgentApiValuesStateCarried['isAimedByDialog'] }
   | { readonly kind: 'linked' }
   | { readonly kind: 'waitingToRetry'; readonly triesMade: AgentApiValuesStateCarried['triesMade'] }
   | { readonly kind: 'retrying'; readonly triesMade: AgentApiValuesStateCarried['triesMade'] }
@@ -57,10 +60,10 @@ export type AgentApiValuesAxes = Omit<AgentApiValues, never>
 export type AgentApiValuesEvent =
   | { readonly type: 'agentApiEntryPressed' }
   | { readonly type: 'rememberedEnablingLoaded'; readonly isRememberedEnabled: AgentApiValuesEventCarried['isRememberedEnabled'] }
-  | { readonly type: 'relayLinkOpenAsked' }
+  | { readonly type: 'relayLinkOpenAsked'; readonly isAimedByDialog: AgentApiValuesEventCarried['isAimedByDialog'] }
   | { readonly type: 'relayLinkCloseAsked' }
   | { readonly type: 'relayLinkOpened' }
-  | { readonly type: 'relayLinkClosed'; readonly isRefusedByRelay: AgentApiValuesEventCarried['isRefusedByRelay'] }
+  | { readonly type: 'relayLinkClosed'; readonly isRefusedByRelay: AgentApiValuesEventCarried['isRefusedByRelay']; readonly isRefusedForVersion: AgentApiValuesEventCarried['isRefusedForVersion'] }
   | { readonly type: 'relayRetryDelayPassed' }
 
 export type AgentApiValuesEffectName =
@@ -74,6 +77,8 @@ export type AgentApiValuesGuardName =
   | 'isRememberedEnabled'
   | 'isRefusedByRelay'
   | 'hasRetryLeft'
+  | 'isTryAimedByDialog'
+  | 'isRefusedForVersion'
 
 const agentApiEnablingStateMachine: { readonly initial: AgentApiEnablingState } = {
   initial: { kind: 'disabled' },
@@ -101,6 +106,14 @@ const AGENT_API_VALUES_GUARDS = {
       : null
     return relayRetryDelayAfter(agentApiRelayLinkTriesMade) != null
   },
+  isTryAimedByDialog: (values: AgentApiValues): boolean => {
+    const agentApiRelayLinkIsAimedByDialog =
+      values.currentAgentApiRelayLinkState.kind === 'opening' ? values.currentAgentApiRelayLinkState.isAimedByDialog
+      : null
+    return agentApiRelayLinkIsAimedByDialog === true
+  },
+  isRefusedForVersion: (event: Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>): boolean =>
+    event.isRefusedForVersion,
 }
 // </generated>
 
@@ -143,9 +156,10 @@ function relayRetryDelayAfter(triesMade: number | null): number | null {
 }
 
 const UNLINKED: AgentApiRelayLinkState = AGENT_API_VALUES_INITIAL_AXES.currentAgentApiRelayLinkState
-const OPENING: AgentApiRelayLinkState = { kind: 'opening' }
 const LINKED: AgentApiRelayLinkState = { kind: 'linked' }
 const RELAY_LOST: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-90' }
+const RELAY_NOT_REACHED: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-100' }
+const RELAY_OF_ANOTHER_VERSION: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-101' }
 
 /** @purity pure */
 function relayLinkStep(values: AgentApiValues, next: AgentApiRelayLinkState, effects: readonly AgentApiValuesEffect[]): AgentApiStep {
@@ -170,9 +184,9 @@ function retryOrGiveUp(values: AgentApiValues, triesMade: number): AgentApiStep 
 }
 
 /** @purity pure */
-function onRelayLinkOpenAsked(values: AgentApiValues): AgentApiStep {
+function onRelayLinkOpenAsked(values: AgentApiValues, event: EventOf<'relayLinkOpenAsked'>): AgentApiStep {
   if (values.currentAgentApiRelayLinkState.kind !== 'unlinked') return unchanged(values)
-  return relayLinkStep(values, OPENING, [{ type: 'openRelaySocket' }])
+  return relayLinkStep(values, { kind: 'opening', isAimedByDialog: event.isAimedByDialog }, [{ type: 'openRelaySocket' }])
 }
 
 /** @purity pure */
@@ -189,14 +203,19 @@ function onRelayLinkOpened(values: AgentApiValues): AgentApiStep {
   return unchanged(values)
 }
 
-// Why: waking from modern standby drops the link while the relay runs on (CR-808), so it is tried again before RS-90.
+// Spec: AG-12, AG-14
+// Why: waking from modern standby drops the link while the relay runs on (CR-808), so it is tried again before RS-90;
+// a relay of another version refuses every try alike, so that close is told at once (RS-101).
 /** @purity pure */
 function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClosed'>): AgentApiStep {
   const link = values.currentAgentApiRelayLinkState
   const isRefused = AGENT_API_VALUES_GUARDS.isRefusedByRelay(event)
+  if (link.kind !== 'opening' && link.kind !== 'unlinked' && link.kind !== 'waitingToRetry' && AGENT_API_VALUES_GUARDS.isRefusedForVersion(event)) {
+    return relayLinkStep(values, UNLINKED, [RELAY_OF_ANOTHER_VERSION])
+  }
   switch (link.kind) {
     case 'opening':
-      return relayLinkStep(values, UNLINKED, NO_EFFECTS)
+      return relayLinkStep(values, UNLINKED, AGENT_API_VALUES_GUARDS.isTryAimedByDialog(values) ? [RELAY_NOT_REACHED] : NO_EFFECTS)
     case 'linked':
       return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_LOST]) : freshRetryStep(values)
     case 'retrying':

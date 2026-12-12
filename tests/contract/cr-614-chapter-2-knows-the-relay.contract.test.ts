@@ -16,6 +16,7 @@ import {
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import { specTable } from './spec-table'
+import { relayPageVersionsOf } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -267,7 +268,7 @@ const theRelay = (): McpRelay => {
 async function connectPage(api: AgentApi): Promise<RelayedPage> {
   const page = await openPage(theRelay().port, api)
   const pageUrl = theRelay().pageUrl
-  page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: pageUrl.slice(pageUrl.indexOf('#') + 1) } })
+  page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: pageUrl.slice(pageUrl.indexOf('#') + 1), ...relayPageVersionsOf('{}') } })
   const deadline = Date.now() + WAIT_MS
   for (;;) {
     if (!isPageNotConnected(await client.callTool('agentApiVersionUtc'))) return page

@@ -859,6 +859,7 @@ export interface ScreenSurfaceWiring {
   readonly onCommandPaletteBandMeasured?: (bandPx: { readonly width: number; readonly height: number }) => void
   readonly holdFocusPropertyField?: (focus: (row: string) => boolean) => void
   readonly holdReadWatermarkUnlockAnswer?: (read: () => string) => void
+  readonly holdReadPastedRelayAddress?: (read: () => string) => void
   readonly onSearchWordTyped?: () => void
   readonly isPressDraggedPast?: (at: { readonly x: number; readonly y: number }) => boolean
   // Why: on the wiring, not the seam: the focus and the settled filter changes are no member IF-9 lists.
@@ -1367,6 +1368,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   )
 
   wiring.holdReadWatermarkUnlockAnswer?.(fieldEditing.readWatermarkUnlockAnswer)
+  wiring.holdReadPastedRelayAddress?.(fieldEditing.readPastedRelayAddress)
   // Spec: IN-4, RG-16
   // Why: keyed by WindowName, so the focused window the Esc rung closes first is a name screen-state knows.
   const windowLayers: Readonly<Record<WindowName, Element>> = {

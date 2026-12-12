@@ -126,6 +126,8 @@ describe(`UF-123 -- ${UF_123_EVERY_KIND}`, () => {
       beginInteractionRecord: true,
       bringCreatedTaskGroupIntoSight: true,
       carryOutOwedAction: true,
+      // Spec: AG-14
+      checkRelayAddress: true,
       clearSelection: true,
       closeRelayLink: true,
       discardIncomingDocument: true,

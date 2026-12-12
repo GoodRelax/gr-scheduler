@@ -68,6 +68,16 @@ const WATERMARK_UNLOCK = 'Watermark Unlock'
 
 const DIFFERENCE_REVIEW = 'Difference Review'
 
+const RELAY_CONNECTION_DIALOG = 'Relay Connection Dialog'
+
+const RELAY_CONNECTION_WORDS_BY_PART = new Map(displayWords.relayConnectionDialog.map((entry) => [entry.part, entry]))
+
+// Why: the two buttons answer as a confirmation's do, so the input seam settles them the same way (AG-14 (2)).
+const RELAY_CONNECTION_ANSWER_PARTS: readonly (readonly [string, string])[] = [
+  ['proceed', 'connect'],
+  ['cancel', 'cancel'],
+]
+
 const IMPORT_REPORT = 'Import Report'
 
 const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
@@ -76,6 +86,7 @@ const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-60', WATERMARK_UNLOCK],
   ['U-61', DIFFERENCE_REVIEW],
   ['U-62', IMPORT_REPORT],
+  ['U-69', RELAY_CONNECTION_DIALOG],
 ])
 
 const IMPORT_REPORT_REASON = 'RS-50'
@@ -488,6 +499,25 @@ function openChooserOf(session: ScreenSession, heading: string, commands: readon
   }
 }
 
+/** @purity pure */
+function relayConnectionWord(part: string, language: DisplayLanguage): string {
+  return RELAY_CONNECTION_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+}
+
+// Spec: AG-14, U-69
+// Why: the title, the field's name, the hint and both buttons are the relayConnectionDialog words; no T-109 row (AG-14 (2)).
+/** @purity pure */
+function relayConnectionDialogOf(commands: readonly CommandItem[], language: DisplayLanguage): OpenModal {
+  return {
+    surface: RELAY_CONNECTION_DIALOG,
+    heading: relayConnectionWord('title', language),
+    commands,
+    addressLabel: relayConnectionWord('addressLabel', language),
+    addressHint: relayConnectionWord('addressHint', language),
+    answers: RELAY_CONNECTION_ANSWER_PARTS.map(([answer, part]) => ({ answer, text: relayConnectionWord(part, language) })),
+  }
+}
+
 // Why: the session names a surface by its U row; the drawing names it by the glossary word of that row.
 /** @purity pure */
 function openSurfaceNameOf(session: ScreenSession): string | null {
@@ -553,6 +583,8 @@ export function openModalFromSession(
       answers: confirmationAnswers(language),
     }
   }
+
+  if (surface === RELAY_CONNECTION_DIALOG) return relayConnectionDialogOf(commands, language)
 
   if (surface === DIFFERENCE_REVIEW) {
     const brokenSpots = brokenSpotsWordsOf(readings, language)

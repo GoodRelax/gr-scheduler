@@ -351,9 +351,9 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 281,
-    "rows": 212,
-    "xEvidence": 415
+    "evidence": 286,
+    "rows": 218,
+    "xEvidence": 426
    },
    "prefixes": [
     "AG",
@@ -404,7 +404,7 @@
     "WM",
     "ZE"
    ],
-   "count": 908
+   "count": 930
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -473,13 +473,13 @@
    "family": "IC",
    "fields": {
     "evidence": 30,
-    "rows": 102,
+    "rows": 103,
     "xEvidence": 57
    },
    "prefixes": [
     "IC"
    ],
-   "count": 189
+   "count": 190
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -487,15 +487,15 @@
    "family": "U",
    "fields": {
     "effectArgument": 1,
-    "evidence": 16,
-    "rows": 30,
+    "evidence": 17,
+    "rows": 35,
     "xEffectArgument": 4,
     "xEvidence": 3
    },
    "prefixes": [
     "U"
    ],
-   "count": 54
+   "count": 60
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -516,15 +516,15 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "evidence": 6,
-    "rows": 6,
-    "xEffectArgument": 30,
-    "xEvidence": 15
+    "evidence": 7,
+    "rows": 7,
+    "xEffectArgument": 36,
+    "xEvidence": 21
    },
    "prefixes": [
     "RS"
    ],
-   "count": 57
+   "count": 71
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -546,12 +546,12 @@
    "fields": {
     "evidence": 66,
     "rows": 7,
-    "xEvidence": 14
+    "xEvidence": 16
    },
    "prefixes": [
     "S"
    ],
-   "count": 87
+   "count": 89
   }
  ],
  "prose": [
@@ -1358,7 +1358,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 63
+   "count": 71
   },
   {
    "from": "docs/spec/_source/state-machines.json",

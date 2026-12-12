@@ -152,8 +152,9 @@ function inlineBuiltAssetsIntoHtml(): Plugin {
             `script-src ${scriptSources}`,
             `base-uri 'none'`,
             `form-action 'none'`,
-            // The page a relay serves opens a WebSocket back to that same origin (PO-7).
-            `connect-src 'self'`,
+            // The page a relay serves opens a WebSocket back to that same origin; a public or local page opens one
+            // to the relay address the person pasted in the Relay Connection Dialog (PO-7, AG-14).
+            `connect-src 'self' ws://127.0.0.1:*`,
           ].join('; ')
 
           // ⚠️ Emitted as the FIRST thing in the head, and only now that the

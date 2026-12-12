@@ -382,7 +382,11 @@ def relay_server_region(doc):
         "const FILE_NAME_KEY = '%s'" % save_keys[0][0],
         "const OVERWRITE_KEY = '%s'" % save_keys[0][1],
         'const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {',
-    ] + ["  %s: '%s'," % one for one in extensions] + ['}'])
+    ] + ["  %s: '%s'," % one for one in extensions] + ['}'] + [
+        '// Spec: AM-1, AG-12',
+        "// Why: the relay refuses a page of another Agent API version (AG-12 (7)), so it holds the version the page holds.",
+        "const AGENT_API_VERSION = '%s'" % doc['version'],
+    ])
 
 
 UNITS = [

@@ -62,7 +62,7 @@ import {
   STARTUP_TEMPLATE_ELEMENT_ID,
 } from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
-import { RELAY_LINK_CLOSE_ASKED, RELAY_LINK_OPEN_ASKED, agentApiRelayLinkOf } from './agent-api-relay-link'
+import { RELAY_LINK_CLOSE_ASKED, RELAY_LINK_OPEN_ASKED, RELAY_LINK_OPEN_ASKED_BY_DIALOG, agentApiRelayLinkOf } from './agent-api-relay-link'
 
 const SCHEDULE_CANVAS_ROLE = 'Schedule Canvas'
 
@@ -465,20 +465,28 @@ function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerNa
   return apiOf
 }
 
-// Spec: T-077, FR-065, AG-12, IMPS-1058
+// Spec: T-077, FR-065, AG-12, AG-14, IMPS-1058
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
   const relayLink = agentApiRelayLinkOf(window.location, (address) => new WebSocket(address), running.sendRelayLinkEvent)
   running.holdRelayLink(relayLink.hands)
-  running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled) => {
+  running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled, isPressed) => {
     running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
     if (!isEnabled) {
       Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER)
+      relayLink.aimAt(null)
       return
     }
     const apiOf = agentApiPerCaller(running, schemaVersion)
     Reflect.set(globalThis, AGENT_API_IDENTIFIER, apiOf(null))
     if (relayLink.aimAt(apiOf)) running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
+    else if (isPressed) running.raiseRelayConnectionDialog()
+  })
+  running.watchPastedRelayAddress(/** @purity non-pure */ (text) => {
+    if (!relayLink.aimAtPasted(text)) return false
+    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
+    running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED_BY_DIALOG)
+    return true
   })
 }
 
@@ -605,6 +613,7 @@ function boot(): void {
   let focusPropertyFieldHeld: ((row: string) => boolean) | null = null
 
   let readWatermarkUnlockAnswerHeld: (() => string) | null = null
+  let readPastedRelayAddressHeld: (() => string) | null = null
   let windowReadersHeld: WindowReaders | null = null
 
   const screenSurface = domScreenSurface({
@@ -618,6 +627,10 @@ function boot(): void {
     /** @purity non-pure */
     holdReadWatermarkUnlockAnswer: (read) => {
       readWatermarkUnlockAnswerHeld = read
+    },
+    /** @purity non-pure */
+    holdReadPastedRelayAddress: (read) => {
+      readPastedRelayAddressHeld = read
     },
     /** @purity non-pure */
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
@@ -682,6 +695,8 @@ function boot(): void {
       focusPropertyField: (row) => focusPropertyFieldHeld?.(row),
       /** @purity semi-pure-mutable */
       readWatermarkUnlockAnswer: () => readWatermarkUnlockAnswerHeld?.() ?? '',
+      /** @purity semi-pure-mutable */
+      readPastedRelayAddress: () => readPastedRelayAddressHeld?.() ?? '',
       /** @purity semi-pure-mutable */
       readFocusPosition: focusPositionOfPage,
       ...windowReadersOf(() => windowReadersHeld),

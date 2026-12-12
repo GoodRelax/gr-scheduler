@@ -5,6 +5,8 @@
 
 import { answerRelayedCall } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import type { SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { FrameLoopHands } from './frame-loop'
+import { openSurfaceNameIn } from './screen-session-queries'
 
 // Why: read off answerRelayedCall, the name table T-064 PI-17 lists; importing the
 // types by name would cross the folder with names the table does not hold (check 26b).
@@ -32,9 +34,11 @@ export interface RelayLinkHands {
 
 export interface AgentApiRelayLink {
   readonly hands: RelayLinkHands
-  // Why: false when the page's URL holds no key or no host, and then nothing may be opened (AG-12 (7)).
+  // Why: false when the URL holds no key or no host (AG-12 (7)); a pasted address is forgotten here (AG-14 (6)).
   /** @purity non-pure */
-  aimAt(apiOf: AgentApiOfCaller): boolean
+  aimAt(apiOf: AgentApiOfCaller | null): boolean
+  /** @purity non-pure */
+  aimAtPasted(text: string): boolean
 }
 
 const JSON_RPC_VERSION = '2.0'
@@ -42,6 +46,12 @@ const KEY_PRESENTED = 'relayKeyPresented'
 const CHANGE_NOTICED = 'changeNoticed'
 const INTERNAL_ERROR = -32603
 const CLOSE_REFUSED_BY_RELAY = 1008
+const CLOSE_REFUSED_FOR_VERSION = 4000
+const LOOPBACK = '127.0.0.1'
+const LOWEST_PORT = 1
+const HIGHEST_PORT = 65535
+// Why: no localhost: PO-7 allows only 127.0.0.1, and readPageUrl writes 127.0.0.1.
+const RELAY_ADDRESS = /^http:\/\/127\.0\.0\.1:([0-9]{1,5})\/?#(.+)$/
 
 interface RelayRequest {
   readonly id: number | string
@@ -54,6 +64,22 @@ interface RelayRequest {
 function relayKeyOf(hash: string): string | null {
   const key = hash.startsWith('#') ? hash.slice(1) : hash
   return key === '' ? null : key
+}
+
+export interface PastedRelayAddress {
+  readonly address: string
+  readonly key: string
+}
+
+// Spec: AG-14
+/** @purity pure */
+export function pastedRelayAddressOf(text: string): PastedRelayAddress | null {
+  const found = RELAY_ADDRESS.exec(text.trim())
+  if (found === null) return null
+  const [, portText = '', key = ''] = found
+  const port = Number(portText)
+  if (port < LOWEST_PORT || port > HIGHEST_PORT || String(port) !== portText) return null
+  return { address: `ws://${LOOPBACK}:${port}/`, key }
 }
 
 /** @purity pure */
@@ -116,15 +142,17 @@ interface RelayAim {
 }
 
 const RELAY_LINK_OPENED: RelayLinkEvent = { type: 'relayLinkOpened' }
-const RELAY_LINK_NOT_MADE: RelayLinkEvent = { type: 'relayLinkClosed', isRefusedByRelay: false }
+const RELAY_LINK_NOT_MADE: RelayLinkEvent = { type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false }
 const RELAY_RETRY_DELAY_PASSED: RelayLinkEvent = { type: 'relayRetryDelayPassed' }
-export const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked' }
+export const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: false }
+export const RELAY_LINK_OPEN_ASKED_BY_DIALOG: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: true }
 export const RELAY_LINK_CLOSE_ASKED: RelayLinkEvent = { type: 'relayLinkCloseAsked' }
 
 interface RelaySockets {
   readonly openSocket: (address: string) => WebSocket
   readonly send: (event: RelayLinkEvent) => void
   aim: RelayAim | null
+  apiOf: AgentApiOfCaller | null
   current: WebSocket | null
   retryTimer: ReturnType<typeof setTimeout> | null
 }
@@ -134,14 +162,19 @@ function watchRelaySocket(sockets: RelaySockets, opened: WebSocket, aimed: Relay
   const sendWhileOpen = sendingOn(opened)
   opened.addEventListener('open', /** @purity non-pure */ () => {
     if (sockets.current !== opened) return
-    sendWhileOpen({ method: KEY_PRESENTED, params: { key: aimed.key } })
+    const { agentApiVersionUtc, schemaVersionUtc } = aimed.apiOf(null)
+    sendWhileOpen({ method: KEY_PRESENTED, params: { key: aimed.key, agentApiVersionUtc, schemaVersionUtc } })
     sockets.send(RELAY_LINK_OPENED)
   })
   opened.addEventListener('close', /** @purity non-pure */ (event: CloseEvent) => {
     // Why: one socket is one try: a repeated close, or the late close of a socket the page closed, counts nothing.
     if (sockets.current !== opened) return
     sockets.current = null
-    sockets.send({ type: 'relayLinkClosed', isRefusedByRelay: event.code === CLOSE_REFUSED_BY_RELAY })
+    sockets.send({
+      type: 'relayLinkClosed',
+      isRefusedByRelay: event.code === CLOSE_REFUSED_BY_RELAY,
+      isRefusedForVersion: event.code === CLOSE_REFUSED_FOR_VERSION,
+    })
   })
   answerRelayRequests(aimed.apiOf, opened, sendWhileOpen)
 }
@@ -189,16 +222,37 @@ export function agentApiRelayLinkOf(
   openSocket: (address: string) => WebSocket,
   send: (event: RelayLinkEvent) => void,
 ): AgentApiRelayLink {
-  const sockets: RelaySockets = { openSocket, send, aim: null, current: null, retryTimer: null }
+  const sockets: RelaySockets = { openSocket, send, aim: null, apiOf: null, current: null, retryTimer: null }
   return {
     hands: relayLinkHandsOf(sockets),
     /** @purity non-pure */
-    aimAt(apiOf: AgentApiOfCaller): boolean {
+    aimAt(apiOf: AgentApiOfCaller | null): boolean {
       const key = relayKeyOf(place.hash)
-      sockets.aim = key === null || place.host === '' ? null : { apiOf, address: `ws://${place.host}/`, key }
+      sockets.apiOf = apiOf
+      sockets.aim = apiOf === null || key === null || place.host === '' ? null : { apiOf, address: `ws://${place.host}/`, key }
       return sockets.aim !== null
     },
+    /** @purity non-pure */
+    aimAtPasted(text: string): boolean {
+      const pasted = pastedRelayAddressOf(text)
+      if (pasted === null || sockets.apiOf === null) return false
+      sockets.aim = { apiOf: sockets.apiOf, ...pasted }
+      return true
+    },
   }
+}
+
+const RELAY_CONNECTION_ROW = 'U-69'
+
+export type RelayConnectionHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask'>
+
+// Spec: AG-14, U-69
+/** @purity non-pure */
+export function answerRelayConnection(hands: RelayConnectionHands, isProceeding: boolean): boolean {
+  if (openSurfaceNameIn(hands.readSession()) !== RELAY_CONNECTION_ROW) return false
+  hands.sendToSession({ type: 'relayConnectionAnswered', isProceeding }, hands.readValues())
+  if (!isProceeding) hands.ask()
+  return true
 }
 
 // Why: a late hold; the effect runners are built before the page has a relay link to hand them.
