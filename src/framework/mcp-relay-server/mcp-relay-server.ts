@@ -8,13 +8,7 @@
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { lstat, mkdir, realpath, rename, unlink, writeFile } from 'node:fs/promises'
-import {
-  createServer,
-  STATUS_CODES,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from 'node:http'
+import { createServer, STATUS_CODES, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -29,11 +23,11 @@ import {
   relayTimedOutResult,
   schemaNotes,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
+import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
 
-export interface McpRelayOptions {
+export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly input: NodeJS.ReadableStream
   readonly output: NodeJS.WritableStream
-  readonly log: (line: string) => void
   readonly pageHtml: Uint8Array
   readonly documentSchema: string
   readonly commandsSchema: string
@@ -806,6 +800,7 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
   if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
   if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, isPageConnected: state.page !== null } }) }
+  if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER) }
   const isSaving = Object.prototype.hasOwnProperty.call(SAVED_EXTENSION_OF, name)
   // Why: the save keys are the relay's own (AG-12 (9)); the page is never handed them.
   const call = relayedCallOf(isPlainRecord(toolArguments) && !isSaving ? { name, arguments: toolArguments } : { name })
