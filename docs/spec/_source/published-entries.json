@@ -3315,7 +3315,7 @@
      "after": {
       "ja": [
        "。",
-       "⚠️ 外へ公開する 29 メンバの名前は `_assets/tbl-agent-api-members.md` の 表 T-107 が持つ。",
+       "⚠️ 外へ公開する 30 メンバの名前は `_assets/tbl-agent-api-members.md` の 表 T-107 が持つ。",
        "本表に書き写さない（MUST NOT）"
       ]
      }
@@ -5964,6 +5964,15 @@
       "ja": [
        "ページが繋がっていないときの答え。",
        "理由の区分 `pageNotConnected` と開く URL を持つ拒否の値である（表 T-035 の `AG-12` の ②）"
+      ]
+     }
+    },
+    {
+     "name": "browserNotOpenedResult",
+     "note": {
+      "ja": [
+       "取次が既定のブラウザーを起動できなかったときの答え。",
+       "理由の区分 `browserNotOpened` と開く URL を持つ拒否の値である（表 T-035 の `AG-12` の ④、`_assets/design-mcp-relay.md` の 5）"
       ]
      }
     },

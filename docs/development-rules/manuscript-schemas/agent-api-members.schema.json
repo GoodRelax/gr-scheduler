@@ -517,7 +517,8 @@
    "required": [
     "lead",
     "pageNotConnected",
-    "relayTimedOut"
+    "relayTimedOut",
+    "browserNotOpened"
    ],
    "additionalProperties": false,
    "properties": {
@@ -528,6 +529,9 @@
      "$ref": "#/$defs/englishLines"
     },
     "relayTimedOut": {
+     "$ref": "#/$defs/englishLines"
+    },
+    "browserNotOpened": {
      "$ref": "#/$defs/englishLines"
     }
    }

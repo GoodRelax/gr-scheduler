@@ -37,8 +37,8 @@ import { unbroken } from './spec-table'
 
 const { members: printedAll } = printedMembers()
 
-// Why: AM-30 readSchema and AM-36 readPageUrl are answered by the relay (AG-12 (4)); the page's AgentApi has no such member (CR-799, CR-846).
-const RELAY_ANSWERED: readonly string[] = ['readSchema', 'readPageUrl']
+// Why: AM-30 readSchema, AM-36 readPageUrl and AM-37 openPageInBrowser are answered by the relay (AG-12 (4)); the page's AgentApi has no such member (CR-799, CR-846, CR-880).
+const RELAY_ANSWERED: readonly string[] = ['readSchema', 'readPageUrl', 'openPageInBrowser']
 const members = printedAll.filter((one) => !RELAY_ANSWERED.includes(one.name))
 
 const SCHEMA_VERSION_HELD = 'the-format-version-of-this-build'
@@ -58,10 +58,10 @@ const noNotice = (): void => undefined
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
   // Spec: IMPS-1059
   it('agentApiVersion is the date-time the prose of T-107 gives and the manuscript declares (JDG-2741)', () => {
-    expect(installAgentApi(stubbedWiring).agentApiVersionUtc).toBe('2026-12-08T16:04:41Z')
-    expect(MANUSCRIPT.version).toBe('2026-12-08T16:04:41Z')
+    expect(installAgentApi(stubbedWiring).agentApiVersionUtc).toBe('2026-12-12T00:05:18Z')
+    expect(MANUSCRIPT.version).toBe('2026-12-12T00:05:18Z')
     expect(MANUSCRIPT.version).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
-    expect(PRINTED).toContain('いまの版は `2026-12-08T16:04:41Z` である（`AM-1` が返す値）')
+    expect(PRINTED).toContain('いまの版は `2026-12-12T00:05:18Z` である（`AM-1` が返す値）')
   })
 
   it('schemaVersion is the format version the page was wired with (AM-2)', () => {
@@ -69,7 +69,7 @@ describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table
   })
 })
 
-describe('the AgentApi value has exactly the 22 members of T-107 the page holds (all but the relay-answered AM-30 and AM-36), a property or a method as the table says', () => {
+describe('the AgentApi value has exactly the 22 members of T-107 the page holds (all but the relay-answered AM-30, AM-36 and AM-37), a property or a method as the table says', () => {
   const api = installAgentApi(stubbedWiring) as unknown as Record<string, unknown>
 
   it('the keys are the confirmed names', () => {

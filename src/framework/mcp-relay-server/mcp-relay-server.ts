@@ -123,10 +123,11 @@ const DEFAULT_CALL_DEADLINE_MS = 45_000
 const LONGEST_WATCH_WAIT_MS = 40_000
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
-// Spec: AM-36, AM-30, AG-12
+// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
+// Spec: AM-36, AM-37, AM-30, AG-12
 // Why: the relay answers the members named below from what it carries, so the members work before a page is connected (AG-12 (4)).
 const READ_PAGE_URL = 'readPageUrl'
+const OPEN_PAGE_IN_BROWSER = 'openPageInBrowser'
 const READ_SCHEMA = 'readSchema'
 // Spec: AM-17, AG-12
 const WATCH_CHANGES = 'watchChanges'

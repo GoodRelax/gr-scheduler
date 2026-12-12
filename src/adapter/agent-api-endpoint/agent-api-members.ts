@@ -186,6 +186,7 @@ export type RefusalReason =
   | 'retiredName'
   | 'pageNotConnected'
   | 'relayTimedOut'
+  | 'browserNotOpened'
   | 'badFileName'
   | 'fileExists'
   | 'saveFolderUnavailable'
@@ -335,6 +336,11 @@ export interface PageConnection {
   readonly isPageConnected: boolean
 }
 
+// Spec: AV-24
+export type PageOpeningOutcome =
+  | { readonly isAccepted: true; readonly pageUrl: string; readonly isPageConnected: boolean }
+  | { readonly isAccepted: false; readonly refusal: Refusal }
+
 // Spec: T-107
 export interface AgentApi {
   readonly agentApiVersionUtc: string
@@ -409,7 +415,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '2026-12-08T16:04:41Z'
+const AGENT_API_VERSION = '2026-12-12T00:05:18Z'
 // </generated>
 
 export interface AgentApiWiring {
