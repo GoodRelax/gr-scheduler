@@ -1297,14 +1297,22 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `showVerticalZoomEndMessage` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#showVerticalZoomEndMessage` | -- | function showVerticalZoomEndMessage(parts: FrameLoopParts, shown: { readonly end: 'max' \| 'min'; readonly zoomY: number }): void |
 | `startedDocumentOf` | file only | function | `src/framework/single-html-shell/action-carry-out.ts#startedDocumentOf` | -- | function startedDocumentOf(emptyDocument: Document, created: string, scheduleDataTimeZone: string): Document |
 | `AgentApiOfCaller` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiOfCaller` | -- | type AgentApiOfCaller = (callerName: string \| null) => AgentApi |
+| `AgentApiPublication` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiPublication` | -- | interface AgentApiPublication |
 | `AgentApiRelayLink` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiRelayLink` | -- | interface AgentApiRelayLink |
 | `agentApiRelayLinkOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#agentApiRelayLinkOf` | -- | function agentApiRelayLinkOf( place: RelayPlace, openSocket: (address: string) => WebSocket, send: (event: RelayLinkEvent) => void, ): AgentApiRelayLink |
+| `answerRelayConnection` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#answerRelayConnection` | -- | function answerRelayConnection(hands: RelayConnectionHands, isProceeding: boolean): boolean |
+| `PastedRelayAddress` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#PastedRelayAddress` | -- | interface PastedRelayAddress |
+| `pastedRelayAddressOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#pastedRelayAddressOf` | -- | function pastedRelayAddressOf(text: string): PastedRelayAddress \| null |
 | `RELAY_LINK_CLOSE_ASKED` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_CLOSE_ASKED` | -- | const RELAY_LINK_CLOSE_ASKED: RelayLinkEvent = { type: 'relayLinkCloseAsked' } |
-| `RELAY_LINK_OPEN_ASKED` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_OPEN_ASKED` | -- | const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked' } |
+| `RELAY_LINK_OPEN_ASKED` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_OPEN_ASKED` | -- | const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: false } |
+| `RELAY_LINK_OPEN_ASKED_BY_DIALOG` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_OPEN_ASKED_BY_DIALOG` | -- | const RELAY_LINK_OPEN_ASKED_BY_DIALOG: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: true } |
+| `RelayConnectionHands` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayConnectionHands` | -- | type RelayConnectionHands = Pick<FrameLoopHands, 'readSession' \| 'readValues' \| 'sendToSession' \| 'ask'> |
+| `relayConnectionOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayConnectionOf` | -- | function relayConnectionOf( parts: Pick<FrameLoopParts, 'screen' \| 'sendToSession' \| 'ask' \| 'readSession'>, slot: ReturnType<typeof relayLinkSlotOf>, ): { r... |
 | `RelayLinkEvent` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayLinkEvent` | -- | type RelayLinkEvent = Extract< |
 | `RelayLinkHands` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayLinkHands` | -- | interface RelayLinkHands |
 | `relayLinkSlotOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayLinkSlotOf` | -- | function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands: RelayLinkHands): void } |
 | `RelayPlace` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayPlace` | -- | type RelayPlace = Pick<Location, 'hash' \| 'host'> |
+| `wireAgentApiRelayLink` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#wireAgentApiRelayLink` | -- | function wireAgentApiRelayLink( running: RelayWiringLoop, relayLink: Pick<AgentApiRelayLink, 'aimAt' \| 'aimAtPasted'>, publication: AgentApiPublication, ): void |
 | `beneathPictureHoldOf` | file only | function | `src/framework/single-html-shell/beneath-picture-hold.ts#beneathPictureHoldOf` | -- | function beneathPictureHoldOf(): (...inputs: BeneathPictureInputs) => string |
 | `clearBrowserStoredForReset` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#clearBrowserStoredForReset` | -- | function clearBrowserStoredForReset(): void |
 | `isStartupAgentApiEnabled` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#isStartupAgentApiEnabled` | -- | function isStartupAgentApiEnabled(): boolean |
@@ -1524,6 +1532,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PROMPT_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PROMPT_COPIED_REASON` | -- | const PROMPT_COPIED_REASON: NoticeReason = 'RS-65' |
 | `reasonOfWriteRefusal` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#reasonOfWriteRefusal` | -- | function reasonOfWriteRefusal(refusal: PlanRefusal \| ReplacementRefusal): NoticeReason \| null |
 | `RECOUNTED_PERCENT_COMPLETE_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#RECOUNTED_PERCENT_COMPLETE_REASON` | -- | const RECOUNTED_PERCENT_COMPLETE_REASON: NoticeReason = 'RS-52' |
+| `RELAY_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#RELAY_VERSION_QUESTION_ASKED` | -- | const RELAY_VERSION_QUESTION_ASKED: SessionEvent = |
 | `WORKING_TIMES_UNLIKE_DAY_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#WORKING_TIMES_UNLIKE_DAY_REASON` | -- | const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89' |
 | `logAgentChangeTakenBack` | file only | function | `src/framework/single-html-shell/page-log.ts#logAgentChangeTakenBack` | -- | function logAgentChangeTakenBack(history: HeldDocument['history']): void |
 | `PageLogLevel` | file only | type | `src/framework/single-html-shell/page-log.ts#PageLogLevel` | -- | type PageLogLevel = 'error' \| 'warn' \| 'info' |
@@ -1792,6 +1801,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | PI-37 | 表示するタイムゾーンの 4 つの選ぶ欄（表 T-369 の `FO-15`）の値が、どの欄かを運ぶ区切り |
 | `DisplayLanguage` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#DisplayLanguage` | -- | type DisplayLanguage = 'ja' \| 'en' |
 | `displayLanguageOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#displayLanguageOf` | PI-37 | 画面の言語（`S-99`、`screenLanguage`）を答える。 |
+| `downloadPageAddress` | entry | function | `src/adapter/screen-renderer/notices.ts#downloadPageAddress` | PI-37 | ダウンロードページ（`S-350`）の宛先。 |
 | `drawnTaskGroupBoxesOf` | entry | function | `src/adapter/screen-renderer/task-group-panel.ts#drawnTaskGroupBoxesOf` | PI-37 | 描いたタスクグループごとの `Task Group Panel` のタスクグループ見出しの矩形を、配置と各部の矩形から測る（`SC-1`・`FR-098`）。 |
 | `DropCue` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DropCue` | -- | interface DropCue |
 | `DualCursorReadout` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DualCursorReadout` | -- | interface DualCursorReadout |
@@ -1840,7 +1850,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `OPENED_DELAY_DIAGNOSTICS_REPORT` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#OPENED_DELAY_DIAGNOSTICS_REPORT` | PI-37 | 開いたばかりの遅延診断レポートの窓の値（表 T-346 の `RW-1`、`S-451`）。 |
 | `OPENED_HOLIDAY_SETTINGS` | entry | const | `src/adapter/screen-renderer/holiday-settings.ts#OPENED_HOLIDAY_SETTINGS` | -- | const OPENED_HOLIDAY_SETTINGS: HolidaySettingsWindowState = |
 | `OPENED_RESOURCE_LIST` | entry | const | `src/adapter/screen-renderer/resource-list.ts#OPENED_RESOURCE_LIST` | PI-37 | 開いたばかりの担当リストのウィンドウの値（表 T-370 の `RO-1`、`S-545`）。 |
-| `OpenModal` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#OpenModal` | -- | type OpenModal = \| HelpModal \| ExportChooser \| OpenChooser \| (OpenSurface & |
+| `OpenModal` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#OpenModal` | -- | type OpenModal = \| HelpModal \| ExportChooser \| OpenChooser \| WatermarkUnlockModal \| RelayConnectionModal \| (OpenSurface & |
+| `OpenSurface` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenSurface` | -- | interface OpenSurface |
 | `PaletteGroup` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PaletteGroup` | -- | interface PaletteGroup |
 | `PanelDivider` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PanelDivider` | -- | interface PanelDivider |
 | `PanelFace` | entry | type | `src/adapter/screen-renderer/properties-panel.ts#PanelFace` | PI-37 | `panelFaceOf` が答える中身の種の型 |
@@ -1959,7 +1970,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `holidaySettingsOf` | file only | function | `src/adapter/screen-renderer/holiday-settings.ts#holidaySettingsOf` | -- | function holidaySettingsOf( session: ScreenSession, schedule: ScheduleData, window: HolidaySettingsWindowState \| null, canvas: ScreenRect, ): HolidaySettings... |
 | `confirmationAnswers` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationAnswers` | -- | function confirmationAnswers(language: DisplayLanguage): readonly ConfirmationAnswer[] |
 | `confirmationFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationFromSession` | -- | function confirmationFromSession( session: ScreenSession, readings: ScreenViewReadings, ): Confirmation \| null |
-| `downloadPageAddress` | file only | function | `src/adapter/screen-renderer/notices.ts#downloadPageAddress` | -- | function downloadPageAddress(): string |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notices.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string): LinkedWords \| null |
 | `noticesFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#noticesFromSession` | -- | function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] |
 | `questionCell` | file only | function | `src/adapter/screen-renderer/notices.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
@@ -1975,6 +1985,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `exportNameBodyOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#exportNameBodyOf` | -- | function exportNameBodyOf(documentName: string): string |
 | `helpModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpModalFromSession` | -- | function helpModalFromSession( session: ScreenSession, area: HelpWindowArea, buildVersionUtc: string \| null = null, |
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
+| `RelayConnectionModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayConnectionModal` | -- | interface RelayConnectionModal extends OpenSurface |
+| `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface |
 | `assigneeCandidatesOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#assigneeCandidatesOf` | -- | function assigneeCandidatesOf( combo: Pick<AssigneeCombo, 'people' \| 'addWord'>, typed: string, isDescending: boolean, ): readonly AssigneeCandidate[] |
 | `propertiesPanelFromSelection` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#propertiesPanelFromSelection` | -- | function propertiesPanelFromSelection( schedule: ScheduleData, settings: DocumentSettings, selection: Selection, session: ScreenSession, readings: ScreenView... |
 | `widthOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#widthOf` | -- | function widthOf(text: string, choices: readonly string[] \| null, labelCoef: number): number |
@@ -2338,14 +2350,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withWeekdayToggled` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#withWeekdayToggled` | PI-39 | 曜日を 1 つ押した後の下書き —— 表 T-109 の `IC-133`、表 T-344 の `WC-2` |
 | `withWeekStart` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#withWeekStart` | PI-39 | 週の始まりを選んだ後の下書き —— `IC-134`、`WC-3` |
 | `AgentApiEnablingState` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiEnablingState` | -- | type AgentApiEnablingState = \| { readonly kind: 'disabled' } \| { readonly kind: 'enabled' } export type AgentApiRelayLinkState = \| { readonly kind: 'unlinked... |
-| `AgentApiRelayLinkState` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiRelayLinkState` | -- | type AgentApiRelayLinkState = \| { readonly kind: 'unlinked' } \| { readonly kind: 'opening' } \| { readonly kind: 'linked' } \| { readonly kind: 'waitingToRetry... |
+| `AgentApiRelayLinkState` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiRelayLinkState` | -- | type AgentApiRelayLinkState = \| { readonly kind: 'unlinked' } \| { readonly kind: 'opening'; readonly isAimedByDialog: AgentApiValuesStateCarried['isAimedByDi... |
 | `AgentApiValues` | file only | interface | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValues` | -- | interface AgentApiValues |
 | `AgentApiValuesAxes` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesAxes` | -- | type AgentApiValuesAxes = Omit<AgentApiValues, never> |
 | `AgentApiValuesEffect` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEffect` | -- | type AgentApiValuesEffect = \| { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice' \| 'startRelayRetryTimer'> } \| { readonly type: 'raiseNotice'; ... |
-| `AgentApiValuesEffectName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEffectName` | -- | type AgentApiValuesEffectName = \| 'storeAgentApiEnabling' \| 'raiseNotice' \| 'openRelaySocket' \| 'startRelayRetryTimer' \| 'closeRelayLink' export type AgentAp... |
+| `AgentApiValuesEffectName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEffectName` | -- | type AgentApiValuesEffectName = \| 'storeAgentApiEnabling' \| 'raiseNotice' \| 'openRelaySocket' \| 'raiseRelayVersionQuestion' \| 'startRelayRetryTimer' \| 'close... |
 | `AgentApiValuesEvent` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEvent` | -- | type AgentApiValuesEvent = \| { readonly type: 'agentApiEntryPressed' } \| { readonly type: 'rememberedEnablingLoaded'; readonly isRememberedEnabled: AgentApiV... |
 | `AgentApiValuesEventCarried` | file only | interface | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEventCarried` | -- | interface AgentApiValuesEventCarried |
-| `AgentApiValuesGuardName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesGuardName` | -- | type AgentApiValuesGuardName = \| 'isRememberedEnabled' \| 'isRefusedByRelay' \| 'hasRetryLeft' const agentApiEnablingStateMachine: { readonly initial: AgentApi... |
+| `AgentApiValuesGuardName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesGuardName` | -- | type AgentApiValuesGuardName = \| 'isRememberedEnabled' \| 'isRefusedByRelay' \| 'hasRetryLeft' \| 'isTryAimedByDialog' \| 'isRefusedForVersion' const agentApiEna... |
 | `AgentApiValuesKey` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesKey` | -- | type AgentApiValuesKey = \| 'agentApi' \| 'agentApiEnablingStateMachine.disabled' \| 'agentApiEnablingStateMachine.enabled' \| 'agentApiRelayLinkStateMachine.unl... |
 | `AgentApiValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesStateCarried` | -- | interface AgentApiValuesStateCarried |
 | `emptyAgentApiValues` | file only | const | `src/use-case/advance-screen-session/agent-api-values.ts#emptyAgentApiValues` | -- | const emptyAgentApiValues: AgentApiValues = { ...AGENT_API_VALUES_INITIAL_AXES } |
@@ -2437,6 +2449,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DualCursorModeOnState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#DualCursorModeOnState` | -- | type DualCursorModeOnState = \| { readonly kind: 'placingCursorA' } \| { readonly kind: 'placingCursorB' } export type SearchPanelDisplayShownState = \| { reado... |
 | `DualCursorModeState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#DualCursorModeState` | -- | type DualCursorModeState = \| { readonly kind: 'off' } \| { readonly kind: 'on'; readonly child: DualCursorModeOnState } export type ScaleMessageDisplayState =... |
 | `emptyScreenValues` | file only | const | `src/use-case/advance-screen-session/screen-values.ts#emptyScreenValues` | -- | const emptyScreenValues: ScreenValues = |
+| `EventOf` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#EventOf` | -- | type EventOf<T extends ScreenValuesEvent['type']> = Extract<ScreenValuesEvent, { readonly type: T }> |
 | `FullScreenModeState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#FullScreenModeState` | -- | type FullScreenModeState = \| { readonly kind: 'normal' } \| { readonly kind: 'full' } export type OpenSurfaceState = \| { readonly kind: 'closed' } \| { readonl... |
 | `HelpDisplayShownState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#HelpDisplayShownState` | -- | type HelpDisplayShownState = \| { readonly kind: 'normal' } \| { readonly kind: 'minimized' } \| { readonly kind: 'maximized' } export type DelayDiagnosisReport... |
 | `HelpDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#HelpDisplayState` | -- | type HelpDisplayState = \| { readonly kind: 'hidden' } \| { readonly kind: 'shown'; readonly child: HelpDisplayShownState } export type LandingMarkDisplayState... |
@@ -2452,6 +2465,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ResourceListWindowDisplayShownState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ResourceListWindowDisplayShownState` | -- | type ResourceListWindowDisplayShownState = \| { readonly kind: 'normal' } \| { readonly kind: 'minimized' } \| { readonly kind: 'maximized' } export type Holida... |
 | `ResourceListWindowDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ResourceListWindowDisplayState` | -- | type ResourceListWindowDisplayState = \| { readonly kind: 'hidden' } \| { readonly kind: 'shown'; readonly child: ResourceListWindowDisplayShownState } export ... |
 | `ScaleMessageDisplayState` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScaleMessageDisplayState` | -- | type ScaleMessageDisplayState = \| { readonly kind: 'hidden' } \| { readonly kind: 'shown'; readonly percent: ScreenValuesStateCarried['percent']; readonly end... |
+| `ScreenStep` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenStep` | -- | type ScreenStep = Step<ScreenValues, ScreenValuesEffect> |
 | `ScreenValuesAxes` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesAxes` | -- | type ScreenValuesAxes = Omit<ScreenValues, 'screenLanguage' \| 'helpLanguage' \| 'rememberedActuals' \| 'themePreference' \| 'guideCursorMode' \| 'dualCursor' \| '... |
 | `ScreenValuesEffect` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesEffect` | -- | type ScreenValuesEffect = |
 | `ScreenValuesEffectName` | file only | type | `src/use-case/advance-screen-session/screen-values.ts#ScreenValuesEffectName` | -- | type ScreenValuesEffectName = \| 'storeScreenLanguage' \| 'writeHelpLanguage' \| 'writeProgressStep' \| 'storeThemePreference' \| 'storeGuideCursorMode' \| 'storeP... |
@@ -2487,6 +2501,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NO_EFFECTS` | file only | const | `src/use-case/advance-screen-session/session-step.ts#NO_EFFECTS` | -- | const NO_EFFECTS: readonly never[] = Object.freeze([]) |
 | `Step` | file only | type | `src/use-case/advance-screen-session/session-step.ts#Step` | -- | type Step<S, E> = { readonly state: S; readonly effects: readonly E[] } |
 | `unchanged` | file only | function | `src/use-case/advance-screen-session/session-step.ts#unchanged` | -- | function unchanged<S, E>(state: S): Step<S, E> |
+| `TextEntrySurfaceHandlers` | file only | type | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceHandlers` | -- | type TextEntrySurfaceHandlers = |
+| `textEntrySurfaceHandlersOf` | file only | function | `src/use-case/advance-screen-session/text-entry-surfaces.ts#textEntrySurfaceHandlersOf` | -- | function textEntrySurfaceHandlersOf(tools: TextEntrySurfaceTools): TextEntrySurfaceHandlers |
+| `TextEntrySurfaceTools` | file only | interface | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceTools` | -- | interface TextEntrySurfaceTools |
 
 ## McpToolTranslator (PI-40, `src/adapter/mcp-tool-translator/mcp-tool-translator.ts`)
 
@@ -2516,6 +2533,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DefaultBrowserOptions` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#DefaultBrowserOptions` | -- | interface DefaultBrowserOptions |
 | `openPageResultOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#openPageResultOf` | -- | async function openPageResultOf(opening: PageOpening, member: string): Promise<McpToolResult> |
 | `PageOpening` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#PageOpening` | -- | interface PageOpening |
+| `isPlainRecord` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isPlainRecord` | -- | function isPlainRecord(value: unknown): value is Record<string, unknown> |
+| `isTakenOrigin` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isTakenOrigin` | -- | function isTakenOrigin(relayOrigin: string, origin: string \| undefined): boolean |
+| `PageAdmission` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#PageAdmission` | -- | type PageAdmission = 'taken' \| 'wrongKey' \| 'otherVersion' |
+| `pageAdmissionOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#pageAdmissionOf` | -- | function pageAdmissionOf(expectedKey: string, presented: PresentedKey \| null, versions: RelayVersions): PageAdmission |
+| `parsedJsonOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#parsedJsonOf` | -- | function parsedJsonOf(text: string): unknown |
+| `PresentedKey` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#PresentedKey` | -- | interface PresentedKey |
+| `presentedKeyOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#presentedKeyOf` | -- | function presentedKeyOf(text: string): PresentedKey \| null |
+| `RelayVersions` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#RelayVersions` | -- | interface RelayVersions |
 
 ## PlaceTask (PI-42, `src/use-case/place-task/place-task.ts`)
 
@@ -2621,4 +2646,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1252 name(s) leave through a public entry (655 of them published by table T-064), 1094 more are exported by a file and not by its entry.
+Totals: 1254 name(s) leave through a public entry (656 of them published by table T-064), 1117 more are exported by a file and not by its entry.
