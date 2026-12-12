@@ -2,7 +2,7 @@
 
 English | [日本語](README-ja.md)
 
-Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnostics, MSPDI import/export, and an MCP server for AI agents. No install, no server.
+Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnostics, MSPDI import/export, and an MCP server for AI agents. Use GRS without downloading. GRS needs no server.
 
 ## Try GRS now
 
