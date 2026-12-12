@@ -29,9 +29,9 @@ const FR_104_EACH_NAMES_A_TABLE =
 // Why: claim is 97/93/4, recounted row by row from the nine tables. CR-631 added PK-17 and PK-18 to
 // Why: table T-269 and to PP-6's covered rows: 99/95/4. CR-662 added ZO-16 to table T-020 and to
 // Why: PP-7's covered rows: 100/96/4. CR-875 added PK-19 to table T-269 and to PP-6's covered rows:
-// Why: 101/97/4.
-const CLAIMED_ROWS = 101
-const CLAIMED_COVERED = 97
+// Why: 101/97/4. CR-883 added ZO-17 to table T-020 and to PP-4's covered rows: 102/98/4.
+const CLAIMED_ROWS = 102
+const CLAIMED_COVERED = 98
 const CLAIMED_EXCEPTIONS = 4
 
 const ROW_ID = /`([A-Z]+-\d+[a-z]?)`/g
