@@ -3,8 +3,8 @@
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "buildVersionUtc": "2026-12-07T15:45:26Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-12T03:30:21Z",
-    "documentUpdatedAt": "2026-12-12T03:30:21Z",
+    "scheduleDataUpdatedAt": "2026-12-12T03:31:36Z",
+    "documentUpdatedAt": "2026-12-12T03:31:36Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-12T12:30:00"
+      "statusDate": "2026-12-12T12:32:00"
     },
     "calendars": [
       {
@@ -13887,10 +13887,13 @@
       {
         "uid": 822,
         "name": "🌖 オーナー: 再起動の後に OneDrive をもう一度止める",
-        "start": "2026-12-12T12:30:00",
-        "finish": "2026-12-12T12:35:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T12:30: not reported yet whether OneDrive was stopped again after the 12:05-12:13 reboot; must be done before the next heavy test (now waits before 743, since 808 already started). 5 min.",
+        "start": "2026-12-12T12:13:00",
+        "finish": "2026-12-12T12:17:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-12T12:13:00",
+        "actualFinish": "2026-12-12T12:17:00",
+        "notes": "pmo-10 2026-12-12T12:32: BOSS-Coordinator 12:30: after the reboot, BOSSBOSS and the integrator both counted 0 OneDrive processes at 12:17.",
         "parentTaskUid": 621,
         "grs": {
           "style": {
@@ -33729,6 +33732,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 12-12 12:24 JST (BOSS-Coordinator, git, gh): 817 done 10:33-11:50 (PR 64, 66, 67, 69, 71; GT-2 #71 passed 11:33; develop d9411abe1); integrator handover 820 and reboot 821 (12:05-12:13) done; A done early: review 801 and code 804 (PR 72, 74) checked by 12:24, buffer 823 unused; B checked (807); 808 in progress (PR 65+68, then PR 73, then A). 822 (OneDrive stopped again) not reported; now before 743. Re-placed from 12:30: AI side ends 12-12 18:35; owner UI test stays Sun 09:00; beta (234) 2026-12-13 16:16, deadline 18:01. Delay Diagnosis: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-12T03:31:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-12 12:30 JST (BOSS-Coordinator): 822 done; OneDrive counted 0 at 12:17 by BOSSBOSS and the integrator. The AI side already moved forward (ends 18:35); the next gain needs the owner UI test moved earlier (proposal only)."
     }
   ]
 }
