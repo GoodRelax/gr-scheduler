@@ -10,6 +10,7 @@ import { DEFAULT_DISPLAY_SCALE, displayRatioAt } from '../fixtures/display-scale
 import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 const T016: SpecTable = specTable('T-016')
 const T023: SpecTable = specTable('T-023')
@@ -589,6 +590,13 @@ async function entranceBox(
 // and a synthetic click reaches nothing.
 /** @purity non-pure */
 async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, entrance)
+  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, entrance: string): Promise<boolean> {
   const box = await entranceBox(page, entrance)
   if (box === null) return false
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)

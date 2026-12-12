@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 const T023B: SpecTable = specTable('T-023b')
 const T023C: SpecTable = specTable('T-023c')
@@ -265,6 +266,13 @@ async function pressAt(page: Page, at: { x: number; y: number }): Promise<void> 
 
 /** @purity non-pure */
 async function pressEntrance(page: Page, icon: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, icon)
+  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, icon: string): Promise<boolean> {
   const at = await page.evaluate((wanted: string) => {
     const entry = document.querySelector(`[data-icon="${wanted}"]`)
     if (entry === null) return null

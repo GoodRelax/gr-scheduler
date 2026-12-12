@@ -454,7 +454,8 @@ export const STYLE = {
     `color:${PAINT.ink};border:1px solid ${PAINT.noticeRule};pointer-events:auto;` +
     'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;',
   noticeDismiss: 'flex:none;',
-  noticeNextStep: `color:${PAINT.noticeQuiet};`,
+  // Why: a next step may hold numbered steps on their own lines (RS-100); pre-line draws the line breaks.
+  noticeNextStep: `color:${PAINT.noticeQuiet};white-space:pre-line;`,
   // Why: Import Report and Difference Review are not notification boxes, so NT-10 leaves their text on S-148.
   reportNextStep: `color:${PAINT.quiet};`,
   noticeLink: `color:${PAINT.ink};text-decoration:underline;`,
