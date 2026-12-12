@@ -153,7 +153,7 @@ function inlineBuiltAssetsIntoHtml(): Plugin {
             `base-uri 'none'`,
             `form-action 'none'`,
             // The page a relay serves opens a WebSocket back to that same origin; a public or local page opens one
-            // to the relay address the person pasted in the Relay Connection Dialog (PO-7, AG-14).
+            // to the relay address the person pasted in the GRS Relay Connection Dialog (PO-7, AG-14).
             `connect-src 'self' ws://127.0.0.1:*`,
           ].join('; ')
 

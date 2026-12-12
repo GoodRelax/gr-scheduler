@@ -8,7 +8,6 @@ import {
   windowBoxOf,
   windowNormalBoxOf,
   type CommandItem,
-  type ConfirmationAnswer,
   type HelpModal,
   type OpenModal,
   type ScreenPart,
@@ -591,8 +590,9 @@ function relayConnectionElements(
   return { elements: [label, addressEntry, hint, answers], relayAddressEntry: addressEntry }
 }
 
+// Why: the answers are read off OpenModal, so no type outside table T-064 crosses the folder (check 26b).
 /** @purity non-pure */
-function confirmationAnswersElement(host: Document, answers: readonly ConfirmationAnswer[]): HTMLElement {
+function confirmationAnswersElement(host: Document, answers: Extract<OpenModal, { readonly surface: 'Watermark Unlock' }>['answers']): HTMLElement {
   const row = made(host, 'div', STYLE.confirmationAnswers)
   for (const answer of answers) row.append(confirmationAnswerElement(host, answer))
   return row

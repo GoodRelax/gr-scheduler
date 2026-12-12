@@ -32,6 +32,7 @@ import { downloadPageAddress } from '../../src/adapter/screen-renderer/notices'
 import type { OpenModal } from '../../src/adapter/screen-renderer/screen-renderer'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import { readRepoFile } from '../spec-files'
+import { GREATEST_KNOWN_SCHEMA_VERSION } from '../../src/framework/single-html-shell/document-file-flow'
 import { reasonWords, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { AGENT_API_VERSION_UTC, relayPageVersionsOf } from './relay-page-versions'
 
@@ -519,6 +520,14 @@ describe('EP-25: the exported picture does not draw the GRS Relay Connection Dia
     for (const part of ['title', 'addressLabel', 'addressHint', 'connect']) {
       expect(svg, part).not.toContain(DIALOG_WORDS.get(part)?.ja ?? '')
     }
+  })
+})
+
+// Spec: AM-2, AG-12
+describe('AM-2: the page and GRS Relay derive schemaVersionUtc from sources that agree', () => {
+  it('the page version (GREATEST_KNOWN_SCHEMA_VERSION) equals the last x-grsChanges version of the schema the relay serves', () => {
+    const relaySchema = readRepoFile('docs/spec/_source/grs-document.schema.json', 'utf8')
+    expect(relayPageVersionsOf(relaySchema).schemaVersionUtc).toBe(GREATEST_KNOWN_SCHEMA_VERSION)
   })
 })
 
