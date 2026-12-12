@@ -3880,7 +3880,7 @@
    },
    "nextStep": {
     "ja": "1. アドレス バーの左のボタンを押し、「ローカル ネットワーク」を許可してください。\n2. GRS Relay 接続ダイアログの「接続する」をもう一度押してください。\n3. それでも接続できないときは、AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを GRS Relay 接続ダイアログに貼り直してください。\n4. それでも接続できないときは、GRS Relay が古いかもしれません。{downloadUrl} から GRS Relay の新しい版をダウンロードし、GRS Relay を起動し直してください。GRS Relay を起動し直すと、アドレスが変わります。その後、手順 3 をもう一度行ってください。",
-    "en": "1. Press the button at the left of the address bar, and allow \"Local network\".\n2. Press Connect in the GRS Relay Connection dialog again.\n3. If GRS still cannot connect, ask the AI \"Tell me the GRS Relay address\", and paste the address that the AI answers into the GRS Relay Connection dialog.\n4. If GRS still cannot connect, GRS Relay may be old. Download the latest GRS Relay from {downloadUrl}, and start GRS Relay again. Starting GRS Relay again changes the address. Then do step 3 again."
+    "en": "1. Press the button at the left of the address bar, and allow \"Local network\".\n2. Press Connect in the GRS Relay Connection Dialog again.\n3. If GRS still cannot connect, ask the AI \"Tell me the GRS Relay address\", and paste the address that the AI answers into the GRS Relay Connection Dialog.\n4. If GRS still cannot connect, GRS Relay may be old. Download the latest GRS Relay from {downloadUrl}, and start GRS Relay again. Starting GRS Relay again changes the address. Then do step 3 again."
    }
   },
   {
