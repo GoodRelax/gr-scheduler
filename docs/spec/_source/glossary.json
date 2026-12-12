@@ -13932,6 +13932,27 @@
    ]
   },
   {
+   "key": "relayConnectionDialog",
+   "label": {
+    "en": "Relay Connection Dialog",
+    "ja": "GRS Relay 接続ダイアログ"
+   },
+   "definition": {
+    "en": "The Relay Connection Dialog: on a GRS page whose URL holds no relay key, takes the GRS Relay address that a person pastes, and connects the GRS page to GRS Relay without opening the document again.",
+    "ja": "GRS Relay 接続ダイアログ: URL に取次の鍵を持たない GRS のページで、人が貼る GRS Relay のアドレスを受け、文書を開き直さずに GRS のページを GRS Relay に接続する。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "dialog",
+   "checkedBasis": [
+    "JDG-3356"
+   ],
+   "xSpecTableRowId": "U-69",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "differenceReviewDialog",
    "label": {
     "en": "Difference Review Dialog",

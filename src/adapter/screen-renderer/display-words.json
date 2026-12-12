@@ -4586,6 +4586,39 @@
    }
   },
   {
+   "specTableRowId": "RS-99",
+   "text": {
+    "ja": "貼った文字は GRS Relay のアドレスではありません",
+    "en": "The pasted text is not a GRS Relay address."
+   },
+   "nextStep": {
+    "ja": "http://127.0.0.1: で始まり # を含むアドレスを貼ってください",
+    "en": "Paste an address that starts with http://127.0.0.1: and contains #."
+   }
+  },
+  {
+   "specTableRowId": "RS-100",
+   "text": {
+    "ja": "ブラウザーが GRS Relay への接続を止めました",
+    "en": "The browser blocked the connection to GRS Relay."
+   },
+   "nextStep": {
+    "ja": "アドレス バーの左のボタンで「ローカル ネットワーク」を許可してから、もう一度接続してください",
+    "en": "Allow \"Local network\" with the button at the left of the address bar, and connect again."
+   }
+  },
+  {
+   "specTableRowId": "RS-101",
+   "text": {
+    "ja": "GRS Relay の版が違います",
+    "en": "The GRS Relay version does not match the GRS page."
+   },
+   "nextStep": {
+    "ja": "ダウンロードページで新しい GRS Relay をダウンロードしてください",
+    "en": "Download the latest GRS Relay from the download page."
+   }
+  },
+  {
    "specTableRowId": "RS-15",
    "text": {
     "ja": "操作を終えられませんでした",
@@ -5106,6 +5139,43 @@
    "text": {
     "ja": "ファイルを落とすと開きます",
     "en": "Drop the file to open the file"
+   }
+  }
+ ],
+ "relayConnectionDialog": [
+  {
+   "part": "title",
+   "text": {
+    "ja": "GRS Relay に接続する",
+    "en": "Connect to GRS Relay"
+   }
+  },
+  {
+   "part": "addressLabel",
+   "text": {
+    "ja": "GRS Relay のアドレス",
+    "en": "GRS Relay address"
+   }
+  },
+  {
+   "part": "addressHint",
+   "text": {
+    "ja": "AI に readPageUrl を呼ばせ、返ってきた pageUrl を # 以降まで貼ってください。",
+    "en": "Ask the AI to call readPageUrl, and paste the returned pageUrl, including everything after #."
+   }
+  },
+  {
+   "part": "connect",
+   "text": {
+    "ja": "接続する",
+    "en": "Connect"
+   }
+  },
+  {
+   "part": "cancel",
+   "text": {
+    "ja": "キャンセル",
+    "en": "Cancel"
    }
   }
  ],

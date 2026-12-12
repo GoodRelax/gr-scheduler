@@ -205,12 +205,12 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 81
+    "specTableRowId": 84
    },
    "prefixes": [
     "RS"
    ],
-   "count": 81
+   "count": 84
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -283,12 +283,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 87
+    "manner": 90
    },
    "prefixes": [
     "NT"
    ],
-   "count": 87
+   "count": 90
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -978,7 +978,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 98
+   "count": 100
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1003,12 +1003,12 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 57
+   "count": 60
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 17
+   "count": 19
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1098,7 +1098,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 115
+   "count": 129
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1113,7 +1113,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 7
+   "count": 9
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1560,7 +1560,7 @@
   "docs/spec/01-04-requirements.md": {
    "A": 16,
    "AC": 5,
-   "AG": 12,
+   "AG": 13,
    "AN": 3,
    "AR": 7,
    "AS": 12,
@@ -1603,7 +1603,7 @@
    "ED": 3,
    "EL": 21,
    "EN": 8,
-   "EP": 24,
+   "EP": 25,
    "EX": 16,
    "EZ": 12,
    "FA": 26,
@@ -1779,13 +1779,13 @@
    "K": 129,
    "N": 15,
    "P": 22,
-   "U": 65,
+   "U": 66,
    "VK": 4,
    "X": 5
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 14,
-   "RS": 86
+   "RS": 89
   },
   "docs/spec/_source/property-items.json": {
    "PR": 50

@@ -164,6 +164,10 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-96': 'dabf97be40b39762',
   'RS-97': '01a583f5534e7aa0',
   'RS-98': '3525f342e46f4e4a',
+  // Why: CR-882 -- words of BGQA43 Q6 = a (RS-99, RS-100) and Q5 = a (RS-101), read with their scenes (2026-12-12).
+  'RS-99': 'b5c80ed773f2cb79',
+  'RS-100': '9daed32aa5f6591f',
+  'RS-101': 'ecde3a5e21136804',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {
