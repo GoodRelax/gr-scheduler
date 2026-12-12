@@ -4,6 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { APP_URL, HOST_STUB, VIEWPORT, openThroughIc1, press, readSample, savedFiles, settle } from '../../use-case/uc-harness'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 type Outcome = {
   isAccepted: boolean
@@ -44,6 +45,7 @@ const openPage = async (browser: Browser, extraInit = ''): Promise<Page> => {
   await page.waitForSelector('[data-role="Schedule Canvas"]')
   await settle(page)
   await page.click('[data-icon="IC-20"]')
+  await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as any).grSchedulerAgentApi)).toBe('object')
   return page
 }

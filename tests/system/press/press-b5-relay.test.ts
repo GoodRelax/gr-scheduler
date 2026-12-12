@@ -5,6 +5,7 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { HOST_STUB, VIEWPORT, settle } from '../../use-case/uc-harness'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 const RELAY_JS = resolve('dist-relay/grs-relay.mjs')
 const SOURCE = (name: string): string => readFileSync(resolve('docs/spec/_source', name), 'utf8')
@@ -114,6 +115,7 @@ test.describe('B5 the GRS Relay and the page it serves', () => {
     await page.waitForSelector('[data-role="Schedule Canvas"]')
     await settle(page)
     await page.click('[data-icon="IC-20"]')
+    await cancelRelayConnectionDialog(page)
     await expect.poll(async () => (await relay.tool('readStamp'))?.refusal?.reason ?? 'connected', { timeout: 15_000 }).toBe('connected')
   })
   test.afterAll(async () => {

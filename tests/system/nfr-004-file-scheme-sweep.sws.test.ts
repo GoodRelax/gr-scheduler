@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable } from '../contract/spec-table'
 import { launchReferenceBrowser, nextPaint } from './live-app'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 import { taskGroupsDocument } from './w3-t1-stage'
 import { expectDeclarationsUsable, swsRegistry } from './sws-case'
 
@@ -796,8 +797,9 @@ async function searchColumnBorder(page: Page): Promise<{ border: Spot; width: nu
 async function openAgentApi(page: Page): Promise<void> {
   const isOpen = await page.evaluate(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
   if (isOpen) return
-  await press(page, 'IC-20')
+  await press(page, AGENT_API_ENTRANCE_ROW)
   await page.waitForFunction(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
+  await cancelRelayConnectionDialog(page)
 }
 
 // Why: the figure key is `task-<uid>-...` (svg-renderer.ts), so the uid of the

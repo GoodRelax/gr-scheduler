@@ -32,6 +32,8 @@ import { downloadPageAddress } from '../../src/adapter/screen-renderer/notices'
 import type { OpenModal } from '../../src/adapter/screen-renderer/screen-renderer'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import { readRepoFile } from '../spec-files'
+import { nextStepElement } from '../../src/framework/dom-screen-surface/notices-drawing'
+import { stage, type FakeElement } from '../fixtures/fake-browser'
 import { GREATEST_KNOWN_SCHEMA_VERSION } from '../../src/framework/single-html-shell/document-file-flow'
 import { reasonWords, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { AGENT_API_VERSION_UTC, relayPageVersionsOf } from './relay-page-versions'
@@ -595,5 +597,26 @@ describe('AG-12 (7) / design 5: the key first, then the two versions', () => {
     const page = await upgrade(relay.port, 'https://goodrelax.github.io')
     page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...relayPageVersionsOf(DOCUMENT_SCHEMA) } })
     expect(await page.closeCode()).toBeNull()
+  })
+})
+
+// Spec: AG-14, RS-100, NT-1
+describe('RS-100: the next steps stand as numbered lines', () => {
+  it('the words hold one numbered step per line in ja and en', () => {
+    for (const language of ['ja', 'en'] as const) {
+      const entry = (Object.values(displayWords) as unknown[]).flat().find(
+        (one) => typeof one === 'object' && one !== null && (one as { specTableRowId?: string }).specTableRowId === 'RS-100',
+      ) as { nextStep: Record<'ja' | 'en', string> } | undefined
+      expect(entry, 'RS-100 is in the display words').toBeDefined()
+      const lines = (entry?.nextStep[language] ?? '').split('\n')
+      expect(lines.length, `${language}: one step per line`).toBeGreaterThanOrEqual(3)
+      lines.forEach((line, index) => expect(line.startsWith(`${String(index + 1)}. `), `${language}: line ${String(index + 1)}`).toBe(true))
+    }
+  })
+
+  it('a next step line draws its line breaks, so each step stands on its own line', () => {
+    const line = nextStepElement(stage().host as unknown as Document, '1. one\n2. two') as unknown as FakeElement
+    expect(line.textContent).toBe('1. one\n2. two')
+    expect(line.getAttribute('style') ?? '').toContain('white-space:pre-line')
   })
 })
