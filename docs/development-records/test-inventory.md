@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 548 | 6974 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 549 | 6981 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1442 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 264 | 4880 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1053 | 13420 | 13 | 1 | 14 | 5 |
+| **all** | | | 1054 | 13427 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -655,6 +655,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-876-the-notification-box-is-painted-yellow.contract.test.ts` | 7 | - | - | - | NT-7, NT-8, NT-10, S-148, S-149, S-150, S-641, S-642, S-643, U-61, U-62 | - | - | - | - |
 | `tests/contract/cr-880-the-relay-opens-the-grs-page-in-the-default-browser.contract.test.ts` | 12 | - | - | - | AG-12, AM-37, AV-24 | - | - | - | - |
 | `tests/contract/cr-882-a-page-without-a-relay-key-connects-to-grs-relay-afterwards.contract.test.ts` | 39 | FR-080 | VT-2 | T-109, T-280, T-296 | AG-12, AG-14, AM-2, EP-25, IC-20, NT-1, PO-7, QN-18, RS-27, RS-99, RS-100, S-99g, S-350, U-69 | - | - | - | - |
+| `tests/contract/cr-883-the-label-halo-is-drawn-behind-the-dependency-line.test.ts` | 7 | FR-110 | - | T-020 | ZO-5, ZO-17 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -857,7 +858,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-440-a-marker-inside-the-actual.test.ts` | 1 | FR-105 | - | T-440 | GA-3, GA-18, S-584 | - | - | - | - |
 | `tests/contract/t-442-the-press-ring-the-edge-and-the-hidden-line.test.ts` | 3 | FR-107 | - | T-442 | - | - | - | - | - |
 | `tests/contract/t-444-grab-lanes.test.ts` | 5 | FR-109 | - | T-444 | GA-18, GA-20 | - | - | - | - |
-| `tests/contract/t-444-label-placement-rows.test.ts` | 38 | FR-109 | - | T-236, T-271, T-444 | GA-20, RF-3, S-5, S-10, S-22, S-25, S-31, S-32, S-76, S-146, S-196, S-227, S-233, S-260, S-302, S-584, VG-2, XS-1, XS-3, XS-4, XS-6, XS-7, XS-8, XS-9 | - | - | - | - |
+| `tests/contract/t-444-label-placement-rows.test.ts` | 38 | FR-109 | - | T-236, T-271, T-444 | GA-20, RF-3, S-5, S-10, S-22, S-25, S-31, S-32, S-76, S-146, S-196, S-227, S-233, S-260, S-302, S-584, VG-2, XS-1, XS-3, XS-4, XS-6, XS-7, XS-8, XS-9, ZO-5, ZO-17 | - | - | - | - |
 | `tests/contract/t-445-the-ruler-stays-in-its-band.test.ts` | 1 | FR-110 | - | T-445 | - | - | - | - | - |
 | `tests/contract/t-447-the-task-group-panel-and-the-settings.test.ts` | 2 | FR-051 | - | T-447 | - | - | - | - | - |
 | `tests/contract/t-455-marker-and-resume-sizes.test.ts` | 3 | FR-094 | - | T-201, T-455 | DS-1, S-22, S-25, S-26, S-27, SH-1, SH-2, SH-3, SH-4 | - | - | - | - |
@@ -1011,7 +1012,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/press/press-a1-panel-items.test.ts` | 31 | FR-006, FR-009, FR-012, FR-038, FR-052, FR-054, UC-003 | - | T-016, T-018, T-236, T-350 | AT-104, CV-9, IC-21, IV-14, PR-3, PR-8, PR-12, PR-34, PR-37, PR-38, PR-39, PR-40, PR-41, PR-43, PR-44, PR-47, PTL-15, PTL-16, PTL-17, S-118, S-248, S-338, S-503, S-530, S-589, S-590, S-606, TX-3 | - | - | - | - |
 | `tests/system/press/press-a2-annotations.test.ts` | 3 | FR-019, FR-097 | - | - | AR-5, IC-35 | - | - | - | - |
 | `tests/system/press/press-a2-baseline.test.ts` | 4 | FR-015, FR-158 | - | T-236 | BL-1, BL-2, BL-3, IC-4, OP-15, RV-1, RV-6, S-227 | - | - | - | - |
-| `tests/system/press/press-a2-chart-look.test.ts` | 17 | FR-002, FR-017, FR-041, FR-075, FR-110, FR-151, NFR-007, SWS-3 | - | T-017a, T-201, T-205, T-206, T-236, T-305 | CF-1, CF-3, CT-5, CU-1, DA-4, EP-9, IC-16, LF-19, OD-1, OD-2, OD-3, OD-5, RV-1, RV-6, S-19, S-34, S-72, S-83, S-146, S-149, S-150, S-151, S-156, S-159, S-160, S-163, S-169, S-195, S-300, S-312, S-333, S-438, S-450, S-527, S-528, S-555, S-556, S-587, S-588, SJ-10, SL-8, TM-1, TM-2, U-18, U-24, ZO-3, ZO-5, ZO-8, ZO-9, ZO-16 | - | - | - | - |
+| `tests/system/press/press-a2-chart-look.test.ts` | 17 | FR-002, FR-017, FR-041, FR-075, FR-110, FR-151, NFR-007, SWS-3 | - | T-017a, T-201, T-205, T-206, T-236, T-305 | CF-1, CF-3, CT-5, CU-1, DA-4, EP-9, IC-16, LF-19, OD-1, OD-2, OD-3, OD-5, RV-1, RV-6, S-19, S-34, S-72, S-83, S-146, S-149, S-150, S-151, S-156, S-159, S-160, S-163, S-169, S-195, S-300, S-312, S-333, S-438, S-450, S-527, S-528, S-555, S-556, S-587, S-588, SJ-10, SL-8, TM-1, TM-2, U-18, U-24, ZO-3, ZO-5, ZO-8, ZO-9, ZO-16, ZO-17 | - | - | - | - |
 | `tests/system/press/press-a2-hover-and-delete.test.ts` | 4 | FR-039 | - | T-206, T-236, T-267 | AR-4, G-1, GA-18, GA-21, IV-22, ND-1, S-147, S-214, S-529, TV-11 | - | - | - | - |
 | `tests/system/press/press-a2-rows-and-links.test.ts` | 6 | SWS-2 | - | T-201, T-206 | EL-2, EL-9, EL-11, EL-12, EL-16, EL-19, EL-20, GA-19, LF-2, LM-23, PE-12, S-11, S-18, S-236, TD-2, TD-3, VG-1, VG-2, VG-7 | - | - | - | - |
 | `tests/system/press/press-a2-task-figures.test.ts` | 7 | FR-013, FR-045, FR-084, FR-109 | - | T-201, T-206, T-236, T-273 | DA-1, DA-2, DA-3, DA-4, GD-1, GD-3, IC-40, LP-1, LP-2, LP-5, LP-7, PM-1, PM-3, PR-10, S-24, S-32, S-63, S-328, S-341, S-601 | - | - | - | - |
@@ -1068,7 +1069,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-377-t-604-the-time-shift-on-the-shipped-build.test.ts` | 5 | - | - | T-214, T-350, T-377, T-604 | AV-4, BS-1, BS-2, BS-3, BS-4, CM-98, IC-162, IV-14, QN-14, WT-1, WT-5 | - | - | - | - |
 | `tests/system/t-381-the-properties-panel-items-on-the-shipped-build.test.ts` | 6 | FR-006 | - | T-206, T-381 | S-199 | - | - | - | - |
 | `tests/system/t-382-what-the-properties-panel-shows-on-the-shipped-build.test.ts` | 3 | FR-072 | - | T-382 | - | - | - | - | - |
-| `tests/system/t-383-colors-and-line-widths-on-the-shipped-build.test.ts` | 9 | FR-007 | - | T-016, T-017, T-017a, T-017b, T-206, T-294, T-305, T-383 | CT-1, CT-2, CT-3, CT-4, CT-5, CV-8, CV-10 | - | - | - | - |
+| `tests/system/t-383-colors-and-line-widths-on-the-shipped-build.test.ts` | 9 | FR-007 | - | T-016, T-017, T-017a, T-017b, T-206, T-294, T-305, T-383 | CT-1, CT-2, CT-3, CT-4, CT-5, CV-8, CV-10, ZO-17 | - | - | - | - |
 | `tests/system/t-384-the-document-theme-colors-on-the-shipped-build.test.ts` | 5 | FR-041 | - | T-236, T-384 | - | - | - | - | - |
 | `tests/system/t-385-task-group-color-and-height-on-the-shipped-build.test.ts` | 5 | FR-042 | - | T-294, T-385 | MK-13 | - | - | - | - |
 | `tests/system/t-393-the-browser-tab-names-the-document.test.ts` | 2 | - | - | T-393 | - | - | - | - | - |
@@ -1136,7 +1137,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-410-ctrl-shift-keys-move-and-reset-the-display-scale.test.ts` | 15 | FR-036 | - | T-036, T-202, T-255 | BF-1, BF-2, IC-104, IC-105, MK-10, S-75, S-234, SK-22, SK-23 | - | - | - | - |
 | `tests/unit/cr-411-a-changed-display-scale-shows-its-percentage-for-a-moment.test.ts` | 13 | - | - | T-036, T-206, T-260 | S-244, SE-1, SE-2, SE-3, SE-4, SE-5 | - | - | - | - |
 | `tests/unit/cr-417-the-display-scale-draws-a-quarter-larger-at-100.test.ts` | 9 | FR-039, FR-077 | - | T-201, T-206, T-252 | DS-6, IC-17, IC-61, S-1, S-7, S-8, S-75, S-138, S-141, S-235, S-236, S-237 | - | - | - | - |
-| `tests/unit/cr-419-names-draw-heavier-and-every-text-shares-one-typeface-list.test.ts` | 10 | FR-039 | - | T-206, T-252 | S-245, S-246, SH-1, SH-5 | - | - | - | - |
+| `tests/unit/cr-419-names-draw-heavier-and-every-text-shares-one-typeface-list.test.ts` | 10 | FR-039 | - | T-206, T-252 | S-245, S-246, SH-1, SH-5, ZO-17 | - | - | - | - |
 | `tests/unit/cr-423-the-vertical-zoom-stops-where-the-picture-stops-changing.test.ts` | 36 | FR-016, FR-018, FR-029, FR-031, FR-039, FR-094 | - | T-023, T-036, T-109, T-201, T-203, T-205, T-206, T-260, T-262, T-328 | IC-14, IC-15, MK-2, MK-4, S-4, S-5, S-6, S-53, S-76, S-87, S-244, S-629, SE-3, SE-4, SE-5, SK-16a, SK-16c, SK-22, ZE-1, ZE-2, ZE-3, ZE-4, ZE-5, ZE-6 | - | - | - | - |
 | `tests/unit/cr-424-the-property-panel-keeps-a-minimum-width.test.ts` | 15 | FR-052, FR-072 | - | T-109, T-206 | IC-17, IN-1, MK-13, S-171, S-248, S-602 | - | - | - | - |
 | `tests/unit/cr-426-a-name-field-takes-its-keys-before-its-focus-arrives.test.ts` | 15 | FR-102 | - | T-016, T-023d, T-028, T-109, T-233, T-263 | HF-14, IF-9, IN-5a, IN-5b, IR-1, IR-4, MK-13, PR-1, RS-25, S-99h, SK-3, SK-14, SK-18 | - | - | - | - |
