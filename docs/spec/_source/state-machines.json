@@ -931,6 +931,78 @@
      "carries": []
     },
     {
+     "key": "relayConnectionAsked",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-14",
+       "IC-20"
+      ],
+      "note": {
+       "ja": "`storeAgentApiEnabling` の後、`IC-20` の押しで `Agent API` が有効になり、ページの URL が断片に鍵を持たないか口を持たない。シェルが送る（CR-882）"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "relayConnectionAnswered",
+     "source": {
+      "kind": "input",
+      "rows": [
+       "U-69",
+       "AG-14"
+      ],
+      "note": {
+       "ja": "`U-69` の答え（接続する・キャンセル）"
+      }
+     },
+     "carries": [
+      {
+       "name": "isProceeding"
+      }
+     ]
+    },
+    {
+     "key": "relayAddressMatched",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-14"
+      ],
+      "note": {
+       "ja": "照合。シェルは送る前に、取次の宛先を窓のアドレスに据える"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "relayAddressMismatched",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-14",
+       "RS-99"
+      ],
+      "note": {
+       "ja": "照合"
+      }
+     },
+     "carries": []
+    },
+    {
+     "key": "relayConnectionWithdrawn",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-14"
+      ],
+      "note": {
+       "ja": "Agent API が有効から無効に変わったとき、シェルが送る"
+      }
+     },
+     "carries": []
+    },
+    {
      "key": "settingsEntryPressed",
      "source": {
       "kind": "input",
@@ -2001,7 +2073,8 @@
      "condition": "event.isProceeding",
      "evidence": [
       "WM-6",
-      "WM-9"
+      "WM-9",
+      "AG-14"
      ]
     },
     {
@@ -2107,6 +2180,14 @@
      "evidence": [
       "U-60",
       "WM-6"
+     ]
+    },
+    {
+     "name": "isRelayConnectionSurface",
+     "condition": "openSurfaceStateMachine.surfaceName == 'U-69'",
+     "evidence": [
+      "U-69",
+      "AG-14"
      ]
     }
    ]
@@ -2809,10 +2890,12 @@
        "HF-15",
        "QN-16",
        "AM-29",
-       "QN-17"
+       "QN-17",
+       "AG-12",
+       "QN-18"
       ],
       "note": {
-       "ja": "確認を要る書き込みの束（タスクグループの削除・配下のタスクを持つ `Task` の削除・すべてのタスクグループの削除）、担当の削除、掴んで運んだタスクグループの移動と深すぎる配下の引き上げ（表 T-051 の `HF-15`）、AI がファイルを開くよう求めた（`AM-29`、`QN-17`）"
+       "ja": "確認を要る書き込みの束（タスクグループの削除・配下のタスクを持つ `Task` の削除・すべてのタスクグループの削除）、担当の削除、掴んで運んだタスクグループの移動と深すぎる配下の引き上げ（表 T-051 の `HF-15`）、AI がファイルを開くよう求めた（`AM-29`、`QN-17`）、取次が版の違いで断った（`AG-12` の ②、`QN-18`。`agentApi` の副作用 `raiseRelayVersionQuestion` の後にシェルが送る）"
       }
      },
      "carries": [
@@ -2824,13 +2907,14 @@
         "QN-3",
         "QN-10",
         "QN-16",
-        "QN-17"
+        "QN-17",
+        "QN-18"
        ]
       },
       {
        "name": "owedAction",
        "note": {
-        "ja": "「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶダイアログを開くこと"
+        "ja": "「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶダイアログを開くこと —— `QN-18` では、ダウンロードページ（`S-350`）を新しいタブで開くこと"
        }
       }
      ]
@@ -3467,7 +3551,8 @@
         "PR-16",
         "PR-21",
         "U-27",
-        "U-60"
+        "U-60",
+        "U-69"
        ],
        "note": {
         "ja": "編集が始まった欄が名乗る行 ID"
@@ -3500,7 +3585,8 @@
         "PR-16",
         "PR-21",
         "U-27",
-        "U-60"
+        "U-60",
+        "U-69"
        ],
        "note": {
         "ja": "編集が終わった欄が名乗る行 ID"
@@ -4082,7 +4168,17 @@
        "ja": "`storeAgentApiEnabling` の後か起動のとき、`Agent API` が有効で、ページの URL が取次の口と鍵（断片）を持つ。シェルが送る"
       }
      },
-     "carries": []
+     "carries": [
+      {
+       "name": "isAimedByDialog",
+       "rows": [
+        "AG-14"
+       ],
+       "note": {
+        "ja": "窓（`U-69`）で渡したアドレスへ繋ぐか。URL の断片の鍵へ繋ぐときは偽"
+       }
+      }
+     ]
     },
     {
      "key": "relayLinkCloseAsked",
@@ -4132,6 +4228,15 @@
        "note": {
         "ja": "閉じる符号が 1008（取次が断った）か"
        }
+      },
+      {
+       "name": "isRefusedForVersion",
+       "rows": [
+        "AG-12"
+       ],
+       "note": {
+        "ja": "閉じる符号が 4000（取次が版の違いで断った）か"
+       }
       }
      ]
     },
@@ -4171,6 +4276,21 @@
      "evidence": [
       "AG-12",
       "RS-90"
+     ]
+    },
+    {
+     "name": "isTryAimedByDialog",
+     "condition": "agentApiRelayLinkStateMachine.isAimedByDialog == true",
+     "evidence": [
+      "AG-14"
+     ]
+    },
+    {
+     "name": "isRefusedForVersion",
+     "condition": "event.isRefusedForVersion",
+     "evidence": [
+      "AG-12",
+      "QN-18"
      ]
     }
    ]
@@ -4913,7 +5033,8 @@
         "U-56",
         "U-60",
         "U-61",
-        "U-62"
+        "U-62",
+        "U-69"
        ]
       }
      ],
@@ -5191,6 +5312,155 @@
      "xNote": {
       "ja": "面を閉じない"
      }
+    },
+    {
+     "source": "closed",
+     "target": "open",
+     "trigger": "relayConnectionAsked",
+     "xEvidence": [
+      "AG-14"
+     ],
+     "xNote": {
+      "ja": "`surfaceName` は `U-69`"
+     }
+    },
+    {
+     "source": "open",
+     "target": "open",
+     "trigger": "relayConnectionAsked",
+     "guard": [
+      {
+       "name": "isRelayConnectionSurface",
+       "not": true
+      },
+      {
+       "name": "isFlowAwaitingAnswer",
+       "not": true
+      }
+     ],
+     "effect": "tellFlowSurfaceClosed",
+     "xEvidence": [
+      "AG-14",
+      "S-99g"
+     ],
+     "xNote": {
+      "ja": "開いている面を閉じて、窓に差し替える。`surfaceName` を書き換える（`U-69`）"
+     }
+    },
+    {
+     "source": "open",
+     "target": "open",
+     "trigger": "relayConnectionAsked",
+     "guard": [
+      {
+       "name": "isRelayConnectionSurface",
+       "not": true
+      },
+      {
+       "name": "isFlowAwaitingAnswer"
+      }
+     ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-27",
+     "xEvidence": [
+      "S-99g",
+      "OP-3",
+      "RS-27"
+     ],
+     "xNote": {
+      "ja": "開く道の答えを待つ面（`U-56`・`U-61`）は差し替えない。`Agent API` は有効のまま"
+     }
+    },
+    {
+     "source": "open",
+     "target": "open",
+     "trigger": "relayConnectionAnswered",
+     "guard": [
+      {
+       "name": "isRelayConnectionSurface"
+      },
+      {
+       "name": "isProceeding"
+      }
+     ],
+     "effect": "checkRelayAddress",
+     "xEvidence": [
+      "AG-14"
+     ],
+     "xNote": {
+      "ja": "シェルが入力欄の文字を取次のアドレスの形と照らす"
+     }
+    },
+    {
+     "source": "open",
+     "target": "closed",
+     "trigger": "relayConnectionAnswered",
+     "guard": [
+      {
+       "name": "isRelayConnectionSurface"
+      },
+      {
+       "name": "isProceeding",
+       "not": true
+      }
+     ],
+     "xEvidence": [
+      "AG-14"
+     ],
+     "xNote": {
+      "ja": "キャンセル。`Agent API` は有効のまま、取次へ繋がない"
+     }
+    },
+    {
+     "source": "open",
+     "target": "closed",
+     "trigger": "relayAddressMatched",
+     "guard": [
+      {
+       "name": "isRelayConnectionSurface"
+      }
+     ],
+     "xEvidence": [
+      "AG-14"
+     ],
+     "xNote": {
+      "ja": "シェルが `relayLinkCloseAsked` と、`isAimedByDialog` を真にした `relayLinkOpenAsked` を送る"
+     }
+    },
+    {
+     "source": "open",
+     "target": "open",
+     "trigger": "relayAddressMismatched",
+     "guard": [
+      {
+       "name": "isRelayConnectionSurface"
+      }
+     ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-99",
+     "xEvidence": [
+      "AG-14",
+      "RS-99"
+     ],
+     "xNote": {
+      "ja": "窓を閉じない"
+     }
+    },
+    {
+     "source": "open",
+     "target": "closed",
+     "trigger": "relayConnectionWithdrawn",
+     "guard": [
+      {
+       "name": "isRelayConnectionSurface"
+      }
+     ],
+     "xEvidence": [
+      "AG-14"
+     ],
+     "xNote": {
+      "ja": "ほかの面が開いているときは受け流す。ほかの面を閉じない"
+     }
     }
    ],
    "unhandled": [
@@ -5222,6 +5492,26 @@
     {
      "source": "closed",
      "trigger": "watermarkUnlockMismatched",
+     "handling": "ignore"
+    },
+    {
+     "source": "closed",
+     "trigger": "relayConnectionAnswered",
+     "handling": "ignore"
+    },
+    {
+     "source": "closed",
+     "trigger": "relayAddressMatched",
+     "handling": "ignore"
+    },
+    {
+     "source": "closed",
+     "trigger": "relayAddressMismatched",
+     "handling": "ignore"
+    },
+    {
+     "source": "closed",
+     "trigger": "relayConnectionWithdrawn",
      "handling": "ignore"
     }
    ]
@@ -10661,7 +10951,8 @@
         "PR-16",
         "PR-21",
         "U-27",
-        "U-60"
+        "U-60",
+        "U-69"
        ]
       }
      ],
@@ -11258,9 +11549,17 @@
      ]
     },
     "opening": {
-     "carries": [],
+     "carries": [
+      {
+       "name": "isAimedByDialog",
+       "note": {
+        "ja": "`relayLinkOpenAsked` が運んだ値"
+       }
+      }
+     ],
      "evidence": [
-      "AG-12"
+      "AG-12",
+      "AG-14"
      ],
      "entry": {
       "effect": "openRelaySocket",
@@ -11347,11 +11646,80 @@
      "source": "opening",
      "target": "unlinked",
      "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isTryAimedByDialog"
+      },
+      {
+       "name": "isRefusedForVersion",
+       "not": true
+      }
+     ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-100",
+     "xEvidence": [
+      "AG-14",
+      "RS-100"
+     ],
+     "xNote": {
+      "ja": "窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる。`Agent API` は有効のまま。シェルは貼った文字を持ったまま `screen/relayConnectionAsked` を送り、窓を開き直す（CR-882、BGQA49）"
+     }
+    },
+    {
+     "source": "opening",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
      "xEvidence": [
       "AG-12"
      ],
      "xNote": {
       "ja": "一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796）"
+     },
+     "guard": [
+      {
+       "name": "isTryAimedByDialog",
+       "not": true
+      },
+      {
+       "name": "isRefusedForVersion",
+       "not": true
+      }
+     ]
+    },
+    {
+     "source": "opening",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedForVersion"
+      }
+     ],
+     "effect": "raiseRelayVersionQuestion",
+     "xEvidence": [
+      "AG-12",
+      "QN-18"
+     ],
+     "xNote": {
+      "ja": "取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）"
+     }
+    },
+    {
+     "source": "linked",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedForVersion"
+      }
+     ],
+     "effect": "raiseRelayVersionQuestion",
+     "xEvidence": [
+      "AG-12",
+      "QN-18"
+     ],
+     "xNote": {
+      "ja": "取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）"
      }
     },
     {
@@ -11359,6 +11727,10 @@
      "target": "waitingToRetry",
      "trigger": "relayLinkClosed",
      "guard": [
+      {
+       "name": "isRefusedForVersion",
+       "not": true
+      },
       {
        "name": "isRefusedByRelay",
        "not": true
@@ -11376,6 +11748,10 @@
      "target": "unlinked",
      "trigger": "relayLinkClosed",
      "guard": [
+      {
+       "name": "isRefusedForVersion",
+       "not": true
+      },
       {
        "name": "isRefusedByRelay"
       }
@@ -11414,9 +11790,31 @@
     },
     {
      "source": "retrying",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedForVersion"
+      }
+     ],
+     "effect": "raiseRelayVersionQuestion",
+     "xEvidence": [
+      "AG-12",
+      "QN-18"
+     ],
+     "xNote": {
+      "ja": "取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）"
+     }
+    },
+    {
+     "source": "retrying",
      "target": "waitingToRetry",
      "trigger": "relayLinkClosed",
      "guard": [
+      {
+       "name": "isRefusedForVersion",
+       "not": true
+      },
       {
        "name": "hasRetryLeft"
       }
@@ -11434,6 +11832,10 @@
      "trigger": "relayLinkClosed",
      "guard": [
       {
+       "name": "isRefusedForVersion",
+       "not": true
+      },
+      {
        "name": "hasRetryLeft",
        "not": true
       }
@@ -11447,9 +11849,31 @@
     },
     {
      "source": "relinked",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedForVersion"
+      }
+     ],
+     "effect": "raiseRelayVersionQuestion",
+     "xEvidence": [
+      "AG-12",
+      "QN-18"
+     ],
+     "xNote": {
+      "ja": "取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）"
+     }
+    },
+    {
+     "source": "relinked",
      "target": "waitingToRetry",
      "trigger": "relayLinkClosed",
      "guard": [
+      {
+       "name": "isRefusedForVersion",
+       "not": true
+      },
       {
        "name": "isRefusedByRelay",
        "not": true
@@ -11467,6 +11891,10 @@
      "target": "waitingToRetry",
      "trigger": "relayLinkClosed",
      "guard": [
+      {
+       "name": "isRefusedForVersion",
+       "not": true
+      },
       {
        "name": "isRefusedByRelay"
       },
@@ -11486,6 +11914,10 @@
      "target": "unlinked",
      "trigger": "relayLinkClosed",
      "guard": [
+      {
+       "name": "isRefusedForVersion",
+       "not": true
+      },
       {
        "name": "isRefusedByRelay"
       },

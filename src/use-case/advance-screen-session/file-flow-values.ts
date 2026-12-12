@@ -44,7 +44,7 @@ export type FileFlowFixBundle = readonly { readonly fixRow: string }[]
 
 export interface FileFlowQuestion {
   readonly manner: string
-  readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-4' | 'QN-5' | 'QN-10' | 'QN-11' | 'QN-14' | 'QN-15' | 'QN-16' | 'QN-17'
+  readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-4' | 'QN-5' | 'QN-10' | 'QN-11' | 'QN-14' | 'QN-15' | 'QN-16' | 'QN-17' | 'QN-18'
   readonly items: readonly { readonly name: string | null; readonly isShownOnAnotherTaskGroup: boolean }[]
 }
 
@@ -64,6 +64,7 @@ export type FileFlowOwedAction =
   | { readonly kind: 'startNewDocument' }
   | { readonly kind: 'resetGrs' }
   | { readonly kind: 'openDocumentFile' }
+  | { readonly kind: 'openDownloadPage' }
 
 export type FileFlowSurfaceName = 'U-56' | 'U-61' | 'U-62'
 

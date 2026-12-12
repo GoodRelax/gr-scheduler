@@ -253,6 +253,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly fileSavedAt: string | null
   readonly fileSavedByteLength: number | null
   readonly isAgentApiEnabled: boolean
+  readonly relayAddressHeld: string
   readonly themePreference: ScreenValues['themePreference']
   readonly hintHolderUnderPointer: HintHolder | null
   readonly iconRowUnderPointer?: string | null
@@ -475,6 +476,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     openedFileName: parts.readSession().fileFlow.openedFileName,
     ...parts.documentFileFlow.readFileSaved(),
     isAgentApiEnabled: isAgentApiEnabledIn(parts.readSession()),
+    relayAddressHeld: parts.readRelayAddressHeld(),
     themePreference: parts.readSession().screen.themePreference,
     pointer: underPointer.pointerAt(),
     pointerRestedMs,

@@ -62,7 +62,7 @@ import {
   STARTUP_TEMPLATE_ELEMENT_ID,
 } from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
-import { RELAY_LINK_CLOSE_ASKED, RELAY_LINK_OPEN_ASKED, agentApiRelayLinkOf } from './agent-api-relay-link'
+import { agentApiRelayLinkOf, wireAgentApiRelayLink } from './agent-api-relay-link'
 
 const SCHEDULE_CANVAS_ROLE = 'Schedule Canvas'
 
@@ -103,7 +103,15 @@ function windowReadersOf(read: () => WindowReaders | null) {
     noteTextEntryFocus: (): boolean => read()?.noteTextEntryFocus() === true,
     /** @purity non-pure */
     takeBackTextEntry: (): boolean => read()?.takeBackTextEntry() === true,
+    /** @purity semi-pure-mutable */
+    readPastedRelayAddress: (): string => read()?.readPastedRelayAddress() ?? '',
   }
+}
+
+// Spec: AG-12, QN-18
+/** @purity non-pure */
+function openInNewTab(address: string): void {
+  window.open(address, '_blank', 'noopener,noreferrer')
 }
 
 /** @purity semi-pure-mutable */
@@ -465,20 +473,15 @@ function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerNa
   return apiOf
 }
 
-// Spec: T-077, FR-065, AG-12, IMPS-1058
+// Spec: T-077, FR-065, AG-12, AG-14, IMPS-1058
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
   const relayLink = agentApiRelayLinkOf(window.location, (address) => new WebSocket(address), running.sendRelayLinkEvent)
   running.holdRelayLink(relayLink.hands)
-  running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled) => {
-    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
-    if (!isEnabled) {
-      Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER)
-      return
-    }
-    const apiOf = agentApiPerCaller(running, schemaVersion)
-    Reflect.set(globalThis, AGENT_API_IDENTIFIER, apiOf(null))
-    if (relayLink.aimAt(apiOf)) running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
+  wireAgentApiRelayLink(running, relayLink, {
+    apiOfNow: () => agentApiPerCaller(running, schemaVersion),
+    /** @purity non-pure */
+    publish: (api) => void (api === null ? Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER) : Reflect.set(globalThis, AGENT_API_IDENTIFIER, api)),
   })
 }
 
@@ -682,6 +685,7 @@ function boot(): void {
       focusPropertyField: (row) => focusPropertyFieldHeld?.(row),
       /** @purity semi-pure-mutable */
       readWatermarkUnlockAnswer: () => readWatermarkUnlockAnswerHeld?.() ?? '',
+      openInNewTab,
       /** @purity semi-pure-mutable */
       readFocusPosition: focusPositionOfPage,
       ...windowReadersOf(() => windowReadersHeld),

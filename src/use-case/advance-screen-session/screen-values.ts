@@ -20,6 +20,7 @@ import {
 } from '../edit-document/edit-document'
 import { calendarDraftRefusalsOf, type CalendarDraft, type CalendarDraftRefusal } from './calendar-draft'
 import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { textEntrySurfaceHandlersOf } from './text-entry-surfaces'
 
 export interface PropertiesSubject {
   readonly selection: Selection
@@ -177,7 +178,8 @@ interface ScreenValuesEffectPayloads {
   readonly askBrowserForFullScreen: NoPayload
   readonly tellFlowSurfaceClosed: { readonly surfaceName: string }
   readonly matchWatermarkUnlock: NoPayload
-  readonly raiseNotice: { readonly reason: 'RS-41' | 'RS-27' }
+  readonly checkRelayAddress: NoPayload
+  readonly raiseNotice: { readonly reason: 'RS-41' | 'RS-27' | 'RS-99' }
   readonly clearSelection: NoPayload
   readonly storePlacedDualCursorClearingGuide: { readonly date: string }
   readonly storeFixedCursorADate: { readonly date: string }
@@ -469,6 +471,11 @@ export type ScreenValuesEvent =
   | { readonly type: 'watermarkUnlockAnswered'; readonly isProceeding: ScreenValuesEventCarried['isProceeding'] }
   | { readonly type: 'watermarkUnlockMatched' }
   | { readonly type: 'watermarkUnlockMismatched' }
+  | { readonly type: 'relayConnectionAsked' }
+  | { readonly type: 'relayConnectionAnswered'; readonly isProceeding: ScreenValuesEventCarried['isProceeding'] }
+  | { readonly type: 'relayAddressMatched' }
+  | { readonly type: 'relayAddressMismatched' }
+  | { readonly type: 'relayConnectionWithdrawn' }
   | { readonly type: 'settingsEntryPressed' }
   | { readonly type: 'propertiesOfChoiceAsked'; readonly subject: ScreenValuesEventCarried['subject'] }
   | { readonly type: 'selectionMoved'; readonly subject: ScreenValuesEventCarried['subject'] }
@@ -539,6 +546,7 @@ export type ScreenValuesEffectName =
   | 'tellFlowSurfaceClosed'
   | 'raiseNotice'
   | 'matchWatermarkUnlock'
+  | 'checkRelayAddress'
   | 'clearSelection'
   | 'storeClearedDualCursor'
   | 'storePlacedDualCursorClearingGuide'
@@ -583,6 +591,7 @@ export type ScreenValuesGuardName =
   | 'isShiftZero'
   | 'isSurfaceTarget'
   | 'isWatermarkUnlockSurface'
+  | 'isRelayConnectionSurface'
 
 const SCREEN_VALUES_INITIAL_CHILDREN: {
   readonly 'paletteDisplayStateMachine.shown': PaletteDisplayShownState
@@ -760,7 +769,7 @@ const SCREEN_VALUES_GUARDS = {
     event.isOtherThanShownBase,
   isPanelTarget: (event: Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>): boolean =>
     event.target === 'panel',
-  isProceeding: (event: Extract<ScreenValuesEvent, { readonly type: 'watermarkUnlockAnswered' }>): boolean =>
+  isProceeding: (event: Extract<ScreenValuesEvent, { readonly type: 'watermarkUnlockAnswered' | 'relayConnectionAnswered' }>): boolean =>
     event.isProceeding,
   isRungArmed: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'armed',
@@ -804,14 +813,18 @@ const SCREEN_VALUES_GUARDS = {
       : null
     return openSurfaceSurfaceName === 'U-60'
   },
+  isRelayConnectionSurface: (values: ScreenValues): boolean => {
+    const openSurfaceSurfaceName =
+      values.currentOpenSurfaceState.kind === 'open' ? values.currentOpenSurfaceState.surfaceName
+      : null
+    return openSurfaceSurfaceName === 'U-69'
+  },
 }
 // </generated>
 
-type ScreenStep = Step<ScreenValues, ScreenValuesEffect>
+export type ScreenStep = Step<ScreenValues, ScreenValuesEffect>
 
-type EventOf<T extends ScreenValuesEvent['type']> = Extract<ScreenValuesEvent, { readonly type: T }>
-
-const WATERMARK_UNLOCK_SURFACE = 'U-60'
+export type EventOf<T extends ScreenValuesEvent['type']> = Extract<ScreenValuesEvent, { readonly type: T }>
 
 const NO_REMEMBERED_ACTUALS: Readonly<Record<number, RememberedActual>> = Object.freeze({})
 
@@ -1029,39 +1042,8 @@ function onArmEntryPressed(values: ScreenValues, event: EventOf<'armEntryPressed
   return moved(values, { currentArmModeState: { kind: 'armed', child: ARMED_BY_KIND[event.armKind](event) } })
 }
 
-// Spec: WM-10, WM-3, WM-6, WM-9
-/** @purity pure */
-function onWatermarkEntryPressed(values: ScreenValues): ScreenStep {
-  if (values.currentWatermarkDisplayState.kind === 'hidden') return moved(values, { currentWatermarkDisplayState: { kind: 'shown' } })
-  return surfaceOpenedOver(values, WATERMARK_UNLOCK_SURFACE, true, !SCREEN_VALUES_GUARDS.isWatermarkUnlockSurface(values))
-}
-
-// Spec: WM-9
-/** @purity pure */
-function onWatermarkUnlockAnswered(
-  values: ScreenValues,
-  event: EventOf<'watermarkUnlockAnswered'>,
-): ScreenStep {
-  if (!SCREEN_VALUES_GUARDS.isWatermarkUnlockSurface(values)) return unchanged(values)
-  if (SCREEN_VALUES_GUARDS.isProceeding(event)) return stayed(values, [{ type: 'matchWatermarkUnlock' }])
-  return moved(values, { currentOpenSurfaceState: { kind: 'closed' } })
-}
-
-// Spec: WM-8
-/** @purity pure */
-function onWatermarkUnlockMatched(values: ScreenValues): ScreenStep {
-  if (values.currentWatermarkDisplayState.kind === 'hidden' || !SCREEN_VALUES_GUARDS.isWatermarkUnlockSurface(values)) {
-    return unchanged(values)
-  }
-  return moved(values, { currentWatermarkDisplayState: { kind: 'hidden' }, currentOpenSurfaceState: { kind: 'closed' } })
-}
-
-// Spec: WM-8
-/** @purity pure */
-function onWatermarkUnlockMismatched(values: ScreenValues): ScreenStep {
-  if (!SCREEN_VALUES_GUARDS.isWatermarkUnlockSurface(values)) return unchanged(values)
-  return stayed(values, [{ type: 'raiseNotice', reason: 'RS-41' }])
-}
+// Spec: UF-246
+const TEXT_ENTRY_SURFACE_HANDLERS = textEntrySurfaceHandlersOf({ guards: SCREEN_VALUES_GUARDS, moved, stayed, surfaceOpenedOver })
 
 // Spec: IMPS-82, IMPS-83, IMPS-84, IMPS-85
 /** @purity pure */
@@ -1517,10 +1499,7 @@ const HANDLERS: {
   surfaceCloseAsked: onSurfaceCloseAsked,
   escapePressed: onEscapePressed,
   armEntryPressed: onArmEntryPressed,
-  watermarkEntryPressed: onWatermarkEntryPressed,
-  watermarkUnlockAnswered: onWatermarkUnlockAnswered,
-  watermarkUnlockMatched: onWatermarkUnlockMatched,
-  watermarkUnlockMismatched: onWatermarkUnlockMismatched,
+  ...TEXT_ENTRY_SURFACE_HANDLERS,
   settingsEntryPressed: onSettingsEntryPressed,
   propertiesOfChoiceAsked: onPropertiesOfChoiceAsked,
   selectionMoved: onSelectionMoved,

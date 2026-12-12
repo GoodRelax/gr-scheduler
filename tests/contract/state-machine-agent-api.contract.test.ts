@@ -70,17 +70,23 @@ const RELAY = machineNamed(AGENT, 'agentApiRelayLinkStateMachine')
 const RELAY_FIELD = currentStateFieldOf(RELAY.name)
 const PRESS = { type: 'agentApiEntryPressed' }
 const loaded = (isRememberedEnabled: boolean): Loose => ({ type: 'rememberedEnablingLoaded', isRememberedEnabled })
-const OPEN_ASKED = { type: 'relayLinkOpenAsked' }
+const OPEN_ASKED = { type: 'relayLinkOpenAsked', isAimedByDialog: false }
+const OPEN_ASKED_BY_DIALOG = { type: 'relayLinkOpenAsked', isAimedByDialog: true }
 const CLOSE_ASKED = { type: 'relayLinkCloseAsked' }
 const OPENED = { type: 'relayLinkOpened' }
-const closed = (isRefusedByRelay: boolean): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay })
+const closed = (isRefusedByRelay: boolean, isRefusedForVersion = false): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion })
+// Spec: AG-12, QN-18
+// Why: the close code 4000 of a relay of another version (CR-882).
+const CLOSED_FOR_VERSION = closed(false, true)
 const DELAY_PASSED = { type: 'relayRetryDelayPassed' }
 const ENABLING_EFFECTS = ['storeAgentApiEnabling']
-const RELAY_EFFECTS = ['openRelaySocket', 'startRelayRetryTimer', 'closeRelayLink']
+const RELAY_EFFECTS = ['openRelaySocket', 'startRelayRetryTimer', 'closeRelayLink', 'raiseRelayVersionQuestion']
 const AGENT_EFFECTS = [...ENABLING_EFFECTS, ...RELAY_EFFECTS]
 const STORE = { type: 'storeAgentApiEnabling' }
 const NOTICE_RS20 = { type: 'raiseNotice', reason: 'RS-20' }
 const NOTICE_RS90 = { type: 'raiseNotice', reason: 'RS-90' }
+const NOTICE_RS100 = { type: 'raiseNotice', reason: 'RS-100' }
+const ASK_QN18 = { type: 'raiseRelayVersionQuestion' }
 const OPEN_SOCKET = { type: 'openRelaySocket' }
 const CLOSE_LINK = { type: 'closeRelayLink' }
 const retryTimer = (delayMs: number): Loose => ({ type: 'startRelayRetryTimer', delayMs })
@@ -119,9 +125,13 @@ function withEnabling(kind: string, base: ScreenSession = emptyScreenSession): S
   return { ...regionsOf(base), [AGENT.region]: { ...agentOf(base), [FIELD]: { kind } } } as unknown as ScreenSession
 }
 
+// Why: opening carries isAimedByDialog (CR-882); the try with the key of the URL is the plain one.
 function relayState(kind: string, triesMade?: number): Loose {
+  if (kind === 'opening') return { kind, isAimedByDialog: false }
   return triesMade === undefined ? { kind } : { kind, triesMade }
 }
+
+const OPENING_BY_DIALOG: Loose = { kind: 'opening', isAimedByDialog: true }
 
 function withRelay(state: Loose, base: ScreenSession = emptyScreenSession): ScreenSession {
   return { ...regionsOf(base), [AGENT.region]: { ...agentOf(base), [RELAY_FIELD]: state } } as unknown as ScreenSession
@@ -220,6 +230,7 @@ const RELAY_EVENTS: readonly (readonly [string, Loose])[] = [
   ['relayLinkOpened', OPENED],
   ['relayLinkClosed(false)', closed(false)],
   ['relayLinkClosed(true)', closed(true)],
+  ['relayLinkClosed(version)', CLOSED_FOR_VERSION],
   ['relayRetryDelayPassed', DELAY_PASSED],
 ]
 
@@ -227,6 +238,7 @@ const RELAY_EVENTS: readonly (readonly [string, Loose])[] = [
 const RELAY_STATES: readonly (readonly [string, Loose])[] = [
   ['unlinked', relayState('unlinked')],
   ['opening', relayState('opening')],
+  ['opening(dialog)', OPENING_BY_DIALOG],
   ['linked', relayState('linked')],
   ...[0, 1, 3].map((t) => [`waitingToRetry(${t})`, relayState('waitingToRetry', t)] as const),
   ...[1, 2, 3, 4].map((t) => [`retrying(${t})`, relayState('retrying', t)] as const),
@@ -245,10 +257,10 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
     ])
   })
 
-  it('relay link states: unlinked (initial), opening, linked, and waitingToRetry / retrying / relinked carrying triesMade', () => {
+  it('relay link states: unlinked (initial), opening carrying isAimedByDialog, linked, and waitingToRetry / retrying / relinked carrying triesMade', () => {
     expect(RELAY.states.map((s) => [s.key, s.initial, s.parent, s.carries.map((c) => c.name)])).toEqual([
       ['unlinked', true, null, []],
-      ['opening', false, null, []],
+      ['opening', false, null, ['isAimedByDialog']],
       ['linked', false, null, []],
       ['waitingToRetry', false, null, ['triesMade']],
       ['retrying', false, null, ['triesMade']],
@@ -267,23 +279,25 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
     ])
   })
 
-  it('agentApiEntryPressed carries nothing; rememberedEnablingLoaded carries isRememberedEnabled; relayLinkClosed carries isRefusedByRelay', () => {
+  it('agentApiEntryPressed carries nothing; rememberedEnablingLoaded carries isRememberedEnabled; relayLinkOpenAsked carries isAimedByDialog; relayLinkClosed carries isRefusedByRelay and isRefusedForVersion', () => {
     expect(AGENT.events.map((e) => [e.key, e.carries.map((c) => c.name)])).toEqual([
       ['agentApiEntryPressed', []],
       ['rememberedEnablingLoaded', ['isRememberedEnabled']],
-      ['relayLinkOpenAsked', []],
+      ['relayLinkOpenAsked', ['isAimedByDialog']],
       ['relayLinkCloseAsked', []],
       ['relayLinkOpened', []],
-      ['relayLinkClosed', ['isRefusedByRelay']],
+      ['relayLinkClosed', ['isRefusedByRelay', 'isRefusedForVersion']],
       ['relayRetryDelayPassed', []],
     ])
   })
 
-  it('the guards are isRememberedEnabled, isRefusedByRelay and hasRetryLeft', () => {
+  it('the guards are isRememberedEnabled, isRefusedByRelay, hasRetryLeft, isTryAimedByDialog and isRefusedForVersion', () => {
     expect((AGENT.guards ?? []).map((g) => [g.name, g.condition])).toEqual([
       ['isRememberedEnabled', 'event.isRememberedEnabled'],
       ['isRefusedByRelay', 'event.isRefusedByRelay'],
       ['hasRetryLeft', 'relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null'],
+      ['isTryAimedByDialog', 'agentApiRelayLinkStateMachine.isAimedByDialog == true'],
+      ['isRefusedForVersion', 'event.isRefusedForVersion'],
     ])
   })
 
@@ -299,6 +313,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
       to: 'enabled',
       guard: [{ name: 'isRememberedEnabled' }],
     })
+    expect(MACHINE.transitions['relayLinkClosed']).toBeUndefined()
   })
 
   it('the relay link cells are exactly those of T-296', () => {
@@ -308,21 +323,29 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
     expect(Object.keys(t['relayLinkOpened'] ?? {}).sort()).toEqual(['opening', 'retrying'])
     expect(t['relayLinkOpened']).toMatchObject({ opening: { to: 'linked' }, retrying: { to: 'relinked' } })
     expect(Object.keys(t['relayLinkClosed'] ?? {}).sort()).toEqual(['linked', 'opening', 'relinked', 'retrying'])
-    expect(t['relayLinkClosed']?.['opening']).toMatchObject({ to: 'unlinked' })
-    expect((t['relayLinkClosed']?.['opening'] as RawBranch).guard).toBeUndefined()
-    expect((t['relayLinkClosed']?.['opening'] as RawBranch).effect).toBeUndefined()
+    const version = { to: 'unlinked', guard: [{ name: 'isRefusedForVersion' }], effect: 'raiseRelayVersionQuestion' }
+    const notVersion = { name: 'isRefusedForVersion', not: true }
+    expect(t['relayLinkClosed']?.['opening']).toMatchObject([
+      { to: 'unlinked', guard: [{ name: 'isTryAimedByDialog' }, notVersion], effect: 'raiseNotice', effectArgument: 'RS-100' },
+      { to: 'unlinked', guard: [{ name: 'isTryAimedByDialog', not: true }, notVersion] },
+      version,
+    ])
+    expect(((t['relayLinkClosed']?.['opening'] as unknown as RawBranch[])[1] as RawBranch).effect).toBeUndefined()
     expect(t['relayLinkClosed']?.['linked']).toMatchObject([
-      { to: 'waitingToRetry', guard: [{ name: 'isRefusedByRelay', not: true }] },
-      { to: 'unlinked', guard: [{ name: 'isRefusedByRelay' }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+      version,
+      { to: 'waitingToRetry', guard: [notVersion, { name: 'isRefusedByRelay', not: true }] },
+      { to: 'unlinked', guard: [notVersion, { name: 'isRefusedByRelay' }], effect: 'raiseNotice', effectArgument: 'RS-90' },
     ])
     expect(t['relayLinkClosed']?.['retrying']).toMatchObject([
-      { to: 'waitingToRetry', guard: [{ name: 'hasRetryLeft' }] },
-      { to: 'unlinked', guard: [{ name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+      version,
+      { to: 'waitingToRetry', guard: [notVersion, { name: 'hasRetryLeft' }] },
+      { to: 'unlinked', guard: [notVersion, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
     ])
     expect(t['relayLinkClosed']?.['relinked']).toMatchObject([
-      { to: 'waitingToRetry', guard: [{ name: 'isRefusedByRelay', not: true }] },
-      { to: 'waitingToRetry', guard: [{ name: 'isRefusedByRelay' }, { name: 'hasRetryLeft' }] },
-      { to: 'unlinked', guard: [{ name: 'isRefusedByRelay' }, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+      version,
+      { to: 'waitingToRetry', guard: [notVersion, { name: 'isRefusedByRelay', not: true }] },
+      { to: 'waitingToRetry', guard: [notVersion, { name: 'isRefusedByRelay' }, { name: 'hasRetryLeft' }] },
+      { to: 'unlinked', guard: [notVersion, { name: 'isRefusedByRelay' }, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
     ])
     expect(t['relayRetryDelayPassed']).toEqual({ waitingToRetry: expect.objectContaining({ to: 'retrying' }) })
     expect(Object.keys(t['relayLinkCloseAsked'] ?? {}).sort()).toEqual(['linked', 'opening', 'relinked', 'retrying', 'waitingToRetry'])
@@ -404,6 +427,14 @@ type RelayCell = readonly [label: string, from: Loose, event: Loose, lands: Loos
 // section 5 (1 s, 2 s, 4 s, 8 s); entering a state runs its entry, and the cell's own effect is listed beside it.
 const RELAY_CELLS: readonly RelayCell[] = [
   ['unlinked x relayLinkOpenAsked -> opening / entry openRelaySocket', relayState('unlinked'), OPEN_ASKED, relayState('opening'), [OPEN_SOCKET]],
+  ['unlinked x relayLinkOpenAsked [by the dialog] -> opening(isAimedByDialog) / entry openRelaySocket', relayState('unlinked'), OPEN_ASKED_BY_DIALOG, OPENING_BY_DIALOG, [OPEN_SOCKET]],
+  ['opening(dialog) x relayLinkClosed [isTryAimedByDialog] -> unlinked / raiseNotice(RS-100), no retry', OPENING_BY_DIALOG, closed(false), relayState('unlinked'), [NOTICE_RS100]],
+  ['opening(dialog) x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18)', OPENING_BY_DIALOG, CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
+  ['opening x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18)', relayState('opening'), CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
+  ['opening(dialog) x relayLinkOpened -> linked', OPENING_BY_DIALOG, OPENED, relayState('linked'), []],
+  ['linked x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18), no retry', relayState('linked'), CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
+  ['retrying(2) x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18)', relayState('retrying', 2), CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
+  ['relinked(2) x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18)', relayState('relinked', 2), CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
   ['opening x relayLinkOpened -> linked', relayState('opening'), OPENED, relayState('linked'), []],
   ['opening x relayLinkClosed(false) -> unlinked, no notice, no retry', relayState('opening'), closed(false), relayState('unlinked'), []],
   ['opening x relayLinkClosed(true) -> unlinked, no notice, no retry', relayState('opening'), closed(true), relayState('unlinked'), []],

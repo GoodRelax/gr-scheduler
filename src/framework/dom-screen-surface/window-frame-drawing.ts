@@ -270,6 +270,7 @@ export interface WindowReaders {
   // Why: asked on every input; it also notes a window field's value the first time the focus is found in it.
   readonly noteTextEntryFocus: () => boolean
   readonly takeBackTextEntry: () => boolean
+  readonly readPastedRelayAddress: () => string
 }
 
 interface TableWindowInput {
@@ -286,7 +287,7 @@ export function windowReadersOf(
   propertiesPanel: Element,
   painters: {
     readonly search: TableWindowInput; readonly report: TableWindowInput; readonly resourceList: TableWindowInput
-    readonly fields: Pick<TableWindowInput, 'takeBackTextEntry'> & { readonly isTextEntryFocused: () => boolean }
+    readonly fields: Pick<TableWindowInput, 'takeBackTextEntry'> & { readonly isTextEntryFocused: () => boolean; readonly readPastedRelayAddress: () => string }
   },
 ): WindowReaders {
   /** @purity semi-pure-mutable */
@@ -315,6 +316,6 @@ export function windowReadersOf(
   const takeBackTextEntry = (): boolean => tableWindows.some((one) => one.takeBackTextEntry()) || painters.fields.takeBackTextEntry()
   return {
     readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput,
-    noteTextEntryFocus, takeBackTextEntry,
+    noteTextEntryFocus, takeBackTextEntry, readPastedRelayAddress: painters.fields.readPastedRelayAddress,
   }
 }

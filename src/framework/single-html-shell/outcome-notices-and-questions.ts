@@ -43,6 +43,13 @@ export const AGENT_OPEN_FILE_ASKED: SessionEvent = {
   owedAction: { kind: 'openDocumentFile' },
 }
 
+// Spec: AG-12, QN-18
+export const RELAY_VERSION_QUESTION_ASKED: SessionEvent = {
+  type: 'changeQuestionRaised',
+  question: { manner: CONFIRMATION_MANNER, question: 'QN-18', items: [] },
+  owedAction: { kind: 'openDownloadPage' },
+}
+
 export const NOTICE_REASON_OF_FILE_FAULT: Readonly<
   Record<DocumentFileFaultReason, NoticeReason | null>
 > = {

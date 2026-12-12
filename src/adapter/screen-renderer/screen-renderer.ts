@@ -25,7 +25,7 @@ import {
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
 import { confirmationFromSession, dismissKeyOf, noticesFromSession } from './notices'
-export { converterAddress } from './notices'
+export { converterAddress, downloadPageAddress } from './notices'
 export { shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
@@ -57,7 +57,7 @@ export const FIT_SPAN_COPY_TEXT = 'copyCurrent'
 export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 
 export const ASSIGNEE_LIST_SEPARATOR = ','
-import { helpModalFromSession, openModalFromSession, type BrokenSpotsWords } from './open-modals'
+import { helpModalFromSession, openModalFromSession, type BrokenSpotsWords, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
@@ -480,7 +480,7 @@ export interface PaletteGroup {
   readonly commands: readonly CommandItem[]
 }
 
-interface OpenSurface {
+export interface OpenSurface {
   readonly heading: string
   readonly commands: readonly CommandItem[]
 }
@@ -558,11 +558,8 @@ export type OpenModal =
   | HelpModal
   | ExportChooser
   | OpenChooser
-  | (OpenSurface & {
-      readonly surface: 'Watermark Unlock'
-      readonly question: string
-      readonly answers: readonly ConfirmationAnswer[]
-    })
+  | WatermarkUnlockModal
+  | RelayConnectionModal
   | (OpenSurface & {
       readonly surface: 'Difference Review'
       readonly candidates: readonly DifferenceReviewLine[]
@@ -740,6 +737,7 @@ export interface ScreenViewReadings {
   readonly jumpRipple?: JumpRipple | undefined
   readonly fileSavedByteLength: number | null
   readonly isAgentApiEnabled: boolean
+  readonly relayAddressHeld?: string
   readonly pointer: { readonly x: number; readonly y: number } | null
   readonly pointerRestedMs: number
   readonly hintTargetDwellMs: number

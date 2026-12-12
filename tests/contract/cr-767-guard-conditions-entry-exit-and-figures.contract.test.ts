@@ -318,7 +318,7 @@ const windowSamplesOf = (stem: string, field: string, rung: string): Readonly<Re
 // Spec: AG-12
 const relayLinkIn = (kind: string, triesMade: number | null): ScreenSession => {
   const base = emptyScreenSession as unknown as Loose
-  const state = triesMade === null ? { kind } : { kind, triesMade }
+  const state = kind === 'opening' ? { kind, isAimedByDialog: false } : triesMade === null ? { kind } : { kind, triesMade }
   return { ...base, agentApi: { ...(base['agentApi'] as Loose), currentAgentApiRelayLinkState: state } } as unknown as ScreenSession
 }
 const relaySample = (from: string, triesMade: number | null, event: Loose, lands: string): Sample => ({
@@ -328,31 +328,41 @@ const relaySample = (from: string, triesMade: number | null, event: Loose, lands
   event,
   lands: [lands],
 })
-const RELAY_OPEN_ASKED = { type: 'relayLinkOpenAsked' }
+const RELAY_OPEN_ASKED = { type: 'relayLinkOpenAsked', isAimedByDialog: false }
 const RELAY_CLOSE_ASKED = { type: 'relayLinkCloseAsked' }
 const RELAY_OPENED = { type: 'relayLinkOpened' }
 const RELAY_DELAY_PASSED = { type: 'relayRetryDelayPassed' }
-const relayClosed = (isRefusedByRelay: boolean): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay })
+const relayClosed = (isRefusedByRelay: boolean, isRefusedForVersion = false): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion })
+// Spec: AG-14
+// Why: the first try to an address pasted in the GRS Relay Connection Dialog (CR-882).
+const openingByDialog = (): ScreenSession => {
+  const base = emptyScreenSession as unknown as Loose
+  const state = { kind: 'opening', isAimedByDialog: true }
+  return { ...base, agentApi: { ...(base['agentApi'] as Loose), currentAgentApiRelayLinkState: state } } as unknown as ScreenSession
+}
 
 const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
   'agentApiRelayLinkStateMachine.opening': {
     'relayLinkOpenAsked @ unlinked #0': relaySample('unlinked', null, RELAY_OPEN_ASKED, 'opening'),
     'relayLinkOpened @ opening #0': relaySample('opening', null, RELAY_OPENED, 'linked'),
-    'relayLinkClosed @ opening #0': relaySample('opening', null, relayClosed(false), 'unlinked'),
+    'relayLinkClosed @ opening #0': { ...relaySample('opening', null, relayClosed(false), 'unlinked'), session: openingByDialog() },
+    'relayLinkClosed @ opening #1': relaySample('opening', null, relayClosed(false), 'unlinked'),
+    'relayLinkClosed @ opening #2': relaySample('opening', null, relayClosed(false, true), 'unlinked'),
     'relayLinkCloseAsked @ opening #0': relaySample('opening', null, RELAY_CLOSE_ASKED, 'unlinked'),
   },
   'agentApiRelayLinkStateMachine.waitingToRetry': {
-    'relayLinkClosed @ linked #0': relaySample('linked', null, relayClosed(false), 'waitingToRetry'),
-    'relayLinkClosed @ retrying #0': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
-    'relayLinkClosed @ relinked #0': relaySample('relinked', 2, relayClosed(false), 'waitingToRetry'),
-    'relayLinkClosed @ relinked #1': relaySample('relinked', 2, relayClosed(true), 'waitingToRetry'),
+    'relayLinkClosed @ linked #1': relaySample('linked', null, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ retrying #1': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ relinked #1': relaySample('relinked', 2, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ relinked #2': relaySample('relinked', 2, relayClosed(true), 'waitingToRetry'),
     'relayRetryDelayPassed @ waitingToRetry #0': relaySample('waitingToRetry', 0, RELAY_DELAY_PASSED, 'retrying'),
     'relayLinkCloseAsked @ waitingToRetry #0': relaySample('waitingToRetry', 1, RELAY_CLOSE_ASKED, 'unlinked'),
   },
   'agentApiRelayLinkStateMachine.retrying': {
     'relayLinkOpened @ retrying #0': relaySample('retrying', 1, RELAY_OPENED, 'relinked'),
-    'relayLinkClosed @ retrying #0': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
-    'relayLinkClosed @ retrying #1': relaySample('retrying', 4, relayClosed(false), 'unlinked'),
+    'relayLinkClosed @ retrying #0': relaySample('retrying', 1, relayClosed(false, true), 'unlinked'),
+    'relayLinkClosed @ retrying #1': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ retrying #2': relaySample('retrying', 4, relayClosed(false), 'unlinked'),
     'relayRetryDelayPassed @ waitingToRetry #0': relaySample('waitingToRetry', 3, RELAY_DELAY_PASSED, 'retrying'),
     'relayLinkCloseAsked @ retrying #0': relaySample('retrying', 2, RELAY_CLOSE_ASKED, 'unlinked'),
   },

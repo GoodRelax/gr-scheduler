@@ -5327,6 +5327,15 @@
      }
     },
     {
+     "name": "downloadPageAddress",
+     "note": {
+      "ja": [
+       "ダウンロードページ（`S-350`）の宛先。",
+       "`SingleHtmlShell` が、問い `QN-18` の「はい」でダウンロードページを新しいタブで開くために読む（`AG-12` の ②、CR-882）"
+      ]
+     }
+    },
+    {
      "name": "displayLanguageOf",
      "note": {
       "ja": [

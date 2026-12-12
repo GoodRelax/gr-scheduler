@@ -13,6 +13,7 @@ import {
   pageNotConnectedResult,
 } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
+import { relayPageVersionsOf } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -203,8 +204,8 @@ class FakePage {
     this.sendFrame(0x1, Buffer.from(JSON.stringify(message), 'utf8'))
   }
 
-  presentKey(key: string): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key } })
+  presentKey(key: string, documentSchema: string = DOCUMENT_SCHEMA): void {
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...relayPageVersionsOf(documentSchema) } })
   }
 
   notice(notice: unknown): void {
@@ -503,14 +504,24 @@ describe('SEAM-3 WebSocket: who may connect (AG-12 (3) (7), design 5 and 7, CR-6
     expect(opened.status).toBe(101)
   })
 
-  it('AG-12 (7) / CR-620: another Origin, "null", or none at all is refused with 403 and no upgrade', async () => {
+  // Why: CR-882 overturned the refusal of "null" (BGQA43 question 4); the public GRS and a file page are taken too.
+  it('AG-12 (7) / CR-882: the public GRS origin and the "null" origin of a file page upgrade on /', async () => {
+    for (const one of ['https://goodrelax.github.io', 'null']) {
+      const opened = await handshake(theRelay().port, { origin: one })
+      expect(opened.status, one).toBe(101)
+    }
+  })
+
+  it('AG-12 (7) / CR-620: another Origin, or none at all, is refused with 403 and no upgrade', async () => {
     const port = theRelay().port
     for (const one of [
       `http://localhost:${String(port)}`,
       `https://127.0.0.1:${String(port)}`,
       `http://127.0.0.1:${String(port + 1)}`,
       'http://evil.example',
-      'null',
+      'https://example.com',
+      'http://goodrelax.github.io',
+      'https://goodrelax.github.io.evil.example',
       null,
     ]) {
       const opened = await handshake(port, { origin: one })

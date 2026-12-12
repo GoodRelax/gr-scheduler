@@ -16,6 +16,7 @@ import { ONE_PARENT } from './cr-731-documents'
 import { BUILT_VERSION } from './cr-731-stage'
 import { windowStage, type WindowStage } from './cr-731-window-stage'
 import { specTable } from './spec-table'
+import { AGENT_API_VERSION_UTC, relayPageVersionsOf } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -79,6 +80,8 @@ describe('the manuscript these cases read', () => {
 // Why: a fake Agent API per caller name: every member of table T-107 records the name it answered for.
 
 const MEMBER_NAMES: readonly string[] = specTable('T-107').rows.map((row) => (row.cells[1] ?? '').replace(/`/g, ''))
+const RELAY_DOCUMENT_SCHEMA = '{"title":"test schema"}\n'
+
 const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersion'])
 
 interface Answered {
@@ -90,7 +93,12 @@ function namedFakeApi(caller: string | null, answered: Answered[]): AgentApi {
   const api: Record<string, unknown> = {}
   for (const member of MEMBER_NAMES) {
     if (PROPERTIES.has(member)) {
-      api[member] = member === 'agentApiVersionUtc' ? '1.0-fake' : 1
+      api[member] = member === 'agentApiVersionUtc' ? AGENT_API_VERSION_UTC : 1
+      continue
+    }
+    // Why: the relay takes only a page of its own versions (AG-12 (7), CR-882); the relay here holds no schema version.
+    if (member === 'schemaVersionUtc') {
+      api[member] = relayPageVersionsOf(RELAY_DOCUMENT_SCHEMA).schemaVersionUtc
       continue
     }
     api[member] = (): unknown => {
@@ -193,9 +201,11 @@ describe('the page link answers each relayed request with the Agent API of its c
   it('a request without callerName is answered by the Agent API for no name (null)', async () => {
     const { socket, asked, answered } = linkWith('#a-key-for-the-page-link-0123456789', '127.0.0.1:1')
     socket.emit('open')
+    // Why: on open the page reads its two versions off the Agent API for no name (AG-12 (7), CR-882).
+    expect(asked).toEqual([null])
     socket.deliver({ jsonrpc: '2.0', id: 6, method: 'readStamp', params: {} })
     await settle()
-    expect(asked).toEqual([null])
+    expect(asked).toEqual([null, null])
     expect(answered).toEqual([{ caller: null, member: 'readStamp' }])
   })
 
@@ -410,7 +420,7 @@ describe('the relay carries the name the MCP client gave in initialize to the pa
       output: client.output,
       log: () => undefined,
       pageHtml: PAGE_HTML,
-      documentSchema: '{"title":"test schema"}\n',
+      documentSchema: RELAY_DOCUMENT_SCHEMA,
       commandsSchema: '{"title":"test commands schema"}',
     })
   })
