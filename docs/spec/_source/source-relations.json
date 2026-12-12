@@ -193,24 +193,24 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "QN",
    "fields": {
-    "specTableRowId": 14
+    "specTableRowId": 15
    },
    "prefixes": [
     "QN"
    ],
-   "count": 14
+   "count": 15
   },
   {
    "from": "docs/spec/_source/display-words.json",
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 84
+    "specTableRowId": 83
    },
    "prefixes": [
     "RS"
    ],
-   "count": 84
+   "count": 83
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -283,12 +283,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 90
+    "manner": 89
    },
    "prefixes": [
     "NT"
    ],
-   "count": 90
+   "count": 89
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1093,7 +1093,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec UIDs",
-   "count": 71
+   "count": 72
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1123,7 +1123,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 18
+   "count": 20
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1784,8 +1784,8 @@
    "X": 5
   },
   "docs/spec/_source/notice-reasons.json": {
-   "QN": 14,
-   "RS": 89
+   "QN": 15,
+   "RS": 88
   },
   "docs/spec/_source/property-items.json": {
    "PR": 50

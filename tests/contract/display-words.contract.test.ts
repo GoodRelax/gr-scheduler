@@ -132,7 +132,7 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   openChooser: 'part',
   // Why: this keys the Drop Cue's line (OP-17, U-68) by the part it fills.
   dropCue: 'part',
-  // Why: this keys the Relay Connection Dialog's words (AG-14, U-69) by the part they fill.
+  // Why: this keys the GRS Relay Connection Dialog's words (AG-14, U-69) by the part they fill.
   relayConnectionDialog: 'part',
   differenceReview: 'part',
   // Why: no panelHeadings key: FR-072 names no state of the panel for a word to be printed in,
