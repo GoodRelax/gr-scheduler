@@ -566,7 +566,7 @@
    ],
    "carries": {
     "ja": [
-     "選んだ `Task` を複製する —— 運ばない子孫タスクはコピーしない（`01-04-requirements.md` の 表 T-223 の `DU-1`）。",
+     "選んだ `Task` を複製する —— 運ばない配下のタスクはコピーしない（`01-04-requirements.md` の 表 T-223 の `DU-1`）。",
      "`Ctrl` ドラッグのコピーは載せ方も運ぶ（`FR-033` の 表 T-308 の `CY-5` ・ `CY-6`）"
     ],
     "en": [
@@ -1132,7 +1132,7 @@
    ],
    "carries": {
     "ja": [
-     "1 つのタスクグループだけに表示の方法を置く（子孫には広げない）"
+     "1 つのタスクグループだけに表示の方法を置く（配下には広げない）"
     ],
     "en": [
      "Sets the show mode of the task group `taskGroupId` to `showMode`; the command does not change the task groups below the task group."

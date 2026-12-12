@@ -9,8 +9,8 @@ import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { REQUIREMENTS } from './cr-610-file-flow-stage'
 
 const FR_135_NO_DESCENDANT =
-  '`GRS` は、番号の枠を付ける候補から、子の子孫を除くこと。'
-const IP_4_NO_DESCENDANT = '`GRS` は、`IP-4` に子の子孫を並べないこと。'
+  '`GRS` は、番号の枠を付ける候補から、子の配下を除くこと。'
+const IP_4_NO_DESCENDANT = '`GRS` は、`IP-4` に子の配下を並べないこと。'
 
 // Why: two bars above that both enclose the child leave its parent undecided (IP-3), so the frames are numbered.
 const ABOVE_ONE = 1

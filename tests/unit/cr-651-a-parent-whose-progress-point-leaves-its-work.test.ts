@@ -192,10 +192,10 @@ const outsideDaysOf = (values: Readonly<Record<string, unknown>>): number => Num
 
 describe('CR-651 -- the rows these cases are driven by', () => {
   it.each([
-    ['T-311', 'VS-6', '観点', '子を持たない子孫の点の最も左より `S-487` 稼働日を超えて左'],
-    ['T-311', 'VS-6', '観点', '頂点を打たない子孫は基準日を点とする'],
+    ['T-311', 'VS-6', '観点', '子を持たない配下の点の最も左より `S-487` 稼働日を超えて左'],
+    ['T-311', 'VS-6', '観点', '頂点を打たない配下は基準日を点とする'],
     ['T-311', 'VS-6', '観点', '親が頂点を打たないときは判じない'],
-    ['T-311', 'VS-6', '観点', '子を持つ子孫の点は数えない'],
+    ['T-311', 'VS-6', '観点', '子を持つ配下の点は数えない'],
     // Why: CR-710 counts the distance in working minutes and holds it against S-487 x minutesPerDay.
     ['T-311', 'VS-6', '観点', '外れは文書の暦（`FR-054`）の稼働時間の分で、親の点から外れた側の端の点まで数え'],
     ['T-022', 'PL-3', '頂点', 'もし `resume` < 基準日 の場合、`GRS` は、`resume` に頂点を打つこと。'],

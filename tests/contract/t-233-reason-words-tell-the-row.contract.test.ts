@@ -121,7 +121,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-53': '49302ccc58a6f4c9',
   'RS-15': '7fda468e873e24ab',
   'RS-54': '21687f84b6f9e175',
-  'RS-55': 'dc0cf0f39a93d724',
+  'RS-55': '12bae0f94bd58e5e',
   'RS-56': '87208aab9b1738c9',
   'RS-57': '66d86956e3e9c7e9',
   'RS-58': '48b6575a7f704f7e',
@@ -158,7 +158,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-90': '1865b12dbce8efb2',
   'RS-91': '36d84a098406734b',
   'RS-92': '3836ead469a0a6c0',
-  'RS-95': 'eb6cf5484ca7134d',
+  'RS-95': 'cd8a6776ff0cb8b3',
   // Why: CR-870 -- words of BGQA21 round 2 Q1 = a, "the" in lower case before the pj15 name (review M1, 2026-12-06);
   // re-read with its scene when the scene row moved to IMPS-2022 at integration (CR-866 holds IMPS-2021).
   'RS-96': 'dabf97be40b39762',

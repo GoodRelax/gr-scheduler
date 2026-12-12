@@ -24,7 +24,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_003_LANES = '日程抽出（`FR-151` の 表 T-353）している間、`GRS` は、描くタスクだけで段を割り当てること。'
 const TD_8_KEEPS_TREE_STATE = '`GRS` は、本行の条件のために `showMode` を書き換えないこと'
-const TD_8_ANCESTORS = '⭐ 祖先は、子孫に描くタスクがあるので見出しとして描かれる。'
+const TD_8_ANCESTORS = '⭐ 祖先は、配下に描くタスクがあるので見出しとして描かれる。'
 const TV_3_NOT_FAINT = '`GRS` は、積に入らないタスクを薄く描かないこと。'
 const EL_20_FILTERED_END =
   '`GRS` は、端の `Task` を日程抽出（`FR-151` の 表 T-353 の `TV-3`）で描かないときも、載るタスクグループを描いていても、端を見えていない端とすること。'
