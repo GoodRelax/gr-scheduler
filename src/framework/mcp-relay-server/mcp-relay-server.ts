@@ -6,7 +6,7 @@
 // Generated region: the members AG-12 (4) answers, the member and key (5) waits on and the keys (9) saves by, from
 // docs/spec/_source/agent-api-members.json (table T-107). Do not edit by hand; npm run gen.
 
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { lstat, mkdir, realpath, rename, unlink, writeFile } from 'node:fs/promises'
 import {
   createServer,
@@ -29,6 +29,7 @@ import {
   relayTimedOutResult,
   schemaNotes,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
+import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf } from './page-admission'
 
 export interface McpRelayOptions {
   readonly input: NodeJS.ReadableStream
@@ -114,7 +115,6 @@ const SCHEMA_TEXT_OF: Readonly<Record<string, SchemaResource['text']>> = {
 }
 const NOTES = 'notes'
 const DEF_REFERENCE = /"#\/\$defs\/([^"/]+)"/g
-const KEY_PRESENTED = 'relayKeyPresented'
 const CHANGE_NOTICED = 'changeNoticed'
 const CANCELED = 'notifications/cancelled'
 const LONGEST_TIMER_MS = 2 ** 31 - 1
@@ -182,10 +182,6 @@ const CLOSE_POLICY_VIOLATION = 1008
 const CLOSE_MESSAGE_TOO_BIG = 1009
 // Why: the close for a page of another version (design-mcp-relay.md 5); the first code WebSocket leaves to applications.
 const CLOSE_REFUSED_FOR_VERSION = 4000
-// Why: the public GRS and a page opened from a file, beside the relay's own origin (AG-12 (7), BGQA43 question 4);
-// a null origin is guarded by the key alone.
-const PUBLIC_PAGE_ORIGIN = 'https://goodrelax.github.io'
-const FILE_PAGE_ORIGIN = 'null'
 // Why: the largest answer a page sends is exportEmbeddedHtml -- the 2 MB page plus the document -- or a PNG;
 // 64 MiB holds either many times over and still stops a page from filling the relay's memory (RVF-70).
 const LONGEST_PAGE_MESSAGE_BYTES = 64 * 1024 * 1024
@@ -229,21 +225,6 @@ interface RelayState {
 
 // Why: an MCP reply has the same JSON-RPC result-or-error shape as a relayed answer.
 type McpReply = RelayedAnswer
-
-// Why: every value tested here came from JSON.parse, where an object is always an Object instance.
-/** @purity pure */
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return value instanceof Object && !Array.isArray(value)
-}
-
-/** @purity pure */
-function parsedJsonOf(text: string): unknown {
-  try {
-    return JSON.parse(text) as unknown
-  } catch {
-    return undefined
-  }
-}
 
 /** @purity pure */
 function payloadLengthOf(buffer: Buffer): { length: number; offset: number } | 'incomplete' | 'protocolError' {
@@ -445,47 +426,19 @@ function handlePageMessage(state: RelayState, text: string): void {
   settle(relayedAnswerOf(message))
 }
 
-interface PresentedKey {
-  readonly key: string
-  readonly agentApiVersionUtc: unknown
-  readonly schemaVersionUtc: unknown
-}
-
-/** @purity pure */
-function presentedKeyOf(text: string): PresentedKey | null {
-  const message = parsedJsonOf(text)
-  if (!isPlainRecord(message) || message['method'] !== KEY_PRESENTED) return null
-  const params = message['params']
-  if (!isPlainRecord(params) || typeof params['key'] !== 'string') return null
-  return { key: params['key'], agentApiVersionUtc: params['agentApiVersionUtc'], schemaVersionUtc: params['schemaVersionUtc'] }
-}
-
-// Spec: AG-12
-// Why: a page that sends no versions (built before CR-882) is of another version too.
-/** @purity pure */
-function isSameVersion(state: RelayState, presented: PresentedKey): boolean {
-  return presented.agentApiVersionUtc === AGENT_API_VERSION && presented.schemaVersionUtc === schemaVersionUtcOf(state.options)
-}
-
-/** @purity pure */
-function sameKey(expected: string, presented: string | null): boolean {
-  if (presented === null) return false
-  const want = Buffer.from(expected, 'utf8')
-  const got = Buffer.from(presented, 'utf8')
-  return want.length === got.length && timingSafeEqual(want, got)
-}
-
 // Spec: AG-12
 /** @purity non-pure */
 function presentKey(state: RelayState, link: WebSocketLink, text: string): void {
   const presented = presentedKeyOf(text)
-  if (!sameKey(state.key, presented?.key ?? null) || presented === null) {
+  const versions = { agentApiVersionUtc: AGENT_API_VERSION, schemaVersionUtc: schemaVersionUtcOf(state.options) }
+  const admission = pageAdmissionOf(state.key, presented, versions)
+  if (admission === 'wrongKey' || presented === null) {
     logAt(state, 'warn', 'refused a page link without the right key')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
-  } else if (!isSameVersion(state, presented)) {
+  } else if (admission === 'otherVersion') {
     // Why: the versions may be logged; the key never is (design-mcp-relay.md 4).
     logAt(state, 'warn', `refused a page of another version (agentApiVersionUtc ${String(presented.agentApiVersionUtc)}, ` +
-      `schemaVersionUtc ${String(presented.schemaVersionUtc)}; the relay holds ${AGENT_API_VERSION}, ${String(schemaVersionUtcOf(state.options))})`)
+      `schemaVersionUtc ${String(presented.schemaVersionUtc)}; the relay holds ${AGENT_API_VERSION}, ${String(versions.schemaVersionUtc)})`)
     closeWebSocket(link, CLOSE_REFUSED_FOR_VERSION)
   } else if (state.page !== null) {
     logAt(state, 'warn', 'refused a second page; the first one stays connected')
@@ -509,18 +462,12 @@ function dropPage(state: RelayState, link: WebSocketLink): void {
   logAt(state, 'info', 'the page disconnected')
 }
 
-// Spec: AG-12
-/** @purity pure */
-function isTakenOrigin(state: RelayState, origin: string | undefined): boolean {
-  return origin === state.origin || origin === PUBLIC_PAGE_ORIGIN || origin === FILE_PAGE_ORIGIN
-}
-
 /** @purity pure */
 function upgradeRefusalOf(state: RelayState, request: IncomingMessage): number | null {
   const { headers } = request
   const status = httpStatusOf(state, request)
   if (status !== HTTP_OK) return status
-  if (!isTakenOrigin(state, headers.origin)) return HTTP_FORBIDDEN
+  if (!isTakenOrigin(state.origin, headers.origin)) return HTTP_FORBIDDEN
   const upgradesToWebSocket = headers.upgrade?.toLowerCase() === 'websocket'
   const versionMatches = headers['sec-websocket-version'] === WEBSOCKET_VERSION
   if (!upgradesToWebSocket || !versionMatches || headers['sec-websocket-key'] === undefined) {

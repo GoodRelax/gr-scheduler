@@ -274,29 +274,49 @@ export function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands:
 
 type RelayLoopMembers = Pick<FrameLoop, 'holdRelayLink' | 'sendRelayLinkEvent' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog'>
 
-// Spec: AG-14, RS-99
-// Why: the address lives in the relay link alone; neither the browser nor the document keeps it (AG-14 (3)).
+// Spec: AG-14, RS-99, RS-100
+// Why: the address lives in the relay link and here alone; neither the browser nor the document keeps it (AG-14 (3)).
 /** @purity non-pure */
 export function relayConnectionOf(
-  parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask'>,
+  parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask' | 'readSession'>,
   slot: ReturnType<typeof relayLinkSlotOf>,
-): { readonly checkRelayAddress: () => void; readonly loopMembers: RelayLoopMembers } {
+): { readonly checkRelayAddress: () => void; readonly readHeldAddress: () => string; readonly loopMembers: RelayLoopMembers } {
   let aim: ((text: string) => boolean) | null = null
+  let held = ''
+  /** @purity non-pure */
+  const raise = (): void => {
+    parts.sendToSession({ type: 'relayConnectionAsked' }, null)
+    parts.ask()
+  }
   /** @purity non-pure */
   const checkRelayAddress = (): void => {
-    const isAimed = aim?.(parts.screen?.readPastedRelayAddress?.() ?? '') ?? false
+    const pasted = parts.screen?.readPastedRelayAddress?.() ?? ''
+    const isAimed = aim?.(pasted) ?? false
+    if (isAimed) held = pasted
     parts.sendToSession({ type: isAimed ? 'relayAddressMatched' : 'relayAddressMismatched' }, null)
     parts.ask()
   }
   const loopMembers: RelayLoopMembers = {
     holdRelayLink: slot.hold,
-    sendRelayLinkEvent: (event) => parts.sendToSession(event, null),
+    /** @purity non-pure */
+    sendRelayLinkEvent: (event) => {
+      const isDialogTryFailing = isDialogTryFailingOn(parts.readSession(), event)
+      parts.sendToSession(event, null)
+      if (isDialogTryFailing) raise()
+    },
     watchPastedRelayAddress: (next) => void (aim = next),
     /** @purity non-pure */
     raiseRelayConnectionDialog: () => {
-      parts.sendToSession({ type: 'relayConnectionAsked' }, null)
-      parts.ask()
+      held = ''
+      raise()
     },
   }
-  return { checkRelayAddress, loopMembers }
+  return { checkRelayAddress, readHeldAddress: () => held, loopMembers }
+}
+
+// Why: the cell of opening x relayLinkClosed that tells RS-100 keeps the Agent API on; the dialog then opens again (AG-14 (5)).
+/** @purity pure */
+function isDialogTryFailingOn(session: ReturnType<FrameLoopParts['readSession']>, event: RelayLinkEvent): boolean {
+  const link = session.agentApi.currentAgentApiRelayLinkState
+  return link.kind === 'opening' && link.isAimedByDialog && event.type === 'relayLinkClosed' && !event.isRefusedForVersion
 }

@@ -11485,39 +11485,12 @@
       "FR-065",
       "S-99b"
      ]
-    },
-    {
-     "source": "enabled",
-     "target": "disabled",
-     "trigger": "relayLinkClosed",
-     "guard": [
-      {
-       "name": "isTryAimedByDialog"
-      },
-      {
-       "name": "isRefusedForVersion",
-       "not": true
-      }
-     ],
-     "effect": "storeAgentApiEnabling",
-     "xEvidence": [
-      "AG-14",
-      "RS-100"
-     ],
-     "xNote": {
-      "ja": "窓で渡したアドレスへの初めの試みが開く前に閉じた: `Agent API` を無効に戻し、記憶にも無効を書く（CR-882）"
-     }
     }
    ],
    "unhandled": [
     {
      "source": "enabled",
      "trigger": "rememberedEnablingLoaded",
-     "handling": "ignore"
-    },
-    {
-     "source": "disabled",
-     "trigger": "relayLinkClosed",
      "handling": "ignore"
     }
    ]
@@ -11655,7 +11628,7 @@
       "RS-100"
      ],
      "xNote": {
-      "ja": "窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる。`agentApiEnablingStateMachine` は同じ出来事で無効に戻る（CR-882）"
+      "ja": "窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる。`Agent API` は有効のまま。シェルは貼った文字を持ったまま `screen/relayConnectionAsked` を送り、窓を開き直す（CR-882、BGQA49）"
      }
     },
     {

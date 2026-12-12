@@ -313,12 +313,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
       to: 'enabled',
       guard: [{ name: 'isRememberedEnabled' }],
     })
-    expect(Object.keys(MACHINE.transitions['relayLinkClosed'] ?? {})).toEqual(['enabled'])
-    expect(MACHINE.transitions['relayLinkClosed']?.['enabled']).toMatchObject({
-      to: 'disabled',
-      guard: [{ name: 'isTryAimedByDialog' }, { name: 'isRefusedForVersion', not: true }],
-      effect: 'storeAgentApiEnabling',
-    })
+    expect(MACHINE.transitions['relayLinkClosed']).toBeUndefined()
   })
 
   it('the relay link cells are exactly those of T-296', () => {
@@ -553,26 +548,13 @@ describe('SS-5: this region\'s events never change another region', () => {
 })
 
 describe('T-296: the two machines of agentApi are orthogonal -- one machine\'s events leave the other at the same reference', () => {
-  // Why: the one cell T-296 shares: enabled x relayLinkClosed [isTryAimedByDialog & not isRefusedForVersion] disables (AG-14 (5)).
-  const isDialogTryFailing = (state: string, label: string): boolean => state === 'opening(dialog)' && label !== 'relayLinkClosed(version)' && label.startsWith('relayLinkClosed')
-  it.each(MACHINE.states.flatMap((s) => RELAY_EVENTS.map(([label, event]) => [`${s.key} x ${label}`, s.key, label, event] as const)))(
+  it.each(MACHINE.states.flatMap((s) => RELAY_EVENTS.map(([label, event]) => [`${s.key} x ${label}`, s.key, event] as const)))(
     'enabling %s: the relay link events leave the enabling as it is',
-    (_, kind, label, event) => {
-      for (const [state, value] of RELAY_STATES) {
-        if (kind === 'enabled' && isDialogTryFailing(state, label)) continue
+    (_, kind, event) => {
+      for (const [, value] of RELAY_STATES) {
         const session = withRelay(value, withEnabling(kind))
         expect(enablingOf(step(session, event).state)).toBe(enablingOf(session))
       }
-    },
-  )
-
-  it.each([['relayLinkClosed(false)', closed(false)], ['relayLinkClosed(true)', closed(true)]] as const)(
-    'enabling enabled x %s on opening(dialog): the Agent API goes back to disabled and stores it, after RS-100',
-    (_, event) => {
-      const result = step(withRelay(OPENING_BY_DIALOG, withEnabling('enabled')), event)
-      expect(enablingOf(result.state)).toEqual({ kind: 'disabled' })
-      expect(relayOf(result.state)).toEqual({ kind: 'unlinked' })
-      expect(effectTypes(result)).toEqual(['raiseNotice', 'storeAgentApiEnabling'])
     },
   )
 

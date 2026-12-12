@@ -418,6 +418,8 @@ export interface RelayConnectionModal extends OpenSurface {
   readonly surface: 'GRS Relay Connection Dialog'
   readonly addressLabel: string
   readonly addressHint: string
+  // Why: the text the last try pasted, so Connect can be pressed again after RS-100 (AG-14 (5)); empty otherwise.
+  readonly address: string
   readonly answers: readonly ConfirmationAnswer[]
 }
 
@@ -524,9 +526,10 @@ function relayConnectionWord(part: string, language: DisplayLanguage): string {
 // Spec: AG-14, U-69
 // Why: the title, the field's name, the hint and both buttons are the relayConnectionDialog words; no T-109 row (AG-14 (2)).
 /** @purity pure */
-function relayConnectionDialogOf(commands: readonly CommandItem[], language: DisplayLanguage): OpenModal {
+function relayConnectionDialogOf(commands: readonly CommandItem[], language: DisplayLanguage, address: string): OpenModal {
   return {
     surface: RELAY_CONNECTION_DIALOG,
+    address,
     heading: relayConnectionWord('title', language),
     commands,
     addressLabel: relayConnectionWord('addressLabel', language),
@@ -590,7 +593,7 @@ export function openModalFromSession(
   if (surface === EXPORT_CHOOSER) return exportChooserOf(settings, heading, commands, language)
 
   if (surface === OPEN_CHOOSER) return openChooserOf(session, heading, commands, language)
-  if (surface === RELAY_CONNECTION_DIALOG) return relayConnectionDialogOf(commands, language)
+  if (surface === RELAY_CONNECTION_DIALOG) return relayConnectionDialogOf(commands, language, readings.relayAddressHeld ?? '')
 
   if (surface === WATERMARK_UNLOCK) {
     return {

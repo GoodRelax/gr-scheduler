@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  RELAY_LINK_OPEN_ASKED,
+  RELAY_LINK_OPEN_ASKED_BY_DIALOG,
   answerRelayConnection,
   relayConnectionOf,
   relayLinkSlotOf,
@@ -64,9 +66,9 @@ describe('answerRelayConnection', () => {
 // Spec: AG-14, RS-99
 describe('relayConnectionOf', () => {
   /** @purity non-pure */
-  const connectionOver = (pasted: string) => {
-    const hands = handsOver(DIALOG_OPEN)
-    const parts = { screen: { readPastedRelayAddress: () => pasted }, sendToSession: hands.sendToSession, ask: hands.ask }
+  const connectionOver = (pasted: string, session: ScreenSession = DIALOG_OPEN) => {
+    const hands = handsOver(session)
+    const parts = { screen: { readPastedRelayAddress: () => pasted }, sendToSession: hands.sendToSession, ask: hands.ask, readSession: hands.readSession }
     return { hands, connection: relayConnectionOf(parts as never, relayLinkSlotOf()) }
   }
 
@@ -84,6 +86,29 @@ describe('relayConnectionOf', () => {
     connection.checkRelayAddress()
     expect(seen).toEqual(['pasted'])
     expect(hands.sent).toEqual([{ type: 'relayAddressMatched' }])
+    expect(connection.readHeldAddress()).toBe('pasted')
+    connection.loopMembers.raiseRelayConnectionDialog()
+    expect(connection.readHeldAddress()).toBe('')
+  })
+
+  it('a dialog try that closes before it opens raises the dialog again, keeping the pasted text (RS-100)', () => {
+    const opening = advanceScreenSession(emptyScreenSession, RELAY_LINK_OPEN_ASKED_BY_DIALOG as SessionEvent).state
+    const { hands, connection } = connectionOver('pasted', opening)
+    connection.loopMembers.watchPastedRelayAddress(() => true)
+    connection.checkRelayAddress()
+    connection.loopMembers.sendRelayLinkEvent({ type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false })
+    expect(hands.sent.at(-1)).toEqual({ type: 'relayConnectionAsked' })
+    expect(connection.readHeldAddress()).toBe('pasted')
+  })
+
+  it.each([
+    ['a close for another version', true, true],
+    ['a try with the key of the URL', false, false],
+  ] as const)('%s does not raise the dialog again', (_, isByDialog, isRefusedForVersion) => {
+    const opening = advanceScreenSession(emptyScreenSession, (isByDialog ? RELAY_LINK_OPEN_ASKED_BY_DIALOG : RELAY_LINK_OPEN_ASKED) as SessionEvent).state
+    const { hands, connection } = connectionOver('', opening)
+    connection.loopMembers.sendRelayLinkEvent({ type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion })
+    expect(hands.sent.map((one) => one.type)).toEqual(['relayLinkClosed'])
   })
 
   it('raiseRelayConnectionDialog sends relayConnectionAsked and asks for a frame', () => {

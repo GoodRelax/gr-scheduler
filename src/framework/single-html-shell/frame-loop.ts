@@ -388,6 +388,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly documentFileFlow: DocumentFileFlow
   readonly owedJump: ReturnType<typeof owedJumpHolder>
   readonly underPointer: UnderPointerHold
+  readonly readRelayAddressHeld: () => string
   readonly parentTasks: ReturnType<typeof parentTaskHoldOf>
   readonly grabCarry: ReturnType<typeof taskGroupGrabCarryOf>
   bandCeilingFor: ReturnType<typeof taskGroupBandCeilingCacheOf>['bandCeilingFor']
@@ -637,7 +638,7 @@ export function frameLoop(
     parentTasks, grabCarry, bandCeilingFor, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: shownTooltipAndNotices.isTooltipStanding,
     readShownNotices: shownTooltipAndNotices.notices,
-    emptyDocument, pageReload, tickEntryRepeat, heldViewPlace,
+    emptyDocument, pageReload, tickEntryRepeat, heldViewPlace, readRelayAddressHeld: () => relayConnection.readHeldAddress(),
     frameValues, watermark, shownTooltipAndNotices, owedOnNextFrame, tellNewCapStop, followPanelFace, drawnPictureAt, zoomEntranceEndsAt,
     beneathPicture, showBeneathAndMarqueeOverlay, readPointerRestedMs, readHintTargetDwellMs, followTimedNotices,
     documentHolder: holder,
@@ -692,8 +693,8 @@ export function frameLoop(
   // Spec: IMPS-1069
   /** @purity non-pure */
   function storeAgentApiEnabling(): void {
-    // Trap: only a press or a failed dialog try reaches here, and both move the root (T-296, AG-14 (5)); telling
-    // an unmoved value would make the installer overwrite a reference already handed out.
+    // Trap: only a press reaches here, and a press always moves the root (T-296); telling an unmoved
+    // value would make the installer overwrite a reference already handed out.
     const isEnabled = isAgentApiEnabledIn(session)
     writeBrowserStored('S-99b', String(isEnabled), () => raiseNotice(BROWSER_STORAGE_REFUSED_REASON, null))
     agentApiEnablingWatch?.(isEnabled, true)

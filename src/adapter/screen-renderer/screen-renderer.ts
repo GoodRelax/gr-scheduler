@@ -737,6 +737,7 @@ export interface ScreenViewReadings {
   readonly jumpRipple?: JumpRipple | undefined
   readonly fileSavedByteLength: number | null
   readonly isAgentApiEnabled: boolean
+  readonly relayAddressHeld?: string
   readonly pointer: { readonly x: number; readonly y: number } | null
   readonly pointerRestedMs: number
   readonly hintTargetDwellMs: number

@@ -215,7 +215,7 @@ function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClos
   }
   switch (link.kind) {
     case 'opening':
-      return AGENT_API_VALUES_GUARDS.isTryAimedByDialog(values) ? dialogTryFailedStep(values) : relayLinkStep(values, UNLINKED, NO_EFFECTS)
+      return relayLinkStep(values, UNLINKED, AGENT_API_VALUES_GUARDS.isTryAimedByDialog(values) ? [RELAY_NOT_REACHED] : NO_EFFECTS)
     case 'linked':
       return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_LOST]) : freshRetryStep(values)
     case 'retrying':
@@ -226,14 +226,6 @@ function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClos
     case 'waitingToRetry':
       return unchanged(values)
   }
-}
-
-// Why: left enabled, a press of IC-20 would only disable, so the person would press twice to paste again (AG-14 (5)).
-/** @purity pure */
-function dialogTryFailedStep(values: AgentApiValues): AgentApiStep {
-  if (values.currentAgentApiEnablingState.kind !== 'enabled') return relayLinkStep(values, UNLINKED, [RELAY_NOT_REACHED])
-  const disabled = { ...values, currentAgentApiEnablingState: AGENT_API_VALUES_INITIAL_AXES.currentAgentApiEnablingState }
-  return relayLinkStep(disabled, UNLINKED, [RELAY_NOT_REACHED, { type: 'storeAgentApiEnabling' }])
 }
 
 /** @purity pure */

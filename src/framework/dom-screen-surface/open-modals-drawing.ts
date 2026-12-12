@@ -8,6 +8,7 @@ import {
   windowBoxOf,
   windowNormalBoxOf,
   type CommandItem,
+  type ConfirmationAnswer,
   type HelpModal,
   type OpenModal,
   type ScreenPart,
@@ -560,10 +561,7 @@ function watermarkUnlockElements(
   answerEntry.setAttribute('aria-label', modal.question)
   answerEntry.setAttribute(WATERMARK_UNLOCK_ENTRY_ATTRIBUTE, 'true')
 
-  const answers = made(host, 'div', STYLE.confirmationAnswers)
-  for (const answer of modal.answers) {
-    answers.append(confirmationAnswerElement(host, answer))
-  }
+  const answers = confirmationAnswersElement(host, modal.answers)
   return { elements: [question, answerEntry, answers], watermarkUnlockEntry: answerEntry }
 }
 
@@ -584,15 +582,20 @@ function relayConnectionElements(
   addressEntry.setAttribute('spellcheck', 'false')
   addressEntry.setAttribute('autocomplete', 'off')
   addressEntry.setAttribute(RELAY_ADDRESS_ENTRY_ATTRIBUTE, 'true')
+  addressEntry.value = modal.address
 
   const hint = made(host, 'div', '')
   hint.textContent = modal.addressHint
 
-  const answers = made(host, 'div', STYLE.confirmationAnswers)
-  for (const answer of modal.answers) {
-    answers.append(confirmationAnswerElement(host, answer))
-  }
+  const answers = confirmationAnswersElement(host, modal.answers)
   return { elements: [label, addressEntry, hint, answers], relayAddressEntry: addressEntry }
+}
+
+/** @purity non-pure */
+function confirmationAnswersElement(host: Document, answers: readonly ConfirmationAnswer[]): HTMLElement {
+  const row = made(host, 'div', STYLE.confirmationAnswers)
+  for (const answer of answers) row.append(confirmationAnswerElement(host, answer))
+  return row
 }
 
 /** @purity pure */

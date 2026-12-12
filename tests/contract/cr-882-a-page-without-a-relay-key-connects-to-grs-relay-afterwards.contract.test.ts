@@ -203,12 +203,12 @@ const ENABLED_VALUES: AgentApiValues = stepAgentApiValues(emptyAgentApiValues, {
 
 // Spec: AG-14, AG-12, RS-100, QN-18, T-296
 describe('AG-14 (5) / AG-12 (2): agentApiRelayLinkStateMachine tells RS-100 and asks QN-18 without a second try', () => {
-  it('the first try to a pasted address that closes before it opens tells RS-100, disables the Agent API and stores it', () => {
+  it('the first try to a pasted address that closes before it opens tells RS-100 and leaves the Agent API enabled', () => {
     const opening = stepAgentApiValues(ENABLED_VALUES, RELAY_LINK_OPEN_ASKED_BY_DIALOG as AgentApiValuesEvent).state
     const closed = stepAgentApiValues(opening, CLOSED_BEFORE_OPEN)
     expect(closed.state.currentAgentApiRelayLinkState.kind).toBe('unlinked')
-    expect(closed.state.currentAgentApiEnablingState.kind).toBe('disabled')
-    expect(closed.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-100' }, { type: 'storeAgentApiEnabling' }])
+    expect(closed.state.currentAgentApiEnablingState.kind).toBe('enabled')
+    expect(closed.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-100' }])
   })
 
   it('the first try with the key of the URL still tells nothing and leaves the Agent API enabled (AG-12 (2), CR-796)', () => {
@@ -380,6 +380,28 @@ describe('AG-14 (1) (3) (4): the frame loop raises U-69 on a press of IC-20 and 
     await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'proceed' })
     expect(aimed).toEqual(['readPageUrl', `http://127.0.0.1:52011/#${KEY}`])
     expect(built.last().openModal).toBeNull()
+  })
+
+  it('RS-100: a dialog try that closes before it opens opens the dialog again with the pasted address, and the Agent API stays on', async () => {
+    const pasted = `http://127.0.0.1:52011/#${KEY}`
+    const built = await shellStage({ readPastedRelayAddress: () => pasted })
+    const told: boolean[] = []
+    built.loop.watchAgentApiEnabling((isEnabled) => void told.push(isEnabled))
+    await built.press(surfaceOfEntrance('IC-20'), 'IC-20')
+    built.loop.watchPastedRelayAddress(() => true)
+    built.loop.raiseRelayConnectionDialog()
+    await built.repaint()
+    expect(built.last().openModal?.surface).toBe(RELAY_CONNECTION_DIALOG)
+    await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'proceed' })
+    expect(built.last().openModal).toBeNull()
+    built.loop.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED_BY_DIALOG as never)
+    built.loop.sendRelayLinkEvent(CLOSED_BEFORE_OPEN as never)
+    await built.repaint()
+    const modal = built.last().openModal
+    expect(modal?.surface).toBe(RELAY_CONNECTION_DIALOG)
+    expect(modal !== null && 'address' in modal ? modal.address : null).toBe(pasted)
+    expect(built.last().notices.map((one) => one.text)).toContain(reasonWords('RS-100').text.ja)
+    expect(told).toEqual([true])
   })
 })
 

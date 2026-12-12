@@ -123,6 +123,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     frameValues,
     owedOnNextFrame,
     shownTooltipAndNotices,
+    readRelayAddressHeld: () => '',
     pointerPress: { previewDocument: () => null, heldPropertyPanelWidth: () => null, pressed: () => null },
     underPointer: {
       hintHolder: () => null, grab: () => null, pointerAt: () => null, iconUnderPointer: () => null, part: () => null, iconRow: () => null,
