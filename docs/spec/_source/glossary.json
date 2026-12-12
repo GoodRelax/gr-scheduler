@@ -3000,21 +3000,54 @@
    ]
   },
   {
-   "key": "below",
+   "key": "descendant",
    "label": {
-    "en": "Below",
+    "en": "Descendants",
     "ja": "配下"
    },
    "definition": {
-    "en": "Below (descendants): everything under a task group in the task group tree. The task group itself is not included. (JDG-3660)",
-    "ja": "配下: その帯より下のすべて。帯自身は含まない。（JDG-3660）"
+    "en": "Descendants: everything under a task group in the task group tree, or everything under a task in the WBS. The starting task group or task is not included. The specification and the screen both write 配下 in Japanese; the code writes descendant. (JDG-3660, JDG-4558)",
+    "ja": "配下: タスクグループの木で、あるタスクグループより下のすべて。または WBS で、あるタスクより下のすべて。起点のタスクグループとタスクは含まない。仕様書と画面は「配下」と書き、コードは descendant と書く。（JDG-3660、JDG-4558）"
+   },
+   "avoid": {
+    "ja": [
+     "子孫"
+    ]
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
-    "JDG-3660"
+    "JDG-3660",
+    "JDG-4558"
    ],
    "xUses": [
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "below",
+     "version": "CR-881",
+     "reason": {
+      "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+     },
+     "basis": [
+      "JDG-4557",
+      "JDG-4558"
+     ]
+    },
+    {
+     "from": "Below",
+     "version": "CR-881",
+     "reason": {
+      "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+     },
+     "basis": [
+      "JDG-4557",
+      "JDG-4558"
+     ],
+     "xLanguage": "en"
+    }
    ],
    "xTags": [
     "child"

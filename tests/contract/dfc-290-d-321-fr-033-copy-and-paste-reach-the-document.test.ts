@@ -355,7 +355,7 @@ describe('FR-033 -- the manuscript this file is driven by', () => {
   })
 
   it('表 T-223 still copies no WBS descendant that was not chosen, and cascades a task group to the task groups below it', () => {
-    expect(rowOf(T_223, 'DU-1').cells.join(' ')).toContain('`GRS` は、選ばれていない子孫タスクを複製しないこと。')
+    expect(rowOf(T_223, 'DU-1').cells.join(' ')).toContain('`GRS` は、選ばれていない配下のタスクを複製しないこと。')
     expect(rowOf(T_223, 'DU-2').cells.join(' ')).toContain('配下のタスクグループ')
   })
 
