@@ -878,7 +878,7 @@
 | `fileFlow/openChoiceAnswered` | 入力（`U-56` の 3 つの入口）: `IC-71` ・ `IC-72` ・ `IC-73` ・ `OP-3` | `openChoice`（`OP-3`。置き換え ／ 合流 ／ 重ね） ／ `question`（`QN-5`。置き換えを選んだときに立てる問い。挙げる名前は操作を始めた時点の文書（`CS-4`）。呼び手が詰める） | `fileOperationStateMachine` ・ `confirmationStateMachine` |
 | `fileFlow/mergeMappingAnswered` | 入力（`U-61` の 3 つの入口。壊れた所の問い（`FR-382`）では `IC-97` だけが出る）: `IC-95` ・ `IC-96` ・ `IC-97` ・ `FR-022` ・ `FR-382` | `mergeMapping`（`MM-1` ・ `MM-2` ・ `MM-4`） | `fileOperationStateMachine` |
 | `fileFlow/confirmationAnswered` | 入力（`Yes` / `No`、`y` / `n`、`Esc`）: `NT-7` ・ `IN-4` | `isProceeding`（`NT-7`。`Esc`（`IN-4` の段 `confirmation`）は偽。段は呼び手が決める） | `fileOperationStateMachine` ・ `confirmationStateMachine` |
-| `fileFlow/changeQuestionRaised` | 入力（確認を要る書き込みの束（タスクグループの削除・子孫タスクを持つ `Task` の削除・すべてのタスクグループの削除）、担当の削除、掴んで運んだタスクグループの移動と深すぎる配下の引き上げ（表 T-051 の `HF-15`）、AI がファイルを開くよう求めた（`AM-29`、`QN-17`））: `FR-032` ・ `FR-099` ・ `QN-1` ・ `QN-2` ・ `QN-3` ・ `QN-10` ・ `IC-66` ・ `IC-106` ・ `HF-20` ・ `HF-15` ・ `QN-16` ・ `AM-29` ・ `QN-17` | `question`（`QN-1` ・ `QN-2` ・ `QN-3` ・ `QN-10` ・ `QN-16` ・ `QN-17`） ／ `owedAction`（「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶダイアログを開くこと） | `confirmationStateMachine` |
+| `fileFlow/changeQuestionRaised` | 入力（確認を要る書き込みの束（タスクグループの削除・子孫タスクを持つ `Task` の削除・すべてのタスクグループの削除）、担当の削除、掴んで運んだタスクグループの移動と深すぎる配下の引き上げ（表 T-051 の `HF-15`）、AI がファイルを開くよう求めた（`AM-29`、`QN-17`）、取次が版の違いで断った（`AG-12` の ②、`QN-18`。`agentApi` の副作用 `raiseRelayVersionQuestion` の後にシェルが送る））: `FR-032` ・ `FR-099` ・ `QN-1` ・ `QN-2` ・ `QN-3` ・ `QN-10` ・ `IC-66` ・ `IC-106` ・ `HF-20` ・ `HF-15` ・ `QN-16` ・ `AM-29` ・ `QN-17` ・ `AG-12` ・ `QN-18` | `question`（`QN-1` ・ `QN-2` ・ `QN-3` ・ `QN-10` ・ `QN-16` ・ `QN-17` ・ `QN-18`） ／ `owedAction`（「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶダイアログを開くこと —— `QN-18` では、ダウンロードページ（`S-350`）を新しいタブで開くこと） | `confirmationStateMachine` |
 | `fileFlow/newDocumentEntryPressed` | 入力（新しく始める入口・`N`）: `IC-98` ・ `SK-25` ・ `FR-095` | `question`（`QN-5`。いまの文書を捨てる問い。呼び手が詰める） | `confirmationStateMachine` |
 | `fileFlow/grsResetEntryPressed` | 入力（GRS リセットの入口）: `IC-139` ・ `FR-153` | `question`（`QN-11`。GRS をリセットする問い。挙げる名前は、未保存の編集があるときだけ、いまの文書。呼び手が詰める） | `confirmationStateMachine` |
 | `fileFlow/flowSurfaceClosed` | ほかの領域の結果（画面の値の副作用 `tellFlowSurfaceClosed`。人が `×` か `Esc` で面を閉じた）: `IC-52` ・ `IN-4` | `surfaceName`（`U-56` ・ `U-61` ・ `U-62`） | 根 ・ `fileOperationStateMachine` |
@@ -1253,7 +1253,7 @@
 | `agentApi/relayLinkOpenAsked` | 副作用の結果（`storeAgentApiEnabling` の後か起動のとき、`Agent API` が有効で、ページの URL が取次の口と鍵（断片）を持つ。シェルが送る）: `AG-12` ・ `FR-065` | `isAimedByDialog`（`AG-14`。窓（`U-69`）で渡したアドレスへ繋ぐか。URL の断片の鍵へ繋ぐときは偽） | `agentApiRelayLinkStateMachine` |
 | `agentApi/relayLinkCloseAsked` | 副作用の結果（`Agent API` の有効・無効が変わった。シェルが、`relayLinkOpenAsked` の前にも必ず送る）: `AG-12` ・ `FR-065` | — | `agentApiRelayLinkStateMachine` |
 | `agentApi/relayLinkOpened` | 副作用の結果（`openRelaySocket` が作った WebSocket が開いた。鍵を差し出すのはシェルである）: `AG-12` | — | `agentApiRelayLinkStateMachine` |
-| `agentApi/relayLinkClosed` | 副作用の結果（いまの WebSocket の最初の close。WebSocket を作れなかった（例外）ときも送る）: `AG-12` ・ `RS-90` | `isRefusedByRelay`（`AG-12`。閉じる符号が 1008（取次が断った）か） ／ `isRefusedForVersion`（`AG-12`。閉じる符号が 4000（取次が版の違いで断った）か） | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayLinkClosed` | 副作用の結果（いまの WebSocket の最初の close。WebSocket を作れなかった（例外）ときも送る）: `AG-12` ・ `RS-90` | `isRefusedByRelay`（`AG-12`。閉じる符号が 1008（取次が断った）か） ／ `isRefusedForVersion`（`AG-12`。閉じる符号が 4000（取次が版の違いで断った）か） | `agentApiEnablingStateMachine` ・ `agentApiRelayLinkStateMachine` |
 | `agentApi/relayRetryDelayPassed` | 時間（`startRelayRetryTimer` が始めた待ち（`relayRetryDelayAfter`）が明けた）: `AG-12` | — | `agentApiRelayLinkStateMachine` |
 
 ### `Agent API` のガード
@@ -1266,7 +1266,7 @@
 | `isRefusedByRelay` | `event.isRefusedByRelay` | `AG-12` |
 | `hasRetryLeft` | `relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null` | `AG-12` ・ `RS-90` |
 | `isTryAimedByDialog` | `agentApiRelayLinkStateMachine.isAimedByDialog == true` | `AG-14` |
-| `isRefusedForVersion` | `event.isRefusedForVersion` | `AG-12` ・ `RS-101` |
+| `isRefusedForVersion` | `event.isRefusedForVersion` | `AG-12` ・ `QN-18` |
 
 ### 根 `agentApi` の値
 
@@ -1292,13 +1292,14 @@
 | --- | --- | --- |
 | `agentApi/agentApiEntryPressed` | → `enabled` | → `disabled` / `raiseNotice`（`RS-20`） |
 | `agentApi/rememberedEnablingLoaded` | → `enabled` [`isRememberedEnabled`（`event.isRememberedEnabled`）]<br>それ以外 → — | — |
+| `agentApi/relayLinkClosed` | — | → `disabled` [`isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`） & not `isRefusedForVersion`（`event.isRefusedForVersion`）] / `storeAgentApiEnabling`（窓で渡したアドレスへの初めの試みが開く前に閉じた: `Agent API` を無効に戻し、記憶にも無効を書く（CR-882））<br>それ以外 → — |
 
 - `agentApiEnablingStateMachine.disabled` —— 初期。根拠 `FR-065` ・ `CP-17`
 - `agentApiEnablingStateMachine.enabled` —— 根拠 `FR-065` ・ `S-99b`
 
 表に無い出来事は `agentApiEnablingStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
+試験の数の見積もり: 交点 6（葉の状態 2 × 出来事 3）、ガードの枝ごとに数えて 8。
 
 ### ステートマシン `agentApiRelayLinkStateMachine`
 
@@ -1309,7 +1310,7 @@
 | entry | — | / `openRelaySocket` | — | / `startRelayRetryTimer` | / `openRelaySocket` | — |
 | `agentApi/relayLinkOpenAsked` | → `opening` | — | — | — | — | — |
 | `agentApi/relayLinkOpened` | — | → `linked` | — | — | → `relinked`（`triesMade` を運ぶ） | — |
-| `agentApi/relayLinkClosed` | — | → `unlinked` [`isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`）] / `raiseNotice`（`RS-100`）（窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる（CR-882））<br>→ `unlinked` [not `isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`）]（一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796）） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotice`（`RS-101`）（取次が版の違いで断った: 繋ぎ直さずに告げる（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedByRelay`（`event.isRefusedByRelay`）]（`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`）] / `raiseNotice`（`RS-90`）（最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）） | — | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotice`（`RS-101`）（取次が版の違いで断った: 繋ぎ直さずに告げる（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（`triesMade` を運ぶ）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotice`（`RS-101`）（取次が版の違いで断った: 繋ぎ直さずに告げる（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedByRelay`（`event.isRefusedByRelay`）]（繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする）<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） |
+| `agentApi/relayLinkClosed` | — | → `unlinked` [`isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`） & not `isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotice`（`RS-100`）（窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる。`agentApiEnablingStateMachine` は同じ出来事で無効に戻る（CR-882））<br>→ `unlinked` [not `isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`） & not `isRefusedForVersion`（`event.isRefusedForVersion`）]（一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseRelayVersionQuestion`（取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseRelayVersionQuestion`（取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedByRelay`（`event.isRefusedByRelay`）]（`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`）] / `raiseNotice`（`RS-90`）（最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）） | — | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseRelayVersionQuestion`（取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（`triesMade` を運ぶ）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseRelayVersionQuestion`（取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedByRelay`（`event.isRefusedByRelay`）]（繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする）<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） |
 | `agentApi/relayRetryDelayPassed` | — | — | — | → `retrying`（`triesMade` に 1 を足す） | — | — |
 | `agentApi/relayLinkCloseAsked` | — | → `unlinked` / `closeRelayLink`（待ちを止め、いまの WebSocket を閉じる。その close は切れたことに数えない） | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` |
 
@@ -1322,7 +1323,7 @@
 
 表に無い出来事は `agentApiRelayLinkStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 30（葉の状態 6 × 出来事 5）、ガードの枝ごとに数えて 38。
+試験の数の見積もり: 交点 30（葉の状態 6 × 出来事 5）、ガードの枝ごとに数えて 39。
 
 ## タスクグループの木（`taskGroupTree`）
 

@@ -1801,7 +1801,7 @@ for (const entry of GENERATED['dropCue'] ?? []) {
 // Spec: AG-14, U-69
 // Why: the title is the heading, the field's name and the hint stand by the field, and Connect and
 // Cancel are the two answers, proceed then cancel (AG-14 (2)).
-const RELAY_CONNECTION_READ: Readonly<Record<string, (modal: Extract<OpenModal, { readonly surface: 'Relay Connection Dialog' }>) => string | undefined>> = {
+const RELAY_CONNECTION_READ: Readonly<Record<string, (modal: Extract<OpenModal, { readonly surface: 'GRS Relay Connection Dialog' }>) => string | undefined>> = {
   title: (modal) => modal.heading,
   addressLabel: (modal) => modal.addressLabel,
   addressHint: (modal) => modal.addressHint,
@@ -1812,7 +1812,7 @@ for (const entry of GENERATED['relayConnectionDialog'] ?? []) {
   const part = keyOf('relayConnectionDialog', entry)
   const read = RELAY_CONNECTION_READ[part]
   if (read === undefined) {
-    drop('relayConnectionDialog', part, 'AG-14 (2) names no place of the Relay Connection Dialog for this part')
+    drop('relayConnectionDialog', part, 'AG-14 (2) names no place of the GRS Relay Connection Dialog for this part')
     continue
   }
   place({
@@ -1820,8 +1820,8 @@ for (const entry of GENERATED['relayConnectionDialog'] ?? []) {
     key: part,
     field: 'text',
     unit: 'UF-66',
-    what: `the Relay Connection Dialog's ${part} word`,
-    frame: surfaceOpen('Relay Connection Dialog'),
+    what: `the GRS Relay Connection Dialog's ${part} word`,
+    frame: surfaceOpen('GRS Relay Connection Dialog'),
     read: (view) => {
       const modal = view.openModal
       return modal !== null && 'addressHint' in modal ? read(modal) : undefined

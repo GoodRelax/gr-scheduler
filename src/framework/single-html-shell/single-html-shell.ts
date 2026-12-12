@@ -103,7 +103,15 @@ function windowReadersOf(read: () => WindowReaders | null) {
     noteTextEntryFocus: (): boolean => read()?.noteTextEntryFocus() === true,
     /** @purity non-pure */
     takeBackTextEntry: (): boolean => read()?.takeBackTextEntry() === true,
+    /** @purity semi-pure-mutable */
+    readPastedRelayAddress: (): string => read()?.readPastedRelayAddress() ?? '',
   }
+}
+
+// Spec: AG-12, QN-18
+/** @purity non-pure */
+function openInNewTab(address: string): void {
+  window.open(address, '_blank', 'noopener,noreferrer')
 }
 
 /** @purity semi-pure-mutable */
@@ -613,7 +621,6 @@ function boot(): void {
   let focusPropertyFieldHeld: ((row: string) => boolean) | null = null
 
   let readWatermarkUnlockAnswerHeld: (() => string) | null = null
-  let readPastedRelayAddressHeld: (() => string) | null = null
   let windowReadersHeld: WindowReaders | null = null
 
   const screenSurface = domScreenSurface({
@@ -627,10 +634,6 @@ function boot(): void {
     /** @purity non-pure */
     holdReadWatermarkUnlockAnswer: (read) => {
       readWatermarkUnlockAnswerHeld = read
-    },
-    /** @purity non-pure */
-    holdReadPastedRelayAddress: (read) => {
-      readPastedRelayAddressHeld = read
     },
     /** @purity non-pure */
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
@@ -695,8 +698,7 @@ function boot(): void {
       focusPropertyField: (row) => focusPropertyFieldHeld?.(row),
       /** @purity semi-pure-mutable */
       readWatermarkUnlockAnswer: () => readWatermarkUnlockAnswerHeld?.() ?? '',
-      /** @purity semi-pure-mutable */
-      readPastedRelayAddress: () => readPastedRelayAddressHeld?.() ?? '',
+      openInNewTab,
       /** @purity semi-pure-mutable */
       readFocusPosition: focusPositionOfPage,
       ...windowReadersOf(() => windowReadersHeld),

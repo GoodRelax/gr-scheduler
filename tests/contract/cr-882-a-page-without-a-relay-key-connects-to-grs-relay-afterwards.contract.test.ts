@@ -28,17 +28,23 @@ import {
   type AgentApiValuesEvent,
 } from '../../src/use-case/advance-screen-session/agent-api-values'
 import { openModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
+import { downloadPageAddress } from '../../src/adapter/screen-renderer/notices'
 import type { OpenModal } from '../../src/adapter/screen-renderer/screen-renderer'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import { readRepoFile } from '../spec-files'
 import { reasonWords, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { AGENT_API_VERSION_UTC, relayPageVersionsOf } from './relay-page-versions'
 
-const RELAY_CONNECTION_DIALOG = 'Relay Connection Dialog'
+const RELAY_CONNECTION_DIALOG = 'GRS Relay Connection Dialog'
+const CONFIRMATION_SURFACE = 'Confirmation'
+const questionWords = (row: string): string =>
+  (displayWords as unknown as { questions: readonly { specTableRowId: string; text: { ja: string } }[] }).questions.find((one) => one.specTableRowId === row)?.text.ja ?? row
 const DOCUMENT_SCHEMA = JSON.stringify({ title: 'test schema', 'x-grsChanges': [{ version: '2026-12-01T00:00:00Z' }] })
 const CLOSE_REFUSED_BY_RELAY = 1008
 const CLOSE_REFUSED_FOR_VERSION = 4000
 const WAIT_MS = 3000
+// Why: the key shape of CR-882 section 6.3: 43 base64url characters, as the relay writes 32 bytes.
+const KEY = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE'
 
 
 const AG_14_DIALOG = '`Agent API` が無効の間に人が `IC-20` を押したとき、`GRS` は、`Agent API` を有効にし（`FR-065`）、取次のアドレスを受ける窓'
@@ -56,23 +62,26 @@ describe('CR-882 -- the manuscript these cases are driven by', () => {
 
 // Spec: AG-14
 describe('AG-14 (3): the pasted text is checked against the relay address shape', () => {
-  it('" http://127.0.0.1:52011/#abc " aims ws://127.0.0.1:52011/ with the key "abc" (spaces around are dropped)', () => {
-    expect(pastedRelayAddressOf(' http://127.0.0.1:52011/#abc ')).toEqual({ address: 'ws://127.0.0.1:52011/', key: 'abc' })
+  it('" http://127.0.0.1:52011/#<key> " aims ws://127.0.0.1:52011/ with that key (spaces around are dropped)', () => {
+    expect(pastedRelayAddressOf(` http://127.0.0.1:52011/#${KEY} `)).toEqual({ address: 'ws://127.0.0.1:52011/', key: KEY })
   })
 
   it('the slash after the port may be left out; ports 1 and 65535 are taken', () => {
-    expect(pastedRelayAddressOf('http://127.0.0.1:52011#k')).toEqual({ address: 'ws://127.0.0.1:52011/', key: 'k' })
-    expect(pastedRelayAddressOf('http://127.0.0.1:1/#k')?.address).toBe('ws://127.0.0.1:1/')
-    expect(pastedRelayAddressOf('http://127.0.0.1:65535/#k')?.address).toBe('ws://127.0.0.1:65535/')
+    expect(pastedRelayAddressOf(`http://127.0.0.1:52011#${KEY}`)).toEqual({ address: 'ws://127.0.0.1:52011/', key: KEY })
+    expect(pastedRelayAddressOf(`http://127.0.0.1:1/#${KEY}`)?.address).toBe('ws://127.0.0.1:1/')
+    expect(pastedRelayAddressOf(`http://127.0.0.1:65535/#${KEY}`)?.address).toBe('ws://127.0.0.1:65535/')
   })
 
   it.each([
-    'http://localhost:52011/#abc',
+    `http://localhost:52011/#${KEY}`,
     'http://127.0.0.1:52011/',
     'http://127.0.0.1:52011/#',
-    'https://127.0.0.1:52011/#abc',
-    'http://127.0.0.1:0/#abc',
-    'http://127.0.0.1:65536/#abc',
+    'http://127.0.0.1:52011/#abc',
+    `http://127.0.0.1:52011/#${KEY}A`,
+    `http://127.0.0.1:52011/#${KEY.slice(1)}+`,
+    `https://127.0.0.1:52011/#${KEY}`,
+    `http://127.0.0.1:0/#${KEY}`,
+    `http://127.0.0.1:65536/#${KEY}`,
     'readPageUrl',
     '',
   ])('"%s" is not a relay address', (text) => {
@@ -97,7 +106,7 @@ const openSurfaceOf = (session: ScreenSession): string | null =>
   session.screen.currentOpenSurfaceState.kind === 'open' ? session.screen.currentOpenSurfaceState.surfaceName : null
 
 // Spec: AG-14, U-69, S-99g
-describe('AG-14 (1)-(4) / T-280: openSurfaceStateMachine raises and closes the Relay Connection Dialog (U-69)', () => {
+describe('AG-14 (1)-(4) / T-280: openSurfaceStateMachine raises and closes the GRS Relay Connection Dialog (U-69)', () => {
   it('relayConnectionAsked raises U-69 on a closed surface', () => {
     expect(openSurfaceOf(stepped(emptyScreenSession, { type: 'relayConnectionAsked' }).session)).toBe('U-69')
   })
@@ -160,7 +169,7 @@ describe('AG-14 (2): the dialog carries the words of relayConnectionDialog and n
       ...stepped(emptyScreenSession, { type: 'relayConnectionAsked' }).session,
     }
     const languaged = { ...session, screen: { ...session.screen, screenLanguage: language } }
-    const modal = openModalFromSession(languaged, {} as never, {} as never) as Extract<OpenModal, { readonly surface: 'Relay Connection Dialog' }>
+    const modal = openModalFromSession(languaged, {} as never, {} as never) as Extract<OpenModal, { readonly surface: 'GRS Relay Connection Dialog' }>
     expect(modal.surface).toBe(RELAY_CONNECTION_DIALOG)
     expect(modal.heading).toBe(DIALOG_WORDS.get('title')?.[language])
     expect(modal.addressLabel).toBe(DIALOG_WORDS.get('addressLabel')?.[language])
@@ -189,37 +198,50 @@ function agentSteps(...events: readonly AgentApiValuesEvent[]): { values: AgentA
 const CLOSED_BEFORE_OPEN: AgentApiValuesEvent = { type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false }
 const CLOSED_FOR_VERSION: AgentApiValuesEvent = { type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: true }
 
-// Spec: AG-14, AG-12, RS-100, RS-101, T-296
-describe('AG-14 (5) / AG-12 (2): agentApiRelayLinkStateMachine tells RS-100 and RS-101 without a second try', () => {
-  it('the first try to a pasted address that closes before it opens tells RS-100 and makes no second try', () => {
-    const { values, effects } = agentSteps(RELAY_LINK_OPEN_ASKED_BY_DIALOG as AgentApiValuesEvent, CLOSED_BEFORE_OPEN)
-    expect(values.currentAgentApiRelayLinkState.kind).toBe('unlinked')
-    expect(effects).toEqual([{ type: 'openRelaySocket' }, { type: 'raiseNotice', reason: 'RS-100' }])
+const ASK_QN18 = { type: 'raiseRelayVersionQuestion' }
+const ENABLED_VALUES: AgentApiValues = stepAgentApiValues(emptyAgentApiValues, { type: 'agentApiEntryPressed' }).state
+
+// Spec: AG-14, AG-12, RS-100, QN-18, T-296
+describe('AG-14 (5) / AG-12 (2): agentApiRelayLinkStateMachine tells RS-100 and asks QN-18 without a second try', () => {
+  it('the first try to a pasted address that closes before it opens tells RS-100, disables the Agent API and stores it', () => {
+    const opening = stepAgentApiValues(ENABLED_VALUES, RELAY_LINK_OPEN_ASKED_BY_DIALOG as AgentApiValuesEvent).state
+    const closed = stepAgentApiValues(opening, CLOSED_BEFORE_OPEN)
+    expect(closed.state.currentAgentApiRelayLinkState.kind).toBe('unlinked')
+    expect(closed.state.currentAgentApiEnablingState.kind).toBe('disabled')
+    expect(closed.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-100' }, { type: 'storeAgentApiEnabling' }])
   })
 
-  it('the first try with the key of the URL still tells nothing (AG-12 (2), CR-796)', () => {
-    const { values, effects } = agentSteps(RELAY_LINK_OPEN_ASKED as AgentApiValuesEvent, CLOSED_BEFORE_OPEN)
-    expect(values.currentAgentApiRelayLinkState.kind).toBe('unlinked')
-    expect(effects).toEqual([{ type: 'openRelaySocket' }])
+  it('the first try with the key of the URL still tells nothing and leaves the Agent API enabled (AG-12 (2), CR-796)', () => {
+    const opening = stepAgentApiValues(ENABLED_VALUES, RELAY_LINK_OPEN_ASKED as AgentApiValuesEvent).state
+    const closed = stepAgentApiValues(opening, CLOSED_BEFORE_OPEN)
+    expect(closed.state.currentAgentApiRelayLinkState.kind).toBe('unlinked')
+    expect(closed.state.currentAgentApiEnablingState.kind).toBe('enabled')
+    expect(closed.effects).toEqual([])
   })
 
-  it('a close with code 4000 on a linked page tells RS-101 and makes no second try', () => {
+  it('a close with code 4000 on the first try asks QN-18, keeps the Agent API enabled and makes no second try', () => {
+    const { values, effects } = agentSteps(RELAY_LINK_OPEN_ASKED_BY_DIALOG as AgentApiValuesEvent, CLOSED_FOR_VERSION)
+    expect(values.currentAgentApiRelayLinkState.kind).toBe('unlinked')
+    expect(effects).toEqual([{ type: 'openRelaySocket' }, ASK_QN18])
+  })
+
+  it('a close with code 4000 on a linked page asks QN-18 and makes no second try', () => {
     const { values, effects } = agentSteps(RELAY_LINK_OPEN_ASKED_BY_DIALOG as AgentApiValuesEvent, { type: 'relayLinkOpened' }, CLOSED_FOR_VERSION)
     expect(values.currentAgentApiRelayLinkState.kind).toBe('unlinked')
-    expect(effects).toEqual([{ type: 'openRelaySocket' }, { type: 'raiseNotice', reason: 'RS-101' }])
+    expect(effects).toEqual([{ type: 'openRelaySocket' }, ASK_QN18])
   })
 
-  it('a close with code 4000 while retrying or after a relink also tells RS-101 at once', () => {
+  it('a close with code 4000 while retrying or after a relink also asks QN-18 at once', () => {
     const lost = { type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false } as const
     const retrying = agentSteps(RELAY_LINK_OPEN_ASKED as AgentApiValuesEvent, { type: 'relayLinkOpened' }, lost, { type: 'relayRetryDelayPassed' })
     expect(retrying.values.currentAgentApiRelayLinkState.kind).toBe('retrying')
     const fromRetrying = stepAgentApiValues(retrying.values, CLOSED_FOR_VERSION)
     expect(fromRetrying.state.currentAgentApiRelayLinkState.kind).toBe('unlinked')
-    expect(fromRetrying.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-101' }])
+    expect(fromRetrying.effects).toEqual([ASK_QN18])
     const relinked = stepAgentApiValues(retrying.values, { type: 'relayLinkOpened' }).state
     const fromRelinked = stepAgentApiValues(relinked, CLOSED_FOR_VERSION)
     expect(fromRelinked.state.currentAgentApiRelayLinkState.kind).toBe('unlinked')
-    expect(fromRelinked.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-101' }])
+    expect(fromRelinked.effects).toEqual([ASK_QN18])
   })
 })
 
@@ -274,25 +296,25 @@ describe('AG-14 (3) (6) / AG-12 (7): the relay link aims at the pasted address a
   it('the pasted address opens ws://127.0.0.1:<port>/ and the first message holds the key, agentApiVersionUtc and schemaVersionUtc', () => {
     const { link, sockets } = publicPageLink()
     link.aimAt(pageApiOf)
-    expect(link.aimAtPasted(' http://127.0.0.1:52011/#abc ')).toBe(true)
+    expect(link.aimAtPasted(` http://127.0.0.1:52011/#${KEY} `)).toBe(true)
     link.hands.openRelaySocket()
     expect(sockets.map((one) => one.address)).toEqual(['ws://127.0.0.1:52011/'])
     sockets[0]?.emit('open')
-    expect(sockets[0]?.sent[0]).toEqual({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'abc', ...PAGE_VERSIONS } })
+    expect(sockets[0]?.sent[0]).toEqual({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: KEY, ...PAGE_VERSIONS } })
   })
 
   it('a text that is not a relay address aims at nothing', () => {
     const { link } = publicPageLink()
     link.aimAt(pageApiOf)
-    expect(link.aimAtPasted('http://localhost:52011/#abc')).toBe(false)
+    expect(link.aimAtPasted(`http://localhost:52011/#${KEY}`)).toBe(false)
   })
 
   it('disabling the Agent API forgets the pasted address (AG-14 (6))', () => {
     const { link, sockets, told } = publicPageLink()
     link.aimAt(pageApiOf)
-    link.aimAtPasted('http://127.0.0.1:52011/#abc')
+    link.aimAtPasted(`http://127.0.0.1:52011/#${KEY}`)
     link.aimAt(null)
-    expect(link.aimAtPasted('http://127.0.0.1:52011/#abc')).toBe(false)
+    expect(link.aimAtPasted(`http://127.0.0.1:52011/#${KEY}`)).toBe(false)
     link.hands.openRelaySocket()
     expect(sockets).toEqual([])
     expect(told).toEqual([{ type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false }])
@@ -305,7 +327,7 @@ describe('AG-14 (3) (6) / AG-12 (7): the relay link aims at the pasted address a
     ] as const) {
       const { link, sockets, told } = publicPageLink()
       link.aimAt(pageApiOf)
-      link.aimAtPasted('http://127.0.0.1:52011/#abc')
+      link.aimAtPasted(`http://127.0.0.1:52011/#${KEY}`)
       link.hands.openRelaySocket()
       sockets[0]?.emit('open')
       sockets[0]?.emit('close', { code })
@@ -354,13 +376,29 @@ describe('AG-14 (1) (3) (4): the frame loop raises U-69 on a press of IC-20 and 
     expect(built.last().openModal?.surface).toBe(RELAY_CONNECTION_DIALOG)
     expect(built.last().notices.map((one) => one.text)).toContain(reasonWords('RS-99').text.ja)
 
-    pasted = 'http://127.0.0.1:52011/#abc'
+    pasted = `http://127.0.0.1:52011/#${KEY}`
     await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'proceed' })
-    expect(aimed).toEqual(['readPageUrl', 'http://127.0.0.1:52011/#abc'])
+    expect(aimed).toEqual(['readPageUrl', `http://127.0.0.1:52011/#${KEY}`])
     expect(built.last().openModal).toBeNull()
   })
 })
 
+
+// Spec: AG-12, QN-18, S-350
+describe('AG-12 (2) / QN-18: a close for another version asks to open the download page', () => {
+  it.each([['proceed', [downloadPageAddress()]], ['cancel', []]] as const)('answering %s opens %j in a new tab', async (answer, opened) => {
+    const tabs: string[] = []
+    const built = await shellStage({ openInNewTab: (address) => void tabs.push(address) })
+    built.loop.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED_BY_DIALOG as never)
+    built.loop.sendRelayLinkEvent({ type: 'relayLinkOpened' } as never)
+    built.loop.sendRelayLinkEvent(CLOSED_FOR_VERSION as never)
+    await built.repaint()
+    expect(built.last().confirmation?.question).toBe('QN-18')
+    expect(built.last().confirmation?.text).toBe(questionWords('QN-18'))
+    await built.press(CONFIRMATION_SURFACE, null, { confirmationAnswer: answer })
+    expect(tabs).toEqual(opened)
+  })
+})
 
 const relays: McpRelay[] = []
 const sockets: Socket[] = []
@@ -371,8 +409,9 @@ afterEach(async () => {
 })
 
 /** @purity non-pure */
-async function startRelay(): Promise<McpRelay> {
+async function startRelay(firstMessageDeadlineMs?: number): Promise<McpRelay> {
   const relay = await startMcpRelay({
+    ...(firstMessageDeadlineMs === undefined ? {} : { firstMessageDeadlineMs }),
     input: new PassThrough(),
     output: new PassThrough(),
     log: () => undefined,
@@ -447,7 +486,7 @@ function upgrade(port: number, origin: string): Promise<Upgraded> {
 const keyOf = (pageUrl: string): string => pageUrl.slice(pageUrl.indexOf('#') + 1)
 
 // Spec: EP-25, FR-080
-describe('EP-25: the exported picture does not draw the Relay Connection Dialog (U-69)', () => {
+describe('EP-25: the exported picture does not draw the GRS Relay Connection Dialog (U-69)', () => {
   it('with U-69 open, the export scene holds none of its words', async () => {
     const built = await shellStage()
     built.loop.raiseRelayConnectionDialog()
@@ -483,6 +522,19 @@ describe('AG-12 (7) / design 5: the key first, then the two versions', () => {
     const relay = await startRelay()
     const page = await upgrade(relay.port, 'null')
     page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...relayPageVersionsOf(DOCUMENT_SCHEMA) } })
+    expect(await page.closeCode()).toBe(CLOSE_REFUSED_BY_RELAY)
+  })
+
+  it('a wrong key with another agentApiVersionUtc is closed with 1008: the key is checked first', async () => {
+    const relay = await startRelay()
+    const page = await upgrade(relay.port, 'https://goodrelax.github.io')
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...relayPageVersionsOf(DOCUMENT_SCHEMA), agentApiVersionUtc: '2000-01-01T00:00:00Z' } })
+    expect(await page.closeCode()).toBe(CLOSE_REFUSED_BY_RELAY)
+  })
+
+  it('a connection that sends no first message before the deadline is closed with 1008', async () => {
+    const relay = await startRelay(200)
+    const page = await upgrade(relay.port, 'null')
     expect(await page.closeCode()).toBe(CLOSE_REFUSED_BY_RELAY)
   })
 

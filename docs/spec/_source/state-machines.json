@@ -2877,10 +2877,12 @@
        "HF-15",
        "QN-16",
        "AM-29",
-       "QN-17"
+       "QN-17",
+       "AG-12",
+       "QN-18"
       ],
       "note": {
-       "ja": "確認を要る書き込みの束（タスクグループの削除・子孫タスクを持つ `Task` の削除・すべてのタスクグループの削除）、担当の削除、掴んで運んだタスクグループの移動と深すぎる配下の引き上げ（表 T-051 の `HF-15`）、AI がファイルを開くよう求めた（`AM-29`、`QN-17`）"
+       "ja": "確認を要る書き込みの束（タスクグループの削除・子孫タスクを持つ `Task` の削除・すべてのタスクグループの削除）、担当の削除、掴んで運んだタスクグループの移動と深すぎる配下の引き上げ（表 T-051 の `HF-15`）、AI がファイルを開くよう求めた（`AM-29`、`QN-17`）、取次が版の違いで断った（`AG-12` の ②、`QN-18`。`agentApi` の副作用 `raiseRelayVersionQuestion` の後にシェルが送る）"
       }
      },
      "carries": [
@@ -2892,13 +2894,14 @@
         "QN-3",
         "QN-10",
         "QN-16",
-        "QN-17"
+        "QN-17",
+        "QN-18"
        ]
       },
       {
        "name": "owedAction",
        "note": {
-        "ja": "「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶダイアログを開くこと"
+        "ja": "「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶダイアログを開くこと —— `QN-18` では、ダウンロードページ（`S-350`）を新しいタブで開くこと"
        }
       }
      ]
@@ -4274,7 +4277,7 @@
      "condition": "event.isRefusedForVersion",
      "evidence": [
       "AG-12",
-      "RS-101"
+      "QN-18"
      ]
     }
    ]
@@ -11482,12 +11485,39 @@
       "FR-065",
       "S-99b"
      ]
+    },
+    {
+     "source": "enabled",
+     "target": "disabled",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isTryAimedByDialog"
+      },
+      {
+       "name": "isRefusedForVersion",
+       "not": true
+      }
+     ],
+     "effect": "storeAgentApiEnabling",
+     "xEvidence": [
+      "AG-14",
+      "RS-100"
+     ],
+     "xNote": {
+      "ja": "窓で渡したアドレスへの初めの試みが開く前に閉じた: `Agent API` を無効に戻し、記憶にも無効を書く（CR-882）"
+     }
     }
    ],
    "unhandled": [
     {
      "source": "enabled",
      "trigger": "rememberedEnablingLoaded",
+     "handling": "ignore"
+    },
+    {
+     "source": "disabled",
+     "trigger": "relayLinkClosed",
      "handling": "ignore"
     }
    ]
@@ -11612,6 +11642,10 @@
      "guard": [
       {
        "name": "isTryAimedByDialog"
+      },
+      {
+       "name": "isRefusedForVersion",
+       "not": true
       }
      ],
      "effect": "raiseNotice",
@@ -11621,7 +11655,7 @@
       "RS-100"
      ],
      "xNote": {
-      "ja": "窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる（CR-882）"
+      "ja": "窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる。`agentApiEnablingStateMachine` は同じ出来事で無効に戻る（CR-882）"
      }
     },
     {
@@ -11638,8 +11672,30 @@
       {
        "name": "isTryAimedByDialog",
        "not": true
+      },
+      {
+       "name": "isRefusedForVersion",
+       "not": true
       }
      ]
+    },
+    {
+     "source": "opening",
+     "target": "unlinked",
+     "trigger": "relayLinkClosed",
+     "guard": [
+      {
+       "name": "isRefusedForVersion"
+      }
+     ],
+     "effect": "raiseRelayVersionQuestion",
+     "xEvidence": [
+      "AG-12",
+      "QN-18"
+     ],
+     "xNote": {
+      "ja": "取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）"
+     }
     },
     {
      "source": "linked",
@@ -11650,14 +11706,13 @@
        "name": "isRefusedForVersion"
       }
      ],
-     "effect": "raiseNotice",
-     "xEffectArgument": "RS-101",
+     "effect": "raiseRelayVersionQuestion",
      "xEvidence": [
       "AG-12",
-      "RS-101"
+      "QN-18"
      ],
      "xNote": {
-      "ja": "取次が版の違いで断った: 繋ぎ直さずに告げる（CR-882）"
+      "ja": "取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）"
      }
     },
     {
@@ -11735,14 +11790,13 @@
        "name": "isRefusedForVersion"
       }
      ],
-     "effect": "raiseNotice",
-     "xEffectArgument": "RS-101",
+     "effect": "raiseRelayVersionQuestion",
      "xEvidence": [
       "AG-12",
-      "RS-101"
+      "QN-18"
      ],
      "xNote": {
-      "ja": "取次が版の違いで断った: 繋ぎ直さずに告げる（CR-882）"
+      "ja": "取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）"
      }
     },
     {
@@ -11795,14 +11849,13 @@
        "name": "isRefusedForVersion"
       }
      ],
-     "effect": "raiseNotice",
-     "xEffectArgument": "RS-101",
+     "effect": "raiseRelayVersionQuestion",
      "xEvidence": [
       "AG-12",
-      "RS-101"
+      "QN-18"
      ],
      "xNote": {
-      "ja": "取次が版の違いで断った: 繋ぎ直さずに告げる（CR-882）"
+      "ja": "取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）"
      }
     },
     {

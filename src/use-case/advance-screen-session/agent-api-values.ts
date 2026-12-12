@@ -20,7 +20,7 @@ export interface AgentApiValuesEventCarried {
 
 export type AgentApiValuesEffect =
   | { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice' | 'startRelayRetryTimer'> }
-  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' | 'RS-100' | 'RS-101' }
+  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' | 'RS-100' }
   | { readonly type: 'startRelayRetryTimer'; readonly delayMs: number }
 
 // <generated -- do not edit by hand>
@@ -70,6 +70,7 @@ export type AgentApiValuesEffectName =
   | 'storeAgentApiEnabling'
   | 'raiseNotice'
   | 'openRelaySocket'
+  | 'raiseRelayVersionQuestion'
   | 'startRelayRetryTimer'
   | 'closeRelayLink'
 
@@ -159,7 +160,7 @@ const UNLINKED: AgentApiRelayLinkState = AGENT_API_VALUES_INITIAL_AXES.currentAg
 const LINKED: AgentApiRelayLinkState = { kind: 'linked' }
 const RELAY_LOST: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-90' }
 const RELAY_NOT_REACHED: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-100' }
-const RELAY_OF_ANOTHER_VERSION: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-101' }
+const RELAY_OF_ANOTHER_VERSION: AgentApiValuesEffect = { type: 'raiseRelayVersionQuestion' }
 
 /** @purity pure */
 function relayLinkStep(values: AgentApiValues, next: AgentApiRelayLinkState, effects: readonly AgentApiValuesEffect[]): AgentApiStep {
@@ -204,18 +205,17 @@ function onRelayLinkOpened(values: AgentApiValues): AgentApiStep {
 }
 
 // Spec: AG-12, AG-14
-// Why: waking from modern standby drops the link while the relay runs on (CR-808), so it is tried again before RS-90;
-// a relay of another version refuses every try alike, so that close is told at once (RS-101).
+// Why: a standby wake drops the link while the relay runs (CR-808); another version refuses every try alike (QN-18).
 /** @purity pure */
 function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClosed'>): AgentApiStep {
   const link = values.currentAgentApiRelayLinkState
   const isRefused = AGENT_API_VALUES_GUARDS.isRefusedByRelay(event)
-  if (link.kind !== 'opening' && link.kind !== 'unlinked' && link.kind !== 'waitingToRetry' && AGENT_API_VALUES_GUARDS.isRefusedForVersion(event)) {
+  if (link.kind !== 'unlinked' && link.kind !== 'waitingToRetry' && AGENT_API_VALUES_GUARDS.isRefusedForVersion(event)) {
     return relayLinkStep(values, UNLINKED, [RELAY_OF_ANOTHER_VERSION])
   }
   switch (link.kind) {
     case 'opening':
-      return relayLinkStep(values, UNLINKED, AGENT_API_VALUES_GUARDS.isTryAimedByDialog(values) ? [RELAY_NOT_REACHED] : NO_EFFECTS)
+      return AGENT_API_VALUES_GUARDS.isTryAimedByDialog(values) ? dialogTryFailedStep(values) : relayLinkStep(values, UNLINKED, NO_EFFECTS)
     case 'linked':
       return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_LOST]) : freshRetryStep(values)
     case 'retrying':
@@ -226,6 +226,14 @@ function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClos
     case 'waitingToRetry':
       return unchanged(values)
   }
+}
+
+// Why: left enabled, a press of IC-20 would only disable, so the person would press twice to paste again (AG-14 (5)).
+/** @purity pure */
+function dialogTryFailedStep(values: AgentApiValues): AgentApiStep {
+  if (values.currentAgentApiEnablingState.kind !== 'enabled') return relayLinkStep(values, UNLINKED, [RELAY_NOT_REACHED])
+  const disabled = { ...values, currentAgentApiEnablingState: AGENT_API_VALUES_INITIAL_AXES.currentAgentApiEnablingState }
+  return relayLinkStep(disabled, UNLINKED, [RELAY_NOT_REACHED, { type: 'storeAgentApiEnabling' }])
 }
 
 /** @purity pure */

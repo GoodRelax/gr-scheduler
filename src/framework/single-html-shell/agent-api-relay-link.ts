@@ -5,7 +5,7 @@
 
 import { answerRelayedCall } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import type { SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { FrameLoopHands } from './frame-loop'
+import type { FrameLoop, FrameLoopHands, FrameLoopParts } from './frame-loop'
 import { openSurfaceNameIn } from './screen-session-queries'
 
 // Why: read off answerRelayedCall, the name table T-064 PI-17 lists; importing the
@@ -50,8 +50,8 @@ const CLOSE_REFUSED_FOR_VERSION = 4000
 const LOOPBACK = '127.0.0.1'
 const LOWEST_PORT = 1
 const HIGHEST_PORT = 65535
-// Why: no localhost: PO-7 allows only 127.0.0.1, and readPageUrl writes 127.0.0.1.
-const RELAY_ADDRESS = /^http:\/\/127\.0\.0\.1:([0-9]{1,5})\/?#(.+)$/
+// Why: no localhost: PO-7 allows only 127.0.0.1, and readPageUrl writes 127.0.0.1; the key is 32 bytes in base64url.
+const RELAY_ADDRESS = /^http:\/\/127\.0\.0\.1:([0-9]{1,5})\/?#([A-Za-z0-9_-]{43})$/
 
 interface RelayRequest {
   readonly id: number | string
@@ -270,4 +270,33 @@ export function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands:
       held = hands
     },
   }
+}
+
+type RelayLoopMembers = Pick<FrameLoop, 'holdRelayLink' | 'sendRelayLinkEvent' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog'>
+
+// Spec: AG-14, RS-99
+// Why: the address lives in the relay link alone; neither the browser nor the document keeps it (AG-14 (3)).
+/** @purity non-pure */
+export function relayConnectionOf(
+  parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask'>,
+  slot: ReturnType<typeof relayLinkSlotOf>,
+): { readonly checkRelayAddress: () => void; readonly loopMembers: RelayLoopMembers } {
+  let aim: ((text: string) => boolean) | null = null
+  /** @purity non-pure */
+  const checkRelayAddress = (): void => {
+    const isAimed = aim?.(parts.screen?.readPastedRelayAddress?.() ?? '') ?? false
+    parts.sendToSession({ type: isAimed ? 'relayAddressMatched' : 'relayAddressMismatched' }, null)
+    parts.ask()
+  }
+  const loopMembers: RelayLoopMembers = {
+    holdRelayLink: slot.hold,
+    sendRelayLinkEvent: (event) => parts.sendToSession(event, null),
+    watchPastedRelayAddress: (next) => void (aim = next),
+    /** @purity non-pure */
+    raiseRelayConnectionDialog: () => {
+      parts.sendToSession({ type: 'relayConnectionAsked' }, null)
+      parts.ask()
+    },
+  }
+  return { checkRelayAddress, loopMembers }
 }

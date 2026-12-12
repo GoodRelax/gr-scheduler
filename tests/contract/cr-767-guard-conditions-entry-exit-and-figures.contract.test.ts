@@ -334,7 +334,7 @@ const RELAY_OPENED = { type: 'relayLinkOpened' }
 const RELAY_DELAY_PASSED = { type: 'relayRetryDelayPassed' }
 const relayClosed = (isRefusedByRelay: boolean, isRefusedForVersion = false): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion })
 // Spec: AG-14
-// Why: the first try to an address pasted in the Relay Connection Dialog (CR-882).
+// Why: the first try to an address pasted in the GRS Relay Connection Dialog (CR-882).
 const openingByDialog = (): ScreenSession => {
   const base = emptyScreenSession as unknown as Loose
   const state = { kind: 'opening', isAimedByDialog: true }
@@ -347,6 +347,7 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
     'relayLinkOpened @ opening #0': relaySample('opening', null, RELAY_OPENED, 'linked'),
     'relayLinkClosed @ opening #0': { ...relaySample('opening', null, relayClosed(false), 'unlinked'), session: openingByDialog() },
     'relayLinkClosed @ opening #1': relaySample('opening', null, relayClosed(false), 'unlinked'),
+    'relayLinkClosed @ opening #2': relaySample('opening', null, relayClosed(false, true), 'unlinked'),
     'relayLinkCloseAsked @ opening #0': relaySample('opening', null, RELAY_CLOSE_ASKED, 'unlinked'),
   },
   'agentApiRelayLinkStateMachine.waitingToRetry': {

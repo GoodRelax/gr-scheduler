@@ -457,13 +457,9 @@ export function modalElement(
   }
 
   if ('formats' in modal) body.push(...exportChooserBodyElements(host, modal))
-
   if ('candidates' in modal) body.push(...mergeCandidateElements(host, modal))
-
   if ('unreadColumns' in modal) body.push(...unreadColumnElements(host, modal))
-
   if ('droppedTaskNames' in modal) body.push(...importReportElements(host, modal))
-
   if ('choices' in modal) body.push(...openChooserRows(host, modal, anchors))
 
   if ('question' in modal) {
@@ -575,7 +571,7 @@ function watermarkUnlockElements(
 /** @purity non-pure */
 function relayConnectionElements(
   host: Document,
-  modal: Extract<OpenModal, { readonly surface: 'Relay Connection Dialog' }>,
+  modal: Extract<OpenModal, { readonly surface: 'GRS Relay Connection Dialog' }>,
 ): { readonly elements: readonly HTMLElement[]; readonly relayAddressEntry: TextEntryControl } {
   const label = made(host, 'div', '')
   label.textContent = modal.addressLabel

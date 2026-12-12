@@ -69,6 +69,7 @@ import {
   selectedObjectsIn,
 } from './screen-session-queries'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
+import { downloadPageAddress } from '../../adapter/screen-renderer/screen-renderer'
 import { EDITED_BY_SCREEN, undoneStepCount } from './document-write-gate'
 
 const TIME_SHIFT_LANDED: SessionEvent = { type: 'timeShiftLanded' }
@@ -206,6 +207,7 @@ export function carryOutOwedAction(parts: FrameLoopParts, owedAction: FileFlowOw
     if (parts.files !== undefined) parts.sendToSession({ type: 'documentOpenAsked', openRoute: OPEN_ROUTE_FROM_CHOOSER }, frame)
     return
   }
+  if (owedAction.kind === 'openDownloadPage') return parts.screen?.openInNewTab?.(downloadPageAddress())
   if (frame === null) return
   const before = parts.readHeld().document
   for (const bundle of owedAction.writes) parts.writeDocument(bundle, frame)

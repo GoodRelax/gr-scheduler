@@ -24,7 +24,7 @@ import { writeBrowserStored } from './browser-stored-values'
 import type { CarriedFixBundle } from './document-file-flow'
 import { askTimeShift, askWholeScheduleShift, baseChangeCommandsOf, issueCalendarCommand, noteChoiceMoved } from './field-entry'
 import { matchWatermarkUnlock } from './watermark-unlock'
-import { BROWSER_STORAGE_REFUSED_REASON } from './outcome-notices-and-questions'
+import { BROWSER_STORAGE_REFUSED_REASON, RELAY_VERSION_QUESTION_ASKED } from './outcome-notices-and-questions'
 import { NO_OBJECTS_SELECTED, isFlowSurface, selectedObjectsIn } from './screen-session-queries'
 import { SELECTION_CLEARED, carryOutAction, carryOutOwedAction, repeatHeldEntry } from './action-carry-out'
 import { writeDocument } from './document-write-gate'
@@ -47,6 +47,7 @@ const TURN_TAKING_EFFECTS: ReadonlySet<SessionEffect['type']> = new Set<SessionE
   'handInteractionRecordToClipboard',
   'storeAgentApiEnabling',
   'checkRelayAddress',
+  'raiseRelayVersionQuestion',
   'repeatHeldEntry',
   'writeProgressStep',
   'carryOutOwedAction',
@@ -166,6 +167,7 @@ export interface ScreenEffectHands {
   readonly openRelaySocket: () => void
   readonly startRelayRetryTimer: (delayMs: number) => void
   readonly closeRelayLink: () => void
+  readonly raiseRelayVersionQuestion: (frame: FrameValues | null) => void
   readonly focusSearchWord: () => void
   readonly raiseSearchPanel: () => void
   readonly issueBaseChangeCommand: (effect: Extract<SessionEffect, { readonly type: 'issueBaseChangeCommand' }>, frame: FrameValues | null) => void
@@ -205,7 +207,6 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
     clearSelection: () => hands.clearSelection(),
     startScaleMessageTimer: () => hands.startScaleMessageTimer(),
     restartScaleMessageTimer: () => hands.startScaleMessageTimer(),
-
     startEntryRepeat: () => hands.startEntryRepeat(),
     restorePaletteCorner: () => hands.restorePaletteCorner(),
     repeatHeldEntry: () => hands.repeatHeldEntry(),
@@ -230,7 +231,7 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
   }
 }
 
-type RelayLinkEffectName = 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRelayLink'
+type RelayLinkEffectName = 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRelayLink' | 'raiseRelayVersionQuestion'
 
 // Spec: AG-12, T-296
 /** @purity pure */
@@ -239,6 +240,7 @@ function relayLinkRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<Sessio
     openRelaySocket: () => hands.openRelaySocket(),
     startRelayRetryTimer: (effect) => hands.startRelayRetryTimer(effect.delayMs),
     closeRelayLink: () => hands.closeRelayLink(),
+    raiseRelayVersionQuestion: (_effect, frame) => hands.raiseRelayVersionQuestion(frame),
   }
 }
 
@@ -263,6 +265,14 @@ function screenDraftRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<Sess
     raiseWholeScheduleShiftQuestion: (effect, frame) => hands.raiseWholeScheduleShiftQuestion(effect.newStartDate, frame),
     issueCalendarCommand: (effect, frame) => hands.issueCalendarCommand(effect, frame),
   }
+}
+
+// Spec: AG-12, QN-18
+// Why: a socket's close, not a press, sends this, so nothing else asks for the frame that shows QN-18.
+/** @purity non-pure */
+function raiseRelayVersionQuestion(parts: FrameLoopParts, frame: FrameValues | null): void {
+  parts.sendToSession(RELAY_VERSION_QUESTION_ASKED, frame)
+  parts.ask()
 }
 
 // Spec: UF-123, SF-6, SF-7
@@ -301,6 +311,7 @@ export function screenEffectHandsOf(
     discardIncomingDocument: () => parts.documentFileFlow.settleIncomingDocument(null),
     answerOverwriteQuestion: parts.documentFileFlow.answerOverwriteQuestion,
     carryOutOwedAction: (owedAction, frame) => carryOutOwedAction(parts, owedAction, frame),
+    raiseRelayVersionQuestion: (frame) => raiseRelayVersionQuestion(parts, frame),
     issueDelayFixBundle: parts.documentFileFlow.issueDelayFixBundle,
     bringCreatedTaskGroupIntoSight: parts.owedOnNextFrame.oweSight,
     beginInteractionRecord: parts.interactionRecorder.beginInteractionRecord,

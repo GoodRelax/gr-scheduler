@@ -352,8 +352,8 @@
    "family": "rows",
    "fields": {
     "evidence": 286,
-    "rows": 218,
-    "xEvidence": 426
+    "rows": 219,
+    "xEvidence": 428
    },
    "prefixes": [
     "AG",
@@ -404,7 +404,7 @@
     "WM",
     "ZE"
    ],
-   "count": 930
+   "count": 933
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -502,29 +502,29 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "QN",
    "fields": {
-    "evidence": 11,
-    "rows": 27,
-    "xEvidence": 18
+    "evidence": 12,
+    "rows": 29,
+    "xEvidence": 22
    },
    "prefixes": [
     "QN"
    ],
-   "count": 56
+   "count": 63
   },
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "evidence": 7,
+    "evidence": 6,
     "rows": 7,
-    "xEffectArgument": 36,
-    "xEvidence": 21
+    "xEffectArgument": 33,
+    "xEvidence": 19
    },
    "prefixes": [
     "RS"
    ],
-   "count": 71
+   "count": 65
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1168,7 +1168,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 760
+   "count": 761
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1198,7 +1198,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 24
+   "count": 25
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1208,7 +1208,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 124
+   "count": 125
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1333,7 +1333,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 116
+   "count": 117
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1363,7 +1363,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 25
+   "count": 31
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1373,7 +1373,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 19
+   "count": 20
   },
   {
    "from": "docs/spec/_source/verification.json",

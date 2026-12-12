@@ -38,6 +38,7 @@ export interface McpRelayOptions {
   readonly documentSchema: string
   readonly commandsSchema: string
   readonly callDeadlineMs?: number
+  readonly firstMessageDeadlineMs?: number
   readonly saveFolder?: string
   readonly confirmsBeforeOverwrite?: boolean
 }
@@ -121,6 +122,8 @@ const LONGEST_TIMER_MS = 2 ** 31 - 1
 const DEFAULT_CALL_DEADLINE_MS = 45_000
 // Why: shorter than the call deadline, so a watch never runs into the client's timeout itself.
 const LONGEST_WATCH_WAIT_MS = 40_000
+// Why: a socket that never presents the key is closed, so a stray page cannot hold the slot (design-mcp-relay.md 3.2).
+const FIRST_MESSAGE_DEADLINE_MS = 10_000
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
@@ -557,10 +560,18 @@ function acceptUpgrade(state: RelayState, request: IncomingMessage, socket: Sock
         return
       }
       hasPresentedKey = true
+      clearTimeout(deadline)
       presentKey(state, link, text)
     },
-    () => dropPage(state, link),
+    /** @purity non-pure */ () => {
+      clearTimeout(deadline)
+      dropPage(state, link)
+    },
   )
+  const deadline = setTimeout(/** @purity non-pure */ () => {
+    logAt(state, 'warn', 'refused a page link that presented no key in time')
+    closeWebSocket(link, CLOSE_POLICY_VIOLATION)
+  }, state.options.firstMessageDeadlineMs ?? FIRST_MESSAGE_DEADLINE_MS)
   if (head.length > 0) receiveChunk(link, head)
 }
 
