@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { readRepoFile } from '../../spec-files'
+import { dismissImportReport } from '../import-report'
 import { bare, specTable } from '../../contract/spec-table'
 import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, icon, nextPaint, openByDrop, press, readDocument, readSample, savedFiles, settle } from '../../use-case/uc-harness'
 
@@ -536,6 +537,7 @@ test.describe('B2 the table views saved and restored', () => {
     await expect(page.locator(FILTER_BAND), 'TV-11: the Filtered by Checks Bar is shown').toHaveCount(1)
     expect(await shownOf(), 'OP-18: the same tasks are drawn').toEqual(shown)
     expect(await wouldWarn(), 'OP-18: opening is not an unsaved edit').toBe(false)
+    await dismissImportReport(page)
     // Step: (3) one more resource row checked is an unsaved edit; one undo takes it back.
     await dragAside(SEARCH_WINDOW)
     await press(page, 'IC-129', RESOURCE_LIST)
