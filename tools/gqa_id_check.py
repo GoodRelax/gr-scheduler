@@ -76,7 +76,8 @@ def check_file(path: Path) -> list[str]:
     first = strip_decoration(lines[0]) if lines else ""
     closed = any(w in "\n".join(lines[:4]) for w in CLOSED_WORDS)
     opened = 0 if closed else open_questions(lines)
-    if first.startswith("BGQA") and first != expected:
+    id_match = re.match(r"BGQA(\d+)", first)
+    if first.startswith("BGQA") and not (id_match and int(id_match.group(1)) == number):
         findings.append(f"{path}:1: line 1 reads '{first}', expected '{expected}'")
     elif opened and first != expected:
         findings.append(
@@ -114,6 +115,7 @@ def self_test() -> int:
         ("goodrelax-qa-b9-heading.md", "\n## " + OPEN_MARK + " Q1\n", 1),
         ("goodrelax-qa-b9-free-notes.md", "# title\n\n## " + OPEN_MARK + " Free notes\n", 0),
         ("goodrelax-qa-b9-answered.md", "# title\n\n| Q | answered |\n", 0),
+        ("goodrelax-qa-b9-closed-tag.md", "BGQA9\uff08\u9589\u3058\u305f\uff09\n\n| Q | answered |\n", 0),
         ("goodrelax-qa-b9-placeholder.md", "BGQA9\n\nsee BGQAxx\n", 1),
     ]
     bad = 0

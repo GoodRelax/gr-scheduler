@@ -1465,8 +1465,9 @@ section "102 an owner GQA with an open question carries its BGQA<N> ID on line 1
 # (BGQA<N>U). While a question other than the free notes stays open, line 1
 # must read BGQA<N>, N equal to the number in goodrelax-qa-b<N>-*.md; a
 # placeholder such as BGQAxx and two files with one number are red too.
-# Reads the files in the working tree. MEASURED 2026-12-12: 30 GQAs in
-# owner-qa/, 0 findings. MEASURED by breaking it (--self-test): a missing ID,
+# Reads the files in the working tree. MEASURED 2026-12-12: 27 tracked GQAs
+# in owner-qa/ (git ls-files docs/development-records/owner-qa | grep -c
+# "goodrelax-qa-.*[.]md"), 0 findings. MEASURED by breaking it (--self-test): a missing ID,
 # a wrong number, an open heading and a placeholder go red; an answered sheet
 # and open free notes stay green.
 PYTHONIOENCODING=utf-8 python tools/gqa_id_check.py --self-test || failed
