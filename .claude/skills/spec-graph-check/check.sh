@@ -10,7 +10,8 @@
 #
 # then add up the ranges in the headings (1-4 is four, 5-10 is six, and so
 # on). A heading may carry several numbers because one script answers them.
-# The ranges today are 1 + 4 + 8 + 4 + 80. (Recounted 2026-12-06 at check 101
+# The ranges today are 1 + 4 + 8 + 4 + 81. (Recounted 2026-12-12 at check 102
+# (the GQA ID on line 1 of an owner GQA): 80 + 1. Recounted 2026-12-06 at check 101
 # (inline script and style hashes against the page's Content-Security-Policy): 79 + 1. Recounted 2026-11-27 at check 99
 # (the part files of the split documents, plan B9): 78 + 1. Recounted 2026-11-25 at check 98
 # (screen words in code, JDG-3836): 77 + 1. Recounted 2026-11-24 at checks 95-97
@@ -479,6 +480,9 @@
 #          glossary, or spells a display-word label as a string literal
 #          (rule 03 section 1, JDG-3836). Ratchet:
 #          screen-words-in-code-baseline.txt
+#   102    tools/gqa_id_check.py : an owner GQA that still holds an open
+#          question carries BGQA<N> on line 1, N equal to the number in
+#          its file name (owner 2026-12-12)
 #
 # Green does NOT prove the specification is sound: defects of meaning have
 # appeared while all of these were green. They stop broken references, not
@@ -1454,6 +1458,19 @@ section "101 each inline script and style of a shipped page matches its Content-
 # naming the page, line 10 and the new hash; --fix returned it to green.
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-csp-hashes.py --self-test || failed
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-csp-hashes.py || failed
+
+echo ""
+section "102 an owner GQA with an open question carries its BGQA<N> ID on line 1"
+# Owner 2026-12-12: a GQA sent without its ID cannot be named in the reply
+# (BGQA<N>U). While a question other than the free notes stays open, line 1
+# must read BGQA<N>, N equal to the number in goodrelax-qa-b<N>-*.md; a
+# placeholder such as BGQAxx and two files with one number are red too.
+# Reads the files in the working tree. MEASURED 2026-12-12: 30 GQAs in
+# owner-qa/, 0 findings. MEASURED by breaking it (--self-test): a missing ID,
+# a wrong number, an open heading and a placeholder go red; an answered sheet
+# and open free notes stay green.
+PYTHONIOENCODING=utf-8 python tools/gqa_id_check.py --self-test || failed
+PYTHONIOENCODING=utf-8 python tools/gqa_id_check.py --all || failed
 
 echo ""
 section "NOT COVERED  what this run did not look at"

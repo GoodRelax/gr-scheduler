@@ -64,6 +64,7 @@ Projects のクラウドのスレッドは、リポジトリの `CLAUDE.md`・`.
 | `src/**/*.ts`・`tests/**/*.ts` | `python .claude/skills/spec-graph-check/check-comment-rules.py --file <path>` |
 | `docs/spec/_source/*` | その原稿を読む生成器の `--check`（`package.json` の `*:check`）。迷ったら `npm run gen:check`（約 20 秒） |
 | `docs/spec/*.md` | `npm run guard:spec` 相当（下の 3.3） |
+| `docs/development-records/owner-qa/goodrelax-qa-b<N>-*.md` | `python tools/gqa_id_check.py <path>`（問いが残る間、1 行目が `BGQA<N>` であること） |
 
 ### 3.3 終わりと言う前に
 
