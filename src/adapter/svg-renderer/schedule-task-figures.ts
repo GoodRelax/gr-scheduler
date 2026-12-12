@@ -118,6 +118,8 @@ export interface DependencyLinkParts {
   readonly defsParts: readonly string[]
   readonly linkParts: readonly string[]
   readonly pinnedLinkParts: readonly string[]
+  // Why: the selected line's own ink goes to ZO-10, in front of the labels; its halo stays in linkParts (ZO-4).
+  readonly selectedLinkParts: readonly string[]; readonly pinnedSelectedLinkParts: readonly string[]
 }
 
 interface Paint {
@@ -833,11 +835,8 @@ function inkOf(input: DependencyLinksInput, emphasis: Emphasis, halo: string): L
 /** @purity pure */
 export function dependencyLinkParts(input: DependencyLinksInput): DependencyLinkParts {
   const { geometry, settings, themed } = input
-  const linkParts: string[] = []
-  const pinnedLinkParts: string[] = []
-  if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || geometry.dependencies.length === 0) {
-    return { defsParts: [], linkParts, pinnedLinkParts }
-  }
+  const parts = { linkParts: [] as string[], pinnedLinkParts: [] as string[], selectedLinkParts: [] as string[], pinnedSelectedLinkParts: [] as string[] }
+  if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || geometry.dependencies.length === 0) return { defsParts: [], ...parts }
   const haloWidth = settings.dependencyWidth * NOT_STORED_DEPENDENCY_SIZES['S-224']
   const halo = `stroke="${themed('S-146')}" stroke-width="${rounded(haloWidth)}"`
   const masks: string[] = []
@@ -851,11 +850,14 @@ export function dependencyLinkParts(input: DependencyLinksInput): DependencyLink
     const mask = haloMaskOf(input, drawnBox, haloWidth, maskId)
     if (mask !== null) masks.push(mask)
     const ink = inkOf(input, emphasis, mask === null ? halo : `${halo} mask="url(#${maskId})"`)
-    ;(isLinkInBand(geometry.pinnedBand, link, ink.isWholeRoute) ? pinnedLinkParts : linkParts).push(
-      dependencyLinkSvg(link, ink),
-    )
+    const isPinned = isLinkInBand(geometry.pinnedBand, link, ink.isWholeRoute)
+    const drawn = dependencyLinkSvg(link, ink)
+    // Spec: ZO-10, SL-8, FR-110
+    // Why: only a selected line (SL-8) comes in front of the labels; its halo and the landing line (EL-16) stay in ZO-4.
+    parts[isPinned ? 'pinnedLinkParts' : 'linkParts'].push(emphasis === 'selected' ? drawn.halo : drawn.halo + drawn.line)
+    if (emphasis === 'selected') parts[isPinned ? 'pinnedSelectedLinkParts' : 'selectedLinkParts'].push(drawn.line)
   }
-  return { defsParts: [...dependencyDefsOf(input), ...masks], linkParts, pinnedLinkParts }
+  return { defsParts: [...dependencyDefsOf(input), ...masks], ...parts }
 }
 
 type DependencyLink = ScheduleGeometry['dependencies'][number]
@@ -870,7 +872,7 @@ interface LinkInk {
 
 // Spec: GD-6, EL-9, EL-19, IMPS-382, IMPS-386
 /** @purity pure */
-function dependencyLinkSvg(link: DependencyLink, ink: LinkInk): string {
+function dependencyLinkSvg(link: DependencyLink, ink: LinkInk): { readonly halo: string; readonly line: string } {
   const points = pointsOf(ink.isWholeRoute ? link.points : link.drawnPoints)
   const linkKey = figureKey(`dep-${link.predecessorUid}-${link.successorUid}`)
   const head = link.head === undefined && !ink.isWholeRoute ? '' : ` marker-end="url(#${ink.arrowId})"`
@@ -880,12 +882,10 @@ function dependencyLinkSvg(link: DependencyLink, ink: LinkInk): string {
       `<circle cx="${rounded(dot.x)}" cy="${rounded(dot.y)}"` +
       ` r="${rounded(mark.radius)}" fill="${ink.color}"${linkKey}/>`,
   )
-  return (
-    `<polyline points="${points}" fill="none" ${ink.halo}${linkKey}/>` +
-    `<polyline points="${points}" fill="none"` +
-    ` stroke="${ink.color}" stroke-width="${rounded(ink.width)}"${head}${linkKey}/>` +
-    dots.join('')
-  )
+  return {
+    halo: `<polyline points="${points}" fill="none" ${ink.halo}${linkKey}/>`,
+    line: `<polyline points="${points}" fill="none" stroke="${ink.color}" stroke-width="${rounded(ink.width)}"${head}${linkKey}/>${dots.join('')}`,
+  }
 }
 
 // Spec: FR-009, SL-8, EL-16

@@ -375,9 +375,12 @@ const emphasizedLines = (svg: string, displayScale = 100, theme: Theme = 'light'
   inkedLines(svg, theme).filter((one) => Math.abs(widthOf(one) - EMPHASIZED_WIDTH(displayScale)) <= SVG_EPS)
 
 // Spec: SL-8, ZO-10
+// Why: ZO-10 also holds the selected line itself (CR-883); its key starts with dep-, an end outline's never does.
 const outlinesOf = (svg: string, theme: Theme = 'light'): readonly Element[] =>
   elementsOf(svg).filter(
-    (one) => one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null,
+    (one) =>
+      one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null &&
+      !(attrOf(one.attrs, 'data-figure') ?? '').startsWith('dep-'),
   )
 
 const traceOf = (svg: string, figure: Element, theme: Theme = 'light'): Element | undefined =>
