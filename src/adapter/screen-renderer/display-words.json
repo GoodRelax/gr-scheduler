@@ -4599,12 +4599,12 @@
   {
    "specTableRowId": "RS-100",
    "text": {
-    "ja": "GRS のページは GRS Relay に接続できませんでした",
-    "en": "The GRS page could not connect to GRS Relay."
+    "ja": "GRS は GRS Relay に接続できませんでした",
+    "en": "GRS could not connect to GRS Relay."
    },
    "nextStep": {
-    "ja": "アドレス バーの左のボタンで「ローカル ネットワーク」を許可してください。次に、AI に readPageUrl を呼ばせてください。AI が新しい pageUrl を答えます。最後に、「Agent API」を押し、「GRS Relay に接続する」の窓の入力欄に、AI が答えた pageUrl を貼ってください",
-    "en": "Allow \"Local network\" with the button at the left of the address bar. Next, ask the AI to call readPageUrl. The AI answers a new pageUrl. Last, press Agent API, and paste the pageUrl that the AI answered into the field of the Connect to GRS Relay window."
+    "ja": "1. アドレス バーの左のボタンを押し、「ローカル ネットワーク」を許可してください。\n2. 窓の「接続する」をもう一度押してください。\n3. それでも接続できないときは、AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを窓に貼り直してください。",
+    "en": "1. Press the button at the left of the address bar, and allow \"Local network\".\n2. Press Connect in the window again.\n3. If GRS still cannot connect, ask the AI \"Tell me the GRS Relay address\", and paste the address that the AI answers into the window."
    }
   },
   {
@@ -5156,8 +5156,8 @@
   {
    "part": "addressHint",
    "text": {
-    "ja": "AI に readPageUrl を呼ばせ、返ってきた pageUrl を # 以降まで貼ってください。",
-    "en": "Ask the AI to call readPageUrl, and paste the returned pageUrl, including everything after #."
+    "ja": "AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを全部貼ってください。",
+    "en": "Ask the AI \"Tell me the GRS Relay address\", and paste the whole address that the AI answers."
    }
   },
   {

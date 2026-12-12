@@ -45,7 +45,7 @@
 1. ⭐ **窓は `IC-20` が「無効 → 有効」に変わる押しで立て、`Agent API` は窓を閉じても有効のままにした（`AG-14` の ① ④）。** 今も公開のページで `IC-20` を押すと、ページの中の `Agent API`（`CHN-5`）が有効になる。窓を足しても、その振る舞いを変えない。別の案（窓で「接続する」を押すまで有効にしない）は、今の振る舞いを変えるので採らなかった。
 2. ⭐ **記憶（`IMPS-1069`）から有効になった起動では窓を立てない。** 人が押していないのに窓が立つと、開くたびに窓が出て邪魔になる。窓を出したい人は `IC-20` を 2 度押す（`AG-14` の ① の ⚠️）。
 3. ⭐ **貼ったアドレスはブラウザーにも文書にも書かず、ページの URL も書き換えない（`AG-14` の ③）。** 取次は起動ごとに口と鍵を変えるので、覚えても次に役立たない。URL の断片に鍵を書くと、開き直したページが止まった取次の古い鍵で繋ぎに行く。
-4. ⭐ **窓で渡したアドレスへの初めの試みが開く前に閉じたら、`RS-100` を告げる（`AG-14` の ⑤）。** URL の断片の鍵の試みでは今どおり告げない（`AG-12` の ②）。人が自分で「接続する」を押したのに黙ると、何も起きなかったように見える。告げた後は `Agent API` を無効に戻し、記憶にも無効を書く（PR #72 のレビュー）—— 有効のまま残すと、人が `IC-20` を押すと無効になるだけで窓が立たず、貼り直す道が 2 度押しになる。
+4. ⭐ **窓で渡したアドレスへの初めの試みが開く前に閉じたら、`RS-100` を告げる（`AG-14` の ⑤）。** URL の断片の鍵の試みでは今どおり告げない（`AG-12` の ②）。人が自分で「接続する」を押したのに黙ると、何も起きなかったように見える。告げた後は、`Agent API` を有効のままにし、貼った文字を残したまま窓を開き直す（BGQA49 の問 1 の 3 は a。PR #72 のレビューが求めた「無効に戻す」を持ち主が覆した）—— Local Network Access を許可しなかっただけなら、人は許可して「接続する」を押し直すだけで繋がる。
 5. ⭐ **版の違いは、閉じる符号 4000 で知らせる（design の 3.2・5）。** ページが鍵の違い（1008）と版の違いを見分け、`RS-90` ではなく `QN-18` で問うためである。4000 は WebSocket の決まりがアプリに任せる符号の初めである。
 6. ⭐ **版の照合は 2 つの版のどちらかが違えば断る。片方だけを比べる案は採らなかった。** `agentApiVersionUtc` が違えば道具の一覧（表 T-107）が違い、`schemaVersionUtc` が違えば `readSchema` の答えが違う。どちらも AI が読んだ形とページの受ける形を食い違わせる。
 7. ⭐ **入力欄の文字は伏せない（`AG-14` の ②）。** 人は AI の会話から写したアドレスを、貼った後に目で確かめる。鍵は AI の会話にも出ており、伏せても守りは増えない。
@@ -151,7 +151,7 @@ impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参�
 | `agentApi` の出来事 `agentApi/relayLinkOpenAsked` | 運ぶ値 `isAimedByDialog`（`AG-14` の ③。窓で渡したアドレスへ繋ぐか）。出来事の出どころの注を直す —— 今は「`Agent API` が有効になり URL が鍵と口を持つとき」だけだが、窓の「接続する」で形が合ったとき（`relayAddressMatched` の後）にもシェルが送る |
 | `agentApi` の出来事 `agentApi/relayLinkClosed` | 運ぶ値 `isRefusedForVersion`（`AG-12` の ⑦。閉じる符号が 4000 か） |
 | `agentApiRelayLinkStateMachine.opening` | 運ぶ値 `isAimedByDialog` |
-| 升 `opening` × `relayLinkClosed` | → `unlinked` [`isAimedByDialog` & not `isRefusedForVersion`] / `raiseNotice`（`RS-100`）・`agentApiEntryPressed` と同じ「無効にする」副作用（`Agent API` を無効に戻し、`storeAgentApiEnabling` で記憶にも無効を書く）（`AG-14` の ⑤）<br>→ `unlinked` [not `isAimedByDialog` & not `isRefusedForVersion`]（今のまま。告げない）<br>→ `unlinked` [`isRefusedForVersion`] / `fileFlow/changeQuestionRaised`（問い `QN-18`、`owedAction` は `S-350` を新しいタブで開く）（`AG-12` の ②） |
+| 升 `opening` × `relayLinkClosed` | → `unlinked` [`isAimedByDialog` & not `isRefusedForVersion`] / `raiseNotice`（`RS-100`）（`AG-14` の ⑤）。`Agent API` は有効のまま。シェルは、窓で渡したアドレスを持ったまま `screen/relayConnectionAsked` を送り、窓を開き直す —— 入力欄にはシェルが持つアドレスを入れて描く（出来事は 1 つの領域にしか届かないので、`agentApi` の升から `openSurface` を動かさない）<br>→ `unlinked` [not `isAimedByDialog` & not `isRefusedForVersion`]（今のまま。告げない）<br>→ `unlinked` [`isRefusedForVersion`] / `fileFlow/changeQuestionRaised`（問い `QN-18`、`owedAction` は `S-350` を新しいタブで開く）（`AG-12` の ②） |
 | 升 `linked`・`retrying`・`relinked` × `relayLinkClosed` | → `unlinked` [`isRefusedForVersion`] / `fileFlow/changeQuestionRaised`（問い `QN-18`、`owedAction` は `S-350` を新しいタブで開く）（`AG-12` の ②。繋ぎ直さない）<br>今の枝には、どれにもガード `not isRefusedForVersion` を足す —— ⭐ 枝の順で決めず、ガードを互いに排他にする（PR #72 のレビュー M3）。版の違いは初めの試みでは開く前に閉じない（取次は鍵を照らした後に 4000 で閉じる）ので、`linked` からも `retrying` からも届く |
 | `openSurface` の面 | `surfaceName` の値に `U-69` を足す。ガード `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） |
 | 升 `openSurface` の閉 × `screen/relayConnectionAsked` | → 開（`U-69`）（`AG-14` の ①）。開いている面があれば差し替える（`S-99g`、`U-60` と同じ升の形） |
@@ -238,8 +238,15 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
     When the person pastes "http://127.0.0.1:52011/#AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE" and presses Connect
     Then the page raises the notice RS-100
     And the page makes no second try
-    And the Agent API is disabled
-    And the browser remembers the Agent API as disabled for the origin of the page
+    And the Agent API stays enabled
+    And the GRS Relay Connection Dialog opens again with the pasted address in its field
+
+  Scenario: Pressing Connect again after allowing Local network connects
+    Given the page raised the notice RS-100 and the GRS Relay Connection Dialog opened again with the pasted address
+    And GRS Relay of the same version listens at that address
+    When the person presses Connect
+    Then the dialog closes
+    And readPageUrl answers isPageConnected true
 
   Scenario: A dialog page is refused because another page is connected
     Given the page that GRS Relay served is connected to GRS Relay
@@ -309,12 +316,12 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
 | `perf-pending.md` | 本 CR が 323 の行を足した（検査 66）。統合役は手元の測定で行を閉じる |
 | 図 | `npm run gen:relations` は `source-relations.json` を書いたが、図を描く道具（drawio-uml）がクラウドに無いので図は描き直していない（`CR-880` と同じく、統合役が手元で描き直す） |
 
-持ち主への問い: 残 ❓ 1 つ（問 1）。2 と 3 は BGQA49 で答えが出た（2026-12-12）。
+持ち主への問い: 残 ❓ 0。1〜3 は BGQA49 で答えが出た（2026-12-12）。
 
-1. ❓ **`RS-100` の文を、人がすることを番号付きの手順で書き直す（BGQA49 の問 1 の 3）。** 持ち主は問 1 の 2 の文を差し戻した（「AI に readPageUrl を呼ばせてください。の意味が分からん」「もっとシンプルにならんのか？ ならない場合はせめて 1. 2. ... と箇条書きにしろ」「GRS の「Agent API」ボタン（ロボの顔マーク）ってことか？ ならそう書け …ボタンかアイコンかは用語集に合わせろ」）。問 1 の 3 の案は報告で BOSS-Coordinator に渡した。答えが出るまで、本 CR は問 1 の 2 の文を置いたままにする。問 1 の 2 の文（差し戻し）:
-   - 文: 「GRS のページは GRS Relay に接続できませんでした」/ "The GRS page could not connect to GRS Relay."
-   - 次の一手: 「アドレス バーの左のボタンで「ローカル ネットワーク」を許可してください。次に、AI に readPageUrl を呼ばせてください。AI が新しい pageUrl を答えます。最後に、「Agent API」を押し、「GRS Relay に接続する」の窓の入力欄に、AI が答えた pageUrl を貼ってください」/ "Allow "Local network" with the button at the left of the address bar. Next, ask the AI to call readPageUrl. The AI answers a new pageUrl. Last, press Agent API, and paste the pageUrl that the AI answered into the field of the Connect to GRS Relay window."
-   - ⭐ `RS-100` を告げた後、`Agent API` は無効に戻る（`AG-14` の ⑤）ので、次の一手は「Agent API を押す」から窓を立て直させる。
+1. ✅ **`RS-100` の文と仕組み（BGQA49 の問 1 の 3 は a、問 1 の 4 は a）。** 持ち主は問 1 の 2 の文を差し戻し（「AI に readPageUrl を呼ばせてください。の意味が分からん」「もっとシンプルにならんのか？ ならない場合はせめて 1. 2. ... と箇条書きにしろ」）、問 1 の 3 で案 a（窓を開き直す仕組みと、手順 3 つ）を、問 1 の 4 で窓の説明 `addressHint` の書き直しを選んだ。本 CR が当てた文:
+   - 文: 「GRS は GRS Relay に接続できませんでした」/ "GRS could not connect to GRS Relay."
+   - 次の一手: 「1. アドレス バーの左のボタンを押し、「ローカル ネットワーク」を許可してください。2. 窓の「接続する」をもう一度押してください。3. それでも接続できないときは、AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを窓に貼り直してください。」（手順の間は改行）/ "1. Press the button at the left of the address bar, and allow "Local network". 2. Press Connect in the window again. 3. If GRS still cannot connect, ask the AI "Tell me the GRS Relay address", and paste the address that the AI answers into the window."
+   - `addressHint`: 「AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを全部貼ってください。」/ "Ask the AI "Tell me the GRS Relay address", and paste the whole address that the AI answers." —— AI は `AG-12` の ⑧ の案内の 1 行目から `readPageUrl` を呼ぶ。
 2. ✅ **`QN-18` の問いの文（BGQA49 の問 2 の 2 は a、案のまま）。** 本 CR が当てた文: 「GRS のページと GRS Relay の版が違います。ダウンロードページを開きますか？ ダウンロードページで、GRS と GRS Relay の両方を新しい版にしてください」/ "The GRS page and GRS Relay are different versions. Open the download page? On the download page, download the latest GRS and GRS Relay." 答えは「はい」「いいえ」。「はい」でダウンロードページ（`S-350`）を新しいタブで開き、「いいえ」では何もしない。どちらでも繋ぎ直さない。
 3. ✅ **面 `U-69` の用語集の名は `GRS Relay Connection Dialog`（`GRS Relay 接続ダイアログ`）（BGQA49 の問 3 は a）。** 画面には出ない（画面の題は窓の語の `title`「GRS Relay に接続する」）が、仕様と試験と用語集が使う名である。
    - a（推奨）: `GRS Relay Connection Dialog` —— `GRS Relay` を略さない（UW-11）。`Watermark Unlock Dialog` と同じ「何の＋Dialog」の形。
