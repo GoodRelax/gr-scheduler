@@ -1283,12 +1283,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 488
+   "count": 487
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 919
+   "count": 917
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1714,7 +1714,7 @@
    "XS": 11,
    "ZE": 6,
    "ZN": 39,
-   "ZO": 18
+   "ZO": 17
   },
   "docs/spec/05-07-design.md": {
    "BO": 5,
