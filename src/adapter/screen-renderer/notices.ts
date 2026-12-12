@@ -257,11 +257,11 @@ function mannerText(manner: string, language: DisplayLanguage): string {
   return word === '' ? NO_WORDS : word
 }
 
+// Why: an empty cell of a listed row means the row has no such words (RS-68 has no next step);
+// only a row that is not listed falls back to RS-15 (IMPS-1126).
 /** @purity pure */
 function reasonCell(row: string, cell: ReasonCell, language: DisplayLanguage): string | undefined {
-  const word = REASONS_BY_ROW.get(row)?.[cell][language]
-  if (word === undefined) return undefined
-  return word === '' ? undefined : word
+  return REASONS_BY_ROW.get(row)?.[cell][language]
 }
 
 /** @purity pure */
