@@ -773,7 +773,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 232
+   "count": 240
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -788,7 +788,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 20
+   "count": 22
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -1168,7 +1168,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 758
+   "count": 760
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1750,8 +1750,8 @@
    "TR": 3,
    "TW": 3,
    "UD": 5,
-   "UF": 221,
-   "UT": 18,
+   "UF": 222,
+   "UT": 19,
    "VM": 31,
    "WS": 7
   },
@@ -1762,8 +1762,8 @@
    "OPQ": 24
   },
   "docs/spec/_source/agent-api-members.json": {
-   "AM": 29,
-   "AV": 21
+   "AM": 30,
+   "AV": 22
   },
   "docs/spec/_source/document-commands.json": {
    "CM": 49
