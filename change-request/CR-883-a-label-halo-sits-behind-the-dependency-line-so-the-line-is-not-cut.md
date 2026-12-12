@@ -2,7 +2,7 @@
 
 > 状態: ⭐ **仕様を当てた（コードはまだ）**。 —— 2026-12-12、Projects の Designer のスレッド「依存線が字の縁で切れる仕様を直す」（枝 `claude/project-thread-9zl029`、develop `cf96ed7e` から）。
 > 当てる方針: BOSS-Coordinator の指示の案②（字の縁だけを依存線より奥の層に置き、字そのものは手前に残す）。
-> 新しい ID: 行 `ZO-17`（表 T-020）・行 `IMPS-2034`（表 T-445）・場面 `SCN-111`。2026-12-12 に、当てる前の develop `cf96ed7e` と、リモートの枝 `claude/*` 67 本のすべてで `git grep` した —— 3 つの名を使う所は無く、`ZO-` は `ZO-16`、`IMPS-` は `IMPS-2033`、`SCN-` は `SCN-110` までだった。CR の番号は、develop の最大が `CR-882` で、開いている PR（#70・#76）と枝が `CR-883` を使わないので `CR-883`（`ls change-request | sort -V | tail -1`、`git grep -E 'CR-88[3-9]'`）。
+> 新しい ID: 行 `ZO-17`（表 T-020）・行 `IMPS-2034`（表 T-445）・場面 `SCN-111`・`SCN-112`。2026-12-12 に、当てる前の develop `cf96ed7e` と、リモートの枝 `claude/*` 67 本のすべてで `git grep` した —— 3 つの名を使う所は無く、`ZO-` は `ZO-16`、`IMPS-` は `IMPS-2033`、`SCN-` は `SCN-110` までだった。`SCN-112` は同じ日にレビューの指摘（小-1）で足し、develop と枝 `claude/*` のどこにも無いことを `git grep -E 'SCN-11[2-9]'` で確かめた。CR の番号は、develop の最大が `CR-882` で、開いている PR（#70・#76）と枝が `CR-883` を使わないので `CR-883`（`ls change-request | sort -V | tail -1`、`git grep -E 'CR-88[3-9]'`）。
 > 不具合の行: 新しい DFC の番号が要る（台帳の `DFC-1068` は別の直った不具合）。番号は Integrator が台帳で確かめて振る。
 
 ---
@@ -48,7 +48,8 @@
 | 3 | 理由をそろえる | `FR-110` の RATIONALE、表 T-020 の注 `ZO-17`（新）・`ZO-16` | `docs/spec/spec-ch4-09.md` |
 | 4 | 原則の表の覆う行に `ZO-17` を足す | 表 T-274 の `PP-4` | `docs/spec/spec-ch1-3.md` |
 | 5 | 縁の描き方の注 | `S-34` | `docs/spec/_source/settings.json`（生成: `_assets/tbl-settings.md`） |
-| 6 | 場面（Gherkin） | `SCN-111`（新） | `docs/spec/08-10-test.md` |
+| 6 | 場面（Gherkin） | `SCN-111`（新、依存線が切れない）・`SCN-112`（新、実績バーの上の字が読める） | `docs/spec/08-10-test.md` |
+| 6a | 飛んだ先の囲みがラベルを横切らない理由を、字に絞る | 表 T-020 の `ZO-8` の注 | `docs/spec/spec-ch4-09.md` |
 | 7 | 生成物 | 接頭辞 `ZO`・`IMPS` の行の数 | `_assets/tbl-row-id-prefixes.md`・`_source/source-relations.json`（`npm run gen`） |
 | 8 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
 
@@ -83,12 +84,13 @@ impact.py（深さ 2）: ZO-4 は要求 3 件 / 参照 6 箇所、ZO-5 は要求
 
 ## 5. 試験
 
-`SCN-111` を足した。
-仕様の表を読む試験のうち 2 本が動いた:
+`SCN-111` と `SCN-112` を足した。
+仕様の表を読む試験のうち 4 本が動いた:
 
 - `tests/contract/cr-441-t-274-principles-and-rows-both-ways.contract.test.ts`: 表 T-274 が覆う行の数の主張を 101/97/4 から 102/98/4 にした（`ZO-17` を `PP-4` が覆う）。何を確かめるかは変えていない。
+- `tests/contract/cr-662-the-progress-line-in-front-of-the-labels.test.ts`・`tests/contract/cr-763-the-jump-landing-ring-is-rose-rounded-and-holds-the-shape-alone.contract.test.ts`: `ZO-8` の注を逐語で引く文字列を、レビューの中-1 で直した文に合わせた。何を確かめるかは変えていない。
 - `tests/contract/cr-430-t-020-the-order-things-are-drawn.test.ts`: `T-020 ZO-17 … the layer is drawn` が赤になる。コードが縁の層をまだ描かないためであり、仕様が先に動いた赤である。⛔ 試験は弱めない —— Implementer が縁の層を描くと緑になる。
-Implementer が足す試験: `SCN-111` を、`SvgRenderer` の層の並び（表 T-075 の `UF-32`）で、縁の層が依存線の層より前に、字の層が依存線の層より後に来ることで確かめる。
+Implementer が足す試験: `SCN-111`・`SCN-112` を、`SvgRenderer` の層の並び（表 T-075 の `UF-32`）で、縁の層が依存線の層より前に、字の層が依存線の層より後に来ることで確かめる。
 
 ## 6. 検査の赤と、統合役に頼む基準線
 
@@ -108,3 +110,15 @@ bash .claude/skills/spec-graph-check/check.sh
 
 - コード: `src/adapter/svg-renderer/schedule-task-figures.ts` の名称ラベルは、縁を `paint-order="stroke"` で字と同じ `<text>` に描く。本 CR を当てると、コードは仕様と食い違う。Implementer が縁を別の層に出す（新しい DFC の行で追う）。
 - 期限マークの縁（表 T-304 の `DA-3`）の層。
+- 図 F-024（`_assets/fig-label-placement.svg`）と `fig-grab-map-*.svg`・`fig-hit-stacked-task-group.svg` は、名前を `paint-order="stroke"` で依存線の後の層に描く古い描き方のままである。生成元は `studies/16-grab-area-sizing/grab-area-sizing-sample.html`（`node tools/probe/grab-figures.mjs`）で本 CR の外。Implementer の波か統合役の `npm run gen` のときに、見本を直すか、図は配置だけを示すと注に書くかを決める（PR #78 のレビューの小-4）。
+
+## 9. PR #78 のレビューへの対応
+
+| 指摘 | 対応 |
+| --- | --- |
+| 中-1 `ZO-8` の注の「囲みの線がラベルを横切らない」が縁に頼っていた | `ZO-8` の注を「マーカーとラベルの字を横切らない」に絞り、囲みの線はラベルの字のすき間では見え、字の芯の下だけで隠れると書いた |
+| 小-1 `SCN-111` に実績バーの前提が無い | 矢印の形では名前は 1 段目、実績は 3 段目で重ならない（表 T-271）ので、実績バーの行を `SCN-111` から外し、矩形の形の場面 `SCN-112` に分けた。肯定の行は `And` にそろえた |
+| 小-2 `S-34` の注が層の位置を言い直し、「ので」の因果がずれる | 層は `ZO-17` を指すだけにし、「字が縁の内側の半分を覆うので、字の外に見えるのは太さの半分」に直した |
+| 小-3 RATIONALE の「途切れない」と「途切れる」の違いの理由が無い | イナズマ線は細く（`S-50`）、字の芯が覆う割合が依存線より大きい、と理由を足した |
+| 小-4 図が古い描き方 | 8 節に残した（本 CR の外） |
+| ❓1 字のすき間に基準日線・カーソル・枠・囲み・期限マークも見える | オーナーに GQA で問い中。受け入れる前提で書いた（0.③-1）。答えが違えば直す |
