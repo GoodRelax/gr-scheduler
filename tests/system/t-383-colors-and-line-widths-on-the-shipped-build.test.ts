@@ -153,7 +153,7 @@ test.describe('T-383 and T-017 the chosen colors as drawn', () => {
     }
   })
 
-  // Spec: IMPS-131, CT-1, CT-2, ZO-17
+  // Spec: IMPS-131, CT-1, CT-2
   test('IMPS-131 CT-1 CT-2 at every theme hue and side the label text stands on a halo of the ground at 4.5 : 1', async () => {
     const stage = await openWith(need(), colorDocument(() => null))
     try {
@@ -162,18 +162,14 @@ test.describe('T-383 and T-017 the chosen colors as drawn', () => {
         for (const hue of HUES) {
           await apply(stage.page, [{ type: 'editDocumentSettings', set: { themeHue: hue } }])
           const label = await stage.page.evaluate(() => {
-            // Why: ZO-17 draws the halo as its own text, so the glyphs give the fill and the halo gives the stroke.
             const one = document.querySelector('[data-role="Schedule Canvas"] svg [data-figure="task-1-label"]')
-            const halo = document.querySelector('[data-role="Schedule Canvas"] svg [data-figure="task-1-label-halo"]')
-            if (one === null || halo === null) return null
-            const isBeneath = (halo.compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
-            return { fill: one.getAttribute('fill') ?? '', stroke: halo.getAttribute('stroke') ?? '', width: Number(halo.getAttribute('stroke-width')), isBeneath }
+            return one === null ? null : { fill: one.getAttribute('fill') ?? '', stroke: one.getAttribute('stroke') ?? '', width: Number(one.getAttribute('stroke-width')), order: one.getAttribute('paint-order') ?? '' }
           })
           expect(label, 'premise: the label is drawn').not.toBeNull()
           if (label === null) continue
           const ground = await groundOf(stage.page)
           expect(label.width, `${side} ${hue}: the halo has a width`).toBeGreaterThan(0)
-          expect(label.isBeneath, `${side} ${hue}: the halo is under the glyphs`).toBe(true)
+          expect(label.order, `${side} ${hue}: the halo is under the glyphs`).toContain('stroke')
           expect(closeRgb(rgbOf(label.stroke), ground), `${side} ${hue}: the halo ${label.stroke} is the ground`).toBe(true)
           expect(contrastOf(rgbOf(label.fill), rgbOf(label.stroke)), `${side} ${hue}: text over the halo`).toBeGreaterThanOrEqual(4.5)
         }

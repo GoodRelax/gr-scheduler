@@ -101,25 +101,22 @@ test.afterAll(async () => {
   await page.close()
 })
 
-// Spec: S-34, S-169, FR-002, ZO-17
+// Spec: S-34, S-169, FR-002
 test('DFC-1326 DFC-1750: the name label halo is the font size x S-34 wide, drawn under the letters', async () => {
   const halo = s201('S-34')
   const labels = await page.evaluate(() =>
-    // Why: ZO-17 draws each label's halo as its own text (data-figure ending -halo) in a layer beneath the glyphs.
-    [...document.querySelectorAll('[data-role="Schedule Canvas"] svg [data-figure$="-label-halo"]')].slice(0, 40).map((one) => {
-      const name = one.getAttribute('data-figure') ?? ''
-      const glyphs = document.querySelector(`[data-role="Schedule Canvas"] svg [data-figure="${name.replace(/-halo$/, '')}"]`)
-      const style = getComputedStyle(one)
-      const isBeneath = glyphs !== null && (one.compareDocumentPosition(glyphs) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
-      return { name, font: parseFloat(style.fontSize), stroke: parseFloat(style.strokeWidth), isBeneath, order: glyphs === null ? '' : getComputedStyle(glyphs).stroke }
+    [...document.querySelectorAll('[data-role="Schedule Canvas"] svg [data-figure$="-label"]')].slice(0, 40).map((one) => {
+      const text = (one.tagName.toLowerCase() === 'text' ? one : one.querySelector('text')) as SVGTextElement | null
+      const style = text ? getComputedStyle(text) : null
+      return { name: one.getAttribute('data-figure') ?? '', font: style ? parseFloat(style.fontSize) : NaN, stroke: style ? parseFloat(style.strokeWidth) : NaN, order: style ? style.paintOrder : '' }
     }),
   )
   expect(labels.length, 'premise: name labels are drawn').toBeGreaterThan(0)
   for (const one of labels) {
     expect(Math.abs(one.stroke - one.font * halo), `${one.name}: halo ${one.stroke} vs font ${one.font} x ${halo}`).toBeLessThanOrEqual(0.02)
-    expect(one.isBeneath, `${one.name}: the halo is under the letters`).toBe(true)
+    expect(one.order, `${one.name}: the halo is under the letters`).toMatch(/^stroke/)
   }
-  test.info().annotations.push({ type: 'measured', description: `${labels.length} name labels: font ${[...new Set(labels.map((l) => l.font))].join('/')} px, halo stroke ${[...new Set(labels.map((l) => +l.stroke.toFixed(3)))].join('/')} px (S-34 ${halo} -> want font x ${halo}), glyph stroke ${[...new Set(labels.map((l) => l.order))].join('/')}` })
+  test.info().annotations.push({ type: 'measured', description: `${labels.length} name labels: font ${[...new Set(labels.map((l) => l.font))].join('/')} px, halo stroke ${[...new Set(labels.map((l) => +l.stroke.toFixed(3)))].join('/')} px (S-34 ${halo} -> want font x ${halo}), paint-order ${[...new Set(labels.map((l) => l.order))].join('/')}` })
 })
 
 // Spec: S-163, S-159, S-160, S-195, FR-041

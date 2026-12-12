@@ -565,14 +565,11 @@ describe('T-444 the ink of the name and the labels', () => {
     const name = textTag(svg, 'task-1-label')
     const assignee = textTag(svg, 'task-1-oc2-label')
     expect(GROUND, 'premise: the light ground colour is read').toMatch(/^#[0-9a-f]{6}$/i)
-    for (const [tag, figure] of [[name, 'task-1-label'], [assignee, 'task-1-oc2-label']] as const) {
+    for (const tag of [name, assignee]) {
       expect(attr(tag, 'fill')).toBe(attr(name, 'fill'))
       expect(lightnessOf(attr(tag, 'fill'))).toBeLessThan(0.3)
-      // Spec: ZO-17, IMPS-2034
-      // Why: the halo is its own text in layer ZO-17, drawn before (beneath) the glyphs in ZO-5.
-      const halo = textTag(svg, `${figure}-halo`)
-      expect(attr(halo, 'stroke').toLowerCase()).toBe(GROUND.toLowerCase())
-      expect(svg.indexOf(halo)).toBeLessThan(svg.indexOf(tag))
+      expect(attr(tag, 'stroke').toLowerCase()).toBe(GROUND.toLowerCase())
+      expect(attr(tag, 'paint-order')).toBe('stroke')
     }
   })
 
@@ -585,9 +582,7 @@ describe('T-444 the ink of the name and the labels', () => {
     const a = textTag(inside.svg(), 'task-1-label')
     const b = textTag(outside.svg(), 'task-1-label')
     expect(attr(a, 'fill')).toBe(attr(b, 'fill'))
-    expect(attr(textTag(inside.svg(), 'task-1-label-halo'), 'stroke')).toBe(
-      attr(textTag(outside.svg(), 'task-1-label-halo'), 'stroke'),
-    )
+    expect(attr(a, 'stroke')).toBe(attr(b, 'stroke'))
   })
 })
 

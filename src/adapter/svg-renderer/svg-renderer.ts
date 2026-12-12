@@ -51,7 +51,6 @@ import {
   pointerOnDummyTaskUidOf,
   pointerOnMarkerTaskUidOf,
   taskFigureParts,
-  type LabelInk,
 } from './schedule-task-figures'
 
 export type { SvgSurface } from './svg-surface'
@@ -669,12 +668,6 @@ function pictureId(seed: string): string {
   return (hash >>> 0).toString(36)
 }
 
-// Spec: ZO-17, ZO-5, IMPS-2034
-/** @purity pure */
-const halosOf = (labels: readonly LabelInk[]): readonly string[] => labels.map(/** @purity pure */ (one) => one.halo)
-/** @purity pure */
-const glyphsOf = (labels: readonly LabelInk[]): readonly string[] => labels.map(/** @purity pure */ (one) => one.glyphs)
-
 // Spec: IMPS-1739, IMPS-399
 // Trap: one group per row of table T-020, pinned half first: the seam reads the order off this string.
 /** @purity pure */
@@ -775,7 +768,7 @@ function tentativeLinkParts(
   return { defsParts: [arrow], layerParts: [line] }
 }
 
-// Spec: FR-080, T-020, T-076, FR-105, BL-3, IMPS-1450, IMPS-1412, IMPS-1622, IMPS-1623, IMPS-1739, IMPS-1740, IMPS-1741, IMPS-1743, IMPS-1744, ZO-1, ZO-11, ZO-12, ZO-1a, ZO-4, ZO-7, ZO-17, IMPS-2034, EP-6, GD-7, IMPS-1446
+// Spec: FR-080, T-020, T-076, FR-105, BL-3, IMPS-1450, IMPS-1412, IMPS-1622, IMPS-1623, IMPS-1739, IMPS-1740, IMPS-1741, IMPS-1743, IMPS-1744, ZO-1, ZO-11, ZO-12, ZO-1a, ZO-4, ZO-7, EP-6, GD-7, IMPS-1446
 // Trap: snapshot-source.ts reads Parameters<typeof svgFromSchedule>[3] and [4] by position; insert no parameter ahead of regions.
 /** @purity pure */
 export function svgFromSchedule(
@@ -922,12 +915,14 @@ export function svgFromSchedule(
       ...zoLayer('ZO-1a', [...figures.guidePartsPinned, scrolling(figures.guideParts)]),
       ...zoLayer('ZO-2', [...figures.actualPartsPinned, scrolling(figures.actualParts)]),
       ...zoLayer('ZO-15', [...baselines.baselinePartsPinned, scrolling(baselines.baselineParts)]),
-      ...zoLayer('ZO-17', [...halosOf(figures.labelPartsPinned), scrolling(halosOf(figures.labelParts))]),
-      ...zoLayer('ZO-4', [...links.pinnedLinkParts, scrolling(links.linkParts), ...parentTaskParts(geometry, settings, themed, isOperationStateDrawn)]),
+      ...zoLayer('ZO-4', [
+        ...links.pinnedLinkParts, scrolling(links.linkParts),
+        ...parentTaskParts(geometry, settings, themed, isOperationStateDrawn),
+      ]),
       ...zoLayer('ZO-13', [...figures.deadlinePartsPinned, scrolling(figures.deadlineParts)]),
       ...zoLayer('ZO-8', [...overlays.linkParts, ...ring.pinned, scrolling(ring.scrolling)]),
       ...zoLayer('ZO-3', [...figures.markerPartsPinned, scrolling(figures.markerParts)]),
-      ...zoLayer('ZO-5', [...glyphsOf(figures.labelPartsPinned), scrolling(glyphsOf(figures.labelParts))]),
+      ...zoLayer('ZO-5', [...figures.labelPartsPinned, scrolling(figures.labelParts)]),
       ...zoLayer('ZO-16', overlays.progressLineParts),
       ...zoLayer('ZO-9', overlays.annotationParts),
       ...zoLayer('ZO-10', [

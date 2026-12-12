@@ -77,12 +77,12 @@ export interface TaskFigureParts {
   readonly guideParts: readonly string[]
   readonly actualParts: readonly string[]
   readonly markerParts: readonly string[]
-  readonly labelParts: readonly LabelInk[]
+  readonly labelParts: readonly string[]
   readonly planPartsPinned: readonly string[]
   readonly guidePartsPinned: readonly string[]
   readonly actualPartsPinned: readonly string[]
   readonly markerPartsPinned: readonly string[]
-  readonly labelPartsPinned: readonly LabelInk[]
+  readonly labelPartsPinned: readonly string[]
   readonly deadlineParts: readonly string[]
   readonly deadlinePartsPinned: readonly string[]
   readonly haloCuts: readonly HaloCut[]
@@ -390,33 +390,37 @@ function nameLabelInkOf(input: TaskFiguresInput, taskUid: number): { readonly in
   return { ink: 'S-168', weight: NOT_STORED_NAME_LABEL_WEIGHT['S-245'] }
 }
 
-// Why: one label is two texts of one shape and place: the halo behind the dependency line (ZO-17), the glyphs before it (ZO-5).
-export interface LabelInk { readonly halo: string; readonly glyphs: string }
-
-// Spec: ZO-5, ZO-17, IMPS-2034, FR-077, FR-039, IMPS-1725, CT-1, CT-2, IMPS-131
+// Spec: ZO-5, FR-077, FR-039, IMPS-1725, CT-1, CT-2, IMPS-131
 /** @purity pure */
 function labelSvg(
-  box: ScreenRect, text: string, fontSize: number, settings: DrawnSettings, ink: string, halo: string, key: string,
-  anchor: 'start' | 'end' = 'start', weight: number | null = null, dates: string = '',
-): LabelInk {
+  box: ScreenRect,
+  text: string,
+  fontSize: number,
+  settings: DrawnSettings,
+  ink: string,
+  halo: string,
+  key: string,
+  anchor: 'start' | 'end' = 'start',
+  weight: number | null = null,
+  dates: string = '',
+): string {
   // Trap: box.x is already the first glyph's x (T-273 adds S-31 or S-32 there); adding a pad here doubles it.
   const x = anchor === 'end' ? box.x + box.width : box.x
   const y = bandBaselineYOf(box, fontSize)
   const haloWidth = fontSize * settings.labelHaloOfFont
   const datesSize = rounded(fontSize * NOT_STORED_LABEL_SIZES['S-325'])
-  const datesSpan = dates === '' ? '' : `<tspan font-size="${datesSize}">${escaped(dates)}</tspan>`
-  const shape =
+  const datesSpan =
+    dates === '' ? '' : `<tspan font-size="${datesSize}">${escaped(dates)}</tspan>`
+  return (
     `<text x="${rounded(x)}" y="${rounded(y)}" font-size="${rounded(fontSize)}"` +
     typefaceAttribute() +
     (weight === null ? '' : ` font-weight="${weight}"`) +
-    (anchor === 'end' ? ' text-anchor="end"' : '')
-  const words = `>${escaped(text)}${datesSpan}</text>`
-  const outline = `fill="none" stroke="${halo}" stroke-width="${rounded(haloWidth)}" stroke-linejoin="round"`
-  return {
-    // Trap: aria-hidden: a screen reader and a find read the words once, from the glyphs, never twice.
-    halo: `${shape} ${outline} aria-hidden="true" xml:space="preserve"${figureKey(`${key}-halo`)}${words}`,
-    glyphs: `${shape} fill="${ink}" xml:space="preserve"${figureKey(key)}${words}`,
-  }
+    (anchor === 'end' ? ' text-anchor="end"' : '') +
+    ` fill="${ink}" stroke="${halo}" stroke-width="${rounded(haloWidth)}"` +
+    // Trap: paint-order="stroke" puts the halo under the glyph; without it the label is painted in its own outline.
+    ` stroke-linejoin="round" paint-order="stroke" xml:space="preserve"${figureKey(key)}>` +
+    `${escaped(text)}${datesSpan}</text>`
+  )
 }
 
 const SHADE_FILL_OPACITY = 0.35
@@ -559,12 +563,12 @@ export function taskFigureParts(input: TaskFiguresInput): TaskFigureParts {
   const guideParts: string[] = []
   const actualParts: string[] = []
   const markerParts: string[] = []
-  const labelParts: LabelInk[] = []
+  const labelParts: string[] = []
   const planPartsPinned: string[] = []
   const guidePartsPinned: string[] = []
   const actualPartsPinned: string[] = []
   const markerPartsPinned: string[] = []
-  const labelPartsPinned: LabelInk[] = []
+  const labelPartsPinned: string[] = []
   const deadlineParts: string[] = []
   const deadlinePartsPinned: string[] = []
   const haloCuts: HaloCut[] = []
@@ -688,10 +692,10 @@ function progressAndResumeMarkParts(task: TaskGeometry, input: TaskFiguresInput,
 }
 
 /** @purity pure */
-function taskLabelParts(task: TaskGeometry, placed: Placed | undefined, input: TaskFiguresInput): readonly LabelInk[] {
+function taskLabelParts(task: TaskGeometry, placed: Placed | undefined, input: TaskFiguresInput): readonly string[] {
   const { settings, themed } = input
   const taskKey = `task-${task.taskUid}`
-  const out: LabelInk[] = []
+  const out: string[] = []
   if (task.label !== null && placed !== undefined && placed.label !== '') {
     const name = placed.label.slice(0, placed.label.length - placed.labelDates.length)
     const ink = nameLabelInkOf(input, task.taskUid)

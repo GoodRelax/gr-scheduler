@@ -188,8 +188,6 @@ const textsOf = (svg: string): readonly SvgText[] => {
 }
 
 const isNameLabel = (text: SvgText): boolean => /^task-\d+-label$/.test(text.figure)
-// Why: ZO-17 draws the name's halo as its own text of the same shape, so the halo carries the name's weight too.
-const isNameHalo = (text: SvgText): boolean => /^task-\d+-label-halo$/.test(text.figure)
 
 describe.each(['screen', 'export'] as const)(`FR-039 (MUST) -- the %s picture`, (picture) => {
   const texts = textsOf(pictureOf(picture))
@@ -211,14 +209,14 @@ describe.each(['screen', 'export'] as const)(`FR-039 (MUST) -- the %s picture`, 
 
   // Spec: IMPS-1217
   it(`draws the SH-1 to SH-5 name labels at S-245: ${FR_039_NAMES_ARE_HEAVIER}`, () => {
-    for (const text of texts.filter((one) => isNameLabel(one) || isNameHalo(one))) {
+    for (const text of texts.filter(isNameLabel)) {
       expect(text.weight, `${text.figure}: ${FR_039_NAMES_ARE_HEAVIER}`).toBe(String(S_245))
     }
   })
 
   // Spec: IMPS-1218
   it(`does not draw the cards or the ruler at that weight: ${FR_039_NOTHING_ELSE_IS_HEAVIER}`, () => {
-    for (const text of texts.filter((one) => !isNameLabel(one) && !isNameHalo(one))) {
+    for (const text of texts.filter((one) => !isNameLabel(one))) {
       expect(text.weight, `${text.figure}: ${FR_039_NOTHING_ELSE_IS_HEAVIER}`).not.toBe(String(S_245))
     }
   })
