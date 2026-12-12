@@ -396,4 +396,4 @@ Scenario: A GRS Relay older than CR-882 refuses the page origin
   And the next step of RS-100 ends with step 4, which links to the download page S-350
 ```
 - 持ち主の裁定（BGQA52 の問 1 の 2・3・4 はどれも a、2026-12-12）: 持ち主は「窓 はウインドウ で用語統一したはず。…ウインドウだと 何ウインドウなのかが分からない」と書いた。用語集は閉じるまでほかを操作できない窓を「ダイアログ」と呼ぶので、`U-69` の画面の名を用語集の名のまま「GRS Relay 接続ダイアログ」/ "GRS Relay Connection" とし、窓の題（`relayConnectionDialog` の `title`）もその名にした（`検索ウィンドウ` の題が名であるのと同じ形）。`RS-100` の手順 2・3 はその名で窓を指し、手順 4 の後に「GRS Relay を起動し直すと、アドレスが変わります。その後、手順 3 をもう一度行ってください。」/ "Starting GRS Relay again changes the address. Then do step 3 again." を足した（PR #75 のレビューの求め 2）。`RS-92` の「プライベートの窓」も「プライベート ウィンドウ」に直した（書き方は JDG-1857 の「ウィンドウ」）。
-
+- 持ち主の裁定（BGQA53 の a、2026-12-12）: `RS-100` の手順 2・3 の英語で窓を指す名を、用語集の名 `the GRS Relay Connection Dialog` にそろえた（PR #75 の読み直しのレビュー）。窓の題の英語は BGQA52 のまま `GRS Relay Connection`。
