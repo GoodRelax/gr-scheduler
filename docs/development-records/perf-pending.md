@@ -317,3 +317,4 @@
 | 321 | `CR-877`（仕様に残る「フェード」をスロープにそろえる。`src/` で変わるのは設定の日本語のラベル 2 つ（`K-94`・`K-95`）だけで、毎フレームの仕事は変わらない） | `ace7c903` | `src/adapter/screen-renderer/display-words.json` |
 | 322 | `CR-878`（遅延診断の修正の候補のボタン 3 つの語と、`IC-59` の英語の説明を替える。`src/` で変わるのは画面の語だけで、毎フレームの仕事は変わらない） | `41a0aa49` | `src/adapter/screen-renderer/display-words.json` |
 | 323 | `CR-882`（公開の GRS と手元の GRS.html を後から GRS Relay に接続する —— 仕様の段。`src/` で変わるのは生成した画面の語（窓の語の群 `relayConnectionDialog`、`RS-99`・`RS-100`・`QN-18` の語）と、生成した通知の値と面の名だけで、毎フレームの仕事は変わらない。窓を描くコードは後の実装の波） | `0d92f7fd` ほか PR #72 | `src/adapter/screen-renderer/display-words.json`・`icon-roster.json`、`src/use-case/advance-screen-session/notice-values.ts` |
+| 324 | `CR-883`（選んだ依存線（`SL-8`）の線そのものを `ZO-4` から `ZO-10` の層へ移し、地の色の縁は `ZO-4` に残す。選んだ線の要素を別の層に出すだけで、`ZO-10` はもともと選択で変わる層なので、選ぶたびの組み直しは前と同じはず。測って確かめる） | `01cc4cb4` | `src/adapter/svg-renderer/svg-renderer.ts`、`src/adapter/svg-renderer/schedule-task-figures.ts` |
