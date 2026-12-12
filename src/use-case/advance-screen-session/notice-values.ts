@@ -221,6 +221,8 @@ export type ReasonRow =
   | 'RS-92'
   | 'RS-97'
   | 'RS-98'
+  | 'RS-99'
+  | 'RS-100'
   | 'RS-15'
 
 // Spec: T-220
@@ -267,6 +269,7 @@ export type QuestionRow =
   | 'QN-15'
   | 'QN-16'
   | 'QN-17'
+  | 'QN-18'
   | 'QN-8'
 
 // Spec: T-037
@@ -365,6 +368,8 @@ export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner
   'RS-92': 'NT-5',
   'RS-97': 'NT-1',
   'RS-98': 'NT-5',
+  'RS-99': 'NT-3a',
+  'RS-100': 'NT-3a',
   'RS-15': 'NT-3a',
   'IV-1': 'NT-1',
   'IV-2': 'NT-1',
@@ -478,6 +483,8 @@ export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'h
   'RS-92': 'autoDismiss',
   'RS-97': 'show',
   'RS-98': 'autoDismiss',
+  'RS-99': 'show',
+  'RS-100': 'show',
   'RS-15': 'show',
   'IV-1': 'show',
   'IV-2': 'show',
@@ -591,6 +598,8 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'RS-92': 'RS-92',
   'RS-97': 'RS-97',
   'RS-98': 'RS-98',
+  'RS-99': 'RS-99',
+  'RS-100': 'RS-100',
   'RS-15': 'RS-15',
   'IV-1': 'IV-1',
   'IV-2': 'IV-2',
@@ -632,6 +641,7 @@ export const QUESTION_DISPLAY_OF_ROW: Readonly<Record<QuestionRow, 'ask' | 'askO
   'QN-15': 'ask',
   'QN-16': 'ask',
   'QN-17': 'ask',
+  'QN-18': 'ask',
   'QN-8': 'ask',
 }
 // </generated>

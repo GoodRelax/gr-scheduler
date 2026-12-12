@@ -8,20 +8,21 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 3 |
+| 画面に出る語 | 4 |
 | MCP の説明だけに出る語 | 2 |
 | 外との約束の群にあり、凍結した契約で突き合わなかった語 | 10 |
 | 仕様とコードの中だけの語 | 426 |
 | 確かめ済み（拠り所あり） | 1169 |
-| 計 | 1610 |
+| 計 | 1611 |
 
-## 画面に出る語（3 語）
+## 画面に出る語（4 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `collapsed` | Collapsed | 折りたたまれている |  | 日程の考え | Collapsed: the picture that a person's folds and retracts, the vertical zoom and the pins decide does not draw the task group (rows TD-1 to TD-7 of table T-329). The levels the vertical zoom leaves out are collapsed too; a row drawn because of a pin is not. A task group that the schedule filter does not draw (TD-8), or that is only scrolled off the screen, is not collapsed. The folding controls are faint by this term. Where only a person's own fold is meant, write "collapsed by a person". |
-| 2 | `openAnywayIcon` | Open Anyway | 続けて開く |  | アイコン | Leave out the broken parts and open the rest |
-| 3 | `openHyperlinkIcon` | Open Hyperlink | ハイパーリンクを開く |  | アイコン | Open the hyperlink in a new tab |
+| 2 | `relayConnectionDialog` | GRS Relay Connection Dialog | GRS Relay 接続ダイアログ |  | 画面の大きな区分 | The GRS Relay Connection Dialog: on a GRS page whose URL holds no relay key, takes the GRS Relay address that a person pastes, and connects the GRS page to GRS Relay without opening the document again. |
+| 3 | `openAnywayIcon` | Open Anyway | 続けて開く |  | アイコン | Leave out the broken parts and open the rest |
+| 4 | `openHyperlinkIcon` | Open Hyperlink | ハイパーリンクを開く |  | アイコン | Open the hyperlink in a new tab |
 
 ## MCP の説明だけに出る語（2 語）
 

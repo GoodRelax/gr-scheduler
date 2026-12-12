@@ -4586,6 +4586,28 @@
    }
   },
   {
+   "specTableRowId": "RS-99",
+   "text": {
+    "ja": "貼った文字は GRS Relay のアドレスではありません",
+    "en": "The pasted text is not a GRS Relay address."
+   },
+   "nextStep": {
+    "ja": "http://127.0.0.1: で始まり # を含むアドレスを貼ってください",
+    "en": "Paste an address that starts with http://127.0.0.1: and contains #."
+   }
+  },
+  {
+   "specTableRowId": "RS-100",
+   "text": {
+    "ja": "GRS は GRS Relay に接続できませんでした",
+    "en": "GRS could not connect to GRS Relay."
+   },
+   "nextStep": {
+    "ja": "1. アドレス バーの左のボタンを押し、「ローカル ネットワーク」を許可してください。\n2. 窓の「接続する」をもう一度押してください。\n3. それでも接続できないときは、AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを窓に貼り直してください。",
+    "en": "1. Press the button at the left of the address bar, and allow \"Local network\".\n2. Press Connect in the window again.\n3. If GRS still cannot connect, ask the AI \"Tell me the GRS Relay address\", and paste the address that the AI answers into the window."
+   }
+  },
+  {
    "specTableRowId": "RS-15",
    "text": {
     "ja": "操作を終えられませんでした",
@@ -4934,6 +4956,13 @@
    }
   },
   {
+   "specTableRowId": "QN-18",
+   "text": {
+    "ja": "GRS のページと GRS Relay の版が違います。ダウンロードページを開きますか？ ダウンロードページで、GRS と GRS Relay の両方を新しい版にしてください",
+    "en": "The GRS page and GRS Relay are different versions. Open the download page? On the download page, download the latest GRS and GRS Relay."
+   }
+  },
+  {
    "specTableRowId": "QN-8",
    "text": {
     "ja": "この操作を続けますか？ 元に戻せない変更が起きます",
@@ -5106,6 +5135,43 @@
    "text": {
     "ja": "ファイルを落とすと開きます",
     "en": "Drop the file to open the file"
+   }
+  }
+ ],
+ "relayConnectionDialog": [
+  {
+   "part": "title",
+   "text": {
+    "ja": "GRS Relay に接続する",
+    "en": "Connect to GRS Relay"
+   }
+  },
+  {
+   "part": "addressLabel",
+   "text": {
+    "ja": "GRS Relay のアドレス",
+    "en": "GRS Relay address"
+   }
+  },
+  {
+   "part": "addressHint",
+   "text": {
+    "ja": "AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを全部貼ってください。",
+    "en": "Ask the AI \"Tell me the GRS Relay address\", and paste the whole address that the AI answers."
+   }
+  },
+  {
+   "part": "connect",
+   "text": {
+    "ja": "接続する",
+    "en": "Connect"
+   }
+  },
+  {
+   "part": "cancel",
+   "text": {
+    "ja": "キャンセル",
+    "en": "Cancel"
    }
   }
  ],
