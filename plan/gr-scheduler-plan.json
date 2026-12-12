@@ -3,8 +3,8 @@
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "buildVersionUtc": "2026-12-07T15:45:26Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-12T00:58:40Z",
-    "documentUpdatedAt": "2026-12-12T00:58:40Z",
+    "scheduleDataUpdatedAt": "2026-12-12T00:59:55Z",
+    "documentUpdatedAt": "2026-12-12T00:59:55Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-12T10:00:00"
+      "statusDate": "2026-12-12T10:05:00"
     },
     "calendars": [
       {
@@ -12363,7 +12363,7 @@
         "start": "2026-12-12T20:00:00",
         "finish": "2026-12-12T21:30:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T08:40: 1.5 h placeholder (PMO).",
+        "notes": "pmo-10 2026-12-12T10:05: gate (BOSS-Coordinator 10:00, recommended by PMO): if 805 is not done by Sun 12-13 05:00, A moves after the owner UI test (owner retests the A part at 20:30, beta about 22:15). 1.5 h placeholder (PMO).",
         "parentTaskUid": 621,
         "siblingIndex": 3,
         "grs": {
@@ -13367,10 +13367,13 @@
       {
         "uid": 803,
         "name": "🌖 オーナー: B の新しい名の裁定(GQA。PO-7 は A と一緒に β の後)",
-        "start": "2026-12-12T10:00:00",
-        "finish": "2026-12-12T10:15:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T08:55: owner 12-12 08:50 (via BOSS-Coordinator): asked early through a GQA while the specs are written (by noon at the earliest), not after the reviews. 15 min placeholder in owner hours (PMO).",
+        "start": "2026-12-12T09:32:00",
+        "finish": "2026-12-12T09:57:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-12T09:32:00",
+        "actualFinish": "2026-12-12T09:57:00",
+        "notes": "pmo-10 2026-12-12T10:05: BGQA43 (owner, 09:32-09:57): B names openPageInBrowser and browserNotOpened.",
         "parentTaskUid": 621,
         "siblingIndex": 30,
         "grs": {
@@ -13681,10 +13684,13 @@
       {
         "uid": 815,
         "name": "🌖 オーナー: PO-7(公開 GRS の CSP)に ws://127.0.0.1:* を足す裁定と A の新しい名(GQA)",
-        "start": "2026-12-12T15:00:00",
-        "finish": "2026-12-12T15:15:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T10:00: A came back into the beta; the PO-7 ruling goes before the A code. 15 min placeholder in owner hours (PMO).",
+        "start": "2026-12-12T09:32:00",
+        "finish": "2026-12-12T09:57:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-12T09:32:00",
+        "actualFinish": "2026-12-12T09:57:00",
+        "notes": "pmo-10 2026-12-12T10:05: BGQA43 (owner, 09:32-09:57): ws://127.0.0.1:* goes into PO-7; the accepted Origins, the version comparison, the A window and notice words are decided. Done before the A spec ends, so the line 796->815 is removed.",
         "parentTaskUid": 621,
         "grs": {
           "style": {
@@ -13704,15 +13710,7 @@
             }
           },
           "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 796,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ]
+        }
       },
       {
         "uid": 620,
@@ -33343,6 +33341,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Owner 12-12 09:57 (via BOSS-Coordinator): A (connect a github.io or file:/// GRS to GRS Relay later) goes into the beta. 796, 801, 804, 805 move back under 621 before the owner UI test; 805 feeds 808 again; new owner ruling 815 (PO-7 and the A names, GQA) after the A spec, before the A code. Re-placed from 10:00: A spec 10:00-15:00, A and B merge 808 ends 23:00, AI functional tests and fixes end 12-13 01:30, owner UI test stays Sun 09:00-15:00 (7.5 h to spare), beta (234) 2026-12-13 21:45. Delay Diagnosis: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-12T00:59:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-12 10:00 JST (BOSS-Coordinator): BGQA43 settled 803 (B names) and 815 (PO-7 ws://127.0.0.1:*, Origins, version comparison, A window and notice words), owner 09:32-09:57. Gate on 805: Sun 12-13 05:00. No date moved; beta (234) 2026-12-13 21:45. Delay Diagnosis: unreliable 0, findings 0."
     }
   ]
 }
