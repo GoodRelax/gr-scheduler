@@ -1,6 +1,6 @@
 # CR-882 —— 公開の GRS と手元の GRS.html を、文書を開き直さずに後から GRS Relay に接続する
 
-> 状態: ⭐ **仕様を当てた（状態機械の原稿とコードはまだ）**。2026-12-12、Projects の Designer のスレッド「公開の GRS を後から Relay につなぐ仕様を書く」（枝 `claude/project-thread-ex41vt`、起点は PR #65 の枝 `claude/project-thread-cmodc1` の `3f0a228b` —— その親は develop `71ec8fc5`）。
+> 状態: ⭐ **仕様を当てた（状態機械の原稿とコードはまだ）**。2026-12-12、Projects の Designer のスレッド「公開の GRS を後から Relay につなぐ仕様を書く」（枝 `claude/project-thread-ex41vt`、起点は PR #65 の枝 `claude/project-thread-cmodc1` の `3f0a228b` —— その親は develop `71ec8fc5`。のちに PR #65 の先頭 `96afda17`（`67ddff80`）と `71ce5e26`（`5ac49f1a`）を取り込んだ）。
 > 当てる仕事: 計画のタスク 796 の「A」—— github.io や file:/// で開いた GRS の `IC-20` の窓に、AI が `readPageUrl` で答えた `pageUrl` を貼って GRS Relay に接続する。文書は開き直さない。持ち主が A を β に入れると決めた（2026-12-12、チャット「後から Relay につなぐを β に入れる」）。
 > 持ち主の裁定: BGQA43（`/mnt/project-files/b-relay-attach/goodrelax-qa-bxx-relay-attach.md` の問 3〜6）—— 問 3 a（`PO-7` に `ws://127.0.0.1:*` を足す、`CN-6` の注も）、問 4 b（取次の origin・`https://goodrelax.github.io`・`null` を受ける。会社用の GRS は会社専用に作る）、問 5 a（繋ぐときに `agentApiVersionUtc` と `schemaVersion` を比べ、違えば断って告げる）、問 6 a（窓と知らせの言葉は案のとおり）。
 > PR #65（`CR-880`）の上に積んだ —— `AG-12` の ④ と `design-mcp-relay.md` の 3.1・5・7 を同じ所で直すので、ぶつかりを無くすためである。統合役は PR #65 を先に、本 CR を後に取り込む。
@@ -22,7 +22,7 @@
 | `CR-613` の守り（`design-mcp-relay.md` の 7「`Origin` が `null` の接続も断る」） | 持ち主に問わずに決めた守り | ⚠️ 本 CR が覆す。持ち主が問 4 で `null` を受けると決めた。守りは鍵が持つ（3 節） |
 | `PO-7` の「ほかの取得元を足さない」 | 公開の GRS の CSP を `'self'` に限る | 問 3 a が `ws://127.0.0.1:*` だけを足すと決めた。「ほかを足さない」は残す |
 | design の 3.1「版の食い違いを繋ぐときに比べる道は作らない」 | 取次が配るページは同じ版なので比べない | 問 5 a が覆す。取次が繋ぐときに比べる |
-| `JDG-3175` / `CR-846`（`readPageUrl`） | AI が `pageUrl` を答える | 窓の説明は `readPageUrl` と `pageUrl` の名で人に頼ませる（問 6 a） |
+| `JDG-3175` / `CR-846`（`readPageUrl`） | AI が `pageUrl` を答える | 窓の説明は、人に AI へ「GRS Relay のアドレスを教えて」と頼ませる（BGQA49 の問 1 の 4 a が問 6 a の文を書き替えた）。AI は `AG-12` の ⑧ の案内から `readPageUrl` を呼ぶ |
 | `CR-880`（PR #65、`openPageInBrowser`） | 取次が既定のブラウザーでページを開く | 本 CR は別の道を足すだけで、`AM-37` を変えない |
 
 ### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
@@ -155,11 +155,12 @@ impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参�
 | `agentApi` の出来事 `agentApi/relayLinkOpenAsked` | 運ぶ値 `isAimedByDialog`（`AG-14` の ③。窓で渡したアドレスへ繋ぐか）。出来事の出どころの注を直す —— 今は「`Agent API` が有効になり URL が鍵と口を持つとき」だけだが、窓の「接続する」で形が合ったとき（`relayAddressMatched` の後）にもシェルが送る |
 | `agentApi` の出来事 `agentApi/relayLinkClosed` | 運ぶ値 `isRefusedForVersion`（`AG-12` の ⑦。閉じる符号が 4000 か） |
 | `agentApiRelayLinkStateMachine.opening` | 運ぶ値 `isAimedByDialog` |
-| 升 `opening` × `relayLinkClosed` | → `unlinked` [`isAimedByDialog` & not `isRefusedForVersion`] / `raiseNotice`（`RS-100`）（`AG-14` の ⑤）。`Agent API` は有効のまま。シェルは、窓で渡したアドレスを持ったまま `screen/relayConnectionAsked` を送り、窓を開き直す —— 入力欄にはシェルが持つアドレスを入れて描く（出来事は 1 つの領域にしか届かないので、`agentApi` の升から `openSurface` を動かさない）<br>→ `unlinked` [not `isAimedByDialog` & not `isRefusedForVersion`]（今のまま。告げない）<br>→ `unlinked` [`isRefusedForVersion`] / `fileFlow/changeQuestionRaised`（問い `QN-18`、`owedAction` は `S-350` を新しいタブで開く）（`AG-12` の ②） |
-| 升 `linked`・`retrying`・`relinked` × `relayLinkClosed` | → `unlinked` [`isRefusedForVersion`] / `fileFlow/changeQuestionRaised`（問い `QN-18`、`owedAction` は `S-350` を新しいタブで開く）（`AG-12` の ②。繋ぎ直さない）<br>今の枝には、どれにもガード `not isRefusedForVersion` を足す —— ⭐ 枝の順で決めず、ガードを互いに排他にする（PR #72 のレビュー M3）。版の違いは初めの試みでは開く前に閉じない（取次は鍵を照らした後に 4000 で閉じる）ので、`linked` からも `retrying` からも届く |
+| 升 `opening` × `relayLinkClosed` | → `unlinked` [`isAimedByDialog` & not `isRefusedForVersion`] / `raiseNotice`（`RS-100`）（`AG-14` の ⑤）。`Agent API` は有効のまま。シェルは、窓で渡したアドレスを持ったまま `screen/relayConnectionAsked` を送り、窓を開き直す —— 入力欄にはシェルが持つアドレスを入れて描く（出来事は 1 つの領域にしか届かないので、`agentApi` の升から `openSurface` を動かさない）<br>→ `unlinked` [not `isAimedByDialog` & not `isRefusedForVersion`]（今のまま。告げない）<br>→ `unlinked` [`isRefusedForVersion`] / `agentApi` の副作用 `raiseRelayVersionQuestion` —— シェルがその副作用を走らせ、`fileFlow/changeQuestionRaised`（問い `QN-18`、`owedAction` は `S-350` を新しいタブで開く）を送る（`AG-12` の ②） |
+| 升 `linked`・`retrying`・`relinked` × `relayLinkClosed` | → `unlinked` [`isRefusedForVersion`] / `agentApi` の副作用 `raiseRelayVersionQuestion` —— シェルがその副作用を走らせ、`fileFlow/changeQuestionRaised`（問い `QN-18`、`owedAction` は `S-350` を新しいタブで開く）を送る（`AG-12` の ②。繋ぎ直さない）<br>今の枝には、どれにもガード `not isRefusedForVersion` を足す —— ⭐ 枝の順で決めず、ガードを互いに排他にする（PR #72 のレビュー M3）。版の違いは初めの試みでは開く前に閉じない（取次は鍵を照らした後に 4000 で閉じる）ので、`linked` からも `retrying` からも届く |
 | `openSurface` の面 | `surfaceName` の値に `U-69` を足す。ガード `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） |
 | 升 `openSurface` の閉 × `screen/relayConnectionAsked` | → 開（`U-69`）（`AG-14` の ①）。開いている面があれば差し替える（`S-99g`、`U-60` と同じ升の形） |
 | 新しい出来事 `relayConnectionAnswered`（入力: `U-69` の 2 つのボタン。運ぶ値 `isProceeding`） | [`isRelayConnectionSurface` & `isProceeding`] / `checkRelayAddress`（シェルが入力欄の文字を照らす）<br>[`isRelayConnectionSurface` & not `isProceeding`] → 閉（`AG-14` の ④） |
+| ⭐ 領域をまたぐ作り（PR #72 のレビュー 2 回目 n4） | 出来事は 1 つの領域にしか届かないので、ある領域の升は別の領域の出来事を直に起こさない。升は自分の領域の副作用を出し、シェルがその副作用を走らせて別の領域の出来事を送る —— 窓を立てる `screen/relayConnectionAsked` も、`QN-18` を出す `fileFlow/changeQuestionRaised` も、この形である（PR #74 の作りと同じ） |
 | 新しい出来事 `relayAddressMatched`（副作用の結果） | → 閉 / シェルが宛先を窓のアドレスに据え、`relayLinkCloseAsked` と `relayLinkOpenAsked`（`isAimedByDialog` 真）を送る（`AG-14` の ③）。⚠️ 別のページが既に繋がっているときは、取次が 1008 で断り（`AG-12` の ③）、今どおり `RS-90` を告げる（6.3 の場面） |
 | 新しい出来事 `relayAddressMismatched`（副作用の結果） | → 自己（開いたまま）/ `raiseNotice`（`RS-99`）（`AG-14` の ③） |
 | 升 `agentApiEnablingStateMachine.enabled` × `agentApiEntryPressed` | 今の升のまま。シェルは窓で渡された宛先を捨てる（`AG-14` の ⑥） |
@@ -320,9 +321,15 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
 | `rulings.md` | BGQA49 の問 1・問 2 の逐語（問 1「返ってきた pageUrl を貼り直してください で、よく分からなくなった。主語、動詞、他動詞の場合は目的語を明記しろ。NDD基準に従え。」→ `RS-100` の文を起こし直した。問 2「a だが、ダウンロードページがどこか分からんぞ。ダウンロードページを開きますか？ yes/ no が欲しいな。」→ `RS-101` を問い `QN-18` に替えた）。状態 仕様に適用済（文は下の ❓ 1・2 で持ち主が確かめる） |
 | `rulings.md` | 持ち主が下の ❓ に答えたら、その裁定 |
 | `perf-pending.md` | 本 CR が 323 の行を足した（検査 66）。統合役は手元の測定で行を閉じる |
+| `history/W5-framework.md` | `mcp-relay-server` の表に `UF-245` `page-admission.ts`（pure）の行を、中身を書く実装の波（PR #74）が 🔧 で足す —— 本枝のファイルは空の殻なので、検査 24 は本枝では赤い（`default-browser.ts` の分は PR #65 の） |
+| 取り込む順 | PR #65 → 本 PR → PR #74。PR #65 と develop（PR #64 の後）の衝突 6 ファイル（`dist/index.html`・`changelog.md`・`test-inventory.md`・`source-relations.json`・`spec-ch4-15.md`・`mcp-tool-descriptions.json`）は、PR #65 だけでも出る（2026-12-12 に `git merge --no-commit` で確かめた）。PR #65 が develop と合わさった後、本枝は PR #65 をもう一度取り込む。`AG-12` は 1 行なので、文字の上のぶつかりは手で合わせる |
 | 図 | `npm run gen:relations` は `source-relations.json` を書いたが、図を描く道具（drawio-uml）がクラウドに無いので図は描き直していない（`CR-880` と同じく、統合役が手元で描き直す） |
 
 持ち主への問い: 残 ❓ 0。1〜3 は BGQA49 で答えが出た（2026-12-12）。
+
+⭐ PR #72 のレビュー 2 回目の n5・n6 は、持ち主が BGQA49 で選んだ文に触れるので、文を変えずに記録だけにした:
+- n5（`RS-100` の手順 2 の「窓の「接続する」」を「「GRS Relay に接続する」の「接続する」」にする案）: 持ち主は問 1 の 2 で「「GRS Relay に接続する」が何のことかわからん」と書いた。窓を題で名指すと、その分かりにくさに戻るので、「窓」のままにした。窓は開いたままで人の目の前にある。
+- n6（`QN-18` の日本語「新しい版にしてください」と英語 "download the latest" の揃い）: 持ち主は問 2 の 2 で案のままと答えた。揃えるなら、持ち主に問い直す。
 
 1. ✅ **`RS-100` の文と仕組み（BGQA49 の問 1 の 3 は a、問 1 の 4 は a）。** 持ち主は問 1 の 2 の文を差し戻し（「AI に readPageUrl を呼ばせてください。の意味が分からん」「もっとシンプルにならんのか？ ならない場合はせめて 1. 2. ... と箇条書きにしろ」）、問 1 の 3 で案 a（窓を開き直す仕組みと、手順 3 つ）を、問 1 の 4 で窓の説明 `addressHint` の書き直しを選んだ。本 CR が当てた文:
    - 文: 「GRS は GRS Relay に接続できませんでした」/ "GRS could not connect to GRS Relay."
