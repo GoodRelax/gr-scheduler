@@ -5,10 +5,10 @@
 > 持ち主の裁定: BGQA43（`/mnt/project-files/b-relay-attach/goodrelax-qa-bxx-relay-attach.md` の問 3〜6）—— 問 3 a（`PO-7` に `ws://127.0.0.1:*` を足す、`CN-6` の注も）、問 4 b（取次の origin・`https://goodrelax.github.io`・`null` を受ける。会社用の GRS は会社専用に作る）、問 5 a（繋ぐときに `agentApiVersionUtc` と `schemaVersion` を比べ、違えば断って告げる）、問 6 a（窓と知らせの言葉は案のとおり）。
 > PR #65（`CR-880`）の上に積んだ —— `AG-12` の ④ と `design-mcp-relay.md` の 3.1・5・7 を同じ所で直すので、ぶつかりを無くすためである。統合役は PR #65 を先に、本 CR を後に取り込む。
 > 新しい ID（2026-12-12 01:30 UTC に、本枝の起点 `3f0a228b` と、開いている PR #64・#66・#67・#68 の枝の差分で測った。`retired.py` も引いた）:
-> 表 T-035 の `AG-14`（`AG` は `AG-1`〜`AG-12`、`AG-11` は退役。`AG-13` は `docs/review/inventory/A04-decided-discarded.md` が昔の別の意味で使ったので飛ばした —— 02 の 2.6「古い名前を別の用語に使い回さない」）、表 T-103 の `U-69`（最大は `U-68`）、表 T-233 の `RS-99`・`RS-100`・`RS-101`（最大は `RS-98`）、`EP-25`（最大は `EP-24`）。
+> 表 T-035 の `AG-14`（`AG` は `AG-1`〜`AG-12`、`AG-11` は退役。`AG-13` は `docs/review/inventory/A04-decided-discarded.md` が昔の別の意味で使ったので飛ばした —— 02 の 2.6「古い名前を別の用語に使い回さない」）、表 T-103 の `U-69`（最大は `U-68`）、表 T-233 の `RS-99`・`RS-100`（最大は `RS-98`）、表 T-234 の `QN-18`（最大は `QN-17`）、`EP-25`（最大は `EP-24`）。⭐ 初めの版は版の違いを理由 `RS-101` で告げたが、BGQA49 の問 2（持ち主「ダウンロードページを開きますか？ yes/ no が欲しい」）で問い `QN-18` に替え、`RS-101` は出さなかった（一度も develop に入っていないので退役の行は要らない）。
 > 測った命令: `grep -ohE "\bAG-[0-9]+[a-z]?\b" -r docs/spec | sort -u`、`grep -ohE "\bU-[0-9]+\b" -r docs/spec | sort -t- -k2 -n -u | tail -1`（`RS`・`EP` も同じ）、`git diff origin/develop...origin/<枝> | grep -oE "\b(AG-1[1-9]|U-69|RS-99|RS-10[0-9]|EP-25)\b"`（どの枝にも無い）。
 > CR の番号: `change-request/` の最大は `CR-878`、開いている PR が `CR-879`（#64）・`CR-880`（#65・#68）・`CR-881`（#67）を使う（`gh api "repos/GoodRelax/gr-scheduler/pulls?state=open"`、2026-12-12 01:05 UTC）ので `CR-882` とした。
-> 触ってよいファイル: 本書、`docs/spec/spec-ch6-7.md`（`PO-7`）、`docs/spec/spec-ch1-3.md`（`CN-6`・`CHN-13`）、`docs/spec/spec-ch4-15.md`（`AG-12` の ① ② ⑦、`AG-14`）、`docs/spec/spec-ch4-09.md`（`UZ-13`）、`docs/spec/spec-ch4-14.md`（`EP-25`）、`docs/spec/spec-ch4-13.md`（`FR-020` の後の文の「表 T-103 の 65 行」を 66 行に —— 検査 9 が数を照らす）、`docs/spec/_assets/design-mcp-relay.md`（1・3.1・3.2・4・5・7）、`docs/spec/_source/glossary-tables.json`（`U-69`）、`docs/spec/_source/glossary.json`（1 語）、`docs/spec/_source/notice-reasons.json`（`RS-99`〜`RS-101`）、`docs/spec/_source/display-words.json`（理由 3 つの語と窓の語）、`tools/generate_display_words.py`（窓の語の群を 1 つ）、`docs/development-records/changelog.md`（1 行）・`docs/development-records/test-inventory.md`（生成）、それらから `npm run gen` が書く生成物（`source-relations.json` を含む）、表 T-233 と辞書の数と対を押さえる試験 3 ファイル（`cr-712-…`・`t-233-reason-words-tell-the-row…`・`display-words.contract…`）。
+> 触ってよいファイル: 本書、`docs/spec/spec-ch6-7.md`（`PO-7`）、`docs/spec/spec-ch1-3.md`（`CN-6`・`CHN-13`）、`docs/spec/spec-ch4-15.md`（`AG-12` の ① ② ⑦、`AG-14`）、`docs/spec/spec-ch4-09.md`（`UZ-13`）、`docs/spec/spec-ch4-14.md`（`EP-25`）、`docs/spec/spec-ch4-13.md`（`FR-020` の後の文の「表 T-103 の 65 行」を 66 行に —— 検査 9 が数を照らす）、`docs/spec/_assets/design-mcp-relay.md`（1・3.1・3.2・4・5・7）、`docs/spec/_source/glossary-tables.json`（`U-69`）、`docs/spec/_source/glossary.json`（1 語）、`docs/spec/_source/notice-reasons.json`（`RS-99`・`RS-100`・`QN-18`）、`docs/spec/_source/display-words.json`（理由 2 つと問い 1 つの語と窓の語）、`tools/generate_display_words.py`（窓の語の群を 1 つ）、`docs/development-records/changelog.md`（1 行）・`docs/development-records/perf-pending.md`（1 行）・`docs/development-records/test-inventory.md`（生成）、それらから `npm run gen` が書く生成物（`source-relations.json` を含む）、表 T-233 と辞書の数と対を押さえる試験 3 ファイル（`cr-712-…`・`t-233-reason-words-tell-the-row…`・`display-words.contract…`）。
 
 ---
 
@@ -34,19 +34,19 @@
 `docs/development-rules/07-review-standards.md` の **R1**（要求品質）、**`R2`**（規則の在り処が 1 つ、Naming、互換性）、外に出る文の決まり（代名詞を使わず指す物の名を書く・主語と動詞・受け身）、用語集、`docs/development-rules/user-wording.md`。
 
 - 出たこと（`R2`、在り処）: 窓の規則は新しい行 `AG-14` が 1 か所で持つ。取次の origin と版の規則は `AG-12` の ⑦、繋ぎ直しと告げ方は `AG-12` の ② が持つ。design は組み方（最初の文の鍵・閉じる符号 4000・3 つの origin の照らし方）だけを持ち、行を指す。窓の語は `display-words.json` だけが持ち、仕様の文は群の名 `relayConnectionDialog` で指す。
-- 出たこと（R1、検証可能性）: 「窓を立てる・立てない」「形に合う・合わない」「初めの試みが開く前に閉じたら `RS-100`」「閉じる符号 4000 なら `RS-101` で繋ぎ直さない」を、6 節の Gherkin で確かめられる形にした。Local Network Access の許可を求めるかはブラウザーが決めるので要求にせず、手元の実機で測る（`AG-14` の末尾の ⚠️、6 節）。
-- 出たこと（R1、曖昧さ）: 「取次のアドレスの形」を `http://127.0.0.1:<口>/#<鍵>`（口は 1〜65535 の 10 進、`/` は無くてもよい、鍵は空でない）と書き切った。`localhost` は受けない —— `PO-7` が `127.0.0.1` だけを許し、取次の `pageUrl` も `127.0.0.1` で書く。
+- 出たこと（R1、検証可能性）: 「窓を立てる・立てない」「形に合う・合わない」「初めの試みが開く前に閉じたら `RS-100`」「閉じる符号 4000 なら繋ぎ直さずに `QN-18` で問う」を、6 節の Gherkin で確かめられる形にした。Local Network Access の許可を求めるかはブラウザーが決めるので要求にせず、手元の実機で測る（`AG-14` の末尾の ⚠️、6 節）。
+- 出たこと（R1、曖昧さ）: 「取次のアドレスの形」を `http://127.0.0.1:<口>/#<鍵>`（口は 1〜65535 の 10 進、`/` は無くてもよい、鍵は base64url の 43 文字 —— 取次が作る 32 バイトの鍵の書き方）と書き切った。`localhost` は受けない —— `PO-7` が `127.0.0.1` だけを許し、取次の `pageUrl` も `127.0.0.1` で書く。
 - 出たこと（`R2`、互換性）: 取次とページのあいだの最初の文（`relayKeyPresented`）に鍵を 2 つ足した。古いページ（2 つの版を送らない）は版の違いとして断る。取次が配るページは取次と同じ組み立てなので、取次から開く道は変わらない。`Agent API` の呼び方（表 T-107・表 T-400）も、`GRS JSON` も変わらないので、`Agent API` の版は上げない。
-- 出たこと（Naming）: 新しい内部の名は、面 `U-69` の用語集の名 `Relay Connection Dialog`（`GRS Relay 接続ダイアログ`）、窓の語の群 `relayConnectionDialog`（部分 `title`・`addressLabel`・`addressHint`・`connect`・`cancel`）、最初の文の鍵 `agentApiVersionUtc`・`schemaVersionUtc`（メンバ `AM-1`・`AM-2` と同じ名、OKPN）。面の名は `Watermark Unlock Dialog`・`Difference Review Dialog` と同じ「何の＋Dialog」の形。用語集の名は画面に出ない（画面の題は窓の語の `title`）。
-- 出たこと（外に出る文）: 窓と知らせの言葉は BGQA43 の問 6 の案のとおり（持ち主の裁定）。英語の `RS-101` だけは問 5 の文から起こした訳であり、裁定を取る（7 節の ❓）。どの文も `it`・`this`・`they` を使わず、`GRS Relay`・`pageUrl`・`アドレス` と名で書いた。UW-10（接続する / connect）・UW-11（GRS Relay）・UW-1（ダウンロードする）・UW-2（ダウンロードページ）に合う。
+- 出たこと（Naming）: 新しい内部の名は、面 `U-69` の用語集の名 `GRS Relay Connection Dialog`（`GRS Relay 接続ダイアログ`。7 節の ❓ 3）、窓の語の群 `relayConnectionDialog`（部分 `title`・`addressLabel`・`addressHint`・`connect`・`cancel`）、最初の文の鍵 `agentApiVersionUtc`・`schemaVersionUtc`（メンバ `AM-1`・`AM-2` と同じ名、OKPN。BGQA43 の問 5 の「schemaVersion」は `AM-2` の `schemaVersionUtc` を指すと読んだ）。面の名は `Watermark Unlock Dialog`・`Difference Review Dialog` と同じ「何の＋Dialog」の形。用語集の名は画面に出ない（画面の題は窓の語の `title`）。
+- 出たこと（外に出る文）: 窓の言葉と `RS-99` は BGQA43 の問 6 の案のとおり（持ち主の裁定）。`RS-100` は BGQA49 の問 1（持ち主「主語、動詞、他動詞の場合は目的語を明記しろ」）で、`QN-18` は問 2 で文を起こし直した（7 節の ❓ 1・2）。どの文も `it`・`this`・`they` を使わず、`GRS Relay`・`pageUrl`・`アドレス` と名で書いた。UW-10（接続する / connect）・UW-11（GRS Relay）・UW-1（ダウンロードする）・UW-2（ダウンロードページ）に合う。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
 1. ⭐ **窓は `IC-20` が「無効 → 有効」に変わる押しで立て、`Agent API` は窓を閉じても有効のままにした（`AG-14` の ① ④）。** 今も公開のページで `IC-20` を押すと、ページの中の `Agent API`（`CHN-5`）が有効になる。窓を足しても、その振る舞いを変えない。別の案（窓で「接続する」を押すまで有効にしない）は、今の振る舞いを変えるので採らなかった。
 2. ⭐ **記憶（`IMPS-1069`）から有効になった起動では窓を立てない。** 人が押していないのに窓が立つと、開くたびに窓が出て邪魔になる。窓を出したい人は `IC-20` を 2 度押す（`AG-14` の ① の ⚠️）。
 3. ⭐ **貼ったアドレスはブラウザーにも文書にも書かず、ページの URL も書き換えない（`AG-14` の ③）。** 取次は起動ごとに口と鍵を変えるので、覚えても次に役立たない。URL の断片に鍵を書くと、開き直したページが止まった取次の古い鍵で繋ぎに行く。
-4. ⭐ **窓で渡したアドレスへの初めの試みが開く前に閉じたら、`RS-100` を告げる（`AG-14` の ⑤）。** URL の断片の鍵の試みでは今どおり告げない（`AG-12` の ②）。人が自分で「接続する」を押したのに黙ると、何も起きなかったように見える。
-5. ⭐ **版の違いは、閉じる符号 4000 で知らせる（design の 3.2・5）。** ページが鍵の違い（1008）と版の違いを見分け、`RS-90` ではなく `RS-101` を告げるためである。4000 は WebSocket の決まりがアプリに任せる符号の初めである。
+4. ⭐ **窓で渡したアドレスへの初めの試みが開く前に閉じたら、`RS-100` を告げる（`AG-14` の ⑤）。** URL の断片の鍵の試みでは今どおり告げない（`AG-12` の ②）。人が自分で「接続する」を押したのに黙ると、何も起きなかったように見える。告げた後は `Agent API` を無効に戻し、記憶にも無効を書く（PR #72 のレビュー）—— 有効のまま残すと、人が `IC-20` を押すと無効になるだけで窓が立たず、貼り直す道が 2 度押しになる。
+5. ⭐ **版の違いは、閉じる符号 4000 で知らせる（design の 3.2・5）。** ページが鍵の違い（1008）と版の違いを見分け、`RS-90` ではなく `QN-18` で問うためである。4000 は WebSocket の決まりがアプリに任せる符号の初めである。
 6. ⭐ **版の照合は 2 つの版のどちらかが違えば断る。片方だけを比べる案は採らなかった。** `agentApiVersionUtc` が違えば道具の一覧（表 T-107）が違い、`schemaVersionUtc` が違えば `readSchema` の答えが違う。どちらも AI が読んだ形とページの受ける形を食い違わせる。
 7. ⭐ **入力欄の文字は伏せない（`AG-14` の ②）。** 人は AI の会話から写したアドレスを、貼った後に目で確かめる。鍵は AI の会話にも出ており、伏せても守りは増えない。
 8. ⭐ **窓のボタンに 表 T-109 の行を与えない（`WM-7` と同じ）。** 語は `display-words.json` の群が持つ。
@@ -64,23 +64,24 @@
 | 1 | CSP に `ws://127.0.0.1:*` を足す。`localhost`・`wss:`・`http:` を足さないと書く | 表 T-232 の `PO-7` | `docs/spec/spec-ch6-7.md` |
 | 2 | 外へ通信しないことの注に、`127.0.0.1` の WebSocket と窓の道を足す | 表 T-003 の `CN-6` | `docs/spec/spec-ch1-3.md` |
 | 3 | 経路の「どこから」に、公開の GRS と手元のファイルのページを足す | 表 T-008 の `CHN-13` | 同 |
-| 4 | ① に窓の道、② に「窓でアドレスを渡すまで試みない」「版の違いは `RS-101` で繋ぎ直さない」、⑦ に 3 つの origin・`null` の守り・版の照合 | 表 T-035 の `AG-12` | `docs/spec/spec-ch4-15.md` |
+| 4 | ① に窓の道、② に「窓でアドレスを渡すまで試みない」「版の違いは繋ぎ直さずに `QN-18` で問い、はいなら `S-350` を開く」、⑦ に 3 つの origin・`null` の守り・鍵を先に照らしてから版の照合・最初の文の締め切り | 表 T-035 の `AG-12` | `docs/spec/spec-ch4-15.md` |
 | 5 | 新しい行: 窓を立てる・置くもの・形の照合・キャンセル・初めの試みの失敗・繋いだ後 | 表 T-035 の `AG-14` | 同 |
 | 6 | 新しい行: 窓の面 | 表 T-103 の `U-69` | `glossary-tables.json`（生成: `tbl-glossary.md`）、`glossary.json`（1 語） |
-| 7 | 新しい理由 3 つ: 形に合わない・初めの試みが開く前に閉じた・版の違いで断られた | 表 T-233 の `RS-99`・`RS-100`・`RS-101` | `notice-reasons.json`（生成: `tbl-notice-reasons.md`・`notice-values.ts`）、`display-words.json` |
+| 7 | 新しい理由 2 つ（形に合わない・初めの試みが開く前に閉じた）と問い 1 つ（版の違いで断られた。ダウンロードページを開くか） | 表 T-233 の `RS-99`・`RS-100`、表 T-234 の `QN-18` | `notice-reasons.json`（生成: `tbl-notice-reasons.md`・`notice-values.ts`）、`display-words.json` |
 | 8 | 窓の語の群 `relayConnectionDialog`（題・入力欄の名・説明・2 つのボタン） | — | `display-words.json`、`tools/generate_display_words.py`（生成: `src/adapter/screen-renderer/display-words.json`） |
 | 9 | 面の前後に `U-69` を足す | 表 T-337 の `UZ-13` | `docs/spec/spec-ch4-09.md` |
 | 10 | エクスポートの絵に描かない | 表 T-076 の `EP-25` | `docs/spec/spec-ch4-14.md` |
 | 11 | 1 に窓の道、3.1 の「版を比べない」を「比べる」に、3.2 に最初の文の 2 つの版と 3 つの origin、4 の 3・4、5 に窓の初めの試みと閉じる符号 4000、7 に 3 つの origin と `null` の守り | — | `docs/spec/_assets/design-mcp-relay.md` |
 | 12 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
+| 13 | 測る待ちの表に 1 行（`src/` の生成物が変わるので —— 検査 66） | — | `docs/development-records/perf-pending.md` |
 
 ## 2. 影響（`impact.py` と `induced.py` で測った。8 節に再現の手順）
 
 ```
 誘導部分グラフ（AG-12 PO-7 CN-6 CHN-13 IC-20 FR-065 FR-150 FR-064 U-60 RS-90 T-296 S-99g）: 閉路 1（大きさ 3: AG-12 FR-150 RS-90）
-  → 当てる前に測った。RS-90 の行は変えない。AG-12 と、新しく AG-12 ↔ AG-14 ↔ RS-99/RS-100/RS-101 ↔ U-69 の
-    小さな閉路（値の行と規則の行の作法）ができるので、AG-12・AG-14・RS-99〜101・U-69 を 1 つの計画で 1 度に書いた（02 の 1 の 3）
-当てた後の誘導部分グラフ（AG-12 AG-14 U-69 RS-99 RS-100 RS-101 PO-7 FR-150）: 閉路 1（大きさ 7: AG-12 AG-14 FR-150 RS-100 RS-101 RS-99 U-69）
+  → 当てる前に測った。RS-90 の行は変えない。AG-12 と、新しく AG-12 ↔ AG-14 ↔ RS-99/RS-100/QN-18 ↔ U-69 の
+    小さな閉路（値の行と規則の行の作法）ができるので、AG-12・AG-14・RS-99・RS-100・QN-18・U-69 を 1 つの計画で 1 度に書いた（02 の 1 の 3）
+当てた後の誘導部分グラフ（AG-12 AG-14 U-69 RS-99 RS-100 QN-18 PO-7 FR-150）: 閉路 1（大きさ 7: AG-12 AG-14 FR-150 QN-18 RS-100 RS-99 U-69）
   → 予測どおり。7 つとも同じ 1 度の編集で書いた
 impact.py PO-7: 参照 3（1.9 の CN-6、2.3 の CHN-13、design の 3.2）—— 3 つとも本 CR で直した
 impact.py AG-12: 要求 1（FR-150）、参照 93（1.9・2.2・2.3・2.4・5.2・5.3・6.1、design の 1〜7）
@@ -93,7 +94,7 @@ impact.py S-99g: 要求 8、参照 29 —— 列挙は UZ-13 だけ
 impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参照 10 —— CN-6 の本文（実行時に外部へ通信しない）は変えず、注だけを足した
 外部契約: GRS が配る HTML の CSP が変わる（connect-src に 1 つ足す）。取次とページのあいだの最初の文に鍵が 2 つ増える
           （版の照合）。Agent API の呼び方・GRS JSON・MCP の道具は変わらない → Agent API の版は上げない。
-生成: tbl-glossary.md（U-69）・tbl-notice-reasons.md（RS-99〜101）・tbl-row-id-prefixes.md（AG・EP・RS・U の数）・
+生成: tbl-glossary.md（U-69）・tbl-notice-reasons.md（RS-99・RS-100・QN-18）・tbl-row-id-prefixes.md（AG・EP・RS・QN・U の数）・
       notice-values.ts の生成の区画・src/adapter/screen-renderer/display-words.json・icon-roster.json（U-69 の名）・
       source-relations.json・用語集の見直しの 2 つ
 ```
@@ -129,14 +130,14 @@ impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参�
 | --- | --- | --- | --- | --- |
 | tables | 変わらない | 400 | 400 | 当たり |
 | figures | 変わらない | 30 | 30 | 当たり |
-| rows | +6（`AG-14`・`U-69`・`RS-99`・`RS-100`・`RS-101`・`EP-25`） | 3607 | 3613 | 当たり |
+| rows | +6（`AG-14`・`U-69`・`RS-99`・`RS-100`・`QN-18`・`EP-25`） | 3609（PR #65 の先 `96afda17` を取り込んだ後。`3f0a228b` では 3607） | 3615 | 当たり |
 | uids | 変わらない | 232 | 232 | 当たり |
-| 接頭辞ごとの行（`AG` / `EP` / `RS` / `U`） | +1 / +1 / +3 / +1 | 12 / 24 / 86 / 65 | 13 / 25 / 89 / 66 | 当たり |
+| 接頭辞ごとの行（`AG` / `EP` / `RS` / `QN` / `U`） | +1 / +1 / +2 / +1 / +1 | 12 / 24 / 86 / 14 / 65 | 13 / 25 / 88 / 15 / 66 | 当たり（BGQA49 の後に測り直した） |
 | 窓の語の群（`display-words.json` の部分） | +5 | 0 | 5 | 当たり |
 
 ## 6. 継ぎ目（状態機械の原稿とコード）と試験 —— 別の席（Implementer）に回す
 
-⚠️ **本 CR の後、窓はまだ立たず、取次はまだ 3 つの origin も版も照らさない。** 理由の行（`RS-99`〜`RS-101`）と窓の語は生成されるが、読むコードがまだ無い。
+⚠️ **本 CR の後、窓はまだ立たず、取次はまだ 3 つの origin も版も照らさない。** 理由の行（`RS-99`・`RS-100`）・問いの行（`QN-18`）と窓の語は生成されるが、読むコードがまだ無い。
 ⚠️ `npm run typecheck` の赤は PR #65 から受け継いだ 1 件（`OPEN_PAGE_IN_BROWSER`、TS6133）だけであり、本 CR は増やさない。
 ⚠️ 試験 `display-words.contract.test.ts` は、窓の語の 5 つを「どのフレームも窓を立てない」として名で外している（`drop`）。実装の波は、その外しを消し、窓を立てるフレームで 5 つの語が描かれる場所（`place`）に替える。
 ⚠️ 検査 97（R1b の追跡の穴）は、`AG-14` と `EP-25` が実装も試験も持たないので 387 → 389 で赤い。実装の波で戻る。基準線は統合役が持つので、本 CR は動かしていない。
@@ -147,15 +148,15 @@ impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参�
 | 領域・ステートマシン | 足すもの |
 | --- | --- |
 | `screen` の新しい出来事 `screen/relayConnectionAsked` | 副作用の結果（`storeAgentApiEnabling` の後、`IC-20` の押しで `Agent API` が無効から有効になり、ページの URL が断片に鍵を持たないか口を持たないとき、シェルが送る —— `agentApi/relayLinkOpenAsked` と同じ作り）: `AG-14` の ①。運ぶ値は無い。⭐ 出来事は 1 つの領域にしか届かず、ガードの `in` も同じ領域に限るので、`agentApi` の出来事で `openSurface` を動かさない（Implementer の指摘、2026-12-12）。記憶から有効にした起動（`rememberedEnablingLoaded`）では送らない |
-| `agentApi` の出来事 `agentApi/relayLinkOpenAsked` | 運ぶ値 `isAimedByDialog`（`AG-14` の ③。窓で渡したアドレスへ繋ぐか） |
+| `agentApi` の出来事 `agentApi/relayLinkOpenAsked` | 運ぶ値 `isAimedByDialog`（`AG-14` の ③。窓で渡したアドレスへ繋ぐか）。出来事の出どころの注を直す —— 今は「`Agent API` が有効になり URL が鍵と口を持つとき」だけだが、窓の「接続する」で形が合ったとき（`relayAddressMatched` の後）にもシェルが送る |
 | `agentApi` の出来事 `agentApi/relayLinkClosed` | 運ぶ値 `isRefusedForVersion`（`AG-12` の ⑦。閉じる符号が 4000 か） |
 | `agentApiRelayLinkStateMachine.opening` | 運ぶ値 `isAimedByDialog` |
-| 升 `opening` × `relayLinkClosed` | → `unlinked` [`isAimedByDialog`] / `raiseNotice`（`RS-100`）（`AG-14` の ⑤）<br>→ `unlinked` [not `isAimedByDialog`]（今のまま。告げない） |
-| 升 `linked`・`retrying`・`relinked` × `relayLinkClosed` | 今の枝より先に → `unlinked` [`isRefusedForVersion`] / `raiseNotice`（`RS-101`）（`AG-12` の ②。繋ぎ直さない） |
+| 升 `opening` × `relayLinkClosed` | → `unlinked` [`isAimedByDialog` & not `isRefusedForVersion`] / `raiseNotice`（`RS-100`）・`agentApiEntryPressed` と同じ「無効にする」副作用（`Agent API` を無効に戻し、`storeAgentApiEnabling` で記憶にも無効を書く）（`AG-14` の ⑤）<br>→ `unlinked` [not `isAimedByDialog` & not `isRefusedForVersion`]（今のまま。告げない）<br>→ `unlinked` [`isRefusedForVersion`] / `fileFlow/changeQuestionRaised`（問い `QN-18`、`owedAction` は `S-350` を新しいタブで開く）（`AG-12` の ②） |
+| 升 `linked`・`retrying`・`relinked` × `relayLinkClosed` | → `unlinked` [`isRefusedForVersion`] / `fileFlow/changeQuestionRaised`（問い `QN-18`、`owedAction` は `S-350` を新しいタブで開く）（`AG-12` の ②。繋ぎ直さない）<br>今の枝には、どれにもガード `not isRefusedForVersion` を足す —— ⭐ 枝の順で決めず、ガードを互いに排他にする（PR #72 のレビュー M3）。版の違いは初めの試みでは開く前に閉じない（取次は鍵を照らした後に 4000 で閉じる）ので、`linked` からも `retrying` からも届く |
 | `openSurface` の面 | `surfaceName` の値に `U-69` を足す。ガード `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） |
 | 升 `openSurface` の閉 × `screen/relayConnectionAsked` | → 開（`U-69`）（`AG-14` の ①）。開いている面があれば差し替える（`S-99g`、`U-60` と同じ升の形） |
 | 新しい出来事 `relayConnectionAnswered`（入力: `U-69` の 2 つのボタン。運ぶ値 `isProceeding`） | [`isRelayConnectionSurface` & `isProceeding`] / `checkRelayAddress`（シェルが入力欄の文字を照らす）<br>[`isRelayConnectionSurface` & not `isProceeding`] → 閉（`AG-14` の ④） |
-| 新しい出来事 `relayAddressMatched`（副作用の結果） | → 閉 / シェルが宛先を窓のアドレスに据え、`relayLinkCloseAsked` と `relayLinkOpenAsked`（`isAimedByDialog` 真）を送る（`AG-14` の ③） |
+| 新しい出来事 `relayAddressMatched`（副作用の結果） | → 閉 / シェルが宛先を窓のアドレスに据え、`relayLinkCloseAsked` と `relayLinkOpenAsked`（`isAimedByDialog` 真）を送る（`AG-14` の ③）。⚠️ 別のページが既に繋がっているときは、取次が 1008 で断り（`AG-12` の ③）、今どおり `RS-90` を告げる（6.3 の場面） |
 | 新しい出来事 `relayAddressMismatched`（副作用の結果） | → 自己（開いたまま）/ `raiseNotice`（`RS-99`）（`AG-14` の ③） |
 | 升 `agentApiEnablingStateMachine.enabled` × `agentApiEntryPressed` | 今の升のまま。シェルは窓で渡された宛先を捨てる（`AG-14` の ⑥） |
 
@@ -164,11 +165,11 @@ impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参�
 | 置き場 | 直すこと |
 | --- | --- |
 | `vite.config.ts` | `connect-src 'self' ws://127.0.0.1:*`（`PO-7`） |
-| `src/framework/mcp-relay-server/mcp-relay-server.ts` | `upgradeRefusalOf` の origin の照らしを 3 つ（`state.origin`・`https://goodrelax.github.io`・`null`）に。`relayKeyPresented` の `params` の `agentApiVersionUtc`・`schemaVersionUtc` を取次の版（生成の定数）と比べ、違うか無いときは閉じる符号 4000 で閉じる。`warn` の記録を 1 行（版は書いてよい、鍵は書かない） |
-| `src/framework/single-html-shell/agent-api-relay-link.ts` | `aimAt` が窓のアドレスも受ける形（URL の断片の鍵か、窓で渡した口と鍵）。最初の文に 2 つの版を足す。close の符号 4000 を `isRefusedForVersion` で送る。アドレスの形の照らし（純粋な関数） |
+| `src/framework/mcp-relay-server/mcp-relay-server.ts` | `upgradeRefusalOf` の origin の照らしを 3 つ（`state.origin`・`https://goodrelax.github.io`・`null`）に。`relayKeyPresented` の `params` の `agentApiVersionUtc`・`schemaVersionUtc` を取次の版（生成の定数）と比べ、違うか無いときは閉じる符号 4000 で閉じる。⭐ 鍵を先に照らし、鍵が合った接続でだけ版を照らす（鍵が違えば版によらず 1008）。接続を受けてから 10 秒のうちに最初の文が来なければ 1008 で閉じる（design の 3.2）。`warn` の記録を 1 行（版は書いてよい、鍵は書かない） |
+| `src/framework/single-html-shell/agent-api-relay-link.ts` | `aimAt` が窓のアドレスも受ける形（URL の断片の鍵か、窓で渡した口と鍵）。最初の文に 2 つの版を足す。close の符号 4000 を `isRefusedForVersion` で送る。アドレスの形の照らし（純粋な関数。鍵は base64url の 43 文字） |
 | 窓（`open-modals.ts`・`open-modals-drawing.ts`・`field-editing.ts`） | `U-60` と同じ形の面 —— 題・入力欄（伏せない、`type="text"`）・説明・2 つの語のボタン。語は `display-words.json` の `relayConnectionDialog` |
 | 試験 | 下の Gherkin。取次の試験は `ws` の客で `Origin` を変えて繋ぐ |
-| 手元の PC で確かめる（統合役か持ち主） | ① github.io に載せる前に、`https` の別の origin（手元の静的サーバーの `https` か、組み立てた `GRS.html` を `file:///` で開く）から Edge と Chrome で繋ぎ、Local Network Access の許可の出方と、断ったときに `RS-100` が出ることを測る ② `file:///` で Edge が `Origin: null` を送ることを測る ③ 版の違う取次（1 つ前の組み立て）へ繋ぎ、`RS-101` が出ることを測る |
+| 手元の PC で確かめる（統合役か持ち主） | ① github.io に載せる前に、`https` の別の origin（手元の静的サーバーの `https` か、組み立てた `GRS.html` を `file:///` で開く）から Edge と Chrome で繋ぎ、Local Network Access の許可の出方と、断ったときに `RS-100` が出ることを測る ② `file:///` で Edge が `Origin: null` を送ることを測る ③ 版の違う取次（1 つ前の組み立て）へ繋ぎ、`QN-18` が出て「はい」でダウンロードページが新しいタブで開くことを測る |
 
 ### 6.3 試験の場面（Gherkin）
 
@@ -180,7 +181,7 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
     And the Agent API is disabled
     When the person presses IC-20
     Then the Agent API is enabled
-    And the Relay Connection Dialog (U-69) is open with the words of relayConnectionDialog
+    And the GRS Relay Connection Dialog (U-69) is open with the words of relayConnectionDialog
     And the page makes no attempt to connect to GRS Relay
 
   Scenario: The page that GRS Relay served does not open the dialog
@@ -197,17 +198,17 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
     And no dialog opens
 
   Scenario: The person pastes the pageUrl and connects
-    Given the Relay Connection Dialog is open on a GRS page without a relay key
+    Given the GRS Relay Connection Dialog is open on a GRS page without a relay key
     And GRS Relay of the same version is running
-    When the person pastes " http://127.0.0.1:52011/#abc " and presses Connect
+    When the person pastes " http://127.0.0.1:52011/#AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE " and presses Connect
     Then the dialog closes
     And the page opens a WebSocket to "ws://127.0.0.1:52011/"
-    And the first message holds the key "abc", agentApiVersionUtc and schemaVersionUtc
+    And the first message holds that key, agentApiVersionUtc and schemaVersionUtc
     And readPageUrl answers isPageConnected true
     And the document that was open stays open
 
   Scenario Outline: A text that is not a relay address keeps the dialog open
-    Given the Relay Connection Dialog is open
+    Given the GRS Relay Connection Dialog is open
     When the person pastes "<text>" and presses Connect
     Then the dialog stays open
     And the page raises the notice RS-99
@@ -215,34 +216,52 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
 
     Examples:
       | text                              |
-      | http://localhost:52011/#abc       |
+      | http://localhost:52011/#AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE |
       | http://127.0.0.1:52011/           |
-      | http://127.0.0.1:52011/#          |
-      | https://127.0.0.1:52011/#abc      |
-      | http://127.0.0.1:0/#abc           |
-      | http://127.0.0.1:65536/#abc       |
+      | http://127.0.0.1:52011/# |
+      | http://127.0.0.1:52011/#abc |
+      | https://127.0.0.1:52011/#AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE |
+      | http://127.0.0.1:0/#AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE |
+      | http://127.0.0.1:65536/#AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE |
       | readPageUrl                       |
 
   Scenario: Cancel keeps the Agent API enabled and connects nothing
-    Given the Relay Connection Dialog is open
+    Given the GRS Relay Connection Dialog is open
     When the person presses Cancel
     Then the dialog closes
     And the Agent API stays enabled
     And the page makes no attempt to connect
 
   Scenario: The first try to a pasted address closes before it opens
-    Given the Relay Connection Dialog is open
+    Given the GRS Relay Connection Dialog is open
     And nothing listens on port 52011
-    When the person pastes "http://127.0.0.1:52011/#abc" and presses Connect
+    When the person pastes "http://127.0.0.1:52011/#AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE" and presses Connect
     Then the page raises the notice RS-100
     And the page makes no second try
+    And the Agent API is disabled
+    And the browser remembers the Agent API as disabled for the origin of the page
+
+  Scenario: A dialog page is refused because another page is connected
+    Given the page that GRS Relay served is connected to GRS Relay
+    And the GRS Relay Connection Dialog is open on a GRS page without a relay key
+    When the person pastes the pageUrl of that GRS Relay and presses Connect
+    Then GRS Relay closes the WebSocket of the dialog page with code 1008
+    And the dialog page raises the notice RS-90
+    And the dialog page makes no second try
 
   Scenario: GRS Relay refuses a page of another version
     Given GRS Relay is running
     When a page connects from origin "https://goodrelax.github.io" with the right key and an agentApiVersionUtc that differs from the relay
     Then GRS Relay closes the WebSocket with code 4000
-    And the page raises the notice RS-101
+    And the page asks the question QN-18
     And the page makes no second try
+    When the person answers Yes
+    Then the download page (S-350) opens in a new browser tab
+
+  Scenario: GRS Relay checks the key before the versions
+    Given GRS Relay is running
+    When a page connects with a wrong key and an agentApiVersionUtc that differs from the relay
+    Then GRS Relay closes the WebSocket with code 1008
 
   Scenario Outline: GRS Relay takes three origins and refuses the rest
     Given GRS Relay is running
@@ -262,12 +281,17 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
     When a page connects from origin "null" with a wrong key
     Then GRS Relay closes the WebSocket with code 1008
 
+  Scenario: A connection that sends no first message is closed
+    Given GRS Relay is running
+    When a page connects from origin "null" and sends nothing for 10 seconds
+    Then GRS Relay closes the WebSocket with code 1008
+
   Scenario: Disabling the Agent API forgets the pasted address
-    Given a GRS page without a relay key is connected through the Relay Connection Dialog
+    Given a GRS page without a relay key is connected through the GRS Relay Connection Dialog
     When the person presses IC-20
     Then the Agent API is disabled and the WebSocket closes
     When the person presses IC-20 again
-    Then the Relay Connection Dialog opens again
+    Then the GRS Relay Connection Dialog opens again
     And the page makes no attempt to connect until the person presses Connect
 
   Scenario: The built page allows only the loopback WebSocket
@@ -279,19 +303,22 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
 
 | 台帳 | 行 |
 | --- | --- |
-| `rulings.md` | BGQA43 の問 3〜6 の逐語と、本 CR が当てたこと（問 3 → `PO-7`・`CN-6`、問 4 → `AG-12` の ⑦・design の 7、問 5 → `AG-12` の ② ⑦・`RS-101`・design の 3.1・3.2・5、問 6 → `AG-14` の ②・`RS-99`・`RS-100`・`display-words.json` の `relayConnectionDialog`）。状態 仕様に適用済 |
+| `rulings.md` | BGQA43 の問 3〜6 の逐語と、本 CR が当てたこと（問 3 → `PO-7`・`CN-6`、問 4 → `AG-12` の ⑦・design の 7、問 5 → `AG-12` の ② ⑦・`QN-18`・design の 3.1・3.2・5、問 6 → `AG-14` の ②・`RS-99`・`RS-100`・`display-words.json` の `relayConnectionDialog`）。状態 仕様に適用済 |
+| `rulings.md` | BGQA49 の問 1・問 2 の逐語（問 1「返ってきた pageUrl を貼り直してください で、よく分からなくなった。主語、動詞、他動詞の場合は目的語を明記しろ。NDD基準に従え。」→ `RS-100` の文を起こし直した。問 2「a だが、ダウンロードページがどこか分からんぞ。ダウンロードページを開きますか？ yes/ no が欲しいな。」→ `RS-101` を問い `QN-18` に替えた）。状態 仕様に適用済（文は下の ❓ 1・2 で持ち主が確かめる） |
 | `rulings.md` | 持ち主が下の ❓ に答えたら、その裁定 |
-| `perf-pending.md` | 次の番号で —— `CR-882`（面 1 つと理由 3 つ。毎フレームの仕事は、面が開いている間の面 1 つの描画だけ） |
+| `perf-pending.md` | 本 CR が 323 の行を足した（検査 66）。統合役は手元の測定で行を閉じる |
 | 図 | `npm run gen:relations` は `source-relations.json` を書いたが、図を描く道具（drawio-uml）がクラウドに無いので図は描き直していない（`CR-880` と同じく、統合役が手元で描き直す） |
 
-持ち主への問い: ❓ 2 つ。GQA にまとめるかを BOSS-Coordinator が決める。
+持ち主への問い: ❓ 3 つ。1 と 2 は BGQA49 の問 1 の 2・問 2 の 2 に入れる（BOSS-Coordinator が持つ GQA）。
 
-1. ❓ **`RS-100` の文を、取次が止まっているときにも合う文に直すか。** ページは、Local Network Access の許可を断ったときと、取次が止まっている・口が違うときを見分けられない（`AG-14` の ⑤）。裁定の文「ブラウザーが GRS Relay への接続を止めました」は、取次が止まっているときに誤った手当てを勧める。
-   - a（推奨）: 「GRS Relay に接続できませんでした / Could not connect to GRS Relay.」と「アドレス バーの左のボタンで「ローカル ネットワーク」を許可しているか確かめ、AI に readPageUrl を呼ばせて新しい pageUrl を貼ってください / Check that "Local network" is allowed with the button at the left of the address bar, then ask the AI to call readPageUrl and paste the new pageUrl.」
-   - b: 裁定の文のまま（本 CR が当てた文）。
-2. ❓ **`RS-101` の文（日本語は問 5 の例から、英語は Claude が起こした）を決める。** 手元の GRS.html が古いときは、GRS Relay ではなく GRS.html のほうを新しくする。
-   - a（推奨）: 「GRS のページと GRS Relay の版が違います / The GRS page and GRS Relay are different versions.」と「ダウンロードページで、GRS と GRS Relay の両方を新しい版にしてください / On the download page, download the latest GRS and GRS Relay.」
-   - b: 本 CR が当てた文のまま —— 「GRS Relay の版が違います / The GRS Relay version does not match the GRS page.」と「ダウンロードページで新しい GRS Relay をダウンロードしてください / Download the latest GRS Relay from the download page.」
+1. ❓ **`RS-100` の起こし直した文を確かめる（BGQA49 の問 1 の 2）。** 本 CR が当てた文:
+   - 文: 「GRS のページは GRS Relay に接続できませんでした」/ "The GRS page could not connect to GRS Relay."
+   - 次の一手: 「アドレス バーの左のボタンで「ローカル ネットワーク」を許可してください。次に、AI に readPageUrl を呼ばせてください。AI が新しい pageUrl を答えます。最後に、「Agent API」を押し、「GRS Relay に接続する」の窓の入力欄に、AI が答えた pageUrl を貼ってください」/ "Allow "Local network" with the button at the left of the address bar. Next, ask the AI to call readPageUrl. The AI answers a new pageUrl. Last, press Agent API, and paste the pageUrl that the AI answered into the field of the Connect to GRS Relay window."
+   - ⭐ `RS-100` を告げた後、`Agent API` は無効に戻る（`AG-14` の ⑤）ので、次の一手は「Agent API を押す」から窓を立て直させる。
+2. ❓ **`QN-18` の問いの文を確かめる（BGQA49 の問 2 の 2）。** 本 CR が当てた文: 「GRS のページと GRS Relay の版が違います。ダウンロードページを開きますか？ ダウンロードページで、GRS と GRS Relay の両方を新しい版にしてください」/ "The GRS page and GRS Relay are different versions. Open the download page? On the download page, download the latest GRS and GRS Relay." 答えは「はい」「いいえ」。「はい」でダウンロードページ（`S-350`）を新しいタブで開き、「いいえ」では何もしない。どちらでも繋ぎ直さない。
+3. ❓ **面 `U-69` の用語集の名を `GRS Relay Connection Dialog`（`GRS Relay 接続ダイアログ`）にするか。** 画面には出ない（画面の題は窓の語の `title`「GRS Relay に接続する」）が、仕様と試験と用語集が使う名である。
+   - a（推奨）: `GRS Relay Connection Dialog` —— `GRS Relay` を略さない（UW-11）。`Watermark Unlock Dialog` と同じ「何の＋Dialog」の形。
+   - b: `Relay Connection Dialog` —— 短いが、`GRS Relay` の略になる。
 
 ## 8. 測り方の再現
 
@@ -303,12 +330,13 @@ PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py AG-12
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py IC-20
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py U-60
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/induced.py AG-12 PO-7 CN-6 CHN-13 IC-20 FR-065 FR-150 FR-064 U-60 RS-90 T-296 S-99g
-PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/induced.py AG-12 AG-14 U-69 RS-99 RS-100 RS-101 PO-7 FR-150
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/induced.py AG-12 AG-14 U-69 RS-99 RS-100 QN-18 PO-7 FR-150
 ```
 
 ## 9. 持ち主の答えが推奨と違ったとき・❓ の答えを当てるとき
 
 | 答え | 直す所 |
 | --- | --- |
-| ❓ 1 が a | `docs/spec/_source/display-words.json` の `RS-100` の `text` と `nextStep`（日英）だけ。`npm run gen`。`notice-reasons.json` の場面は変えない |
-| ❓ 2 が a | `display-words.json` の `RS-101` の `text` と `nextStep`（日英）だけ。`npm run gen` |
+| ❓ 1 で文を直す | `docs/spec/_source/display-words.json` の `RS-100` の `text` と `nextStep`（日英）。`npm run words`。試験 `t-233-reason-words-tell-the-row.contract.test.ts` の `RS-100` の指紋。`notice-reasons.json` の場面は変えない |
+| ❓ 2 で文を直す | `display-words.json` の `QN-18` の `text`（日英）。`npm run words` |
+| ❓ 3 が b | `glossary.json` の `relayConnectionDialog` の英語の名、`glossary-tables.json` の `U-69`、`spec-ch4-09.md` の `UZ-13`、`spec-ch4-14.md` の `EP-25`、本書の 6.3。`npm run gen` |

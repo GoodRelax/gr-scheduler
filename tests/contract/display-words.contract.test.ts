@@ -131,7 +131,7 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   openChooser: 'part',
   // Why: this keys the Drop Cue's line (OP-17, U-68) by the part it fills.
   dropCue: 'part',
-  // Why: this keys the Relay Connection Dialog's words (AG-14, U-69) by the part they fill.
+  // Why: this keys the GRS Relay Connection Dialog's words (AG-14, U-69) by the part they fill.
   relayConnectionDialog: 'part',
   differenceReview: 'part',
   // Why: no panelHeadings key: FR-072 names no state of the panel for a word to be printed in,
@@ -1801,7 +1801,7 @@ for (const entry of GENERATED['dropCue'] ?? []) {
 // Why: no frame raises U-69 until the CR-882 implementation wave (its section 6), so each part is a
 // stated omission; that wave replaces this loop with places.
 for (const entry of GENERATED['relayConnectionDialog'] ?? []) {
-  drop('relayConnectionDialog', keyOf('relayConnectionDialog', entry), 'CR-882: no frame raises the Relay Connection Dialog (U-69) before its implementation wave')
+  drop('relayConnectionDialog', keyOf('relayConnectionDialog', entry), 'CR-882: no frame raises the GRS Relay Connection Dialog (U-69) before its implementation wave')
 }
 
 // Spec: FR-096, IX-12, FX-1, FX-8

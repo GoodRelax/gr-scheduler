@@ -471,7 +471,7 @@ OPEN_CHOOSER_PARTS = ('file', 'documentTitle', 'cancel')
 # of its own, not a part of openChooser: the line is a sentence, and check 32
 # reads openChooser.text as names in Title Case (JDG-1862).
 DROP_CUE_PARTS = ('dropToOpen',)
-# CR-882: the Relay Connection Dialog (U-69, AG-14 of table T-035) -- its title,
+# CR-882: the GRS Relay Connection Dialog (U-69, AG-14 of table T-035) -- its title,
 # the name and the line under its address field, and its two word buttons. No
 # table holds them as rows (AG-14 (2) gives the buttons no row of table T-109,
 # as WM-7 does), so they are HELD HERE, the same move as OPEN_CHOOSER_PARTS.
