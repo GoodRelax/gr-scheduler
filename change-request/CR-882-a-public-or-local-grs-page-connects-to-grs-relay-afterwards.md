@@ -384,4 +384,15 @@ PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/induced.py AG-12 A
 - 採らなかった案: pageUrl に版の印を入れて繋ぐ前に古い取次を判じる案（外に出る形が変わる。β の後の CR の候補）、CSP に `http://127.0.0.1:*` を足す案（問 3 a を覆す）。
 - 数: 行・表・図は変わらない。状態機械とコードは変わらない（語と散文だけ）。
 - 台帳（統合役に頼む文）: `rulings.md` に BGQA51 の逐語と「仕様に適用済（`RS-100` の次の一手）」。
+- 試験の場面（PR #75 のレビューの求め 1）:
+
+```gherkin
+Scenario: A GRS Relay older than CR-882 refuses the page origin
+  Given the GRS Relay Connection Dialog is open on the public GRS page
+  And a GRS Relay built before CR-882 listens on port 52011
+  When the person pastes the address of that GRS Relay and presses Connect
+  Then GRS Relay refuses the upgrade with 403
+  And the page raises the notice RS-100
+  And the next step of RS-100 ends with step 4, which links to the download page S-350
+```
 
