@@ -259,9 +259,7 @@ function mannerText(manner: string, language: DisplayLanguage): string {
 
 /** @purity pure */
 function reasonCell(row: string, cell: ReasonCell, language: DisplayLanguage): string | undefined {
-  const word = REASONS_BY_ROW.get(row)?.[cell][language]
-  if (word === undefined) return undefined
-  return word === '' ? undefined : word
+  return REASONS_BY_ROW.get(row)?.[cell][language]
 }
 
 /** @purity pure */
