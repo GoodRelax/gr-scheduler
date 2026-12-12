@@ -56,6 +56,7 @@
 12. ⭐ **取次の MCP の案内（`mcpInstructions`）とダウンロードページの手順は本 CR で変えない（4 節）。** 窓の説明が、AI に `readPageUrl` を呼ばせて `pageUrl` を貼るよう人に言うので、AI の側は今の案内で足りる。
 13. ⭐ **分けるユニットの名と純粋性を決めた（PR #74 の頼み、実装の担当の推奨に沿う）。** `page-admission.ts`（`pure`）は、受けるかの判じだけを持ち、時計・接続を閉じること・記録は `mcp-relay-server.ts` に残す —— 判じを純粋にしておけば、`ws` の客を立てずに試験で照らせる。`text-entry-surfaces.ts`（`pure`）は、`U-60` と `U-69` の段を持つ —— 2 つの面は「立てる・答える・合う・合わない」の同じ形である。同じ部品の中のファイルの循環は検査 19（LR-3、部品の間だけを見る）に掛からない。基準線を上げる案（JDG-520 の形）は、持ち主の裁定が要るので採らなかった。
 14. ⭐ **実装が `published-entries.json` の `PI-37`（`ScreenRenderer`）に足した `downloadPageAddress` を追認した（PR #74 の頼み）。** 置き場は正しい —— `S-350` の値は `ScreenRenderer` の `notices.ts` が持ち、同じ `PI-37` に同じ種類の `converterAddress`（変換のページの宛先）が既にある。`SingleHtmlShell` が `notices.ts` へ直に手を伸ばすと検査 19（LR-2）が断る。⭐ 原稿の行は、読むコードと同じ波（PR #74）で着地させる（02 の 3.5）—— 本枝に足すと、輸出の無い名として検査 26b が赤くなる。
+15. ⭐ **窓が開いている間に `Agent API` が無効になったら、窓を閉じる（`AG-14` の ⑥。PR #74 の検証 m1）。** 別の案（窓が開いている間は `IC-20` を受けない）は採らなかった —— 人が窓を出したまま無効に戻したいときに、`IC-20` が効かないと見えるからである。閉じれば、捨てた宛先へ「接続する」で繋ぐ試み（形が合っていても `RS-99` が出る食い違い）が起きない。無効になった理由（`IC-20` の押し）を問わず、無効への変わり目で閉じる。
 
 ---
 
@@ -163,7 +164,8 @@ impact.py CN-6: 要求 5（FR-051・FR-361・FR-369・FR-036・NFR-004）、参�
 | ⭐ 領域をまたぐ作り（PR #72 のレビュー 2 回目 n4） | 出来事は 1 つの領域にしか届かないので、ある領域の升は別の領域の出来事を直に起こさない。升は自分の領域の副作用を出し、シェルがその副作用を走らせて別の領域の出来事を送る —— 窓を立てる `screen/relayConnectionAsked` も、`QN-18` を出す `fileFlow/changeQuestionRaised` も、この形である（PR #74 の作りと同じ） |
 | 新しい出来事 `relayAddressMatched`（副作用の結果） | → 閉 / シェルが宛先を窓のアドレスに据え、`relayLinkCloseAsked` と `relayLinkOpenAsked`（`isAimedByDialog` 真）を送る（`AG-14` の ③）。⚠️ 別のページが既に繋がっているときは、取次が 1008 で断り（`AG-12` の ③）、今どおり `RS-90` を告げる（6.3 の場面） |
 | 新しい出来事 `relayAddressMismatched`（副作用の結果） | → 自己（開いたまま）/ `raiseNotice`（`RS-99`）（`AG-14` の ③） |
-| 升 `agentApiEnablingStateMachine.enabled` × `agentApiEntryPressed` | 今の升のまま。シェルは窓で渡された宛先を捨てる（`AG-14` の ⑥） |
+| 升 `agentApiEnablingStateMachine.enabled` × `agentApiEntryPressed` | 今の升のまま。シェルは窓で渡された宛先を捨てる（`AG-14` の ⑥）。そのうえで、シェルは `screen/relayConnectionWithdrawn` を送る |
+| `screen` の新しい出来事 `screen/relayConnectionWithdrawn`（副作用の結果。運ぶ値は無い） | `Agent API` が有効から無効に変わったとき、シェルが送る（`AG-14` の ⑥。PR #74 の検証 m1）。升 `openSurface` の開 × `relayConnectionWithdrawn` → 閉 [`isRelayConnectionSurface`]、ほかの面が開いているときと閉のときは受け流す —— ほかの面を閉じない |
 
 ### 6.2 コード
 
@@ -307,6 +309,17 @@ Feature: A GRS page without a relay key connects to GRS Relay afterwards (AG-14,
     When the person presses IC-20 again
     Then the GRS Relay Connection Dialog opens again
     And the page makes no attempt to connect until the person presses Connect
+
+  Scenario: Disabling the Agent API while the dialog is open closes the dialog
+    Given the GRS Relay Connection Dialog is open on a GRS page without a relay key
+    When the Agent API turns disabled
+    Then the dialog closes
+    And the page makes no attempt to connect
+
+  Scenario: Disabling the Agent API leaves another open surface alone
+    Given the Watermark Unlock surface (U-60) is open
+    When the Agent API turns disabled
+    Then the Watermark Unlock surface stays open
 
   Scenario: The built page allows only the loopback WebSocket
     When the built GRS HTML is read
