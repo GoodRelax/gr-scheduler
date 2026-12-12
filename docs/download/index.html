@@ -294,7 +294,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
   <li><b>Open your schedule in the new tab</b> with the <span class="menu">Open…</span> button <svg class="ic" aria-hidden="true"><use href="#ic-open"/></svg> in the header. You can also try GRS with the sample that is shown.
     <div class="note">Use the tab opened from the address for work with Claude. A GRS.html you opened from a file on your PC does not connect to Claude.</div>
   </li>
-  <li><b>Press the <span class="menu">Agent API</span> button</b> <svg class="ic" aria-hidden="true"><use href="#ic-agent"/></svg> in the header so that the button looks pressed. The tab is now connected.</li>
+  <li><b>Click the <span class="menu">Agent API</span> button</b> <svg class="ic" aria-hidden="true"><use href="#ic-agent"/></svg> in the header so that the button looks pressed. The tab is now connected.</li>
   <li><b>Ask Claude what you want.</b> For example:
     <span class="say">Read the schedule open in GRS and list the tasks that are late.</span>
     Changes Claude makes appear on your screen at once. You can undo Claude&rsquo;s changes like your own edits.</li>
@@ -313,7 +313,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
   <p>Either way, the previous version of the file is kept in the same folder as the original name plus <code>.bak</code> (for example <code>plan.json.bak</code>). Only one <code>.bak</code> file is kept: the next replacement turns the newer old file into the <code>.bak</code>.</p>
 </div>
 
-<div class="note"><b>Each time Claude Desktop starts GRS Relay again (for example when the app restarts), the address changes and the tab disconnects.</b> Ask Claude for the address again (step 5), open the address, open your file, and press <span class="menu">Agent API</span> again (steps 6 to 8). Save your work before you quit Claude Desktop.</div>
+<div class="note"><b>Each time Claude Desktop starts GRS Relay again (for example when the app restarts), the address changes and the tab disconnects.</b> Ask Claude for the address again (step 5), open the address, open your file, and click <span class="menu">Agent API</span> again (steps 6 to 8). Save your work before you quit Claude Desktop.</div>
 
 <h2>What Claude can and cannot do</h2>
 <div class="two">
@@ -350,7 +350,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
 
 <h2>Turn off or remove GRS Relay</h2>
 <ul>
-  <li>To stop for now, press <span class="menu">Agent API</span> again in the GRS tab. What Claude has already read cannot be taken back.</li>
+  <li>To stop for now, click <span class="menu">Agent API</span> again in the GRS tab. What Claude has already read cannot be taken back.</li>
   <li>To turn GRS Relay off, open <b>GRS Relay</b> in <span class="menu">Settings › Extensions</span> of Claude Desktop and switch <span class="menu">Enabled</span> off. To remove GRS Relay, click <span class="menu">Uninstall</span> there.</li>
 </ul>
 
@@ -380,7 +380,7 @@ Please tell me the address of the page to open.
   the current conversation was started before the extension was installed.
 
 [Request]
-- Find out by yourself and tell me the whole address, including the part after #.
+- Find out without asking me, and tell me the whole address, including the part after #.
 - If you cannot, tell me the cause and what I should do next, in short plain words.
 - Do not make up an address.</pre><button type="button" class="copy" data-copy="prompt-fix-en" data-done="Copied">Copy</button></div>
     If Claude tells you to start Claude Desktop again, quit Claude Desktop and start Claude Desktop again. Closing the window does not quit Claude Desktop.
@@ -389,9 +389,9 @@ Please tell me the address of the page to open.
       <li>macOS: choose <span class="menu">Claude › Quit Claude</span> (<kbd>⌘</kbd><kbd>Q</kbd>).</li>
     </ul>
     Then send the text again in a new conversation. If Claude still gives no address, send the text once in Claude (chat), and then send the text again in Claude Code.</li>
-  <li><b>Claude says no GRS page is connected.</b> Open the address Claude gives you (the whole address, with the part after <code>#</code>) and press <span class="menu">Agent API</span> in the new tab.</li>
+  <li><b>Claude says no GRS page is connected.</b> Open the address Claude gives you (the whole address, with the part after <code>#</code>) and click <span class="menu">Agent API</span> in the new tab.</li>
   <li><b>The address does not open.</b> Claude Desktop has started again, so the address has changed. Ask Claude for the address again.</li>
-  <li><b><span class="menu">Agent API</span> is pressed but nothing connects.</b> Check that you are in the tab opened from the address, not in a GRS.html opened from a file. Close other tabs with the same address: only one tab connects.</li>
+  <li><b>You clicked <span class="menu">Agent API</span>, but nothing connects.</b> Check that you are in the tab opened from the address, not in a GRS.html opened from a file. Close other tabs with the same address: only one tab connects.</li>
 </ul>
 
 <details>
@@ -455,20 +455,20 @@ Please tell me the address of the page to open.
 <ol class="steps">
   <li>上のボタンで <b>grs-relay.mcpb をダウンロード</b>します。</li>
   <li><b>Claude Desktop にインストールします。</b>Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、「<span class="menu">.MCPBまたは.DXTファイルをここにドラッグしてインストールしてください</span>」と書かれた所へ、<code>grs-relay.mcpb</code> をドラッグ &amp; ドロップしてください。</li>
-  <li><b>GRS Relay</b> の画面が開くので、右上の <span class="menu">インストール</span> を押してください。「GRS Relayをインストールしますか？」と聞かれたら、もう一度 <span class="menu">インストール</span> を押します。
+  <li><b>GRS Relay</b> の画面が開くので、右上の <span class="menu">インストール</span> をクリックしてください。「GRS Relayをインストールしますか？」と聞かれたら、もう一度 <span class="menu">インストール</span> をクリックします。
     <div class="note">チャットの入力欄へドラッグ &amp; ドロップしないでください。メッセージに添付されるだけで、インストールされません。ファイルをダブルクリックしてもインストールされません。</div>
     <div class="note">GRS Relay の画面には「インストールすると、この拡張機能にコンピュータ上のすべてのデータへのアクセス権が付与されます。…」という赤い警告が出ます。Claude Desktop の拡張機能のディレクトリに載っていない拡張機能には、必ず同じ赤い警告が出ます。GRS Relay の配布元はこのページです。GRS Relay がするのは、GRS のページを <code>127.0.0.1</code> で提供し、Claude からの呼び出しを GRS のページへ中継することだけです。書き込むのは、Claude に保存させたファイルを、あなたが決めた保存先のフォルダ（下）へ書くときだけです。</div>
   </li>
-  <li><b>有効になっているか確認します。</b><span class="menu">設定 › 拡張機能</span> の「コンピューターにインストール済み」で <b>GRS Relay</b> の <span class="menu">設定</span> を押し、<span class="menu">有効</span> のスイッチがオンなら大丈夫です。</li>
+  <li><b>有効になっているか確認します。</b><span class="menu">設定 › 拡張機能</span> の「コンピューターにインストール済み」で <b>GRS Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチがオンなら大丈夫です。</li>
   <li><b>GRS のページのアドレスを Claude に尋ねます。</b>Claude Desktop の <span class="menu">Claude Code</span>（または <span class="menu">Claude（チャット）</span>）で新しい会話を始め、次の文をそのまま送ってください。
     <div class="prompt-box"><pre class="prompt" id="prompt-ask-ja">GRS Relay の MCP ツール readPageUrl を呼び、返ってきた pageUrl を # 以降まで一字も変えずに示せ。</pre><button type="button" class="copy" data-copy="prompt-ask-ja" data-done="コピーしました">コピー</button></div>
-    GRS Relay のツールの使用許可を Claude が求めたら、許可してください。Claude は <code>http://127.0.0.1:</code> で始まり、<code>#</code> の後ろに長い文字列が続くアドレスを答えます。答えないときは、下の <a href="#no-address-ja">Claude がアドレスを答えない</a> を見てください。
+    GRS Relay のツールを使ってよいかを Claude が尋ねたら、許可してください。Claude は <code>http://127.0.0.1:</code> で始まり、<code>#</code> の後ろに長い文字列が続くアドレスを答えます。答えないときは、下の <a href="#no-address-ja">Claude がアドレスを答えない</a> を見てください。
     <div class="note">アドレスは Claude（チャット）と Claude Code で別々です。Claude と作業する所で尋ねたアドレスを開いてください。</div></li>
   <li><b>Claude が答えたアドレスをブラウザで開きます。</b><code>#</code> の後ろまで含めて、アドレスを<b>まるごと</b>コピーし、新しいタブで開いてください。GRS が開きます。</li>
   <li><b>アドレスから開いたタブで日程を開きます。</b>ヘッダーの <span class="menu">開く</span> ボタン <svg class="ic" aria-hidden="true"><use href="#ic-open"/></svg> を使います。表示されている見本で試すこともできます。
     <div class="note">Claude と作業するときは、アドレスから開いたタブを使ってください。PC のファイルから開いた GRS.html は Claude に接続できません。</div>
   </li>
-  <li>ヘッダーの <b><span class="menu">Agent API</span> ボタン</b> <svg class="ic" aria-hidden="true"><use href="#ic-agent"/></svg> を押して、押された見た目にします。ボタンが押された見た目になれば、タブが接続されています。</li>
+  <li>ヘッダーの <b><span class="menu">Agent API</span> ボタン</b> <svg class="ic" aria-hidden="true"><use href="#ic-agent"/></svg> をクリックして、押された見た目にします。ボタンが押された見た目になれば、タブが接続されています。</li>
   <li><b>Claude に頼みたいことを伝えます。</b>たとえば:
     <span class="say">GRS で開いている日程を読んで、遅れているタスクを挙げて。</span>
     Claude が加えた変更は、すぐ画面に出ます。自分の編集と同じように元に戻せます。</li>
@@ -477,7 +477,7 @@ Please tell me the address of the page to open.
 
 <div class="card" id="save-folder-ja">
   <h3>Claude が保存する場所と、保存先のフォルダの変え方</h3>
-  <p>既定では、ドキュメントの下の <code>GRS</code> フォルダに保存します。変えるには、Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、<b>GRS Relay</b> の行の <span class="menu">設定</span> ボタンを押し、<span class="menu">Save folder</span> の欄（既定は <code>${DOCUMENTS}/GRS</code>）で <span class="menu">参照</span> を押してフォルダを選び、<span class="menu">保存</span> を押します。</p>
+  <p>既定では、ドキュメントの下の <code>GRS</code> フォルダに保存します。変えるには、Claude Desktop で <span class="menu">設定 › 拡張機能</span> を開き、<b>GRS Relay</b> の行の <span class="menu">設定</span> ボタンをクリックし、<span class="menu">Save folder</span> の欄（既定は <code>${DOCUMENTS}/GRS</code>）で <span class="menu">参照</span> をクリックしてフォルダを選び、<span class="menu">保存</span> をクリックします。</p>
   <div class="note"><b>ドキュメントフォルダを OneDrive へ移している PC では、</b>既定は <code>C:\Users\&lt;name&gt;\Documents\GRS</code> です。この既定のフォルダは、エクスプローラーの「ドキュメント」（<code>C:\Users\&lt;name&gt;\OneDrive\Documents</code>）<b>ではありません</b>。別の場所に置きたいときは、<span class="menu">参照</span> でフォルダを選んでください。</div>
   <p><span class="menu">Confirm before overwrite</span>（上書きの前に確認する。既定はオン）は、Claude に保存を頼んだとき、保存先のフォルダに同じ名前のファイルが既にある場合の動きを決めます。</p>
   <ul>
@@ -487,7 +487,7 @@ Please tell me the address of the page to open.
   <p>どちらでも、置き換える前のファイルは、同じフォルダに「元の名前＋<code>.bak</code>」（例: <code>plan.json.bak</code>）として残ります。残る <code>.bak</code> は 1 つだけで、次に置き換えると、置き換える直前のファイルが新しい <code>.bak</code> になります。</p>
 </div>
 
-<div class="note"><b>Claude Desktop が GRS Relay を再起動するたびに（アプリを再起動したときなど）、アドレスが変わり、タブとの接続が切れます。</b>もう一度 Claude にアドレスを尋ね（手順 5）、アドレスを開き、ファイルを開き、<span class="menu">Agent API</span> を押し直してください（手順 6〜8）。Claude Desktop を終える前に、作業を保存してください。</div>
+<div class="note"><b>Claude Desktop が GRS Relay を再起動するたびに（アプリを再起動したときなど）、アドレスが変わり、タブとの接続が切れます。</b>もう一度 Claude にアドレスを尋ね（手順 5）、アドレスを開き、ファイルを開き、<span class="menu">Agent API</span> をもう一度クリックしてください（手順 6〜8）。Claude Desktop を終える前に、作業を保存してください。</div>
 
 <h2>Claude にできること・できないこと</h2>
 <div class="two">
@@ -524,8 +524,8 @@ Please tell me the address of the page to open.
 
 <h2>止める・取り除く</h2>
 <ul>
-  <li>いったん止めるときは、GRS のタブで <span class="menu">Agent API</span> をもう一度押します。Claude が既に読んだものは取り戻せません。</li>
-  <li>GRS Relay を無効にするときは、Claude Desktop の <span class="menu">設定 › 拡張機能</span> で <b>GRS Relay</b> の <span class="menu">設定</span> を押し、<span class="menu">有効</span> のスイッチをオフにします。削除するときは、同じ画面の <span class="menu">アンインストール</span> を押します。</li>
+  <li>いったん止めるときは、GRS のタブで <span class="menu">Agent API</span> をもう一度クリックします。Claude が既に読んだものは取り戻せません。</li>
+  <li>GRS Relay を無効にするときは、Claude Desktop の <span class="menu">設定 › 拡張機能</span> で <b>GRS Relay</b> の <span class="menu">設定</span> をクリックし、<span class="menu">有効</span> のスイッチをオフにします。削除するときは、同じ画面の <span class="menu">アンインストール</span> をクリックします。</li>
 </ul>
 
 <h2>うまくいかないとき</h2>
@@ -554,24 +554,24 @@ GRS の日程を読み書きしてもらうために、GRS のページをブラ
   拡張機能をインストールする前にこの会話を始めた。
 
 【お願い】
-- 自分で調べて、アドレスを # の後ろまでまるごと教えてください。
+- 私に聞かずに調べて、アドレスを # の後ろまでまるごと教えてください。
 - 出せないときは、原因と、私が次にすることを、短い言葉で教えてください。
 - アドレスを推測で作らないでください。</pre><button type="button" class="copy" data-copy="prompt-fix-ja" data-done="コピーしました">コピー</button></div>
     「起動し直して」と言われたら、Claude Desktop を終了して、起動し直してください。ウィンドウを閉じるだけでは終了しません。
     <ul>
-      <li>Windows: 画面右下の通知領域にある Claude のアイコンを右クリックして、<span class="menu">終了</span>（英語の画面では <span class="menu">Exit</span>）を選びます。次に <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> でタスクマネージャーを開き、<span class="menu">プロセス</span> に Claude が残っていないことを確かめます。Claude が残っていたら、残った Claude を選んで <span class="menu">タスクを終了</span> を押します。</li>
+      <li>Windows: 画面右下の通知領域にある Claude のアイコンを右クリックして、<span class="menu">終了</span>（英語の画面では <span class="menu">Exit</span>）を選びます。次に <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> でタスクマネージャーを開き、<span class="menu">プロセス</span> に Claude が残っていないことを確かめます。Claude が残っていたら、残った Claude を選んで <span class="menu">タスクを終了</span> をクリックします。</li>
       <li>macOS: メニューの <span class="menu">Claude › Claude を終了</span>（<kbd>⌘</kbd><kbd>Q</kbd>）を選びます。</li>
     </ul>
     Claude Desktop を起動し直したら、新しい会話でもう一度送ってください。新しい会話でも Claude がアドレスを答えないときは、一度 Claude（チャット）で送って試し、次に Claude Code でもう一度送ってください。</li>
-  <li><b>GRS のページが接続されていないと Claude が言う。</b>Claude が示すアドレスを（<code>#</code> の後ろまでまるごと）開き、開いたタブで <span class="menu">Agent API</span> を押してください。</li>
+  <li><b>GRS のページが接続されていないと Claude が言う。</b>Claude が示すアドレスを（<code>#</code> の後ろまでまるごと）開き、開いたタブで <span class="menu">Agent API</span> をクリックしてください。</li>
   <li><b>アドレスが開かない。</b>Claude Desktop が再起動したため、アドレスが変わっています。もう一度 Claude にアドレスを聞いてください。</li>
-  <li><b><span class="menu">Agent API</span> を押したのに接続できない。</b>ファイルから開いた GRS.html ではなく、アドレスから開いたタブを使っているか確かめてください。同じアドレスのタブがほかにあれば閉じてください —— 接続できるのは 1 つのタブだけです。</li>
+  <li><b><span class="menu">Agent API</span> をクリックしたのに接続できない。</b>ファイルから開いた GRS.html ではなく、アドレスから開いたタブを使っているか確かめてください。同じアドレスのタブがほかにあれば閉じてください —— 接続できるのは 1 つのタブだけです。</li>
 </ul>
 
 <details>
   <summary>ほかの使い方と確かめ方（詳しい人向け）</summary>
   <h3>Node.js で GRS Relay を自分で動かす</h3>
-  <p>Claude 以外の AI アプリでも使える可能性がありますが、動作は確認していません。MCP サーバーをコマンドとして起動する AI アプリで、PC に Node.js 18 以降が入っているときは、<a href="grs-relay.mjs" download="grs-relay.mjs">grs-relay.mjs</a>（同じ GRS Relay を 1 つのファイルにしたもの）をダウンロードし、コマンド <code>node</code> と、引数に保存したファイルを登録します。例:</p>
+  <p>Claude 以外の AI アプリでも使える可能性がありますが、動作は確認していません。MCP サーバーをコマンドとして起動する AI アプリで、PC に Node.js 18 以降がインストールされているときは、<a href="grs-relay.mjs" download="grs-relay.mjs">grs-relay.mjs</a>（同じ GRS Relay を 1 つのファイルにしたもの）をダウンロードし、コマンド <code>node</code> と、引数に保存したファイルを登録します。例:</p>
   <pre>{
   "mcpServers": {
     "grs-relay": { "command": "node", "args": ["FOLDER/grs-relay.mjs"] }
