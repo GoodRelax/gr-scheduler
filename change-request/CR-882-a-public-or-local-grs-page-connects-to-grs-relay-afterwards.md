@@ -373,3 +373,15 @@ PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/induced.py AG-12 A
 | ❓ 1 で文を直す | `docs/spec/_source/display-words.json` の `RS-100` の `text` と `nextStep`（日英）。`npm run words`。試験 `t-233-reason-words-tell-the-row.contract.test.ts` の `RS-100` の指紋。`notice-reasons.json` の場面は変えない |
 | ❓ 2 で文を直す | `display-words.json` の `QN-18` の `text`（日英）。`npm run words` |
 | ❓ 3 が b | `glossary.json` の `relayConnectionDialog` の英語の名、`glossary-tables.json` の `U-69`、`spec-ch4-09.md` の `UZ-13`、`spec-ch4-14.md` の `EP-25`、本書の 6.3。`npm run gen` |
+
+## 10. 続き: 古い取次に繋いだとき（BGQA51、2026-12-12）
+
+> 枝 `claude/cr882-rs100-old-relay`（起点は PR #74 の先頭 `25d7de2e` —— PR #72・#74 は統合役が取り込み中で、develop にまだ無い）。触ってよいファイル: `docs/spec/_source/display-words.json`（`RS-100` の次の一手）、`docs/spec/_source/notice-reasons.json`（`RS-100` の場面）、`docs/spec/spec-ch4-15.md`（`AG-14` の ⑤ の ⚠️）、`docs/spec/_assets/design-mcp-relay.md`（5）、本書、`changelog.md`（1 行）、生成物、試験 `t-233-reason-words-tell-the-row.contract.test.ts`（`RS-100` の指紋）。
+
+- 事実（統合役の実機の確かめ）: CR-882 より前の取次は、版を照らす前に、`https://goodrelax.github.io` と `null` の origin の昇格を 403 で断る。ブラウザーはページに閉じる符号 1006 だけを渡すので、ページには取次が止まっているときと同じに見え、`QN-18` ではなく `RS-100` が出る。
+- ページは見分けられない: HTTP で取次を確かめる道は、`PO-7` の connect-src が `ws://127.0.0.1:*` だけなので無い（BGQA43 の問 3 a）。
+- 持ち主の裁定（BGQA51 の a）: `RS-100` の次の一手に 4 つ目を足す —— 「4. それでも接続できないときは、GRS Relay が古いかもしれません。{downloadUrl} から GRS Relay の新しい版をダウンロードし、GRS Relay を起動し直してください。」/ "4. If GRS still cannot connect, GRS Relay may be old. Download the latest GRS Relay from {downloadUrl}, and start GRS Relay again."。`{downloadUrl}` は画面でダウンロードページ（`S-350`）へのリンクになる（今の語と同じ書き方）。
+- 採らなかった案: pageUrl に版の印を入れて繋ぐ前に古い取次を判じる案（外に出る形が変わる。β の後の CR の候補）、CSP に `http://127.0.0.1:*` を足す案（問 3 a を覆す）。
+- 数: 行・表・図は変わらない。状態機械とコードは変わらない（語と散文だけ）。
+- 台帳（統合役に頼む文）: `rulings.md` に BGQA51 の逐語と「仕様に適用済（`RS-100` の次の一手）」。
+
