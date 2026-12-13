@@ -19381,7 +19381,7 @@
    "key": "collapseBelowIcon",
    "label": {
     "en": "Collapse Below",
-    "ja": "配下を折り畳み"
+    "ja": "配下を折りたたみ"
    },
    "definition": {
     "en": "Collapse every task group below the task group",
@@ -19407,12 +19407,26 @@
       "JDG-3902"
      ],
      "xLanguage": "ja"
+    },
+    {
+     "from": "配下を折り畳み",
+     "version": "BGQA57",
+     "reason": {
+      "en": "The spelling follows the notation ruling 折りたたむ (JDG-1860, JDG-4641).",
+      "ja": "綴りを表記の裁定の「折りたたむ」にそろえた（JDG-1860、JDG-4641）。"
+     },
+     "basis": [
+      "JDG-1860",
+      "JDG-4641"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "checkedBasis": [
     "JDG-3659",
     "JDG-3901",
-    "JDG-3902"
+    "JDG-3902",
+    "JDG-4641"
    ]
   },
   {
@@ -20596,7 +20610,7 @@
    "key": "collapseAllIcon",
    "label": {
     "en": "Collapse Below",
-    "ja": "配下を折り畳み"
+    "ja": "配下を折りたたみ"
    },
    "definition": {
     "en": "Collapse every task group",
@@ -20635,12 +20649,26 @@
       "JDG-3902"
      ],
      "xLanguage": "ja"
+    },
+    {
+     "from": "配下を折り畳み",
+     "version": "BGQA57",
+     "reason": {
+      "en": "The spelling follows the notation ruling 折りたたむ (JDG-1860, JDG-4641).",
+      "ja": "綴りを表記の裁定の「折りたたむ」にそろえた（JDG-1860、JDG-4641）。"
+     },
+     "basis": [
+      "JDG-1860",
+      "JDG-4641"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "checkedBasis": [
     "JDG-3688",
     "JDG-3901",
-    "JDG-3902"
+    "JDG-3902",
+    "JDG-4641"
    ]
   },
   {

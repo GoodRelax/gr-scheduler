@@ -39,6 +39,8 @@
   {"id": "UW-13", "ja": "自動で", "en": "automatically", "meaning": "人の操作なしに機械がする", "avoidJa": ["自分で（機械が主語のとき）"], "avoidEn": ["by itself"], "appliesTo": ["readme", "release-notes", "download-page", "about-page"], "remark": ""},
   {"id": "UW-14", "ja": "バックアップを取る", "en": "keep a backup", "meaning": "ファイルの複製を残して守る", "avoidJa": ["控えを取る"], "avoidEn": ["keep a copy"], "appliesTo": ["readme", "release-notes"], "remark": ""},
   {"id": "UW-15", "ja": "ページ", "en": "page", "meaning": "ウェブのページ", "avoidJa": ["頁"], "avoidEn": [], "appliesTo": ["readme", "release-notes", "download-page", "about-page", "demo-readme"], "remark": ""},
-  {"id": "UW-16", "ja": "クリックする", "en": "click", "meaning": "マウスでボタンなどを押す", "avoidJa": ["押す（マウスの操作を言うとき）"], "avoidEn": ["press (with the mouse)"], "appliesTo": ["readme", "release-notes", "download-page", "demo-readme"], "remark": "キーやボタン全般を言うときは「押す」でよい。画面のボタンの名は display-words.json が正"}
+  {"id": "UW-16", "ja": "クリックする", "en": "click", "meaning": "マウスでボタンなどを押す", "avoidJa": ["押す（マウスの操作を言うとき）"], "avoidEn": ["press (with the mouse)"], "appliesTo": ["readme", "release-notes", "download-page", "demo-readme"], "remark": "キーやボタン全般を言うときは「押す」でよい。画面のボタンの名は display-words.json が正"},
+  {"id": "UW-17", "ja": "折りたたむ", "en": "collapse", "meaning": "タスクグループの配下を隠して 1 行に縮める", "avoidJa": ["折り畳む", "畳む", "閉じる（タスクグループを言うとき）"], "avoidEn": ["fold"], "appliesTo": ["readme", "release-notes", "download-page", "about-page", "demo-readme"], "remark": "JDG-1860・JDG-4641。名詞の形は「折りたたみ」（画面の札「配下を折りたたみ」）。対の語は「展開する」／expand（UW-18）。表記の表（docs/development-rules/02-changing-the-spec.md 5 節）が「折り畳」を検査 32 で止める"},
+  {"id": "UW-18", "ja": "展開する", "en": "expand", "meaning": "折りたたんだタスクグループの配下を出して見せる", "avoidJa": ["開く（タスクグループを言うとき）"], "avoidEn": ["unfold", "open (a task group)"], "appliesTo": ["readme", "release-notes", "download-page", "about-page", "demo-readme"], "remark": "JDG-1860・JDG-4641。「開く」はファイルを開くと紛れる。ファイル・窓・一覧を開くときは「開く」でよい。対の語は「折りたたむ」／collapse（UW-17）"}
  ]
 }
