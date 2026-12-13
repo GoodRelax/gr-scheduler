@@ -389,9 +389,14 @@ Please tell me the address of the page to open.
       <li>macOS: choose <span class="menu">Claude › Quit Claude</span> (<kbd>⌘</kbd><kbd>Q</kbd>).</li>
     </ul>
     Then send the text again in a new conversation. If Claude still gives no address, send the text once in Claude (chat), and then send the text again in Claude Code.</li>
-  <li><b>Claude says no GRS page is connected.</b> Open the address Claude gives you (the whole address, with the part after <code>#</code>) and click <span class="menu">Agent API</span> in the new tab.</li>
+  <li><b>Claude says no GRS page is connected.</b> Look at the <span class="menu">Agent API</span> button in the GRS tab. If the button does not look pressed, the GRS page is not connected: open the address Claude gives you (the whole address, with the part after <code>#</code>) in a new tab, and click the <span class="menu">Agent API</span> button in the new tab. If a dot stays at the top right of the button, see <a href="#not-pressed-en">the item about the dot</a> below. If the button looks pressed, the GRS page is connected to a GRS Relay: check that you opened the GRS tab from the address that you got in the same place where you work with Claude (Claude (chat) or Claude Code).</li>
   <li><b>The address does not open.</b> Claude Desktop has started again, so the address has changed. Ask Claude for the address again.</li>
-  <li><b>You clicked <span class="menu">Agent API</span>, but the button does not look pressed.</b> Check that you are in the tab opened from the address, not in a GRS.html opened from a file. Close other tabs with the same address: only one tab connects.</li>
+  <li id="not-pressed-en"><b>You clicked the <span class="menu">Agent API</span> button, but the button does not look pressed, and a dot stays at the top right of the button.</b> The dot shows that Agent API is on but the GRS page is not connected to GRS Relay. Try the following:
+    <ul>
+      <li>Ask Claude for the address of the GRS page again (step 5), and open the whole address, with the part after <code>#</code>, in a new tab. Then click the <span class="menu">Agent API</span> button in the new tab.</li>
+      <li>In a GRS tab that you did not open from Claude&rsquo;s address (for example, a GRS.html opened from a file on your PC), click the <span class="menu">Agent API</span> button twice (off, then on). The <span class="menu">GRS Relay Connection</span> dialog opens. Paste the whole address from Claude and click <span class="menu">Connect</span>.</li>
+      <li>Check that no other GRS tab is already connected to GRS Relay. GRS Relay connects only one GRS page at a time, whatever the address of the page. In the other tab, click the <span class="menu">Agent API</span> button to turn Agent API off, or close the other tab.</li>
+    </ul></li>
 </ul>
 
 <details>
@@ -563,9 +568,14 @@ GRS の日程を読み書きしてもらうために、GRS のページをブラ
       <li>macOS: メニューの <span class="menu">Claude › Claude を終了</span>（<kbd>⌘</kbd><kbd>Q</kbd>）を選びます。</li>
     </ul>
     Claude Desktop を起動し直したら、新しい会話でもう一度送ってください。新しい会話でも Claude がアドレスを答えないときは、一度 Claude（チャット）で送って試し、次に Claude Code でもう一度送ってください。</li>
-  <li><b>GRS のページが接続されていないと Claude が言う。</b>Claude が示すアドレスを（<code>#</code> の後ろまでまるごと）開き、開いたタブで <span class="menu">Agent API</span> をクリックしてください。</li>
+  <li><b>GRS のページが接続されていないと Claude が言う。</b>GRS のタブの <span class="menu">Agent API</span> ボタンを見てください。ボタンが押された見た目でなければ、GRS のページは接続されていません。Claude が示すアドレスを（<code>#</code> の後ろまでまるごと）新しいタブで開き、開いたタブで <span class="menu">Agent API</span> ボタンをクリックしてください。ボタンの右上に点が出たままのときは、下の <a href="#not-pressed-ja">点の項</a> を見てください。ボタンが押された見た目なら、GRS のページはどれかの GRS Relay に接続されています。GRS のタブを開いたアドレスが、Claude と作業する所（Claude（チャット）か Claude Code）で尋ねたアドレスか確かめてください。</li>
   <li><b>アドレスが開かない。</b>Claude Desktop が再起動したため、アドレスが変わっています。もう一度 Claude にアドレスを聞いてください。</li>
-  <li><b><span class="menu">Agent API</span> ボタンを押しても、押された見た目にならない。</b>ファイルから開いた GRS.html ではなく、アドレスから開いたタブを使っているか確かめてください。同じアドレスのタブがほかにあれば閉じてください —— 接続できるのは 1 つのタブだけです。</li>
+  <li id="not-pressed-ja"><b><span class="menu">Agent API</span> ボタンを押しても押された見た目にならず、ボタンの右上に点が出たままになる。</b>点は、Agent API がオンで、GRS のページが GRS Relay に接続されていないことを示します。次を試してください。
+    <ul>
+      <li>Claude に GRS のページのアドレスをもう一度尋ね（手順 5）、アドレスを <code>#</code> の後ろまでまるごと新しいタブで開いてください。開いたタブで <span class="menu">Agent API</span> ボタンをクリックします。</li>
+      <li>Claude が答えたアドレスから開いていない GRS のタブ（たとえば PC のファイルから開いた GRS.html）では、<span class="menu">Agent API</span> ボタンを 2 回クリックします（オフにしてからオンにする）。<span class="menu">GRS Relay 接続ダイアログ</span> が開くので、Claude が答えたアドレスをまるごと貼り、<span class="menu">接続する</span> をクリックしてください。</li>
+      <li>ほかの GRS のタブが既に GRS Relay に接続していないか確かめてください。GRS Relay に接続できる GRS のページは、アドレスによらず 1 つだけです。ほかのタブの <span class="menu">Agent API</span> ボタンをクリックしてオフにするか、ほかのタブを閉じてください。</li>
+    </ul></li>
 </ul>
 
 <details>
