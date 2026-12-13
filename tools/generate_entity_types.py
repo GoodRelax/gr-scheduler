@@ -1697,6 +1697,12 @@ NOT_STORED_TARGETS = {
     # controls for FR-039's floor), and FR-029 (MUST) gives those the gap S-243.
     'NOT_STORED_ENTRANCE_SIZES': (['S-138', 'S-237', 'S-243'],
                                   READ_WHERE_IT_STANDS),
+    # CR-890: the dot IMPS-1068 draws at the top right of IC-20 while the Agent
+    # API is on and the page is not linked to GRS Relay. ⛔ NOT FOLDED INTO
+    # NOT_STORED_ICON_SIZES: that constant composes every entrance's box, gap
+    # and frame, while S-647 is a mark one entrance lays over its shape.
+    # Drawn with the entrance, which no export draws (EP-1, EP-4).
+    'NOT_STORED_AGENT_API_DOT_SIZES': (['S-647'], DRAWN_WITH_WHERE_IT_STANDS),
     # ⭐ THE PRODUCT'S OWN NOTCH, AND NOT A DOCUMENT'S. S-236 is the ratio the
     # chart is drawn at when table T-202's S-234 reads 100, and FR-039 (MUST)
     # builds the drawing ratio out of the two: S-234 / 100 * S-236. The DOCUMENT
@@ -2116,14 +2122,16 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_DUMMY_ACTUAL_MINUTES': (['S-585'], READ_WHERE_IT_STANDS),
     # CR-556: the deadline mark's three ratios to the marker's diameter
     # (DA-2 of table T-304, FR-045) -- the arrowhead's width and height and
-    # the shaft's width. A NEW CONSTANT: one constant per consuming SUBJECT,
+    # the shaft's width. CR-885: the box height's ratio to the diameter
+    # (S-644) and the halo's ratio to the box height (S-645, DA-3); the three
+    # older ratios now multiply the box height, not the diameter. A NEW CONSTANT: one constant per consuming SUBJECT,
     # and none of the others is the deadline mark. EP-5 of table T-076 draws
     # the mark into an exported picture. Printed into schedule-layout.ts (OC-9
     # counts the arrowhead's width) and task-figures.ts (the outline).
     # WARNING: until the code wave reads it there, each copy is an unread
     # const that noUnusedLocals refuses -- the reader lands in the same code
     # wave as the mark (CR-556 section 8).
-    'NOT_STORED_DEADLINE_MARK_SIZES': (['S-365', 'S-366', 'S-367'],
+    'NOT_STORED_DEADLINE_MARK_SIZES': (['S-365', 'S-366', 'S-367', 'S-644', 'S-645'],
                                        DRAWN_INTO_THE_EXPORTED_PICTURE),
     # CR-588: the dash pattern of the pre-change plan's outline (BL-3 of table
     # T-339, FR-015) -- a pair, drawn length and gap, not scaled by the zoom.
@@ -3942,6 +3950,7 @@ TARGETS = [
     # while a second value would be what it forbids (DFC-276).
     (os.path.join(FRAMEWORK, 'dom-screen-surface', 'dom-screen-surface.ts'),
      lambda _erd: not_stored_block('NOT_STORED_ICON_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_AGENT_API_DOT_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_BAND_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_COPY_SIZES') + NEWLINE * 2

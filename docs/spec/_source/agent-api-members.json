@@ -10,7 +10,7 @@
   "Rows are in the order the tables print them and the code declares them, which is not the numeric order. ONE STRING IS ONE PRINTED LINE.",
   "The rules about the Agent API are NOT here -- table T-035 (AG-n) and the requirements the `source` cells name hold them."
  ],
- "version": "2026-12-12T00:05:18Z",
+ "version": "2026-12-13T07:53:34Z",
  "memberTypes": {
   "property": {
    "ja": "プロパティ"
@@ -1166,7 +1166,7 @@
     "carries": {
      "ja": [
       "指定したタスクが載るタスクグループと祖先を展開し、見える位置へ表示を寄せる",
-      "⚠️ 書き込みである —— タスクを見せるために表示を変える（畳んだタスクグループを展開する・表の日程抽出が隠すタスクを表示にする）ときは、その変更が呼んだ書き手の履歴の 1 段になる（`FR-031`）。",
+      "⚠️ 書き込みである —— タスクを見せるために表示を変える（折りたたんだタスクグループを展開する・表の日程抽出が隠すタスクを表示にする）ときは、その変更が呼んだ書き手の履歴の 1 段になる（`FR-031`）。",
       "寄せるだけなら段を足さない（表示の位置は履歴に残らない）。"
      ],
      "en": [

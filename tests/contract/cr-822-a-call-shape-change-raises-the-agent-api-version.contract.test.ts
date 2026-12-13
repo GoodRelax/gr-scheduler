@@ -57,6 +57,9 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-12-08T16:04:41Z', fingerprint: '8ebae8a2b85f41988b3e5c3b6f575128af2a5a41c331a311e713d93820b2307a' },
   // Why: CR-880 adds openPageInBrowser, which the relay answers, its answer type PageOpeningOutcome and the reason browserNotOpened.
   { version: '2026-12-12T00:05:18Z', fingerprint: 'aca8d49dc7d75696466e43c54cf6000341174c818aa8ed2bdcf011caed7bef09' },
+  // Why: CR-890 changes the handshake between GRS Relay and the page (relayPageAdmitted), not a listed call shape;
+  // a relay of the old version must refuse the new page with 4000 (QN-18) rather than leave IC-20 unpressed.
+  { version: '2026-12-13T07:53:34Z', fingerprint: 'aca8d49dc7d75696466e43c54cf6000341174c818aa8ed2bdcf011caed7bef09' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

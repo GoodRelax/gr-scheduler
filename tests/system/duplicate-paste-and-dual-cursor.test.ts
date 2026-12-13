@@ -249,6 +249,8 @@ interface Measured {
   readonly beforeTaskPaste: DocShot
   readonly afterTaskPaste: DocShot
   readonly intoChosenTaskGroup: TaskGroupPaste
+  readonly intoItself: TaskGroupPaste
+  readonly drawnAfterIntoItself: readonly string[]
   readonly atTopLevel: TaskGroupPaste
   readonly pastTheDepthCeiling: TaskGroupPaste
   readonly depthThatWasRefused: number
@@ -568,6 +570,15 @@ function depthOf(groups: readonly DocGroup[], id: string): number {
 }
 
 /** @purity pure */
+function isWithin(groups: readonly DocGroup[], id: string, ancestorId: string): boolean {
+  const byId = new Map(groups.map((one) => [one.id, one]))
+  for (let at = byId.get(id); at !== undefined; at = at.parentId === null ? undefined : byId.get(at.parentId)) {
+    if (at.id === ancestorId) return true
+  }
+  return false
+}
+
+/** @purity pure */
 function spanOf(groups: readonly DocGroup[], id: string): number {
   const children = groups.filter((one) => one.parentId === id)
   return children.length === 0 ? 1 : 1 + Math.max(...children.map((one) => spanOf(groups, one.id)))
@@ -615,25 +626,33 @@ async function sweep(): Promise<Measured> {
 
     // Why: this run comes first of the three task group runs -- only a drawn task group
     // can be pressed, and the two runs below add task groups that could hide a deep one.
+    // Why: the landing is another task group, outside the copied subtree -- pasted into its own
+    // subtree, a copy lands beside the source instead (IMPS-300's one exception).
     const beforeDeep = await shot()
-    const tooDeep = (await drawnRowIds(page)).find(
-      (id) => depthOf(beforeDeep.groups, id) + spanOf(beforeDeep.groups, id) > MAX_GROUP_DEPTH,
-    )
-    if (tooDeep === undefined) {
+    const drawnBeforeDeep = await drawnRowIds(page)
+    const deepPair = drawnBeforeDeep
+      .flatMap((source) => drawnBeforeDeep.map((landing) => ({ source, landing })))
+      .find(
+        ({ source, landing }) =>
+          !isWithin(beforeDeep.groups, landing, source) &&
+          depthOf(beforeDeep.groups, landing) + spanOf(beforeDeep.groups, source) > MAX_GROUP_DEPTH,
+      )
+    if (deepPair === undefined) {
       throw new Error(
-        `the panel is drawing no task group whose landing under itself would pass ${String(MAX_GROUP_DEPTH)}`,
+        `the panel is drawing no task group whose landing under another would pass ${String(MAX_GROUP_DEPTH)}`,
       )
     }
     const depthThatWasRefused =
-      depthOf(beforeDeep.groups, tooDeep) + spanOf(beforeDeep.groups, tooDeep)
-    await chooseTaskGroup(page, tooDeep, false)
+      depthOf(beforeDeep.groups, deepPair.landing) + spanOf(beforeDeep.groups, deepPair.source)
+    await chooseTaskGroup(page, deepPair.source, false)
     await page.keyboard.press(COPY_KEY)
     await afterPaint(page)
+    await chooseTaskGroup(page, deepPair.landing, false)
     await page.keyboard.press(PASTE_KEY)
     await settledShape(page)
     const pastTheDepthCeiling: TaskGroupPaste = {
-      sourceId: tooDeep,
-      chosenIds: [tooDeep],
+      sourceId: deepPair.source,
+      chosenIds: [deepPair.landing],
       before: beforeDeep,
       after: await shot(),
     }
@@ -649,17 +668,37 @@ async function sweep(): Promise<Measured> {
     if (leafWithTasks === undefined) {
       throw new Error('the panel is drawing no childless task group that carries a Task')
     }
+    const landingRow = (await drawnRowIds(page)).find(
+      (id) => id !== leafWithTasks && depthOf(beforeIntoChosen.groups, id) < MAX_GROUP_DEPTH,
+    )
+    if (landingRow === undefined) {
+      throw new Error('the panel is drawing no other task group with room for one more depth')
+    }
     await chooseTaskGroup(page, leafWithTasks, false)
     await page.keyboard.press(COPY_KEY)
     await afterPaint(page)
+    await chooseTaskGroup(page, landingRow, false)
     await page.keyboard.press(PASTE_KEY)
     await settledShape(page)
     const intoChosenTaskGroup: TaskGroupPaste = {
       sourceId: leafWithTasks,
-      chosenIds: [leafWithTasks],
+      chosenIds: [landingRow],
       before: beforeIntoChosen,
       after: await shot(),
     }
+
+    // Why: the same copy pasted with its own source chosen -- IMPS-300's one exception.
+    await chooseTaskGroup(page, leafWithTasks, false)
+    const beforeIntoItself = await shot()
+    await page.keyboard.press(PASTE_KEY)
+    await settledShape(page)
+    const intoItself: TaskGroupPaste = {
+      sourceId: leafWithTasks,
+      chosenIds: [leafWithTasks],
+      before: beforeIntoItself,
+      after: await shot(),
+    }
+    const drawnAfterIntoItself = await drawnRowIds(page)
 
     // Why: SL-4's letting-go half -- the chosen task group is pressed again with
     // the extending key, which takes it back out of the set.
@@ -723,6 +762,8 @@ async function sweep(): Promise<Measured> {
         beforeTaskPaste,
         afterTaskPaste,
         intoChosenTaskGroup,
+        intoItself,
+        drawnAfterIntoItself,
         atTopLevel,
         pastTheDepthCeiling,
         depthThatWasRefused,
@@ -821,6 +862,23 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
       roots[0]?.parentId,
       'FR-033 (MUST) makes the chosen task group the parent of what is pasted',
     ).toBe(seen.intoChosenTaskGroup.chosenIds[0])
+  })
+
+  // Why: goes red if a task group pasted with its own source chosen nests inside the source
+  // instead of standing right after it as its sibling.
+  // Spec: IMPS-300
+  test('a copied task group pasted with its source chosen lands right after the source, as its sibling', () => {
+    const seen = readingsOfTheSweep()
+    const run = seen.intoItself
+    const added = taskGroupsAdded(run)
+    const roots = added.filter((one) => !added.some((kin) => kin.id === one.parentId))
+    expect(roots, 'DU-2 of table T-223 copies one subtree, so one task group comes in at the top').toHaveLength(1)
+    const source = run.before.groups.find((one) => one.id === run.sourceId)
+    expect(roots[0]?.parentId, 'IMPS-300 makes the copy a child of the source parent').toBe(source?.parentId)
+    const drawn = seen.drawnAfterIntoItself
+    expect(drawn.indexOf(roots[0]?.id ?? ''), 'IMPS-300 puts the copy right after the source').toBe(
+      drawn.indexOf(run.sourceId) + 1,
+    )
   })
 
   // Why: goes red if a task group arrives without the Tasks standing on it --

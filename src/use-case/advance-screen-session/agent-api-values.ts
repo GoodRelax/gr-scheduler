@@ -37,6 +37,7 @@ export type AgentApiValuesKey =
   | 'agentApiRelayLinkStateMachine.waitingToRetry'
   | 'agentApiRelayLinkStateMachine.retrying'
   | 'agentApiRelayLinkStateMachine.relinked'
+  | 'agentApiRelayLinkStateMachine.admitted'
 
 export type AgentApiEnablingState =
   | { readonly kind: 'disabled' }
@@ -49,6 +50,7 @@ export type AgentApiRelayLinkState =
   | { readonly kind: 'waitingToRetry'; readonly triesMade: AgentApiValuesStateCarried['triesMade'] }
   | { readonly kind: 'retrying'; readonly triesMade: AgentApiValuesStateCarried['triesMade'] }
   | { readonly kind: 'relinked'; readonly triesMade: AgentApiValuesStateCarried['triesMade'] }
+  | { readonly kind: 'admitted' }
 
 export interface AgentApiValues {
   readonly currentAgentApiEnablingState: AgentApiEnablingState
@@ -63,6 +65,7 @@ export type AgentApiValuesEvent =
   | { readonly type: 'relayLinkOpenAsked'; readonly isAimedByDialog: AgentApiValuesEventCarried['isAimedByDialog'] }
   | { readonly type: 'relayLinkCloseAsked' }
   | { readonly type: 'relayLinkOpened' }
+  | { readonly type: 'relayLinkAdmitted' }
   | { readonly type: 'relayLinkClosed'; readonly isRefusedByRelay: AgentApiValuesEventCarried['isRefusedByRelay']; readonly isRefusedForVersion: AgentApiValuesEventCarried['isRefusedForVersion'] }
   | { readonly type: 'relayRetryDelayPassed' }
 
@@ -158,6 +161,7 @@ function relayRetryDelayAfter(triesMade: number | null): number | null {
 
 const UNLINKED: AgentApiRelayLinkState = AGENT_API_VALUES_INITIAL_AXES.currentAgentApiRelayLinkState
 const LINKED: AgentApiRelayLinkState = { kind: 'linked' }
+const ADMITTED: AgentApiRelayLinkState = { kind: 'admitted' }
 const RELAY_LOST: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-90' }
 const RELAY_NOT_REACHED: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-100' }
 const RELAY_OF_ANOTHER_VERSION: AgentApiValuesEffect = { type: 'raiseRelayVersionQuestion' }
@@ -204,12 +208,22 @@ function onRelayLinkOpened(values: AgentApiValues): AgentApiStep {
   return unchanged(values)
 }
 
+// Spec: AG-12, IMPS-1068
+// Why: only admission counts as connected: a close before it is a failed try, and after it the relay refuses nothing (CR-890).
+/** @purity pure */
+function onRelayLinkAdmitted(values: AgentApiValues): AgentApiStep {
+  const { kind } = values.currentAgentApiRelayLinkState
+  if (kind !== 'linked' && kind !== 'relinked') return unchanged(values)
+  return relayLinkStep(values, ADMITTED, NO_EFFECTS)
+}
+
 // Spec: AG-12, AG-14
 // Why: a standby wake drops the link while the relay runs (CR-808); another version refuses every try alike (QN-18).
 /** @purity pure */
 function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClosed'>): AgentApiStep {
   const link = values.currentAgentApiRelayLinkState
   const isRefused = AGENT_API_VALUES_GUARDS.isRefusedByRelay(event)
+  if (link.kind === 'admitted') return freshRetryStep(values)
   if (link.kind !== 'unlinked' && link.kind !== 'waitingToRetry' && AGENT_API_VALUES_GUARDS.isRefusedForVersion(event)) {
     return relayLinkStep(values, UNLINKED, [RELAY_OF_ANOTHER_VERSION])
   }
@@ -219,9 +233,8 @@ function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClos
     case 'linked':
       return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_LOST]) : freshRetryStep(values)
     case 'retrying':
-      return retryOrGiveUp(values, link.triesMade)
     case 'relinked':
-      return isRefused ? retryOrGiveUp(values, link.triesMade) : freshRetryStep(values)
+      return retryOrGiveUp(values, link.triesMade)
     case 'unlinked':
     case 'waitingToRetry':
       return unchanged(values)
@@ -243,6 +256,7 @@ const HANDLERS: {
   relayLinkOpenAsked: onRelayLinkOpenAsked,
   relayLinkCloseAsked: onRelayLinkCloseAsked,
   relayLinkOpened: onRelayLinkOpened,
+  relayLinkAdmitted: onRelayLinkAdmitted,
   relayLinkClosed: onRelayLinkClosed,
   relayRetryDelayPassed: onRelayRetryDelayPassed,
 }
