@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 550 | 6986 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 214 | 1442 | 2 | 0 | 0 | 1 |
+| `system` | TS-3 | - | 214 | 1443 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 265 | 4894 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1056 | 13446 | 13 | 1 | 14 | 5 |
+| **all** | | | 1056 | 13447 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -995,7 +995,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/display-words-reasons-and-watermark.test.ts` | 5 | FR-020, UC-003 | - | T-025, T-103, T-233, T-234 | IC-66, QN-3, U-14 | - | - | - | - |
 | `tests/system/divider-color-corner-and-sticky-field.test.ts` | 4 | FR-006, FR-019, FR-029, FR-039, FR-065, FR-072 | - | T-016, T-023b, T-025, T-109, T-206, T-217, T-236, T-305 | AM-3, IC-16, IC-17, IN-2, MK-13, PR-21, PR-28, S-72, S-73, S-132, S-134, S-149, S-193, S-208 | - | - | - | - |
 | `tests/system/drawn-svg-normalization.sws.test.ts` | 4 | FR-020, SWS-7 | - | T-025, T-218, T-231 | NS-1, TS-3, WY-2 | - | - | - | - |
-| `tests/system/duplicate-paste-and-dual-cursor.test.ts` | 13 | FR-004, FR-033, FR-048, FR-065, FR-082, NFR-004, UC-001 | - | T-008, T-025, T-029a, T-036, T-050, T-109, T-206, T-211 | AM-3, AM-5, CD-2, CHN-9, CN-1, CU-2, CU-3, DC-1, DC-7, DC-9, DU-1, DU-2, GR-20, HF-6, MK-13, S-65, S-66, S-125, SK-4, SK-5, SL-4 | - | - | - | - |
+| `tests/system/duplicate-paste-and-dual-cursor.test.ts` | 14 | FR-004, FR-033, FR-048, FR-065, FR-082, NFR-004, UC-001 | - | T-008, T-025, T-029a, T-036, T-050, T-109, T-206, T-211 | AM-3, AM-5, CD-2, CHN-9, CN-1, CU-2, CU-3, DC-1, DC-7, DC-9, DU-1, DU-2, GR-20, HF-6, MK-13, S-65, S-66, S-125, SK-4, SK-5, SL-4 | - | - | - | - |
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | 1 | FR-029 | - | T-109 | HF-10, HF-12, HF-16, HF-17, HF-20, MK-1, MK-5, UN-8 | - | - | 1: none | - |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | 1 | FR-098 | - | T-103, T-109 | GR-19, GR-24, HF-6, HF-10, HF-12, HF-16, HF-17, HF-20, OP-18, RO-2, RW-2, S-79, S-533, SV-1, TV-2, TV-9, TV-11, U-32, U-67, UZ-5, UZ-6, UZ-7, WB-2, WB-7, WB-8, WC-1 | - | - | 1: none | - |
 | `tests/system/first-frame-is-the-settled-frame.test.ts` | 1 | NFR-004 | - | T-025 | - | - | - | - | - |
