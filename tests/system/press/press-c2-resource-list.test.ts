@@ -100,7 +100,6 @@ const columnWords = (window: string, column: string): Promise<string[]> =>
     (asked: { window: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const at = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are one row.
       const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
       return [...new Set(lines.map((one) => one.getAttribute('data-row-at')))]
         .map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))

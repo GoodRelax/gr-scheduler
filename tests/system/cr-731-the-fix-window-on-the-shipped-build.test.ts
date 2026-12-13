@@ -216,7 +216,6 @@ test.describe('item 5 -- FA-24: a suggested date waits for the box, and one undo
     const { page, close } = await proposalsOver(STARTED_SUCCESSOR())
     try {
       // Spec: FM-8, FA-23
-      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are one row.
       const dated = await page.evaluate((selector: string) => [...document.querySelectorAll(`${selector} tr:has(input[type="date"])`)].map((one) => one.getAttribute('data-row-at')), PROPOSALS)
       const boxes = page.locator(dated.map((at) => `${PROPOSALS} tr[data-row-at="${at ?? ''}"] input[type="checkbox"]:not([data-search-shown-all])`).join(', '))
       expect((await checkedCount(page)).some((one) => one.checked), 'no suggested date is checked at first').toBe(false)

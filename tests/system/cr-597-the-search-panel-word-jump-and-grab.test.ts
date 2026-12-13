@@ -258,7 +258,6 @@ async function cellCenter(page: Page, column: string, rowIndex: number): Promise
       const panel = document.querySelector(asked.panel)
       const heads = Array.from(panel?.querySelectorAll('thead th') ?? [])
       const index = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are one row.
       const lines = Array.from(panel?.querySelectorAll(`tbody tr[data-row-at="${String(asked.row)}"]`) ?? [])
       const cell = lines.flatMap((one) => Array.from(one.children))[index]
       if (index < 0 || cell === undefined) return null

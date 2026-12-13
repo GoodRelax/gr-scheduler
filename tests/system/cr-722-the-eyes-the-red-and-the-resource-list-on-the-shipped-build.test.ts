@@ -259,7 +259,6 @@ async function columnTexts(page: Page, window: string, column: string): Promise<
     (asked: { window: string; column: string }) => {
       const headings = Array.from(document.querySelectorAll(`${asked.window} thead th`)).map((one) => one.getAttribute('data-column'))
       const at = headings.indexOf(asked.column)
-      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are one row.
       const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
       const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
         lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
