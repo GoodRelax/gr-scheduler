@@ -151,6 +151,19 @@ export interface DeadlineGeometry {
   readonly haloWidth: number
 }
 
+// Spec: IMPS-2034, IMPS-2035, IMPS-2043
+// Why: what pulling a label needs, none of it read off the view, so the layout stays the view's own (IMPS-2038, LC-3).
+export interface LabelPull {
+  readonly start: number
+  readonly end: number
+  readonly nameFloor: number
+  readonly lead: number
+  readonly markerOffset: number | null
+  readonly assigneeAnchor: number | null
+  readonly width: number
+  readonly mark: { readonly inset: number; readonly width: number; readonly height: number; readonly middleY: number }
+}
+
 export interface TaskGeometry {
   readonly taskUid: number
   readonly shapeKind: TaskPlacement['shapeKind']
@@ -171,6 +184,8 @@ export interface TaskGeometry {
   readonly deadline?: DeadlineGeometry | null
   // Why: LF-15's band of this copy (one Task may be drawn in several); optional for hand-built geometry.
   readonly taskGroupId?: string
+  // Why: IMPS-2034; what the drawing side pulls the label by, read off no view; optional, absent pulls nothing.
+  readonly labelPull?: LabelPull | null
 }
 
 // Why: decided here once, where EL-1, EL-2 and EL-20 are judged, so the click (EL-10 .. EL-12) never judges them again.

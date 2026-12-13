@@ -40,6 +40,7 @@ import {
   type DeadlineGeometry,
   type DummyGeometry,
   type GeometryInputs,
+  type LabelPull,
   type MarkerGeometry,
   type MilestoneLayer,
   type MilestoneLayerRole,
@@ -793,6 +794,35 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
   }
 }
 
+// Spec: IMPS-2034, IMPS-2042, IMPS-2043, LP-2, LP-4, XS-3, XS-4, S-646
+/** @purity pure */
+function labelPullOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
+                     assigneeLabel: ScreenRect | null): LabelPull | null {
+  const settings = inputs.settings
+  const reference = drawnReferenceOf(inputs, placed)
+  const laid = drawnLabelLayoutOf(inputs, task, placed)
+  // Why: a milestone is a point, gone with its label once outside (IMPS-2042); a name set right of the shape is seen.
+  if (placed.shapeKind === 'milestone' || (!isThinLineShape(placed.shapeKind) && !laid.isFitting)) return null
+  const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
+  const hasShownMarks = isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')
+  // Why: T-273's own answer for a start at 0 with no floor is the lead from the start to the name (IMPS-2035).
+  const lead = labelLayoutOf(placed.shapeKind, { ...reference, x: 0, nameFloor: Number.NEGATIVE_INFINITY },
+    placed.labelTextWidth, diameter, hasShownMarks, 0, settings).nameX
+  const markWidth = diameter * NOT_STORED_PULLED_NAME_MARK_SIZES['S-646']
+  const assigneeWidth = assigneeLabel === null ? 0 : assigneeLabel.width + settings.assigneeLabelGap
+  return {
+    start: reference.x,
+    end: reference.x + reference.width,
+    nameFloor: reference.nameFloor,
+    lead,
+    markerOffset: hasShownMarks ? settings.progressMarkerEdgeGap : null,
+    assigneeAnchor: assigneeLabel === null ? null : assigneeLabel.x + assigneeLabel.width + settings.assigneeLabelGap,
+    // Trap: the mark and S-32 count while the mark is not drawn too, or the label jumps where it appears (IMPS-2034).
+    width: settings.labelPad + markWidth + settings.labelGap + assigneeWidth,
+    mark: { inset: settings.labelPad, width: markWidth, height: diameter, middleY: labelTierMiddleOf(placed, settings) },
+  }
+}
+
 // Spec: LF-9, NG-2, IMPS-398, XS-2, XS-9
 /** @purity pure */
 function actualBarOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement, actualHeight: number): BarGeometry | null {
@@ -825,6 +855,7 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
 
   const dummies = dummiesOf(inputs, task, placed, actualHeight)
   const marker = markerOf(inputs, task, placed)
+  const assigneeLabel = outsideLabelBoxOf(inputs, placed)
   const state = planActualState(task)
   const suspended = state === 'suspendedResumePlanned' || state === 'suspendedResumeUnknown'
 
@@ -853,8 +884,9 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
         ? fadeHandlePoints(placed, planTop)
         : [],
     label: labelBoxOf(inputs, task, placed),
-    assigneeLabel: outsideLabelBoxOf(inputs, placed),
+    assigneeLabel,
     deadline: deadlineOf(placed, settings),
+    labelPull: labelPullOf(inputs, task, placed, assigneeLabel),
   }
 }
 
@@ -875,5 +907,12 @@ const NOT_STORED_DEADLINE_MARK_SIZES: {
   'S-367': 0.25,
   'S-644': 0.5,
   'S-645': 0.2,
+}
+
+// Spec: T-206
+const NOT_STORED_PULLED_NAME_MARK_SIZES: {
+  readonly 'S-646': number
+} = {
+  'S-646': 0.5,
 }
 // </generated>

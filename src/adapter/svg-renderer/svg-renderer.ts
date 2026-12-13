@@ -34,6 +34,7 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { bandWidthOf, gridParts, rulerSvg, type GridInput } from './schedule-grid'
+import { pulledFiguresOf } from './pulled-labels'
 import themeHueRoster from './theme-hue-roster.json'
 import {
   guideCursorPointOf,
@@ -856,7 +857,9 @@ export function svgFromSchedule(
     drawnFrom, drawnTo, drawnLeftOf, drawnRightOf,
   }
   const grid = gridParts(drawing)
-  const figures = taskFigureParts(drawing)
+  // Why: the screen's and the exported picture's own Task Group Lanes edge alike (IMPS-2034, IMPS-2041).
+  const pulled = pulledFiguresOf({ ...drawing, pullEdge: area.x })
+  const figures = taskFigureParts({ ...drawing, geometry: pulled.geometry })
   const baselines = baselineOutlineParts(drawing, NOT_STORED_BASELINE_OUTLINE_SIZES['S-444'])
 
   const { width, height } = pictureSizeOf(regions)
@@ -890,7 +893,7 @@ export function svgFromSchedule(
     height,
   })
   defsParts.push(...links.defsParts)
-  const overlays = overlayParts(drawing)
+  const overlays = overlayParts({ ...drawing, geometry: pulled.geometry })
   const ring = jumpLandingRingParts(viewer, drawing)
 
   /** @purity pure */
@@ -918,8 +921,8 @@ export function svgFromSchedule(
       ...zoLayer('ZO-4', [...links.pinnedLinkParts, scrolling(links.linkParts), ...parentTaskParts(geometry, settings, themed, isOperationStateDrawn)]),
       ...zoLayer('ZO-13', [...figures.deadlinePartsPinned, scrolling(figures.deadlineParts)]),
       ...zoLayer('ZO-8', [...overlays.linkParts, ...ring.pinned, scrolling(ring.scrolling)]),
-      ...zoLayer('ZO-3', [...figures.markerPartsPinned, scrolling(figures.markerParts)]),
-      ...zoLayer('ZO-5', [...figures.labelPartsPinned, scrolling(figures.labelParts)]),
+      ...zoLayer('ZO-3', [...figures.markerPartsPinned, ...pulled.resumePartsPinned, scrolling([...figures.markerParts, ...pulled.resumeParts])]),
+      ...zoLayer('ZO-5', [...pulled.markPartsPinned, ...figures.labelPartsPinned, scrolling([...pulled.markParts, ...figures.labelParts])]),
       ...zoLayer('ZO-16', overlays.progressLineParts),
       ...zoLayer('ZO-9', overlays.annotationParts),
       ...zoLayer('ZO-10', [

@@ -192,7 +192,7 @@ function deadlineSvg(deadline: DeadlineGeometry, themed: (specTableRowId: string
 }
 
 /** @purity pure */
-function barBoxOf(placed: Placed): ScreenRect {
+export function barBoxOf(placed: Placed): ScreenRect {
   const left = placed.actualX === null ? placed.x : Math.min(placed.x, placed.actualX)
   const right =
     placed.actualX === null
@@ -203,7 +203,7 @@ function barBoxOf(placed: Placed): ScreenRect {
 
 // Spec: DA-7
 /** @purity pure */
-function isCulled(box: ScreenRect | null, input: Pick<TaskFiguresInput,
+export function isCulled(box: ScreenRect | null, input: Pick<TaskFiguresInput,
   'isOffScreenSkipped' | 'drawnFrom' | 'drawnTo' | 'drawnLeftOf' | 'drawnRightOf'>): boolean {
   if (!input.isOffScreenSkipped || box === null) return false
   return (
@@ -369,7 +369,7 @@ export function markerGlyphSvg(symbol: MarkerGeometry['symbol'], themed: (specTa
 // Spec: FR-044, LF-13, S-308, S-310, IMPS-456, IMPS-458
 // Why: faint on the same condition the geometry shrinks it by S-25 (LF-13), so size and faintness never part.
 /** @purity pure */
-function resumeSvg(
+export function resumeSvg(
   resume: NonNullable<ScheduleGeometry['tasks'][number]['resume']>, ink: string, settings: DrawnSettings, key: string,
 ): string {
   const named = figureKey(key)

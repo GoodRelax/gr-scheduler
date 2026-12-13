@@ -98,6 +98,8 @@ function stageOf(monochrome: boolean): Stage {
     isThemeMonochrome: monochrome,
   })
   raw.scheduleData.project.statusDate = '2026-05-08T17:00:00'
+  // Why: the starts stand clear of the pull's width (IMPS-2034), so each marker is drawn where the geometry put it.
+  raw.documentSettings.scrollPosition.leftEdgeDay = '2026-03-16'
   const late = { start: '2026-04-06T08:00:00', finish: '2026-04-24T17:00:00' }
   const inGroup = (uid: number, part: Record<string, unknown>): Record<string, unknown> =>
     taskOf(uid, { ...part, grs: { taskGroupId: groupIdOf(uid) } })
