@@ -343,7 +343,6 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
     await page.click('[data-role="Search Window"] [data-icon="IC-119"]')
     await settle(page)
     const row = page.locator('[data-role="Search Window"] tr', { hasText: 'SNAPME' }).first()
-    // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are one row.
     const joined = async (): Promise<string> => {
       const at = await row.getAttribute('data-row-at')
       return page.evaluate((rowAt: string | null) => [...document.querySelectorAll(`[data-role="Search Window"] tr[data-row-at="${rowAt ?? ''}"]`)].map((one) => one.textContent ?? '').join(' '), at)

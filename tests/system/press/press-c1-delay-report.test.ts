@@ -145,7 +145,6 @@ const drawnReportRows = async (): Promise<(ShownRow & { readonly rowAt: number }
   const at = await columnIndexes()
   return page.evaluate(
     ({ report, at }: { report: string; at: Record<string, number> }) =>
-      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are joined into one row.
       ((lines: Element[]) => [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt)).map((group) => ({ rowAt: Number(group[0]?.getAttribute('data-row-at') ?? -1), children: group.flatMap((one) => Array.from(one.children)), querySelector: (asked: string) => group.map((one) => one.querySelector(asked)).find((one) => one !== null) ?? null })))(Array.from(document.querySelectorAll(`${report} tbody tr`))).map((row) => {
         const cell = (id: string): string => ((row.children[at[id] ?? -1] as HTMLElement | undefined)?.textContent ?? '').trim()
         return {
