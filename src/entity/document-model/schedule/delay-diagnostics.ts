@@ -270,6 +270,7 @@ function sameDay(a: CalendarDay | null, b: CalendarDay | null): boolean {
 
 interface EndsReader {
   readonly day: (text: StoredText, side: DateTimeSide) => CalendarDay | null
+  readonly startDay: (text: StoredText) => CalendarDay | null
   readonly planned: (task: Task) => Ends
   readonly actual: (task: Task) => Ends
 }
@@ -281,7 +282,9 @@ function endsReaderOf(day: EndsReader['day']): EndsReader {
   const planned = new Map<Task, Ends>()
   return {
     day,
-    planned: /** @purity non-pure */ (task) => {
+    startDay: (text) => day(text, 'start'),
+    /** @purity non-pure */
+    planned: (task) => {
       const held = planned.get(task) ?? { start: day(task.start, startSideOf(task)), finish: day(task.finish, 'finish') }
       planned.set(task, held)
       return held
@@ -575,7 +578,7 @@ function achievedOn(milestone: Task, links: readonly Link[], structure: Structur
   if (milestone.milestone !== true || milestone.actualFinish !== undefined || links.length === 0) return null
   const predecessors = links.map((link) => structure.byUid.get(link.predecessorUid))
   if (!predecessors.every((task) => task !== undefined && isFinished(task))) return null
-  return extremeText(predecessors.map((task) => task?.actualFinish ?? null), true, (text) => structure.ends.day(text, 'start'))
+  return extremeText(predecessors.map((task) => task?.actualFinish ?? null), true, structure.ends.startDay)
 }
 
 /** @purity pure */
@@ -907,13 +910,12 @@ interface PointOfTask {
 function progressSpreadSuspicion(facts: Facts, parent: Task, toleranceDays: number): readonly DelayFinding[] {
   const children = facts.explicitChildrenOf.get(parent.uid) ?? []
   if (parent.milestone === true || children.length === 0) return []
-  const dayAt = (text: StoredText): CalendarDay | null => facts.ends.day(text, 'start')
-  const parentPoint = progressPointDayOf(parent, facts.statusDate, dayAt)
+  const parentPoint = progressPointDayOf(parent, facts.statusDate, facts.ends.startDay)
   if (parentPoint === null) return []
   let leftmost: PointOfTask | null = null
   let rightmost: PointOfTask | null = null
   for (const leaf of leafDescendantsOf(facts, parent.uid)) {
-    const one = { uid: leaf.uid, day: progressPointDayOf(leaf, facts.statusDate, dayAt) ?? facts.statusDate }
+    const one = { uid: leaf.uid, day: progressPointDayOf(leaf, facts.statusDate, facts.ends.startDay) ?? facts.statusDate }
     if (leftmost === null || compareDays(one.day, leftmost.day) < 0) leftmost = one
     if (rightmost === null || compareDays(one.day, rightmost.day) > 0) rightmost = one
   }
@@ -1256,7 +1258,7 @@ function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenec
     const row: DelayMarkerRow | null = unreliable.has(task.uid) ? 'DG-1'
       : red.has(task.uid) ? 'DG-2'
         : pink.has(task.uid) ? 'DG-3'
-          : isDelayed(task, facts.statusDate, (text) => facts.ends.day(text, 'start')) ? 'DG-4' : null
+          : isDelayed(task, facts.statusDate, facts.ends.startDay) ? 'DG-4' : null
     return row === null ? [] : [{ uid: task.uid, row }]
   })
 }
@@ -1311,11 +1313,10 @@ function estimatedFinishTextsOf(flows: ReadonlyMap<number, Flow>, undiagnosable:
 // Spec: DX-10, PM-4, T-021b
 /** @purity pure */
 function lateDaysOf(facts: Facts): readonly LateDays[] {
-  const dayAt = (text: StoredText): CalendarDay | null => facts.ends.day(text, 'start')
   return facts.tasks.flatMap(/** @purity pure */ (task): LateDays[] => {
     const start = delayStart(task)
-    if (start === null || !isDelayed(task, facts.statusDate, dayAt)) return []
-    return [{ uid: task.uid, row: start.row, days: delayWorkingDays(facts.calendar, task, facts.statusDate, facts.reader.workingDaysBetween, dayAt) }]
+    if (start === null || !isDelayed(task, facts.statusDate, facts.ends.startDay)) return []
+    return [{ uid: task.uid, row: start.row, days: delayWorkingDays(facts.calendar, task, facts.statusDate, facts.reader.workingDaysBetween, facts.ends.startDay) }]
   })
 }
 
@@ -1327,7 +1328,7 @@ function pushOutWorkingDaysOf(quantities: DelayQuantities, minutesPerDay: number
   return Math.ceil(quantities.pushOutMinutes / minutesPerDay)
 }
 
-// Spec: FR-130, FR-131, FR-132, FR-133, FR-134, DX-1, IMPS-625, TV-10, IMPS-589, IMPS-600, IMPS-601, IMPS-547, IMPS-550, IMPS-579, IMPS-582, IMPS-1431, DT-10
+// Spec: FR-130, FR-131, FR-132, FR-133, FR-134, DX-1, IMPS-625, TV-10, IMPS-589, IMPS-600, IMPS-601, IMPS-547, IMPS-550, IMPS-579, IMPS-582, IMPS-1431, DT-10, IMPS-2066
 /** @purity pure */
 export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCalendar,
                               bottleneckMinPushOutDays = NOT_STORED_BOTTLENECK_THRESHOLD['S-397']): DelayDiagnosticsReport | EstimatedDelayDiagnosticsReport {
