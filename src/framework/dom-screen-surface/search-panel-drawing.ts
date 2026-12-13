@@ -643,14 +643,13 @@ function labelWidthsOf(host: Document, fontPx: number): (label: string) => numbe
   if (context !== null) context.font = `${fontPx}px ${typefaceStyle().replace(/^font-family:|;$/g, '')}`
   const widths = new Map<string, number>()
   return /** @purity semi-pure-mutable */ (label) => {
-    const width = widths.get(label) ?? (context === null ? [...label].reduce((sum, letter) => sum + ((letter.codePointAt(0) ?? 0) >= WIDE_LETTER_FROM ? 2 : 1), 0) : context.measureText(label).width)
+    const width = widths.get(label) ?? (context === null ? [...label].reduce((sum, letter) => sum + ((letter.codePointAt(0) ?? 0) >= WIDE_LETTERS_FROM_CJK_RADICALS ? 2 : 1), 0) : context.measureText(label).width)
     widths.set(label, width)
     return width
   }
 }
 
-// Why: the first wide letters of Unicode (the CJK radicals); a letter from here on is drawn about two letters wide.
-const WIDE_LETTER_FROM = 0x2e80
+const WIDE_LETTERS_FROM_CJK_RADICALS = 0x2e80
 
 /** @purity pure */
 function widestLabelOf(listed: readonly SearchFilterValueView[], widthOf: (label: string) => number): string {
@@ -785,7 +784,9 @@ function fixControlOf(host: Document, fix: DrawnRow['fix'], column: string | und
 /** @purity non-pure */
 function bodyRowElement(host: Document, row: DrawnRow, places: DrawnPlaces, line: RowLine): HTMLElement {
   const isCurrent = row.fix?.isCurrent === true || row.isCurrent === true
-  const drawn = made(host, 'tr', line.heightPx > 0 ? `height:${line.heightPx}px;` : '')
+  const drawn = made(host, 'tr', '')
+  // Why: written as a property, as rowsPlaced writes it, so a row drawn anew and a row placed read the same.
+  if (line.heightPx > 0) drawn.style.height = `${line.heightPx}px`
   const key = visibilityKeyOfRow(row)
   drawn.setAttribute(ROW_AT_ATTRIBUTE, String(line.at))
   if (typeof row.key === 'number') drawn.setAttribute('data-uid', String(row.key))
@@ -1076,7 +1077,7 @@ function rowsPanePlaced(box: Element, shown: RowsShown): HTMLElement | null {
 function rowsPlaced(box: Element, shown: RowsShown): void {
   for (const line of rowsPanePlaced(box, shown)?.querySelectorAll<HTMLElement>('tbody tr') ?? []) {
     const readPx = shown.heights[Number(line.getAttribute(ROW_AT_ATTRIBUTE)) - shown.first] ?? 0
-    if (readPx > 0) line.style.height = `${readPx}px`
+    if (readPx > 0 && line.style.height !== `${readPx}px`) line.style.height = `${readPx}px`
   }
 }
 
