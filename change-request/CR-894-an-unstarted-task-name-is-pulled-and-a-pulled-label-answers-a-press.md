@@ -2,6 +2,7 @@
 
 > 状態: ⭐ **仕様を当てた（コードはまだ。PR 104 が直す）**。 —— 2026-12-13、Projects の Designer のスレッド「寄せたタスク名の残りを決める」（枝 `claude/project-thread-3gvizj`、develop `73e9609b` から）。
 > 当てる方針: オーナーの答え BGQA68 の問 1「a」と問 2「a」（2026-12-13 15:04Z に調整役が伝えた。JDG の番号は Integrator が付ける）。PR 104 の確かめ（Verifier、`/mnt/project-files/pr104-verifier/pr104-verifier-findings.md`）の F-1 を、調整役の頼み（15:07Z）で同じ CR に入れた。
+> PR 106 の確かめ（Reviewer、`/mnt/project-files/pr106-reviewer/pr106-reviewer-findings.md`）の F-1〜F-8 を、同じ枝で当てた（10 節）。
 > 新しい ID: 行 `IMPS-2072` だけ。2026-12-13 15:10Z に develop `73e9609b` とリモートの枝 `claude/*` を `git grep -o 'IMPS-20[5-9][0-9]'` で引いた —— develop の `docs/spec` は `IMPS-2065` まで、ほかの枝は `IMPS-2071` まで使う。CR の番号は、develop の `change-request/` が `CR-892` まで、開いている PR #102 が `CR-893` を使い、`git grep 'CR-89[4-9]'` は develop とリモートの枝で 0 件だったので `CR-894`。
 
 ---
@@ -29,8 +30,12 @@
 出たこと（食い違い）: `IMPS-1521`（名称ラベルと担当ラベルを素の押下では掴みにしない）と、BGQA68 の問 2 の a（寄せた札を 1 回押すと選ぶ）は食い違う。`IMPS-2072` に `IMPS-1521` の例外と書いた。`IMPS-1521` の理由（名前が形の中に在ると形に手が届かない）は寄せた札にも当たるが、オーナーは札で選べることを選んだ（問 2 の a の「引いても棒は動かない」）。
 出たこと（食い違い）: 寄せたマーカーを `PE-8` のまま引かせると、マーカーが実績の終了から離れて立つので、実績の終了が左端の近くへ飛ぶ。`IMPS-2072` で、寄せたマーカーは押して離すときだけ `PE-8`・`PE-10` に従い、引いても実績の終了を動かさないとした。
 出たこと（重複）: 寄せの規則は表 T-444 の行だけが持つ（`CR-887` の形を保つ）。当たりの行（`GR-10`・`GR-11`・`GA-18`・`PE-8`・`PE-10`・`MK-13`）は書き換えず、`IMPS-2072` から指すだけにした。
+出たこと（食い違い、PR 106 の確かめ F-1）: 寄せたラベルの箱の下に、予定の端・実績の端・依存線・本体の掴み代が在りうる。寄せたラベルは名称ラベル（`GR-10`）と担当ラベル（`GR-11`）なので、表 T-023d の順（`IMPS-1520`）に入れた。`GR-10` は日程の形（`GR-23`）より先に並ぶので、寄せたラベルの箱の上では寄せたラベルが応える。表 T-266 と表 T-268 に行を足す案は退けた —— 表 T-267・表 T-268 は日程の形の中の順だけを持ち（表 T-267 の前文）、ラベルは日程の形ではない。表 T-268 に行を足すと 9 行の順の数を振り直すことにもなる。
+出たこと（食い違い、PR 106 の確かめ F-2）: ポインターの形を表 T-266 の外で決めるので、依存線の道具を構えている間（`IMPS-1644`）を除いた。`IMPS-1629` の「表 T-266 のポインターの欄」に代わって `IMPS-2072` が形を持つと書いた。
+出たこと（食い違い、PR 106 の確かめ F-3）: `IMPS-1521` と `IMPS-1523` の側に、`IMPS-2072` を指す ⭐ の文を足した（規則は `IMPS-2072` だけが持つ）。
+出たこと（食い違い）: ポインターを止めたときの説明（`IMPS-1526`）は、素の押下で成立する行を順に見る。寄せたラベルを素の押下で成立させると、下の `Task` の説明が出なくなる。`IMPS-1527`（説明を持つ行は 3 つ）を保つため、説明では寄せたラベルを素通しにした。
 出たこと（文の決まり）: 足した文と書き直した文は主語（`GRS`）と動詞を持ち、代名詞を使わない。旧 `IMPS-2034` の「そのタスクのラベル」は「`Task` のラベル」にした。
-出たこと（外に出る名）: 画面の語・`GRS JSON`・`Agent API`・MCP の名は作らず、変えない。「名前を置く端」「寄せの位置」「担当の幅」「描いている形の終了」は仕様の中だけの語である。旧 `IMPS-2034` の「寄せの幅」は、2 つの条件に分けたので「寄せの位置」と「担当の幅」に置き換えた（`docs/spec` に「寄せの幅」の語は残らない。`grep -rn 寄せの幅 docs/spec` で 0 件）。
+出たこと（外に出る名）: 画面の語・`GRS JSON`・`Agent API`・MCP の名は作らず、変えない。「名前を置く端」「左端寄せの位置」「担当と進捗の幅」「描いている形の終了」「寄せたラベルの箱」は仕様の中だけの語である。旧 `IMPS-2034` の「寄せの幅」は、2 つの条件に分けたので「左端寄せの位置」と「担当と進捗の幅」に置き換えた（`docs/spec` に「寄せの幅」の語は残らない。`grep -rn 寄せの幅 docs/spec` で 0 件）。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
@@ -39,6 +44,11 @@
 3. ⭐ **寄せたマーカーを引いても何もしない。** 押して離せば状態が 1 つ進む（`PE-8`・`PE-10` の「押して離す」）。
 4. ⭐ **依存線を結ぶ道具も、寄せた札の位置で当たる**（`IMPS-1528`）。札のどこを押しても札のタスクが応える（問 2 の a）の続きである。
 5. ⭐ **予定も実績も描かない間（`IMPS-1709`）は、基準の終了で寄せをやめる。** 形が無いので「見えている棒」が無く、旧 `IMPS-2037` のままにした。
+6. ⭐ **寄せたラベルの箱は、描いた字の箱と、マーカーに `S-284` を足した箱と、並んだ 2 つのあいだの横の隙間を合わせた所。** 新しい余白の値を作らない。マーカーの外側は `GA-18` と同じにした。
+7. ⭐ **担当と進捗のラベルだけを寄せている間は、担当と進捗のラベルとマーカーのあいだの隙間を箱に含めない。** 隙間は予定と実績の開始の差で広がり、下の棒を押せなくなる。
+8. ⭐ **コメントボックスが寄せたラベルに重なる所では、コメントボックスが応える。** コメントボックスは手前に描く（`ZO-9`）。ダブルクリックの `MK-13` の結びと同じ扱いである。
+9. ⭐ **ポインターを止めたときの説明では、寄せたラベルを素通しにする。** 説明を持つ行を増やさない（`IMPS-1527`）。
+10. ⭐ **右隣に届く間（`IMPS-2039`）は、寄せたラベルの全部（印・担当と進捗のラベル・マーカー・名前）を描かない。** 寄せたラベルの右端は名前の右端とした。担当と進捗のラベルだけを寄せている間も、名前の右端で測る（BGQA61 の問 5 の「寄せた札（担当 : 進捗・マーカー・名前）を描かない」）。
 
 ---
 
@@ -51,15 +61,17 @@
 | 3 | 寄せをやめるときを、描いている形の終了で書く | 表 T-444 の `IMPS-2037` | `docs/spec/spec-ch4-09.md` |
 | 4 | 寄せた札を押したときの当たり | 表 T-444 の `IMPS-2072`（新） | `docs/spec/spec-ch4-09.md` |
 | 5 | 表 T-273 の注から `IMPS-2072` も指す | 表 T-273 の注 | `docs/spec/spec-ch4-09.md` |
+| 5a | 右隣に届く間に描かない物と、寄せたラベルの右端 | 表 T-444 の `IMPS-2039` | `docs/spec/spec-ch4-09.md` |
+| 5b | 寄せたラベルの素の押下を `IMPS-2072` が持つと指す | 表 T-434 の `IMPS-1521`・`IMPS-1523` | `docs/spec/spec-ch4-08.md` |
 | 6 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
 
 ## 2. 影響（`impact.py` と `induced.py` で測った。7 節に再現の手順）
 
 ```
-誘導部分グラフ（T-444 T-273 T-272 FR-109 T-023d GR-10 GR-11 T-266 GA-18 T-270 PE-1 PE-8 PE-10 MK-13 T-269 PK-7 FR-098 T-743）:
-  種 18 / 18、種の間の辺 20、閉路 1
+誘導部分グラフ（T-444 T-273 T-272 FR-109 T-023d GR-10 GR-11 GR-14 GR-23 T-434 T-266 GA-18 T-268 T-270 PE-1 PE-8 PE-10 MK-13 T-269 PK-7 FR-098 T-743 T-020）:
+  種 23 / 23、種の間の辺 35、閉路 1（PR 106 の確かめを当てた後に測り直した。当てる前の 18 種でも同じ閉路 1 つ）
   大きさ 4 : FR-109 GR-10 GR-11 MK-13
-  → 本 CR が書いたのは FR-109 の表 T-444 と表 T-273 の注だけで、GR-10・GR-11・MK-13 は読んだだけで変えていない（閉路の 2 つ以上を書いていない）
+  → 本 CR が書いたのは FR-109 の表 T-444・表 T-273 の注と、FR-016 の表 T-434 の IMPS-1521・IMPS-1523 だけで、GR-10・GR-11・MK-13 の行は読んだだけで変えていない（閉路の 2 つ以上を書いていない）
 impact.py T-444: 指す要求 5 件（FR-004・FR-109・FR-340・FR-097・NFR-002）/ 2 次 29 件
   書き直した行は表 T-444 の中の IMPS- の行だけで、表 T-444 を指す要求の文は偽にならない
 外部契約（GRS JSON・Agent API・MCP）: 変わらない
@@ -71,8 +83,8 @@ impact.py T-444: 指す要求 5 件（FR-004・FR-109・FR-340・FR-097・NFR-00
 | 旧 | 新 |
 | --- | --- |
 | `IMPS-2034` の「名前が表 T-273 の `LP-1`・`LP-3`・`LP-5`・`LP-6` のどれかで置かれ、基準（表 T-272）の開始が寄せの左端に寄せの幅を足した位置より左に在り、基準の終了が寄せの左端より右に在る間」 | 描いている形の終了が寄せの左端より右に在る間。マーカーと名前は名前を置く端（`LP-2`・`LP-4` は基準の終了）で、担当と進捗のラベルは自分の左端で、別に寄せ始める |
-| `IMPS-2034` の「寄せの幅」 | 「寄せの位置」（寄せの左端 ＋ `S-31` ＋ 印の幅 ＋ `S-32`）と「担当の幅」（担当と進捗のラベルの幅 ＋ `S-302`） |
-| `IMPS-2035` の「表 T-273 と `IMPS-1715`・`IMPS-1717` が使う開始（…）を、寄せの左端に寄せの幅を足した位置に置き換えて」 | 名前を置く端を寄せの位置 ＋ 担当の幅に置き換え、担当と進捗のラベルの左端を寄せの位置に置く |
+| `IMPS-2034` の「寄せの幅」 | 「左端寄せの位置」（寄せの左端 ＋ `S-31` ＋ 印の幅 ＋ `S-32`）と「担当と進捗の幅」（担当と進捗のラベルの幅 ＋ `S-302`）。PR 106 の確かめ F-7 で「寄せの位置」「担当の幅」から改めた —— 「寄せ」は `FR-103` の表 T-378 で日付を刻みへ揃える意味にも使う |
+| `IMPS-2035` の「表 T-273 と `IMPS-1715`・`IMPS-1717` が使う開始（…）を、寄せの左端に寄せの幅を足した位置に置き換えて」 | 名前を置く端を左端寄せの位置 ＋ 担当と進捗の幅に置き換え、担当と進捗のラベルの左端を左端寄せの位置に置く |
 | `IMPS-2037` の「基準の終了が寄せの左端より左へ出たとき」 | 描いている形の終了が寄せの左端より左へ出たとき |
 
 ## 4. 数（予測 → 実測）
@@ -107,14 +119,16 @@ Feature: The rest of the pulled label (BGQA68)
     Then the name label is drawn inside the Task Group Lanes
 
   Scenario: the pull stops when every drawn bar has left the left edge
-    Given a rectangle task planned from 2026-11-20 to 2026-11-25 with no actual
+    Given actuals are shown and one day is 30 px wide
+    And a rectangle task planned from 2026-11-20 to 2026-11-25 with no actual
     And the view is zoomed so the left edge of the Task Group Lanes is 2026-11-28
     When the schedule is drawn
     Then the name label is not drawn inside the Task Group Lanes
 
   Scenario: the assignee label does not jump for a task that started late
     Given actuals and the assignee label are shown
-    And a rectangle task planned from 2026-03-10 with an actual from 2026-03-14
+    And a rectangle task planned from 2026-03-10 to 2026-03-31 with an actual from 2026-03-14 to 2026-03-20
+    And one day is 30 px wide
     When the view scrolls right one pixel at a time from before the plan start until the actual start is left of the lanes
     Then the assignee label, the marker and the name each move by at most one pixel between two frames
     And at the end the labels read, from the left, the mark, the assignee label, the marker and the name
@@ -144,6 +158,47 @@ Feature: The rest of the pulled label (BGQA68)
     When the user presses and releases on the pulled marker
     Then the progress state advances by one step
 
+  Scenario: a pulled label answers before the plan end beneath it
+    Given a rectangle task whose name is pulled to the left edge
+    And the visible bar is shorter than the name, so the plan end grab lies under the pulled name
+    When the user drags the pulled name 50 px to the right
+    Then the task's plan end does not change
+    And the task is selected
+
+  Scenario: pressing a pulled assignee label selects the task
+    Given actuals and the assignee label are shown
+    And a rectangle task whose labels are pulled to the left edge
+    When the user presses and releases on the pulled assignee label
+    Then the task is selected
+
+  Scenario: double-clicking a pulled assignee label goes where the assignee label goes
+    Given a rectangle task whose labels are pulled to the left edge, with the assignee label shown
+    When the user double-clicks the pulled assignee label
+    Then GRS answers as table T-225 row AS-1 says for an assignee label
+
+  Scenario: a pulled label in the pinned band answers a press
+    Given a pinned task group whose task's name is pulled to the left edge
+    When the user presses and releases on the pulled name in the pinned band
+    Then the task is selected
+
+  Scenario: a hidden pulled label has no hit
+    Given a pulled label that reaches the next task in its row, so the pulled label is not drawn
+    When the user presses and releases where the pulled name would be
+    Then the pulled label's task is not selected through the hidden label
+
+  Scenario: the dependency tool lands on a pulled label
+    Given the tool that draws a dependency line is held
+    And a task whose name is pulled to the left edge
+    When the user releases the tool on the pulled name
+    Then the dependency line ends at the pulled label's task
+
+  Scenario: the pointer over a pulled label
+    Given a task whose name is pulled to the left edge
+    When the pointer rests on the pulled name while the dependency tool is not held
+    Then the pointer is the finger (table T-269 row PK-7)
+    When the dependency tool is held and the pointer rests on the pulled name
+    Then the pointer follows IMPS-1644, not the finger
+
   Scenario: dragging a pulled marker does not move the actual end
     Given a rectangle task with a progress marker, whose name is pulled to the left edge
     When the user drags the pulled marker 50 px to the right
@@ -161,7 +216,7 @@ Feature: The rest of the pulled label (BGQA68)
 ## 7. 再現の手順
 
 ```bash
-python .claude/skills/spec-graph-check/induced.py T-444 T-273 T-272 FR-109 T-023d GR-10 GR-11 T-266 GA-18 T-270 PE-1 PE-8 PE-10 MK-13 T-269 PK-7 FR-098 T-743
+python .claude/skills/spec-graph-check/induced.py T-444 T-273 T-272 FR-109 T-023d GR-10 GR-11 GR-14 GR-23 T-434 T-266 GA-18 T-268 T-270 PE-1 PE-8 PE-10 MK-13 T-269 PK-7 FR-098 T-743 T-020
 python .claude/skills/spec-graph-check/impact.py T-444
 bash .claude/skills/spec-graph-check/check.sh
 grep -rn 寄せの幅 docs/spec
@@ -171,5 +226,19 @@ grep -rn 寄せの幅 docs/spec
 
 - コード: PR 104（`src/adapter/svg-renderer/pulled-labels.ts` と `src/entity/layout-engine/item-hit-area/item-hit-area.ts`）が `IMPS-2034`・`IMPS-2035`・`IMPS-2037`・`IMPS-2072` を当てる。当たりは表示位置で変わるので、`ScheduleGeometry` の外（描く側か、見えている範囲を知る所）で求める（`IMPS-2051`・`IMPS-2052`）。
 - PR 104 の確かめ F-2〜F-4 は試験とコードの指摘なので、本 CR は扱わない。
-- 台帳: BGQA68 の答えの行（`JDG-` の番号）と、`CR-887` の 0.③-3 を覆ったこと。書くのは Integrator。
+- 台帳: BGQA68 の答えの行（`JDG-` の番号）。BGQA68 の問 1 の a は、`CR-887` の 0.③-3（右に出した名前を寄せない）と、0.③-4 の終了の側（寄せをやめる条件を基準の終了で測る）を覆した（PR 106 の確かめ F-6）。書くのは Integrator。
 - GQA の置き場: 答えた BGQA68 を `docs/development-records/owner-qa/` に commit するのは、答えた版を持つ Integrator に頼む。
+
+## 10. PR 106 の確かめ（Reviewer、2026-12-13 15:37Z に調整役が伝えた）への対応
+
+| 指摘 | 対応 |
+| --- | --- |
+| 重い F-1 寄せたラベルと下の掴み代の順・箱の大きさ | 寄せたラベルの箱を `GR-10` の当たりとして表 T-023d の順に置いた（`IMPS-1520` で `GR-23` より先）。箱の幾何と、箱の中の担当ラベル・マーカー・名称ラベルの分け方を `IMPS-2072` に書いた。表 T-266・表 T-268 に行を足さなかった理由は 0.② |
+| 中 F-2 ポインターと `IMPS-1644` | 依存線の道具を構えていない間だけ指にした。`IMPS-1629` に代わって `IMPS-2072` が形を持つと書いた |
+| 中 F-3 `IMPS-1521` の側 | `IMPS-1521`・`IMPS-1523` に ⭐ の 1 文ずつを足し、`IMPS-2072` を指した |
+| 軽い F-4 2 つの文の前提・⭐ の決めごと | 1 文目を「次の 2 つの文を当てる間」の文にした。⭐ の注は理由の文に書き直した |
+| 軽い F-5 途中の扱い | 「寄せたラベル」を全部（印・担当と進捗のラベル・マーカー・名前）と定め、`IMPS-2039` で右端を名前の右端とした。印を描かない間は印の箱が無いので箱に入らない。担当と進捗のラベルだけを寄せている間の隙間は箱に含めない。箱の中の分け方を書いた |
+| 軽い F-6 0.③-4 の終了の側 | 8 節の台帳の行に足した |
+| 軽い F-7 語 | 「寄せの位置」→「左端寄せの位置」、「担当の幅」→「担当と進捗の幅」 |
+| 軽い F-8 Gherkin | 1 日の幅・[実績を表示]・終了の日を Given に足し、担当ラベルの押下とダブルクリック・ピン止めの帯・隠した間の当たり・依存線の道具・ポインター・下の予定の端より先に応える場面を足した |
+
