@@ -25,6 +25,7 @@
 | UW-14 | バックアップを取る | keep a backup | ファイルの複製を残して守る | 控えを取る | keep a copy | `readme`, `release-notes` | - |
 | UW-15 | ページ | page | ウェブのページ | 頁 | - | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme` | - |
 | UW-16 | クリックする | click | マウスでボタンなどを押す | 押す（マウスの操作を言うとき） | press (with the mouse) | `readme`, `release-notes`, `download-page`, `demo-readme` | キーやボタン全般を言うときは「押す」でよい。画面のボタンの名は display-words.json が正 |
+| UW-17 | 折りたたむ | collapse | タスクグループの配下を隠して 1 行に縮める | 折り畳む・畳む・閉じる（タスクグループを言うとき） | fold | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme` | JDG-1860。名詞の形は「折りたたみ」（画面の札「配下を折りたたみ」）。対の語は「展開する」／expand。表記の表（docs/development-rules/02-changing-the-spec.md 5 節）が「折り畳」を検査 32 で止める |
 
 **applies-to の値**
 

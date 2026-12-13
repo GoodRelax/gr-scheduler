@@ -861,7 +861,7 @@
   {
    "specTableRowId": "IC-77",
    "label": {
-    "ja": "配下を折り畳み",
+    "ja": "配下を折りたたみ",
     "en": "Collapse Below"
    },
    "hint": {
@@ -1433,7 +1433,7 @@
   {
    "specTableRowId": "IC-78",
    "label": {
-    "ja": "配下を折り畳み",
+    "ja": "配下を折りたたみ",
     "en": "Collapse Below"
    },
    "hint": {

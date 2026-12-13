@@ -27,6 +27,8 @@ record <rows.tsv>
     an unknown key, a new name equal to the old one, a new name that is a
     former name of a term (A.2: a former name is never reused), a term in
     a frozen contract group (GRS JSON, document commands, Agent API: JDG-3807),
+    a new name that writes a spelling the notation table stops (section 5
+    of rule 02, the table check 32 reads; BGQA57 -- ask the owner instead),
     and a new en label that makes a head pair (one name the leading words of
     another) missing from tools/name-head-pairs-baseline.tsv (tools/name_heads.py).
     The frozen contracts are renamed by tools/apply_contract_renames.py, only
@@ -277,7 +279,52 @@ def record(path):
     return 0
 
 
-def plan_records(doc, rows):
+NOTATION_RULES = os.path.join(ROOT, 'docs', 'development-rules', '02-changing-the-spec.md')
+
+
+def gated_spellings(lines=None):
+    """(written, banned) of every 止める row of the notation table.
+
+    The same table check 32 (style-checks.py) reads: section 5 of rule 02.
+    BGQA57: an owner's starred name was recorded as it was typed (配下を折り畳み)
+    although JDG-1860 had settled 折りたたむ, so record refuses such a name
+    before it reaches the dictionary, and the writer asks the owner instead.
+    """
+    if lines is None:
+        with io.open(NOTATION_RULES, encoding='utf-8') as f:
+            lines = f.read().splitlines()
+    pairs, under = [], False
+    for line in lines:
+        if line.startswith('#'):
+            if under and pairs:
+                break
+            under = '表記の表' in line
+            continue
+        if under and line.startswith('|'):
+            cells = [c.strip() for c in line.strip().strip('|').split('|')]
+            if len(cells) >= 4 and cells[3] == '止める' and ' ' not in cells[1]:
+                pairs.append((cells[0], cells[1]))
+    return pairs
+
+
+def gated_in(name, pairs):
+    """The (written, banned) pairs whose banned spelling the name writes."""
+    found = []
+    for written, banned in pairs:
+        text, w, b = name, written, banned
+        if b.isascii():
+            text, w, b = text.lower(), w.lower(), b.lower()
+        shields = w.startswith(b) and len(w) > len(b)
+        at = text.find(b)
+        while at >= 0:
+            if not (shields and text.startswith(w, at)):
+                found.append((written, banned))
+                break
+            at = text.find(b, at + 1)
+    return found
+
+
+def plan_records(doc, rows, pairs=None):
     """(problems, planned) for record rows; nothing is changed here."""
     by_key = {t['key']: t for t in doc['terms']}
     former = {r['from'] for t in doc['terms'] for r in t.get('renames', [])}
@@ -317,6 +364,14 @@ def plan_records(doc, rows):
             continue
         if not basis or not all(re.match(r'^JDG-\d+$', b) for b in basis):
             problems.append('line %d: %s: basis needs ruling ids JDG-n' % (number, key))
+            continue
+        spelt = gated_in(new, gated_spellings() if pairs is None else pairs)
+        if spelt:
+            problems.append('line %d: %s: %r writes %s, which the notation table stops '
+                            '(write %s; section 5 of rule 02). Do not record it: ask the '
+                            'owner which ruling wins (BGQA57)' % (
+                                number, key, new, ' / '.join(b for _w, b in spelt),
+                                ' / '.join(w for w, _b in spelt)))
             continue
         if not given and any(r.get('xAppliedToSpec') is False and r.get('xLanguage') == language
                              for r in term.get('renames', [])):
@@ -459,6 +514,19 @@ def self_test():
     if not problems:
         bad += 1
         say('FAIL     old given while the label is not the new name was not refused')
+    fold = [('折りたたむ', '折り畳'), ('ヘッダー', 'ヘッダ'), ('color', 'colour')]
+    jdoc = {'terms': [{'key': 'k', 'label': {'en': 'Fill Color', 'ja': '配下を展開'},
+                       'xUses': ['spec']}]}
+    jrow = {'key': 'k', 'language': 'ja', 'basis': 'JDG-1'}
+    problems, _p = plan_records(jdoc, [dict(jrow, new='配下を折り畳み')], fold)
+    ok_problems, _p = plan_records(jdoc, [dict(jrow, new='ヘッダーを折りたたみ')], fold)
+    en_problems, _p = plan_records(jdoc, [dict(jrow, language='en', new='Fill Colour')], fold)
+    if not problems or ok_problems or not en_problems:
+        bad += 1
+        say('FAIL     a gated spelling in a new name: %r %r %r' % (problems, ok_problems, en_problems))
+    if ('折りたたむ', '折り畳') not in gated_spellings():
+        bad += 1
+        say('FAIL     the real notation table no longer gates 折り畳 (BGQA57)')
     inv = name_heads.Inventory()
     for name in ('Fit All', 'Search Panel'):
         inv.add('t', 'k', name)
@@ -466,7 +534,7 @@ def self_test():
     if [name_heads.pair_line(p) for p in fresh] != ['fit\tfitAll', 'searchPanel\tsearchPanelRows']:
         bad += 1
         say('FAIL     head pairs of new labels %r' % fresh)
-    say('%s self-test: %d case(s)' % ('OK      ' if not bad else 'FAIL    ', len(cases) + 5))
+    say('%s self-test: %d case(s)' % ('OK      ' if not bad else 'FAIL    ', len(cases) + 7))
     return 1 if bad else 0
 
 
