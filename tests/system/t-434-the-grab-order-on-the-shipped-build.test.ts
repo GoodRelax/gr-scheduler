@@ -15,6 +15,8 @@ const BOX = 'ab000000-0000-4000-8000-000000000001'
 // Spec: S-439
 const S_439_MS = Number(/\d+/.exec(bare(rowOf(specTable('T-212'), 'S-439').by['\u5024'] ?? ''))?.[0] ?? '')
 const HINT_ALLOWANCE_MS = 1_000
+// Spec: S-230
+const S_230_PX = Number(/\d+/.exec(bare(rowOf(specTable('T-206'), 'S-230').by['\u65e2\u5b9a'] ?? ''))?.[0] ?? '')
 
 interface Scene {
   readonly long: number
@@ -23,9 +25,9 @@ interface Scene {
   readonly group: string
 }
 
-// Why: a long task (Dec 7..18) under a highlight box (Dec 9..12) and a deadline on Dec 10, and a one-day task (Dec 22) whose name runs to its right; 30 px a day.
+// Why: a long task (Dec 7..18) under a highlight box (Dec 9..12) and a deadline on Dec 11, off the box's top-edge midpoint grab (HB-11), and a one-day task (Dec 22) whose name runs to its right; 30 px a day.
 /** @purity non-pure */
-async function scene(page: Page, deadline = '2026-12-10T17:00:00'): Promise<Scene> {
+async function scene(page: Page, deadline = '2026-12-11T17:00:00'): Promise<Scene> {
   await opened(page)
   const long = await documentWithTask(page, 'Basic design')
   const group = await topGroupId(page)
@@ -43,6 +45,10 @@ async function scene(page: Page, deadline = '2026-12-10T17:00:00'): Promise<Scen
 }
 
 const centerOf = (box: Box): Point => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 })
+
+// Spec: HB-11, GR-14
+const offTheTopMidpoint = (at: Point, frame: Box): boolean =>
+  Math.abs(at.x - (frame.x + frame.w / 2)) > S_230_PX || Math.abs(at.y - frame.y) > S_230_PX
 
 /** @purity non-pure */
 async function boxOf(page: Page, figure: string): Promise<Box> {
@@ -125,6 +131,7 @@ test('IMPS-1525: a drag that starts on the deadline mark over the bar reaches th
   const mark = centerOf(await boxOf(page, `task-${long}-deadline`))
   const plan = await boxOf(page, `task-${long}-plan`)
   expect(mark.y > plan.y && mark.y < plan.y + plan.h, 'premise: the mark stands over the plan').toBe(true)
+  expect(offTheTopMidpoint(mark, await boxOf(page, `box-${BOX}`)), 'premise: GR-14 has no grab point under the mark').toBe(true)
   const start = String((await taskOf(page, long))['start'])
   await pull(page, mark, { x: mark.x + 60, y: mark.y })
   expect(String((await taskOf(page, long))['start'])).not.toBe(start)
@@ -137,7 +144,9 @@ test('IMPS-1526: a resting pointer gets the hint of the first T-023d row with a 
   const frame = await boxOf(page, `box-${BOX}`)
   const onBar = await restAt(page, { x: plan.x + 20, y: plan.y + plan.h / 2 })
   expect(onBar.length, 'control: the bar alone gives its EZ-6 hint').toBe(1)
-  const onMark = await restAt(page, centerOf(await boxOf(page, `task-${long}-deadline`)))
+  const markCenter = centerOf(await boxOf(page, `task-${long}-deadline`))
+  expect(offTheTopMidpoint(markCenter, frame), 'premise: GR-14 has no grab point under the mark').toBe(true)
+  const onMark = await restAt(page, markCenter)
   expect(onMark.length, 'GR-26 comes before GR-23: one hint').toBe(1)
   expect(onMark[0], 'GR-26 answers with its own hint, not the bar hint').not.toBe(onBar[0])
   expect(await restAt(page, { x: frame.x, y: plan.y + plan.h / 2 }), 'GR-14 comes first and has no hint').toEqual([])
