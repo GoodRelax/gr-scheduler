@@ -32,6 +32,7 @@ import {
   entranceOuterWidthPx,
   made,
   part,
+  typefaceStyle,
 } from './dom-screen-surface'
 import {
   atNextPaint,
@@ -555,7 +556,7 @@ const FILTER_BOX_GAP_PX = 20
 // Spec: SV-7, IMPS-2064
 // Why: spacers keep the height of the lines not drawn; a hidden line of the longest label keeps the menu's width.
 /** @purity non-pure */
-function filterLinesElements(host: Document, listed: readonly SearchFilterValueView[], fontPx: number, shown: RowsShown): readonly HTMLElement[] {
+function filterLinesElements(host: Document, listed: readonly SearchFilterValueView[], fontPx: number, shown: RowsShown, widest: string): readonly HTMLElement[] {
   const above = made(host, 'div', `height:${shown.topPx}px;`)
   const below = made(host, 'div', `height:${Math.max(0, shown.wholePx - shown.endPx)}px;`)
   above.setAttribute(FILTER_SPACER_ATTRIBUTE, 'above')
@@ -566,16 +567,15 @@ function filterLinesElements(host: Document, listed: readonly SearchFilterValueV
     if (readPx > 0) line.style.minHeight = `${readPx}px`
     return line
   })
-  return [above, ...lines, below, widestFilterLine(host, listed, fontPx)]
+  return [above, ...lines, below, widestFilterLine(host, widest, fontPx)]
 }
 
-// Spec: SV-7, IMPS-2064
 /** @purity non-pure */
-function widestFilterLine(host: Document, listed: readonly SearchFilterValueView[], fontPx: number): HTMLElement {
+function widestFilterLine(host: Document, widest: string, fontPx: number): HTMLElement {
   const line = made(host, 'div', FILTER_LINE_STYLE + `font-size:${fontPx}px;height:0;overflow:hidden;visibility:hidden;`)
   line.setAttribute(FILTER_SPACER_ATTRIBUTE, 'widest')
   const label = made(host, 'span', `padding-left:${FILTER_BOX_GAP_PX}px;`)
-  label.textContent = listed.reduce((longest, one) => (one.label.length > longest.length ? one.label : longest), '')
+  label.textContent = widest
   line.append(label)
   return line
 }
@@ -605,7 +605,7 @@ export function searchFilterMenuElement(
     const shown = rowsShownAtOpen(menu.values.length, viewPx, rowPxGuessOf(fontPx))
     const lines = made(host, 'div', '')
     lines.setAttribute(FILTER_LINES_ATTRIBUTE, 'true')
-    lines.replaceChildren(...filterLinesElements(host, menu.values, fontPx, shown))
+    lines.replaceChildren(...filterLinesElements(host, menu.values, fontPx, shown, widestLabelOf(menu.values, labelWidthsOf(host, fontPx))))
     list.replaceChildren(lines)
   }
   box.replaceChildren(controls, list)
@@ -630,6 +630,31 @@ interface HeldFilterLines {
   readonly fontPx: number
   readonly typed: string
   readonly listed: readonly SearchFilterValueView[]
+  readonly widest: string
+  readonly widthOf: ((label: string) => number) | null
+}
+
+// Spec: SV-7, IMPS-2064
+// Why: each label's drawn width, off a canvas (no layout), once per label; with no canvas a wide letter counts two.
+/** @purity non-pure */
+function labelWidthsOf(host: Document, fontPx: number): (label: string) => number {
+  const canvas = host.createElement('canvas') as Partial<HTMLCanvasElement>
+  const context = canvas.getContext?.('2d') ?? null
+  if (context !== null) context.font = `${fontPx}px ${typefaceStyle().replace(/^font-family:|;$/g, '')}`
+  const widths = new Map<string, number>()
+  return /** @purity semi-pure-mutable */ (label) => {
+    const width = widths.get(label) ?? (context === null ? [...label].reduce((sum, letter) => sum + ((letter.codePointAt(0) ?? 0) >= WIDE_LETTER_FROM ? 2 : 1), 0) : context.measureText(label).width)
+    widths.set(label, width)
+    return width
+  }
+}
+
+// Why: the first wide letters of Unicode (the CJK radicals); a letter from here on is drawn about two letters wide.
+const WIDE_LETTER_FROM = 0x2e80
+
+/** @purity pure */
+function widestLabelOf(listed: readonly SearchFilterValueView[], widthOf: (label: string) => number): string {
+  return listed.reduce((widest, one) => (widthOf(one.label) > widthOf(widest) ? one.label : widest), '')
 }
 
 // Spec: SV-7, IMPS-2064
@@ -638,7 +663,8 @@ function heldFilterLinesIn(window: Element, menu: TableWindowView['filterMenu'],
   const lines = window.querySelector<HTMLElement>(`[${FILTER_LINES_ATTRIBUTE}]`)
   const list = window.querySelector<HTMLElement>(`[${FILTER_LIST_ATTRIBUTE}]`)
   if (menu === null || menu.kind !== 'values' || lines === null || list === null) return null
-  return { lines, list, values: menu.values, fontPx, typed: '', listed: menu.values }
+  const widest = lines.querySelector(`[${FILTER_SPACER_ATTRIBUTE}="widest"]`)?.textContent ?? ''
+  return { lines, list, values: menu.values, fontPx, typed: '', listed: menu.values, widest, widthOf: null }
 }
 
 // Spec: SV-7, IMPS-2064, IC-125, IC-126
@@ -649,7 +675,7 @@ function filterLinesKeeper(host: Document) {
   const lines = rowWindowOf({
     /** @purity non-pure */
     write: (shown) => {
-      if (held !== null) held.lines.replaceChildren(...filterLinesElements(host, held.listed, held.fontPx, shown))
+      if (held !== null) held.lines.replaceChildren(...filterLinesElements(host, held.listed, held.fontPx, shown, held.widest))
     },
     keepsRows: false,
     /** @purity non-pure */
@@ -668,7 +694,9 @@ function filterLinesKeeper(host: Document) {
     /** @purity non-pure */
     narrow(typed: string): void {
       if (held === null || held.typed === typed) return
-      held = { ...held, typed, listed: held.values.filter((one) => isFilterValueListed(one.label, typed)) }
+      const listed = held.values.filter((one) => isFilterValueListed(one.label, typed))
+      const widthOf = held.widthOf ?? labelWidthsOf(host, held.fontPx)
+      held = { ...held, typed, listed, widthOf, widest: widestLabelOf(listed, widthOf) }
       lines.recount(held.listed.length, Number(held.list.scrollTop) || 0)
     },
     // Spec: IC-125, IC-126
@@ -1718,23 +1746,24 @@ interface RowWindowState {
   scroller: HTMLElement | null
   revealAt: number | null
   isReadOwed: boolean
+  isScrolled: boolean
 }
 
 /** @purity non-pure */
-function rowsDrawnAt(state: RowWindowState, ways: RowWindowWays, topPx: number, isForced: boolean): void {
+function rowsDrawnAt(state: RowWindowState, ways: RowWindowWays, topPx: number, isForced: boolean): boolean {
   const view = state.viewPx ?? ways.unreadViewPx
-  if (view === null) return
+  if (view === null) return false
   const around = rowsAround(state.heights, topPx, view)
   const drawn = isForced ? null : rowsToDraw(state.shown, state.heights, topPx, view)
   const next = isForced || (drawn?.isKept === true && !ways.keepsRows) ? { shown: rowsShownOf(state.heights, around.first, around.last), isKept: false } : drawn
-  if (next === null) return
+  if (next === null) return false
   state.shown = next.shown
   ways.write(next.shown, next.isKept)
   if (!next.isKept) rowsReadOwed(state, ways)
-  ways.onMoved()
+  return true
 }
 
-// Why: a scroll writes nothing; the next paint reads first and writes after (atNextPaint), then tells the shell.
+// Why: a scroll writes nothing; the next paint reads first and writes after (atNextPaint), then tells the shell once.
 /** @purity non-pure */
 function rowsReadOwed(state: RowWindowState, ways: RowWindowWays): void {
   if (!state.isReadOwed) atNextPaint(() => rowsReadAtPaint(state, ways))
@@ -1759,15 +1788,17 @@ function rowsSettled(state: RowWindowState, ways: RowWindowWays, now: HTMLElemen
   const kept = topKept(before, state.heights, read.topPx)
   const topPx = state.revealAt === null || state.viewPx === null ? kept : revealedTopPx(state.revealAt, kept, state.viewPx, state.heights.tops)
   state.revealAt = null
-  rowsDrawnAt(state, ways, topPx, false)
+  const isWritten = rowsDrawnAt(state, ways, topPx, false)
   if (topPx !== read.topPx) now.scrollTop = topPx
+  if (isWritten || state.isScrolled || topPx !== read.topPx) ways.onMoved()
+  state.isScrolled = false
 }
 
 // Spec: IMPS-2059, IMPS-2064, IMPS-2055, IMPS-2061
 /** @purity non-pure */
 function rowWindowOf(ways: RowWindowWays) {
   const empty = unreadRowsOf(0, 0)
-  const state: RowWindowState = { heights: empty, viewPx: null, shown: rowsShownOf(empty, 0, 0), scroller: null, revealAt: null, isReadOwed: false }
+  const state: RowWindowState = { heights: empty, viewPx: null, shown: rowsShownOf(empty, 0, 0), scroller: null, revealAt: null, isReadOwed: false, isScrolled: false }
   return {
     /** @purity non-pure */
     hold(held: HTMLElement, rows: number, drawn: RowsShown): void {
@@ -1775,15 +1806,15 @@ function rowWindowOf(ways: RowWindowWays) {
       state.heights = unreadRowsOf(rows, drawn.unreadPx)
       state.shown = drawn
       onScrollWhileHeld(held, () => state.scroller === held, /** @purity non-pure */ () => {
+        state.isScrolled = true
         rowsReadOwed(state, ways)
-        ways.onMoved()
       })
       rowsReadOwed(state, ways)
     },
     /** @purity non-pure */
     recount(rows: number, topPx: number): void {
       state.heights = unreadRowsOf(rows, state.heights.unreadPx)
-      rowsDrawnAt(state, ways, topPx, true)
+      if (rowsDrawnAt(state, ways, topPx, true)) ways.onMoved()
     },
     /** @purity non-pure */
     reveal(at: number): void {

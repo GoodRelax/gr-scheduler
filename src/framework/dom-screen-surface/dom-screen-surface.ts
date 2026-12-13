@@ -534,7 +534,7 @@ export function themeStyle(theme: ScreenTheme): string {
 
 // Spec: IMPS-1215, IMPS-1216
 /** @purity pure */
-function typefaceStyle(): string {
+export function typefaceStyle(): string {
   return `font-family:${NOT_STORED_TYPEFACES['S-246']};`
 }
 

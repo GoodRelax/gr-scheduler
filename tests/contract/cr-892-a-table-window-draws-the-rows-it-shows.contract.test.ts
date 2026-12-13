@@ -214,7 +214,7 @@ describe('IMPS-2059 -- a table window draws the rows seen and as many above and 
       expect(ats, pane).toContain(5000 + seen - 1)
       expect(ats.length, pane).toBeLessThanOrEqual(3 * seen)
     }
-    expect(drawn.moved.count, 'IMPS-2055: the shell reads the part under the pointer again').toBeGreaterThan(0)
+    expect(drawn.moved.count, 'IMPS-2055: the shell reads the part under the pointer again').toBe(1)
   })
 
   it('Given the drawn rows read at two heights When the next paint reads them Then each read row takes its own height, an unread row counts their mean, and the top row keeps its place', () => {
@@ -244,9 +244,11 @@ describe('IMPS-2060 -- the heading and the fixed columns are panes; a scroll wri
     paint()
     const cells = selfAndDescendants(box).filter((one) => one.tagName === 'TD' || one.tagName === 'TH')
     const writes = cells.map((one) => one.styleWrites.length)
-    scrolled(drawn, box, 2 * rowPxOf(linesIn(box, 'fixedRows')[0]))
+    scrolled(drawn, box, 2 * unreadPxOf(box))
+    paint()
     expect(cells.map((one) => one.styleWrites.length)).toEqual(writes)
     expect(cells.every((one) => one.isConnected)).toBe(true)
+    expect(drawn.moved.count, 'IMPS-2055: the scroll moved the rows under the pointer; the shell is told once').toBe(1)
   })
 })
 
@@ -342,6 +344,21 @@ describe('IMPS-2064 -- the value list of a column filter draws the values seen a
     expect(widest.textContent).toBe(labels.reduce((longest, one) => (one.length > longest.length ? one : longest), ''))
     expect(styleMap(widest).get('height')).toBe('0')
     expect(selfAndDescendants(widest).some((one) => one.tagName === 'INPUT'), 'no box to press').toBe(false)
+  })
+
+  it('Given values of different letters When the filter opens Then the hidden line holds the value drawn widest, not the one with most letters', () => {
+    const menu = FILTERED_VIEW.filterMenu as Extract<NonNullable<SearchPanelView['filterMenu']>, { kind: 'values' }>
+    const valuesOf = (labels: readonly string[]): SearchPanelView => ({ ...FILTERED_VIEW, filterMenu: { ...menu, values: labels.map((label) => ({ ...(menu.values[0] as (typeof menu.values)[number]), value: label, label })) } })
+    const widestIn = (layer: FakeElement): string | null => selfAndDescendants(layer).find((one) => one.getAttribute('data-search-filter-spacer') === 'widest')?.textContent ?? null
+    expect(widestIn(drawnPanel(valuesOf(['abcdefghij', '日本語の長い名'])).layer), 'with no canvas, a wide letter counts as two').toBe('日本語の長い名')
+    const built = stage()
+    const create = built.host.createElement.bind(built.host)
+    const drawnWidth = (text: string): number => [...text].reduce((sum, letter) => sum + (letter === 'W' ? 12 : 3), 0)
+    built.host.createElement = ((tag: string) => (tag === 'canvas' ? { getContext: () => ({ font: '', measureText: (text: string) => ({ width: drawnWidth(text) }) }) } : create(tag))) as typeof built.host.createElement
+    const layer = built.host.createElement('div') as unknown as FakeElement
+    built.mount.append(layer)
+    searchPanelPainter(built.host, layer as unknown as HTMLElement, () => undefined).draw(valuesOf(['iiiiiiiiii', 'WWW']) as never, true, () => new Map<string, HTMLElement>())
+    expect(widestIn(layer), 'the canvas measures the drawn width').toBe('WWW')
   })
 
   it('Given the filter is open When a word is typed in its search field Then every value that word lists is drawn and no other', () => {
