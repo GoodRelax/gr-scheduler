@@ -1,7 +1,7 @@
 # CR-879 —— 取次が AI に、遅延診断の答えの読み方と、実績のあるタスクを動かす前に人に問うことを告げる
 
 > 状態: ⭐ **仕様を当てた**（コードの直しは要らない —— 生成器が `mcp-tool-descriptions.json` を書き替えるだけ。6 節）。⚠️ **BGQA41 の問 1 で持ち主は「実績の開始か終了が入ったタスクを動かす前に、予定と実績をどう動かすかを人に問え」と答え、選択肢の形（予定・実績それぞれ 開始だけ／終了だけ／両方）を問い返した（2026-12-12）。案内の行をその形に直し、各々に「動かさない」を足した。持ち主は BGQA45 で a と答え、「動かさない」・実績の終了日の読み替え（進行中と中断は `stop`）・1 回だけ問う形を認めた（2026-12-12）。**2026-12-11、Projects の Designer のスレッド「β の Relay の案内と道具の説明を直す」（枝 `claude/project-thread-3c8ea4`、起点 develop `a6e65d48`）。
-> 当てる裁定: `JDG-4595`（BGQA40 の問 2）・`JDG-4596`（BGQA40 の問 3）—— 持ち主の 2026-12-12（JST）の答え a（GQA は `docs/development-records/owner-qa/goodrelax-qa-b40-owner-rulings.md`）。問 2: ダウンロードのページの食い違いを直す。Designer が日英の文の案を作り、持ち主が案を見てから入れる。問 3: 初見の AI が迷った 2 点を直す。Designer が AI 向けの道具の説明と、完了済みのタスクの扱いの案を作る。新しい名前や挙動の変更が要るときは案を持ち主に見せる。
+> 当てる裁定: `JDG-4595`（BGQA40 の問 2）・`JDG-4596`（BGQA40 の問 3）—— 持ち主の 2026-12-12（JST）の答え a（GQA は `docs/development-records/owner-qa/closed/goodrelax-qa-b40-owner-rulings.md`）。問 2: ダウンロードのページの食い違いを直す。Designer が日英の文の案を作り、持ち主が案を見てから入れる。問 3: 初見の AI が迷った 2 点を直す。Designer が AI 向けの道具の説明と、完了済みのタスクの扱いの案を作る。新しい名前や挙動の変更が要るときは案を持ち主に見せる。
 > 材料: スレッド「β の Relay を初見の AI で試す」の 2026-12-08 の報告（初見の AI に「遅れているタスクを挙げて」「1 週間後ろへ動かして」を頼んだ結果）。
 > 新しい ID: 無い。表・行・要求・図の数は変わらない。CR の番号は、2026-12-11 に develop `a6e65d48` の `change-request/` の最大（`CR-878`）の次を取った（`ls change-request | grep -oE "^CR-[0-9]+" | sort -t- -k2 -n | tail -1`）。開いている PR は 0 本だった（`gh api "repos/GoodRelax/gr-scheduler/pulls?state=open"`）。
 > 触ってよいファイル: 本書、`docs/spec/_source/agent-api-members.json`（`AM-19` の説明・案内）、`docs/spec/spec-ch4-15.md`（`AG-12` の ⑧）、`docs/development-records/changelog.md`（1 行）、`tests/contract/cr-765-t-107-the-printed-call-shapes.contract.test.ts`（名と `AM-` の対の数 6 → 8）、それらから生成器が書く生成物（`tbl-agent-api-members.md`・`source-relations.json`・`mcp-tool-descriptions.json`・`test-inventory.md`）。⛔ `docs/download/index.html` は触らない（3 節 —— develop で直し済み）。
@@ -150,7 +150,7 @@ Feature: The relay tells the AI how to read the delay diagnosis and to ask befor
 | `rulings.md` | `JDG-4595` の状態を「develop で直し済み（`94d163f4`、PR 55）。公開は次の develop → main の合流。文は BGQA41 の問 2 で持ち主が見る」に |
 | `artifact-versions` | `CR-879` は取次の中身（`mcp-tool-descriptions.json`）を変える。`node tools/artifact_versions.mjs bump grsRelay` と `dist` の組み直しを合流で |
 
-持ち主への問い: 残 0（BGQA41・BGQA45、`docs/development-records/owner-qa/goodrelax-qa-b41-relay-guide.md`）。
+持ち主への問い: 残 0（BGQA41・BGQA45、`docs/development-records/owner-qa/closed/goodrelax-qa-b41-relay-guide.md`）。
 
 1. ✅ 問 1 の問い返し —— 持ち主の 3 択に「動かさない」を予定と実績の両方に足す（BGQA45 の a、2026-12-12）。
 2. ✅ ダウンロードのページの文 —— develop の今の文で出し、β のリリースでほかの物とまとめて main に出す（持ち主 2026-12-12）。

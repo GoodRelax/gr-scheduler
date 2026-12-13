@@ -13,7 +13,7 @@ Rules (grsmd-qa skill, section "GQA ID"):
 
 Usage:
   python tools/gqa_id_check.py            # GQAs that git sees as new or modified
-  python tools/gqa_id_check.py --all      # every GQA in owner-qa/
+  python tools/gqa_id_check.py --all      # every GQA in owner-qa/ and owner-qa/closed/
   python tools/gqa_id_check.py <file>...  # only these files
   python tools/gqa_id_check.py --self-test  # break a sample GQA and see it caught
 Exit status 0 when there are no findings, 1 otherwise.
@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 QA_DIR = Path("docs/development-records/owner-qa")
+CLOSED_DIR = QA_DIR / "closed"  # GQAs that reached a conclusion (BGQA56 question 2)
 NAME_RE = re.compile(r"^goodrelax-qa-b(\d+)-[a-z0-9-]+\.md$")
 OPEN_MARK = "❓"  # the open-question mark
 CHANGE_MARK = "\U0001F504"  # the change mark written by mark_changes.py
@@ -98,7 +99,7 @@ def changed_files() -> list[Path]:
     paths = []
     for row in out.splitlines():
         name = row[3:].strip().strip('"')
-        if Path(name).parent == QA_DIR or Path(name).parent.as_posix() == QA_DIR.as_posix():
+        if Path(name).parent.as_posix() in (QA_DIR.as_posix(), CLOSED_DIR.as_posix()):
             paths.append(Path(name))
     return sorted(paths)
 
@@ -135,7 +136,7 @@ def main(argv: list[str]) -> int:
     if argv == ["--self-test"]:
         return self_test()
     if argv == ["--all"]:
-        paths = sorted(QA_DIR.glob("goodrelax-qa-*.md"))
+        paths = sorted(QA_DIR.glob("goodrelax-qa-*.md")) + sorted(CLOSED_DIR.glob("goodrelax-qa-*.md"))
     elif argv:
         paths = [Path(a) for a in argv]
     else:

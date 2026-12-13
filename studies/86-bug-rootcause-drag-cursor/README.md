@@ -11,7 +11,7 @@ status: draft
 
 - 作った日: 2026-12-06。基は `develop` の `40801b11c`（出荷ビルド `dist/index.html` の md5 `095c3765…`。持ち主の手元の dist と同じ）。
 - 書いたのは Debugger の席（クラウドのスレッド）。コードは直していない。直しは Implementer に回す。
-- 問いは BGQA30（`docs/development-records/owner-qa/goodrelax-qa-b30-drag-cursor.md`）。
+- 問いは BGQA30（`docs/development-records/owner-qa/closed/goodrelax-qa-b30-drag-cursor.md`）。
 - 数の測り方は 9 節。
 
 ## 1. 持ち主の報告

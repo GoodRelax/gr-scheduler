@@ -5,7 +5,7 @@
 > もう一段階透かしを薄くできるんじゃないか？ 人間の目には見えなくてもいいんだぞ？ 機械で解析するときに透かしの内容を判別できれば良い。
 > 文字サイズを1段大きくしておけば、Web会議の拡大縮小で画質が下がっても、機械判別できないか？
 
-決めることは [BGQA31](../../docs/development-records/owner-qa/goodrelax-qa-b31-watermark-strength.md) に出した。仕様とコードは直していない。
+決めることは [BGQA31](../../docs/development-records/owner-qa/closed/goodrelax-qa-b31-watermark-strength.md) に出した。仕様とコードは直していない。
 
 ## 決まった値（BGQA31、2026-12-06）
 
