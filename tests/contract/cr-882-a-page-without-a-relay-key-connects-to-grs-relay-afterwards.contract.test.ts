@@ -270,7 +270,7 @@ class FakeSocket {
   }
 }
 
-const PAGE_VERSIONS = { agentApiVersionUtc: '2026-12-12T00:05:18Z', schemaVersionUtc: '2026-12-01T00:00:00Z' }
+const PAGE_VERSIONS = { agentApiVersionUtc: '2026-12-13T07:53:34Z', schemaVersionUtc: '2026-12-01T00:00:00Z' }
 const pageApiOf: AgentApiOfCaller = () => PAGE_VERSIONS as unknown as ReturnType<AgentApiOfCaller>
 
 /** @purity non-pure */

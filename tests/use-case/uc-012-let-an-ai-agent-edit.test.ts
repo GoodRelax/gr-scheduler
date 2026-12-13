@@ -31,7 +31,9 @@ test('SCN-46 SCN-47 SCN-48 SCN-51 UC-012 let an AI agent edit (FR-028, FR-064 T-
   await test.step('SCN-46 UC-012.OK: a person turns the Agent API on, and it shows as on (IC-20, FR-065)', async () => {
     await press(page, 'IC-20')
     expect(await page.evaluate(() => typeof (window as any).grSchedulerAgentApi)).toBe('object')
-    await expect(page.locator(icon('IC-20'))).toHaveAttribute('data-pressed', 'true')
+    // Why: no GRS Relay took this page, so on shows as the dot, not the pressed look (IMPS-1068, CR-890, BGQA65).
+    await expect(page.locator(icon('IC-20'))).toHaveAttribute('data-pressed', 'false')
+    await expect(page.locator(`${icon('IC-20')} [data-agent-api-unlinked-dot="true"]`)).toHaveCount(1)
   })
 
   let stamp: Record<string, unknown> = {}

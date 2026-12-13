@@ -12,6 +12,7 @@ import {
   anchoredEntry,
   chromeScaledPx,
   made,
+  markAgentApiLink,
   part,
 } from './dom-screen-surface'
 import { linkElement } from './notices-drawing'
@@ -136,6 +137,7 @@ export function fillAppHeader(
     if (item.icon === DISPLAY_LANGUAGE_ENTRY) {
       drawLanguageReading(host, entry, items.language)
     }
+    if (item.agentApiLink !== undefined) markAgentApiLink(host, entry, item.agentApiLink)
     commands.append(entry)
   }
 

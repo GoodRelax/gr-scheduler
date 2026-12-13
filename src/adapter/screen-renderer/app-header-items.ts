@@ -138,7 +138,7 @@ function commandStateOf(
       return { isEnabled: true, isPressed: isShowingSettings(session) }
 
     case AGENT_API_ENTRY:
-      return { isEnabled: true, isPressed: readings.isAgentApiEnabled }
+      return { isEnabled: true, isPressed: agentApiLinkOf(session, readings) === 'linked' }
 
     case DELAY_DIAGNOSTICS_ENTRY:
       return { isEnabled: true, isPressed: readings.isDelayDiagnosticsReportOpen === true }
@@ -146,6 +146,13 @@ function commandStateOf(
     default:
       return USABLE_AND_OFF
   }
+}
+
+// Spec: AG-12, IMPS-1068, EN-9, T-296
+/** @purity pure */
+function agentApiLinkOf(session: ScreenSession, readings: ScreenViewReadings): NonNullable<CommandItem['agentApiLink']> {
+  if (!readings.isAgentApiEnabled) return 'off'
+  return session.agentApi.currentAgentApiRelayLinkState.kind === 'admitted' ? 'linked' : 'unlinked'
 }
 
 /** @purity pure */
@@ -164,6 +171,7 @@ function commandItemFor(
     isChosen: false,
     label: iconLabel(icon, displayLanguageOf(session)),
     ...scheduleFilterMarkOf(icon, settings),
+    ...(icon === AGENT_API_ENTRY ? { agentApiLink: agentApiLinkOf(session, readings) } : {}),
   }
 }
 
