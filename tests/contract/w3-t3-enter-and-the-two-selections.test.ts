@@ -71,15 +71,15 @@ describe('W3-T3 -- the manuscript still says what these cases read', () => {
 
 // Why: IMPS-2044 lets only one of the two selections stand at a time, so each is cleared in its own scene.
 describe('SK-19 -- Enter, once nothing else is left to it, clears both selections', () => {
-  const scenes: readonly (readonly [string, (stage: ExportStage) => Promise<void>, number, number])[] = [
-    ['a picked task', (stage) => clickTask(stage, 1), 1, 0],
-    ['a chosen task group', (stage) => stage.pressRow(TASK_GROUP_PANEL, null, TASK_GROUP_B), 0, 1],
+  const scenes: readonly (readonly [string, (stage: ExportStage) => Promise<void>, readonly unknown[], readonly string[]])[] = [
+    ['a picked task', (stage) => clickTask(stage, 1), [{ kind: 'task', uid: 1 }], []],
+    ['a chosen task group', (stage) => stage.pressRow(TASK_GROUP_PANEL, null, TASK_GROUP_B), [], [TASK_GROUP_B]],
   ]
   it.each(scenes)(`"${CLAUSE_BOTH_CLEARED}" -- %s`, async (_, choose, picked, chosen) => {
     const stage = exportStage(documentWithTaskGroups())
     await choose(stage)
-    expect(pickedItems(stage), 'premise: what is picked').toHaveLength(picked)
-    expect(chosenTaskGroups(stage), 'premise: what is chosen').toHaveLength(chosen)
+    expect(pickedItems(stage), 'premise: what is picked').toEqual(picked)
+    expect(chosenTaskGroups(stage), 'premise: what is chosen').toEqual(chosen)
     for (let turn = 0; turn < 3 && stage.lastView().propertiesPanel !== null; turn += 1) await stage.press(ENTER)
     expect(stage.lastView().propertiesPanel, 'premise: Enter took the panel down first').toBeNull()
     expect(pickedItems(stage).length + chosenTaskGroups(stage).length, 'premise: the selection still stands').toBe(1)

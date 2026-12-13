@@ -3,8 +3,16 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { bare } from '../contract/spec-table'
-import { keyOf, rowOf, shell, taskGroupDocument, taskOf, type ShellBench } from './cr-541-stage'
+import type { Document } from '../../src/entity/document-model/document/document'
+import {
+  editDocument,
+  NOT_STORED_ZOOM_BOUNDS,
+  type DocumentCommand,
+  type SettingsLimits,
+} from '../../src/use-case/edit-document/edit-document'
+import { keyOf, pointerOf, rowOf, shell, taskGroupDocument, taskOf, type ShellBench } from './cr-541-stage'
 
+const CTRL = { isCtrlPressed: true }
 const COPY = keyOf('C', { isCtrlPressed: true })
 const PASTE = keyOf('V', { isCtrlPressed: true })
 // Spec: T-103
@@ -98,13 +106,43 @@ describe('SCN-115 (IMPS-2044): only one of the two selections stands, so Ctrl+C 
     expect(after.taskGroups).toHaveLength(before.taskGroups.length)
   })
 
-  it('When "research" is then chosen in the panel, Then the drawing-area selection is emptied', () => {
+  it('When "research" is then chosen in the panel after the paste, Then the drawing-area selection is emptied', () => {
     const bench = opened(document())
+    chooseTaskGroup(bench, 'release')
     clickBar(bench, 1)
-    expect(pickedItems(bench), 'premise: the bar is picked').toHaveLength(1)
+    bench.send(COPY)
+    bench.send(PASTE)
+    expect(pickedItems(bench).length, 'premise: the paste left a pick').toBeGreaterThan(0)
     chooseTaskGroup(bench, 'research')
     expect(chosenTaskGroups(bench)).toEqual(['research'])
     expect(pickedItems(bench)).toEqual([])
+  })
+})
+
+describe('IMPS-2044 through the Ctrl drag (T-308 CY-8): the dropped copies are picked, the task-group choice is emptied', () => {
+  // Why: a Ctrl drag starts from a picked bar (SL-2), so the choice is already empty; the drop must keep it so.
+  it('a task group chosen, a bar picked, then Ctrl-dragged and dropped -> the copy is picked and no task group chosen', () => {
+    const bench = opened(
+      taskGroupDocument([{ id: 'research', parentId: null }, { id: 'release', parentId: null }], {}, {
+        tasks: [taskOf(1, { name: 'try1', start: '2026-04-06T08:00:00', finish: '2026-06-26T17:00:00', grs: { taskGroupId: 'research' } })],
+      }),
+    )
+    chooseTaskGroup(bench, 'release')
+    expect(chosenTaskGroups(bench), 'premise: release is chosen').toEqual(['release'])
+    clickBar(bench, 1)
+    const placement = bench.loop.current()?.layout.placements.find((one) => one.taskUid === 1)
+    if (placement === undefined) throw new Error('premise: task 1 is laid out')
+    const from = { x: placement.x + placement.width * 0.75, y: placement.y + placement.height / 2 }
+    const to = { x: from.x + 3 * (bench.loop.current()?.layout.pxPerDay ?? 0), y: from.y }
+    const uidsBefore = new Set(scheduleOf(bench).tasks.map((one) => one.uid))
+    bench.send(pointerOf('move', from.x, from.y, CTRL))
+    bench.send(pointerOf('down', from.x, from.y, CTRL))
+    bench.send(pointerOf('move', to.x, to.y, CTRL))
+    bench.send(pointerOf('up', to.x, to.y, CTRL))
+    const made = scheduleOf(bench).tasks.filter((one) => !uidsBefore.has(one.uid))
+    expect(made.map((one) => one.name), 'premise: the drop made one copy').toEqual(['try1'])
+    expect(pickedItems(bench)).toEqual([{ kind: 'task', uid: made[0]?.uid }])
+    expect(chosenTaskGroups(bench)).toEqual([])
   })
 })
 
@@ -179,5 +217,52 @@ describe('SCN-116 (IMPS-300): a task group pasted into its source or below it la
     const groups = scheduleOf(bench).taskGroups
     expect(topNames(bench)).toEqual(['design', 'release', 'upkeep', 'unrelated'])
     expect(childrenInOrder(groups, 'unrelated')).toHaveLength(1)
+  })
+})
+
+// Why: the coordinator's 2026-12-13 decisions on the PR 94 review: the IMPS-300 exception is the screen's paste only.
+describe('CM-28 pasteTaskGroupSubtree called with its own parent (Agent API, MCP)', () => {
+  const groups = (): Record<string, unknown> =>
+    taskGroupDocument([
+      { id: 'design', parentId: null },
+      { id: 'release', parentId: null },
+      { id: 'prep', parentId: 'release' },
+      { id: 'upkeep', parentId: null },
+    ])
+
+  const LIMITS: SettingsLimits = {
+    zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
+    zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
+    taskGroupAreaWidthWithoutTaskGroupPanel: 982,
+  }
+
+  const pasted = (parentTaskGroupId?: string): readonly Group[] => {
+    const command = {
+      type: 'pasteTaskGroupSubtree',
+      sourceTaskGroupId: 'release',
+      ...(parentTaskGroupId === undefined ? {} : { parentTaskGroupId }),
+      newTaskGroupIdBySourceTaskGroupId: { release: 'release-copy', prep: 'prep-copy' },
+    } as DocumentCommand
+    const result = editDocument(groups() as unknown as Document, command, LIMITS, 'Task group')
+    if (!result.ok) throw new Error(`premise: the paste is accepted: ${JSON.stringify(result.refusals)}`)
+    return (result.document.scheduleData.taskGroups ?? []) as unknown as readonly Group[]
+  }
+
+  it('an explicit parent that is the source itself is honored: the copy nests inside the source', () => {
+    const after = pasted('release')
+    expect(childrenInOrder(after, 'release').map((one) => one.id).sort()).toEqual(['prep', 'release-copy'])
+    expect(childrenInOrder(after, undefined).map((one) => one.id)).toEqual(['design', 'release', 'upkeep'])
+  })
+
+  it('an explicit parent below the source is honored: the copy nests inside prep', () => {
+    expect(childrenInOrder(pasted('prep'), 'prep').map((one) => one.id)).toEqual(['release-copy'])
+  })
+
+  it('no parent, a top-level source: the copy stands right after it and the later siblings step down one in the saved document', () => {
+    const after = pasted()
+    expect(childrenInOrder(after, undefined).map((one) => one.id)).toEqual(['design', 'release', 'release-copy', 'upkeep'])
+    const indexOf = (id: string): number | undefined => after.find((one) => one.id === id)?.siblingIndex
+    expect([indexOf('design'), indexOf('release'), indexOf('release-copy'), indexOf('upkeep')]).toEqual([0, 1, 2, 4])
+    expect(indexOf('prep'), 'a sibling under another parent keeps its index').toBe(2)
   })
 })
