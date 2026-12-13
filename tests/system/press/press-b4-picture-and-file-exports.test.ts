@@ -644,8 +644,8 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     const body = await page.evaluate(() => document.body.innerText)
     expect([word.ja, word.en].some((one) => body.includes(one.replace('{version}', version!))), 'IMPS-2011: the help shows ' + word.en.replace('{version}', version!)).toBe(true)
     const schemaWord = wordOf('helpLegal', 'schemaVersion')
-    const known = /"schemaVersionUtc":"([^"]+)"/.exec(DIST)?.[1]
-    expect(known, 'premise: the shipped page embeds a GRS JSON shape version').toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
+    const known = (JSON.parse(readFileSync(resolve('src/framework/single-html-shell/startup-template-manifest.json'), 'utf8')) as { schemaVersion?: string }).schemaVersion
+    expect(known, 'premise: the manifest names the GRS JSON shape version the GRS knows (GREATEST_KNOWN_SCHEMA_VERSION)').toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
     expect([schemaWord.ja, schemaWord.en].some((one) => body.includes(one.replace('{version}', known!))), 'IMPS-2011 / CR-884: the help shows ' + schemaWord.en.replace('{version}', known!)).toBe(true)
     await page.keyboard.press('Escape')
     await settle(page)

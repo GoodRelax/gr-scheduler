@@ -15,7 +15,7 @@ const META_SELECTOR = 'meta[name="grs-build-version"]'
 
 type VersionPart = 'buildVersion' | 'schemaVersion'
 
-// Spec: FR-038, IMPS-2011
+// Spec: FR-038, FR-069, IMPS-2011
 function wordOf(part: VersionPart, language: DisplayLanguage, value: string): string {
   const entries = (DICTIONARY as unknown as { readonly helpLegal: readonly { readonly part: string; readonly text: Record<string, string> }[] })
     .helpLegal
@@ -57,8 +57,9 @@ async function helpOnABuiltPage(): Promise<HelpModal['helpLegal'] | undefined> {
   }
 }
 
-// Spec: IMPS-2011, SCN-112
+// Spec: FR-069, IMPS-2011, SCN-112
 describe('IMPS-2011 -- the shell fills the version line from the page stamp and the shape the GRS knows', () => {
+  // Why: the opened document carries a newer schemaVersionUtc, as after RS-63; the real open path is left to the e2e layer.
   it('the build version and the known GRS JSON shape version, never the opened document version', async () => {
     const legal = await helpOnABuiltPage()
     expect(legal?.buildVersion).toBe(wordOf('buildVersion', 'ja', BUILT_AT))
@@ -67,7 +68,7 @@ describe('IMPS-2011 -- the shell fills the version line from the page stamp and 
   })
 })
 
-// Spec: IMPS-2011, IMPS-1086
+// Spec: FR-069, IMPS-2011, IMPS-1086
 function drawnHelpWith(language: DisplayLanguage, legal: HelpModal['helpLegal']): FakeElement {
   const view = viewOf(language, language, true)
   const modal = view.helpModal
@@ -94,7 +95,7 @@ const legalWith = (language: DisplayLanguage, build: string | null): HelpModal['
   schemaVersion: build === null ? '' : wordOf('schemaVersion', language, KNOWN_SCHEMA),
 })
 
-// Spec: IMPS-2011, SCN-112
+// Spec: FR-069, IMPS-2011, SCN-112
 describe('IMPS-2011 -- the version line stands right above the row of three, build first', () => {
   it.each(['ja', 'en'] as const)('%s', (language) => {
     const help = drawnHelpWith(language, legalWith(language, BUILT_AT))

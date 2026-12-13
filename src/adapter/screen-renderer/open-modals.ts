@@ -384,7 +384,7 @@ function commandsOnSurface(surface: string, language: DisplayLanguage): readonly
     .map((row) => commandItemFor(row.specTableRowId, language))
 }
 
-const BUILD_VERSION_SLOT = '{version}'
+const VERSION_SLOT = '{version}'
 
 // Why: knownSchemaVersionUtc is the newest GRS JSON shape the GRS knows, never the opened document's schemaVersionUtc.
 interface HelpVersions {
@@ -398,7 +398,7 @@ const NO_VERSIONS: HelpVersions = { buildVersionUtc: null, knownSchemaVersionUtc
 /** @purity pure */
 function versionWordsOf(part: 'buildVersion' | 'schemaVersion', language: DisplayLanguage, value: string | null): string {
   const words = HELP_LEGAL_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
-  return value === null ? NO_WORDS : words.split(BUILD_VERSION_SLOT).join(value)
+  return value === null ? NO_WORDS : words.split(VERSION_SLOT).join(value)
 }
 
 // Spec: IMPS-1088, IMPS-2011
