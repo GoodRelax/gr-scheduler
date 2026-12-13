@@ -1990,7 +1990,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `zoneOffsetTextOf` | file only | function | `src/adapter/screen-renderer/notices.ts#zoneOffsetTextOf` | -- | function zoneOffsetTextOf(offsetMinutes: number): string |
 | `BrokenSpotsWords` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#BrokenSpotsWords` | -- | interface BrokenSpotsWords |
 | `exportNameBodyOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#exportNameBodyOf` | -- | function exportNameBodyOf(documentName: string): string |
-| `helpModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpModalFromSession` | -- | function helpModalFromSession( session: ScreenSession, area: HelpWindowArea, buildVersionUtc: string \| null = null, |
+| `helpModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpModalFromSession` | -- | function helpModalFromSession( session: ScreenSession, area: HelpWindowArea, versions: HelpVersions = NO_VERSIONS, |
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
 | `RelayConnectionModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayConnectionModal` | -- | interface RelayConnectionModal extends OpenSurface |
 | `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface |
