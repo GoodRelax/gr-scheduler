@@ -11896,30 +11896,6 @@
        "not": true
       },
       {
-       "name": "isRefusedByRelay",
-       "not": true
-      }
-     ],
-     "xEvidence": [
-      "AG-12"
-     ],
-     "xNote": {
-      "ja": "繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする"
-     }
-    },
-    {
-     "source": "relinked",
-     "target": "waitingToRetry",
-     "trigger": "relayLinkClosed",
-     "guard": [
-      {
-       "name": "isRefusedForVersion",
-       "not": true
-      },
-      {
-       "name": "isRefusedByRelay"
-      },
-      {
        "name": "hasRetryLeft"
       }
      ],
@@ -11927,7 +11903,7 @@
       "AG-12"
      ],
      "xNote": {
-      "ja": "取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ"
+      "ja": "受け入れの前に切れた繋ぎ直しは、断られたかどうかによらず、繋がらなかった 1 回に数える。`triesMade` を運ぶ（CR-890）"
      }
     },
     {
@@ -11938,9 +11914,6 @@
       {
        "name": "isRefusedForVersion",
        "not": true
-      },
-      {
-       "name": "isRefusedByRelay"
       },
       {
        "name": "hasRetryLeft",

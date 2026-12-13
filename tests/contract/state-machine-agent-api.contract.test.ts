@@ -356,10 +356,10 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
     ])
     expect(t['relayLinkClosed']?.['relinked']).toMatchObject([
       version,
-      { to: 'waitingToRetry', guard: [notVersion, { name: 'isRefusedByRelay', not: true }] },
-      { to: 'waitingToRetry', guard: [notVersion, { name: 'isRefusedByRelay' }, { name: 'hasRetryLeft' }] },
-      { to: 'unlinked', guard: [notVersion, { name: 'isRefusedByRelay' }, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+      { to: 'waitingToRetry', guard: [notVersion, { name: 'hasRetryLeft' }] },
+      { to: 'unlinked', guard: [notVersion, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
     ])
+    expect(t['relayLinkClosed']?.['relinked']).toHaveLength(3)
     expect(t['relayRetryDelayPassed']).toEqual({ waitingToRetry: expect.objectContaining({ to: 'retrying' }) })
     expect(Object.keys(t['relayLinkCloseAsked'] ?? {}).sort()).toEqual(['admitted', 'linked', 'opening', 'relinked', 'retrying', 'waitingToRetry'])
     for (const cell of Object.values(t['relayLinkCloseAsked'] ?? {})) expect(cell).toMatchObject({ to: 'unlinked', effect: 'closeRelayLink' })
@@ -467,8 +467,9 @@ const RELAY_CELLS: readonly RelayCell[] = [
   ['retrying(4) x relayLinkClosed(false) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('retrying', 4), closed(false), relayState('unlinked'), [NOTICE_RS90]],
   ['retrying(4) x relayLinkClosed(true) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('retrying', 4), closed(true), relayState('unlinked'), [NOTICE_RS90]],
   ['retrying(2) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('retrying', 2), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
-  ['relinked(2) x relayLinkClosed [not isRefusedByRelay] -> waitingToRetry(0) / entry startRelayRetryTimer(1 s)', relayState('relinked', 2), closed(false), relayState('waitingToRetry', 0), [retryTimer(1000)]],
-  ['relinked(4) x relayLinkClosed [not isRefusedByRelay] -> waitingToRetry(0) / entry startRelayRetryTimer(1 s)', relayState('relinked', 4), closed(false), relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  // Why: CR-890 3 (9): a retry closed before admission is a failed try, refused or not.
+  ['relinked(2) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(4 s)', relayState('relinked', 2), closed(false), relayState('waitingToRetry', 2), [retryTimer(4000)]],
+  ['relinked(4) x relayLinkClosed(false) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('relinked', 4), closed(false), relayState('unlinked'), [NOTICE_RS90]],
   ['relinked(1) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(1) / entry startRelayRetryTimer(2 s)', relayState('relinked', 1), closed(true), relayState('waitingToRetry', 1), [retryTimer(2000)]],
   ['relinked(2) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(4 s)', relayState('relinked', 2), closed(true), relayState('waitingToRetry', 2), [retryTimer(4000)]],
   ['relinked(4) x relayLinkClosed [isRefusedByRelay & not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('relinked', 4), closed(true), relayState('unlinked'), [NOTICE_RS90]],
@@ -730,9 +731,27 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
 
   // Spec: AG-12
   it('繋ぎ直した接続がまた切れたら、1 秒から数え直す。', () => {
-    const run = relayRun(relayState('linked'), [closed(false), DELAY_PASSED, closed(false), DELAY_PASSED, OPENED, closed(false)])
+    // Why: reconnected means admitted (CR-890 3 (9)), so the word of admission stands between the open and the close.
+    const run = relayRun(relayState('linked'), [closed(false), DELAY_PASSED, closed(false), DELAY_PASSED, OPENED, ADMITTED, closed(false)])
     expect(run.last).toEqual({ kind: 'waitingToRetry', triesMade: 0 })
     expect(delaysOf(run.effects)).toEqual([1000, 2000, 1000])
+  })
+
+  // Spec: AG-12, RS-90
+  it('a retry that opens but closes before admission counts as a failed try: the next wait is the third delay', () => {
+    const run = relayRun(relayState('waitingToRetry', 1), [DELAY_PASSED, OPENED, closed(false)])
+    expect(run.kinds).toEqual(['retrying', 'relinked', 'waitingToRetry'])
+    expect(run.last).toEqual({ kind: 'waitingToRetry', triesMade: 2 })
+    expect(delaysOf(run.effects)).toEqual([4000])
+  })
+
+  // Spec: AG-12, RS-90
+  it('a relay that opens every retry and drops it before admission still ends in RS-90', () => {
+    const openThenDrop = [DELAY_PASSED, OPENED, closed(false)]
+    const run = relayRun(relayState('linked'), [closed(false), ...openThenDrop, ...openThenDrop, ...openThenDrop, ...openThenDrop])
+    expect(delaysOf(run.effects)).toEqual([1000, 2000, 4000, 8000])
+    expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
+    expect(run.last).toEqual({ kind: 'unlinked' })
   })
 
   // Spec: AG-12

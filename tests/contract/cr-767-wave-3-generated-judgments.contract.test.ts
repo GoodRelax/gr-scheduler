@@ -660,10 +660,6 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('the relay refused the first link', LINKED, closed(true)),
     sc('the first link dropped', LINKED, closed(false)),
   ] },
-  { region: 'agentApi', guard: 'isRefusedByRelay', machine: 'agentApiRelayLinkStateMachine', state: 'relinked', scenes: [
-    sc('the relay refused a retried link', relayLink('relinked', 1), closed(true)),
-    sc('a retried link dropped', relayLink('relinked', 1), closed(false)),
-  ] },
   { region: 'agentApi', guard: 'isTryAimedByDialog', machine: 'agentApiRelayLinkStateMachine', state: 'opening', scenes: [
     sc('the first try to a pasted address closed', opening(true), closed(false)),
     sc('the first try with the key of the URL closed', opening(false), closed(false)),
@@ -681,6 +677,9 @@ const GUARD_CASES: readonly GuardCase[] = [
   { region: 'agentApi', guard: 'hasRetryLeft', machine: 'agentApiRelayLinkStateMachine', state: 'relinked', scenes: [
     sc('refused after two retries', relayLink('relinked', 2), closed(true)),
     sc('refused after four retries', relayLink('relinked', 4), closed(true)),
+    // Why: CR-890 3 (9): relinked no longer reads isRefusedByRelay; a drop before admission counts as a try too.
+    sc('dropped before admission after two retries', relayLink('relinked', 2), closed(false)),
+    sc('dropped before admission after four retries', relayLink('relinked', 4), closed(false)),
   ] },
 ]
 

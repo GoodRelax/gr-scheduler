@@ -209,7 +209,7 @@ function onRelayLinkOpened(values: AgentApiValues): AgentApiStep {
 }
 
 // Spec: AG-12, IMPS-1068
-// Why: an open WebSocket may still be refused; once admitted, the relay refuses nothing (design-mcp-relay.md 3.2).
+// Why: only admission counts as connected: a close before it is a failed try, and after it the relay refuses nothing (CR-890).
 /** @purity pure */
 function onRelayLinkAdmitted(values: AgentApiValues): AgentApiStep {
   const { kind } = values.currentAgentApiRelayLinkState
@@ -233,9 +233,8 @@ function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClos
     case 'linked':
       return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_LOST]) : freshRetryStep(values)
     case 'retrying':
-      return retryOrGiveUp(values, link.triesMade)
     case 'relinked':
-      return isRefused ? retryOrGiveUp(values, link.triesMade) : freshRetryStep(values)
+      return retryOrGiveUp(values, link.triesMade)
     case 'unlinked':
     case 'waitingToRetry':
       return unchanged(values)
