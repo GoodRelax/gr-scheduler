@@ -450,7 +450,9 @@ const CV_9_CHOSEN =
   '`GRS` は、欄の値を示す見本 —— 値が `null` ならテーマに戻す入口、透明なら透明の入口、パレット色なら名の見本、カスタムカラーならカスタムカラーの入口 —— を、太い縁で囲むこと。'
 const CV_9_THEME =
   'テーマに戻す入口（`CV-5` の「戻す入口」、表 T-383 の `IMPS-135`）を押したとき、`GRS` は、欄の色をテーマ追随（`null`）へ戻すこと（カスタムカラーなら `CV-5` のとおり 2 つの値を両方捨てる）。'
-const CV_9_HOST_INPUT = '`GRS` は、閲覧環境の色の入力（`input type=color`）を、カスタムカラーの入口を押したときにだけ出すこと。'
+const CV_9_HOST_INPUT =
+  'カスタムカラーの入口を押したとき、`GRS` は、閲覧環境の色の入力（`input type=color`）の選ぶ窓を、その押下の続きとして直に開くこと。'
+const CV_9_HOST_UNSEEN = '`GRS` は、閲覧環境の色の入力を、色の欄に見える形で描かないこと。'
 const CV_9_EMPTY_SLOT = '`GRS` は、欄に並べない名と入口（コメントボックスの線の欄と字の欄の透明、タスクグループの色の欄の黒）の場所を空けたままとすること。'
 const CV_9_CUSTOM_VALUE =
   '欄の値がカスタムカラーのとき、`GRS` は、カスタムカラーの入口の見本を、`CV-3` で決まった、いま描いている明暗の値で塗ること。'
@@ -527,7 +529,7 @@ function taskGroupPanelBox(built: Bench): string {
 }
 
 describe('CV-9 -- the color field', () => {
-  it('CV-9 still says: 2 段だけ / 並べ方 / 語を見本の外に書かない / 透明の入口の語 / 太い縁 / テーマ追随へ戻す / 押したときにだけ / 空けたまま / ツールチップに値 / 市松', () => {
+  it('CV-9 still says: 2 段だけ / 並べ方 / 語を見本の外に書かない / 透明の入口の語 / 太い縁 / テーマ追随へ戻す / 押したら窓を直に開く / 入力を見せない / 空けたまま / ツールチップに値 / 市松', () => {
     for (const clause of [
       CV_9_TWO_ROWS,
       CV_9_ORDER,
@@ -538,6 +540,7 @@ describe('CV-9 -- the color field', () => {
       CV_9_CHOSEN,
       CV_9_THEME,
       CV_9_HOST_INPUT,
+      CV_9_HOST_UNSEEN,
       CV_9_EMPTY_SLOT,
       CV_9_CUSTOM_VALUE,
       '欄の値がカスタムカラーのとき、`GRS` は、カスタムカラーの入口のツールチップに値を添えること。',
@@ -654,7 +657,7 @@ describe('CV-9 -- the color field', () => {
     expect(cellsOf(built, rowColor), CV_9_EMPTY_SLOT).toEqual(expected)
   })
 
-  it('CV-9 (JDG-397): 閲覧環境の色の入力は、カスタムカラーの入口を押したときにだけ出す', () => {
+  it(`${CV_9_HOST_INPUT} -- one press on [Custom] opens the host window, with no second press on a box`, () => {
     // Spec: CV-9
     const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
     const hostInputs = (): FakeElement[] =>
@@ -662,8 +665,33 @@ describe('CV-9 -- the color field', () => {
         selfAndDescendants(field).filter((one) => one.tagName === 'INPUT' && one.getAttribute('type') === 'color'),
       )
     expect(hostInputs(), 'before [Custom] is pressed').toEqual([])
-    raise(built.built, entranceOf(built, TASK_FILL, 'custom'), 'click')
+    const opened: unknown[] = []
+    const proto = Object.getPrototypeOf(entranceOf(built, TASK_FILL, 'custom')) as Record<string, unknown>
+    proto['showPicker'] = function (this: unknown): void {
+      opened.push(this)
+    }
+    try {
+      raise(built.built, entranceOf(built, TASK_FILL, 'custom'), 'click')
+    } finally {
+      delete proto['showPicker']
+    }
     expect(hostInputs().length, 'after [Custom] is pressed').toBeGreaterThan(0)
+    expect(opened, 'the press itself opened the host window of the host input').toEqual([hostInputs()[0]])
+  })
+
+  it(`${CV_9_HOST_UNSEEN} -- the host input takes no room and paints nothing`, () => {
+    // Spec: CV-9
+    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
+    raise(built.built, entranceOf(built, TASK_FILL, 'custom'), 'click')
+    const input = inField(built, TASK_FILL)
+      .flatMap((field) => selfAndDescendants(field))
+      .find((one) => one.tagName === 'INPUT' && one.getAttribute('type') === 'color')
+    if (input === undefined) throw new Error('premise: pressing [Custom] puts the host input in the field')
+    const style = styleMap(input)
+    expect(style.get('opacity')).toBe('0')
+    expect(style.get('position')).toBe('absolute')
+    expect([style.get('width'), style.get('height')]).toEqual(['0', '0'])
+    expect(input.getAttribute('tabindex'), 'the custom entrance, not the unseen input, takes the focus').toBe('-1')
   })
 
   it(`${CV_9_CUSTOM_VALUE} -- the light value, in upper-case hex, painted and named on the custom entrance`, () => {
