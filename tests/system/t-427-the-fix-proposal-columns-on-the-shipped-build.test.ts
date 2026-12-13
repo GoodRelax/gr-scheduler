@@ -129,7 +129,8 @@ test.describe('T-427 the fix proposals columns', () => {
       expect(Math.abs(drag.after - drag.start - 40)).toBeLessThanOrEqual(TOLERANCE)
       expect(drag.othersAfter).toEqual(drag.others)
       const sticky = await page.evaluate((selector: string) => {
-        const positionOf = (cell: Element | null): string => (cell === null ? '' : getComputedStyle(cell).position)
+        // Why: CR-892 (IMPS-2060) keeps the heading on top by its pane; no cell is sticky.
+        const positionOf = (cell: Element | null): string => (cell === null ? '' : getComputedStyle(cell.closest('[data-table-pane="heading"]') ?? cell).position)
         return { fix: positionOf(document.querySelector(`${selector} thead th`)), report: positionOf(document.querySelector('[data-role="Delay Diagnosis Report"] [data-table-box] thead th')) }
       }, PROPOSALS)
       expect(sticky.fix).toBe('sticky')

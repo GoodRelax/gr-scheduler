@@ -861,6 +861,8 @@ export interface ScreenSurfaceWiring {
   readonly holdFocusPropertyField?: (focus: (row: string) => boolean) => void
   readonly holdReadWatermarkUnlockAnswer?: (read: () => string) => void
   readonly onSearchWordTyped?: () => void
+  // Spec: IMPS-2055, IMPS-2059
+  readonly onTableRowsMoved?: () => void
   readonly isPressDraggedPast?: (at: { readonly x: number; readonly y: number }) => boolean
   // Why: on the wiring, not the seam: the focus and the settled filter changes are no member IF-9 lists.
   readonly holdWindowReaders?: (readers: WindowReaders) => void
@@ -1166,10 +1168,10 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   const help = helpWindowPainter(host, helpLayer)
 
-  const searchPanel = searchPanelPainter(host, searchPanelLayer, () => wiring.onSearchWordTyped?.())
-  const report = searchPanelPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY)
+  const searchPanel = searchPanelPainter(host, searchPanelLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.())
+  const report = searchPanelPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.())
 
-  const resourceList = searchPanelPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY)
+  const resourceList = searchPanelPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.())
 
   // Why: read through closures, since fieldEditing is made after the painters.
   const holidaySettings = holidaySettingsWindowPainter(host, holidaySettingsLayer, {

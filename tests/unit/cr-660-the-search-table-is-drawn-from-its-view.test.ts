@@ -37,17 +37,22 @@ const named = (all: readonly FakeElement[], tagName: string): FakeElement[] => a
 
 // Spec: FR-151, SV-6, SV-17, SV-18
 describe('searchTableElement', () => {
-  it('draws one heading cell per column and one body line per row', () => {
+  // Spec: IMPS-2060
+  it('draws one heading cell per column, and each row as one line in the fixed-column pane and one in the rest', () => {
     const { all } = drawn({})
     expect(named(all, 'TH')).toHaveLength(COLUMNS.length)
-    expect(named(all, 'TBODY')).toHaveLength(1)
+    expect(named(all, 'TBODY')).toHaveLength(2)
+    expect(named(all, 'TR').filter((line) => line.getAttribute('data-row-at') !== null)).toHaveLength(ROWS.length * 2)
     expect(named(all, 'TD')).toHaveLength(ROWS.length * COLUMNS.length)
   })
 
-  it('gives each column its width and the table the sum of them', () => {
+  // Spec: IMPS-2060
+  it('gives each column its width and the panes of the fixed columns and of the rest the sum of theirs', () => {
     const { all } = drawn({})
-    expect(named(all, 'COL')).toHaveLength(COLUMNS.length)
-    expect(named(all, 'TABLE')[0]?.getAttribute('style') ?? '').toContain('width:200px')
+    const tables = named(all, 'TABLE')
+    expect(named(all, 'COL')).toHaveLength(COLUMNS.length * 2)
+    expect(tables.map((one) => one.getAttribute('style') ?? '').filter((style) => style.includes('width:80px'))).toHaveLength(2)
+    expect(tables.map((one) => one.getAttribute('style') ?? '').filter((style) => style.includes('width:120px'))).toHaveLength(2)
   })
 
   it('marks the fixed column on its heading and on its body cells only', () => {

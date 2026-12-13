@@ -204,7 +204,7 @@ function focusTwinAmong(layer: Element, mark: FocusMark, wordFieldAttribute: str
   const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
   const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
   const target = twin ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
-  target?.focus()
+  target?.focus({ preventScroll: true })
 }
 
 // Spec: IN-4, SV-14

@@ -225,7 +225,8 @@ async function headingColumns(page: Page, window: string): Promise<{ readonly co
 async function scrollTableSideways(page: Page, window: string, by: number): Promise<number> {
   return page.evaluate(
     (asked: { window: string; by: number }) => {
-      let box = document.querySelector(`${asked.window} table`)?.parentElement ?? null
+      // Why: CR-892 (IMPS-2060) puts the tables in panes inside the table box; the box is what scrolls.
+      let box = document.querySelector<HTMLElement>(`${asked.window} [data-table-box]`)
       while (box !== null && box.scrollWidth <= box.clientWidth) box = box.parentElement
       if (box === null) return 0
       box.scrollLeft = asked.by
@@ -297,6 +298,16 @@ async function typeInFilter(page: Page, window: string, word: string): Promise<v
   await settle(page)
 }
 
+/** @purity non-pure */
+async function clearFilterWord(page: Page, window: string): Promise<void> {
+  const field = await filterFieldOf(page, window)
+  if (field === null) return
+  await pressAt(page, field.x + field.width / 2, field.y + field.height / 2)
+  await page.keyboard.press('Control+A')
+  await page.keyboard.press('Backspace')
+  await settle(page)
+}
+
 const folded = (text: string): string => text.normalize('NFKC').toLowerCase()
 
 const NARROWING_WORD = 'UAT'
@@ -324,8 +335,12 @@ async function glyphCells(page: Page, window: string, column: string): Promise<{
     (asked: { window: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const at = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      return Array.from(document.querySelectorAll(`${asked.window} tbody tr`)).map((row) => {
-        const cell = row.children[at] as HTMLElement
+      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are one row.
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
+      return rows.map((row) => {
+        const cell = row[at] as HTMLElement
         const svg = cell.querySelector('svg')
         const text = Array.from(cell.childNodes).find((one) => one.nodeType === Node.TEXT_NODE)
         const range = document.createRange()
@@ -349,8 +364,11 @@ async function linkCells(page: Page, window: string, column: string): Promise<{ 
     (asked: { window: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const at = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      return Array.from(document.querySelectorAll(`${asked.window} tbody tr`)).slice(0, 20).map((row) => {
-        const style = getComputedStyle(row.children[at] as Element)
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
+      return rows.slice(0, 20).map((row) => {
+        const style = getComputedStyle(row[at] as Element)
         return { color: style.color, line: style.textDecorationLine }
       })
     },
@@ -363,14 +381,17 @@ async function clippedCells(page: Page, window: string, columns: readonly string
   return page.evaluate(
     (asked: { window: string; columns: readonly string[] }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
       const out: string[] = []
       for (const column of asked.columns) {
         const at = heads.findIndex((one) => one.getAttribute('data-column') === column)
         const head = heads[at]
         const word = head?.querySelector('span')
         if (word !== null && word !== undefined && word.scrollWidth > word.clientWidth) out.push(`${column} heading "${word.textContent ?? ''}"`)
-        for (const row of Array.from(document.querySelectorAll(`${asked.window} tbody tr`))) {
-          const cell = row.children[at] as HTMLElement | undefined
+        for (const row of rows) {
+          const cell = row[at] as HTMLElement | undefined
           if (cell !== undefined && cell.scrollWidth > cell.clientWidth) out.push(`${column} "${cell.textContent ?? ''}"`)
         }
       }
@@ -484,8 +505,11 @@ test.describe('T-330 SV-7 -- the search field of a value filter (area 2)', () =>
       const page = stage.page
       const before = await narrowedByWord(page)
       const narrowed = await marksOf(page, PANEL)
-      for (const one of narrowed) expect(one.listed, `SV-7 / SV-4: ${one.label} is listed iff it holds ${NARROWING_WORD}`).toBe(isHit(one))
-      expect(narrowed.map((one) => [one.value, one.checked]), SV_7_MARKS_KEPT).toEqual(before.map((one) => [one.value, one.checked]))
+      // Why: CR-892 (IMPS-2064) draws only the listed values; a value the word does not list is drawn again when the word is gone.
+      expect(narrowed.map((one) => [one.value, one.checked]), `SV-7 / SV-4: the values that hold ${NARROWING_WORD} are listed`).toEqual(before.filter(isHit).map((one) => [one.value, one.checked]))
+      await clearFilterWord(page, PANEL)
+      const cleared = await marksOf(page, PANEL)
+      expect(cleared.map((one) => [one.value, one.checked]), SV_7_MARKS_KEPT).toEqual(before.map((one) => [one.value, one.checked]))
     } finally {
       await stage.close()
     }
@@ -497,7 +521,9 @@ test.describe('T-330 SV-7 -- the search field of a value filter (area 2)', () =>
       const page = stage.page
       const before = await narrowedByWord(page)
       await pressSelector(page, `${PANEL} [data-icon="IC-126"]`)
-      const hidden = await marksOf(page, PANEL)
+      const listedAfter = await marksOf(page, PANEL)
+      await clearFilterWord(page, PANEL)
+      const hidden = [...listedAfter, ...(await marksOf(page, PANEL)).filter((one) => !isHit(one))]
       const wasChecked = (one: Mark): boolean | undefined => before.find((mark) => mark.value === one.value)?.checked
       const stillTicked = hidden.filter((one) => isHit(one) && one.checked).map((one) => one.label)
       const changed = hidden.filter((one) => !isHit(one) && one.checked !== wasChecked(one)).map((one) => one.label)
@@ -682,8 +708,7 @@ test.describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the status glyph (area 4)
         expect([...glyphs][0] === null, `${status}: no glyph only for the doubtful and the settled`).toBe(isMarkerless)
       }
       const summary = await page.evaluate((report: string) => {
-        const table = document.querySelector(`${report} table`)
-        let line = table?.parentElement?.previousElementSibling ?? null
+        let line = document.querySelector(`${report} [data-table-box]`)?.previousElementSibling ?? null
         while (line !== null && line.querySelector('svg') === null) line = line.previousElementSibling
         return Array.from(line?.children ?? []).map((item) => ({
           text: (item.textContent ?? '').trim(),

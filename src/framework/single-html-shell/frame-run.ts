@@ -164,7 +164,21 @@ export function toldStackSafetyCapStopHoldOf() {
 export function frameValuesHoldOf() {
   let values: FrameValues | null = null
   let owed = false
+  let isRereadOwed = false
   return {
+    // Spec: IMPS-2055
+    /** @purity non-pure */
+    owePartReread: (): boolean => {
+      const wasOwed = isRereadOwed
+      isRereadOwed = true
+      return !wasOwed
+    },
+    /** @purity non-pure */
+    takePartReread: (): boolean => {
+      const wasOwed = isRereadOwed
+      isRereadOwed = false
+      return wasOwed
+    },
     /** @purity semi-pure-mutable */
     read: (): FrameValues | null => values,
     /** @purity semi-pure-mutable */
@@ -588,7 +602,7 @@ export function runFrame(parts: FrameLoopParts): void {
       screenViewReadingsOf(document, regions, layout, heldWholeOf(pointerPress.pressed()), readScreenViewReadingsTaken(parts, values, pointerRestedMs, hintTargetDwellMs)),
     )
   showScreenViewAndPlaceFocus(parts, screen, screenView)
-  rereadPartAfterDraw(parts, values)
+  owePartReread(parts)
   // Why: recorded once the focus is placed, so IR-1 reads where this frame left it.
   recordFrame(parts, parts.interactionRecorder, drawnSvg, layout)
 }
@@ -602,9 +616,28 @@ export function ask(parts: FrameLoopParts): void {
   else runAskedFrame(parts)
 }
 
+// Spec: IMPS-2055, IMPS-2061
+// Why: at the start of the next paint the host has laid out what was drawn, so the read costs no layout; a frame
+// asked meanwhile pays the debt first, so the read still comes before that frame's writes.
+/** @purity non-pure */
+export function owePartReread(parts: FrameLoopParts): void {
+  if (!parts.frameValues.owePartReread()) return
+  const raf = globalThis.requestAnimationFrame
+  if (typeof raf === 'function') raf(() => payOwedPartReread(parts))
+  else payOwedPartReread(parts)
+}
+
+/** @purity non-pure */
+function payOwedPartReread(parts: FrameLoopParts): void {
+  if (!parts.frameValues.takePartReread()) return
+  const values = parts.frameValues.read()
+  if (values !== null) rereadPartAfterDraw(parts, values)
+}
+
 // Why: the change a press raises (a color swatch's click, FT-1) comes after the release asked this frame.
 /** @purity non-pure */
 function runAskedFrame(parts: FrameLoopParts): void {
+  payOwedPartReread(parts)
   const values = parts.readValues()
   if (values !== null) spendFieldCommit(parts, values)
   parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosticsNow(parts), parts.documentFileFlow)), parts.readValues())

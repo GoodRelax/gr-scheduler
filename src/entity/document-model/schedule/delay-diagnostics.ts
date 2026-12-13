@@ -338,7 +338,7 @@ export function extremeText(texts: readonly (string | null | undefined)[], isLat
 }
 
 /** @purity pure */
-function groupBy<TKey, TValue>(
+export function groupBy<TKey, TValue>(
   values: readonly TValue[],
   keyOf: (value: TValue) => TKey | undefined,
 ): ReadonlyMap<TKey, readonly TValue[]> {

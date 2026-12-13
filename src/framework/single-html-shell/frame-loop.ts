@@ -163,6 +163,7 @@ import {
   frameValuesHoldOf,
   isSameEnvironment,
   isSizeSettled,
+  owePartReread,
   owedOnNextFrameHoldOf,
   panelFaceChangeWidthResetHoldOf,
   runFrame,
@@ -309,6 +310,10 @@ export interface FrameLoop {
   fullScreenChanged(isFullScreen: boolean): void
   /** @purity non-pure */
   pressContinued(): void
+  // Spec: IMPS-2055
+  // Why: a table window moved its rows under a pointer that may stand still; the part under it is read again.
+  /** @purity non-pure */
+  tableRowsMoved(): void
   // Spec: HF-21, S-208
   /** @purity semi-pure-mutable */
   isPressDraggedPast(at: { readonly x: number; readonly y: number }): boolean
@@ -784,6 +789,8 @@ export function frameLoop(
     },
     /** @purity non-pure */
     pressContinued: () => void (isSizeSettled(environment) && ask(parts)),
+    /** @purity non-pure */
+    tableRowsMoved: () => owePartReread(parts),
     /** @purity semi-pure-mutable */
     isPressDraggedPast: (at) => isHeldPressDraggedPast(pointerPress, at),
     // Why: the store took the file in its capture listener; a host with no store still wakes (FT-1).

@@ -7,6 +7,7 @@ import { compareDays, dayOf, isSameDay, textOfDay, textOfInstant, type CalendarD
 import {
   diagnoseDelay,
   extremeText,
+  groupBy,
   lagMinutesOf,
   laggedInstant,
   workingTimeWalkOf,
@@ -445,19 +446,6 @@ function writtenUidsOf(command: DelayFixCommand): readonly number[] {
   }
 }
 
-/** @purity pure */
-function groupedBy(tasks: readonly Task[], keyOf: (task: Task) => number | undefined): ReadonlyMap<number, readonly Task[]> {
-  const grouped = new Map<number, Task[]>()
-  for (const task of tasks) {
-    const key = keyOf(task)
-    if (key === undefined) continue
-    const held = grouped.get(key)
-    if (held === undefined) grouped.set(key, [task])
-    else held.push(task)
-  }
-  return grouped
-}
-
 // Spec: GP-1, GP-2, IMPS-1992
 /** @purity pure */
 function readOnlyUidsOf(schedule: ScheduleData): ReadonlySet<number> {
@@ -488,7 +476,7 @@ function contextOf(schedule: ScheduleData, calendar: WorkingCalendar): FixContex
     schedule,
     calendar,
     byUid: taskMapOf(tasks),
-    childrenOf: groupedBy(tasks, (task) => task.parentTaskUid),
+    childrenOf: groupBy(tasks, (task) => task.parentTaskUid),
     successorsOf: successorMapOf(tasks),
     readOnlyUids: readOnlyUidsOf(schedule),
   }
@@ -548,7 +536,7 @@ function childrenAfter(childrenOf: FixContext['childrenOf'], schedule: ScheduleD
 }
 
 // Why: a command only takes links away (T-108), and one Task's uids stand together in each list, so dropping the
-// surplus copies of that uid keeps the order successorMapOf gives.
+// surplus entries of that uid keeps the order successorMapOf gives.
 /** @purity pure */
 function successorsAfter(successorsOf: FixContext['successorsOf'], before: Task, after: Task): FixContext['successorsOf'] {
   if (linksOf(before) === linksOf(after)) return successorsOf
