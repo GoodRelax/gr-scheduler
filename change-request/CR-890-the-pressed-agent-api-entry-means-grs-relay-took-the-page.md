@@ -44,7 +44,7 @@
 2. ⭐ **「繋がった」の時点は、取次が通知 `relayPageAdmitted` で受け入れを告げた時とした。** 取次とページのあいだの文であり、MCP の道具・`Agent API` のメンバ・画面の語ではない（外に出る名ではない）。名は先にある `relayKeyPresented` に揃えた（`relay` ＋ 名詞 ＋ 過去分詞）。
 3. ⭐ **Implementer は、同じ波で `agentApiVersion`（表 T-107 の `AM-1`）を上げる。** `AM-1` の版の規則（規則 10 の 30 行目）は呼び方の変更でだけ上げるとしていたので、取次とページの手続き（取次の設計の 3.2 の文）の変更も上げる理由に数えると書き足した（PR 97 の確かめの指摘 4）。上げないと、本 CR の前に作った同じ版の取次に本 CR の後のページが繋がり、受け入れの通知が来ないので、ボタンが押された見た目にならないまま残る。版を上げれば、その取次は版の違い（4000、`QN-18`）で断り、人をダウンロードページへ案内する。
 4. ⭐ **状態の表 T-296 には状態を 1 つ（`admitted`）だけ足す。** `linked` と `relinked` のどちらからも、受け入れの通知で `admitted` へ移る。取次は受け入れた後には断らない（取次の設計の 3.2）ので、`admitted` で切れたときは断りの区別をせず、繋ぎ直しの待ちを初めから数える。今の `relinked` で「繋ぎ直せた後に切れた」ときと同じ数え方である（6 節）。
-5. ❓ **支援技術へは、繋がっている間を `aria-pressed="true"`、有効で繋がっていない間と無効の間を `false` と渡し、有効で繋がっていない間は説明（`aria-description`）を添える案にした。** 初めの案の `mixed` は「一部押された」と読み上げられ、「有効だが未接続」が伝わらない（PR 97 の確かめの指摘 1）。`mixed` は外に出る値であり、問わずに決めてはならなかった。BGQA65 で持ち主に問う（GQA は `docs/development-records/owner-qa/goodrelax-qa-b65-agent-api-pending-voice.md`）。
+5. ✅ **支援技術へは、繋がっている間を `aria-pressed="true"`、有効で繋がっていない間と無効の間を `false` と渡し、説明の文は添えない。** 初めの案の `mixed` は「一部押された」と読み上げられ、「有効だが未接続」が伝わらない（PR 97 の確かめの指摘 1）。`mixed` は外に出る値なので BGQA65 で持ち主に問い、持ち主は a を選び、`GRS` は画面を読めない人を対象にしないので説明の文は足さないと答えた（2026-12-13）。
 6. ⭐ **表 T-237 に行 `EN-9` を足した。** 今の `IC-20` の塗りを受け持つ行は表 T-237 に無かった（`EN-2` は `FR-049` が表 T-202 の真偽値に作る切替の行であり、`Agent API` はそこに無い）。`IMPS-1119` は色を表 T-237 に従わせるので、行が無いと塗りの色を持つ所が無い。
 7. ⭐ **ヘルプの語（`IC-20` の `hint`）は変えない。** 「Agent API を有効にする。もう一度押すと無効にする。」は、点が出ている間に押したときも正しい（押すと無効になる）。外に出る語を変えないので、語の裁定は要らない。
 8. ⭐ **ダウンロードページの HTML（`docs/download/index.html`）は本 CR で直さない。** PR 82 が同じ所を直している。本 CR は、頁が持つことを取次の設計の 6 節に書くだけにした（1 節の 6・7）。
@@ -66,7 +66,7 @@
 | 7 | 取次が受け入れを `relayPageAdmitted` で告げる、ページはそれを受けて押された見た目にする、断る接続には告げない、を足す。文の例に 1 行足す | — | `docs/spec/_assets/design-mcp-relay.md` の 3.2・4 |
 | 8 | 頁の手順の `IC-20` の段は「押された見た目になれば接続は完了」と書く。「うまくいかないとき」に、押された見た目にならず点が出たままのときの手当てを足す | — | 同 6 |
 | 9 | 表 T-237 の行の並びを読む試験の期待に `EN-9` を足す | — | `tests/contract/fr-029-in-effect-is-filled-not-rimmed.test.ts` |
-| 11 | PR 97 の確かめの指摘（2026-12-13）: 表 T-008 の `CHN-13` の運ぶ物に `relayPageAdmitted` を足す。`AG-12` の ② と取次の設計の 5 節に、「繋ぎ直せた」を受け入れと定め、受け入れの前に切れた繋ぎ直しを 1 回に数える文を足す。`IMPS-1068` の支援技術への渡し方を BGQA65 の案 a にする。規則 10 の `agentApiVersion` の行に手続きの変更を足す。6.1 の根拠を直す | `CHN-13`、`AG-12` の ②、`IMPS-1068` | `docs/spec/spec-ch1-3.md`・`docs/spec/spec-ch4-15.md`・`docs/spec/_assets/design-mcp-relay.md`・`docs/development-rules/10-versions.md` |
+| 11 | PR 97 の確かめの指摘（2026-12-13）: 表 T-008 の `CHN-13` の運ぶ物に `relayPageAdmitted` を足す。`AG-12` の ② と取次の設計の 5 節に、「繋ぎ直せた」を受け入れと定め、受け入れの前に切れた繋ぎ直しを 1 回に数える文を足す。`IMPS-1068` の支援技術への渡し方を BGQA65 の答え a にする（`false`、説明の文は無し）。規則 10 の `agentApiVersion` の行に手続きの変更を足す。6.1 の根拠を直す | `CHN-13`、`AG-12` の ②、`IMPS-1068` | `docs/spec/spec-ch1-3.md`・`docs/spec/spec-ch4-15.md`・`docs/spec/_assets/design-mcp-relay.md`・`docs/development-rules/10-versions.md` |
 | 10 | レビューの指摘（2026-12-13）: `IMPS-1105` の縮尺の並びに `S-647` を足す。`IMPS-1068` に点の中心の位置（外形の右上の頂点から左と下へ径の半分）を書く。`IMPS-1119` から `IMPS-1068` の例外を指す。`AG-12` の ② の繋がっていない場面の括弧を例と明かし、`QN-18` を問うた後と、初めの試みが繋がる前に閉じた後を足す | 表 T-668 の `IMPS-1068`、表 T-680 の `IMPS-1105`・`IMPS-1119`、`AG-12` の ② | `docs/spec/spec-ch4-15.md`・`docs/spec/spec-ch4-16.md` |
 
 ### 1.1 要求の文（EARS）
@@ -86,7 +86,7 @@
 - `GRS` は、点の径に `S-235` を掛け、点を図形の上に重ねて描くこと。
 - `Agent API` が無効の間、`GRS` は、点を描かないこと。
 - `GRS` は、`IC-20` の押された状態を支援技術へ、繋がっている間は `true`、有効で繋がっていない間と無効の間は `false` と渡すこと。
-- 有効で繋がっていない間、`GRS` は、`IC-20` のボタンに、`Agent API` が有効であり `GRS` がまだ GRS Relay に接続していないことを言う説明を添えること（BGQA65 の答えを待つ）。
+- `GRS` は、`IC-20` のボタンに、有効で繋がっていないことを言う説明を添えないこと（BGQA65）。
 
 `AG-12` の ② に足した文（PR 97 の確かめの指摘 5）:
 
@@ -113,7 +113,6 @@ Feature: The pressed Agent API entry means GRS Relay took the page (AG-12 (2), I
     Then the Agent API entry is not filled
     And the Agent API entry shows the dot in the caution color (S-153) at its top right corner
     And aria-pressed of the Agent API entry is "false"
-    And the Agent API entry carries the description that the Agent API is on and GRS is not connected to GRS Relay yet
     When GRS Relay sends relayPageAdmitted
     Then the Agent API entry is filled with S-183
     And the Agent API entry shows no dot
