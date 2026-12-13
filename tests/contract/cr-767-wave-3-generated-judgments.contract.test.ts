@@ -637,6 +637,18 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('0 picked on nothing', {}, { type: 'objectsPicked', pickedObjects: NO_ITEMS }),
     sc('1 picked on nothing', {}, { type: 'objectsPicked', pickedObjects: ONE_ITEM }),
   ] },
+  { region: 'selection', guard: 'hasPickedObjects', machine: null, state: null, scenes: [
+    ...[NO_ITEMS, ONE_ITEM].map((picked) =>
+      sc(`${picked.items.length} picked with a task group chosen`, { chosenTaskGroups: ['group1'] }, { type: 'objectsPicked', pickedObjects: picked }, (b, a, truth) => {
+        expect(a['chosenTaskGroups'], 'a real pick empties the chosen task groups (IMPS-2044)').toEqual(truth ? [] : b['chosenTaskGroups'])
+      })),
+  ] },
+  { region: 'selection', guard: 'hasChosenTaskGroups', machine: 'selectionStateMachine', state: 'objectsSelected', scenes: [
+    ...[[], ['group1'], ['group1', 'group2']].map((chosen) =>
+      sc(`${chosen.length} task groups chosen over a selection`, { currentSelectionState: { kind: 'objectsSelected', selectedObjects: ONE_ITEM } }, { type: 'taskGroupsPicked', chosenTaskGroups: chosen }, (_b, a, truth) => {
+        expect((a['currentSelectionState'] as { kind: string }).kind, 'choosing a task group clears the drawing-area selection (IMPS-2044)').toBe(truth ? 'nothingSelected' : 'objectsSelected')
+      })),
+  ] },
   { region: 'selection', guard: 'hasRemainingObjects', machine: 'selectionStateMachine', state: 'objectsSelected', scenes: [
     sc('0 remain', { currentSelectionState: { kind: 'objectsSelected', selectedObjects: TWO_ITEMS } }, { type: 'selectionPruned', remainingObjects: NO_ITEMS, chosenTaskGroups: [] }),
     sc('1 remains', { currentSelectionState: { kind: 'objectsSelected', selectedObjects: TWO_ITEMS } }, { type: 'selectionPruned', remainingObjects: ONE_ITEM, chosenTaskGroups: [] }),

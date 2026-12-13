@@ -3727,6 +3727,35 @@
        "ja": "`copiedForPaste` を書き換える"
       }
      },
+     "objectsPicked": {
+      "guard": [
+       {
+        "name": "hasPickedObjects"
+       }
+      ],
+      "evidence": [
+       "FR-085"
+      ],
+      "note": {
+       "ja": "`chosenTaskGroups` を空にする —— 人が描画領域で対象を選ぶと、タスクグループの選択を解く"
+      }
+     },
+     "createdTaskSelected": {
+      "evidence": [
+       "FR-085"
+      ],
+      "note": {
+       "ja": "`chosenTaskGroups` を空にする —— 作ったタスクを選ぶので、タスクグループの選択を解く"
+      }
+     },
+     "createdCommentBoxSelected": {
+      "evidence": [
+       "FR-085"
+      ],
+      "note": {
+       "ja": "`chosenTaskGroups` を空にする —— 置いたコメントボックスを選ぶので、タスクグループの選択を解く"
+      }
+     },
      "selectionEscapePressed": {
       "guard": [
        {
@@ -4016,6 +4045,13 @@
      "condition": "event.rung == 'selection'",
      "evidence": [
       "IN-4"
+     ]
+    },
+    {
+     "name": "hasChosenTaskGroups",
+     "condition": "event.chosenTaskGroups.length > 0",
+     "evidence": [
+      "FR-085"
      ]
     }
    ]
@@ -11354,6 +11390,34 @@
      "xNote": {
       "ja": "`selectedObjects` を置いたコメントボックス 1 つに置き換える"
      }
+    },
+    {
+     "source": "objectsSelected",
+     "target": "nothingSelected",
+     "trigger": "taskGroupsPicked",
+     "guard": [
+      {
+       "name": "hasChosenTaskGroups"
+      }
+     ],
+     "xEvidence": [
+      "FR-085"
+     ],
+     "xNote": {
+      "ja": "人がタスクグループを選ぶと、描画領域の選択を解く"
+     }
+    },
+    {
+     "source": "objectsSelected",
+     "target": "nothingSelected",
+     "trigger": "createdTaskGroupSelected",
+     "xEvidence": [
+      "FR-085",
+      "HF-14"
+     ],
+     "xNote": {
+      "ja": "足したタスクグループを選ぶので、描画領域の選択を解く"
+     }
     }
    ],
    "unhandled": [
@@ -11380,6 +11444,16 @@
     {
      "source": "nothingSelected",
      "trigger": "selectionPruned",
+     "handling": "ignore"
+    },
+    {
+     "source": "nothingSelected",
+     "trigger": "taskGroupsPicked",
+     "handling": "ignore"
+    },
+    {
+     "source": "nothingSelected",
+     "trigger": "createdTaskGroupSelected",
      "handling": "ignore"
     }
    ]
