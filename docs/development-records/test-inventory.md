@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1442 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 264 | 4880 | 1 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 264 | 4885 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1055 | 13432 | 13 | 1 | 14 | 5 |
+| **all** | | | 1055 | 13437 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -1169,7 +1169,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-551-row-fields-keys-and-color-field-settles.test.ts` | 5 | - | - | T-016, T-294, T-338 | AT-53, CV-9, IR-1, MH-2, MK-13 | - | - | - | - |
 | `tests/unit/cr-555-dependency-lines-are-elided.test.ts` | 50 | FR-009, FR-039, FR-054, FR-098, FR-108 | - | T-201, T-206, T-236, T-252, T-268, T-273, T-303 | DS-3, DS-7, EL-1, EL-2, EL-3, EL-4, EL-5, EL-6, EL-7, EL-8, EL-9, EL-13, EL-14, EL-15, EL-20, GA-24, HT-1, HT-3, LP-2, NG-3, PE-12, RP-1, RP-3, RT-3, RT-4a, RT-6, RV-1, RV-6, S-19, S-49, S-159, S-224, S-285, S-298, S-299, S-300, S-360, S-361, S-362, S-363, S-584, SL-3, SL-5, SL-8, TY-2, TY-5, WT-2, WT-4 | - | - | - | - |
 | `tests/unit/cr-555-the-continuation-mark-sends-the-view.test.ts` | 17 | FR-018, FR-098 | - | T-023, T-027, T-270, T-303 | CM-111, EL-2, EL-10, EL-11, EL-12, MK-13, OP-10a, PE-12, S-78, S-176, UN-8 | - | - | - | - |
-| `tests/unit/cr-556-the-deadline-arrow.test.ts` | 38 | FR-045, FR-094 | - | T-012, T-020, T-028, T-038, T-040, T-076, T-202, T-304, T-305 | DA-1, DA-2, DA-3, DA-4, DA-5, DA-6, DA-7, EP-5, EZ-6, IN-7, OC-9, S-7, S-146, S-364, S-365, S-366, S-367, SH-5, TL-9, TL-11, WY-3, ZO-1, ZO-2, ZO-3, ZO-4, ZO-5, ZO-8, ZO-13, ZO-16 | - | - | - | - |
+| `tests/unit/cr-556-the-deadline-arrow.test.ts` | 43 | FR-045, FR-094 | - | T-012, T-020, T-028, T-038, T-040, T-076, T-202, T-304, T-305 | DA-1, DA-2, DA-3, DA-4, DA-5, DA-6, DA-7, EP-5, EZ-6, IN-7, OC-9, S-7, S-34, S-146, S-364, S-365, S-366, S-367, S-644, SH-5, TL-9, TL-11, WY-3, XS-4, ZO-1, ZO-2, ZO-3, ZO-4, ZO-5, ZO-8, ZO-13, ZO-16 | - | - | - | - |
 | `tests/unit/cr-558-highlight-box-grab-points-stroke-and-fill.test.ts` | 50 | FR-019, FR-106 | - | T-023d, T-108, T-206, T-217, T-236, T-246, T-269, T-294 | AT-116, CM-110, CV-1, CV-3, CV-6, GR-14, HB-6, HB-7, HB-8, HB-9, HB-10, HB-11, HB-12, RS-25, S-146, S-151, S-174, S-230, S-293, S-369, S-370, S-371, S-372, S-373, ZO-14 | - | - | - | - |
 | `tests/unit/cr-559-comment-box-leader-handle-bundles-and-look.test.ts` | 53 | FR-019, FR-097, FR-106, FR-323 | - | T-023d, T-108, T-206, T-217, T-221, T-236, T-269, T-294 | AT-110, AT-148, AT-152, CM-109, CV-1, CV-3, CV-6, LF-17, PK-8, PK-11, PR-27, RS-25, S-208, S-292, S-374, S-375, S-376 | - | - | - | - |
 | `tests/unit/cr-560-ctrl-drag-copies-the-selection-unstarted.test.ts` | 42 | FR-036, FR-111 | - | T-019a, T-023, T-023a, T-028, T-108, T-109, T-223, T-269, T-308 | CM-8, CM-28, CY-1, CY-2, CY-3, CY-5, CY-6, CY-7, CY-8, CY-9, CY-10, CY-11, DU-1, DU-2, GA-2, GA-9, IN-2, MK-7, MK-15, MK-17, PK-16, PTD-1, PTD-7, S-208, SK-4, SK-5 | - | - | - | - |
