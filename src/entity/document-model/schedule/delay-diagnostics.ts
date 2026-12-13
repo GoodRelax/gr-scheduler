@@ -10,11 +10,11 @@ import {
   calendarDaysBetween,
   compareDays,
   dayOf,
-  finishSideDayOf,
   serial,
   textOfDay,
   textOfInstant,
   type CalendarDay,
+  type StoredText,
 } from './calendar-day'
 import { planActualState, progressPointDayOf } from './plan-actual-state'
 import { taskMapOf, type PredecessorLink, type ScheduleData, type Task } from './schedule'
@@ -22,18 +22,17 @@ import { delayStart, delayWorkingDays, isDelayed } from './task-delay'
 import {
   NoWorkingDayReached,
   TENTHS_OF_A_MINUTE,
-  actualMinutesOf,
-  instantAfterWorkingMinutes,
-  instantOnSideReader,
+  dayOnSideReader,
   minutesPerWorkingDayOf,
-  plannedLengthMinutesOf,
   projectOf,
   startSideOf,
-  workingMinutesBetween,
+  workingCalendarReaderOf,
   workingSpansReader,
   type DateTimeSide,
   type InstantOnSide,
+  type MinuteSpan,
   type WorkingCalendar,
+  type WorkingCalendarReader,
 } from './working-calendar'
 
 export type DelayMarkerRow = 'DG-1' | 'DG-2' | 'DG-3' | 'DG-4'
@@ -181,6 +180,7 @@ interface ParentDerivation {
 }
 
 interface Structure {
+  readonly ends: EndsReader
   readonly tasks: readonly Task[]
   readonly byUid: ReadonlyMap<number, Task>
   readonly taskGroupDepthByTask: ReadonlyMap<number, number>
@@ -194,6 +194,7 @@ export type WorkingTimeWalk = (from: number, minutes: number) => number
 
 interface Facts extends Structure {
   readonly calendar: WorkingCalendar
+  readonly reader: WorkingCalendarReader
   readonly onSide: InstantOnSide
   readonly walk: WorkingTimeWalk
   readonly minutesPerDay: number
@@ -205,6 +206,7 @@ interface Facts extends Structure {
   readonly childrenOf: ReadonlyMap<number, readonly Task[]>
   readonly linksOf: ReadonlyMap<number, readonly Link[]>
   readonly successorsOf: ReadonlyMap<number, readonly number[]>
+  readonly finishToStartPredecessorsOf: ReadonlyMap<number, ReadonlySet<number>>
   readonly achievedOnOf: ReadonlyMap<number, string>
   readonly originUids: ReadonlySet<number>
 }
@@ -266,22 +268,29 @@ function sameDay(a: CalendarDay | null, b: CalendarDay | null): boolean {
   return compareDays(a, b) === 0
 }
 
-// Spec: FR-054, T-350, WT-5
-// Why: the day an instant falls on; a finish side reads the minute before, so 00:00 is the day before.
-/** @purity pure */
-function dayOnSide(text: string | null | undefined, side: DateTimeSide): CalendarDay | null {
-  return side === 'start' ? dayOf(text) : finishSideDayOf(text)
+interface EndsReader {
+  readonly day: (text: StoredText, side: DateTimeSide) => CalendarDay | null
+  readonly startDay: (text: StoredText) => CalendarDay | null
+  readonly planned: (task: Task) => Ends
+  readonly actual: (task: Task) => Ends
 }
 
-// Spec: FR-054, T-310, IP-1
+// Spec: FR-054, T-310, IP-1, IMPS-2068, IMPS-2069, IMPS-2071
+// Why: each Task's planned days are read once per reader, and a reader lives for one diagnosis or one answer.
 /** @purity pure */
-function plannedEnds(task: Task): Ends {
-  return { start: dayOnSide(task.start, startSideOf(task)), finish: dayOnSide(task.finish, 'finish') }
-}
-
-/** @purity pure */
-function actualEnds(task: Task): Ends {
-  return { start: dayOnSide(task.actualStart, startSideOf(task)), finish: dayOnSide(task.actualFinish, 'finish') }
+function endsReaderOf(day: EndsReader['day']): EndsReader {
+  const planned = new Map<Task, Ends>()
+  return {
+    day,
+    startDay: (text) => day(text, 'start'),
+    /** @purity non-pure */
+    planned: (task) => {
+      const held = planned.get(task) ?? { start: day(task.start, startSideOf(task)), finish: day(task.finish, 'finish') }
+      planned.set(task, held)
+      return held
+    },
+    actual: (task) => ({ start: day(task.actualStart, startSideOf(task)), finish: day(task.actualFinish, 'finish') }),
+  }
 }
 
 // Spec: VC-11, VC-12, FR-054
@@ -326,12 +335,13 @@ function boundSides<T>(linkType: number, predecessor: { readonly start: T; reado
 }
 
 /** @purity pure */
-export function extremeText(texts: readonly (string | null | undefined)[], isLatest: boolean): string | null {
+export function extremeText(texts: readonly (string | null | undefined)[], isLatest: boolean,
+                            dayAt: (text: StoredText) => CalendarDay | null = dayOf): string | null {
   let best: string | null = null
   for (const text of texts) {
-    const day = dayOf(text)
+    const day = dayAt(text)
     if (day === null) continue
-    const held = dayOf(best)
+    const held = dayAt(best)
     if (held === null || (isLatest ? compareDays(day, held) > 0 : compareDays(day, held) < 0)) best = text ?? null
   }
   return best
@@ -392,9 +402,9 @@ function taskGroupDepthByTaskOf(schedule: ScheduleData): ReadonlyMap<number, num
 
 // Spec: IP-1, IMPS-695
 /** @purity pure */
-function encloses(parent: Task, child: Task): boolean {
-  const outer = plannedEnds(parent)
-  const inner = plannedEnds(child)
+function encloses(ends: EndsReader, parent: Task, child: Task): boolean {
+  const outer = ends.planned(parent)
+  const inner = ends.planned(child)
   if (parent.milestone === true || outer.start === null || outer.finish === null) return false
   if (inner.start === null || inner.finish === null) return false
   return compareDays(outer.start, inner.start) <= 0 && compareDays(inner.finish, outer.finish) <= 0
@@ -426,14 +436,14 @@ function parentRowsOf(schedule: ScheduleData, tasks: readonly Task[]): ReadonlyM
 
 // Spec: FR-135, IP-2, IP-3, IMPS-694
 /** @purity pure */
-function derivedParentsOf(tasks: readonly Task[], byUid: ReadonlyMap<number, Task>,
+function derivedParentsOf(ends: EndsReader, tasks: readonly Task[], byUid: ReadonlyMap<number, Task>,
                           parentRowOf: ReadonlyMap<number, readonly Task[]>): ReadonlyMap<number, ParentDerivation> {
   const derived = new Map<number, ParentDerivation>()
   for (const task of tasks) {
     const row = parentRowOf.get(task.uid)
     // Why: a task with no row above holding a span bar is a root (IP-5), so no parent is derived (PND-605, JDG-823).
     if (statedParentUidOf(task, byUid) !== null || row === undefined) continue
-    const candidates = row.filter((bar) => encloses(bar, task)).map((bar) => bar.uid)
+    const candidates = row.filter((bar) => encloses(ends, bar, task)).map((bar) => bar.uid)
     derived.set(task.uid, { parentUid: candidates.length === 1 ? (candidates[0] ?? null) : null, candidates })
   }
   return derived
@@ -464,25 +474,24 @@ function ancestorsOf(uid: number, parentOf: ReadonlyMap<number, number>): readon
 
 // Spec: MP-1, FR-054
 /** @purity pure */
-function latestMilestones(tasks: readonly Task[]): readonly Task[] {
+function latestMilestones(ends: EndsReader, tasks: readonly Task[]): readonly Task[] {
   const milestones = tasks.filter((task) => task.milestone === true)
-  const latest = extremeEnd(milestones, plannedEnds, 'finish', 'finish', true)
-  return milestones.filter((task) => sameDay(plannedEnds(task).finish, latest.day))
+  const latest = extremeEnd(milestones, ends.planned, 'finish', 'finish', true)
+  return milestones.filter((task) => sameDay(ends.planned(task).finish, latest.day))
 }
 
-// Spec: MP-1, MP-2, MP-3, IMPS-1438, IMPS-1430
+// Spec: MP-1, MP-2, MP-3, IMPS-1438, IMPS-1430, IMPS-2069
 /** @purity pure */
-function milestoneLinksOf(milestone: Task, taskGroupDepthByTask: ReadonlyMap<number, number>,
-                          tasksAtDepth: ReadonlyMap<number, readonly Task[]>,
-                          parentOf: ReadonlyMap<number, number>): readonly Link[] {
+function milestoneLinksOf(milestone: Task, structure: Structure): readonly Link[] {
+  const { ends, taskGroupDepthByTask, tasksAtDepth, parentOf } = structure
   const depth = taskGroupDepthByTask.get(milestone.uid)
-  const due = plannedEnds(milestone).finish
+  const due = ends.planned(milestone).finish
   if (depth === undefined || due === null) return []
-  const before = (task: Task): boolean => isBefore(plannedEnds(task).finish, due)
+  const before = (task: Task): boolean => isBefore(ends.planned(task).finish, due)
   const peers = (tasksAtDepth.get(depth) ?? []).filter((task) => task.uid !== milestone.uid && before(task))
-  const previous = latestMilestones(peers)
-  const bound = previous[0] === undefined ? null : plannedEnds(previous[0]).finish
-  const afterPrevious = (task: Task): boolean => bound === null || isBefore(bound, plannedEnds(task).finish)
+  const previous = latestMilestones(ends, peers)
+  const bound = previous[0] === undefined ? null : ends.planned(previous[0]).finish
+  const afterPrevious = (task: Task): boolean => bound === null || isBefore(bound, ends.planned(task).finish)
   /** @purity pure */
   const unowned = (task: Task): boolean => {
     const parent = parentOf.get(task.uid)
@@ -525,8 +534,8 @@ const ACCEPTED_SERIALS = {
 // stands on (instantAfterWorkingMinutes), and that rule belongs to the actual length alone.
 // Trap: the calendar is indexed once per walker; built per call it would parse the calendar again for every task.
 /** @purity pure */
-export function workingTimeWalkOf(calendar: WorkingCalendar): WorkingTimeWalk {
-  const spansOf = workingSpansReader(calendar)
+export function workingTimeWalkOf(calendar: WorkingCalendar,
+                                  spansOf: (atSerial: number) => readonly MinuteSpan[] = workingSpansReader(calendar)): WorkingTimeWalk {
   return /** @purity semi-pure-immutable */ (from, minutes) => {
     if (minutes === 0) return from
     const forward = minutes > 0
@@ -565,11 +574,11 @@ function statedLinksOf(task: Task, byUid: ReadonlyMap<number, Task>): readonly L
 
 // Spec: MP-4, IMPS-1429, IMPS-1432, IMPS-1434, IMPS-1435
 /** @purity pure */
-function achievedOn(milestone: Task, links: readonly Link[], byUid: ReadonlyMap<number, Task>): string | null {
+function achievedOn(milestone: Task, links: readonly Link[], structure: Structure): string | null {
   if (milestone.milestone !== true || milestone.actualFinish !== undefined || links.length === 0) return null
-  const predecessors = links.map((link) => byUid.get(link.predecessorUid))
+  const predecessors = links.map((link) => structure.byUid.get(link.predecessorUid))
   if (!predecessors.every((task) => task !== undefined && isFinished(task))) return null
-  return extremeText(predecessors.map((task) => task?.actualFinish ?? null), true)
+  return extremeText(predecessors.map((task) => task?.actualFinish ?? null), true, structure.ends.startDay)
 }
 
 /** @purity pure */
@@ -578,14 +587,14 @@ function successorMapOf(edges: readonly { readonly from: number; readonly to: nu
 }
 
 /** @purity pure */
-function structureOf(schedule: ScheduleData): Structure {
+function structureOf(schedule: ScheduleData, ends: EndsReader = endsReaderOf(dayOnSideReader())): Structure {
   const tasks = schedule.tasks ?? NO_ROWS
   const byUid = taskMapOf(tasks)
   const taskGroupDepthByTask = taskGroupDepthByTaskOf(schedule)
   const tasksAtDepth = groupBy(tasks, (task) => taskGroupDepthByTask.get(task.uid))
   const parentRowOf = parentRowsOf(schedule, tasks)
-  const derivations = derivedParentsOf(tasks, byUid, parentRowOf)
-  return { tasks, byUid, taskGroupDepthByTask, tasksAtDepth, parentRowOf, derivations, parentOf: parentTasksOf(tasks, byUid, derivations) }
+  const derivations = derivedParentsOf(ends, tasks, byUid, parentRowOf)
+  return { ends, tasks, byUid, taskGroupDepthByTask, tasksAtDepth, parentRowOf, derivations, parentOf: parentTasksOf(tasks, byUid, derivations) }
 }
 
 /** @purity pure */
@@ -599,51 +608,51 @@ function membersByTaskGroup(schedule: ScheduleData): ReadonlyMap<string, readonl
 // Why: a milestone with no predecessor that heads its own task group by date starts that row; no Task drawn on the row
 // starts before it, so a missing predecessor there is the shape of a kickoff, not a forgotten line.
 /** @purity pure */
-function originUidsOf(schedule: ScheduleData, byUid: ReadonlyMap<number, Task>,
+function originUidsOf(schedule: ScheduleData, { byUid, ends }: Structure,
                       linksOf: ReadonlyMap<number, readonly Link[]>): ReadonlySet<number> {
   const members = membersByTaskGroup(schedule)
   const origins = new Set<number>()
   for (const member of membershipOf(schedule)) {
     const milestone = byUid.get(member.taskUid)
     if (milestone?.milestone !== true || (linksOf.get(milestone.uid) ?? []).length > 0) continue
-    const due = plannedEnds(milestone).start
+    const due = ends.planned(milestone).start
     if (due === null) continue
     const rowmates = (members.get(member.taskGroupId) ?? []).map((uid) => byUid.get(uid))
-    if (!rowmates.some((task) => task !== undefined && isBefore(plannedEnds(task).start, due))) origins.add(milestone.uid)
+    if (!rowmates.some((task) => task !== undefined && isBefore(ends.planned(task).start, due))) origins.add(milestone.uid)
   }
   return origins
 }
 
-// Spec: IMPS-1432
+// Spec: IMPS-1432, IMPS-2067, IMPS-2070
 /** @purity pure */
-function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, statusDate: CalendarDay): Facts {
-  const structure = structureOf(schedule)
+function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, reader: WorkingCalendarReader, statusDate: CalendarDay): Facts {
+  const structure = structureOf(schedule, endsReaderOf(reader.dayOnSide))
   const project = projectOf(schedule)
   const minutesPerDay = minutesPerWorkingDayOf(project)
-  const onSide = instantOnSideReader(calendar)
   // Why: the status date is a finish-side column (WT-4); one whose time cannot be read is read at the start of its day.
-  const statusInstant = onSide(project.statusDate, 'finish') ?? serial(statusDate) * MINUTES_PER_CALENDAR_DAY
-  const statusDayOnSide = dayOnSide(project.statusDate, 'finish') ?? statusDate
-  const { tasks, byUid, taskGroupDepthByTask, tasksAtDepth, parentOf } = structure
+  const statusInstant = reader.onSide(project.statusDate, 'finish') ?? serial(statusDate) * MINUTES_PER_CALENDAR_DAY
+  const statusDayOnSide = reader.dayOnSide(project.statusDate, 'finish') ?? statusDate
+  const { tasks, byUid, parentOf } = structure
   const explicitChildrenOf = groupBy(tasks, (task) => task.parentTaskUid ?? undefined)
   const childrenOf = groupBy(tasks, (task) => parentOf.get(task.uid))
   const linksOf = new Map<number, readonly Link[]>()
   const achievedOnOf = new Map<number, string>()
+  const finishToStartPredecessorsOf = new Map<number, Set<number>>()
   for (const task of tasks) {
     const stated = statedLinksOf(task, byUid)
-    const links = task.milestone === true && (task.predecessorLinks ?? NO_ROWS).length === 0
-      ? milestoneLinksOf(task, taskGroupDepthByTask, tasksAtDepth, parentOf) : stated
+    const links = task.milestone === true && (task.predecessorLinks ?? NO_ROWS).length === 0 ? milestoneLinksOf(task, structure) : stated
     linksOf.set(task.uid, links)
-    const achieved = achievedOn(task, links, byUid)
+    const finishToStart = new Set(links.filter((one) => one.linkType === FINISH_TO_START).map((one) => one.predecessorUid))
+    if (finishToStart.size > 0) finishToStartPredecessorsOf.set(task.uid, finishToStart)
+    const achieved = achievedOn(task, links, structure)
     if (achieved !== null) achievedOnOf.set(task.uid, achieved)
   }
   const successorsOf = successorMapOf(tasks.flatMap((task) => (linksOf.get(task.uid) ?? [])
     .map((link) => ({ from: link.predecessorUid, to: task.uid }))))
-  const walk = workingTimeWalkOf(calendar)
   return {
-    ...structure, calendar, onSide, walk, minutesPerDay, statusDate, statusDayOnSide, statusInstant,
-    explicitChildrenOf, childrenOf, linksOf, successorsOf, achievedOnOf,
-    originUids: originUidsOf(schedule, byUid, linksOf),
+    ...structure, calendar, reader, onSide: reader.onSide, walk: workingTimeWalkOf(calendar, reader.spansAt), minutesPerDay, statusDate, statusDayOnSide,
+    statusInstant, explicitChildrenOf, childrenOf, linksOf, successorsOf, finishToStartPredecessorsOf, achievedOnOf,
+    originUids: originUidsOf(schedule, structure, linksOf),
   }
 }
 
@@ -737,9 +746,9 @@ function dependencyShapeContradictions(facts: Facts): readonly DelayFinding[] {
 
 // Spec: VC-4, VC-5, VC-6, VC-7, VC-8, IMPS-578
 /** @purity pure */
-function columnContradictions(task: Task): readonly DelayFinding[] {
+function columnContradictions(facts: Facts, task: Task): readonly DelayFinding[] {
   const found: DelayFinding[] = []
-  const ends = plannedEnds(task)
+  const ends = facts.ends.planned(task)
   if (task.milestone === true && ends.start !== null && ends.finish !== null && !sameDay(ends.start, ends.finish)) {
     found.push(findingOf('VC-4', task, columnsOf(task, ['milestone', 'start', 'finish'])))
   }
@@ -761,7 +770,7 @@ function columnContradictions(task: Task): readonly DelayFinding[] {
 
 // Spec: VC-9, VC-10, VC-11, VC-12, FR-054
 /** @purity pure */
-function parentContradictions(parent: Task, children: readonly Task[]): readonly DelayFinding[] {
+function parentContradictions(ends: EndsReader, parent: Task, children: readonly Task[]): readonly DelayFinding[] {
   if (children.length === 0) return []
   const found: DelayFinding[] = []
   const childUids = children.map((child) => child.uid)
@@ -772,16 +781,16 @@ function parentContradictions(parent: Task, children: readonly Task[]): readonly
   if (open.length === 0 && !isFinished(parent)) {
     found.push(findingOf('VC-10', parent, { ...columnsOf(parent, ['actualFinish']), childUids }))
   }
-  found.push(...plannedSpanContradictions(parent, children), ...actualSpanContradictions(parent, children, open.length === 0))
+  found.push(...plannedSpanContradictions(ends, parent, children), ...actualSpanContradictions(ends, parent, children, open.length === 0))
   return found
 }
 
 // Spec: VC-11, FR-054, IMPS-578
 /** @purity pure */
-function plannedSpanContradictions(parent: Task, children: readonly Task[]): readonly DelayFinding[] {
-  const childStart = extremeEnd(children, plannedEnds, 'start', 'start', false)
-  const childFinish = extremeEnd(children, plannedEnds, 'finish', 'finish', true)
-  const planned = plannedEnds(parent)
+function plannedSpanContradictions(ends: EndsReader, parent: Task, children: readonly Task[]): readonly DelayFinding[] {
+  const childStart = extremeEnd(children, ends.planned, 'start', 'start', false)
+  const childFinish = extremeEnd(children, ends.planned, 'finish', 'finish', true)
+  const planned = ends.planned(parent)
   if (childStart.text === null && childFinish.text === null) return []
   if (sameDay(planned.start, childStart.day) && sameDay(planned.finish, childFinish.day)) return []
   return [findingOf('VC-11', parent, {
@@ -791,11 +800,11 @@ function plannedSpanContradictions(parent: Task, children: readonly Task[]): rea
 
 // Spec: VC-12, FR-054, IMPS-578
 /** @purity pure */
-function actualSpanContradictions(parent: Task, children: readonly Task[], isEveryChildFinished: boolean): readonly DelayFinding[] {
-  const childActualStart = extremeEnd(children, actualEnds, 'start', 'actualStart', false)
+function actualSpanContradictions(ends: EndsReader, parent: Task, children: readonly Task[], isEveryChildFinished: boolean): readonly DelayFinding[] {
+  const childActualStart = extremeEnd(children, ends.actual, 'start', 'actualStart', false)
   const childActualFinish = isEveryChildFinished
-    ? extremeEnd(children, actualEnds, 'finish', 'actualFinish', true) : { text: null, day: null }
-  const actual = actualEnds(parent)
+    ? extremeEnd(children, ends.actual, 'finish', 'actualFinish', true) : { text: null, day: null }
+  const actual = ends.actual(parent)
   if (sameDay(actual.start, childActualStart.day) && sameDay(actual.finish, childActualFinish.day)) return []
   return [findingOf('VC-12', parent, {
     ...columnsOf(parent, ['actualStart', 'actualFinish']),
@@ -837,10 +846,10 @@ function orderContradictions(facts: Facts, task: Task): readonly DelayFinding[] 
 function contradictionsOf(facts: Facts): readonly DelayFinding[] {
   return [
     ...dependencyShapeContradictions(facts),
-    ...facts.tasks.flatMap((task) => columnContradictions(task)),
+    ...facts.tasks.flatMap((task) => columnContradictions(facts, task)),
     // Why: FR-135 reads no milestone as a parent; VS-2 alone tells that pair.
     ...facts.tasks.filter((task) => task.milestone !== true)
-      .flatMap((task) => parentContradictions(task, facts.explicitChildrenOf.get(task.uid) ?? [])),
+      .flatMap((task) => parentContradictions(facts.ends, task, facts.explicitChildrenOf.get(task.uid) ?? [])),
     ...facts.tasks.flatMap((task) => orderContradictions(facts, task)),
   ]
 }
@@ -901,18 +910,20 @@ interface PointOfTask {
 function progressSpreadSuspicion(facts: Facts, parent: Task, toleranceDays: number): readonly DelayFinding[] {
   const children = facts.explicitChildrenOf.get(parent.uid) ?? []
   if (parent.milestone === true || children.length === 0) return []
-  const parentPoint = progressPointDayOf(parent, facts.statusDate)
+  const parentPoint = progressPointDayOf(parent, facts.statusDate, facts.ends.startDay)
   if (parentPoint === null) return []
   let leftmost: PointOfTask | null = null
   let rightmost: PointOfTask | null = null
   for (const leaf of leafDescendantsOf(facts, parent.uid)) {
-    const one = { uid: leaf.uid, day: progressPointDayOf(leaf, facts.statusDate) ?? facts.statusDate }
+    const one = { uid: leaf.uid, day: progressPointDayOf(leaf, facts.statusDate, facts.ends.startDay) ?? facts.statusDate }
     if (leftmost === null || compareDays(one.day, leftmost.day) < 0) leftmost = one
     if (rightmost === null || compareDays(one.day, rightmost.day) > 0) rightmost = one
   }
   if (leftmost === null || rightmost === null) return []
-  const left = workingMinutesBetweenDays(facts.calendar, parentPoint, leftmost.day)
-  const right = workingMinutesBetweenDays(facts.calendar, rightmost.day, parentPoint)
+  // Why: a progress point is a day (RV-1's day), so the minutes run from the start of one day to the start of the other.
+  const minutesBetween = (from: CalendarDay, to: CalendarDay): number => facts.reader.minutesBetween(serial(from) * MINUTES_PER_CALENDAR_DAY, serial(to) * MINUTES_PER_CALENDAR_DAY)
+  const left = minutesBetween(parentPoint, leftmost.day)
+  const right = minutesBetween(rightmost.day, parentPoint)
   const tolerance = toleranceDays * facts.minutesPerDay
   if (left <= tolerance && right <= tolerance) return []
   return [findingOf('VS-6', parent, {
@@ -926,13 +937,6 @@ function progressSpreadSuspicion(facts: Facts, parent: Task, toleranceDays: numb
   })]
 }
 
-// Spec: VS-6, T-022
-// Why: a progress point is a day (RV-1's day), so the minutes run from the start of one day to the start of the other.
-/** @purity pure */
-function workingMinutesBetweenDays(calendar: WorkingCalendar, from: CalendarDay, to: CalendarDay): number {
-  return workingMinutesBetween(calendar, serial(from) * MINUTES_PER_CALENDAR_DAY, serial(to) * MINUTES_PER_CALENDAR_DAY)
-}
-
 // Spec: IMPS-562, IMPS-571, IMPS-580
 /** @purity pure */
 function suspicionsOf(facts: Facts, toleranceDays: number): readonly DelayFinding[] {
@@ -943,7 +947,8 @@ function suspicionsOf(facts: Facts, toleranceDays: number): readonly DelayFindin
     if (task.milestone === true && children.length > 0) {
       found.push(findingOf('VS-2', task, { ...columnsOf(task, ['milestone']), childUids: children.map((one) => one.uid) }))
     }
-    const actualDays = [actualEnds(task).start, dayOnSide(task.stop, 'finish'), actualEnds(task).finish]
+    const actual = facts.ends.actual(task)
+    const actualDays = [actual.start, facts.ends.day(task.stop, 'finish'), actual.finish]
     if (actualDays.some((day) => isBefore(facts.statusDayOnSide, day))) {
       found.push(findingOf('VS-5', task, columnsOf(task, ['actualStart', 'stop', 'actualFinish'])))
     }
@@ -961,7 +966,7 @@ function rowOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
       const predecessor = facts.byUid.get(link.predecessorUid)
       return predecessor !== undefined && hasBindingEndHappened(predecessor, link.linkType)
     })
-  const ends = plannedEnds(task)
+  const ends = facts.ends.planned(task)
   if (isBefore(ends.start, facts.statusDayOnSide) && task.actualStart === undefined && isStartFree) {
     found.push(findingOf('VO-1', task, columnsOf(task, ['start', 'actualStart'])))
   }
@@ -972,14 +977,13 @@ function rowOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
   return found
 }
 
-// Spec: VO-3
+// Spec: VO-3, IMPS-2070
 /** @purity pure */
 function successorOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
   if (task.actualFinish !== undefined) return []
   return [...new Set(facts.successorsOf.get(task.uid) ?? [])].flatMap(/** @purity pure */ (successorUid) => {
     const successor = facts.byUid.get(successorUid)
-    const byFinishToStart = (facts.linksOf.get(successorUid) ?? [])
-      .some((one) => one.predecessorUid === task.uid && one.linkType === FINISH_TO_START)
+    const byFinishToStart = facts.finishToStartPredecessorsOf.get(successorUid)?.has(task.uid) === true
     return successor !== undefined && byFinishToStart && isStarted(successor)
       ? [findingOf('VO-3', task, { ...columnsOf(task, ['actualFinish']), successorUid })] : []
   })
@@ -1084,12 +1088,6 @@ function laterInstant(a: number, b: number): number {
   return Math.max(a, b)
 }
 
-// Spec: BD-1, BD-2
-/** @purity pure */
-function afterMinutes(facts: Facts, from: number, minutes: number): number {
-  return facts.walk(from, minutes)
-}
-
 // Spec: BD-2
 // Why: the predecessor's start is actualStart's once started, else its earliest start; its finish is BD-1's.
 /** @purity pure */
@@ -1101,7 +1099,7 @@ function boundOf(facts: Facts, link: Link, flows: ReadonlyMap<number, Flow>, len
     ? (facts.onSide(predecessor.actualStart, startSideOf(predecessor)) ?? flow.earliestStart) : flow.earliestStart
   // Why: BD-2 flows a lag whose format FR-009 does not read as zero; the diagnostics never count that unit.
   const lagged = (at: number): number => laggedInstant(facts.walk, at, link.lagMinutes ?? 0)
-  const startFor = (last: number): number => afterMinutes(facts, last, -length)
+  const startFor = (last: number): number => facts.walk(last, -length)
   switch (link.linkType) {
     case FINISH_TO_START: return lagged(flow.estimatedFinish)
     case START_TO_START: return lagged(began)
@@ -1116,8 +1114,8 @@ function boundOf(facts: Facts, link: Link, flows: ReadonlyMap<number, Flow>, len
 /** @purity pure */
 function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, length: number): number {
   const floorEnd = task.milestone === true ? actualStart
-    : instantAfterWorkingMinutes(facts.calendar, actualStart, SETTINGS_CONSTANTS.actualInitialDuration * facts.minutesPerDay)
-  const actualLength = actualMinutesOf(facts.calendar, actualStart, facts.onSide(task.stop, 'finish') ?? floorEnd)
+    : facts.reader.instantAfter(actualStart, SETTINGS_CONSTANTS.actualInitialDuration * facts.minutesPerDay)
+  const actualLength = facts.reader.actualMinutes(actualStart, facts.onSide(task.stop, 'finish') ?? floorEnd)
   // Why: a task that used up its planned minutes is still not finished, so at least one day (1d, FR-054) is left.
   return Math.max(facts.minutesPerDay, length - actualLength)
 }
@@ -1127,10 +1125,10 @@ function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, lengt
 /** @purity pure */
 function startedFinishOf(facts: Facts, task: Task, actualStart: number, finish: number, length: number): number {
   const remaining = remainingMinutesOf(facts, task, actualStart, length)
-  const projected = afterMinutes(facts, facts.statusInstant, remaining)
+  const projected = facts.walk(facts.statusInstant, remaining)
   const resume = planActualState(task) === 'suspendedResumePlanned' ? facts.onSide(task.resume, 'start') : null
   const resumed = resume !== null && resume > facts.statusInstant
-    ? laterInstant(projected, afterMinutes(facts, resume, remaining)) : projected
+    ? laterInstant(projected, facts.walk(resume, remaining)) : projected
   return laterInstant(finish, resumed)
 }
 
@@ -1148,7 +1146,7 @@ function estimatedFinishOf(facts: Facts, task: Task, children: readonly Flow[],
   if (actualStart !== null) return startedFinishOf(facts, task, actualStart, finish, length)
   // Why: a task not started may start on the status date's own day (00:00), whose work is not in any actual yet.
   const statusDayStart = serial(facts.statusDate) * MINUTES_PER_CALENDAR_DAY
-  return afterMinutes(facts, laterInstant(earliestStart, statusDayStart), length)
+  return facts.walk(laterInstant(earliestStart, statusDayStart), length)
 }
 
 interface Bound {
@@ -1173,7 +1171,7 @@ function holdingBoundsOf(facts: Facts, task: Task, flows: ReadonlyMap<number, Fl
 /** @purity pure */
 function flowOf(facts: Facts, task: Task, flows: ReadonlyMap<number, Flow>): Flow | null {
   const { start, finish } = plannedInstants(facts, task)
-  const length = plannedLengthMinutesOf(facts.calendar, task)
+  const length = facts.reader.plannedLengthMinutes(task)
   if (start === null || finish === null || length === null) return null
   const bounds = holdingBoundsOf(facts, task, flows, length)
   // Why: a task not started is not pushed to the status date here; BD-1 counts that wait as its own delay.
@@ -1183,12 +1181,12 @@ function flowOf(facts: Facts, task: Task, flows: ReadonlyMap<number, Flow>): Flo
   const children = facts.childrenOf.get(task.uid) ?? []
   const childFlows = children.map((child) => flows.get(child.uid)).filter((flow): flow is Flow => flow !== undefined)
   const estimatedFinish = estimatedFinishOf(facts, task, childFlows, earliestStart, finish, length)
-  const expected = afterMinutes(facts, earliestStart, length)
+  const expected = facts.walk(earliestStart, length)
   return {
     earliestStart,
     estimatedFinish,
-    inheritedDelayMinutes: workingMinutesBetween(facts.calendar, start, earliestStart),
-    selfDelayMinutes: children.length > 0 ? 0 : Math.max(0, workingMinutesBetween(facts.calendar, expected, estimatedFinish)),
+    inheritedDelayMinutes: facts.reader.minutesBetween(start, earliestStart),
+    selfDelayMinutes: children.length > 0 ? 0 : Math.max(0, facts.reader.minutesBetween(expected, estimatedFinish)),
     drivers,
   }
 }
@@ -1231,7 +1229,7 @@ function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosabl
     const finish = facts.onSide(task.finish, 'finish')
     const isTerminal = task.milestone === true || (facts.successorsOf.get(task.uid) ?? []).length === 0
     if (flow === undefined || finish === null || undiagnosable.has(task.uid) || !isTerminal) continue
-    const delay = Math.max(0, workingMinutesBetween(facts.calendar, finish, flow.estimatedFinish))
+    const delay = Math.max(0, facts.reader.minutesBetween(finish, flow.estimatedFinish))
     const givenTo = [...spreadFrom(task.uid, delay, flows)]
       .filter(([, minutes]) => minutes > 0).map(([uid, minutes]) => ({ uid, minutes }))
     for (const share of givenTo) {
@@ -1260,15 +1258,15 @@ function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenec
     const row: DelayMarkerRow | null = unreliable.has(task.uid) ? 'DG-1'
       : red.has(task.uid) ? 'DG-2'
         : pink.has(task.uid) ? 'DG-3'
-          : isDelayed(task, facts.statusDate) ? 'DG-4' : null
+          : isDelayed(task, facts.statusDate, facts.ends.startDay) ? 'DG-4' : null
     return row === null ? [] : [{ uid: task.uid, row }]
   })
 }
 
 // Spec: FR-133, VO-1, IMPS-615, IMPS-617, IMPS-618, IMPS-619
 /** @purity pure */
-function isNotDueYet(task: Task, statusDayOnSide: CalendarDay): boolean {
-  return !isStarted(task) && isBefore(statusDayOnSide, plannedEnds(task).start)
+function isNotDueYet(ends: EndsReader, task: Task, statusDayOnSide: CalendarDay): boolean {
+  return !isStarted(task) && isBefore(statusDayOnSide, ends.planned(task).start)
 }
 
 // Spec: FR-133, T-315, IMPS-615, IMPS-616, IMPS-620, IMPS-621, IMPS-623
@@ -1276,14 +1274,14 @@ function isNotDueYet(task: Task, statusDayOnSide: CalendarDay): boolean {
 /** @purity pure */
 export function diagnosedMarkerRowsOf(report: DelayDiagnosticsReport, schedule: ScheduleData): ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> {
   const rows = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>()
-  const statusDay = dayOf(report.statusDate)
-  const statusDayOnSide = dayOnSide(report.statusDate, 'finish') ?? statusDay
+  const ends = endsReaderOf(dayOnSideReader())
+  const statusDayOnSide = ends.day(report.statusDate, 'finish') ?? ends.day(report.statusDate, 'start')
   const pink = new Set(report.bottlenecks.flatMap((one) => one.path))
   const byUid = taskMapOf(schedule.tasks ?? NO_ROWS)
   for (const { uid, row } of report.markerStates) {
     if (row === 'DG-4') continue
     const task = byUid.get(uid)
-    const isHeldBack = row !== 'DG-3' && statusDayOnSide !== null && task !== undefined && isNotDueYet(task, statusDayOnSide)
+    const isHeldBack = row !== 'DG-3' && statusDayOnSide !== null && task !== undefined && isNotDueYet(ends, task, statusDayOnSide)
     if (!isHeldBack) rows.set(uid, row)
     else if (pink.has(uid)) rows.set(uid, 'DG-3')
   }
@@ -1317,8 +1315,8 @@ function estimatedFinishTextsOf(flows: ReadonlyMap<number, Flow>, undiagnosable:
 function lateDaysOf(facts: Facts): readonly LateDays[] {
   return facts.tasks.flatMap(/** @purity pure */ (task): LateDays[] => {
     const start = delayStart(task)
-    if (start === null || !isDelayed(task, facts.statusDate)) return []
-    return [{ uid: task.uid, row: start.row, days: delayWorkingDays(facts.calendar, task, facts.statusDate) }]
+    if (start === null || !isDelayed(task, facts.statusDate, facts.ends.startDay)) return []
+    return [{ uid: task.uid, row: start.row, days: delayWorkingDays(facts.calendar, task, facts.statusDate, facts.reader.workingDaysBetween, facts.ends.startDay) }]
   })
 }
 
@@ -1330,14 +1328,16 @@ function pushOutWorkingDaysOf(quantities: DelayQuantities, minutesPerDay: number
   return Math.ceil(quantities.pushOutMinutes / minutesPerDay)
 }
 
-// Spec: FR-130, FR-131, FR-132, FR-133, FR-134, DX-1, IMPS-625, TV-10, IMPS-589, IMPS-600, IMPS-601, IMPS-547, IMPS-550, IMPS-579, IMPS-582, IMPS-1431, DT-10
+// Spec: FR-130, FR-131, FR-132, FR-133, FR-134, DX-1, IMPS-625, TV-10, IMPS-589, IMPS-600, IMPS-601, IMPS-547, IMPS-550, IMPS-579, IMPS-582, IMPS-1431, DT-10, IMPS-2066
 /** @purity pure */
 export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCalendar,
                               bottleneckMinPushOutDays = NOT_STORED_BOTTLENECK_THRESHOLD['S-397']): DelayDiagnosticsReport | EstimatedDelayDiagnosticsReport {
   const project = projectOf(document.scheduleData)
-  const statusDate = dayOf(project.statusDate)
+  // Why: one reader per diagnosis, never held between two (IMPS-2071): a document replaced in between reads afresh.
+  const reader = workingCalendarReaderOf(calendar)
+  const statusDate = reader.dayOnSide(project.statusDate, 'start')
   if (statusDate === null) return emptyReport(project.statusDate ?? null)
-  const facts = factsOf(document.scheduleData, calendar, statusDate)
+  const facts = factsOf(document.scheduleData, calendar, reader, statusDate)
   const contradictions = contradictionsOf(facts)
   const { walls, unreliable, cut, undiagnosable } = wallsOf(facts, contradictions)
   const flows = flowsOf(facts, cut)
@@ -1374,9 +1374,9 @@ export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCale
 }
 
 /** @purity pure */
-function nearestEndDays(bar: Task, child: Task): number {
-  const outer = plannedEnds(bar)
-  const inner = plannedEnds(child)
+function nearestEndDays(ends: EndsReader, bar: Task, child: Task): number {
+  const outer = ends.planned(bar)
+  const inner = ends.planned(child)
   const gaps = [[inner.start, outer.finish], [inner.finish, outer.start]]
     .flatMap(([a, b]) => (a === null || a === undefined || b === null || b === undefined
       ? [] : [Math.abs(calendarDaysBetween(a, b))]))
@@ -1386,21 +1386,21 @@ function nearestEndDays(bar: Task, child: Task): number {
 // Spec: IP-4, IMPS-1405
 /** @purity pure */
 export function parentCandidatesOf(document: DiagnosedDocument, taskUid: number): readonly number[] {
-  const { byUid, parentRowOf, parentOf } = structureOf(document.scheduleData)
+  const { ends, byUid, parentRowOf, parentOf } = structureOf(document.scheduleData)
   const child = byUid.get(taskUid)
   if (child === undefined) return []
   const bars = (parentRowOf.get(taskUid) ?? NO_ROWS).filter((bar) => bar.milestone !== true
-    && plannedEnds(bar).start !== null && plannedEnds(bar).finish !== null
+    && ends.planned(bar).start !== null && ends.planned(bar).finish !== null
     && !ancestorsOf(bar.uid, parentOf).includes(taskUid))
   /** @purity pure */
   const overlaps = (bar: Task): boolean => {
-    const outer = plannedEnds(bar)
-    const inner = plannedEnds(child)
+    const outer = ends.planned(bar)
+    const inner = ends.planned(child)
     return !isBefore(inner.finish, outer.start) && !isBefore(outer.finish, inner.start)
   }
-  const rankOf = (bar: Task): number => (encloses(bar, child) ? 0 : overlaps(bar) ? 1 : 2)
+  const rankOf = (bar: Task): number => (encloses(ends, bar, child) ? 0 : overlaps(bar) ? 1 : 2)
   return bars
-    .map((bar, order) => ({ bar, order, rank: rankOf(bar), near: nearestEndDays(bar, child) }))
+    .map((bar, order) => ({ bar, order, rank: rankOf(bar), near: nearestEndDays(ends, bar, child) }))
     .sort((a, b) => a.rank - b.rank || (a.rank === 2 ? a.near - b.near : 0) || a.order - b.order)
     .map((one) => one.bar.uid)
 }
