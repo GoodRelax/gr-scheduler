@@ -67,7 +67,7 @@ impact.py（深さ 2）: FR-069 は要求 5 件 / 参照 17 箇所（FR-051・FR
 
 | 旧 | 新 |
 | --- | --- |
-| `IMPS-2011` の「ヘルプの著作権表示の塊に、…ビルドの版…を 1 行で示すこと」 | 3 つを並べた行のすぐ上に、ビルドの版と `GRS JSON` の形式の版の 2 つを並べた版の行を出す |
+| `IMPS-2011` の「ヘルプの著作権表示の塊に、…ビルドの版…を 1 行で示すこと」 | 頁が版を刻んでいる間、3 つを並べた行のすぐ上に、ビルドの版と `GRS JSON` の形式の版（`knownSchemaVersionUtc`）の 2 つを並べた版の行を出す |
 | `IMPS-2011` の「版の行の前に付ける語を `FR-038` の辞書に持ち」 | 2 つの値の前にそれぞれ付ける語を `FR-038` の辞書に持つ |
 | `IMPS-1087` の「3 つを並べた行と段のあいだに」 | 段と、段の下のいちばん上の行のあいだに |
 
@@ -111,6 +111,17 @@ bash .claude/skills/spec-graph-check/check.sh
 
 ## 8. 残すもの（本 CR の外）
 
-- 語: 値の前に付ける 2 つの語。オーナーの裁定（BGQA59 の問 1）の後に、Implementer が `docs/spec/_source/display-words.json` の `helpLegal` の `buildVersion` の語を直し、`schemaVersion` の項を足して `npm run gen` を回す。推奨は「GRS の版 {version}」「GRS JSON スキーマの版 {version}」／“GRS version {version}”“GRS JSON Schema version {version}”。
+- 語: 値の前に付ける 2 つの語。オーナーの裁定（BGQA59 の問 1）の後に、Implementer が `docs/spec/_source/display-words.json` の `helpLegal` の `buildVersion` の語を直し、`schemaVersion` の項を足して `npm run gen` を回す。推奨は「GRS の版 {version}」「GRS JSON 形式の版 {version}」／“GRS version {version}”“GRS JSON format version {version}”（レビューの F4 を受けて推奨を変えた。9 節）。
 - コード: `src/framework/dom-screen-surface/open-modals-drawing.ts` の `helpLegalElement` は、版の行を全文の入口の後（3 つを並べた行の下）に描き、スキーマの版を持たない。`src/adapter/screen-renderer/open-modals.ts` の `helpLegalWords` と `HelpModal['helpLegal']` にスキーマの版を足す。本 CR を当てると、コードは仕様と食い違う（新しい DFC の行で追う）。
 - 公開中の main の `dist/index.html` は `grs-build-version` を持たないので、main ではヘルプに版の行が出ない。develop→main の合流で解ける。
+
+## 9. PR #84 のレビュー（`pr84-cr884-review.md`）への対応
+
+| 指摘 | 対応 |
+| --- | --- |
+| F1 `SCN-112` の前提の文書が、読める最も古い版より古い（`RS-91` で拒まれる） | 前提の文書を、読めない項目を持たない新しい形式の文書（`2026-12-20T00:00:00Z`、`RS-63` を告げて開く）にした |
+| F2 `IMPS-2011` の「常に」が最後の文の条件と食い違う | 1 文目を状態の形（頁が版を刻んでいる間）にし、「常に」を消した。最後の文は試験が逐語で引くので残した |
+| F3 2 文目と 3 文目が `schemaVersionUtc` の語で反対のことを言う | 2 文目の括弧を `knownSchemaVersionUtc` にし、3 文目を「開いている文書の `schemaVersionUtc` を版の行に出さない」の 1 文にした |
+| F4 推奨の語「GRS JSON スキーマの版」／“GRS JSON Schema version” の衝突の恐れ | BGQA59 の推奨を「GRS JSON 形式の版」／“GRS JSON format version” にし、衝突の理由を問いに書いた。8 節の推奨も同じ |
+| F5 注の受け身・主語の無い文・同じ注の 2 つ | 「⇒ 版の行は `IMPS-1165` を崩さない」「`GRS` は、…`GRS` の知る版を版の行に出す」にし、注を 1 つにまとめた |
+| F6 `@UC-018.OK` | 0.③-5 のまま残す（覆してよい決め） |
