@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1443 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 268 | 4922 | 1 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 269 | 4926 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1060 | 13502 | 13 | 1 | 14 | 5 |
+| **all** | | | 1061 | 13506 | 13 | 1 | 14 | 6 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -42,7 +42,7 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | UC | 24 | 19 | UC-019, UC-020, UC-021, UC-023, UC-024 |
 | SWS | 8 | 8 | - |
 
-## 4. Test files tied to no spec row (5)
+## 4. Test files tied to no spec row (6)
 
 | file | ledger rows it names instead |
 | --- | --- |
@@ -51,6 +51,7 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/contract/mspdi-xsd-local-only.test.ts` | - |
 | `tests/contract/w3-t5-the-grs-json-schema-is-generated-from-the-manuscripts.contract.test.ts` | - |
 | `tests/system/press/press-a5-about-page.test.ts` | DFC-3110 |
+| `tests/unit/dfc-4048-a-clock-reading-is-not-found-inside-another-reading.test.ts` | DFC-4048 |
 
 ## 5. Expected-to-fail cases (13)
 
@@ -75,12 +76,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (268) -- listing only
+## 6. The unit files kept for now (269) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 48 of 268.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 48 of 269.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -201,6 +202,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-3773-the-note-under-a-crossed-line.test.ts` | openModalFromSession (pure) | yes | 1 rows |
 | `tests/unit/dfc-3773-two-incoming-tasks-on-one-current-task.test.ts` | importDocument (pure) | yes | FR-022 |
 | `tests/unit/dfc-3859-the-stages-of-one-input-keep-their-order.test.ts` | advanceScreenSession (pure), emptySelection (pure), parentTaskHoldOf (non-pure), pointerPressHoldOf (non-pure), pressedPointerShapeOf (non-pure), receiveInput (non-pure), underPointerHoldOf (non-pure) | - | NFR-010, T-280, T-283, T-286, T-289 |
+| `tests/unit/dfc-4048-a-clock-reading-is-not-found-inside-another-reading.test.ts` | - | - | - |
 | `tests/unit/dfc-540-541-695-696-1651-the-chosen-task-groups-the-chosen-assignees-and-the-question.test.ts` | installAgentApi (non-pure) | - | FR-085, FR-099, T-371 |
 | `tests/unit/dfc-540-551-686-781-the-shell-orders-notices-and-edit-marks.test.ts` | frameLoop (non-pure), installAgentApi (non-pure) | - | FR-100 |
 | `tests/unit/dfc-540-the-write-path-guards-the-notes-used-to-hold.test.ts` | editDocument (pure), planDocumentChange (pure) | yes | FR-020, FR-063 |
@@ -1245,6 +1247,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-3773-the-note-under-a-crossed-line.test.ts` | 2 | - | - | - | MG-3 | - | - | - | - |
 | `tests/unit/dfc-3773-two-incoming-tasks-on-one-current-task.test.ts` | 4 | FR-022 | - | - | MG-2, MG-3 | - | - | - | - |
 | `tests/unit/dfc-3859-the-stages-of-one-input-keep-their-order.test.ts` | 16 | NFR-010 | - | T-280, T-283, T-286, T-289 | AG-9, CS-2, FT-1, IF-9, IN-1, IN-5a, IN-5b, NT-4, NT-8, PTD-1, RG-9, RG-13, S-484, SK-19, UF-235, WS-2 | - | - | - | - |
+| `tests/unit/dfc-4048-a-clock-reading-is-not-found-inside-another-reading.test.ts` | 4 | - | - | - | - | - | - | - | - |
 | `tests/unit/dfc-540-541-695-696-1651-the-chosen-task-groups-the-chosen-assignees-and-the-question.test.ts` | 7 | FR-085, FR-099 | - | T-371 | CD-5, IC-66, IN-4, QN-10, RO-1, RS-27, SK-19 | - | - | - | - |
 | `tests/unit/dfc-540-551-686-781-the-shell-orders-notices-and-edit-marks.test.ts` | 10 | FR-100 | - | - | BO-1, IN-1, IN-4a, NT-3, NT-8, WS-2 | - | - | - | - |
 | `tests/unit/dfc-540-the-write-path-guards-the-notes-used-to-hold.test.ts` | 8 | FR-020, FR-063 | - | - | CM-38, CM-42, CM-43, CM-105, CM-108, IV-12 | - | - | - | - |
