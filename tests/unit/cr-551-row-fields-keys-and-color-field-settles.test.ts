@@ -47,7 +47,7 @@ const BLUE = bare(verticalIn('T-294', 'S-319').cells[1] ?? '')
 const IR_1 =
   '欄なら 表 T-016 の行 ID、入口なら `_assets/tbl-glossary.md` の 表 T-109 の行 ID、プロパティパネルのタスクグループ名の欄なら `_assets/fig-erd-detail.md` の `AT-53`、どれでもなければ文書の本体。'
 const CV_9_HOST_INPUT =
-  'カスタムカラーの入口を押したとき、`GRS` は、閲覧環境の色の入力（`input type=color`）の選ぶ窓を、その押下の続きとして直に開くこと。'
+  'カスタムカラーの入口を押したとき、`GRS` は、閲覧環境の色の入力（`input type=color`）の選ぶ窓を、カスタムカラーの入口の押下の続きとして直に開くこと。'
 const CV_9_HOST_UNSEEN = '`GRS` は、閲覧環境の色の入力を、色の欄に見える形で描かないこと。'
 
 const GLOBAL = globalThis as unknown as Record<string, unknown>
