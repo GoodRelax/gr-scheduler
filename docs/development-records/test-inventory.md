@@ -29,7 +29,7 @@ what this reading does not see.
 | --- | --- | --: | --: | --- |
 | the use cases (`UC-xxx`), named by a `tests/use-case` file | VT-1 | 24 | 18 | UC-019, UC-020, UC-021, UC-022, UC-023, UC-024 |
 | the regions of `state-machines.json`, their table named by a `tests/contract` file | VT-2 | 9 | 9 | - |
-| the gate rows of table T-043, named by a `tests/nfr` file | VT-3 | 11 | 11 | - |
+| the gate rows of table T-043, named by a `tests/nfr` file | VT-3 | 14 | 11 | PG-15, PG-16, PG-17 |
 
 ## 3. Requirement nodes no test names
 
@@ -38,7 +38,7 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | prefix | nodes | named by a test | named by none |
 | --- | --: | --: | --- |
 | FR | 158 | 147 | FR-040, FR-301, FR-321, FR-322, FR-324, FR-342, FR-344, FR-362, FR-363, FR-364, FR-381 |
-| NFR | 13 | 11 | NFR-008, NFR-012 |
+| NFR | 16 | 11 | NFR-008, NFR-012, NFR-014, NFR-015, NFR-016 |
 | UC | 24 | 19 | UC-019, UC-020, UC-021, UC-023, UC-024 |
 | SWS | 8 | 8 | - |
 

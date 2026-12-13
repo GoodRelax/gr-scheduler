@@ -568,7 +568,7 @@ src/
 | UF-166 | `SingleHtmlShell` | `watermark-unlock.ts` | `non-pure` | 透かしの解除の門（`FR-020`・`U-60`） —— 答えの SHA-256 を求め、記憶の値（`S-99c`、無ければ `S-101`）と照らすことを `CP-50` に問う。<br>SHA-256 を求められない環境では、合わない答えとして `RS-41` を告げる | — |
 | UF-167 | `SingleHtmlShell` | `task-group-band-ceiling-cache.ts` | `non-pure` | 縦軸のズームの天井（`FR-016`、`taskGroupBandCeilingOf`）を、帯を変えない入力のあいだ使い回す（表 T-071 の `CA-1` の ②） —— 帯を変えない設定の列（縦の倍率と表示の位置）は鍵から外す | — |
 | UF-168 | `SingleHtmlShell` | `copy-and-paste.ts` | `non-pure` | 選んだタスクグループかタスクをコピーし、コピーしたものを貼る命令を作る（`FR-033`・`SK-4`・`SK-5`・`DU-2`） —— 重ねの上限を超える貼り付けは告げて止め、貼る先が 2 つ以上なら貼らない | — |
-| UF-123 | `SingleHtmlShell` | `session-effects.ts` | `non-pure` | ステートマシンが返した副作用を、返った順に 1 つずつ種類ごとの実行へ渡すこと（`runSessionEffects`）と、その実行の表の型（`EffectRunners` —— 副作用の種類の全数を 1 つ残らず求める。<br>全数は 表 T-280 ・ 表 T-286 ・ 表 T-289 ・ 表 T-290 ・ 表 T-292 ・ 表 T-293 の状態遷移表の升）と、シェルの副作用の手の表（どの手が各副作用を実行するか —— `screenEffectHandsOf` ・ `effectRunnersOf`）、まだ結線していない領域の種類の置き場（`unwiredEffect` —— 呼ばれたら投げる。<br>シェルはその領域の出来事を送らないので届かない）。<br>セッションの出来事の待ち行列（`sessionQueueOf` —— 送り口と番と、あふれの記録 —— `SF-11`）と、出来事を送ってから、その出来事が残した値を読むかフレームを求めて進む副作用（`raiseNotice` ・ `storeScreenLanguage` ・ `askBrowserForFullScreen` ・ `readDocumentFile` ・ `writeDocumentFile` ・ `handInteractionRecordToClipboard` ・ `storeAgentApiEnabling` ・ `repeatHeldEntry` ・ `writeProgressStep` ・ `carryOutOwedAction` ・ `issueDelayFixBundle` ・ `issueBaseChangeCommand` ・ `issueCalendarCommand` ・ 表の窓の絞り込みを外す 2 つ）を、待ち行列の番として積むこと | — |
+| UF-123 | `SingleHtmlShell` | `session-effects.ts` | `non-pure` | ステートマシンが返した副作用を、返った順に 1 つずつ種類ごとの実行へ渡すこと（`runSessionEffects`）と、その実行の表の型（`EffectRunners` —— 副作用の種類の全数を 1 つ残らず求める。<br>全数は 表 T-280 ・ 表 T-286 ・ 表 T-289 ・ 表 T-290 ・ 表 T-292 ・ 表 T-293 の状態遷移表の升）と、シェルの副作用の手の表（どの手が各副作用を実行するか —— `screenEffectHandsOf` ・ `effectRunnersOf`）、まだ結線していない領域の種類の置き場（`unwiredEffect` —— 呼ばれたら投げる。<br>シェルはその領域の出来事を送らないので届かない）。<br>セッションの出来事の待ち行列（`sessionQueueOf` —— 送り口と番と、あふれの記録 —— `SF-11`）と、出来事を送ってから、その出来事が残した値を読むかフレームを求めて進む副作用（`raiseNotice` ・ `storeScreenLanguage` ・ `askBrowserForFullScreen` ・ `readDocumentFile` ・ `writeDocumentFile` ・ `handInteractionRecordToClipboard` ・ `storeAgentApiEnabling` ・ `repeatHeldEntry` ・ `writeProgressStep` ・ `carryOutOwedAction` ・ `issueDelayFixBundle` ・ `issueBaseChangeCommand` ・ `issueCalendarCommand` ・ 表のウィンドウの絞り込みを外す 2 つ）を、待ち行列の番として積むこと | — |
 | UF-188 | `SingleHtmlShell` | `agent-api-relay-link.ts` | `non-pure` | 取次が配ったページで、`Agent API` が有効であり URL の断片に鍵があるあいだだけ、同じ origin の WebSocket で取次へ繋ぎ、届いた呼び出しを `answerRelayedCall` へ渡して答えを返す（表 T-035 の `AG-12` の ② ⑦、`_assets/design-mcp-relay.md` の 3.2） —— 無効になれば閉じる。<br>繋ぐ・待つ・繋ぎ直す・諦めるを決めるのは `_assets/tbl-state-machines.md` の 表 T-296 の `agentApiRelayLinkStateMachine` であり、本ファイルは、いまの WebSocket と待ちのタイマーだけを持ち、開いた・閉じた・待ちが明けたをその出来事にして送る | — |
 | UF-195 | `SingleHtmlShell` | `delay-diagnostics-report-window.ts` | `non-pure` | 遅延診断レポートの窓の入口に答える —— 表と枠の入口は窓の値へ、`IC-108` はクリップボードへ、`IC-140` は `.md` のファイルへ（`01-04-requirements.md` の 表 T-346） | — |
 | UF-200 | `SingleHtmlShell` | `resource-list-window.ts` | `non-pure` | 担当リストのウィンドウの入口に答える —— 表と枠の入口はウィンドウの値へ（`01-04-requirements.md` の 表 T-370） | — |
@@ -657,7 +657,7 @@ src/
 
 **「負う要求」の欄の結び。**
 
-`01-04-requirements.md` が持つ要求は 171 件である（`FR` が 158 件、`NFR` が 13 件）。  
+`01-04-requirements.md` が持つ要求は 174 件である（`FR` が 158 件、`NFR` が 16 件）。  
 そのうち 153 件は、上の欄が起点のユニットを名指している。
 
 ⛔ **起点のユニットを持たない要求が 7 件ある** —— どれも 表 T-277 の `OW-5` である。  
@@ -673,17 +673,18 @@ src/
 - `FR-369`（`FR-069` の子）—— `FR-069` と同じく、検査 27 が走らせる `tools/generate_license.py --check`。
 - `FR-370`（`FR-069` の子）—— `FR-069` と同じく、検査 27 が走らせる `tools/generate_license.py --check`。
 
-⚠️ **起点をまだ書いていない要求が 11 件ある。**  
+⚠️ **起点をまだ書いていない要求が 14 件ある。**  
 ⛔ これは「持ち主が無い」ではなく「まだ決めていない」である。  
 理由は 3 つに分かれる。
 
 - **仕様が起点のユニットを決めていない（6 件）** —— `FR-130` ・ `FR-133` ・ `FR-156` ・ `FR-157` ・ `FR-301` ・ `FR-302`。
   ⚠️ どの行も起点を名指していない。
   ⛔ どれが正かは、本節では決めない。
-- **1 つのユニットの性質ではなく、木の全体の性質であり、確かめる手立てもまだ無い（4 件）** —— `NFR-005` ・ `NFR-006` ・ `NFR-008` ・ `NFR-012`。
+- **1 つのユニットの性質ではなく、木の全体の性質であり、確かめる手立てもまだ無い（7 件）** —— `NFR-005` ・ `NFR-006` ・ `NFR-008` ・ `NFR-012` ・ `NFR-014` ・ `NFR-015` ・ `NFR-016`。
+  ⚠️ `NFR-014`〜`NFR-016` の時間は、表のウィンドウを描くユニット・シェル・遅延診断のユニットの和であり、確かめる手立ては 表 T-043 の `PG-15`〜`PG-17` を測る道具である —— 道具はまだ無い。
   ⛔ どの 1 ファイルを名指しても嘘になる。
   ⚠️ `OW-4` は「起点のユニットが無ければ規則か表を名指す」と言うが、これらは名指せる規則も表も持たない。
-  ⛔ **表 T-277 の `OW-5` もこの 4 件には届かない** —— `OW-5` の起点は確かめる手立てであるが、この 4 件を名指す試験も検査も無い（2026-09-21 実測。
+  ⛔ **表 T-277 の `OW-5` もこの 7 件には届かない** —— `OW-5` の起点は確かめる手立てであるが、この 7 件を名指す試験も検査も無い（`NFR-014`〜`NFR-016` の 3 件は 2026-12-13、ほかの 4 件は 2026-09-21 に実測。
   `tests/` の全ファイルと `.claude/skills/spec-graph-check/` の全 `.py` を要求 ID で引いて 0 件）。
   ⭐ 手立てが 1 つ立ったとき、上の `OW-5` の段へ移す。
 - **要求が要る入口を、いまは作らないと決めている（1 件）** —— `FR-086`。
@@ -711,7 +712,7 @@ src/
 
 | 行 ID | インターフェース | 宣言するコンポーネント | 実装するコンポーネント | 何を供給するか |
 | --- | --- | --- | --- | --- |
-| IF-1 | `SvgSurface` | `SvgRenderer`（`CP-19`） | `DomSvgSurface`（`CP-26`） | 作った SVG 文字列を画面に載せる。<br>⭐ 口は 2 つ —— 下の絵（表 T-020 の `ZO-6` を除く全行と目盛）と、重ねの絵（`ZO-6` の範囲選択の矩形だけで、握っていなければ空）。<br>重ねの絵は、下の絵と同じ幅・高さ・`viewBox` を持ち、`ZO-6` が下の絵の中で受けていたのと同じ切り抜き（`Task Group Lanes` の帯）で切り、`Schedule Canvas` の中で下の絵の手前に載せること（MUST） —— `ZO-6` は 表 T-020 の最前面なので、手前に重ねても前後は変わらない。<br>⭐ 分けるのは、範囲選択（表 T-023c の `SL-3`）のあいだ動くのが矩形だけだからである —— 矩形を下の絵に混ぜると、枠が動くたびに下の絵の全体を差し替える（`NFR-002`・`NFR-003`）。<br>⛔ 重ねの絵に `ZO-6` のほかの行を載せてはならない（MUST NOT） —— 基準日線（`ZO-8`）のように層の途中にある行を出すと、その手前の行（`ZO-3`・`ZO-5` ほか）との前後が変わる。<br>⭐ 実装は、渡された文字列が前に載せたものと同じなら画面を書き換えないこと（MUST） —— 範囲選択のあいだ下の絵の文字列は変わらないので、下の絵は載せ直されない。<br>⭐ 重ねの要素は、重ねの絵が空でないあいだだけ置き、空になったら外すこと（MUST） —— 握っていないあいだ、宿主に要素を残さない。<br>置くときは `Schedule Canvas` の宿主の最後の子とし、`position:absolute` で下の絵と同じ左上に載せること（MUST） —— 子の並びで手前に来る。<br>`SingleHtmlShell`（`CP-25`）は重ねの絵の文字列を覚え（初めは空）、前と違うときだけ重ねの口を呼ぶこと（MUST） —— 範囲選択をしないフレームは重ねの口に触れない。<br>⚠️ 重ねの絵は点を受けない —— 画面上の点がどの UI パーツの上かの答え（`IF-9`）は、重ねの有る無しで変わらない |
+| IF-1 | `SvgSurface` | `SvgRenderer`（`CP-19`） | `DomSvgSurface`（`CP-26`） | 作った SVG を画面に載せる。<br>⭐ 下の絵は、鍵を持つ断片の並び（`NFR-002` の 表 T-743 の `IMPS-2054`）と、下の絵と目盛の平行移動の量（`IMPS-2053`）で渡す。<br>⭐ 口は 2 つ —— 下の絵（表 T-020 の `ZO-6` を除く全行と目盛）と、重ねの絵（`ZO-6` の範囲選択の矩形だけで、握っていなければ空）。<br>重ねの絵は、下の絵と同じ幅・高さ・`viewBox` を持ち、`ZO-6` が下の絵の中で受けていたのと同じ切り抜き（`Task Group Lanes` の帯）で切り、`Schedule Canvas` の中で下の絵の手前に載せること（MUST） —— `ZO-6` は 表 T-020 の最前面なので、手前に重ねても前後は変わらない。<br>⭐ 分けるのは、範囲選択（表 T-023c の `SL-3`）のあいだ動くのが矩形だけだからである —— 矩形を下の絵に混ぜると、枠が動くたびに下の絵の全体を差し替える（`NFR-002`・`NFR-003`）。<br>⛔ 重ねの絵に `ZO-6` のほかの行を載せてはならない（MUST NOT） —— 基準日線（`ZO-8`）のように層の途中にある行を出すと、その手前の行（`ZO-3`・`ZO-5` ほか）との前後が変わる。<br>⭐ 実装は、渡された断片の文字列が前に載せたものと同じなら、その断片を書き換えないこと（MUST） —— 範囲選択のあいだ下の絵の断片は変わらないので、下の絵は載せ直されない。<br>⛔ 前に載せた断片があるとき、実装は、宿主の中身を下の絵の全体で入れ直してはならない（MUST NOT） —— 入れ直すと、閲覧環境が全体を解析し、スタイルと配置を全部計算し直す（`IMPS-2054`）。<br>⭐ 平行移動の量だけが変わったとき、実装は、断片に触れず、平行移動だけを当てること（MUST）（`IMPS-2053`）。<br>⭐ 重ねの要素は、重ねの絵が空でないあいだだけ置き、空になったら外すこと（MUST） —— 握っていないあいだ、宿主に要素を残さない。<br>置くときは `Schedule Canvas` の宿主の最後の子とし、`position:absolute` で下の絵と同じ左上に載せること（MUST） —— 子の並びで手前に来る。<br>`SingleHtmlShell`（`CP-25`）は重ねの絵の文字列を覚え（初めは空）、前と違うときだけ重ねの口を呼ぶこと（MUST） —— 範囲選択をしないフレームは重ねの口に触れない。<br>⚠️ 重ねの絵は点を受けない —— 画面上の点がどの UI パーツの上かの答え（`IF-9`）は、重ねの有る無しで変わらない |
 | IF-2 | `InputSource` | `InputCommandTranslator`（`CP-18`） | `DomInputSource`（`CP-27`） | ポインターとキーの出来事 |
 | IF-3 | `FileStore` | `FileGateway`（`CP-22`） | `FileSystemAccessFileStore`（`CP-28`） | ファイルの読み書き。<br>ハンドルは実装が保持する（`FR-060`） —— 上書きする先と、選ばせる面に渡す最後に読み書きしたファイルの 2 つであり、どちらも同じ起動のあいだだけ持つ。<br>⭐ 選ばせる面を開かずに閲覧環境のダウンロードへ渡すエクスポート（`01-04-requirements.md` の 表 T-024 の `IO-10`、`FR-068`）も担う —— ハンドルを持たず、上書きする先にも最後に読み書きしたファイルにもならない。<br>⭐ 読み書きの道が思いがけず失敗したとき（`Promise` の拒否）は、呼ぶ側がその道の終わりで、読む道は `01-04-requirements.md` の 表 T-233 の `RS-75`、書く道は同表の `RS-76` として告げること（MUST） —— どの操作が失敗したかを告げ、黙って捨てない |
 | IF-5 | `Clipboard` | `ClipboardGateway`（`CP-24`） | `BrowserClipboard`（`CP-30`） | クリップボードへのエクスポート（`IO-6`） |
