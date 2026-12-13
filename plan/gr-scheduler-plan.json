@@ -2,9 +2,9 @@
   "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-07T03:54:00Z",
+    "scheduleDataUpdatedAt": "2026-12-13T22:55:00Z",
     "documentUpdatedAt": "2026-10-20T20:24:42Z",
-    "fileSavedAt": "2026-12-07T03:54:00Z",
+    "fileSavedAt": "2026-12-13T22:55:00Z",
     "lastEditedBy": {
       "type": "agent",
       "name": "PMO child session"
@@ -89,7 +89,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-07T12:54:00"
+      "statusDate": "2026-12-14T07:55:00"
     },
     "calendars": [
       {
@@ -32145,6 +32145,22 @@
         "name": "PMO child session"
       },
       "changeDescription": "Fact at 12-07 12:54 JST: Midday: CR-849 (219, 220, 775) and CR-876 (783) are merged on the local develop (221, 11:46). GT-2 #63 (742) has not run: it waits the owner on two check allowances (785). 741 goes after beta. PR #45 waits the owner approval (786)."
+    },
+    {
+      "changedAt": "2026-12-13T22:50:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-14 07:50 JST, bottleneck study (12-05 to 12-14, 84 develop PRs, 54 full GT-2 runs from scratch/gate-load): the constraint is the local Integrator's idle time, not the test length. 80% of the 451 PR-hours of waiting fell while no GT-2 ran; 12 gaps of 3 h or more, 7 with 4 or more PRs waiting. GT-2 takes 21.5 min (median, p90 28.5); 26 of 82 GT-2 records were not passed. Verification threads take about 20 min. 9 develop PRs are open (6 to 46 h). Proposals went to BOSS-Coordinator; plan dates are not redrawn."
+    },
+    {
+      "changedAt": "2026-12-13T22:55:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Fact at 12-14 07:55 JST: the owner took the PMO recommendations. Proposals 1-4 start: the Integrator runs GT-2 as soon as PRs wait and the three conditions hold; one Implementer fixes the flaky e2e reds; spec and code are fast-tracked into one batch; at most 6 PRs wait for develop (#70 is closed, #82 and #89 are being checked). Proposal 5 (GT-2 runs e2e only) is not taken now. Next PMO round re-measures the idle share of PR waiting (80% now)."
     }
   ]
 }
