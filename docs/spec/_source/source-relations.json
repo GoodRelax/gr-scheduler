@@ -1168,12 +1168,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 763
+   "count": 771
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 91
+   "count": 95
   },
   {
    "from": "docs/spec/_source/published-entries.json",
