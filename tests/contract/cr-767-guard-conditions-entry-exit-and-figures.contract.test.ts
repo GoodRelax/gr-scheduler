@@ -355,6 +355,9 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
     'relayLinkClosed @ retrying #1': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
     'relayLinkClosed @ relinked #1': relaySample('relinked', 2, relayClosed(false), 'waitingToRetry'),
     'relayLinkClosed @ relinked #2': relaySample('relinked', 2, relayClosed(true), 'waitingToRetry'),
+    // Spec: AG-12
+    // Why: CR-890: a drop after the relay admitted the page.
+    'relayLinkClosed @ admitted #0': relaySample('admitted', null, relayClosed(false), 'waitingToRetry'),
     'relayRetryDelayPassed @ waitingToRetry #0': relaySample('waitingToRetry', 0, RELAY_DELAY_PASSED, 'retrying'),
     'relayLinkCloseAsked @ waitingToRetry #0': relaySample('waitingToRetry', 1, RELAY_CLOSE_ASKED, 'unlinked'),
   },

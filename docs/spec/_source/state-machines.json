@@ -4208,6 +4208,19 @@
      "carries": []
     },
     {
+     "key": "relayLinkAdmitted",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12"
+      ],
+      "note": {
+       "ja": "いまの WebSocket で、取次がページを受け入れたと告げた（`_assets/design-mcp-relay.md` の 4 の 4。CR-890）"
+      }
+     },
+     "carries": []
+    },
+    {
      "key": "relayLinkClosed",
      "source": {
       "kind": "effectResult",
@@ -11538,7 +11551,8 @@
     "linked",
     "waitingToRetry",
     "retrying",
-    "relinked"
+    "relinked",
+    "admitted"
    ],
    "xStates": {
     "unlinked": {
@@ -11617,6 +11631,13 @@
      ],
      "evidence": [
       "AG-12"
+     ]
+    },
+    "admitted": {
+     "carries": [],
+     "evidence": [
+      "AG-12",
+      "FR-065"
      ]
     }
    },
@@ -11934,6 +11955,41 @@
      ]
     },
     {
+     "source": "linked",
+     "target": "admitted",
+     "trigger": "relayLinkAdmitted",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ],
+     "xNote": {
+      "ja": "取次が鍵と版を照らして受け入れた。`IC-20` を押された見た目にする（CR-890）"
+     }
+    },
+    {
+     "source": "relinked",
+     "target": "admitted",
+     "trigger": "relayLinkAdmitted",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ],
+     "xNote": {
+      "ja": "繋ぎ直しを取次が受け入れた。`triesMade` を捨てる（CR-890）"
+     }
+    },
+    {
+     "source": "admitted",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "受け入れられた後に切れた。取次は受け入れた後には断らないので、断りの区別をしない。`triesMade` を 0 にする（CR-890）"
+     }
+    },
+    {
      "source": "opening",
      "target": "unlinked",
      "trigger": "relayLinkCloseAsked",
@@ -11985,6 +12041,16 @@
       "AG-12",
       "FR-065"
      ]
+    },
+    {
+     "source": "admitted",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
     }
    ],
    "unhandled": [
@@ -12009,6 +12075,11 @@
      "handling": "ignore"
     },
     {
+     "source": "unlinked",
+     "trigger": "relayLinkAdmitted",
+     "handling": "ignore"
+    },
+    {
      "source": "opening",
      "trigger": "relayLinkOpenAsked",
      "handling": "ignore"
@@ -12016,6 +12087,11 @@
     {
      "source": "opening",
      "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "opening",
+     "trigger": "relayLinkAdmitted",
      "handling": "ignore"
     },
     {
@@ -12049,6 +12125,11 @@
      "handling": "ignore"
     },
     {
+     "source": "waitingToRetry",
+     "trigger": "relayLinkAdmitted",
+     "handling": "ignore"
+    },
+    {
      "source": "retrying",
      "trigger": "relayLinkOpenAsked",
      "handling": "ignore"
@@ -12056,6 +12137,11 @@
     {
      "source": "retrying",
      "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "retrying",
+     "trigger": "relayLinkAdmitted",
      "handling": "ignore"
     },
     {
@@ -12071,6 +12157,26 @@
     {
      "source": "relinked",
      "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "admitted",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "admitted",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "admitted",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "admitted",
+     "trigger": "relayLinkAdmitted",
      "handling": "ignore"
     }
    ]

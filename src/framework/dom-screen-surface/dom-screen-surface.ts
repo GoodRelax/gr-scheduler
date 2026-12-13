@@ -317,11 +317,12 @@ const ENTRANCE_STATE_FILL = [
   ['EN-3', PAINT.pinned, PAINT.ground],
   ['EN-4', PAINT.pressed, PAINT.ground],
   ['EN-6', PAINT.pressed, PAINT.ground],
+  ['EN-9', PAINT.pressed, PAINT.ground],
 ] as const
 
 type EntranceStateRow = (typeof ENTRANCE_STATE_FILL)[number][0]
 
-// Spec: FR-029, T-237, EN-1, EN-2, EN-3, EN-4, EN-5, EN-7, IMPS-1118, IMPS-1119, IMPS-88
+// Spec: FR-029, T-237, EN-1, EN-2, EN-3, EN-4, EN-5, EN-7, EN-9, IMPS-1118, IMPS-1119, IMPS-88
 /** @purity pure */
 export function entranceStateFill(standing: readonly EntranceStateRow[]): string {
   for (const [specTableRowId, color, glyph] of ENTRANCE_STATE_FILL) {
@@ -790,14 +791,14 @@ export function fillEntry(
   entry.replaceChildren(shape)
 }
 
-// Spec: FR-029, T-109, T-237, EN-1, IMPS-1108, IMPS-1111, IMPS-1116, IMPS-1119, IMPS-1805, IMPS-1806, IMPS-1807
+// Spec: FR-029, T-109, T-237, EN-1, EN-9, IMPS-1108, IMPS-1111, IMPS-1116, IMPS-1119, IMPS-1805, IMPS-1806, IMPS-1807
 /** @purity non-pure */
 export function commandEntry(host: Document, item: CommandItem): HTMLElement {
   const base = item.isEnabled ? entryStyle() : entryFaintStyle()
   const standing: EntranceStateRow[] = []
   if (item.isEnabled && item.isScheduleFilterApplied === true) standing.push('EN-8')
   if (item.isEnabled && item.isArmed) standing.push('EN-1')
-  if (item.isEnabled && item.isPressed) standing.push('EN-2')
+  if (item.isEnabled && item.isPressed) standing.push(item.agentApiLink === 'linked' ? 'EN-9' : 'EN-2')
   if (item.isEnabled && item.isChosen) standing.push('EN-6')
   const entry = made(host, 'button', base + entranceStateFill(standing))
   if (standing.includes('EN-6') || standing.includes('EN-8')) entry.setAttribute(STATE_FILLED_ATTRIBUTE, 'true')
@@ -813,6 +814,22 @@ export function commandEntry(host: Document, item: CommandItem): HTMLElement {
   entry.setAttribute('aria-label', item.label === '' ? item.icon : item.label)
   fillEntry(host, entry, item.icon)
   return entry
+}
+
+// Spec: IMPS-1068, IMPS-1105, AG-12, S-647, S-153
+/** @purity non-pure */
+export function markAgentApiLink(host: Document, entry: HTMLElement, link: NonNullable<CommandItem['agentApiLink']>): void {
+  const pressed = link === 'linked' ? 'true' : link === 'unlinked' ? 'mixed' : 'false'
+  entry.setAttribute('aria-pressed', pressed)
+  entry.setAttribute('data-pressed', pressed)
+  if (link !== 'unlinked') return
+  const across = chromeScaledPx(NOT_STORED_AGENT_API_DOT_SIZES['S-647'])
+  const at = `position:absolute;top:${-entranceBorderPx()}px;right:${-entranceBorderPx()}px;width:${across}px;height:${across}px;`
+  const dot = made(host, 'span', `${at}border-radius:50%;background:${PAINT.caution};pointer-events:none;`)
+  dot.setAttribute('data-agent-api-unlinked-dot', 'true')
+  dot.setAttribute('aria-hidden', 'true')
+  entry.style.position = 'relative'
+  entry.append(dot)
 }
 
 /** @purity non-pure */
@@ -1550,6 +1567,13 @@ export const NOT_STORED_ICON_SIZES: {
   'S-141': 4,
   'S-237': 1,
   'S-243': 1,
+}
+
+// Spec: T-206
+const NOT_STORED_AGENT_API_DOT_SIZES: {
+  readonly 'S-647': number
+} = {
+  'S-647': 6,
 }
 
 // Spec: T-206

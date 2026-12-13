@@ -74,6 +74,9 @@ const OPEN_ASKED = { type: 'relayLinkOpenAsked', isAimedByDialog: false }
 const OPEN_ASKED_BY_DIALOG = { type: 'relayLinkOpenAsked', isAimedByDialog: true }
 const CLOSE_ASKED = { type: 'relayLinkCloseAsked' }
 const OPENED = { type: 'relayLinkOpened' }
+// Spec: AG-12, IMPS-1068
+// Why: the relay took the page (relayPageAdmitted, CR-890).
+const ADMITTED = { type: 'relayLinkAdmitted' }
 const closed = (isRefusedByRelay: boolean, isRefusedForVersion = false): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion })
 // Spec: AG-12, QN-18
 // Why: the close code 4000 of a relay of another version (CR-882).
@@ -228,6 +231,7 @@ const RELAY_EVENTS: readonly (readonly [string, Loose])[] = [
   ['relayLinkOpenAsked', OPEN_ASKED],
   ['relayLinkCloseAsked', CLOSE_ASKED],
   ['relayLinkOpened', OPENED],
+  ['relayLinkAdmitted', ADMITTED],
   ['relayLinkClosed(false)', closed(false)],
   ['relayLinkClosed(true)', closed(true)],
   ['relayLinkClosed(version)', CLOSED_FOR_VERSION],
@@ -243,6 +247,7 @@ const RELAY_STATES: readonly (readonly [string, Loose])[] = [
   ...[0, 1, 3].map((t) => [`waitingToRetry(${t})`, relayState('waitingToRetry', t)] as const),
   ...[1, 2, 3, 4].map((t) => [`retrying(${t})`, relayState('retrying', t)] as const),
   ...[1, 2, 4].map((t) => [`relinked(${t})`, relayState('relinked', t)] as const),
+  ['admitted', relayState('admitted')],
 ]
 
 describe('T-296 manuscript: the agentApi region holds two orthogonal machines', () => {
@@ -257,7 +262,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
     ])
   })
 
-  it('relay link states: unlinked (initial), opening carrying isAimedByDialog, linked, and waitingToRetry / retrying / relinked carrying triesMade', () => {
+  it('relay link states: unlinked (initial), opening carrying isAimedByDialog, linked, waitingToRetry / retrying / relinked carrying triesMade, and admitted', () => {
     expect(RELAY.states.map((s) => [s.key, s.initial, s.parent, s.carries.map((c) => c.name)])).toEqual([
       ['unlinked', true, null, []],
       ['opening', false, null, ['isAimedByDialog']],
@@ -265,6 +270,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
       ['waitingToRetry', false, null, ['triesMade']],
       ['retrying', false, null, ['triesMade']],
       ['relinked', false, null, ['triesMade']],
+      ['admitted', false, null, []],
     ])
   })
 
@@ -276,16 +282,18 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
       ['waitingToRetry', 'startRelayRetryTimer', null],
       ['retrying', 'openRelaySocket', null],
       ['relinked', null, null],
+      ['admitted', null, null],
     ])
   })
 
-  it('agentApiEntryPressed carries nothing; rememberedEnablingLoaded carries isRememberedEnabled; relayLinkOpenAsked carries isAimedByDialog; relayLinkClosed carries isRefusedByRelay and isRefusedForVersion', () => {
+  it('agentApiEntryPressed carries nothing; rememberedEnablingLoaded carries isRememberedEnabled; relayLinkOpenAsked carries isAimedByDialog; relayLinkAdmitted carries nothing; relayLinkClosed carries isRefusedByRelay and isRefusedForVersion', () => {
     expect(AGENT.events.map((e) => [e.key, e.carries.map((c) => c.name)])).toEqual([
       ['agentApiEntryPressed', []],
       ['rememberedEnablingLoaded', ['isRememberedEnabled']],
       ['relayLinkOpenAsked', ['isAimedByDialog']],
       ['relayLinkCloseAsked', []],
       ['relayLinkOpened', []],
+      ['relayLinkAdmitted', []],
       ['relayLinkClosed', ['isRefusedByRelay', 'isRefusedForVersion']],
       ['relayRetryDelayPassed', []],
     ])
@@ -318,11 +326,16 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
 
   it('the relay link cells are exactly those of T-296', () => {
     const t = RELAY.transitions
-    expect(Object.keys(t).sort()).toEqual(['relayLinkCloseAsked', 'relayLinkClosed', 'relayLinkOpenAsked', 'relayLinkOpened', 'relayRetryDelayPassed'])
+    expect(Object.keys(t).sort()).toEqual(['relayLinkAdmitted', 'relayLinkCloseAsked', 'relayLinkClosed', 'relayLinkOpenAsked', 'relayLinkOpened', 'relayRetryDelayPassed'])
     expect(t['relayLinkOpenAsked']).toEqual({ unlinked: expect.objectContaining({ to: 'opening' }) })
     expect(Object.keys(t['relayLinkOpened'] ?? {}).sort()).toEqual(['opening', 'retrying'])
     expect(t['relayLinkOpened']).toMatchObject({ opening: { to: 'linked' }, retrying: { to: 'relinked' } })
-    expect(Object.keys(t['relayLinkClosed'] ?? {}).sort()).toEqual(['linked', 'opening', 'relinked', 'retrying'])
+    expect(Object.keys(t['relayLinkAdmitted'] ?? {}).sort()).toEqual(['linked', 'relinked'])
+    expect(t['relayLinkAdmitted']).toMatchObject({ linked: { to: 'admitted' }, relinked: { to: 'admitted' } })
+    expect(Object.keys(t['relayLinkClosed'] ?? {}).sort()).toEqual(['admitted', 'linked', 'opening', 'relinked', 'retrying'])
+    // Why: the relay refuses nothing after it admits a page, so the cell reads no guard (design-mcp-relay.md 3.2).
+    expect(t['relayLinkClosed']?.['admitted']).toEqual(expect.objectContaining({ to: 'waitingToRetry' }))
+    expect((t['relayLinkClosed']?.['admitted'] as RawBranch | undefined)?.guard).toBeUndefined()
     const version = { to: 'unlinked', guard: [{ name: 'isRefusedForVersion' }], effect: 'raiseRelayVersionQuestion' }
     const notVersion = { name: 'isRefusedForVersion', not: true }
     expect(t['relayLinkClosed']?.['opening']).toMatchObject([
@@ -348,7 +361,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
       { to: 'unlinked', guard: [notVersion, { name: 'isRefusedByRelay' }, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
     ])
     expect(t['relayRetryDelayPassed']).toEqual({ waitingToRetry: expect.objectContaining({ to: 'retrying' }) })
-    expect(Object.keys(t['relayLinkCloseAsked'] ?? {}).sort()).toEqual(['linked', 'opening', 'relinked', 'retrying', 'waitingToRetry'])
+    expect(Object.keys(t['relayLinkCloseAsked'] ?? {}).sort()).toEqual(['admitted', 'linked', 'opening', 'relinked', 'retrying', 'waitingToRetry'])
     for (const cell of Object.values(t['relayLinkCloseAsked'] ?? {})) expect(cell).toMatchObject({ to: 'unlinked', effect: 'closeRelayLink' })
   })
 
@@ -359,7 +372,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
       return `${u.source} x ${u.trigger}`
     })
     const all = RELAY.states.flatMap((s) => Object.keys(RELAY.transitions).map((event) => `${s.key} x ${event}`))
-    expect(all).toHaveLength(30)
+    expect(all).toHaveLength(42)
     expect([...ignored].sort()).toEqual(all.filter((cell) => !handled.has(cell)).sort())
   })
 
@@ -460,14 +473,22 @@ const RELAY_CELLS: readonly RelayCell[] = [
   ['relinked(2) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(4 s)', relayState('relinked', 2), closed(true), relayState('waitingToRetry', 2), [retryTimer(4000)]],
   ['relinked(4) x relayLinkClosed [isRefusedByRelay & not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('relinked', 4), closed(true), relayState('unlinked'), [NOTICE_RS90]],
   ['relinked(1) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('relinked', 1), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
+  ['linked x relayLinkAdmitted -> admitted', relayState('linked'), ADMITTED, relayState('admitted'), []],
+  ['relinked(2) x relayLinkAdmitted -> admitted (triesMade dropped)', relayState('relinked', 2), ADMITTED, relayState('admitted'), []],
+  ['relinked(4) x relayLinkAdmitted -> admitted (triesMade dropped)', relayState('relinked', 4), ADMITTED, relayState('admitted'), []],
+  ['admitted x relayLinkClosed(false) -> waitingToRetry(0) / entry startRelayRetryTimer(1 s)', relayState('admitted'), closed(false), relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  ['admitted x relayLinkClosed(true) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), closed(true), relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  ['admitted x relayLinkClosed(version) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), CLOSED_FOR_VERSION, relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  ['admitted x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('admitted'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ...(
     [
-      ['unlinked', relayState('unlinked'), [CLOSE_ASKED, OPENED, closed(false), closed(true), DELAY_PASSED]],
-      ['opening', relayState('opening'), [OPEN_ASKED, DELAY_PASSED]],
+      ['unlinked', relayState('unlinked'), [CLOSE_ASKED, OPENED, ADMITTED, closed(false), closed(true), DELAY_PASSED]],
+      ['opening', relayState('opening'), [OPEN_ASKED, ADMITTED, DELAY_PASSED]],
       ['linked', relayState('linked'), [OPEN_ASKED, OPENED, DELAY_PASSED]],
-      ['waitingToRetry(1)', relayState('waitingToRetry', 1), [OPEN_ASKED, OPENED, closed(false), closed(true)]],
-      ['retrying(2)', relayState('retrying', 2), [OPEN_ASKED, DELAY_PASSED]],
+      ['waitingToRetry(1)', relayState('waitingToRetry', 1), [OPEN_ASKED, OPENED, ADMITTED, closed(false), closed(true)]],
+      ['retrying(2)', relayState('retrying', 2), [OPEN_ASKED, ADMITTED, DELAY_PASSED]],
       ['relinked(2)', relayState('relinked', 2), [OPEN_ASKED, OPENED, DELAY_PASSED]],
+      ['admitted', relayState('admitted'), [OPEN_ASKED, OPENED, ADMITTED, DELAY_PASSED]],
     ] as const
   ).flatMap(([label, from, events]) =>
     events.map((event): RelayCell => [`${label} x ${JSON.stringify(event)}: blank (ignore)`, from, event, null, []]),
@@ -604,7 +625,7 @@ describe('orthogonality: no other region reads currentAgentApiRelayLinkState', (
 
   it.each(cases)('%s gives the same other regions and effects whether linked, waiting or unlinked', (_, base, event) => {
     const unlinked = step(withRelay(relayState('unlinked'), base), event)
-    for (const value of [relayState('linked'), relayState('waitingToRetry', 1), relayState('relinked', 2)]) {
+    for (const value of [relayState('linked'), relayState('waitingToRetry', 1), relayState('relinked', 2), relayState('admitted')]) {
       const other = step(withRelay(value, base), event)
       for (const name of OTHER_REGIONS) expect(regionsOf(other.state)[name], name).toEqual(regionsOf(unlinked.state)[name])
       expect(other.effects).toEqual(unlinked.effects)
@@ -744,6 +765,42 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
       expect(effectsOf(result), label).toEqual([CLOSE_LINK])
       expect(step(result.state, closed(false)).state, `${label}: the close that follows is ignored`).toBe(result.state)
     }
+  })
+})
+
+// Spec: AG-12, IMPS-1068
+describe('CR-890 / AG-12 (2): the page counts as linked only after GRS Relay admits it (relayPageAdmitted)', () => {
+  it('an open WebSocket is linked, not admitted; the word of admission takes it to admitted', () => {
+    const run = relayRun(relayState('unlinked'), [OPEN_ASKED, OPENED, ADMITTED])
+    expect(run.kinds).toEqual(['opening', 'linked', 'admitted'])
+    expect(run.effects).toEqual([OPEN_SOCKET])
+  })
+
+  it('a second page the relay refuses with 1008 never reaches admitted and tells RS-90', () => {
+    const run = relayRun(relayState('unlinked'), [OPEN_ASKED, OPENED, closed(true)])
+    expect(run.kinds).not.toContain('admitted')
+    expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
+  })
+
+  it('an admitted link that drops leaves admitted at once and is admitted again when a retry is admitted', () => {
+    const run = relayRun(relayState('admitted'), [closed(false), DELAY_PASSED, OPENED, ADMITTED])
+    expect(run.kinds).toEqual(['waitingToRetry', 'retrying', 'relinked', 'admitted'])
+    expect(run.last).toEqual({ kind: 'admitted' })
+    expect(noticesOf(run.effects)).toEqual([])
+  })
+
+  it('an admitted link whose every retry fails tells RS-90 and ends unlinked', () => {
+    const fail = [DELAY_PASSED, closed(false)]
+    const run = relayRun(relayState('admitted'), [closed(false), ...fail, ...fail, ...fail, ...fail])
+    expect(delaysOf(run.effects)).toEqual([1000, 2000, 4000, 8000])
+    expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
+    expect(run.last).toEqual({ kind: 'unlinked' })
+  })
+
+  it('a drop after a re-admission counts the waits from 1 s again', () => {
+    const run = relayRun(relayState('admitted'), [closed(false), DELAY_PASSED, closed(false), DELAY_PASSED, OPENED, ADMITTED, closed(false)])
+    expect(run.last).toEqual({ kind: 'waitingToRetry', triesMade: 0 })
+    expect(delaysOf(run.effects)).toEqual([1000, 2000, 1000])
   })
 })
 
