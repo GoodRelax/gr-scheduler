@@ -292,7 +292,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line);
     <div class="note">The address differs between Claude (chat) and Claude Code. Open the address you got where you will work with Claude.</div></li>
   <li><b>Open the address in your browser.</b> Copy the <b>whole</b> address, including the part after <code>#</code>, and open the address in a new tab. GRS opens.</li>
   <li><b>Open your schedule in the new tab</b> with the <span class="menu">Open…</span> button <svg class="ic" aria-hidden="true"><use href="#ic-open"/></svg> in the header. You can also try GRS with the sample that is shown.
-    <div class="note">Use the tab opened from the address for work with Claude. To work with Claude in a GRS.html opened from a file on your PC, click the <span class="menu">Agent API</span> button, paste the whole address from Claude into the <span class="menu">GRS Relay Connection</span> dialog that opens, and click <span class="menu">Connect</span>.</div>
+    <div class="note">Use the tab opened from the address for work with Claude. To work with Claude in a GRS.html opened from a file on your PC, click the <span class="menu">Agent API</span> button, paste the whole address from Claude into the <span class="menu">GRS Relay Connection</span> dialog that opens, and click <span class="menu">Connect</span>. If a dot already shows at the top right of the button, Agent API is already on: click the button twice (off, then on) to open the dialog.</div>
   </li>
   <li><b>Click the <span class="menu">Agent API</span> button</b> <svg class="ic" aria-hidden="true"><use href="#ic-agent"/></svg> in the header. When the button looks pressed, Claude and GRS are connected.</li>
   <li><b>Ask Claude what you want.</b> For example:
@@ -471,7 +471,7 @@ Please tell me the address of the page to open.
     <div class="note">アドレスは Claude（チャット）と Claude Code で別々です。Claude と作業する所で尋ねたアドレスを開いてください。</div></li>
   <li><b>Claude が答えたアドレスをブラウザで開きます。</b><code>#</code> の後ろまで含めて、アドレスを<b>まるごと</b>コピーし、新しいタブで開いてください。GRS が開きます。</li>
   <li><b>アドレスから開いたタブで日程を開きます。</b>ヘッダーの <span class="menu">開く</span> ボタン <svg class="ic" aria-hidden="true"><use href="#ic-open"/></svg> を使います。表示されている見本で試すこともできます。
-    <div class="note">Claude と作業するときは、アドレスから開いたタブを使ってください。PC のファイルから開いた GRS.html で Claude と作業するときは、<span class="menu">Agent API</span> ボタンをクリックし、開いた <span class="menu">GRS Relay 接続ダイアログ</span> に Claude が答えたアドレスをまるごと貼って、<span class="menu">接続する</span> をクリックしてください。</div>
+    <div class="note">Claude と作業するときは、アドレスから開いたタブを使ってください。PC のファイルから開いた GRS.html で Claude と作業するときは、<span class="menu">Agent API</span> ボタンをクリックし、開いた <span class="menu">GRS Relay 接続ダイアログ</span> に Claude が答えたアドレスをまるごと貼って、<span class="menu">接続する</span> をクリックしてください。ボタンの右上に点が既に出ているときは、Agent API が既にオンです。ボタンを 2 回クリックすると（オフにしてからオンにする）、ダイアログが開きます。</div>
   </li>
   <li>ヘッダーの <b><span class="menu">Agent API</span> ボタン</b> <svg class="ic" aria-hidden="true"><use href="#ic-agent"/></svg> を押します。押された見た目になれば Claude と GRS の接続は完了です。</li>
   <li><b>Claude に頼みたいことを伝えます。</b>たとえば:
@@ -568,9 +568,9 @@ GRS の日程を読み書きしてもらうために、GRS のページをブラ
       <li>macOS: メニューの <span class="menu">Claude › Claude を終了</span>（<kbd>⌘</kbd><kbd>Q</kbd>）を選びます。</li>
     </ul>
     Claude Desktop を起動し直したら、新しい会話でもう一度送ってください。新しい会話でも Claude がアドレスを答えないときは、一度 Claude（チャット）で送って試し、次に Claude Code でもう一度送ってください。</li>
-  <li><b>GRS のページが接続されていないと Claude が言う。</b>GRS のタブの <span class="menu">Agent API</span> ボタンを見てください。ボタンが押された見た目でなければ、GRS のページは接続されていません。Claude が示すアドレスを（<code>#</code> の後ろまでまるごと）新しいタブで開き、開いたタブで <span class="menu">Agent API</span> ボタンをクリックしてください。ボタンの右上に点が出たままのときは、下の <a href="#not-pressed-ja">点の項</a> を見てください。ボタンが押された見た目なら、GRS のページはどれかの GRS Relay に接続されています。GRS のタブを開いたアドレスが、Claude と作業する所（Claude（チャット）か Claude Code）で尋ねたアドレスか確かめてください。</li>
+  <li><b>GRS のページが接続されていないと Claude が言う。</b>GRS のタブの <span class="menu">Agent API</span> ボタンを見てください。ボタンが押された見た目でなければ、GRS のページは GRS Relay に接続していません。Claude が示すアドレスを（<code>#</code> の後ろまでまるごと）新しいタブで開き、開いたタブで <span class="menu">Agent API</span> ボタンをクリックしてください。ボタンの右上に点が出たままのときは、下の <a href="#not-pressed-ja">点の項</a> を見てください。ボタンが押された見た目なら、GRS のページはどれかの GRS Relay に接続しています。GRS のタブを開いたアドレスが、Claude と作業する所（Claude（チャット）か Claude Code）で尋ねたアドレスか確かめてください。</li>
   <li><b>アドレスが開かない。</b>Claude Desktop が再起動したため、アドレスが変わっています。もう一度 Claude にアドレスを聞いてください。</li>
-  <li id="not-pressed-ja"><b><span class="menu">Agent API</span> ボタンを押しても押された見た目にならず、ボタンの右上に点が出たままになる。</b>点は、Agent API がオンで、GRS のページが GRS Relay に接続されていないことを示します。次を試してください。
+  <li id="not-pressed-ja"><b><span class="menu">Agent API</span> ボタンを押しても押された見た目にならず、ボタンの右上に点が出たままになる。</b>点は、Agent API がオンで、GRS のページが GRS Relay に接続していないことを示します。次を試してください。
     <ul>
       <li>Claude に GRS のページのアドレスをもう一度尋ね（手順 5）、アドレスを <code>#</code> の後ろまでまるごと新しいタブで開いてください。開いたタブで <span class="menu">Agent API</span> ボタンをクリックします。</li>
       <li>Claude が答えたアドレスから開いていない GRS のタブ（たとえば PC のファイルから開いた GRS.html）では、<span class="menu">Agent API</span> ボタンを 2 回クリックします（オフにしてからオンにする）。<span class="menu">GRS Relay 接続ダイアログ</span> が開くので、Claude が答えたアドレスをまるごと貼り、<span class="menu">接続する</span> をクリックしてください。</li>
