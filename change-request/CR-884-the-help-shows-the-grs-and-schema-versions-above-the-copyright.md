@@ -111,7 +111,7 @@ bash .claude/skills/spec-graph-check/check.sh
 
 ## 8. 残すもの（本 CR の外）
 
-- 語: 値の前に付ける 2 つの語は、BGQA59 の問 1 の答え c で決まった —— 日本語「GRS バージョン {version}」「GRS JSON スキーマ バージョン {version}」、英語 “GRS version {version}” “GRS JSON Schema version {version}”（c の英語は b と同じ）。Implementer が `docs/spec/_source/display-words.json` の `helpLegal` の `buildVersion` の語を直し、`schemaVersion` の項を足して `npm run gen` を回す。⚠️ 英語の “JSON Schema” は、JSON の形を書く標準（用語集の `jsonSchema`、GRS は 2020-12 の版を使う）の名と同じであり、“GRS JSON Schema version” は標準の版（2020-12）と読まれる恐れが残る（BGQA59 の問 1 の b の説明に書いた）。
+- 語: 値の前に付ける 2 つの語は、BGQA59 の問 1 の答え c で決まった —— 日本語「GRS バージョン {version}」「GRS JSON スキーマ バージョン {version}」、英語 “GRS version {version}” “GRS JSON Schema version {version}”（c の英語は b と同じ）。Implementer が `docs/spec/_source/display-words.json` の `helpLegal` の `buildVersion` の語を直し、`schemaVersion` の項を足して `npm run gen` を回す。⚠️ 英語の “JSON Schema” は、JSON の形を書く標準（用語集の `jsonSchema`、GRS は 2020-12 の版を使う）の名と同じであり、“GRS JSON Schema version” は標準の版（2020-12）と読まれる恐れが残る（BGQA59 の問 1 の b の説明に書いた）。⭐ オーナーは、英語の語をこのまま “GRS JSON Schema version {version}” にすると決めた（2026-12-13 05:14 UTC、英語の語を問うた問いに「a」）。
 - 画面全体の「版」を「バージョン」にそろえる変更（BGQA59 の問 1-2 b）は本 CR の外の別の仕事である。
 - コード: `src/framework/dom-screen-surface/open-modals-drawing.ts` の `helpLegalElement` は、版の行を全文の入口の後（3 つを並べた行の下）に描き、スキーマの版を持たない。`src/adapter/screen-renderer/open-modals.ts` の `helpLegalWords` と `HelpModal['helpLegal']` にスキーマの版を足す。本 CR を当てると、コードは仕様と食い違う（新しい DFC の行で追う）。
 - 公開中の main の `dist/index.html` は `grs-build-version` を持たないので、main ではヘルプに版の行が出ない。develop→main の合流で解ける。
