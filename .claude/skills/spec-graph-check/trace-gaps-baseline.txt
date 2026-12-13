@@ -65,4 +65,6 @@ leaf-unbuilt 3
 # RAISED below-unbuilt 406 -> 416 on 2026-12-13 with the owner's OK (JDG-4678): the CR-887/CR-888
 #   spec (PR 90) lands before its code; the 10 new rows IMPS-2034..IMPS-2043 have no implementation yet.
 #   Lower with each code wave.
-below-unbuilt 416
+# RAISED below-unbuilt 416 -> 422 on 2026-12-13 with the owner's OK (JDG-4679): the CR-893 spec (PR 102) lands
+#   before its code; the 6 new rows IMPS-2066..IMPS-2071 have no implementation yet. The owner wants them built before beta (DFC-4049).
+below-unbuilt 422
