@@ -692,7 +692,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | V-1 | UC-001 タスクを置いて期間を決める | [10](../../studies/user-order.md#アイテムタスク--マイルストーン) / [15](../../studies/user-order.md#アイテムタスク--マイルストーン) / [17](../../studies/user-order.md#アイテムタスク--マイルストーン) / [18](../../studies/user-order.md#アイテムタスク--マイルストーン) / [30](../../studies/user-order.md#行と階層)（一部） / [31](../../studies/user-order.md#行と階層)（一部） | AC-1 |
 | V-2 | UC-002 タスクグループを階層で組み立てる | [26](../../studies/user-order.md#行と階層) / [27](../../studies/user-order.md#行と階層) | AC-1 |
-| V-23 | UC-024 タスクグループを畳んで見たい階層を出す | [28](../../studies/user-order.md#行と階層) | AC-5 |
+| V-23 | UC-024 タスクグループを折りたたんで見たい階層を出す | [28](../../studies/user-order.md#行と階層) | AC-5 |
 | V-3 | UC-003 タスクの属性を編集する | [12](../../studies/user-order.md#アイテムタスク--マイルストーン) / [13](../../studies/user-order.md#アイテムタスク--マイルストーン) / [16](../../studies/user-order.md#アイテムタスク--マイルストーン) / [19](../../studies/user-order.md#プロパティ) / [20](../../studies/user-order.md#プロパティ) / [21](../../studies/user-order.md#プロパティ) / [22](../../studies/user-order.md#プロパティ) / [69](../../studies/user-order.md#プロパティ) | AC-1 |
 | V-4 | UC-004 タスク間の依存を示す | [46](../../studies/user-order.md#依存関係) / [47](../../studies/user-order.md#依存関係)（**表 T-026 の `RC-6` により 2 種へ縮小**） / [48](../../studies/user-order.md#依存関係) / [49](../../studies/user-order.md#依存関係) | AC-1 |
 | V-5 | UC-005 実績を記録する | [50](../../studies/user-order.md#予定と実績) / [51](../../studies/user-order.md#予定と実績) / [52](../../studies/user-order.md#予定と実績)（モード切替のみ取り下げ。<br>重ね順と局所分離は `FR-110` の 表 T-020 が受ける） | AC-1 |
@@ -789,23 +789,23 @@ flowchart LR
   **ID**: `GL-001`
   **Role**: `Satisfies`
 
-#### タスクグループを畳んで見たい階層を出す（FoldTaskGroups）
+#### タスクグループを折りたたんで見たい階層を出す（FoldTaskGroups）
 
 **Type**: USE_CASE
 **UID**: UC-024
 
-**INTENT**: 利用者は、タスクグループの配下を畳み、見たい階層だけを出す。
+**INTENT**: 利用者は、タスクグループの配下を折りたたみ、見たい階層だけを出す。
 
 **TRIGGER**: 利用者が見たい階層だけを出すとき
 
 **PRECONDITION**: 文書は、子のタスクグループを持つタスクグループを持っている（`UC-002.OK`）。
 
-**POSTCONDITION**: `GRS` は畳んだ `TaskGroup` の配下のタスクグループを隠し、格納したタスクグループを戻す入口を出している。
+**POSTCONDITION**: `GRS` は折りたたんだ `TaskGroup` の配下のタスクグループを隠し、格納したタスクグループを戻す入口を出している。
 
 **STEPS**:
 
-1. 利用者は `GRS` に畳む階層を伝える。
-2. `GRS` は畳んだ階層を利用者に示す。
+1. 利用者は `GRS` に折りたたむ階層を伝える。
+2. `GRS` は折りたたんだ階層を利用者に示す。
 3. 利用者は `GRS` に戻す格納したタスクグループを伝える。
 4. `GRS` は戻したタスクグループを利用者に示す。
 
