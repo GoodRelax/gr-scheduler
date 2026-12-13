@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1443 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 270 | 4931 | 1 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 272 | 4940 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1063 | 13525 | 13 | 1 | 14 | 5 |
+| **all** | | | 1065 | 13534 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -75,12 +75,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (270) -- listing only
+## 6. The unit files kept for now (272) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 49 of 270.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 49 of 272.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -189,7 +189,9 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | markAgentApiLink (non-pure) | - | 1 rows |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | commitOnPress (non-pure), letGoOnChange (non-pure), markChosen (non-pure) | - | 4 rows |
 | `tests/unit/cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test.ts` | colorFieldElements (non-pure), forgetClosedCustomColor (non-pure), forgetCustomColor (non-pure), swatchFieldElements (non-pure) | - | FR-041 |
+| `tests/unit/cr-892-imps-2051-a-scroll-lays-out-nothing.test.ts` | documentLayoutOf (pure), drawnPictureHoldOf (non-pure), emptySelection (pure), layoutFromSchedule (pure), layoutInView (pure), regionsFromScreen (pure) | - | 2 rows |
 | `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | atNextPaint (non-pure), frameValuesHoldOf (non-pure), owePartReread (non-pure) | - | NFR-002, NFR-003, NFR-014 |
+| `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | fillTaskGroupTitleTree (non-pure) | - | NFR-002 |
 | `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | diagnoseDelay (pure), proposeDelayFixes (pure), workingCalendarOf (pure) | yes | NFR-016 |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
@@ -1236,7 +1238,9 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | 2 | - | - | - | IC-20 | - | - | - | - |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | 7 | - | - | - | CV-9, IF-9, MH-2, UF-107 | - | - | - | - |
 | `tests/unit/cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test.ts` | 13 | FR-041 | - | - | CV-4, CV-5, CV-9, MK-13, S-338, S-368, UF-247 | - | - | - | - |
+| `tests/unit/cr-892-imps-2051-a-scroll-lays-out-nothing.test.ts` | 5 | - | - | - | CA-1, LC-3 | - | - | - | - |
 | `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | 4 | NFR-002, NFR-003, NFR-014 | - | - | - | - | - | - | - |
+| `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | 4 | NFR-002 | - | - | U-23 | - | - | - | - |
 | `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | 4 | NFR-016 | - | - | - | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
