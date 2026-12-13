@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1445 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 277 | 4964 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 278 | 4969 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1070 | 13561 | 13 | 1 | 14 | 6 |
+| **all** | | | 1071 | 13566 | 13 | 1 | 14 | 6 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -76,12 +76,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (277) -- listing only
+## 6. The unit files kept for now (278) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 52 of 277.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 52 of 278.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -187,6 +187,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-870-the-settled-spec-values-meet-the-code.test.ts` | answersAtPointerOf (non-pure), belowReadoutPlace (pure), decodedDocument (pure), delayDiagnosticsReportFromWindow (pure), delayDiagnosticsReportMarkdownOf (pure), documentFromMspdi (pure), familyPointedIn (pure), pressedPointerShapeOf (non-pure), showPointTip (non-pure), tooltipElement (non-pure), underPointerHoldOf (non-pure) | - | FR-009, FR-080, UC-004, UC-007, UC-009, UC-010, UC-015, T-233 |
 | `tests/unit/cr-873-the-watermark-opacity-follows-the-theme.test.ts` | geometryFromLayout (pure), layoutFromSchedule (pure), regionsFromScreen (pure), svgFromSchedule (pure), watermarkSvg (pure) | yes | 8 rows |
 | `tests/unit/cr-884-the-help-version-line.test.ts` | - | - | FR-038, FR-069 |
+| `tests/unit/cr-886-only-a-button-a-key-answers-bolds-its-first-letter.test.ts` | confirmationAnswerElement (non-pure), confirmationFromSession (pure), openModalFromSession (pure) | - | 4 rows |
 | `tests/unit/cr-889-copy-takes-the-visible-selection.test.ts` | editDocument (pure) | yes | T-103, T-266, T-308 |
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | markAgentApiLink (non-pure) | - | 1 rows |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | commitOnPress (non-pure), letGoOnChange (non-pure), markChosen (non-pure) | - | 4 rows |
@@ -1241,6 +1242,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-870-the-settled-spec-values-meet-the-code.test.ts` | 23 | FR-009, FR-080, UC-004, UC-007, UC-009, UC-010, UC-015 | - | T-233 | DC-3, DX-1, EZ-6, IN-2, IN-7, IO-3, IO-4, IO-6, NT-1, PTD-2, RS-15, RS-96, RT-3, RW-4, RW-6, S-339, WM-1, WM-2 | - | - | - | - |
 | `tests/unit/cr-873-the-watermark-opacity-follows-the-theme.test.ts` | 7 | - | - | - | S-72, S-102, S-221, S-222, S-640, WM-13, WM-14, WM-15 | - | - | - | - |
 | `tests/unit/cr-884-the-help-version-line.test.ts` | 4 | FR-038, FR-069 | - | - | RS-63 | - | - | - | - |
+| `tests/unit/cr-886-only-a-button-a-key-answers-bolds-its-first-letter.test.ts` | 5 | - | - | - | AG-14, NT-7, QN-12, WM-7 | - | - | - | - |
 | `tests/unit/cr-889-copy-takes-the-visible-selection.test.ts` | 12 | - | - | T-103, T-266, T-308 | AT-55, CM-28, CY-8, SL-2 | - | - | - | - |
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | 2 | - | - | - | IC-20 | - | - | - | - |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | 7 | - | - | - | CV-9, IF-9, MH-2, UF-107 | - | - | - | - |

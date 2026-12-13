@@ -30,8 +30,8 @@ const ASKED = {
   mannerText: '',
   text: QUESTION_TEXT,
   answers: [
-    { answer: 'yes', text: 'Yes' },
-    { answer: 'no', text: 'No' },
+    { answer: 'yes', text: 'Yes', isKeyAnswered: true },
+    { answer: 'no', text: 'No', isKeyAnswered: true },
   ],
   shownOnAnotherTaskGroupMark: '',
 } as unknown as Confirmation

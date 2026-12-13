@@ -132,8 +132,8 @@ const CONFIRMATION: Confirmation = {
   text: 'Delete these task groups?',
   items: [{ name: 'Task group alpha', isShownOnAnotherTaskGroup: false }],
   answers: [
-    { answer: 'yes', text: 'Yes' },
-    { answer: 'no', text: 'No' },
+    { answer: 'yes', text: 'Yes', isKeyAnswered: true },
+    { answer: 'no', text: 'No', isKeyAnswered: true },
   ],
   shownOnAnotherTaskGroupMark: '*',
 }

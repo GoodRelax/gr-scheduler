@@ -106,7 +106,7 @@ export function noticeElement(host: Document, notice: Notice): HTMLElement {
   return drawn
 }
 
-// Spec: NT-7
+// Spec: NT-7, WM-7, AG-14, QN-12
 /** @purity non-pure */
 export function confirmationAnswerElement(
   host: Document,
@@ -116,7 +116,7 @@ export function confirmationAnswerElement(
   drawn.setAttribute('type', 'button')
   drawn.setAttribute(CONFIRMATION_ANSWER_ATTRIBUTE, answer.answer)
   // Why: no aria-label: the spans give the name; a copy would stop following the dictionary.
-  const initial = made(host, 'span', STYLE.confirmationAnswerInitial)
+  const initial = made(host, 'span', answer.isKeyAnswered ? STYLE.confirmationAnswerInitial : '')
   initial.textContent = answer.text.slice(0, 1)
   const rest = made(host, 'span', '')
   rest.textContent = answer.text.slice(1)

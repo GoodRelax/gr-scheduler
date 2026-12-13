@@ -656,8 +656,8 @@ export interface ConfirmationItem {
 export interface ConfirmationAnswer {
   readonly answer: string
   readonly text: string
+  readonly isKeyAnswered: boolean
 }
-
 
 export interface Tooltip {
   readonly anchor: TooltipAnchor
