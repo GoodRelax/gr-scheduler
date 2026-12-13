@@ -367,10 +367,11 @@ export function dismissKeyOf(raised: RaisedNotice): string {
 
 // Spec: NT-7
 /** @purity pure */
-export function confirmationAnswers(language: DisplayLanguage): readonly ConfirmationAnswer[] {
+export function confirmationAnswers(language: DisplayLanguage, isKeyAnswered: boolean): readonly ConfirmationAnswer[] {
   return [...CONFIRMATION_BY_ANSWER.keys()].map((answer) => ({
     answer,
     text: answerText(answer, language),
+    isKeyAnswered,
   }))
 }
 
@@ -482,7 +483,7 @@ function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage)
     items: [],
     mannerText: NO_WORDS,
     text: questionText(PARENT_TASK_CHOICE_QUESTION, language),
-    answers: parts.map((part) => ({ answer: part, text: CHOICES_BY_PART.get(part)?.text[language] ?? NO_WORDS })),
+    answers: parts.map((part) => ({ answer: part, text: CHOICES_BY_PART.get(part)?.text[language] ?? NO_WORDS, isKeyAnswered: false })),
     shownOnAnotherTaskGroupMark: NO_WORDS,
     at: choice.at,
   }
@@ -502,7 +503,7 @@ export function confirmationFromSession(
     ...raised,
     mannerText: mannerText(raised.manner, language),
     text: questionText(raised.question, language),
-    answers: confirmationAnswers(language),
+    answers: confirmationAnswers(language, true),
     shownOnAnotherTaskGroupMark: shownOnAnotherTaskGroupMark(language),
   }
 }
