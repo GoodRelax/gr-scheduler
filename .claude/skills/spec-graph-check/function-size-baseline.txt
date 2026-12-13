@@ -1,4 +1,5 @@
 excess-lines=1350 excess-branches=145
+# RENAMED layoutFromSchedule 223/16 -> documentLayoutOf 223/15 on 2026-12-14 (CR-892 wave 2, PR 108): the layout body moved to documentLayoutOf; layoutFromSchedule is now one line.
 # RAISED boot 151 -> 152 on 2026-12-13 under JDG-778 (CR-892 wave 1, PR 100): one line wires onTableRowsMoved; DFC-4045 asks a later wave to fold it back.
 # PRUNED field-editing.ts::fieldEditingOf (held 416/1, now 30/1) and LOWERED totals 1717/145 -> 1350/145 on 2026-12-04 (JDG-520): DFC-3738 (prebeta-state-machine-2) split it into per-holder functions under the band: fieldEditingHandsOf (the shared commit, notices and standing-notice test), the panel field (panelFieldHoldOf, listenPanelFieldEdits and its named listeners), the document title field (openDocumentTitleField .. watchDocumentTitleField) and the watermark unlock (watermarkUnlockHoldOf .. releaseTakenBackWatermarkUnlock); no HELD line rose.
 # LOWERED totals 1745/151 -> 1717/145, commandFromEntry 107/48 -> 101/45 and carryOutAction 114/34 -> 92/31 on 2026-12-04 (JDG-520): measured after merging develop 8c30ad23c (the code-fix seat's DFC-3842..3860 changes reach both functions) into the DFC-3738 branch; no HELD line rose.
@@ -105,7 +106,7 @@ HELD src/adapter/input-command-translator/item-grab.ts::commandFromGrab lines=79
 HELD src/adapter/input-command-translator/shortcut-keys.ts::commandFromKey lines=65 branches=44
 HELD src/adapter/svg-renderer/schedule-task-figures.ts::taskFigureParts lines=123 branches=22
 HELD src/adapter/svg-renderer/svg-renderer.ts::svgFromSchedule lines=182 branches=13
-HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::layoutFromSchedule lines=223 branches=16
+HELD src/entity/layout-engine/schedule-layout/schedule-layout.ts::documentLayoutOf lines=223 branches=15
 HELD src/framework/dom-input-source/dom-input-source.ts::domInputSource lines=84 branches=0
 HELD src/framework/dom-screen-surface/dom-screen-surface.ts::domScreenSurface lines=280 branches=0
 HELD src/framework/dom-screen-surface/dom-screen-surface.ts::showScreenView lines=109 branches=38
