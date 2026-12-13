@@ -3,7 +3,7 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { FieldCommit, FieldEditNotice, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
+import type { FieldCommit, FieldEditNotice, PropertyControl, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
 
 // Why: not an attribute: a key spelled into one must be parsed back, and a separator breaks that.
@@ -37,6 +37,48 @@ export const TYPED_CONTROLS = new WeakSet<object>()
 export const TYPED_ROWS = new WeakMap<object, string>()
 
 export const CONTROL_PICKS = new WeakMap<Element, NonNullable<FieldCommit['pick']>>()
+
+export const HOST_CHANGE = 'change'
+export const HOST_CLICK = 'click'
+export const PRESSED_ATTRIBUTE = 'aria-pressed'
+export const PRESSED_VALUE = 'true'
+export const FIELD_ROW_ATTRIBUTE = 'data-field-row'
+export const CHOSEN_ATTRIBUTE = 'data-color-chosen'
+
+/** @purity non-pure */
+export function markChosen(entry: HTMLElement, isChosen: boolean): void {
+  if (!isChosen) return
+  entry.setAttribute(PRESSED_ATTRIBUTE, PRESSED_VALUE)
+  entry.setAttribute(CHOSEN_ATTRIBUTE, 'true')
+}
+
+/** @purity pure */
+export function fieldIdentityOf(row: string, control: PropertyControl): string {
+  return `${row}|${JSON.stringify(control.key)}`
+}
+
+// Why: a host input or check keeps the focus after its change; held, it stops the panel's redraw (CV-9, MH-2).
+/** @purity non-pure */
+export function letGoOnChange(entry: HTMLElement): void {
+  if (typeof entry.addEventListener !== 'function') return
+  entry.addEventListener(HOST_CHANGE, /** @purity non-pure */ () => {
+    if (typeof entry.blur === 'function') entry.blur()
+  })
+}
+
+// Spec: CV-9, IF-9
+// Why: a press reaches the panel's change listener as a list choice did, then lets the focus go, else the panel stays held and stale.
+/** @purity non-pure */
+export function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void {
+  if (typeof entry.addEventListener !== 'function') return
+  entry.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
+    beforeCommit()
+    if (typeof entry.dispatchEvent === 'function') {
+      entry.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
+    }
+    if (typeof entry.blur === 'function') entry.blur()
+  })
+}
 
 /** @purity pure */
 function textEntryControlOf(target: unknown): TextEntryControl | null {
