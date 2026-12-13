@@ -128,13 +128,64 @@ test.describe('T-680 -- the ground under an armed entrance', () => {
 })
 
 test.describe('T-390 / T-391 -- the Resource List and the paste store', () => {
-  // Spec: IMPS-280
-  test('IMPS-280: the Resource List window holds one table', async ({ page }) => {
+  // Spec: IMPS-280, IMPS-284, RO-7, IMPS-2060
+  // Why: CR-895 -- the author sees one table with the columns of T-371; the panes of IMPS-2060 are parts of it.
+  test('IMPS-280: the Resource List window shows one table with the columns of table T-371, each row once per pane, level and aligned', async ({ page }) => {
     test.setTimeout(120_000)
     await launch(page)
     await openByDrop(page, 'list.json', DOCUMENT)
     await press(page, 'IC-62')
-    await expect(page.locator('[data-role="Resource List"] table')).toHaveCount(1)
+    await settle(page)
+    const LIST = '[data-role="Resource List"]'
+    const columns = specTable('T-371').rows.map((one) => one.id)
+    expect(columns, 'premise: T-371 orders RQ-1, RQ-3, RQ-2, RQ-4, RQ-5').toEqual(['RQ-1', 'RQ-3', 'RQ-2', 'RQ-4', 'RQ-5'])
+    await expect(page.locator(`${LIST} [data-table-box]`), 'exactly one table box').toHaveCount(1)
+    await expect(page.locator(`${LIST} [data-icon="IC-118"], ${LIST} [data-icon="IC-119"]`), 'no switch between tables (SV-1 is not carried over)').toHaveCount(0)
+    const read = (): Promise<{ readonly headings: { readonly column: string; readonly pane: string; readonly left: number; readonly width: number }[]; readonly lines: { readonly at: string; readonly pane: string; readonly top: number; readonly height: number; readonly cells: { readonly left: number; readonly width: number }[] }[] }> =>
+      page.evaluate((list: string) => {
+        const paneOf = (one: Element): string => one.closest('[data-table-pane]:not([data-table-pane="heading"]):not([data-table-pane="rows"])')?.getAttribute('data-table-pane') ?? ''
+        const headings = [...document.querySelectorAll(`${list} [data-table-box] thead th`)].map((one) => {
+          const r = one.getBoundingClientRect()
+          return { column: one.getAttribute('data-column') ?? '', pane: paneOf(one), left: r.left, width: r.width }
+        })
+        const lines = [...document.querySelectorAll(`${list} [data-table-box] tbody tr[data-row-at]`)].map((one) => {
+          const r = one.getBoundingClientRect()
+          const cells = [...one.children].map((cell) => ({ left: cell.getBoundingClientRect().left, width: cell.getBoundingClientRect().width }))
+          return { at: one.getAttribute('data-row-at') ?? '', pane: paneOf(one), top: r.top, height: r.height, cells }
+        })
+        return { headings, lines }
+      }, LIST)
+    const before = await read()
+    expect(before.headings.map((one) => one.column), 'one heading cell per row of T-371, in its order, each once').toEqual(columns)
+    expect(before.headings.filter((one) => one.pane === 'corner').map((one) => one.column), 'RO-7: the fixed region heads RQ-1, RQ-3 and RQ-2').toEqual(['RQ-1', 'RQ-3', 'RQ-2'])
+    const listed = await page.evaluate((list: string) => [...document.querySelectorAll(`${list} [data-table-pane="fixedRows"] tbody tr[data-row-at]`)].map((one) => one.textContent ?? ''), LIST)
+    expect(listed.some((one) => one.includes('Anna')), 'premise: Anna is listed').toBe(true)
+    for (const pane of ['fixedRows', 'restRows']) {
+      const ats = before.lines.filter((one) => one.pane === pane).map((one) => Number(one.at))
+      expect(ats, `${pane}: each listed row once, in the list's order`).toEqual(ats.map((_one, at) => at))
+    }
+    expect(before.lines.filter((one) => one.pane === 'fixedRows').map((one) => one.at)).toEqual(before.lines.filter((one) => one.pane === 'restRows').map((one) => one.at))
+    // Spec: IMPS-2060
+    for (const fixed of before.lines.filter((one) => one.pane === 'fixedRows')) {
+      const rest = before.lines.find((one) => one.pane === 'restRows' && one.at === fixed.at)
+      expect(Math.abs((rest?.top ?? NaN) - fixed.top), `row ${fixed.at}: the same top in both regions`).toBeLessThanOrEqual(0.5)
+      expect(Math.abs((rest?.height ?? NaN) - fixed.height), `row ${fixed.at}: the same height in both regions`).toBeLessThanOrEqual(0.5)
+    }
+    await page.evaluate((list: string) => {
+      const box = document.querySelector(`${list} [data-table-box]`)
+      if (box !== null) box.scrollLeft = box.scrollWidth
+    }, LIST)
+    await settle(page)
+    const after = await read()
+    const cellsOf = (row: string, pane: string): readonly { readonly left: number; readonly width: number }[] => after.lines.find((one) => one.pane === pane && one.at === row)?.cells ?? []
+    for (const row of new Set(after.lines.map((one) => one.at))) {
+      const cells = [...cellsOf(row, 'fixedRows'), ...cellsOf(row, 'restRows')]
+      expect(cells.length, `row ${row}: one cell per column`).toBe(columns.length)
+      after.headings.forEach((heading, at) => {
+        expect(Math.abs((cells[at]?.left ?? NaN) - heading.left), `${heading.column}: the same left in the heading and row ${row}`).toBeLessThanOrEqual(0.5)
+        expect(Math.abs((cells[at]?.width ?? NaN) - heading.width), `${heading.column}: the same width in the heading and row ${row}`).toBeLessThanOrEqual(0.5)
+      })
+    }
   })
 
   // Spec: IMPS-306

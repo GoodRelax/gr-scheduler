@@ -1112,7 +1112,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-623-the-record-keeps-the-newest-more.test.ts` | 1 | FR-102 | - | T-206, T-623 | S-207 | - | - | - | - |
 | `tests/system/t-627-highlight-and-comment-boxes-on-the-shipped-build.test.ts` | 4 | FR-019, FR-320, FR-323 | - | T-016, T-109, T-206, T-217, T-625, T-627, T-628 | HB-12, S-208, S-312 | - | - | - | - |
 | `tests/system/t-668-the-agent-api-entrance-and-its-memory.test.ts` | 3 | - | - | T-666, T-668 | AG-12, IC-20 | - | - | - | - |
-| `tests/system/t-683-the-help-and-the-windows-on-the-shipped-build.test.ts` | 5 | - | - | T-236, T-390, T-391, T-680, T-683 | IN-4, MK-13, S-147, S-201, S-202, S-214, SK-4 | - | - | - | - |
+| `tests/system/t-683-the-help-and-the-windows-on-the-shipped-build.test.ts` | 5 | - | - | T-236, T-371, T-390, T-391, T-680, T-683 | IN-4, MK-13, RO-7, S-147, S-201, S-202, S-214, SK-4 | - | - | - | - |
 | `tests/system/t-684-the-scrollbar-hint-leaves-with-the-pointer.test.ts` | 1 | FR-037 | - | T-212, T-684 | S-124, S-439 | - | - | - | - |
 | `tests/system/t-685-the-screen-language-stays-out-of-the-document.test.ts` | 3 | FR-038 | - | T-685 | - | - | - | - | - |
 | `tests/system/t-700-the-display-settings-on-the-shipped-build.test.ts` | 8 | FR-039 | - | T-109, T-215, T-252, T-700 | DS-1, DS-4, DS-6, DS-7, DS-9, IC-104, IC-105, K-85, K-125, S-1, S-3, S-4, S-70, S-76, S-79 | - | - | - | - |
