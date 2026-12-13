@@ -135,6 +135,33 @@ const linesIn = (box: FakeElement, pane: string): readonly FakeElement[] =>
 
 const rowPxOf = (line: FakeElement | undefined): number => Number.parseFloat(styleMap(line as FakeElement).get('height') ?? 'NaN')
 
+const rowsPaneOf = (box: FakeElement): FakeElement => {
+  const rows = selfAndDescendants(box).find((one) => one.getAttribute('data-table-pane') === 'rows')
+  if (rows === undefined) throw new Error('premise: the table box draws its rows pane')
+  return rows
+}
+
+const paneHeightOf = (box: FakeElement): number => Number.parseFloat(styleMap(rowsPaneOf(box)).get('height') ?? 'NaN')
+
+// Why: before any row is read, every row counts the same guessed height, so the rows pane is that height times the rows.
+const unreadPxOf = (box: FakeElement): number => paneHeightOf(box) / TASK_COUNT
+
+// Why: the host lays each line of row `at` out at heightOf(at); the fake host reads every element at one height.
+function withLineHeights(heightOf: (at: number) => number, run: () => void): void {
+  const proto = FakeElement.prototype as unknown as { getBoundingClientRect: (this: FakeElement) => DOMRect }
+  const measure = proto.getBoundingClientRect
+  proto.getBoundingClientRect = function getBoundingClientRect(this: FakeElement): DOMRect {
+    const rect = measure.call(this)
+    const at = this.tagName === 'TR' ? this.getAttribute('data-row-at') : null
+    return at === null ? rect : ({ ...rect, height: heightOf(Number(at)), bottom: heightOf(Number(at)) } as DOMRect)
+  }
+  try {
+    run()
+  } finally {
+    proto.getBoundingClientRect = measure
+  }
+}
+
 const atOf = (line: FakeElement): number => Number(line.getAttribute('data-row-at'))
 
 // Why: a scroll the person makes; the host moves the box and then tells its scroll listeners.
@@ -152,27 +179,34 @@ describe('IMPS-2059 -- a table window draws the rows seen and as many above and 
     const box = tableBoxIn(drawnPanel().layer)
     for (const pane of ['fixedRows', 'restRows']) {
       const lines = linesIn(box, pane)
-      const seen = Math.ceil(windowPx / rowPxOf(lines[0]))
+      const seen = Math.ceil(windowPx / unreadPxOf(box))
       expect(lines.length, pane).toBeGreaterThan(0)
       expect(lines.length, pane).toBeLessThanOrEqual(3 * seen)
       expect(lines.map(atOf), pane).toEqual(lines.map((_one, at) => at))
     }
   })
 
-  it('Given 10000 rows When the Search Window opens Then the rows pane keeps the height of every row, drawn or not', () => {
-    const box = tableBoxIn(drawnPanel().layer)
-    const rows = selfAndDescendants(box).find((one) => one.getAttribute('data-table-pane') === 'rows')
-    const rowPx = rowPxOf(linesIn(box, 'fixedRows')[0])
-    expect(styleMap(rows as FakeElement).get('height')).toBe(`${TASK_COUNT * rowPx}px`)
+  it('Given 10000 rows of one height When the next paint reads the drawn rows Then the rows pane keeps the height of every row, drawn or not', () => {
+    const drawn = drawnPanel()
+    const box = tableBoxIn(drawn.layer) as FakeElement & { clientHeight: number }
+    expect(unreadPxOf(box), 'premise: a guessed height before the read').toBeGreaterThan(0)
+    box.clientHeight = 300
+    drawn.built.world.heightsByRole.set('', 17)
+    paint()
+    expect(styleMap(rowsPaneOf(box)).get('height')).toBe(`${TASK_COUNT * 17}px`)
   })
 
-  it('Given the list is scrolled to its middle When the box tells its scroll Then the rows seen there are drawn, no more than three times them, and the shell is told', () => {
+  it('Given the list is scrolled to its middle When the box tells its scroll Then nothing is written until the next paint draws the rows seen there, no more than three times them, and the shell is told', () => {
     const drawn = drawnPanel()
     const box = tableBoxIn(drawn.layer)
     ;(box as unknown as { clientHeight: number }).clientHeight = 300
     paint()
-    const rowPx = rowPxOf(linesIn(box, 'fixedRows')[0])
+    const rowPx = unreadPxOf(box)
+    const before = selfAndDescendants(box).length
     scrolled(drawn, box, 5000 * rowPx)
+    expect(linesIn(box, 'fixedRows').map(atOf), 'IMPS-2061: the scroll itself writes no row').not.toContain(5000)
+    expect(selfAndDescendants(box).length).toBe(before)
+    paint()
     const seen = Math.ceil(300 / rowPx)
     for (const pane of ['fixedRows', 'restRows']) {
       const ats = linesIn(box, pane).map(atOf)
@@ -180,23 +214,24 @@ describe('IMPS-2059 -- a table window draws the rows seen and as many above and 
       expect(ats, pane).toContain(5000 + seen - 1)
       expect(ats.length, pane).toBeLessThanOrEqual(3 * seen)
     }
-    expect(drawn.moved.count, 'IMPS-2055: the shell reads the part under the pointer again').toBe(1)
+    expect(drawn.moved.count, 'IMPS-2055: the shell reads the part under the pointer again').toBeGreaterThan(0)
   })
 
-  it('Given a drawn row is taller than the guessed height When the next paint reads it Then every row takes that height and the top row keeps its place', () => {
+  it('Given the drawn rows read at two heights When the next paint reads them Then each read row takes its own height, an unread row counts their mean, and the top row keeps its place', () => {
     const drawn = drawnPanel()
     const box = tableBoxIn(drawn.layer) as FakeElement & { clientHeight: number; scrollTop: number }
-    const guessed = rowPxOf(linesIn(box, 'fixedRows')[0])
+    const guessed = unreadPxOf(box)
+    const heightOf = (at: number): number => (at % 2 === 0 ? 16 : 24)
     box.clientHeight = 300
-    box.scrollTop = 100 * guessed
-    drawn.built.world.heightsByRole.set('', guessed + 6)
-    paint()
+    box.scrollTop = 10 * guessed
+    withLineHeights(heightOf, paint)
+    const read = linesIn(box, 'fixedRows').map(atOf)
+    const readPx = read.reduce((sum, at) => sum + heightOf(at), 0)
     for (const pane of ['fixedRows', 'restRows']) {
-      const lines = linesIn(box, pane)
-      expect(lines.map(rowPxOf).every((one) => one === guessed + 6), pane).toBe(true)
-      expect(lines.map(atOf), pane).toContain(100)
+      expect(linesIn(box, pane).map((line) => rowPxOf(line)), pane).toEqual(linesIn(box, pane).map((line) => heightOf(atOf(line))))
     }
-    expect(box.scrollTop, 'row 100 stays the top row').toBe(100 * (guessed + 6))
+    expect(paneHeightOf(box), 'IMPS-2059: the unread rows count the mean of the read ones').toBeCloseTo(readPx + (TASK_COUNT - read.length) * (readPx / read.length), 6)
+    expect(box.scrollTop, 'row 10 stays the top row').toBe(5 * 16 + 5 * 24)
   })
 })
 
@@ -229,6 +264,17 @@ describe('IMPS-2061 -- a table window reads the screen before it writes, never a
     paint()
     paint()
     expect(drawn.built.world.measured.filter((one) => !before.has(one)).length, 'the redrawn window is read at a next paint').toBeGreaterThan(0)
+  })
+
+  it('Given the Search Window is drawn When the filter of a column opens Then the filter shows only once a next paint has read where it stands', () => {
+    const drawn = drawnPanel()
+    paint()
+    drawn.painter.draw(FILTERED_VIEW as never, true, () => new Map<string, HTMLElement>())
+    const menu = drawn.layer.querySelector('[data-search-filter-menu]') as FakeElement
+    expect(styleMap(menu).get('opacity'), 'hidden while its place is unread').toBe('0')
+    paint()
+    paint()
+    expect(styleMap(menu).get('opacity') ?? '').toBe('')
   })
 
   it('Given the Search Window is drawn When the rows are drawn again Then no row is measured before the next paint', () => {
@@ -281,10 +327,21 @@ describe('IMPS-2064 -- the value list of a column filter draws the values seen a
   it('Given a filter with 10000 values When it opens Then it draws no more than three times the values its window can show', () => {
     const menu = FILTERED_VIEW.filterMenu
     expect(menu?.kind === 'values' ? menu.values.length : 0, 'premise: the name filter lists every name').toBe(TASK_COUNT)
-    const lines = valueLines(drawnPanel(FILTERED_VIEW).layer)
-    const linePx = Number.parseFloat(styleMap(lines[0] as FakeElement).get('min-height') ?? 'NaN')
+    const layer = drawnPanel(FILTERED_VIEW).layer
+    const lines = valueLines(layer)
+    const below = selfAndDescendants(layer).find((one) => one.getAttribute('data-search-filter-spacer') === 'below')
+    const linePx = Number.parseFloat(styleMap(below as FakeElement).get('height') ?? 'NaN') / (TASK_COUNT - lines.length)
     expect(lines.length).toBeGreaterThan(0)
     expect(lines.length).toBeLessThanOrEqual(3 * Math.ceil(searchPanelBoxOf(FILTERED_VIEW as never, RATIO).height / linePx))
+  })
+
+  it('Given a filter with 10000 values When it opens Then a hidden line of the longest label keeps the menu\'s width while the drawn values change', () => {
+    const layer = drawnPanel(FILTERED_VIEW).layer
+    const widest = selfAndDescendants(layer).find((one) => one.getAttribute('data-search-filter-spacer') === 'widest') as FakeElement
+    const labels = FILTERED_VIEW.filterMenu?.kind === 'values' ? FILTERED_VIEW.filterMenu.values.map((one) => one.label) : []
+    expect(widest.textContent).toBe(labels.reduce((longest, one) => (one.length > longest.length ? one : longest), ''))
+    expect(styleMap(widest).get('height')).toBe('0')
+    expect(selfAndDescendants(widest).some((one) => one.tagName === 'INPUT'), 'no box to press').toBe(false)
   })
 
   it('Given the filter is open When a word is typed in its search field Then every value that word lists is drawn and no other', () => {

@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { VIEWPORT, launch, nextPaint, settle } from '../../use-case/uc-harness'
 import { bare, specTable, unbroken } from '../../contract/spec-table'
 import { shownCursorAt, taskBodyPoint, watchPointerCapture } from '../live-app'
-import { throughTableBox } from '../table-window-rows'
+import { listedRowCount, throughTableBox } from '../table-window-rows'
 import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
@@ -150,15 +150,6 @@ const everyListedUid = async (): Promise<string[]> => {
   return [...new Map(read).entries()].sort((a, b) => a[0] - b[0]).map((one) => one[1])
 }
 
-const listedUids = (): Promise<string[]> =>
-  page.evaluate((asked: string) => {
-    const lines = Array.from(document.querySelectorAll(`${asked} tbody tr`))
-    return [...new Set(lines.map((one) => one.getAttribute('data-row-at')))]
-      .map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
-      .filter((row) => (row[0]?.getClientRects().length ?? 0) > 0)
-      .map((row) => row.map((one) => one.querySelector('[data-search-task]')).find((one) => one !== null)?.getAttribute('data-search-task') ?? '')
-  }, P)
-
 const checkedUids = (): Promise<string[]> =>
   page.evaluate((asked: string) => {
     return Array.from(document.querySelectorAll<HTMLInputElement>(`${asked} tbody input[data-visibility-key]`))
@@ -166,14 +157,8 @@ const checkedUids = (): Promise<string[]> =>
       .map((one) => one.getAttribute('data-visibility-key') ?? '')
   }, P)
 
-// Why: CR-892 (IMPS-2059) draws only the rows near the view; the rows pane is as tall as every listed row.
-const rowCount = (): Promise<number> =>
-  page.evaluate((asked: string) => {
-    const pane = document.querySelector(`${asked} [data-table-pane="rows"]`)
-    const line = document.querySelector(`${asked} tbody tr`)
-    const rowPx = line?.getBoundingClientRect().height ?? 0
-    return pane === null || rowPx <= 0 ? 0 : Math.round(pane.getBoundingClientRect().height / rowPx)
-  }, P)
+// Why: CR-892 (IMPS-2059) draws only the rows near the view; the last row's place counts every listed row.
+const rowCount = (): Promise<number> => listedRowCount(page, P)
 
 const everyCheckedUid = async (): Promise<string[]> => [...new Set(await throughTableBox(page, P, checkedUids))]
 
@@ -322,7 +307,7 @@ test('DFC-3304: the heading box checks the listed rows first, then unchecks ever
   const word = (await columnWords('SQ-2')).find((one) => one !== '')?.split(', ')[0] ?? ''
   expect(word, 'premise: some task has an assignee').not.toBe('')
   await typeWord(word)
-  const listed = await listedUids()
+  const listed = await everyListedUid()
   expect(listed.length, 'premise: the word narrows the table').toBeLessThan(total)
   await pressSelector(`${P} thead input[data-search-shown-all]`)
   const afterFirst = await everyCheckedUid()

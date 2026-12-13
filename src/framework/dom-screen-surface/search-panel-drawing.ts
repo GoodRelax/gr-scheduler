@@ -34,6 +34,7 @@ import {
   part,
 } from './dom-screen-surface'
 import {
+  atNextPaint,
   windowPartAt,
   windowPartOf,
   windowFocusOf,
@@ -548,21 +549,35 @@ const FILTER_LINES_ATTRIBUTE = 'data-search-filter-lines'
 
 const FILTER_SPACER_ATTRIBUTE = 'data-search-filter-spacer'
 
+// Why: the host's check box (13 px) and its margins (4 px left, 3 px right).
+const FILTER_BOX_GAP_PX = 20
+
 // Spec: SV-7, IMPS-2064
-// Why: the listed values from first to before last, each line at least linePx high; a spacer above and below keeps
-// the height of the lines not drawn, in the flow, so the widest drawn line still sets the menu's width.
+// Why: spacers keep the height of the lines not drawn; a hidden line of the longest label keeps the menu's width.
 /** @purity non-pure */
 function filterLinesElements(host: Document, listed: readonly SearchFilterValueView[], fontPx: number, shown: RowsShown): readonly HTMLElement[] {
-  const above = made(host, 'div', `height:${shown.first * shown.rowPx}px;`)
-  const below = made(host, 'div', `height:${Math.max(0, listed.length - shown.last) * shown.rowPx}px;`)
+  const above = made(host, 'div', `height:${shown.topPx}px;`)
+  const below = made(host, 'div', `height:${Math.max(0, shown.wholePx - shown.endPx)}px;`)
   above.setAttribute(FILTER_SPACER_ATTRIBUTE, 'above')
   below.setAttribute(FILTER_SPACER_ATTRIBUTE, 'below')
-  const lines = listed.slice(shown.first, shown.last).map(/** @purity non-pure */ (one) => {
+  const lines = listed.slice(shown.first, shown.last).map(/** @purity non-pure */ (one, at) => {
     const line = filterValueLine(host, one, fontPx)
-    line.style.minHeight = `${shown.rowPx}px`
+    const readPx = shown.heights[at] ?? 0
+    if (readPx > 0) line.style.minHeight = `${readPx}px`
     return line
   })
-  return [above, ...lines, below]
+  return [above, ...lines, below, widestFilterLine(host, listed, fontPx)]
+}
+
+// Spec: SV-7, IMPS-2064
+/** @purity non-pure */
+function widestFilterLine(host: Document, listed: readonly SearchFilterValueView[], fontPx: number): HTMLElement {
+  const line = made(host, 'div', FILTER_LINE_STYLE + `font-size:${fontPx}px;height:0;overflow:hidden;visibility:hidden;`)
+  line.setAttribute(FILTER_SPACER_ATTRIBUTE, 'widest')
+  const label = made(host, 'span', `padding-left:${FILTER_BOX_GAP_PX}px;`)
+  label.textContent = listed.reduce((longest, one) => (one.label.length > longest.length ? one.label : longest), '')
+  line.append(label)
+  return line
 }
 
 // Spec: SV-7, IMPS-2064
@@ -587,8 +602,7 @@ export function searchFilterMenuElement(
     list.replaceChildren(filterDateFields(host, menu, fontPx))
   } else {
     controls.replaceChildren(filterSearchField(host, menu.searchHint, fontPx), entries)
-    const linePx = rowPxGuessOf(fontPx)
-    const shown = { ...rowsAround(menu.values.length, 0, viewPx, linePx), rowPx: linePx }
+    const shown = rowsShownAtOpen(menu.values.length, viewPx, rowPxGuessOf(fontPx))
     const lines = made(host, 'div', '')
     lines.setAttribute(FILTER_LINES_ATTRIBUTE, 'true')
     lines.replaceChildren(...filterLinesElements(host, menu.values, fontPx, shown))
@@ -637,8 +651,9 @@ function filterLinesKeeper(host: Document) {
     write: (shown) => {
       if (held !== null) held.lines.replaceChildren(...filterLinesElements(host, held.listed, held.fontPx, shown))
     },
+    keepsRows: false,
     /** @purity non-pure */
-    linesIn: (list) => list.querySelectorAll<HTMLElement>(`[${FILTER_LABEL_ATTRIBUTE}]`),
+    rowsReadIn: (list, shown) => new Map([...list.querySelectorAll<HTMLElement>(`[${FILTER_LABEL_ATTRIBUTE}]`)].map((line, at) => [shown.first + at, Math.ceil(line.getBoundingClientRect().height)])),
     abovePxIn: () => 0,
     unreadViewPx: Number.POSITIVE_INFINITY,
     onMoved: () => undefined,
@@ -648,7 +663,7 @@ function filterLinesKeeper(host: Document) {
     hold(window: Element, menu: TableWindowView['filterMenu'], fontPx: number): void {
       held = heldFilterLinesIn(window, menu, fontPx)
       if (held === null) lines.forget()
-      else lines.hold(held.list, held.values.length, { first: 0, last: held.lines.querySelectorAll(`[${FILTER_LABEL_ATTRIBUTE}]`).length, rowPx: rowPxGuessOf(fontPx) })
+      else lines.hold(held.list, held.values.length, rowsShownOf(unreadRowsOf(held.values.length, rowPxGuessOf(fontPx)), 0, held.lines.querySelectorAll(`[${FILTER_LABEL_ATTRIBUTE}]`).length))
     },
     /** @purity non-pure */
     narrow(typed: string): void {
@@ -738,19 +753,18 @@ function fixControlOf(host: Document, fix: DrawnRow['fix'], column: string | und
 }
 
 // Spec: SJ-1, SV-17, SQ-1, SQ-5, DT-1, DT-4, IMPS-2059, IMPS-2060
-// Why: one row is drawn as two lines, its fixed cells in the fixed-column pane and the rest in the other, each at
-// least the table's row height, so the two lines stand level.
+// Why: a row is two lines, one per pane; once read, both take the taller one's height, so they stand level.
 /** @purity non-pure */
 function bodyRowElement(host: Document, row: DrawnRow, places: DrawnPlaces, line: RowLine): HTMLElement {
   const isCurrent = row.fix?.isCurrent === true || row.isCurrent === true
-  const drawn = made(host, 'tr', `height:${line.rowPx}px;` + (isCurrent ? `outline:2px solid ${PAINT.pinned};outline-offset:-2px;` : ''))
+  const drawn = made(host, 'tr', line.heightPx > 0 ? `height:${line.heightPx}px;` : '')
   const key = visibilityKeyOfRow(row)
   drawn.setAttribute(ROW_AT_ATTRIBUTE, String(line.at))
   if (typeof row.key === 'number') drawn.setAttribute('data-uid', String(row.key))
   for (let at = line.from; at < line.to; at += 1) {
     const text = row.cells[at] ?? ''
     const isJump = at === places.jumpAt && row.target !== undefined
-    const cell = made(host, 'td', cellStyle() + (isJump ? jumpCellStyle() : ''))
+    const cell = made(host, 'td', cellStyle() + (isJump ? jumpCellStyle() : '') + (isCurrent ? currentRowFrameOf(at, line.columns.length) : ''))
     fillBodyCell(host, cell, { row, text, at, key, column: line.columns[at]?.column }, places)
     if (line.columns[at]?.isFixed === true) cell.setAttribute(FIXED_COLUMN_ATTRIBUTE, 'true')
     if (isJump && row.target?.kind === 'task') markJumpCell(cell, row.target)
@@ -764,8 +778,17 @@ interface RowLine {
   readonly at: number
   readonly from: number
   readonly to: number
-  readonly rowPx: number
+  readonly heightPx: number
   readonly columns: readonly SearchColumnView[]
+}
+
+// Spec: RW-14, RW-19
+// Why: the frame is drawn on the cells, so no frame line stands where the two panes meet.
+/** @purity pure */
+function currentRowFrameOf(at: number, count: number): string {
+  const ink = PAINT.pinned
+  const sides = [`inset 0 2px 0 ${ink}`, `inset 0 -2px 0 ${ink}`, ...(at === 0 ? [`inset 2px 0 0 ${ink}`] : []), ...(at === count - 1 ? [`inset -2px 0 0 ${ink}`] : [])]
+  return `box-shadow:${sides.join(',')};`
 }
 
 // Why: a fix row's own control wins over the Visibility box, so FM-1 shows the fix check (SQ-10, FM-1, FM-8).
@@ -805,10 +828,51 @@ function chosenEntryOf(host: Document, entry: CommandItem | null | undefined): r
 }
 
 // Spec: IMPS-2059
+// Why: the drawn rows from first to before last, where they stand, and each one's read height (0 while unread).
 export interface RowsShown {
   readonly first: number
   readonly last: number
-  readonly rowPx: number
+  readonly topPx: number
+  readonly endPx: number
+  readonly wholePx: number
+  readonly unreadPx: number
+  readonly heights: readonly number[]
+}
+
+// Spec: IMPS-2059
+// Why: an unread row counts the mean of the read rows, or the guess before any is read.
+interface RowHeights {
+  readonly read: readonly number[]
+  readonly unreadPx: number
+  readonly tops: readonly number[]
+}
+
+/** @purity pure */
+function rowHeightsOf(read: readonly number[], guessPx: number): RowHeights {
+  const known = read.filter((one) => one > 0)
+  const unreadPx = known.length === 0 ? guessPx : known.reduce((sum, one) => sum + one, 0) / known.length
+  const tops = [0]
+  for (const one of read) tops.push((tops[tops.length - 1] ?? 0) + (one > 0 ? one : unreadPx))
+  return { read, unreadPx, tops }
+}
+
+/** @purity pure */
+function unreadRowsOf(count: number, guessPx: number): RowHeights {
+  return rowHeightsOf(new Array<number>(count).fill(0), guessPx)
+}
+
+/** @purity pure */
+function rowsShownOf(heights: RowHeights, first: number, last: number): RowsShown {
+  const { tops } = heights
+  return { first, last, topPx: tops[first] ?? 0, endPx: tops[last] ?? 0, wholePx: tops[tops.length - 1] ?? 0, unreadPx: heights.unreadPx, heights: heights.read.slice(first, last) }
+}
+
+// Spec: IMPS-2059
+/** @purity pure */
+function rowsShownAtOpen(count: number, viewPx: number, guessPx: number): RowsShown {
+  const heights = unreadRowsOf(count, guessPx)
+  const around = rowsAround(heights, 0, viewPx)
+  return rowsShownOf(heights, around.first, around.last)
 }
 
 // Spec: IMPS-2059, SV-17
@@ -820,17 +884,34 @@ export function rowPxGuessOf(fontPx: number): number {
 }
 
 // Spec: IMPS-2059
+/** @purity pure */
+function rowsSeenOf(heights: RowHeights, topPx: number, viewPx: number): { readonly at: number; readonly end: number } {
+  const count = heights.read.length
+  const at = Math.min(rowAt(heights.tops, topPx), Math.max(0, count - 1))
+  const bottom = rowAt(heights.tops, topPx + viewPx)
+  const end = (heights.tops[bottom] ?? 0) < topPx + viewPx ? bottom + 1 : bottom
+  return { at, end: Math.min(count, Math.max(at + 1, end)) }
+}
+
+// Spec: IMPS-2059
 // Why: the rows seen, and as many again above and below them.
 /** @purity pure */
-export function rowsAround(count: number, topPx: number, viewPx: number, rowPx: number): { readonly first: number; readonly last: number } {
-  const seen = Math.max(1, Math.ceil(viewPx / rowPx))
-  const at = rowAt(count, topPx, rowPx)
-  return { first: Math.max(0, at - seen), last: Math.min(count, at + 2 * seen) }
+function rowsAround(heights: RowHeights, topPx: number, viewPx: number): { readonly first: number; readonly last: number } {
+  const seen = rowsSeenOf(heights, topPx, viewPx)
+  const many = seen.end - seen.at
+  return { first: Math.max(0, seen.at - many), last: Math.min(heights.read.length, seen.end + many) }
 }
 
 /** @purity pure */
-function rowAt(count: number, topPx: number, rowPx: number): number {
-  return Math.min(count, Math.max(0, Math.floor(topPx / rowPx)))
+function rowAt(tops: readonly number[], topPx: number): number {
+  let low = 0
+  let high = tops.length - 1
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2)
+    if ((tops[middle] ?? 0) <= topPx) low = middle
+    else high = middle - 1
+  }
+  return low
 }
 
 interface TableShape {
@@ -874,8 +955,8 @@ function paneTableElement(host: Document, widths: readonly number[], fontPx: num
 }
 
 /** @purity pure */
-function bodyTablePlace(first: number, rowPx: number): string {
-  return `position:absolute;left:0;top:${first * rowPx}px;`
+function bodyTablePlace(topPx: number): string {
+  return `position:absolute;left:0;top:${topPx}px;`
 }
 
 // Spec: IMPS-2059
@@ -884,7 +965,7 @@ function bodyLinesWritten(host: Document, body: Element, view: DrawnTable, shape
   const lines: HTMLElement[] = []
   for (let at = shown.first; at < shown.last; at += 1) {
     const row = view.rows[at]
-    if (row !== undefined) lines.push(bodyRowElement(host, row, shape.places, { at, ...span, rowPx: shown.rowPx, columns: view.columns }))
+    if (row !== undefined) lines.push(bodyRowElement(host, row, shape.places, { at, ...span, heightPx: shown.heights[at - shown.first] ?? 0, columns: view.columns }))
   }
   body.replaceChildren(...lines)
 }
@@ -897,7 +978,7 @@ export function searchTableElement(
   view: DrawnTable,
   fontPx: number,
   sizing: ColumnSizing = unmeasuredSizing(fontPx),
-  shown: RowsShown = { first: 0, last: view.rows.length, rowPx: rowPxGuessOf(fontPx) },
+  shown: RowsShown = rowsShownAtOpen(view.rows.length, Number.POSITIVE_INFINITY, rowPxGuessOf(fontPx)),
 ): HTMLElement {
   const box = view.fixTable === undefined || view.fixTable === null ? made(host, 'div', TABLE_BOX_STYLE) : part(host, 'div', FIX_TABLE_ROLES[view.fixTable], TABLE_BOX_STYLE)
   box.setAttribute(TABLE_BOX_ATTRIBUTE, 'true')
@@ -917,11 +998,11 @@ export function searchTableElement(
     pane.append(table)
     return pane
   }))
-  const rows = tablePane(host, TABLE_PANES.rows, 0, view.rows.length * shown.rowPx)
+  const rows = tablePane(host, TABLE_PANES.rows, 0, shown.wholePx)
   rows.replaceChildren(...spans.map(/** @purity non-pure */ (span) => {
     const widths = shape.widths.slice(span.from, span.to)
     const pane = tablePane(host, span.isFixed ? TABLE_PANES.fixedRows : TABLE_PANES.restRows, widthOf(widths), 0)
-    const table = paneTableElement(host, widths, fontPx, bodyTablePlace(shown.first, shown.rowPx))
+    const table = paneTableElement(host, widths, fontPx, bodyTablePlace(shown.topPx))
     const body = made(host, 'tbody', '')
     bodyLinesWritten(host, body, view, shape, span, shown)
     table.append(body)
@@ -940,20 +1021,34 @@ function tablePane(host: Document, pane: TablePane, widthPx: number, heightPx: n
 }
 
 // Spec: IMPS-2059, IMPS-2060
-// Why: the scroll and the row height move only the drawn rows and their place; the heading and the box stay.
+// Why: the scroll and the read heights move only the drawn rows and their place; the heading and the box stay.
 /** @purity non-pure */
 function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void {
   const shape = tableShapeOf(view, sizing)
+  const rows = rowsPanePlaced(box, shown)
+  for (const span of rows === null ? [] : paneSpansOf(shape, view.columns.length)) {
+    const pane = rows?.querySelector(`[${TABLE_PANE_ATTRIBUTE}="${span.isFixed ? TABLE_PANES.fixedRows : TABLE_PANES.restRows}"]`)
+    const body = pane?.querySelector('tbody') ?? null
+    if (body !== null) bodyLinesWritten(host, body, view, shape, span, shown)
+  }
+}
+
+// Spec: IMPS-2059
+/** @purity non-pure */
+function rowsPanePlaced(box: Element, shown: RowsShown): HTMLElement | null {
   const rows = box.querySelector<HTMLElement>(`[${TABLE_PANE_ATTRIBUTE}="${TABLE_PANES.rows}"]`)
-  if (rows === null) return
-  rows.style.height = `${view.rows.length * shown.rowPx}px`
-  for (const span of paneSpansOf(shape, view.columns.length)) {
-    const pane = rows.querySelector(`[${TABLE_PANE_ATTRIBUTE}="${span.isFixed ? TABLE_PANES.fixedRows : TABLE_PANES.restRows}"]`)
-    const table = pane?.querySelector<HTMLElement>('table') ?? null
-    const body = table?.querySelector('tbody') ?? null
-    if (table === null || body === null) continue
-    table.style.top = `${shown.first * shown.rowPx}px`
-    bodyLinesWritten(host, body, view, shape, span, shown)
+  if (rows === null) return null
+  rows.style.height = `${shown.wholePx}px`
+  for (const table of rows.querySelectorAll<HTMLElement>('table')) table.style.top = `${shown.topPx}px`
+  return rows
+}
+
+// Spec: IMPS-2059
+/** @purity non-pure */
+function rowsPlaced(box: Element, shown: RowsShown): void {
+  for (const line of rowsPanePlaced(box, shown)?.querySelectorAll<HTMLElement>('tbody tr') ?? []) {
+    const readPx = shown.heights[Number(line.getAttribute(ROW_AT_ATTRIBUTE)) - shown.first] ?? 0
+    if (readPx > 0) line.style.height = `${readPx}px`
   }
 }
 
@@ -1056,8 +1151,7 @@ export function searchPanelElement(
   }
   const menu = view.filterMenu === null ? [] : [searchFilterMenuElement(host, view.filterMenu, placed.fontPx, anchors, placed.box.height)]
   // Trap: redrawInPlace finds the table by its data-table-box mark; the fix footer (RW-12) stands under it.
-  const rowPx = rowPxGuessOf(placed.fontPx)
-  const rows = placed.rows ?? { ...rowsAround(view.rows.length, 0, placed.box.height, rowPx), rowPx }
+  const rows = placed.rows ?? rowsShownAtOpen(view.rows.length, placed.box.height, rowPxGuessOf(placed.fontPx))
   const table = searchTableElement(host, view, placed.fontPx, placed.sizing ?? unmeasuredSizing(placed.fontPx), rows)
   const footer = fixFooterElements(host, view.fixFooter, { fontPx: placed.fontPx, anchors, role })
   panel.replaceChildren(title, ...aboveTableElements(host, view, placed.fontPx, anchors, role), ...menu, table, ...footer)
@@ -1115,24 +1209,18 @@ function placeFilterMenu(window: HTMLElement, place: FilterMenuPlace | null): vo
 }
 
 // Spec: SV-7, IMPS-2061
-// Why: read at the start of the next paint, so the host has laid the menu out and reading its width costs no layout.
+// Why: read at the next paint, when the menu is laid out; hidden until then, it keeps that width while its lines change.
 /** @purity non-pure */
-function filterMenuPushedBack(window: HTMLElement, place: FilterMenuPlace): void {
+function filterMenuPushedBack(window: HTMLElement, place: FilterMenuPlace): (() => void) | void {
   const menu = window.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
-  if (menu === null || typeof menu.getBoundingClientRect !== 'function') return
-  const width = menu.getBoundingClientRect().width
+  if (menu === null) return
+  const width = typeof menu.getBoundingClientRect === 'function' ? menu.getBoundingClientRect().width : 0
   const right = Math.min(place.headingLeft + width, place.shownRight)
-  const left = `${Math.max(place.shownLeft, right - width) - place.frameLeft}px`
-  if (menu.style.left !== left) menu.style.left = left
-}
-
-// Spec: IMPS-2055, IMPS-2061
-// Why: the host's next paint; a host with none (a test's) runs the read at once.
-/** @purity non-pure */
-function onNextPaint(run: () => void): void {
-  const raf = globalThis.requestAnimationFrame
-  if (typeof raf === 'function') raf(run)
-  else run()
+  return /** @purity non-pure */ () => {
+    menu.style.left = `${Math.max(place.shownLeft, right - width) - place.frameLeft}px`
+    menu.style.minWidth = `${Math.max(width, place.headingWidth)}px`
+    menu.style.opacity = ''
+  }
 }
 
 // Spec: RW-12
@@ -1517,18 +1605,24 @@ function placeDrawnPanel(
   layer.replaceChildren(drawn)
   keepFilterSearch(panel.filterMenu)
   placeFilterMenu(drawn, menuPlace)
-  if (menuPlace !== null) onNextPaint(() => filterMenuPushedBack(drawn, menuPlace))
-  else if (panel.filterMenu !== null) onNextPaint(() => placeFilterMenuLate(drawn, panel.filterMenu?.column ?? ''))
+  const menu = drawn.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
+  if (menu !== null) menu.style.opacity = '0'
+  if (menuPlace !== null) atNextPaint(() => filterMenuPushedBack(drawn, menuPlace))
+  else if (panel.filterMenu !== null) atNextPaint(() => placeFilterMenuLate(drawn, panel.filterMenu?.column ?? ''))
 }
 
 // Spec: SV-7, IMPS-2061
 // Why: a window drawn with its filter already open has no cell to read before the write; read at the next paint.
 /** @purity non-pure */
-function placeFilterMenuLate(drawn: HTMLElement, column: string): void {
+function placeFilterMenuLate(drawn: HTMLElement, column: string): (() => void) | void {
   if (!drawn.isConnected) return
   const place = filterMenuPlaceIn(drawn, column)
-  placeFilterMenu(drawn, place)
-  if (place !== null) onNextPaint(() => filterMenuPushedBack(drawn, place))
+  return /** @purity non-pure */ () => {
+    placeFilterMenu(drawn, place)
+    const menu = drawn.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
+    if (place !== null) atNextPaint(() => filterMenuPushedBack(drawn, place))
+    else if (menu !== null) menu.style.opacity = ''
+  }
 }
 
 interface HeldTable {
@@ -1542,142 +1636,179 @@ type TableRowsKeeper = ReturnType<typeof tableRowsKeeper>
 
 // Spec: RW-19
 /** @purity pure */
-function revealedTopPx(at: number, topPx: number, viewPx: number, rowPx: number): number {
-  const rowTop = at * rowPx
+function revealedTopPx(at: number, topPx: number, viewPx: number, tops: readonly number[]): number {
+  const rowTop = tops[at] ?? 0
+  const rowBottom = tops[at + 1] ?? rowTop
   if (rowTop < topPx) return rowTop
-  return rowTop + rowPx > topPx + viewPx ? rowTop + rowPx - viewPx : topPx
+  return rowBottom > topPx + viewPx ? rowBottom - viewPx : topPx
 }
 
 interface LinesRead {
-  readonly tallestPx: number
-  readonly viewPx: number | null
-  readonly topPx: number
-}
-
-interface RowsMeasured {
-  readonly rowPx: number
+  readonly rows: ReadonlyMap<number, number>
   readonly viewPx: number | null
   readonly topPx: number
 }
 
 // Spec: IMPS-2059, IMPS-2064, IMPS-2061
-/** @purity non-pure */
-function linesReadIn(scroller: HTMLElement, lines: Iterable<HTMLElement>, abovePx: number): LinesRead {
-  const tallestPx = Math.ceil([...lines].reduce((most, line) => Math.max(most, line.getBoundingClientRect().height), 0))
+/** @purity semi-pure-mutable */
+function linesReadIn(scroller: HTMLElement, rows: ReadonlyMap<number, number>, abovePx: number): LinesRead {
   const clientPx = Number(scroller.clientHeight) || 0
-  return { tallestPx, viewPx: clientPx > 0 ? Math.max(0, clientPx - abovePx) : null, topPx: Number(scroller.scrollTop) || 0 }
+  return { rows, viewPx: clientPx > 0 ? Math.max(0, clientPx - abovePx) : null, topPx: Number(scroller.scrollTop) || 0 }
 }
 
-// Spec: IMPS-2059, RW-19
-// Why: the row height rises to the tallest drawn line, and the top row keeps its place on the screen.
+// Spec: IMPS-2059
 /** @purity pure */
-function rowsMeasured(read: LinesRead, rowPx: number, viewPx: number | null, revealAt: number | null): RowsMeasured {
-  const nextViewPx = read.viewPx ?? viewPx
-  const nextRowPx = Math.max(rowPx, read.tallestPx)
-  const keptTop = nextRowPx === rowPx || rowPx === 0 ? read.topPx : Math.round((read.topPx / rowPx) * nextRowPx)
-  const topPx = revealAt === null || nextViewPx === null ? keptTop : revealedTopPx(revealAt, keptTop, nextViewPx, nextRowPx)
-  return { rowPx: nextRowPx, viewPx: nextViewPx, topPx }
+function heightsAfterRead(heights: RowHeights, rows: ReadonlyMap<number, number>): RowHeights {
+  const changed = [...rows].filter(([at, px]) => px > 0 && at < heights.read.length && heights.read[at] !== px)
+  if (changed.length === 0) return heights
+  const read = [...heights.read]
+  for (const [at, px] of changed) read[at] = px
+  return rowHeightsOf(read, heights.unreadPx)
+}
+
+// Spec: IMPS-2059
+// Why: the row at the top of the view keeps its place on the screen when the heights above it change.
+/** @purity pure */
+function topKept(before: RowHeights, after: RowHeights, topPx: number): number {
+  if (before === after) return topPx
+  const at = Math.min(rowAt(before.tops, topPx), Math.max(0, before.read.length - 1))
+  return Math.max(0, Math.round((after.tops[at] ?? 0) + topPx - (before.tops[at] ?? 0)))
+}
+
+interface RowsDrawn {
+  readonly shown: RowsShown
+  readonly isKept: boolean
 }
 
 // Spec: IMPS-2059, IMPS-2064
+// Why: null while the drawn rows cover the view in place; kept when only their place or heights moved.
 /** @purity pure */
-function rowsToDraw(drawn: RowsShown, count: number, topPx: number, viewPx: number, rowPx: number): RowsShown | null {
-  const first = rowAt(count, topPx, rowPx)
-  const last = Math.min(count, Math.max(first, Math.ceil((topPx + viewPx) / rowPx)))
-  if (drawn.rowPx === rowPx && first >= drawn.first && last <= drawn.last) return null
-  return { ...rowsAround(count, topPx, viewPx, rowPx), rowPx }
-}
-
-/** @purity non-pure */
-function owedAtNextPaint(read: () => void): () => void {
-  let isOwed = false
-  return /** @purity non-pure */ () => {
-    if (isOwed) return
-    isOwed = true
-    onNextPaint(/** @purity non-pure */ () => {
-      isOwed = false
-      read()
-    })
+function rowsToDraw(drawn: RowsShown, heights: RowHeights, topPx: number, viewPx: number): RowsDrawn | null {
+  const seen = rowsSeenOf(heights, topPx, viewPx)
+  if (seen.at >= drawn.first && seen.end <= drawn.last) {
+    const kept = rowsShownOf(heights, drawn.first, drawn.last)
+    const isSame = kept.topPx === drawn.topPx && kept.wholePx === drawn.wholePx && kept.heights.every((one, at) => one === drawn.heights[at])
+    return isSame ? null : { shown: kept, isKept: true }
   }
+  const around = rowsAround(heights, topPx, viewPx)
+  return { shown: rowsShownOf(heights, around.first, around.last), isKept: false }
 }
 
 // Why: a box drawn again keeps its old listener; only the box held now answers its scroll.
 /** @purity non-pure */
-function onScrollWhileHeld(scroller: HTMLElement, isHeld: () => boolean, scrolled: (topPx: number) => void, after: () => void): void {
+function onScrollWhileHeld(scroller: HTMLElement, isHeld: () => boolean, scrolled: () => void): void {
   scroller.addEventListener('scroll', /** @purity non-pure */ () => {
-    if (!isHeld()) return
-    scrolled(Number(scroller.scrollTop) || 0)
-    after()
+    if (isHeld()) scrolled()
   })
 }
 
 interface RowWindowWays {
-  readonly write: (shown: RowsShown) => void
-  readonly linesIn: (scroller: HTMLElement) => Iterable<HTMLElement>
+  readonly keepsRows: boolean
+  readonly write: (shown: RowsShown, isKept: boolean) => void
+  readonly rowsReadIn: (scroller: HTMLElement, shown: RowsShown) => ReadonlyMap<number, number>
   readonly abovePxIn: (scroller: HTMLElement) => number
   readonly unreadViewPx: number | null
   readonly onMoved: () => void
 }
 
+interface RowWindowState {
+  heights: RowHeights
+  viewPx: number | null
+  shown: RowsShown
+  scroller: HTMLElement | null
+  revealAt: number | null
+  isReadOwed: boolean
+}
+
+/** @purity non-pure */
+function rowsDrawnAt(state: RowWindowState, ways: RowWindowWays, topPx: number, isForced: boolean): void {
+  const view = state.viewPx ?? ways.unreadViewPx
+  if (view === null) return
+  const around = rowsAround(state.heights, topPx, view)
+  const drawn = isForced ? null : rowsToDraw(state.shown, state.heights, topPx, view)
+  const next = isForced || (drawn?.isKept === true && !ways.keepsRows) ? { shown: rowsShownOf(state.heights, around.first, around.last), isKept: false } : drawn
+  if (next === null) return
+  state.shown = next.shown
+  ways.write(next.shown, next.isKept)
+  if (!next.isKept) rowsReadOwed(state, ways)
+  ways.onMoved()
+}
+
+// Why: a scroll writes nothing; the next paint reads first and writes after (atNextPaint), then tells the shell.
+/** @purity non-pure */
+function rowsReadOwed(state: RowWindowState, ways: RowWindowWays): void {
+  if (!state.isReadOwed) atNextPaint(() => rowsReadAtPaint(state, ways))
+  state.isReadOwed = true
+}
+
+/** @purity non-pure */
+function rowsReadAtPaint(state: RowWindowState, ways: RowWindowWays): (() => void) | void {
+  state.isReadOwed = false
+  const now = state.scroller
+  if (now === null || !now.isConnected || typeof now.getBoundingClientRect !== 'function') return
+  const read = linesReadIn(now, ways.rowsReadIn(now, state.shown), ways.abovePxIn(now))
+  return /** @purity non-pure */ () => void (state.scroller === now && rowsSettled(state, ways, now, read))
+}
+
+// Spec: IMPS-2059, RW-19
+/** @purity non-pure */
+function rowsSettled(state: RowWindowState, ways: RowWindowWays, now: HTMLElement, read: LinesRead): void {
+  const before = state.heights
+  state.heights = heightsAfterRead(before, read.rows)
+  state.viewPx = read.viewPx ?? state.viewPx
+  const kept = topKept(before, state.heights, read.topPx)
+  const topPx = state.revealAt === null || state.viewPx === null ? kept : revealedTopPx(state.revealAt, kept, state.viewPx, state.heights.tops)
+  state.revealAt = null
+  rowsDrawnAt(state, ways, topPx, false)
+  if (topPx !== read.topPx) now.scrollTop = topPx
+}
+
 // Spec: IMPS-2059, IMPS-2064, IMPS-2055, IMPS-2061
-// Why: a scroll draws the rows it brings in; the drawn rows are read at the next paint, never right after the write.
 /** @purity non-pure */
 function rowWindowOf(ways: RowWindowWays) {
-  let rowPx = 0
-  let viewPx: number | null = null
-  let count = 0
-  let shown: RowsShown = { first: 0, last: 0, rowPx: 0 }
-  let scroller: HTMLElement | null = null
-  let revealAt: number | null = null
-  /** @purity non-pure */
-  const drawAt = (topPx: number, isForced: boolean): void => {
-    const view = viewPx ?? ways.unreadViewPx
-    const next = view === null ? null : isForced ? { ...rowsAround(count, topPx, view, rowPx), rowPx } : rowsToDraw(shown, count, topPx, view, rowPx)
-    if (next === null) return
-    shown = next
-    ways.write(next)
-  }
-  /** @purity non-pure */
-  const readDrawn = (): void => {
-    const now = scroller
-    if (now === null || !now.isConnected || typeof now.getBoundingClientRect !== 'function') return
-    const read = linesReadIn(now, ways.linesIn(now), ways.abovePxIn(now))
-    const measured = rowsMeasured(read, rowPx, viewPx, revealAt)
-    rowPx = measured.rowPx
-    viewPx = measured.viewPx
-    revealAt = null
-    drawAt(measured.topPx, false)
-    if (measured.topPx !== read.topPx) now.scrollTop = measured.topPx
-  }
-  const oweRead = owedAtNextPaint(readDrawn)
+  const empty = unreadRowsOf(0, 0)
+  const state: RowWindowState = { heights: empty, viewPx: null, shown: rowsShownOf(empty, 0, 0), scroller: null, revealAt: null, isReadOwed: false }
   return {
     /** @purity non-pure */
     hold(held: HTMLElement, rows: number, drawn: RowsShown): void {
-      scroller = held
-      count = rows
-      rowPx = drawn.rowPx
-      shown = drawn
-      onScrollWhileHeld(held, () => scroller === held, (topPx) => drawAt(topPx, false), ways.onMoved)
-      oweRead()
+      state.scroller = held
+      state.heights = unreadRowsOf(rows, drawn.unreadPx)
+      state.shown = drawn
+      onScrollWhileHeld(held, () => state.scroller === held, /** @purity non-pure */ () => {
+        rowsReadOwed(state, ways)
+        ways.onMoved()
+      })
+      rowsReadOwed(state, ways)
     },
     /** @purity non-pure */
     recount(rows: number, topPx: number): void {
-      count = rows
-      drawAt(topPx, true)
+      state.heights = unreadRowsOf(rows, state.heights.unreadPx)
+      rowsDrawnAt(state, ways, topPx, true)
     },
     /** @purity non-pure */
     reveal(at: number): void {
-      revealAt = at
-      oweRead()
+      state.revealAt = at
+      rowsReadOwed(state, ways)
     },
     /** @purity semi-pure-mutable */
-    openShown: (rows: number, boxPx: number, guessPx: number | null): RowsShown => ({ ...rowsAround(rows, 0, viewPx ?? boxPx, guessPx ?? rowPx), rowPx: guessPx ?? rowPx }),
+    openShown: (rows: number, boxPx: number, guessPx: number | null): RowsShown => rowsShownAtOpen(rows, state.viewPx ?? boxPx, guessPx ?? state.heights.unreadPx),
     /** @purity non-pure */
     forget(): void {
-      scroller = null
-      viewPx = null
+      state.scroller = null
+      state.viewPx = null
     },
   }
+}
+
+// Spec: IMPS-2059, IMPS-2061
+/** @purity semi-pure-mutable */
+function tableRowsReadIn(drawnBox: HTMLElement): ReadonlyMap<number, number> {
+  const read = new Map<number, number>()
+  for (const line of drawnBox.querySelectorAll<HTMLElement>('tbody tr')) {
+    const at = Number(line.getAttribute(ROW_AT_ATTRIBUTE))
+    read.set(at, Math.max(read.get(at) ?? 0, Math.ceil(line.getBoundingClientRect().height)))
+  }
+  return read
 }
 
 // Spec: IMPS-2059, IMPS-2055, RW-19
@@ -1689,11 +1820,12 @@ function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
   let held: HeldTable | null = null
   const lines = rowWindowOf({
     /** @purity non-pure */
-    write: (shown) => {
-      if (box !== null && held !== null) rowsRewritten(host, box, held.table, held.sizing, shown)
+    write: (shown, isKept) => {
+      if (box !== null && isKept) rowsPlaced(box, shown)
+      else if (box !== null && held !== null) rowsRewritten(host, box, held.table, held.sizing, shown)
     },
-    /** @purity non-pure */
-    linesIn: (drawnBox) => drawnBox.querySelectorAll<HTMLElement>('tbody tr'),
+    keepsRows: true,
+    rowsReadIn: tableRowsReadIn,
     /** @purity non-pure */
     abovePxIn: (drawnBox) => drawnBox.querySelector(`[${TABLE_PANE_ATTRIBUTE}="${TABLE_PANES.heading}"]`)?.getBoundingClientRect().height ?? 0,
     unreadViewPx: null,

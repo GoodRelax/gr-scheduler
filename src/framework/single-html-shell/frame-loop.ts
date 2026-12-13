@@ -338,6 +338,9 @@ export interface ScreenWiring {
   readonly focusPropertyField?: (row: string) => unknown
   readonly readWatermarkUnlockAnswer?: () => string
   readonly readPastedRelayAddress?: () => string
+  // Spec: IMPS-2055, IMPS-2061
+  // Why: the surface's one callback at the next paint, where every read runs before any write.
+  readonly atNextPaint?: (read: () => (() => void) | void) => void
   readonly openInNewTab?: (address: string) => void
   // Trap: answers a row ID or FOCUS_ON_DOCUMENT_BODY, never the field's contents (FR-102 MUST NOT).
   readonly readFocusPosition?: () => string

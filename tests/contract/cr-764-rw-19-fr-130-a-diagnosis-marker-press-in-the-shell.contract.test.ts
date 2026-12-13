@@ -172,8 +172,8 @@ const rowsIn = (container: FakeElement): FakeElement[] => {
   const fixed = new Set(selfAndDescendants(container).filter((one) => one.getAttribute('data-table-pane') === 'fixedRows').flatMap((one) => selfAndDescendants(one)))
   return selfAndDescendants(container).filter((one) => one.tagName === 'TR' && !head.has(one) && fixed.has(one))
 }
-// Why: every line carries the table's row height (IMPS-2059); the mark is the rest of its style.
-const markOf = (line: FakeElement | undefined): string => (line?.getAttribute('style') ?? '').replace(/height:[^;]*;/, '')
+// Why: the mark is drawn on the cells (IMPS-2060); the first cell of the fixed pane carries its top, bottom and left.
+const markOf = (line: FakeElement | undefined): string => /box-shadow:[^;]*;/.exec((line?.children[0] as FakeElement | undefined)?.getAttribute('style') ?? '')?.[0] ?? ''
 // Spec: RW-11
 const chosenTab = (stage: WindowStage): string | null =>
   ((needReport(stage) as unknown as { tabEntries?: readonly { icon: string; isChosen: boolean }[] }).tabEntries ?? []).find((one) => one.isChosen)?.icon ?? null

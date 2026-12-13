@@ -258,6 +258,26 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
   }
 }
 
+export type PaintRead = () => (() => void) | void
+
+const paintReadsOf = new WeakMap<object, PaintRead[]>()
+
+// Spec: IMPS-2055, IMPS-2061
+// Why: the next paint runs every read, then the writes they return; a host with none runs both at once.
+/** @purity non-pure */
+export function atNextPaint(read: PaintRead): void {
+  const raf = globalThis.requestAnimationFrame
+  if (typeof raf !== 'function') return void read()?.()
+  const asked = paintReadsOf.get(raf)
+  if (asked !== undefined) return void asked.push(read)
+  const reads = [read]
+  paintReadsOf.set(raf, reads)
+  raf(/** @purity non-pure */ () => {
+    paintReadsOf.delete(raf)
+    for (const write of reads.map((one) => one())) write?.()
+  })
+}
+
 type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
 
 export interface WindowReaders {
@@ -271,6 +291,7 @@ export interface WindowReaders {
   readonly noteTextEntryFocus: () => boolean
   readonly takeBackTextEntry: () => boolean
   readonly readPastedRelayAddress: () => string
+  readonly atNextPaint: (read: PaintRead) => void
 }
 
 interface TableWindowInput {
@@ -316,6 +337,6 @@ export function windowReadersOf(
   const takeBackTextEntry = (): boolean => tableWindows.some((one) => one.takeBackTextEntry()) || painters.fields.takeBackTextEntry()
   return {
     readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput,
-    noteTextEntryFocus, takeBackTextEntry, readPastedRelayAddress: painters.fields.readPastedRelayAddress,
+    noteTextEntryFocus, takeBackTextEntry, readPastedRelayAddress: painters.fields.readPastedRelayAddress, atNextPaint,
   }
 }

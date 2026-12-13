@@ -7,6 +7,7 @@ import { readStateMachineView } from '../../contract/state-machine-manuscript'
 import { taskBodyPoint } from '../live-app'
 import { VIEWPORT, icon, launch, openByDrop, openThroughIc1, readDocument, settle } from '../../use-case/uc-harness'
 import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
+import { listedRowCount } from '../table-window-rows'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -310,14 +311,8 @@ test('DFC-3302: a word composed through the browser IME stays in the same search
       const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
       return rows.map((row) => row.map((one) => one.textContent ?? '').join('').trim())
     }, SEARCH)
-  // Why: CR-892 (IMPS-2059) draws only the rows near the view; the rows pane is as tall as every listed row.
-  const listedCount = (): Promise<number> =>
-    page.evaluate((s) => {
-      const pane = document.querySelector(`${s} [data-table-pane="rows"]`)
-      const line = document.querySelector(`${s} tbody tr`)
-      const rowPx = line?.getBoundingClientRect().height ?? 0
-      return pane === null || rowPx <= 0 ? 0 : Math.round(pane.getBoundingClientRect().height / rowPx)
-    }, SEARCH)
+  // Why: CR-892 (IMPS-2059) draws only the rows near the view; the last row's place counts every listed row.
+  const listedCount = (): Promise<number> => listedRowCount(page, SEARCH)
   const all = await rowTexts()
   const allCount = await listedCount()
   const names = (await readDocument(page)).scheduleData.tasks.map((one) => String(one['name'] ?? '')).filter((one) => one.length >= 2)

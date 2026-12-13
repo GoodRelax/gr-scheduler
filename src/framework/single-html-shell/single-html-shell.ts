@@ -105,6 +105,13 @@ function windowReadersOf(read: () => WindowReaders | null) {
     takeBackTextEntry: (): boolean => read()?.takeBackTextEntry() === true,
     /** @purity semi-pure-mutable */
     readPastedRelayAddress: (): string => read()?.readPastedRelayAddress() ?? '',
+    // Spec: IMPS-2055, IMPS-2061
+    /** @purity non-pure */
+    atNextPaint: (paintRead: () => (() => void) | void): void => {
+      const readers = read()
+      if (readers === null) paintRead()?.()
+      else readers.atNextPaint(paintRead)
+    },
   }
 }
 

@@ -74,4 +74,14 @@ describe('searchTableElement', () => {
     expect(jumps).toHaveLength(1)
     expect(jumps[0]?.textContent).toBe('Alpha')
   })
+
+  // Spec: RW-14, RW-19, IMPS-2060
+  it('draws the current row\'s frame on its cells, so no frame line stands where the fixed pane meets the rest', () => {
+    const { all } = drawn({ rows: [ROWS[0], { ...ROWS[1], isCurrent: true }] as unknown as DrawnTable['rows'] })
+    const current = named(all, 'TR').filter((line) => line.getAttribute('data-row-at') === '1')
+    const framed = current.flatMap((line) => line.children as unknown as FakeElement[]).map((cell) => cell.getAttribute('style') ?? '')
+    expect(current.every((line) => !(line.getAttribute('style') ?? '').includes('outline')), 'no frame on a line').toBe(true)
+    expect(framed.every((style) => style.includes('inset 0 2px 0') && style.includes('inset 0 -2px 0')), 'top and bottom on every cell').toBe(true)
+    expect(framed.map((style) => [style.includes('inset 2px 0 0'), style.includes('inset -2px 0 0')])).toEqual([[true, false], [false, true]])
+  })
 })

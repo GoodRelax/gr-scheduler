@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { atNextPaint } from '../../src/framework/dom-screen-surface/window-frame-drawing'
 import { frameValuesHoldOf, owePartReread } from '../../src/framework/single-html-shell/frame-run'
 
 type Parts = Parameters<typeof owePartReread>[0]
@@ -27,7 +28,7 @@ const paint = (): void => {
 }
 
 // Why: only what the read touches: a still pointer at (10, 20), no press, and a surface that counts its reads.
-function partsCounting(): { readonly parts: Parts; readonly reads: () => number } {
+function partsCounting(log: string[] = []): { readonly parts: Parts; readonly reads: () => number } {
   let reads = 0
   const frameValues = frameValuesHoldOf()
   frameValues.hold({} as never)
@@ -36,9 +37,11 @@ function partsCounting(): { readonly parts: Parts; readonly reads: () => number 
     underPointer: { pointerAt: () => ({ x: 10, y: 20 }), holdPartStill: () => false },
     pointerPress: { pressed: () => null },
     screen: {
+      atNextPaint,
       surface: {
         readScreenPartAt: () => {
           reads += 1
+          log.push('part read')
           return null
         },
       },
@@ -75,5 +78,18 @@ describe('IMPS-2055 -- the part under the pointer is read at the next paint', ()
     owePartReread(parts)
     paint()
     expect(reads()).toBe(2)
+  })
+
+  it('Given a table window owes its read and its write at the next paint When the part is owed after it Then the part is read before the table writes', () => {
+    const log: string[] = []
+    const { parts } = partsCounting(log)
+    atNextPaint(() => {
+      log.push('table read')
+      return () => log.push('table write')
+    })
+    owePartReread(parts)
+    expect(paints, 'one callback at the next paint').toHaveLength(1)
+    paint()
+    expect(log).toEqual(['table read', 'part read', 'table write'])
   })
 })

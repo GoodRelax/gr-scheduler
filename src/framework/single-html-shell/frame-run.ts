@@ -611,20 +611,28 @@ export function runFrame(parts: FrameLoopParts): void {
 export function ask(parts: FrameLoopParts): void {
   if (parts.frameValues.isOwed()) return
   parts.frameValues.markOwed()
-  const raf = globalThis.requestAnimationFrame
-  if (typeof raf === 'function') raf(() => runAskedFrame(parts))
-  else runAskedFrame(parts)
+  atNextPaint(parts, /** @purity non-pure */ () => {
+    payOwedPartReread(parts)
+    return () => runAskedFrame(parts)
+  })
 }
 
 // Spec: IMPS-2055, IMPS-2061
-// Why: at the start of the next paint the host has laid out what was drawn, so the read costs no layout; a frame
-// asked meanwhile pays the debt first, so the read still comes before that frame's writes.
+// Why: at the start of the next paint the host has laid out what was drawn, so the read costs no layout; it runs with
+// the other reads of that paint, before any write there, an asked frame's included (atNextPaint).
 /** @purity non-pure */
 export function owePartReread(parts: FrameLoopParts): void {
-  if (!parts.frameValues.owePartReread()) return
+  if (parts.frameValues.owePartReread()) atNextPaint(parts, () => payOwedPartReread(parts))
+}
+
+// Spec: IMPS-2055, IMPS-2061
+// Why: the surface's next paint when it has one; a host with no surface takes its own, or runs at once.
+/** @purity non-pure */
+function atNextPaint(parts: FrameLoopParts, read: () => (() => void) | void): void {
   const raf = globalThis.requestAnimationFrame
-  if (typeof raf === 'function') raf(() => payOwedPartReread(parts))
-  else payOwedPartReread(parts)
+  if (parts.screen?.atNextPaint !== undefined) parts.screen.atNextPaint(read)
+  else if (typeof raf === 'function') raf(() => read()?.())
+  else read()?.()
 }
 
 /** @purity non-pure */
