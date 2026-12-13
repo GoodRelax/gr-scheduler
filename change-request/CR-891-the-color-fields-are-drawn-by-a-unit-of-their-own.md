@@ -57,7 +57,7 @@
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
 1. ⭐ **テーマ色の欄（`swatchFieldElements`）も色の欄と一緒に移した。** 指示の範囲は `CV-9` の色の欄だったが、テーマ色の欄は色の欄と同じ見本の部品 4 つを呼ぶ。残すと `UF-106` が `UF-247` の部品を import し直すか、部品を写すことになる。`S-530`・`S-531`（囲み）は `IMPS-163` の値でもあり、指示が名指した値がそもそも 2 つの欄にまたがっていた。
-2. ⭐ **`commitOnPress` を `UF-107` へ移し、押しの前に呼ぶ手を必須の引数で受ける形にした。** 今 `commitOnPress` を呼ぶ 5 か所 —— 色の名の見本（`colorChoiceElement`）・テーマに戻す入口（`themeEntryElement`）・透明の入口（`transparentEntryElement`）・押す入口（`pressElement`、`FX-7`）・親のリンクの ×（`linkFieldElements`、`WL-16`）—— は、5 か所とも今と同じく押すたびに開いたカスタムカラーの入力を閉じる。その手を `UF-247` が出し（例 `forgetCustomColor`）、5 か所がそれぞれ渡す。押しの処理の順（入力を閉じる → `change` を 1 回送る → 焦点を放す）は今と同じ 1 つの `click` の手の中に残る。⚠️ 代わりの案 —— `UF-106` に残して `UF-247` が `UF-106` を import する —— は、3 つのユニットの間に巡回を作るので採らなかった。
+2. ⭐ **`commitOnPress` を `UF-107` へ移し、押しの前に呼ぶ手を必須の引数で受ける形にした。** 今 `commitOnPress` を呼ぶ 5 か所 —— 色の欄の名の見本とテーマ色の欄の見本（どちらも `colorChoiceElement`）・テーマに戻す入口（`themeEntryElement`）・透明の入口（`transparentEntryElement`）・押す入口（`pressElement`、`FX-7`）・親のリンクの ×（`linkFieldElements`、`WL-16`）—— は、5 か所とも今と同じく押すたびに開いたカスタムカラーの入力を閉じる。その手を `UF-247` が出し（例 `forgetCustomColor`）、5 か所がそれぞれ渡す。押しの処理の順（入力を閉じる → `change` を 1 回送る → 焦点を放す）は今と同じ 1 つの `click` の手の中に残る。⚠️ 代わりの案 —— `UF-106` に残して `UF-247` が `UF-106` を import する —— は、3 つのユニットの間に巡回を作るので採らなかった。
 3. ⭐ **`letGoOnChange`・`markChosen` と定数 6 つ（`FIELD_ROW_ATTRIBUTE`・`HOST_CHANGE`・`HOST_CLICK`・`PRESSED_ATTRIBUTE`・`PRESSED_VALUE`・`CHOSEN_ATTRIBUTE`）も `UF-107` へ移した。** `UF-107` はパネルの `change` を聞いて確定を返す（`IF-9`、`field-editing.ts` の `keepFieldChange`）ので、押しや入力の変化を確定として運び焦点を放す手（`IF-9`・`MH-2`）と、押して選ぶ入口に選ばれている印を付ける手は `UF-107` の責務に入る。`UF-107` は約 871 → 約 910 行で、1,000 を超えない。
 4. ⭐ **ファイルの名を `color-field-drawing.ts` とした。** 兄弟の名の形（〈描く UI パーツ〉`-drawing.ts`）に倣い、`CV-9` の見出し「色の欄」を英語にした。テーマ色の欄も「〈何の〉色の欄」なので、同じ名に入る。`color-swatch-fields-drawing.ts` も考えたが、「見本」は欄の部品の名であって欄の名ではない。
 5. ⭐ **`colorFieldIdentity` のほかは、移す関数の名を変えない**（`swatchFieldElements` を含む）。移しを名の変更と混ぜると、Verifier が「振る舞いが変わらない」ことを差分で読めなくなる。`swatchFieldElements` の名がテーマ色の欄を名指さないことは、別の CR で直してよい。
@@ -76,11 +76,11 @@
 | 3 | `UF-107` の責務の升に 1 文足す | 表 T-075 の `UF-107` | 同上（今 628 行） |
 | 4 | ユニットの数 224 → 225 | 表 T-074 の `SU-3` | 同上（今 284 行） |
 | 5 | ファイルの升と理由の升を直す | 表 T-063 の `UT-12` | 同上（今 384 行） |
-| 6 | `UF` の行の数 224 → 225 | 行 ID の接頭辞の登録簿の `UF` 行の最後の欄（数） | `docs/spec/_assets/tbl-row-id-prefixes.md`（今 247 行） |
-| 7 | `"UF": 224` → `"UF": 225` | — | `docs/spec/_source/source-relations.json`（今 1753 行） |
+| 6 | `UF` の行の数 224 → 225（`npm run gen` が書き直す。手で直さない） | 行 ID の接頭辞の登録簿の `UF` 行の最後の欄（数） | `docs/spec/_assets/tbl-row-id-prefixes.md`（今 247 行） |
+| 7 | `"UF": 224` → `"UF": 225`（`npm run gen` が書き直す。手で直さない） | — | `docs/spec/_source/source-relations.json`（今 1753 行） |
 | 8 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md`（統合役が書く —— 9 節） |
 
-⚠️ 6 と 7 は `CR-882`（`cea572a8`、`UF-245`・`UF-246` を足した commit）が `SU-3` と一緒に直した 2 か所である。⭐ 6 は `npm run gen` が書き直すかを先に確かめ、書き直さなければ手で直す。
+⚠️ 6 と 7 は `CR-882`（`cea572a8`、`UF-245`・`UF-246` を足した commit）が `SU-3` と一緒に動かした 2 か所である。⭐ 2 つとも生成物である —— `tbl-row-id-prefixes.md` は `row_id_prefixes_json_to_md.py`（`gen:prefixes`）が、`source-relations.json` は `source_relations.py`（`gen:relations`）が、仕様の表から数を数えて毎回書き直す。⇒ 1〜5 を当てた後に `npm run gen` を打ち、2 つが 225 になったことを確かめる。⛔ 手で直さない（手の直しは次の生成で上書きされる）。⚠️ 開いている PR 97（`CR-890`）も `tbl-row-id-prefixes.md` に触れる —— 取り込むときは生成し直せば済む。
 
 ### 1.1 `UF-106`（直した後の責務の升）
 
@@ -145,7 +145,7 @@ induced.py T-075 UF-106 UF-107 SU-3 T-063 : 種 5 / 5、種の間の辺 2、閉�
 | `checkerColor` | 459〜464 | `S-336`・`S-337` |
 | 定数 `UNSET_COLOR_VALUE`・`TRANSPARENT_PAINT`・`CHECKER_TILE_SPAN`・`SWATCH_BORDER_PX`・`COLOR_CHOICE_ATTRIBUTE` | 466〜471 | 472〜477 の 6 つは 3.2 へ |
 | `checkerPattern`・`swatchPaint`・`choiceSwatchBorder`・`swatchBox`・`choiceSide`・`chosenOutline`・`paletteNamesOf` | 479〜519・527〜535 | `choiceSide` は `fieldSizes().controlMinHeight` の代わりに `NOT_STORED_PROPERTY_FIELD_SIZES['S-186']` を読む（同じ値）。⭐ `choiceSwatchBorder` の `// Trap:` の注（「this file is imported by dom-screen-surface.ts」）を、UF-247 の事実に直す —— 「dom-screen-surface.ts は UF-106 を通してこのファイルを import するので、モジュールの頭で PAINT を読むと何も見えない」 |
-| 定数 `UNSEEN_COLOR_INPUT`・状態 `openCustomColor`・`hostColorInput`・`openHostPicker` | 537〜573 のうち | `colorFieldIdentity`（542〜545）は 3.2 へ |
+| 定数 `UNSEEN_COLOR_INPUT`・状態 `openCustomColor`・`hostColorInput`・`openHostPicker` | 537〜573 のうち | `colorFieldIdentity`（541〜545）は 3.2 へ |
 | `swatchButton`・`colorChoiceElement`・`paletteOrderOf`・`transparentOf`・`colorSlotElement`・`colorGridStyle`・`glyphSwatchStyle`・`customEntryElement`・`themeEntryElement`・`transparentEntryElement`・`holdColorFocusTarget`・`colorFieldElements`・`swatchFieldElements` | 598〜793 | `colorGridStyle` は `fieldSizes().taskGroupGap` の代わりに `NOT_STORED_PROPERTY_FIELD_SIZES['S-191']` を読み（同じ値）、`// Spec:` の注に `S-191` を足す。`colorChoiceElement`・`themeEntryElement`・`transparentEntryElement` の 3 か所は `commitOnPress` に色の状態を消す手を渡す |
 | `forgetClosedCustomColor` | 809〜819 | |
 | 色の状態を消す手（新しい関数 1 つ。名は Implementer が NEIM で付ける。例 `forgetCustomColor`） | — | `openCustomColor.identity = null` の 1 行を包む。今 `commitOnPress` が中で行っている |
@@ -186,7 +186,7 @@ UF-106 properties-panel-drawing.ts ──→ UF-247 color-field-drawing.ts ─�
 | ID | 種類 | 文 |
 | --- | --- | --- |
 | CS-1 | 常時 | `GRS` は、`fillPropertiesPanel` が描くプロパティパネルの要素・属性・見た目の文字列・並びを、切り出しの前と 1 字も違わない形で描くこと。 |
-| CS-2 | 事象 | 色の欄の名の見本・テーマに戻す入口・透明の入口・押す入口（`FX-7`）・親のリンクの × のどれかを押したとき、`GRS` は、開いたカスタムカラーの入力を閉じ、`change` を 1 回送り、焦点を放すことを、この順で行うこと。 |
+| CS-2 | 事象 | 色の欄の名の見本・テーマに戻す入口・透明の入口・テーマ色の欄の見本・押す入口（`FX-7`）・親のリンクの × のどれかを押したとき、`GRS` は、開いたカスタムカラーの入力を閉じ、`change` を 1 回送り、焦点を放すことを、この順で行うこと。 |
 | CS-3 | 常時 | `color-field-drawing.ts` は、`properties-panel-drawing.ts` を import しないこと。`field-editing.ts` は、`properties-panel-drawing.ts` と `color-field-drawing.ts` を import しないこと。`color-field-drawing.ts` は、`dom-screen-surface.ts` から import した値（`PAINT`・`SCREEN_COLORS`・`NOT_STORED_PROPERTY_FIELD_SIZES` ほか）を、モジュールの頭で読まず、関数が呼ばれたときに読むこと。 |
 | CS-4 | 常時 | `properties-panel-drawing.ts` の手書きの行は、1533 行以下であること。⭐ 見積もりは約 1,200 行（1548 − 352 ＋ 約 6）で、上限まで 300 行余りの余裕がある。 |
 | CS-5 | 常時 | `color-field-drawing.ts` と `field-editing.ts` の手書きの行は、どちらも 1,000 行以下であること。 |
@@ -308,3 +308,12 @@ for n in markChosen colorFieldIdentity letGoOnChange commitOnPress PRESSED_ATTRI
 | 低-9 `UF-247` の升の「その欄」 | 指す物の名「カスタムカラーの入口を押した色の欄」に改めた（1.2） |
 | 低-10 「色を見本で選ぶ欄」は用語集に無い | 「色の欄とテーマ色の欄」に改めた（題・1.1・1.2・1.5・②） |
 | 低-11 Gherkin の Given・`S-191` の注 | MK-13 の場面に Given を足し、`colorGridStyle` の注に `S-191` を足すことを 3.1 に書いた |
+
+### 10.1 確かめ直し（`pr96-review/review-r2.md`、commit `01324ba4`）への対応
+
+| 指摘 | 対応 |
+| --- | --- |
+| 中-A `CS-2` からテーマ色の欄の見本が抜けた | `CS-2` にテーマ色の欄の見本を戻し、0.③-2 を「色の欄の名の見本とテーマ色の欄の見本（どちらも `colorChoiceElement`）」にした。`swatchFieldElements` は `colorChoiceElement` を呼ぶので、テーマ色の欄の見本の押しも開いたカスタムカラーの入力を閉じる |
+| 低-B 1 節の 6・7 は生成物 | 「`npm run gen` が書き直す。手で直さない」と書き、生成器の名を添えた |
+| 低-C PR の本文の handoff の文案の古い句 | 「色の欄とテーマ色の欄を UF-247 へ切り出す」に直した |
+| 小-D `colorFieldIdentity` の行の範囲 | 3.1 も 541〜545 にそろえた |
