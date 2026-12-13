@@ -132,6 +132,9 @@ test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, tab
         await page.keyboard.down('Alt')
         await page.mouse.move(xOf(toMinute) + 0.1, y)
       }
+      // Why: the tentative picture of the last move is drawn in the next frame; read before it, a loaded machine
+      // showed the picture of an earlier move (frames held 200 ms: "step 1" red, green with this frame).
+      await frame(page)
       const tentative = await page.evaluate(() =>
         [...document.querySelectorAll('[data-figure$="-plan"]')].map((e): [number, number] => {
           const r = e.getBoundingClientRect()
@@ -564,8 +567,11 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
     const childShowModesOf = (all: Awaited<ReturnType<typeof groups>>, id: string): string[] =>
       all.filter((one) => one.parentId === id).sort((a, b) => a.order - b.order).map((one) => `${one.name}:${one.showMode}`)
     const everyChildHidden = (modes: string[]): boolean => modes.length > 0 && modes.every((one) => one.endsWith(':hiddenUntilZoomIn'))
-    const look = (): Promise<{ copy: boolean; controls: number; frames: number; ring: number | null; lineX: number | null }> =>
-      page.evaluate(() => {
+    // Why: afterFrame waits the frame inside the same call as the reading -- one round trip a point instead of two;
+    // the reading runs in a task after that frame, where the separate frame() call left it (GT-2 d14f0f65e: 60 s out).
+    const look = (afterFrame = false): Promise<{ copy: boolean; controls: number; frames: number; ring: number | null; lineX: number | null }> =>
+      page.evaluate(async (afterFrame) => {
+        if (afterFrame) await new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done, 0)))
         const tree = document.querySelector('[data-role="Task Group Title Tree"]')!
         const controls = [...tree.querySelectorAll('[data-role="Task Group Buttons"], [data-role="Pin Button"], [data-icon]')].filter(
           (one) => getComputedStyle(one).visibility === 'visible' && one.getBoundingClientRect().width > 0,
@@ -583,7 +589,7 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
           ring: ring ? Math.round(ring.getBoundingClientRect().x) : null,
           lineX: line ? Math.round(line.getBoundingClientRect().x) : null,
         }
-      })
+      }, afterFrame)
     const all = await groups()
     const signIn = all.find((one) => one.name === 'Phone Sign In')!
     const gates = all.find((one) => one.name === 'Phase Gates')!
@@ -613,8 +619,7 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
     const missing = { copy: 0, controls: 0, frames: 0 }
     for (let y = start.y + 2; y < 650; y += 3) {
       await page.mouse.move(start.x + 40, y)
-      await frame(page)
-      const seen = await look()
+      const seen = await look(true)
       if (!seen.copy) missing.copy += 1
       if (seen.controls > 0) missing.controls += 1
       if (seen.frames > 0) missing.frames += 1
@@ -626,9 +631,10 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
       const rings = new Set<number>()
       for (const x of [10, 50, 90, 130, 170]) {
         await page.mouse.move(x, y)
-        await frame(page)
-        const ring = (await look()).ring
+        const ring = (await look(true)).ring
         if (ring !== null) rings.add(ring)
+        // Why: the verdict at this y is "two rings differ"; once two do, the points left can not change it.
+        if (rings.size > 1) break
       }
       followed = rings.size > 1
     }
@@ -638,8 +644,7 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
     await settle(page)
     const hovered = (await boxOf(page, `${rowOf(gates.id)} > span`))!
     await page.mouse.move(hovered.x + 20, hovered.y + hovered.h / 2)
-    await frame(page)
-    expect((await look()).controls, 'step 4: after Esc the controls show again on hover').toBeGreaterThan(0)
+    expect((await look(true)).controls, 'step 4: after Esc the controls show again on hover').toBeGreaterThan(0)
 
     await pressRowEntry(settings.id, 'IC-60')
     await pressRowEntry(signIn.id, 'IC-77')
@@ -654,11 +659,9 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
       await frame(page)
     }
     await page.mouse.move(20, folded.y + folded.h + 1)
-    await frame(page)
-    const shallow = await look()
+    const shallow = await look(true)
     await page.mouse.move(140, folded.y + folded.h + 1)
-    await frame(page)
-    const deep = await look()
+    const deep = await look(true)
     expect(deep.lineX! > shallow.lineX! && deep.ring! > shallow.ring!, 'step 3: moving right under the folded row draws a deeper line and ring').toBe(true)
     expect(deep.frames, 'step 2: no frame, the pinned row included').toBe(0)
     await page.mouse.up()
