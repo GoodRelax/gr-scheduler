@@ -16,6 +16,7 @@ import {
 import {
   actualEndOf,
   dateFromWorkingDays,
+  dayFromSerial,
   dayOf,
   edgeInstantOf,
   instantOnSideReader,
@@ -195,12 +196,19 @@ export interface ScheduleLayout {
 }
 
 // Spec: LC-3, IMPS-2051
-// Why: laid out once per what the layout reads; the view place is applied after, by layoutInView, so a scroll lays out nothing.
-// Trap: laidOut stands at the view place it was laid at across and at no scroll down; read it only through layoutInView.
+// Trap: laidOut stands at its own origin (documentOriginOf) and no scroll; only layoutInView applies the view place.
 export interface DocumentLayout {
   readonly laidOut: ScheduleLayout
   readonly scrollAreaY: number
   readonly pinnedIdsPlaced: ReadonlySet<string>
+}
+
+// Spec: LC-3, IMPS-2051
+// Why: the first dated start's day, near the content, whatever the view place: no lane depends on where the view stood.
+/** @purity pure */
+function documentOriginOf(regions: ScreenRegions, firstEdge: number | null): Pick<ScheduleLayout, 'originDay' | 'originX'> & { readonly originSerial: number } {
+  const originSerial = firstEdge === null ? 0 : Math.floor(firstEdge)
+  return { originDay: firstEdge === null ? null : dayFromSerial(originSerial), originSerial, originX: regions.taskGroupArea.x }
 }
 
 export interface StackSafetyCapStop {
@@ -282,6 +290,18 @@ function edgesBySlotOf(asks: readonly EdgeAsk[],
     if (!slot.has(key)) slot.set(key, edgeOf(ask))
   }
   return edges
+}
+
+// Spec: LC-3, IMPS-2051, IMPS-2052
+// Why: an undated Task stands at the document origin, the first dated start's day, never at the view's left edge.
+/** @purity pure */
+function firstDatedEdgeOf(reader: EdgeReader, rows: readonly { readonly id: string }[],
+                          membersByGroup: ReadonlyMap<string, readonly Task[]>, shownTaskUids: ReadonlySet<number> | null): number | null {
+  let first = Number.POSITIVE_INFINITY
+  for (const task of laidTasksOf(rows, membersByGroup, shownTaskUids)) {
+    first = Math.min(first, reader.edge(task.start, 'start', startSideOf(task)) ?? Number.POSITIVE_INFINITY)
+  }
+  return Number.isFinite(first) ? first : null
 }
 
 // Why: the Tasks layoutFromSchedule lays: the members of the drawn rows that the filter keeps (TV-3, FR-003).
@@ -623,8 +643,7 @@ export function documentLayoutOf(
   shownTaskUids: ReadonlySet<number> | null = null,
 ): DocumentLayout {
   const settings = drawnSettingsOf(storedSettings)
-  const { pxPerDay, originDay, originX } = timeAxisOf(storedSettings, regions)
-  const originSerial = originDay === null ? 0 : serialOf(originDay)
+  const { pxPerDay } = timeAxisOf(storedSettings, regions)
 
   const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
   const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
@@ -639,6 +658,7 @@ export function documentLayoutOf(
 
   const within = workingCalendarOf(schedule)
   const reader = dayReaderFor(within, isTimeOfDayVisibleOf(settings), shownInstantReader(schedule, storedSettings.viewTimeZone), laidTasksOf(rows, membersByGroup, shownTaskUids))
+  const { originDay, originSerial, originX } = documentOriginOf(regions, firstDatedEdgeOf(reader, rows, membersByGroup, shownTaskUids))
   // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
   const isYearShownInDates = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
   const placements: TaskPlacement[] = []
@@ -840,24 +860,12 @@ export function documentLayoutOf(
 
 // Spec: T-068, LC-3, IMPS-2051
 /** @purity pure */
-export function layoutFromSchedule(
-  schedule: ScheduleData,
-  storedSettings: DocumentSettings,
-  regions: ScreenRegions,
-  groupDepthCap?: number,
-  taskGroupControlsHeightPx?: number,
-  shownTaskUids: ReadonlySet<number> | null = null,
-): ScheduleLayout {
-  return layoutInView(
-    documentLayoutOf(schedule, storedSettings, regions, groupDepthCap, taskGroupControlsHeightPx, shownTaskUids),
-    storedSettings,
-    regions,
-  )
+export function layoutFromSchedule(...laidFrom: Parameters<typeof documentLayoutOf>): ScheduleLayout {
+  const [, storedSettings, regions] = laidFrom
+  return layoutInView(documentLayoutOf(...laidFrom), storedSettings, regions)
 }
 
 // Spec: LC-3, IMPS-2051, IMPS-2053, OP-10a
-// Why: the view place only moves what is laid out: across by the left edge's day, down by the top edge's task group.
-// Trap: pxPerDay is not read from the view; a day width that changed is a new document layout, never a move.
 /** @purity pure */
 export function layoutInView(documentLayout: DocumentLayout, storedSettings: DocumentSettings, regions: ScreenRegions): ScheduleLayout {
   const laid = documentLayout.laidOut

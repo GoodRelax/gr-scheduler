@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1445 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 277 | 4962 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 277 | 4964 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1070 | 13559 | 13 | 1 | 14 | 6 |
+| **all** | | | 1070 | 13561 | 13 | 1 | 14 | 6 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -1245,7 +1245,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | 2 | - | - | - | IC-20 | - | - | - | - |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | 7 | - | - | - | CV-9, IF-9, MH-2, UF-107 | - | - | - | - |
 | `tests/unit/cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test.ts` | 13 | FR-041 | - | - | CV-4, CV-5, CV-9, MK-13, S-338, S-368, UF-247 | - | - | - | - |
-| `tests/unit/cr-892-imps-2051-a-scroll-lays-out-nothing.test.ts` | 5 | - | - | - | CA-1, LC-3 | - | - | - | - |
+| `tests/unit/cr-892-imps-2051-a-scroll-lays-out-nothing.test.ts` | 7 | - | - | - | CA-1, LC-3 | - | - | - | - |
 | `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | 4 | NFR-002, NFR-003, NFR-014 | - | - | - | - | - | - | - |
 | `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | 4 | NFR-002 | - | - | U-23 | - | - | - | - |
 | `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | 4 | NFR-016 | - | - | - | - | - | - | - |

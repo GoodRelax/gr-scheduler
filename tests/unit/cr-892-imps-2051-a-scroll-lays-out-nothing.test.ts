@@ -112,3 +112,40 @@ describe('CA-1 -- a frame that only scrolls keeps the laid-out document', () => 
     expect(zoomed.documentLayout).not.toBe(first.documentLayout)
   })
 })
+
+// Why: off 3.75 px a day the x sums round, so two Tasks whose spans touch fell into a lane by where the view stood.
+describe('IMPS-2051 -- at every day width the lanes do not depend on where the view stood when the document was laid out', () => {
+  const PLACES: readonly (readonly [string, number, number])[] = [['2026-05-13', 37, 9], ['2027-01-07', 12.5, 30], ['2028-08-01', 50, 60], ['2026-04-02', 3, 1]]
+  const widths = Array.from({ length: 19 }, (_unused, at) => 3.75 * 1.1 ** (at - 6))
+
+  it.each(widths)('day width %f px: moved from the first place equals laid out fresh at each other place, lane for lane', (dayWidthPx) => {
+    const first = { ...placedAt('2026-04-01', 0, 0, 0), dayWidthPx }
+    const document = documentLayoutOf(SCHEDULE, first, REGIONS)
+    for (const [day, percent, top] of PLACES) {
+      const there = { ...placedAt(day, percent, top, 0), dayWidthPx }
+      const moved = layoutInView(document, there, REGIONS)
+      const fresh = layoutFromSchedule(SCHEDULE, there, REGIONS)
+      const freshLane = new Map(fresh.placements.map((one) => [one.taskUid, one.stack]))
+      expect(moved.placements.filter((one) => freshLane.get(one.taskUid) !== one.stack).map((one) => one.taskUid)).toEqual([])
+      expectSameLayout(moved, fresh)
+    }
+  })
+})
+
+describe('IMPS-2052 -- a Task whose start is not read stands on the first dated start, wherever the view stands', () => {
+  const broken = { ...SCHEDULE, tasks: (SCHEDULE.tasks ?? []).map((one, at) => (at === 0 ? { ...one, start: 'not a day' } : one)) }
+  const edgelessUid = (SCHEDULE.tasks ?? [])[0]!.uid
+  const firstStart = (SCHEDULE.tasks ?? []).slice(1).map((one) => one.start ?? '').sort()[0]!
+
+  it('laid out unplaced and moved to a fixed place, the Task sits where a fresh layout puts it and the content does not widen', () => {
+    const unplaced = { ...HERE, scrollPosition: { type: 'automatic' as const } }
+    const moved = layoutInView(documentLayoutOf(broken, unplaced, REGIONS), SCROLLED, REGIONS)
+    const fresh = layoutFromSchedule(broken, SCROLLED, REGIONS)
+    const whole = layoutFromSchedule(SCHEDULE, SCROLLED, REGIONS)
+    expectSameLayout(moved, fresh)
+    const placed = moved.placements.find((one) => one.taskUid === edgelessUid)!
+    const dated = moved.placements.find((one) => one.taskUid !== edgelessUid && (SCHEDULE.tasks ?? []).find((task) => task.uid === one.taskUid)?.start === firstStart)!
+    expect(placed.x).toBeCloseTo(dated.x + (dated.shapeKind === 'milestone' ? dated.width / 2 : 0) - (placed.shapeKind === 'milestone' ? placed.width / 2 : 0), 6)
+    expect(moved.contentWidth).toBeLessThan(whole.contentWidth + 1000)
+  })
+})
