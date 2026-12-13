@@ -51,7 +51,7 @@ import {
 } from '../../adapter/screen-renderer/screen-renderer'
 import { marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import { readBrowserStored } from './browser-stored-values'
-import { pageBuildVersionUtc } from './document-file-flow'
+import { GREATEST_KNOWN_SCHEMA_VERSION, pageBuildVersionUtc } from './document-file-flow'
 import { drainFieldEditNotices, spendFieldCommit } from './field-entry'
 import { marqueeRect, tentativeDependencyOf } from './held-press-preview'
 import type { ResourceListWindow } from './resource-list-window'
@@ -282,7 +282,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly isParentTaskLinksShown?: boolean
   readonly parentTaskChoice?: NonNullable<ScreenViewReadings['parentTaskChoice']> | null
   readonly jumpRipple?: ScreenViewReadings['jumpRipple']
-  readonly buildVersionUtc?: string | null
+  readonly pageVersions?: NonNullable<ScreenViewReadings['pageVersions']>
 }
 
 /** @purity pure */
@@ -502,7 +502,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnostics.isShown()),
     isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report()),
     jumpRipple: parts.owedJump.rippleOf(parts.readSession().screen, layout, geometry, regions),
-    buildVersionUtc: pageBuildVersionUtc(),
+    pageVersions: { buildVersionUtc: pageBuildVersionUtc(), knownSchemaVersionUtc: GREATEST_KNOWN_SCHEMA_VERSION },
   }
 }
 

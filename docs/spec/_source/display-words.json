@@ -4667,8 +4667,15 @@
   {
    "part": "buildVersion",
    "text": {
-    "ja": "ビルド {version}",
-    "en": "Build {version}"
+    "ja": "GRS バージョン {version}",
+    "en": "GRS version {version}"
+   }
+  },
+  {
+   "part": "schemaVersion",
+   "text": {
+    "ja": "GRS JSON スキーマ バージョン {version}",
+    "en": "GRS JSON Schema version {version}"
    }
   }
  ],

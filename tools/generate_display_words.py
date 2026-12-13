@@ -149,7 +149,9 @@ HELP_BLOCK_NOTES = ('browser',)
 # spelling, carried by generate_license.py. These are KEYS, not words.
 # DFC-3737: buildVersion is the line naming the build the page was made from;
 # {version} is the page's grs-build-version (10-versions.md section 2).
-HELP_LEGAL_PARTS = ('licensedUnder', 'fullText', 'buildVersion')
+# CR-884: schemaVersion is the second value of the same line, the newest GRS
+# JSON shape this GRS knows (knownSchemaVersionUtc, IMPS-2011).
+HELP_LEGAL_PARTS = ('licensedUnder', 'fullText', 'buildVersion', 'schemaVersion')
 # CR-748, CR-785: the links the help body carries (FR-036). Above the basics
 # block, the download page (setting S-350) and then the technical overview
 # (setting S-583); on IC-20's item, the link to the download page again. No
