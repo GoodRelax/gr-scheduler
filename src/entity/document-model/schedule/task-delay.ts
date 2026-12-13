@@ -3,7 +3,7 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { compareDays, dayOf, type CalendarDay } from './calendar-day'
+import { compareDays, dayOf, type CalendarDay, type StoredText } from './calendar-day'
 import { planActualState } from './plan-actual-state'
 import type { Task } from './schedule-entities'
 import { workingDaysBetween, type WorkingCalendar } from './working-calendar'
@@ -24,12 +24,15 @@ export function delayStart(task: Task): { readonly row: string; readonly from: s
   }
 }
 
+type DayAt = (text: StoredText) => CalendarDay | null
+
 // Spec: IMPS-540, IMPS-544, IMPS-513
+// Why: dayAt lets one Delay Diagnosis read each date text once (IMPS-2068); every other caller reads with dayOf.
 /** @purity pure */
-export function isDelayed(task: Task, statusDate: CalendarDay | null): boolean {
+export function isDelayed(task: Task, statusDate: CalendarDay | null, dayAt: DayAt = dayOf): boolean {
   if (statusDate === null) return false
   const start = delayStart(task)
-  const from = dayOf(start?.from ?? null)
+  const from = dayAt(start?.from ?? null)
   if (from === null) return false
   return compareDays(statusDate, from) > 0
 }
@@ -55,11 +58,13 @@ export function progressMarkerOf(task: Task, statusDate: CalendarDay | null,
   }
 }
 
+// Why: countDays lets one Delay Diagnosis count on its one calendar index (IMPS-2067).
 /** @purity pure */
-export function delayWorkingDays(within: WorkingCalendar, task: Task,
-                                 statusDate: CalendarDay | null): number {
-  if (statusDate === null || !isDelayed(task, statusDate)) return 0
-  const from = dayOf(delayStart(task)?.from ?? null)
+export function delayWorkingDays(within: WorkingCalendar, task: Task, statusDate: CalendarDay | null,
+                                 countDays = (from: CalendarDay, to: CalendarDay): number => workingDaysBetween(within, from, to),
+                                 dayAt: DayAt = dayOf): number {
+  if (statusDate === null || !isDelayed(task, statusDate, dayAt)) return 0
+  const from = dayAt(delayStart(task)?.from ?? null)
   if (from === null) return 0
-  return workingDaysBetween(within, from, statusDate)
+  return countDays(from, statusDate)
 }
