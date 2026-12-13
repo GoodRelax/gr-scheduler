@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { ACTUAL_AGAINST_LINK, FS_SUCCESSOR_STARTED, MIXED, NOT_STARTED_AFTER_START, ONE_PARENT } from './cr-731-documents'
-import { FOOTER_ROLE, LOG_ROLE, PROPOSALS_ROLE, isInert, undoKey } from './cr-731-shell'
+import { FOOTER_ROLE, LOG_ROLE, PROPOSALS_ROLE, isInert, joinedRowsOf, undoKey, type JoinedRow } from './cr-731-shell'
 import { SETTINGS_BOOK, WORDS, dayTextIn, proposed, REQUIREMENTS, cellOf } from './cr-731-stage'
 import { windowStage, type WindowStage } from './cr-731-window-stage'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -34,9 +34,9 @@ const needEntryOf = (stage: WindowStage, icon: string): FakeElement => {
   return found
 }
 
-const rowsIn = (container: FakeElement): FakeElement[] => {
+const rowsIn = (container: FakeElement): readonly JoinedRow[] => {
   const head = new Set(selfAndDescendants(container).filter((one) => one.tagName === 'THEAD').flatMap((one) => selfAndDescendants(one)))
-  return selfAndDescendants(container).filter((one) => one.tagName === 'TR' && !head.has(one))
+  return joinedRowsOf(selfAndDescendants(container).filter((one) => one.tagName === 'TR' && !head.has(one)))
 }
 
 const selectedUids = (stage: WindowStage): number[] =>

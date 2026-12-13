@@ -224,7 +224,8 @@ const reportRows = async (): Promise<ShownRow[]> => {
   const at = await columnIndexes()
   return page.evaluate(
     ({ report, at }: { report: string; at: Record<string, number> }) =>
-      Array.from(document.querySelectorAll(`${report} tbody tr`)).map((row) => {
+      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are joined into one row.
+      ((lines: Element[]) => [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt)).map((group) => ({ children: group.flatMap((one) => Array.from(one.children)), querySelector: (asked: string) => group.map((one) => one.querySelector(asked)).find((one) => one !== null) ?? null })))(Array.from(document.querySelectorAll(`${report} tbody tr`))).map((row) => {
         const cell = (id: string): string => ((row.children[at[id] ?? -1] as HTMLElement | undefined)?.textContent ?? '').trim()
         return {
           uid: row.querySelector('[data-search-task]')?.getAttribute('data-search-task') ?? '',
@@ -270,7 +271,7 @@ const fixRows = async (): Promise<FixRow[]> => {
   const at = await columnIndexes()
   return page.evaluate(
     ({ report, at, placeholder }: { report: string; at: Record<string, number>; placeholder: string }) =>
-      Array.from(document.querySelectorAll(`${report} tbody tr`)).map((row) => {
+      ((lines: Element[]) => [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt)).map((group) => ({ children: group.flatMap((one) => Array.from(one.children)), querySelector: (asked: string) => group.map((one) => one.querySelector(asked)).find((one) => one !== null) ?? null })))(Array.from(document.querySelectorAll(`${report} tbody tr`))).map((row) => {
         const cell = (id: string): HTMLElement | undefined => row.children[at[id] ?? -1] as HTMLElement | undefined
         const box = cell('FM-1')?.querySelector('input[type="checkbox"]') as HTMLInputElement | null | undefined
         return {
@@ -293,7 +294,7 @@ const fixBoxSelector = async (finding: string, task = ''): Promise<string> => {
   const at = await columnIndexes()
   const index = await page.evaluate(
     ({ report, at, finding, task }: { report: string; at: Record<string, number>; finding: string; task: string }) =>
-      Array.from(document.querySelectorAll(`${report} tbody tr`)).findIndex(
+      ((lines: Element[]) => [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt)).map((group) => ({ children: group.flatMap((one) => Array.from(one.children)), querySelector: (asked: string) => group.map((one) => one.querySelector(asked)).find((one) => one !== null) ?? null })))(Array.from(document.querySelectorAll(`${report} tbody tr`))).findIndex(
         (row) =>
           ((row.children[at['FM-4'] ?? -1] as HTMLElement | undefined)?.textContent ?? '').includes(finding) &&
           ((row.children[at['FM-5'] ?? -1] as HTMLElement | undefined)?.textContent ?? '').includes(task),
@@ -875,7 +876,8 @@ test('DFC-2612: pressing the box of a row of two choices before choosing leaves 
   const focus = await page.evaluate((report: string) => {
     const active = document.activeElement
     const row = active?.closest(`${report} tbody tr`)
-    return { tag: active?.tagName ?? '', inRow: row !== null && row !== undefined, text: row?.textContent ?? '' }
+    const lines = Array.from(document.querySelectorAll(`${report} tbody tr[data-row-at="${row?.getAttribute('data-row-at') ?? ''}"]`))
+    return { tag: active?.tagName ?? '', inRow: row !== null && row !== undefined, text: lines.map((one) => one.textContent ?? '').join('') }
   }, REPORT)
   const countAfter = await fixCount()
   measured(`row "${two?.finding}" (${placeholder}): checked after press ${after?.checked}; count ${countBefore} -> ${countAfter}; focus ${focus.tag} in a row: ${focus.inRow} (${focus.text.slice(0, 160)})`)

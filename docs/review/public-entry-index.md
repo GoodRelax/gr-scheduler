@@ -261,6 +261,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `extremeText` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#extremeText` | -- | function extremeText(texts: readonly (string \| null \| undefined)[], isLatest: boolean, dayAt: (text: StoredText) => CalendarDay \| null = dayOf): string \| null |
 | `FindingKind` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingKind` | -- | type FindingKind = 'contradiction' \| 'suspicion' \| 'omission' |
 | `FindingValue` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingValue` | -- | type FindingValue = string \| number \| boolean \| null \| readonly number[] |
+| `groupBy` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#groupBy` | -- | function groupBy<TKey, TValue>( values: readonly TValue[], keyOf: (value: TValue) => TKey \| undefined, ): ReadonlyMap<TKey, readonly TValue[]> |
 | `laggedInstant` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#laggedInstant` | -- | function laggedInstant(walk: WorkingTimeWalk, at: number, lagMinutes: number): number |
 | `lagMinutesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#lagMinutesOf` | -- | function lagMinutesOf(dependency: PredecessorLink): number \| null |
 | `LateDays` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#LateDays` | -- | interface LateDays |
@@ -1498,6 +1499,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `environmentForRegionsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#environmentForRegionsOf` | -- | function environmentForRegionsOf(environment: FrameEnvironment, propertyPanelWidth: number, isScheduleFiltered: boolean): ScreenEnvironment |
 | `frameValuesHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#frameValuesHoldOf` | -- | function frameValuesHoldOf() |
 | `owedOnNextFrameHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#owedOnNextFrameHoldOf` | -- | function owedOnNextFrameHoldOf() |
+| `owePartReread` | file only | function | `src/framework/single-html-shell/frame-run.ts#owePartReread` | -- | function owePartReread(parts: FrameLoopParts): void |
 | `panelFaceChangeWidthResetHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#panelFaceChangeWidthResetHoldOf` | -- | function panelFaceChangeWidthResetHoldOf() |
 | `runFrame` | file only | function | `src/framework/single-html-shell/frame-run.ts#runFrame` | -- | function runFrame(parts: FrameLoopParts): void |
 | `screenViewReadingsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#screenViewReadingsOf` | -- | function screenViewReadingsOf( held: Document, regions: ScreenRegions, layout: ScheduleLayout, heldWhole: HeldWholes \| null, taken: ScreenViewReadingsTaken, ... |
@@ -2172,6 +2174,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TASK_GROUP_CARRIED_MARK` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#TASK_GROUP_CARRIED_MARK` | -- | const TASK_GROUP_CARRIED_MARK = 'data-task-group-carried' |
 | `TASK_GROUP_GRAB_STRIP_MARK` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#TASK_GROUP_GRAB_STRIP_MARK` | -- | const TASK_GROUP_GRAB_STRIP_MARK = 'data-task-group-grab' |
 | `themeStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#themeStyle` | -- | function themeStyle(theme: ScreenTheme): string |
+| `typefaceStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#typefaceStyle` | -- | function typefaceStyle(): string |
 | `WindowReaders` | entry | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#WindowReaders` | -- | interface WindowReaders |
 | `appHeaderStyle` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#appHeaderStyle` | -- | function appHeaderStyle(): string |
 | `drawLanguageReading` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#drawLanguageReading` | -- | function drawLanguageReading(host: Document, entry: HTMLElement, language: DisplayLanguage): void |
@@ -2234,10 +2237,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `columnWidthPx` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#columnWidthPx` | -- | function columnWidthPx(column: SearchColumnView, sizing: ColumnSizing): number |
 | `DrawnRow` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnRow` | -- | interface DrawnRow |
 | `DrawnTable` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnTable` | -- | type DrawnTable = Pick<TableWindowView, 'columns' \| 'rows' \| 'jumpAt' \| 'glyphAt' \| 'showAt' \| 'showHeading' \| 'chosenAt' \| 'fixTable'> |
-| `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterChangeWatch` | -- | function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly takeFilterChanges: () => readonly SearchFilterCha... |
+| `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterChangeWatch` | -- | function filterChangeWatch( layer: HTMLElement, onChanged: () => void, visibilityColumn: string, listedOf: () => ListedRows \| null = () => null, |
 | `focusSearchWordIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#focusSearchWordIn` | -- | function focusSearchWordIn(panel: HTMLElement): boolean |
 | `measuredWidthFloor` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#measuredWidthFloor` | -- | function measuredWidthFloor(fontPx: number): number |
-| `pinFixedColumns` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#pinFixedColumns` | -- | function pinFixedColumns(tableBox: Element): void |
+| `rowPxGuessOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#rowPxGuessOf` | -- | function rowPxGuessOf(fontPx: number): number |
+| `RowsShown` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#RowsShown` | -- | interface RowsShown |
 | `SEARCH_FILTER_BOUND_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_BOUND_ATTRIBUTE` | -- | const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound' |
 | `SEARCH_FILTER_COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_COLUMN_ATTRIBUTE` | -- | const SEARCH_FILTER_COLUMN_ATTRIBUTE = 'data-search-filter-column' |
 | `SEARCH_FILTER_ROW` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_ROW` | -- | const SEARCH_FILTER_ROW = 'SV-7' |
@@ -2247,12 +2251,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SEARCH_JUMP_TASK_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_JUMP_TASK_ATTRIBUTE` | -- | const SEARCH_JUMP_TASK_ATTRIBUTE = 'data-search-task' |
 | `SEARCH_WORD_FIELD_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_WORD_FIELD_ATTRIBUTE` | -- | const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word' |
 | `SEARCH_WORD_ROW` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_WORD_ROW` | -- | const SEARCH_WORD_ROW = 'SV-2' |
-| `searchFilterMenuElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchFilterMenuElement` | -- | function searchFilterMenuElement( host: Document, menu: SearchFilterMenuView, fontPx: number, anchors: Map<string, HTMLElement>, ): HTMLElement |
+| `searchFilterMenuElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchFilterMenuElement` | -- | function searchFilterMenuElement( host: Document, menu: SearchFilterMenuView, fontPx: number, anchors: Map<string, HTMLElement>, viewPx: number = Number.POSI... |
 | `searchPanelBoxOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelBoxOf` | -- | function searchPanelBoxOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect |
 | `searchPanelElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelElement` | -- | function searchPanelElement( host: Document, view: TableWindowView, placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing?: ColumnSizi... |
 | `searchPanelFontPxOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelFontPxOf` | -- | function searchPanelFontPxOf(textSizeStep: number, sizes: { readonly [row: string]: number }): number |
-| `searchPanelPainter` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelPainter` | -- | function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_PANEL_IDENTITY) |
-| `searchTableElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchTableElement` | -- | function searchTableElement(host: Document, view: DrawnTable, fontPx: number, sizing: ColumnSizing = unmeasuredSizing(fontPx)): HTMLElement |
+| `searchPanelPainter` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelPainter` | -- | function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_PANEL_IDENTITY, onRowsMoved: () => void = () => un... |
+| `searchTableElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchTableElement` | -- | function searchTableElement( host: Document, view: DrawnTable, fontPx: number, sizing: ColumnSizing = unmeasuredSizing(fontPx), |
 | `tableKeyOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableKeyOf` | -- | function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string |
 | `TableWindowIdentity` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowIdentity` | -- | interface TableWindowIdentity |
 | `TableWindowView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowView` | -- | type TableWindowView = Omit<SearchPanelView, 'table' \| 'rows'> & |
@@ -2285,6 +2289,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `showPointTip` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#showPointTip` | -- | function showPointTip( host: Document, layer: HTMLElement, tip: { readonly lines: readonly string[]; readonly at: Point } \| undefined, tipsLayer?: HTMLElemen... |
 | `tooltipAnchorTable` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipAnchorTable` | -- | function tooltipAnchorTable(root: HTMLElement) |
 | `tooltipElement` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipElement` | -- | function tooltipElement( host: Document, tip: Tooltip, anchorFor: (key: string, anchor: TooltipAnchor) => HTMLElement \| undefined, ): HTMLElement |
+| `atNextPaint` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#atNextPaint` | -- | function atNextPaint(read: PaintRead): void |
+| `PaintRead` | file only | type | `src/framework/dom-screen-surface/window-frame-drawing.ts#PaintRead` | -- | type PaintRead = () => (() => void) \| void |
 | `PlacedWindow` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PlacedWindow` | -- | interface PlacedWindow |
 | `placedWindowBoxStyle` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#placedWindowBoxStyle` | -- | function placedWindowBoxStyle(placed: PlacedWindow): string |
 | `PointAsked` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PointAsked` | -- | interface PointAsked |
@@ -2665,4 +2671,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1255 name(s) leave through a public entry (656 of them published by table T-064), 1135 more are exported by a file and not by its entry.
+Totals: 1256 name(s) leave through a public entry (656 of them published by table T-064), 1140 more are exported by a file and not by its entry.

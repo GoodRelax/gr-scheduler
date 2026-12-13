@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { VIEWPORT, enableAgentApi, launch, nextPaint, readDocument, settle } from '../../use-case/uc-harness'
 import { bare, specTable, unbroken } from '../../contract/spec-table'
+import { scrollTableBox, tableBoxScroll, throughTableBox } from '../table-window-rows'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -133,12 +134,22 @@ interface ShownRow {
   readonly actual: string
 }
 const reportRows = async (): Promise<ShownRow[]> => {
+  const read = await throughTableBox(page, REPORT, drawnReportRows)
+  const byRow = new Map(read.map((one) => [one.rowAt, one]))
+  return [...byRow.keys()].sort((a, b) => a - b).map((rowAt) => {
+    const { rowAt: _rowAt, ...row } = byRow.get(rowAt)!
+    return row
+  })
+}
+const drawnReportRows = async (): Promise<(ShownRow & { readonly rowAt: number })[]> => {
   const at = await columnIndexes()
   return page.evaluate(
     ({ report, at }: { report: string; at: Record<string, number> }) =>
-      Array.from(document.querySelectorAll(`${report} tbody tr`)).map((row) => {
+      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are joined into one row.
+      ((lines: Element[]) => [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt)).map((group) => ({ rowAt: Number(group[0]?.getAttribute('data-row-at') ?? -1), children: group.flatMap((one) => Array.from(one.children)), querySelector: (asked: string) => group.map((one) => one.querySelector(asked)).find((one) => one !== null) ?? null })))(Array.from(document.querySelectorAll(`${report} tbody tr`))).map((row) => {
         const cell = (id: string): string => ((row.children[at[id] ?? -1] as HTMLElement | undefined)?.textContent ?? '').trim()
         return {
+          rowAt: row.rowAt,
           uid: row.querySelector('[data-search-task]')?.getAttribute('data-search-task') ?? '',
           status: cell('DT-1'),
           name: cell('DT-4'),
@@ -153,6 +164,11 @@ const reportRows = async (): Promise<ShownRow[]> => {
 
 // Why: the name is a link on its text only; a long table first scrolls the row into view.
 const jumpTo = async (uid: string): Promise<void> => {
+  const scroll = await tableBoxScroll(page, REPORT)
+  for (let top = 0; top < scroll.height; top += Math.max(1, scroll.view)) {
+    await scrollTableBox(page, REPORT, top)
+    if ((await page.locator(`${REPORT} tbody [data-search-task="${uid}"]`).count()) > 0) break
+  }
   const at = await page.evaluate(({ report, uid }: { report: string; uid: string }) => {
     const cell = document.querySelector(`${report} tbody [data-search-task="${uid}"]`)
     const box = cell?.closest('[data-table-box]')
@@ -498,7 +514,7 @@ test('DFC-1941: the status cells and the summary draw the marker pictures in the
   const at = await columnIndexes()
   const cells = await page.evaluate(
     ({ report, column }: { report: string; column: number }) =>
-      Array.from(document.querySelectorAll(`${report} tbody tr`)).map((row) => {
+      ((lines: Element[]) => [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt)).map((group) => ({ rowAt: Number(group[0]?.getAttribute('data-row-at') ?? -1), children: group.flatMap((one) => Array.from(one.children)), querySelector: (asked: string) => group.map((one) => one.querySelector(asked)).find((one) => one !== null) ?? null })))(Array.from(document.querySelectorAll(`${report} tbody tr`))).map((row) => {
         const cell = row.children[column] as HTMLElement
         const svg = cell.querySelector('svg')
         const text = Array.from(cell.childNodes).find((one) => one.nodeType === Node.TEXT_NODE)
@@ -519,8 +535,7 @@ test('DFC-1941: the status cells and the summary draw the marker pictures in the
   for (const cell of cells) byStatus.set(statusOf(cell.word) ?? cell.word, { glyph: cell.glyph, fills: cell.fills })
   const lefts = new Set(cells.map((one) => one.textLeft))
   const summary = await page.evaluate((report: string) => {
-    const table = document.querySelector(`${report} table`)
-    let line = table?.parentElement?.previousElementSibling ?? null
+    let line = document.querySelector(`${report} [data-table-box]`)?.previousElementSibling ?? null
     while (line !== null && line.querySelector('svg') === null) line = line.previousElementSibling
     return Array.from(line?.children ?? []).map((item) => {
       const first = item.firstElementChild as HTMLElement | null
@@ -852,7 +867,7 @@ test('DFC-2801: sorting Before descending keeps the blank value last, in the lis
   const labels = (await filterLabels()).map((one) => one.label)
   await closeFilter()
   const at = await columnIndexes()
-  const cells = await page.evaluate(({ report, column }: { report: string; column: number }) => Array.from(document.querySelectorAll(`${report} tbody tr`)).map((row) => ((row.children[column] as HTMLElement | undefined)?.textContent ?? '').trim()), { report: REPORT, column: at['FM-7'] ?? -1 })
+  const cells = await page.evaluate(({ report, column }: { report: string; column: number }) => ((lines: Element[]) => [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt)).map((group) => ({ rowAt: Number(group[0]?.getAttribute('data-row-at') ?? -1), children: group.flatMap((one) => Array.from(one.children)), querySelector: (asked: string) => group.map((one) => one.querySelector(asked)).find((one) => one !== null) ?? null })))(Array.from(document.querySelectorAll(`${report} tbody tr`))).map((row) => ((row.children[column] as HTMLElement | undefined)?.textContent ?? '').trim()), { report: REPORT, column: at['FM-7'] ?? -1 })
   const firstBlank = cells.indexOf(blank)
   const afterBlank = firstBlank < 0 ? [] : cells.slice(firstBlank).filter((one) => one !== blank)
   await clearFilters()

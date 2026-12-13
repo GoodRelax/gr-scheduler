@@ -166,10 +166,14 @@ const selectedUids = (stage: WindowStage): readonly number[] =>
 const searchPanelOf = (stage: WindowStage): unknown =>
   (stage.last() as unknown as ScreenView & { searchPanel?: unknown }).searchPanel ?? null
 
+// Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the line in the fixed-column pane stands for the row.
 const rowsIn = (container: FakeElement): FakeElement[] => {
   const head = new Set(selfAndDescendants(container).filter((one) => one.tagName === 'THEAD').flatMap((one) => selfAndDescendants(one)))
-  return selfAndDescendants(container).filter((one) => one.tagName === 'TR' && !head.has(one))
+  const fixed = new Set(selfAndDescendants(container).filter((one) => one.getAttribute('data-table-pane') === 'fixedRows').flatMap((one) => selfAndDescendants(one)))
+  return selfAndDescendants(container).filter((one) => one.tagName === 'TR' && !head.has(one) && fixed.has(one))
 }
+// Why: the mark is drawn on the cells (IMPS-2060); the first cell of the fixed pane carries its top, bottom and left.
+const markOf = (line: FakeElement | undefined): string => /box-shadow:[^;]*;/.exec((line?.children[0] as FakeElement | undefined)?.getAttribute('style') ?? '')?.[0] ?? ''
 // Spec: RW-11
 const chosenTab = (stage: WindowStage): string | null =>
   ((needReport(stage) as unknown as { tabEntries?: readonly { icon: string; isChosen: boolean }[] }).tabEntries ?? []).find((one) => one.isChosen)?.icon ?? null
@@ -249,10 +253,10 @@ describe(`RW-19 / PE-8 / PE-10 -- ${RW_19_STEPS_IN_ORDER}`, () => {
     const stage = await diagnosed()
     await stage.press('IC-155')
     await stage.press('IC-160')
-    const fixLine = rowsIn(stage.window()!).find((one) => (one.getAttribute('style') ?? '') !== '')
+    const fixLine = rowsIn(stage.window()!).find((one) => markOf(one) !== '')
     expect(fixLine, 'premise: RW-14 marks a current row of the fix table').toBeDefined()
     await pressMarker(stage, LATE)
-    const marked = rowsIn(stage.window()!).filter((one) => (one.getAttribute('style') ?? '') === (fixLine?.getAttribute('style') ?? ''))
+    const marked = rowsIn(stage.window()!).filter((one) => markOf(one) === markOf(fixLine))
     expect(marked, 'exactly one row of the diagnosis table carries that mark').toHaveLength(1)
     expect(marked[0]?.textContent ?? '').toContain('Late child')
   })

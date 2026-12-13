@@ -265,6 +265,17 @@ const byTag = (root: FakeElement, tag: string): FakeElement[] =>
 
 const textOf = (node: FakeElement): string => node.textContent.trim()
 
+// Why: CR-892 (IMPS-2060) draws each body row as one line in the fixed-column pane and one in the rest; a row's cells
+// are its lines with the same data-row-at, in the panes' order, which is the order of the columns.
+const bodyRowsOf = (root: FakeElement): readonly (readonly FakeElement[])[] => {
+  const rows = new Map<string, FakeElement[]>()
+  for (const line of byTag(root, 'TR').filter((one) => one.getAttribute('data-row-at') !== null)) {
+    const at = line.getAttribute('data-row-at') ?? ''
+    rows.set(at, [...(rows.get(at) ?? []), ...byTag(line, 'TD')])
+  }
+  return [...rows.values()]
+}
+
 const namesOf = (node: FakeElement): readonly string[] => [textOf(node), ...node.attributes.values()]
 
 function nodesInOrder(root: FakeElement): readonly FakeNode[] {
@@ -529,14 +540,14 @@ describe(`T-330 SV-3 -- ${SV_3_ONE} / table T-331 -- the column headings`, () =>
 describe('table T-331 -- the way each column writes its value (書き方)', () => {
   const taskCells = (language: DisplayLanguage, uid: number): readonly string[] => {
     const { panel } = drawn(viewOf(sessionIn(language)))
-    const rows = byTag(panel, 'TR').filter((one) => byTag(one, 'TD').length > 0)
+    const rows = bodyRowsOf(panel)
     const want = uid === NAMED_UID ? NAMED : panelWordOf('noName', language)
     const nameAt = TASK_COLUMNS.indexOf('SQ-1')
     const hit = found(
-      rows.find((one) => textOf(byTag(one, 'TD')[nameAt] as FakeElement) === want),
+      rows.find((one) => textOf(one[nameAt] as FakeElement) === want),
       `a drawn row for task ${uid}`,
     )
-    const cells = byTag(hit, 'TD').map(textOf)
+    const cells = hit.map(textOf)
     return ['SQ-1', 'SQ-2', 'SQ-3', 'SQ-4', 'SQ-5', 'SQ-6'].map((column) => cells[TASK_COLUMNS.indexOf(column)] ?? '')
   }
 
@@ -569,20 +580,29 @@ describe('table T-331 -- the way each column writes its value (書き方)', () =
 
   it('SQ-7 turns each line break into one space; SQ-8 is the task group name; SQ-9 the date with its year', () => {
     const { panel } = drawn(viewOf(sessionIn('ja'), { table: 'commentBoxes' }))
-    const rows = byTag(panel, 'TR').filter((one) => byTag(one, 'TD').length > 0)
+    const rows = bodyRowsOf(panel)
     expect(rows).toHaveLength(1)
-    expect(byTag(rows[0] as FakeElement, 'TD').map(textOf)).toEqual([COMMENT_LINES.join(' '), INNER_NAME, '2026/05/02'])
+    expect((rows[0] ?? []).map(textOf)).toEqual([COMMENT_LINES.join(' '), INNER_NAME, '2026/05/02'])
   })
 })
 
 describe(`T-330 SV-6 -- ${SV_6_FIXED}`, () => {
+  // Spec: IMPS-2060
+  // Why: a cell is held at the left by its fixed-column pane (sticky at left 0); no cell is sticky itself.
   const stuckLeft = (cell: FakeElement): boolean => {
-    const style = styleMap(cell)
-    return style.get('position') === 'sticky' && (style.get('left') ?? '') !== ''
+    expect(styleMap(cell).get('position') ?? '', textOf(cell)).not.toBe('sticky')
+    for (let at: FakeElement | null = cell.parentNode; at !== null; at = at.parentNode) {
+      const pane = at.getAttribute('data-table-pane')
+      if (pane === null) continue
+      const style = styleMap(at)
+      if (pane !== 'corner' && pane !== 'fixedRows') return false
+      return style.get('position') === 'sticky' && /^0(px)?$/.test(style.get('left') ?? '')
+    }
+    return false
   }
 
   const stuckInEveryTaskGroup = (panel: FakeElement): readonly (readonly boolean[])[] =>
-    byTag(panel, 'TR').map((line) => [...byTag(line, 'TH'), ...byTag(line, 'TD')].map(stuckLeft))
+    [byTag(panel, 'TH'), ...bodyRowsOf(panel)].map((line) => line.map(stuckLeft))
 
   it('the tasks table holds the columns up to SQ-1 (SQ-5, SQ-11, SQ-1) at the left, and no other column, in every row', () => {
     const { panel } = drawn(viewOf(sessionIn('ja')))
