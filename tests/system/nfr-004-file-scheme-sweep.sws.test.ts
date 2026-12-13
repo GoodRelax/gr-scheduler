@@ -2005,7 +2005,10 @@ const PROBES: readonly Probe[] = [
         await p.waitForSelector('[data-icon="IC-155"]', { timeout: 8_000 })
         await press(p, 'IC-155')
         stage = 'check the date row'
-        const dateRowBox = '[data-role="Delay Fix Proposals"] tr:has(input[type="date"]) input[type="checkbox"]:not([data-search-shown-all])'
+        // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the check box and the date stand in the two lines of one data-row-at.
+        const dateLine = '[data-role="Delay Fix Proposals"] tr:has(input[type="date"])'
+        await p.waitForSelector(dateLine, { timeout: 8_000 })
+        const dateRowBox = `[data-role="Delay Fix Proposals"] tr[data-row-at="${(await p.getAttribute(dateLine, 'data-row-at')) ?? ''}"] input[type="checkbox"]:not([data-search-shown-all])`
         await p.waitForSelector(dateRowBox, { timeout: 8_000 })
         await p.click(dateRowBox, { timeout: 8_000 })
         await nextPaint(p)

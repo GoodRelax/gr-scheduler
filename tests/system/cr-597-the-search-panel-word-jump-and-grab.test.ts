@@ -258,7 +258,8 @@ async function cellCenter(page: Page, column: string, rowIndex: number): Promise
       const panel = document.querySelector(asked.panel)
       const heads = Array.from(panel?.querySelectorAll('thead th') ?? [])
       const index = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      const cell = panel?.querySelectorAll('tbody tr')[asked.row]?.children[index]
+      const lines = Array.from(panel?.querySelectorAll(`tbody tr[data-row-at="${String(asked.row)}"]`) ?? [])
+      const cell = lines.flatMap((one) => Array.from(one.children))[index]
       if (index < 0 || cell === undefined) return null
       const box = cell.getBoundingClientRect()
       return { x: box.x + Math.min(box.width / 2, 40), y: box.y + box.height / 2 }

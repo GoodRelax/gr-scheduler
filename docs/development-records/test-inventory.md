@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 551 | 7014 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 552 | 7028 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 214 | 1443 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 274 | 4949 | 1 | 1 | 2 | 1 |
+| `system` | TS-3 | - | 214 | 1445 | 2 | 0 | 0 | 1 |
+| `unit` | TS-6 | - | 276 | 4958 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1066 | 13530 | 13 | 1 | 14 | 6 |
+| **all** | | | 1069 | 13555 | 13 | 1 | 14 | 6 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -38,7 +38,7 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | prefix | nodes | named by a test | named by none |
 | --- | --: | --: | --- |
 | FR | 158 | 147 | FR-040, FR-301, FR-321, FR-322, FR-324, FR-342, FR-344, FR-362, FR-363, FR-364, FR-381 |
-| NFR | 16 | 12 | NFR-008, NFR-012, NFR-014, NFR-015 |
+| NFR | 16 | 14 | NFR-008, NFR-012 |
 | UC | 24 | 19 | UC-019, UC-020, UC-021, UC-023, UC-024 |
 | SWS | 8 | 8 | - |
 
@@ -76,12 +76,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (274) -- listing only
+## 6. The unit files kept for now (276) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 51 of 274.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 52 of 276.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -192,6 +192,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | markAgentApiLink (non-pure) | - | 1 rows |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | commitOnPress (non-pure), letGoOnChange (non-pure), markChosen (non-pure) | - | 4 rows |
 | `tests/unit/cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test.ts` | colorFieldElements (non-pure), forgetClosedCustomColor (non-pure), forgetCustomColor (non-pure), swatchFieldElements (non-pure) | - | FR-041 |
+| `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | atNextPaint (non-pure), frameValuesHoldOf (non-pure), owePartReread (non-pure) | - | NFR-002, NFR-003, NFR-014 |
+| `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | diagnoseDelay (pure), proposeDelayFixes (pure), workingCalendarOf (pure) | yes | NFR-016 |
 | `tests/unit/cr-893-imps-2066-the-delay-report-stays-the-same.test.ts` | diagnoseDelay (pure), proposeDelayFixes (pure), workingCalendarOf (pure) | yes | FR-130, FR-155, NFR-016 |
 | `tests/unit/cr-893-imps-2067-2071-one-diagnosis-builds-and-reads-once.test.ts` | diagnoseDelay (pure), workingCalendarOf (pure), workingSpansReader (pure) | yes | NFR-016 |
 | `tests/unit/cr-893-imps-2068-one-diagnosis-reads-each-date-once.test.ts` | diagnoseDelay (pure), workingCalendarOf (pure) | yes | NFR-016 |
@@ -668,6 +670,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-882-a-page-without-a-relay-key-connects-to-grs-relay-afterwards.contract.test.ts` | 39 | FR-080 | VT-2 | T-109, T-280, T-296 | AG-12, AG-14, AM-2, EP-25, IC-20, NT-1, PO-7, QN-18, RS-27, RS-99, RS-100, S-99g, S-350, U-69 | - | - | - | - |
 | `tests/contract/cr-883-the-selected-dependency-line-is-drawn-in-front-of-the-labels.test.ts` | 8 | FR-110 | - | T-020 | SL-8, ZO-4, ZO-5, ZO-10 | - | - | - | - |
 | `tests/contract/cr-890-the-pressed-agent-api-entry-means-grs-relay-took-the-page.contract.test.ts` | 19 | - | VT-2 | T-296 | AG-12, EN-2, EN-9, IC-20, S-153, S-183, S-235, S-647 | - | - | - | - |
+| `tests/contract/cr-892-a-table-window-draws-the-rows-it-shows.contract.test.ts` | 14 | NFR-014, NFR-015 | - | - | IC-122, MC-14, SV-6, SV-7, SV-18 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -1116,7 +1119,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-623-the-record-keeps-the-newest-more.test.ts` | 1 | FR-102 | - | T-206, T-623 | S-207 | - | - | - | - |
 | `tests/system/t-627-highlight-and-comment-boxes-on-the-shipped-build.test.ts` | 4 | FR-019, FR-320, FR-323 | - | T-016, T-109, T-206, T-217, T-625, T-627, T-628 | HB-12, S-208, S-312 | - | - | - | - |
 | `tests/system/t-668-the-agent-api-entrance-and-its-memory.test.ts` | 3 | - | - | T-666, T-668 | AG-12, IC-20 | - | - | - | - |
-| `tests/system/t-683-the-help-and-the-windows-on-the-shipped-build.test.ts` | 5 | - | - | T-236, T-390, T-391, T-680, T-683 | IN-4, MK-13, S-147, S-201, S-202, S-214, SK-4 | - | - | - | - |
+| `tests/system/t-683-the-help-and-the-windows-on-the-shipped-build.test.ts` | 7 | - | - | T-236, T-335, T-371, T-390, T-391, T-680, T-683 | IC-62, IN-4, MK-13, RO-5, RO-7, RO-9, S-147, S-201, S-202, S-214, SK-4, SV-17 | - | - | - | - |
 | `tests/system/t-684-the-scrollbar-hint-leaves-with-the-pointer.test.ts` | 1 | FR-037 | - | T-212, T-684 | S-124, S-439 | - | - | - | - |
 | `tests/system/t-685-the-screen-language-stays-out-of-the-document.test.ts` | 3 | FR-038 | - | T-685 | - | - | - | - | - |
 | `tests/system/t-700-the-display-settings-on-the-shipped-build.test.ts` | 8 | FR-039 | - | T-109, T-215, T-252, T-700 | DS-1, DS-4, DS-6, DS-7, DS-9, IC-104, IC-105, K-85, K-125, S-1, S-3, S-4, S-70, S-76, S-79 | - | - | - | - |
@@ -1214,7 +1217,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-654-at-82-fr-054-ex-13-ex-14-the-one-off-exception-and-assignment-units.test.ts` | 15 | FR-054 | - | T-033, T-058, T-344 | AT-82, EX-13, EX-14, WC-6 | - | - | - | - |
 | `tests/unit/cr-655-nd-5-tl-10-sq-5-sv-8-the-four-digit-year-and-the-bottleneck-state.test.ts` | 11 | - | - | T-021b, T-251, T-315, T-330, T-331, T-348, T-372 | DG-1, DG-2, DG-3, DG-4, DL-1, IC-126, ND-4, ND-5, PM-4, SQ-5, SV-7, SV-8, TL-10 | - | - | - | - |
 | `tests/unit/cr-656-shift-drag-keeps-the-dates.test.ts` | 36 | FR-036 | - | T-023, T-206, T-223, T-266, T-270 | CY-1, CY-2, CY-5, CY-7, CY-11, DU-1, GA-9, GA-14, GA-15, MK-7, MK-12, MK-15, MK-16, MK-17, PE-1, PE-6, PTD-1, PTD-3, PTD-7, S-208, SL-4, SL-7a | - | - | - | - |
-| `tests/unit/cr-660-the-search-table-is-drawn-from-its-view.test.ts` | 5 | FR-151 | - | T-330 | SV-6, SV-17, SV-18 | - | - | - | - |
+| `tests/unit/cr-660-the-search-table-is-drawn-from-its-view.test.ts` | 6 | FR-151 | - | T-330 | RW-14, RW-19, SV-6, SV-17, SV-18 | - | - | - | - |
 | `tests/unit/cr-666-full-screen-is-the-last-esc-rung.test.ts` | 14 | FR-071 | - | T-283 | IN-4, IN-4a, RG-8, RG-17 | - | - | - | - |
 | `tests/unit/cr-748-help-about-link.test.ts` | 13 | FR-036 | - | T-206 | S-583 | - | - | - | - |
 | `tests/unit/cr-781-the-ic-107-pressed-reading-and-the-ic-167-entry.test.ts` | 10 | - | - | T-109, T-346 | IC-107, IC-108, IC-140, IC-168, RW-1, RW-2, RW-3, S-445, S-451 | - | - | - | - |
@@ -1242,6 +1245,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | 2 | - | - | - | IC-20 | - | - | - | - |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | 7 | - | - | - | CV-9, IF-9, MH-2, UF-107 | - | - | - | - |
 | `tests/unit/cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test.ts` | 13 | FR-041 | - | - | CV-4, CV-5, CV-9, MK-13, S-338, S-368, UF-247 | - | - | - | - |
+| `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | 4 | NFR-002, NFR-003, NFR-014 | - | - | - | - | - | - | - |
+| `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | 4 | NFR-016 | - | - | - | - | - | - | - |
 | `tests/unit/cr-893-imps-2066-the-delay-report-stays-the-same.test.ts` | 5 | FR-130, FR-155, NFR-016 | - | - | MC-10, MC-14, VC-1, VC-2 | - | - | - | - |
 | `tests/unit/cr-893-imps-2067-2071-one-diagnosis-builds-and-reads-once.test.ts` | 5 | NFR-016 | - | - | MC-10, MP-1, MP-2, MP-3, VC-14, VO-3 | - | - | - | - |
 | `tests/unit/cr-893-imps-2068-one-diagnosis-reads-each-date-once.test.ts` | 2 | NFR-016 | - | - | MC-10 | - | - | - | - |

@@ -259,7 +259,10 @@ async function columnTexts(page: Page, window: string, column: string): Promise<
     (asked: { window: string; column: string }) => {
       const headings = Array.from(document.querySelectorAll(`${asked.window} thead th`)).map((one) => one.getAttribute('data-column'))
       const at = headings.indexOf(asked.column)
-      return Array.from(document.querySelectorAll(`${asked.window} tbody tr`)).map((row) => (row.children[at]?.textContent ?? '').trim())
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
+      return rows.map((row) => (row[at]?.textContent ?? '').trim())
     },
     { window, column },
   )
@@ -318,7 +321,11 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       expect((await columnTexts(page, RESOURCE_LIST, 'RQ-5'))[2], 'RQ-5 of (Unassigned) is Echo').toContain(NAMES[ECHO])
       await press(page, `${RESOURCE_LIST} [data-icon="${SELECT_ALL}"]`)
       const marks = await page.evaluate(
-        (window: string) => Array.from(document.querySelectorAll(`${window} tbody tr`)).map((row) => row.querySelectorAll('[data-icon="IC-67"], [data-icon="IC-68"]').length),
+        (window: string) => {
+          const lines = Array.from(document.querySelectorAll(`${window} tbody tr`))
+          const rowsAt = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))]
+          return rowsAt.map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt).reduce((sum, one) => sum + one.querySelectorAll('[data-icon="IC-67"], [data-icon="IC-68"]').length, 0))
+        },
         RESOURCE_LIST,
       )
       expect(marks, 'RO-5: the (Unassigned) row has an empty RQ-3 and IC-63 does not choose it').toEqual([1, 1, 0])

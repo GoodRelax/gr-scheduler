@@ -343,7 +343,11 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
     await page.click('[data-role="Search Window"] [data-icon="IC-119"]')
     await settle(page)
     const row = page.locator('[data-role="Search Window"] tr', { hasText: 'SNAPME' }).first()
-    await expect(row, 'SQ-9: the date column is the date where the tip stands').toContainText(start.slice(0, 10).replaceAll('-', '/'))
+    const joined = async (): Promise<string> => {
+      const at = await row.getAttribute('data-row-at')
+      return page.evaluate((rowAt: string | null) => [...document.querySelectorAll(`[data-role="Search Window"] tr[data-row-at="${rowAt ?? ''}"]`)].map((one) => one.textContent ?? '').join(' '), at)
+    }
+    await expect.poll(joined, { message: 'SQ-9: the date column is the date where the tip stands' }).toContain(start.slice(0, 10).replaceAll('-', '/'))
     await row.click()
     await settle(page)
     const leader = (await boxOf(page, `[data-figure="comment-${id}-leader"]`))!

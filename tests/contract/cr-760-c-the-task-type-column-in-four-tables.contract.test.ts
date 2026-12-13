@@ -115,11 +115,16 @@ function drawnTable(container: FakeElement | null, what: string): DrawnTable {
   if (container === null) throw new Error(`${what} is not drawn`)
   const heads = headingsIn(container)
   const headRows = new Set(heads.map((one) => one.parentNode))
-  const rows = container.querySelectorAll('tr').filter((one) => !headRows.has(one))
+  // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; a row's cells are its lines with the same data-row-at.
+  const rows = new Map<string, string[]>()
+  for (const line of container.querySelectorAll('tr').filter((one) => !headRows.has(one))) {
+    const at = line.getAttribute('data-row-at') ?? ''
+    rows.set(at, [...(rows.get(at) ?? []), ...line.children.filter((cell) => cell.tagName === 'TD').map((cell) => cell.textContent.trim())])
+  }
   return {
     headings: heads.map((one) => one.textContent.trim()),
     fixed: heads.filter(isFixedHeading).map((one) => one.textContent.trim()),
-    rows: rows.map((one) => one.children.filter((cell) => cell.tagName === 'TD').map((cell) => cell.textContent.trim())),
+    rows: [...rows.values()],
   }
 }
 
