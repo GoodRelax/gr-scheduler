@@ -222,3 +222,25 @@ export function nearestDerivedTaskUid(
   }
   return undefined
 }
+
+// Why: a copy that lands beside its source stands right after it; the later siblings step down one (IMPS-300, AT-55).
+/** @purity pure */
+export function withCopiesAfterSource(
+  groups: readonly TaskGroup[],
+  copies: readonly TaskGroup[],
+  source: TaskGroup,
+  copiedRootId: string,
+): readonly TaskGroup[] {
+  const at = groups.indexOf(source)
+  const root = copies.find((one) => one.id === copiedRootId)
+  if (at < 0 || root === undefined || root.parentTaskGroupId !== source.parentTaskGroupId) return [...groups, ...copies]
+  const held = source.siblingIndex
+  if (held === undefined) return [...groups.slice(0, at + 1), ...copies, ...groups.slice(at + 1)]
+  const stepped = groups.map(/** @purity pure */ (one, index) => {
+    const own = one.siblingIndex
+    const isLater = own !== undefined && (own > held || (own === held && index > at))
+    return isLater && one.parentTaskGroupId === source.parentTaskGroupId ? { ...one, siblingIndex: own + 1 } : one
+  })
+  const placed = copies.map(/** @purity pure */ (one) => (one === root ? { ...one, siblingIndex: held + 1 } : one))
+  return [...stepped.slice(0, at + 1), ...placed, ...stepped.slice(at + 1)]
+}
