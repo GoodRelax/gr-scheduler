@@ -67,7 +67,7 @@ export function letGoOnChange(entry: HTMLElement): void {
 }
 
 // Spec: CV-9, IF-9
-// Why: a press commits as a choice from the list did, then lets the focus go, which would otherwise hold the panel stale.
+// Why: a press reaches the panel's change listener as a list choice did, then lets the focus go, else the panel stays held and stale.
 /** @purity non-pure */
 export function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void {
   if (typeof entry.addEventListener !== 'function') return

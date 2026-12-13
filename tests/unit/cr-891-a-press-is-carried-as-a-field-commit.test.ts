@@ -91,13 +91,13 @@ describe('letGoOnChange: a change lets the focus go', () => {
   })
 })
 
-// Spec: CV-9, S-530, S-531
+// Spec: CV-9
 describe('markChosen: the chosen entrance carries the pressed mark', () => {
   it('marks a chosen entrance as pressed and chosen', () => {
     const heard = entryThatRecords()
     markChosen(heard.entry, true)
     expect(heard.attributes.get(PRESSED_ATTRIBUTE)).toBe(PRESSED_VALUE)
-    expect(heard.attributes.has(CHOSEN_ATTRIBUTE)).toBe(true)
+    expect(heard.attributes.get(CHOSEN_ATTRIBUTE)).toBe('true')
   })
 
   it('leaves an entrance that is not chosen without a mark', () => {
