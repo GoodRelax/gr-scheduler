@@ -281,9 +281,9 @@ ONE_WORD = re.compile(r'^[^\s|、。・（）()「」`*]+$')
 MUST_GATE = ('ウィンドウ', 'ウインドウ')
 # CR-721 gated three more rows the coordinator decided (JDG-1850, JDG-1855),
 # and CR-726 the user's 取り込み (JDG-1863); the self-test is red when one of
-# them stops being gated. BGQA57 gated 折り畳 -> 折りたたむ (JDG-1860). CR-855 took the フィルタ row out: JDG-3375 ruled the
-# long vowel (フィルター), and the row stays ungated while the frozen contract
-# manuscripts still write フィルタ (JDG-3807, BGQA question 24).
+# them stops being gated. JDG-4641 gated 折り畳 -> 折りたたむ (JDG-1860).
+# CR-855 took the フィルタ row out: JDG-3375 ruled the long vowel (フィルター),
+# and the row stays ungated while the frozen contract manuscripts still write フィルタ (JDG-3807, BGQA question 24).
 ALSO_GATED = (('マーカー', 'マーカ'), ('ヘッダー', 'ヘッダ'),
               ('取り込み', '取込'), ('color', 'colour'),
               ('折りたたむ', '折り畳'))
@@ -379,7 +379,7 @@ def without_history_paths(line):
 
 # A former name in the glossary's rename record (renames[].from) is history:
 # the record must keep the name as it was written, so the line that holds it
-# is not matched (BGQA57: the old label 配下を折り畳み stays in renames[]).
+# is not matched (JDG-4641: the old label 配下を折り畳み stays in renames[]).
 GLOSSARY_SOURCE = 'docs/spec/_source/glossary.json'
 FORMER_NAME = re.compile(r'^\s*"from": ')
 
@@ -501,7 +501,7 @@ def self_test():
         english, [('h.md', ['see `studies/43-theme-colour-solve/`',
                             'see `change-request/CR-683-the-theme-colours-are-solved-per-hue.md`',
                             'see `docs/colour.md`', 'the colour of `studies/x/`'])])]
-    # BGQA57: a former name in the glossary's renames[] is green; the same
+    # JDG-4641: a former name in the glossary's renames[] is green; the same
     # spelling on any other line of the glossary, or in another file, is red.
     fold = gated_spellings(['## 5. 表記の表', '| 折りたたむ | 折り畳 | JDG | 止める | |'])
     former_hits = [(rel, i) for rel, i, _, _ in scan_spellings(fold, [
@@ -545,7 +545,7 @@ def self_test():
          'colour in another path or in prose is red: exactly 2 hits (CR-730 X-1)',
          sorted(history_hits) == [('h.md', 3), ('h.md', 4)]),
         ('a renames[].from line of the glossary is green; the label line and a '
-         '"from" line of another file are red: exactly 2 hits (BGQA57)',
+         '"from" line of another file are red: exactly 2 hits (JDG-4641)',
          sorted(former_hits) == [(GLOSSARY_SOURCE, 2), ('f.json', 1)]),
         ('the real table still gates %s -> %s' % (MUST_GATE[1], MUST_GATE[0]),
          MUST_GATE in real),

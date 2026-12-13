@@ -28,7 +28,7 @@ record <rows.tsv>
     former name of a term (A.2: a former name is never reused), a term in
     a frozen contract group (GRS JSON, document commands, Agent API: JDG-3807),
     a new name that writes a spelling the notation table stops (section 5
-    of rule 02, the table check 32 reads; BGQA57 -- ask the owner instead),
+    of rule 02, the table check 32 reads; JDG-4641 -- ask the owner instead),
     and a new en label that makes a head pair (one name the leading words of
     another) missing from tools/name-head-pairs-baseline.tsv (tools/name_heads.py).
     The frozen contracts are renamed by tools/apply_contract_renames.py, only
@@ -286,7 +286,7 @@ def gated_spellings(lines=None):
     """(written, banned) of every 止める row of the notation table.
 
     The same table check 32 (style-checks.py) reads: section 5 of rule 02.
-    BGQA57: an owner's starred name was recorded as it was typed (配下を折り畳み)
+    JDG-4641: an owner's starred name was recorded as it was typed (配下を折り畳み)
     although JDG-1860 had settled 折りたたむ, so record refuses such a name
     before it reaches the dictionary, and the writer asks the owner instead.
     """
@@ -369,7 +369,7 @@ def plan_records(doc, rows, pairs=None):
         if spelt:
             problems.append('line %d: %s: %r writes %s, which the notation table stops '
                             '(write %s; section 5 of rule 02). Do not record it: ask the '
-                            'owner which ruling wins (BGQA57)' % (
+                            'owner which ruling wins (JDG-4641)' % (
                                 number, key, new, ' / '.join(b for _w, b in spelt),
                                 ' / '.join(w for w, _b in spelt)))
             continue
@@ -526,7 +526,7 @@ def self_test():
         say('FAIL     a gated spelling in a new name: %r %r %r' % (problems, ok_problems, en_problems))
     if ('折りたたむ', '折り畳') not in gated_spellings():
         bad += 1
-        say('FAIL     the real notation table no longer gates 折り畳 (BGQA57)')
+        say('FAIL     the real notation table no longer gates 折り畳 (JDG-4641)')
     inv = name_heads.Inventory()
     for name in ('Fit All', 'Search Panel'):
         inv.add('t', 'k', name)

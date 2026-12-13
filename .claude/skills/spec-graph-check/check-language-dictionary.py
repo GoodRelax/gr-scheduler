@@ -62,9 +62,9 @@ EXEMPT = {
                 'names of fourteen pointer shapes it renamed (JDG-4547, JDG-4548, '
                 'JDG-4550, JDG-4552; the PR 36 review added the two circles '
                 'and the Default Arrow). '
-                '96 on 2026-12-13: BGQA57 question 4 recorded the former label '
+                '96 on 2026-12-13: JDG-4641 (BGQA57 question 4) recorded the former label '
                 '配下を折り畳み of the two Collapse Below buttons (IC-77, IC-78), '
-                'respelt 配下を折りたたみ after JDG-1860 and JDG-3902. '
+                'now spelled 配下を折りたたみ after JDG-1860. '
                 'Each later Japanese label rename raises the count by one.'),
     },
     'erd.json': {

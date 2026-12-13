@@ -19412,12 +19412,12 @@
      "from": "配下を折り畳み",
      "version": "BGQA57",
      "reason": {
-      "en": "The spelling follows the notation ruling (折りたたむ) and a name takes the noun form (BGQA57).",
-      "ja": "綴りを表記の裁定の「折りたたむ」に、形を名詞の名にそろえた（BGQA57）。"
+      "en": "The spelling follows the notation ruling 折りたたむ (JDG-1860, JDG-4641).",
+      "ja": "綴りを表記の裁定の「折りたたむ」にそろえた（JDG-1860、JDG-4641）。"
      },
      "basis": [
       "JDG-1860",
-      "JDG-3902"
+      "JDG-4641"
      ],
      "xLanguage": "ja"
     }
@@ -19425,7 +19425,8 @@
    "checkedBasis": [
     "JDG-3659",
     "JDG-3901",
-    "JDG-3902"
+    "JDG-3902",
+    "JDG-4641"
    ]
   },
   {
@@ -20653,12 +20654,12 @@
      "from": "配下を折り畳み",
      "version": "BGQA57",
      "reason": {
-      "en": "The spelling follows the notation ruling (折りたたむ) and a name takes the noun form (BGQA57).",
-      "ja": "綴りを表記の裁定の「折りたたむ」に、形を名詞の名にそろえた（BGQA57）。"
+      "en": "The spelling follows the notation ruling 折りたたむ (JDG-1860, JDG-4641).",
+      "ja": "綴りを表記の裁定の「折りたたむ」にそろえた（JDG-1860、JDG-4641）。"
      },
      "basis": [
       "JDG-1860",
-      "JDG-3902"
+      "JDG-4641"
      ],
      "xLanguage": "ja"
     }
@@ -20666,7 +20667,8 @@
    "checkedBasis": [
     "JDG-3688",
     "JDG-3901",
-    "JDG-3902"
+    "JDG-3902",
+    "JDG-4641"
    ]
   },
   {
