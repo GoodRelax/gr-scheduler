@@ -151,17 +151,29 @@ export interface DeadlineGeometry {
   readonly haloWidth: number
 }
 
-// Spec: IMPS-2034, IMPS-2035, IMPS-2043
+// Spec: IMPS-2034, IMPS-2035, IMPS-2037, IMPS-2043
 // Why: what pulling a label needs, none of it read off the view, so the layout stays the view's own (IMPS-2038, LC-3).
 export interface LabelPull {
-  readonly start: number
-  readonly end: number
+  readonly anchor: number
+  readonly referenceStart: number
+  readonly drawnEnd: number
   readonly nameFloor: number
   readonly lead: number
   readonly markerOffset: number | null
-  readonly assigneeAnchor: number | null
-  readonly width: number
+  readonly assigneeLeft: number | null
+  readonly assigneeRoom: number
+  readonly offset: number
   readonly mark: { readonly inset: number; readonly width: number; readonly height: number; readonly middleY: number }
+}
+
+// Spec: IMPS-2039, IMPS-2043, IMPS-2072
+// Why: the pull as the drawing side resolved it against the visible range (IMPS-2052); the press reads it there too.
+export interface PulledLabelDrawn {
+  readonly mark: readonly Point[] | null
+  readonly markBox: ScreenRect | null
+  readonly isNamePulled: boolean
+  readonly isAssigneePulled: boolean
+  readonly isHidden: boolean
 }
 
 export interface TaskGeometry {
@@ -186,6 +198,8 @@ export interface TaskGeometry {
   readonly taskGroupId?: string
   // Why: IMPS-2034; what the drawing side pulls the label by, read off no view; optional, absent pulls nothing.
   readonly labelPull?: LabelPull | null
+  // Why: IMPS-2072; set only by the drawing side once it pulled the label; absent, the label stands unpulled.
+  readonly pulled?: PulledLabelDrawn
 }
 
 // Why: decided here once, where EL-1, EL-2 and EL-20 are judged, so the click (EL-10 .. EL-12) never judges them again.
@@ -279,6 +293,8 @@ export interface ScheduleGeometry {
     readonly scrollTop: number
     readonly pinnedTaskUids: ReadonlySet<number>
   }
+  // Why: IMPS-2072; the edge the drawing side pulled the labels to, so a geometry pulled once is not pulled again.
+  readonly pulledTo?: number
 }
 
 /** @purity pure */

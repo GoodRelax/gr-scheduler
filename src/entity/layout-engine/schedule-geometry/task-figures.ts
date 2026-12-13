@@ -561,15 +561,16 @@ function drawnReferenceOf(inputs: GeometryInputs, placed: TaskPlacement): LabelR
   return labelReferenceOf(placed.shapeKind, plan, fade, band, settings)
 }
 
+// Why: with no floor, T-273 gives the lead and the marker from the end it sets the name by (IMPS-2035).
 /** @purity pure */
 function drawnLabelLayoutOf(inputs: GeometryInputs, task: Task,
-                            placed: TaskPlacement): LabelLayout {
+                            placed: TaskPlacement, isFloored = true): LabelLayout {
   const settings = inputs.settings
   const reference = drawnReferenceOf(inputs, placed)
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
   return labelLayoutOf(
     placed.shapeKind,
-    reference,
+    isFloored ? reference : { ...reference, nameFloor: Number.NEGATIVE_INFINITY },
     placed.labelTextWidth,
     diameter,
     isCanvasElementVisible(settings, 'isProgressStatusMarkVisible'),
@@ -794,31 +795,44 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
   }
 }
 
-// Spec: IMPS-2034, IMPS-2042, IMPS-2043, LP-2, LP-4, XS-3, XS-4, S-646
+// Spec: IMPS-2034, IMPS-2037, IMPS-1709
+/** @purity pure */
+function drawnShapeEndOf(inputs: GeometryInputs, placed: TaskPlacement, dummies: readonly DummyGeometry[],
+                         reference: LabelReference): number {
+  const ends: number[] = []
+  for (const { ink } of dummies) ends.push(ink.x + ink.width)
+  if (inputs.isPlanVisible) ends.push(placed.x + placed.width)
+  if (inputs.isActualVisible && placed.actualX !== null) {
+    const side = placed.planHeight * inputs.settings.actualOfPlan
+    ends.push(placed.actualPlacement === 'sideways' ? placed.actualX + side / 2 : placed.actualX + placed.actualWidth)
+  }
+  return ends.length === 0 ? reference.x + reference.width : Math.max(...ends)
+}
+
+// Spec: IMPS-2034, IMPS-2035, IMPS-2042, IMPS-2043, LP-1, LP-2, LP-3, LP-4, LP-5, LP-6, XS-3, XS-4, S-646
 /** @purity pure */
 function labelPullOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
-                     assigneeLabel: ScreenRect | null): LabelPull | null {
-  const settings = inputs.settings
-  const reference = drawnReferenceOf(inputs, placed)
-  const laid = drawnLabelLayoutOf(inputs, task, placed)
-  // Why: a milestone is a point, gone with its label once outside (IMPS-2042); a name set right of the shape is seen.
-  if (placed.shapeKind === 'milestone' || (!isThinLineShape(placed.shapeKind) && !laid.isFitting)) return null
+                     assigneeLabel: ScreenRect | null, dummies: readonly DummyGeometry[]): LabelPull | null {
+  // Why: a milestone is a point, gone with its label once outside (IMPS-2042).
+  if (placed.shapeKind === 'milestone') return null
+  const unfloored = drawnLabelLayoutOf(inputs, task, placed, false)
+  const { settings } = inputs
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
-  const hasShownMarks = isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')
-  // Why: T-273's own answer for a start at 0 with no floor is the lead from the start to the name (IMPS-2035).
-  const lead = labelLayoutOf(placed.shapeKind, { ...reference, x: 0, nameFloor: Number.NEGATIVE_INFINITY },
-    placed.labelTextWidth, diameter, hasShownMarks, 0, settings).nameX
+  const reference = drawnReferenceOf(inputs, placed)
+  const isInside = isThinLineShape(placed.shapeKind) || unfloored.isFitting
+  const anchor = isInside ? reference.x : reference.x + reference.width
   const markWidth = diameter * NOT_STORED_PULLED_NAME_MARK_SIZES['S-646']
-  const assigneeWidth = assigneeLabel === null ? 0 : assigneeLabel.width + settings.assigneeLabelGap
   return {
-    start: reference.x,
-    end: reference.x + reference.width,
-    nameFloor: reference.nameFloor,
-    lead,
-    markerOffset: hasShownMarks ? settings.progressMarkerEdgeGap : null,
-    assigneeAnchor: assigneeLabel === null ? null : assigneeLabel.x + assigneeLabel.width + settings.assigneeLabelGap,
+    anchor,
+    referenceStart: reference.x,
+    drawnEnd: drawnShapeEndOf(inputs, placed, dummies, reference),
+    nameFloor: isInside ? reference.nameFloor : Number.NEGATIVE_INFINITY,
+    lead: unfloored.nameX - anchor,
+    markerOffset: unfloored.markerLeft === null ? null : unfloored.markerLeft - anchor,
+    assigneeLeft: assigneeLabel === null ? null : assigneeLabel.x,
+    assigneeRoom: assigneeLabel === null ? 0 : assigneeLabel.width + settings.assigneeLabelGap,
     // Trap: the mark and S-32 count while the mark is not drawn too, or the label jumps where it appears (IMPS-2034).
-    width: settings.labelPad + markWidth + settings.labelGap + assigneeWidth,
+    offset: settings.labelPad + markWidth + settings.labelGap,
     mark: { inset: settings.labelPad, width: markWidth, height: diameter, middleY: labelTierMiddleOf(placed, settings) },
   }
 }
@@ -886,7 +900,7 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
     label: labelBoxOf(inputs, task, placed),
     assigneeLabel,
     deadline: deadlineOf(placed, settings),
-    labelPull: labelPullOf(inputs, task, placed, assigneeLabel),
+    labelPull: labelPullOf(inputs, task, placed, assigneeLabel, dummies),
   }
 }
 

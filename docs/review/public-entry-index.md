@@ -478,6 +478,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `Point` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#Point` | -- | interface Point |
 | `point` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#point` | -- | function point(x: number, y: number): Point |
 | `ProgressSymbol` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ProgressSymbol` | -- | type ProgressSymbol = ReturnType<typeof progressMarkerOf> |
+| `PulledLabelDrawn` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#PulledLabelDrawn` | -- | interface PulledLabelDrawn |
 | `ResumeGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ResumeGeometry` | -- | interface ResumeGeometry |
 | `ScheduleGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ScheduleGeometry` | PI-6 | 型 |
 | `selectedLinksOf` | entry | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#selectedLinksOf` | PI-6 | 選んでいる依存線（表 T-023c の `SL-8`）を、先行と後続の `UID` の対の鍵の集合で答える。 |
@@ -553,6 +554,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `selectionWithinDrawnTaskGroups` | entry | function | `src/entity/layout-engine/item-hit-area/drawn-selection.ts#selectionWithinDrawnTaskGroups` | PI-7 | `selectionWithinDrawn` の答えに、表 T-023c が名指さないタスクグループ —— ピン止めの帯に入りきらないタスクグループ（`FR-098`）と、段数の安全弁（表 T-014 の `ST-7`）が置かなかったタスクグループ —— のタスクを戻した選択を答える。 |
 | `shapeOf` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#shapeOf` | -- | function shapeOf(task: TaskGeometry): TaskShape |
 | `TaskShape` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#TaskShape` | -- | type TaskShape = |
+| `pulledLabelBoxesOf` | file only | function | `src/entity/layout-engine/item-hit-area/pulled-label-hit.ts#pulledLabelBoxesOf` | -- | function pulledLabelBoxesOf(task: TaskGeometry, sizes: GrabSizes): readonly ScreenRect[] |
+| `pulledLabelHitOf` | file only | function | `src/entity/layout-engine/item-hit-area/pulled-label-hit.ts#pulledLabelHitOf` | -- | function pulledLabelHitOf(geometry: ScheduleGeometry, sizes: GrabSizes, x: number, y: number): Hit \| null |
 
 ## ApplyDocumentChange (PI-8, `src/use-case/apply-document-change/apply-document-change.ts`)
 
@@ -1083,6 +1086,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `colorOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorOf` | PI-19 | 表 T-236 の行 ID と、いまの色の好みから 1 色を返す。 |
 | `colorTextOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorTextOf` | PI-19 | 色を、いま描いている明暗の側の CSS の色の字にする（表 T-017b の `CV-1`・`CV-3`）。 |
 | `dataRegionOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#dataRegionOf` | -- | function dataRegionOf(schedule: ScheduleData): string |
+| `drawnBoundsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#drawnBoundsOf` | -- | function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture): |
 | `DualCursorFollow` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#DualCursorFollow` | -- | interface DualCursorFollow |
 | `emphasizedWidthOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#emphasizedWidthOf` | -- | function emphasizedWidthOf(own: number): number |
 | `escaped` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#escaped` | PI-19 | SVG の文字と属性の値に入れる字を逃がす（`&`・`<`・`>`・`"`）。 |
@@ -1105,6 +1109,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RulerClockRow` | entry | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerClockRow` | PI-19 | 型。 |
 | `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、表示するタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
 | `SchedulePicture` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SchedulePicture` | -- | type SchedulePicture = 'screen' \| 'export' |
+| `screenPulledGeometryOf` | entry | function | `src/adapter/svg-renderer/pulled-labels.ts#screenPulledGeometryOf` | PI-19 | 画面の絵の左端と描く範囲で、幾何の札を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2041`）。 |
 | `selectedLineWidth` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectedLineWidth` | -- | function selectedLineWidth(own: number, isSelected: boolean): number |
 | `selectionFrameSvg` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectionFrameSvg` | -- | function selectionFrameSvg(box: ScreenRect, color: string, key: string): string |
 | `svgFromSchedule` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#svgFromSchedule` | PI-19 | `FR-080` |
@@ -1116,9 +1121,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ViewerValues` | entry | interface | `src/adapter/svg-renderer/schedule-overlays.ts#ViewerValues` | PI-19 | CR-572 |
 | `Watermark` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#Watermark` | -- | interface Watermark |
 | `WATERMARK_MARKS` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#WATERMARK_MARKS` | -- | const WATERMARK_MARKS: |
+| `placedOfLayout` | file only | function | `src/adapter/svg-renderer/pulled-labels.ts#placedOfLayout` | -- | function placedOfLayout(layout: ScheduleLayout): ReadonlyMap<number, Placed> |
 | `PulledFigures` | file only | interface | `src/adapter/svg-renderer/pulled-labels.ts#PulledFigures` | -- | interface PulledFigures |
-| `PulledFiguresInput` | file only | type | `src/adapter/svg-renderer/pulled-labels.ts#PulledFiguresInput` | -- | type PulledFiguresInput = Pick<TaskFiguresInput, |
+| `PulledFiguresInput` | file only | type | `src/adapter/svg-renderer/pulled-labels.ts#PulledFiguresInput` | -- | type PulledFiguresInput = PulledGeometryInput & Pick<TaskFiguresInput, 'settings' \| 'themed'> |
 | `pulledFiguresOf` | file only | function | `src/adapter/svg-renderer/pulled-labels.ts#pulledFiguresOf` | -- | function pulledFiguresOf(input: PulledFiguresInput): PulledFigures |
+| `PulledGeometryInput` | file only | type | `src/adapter/svg-renderer/pulled-labels.ts#PulledGeometryInput` | -- | type PulledGeometryInput = Pick<TaskFiguresInput, |
+| `pulledGeometryOf` | file only | function | `src/adapter/svg-renderer/pulled-labels.ts#pulledGeometryOf` | -- | function pulledGeometryOf(input: PulledGeometryInput): ScheduleGeometry |
 | `PulledLabel` | file only | interface | `src/adapter/svg-renderer/pulled-labels.ts#PulledLabel` | -- | interface PulledLabel |
 | `pulledLabelOf` | file only | function | `src/adapter/svg-renderer/pulled-labels.ts#pulledLabelOf` | -- | function pulledLabelOf(pull: LabelPull, edge: number): PulledLabel \| null |
 | `bandWidthOf` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#bandWidthOf` | -- | function bandWidthOf(input: Pick<GridInput, 'area' \| 'settings'>): number |
@@ -2671,4 +2679,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1256 name(s) leave through a public entry (656 of them published by table T-064), 1140 more are exported by a file and not by its entry.
+Totals: 1259 name(s) leave through a public entry (657 of them published by table T-064), 1145 more are exported by a file and not by its entry.

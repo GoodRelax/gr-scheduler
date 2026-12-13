@@ -420,7 +420,7 @@ function dummyReleaseWrite(
   ])
 }
 
-// Spec: GO-9
+// Spec: GO-9, IMPS-2072
 /** @purity pure */
 function markerPullWrite(
   context: InputContext,
@@ -428,7 +428,7 @@ function markerPullWrite(
   release: PointerInput,
   uid: number,
 ): TranslatedInput {
-  if (markerPullRow(context, press, uid) === 'PE-10') return CONSUMED_ELSEWHERE
+  if (press.hit?.isPulled === true || markerPullRow(context, press, uid) === 'PE-10') return CONSUMED_ELSEWHERE
   const task = taskByUid(context.document.scheduleData, uid)
   if (task !== null && planActualState(task) !== 'notStarted') {
     return actualEndWrite(context, release, uid, 'GA-4')

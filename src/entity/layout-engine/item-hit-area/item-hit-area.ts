@@ -22,6 +22,7 @@ import {
   type TaskGeometry,
 } from '../schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../screen-regions/screen-regions'
+import { pulledLabelHitOf } from './pulled-label-hit'
 
 export { dependencyEndAtPointer, dependencyStartOfHit } from './dependency-end'
 export type { DependencyEnd } from './dependency-end'
@@ -60,6 +61,8 @@ export interface Hit {
   readonly grab: GrabArea
   // Why: optional, not required: only GR-14 holds more than one place; an absent part reads as the body.
   readonly boxPart?: BoxPart
+  // Why: optional, not required: only a label pulled to the lanes' edge (IMPS-2072) says so; absent reads as unpulled.
+  readonly isPulled?: boolean
 }
 
 export type PointerResolution = 'press' | 'doubleClick' | 'hint'
@@ -1115,7 +1118,7 @@ function commentBoxHitOf(boxes: readonly CommentGeometry[], x: number, y: number
   return null
 }
 
-// Spec: GR-14, ZO-8, ZO-9, IMPS-1530, IMPS-1531, IMPS-1532, IMPS-1536, IMPS-1561, IMPS-1564, IMPS-1567, IMPS-1569, IMPS-834
+// Spec: GR-14, ZO-8, ZO-9, IMPS-1530, IMPS-1531, IMPS-1532, IMPS-1536, IMPS-1561, IMPS-1564, IMPS-1567, IMPS-1569, IMPS-834, IMPS-2072
 /** @purity pure */
 function noteHitOf(
   geometry: ScheduleGeometry,
@@ -1131,6 +1134,7 @@ function noteHitOf(
     const grabPoint = nearestGrabPointOf(box, x, y, sizes['S-230'])
     if (grabPoint !== null) return highlightHit(box, grabPoint)
   }
+  if (pulledLabelHitOf(geometry, sizes, x, y) !== null) return null
   for (const box of highlights) {
     // Why: HB-12 measures the reach from the drawn line's edge, so it starts at half the drawn width (0 with no line).
     const half = (box.strokeWidthPx ?? 0) / 2
@@ -1196,8 +1200,8 @@ export interface PointerAnswers {
   readonly hint: HintHolder | null
 }
 
-// Spec: T-023d, EZ-6, IMPS-1493, IMPS-1520, IMPS-1524, IMPS-1525, IMPS-1598, MK-9a, IMPS-1415
-// Why: the press rows and the hint rows share the notes and the schedule shapes, so one walk answers both.
+// Spec: T-023d, EZ-6, IMPS-1493, IMPS-1520, IMPS-1524, IMPS-1525, IMPS-1598, MK-9a, IMPS-1415, IMPS-2072
+// Why: one walk answers the press and the hint rows; a pulled label's box answers a press only (IMPS-1520, IMPS-1526).
 // Trap: keep the printed order -- the notes, the schedule shapes, the status line; sorting by row ID reverses it.
 /** @purity pure */
 export function answersAtPointer(walk: PointerWalk, x: number, y: number): PointerAnswers {
@@ -1206,7 +1210,7 @@ export function answersAtPointer(walk: PointerWalk, x: number, y: number): Point
   if (note !== null) return { hit: note, hint: null }
   const shape = scheduleShapeHitOf(walk, covered, x, y)
   return {
-    hit: shape ?? statusLineHitOf(walk.geometry, x, y, walk.sizes) ?? parentTaskLinkHitOf(walk.geometry, x, y),
+    hit: pulledLabelHitOf(walk.geometry, walk.sizes, x, y) ?? shape ?? statusLineHitOf(walk.geometry, x, y, walk.sizes) ?? parentTaskLinkHitOf(walk.geometry, x, y),
     hint: hintPastNotesOf(walk, shape, x, y),
   }
 }
@@ -1235,13 +1239,8 @@ export function anchorSnapAt(
   return best
 }
 
-export function itemAtPointer(
-  geometry: ScheduleGeometry, x: number, y: number, sizes: GrabSizes, resolving: 'hint', landed?: LandedLink,
-): HintHolder | null
-export function itemAtPointer(
-  geometry: ScheduleGeometry, x: number, y: number, sizes: GrabSizes, resolving?: 'press' | 'doubleClick',
-  landed?: LandedLink,
-): Hit | null
+export function itemAtPointer(geometry: ScheduleGeometry, x: number, y: number, sizes: GrabSizes, resolving: 'hint', landed?: LandedLink): HintHolder | null
+export function itemAtPointer(geometry: ScheduleGeometry, x: number, y: number, sizes: GrabSizes, resolving?: 'press' | 'doubleClick', landed?: LandedLink): Hit | null
 // Spec: IMPS-1521, IMPS-1522, IMPS-1523, IMPS-327
 /** @purity pure */
 export function itemAtPointer(

@@ -6,26 +6,29 @@
 import type { DrawnSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
+import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { barBoxOf, isCulled, resumeSvg, type TaskFiguresInput } from './schedule-task-figures'
-import { figureKey, pointsOf, rounded } from './svg-renderer'
+import { drawnBoundsOf, figureKey, pointsOf, rounded } from './svg-renderer'
 
 type Placed = ScheduleLayout['placements'][number]
 type TaskGeometry = ScheduleGeometry['tasks'][number]
 type LabelPull = NonNullable<TaskGeometry['labelPull']>
+type Drawn = NonNullable<TaskGeometry['pulled']>
 
 export interface PulledLabel {
-  readonly start: number
-  readonly nameX: number
+  readonly nameX: number | null
   readonly markerLeft: number | null
-  readonly assigneeShift: number
-  readonly mark: readonly { readonly x: number; readonly y: number }[] | null
+  readonly assigneeX: number | null
+  readonly mark: Drawn['mark']
+  readonly markBox: ScreenRect
 }
 
-export type PulledFiguresInput = Pick<TaskFiguresInput,
-  'geometry' | 'settings' | 'themed' | 'placedOf' | 'isOffScreenSkipped' | 'drawnFrom' | 'drawnTo' | 'drawnLeftOf' | 'drawnRightOf'> & {
+export type PulledGeometryInput = Pick<TaskFiguresInput,
+  'geometry' | 'placedOf' | 'isOffScreenSkipped' | 'drawnFrom' | 'drawnTo' | 'drawnLeftOf' | 'drawnRightOf'> & {
   readonly pullEdge: number
 }
+
+export type PulledFiguresInput = PulledGeometryInput & Pick<TaskFiguresInput, 'settings' | 'themed'>
 
 export interface PulledFigures {
   readonly geometry: ScheduleGeometry
@@ -38,39 +41,54 @@ export interface PulledFigures {
 interface Pulling {
   readonly drawn: TaskGeometry
   readonly placed: Placed
-  readonly mark: PulledLabel['mark']
+  readonly pulled: PulledLabel
 }
 
 // Spec: IMPS-2034, IMPS-2035, IMPS-2036, IMPS-2037, IMPS-2043, IMPS-2041
-// Why: the start T-273 reads is replaced by edge + width, which equals the start where the pull begins: no jump.
+// Why: each part starts where its replaced end meets the pull position, so neither part jumps (IMPS-2035).
 /** @purity pure */
 export function pulledLabelOf(pull: LabelPull, edge: number): PulledLabel | null {
-  const start = edge + pull.width
-  if (pull.start >= start || pull.end <= edge) return null
+  if (pull.drawnEnd <= edge) return null
+  const position = edge + pull.offset
+  const isNamePulled = pull.anchor < position + pull.assigneeRoom
+  const isAssigneePulled = pull.assigneeLeft !== null && pull.assigneeLeft < position
+  if (!isNamePulled && !isAssigneePulled) return null
+  const anchor = position + pull.assigneeRoom
   const tip = edge + pull.mark.inset
-  const half = pull.mark.height / 2
-  const far = tip + pull.mark.width
+  const { width, height, middleY } = pull.mark
   return {
-    start,
-    nameX: Math.max(start + pull.lead, pull.nameFloor),
-    markerLeft: pull.markerOffset === null ? null : start + pull.markerOffset,
-    assigneeShift: pull.assigneeAnchor === null ? 0 : start - pull.assigneeAnchor,
-    mark: pull.start < edge
-      ? [{ x: tip, y: pull.mark.middleY }, { x: far, y: pull.mark.middleY - half }, { x: far, y: pull.mark.middleY + half }]
+    nameX: isNamePulled ? Math.max(anchor + pull.lead, pull.nameFloor) : null,
+    markerLeft: isNamePulled && pull.markerOffset !== null ? anchor + pull.markerOffset : null,
+    assigneeX: isAssigneePulled ? position : null,
+    mark: pull.referenceStart < edge
+      ? [{ x: tip, y: middleY }, { x: tip + width, y: middleY - height / 2 }, { x: tip + width, y: middleY + height / 2 }]
       : null,
+    markBox: { x: tip, y: middleY - height / 2, width, height },
   }
 }
 
+// Spec: IMPS-2035, IMPS-2072
 /** @purity pure */
 function pulledTaskOf(task: TaskGeometry, pulled: PulledLabel): TaskGeometry {
-  const label = task.label === null ? null : { ...task.label, x: pulled.nameX }
-  const assigneeLabel = task.assigneeLabel === null
-    ? null
-    : { ...task.assigneeLabel, x: task.assigneeLabel.x + pulled.assigneeShift }
-  const marker = task.marker === null || pulled.markerLeft === null
+  const label = task.label === null || pulled.nameX === null ? task.label : { ...task.label, x: pulled.nameX }
+  const assigneeLabel = task.assigneeLabel === null || pulled.assigneeX === null
+    ? task.assigneeLabel
+    : { ...task.assigneeLabel, x: pulled.assigneeX }
+  const shift = task.marker === null || pulled.markerLeft === null ? 0 : pulled.markerLeft + task.marker.radius - task.marker.center.x
+  const marker = task.marker === null || shift === 0
     ? task.marker
-    : { ...task.marker, center: { x: pulled.markerLeft + task.marker.radius, y: task.marker.center.y }, standsOffX: pulled.start }
-  return { ...task, label, assigneeLabel, marker }
+    : { ...task.marker, center: { x: task.marker.center.x + shift, y: task.marker.center.y },
+        ...(task.marker.standsOffX === undefined ? {} : { standsOffX: task.marker.standsOffX + shift }) }
+  return {
+    ...task, label, assigneeLabel, marker,
+    pulled: {
+      mark: pulled.mark,
+      markBox: pulled.mark === null ? null : pulled.markBox,
+      isNamePulled: pulled.nameX !== null,
+      isAssigneePulled: pulled.assigneeX !== null && assigneeLabel !== null,
+      isHidden: false,
+    },
+  }
 }
 
 /** @purity pure */
@@ -97,45 +115,20 @@ function laneKeyOf(placed: Placed): string {
 /** @purity pure */
 function isReaching(one: Pulling, lefts: ReadonlyMap<string, readonly { readonly uid: number; readonly left: number }[]>,
                     edge: number): boolean {
-  const right = Math.max(edge, one.drawn.label === null ? edge : one.drawn.label.x + one.drawn.label.width,
-    one.drawn.marker === null ? edge : one.drawn.marker.center.x + one.drawn.marker.radius)
+  const label = one.drawn.label
+  const right = Math.max(edge, label === null ? edge : label.x + label.width)
   return (lefts.get(laneKeyOf(one.placed)) ?? []).some(/** @purity pure */ (other) =>
     other.uid !== one.drawn.taskUid && other.left > edge && other.left <= right)
 }
 
-// Spec: IMPS-2043, IMPS-1725, ZO-5
-/** @purity pure */
-function markSvg(points: NonNullable<PulledLabel['mark']>, uid: number, fontSize: number,
-                 settings: DrawnSettings, themed: (specTableRowId: string) => string): string {
-  return (
-    `<polygon points="${pointsOf(points)}" fill="${themed('S-168')}" stroke="${themed('S-169')}"` +
-    ` stroke-width="${rounded(fontSize * settings.labelHaloOfFont)}" stroke-linejoin="round" paint-order="stroke"` +
-    `${figureKey(`task-${uid}-pulled-mark`)}/>`
-  )
-}
-
-// Spec: IMPS-2039, IMPS-2043, IMPS-1728
-// Why: the resume icon is no part of the label (IMPS-2034), so it stays while IMPS-2039 keeps the label out.
-/** @purity pure */
-function drawnPullOf(one: Pulling, isReaching: boolean, input: PulledFiguresInput): { readonly task: TaskGeometry; readonly part: string | null } {
-  const { settings, themed } = input
-  const uid = one.drawn.taskUid
-  if (!isReaching) {
-    return { task: one.drawn, part: one.mark === null ? null : markSvg(one.mark, uid, one.placed.labelFontSize, settings, themed) }
-  }
-  const hidden = { ...one.drawn, label: null, assigneeLabel: null, marker: null, resume: null }
-  const resume = one.drawn.marker === null || one.drawn.resume === null
-    ? null
-    : resumeSvg(one.drawn.resume, themed('S-161'), settings, `task-${uid}-resume`)
-  return { task: hidden, part: resume }
-}
-
-// Spec: IMPS-2034, IMPS-2038, IMPS-2039, IMPS-2040, IMPS-2041, IMPS-2042, IMPS-2043, IMPS-2052, FR-109
+// Spec: IMPS-2034, IMPS-2038, IMPS-2039, IMPS-2040, IMPS-2041, IMPS-2042, IMPS-2052, IMPS-2072, FR-109
+// Why: a geometry already pulled to this edge comes back as it is, so the frame and its picture pull once.
 // Trap: once IMPS-2051 lays out in document coordinates, pullEdge must be in them too, and the pulled fragment
 // is still rebuilt on each frame its place moves though IMPS-2053 moves the rest by a translation (IMPS-2038).
 /** @purity pure */
-export function pulledFiguresOf(input: PulledFiguresInput): PulledFigures {
+export function pulledGeometryOf(input: PulledGeometryInput): ScheduleGeometry {
   const { geometry, placedOf, pullEdge } = input
+  if (geometry.pulledTo === pullEdge) return geometry
   const lefts = new Map<string, { readonly uid: number; readonly left: number }[]>()
   const pulling: Pulling[] = []
   for (const task of geometry.tasks) {
@@ -146,19 +139,58 @@ export function pulledFiguresOf(input: PulledFiguresInput): PulledFigures {
     const lane = lefts.get(laneKeyOf(placed)) ?? []
     if (lane.length === 0) lefts.set(laneKeyOf(placed), lane)
     lane.push({ uid: task.taskUid, left: spanOf(drawn, placed).left })
-    if (pulled !== null) pulling.push({ drawn, placed, mark: pulled.mark })
+    if (pulled !== null) pulling.push({ drawn, placed, pulled })
   }
-  const out = { markParts: [] as string[], markPartsPinned: [] as string[], resumeParts: [] as string[], resumePartsPinned: [] as string[] }
-  if (pulling.length === 0) return { geometry, ...out }
-  const replaced = new Map<number, TaskGeometry>()
-  for (const one of pulling) {
-    const reaching = isReaching(one, lefts, pullEdge)
-    const drawn = drawnPullOf(one, reaching, input)
-    replaced.set(one.drawn.taskUid, drawn.task)
-    const isPinned = geometry.pinnedBand?.pinnedTaskUids.has(one.drawn.taskUid) === true
-    const parts = reaching ? (isPinned ? out.resumePartsPinned : out.resumeParts) : (isPinned ? out.markPartsPinned : out.markParts)
-    if (drawn.part !== null) parts.push(drawn.part)
-  }
+  const hidden: Drawn = { mark: null, markBox: null, isNamePulled: false, isAssigneePulled: false, isHidden: true }
+  const replaced = new Map(pulling.map(/** @purity pure */ (one) => [one.drawn.taskUid, isReaching(one, lefts, pullEdge)
+    ? { ...one.drawn, label: null, assigneeLabel: null, marker: null, pulled: hidden }
+    : one.drawn]))
   const tasks = geometry.tasks.map(/** @purity pure */ (task) => replaced.get(task.taskUid) ?? task)
-  return { geometry: { ...geometry, tasks }, ...out }
+  return { ...geometry, tasks, pulledTo: pullEdge }
+}
+
+/** @purity pure */
+export function placedOfLayout(layout: ScheduleLayout): ReadonlyMap<number, Placed> {
+  return new Map(layout.placements.map(/** @purity pure */ (one) => [one.taskUid, one]))
+}
+
+// Spec: IMPS-2034, IMPS-2041, DA-7, IMPS-2072
+// Why: the frame pulls with the screen picture's own edge and culling, so a press meets the labels where they are drawn.
+/** @purity pure */
+export function screenPulledGeometryOf(geometry: ScheduleGeometry, layout: ScheduleLayout, regions: ScreenRegions): ScheduleGeometry {
+  const area = regions.taskGroupArea
+  return pulledGeometryOf({ geometry, placedOf: placedOfLayout(layout), pullEdge: area.x, ...drawnBoundsOf(area, 'screen') })
+}
+
+// Spec: IMPS-2043, IMPS-1725, ZO-5
+/** @purity pure */
+function markSvg(points: NonNullable<Drawn['mark']>, uid: number, fontSize: number,
+                 settings: DrawnSettings, themed: (specTableRowId: string) => string): string {
+  return (
+    `<polygon points="${pointsOf(points)}" fill="${themed('S-168')}" stroke="${themed('S-169')}"` +
+    ` stroke-width="${rounded(fontSize * settings.labelHaloOfFont)}" stroke-linejoin="round" paint-order="stroke"` +
+    `${figureKey(`task-${uid}-pulled-mark`)}/>`
+  )
+}
+
+// Spec: IMPS-2039, IMPS-2043, IMPS-1728, ZO-3, ZO-5
+// Why: the resume icon is no part of the label (IMPS-2034), so it stays while IMPS-2039 keeps the label out.
+/** @purity pure */
+export function pulledFiguresOf(input: PulledFiguresInput): PulledFigures {
+  const { settings, themed, placedOf } = input
+  const geometry = pulledGeometryOf(input)
+  const out = { markParts: [] as string[], markPartsPinned: [] as string[], resumeParts: [] as string[], resumePartsPinned: [] as string[] }
+  for (const task of geometry.tasks) {
+    const placed = placedOf.get(task.taskUid)
+    if (task.pulled === undefined || placed === undefined) continue
+    const uid = task.taskUid
+    const isPinned = geometry.pinnedBand?.pinnedTaskUids.has(uid) === true
+    if (task.pulled.isHidden && task.resume !== null) {
+      (isPinned ? out.resumePartsPinned : out.resumeParts).push(resumeSvg(task.resume, themed('S-161'), settings, `task-${uid}-resume`))
+    }
+    if (task.pulled.mark !== null) {
+      (isPinned ? out.markPartsPinned : out.markParts).push(markSvg(task.pulled.mark, uid, placed.labelFontSize, settings, themed))
+    }
+  }
+  return { geometry, ...out }
 }

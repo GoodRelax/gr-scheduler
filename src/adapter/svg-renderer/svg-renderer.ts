@@ -34,7 +34,7 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { bandWidthOf, gridParts, rulerSvg, type GridInput } from './schedule-grid'
-import { pulledFiguresOf } from './pulled-labels'
+import { placedOfLayout, pulledFiguresOf } from './pulled-labels'
 import themeHueRoster from './theme-hue-roster.json'
 import {
   guideCursorPointOf,
@@ -61,6 +61,7 @@ export { markerGlyphSvg } from './schedule-task-figures'
 export type SchedulePicture = 'screen' | 'export'
 
 export type { ViewerValues }
+export { screenPulledGeometryOf } from './pulled-labels'
 
 export { jumpLandingRingOf } from './schedule-overlays'
 
@@ -769,6 +770,22 @@ function tentativeLinkParts(
   return { defsParts: [arrow], layerParts: [line] }
 }
 
+// Spec: DA-7
+/** @purity pure */
+export function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture): {
+  readonly isOffScreenSkipped: boolean; readonly drawnFrom: number; readonly drawnTo: number
+  readonly drawnLeftOf: number; readonly drawnRightOf: number
+} {
+  const sideMargin = area.width * OFF_SCREEN_SIDE_MARGIN
+  return {
+    isOffScreenSkipped: picture === 'screen',
+    drawnFrom: area.y - area.height,
+    drawnTo: area.y + area.height + area.height,
+    drawnLeftOf: area.x - sideMargin,
+    drawnRightOf: area.x + area.width + sideMargin,
+  }
+}
+
 // Spec: FR-080, T-020, T-076, FR-105, BL-3, IMPS-1450, IMPS-1412, IMPS-1622, IMPS-1623, IMPS-1739, IMPS-1740, IMPS-1741, IMPS-1743, IMPS-1744, ZO-1, ZO-11, ZO-12, ZO-1a, ZO-4, ZO-7, EP-6, GD-7, IMPS-1446
 // Trap: snapshot-source.ts reads Parameters<typeof svgFromSchedule>[3] and [4] by position; insert no parameter ahead of regions.
 /** @purity pure */
@@ -795,7 +812,7 @@ export function svgFromSchedule(
   const dark = viewer.themePreference === 'dark'
   const themed = themedColors(hue, dark, isMonochrome)
   const chosen: ChosenColor = (stored, form) => chosenColorOf(colorTextOf(stored, dark), form, dark, isMonochrome, themed)
-  const placedOf = new Map(layout.placements.map((one) => [one.taskUid, one]))
+  const placedOf = placedOfLayout(layout)
   const { visualOf, strokeOfBox, colorOfGroup } = storedPaintsOf(schedule)
   // Trap: gate every operation mark on isOperationStateDrawn, or it leaks into an export (EP-12, DC-8).
   const isOperationStateDrawn = picture === 'screen'
@@ -819,12 +836,6 @@ export function svgFromSchedule(
   const areaBottom = area.y + area.height
   const scrollTop = layout.scrollAreaY ?? area.y
   const hasPinnedTaskGroups = geometry.pinnedBand !== undefined
-  const isOffScreenSkipped = picture === 'screen'
-  const drawnFrom = area.y - area.height
-  const drawnTo = areaBottom + area.height
-  const sideMargin = area.width * OFF_SCREEN_SIDE_MARGIN
-  const drawnLeftOf = area.x - sideMargin
-  const drawnRightOf = area.x + area.width + sideMargin
 
   const drawing = {
     schedule,
@@ -853,8 +864,7 @@ export function svgFromSchedule(
     landingLink,
     following,
     ...reading,
-    isOffScreenSkipped,
-    drawnFrom, drawnTo, drawnLeftOf, drawnRightOf,
+    ...drawnBoundsOf(area, picture),
   }
   const grid = gridParts(drawing)
   // Why: the screen's and the exported picture's own Task Group Lanes edge alike (IMPS-2034, IMPS-2041).

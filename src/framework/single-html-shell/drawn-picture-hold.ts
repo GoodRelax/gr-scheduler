@@ -13,6 +13,7 @@ import {
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
+import { screenPulledGeometryOf } from '../../adapter/svg-renderer/svg-renderer'
 import type { DelayDiagnosticsDrawing } from './delay-diagnostics-hold'
 
 type GeometryArguments = Parameters<typeof geometryFromLayout>
@@ -95,11 +96,12 @@ function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): Drawn
   const layout = held !== null && isSameLayoutInputs(held.inputs, inputs)
     ? held.layout
     : layoutFromSchedule(schedule, settings, regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
-  const geometry = geometryFromLayout(
+  const laid = geometryFromLayout(
     schedule, settings, layout, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
     inputs.parentTaskFamilies,
   )
-  return { inputs, layout, geometry }
+  // Why: the labels pulled as the screen draws them, so the press and the pointer meet them there (IMPS-2072).
+  return { inputs, layout, geometry: screenPulledGeometryOf(laid, layout, regions) }
 }
 
 /** @purity non-pure */
