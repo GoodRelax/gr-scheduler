@@ -803,6 +803,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-81 | `schedule-task-figures.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-82 | `schedule-grid.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-83 | `schedule-overlays.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-248 | `pulled-labels.ts` | 内部 | pure |  | 🔧 実装済（`CR-887`・`CR-888` —— 左の外から始まる形の札を、描くときに左端へ寄せ、印を描く） |
 
 ---
 
