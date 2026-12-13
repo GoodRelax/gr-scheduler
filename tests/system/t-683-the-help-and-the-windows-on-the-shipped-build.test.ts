@@ -127,63 +127,128 @@ test.describe('T-680 -- the ground under an armed entrance', () => {
   })
 })
 
+const LIST = '[data-role="Resource List"]'
+const LIST_COLUMNS = specTable('T-371').rows.map((one) => one.id)
+
+type Placed = { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
+type ListReading = {
+  readonly panes: Readonly<Record<string, Placed>>
+  readonly headingRows: Readonly<Record<string, Placed>>
+  readonly headings: readonly (Placed & { readonly column: string; readonly pane: string })[]
+  readonly lines: readonly (Placed & { readonly at: string; readonly pane: string; readonly cells: readonly Placed[] })[]
+  readonly overflowPx: number
+}
+
+const listReading = (page: Page): Promise<ListReading> =>
+  page.evaluate((list: string) => {
+    const placed = (one: Element): Placed => {
+      const r = one.getBoundingClientRect()
+      return { left: r.left, top: r.top, width: r.width, height: r.height }
+    }
+    const paneOf = (one: Element): string => one.closest('[data-table-pane]:not([data-table-pane="heading"]):not([data-table-pane="rows"])')?.getAttribute('data-table-pane') ?? ''
+    const box = document.querySelector(`${list} [data-table-box]`)
+    const panes: Record<string, Placed> = {}
+    const headingRows: Record<string, Placed> = {}
+    for (const pane of document.querySelectorAll(`${list} [data-table-box] [data-table-pane]`)) {
+      const name = pane.getAttribute('data-table-pane') ?? ''
+      const table = pane.querySelector('table')
+      panes[name] = placed(table ?? pane)
+      const heading = pane.querySelector('thead tr')
+      if (heading !== null) headingRows[name] = placed(heading)
+    }
+    const headings = [...document.querySelectorAll(`${list} [data-table-box] thead th`)].map((one) => ({ ...placed(one), column: one.getAttribute('data-column') ?? '', pane: paneOf(one) }))
+    const lines = [...document.querySelectorAll(`${list} [data-table-box] tbody tr[data-row-at]`)].map((one) => ({ ...placed(one), at: one.getAttribute('data-row-at') ?? '', pane: paneOf(one), cells: [...one.children].map(placed) }))
+    return { panes, headingRows, headings, lines, overflowPx: box === null ? 0 : box.scrollWidth - box.clientWidth }
+  }, LIST)
+
+// Spec: IMPS-280, IMPS-2060
+// Why: CR-895 section 5 -- the Resource List of the t-683 document, opened by IC-62.
+const listOpened = async (page: Page): Promise<void> => {
+  await launch(page)
+  await openByDrop(page, 'list.json', DOCUMENT)
+  await press(page, 'IC-62')
+  await settle(page)
+}
+
+const near = (a: number | undefined, b: number | undefined): number => Math.abs((a ?? NaN) - (b ?? NaN))
+
 test.describe('T-390 / T-391 -- the Resource List and the paste store', () => {
-  // Spec: IMPS-280, IMPS-284, RO-7, IMPS-2060
+  // Spec: IMPS-280, RO-7, RO-5
   // Why: CR-895 -- the author sees one table with the columns of T-371; the panes of IMPS-2060 are parts of it.
-  test('IMPS-280: the Resource List window shows one table with the columns of table T-371, each row once per pane, level and aligned', async ({ page }) => {
+  test('IMPS-280: the Resource List window shows one table with the columns of table T-371', async ({ page }) => {
     test.setTimeout(120_000)
-    await launch(page)
-    await openByDrop(page, 'list.json', DOCUMENT)
-    await press(page, 'IC-62')
-    await settle(page)
-    const LIST = '[data-role="Resource List"]'
-    const columns = specTable('T-371').rows.map((one) => one.id)
-    expect(columns, 'premise: T-371 orders RQ-1, RQ-3, RQ-2, RQ-4, RQ-5').toEqual(['RQ-1', 'RQ-3', 'RQ-2', 'RQ-4', 'RQ-5'])
+    expect(LIST_COLUMNS, 'premise: T-371 orders RQ-1, RQ-3, RQ-2, RQ-4, RQ-5').toEqual(['RQ-1', 'RQ-3', 'RQ-2', 'RQ-4', 'RQ-5'])
+    await listOpened(page)
     await expect(page.locator(`${LIST} [data-table-box]`), 'exactly one table box').toHaveCount(1)
     await expect(page.locator(`${LIST} [data-icon="IC-118"], ${LIST} [data-icon="IC-119"]`), 'no switch between tables (SV-1 is not carried over)').toHaveCount(0)
-    const read = (): Promise<{ readonly headings: { readonly column: string; readonly pane: string; readonly left: number; readonly width: number }[]; readonly lines: { readonly at: string; readonly pane: string; readonly top: number; readonly height: number; readonly cells: { readonly left: number; readonly width: number }[] }[] }> =>
-      page.evaluate((list: string) => {
-        const paneOf = (one: Element): string => one.closest('[data-table-pane]:not([data-table-pane="heading"]):not([data-table-pane="rows"])')?.getAttribute('data-table-pane') ?? ''
-        const headings = [...document.querySelectorAll(`${list} [data-table-box] thead th`)].map((one) => {
-          const r = one.getBoundingClientRect()
-          return { column: one.getAttribute('data-column') ?? '', pane: paneOf(one), left: r.left, width: r.width }
-        })
-        const lines = [...document.querySelectorAll(`${list} [data-table-box] tbody tr[data-row-at]`)].map((one) => {
-          const r = one.getBoundingClientRect()
-          const cells = [...one.children].map((cell) => ({ left: cell.getBoundingClientRect().left, width: cell.getBoundingClientRect().width }))
-          return { at: one.getAttribute('data-row-at') ?? '', pane: paneOf(one), top: r.top, height: r.height, cells }
-        })
-        return { headings, lines }
-      }, LIST)
-    const before = await read()
-    expect(before.headings.map((one) => one.column), 'one heading cell per row of T-371, in its order, each once').toEqual(columns)
-    expect(before.headings.filter((one) => one.pane === 'corner').map((one) => one.column), 'RO-7: the fixed region heads RQ-1, RQ-3 and RQ-2').toEqual(['RQ-1', 'RQ-3', 'RQ-2'])
+    const shown = await listReading(page)
+    const heads = shown.headings.filter((one) => one.pane === 'corner' || one.pane === 'headingRest')
+    expect([...heads].sort((a, b) => a.left - b.left).map((one) => one.column), 'the heading cells, left to right, are T-371 in its order, each once').toEqual(LIST_COLUMNS)
+    expect(shown.headings.filter((one) => one.pane === 'corner').map((one) => one.column), 'RO-7: the corner region heads RQ-1, RQ-3 and RQ-2').toEqual(['RQ-1', 'RQ-3', 'RQ-2'])
     const listed = await page.evaluate((list: string) => [...document.querySelectorAll(`${list} [data-table-pane="fixedRows"] tbody tr[data-row-at]`)].map((one) => one.textContent ?? ''), LIST)
     expect(listed.some((one) => one.includes('Anna')), 'premise: Anna is listed').toBe(true)
+    expect(listed.length, 'RO-5: Anna and the unassigned row are both made').toBe(2)
     for (const pane of ['fixedRows', 'restRows']) {
-      const ats = before.lines.filter((one) => one.pane === pane).map((one) => Number(one.at))
-      expect(ats, `${pane}: each listed row once, in the list's order`).toEqual(ats.map((_one, at) => at))
+      const ats = shown.lines.filter((one) => one.pane === pane).map((one) => Number(one.at))
+      expect(ats, `${pane}: each drawn row once, in the list's order`).toEqual(ats.map((_one, at) => at))
     }
-    expect(before.lines.filter((one) => one.pane === 'fixedRows').map((one) => one.at)).toEqual(before.lines.filter((one) => one.pane === 'restRows').map((one) => one.at))
-    // Spec: IMPS-2060
-    for (const fixed of before.lines.filter((one) => one.pane === 'fixedRows')) {
-      const rest = before.lines.find((one) => one.pane === 'restRows' && one.at === fixed.at)
-      expect(Math.abs((rest?.top ?? NaN) - fixed.top), `row ${fixed.at}: the same top in both regions`).toBeLessThanOrEqual(0.5)
-      expect(Math.abs((rest?.height ?? NaN) - fixed.height), `row ${fixed.at}: the same height in both regions`).toBeLessThanOrEqual(0.5)
+    expect(shown.lines.filter((one) => one.pane === 'fixedRows').map((one) => one.at)).toEqual(shown.lines.filter((one) => one.pane === 'restRows').map((one) => one.at))
+  })
+
+  // Spec: IMPS-2060
+  test('IMPS-2060: the heading row and each row stand level across the regions', async ({ page }) => {
+    test.setTimeout(120_000)
+    await listOpened(page)
+    const shown = await listReading(page)
+    const corner = shown.headingRows['corner']
+    const rest = shown.headingRows['headingRest']
+    expect(corner, 'premise: the corner region holds a heading row').toBeDefined()
+    expect(rest, 'premise: the heading region holds a heading row').toBeDefined()
+    expect(near(rest?.top, corner?.top), 'the heading row: the same top in the corner and the heading region').toBeLessThanOrEqual(0.5)
+    expect(near(rest?.height, corner?.height), 'the heading row: the same height in the corner and the heading region').toBeLessThanOrEqual(0.5)
+    const fixedLines = shown.lines.filter((one) => one.pane === 'fixedRows')
+    expect(fixedLines.length, 'premise: rows are drawn').toBeGreaterThan(0)
+    for (const fixed of fixedLines) {
+      const line = shown.lines.find((one) => one.pane === 'restRows' && one.at === fixed.at)
+      expect(near(line?.top, fixed.top), `row ${fixed.at}: the same top in both regions`).toBeLessThanOrEqual(0.5)
+      expect(near(line?.height, fixed.height), `row ${fixed.at}: the same height in both regions`).toBeLessThanOrEqual(0.5)
     }
+  })
+
+  // Spec: IMPS-2060, T-335
+  // Why: CR-895 section 5 -- the window edge is pulled in (T-335) so the columns run past it; a wider document would not widen them (RO-9, SV-17).
+  test('IMPS-2060: a sideways scroll moves the heading region and the rest region and keeps every column aligned', async ({ page }) => {
+    test.setTimeout(120_000)
+    await listOpened(page)
+    const win = await page.locator(LIST).boundingBox()
+    if (win === null) throw new Error('the Resource List window is not drawn')
+    const opened = await listReading(page)
+    const fixedRight = Math.max(...opened.headings.filter((one) => one.pane === 'corner').map((one) => one.left + one.width))
+    const edge = { x: win.x + win.width - 2, y: win.y + win.height / 2 }
+    // Why: the last column may give up its spare width first, so the edge is pulled to just right of the corner.
+    await drag(page, edge, { x: fixedRight + 80, y: edge.y })
+    const before = await listReading(page)
+    expect(before.overflowPx, 'premise: the window is narrower than the total width of its columns').toBeGreaterThan(20)
     await page.evaluate((list: string) => {
       const box = document.querySelector(`${list} [data-table-box]`)
       if (box !== null) box.scrollLeft = box.scrollWidth
     }, LIST)
     await settle(page)
-    const after = await read()
-    const cellsOf = (row: string, pane: string): readonly { readonly left: number; readonly width: number }[] => after.lines.find((one) => one.pane === pane && one.at === row)?.cells ?? []
+    const after = await listReading(page)
+    const moved = (pane: string): number => (before.panes[pane]?.left ?? NaN) - (after.panes[pane]?.left ?? NaN)
+    expect(moved('restRows'), 'premise: the rest region has moved to the left').toBeGreaterThan(20)
+    expect(Math.abs(moved('headingRest') - moved('restRows')), 'the heading region has moved to the left by the same amount').toBeLessThanOrEqual(0.5)
+    expect(Math.abs(moved('corner')), 'the corner region has not moved').toBeLessThanOrEqual(0.5)
+    expect(Math.abs(moved('fixedRows')), 'the fixed-column region has not moved').toBeLessThanOrEqual(0.5)
+    const cellsOf = (row: string, pane: string): readonly Placed[] => after.lines.find((one) => one.pane === pane && one.at === row)?.cells ?? []
+    const heads = after.headings.filter((one) => one.pane === 'corner' || one.pane === 'headingRest')
+    expect(heads.map((one) => one.column), 'premise: every heading cell is read').toEqual(LIST_COLUMNS)
     for (const row of new Set(after.lines.map((one) => one.at))) {
       const cells = [...cellsOf(row, 'fixedRows'), ...cellsOf(row, 'restRows')]
-      expect(cells.length, `row ${row}: one cell per column`).toBe(columns.length)
-      after.headings.forEach((heading, at) => {
-        expect(Math.abs((cells[at]?.left ?? NaN) - heading.left), `${heading.column}: the same left in the heading and row ${row}`).toBeLessThanOrEqual(0.5)
-        expect(Math.abs((cells[at]?.width ?? NaN) - heading.width), `${heading.column}: the same width in the heading and row ${row}`).toBeLessThanOrEqual(0.5)
+      expect(cells.length, `row ${row}: one cell per column`).toBe(LIST_COLUMNS.length)
+      heads.forEach((heading, at) => {
+        expect(near(cells[at]?.left, heading.left), `${heading.column}: the same left in the heading and row ${row}`).toBeLessThanOrEqual(0.5)
+        expect(near(cells[at]?.width, heading.width), `${heading.column}: the same width in the heading and row ${row}`).toBeLessThanOrEqual(0.5)
       })
     }
   })
