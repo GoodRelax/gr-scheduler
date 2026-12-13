@@ -108,7 +108,6 @@ const pressRowCell = async (window: string, row: string, column: string): Promis
     (asked: { window: string; row: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const index = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are one row.
       const rowAt = document.querySelector(`${asked.window} ${asked.row}`)?.closest('tr')?.getAttribute('data-row-at') ?? ''
       const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr[data-row-at="${rowAt}"]`))
       const target = lines.flatMap((one) => Array.from(one.children))[index] as HTMLElement | undefined

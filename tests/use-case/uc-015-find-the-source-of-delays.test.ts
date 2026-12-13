@@ -83,7 +83,6 @@ const reportColumn = async (page: Page, heading: Words, name: string): Promise<s
       const headings = [...document.querySelectorAll(report + ' thead th')].map((th) => (th.textContent ?? '').trim())
       const at = headings.findIndex((text) => text.startsWith(heading.en) || text.startsWith(heading.ja))
       if (at < 0) return null
-      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are one row.
       const lines = [...document.querySelectorAll(report + ' tbody tr')]
       const rows = [...new Set(lines.map((tr) => tr.getAttribute('data-row-at')))].map((rowAt) => lines.filter((tr) => tr.getAttribute('data-row-at') === rowAt))
       const row = rows.find((one) => one.map((tr) => tr.textContent ?? '').join('').includes(name))

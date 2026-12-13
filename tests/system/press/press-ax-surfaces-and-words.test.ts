@@ -306,7 +306,6 @@ test('DFC-3302: a word composed through the browser IME stays in the same search
   await expect(page.locator(`${SEARCH} tbody tr`).first()).toBeVisible()
   const rowTexts = (): Promise<string[]> =>
     page.evaluate((s) => {
-      // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with one data-row-at are one row.
       const lines = Array.from(document.querySelectorAll(`${s} tbody tr`)).filter((row) => row.getClientRects().length > 0)
       const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
       return rows.map((row) => row.map((one) => one.textContent ?? '').join('').trim())
