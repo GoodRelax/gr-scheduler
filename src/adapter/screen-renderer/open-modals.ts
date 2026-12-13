@@ -384,16 +384,33 @@ function commandsOnSurface(surface: string, language: DisplayLanguage): readonly
     .map((row) => commandItemFor(row.specTableRowId, language))
 }
 
-const BUILD_VERSION_SLOT = '{version}'
+const VERSION_SLOT = '{version}'
+
+// Why: knownSchemaVersionUtc is the newest GRS JSON shape the GRS knows, never the opened document's schemaVersionUtc.
+interface HelpVersions {
+  readonly buildVersionUtc: string | null
+  readonly knownSchemaVersionUtc: string | null
+}
+
+const NO_VERSIONS: HelpVersions = { buildVersionUtc: null, knownSchemaVersionUtc: null }
+
+// Spec: IMPS-2011
+/** @purity pure */
+function versionWordsOf(part: 'buildVersion' | 'schemaVersion', language: DisplayLanguage, value: string | null): string {
+  const words = HELP_LEGAL_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+  return value === null ? NO_WORDS : words.split(VERSION_SLOT).join(value)
+}
 
 // Spec: IMPS-1088, IMPS-2011
+// Why: a page that stamps no build version shows no version line at all, so the schema value goes with it.
 /** @purity pure */
-function helpLegalWords(language: DisplayLanguage, buildVersionUtc: string | null): HelpModal['helpLegal'] {
-  const buildWords = HELP_LEGAL_WORDS_BY_PART.get('buildVersion')?.text[language] ?? NO_WORDS
+function helpLegalWords(language: DisplayLanguage, versions: HelpVersions): HelpModal['helpLegal'] {
+  const { buildVersionUtc, knownSchemaVersionUtc } = versions
   return {
     licensedUnder: HELP_LEGAL_WORDS_BY_PART.get('licensedUnder')?.text[language] ?? NO_WORDS,
     fullText: HELP_LEGAL_WORDS_BY_PART.get('fullText')?.text[language] ?? NO_WORDS,
-    buildVersion: buildVersionUtc === null ? NO_WORDS : buildWords.split(BUILD_VERSION_SLOT).join(buildVersionUtc),
+    buildVersion: versionWordsOf('buildVersion', language, buildVersionUtc),
+    schemaVersion: versionWordsOf('schemaVersion', language, buildVersionUtc === null ? null : knownSchemaVersionUtc),
   }
 }
 
@@ -551,7 +568,7 @@ function openSurfaceNameOf(session: ScreenSession): string | null {
 export function helpModalFromSession(
   session: ScreenSession,
   area: HelpWindowArea,
-  buildVersionUtc: string | null = null,
+  versions: HelpVersions = NO_VERSIONS,
 ): HelpModal | null {
   const help = session.screen.currentHelpDisplayState
   if (help.kind === 'hidden') return null
@@ -571,7 +588,7 @@ export function helpModalFromSession(
     attributions: license.attributions,
     downloadLink: helpDownloadLink(helpLanguage),
     aboutLink: helpAboutLink(helpLanguage),
-    helpLegal: helpLegalWords(helpLanguage, buildVersionUtc),
+    helpLegal: helpLegalWords(helpLanguage, versions),
     blockNotes: helpBlockNotes(helpLanguage),
     area,
   }
