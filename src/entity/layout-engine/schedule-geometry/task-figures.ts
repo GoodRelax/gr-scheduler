@@ -865,9 +865,13 @@ const NOT_STORED_DEADLINE_MARK_SIZES: {
   readonly 'S-365': number
   readonly 'S-366': number
   readonly 'S-367': number
+  readonly 'S-644': number
+  readonly 'S-645': number
 } = {
   'S-365': 0.75,
   'S-366': 0.5,
   'S-367': 0.25,
+  'S-644': 0.5,
+  'S-645': 0.2,
 }
 // </generated>
