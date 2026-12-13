@@ -611,11 +611,12 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
   const x = placed.deadlineX
   if (x === null) return null
   const d = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
-  const top = labelTierMiddleOf(placed, settings) - d / 2
-  const tipY = top + d
-  const headY = tipY - d * NOT_STORED_DEADLINE_MARK_SIZES['S-366']
+  const m = d * NOT_STORED_DEADLINE_MARK_SIZES['S-644']
+  const top = isThinLineShape(placed.shapeKind) ? labelTierMiddleOf(placed, settings) - d / 2 : placed.y
+  const tipY = top + m
+  const headY = tipY - m * NOT_STORED_DEADLINE_MARK_SIZES['S-366']
   const head = deadlineHeadHalfWidthOf(d)
-  const shaft = (d * NOT_STORED_DEADLINE_MARK_SIZES['S-367']) / 2
+  const shaft = (m * NOT_STORED_DEADLINE_MARK_SIZES['S-367']) / 2
   return {
     outline: [
       point(x - shaft, top),
@@ -626,7 +627,8 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
       point(x + shaft, headY),
       point(x + shaft, top),
     ],
-    haloWidth: d * settings.labelHaloOfFont,
+    // Trap: never labelHaloOfFont (S-34): the mark's edge has its own ratio (DA-3, BGQA60).
+    haloWidth: m * NOT_STORED_DEADLINE_MARK_SIZES['S-645'],
   }
 }
 
