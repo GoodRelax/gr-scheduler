@@ -131,8 +131,8 @@ function drawnPullOf(one: Pulling, isReaching: boolean, input: PulledFiguresInpu
 }
 
 // Spec: IMPS-2034, IMPS-2038, IMPS-2039, IMPS-2040, IMPS-2041, IMPS-2042, IMPS-2043, IMPS-2052, FR-109
-// Trap: pulled from this frame's edge on every frame: once IMPS-2053 moves the picture by a translation alone, the
-// pulled label's fragment must still be built again on each frame its place moves (IMPS-2038, IMPS-2054).
+// Trap: once IMPS-2051 lays out in document coordinates, pullEdge must be in them too, and the pulled fragment
+// is still rebuilt on each frame its place moves though IMPS-2053 moves the rest by a translation (IMPS-2038).
 /** @purity pure */
 export function pulledFiguresOf(input: PulledFiguresInput): PulledFigures {
   const { geometry, placedOf, pullEdge } = input

@@ -145,19 +145,42 @@ describe('CR-887 -- the name of a bar whose start is left of the lanes is pulled
     expect(pull.start + 300).toBeGreaterThan(EDGE)
   })
 
-  it('the drawn name never jumps as the scene scrolls a pixel at a time', () => {
+  it('the drawn name never jumps as the scene scrolls from before the bar start until the bar start is gone', () => {
     const pxPerDay = sceneOf(wishOf([developmentPhase()], viewFrom(day(10)))).layout.pxPerDay
-    let before: number | null = null
-    for (let k = 0; k <= 120; k += 1) {
-      const shift = k
-      const days = Math.floor(shift / pxPerDay)
-      const percent = ((shift - days * pxPerDay) / pxPerDay) * 100
-      const scene = sceneOf(wishOf([developmentPhase()], viewFrom(`2026-03-${String(4 + days).padStart(2, '0')}`, percent)))
-      const nameX = textX(scene.svg(), 'task-1-label')
-      expect(nameX).not.toBeNull()
-      if (before !== null) expect(Math.abs(nameX! - before)).toBeLessThanOrEqual(1 + 0.02)
-      before = nameX
+    for (const marks of [true, false]) {
+      let before: number | null = null
+      let wasPulled = false
+      for (let k = 0; k <= 150; k += 1) {
+        const days = Math.floor(k / pxPerDay)
+        const leftEdgeDay = new Date(Date.UTC(2026, 1, 27 + days)).toISOString().slice(0, 10)
+        const percent = ((k - days * pxPerDay) / pxPerDay) * 100
+        const scene = sceneOf(wishOf([developmentPhase()], {
+          ...viewFrom(leftEdgeDay, percent),
+          'scheduleCanvasElements.isProgressStatusMarkVisible': marks,
+        }))
+        const svg = scene.svg()
+        const nameX = textX(svg, 'task-1-label')
+        expect(nameX).not.toBeNull()
+        if (before !== null) expect(Math.abs(nameX! - before)).toBeLessThanOrEqual(1 + 0.02)
+        before = nameX
+        const start = laidOf(scene, 1).actualX!
+        const pull = pullOf(scene.taskOf(1))
+        wasPulled ||= start < EDGE + pull.width
+        expect(markOf(svg, 1) !== null).toBe(start < EDGE)
+      }
+      expect(wasPulled).toBe(true)
     }
+  })
+
+  it('a Task not started yet is pulled while the actual is hidden, its reference being the plan (T-272 RF-3)', () => {
+    const scene = sceneOf(wishOf([taskOf({ uid: 1, name: '開発フェーズ', start: day(2), finish: day(28) })], {
+      ...viewFrom(day(10)),
+      'scheduleCanvasElements.isActualBarVisible': false,
+    }))
+    expect(scene.placedOf(1).x).toBeLessThan(EDGE)
+    const svg = scene.svg()
+    expect(textX(svg, 'task-1-label')!).toBeGreaterThanOrEqual(EDGE)
+    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(EDGE + LABEL_PAD, 1)
   })
 
   it('Scenario: the pull does not change the rows', () => {
