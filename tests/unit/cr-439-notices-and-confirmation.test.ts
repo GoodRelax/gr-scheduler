@@ -80,8 +80,8 @@ const CONFIRMATION_VIEW: Confirmation = {
     { name: 'Task group beta', isShownOnAnotherTaskGroup: true },
   ],
   answers: [
-    { answer: 'yes', text: 'Yes' },
-    { answer: 'no', text: 'No' },
+    { answer: 'yes', text: 'Yes', isKeyAnswered: true },
+    { answer: 'no', text: 'No', isKeyAnswered: true },
   ],
   shownOnAnotherTaskGroupMark: '*',
 }
