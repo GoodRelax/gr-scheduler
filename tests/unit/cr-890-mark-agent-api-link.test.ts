@@ -19,7 +19,7 @@ const dotsOf = (entry: FakeElement): FakeElement[] => descendants(entry).filter(
 describe('markAgentApiLink', () => {
   it.each([
     ['linked', 'true', 0],
-    ['unlinked', 'mixed', 1],
+    ['unlinked', 'false', 1],
     ['off', 'false', 0],
   ] as const)('%s: aria-pressed and data-pressed %s, %i dot(s)', (link, pressed, dots) => {
     const entry = marked(link)

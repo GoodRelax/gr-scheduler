@@ -819,7 +819,8 @@ export function commandEntry(host: Document, item: CommandItem): HTMLElement {
 // Spec: IMPS-1068, IMPS-1105, AG-12, S-647, S-153
 /** @purity non-pure */
 export function markAgentApiLink(host: Document, entry: HTMLElement, link: NonNullable<CommandItem['agentApiLink']>): void {
-  const pressed = link === 'linked' ? 'true' : link === 'unlinked' ? 'mixed' : 'false'
+  // Why: on but unlinked tells false, as off does; the dot alone shows it (BGQA65 a).
+  const pressed = link === 'linked' ? 'true' : 'false'
   entry.setAttribute('aria-pressed', pressed)
   entry.setAttribute('data-pressed', pressed)
   if (link !== 'unlinked') return

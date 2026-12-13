@@ -373,11 +373,12 @@ describe('IMPS-1068 / EN-9: the App Header draws the three looks of IC-20', () =
     expect(dotsOf(entry)).toEqual([])
   })
 
-  it('unlinked: not filled, aria-pressed mixed, one dot in S-153 of S-647 x S-235, its box on the outer top right corner', () => {
+  it('unlinked: not filled, aria-pressed false (BGQA65), one dot in S-153 of S-647 x S-235, its box on the outer top right corner', () => {
     const entry = drawn(true, { kind: 'linked' })
     expect(styleMap(entry).get('background')).not.toBe(PAINT.pressed)
-    expect(entry.getAttribute('aria-pressed')).toBe('mixed')
-    expect(entry.getAttribute('data-pressed')).toBe('mixed')
+    expect(entry.getAttribute('aria-pressed')).toBe('false')
+    expect(entry.getAttribute('data-pressed')).toBe('false')
+    expect(entry.hasAttribute('aria-description')).toBe(false)
     expect(styleMap(entry).get('position')).toBe('relative')
     const dots = dotsOf(entry)
     expect(dots).toHaveLength(1)

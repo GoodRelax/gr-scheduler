@@ -59,7 +59,7 @@ test.describe('IMPS-1058 / IMPS-1068 -- closed by default, opened by a person, s
   })
 
   // Spec: IMPS-1068, AG-12
-  // Why: a file page has no GRS Relay, so an open Agent API is unlinked: the dot and mixed, never pressed (CR-890).
+  // Why: a file page has no GRS Relay, so an open Agent API is unlinked: the dot, never pressed (CR-890, BGQA65).
   test('IC-20 shows open-but-unlinked exactly while the Agent API is open on a page no relay took', async () => {
     const context = await freshContext()
     try {
@@ -67,12 +67,13 @@ test.describe('IMPS-1058 / IMPS-1068 -- closed by default, opened by a person, s
       expect(await entranceLooksPressed(page)).toBe('false')
       await pressEntrance(page, AGENT_API_ENTRANCE)
       expect(await isPublished(page), 'premise: open').toBe(true)
-      expect(await entranceLooksPressed(page)).toBe('mixed')
-      expect(await page.getAttribute(`[data-icon="${AGENT_API_ENTRANCE}"]`, 'aria-pressed')).toBe('mixed')
+      expect(await entranceLooksPressed(page)).toBe('false')
+      expect(await page.getAttribute(`[data-icon="${AGENT_API_ENTRANCE}"]`, 'aria-pressed')).toBe('false')
       expect(await page.locator(`[data-icon="${AGENT_API_ENTRANCE}"] [data-agent-api-unlinked-dot="true"]`).count()).toBe(1)
       await pressEntrance(page, AGENT_API_ENTRANCE)
       expect(await isPublished(page), 'premise: closed again').toBe(false)
       expect(await entranceLooksPressed(page)).toBe('false')
+      expect(await page.locator(`[data-icon="${AGENT_API_ENTRANCE}"] [data-agent-api-unlinked-dot="true"]`).count()).toBe(0)
     } finally {
       await context.close()
     }
@@ -93,7 +94,8 @@ test.describe('IMPS-1069 -- the browser remembers the opening per origin', () =>
       await page.reload()
       await readSettledDrawnSvg(page)
       expect(await isPublished(page)).toBe(true)
-      expect(await entranceLooksPressed(page)).toBe('mixed')
+      expect(await entranceLooksPressed(page)).toBe('false')
+      expect(await page.locator(`[data-icon="${AGENT_API_ENTRANCE}"] [data-agent-api-unlinked-dot="true"]`).count()).toBe(1)
       const elsewhere = await opened(other)
       expect(await isPublished(elsewhere)).toBe(false)
     } finally {
