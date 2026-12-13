@@ -361,6 +361,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DayReader` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#DayReader` | -- | interface DayReader |
 | `deadlineHeadHalfWidthOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#deadlineHeadHalfWidthOf` | PI-5 | 期限マークの矢じりの半幅（表 T-206 の `S-365` に期限マークの箱の高さ m（表 T-304 の `DA-2`、進捗ステータスマークの径 × `S-644`）を掛けた幅の半分）。 |
 | `DEFAULT_MILESTONE_GLYPH` | entry | const | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#DEFAULT_MILESTONE_GLYPH` | PI-5 | マイルストーンの形を持たないマイルストーンが描く形（`diamond`）。 |
+| `DocumentLayout` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#DocumentLayout` | -- | interface DocumentLayout |
+| `documentLayoutOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#documentLayoutOf` | -- | function documentLayoutOf( schedule: ScheduleData, storedSettings: DocumentSettings, regions: ScreenRegions, groupDepthCap?: number, taskGroupControlsHeightP... |
 | `dummyBandOf` | entry | function | `src/entity/layout-engine/schedule-layout/label-placement.ts#dummyBandOf` | PI-5 | ダミーを描く帯。 |
 | `dummyInkWidthOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#dummyInkWidthOf` | -- | function dummyInkWidthOf( markerDiameter: number, axis: { readonly pxPerDay: number; readonly isTimeOfDayVisible: boolean }, ): number |
 | `FitToScreen` | entry | interface | `src/entity/layout-engine/schedule-layout/fit-zoom.ts#FitToScreen` | -- | interface FitToScreen |
@@ -386,7 +388,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `labelWidth` | entry | function | `src/entity/layout-engine/schedule-layout/label-width.ts#labelWidth` | PI-5 | `FR-093` の概算の幅（単位数 × 字の大きさ × `S-30`）。 |
 | `landedShapeBoxOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#landedShapeBoxOf` | PI-5 | 飛ぶ先の予定の形の外接矩形 —— タスクは配置の予定の図形（実績を含めない）、コメントボックスは箱（表 T-332 の `SJ-5` ・ `SJ-6` ・ `SJ-10`）。 |
 | `LandedTarget` | entry | type | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#LandedTarget` | PI-5 | 型。 |
-| `layoutFromSchedule` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#layoutFromSchedule` | PI-5 | function layoutFromSchedule( schedule: ScheduleData, storedSettings: DocumentSettings, regions: ScreenRegions, groupDepthCap?: number, taskGroupControlsHeigh... |
+| `layoutFromSchedule` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#layoutFromSchedule` | PI-5 | function layoutFromSchedule(...laidFrom: Parameters<typeof documentLayoutOf>): ScheduleLayout |
+| `layoutInView` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#layoutInView` | -- | function layoutInView(documentLayout: DocumentLayout, storedSettings: DocumentSettings, regions: ScreenRegions): ScheduleLayout |
 | `lengthTextOf` | entry | function | `src/entity/layout-engine/schedule-layout/name-label.ts#lengthTextOf` | PI-5 | 長さ（分）を `1d 2h`・`2h 30m`・`30m` の形で書く（`FR-158` の 表 T-375 の `TX-10`）。 |
 | `markerDiameterOf` | entry | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#markerDiameterOf` | PI-5 | 進捗ステータスマークの径。 |
 | `MilestoneGlyph` | entry | type | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#MilestoneGlyph` | -- | type MilestoneGlyph = NonNullable<TaskStyle['milestoneShape']> |
@@ -1415,6 +1418,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `writeScrollPlace` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void |
 | `DrawnPicture` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#DrawnPicture` | -- | interface DrawnPicture |
 | `drawnPictureHoldOf` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#drawnPictureHoldOf` | -- | function drawnPictureHoldOf() |
+| `isSameDocumentLayoutInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameDocumentLayoutInputs` | -- | function isSameDocumentLayoutInputs(a: PictureInputs, b: PictureInputs): boolean |
 | `isSameLayoutInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameLayoutInputs` | -- | function isSameLayoutInputs(a: PictureInputs, b: PictureInputs): boolean |
 | `isSamePictureInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSamePictureInputs` | -- | function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean |
 | `isSameRecord` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameRecord` | -- | function isSameRecord( a: object, b: object, isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is, |
@@ -2671,4 +2675,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1256 name(s) leave through a public entry (656 of them published by table T-064), 1140 more are exported by a file and not by its entry.
+Totals: 1259 name(s) leave through a public entry (656 of them published by table T-064), 1141 more are exported by a file and not by its entry.

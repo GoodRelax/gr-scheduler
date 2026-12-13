@@ -20,9 +20,10 @@ vi.mock('../../src/entity/layout-engine/schedule-layout/schedule-layout', async 
   const original = await importOriginal<typeof import('../../src/entity/layout-engine/schedule-layout/schedule-layout')>()
   return {
     ...original,
-    layoutFromSchedule: (...args: Parameters<typeof original.layoutFromSchedule>) => {
+    // Why: the frame lays the document out through documentLayoutOf and moves it to the view place (IMPS-2051).
+    documentLayoutOf: (...args: Parameters<typeof original.documentLayoutOf>) => {
       seen.layouts += 1
-      return original.layoutFromSchedule(...args)
+      return original.documentLayoutOf(...args)
     },
   }
 })
