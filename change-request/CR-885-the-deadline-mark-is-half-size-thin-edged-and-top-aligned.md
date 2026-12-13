@@ -110,7 +110,9 @@ impact.py（深さ 2）: S-34 は要求 2 件 / 参照 5 箇所（FR-045・FR-11
 
 ## 6. 検査の赤と、統合役に頼む基準線
 
-当てる前は `58` だけ（クラウドに `msedge` が無い）。当てた後は `58` と `85`。
+当てる前は `58` だけ（クラウドに `msedge` が無い）。当てた後は `58`・`66`・`85`。
+
+- `66`（毎フレームの経路に触れた CR は `perf-pending.md` に行を持つ）: 生成の塊が `task-figures.ts`・`schedule-layout.ts` に触れた。`perf-pending.md` は台帳なので、行の文案を PR の本文に置き、統合役に頼んだ。
 
 - `85`（公開物の版が入力と一緒に動く）: 生成器が `task-figures.ts`・`schedule-layout.ts` の生成の塊に `S-644`・`S-645` を足したので、`grsApp` と `grsRelay` の入力が変わった。版の bump は統合役の仕事なので、本 CR は bump しない。統合役が `node tools/artifact_versions.mjs bump grsApp` と `bump grsRelay` を打つ。
 - クラウドでは `npm run gen` が図の段（`draw.py`、手元の道具）で止まる。止まる前の生成物は書き終えており、`npm run gen:check` は緑である。
