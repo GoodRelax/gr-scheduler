@@ -1288,7 +1288,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 917
+   "count": 918
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1602,7 +1602,7 @@
    "DX": 12,
    "ED": 3,
    "EL": 21,
-   "EN": 8,
+   "EN": 9,
    "EP": 25,
    "EX": 16,
    "EZ": 12,
@@ -1794,7 +1794,7 @@
    "PI": 52
   },
   "docs/spec/_source/settings.json": {
-   "S": 528
+   "S": 529
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16
