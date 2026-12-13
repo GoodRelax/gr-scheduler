@@ -13,6 +13,12 @@ import type { DocumentCommand } from '../../src/use-case/apply-document-change/a
 import { editAnnotation } from '../../src/use-case/edit-document/edit-annotation'
 import type { FrameLoopHands, FrameValues } from '../../src/framework/single-html-shell/frame-loop'
 import { actionWithJumpViews, jumpToSearchHit, landingAgentHolder } from '../../src/framework/single-html-shell/search-hit-jump'
+import {
+  emptySelectionValues,
+  stepSelectionValues,
+  type SelectionValues,
+  type SelectionValuesEvent,
+} from '../../src/use-case/advance-screen-session/selection-values'
 import { sceneOf, scheduleOf, taskOf, type Loose, type SceneSpec } from './cr-631-scene'
 
 type Settings = Parameters<typeof layoutFromSchedule>[1]
@@ -227,6 +233,16 @@ describe('jumpToSearchHit: the jump from a released search cell (T-332)', () => 
     const picked = rec.sent.find((one) => one['type'] === 'objectsPicked')
     expect(picked?.['pickedObjects']).toEqual(selectionWith(emptySelection(), { kind: 'task', uid: DRAWN_UID }))
     expect(types.indexOf('choiceMoved')).toBeGreaterThan(types.indexOf('objectsPicked'))
+  })
+
+  it('IMPS-2044: the pick a jump sends empties a task group chosen before the jump', () => {
+    const { document, frame } = built()
+    const rec = recordingHands(document)
+    jumpToSearchHit(rec.hands, taskCell(DRAWN_UID), frame, reportSpy(null).report)
+    const picked = rec.sent.find((one) => one['type'] === 'objectsPicked') as SelectionValuesEvent | undefined
+    expect(picked, 'premise: the jump picks').toBeDefined()
+    const chosen: SelectionValues = { ...emptySelectionValues, chosenTaskGroups: ['group-before-the-jump'] }
+    expect(stepSelectionValues(chosen, picked as SelectionValuesEvent).state.chosenTaskGroups).toEqual([])
   })
 
   it('SJ-4: a comment box jump picks the comment box and asks for no task view writes (SJ-0 is for tasks)', () => {
