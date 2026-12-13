@@ -1,6 +1,6 @@
 # CR-884 —— ヘルプの著作権表示の上の 1 行に、GRS のビルドの版と GRS JSON の形式の版を出す
 
-> 状態: ⭐ **仕様を当てた（コードはまだ。値の前に付ける語はオーナーの裁定待ち）**。 —— 2026-12-13、Projects の Designer のスレッド「ヘルプに GRS とスキーマの版を出す」（枝 `claude/project-thread-evsl7n`、develop `fbfc46c4` から）。
+> 状態: ⭐ **仕様を当てた（コードはまだ。値の前に付ける語は BGQA59 の裁定待ち）**。 —— 2026-12-13、Projects の Designer のスレッド「ヘルプに GRS とスキーマの版を出す」（枝 `claude/project-thread-evsl7n`、develop `fbfc46c4` から）。
 > 当てる方針: オーナーの言葉（2026-12-13 03:09 UTC、受け入れの試しのスレッド）。逐語: 「ヘルプにバージョンが無いのは困るね。 Copyrightの上にGRSの バージョンを出そう。GRS JSONのスキーマのバージョンも。  全部1行で入るだろ？」
 > 新しい ID: 場面 `SCN-112` だけ。IMPS の行は足さず、`IMPS-2011`・`IMPS-1087` の文を書き換える。2026-12-13 に develop `fbfc46c4` と開いている PR の枝 2 本（#70 `claude/project-thread-8gsaau`、#82 `claude/project-thread-q4pfhm`）で測った: `SCN-` の最大はどれも `SCN-111`、`IMPS-` の最大はどれも `IMPS-2040`、`CR-` の最大はどれも `CR-883`（`git grep -ohE "SCN-[0-9]+" origin/<枝> -- docs/spec | sort -t- -k2 -n | tail -1`、IMPS・CR も同じ形）。
 > 不具合の行: 新しい DFC の番号が要る（コードが `IMPS-2011` の新しい文と食い違う。8 節）。番号は Integrator が台帳で確かめて振る。
@@ -29,7 +29,7 @@
 出たこと（食い違い）: `IMPS-1087` は罫を「3 つを並べた行と段のあいだ」に引くと書く。版の行を 3 つを並べた行の上に置くと、罫が版の行と 3 つを並べた行のあいだに入る。⇒ `IMPS-1087` を「段と、段の下のいちばん上の行のあいだ」に書き換えた。
 出たこと（重複）: 版の値の出どころは `docs/development-rules/10-versions.md` の 2 節が持つ。`IMPS-2011` は 2 節の行の名（`grsAppBuiltAt`・`schemaVersion`）を指すだけにし、版の規則の文を写さない（検査 86）。
 出たこと（文の決まり）: 足した文は主語（`GRS`）と動詞を持ち、代名詞を使わない（「その頁」を「配る頁」に直した）。
-出たこと（外に出る名）: 画面の語を 2 つ変える・足す（値の前の語）。⇒ オーナーの裁定を取る（GQA の下書き、`/mnt/project-files/bxx-help-versions/goodrelax-qa-bxx-help-versions.md`）。本 CR は `display-words.json` を触らない。`GRS JSON`・`Agent API`・MCP の名は作らず、変えない。
+出たこと（外に出る名）: 画面の語を 2 つ変える・足す（値の前の語）。⇒ オーナーの裁定を取る（BGQA59、`docs/development-records/owner-qa/goodrelax-qa-b59-help-versions.md`）。本 CR は `display-words.json` を触らない。`GRS JSON`・`Agent API`・MCP の名は作らず、変えない。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
@@ -111,6 +111,6 @@ bash .claude/skills/spec-graph-check/check.sh
 
 ## 8. 残すもの（本 CR の外）
 
-- 語: 値の前に付ける 2 つの語。オーナーの裁定（GQA の問 1）の後に、Implementer が `docs/spec/_source/display-words.json` の `helpLegal` の `buildVersion` の語を直し、`schemaVersion` の項を足して `npm run gen` を回す。推奨は「GRS の版 {version}」「GRS JSON スキーマの版 {version}」／“GRS version {version}”“GRS JSON Schema version {version}”。
+- 語: 値の前に付ける 2 つの語。オーナーの裁定（BGQA59 の問 1）の後に、Implementer が `docs/spec/_source/display-words.json` の `helpLegal` の `buildVersion` の語を直し、`schemaVersion` の項を足して `npm run gen` を回す。推奨は「GRS の版 {version}」「GRS JSON スキーマの版 {version}」／“GRS version {version}”“GRS JSON Schema version {version}”。
 - コード: `src/framework/dom-screen-surface/open-modals-drawing.ts` の `helpLegalElement` は、版の行を全文の入口の後（3 つを並べた行の下）に描き、スキーマの版を持たない。`src/adapter/screen-renderer/open-modals.ts` の `helpLegalWords` と `HelpModal['helpLegal']` にスキーマの版を足す。本 CR を当てると、コードは仕様と食い違う（新しい DFC の行で追う）。
 - 公開中の main の `dist/index.html` は `grs-build-version` を持たないので、main ではヘルプに版の行が出ない。develop→main の合流で解ける。
