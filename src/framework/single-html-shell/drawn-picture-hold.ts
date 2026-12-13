@@ -1,4 +1,4 @@
-// File: SingleHtmlShell frame loop: reuses the drawn picture's layout and geometry while what the picture reads stays the same (table T-071 CA-1); a status date alone does not lay it out again.
+// File: SingleHtmlShell frame loop: reuses the drawn picture's layout and geometry while what the picture reads stays the same (table T-071 CA-1); a status date or a scroll alone does not lay it out again.
 // @unit      UF-230  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -11,7 +11,12 @@ import {
   type ParentTaskFamilies,
   type ScheduleGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import { layoutFromSchedule, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import {
+  documentLayoutOf,
+  layoutInView,
+  type DocumentLayout,
+  type ScheduleLayout,
+} from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DelayDiagnosticsDrawing } from './delay-diagnostics-hold'
 
@@ -31,6 +36,7 @@ export interface PictureInputs {
 
 export interface DrawnPicture {
   readonly inputs: PictureInputs
+  readonly documentLayout: DocumentLayout
   readonly layout: ScheduleLayout
   readonly geometry: ScheduleGeometry
 }
@@ -63,16 +69,28 @@ function isSameScheduleApartFromStatusDate(a: Document['scheduleData'], b: Docum
       : Object.is(x, y))
 }
 
+// Spec: LC-3, CA-1, CA-2, IMPS-2051
+// Why: the view place (S-77, S-78) is not read by the layout; a scroll or a pan alone keeps the laid-out document.
 // Trap: the settings and the regions are new objects on every frame; compared by identity, nothing is ever held.
 /** @purity pure */
-export function isSameLayoutInputs(a: PictureInputs, b: PictureInputs): boolean {
+export function isSameDocumentLayoutInputs(a: PictureInputs, b: PictureInputs): boolean {
   return (
     a.shownTaskUids === b.shownTaskUids &&
     a.taskGroupControlsHeightPx === b.taskGroupControlsHeightPx &&
     isSameScheduleApartFromStatusDate(a.schedule, b.schedule) &&
-    isSameRecord(a.settings, b.settings) &&
+    isSameRecord(a.settings, b.settings, (x, y, key) => key === 'scrollPosition' || Object.is(x, y)) &&
     isSameScreenRegions(a.regions, b.regions)
   )
+}
+
+/** @purity pure */
+function isSameViewPlace(a: DocumentSettings['scrollPosition'], b: DocumentSettings['scrollPosition']): boolean {
+  return a === b || (a !== undefined && b !== undefined && isSameRecord(a, b))
+}
+
+/** @purity pure */
+export function isSameLayoutInputs(a: PictureInputs, b: PictureInputs): boolean {
+  return isSameDocumentLayoutInputs(a, b) && isSameViewPlace(a.settings.scrollPosition, b.settings.scrollPosition)
 }
 
 /** @purity pure */
@@ -87,19 +105,24 @@ export function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean
   )
 }
 
+// Spec: CA-1, IMPS-2051
 // Why: the same objects come back while no input moved, so the pointer walk held per drawn geometry is not rebuilt.
 /** @purity pure */
 function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): DrawnPicture {
   if (held !== null && isSamePictureInputs(held.inputs, inputs)) return held
   const { schedule, settings, regions } = inputs
-  const layout = held !== null && isSameLayoutInputs(held.inputs, inputs)
+  const isDocumentKept = held !== null && isSameDocumentLayoutInputs(held.inputs, inputs)
+  const documentLayout = isDocumentKept
+    ? held.documentLayout
+    : documentLayoutOf(schedule, settings, regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
+  const layout = isDocumentKept && isSameViewPlace(held.inputs.settings.scrollPosition, settings.scrollPosition)
     ? held.layout
-    : layoutFromSchedule(schedule, settings, regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
+    : layoutInView(documentLayout, settings, regions)
   const geometry = geometryFromLayout(
     schedule, settings, layout, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
     inputs.parentTaskFamilies,
   )
-  return { inputs, layout, geometry }
+  return { inputs, documentLayout, layout, geometry }
 }
 
 /** @purity non-pure */
