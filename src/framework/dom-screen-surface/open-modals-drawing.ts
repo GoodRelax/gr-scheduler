@@ -612,13 +612,14 @@ function closeOnlyTitledBody(host: Document, body: readonly HTMLElement[]): HTML
 }
 
 // Spec: IMPS-1087
+// Why: the rule goes on the top row under the body: the version line when the page stamps one, else the row of three.
 /** @purity pure */
-function helpLegalStyle(): string {
+function helpLegalStyle(isRuled: boolean): string {
   const gap = NOT_STORED_HELP_SIZES['S-457']
-  return (
-    `${STYLE.helpLegal}border-top:${NOT_STORED_HELP_SIZES['S-437']}px solid ${PAINT.rule};margin-top:${gap}em;padding-top:${gap}em;` +
-    'display:flow-root;'
-  )
+  const rule = isRuled
+    ? `border-top:${NOT_STORED_HELP_SIZES['S-437']}px solid ${PAINT.rule};margin-top:${gap}em;padding-top:${gap}em;`
+    : ''
+  return `${STYLE.helpLegal}${rule}display:flow-root;`
 }
 
 // Why: floats, so the folded text's summary shares their line (JDG-1391) and the opened text spans the box.
@@ -627,16 +628,30 @@ function helpLegalLeadStyle(): string {
   return `float:left;margin-right:${NOT_STORED_HELP_SIZES['S-436']}em;`
 }
 
+// Spec: IMPS-2011
+// Why: the two values float as the row of three does, so both lines keep the same gap between their parts.
+/** @purity non-pure */
+function helpVersionLines(host: Document, modal: HelpModal): readonly HTMLElement[] {
+  const values = [modal.helpLegal.buildVersion ?? '', modal.helpLegal.schemaVersion ?? '']
+  if (values[0] === '') return []
+  const line = made(host, 'div', helpLegalStyle(true))
+  for (const value of values.filter((one) => one !== '')) {
+    const part = made(host, 'div', helpLegalLeadStyle())
+    part.textContent = value
+    line.append(part)
+  }
+  return [line]
+}
+
 // Spec: IMPS-1085, IMPS-1086, IMPS-1088, IMPS-1091, IMPS-1089, IMPS-2011
 /** @purity non-pure */
-function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: HTMLElement; readonly fullText: HTMLElement } {
-  const legal = made(host, 'div', helpLegalStyle())
+function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: readonly HTMLElement[]; readonly fullText: HTMLElement } {
+  const versions = helpVersionLines(host, modal)
+  const legal = made(host, 'div', helpLegalStyle(versions.length === 0))
   const copyright = made(host, 'div', helpLegalLeadStyle())
   copyright.append(linkElement(host, NOT_STORED_HELP_SIZES['S-459'], modal.copyrightNotice, STYLE.helpLink))
   const licensedUnder = made(host, 'div', helpLegalLeadStyle())
   licensedUnder.textContent = modal.helpLegal.licensedUnder
-  const built = (modal.helpLegal.buildVersion ?? '') === '' ? [] : [made(host, 'div', helpLegalLeadStyle())]
-  for (const line of built) line.textContent = modal.helpLegal.buildVersion ?? ''
   const fullText = made(host, 'details', '')
   const summary = made(host, 'summary', STYLE.helpLegalSummary)
   summary.textContent = modal.helpLegal.fullText
@@ -647,8 +662,8 @@ function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: H
     line.textContent = text
     fullText.append(line)
   }
-  legal.append(copyright, licensedUnder, fullText, ...built)
-  return { legal, fullText }
+  legal.append(copyright, licensedUnder, fullText)
+  return { legal: [...versions, legal], fullText }
 }
 
 // Spec: IMPS-1086
@@ -657,7 +672,7 @@ function helpBodyElement(host: Document, modal: HelpModal): HelpColumnsDrawn {
   const body = made(host, 'div', helpBodyStyle())
   const columns = helpColumnsElement(host, modal.entries, openedHelpBodyWidthPx(modal, 0), modal, modal.blockNotes)
   const { legal, fullText } = helpLegalElement(host, modal)
-  body.append(columns, legal)
+  body.append(columns, ...legal)
   return { body, columns, fullText }
 }
 
