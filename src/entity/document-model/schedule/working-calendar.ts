@@ -196,12 +196,15 @@ export class DaySpanTooWide extends Error {
 }
 
 /** @purity pure */
-export function workingDaysBetween(within: WorkingCalendar, from: CalendarDay,
-                                   to: CalendarDay): number {
+export function workingDaysBetween(within: WorkingCalendar, from: CalendarDay, to: CalendarDay): number {
+  return workingDaysAt(indexOfCalendar(within), from, to)
+}
+
+/** @purity pure */
+function workingDaysAt(index: CalendarIndex, from: CalendarDay, to: CalendarDay): number {
   const start = serial(from)
   const stop = serial(to)
   if (Math.abs(stop - start) > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(from, to)
-  const index = indexOfCalendar(within)
   const step = stop < start ? -1 : 1
   let counted = 0
   for (let at = start; at !== stop; at += step) {
@@ -740,8 +743,12 @@ export function workingSpansReader(within: WorkingCalendar): (atSerial: number) 
 // Spec: FR-054, DV-8
 /** @purity pure */
 export function workingMinutesBetween(within: WorkingCalendar, from: number, to: number): number {
-  if (to <= from) return to === from ? 0 : -workingMinutesBetween(within, to, from)
-  const index = timeIndexOf(within)
+  return workingMinutesAt(timeIndexOf(within), from, to)
+}
+
+/** @purity pure */
+function workingMinutesAt(index: TimeIndex, from: number, to: number): number {
+  if (to <= from) return to === from ? 0 : -workingMinutesAt(index, to, from)
   return minutesOver((at) => spansAt(index, at), from, to)
 }
 
@@ -781,15 +788,71 @@ export interface WorkingTimeCounter {
 export function workingTimeCounterOf(within: WorkingCalendar): WorkingTimeCounter {
   const index = timeIndexOf(within)
   const onSide: InstantOnSide = (text, side) => instantOnSideAt(index, text, side)
-  const lengthOf = (ends: readonly [number, number] | null): number | null =>
-    ends === null ? null : ends[1] === ends[0] ? 0 : actualMinutesAt(index, ends[0], ends[1])
   return {
-    /** @purity pure */
-    plannedLengthMinutes: (task) => {
-      const plan = plannedInstantsBy(onSide, task)
-      return plan !== null && task.milestone === true ? 0 : lengthOf(plan)
-    },
-    actualLengthMinutes: (task) => lengthOf(actualInstantsBy(onSide, task)),
+    plannedLengthMinutes: (task) => plannedLengthBy(index, onSide, task),
+    actualLengthMinutes: (task) => lengthBetween(index, actualInstantsBy(onSide, task)),
+  }
+}
+
+/** @purity pure */
+function lengthBetween(index: TimeIndex, ends: readonly [number, number] | null): number | null {
+  return ends === null ? null : ends[1] === ends[0] ? 0 : actualMinutesAt(index, ends[0], ends[1])
+}
+
+// Spec: FR-012, FR-011
+/** @purity pure */
+function plannedLengthBy(index: TimeIndex, onSide: InstantOnSide, task: Task): number | null {
+  const plan = plannedInstantsBy(onSide, task)
+  return plan !== null && task.milestone === true ? 0 : lengthBetween(index, plan)
+}
+
+export interface WorkingCalendarReader {
+  readonly onSide: InstantOnSide
+  readonly dayOnSide: (text: StoredText, side: DateTimeSide) => CalendarDay | null
+  readonly spansAt: (atSerial: number) => readonly MinuteSpan[]
+  readonly minutesBetween: (from: number, to: number) => number
+  readonly actualMinutes: (start: number, end: number) => number
+  readonly instantAfter: (from: number, minutes: number) => number
+  readonly plannedLengthMinutes: (task: Task) => number | null
+  readonly workingDaysBetween: (from: CalendarDay, to: CalendarDay) => number
+}
+
+// Spec: IMPS-2067, IMPS-2068, IMPS-2071
+// Why: one calendar index and one reading per date text and side, made with one Delay Diagnosis and dropped with it.
+/** @purity pure */
+export function workingCalendarReaderOf(within: WorkingCalendar): WorkingCalendarReader {
+  const index = timeIndexOf(within)
+  const onSide = textMemoOf((text, side) => instantOnSideAt(index, text, side))
+  return {
+    onSide,
+    dayOnSide: dayOnSideReader(),
+    spansAt: (atSerial) => spansAt(index, atSerial),
+    minutesBetween: (from, to) => workingMinutesAt(index, from, to),
+    actualMinutes: (start, end) => (end === start ? 0 : actualMinutesAt(index, start, end)),
+    instantAfter: (from, minutes) => instantAfterAt(index, within.calendar.uid, from, minutes),
+    plannedLengthMinutes: (task) => plannedLengthBy(index, onSide, task),
+    workingDaysBetween: (from, to) => workingDaysAt(index.days, from, to),
+  }
+}
+
+// Spec: FR-054, T-350, WT-5, IMPS-2068
+// Why: a finish side reads the minute before, so 00:00 is the day before.
+/** @purity pure */
+export function dayOnSideReader(): (text: StoredText, side: DateTimeSide) => CalendarDay | null {
+  return textMemoOf((text, side) => (side === 'start' ? dayOf(text) : finishSideDayOf(text)))
+}
+
+// Spec: IMPS-2068, IMPS-2071
+/** @purity pure */
+function textMemoOf<T>(read: (text: StoredText, side: DateTimeSide) => T): (text: StoredText, side: DateTimeSide) => T {
+  const held = { start: new Map<string, T>(), finish: new Map<string, T>() }
+  return /** @purity non-pure */ (text, side) => {
+    if (typeof text !== 'string') return read(text, side)
+    const memo = held[side]
+    if (memo.has(text)) return memo.get(text) as T
+    const answer = read(text, side)
+    memo.set(text, answer)
+    return answer
   }
 }
 
@@ -812,8 +875,12 @@ export function actualEndOf(task: Task): string | null {
 // On a range boundary both ways stop at the earlier instant, the end of a range (FR-011).
 /** @purity pure */
 export function instantAfterWorkingMinutes(within: WorkingCalendar, from: number, minutes: number): number {
+  return minutes === 0 ? from : instantAfterAt(timeIndexOf(within), within.calendar.uid, from, minutes)
+}
+
+/** @purity pure */
+function instantAfterAt(index: TimeIndex, calendarUid: number, from: number, minutes: number): number {
   if (minutes === 0) return from
-  const index = timeIndexOf(within)
   const forward = minutes > 0
   const firstSerial = Math.floor((forward ? from : from - 1) / MINUTES_PER_CALENDAR_DAY)
   const startSerial = Math.floor(from / MINUTES_PER_CALENDAR_DAY)
@@ -830,7 +897,7 @@ export function instantAfterWorkingMinutes(within: WorkingCalendar, from: number
       remaining -= hi - lo
     }
   }
-  throw new NoWorkingDayReached(within.calendar.uid)
+  throw new NoWorkingDayReached(calendarUid)
 }
 
 // Spec: FR-054, RS-89
