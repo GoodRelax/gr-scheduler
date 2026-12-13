@@ -4244,6 +4244,19 @@
      "carries": []
     },
     {
+     "key": "relayLinkAdmitted",
+     "source": {
+      "kind": "effectResult",
+      "rows": [
+       "AG-12"
+      ],
+      "note": {
+       "ja": "いまの WebSocket で、取次がページを受け入れたと告げた（`_assets/design-mcp-relay.md` の 4 の 4。CR-890）"
+      }
+     },
+     "carries": []
+    },
+    {
      "key": "relayLinkClosed",
      "source": {
       "kind": "effectResult",
@@ -11612,7 +11625,8 @@
     "linked",
     "waitingToRetry",
     "retrying",
-    "relinked"
+    "relinked",
+    "admitted"
    ],
    "xStates": {
     "unlinked": {
@@ -11691,6 +11705,13 @@
      ],
      "evidence": [
       "AG-12"
+     ]
+    },
+    "admitted": {
+     "carries": [],
+     "evidence": [
+      "AG-12",
+      "FR-065"
      ]
     }
    },
@@ -11949,30 +11970,6 @@
        "not": true
       },
       {
-       "name": "isRefusedByRelay",
-       "not": true
-      }
-     ],
-     "xEvidence": [
-      "AG-12"
-     ],
-     "xNote": {
-      "ja": "繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする"
-     }
-    },
-    {
-     "source": "relinked",
-     "target": "waitingToRetry",
-     "trigger": "relayLinkClosed",
-     "guard": [
-      {
-       "name": "isRefusedForVersion",
-       "not": true
-      },
-      {
-       "name": "isRefusedByRelay"
-      },
-      {
        "name": "hasRetryLeft"
       }
      ],
@@ -11980,7 +11977,7 @@
       "AG-12"
      ],
      "xNote": {
-      "ja": "取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ"
+      "ja": "受け入れの前に切れた繋ぎ直しは、断られたかどうかによらず、繋がらなかった 1 回に数える。`triesMade` を運ぶ（CR-890）"
      }
     },
     {
@@ -11993,9 +11990,6 @@
        "not": true
       },
       {
-       "name": "isRefusedByRelay"
-      },
-      {
        "name": "hasRetryLeft",
        "not": true
       }
@@ -12006,6 +12000,41 @@
       "AG-12",
       "RS-90"
      ]
+    },
+    {
+     "source": "linked",
+     "target": "admitted",
+     "trigger": "relayLinkAdmitted",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ],
+     "xNote": {
+      "ja": "取次が鍵と版を照らして受け入れた。`IC-20` を押された見た目にする（CR-890）"
+     }
+    },
+    {
+     "source": "relinked",
+     "target": "admitted",
+     "trigger": "relayLinkAdmitted",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ],
+     "xNote": {
+      "ja": "繋ぎ直しを取次が受け入れた。`triesMade` を捨てる（CR-890）"
+     }
+    },
+    {
+     "source": "admitted",
+     "target": "waitingToRetry",
+     "trigger": "relayLinkClosed",
+     "xEvidence": [
+      "AG-12"
+     ],
+     "xNote": {
+      "ja": "受け入れられた後に切れた。取次は受け入れた後には断らないので、断りの区別をしない。`triesMade` を 0 にする（CR-890）"
+     }
     },
     {
      "source": "opening",
@@ -12059,6 +12088,16 @@
       "AG-12",
       "FR-065"
      ]
+    },
+    {
+     "source": "admitted",
+     "target": "unlinked",
+     "trigger": "relayLinkCloseAsked",
+     "effect": "closeRelayLink",
+     "xEvidence": [
+      "AG-12",
+      "FR-065"
+     ]
     }
    ],
    "unhandled": [
@@ -12083,6 +12122,11 @@
      "handling": "ignore"
     },
     {
+     "source": "unlinked",
+     "trigger": "relayLinkAdmitted",
+     "handling": "ignore"
+    },
+    {
      "source": "opening",
      "trigger": "relayLinkOpenAsked",
      "handling": "ignore"
@@ -12090,6 +12134,11 @@
     {
      "source": "opening",
      "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "opening",
+     "trigger": "relayLinkAdmitted",
      "handling": "ignore"
     },
     {
@@ -12123,6 +12172,11 @@
      "handling": "ignore"
     },
     {
+     "source": "waitingToRetry",
+     "trigger": "relayLinkAdmitted",
+     "handling": "ignore"
+    },
+    {
      "source": "retrying",
      "trigger": "relayLinkOpenAsked",
      "handling": "ignore"
@@ -12130,6 +12184,11 @@
     {
      "source": "retrying",
      "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "retrying",
+     "trigger": "relayLinkAdmitted",
      "handling": "ignore"
     },
     {
@@ -12145,6 +12204,26 @@
     {
      "source": "relinked",
      "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "admitted",
+     "trigger": "relayLinkOpenAsked",
+     "handling": "ignore"
+    },
+    {
+     "source": "admitted",
+     "trigger": "relayLinkOpened",
+     "handling": "ignore"
+    },
+    {
+     "source": "admitted",
+     "trigger": "relayRetryDelayPassed",
+     "handling": "ignore"
+    },
+    {
+     "source": "admitted",
+     "trigger": "relayLinkAdmitted",
      "handling": "ignore"
     }
    ]

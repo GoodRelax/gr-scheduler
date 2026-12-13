@@ -1138,6 +1138,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-105 | `task-group-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-106 | `properties-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-107 | `field-editing.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-247 | `color-field-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-108 | `command-palette-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-109 | `open-modals-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-205 | `holiday-settings-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-743` の `src` の波の体 D） |

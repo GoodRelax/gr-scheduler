@@ -4,7 +4,7 @@
 2592 src/adapter/screen-renderer/properties-panel.ts
 1640 src/adapter/screen-renderer/delay-diagnostics-report.ts
 1560 src/framework/dom-screen-surface/dom-screen-surface.ts
-1548 src/framework/dom-screen-surface/properties-panel-drawing.ts
+1211 src/framework/dom-screen-surface/properties-panel-drawing.ts
 1489 src/adapter/input-command-translator/input-command-translator.ts
 1440 src/entity/document-model/schedule/delay-diagnostics.ts
 1422 src/entity/document-model/schedule/delay-fixes.ts

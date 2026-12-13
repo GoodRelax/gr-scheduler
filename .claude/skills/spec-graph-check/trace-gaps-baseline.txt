@@ -59,4 +59,7 @@ leaf-unbuilt 3
 #   spec-only body settled 20 of the 22 rows the packages had not reached; measured on develop
 #   485659407 plus this commit.
 # LOWERED below-unbuilt 389 -> 387 on 2026-12-07 (CR-849, PR #44 and PR #47; JDG-520).
-below-unbuilt 387
+# RAISED below-unbuilt 387 -> 406 on 2026-12-13 with the owner's OK (BGQA66 question 2; JDG-4674):
+#   the CR-892 spec (PR 98) lands before its code; the 19 new rows MC-13, MC-14, TG-6, TG-7 and
+#   IMPS-2051..IMPS-2065 have no implementation yet. Lower with each code wave; back to 387 at the end.
+below-unbuilt 406

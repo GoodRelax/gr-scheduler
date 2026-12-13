@@ -85,7 +85,7 @@
 | `DC` | Dual Cursor | `Dual Cursor` の操作の条 | 仕様書 | `T-029a` | 9 |
 | `DEV` | Device | 配置図に載る機器（⛔ `D-` は台帳の欠陥の行と紛れるので使わない。<br>`words` は発明した語ではない） | 仕様書 | `T-007` | 6 |
 | `DF` | — | 文書の形の条 —— 交換相手の木をどう写し、解釈しない要素をどこへ置くか | 仕様書 | `T-053` | 5 |
-| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 2056 |
+| `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 2058 |
 | `DG` | — | 遅延診断が進捗ステータスマークに与える状態 | 仕様書 | `T-315` | 4 |
 | `DI` | Document Identity | 同じ文書かどうかの見分け方と、上書きの確認の条 | 仕様書 | `T-227` | 6 |
 | `DL` | Delay | 遅れの量の数え方の場合分け | 仕様書 | `T-021b` | 3 |
@@ -104,7 +104,7 @@
 | `ED` | — | 最後に編集した者として書く語 | 仕様書 | `T-229` | 3 |
 | `EG` | — | コンポーネントの辺 | 仕様書 | `T-247` | 8 |
 | `EL` | Elision | 端点が見えていない依存線の描き方 | 仕様書 | `T-303` | 21 |
-| `EN` | — | 入口を塗って示す状態 | 仕様書 | `T-237` | 8 |
+| `EN` | — | 入口を塗って示す状態 | 仕様書 | `T-237` | 9 |
 | `EP` | Export Part | エクスポートする絵に描く UI パーツと、描かない UI パーツ | 仕様書 | `T-076` | 25 |
 | `ET` | Entity | エンティティ 1 つ | 仕様書 | `T-056` | 40 |
 | `EX` | Export | エクスポートの規約の条 | 仕様書 | `T-033` | 16 |
@@ -142,7 +142,7 @@
 | `ISS` | Issue | 目的を果たすために答えを出す価値のある、本質的な問い（ANMS v0.36 の 1.4） | 仕様書 | `T-403` | 1 |
 | `IV` | Invariant | 文書が満たす不変条件 | 仕様書（台帳にも 1 行。コピーとして申告済み） | `T-220` | 23 |
 | `IX` | Image eXport | 画像のエクスポートの規則の条 | 仕様書 | `T-241` | 16 |
-| `JDG` | Judgment | 利用者の裁定（⛔ `R-` はデータの経路と紛れるので使わない。<br>`RL` が「実体のあいだの関係」であり `RLG-` は 1 字違い、`RUL-` は「規則」と紛れるので選ばなかった） | 台帳 | `docs/development-records/rulings.md` | 2665 |
+| `JDG` | Judgment | 利用者の裁定（⛔ `R-` はデータの経路と紛れるので使わない。<br>`RL` が「実体のあいだの関係」であり `RLG-` は 1 字違い、`RUL-` は「規則」と紛れるので選ばなかった） | 台帳 | `docs/development-records/rulings.md` | 2667 |
 | `JF` | — | `src/` の `.json` の置き場 | 仕様書 | `T-248` | 4 |
 | `K` | Key | 設定値のキー 1 つ | 仕様書 | `T-104` | 129 |
 | `L` | Level of Detail | 表示量の増減（詳細度）の種別 | 仕様書 | `T-005a` | 2 |
@@ -210,7 +210,7 @@
 | `RV` | — | 描くときに求める値（文書は持たず、描くたびに導く） | 仕様書 | `T-069` | 6 |
 | `RVF` | Review Finding | レビューの報告に載る指摘 1 件（重大度・対応・期限・承認した人を持つ。<br>レビュー基準書の付録 A.1。<br>不具合は `DFC` の行を指す） | レビュー | `docs/review/b14-whole-spec-review-2026-11-28.md` | 121 |
 | `RW` | — | 遅延診断レポートの窓が検索ウィンドウと違う所 | 仕様書 | `T-346` | 20 |
-| `S` | Setting | 設定値 1 つ。<br>一連の通し番号を主題ごとに複数の表へ割っているだけであり、同じ綴りが別のものを指しているのではない | 仕様書 | `T-201` ／ `T-202` ／ `T-203` ／ `T-216` ／ `T-204` ／ `T-205` ／ `T-206` ／ `T-333` ／ `T-207` ／ `T-236` ／ `T-294` ／ `T-212` ／ `T-211` ／ `T-213` ／ `T-214` ／ `T-215` ／ `T-210` ／ `T-209` ／ `T-208` ／ `T-217` | 530 |
+| `S` | Setting | 設定値 1 つ。<br>一連の通し番号を主題ごとに複数の表へ割っているだけであり、同じ綴りが別のものを指しているのではない | 仕様書 | `T-201` ／ `T-202` ／ `T-203` ／ `T-216` ／ `T-204` ／ `T-205` ／ `T-206` ／ `T-333` ／ `T-207` ／ `T-236` ／ `T-294` ／ `T-212` ／ `T-211` ／ `T-213` ／ `T-214` ／ `T-215` ／ `T-210` ／ `T-209` ／ `T-208` ／ `T-217` | 531 |
 | `SC` | Scroll | 何がスクロールし、何がしないか | 仕様書 | `T-031` | 6 |
 | `SCN` | Scenario | ユースケーステストの Gherkin のシナリオ 1 本。<br>ユースケースの道を具体的な値で確かめる。<br>シナリオは docs/spec/08-10-test.md の 8.1（ANMS v0.36 の 6.2）に書き、ここの行は @manual のシナリオの結果である | 台帳 | `docs/development-records/test-records/manual-scenarios.md` | 3 |
 | `SD` | State-machine Definition | ステートマシンの原稿が持つものの条 | 仕様書 | `T-250` | 5 |
@@ -244,7 +244,7 @@
 | `TY` | Type | 同じ手順の中で、種別の掴み代が応える順 | 仕様書 | `T-268` | 9 |
 | `U` | UI part | 画面の UI パーツ 1 つ | 仕様書 | `T-103` | 66 |
 | `UD` | Unit Division | ユニットを割る基準 | 仕様書 | `T-276` | 5 |
-| `UF` | — | ユニット 1 つ —— 1 ファイルと、その純粋性と持ち主 | 仕様書（台帳にも 119 行。コピーとして申告済み） | `T-075` | 224 |
+| `UF` | — | ユニット 1 つ —— 1 ファイルと、その純粋性と持ち主 | 仕様書（台帳にも 120 行。コピーとして申告済み） | `T-075` | 225 |
 | `UN` | Undo | 「元に戻す」の対象と対象外 | 仕様書 | `T-027` | 21 |
 | `UO` | Unit-test Omission | 単体試験を省略してよい場合 1 つ。<br>どの行にも当たらない関数には単体試験を書く | 規則 | `docs/development-rules/04-verification.md` | 11 |
 | `UT` | — | ユニットを割った理由 | 仕様書 | `T-063` | 19 |

@@ -1697,6 +1697,12 @@ NOT_STORED_TARGETS = {
     # controls for FR-039's floor), and FR-029 (MUST) gives those the gap S-243.
     'NOT_STORED_ENTRANCE_SIZES': (['S-138', 'S-237', 'S-243'],
                                   READ_WHERE_IT_STANDS),
+    # CR-890: the dot IMPS-1068 draws at the top right of IC-20 while the Agent
+    # API is on and the page is not linked to GRS Relay. ⛔ NOT FOLDED INTO
+    # NOT_STORED_ICON_SIZES: that constant composes every entrance's box, gap
+    # and frame, while S-647 is a mark one entrance lays over its shape.
+    # Drawn with the entrance, which no export draws (EP-1, EP-4).
+    'NOT_STORED_AGENT_API_DOT_SIZES': (['S-647'], DRAWN_WITH_WHERE_IT_STANDS),
     # ⭐ THE PRODUCT'S OWN NOTCH, AND NOT A DOCUMENT'S. S-236 is the ratio the
     # chart is drawn at when table T-202's S-234 reads 100, and FR-039 (MUST)
     # builds the drawing ratio out of the two: S-234 / 100 * S-236. The DOCUMENT
@@ -3944,6 +3950,7 @@ TARGETS = [
     # while a second value would be what it forbids (DFC-276).
     (os.path.join(FRAMEWORK, 'dom-screen-surface', 'dom-screen-surface.ts'),
      lambda _erd: not_stored_block('NOT_STORED_ICON_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_AGENT_API_DOT_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_BAND_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_COPY_SIZES') + NEWLINE * 2

@@ -252,6 +252,7 @@ const IS_AGENT_API_EVENT: { readonly [T in AgentApiValuesEvent['type']]: true } 
   relayLinkOpenAsked: true,
   relayLinkCloseAsked: true,
   relayLinkOpened: true,
+  relayLinkAdmitted: true,
   relayLinkClosed: true,
   relayRetryDelayPassed: true,
 }
