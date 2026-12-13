@@ -25,7 +25,7 @@ const CHANGES: Obj[] = readJson(join(ROOT, 'docs', 'spec', '_source', 'grs-docum
 const BETA_VERSION: string = CHANGES[CHANGES.length - 1]?.version ?? 'x-grsChanges is empty'
 
 const ALPHA_SAMPLE = join(ROOT, 'studies', '85-grs-json-converter-page', 'alpha-sample.json')
-const ALPHA_WITH_NOTES = join(ROOT, 'demo', 'server-sync', 'schedule-data', 'sample-small-website-renewal.ja.json')
+const ALPHA_WITH_NOTES = join(ROOT, 'tests', 'fixtures', 'alpha', 'sample-small-website-renewal.ja.json')
 const BETA_FIXTURE = join(ROOT, 'tests', 'fixtures', 'measuring-document.json')
 
 const ALPHA_TEXT = readText(ALPHA_SAMPLE)
