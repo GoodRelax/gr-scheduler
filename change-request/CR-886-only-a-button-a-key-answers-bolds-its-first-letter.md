@@ -1,10 +1,10 @@
-# CR-885 —— キーで答えられるボタンだけが頭の 1 文字を太字にし、1 つの面の中で太字の字を重ねない
+# CR-886 —— キーで答えられるボタンだけが頭の 1 文字を太字にし、1 つの面の中で太字の字を重ねない
 
-> 状態: ⭐ **仕様を当てた（コードはまだ）**。 —— 2026-12-13、Projects の Designer のスレッド「接続ダイアログのアクセスキーの重なりを直す」（枝 `claude/project-thread-cfgr81`、develop `5feda695` から）。
+> 状態: ⭐ **仕様とコードを当てた**。 —— 2026-12-13、Projects の Designer のスレッド「接続ダイアログのアクセスキーの重なりを直す」（枝 `claude/project-thread-cfgr81`、develop `5feda695` から）。
 > 当てる方針: オーナーの裁定 BGQA57 の問 6 の a（調整役が 2026-12-13 に伝えた）。中身は「キーで答えられるボタンだけ頭の 1 文字を太字にする。重なりを防ぐ単体試験を足す」。
 > 見つかった場面: 2026-12-13 の持ち主の受け入れの試しで、GRS Relay 接続ダイアログの「接続する」「キャンセル」の「接」「キ」が太字に見えた。英語では `Connect`・`Cancel` の `C` が 2 つとも太字になる。
-> 新しい ID: 場面 `SCN-113` だけ。2026-12-13 に、develop `5feda695` とリモートの枝 `claude/*` で `git grep -E 'SCN-11[2-9]|CR-885'` した —— `SCN-112` と `CR-884` を開いている PR #84（枝 `claude/project-thread-evsl7n`）が使い、`SCN-113` と `CR-885` を使う所は無かった。
-> 不具合の行: 新しい DFC の番号が要る（コードが本 CR と食い違う）。番号は Integrator が台帳で確かめて振る。
+> 新しい ID: 場面 `SCN-114` だけ。2026-12-13 に、develop `5feda695` とリモートの枝 `claude/*` と開いている PR の頭で `git grep -E 'SCN-11[2-9]|CR-88[5-9]'` した —— `SCN-112` と `CR-884` を PR #84 が、`SCN-113` と `CR-885` を PR #88 が、`CR-887` を PR #90 が使い、`SCN-114` と `CR-886` を使う所は無かった。初めは `CR-885`・`SCN-113` で書き、PR #88 と重なったので振り直した（調整役の知らせ）。
+> 不具合の行: 要らない —— 同じ PR でコードを仕様に合わせた。
 
 ---
 
@@ -46,7 +46,7 @@
 | 2 | 透かし解除の面のボタンは太字が無いと `NT-7` を指す | 表 T-242 の `WM-7` | `docs/spec/spec-ch4-13.md` |
 | 3 | GRS Relay 接続ダイアログのボタンは太字が無いと `NT-7` を指す | 表 T-035 の `AG-14` の ② | `docs/spec/spec-ch4-15.md` |
 | 4 | 混ざった選択の 2 択は太字が無いと `NT-7` を指す | 表 T-234 の `QN-12` | `docs/spec/_source/notice-reasons.json`（生成: `docs/spec/_assets/tbl-notice-reasons.md`） |
-| 5 | 場面（Gherkin） | `SCN-113`（新） | `docs/spec/08-10-test.md` |
+| 5 | 場面（Gherkin） | `SCN-114`（新） | `docs/spec/08-10-test.md` |
 | 6 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
 
 ## 2. 影響（`impact.py` と `induced.py` で測った。7 節に再現の手順）
@@ -81,14 +81,24 @@ impact.py（深さ 2）: NT-7 は要求 15 件 / 参照 49 箇所、WM-7 は要�
 
 ## 5. 試験
 
-`SCN-113` を足した。
+`SCN-114` を足した。
 
-⚠️ いまのコード（`src/framework/dom-screen-surface/notices-drawing.ts` の `confirmationAnswerElement`）は、どの語のボタンでも頭の 1 文字を太字にする。本 CR を当てると、コードは仕様と食い違う。
-Implementer が足す単体試験（BGQA57 の問 6 の a）: 語のボタンを描く面（確認・透かし解除の面・GRS Relay 接続ダイアログ・`QN-12` の 2 択）を日本語と英語で描き、(1) 太字の頭の 1 文字を持つボタンは、その 1 文字のキーで答えられるボタンであること、(2) 1 つの面の中で、太字の頭の 1 文字が言語ごとに重ならないこと、の 2 つを確かめる。
+コード: 答えのボタンの値（`ConfirmationAnswer`）が `isKeyAnswered` を持ち、確認（`NT-7`）だけが真を持つ。`confirmationAnswerElement` は、真のときだけ頭の 1 文字を太字にする。
+
+単体試験 `tests/unit/cr-886-only-a-button-a-key-answers-bolds-its-first-letter.test.ts`（BGQA57 の問 6 の a）: 語のボタンを描く面（確認・透かし解除の面・GRS Relay 接続ダイアログ・`QN-12` の 2 択の 2 つの形）を日本語と英語で描き、(1) 太字の頭の 1 文字を持つボタンは、その 1 文字のキー（`y`・`n`）で答えられるボタンであること、(2) 1 つの面の中で、太字の頭の 1 文字が言語ごとに重ならないこと、の 2 つを確かめる。英語の GRS Relay 接続ダイアログの `Connect`・`Cancel` が 1 つの太さであることも確かめる。
+
+古い仕様を引いていた試験 2 本を新しい仕様に合わせた:
+
+- `tests/unit/fr-020-the-surface-that-asks-for-the-watermark-password.test.ts`: 透かし解除の面の頭の 1 文字は太字ではない（`WM-7`）。
+- `tests/unit/uf-71-confirmation.test.ts`: 答えの値の鍵に `isKeyAnswered` が加わった。表 T-109 の行と入口の状態を持たないことは変えずに確かめる。
+
+答えの値を組む試験の部品 4 本（`cr-439`・`t-337`・`dfc-756`・`cr-882`）に `isKeyAnswered` を足した。
 
 ## 6. 検査の赤と、統合役に頼む基準線
 
-当てる前は `58` だけ（クラウドに `msedge` が無い）。当てた後は `37` と `58`。
+当てる前は `58` だけ（クラウドに `msedge` が無い）。当てた後は `37`・`58`・`85`。
+
+`85` は、`grsApp` と `grsRelay` の入力（`src/`）が変わったのに版の刻みが変わっていない、という赤である。版の bump は統合役の仕事なので、統合役に頼む（`node tools/artifact_versions.mjs bump grsApp` と `bump grsRelay`）。
 
 `37`（行と辞書の語を一緒に読んだか）は、表 T-037 の `NT-7` と表 T-234 の `QN-12` の指紋が変わったので赤になる。2 つの行と辞書の語（`confirmation` の `Yes`・`No`、`parentTaskChoice` の 3 つの語）を一緒に読んだ —— 本 CR は太字を外すだけで、語の意味は変わらないので、語は直さない。基準線（`.claude/skills/spec-graph-check/dictionary-table-pairing.txt`）の書き直しは統合役に頼む:
 
@@ -106,5 +116,4 @@ bash .claude/skills/spec-graph-check/check.sh
 
 ## 8. 残すもの（本 CR の外）
 
-- コード: 語のボタンを描く部品に「キーで答えるか」を渡し、確認の `Yes` / `No` だけ頭の 1 文字を太字にする。単体試験は 5 節のとおり。Implementer が新しい DFC の行で追う。
 - GRS Relay 接続ダイアログに `Enter` で接続するキーを足すかどうか（0.③-3）。

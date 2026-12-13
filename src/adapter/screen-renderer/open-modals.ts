@@ -534,7 +534,7 @@ function relayConnectionDialogOf(commands: readonly CommandItem[], language: Dis
     commands,
     addressLabel: relayConnectionWord('addressLabel', language),
     addressHint: relayConnectionWord('addressHint', language),
-    answers: RELAY_CONNECTION_ANSWER_PARTS.map(([answer, part]) => ({ answer, text: relayConnectionWord(part, language) })),
+    answers: RELAY_CONNECTION_ANSWER_PARTS.map(([answer, part]) => ({ answer, text: relayConnectionWord(part, language), isKeyAnswered: false })),
   }
 }
 
@@ -601,7 +601,7 @@ export function openModalFromSession(
       heading,
       commands,
       question: questionTextOf(WATERMARK_UNLOCK_QUESTION, language),
-      answers: confirmationAnswers(language),
+      answers: confirmationAnswers(language, false),
     }
   }
 

@@ -1232,7 +1232,8 @@ describe('table T-037 NT-7 (MUST) -- going on or calling it off is CHOSEN', () =
       expect(one, one.answer).not.toHaveProperty('isEnabled')
       expect(one, one.answer).not.toHaveProperty('isPressed')
       expect(one, one.answer).not.toHaveProperty('isArmed')
-      expect(Object.keys(one).sort(), one.answer).toEqual(['answer', 'text'])
+      // Why: isKeyAnswered says only whether a key answers the button (CR-886); it is no T-109 row.
+      expect(Object.keys(one).sort(), one.answer).toEqual(['answer', 'isKeyAnswered', 'text'])
     }
   })
 

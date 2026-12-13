@@ -256,7 +256,9 @@ describe('FR-020 -- how U-60 is drawn', () => {
     )
   })
 
-  it('draws the first character of each answer bold', () => {
+  // Spec: WM-7, NT-7
+  // Why: CR-886 -- y and n go into the password field, so no key answers the buttons and no letter is bold.
+  it('draws the first character of each answer in the weight of the rest', () => {
     const answers = descendants(drawnOn('en')).filter(
       (one) => one.getAttribute('data-confirmation-answer') !== null,
     )
@@ -265,7 +267,7 @@ describe('FR-020 -- how U-60 is drawn', () => {
       const head = answer.children[0]
       expect(head, 'the word is drawn in two pieces, head first').not.toBeUndefined()
       expect(head?.textContent.length, 'the head is one character').toBe(1)
-      expect(head?.getAttribute('style') ?? '').toContain('font-weight:bold')
+      expect(head?.getAttribute('style') ?? '').not.toContain('font-weight:bold')
     }
   })
 

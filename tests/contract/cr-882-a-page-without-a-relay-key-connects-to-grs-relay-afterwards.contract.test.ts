@@ -178,8 +178,8 @@ describe('AG-14 (2): the dialog carries the words of relayConnectionDialog and n
     expect(modal.addressLabel).toBe(DIALOG_WORDS.get('addressLabel')?.[language])
     expect(modal.addressHint).toBe(DIALOG_WORDS.get('addressHint')?.[language])
     expect(modal.answers).toEqual([
-      { answer: 'proceed', text: DIALOG_WORDS.get('connect')?.[language] },
-      { answer: 'cancel', text: DIALOG_WORDS.get('cancel')?.[language] },
+      { answer: 'proceed', text: DIALOG_WORDS.get('connect')?.[language], isKeyAnswered: false },
+      { answer: 'cancel', text: DIALOG_WORDS.get('cancel')?.[language], isKeyAnswered: false },
     ])
     expect(modal.commands).toEqual([])
   })

@@ -651,11 +651,13 @@ export interface ConfirmationItem {
   readonly isShownOnAnotherTaskGroup: boolean
 }
 
+// Spec: NT-7
 export interface ConfirmationAnswer {
   readonly answer: string
   readonly text: string
+  // Why: only a button that the key of its first letter answers bolds that letter (CR-886).
+  readonly isKeyAnswered: boolean
 }
-
 
 export interface Tooltip {
   readonly anchor: TooltipAnchor
