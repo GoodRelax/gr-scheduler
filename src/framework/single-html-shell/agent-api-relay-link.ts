@@ -20,7 +20,8 @@ export type AgentApiOfCaller = (callerName: string | null) => AgentApi
 
 export type RelayLinkEvent = Extract<
   SessionEvent,
-  { readonly type: 'relayLinkOpenAsked' | 'relayLinkCloseAsked' | 'relayLinkOpened' | 'relayLinkClosed' | 'relayRetryDelayPassed' }
+  { readonly type: 'relayLinkOpenAsked' | 'relayLinkCloseAsked' | 'relayLinkOpened' | 'relayLinkAdmitted' | 'relayLinkClosed'
+    | 'relayRetryDelayPassed' }
 >
 
 export interface RelayLinkHands {
@@ -44,6 +45,7 @@ export interface AgentApiRelayLink {
 const JSON_RPC_VERSION = '2.0'
 const KEY_PRESENTED = 'relayKeyPresented'
 const CHANGE_NOTICED = 'changeNoticed'
+const PAGE_ADMITTED = 'relayPageAdmitted'
 const INTERNAL_ERROR = -32603
 const CLOSE_REFUSED_BY_RELAY = 1008
 const CLOSE_REFUSED_FOR_VERSION = 4000
@@ -80,6 +82,21 @@ export function pastedRelayAddressOf(text: string): PastedRelayAddress | null {
   const port = Number(portText)
   if (port < LOWEST_PORT || port > HIGHEST_PORT || String(port) !== portText) return null
   return { address: `ws://${LOOPBACK}:${port}/`, key }
+}
+
+// Spec: AG-12
+/** @purity pure */
+function isRelayPageAdmitted(text: unknown): boolean {
+  if (typeof text !== 'string') return false
+  let read: unknown
+  try {
+    read = JSON.parse(text)
+  } catch {
+    return false
+  }
+  if (typeof read !== 'object' || read === null) return false
+  const { method, id } = read as Record<string, unknown>
+  return method === PAGE_ADMITTED && id === undefined
 }
 
 /** @purity pure */
@@ -142,6 +159,7 @@ interface RelayAim {
 }
 
 const RELAY_LINK_OPENED: RelayLinkEvent = { type: 'relayLinkOpened' }
+const RELAY_LINK_ADMITTED: RelayLinkEvent = { type: 'relayLinkAdmitted' }
 const RELAY_LINK_NOT_MADE: RelayLinkEvent = { type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false }
 const RELAY_RETRY_DELAY_PASSED: RelayLinkEvent = { type: 'relayRetryDelayPassed' }
 export const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: false }
@@ -165,6 +183,11 @@ function watchRelaySocket(sockets: RelaySockets, opened: WebSocket, aimed: Relay
     const { agentApiVersionUtc, schemaVersionUtc } = aimed.apiOf(null)
     sendWhileOpen({ method: KEY_PRESENTED, params: { key: aimed.key, agentApiVersionUtc, schemaVersionUtc } })
     sockets.send(RELAY_LINK_OPENED)
+  })
+  // Why: a word on a socket the page has dropped is not the relay taking the try of the moment (CR-890).
+  opened.addEventListener('message', /** @purity non-pure */ (event: MessageEvent) => {
+    if (sockets.current !== opened || !isRelayPageAdmitted(event.data)) return
+    sockets.send(RELAY_LINK_ADMITTED)
   })
   opened.addEventListener('close', /** @purity non-pure */ (event: CloseEvent) => {
     // Why: one socket is one try: a repeated close, or the late close of a socket the page closed, counts nothing.
@@ -302,9 +325,11 @@ export function relayConnectionOf(
     holdRelayLink: slot.hold,
     /** @purity non-pure */
     sendRelayLinkEvent: (event) => {
-      const isDialogTryFailing = isDialogTryFailingOn(parts.readSession(), event)
+      const before = parts.readSession()
+      const isDialogTryFailing = isDialogTryFailingOn(before, event)
       parts.sendToSession(event, null)
       if (isDialogTryFailing) raise()
+      else if (isAdmittedIn(before) !== isAdmittedIn(parts.readSession())) parts.ask()
     },
     watchPastedRelayAddress: (next) => void (aim = next),
     /** @purity non-pure */
@@ -320,6 +345,13 @@ export function relayConnectionOf(
     },
   }
   return { checkRelayAddress, readHeldAddress: () => held, loopMembers }
+}
+
+// Spec: IMPS-1068
+// Why: IC-20's pressed look and its dot follow admitted (CR-890), so a change of it owes a frame.
+/** @purity pure */
+function isAdmittedIn(session: ReturnType<FrameLoopParts['readSession']>): boolean {
+  return session.agentApi.currentAgentApiRelayLinkState.kind === 'admitted'
 }
 
 // Why: the cell of opening x relayLinkClosed that tells RS-100 keeps the Agent API on; the dialog then opens again (AG-14 (5)).

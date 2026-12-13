@@ -65,6 +65,13 @@ class FakeSocket {
     this.emit('open')
   }
 
+  // Spec: AG-12
+  // Why: a reconnect counts as made only once the relay admits the page (CR-890 3 (9)).
+  admit(): void {
+    this.connect()
+    this.deliver({ jsonrpc: '2.0', method: 'relayPageAdmitted', params: {} })
+  }
+
   drop(code = 1006): void {
     this.emit('close', { code })
   }
@@ -330,7 +337,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
   it('design 5: a reconnected link that drops again starts counting from 1 s again', () => {
     const harness = heldThenDropped(1006)
     vi.advanceTimersByTime(1000)
-    latest(harness).connect()
+    latest(harness).admit()
     latest(harness).drop(1006)
     expect(harness.lost).toEqual([])
     vi.advanceTimersByTime(999)
@@ -347,7 +354,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
     latest(harness).drop(1006)
     vi.advanceTimersByTime(4000)
     expect(harness.sockets).toHaveLength(4)
-    latest(harness).connect()
+    latest(harness).admit()
     latest(harness).drop(1006)
     vi.advanceTimersByTime(999)
     expect(harness.sockets).toHaveLength(4)
@@ -359,7 +366,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
   it('design 5: the full run after a re-drop is again 4 tries then one RS-90', () => {
     const harness = heldThenDropped(1006)
     vi.advanceTimersByTime(1000)
-    latest(harness).connect()
+    latest(harness).admit()
     latest(harness).drop(1006)
     let expected = 3
     for (const wait of WAITS_MS) {

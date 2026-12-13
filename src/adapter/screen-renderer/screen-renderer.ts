@@ -166,6 +166,8 @@ export interface CommandItem {
   // Why: not isPressed: a chosen exclusive entry is EN-6 of T-237, not a toggle that is on (EN-2).
   readonly isChosen: boolean
   readonly label: string
+  // Why: IC-20 alone: pressed there is EN-9 (the page is linked to GRS Relay); on but unlinked is IMPS-1068's dot.
+  readonly agentApiLink?: 'linked' | 'unlinked' | 'off'
   readonly isScheduleFilterApplied?: boolean
   readonly isLabelShown?: boolean
   readonly isLabelBold?: boolean

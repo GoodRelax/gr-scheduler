@@ -14,7 +14,7 @@ import { documentWithTableWindowsKept } from './edit-document-settings'
 import { createTaskGroup } from './task-group-naming'
 import { editTaskGroupFields } from './task-group-look'
 import { setTaskGroupShowMode, setTaskGroupShowModesToAutomaticExceptHidden, showModeButtonPressed } from './task-group-folding'
-import { moveTaskGroup, reorderTaskGroupSiblings } from './task-group-order'
+import { moveTaskGroup, reorderTaskGroupSiblings, withCopiesAfterSource } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
 import { copiedTask, newlyIssuedUidsOf, withInferredCopyParents } from './task-paste'
 
@@ -289,10 +289,12 @@ function pasteTaskGroupSubtree(
   const plan = pastePlanOf(command, byId, lists.taskGroups)
   if (!plan.ok) return refused([...plan.refusals])
   const tasks = copiedTasksOf(data, plan.idOf)
+  const copies = plan.copied.taskGroups.map((taskGroup) => copiedTaskGroupOf(taskGroup, command, plan.idOf, tasks.uidOf))
+  const source = byId.get(command.sourceTaskGroupId) as TaskGroup
+  const copiedRootId = plan.idOf.get(command.sourceTaskGroupId) as string
   const after: ScheduleData = {
     ...data,
-    taskGroups: [...lists.taskGroups, ...plan.copied.taskGroups.map((taskGroup) =>
-      copiedTaskGroupOf(taskGroup, command, plan.idOf, tasks.uidOf))],
+    taskGroups: withCopiesAfterSource(lists.taskGroups, copies, source, copiedRootId),
     tasks: [...lists.tasks, ...tasks.paired],
   }
   const assignments = copiedAssignmentsOf(lists.assignments, tasks.uidOf, tasks.mark)

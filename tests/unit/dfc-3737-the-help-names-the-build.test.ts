@@ -9,7 +9,7 @@ import { REQUIREMENTS } from './cr-541-stage'
 
 const AREA = { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } }
 const BUILT_AT = '2026-11-30T08:10:23Z'
-const IMPS_2011 = '頁が版を刻んでいないとき、`GRS` は、版の行を出さないこと。'
+const IMPS_2011 = '頁がバージョンを刻んでいないとき、`GRS` は、バージョンの行を出さないこと。'
 
 const helpShownIn = (helpLanguage: DisplayLanguage): ScreenSession =>
   ({

@@ -51,7 +51,7 @@ describe('CR-736 the manuscript these cases are driven by', () => {
     expect(supplies).toContain('Task Group Lanes の帯')
     expect(supplies).toContain('Schedule Canvas の中で下の絵の手前に載せること（MUST）')
     expect(supplies).toContain('重ねの絵に ZO-6 のほかの行を載せてはならない（MUST NOT）')
-    expect(supplies).toContain('渡された文字列が前に載せたものと同じなら画面を書き換えないこと（MUST）')
+    expect(supplies).toContain('渡された断片の文字列が前に載せたものと同じなら、その断片を書き換えないこと（MUST）')
     expect(supplies).toContain('重ねの絵は点を受けない')
     expect(supplies).toContain('IF-9')
   })
