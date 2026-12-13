@@ -132,7 +132,7 @@ describe('IMPS-2051 -- at every day width the lanes do not depend on where the v
   })
 })
 
-describe('IMPS-2052 -- a Task whose start is not read stands on the first dated start, wherever the view stands', () => {
+describe('IMPS-2051 -- a Task whose start is not read stands on the earliest start of the laid Tasks, wherever the view stands', () => {
   const broken = { ...SCHEDULE, tasks: (SCHEDULE.tasks ?? []).map((one, at) => (at === 0 ? { ...one, start: 'not a day' } : one)) }
   const edgelessUid = (SCHEDULE.tasks ?? [])[0]!.uid
   const firstStart = (SCHEDULE.tasks ?? []).slice(1).map((one) => one.start ?? '').sort()[0]!

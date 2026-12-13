@@ -206,9 +206,15 @@ export interface DocumentLayout {
 // Spec: LC-3, IMPS-2051
 // Why: the first dated start's day, near the content, whatever the view place: no lane depends on where the view stood.
 /** @purity pure */
-function documentOriginOf(regions: ScreenRegions, firstEdge: number | null): Pick<ScheduleLayout, 'originDay' | 'originX'> & { readonly originSerial: number } {
+function documentOriginOf(
+  regions: ScreenRegions,
+  firstEdge: number | null,
+  pxPerDay: number,
+): Pick<ScheduleLayout, 'originDay' | 'originX'> & { readonly originSerial: number; readonly undatedX: number } {
   const originSerial = firstEdge === null ? 0 : Math.floor(firstEdge)
-  return { originDay: firstEdge === null ? null : dayFromSerial(originSerial), originSerial, originX: regions.taskGroupArea.x }
+  const originX = regions.taskGroupArea.x
+  const undatedX = firstEdge === null ? originX : xAtEdge(firstEdge, originSerial, pxPerDay, originX)
+  return { originDay: firstEdge === null ? null : dayFromSerial(originSerial), originSerial, originX, undatedX }
 }
 
 export interface StackSafetyCapStop {
@@ -292,8 +298,8 @@ function edgesBySlotOf(asks: readonly EdgeAsk[],
   return edges
 }
 
-// Spec: LC-3, IMPS-2051, IMPS-2052
-// Why: an undated Task stands at the document origin, the first dated start's day, never at the view's left edge.
+// Spec: LC-3, IMPS-2051
+// Why: an undated Task stands on the earliest start of the laid Tasks (undatedX), never at the view's left edge.
 /** @purity pure */
 function firstDatedEdgeOf(reader: EdgeReader, rows: readonly { readonly id: string }[],
                           membersByGroup: ReadonlyMap<string, readonly Task[]>, shownTaskUids: ReadonlySet<number> | null): number | null {
@@ -658,7 +664,7 @@ export function documentLayoutOf(
 
   const within = workingCalendarOf(schedule)
   const reader = dayReaderFor(within, isTimeOfDayVisibleOf(settings), shownInstantReader(schedule, storedSettings.viewTimeZone), laidTasksOf(rows, membersByGroup, shownTaskUids))
-  const { originDay, originSerial, originX } = documentOriginOf(regions, firstDatedEdgeOf(reader, rows, membersByGroup, shownTaskUids))
+  const { originDay, originSerial, originX, undatedX } = documentOriginOf(regions, firstDatedEdgeOf(reader, rows, membersByGroup, shownTaskUids), pxPerDay)
   // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
   const isYearShownInDates = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
   const placements: TaskPlacement[] = []
@@ -696,7 +702,7 @@ export function documentLayoutOf(
     const laneOf: number[] = []
     const measured = drawnTasks.map(/** @purity pure */ ({ task, kind, glyph, span, oneDay, outline, width }) => {
       const from = reader.edge(task.start, 'start', startSideOf(task))
-      const foundAt = from === null ? originX : xAtEdge(from, originSerial, pxPerDay, originX)
+      const foundAt = from === null ? undatedX : xAtEdge(from, originSerial, pxPerDay, originX)
       const x = kind === 'milestone' ? foundAt - width / 2 : foundAt
       const named = nameLabelOf(task, reader, isYearShownInDates, settings)
       const font = labelFontSize(kind, settings)
