@@ -449,9 +449,11 @@ function deadlineXOf(
 
 // Spec: DA-2, OC-9
 // Why: one width for the drawn head and the room OC-9 counts, so the two cannot drift apart.
+// The head's width is a ratio of the box height m = d x S-644, not of the diameter d (CR-885).
 /** @purity pure */
 export function deadlineHeadHalfWidthOf(markerDiameter: number): number {
-  return (markerDiameter * NOT_STORED_DEADLINE_MARK_SIZES['S-365']) / 2
+  const boxHeight = markerDiameter * NOT_STORED_DEADLINE_MARK_SIZES['S-644']
+  return (boxHeight * NOT_STORED_DEADLINE_MARK_SIZES['S-365']) / 2
 }
 
 // Spec: OC-9, DA-2, IMPS-1946, OC-3, OC-4, OC-5, OC-6, IMPS-1947
