@@ -2116,14 +2116,16 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_DUMMY_ACTUAL_MINUTES': (['S-585'], READ_WHERE_IT_STANDS),
     # CR-556: the deadline mark's three ratios to the marker's diameter
     # (DA-2 of table T-304, FR-045) -- the arrowhead's width and height and
-    # the shaft's width. A NEW CONSTANT: one constant per consuming SUBJECT,
+    # the shaft's width. CR-885: the box height's ratio to the diameter
+    # (S-644) and the halo's ratio to the box height (S-645, DA-3); the three
+    # older ratios now multiply the box height, not the diameter. A NEW CONSTANT: one constant per consuming SUBJECT,
     # and none of the others is the deadline mark. EP-5 of table T-076 draws
     # the mark into an exported picture. Printed into schedule-layout.ts (OC-9
     # counts the arrowhead's width) and task-figures.ts (the outline).
     # WARNING: until the code wave reads it there, each copy is an unread
     # const that noUnusedLocals refuses -- the reader lands in the same code
     # wave as the mark (CR-556 section 8).
-    'NOT_STORED_DEADLINE_MARK_SIZES': (['S-365', 'S-366', 'S-367'],
+    'NOT_STORED_DEADLINE_MARK_SIZES': (['S-365', 'S-366', 'S-367', 'S-644', 'S-645'],
                                        DRAWN_INTO_THE_EXPORTED_PICTURE),
     # CR-588: the dash pattern of the pre-change plan's outline (BL-3 of table
     # T-339, FR-015) -- a pair, drawn length and gap, not scaled by the zoom.
