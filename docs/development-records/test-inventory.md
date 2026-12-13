@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1442 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 265 | 4882 | 1 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 265 | 4883 | 1 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1057 | 13459 | 13 | 1 | 14 | 5 |
+| **all** | | | 1057 | 13460 | 13 | 1 | 14 | 5 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -1161,7 +1161,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-541-task-group-panel-open-all-and-reset.test.ts` | 8 | - | - | T-109, T-328 | HF-2, HF-4, HF-10, S-313 | - | - | - | - |
 | `tests/unit/cr-550-dual-cursor-readout.test.ts` | 17 | - | - | - | CU-3, DC-1, DC-3, EZ-6, IN-7, S-124, S-439 | - | - | - | - |
 | `tests/unit/cr-551-agent-import-checks-every-shape.test.ts` | 3 | - | - | T-220 | AG-9a, AM-8, CV-1, RS-25 | - | - | - | - |
-| `tests/unit/cr-551-delete-all-rows-date-fields-and-color-field.test.ts` | 26 | FR-006, FR-007, FR-038 | - | T-016, T-109, T-234, T-294 | CD-2, CD-6, CV-1, CV-2, CV-3, CV-5, CV-9, HF-10, HF-12, HF-16, HF-17, HF-20, IC-106, IN-3, MK-13, NT-7, PR-3, PR-10, PR-47, QN-10, S-315, S-335, S-336, S-337, S-338, S-530, S-531, SK-6 | - | - | - | - |
+| `tests/unit/cr-551-delete-all-rows-date-fields-and-color-field.test.ts` | 27 | FR-006, FR-007, FR-038 | - | T-016, T-109, T-234, T-294 | CD-2, CD-6, CV-1, CV-2, CV-3, CV-5, CV-9, HF-10, HF-12, HF-16, HF-17, HF-20, IC-106, IN-3, MK-13, NT-7, PR-3, PR-10, PR-47, QN-10, S-315, S-335, S-336, S-337, S-338, S-530, S-531, SK-6 | - | - | - | - |
 | `tests/unit/cr-551-fit-status-line-and-cursors.test.ts` | 18 | FR-046, FR-048, FR-055, FR-082, FR-106 | - | T-023d, T-109 | CU-2, CU-3, DC-3, DC-4, DC-7, DC-8, DC-9, EN-7, GR-10, GR-16, GR-22, GR-23, IC-44, IC-45, IC-48, LC-5, OC-2, PK-10, S-30, S-65, S-66, S-163, S-177, S-183, S-194, S-195, S-332, S-333, S-334, S-340, SL-8 | - | - | - | - |
 | `tests/unit/cr-551-focus-withdrawal-and-frame-color.test.ts` | 10 | FR-019, FR-038 | - | T-016, T-109, T-236, T-294 | CM-110, CV-9, GR-14, HF-14, IN-5a, IR-1, MK-13, PR-22, S-312, SK-6, SK-14, SL-1 | - | - | - | - |
 | `tests/unit/cr-551-header-roster-tooltips-and-scrollbars.test.ts` | 14 | FR-041, FR-051 | - | T-028 | IC-16, IC-100, IN-7, S-339 | - | - | - | - |

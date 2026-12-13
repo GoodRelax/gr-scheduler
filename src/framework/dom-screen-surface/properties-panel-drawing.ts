@@ -534,7 +534,8 @@ function paletteNamesOf(control: PropertyControl): readonly string[] {
   )
 }
 
-// Why: the one field whose host color input stands; only a press on the custom entrance opens it.
+// Why: the one field whose host color input stands, unseen (CV-9); only a press on the custom entrance opens it.
+const UNSEEN_COLOR_INPUT = 'position:absolute;width:0;height:0;margin:0;padding:0;border:0;opacity:0;pointer-events:none;'
 const openCustomColor: { identity: string | null } = { identity: null }
 
 /** @purity pure */
@@ -546,8 +547,9 @@ function colorFieldIdentity(row: string, control: PropertyControl): string {
 // Why: the custom entrance commits one #rrggbb; the translator writes it to the side being drawn.
 /** @purity non-pure */
 function hostColorInput(host: Document, row: string, control: PropertyControl, color: ColorField): HTMLElement {
-  const custom = made(host, 'input', propertyColorStyle())
+  const custom = made(host, 'input', UNSEEN_COLOR_INPUT)
   custom.setAttribute('type', 'color')
+  custom.setAttribute('tabindex', '-1')
   custom.setAttribute('title', color.customWord)
   custom.setAttribute('aria-label', color.customWord)
   custom.setAttribute('data-field-row', row)
@@ -556,6 +558,17 @@ function hostColorInput(host: Document, row: string, control: PropertyControl, c
   CONTROL_KEYS.set(custom, { row, key: control.key })
   letGoOnChange(custom)
   return custom
+}
+
+// Spec: CV-9
+// Trap: showPicker may be absent or throw on an older host; click() opens the window from the same press.
+/** @purity non-pure */
+function openHostPicker(input: HTMLInputElement): void {
+  try {
+    input.showPicker()
+  } catch {
+    input.click?.()
+  }
 }
 
 // Why: a host input or check keeps the focus after its change; held, it stops the panel's redraw (CV-9, MH-2).
@@ -667,8 +680,10 @@ function customEntryElement(
   if (typeof entry.addEventListener !== 'function') return entry
   entry.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
     openCustomColor.identity = colorFieldIdentity(row, control)
-    slot.replaceChildren(hostColorInput(host, row, control, color))
+    const input = hostColorInput(host, row, control, color) as HTMLInputElement
+    slot.replaceChildren(input)
     if (typeof entry.blur === 'function') entry.blur()
+    openHostPicker(input)
   })
   return entry
 }
