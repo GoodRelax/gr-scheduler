@@ -44,7 +44,7 @@ const freeAt = (dateTime: string): Record<string, unknown> => ({ leaderTarget: f
 const GROUP_LINE = '線先は離した位置で読むこと'
 const TWO_KINDS = 'トボックスの線先（留めた点）は、次の 2 つのどちらかとして持つこと（MUST）'
 const DRAW_TIME = 'る所である。⭐ ② の線先は、描くたびに対象の図形から点を求めること（MUST）'
-const NOT_DRAWN = 'ループを畳んだ、実績を隠した）は、そのコメントボックスを描かないこと（MUST）'
+const NOT_DRAWN = 'ループを折りたたんだ、実績を隠した）は、そのコメントボックスを描かないこと（MUST）'
 const BROKEN_SET = 'つ、図形か点が欠ける）は ① の自由点に描き、文書を書き換えないこと（MUST）'
 const NEAREST = '`LF-15`）が在れば、そのうち離した点にいちばん近い点へ吸着すること（MUST）'
 

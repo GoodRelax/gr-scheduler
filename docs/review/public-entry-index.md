@@ -258,7 +258,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DerivedParentTask` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DerivedParentTask` | -- | interface DerivedParentTask |
 | `EstimatedDelayDiagnosticsReport` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EstimatedDelayDiagnosticsReport` | -- | interface EstimatedDelayDiagnosticsReport extends DelayDiagnosticsReport |
 | `estimatedFinishesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#estimatedFinishesOf` | -- | function estimatedFinishesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, string> |
-| `extremeText` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#extremeText` | -- | function extremeText(texts: readonly (string \| null \| undefined)[], isLatest: boolean): string \| null |
+| `extremeText` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#extremeText` | -- | function extremeText(texts: readonly (string \| null \| undefined)[], isLatest: boolean, dayAt: (text: StoredText) => CalendarDay \| null = dayOf): string \| null |
 | `FindingKind` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingKind` | -- | type FindingKind = 'contradiction' \| 'suspicion' \| 'omission' |
 | `FindingValue` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingValue` | -- | type FindingValue = string \| number \| boolean \| null \| readonly number[] |
 | `laggedInstant` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#laggedInstant` | -- | function laggedInstant(walk: WorkingTimeWalk, at: number, lagMinutes: number): number |
@@ -267,7 +267,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `parentTaskProgressToleranceOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#parentTaskProgressToleranceOf` | -- | function parentTaskProgressToleranceOf(settings: Pick<DocumentSettings, 'delayDiagnosisSettings'> \| undefined): number |
 | `TerminalPushOut` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TerminalPushOut` | -- | interface TerminalPushOut |
 | `WorkingTimeWalk` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#WorkingTimeWalk` | -- | type WorkingTimeWalk = (from: number, minutes: number) => number |
-| `workingTimeWalkOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#workingTimeWalkOf` | -- | function workingTimeWalkOf(calendar: WorkingCalendar): WorkingTimeWalk |
+| `workingTimeWalkOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#workingTimeWalkOf` | -- | function workingTimeWalkOf(calendar: WorkingCalendar, spansOf: (atSerial: number) => readonly MinuteSpan[] = workingSpansReader(calendar)): WorkingTimeWalk |
 | `DelayFixSubject` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixSubject` | -- | interface DelayFixSubject |
 | `DelayFixTaskSet` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixTaskSet` | -- | interface DelayFixTaskSet |
 | `FixLogWriter` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogWriter` | -- | interface FixLogWriter |
@@ -278,7 +278,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `plannedFinishOf` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#plannedFinishOf` | -- | function plannedFinishOf(task: Task): string |
 | `plannedStartInstantsOf` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#plannedStartInstantsOf` | -- | function plannedStartInstantsOf(schedule: ScheduleData): ReadonlyMap<number, number \| null> |
 | `taskGroupPathOf` | file only | function | `src/entity/document-model/schedule/task-group-names.ts#taskGroupPathOf` | -- | function taskGroupPathOf(schedule: ScheduleData, taskGroupId: string): readonly string[] |
+| `dayOnSideReader` | file only | function | `src/entity/document-model/schedule/working-calendar.ts#dayOnSideReader` | -- | function dayOnSideReader(): (text: StoredText, side: DateTimeSide) => CalendarDay \| null |
 | `MinuteSpan` | file only | interface | `src/entity/document-model/schedule/working-calendar.ts#MinuteSpan` | -- | interface MinuteSpan |
+| `WorkingCalendarReader` | file only | interface | `src/entity/document-model/schedule/working-calendar.ts#WorkingCalendarReader` | -- | interface WorkingCalendarReader |
+| `workingCalendarReaderOf` | file only | function | `src/entity/document-model/schedule/working-calendar.ts#workingCalendarReaderOf` | -- | function workingCalendarReaderOf(within: WorkingCalendar): WorkingCalendarReader |
 
 ## DocumentSettings (PI-2, `src/entity/document-model/document-settings/document-settings.ts`)
 
@@ -355,7 +358,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `cursorInstantAtX` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#cursorInstantAtX` | PI-5 | `Dual Cursor` の線が立つ瞬間 —— `FR-103` の 表 T-378 の単位で寄せる。 |
 | `dateAtX` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#dateAtX` | PI-5 | 時間軸の対応。 |
 | `DayReader` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#DayReader` | -- | interface DayReader |
-| `deadlineHeadHalfWidthOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#deadlineHeadHalfWidthOf` | PI-5 | 期限マークの矢じりの半幅（表 T-206 の `S-365` に進捗ステータスマークの径を掛けた幅の半分）。 |
+| `deadlineHeadHalfWidthOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#deadlineHeadHalfWidthOf` | PI-5 | 期限マークの矢じりの半幅（表 T-206 の `S-365` に期限マークの箱の高さ m（表 T-304 の `DA-2`、進捗ステータスマークの径 × `S-644`）を掛けた幅の半分）。 |
 | `DEFAULT_MILESTONE_GLYPH` | entry | const | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#DEFAULT_MILESTONE_GLYPH` | PI-5 | マイルストーンの形を持たないマイルストーンが描く形（`diamond`）。 |
 | `dummyBandOf` | entry | function | `src/entity/layout-engine/schedule-layout/label-placement.ts#dummyBandOf` | PI-5 | ダミーを描く帯。 |
 | `dummyInkWidthOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#dummyInkWidthOf` | -- | function dummyInkWidthOf( markerDiameter: number, axis: { readonly pxPerDay: number; readonly isTimeOfDayVisible: boolean }, ): number |
@@ -751,6 +754,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `moveTaskGroup` | file only | function | `src/use-case/edit-document/task-group-order.ts#moveTaskGroup` | -- | function moveTaskGroup( document: Document, command: TaskGroupCommandOf<'moveTaskGroup'>, byId: ReadonlyMap<string, TaskGroup>, ): EditResult |
 | `nearestDerivedTaskUid` | file only | function | `src/use-case/edit-document/task-group-order.ts#nearestDerivedTaskUid` | -- | function nearestDerivedTaskUid( data: ScheduleData, byId: ReadonlyMap<string, TaskGroup>, landing: TaskGroup \| null, passes: (uid: number) => boolean = () =>... |
 | `reorderTaskGroupSiblings` | file only | function | `src/use-case/edit-document/task-group-order.ts#reorderTaskGroupSiblings` | -- | function reorderTaskGroupSiblings( document: Document, command: TaskGroupCommandOf<'reorderTaskGroupSiblings'>, byId: ReadonlyMap<string, TaskGroup>, ): Edit... |
+| `withCopiesAfterSource` | file only | function | `src/use-case/edit-document/task-group-order.ts#withCopiesAfterSource` | -- | function withCopiesAfterSource( groups: readonly TaskGroup[], copies: readonly TaskGroup[], source: TaskGroup, copiedRootId: string, ): readonly TaskGroup[] |
 | `copiedTask` | file only | function | `src/use-case/edit-document/task-paste.ts#copiedTask` | -- | function copiedTask(task: Task, chosen: ReadonlySet<number>, uidOf: ReadonlyMap<number, number>): Task |
 | `newlyIssuedUidsOf` | file only | function | `src/use-case/edit-document/task-paste.ts#newlyIssuedUidsOf` | -- | function newlyIssuedUidsOf(data: ScheduleData, uids: readonly number[]): { readonly uidOf: ReadonlyMap<number, number>; readonly mark: number } |
 | `pasteTasks` | file only | function | `src/use-case/edit-document/task-paste.ts#pasteTasks` | -- | function pasteTasks( document: Document, command: TaskCommandOf<'pasteTasks'>, within: WorkingCalendar, ): EditResult |
@@ -1983,7 +1987,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `zoneOffsetTextOf` | file only | function | `src/adapter/screen-renderer/notices.ts#zoneOffsetTextOf` | -- | function zoneOffsetTextOf(offsetMinutes: number): string |
 | `BrokenSpotsWords` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#BrokenSpotsWords` | -- | interface BrokenSpotsWords |
 | `exportNameBodyOf` | file only | function | `src/adapter/screen-renderer/open-modals.ts#exportNameBodyOf` | -- | function exportNameBodyOf(documentName: string): string |
-| `helpModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpModalFromSession` | -- | function helpModalFromSession( session: ScreenSession, area: HelpWindowArea, buildVersionUtc: string \| null = null, |
+| `helpModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpModalFromSession` | -- | function helpModalFromSession( session: ScreenSession, area: HelpWindowArea, versions: HelpVersions = NO_VERSIONS, |
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
 | `RelayConnectionModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayConnectionModal` | -- | interface RelayConnectionModal extends OpenSurface |
 | `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface |
@@ -2123,6 +2127,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HOST_ENTER` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#HOST_ENTER` | -- | const HOST_ENTER = 'Enter' |
 | `IMPORT_REPORT_DISMISS_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#IMPORT_REPORT_DISMISS_ATTRIBUTE` | -- | const IMPORT_REPORT_DISMISS_ATTRIBUTE = 'data-import-report-dismiss' |
 | `made` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#made` | -- | function made(host: Document, tag: string, style: string): HTMLElement |
+| `markAgentApiLink` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#markAgentApiLink` | -- | function markAgentApiLink(host: Document, entry: HTMLElement, link: NonNullable<CommandItem['agentApiLink']>): void |
 | `NOT_STORED_ARMED_LABEL_SIZES` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#NOT_STORED_ARMED_LABEL_SIZES` | -- | const NOT_STORED_ARMED_LABEL_SIZES: |
 | `NOT_STORED_CONFIRMATION_RULE_SIZES` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#NOT_STORED_CONFIRMATION_RULE_SIZES` | -- | const NOT_STORED_CONFIRMATION_RULE_SIZES: |
 | `NOT_STORED_DOCUMENT_TITLE_SIZES` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#NOT_STORED_DOCUMENT_TITLE_SIZES` | -- | const NOT_STORED_DOCUMENT_TITLE_SIZES: |
@@ -2172,16 +2177,30 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `drawLanguageReading` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#drawLanguageReading` | -- | function drawLanguageReading(host: Document, entry: HTMLElement, language: DisplayLanguage): void |
 | `fillAppHeader` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#fillAppHeader` | -- | function fillAppHeader( host: Document, header: HTMLElement, items: AppHeaderItems, anchors: Map<string, HTMLElement>, ): HTMLElement |
 | `spelledFileSize` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#spelledFileSize` | -- | function spelledFileSize(byteLength: number): string |
+| `colorFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#colorFieldElements` | -- | function colorFieldElements( host: Document, row: string, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, ): readonly HTMLElement[] |
+| `forgetClosedCustomColor` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#forgetClosedCustomColor` | -- | function forgetClosedCustomColor(description: PropertiesPanel): void |
+| `forgetCustomColor` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#forgetCustomColor` | -- | function forgetCustomColor(): void |
+| `swatchFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#swatchFieldElements` | -- | function swatchFieldElements( host: Document, field: PropertyField, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, ): readonly H... |
 | `armedLabelStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#armedLabelStyle` | -- | function armedLabelStyle(): string |
 | `PALETTE_GRAB_BAND_ENTRY` | file only | const | `src/framework/dom-screen-surface/command-palette-drawing.ts#PALETTE_GRAB_BAND_ENTRY` | -- | const PALETTE_GRAB_BAND_ENTRY = 'IC-53' |
 | `paletteColumnsOf` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsOf` | -- | function paletteColumnsOf(entranceCount: number, perRowCap: number): number |
 | `paletteColumnsStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsStyle` | -- | function paletteColumnsStyle(entranceCount: number): string |
 | `paletteElement` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteElement` | -- | function paletteElement( host: Document, palette: CommandPalette, anchors: Map<string, HTMLElement>, ): HTMLElement |
 | `paletteGroupRuleStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteGroupRuleStyle` | -- | function paletteGroupRuleStyle(clearancePx: number = NOT_STORED_PALETTE_GROUP_RULE_SIZES['S-143'][1]): string |
+| `CHOSEN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CHOSEN_ATTRIBUTE` | -- | const CHOSEN_ATTRIBUTE = 'data-color-chosen' |
+| `commitOnPress` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#commitOnPress` | -- | function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void |
 | `CONTROL_KEYS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_KEYS` | -- | const CONTROL_KEYS = new WeakMap<object, { row: string; key: PropertyFieldKey }>() |
 | `CONTROL_PICKS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_PICKS` | -- | const CONTROL_PICKS = new WeakMap<Element, NonNullable<FieldCommit['pick']>>() |
+| `FIELD_ROW_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#FIELD_ROW_ATTRIBUTE` | -- | const FIELD_ROW_ATTRIBUTE = 'data-field-row' |
 | `fieldEditingOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldEditingOf` | -- | function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) |
+| `fieldIdentityOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldIdentityOf` | -- | function fieldIdentityOf(row: string, control: PropertyControl): string |
+| `HOST_CHANGE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_CHANGE` | -- | const HOST_CHANGE = 'change' |
+| `HOST_CLICK` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_CLICK` | -- | const HOST_CLICK = 'click' |
 | `isEnterTyped` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isEnterTyped` | -- | function isEnterTyped(event: Event): boolean |
+| `letGoOnChange` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#letGoOnChange` | -- | function letGoOnChange(entry: HTMLElement): void |
+| `markChosen` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#markChosen` | -- | function markChosen(entry: HTMLElement, isChosen: boolean): void |
+| `PRESSED_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#PRESSED_ATTRIBUTE` | -- | const PRESSED_ATTRIBUTE = 'aria-pressed' |
+| `PRESSED_VALUE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#PRESSED_VALUE` | -- | const PRESSED_VALUE = 'true' |
 | `SETTLED_AS_ONE_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#SETTLED_AS_ONE_ATTRIBUTE` | -- | const SETTLED_AS_ONE_ATTRIBUTE = 'data-settled-as-one' |
 | `TextEntryControl` | file only | interface | `src/framework/dom-screen-surface/field-editing.ts#TextEntryControl` | -- | interface TextEntryControl |
 | `TYPED_CONTROLS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#TYPED_CONTROLS` | -- | const TYPED_CONTROLS = new WeakSet<object>() |
@@ -2493,7 +2512,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SelectionValuesEffectName` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesEffectName` | -- | type SelectionValuesEffectName = never |
 | `SelectionValuesEvent` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesEvent` | -- | type SelectionValuesEvent = \| { readonly type: 'objectsPicked'; readonly pickedObjects: SelectionValuesEventCarried['pickedObjects'] } \| { readonly type: 'em... |
 | `SelectionValuesEventCarried` | file only | interface | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesEventCarried` | -- | interface SelectionValuesEventCarried |
-| `SelectionValuesGuardName` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesGuardName` | -- | type SelectionValuesGuardName = \| 'hasPickedObjects' \| 'hasRemainingObjects' \| 'isRungSelection' const selectionStateMachine: { readonly initial: SelectionSt... |
+| `SelectionValuesGuardName` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesGuardName` | -- | type SelectionValuesGuardName = \| 'hasPickedObjects' \| 'hasRemainingObjects' \| 'isRungSelection' \| 'hasChosenTaskGroups' const selectionStateMachine: { reado... |
 | `SelectionValuesKey` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesKey` | -- | type SelectionValuesKey = \| 'selection' \| 'selectionStateMachine.nothingSelected' \| 'selectionStateMachine.objectsSelected' export type SelectionState = \| { ... |
 | `SelectionValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesStateCarried` | -- | interface SelectionValuesStateCarried |
 | `stepSelectionValues` | file only | function | `src/use-case/advance-screen-session/selection-values.ts#stepSelectionValues` | -- | function stepSelectionValues(values: SelectionValues, event: SelectionValuesEvent): SelectionStep |
@@ -2646,4 +2665,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1254 name(s) leave through a public entry (656 of them published by table T-064), 1117 more are exported by a file and not by its entry.
+Totals: 1255 name(s) leave through a public entry (656 of them published by table T-064), 1135 more are exported by a file and not by its entry.

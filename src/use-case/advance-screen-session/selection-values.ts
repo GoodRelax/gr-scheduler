@@ -88,6 +88,7 @@ export type SelectionValuesGuardName =
   | 'hasPickedObjects'
   | 'hasRemainingObjects'
   | 'isRungSelection'
+  | 'hasChosenTaskGroups'
 
 const selectionStateMachine: { readonly initial: SelectionState } = {
   initial: { kind: 'nothingSelected' },
@@ -104,6 +105,8 @@ const SELECTION_VALUES_GUARDS = {
     (event.remainingObjects?.items?.length ?? NaN) > 0,
   isRungSelection: (event: Extract<SelectionValuesEvent, { readonly type: 'selectionEscapePressed' }>): boolean =>
     event.rung === 'selection',
+  hasChosenTaskGroups: (event: Extract<SelectionValuesEvent, { readonly type: 'taskGroupsPicked' }>): boolean =>
+    (event.chosenTaskGroups?.length ?? NaN) > 0,
 }
 // </generated>
 
@@ -171,17 +174,18 @@ function deselected(values: SelectionValues): SelectionStep {
   return { state: { ...values, currentSelectionState: NOTHING_SELECTED }, effects: NO_EFFECTS }
 }
 
-// Why: an empty pick clears; with nothing selected it changes nothing (the fall-through of T-293).
-/** @purity pure */
-function onObjectsPicked(values: SelectionValues, event: EventOf<'objectsPicked'>): SelectionStep {
-  return SELECTION_VALUES_GUARDS.hasPickedObjects(event) ? selected(values, event.pickedObjects) : deselected(values)
-}
-
 // Why: the root's chosenTaskGroups moves in the same step as the machine; neither moving keeps the reference (SF-3, FR-085).
 /** @purity pure */
 function withTaskGroupsAlso(step: SelectionStep, chosenTaskGroups: readonly string[]): SelectionStep {
   if (isSameList(step.state.chosenTaskGroups, chosenTaskGroups)) return step
   return { state: { ...step.state, chosenTaskGroups }, effects: step.effects }
+}
+
+// Why: an empty pick clears (the fall-through of T-293); a real pick drops the chosen task groups (IMPS-2044).
+/** @purity pure */
+function onObjectsPicked(values: SelectionValues, event: EventOf<'objectsPicked'>): SelectionStep {
+  if (!SELECTION_VALUES_GUARDS.hasPickedObjects(event)) return deselected(values)
+  return withTaskGroupsAlso(selected(values, event.pickedObjects), NO_CHOSEN_TASK_GROUPS)
 }
 
 // Why: pruning only narrows what stands; it never selects from nothing (T-293).
@@ -210,16 +214,24 @@ function onSelectionSettleKeyPressed(values: SelectionValues): SelectionStep {
   return withTaskGroupsAlso(deselected(values), NO_CHOSEN_TASK_GROUPS)
 }
 
-// Spec: FR-001, FR-091, TC-9
+// Spec: FR-001, FR-091, TC-9, IMPS-2044
 /** @purity pure */
 function onCreatedTaskSelected(values: SelectionValues, event: EventOf<'createdTaskSelected'>): SelectionStep {
-  return selected(values, selectionWith(emptySelection(), { kind: 'task', uid: event.createdTaskUid }))
+  const step = selected(values, selectionWith(emptySelection(), { kind: 'task', uid: event.createdTaskUid }))
+  return withTaskGroupsAlso(step, NO_CHOSEN_TASK_GROUPS)
 }
 
-// Spec: FR-019, AR-5, IMPS-829
+// Spec: FR-019, AR-5, IMPS-829, IMPS-2044
 /** @purity pure */
 function onCreatedCommentBoxSelected(values: SelectionValues, event: EventOf<'createdCommentBoxSelected'>): SelectionStep {
-  return selected(values, selectionWith(emptySelection(), { kind: 'commentBox', id: event.createdCommentBoxId }))
+  const step = selected(values, selectionWith(emptySelection(), { kind: 'commentBox', id: event.createdCommentBoxId }))
+  return withTaskGroupsAlso(step, NO_CHOSEN_TASK_GROUPS)
+}
+
+/** @purity pure */
+function withObjectsCleared(step: SelectionStep): SelectionStep {
+  if (step.state.currentSelectionState.kind === 'nothingSelected') return step
+  return { state: { ...step.state, currentSelectionState: NOTHING_SELECTED }, effects: step.effects }
 }
 
 /** @purity pure */
@@ -230,12 +242,13 @@ function withTaskGroups(values: SelectionValues, chosenTaskGroups: readonly stri
 
 /** @purity pure */
 function onTaskGroupsPicked(values: SelectionValues, event: EventOf<'taskGroupsPicked'>): SelectionStep {
-  return withTaskGroups(values, event.chosenTaskGroups)
+  const step = withTaskGroups(values, event.chosenTaskGroups)
+  return SELECTION_VALUES_GUARDS.hasChosenTaskGroups(event) ? withObjectsCleared(step) : step
 }
 
 /** @purity pure */
 function onCreatedTaskGroupSelected(values: SelectionValues, event: EventOf<'createdTaskGroupSelected'>): SelectionStep {
-  return withTaskGroups(values, [event.createdTaskGroupId])
+  return withObjectsCleared(withTaskGroups(values, [event.createdTaskGroupId]))
 }
 
 /** @purity pure */

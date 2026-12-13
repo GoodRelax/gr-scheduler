@@ -166,6 +166,8 @@ export interface CommandItem {
   // Why: not isPressed: a chosen exclusive entry is EN-6 of T-237, not a toggle that is on (EN-2).
   readonly isChosen: boolean
   readonly label: string
+  // Why: IC-20 alone: pressed there is EN-9 (the page is linked to GRS Relay); on but unlinked is IMPS-1068's dot.
+  readonly agentApiLink?: 'linked' | 'unlinked' | 'off'
   readonly isScheduleFilterApplied?: boolean
   readonly isLabelShown?: boolean
   readonly isLabelBold?: boolean
@@ -496,7 +498,7 @@ export interface HelpModal extends OpenSurface {
   readonly attributions: readonly string[]
   readonly downloadLink: HelpLink
   readonly aboutLink: HelpLink
-  readonly helpLegal: { readonly licensedUnder: string; readonly fullText: string; readonly buildVersion?: string }
+  readonly helpLegal: { readonly licensedUnder: string; readonly fullText: string; readonly buildVersion?: string; readonly schemaVersion?: string }
   readonly blockNotes: readonly { readonly block: string; readonly text: string }[]
   readonly area: HelpWindowArea
   readonly place?: WindowPlace
@@ -731,8 +733,8 @@ export interface GuideCursorLabel {
 
 export interface ScreenViewReadings {
   readonly openedFileName: string | null
-  // Why: the page's own build version (grs-build-version); absent or null on a page that was not built.
-  readonly buildVersionUtc?: string | null
+  // Why: the page's build version (grs-build-version, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
+  readonly pageVersions?: { readonly buildVersionUtc: string | null; readonly knownSchemaVersionUtc: string | null }
   readonly fileSavedAt: string | null
   readonly jumpRipple?: JumpRipple | undefined
   readonly fileSavedByteLength: number | null
@@ -958,7 +960,7 @@ export function screenViewFromRegions(
   readings: ScreenViewReadings,
 ): ScreenView {
   const language = displayLanguageOf(session)
-  const help = helpModalFromSession(session, helpWindowAreaOf(regions), readings.buildVersionUtc ?? null)
+  const help = helpModalFromSession(session, helpWindowAreaOf(regions), readings.pageVersions)
   const shown: Omit<ScreenView, 'tooltips'> = {
     language,
     frame: screenFrameFromRegions(regions, settings, session, readings),

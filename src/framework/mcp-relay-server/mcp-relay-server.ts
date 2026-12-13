@@ -110,6 +110,8 @@ const SCHEMA_TEXT_OF: Readonly<Record<string, SchemaResource['text']>> = {
 const NOTES = 'notes'
 const DEF_REFERENCE = /"#\/\$defs\/([^"/]+)"/g
 const CHANGE_NOTICED = 'changeNoticed'
+// Why: the page shows the pressed Agent API entry only after this word (AG-12 (2), CR-890).
+const PAGE_ADMITTED = 'relayPageAdmitted'
 const CANCELED = 'notifications/cancelled'
 const LONGEST_TIMER_MS = 2 ** 31 - 1
 // Why: shorter than the MCP client's request timeout, which restarts the relay and drops the page (DFC-3252).
@@ -142,7 +144,7 @@ const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {
 }
 // Spec: AM-1, AG-12
 // Why: the relay refuses a page of another Agent API version (AG-12 (7)), so it holds the version the page holds.
-const AGENT_API_VERSION = '2026-12-12T00:05:18Z'
+const AGENT_API_VERSION = '2026-12-13T07:53:34Z'
 // </generated>
 
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -439,6 +441,7 @@ function presentKey(state: RelayState, link: WebSocketLink, text: string): void 
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else {
     state.page = link
+    sendText(link, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, method: PAGE_ADMITTED, params: {} }))
     logAt(state, 'info', 'a page connected')
   }
 }

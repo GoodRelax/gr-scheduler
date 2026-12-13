@@ -155,7 +155,8 @@ const EMPTY_DOCUMENT = 'src/framework/single-html-shell/empty-document.json'
 
 describe('every alpha file the repository holds converts to a valid beta document', () => {
   const files = [
-    ...readdirSync(join(ROOT, 'demo/server-sync/schedule-data')).filter((f) => f.endsWith('.json')).map((f) => `demo/server-sync/schedule-data/${f}`),
+    // Why: the server-sync demo now ships beta samples; the alpha originals stay here as the corpus.
+    ...readdirSync(join(ROOT, 'tests/fixtures/alpha')).filter((f) => f.endsWith('.json')).map((f) => `tests/fixtures/alpha/${f}`),
     EMPTY_DOCUMENT,
   ]
   it.each(files)('%s', (file) => {

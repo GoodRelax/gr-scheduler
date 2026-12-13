@@ -54,18 +54,19 @@ const DA_1_NULL = '`GRS` は、`deadline` が `null` の `Task` には印を描�
 const DA_1_NOT_THE_TOGGLES = '`GRS` は、期限マークを、予定と実績の表示の切り替え（`_assets/tbl-settings.md` の 表 T-202 の `S-227` ／ `S-228`）と、進捗ステータスマークの切り替え（表 T-202 の `S-63`）に従わせないこと。'
 const DA_1_FOLDED = '`GRS` は、折りたたんだタスクグループ・格納したタスクグループ・詳しさの段で描かないタスクグループに載る `Task` の印を描かないこと。'
 const DA_2_ONE_SHAPE = '`GRS` は、期限マークを下を指す矢印 1 つとし、縦の軸（矩形）と、下を指す二等辺三角形の矢じりを、1 つの塗りの形として描くこと。'
-const DA_2_HEIGHT = '`GRS` は、期限マークの箱の高さ d を、`Task` の進捗ステータスマークの径とすること'
-const DA_2_RATIOS = '`GRS` は、矢じりの幅を d × `_assets/tbl-settings.md` の 表 T-206 の `S-365`、矢じりの高さを d × 表 T-206 の `S-366`、軸の太さを d × 表 T-206 の `S-367` とすること。'
+const DA_2_HEIGHT = '`GRS` は、期限マークの箱の高さ m を、`Task` の進捗ステータスマークの径 d に `_assets/tbl-settings.md` の 表 T-206 の `S-644` を掛けた長さとすること'
+const DA_2_RATIOS = '`GRS` は、矢じりの幅を m × 表 T-206 の `S-365`、矢じりの高さを m × 表 T-206 の `S-366`、軸の太さを m × 表 T-206 の `S-367` とすること。'
 const DA_2_TIP = '`GRS` は、軸を箱の上端から矢じりの底辺までとし、矢じりの先端を箱の下端に置くこと。'
 const DA_3_FILL = '`GRS` は、期限マークの塗りを `_assets/tbl-settings.md` の 表 T-236 の `S-364` とすること。'
-const DA_3_HALO = '`GRS` は、期限マークの形の縁を、地の色（表 T-236 の `S-146`）で、d × 表 T-201 の `S-34` の太さに描くこと。'
+const DA_3_NOT_S_34 = '`GRS` は、期限マークの縁の太さを、名称ラベルの縁取り（表 T-201 の `S-34`）から導かないこと。'
+const DA_3_HALO = '`GRS` は、期限マークの形の縁を、地の色（表 T-236 の `S-146`）で、m × 表 T-206 の `S-645` の太さに描くこと。'
 const DA_4_AT_THE_DAY = '`GRS` は、軸の中心（矢じりの先端）を、`deadline` の日を時間軸に置いた位置に立てること。'
 const DA_4_FINISH = '`finish` と `deadline` が同じ日のときは、先端は予定の右端に立つ'
 const DA_4_MILESTONE = 'マイルストーンで `start` と `deadline` が同じ日のときは、先端は菱形の中心に立つ'
 const DA_4_NO_SNAP = '`GRS` は、非稼働日の期限を稼働日へ寄せないこと。'
-const DA_5_CENTER = '`GRS` は、中心線を共有する形（表 T-012 の `SH-1` ／ `SH-2`）では、期限マークの箱の中心を予定と同じ中心に置くこと。'
-const DA_5_TIER_ONE = '`GRS` は、線だけの形（表 T-012 の `SH-3` ／ `SH-4`）では、期限マークの箱を 1 段目（`FR-109` の 表 T-271 の `XS-4`）に置くこと。'
-const DA_5_MILESTONE = '`GRS` は、マイルストーン（表 T-012 の `SH-5`）では、期限マークの箱の中心を予定の菱形と同じ中心に置くこと（表 T-271 の `XS-8`）。'
+const DA_5_CENTER = '`GRS` は、中心線を共有する形（表 T-012 の `SH-1` ／ `SH-2`）では、期限マークの箱の上端を予定の上端に置くこと。'
+const DA_5_TIER_ONE = '`GRS` は、線だけの形（表 T-012 の `SH-3` ／ `SH-4`）では、期限マークの箱の上端を、1 段目（`FR-109` の 表 T-271 の `XS-4`）の中心に高さ d の箱を置いたときの上端に置くこと。'
+const DA_5_MILESTONE = '`GRS` は、マイルストーン（表 T-012 の `SH-5`）では、期限マークの箱の上端を予定の菱形（表 T-271 の `XS-8`）の上端に置くこと。'
 const DA_5_SAME_BAND = '箱はマーカーと同じ帯に収まる'
 const DA_6_NO_HIT = '期限マークの上でポインターを押したとき、`GRS` は、印が無いときと同じもの（表 T-023a と 表 T-267）に応えさせること。'
 const DA_6_SAME_ANSWER = '期限マークの上でポインターを押したとき、`GRS` は、印が無いときと同じもの（表 T-023a と 表 T-267）に応えさせること。'
@@ -88,6 +89,8 @@ const S_34 = stored('S-34')
 const S_365 = notStored('S-365')
 const S_366 = notStored('S-366')
 const S_367 = notStored('S-367')
+const S_644 = notStored('S-644')
+const S_645 = notStored('S-645')
 const KEY_OF = (id: string): string => cellOf('T-202', id, 'キー')
 const PLAN_VISIBLE = KEY_OF('S-227')
 const ACTUAL_VISIBLE = KEY_OF('S-228')
@@ -380,6 +383,7 @@ describe('CR-556 -- the clauses these cases quote still stand', () => {
     expect(rowText('T-304', 'DA-2')).toContain(DA_2_TIP)
     expect(rowText('T-304', 'DA-3')).toContain(DA_3_FILL)
     expect(rowText('T-304', 'DA-3')).toContain(DA_3_HALO)
+    expect(rowText('T-304', 'DA-3')).toContain(DA_3_NOT_S_34)
     expect(rowText('T-304', 'DA-4')).toContain(DA_4_AT_THE_DAY)
     expect(rowText('T-304', 'DA-4')).toContain(DA_4_FINISH)
     expect(rowText('T-304', 'DA-4')).toContain(DA_4_MILESTONE)
@@ -405,7 +409,10 @@ describe('CR-556 -- the clauses these cases quote still stand', () => {
   })
 
   it('the read values are numbers, and the arrowhead is wider than the shaft (S-367 note)', () => {
-    for (const one of [S_34, S_365, S_366, S_367, S_439_MS, MARKER_D]) expect(Number.isFinite(one)).toBe(true)
+    for (const one of [S_34, S_365, S_366, S_367, S_644, S_645, S_439_MS, MARKER_D]) expect(Number.isFinite(one)).toBe(true)
+    expect(S_644, 'S-644: the box is smaller than the marker (BGQA60)').toBeLessThan(1)
+    expect(S_644).toBeGreaterThan(0)
+    expect(S_645).toBeGreaterThan(0)
     expect(S_367).toBeLessThan(S_365)
     expect(S_366).toBeGreaterThan(0)
     expect(S_366).toBeLessThan(1)
@@ -462,9 +469,9 @@ describe('DA-1 -- when the mark is drawn', () => {
   }
 })
 
-describe('DA-2 -- the shape: one filled down arrow, its box as tall as the marker', () => {
+describe('DA-2 -- the shape: one filled down arrow, its box m = d x S-644 tall', () => {
   for (const sh of SH) {
-    it(`DA-2 「${DA_2_HEIGHT}」 ${sh}: box height d, head d x S-365 by d x S-366, shaft d x S-367, tip at the box bottom`, () => {
+    it(`DA-2 「${DA_2_HEIGHT}」 ${sh}: box height m = d x S-644, head m x S-365 by m x S-366, shaft m x S-367, tip at the box bottom`, () => {
       const milestone = sh === 'SH-5'
       const scene = oneTask(
         milestone ? { start: day(6), finish: day(6), milestone: true, deadline: day(9) } : { deadline: day(12) },
@@ -472,13 +479,15 @@ describe('DA-2 -- the shape: one filled down arrow, its box as tall as the marke
         KIND_OF(sh),
       )
       const d = diameterOf(scene, 1, sh)
+      const m = d * S_644
       const parts = partsOf(markOf(scene, 1).outline)
-      expect(parts.bottom - parts.top, `${sh} box height = d`).toBeCloseTo(d, 6)
+      expect(parts.bottom - parts.top, `${sh} box height = m = d x S-644`).toBeCloseTo(m, 6)
+      expect(parts.bottom - parts.top, `${sh} control: the box is not the old height d`).toBeLessThan(d - SVG_EPS)
       expect(parts.tip.y, `${sh} ${DA_2_TIP}`).toBeCloseTo(parts.bottom, 6)
-      expect(parts.headWidth, `${sh} head width = d x S-365`).toBeCloseTo(d * S_365, 6)
-      expect(parts.headHeight, `${sh} head height = d x S-366`).toBeCloseTo(d * S_366, 6)
-      expect(parts.shaftWidth, `${sh} shaft = d x S-367`).toBeCloseTo(d * S_367, 6)
-      expect(parts.shaftBottom, `${sh} the shaft runs down to the head's base`).toBeCloseTo(parts.bottom - d * S_366, 6)
+      expect(parts.headWidth, `${sh} head width = m x S-365`).toBeCloseTo(m * S_365, 6)
+      expect(parts.headHeight, `${sh} head height = m x S-366`).toBeCloseTo(m * S_366, 6)
+      expect(parts.shaftWidth, `${sh} shaft = m x S-367`).toBeCloseTo(m * S_367, 6)
+      expect(parts.shaftBottom, `${sh} the shaft runs down to the head's base`).toBeCloseTo(parts.bottom - m * S_366, 6)
       expect(parts.centerX, `${sh} the shaft is centered on the tip`).toBeCloseTo(parts.tip.x, 6)
     })
   }
@@ -512,14 +521,25 @@ describe('DA-3 -- the colors and the halo', () => {
   for (const preference of ['light', 'dark'] as const) {
     it(`DA-3 「${DA_3_FILL}」 and 「${DA_3_HALO}」 (${preference})`, () => {
       const scene = oneTask({ deadline: day(12) })
-      const d = diameterOf(scene, 1, 'SH-1')
-      expect(markOf(scene, 1).haloWidth, 'S-2 haloWidth = d x S-34').toBeCloseTo(d * S_34, 6)
+      const m = diameterOf(scene, 1, 'SH-1') * S_644
+      expect(markOf(scene, 1).haloWidth, 'S-2 haloWidth = m x S-645').toBeCloseTo(m * S_645, 6)
       const element = markElementOf(scene.svg('screen', preference), 1)
       expect(normalColor(attrOf(element.attrs, 'fill') ?? ''), 'fill S-364').toBe(t236('S-364', preference))
       expect(normalColor(attrOf(element.attrs, 'stroke') ?? ''), 'halo S-146').toBe(t236('S-146', preference))
-      expect(Number(attrOf(element.attrs, 'stroke-width'))).toBeCloseTo(d * S_34, 2)
+      expect(Number(attrOf(element.attrs, 'stroke-width'))).toBeCloseTo(m * S_645, 2)
     })
   }
+
+  // Why: S-34 is joined in as a drawing constant (drawnSettingsOf), so a scene cannot vary it; the case asks that the
+  // edge is none of the widths S-34 would give instead.
+  it(`DA-3 「${DA_3_NOT_S_34}」: the mark's edge is neither d x S-34 nor m x S-34`, () => {
+    const scene = oneTask({ deadline: day(12) })
+    const d = diameterOf(scene, 1, 'SH-1')
+    const halo = markOf(scene, 1).haloWidth
+    expect(Math.abs(S_645 - S_34), 'premise: S-645 and S-34 differ, so the two derivations part').toBeGreaterThan(GEO_EPS)
+    expect(Math.abs(halo - d * S_34), 'not the old d x S-34').toBeGreaterThan(SVG_EPS)
+    expect(Math.abs(halo - d * S_644 * S_34), 'not m x S-34').toBeGreaterThan(SVG_EPS)
+  })
 
   it('DA-3 control: S-364 is not the ground color, so a fill of S-146 would fail the fill case', () => {
     expect(t236('S-364', 'light')).not.toBe(t236('S-146', 'light'))
@@ -576,8 +596,9 @@ describe('DA-4 -- where the tip stands across', () => {
 })
 
 describe('DA-5 -- where the box stands down the task group', () => {
+  // Why: the band the box must stay in -- the shape's own band, and the marker's for the thin line shapes.
   for (const sh of SH) {
-    it(`DA-5 「${DA_5_SAME_BAND}」 ${sh}: the box spans the marker's band`, () => {
+    it(`DA-5 「${DA_5_SAME_BAND}」 ${sh}: the box stays inside the shape's and the marker's band`, () => {
       const milestone = sh === 'SH-5'
       const scene = oneTask(
         milestone
@@ -586,41 +607,56 @@ describe('DA-5 -- where the box stands down the task group', () => {
         { [MARKER_VISIBLE]: true },
         KIND_OF(sh),
       )
-      const marker = drawnOf(scene, 1).marker
+      const drawn = drawnOf(scene, 1)
+      const marker = drawn.marker
       if (marker === null) throw new Error(`premise: ${sh} draws its marker with S-63 true`)
+      const figure = drawn.plan ?? drawn.milestoneFigure
+      if (figure === null) throw new Error(`premise: ${sh} draws its plan`)
+      const band = bandOf(figure)
+      const bandTop = Math.min(band.top, marker.center.y - marker.radius)
+      const bandBottom = Math.max(band.bottom, marker.center.y + marker.radius)
       const parts = partsOf(markOf(scene, 1).outline)
-      expect((parts.top + parts.bottom) / 2, `${sh} box center = marker center`).toBeCloseTo(marker.center.y, 6)
+      expect(parts.top, `${sh} box top inside the band`).toBeGreaterThanOrEqual(bandTop - GEO_EPS)
+      expect(parts.bottom, `${sh} box bottom inside the band`).toBeLessThanOrEqual(bandBottom + GEO_EPS)
     })
   }
 
   for (const sh of ['SH-1', 'SH-2'] as const) {
-    it(`DA-5 「${DA_5_CENTER}」 ${sh}`, () => {
+    it(`DA-5 「${DA_5_CENTER}」 ${sh}: the box top is the plan's top, the tip above the plan's center`, () => {
       const scene = oneTask({ deadline: day(12) }, {}, KIND_OF(sh))
       const plan = drawnOf(scene, 1).plan
       if (plan === null) throw new Error('premise: the plan is drawn')
       const parts = partsOf(markOf(scene, 1).outline)
-      expect((parts.top + parts.bottom) / 2).toBeCloseTo(bandOf(plan).center, 6)
+      const band = bandOf(plan)
+      expect(parts.top).toBeCloseTo(band.top, 6)
+      expect(parts.tip.y, `${sh} the tip stops above the plan's center`).toBeLessThan(band.center)
     })
   }
 
   for (const sh of ['SH-3', 'SH-4'] as const) {
-    it(`DA-5 「${DA_5_TIER_ONE}」 ${sh}: the tip stands on or above the plan line, the box in the tier above it`, () => {
-      const scene = oneTask({ deadline: day(12) }, {}, KIND_OF(sh))
-      const plan = drawnOf(scene, 1).plan
+    it(`DA-5 「${DA_5_TIER_ONE}」 ${sh}: the box top is tier 1's middle minus d / 2, the tip above the plan line`, () => {
+      const scene = oneTask({ deadline: day(12) }, { [MARKER_VISIBLE]: true }, KIND_OF(sh))
+      const drawn = drawnOf(scene, 1)
+      const plan = drawn.plan
       if (plan === null) throw new Error('premise: the plan is drawn')
       const parts = partsOf(markOf(scene, 1).outline)
-      const line = bandOf(plan)
-      expect(parts.tip.y).toBeLessThanOrEqual(line.top + GEO_EPS)
-      expect(line.center + (parts.bottom - parts.top) / 2).toBeGreaterThan(line.top)
+      const d = diameterOf(scene, 1, sh)
+      const marker = drawn.marker
+      if (marker === null) throw new Error(`premise: ${sh} draws its marker on tier 1 with S-63 true`)
+      // Why: the marker stands centered on tier 1 (XS-4), so its center is the tier's middle.
+      expect(parts.top).toBeCloseTo(marker.center.y - d / 2, 6)
+      expect(parts.tip.y).toBeLessThanOrEqual(bandOf(plan).top + GEO_EPS)
     })
   }
 
-  it(`DA-5 「${DA_5_MILESTONE}」 SH-5`, () => {
+  it(`DA-5 「${DA_5_MILESTONE}」 SH-5: the box top is the diamond's top, the tip above the diamond's center`, () => {
     const scene = oneTask({ start: day(6), finish: day(6), milestone: true, deadline: day(9) }, {}, KIND_OF('SH-5'))
     const figure = drawnOf(scene, 1).plan ?? drawnOf(scene, 1).milestoneFigure
     if (figure === null) throw new Error('premise: the diamond is drawn')
     const parts = partsOf(markOf(scene, 1).outline)
-    expect((parts.top + parts.bottom) / 2).toBeCloseTo(bandOf(figure).center, 6)
+    const band = bandOf(figure)
+    expect(parts.top).toBeCloseTo(band.top, 6)
+    expect(parts.tip.y).toBeLessThan(band.center)
   })
 
   it('DA-5 ⭐ 印のために縦の占有を足さない: the task group and the Task stand where they stand without a deadline', () => {
@@ -700,14 +736,14 @@ describe('OC-9 -- the mark counts in the occupied width', () => {
     const d = diameterOf(scene, 1, 'SH-1')
     const x = placed.deadlineX ?? Number.NaN
     expect(x).toBeCloseTo(partsOf(markOf(scene, 1).outline).tip.x, 6)
-    expect(placed.occupiedX1).toBeCloseTo(x + (d * S_365) / 2, 6)
+    expect(placed.occupiedX1).toBeCloseTo(x + (d * S_644 * S_365) / 2, 6)
   })
 
   it(`OC-9 「${OC_9_WIDTH}」: a deadline left of the bar starts the occupation at the head's left edge`, () => {
     const scene = oneTask({ start: day(16), finish: day(18), deadline: day(3) })
     const placed = placedOf(scene, 1)
     const d = diameterOf(scene, 1, 'SH-1')
-    expect(placed.occupiedX0).toBeCloseTo((placed.deadlineX ?? Number.NaN) - (d * S_365) / 2, 6)
+    expect(placed.occupiedX0).toBeCloseTo((placed.deadlineX ?? Number.NaN) - (d * S_644 * S_365) / 2, 6)
   })
 
   for (const [side, a, b] of [
@@ -904,5 +940,56 @@ describe('IN-7 / S-7 -- the tooltip drawer shows each line as its own line', () 
   it('IN-7 control: a text without a line break stays one element holding the whole text', () => {
     const text = 'a named task'
     expect(selfAndDescendants(drawnTip(text)).some((one) => one.textContent === text)).toBe(true)
+  })
+})
+
+// Spec: SCN-113
+const SCENARIOS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '08-10-test.md'), 'utf8'))
+const SCN_113 = 'Scenario: SCN-113 期限マークは形の上端に小さく立ち、マイルストーンの形を覆わない（CR-885）'
+const SCN_113_MILESTONE_TOP = 'Then GRS は「要件」の期限マークの箱の上端を予定の菱形の上端に置き、箱の高さを進捗ステータスマークの径の半分にする'
+const SCN_113_ABOVE_CENTER = 'And GRS は「要件」の期限マークの先端を、菱形の中心より上で止める'
+const SCN_113_RECT_TOP = 'And GRS は「現行サイト分析」の期限マークの箱の上端を予定の上端に置く'
+const SCN_113_NOT_S_34 = 'But GRS は期限マークの縁の太さを名称ラベルの縁取りの設定から導かない'
+
+describe(`${SCN_113}`, () => {
+  it.each([SCN_113, SCN_113_MILESTONE_TOP, SCN_113_ABOVE_CENTER, SCN_113_RECT_TOP, SCN_113_NOT_S_34])('still says: %s', (clause) => {
+    expect(SCENARIOS).toContain(clause)
+  })
+
+  // Spec: SCN-113, DA-2, DA-3, DA-5
+  const scene = (): Stage2 =>
+    sceneOf({
+      tasks: [
+        taskOf({ uid: 1, name: '要件', start: day(6), finish: day(6), milestone: true, deadline: day(6) }),
+        taskOf({ uid: 2, name: '現行サイト分析', start: day(8), finish: day(14), deadline: day(14) }),
+      ],
+      taskShape: KIND_OF('SH-1') as NonNullable<SceneWish['taskShape']>,
+    })
+
+  it(`${SCN_113_MILESTONE_TOP} / ${SCN_113_ABOVE_CENTER}`, () => {
+    const one = scene()
+    const figure = drawnOf(one, 1).plan ?? drawnOf(one, 1).milestoneFigure
+    if (figure === null) throw new Error('premise: the diamond of 要件 is drawn')
+    const band = bandOf(figure)
+    const parts = partsOf(markOf(one, 1).outline)
+    expect(parts.top, SCN_113_MILESTONE_TOP).toBeCloseTo(band.top, 6)
+    expect(parts.bottom - parts.top, SCN_113_MILESTONE_TOP).toBeCloseTo(MARKER_D / 2, 6)
+    expect(parts.tip.y, SCN_113_ABOVE_CENTER).toBeLessThan(band.center)
+  })
+
+  it(`${SCN_113_RECT_TOP}`, () => {
+    const one = scene()
+    const plan = drawnOf(one, 2).plan
+    if (plan === null) throw new Error('premise: the plan of 現行サイト分析 is drawn')
+    expect(partsOf(markOf(one, 2).outline).top, SCN_113_RECT_TOP).toBeCloseTo(bandOf(plan).top, 6)
+  })
+
+  it(`${SCN_113_NOT_S_34}`, () => {
+    const one = scene()
+    for (const uid of [1, 2]) {
+      const halo = markOf(one, uid).haloWidth
+      expect(Math.abs(halo - MARKER_D * S_34), `${uid}: not d x S-34`).toBeGreaterThan(SVG_EPS)
+      expect(halo, `${uid}: m x S-645`).toBeCloseTo(MARKER_D * S_644 * S_645, 6)
+    }
   })
 })
