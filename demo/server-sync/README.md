@@ -44,7 +44,7 @@ To remove the certificate: `start-server.cmd -RemoveCertificate`.
 
 3. Put the JSON into `schedule-data`, then **Open > Dummy Server**.
 
-Convert a GRS JSON file made with the alpha on the [converter page](https://goodrelax.github.io/gr-scheduler/grs-json-converter/) before you put the file in `schedule-data`.
+On the [GRS JSON Version Converter](https://goodrelax.github.io/gr-scheduler/grs-json-converter/), convert a GRS JSON file made with the alpha to the beta version before you put the file in `schedule-data`.
 
 ## 3. Your server
 
