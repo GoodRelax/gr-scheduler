@@ -151,11 +151,11 @@ bash .claude/skills/spec-graph-check/check.sh
 ## 9. 台帳に書いてほしい文（Integrator へ）
 
 - `.claude/skills/spec-graph-check/trace-gaps-baseline.txt`: オーナーの OK が出たら、`below-unbuilt` を 416 → 421（取り込むときに測り直す。6 節）。注の文案: 「RAISED below-unbuilt 416 -> 421 on <日付> with the owner's OK (<JDG>): the CR-896 spec lands before its code; the 5 new rows IMPS-2073..IMPS-2077 have no implementation yet. Lower with CR-892 wave 3.」
-- `defects.md`: 新しい DFC を 1 行 —— 「CR-896 の `IMPS-2073`〜`IMPS-2077` と、表 T-068 の `LC-10`、表 T-071 の `CA-1`〜`CA-4` の `ScheduleGeometry`、表 T-064 の `PI-6` の `DependencyGeometry` に、コードが従っていない（`ScheduleGeometry` が依存線の省き方と帯に掛かる線の経路を表示位置で求める。PR 108 の後は、`DocumentLayout` だけを持ち越して `ScheduleGeometry` を毎フレーム作り直すので、`CA-4` の「一緒に作り直す」も守られない。CR-896 の 8 節）。直すのは CR-892 の波 3」。
+- `defects.md`: 新しい DFC を 1 行 —— 「CR-896 の `IMPS-2073`〜`IMPS-2077` と、表 T-068 の `LC-10`、表 T-071 の `CA-1`〜`CA-4` の `ScheduleGeometry`、表 T-064 の `PI-6` の `DependencyGeometry` に、コードが従っていない（`ScheduleGeometry` が依存線の省き方と帯に掛かる線の経路を表示位置で求める。PR 108 の後は、`DocumentLayout` だけを持ち越して `ScheduleGeometry` を毎フレーム作り直すので、`CA-4` の「一緒に作り直す」も守られない。CR-896 の 8 節）。直すのは CR-892 の波 3」。PR 108 の文案の「仕様（`CA-1`）と `EL-1` が食い違っている疑い」は、本 CR で解けたと書き換える。
 - `defects.md`: もう 1 行 —— 「表 T-303 の `EL-20` の日程抽出で描かない端の立つ所が、載るタスクグループがピン止めのとき、仕様（載るタスクグループの帯の下端）とコード（`standingYOf` が帯の下の残りの側へ立たせる）で食い違う（CR-896 の 8 節の疑い）」。
 - `crossing-names-baseline.txt`: PR 108 と本 PR を同じ取り込みで入れるなら、PR 108 の文案の 3 行（`DocumentLayout`・`documentLayoutOf`・`layoutInView`）を置かない。PR 108 を先に入れて 3 行を置いたなら、本 PR を入れるときに 3 行を消す —— 消さないと、表 T-064 に名が載った後も行が残り、検査 26b が赤になる。
-- 生成物: PR 108 と本 PR を続けて入れると、`docs/review/public-entry-index.md`・`docs/spec/_assets/tbl-row-id-prefixes.md` がぶつかる。取り込む側が `npm run gen` で組み直す。PR 108 の文案の「仕様（`CA-1`）と `EL-1` が食い違っている疑い」は、本 CR で解けたと書き換える。
-- `handoff.md` の PERF の項: 「CR-896（PR <番号>）: 形の切り離しの仕様を書いた。波の分け方を直した —— 波 3 = 形の切り離し（`IMPS-2073`〜`IMPS-2077`）、波 4 = `IMPS-2054`・`IMPS-2053`・C のキャンバスの契機。本 CR は PR 108 の後に取り込む」。
+- 生成物: PR 108 と本 PR を続けて入れると、`docs/review/public-entry-index.md`・`docs/spec/_assets/tbl-row-id-prefixes.md` がぶつかる。取り込む側が `npm run gen` で組み直す。
+- `handoff.md` の PERF の項: 「CR-896（PR 109）: 形の切り離しの仕様を書いた。波の分け方を直した —— 波 3 = 形の切り離し（`IMPS-2073`〜`IMPS-2077`、`CA-2`〜`CA-4`）、波 4 = `IMPS-2054`・`IMPS-2053`・`IMPS-2052` の依存線のほかの判定・C のキャンバスの契機。本 CR は PR 108 の後に取り込む」。
 
 ## 10. PR 109 の 1 回目のレビューへの対応
 
@@ -177,4 +177,13 @@ bash .claude/skills/spec-graph-check/check.sh
 | --- | --- |
 | ① 開始日を読めない `Task` を文書の最初の開始日に置いた。`IMPS-2052` に 1 文足すか | `IMPS-2051` に足した（0.③-7）。`IMPS-2052` は表示位置で答えが変わる判定の行で、PR 108 の直しの後の置き場は表示位置に依らないため |
 | ② 形と `IMPS-2053` は波 3 で入れる、という前提が 8 節の分け直しと合うか | 半分だけ合う。形の切り離し（本 CR の `IMPS-2073`〜`IMPS-2077`、`CA-2`〜`CA-4`）は波 3、`IMPS-2053` は `IMPS-2054` と同じ波 4 である（CR-892 の 8 節）。PR 108 の台帳の文案の「次は幾何の切り離しと `IMPS-2053`・`IMPS-2054`（波 3）」は「次は形の切り離し（波 3、CR-896）、その後に `IMPS-2053`・`IMPS-2054`（波 4）」に直す |
+
+## 12. PR 109 の 2 回目のレビューへの対応
+
+| 指摘 | 対応 |
+| --- | --- |
+| 軽い 指摘 N-1 9 節の `handoff.md` の文案が古い波の分け方のまま | `CA-2`〜`CA-4`（波 3）と `IMPS-2052` の依存線のほかの判定（波 4）を足した |
+| 軽い 指摘 N-2 読める開始日が 1 つも無いときの置き場 | `IMPS-2051` に、割り付ける `Task` のどれも開始日を読めないとき、日付の通し番号（表 T-064 の `serial`）が 0 の日を文書の座標の原点にして置く、と 1 文足した —— PR 108 の `documentOriginOf` と同じ形である |
+| 軽い 指摘 N-3 `defects.md` の文が「生成物」の項に紛れていた | `defects.md` の 1 行目の項の終わりへ戻した |
+| 軽い 指摘 N-4 `SCN-124` の題と変更履歴 | `SCN-124` の題を「表 T-303 のとおりに選ぶ」にした。変更履歴の CR-896 の行に、開始日を読めない `Task` の置き場を 1 句足した |
 
