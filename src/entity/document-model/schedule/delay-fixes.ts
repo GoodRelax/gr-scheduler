@@ -17,95 +17,35 @@ import {
   linksOf,
   numberIn,
   numbersIn,
+  type DelayFixChoice,
+  type DelayFixChoiceWord,
+  type DelayFixCommand,
+  type DelayFixKind,
+  type DelayFixLink,
+  type DelayFixOpenField,
+  type DelayFixPlacement,
+  type DelayFixTaskSet,
+  type DelayFixValue,
   type FixContext,
   type FixDraft,
   type FixOutcome,
 } from './delay-fix-methods'
 
-export type DelayFixKind = 'automatic' | 'choose' | 'suggestedDate' | 'byHand'
+export type {
+  DelayFixChoice,
+  DelayFixChoiceWord,
+  DelayFixCommand,
+  DelayFixKind,
+  DelayFixLink,
+  DelayFixOpenField,
+  DelayFixPlacement,
+  DelayFixTaskSet,
+  DelayFixValue,
+}
 
 export const DELAY_FIX_KINDS: readonly DelayFixKind[] = ['automatic', 'choose', 'suggestedDate', 'byHand']
 
 export type DelayFixRefusal = 'readOnly'
-
-export interface DelayFixLink {
-  readonly predecessorUid: number
-  readonly successorUid: number
-  readonly linkType: number
-  readonly lag: number | null
-}
-
-export type DelayFixValue =
-  | { readonly kind: 'empty' }
-  | { readonly kind: 'date'; readonly text: string }
-  | { readonly kind: 'dates'; readonly texts: readonly (string | null)[] }
-  | { readonly kind: 'flag'; readonly value: boolean }
-  | { readonly kind: 'links'; readonly links: readonly DelayFixLink[] }
-
-// Why: the same shape as the placement CM-13 takes, so a bundle reaches the edit with no conversion.
-export type DelayFixPlacement =
-  | { readonly progressStatus: 'notStarted' }
-  | ({ readonly progressStatus: 'inProgress' | 'suspendedWithoutResumeDate'; readonly stop: string } & StartedPlacement)
-  | ({ readonly progressStatus: 'suspendedWithResumeDate'; readonly stop: string; readonly resume: string } & StartedPlacement)
-  | ({ readonly progressStatus: 'finished'; readonly actualFinish: string } & StartedPlacement)
-
-interface StartedPlacement {
-  readonly actualStart: string
-}
-
-// Spec: T-108, CM-6, CM-13, CM-37, CM-93, CM-104, CM-105
-// Why: each member has the shape of the command of table T-108 it names, so a bundle is a list of document commands.
-export type DelayFixCommand =
-  | { readonly type: 'deleteDependency'; readonly predecessorUid: number; readonly successorUid: number }
-  | { readonly type: 'deleteDependencyAt'; readonly predecessorUid: number; readonly successorUid: number; readonly index: number }
-  | {
-      readonly type: 'editTask'
-      readonly taskUid: number
-      readonly set: DelayFixTaskSet
-    }
-  | ({ readonly type: 'setTaskProgressStatus'; readonly taskUid: number } & DelayFixPlacement)
-  | { readonly type: 'editProject'; readonly set: { readonly statusDate: string } }
-  | { readonly type: 'createTask'; readonly taskShape: 'rectangle'; readonly start: string; readonly finish: string; readonly taskGroupId: string }
-
-export interface DelayFixTaskSet {
-  readonly start?: string
-  readonly finish?: string
-  readonly name?: string
-  readonly parentTaskUid?: number
-}
-
-export type DelayFixChoiceWord =
-  | 'deleteLinkBetween'
-  | 'deleteLink'
-  | 'keepThisLink'
-  | 'setPlannedDate'
-  | 'clearPauseValues'
-  | 'markAsStarted'
-  | 'clearParentActualFinish'
-  | 'finishChildrenOnParentFinish'
-  | 'clearMilestoneActuals'
-  | 'finishPredecessorsOnMilestoneDate'
-  | 'moveSuccessorToEarliestDate'
-  | 'moveStatusDateToActual'
-  | 'markAsFinished'
-  | 'markAsStillInProgress'
-
-// Why: predecessorUid, successorUid and date fill the placeholders of the choice's words.
-export interface DelayFixChoice {
-  readonly key: string
-  readonly word: DelayFixChoiceWord
-  readonly predecessorUid: number | null
-  readonly successorUid: number | null
-  readonly date: string | null
-  readonly taskGroupName: string | null
-  readonly after: DelayFixValue
-  readonly commands: readonly DelayFixCommand[]
-}
-
-export interface DelayFixOpenField {
-  readonly taskUid: number
-  readonly field: string
-}
 
 export interface DelayFixSubject {
   readonly fixRow: string
