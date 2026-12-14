@@ -18,30 +18,15 @@ import {
   numberIn,
   numbersIn,
   type DelayFixChoice,
-  type DelayFixChoiceWord,
   type DelayFixCommand,
   type DelayFixKind,
-  type DelayFixLink,
   type DelayFixOpenField,
   type DelayFixPlacement,
-  type DelayFixTaskSet,
   type DelayFixValue,
   type FixContext,
   type FixDraft,
   type FixOutcome,
 } from './delay-fix-methods'
-
-export type {
-  DelayFixChoice,
-  DelayFixChoiceWord,
-  DelayFixCommand,
-  DelayFixKind,
-  DelayFixLink,
-  DelayFixOpenField,
-  DelayFixPlacement,
-  DelayFixTaskSet,
-  DelayFixValue,
-}
 
 export const DELAY_FIX_KINDS: readonly DelayFixKind[] = ['automatic', 'choose', 'suggestedDate', 'byHand']
 

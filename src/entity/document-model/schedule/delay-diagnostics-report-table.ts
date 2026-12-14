@@ -12,16 +12,8 @@ import {
   type DelayMarkerRow,
   type DelayQuantities,
 } from './delay-diagnostics'
-import {
-  DELAY_FIX_KINDS,
-  type DelayFixChoice,
-  type DelayFixLink,
-  type FixLogRow,
-  type FixLogWriter,
-  type FixProposalRow,
-  type DelayFixKind,
-  type DelayFixValue,
-} from './delay-fixes'
+import { DELAY_FIX_KINDS, type FixLogRow, type FixLogWriter, type FixProposalRow } from './delay-fixes'
+import type { DelayFixChoice, DelayFixKind, DelayFixLink, DelayFixValue } from './delay-fix-methods'
 import type { ScheduleData, Task } from './schedule-entities'
 import { assigneeNamesByTaskUid, compareInstants, plannedFinishOf, plannedStartInstantsOf } from './schedule-search'
 
