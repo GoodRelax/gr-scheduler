@@ -1115,7 +1115,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `colorOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorOf` | PI-19 | 表 T-236 の行 ID と、いまの色の好みから 1 色を返す。 |
 | `colorTextOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorTextOf` | PI-19 | 色を、いま描いている明暗の側の CSS の色の字にする（表 T-017b の `CV-1`・`CV-3`）。 |
 | `dataRegionOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#dataRegionOf` | -- | function dataRegionOf(schedule: ScheduleData): string |
-| `drawnBoundsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#drawnBoundsOf` | -- | function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture): |
+| `drawnBoundsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#drawnBoundsOf` | -- | function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture) |
 | `DualCursorFollow` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#DualCursorFollow` | -- | interface DualCursorFollow |
 | `emphasizedWidthOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#emphasizedWidthOf` | -- | function emphasizedWidthOf(own: number): number |
 | `escaped` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#escaped` | PI-19 | SVG の文字と属性の値に入れる字を逃がす（`&`・`<`・`>`・`"`）。 |
@@ -1138,7 +1138,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RulerClockRow` | entry | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerClockRow` | PI-19 | 型。 |
 | `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、表示するタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
 | `SchedulePicture` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SchedulePicture` | -- | type SchedulePicture = 'screen' \| 'export' |
-| `screenPulledGeometryOf` | entry | function | `src/adapter/svg-renderer/pulled-labels.ts#screenPulledGeometryOf` | PI-19 | 画面の絵の左端と描く範囲で、幾何の中の寄せたラベル（表 T-444）を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2043`）。 |
+| `screenPulledGeometryOf` | entry | function | `src/adapter/svg-renderer/pulled-labels.ts#screenPulledGeometryOf` | PI-19 | 画面の絵の左端と描く範囲で、表示位置へ動かした幾何（`PI-6` の `geometryInView` の答え）の中の寄せたラベル（表 T-444）を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2043`）。 |
 | `selectedLineWidth` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectedLineWidth` | -- | function selectedLineWidth(own: number, isSelected: boolean): number |
 | `selectionFrameSvg` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectionFrameSvg` | -- | function selectionFrameSvg(box: ScreenRect, color: string, key: string): string |
 | `svgFromSchedule` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#svgFromSchedule` | PI-19 | `FR-080` |

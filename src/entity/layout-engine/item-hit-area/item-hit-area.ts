@@ -1239,13 +1239,8 @@ export function anchorSnapAt(
   return best
 }
 
-export function itemAtPointer(
-  geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes, resolving: 'hint', landed?: LandedLink,
-): HintHolder | null
-export function itemAtPointer(
-  geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes, resolving?: 'press' | 'doubleClick',
-  landed?: LandedLink,
-): Hit | null
+export function itemAtPointer(geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes, resolving: 'hint', landed?: LandedLink): HintHolder | null
+export function itemAtPointer(geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes, resolving?: 'press' | 'doubleClick', landed?: LandedLink): Hit | null
 // Spec: IMPS-1521, IMPS-1522, IMPS-1523, IMPS-327
 /** @purity pure */
 export function itemAtPointer(

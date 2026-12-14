@@ -779,10 +779,7 @@ function tentativeLinkParts(
 
 // Spec: DA-7
 /** @purity pure */
-export function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture): {
-  readonly isOffScreenSkipped: boolean; readonly drawnFrom: number; readonly drawnTo: number
-  readonly drawnLeftOf: number; readonly drawnRightOf: number
-} {
+export function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture) {
   const sideMargin = area.width * OFF_SCREEN_SIDE_MARGIN
   return {
     isOffScreenSkipped: picture === 'screen',
