@@ -834,8 +834,9 @@ export function dateGridParts(input: GridInput): readonly string[] {
 }
 
 // Spec: FR-089, FR-042, OD-4, IMPS-171, IMPS-178, IMPS-180, IMPS-185, IMPS-190, IMPS-789
+// Why: what the grid cuts at the Task Group Lanes: the task groups' bands and rules and the non-working shade (OD-6).
 /** @purity pure */
-export function taskGroupGridParts(input: GridInput): GridParts {
+export function lanesCutGridParts(input: GridInput): GridParts {
   const { settings, layout, area, areaBottom, scrollTop, themed, chosen, colorOfGroup } = input
   const bandParts: string[] = []
   const ruleParts: string[] = []
@@ -866,6 +867,6 @@ export function taskGroupGridParts(input: GridInput): GridParts {
 
 /** @purity pure */
 export function gridParts(input: GridInput): GridParts {
-  const spans = taskGroupGridParts(input)
+  const spans = lanesCutGridParts(input)
   return { bandParts: [...spans.bandParts, ...dateGridParts(input)] }
 }

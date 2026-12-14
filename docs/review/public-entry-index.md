@@ -1188,9 +1188,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PulledLabel` | file only | interface | `src/adapter/svg-renderer/pulled-labels.ts#PulledLabel` | -- | interface PulledLabel |
 | `pulledLabelOf` | file only | function | `src/adapter/svg-renderer/pulled-labels.ts#pulledLabelOf` | -- | function pulledLabelOf(pull: LabelPull, edge: number): PulledLabel \| null |
 | `bandWidthOf` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#bandWidthOf` | -- | function bandWidthOf(input: Pick<GridInput, 'area' \| 'settings'>): number |
+| `dateGridParts` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#dateGridParts` | -- | function dateGridParts(input: GridInput): readonly string[] |
 | `GridInput` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#GridInput` | -- | interface GridInput |
 | `GridParts` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#GridParts` | -- | interface GridParts |
 | `gridParts` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#gridParts` | -- | function gridParts(input: GridInput): GridParts |
+| `lanesCutGridParts` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#lanesCutGridParts` | -- | function lanesCutGridParts(input: GridInput): GridParts |
 | `PictureReach` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#PictureReach` | -- | interface PictureReach |
 | `RulerMark` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerMark` | -- | interface RulerMark |
 | `rulerMarksShownAt` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerMarksShownAt` | -- | function rulerMarksShownAt(plan: RulerPlan, shiftX: number): readonly ShownRulerMark[] |
@@ -2782,4 +2784,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1290 name(s) leave through a public entry (672 of them published by table T-064), 1217 more are exported by a file and not by its entry.
+Totals: 1290 name(s) leave through a public entry (672 of them published by table T-064), 1219 more are exported by a file and not by its entry.

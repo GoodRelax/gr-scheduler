@@ -7,7 +7,7 @@ import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry
 import { xFromDay, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { pulledFiguresOf } from './pulled-labels'
-import { dateGridParts, rulerMarksShownAt, taskGroupGridParts, type PictureReach, type RulerPlan } from './schedule-grid'
+import { dateGridParts, rulerMarksShownAt, lanesCutGridParts, type PictureReach, type RulerPlan } from './schedule-grid'
 import { jumpLandingRingParts, overlayParts, parentTaskParts, tentativeAndWatermarkOf } from './schedule-overlays'
 import {
   barBoxOf,
@@ -348,7 +348,7 @@ function shownSourcesOf(inputs: SvgInputs, still: StillPicture, drawn: PictureDr
     sources[source] = mergedByTask(list, now.sources.get(source) ?? [], isShown)
   }
   for (const [source, list] of now.sources) if (sources[source] === undefined) sources[source] = list
-  const spans = taskGroupGridParts(drawing).bandParts.map(/** @purity pure */ (svg, at): SourcePiece => ({
+  const spans = lanesCutGridParts(drawing).bandParts.map(/** @purity pure */ (svg, at): SourcePiece => ({
     key: `grid|${figureKeyIn(svg) ?? at}`, space: 'screen', svg, box: null, taskAt: null,
   }))
   sources['grid'] = [...spans, ...(sources['grid'] ?? [])]
