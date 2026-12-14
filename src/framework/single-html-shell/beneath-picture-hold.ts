@@ -15,7 +15,7 @@ import {
   type BeneathPointerReading,
   type ViewerValues,
 } from '../../adapter/svg-renderer/svg-renderer'
-import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+import { isSameRecord, isSameScreenRegions, isSameSettingValue } from './drawn-picture-hold'
 
 type BeneathPictureInputs = Parameters<typeof svgFromSchedule>
 
@@ -73,7 +73,7 @@ function isSameBeneathPictureKey(held: BeneathPictureKey, now: BeneathPictureKey
     isSameData(held.follow, now.follow) &&
     isSameData(held.watermark, now.watermark) &&
     isSameData(held.weekdayWords, now.weekdayWords) &&
-    isSameRecord(held.settings, now.settings) &&
+    isSameRecord(held.settings, now.settings, isSameSettingValue) &&
     isSameScreenRegions(held.regions, now.regions) &&
     isSameData(held.reading, now.reading)
   )
