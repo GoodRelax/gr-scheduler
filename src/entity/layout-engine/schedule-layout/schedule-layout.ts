@@ -958,18 +958,13 @@ export function mayReachStackSafetyCap(schedule: ScheduleData, drawn: DrawnSetti
 // Spec: FR-016, FR-018, ST-7, T-068
 // Why: with no pin and no task group over the stack cap, no row is taken away, so no task need be stacked.
 /** @purity pure */
-export function taskGroupIdsAtZoomY(
-  schedule: ScheduleData,
-  settings: DocumentSettings,
-  regions: ScreenRegions,
-  zoomY: number,
-  taskGroupControlsHeightPx?: number,
-): readonly string[] {
+export function taskGroupIdsAtZoomY(...probe: Parameters<typeof taskGroupPlacesAtZoomY>): readonly string[] {
+  const [schedule, settings, , zoomY] = probe
   const drawn = drawnSettingsOf(withVerticalZoomRatio(settings, zoomY))
   if (pinnedTaskGroupIdsOf(drawn).length === 0 && !mayReachStackSafetyCap(schedule, drawn)) {
     return taskGroupRowsOf(schedule, drawn, undefined, null).map((row) => row.id)
   }
-  return taskGroupPlacesAtZoomY(schedule, settings, regions, zoomY, taskGroupControlsHeightPx).map((one) => one.taskGroupId)
+  return taskGroupPlacesAtZoomY(...probe).map((one) => one.taskGroupId)
 }
 
 // Spec: FR-016, T-068, IMPS-1486
