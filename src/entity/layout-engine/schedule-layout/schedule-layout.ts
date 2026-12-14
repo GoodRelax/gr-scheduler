@@ -945,7 +945,7 @@ function taskGroupRowsOf(
 
 // Spec: ST-7
 /** @purity pure */
-export function mayStopAtStackCap(schedule: ScheduleData, drawn: DrawnSettings): boolean {
+export function mayReachStackSafetyCap(schedule: ScheduleData, drawn: DrawnSettings): boolean {
   const members = new Map<string, number>()
   for (const one of schedule.tasks ?? []) {
     const count = (members.get(one.grs.taskGroupId) ?? 0) + 1
@@ -961,11 +961,15 @@ export function mayStopAtStackCap(schedule: ScheduleData, drawn: DrawnSettings):
 export function taskGroupIdsAtZoomY(
   schedule: ScheduleData,
   settings: DocumentSettings,
+  regions: ScreenRegions,
   zoomY: number,
-): readonly string[] | null {
+  taskGroupControlsHeightPx?: number,
+): readonly string[] {
   const drawn = drawnSettingsOf(withVerticalZoomRatio(settings, zoomY))
-  if (pinnedTaskGroupIdsOf(drawn).length > 0 || mayStopAtStackCap(schedule, drawn)) return null
-  return taskGroupRowsOf(schedule, drawn, undefined, null).map((row) => row.id)
+  if (pinnedTaskGroupIdsOf(drawn).length === 0 && !mayReachStackSafetyCap(schedule, drawn)) {
+    return taskGroupRowsOf(schedule, drawn, undefined, null).map((row) => row.id)
+  }
+  return taskGroupPlacesAtZoomY(schedule, settings, regions, zoomY, taskGroupControlsHeightPx).map((one) => one.taskGroupId)
 }
 
 // Spec: FR-016, T-068, IMPS-1486

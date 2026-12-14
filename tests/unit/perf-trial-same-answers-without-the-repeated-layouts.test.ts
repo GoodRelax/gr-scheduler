@@ -36,26 +36,28 @@ describe('R1 -- the task group ids without stacking a task', () => {
 
   it.each(cases)('depth $depth, ratio $ratio: the same ids as the full layout', ({ depth, ratio }) => {
     const settings = atDepth(STORED, depth)
-    const quick = taskGroupIdsAtZoomY(SCHEDULE, settings, ratio)
+    const quick = taskGroupIdsAtZoomY(SCHEDULE, settings, REGIONS, ratio)
     const full = taskGroupPlacesAtZoomY(SCHEDULE, settings, REGIONS, ratio).map((one) => one.taskGroupId)
-    expect(quick).not.toBeNull()
     expect(quick).toEqual(full)
   })
 
-  it('answers null while a task group is pinned (the band may drop a row)', () => {
-    const first = SCHEDULE.taskGroups?.[0]?.id ?? ''
-    const pinned = { ...STORED, pinnedTaskGroupIds: [first] } as DocumentSettings
-    expect(taskGroupIdsAtZoomY(SCHEDULE, pinned, 1)).toBeNull()
+  it('the same ids while a task group is pinned (the band may drop a row)', () => {
+    const ids = (SCHEDULE.taskGroups ?? []).map((one) => one.id)
+    const pinned = { ...STORED, pinnedTaskGroupIds: ids.slice(0, 40) } as DocumentSettings
+    const full = taskGroupPlacesAtZoomY(SCHEDULE, pinned, REGIONS, 1).map((one) => one.taskGroupId)
+    expect(taskGroupIdsAtZoomY(SCHEDULE, pinned, REGIONS, 1)).toEqual(full)
   })
 
-  it('answers null while one task group holds more tasks than the stack safety cap (ST-7)', () => {
+  it('the same ids while one task group holds more tasks than the stack safety cap (ST-7)', () => {
     const tasks = SCHEDULE.tasks ?? []
     const group = tasks[0]?.grs.taskGroupId ?? ''
     const crowded = {
       ...SCHEDULE,
-      tasks: tasks.map((one) => ({ ...one, grs: { ...one.grs, taskGroupId: group } })),
-    }
-    expect(taskGroupIdsAtZoomY(crowded, STORED, 1)).toBeNull()
+      tasks: tasks.map((one) => ({ ...one, start: tasks[0]?.start, finish: tasks[0]?.finish, grs: { ...one.grs, taskGroupId: group } })),
+    } as unknown as typeof SCHEDULE
+    const full = taskGroupPlacesAtZoomY(crowded, STORED, REGIONS, 1).map((one) => one.taskGroupId)
+    expect(full.length).toBeLessThan((SCHEDULE.taskGroups ?? []).length)
+    expect(taskGroupIdsAtZoomY(crowded, STORED, REGIONS, 1)).toEqual(full)
   })
 })
 
