@@ -35,6 +35,7 @@ import {
   changedInOrder,
   dayAnchorAt,
   isScrollPositionInForce,
+  taskGroupIdsAtZoomYIn,
   taskGroupsAtZoomY,
   scrolledAnchor,
   scrollingTaskGroupsOf,
@@ -194,18 +195,21 @@ function measuredAtScreenZoomX(context: InputContext, on: ZoomOnScreen): Documen
 }
 
 /** @purity pure */
-function drawsSameTaskGroups(one: readonly TaskGroupPlacement[], other: readonly TaskGroupPlacement[]): boolean {
-  return one.length === other.length && one.every((taskGroup, at) => taskGroup.taskGroupId === other[at]?.taskGroupId)
+function drawsSameTaskGroups(one: readonly string[], other: readonly string[]): boolean {
+  return one.length === other.length && one.every((taskGroupId, at) => taskGroupId === other[at])
 }
 
 // Why: a depth that draws the same task groups changes nothing, so the step passes over it (CR-853 section 0.3 item 4).
+// Trap: no depth to try asks nothing; at the deepest or the shallowest depth the step is void.
 /** @purity pure */
 function effectiveDepthFrom(context: InputContext, on: ZoomOnScreen, direction: 1 | -1): number | null {
   const measuredWith = measuredAtScreenZoomX(context, on)
-  const now = taskGroupsAtZoomY(context, measuredWith, on.y)
   const deepest = drawnSettingsOf(measuredWith).maxGroupDepth
-  for (let depth = on.depth + direction; depth >= 1 && depth <= deepest; depth += direction) {
-    if (!drawsSameTaskGroups(now, taskGroupsAtZoomY(context, settingsAtDepth(measuredWith, depth), on.y))) return depth
+  const first = on.depth + direction
+  if (first < 1 || first > deepest) return null
+  const now = taskGroupIdsAtZoomYIn(context, measuredWith, on.y)
+  for (let depth = first; depth >= 1 && depth <= deepest; depth += direction) {
+    if (!drawsSameTaskGroups(now, taskGroupIdsAtZoomYIn(context, settingsAtDepth(measuredWith, depth), on.y))) return depth
   }
   return null
 }

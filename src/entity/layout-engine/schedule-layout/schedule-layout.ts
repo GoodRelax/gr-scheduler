@@ -31,6 +31,7 @@ import {
   type ScheduleData,
   type StoredText,
   type Task,
+  type TaskGroup,
   type TaskStyle,
   type WorkingCalendar,
 } from '../../document-model/schedule/schedule'
@@ -651,13 +652,7 @@ export function documentLayoutOf(
   const settings = drawnSettingsOf(storedSettings)
   const { pxPerDay } = timeAxisOf(storedSettings, regions)
 
-  const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
-  const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
-  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids, pinnedIds)
-  const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)
-  const rows = unfoldedTaskGroups.filter(
-    (glyph) => glyph.depth <= depthLimit || pinnedIds.has(glyph.id) || keptOpenIds.has(glyph.id),
-  )
+  const rows = taskGroupRowsOf(schedule, settings, groupDepthCap, shownTaskUids)
 
   const membersByGroup = membersByGroupOf(schedule)
   const assigneeLabels = assigneeLabelsOf(schedule)
@@ -929,6 +924,45 @@ export function landedShapeBoxOf(
   if (target.kind === 'commentBox') return geometry.commentBoxes.find((one) => one.id === target.commentBoxId)?.body ?? null
   const placed = taskPlacement(layout, target.taskUid)
   return placed === null ? null : { x: placed.x, y: placed.y, width: placed.width, height: placed.planHeight }
+}
+
+// Spec: FR-018, T-068
+// Why: the task groups laid out, one row each, before any task is stacked; documentLayoutOf places exactly these
+// unless a pin or the stack safety cap (ST-7) takes one away.
+/** @purity pure */
+function taskGroupRowsOf(
+  schedule: ScheduleData,
+  settings: DrawnSettings,
+  groupDepthCap: number | undefined,
+  shownTaskUids: ReadonlySet<number> | null,
+): readonly (TaskGroup & { depth: number })[] {
+  const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
+  const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
+  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids, pinnedIds)
+  const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)
+  return unfoldedTaskGroups.filter(
+    (glyph) => glyph.depth <= depthLimit || pinnedIds.has(glyph.id) || keptOpenIds.has(glyph.id),
+  )
+}
+
+// Spec: FR-016, FR-018, ST-7, T-068
+// Why: the ids taskGroupPlacesAtZoomY answers, read without stacking a task: with no pin and no task group holding
+// more tasks than the stack safety cap, nothing takes a row away. Null when one may; then only a layout can tell.
+/** @purity pure */
+export function taskGroupIdsAtZoomY(
+  schedule: ScheduleData,
+  settings: DocumentSettings,
+  zoomY: number,
+): readonly string[] | null {
+  const drawn = drawnSettingsOf(withVerticalZoomRatio(settings, zoomY))
+  if (pinnedTaskGroupIdsOf(drawn).length > 0) return null
+  const members = new Map<string, number>()
+  for (const one of schedule.tasks ?? []) {
+    const count = (members.get(one.grs.taskGroupId) ?? 0) + 1
+    if (count > drawn.stackSafetyCap) return null
+    members.set(one.grs.taskGroupId, count)
+  }
+  return taskGroupRowsOf(schedule, drawn, undefined, null).map((row) => row.id)
 }
 
 // Spec: FR-016, T-068, IMPS-1486

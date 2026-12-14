@@ -61,6 +61,15 @@ export function isSameRecord(
   return fields.every(([key, value]) => Object.hasOwn(right, key) && isSame(value, right[key], key))
 }
 
+// Why: a settings field may be a record (verticalZoom) remade with the same values on a frame that moved no setting;
+// compared by identity, such a frame lays the document out again (OP-10's held view place remakes it).
+/** @purity pure */
+export function isSameSettingValue(x: unknown, y: unknown): boolean {
+  if (Object.is(x, y)) return true
+  if (typeof x !== 'object' || typeof y !== 'object' || x === null || y === null) return false
+  return Array.isArray(x) === Array.isArray(y) && isSameRecord(x, y, isSameSettingValue)
+}
+
 /** @purity pure */
 export function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean {
   return isSameRecord(a, b, (x, y) => isSameRecord(x as object, y as object))
@@ -85,7 +94,7 @@ export function isSameDocumentLayoutInputs(a: PictureInputs, b: PictureInputs): 
     a.shownTaskUids === b.shownTaskUids &&
     a.taskGroupControlsHeightPx === b.taskGroupControlsHeightPx &&
     isSameScheduleApartFromStatusDate(a.schedule, b.schedule) &&
-    isSameRecord(a.settings, b.settings, (x, y, key) => key === 'scrollPosition' || Object.is(x, y)) &&
+    isSameRecord(a.settings, b.settings, (x, y, key) => key === 'scrollPosition' || isSameSettingValue(x, y)) &&
     isSameScreenRegions(a.regions, b.regions)
   )
 }
