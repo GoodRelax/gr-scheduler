@@ -1109,7 +1109,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RulerClockRow` | entry | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerClockRow` | PI-19 | 型。 |
 | `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、表示するタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
 | `SchedulePicture` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SchedulePicture` | -- | type SchedulePicture = 'screen' \| 'export' |
-| `screenPulledGeometryOf` | entry | function | `src/adapter/svg-renderer/pulled-labels.ts#screenPulledGeometryOf` | PI-19 | 画面の絵の左端と描く範囲で、幾何の札を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2041`）。 |
+| `screenPulledGeometryOf` | entry | function | `src/adapter/svg-renderer/pulled-labels.ts#screenPulledGeometryOf` | PI-19 | 画面の絵の左端と描く範囲で、幾何の中の寄せたラベル（表 T-444）を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2043`）。 |
 | `selectedLineWidth` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectedLineWidth` | -- | function selectedLineWidth(own: number, isSelected: boolean): number |
 | `selectionFrameSvg` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectionFrameSvg` | -- | function selectionFrameSvg(box: ScreenRect, color: string, key: string): string |
 | `svgFromSchedule` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#svgFromSchedule` | PI-19 | `FR-080` |
