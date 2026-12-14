@@ -48,7 +48,6 @@ import {
   dateAtX,
   snapMinutesOf,
   taskGroupAnchorIn,
-  taskGroupIdsAtZoomY,
   taskGroupPlacesAtZoomY,
   xFromDay,
   zoomYAtRectangleLabelFont,
@@ -113,7 +112,7 @@ import {
 } from './task-group-grab'
 import { commandFromTaskGroupPanelEntry } from './task-group-tree-entrances'
 import { commandFromKey, isViewScaleKey } from './shortcut-keys'
-import { commandFromWheel, isWheelDefaultStopped } from './wheel-input'
+import { commandFromWheel } from './wheel-input'
 import {
   fitWrites,
   keyZoomFactor,
@@ -959,15 +958,6 @@ export function commandFromInput(input: HumanInput, context: InputContext): Tran
   }
 }
 
-// Spec: MK-10, PI-18
-/** @purity pure */
-export function isBrowserDefaultStoppedFor(input: HumanInput, context: InputContext): boolean {
-  if (input.kind !== 'wheel' || isTypedIntoSearchWord(input, context) || isEnterInSearchPanel(input, context)) {
-    return commandFromInput(input, context).isBrowserDefaultStopped
-  }
-  return (taskGroupGrabWheel(input, context) ?? null)?.isBrowserDefaultStopped ?? isWheelDefaultStopped(input, context)
-}
-
 // Spec: T-019, T-019a
 // Trap: write back the task group the Task already stands at; choosing one lets an end drag finish it.
 /** @purity pure */
@@ -1451,17 +1441,6 @@ export function zoomYCeiling(context: InputContext): number | null {
   const ceiling = zoomYAtRectangleLabelFont(taskGroupTitleFontPxOf(TOP_TASK_GROUP_DEPTH, settings), settings)
   if (!Number.isFinite(ceiling) || ceiling <= 0) return null
   return ceiling
-}
-
-// Spec: FR-016, FR-018, ZE-1
-/** @purity pure */
-export function taskGroupIdsAtZoomYIn(
-  context: InputContext,
-  measuredWith: DocumentSettings,
-  zoomY: number,
-): readonly string[] {
-  return taskGroupIdsAtZoomY(context.document.scheduleData, measuredWith, zoomY) ??
-    taskGroupsAtZoomY(context, measuredWith, zoomY).map((taskGroup) => taskGroup.taskGroupId)
 }
 
 // Spec: FR-016, ZE-1, PI-5, IMPS-1487

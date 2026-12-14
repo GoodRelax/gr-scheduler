@@ -13,7 +13,6 @@ import type {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   commandFromInput,
-  isBrowserDefaultStoppedFor,
   diagnosisRowAskedOf,
   escapeContextOf,
   isCombo,
@@ -592,5 +591,5 @@ export function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput
   if (isWindowOrDividerGrabPress(input, parts.screen?.surface)) return true
   if (isLeftToTheHost(input, parts.screen?.surface)) return false
   if (startsNoTextSelection(parts, input, frame)) return true
-  return isBrowserDefaultStoppedFor(input, context)
+  return commandFromInput(input, context).isBrowserDefaultStopped
 }

@@ -5,19 +5,12 @@ import { describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import {
-  commandFromInput,
-  isBrowserDefaultStoppedFor,
-  type InputContext,
-  type WheelInput,
-} from '../../src/adapter/input-command-translator/input-command-translator'
 import { searchRowsOf } from '../../src/entity/document-model/schedule/schedule-search'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   taskGroupIdsAtZoomY,
   taskGroupPlacesAtZoomY,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
-import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   drawnPictureHoldOf,
@@ -116,31 +109,3 @@ describe('R5 -- the task group paths of the search rows', () => {
   })
 })
 
-describe('R1 -- MK-10 read for a wheel without solving its zoom', () => {
-  const settings = atDepth(STORED, 4)
-  const picture = drawnPictureHoldOf()({
-    schedule: SCHEDULE, settings, regions: REGIONS, taskGroupControlsHeightPx: undefined, selection: emptySelection(),
-    dualCursor: null, delayDiagnostics: undefined, parentTaskFamilies: null, shownTaskUids: null,
-  })
-  const contextOf = (pressed: unknown, isSurfaceStanding: boolean): InputContext => ({
-    document: { ...MEASURING, documentSettings: settings }, layout: picture.layout, geometry: picture.geometry, regions: REGIONS,
-    screen: emptyScreenSession.screen, selection: emptySelection(), zoomStep: 1.1, zoomMin: 0.05, zoomMax: 20,
-    isPictureAtStoredZoom: true, pressed, isTextEntryUnsettled: false, isSurfaceStanding, dualCursorFollowing: null,
-    today: '2026-03-01T00:00:00', newTaskGroupId: 'g', newCommentBoxId: 'c', newHighlightBoxId: 'h',
-  }) as unknown as InputContext
-  const area = REGIONS.taskGroupArea
-  const points = [[area.x + area.width / 2, area.y + area.height / 2], [area.x + 5, area.y + 5], [10, 10], [-5, -5]] as const
-  const keys = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((bits) => ({
-    isCtrlPressed: (bits & 1) !== 0, isShiftPressed: (bits & 2) !== 0, isAltPressed: (bits & 4) !== 0, isMetaPressed: bits === 8,
-  }))
-  const cases = points.flatMap(([x, y]) => keys.flatMap((modifiers) => [0, 90, -90].flatMap((dy) => [-1, 1].flatMap((notches) =>
-    [false, true].flatMap((standing) => [null, { on: null }].map((pressed) => ({ x, y, modifiers, dy, notches, standing, pressed })))))))
-
-  it('answers as commandFromInput does, for every key, point, distance and press', () => {
-    for (const one of cases) {
-      const input: WheelInput = { kind: 'wheel', x: one.x, y: one.y, modifiers: one.modifiers, notches: one.notches, scrollPx: { x: 0, y: one.dy } }
-      const context = contextOf(one.pressed, one.standing)
-      expect(isBrowserDefaultStoppedFor(input, context), JSON.stringify(one)).toBe(commandFromInput(input, context).isBrowserDefaultStopped)
-    }
-  })
-})
