@@ -2,7 +2,7 @@
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { selfAndDescendants, styleMap, type FakeElement, type FakeEvent } from '../fixtures/fake-browser'
-import { FOOTER_ROLE, PROPOSALS_ROLE, isInert } from './cr-731-shell'
+import { FOOTER_ROLE, PROPOSALS_ROLE, isInert, joinedRowsOf, type JoinedRow } from './cr-731-shell'
 import { FINISH_OF, START_OF, WORDS, documentOf, iconWord, oneRow, proposed, type TaskSpec } from './cr-731-stage'
 import { smallestWithText, windowStage, type WindowStage } from './cr-731-window-stage'
 
@@ -87,9 +87,15 @@ export const isTicked = (box: FakeElement): boolean => (box as unknown as { chec
 
 export const activeElement = (stage: WindowStage): FakeElement | null => stage.built.world.activeElement
 
-export function tableRowOf(stage: WindowStage, key: string): FakeElement {
+export function tableRowOf(stage: WindowStage, key: string): JoinedRow {
+  const lines = selfAndDescendants(stage.need(PROPOSALS_ROLE)).filter((one) => one.tagName === 'TR')
   const carrier = selfAndDescendants(stage.need(PROPOSALS_ROLE)).find((one) => one.getAttribute('data-delay-fix-key') === key)
-  for (let at: FakeElement | null = carrier ?? null; at !== null; at = at.parentNode) if (at.tagName === 'TR') return at
+  for (let at: FakeElement | null = carrier ?? null; at !== null; at = at.parentNode) {
+    if (at.tagName !== 'TR') continue
+    const line = at
+    const row = joinedRowsOf(lines).find((one) => one.lines.includes(line))
+    if (row !== undefined) return row
+  }
   throw new Error(`the proposals draw no row for ${key}`)
 }
 

@@ -42,7 +42,7 @@ import {
 import type {
   AnchorSnap,
   Point,
-  ScheduleGeometry,
+  DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   dateAtX,
@@ -178,13 +178,13 @@ export interface PointerPress {
   // Trap: the vertical twin, for the same reason: the last task group scrolled to the top runs past the content.
   readonly verticalWholeAtPress?: VerticalWhole
   // Trap: the picture DRAWN when the press began; the context's geometry follows the held picture (PE-8, DFC-2980).
-  readonly geometryAtPress?: ScheduleGeometry
+  readonly geometryAtPress?: DrawnGeometry
 }
 
 export interface InputContext {
   readonly document: Document
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly regions: ScreenRegions
   readonly screen: ScreenValues
   readonly selection: Selection
@@ -534,7 +534,7 @@ export interface PlacedCommentAnchor {
 /** @purity pure */
 export function commentAnchorAt(
   layout: ScheduleLayout,
-  snapsFrom: Pick<ScheduleGeometry, 'tasks' | 'highlightBoxes'>,
+  snapsFrom: Pick<DrawnGeometry, 'tasks' | 'highlightBoxes'>,
   x: number,
   y: number,
 ): PlacedCommentAnchor | TranslatedInput {

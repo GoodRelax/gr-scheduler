@@ -76,6 +76,9 @@ async function centerOf(page: Page, selector: string): Promise<{ x: number; y: n
   }, selector)
 }
 
+// Why: a ceiling on the wait for a tab that should open, ten times the 900 ms the cases leave for one; not a pause.
+const POPUP_CEILING_MS = 9_000
+
 // Why: the target pages are answered here, so a run needs no network and the opened tab shows the address.
 /** @purity non-pure */
 async function answerTargets(page: Page): Promise<void> {
@@ -83,13 +86,16 @@ async function answerTargets(page: Page): Promise<void> {
 }
 
 /** @purity non-pure */
-async function popupAfter(page: Page, act: () => Promise<void>, waitMs: number): Promise<string[]> {
+async function popupAfter(page: Page, act: () => Promise<void>, waitMs: number, expected = 0): Promise<string[]> {
   const opened: string[] = []
   const take = (popup: Page): void => {
     opened.push(popup.url())
   }
   page.context().on('page', take)
   await act()
+  // Trap: under load the HF-21 tab can open past a fixed waitMs (GT-2 46db53d14), so expected tabs come first.
+  const deadline = Date.now() + POPUP_CEILING_MS
+  while (opened.length < expected && Date.now() < deadline) await page.waitForTimeout(50)
   await page.waitForTimeout(waitMs)
   page.context().off('page', take)
   return opened
@@ -206,7 +212,7 @@ test('SCN-106: one press on a linked task group name opens it after the wait, a 
     const at = await centerOf(page, GROUP_LINK(2))
     expect(at).not.toBeNull()
     if (at === null) return
-    const single = await popupAfter(page, () => page.mouse.click(at.x, at.y), 900)
+    const single = await popupAfter(page, () => page.mouse.click(at.x, at.y), 900, 1)
     expect(single.length, 'one press opens the address after the wait').toBe(1)
     for (const extra of page.context().pages().slice(1)) await extra.close()
 

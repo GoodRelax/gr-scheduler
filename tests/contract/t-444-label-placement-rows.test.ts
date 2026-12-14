@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import type { ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { TaskPlacement } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { bare, specTable } from './spec-table'
@@ -474,7 +474,7 @@ describe('T-444 the assignee and percent label', () => {
     })
   const assigneeOf = (scene: Scene): Band => bandOfRect(must(scene.taskOf(1).assigneeLabel, 'an assignee label'))
   const lastBendOf = (scene: Scene): { readonly x: number; readonly y: number } => {
-    const line = must((scene.geometry as ScheduleGeometry).dependencies.find((one) => one.successorUid === 1), 'a dependency line into the milestone')
+    const line = must((scene.geometry as DrawnGeometry).dependencies.find((one) => one.successorUid === 1), 'a dependency line into the milestone')
     expect(line.points.length, 'premise: the line bends before the diamond').toBeGreaterThanOrEqual(3)
     return must(line.points[line.points.length - 2], 'the last bend')
   }

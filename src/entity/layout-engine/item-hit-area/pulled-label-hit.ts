@@ -3,11 +3,11 @@
 // @component ItemHitArea, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { ScheduleGeometry } from '../schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../screen-regions/screen-regions'
 import { grown, isCutAway, isInsideRect, isScrolling, rightOf, type GrabSizes, type Hit } from './item-hit-area'
 
-type TaskGeometry = ScheduleGeometry['tasks'][number]
+type TaskGeometry = DrawnGeometry['tasks'][number]
 
 // Spec: GA-18, S-284
 /** @purity pure */
@@ -27,20 +27,20 @@ export function pulledLabelBoxesOf(task: TaskGeometry, sizes: GrabSizes): readon
   if (pulled === undefined || pulled.isHidden) return []
   const named = pulled.isNamePulled ? [markerBoxOf(task, sizes), task.label] : []
   const parts = [pulled.markBox, pulled.isAssigneePulled ? task.assigneeLabel : null, ...named]
-    .filter((box): box is ScreenRect => box !== null)
-  const gaps = parts.slice(1).map((box, index) => {
+    .filter(/** @purity pure */ (box): box is ScreenRect => box !== null)
+  const gaps = parts.slice(1).map(/** @purity pure */ (box, index) => {
     const before = parts[index]!
     const taller = before.height >= box.height ? before : box
     return { x: rightOf(before), y: taller.y, width: box.x - rightOf(before), height: taller.height }
   })
-  return [...parts, ...gaps.filter((gap) => gap.width > 0)]
+  return [...parts, ...gaps.filter(/** @purity pure */ (gap) => gap.width > 0)]
 }
 
 // Spec: GA-7, GA-8, TY-1, ZO-10
 /** @purity pure */
-function isOnFadeHandle(geometry: ScheduleGeometry, x: number, y: number, sizes: GrabSizes): boolean {
+function isOnFadeHandle(geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes): boolean {
   const sides = [sizes['S-268'], sizes['S-269']]
-  return geometry.tasks.some((task) => task.fadeHandles.some((at, index) =>
+  return geometry.tasks.some(/** @purity pure */ (task) => task.fadeHandles.some(/** @purity pure */ (at, index) =>
     Math.abs(x - at.x) <= (sides[index] ?? 0) / 2 && Math.abs(y - at.y) <= (sides[index] ?? 0) / 2))
 }
 
@@ -48,12 +48,12 @@ function isOnFadeHandle(geometry: ScheduleGeometry, x: number, y: number, sizes:
 // Why: inside the box the assignee label's text answers GR-11 and the marker's box the marker; the rest is GR-10.
 // Trap: the selected Task's fade handles are drawn in front (ZO-10), so they answer first (IMPS-2072).
 /** @purity pure */
-export function pulledLabelHitOf(geometry: ScheduleGeometry, sizes: GrabSizes, x: number, y: number): Hit | null {
+export function pulledLabelHitOf(geometry: DrawnGeometry, sizes: GrabSizes, x: number, y: number): Hit | null {
   const cut = geometry.pinnedBand ?? null
   if (isOnFadeHandle(geometry, x, y, sizes)) return null
   for (const task of geometry.tasks) {
     if (isCutAway(cut, isScrolling(cut, task.taskUid), y)) continue
-    if (!pulledLabelBoxesOf(task, sizes).some((box) => isInsideRect(x, y, box))) continue
+    if (!pulledLabelBoxesOf(task, sizes).some(/** @purity pure */ (box) => isInsideRect(x, y, box))) continue
     const item = { kind: 'task', taskUid: task.taskUid } as const
     const assignee = task.pulled?.isAssigneePulled === true ? task.assigneeLabel : null
     if (assignee !== null && isInsideRect(x, y, assignee)) return { item, grab: 'GR-11', isPulled: true }

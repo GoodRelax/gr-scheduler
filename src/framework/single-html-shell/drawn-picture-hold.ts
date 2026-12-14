@@ -1,4 +1,4 @@
-// File: SingleHtmlShell frame loop: reuses the drawn picture's layout and geometry while what the picture reads stays the same (table T-071 CA-1); a status date alone does not lay it out again.
+// File: SingleHtmlShell frame loop: reuses the drawn picture's layout and geometry while what the picture reads stays the same (table T-071 CA-1); a status date or a scroll alone does not lay it out again.
 // @unit      UF-230  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -7,16 +7,25 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
-  geometryFromLayout,
+  geometryInView,
+  scheduleGeometryOf,
+  type DrawnGeometry,
   type ParentTaskFamilies,
   type ScheduleGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import { layoutFromSchedule, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import {
+  documentLayoutOf,
+  layoutInView,
+  type DocumentLayout,
+  type ScheduleLayout,
+} from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { screenPulledGeometryOf } from '../../adapter/svg-renderer/svg-renderer'
 import type { DelayDiagnosticsDrawing } from './delay-diagnostics-hold'
 
-type GeometryArguments = Parameters<typeof geometryFromLayout>
+type GeometryArguments = Parameters<typeof scheduleGeometryOf>
+
+type LandedLink = Parameters<typeof geometryInView>[3]
 
 export interface PictureInputs {
   readonly schedule: GeometryArguments[0]
@@ -28,12 +37,16 @@ export interface PictureInputs {
   readonly delayDiagnostics: DelayDiagnosticsDrawing | undefined
   readonly parentTaskFamilies: ParentTaskFamilies | null
   readonly shownTaskUids: ReadonlySet<number> | null
+  // Why: optional, read as none when absent; the line the continuation mark landed on is drawn whole (EL-19).
+  readonly landedLink?: LandedLink
 }
 
 export interface DrawnPicture {
   readonly inputs: PictureInputs
+  readonly documentLayout: DocumentLayout
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly scheduleGeometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
 }
 
 /** @purity pure */
@@ -64,44 +77,69 @@ function isSameScheduleApartFromStatusDate(a: Document['scheduleData'], b: Docum
       : Object.is(x, y))
 }
 
+// Spec: LC-3, CA-1, CA-2, IMPS-2051
+// Why: the view place (S-77, S-78) is not read by the layout; a scroll or a pan alone keeps the laid-out document.
 // Trap: the settings and the regions are new objects on every frame; compared by identity, nothing is ever held.
 /** @purity pure */
-export function isSameLayoutInputs(a: PictureInputs, b: PictureInputs): boolean {
+export function isSameDocumentLayoutInputs(a: PictureInputs, b: PictureInputs): boolean {
   return (
     a.shownTaskUids === b.shownTaskUids &&
     a.taskGroupControlsHeightPx === b.taskGroupControlsHeightPx &&
     isSameScheduleApartFromStatusDate(a.schedule, b.schedule) &&
-    isSameRecord(a.settings, b.settings) &&
+    isSameRecord(a.settings, b.settings, (x, y, key) => key === 'scrollPosition' || Object.is(x, y)) &&
     isSameScreenRegions(a.regions, b.regions)
   )
 }
 
 /** @purity pure */
-export function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean {
+function isSameViewPlace(a: DocumentSettings['scrollPosition'], b: DocumentSettings['scrollPosition']): boolean {
+  return a === b || (a !== undefined && b !== undefined && isSameRecord(a, b))
+}
+
+// Spec: CA-1, CA-4, IMPS-2051, IMPS-2073
+/** @purity pure */
+function isSameShapeInputs(a: PictureInputs, b: PictureInputs): boolean {
   return (
     a.schedule === b.schedule &&
     a.selection === b.selection &&
     a.dualCursor === b.dualCursor &&
     a.delayDiagnostics === b.delayDiagnostics &&
     a.parentTaskFamilies === b.parentTaskFamilies &&
-    isSameLayoutInputs(a, b)
+    isSameDocumentLayoutInputs(a, b)
   )
 }
 
-// Why: the same objects come back while no input moved, so the pointer walk held per drawn geometry is not rebuilt.
+/** @purity pure */
+function isSameLandedLink(a: LandedLink | undefined, b: LandedLink | undefined): boolean {
+  return (a ?? null) === (b ?? null) || (a !== undefined && b !== undefined && a !== null && b !== null && isSameRecord(a, b))
+}
+
+/** @purity pure */
+export function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean {
+  return isSameShapeInputs(a, b) && isSameViewPlace(a.settings.scrollPosition, b.settings.scrollPosition) && isSameLandedLink(a.landedLink, b.landedLink)
+}
+
+// Spec: CA-1, CA-2, CA-4, IMPS-2051, IMPS-2073, IMPS-2077, IMPS-2038, IMPS-2072
+// Why: the same objects come back while no input moved; the layout and the shapes are kept or remade together (CA-4).
 /** @purity pure */
 function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): DrawnPicture {
   if (held !== null && isSamePictureInputs(held.inputs, inputs)) return held
   const { schedule, settings, regions } = inputs
-  const layout = held !== null && isSameLayoutInputs(held.inputs, inputs)
+  const isDocumentKept = held !== null && isSameDocumentLayoutInputs(held.inputs, inputs)
+  const documentLayout = isDocumentKept
+    ? held.documentLayout
+    : documentLayoutOf(schedule, settings, regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
+  const layout = isDocumentKept && isSameViewPlace(held.inputs.settings.scrollPosition, settings.scrollPosition)
     ? held.layout
-    : layoutFromSchedule(schedule, settings, regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
-  const laid = geometryFromLayout(
-    schedule, settings, layout, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
-    inputs.parentTaskFamilies,
-  )
-  // Why: the labels pulled as the screen draws them, so the press and the pointer meet them there (IMPS-2072).
-  return { inputs, layout, geometry: screenPulledGeometryOf(laid, layout, regions) }
+    : layoutInView(documentLayout, settings, regions)
+  const scheduleGeometry = isDocumentKept && isSameShapeInputs(held.inputs, inputs)
+    ? held.scheduleGeometry
+    : scheduleGeometryOf(
+      schedule, settings, documentLayout.laidOut, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
+      inputs.parentTaskFamilies,
+    )
+  const geometry = screenPulledGeometryOf(geometryInView(scheduleGeometry, layout, regions, inputs.landedLink ?? null), layout, regions)
+  return { inputs, documentLayout, layout, scheduleGeometry, geometry }
 }
 
 /** @purity non-pure */

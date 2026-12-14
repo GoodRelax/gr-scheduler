@@ -437,7 +437,7 @@ interface PendingTaskGroupLink {
   isCarried: boolean
 }
 
-// Why: one per page: the press redraws the panel and replaces the element pressed.
+// Why: one per page: the press may redraw the panel and replace the element pressed (a row keeps its element only while unchanged, IMPS-2058).
 let pendingTaskGroupLink: PendingTaskGroupLink | null = null
 let isTaskGroupLinkWatched = false
 let isPressDraggedPast: NonNullable<ScreenSurfaceWiring['isPressDraggedPast']> = () => false
@@ -741,7 +741,102 @@ function rulerAbbreviationElement(host: Document, abbreviation: RulerAbbreviatio
 
 const RULER_ABBREVIATION_MARK = 'data-ruler-abbreviation'
 
-// Spec: U-22, FR-098
+interface HeldTitleRow {
+  readonly key: string
+  readonly row: HTMLElement
+  // Why: the style past boxStyle, so a move writes what a rebuild would.
+  readonly placelessStyle: string
+  readonly anchors: readonly (readonly [string, HTMLElement])[]
+}
+
+interface HeldTitleTree {
+  readonly host: Document
+  rows: Map<string, HeldTitleRow>
+  readonly gridLines: HTMLElement[]
+  readonly abbreviations: { readonly key: string; readonly element: HTMLElement }[]
+}
+
+// Why: per tree element, so two surfaces never share rows.
+const heldTitleTrees = new WeakMap<HTMLElement, HeldTitleTree>()
+
+// Why: the box only places the row; theme and sizes stay out, as the row paints var(--gr-*) and fixed T-206 sizes.
+/** @purity pure */
+function titleRowKeyOf(title: TaskGroupTitle, isPinned: boolean): string {
+  const { box: _placeOnly, ...content } = title
+  return JSON.stringify([isPinned, content])
+}
+
+/** @purity non-pure */
+function builtTitleRow(host: Document, title: TaskGroupTitle, isPinned: boolean, key: string): HeldTitleRow {
+  const recorded = new Map<string, HTMLElement>()
+  const row = taskGroupTitleElement(host, title, isPinned, { anchors: recorded, taskGroupId: title.taskGroupId })
+  recorded.set(anchorKey({ kind: 'taskGroupTitle', taskGroupId: title.taskGroupId }), row)
+  const placed = boxStyle(title.box)
+  const style = row.getAttribute('style') ?? ''
+  const placelessStyle = style.startsWith(placed) ? style.slice(placed.length) : style
+  return { key, row, placelessStyle, anchors: [...recorded] }
+}
+
+// Spec: IMPS-2058
+// Why: a row whose content is unchanged is moved, not built again: a scroll-only frame makes no new row.
+/** @purity non-pure */
+function shownTitleRow(
+  host: Document,
+  held: HeldTitleTree,
+  kept: Map<string, HeldTitleRow>,
+  title: TaskGroupTitle,
+  isPinned: boolean,
+  anchors: Map<string, HTMLElement>,
+): HTMLElement {
+  const slot = `${isPinned ? 'pinned' : 'scrolling'} ${title.taskGroupId}`
+  const key = titleRowKeyOf(title, isPinned)
+  const last = held.rows.get(slot)
+  let shown: HeldTitleRow
+  if (last !== undefined && last.key === key && !kept.has(slot)) {
+    shown = last
+    const style = boxStyle(title.box) + last.placelessStyle
+    if (last.row.getAttribute('style') !== style) last.row.setAttribute('style', style)
+  } else {
+    shown = builtTitleRow(host, title, isPinned, key)
+  }
+  kept.set(slot, shown)
+  for (const [anchor, element] of shown.anchors) anchors.set(anchor, element)
+  return shown.row
+}
+
+/** @purity non-pure */
+function shownGridLine(host: Document, held: HeldTitleTree, at: number, line: NonNullable<TaskGroupPanel['groupGridLines']>[number]): HTMLElement {
+  const style = boxStyle(line) + STYLE.groupGridLine
+  const last = held.gridLines[at]
+  if (last !== undefined) {
+    if (last.getAttribute('style') !== style) last.setAttribute('style', style)
+    return last
+  }
+  const rule = made(host, 'div', style)
+  rule.setAttribute(GROUP_GRID_LINE_MARK, 'true')
+  rule.setAttribute('aria-hidden', 'true')
+  held.gridLines[at] = rule
+  return rule
+}
+
+/** @purity non-pure */
+function shownRulerAbbreviation(host: Document, held: HeldTitleTree, at: number, abbreviation: RulerAbbreviation): HTMLElement {
+  const key = JSON.stringify(abbreviation)
+  const last = held.abbreviations[at]
+  if (last !== undefined && last.key === key) return last.element
+  const element = rulerAbbreviationElement(host, abbreviation)
+  held.abbreviations[at] = { key, element }
+  return element
+}
+
+/** @purity pure */
+function isSameChildren(tree: HTMLElement, drawn: readonly HTMLElement[]): boolean {
+  const children = tree.childNodes
+  if (children.length !== drawn.length) return false
+  return drawn.every((one, at) => children[at] === one)
+}
+
+// Spec: U-22, FR-098, IMPS-2058
 /** @purity non-pure */
 export function fillTaskGroupTitleTree(
   host: Document,
@@ -749,27 +844,23 @@ export function fillTaskGroupTitleTree(
   panel: TaskGroupPanel,
   anchors: Map<string, HTMLElement>,
 ): void {
+  const found = heldTitleTrees.get(tree)
+  const held: HeldTitleTree = found !== undefined && found.host === host ? found : { host, rows: new Map(), gridLines: [], abbreviations: [] }
+  heldTitleTrees.set(tree, held)
+  const kept = new Map<string, HeldTitleRow>()
   const drawn: HTMLElement[] = []
-  for (const title of panel.pinnedTitles) {
-    const row = taskGroupTitleElement(host, title, true, { anchors, taskGroupId: title.taskGroupId })
-    anchors.set(anchorKey({ kind: 'taskGroupTitle', taskGroupId: title.taskGroupId }), row)
-    drawn.push(row)
-  }
-  for (const title of panel.titles) {
-    const row = taskGroupTitleElement(host, title, false, { anchors, taskGroupId: title.taskGroupId })
-    anchors.set(anchorKey({ kind: 'taskGroupTitle', taskGroupId: title.taskGroupId }), row)
-    drawn.push(row)
-  }
+  for (const title of panel.pinnedTitles) drawn.push(shownTitleRow(host, held, kept, title, true, anchors))
+  for (const title of panel.titles) drawn.push(shownTitleRow(host, held, kept, title, false, anchors))
+  held.rows = kept
   // Why: after the task groups, whose opaque ground would hide a line set before them; a hovered
   // task group's z-index still lifts its controls over the lines (HF-19).
-  for (const line of panel.groupGridLines ?? []) {
-    const rule = made(host, 'div', boxStyle(line) + STYLE.groupGridLine)
-    rule.setAttribute(GROUP_GRID_LINE_MARK, 'true')
-    rule.setAttribute('aria-hidden', 'true')
-    drawn.push(rule)
-  }
-  for (const abbreviation of panel.rulerAbbreviations ?? []) drawn.push(rulerAbbreviationElement(host, abbreviation))
-  tree.replaceChildren(...drawn)
+  const lines = panel.groupGridLines ?? []
+  for (const [at, line] of lines.entries()) drawn.push(shownGridLine(host, held, at, line))
+  held.gridLines.length = lines.length
+  const abbreviations = panel.rulerAbbreviations ?? []
+  for (const [at, abbreviation] of abbreviations.entries()) drawn.push(shownRulerAbbreviation(host, held, at, abbreviation))
+  held.abbreviations.length = abbreviations.length
+  if (!isSameChildren(tree, drawn)) tree.replaceChildren(...drawn)
 }
 
 // Trap: no term may read style or geometry off the tree; a forced layout costs what the key saves.

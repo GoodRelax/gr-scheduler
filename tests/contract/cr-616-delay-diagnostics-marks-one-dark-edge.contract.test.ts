@@ -12,7 +12,7 @@ import type { ScheduleData } from '../../src/entity/document-model/schedule/sche
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   geometryFromLayout,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
@@ -86,7 +86,7 @@ interface Stage {
   readonly settings: DocumentSettings
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
 }
 
 function stageOf(monochrome: boolean): Stage {

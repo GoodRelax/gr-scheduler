@@ -1098,7 +1098,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 129
+   "count": 130
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1163,17 +1163,17 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 226
+   "count": 227
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 765
+   "count": 798
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 91
+   "count": 101
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1208,7 +1208,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 126
+   "count": 128
   },
   {
    "from": "docs/spec/_source/published-entries.json",

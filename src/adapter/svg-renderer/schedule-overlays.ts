@@ -13,7 +13,7 @@ import {
   type CommentGeometry,
   type HighlightGeometry,
   type Point,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   cursorInstantAtX,
@@ -66,7 +66,7 @@ export interface JumpLandingRing {
 }
 
 export interface OverlaysInput {
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly settings: DrawnSettings
   readonly guideCursorMode: ViewerValues['guideCursorMode']
   readonly layout: ScheduleLayout
@@ -104,7 +104,7 @@ const UNDECIDED_PARENT_MARK = '?'
 // Spec: FR-135, S-398, S-485, S-486, SL-8, VO-4, IP-4, IMPS-1410, IMPS-1413, IMPS-1414, IMPS-1416
 /** @purity pure */
 export function parentTaskParts(
-  geometry: ScheduleGeometry,
+  geometry: DrawnGeometry,
   settings: DrawnSettings,
   themed: (specTableRowId: string) => string,
   isOperationStateDrawn: boolean,
@@ -548,7 +548,7 @@ function hyperlinkMarkParts(input: OverlaysInput): readonly string[] {
 // Why: the one box the ring is drawn on and the ripple starts from, so the two cannot part; a task whose
 // plan figure is not drawn (no plan dates, or the plan hidden) gets none.
 /** @purity pure */
-export function jumpLandingRingOf(layout: ScheduleLayout, geometry: ScheduleGeometry, target: LandedTarget): JumpLandingRing | null {
+export function jumpLandingRingOf(layout: ScheduleLayout, geometry: DrawnGeometry, target: LandedTarget): JumpLandingRing | null {
   if (target.kind === 'task') {
     const figure = geometry.tasks.find((one) => one.taskUid === target.taskUid)
     if (figure === undefined || figure.plan === null || figure.hasPlanDates === false) return null

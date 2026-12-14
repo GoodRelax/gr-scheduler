@@ -599,7 +599,10 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     await press(page, (await page.$('[data-icon="IC-168"]')) === null ? 'IC-107' : 'IC-168')
     await page.waitForSelector('[data-icon="IC-155"]', { timeout: 8_000 })
     await press(page, 'IC-155')
-    const dateRowBox = '[data-role="Delay Fix Proposals"] tr:has(input[type="date"]) input[type="checkbox"]:not([data-search-shown-all])'
+    // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the check box and the date stand in the two lines of one data-row-at.
+    const dateLine = '[data-role="Delay Fix Proposals"] tr:has(input[type="date"])'
+    await page.waitForSelector(dateLine, { timeout: 8_000 })
+    const dateRowBox = `[data-role="Delay Fix Proposals"] tr[data-row-at="${(await page.getAttribute(dateLine, 'data-row-at')) ?? ''}"] input[type="checkbox"]:not([data-search-shown-all])`
     await page.waitForSelector(dateRowBox, { timeout: 8_000 })
     await page.click(dateRowBox)
     await settle(page)
@@ -611,9 +614,11 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
       const button = document.querySelector('[data-icon="IC-169"]')!
       let scope: Element | null = button.parentElement
       while (scope !== null && scope.querySelector('table') === null) scope = scope.parentElement
-      const table = scope!.querySelector('table')!
-      const cells = (row: Element): string[] => [...row.querySelectorAll('th, td')].map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
-      return { head: cells(table.querySelector('thead tr') ?? table.querySelector('tr')!), rows: [...table.querySelectorAll('tbody tr')].map(cells) }
+      const table = scope!.querySelector('[data-table-box]') ?? scope!.querySelector('table')!
+      const cells = (lines: Element[]): string[] => lines.flatMap((line) => [...line.querySelectorAll('th, td')]).map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
+      const lines = [...table.querySelectorAll('tbody tr')]
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
+      return { head: cells([...table.querySelectorAll('thead tr')]), rows: rows.map(cells) }
     })
     const before = (await savedFiles(page)).length
     await press(page, 'IC-169')

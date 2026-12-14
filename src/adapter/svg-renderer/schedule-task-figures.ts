@@ -17,7 +17,7 @@ import {
   type MarkerGeometry,
   type Path,
   type Point,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   NOT_STORED_LABEL_SIZES,
@@ -46,14 +46,14 @@ import {
 type Placed = ScheduleLayout['placements'][number]
 
 type MarkerStroke = Pick<DrawnSettings, 'markerStroke'>
-type BaselineOutline = ScheduleGeometry['baselineOutlines'][number]
-type TaskGeometry = ScheduleGeometry['tasks'][number]
+type BaselineOutline = DrawnGeometry['baselineOutlines'][number]
+type TaskGeometry = DrawnGeometry['tasks'][number]
 type DeadlineGeometry = NonNullable<TaskGeometry['deadline']>
 type MilestoneLayer = NonNullable<Extract<BarGeometry, { readonly form: 'outline' }>['layers']>[number]
 type PathSegment = MilestoneLayer['segments'][number]
 
 export interface TaskFiguresInput {
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly settings: DrawnSettings
   readonly picture: SchedulePicture
   readonly themed: (specTableRowId: string) => string
@@ -97,7 +97,7 @@ export interface BaselineOutlineParts {
 }
 
 export interface DependencyLinksInput {
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly settings: DrawnSettings
   readonly themed: (specTableRowId: string) => string
   readonly selectedLinks: ReadonlySet<string>
@@ -370,7 +370,7 @@ export function markerGlyphSvg(symbol: MarkerGeometry['symbol'], themed: (specTa
 // Why: faint on the same condition the geometry shrinks it by S-25 (LF-13), so size and faintness never part.
 /** @purity pure */
 export function resumeSvg(
-  resume: NonNullable<ScheduleGeometry['tasks'][number]['resume']>, ink: string, settings: DrawnSettings, key: string,
+  resume: NonNullable<DrawnGeometry['tasks'][number]['resume']>, ink: string, settings: DrawnSettings, key: string,
 ): string {
   const named = figureKey(key)
   const drawn =
@@ -831,12 +831,12 @@ function inkOf(input: DependencyLinksInput, emphasis: Emphasis, halo: string): L
   return { halo, color: input.themed('S-159'), width, arrowId: input.arrowId, isWholeRoute: emphasis === 'landing' }
 }
 
-// Spec: GD-6, FR-009, EL-19, IMPS-375, IMPS-376, IMPS-377, IMPS-378
+// Spec: GD-6, FR-009, EL-19, IMPS-375, IMPS-376, IMPS-377, IMPS-378, IMPS-2077
 /** @purity pure */
 export function dependencyLinkParts(input: DependencyLinksInput): DependencyLinkParts {
   const { geometry, settings, themed } = input
   const parts = { linkParts: [] as string[], pinnedLinkParts: [] as string[], selectedLinkParts: [] as string[], pinnedSelectedLinkParts: [] as string[] }
-  if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || geometry.dependencies.length === 0) return { defsParts: [], ...parts }
+  if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || (geometry.everyDependency ?? geometry.dependencies).length === 0) return { defsParts: [], ...parts }
   const haloWidth = settings.dependencyWidth * NOT_STORED_DEPENDENCY_SIZES['S-224']
   const halo = `stroke="${themed('S-146')}" stroke-width="${rounded(haloWidth)}"`
   const masks: string[] = []
@@ -860,7 +860,7 @@ export function dependencyLinkParts(input: DependencyLinksInput): DependencyLink
   return { defsParts: [...dependencyDefsOf(input), ...masks], ...parts }
 }
 
-type DependencyLink = ScheduleGeometry['dependencies'][number]
+type DependencyLink = DrawnGeometry['dependencies'][number]
 
 interface LinkInk {
   readonly halo: string
@@ -931,7 +931,7 @@ function endedTasksOf(input: TaskFiguresInput): ReadonlySet<number> {
 // Why: around every drawn figure -- plan, actual and the actual's dummy -- the box SL-8 builds from the seen figures only.
 /** @purity pure */
 function aroundTaskSvg(
-  task: ScheduleGeometry['tasks'][number], picture: SchedulePicture, color: string, key: string,
+  task: DrawnGeometry['tasks'][number], picture: SchedulePicture, color: string, key: string,
 ): readonly string[] {
   const dummy = drawnDummyOf(task, picture)
   const box = boxOfPoints([
@@ -948,7 +948,7 @@ function aroundTaskSvg(
 // Trap: draw DummyGeometry.figure, never rebuild it here: the shape's formula lives once, in the geometry (PI-5).
 /** @purity pure */
 function drawnDummyOf(
-  task: ScheduleGeometry['tasks'][number], picture: SchedulePicture,
+  task: DrawnGeometry['tasks'][number], picture: SchedulePicture,
 ): { readonly ink: ScreenRect; readonly figure: BarGeometry } | null {
   const dummy = task.dummies[0]
   if (picture !== 'screen' || dummy === undefined || dummy.figure === undefined) return null

@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { VIEWPORT, launch, nextPaint, settle } from '../../use-case/uc-harness'
 import { bare, specTable, unbroken } from '../../contract/spec-table'
 import { shownCursorAt, taskBodyPoint, watchPointerCapture } from '../live-app'
+import { listedRowCount, throughTableBox } from '../table-window-rows'
 import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
@@ -109,19 +110,44 @@ const columnWords = (column: string, window = P): Promise<string[]> =>
     (asked: { window: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const at = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      return Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
-        .filter((row) => row.getClientRects().length > 0)
-        .map((row) => (row.children[at]?.textContent ?? '').trim())
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      return [...new Set(lines.map((one) => one.getAttribute('data-row-at')))]
+        .map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
+        .filter((row) => (row[0]?.getClientRects().length ?? 0) > 0)
+        .map((row) => (row.flatMap((one) => Array.from(one.children))[at]?.textContent ?? '').trim())
     },
     { window, column },
   )
 
-const listedUids = (): Promise<string[]> =>
-  page.evaluate((asked: string) => {
-    return Array.from(document.querySelectorAll(`${asked} tbody tr`))
-      .filter((row) => row.getClientRects().length > 0)
-      .map((row) => row.querySelector('[data-search-task]')?.getAttribute('data-search-task') ?? '')
-  }, P)
+const everyColumnWord = async (column: string): Promise<string[]> => {
+  const read = await throughTableBox(page, P, () =>
+    page.evaluate(
+      (asked: { window: string; column: string }) => {
+        const at = Array.from(document.querySelectorAll(`${asked.window} thead th`)).findIndex((one) => one.getAttribute('data-column') === asked.column)
+        const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+        return [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt): [string, string] => [
+          rowAt ?? '',
+          (lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children))[at]?.textContent ?? '').trim(),
+        ])
+      },
+      { window: P, column },
+    ),
+  )
+  return [...new Map(read).values()]
+}
+
+const everyListedUid = async (): Promise<string[]> => {
+  const read = await throughTableBox(page, P, () =>
+    page.evaluate((asked: string) => {
+      const lines = Array.from(document.querySelectorAll(`${asked} tbody tr`))
+      return [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt): [number, string] => [
+        Number(rowAt),
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).map((one) => one.querySelector('[data-search-task]')).find((one) => one !== null)?.getAttribute('data-search-task') ?? '',
+      ])
+    }, P),
+  )
+  return [...new Map(read).entries()].sort((a, b) => a[0] - b[0]).map((one) => one[1])
+}
 
 const checkedUids = (): Promise<string[]> =>
   page.evaluate((asked: string) => {
@@ -130,7 +156,10 @@ const checkedUids = (): Promise<string[]> =>
       .map((one) => one.getAttribute('data-visibility-key') ?? '')
   }, P)
 
-const rowCount = (): Promise<number> => listedUids().then((uids) => uids.length)
+// Why: CR-892 (IMPS-2059) draws only the rows near the view; the last row's place counts every listed row.
+const rowCount = (): Promise<number> => listedRowCount(page, P)
+
+const everyCheckedUid = async (): Promise<string[]> => [...new Set(await throughTableBox(page, P, checkedUids))]
 
 const filterMarks = (): Promise<{ readonly value: string; readonly label: string; readonly checked: boolean }[]> =>
   page.evaluate((asked: string) => {
@@ -225,8 +254,11 @@ const clippedStatus = (): Promise<string[]> =>
     const word = head.querySelector('span')
     if (word !== null && word.scrollWidth > word.clientWidth + 0.5) out.push(`heading "${word.textContent ?? ''}"`)
     if (head.scrollWidth > head.clientWidth + 0.5) out.push('heading cell')
-    for (const row of Array.from(document.querySelectorAll(`${asked} tbody tr`))) {
-      const cell = row.children[at] as HTMLElement | undefined
+    const lines = Array.from(document.querySelectorAll(`${asked} tbody tr`))
+    const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+      lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
+    for (const row of rows) {
+      const cell = row[at] as HTMLElement | undefined
       if (cell !== undefined && cell.scrollWidth > cell.clientWidth + 0.5) out.push(`"${cell.textContent ?? ''}"`)
     }
     return out
@@ -274,16 +306,16 @@ test('DFC-3304: the heading box checks the listed rows first, then unchecks ever
   const word = (await columnWords('SQ-2')).find((one) => one !== '')?.split(', ')[0] ?? ''
   expect(word, 'premise: some task has an assignee').not.toBe('')
   await typeWord(word)
-  const listed = await listedUids()
+  const listed = await everyListedUid()
   expect(listed.length, 'premise: the word narrows the table').toBeLessThan(total)
   await pressSelector(`${P} thead input[data-search-shown-all]`)
-  const afterFirst = await checkedUids()
+  const afterFirst = await everyCheckedUid()
   const eyeAfterFirst = await isEnabled(`${P} [data-icon="IC-143"]`)
   await typeWord('')
   expect(await rowCount()).toBe(total)
-  const stillChecked = await checkedUids()
+  const stillChecked = await everyCheckedUid()
   await pressSelector(`${P} thead input[data-search-shown-all]`)
-  const afterSecond = await checkedUids()
+  const afterSecond = await everyCheckedUid()
   const eyeAfterSecond = await isEnabled(`${P} [data-icon="IC-143"]`)
   test.info().annotations.push({
     type: 'measured',
@@ -302,7 +334,7 @@ test('DFC-2076: only the checked tasks are drawn after IC-143, the bar shows, mi
   const word = (await columnWords('SQ-2')).find((one) => one !== '')?.split(', ')[0] ?? ''
   await typeWord(word)
   await pressSelector(`${P} thead input[data-search-shown-all]`)
-  const checked = await checkedUids()
+  const checked = await everyCheckedUid()
   await pressSelector(`${P} [data-icon="IC-143"]`)
   const drawn = await drawnTaskUids()
   const bandText = (await page.locator(BAND).count()) > 0 ? await page.locator(BAND).innerText() : ''
@@ -334,7 +366,7 @@ test('DFC-2076: only the checked tasks are drawn after IC-143, the bar shows, mi
 // Spec: SJ-0, TV-5, SV-14
 test('DFC-2077: a jump to an undrawn task checks its row and draws it (SJ-0); the values survive closing the panel', async () => {
   await openPanel()
-  const kept = await checkedUids()
+  const kept = await everyCheckedUid()
   await pressSelector(`${P} [data-icon="IC-143"]`)
   await typeWord('')
   const unchecked = await page.evaluate((asked: string) => {
@@ -351,7 +383,7 @@ test('DFC-2077: a jump to an undrawn task checks its row and draws it (SJ-0); th
   expect(unchecked, 'premise: a listed row is unchecked').not.toBe('')
   const drawnBefore = (await drawnTaskUids()).includes(unchecked)
   await pressSelector(`${P} [data-search-task="${unchecked}"]`)
-  const nowChecked = await checkedUids()
+  const nowChecked = await everyCheckedUid()
   const drawnAfter = (await drawnTaskUids()).includes(unchecked)
   test.info().annotations.push({
     type: 'measured',
@@ -364,7 +396,7 @@ test('DFC-2077: a jump to an undrawn task checks its row and draws it (SJ-0); th
   expect(drawnAfter, 'SJ-0: the target is drawn').toBe(true)
     await pressSelector(`${P} [data-icon="IC-143"]`)
   await pressSelector(`${P} thead input[data-search-shown-all]`)
-  expect(await checkedUids()).toEqual([])
+  expect(await everyCheckedUid()).toEqual([])
 })
 
 // Spec: SQ-5, SQ-1, SV-7, SV-13, T-331
@@ -410,7 +442,7 @@ test('DFC-2164: the table headings are drawn at the S-529 weight, not bold', asy
 // Spec: SV-6
 test('DFC-1361: after the table scrolls 600px the heading cells still answer elementFromPoint and are opaque', async () => {
   const scrolled = await page.evaluate((asked: string) => {
-    let box = document.querySelector(`${asked} table`)?.parentElement ?? null
+    let box = document.querySelector<HTMLElement>(`${asked} [data-table-box]`)
     while (box !== null && box.scrollHeight <= box.clientHeight) box = box.parentElement
     if (box === null) return 0
     box.scrollTop = 600
@@ -426,7 +458,7 @@ test('DFC-1361: after the table scrolls 600px the heading cells still answer ele
     })
   }, P)
   await page.evaluate((asked: string) => {
-    let box = document.querySelector(`${asked} table`)?.parentElement ?? null
+    let box = document.querySelector<HTMLElement>(`${asked} [data-table-box]`)
     while (box !== null && box.scrollHeight <= box.clientHeight) box = box.parentElement
     if (box !== null) box.scrollTop = 0
   }, P)
@@ -473,7 +505,7 @@ test('DFC-1362: IC-122 opens the filter, a value toggles rows, IC-124 sorts, the
   const done = wordOf('planActualStates', 'PS-2').ja
   const target = marks.find((one) => one.label === done)
   expect(target, 'premise: the finished value is listed').toBeDefined()
-  const withValue = (await columnWords('SQ-5')).filter((one) => one === done).length
+  const withValue = (await everyColumnWord('SQ-5')).filter((one) => one === done).length
   await pressSelector(`${P} [data-search-filter-menu] input[data-search-filter-value="${target?.value ?? ''}"]`)
   const narrowed = await rowCount()
   await pressSelector(`${P} [data-search-filter-menu] input[data-search-filter-value="${target?.value ?? ''}"]`)
@@ -490,12 +522,12 @@ test('DFC-1362: IC-122 opens the filter, a value toggles rows, IC-124 sorts, the
   const fieldAfterEsc = await focusedTextField()
   await page.keyboard.press('Escape')
   await settle(page)
-  const panelAfterSecond = await page.locator(`${P} tbody`).count()
+  const panelAfterSecond = await page.locator(`${P} [data-table-box]`).count()
   const fieldAfterSecond = await focusedTextField()
   const focusInsideAfterSecond = await page.evaluate((asked: string) => document.querySelector(asked)?.contains(document.activeElement) ?? false, P)
   await page.keyboard.press('Escape')
   await settle(page)
-  const panelAfterThird = await page.locator(`${P} tbody`).count()
+  const panelAfterThird = await page.locator(`${P} [data-table-box]`).count()
   test.info().annotations.push({
     type: 'measured',
     description: `${marks.length} values; ${total} rows, without "${done}" ${narrowed} (${withValue} had it), re-checked ${back}; IC-124 first row "${first}" (expected "${last}"); 1st Esc: menus ${menusAfterEsc}, panel ${panelAfterEsc}, focus in panel ${String(focusInside)}, focus in a text field ${String(fieldAfterEsc)}; 2nd Esc: panel ${panelAfterSecond}, focus in a text field ${String(fieldAfterSecond)}, focus in panel ${String(focusInsideAfterSecond)}; 3rd Esc: panel ${panelAfterThird}`,
@@ -578,10 +610,10 @@ test('DFC-2325: IC-153 stands just left of IC-143, is off with nothing to clear,
     return Array.from(bar.querySelectorAll('[data-icon]')).map((one) => one.getAttribute('data-icon') ?? '')
   }, P)
   const offAtFirst = !(await isEnabled(`${P} [data-icon="IC-153"]`))
-  const defaultOrder = await listedUids()
+  const defaultOrder = await everyListedUid()
   const word = (await columnWords('SQ-2')).find((one) => one !== '')?.split(', ')[0] ?? ''
   await typeWord(word.slice(0, 3))
-  const listedByWord = await listedUids()
+  const listedByWord = await everyListedUid()
   await pressSelector(`${P} tbody input[data-visibility-key="${listedByWord[0] ?? ''}"]`)
   await openFilter('SQ-5')
   const marks = await filterMarks()
@@ -599,8 +631,8 @@ test('DFC-2325: IC-153 stands just left of IC-143, is off with nothing to clear,
     return green
   }, P)
   const wordAfter = await page.inputValue(`${P} input[data-search-word]`)
-  const after = await listedUids()
-  const checkedAfter = await checkedUids()
+  const after = await everyListedUid()
+  const checkedAfter = await everyCheckedUid()
   const offAfter = !(await isEnabled(`${P} [data-icon="IC-153"]`))
   test.info().annotations.push({
     type: 'measured',
@@ -759,7 +791,10 @@ test('DFC-2606: the status column shows Delayed with its glyph without the diagn
     (asked: { window: string; word: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const at = heads.findIndex((one) => one.getAttribute('data-column') === 'SQ-5')
-      const cell = Array.from(document.querySelectorAll(`${asked.window} tbody tr`)).map((row) => row.children[at]).find((one) => (one?.textContent ?? '').trim() === asked.word)
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
+      const cell = rows.map((row) => row[at]).find((one) => (one?.textContent ?? '').trim() === asked.word)
       return cell?.querySelector('svg') !== null && cell !== undefined
     },
     { window: P, word: delayed },
@@ -913,7 +948,7 @@ test.describe('the column borders and the window frame', () => {
     await dragFromTo({ x: head.right - 1, y }, { x: head.right + 1500, y })
     const after = await headingOf('SQ-1')
     const area = await page.evaluate((asked: string) => {
-      let box = document.querySelector(`${asked} table`)?.parentElement ?? null
+      let box = document.querySelector<HTMLElement>(`${asked} [data-table-box]`)
       while (box !== null && box.scrollHeight <= box.clientHeight) box = box.parentElement
       if (box === null) return null
       const r = box.getBoundingClientRect()

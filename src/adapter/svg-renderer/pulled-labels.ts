@@ -4,14 +4,14 @@
 // @purity    pure
 
 import type { DrawnSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { barBoxOf, isCulled, resumeSvg, type TaskFiguresInput } from './schedule-task-figures'
 import { drawnBoundsOf, figureKey, pointsOf, rounded } from './svg-renderer'
 
 type Placed = ScheduleLayout['placements'][number]
-type TaskGeometry = ScheduleGeometry['tasks'][number]
+type TaskGeometry = DrawnGeometry['tasks'][number]
 type LabelPull = NonNullable<TaskGeometry['labelPull']>
 type Drawn = NonNullable<TaskGeometry['pulled']>
 
@@ -31,7 +31,7 @@ export type PulledGeometryInput = Pick<TaskFiguresInput,
 export type PulledFiguresInput = PulledGeometryInput & Pick<TaskFiguresInput, 'settings' | 'themed'>
 
 export interface PulledFigures {
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly markParts: readonly string[]
   readonly markPartsPinned: readonly string[]
   readonly resumeParts: readonly string[]
@@ -123,10 +123,10 @@ function isReaching(one: Pulling, lefts: ReadonlyMap<string, readonly { readonly
 
 // Spec: IMPS-2034, IMPS-2038, IMPS-2039, IMPS-2040, IMPS-2041, IMPS-2042, IMPS-2052, IMPS-2072, FR-109
 // Why: a geometry already pulled to this edge comes back as it is, so the frame and its picture pull once.
-// Trap: once IMPS-2051 lays out in document coordinates, pullEdge must be in them too, and the pulled fragment
-// is still rebuilt on each frame its place moves though IMPS-2053 moves the rest by a translation (IMPS-2038).
+// Trap: pull only a geometry already moved to the view (geometryInView moves labelPull too), as pullEdge is a view x;
+// pulled in document coordinates (IMPS-2051), the labels would stick to the document's edge, not the view's (IMPS-2038).
 /** @purity pure */
-export function pulledGeometryOf(input: PulledGeometryInput): ScheduleGeometry {
+export function pulledGeometryOf(input: PulledGeometryInput): DrawnGeometry {
   const { geometry, placedOf, pullEdge } = input
   if (geometry.pulledTo === pullEdge) return geometry
   const lefts = new Map<string, { readonly uid: number; readonly left: number }[]>()
@@ -157,7 +157,7 @@ export function placedOfLayout(layout: ScheduleLayout): ReadonlyMap<number, Plac
 // Spec: IMPS-2034, IMPS-2041, DA-7, IMPS-2072
 // Why: the frame pulls with the screen picture's own edge and culling, so a press meets the labels where they are drawn.
 /** @purity pure */
-export function screenPulledGeometryOf(geometry: ScheduleGeometry, layout: ScheduleLayout, regions: ScreenRegions): ScheduleGeometry {
+export function screenPulledGeometryOf(geometry: DrawnGeometry, layout: ScheduleLayout, regions: ScreenRegions): DrawnGeometry {
   const area = regions.taskGroupArea
   return pulledGeometryOf({ geometry, placedOf: placedOfLayout(layout), pullEdge: area.x, ...drawnBoundsOf(area, 'screen') })
 }

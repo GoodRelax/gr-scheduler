@@ -125,18 +125,29 @@ interface Drawn {
   readonly bodyRows: readonly (readonly FakeElement[])[]
 }
 
+// Why: CR-892 (IMPS-2060) draws the heading and each row in two panes, the fixed columns and the rest; a row's
+// cells are its lines with the same data-row-at, in the panes' order, which is the order of the columns.
 function drawn(panel: Partial<SearchPanelSession>): Drawn {
   const built = stage()
   const box = searchTableElement(built.host, viewOf(panel), FONT_PX) as unknown as FakeElement
   const all = selfAndDescendants(box)
-  const thead = all.find((one) => one.tagName === 'THEAD')
-  const tbody = all.find((one) => one.tagName === 'TBODY')
-  if (thead === undefined || tbody === undefined) throw new Error('premise: the table has a thead and a tbody')
-  const heads = selfAndDescendants(thead).filter((one) => one.tagName === 'TH')
-  const bodyRows = selfAndDescendants(tbody)
-    .filter((one) => one.tagName === 'TR')
-    .map((line) => selfAndDescendants(line).filter((one) => one.tagName === 'TD'))
-  return { box, heads, bodyRows }
+  const theads = all.filter((one) => one.tagName === 'THEAD')
+  const tbodies = all.filter((one) => one.tagName === 'TBODY')
+  if (theads.length === 0 || tbodies.length === 0) throw new Error('premise: the table has a thead and a tbody')
+  const heads = theads.flatMap((thead) => selfAndDescendants(thead).filter((one) => one.tagName === 'TH'))
+  const lines = new Map<string, FakeElement[]>()
+  for (const line of tbodies.flatMap((tbody) => selfAndDescendants(tbody).filter((one) => one.tagName === 'TR'))) {
+    const at = line.getAttribute('data-row-at') ?? ''
+    lines.set(at, [...(lines.get(at) ?? []), ...selfAndDescendants(line).filter((one) => one.tagName === 'TD')])
+  }
+  return { box, heads, bodyRows: [...lines.values()] }
+}
+
+const paneOf = (cell: FakeElement): FakeElement | null => {
+  for (let at: FakeElement | null = cell.parentNode; at !== null; at = at.parentNode) {
+    if (at.getAttribute('data-table-pane') === 'heading') return at
+  }
+  return null
 }
 
 // Why: the fake browser has no layout, so paint order is read from inline styles by the CSS stacking rules.
@@ -290,14 +301,18 @@ describe.each(TABLES)(`DFC-1361 -- SV-6 ${SV_6_FIXED}: $name`, ({ panel, columns
     for (const line of bodyRows) expect(line.map(isFixed)).toEqual(columns.map((column) => fixed.includes(column)))
   })
 
-  it(`${SV_6_HEADING} -- every heading cell is sticky at top 0 on an opaque ground`, () => {
-    const { heads } = drawn(panel)
+  // Spec: SV-6, IMPS-2060
+  it(`${SV_6_HEADING} -- every heading cell stands in the heading pane, sticky at top 0 on an opaque ground, and no cell is sticky itself`, () => {
+    const { heads, bodyRows } = drawn(panel)
     for (const cell of heads) {
-      const style = styleMap(cell)
+      const pane = paneOf(cell)
+      expect(pane, `${nameOf(cell)} stands in the heading pane`).not.toBeNull()
+      const style = styleMap(pane as FakeElement)
       expect(style.get('position'), nameOf(cell)).toBe('sticky')
       expect(style.get('top'), nameOf(cell)).toMatch(/^0(px)?$/)
       expect(isOpaqueGround(groundOf(cell)), `${nameOf(cell)} has an opaque ground, got "${groundOf(cell)}"`).toBe(true)
     }
+    for (const cell of [...heads, ...bodyRows.flat()]) expect(styleMap(cell).get('position') ?? '', nameOf(cell)).not.toBe('sticky')
   })
 
   it('the body rows pass under the heading row: every heading cell paints above every body cell', () => {

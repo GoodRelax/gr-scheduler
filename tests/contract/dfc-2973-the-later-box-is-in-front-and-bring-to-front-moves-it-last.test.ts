@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { PropertyControl, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { grabSizesOf, itemAtPointer, type Item } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
-import type { ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { restoreAnimationFrames } from '../unit/cr-646-stage'
 import { commandsOf } from './cr-606-stage'
 import { windowStage } from './cr-731-window-stage'
@@ -90,7 +90,7 @@ const highlight = (id: string, fillColor: string | null = null): Record<string, 
 const commentIds = (document: Document): readonly string[] => (document.scheduleData.commentBoxes ?? []).map((one) => one.id)
 const highlightIds = (document: Document): readonly string[] => (document.scheduleData.highlightBoxes ?? []).map((one) => one.id)
 
-const hitAt = (geometry: ScheduleGeometry, x: number, y: number): Item | null => itemAtPointer(geometry, x, y, grabSizesOf())?.item ?? null
+const hitAt = (geometry: DrawnGeometry, x: number, y: number): Item | null => itemAtPointer(geometry, x, y, grabSizesOf())?.item ?? null
 
 // Why: the painted order of the picture: an element written later in the SVG is painted over the earlier.
 const figureIndexes = (svg: string, prefix: string): readonly number[] =>
@@ -160,8 +160,8 @@ describe(`FR-019 / ZO-14 / ZO-8 paint order -- ${ZO_14_ORDER}`, () => {
 })
 
 describe(`FR-019 hit order -- ${FR_019_ORDER}`, () => {
-  const geometryOf = (document: Document): ScheduleGeometry => frameOf(stage(document).loop).geometry
-  const bodyOf = (geometry: ScheduleGeometry, id: string) => {
+  const geometryOf = (document: Document): DrawnGeometry => frameOf(stage(document).loop).geometry
+  const bodyOf = (geometry: DrawnGeometry, id: string) => {
     const found = geometry.commentBoxes.find((one) => one.id === id)
     if (found === undefined) throw new Error(`premise: comment box ${id} is drawn`)
     return found.body

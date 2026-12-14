@@ -60,9 +60,36 @@ export function needContainer(built: ShellStage, role: string): FakeElement {
   return found
 }
 
-export function bodyRowsOf(container: FakeElement): FakeElement[] {
+// Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the lines with the same data-row-at are the one row they draw.
+export interface JoinedRow {
+  readonly lines: readonly FakeElement[]
+  readonly children: readonly FakeElement[]
+  readonly textContent: string
+}
+
+export function joinedRowsOf(lines: readonly FakeElement[]): JoinedRow[] {
+  const byAt = new Map<string, FakeElement[]>()
+  const order: FakeElement[][] = []
+  for (const line of lines) {
+    const at = line.getAttribute('data-row-at')
+    const held = at === null ? undefined : byAt.get(at)
+    if (held !== undefined) held.push(line)
+    else {
+      const fresh = [line]
+      order.push(fresh)
+      if (at !== null) byAt.set(at, fresh)
+    }
+  }
+  return order.map((group) => ({
+    lines: group,
+    children: group.flatMap((line) => line.children),
+    textContent: group.map((line) => line.textContent).join(''),
+  }))
+}
+
+export function bodyRowsOf(container: FakeElement): JoinedRow[] {
   const head = new Set(descendants(container).filter((one) => one.tagName === 'THEAD').flatMap((one) => descendants(one)))
-  return descendants(container).filter((one) => one.tagName === 'TR' && !head.has(one))
+  return joinedRowsOf(descendants(container).filter((one) => one.tagName === 'TR' && !head.has(one)))
 }
 
 export const isInert = (entry: FakeElement): boolean => entry.disabled || entry.getAttribute('aria-disabled') === 'true'

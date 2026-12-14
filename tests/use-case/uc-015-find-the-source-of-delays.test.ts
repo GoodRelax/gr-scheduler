@@ -83,8 +83,10 @@ const reportColumn = async (page: Page, heading: Words, name: string): Promise<s
       const headings = [...document.querySelectorAll(report + ' thead th')].map((th) => (th.textContent ?? '').trim())
       const at = headings.findIndex((text) => text.startsWith(heading.en) || text.startsWith(heading.ja))
       if (at < 0) return null
-      const row = [...document.querySelectorAll(report + ' tbody tr')].find((tr) => (tr.textContent ?? '').includes(name))
-      return row ? (row.querySelectorAll('td')[at]?.textContent ?? '').trim() : null
+      const lines = [...document.querySelectorAll(report + ' tbody tr')]
+      const rows = [...new Set(lines.map((tr) => tr.getAttribute('data-row-at')))].map((rowAt) => lines.filter((tr) => tr.getAttribute('data-row-at') === rowAt))
+      const row = rows.find((one) => one.map((tr) => tr.textContent ?? '').join('').includes(name))
+      return row ? (row.flatMap((tr) => [...tr.querySelectorAll('td')])[at]?.textContent ?? '').trim() : null
     },
     { report: REPORT, heading, name },
   )
@@ -179,7 +181,7 @@ test('SCN-62 UC-015 the diagnosis runs over the whole document without a Fit @UC
   const away = await figureBox(page, 'task-1-plan')
   expect(away === null || away.x + away.w <= canvas.x || away.x >= canvas.x + canvas.width, 'premise: the migration plan lies outside the shown period').toBe(true)
   await press(page, 'IC-107')
-  const rows = page.locator(REPORT + ' tbody')
+  const rows = page.locator(REPORT + ' [data-table-pane="rows"]')
   await expect(rows).toContainText(NAME.migrationPlan)
   await expect(rows).toContainText(NAME.screenDesign)
 })

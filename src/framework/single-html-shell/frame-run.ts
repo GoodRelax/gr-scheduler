@@ -63,6 +63,7 @@ import {
   importReportLinesIn,
   isAgentApiEnabledIn,
   isRecordingInteractionsIn,
+  landedLinkIn,
   mergeReviewIn,
   panelShowingIn,
   questionIn,
@@ -164,7 +165,21 @@ export function toldStackSafetyCapStopHoldOf() {
 export function frameValuesHoldOf() {
   let values: FrameValues | null = null
   let owed = false
+  let isRereadOwed = false
   return {
+    // Spec: IMPS-2055
+    /** @purity non-pure */
+    owePartReread: (): boolean => {
+      const wasOwed = isRereadOwed
+      isRereadOwed = true
+      return !wasOwed
+    },
+    /** @purity non-pure */
+    takePartReread: (): boolean => {
+      const wasOwed = isRereadOwed
+      isRereadOwed = false
+      return wasOwed
+    },
     /** @purity semi-pure-mutable */
     read: (): FrameValues | null => values,
     /** @purity semi-pure-mutable */
@@ -464,6 +479,7 @@ function layOutFramePicture(
     delayDiagnostics: diagnostics?.drawing,
     parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), familyPointedIn(parts.readSession(), underPointer.hintHolder()), underPointer.grab()),
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),
+    landedLink: landedLinkIn(parts.readSession()) ?? null,
   })
   return { drawnSettings, layout, geometry }
 }
@@ -588,7 +604,7 @@ export function runFrame(parts: FrameLoopParts): void {
       screenViewReadingsOf(document, regions, layout, heldWholeOf(pointerPress.pressed()), readScreenViewReadingsTaken(parts, values, pointerRestedMs, hintTargetDwellMs)),
     )
   showScreenViewAndPlaceFocus(parts, screen, screenView)
-  rereadPartAfterDraw(parts, values)
+  owePartReread(parts)
   // Why: recorded once the focus is placed, so IR-1 reads where this frame left it.
   recordFrame(parts, parts.interactionRecorder, drawnSvg, layout)
 }
@@ -597,14 +613,41 @@ export function runFrame(parts: FrameLoopParts): void {
 export function ask(parts: FrameLoopParts): void {
   if (parts.frameValues.isOwed()) return
   parts.frameValues.markOwed()
+  atNextPaint(parts, /** @purity non-pure */ () => {
+    payOwedPartReread(parts)
+    return () => runAskedFrame(parts)
+  })
+}
+
+// Spec: IMPS-2055, IMPS-2061
+// Why: at the start of the next paint the host has laid out what was drawn, so the read costs no layout; it runs with
+// the other reads of that paint, before any write there, an asked frame's included (atNextPaint).
+/** @purity non-pure */
+export function owePartReread(parts: FrameLoopParts): void {
+  if (parts.frameValues.owePartReread()) atNextPaint(parts, () => payOwedPartReread(parts))
+}
+
+// Spec: IMPS-2055, IMPS-2061
+// Why: the surface's next paint when it has one; a host with no surface takes its own, or runs at once.
+/** @purity non-pure */
+function atNextPaint(parts: FrameLoopParts, read: () => (() => void) | void): void {
   const raf = globalThis.requestAnimationFrame
-  if (typeof raf === 'function') raf(() => runAskedFrame(parts))
-  else runAskedFrame(parts)
+  if (parts.screen?.atNextPaint !== undefined) parts.screen.atNextPaint(read)
+  else if (typeof raf === 'function') raf(() => read()?.())
+  else read()?.()
+}
+
+/** @purity non-pure */
+function payOwedPartReread(parts: FrameLoopParts): void {
+  if (!parts.frameValues.takePartReread()) return
+  const values = parts.frameValues.read()
+  if (values !== null) rereadPartAfterDraw(parts, values)
 }
 
 // Why: the change a press raises (a color swatch's click, FT-1) comes after the release asked this frame.
 /** @purity non-pure */
 function runAskedFrame(parts: FrameLoopParts): void {
+  payOwedPartReread(parts)
   const values = parts.readValues()
   if (values !== null) spendFieldCommit(parts, values)
   parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosticsNow(parts), parts.documentFileFlow)), parts.readValues())

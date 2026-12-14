@@ -25,7 +25,7 @@ import {
   selectedLinksOf,
   type Path,
   type Point,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
@@ -670,6 +670,13 @@ function pictureId(seed: string): string {
   return (hash >>> 0).toString(36)
 }
 
+// Spec: NS-4, IMPS-2077
+// Why: the id counts every line of the document, not the lines this frame draws, so a scroll keeps it.
+/** @purity pure */
+function lineCountOf(geometry: DrawnGeometry): number {
+  return (geometry.everyDependency ?? geometry.dependencies).length
+}
+
 // Spec: IMPS-1739, IMPS-399
 // Trap: one group per row of table T-020, pinned half first: the seam reads the order off this string.
 /** @purity pure */
@@ -759,7 +766,7 @@ function watermarkParts(
 // Trap: the head is a definition, not ink: inside ZO-11's group it would sit in a drawn layer.
 /** @purity pure */
 function tentativeLinkParts(
-  link: ScheduleGeometry['dependencies'][number] | null, settings: DrawnSettings, themed: (specTableRowId: string) => string, width: number, height: number,
+  link: DrawnGeometry['dependencies'][number] | null, settings: DrawnSettings, themed: (specTableRowId: string) => string, width: number, height: number,
 ): DefsAndLayer {
   if (link === null) return { defsParts: [], layerParts: [] }
   const arrowId = `grs-tentative-arrow-${pictureId(`${rounded(width)}x${rounded(height)}`)}`
@@ -793,7 +800,7 @@ export function svgFromSchedule(
   schedule: ScheduleData,
   storedSettings: DocumentSettings,
   layout: ScheduleLayout,
-  geometry: ScheduleGeometry,
+  geometry: DrawnGeometry,
   regions: ScreenRegions,
   selection: Selection,
   // Trap: no default: a forgotten export would draw FR-043's dummies into a reader's file (EP-14).
@@ -804,7 +811,7 @@ export function svgFromSchedule(
   pointer: Point | null = null,
   hovered: Hit | null = null,
   watermark: Watermark | null = null,
-  tentativeLink: ScheduleGeometry['dependencies'][number] | null = null,
+  tentativeLink: DrawnGeometry['dependencies'][number] | null = null,
 ): string {
   const settings = drawnSettingsOf(storedSettings)
   const hue = themeHueDegreesOf(settings)
@@ -875,7 +882,7 @@ export function svgFromSchedule(
   const { width, height } = pictureSizeOf(regions)
   const arrowId = `grs-dependency-arrow-${pictureId(
     `${rounded(width)}x${rounded(height)}|${geometry.tasks.length}` +
-      `|${geometry.dependencies.length}|${selected.size}|${schedule.project?.title ?? ''}`,
+      `|${lineCountOf(geometry)}|${selected.size}|${schedule.project?.title ?? ''}`,
   )}`
   const dependencyHaloMaskId = `grs-dependency-halo-mask-${pictureId(
     `${rounded(width)}x${rounded(height)}|${figures.haloCuts.length}`,

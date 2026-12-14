@@ -3,7 +3,7 @@
 // @component ItemHitArea, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { ScheduleGeometry } from '../schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../schedule-geometry/schedule-geometry'
 import { pulledLabelBoxesOf } from './pulled-label-hit'
 import {
   grabSizesOf,
@@ -37,7 +37,7 @@ function isOnTheTask(shape: TaskShape, x: number, y: number): boolean {
 // Trap: a given uid tests no containment: the press may have reached the Task through ink outside its bar.
 /** @purity pure */
 export function dependencyEndAtPointer(
-  geometry: ScheduleGeometry,
+  geometry: DrawnGeometry,
   x: number,
   y: number,
   onTaskUid: number | null,
@@ -63,7 +63,7 @@ export function dependencyEndAtPointer(
 // Spec: PI-7, FR-009
 /** @purity pure */
 export function dependencyStartOfHit(
-  geometry: ScheduleGeometry,
+  geometry: DrawnGeometry,
   x: number,
   y: number,
   hit: Hit | null,

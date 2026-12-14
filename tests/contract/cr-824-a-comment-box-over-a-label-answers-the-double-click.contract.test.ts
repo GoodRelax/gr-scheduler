@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
-import type { Point, ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { Point, DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { april, documentObject, restoreAnimationFrames, rowIdOf, stage, taskRow } from '../unit/cr-646-stage'
 import { commentRow, frameOf, freePoint } from './cr-777-stage'
 import { specTable } from './spec-table'
@@ -77,9 +77,9 @@ function documentOf(wish: Wish): Document {
   return document as unknown as Document
 }
 
-const geometryOf = (wish: Wish): ScheduleGeometry => frameOf(stage(documentOf(wish)).loop).geometry
+const geometryOf = (wish: Wish): DrawnGeometry => frameOf(stage(documentOf(wish)).loop).geometry
 
-const hitOf = (geometry: ScheduleGeometry, at: Point, resolving: 'press' | 'doubleClick'): Hit | null =>
+const hitOf = (geometry: DrawnGeometry, at: Point, resolving: 'press' | 'doubleClick'): Hit | null =>
   itemAtPointer(geometry, at.x, at.y, grabSizesOf(), resolving)
 
 interface Rect {
@@ -94,19 +94,19 @@ const inside = (at: Point, box: Rect): boolean =>
 
 const centerOf = (box: Rect): Point => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
 
-function taskOf(geometry: ScheduleGeometry, uid: number) {
+function taskOf(geometry: DrawnGeometry, uid: number) {
   const found = geometry.tasks.find((one) => one.taskUid === uid)
   if (found === undefined) throw new Error(`premise: task ${uid} is drawn`)
   return found
 }
 
-function labelOf(geometry: ScheduleGeometry, uid: number, which: 'label' | 'assigneeLabel'): Rect {
+function labelOf(geometry: DrawnGeometry, uid: number, which: 'label' | 'assigneeLabel'): Rect {
   const found = taskOf(geometry, uid)[which]
   if (found === null) throw new Error(`premise: task ${uid} draws its ${which}`)
   return found
 }
 
-function bodyOf(geometry: ScheduleGeometry): Rect {
+function bodyOf(geometry: DrawnGeometry): Rect {
   const found = geometry.commentBoxes.find((one) => one.id === COMMENT_ID)
   if (found === undefined) throw new Error('premise: the comment box is drawn')
   return found.body
@@ -117,7 +117,7 @@ const labelPoint = (which: 'label' | 'assigneeLabel', uid: number): Point =>
   centerOf(labelOf(geometryOf({ bodyOffsetPx: null }), uid, which))
 
 // Why: the body is laid from the stored offset (FR-019); shifting the offset by the miss twice lands its middle on the point.
-function geometryWithBodyOver(at: Point): ScheduleGeometry {
+function geometryWithBodyOver(at: Point): DrawnGeometry {
   let offset = { dx: 60, dy: -60 }
   for (let turn = 0; turn < 3; turn += 1) {
     const middle = centerOf(bodyOf(geometryOf({ bodyOffsetPx: offset })))

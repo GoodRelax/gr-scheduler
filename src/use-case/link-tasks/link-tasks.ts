@@ -12,7 +12,7 @@ import { dependencyEndAtPointer, type DependencyEnd } from '../../entity/layout-
 import {
   geometryFromLayout,
   type Point,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -22,7 +22,7 @@ export interface TentativeDependencyPicture {
   readonly document: Document
   readonly settings: DocumentSettings
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly regions: ScreenRegions
 }
 
@@ -76,7 +76,7 @@ export function tentativeDependencyLine(
   from: DependencyEnd,
   at: Point,
   rules: TentativeDependencyRules,
-): ScheduleGeometry['dependencies'][number] | null {
+): DrawnGeometry['dependencies'][number] | null {
   const { document, settings, layout, regions } = picture
   const schedule = document.scheduleData
   const fromTask = taskByUid(schedule, from.taskUid)
