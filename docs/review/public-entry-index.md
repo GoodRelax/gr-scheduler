@@ -466,19 +466,19 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DependencyEndGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DependencyEndGeometry` | -- | interface DependencyEndGeometry |
 | `DependencyGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DependencyGeometry` | PI-6 | 型。 |
 | `DocumentLine` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DocumentLine` | -- | interface DocumentLine |
-| `DrawnDependency` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DrawnDependency` | -- | interface DrawnDependency |
-| `DrawnGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DrawnGeometry` | -- | interface DrawnGeometry extends Omit<ScheduleGeometry, 'dependencies' \| 'lineIndex' \| 'remade' \| 'parentTasks'> |
+| `DrawnDependency` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DrawnDependency` | PI-6 | 型。 |
+| `DrawnGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DrawnGeometry` | PI-6 | 型。 |
 | `drawnTipLanePercentsOf` | entry | function | `src/entity/layout-engine/schedule-geometry/comment-box.ts#drawnTipLanePercentsOf` | PI-6 | タスクに吸着した線先を描いた所を、そのタスクの帯の % で求める（`IMPS-833`、`FR-019`）。 |
 | `DualCursorGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DualCursorGeometry` | -- | interface DualCursorGeometry |
 | `DummyGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DummyGeometry` | -- | interface DummyGeometry |
 | `Elision` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#Elision` | -- | type Elision = 'EL-3' \| 'EL-4' \| 'EL-5' \| 'EL-6' |
 | `FarEndGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#FarEndGeometry` | -- | interface FarEndGeometry |
 | `freeAnchorPointOf` | entry | function | `src/entity/layout-engine/schedule-geometry/comment-box.ts#freeAnchorPointOf` | PI-6 | 自由点の線先を描く点 —— `LF-15` の自由点の段（日時の横、帯の中の高さの縦）。 |
-| `geometryFromLayout` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#geometryFromLayout` | PI-6 | function geometryFromLayout(...laidFrom: Parameters<typeof scheduleGeometryOf>): DrawnGeometry |
+| `geometryFromLayout` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#geometryFromLayout` | PI-6 | `geometryInView(scheduleGeometryOf(…))` と同じ形の答え（`DrawnGeometry`）を 1 度で求める。 |
 | `GeometryInputs` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#GeometryInputs` | -- | interface GeometryInputs |
-| `geometryInView` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#geometryInView` | -- | function geometryInView( geometry: ScheduleGeometry, layout: ScheduleLayout, regions: ScreenRegions, landedLink: { readonly predecessorUid: number; readonly ... |
+| `geometryInView` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#geometryInView` | PI-6 | `ScheduleGeometry` を表示位置へ平行移動で動かし、そのフレームの依存線を判じて `DrawnGeometry` を答える（`01-04-requirements.md` の 表 T-743 の `IMPS-2053`・`IMPS-2075`〜`IMPS-2077`）。 |
 | `HighlightGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#HighlightGeometry` | PI-6 | 型。 |
-| `isLinkInBand` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#isLinkInBand` | PI-6 | 依存線を、ピン止めの帯（`01-04-requirements.md` の `FR-098`）の中に描くかを答える —— 帯に留めた `Task` の集合と、線の省き方（同書の 表 T-303 の `EL-4` ／ `EL-5`）から決める。 |
+| `isLinkInBand` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#isLinkInBand` | PI-6 | 依存線を、ピン止めの帯（`01-04-requirements.md` の `FR-098`）の中に描くかを答える —— 帯に留めた `Task` の集合と、描くフレームが答えた線（`DrawnDependency`）の省き方（同書の 表 T-303 の `EL-4` ／ `EL-5`、表 T-743 の `IM...` |
 | `leaderOf` | entry | function | `src/entity/layout-engine/schedule-geometry/comment-box.ts#leaderOf` | PI-6 | そのコメントボックスの引出し線。 |
 | `MarkerGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#MarkerGeometry` | -- | interface MarkerGeometry |
 | `MilestoneLayer` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#MilestoneLayer` | -- | interface MilestoneLayer |
@@ -491,8 +491,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressSymbol` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ProgressSymbol` | -- | type ProgressSymbol = ReturnType<typeof progressMarkerOf> |
 | `ResumeGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ResumeGeometry` | -- | interface ResumeGeometry |
 | `RoutePattern` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#RoutePattern` | -- | type RoutePattern = 'RP-1' \| 'RP-2' \| 'RP-3' \| 'RP-4' \| 'RP-5' \| 'RP-6' \| 'RP-7' \| 'RP-8' |
-| `ScheduleGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ScheduleGeometry` | PI-6 | 型 |
-| `scheduleGeometryOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#scheduleGeometryOf` | -- | function scheduleGeometryOf( schedule: ScheduleData, storedSettings: DocumentSettings, layout: ScheduleLayout, regions: ScreenRegions, selection: Selection, ... |
+| `ScheduleGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ScheduleGeometry` | PI-6 | 型。 |
+| `scheduleGeometryOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#scheduleGeometryOf` | PI-6 | 割り付けから、描くものの形を表示位置を読まずに組む（表 T-068 の `LC-10`、`01-04-requirements.md` の 表 T-743 の `IMPS-2073`）。 |
 | `selectedLinksOf` | entry | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#selectedLinksOf` | PI-6 | 選んでいる依存線（表 T-023c の `SL-8`）を、先行と後続の `UID` の対の鍵の集合で答える。 |
 | `SpanDot` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#SpanDot` | -- | interface SpanDot |
 | `statusLineXOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#statusLineXOf` | -- | function statusLineXOf(inputs: GeometryInputs, statusDate: CalendarDay): number |
@@ -2696,4 +2696,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1267 name(s) leave through a public entry (659 of them published by table T-064), 1154 more are exported by a file and not by its entry.
+Totals: 1267 name(s) leave through a public entry (663 of them published by table T-064), 1154 more are exported by a file and not by its entry.
