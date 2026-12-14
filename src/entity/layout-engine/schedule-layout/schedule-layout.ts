@@ -31,6 +31,7 @@ import {
   type ScheduleData,
   type StoredText,
   type Task,
+  type TaskGroup,
   type TaskStyle,
   type WorkingCalendar,
 } from '../../document-model/schedule/schedule'
@@ -651,13 +652,7 @@ export function documentLayoutOf(
   const settings = drawnSettingsOf(storedSettings)
   const { pxPerDay } = timeAxisOf(storedSettings, regions)
 
-  const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
-  const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
-  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids, pinnedIds)
-  const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)
-  const rows = unfoldedTaskGroups.filter(
-    (glyph) => glyph.depth <= depthLimit || pinnedIds.has(glyph.id) || keptOpenIds.has(glyph.id),
-  )
+  const rows = taskGroupRowsOf(schedule, settings, groupDepthCap, shownTaskUids)
 
   const membersByGroup = membersByGroupOf(schedule)
   const assigneeLabels = assigneeLabelsOf(schedule)
@@ -929,6 +924,47 @@ export function landedShapeBoxOf(
   if (target.kind === 'commentBox') return geometry.commentBoxes.find((one) => one.id === target.commentBoxId)?.body ?? null
   const placed = taskPlacement(layout, target.taskUid)
   return placed === null ? null : { x: placed.x, y: placed.y, width: placed.width, height: placed.planHeight }
+}
+
+// Spec: FR-018, T-068
+/** @purity pure */
+function taskGroupRowsOf(
+  schedule: ScheduleData,
+  settings: DrawnSettings,
+  groupDepthCap: number | undefined,
+  shownTaskUids: ReadonlySet<number> | null,
+): readonly (TaskGroup & { depth: number })[] {
+  const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
+  const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
+  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids, pinnedIds)
+  const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)
+  return unfoldedTaskGroups.filter(
+    (glyph) => glyph.depth <= depthLimit || pinnedIds.has(glyph.id) || keptOpenIds.has(glyph.id),
+  )
+}
+
+// Spec: ST-7
+/** @purity pure */
+export function mayReachStackSafetyCap(schedule: ScheduleData, drawn: DrawnSettings): boolean {
+  const members = new Map<string, number>()
+  for (const one of schedule.tasks ?? []) {
+    const count = (members.get(one.grs.taskGroupId) ?? 0) + 1
+    if (count > drawn.stackSafetyCap) return true
+    members.set(one.grs.taskGroupId, count)
+  }
+  return false
+}
+
+// Spec: FR-016, FR-018, ST-7, T-068
+// Why: with no pin and no task group over the stack cap, no row is taken away, so no task need be stacked.
+/** @purity pure */
+export function taskGroupIdsAtZoomY(...probe: Parameters<typeof taskGroupPlacesAtZoomY>): readonly string[] {
+  const [schedule, settings, , zoomY] = probe
+  const drawn = drawnSettingsOf(withVerticalZoomRatio(settings, zoomY))
+  if (pinnedTaskGroupIdsOf(drawn).length === 0 && !mayReachStackSafetyCap(schedule, drawn)) {
+    return taskGroupRowsOf(schedule, drawn, undefined, null).map((row) => row.id)
+  }
+  return taskGroupPlacesAtZoomY(...probe).map((one) => one.taskGroupId)
 }
 
 // Spec: FR-016, T-068, IMPS-1486

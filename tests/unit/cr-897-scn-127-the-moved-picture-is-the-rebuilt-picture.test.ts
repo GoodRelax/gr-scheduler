@@ -181,10 +181,8 @@ const visibleOf = (piece: PicturePiece, shift: PictureShift, lanes: Lanes): read
 
 // Summary: expectRebuiltPicture() holds a shown frame to the picture built afresh at that frame's view place.
 const expectRebuiltPicture = (frame: Frame, at: number): void => {
-  // Why: a rebuild in a scroll or a pan builds past the drawn range (IMPS-2053); a held picture whose anchor no
-  // view can keep makes beneathPictureFromSchedule build so, around this frame's view place.
-  const unkept = { ...frame.shown.picture, anchor: { ...frame.shown.picture.anchor, pxPerDay: Number.NaN } }
-  const rebuilt = beneathPictureFromSchedule(frame.inputs, frame.shown.picture.reach.x > 0 ? unkept : null)
+  // Why: SCN-127 compares with the picture built afresh at this frame's view place, nothing held.
+  const rebuilt = beneathPictureFromSchedule(frame.inputs, null)
   const area = frame.inputs[4].taskGroupArea
   const lanes = { left: area.x, right: area.x + area.width, top: area.y, bottom: area.y + area.height }
   const shown = byKey(frame.shown.picture)

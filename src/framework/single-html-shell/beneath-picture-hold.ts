@@ -18,16 +18,9 @@ import {
   type svgFromSchedule,
   type ViewerValues,
 } from '../../adapter/svg-renderer/svg-renderer'
-import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+import { isSameData, isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 
 type SvgInputs = Parameters<typeof svgFromSchedule>
-
-/** @purity pure */
-function isSameData(x: unknown, y: unknown): boolean {
-  if (Object.is(x, y)) return true
-  if (typeof x !== 'object' || typeof y !== 'object' || x === null || y === null) return false
-  return Array.isArray(x) === Array.isArray(y) && isSameRecord(x, y, isSameData)
-}
 
 // Why: the laid-out document and its shapes, held by CA-1 across a scroll; the pieces read them, not the view's copies.
 export interface HeldShapes {
