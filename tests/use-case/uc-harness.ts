@@ -72,12 +72,16 @@ export type Box = { x: number; y: number; w: number; h: number }
 export const readSample = (name: string): string => readFileSync(resolve('sample-schedule', name), 'utf8')
 
 // Trap: a fixed wait misreads a cold first paint; wait until one reading repeats.
+// Trap: a loaded machine can hold the frame that draws an input past 150 ms, so two readings with no frame
+// between them agree on the picture from before the input (DFC-3863); each reading therefore follows a paint.
 export const settle = async (page: Page, probe?: () => Promise<unknown>): Promise<void> => {
   const read = probe ?? (() => page.evaluate(() => document.querySelectorAll('[data-figure]').length + ':' + document.body.innerText.length))
+  await nextPaint(page)
   let last = JSON.stringify(await read())
   for (let i = 0; i < 40; i++) {
     // Why: 150 ms is the span two equal readings must cover -- this loop is the wait on a condition, not a guess.
     await page.waitForTimeout(150)
+    await nextPaint(page)
     const now = JSON.stringify(await read())
     if (now === last) return
     last = now
