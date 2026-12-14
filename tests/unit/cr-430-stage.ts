@@ -14,7 +14,7 @@ import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-rendere
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, dayOf, textOfDay, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Point, ScheduleGeometry, TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { Point, DrawnGeometry, TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { dateAtX, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   frameLoop,
@@ -213,7 +213,7 @@ export function stage(document: Document): Stage {
 }
 
 /** @purity pure */
-export function frameOf(loop: FrameLoop): { geometry: ScheduleGeometry; pxPerDay: number; taskGroupArea: Box; ruler: Box } {
+export function frameOf(loop: FrameLoop): { geometry: DrawnGeometry; pxPerDay: number; taskGroupArea: Box; ruler: Box } {
   const values = loop.current()
   if (values === null) throw new Error('the loop has run no frame')
   const boxOf = (rect: { x: number; y: number; width: number; height: number }): Box => ({

@@ -1716,6 +1716,21 @@ describe(`(e) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
     expect(isLandingShown(shell), EL_17_WHEEL_KEEPS).toBe(true)
   })
 
+  // Spec: EL-19, SCN-126, IMPS-2076, IMPS-2077
+  it(`${EL_19_EL_6}: a zoom that takes both ends out of the view keeps the landed line in the frame with its whole route`, () => {
+    const shell = landedShell()
+    const place = emptyPlace(shell)
+    for (let turn = 0; turn < 12; turn += 1) {
+      shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: { ...MODS, isCtrlPressed: true }, notches: -1, scrollPx: { x: 0, y: -100 } })
+    }
+    const area = shell.taskGroupArea()
+    const line = shell.lines().find((one) => one.predecessorUid === 1 && one.successorUid === 2)
+    expect(line, 'IMPS-2076: the landed line is taken although no end is in view').toBeDefined()
+    expect(line!.points.every((one) => one.x < area.x), 'premise: the whole route is left of the view').toBe(true)
+    expect(line!.elision, 'premise: neither end is seen').toBe('EL-6')
+    expect(line!.points.length, EL_19_EL_6).toBeGreaterThan(1)
+  })
+
   it(`${EL_17_CLEAR} -- a left press on an empty place clears it`, () => {
     const shell = landedShell()
     clickAt(shell, emptyPlace(shell))

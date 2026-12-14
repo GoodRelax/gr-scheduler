@@ -13,12 +13,12 @@ import {
   type AnchorSnap,
   type BarGeometry,
   type CommentGeometry,
-  type DependencyGeometry,
+  type DrawnDependency,
   type HighlightGeometry,
   type MarkerGeometry,
   type Path,
   type Point,
-  type ScheduleGeometry,
+  type DrawnGeometry,
   type TaskGeometry,
 } from '../schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../screen-regions/screen-regions'
@@ -704,7 +704,7 @@ function regionsOfTask(shape: TaskShape, sizes: GrabSizes): readonly (Region | n
 // Why: the painted ink over a shape, the edge and its margin elsewhere; a thick line spreads nothing.
 /** @purity pure */
 function dependencyRegionOf(
-  line: DependencyGeometry,
+  line: DrawnDependency,
   sizes: GrabSizes,
   isOnShape: boolean,
   isWholeRoute: boolean,
@@ -721,13 +721,13 @@ function dependencyRegionOf(
 
 // Why: the line and its continuation mark are one item (T-303), so both regions name it the same way.
 /** @purity pure */
-export function dependencyItemOf(line: DependencyGeometry): Item {
+export function dependencyItemOf(line: DrawnDependency): Item {
   return { kind: 'dependency', predecessorUid: line.predecessorUid, successorUid: line.successorUid }
 }
 
 /** @purity pure */
 function lineRegionOf(
-  line: DependencyGeometry,
+  line: DrawnDependency,
   box: ScreenRect,
   grab: GrabArea,
   type: TypeName,
@@ -741,7 +741,7 @@ function lineRegionOf(
 
 // Spec: EL-13
 /** @purity pure */
-function nearnessOf(line: DependencyGeometry, farUid: number, shapes: readonly TaskShape[], index: number): number[] {
+function nearnessOf(line: DrawnDependency, farUid: number, shapes: readonly TaskShape[], index: number): number[] {
   const first = line.points[0]
   const last = line.points[line.points.length - 1]
   if (first === undefined || last === undefined) return [index]
@@ -753,7 +753,7 @@ function nearnessOf(line: DependencyGeometry, farUid: number, shapes: readonly T
 // Spec: GA-24, HT-1, EL-13
 /** @purity pure */
 function continuationRegionOf(
-  line: DependencyGeometry,
+  line: DrawnDependency,
   sizes: GrabSizes,
   isOnShape: boolean,
 ): Region | null {
@@ -773,7 +773,7 @@ function isCovering(region: Region | null, x: number, y: number): region is Regi
 }
 
 // Why: what a scrolling task group draws is cut at the top of the area below the band, so no point in the band reaches it.
-export type BandCut = NonNullable<ScheduleGeometry['pinnedBand']> | null
+export type BandCut = NonNullable<DrawnGeometry['pinnedBand']> | null
 
 /** @purity pure */
 export function isScrolling(cut: BandCut, taskUid: number): boolean {
@@ -783,7 +783,7 @@ export function isScrolling(cut: BandCut, taskUid: number): boolean {
 // Spec: FR-098, T-303, EL-19
 // Why: the band's own rule (isLinkInBand, PI-6), the one the drawing reads; a line and its mark go together.
 /** @purity pure */
-export function isLineScrolling(cut: BandCut, line: DependencyGeometry, isWholeRoute: boolean): boolean {
+export function isLineScrolling(cut: BandCut, line: DrawnDependency, isWholeRoute: boolean): boolean {
   return cut !== null && !isLinkInBand(cut, line, isWholeRoute)
 }
 
@@ -791,7 +791,7 @@ export function isLineScrolling(cut: BandCut, line: DependencyGeometry, isWholeR
 type LandedLink = { readonly predecessorUid: number; readonly successorUid: number } | null
 
 /** @purity pure */
-function isLanded(landed: LandedLink, line: DependencyGeometry): boolean {
+function isLanded(landed: LandedLink, line: DrawnDependency): boolean {
   return landed !== null && landed.predecessorUid === line.predecessorUid && landed.successorUid === line.successorUid
 }
 
@@ -828,7 +828,7 @@ function cutShape(shape: TaskShape, cut: BandCut): TaskShape {
 }
 
 type LineRegions = {
-  readonly line: DependencyGeometry
+  readonly line: DrawnDependency
   readonly index: number
   readonly region: Region | null
   readonly mark: Region | null
@@ -838,7 +838,7 @@ type DeadlineBox = { readonly taskUid: number; readonly box: ScreenRect }
 
 // Why: no region depends on the point; built once per drawn geometry, not once per input (a walk of every Task).
 export interface PointerWalk {
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly landed: LandedLink
   readonly sizes: GrabSizes
   readonly shapes: readonly TaskShape[]
@@ -849,7 +849,7 @@ export interface PointerWalk {
 }
 
 /** @purity pure */
-function linesOf(geometry: ScheduleGeometry, sizes: GrabSizes, isOnShape: boolean, landed: LandedLink): readonly LineRegions[] {
+function linesOf(geometry: DrawnGeometry, sizes: GrabSizes, isOnShape: boolean, landed: LandedLink): readonly LineRegions[] {
   const cut = geometry.pinnedBand ?? null
   return geometry.dependencies.map(/** @purity pure */ (line, index) => {
     const isWholeRoute = isLanded(landed, line)
@@ -866,7 +866,7 @@ function linesOf(geometry: ScheduleGeometry, sizes: GrabSizes, isOnShape: boolea
 }
 
 /** @purity pure */
-function deadlineBoxesOf(geometry: ScheduleGeometry): readonly DeadlineBox[] {
+function deadlineBoxesOf(geometry: DrawnGeometry): readonly DeadlineBox[] {
   const cut = geometry.pinnedBand ?? null
   const boxes: DeadlineBox[] = []
   for (const task of geometry.tasks) {
@@ -879,7 +879,7 @@ function deadlineBoxesOf(geometry: ScheduleGeometry): readonly DeadlineBox[] {
 
 // Spec: IMPS-1492, IMPS-1493
 /** @purity pure */
-export function pointerWalkOf(geometry: ScheduleGeometry, sizes: GrabSizes, landed: LandedLink = null): PointerWalk {
+export function pointerWalkOf(geometry: DrawnGeometry, sizes: GrabSizes, landed: LandedLink = null): PointerWalk {
   const cut = geometry.pinnedBand ?? null
   const shapes = geometry.tasks.map(shapeOf)
   return {
@@ -1008,7 +1008,7 @@ function scheduleShapeHitOf(walk: PointerWalk, covered: readonly TaskShape[], x:
 // Spec: GR-10, GR-11
 // Trap: the row order, not the Task order: GR-10 answers for every Task before GR-11 answers for any.
 /** @purity pure */
-function labelHitOf(geometry: ScheduleGeometry, x: number, y: number): Hit | null {
+function labelHitOf(geometry: DrawnGeometry, x: number, y: number): Hit | null {
   const cut = geometry.pinnedBand ?? null
   const tasks = geometry.tasks.filter((task) => !isCutAway(cut, isScrolling(cut, task.taskUid), y))
   for (const task of tasks) {
@@ -1118,7 +1118,7 @@ function commentBoxHitOf(boxes: readonly CommentGeometry[], x: number, y: number
 // Spec: GR-14, ZO-8, ZO-9, IMPS-1530, IMPS-1531, IMPS-1532, IMPS-1536, IMPS-1561, IMPS-1564, IMPS-1567, IMPS-1569, IMPS-834
 /** @purity pure */
 function noteHitOf(
-  geometry: ScheduleGeometry,
+  geometry: DrawnGeometry,
   x: number,
   y: number,
   sizes: GrabSizes,
@@ -1143,7 +1143,7 @@ function noteHitOf(
 
 // Spec: GR-16
 /** @purity pure */
-function statusLineHitOf(geometry: ScheduleGeometry, x: number, y: number, sizes: GrabSizes): Hit | null {
+function statusLineHitOf(geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes): Hit | null {
   const status = geometry.statusLine
   if (status === null) return null
   const on = Math.abs(x - status.x) <= sizes['S-137'] && y >= status.top && y <= status.bottom
@@ -1152,7 +1152,7 @@ function statusLineHitOf(geometry: ScheduleGeometry, x: number, y: number, sizes
 
 // Spec: FR-135, S-485, PTL-10, PTL-12, IMPS-1411
 /** @purity pure */
-function parentTaskLinkHitOf(geometry: ScheduleGeometry, x: number, y: number): Hit | null {
+function parentTaskLinkHitOf(geometry: DrawnGeometry, x: number, y: number): Hit | null {
   for (const arrow of geometry.parentTasks?.arrows ?? []) {
     if (isOnPolyline(x, y, arrow.hitPoints, arrow.hitWidth / 2)) {
       return { item: { kind: 'parentTaskLink', childUid: arrow.childUid, isStated: arrow.isStated }, grab: 'PTL-10' }
@@ -1170,7 +1170,7 @@ function deadlineHintOf(boxes: readonly DeadlineBox[], x: number, y: number): Hi
 
 // Spec: GR-27, BL-2, HT-1
 /** @purity pure */
-function baselineHintOf(geometry: ScheduleGeometry, x: number, y: number): HintHolder | null {
+function baselineHintOf(geometry: DrawnGeometry, x: number, y: number): HintHolder | null {
   const cut = geometry.pinnedBand ?? null
   for (const outline of geometry.baselineOutlines) {
     if (isCutAway(cut, !outline.isPinned, y)) continue
@@ -1216,7 +1216,7 @@ export function answersAtPointer(walk: PointerWalk, x: number, y: number): Point
 // a tie keeps the earlier point of anchorSnapsOf's list (tasks before highlight boxes, then AT-167's order).
 /** @purity pure */
 export function anchorSnapAt(
-  geometry: Pick<ScheduleGeometry, 'tasks' | 'highlightBoxes'>,
+  geometry: Pick<DrawnGeometry, 'tasks' | 'highlightBoxes'>,
   x: number,
   y: number,
   sizes: GrabSizes,
@@ -1236,16 +1236,16 @@ export function anchorSnapAt(
 }
 
 export function itemAtPointer(
-  geometry: ScheduleGeometry, x: number, y: number, sizes: GrabSizes, resolving: 'hint', landed?: LandedLink,
+  geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes, resolving: 'hint', landed?: LandedLink,
 ): HintHolder | null
 export function itemAtPointer(
-  geometry: ScheduleGeometry, x: number, y: number, sizes: GrabSizes, resolving?: 'press' | 'doubleClick',
+  geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes, resolving?: 'press' | 'doubleClick',
   landed?: LandedLink,
 ): Hit | null
 // Spec: IMPS-1521, IMPS-1522, IMPS-1523, IMPS-327
 /** @purity pure */
 export function itemAtPointer(
-  geometry: ScheduleGeometry,
+  geometry: DrawnGeometry,
   x: number,
   y: number,
   sizes: GrabSizes,

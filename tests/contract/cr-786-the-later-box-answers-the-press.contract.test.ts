@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { grabSizesOf, itemAtPointer, type Item } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
-import type { ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { restoreAnimationFrames } from '../unit/cr-646-stage'
 import {
   MILESTONE_UID,
@@ -33,9 +33,9 @@ const PART_SHIFT_PX = 15
 const BOX_START = april(2, '00:00:00')
 const BOX_FINISH = april(5, '23:59:00')
 
-const geometryOf = (document: Document): ScheduleGeometry => frameOf(stage(document).loop).geometry
+const geometryOf = (document: Document): DrawnGeometry => frameOf(stage(document).loop).geometry
 
-const hitAt = (geometry: ScheduleGeometry, x: number, y: number): Item | null =>
+const hitAt = (geometry: DrawnGeometry, x: number, y: number): Item | null =>
   itemAtPointer(geometry, x, y, grabSizesOf())?.item ?? null
 
 const comment = (id: string, dx: number = BODY_OFFSET.dx): Record<string, unknown> =>
@@ -44,13 +44,13 @@ const comment = (id: string, dx: number = BODY_OFFSET.dx): Record<string, unknow
 const highlight = (id: string): Record<string, unknown> =>
   highlightRow({ id, start: BOX_START, finish: BOX_FINISH, topTaskGroupId: groupOf(MILESTONE_UID), bottomTaskGroupId: groupOf(MILESTONE_UID) })
 
-const bodyOf = (geometry: ScheduleGeometry, id: string) => {
+const bodyOf = (geometry: DrawnGeometry, id: string) => {
   const found = geometry.commentBoxes.find((one) => one.id === id)
   if (found === undefined) throw new Error(`premise: comment box ${id} is drawn`)
   return found.body
 }
 
-const frameBoxOf = (geometry: ScheduleGeometry, id: string) => {
+const frameBoxOf = (geometry: DrawnGeometry, id: string) => {
   const found = geometry.highlightBoxes.find((one) => one.id === id)
   if (found === undefined) throw new Error(`premise: highlight box ${id} is drawn`)
   return found.box

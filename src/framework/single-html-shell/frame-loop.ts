@@ -6,7 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { WindowName } from '../../entity/document-model/screen-state/screen-state'
-import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -239,7 +239,7 @@ export interface UnstoredZoom {
 export interface FrameValues {
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly settingsMeasuredWith: DocumentSettings
   readonly isPictureAtStoredZoom: boolean
   readonly unstoredZoom: UnstoredZoom | null

@@ -14,7 +14,7 @@ import {
 import { emptySelection, type Selection } from '../../src/entity/document-model/selection/selection'
 import {
   geometryFromLayout,
-  type ScheduleGeometry,
+  type DrawnGeometry,
   type TaskGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
@@ -133,7 +133,7 @@ const SCREEN = { width: 1600, height: 900, appHeaderHeight: 48, scrollbarThickne
 
 export interface Stage {
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   placed(uid: number): TaskPlacement
   drawn(uid: number): TaskGeometry
 }

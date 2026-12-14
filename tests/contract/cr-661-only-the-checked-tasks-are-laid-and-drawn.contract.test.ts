@@ -10,7 +10,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
-import { geometryFromLayout, type ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import { geometryFromLayout, type DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ParentTaskFamilies } from '../../src/entity/layout-engine/schedule-geometry/parent-task-arrows'
 import { drawnGroups } from '../../src/entity/layout-engine/schedule-layout/drawn-task-groups'
 import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -156,7 +156,7 @@ const FAMILIES: ParentTaskFamilies = {
   selectedLinkChildUids: new Set(),
 }
 
-const geometryOf = (document: Document, shown: readonly number[] | null): ScheduleGeometry => {
+const geometryOf = (document: Document, shown: readonly number[] | null): DrawnGeometry => {
   const settings = settingsOf(document)
   const regions = regionsFromScreen(ENV, settings)
   const layout = layoutOf(document, shown)
@@ -217,7 +217,7 @@ describe(`TV-3 (MUST NOT): ${TV_3_NOT_FAINT}`, () => {
 })
 
 describe(`EL-20 (MUST): ${EL_20_FILTERED_END}`, () => {
-  const linkOf = (geometry: ScheduleGeometry) =>
+  const linkOf = (geometry: DrawnGeometry) =>
     geometry.dependencies.find((one) => one.predecessorUid === ALPHA && one.successorUid === CHARLIE)
 
   it('both ends checked: the line runs end to end with no continuation mark', () => {
@@ -241,7 +241,7 @@ describe(`EL-20 (MUST): ${EL_20_FILTERED_END}`, () => {
 })
 
 describe(`FR-135 (MUST): ${FR_135_FILTERED_END}`, () => {
-  const arrowOf = (geometry: ScheduleGeometry) => geometry.parentTasks?.arrows.find((one) => one.childUid === BRAVO)
+  const arrowOf = (geometry: DrawnGeometry) => geometry.parentTasks?.arrows.find((one) => one.childUid === BRAVO)
 
   it('both ends drawn: the family arrow carries no continuation mark', () => {
     expect(arrowOf(geometryOf(OPEN, null))?.continuationDots ?? []).toEqual([])

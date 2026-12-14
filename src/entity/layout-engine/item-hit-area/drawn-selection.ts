@@ -6,7 +6,7 @@
 import { pinnedTaskGroupIdsOf, type DocumentSettings } from '../../document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../document-model/schedule/schedule'
 import type { Selection } from '../../document-model/selection/selection'
-import type { ScheduleGeometry, TaskGeometry } from '../schedule-geometry/schedule-geometry'
+import type { DrawnGeometry, TaskGeometry } from '../schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../schedule-layout/schedule-layout'
 
 // Spec: T-023c, FR-049, T-240, IMPS-226
@@ -19,7 +19,7 @@ export function isTaskDrawn(task: TaskGeometry): boolean {
 // Spec: T-023c, SL-7b, IMPS-226, IMPS-228, IMPS-229
 // Trap: the same object when nothing leaves; the shell compares selections by identity.
 /** @purity pure */
-export function selectionWithinDrawn(selection: Selection, geometry: ScheduleGeometry): Selection {
+export function selectionWithinDrawn(selection: Selection, geometry: DrawnGeometry): Selection {
   const chosenTaskUids = new Set<number>()
   for (const item of selection.items) {
     if (item.kind === 'task') chosenTaskUids.add(item.uid)
@@ -39,7 +39,7 @@ export function selectionWithinDrawn(selection: Selection, geometry: ScheduleGeo
 /** @purity pure */
 export function selectionWithinDrawnTaskGroups(
   selection: Selection,
-  geometry: ScheduleGeometry,
+  geometry: DrawnGeometry,
   layout: ScheduleLayout,
   schedule: ScheduleData,
   settings: DocumentSettings,

@@ -91,7 +91,9 @@ function everythingSelectable(context: InputContext): readonly ItemRef[] {
   for (const task of geometry.tasks) {
     if (isTaskDrawn(task)) all.push({ kind: 'task', uid: task.taskUid })
   }
-  for (const line of geometry.dependencies) {
+  // Spec: IMPS-2077, EL-14
+  // Why: every line, the undrawn ones too: the drawn lines are only those the frame took.
+  for (const line of geometry.everyDependency ?? geometry.dependencies) {
     const ref = itemRefOf(schedule, {
       kind: 'dependency',
       predecessorUid: line.predecessorUid,

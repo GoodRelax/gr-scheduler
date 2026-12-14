@@ -63,6 +63,7 @@ import {
   importReportLinesIn,
   isAgentApiEnabledIn,
   isRecordingInteractionsIn,
+  landedLinkIn,
   mergeReviewIn,
   panelShowingIn,
   questionIn,
@@ -478,6 +479,7 @@ function layOutFramePicture(
     delayDiagnostics: diagnostics?.drawing,
     parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), familyPointedIn(parts.readSession(), underPointer.hintHolder()), underPointer.grab()),
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),
+    landedLink: landedLinkIn(parts.readSession()) ?? null,
   })
   return { drawnSettings, layout, geometry }
 }

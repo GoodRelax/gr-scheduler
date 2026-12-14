@@ -36,7 +36,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import {
   geometryFromLayout,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
@@ -226,7 +226,7 @@ const PA_2 = (): Task => taskOf({ ...STARTED, resumeValid: true })
 const contextFor = (schedule: ScheduleData): InputContext => {
   const regions = regionsFromScreen(ENV, SETTINGS)
   const layout = layoutFromSchedule(schedule, SETTINGS, regions)
-  const geometry: ScheduleGeometry = geometryFromLayout(
+  const geometry: DrawnGeometry = geometryFromLayout(
     schedule,
     SETTINGS,
     layout,
