@@ -11,7 +11,8 @@ import type {
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
-import { beneathPictureSvgOf, type SvgSurface } from '../../src/adapter/svg-renderer/svg-renderer'
+import type { SvgSurface } from '../../src/adapter/svg-renderer/svg-renderer'
+import { joinedSvgOf } from '../beneath-picture-svg'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
@@ -191,7 +192,7 @@ export function stage(options: StageOptions = {}): Stage {
   const inner = options.surface
   const surface: SvgSurface = {
     showBeneathPicture: (picture, shift) => {
-      calls.push({ mouth: 'showBeneathPicture', svg: beneathPictureSvgOf(picture, shift) })
+      calls.push({ mouth: 'showBeneathPicture', svg: joinedSvgOf(picture) })
       inner?.showBeneathPicture(picture, shift)
     },
     showMarqueeOverlaySvg: (svg) => {

@@ -125,64 +125,86 @@ function headAttributesOnto(document: Document, head: string, root: Element): vo
   for (const name of made.getAttributeNames()) root.setAttribute(name, made.getAttribute(name) ?? '')
 }
 
+// Why: what the surface holds of the picture beneath between calls; only DomSvgSurface writes it.
+interface ShownBeneath {
+  head: string
+  cutIds: string
+  picture: BeneathPicture | null
+  shift: PictureShift
+  root: Element | null
+  holders: Holder[]
+  held: Map<string, ShownPiece>
+  moves: Map<Holder, string | null>
+}
+
+// Why: the root is written once; a new size or name changes its attributes and keeps the pieces shown.
+/** @purity non-pure */
+function rootFor(host: Element, shown: ShownBeneath, picture: BeneathPicture, overlay: Element | null): Element | null {
+  if (shown.root === null) {
+    host.innerHTML = `${picture.head}</svg>`
+    shown.root = host.firstElementChild
+    if (overlay !== null) host.append(overlay)
+  } else if (picture.head !== shown.head) {
+    headAttributesOnto(host.ownerDocument, picture.head, shown.root)
+  }
+  shown.head = picture.head
+  // Why: the layers' cuts name the clip ids; a build that changes an id makes the holders anew, the pieces kept.
+  const cutIds = `${picture.groundClipId}|${picture.scrollClipId ?? ''}`
+  if (cutIds !== shown.cutIds) shown.holders = []
+  shown.cutIds = cutIds
+  return shown.root
+}
+
+// Spec: IF-1, IMPS-2054
+/** @purity non-pure */
+function piecesShown(document: Document, shown: ShownBeneath, picture: BeneathPicture, root: Element): void {
+  const runs = runsOf(picture.pieces)
+  const isSameHolders = runs.length === shown.holders.length &&
+    runs.every(/** @purity pure */ (run, at) => holderSignatureOf(run[0] as PicturePiece) === shown.holders[at]?.signature)
+  const old = isSameHolders ? [] : Array.from(root.children)
+  if (!isSameHolders) {
+    const layers = new Map<string, Element>()
+    shown.holders = runs.map(/** @purity non-pure */ (run) => holderOf(document, picture, run, layers, root))
+    shown.moves = new Map()
+  }
+  const placed = new Map<string, ShownPiece>()
+  for (const [at, run] of runs.entries()) placePieces(document, (shown.holders[at] as Holder).inner, run, shown.held, placed)
+  for (const one of old) one.remove()
+  shown.held = placed
+}
+
+// Spec: IF-1, IMPS-2053
+/** @purity non-pure */
+function holdersMoved(shown: ShownBeneath, shift: PictureShift): void {
+  for (const holder of shown.holders) {
+    const move = moveOf(holder.space, shift)
+    if (shown.moves.has(holder) && shown.moves.get(holder) === move) continue
+    shown.moves.set(holder, move)
+    if (move === null) holder.inner.removeAttribute('transform')
+    else holder.inner.setAttribute('transform', move)
+  }
+}
+
 /** @purity non-pure */
 export function domSvgSurface(host: Element): SvgSurface {
   const document = host.ownerDocument
-  let head = ''
-  let shownCutIds = ''
-  let shownPicture: BeneathPicture | null = null
-  let shownShift: PictureShift = { x: 0, y: 0 }
-  let root: Element | null = null
-  let holders: Holder[] = []
-  let held = new Map<string, ShownPiece>()
-  let moves = new Map<Holder, string | null>()
+  const shown: ShownBeneath = {
+    head: '', cutIds: '', picture: null, shift: { x: 0, y: 0 }, root: null, holders: [], held: new Map(), moves: new Map(),
+  }
   let lastOverlay = ''
   let overlay: Element | null = null
   return {
     // Spec: IF-1, IMPS-2053, IMPS-2054
     /** @purity non-pure */
     showBeneathPicture(picture: BeneathPicture, shift: PictureShift): void {
-      if (picture === shownPicture && shift.x === shownShift.x && shift.y === shownShift.y) return
-      shownPicture = picture
-      shownShift = shift
-      if (root === null) {
-        host.innerHTML = `${picture.head}</svg>`
-        root = host.firstElementChild
-        if (overlay !== null) host.append(overlay)
-      } else if (picture.head !== head) {
-        // Trap: the pieces shown stay; only the root's size and name change (IF-1: no refill of the host).
-        headAttributesOnto(document, picture.head, root)
-      }
-      head = picture.head
-      // Why: the layers' cuts name the clip ids; a build that changes an id makes the holders anew, the pieces kept.
-      const cutIds = `${picture.groundClipId}|${picture.scrollClipId ?? ''}`
-      if (cutIds !== shownCutIds) holders = []
-      shownCutIds = cutIds
+      if (picture === shown.picture && shift.x === shown.shift.x && shift.y === shown.shift.y) return
+      const isSamePicture = picture === shown.picture
+      shown.picture = picture
+      shown.shift = shift
+      const root = rootFor(host, shown, picture, overlay)
       if (root === null) return
-      const runs = runsOf(picture.pieces)
-      const isSameHolders = runs.length === holders.length &&
-        runs.every(/** @purity pure */ (run, at) => holderSignatureOf(run[0] as PicturePiece) === holders[at]?.signature)
-      if (!isSameHolders) {
-        const layers = new Map<string, Element>()
-        const old = Array.from(root.children)
-        holders = runs.map(/** @purity non-pure */ (run) => holderOf(document, picture, run, layers, root as Element))
-        moves = new Map()
-        const shown = new Map<string, ShownPiece>()
-        for (const [at, run] of runs.entries()) placePieces(document, (holders[at] as Holder).inner, run, held, shown)
-        for (const one of old) one.remove()
-        held = shown
-      } else {
-        const shown = new Map<string, ShownPiece>()
-        for (const [at, run] of runs.entries()) placePieces(document, (holders[at] as Holder).inner, run, held, shown)
-        held = shown
-      }
-      for (const holder of holders) {
-        const move = moveOf(holder.space, shift)
-        if (moves.has(holder) && moves.get(holder) === move) continue
-        moves.set(holder, move)
-        if (move === null) holder.inner.removeAttribute('transform')
-        else holder.inner.setAttribute('transform', move)
-      }
+      if (!isSamePicture) piecesShown(document, shown, picture, root)
+      holdersMoved(shown, shift)
     },
     /** @purity non-pure */
     showMarqueeOverlaySvg(svg: string): void {

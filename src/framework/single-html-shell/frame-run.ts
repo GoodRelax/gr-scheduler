@@ -49,7 +49,7 @@ import {
   type ScreenView,
   type ScreenViewReadings,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { beneathPictureSvgOf, marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
+import { marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import { readBrowserStored } from './browser-stored-values'
 import { GREATEST_KNOWN_SCHEMA_VERSION, pageBuildVersionUtc } from './document-file-flow'
 import { drainFieldEditNotices, spendFieldCommit } from './field-entry'
@@ -72,7 +72,7 @@ import {
   standingNoticesIn,
 } from './screen-session-queries'
 import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
-import { isSameData, isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
 import { familyPointedIn, rereadPartAfterDraw, type HintHolder } from './under-pointer-hold'
@@ -108,7 +108,7 @@ const VIEW_PLACE_FIELDS: ReadonlySet<string> = new Set<keyof DocumentSettings>([
 
 /** @purity pure */
 function isSameApartFromViewPlace(a: DocumentSettings, b: DocumentSettings): boolean {
-  return isSameRecord(a, b, (x, y, key) => VIEW_PLACE_FIELDS.has(key) || isSameData(x, y))
+  return isSameRecord(a, b, (x, y, key) => VIEW_PLACE_FIELDS.has(key) || Object.is(x, y))
 }
 
 // Trap: away from the stored zoom the drawn zoom is a fit read off the drawn layout, so only then is the layout a key.
@@ -457,7 +457,7 @@ export function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneath:
       surface.showMarqueeOverlaySvg(overlaySvg)
     }
     // Why: IR-4's census reads the pieces as one string, made only when a record asks (recordFrame).
-    return /** @purity pure */ () => `${beneathPictureSvgOf(beneath.picture, beneath.shift)}${overlaySvg}`
+    return /** @purity pure */ () => `${beneath.picture.head}${beneath.picture.pieces.map((one) => one.svg).join('')}</svg>${overlaySvg}`
   }
 }
 
@@ -596,8 +596,10 @@ export function runFrame(parts: FrameLoopParts): void {
     return
   }
   const drawnSvg = showScheduleCanvasPicture(parts, document, drawnSettings, values, chosenObjects, shapes)
+  /** @purity non-pure */
+  const recordThisFrame = (): void => recordFrame(parts, parts.interactionRecorder, isRecordingInteractionsIn(parts.readSession()) ? drawnSvg() : '', layout)
   if (screen === undefined) {
-    recordFrame(parts, parts.interactionRecorder, isRecordingInteractionsIn(parts.readSession()) ? drawnSvg() : '', layout)
+    recordThisFrame()
     return
   }
   const screenView =
@@ -612,7 +614,7 @@ export function runFrame(parts: FrameLoopParts): void {
   showScreenViewAndPlaceFocus(parts, screen, screenView)
   owePartReread(parts)
   // Why: recorded once the focus is placed, so IR-1 reads where this frame left it.
-  recordFrame(parts, parts.interactionRecorder, isRecordingInteractionsIn(parts.readSession()) ? drawnSvg() : '', layout)
+  recordThisFrame()
 }
 
 /** @purity non-pure */

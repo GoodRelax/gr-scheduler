@@ -288,7 +288,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `compareInstants` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#compareInstants` | -- | function compareInstants(a: number \| null, b: number \| null): number |
 | `plannedFinishOf` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#plannedFinishOf` | -- | function plannedFinishOf(task: Task): string |
 | `plannedStartInstantsOf` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#plannedStartInstantsOf` | -- | function plannedStartInstantsOf(schedule: ScheduleData): ReadonlyMap<number, number \| null> |
-| `taskGroupPathReaderOf` | file only | function | `src/entity/document-model/schedule/task-group-names.ts#taskGroupPathReaderOf` | -- | function taskGroupPathReaderOf(schedule: ScheduleData): (taskGroupId: string) => readonly string[] |
+| `taskGroupPathOf` | file only | function | `src/entity/document-model/schedule/task-group-names.ts#taskGroupPathOf` | -- | function taskGroupPathOf(schedule: ScheduleData, taskGroupId: string): readonly string[] |
 | `dayOnSideReader` | file only | function | `src/entity/document-model/schedule/working-calendar.ts#dayOnSideReader` | -- | function dayOnSideReader(): (text: StoredText, side: DateTimeSide) => CalendarDay \| null |
 | `MinuteSpan` | file only | interface | `src/entity/document-model/schedule/working-calendar.ts#MinuteSpan` | -- | interface MinuteSpan |
 | `WorkingCalendarReader` | file only | interface | `src/entity/document-model/schedule/working-calendar.ts#WorkingCalendarReader` | -- | interface WorkingCalendarReader |
@@ -402,7 +402,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `layoutInView` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#layoutInView` | PI-5 | `DocumentLayout` に表示位置を、横と縦の平行移動として当てる（`01-04-requirements.md` の 表 T-743 の `IMPS-2051`・`IMPS-2053`）。 |
 | `lengthTextOf` | entry | function | `src/entity/layout-engine/schedule-layout/name-label.ts#lengthTextOf` | PI-5 | 長さ（分）を `1d 2h`・`2h 30m`・`30m` の形で書く（`FR-158` の 表 T-375 の `TX-10`）。 |
 | `markerDiameterOf` | entry | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#markerDiameterOf` | PI-5 | 進捗ステータスマークの径。 |
-| `mayReachStackSafetyCap` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#mayReachStackSafetyCap` | -- | function mayReachStackSafetyCap(schedule: ScheduleData, drawn: DrawnSettings): boolean |
 | `MilestoneGlyph` | entry | type | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#MilestoneGlyph` | -- | type MilestoneGlyph = NonNullable<TaskStyle['milestoneShape']> |
 | `MORE_ASSIGNEES_MARK` | entry | const | `src/entity/layout-engine/schedule-layout/assignee-label.ts#MORE_ASSIGNEES_MARK` | PI-5 | 担当ラベルが、主担当のほかにも出す担当がいるときに名の後に続ける印「, …」（`FR-059`）。 |
 | `NOT_STORED_LABEL_SIZES` | entry | const | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#NOT_STORED_LABEL_SIZES` | PI-5 | 表 T-206 の `S-196` と `S-233` を刷った定数。 |
@@ -419,7 +418,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `snappedInstantAtX` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#snappedInstantAtX` | PI-5 | 横の位置を、寄せの単位で寄せた瞬間（分）として読む（`FR-103`） |
 | `StackSafetyCapStop` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#StackSafetyCapStop` | -- | interface StackSafetyCapStop |
 | `taskGroupAnchorIn` | entry | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#taskGroupAnchorIn` | PI-5 | 表示の上端の y を、`S-78` と `S-176` の組に直す —— 本コンポーネントの縦のスクロールの読み方の逆である。 |
-| `taskGroupIdsAtZoomY` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#taskGroupIdsAtZoomY` | -- | function taskGroupIdsAtZoomY(...probe: Parameters<typeof taskGroupPlacesAtZoomY>): readonly string[] |
 | `taskGroupIndexAtTopEdge` | entry | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#taskGroupIndexAtTopEdge` | PI-5 | 表示の上端の y が、スクロールするタスクグループのどれの区画に入るか（表 T-203 の `S-78` ・ `S-176`）。 |
 | `TaskGroupPlacement` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#TaskGroupPlacement` | -- | interface TaskGroupPlacement |
 | `taskGroupPlacesAtZoomY` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#taskGroupPlacesAtZoomY` | PI-5 | その倍率でのタスクグループの位置。 |
@@ -1122,10 +1120,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `baselinePartsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#baselinePartsOf` | -- | function baselinePartsOf(input: Parameters<typeof baselineOutlineParts>[0]): ReturnType<typeof baselineOutlineParts> |
 | `BeneathLayer` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#BeneathLayer` | -- | interface BeneathLayer<T> |
 | `beneathLayersOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#beneathLayersOf` | -- | function beneathLayersOf<T>(sources: Readonly<Partial<Record<PictureSource, readonly T[]>>>): readonly BeneathLayer<T>[] |
-| `BeneathPicture` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#BeneathPicture` | -- | interface BeneathPicture |
-| `beneathPictureFromSchedule` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureFromSchedule` | -- | function beneathPictureFromSchedule(inputs: SvgInputs, held: BeneathPicture \| null): BeneathPicture |
-| `beneathPictureShiftOf` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureShiftOf` | -- | function beneathPictureShiftOf(picture: BeneathPicture, layout: ScheduleLayout, regions: ScreenRegions): PictureShift \| null |
-| `beneathPictureSvgOf` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureSvgOf` | -- | function beneathPictureSvgOf(picture: BeneathPicture, shift: PictureShift): string |
+| `BeneathPicture` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#BeneathPicture` | PI-19 | 型。 |
+| `beneathPictureFromSchedule` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureFromSchedule` | PI-19 | 下の絵を断片の並び（`BeneathPicture`）で返す（表 T-065 の `IF-1`、`IMPS-2053`・`IMPS-2054`）。 |
+| `beneathPictureShiftOf` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureShiftOf` | PI-19 | 覚えた下の絵（`BeneathPicture`）を今のフレームの表示位置へ動かす平行移動の量（`PictureShift`）を返す。 |
 | `BeneathPointerReading` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#BeneathPointerReading` | PI-19 | 型。 |
 | `beneathPointerReadingOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#beneathPointerReadingOf` | PI-19 | 下の絵（表 T-065 の `IF-1`）が指から読むもの —— ガイドカーソルを描く点・指が中にある実績ダミーのタスク・指が掴み代に載った進捗ステータスマークのタスクを返す。 |
 | `boxOfPoints` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#boxOfPoints` | -- | function boxOfPoints(path: Path): ScreenRect \| null |
@@ -1157,10 +1154,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pictureDrawingOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pictureDrawingOf` | -- | function pictureDrawingOf(inputs: SvgInputs, reach?: PictureReach) |
 | `pictureHeadOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pictureHeadOf` | -- | function pictureHeadOf(inputs: SvgInputs, drawn: PictureDrawing): string |
 | `pictureId` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pictureId` | -- | function pictureId(seed: string): string |
-| `PicturePiece` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PicturePiece` | -- | interface PicturePiece |
-| `PictureShift` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PictureShift` | -- | interface PictureShift |
+| `PicturePiece` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PicturePiece` | PI-19 | 型。 |
+| `PictureShift` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PictureShift` | PI-19 | 型。 |
 | `PictureSource` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#PictureSource` | -- | type PictureSource = \| 'grid' \| 'fills' \| 'planPinned' \| 'plan' \| 'guidePinned' \| 'guide' \| 'actualPinned' \| 'actual' \| 'baselinePinned' \| 'baseline' \| 'link... |
-| `PieceCoordinateSpace` | entry | type | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PieceCoordinateSpace` | -- | type PieceCoordinateSpace = 'document' \| 'band' \| 'screen' |
+| `PieceCoordinateSpace` | entry | type | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PieceCoordinateSpace` | PI-19 | 型。 |
 | `pointsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pointsOf` | -- | function pointsOf(path: Path): string |
 | `rounded` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#rounded` | PI-19 | 座標を小数 2 桁へ丸めた文字にする（`NS-3`）。 |
 | `RulerClockRow` | entry | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerClockRow` | PI-19 | 型。 |
@@ -1498,7 +1495,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `writeScrollPlace` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void |
 | `DrawnPicture` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#DrawnPicture` | -- | interface DrawnPicture |
 | `drawnPictureHoldOf` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#drawnPictureHoldOf` | -- | function drawnPictureHoldOf() |
-| `isSameData` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameData` | -- | function isSameData(x: unknown, y: unknown): boolean |
 | `isSameDocumentLayoutInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameDocumentLayoutInputs` | -- | function isSameDocumentLayoutInputs(a: PictureInputs, b: PictureInputs): boolean |
 | `isSamePictureInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSamePictureInputs` | -- | function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean |
 | `isSameRecord` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameRecord` | -- | function isSameRecord( a: object, b: object, isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is, |
@@ -2783,4 +2779,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1291 name(s) leave through a public entry (664 of them published by table T-064), 1217 more are exported by a file and not by its entry.
+Totals: 1288 name(s) leave through a public entry (670 of them published by table T-064), 1216 more are exported by a file and not by its entry.

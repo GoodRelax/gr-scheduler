@@ -15,10 +15,19 @@ import {
   beneathPointerReadingOf,
   type BeneathPicture,
   type PictureShift,
-  type SvgInputs,
+  type svgFromSchedule,
   type ViewerValues,
 } from '../../adapter/svg-renderer/svg-renderer'
-import { isSameData, isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+
+type SvgInputs = Parameters<typeof svgFromSchedule>
+
+/** @purity pure */
+function isSameData(x: unknown, y: unknown): boolean {
+  if (Object.is(x, y)) return true
+  if (typeof x !== 'object' || typeof y !== 'object' || x === null || y === null) return false
+  return Array.isArray(x) === Array.isArray(y) && isSameRecord(x, y, isSameData)
+}
 
 // Why: the laid-out document and its shapes, held by CA-1 across a scroll; the pieces read them, not the view's copies.
 export interface HeldShapes {
@@ -26,7 +35,6 @@ export interface HeldShapes {
   readonly scheduleGeometry: ScheduleGeometry
 }
 
-// Spec: CA-1
 // Why: what the still pieces read; the view place, the frame's lines and the pointer's guide are left out (IMPS-2053).
 interface StillKey {
   readonly schedule: ScheduleData
@@ -40,7 +48,6 @@ interface StillKey {
   readonly hovered: { readonly pointerOnDummyTaskUid: number | null; readonly pointerOnMarkerTaskUid: number | null }
 }
 
-// Why: what the frame's own pieces read besides the still key: the view's layout and shapes, the lines and the guide.
 interface FrameKey {
   readonly layout: SvgInputs[2]
   readonly geometry: SvgInputs[3]
@@ -78,7 +85,7 @@ function keysOf(shapes: HeldShapes, inputs: SvgInputs): { readonly still: StillK
   }
 }
 
-// Why: the settings, the regions and the small values are new objects every frame; compared by identity, nothing is ever held.
+// Why: settings and small values are new objects each frame, so they compare as data.
 // Trap: the view place (S-77, S-78) is no key: the still pieces are moved to it (IMPS-2053).
 /** @purity pure */
 function isSameStillKey(held: StillKey, now: StillKey): boolean {
@@ -108,8 +115,7 @@ function isSameFrameKey(held: FrameKey, now: FrameKey): boolean {
 }
 
 // Spec: CA-1, IF-1, IMPS-2053, IMPS-2054, FR-080
-// Why: the pieces are kept while the still key holds; the frame's own pieces are built when the frame key moves;
-// beneathPictureShiftOf alone judges a rebuild (PI-19). A new laid-out document (a zoom) builds on the drawn range only.
+// Why: the pieces are kept while the still key holds; beneathPictureShiftOf alone judges a rebuild (PI-19).
 /** @purity non-pure */
 export function beneathPictureHoldOf(): (shapes: HeldShapes, ...inputs: SvgInputs) => ShownBeneathPicture {
   let held: HeldBeneathPicture | null = null

@@ -9,8 +9,6 @@ import {
   fixedFitSpanOf,
   groupDepthLimit,
   heightToNextTaskGroupOf,
-  mayReachStackSafetyCap,
-  taskGroupIdsAtZoomY,
   taskGroupAnchorIn,
   taskGroupPlacesAtZoomY,
   xFromDay,
@@ -23,6 +21,7 @@ import {
   SETTINGS_DEFAULTS,
   automaticallyShownDepthOf,
   type DocumentSettings,
+  type DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import type { ShowModeEvent } from '../../use-case/edit-document/edit-document'
@@ -194,27 +193,19 @@ function measuredAtScreenZoomX(context: InputContext, on: ZoomOnScreen): Documen
   return settingsAtDepth(settingsAtZoom(settingsOf(context.document), on.x, null), on.depth)
 }
 
-// Spec: FR-016, FR-018, ZE-1
 /** @purity pure */
-function taskGroupIdsAtZoomYIn(context: InputContext, measuredWith: DocumentSettings, zoomY: number): readonly string[] {
-  return taskGroupIdsAtZoomY(context.document.scheduleData, measuredWith, context.regions, zoomY, context.taskGroupControlsHeightPx)
-}
-
-/** @purity pure */
-function drawsSameTaskGroups(one: readonly string[], other: readonly string[]): boolean {
-  return one.length === other.length && one.every((taskGroupId, at) => taskGroupId === other[at])
+function drawsSameTaskGroups(one: readonly TaskGroupPlacement[], other: readonly TaskGroupPlacement[]): boolean {
+  return one.length === other.length && one.every((taskGroup, at) => taskGroup.taskGroupId === other[at]?.taskGroupId)
 }
 
 // Why: a depth that draws the same task groups changes nothing, so the step passes over it (CR-853 section 0.3 item 4).
 /** @purity pure */
 function effectiveDepthFrom(context: InputContext, on: ZoomOnScreen, direction: 1 | -1): number | null {
   const measuredWith = measuredAtScreenZoomX(context, on)
+  const now = taskGroupsAtZoomY(context, measuredWith, on.y)
   const deepest = drawnSettingsOf(measuredWith).maxGroupDepth
-  const first = on.depth + direction
-  if (first < 1 || first > deepest) return null
-  const now = taskGroupIdsAtZoomYIn(context, measuredWith, on.y)
-  for (let depth = first; depth >= 1 && depth <= deepest; depth += direction) {
-    if (!drawsSameTaskGroups(now, taskGroupIdsAtZoomYIn(context, settingsAtDepth(measuredWith, depth), on.y))) return depth
+  for (let depth = on.depth + direction; depth >= 1 && depth <= deepest; depth += direction) {
+    if (!drawsSameTaskGroups(now, taskGroupsAtZoomY(context, settingsAtDepth(measuredWith, depth), on.y))) return depth
   }
   return null
 }
@@ -300,11 +291,23 @@ export function zoomEntranceEndsOf(context: InputContext): ZoomEntranceEnds {
   }
 }
 
+// Spec: ST-7
+/** @purity pure */
+function mayStopAtStackCap(schedule: ScheduleData, drawn: DrawnSettings): boolean {
+  const members = new Map<string, number>()
+  for (const one of schedule.tasks ?? []) {
+    const count = (members.get(one.grs.taskGroupId) ?? 0) + 1
+    if (count > drawn.stackSafetyCap) return true
+    members.set(one.grs.taskGroupId, count)
+  }
+  return false
+}
+
 // Trap: void when ST-7 may cut the task groups, or once one task group's height reads another task group.
 /** @purity pure */
 function deepestFloorZoomYOf(context: InputContext, measuredWith: DocumentSettings): number | null {
   const top = floorZoomYOf(measuredWith)
-  if (top === null || mayReachStackSafetyCap(context.document.scheduleData, drawnSettingsOf(measuredWith))) return null
+  if (top === null || mayStopAtStackCap(context.document.scheduleData, drawnSettingsOf(measuredWith))) return null
   return top
 }
 

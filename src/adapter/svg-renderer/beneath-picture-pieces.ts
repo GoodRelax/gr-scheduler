@@ -244,6 +244,11 @@ function stillPictureOf(inputs: SvgInputs, built: PictureDrawing): StillPicture 
   }
 }
 
+/** @purity pure */
+function heightsOf(layout: ScheduleLayout): number {
+  return layout.taskGroups.reduce(/** @purity pure */ (sum, one) => sum + one.height, 0)
+}
+
 // Spec: CA-1, IMPS-2053
 /** @purity pure */
 function anchorOf(layout: ScheduleLayout, regions: ScreenRegions): PictureAnchor {
@@ -254,7 +259,7 @@ function anchorOf(layout: ScheduleLayout, regions: ScreenRegions): PictureAnchor
     pxPerDay: layout.pxPerDay,
     scrollingAt,
     scrollingY: layout.taskGroups[scrollingAt]?.y ?? 0,
-    heights: layout.taskGroups.reduce(/** @purity pure */ (sum, one) => sum + one.height, 0),
+    heights: heightsOf(layout),
     regions,
   }
 }
@@ -269,7 +274,7 @@ function isSameRect(a: ScreenRect, b: ScreenRect): boolean {
 /** @purity pure */
 export function beneathPictureShiftOf(picture: BeneathPicture, layout: ScheduleLayout, regions: ScreenRegions): PictureShift | null {
   const { anchor, reach } = picture
-  const heights = layout.taskGroups.reduce(/** @purity pure */ (sum, one) => sum + one.height, 0)
+  const heights = heightsOf(layout)
   const isSameRegions = (['scheduleCanvas', 'timeRuler', 'taskGroupArea'] as const).every(
     /** @purity pure */ (name) => isSameRect(anchor.regions[name], regions[name]),
   )
@@ -413,48 +418,4 @@ export function beneathPictureFromSchedule(inputs: SvgInputs, held: BeneathPictu
     reach,
     still,
   }
-}
-
-// Spec: IF-1, IMPS-2054
-/** @purity pure */
-function pieceRunsOf(pieces: readonly PicturePiece[]): readonly (readonly PicturePiece[])[] {
-  const runs: PicturePiece[][] = []
-  let last = ''
-  for (const piece of pieces) {
-    const signature = `${piece.layer}|${piece.clip}|${piece.space}`
-    const run = runs[runs.length - 1]
-    if (run !== undefined && signature === last) run.push(piece)
-    else runs.push([piece])
-    last = signature
-  }
-  return runs
-}
-
-// Spec: IF-1, IMPS-2053
-/** @purity pure */
-function pieceMoveOf(space: PieceCoordinateSpace, shift: PictureShift): string | null {
-  if (space === 'screen') return null
-  const y = space === 'document' ? shift.y : 0
-  if (shift.x === 0 && y === 0) return null
-  return `translate(${Math.round(shift.x * 100) / 100} ${Math.round(y * 100) / 100})`
-}
-
-// Spec: IF-1, IMPS-2053, IMPS-2054, IR-4
-// Why: the picture as one string, held the same way the surface holds it, for a record and for a check.
-/** @purity pure */
-export function beneathPictureSvgOf(picture: BeneathPicture, shift: PictureShift): string {
-  const layers = new Map<string, string[]>()
-  for (const run of pieceRunsOf(picture.pieces)) {
-    const first = run[0] as PicturePiece
-    const move = pieceMoveOf(first.space, shift)
-    const inner = `<g${move === null ? '' : ` transform="${move}"`}>${run.map(/** @purity pure */ (one) => one.svg).join('')}</g>`
-    const held = first.clip === 'belowBand' && picture.scrollClipId !== null ? `<g clip-path="url(#${picture.scrollClipId})">${inner}</g>` : inner
-    const layer = layers.get(first.layer) ?? []
-    layer.push(held)
-    layers.set(first.layer, layer)
-  }
-  const body = [...layers.entries()].map(/** @purity pure */ ([layer, held]) => (layer.startsWith('ZO-')
-    ? `<g clip-path="url(#${picture.groundClipId})"><g data-zo="${layer}">${held.join('')}</g></g>`
-    : `<g data-picture="${layer}">${held.join('')}</g>`))
-  return `${picture.head}${body.join('')}</svg>`
 }

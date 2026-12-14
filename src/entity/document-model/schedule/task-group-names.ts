@@ -20,18 +20,15 @@ export function taskGroupNameOf(schedule: ScheduleData, taskGroupId: string): st
 }
 
 // Spec: SQ-6, AT-53, AT-52
-// Why: the index of task groups is made once for every path asked of one schedule; one index per ask made a search of N task groups N x N.
 /** @purity pure */
-export function taskGroupPathReaderOf(schedule: ScheduleData): (taskGroupId: string) => readonly string[] {
+export function taskGroupPathOf(schedule: ScheduleData, taskGroupId: string): readonly string[] {
   const byId = new Map((schedule.taskGroups ?? []).map((taskGroup) => [taskGroup.id, taskGroup]))
-  return /** @purity pure */ (taskGroupId) => {
-    const path: string[] = []
-    let taskGroup = byId.get(taskGroupId)
-    // Why: the climb stops after as many steps as there are task groups, so a parent ring cannot hang it.
-    while (taskGroup !== undefined && path.length <= byId.size) {
-      path.push(nameOfTaskGroup(taskGroup))
-      taskGroup = taskGroup.parentTaskGroupId === undefined ? undefined : byId.get(taskGroup.parentTaskGroupId)
-    }
-    return path.reverse()
+  const path: string[] = []
+  let taskGroup = byId.get(taskGroupId)
+  // Why: the climb stops after as many steps as there are task groups, so a parent ring cannot hang it.
+  while (taskGroup !== undefined && path.length <= byId.size) {
+    path.push(nameOfTaskGroup(taskGroup))
+    taskGroup = taskGroup.parentTaskGroupId === undefined ? undefined : byId.get(taskGroup.parentTaskGroupId)
   }
+  return path.reverse()
 }

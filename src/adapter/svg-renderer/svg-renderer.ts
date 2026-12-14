@@ -53,7 +53,7 @@ import {
 } from './schedule-task-figures'
 
 export type { SvgSurface } from './svg-surface'
-export { beneathPictureFromSchedule, beneathPictureShiftOf, beneathPictureSvgOf } from './beneath-picture-pieces'
+export { beneathPictureFromSchedule, beneathPictureShiftOf } from './beneath-picture-pieces'
 export type { BeneathPicture, PicturePiece, PieceCoordinateSpace, PictureShift } from './beneath-picture-pieces'
 
 export { markerGlyphSvg } from './schedule-task-figures'

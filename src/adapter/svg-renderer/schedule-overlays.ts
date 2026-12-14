@@ -651,8 +651,7 @@ function watermarkParts(
 }
 
 // Spec: ZO-11
-// Why: FR-009 calls it a tentative dependency line, so it takes the line's own color, width and head.
-// Trap: the head is a definition, not ink: inside ZO-11's group it would sit in a drawn layer.
+// Why: FR-009's tentative line takes the line's color, width and head; the head is a definition, kept out of ZO-11.
 /** @purity pure */
 function tentativeLinkParts(
   link: DrawnGeometry['dependencies'][number] | null, settings: DrawnSettings, themed: (specTableRowId: string) => string, width: number, height: number,
@@ -666,7 +665,6 @@ function tentativeLinkParts(
   return { defsParts: [arrow], layerParts: [line] }
 }
 
-// Spec: ZO-11, ZO-12
 /** @purity pure */
 export function tentativeAndWatermarkOf(inputs: SvgInputs, drawn: PictureDrawing): { readonly tentative: DefsAndLayer; readonly watermark: DefsAndLayer } {
   const { drawing, dark, width, height } = drawn

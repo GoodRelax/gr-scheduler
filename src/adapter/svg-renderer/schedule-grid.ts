@@ -309,18 +309,23 @@ function hourRowMarks(
   keyHead = 'ruler-hour',
 ): readonly RulerMark[] {
   const stride = hourStrideOf(layout.pxPerDay, settings)
-  const out: RulerMark[] = []
-  for (let hour = serialOf(dayAtX(axis, row.left - row.reach)) * HOURS_PER_DAY; ; hour += stride) {
-    const instant = hour * MINUTES_PER_HOUR
-    const x = axis.xOfWall(instant)
-    if (x >= row.right + row.reach) break
-    if (x < row.left - row.reach) continue
-    out.push(
-      tickMarkOf(x, row, look.rule, `${keyHead}-tick-${instant}`),
-      labelMarkOf(x, row, settings, look.ink, `${keyHead}-label-${instant}`, String(hour % HOURS_PER_DAY)),
-    )
+  const first = serialOf(dayAtX(axis, row.left - row.reach)) * HOURS_PER_DAY
+  return rowStepsOf(row, first, stride, /** @purity pure */ (hour) => axis.xOfWall(hour * MINUTES_PER_HOUR)).flatMap(
+    /** @purity pure */ ({ at: hour, x }) => [
+      tickMarkOf(x, row, look.rule, `${keyHead}-tick-${hour * MINUTES_PER_HOUR}`),
+      labelMarkOf(x, row, settings, look.ink, `${keyHead}-label-${hour * MINUTES_PER_HOUR}`, String(hour % HOURS_PER_DAY)),
+    ],
+  )
+}
+
+/** @purity pure */
+function rowStepsOf(row: RulerRowBox, first: number, stride: number, xOf: (at: number) => number): readonly { at: number; x: number }[] {
+  const out: { at: number; x: number }[] = []
+  for (let at = first; ; at += stride) {
+    const x = xOf(at)
+    if (x >= row.right + row.reach) return out
+    if (x >= row.left - row.reach) out.push({ at, x })
   }
-  return out
 }
 
 /** @purity pure */
@@ -340,15 +345,13 @@ const WIDEST_ZONE_DATE = '12/31'
 function zoneDateRowMarks(axis: RulerAxis, layout: ScheduleLayout, settings: DrawnSettings, row: RulerRowBox, look: RulerInk, keyHead: string): readonly RulerMark[] {
   const room = labelWidth(WIDEST_ZONE_DATE, rulerFontSizePxOf(settings), settings) + settings.rulerLabelGap
   const stride = Math.max(1, Math.ceil(room / Math.max(0.001, layout.pxPerDay)))
-  const out: RulerMark[] = []
-  for (let serial = Math.floor(serialOf(dayAtX(axis, row.left - row.reach)) / stride) * stride; ; serial += stride) {
-    const x = axis.xOfWall(serial * MINUTES_PER_CALENDAR_DAY)
-    if (x >= row.right + row.reach) break
-    if (x < row.left - row.reach) continue
-    const day = dayOfSerial(serial)
-    out.push(labelMarkOf(x, row, settings, look.ink, `${keyHead}-label-${serial}`, `${day.month}/${day.day}`))
-  }
-  return out
+  const first = Math.floor(serialOf(dayAtX(axis, row.left - row.reach)) / stride) * stride
+  return rowStepsOf(row, first, stride, /** @purity pure */ (serial) => axis.xOfWall(serial * MINUTES_PER_CALENDAR_DAY)).map(
+    /** @purity pure */ ({ at: serial, x }) => {
+      const day = dayOfSerial(serial)
+      return labelMarkOf(x, row, settings, look.ink, `${keyHead}-label-${serial}`, `${day.month}/${day.day}`)
+    },
+  )
 }
 
 interface RulerInk {
@@ -508,6 +511,15 @@ function dayTickRowMarks(
   return out
 }
 
+/** @purity pure */
+function rulerRuleMarkOf(band: ScreenRect, y: number, rule: string, key: string): RulerMark {
+  return bandMarkOf(
+    `<line x1="${rounded(band.x)}" y1="${rounded(y)}" x2="${rounded(band.x + band.width)}" y2="${rounded(y)}"` +
+      ` stroke="${rule}" stroke-width="1"${figureKey(key)}/>`,
+    key,
+  )
+}
+
 // Spec: FR-017, IMPS-707, IMPS-708, IMPS-709, IMPS-717, TM-1, TM-2, TM-3, TM-4, IMPS-1745, IMPS-2053
 // Why: built reach past the band's ends; rulerMarksShownAt picks what a frame shows, so a built ruler moves without a rebuild.
 /** @purity pure */
@@ -537,14 +549,7 @@ export function rulerPlanOf(
   for (const [index, row] of rows.entries()) {
     const top = band.y + index * taskGroupHeight
     const baseline = rulerBaselineOf(top, settings)
-    if (index > 0) {
-      out.push(bandMarkOf(
-        `<line x1="${rounded(band.x)}" y1="${rounded(top)}"` +
-          ` x2="${rounded(right)}" y2="${rounded(top)}"` +
-          ` stroke="${rule}" stroke-width="1"${figureKey(`ruler-${row}-rule`)}/>`,
-        `ruler-${row}-rule`,
-      ))
-    }
+    if (index > 0) out.push(rulerRuleMarkOf(band, top, rule, `ruler-${row}-rule`))
     const box: RulerRowBox = { top, height: taskGroupHeight, baseline, left: band.x, right, reach, at: index }
     if (row === 'hour') {
       out.push(...hourRowMarks(axis, layout, settings, box, { ink, rule }))
@@ -555,12 +560,7 @@ export function rulerPlanOf(
   }
   out.push(
     ...zoneRowMarks(layout, settings, band, dataRegion, { ink, rule }, reach, rows.length),
-    bandMarkOf(
-      `<line x1="${rounded(band.x)}" y1="${rounded(band.y + band.height)}"` +
-        ` x2="${rounded(right)}" y2="${rounded(band.y + band.height)}"` +
-        ` stroke="${rule}" stroke-width="1"${figureKey('ruler-foot-rule')}/>`,
-      'ruler-foot-rule',
-    ),
+    rulerRuleMarkOf(band, band.y + band.height, rule, 'ruler-foot-rule'),
   )
   return { left: band.x, right, marks: out }
 }
