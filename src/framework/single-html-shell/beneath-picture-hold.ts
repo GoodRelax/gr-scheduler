@@ -78,22 +78,27 @@ function keysOf(shapes: HeldShapes, inputs: SvgInputs): { readonly still: StillK
   }
 }
 
-// Why: settings and small values are new objects each frame, so they compare as data.
+const ZOOM_SETTINGS: ReadonlySet<string> = new Set(['dayWidthPx', 'verticalZoom'])
+
+// Why: settings compare as data; a zoom (S-75, S-76) is no read, beneathPictureShiftOf judges it (CA-1 3, trigger 2).
 // Trap: the view place (S-77, S-78) is no key: the still pieces are moved to it (IMPS-2053).
 /** @purity pure */
-function isSameStillKey(held: StillKey, now: StillKey): boolean {
-  return (
+function stillChangeOf(held: StillKey, now: StillKey): 'none' | 'zoom' | 'reads' {
+  const isSameShapes = held.shapes.documentLayout === now.shapes.documentLayout && held.shapes.scheduleGeometry === now.shapes.scheduleGeometry
+  const isSameZoom = isSameRecord(held.settings, now.settings, (x, y, key) => !ZOOM_SETTINGS.has(key) || isSameData(x, y))
+  const isSameReads = (
     held.schedule === now.schedule &&
-    held.shapes.documentLayout === now.shapes.documentLayout &&
-    held.shapes.scheduleGeometry === now.shapes.scheduleGeometry &&
     held.selection === now.selection &&
     isSameRecord(held.viewer, now.viewer, isSameData) &&
     isSameData(held.watermark, now.watermark) &&
     isSameData(held.weekdayWords, now.weekdayWords) &&
-    isSameRecord(held.settings, now.settings, (x, y, key) => key === 'scrollPosition' || isSameData(x, y)) &&
+    isSameRecord(held.settings, now.settings, (x, y, key) => key === 'scrollPosition' || ZOOM_SETTINGS.has(key) || isSameData(x, y)) &&
     isSameScreenRegions(held.regions, now.regions) &&
     isSameData(held.hovered, now.hovered)
   )
+  if (!isSameReads) return 'reads'
+  if (isSameZoom && isSameShapes) return 'none'
+  return isSameZoom ? 'reads' : 'zoom'
 }
 
 /** @purity pure */
@@ -108,17 +113,19 @@ function isSameFrameKey(held: FrameKey, now: FrameKey): boolean {
 }
 
 // Spec: CA-1, IF-1, IMPS-2053, IMPS-2054, FR-080
-// Why: the pieces are kept while the still key holds; beneathPictureShiftOf alone judges a rebuild (PI-19).
+// Why: the still key judges trigger 1 (what the picture reads); beneathPictureShiftOf judges trigger 2 (CA-1 3, PI-19).
 /** @purity non-pure */
 export function beneathPictureHoldOf(): (shapes: HeldShapes, ...inputs: SvgInputs) => ShownBeneathPicture {
   let held: HeldBeneathPicture | null = null
   return /** @purity non-pure */ (shapes, ...inputs) => {
     const keys = keysOf(shapes, inputs)
-    const isStillKept = held !== null && isSameStillKey(held.still, keys.still)
-    if (held !== null && isStillKept && isSameFrameKey(held.frame, keys.frame)) return held
-    // Why: only a scroll or a pan keeps the still key; its rebuild builds past the drawn range, any other on it (IMPS-2053).
-    const picture = beneathPictureFromSchedule(inputs, isStillKept && held !== null ? held.picture : null)
-    const shift = beneathPictureShiftOf(picture, inputs[2], inputs[4]) ?? { x: 0, y: 0 }
+    const change = held === null ? 'reads' : stillChangeOf(held.still, keys.still)
+    if (held !== null && change === 'none' && isSameFrameKey(held.frame, keys.frame)) return held
+    // Trap: a zoom that leaves the scale as it was is held as a read, so the pieces are never moved stale.
+    const isZoomRebuilt = change === 'zoom' && held !== null && beneathPictureShiftOf(held.picture, inputs[2]) === null
+    const kept = held !== null && (change === 'none' || isZoomRebuilt) ? held.picture : null
+    const picture = beneathPictureFromSchedule(inputs, kept)
+    const shift = beneathPictureShiftOf(picture, inputs[2]) ?? { x: 0, y: 0 }
     held = { ...keys, picture, shift }
     return held
   }

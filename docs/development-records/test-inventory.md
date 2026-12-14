@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1445 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 284 | 5018 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 284 | 5020 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1079 | 13661 | 13 | 1 | 14 | 6 |
+| **all** | | | 1079 | 13663 | 13 | 1 | 14 | 6 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -202,7 +202,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-894-imps-2038-a-scroll-pulls-on-the-view.test.ts` | drawnPictureHoldOf (non-pure), emptySelection (pure), geometryFromLayout (pure), grabSizesOf (pure), itemAtPointer (untagged), layoutFromSchedule (pure), regionsFromScreen (pure), screenPulledGeometryOf (pure) | - | 1 rows |
 | `tests/unit/cr-896-imps-2075-2077-the-drawing-frame-judges-the-lines.test.ts` | drawnPictureHoldOf (non-pure), drawnSettingsOf (pure), emptySelection (pure), geometryFromLayout (pure), grabSizesOf (pure), itemAtPointer (untagged), placedEndOf (pure) | - | 4 rows |
 | `tests/unit/cr-896-scn-124-the-lines-are-chosen-as-t-303-says.test.ts` | drawnPictureHoldOf (non-pure), emptySelection (pure) | - | 5 rows |
-| `tests/unit/cr-897-scn-127-the-moved-picture-is-the-rebuilt-picture.test.ts` | beneathPictureFromSchedule (pure), beneathPictureHoldOf (non-pure), drawnPictureHoldOf (non-pure), emptySelection (pure), regionsFromScreen (pure) | - | T-065 |
+| `tests/unit/cr-897-scn-127-the-moved-picture-is-the-rebuilt-picture.test.ts` | beneathPictureFromSchedule (pure), beneathPictureHoldOf (non-pure), drawnPictureHoldOf (non-pure), emptySelection (pure), regionsFromScreen (pure) | - | FR-098, T-065 |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2980-a-marker-pulled-with-many-moves-puts-the-actual.test.ts` | - | - | FR-107, T-270, T-273 |
@@ -1265,7 +1265,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-894-imps-2038-a-scroll-pulls-on-the-view.test.ts` | 5 | - | - | - | CA-1 | - | - | - | - |
 | `tests/unit/cr-896-imps-2075-2077-the-drawing-frame-judges-the-lines.test.ts` | 7 | - | - | - | EL-10, EL-11, EL-12, RT-6 | - | - | - | - |
 | `tests/unit/cr-896-scn-124-the-lines-are-chosen-as-t-303-says.test.ts` | 3 | - | - | - | EL-1, EL-3, EL-6, EL-9, EL-19 | - | - | - | - |
-| `tests/unit/cr-897-scn-127-the-moved-picture-is-the-rebuilt-picture.test.ts` | 6 | - | - | T-065 | CA-1, IF-1, OD-6 | - | - | - | - |
+| `tests/unit/cr-897-scn-127-the-moved-picture-is-the-rebuilt-picture.test.ts` | 8 | FR-098 | - | T-065 | CA-1, IF-1, OD-6 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2980-a-marker-pulled-with-many-moves-puts-the-actual.test.ts` | 7 | FR-107 | - | T-270, T-273 | GO-9, LP-1, PE-8, PE-10, S-129, S-208 | - | - | - | - |

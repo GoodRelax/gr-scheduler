@@ -5,7 +5,7 @@
 
 import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { xFromDay, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
+import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { pulledFiguresOf } from './pulled-labels'
 import { gridParts, rulerMarksShownAt, type PictureReach, type RulerPlan } from './schedule-grid'
 import { jumpLandingRingParts, overlayParts, parentTaskParts, tentativeAndWatermarkOf } from './schedule-overlays'
@@ -77,7 +77,6 @@ interface PictureAnchor {
   readonly scrollingAt: number
   readonly scrollingY: number
   readonly heights: number
-  readonly regions: ScreenRegions
 }
 
 // Spec: CA-1, IMPS-2053, IMPS-2038
@@ -251,7 +250,7 @@ function heightsOf(layout: ScheduleLayout): number {
 
 // Spec: CA-1, IMPS-2053
 /** @purity pure */
-function anchorOf(layout: ScheduleLayout, regions: ScreenRegions): PictureAnchor {
+function anchorOf(layout: ScheduleLayout): PictureAnchor {
   const scrollingAt = layout.taskGroups.findIndex(/** @purity pure */ (one) => one.isPinned !== true)
   return {
     originDay: layout.originDay,
@@ -260,25 +259,20 @@ function anchorOf(layout: ScheduleLayout, regions: ScreenRegions): PictureAnchor
     scrollingAt,
     scrollingY: layout.taskGroups[scrollingAt]?.y ?? 0,
     heights: heightsOf(layout),
-    regions,
   }
 }
 
 /** @purity pure */
-function isSameRect(a: ScreenRect, b: ScreenRect): boolean {
-  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+function isSameZoom(anchor: PictureAnchor, layout: ScheduleLayout): boolean {
+  return layout.pxPerDay === anchor.pxPerDay && heightsOf(layout) === anchor.heights
 }
 
 // Spec: CA-1, IMPS-2053, IF-1
-// Why: the one judge of a rebuild (PI-19): null once the drawn range leaves the built range or the zoom or regions differ.
+// Why: trigger 2 only (PI-19): null once the drawn range leaves the built range or the zoom differs; UF-206 judges 1.
 /** @purity pure */
-export function beneathPictureShiftOf(picture: BeneathPicture, layout: ScheduleLayout, regions: ScreenRegions): PictureShift | null {
+export function beneathPictureShiftOf(picture: BeneathPicture, layout: ScheduleLayout): PictureShift | null {
   const { anchor, reach } = picture
-  const heights = heightsOf(layout)
-  const isSameRegions = (['scheduleCanvas', 'timeRuler', 'taskGroupArea'] as const).every(
-    /** @purity pure */ (name) => isSameRect(anchor.regions[name], regions[name]),
-  )
-  if (layout.pxPerDay !== anchor.pxPerDay || heights !== anchor.heights || !isSameRegions) return null
+  if (!isSameZoom(anchor, layout)) return null
   const x = anchor.originDay === null ? layout.originX - anchor.originX : xFromDay(layout, anchor.originDay) - anchor.originX
   const y = (layout.taskGroups[anchor.scrollingAt]?.y ?? anchor.scrollingY) - anchor.scrollingY
   if (Math.abs(x) > reach.x || Math.abs(y) > reach.y) return null
@@ -394,18 +388,18 @@ function piecesOf(shown: { readonly sources: Sources; readonly defs: readonly So
 }
 
 // Spec: IF-1, IMPS-2053, IMPS-2054, CA-1, FR-080
-// Why: held is moved while beneathPictureShiftOf allows, else built past the drawn range; with none held, on it.
+// Why: held is moved while beneathPictureShiftOf allows, else rebuilt past the drawn range; on it only for a zoom.
 // Trap: the screen picture only; the export stays svgFromSchedule (FR-080).
 /** @purity pure */
 export function beneathPictureFromSchedule(inputs: SvgInputs, held: BeneathPicture | null): BeneathPicture {
   const [, , layout, , regions] = inputs
-  const kept = held === null ? null : beneathPictureShiftOf(held, layout, regions)
+  const kept = held === null ? null : beneathPictureShiftOf(held, layout)
   const drawn = pictureDrawingOf(inputs)
   if (held !== null && kept !== null) {
     return { ...held, pieces: piecesOf(shownSourcesOf(inputs, held.still, drawn, kept), held.still, drawn, kept.x) }
   }
   const area = regions.taskGroupArea
-  const reach = held !== null ? { x: area.width, y: area.height } : NO_REACH
+  const reach = held !== null && !isSameZoom(held.anchor, layout) ? NO_REACH : { x: area.width, y: area.height }
   const built = pictureDrawingOf(inputs, reach)
   const still = stillPictureOf(inputs, built)
   const atAnchor = { x: 0, y: 0 }
@@ -414,7 +408,7 @@ export function beneathPictureFromSchedule(inputs: SvgInputs, held: BeneathPictu
     groundClipId: /id="([^"]*)"/.exec(still.defs.find(/** @purity pure */ (one) => one.key.startsWith('defs-still|') && one.svg.includes('grs-ground-clip-'))?.svg ?? '')?.[1] ?? '',
     scrollClipId: drawn.hasPinnedTaskGroups ? drawn.scrollClipId : null,
     pieces: piecesOf(shownSourcesOf(inputs, still, drawn, atAnchor), still, drawn, 0),
-    anchor: anchorOf(layout, regions),
+    anchor: anchorOf(layout),
     reach,
     still,
   }

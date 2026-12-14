@@ -39,10 +39,14 @@ interface ViewPlace {
   readonly dayWidthPx?: number
 }
 
-const settingsAt = (place: ViewPlace): DocumentSettings => {
+// Why: the pinned path puts a band of pinned task groups over the scrolling ones (FR-098), cut below it ('belowBand').
+const PINNED: Partial<DocumentSettings> = { pinnedTaskGroupIds: [TASK_GROUP_IDS[3] as string, TASK_GROUP_IDS[10] as string] }
+
+const settingsAt = (place: ViewPlace, extra: Partial<DocumentSettings> = {}): DocumentSettings => {
   const whole = Math.floor(place.days)
   return {
     ...MEASURING.documentSettings,
+    ...extra,
     ...(place.dayWidthPx === undefined ? {} : { dayWidthPx: place.dayWidthPx }),
     scrollPosition: {
       type: 'fixed',
@@ -60,12 +64,12 @@ interface Frame {
 }
 
 // Summary: framesOf() runs the shell's two holders over the view places, one frame each, as frame-run does.
-const framesOf = (places: readonly ViewPlace[]): readonly Frame[] => {
+const framesOf = (places: readonly ViewPlace[], extra: Partial<DocumentSettings> = {}): readonly Frame[] => {
   const drawnPictureAt = drawnPictureHoldOf()
   const beneathPictureAt = beneathPictureHoldOf()
   const selection = emptySelection()
   return places.map((place) => {
-    const settings = settingsAt(place)
+    const settings = settingsAt(place, extra)
     const regions = regionsFromScreen(FULL_HD, settings)
     const drawn = drawnPictureAt({
       schedule: SCHEDULE, settings, regions, taskGroupControlsHeightPx: undefined, selection, dualCursor: null,
@@ -149,8 +153,6 @@ const mismatchOf = (moved: PicturePiece, shift: PictureShift, rebuilt: PicturePi
   return null
 }
 
-const byKey = (picture: BeneathPicture): ReadonlyMap<string, PicturePiece> => new Map(picture.pieces.map((one) => [one.key, one]))
-
 interface Lanes {
   readonly left: number
   readonly right: number
@@ -159,44 +161,65 @@ interface Lanes {
 }
 
 // Why: a task group's band and rule and the non-working shade span the built range (OD-6), so their ends follow the
-// anchor; what the lanes show of them is held to the rebuild instead (asked of the Designer with this change).
+// anchor; what the clip shows of them is held to the new picture instead (IMPS-2053, SCN-127).
 const SPANS_BUILT_RANGE = /^ZO-7\|grid\|(task-group-.*-(band|rule)|non-working-days)$/
 
-const visibleOf = (piece: PicturePiece, shift: PictureShift, lanes: Lanes): readonly number[] => {
+// Why: the box a piece's clip cuts it to; 'belowBand' is the lanes below the pinned band, 'none' cuts nothing.
+const clipOf = (piece: PicturePiece, frame: Frame): Lanes | null => {
+  const area = frame.inputs[4].taskGroupArea
+  const lanes = { left: area.x, right: area.x + area.width, top: area.y, bottom: area.y + area.height }
+  if (piece.clip === 'none') return null
+  return piece.clip === 'belowBand' ? { ...lanes, top: frame.inputs[2].scrollAreaY ?? area.y } : lanes
+}
+
+// Summary: visibleOf() gives the part of a rect, a line or a run of bands its clip shows, moved by the shift; null when
+// the piece's shape is none of those, so it counts as shown.
+const visibleOf = (piece: PicturePiece, shift: PictureShift, clip: Lanes): readonly number[] | null => {
   const dx = piece.space === 'screen' ? 0 : shift.x
   const dy = piece.space === 'document' ? shift.y : 0
   const number = (name: string): number => Number(new RegExp(` ${name}="([-\\d.]+)"`).exec(piece.svg)?.[1])
-  const across = (from: number, to: number): readonly number[] => {
-    const [left, right] = [Math.max(lanes.left, from + dx), Math.min(lanes.right, to + dx)]
-    return right > left ? [left, right] : []
+  const span = (from: number, to: number, low: number, high: number): readonly number[] => {
+    const [start, end] = [Math.max(low, Math.min(from, to)), Math.min(high, Math.max(from, to))]
+    return end > start || (end === start && from === to) ? [start, end] : []
   }
-  if (piece.svg.startsWith('<rect')) {
-    const [top, bottom] = [Math.max(lanes.top, number('y') + dy), Math.min(lanes.bottom, number('y') + number('height') + dy)]
-    return bottom > top ? [...across(number('x'), number('x') + number('width')), top, bottom] : []
+  const box = (left: number, right: number, top: number, bottom: number): readonly number[] => {
+    const across = span(left + dx, right + dx, clip.left, clip.right)
+    const down = span(top + dy, bottom + dy, clip.top, clip.bottom)
+    return across.length === 0 || down.length === 0 ? [] : [...across, ...down]
   }
-  if (piece.svg.startsWith('<line')) return [...across(number('x1'), number('x2')), number('y1') + dy]
+  if (piece.svg.startsWith('<rect')) return box(number('x'), number('x') + number('width'), number('y'), number('y') + number('height'))
+  if (piece.svg.startsWith('<line')) return box(number('x1'), number('x2'), number('y1'), number('y2'))
   const runs = [...piece.svg.matchAll(/M(-?[\d.]+) (-?[\d.]+) H(-?[\d.]+) V(-?[\d.]+)/g)]
-  return runs.flatMap((run) => across(Number(run[1]), Number(run[3])))
+  if (runs.length === 0) return null
+  return runs.flatMap((run) => box(Number(run[1]), Number(run[3]), Number(run[2]), Number(run[4])))
 }
+
+// Why: SCN-127 counts the pieces with a part inside their clip; a piece wholly outside it shows nothing (IMPS-2053).
+const shownKeysOf = (picture: BeneathPicture, shift: PictureShift, frame: Frame): ReadonlyMap<string, PicturePiece> =>
+  new Map(picture.pieces.filter((one) => {
+    const clip = clipOf(one, frame)
+    const visible = clip === null ? null : visibleOf(one, shift, clip)
+    return visible === null || visible.length > 0
+  }).map((one) => [one.key, one]))
 
 // Summary: expectRebuiltPicture() holds a shown frame to the picture built afresh at that frame's view place.
 const expectRebuiltPicture = (frame: Frame, at: number): void => {
   // Why: SCN-127 compares with the picture built afresh at this frame's view place, nothing held.
   const rebuilt = beneathPictureFromSchedule(frame.inputs, null)
-  const area = frame.inputs[4].taskGroupArea
-  const lanes = { left: area.x, right: area.x + area.width, top: area.y, bottom: area.y + area.height }
-  const shown = byKey(frame.shown.picture)
-  const fresh = byKey(rebuilt)
+  const atAnchor = { x: 0, y: 0 }
+  const shown = shownKeysOf(frame.shown.picture, frame.shown.shift, frame)
+  const fresh = shownKeysOf(rebuilt, atAnchor, frame)
   expect([...shown.keys()].sort(), `frame ${at}: the keys shown`).toEqual([...fresh.keys()].sort())
   for (const [key, piece] of shown) {
     const other = fresh.get(key) as PicturePiece
     // Why: a task pulled this frame is built on the screen (IMPS-2038), the rebuild holds it in the document; the place is the same.
     expect({ layer: piece.layer, clip: piece.clip }, `frame ${at}: ${key}`).toEqual({ layer: other.layer, clip: other.clip })
-    if (SPANS_BUILT_RANGE.test(key)) {
-      const shown = visibleOf(piece, frame.shown.shift, lanes)
-      const fresh = visibleOf(other, { x: 0, y: 0 }, lanes)
-      expect(shown.length, `frame ${at}: ${key}`).toBe(fresh.length)
-      for (const [index, value] of shown.entries()) expect(Math.abs(value - (fresh[index] ?? Number.NaN)), `frame ${at}: ${key}`).toBeLessThanOrEqual(ALLOWED_PX)
+    const clip = clipOf(piece, frame)
+    if (SPANS_BUILT_RANGE.test(key) && clip !== null) {
+      const shownPart = visibleOf(piece, frame.shown.shift, clip) ?? []
+      const freshPart = visibleOf(other, atAnchor, clip) ?? []
+      expect(shownPart.length, `frame ${at}: ${key}`).toBe(freshPart.length)
+      for (const [index, value] of shownPart.entries()) expect(Math.abs(value - (freshPart[index] ?? Number.NaN)), `frame ${at}: ${key}`).toBeLessThanOrEqual(ALLOWED_PX)
       continue
     }
     expect(mismatchOf(piece, frame.shown.shift, other), `frame ${at}: ${key}`).toBeNull()
@@ -220,7 +243,7 @@ const downPlaces = (from: ViewPlace): readonly ViewPlace[] =>
 // Spec: SCN-127
 describe('SCN-127 the manuscript the cases below are driven by', () => {
   it.each([
-    '見せる断片の鍵の集合を、そのフレームの表示位置で下の絵を組み直したときと同じにする',
+    '切り抜きの中に見える部分を持つ断片の鍵の集合を、そのフレームの表示位置で下の絵を新しく組んだときと同じにする',
     '見せる断片の各座標に平行移動の量を足した値を、組み直した断片の同じ座標と 0.01 px 以内で一致させる',
     '描く範囲が組む範囲の外へ出るフレームの前に、組む範囲を組み直す',
     '送る間のほかのフレームで、表示位置で中身の変わらない下の絵の断片を組み直さない',
@@ -268,6 +291,20 @@ describe('SCN-127 a scroll across, a scroll down, a pan and a zoom show the pict
     const zoom = frames[frames.length - 1] as Frame
     expect(zoom.shown.picture.still).not.toBe(frames[frames.length - 2]?.shown.picture.still)
     expect(zoom.shown.shift).toEqual({ x: 0, y: 0 })
+    expect(zoom.shown.picture.reach).toEqual({ x: 0, y: 0 })
+  })
+
+  it('the first frame, with nothing held, builds on the built range (CA-1 3)', () => {
+    const area = (frames[0] as Frame).inputs[4].taskGroupArea
+    expect((frames[0] as Frame).shown.picture.reach).toEqual({ x: area.width, y: area.height })
+  })
+
+  it('with two task groups pinned, every frame across, down and back shows the picture built afresh', () => {
+    const back = Array.from({ length: 30 }, (_none, at) => ({ ...(down[down.length - 1] as ViewPlace), days: last.days - (at * STEP_PX) / DAY_WIDTH_PX }))
+    const pinned = framesOf([...across, ...down, ...back], PINNED)
+    expect(pinned[0]?.shown.picture.scrollClipId).not.toBeNull()
+    expect(pinned.some((frame) => frame.shown.picture.pieces.some((one) => one.clip === 'belowBand'))).toBe(true)
+    pinned.forEach(expectRebuiltPicture)
   })
 
   it('the ruler is not cut at the band: its pieces stand in no clip', () => {
