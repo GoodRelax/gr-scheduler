@@ -222,7 +222,7 @@ function host(): SvgSurface {
   ;(globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = (
     callback: Waiting,
   ): number => waiting.push(callback)
-  return { showMarqueeOverlaySvg: () => undefined, showSvg: () => {} }
+  return { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => {} }
 }
 
 afterEach(() => {

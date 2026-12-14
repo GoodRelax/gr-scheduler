@@ -10,6 +10,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { day, dayWidthFor, documentOf, link } from '../unit/t-394-stage'
 import { pointer, restoreAnimationFrame, surfaceOfEntrance, watermarkUnlockAnswer } from './cr-740-stage'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 afterEach(restoreAnimationFrame)
 
@@ -56,7 +57,7 @@ function bench(document: Document): Bench {
     },
   } as unknown as Rasterizer
   const loop = frameLoop(
-    { showSvg: (svg: string) => void pictures.push(svg), showMarqueeOverlaySvg: () => undefined } as never,
+    { showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)), showMarqueeOverlaySvg: () => undefined } as never,
     document,
     SCREEN,
     { surface, language: 'en', readWatermarkUnlockAnswer: watermarkUnlockAnswer },

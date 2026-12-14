@@ -191,7 +191,7 @@ function stage(scene: Scene): Stage {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
   drain()
   return {
     loop,

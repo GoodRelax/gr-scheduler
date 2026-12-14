@@ -73,7 +73,7 @@ export function shell(document: Document = longDocument(), language: 'ja' | 'en'
     readScreenPartAt: () => drawn,
   } as unknown as ScreenSurface
   const loop = frameLoop(
-    { showSvg: () => undefined, showMarqueeOverlaySvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined, showMarqueeOverlaySvg: () => undefined } as never,
     document,
     SCREEN,
     { surface, language } as unknown as ScreenWiring,

@@ -4,7 +4,9 @@
 // @purity    n/a
 // @seam      SvgSurface, implemented in another layer (LR-5)
 
+import type { BeneathPicture, PictureShift } from './beneath-picture-pieces'
+
 export interface SvgSurface {
-  showSvg(svg: string): void
+  showBeneathPicture(picture: BeneathPicture, shift: PictureShift): void
   showMarqueeOverlaySvg(svg: string): void
 }

@@ -120,7 +120,7 @@ function stageOf(document: Document): Stage {
     writeChosenFile: async (write: ChosenFileWrite) => ({ ok: true, openedFile: { kind: 'writable', fileName: write.suggestedFileName } }),
   }
   const wiring: ScreenWiring = { surface, language: 'ja' }
-  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined }, document, SCREEN, wiring, store)
+  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined }, document, SCREEN, wiring, store)
   return {
     loop,
     runFrames: () => {

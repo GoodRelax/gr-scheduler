@@ -2,21 +2,24 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
+import { beneathPictureFromSchedule, svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { partNameOf, pointer, restoreAnimationFrame, stage, wholeRow, type Point, type Stage } from './cr-740-stage'
 
 vi.mock('../../src/adapter/svg-renderer/svg-renderer', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../src/adapter/svg-renderer/svg-renderer')>()
-  return { ...real, svgFromSchedule: vi.fn(real.svgFromSchedule) }
+  return { ...real, svgFromSchedule: vi.fn(real.svgFromSchedule), beneathPictureFromSchedule: vi.fn(real.beneathPictureFromSchedule) }
 })
 
 const built = vi.mocked(svgFromSchedule)
+// Why: the screen's picture beneath is built as pieces (IF-1, IMPS-2054); the export stays one string (FR-080).
+const builtAsPieces = vi.mocked(beneathPictureFromSchedule)
 
 const PICTURE_ARGUMENT = 6
 
 /** @purity non-pure */
 function picturesBuilt(picture: 'screen' | 'export'): number {
-  return built.mock.calls.filter((one) => one[PICTURE_ARGUMENT] === picture).length
+  const asPieces = builtAsPieces.mock.calls.filter((one) => one[0][PICTURE_ARGUMENT] === picture).length
+  return built.mock.calls.filter((one) => one[PICTURE_ARGUMENT] === picture).length + asPieces
 }
 
 /** @purity non-pure */
@@ -34,6 +37,7 @@ const CA_1_NO_EXPORT = 'エクスポート（FR-080）の絵は覚えない'
 
 beforeEach(() => {
   built.mockClear()
+  builtAsPieces.mockClear()
 })
 
 afterEach(restoreAnimationFrame)

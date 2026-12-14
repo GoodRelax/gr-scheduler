@@ -70,7 +70,7 @@ function bench() {
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const document = taskGroupDocument([{ id: 'g1', parentId: null }])
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
   drain()
   return {
     built,

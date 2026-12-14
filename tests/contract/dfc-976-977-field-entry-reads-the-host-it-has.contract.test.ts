@@ -112,7 +112,7 @@ const bench = (focusPropertyField?: ScreenWiring['focusPropertyField']): Bench =
   const wiring: ScreenWiring = focusPropertyField === undefined
     ? { surface, language: 'en' }
     : { surface, language: 'en', focusPropertyField }
-  const loop = frameLoop({ showSvg: () => undefined } as never, oneTaskDocument(), SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, oneTaskDocument(), SCREEN, wiring)
   drain()
   return {
     loop,

@@ -197,7 +197,7 @@ function pump(): Pump {
   }
 }
 
-const SVG: Loose = { showSvg: () => undefined }
+const SVG: Loose = { showBeneathPicture: () => undefined }
 
 const NO_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: string, x: number, y: number): Loose => ({

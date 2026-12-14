@@ -190,7 +190,7 @@ function bench(): Bench {
     },
   }
   const loop = frameLoop(
-    { showSvg: () => undefined } as unknown as Parameters<typeof frameLoop>[0],
+    { showBeneathPicture: () => undefined } as unknown as Parameters<typeof frameLoop>[0],
     oneTaskDocument(),
     SCREEN,
     { surface, language: 'ja' },

@@ -135,7 +135,7 @@ function loopWith(document: Document): Loop {
     readScreenPartAt: () => null as ScreenPart | null,
   }
   const wiring: ScreenWiring = { surface, language: 'ja' as DisplayLanguage }
-  const loop = frameLoop({ showSvg: () => undefined } as any, document, SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as any, document, SCREEN, wiring)
   const runFrames = (): void => {
     for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
       for (const callback of waiting.splice(0, waiting.length)) callback(turn)

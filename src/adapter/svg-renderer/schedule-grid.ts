@@ -254,9 +254,6 @@ export interface RulerMark {
   readonly svg: string
   readonly tickX: number | null
   readonly row: number
-  // Why: a label: its estimated right end (FR-093) and the same label drawn from another left x.
-  readonly labelRight?: number
-  readonly labelAt?: (x: number) => string
   // Why: a date row's label (LF-19): drawn at the band's left end, or not at all, when its tick is left of the band.
   readonly pullAt?: (x: number, nextX: number | null) => string | null
 }
@@ -280,8 +277,7 @@ export interface ShownRulerMark {
 function labelMarkOf(
   x: number, row: RulerRowBox, settings: DrawnSettings, ink: string, key: string, label: string,
 ): RulerMark {
-  const labelAt = /** @purity pure */ (left: number): string => rowLabelSvg(left, row, settings, ink, key, label)
-  return { key, svg: labelAt(x), tickX: x, row: row.at, labelRight: x + labelWidth(label, rulerFontSizePxOf(settings), settings), labelAt }
+  return { key, svg: rowLabelSvg(x, row, settings, ink, key, label), tickX: x, row: row.at }
 }
 
 /** @purity pure */
@@ -503,11 +499,8 @@ function dayTickRowMarks(
     const x = axis.xOfDay(day)
     const key = `ruler-${row}-label-${serialOf(day)}`
     out.push(tickMarkOf(x, box, look.rule, `ruler-${row}-tick-${serialOf(day)}`))
-    const labelAt = /** @purity pure */ (left: number): string =>
-      rulerLabelSvg(row, day, left, null, box.baseline, left, settings, look.ink, weekdayWords) ?? ''
     out.push({
-      key, svg: labelAt(x), tickX: x, row: box.at, labelAt,
-      labelRight: x + labelWidth(rulerLabelOf(row, day, weekdayWords), rulerRowFontSizeOf(row, settings), settings),
+      key, svg: rulerLabelSvg(row, day, x, null, box.baseline, x, settings, look.ink, weekdayWords) ?? '', tickX: x, row: box.at,
       /** @purity pure */
       pullAt: (tickX, nextX) => rulerLabelSvg(row, day, tickX, nextX, box.baseline, box.left, settings, look.ink, weekdayWords),
     })
@@ -594,8 +587,7 @@ function pulledLabelsAt(plan: RulerPlan, shiftX: number): ReadonlyMap<number, st
 }
 
 // Spec: IMPS-2053, LF-19
-// Why: a tick and its label are shown while the tick is on the band; the label LF-19 pulls and a label past the band's
-// right end are built for the frame, as they move or show by the view; the band's own rect never moves.
+// Why: a tick and its label show while the tick is on the band; LF-19's pulled label is built for the frame.
 /** @purity pure */
 export function rulerMarksShownAt(plan: RulerPlan, shiftX: number): readonly ShownRulerMark[] {
   const pulled = pulledLabelsAt(plan, shiftX)
@@ -612,10 +604,7 @@ export function rulerMarksShownAt(plan: RulerPlan, shiftX: number): readonly Sho
       continue
     }
     if (x < plan.left || x >= plan.right) continue
-    const isPastRight = mark.labelAt !== undefined && (mark.labelRight ?? x) + shiftX > plan.right
-    out.push(isPastRight && mark.labelAt !== undefined
-      ? { key: `${mark.key}-past-right`, svg: mark.labelAt(x), isMoved: false }
-      : { key: mark.key, svg: mark.svg, isMoved: true })
+    out.push({ key: mark.key, svg: mark.svg, isMoved: true })
   }
   return out
 }
@@ -871,6 +860,8 @@ export function gridParts(input: GridInput): GridParts {
         ` fill="${band}"${figureKey(`${taskGroupKey}-band`)}/>`,
     )
     if (!isCanvasElementVisible(settings, 'isTaskGroupGridLinesVisible')) continue
+    // Why: a band cut at the built range's edge has no rule there; that edge stays past the drawn range (IMPS-2053).
+    if (!isPinned && reach.y > 0 && bottom < taskGroup.y + taskGroup.height) continue
     if (!isPinned) scrollingRules.add(ruleParts.length)
     ruleParts.push(
       `<line x1="${left}" y1="${rounded(bottom)}"` +

@@ -181,7 +181,7 @@ function loopStage(): LoopStage {
       } as unknown as ScreenPart
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as unknown as Parameters<typeof frameLoop>[0], oneTaskDocument(), SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as unknown as Parameters<typeof frameLoop>[0], oneTaskDocument(), SCREEN, { surface, language: 'en' })
   drain()
   return {
     loop,

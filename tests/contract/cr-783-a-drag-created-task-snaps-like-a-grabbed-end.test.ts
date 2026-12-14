@@ -182,7 +182,7 @@ function loopOf(scene: Scene): FrameLoop {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
   for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
     for (const callback of waiting.splice(0, waiting.length)) callback(turn)
   }

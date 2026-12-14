@@ -125,7 +125,7 @@ const stage = (): Stage => {
           } as ScreenPart)
         : null,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, oneTaskDocument(), SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, oneTaskDocument(), SCREEN, { surface, language: 'en' })
   drain()
   return {
     loop,

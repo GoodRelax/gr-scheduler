@@ -11,6 +11,7 @@ import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -80,7 +81,7 @@ function bench(document: Record<string, unknown>): Bench {
     readFieldEditNotices: () => [],
     readScreenPartAt: () => null,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: (svg: string) => svgs.push(svg) } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never, document as never, SCREEN, {
     surface,
     language: 'ja',
   })

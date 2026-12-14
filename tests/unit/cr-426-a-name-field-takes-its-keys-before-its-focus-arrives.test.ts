@@ -176,7 +176,7 @@ const benchWith = (answers: (asked: number) => boolean): Bench => {
     },
   }
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     oneTaskDocument(),
     SCREEN,
     {

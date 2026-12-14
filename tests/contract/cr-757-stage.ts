@@ -478,7 +478,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const loop = frameLoop(
-    { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     document,
     SCREEN,
     { surface, language } as unknown as ScreenWiring,

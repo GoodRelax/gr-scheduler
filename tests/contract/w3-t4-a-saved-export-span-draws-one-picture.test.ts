@@ -191,7 +191,7 @@ function fieldRig(document: Document): FieldRig {
     },
     readScreenPartAt: () => part,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   const run = (): void => {
     for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
       for (const callback of waiting.splice(0, waiting.length)) callback(turn)

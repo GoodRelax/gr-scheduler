@@ -135,7 +135,7 @@ function stage(): { readonly loop: FrameLoop; send(input: HumanInput): void } {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as any, fixtureDocument(), SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as any, fixtureDocument(), SCREEN, wiring)
   run()
   return {
     loop,

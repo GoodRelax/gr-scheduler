@@ -17,6 +17,7 @@ import { FakeElement, byRole, descendants, stage, surfaceOf, wiringOf, type Stag
 import { pointerOf, SCREEN } from '../unit/cr-541-stage'
 import { settle, standInBrowser, standInFile, type StandInBrowser, type StandInFile } from './cr-610-file-flow-stage'
 import { bareAll, specTable } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const EMPTY_DOCUMENT_TEXT = readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'empty-document.json'), 'utf8')
 
@@ -112,7 +113,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
   const emptied = documentFromJson(EMPTY_DOCUMENT_TEXT)
   if (!emptied.ok) throw new Error('the bundled empty document is not GRS JSON')
   const loop = frameLoop(
-    { showSvg: (svg: string) => void (shown = svg) } as never,
+    { showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never,
     document,
     SCREEN,
     {

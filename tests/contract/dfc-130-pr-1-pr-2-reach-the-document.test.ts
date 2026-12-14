@@ -38,6 +38,7 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fakes stand in for browser globals the types do not describe */
 
@@ -318,7 +319,7 @@ function loopWith(document: Document): Loop {
   }
   const wiring: ScreenWiring = { surface, language: 'ja' as DisplayLanguage }
   const loop = frameLoop(
-    { showSvg: (svg: string) => svgs.push(svg) } as any,
+    { showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as any,
     document,
     SCREEN,
     wiring,

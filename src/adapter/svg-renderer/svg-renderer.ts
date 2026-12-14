@@ -53,6 +53,8 @@ import {
 } from './schedule-task-figures'
 
 export type { SvgSurface } from './svg-surface'
+export { beneathPictureFromSchedule, beneathPictureShiftOf, beneathPictureSvgOf } from './beneath-picture-pieces'
+export type { BeneathPicture, PicturePiece, PieceCoordinateSpace, PictureShift } from './beneath-picture-pieces'
 
 export { markerGlyphSvg } from './schedule-task-figures'
 
@@ -747,7 +749,6 @@ export function dataRegionOf(schedule: ScheduleData): string {
 }
 
 // Spec: DA-7, IMPS-2053
-// Why: the drawn range; a picture built for a scroll culls on the drawn range grown by the build's reach.
 /** @purity pure */
 export function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture, reach: PictureReach = { x: 0, y: 0 }) {
   const sideMargin = area.width * OFF_SCREEN_SIDE_MARGIN
@@ -763,8 +764,7 @@ export function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture, reach:
 export type SvgInputs = Parameters<typeof svgFromSchedule>
 
 // Spec: IMPS-1739, IMPS-399, T-020
-// Why: the parts of the picture beneath, by where they come from; svgFromSchedule fills them with strings and
-// beneathPictureFromSchedule with pieces, so both lay them in the one order below.
+// Why: the parts beneath by source; both pictures (strings and pieces) lay them in the one order below.
 export type PictureSource =
   | 'grid' | 'fills' | 'planPinned' | 'plan' | 'guidePinned' | 'guide' | 'actualPinned' | 'actual'
   | 'baselinePinned' | 'baseline' | 'linkPinned' | 'link' | 'parentTask' | 'deadlinePinned' | 'deadline'
@@ -776,13 +776,11 @@ export type PictureSource =
 interface LayerOrder {
   readonly row: string
   readonly first: readonly PictureSource[]
-  // Why: what stands under the pinned band and is cut to the rest below it while task groups are pinned (FR-098).
-  readonly scrolling: readonly PictureSource[]
+  readonly scrolling: readonly PictureSource[] // Why: cut below the pinned band (FR-098)
   readonly after: readonly PictureSource[]
 }
 
 // Spec: T-020, IMPS-1739, IMPS-399
-// Trap: the rows run back to front in the order the table prints them, not in row-ID order.
 const BENEATH_LAYERS: readonly LayerOrder[] = [
   { row: 'ZO-7', first: ['grid'], scrolling: [], after: [] },
   { row: 'ZO-14', first: ['fills'], scrolling: [], after: [] },
@@ -819,7 +817,6 @@ export function beneathLayersOf<T>(sources: Readonly<Partial<Record<PictureSourc
   return BENEATH_LAYERS.map(/** @purity pure */ (one) => ({ row: one.row, first: of(one.first), scrolling: of(one.scrolling), after: of(one.after) }))
 }
 
-// Why: what both pictures beneath read off svgFromSchedule's inputs: the drawing input of every part, ids and size.
 /** @purity pure */
 export function pictureDrawingOf(inputs: SvgInputs, reach?: PictureReach) {
   const [schedule, storedSettings, layout, geometry, regions, selection, picture, viewer, follow, , pointer, hovered] = inputs
@@ -851,7 +848,7 @@ export function pictureDrawingOf(inputs: SvgInputs, reach?: PictureReach) {
     following: isOperationStateDrawn ? follow ?? null : null,
     ...reading,
     ...drawnBoundsOf(area, picture, reach),
-    ...(reach === undefined ? {} : { reach }),
+    ...(reach === undefined ? {} : { reach: { x: reach.x + area.width * OFF_SCREEN_SIDE_MARGIN, y: reach.y + area.height } }),
   }
   const scrollClipBox = `x="${rounded(area.x)}" y="${rounded(scrollTop)}" width="${rounded(area.width)}" height="${rounded(drawing.areaBottom - scrollTop)}"`
   const scrollClipId = `grs-scroll-clip-${pictureId(
@@ -871,6 +868,12 @@ export function pictureDrawingOf(inputs: SvgInputs, reach?: PictureReach) {
 
 export type PictureDrawing = ReturnType<typeof pictureDrawingOf>
 
+// Spec: FR-015, BL-3
+/** @purity pure */
+export function baselinePartsOf(input: Parameters<typeof baselineOutlineParts>[0]): ReturnType<typeof baselineOutlineParts> {
+  return baselineOutlineParts(input, NOT_STORED_BASELINE_OUTLINE_SIZES['S-444'])
+}
+
 // Spec: FR-017, IMPS-1745
 /** @purity pure */
 export function rulerPlanFor(inputs: SvgInputs, drawn: PictureDrawing): ReturnType<typeof rulerPlanOf> {
@@ -882,7 +885,6 @@ export function rulerPlanFor(inputs: SvgInputs, drawn: PictureDrawing): ReturnTy
   )
 }
 
-// Spec: IF-1
 /** @purity pure */
 export function pictureHeadOf(inputs: SvgInputs, drawn: PictureDrawing): string {
   const { width, height, drawing } = drawn
@@ -922,7 +924,7 @@ export function svgFromSchedule(
   // Why: the screen's and the exported picture's own Task Group Lanes edge alike (IMPS-2034, IMPS-2041).
   const pulled = pulledFiguresOf({ ...drawing, pullEdge: drawing.area.x })
   const figures = taskFigureParts({ ...drawing, geometry: pulled.geometry })
-  const baselines = baselineOutlineParts(drawing, NOT_STORED_BASELINE_OUTLINE_SIZES['S-444'])
+  const baselines = baselinePartsOf(drawing)
   const links = dependencyLinkParts({
     ...drawing, haloCuts: figures.haloCuts, arrowId: drawn.arrowId, dependencyHaloMaskId: drawn.haloMaskIdOf(figures.haloCuts.length),
     width: drawn.width, height: drawn.height,

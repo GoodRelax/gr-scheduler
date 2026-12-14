@@ -22,6 +22,7 @@ import type {
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, bareAll, specTable, unbroken } from '../contract/spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
@@ -222,7 +223,7 @@ function stage(options: { readonly withHost?: boolean; readonly language?: Displ
     readScreenPartAt: () => part,
   }
   const loop = (frameLoop as unknown as LoopWithHost)(
-    { showSvg: (svg: string) => void drawn.push(svg) },
+    { showBeneathPicture: shownAsSvg((svg: string) => void drawn.push(svg)) },
     structuredClone(TEMPLATE),
     SCREEN,
     { surface, language: options.language ?? 'ja' },

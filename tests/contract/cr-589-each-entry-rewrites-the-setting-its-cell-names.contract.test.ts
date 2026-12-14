@@ -15,6 +15,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken, type SpecRow } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SURFACE = '面'
 const RULE = '正'
@@ -240,7 +241,7 @@ function stage(settings: Readonly<Record<string, unknown>>): Stage {
     readFieldCommit: () => null,
     readScreenPartAt: () => part,
   }
-  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: (svg: string) => void pictures.push(svg) }, documentWith(settings), SCREEN, {
+  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)) }, documentWith(settings), SCREEN, {
     surface,
     language: 'ja',
     themePreference: 'light',

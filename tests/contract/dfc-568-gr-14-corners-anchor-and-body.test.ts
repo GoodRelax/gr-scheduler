@@ -48,6 +48,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from './spec-table'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
@@ -358,9 +359,9 @@ function stage(fixture: Fixture = {}): Stage {
   const wiring: ScreenWiring = { surface, language: 'en' }
   let svg = ''
   const svgSurface = {
-    showSvg: (drawn: string) => {
+    showBeneathPicture: shownAsSvg((drawn: string) => {
       svg = drawn
-    },
+    }),
     showMarqueeOverlaySvg: () => undefined,
   }
   const loop = frameLoop(svgSurface as never, fixtureDocument(fixture), SCREEN, wiring)

@@ -90,7 +90,7 @@ describe('BO-1 (DFC-551 1) -- no picture before the dimensions settle, and one r
         readFieldEditNotices: () => [],
         readScreenPartAt: () => null,
       }
-      const loop = frameLoop({ showSvg: () => undefined } as never, taskGroupDocument([{ id: 'g1', parentId: null }]) as never, SCREEN, {
+      const loop = frameLoop({ showBeneathPicture: () => undefined } as never, taskGroupDocument([{ id: 'g1', parentId: null }]) as never, SCREEN, {
         surface: surface as never,
         language: 'ja',
       })

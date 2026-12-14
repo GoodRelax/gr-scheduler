@@ -122,7 +122,7 @@ function stage(document: Record<string, unknown>): Stage {
     readFieldCommit: () => null,
     readScreenPartAt: () => part,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, {
     surface: surface as never,
     language: 'ja',
   })

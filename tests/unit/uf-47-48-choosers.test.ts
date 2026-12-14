@@ -353,7 +353,7 @@ const SCREEN: FrameEnvironment = {
 }
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
 }
 
@@ -367,7 +367,7 @@ function host(): Host {
     return waiting.length
   }
   return {
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => {} },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => {} },
     runAnimationFrames: () => {
       // Why: bounded, so a loop that asks for a frame from inside a frame (NFR-010 forbids it)
       // ends the case instead of hanging it.

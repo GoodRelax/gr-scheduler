@@ -12,6 +12,7 @@ import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-scre
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { byRole, selfAndDescendants, surfaceOf, wire, type FakeElement, type Stage } from '../fixtures/fake-browser'
 import { pointerOf, taskGroupDocument, SCREEN } from './cr-541-stage'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -70,7 +71,7 @@ function bench(document: Record<string, unknown>): Bench {
     readFieldEditNotices: () => [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: (svg: string) => svgs.push(svg) } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never, document as never, SCREEN, {
     surface,
     language: 'ja',
   })

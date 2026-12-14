@@ -152,7 +152,7 @@ const benchAt = (displayScale: number): Bench => {
   }
   const shown: unknown[] = []
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     documentAt(displayScale),
     SCREEN,
     { surface, language: 'en' },

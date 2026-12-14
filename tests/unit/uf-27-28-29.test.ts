@@ -239,7 +239,7 @@ function placeOf(document: Document): { readonly scrollDate: unknown; readonly s
 // Why: asked of the real shell, so FR-080's closed panels are decided in one place; built per
 // reading because the cases replace the bench's document.
 function exportSceneOf(document: Document): ExportScene | null {
-  return frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined }, document, SCREEN).exportScene()
+  return frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined }, document, SCREEN).exportScene()
 }
 
 interface Bench {

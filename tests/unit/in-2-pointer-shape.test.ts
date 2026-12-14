@@ -205,7 +205,7 @@ const inside = (box: ScreenRect, at: Point): boolean =>
 const realRaf = (globalThis as any).requestAnimationFrame
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }
   runAnimationFrames(): void
 }
 
@@ -218,7 +218,7 @@ function host(): Host {
     return ++handle
   }
   return {
-    surface: { showSvg: () => undefined },
+    surface: { showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       // Why: bounded, so a loop that asks for a frame from inside a frame (NFR-010 forbids it) ends the test instead of hanging.
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {

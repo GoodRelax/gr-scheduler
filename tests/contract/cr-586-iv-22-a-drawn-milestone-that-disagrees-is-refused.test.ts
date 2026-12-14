@@ -245,7 +245,7 @@ function bench(): Bench {
       openedFile: { kind: 'writable', fileName: write.suggestedFileName },
     }),
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store)
   frames()
   return {
     loop,

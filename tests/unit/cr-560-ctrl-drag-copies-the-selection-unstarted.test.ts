@@ -325,7 +325,7 @@ function stage(): Stage {
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
   const shown: (PointerShape | null)[] = []
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, (one) => {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, (one) => {
     shown.push(one)
   })
   drain()

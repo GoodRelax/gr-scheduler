@@ -49,7 +49,7 @@ import {
   type ScreenView,
   type ScreenViewReadings,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
+import { beneathPictureSvgOf, marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import { readBrowserStored } from './browser-stored-values'
 import { GREATEST_KNOWN_SCHEMA_VERSION, pageBuildVersionUtc } from './document-file-flow'
 import { drainFieldEditNotices, spendFieldCommit } from './field-entry'
@@ -73,6 +73,7 @@ import {
 } from './screen-session-queries'
 import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
 import { isSameData, isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
 import { familyPointedIn, rereadPartAfterDraw, type HintHolder } from './under-pointer-hold'
 import { delayDiagnosticsNow, isDelayDiagnosticsReportOpen } from './delay-diagnostics-hold'
@@ -446,15 +447,17 @@ function writeOwedSight(hands: FrameLoopHands, taskGroupId: string | null, setti
 }
 
 /** @purity non-pure */
-export function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneathSvg: string, overlaySvg: string) => string {
+export function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneath: ShownBeneathPicture, overlaySvg: string) => () => string {
   let overlayShown = ''
-  return /** @purity non-pure */ (beneathSvg, overlaySvg) => {
-    surface.showSvg(beneathSvg)
+  return /** @purity non-pure */ (beneath, overlaySvg) => {
+    // Why: every frame hands its picture; IF-1 touches no piece that is the same as the one shown (IMPS-2054).
+    surface.showBeneathPicture(beneath.picture, beneath.shift)
     if (overlaySvg !== overlayShown) {
       overlayShown = overlaySvg
       surface.showMarqueeOverlaySvg(overlaySvg)
     }
-    return beneathSvg + overlaySvg
+    // Why: IR-4's census reads the pieces as one string, made only when a record asks (recordFrame).
+    return /** @purity pure */ () => `${beneathPictureSvgOf(beneath.picture, beneath.shift)}${overlaySvg}`
   }
 }
 
@@ -464,12 +467,12 @@ function layOutFramePicture(
   document: Document,
   settings: DocumentSettings,
   regions: ScreenRegions,
-): { readonly drawnSettings: DocumentSettings; readonly layout: ScheduleLayout; readonly geometry: FrameValues['geometry'] } {
+): { readonly drawnSettings: DocumentSettings; readonly layout: ScheduleLayout; readonly geometry: FrameValues['geometry']; readonly shapes: HeldShapes } {
   const { underPointer, shownTasks } = parts
   const diagnostics = delayDiagnosticsNow(parts)
   // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
   const drawnSettings = diagnostics === null ? settings : withProgressMarksShown(settings)
-  const { layout, geometry } = parts.drawnPictureAt({
+  const { layout, geometry, documentLayout, scheduleGeometry } = parts.drawnPictureAt({
     schedule: document.scheduleData,
     settings: drawnSettings,
     regions,
@@ -481,7 +484,7 @@ function layOutFramePicture(
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),
     landedLink: landedLinkIn(parts.readSession()) ?? null,
   })
-  return { drawnSettings, layout, geometry }
+  return { drawnSettings, layout, geometry, shapes: { documentLayout, scheduleGeometry } }
 }
 
 /** @purity non-pure */
@@ -523,11 +526,14 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
 }
 
 /** @purity non-pure */
-function showScheduleCanvasPicture(parts: FrameLoopParts, document: Document, drawnSettings: DocumentSettings, values: FrameValues, chosenObjects: Selection): string {
+function showScheduleCanvasPicture(
+  parts: FrameLoopParts, document: Document, drawnSettings: DocumentSettings, values: FrameValues, chosenObjects: Selection, shapes: HeldShapes,
+): () => string {
   const { pointerPress, underPointer } = parts
   const { layout, geometry, regions } = values
-  const beneathSvg =
+  const beneath =
     parts.beneathPicture(
+      shapes,
       document.scheduleData,
       drawnSettings,
       layout,
@@ -544,7 +550,7 @@ function showScheduleCanvasPicture(parts: FrameLoopParts, document: Document, dr
       tentativeDependencyOf(parts, pointerPress.pressed(), underPointer.pointerAt(), document, drawnSettings, layout, geometry, regions),
     )
   const overlaySvg = marqueeOverlaySvg(document.scheduleData, drawnSettings, regions, parts.readSession().screen, marqueeRect(pointerPress.pressed(), underPointer.pointerAt()))
-  return parts.showBeneathAndMarqueeOverlay(beneathSvg, overlaySvg)
+  return parts.showBeneathAndMarqueeOverlay(beneath, overlaySvg)
 }
 
 /** @purity non-pure */
@@ -574,7 +580,7 @@ export function runFrame(parts: FrameLoopParts): void {
   // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
   const view = parts.heldViewPlace.viewSettingsOnce(parts.readHeld().document, stored, regions)
   const settings = view.settings
-  const { drawnSettings, layout, geometry } = layOutFramePicture(parts, document, settings, regions)
+  const { drawnSettings, layout, geometry, shapes } = layOutFramePicture(parts, document, settings, regions)
   parts.tellNewCapStop(parts, layout)
   const chosenObjects = pruneChoiceTo(parts, selectionWithinDrawnTaskGroups(selectedObjectsIn(parts.readSession()), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
   const values: FrameValues = {
@@ -589,9 +595,9 @@ export function runFrame(parts: FrameLoopParts): void {
     ask(parts)
     return
   }
-  const drawnSvg = showScheduleCanvasPicture(parts, document, drawnSettings, values, chosenObjects)
+  const drawnSvg = showScheduleCanvasPicture(parts, document, drawnSettings, values, chosenObjects, shapes)
   if (screen === undefined) {
-    recordFrame(parts, parts.interactionRecorder, drawnSvg, layout)
+    recordFrame(parts, parts.interactionRecorder, isRecordingInteractionsIn(parts.readSession()) ? drawnSvg() : '', layout)
     return
   }
   const screenView =
@@ -606,7 +612,7 @@ export function runFrame(parts: FrameLoopParts): void {
   showScreenViewAndPlaceFocus(parts, screen, screenView)
   owePartReread(parts)
   // Why: recorded once the focus is placed, so IR-1 reads where this frame left it.
-  recordFrame(parts, parts.interactionRecorder, drawnSvg, layout)
+  recordFrame(parts, parts.interactionRecorder, isRecordingInteractionsIn(parts.readSession()) ? drawnSvg() : '', layout)
 }
 
 /** @purity non-pure */

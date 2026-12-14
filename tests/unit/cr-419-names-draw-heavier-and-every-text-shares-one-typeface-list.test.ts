@@ -30,6 +30,7 @@ import {
   type FakeElement,
 } from '../fixtures/fake-browser'
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -275,7 +276,7 @@ const domDrawn = (): { readonly mount: FakeElement; readonly svg: string } => {
     },
   } as unknown as Document
   const loop = frameLoop(
-    { showSvg: (drawn: string) => void (svg = drawn) } as never,
+    { showBeneathPicture: shownAsSvg((drawn: string) => void (svg = drawn)) } as never,
     document,
     SCREEN,
     { surface, language: 'ja' },

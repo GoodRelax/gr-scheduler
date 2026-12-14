@@ -915,7 +915,7 @@ const SEEN_ENDS: Readonly<Record<DependencyLink['elision'], { readonly isPredece
 // Spec: SL-8, EL-16
 // Why: a set, so a Task ending two such lines is outlined once; a line the geometry no longer holds outlines nothing.
 /** @purity pure */
-function endedTasksOf(input: TaskFiguresInput): ReadonlySet<number> {
+export function endedTasksOf(input: TaskFiguresInput): ReadonlySet<number> {
   const out = new Set<number>()
   if (input.selectedLinks.size === 0 && input.landingLink === null) return out
   for (const link of input.geometry.dependencies) {

@@ -585,7 +585,7 @@ function idleLoop() {
     readFieldCommit: () => null,
     readScreenPartAt: () => null,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as unknown as Parameters<typeof frameLoop>[0], structuredClone(TEMPLATE), SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as unknown as Parameters<typeof frameLoop>[0], structuredClone(TEMPLATE), SCREEN, { surface, language: 'en' })
   for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) for (const run of waiting.splice(0)) run(turn)
   return loop
 }

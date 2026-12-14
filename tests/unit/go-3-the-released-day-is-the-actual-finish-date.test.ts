@@ -205,7 +205,7 @@ const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0,
 const realRaf = (globalThis as any).requestAnimationFrame
 
 function host(): {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
 } {
   const waiting: ((time: number) => void)[] = []
@@ -215,7 +215,7 @@ function host(): {
     return ++handle
   }
   return {
-    surface: { showSvg: () => undefined, showMarqueeOverlaySvg: () => undefined },
+    surface: { showBeneathPicture: () => undefined, showMarqueeOverlaySvg: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)

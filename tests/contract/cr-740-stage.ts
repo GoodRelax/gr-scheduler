@@ -11,7 +11,7 @@ import type {
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
-import type { SvgSurface } from '../../src/adapter/svg-renderer/svg-renderer'
+import { beneathPictureSvgOf, type SvgSurface } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
@@ -123,7 +123,7 @@ export interface Point {
 }
 
 export interface SurfaceCall {
-  readonly mouth: 'showSvg' | 'showMarqueeOverlaySvg'
+  readonly mouth: 'showBeneathPicture' | 'showMarqueeOverlaySvg'
   readonly svg: string
 }
 
@@ -190,9 +190,9 @@ export function stage(options: StageOptions = {}): Stage {
   const records: string[] = []
   const inner = options.surface
   const surface: SvgSurface = {
-    showSvg: (svg) => {
-      calls.push({ mouth: 'showSvg', svg })
-      inner?.showSvg(svg)
+    showBeneathPicture: (picture, shift) => {
+      calls.push({ mouth: 'showBeneathPicture', svg: beneathPictureSvgOf(picture, shift) })
+      inner?.showBeneathPicture(picture, shift)
     },
     showMarqueeOverlaySvg: (svg) => {
       calls.push({ mouth: 'showMarqueeOverlaySvg', svg })
@@ -268,7 +268,7 @@ export function stage(options: StageOptions = {}): Stage {
       aimed = null
     },
     drain,
-    beneathNow: () => last('showSvg'),
+    beneathNow: () => last('showBeneathPicture'),
     overlayNow: () => last('showMarqueeOverlaySvg'),
     framesRun: () => ran,
     // Why: left of Alpha's plan bar, in bands that hold no task -- nothing the picture reads from the

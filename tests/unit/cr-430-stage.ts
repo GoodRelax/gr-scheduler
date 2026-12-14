@@ -194,7 +194,7 @@ export function stage(document: Document): Stage {
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     document,
     SCREEN,
     wiring,
