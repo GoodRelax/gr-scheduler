@@ -4,7 +4,9 @@
 // @purity    pure
 
 import type { DrawnGeometry } from '../schedule-geometry/schedule-geometry'
+import { pulledLabelBoxesOf } from './pulled-label-hit'
 import {
+  grabSizesOf,
   isCutAway,
   isInsideRect,
   isOnTheDrawnShape,
@@ -19,16 +21,16 @@ export interface DependencyEnd {
   readonly edge: 'start' | 'finish'
 }
 
-// Spec: IMPS-1528, IMPS-1529, IMPS-1672
+// Spec: IMPS-1528, IMPS-1529, IMPS-1672, IMPS-2072
 // Why: the labels count as well as the drawn shapes, since the tool that draws a line may land
-// anywhere on the Task.
+// anywhere on the Task; a pulled label's box counts whole (IMPS-2072).
 /** @purity pure */
 function isOnTheTask(shape: TaskShape, x: number, y: number): boolean {
   if (isOnTheDrawnShape(shape, x, y)) return true
   const label = shape.task.label
   const assignee = shape.task.assigneeLabel
-  return (label !== null && isInsideRect(x, y, label)) ||
-    (assignee !== null && isInsideRect(x, y, assignee))
+  return (label !== null && isInsideRect(x, y, label)) || (assignee !== null && isInsideRect(x, y, assignee)) ||
+    pulledLabelBoxesOf(shape.task, grabSizesOf()).some((box) => isInsideRect(x, y, box))
 }
 
 // Spec: FR-009, PTD-3, FR-098, EL-1, IMPS-320, IMPS-321, IMPS-322, IMPS-323, IMPS-324, IMPS-325, IMPS-326, IMPS-328, IMPS-1673, IMPS-1674, IMPS-1675

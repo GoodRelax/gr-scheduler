@@ -72,7 +72,7 @@ export function marqueeRect(
   return { x: Math.min(press.at.x, at.x), y: Math.min(press.at.y, at.y), width, height }
 }
 
-// Spec: T-023d, PTD-3, FR-009, IMPS-335
+// Spec: T-023d, PTD-3, FR-009, IMPS-335, IMPS-2072
 /** @purity pure */
 function isPreviewedPress(press: PointerPress | null, isDependencyArmed: boolean): boolean {
   if (press === null) return false
@@ -81,7 +81,7 @@ function isPreviewedPress(press: PointerPress | null, isDependencyArmed: boolean
   if (press.pressRow === 'PTD-3' && isDependencyArmed) return false
   // Why: PTD-1 is not previewed: scrolledAnchor measures against the previewed layout; it runs away.
   if (press.pressRow === 'PTD-4') return true
-  return press.hit !== null && PREVIEWED_GRABS[press.hit.grab]
+  return press.hit !== null && PREVIEWED_GRABS[press.hit.grab] && press.hit.isPulled !== true
 }
 
 // Spec: IMPS-1784
