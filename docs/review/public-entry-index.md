@@ -71,26 +71,26 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `delayDiagnosticsReportMarkdown` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayDiagnosticsReportMarkdown` | PI-1 | 遅延診断レポートを Markdown の文字列 1 つにする（表 T-346 の `RW-6`）。 |
 | `delayDiagnosticsReportRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayDiagnosticsReportRows` | PI-1 | 遅延診断レポートの表（表 T-347）の行を、`AM-19` と同じレポートから、`DT-1` の順・`Task.start`・`Task.uid` の既定の並びで作る（`FR-134`）。 |
 | `DelayFixCheck` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixCheck` | PI-1 | 型。 |
-| `DelayFixChoice` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixChoice` | PI-1 | 型。 |
-| `DelayFixChoiceWord` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixChoiceWord` | -- | type DelayFixChoiceWord = \| 'deleteLinkBetween' \| 'deleteLink' \| 'keepThisLink' \| 'setPlannedDate' \| 'clearPauseValues' \| 'markAsStarted' \| 'clearParentActua... |
+| `DelayFixChoice` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoice` | PI-1 | 型。 |
+| `DelayFixChoiceWord` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoiceWord` | -- | type DelayFixChoiceWord = \| 'deleteLinkBetween' \| 'deleteLink' \| 'keepThisLink' \| 'setPlannedDate' \| 'clearPauseValues' \| 'markAsStarted' \| 'clearParentActua... |
 | `delayFixColumnsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixColumnsOf` | PI-1 | 修正案の表と修正の記録の表それぞれの欄（表 T-374 の行 ID）を、左からの順で返す |
-| `DelayFixCommand` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixCommand` | PI-1 | 型。 |
+| `DelayFixCommand` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixCommand` | PI-1 | 型。 |
 | `delayFixCommands` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixCommands` | PI-1 | チェックの入った修正案の行から、1 つの束として発行する命令の列を作る（`FR-155`、表 T-027 の `UN-21`） |
-| `DelayFixKind` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixKind` | PI-1 | 型。 |
-| `DelayFixLink` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixLink` | -- | interface DelayFixLink |
+| `DelayFixKind` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixKind` | PI-1 | 型。 |
+| `DelayFixLink` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixLink` | -- | interface DelayFixLink |
 | `delayFixLogCells` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogCells` | PI-1 | 修正の記録の 1 行を、表 T-374 の書き方の文字列の列にする |
 | `delayFixLogRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogRowsInOrder` | PI-1 | 修正の記録の行を 表 T-374 の既定の並び（直した日時の新しい順 → 束の中の順）にする |
 | `delayFixLogRowsOf` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixLogRowsOf` | PI-1 | 発行した束の行から、修正の記録の行（表 T-317 の `DX-12`）を作る |
 | `delayFixLogTsv` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogTsv` | PI-1 | 遅延診断レポートの修正の記録を `.tsv` の文字列 1 つにする（表 T-346 の `RW-20`）。 |
 | `DelayFixMarkdown` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixMarkdown` | PI-1 | 型。 |
 | `DelayFixMarkdownSection` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixMarkdownSection` | PI-1 | 型。 |
-| `DelayFixOpenField` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixOpenField` | -- | interface DelayFixOpenField |
-| `DelayFixPlacement` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixPlacement` | -- | type DelayFixPlacement = \| { readonly progressStatus: 'notStarted' } \| ({ readonly progressStatus: 'inProgress' \| 'suspendedWithoutResumeDate'; readonly stop... |
+| `DelayFixOpenField` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixOpenField` | -- | interface DelayFixOpenField |
+| `DelayFixPlacement` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixPlacement` | -- | type DelayFixPlacement = \| { readonly progressStatus: 'notStarted' } \| ({ readonly progressStatus: 'inProgress' \| 'suspendedWithoutResumeDate'; readonly stop... |
 | `delayFixProposalCells` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixProposalCells` | PI-1 | 修正案の 1 行を、表 T-374 の書き方の文字列の列にする（表 T-346 の `RW-6` の Markdown にも使う） |
 | `delayFixProposalRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixProposalRows` | PI-1 | 修正案の行を 表 T-374 の既定の並びにし、連鎖の行を元の行のすぐ下に置く |
 | `DelayFixRefusal` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixRefusal` | -- | type DelayFixRefusal = 'readOnly' |
 | `delayFixRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixRowsInOrder` | PI-1 | 修正案の行を渡された比べ方で並べ、連鎖の行を元の行から離さない（表 T-374） |
-| `DelayFixValue` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixValue` | PI-1 | 型。 |
+| `DelayFixValue` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixValue` | PI-1 | 型。 |
 | `delayFixValueText` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixValueText` | PI-1 | 表 T-374 の `FM-7` の書き方で値を文字列にする |
 | `DelayFixWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixWords` | PI-1 | 型。 |
 | `DelayReportDates` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportDates` | -- | interface DelayReportDates |
@@ -269,8 +269,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TerminalPushOut` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TerminalPushOut` | -- | interface TerminalPushOut |
 | `WorkingTimeWalk` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#WorkingTimeWalk` | -- | type WorkingTimeWalk = (from: number, minutes: number) => number |
 | `workingTimeWalkOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#workingTimeWalkOf` | -- | function workingTimeWalkOf(calendar: WorkingCalendar, spansOf: (atSerial: number) => readonly MinuteSpan[] = workingSpansReader(calendar)): WorkingTimeWalk |
+| `DelayFixTaskSet` | file only | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixTaskSet` | -- | interface DelayFixTaskSet |
+| `EMPTY` | file only | const | `src/entity/document-model/schedule/delay-fix-methods.ts#EMPTY` | -- | const EMPTY: DelayFixValue = { kind: 'empty' } |
+| `FixContext` | file only | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#FixContext` | -- | interface FixContext |
+| `FixDraft` | file only | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#FixDraft` | -- | interface FixDraft |
+| `FixOutcome` | file only | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#FixOutcome` | -- | interface FixOutcome |
+| `fixWayOf` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#fixWayOf` | -- | function fixWayOf(findingRow: string): FixWay \| null |
+| `linksOf` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#linksOf` | -- | function linksOf(task: Task \| undefined): readonly PredecessorLink[] |
+| `NO_ROWS` | file only | const | `src/entity/document-model/schedule/delay-fix-methods.ts#NO_ROWS` | -- | const NO_ROWS: readonly never[] = [] |
+| `NO_UIDS` | file only | const | `src/entity/document-model/schedule/delay-fix-methods.ts#NO_UIDS` | -- | const NO_UIDS: readonly number[] = [] |
+| `numberIn` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#numberIn` | -- | function numberIn(finding: DelayFinding, name: string): number \| null |
+| `numbersIn` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#numbersIn` | -- | function numbersIn(finding: DelayFinding, name: string): readonly number[] |
 | `DelayFixSubject` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixSubject` | -- | interface DelayFixSubject |
-| `DelayFixTaskSet` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixTaskSet` | -- | interface DelayFixTaskSet |
 | `FixLogWriter` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogWriter` | -- | interface FixLogWriter |
 | `ENTITY_ROWS` | file only | const | `src/entity/document-model/schedule/schedule-entities.ts#ENTITY_ROWS` | -- | const ENTITY_ROWS: readonly EntityRows[] = [ |
 | `assigneeNamesByTaskUid` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#assigneeNamesByTaskUid` | -- | function assigneeNamesByTaskUid(schedule: ScheduleData): ReadonlyMap<number, readonly string[]> |
@@ -1109,6 +1119,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `achromatic` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#achromatic` | PI-19 | 色を、明度を保ったまま無彩色にした色。 |
 | `actualOfCustom` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#actualOfCustom` | -- | function actualOfCustom(hex: string, isDarkTheme: boolean, isMonochrome: boolean): string |
 | `bandBaselineYOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#bandBaselineYOf` | PI-19 | 帯の箱と字の大きさから、字のベースラインの縦の位置を返す —— 帯の縦の中点から、字の大きさに 表 T-201 の `S-33` を掛けた長さだけ下である。 |
+| `baselinePartsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#baselinePartsOf` | -- | function baselinePartsOf(input: Parameters<typeof baselineOutlineParts>[0]): ReturnType<typeof baselineOutlineParts> |
+| `BeneathLayer` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#BeneathLayer` | -- | interface BeneathLayer<T> |
+| `beneathLayersOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#beneathLayersOf` | -- | function beneathLayersOf<T>(sources: Readonly<Partial<Record<PictureSource, readonly T[]>>>): readonly BeneathLayer<T>[] |
+| `BeneathPicture` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#BeneathPicture` | -- | interface BeneathPicture |
+| `beneathPictureFromSchedule` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureFromSchedule` | -- | function beneathPictureFromSchedule(inputs: SvgInputs, held: BeneathPicture \| null): BeneathPicture |
+| `beneathPictureShiftOf` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureShiftOf` | -- | function beneathPictureShiftOf(picture: BeneathPicture, layout: ScheduleLayout, regions: ScreenRegions): PictureShift \| null |
+| `beneathPictureSvgOf` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureSvgOf` | -- | function beneathPictureSvgOf(picture: BeneathPicture, shift: PictureShift): string |
 | `BeneathPointerReading` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#BeneathPointerReading` | PI-19 | 型。 |
 | `beneathPointerReadingOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#beneathPointerReadingOf` | PI-19 | 下の絵（表 T-065 の `IF-1`）が指から読むもの —— ガイドカーソルを描く点・指が中にある実績ダミーのタスク・指が掴み代に載った進捗ステータスマークのタスクを返す。 |
 | `boxOfPoints` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#boxOfPoints` | -- | function boxOfPoints(path: Path): ScreenRect \| null |
@@ -1117,11 +1134,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `colorOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorOf` | PI-19 | 表 T-236 の行 ID と、いまの色の好みから 1 色を返す。 |
 | `colorTextOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorTextOf` | PI-19 | 色を、いま描いている明暗の側の CSS の色の字にする（表 T-017b の `CV-1`・`CV-3`）。 |
 | `dataRegionOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#dataRegionOf` | -- | function dataRegionOf(schedule: ScheduleData): string |
-| `drawnBoundsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#drawnBoundsOf` | -- | function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture) |
+| `drawnBoundsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#drawnBoundsOf` | -- | function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture, reach: PictureReach = { x: 0, y: 0 }) |
 | `DualCursorFollow` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#DualCursorFollow` | -- | interface DualCursorFollow |
 | `emphasizedWidthOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#emphasizedWidthOf` | -- | function emphasizedWidthOf(own: number): number |
 | `escaped` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#escaped` | PI-19 | SVG の文字と属性の値に入れる字を逃がす（`&`・`<`・`>`・`"`）。 |
 | `figureKey` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#figureKey` | -- | function figureKey(key: string): string |
+| `groundClipped` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#groundClipped` | -- | function groundClipped( input: Pick<GridInput, 'area' \| 'settings'>, layers: readonly string[], idPrefix = 'grs-ground-clip-', |
 | `GROUP_GRID_LINE_WIDTH_PX` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#GROUP_GRID_LINE_WIDTH_PX` | PI-19 | `Task Group Grid Lines` の罫の太さ。 |
 | `inkOn` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#inkOn` | PI-19 | 色の上に置く字の色（白か黒）を、その色の明度から返す。 |
 | `isScheduleColorRow` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#isScheduleColorRow` | PI-19 | 表 T-236 の行 ID が、`colorOf` の答えられる行（日程の図も塗る行）かを返す。 |
@@ -1135,15 +1153,25 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NOT_STORED_NAME_LABEL_WEIGHT` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#NOT_STORED_NAME_LABEL_WEIGHT` | -- | const NOT_STORED_NAME_LABEL_WEIGHT: |
 | `NOT_STORED_RULER_WEEKDAY_SIZES` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#NOT_STORED_RULER_WEEKDAY_SIZES` | -- | const NOT_STORED_RULER_WEEKDAY_SIZES: |
 | `NOT_STORED_SELECTION_SIZES` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#NOT_STORED_SELECTION_SIZES` | -- | const NOT_STORED_SELECTION_SIZES: |
+| `PictureDrawing` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#PictureDrawing` | -- | type PictureDrawing = ReturnType<typeof pictureDrawingOf> |
+| `pictureDrawingOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pictureDrawingOf` | -- | function pictureDrawingOf(inputs: SvgInputs, reach?: PictureReach) |
+| `pictureHeadOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pictureHeadOf` | -- | function pictureHeadOf(inputs: SvgInputs, drawn: PictureDrawing): string |
+| `pictureId` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pictureId` | -- | function pictureId(seed: string): string |
+| `PicturePiece` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PicturePiece` | -- | interface PicturePiece |
+| `PictureShift` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PictureShift` | -- | interface PictureShift |
+| `PictureSource` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#PictureSource` | -- | type PictureSource = \| 'grid' \| 'fills' \| 'planPinned' \| 'plan' \| 'guidePinned' \| 'guide' \| 'actualPinned' \| 'actual' \| 'baselinePinned' \| 'baseline' \| 'link... |
+| `PieceCoordinateSpace` | entry | type | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PieceCoordinateSpace` | -- | type PieceCoordinateSpace = 'document' \| 'band' \| 'screen' |
 | `pointsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pointsOf` | -- | function pointsOf(path: Path): string |
 | `rounded` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#rounded` | PI-19 | 座標を小数 2 桁へ丸めた文字にする（`NS-3`）。 |
 | `RulerClockRow` | entry | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerClockRow` | PI-19 | 型。 |
 | `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、表示するタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
+| `rulerPlanFor` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#rulerPlanFor` | -- | function rulerPlanFor(inputs: SvgInputs, drawn: PictureDrawing): ReturnType<typeof rulerPlanOf> |
 | `SchedulePicture` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SchedulePicture` | -- | type SchedulePicture = 'screen' \| 'export' |
 | `screenPulledGeometryOf` | entry | function | `src/adapter/svg-renderer/pulled-labels.ts#screenPulledGeometryOf` | PI-19 | 画面の絵の左端と描く範囲で、表示位置へ動かした幾何（`PI-6` の `geometryInView` の答え）の中の寄せたラベル（表 T-444）を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2043`）。 |
 | `selectedLineWidth` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectedLineWidth` | -- | function selectedLineWidth(own: number, isSelected: boolean): number |
 | `selectionFrameSvg` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectionFrameSvg` | -- | function selectionFrameSvg(box: ScreenRect, color: string, key: string): string |
 | `svgFromSchedule` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#svgFromSchedule` | PI-19 | `FR-080` |
+| `SvgInputs` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SvgInputs` | -- | type SvgInputs = Parameters<typeof svgFromSchedule> |
 | `SvgSurface` | entry | interface | `src/adapter/svg-renderer/svg-surface.ts#SvgSurface` | PI-19 | 表 T-065 |
 | `swatchOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#swatchOf` | PI-19 | 色の欄の見本の色。 |
 | `THEME_HUE_ROSTER` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#THEME_HUE_ROSTER` | PI-19 | テーマの色相の並び（`S-73`、表 T-305）。 |
@@ -1164,7 +1192,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `GridInput` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#GridInput` | -- | interface GridInput |
 | `GridParts` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#GridParts` | -- | interface GridParts |
 | `gridParts` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#gridParts` | -- | function gridParts(input: GridInput): GridParts |
-| `rulerSvg` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerSvg` | -- | function rulerSvg( layout: ScheduleLayout, settings: DrawnSettings, band: ScreenRect, weekStart: number, ground: string, ink: string, rule: string, weekdayWo... |
+| `PictureReach` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#PictureReach` | -- | interface PictureReach |
+| `RulerMark` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerMark` | -- | interface RulerMark |
+| `rulerMarksShownAt` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerMarksShownAt` | -- | function rulerMarksShownAt(plan: RulerPlan, shiftX: number): readonly ShownRulerMark[] |
+| `RulerPlan` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerPlan` | -- | interface RulerPlan |
+| `rulerPlanOf` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerPlanOf` | -- | function rulerPlanOf( layout: ScheduleLayout, settings: DrawnSettings, band: ScreenRect, weekStart: number, ground: string, ink: string, rule: string, weekda... |
+| `rulerSvg` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerSvg` | -- | function rulerSvg(...inputs: Parameters<typeof rulerPlanOf>): readonly string[] |
+| `ShownRulerMark` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#ShownRulerMark` | -- | interface ShownRulerMark |
+| `DefsAndLayer` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#DefsAndLayer` | -- | interface DefsAndLayer { readonly defsParts: readonly string[]; readonly layerParts: readonly string[] } // Spec: ZO-12 /** @purity pure */ function watermar... |
 | `guideCursorPointOf` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#guideCursorPointOf` | -- | function guideCursorPointOf( regions: ScreenRegions, guideCursorMode: ViewerValues['guideCursorMode'], pointer: Point \| null, ): Point \| null |
 | `JumpLandingRing` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#JumpLandingRing` | -- | interface JumpLandingRing |
 | `jumpLandingRingParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#jumpLandingRingParts` | -- | function jumpLandingRingParts( viewer: ViewerValues, input: RingInput & Pick<OverlaysInput, 'isOperationStateDrawn'>, ): { readonly pinned: readonly string[]... |
@@ -1172,6 +1207,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `overlayParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#overlayParts` | -- | function overlayParts(input: OverlaysInput): OverlayParts |
 | `OverlaysInput` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#OverlaysInput` | -- | interface OverlaysInput |
 | `parentTaskParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#parentTaskParts` | -- | function parentTaskParts( geometry: DrawnGeometry, settings: DrawnSettings, themed: (specTableRowId: string) => string, isOperationStateDrawn: boolean, ): re... |
+| `tentativeAndWatermarkOf` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#tentativeAndWatermarkOf` | -- | function tentativeAndWatermarkOf(inputs: SvgInputs, drawn: PictureDrawing): { readonly tentative: DefsAndLayer; readonly watermark: DefsAndLayer } |
 | `watermarkSvg` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#watermarkSvg` | -- | function watermarkSvg( area: ScreenRect, pictureWidth: number, mark: Watermark, ink: string, clipId: string, isDarkTheme: boolean, ): string |
 | `barBoxOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#barBoxOf` | -- | function barBoxOf(placed: Placed): ScreenRect |
 | `BaselineOutlineParts` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#BaselineOutlineParts` | -- | interface BaselineOutlineParts |
@@ -1180,6 +1216,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DependencyLinkParts` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#DependencyLinkParts` | -- | interface DependencyLinkParts |
 | `dependencyLinkParts` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#dependencyLinkParts` | -- | function dependencyLinkParts(input: DependencyLinksInput): DependencyLinkParts |
 | `DependencyLinksInput` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#DependencyLinksInput` | -- | interface DependencyLinksInput |
+| `endedTasksOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#endedTasksOf` | -- | function endedTasksOf(input: TaskFiguresInput): ReadonlySet<number> |
 | `HaloCut` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#HaloCut` | -- | interface HaloCut |
 | `isCulled` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#isCulled` | -- | function isCulled(box: ScreenRect \| null, input: Pick<TaskFiguresInput, 'isOffScreenSkipped' \| 'drawnFrom' \| 'drawnTo' \| 'drawnLeftOf' \| 'drawnRightOf'>): bo... |
 | `landingLinkOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#landingLinkOf` | -- | function landingLinkOf(viewer: ViewerValues): string \| null |
@@ -1362,7 +1399,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `relayLinkSlotOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayLinkSlotOf` | -- | function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands: RelayLinkHands): void } |
 | `RelayPlace` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayPlace` | -- | type RelayPlace = Pick<Location, 'hash' \| 'host'> |
 | `wireAgentApiRelayLink` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#wireAgentApiRelayLink` | -- | function wireAgentApiRelayLink( running: RelayWiringLoop, relayLink: Pick<AgentApiRelayLink, 'aimAt' \| 'aimAtPasted'>, publication: AgentApiPublication, ): void |
-| `beneathPictureHoldOf` | file only | function | `src/framework/single-html-shell/beneath-picture-hold.ts#beneathPictureHoldOf` | -- | function beneathPictureHoldOf(): (...inputs: BeneathPictureInputs) => string |
+| `beneathPictureHoldOf` | file only | function | `src/framework/single-html-shell/beneath-picture-hold.ts#beneathPictureHoldOf` | -- | function beneathPictureHoldOf(): (shapes: HeldShapes, ...inputs: SvgInputs) => ShownBeneathPicture |
+| `HeldShapes` | file only | interface | `src/framework/single-html-shell/beneath-picture-hold.ts#HeldShapes` | -- | interface HeldShapes |
+| `ShownBeneathPicture` | file only | interface | `src/framework/single-html-shell/beneath-picture-hold.ts#ShownBeneathPicture` | -- | interface ShownBeneathPicture |
 | `clearBrowserStoredForReset` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#clearBrowserStoredForReset` | -- | function clearBrowserStoredForReset(): void |
 | `isStartupAgentApiEnabled` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#isStartupAgentApiEnabled` | -- | function isStartupAgentApiEnabled(): boolean |
 | `readBrowserStored` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#readBrowserStored` | -- | function readBrowserStored(row: BrowserStoredRow): string \| null |
@@ -1540,7 +1579,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
 | `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
 | `ask` | file only | function | `src/framework/single-html-shell/frame-run.ts#ask` | -- | function ask(parts: FrameLoopParts): void |
-| `beneathAndMarqueeOverlayShowerOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#beneathAndMarqueeOverlayShowerOf` | -- | function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneathSvg: string, overlaySvg: string) => string |
+| `beneathAndMarqueeOverlayShowerOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#beneathAndMarqueeOverlayShowerOf` | -- | function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneath: ShownBeneathPicture, overlaySvg: string) => () => string |
 | `environmentForRegionsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#environmentForRegionsOf` | -- | function environmentForRegionsOf(environment: FrameEnvironment, propertyPanelWidth: number, isScheduleFiltered: boolean): ScreenEnvironment |
 | `frameValuesHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#frameValuesHoldOf` | -- | function frameValuesHoldOf() |
 | `owedOnNextFrameHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#owedOnNextFrameHoldOf` | -- | function owedOnNextFrameHoldOf() |
@@ -2235,6 +2274,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `paletteColumnsStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsStyle` | -- | function paletteColumnsStyle(entranceCount: number): string |
 | `paletteElement` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteElement` | -- | function paletteElement( host: Document, palette: CommandPalette, anchors: Map<string, HTMLElement>, ): HTMLElement |
 | `paletteGroupRuleStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteGroupRuleStyle` | -- | function paletteGroupRuleStyle(clearancePx: number = NOT_STORED_PALETTE_GROUP_RULE_SIZES['S-143'][1]): string |
+| `DELAY_FIX_KEY_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#DELAY_FIX_KEY_ATTRIBUTE` | -- | const DELAY_FIX_KEY_ATTRIBUTE = 'data-delay-fix-key' |
+| `DELAY_FIX_PART_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#DELAY_FIX_PART_ATTRIBUTE` | -- | const DELAY_FIX_PART_ATTRIBUTE = 'data-delay-fix-part' |
+| `FIX_CHECK_COLUMN` | file only | const | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#FIX_CHECK_COLUMN` | -- | const FIX_CHECK_COLUMN = 'FM-1' |
+| `FixCell` | file only | type | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#FixCell` | -- | type FixCell = NonNullable<Extract<ReportView['rows'][number], { readonly status: null }>['fix']> |
+| `fixControlOf` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#fixControlOf` | -- | function fixControlOf(host: Document, fix: FixCell \| null \| undefined, column: string \| undefined): HTMLElement \| null |
+| `fixPickOf` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#fixPickOf` | -- | function fixPickOf(control: HTMLInputElement): SearchFilterChange \| null |
+| `refuseTick` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#refuseTick` | -- | function refuseTick(control: HTMLInputElement, list: HTMLSelectElement): void |
+| `ReportView` | file only | type | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#ReportView` | -- | type ReportView = NonNullable<ScreenView['delayDiagnosticsReport']> |
+| `unchosenListOfTick` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#unchosenListOfTick` | -- | function unchosenListOfTick(control: HTMLInputElement \| null, layer: Element): HTMLSelectElement \| null |
 | `CHOSEN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CHOSEN_ATTRIBUTE` | -- | const CHOSEN_ATTRIBUTE = 'data-color-chosen' |
 | `commitOnPress` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#commitOnPress` | -- | function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void |
 | `CONTROL_KEYS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_KEYS` | -- | const CONTROL_KEYS = new WeakMap<object, { row: string; key: PropertyFieldKey }>() |
@@ -2283,25 +2331,20 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DrawnRow` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnRow` | -- | interface DrawnRow |
 | `DrawnTable` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnTable` | -- | type DrawnTable = Pick<TableWindowView, 'columns' \| 'rows' \| 'jumpAt' \| 'glyphAt' \| 'showAt' \| 'showHeading' \| 'chosenAt' \| 'fixTable'> |
 | `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterChangeWatch` | -- | function filterChangeWatch( layer: HTMLElement, onChanged: () => void, visibilityColumn: string, listedOf: () => ListedRows \| null = () => null, |
+| `filterMenuPlaceIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterMenuPlaceIn` | -- | function filterMenuPlaceIn(window: Element \| null, column: string): FilterMenuPlace \| null |
 | `focusSearchWordIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#focusSearchWordIn` | -- | function focusSearchWordIn(panel: HTMLElement): boolean |
 | `measuredWidthFloor` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#measuredWidthFloor` | -- | function measuredWidthFloor(fontPx: number): number |
-| `rowPxGuessOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#rowPxGuessOf` | -- | function rowPxGuessOf(fontPx: number): number |
-| `RowsShown` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#RowsShown` | -- | interface RowsShown |
-| `SEARCH_FILTER_BOUND_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_BOUND_ATTRIBUTE` | -- | const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound' |
-| `SEARCH_FILTER_COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_COLUMN_ATTRIBUTE` | -- | const SEARCH_FILTER_COLUMN_ATTRIBUTE = 'data-search-filter-column' |
-| `SEARCH_FILTER_ROW` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_ROW` | -- | const SEARCH_FILTER_ROW = 'SV-7' |
-| `SEARCH_FILTER_SEARCH_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_SEARCH_ATTRIBUTE` | -- | const SEARCH_FILTER_SEARCH_ATTRIBUTE = 'data-search-filter-search' |
-| `SEARCH_FILTER_VALUE_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_VALUE_ATTRIBUTE` | -- | const SEARCH_FILTER_VALUE_ATTRIBUTE = 'data-search-filter-value' |
 | `SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE` | -- | const SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE = 'data-search-comment-box' |
 | `SEARCH_JUMP_TASK_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_JUMP_TASK_ATTRIBUTE` | -- | const SEARCH_JUMP_TASK_ATTRIBUTE = 'data-search-task' |
 | `SEARCH_WORD_FIELD_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_WORD_FIELD_ATTRIBUTE` | -- | const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word' |
 | `SEARCH_WORD_ROW` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_WORD_ROW` | -- | const SEARCH_WORD_ROW = 'SV-2' |
-| `searchFilterMenuElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchFilterMenuElement` | -- | function searchFilterMenuElement( host: Document, menu: SearchFilterMenuView, fontPx: number, anchors: Map<string, HTMLElement>, viewPx: number = Number.POSI... |
+| `searchFilterMenuElement` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#searchFilterMenuElement` | -- | function searchFilterMenuElement( host: Document, menu: SearchFilterMenuView, fontPx: number, anchors: Map<string, HTMLElement>, viewPx: number = Number.POSI... |
 | `searchPanelBoxOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelBoxOf` | -- | function searchPanelBoxOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect |
 | `searchPanelElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelElement` | -- | function searchPanelElement( host: Document, view: TableWindowView, placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing?: ColumnSizi... |
 | `searchPanelFontPxOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelFontPxOf` | -- | function searchPanelFontPxOf(textSizeStep: number, sizes: { readonly [row: string]: number }): number |
 | `searchPanelPainter` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelPainter` | -- | function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_PANEL_IDENTITY, onRowsMoved: () => void = () => un... |
 | `searchTableElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchTableElement` | -- | function searchTableElement( host: Document, view: DrawnTable, fontPx: number, sizing: ColumnSizing = unmeasuredSizing(fontPx), |
+| `tableBoxIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableBoxIn` | -- | function tableBoxIn(window: Element): Element \| null |
 | `tableKeyOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableKeyOf` | -- | function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string |
 | `TableWindowIdentity` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowIdentity` | -- | interface TableWindowIdentity |
 | `TableWindowView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowView` | -- | type TableWindowView = Omit<SearchPanelView, 'table' \| 'rows'> & |
@@ -2309,6 +2352,30 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `unmeasuredSizing` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#unmeasuredSizing` | -- | function unmeasuredSizing(fontPx: number): ColumnSizing |
 | `windowStyle` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#windowStyle` | -- | function windowStyle(): string |
 | `wordFieldElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#wordFieldElement` | -- | function wordFieldElement(host: Document, word: string, fontPx: number): HTMLElement |
+| `ENTRY_ICON_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#ENTRY_ICON_ATTRIBUTE` | -- | const ENTRY_ICON_ATTRIBUTE = 'data-icon' |
+| `FILTER_ENTRY` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FILTER_ENTRY` | -- | const FILTER_ENTRY = 'IC-122' |
+| `FILTER_MENU_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FILTER_MENU_ATTRIBUTE` | -- | const FILTER_MENU_ATTRIBUTE = 'data-search-filter-menu' |
+| `filterColumnAbove` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterColumnAbove` | -- | function filterColumnAbove(start: Element \| null, layer: Element, isEntryWanted: boolean): string \| null |
+| `filterLinesKeeper` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterLinesKeeper` | -- | function filterLinesKeeper(host: Document) |
+| `FilterMenuPlace` | file only | interface | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FilterMenuPlace` | -- | interface FilterMenuPlace |
+| `filterMenuPlacedAfterDraw` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterMenuPlacedAfterDraw` | -- | function filterMenuPlacedAfterDraw( drawn: HTMLElement, menu: SearchPanelView['filterMenu'], menuPlace: FilterMenuPlace \| null, placeIn: FilterMenuPlaceReade... |
+| `FilterMenuPlaceReader` | file only | type | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FilterMenuPlaceReader` | -- | type FilterMenuPlaceReader = (window: Element \| null, column: string) => FilterMenuPlace \| null |
+| `filterSearchKeeper` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterSearchKeeper` | -- | function filterSearchKeeper(layer: HTMLElement, narrow: (typed: string) => void): (menu: SearchPanelView['filterMenu']) => void |
+| `SEARCH_FILTER_BOUND_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SEARCH_FILTER_BOUND_ATTRIBUTE` | -- | const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound' |
+| `SEARCH_FILTER_COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SEARCH_FILTER_COLUMN_ATTRIBUTE` | -- | const SEARCH_FILTER_COLUMN_ATTRIBUTE = 'data-search-filter-column' |
+| `SEARCH_FILTER_ROW` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SEARCH_FILTER_ROW` | -- | const SEARCH_FILTER_ROW = 'SV-7' |
+| `SEARCH_FILTER_SEARCH_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SEARCH_FILTER_SEARCH_ATTRIBUTE` | -- | const SEARCH_FILTER_SEARCH_ATTRIBUTE = 'data-search-filter-search' |
+| `SEARCH_FILTER_VALUE_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SEARCH_FILTER_VALUE_ATTRIBUTE` | -- | const SEARCH_FILTER_VALUE_ATTRIBUTE = 'data-search-filter-value' |
+| `SearchFilterMenuView` | file only | type | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SearchFilterMenuView` | -- | type SearchFilterMenuView = NonNullable<SearchPanelView['filterMenu']> |
+| `SearchFilterValueView` | file only | type | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#SearchFilterValueView` | -- | type SearchFilterValueView = Extract<SearchFilterMenuView, { kind: 'values' }>['values'][number] |
+| `withPressedWindowFilter` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#withPressedWindowFilter` | -- | function withPressedWindowFilter(answer: ScreenPart \| null, first: Element \| null, layer: Element, listedValues: () => readonly string[] \| null): ScreenPart ... |
+| `CELL_RULE_PX` | file only | const | `src/framework/dom-screen-surface/table-row-window.ts#CELL_RULE_PX` | -- | const CELL_RULE_PX = 1 |
+| `rowPxGuessOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowPxGuessOf` | -- | function rowPxGuessOf(fontPx: number): number |
+| `RowsShown` | file only | interface | `src/framework/dom-screen-surface/table-row-window.ts#RowsShown` | -- | interface RowsShown |
+| `rowsShownAtOpen` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowsShownAtOpen` | -- | function rowsShownAtOpen(count: number, viewPx: number, guessPx: number): RowsShown |
+| `rowsShownOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowsShownOf` | -- | function rowsShownOf(heights: RowHeights, first: number, last: number): RowsShown |
+| `rowWindowOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowWindowOf` | -- | function rowWindowOf(ways: RowWindowWays) |
+| `unreadRowsOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#unreadRowsOf` | -- | function unreadRowsOf(count: number, guessPx: number): RowHeights |
 | `ADD_CHILD_ROW_ENTRY` | file only | const | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#ADD_CHILD_ROW_ENTRY` | -- | const ADD_CHILD_ROW_ENTRY = 'IC-91' |
 | `DELETE_ROW_ENTRY` | file only | const | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#DELETE_ROW_ENTRY` | -- | const DELETE_ROW_ENTRY = 'IC-82' |
 | `fillTaskGroupGrabCues` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#fillTaskGroupGrabCues` | -- | function fillTaskGroupGrabCues(host: Document, layer: HTMLElement, tree: HTMLElement, panel: TaskGroupPanel): void |
@@ -2716,4 +2783,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1273 name(s) leave through a public entry (664 of them published by table T-064), 1168 more are exported by a file and not by its entry.
+Totals: 1291 name(s) leave through a public entry (664 of them published by table T-064), 1217 more are exported by a file and not by its entry.
