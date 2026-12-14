@@ -633,10 +633,10 @@ src/
 | UF-205 | `DomScreenSurface` | `holiday-settings-drawing.ts` | `non-pure` | 休日の設定（`FR-088`・表 T-344）の中身を描く —— 送らない段と送る例外日の一覧（表 T-257 の `RR-2`）、一覧の横の送りを `Ctrl` ＋ `Shift` ＋ ホイールで受けること（`RR-3`・`MK-5`）、名前の欄の固定（`RR-4`）、画面の px の罫（`RR-5`）、断りの線（`WC-10`）。<br>欄は `Properties Panel` と同じ欄を使い、確定の作法を揃える（`IN-6`） | — |
 | UF-110 | `DomScreenSurface` | `notices-drawing.ts` | `non-pure` | 通知と確認を、表 T-037 の作法で描く（`FR-076`・`NT-1`・`NT-7`・`NT-8`）。<br>確認の一覧と答えを区切り線の上に置く（`CQ-2`・`CQ-4`・表 T-258） | — |
 | UF-112 | `DomScreenSurface` | `tooltips-drawing.ts` | `non-pure` | ツールチップを、指す物の下に置いて描く（`IN-3`・`EZ-2`）。<br>指す物は UI パーツごとの錨の表から引く | — |
-| UF-182 | `DomScreenSurface` | `search-panel-drawing.ts` | `non-pure` | 表のウィンドウ（`Search Window`・`Delay Diagnosis Report`・`Resource List`）を描く —— 固定した見出しと列、フィルター、見出しの帯と縁の掴み。<br>描く行は `UF-253` が決め、列のフィルターは `UF-250` が、遅延診断レポートの修正案の欄は `UF-251` が描く | — |
+| UF-182 | `DomScreenSurface` | `search-panel-drawing.ts` | `non-pure` | 表のウィンドウ（`Search Window`・`Delay Diagnosis Report`・`Resource List`）を描く —— 固定した見出しと列、絞った列の見出しと入口の印、見出しの帯と縁の掴み。<br>列のフィルターで変えた値を読み、列のフィルターを開いた見出しのセルの位置を読んで `UF-250` へ渡す。<br>描く行は `UF-253` が決め、列のフィルターは `UF-250` が、遅延診断レポートの修正案の欄は `UF-251` が描く | — |
 | UF-253 | `DomScreenSurface` | `table-row-window.ts` | `non-pure` | 表のウィンドウの描く行を決める —— 描く行の範囲、読んだ行の高さ、見えている行を保つスクロール（`IMPS-2059`・`IMPS-2061`・`IMPS-2064`、表 T-346 の `RW-19`）。<br>表の本体と、列のフィルターの値の一覧が使う | — |
 | UF-250 | `DomScreenSurface` | `table-filter-menu-drawing.ts` | `non-pure` | 列のフィルター（表 T-330 の `SV-7`）を描く —— 値の一覧または日付の欄、一覧の検索の欄、押した見出しの下の置き場。<br>押した点が列のフィルターの入口か列のフィルターの中かを答える（`IF-9`） | — |
-| UF-251 | `DomScreenSurface` | `delay-fix-cells-drawing.ts` | `non-pure` | 遅延診断レポートの修正案の行の欄（表 T-374 の `FM-1`・`FM-8`）を描く —— チェックの箱と、直した後の値の択の一覧または日付の欄。<br>押した欄の択を読み、択を選んでいない行のチェックを戻す（表 T-346 の `RW-16`） | — |
+| UF-251 | `DomScreenSurface` | `delay-fix-cells-drawing.ts` | `non-pure` | 遅延診断レポートの修正案の行の欄（表 T-374 の `FM-1`・`FM-8`）を描く —— チェックの箱と、直した後の値の択の一覧または日付の欄。<br>押した欄の択を読み（表 T-346 の `RW-16`）、択を選んでいない行のチェックを戻す（`FM-1`） | — |
 | UF-191 | `DomScreenSurface` | `window-frame-drawing.ts` | `non-pure` | ウィンドウ（表 T-335）に共通の枠を描く —— タイトルバー（`WB-7`）を描き、点がどのウィンドウのタイトルバーの帯か縁か（表 T-023d の `GR-24`・`GR-25`）を答える（`IF-9`） | — |
 | UF-84 | `AdvanceScreenSession` | `advance-screen-session.ts` | `pure` | 領域ごとのファイルを束ねて公開し、根の状態を持って 1 段進める。<br>ほかの領域や文書の値を出来事へ詰める。<br>シェルが問う 2 つの決め方 —— 出来事の後に保存済みとみなす文書（`IMPS-979`）と、文書に無くなった担当を外す出来事（`CP-32`）—— も持つ | `FR-091`（`OW-3`） |
 | UF-85 | `AdvanceScreenSession` | `session-step.ts` | `pure` | 全領域が共有する 1 段の形（`Step` ・ `unchanged` ・ 共有の空の副作用の列 ・ `assertNever`） | — |
