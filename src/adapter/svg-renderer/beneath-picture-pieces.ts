@@ -7,7 +7,7 @@ import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry
 import { xFromDay, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { pulledFiguresOf } from './pulled-labels'
-import { gridParts, rulerMarksShownAt, type PictureReach, type RulerPlan } from './schedule-grid'
+import { dateGridParts, rulerMarksShownAt, taskGroupGridParts, type PictureReach, type RulerPlan } from './schedule-grid'
 import { jumpLandingRingParts, overlayParts, parentTaskParts, tentativeAndWatermarkOf } from './schedule-overlays'
 import {
   barBoxOf,
@@ -202,7 +202,7 @@ function gridBoxOf(svg: string): ScreenRect | null {
 }
 
 // Spec: CA-1, IMPS-2053, IMPS-2054, IMPS-2038, FR-015
-// Why: built once on the anchor and moved after; a pulled task and a line's ended task are left to each frame.
+// Why: built on the anchor and moved after; a pulled task, a line's ended task and the lanes-cut grid (IMPS-2052) are per frame.
 /** @purity pure */
 function stillPictureOf(inputs: SvgInputs, built: PictureDrawing): StillPicture {
   const { drawing } = built
@@ -219,9 +219,8 @@ function stillPictureOf(inputs: SvgInputs, built: PictureDrawing): StillPicture 
     taskAts.push(at)
     addTaskPieces(pieces, drawing, geometry, at, 'still', noEmphasis)
   }
-  const grid = gridParts(drawing)
-  pieces.sources.set('grid', grid.bandParts.map(/** @purity pure */ (svg, at) => ({
-    key: `grid|${figureKeyIn(svg) ?? at}`, space: grid.scrollingAt.has(at) ? 'document' : 'band', svg, box: gridBoxOf(svg), taskAt: null,
+  pieces.sources.set('grid', dateGridParts(drawing).map(/** @purity pure */ (svg, at) => ({
+    key: `grid|${figureKeyIn(svg) ?? `date-${at}`}`, space: 'band', svg, box: gridBoxOf(svg), taskAt: null,
   })))
   for (const [at, outline] of geometry.baselineOutlines.entries()) {
     const parts = baselinePartsOf({ ...drawing, geometry: { ...geometry, baselineOutlines: [outline] } })
@@ -349,6 +348,10 @@ function shownSourcesOf(inputs: SvgInputs, still: StillPicture, drawn: PictureDr
     sources[source] = mergedByTask(list, now.sources.get(source) ?? [], isShown)
   }
   for (const [source, list] of now.sources) if (sources[source] === undefined) sources[source] = list
+  const spans = taskGroupGridParts(drawing).bandParts.map(/** @purity pure */ (svg, at): SourcePiece => ({
+    key: `grid|${figureKeyIn(svg) ?? at}`, space: 'screen', svg, box: null, taskAt: null,
+  }))
+  sources['grid'] = [...spans, ...(sources['grid'] ?? [])]
   const frame = (parts: readonly string[], source: PictureSource): readonly SourcePiece[] => stringPieces(parts, 'screen', source)
   Object.assign(sources, {
     fills: frame(overlays.fillParts, 'fills'), linkPinned: frame(links.pinnedLinkParts, 'linkPinned'), link: frame(links.linkParts, 'link'),

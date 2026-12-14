@@ -83,8 +83,6 @@ export interface PictureReach {
 
 export interface GridParts {
   readonly bandParts: readonly string[]
-  // Why: the indexes of the parts that stand in the document's coordinates (the scrolling task groups, IMPS-2074).
-  readonly scrollingAt: ReadonlySet<number>
 }
 
 const NO_REACH: PictureReach = { x: 0, y: 0 }
@@ -802,7 +800,7 @@ function hourGridParts(input: GridInput, axis: RulerAxis): readonly string[] {
 
 // Spec: IMPS-769
 /** @purity pure */
-function dateGridParts(input: GridInput): readonly string[] {
+export function dateGridParts(input: GridInput): readonly string[] {
   const { schedule, settings, layout, area, themed } = input
   if (!isCanvasElementVisible(settings, 'isDateGridLinesVisible') || layout.originDay === null) return []
   const axis = viewAxisOf(layout, settings, dataRegionOf(schedule))
@@ -837,42 +835,37 @@ function dateGridParts(input: GridInput): readonly string[] {
 
 // Spec: FR-089, FR-042, OD-4, IMPS-171, IMPS-178, IMPS-180, IMPS-185, IMPS-190, IMPS-789
 /** @purity pure */
-export function gridParts(input: GridInput): GridParts {
+export function taskGroupGridParts(input: GridInput): GridParts {
   const { settings, layout, area, areaBottom, scrollTop, themed, chosen, colorOfGroup } = input
-  const reach = pictureReachOf(input)
-  const left = rounded(area.x - reach.x)
-  const width = bandWidthOf(input) + reach.x * 2
   const bandParts: string[] = []
   const ruleParts: string[] = []
-  const scrollingBands = new Set<number>()
-  const scrollingRules = new Set<number>()
   for (const [position, taskGroup] of layout.taskGroups.entries()) {
-    const isPinned = taskGroup.isPinned === true
-    const top = Math.max(taskGroup.y, isPinned ? area.y : scrollTop - reach.y)
-    const bottom = Math.min(taskGroup.y + taskGroup.height, areaBottom + (isPinned ? 0 : reach.y))
+    const top = Math.max(taskGroup.y, taskGroup.isPinned === true ? area.y : scrollTop)
+    const bottom = Math.min(taskGroup.y + taskGroup.height, areaBottom)
     if (bottom <= top) continue
     const band = chosen(colorOfGroup.get(taskGroup.taskGroupId), 'band') ?? themed(bandTaskGroupOf(taskGroup.depth, position))
     const taskGroupKey = `task-group-${taskGroup.taskGroupId}`
-    if (!isPinned) scrollingBands.add(bandParts.length)
     bandParts.push(
-      `<rect x="${left}" y="${rounded(top)}"` +
-        ` width="${rounded(width)}" height="${rounded(bottom - top)}"` +
+      `<rect x="${rounded(area.x)}" y="${rounded(top)}"` +
+        ` width="${rounded(bandWidthOf(input))}" height="${rounded(bottom - top)}"` +
         ` fill="${band}"${figureKey(`${taskGroupKey}-band`)}/>`,
     )
     if (!isCanvasElementVisible(settings, 'isTaskGroupGridLinesVisible')) continue
-    // Why: a band cut at the built range's edge has no rule there; that edge stays past the drawn range (IMPS-2053).
-    if (!isPinned && reach.y > 0 && bottom < taskGroup.y + taskGroup.height) continue
-    if (!isPinned) scrollingRules.add(ruleParts.length)
     ruleParts.push(
-      `<line x1="${left}" y1="${rounded(bottom)}"` +
-        ` x2="${rounded(area.x - reach.x + width)}" y2="${rounded(bottom)}"` +
+      `<line x1="${rounded(area.x)}" y1="${rounded(bottom)}"` +
+        ` x2="${rounded(area.x + bandWidthOf(input))}" y2="${rounded(bottom)}"` +
         ` stroke="${themed('S-165')}"` +
         ` stroke-width="${rounded(GROUP_GRID_LINE_WIDTH_PX)}"${figureKey(`${taskGroupKey}-rule`)}/>`,
     )
   }
   const shade = nonWorkingDaysSvg(input)
   if (shade !== null) bandParts.push(shade)
-  const rulesAt = bandParts.length
-  bandParts.push(...ruleParts, ...dateGridParts(input))
-  return { bandParts, scrollingAt: new Set([...scrollingBands, ...[...scrollingRules].map((at) => rulesAt + at)]) }
+  bandParts.push(...ruleParts)
+  return { bandParts }
+}
+
+/** @purity pure */
+export function gridParts(input: GridInput): GridParts {
+  const spans = taskGroupGridParts(input)
+  return { bandParts: [...spans.bandParts, ...dateGridParts(input)] }
 }
