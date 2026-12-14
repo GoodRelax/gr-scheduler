@@ -269,6 +269,16 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TerminalPushOut` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TerminalPushOut` | -- | interface TerminalPushOut |
 | `WorkingTimeWalk` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#WorkingTimeWalk` | -- | type WorkingTimeWalk = (from: number, minutes: number) => number |
 | `workingTimeWalkOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#workingTimeWalkOf` | -- | function workingTimeWalkOf(calendar: WorkingCalendar, spansOf: (atSerial: number) => readonly MinuteSpan[] = workingSpansReader(calendar)): WorkingTimeWalk |
+| `EMPTY` | file only | const | `src/entity/document-model/schedule/delay-fix-methods.ts#EMPTY` | -- | const EMPTY: DelayFixValue = { kind: 'empty' } |
+| `FixContext` | file only | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#FixContext` | -- | interface FixContext |
+| `FixDraft` | file only | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#FixDraft` | -- | interface FixDraft |
+| `FixOutcome` | file only | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#FixOutcome` | -- | interface FixOutcome |
+| `fixWayOf` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#fixWayOf` | -- | function fixWayOf(findingRow: string): FixWay \| null |
+| `linksOf` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#linksOf` | -- | function linksOf(task: Task \| undefined): readonly PredecessorLink[] |
+| `NO_ROWS` | file only | const | `src/entity/document-model/schedule/delay-fix-methods.ts#NO_ROWS` | -- | const NO_ROWS: readonly never[] = [] |
+| `NO_UIDS` | file only | const | `src/entity/document-model/schedule/delay-fix-methods.ts#NO_UIDS` | -- | const NO_UIDS: readonly number[] = [] |
+| `numberIn` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#numberIn` | -- | function numberIn(finding: DelayFinding, name: string): number \| null |
+| `numbersIn` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#numbersIn` | -- | function numbersIn(finding: DelayFinding, name: string): readonly number[] |
 | `DelayFixSubject` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixSubject` | -- | interface DelayFixSubject |
 | `DelayFixTaskSet` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixTaskSet` | -- | interface DelayFixTaskSet |
 | `FixLogWriter` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogWriter` | -- | interface FixLogWriter |
@@ -2232,6 +2242,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `paletteColumnsStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsStyle` | -- | function paletteColumnsStyle(entranceCount: number): string |
 | `paletteElement` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteElement` | -- | function paletteElement( host: Document, palette: CommandPalette, anchors: Map<string, HTMLElement>, ): HTMLElement |
 | `paletteGroupRuleStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteGroupRuleStyle` | -- | function paletteGroupRuleStyle(clearancePx: number = NOT_STORED_PALETTE_GROUP_RULE_SIZES['S-143'][1]): string |
+| `DELAY_FIX_KEY_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#DELAY_FIX_KEY_ATTRIBUTE` | -- | const DELAY_FIX_KEY_ATTRIBUTE = 'data-delay-fix-key' |
+| `DELAY_FIX_PART_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#DELAY_FIX_PART_ATTRIBUTE` | -- | const DELAY_FIX_PART_ATTRIBUTE = 'data-delay-fix-part' |
+| `FIX_CHECK_COLUMN` | file only | const | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#FIX_CHECK_COLUMN` | -- | const FIX_CHECK_COLUMN = 'FM-1' |
+| `FixCell` | file only | type | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#FixCell` | -- | type FixCell = NonNullable<Extract<ReportView['rows'][number], { readonly status: null }>['fix']> |
+| `fixControlOf` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#fixControlOf` | -- | function fixControlOf(host: Document, fix: DrawnRow['fix'], column: string \| undefined): HTMLElement \| null |
+| `fixPickOf` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#fixPickOf` | -- | function fixPickOf(control: HTMLInputElement): SearchFilterChange \| null |
+| `refuseTick` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#refuseTick` | -- | function refuseTick(control: HTMLInputElement, list: HTMLSelectElement): void |
+| `unchosenListOfTick` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#unchosenListOfTick` | -- | function unchosenListOfTick(control: HTMLInputElement \| null, layer: Element): HTMLSelectElement \| null |
 | `CHOSEN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CHOSEN_ATTRIBUTE` | -- | const CHOSEN_ATTRIBUTE = 'data-color-chosen' |
 | `commitOnPress` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#commitOnPress` | -- | function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void |
 | `CONTROL_KEYS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_KEYS` | -- | const CONTROL_KEYS = new WeakMap<object, { row: string; key: PropertyFieldKey }>() |
@@ -2275,15 +2293,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `fillScreenFrame` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#fillScreenFrame` | -- | function fillScreenFrame( host: Document, layer: HTMLElement, bandLayer: HTMLElement, frame: ScreenFrame, anchors: Map<string, HTMLElement>, ): void |
 | `horizontalScrollbar` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#horizontalScrollbar` | -- | function horizontalScrollbar(frame: ScreenFrame): ScreenFrame['scrollbars'][number] \| undefined |
 | `panelEdge` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#panelEdge` | -- | function panelEdge( frame: ScreenFrame, panel: 'taskGroupPanel' \| 'propertiesPanel', ): ScreenRect \| null |
+| `COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#COLUMN_ATTRIBUTE` | -- | const COLUMN_ATTRIBUTE = 'data-column' |
 | `ColumnSizing` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#ColumnSizing` | -- | interface ColumnSizing |
 | `columnWidthPx` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#columnWidthPx` | -- | function columnWidthPx(column: SearchColumnView, sizing: ColumnSizing): number |
 | `DrawnRow` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnRow` | -- | interface DrawnRow |
 | `DrawnTable` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnTable` | -- | type DrawnTable = Pick<TableWindowView, 'columns' \| 'rows' \| 'jumpAt' \| 'glyphAt' \| 'showAt' \| 'showHeading' \| 'chosenAt' \| 'fixTable'> |
+| `ENTRY_ICON_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#ENTRY_ICON_ATTRIBUTE` | -- | const ENTRY_ICON_ATTRIBUTE = 'data-icon' |
+| `FIELD_ROW_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#FIELD_ROW_ATTRIBUTE` | -- | const FIELD_ROW_ATTRIBUTE = 'data-field-row' |
 | `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterChangeWatch` | -- | function filterChangeWatch( layer: HTMLElement, onChanged: () => void, visibilityColumn: string, listedOf: () => ListedRows \| null = () => null, |
+| `FIXED_COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#FIXED_COLUMN_ATTRIBUTE` | -- | const FIXED_COLUMN_ATTRIBUTE = 'data-fixed-column' |
 | `focusSearchWordIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#focusSearchWordIn` | -- | function focusSearchWordIn(panel: HTMLElement): boolean |
 | `measuredWidthFloor` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#measuredWidthFloor` | -- | function measuredWidthFloor(fontPx: number): number |
-| `rowPxGuessOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#rowPxGuessOf` | -- | function rowPxGuessOf(fontPx: number): number |
-| `RowsShown` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#RowsShown` | -- | interface RowsShown |
+| `ReportView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#ReportView` | -- | type ReportView = NonNullable<ScreenView['delayDiagnosticsReport']> |
 | `SEARCH_FILTER_BOUND_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_BOUND_ATTRIBUTE` | -- | const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound' |
 | `SEARCH_FILTER_COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_COLUMN_ATTRIBUTE` | -- | const SEARCH_FILTER_COLUMN_ATTRIBUTE = 'data-search-filter-column' |
 | `SEARCH_FILTER_ROW` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_FILTER_ROW` | -- | const SEARCH_FILTER_ROW = 'SV-7' |
@@ -2293,12 +2314,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SEARCH_JUMP_TASK_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_JUMP_TASK_ATTRIBUTE` | -- | const SEARCH_JUMP_TASK_ATTRIBUTE = 'data-search-task' |
 | `SEARCH_WORD_FIELD_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_WORD_FIELD_ATTRIBUTE` | -- | const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word' |
 | `SEARCH_WORD_ROW` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_WORD_ROW` | -- | const SEARCH_WORD_ROW = 'SV-2' |
-| `searchFilterMenuElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchFilterMenuElement` | -- | function searchFilterMenuElement( host: Document, menu: SearchFilterMenuView, fontPx: number, anchors: Map<string, HTMLElement>, viewPx: number = Number.POSI... |
+| `searchFilterMenuElement` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#searchFilterMenuElement` | -- | function searchFilterMenuElement( host: Document, menu: SearchFilterMenuView, fontPx: number, anchors: Map<string, HTMLElement>, viewPx: number = Number.POSI... |
+| `SearchFilterMenuView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#SearchFilterMenuView` | -- | type SearchFilterMenuView = NonNullable<SearchPanelView['filterMenu']> |
+| `SearchFilterValueView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#SearchFilterValueView` | -- | type SearchFilterValueView = Extract<SearchFilterMenuView, { kind: 'values' }>['values'][number] |
 | `searchPanelBoxOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelBoxOf` | -- | function searchPanelBoxOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect |
 | `searchPanelElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelElement` | -- | function searchPanelElement( host: Document, view: TableWindowView, placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing?: ColumnSizi... |
 | `searchPanelFontPxOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelFontPxOf` | -- | function searchPanelFontPxOf(textSizeStep: number, sizes: { readonly [row: string]: number }): number |
 | `searchPanelPainter` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelPainter` | -- | function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_PANEL_IDENTITY, onRowsMoved: () => void = () => un... |
 | `searchTableElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchTableElement` | -- | function searchTableElement( host: Document, view: DrawnTable, fontPx: number, sizing: ColumnSizing = unmeasuredSizing(fontPx), |
+| `tableBoxIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableBoxIn` | -- | function tableBoxIn(window: Element): Element \| null |
 | `tableKeyOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableKeyOf` | -- | function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string |
 | `TableWindowIdentity` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowIdentity` | -- | interface TableWindowIdentity |
 | `TableWindowView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowView` | -- | type TableWindowView = Omit<SearchPanelView, 'table' \| 'rows'> & |
@@ -2306,6 +2330,22 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `unmeasuredSizing` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#unmeasuredSizing` | -- | function unmeasuredSizing(fontPx: number): ColumnSizing |
 | `windowStyle` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#windowStyle` | -- | function windowStyle(): string |
 | `wordFieldElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#wordFieldElement` | -- | function wordFieldElement(host: Document, word: string, fontPx: number): HTMLElement |
+| `FILTER_ENTRY` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FILTER_ENTRY` | -- | const FILTER_ENTRY = 'IC-122' |
+| `FILTER_MENU_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FILTER_MENU_ATTRIBUTE` | -- | const FILTER_MENU_ATTRIBUTE = 'data-search-filter-menu' |
+| `filterColumnAbove` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterColumnAbove` | -- | function filterColumnAbove(start: Element \| null, layer: Element, isEntryWanted: boolean): string \| null |
+| `filterLinesKeeper` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterLinesKeeper` | -- | function filterLinesKeeper(host: Document) |
+| `FilterMenuPlace` | file only | interface | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FilterMenuPlace` | -- | interface FilterMenuPlace |
+| `filterMenuPlacedAfterDraw` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterMenuPlacedAfterDraw` | -- | function filterMenuPlacedAfterDraw(drawn: HTMLElement, menu: TableWindowView['filterMenu'], menuPlace: FilterMenuPlace \| null): void |
+| `filterMenuPlaceIn` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterMenuPlaceIn` | -- | function filterMenuPlaceIn(window: Element \| null, column: string): FilterMenuPlace \| null |
+| `filterSearchKeeper` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#filterSearchKeeper` | -- | function filterSearchKeeper(layer: HTMLElement, narrow: (typed: string) => void): (menu: TableWindowView['filterMenu']) => void |
+| `withPressedWindowFilter` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#withPressedWindowFilter` | -- | function withPressedWindowFilter(answer: ScreenPart \| null, first: Element \| null, layer: Element, listedValues: () => readonly string[] \| null): ScreenPart ... |
+| `CELL_RULE_PX` | file only | const | `src/framework/dom-screen-surface/table-row-window.ts#CELL_RULE_PX` | -- | const CELL_RULE_PX = 1 |
+| `rowPxGuessOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowPxGuessOf` | -- | function rowPxGuessOf(fontPx: number): number |
+| `RowsShown` | file only | interface | `src/framework/dom-screen-surface/table-row-window.ts#RowsShown` | -- | interface RowsShown |
+| `rowsShownAtOpen` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowsShownAtOpen` | -- | function rowsShownAtOpen(count: number, viewPx: number, guessPx: number): RowsShown |
+| `rowsShownOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowsShownOf` | -- | function rowsShownOf(heights: RowHeights, first: number, last: number): RowsShown |
+| `rowWindowOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowWindowOf` | -- | function rowWindowOf(ways: RowWindowWays) |
+| `unreadRowsOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#unreadRowsOf` | -- | function unreadRowsOf(count: number, guessPx: number): RowHeights |
 | `ADD_CHILD_ROW_ENTRY` | file only | const | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#ADD_CHILD_ROW_ENTRY` | -- | const ADD_CHILD_ROW_ENTRY = 'IC-91' |
 | `DELETE_ROW_ENTRY` | file only | const | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#DELETE_ROW_ENTRY` | -- | const DELETE_ROW_ENTRY = 'IC-82' |
 | `fillTaskGroupGrabCues` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#fillTaskGroupGrabCues` | -- | function fillTaskGroupGrabCues(host: Document, layer: HTMLElement, tree: HTMLElement, panel: TaskGroupPanel): void |
@@ -2713,4 +2753,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1271 name(s) leave through a public entry (664 of them published by table T-064), 1167 more are exported by a file and not by its entry.
+Totals: 1271 name(s) leave through a public entry (664 of them published by table T-064), 1207 more are exported by a file and not by its entry.

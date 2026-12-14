@@ -5,8 +5,6 @@
 
 import {
   UNASSIGNED_ROW_KEY,
-  dateEntryWidthOf,
-  isFilterValueListed,
   statusGlyphSvg,
   windowBoxOf,
   windowNormalBoxOf,
@@ -32,17 +30,39 @@ import {
   entranceOuterWidthPx,
   made,
   part,
-  typefaceStyle,
 } from './dom-screen-surface'
 import {
-  atNextPaint,
+  windowFocusOf,
   windowPartAt,
   windowPartOf,
-  windowFocusOf,
   windowTitleRowElement,
   type PlacedWindow,
   type PointAsked,
 } from './window-frame-drawing'
+import { CELL_RULE_PX, rowPxGuessOf, rowWindowOf, rowsShownAtOpen, type RowsShown } from './table-row-window'
+import {
+  FILTER_ENTRY,
+  filterColumnAbove,
+  filterLinesKeeper,
+  filterMenuPlaceIn,
+  filterMenuPlacedAfterDraw,
+  filterSearchKeeper,
+  searchFilterMenuElement,
+  withPressedWindowFilter,
+  type FilterMenuPlace,
+} from './table-filter-menu-drawing'
+import {
+  DELAY_FIX_KEY_ATTRIBUTE,
+  DELAY_FIX_PART_ATTRIBUTE,
+  FIX_CHECK_COLUMN,
+  fixControlOf,
+  fixPickOf,
+  refuseTick,
+  unchosenListOfTick,
+  type FixCell,
+} from './delay-fix-cells-drawing'
+
+export { searchFilterMenuElement }
 
 type SearchColumnView = SearchPanelView['columns'][number]
 
@@ -60,8 +80,7 @@ export interface DrawnRow {
 }
 
 // Why: read off the published report view, so no further name leaves ScreenRenderer (T-064).
-type ReportView = NonNullable<ScreenView['delayDiagnosticsReport']>
-type FixCell = NonNullable<Extract<ReportView['rows'][number], { readonly status: null }>['fix']>
+export type ReportView = NonNullable<ScreenView['delayDiagnosticsReport']>
 type FixFooter = NonNullable<ReportView['fixFooter']>
 
 interface EntryPlace {
@@ -70,9 +89,9 @@ interface EntryPlace {
   readonly role: string
 }
 
-type SearchFilterMenuView = NonNullable<SearchPanelView['filterMenu']>
+export type SearchFilterMenuView = NonNullable<SearchPanelView['filterMenu']>
 
-type SearchFilterValueView = Extract<SearchFilterMenuView, { kind: 'values' }>['values'][number]
+export type SearchFilterValueView = Extract<SearchFilterMenuView, { kind: 'values' }>['values'][number]
 
 export type TableWindowView = Omit<SearchPanelView, 'table' | 'rows'> & {
   readonly rows: readonly DrawnRow[]
@@ -110,7 +129,7 @@ export const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word'
 
 export const SEARCH_WORD_ROW = 'SV-2'
 
-const FIELD_ROW_ATTRIBUTE = 'data-field-row'
+export const FIELD_ROW_ATTRIBUTE = 'data-field-row'
 
 export const SEARCH_FILTER_ROW = 'SV-7'
 
@@ -122,10 +141,6 @@ export const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound'
 
 export const SEARCH_FILTER_SEARCH_ATTRIBUTE = 'data-search-filter-search'
 
-const FILTER_LABEL_ATTRIBUTE = 'data-search-filter-label'
-
-const FILTER_LIST_ATTRIBUTE = 'data-search-filter-list'
-
 export const SEARCH_JUMP_TASK_ATTRIBUTE = 'data-search-task'
 
 export const SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE = 'data-search-comment-box'
@@ -133,10 +148,6 @@ export const SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE = 'data-search-comment-box'
 const SEARCH_JUMP_RELATED_ATTRIBUTE = 'data-search-related'
 
 const SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE = 'data-search-open-field'
-
-const DELAY_FIX_KEY_ATTRIBUTE = 'data-delay-fix-key'
-
-const DELAY_FIX_PART_ATTRIBUTE = 'data-delay-fix-part'
 
 const TABLE_BOX_ATTRIBUTE = 'data-table-box'
 
@@ -153,10 +164,6 @@ const FIX_FOOTER_LINE_STYLE = 'display:flex;flex-wrap:wrap;align-items:center;co
 
 const FIX_LINE_STYLE = 'flex:none;display:flex;align-items:center;column-gap:0.5em;padding:0.25em 0.5em;'
 
-const FIX_CHECK_COLUMN = 'FM-1'
-
-const FIX_AFTER_COLUMN = 'FM-8'
-
 const UID_JOIN = ','
 
 const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES } = {
@@ -164,11 +171,9 @@ const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NOT_STORE
   'FM-5': 'S-478',
 }
 
-const ENTRY_ICON_ATTRIBUTE = 'data-icon'
+export const ENTRY_ICON_ATTRIBUTE = 'data-icon'
 
-const COLUMN_ATTRIBUTE = 'data-column'
-
-const FILTER_MENU_ATTRIBUTE = 'data-search-filter-menu'
+export const COLUMN_ATTRIBUTE = 'data-column'
 
 const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key'
 
@@ -177,10 +182,6 @@ const SHOWN_ALL_ATTRIBUTE = 'data-search-shown-all'
 const VISIBILITY_COLUMNS: readonly string[] = ['SQ-10', 'DT-8', 'RQ-1']
 
 const NO_BORDER_ATTRIBUTE = 'data-no-border'
-
-const FILTER_ENTRY = 'IC-122'
-
-const LISTED_ENTRIES: readonly string[] = ['IC-125', 'IC-126']
 
 // Trap: PAINT is read at a call, never at load; dom-screen-surface.ts imports this file, so it is not set yet then.
 /** @purity pure */
@@ -202,30 +203,9 @@ const HEADING_WORD_STYLE = 'flex:1 1 auto;min-width:0;overflow:hidden;text-overf
 
 const HEADING_LINE_STYLE = 'display:flex;align-items:center;'
 
-// Spec: SV-7
-/** @purity pure */
-function filterMenuStyle(): string {
-  return (
-    'position:absolute;z-index:4;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;' +
-    `background:${PAINT.ground};border:1px solid ${PAINT.rule};box-shadow:0 0.25em 0.75em ${PAINT.shadow};`
-  )
-}
-
-const FILTER_LINE_STYLE = 'display:flex;align-items:center;white-space:nowrap;'
-
-const FILTER_CONTROLS_STYLE = 'flex:none;display:flex;flex-direction:column;'
-
-const FILTER_LIST_STYLE = 'flex:1 1 auto;min-height:0;overflow:auto;'
-
-const FILTER_SEARCH_STYLE = 'box-sizing:border-box;width:100%;'
-
-const FILTER_BOUND_WORD_STYLE = 'margin-right:0.25em;'
-
 const GLYPH_STYLE = 'display:inline-block;width:1em;height:1em;vertical-align:-0.125em;margin-right:0.25em;'
 
 const CELL_PADDING_EM = 0.25
-
-const CELL_RULE_PX = 1
 
 /** @purity pure */
 function cellStyle(): string {
@@ -277,7 +257,7 @@ function tablePaneStyle(pane: TablePane, widthPx: number, heightPx: number): str
   }
 }
 
-const FIXED_COLUMN_ATTRIBUTE = 'data-fixed-column'
+export const FIXED_COLUMN_ATTRIBUTE = 'data-fixed-column'
 
 const FILTERED_ATTRIBUTE = 'data-filtered-column'
 
@@ -498,285 +478,12 @@ function shownRowBox(host: Document, key: VisibilityKey, isShown: boolean): HTML
   return box
 }
 
-/** @purity non-pure */
-function filterControl(host: Document, type: string, fontPx: number): HTMLInputElement {
-  const control = made(host, 'input', `font-size:${fontPx}px;`) as HTMLInputElement
-  control.setAttribute('type', type)
-  control.setAttribute(FIELD_ROW_ATTRIBUTE, SEARCH_FILTER_ROW)
-  return control
-}
-
-// Spec: SV-7
-/** @purity non-pure */
-function filterValueLine(host: Document, shown: SearchFilterValueView, fontPx: number): HTMLElement {
-  const line = made(host, 'label', FILTER_LINE_STYLE + `font-size:${fontPx}px;`)
-  line.setAttribute(FILTER_LABEL_ATTRIBUTE, shown.label)
-  const mark = filterControl(host, 'checkbox', fontPx)
-  mark.setAttribute(SEARCH_FILTER_VALUE_ATTRIBUTE, shown.value)
-  mark.checked = shown.isShown
-  if (shown.isShown) mark.setAttribute('checked', '')
-  const label = made(host, 'span', '')
-  label.textContent = shown.label
-  line.replaceChildren(mark, label)
-  return line
-}
-
-// Spec: SV-7, IMPS-48
-// Why: one line per bound, the word on its left, so which input starts the range reads at a glance.
-/** @purity non-pure */
-function filterDateFields(host: Document, menu: Extract<SearchFilterMenuView, { kind: 'dates' }>, fontPx: number): HTMLElement {
-  const lines = made(host, 'div', '')
-  const bounds = [
-    ['since', menu.from, menu.fromWord],
-    ['until', menu.to, menu.toWord],
-  ] as const
-  lines.replaceChildren(
-    ...bounds.map(/** @purity non-pure */ ([bound, day, word]) => {
-      const line = made(host, 'label', FILTER_LINE_STYLE + `font-size:${fontPx}px;`)
-      const label = made(host, 'span', FILTER_BOUND_WORD_STYLE)
-      label.textContent = word
-      const field = filterControl(host, 'date', fontPx)
-      field.style.minWidth = `${dateEntryWidthOf(false)}em`
-      field.setAttribute(SEARCH_FILTER_BOUND_ATTRIBUTE, bound)
-      field.value = day ?? ''
-      line.replaceChildren(label, field)
-      return line
-    }),
-  )
-  return lines
-}
-
-const FILTER_LINES_ATTRIBUTE = 'data-search-filter-lines'
-
-const FILTER_SPACER_ATTRIBUTE = 'data-search-filter-spacer'
-
-// Why: the host's check box (13 px) and its margins (4 px left, 3 px right).
-const FILTER_BOX_GAP_PX = 20
-
-// Spec: SV-7, IMPS-2064
-// Why: spacers keep the height of the lines not drawn; a hidden line of the longest label keeps the menu's width.
-/** @purity non-pure */
-function filterLinesElements(host: Document, listed: readonly SearchFilterValueView[], fontPx: number, shown: RowsShown, widest: string): readonly HTMLElement[] {
-  const above = made(host, 'div', `height:${shown.topPx}px;`)
-  const below = made(host, 'div', `height:${Math.max(0, shown.wholePx - shown.endPx)}px;`)
-  above.setAttribute(FILTER_SPACER_ATTRIBUTE, 'above')
-  below.setAttribute(FILTER_SPACER_ATTRIBUTE, 'below')
-  const lines = listed.slice(shown.first, shown.last).map(/** @purity non-pure */ (one, at) => {
-    const line = filterValueLine(host, one, fontPx)
-    const readPx = shown.heights[at] ?? 0
-    if (readPx > 0) line.style.minHeight = `${readPx}px`
-    return line
-  })
-  return [above, ...lines, below, widestFilterLine(host, widest, fontPx)]
-}
-
-/** @purity non-pure */
-function widestFilterLine(host: Document, widest: string, fontPx: number): HTMLElement {
-  const line = made(host, 'div', FILTER_LINE_STYLE + `font-size:${fontPx}px;height:0;overflow:hidden;visibility:hidden;`)
-  line.setAttribute(FILTER_SPACER_ATTRIBUTE, 'widest')
-  const label = made(host, 'span', `padding-left:${FILTER_BOX_GAP_PX}px;`)
-  label.textContent = widest
-  line.append(label)
-  return line
-}
-
-// Spec: SV-7, IMPS-2064
-/** @purity non-pure */
-export function searchFilterMenuElement(
-  host: Document,
-  menu: SearchFilterMenuView,
-  fontPx: number,
-  anchors: Map<string, HTMLElement>,
-  viewPx: number = Number.POSITIVE_INFINITY,
-): HTMLElement {
-  const box = made(host, 'div', filterMenuStyle())
-  box.setAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE, menu.column)
-  box.setAttribute(FILTER_MENU_ATTRIBUTE, 'true')
-  const entries = made(host, 'div', FILTER_LINE_STYLE)
-  entries.replaceChildren(...menu.entries.map((item: CommandItem) => anchoredEntry(host, item, anchors)))
-  const controls = made(host, 'div', FILTER_CONTROLS_STYLE)
-  const list = made(host, 'div', FILTER_LIST_STYLE)
-  list.setAttribute(FILTER_LIST_ATTRIBUTE, 'true')
-  if (menu.kind === 'dates') {
-    controls.replaceChildren(entries)
-    list.replaceChildren(filterDateFields(host, menu, fontPx))
-  } else {
-    controls.replaceChildren(filterSearchField(host, menu.searchHint, fontPx), entries)
-    const shown = rowsShownAtOpen(menu.values.length, viewPx, rowPxGuessOf(fontPx))
-    const lines = made(host, 'div', '')
-    lines.setAttribute(FILTER_LINES_ATTRIBUTE, 'true')
-    lines.replaceChildren(...filterLinesElements(host, menu.values, fontPx, shown, widestLabelOf(menu.values, labelWidthsOf(host, fontPx))))
-    list.replaceChildren(lines)
-  }
-  box.replaceChildren(controls, list)
-  return box
-}
-
-// Spec: SV-7
-/** @purity non-pure */
-function filterSearchField(host: Document, hint: string, fontPx: number): HTMLElement {
-  const field = made(host, 'input', FILTER_SEARCH_STYLE + `font-size:${fontPx}px;`) as HTMLInputElement
-  field.setAttribute('type', 'search')
-  field.setAttribute('placeholder', hint)
-  field.setAttribute(SEARCH_FILTER_SEARCH_ATTRIBUTE, 'true')
-  field.setAttribute(FIELD_ROW_ATTRIBUTE, SEARCH_FILTER_ROW)
-  return field
-}
-
-interface HeldFilterLines {
-  readonly lines: HTMLElement
-  readonly list: HTMLElement
-  readonly values: readonly SearchFilterValueView[]
-  readonly fontPx: number
-  readonly typed: string
-  readonly listed: readonly SearchFilterValueView[]
-  readonly widest: string
-  readonly widthOf: ((label: string) => number) | null
-}
-
-// Spec: SV-7, IMPS-2064
-// Why: each label's drawn width, off a canvas (no layout), once per label; with no canvas a wide letter counts two.
-/** @purity non-pure */
-function labelWidthsOf(host: Document, fontPx: number): (label: string) => number {
-  const canvas = host.createElement('canvas') as Partial<HTMLCanvasElement>
-  const context = canvas.getContext?.('2d') ?? null
-  if (context !== null) context.font = `${fontPx}px ${typefaceStyle().replace(/^font-family:|;$/g, '')}`
-  const widths = new Map<string, number>()
-  return /** @purity semi-pure-mutable */ (label) => {
-    const width = widths.get(label) ?? (context === null ? [...label].reduce((sum, letter) => sum + ((letter.codePointAt(0) ?? 0) >= WIDE_LETTERS_FROM_CJK_RADICALS ? 2 : 1), 0) : context.measureText(label).width)
-    widths.set(label, width)
-    return width
-  }
-}
-
-const WIDE_LETTERS_FROM_CJK_RADICALS = 0x2e80
-
-/** @purity pure */
-function widestLabelOf(listed: readonly SearchFilterValueView[], widthOf: (label: string) => number): string {
-  return listed.reduce((widest, one) => (widthOf(one.label) > widthOf(widest) ? one.label : widest), '')
-}
-
-// Spec: SV-7, IMPS-2064
-/** @purity non-pure */
-function heldFilterLinesIn(window: Element, menu: TableWindowView['filterMenu'], fontPx: number): HeldFilterLines | null {
-  const lines = window.querySelector<HTMLElement>(`[${FILTER_LINES_ATTRIBUTE}]`)
-  const list = window.querySelector<HTMLElement>(`[${FILTER_LIST_ATTRIBUTE}]`)
-  if (menu === null || menu.kind !== 'values' || lines === null || list === null) return null
-  const widest = lines.querySelector(`[${FILTER_SPACER_ATTRIBUTE}="widest"]`)?.textContent ?? ''
-  return { lines, list, values: menu.values, fontPx, typed: '', listed: menu.values, widest, widthOf: null }
-}
-
-// Spec: SV-7, IMPS-2064, IC-125, IC-126
-// Why: the filter's values as rows of their own; the typed word narrows the values held here.
-/** @purity non-pure */
-function filterLinesKeeper(host: Document) {
-  let held: HeldFilterLines | null = null
-  const lines = rowWindowOf({
-    /** @purity non-pure */
-    write: (shown) => {
-      if (held !== null) held.lines.replaceChildren(...filterLinesElements(host, held.listed, held.fontPx, shown, held.widest))
-    },
-    keepsRows: false,
-    /** @purity non-pure */
-    rowsReadIn: (list, shown) => new Map([...list.querySelectorAll<HTMLElement>(`[${FILTER_LABEL_ATTRIBUTE}]`)].map((line, at) => [shown.first + at, Math.ceil(line.getBoundingClientRect().height)])),
-    abovePxIn: () => 0,
-    unreadViewPx: Number.POSITIVE_INFINITY,
-    onMoved: () => undefined,
-  })
-  return {
-    /** @purity non-pure */
-    hold(window: Element, menu: TableWindowView['filterMenu'], fontPx: number): void {
-      held = heldFilterLinesIn(window, menu, fontPx)
-      if (held === null) lines.forget()
-      else lines.hold(held.list, held.values.length, rowsShownOf(unreadRowsOf(held.values.length, rowPxGuessOf(fontPx)), 0, held.lines.querySelectorAll(`[${FILTER_LABEL_ATTRIBUTE}]`).length))
-    },
-    /** @purity non-pure */
-    narrow(typed: string): void {
-      if (held === null || held.typed === typed) return
-      const listed = held.values.filter((one) => isFilterValueListed(one.label, typed))
-      const widthOf = held.widthOf ?? labelWidthsOf(host, held.fontPx)
-      held = { ...held, typed, listed, widthOf, widest: widestLabelOf(listed, widthOf) }
-      lines.recount(held.listed.length, Number(held.list.scrollTop) || 0)
-    },
-    // Spec: IC-125, IC-126
-    /** @purity semi-pure-mutable */
-    listed: (): readonly string[] | null => (held === null || held.typed === '' ? null : held.listed.map((one) => one.value)),
-    /** @purity non-pure */
-    forget(): void {
-      held = null
-      lines.forget()
-    },
-  }
-}
-
-// Spec: SV-7, IF-9
-/** @purity semi-pure-mutable */
-function withListedValues(answer: ScreenPart, listed: () => readonly string[] | null): ScreenPart {
-  if (answer.entry === null || !LISTED_ENTRIES.includes(answer.entry)) return answer
-  return { ...answer, searchFilterListed: listed() }
-}
-
 // Spec: SJ-1, RW-13
 /** @purity non-pure */
 function markJumpCell(cell: HTMLElement, target: Extract<NonNullable<DrawnRow['target']>, { readonly kind: 'task' }>): void {
   cell.setAttribute(SEARCH_JUMP_TASK_ATTRIBUTE, String(target.taskUid))
   if ((target.relatedTaskUids ?? []).length > 0) cell.setAttribute(SEARCH_JUMP_RELATED_ATTRIBUTE, (target.relatedTaskUids ?? []).join(UID_JOIN))
   if (typeof target.openField === 'string') cell.setAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE, target.openField)
-}
-
-/** @purity non-pure */
-function fixInput(host: Document, tag: string, fix: FixCell, fixPart: string): HTMLInputElement {
-  const control = made(host, tag, 'margin:0;max-width:100%;font:inherit;') as HTMLInputElement
-  control.setAttribute(DELAY_FIX_KEY_ATTRIBUTE, fix.key)
-  control.setAttribute(DELAY_FIX_PART_ATTRIBUTE, fixPart)
-  return control
-}
-
-/** @purity non-pure */
-function fixCheckElement(host: Document, fix: FixCell): HTMLElement | null {
-  if (fix.check === 'none') return null
-  const box = fixInput(host, 'input', fix, 'check')
-  box.setAttribute('type', 'checkbox')
-  box.checked = fix.check === 'on' || fix.check === 'held'
-  box.disabled = fix.check === 'disabled' || fix.check === 'held'
-  return box
-}
-
-// Spec: FM-8, T-373, IMPS-48
-/** @purity non-pure */
-function fixAfterElement(host: Document, fix: FixCell): HTMLElement | null {
-  if (fix.choices !== null) {
-    const list = fixInput(host, 'select', fix, 'choice')
-    const blank = host.createElement('option')
-    blank.setAttribute('value', '')
-    blank.textContent = fix.blankChoice
-    const options = fix.choices.map(/** @purity non-pure */ (choice) => {
-      const option = host.createElement('option')
-      option.setAttribute('value', choice.key)
-      option.textContent = choice.label
-      if (choice.isChosen) option.setAttribute('selected', '')
-      return option
-    })
-    list.replaceChildren(blank, ...options)
-    return list
-  }
-  if (fix.date === null) return null
-  const field = fixInput(host, 'input', fix, 'date')
-  field.setAttribute('type', 'date')
-  field.style.minWidth = `${dateEntryWidthOf(false)}em`
-  field.value = fix.date.slice(0, 10)
-  if (fix.dateNote === null || fix.dateNote === '') return field
-  const held = made(host, 'span', 'white-space:nowrap;')
-  held.replaceChildren(field, ` ${fix.dateNote}`)
-  return held
-}
-
-// Spec: FM-1, FM-8, RW-16
-/** @purity non-pure */
-function fixControlOf(host: Document, fix: DrawnRow['fix'], column: string | undefined): HTMLElement | null {
-  if (fix === null || fix === undefined) return null
-  if (column === FIX_CHECK_COLUMN) return fixCheckElement(host, fix)
-  return column === FIX_AFTER_COLUMN ? fixAfterElement(host, fix) : null
 }
 
 // Spec: SJ-1, SV-17, SQ-1, SQ-5, DT-1, DT-4, IMPS-2059, IMPS-2060
@@ -854,93 +561,6 @@ function visibilityKeyOfRow(row: DrawnRow): VisibilityKey | null {
 /** @purity non-pure */
 function chosenEntryOf(host: Document, entry: CommandItem | null | undefined): readonly HTMLElement[] {
   return entry === null || entry === undefined ? [] : [commandEntry(host, entry)]
-}
-
-// Spec: IMPS-2059
-// Why: the drawn rows from first to before last, where they stand, and each one's read height (0 while unread).
-export interface RowsShown {
-  readonly first: number
-  readonly last: number
-  readonly topPx: number
-  readonly endPx: number
-  readonly wholePx: number
-  readonly unreadPx: number
-  readonly heights: readonly number[]
-}
-
-// Spec: IMPS-2059
-// Why: an unread row counts the mean of the read rows, or the guess before any is read.
-interface RowHeights {
-  readonly read: readonly number[]
-  readonly unreadPx: number
-  readonly tops: readonly number[]
-}
-
-/** @purity pure */
-function rowHeightsOf(read: readonly number[], guessPx: number): RowHeights {
-  const known = read.filter((one) => one > 0)
-  const unreadPx = known.length === 0 ? guessPx : known.reduce((sum, one) => sum + one, 0) / known.length
-  const tops = [0]
-  for (const one of read) tops.push((tops[tops.length - 1] ?? 0) + (one > 0 ? one : unreadPx))
-  return { read, unreadPx, tops }
-}
-
-/** @purity pure */
-function unreadRowsOf(count: number, guessPx: number): RowHeights {
-  return rowHeightsOf(new Array<number>(count).fill(0), guessPx)
-}
-
-/** @purity pure */
-function rowsShownOf(heights: RowHeights, first: number, last: number): RowsShown {
-  const { tops } = heights
-  return { first, last, topPx: tops[first] ?? 0, endPx: tops[last] ?? 0, wholePx: tops[tops.length - 1] ?? 0, unreadPx: heights.unreadPx, heights: heights.read.slice(first, last) }
-}
-
-// Spec: IMPS-2059
-/** @purity pure */
-function rowsShownAtOpen(count: number, viewPx: number, guessPx: number): RowsShown {
-  const heights = unreadRowsOf(count, guessPx)
-  const around = rowsAround(heights, 0, viewPx)
-  return rowsShownOf(heights, around.first, around.last)
-}
-
-// Spec: IMPS-2059, SV-17
-// Why: no row is lower than one line of its letters and its rule; the drawn rows are read later and the height raised
-// to the tallest, so a guess below every row is never drawn wrong.
-/** @purity pure */
-export function rowPxGuessOf(fontPx: number): number {
-  return Math.floor(fontPx) + CELL_RULE_PX
-}
-
-// Spec: IMPS-2059
-/** @purity pure */
-function rowsSeenOf(heights: RowHeights, topPx: number, viewPx: number): { readonly at: number; readonly end: number } {
-  const count = heights.read.length
-  const at = Math.min(rowAt(heights.tops, topPx), Math.max(0, count - 1))
-  const bottom = rowAt(heights.tops, topPx + viewPx)
-  const end = (heights.tops[bottom] ?? 0) < topPx + viewPx ? bottom + 1 : bottom
-  return { at, end: Math.min(count, Math.max(at + 1, end)) }
-}
-
-// Spec: IMPS-2059
-// Why: the rows seen, and as many again above and below them.
-/** @purity pure */
-function rowsAround(heights: RowHeights, topPx: number, viewPx: number): { readonly first: number; readonly last: number } {
-  const seen = rowsSeenOf(heights, topPx, viewPx)
-  const many = seen.end - seen.at
-  return { first: Math.max(0, seen.at - many), last: Math.min(heights.read.length, seen.end + many) }
-}
-
-/** @purity pure */
-function rowAt(tops: readonly number[], topPx: number): number {
-  let low = 0
-  let high = tops.length - 1
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2)
-    if ((tops[middle] ?? 0) <= topPx) low = middle
-    else high = middle - 1
-  }
-  return low
 }
 
 interface TableShape {
@@ -1187,74 +807,9 @@ export function searchPanelElement(
   return panel
 }
 
-// Spec: SV-7, IMPS-2061
-// Why: where the pressed heading cell, the visible table box and the window stand, relative to the window.
-interface FilterMenuPlace {
-  readonly frameLeft: number
-  readonly frameTop: number
-  readonly shownLeft: number
-  readonly shownRight: number
-  readonly shownBottom: number
-  readonly headingLeft: number
-  readonly headingBottom: number
-  readonly headingWidth: number
-}
-
-// Spec: SV-7, IMPS-2061
-// Why: read off the drawn window before the redraw writes; the new table box opens scrolled to its start, so a cell
-// that scrolls with the rest stands where it stood plus how far the old box was scrolled.
-/** @purity semi-pure-mutable */
-function filterMenuPlaceIn(window: Element | null, column: string): FilterMenuPlace | null {
-  const tableBox = window === null ? null : tableBoxIn(window)
-  const cell = window?.querySelector(`thead th[${COLUMN_ATTRIBUTE}="${column}"]`) ?? null
-  if (window === null || tableBox === null || cell === null || typeof cell.getBoundingClientRect !== 'function') return null
-  const frame = window.getBoundingClientRect()
-  const shown = tableBox.getBoundingClientRect()
-  const heading = cell.getBoundingClientRect()
-  const scrolled = cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE) ? 0 : ((tableBox as Partial<HTMLElement>).scrollLeft ?? 0)
-  return {
-    frameLeft: frame.left,
-    frameTop: frame.top,
-    shownLeft: shown.left,
-    shownRight: shown.right,
-    shownBottom: shown.bottom,
-    headingLeft: heading.left + scrolled,
-    headingBottom: heading.bottom,
-    headingWidth: heading.width,
-  }
-}
-
-// Spec: SV-7
-// Why: under the pressed heading cell, at least its width; pushed back inside the visible table box once its own
-// width is known (filterMenuPushedBack, at the next paint).
-/** @purity non-pure */
-function placeFilterMenu(window: HTMLElement, place: FilterMenuPlace | null): void {
-  const menu = window.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
-  if (menu === null || place === null) return
-  menu.style.minWidth = `${place.headingWidth}px`
-  menu.style.maxHeight = `${Math.max(0, place.shownBottom - place.headingBottom)}px`
-  menu.style.left = `${Math.max(place.shownLeft, place.headingLeft) - place.frameLeft}px`
-  menu.style.top = `${place.headingBottom - place.frameTop}px`
-}
-
-// Spec: SV-7, IMPS-2061
-// Why: read at the next paint, when the menu is laid out; hidden until then, it keeps that width while its lines change.
-/** @purity non-pure */
-function filterMenuPushedBack(window: HTMLElement, place: FilterMenuPlace): (() => void) | void {
-  const menu = window.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
-  if (menu === null) return
-  const width = typeof menu.getBoundingClientRect === 'function' ? menu.getBoundingClientRect().width : 0
-  const right = Math.min(place.headingLeft + width, place.shownRight)
-  return /** @purity non-pure */ () => {
-    menu.style.left = `${Math.max(place.shownLeft, right - width) - place.frameLeft}px`
-    menu.style.minWidth = `${Math.max(width, place.headingWidth)}px`
-    menu.style.opacity = ''
-  }
-}
-
 // Spec: RW-12
 /** @purity semi-pure-mutable */
-function tableBoxIn(window: Element): Element | null {
+export function tableBoxIn(window: Element): Element | null {
   return window.querySelector(`[${TABLE_BOX_ATTRIBUTE}]`) ?? window.lastElementChild
 }
 
@@ -1402,27 +957,6 @@ function columnWidthsRewrittenInPlace(tableBox: Element, widths: readonly number
   }
 }
 
-// Why: the heading's IC-122 and the drawn filter both name their column; isEntryWanted tells them apart (SV-7).
-/** @purity semi-pure-mutable */
-function filterColumnAbove(start: Element | null, layer: Element, isEntryWanted: boolean): string | null {
-  for (let node: Element | null = start; node !== null && node !== layer; node = node.parentElement) {
-    const column = node.getAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE)
-    const isEntry = node.getAttribute(ENTRY_ICON_ATTRIBUTE) === FILTER_ENTRY
-    if (column !== null && isEntry === isEntryWanted) return column
-  }
-  return null
-}
-
-// Spec: IF-9, SV-7, IC-122, IC-125, IC-126
-/** @purity semi-pure-mutable */
-function withPressedWindowFilter(answer: ScreenPart | null, first: Element | null, layer: Element, listedValues: () => readonly string[] | null): ScreenPart | null {
-  if (answer === null || first === null || !layer.contains(first)) return answer
-  const column = filterColumnAbove(first, layer, true)
-  const listed = withListedValues(answer, listedValues)
-  const inMenu = filterColumnAbove(first, layer, false) === null ? listed : { ...listed, isInFilterMenu: true }
-  return column === null ? inMenu : { ...inMenu, searchFilterColumn: column }
-}
-
 // Spec: SV-7, IF-9
 /** @purity semi-pure-mutable */
 function filterChangeOf(control: HTMLInputElement | null, layer: Element, visibilityColumn: string, listedOf: () => ListedRows | null): SearchFilterChange | null {
@@ -1438,46 +972,6 @@ function filterChangeOf(control: HTMLInputElement | null, layer: Element, visibi
   const bound = control.getAttribute(SEARCH_FILTER_BOUND_ATTRIBUTE)
   if (bound !== 'since' && bound !== 'until') return null
   return { kind: 'bound', column, bound, day: control.value === '' ? null : control.value }
-}
-
-// Spec: RW-16, FM-1, FM-8
-/** @purity semi-pure-mutable */
-function fixPickOf(control: HTMLInputElement): SearchFilterChange | null {
-  const key = control.getAttribute(DELAY_FIX_KEY_ATTRIBUTE)
-  const fixPart = control.getAttribute(DELAY_FIX_PART_ATTRIBUTE)
-  if (key === null || (fixPart !== 'check' && fixPart !== 'choice' && fixPart !== 'date')) return null
-  const value = fixPart === 'check' ? (control.checked ? '\u2713' : '') : control.value
-  return { kind: 'fixPick', column: fixPart === 'check' ? FIX_CHECK_COLUMN : FIX_AFTER_COLUMN, key, part: fixPart, value }
-}
-
-// Spec: FM-1, FM-8
-// Why: a tick whose row has no choice made yet is refused; this names that row's list, or null when the tick stands.
-/** @purity semi-pure-mutable */
-function unchosenListOfTick(control: HTMLInputElement | null, layer: Element): HTMLSelectElement | null {
-  if (control === null || typeof control.getAttribute !== 'function' || control.getAttribute(DELAY_FIX_PART_ATTRIBUTE) !== 'check') return null
-  const key = control.getAttribute(DELAY_FIX_KEY_ATTRIBUTE)
-  const list = [...layer.querySelectorAll<HTMLSelectElement>(`[${DELAY_FIX_KEY_ATTRIBUTE}]`)]
-    .find((one) => one.getAttribute(DELAY_FIX_KEY_ATTRIBUTE) === key && one.getAttribute(DELAY_FIX_PART_ATTRIBUTE) === 'choice')
-  return list === undefined || isChoiceMade(list) ? null : list
-}
-
-// Spec: FM-1, FM-8
-// Trap: the host flipped the box before this listener, so a refused tick is put back; showPicker may be absent or throw.
-/** @purity non-pure */
-function refuseTick(control: HTMLInputElement, list: HTMLSelectElement): void {
-  control.checked = false
-  list.focus()
-  try {
-    ;(list as { showPicker?: () => void }).showPicker?.()
-  } catch {
-    // Why: a host that refuses to open the picker (no user activation) leaves the list focused; the person opens it.
-  }
-}
-
-/** @purity semi-pure-mutable */
-function isChoiceMade(list: HTMLSelectElement): boolean {
-  if (typeof list.value === 'string' && list.value !== '') return true
-  return [...list.querySelectorAll('option')].some((one) => one.getAttribute('selected') !== null && one.getAttribute('value') !== '')
 }
 
 /** @purity pure */
@@ -1555,28 +1049,6 @@ const FOCUS_MARKS: readonly string[] = [
 
 const WINDOW_FOCUS = windowFocusOf(FOCUS_MARKS, SEARCH_WORD_FIELD_ATTRIBUTE)
 
-// Spec: SV-7, IF-9
-/** @purity non-pure */
-function filterSearchKeeper(layer: HTMLElement, narrow: (typed: string) => void): (menu: TableWindowView['filterMenu']) => void {
-  let held: { readonly column: string; readonly text: string } | null = null
-  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
-    const field = event.target as HTMLInputElement | null
-    if (field === null || typeof field.getAttribute !== 'function' || field.getAttribute(SEARCH_FILTER_SEARCH_ATTRIBUTE) === null) return
-    const column = layer.querySelector(`[${FILTER_MENU_ATTRIBUTE}]`)?.getAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE) ?? null
-    held = column === null ? null : { column, text: field.value }
-    narrow(field.value)
-  })
-  return /** @purity non-pure */ (menu) => {
-    if (menu === null || menu.kind !== 'values' || held?.column !== menu.column) {
-      held = null
-      return
-    }
-    const field = layer.querySelector<HTMLInputElement>(`[${SEARCH_FILTER_SEARCH_ATTRIBUTE}]`)
-    if (field !== null) field.value = held.text
-    narrow(held.text)
-  }
-}
-
 // Spec: SV-2, SV-5, IF-9
 /** @purity non-pure */
 export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly takeTypedWord: () => string | null } {
@@ -1633,25 +1105,7 @@ function placeDrawnPanel(
 ): void {
   layer.replaceChildren(drawn)
   keepFilterSearch(panel.filterMenu)
-  placeFilterMenu(drawn, menuPlace)
-  const menu = drawn.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
-  if (menu !== null) menu.style.opacity = '0'
-  if (menuPlace !== null) atNextPaint(() => filterMenuPushedBack(drawn, menuPlace))
-  else if (panel.filterMenu !== null) atNextPaint(() => placeFilterMenuLate(drawn, panel.filterMenu?.column ?? ''))
-}
-
-// Spec: SV-7, IMPS-2061
-// Why: a window drawn with its filter already open has no cell to read before the write; read at the next paint.
-/** @purity non-pure */
-function placeFilterMenuLate(drawn: HTMLElement, column: string): (() => void) | void {
-  if (!drawn.isConnected) return
-  const place = filterMenuPlaceIn(drawn, column)
-  return /** @purity non-pure */ () => {
-    placeFilterMenu(drawn, place)
-    const menu = drawn.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
-    if (place !== null) atNextPaint(() => filterMenuPushedBack(drawn, place))
-    else if (menu !== null) menu.style.opacity = ''
-  }
+  filterMenuPlacedAfterDraw(drawn, panel.filterMenu, menuPlace)
 }
 
 interface HeldTable {
@@ -1662,175 +1116,6 @@ interface HeldTable {
 }
 
 type TableRowsKeeper = ReturnType<typeof tableRowsKeeper>
-
-// Spec: RW-19
-/** @purity pure */
-function revealedTopPx(at: number, topPx: number, viewPx: number, tops: readonly number[]): number {
-  const rowTop = tops[at] ?? 0
-  const rowBottom = tops[at + 1] ?? rowTop
-  if (rowTop < topPx) return rowTop
-  return rowBottom > topPx + viewPx ? rowBottom - viewPx : topPx
-}
-
-interface LinesRead {
-  readonly rows: ReadonlyMap<number, number>
-  readonly viewPx: number | null
-  readonly topPx: number
-}
-
-// Spec: IMPS-2059, IMPS-2064, IMPS-2061
-/** @purity semi-pure-mutable */
-function linesReadIn(scroller: HTMLElement, rows: ReadonlyMap<number, number>, abovePx: number): LinesRead {
-  const clientPx = Number(scroller.clientHeight) || 0
-  return { rows, viewPx: clientPx > 0 ? Math.max(0, clientPx - abovePx) : null, topPx: Number(scroller.scrollTop) || 0 }
-}
-
-// Spec: IMPS-2059
-/** @purity pure */
-function heightsAfterRead(heights: RowHeights, rows: ReadonlyMap<number, number>): RowHeights {
-  const changed = [...rows].filter(([at, px]) => px > 0 && at < heights.read.length && heights.read[at] !== px)
-  if (changed.length === 0) return heights
-  const read = [...heights.read]
-  for (const [at, px] of changed) read[at] = px
-  return rowHeightsOf(read, heights.unreadPx)
-}
-
-// Spec: IMPS-2059
-// Why: the row at the top of the view keeps its place on the screen when the heights above it change.
-/** @purity pure */
-function topKept(before: RowHeights, after: RowHeights, topPx: number): number {
-  if (before === after) return topPx
-  const at = Math.min(rowAt(before.tops, topPx), Math.max(0, before.read.length - 1))
-  return Math.max(0, Math.round((after.tops[at] ?? 0) + topPx - (before.tops[at] ?? 0)))
-}
-
-interface RowsDrawn {
-  readonly shown: RowsShown
-  readonly isKept: boolean
-}
-
-// Spec: IMPS-2059, IMPS-2064
-// Why: null while the drawn rows cover the view in place; kept when only their place or heights moved.
-/** @purity pure */
-function rowsToDraw(drawn: RowsShown, heights: RowHeights, topPx: number, viewPx: number): RowsDrawn | null {
-  const seen = rowsSeenOf(heights, topPx, viewPx)
-  if (seen.at >= drawn.first && seen.end <= drawn.last) {
-    const kept = rowsShownOf(heights, drawn.first, drawn.last)
-    const isSame = kept.topPx === drawn.topPx && kept.wholePx === drawn.wholePx && kept.heights.every((one, at) => one === drawn.heights[at])
-    return isSame ? null : { shown: kept, isKept: true }
-  }
-  const around = rowsAround(heights, topPx, viewPx)
-  return { shown: rowsShownOf(heights, around.first, around.last), isKept: false }
-}
-
-// Why: a box drawn again keeps its old listener; only the box held now answers its scroll.
-/** @purity non-pure */
-function onScrollWhileHeld(scroller: HTMLElement, isHeld: () => boolean, scrolled: () => void): void {
-  scroller.addEventListener('scroll', /** @purity non-pure */ () => {
-    if (isHeld()) scrolled()
-  })
-}
-
-interface RowWindowWays {
-  readonly keepsRows: boolean
-  readonly write: (shown: RowsShown, isKept: boolean) => void
-  readonly rowsReadIn: (scroller: HTMLElement, shown: RowsShown) => ReadonlyMap<number, number>
-  readonly abovePxIn: (scroller: HTMLElement) => number
-  readonly unreadViewPx: number | null
-  readonly onMoved: () => void
-}
-
-interface RowWindowState {
-  heights: RowHeights
-  viewPx: number | null
-  shown: RowsShown
-  scroller: HTMLElement | null
-  revealAt: number | null
-  isReadOwed: boolean
-  isScrolled: boolean
-}
-
-/** @purity non-pure */
-function rowsDrawnAt(state: RowWindowState, ways: RowWindowWays, topPx: number, isForced: boolean): boolean {
-  const view = state.viewPx ?? ways.unreadViewPx
-  if (view === null) return false
-  const around = rowsAround(state.heights, topPx, view)
-  const drawn = isForced ? null : rowsToDraw(state.shown, state.heights, topPx, view)
-  const next = isForced || (drawn?.isKept === true && !ways.keepsRows) ? { shown: rowsShownOf(state.heights, around.first, around.last), isKept: false } : drawn
-  if (next === null) return false
-  state.shown = next.shown
-  ways.write(next.shown, next.isKept)
-  if (!next.isKept) rowsReadOwed(state, ways)
-  return true
-}
-
-// Why: a scroll writes nothing; the next paint reads first and writes after (atNextPaint), then tells the shell once.
-/** @purity non-pure */
-function rowsReadOwed(state: RowWindowState, ways: RowWindowWays): void {
-  if (!state.isReadOwed) atNextPaint(() => rowsReadAtPaint(state, ways))
-  state.isReadOwed = true
-}
-
-/** @purity non-pure */
-function rowsReadAtPaint(state: RowWindowState, ways: RowWindowWays): (() => void) | void {
-  state.isReadOwed = false
-  const now = state.scroller
-  if (now === null || !now.isConnected || typeof now.getBoundingClientRect !== 'function') return
-  const read = linesReadIn(now, ways.rowsReadIn(now, state.shown), ways.abovePxIn(now))
-  return /** @purity non-pure */ () => void (state.scroller === now && rowsSettled(state, ways, now, read))
-}
-
-// Spec: IMPS-2059, RW-19
-/** @purity non-pure */
-function rowsSettled(state: RowWindowState, ways: RowWindowWays, now: HTMLElement, read: LinesRead): void {
-  const before = state.heights
-  state.heights = heightsAfterRead(before, read.rows)
-  state.viewPx = read.viewPx ?? state.viewPx
-  const kept = topKept(before, state.heights, read.topPx)
-  const topPx = state.revealAt === null || state.viewPx === null ? kept : revealedTopPx(state.revealAt, kept, state.viewPx, state.heights.tops)
-  state.revealAt = null
-  const isWritten = rowsDrawnAt(state, ways, topPx, false)
-  if (topPx !== read.topPx) now.scrollTop = topPx
-  if (isWritten || state.isScrolled || topPx !== read.topPx) ways.onMoved()
-  state.isScrolled = false
-}
-
-// Spec: IMPS-2059, IMPS-2064, IMPS-2055, IMPS-2061
-/** @purity non-pure */
-function rowWindowOf(ways: RowWindowWays) {
-  const empty = unreadRowsOf(0, 0)
-  const state: RowWindowState = { heights: empty, viewPx: null, shown: rowsShownOf(empty, 0, 0), scroller: null, revealAt: null, isReadOwed: false, isScrolled: false }
-  return {
-    /** @purity non-pure */
-    hold(held: HTMLElement, rows: number, drawn: RowsShown): void {
-      state.scroller = held
-      state.heights = unreadRowsOf(rows, drawn.unreadPx)
-      state.shown = drawn
-      onScrollWhileHeld(held, () => state.scroller === held, /** @purity non-pure */ () => {
-        state.isScrolled = true
-        rowsReadOwed(state, ways)
-      })
-      rowsReadOwed(state, ways)
-    },
-    /** @purity non-pure */
-    recount(rows: number, topPx: number): void {
-      state.heights = unreadRowsOf(rows, state.heights.unreadPx)
-      if (rowsDrawnAt(state, ways, topPx, true)) ways.onMoved()
-    },
-    /** @purity non-pure */
-    reveal(at: number): void {
-      state.revealAt = at
-      rowsReadOwed(state, ways)
-    },
-    /** @purity semi-pure-mutable */
-    openShown: (rows: number, boxPx: number, guessPx: number | null): RowsShown => rowsShownAtOpen(rows, state.viewPx ?? boxPx, guessPx ?? state.heights.unreadPx),
-    /** @purity non-pure */
-    forget(): void {
-      state.scroller = null
-      state.viewPx = null
-    },
-  }
-}
 
 // Spec: IMPS-2059, IMPS-2061
 /** @purity semi-pure-mutable */
