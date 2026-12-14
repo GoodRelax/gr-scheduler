@@ -4,10 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
 import { fixControlOf, fixPickOf, refuseTick, unchosenListOfTick, type FixCell } from '../../src/framework/dom-screen-surface/delay-fix-cells-drawing'
-import { tableBoxIn } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { filterMenuPlaceIn, tableBoxIn } from '../../src/framework/dom-screen-surface/search-panel-drawing'
 import {
   filterColumnAbove,
-  filterMenuPlaceIn,
   filterMenuPlacedAfterDraw,
   withPressedWindowFilter,
 } from '../../src/framework/dom-screen-surface/table-filter-menu-drawing'
@@ -37,6 +36,7 @@ class Node {
   checked = false
   value = ''
   scrollLeft = 0
+  isConnected = true
   focused = 0
   showPicker?: () => void
 
@@ -268,7 +268,7 @@ describe('filterMenuPlacedAfterDraw', () => {
     vi.stubGlobal('requestAnimationFrame', undefined)
     const menu = new Node({ [MENU]: '' }, rect(0, 0, 120, 200))
     const drawn = new Node().add(menu)
-    filterMenuPlacedAfterDraw(asElement(drawn), null, place)
+    filterMenuPlacedAfterDraw(asElement(drawn), null, place, () => null)
     expect(menu.style).toMatchObject({ minWidth: '120px', maxHeight: '270px', left: '75px', top: '60px', opacity: '' })
   })
 
@@ -277,15 +277,22 @@ describe('filterMenuPlacedAfterDraw', () => {
     vi.stubGlobal('requestAnimationFrame', (paint: () => void) => paints.push(paint))
     const menu = new Node({ [MENU]: '' })
     const drawn = new Node().add(menu)
-    filterMenuPlacedAfterDraw(asElement(drawn), { column: 'SQ-3' } as never, null)
+    const asked: string[] = []
+    filterMenuPlacedAfterDraw(asElement(drawn), { column: 'SQ-3' } as never, null, (_window, column) => {
+      asked.push(column)
+      return null
+    })
     expect(menu.style.opacity).toBe('0')
     expect(paints).toHaveLength(1)
+    paints[0]?.()
+    expect(asked).toEqual(['SQ-3'])
+    expect(menu.style.opacity).toBe('')
   })
 
   it('asks for no paint when no menu is open', () => {
     const paints: (() => void)[] = []
     vi.stubGlobal('requestAnimationFrame', (paint: () => void) => paints.push(paint))
-    filterMenuPlacedAfterDraw(asElement(new Node()), null, null)
+    filterMenuPlacedAfterDraw(asElement(new Node()), null, null, () => null)
     expect(paints).toHaveLength(0)
   })
 })

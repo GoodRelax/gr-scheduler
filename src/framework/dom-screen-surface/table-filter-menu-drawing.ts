@@ -8,6 +8,7 @@ import {
   isFilterValueListed,
   type CommandItem,
   type ScreenPart,
+  type SearchPanelView,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { PAINT, anchoredEntry, made, typefaceStyle } from './dom-screen-surface'
 import { atNextPaint } from './window-frame-drawing'
@@ -19,21 +20,23 @@ import {
   unreadRowsOf,
   type RowsShown,
 } from './table-row-window'
-import {
-  COLUMN_ATTRIBUTE,
-  ENTRY_ICON_ATTRIBUTE,
-  FIELD_ROW_ATTRIBUTE,
-  FIXED_COLUMN_ATTRIBUTE,
-  SEARCH_FILTER_BOUND_ATTRIBUTE,
-  SEARCH_FILTER_COLUMN_ATTRIBUTE,
-  SEARCH_FILTER_ROW,
-  SEARCH_FILTER_SEARCH_ATTRIBUTE,
-  SEARCH_FILTER_VALUE_ATTRIBUTE,
-  tableBoxIn,
-  type SearchFilterMenuView,
-  type SearchFilterValueView,
-  type TableWindowView,
-} from './search-panel-drawing'
+import { FIELD_ROW_ATTRIBUTE } from './field-editing'
+
+export type SearchFilterMenuView = NonNullable<SearchPanelView['filterMenu']>
+
+export type SearchFilterValueView = Extract<SearchFilterMenuView, { kind: 'values' }>['values'][number]
+
+export const SEARCH_FILTER_ROW = 'SV-7'
+
+export const ENTRY_ICON_ATTRIBUTE = 'data-icon'
+
+export const SEARCH_FILTER_COLUMN_ATTRIBUTE = 'data-search-filter-column'
+
+export const SEARCH_FILTER_VALUE_ATTRIBUTE = 'data-search-filter-value'
+
+export const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound'
+
+export const SEARCH_FILTER_SEARCH_ATTRIBUTE = 'data-search-filter-search'
 
 const FILTER_LABEL_ATTRIBUTE = 'data-search-filter-label'
 
@@ -224,7 +227,7 @@ function widestLabelOf(listed: readonly SearchFilterValueView[], widthOf: (label
 
 // Spec: SV-7, IMPS-2064
 /** @purity non-pure */
-function heldFilterLinesIn(window: Element, menu: TableWindowView['filterMenu'], fontPx: number): HeldFilterLines | null {
+function heldFilterLinesIn(window: Element, menu: SearchPanelView['filterMenu'], fontPx: number): HeldFilterLines | null {
   const lines = window.querySelector<HTMLElement>(`[${FILTER_LINES_ATTRIBUTE}]`)
   const list = window.querySelector<HTMLElement>(`[${FILTER_LIST_ATTRIBUTE}]`)
   if (menu === null || menu.kind !== 'values' || lines === null || list === null) return null
@@ -251,7 +254,7 @@ export function filterLinesKeeper(host: Document) {
   })
   return {
     /** @purity non-pure */
-    hold(window: Element, menu: TableWindowView['filterMenu'], fontPx: number): void {
+    hold(window: Element, menu: SearchPanelView['filterMenu'], fontPx: number): void {
       held = heldFilterLinesIn(window, menu, fontPx)
       if (held === null) lines.forget()
       else lines.hold(held.list, held.values.length, rowsShownOf(unreadRowsOf(held.values.length, rowPxGuessOf(fontPx)), 0, held.lines.querySelectorAll(`[${FILTER_LABEL_ATTRIBUTE}]`).length))
@@ -295,29 +298,8 @@ export interface FilterMenuPlace {
   readonly headingWidth: number
 }
 
-// Spec: SV-7, IMPS-2061
-// Why: read off the drawn window before the redraw writes; the new table box opens scrolled to its start, so a cell
-// that scrolls with the rest stands where it stood plus how far the old box was scrolled.
-/** @purity semi-pure-mutable */
-export function filterMenuPlaceIn(window: Element | null, column: string): FilterMenuPlace | null {
-  const tableBox = window === null ? null : tableBoxIn(window)
-  const cell = window?.querySelector(`thead th[${COLUMN_ATTRIBUTE}="${column}"]`) ?? null
-  if (window === null || tableBox === null || cell === null || typeof cell.getBoundingClientRect !== 'function') return null
-  const frame = window.getBoundingClientRect()
-  const shown = tableBox.getBoundingClientRect()
-  const heading = cell.getBoundingClientRect()
-  const scrolled = cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE) ? 0 : ((tableBox as Partial<HTMLElement>).scrollLeft ?? 0)
-  return {
-    frameLeft: frame.left,
-    frameTop: frame.top,
-    shownLeft: shown.left,
-    shownRight: shown.right,
-    shownBottom: shown.bottom,
-    headingLeft: heading.left + scrolled,
-    headingBottom: heading.bottom,
-    headingWidth: heading.width,
-  }
-}
+// Why: the table window reads where its heading cell stands; the menu only asks, at the paint after the draw.
+export type FilterMenuPlaceReader = (window: Element | null, column: string) => FilterMenuPlace | null
 
 // Spec: SV-7
 // Why: under the pressed heading cell, at least its width; pushed back inside the visible table box once its own
@@ -370,7 +352,7 @@ export function withPressedWindowFilter(answer: ScreenPart | null, first: Elemen
 
 // Spec: SV-7, IF-9
 /** @purity non-pure */
-export function filterSearchKeeper(layer: HTMLElement, narrow: (typed: string) => void): (menu: TableWindowView['filterMenu']) => void {
+export function filterSearchKeeper(layer: HTMLElement, narrow: (typed: string) => void): (menu: SearchPanelView['filterMenu']) => void {
   let held: { readonly column: string; readonly text: string } | null = null
   layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
     const field = event.target as HTMLInputElement | null
@@ -393,9 +375,9 @@ export function filterSearchKeeper(layer: HTMLElement, narrow: (typed: string) =
 // Spec: SV-7, IMPS-2061
 // Why: a window drawn with its filter already open has no cell to read before the write; read at the next paint.
 /** @purity non-pure */
-function placeFilterMenuLate(drawn: HTMLElement, column: string): (() => void) | void {
+function placeFilterMenuLate(drawn: HTMLElement, column: string, placeIn: FilterMenuPlaceReader): (() => void) | void {
   if (!drawn.isConnected) return
-  const place = filterMenuPlaceIn(drawn, column)
+  const place = placeIn(drawn, column)
   return /** @purity non-pure */ () => {
     placeFilterMenu(drawn, place)
     const menu = drawn.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
@@ -405,10 +387,15 @@ function placeFilterMenuLate(drawn: HTMLElement, column: string): (() => void) |
 }
 
 /** @purity non-pure */
-export function filterMenuPlacedAfterDraw(drawn: HTMLElement, menu: TableWindowView['filterMenu'], menuPlace: FilterMenuPlace | null): void {
+export function filterMenuPlacedAfterDraw(
+  drawn: HTMLElement,
+  menu: SearchPanelView['filterMenu'],
+  menuPlace: FilterMenuPlace | null,
+  placeIn: FilterMenuPlaceReader,
+): void {
   placeFilterMenu(drawn, menuPlace)
   const drawnMenu = drawn.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
   if (drawnMenu !== null) drawnMenu.style.opacity = '0'
   if (menuPlace !== null) atNextPaint(() => filterMenuPushedBack(drawn, menuPlace))
-  else if (menu !== null) atNextPaint(() => placeFilterMenuLate(drawn, menu?.column ?? ''))
+  else if (menu !== null) atNextPaint(() => placeFilterMenuLate(drawn, menu?.column ?? '', placeIn))
 }

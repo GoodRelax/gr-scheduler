@@ -1,11 +1,13 @@
-// File: DomScreenSurface: the fix cells of the Delay Diagnosis Report's fix rows (table T-373): the check box and the after-value choice, and what a press on one asks.
+// File: DomScreenSurface: the fix cells of the Delay Diagnosis Report's fix rows (table T-374): the check box and the after-value choice, and what a press on one asks.
 // @unit      UF-251  (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import { dateEntryWidthOf, type SearchFilterChange } from '../../adapter/screen-renderer/screen-renderer'
+import { dateEntryWidthOf, type ScreenView, type SearchFilterChange } from '../../adapter/screen-renderer/screen-renderer'
 import { made } from './dom-screen-surface'
-import type { DrawnRow, ReportView } from './search-panel-drawing'
+
+// Why: read off the published report view, so no further name leaves ScreenRenderer (T-064).
+export type ReportView = NonNullable<ScreenView['delayDiagnosticsReport']>
 
 export type FixCell = NonNullable<Extract<ReportView['rows'][number], { readonly status: null }>['fix']>
 
@@ -66,7 +68,7 @@ function fixAfterElement(host: Document, fix: FixCell): HTMLElement | null {
 
 // Spec: FM-1, FM-8, RW-16
 /** @purity non-pure */
-export function fixControlOf(host: Document, fix: DrawnRow['fix'], column: string | undefined): HTMLElement | null {
+export function fixControlOf(host: Document, fix: FixCell | null | undefined, column: string | undefined): HTMLElement | null {
   if (fix === null || fix === undefined) return null
   if (column === FIX_CHECK_COLUMN) return fixCheckElement(host, fix)
   return column === FIX_AFTER_COLUMN ? fixAfterElement(host, fix) : null

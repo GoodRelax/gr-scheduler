@@ -10,7 +10,6 @@ import {
   windowNormalBoxOf,
   type CommandItem,
   type ScreenPart,
-  type ScreenView,
   type SearchFilterChange,
   type SearchPanelView,
   type VisibilityKey,
@@ -41,16 +40,21 @@ import {
 } from './window-frame-drawing'
 import { CELL_RULE_PX, rowPxGuessOf, rowWindowOf, rowsShownAtOpen, type RowsShown } from './table-row-window'
 import {
+  ENTRY_ICON_ATTRIBUTE,
   FILTER_ENTRY,
+  SEARCH_FILTER_BOUND_ATTRIBUTE,
+  SEARCH_FILTER_COLUMN_ATTRIBUTE,
+  SEARCH_FILTER_SEARCH_ATTRIBUTE,
+  SEARCH_FILTER_VALUE_ATTRIBUTE,
   filterColumnAbove,
   filterLinesKeeper,
-  filterMenuPlaceIn,
   filterMenuPlacedAfterDraw,
   filterSearchKeeper,
   searchFilterMenuElement,
   withPressedWindowFilter,
   type FilterMenuPlace,
 } from './table-filter-menu-drawing'
+import { FIELD_ROW_ATTRIBUTE } from './field-editing'
 import {
   DELAY_FIX_KEY_ATTRIBUTE,
   DELAY_FIX_PART_ATTRIBUTE,
@@ -60,6 +64,7 @@ import {
   refuseTick,
   unchosenListOfTick,
   type FixCell,
+  type ReportView,
 } from './delay-fix-cells-drawing'
 
 export { searchFilterMenuElement }
@@ -79,8 +84,6 @@ export interface DrawnRow {
   readonly isCurrent?: boolean
 }
 
-// Why: read off the published report view, so no further name leaves ScreenRenderer (T-064).
-export type ReportView = NonNullable<ScreenView['delayDiagnosticsReport']>
 type FixFooter = NonNullable<ReportView['fixFooter']>
 
 interface EntryPlace {
@@ -88,10 +91,6 @@ interface EntryPlace {
   readonly anchors: Map<string, HTMLElement>
   readonly role: string
 }
-
-export type SearchFilterMenuView = NonNullable<SearchPanelView['filterMenu']>
-
-export type SearchFilterValueView = Extract<SearchFilterMenuView, { kind: 'values' }>['values'][number]
 
 export type TableWindowView = Omit<SearchPanelView, 'table' | 'rows'> & {
   readonly rows: readonly DrawnRow[]
@@ -129,18 +128,6 @@ export const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word'
 
 export const SEARCH_WORD_ROW = 'SV-2'
 
-export const FIELD_ROW_ATTRIBUTE = 'data-field-row'
-
-export const SEARCH_FILTER_ROW = 'SV-7'
-
-export const SEARCH_FILTER_COLUMN_ATTRIBUTE = 'data-search-filter-column'
-
-export const SEARCH_FILTER_VALUE_ATTRIBUTE = 'data-search-filter-value'
-
-export const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound'
-
-export const SEARCH_FILTER_SEARCH_ATTRIBUTE = 'data-search-filter-search'
-
 export const SEARCH_JUMP_TASK_ATTRIBUTE = 'data-search-task'
 
 export const SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE = 'data-search-comment-box'
@@ -171,9 +158,7 @@ const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NOT_STORE
   'FM-5': 'S-478',
 }
 
-export const ENTRY_ICON_ATTRIBUTE = 'data-icon'
-
-export const COLUMN_ATTRIBUTE = 'data-column'
+const COLUMN_ATTRIBUTE = 'data-column'
 
 const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key'
 
@@ -257,7 +242,7 @@ function tablePaneStyle(pane: TablePane, widthPx: number, heightPx: number): str
   }
 }
 
-export const FIXED_COLUMN_ATTRIBUTE = 'data-fixed-column'
+const FIXED_COLUMN_ATTRIBUTE = 'data-fixed-column'
 
 const FILTERED_ATTRIBUTE = 'data-filtered-column'
 
@@ -813,6 +798,30 @@ export function tableBoxIn(window: Element): Element | null {
   return window.querySelector(`[${TABLE_BOX_ATTRIBUTE}]`) ?? window.lastElementChild
 }
 
+// Spec: SV-7, IMPS-2061
+// Why: read off the drawn window before the redraw writes; the new table box opens scrolled to its start, so a cell
+// that scrolls with the rest stands where it stood plus how far the old box was scrolled.
+/** @purity semi-pure-mutable */
+export function filterMenuPlaceIn(window: Element | null, column: string): FilterMenuPlace | null {
+  const tableBox = window === null ? null : tableBoxIn(window)
+  const cell = window?.querySelector(`thead th[${COLUMN_ATTRIBUTE}="${column}"]`) ?? null
+  if (window === null || tableBox === null || cell === null || typeof cell.getBoundingClientRect !== 'function') return null
+  const frame = window.getBoundingClientRect()
+  const shown = tableBox.getBoundingClientRect()
+  const heading = cell.getBoundingClientRect()
+  const scrolled = cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE) ? 0 : ((tableBox as Partial<HTMLElement>).scrollLeft ?? 0)
+  return {
+    frameLeft: frame.left,
+    frameTop: frame.top,
+    shownLeft: shown.left,
+    shownRight: shown.right,
+    shownBottom: shown.bottom,
+    headingLeft: heading.left + scrolled,
+    headingBottom: heading.bottom,
+    headingWidth: heading.width,
+  }
+}
+
 // Spec: SV-2
 /** @purity non-pure */
 export function focusSearchWordIn(panel: HTMLElement): boolean {
@@ -1105,7 +1114,7 @@ function placeDrawnPanel(
 ): void {
   layer.replaceChildren(drawn)
   keepFilterSearch(panel.filterMenu)
-  filterMenuPlacedAfterDraw(drawn, panel.filterMenu, menuPlace)
+  filterMenuPlacedAfterDraw(drawn, panel.filterMenu, menuPlace, filterMenuPlaceIn)
 }
 
 interface HeldTable {
