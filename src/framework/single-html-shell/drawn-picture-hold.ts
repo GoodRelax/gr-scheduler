@@ -62,12 +62,12 @@ export function isSameRecord(
   return fields.every(([key, value]) => Object.hasOwn(right, key) && isSame(value, right[key], key))
 }
 
-// Why: OP-10's held place remakes verticalZoom with the same values; by identity every such frame lays out again.
+// Trap: plain data only (JSON values); a Map or a Set reads as the same whatever it holds.
 /** @purity pure */
-export function isSameSettingValue(x: unknown, y: unknown): boolean {
+export function isSameData(x: unknown, y: unknown): boolean {
   if (Object.is(x, y)) return true
   if (typeof x !== 'object' || typeof y !== 'object' || x === null || y === null) return false
-  return Array.isArray(x) === Array.isArray(y) && isSameRecord(x, y, isSameSettingValue)
+  return Array.isArray(x) === Array.isArray(y) && isSameRecord(x, y, isSameData)
 }
 
 /** @purity pure */
@@ -94,7 +94,7 @@ export function isSameDocumentLayoutInputs(a: PictureInputs, b: PictureInputs): 
     a.shownTaskUids === b.shownTaskUids &&
     a.taskGroupControlsHeightPx === b.taskGroupControlsHeightPx &&
     isSameScheduleApartFromStatusDate(a.schedule, b.schedule) &&
-    isSameRecord(a.settings, b.settings, (x, y, key) => key === 'scrollPosition' || isSameSettingValue(x, y)) &&
+    isSameRecord(a.settings, b.settings, (x, y, key) => key === 'scrollPosition' || isSameData(x, y)) &&
     isSameScreenRegions(a.regions, b.regions)
   )
 }

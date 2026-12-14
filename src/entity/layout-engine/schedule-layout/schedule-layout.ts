@@ -945,7 +945,7 @@ function taskGroupRowsOf(
 
 // Spec: ST-7
 /** @purity pure */
-export function mayStopAtStackCap(schedule: ScheduleData, drawn: DrawnSettings): boolean {
+export function mayReachStackSafetyCap(schedule: ScheduleData, drawn: DrawnSettings): boolean {
   const members = new Map<string, number>()
   for (const one of schedule.tasks ?? []) {
     const count = (members.get(one.grs.taskGroupId) ?? 0) + 1
@@ -958,14 +958,13 @@ export function mayStopAtStackCap(schedule: ScheduleData, drawn: DrawnSettings):
 // Spec: FR-016, FR-018, ST-7, T-068
 // Why: with no pin and no task group over the stack cap, no row is taken away, so no task need be stacked.
 /** @purity pure */
-export function taskGroupIdsAtZoomY(
-  schedule: ScheduleData,
-  settings: DocumentSettings,
-  zoomY: number,
-): readonly string[] | null {
+export function taskGroupIdsAtZoomY(...probe: Parameters<typeof taskGroupPlacesAtZoomY>): readonly string[] {
+  const [schedule, settings, , zoomY] = probe
   const drawn = drawnSettingsOf(withVerticalZoomRatio(settings, zoomY))
-  if (pinnedTaskGroupIdsOf(drawn).length > 0 || mayStopAtStackCap(schedule, drawn)) return null
-  return taskGroupRowsOf(schedule, drawn, undefined, null).map((row) => row.id)
+  if (pinnedTaskGroupIdsOf(drawn).length === 0 && !mayReachStackSafetyCap(schedule, drawn)) {
+    return taskGroupRowsOf(schedule, drawn, undefined, null).map((row) => row.id)
+  }
+  return taskGroupPlacesAtZoomY(...probe).map((one) => one.taskGroupId)
 }
 
 // Spec: FR-016, T-068, IMPS-1486

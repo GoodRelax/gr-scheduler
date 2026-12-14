@@ -15,7 +15,7 @@ import {
   type BeneathPointerReading,
   type ViewerValues,
 } from '../../adapter/svg-renderer/svg-renderer'
-import { isSameRecord, isSameScreenRegions, isSameSettingValue } from './drawn-picture-hold'
+import { isSameData, isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 
 type BeneathPictureInputs = Parameters<typeof svgFromSchedule>
 
@@ -37,13 +37,6 @@ interface BeneathPictureKey {
 interface HeldBeneathPicture {
   readonly key: BeneathPictureKey
   readonly svg: string
-}
-
-/** @purity pure */
-function isSameData(x: unknown, y: unknown): boolean {
-  if (Object.is(x, y)) return true
-  if (typeof x !== 'object' || typeof y !== 'object' || x === null || y === null) return false
-  return Array.isArray(x) === Array.isArray(y) && isSameRecord(x, y, isSameData)
 }
 
 // Trap: no pointer field: the pointer moves every frame of a Range Selection, so a key holding it never hits (CA-1).
@@ -73,7 +66,7 @@ function isSameBeneathPictureKey(held: BeneathPictureKey, now: BeneathPictureKey
     isSameData(held.follow, now.follow) &&
     isSameData(held.watermark, now.watermark) &&
     isSameData(held.weekdayWords, now.weekdayWords) &&
-    isSameRecord(held.settings, now.settings, isSameSettingValue) &&
+    isSameRecord(held.settings, now.settings, isSameData) &&
     isSameScreenRegions(held.regions, now.regions) &&
     isSameData(held.reading, now.reading)
   )

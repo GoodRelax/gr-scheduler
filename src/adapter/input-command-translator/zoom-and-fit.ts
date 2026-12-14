@@ -9,7 +9,7 @@ import {
   fixedFitSpanOf,
   groupDepthLimit,
   heightToNextTaskGroupOf,
-  mayStopAtStackCap,
+  mayReachStackSafetyCap,
   taskGroupIdsAtZoomY,
   taskGroupAnchorIn,
   taskGroupPlacesAtZoomY,
@@ -197,8 +197,7 @@ function measuredAtScreenZoomX(context: InputContext, on: ZoomOnScreen): Documen
 // Spec: FR-016, FR-018, ZE-1
 /** @purity pure */
 function taskGroupIdsAtZoomYIn(context: InputContext, measuredWith: DocumentSettings, zoomY: number): readonly string[] {
-  return taskGroupIdsAtZoomY(context.document.scheduleData, measuredWith, zoomY) ??
-    taskGroupsAtZoomY(context, measuredWith, zoomY).map((taskGroup) => taskGroup.taskGroupId)
+  return taskGroupIdsAtZoomY(context.document.scheduleData, measuredWith, context.regions, zoomY, context.taskGroupControlsHeightPx)
 }
 
 /** @purity pure */
@@ -305,7 +304,7 @@ export function zoomEntranceEndsOf(context: InputContext): ZoomEntranceEnds {
 /** @purity pure */
 function deepestFloorZoomYOf(context: InputContext, measuredWith: DocumentSettings): number | null {
   const top = floorZoomYOf(measuredWith)
-  if (top === null || mayStopAtStackCap(context.document.scheduleData, drawnSettingsOf(measuredWith))) return null
+  if (top === null || mayReachStackSafetyCap(context.document.scheduleData, drawnSettingsOf(measuredWith))) return null
   return top
 }
 

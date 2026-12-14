@@ -72,7 +72,7 @@ import {
   standingNoticesIn,
 } from './screen-session-queries'
 import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
-import { isSameRecord, isSameScreenRegions, isSameSettingValue } from './drawn-picture-hold'
+import { isSameData, isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
 import { familyPointedIn, rereadPartAfterDraw, type HintHolder } from './under-pointer-hold'
 import { delayDiagnosticsNow, isDelayDiagnosticsReportOpen } from './delay-diagnostics-hold'
@@ -107,7 +107,7 @@ const VIEW_PLACE_FIELDS: ReadonlySet<string> = new Set<keyof DocumentSettings>([
 
 /** @purity pure */
 function isSameApartFromViewPlace(a: DocumentSettings, b: DocumentSettings): boolean {
-  return isSameRecord(a, b, (x, y, key) => VIEW_PLACE_FIELDS.has(key) || isSameSettingValue(x, y))
+  return isSameRecord(a, b, (x, y, key) => VIEW_PLACE_FIELDS.has(key) || isSameData(x, y))
 }
 
 // Trap: away from the stored zoom the drawn zoom is a fit read off the drawn layout, so only then is the layout a key.
