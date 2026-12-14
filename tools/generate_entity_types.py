@@ -2133,6 +2133,16 @@ NOT_STORED_TARGETS = {
     # wave as the mark (CR-556 section 8).
     'NOT_STORED_DEADLINE_MARK_SIZES': (['S-365', 'S-366', 'S-367', 'S-644', 'S-645'],
                                        DRAWN_INTO_THE_EXPORTED_PICTURE),
+    # CR-888: the width of the mark drawn before a name pulled to the left
+    # edge (IMPS-2043 of table T-444, FR-109), as a ratio to the marker's
+    # diameter. A NEW CONSTANT: one constant per consuming SUBJECT, and the
+    # pulled name's mark is none of the others -- S-366 holds the same 0.5
+    # for the deadline mark's head and is not reused (CR-888 section 0.2).
+    # IMPS-2041 draws the mark into an exported picture. Printed into
+    # task-figures.ts, the one unit that solves the pull's width (IMPS-2034)
+    # and the mark's box; the renderer reads the box, never the ratio.
+    'NOT_STORED_PULLED_NAME_MARK_SIZES': (['S-646'],
+                                          DRAWN_INTO_THE_EXPORTED_PICTURE_FROM_THE_SHAPE),
     # CR-588: the dash pattern of the pre-change plan's outline (BL-3 of table
     # T-339, FR-015) -- a pair, drawn length and gap, not scaled by the zoom.
     # A NEW CONSTANT: one constant per consuming SUBJECT, and none of the
@@ -3680,8 +3690,12 @@ TARGETS = [
     # (DM-3 of table T-240) is solved once, by `dummyInkWidthOf` in
     # schedule-layout.ts, and this unit copies that width onto
     # `DummyGeometry.ink`, which the renderer and the hit test (GR-17) both read.
+    # CR-888: NOT_STORED_PULLED_NAME_MARK_SIZES beside it -- this unit solves
+    # what a pull needs (IMPS-2034) and the mark's box (IMPS-2043) once per
+    # Task, read off no view; the renderer pulls by those numbers.
     (os.path.join(LAYOUT, 'schedule-geometry', 'task-figures.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES'),
+     lambda _erd: not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_PULLED_NAME_MARK_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # S-447 STANDS HERE AS WELL AS IN `svg-renderer.ts`, for the same reason
     # (CR-399). Table T-023d's closing rule (MUST) has GR-13 take only the

@@ -183,7 +183,8 @@ describe(`T-240 DM-12: ${DM_12_THE_MILESTONE_INSTANT}`, () => {
 describe('JDG-27 / RF-1: the progress marker stands right of the drawn mark, as it does with time hidden', () => {
   it.each([HOUR_TIER, DAY_TIER])('at %s px/day the gap from the mark to the marker is the same shown or hidden', (pxPerDay) => {
     const gapOf = (isTimeOfDayVisible: boolean): number => {
-      const one = stageOf({ isTimeOfDayVisible, pxPerDay })
+      // Why: a day of room left of the plan start, so the marker stands where the geometry put it, not pulled (IMPS-2034).
+      const one = stageOf({ isTimeOfDayVisible, pxPerDay, scrollDate: '2026-04-05' })
       const ink = inkOf(one, TIMED_UID)
       const marker = markerBoxOf(drawnTask(one.loop, TIMED_UID))
       if (marker === null) throw new Error('premise: the marker is drawn (S-63)')

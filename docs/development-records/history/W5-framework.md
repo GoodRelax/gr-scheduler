@@ -1145,6 +1145,9 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-110 | `notices-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-112 | `tooltips-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-182 | `search-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-253 | `table-row-window.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
+| UF-250 | `table-filter-menu-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
+| UF-251 | `delay-fix-cells-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
 | UF-191 | `window-frame-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 
 ### `dom-svg-surface` —— DomSvgSurface（PI-26）

@@ -117,6 +117,7 @@ NOT_STORED_ANNOTATION_BOUNDS         その数値の行の下限・上限と鍵�
 NOT_STORED_CUSTOM_ACTUAL_LIGHTNESS   カスタムカラーの実績の塗りの明度の下限・上限（`S-415` / `S-416`）
 NOT_STORED_THEME_SOLVE               テーマ色を色相ごとに解く数 —— 寄せの刻み・上限・4 行の比・地の彩度を割る回数（`S-520` 〜 `S-526`、表 T-366、`CR-683`）
 NOT_STORED_DEADLINE_MARK_SIZES       期限の印の径・矢じり・軸の比（`S-365` / `S-366` / `S-367`、`CR-556`）
+NOT_STORED_PULLED_NAME_MARK_SIZES    左端に寄せた名前の印の幅の、進捗ステータスマークの径に対する比（`S-646`、表 T-444 の `IMPS-2043`、`CR-888`）
 NOT_STORED_BASELINE_OUTLINE_SIZES    変更前の予定の輪郭の破線の刻み（`S-444`、`CR-588`）
 NOT_STORED_PARENT_TASK_ARROW_SIZES    親タスクと子タスクの矢印の当たりの太さと、導いた親タスクへの矢印の破線の刻み（`S-485` / `S-486`、`CR-631`）
 NOT_STORED_SEARCH_PANEL_SIZES        検索パネルの大きさと、検索の表と遅延診断レポートの表の列の幅・下限・境目の掴み代（`S-421` / `S-422`、`CR-571`。`S-425` / `S-465` 〜 `S-474`、`CR-629`。`S-475` 〜 `S-481`、`CR-639`。`S-500` 〜 `S-502`、`CR-660`）

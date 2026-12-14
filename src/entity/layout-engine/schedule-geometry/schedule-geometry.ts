@@ -153,6 +153,31 @@ export interface DeadlineGeometry {
   readonly haloWidth: number
 }
 
+// Spec: IMPS-2034, IMPS-2035, IMPS-2037, IMPS-2043
+// Why: what pulling a label needs, none of it read off the view, so the layout stays the view's own (IMPS-2038, LC-3).
+export interface LabelPull {
+  readonly anchor: number
+  readonly referenceStart: number
+  readonly drawnEnd: number
+  readonly nameFloor: number
+  readonly lead: number
+  readonly markerOffset: number | null
+  readonly assigneeLeft: number | null
+  readonly assigneeRoom: number
+  readonly offset: number
+  readonly mark: { readonly inset: number; readonly width: number; readonly height: number; readonly middleY: number }
+}
+
+// Spec: IMPS-2039, IMPS-2043, IMPS-2072
+// Why: the pull as the drawing side resolved it against the visible range (IMPS-2052); the press reads it there too.
+export interface PulledLabelDrawn {
+  readonly mark: readonly Point[] | null
+  readonly markBox: ScreenRect | null
+  readonly isNamePulled: boolean
+  readonly isAssigneePulled: boolean
+  readonly isHidden: boolean
+}
+
 export interface TaskGeometry {
   readonly taskUid: number
   readonly shapeKind: TaskPlacement['shapeKind']
@@ -173,6 +198,10 @@ export interface TaskGeometry {
   readonly deadline?: DeadlineGeometry | null
   // Why: LF-15's band of this copy (one Task may be drawn in several); optional for hand-built geometry.
   readonly taskGroupId?: string
+  // Why: IMPS-2034; what the drawing side pulls the label by, read off no view; optional, absent pulls nothing.
+  readonly labelPull?: LabelPull | null
+  // Why: IMPS-2072; set only by the drawing side once it pulled the label; absent, the label stands unpulled.
+  readonly pulled?: PulledLabelDrawn
 }
 
 // Why: judged by the drawing frame (EL-1, EL-2, EL-20), so the click (EL-10 .. EL-12) never judges them again.
@@ -317,6 +346,8 @@ export interface DrawnGeometry extends Omit<ScheduleGeometry, 'dependencies' | '
   readonly parentTasks?: ParentTaskGeometry
   // Why: optional, read as the drawn lines when absent; SL-5 and EL-14 take every line, the undrawn ones too.
   readonly everyDependency?: readonly Pick<DependencyGeometry, 'predecessorUid' | 'successorUid'>[]
+  // Why: IMPS-2038, IMPS-2072; the view edge the labels were pulled to; the document geometry is never pulled.
+  readonly pulledTo?: number
 }
 
 /** @purity pure */
@@ -746,7 +777,23 @@ function movedTaskGeometry(task: TaskGeometry, x: number, y: number): TaskGeomet
     fadeHandles: movedPathBy(task.fadeHandles, x, y),
     label: movedRect(task.label, x, y),
     assigneeLabel: movedRect(task.assigneeLabel, x, y),
+    ...(task.labelPull === undefined ? {} : { labelPull: movedLabelPull(task.labelPull, x, y) }),
     ...(deadline === undefined || deadline === null ? {} : { deadline: { ...deadline, outline: movedPathBy(deadline.outline, x, y) } }),
+  }
+}
+
+// Spec: IMPS-2034, IMPS-2038, IMPS-2053
+/** @purity pure */
+function movedLabelPull(pull: LabelPull | null, x: number, y: number): LabelPull | null {
+  if (pull === null) return null
+  return {
+    ...pull,
+    anchor: pull.anchor + x,
+    referenceStart: pull.referenceStart + x,
+    drawnEnd: pull.drawnEnd + x,
+    nameFloor: pull.nameFloor + x,
+    assigneeLeft: pull.assigneeLeft === null ? null : pull.assigneeLeft + x,
+    mark: { ...pull.mark, middleY: pull.mark.middleY + y },
   }
 }
 

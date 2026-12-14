@@ -2127,6 +2127,37 @@
      }
     },
     {
+     "name": "taskGroupIdsAtZoomY",
+     "note": {
+      "ja": [
+       "その倍率で描くタスクグループの ID を、描く順（表 T-068 の `LC-9` の木の順）に並べた列。",
+       "`S-126` が空で、`mayReachStackSafetyCap` が偽のとき、本メンバは `Task` を積まずに、描くタスクグループの選び（`LC-1`・`LC-2`）だけを通して求める。",
+       "`S-126` が空でないとき（`FR-098`）か、`mayReachStackSafetyCap` が真のとき（表 T-014 の `ST-7`）、本メンバは `taskGroupPlacesAtZoomY` と同じ割り付けで求める —— ピン止めがあるときと `ST-7` に達しうるときは、`Task` を積まないと描く列が決まらない"
+      ]
+     },
+     "after": {
+      "ja": [
+       "—— ⭐ **縦のズームの深さの探り（`FR-018`）が、深さを 1 段試すたびに文書全体を割り付け直さないために公開した**（`NFR-002`）。",
+       "⛔ 答えは、同じ文書・設定・画面の区画（`regions`）・倍率で問うた `taskGroupPlacesAtZoomY` の答えのタスクグループの ID の並びと同じでなければならない（MUST） —— 描くタスクグループの選びを `src/` の 2 か所に置かない（1.12）"
+      ]
+     }
+    },
+    {
+     "name": "mayReachStackSafetyCap",
+     "note": {
+      "ja": [
+       "1 つのタスクグループに載る `Task` の数が `S-89` を超えるか。",
+       "段数は `Task` の数を超えないので、偽なら段数は安全弁（表 T-014 の `ST-7`）に達しない。",
+       "真は「達するかもしれない」であり、達したことを言わない —— 達したかは、割り付けが返す判別できる値（`ST-7`）が言う"
+      ]
+     },
+     "after": {
+      "ja": [
+       "—— ⭐ **縦のズームの端の判じ（`InputCommandTranslator`）と `taskGroupIdsAtZoomY` が同じ 1 本を読むために公開した** —— ⛔ 判じを `src/` の 2 か所に置いてはならない（MUST NOT）"
+      ]
+     }
+    },
+    {
      "name": "zoomYAtRectangleLabelFont",
      "note": {
       "ja": [
@@ -3849,6 +3880,16 @@
      "note": {
       "ja": [
        "`themeHue` を色相の度で読む（`S-73`）"
+      ]
+     }
+    },
+    {
+     "name": "screenPulledGeometryOf",
+     "note": {
+      "ja": [
+       "画面の絵の左端と描く範囲で、表示位置へ動かした幾何（`PI-6` の `geometryInView` の答え）の中の寄せたラベル（表 T-444）を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2043`）。",
+       "`screenPulledGeometryOf` は、表示位置を読まない幾何（`PI-6` の `ScheduleGeometry`）を受け取らない —— 寄せは見えている範囲の左端で決まるので、描く側が幾何を表示位置へ動かした後に寄せる（`IMPS-2038`）。",
+       "`IMPS-2072` が、寄せたラベルの箱を描いた位置に置けと定めるので、`SingleHtmlShell` がフレームの幾何を描く側と同じ 1 本で寄せ、押下と指の当たりがその幾何を読む —— 寄せる判じを 2 か所に書かないために公開した"
       ]
      }
     }

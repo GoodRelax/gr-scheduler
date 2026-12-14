@@ -72,4 +72,5 @@ leaf-unbuilt 3
 # RAISED below-unbuilt 408 -> 411 on 2026-12-14 with the owner's OK (JDG-4682, up to 421 allowed): PR 109 (CR-896 spec) adds IMPS-2073..IMPS-2077 without code
 #   and PR 108 (CR-892 wave 2) built IMPS-2058 and part of IMPS-2051; lower with CR-892 wave 3 before beta (DFC-4050).
 # LOWERED below-unbuilt 411 -> 406 on 2026-12-14 (CR-892 wave 3, PR 113; JDG-520, keeps JDG-4682): IMPS-2073..IMPS-2077 got code and tests.
-below-unbuilt 406
+# LOWERED below-unbuilt 406 -> 396 on 2026-12-15 (CR-887, CR-888, CR-894 code, PR 104; JDG-520): IMPS-2034..IMPS-2043 got code and tests.
+below-unbuilt 396
