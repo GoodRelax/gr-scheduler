@@ -72,8 +72,7 @@ export type Box = { x: number; y: number; w: number; h: number }
 export const readSample = (name: string): string => readFileSync(resolve('sample-schedule', name), 'utf8')
 
 // Trap: a fixed wait misreads a cold first paint; wait until one reading repeats.
-// Trap: a loaded machine can hold the frame that draws an input past 150 ms, so two readings with no frame
-// between them agree on the picture from before the input (DFC-3863); each reading therefore follows a paint.
+// Trap: a loaded machine can hold an input's frame past 150 ms, so each reading follows a paint (DFC-3863).
 export const settle = async (page: Page, probe?: () => Promise<unknown>): Promise<void> => {
   const read = probe ?? (() => page.evaluate(() => document.querySelectorAll('[data-figure]').length + ':' + document.body.innerText.length))
   await nextPaint(page)

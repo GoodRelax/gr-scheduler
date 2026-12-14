@@ -132,8 +132,7 @@ test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, tab
         await page.keyboard.down('Alt')
         await page.mouse.move(xOf(toMinute) + 0.1, y)
       }
-      // Why: the tentative picture of the last move is drawn in the next frame; read before it, a loaded machine
-      // showed the picture of an earlier move (frames held 200 ms: "step 1" red, green with this frame).
+      // Why: the last move draws in the next frame; read before it, a loaded machine showed an earlier move.
       await frame(page)
       const tentative = await page.evaluate(() =>
         [...document.querySelectorAll('[data-figure$="-plan"]')].map((e): [number, number] => {
@@ -567,8 +566,7 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
     const childShowModesOf = (all: Awaited<ReturnType<typeof groups>>, id: string): string[] =>
       all.filter((one) => one.parentId === id).sort((a, b) => a.order - b.order).map((one) => `${one.name}:${one.showMode}`)
     const everyChildHidden = (modes: string[]): boolean => modes.length > 0 && modes.every((one) => one.endsWith(':hiddenUntilZoomIn'))
-    // Why: afterFrame waits the frame inside the same call as the reading -- one round trip a point instead of two;
-    // the reading runs in a task after that frame, where the separate frame() call left it (GT-2 d14f0f65e: 60 s out).
+    // Why: the frame wait and the reading share one call, one round trip a point (GT-2 d14f0f65e ran 60 s out).
     const look = (afterFrame = false): Promise<{ copy: boolean; controls: number; frames: number; ring: number | null; lineX: number | null }> =>
       page.evaluate(async (afterFrame) => {
         if (afterFrame) await new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done, 0)))
@@ -633,7 +631,6 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
         await page.mouse.move(x, y)
         const ring = (await look(true)).ring
         if (ring !== null) rings.add(ring)
-        // Why: the verdict at this y is "two rings differ"; once two do, the points left can not change it.
         if (rings.size > 1) break
       }
       followed = rings.size > 1
