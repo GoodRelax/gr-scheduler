@@ -111,6 +111,20 @@ describe('CA-1 -- a frame that only scrolls keeps the laid-out document', () => 
     const zoomed = drawnPictureAt(inputsAt({ ...HERE, dayWidthPx: (HERE.dayWidthPx ?? 4) * 2 }))
     expect(zoomed.documentLayout).not.toBe(first.documentLayout)
   })
+
+  // Spec: IMPS-2073, CA-1, CA-4
+  it('a scroll and a pan keep the ScheduleGeometry too; a day width remakes it with the document layout', () => {
+    const drawnPictureAt = drawnPictureHoldOf()
+    const first = drawnPictureAt(inputsAt(HERE))
+    const scrolled = drawnPictureAt(inputsAt(SCROLLED))
+    const panned = drawnPictureAt(inputsAt({ ...SCROLLED, scrollPosition: { ...SCROLLED.scrollPosition!, leftEdgeDay: '2026-07-02' } as NonNullable<DocumentSettings['scrollPosition']> }))
+    expect(scrolled.scheduleGeometry).toBe(first.scheduleGeometry)
+    expect(panned.scheduleGeometry).toBe(first.scheduleGeometry)
+    expect(panned.geometry).not.toBe(scrolled.geometry)
+    const zoomed = drawnPictureAt(inputsAt({ ...HERE, dayWidthPx: (HERE.dayWidthPx ?? 4) * 2 }))
+    expect(zoomed.scheduleGeometry).not.toBe(first.scheduleGeometry)
+    expect(zoomed.documentLayout).not.toBe(first.documentLayout)
+  })
 })
 
 // Why: off 3.75 px a day the x sums round, so two Tasks whose spans touch fell into a lane by where the view stood.

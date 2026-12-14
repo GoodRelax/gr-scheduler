@@ -44,15 +44,16 @@ import {
 import { drawnSettingsOf, type ScreenRect, type ScreenRegions } from '../screen-regions/screen-regions'
 import { anchorSnapsOf, commentGeometry, type AnchorSnap } from './comment-box'
 import {
+  dependencyShapeOf,
+  drawnDependenciesOf,
   hasPlanDates,
-  laneSpansOf,
-  placedEndOf,
-  plannedPlacementsOf,
-  routedDependency,
+  laneIndexesOf,
+  lineIndexOf,
+  linkEndIn,
   selectedLinksOf,
-  standingEndOf,
+  type EndPlace,
+  type LineIndex,
   type LinkEnd,
-  type SightedEnd,
 } from './dependency-route'
 import { dualCursorGeometry, type DualCursorDates } from './dual-cursor'
 import { highlightGeometry } from './highlight-box'
@@ -126,6 +127,7 @@ export interface MarkerGeometry {
   readonly symbol: ProgressSymbol
   readonly center: Point
   readonly radius: number
+  // Trap: an x on the screen, not a distance: the left end of the gap the marker keeps (moved with the figure).
   readonly standsOffX?: number
 }
 
@@ -173,7 +175,7 @@ export interface TaskGeometry {
   readonly taskGroupId?: string
 }
 
-// Why: decided here once, where EL-1, EL-2 and EL-20 are judged, so the click (EL-10 .. EL-12) never judges them again.
+// Why: judged by the drawing frame (EL-1, EL-2, EL-20), so the click (EL-10 .. EL-12) never judges them again.
 export interface FarEndGeometry {
   readonly isAcrossInTaskGroupArea: boolean
   readonly isDownInTaskGroupPlace: boolean
@@ -192,11 +194,49 @@ export interface ContinuationGeometry {
 
 export type Elision = 'EL-3' | 'EL-4' | 'EL-5' | 'EL-6'
 
+export type RoutePattern = 'RP-1' | 'RP-2' | 'RP-3' | 'RP-4' | 'RP-5' | 'RP-6' | 'RP-7' | 'RP-8'
+
+// Spec: IMPS-2073, IMPS-2074, EL-1
+// Why: the box EL-1 judges, where it stands, and what the click reads of the end; never whether it is seen.
+export interface DependencyEndGeometry {
+  readonly taskUid: number
+  readonly standsIn: 'band' | 'document'
+  readonly box: LinkEnd
+  readonly place: EndPlace
+  readonly taskGroupId: string
+  readonly isOwnTaskGroupPinned: boolean
+  readonly undrawnTaskGroupDepth: number | null
+  readonly foldedRowId: string | null
+}
+
+// Spec: IMPS-2073, EL-4, EL-5
+export interface DocumentLine {
+  readonly pattern: RoutePattern
+  readonly points: Path
+  readonly wholeRouteHead: Path
+  readonly predecessorOnly: { readonly line: Path; readonly dots: readonly Point[]; readonly radius: number }
+  readonly successorOnly: { readonly line: Path; readonly dots: readonly Point[]; readonly radius: number; readonly head: Path }
+}
+
+// Spec: IMPS-2073, PI-6
 export interface DependencyGeometry {
   readonly predecessorUid: number
   readonly successorUid: number
   readonly linkType: number
-  readonly pattern: 'RP-1' | 'RP-2' | 'RP-3' | 'RP-4' | 'RP-5' | 'RP-6' | 'RP-7' | 'RP-8'
+  readonly strokeWidth: number
+  readonly predecessor: DependencyEndGeometry
+  readonly successor: DependencyEndGeometry
+  // Why: null for a band line (IMPS-2075): its route moves with the scroll, so the drawing frame routes it.
+  readonly documentLine: DocumentLine | null
+}
+
+// Spec: IMPS-2077
+// Why: one line as the drawing frame answers it; the drawing, the hit test, the marquee and the send all read this one.
+export interface DrawnDependency {
+  readonly predecessorUid: number
+  readonly successorUid: number
+  readonly linkType: number
+  readonly pattern: RoutePattern
   readonly points: Path
   readonly elision: Elision
   readonly drawnPoints: Path
@@ -247,8 +287,10 @@ interface BaselineOutline {
   readonly isPinned: boolean
 }
 
-type BandLink = Pick<DependencyGeometry, 'predecessorUid' | 'successorUid' | 'elision'>
+type BandLink = Pick<DrawnDependency, 'predecessorUid' | 'successorUid' | 'elision'>
 
+// Spec: IMPS-2073, CA-1
+// Trap: held while only the view place moves, so nothing here may read the view; geometryInView moves it per frame.
 export interface ScheduleGeometry {
   readonly tasks: readonly TaskGeometry[]
   readonly baselineOutlines: readonly BaselineOutline[]
@@ -258,12 +300,23 @@ export interface ScheduleGeometry {
   readonly dualCursor: DualCursorGeometry | null
   readonly highlightBoxes: readonly HighlightGeometry[]
   readonly commentBoxes: readonly CommentGeometry[]
-  // Why: optional, read as none when absent: a hand-built geometry draws no family.
-  readonly parentTasks?: ParentTaskGeometry
+  readonly parentTasks: ParentTaskGeometry
   readonly pinnedBand?: {
     readonly scrollTop: number
     readonly pinnedTaskUids: ReadonlySet<number>
   }
+  readonly lineIndex: LineIndex
+  readonly remade: ViewRemaking
+}
+
+// Spec: IMPS-2077, IMPS-2053
+// Why: the picture of one frame: the held shapes moved to the view place, and that frame's dependency lines.
+export interface DrawnGeometry extends Omit<ScheduleGeometry, 'dependencies' | 'lineIndex' | 'remade' | 'parentTasks'> {
+  readonly dependencies: readonly DrawnDependency[]
+  // Why: optional, read as none when absent: a hand-built geometry draws no family.
+  readonly parentTasks?: ParentTaskGeometry
+  // Why: optional, read as the drawn lines when absent; SL-5 and EL-14 take every line, the undrawn ones too.
+  readonly everyDependency?: readonly Pick<DependencyGeometry, 'predecessorUid' | 'successorUid'>[]
 }
 
 /** @purity pure */
@@ -292,13 +345,24 @@ export interface GeometryInputs {
 
 interface EndReading {
   readonly inputs: GeometryInputs
-  readonly regions: ScreenRegions
-  readonly placedByUid: ReadonlyMap<number, TaskPlacement>
-  readonly taskGroupById: ReadonlyMap<string, TaskGroupPlacement>
+  readonly floor: number
+  readonly placedAtByUid: ReadonlyMap<number, number>
+  readonly taskGroupAtById: ReadonlyMap<string, number>
   readonly groupById: ReadonlyMap<string, TaskGroup>
   readonly groupOfTask: ReadonlyMap<number, string>
   readonly pinnedIds: ReadonlySet<string>
   readonly treePosition: ReadonlyMap<string, number>
+}
+
+// Why: the last placement of a Task wins, as the map of the planned placements always kept it.
+/** @purity pure */
+function placedAtByUidOf(inputs: GeometryInputs): ReadonlyMap<number, number> {
+  const out = new Map<number, number>()
+  inputs.layout.placements.forEach(/** @purity non-pure */ (one, at) => {
+    const task = inputs.taskByUid.get(one.taskUid)
+    if (task !== undefined && hasPlanDates(task)) out.set(one.taskUid, at)
+  })
+  return out
 }
 
 /** @purity pure */
@@ -311,9 +375,9 @@ function readingOf(schedule: ScheduleData, inputs: GeometryInputs, regions: Scre
   const groupById = new Map(taskGroups.map((group) => [group.id, group]))
   return {
     inputs,
-    regions,
-    placedByUid: new Map(plannedPlacementsOf(inputs).map((one) => [one.taskUid, one])),
-    taskGroupById: new Map(inputs.layout.taskGroups.map((taskGroup) => [taskGroup.taskGroupId, taskGroup])),
+    floor: inputs.layout.scrollAreaY ?? regions.taskGroupArea.y,
+    placedAtByUid: placedAtByUidOf(inputs),
+    taskGroupAtById: new Map(inputs.layout.taskGroups.map((taskGroup, at) => [taskGroup.taskGroupId, at])),
     groupById,
     groupOfTask,
     pinnedIds: new Set(pinnedTaskGroupIdsOf(inputs.settings)),
@@ -321,64 +385,61 @@ function readingOf(schedule: ScheduleData, inputs: GeometryInputs, regions: Scre
   }
 }
 
-// Spec: IMPS-1880
 /** @purity pure */
-function planSpanWidthOf(layout: ScheduleLayout, x: number, finish: CalendarDay, settings: DrawnSettings): number {
-  return Math.max(xFromDay(layout, finish) + layout.pxPerDay - x, settings.minShapeWidth)
+function taskGroupPlacementOf(reading: EndReading, id: string): TaskGroupPlacement | undefined {
+  const at = reading.taskGroupAtById.get(id)
+  return at === undefined ? undefined : reading.inputs.layout.taskGroups[at]
 }
 
-/** @purity pure */
-function overlapOf(from: number, to: number, lower: number, upper: number): number {
-  return Math.min(to, upper) - Math.max(from, lower)
+interface EndFacts {
+  readonly taskGroupId: string
+  readonly undrawnTaskGroupDepth: number | null
+  readonly foldedRowId: string | null
 }
 
-// Spec: EL-1, EL-2, FR-098, LF-14
-// Why: an EL-2 end stands on a zero-height line, so it is never inside its task group's place down.
+// Spec: IMPS-2074, EL-2, EL-20
+// Why: an end on a scrolling task group or under one is in the document; an end in the band or on its floor is not.
 /** @purity pure */
-function farEndOf(end: LinkEnd, taskGroupId: string, undrawnTaskGroupDepth: number | null, foldedRowId: string | null,
-                  reading: EndReading): FarEndGeometry {
-  const area = reading.regions.taskGroupArea
-  const bandFloor = reading.inputs.layout.scrollAreaY ?? area.y
-  const isPinned = reading.taskGroupById.get(taskGroupId)?.isPinned === true
-  const top = isPinned ? area.y : bandFloor
-  const bottom = isPinned ? bandFloor : area.y + area.height
+function endOf(reading: EndReading, taskUid: number, place: EndPlace, facts: EndFacts): DependencyEndGeometry {
+  const { layout, settings } = reading.inputs
+  const groups = layout.taskGroups
+  const isBand = place.kind === 'placed'
+    ? taskGroupPlacementOf(reading, layout.placements[place.placementAt]!.taskGroupId)?.isPinned === true
+    : place.underTaskGroupAt === null || groups[place.underTaskGroupAt]?.isPinned === true
   return {
-    isAcrossInTaskGroupArea: overlapOf(end.x, end.x + end.width, area.x, area.x + area.width) > 0,
-    isDownInTaskGroupPlace: overlapOf(end.top, end.bottom, top, bottom) > 0,
-    taskGroupId,
-    middleX: (end.x + (end.x + end.width)) / 2,
-    undrawnTaskGroupDepth,
-    foldedRowId,
+    taskUid,
+    standsIn: isBand ? 'band' : 'document',
+    box: linkEndIn(layout, settings, taskUid, place, reading.floor),
+    place,
+    taskGroupId: facts.taskGroupId,
+    isOwnTaskGroupPinned: taskGroupPlacementOf(reading, facts.taskGroupId)?.isPinned === true,
+    undrawnTaskGroupDepth: facts.undrawnTaskGroupDepth,
+    foldedRowId: facts.foldedRowId,
   }
 }
 
-// Spec: EL-1
-/** @purity pure */
-function isSeen(far: FarEndGeometry): boolean {
-  return far.isAcrossInTaskGroupArea && far.isDownInTaskGroupPlace
-}
-
 // Spec: EL-2, EL-20
+// Why: the last scrolling task group the rule counts, or none: then the end stands on the floor of the band.
 /** @purity pure */
-function scrollingFloorOf(reading: EndReading, counts: (taskGroup: TaskGroupPlacement, at: number) => boolean): number {
-  let floor = reading.inputs.layout.scrollAreaY ?? reading.regions.taskGroupArea.y
+function scrollingFloorOf(reading: EndReading, counts: (taskGroup: TaskGroupPlacement, at: number) => boolean): number | null {
+  let floor: number | null = null
   reading.inputs.layout.taskGroups.forEach(/** @purity non-pure */ (one, at) => {
-    if (one.isPinned !== true && counts(one, at)) floor = one.y + one.height
+    if (one.isPinned !== true && counts(one, at)) floor = at
   })
   return floor
 }
 
 // Spec: EL-2
 /** @purity pure */
-function standingYOf(taskGroup: TaskGroupPlacement, reading: EndReading): number {
-  if (taskGroup.isPinned !== true) return taskGroup.y + taskGroup.height
-  const stop = reading.inputs.layout.taskGroups.findIndex((one) => one.taskGroupId === taskGroup.taskGroupId)
+function standingUnderOf(taskGroup: TaskGroupPlacement, reading: EndReading): number | null {
+  const stop = reading.taskGroupAtById.get(taskGroup.taskGroupId) ?? -1
+  if (taskGroup.isPinned !== true) return stop
   return scrollingFloorOf(reading, (_one, at) => stop < 0 || at < stop)
 }
 
 // Spec: EL-20, LC-9
 /** @purity pure */
-function unhiddenYOf(own: TaskGroup, reading: EndReading): number {
+function unhiddenUnderOf(own: TaskGroup, reading: EndReading): number | null {
   const position = reading.treePosition
   const ownAt = position.get(own.id) ?? Number.POSITIVE_INFINITY
   return scrollingFloorOf(reading, (one) => (position.get(one.taskGroupId) ?? ownAt) < ownAt)
@@ -400,7 +461,7 @@ function climbOf(own: TaskGroup, reading: EndReading): Climb | null {
     const parent: TaskGroup | undefined =
       group.parentTaskGroupId === undefined ? undefined : reading.groupById.get(group.parentTaskGroupId)
     if (parent === undefined) return { taskGroup: null, step, isFolded }
-    const taskGroup = reading.taskGroupById.get(parent.id)
+    const taskGroup = taskGroupPlacementOf(reading, parent.id)
     if (taskGroup !== undefined) return { taskGroup, step, isFolded }
     group = parent
   }
@@ -411,78 +472,68 @@ function climbOf(own: TaskGroup, reading: EndReading): Climb | null {
 // Why: a pin the band cannot hold and a task group past the stack safety cap are no group LOD row; RT-4a keeps them.
 // Why: a fold or a hide on the way up makes the end an EL-20 end, a pinned task group too; it stands like an EL-2 end.
 /** @purity pure */
-function lodEndOf(task: Task, reading: EndReading): SightedEnd | null {
-  const { layout, settings } = reading.inputs
+function lodEndOf(task: Task, reading: EndReading): DependencyEndGeometry | null {
+  const { layout } = reading.inputs
   const start = dayOf(task.start)
   const finish = dayOf(task.finish)
   const taskGroupId = reading.groupOfTask.get(task.uid)
   const own = taskGroupId === undefined ? undefined : reading.groupById.get(taskGroupId)
   if (start === null || finish === null || own === undefined || layout.stackSafetyCapReached !== null) return null
-  const drawnTaskGroup = reading.taskGroupById.get(own.id)
+  const drawnTaskGroup = taskGroupPlacementOf(reading, own.id)
   if (drawnTaskGroup !== undefined) return filteredEndOf(task, own, drawnTaskGroup, reading)
   const climb = climbOf(own, reading)
   if (climb === null) return null
-  const x = xFromDay(layout, start)
-  const width = planSpanWidthOf(layout, x, finish, settings)
-  if (climb.taskGroup === null) return unparentedEndOf(task, own, climb, x, width, reading)
+  if (climb.taskGroup === null) return unparentedEndOf(task, own, climb, reading)
   if (!climb.isFolded && reading.pinnedIds.has(own.id)) return null
-  const end = standingEndOf(task.uid, x, width, standingYOf(climb.taskGroup, reading))
+  const place: EndPlace = { kind: 'standing', start, finish, underTaskGroupAt: standingUnderOf(climb.taskGroup, reading) }
   // Why: the own task group lies step + 1 levels below the drawn ancestor it stands under.
   const depth = climb.taskGroup.depth + climb.step + 1
-  return { end, far: farEndOf(end, own.id, depth, climb.isFolded ? own.id : null, reading) }
+  return endOf(reading, task.uid, place, { taskGroupId: own.id, undrawnTaskGroupDepth: depth, foldedRowId: climb.isFolded ? own.id : null })
 }
 
 // Spec: EL-20, TV-3, LC-9
 // Why: with no drawn ancestor, a folded end or a filtered end stands at the last drawn task group before its own.
 /** @purity pure */
-function unparentedEndOf(task: Task, own: TaskGroup, climb: Climb, x: number, width: number,
-                         reading: EndReading): SightedEnd | null {
+function unparentedEndOf(task: Task, own: TaskGroup, climb: Climb, reading: EndReading): DependencyEndGeometry | null {
   const shown = reading.inputs.layout.shownTaskUids
   const isFiltered = shown !== undefined && shown !== null && !shown.has(task.uid)
+  const start = dayOf(task.start)
+  const finish = dayOf(task.finish)
   // Why: the root holds no show mode, so a head Collapse Below leaves top-level hiddenUntilZoomIn ends, folded ones here.
-  if (!(climb.isFolded || isFiltered)) return null
-  const end = standingEndOf(task.uid, x, width, unhiddenYOf(own, reading))
-  const foldedRowId = climb.isFolded ? own.id : null
-  return { end, far: farEndOf(end, own.id, climb.isFolded ? climb.step + 1 : null, foldedRowId, reading) }
+  if (!(climb.isFolded || isFiltered) || start === null || finish === null) return null
+  const place: EndPlace = { kind: 'standing', start, finish, underTaskGroupAt: unhiddenUnderOf(own, reading) }
+  const facts = { taskGroupId: own.id, undrawnTaskGroupDepth: climb.isFolded ? climb.step + 1 : null, foldedRowId: climb.isFolded ? own.id : null }
+  return endOf(reading, task.uid, place, facts)
 }
 
 // Spec: EL-20, TV-3
 /** @purity pure */
-function filteredEndOf(task: Task, own: TaskGroup, taskGroup: TaskGroupPlacement, reading: EndReading): SightedEnd | null {
-  const { layout, settings } = reading.inputs
-  const shown = layout.shownTaskUids
+function filteredEndOf(task: Task, own: TaskGroup, taskGroup: TaskGroupPlacement, reading: EndReading): DependencyEndGeometry | null {
+  const shown = reading.inputs.layout.shownTaskUids
   const start = dayOf(task.start)
   const finish = dayOf(task.finish)
   if (shown === undefined || shown === null || shown.has(task.uid) || start === null || finish === null) return null
-  const x = xFromDay(layout, start)
-  const end = standingEndOf(task.uid, x, planSpanWidthOf(layout, x, finish, settings), standingYOf(taskGroup, reading))
-  return { end, far: farEndOf(end, own.id, null, null, reading) }
+  const place: EndPlace = { kind: 'standing', start, finish, underTaskGroupAt: standingUnderOf(taskGroup, reading) }
+  return endOf(reading, task.uid, place, { taskGroupId: own.id, undrawnTaskGroupDepth: null, foldedRowId: null })
 }
 
 /** @purity pure */
-function sightedEndOf(uid: number, reading: EndReading): SightedEnd | null {
-  const placed = reading.placedByUid.get(uid)
-  if (placed !== undefined) {
-    const end = placedEndOf(placed, reading.inputs.settings)
-    return { end, far: farEndOf(end, placed.taskGroupId, null, null, reading) }
+function sightedEndOf(uid: number, reading: EndReading): DependencyEndGeometry | null {
+  const placementAt = reading.placedAtByUid.get(uid)
+  if (placementAt !== undefined) {
+    const taskGroupId = reading.inputs.layout.placements[placementAt]!.taskGroupId
+    return endOf(reading, uid, { kind: 'placed', placementAt }, { taskGroupId, undrawnTaskGroupDepth: null, foldedRowId: null })
   }
   const task = reading.inputs.taskByUid.get(uid)
   return task === undefined ? null : lodEndOf(task, reading)
 }
 
-// Spec: IMPS-316
-/** @purity pure */
-function elisionOf(isPredecessorSeen: boolean, isSuccessorSeen: boolean): Elision {
-  if (isPredecessorSeen) return isSuccessorSeen ? 'EL-3' : 'EL-4'
-  return isSuccessorSeen ? 'EL-5' : 'EL-6'
-}
-
-// Spec: RT-4a, FR-009, T-303, EL-15, IMPS-385, RT-6, NG-3, IMPS-1662
+// Spec: RT-4a, FR-009, T-303, EL-15, IMPS-385, NG-3, IMPS-1662, IMPS-2073, IMPS-2074, LC-10
 /** @purity pure */
 function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions: ScreenRegions): DependencyGeometry[] {
   if (!isCanvasElementVisible(inputs.settings, 'isDependencyLineVisible') || !isCanvasElementVisible(inputs.settings, 'isPlanBarVisible')) return []
   const reading = readingOf(schedule, inputs, regions)
-  const lanes = laneSpansOf(inputs.layout, inputs.settings)
+  const lanes = [{ index: laneIndexesOf(inputs.layout, inputs.settings).scrolling, shiftY: 0 }]
   const out: DependencyGeometry[] = []
   for (const successor of schedule.tasks ?? []) {
     const links = successor.predecessorLinks ?? []
@@ -492,8 +543,7 @@ function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions:
     for (const link of links) {
       const from = sightedEndOf(link.predecessorUid, reading)
       if (from === null) continue
-      const elision = elisionOf(isSeen(from.far), isSeen(to.far))
-      out.push(routedDependency(inputs, from, to, link.type, elision, lanes))
+      out.push(dependencyShapeOf(inputs, from, to, link.type, lanes))
     }
   }
   return out
@@ -572,9 +622,22 @@ function statusLineOf(inputs: GeometryInputs, regions: ScreenRegions): ScheduleG
   return { x: statusLineXOf(inputs, inputs.statusDate), top: area.y, bottom: area.y + area.height }
 }
 
-// Spec: CP-6, LC-10, LC-11, RV-5, SWS-4
+type GeometryFacts = Omit<GeometryInputs, 'layout'>
+
+// Spec: IMPS-2053, IMPS-2077
+// Why: what a frame needs to remake the few things that join the band and the scroll; held with the shapes, never apart.
+export interface ViewRemaking {
+  readonly schedule: ScheduleData
+  readonly storedSettings: DocumentSettings
+  readonly inputs: GeometryInputs
+  readonly dualCursor: DualCursorDates | null
+  readonly parentTaskFamilies: ParentTaskFamilies | null
+}
+
+// Spec: CP-6, LC-10, LC-11, RV-5, SWS-4, IMPS-2051, IMPS-2073, CA-1, CA-4
+// Trap: lay it from the document layout (DocumentLayout.laidOut) to hold it across a scroll; it reads no view place.
 /** @purity pure */
-export function geometryFromLayout(
+export function scheduleGeometryOf(
   schedule: ScheduleData,
   storedSettings: DocumentSettings,
   layout: ScheduleLayout,
@@ -585,9 +648,8 @@ export function geometryFromLayout(
   parentTaskFamilies: ParentTaskFamilies | null = null,
 ): ScheduleGeometry {
   const settings = drawnSettingsOf(storedSettings)
-  const facts: Omit<GeometryInputs, 'dummyEndByFrom'> = {
+  const facts: Omit<GeometryFacts, 'dummyEndByFrom'> = {
     settings,
-    layout,
     within: workingCalendarOf(schedule),
     taskByUid: new Map((schedule.tasks ?? []).map((one) => [one.uid, one])),
     statusDate: dayOf(schedule.project?.statusDate),
@@ -598,7 +660,7 @@ export function geometryFromLayout(
     selectedLinks: selectedLinksOf(schedule, selection),
     ...(delayDiagnostics === undefined ? {} : { delayDiagnostics }),
   }
-  const inputs: GeometryInputs = { ...facts, dummyEndByFrom: dummyEndsByFromOf(facts) }
+  const inputs: GeometryInputs = { ...facts, layout, dummyEndByFrom: dummyEndsByFromOf({ ...facts, layout }) }
 
   const tasks: TaskGeometry[] = []
   for (const placed of layout.placements) {
@@ -609,10 +671,11 @@ export function geometryFromLayout(
   }
 
   const highlights = highlightGeometry(schedule, layout)
+  const dependencies = dependenciesOf(schedule, inputs, regions)
   return {
     tasks,
     baselineOutlines: baselineOutlinesOf(schedule, inputs),
-    dependencies: dependenciesOf(schedule, inputs, regions),
+    dependencies,
     progressLine: progressLineOf(inputs),
     statusLine: statusLineOf(inputs, regions),
     dualCursor: dualCursorGeometry(dualCursor, layout, regions),
@@ -620,7 +683,156 @@ export function geometryFromLayout(
     commentBoxes: commentGeometry(schedule, settings, layout, snapsForTips(schedule, tasks, highlights)),
     parentTasks: parentTaskGeometryOf(inputs, parentTaskFamilies),
     ...pinnedBandOf(layout, regions),
+    lineIndex: lineIndexOf(dependencies, laneIndexesOf(layout, settings)),
+    remade: { schedule, storedSettings, inputs, dualCursor, parentTaskFamilies },
   }
+}
+
+// Spec: IMPS-2053
+// Trap: every field that holds a point on the screen moves; a size does not. A new point field on a figure goes here too.
+/** @purity pure */
+function movedPoint(one: Point, x: number, y: number): Point {
+  return point(one.x + x, one.y + y)
+}
+
+/** @purity pure */
+function movedPathBy(path: Path, x: number, y: number): Path {
+  return path.map((one) => movedPoint(one, x, y))
+}
+
+/** @purity pure */
+function movedRect<R extends ScreenRect | null>(rect: R, x: number, y: number): R {
+  return (rect === null ? null : { ...rect, x: rect.x + x, y: rect.y + y }) as R
+}
+
+/** @purity pure */
+function movedSegment(segment: PathSegment, x: number, y: number): PathSegment {
+  if (segment.command === 'Z') return segment
+  if (segment.command === 'Q') return { ...segment, control: movedPoint(segment.control, x, y), to: movedPoint(segment.to, x, y) }
+  return { ...segment, to: movedPoint(segment.to, x, y) }
+}
+
+/** @purity pure */
+function movedBar<B extends BarGeometry | null>(bar: B, x: number, y: number): B {
+  if (bar === null) return bar
+  if (bar.form === 'line') {
+    const head = bar.head === null ? null : movedPathBy(bar.head, x, y)
+    const dots = bar.dots.map((dot) => ({ ...dot, at: movedPoint(dot.at, x, y) }))
+    return { ...bar, from: movedPoint(bar.from, x, y), to: movedPoint(bar.to, x, y), head, dots }
+  }
+  const layers = bar.layers?.map((layer) => ({ ...layer, segments: layer.segments.map((one) => movedSegment(one, x, y)) }))
+  return { ...bar, points: movedPathBy(bar.points, x, y), ...(layers === undefined ? {} : { layers }) }
+}
+
+// Spec: IMPS-2053, IMPS-2074
+/** @purity pure */
+function movedTaskGeometry(task: TaskGeometry, x: number, y: number): TaskGeometry {
+  const { marker, resume, deadline } = task
+  return {
+    ...task,
+    plan: movedBar(task.plan, x, y),
+    actual: movedBar(task.actual, x, y),
+    milestoneFigure: movedBar(task.milestoneFigure, x, y),
+    guides: task.guides.map((one) => movedPathBy(one, x, y)),
+    marker: marker === null ? null : {
+      ...marker, center: movedPoint(marker.center, x, y), ...(marker.standsOffX === undefined ? {} : { standsOffX: marker.standsOffX + x }),
+    },
+    resume: resume === null ? null : {
+      ...resume, arm: movedPathBy(resume.arm, x, y), head: movedPathBy(resume.head, x, y), box: movedRect(resume.box, x, y), dash: movedPathBy(resume.dash, x, y),
+    },
+    dummies: task.dummies.map((dummy) => ({
+      ...dummy, at: movedPoint(dummy.at, x, y), ink: movedRect(dummy.ink, x, y), ...(dummy.figure === undefined ? {} : { figure: movedBar(dummy.figure, x, y) }),
+    })),
+    fadeHandles: movedPathBy(task.fadeHandles, x, y),
+    label: movedRect(task.label, x, y),
+    assigneeLabel: movedRect(task.assigneeLabel, x, y),
+    ...(deadline === undefined || deadline === null ? {} : { deadline: { ...deadline, outline: movedPathBy(deadline.outline, x, y) } }),
+  }
+}
+
+// Spec: IMPS-2053, BL-1
+/** @purity pure */
+function movedBaselineOutline(outline: BaselineOutline, x: number, y: number): BaselineOutline {
+  return { ...outline, bar: movedBar(outline.bar, x, y), box: movedRect(outline.box, x, y) }
+}
+
+interface ViewShift {
+  readonly x: number
+  readonly y: number
+}
+
+// Spec: IMPS-2051, IMPS-2053
+// Why: read off the two layouts, which list the same placements and task groups in the same order.
+/** @purity pure */
+function viewShiftOf(laid: ScheduleLayout, layout: ScheduleLayout): ViewShift {
+  const laidTask = laid.placements[0]
+  const viewTask = layout.placements[0]
+  const scrollingAt = laid.taskGroups.findIndex((one) => one.isPinned !== true)
+  const laidGroup = laid.taskGroups[scrollingAt]
+  const viewGroup = layout.taskGroups[scrollingAt]
+  return {
+    x: laidTask === undefined || viewTask === undefined ? 0 : viewTask.x - laidTask.x,
+    y: laidGroup === undefined || viewGroup === undefined ? 0 : viewGroup.y - laidGroup.y,
+  }
+}
+
+// Spec: IMPS-2053, IMPS-2074, PL-1
+// Why: each vertex of the progress line stands on one task group's lane, so it moves as that task group moves.
+/** @purity pure */
+function progressLineInView(line: Path, layout: ScheduleLayout, shift: ViewShift): Path {
+  const groups = layout.taskGroups
+  const first = groups[0]
+  const last = groups[groups.length - 1]
+  if (line.length === 0 || first === undefined || last === undefined) return line
+  const isBand = [first.isPinned === true, ...groups.flatMap((one) => one.stackTops.map(() => one.isPinned === true)), last.isPinned === true]
+  return line.map((vertex, at) => point(vertex.x + shift.x, vertex.y + (isBand[at] === true ? 0 : shift.y)))
+}
+
+// Spec: IMPS-2051, IMPS-2053, IMPS-2073, IMPS-2074, IMPS-2075, IMPS-2076, IMPS-2077, CA-1
+// Why: the held shapes move by the view place; what joins the band and the scroll is remade; the lines are judged here.
+/** @purity pure */
+export function geometryInView(
+  geometry: ScheduleGeometry,
+  layout: ScheduleLayout,
+  regions: ScreenRegions,
+  landedLink: { readonly predecessorUid: number; readonly successorUid: number } | null,
+  isEveryLine = false,
+): DrawnGeometry {
+  const { remade, lineIndex } = geometry
+  const laid = remade.inputs.layout
+  const shift = viewShiftOf(laid, layout)
+  const isHeld = layout === laid
+  const inputs: GeometryInputs = isHeld ? remade.inputs : { ...remade.inputs, layout }
+  const pinnedIds = new Set(layout.taskGroups.filter((one) => one.isPinned === true).map((one) => one.taskGroupId))
+  const tasks = isHeld ? geometry.tasks : geometry.tasks.map((task) =>
+    movedTaskGeometry(task, shift.x, task.taskGroupId !== undefined && pinnedIds.has(task.taskGroupId) ? 0 : shift.y))
+  const highlights = isHeld ? geometry.highlightBoxes : highlightGeometry(remade.schedule, layout)
+  const frame = {
+    inputs, layout, area: regions.taskGroupArea, floor: layout.scrollAreaY ?? regions.taskGroupArea.y, shiftX: shift.x, shiftY: shift.y,
+    lanes: [{ index: lineIndex.bandLanes, shiftY: 0 }, { index: lineIndex.scrollingLanes, shiftY: shift.y }],
+  }
+  return {
+    tasks,
+    baselineOutlines: isHeld ? geometry.baselineOutlines : geometry.baselineOutlines.map((one) => movedBaselineOutline(one, shift.x, one.isPinned ? 0 : shift.y)),
+    dependencies: drawnDependenciesOf(geometry.dependencies, lineIndex, frame, landedLink, isEveryLine),
+    everyDependency: geometry.dependencies,
+    progressLine: isHeld ? geometry.progressLine : progressLineInView(geometry.progressLine, layout, shift),
+    statusLine: isHeld ? geometry.statusLine : statusLineOf(inputs, regions),
+    dualCursor: isHeld ? geometry.dualCursor : dualCursorGeometry(remade.dualCursor, layout, regions),
+    highlightBoxes: highlights,
+    commentBoxes: isHeld ? geometry.commentBoxes
+      : commentGeometry(remade.schedule, inputs.settings, layout, snapsForTips(remade.schedule, tasks, highlights)),
+    parentTasks: isHeld ? geometry.parentTasks : parentTaskGeometryOf(inputs, remade.parentTaskFamilies),
+    ...(geometry.pinnedBand === undefined ? {} : { pinnedBand: geometry.pinnedBand }),
+  }
+}
+
+// Spec: CP-6, LC-10, LC-11, RV-5, SWS-4, EL-15
+// Why: one picture laid and judged at once (the export, a tentative line, a test); every line is judged, none is held.
+/** @purity pure */
+export function geometryFromLayout(...laidFrom: Parameters<typeof scheduleGeometryOf>): DrawnGeometry {
+  const [, , layout, regions] = laidFrom
+  return geometryInView(scheduleGeometryOf(...laidFrom), layout, regions, null, true)
 }
 
 // Why: LF-15's eight points are listed only while some tip is snapped; otherwise nothing is paid per frame.

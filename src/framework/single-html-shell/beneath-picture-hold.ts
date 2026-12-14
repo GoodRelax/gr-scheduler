@@ -6,7 +6,7 @@
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
-import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -22,7 +22,7 @@ type BeneathPictureInputs = Parameters<typeof svgFromSchedule>
 interface BeneathPictureKey {
   readonly schedule: ScheduleData
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly selection: Selection
   readonly tentativeLink: BeneathPictureInputs[13]
   readonly viewer: { readonly [Read in 'themePreference' | 'guideCursorMode' | 'currentLandingMarkDisplayState']: ViewerValues[Read] }

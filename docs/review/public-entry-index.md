@@ -463,15 +463,20 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `CommentGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#CommentGeometry` | PI-6 | 型。 |
 | `ContinuationGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ContinuationGeometry` | -- | interface ContinuationGeometry |
 | `DeadlineGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DeadlineGeometry` | -- | interface DeadlineGeometry |
+| `DependencyEndGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DependencyEndGeometry` | -- | interface DependencyEndGeometry |
 | `DependencyGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DependencyGeometry` | PI-6 | 型。 |
+| `DocumentLine` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DocumentLine` | -- | interface DocumentLine |
+| `DrawnDependency` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DrawnDependency` | -- | interface DrawnDependency |
+| `DrawnGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DrawnGeometry` | -- | interface DrawnGeometry extends Omit<ScheduleGeometry, 'dependencies' \| 'lineIndex' \| 'remade' \| 'parentTasks'> |
 | `drawnTipLanePercentsOf` | entry | function | `src/entity/layout-engine/schedule-geometry/comment-box.ts#drawnTipLanePercentsOf` | PI-6 | タスクに吸着した線先を描いた所を、そのタスクの帯の % で求める（`IMPS-833`、`FR-019`）。 |
 | `DualCursorGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DualCursorGeometry` | -- | interface DualCursorGeometry |
 | `DummyGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#DummyGeometry` | -- | interface DummyGeometry |
 | `Elision` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#Elision` | -- | type Elision = 'EL-3' \| 'EL-4' \| 'EL-5' \| 'EL-6' |
 | `FarEndGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#FarEndGeometry` | -- | interface FarEndGeometry |
 | `freeAnchorPointOf` | entry | function | `src/entity/layout-engine/schedule-geometry/comment-box.ts#freeAnchorPointOf` | PI-6 | 自由点の線先を描く点 —— `LF-15` の自由点の段（日時の横、帯の中の高さの縦）。 |
-| `geometryFromLayout` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#geometryFromLayout` | PI-6 | function geometryFromLayout( schedule: ScheduleData, storedSettings: DocumentSettings, layout: ScheduleLayout, regions: ScreenRegions, selection: Selection, ... |
+| `geometryFromLayout` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#geometryFromLayout` | PI-6 | function geometryFromLayout(...laidFrom: Parameters<typeof scheduleGeometryOf>): DrawnGeometry |
 | `GeometryInputs` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#GeometryInputs` | -- | interface GeometryInputs |
+| `geometryInView` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#geometryInView` | -- | function geometryInView( geometry: ScheduleGeometry, layout: ScheduleLayout, regions: ScreenRegions, landedLink: { readonly predecessorUid: number; readonly ... |
 | `HighlightGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#HighlightGeometry` | PI-6 | 型。 |
 | `isLinkInBand` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#isLinkInBand` | PI-6 | 依存線を、ピン止めの帯（`01-04-requirements.md` の `FR-098`）の中に描くかを答える —— 帯に留めた `Task` の集合と、線の省き方（同書の 表 T-303 の `EL-4` ／ `EL-5`）から決める。 |
 | `leaderOf` | entry | function | `src/entity/layout-engine/schedule-geometry/comment-box.ts#leaderOf` | PI-6 | そのコメントボックスの引出し線。 |
@@ -485,20 +490,37 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `point` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#point` | -- | function point(x: number, y: number): Point |
 | `ProgressSymbol` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ProgressSymbol` | -- | type ProgressSymbol = ReturnType<typeof progressMarkerOf> |
 | `ResumeGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ResumeGeometry` | -- | interface ResumeGeometry |
+| `RoutePattern` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#RoutePattern` | -- | type RoutePattern = 'RP-1' \| 'RP-2' \| 'RP-3' \| 'RP-4' \| 'RP-5' \| 'RP-6' \| 'RP-7' \| 'RP-8' |
 | `ScheduleGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ScheduleGeometry` | PI-6 | 型 |
+| `scheduleGeometryOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#scheduleGeometryOf` | -- | function scheduleGeometryOf( schedule: ScheduleData, storedSettings: DocumentSettings, layout: ScheduleLayout, regions: ScreenRegions, selection: Selection, ... |
 | `selectedLinksOf` | entry | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#selectedLinksOf` | PI-6 | 選んでいる依存線（表 T-023c の `SL-8`）を、先行と後続の `UID` の対の鍵の集合で答える。 |
 | `SpanDot` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#SpanDot` | -- | interface SpanDot |
 | `statusLineXOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#statusLineXOf` | -- | function statusLineXOf(inputs: GeometryInputs, statusDate: CalendarDay): number |
 | `TaskGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#TaskGeometry` | -- | interface TaskGeometry |
+| `ViewRemaking` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ViewRemaking` | -- | interface ViewRemaking |
 | `AnchorSurroundings` | file only | interface | `src/entity/layout-engine/schedule-geometry/comment-box.ts#AnchorSurroundings` | -- | interface AnchorSurroundings |
 | `commentGeometry` | file only | function | `src/entity/layout-engine/schedule-geometry/comment-box.ts#commentGeometry` | -- | function commentGeometry( schedule: ScheduleData, settings: DrawnSettings, layout: ScheduleLayout, snaps: readonly AnchorSnap[], ): readonly CommentGeometry[] |
+| `dependencyShapeOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#dependencyShapeOf` | -- | function dependencyShapeOf(inputs: RouteReading, predecessor: DependencyEndGeometry, successor: DependencyEndGeometry, linkType: number, documentLanes: Lanes... |
+| `drawnDependenciesOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#drawnDependenciesOf` | -- | function drawnDependenciesOf(shapes: readonly DependencyGeometry[], index: LineIndex, frame: LineFrame, landed: { readonly predecessorUid: number; readonly s... |
+| `elisionOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#elisionOf` | -- | function elisionOf(isPredecessorSeen: boolean, isSuccessorSeen: boolean): Elision |
+| `EndPlace` | file only | type | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#EndPlace` | -- | type EndPlace = \| { readonly kind: 'placed'; readonly placementAt: number } \| { readonly kind: 'standing'; readonly start: CalendarDay; readonly finish: Cale... |
+| `farEndIn` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#farEndIn` | -- | function farEndIn(end: LinkEnd, facts: DependencyEndGeometry, area: ScreenRect, floor: number): FarEndGeometry |
 | `hasPlanDates` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#hasPlanDates` | -- | function hasPlanDates(task: Task): boolean |
 | `isAtLeastDrawnPx` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#isAtLeastDrawnPx` | -- | function isAtLeastDrawnPx(value: number, bound: number): boolean |
-| `laneSpansOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#laneSpansOf` | -- | function laneSpansOf(layout: ScheduleLayout, settings: DrawnSettings): readonly LaneSpan[] |
+| `isSeen` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#isSeen` | -- | function isSeen(far: FarEndGeometry): boolean |
+| `LaneIndex` | file only | interface | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#LaneIndex` | -- | interface LaneIndex |
+| `laneIndexesOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#laneIndexesOf` | -- | function laneIndexesOf(layout: ScheduleLayout, settings: DrawnSettings): { readonly band: LaneIndex; readonly scrolling: LaneIndex } |
+| `Lanes` | file only | type | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#Lanes` | -- | type Lanes = readonly ShiftedLanes[] |
+| `LineFrame` | file only | interface | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#LineFrame` | -- | interface LineFrame |
+| `LineIndex` | file only | interface | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#LineIndex` | -- | interface LineIndex |
+| `lineIndexOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#lineIndexOf` | -- | function lineIndexOf(shapes: readonly DependencyGeometry[], lanes: { readonly band: LaneIndex; readonly scrolling: LaneIndex }): LineIndex |
 | `LinkEnd` | file only | interface | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#LinkEnd` | -- | interface LinkEnd |
+| `linkEndIn` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#linkEndIn` | -- | function linkEndIn(layout: ScheduleLayout, settings: DrawnSettings, taskUid: number, place: EndPlace, floor: number): LinkEnd |
 | `placedEndOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#placedEndOf` | -- | function placedEndOf(placed: TaskPlacement, settings: DrawnSettings): LinkEnd |
 | `plannedPlacementsOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#plannedPlacementsOf` | -- | function plannedPlacementsOf(inputs: GeometryInputs): readonly TaskPlacement[] |
-| `routedDependency` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#routedDependency` | -- | function routedDependency(inputs: GeometryInputs, predecessor: SightedEnd, successor: SightedEnd, linkType: number, elision: Elision, lanes: readonly LaneSpa... |
+| `planSpanWidthOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#planSpanWidthOf` | -- | function planSpanWidthOf(layout: ScheduleLayout, x: number, finish: CalendarDay, settings: DrawnSettings): number |
+| `routedDependency` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#routedDependency` | -- | function routedDependency(inputs: RouteReading, predecessor: SightedEnd, successor: SightedEnd, linkType: number, elision: Elision, lanes: Lanes): DrawnDepen... |
+| `ShiftedLanes` | file only | interface | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#ShiftedLanes` | -- | interface ShiftedLanes |
 | `SightedEnd` | file only | interface | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#SightedEnd` | -- | interface SightedEnd |
 | `standingEndOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#standingEndOf` | -- | function standingEndOf(taskUid: number, x: number, width: number, y: number): LinkEnd |
 | `unseenEndStubOf` | file only | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#unseenEndStubOf` | -- | function unseenEndStubOf(from: Point, toward: number, settings: DrawnSettings): |
@@ -525,14 +547,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `anchorSnapAt` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#anchorSnapAt` | PI-7 | 離した点（押した点）が吸着するコメントボックスの線先の点 —— 縦と横へそれぞれ `S-292` の正方形の中で、いちばん近い点。 |
 | `answersAtPointer` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#answersAtPointer` | PI-7 | `PointerWalk` と点から、押したときの当たりと、説明の持ち主（表 T-040 の `EZ-6`）を 1 度の歩きで答える。 |
-| `BandCut` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#BandCut` | -- | type BandCut = NonNullable<ScheduleGeometry['pinnedBand']> \| null |
+| `BandCut` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#BandCut` | -- | type BandCut = NonNullable<DrawnGeometry['pinnedBand']> \| null |
 | `bottomOf` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#bottomOf` | -- | function bottomOf(box: ScreenRect): number |
 | `boxOfPath` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#boxOfPath` | -- | function boxOfPath(points: Path): ScreenRect \| null |
 | `BoxPart` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#BoxPart` | -- | type BoxPart = \| { readonly kind: 'body' } \| { readonly kind: 'anchor' } \| { readonly kind: 'leader' } \| |
 | `cutRect` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#cutRect` | -- | function cutRect(box: ScreenRect \| null, cut: BandCut, isCut: boolean): ScreenRect \| null |
 | `DependencyEnd` | entry | interface | `src/entity/layout-engine/item-hit-area/dependency-end.ts#DependencyEnd` | PI-7 | 型。 |
 | `dependencyEndAtPointer` | entry | function | `src/entity/layout-engine/item-hit-area/dependency-end.ts#dependencyEndAtPointer` | PI-7 | `FR-009` の「左半分 / 右半分」を答える。 |
-| `dependencyItemOf` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#dependencyItemOf` | -- | function dependencyItemOf(line: DependencyGeometry): Item |
+| `dependencyItemOf` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#dependencyItemOf` | -- | function dependencyItemOf(line: DrawnDependency): Item |
 | `dependencyStartOfHit` | entry | function | `src/entity/layout-engine/item-hit-area/dependency-end.ts#dependencyStartOfHit` | PI-7 | 押したときの当たり（`itemAtPointer` の答え）から、引き出す依存線の起点を答える。 |
 | `GrabArea` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#GrabArea` | PI-7 | 掴んだ所の型 —— `FR-104` の 表 T-266 と 表 T-023d の行 ID の集合。 |
 | `GrabSizes` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#GrabSizes` | -- | type GrabSizes = typeof NOT_STORED_SIZES |
@@ -542,7 +564,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `Hit` | entry | interface | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#Hit` | -- | interface Hit |
 | `isCutAway` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isCutAway` | -- | function isCutAway(cut: BandCut, isCut: boolean, y: number): boolean |
 | `isInsideRect` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isInsideRect` | PI-7 | 点が矩形の中（縁を含む）にあるかを答える。 |
-| `isLineScrolling` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isLineScrolling` | -- | function isLineScrolling(cut: BandCut, line: DependencyGeometry, isWholeRoute: boolean): boolean |
+| `isLineScrolling` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isLineScrolling` | -- | function isLineScrolling(cut: BandCut, line: DrawnDependency, isWholeRoute: boolean): boolean |
 | `isOnTheDrawnShape` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isOnTheDrawnShape` | -- | function isOnTheDrawnShape(shape: TaskShape, x: number, y: number): boolean |
 | `isScrolling` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isScrolling` | -- | function isScrolling(cut: BandCut, taskUid: number): boolean |
 | `isTaskDrawn` | entry | function | `src/entity/layout-engine/item-hit-area/drawn-selection.ts#isTaskDrawn` | PI-7 | 1 つのタスクの幾何が、表 T-023c の結びの「描かれている」に当たるかを答える —— 予定・実績・実績ダミー（表 T-240）のどれかが在れば真とする。 |
@@ -912,7 +934,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `changedInOrder` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#changedInOrder` | -- | function changedInOrder(writes: readonly (readonly DocumentCommand[])[]): TranslatedInput |
 | `commandFromFieldCommit` | entry | function | `src/adapter/input-command-translator/field-commit.ts#commandFromFieldCommit` | PI-18 | プロパティパネルで確定した値を 表 T-108 の命令にする。 |
 | `commandFromInput` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#commandFromInput` | PI-18 | 割当は 表 T-023 と 表 T-036 |
-| `commentAnchorAt` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#commentAnchorAt` | -- | function commentAnchorAt( layout: ScheduleLayout, snapsFrom: Pick<ScheduleGeometry, 'tasks' \| 'highlightBoxes'>, x: number, y: number, ): PlacedCommentAnchor... |
+| `commentAnchorAt` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#commentAnchorAt` | -- | function commentAnchorAt( layout: ScheduleLayout, snapsFrom: Pick<DrawnGeometry, 'tasks' \| 'highlightBoxes'>, x: number, y: number, ): PlacedCommentAnchor \| ... |
 | `compareDay` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#compareDay` | -- | function compareDay(a: CalendarDay, b: CalendarDay): number |
 | `CONSUMED_ELSEWHERE` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#CONSUMED_ELSEWHERE` | -- | const CONSUMED_ELSEWHERE: TranslatedInput = { action: null, isBrowserDefaultStopped: true } |
 | `dayAnchorAt` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#dayAnchorAt` | -- | function dayAnchorAt( context: InputContext, x: number, ): Pick<ScrollAnchor, 'scrollDate' \| 'scrollDateFraction'> |
@@ -1133,7 +1155,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `OverlayParts` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#OverlayParts` | -- | interface OverlayParts |
 | `overlayParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#overlayParts` | -- | function overlayParts(input: OverlaysInput): OverlayParts |
 | `OverlaysInput` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#OverlaysInput` | -- | interface OverlaysInput |
-| `parentTaskParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#parentTaskParts` | -- | function parentTaskParts( geometry: ScheduleGeometry, settings: DrawnSettings, themed: (specTableRowId: string) => string, isOperationStateDrawn: boolean, ):... |
+| `parentTaskParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#parentTaskParts` | -- | function parentTaskParts( geometry: DrawnGeometry, settings: DrawnSettings, themed: (specTableRowId: string) => string, isOperationStateDrawn: boolean, ): re... |
 | `watermarkSvg` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#watermarkSvg` | -- | function watermarkSvg( area: ScreenRect, pictureWidth: number, mark: Watermark, ink: string, clipId: string, isDarkTheme: boolean, ): string |
 | `BaselineOutlineParts` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#BaselineOutlineParts` | -- | interface BaselineOutlineParts |
 | `baselineOutlineParts` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#baselineOutlineParts` | -- | function baselineOutlineParts(input: TaskFiguresInput, dash: readonly [number, number]): BaselineOutlineParts |
@@ -1419,7 +1441,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DrawnPicture` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#DrawnPicture` | -- | interface DrawnPicture |
 | `drawnPictureHoldOf` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#drawnPictureHoldOf` | -- | function drawnPictureHoldOf() |
 | `isSameDocumentLayoutInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameDocumentLayoutInputs` | -- | function isSameDocumentLayoutInputs(a: PictureInputs, b: PictureInputs): boolean |
-| `isSameLayoutInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameLayoutInputs` | -- | function isSameLayoutInputs(a: PictureInputs, b: PictureInputs): boolean |
 | `isSamePictureInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSamePictureInputs` | -- | function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean |
 | `isSameRecord` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameRecord` | -- | function isSameRecord( a: object, b: object, isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is, |
 | `isSameScreenRegions` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameScreenRegions` | -- | function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean |
@@ -2675,4 +2696,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1259 name(s) leave through a public entry (659 of them published by table T-064), 1141 more are exported by a file and not by its entry.
+Totals: 1267 name(s) leave through a public entry (659 of them published by table T-064), 1154 more are exported by a file and not by its entry.

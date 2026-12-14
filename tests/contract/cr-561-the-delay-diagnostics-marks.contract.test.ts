@@ -17,7 +17,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import {
   geometryFromLayout,
   type GeometryInputs,
-  type ScheduleGeometry,
+  type DrawnGeometry,
   type TaskGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { taskGeometryOf } from '../../src/entity/layout-engine/schedule-geometry/task-figures'
@@ -109,7 +109,7 @@ interface Stage {
   readonly settings: DocumentSettings
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
 }
 
 const STAGE: Stage = (() => {
@@ -186,7 +186,7 @@ const shownWith = (uid: number, symbol: 'DG-1' | 'DG-2' | 'DG-3'): Diagnostics =
 
 function pictureOf(uid: number, diagnostics: Diagnostics | undefined, theme: Theme): string {
   const swapped = taskFigureOf(uid, diagnostics)
-  const geometry: ScheduleGeometry = {
+  const geometry: DrawnGeometry = {
     ...STAGE.geometry,
     tasks: STAGE.geometry.tasks.map((one) => (one.taskUid === uid ? swapped : one)),
   }

@@ -11,7 +11,7 @@ import {
   type PointerAnswers,
   type PointerWalk,
 } from '../../entity/layout-engine/item-hit-area/item-hit-area'
-import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { ScreenSession, ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { PointerInput } from '../../adapter/input-command-translator/input-command-translator'
@@ -109,7 +109,7 @@ function hintTargetOf(partUnderPointer: ScreenPart | null, hint: HintHolder | nu
 }
 
 interface HintWalk {
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly at: PointerPoint
   readonly holder: HintHolder | null
 }
@@ -183,7 +183,7 @@ export function underPointerHoldOf() {
       return true
     },
     /** @purity non-pure */
-    walkOver(geometry: ScheduleGeometry, landed: Parameters<typeof pointerWalkOf>[2]): PointerWalk {
+    walkOver(geometry: DrawnGeometry, landed: Parameters<typeof pointerWalkOf>[2]): PointerWalk {
       if (pointerWalk?.geometry !== geometry || pointerWalk.landed !== landed) {
         pointerWalk = pointerWalkOf(geometry, grabSizesOf(), landed)
       }

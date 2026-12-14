@@ -12,7 +12,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import {
   geometryFromLayout,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   layoutFromSchedule,
@@ -87,7 +87,7 @@ interface Scene {
   readonly settings: Parameters<typeof layoutFromSchedule>[1]
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
 }
 
 const sceneAt = (scroll: ScrollState): Scene => {
@@ -116,7 +116,7 @@ const sceneAt = (scroll: ScrollState): Scene => {
   return { schedule, settings, regions, layout, geometry }
 }
 
-const svgOf = (scene: Scene, geometry: ScheduleGeometry = scene.geometry): string =>
+const svgOf = (scene: Scene, geometry: DrawnGeometry = scene.geometry): string =>
   svgFromSchedule(scene.schedule, scene.settings as never, scene.layout, geometry, scene.regions, emptySelection(), 'screen', {
     themePreference: 'light',
     guideCursorMode: 'none',
@@ -185,7 +185,7 @@ const pictureOf = (svg: string): Picture => {
 const figuresOfTask = (picture: Picture, uid: number): readonly Figure[] =>
   picture.figures.filter((one) => one.key.startsWith(`task-${uid}-`))
 
-const bandOf = (geometry: ScheduleGeometry): NonNullable<ScheduleGeometry['pinnedBand']> => {
+const bandOf = (geometry: DrawnGeometry): NonNullable<DrawnGeometry['pinnedBand']> => {
   if (geometry.pinnedBand === undefined) throw new Error('the geometry carries no pinned band')
   return geometry.pinnedBand
 }
@@ -219,7 +219,7 @@ const barOf = (scene: Scene, uid: number): Bar => {
   return found as unknown as Bar
 }
 
-const pickedAt = (geometry: ScheduleGeometry, x: number, y: number): number | null => {
+const pickedAt = (geometry: DrawnGeometry, x: number, y: number): number | null => {
   const hit = itemAtPointer(geometry, x, y, grabSizesOf())
   return hit !== null && hit.item.kind === 'task' ? hit.item.taskUid : null
 }
@@ -364,7 +364,7 @@ describe('DFC-2304: the pinned band holds its tasks in the picture and in the hi
     // holds task 1 must move the drawing and the press together -- two judgements would part here.
     const scene = sceneOf(AT_G2)
     const band = bandOf(scene.geometry)
-    const widened: ScheduleGeometry = {
+    const widened: DrawnGeometry = {
       ...scene.geometry,
       pinnedBand: { scrollTop: band.scrollTop, pinnedTaskUids: new Set([...band.pinnedTaskUids, UNDER_UID]) },
     }

@@ -5,7 +5,7 @@ import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-
 import type {
   BarGeometry,
   Point,
-  ScheduleGeometry,
+  DrawnGeometry,
   TaskGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { specTable, type SpecRow } from '../contract/spec-table'
@@ -207,7 +207,7 @@ export interface GrabScan {
 // Why: asks where an area answers instead of computing a point and pressing it.
 /** @purity pure */
 export function scanGrabAreas(
-  geometry: ScheduleGeometry,
+  geometry: DrawnGeometry,
   taskUid: number,
   within: Box | null = null,
   step = 1,

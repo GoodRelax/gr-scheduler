@@ -7,7 +7,9 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
-  geometryFromLayout,
+  geometryInView,
+  scheduleGeometryOf,
+  type DrawnGeometry,
   type ParentTaskFamilies,
   type ScheduleGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -20,7 +22,9 @@ import {
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DelayDiagnosticsDrawing } from './delay-diagnostics-hold'
 
-type GeometryArguments = Parameters<typeof geometryFromLayout>
+type GeometryArguments = Parameters<typeof scheduleGeometryOf>
+
+type LandedLink = Parameters<typeof geometryInView>[3]
 
 export interface PictureInputs {
   readonly schedule: GeometryArguments[0]
@@ -32,13 +36,16 @@ export interface PictureInputs {
   readonly delayDiagnostics: DelayDiagnosticsDrawing | undefined
   readonly parentTaskFamilies: ParentTaskFamilies | null
   readonly shownTaskUids: ReadonlySet<number> | null
+  // Why: optional, read as none when absent; the line the continuation mark landed on is drawn whole (EL-19).
+  readonly landedLink?: LandedLink
 }
 
 export interface DrawnPicture {
   readonly inputs: PictureInputs
   readonly documentLayout: DocumentLayout
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly scheduleGeometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
 }
 
 /** @purity pure */
@@ -88,25 +95,31 @@ function isSameViewPlace(a: DocumentSettings['scrollPosition'], b: DocumentSetti
   return a === b || (a !== undefined && b !== undefined && isSameRecord(a, b))
 }
 
+// Spec: CA-1, CA-4, IMPS-2051, IMPS-2073
 /** @purity pure */
-export function isSameLayoutInputs(a: PictureInputs, b: PictureInputs): boolean {
-  return isSameDocumentLayoutInputs(a, b) && isSameViewPlace(a.settings.scrollPosition, b.settings.scrollPosition)
-}
-
-/** @purity pure */
-export function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean {
+function isSameShapeInputs(a: PictureInputs, b: PictureInputs): boolean {
   return (
     a.schedule === b.schedule &&
     a.selection === b.selection &&
     a.dualCursor === b.dualCursor &&
     a.delayDiagnostics === b.delayDiagnostics &&
     a.parentTaskFamilies === b.parentTaskFamilies &&
-    isSameLayoutInputs(a, b)
+    isSameDocumentLayoutInputs(a, b)
   )
 }
 
-// Spec: CA-1, IMPS-2051
-// Why: the same objects come back while no input moved, so the pointer walk held per drawn geometry is not rebuilt.
+/** @purity pure */
+function isSameLandedLink(a: LandedLink | undefined, b: LandedLink | undefined): boolean {
+  return (a ?? null) === (b ?? null) || (a !== undefined && b !== undefined && a !== null && b !== null && isSameRecord(a, b))
+}
+
+/** @purity pure */
+export function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean {
+  return isSameShapeInputs(a, b) && isSameViewPlace(a.settings.scrollPosition, b.settings.scrollPosition) && isSameLandedLink(a.landedLink, b.landedLink)
+}
+
+// Spec: CA-1, CA-2, CA-4, IMPS-2051, IMPS-2073, IMPS-2077
+// Why: the same objects come back while no input moved; the layout and the shapes are kept or remade together (CA-4).
 /** @purity pure */
 function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): DrawnPicture {
   if (held !== null && isSamePictureInputs(held.inputs, inputs)) return held
@@ -118,11 +131,14 @@ function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): Drawn
   const layout = isDocumentKept && isSameViewPlace(held.inputs.settings.scrollPosition, settings.scrollPosition)
     ? held.layout
     : layoutInView(documentLayout, settings, regions)
-  const geometry = geometryFromLayout(
-    schedule, settings, layout, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
-    inputs.parentTaskFamilies,
-  )
-  return { inputs, documentLayout, layout, geometry }
+  const scheduleGeometry = isDocumentKept && isSameShapeInputs(held.inputs, inputs)
+    ? held.scheduleGeometry
+    : scheduleGeometryOf(
+      schedule, settings, documentLayout.laidOut, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
+      inputs.parentTaskFamilies,
+    )
+  const geometry = geometryInView(scheduleGeometry, layout, regions, inputs.landedLink ?? null)
+  return { inputs, documentLayout, layout, scheduleGeometry, geometry }
 }
 
 /** @purity non-pure */
