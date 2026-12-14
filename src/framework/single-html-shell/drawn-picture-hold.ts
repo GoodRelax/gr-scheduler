@@ -61,8 +61,7 @@ export function isSameRecord(
   return fields.every(([key, value]) => Object.hasOwn(right, key) && isSame(value, right[key], key))
 }
 
-// Why: a settings field may be a record (verticalZoom) remade with the same values on a frame that moved no setting;
-// compared by identity, such a frame lays the document out again (OP-10's held view place remakes it).
+// Why: OP-10's held place remakes verticalZoom with the same values; by identity every such frame lays out again.
 /** @purity pure */
 export function isSameSettingValue(x: unknown, y: unknown): boolean {
   if (Object.is(x, y)) return true

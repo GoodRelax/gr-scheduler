@@ -927,8 +927,6 @@ export function landedShapeBoxOf(
 }
 
 // Spec: FR-018, T-068
-// Why: the task groups laid out, one row each, before any task is stacked; documentLayoutOf places exactly these
-// unless a pin or the stack safety cap (ST-7) takes one away.
 /** @purity pure */
 function taskGroupRowsOf(
   schedule: ScheduleData,
@@ -946,8 +944,7 @@ function taskGroupRowsOf(
 }
 
 // Spec: FR-016, FR-018, ST-7, T-068
-// Why: the ids taskGroupPlacesAtZoomY answers, read without stacking a task: with no pin and no task group holding
-// more tasks than the stack safety cap, nothing takes a row away. Null when one may; then only a layout can tell.
+// Why: with no pin and no task group over the stack cap, no row is taken away, so no task need be stacked.
 /** @purity pure */
 export function taskGroupIdsAtZoomY(
   schedule: ScheduleData,

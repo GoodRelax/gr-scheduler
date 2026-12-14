@@ -960,7 +960,6 @@ export function commandFromInput(input: HumanInput, context: InputContext): Tran
 }
 
 // Spec: MK-10, PI-18
-// Why: the same answer as commandFromInput's isBrowserDefaultStopped, read without solving a wheel's zoom.
 /** @purity pure */
 export function isBrowserDefaultStoppedFor(input: HumanInput, context: InputContext): boolean {
   if (input.kind !== 'wheel' || isTypedIntoSearchWord(input, context) || isEnterInSearchPanel(input, context)) {
@@ -1455,7 +1454,6 @@ export function zoomYCeiling(context: InputContext): number | null {
 }
 
 // Spec: FR-016, FR-018, ZE-1
-// Why: the ids of taskGroupsAtZoomY; a layout is made only when a pin or the stack cap may take a row away.
 /** @purity pure */
 export function taskGroupIdsAtZoomYIn(
   context: InputContext,

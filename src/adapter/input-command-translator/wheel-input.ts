@@ -74,44 +74,28 @@ function isWheelHere(context: InputContext, x: number, y: number): boolean {
 
 // Spec: MK-1, MK-2, MK-3, MK-4, MK-5, MK-10, FR-016, SV-15, IMPS-1516
 /** @purity pure */
-export function commandFromWheel(
-  input: WheelInput,
-  context: InputContext,
-  searchPanelBox: ScreenRect | null = null,
-): TranslatedInput {
+export function commandFromWheel(input: WheelInput, context: InputContext, searchPanelBox: ScreenRect | null = null): TranslatedInput {
   const before = wheelAnswerBeforeTurn(input, context, searchPanelBox)
   if (before !== null) return before
   const { isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isAltOnly: altOnly } = modifierCombosOf(input.modifiers)
   const factor = Math.pow(context.zoomStep, -input.notches)
 
   if (ctrl) return bothAxesZoomAnswer(context, factor, input.x, input.y)
-  if (shiftOnly) {
-    return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, input.x, input.y))
-  }
+  if (shiftOnly) return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, input.x, input.y))
   if (altOnly) return verticalZoomAnswer(context, factor, input.x, input.y)
   return scrollTurnAnswer(input, context)
 }
 
-// Spec: MK-1, MK-10, FR-016
-// Why: every answer past these leaves stops the browser's default (a zoom or a scroll, written or already in force),
-// so MK-10 is read here without solving the zoom; solving it laid the document out for each depth on every notch.
+// Why: past these every answer stops the default (MK-10), so it is read without solving the zoom.
 /** @purity pure */
-function wheelAnswerBeforeTurn(
-  input: WheelInput,
-  context: InputContext,
-  searchPanelBox: ScreenRect | null,
-): TranslatedInput | null {
+function wheelAnswerBeforeTurn(input: WheelInput, context: InputContext, searchPanelBox: ScreenRect | null): TranslatedInput | null {
   if (searchPanelBox !== null && isInsideRect(input.x, input.y, searchPanelBox)) return UNASSIGNED
   const { isPlain: plain, isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isAltOnly: altOnly, isCtrlShift: ctrlShift } =
     modifierCombosOf(input.modifiers)
-
-  const assigned = plain || ctrl || shiftOnly || altOnly || ctrlShift
-  if (!assigned) return UNASSIGNED
-  if (!isWheelHere(context, input.x, input.y)) return UNASSIGNED
+  if (!(plain || ctrl || shiftOnly || altOnly || ctrlShift) || !isWheelHere(context, input.x, input.y)) return UNASSIGNED
   if (context.pressed !== null) return CONSUMED_ELSEWHERE
   // Trap: without this a plain turn with no vertical distance zeroes S-176.
-  if (plain && input.scrollPx.y === 0) return UNASSIGNED
-  return null
+  return plain && input.scrollPx.y === 0 ? UNASSIGNED : null
 }
 
 // Spec: MK-10, PI-18
