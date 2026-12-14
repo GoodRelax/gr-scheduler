@@ -1,5 +1,5 @@
 // File: Schedule: the fix methods of table T-373, one way per Delay Diagnosis finding, each turning a finding into fix drafts.
-// @unit      UF-248  (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-252  (docs/spec/05-07-design.md, table T-075)
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 

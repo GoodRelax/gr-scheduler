@@ -1,5 +1,5 @@
 // File: DomScreenSurface: the row window of a table window: which rows are drawn, their read heights and the scroll that keeps the row in view.
-// @unit      UF-249  (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-253  (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
