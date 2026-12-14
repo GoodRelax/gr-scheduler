@@ -44,8 +44,12 @@ import {
   type ChosenColor,
   type DualCursorFollow,
   type SchedulePicture,
+  pictureId,
+  type PictureDrawing,
+  type SvgInputs,
   type Watermark,
 } from './svg-renderer'
+import { dependencyArrowSvg } from './schedule-task-figures'
 
 // Why: the screen values the picture reads, spelled here so the renderer
 // depends on no use case; ScreenValues satisfies it as it stands.
@@ -632,3 +636,44 @@ function relatedTaskRingParts(
   }
   return { pinned, scrolling }
 }
+
+export interface DefsAndLayer { readonly defsParts: readonly string[]; readonly layerParts: readonly string[] }
+
+// Spec: ZO-12
+/** @purity pure */
+function watermarkParts(
+  area: ScreenRect, width: number, watermark: Watermark | null, themed: (specTableRowId: string) => string, isDarkTheme: boolean,
+): DefsAndLayer {
+  if (watermark === null) return { defsParts: [], layerParts: [] }
+  const box = `x="${rounded(area.x)}" y="${rounded(area.y)}" width="${rounded(area.width)}" height="${rounded(area.height)}"`
+  const clipId = `grs-watermark-clip-${pictureId(`${rounded(area.x)}x${rounded(area.y)}|${rounded(area.width)}x${rounded(area.height)}`)}`
+  return { defsParts: [`<clipPath id="${clipId}"><rect ${box}/></clipPath>`], layerParts: [watermarkSvg(area, width, watermark, themed('S-223'), clipId, isDarkTheme)] }
+}
+
+// Spec: ZO-11
+// Why: FR-009 calls it a tentative dependency line, so it takes the line's own color, width and head.
+// Trap: the head is a definition, not ink: inside ZO-11's group it would sit in a drawn layer.
+/** @purity pure */
+function tentativeLinkParts(
+  link: DrawnGeometry['dependencies'][number] | null, settings: DrawnSettings, themed: (specTableRowId: string) => string, width: number, height: number,
+): DefsAndLayer {
+  if (link === null) return { defsParts: [], layerParts: [] }
+  const arrowId = `grs-tentative-arrow-${pictureId(`${rounded(width)}x${rounded(height)}`)}`
+  const arrow = dependencyArrowSvg(arrowId, settings, themed('S-159'))
+  const line =
+    `<polyline points="${pointsOf(link.points)}" fill="none" stroke="${themed('S-159')}"` +
+    ` stroke-width="${rounded(settings.dependencyWidth)}" marker-end="url(#${arrowId})"/>`
+  return { defsParts: [arrow], layerParts: [line] }
+}
+
+// Spec: ZO-11, ZO-12
+/** @purity pure */
+export function tentativeAndWatermarkOf(inputs: SvgInputs, drawn: PictureDrawing): { readonly tentative: DefsAndLayer; readonly watermark: DefsAndLayer } {
+  const { drawing, dark, width, height } = drawn
+  const tentativeLink = inputs[13] ?? null
+  return {
+    tentative: tentativeLinkParts(drawing.isOperationStateDrawn ? tentativeLink : null, drawing.settings, drawing.themed, width, height),
+    watermark: watermarkParts(drawing.area, width, inputs[12] ?? null, drawing.themed, dark),
+  }
+}
+

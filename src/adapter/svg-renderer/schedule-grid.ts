@@ -70,10 +70,28 @@ export interface GridInput {
   readonly themed: (specTableRowId: string) => string
   readonly chosen: ChosenColor
   readonly colorOfGroup: ReadonlyMap<TaskGroup['id'], Color | undefined>
+  // Why: optional, read as none when absent; the picture beneath is built this far past the drawn range (IMPS-2053).
+  readonly reach?: PictureReach
+}
+
+// Spec: IMPS-2053
+// Why: how far past the drawn range a picture is built, across and down; the export and a zoom frame build none.
+export interface PictureReach {
+  readonly x: number
+  readonly y: number
 }
 
 export interface GridParts {
   readonly bandParts: readonly string[]
+  // Why: the indexes of the parts that stand in the document's coordinates (the scrolling task groups, IMPS-2074).
+  readonly scrollingAt: ReadonlySet<number>
+}
+
+const NO_REACH: PictureReach = { x: 0, y: 0 }
+
+/** @purity pure */
+function pictureReachOf(input: Pick<GridInput, 'reach'>): PictureReach {
+  return input.reach ?? NO_REACH
 }
 
 // Spec: IMPS-178, IMPS-189
@@ -223,30 +241,87 @@ interface RulerRowBox {
   readonly baseline: number
   readonly left: number
   readonly right: number
+  // Why: how far past the band's ends the row is built (IMPS-2053); the marks past the ends are shown as the view moves.
+  readonly reach: number
+  // Why: the row's place among the band's rows: LF-19 pulls one label per row.
+  readonly at: number
+}
+
+// Spec: IMPS-2053, LF-19
+// Why: one mark of the ruler as built: the band's own rect (tickX null) or a tick or label standing on tickX.
+export interface RulerMark {
+  readonly key: string
+  readonly svg: string
+  readonly tickX: number | null
+  readonly row: number
+  // Why: a label: its estimated right end (FR-093) and the same label drawn from another left x.
+  readonly labelRight?: number
+  readonly labelAt?: (x: number) => string
+  // Why: a date row's label (LF-19): drawn at the band's left end, or not at all, when its tick is left of the band.
+  readonly pullAt?: (x: number, nextX: number | null) => string | null
+}
+
+// Spec: IMPS-2053
+export interface RulerPlan {
+  readonly left: number
+  readonly right: number
+  readonly marks: readonly RulerMark[]
+}
+
+// Spec: IMPS-2053
+// Why: a mark the frame shows; isMoved marks one built once and moved by the view's x, the rest are built for the frame.
+export interface ShownRulerMark {
+  readonly key: string
+  readonly svg: string
+  readonly isMoved: boolean
+}
+
+/** @purity pure */
+function labelMarkOf(
+  x: number, row: RulerRowBox, settings: DrawnSettings, ink: string, key: string, label: string,
+): RulerMark {
+  const labelAt = /** @purity pure */ (left: number): string => rowLabelSvg(left, row, settings, ink, key, label)
+  return { key, svg: labelAt(x), tickX: x, row: row.at, labelRight: x + labelWidth(label, rulerFontSizePxOf(settings), settings), labelAt }
+}
+
+/** @purity pure */
+function tickMarkOf(x: number, row: RulerRowBox, rule: string, key: string): RulerMark {
+  return {
+    key,
+    svg:
+      `<line x1="${rounded(x)}" y1="${rounded(row.top)}" x2="${rounded(x)}" y2="${rounded(row.top + row.height)}"` +
+      ` stroke="${rule}" stroke-width="1"${figureKey(key)}/>`,
+    tickX: x,
+    row: row.at,
+  }
+}
+
+/** @purity pure */
+function bandMarkOf(svg: string, key: string): RulerMark {
+  return { key, svg, tickX: null, row: -1 }
 }
 
 // Spec: TM-5, FR-017
 // Why: an hour's label stands on the day's own grid of strides, so a pan never re-labels the hours.
 /** @purity pure */
-function hourRowSvg(
+function hourRowMarks(
   axis: RulerAxis,
   layout: ScheduleLayout,
   settings: DrawnSettings,
   row: RulerRowBox,
   look: RulerInk,
   keyHead = 'ruler-hour',
-): readonly string[] {
+): readonly RulerMark[] {
   const stride = hourStrideOf(layout.pxPerDay, settings)
-  const out: string[] = []
-  for (let hour = serialOf(dayAtX(axis, row.left)) * HOURS_PER_DAY; ; hour += stride) {
+  const out: RulerMark[] = []
+  for (let hour = serialOf(dayAtX(axis, row.left - row.reach)) * HOURS_PER_DAY; ; hour += stride) {
     const instant = hour * MINUTES_PER_HOUR
     const x = axis.xOfWall(instant)
-    if (x >= row.right) break
-    if (x < row.left) continue
+    if (x >= row.right + row.reach) break
+    if (x < row.left - row.reach) continue
     out.push(
-      `<line x1="${rounded(x)}" y1="${rounded(row.top)}" x2="${rounded(x)}" y2="${rounded(row.top + row.height)}"` +
-        ` stroke="${look.rule}" stroke-width="1"${figureKey(`${keyHead}-tick-${instant}`)}/>`,
-      rowLabelSvg(x, row, settings, look.ink, `${keyHead}-label-${instant}`, String(hour % HOURS_PER_DAY)),
+      tickMarkOf(x, row, look.rule, `${keyHead}-tick-${instant}`),
+      labelMarkOf(x, row, settings, look.ink, `${keyHead}-label-${instant}`, String(hour % HOURS_PER_DAY)),
     )
   }
   return out
@@ -266,16 +341,16 @@ const WIDEST_ZONE_DATE = '12/31'
 // Spec: IMPS-714
 // Why: off the hour tier a zone's row prints the zone's own midnight as m/d, as often as the label fits.
 /** @purity pure */
-function zoneDateRowSvg(axis: RulerAxis, layout: ScheduleLayout, settings: DrawnSettings, row: RulerRowBox, look: RulerInk, keyHead: string): readonly string[] {
+function zoneDateRowMarks(axis: RulerAxis, layout: ScheduleLayout, settings: DrawnSettings, row: RulerRowBox, look: RulerInk, keyHead: string): readonly RulerMark[] {
   const room = labelWidth(WIDEST_ZONE_DATE, rulerFontSizePxOf(settings), settings) + settings.rulerLabelGap
   const stride = Math.max(1, Math.ceil(room / Math.max(0.001, layout.pxPerDay)))
-  const out: string[] = []
-  for (let serial = Math.floor(serialOf(dayAtX(axis, row.left)) / stride) * stride; ; serial += stride) {
+  const out: RulerMark[] = []
+  for (let serial = Math.floor(serialOf(dayAtX(axis, row.left - row.reach)) / stride) * stride; ; serial += stride) {
     const x = axis.xOfWall(serial * MINUTES_PER_CALENDAR_DAY)
-    if (x >= row.right) break
-    if (x < row.left) continue
+    if (x >= row.right + row.reach) break
+    if (x < row.left - row.reach) continue
     const day = dayOfSerial(serial)
-    out.push(rowLabelSvg(x, row, settings, look.ink, `${keyHead}-label-${serial}`, `${day.month}/${day.day}`))
+    out.push(labelMarkOf(x, row, settings, look.ink, `${keyHead}-label-${serial}`, `${day.month}/${day.day}`))
   }
   return out
 }
@@ -332,19 +407,24 @@ export function rulerClockRowsOf(
 // Spec: IMPS-714
 // Why: one row per shown zone under the tiers, each the height of one of the band's three rows.
 /** @purity pure */
-function zoneRowsSvg(layout: ScheduleLayout, settings: DrawnSettings, band: ScreenRect, dataRegion: string, look: RulerInk): readonly string[] {
+function zoneRowMarks(
+  layout: ScheduleLayout, settings: DrawnSettings, band: ScreenRect, dataRegion: string, look: RulerInk, reach: number, firstRow: number,
+): readonly RulerMark[] {
   const right = band.x + band.width
-  const out: string[] = []
+  const out: RulerMark[] = []
   for (const [index, { zoneKey: zone, top, height, baseline }] of zoneClockRowsOf(settings, band).entries()) {
-    const row: RulerRowBox = { top, height, baseline, left: band.x, right }
+    const row: RulerRowBox = { top, height, baseline, left: band.x, right, reach, at: firstRow + index }
     const axis = rulerAxisOf(layout, zone, dataRegion, true)
     const keyHead = `ruler-zone-${index}`
     out.push(
-      `<line x1="${rounded(band.x)}" y1="${rounded(top)}" x2="${rounded(right)}" y2="${rounded(top)}"` +
-        ` stroke="${look.rule}" stroke-width="1"${figureKey(`${keyHead}-rule`)}/>`,
+      bandMarkOf(
+        `<line x1="${rounded(band.x)}" y1="${rounded(top)}" x2="${rounded(right)}" y2="${rounded(top)}"` +
+          ` stroke="${look.rule}" stroke-width="1"${figureKey(`${keyHead}-rule`)}/>`,
+        `${keyHead}-rule`,
+      ),
       ...(layout.tier === 'dayHour'
-        ? hourRowSvg(axis, layout, settings, row, look, keyHead)
-        : zoneDateRowSvg(axis, layout, settings, row, look, keyHead)),
+        ? hourRowMarks(axis, layout, settings, row, look, keyHead)
+        : zoneDateRowMarks(axis, layout, settings, row, look, keyHead)),
     )
   }
   return out
@@ -367,6 +447,12 @@ function rulerLabelLeftOf(
   return pulledRight > nextTickX - settings.rulerLabelGap ? null : bandLeft
 }
 
+// Spec: T-238, IMPS-711
+/** @purity pure */
+function rulerRowFontSizeOf(row: RulerRow, settings: DrawnSettings): number {
+  return row === 'weekday' ? rulerFontSizePxOf(settings) * NOT_STORED_RULER_WEEKDAY_SIZES['S-219'] : rulerFontSizePxOf(settings)
+}
+
 // Spec: T-238, LF-19, IMPS-711
 /** @purity pure */
 function rulerLabelSvg(
@@ -381,10 +467,7 @@ function rulerLabelSvg(
   weekdayWords: readonly string[],
 ): string | null {
   const label = rulerLabelOf(row, day, weekdayWords)
-  const fontSize =
-    row === 'weekday'
-      ? rulerFontSizePxOf(settings) * NOT_STORED_RULER_WEEKDAY_SIZES['S-219']
-      : rulerFontSizePxOf(settings)
+  const fontSize = rulerRowFontSizeOf(row, settings)
   const left = rulerLabelLeftOf(tickX, nextTickX, label, fontSize, bandLeft, settings)
   if (left === null) return null
   return (
@@ -404,9 +487,9 @@ function rulerGroundSvg(band: ScreenRect, ground: string): string {
   )
 }
 
-// Spec: TM-1, TM-2, TM-3, TM-4, IMPS-708
+// Spec: TM-1, TM-2, TM-3, TM-4, IMPS-708, LF-19
 /** @purity pure */
-function dayTickRowSvg(
+function dayTickRowMarks(
   row: RulerRow,
   ticks: readonly CalendarDay[],
   axis: RulerAxis,
@@ -414,30 +497,28 @@ function dayTickRowSvg(
   settings: DrawnSettings,
   look: RulerInk,
   weekdayWords: readonly string[],
-): readonly string[] {
-  const out: string[] = []
-  for (const [at, day] of ticks.entries()) {
+): readonly RulerMark[] {
+  const out: RulerMark[] = []
+  for (const day of ticks) {
     const x = axis.xOfDay(day)
-    // Trap: skip only the rule left of the band; LF-19 pulls its label to the edge instead.
-    if (x >= box.left) {
-      out.push(
-        `<line x1="${rounded(x)}" y1="${rounded(box.top)}"` +
-          ` x2="${rounded(x)}" y2="${rounded(box.top + box.height)}"` +
-          ` stroke="${look.rule}" stroke-width="1"` +
-          `${figureKey(`ruler-${row}-tick-${serialOf(day)}`)}/>`,
-      )
-    }
-    const next = ticks[at + 1]
-    const nextX = next === undefined ? null : axis.xOfDay(next)
-    const label = rulerLabelSvg(row, day, x, nextX, box.baseline, box.left, settings, look.ink, weekdayWords)
-    if (label !== null) out.push(label)
+    const key = `ruler-${row}-label-${serialOf(day)}`
+    out.push(tickMarkOf(x, box, look.rule, `ruler-${row}-tick-${serialOf(day)}`))
+    const labelAt = /** @purity pure */ (left: number): string =>
+      rulerLabelSvg(row, day, left, null, box.baseline, left, settings, look.ink, weekdayWords) ?? ''
+    out.push({
+      key, svg: labelAt(x), tickX: x, row: box.at, labelAt,
+      labelRight: x + labelWidth(rulerLabelOf(row, day, weekdayWords), rulerRowFontSizeOf(row, settings), settings),
+      /** @purity pure */
+      pullAt: (tickX, nextX) => rulerLabelSvg(row, day, tickX, nextX, box.baseline, box.left, settings, look.ink, weekdayWords),
+    })
   }
   return out
 }
 
-// Spec: FR-017, IMPS-707, IMPS-708, IMPS-709, IMPS-717, TM-1, TM-2, TM-3, TM-4, IMPS-1745
+// Spec: FR-017, IMPS-707, IMPS-708, IMPS-709, IMPS-717, TM-1, TM-2, TM-3, TM-4, IMPS-1745, IMPS-2053
+// Why: built reach past the band's ends; rulerMarksShownAt picks what a frame shows, so a built ruler moves without a rebuild.
 /** @purity pure */
-export function rulerSvg(
+export function rulerPlanOf(
   layout: ScheduleLayout,
   settings: DrawnSettings,
   band: ScreenRect,
@@ -447,43 +528,102 @@ export function rulerSvg(
   rule: string,
   weekdayWords: readonly string[],
   dataRegion: string,
-): readonly string[] {
-  if (band.width <= 0 || band.height <= 0 || layout.originDay === null) return []
+  reach = 0,
+): RulerPlan {
+  const right = band.x + band.width
+  if (band.width <= 0 || band.height <= 0 || layout.originDay === null) return { left: band.x, right, marks: [] }
   const axis = viewAxisOf(layout, settings, dataRegion)
-  const from = dayAtX(axis, band.x)
+  const from = dayAtX(axis, band.x - reach)
 
   const rows = ROWS_OF_TIER[layout.tier]
   const taskGroupHeight = (band.height - rulerZoneRowsOf(settings).length * rulerZoneRowHeightOf(settings)) / rows.length
-  const right = band.x + band.width
   const stride = tickStrideOf(layout, settings)
-  const cap = Math.ceil(band.width / Math.max(0.001, layout.pxPerDay)) + 1
-  const out: string[] = [rulerGroundSvg(band, ground)]
+  const cap = Math.ceil((band.width + reach * 2) / Math.max(0.001, layout.pxPerDay)) + 1
+  const out: RulerMark[] = [bandMarkOf(rulerGroundSvg(band, ground), 'ruler-ground')]
 
   for (const [index, row] of rows.entries()) {
     const top = band.y + index * taskGroupHeight
     const baseline = rulerBaselineOf(top, settings)
     if (index > 0) {
-      out.push(
+      out.push(bandMarkOf(
         `<line x1="${rounded(band.x)}" y1="${rounded(top)}"` +
           ` x2="${rounded(right)}" y2="${rounded(top)}"` +
           ` stroke="${rule}" stroke-width="1"${figureKey(`ruler-${row}-rule`)}/>`,
-      )
+        `ruler-${row}-rule`,
+      ))
     }
-    const box: RulerRowBox = { top, height: taskGroupHeight, baseline, left: band.x, right }
+    const box: RulerRowBox = { top, height: taskGroupHeight, baseline, left: band.x, right, reach, at: index }
     if (row === 'hour') {
-      out.push(...hourRowSvg(axis, layout, settings, box, { ink, rule }))
+      out.push(...hourRowMarks(axis, layout, settings, box, { ink, rule }))
       continue
     }
-    const ticks = ticksOfRow(row, axis, stride, weekStart, from, right, cap)
-    out.push(...dayTickRowSvg(row, ticks, axis, box, settings, { ink, rule }, weekdayWords))
+    const ticks = ticksOfRow(row, axis, stride, weekStart, from, right + reach, cap)
+    out.push(...dayTickRowMarks(row, ticks, axis, box, settings, { ink, rule }, weekdayWords))
   }
   out.push(
-    ...zoneRowsSvg(layout, settings, band, dataRegion, { ink, rule }),
-    `<line x1="${rounded(band.x)}" y1="${rounded(band.y + band.height)}"` +
-      ` x2="${rounded(right)}" y2="${rounded(band.y + band.height)}"` +
-      ` stroke="${rule}" stroke-width="1"${figureKey('ruler-foot-rule')}/>`,
+    ...zoneRowMarks(layout, settings, band, dataRegion, { ink, rule }, reach, rows.length),
+    bandMarkOf(
+      `<line x1="${rounded(band.x)}" y1="${rounded(band.y + band.height)}"` +
+        ` x2="${rounded(right)}" y2="${rounded(band.y + band.height)}"` +
+        ` stroke="${rule}" stroke-width="1"${figureKey('ruler-foot-rule')}/>`,
+      'ruler-foot-rule',
+    ),
   )
+  return { left: band.x, right, marks: out }
+}
+
+// Spec: LF-19
+// Why: per row, the last label whose tick is left of the band, with the next tick still on the band (null past it).
+/** @purity pure */
+function pulledLabelsAt(plan: RulerPlan, shiftX: number): ReadonlyMap<number, string | null> {
+  const lastLeft = new Map<number, number>()
+  const nextOf = new Map<number, number>()
+  for (const [at, mark] of plan.marks.entries()) {
+    if (mark.pullAt === undefined || mark.tickX === null) continue
+    if (mark.tickX + shiftX < plan.left) lastLeft.set(mark.row, at)
+    else if (lastLeft.has(mark.row) && !nextOf.has(mark.row)) nextOf.set(mark.row, at)
+  }
+  const pulled = new Map<number, string | null>()
+  for (const [row, at] of lastLeft) {
+    const next = nextOf.get(row)
+    const nextX = next === undefined ? null : (plan.marks[next]?.tickX ?? 0) + shiftX
+    const mark = plan.marks[at]
+    pulled.set(at, mark?.pullAt?.((mark.tickX ?? 0) + shiftX, nextX !== null && nextX < plan.right ? nextX : null) ?? null)
+  }
+  return pulled
+}
+
+// Spec: IMPS-2053, LF-19
+// Why: a tick and its label are shown while the tick is on the band; the label LF-19 pulls and a label past the band's
+// right end are built for the frame, as they move or show by the view; the band's own rect never moves.
+/** @purity pure */
+export function rulerMarksShownAt(plan: RulerPlan, shiftX: number): readonly ShownRulerMark[] {
+  const pulled = pulledLabelsAt(plan, shiftX)
+  const out: ShownRulerMark[] = []
+  for (const [at, mark] of plan.marks.entries()) {
+    if (mark.tickX === null) {
+      out.push({ key: mark.key, svg: mark.svg, isMoved: false })
+      continue
+    }
+    const x = mark.tickX + shiftX
+    const pulledLabel = pulled.get(at)
+    if (pulledLabel !== undefined) {
+      if (pulledLabel !== null) out.push({ key: `${mark.key}-pulled`, svg: pulledLabel, isMoved: false })
+      continue
+    }
+    if (x < plan.left || x >= plan.right) continue
+    const isPastRight = mark.labelAt !== undefined && (mark.labelRight ?? x) + shiftX > plan.right
+    out.push(isPastRight && mark.labelAt !== undefined
+      ? { key: `${mark.key}-past-right`, svg: mark.labelAt(x), isMoved: false }
+      : { key: mark.key, svg: mark.svg, isMoved: true })
+  }
   return out
+}
+
+// Spec: FR-017, IMPS-707, IMPS-708, IMPS-709, IMPS-717, TM-1, TM-2, TM-3, TM-4, IMPS-1745
+/** @purity pure */
+export function rulerSvg(...inputs: Parameters<typeof rulerPlanOf>): readonly string[] {
+  return rulerMarksShownAt(rulerPlanOf(...inputs), 0).map(/** @purity pure */ (mark) => mark.svg)
 }
 
 // Spec: FR-051, EP-5, IMPS-1771
@@ -576,8 +716,9 @@ interface ShadeBox {
 /** @purity pure */
 function shadeBoxOf(input: GridInput, from: CalendarDay): ShadeBox {
   const { layout, area } = input
-  const left = area.x
-  const right = area.x + bandWidthOf(input)
+  const { x: reach } = pictureReachOf(input)
+  const left = area.x - reach
+  const right = area.x + bandWidthOf(input) + reach
   const top = rounded(area.y)
   const bottom = rounded(area.y + area.height)
   const firstSerial = serialOf(from)
@@ -620,7 +761,7 @@ function nonWorkingDaysSvg(input: GridInput): string | null {
   const { schedule, layout, area } = input
   const shaded = shadedCalendarOf(schedule, layout.tier)
   if (shaded === null || layout.pxPerDay <= 0) return null
-  const from = dateAtX(layout, area.x)
+  const from = dateAtX(layout, area.x - pictureReachOf(input).x)
   if (from === null) return null
   const box = shadeBoxOf(input, from)
   if (layout.tier === 'dayHour') return offHoursSvg(input, shaded, box)
@@ -654,10 +795,11 @@ function hourGridParts(input: GridInput, axis: RulerAxis): readonly string[] {
   const step = isHalfHourGridShown(layout.pxPerDay, settings) ? HALF_HOUR_MINUTES : MINUTES_PER_HOUR
   const dash = SETTINGS_CONSTANTS.halfHourGridDash
   const out: string[] = []
-  for (let instant = serialOf(dayAtX(axis, area.x)) * MINUTES_PER_CALENDAR_DAY; ; instant += step) {
+  const { x: reach } = pictureReachOf(input)
+  for (let instant = serialOf(dayAtX(axis, area.x - reach)) * MINUTES_PER_CALENDAR_DAY; ; instant += step) {
     const x = axis.xOfWall(instant)
-    if (x >= area.x + area.width) break
-    if (x < area.x) continue
+    if (x >= area.x + area.width + reach) break
+    if (x < area.x - reach) continue
     const isHalf = instant % MINUTES_PER_HOUR !== 0
     const key = instant % MINUTES_PER_CALENDAR_DAY === 0 ? `date-grid-${instant / MINUTES_PER_CALENDAR_DAY}` : `hour-grid-${instant}`
     out.push(
@@ -675,10 +817,11 @@ function dateGridParts(input: GridInput): readonly string[] {
   const { schedule, settings, layout, area, themed } = input
   if (!isCanvasElementVisible(settings, 'isDateGridLinesVisible') || layout.originDay === null) return []
   const axis = viewAxisOf(layout, settings, dataRegionOf(schedule))
-  const gridFrom = dayAtX(axis, area.x)
+  const { x: reach } = pictureReachOf(input)
+  const gridFrom = dayAtX(axis, area.x - reach)
   if (layout.tier === 'dayHour') return hourGridParts(input, axis)
   const finest = ROWS_OF_TIER[layout.tier][ROWS_OF_TIER[layout.tier].length - 1]
-  const gridCap = Math.ceil(area.width / Math.max(0.001, layout.pxPerDay)) + 1
+  const gridCap = Math.ceil((area.width + reach * 2) / Math.max(0.001, layout.pxPerDay)) + 1
   const stride = tickStrideOf(layout, settings)
   const weekStart = schedule.project?.weekStartDay ?? DEFAULT_CALENDAR_VALUES['S-108']
   const out: string[] = []
@@ -688,11 +831,11 @@ function dateGridParts(input: GridInput): readonly string[] {
     stride,
     weekStart,
     gridFrom,
-    area.x + area.width,
+    area.x + area.width + reach,
     gridCap,
   )) {
     const x = axis.xOfDay(day)
-    if (x < area.x) continue
+    if (x < area.x - reach) continue
     out.push(
       `<line x1="${rounded(x)}" y1="${rounded(area.y)}"` +
         ` x2="${rounded(x)}" y2="${rounded(area.y + area.height)}"` +
@@ -707,29 +850,38 @@ function dateGridParts(input: GridInput): readonly string[] {
 /** @purity pure */
 export function gridParts(input: GridInput): GridParts {
   const { settings, layout, area, areaBottom, scrollTop, themed, chosen, colorOfGroup } = input
+  const reach = pictureReachOf(input)
+  const left = rounded(area.x - reach.x)
+  const width = bandWidthOf(input) + reach.x * 2
   const bandParts: string[] = []
   const ruleParts: string[] = []
+  const scrollingBands = new Set<number>()
+  const scrollingRules = new Set<number>()
   for (const [position, taskGroup] of layout.taskGroups.entries()) {
-    const top = Math.max(taskGroup.y, taskGroup.isPinned === true ? area.y : scrollTop)
-    const bottom = Math.min(taskGroup.y + taskGroup.height, areaBottom)
+    const isPinned = taskGroup.isPinned === true
+    const top = Math.max(taskGroup.y, isPinned ? area.y : scrollTop - reach.y)
+    const bottom = Math.min(taskGroup.y + taskGroup.height, areaBottom + (isPinned ? 0 : reach.y))
     if (bottom <= top) continue
     const band = chosen(colorOfGroup.get(taskGroup.taskGroupId), 'band') ?? themed(bandTaskGroupOf(taskGroup.depth, position))
     const taskGroupKey = `task-group-${taskGroup.taskGroupId}`
+    if (!isPinned) scrollingBands.add(bandParts.length)
     bandParts.push(
-      `<rect x="${rounded(area.x)}" y="${rounded(top)}"` +
-        ` width="${rounded(bandWidthOf(input))}" height="${rounded(bottom - top)}"` +
+      `<rect x="${left}" y="${rounded(top)}"` +
+        ` width="${rounded(width)}" height="${rounded(bottom - top)}"` +
         ` fill="${band}"${figureKey(`${taskGroupKey}-band`)}/>`,
     )
     if (!isCanvasElementVisible(settings, 'isTaskGroupGridLinesVisible')) continue
+    if (!isPinned) scrollingRules.add(ruleParts.length)
     ruleParts.push(
-      `<line x1="${rounded(area.x)}" y1="${rounded(bottom)}"` +
-        ` x2="${rounded(area.x + bandWidthOf(input))}" y2="${rounded(bottom)}"` +
+      `<line x1="${left}" y1="${rounded(bottom)}"` +
+        ` x2="${rounded(area.x - reach.x + width)}" y2="${rounded(bottom)}"` +
         ` stroke="${themed('S-165')}"` +
         ` stroke-width="${rounded(GROUP_GRID_LINE_WIDTH_PX)}"${figureKey(`${taskGroupKey}-rule`)}/>`,
     )
   }
   const shade = nonWorkingDaysSvg(input)
   if (shade !== null) bandParts.push(shade)
+  const rulesAt = bandParts.length
   bandParts.push(...ruleParts, ...dateGridParts(input))
-  return { bandParts }
+  return { bandParts, scrollingAt: new Set([...scrollingBands, ...[...scrollingRules].map((at) => rulesAt + at)]) }
 }

@@ -8,7 +8,6 @@ import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
-  type DrawnSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import {
   DEFAULT_CALENDAR_VALUES,
@@ -33,20 +32,19 @@ import {
   type ScreenRect,
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
-import { bandWidthOf, gridParts, rulerSvg, type GridInput } from './schedule-grid'
+import { bandWidthOf, gridParts, rulerMarksShownAt, rulerPlanOf, type GridInput, type PictureReach } from './schedule-grid'
 import { placedOfLayout, pulledFiguresOf } from './pulled-labels'
 import themeHueRoster from './theme-hue-roster.json'
 import {
   guideCursorPointOf,
   jumpLandingRingParts,
   overlayParts,
-  watermarkSvg,
+  tentativeAndWatermarkOf,
   parentTaskParts,
   type ViewerValues,
 } from './schedule-overlays'
 import {
   baselineOutlineParts,
-  dependencyArrowSvg,
   dependencyLinkParts,
   landingLinkOf,
   pointerOnDummyTaskUidOf,
@@ -661,7 +659,7 @@ export function typefaceAttribute(): string {
 // Spec: NS-4
 // Trap: SVG ids are document-wide; an id not unique to the picture collides when an export is drawn into the screen's document.
 /** @purity pure */
-function pictureId(seed: string): string {
+export function pictureId(seed: string): string {
   let hash = 0x811c9dc5
   for (const ch of seed) {
     hash ^= ch.charCodeAt(0)
@@ -690,7 +688,7 @@ function zoLayer(row: string, drawn: readonly string[]): readonly string[] {
 // Why: drawn only on the ground the task group bands paint (no scrollbar band, no canvasPadding under task groups).
 // Trap: one clip per layer; one group around them all, halo mask inside, paints 3-4x slower (DFC-1132).
 /** @purity pure */
-function groundClipped(
+export function groundClipped(
   input: Pick<GridInput, 'area' | 'settings'>,
   layers: readonly string[],
   idPrefix = 'grs-ground-clip-',
@@ -748,46 +746,152 @@ export function dataRegionOf(schedule: ScheduleData): string {
   return offset === undefined ? PRINTED_TIME_ZONE : standardTimeZoneKeyOf(offset)
 }
 
-interface DefsAndLayer { readonly defsParts: readonly string[]; readonly layerParts: readonly string[] }
-
-// Spec: ZO-12
+// Spec: DA-7, IMPS-2053
+// Why: the drawn range; a picture built for a scroll culls on the drawn range grown by the build's reach.
 /** @purity pure */
-function watermarkParts(
-  area: ScreenRect, width: number, watermark: Watermark | null, themed: (specTableRowId: string) => string, isDarkTheme: boolean,
-): DefsAndLayer {
-  if (watermark === null) return { defsParts: [], layerParts: [] }
-  const box = `x="${rounded(area.x)}" y="${rounded(area.y)}" width="${rounded(area.width)}" height="${rounded(area.height)}"`
-  const clipId = `grs-watermark-clip-${pictureId(`${rounded(area.x)}x${rounded(area.y)}|${rounded(area.width)}x${rounded(area.height)}`)}`
-  return { defsParts: [`<clipPath id="${clipId}"><rect ${box}/></clipPath>`], layerParts: [watermarkSvg(area, width, watermark, themed('S-223'), clipId, isDarkTheme)] }
-}
-
-// Spec: ZO-11
-// Why: FR-009 calls it a tentative dependency line, so it takes the line's own color, width and head.
-// Trap: the head is a definition, not ink: inside ZO-11's group it would sit in a drawn layer.
-/** @purity pure */
-function tentativeLinkParts(
-  link: DrawnGeometry['dependencies'][number] | null, settings: DrawnSettings, themed: (specTableRowId: string) => string, width: number, height: number,
-): DefsAndLayer {
-  if (link === null) return { defsParts: [], layerParts: [] }
-  const arrowId = `grs-tentative-arrow-${pictureId(`${rounded(width)}x${rounded(height)}`)}`
-  const arrow = dependencyArrowSvg(arrowId, settings, themed('S-159'))
-  const line =
-    `<polyline points="${pointsOf(link.points)}" fill="none" stroke="${themed('S-159')}"` +
-    ` stroke-width="${rounded(settings.dependencyWidth)}" marker-end="url(#${arrowId})"/>`
-  return { defsParts: [arrow], layerParts: [line] }
-}
-
-// Spec: DA-7
-/** @purity pure */
-export function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture) {
+export function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture, reach: PictureReach = { x: 0, y: 0 }) {
   const sideMargin = area.width * OFF_SCREEN_SIDE_MARGIN
   return {
     isOffScreenSkipped: picture === 'screen',
-    drawnFrom: area.y - area.height,
-    drawnTo: area.y + area.height + area.height,
-    drawnLeftOf: area.x - sideMargin,
-    drawnRightOf: area.x + area.width + sideMargin,
+    drawnFrom: area.y - area.height - reach.y,
+    drawnTo: area.y + area.height + area.height + reach.y,
+    drawnLeftOf: area.x - sideMargin - reach.x,
+    drawnRightOf: area.x + area.width + sideMargin + reach.x,
   }
+}
+
+export type SvgInputs = Parameters<typeof svgFromSchedule>
+
+// Spec: IMPS-1739, IMPS-399, T-020
+// Why: the parts of the picture beneath, by where they come from; svgFromSchedule fills them with strings and
+// beneathPictureFromSchedule with pieces, so both lay them in the one order below.
+export type PictureSource =
+  | 'grid' | 'fills' | 'planPinned' | 'plan' | 'guidePinned' | 'guide' | 'actualPinned' | 'actual'
+  | 'baselinePinned' | 'baseline' | 'linkPinned' | 'link' | 'parentTask' | 'deadlinePinned' | 'deadline'
+  | 'overlayLines' | 'ringPinned' | 'ring' | 'markerPinned' | 'resumePinned' | 'marker' | 'resume'
+  | 'markPinned' | 'labelPinned' | 'mark' | 'label' | 'progressLine' | 'annotations'
+  | 'selectedLinkPinned' | 'selectedLink' | 'endOutline' | 'taskSelection' | 'overlaySelection' | 'handle'
+  | 'tentative' | 'watermark'
+
+interface LayerOrder {
+  readonly row: string
+  readonly first: readonly PictureSource[]
+  // Why: what stands under the pinned band and is cut to the rest below it while task groups are pinned (FR-098).
+  readonly scrolling: readonly PictureSource[]
+  readonly after: readonly PictureSource[]
+}
+
+// Spec: T-020, IMPS-1739, IMPS-399
+// Trap: the rows run back to front in the order the table prints them, not in row-ID order.
+const BENEATH_LAYERS: readonly LayerOrder[] = [
+  { row: 'ZO-7', first: ['grid'], scrolling: [], after: [] },
+  { row: 'ZO-14', first: ['fills'], scrolling: [], after: [] },
+  { row: 'ZO-1', first: ['planPinned'], scrolling: ['plan'], after: [] },
+  { row: 'ZO-1a', first: ['guidePinned'], scrolling: ['guide'], after: [] },
+  { row: 'ZO-2', first: ['actualPinned'], scrolling: ['actual'], after: [] },
+  { row: 'ZO-15', first: ['baselinePinned'], scrolling: ['baseline'], after: [] },
+  { row: 'ZO-4', first: ['linkPinned'], scrolling: ['link'], after: ['parentTask'] },
+  { row: 'ZO-13', first: ['deadlinePinned'], scrolling: ['deadline'], after: [] },
+  { row: 'ZO-8', first: ['overlayLines', 'ringPinned'], scrolling: ['ring'], after: [] },
+  { row: 'ZO-3', first: ['markerPinned', 'resumePinned'], scrolling: ['marker', 'resume'], after: [] },
+  { row: 'ZO-5', first: ['markPinned', 'labelPinned'], scrolling: ['mark', 'label'], after: [] },
+  { row: 'ZO-16', first: ['progressLine'], scrolling: [], after: [] },
+  { row: 'ZO-9', first: ['annotations'], scrolling: [], after: [] },
+  {
+    row: 'ZO-10', first: ['selectedLinkPinned'], scrolling: ['selectedLink'],
+    after: ['endOutline', 'taskSelection', 'overlaySelection', 'handle'],
+  },
+  { row: 'ZO-11', first: ['tentative'], scrolling: [], after: [] },
+  { row: 'ZO-12', first: ['watermark'], scrolling: [], after: [] },
+]
+
+export interface BeneathLayer<T> {
+  readonly row: string
+  readonly first: readonly T[]
+  readonly scrolling: readonly T[]
+  readonly after: readonly T[]
+}
+
+// Spec: T-020, IMPS-1739, IMPS-2054
+/** @purity pure */
+export function beneathLayersOf<T>(sources: Readonly<Partial<Record<PictureSource, readonly T[]>>>): readonly BeneathLayer<T>[] {
+  const of = /** @purity pure */ (names: readonly PictureSource[]): readonly T[] => names.flatMap((name) => sources[name] ?? [])
+  return BENEATH_LAYERS.map(/** @purity pure */ (one) => ({ row: one.row, first: of(one.first), scrolling: of(one.scrolling), after: of(one.after) }))
+}
+
+// Why: what both pictures beneath read off svgFromSchedule's inputs: the drawing input of every part, ids and size.
+/** @purity pure */
+export function pictureDrawingOf(inputs: SvgInputs, reach?: PictureReach) {
+  const [schedule, storedSettings, layout, geometry, regions, selection, picture, viewer, follow, , pointer, hovered] = inputs
+  const settings = drawnSettingsOf(storedSettings)
+  const isMonochrome = settings.isThemeMonochrome === true
+  const dark = viewer.themePreference === 'dark'
+  const themed = themedColors(themeHueDegreesOf(settings), dark, isMonochrome)
+  const chosen: ChosenColor = (stored, form) => chosenColorOf(colorTextOf(stored, dark), form, dark, isMonochrome, themed)
+  // Trap: gate every operation mark on isOperationStateDrawn, or it leaks into an export (EP-12, DC-8).
+  const isOperationStateDrawn = picture === 'screen'
+  const marks: readonly ItemRef[] = isOperationStateDrawn ? selection.items : []
+  const reading = beneathPointerReadingOf(
+    regions, viewer, isOperationStateDrawn ? pointer ?? null : null, isOperationStateDrawn ? hovered ?? null : null,
+  )
+  const area = regions.taskGroupArea
+  const scrollTop = layout.scrollAreaY ?? area.y
+  const { width, height } = pictureSizeOf(regions)
+  const drawing = {
+    schedule, layout, geometry, regions, area, areaBottom: area.y + area.height, scrollTop, settings,
+    guideCursorMode: viewer.guideCursorMode, picture, isOperationStateDrawn, isMonochrome, themed, chosen,
+    ...storedPaintsOf(schedule),
+    placedOf: placedOfLayout(layout),
+    selected: new Set(marks.filter((one) => one.kind === 'task').map((one) => one.uid)),
+    selectedBoxes: new Set(marks.filter((one) => one.kind === 'highlightBox').map((one) => one.id)),
+    selectedComments: new Set(marks.filter((one) => one.kind === 'commentBox').map((one) => one.id)),
+    isStatusLineSelected: marks.some((one) => one.kind === 'statusLine'),
+    selectedLinks: isOperationStateDrawn ? selectedLinksOf(schedule, selection) : new Set<string>(),
+    landingLink: isOperationStateDrawn ? landingLinkOf(viewer) : null,
+    following: isOperationStateDrawn ? follow ?? null : null,
+    ...reading,
+    ...drawnBoundsOf(area, picture, reach),
+    ...(reach === undefined ? {} : { reach }),
+  }
+  const scrollClipBox = `x="${rounded(area.x)}" y="${rounded(scrollTop)}" width="${rounded(area.width)}" height="${rounded(drawing.areaBottom - scrollTop)}"`
+  const scrollClipId = `grs-scroll-clip-${pictureId(
+    `${rounded(area.x)}x${rounded(scrollTop)}|${rounded(area.width)}x${rounded(drawing.areaBottom - scrollTop)}`,
+  )}`
+  return {
+    drawing, dark, width, height, scrollClipId,
+    hasPinnedTaskGroups: geometry.pinnedBand !== undefined,
+    scrollClip: geometry.pinnedBand === undefined ? [] : [`<clipPath id="${scrollClipId}"><rect ${scrollClipBox}/></clipPath>`],
+    arrowId: `grs-dependency-arrow-${pictureId(
+      `${rounded(width)}x${rounded(height)}|${geometry.tasks.length}` +
+        `|${lineCountOf(geometry)}|${drawing.selected.size}|${schedule.project?.title ?? ''}`,
+    )}`,
+    haloMaskIdOf: /** @purity pure */ (cuts: number): string => `grs-dependency-halo-mask-${pictureId(`${rounded(width)}x${rounded(height)}|${cuts}`)}`,
+  }
+}
+
+export type PictureDrawing = ReturnType<typeof pictureDrawingOf>
+
+// Spec: FR-017, IMPS-1745
+/** @purity pure */
+export function rulerPlanFor(inputs: SvgInputs, drawn: PictureDrawing): ReturnType<typeof rulerPlanOf> {
+  const { drawing } = drawn
+  const { schedule, layout, settings, themed, regions } = drawing
+  return rulerPlanOf(
+    layout, settings, regions.timeRuler, schedule.project?.weekStartDay ?? DEFAULT_CALENDAR_VALUES['S-108'],
+    themed('S-146'), themed('S-147'), themed('S-149'), inputs[9] ?? [], dataRegionOf(schedule), drawing.reach?.x ?? 0,
+  )
+}
+
+// Spec: IF-1
+/** @purity pure */
+export function pictureHeadOf(inputs: SvgInputs, drawn: PictureDrawing): string {
+  const { width, height, drawing } = drawn
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${rounded(width)}"` +
+    ` height="${rounded(height)}" viewBox="0 0 ${rounded(width)} ${rounded(height)}"` +
+    (drawing.isOperationStateDrawn ? ` style="${NO_TEXT_SELECTION_STYLE}"` : '') +
+    ` role="img" aria-label="${escaped(inputs[0].project?.title ?? '')}">`
+  )
 }
 
 // Spec: FR-080, T-020, T-076, FR-105, BL-3, IMPS-1450, IMPS-1412, IMPS-1622, IMPS-1623, IMPS-1739, IMPS-1740, IMPS-1741, IMPS-1743, IMPS-1744, ZO-1, ZO-11, ZO-12, ZO-1a, ZO-4, ZO-7, EP-6, GD-7, IMPS-1446
@@ -810,164 +914,51 @@ export function svgFromSchedule(
   watermark: Watermark | null = null,
   tentativeLink: DrawnGeometry['dependencies'][number] | null = null,
 ): string {
-  const settings = drawnSettingsOf(storedSettings)
-  const hue = themeHueDegreesOf(settings)
-  const isMonochrome = settings.isThemeMonochrome === true
-  const dark = viewer.themePreference === 'dark'
-  const themed = themedColors(hue, dark, isMonochrome)
-  const chosen: ChosenColor = (stored, form) => chosenColorOf(colorTextOf(stored, dark), form, dark, isMonochrome, themed)
-  const placedOf = placedOfLayout(layout)
-  const { visualOf, strokeOfBox, colorOfGroup } = storedPaintsOf(schedule)
-  // Trap: gate every operation mark on isOperationStateDrawn, or it leaks into an export (EP-12, DC-8).
-  const isOperationStateDrawn = picture === 'screen'
-  const marks: readonly ItemRef[] = isOperationStateDrawn ? selection.items : []
-  const following = isOperationStateDrawn ? follow : null
-  const reading = beneathPointerReadingOf(
-    regions, viewer, isOperationStateDrawn ? pointer : null, isOperationStateDrawn ? hovered : null,
-  )
-  const selected = new Set(marks.filter((one) => one.kind === 'task').map((one) => one.uid))
-  const selectedBoxes = new Set(
-    marks.filter((one) => one.kind === 'highlightBox').map((one) => one.id),
-  )
-  const selectedComments = new Set(
-    marks.filter((one) => one.kind === 'commentBox').map((one) => one.id),
-  )
-  const isStatusLineSelected = marks.some((one) => one.kind === 'statusLine')
-  const selectedLinks: ReadonlySet<string> = isOperationStateDrawn ? selectedLinksOf(schedule, selection) : new Set()
-  const landingLink = isOperationStateDrawn ? landingLinkOf(viewer) : null
-
-  const area = regions.taskGroupArea
-  const areaBottom = area.y + area.height
-  const scrollTop = layout.scrollAreaY ?? area.y
-  const hasPinnedTaskGroups = geometry.pinnedBand !== undefined
-
-  const drawing = {
-    schedule,
-    layout,
-    geometry,
-    regions,
-    area,
-    areaBottom,
-    scrollTop,
-    settings,
-    guideCursorMode: viewer.guideCursorMode,
-    picture,
-    isOperationStateDrawn,
-    isMonochrome,
-    themed,
-    chosen,
-    colorOfGroup,
-    visualOf,
-    placedOf,
-    strokeOfBox,
-    selected,
-    selectedBoxes,
-    selectedComments,
-    isStatusLineSelected,
-    selectedLinks,
-    landingLink,
-    following,
-    ...reading,
-    ...drawnBoundsOf(area, picture),
-  }
+  const inputs: SvgInputs = [schedule, storedSettings, layout, geometry, regions, selection, picture, viewer, follow, weekdayWords,
+    pointer, hovered, watermark, tentativeLink]
+  const drawn = pictureDrawingOf(inputs)
+  const { drawing } = drawn
   const grid = gridParts(drawing)
   // Why: the screen's and the exported picture's own Task Group Lanes edge alike (IMPS-2034, IMPS-2041).
-  const pulled = pulledFiguresOf({ ...drawing, pullEdge: area.x })
+  const pulled = pulledFiguresOf({ ...drawing, pullEdge: drawing.area.x })
   const figures = taskFigureParts({ ...drawing, geometry: pulled.geometry })
   const baselines = baselineOutlineParts(drawing, NOT_STORED_BASELINE_OUTLINE_SIZES['S-444'])
-
-  const { width, height } = pictureSizeOf(regions)
-  const arrowId = `grs-dependency-arrow-${pictureId(
-    `${rounded(width)}x${rounded(height)}|${geometry.tasks.length}` +
-      `|${lineCountOf(geometry)}|${selected.size}|${schedule.project?.title ?? ''}`,
-  )}`
-  const dependencyHaloMaskId = `grs-dependency-halo-mask-${pictureId(
-    `${rounded(width)}x${rounded(height)}|${figures.haloCuts.length}`,
-  )}`
-  const defsParts: string[] = []
-
-  const scrollClipId = `grs-scroll-clip-${pictureId(
-    `${rounded(area.x)}x${rounded(scrollTop)}|${rounded(area.width)}x${rounded(
-      areaBottom - scrollTop,
-    )}`,
-  )}`
-  if (hasPinnedTaskGroups) {
-    defsParts.push(
-      `<clipPath id="${scrollClipId}"><rect x="${rounded(area.x)}" y="${rounded(scrollTop)}"` +
-        ` width="${rounded(area.width)}" height="${rounded(areaBottom - scrollTop)}"/></clipPath>`,
-    )
-  }
-
   const links = dependencyLinkParts({
-    ...drawing,
-    haloCuts: figures.haloCuts,
-    arrowId,
-    dependencyHaloMaskId,
-    width,
-    height,
+    ...drawing, haloCuts: figures.haloCuts, arrowId: drawn.arrowId, dependencyHaloMaskId: drawn.haloMaskIdOf(figures.haloCuts.length),
+    width: drawn.width, height: drawn.height,
   })
-  defsParts.push(...links.defsParts)
   const overlays = overlayParts({ ...drawing, geometry: pulled.geometry })
   const ring = jumpLandingRingParts(viewer, drawing)
-
+  const { tentative, watermark: watermarkLayer } = tentativeAndWatermarkOf(inputs, drawn)
+  const layers = beneathLayersOf<string>({
+    grid: grid.bandParts, fills: overlays.fillParts,
+    planPinned: figures.planPartsPinned, plan: figures.planParts, guidePinned: figures.guidePartsPinned, guide: figures.guideParts,
+    actualPinned: figures.actualPartsPinned, actual: figures.actualParts,
+    baselinePinned: baselines.baselinePartsPinned, baseline: baselines.baselineParts,
+    linkPinned: links.pinnedLinkParts, link: links.linkParts,
+    parentTask: parentTaskParts(geometry, drawing.settings, drawing.themed, drawing.isOperationStateDrawn),
+    deadlinePinned: figures.deadlinePartsPinned, deadline: figures.deadlineParts,
+    overlayLines: overlays.linkParts, ringPinned: ring.pinned, ring: ring.scrolling,
+    markerPinned: figures.markerPartsPinned, resumePinned: pulled.resumePartsPinned, marker: figures.markerParts, resume: pulled.resumeParts,
+    markPinned: pulled.markPartsPinned, labelPinned: figures.labelPartsPinned, mark: pulled.markParts, label: figures.labelParts,
+    progressLine: overlays.progressLineParts, annotations: overlays.annotationParts,
+    selectedLinkPinned: links.pinnedSelectedLinkParts, selectedLink: links.selectedLinkParts, endOutline: figures.endOutlineParts,
+    taskSelection: figures.selectionParts, overlaySelection: overlays.selectionParts, handle: figures.handleParts,
+    tentative: tentative.layerParts, watermark: watermarkLayer.layerParts,
+  })
   /** @purity pure */
-  const scrolling = (drawn: readonly string[]): string => {
-    const inner = drawn.join('')
-    if (inner === '' || !hasPinnedTaskGroups) return inner
-    return `<g clip-path="url(#${scrollClipId})">${inner}</g>`
+  const scrolling = (drawnParts: readonly string[]): string => {
+    const inner = drawnParts.join('')
+    if (inner === '' || !drawn.hasPinnedTaskGroups) return inner
+    return `<g clip-path="url(#${drawn.scrollClipId})">${inner}</g>`
   }
-  const watermarkLayer = watermarkParts(area, width, watermark, themed, dark)
-  defsParts.push(...watermarkLayer.defsParts)
-
-  const tentative = tentativeLinkParts(isOperationStateDrawn ? tentativeLink : null, settings, themed, width, height)
-  defsParts.push(...tentative.defsParts)
-
-  // Trap: the rows run back to front in the order the table prints them, not in row-ID order.
   const parts = [
-    ...defsParts,
-    ...groundClipped(drawing, [
-      ...zoLayer('ZO-7', grid.bandParts),
-      ...zoLayer('ZO-14', overlays.fillParts),
-      ...zoLayer('ZO-1', [...figures.planPartsPinned, scrolling(figures.planParts)]),
-      ...zoLayer('ZO-1a', [...figures.guidePartsPinned, scrolling(figures.guideParts)]),
-      ...zoLayer('ZO-2', [...figures.actualPartsPinned, scrolling(figures.actualParts)]),
-      ...zoLayer('ZO-15', [...baselines.baselinePartsPinned, scrolling(baselines.baselineParts)]),
-      ...zoLayer('ZO-4', [...links.pinnedLinkParts, scrolling(links.linkParts), ...parentTaskParts(geometry, settings, themed, isOperationStateDrawn)]),
-      ...zoLayer('ZO-13', [...figures.deadlinePartsPinned, scrolling(figures.deadlineParts)]),
-      ...zoLayer('ZO-8', [...overlays.linkParts, ...ring.pinned, scrolling(ring.scrolling)]),
-      ...zoLayer('ZO-3', [...figures.markerPartsPinned, ...pulled.resumePartsPinned, scrolling([...figures.markerParts, ...pulled.resumeParts])]),
-      ...zoLayer('ZO-5', [...pulled.markPartsPinned, ...figures.labelPartsPinned, scrolling([...pulled.markParts, ...figures.labelParts])]),
-      ...zoLayer('ZO-16', overlays.progressLineParts),
-      ...zoLayer('ZO-9', overlays.annotationParts),
-      ...zoLayer('ZO-10', [
-        ...links.pinnedSelectedLinkParts, scrolling(links.selectedLinkParts),
-        ...figures.endOutlineParts, ...figures.selectionParts, ...overlays.selectionParts, ...figures.handleParts,
-      ]),
-      ...zoLayer('ZO-11', tentative.layerParts),
-      ...zoLayer('ZO-12', watermarkLayer.layerParts),
-    ]),
+    ...drawn.scrollClip, ...links.defsParts, ...watermarkLayer.defsParts, ...tentative.defsParts,
+    ...groundClipped(drawing, layers.flatMap((one) => zoLayer(one.row, [...one.first, scrolling(one.scrolling), ...one.after]))),
     // Why: the ruler draws in its own band, so table T-020 holds no row for it (the table's closing note).
-    ...rulerSvg(
-      layout,
-      settings,
-      regions.timeRuler,
-      schedule.project?.weekStartDay ?? DEFAULT_CALENDAR_VALUES['S-108'],
-      themed('S-146'),
-      themed('S-147'),
-      themed('S-149'),
-      weekdayWords,
-      dataRegionOf(schedule),
-    ),
+    ...rulerMarksShownAt(rulerPlanFor(inputs, drawn), 0).map((mark) => mark.svg),
   ]
-
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${rounded(width)}"` +
-    ` height="${rounded(height)}" viewBox="0 0 ${rounded(width)} ${rounded(height)}"` +
-    (isOperationStateDrawn ? ` style="${NO_TEXT_SELECTION_STYLE}"` : '') +
-    ` role="img" aria-label="${escaped(schedule.project?.title ?? '')}">` +
-    parts.join('') +
-    '</svg>'
-  )
+  return pictureHeadOf(inputs, drawn) + parts.join('') + '</svg>'
 }
 
 // Spec: IF-1, ZO-6, SL-3, FR-105, IMPS-1741, IMPS-1747
