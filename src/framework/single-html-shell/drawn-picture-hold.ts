@@ -20,6 +20,7 @@ import {
   type ScheduleLayout,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
+import { screenPulledGeometryOf } from '../../adapter/svg-renderer/svg-renderer'
 import type { DelayDiagnosticsDrawing } from './delay-diagnostics-hold'
 
 type GeometryArguments = Parameters<typeof scheduleGeometryOf>
@@ -118,7 +119,7 @@ export function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean
   return isSameShapeInputs(a, b) && isSameViewPlace(a.settings.scrollPosition, b.settings.scrollPosition) && isSameLandedLink(a.landedLink, b.landedLink)
 }
 
-// Spec: CA-1, CA-2, CA-4, IMPS-2051, IMPS-2073, IMPS-2077
+// Spec: CA-1, CA-2, CA-4, IMPS-2051, IMPS-2073, IMPS-2077, IMPS-2038, IMPS-2072
 // Why: the same objects come back while no input moved; the layout and the shapes are kept or remade together (CA-4).
 /** @purity pure */
 function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): DrawnPicture {
@@ -137,7 +138,7 @@ function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): Drawn
       schedule, settings, documentLayout.laidOut, regions, inputs.selection, inputs.dualCursor, inputs.delayDiagnostics,
       inputs.parentTaskFamilies,
     )
-  const geometry = geometryInView(scheduleGeometry, layout, regions, inputs.landedLink ?? null)
+  const geometry = screenPulledGeometryOf(geometryInView(scheduleGeometry, layout, regions, inputs.landedLink ?? null), layout, regions)
   return { inputs, documentLayout, layout, scheduleGeometry, geometry }
 }
 
