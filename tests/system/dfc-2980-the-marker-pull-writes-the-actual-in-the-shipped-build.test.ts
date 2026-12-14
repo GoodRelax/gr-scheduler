@@ -11,8 +11,7 @@ const FROM = { x: 655, y: 88 }
 const TO = { x: 768, y: 88 }
 const DRAG_THRESHOLD_PX = 6
 
-// Why: a frame between moves, as a hand makes them; the count is read in a task after the frame the move asked for,
-// which has drawn the tentative picture by then (a step that still reads otherwise goes to the retrying expect).
+// Why: a frame between moves, read in the same call (GT-2 7312c65c5 ran 30 s out); a miss goes to the retrying expect.
 /** @purity non-pure */
 async function countAfterFrame(page: Page, selector: string): Promise<number> {
   return page.evaluate(
@@ -53,8 +52,6 @@ for (const travel of [64, 66, 70, 120]) {
     await page.mouse.down()
     for (let step = 1; step <= travel; step += 1) {
       await page.mouse.move(press0.x + step, press0.y)
-      // Why: the count is read in the same call that waits the frame, one round trip a step instead of two; a step
-      // that does not read 1 there still goes to the retrying expect below (GT-2 7312c65c5: 120 px ran out of 30 s).
       const drawn = await countAfterFrame(page, `[data-figure="task-${String(uid)}-actual"]`)
       if (step > DRAG_THRESHOLD_PX && drawn !== 1) {
         await expect(

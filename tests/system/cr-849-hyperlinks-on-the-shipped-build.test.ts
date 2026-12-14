@@ -93,8 +93,7 @@ async function popupAfter(page: Page, act: () => Promise<void>, waitMs: number, 
   }
   page.context().on('page', take)
   await act()
-  // Trap: the HF-21 wait and the new tab can land past a fixed waitMs on a loaded machine (GT-2 46db53d14 read 0
-  // tabs, green on its rerun), so the expected tabs are awaited first; waitMs after them still catches an extra one.
+  // Trap: under load the HF-21 tab can open past a fixed waitMs (GT-2 46db53d14), so expected tabs come first.
   const deadline = Date.now() + POPUP_CEILING_MS
   while (opened.length < expected && Date.now() < deadline) await page.waitForTimeout(50)
   await page.waitForTimeout(waitMs)

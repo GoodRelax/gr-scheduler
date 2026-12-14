@@ -113,8 +113,7 @@ export async function readSettledDrawnSvg(page: Page): Promise<string> {
   const quietMs = 250
   const deadline = Date.now() + 30_000
   await page.waitForSelector(DRAWN_SVG, { state: 'attached' })
-  // Trap: a loaded machine can hold the frame that draws an input past quietMs, so two readings with no frame
-  // between them agree on the picture from before the input (DFC-3863); each reading therefore follows a paint.
+  // Trap: a loaded machine can hold an input's frame past quietMs, so each reading follows a paint (DFC-3863).
   await nextPaint(page)
   let previous = await readDrawnSvg(page)
   while (Date.now() < deadline) {
