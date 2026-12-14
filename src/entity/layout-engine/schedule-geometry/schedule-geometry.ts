@@ -827,8 +827,8 @@ export function geometryInView(
   }
 }
 
-// Spec: CP-6, LC-10, LC-11, RV-5, SWS-4, EL-15
-// Why: one picture laid and judged at once (the export, a tentative line, a test); every line is judged, none is held.
+// Spec: CP-6, LC-10, LC-11, RV-5, SWS-4
+// Why: one picture laid and judged at once (a tentative line, a test); every line is judged, none is held. The export is a frame.
 /** @purity pure */
 export function geometryFromLayout(...laidFrom: Parameters<typeof scheduleGeometryOf>): DrawnGeometry {
   const [, , layout, regions] = laidFrom

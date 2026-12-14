@@ -8,7 +8,7 @@ import type { DocumentSettings } from '../../entity/document-model/document-sett
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { emptySelection } from '../../entity/document-model/selection/selection'
 import { dateTextOf } from '../../entity/document-model/schedule/schedule'
-import { geometryFromLayout } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import { geometryInView, scheduleGeometryOf } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   fixedFitSpanOf,
   layoutFromSchedule,
@@ -183,13 +183,13 @@ export function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop | nul
   const document = parts.readHeld().document
   const { regions, settings, layout, dualCursor } = exportViewNow(parts, document)
   const nothingSelected = emptySelection()
-  const geometry = geometryFromLayout(
-    document.scheduleData,
-    settings,
+  // Spec: IMPS-2076, EL-15
+  // Why: the export judges its lines as a frame does, from the ends over its own lanes and band, not by walking every line.
+  const geometry = geometryInView(
+    scheduleGeometryOf(document.scheduleData, settings, layout, regions, nothingSelected, dualCursor),
     layout,
     regions,
-    nothingSelected,
-    dualCursor,
+    null,
   )
   return {
     svg: svgFromSchedule(

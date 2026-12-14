@@ -831,12 +831,12 @@ function inkOf(input: DependencyLinksInput, emphasis: Emphasis, halo: string): L
   return { halo, color: input.themed('S-159'), width, arrowId: input.arrowId, isWholeRoute: emphasis === 'landing' }
 }
 
-// Spec: GD-6, FR-009, EL-19, IMPS-375, IMPS-376, IMPS-377, IMPS-378
+// Spec: GD-6, FR-009, EL-19, IMPS-375, IMPS-376, IMPS-377, IMPS-378, IMPS-2077
 /** @purity pure */
 export function dependencyLinkParts(input: DependencyLinksInput): DependencyLinkParts {
   const { geometry, settings, themed } = input
   const parts = { linkParts: [] as string[], pinnedLinkParts: [] as string[], selectedLinkParts: [] as string[], pinnedSelectedLinkParts: [] as string[] }
-  if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || geometry.dependencies.length === 0) return { defsParts: [], ...parts }
+  if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || (geometry.everyDependency ?? geometry.dependencies).length === 0) return { defsParts: [], ...parts }
   const haloWidth = settings.dependencyWidth * NOT_STORED_DEPENDENCY_SIZES['S-224']
   const halo = `stroke="${themed('S-146')}" stroke-width="${rounded(haloWidth)}"`
   const masks: string[] = []

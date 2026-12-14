@@ -667,8 +667,8 @@ function endIndexOf(ends: IndexedEnd[]): EndIndex {
   return { ends, tallest: ends.reduce((most, one) => Math.max(most, one.bottom - one.top), 0) }
 }
 
-// Spec: IMPS-2076, EL-1, EL-2
-// Why: only a placed end can be seen: an end standing on a line has no height, so EL-1 never finds it down.
+// Spec: IMPS-2075, IMPS-2076, EL-1, EL-2
+// Why: placed ends sorted by y stand in for IMPS-2075's band-line list; a standing end has no height, so EL-1 never sees it.
 /** @purity pure */
 export function lineIndexOf(shapes: readonly DependencyGeometry[], lanes: { readonly band: LaneIndex; readonly scrolling: LaneIndex }): LineIndex {
   const band: IndexedEnd[] = []
@@ -710,7 +710,7 @@ function endsInView(index: EndIndex, frame: LineFrame, shiftY: number, into: Set
 }
 
 // Spec: IMPS-2075, IMPS-2076, IMPS-2077, EL-6, EL-19, EL-15
-// Why: in the shapes' order; isEveryLine judges every line (a one-off picture), a frame only the ends in view and landed.
+// Why: in the shapes' order; isEveryLine judges every line (a tentative line, a test), a frame only the ends in view and landed.
 /** @purity pure */
 export function drawnDependenciesOf(shapes: readonly DependencyGeometry[], index: LineIndex, frame: LineFrame,
                                     landed: { readonly predecessorUid: number; readonly successorUid: number } | null,
