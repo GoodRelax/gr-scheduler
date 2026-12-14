@@ -278,7 +278,7 @@ function bench(document: Document = templateDocument()): Bench {
       return { ok: true, openedFile: { kind: 'writable', fileName: write.suggestedFileName } }
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as any, document, SCREEN, { surface, language: 'ja' }, store)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as any, document, SCREEN, { surface, language: 'ja' }, store)
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)

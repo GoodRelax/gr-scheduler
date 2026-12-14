@@ -19,6 +19,7 @@ import {
   type FullScreenHost,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
@@ -102,7 +103,7 @@ function stage(): Stage {
     readScreenPartAt: () => null,
   }
   const loop = frameLoop(
-    { showMarqueeOverlaySvg: () => undefined, showSvg: (svg: string) => void drawn.push(svg) },
+    { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: shownAsSvg((svg: string) => void drawn.push(svg)) },
     structuredClone(TEMPLATE),
     SCREEN,
     { surface, language: 'ja' },

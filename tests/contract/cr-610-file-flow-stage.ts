@@ -370,7 +370,7 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
   const browser = standInBrowser()
   const store = fileSystemAccessFileStore(browser.environment)
   const loop = frameLoop(
-    { showSvg: () => undefined } as any,
+    { showBeneathPicture: () => undefined } as any,
     options.document ?? here(),
     SCREEN,
     { surface, language: 'ja', ...(options.readPastedRelayAddress === undefined ? {} : { readPastedRelayAddress: options.readPastedRelayAddress }), ...(options.openInNewTab === undefined ? {} : { openInNewTab: options.openInNewTab }) },

@@ -220,7 +220,7 @@ const drawnAt = (displayScale: number): FakeElement => {
     ...structuredClone(TEMPLATE),
     documentSettings: { ...TEMPLATE.documentSettings, displayScaleRatio: displayScale },
   } as unknown as Document
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   drain()
   const hasPalette = (): boolean => {
     try {

@@ -60,7 +60,7 @@ function bench(): Bench {
   } as unknown as ScreenSurface
   const shown: (PointerShape | null)[] = []
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     taskGroupDocument([{ id: ROW, parentId: null }]) as never,
     SCREEN,
     { surface, language: 'ja' },

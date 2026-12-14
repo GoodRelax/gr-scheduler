@@ -12,6 +12,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/document-code
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -164,7 +165,7 @@ function drawnPicture(): string {
   const frames = heldFrames()
   const pictures: string[] = []
   const wiring: ScreenWiring = { surface: silentSurface(() => null), language: 'en' }
-  frameLoop({ showSvg: (svg: string) => pictures.push(svg) } as never, decoded(sceneJson()), SCREEN, wiring)
+  frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => pictures.push(svg)) } as never, decoded(sceneJson()), SCREEN, wiring)
   frames()
   const last = pictures[pictures.length - 1]
   if (last === undefined) throw new Error('premise: the loop drew a picture')
@@ -275,7 +276,7 @@ function recordBench(): RecordBench {
     },
   }
   const template = decoded(JSON.parse(TEMPLATE_TEXT) as Json)
-  const loop = frameLoop({ showSvg: () => undefined } as never, template, SCREEN, wiring, undefined, undefined, clipboard)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, template, SCREEN, wiring, undefined, undefined, clipboard)
   frames()
   return {
     loop,

@@ -35,6 +35,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 function rowOf(tableId: string, specTableRowId: string): Readonly<Record<string, string>> {
   const found = specTable(tableId).rows.find((one) => one.id === specTableRowId)
@@ -167,7 +168,7 @@ const SCREEN: FrameEnvironment = {
 }
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   readonly pictures: readonly string[]
   overlay(): string
   runAnimationFrames(): void
@@ -187,9 +188,9 @@ function host(): Host {
   }
   return {
     surface: {
-      showSvg: (svg: string) => {
+      showBeneathPicture: shownAsSvg((svg: string) => {
         pictures.push(svg)
-      },
+      }),
       showMarqueeOverlaySvg: (svg: string) => {
         overlay = svg
       },

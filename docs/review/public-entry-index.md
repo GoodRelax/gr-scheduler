@@ -1119,6 +1119,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `achromatic` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#achromatic` | PI-19 | 色を、明度を保ったまま無彩色にした色。 |
 | `actualOfCustom` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#actualOfCustom` | -- | function actualOfCustom(hex: string, isDarkTheme: boolean, isMonochrome: boolean): string |
 | `bandBaselineYOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#bandBaselineYOf` | PI-19 | 帯の箱と字の大きさから、字のベースラインの縦の位置を返す —— 帯の縦の中点から、字の大きさに 表 T-201 の `S-33` を掛けた長さだけ下である。 |
+| `baselinePartsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#baselinePartsOf` | -- | function baselinePartsOf(input: Parameters<typeof baselineOutlineParts>[0]): ReturnType<typeof baselineOutlineParts> |
+| `BeneathLayer` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#BeneathLayer` | -- | interface BeneathLayer<T> |
+| `beneathLayersOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#beneathLayersOf` | -- | function beneathLayersOf<T>(sources: Readonly<Partial<Record<PictureSource, readonly T[]>>>): readonly BeneathLayer<T>[] |
+| `BeneathPicture` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#BeneathPicture` | PI-19 | 型。 |
+| `beneathPictureFromSchedule` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureFromSchedule` | PI-19 | 下の絵を断片の並び（`BeneathPicture`）で返す（表 T-065 の `IF-1`、`IMPS-2053`・`IMPS-2054`）。 |
+| `beneathPictureShiftOf` | entry | function | `src/adapter/svg-renderer/beneath-picture-pieces.ts#beneathPictureShiftOf` | PI-19 | 覚えた下の絵（`BeneathPicture`）を今のフレームの表示位置へ動かす平行移動の量（`PictureShift`）を返す。 |
 | `BeneathPointerReading` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#BeneathPointerReading` | PI-19 | 型。 |
 | `beneathPointerReadingOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#beneathPointerReadingOf` | PI-19 | 下の絵（表 T-065 の `IF-1`）が指から読むもの —— ガイドカーソルを描く点・指が中にある実績ダミーのタスク・指が掴み代に載った進捗ステータスマークのタスクを返す。 |
 | `boxOfPoints` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#boxOfPoints` | -- | function boxOfPoints(path: Path): ScreenRect \| null |
@@ -1127,11 +1133,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `colorOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorOf` | PI-19 | 表 T-236 の行 ID と、いまの色の好みから 1 色を返す。 |
 | `colorTextOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorTextOf` | PI-19 | 色を、いま描いている明暗の側の CSS の色の字にする（表 T-017b の `CV-1`・`CV-3`）。 |
 | `dataRegionOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#dataRegionOf` | -- | function dataRegionOf(schedule: ScheduleData): string |
-| `drawnBoundsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#drawnBoundsOf` | -- | function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture) |
+| `drawnBoundsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#drawnBoundsOf` | -- | function drawnBoundsOf(area: ScreenRect, picture: SchedulePicture, reach: PictureReach = { x: 0, y: 0 }) |
 | `DualCursorFollow` | entry | interface | `src/adapter/svg-renderer/svg-renderer.ts#DualCursorFollow` | -- | interface DualCursorFollow |
 | `emphasizedWidthOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#emphasizedWidthOf` | -- | function emphasizedWidthOf(own: number): number |
 | `escaped` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#escaped` | PI-19 | SVG の文字と属性の値に入れる字を逃がす（`&`・`<`・`>`・`"`）。 |
 | `figureKey` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#figureKey` | -- | function figureKey(key: string): string |
+| `groundClipped` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#groundClipped` | -- | function groundClipped( input: Pick<GridInput, 'area' \| 'settings'>, layers: readonly string[], idPrefix = 'grs-ground-clip-', |
 | `GROUP_GRID_LINE_WIDTH_PX` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#GROUP_GRID_LINE_WIDTH_PX` | PI-19 | `Task Group Grid Lines` の罫の太さ。 |
 | `inkOn` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#inkOn` | PI-19 | 色の上に置く字の色（白か黒）を、その色の明度から返す。 |
 | `isScheduleColorRow` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#isScheduleColorRow` | PI-19 | 表 T-236 の行 ID が、`colorOf` の答えられる行（日程の図も塗る行）かを返す。 |
@@ -1145,15 +1152,25 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NOT_STORED_NAME_LABEL_WEIGHT` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#NOT_STORED_NAME_LABEL_WEIGHT` | -- | const NOT_STORED_NAME_LABEL_WEIGHT: |
 | `NOT_STORED_RULER_WEEKDAY_SIZES` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#NOT_STORED_RULER_WEEKDAY_SIZES` | -- | const NOT_STORED_RULER_WEEKDAY_SIZES: |
 | `NOT_STORED_SELECTION_SIZES` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#NOT_STORED_SELECTION_SIZES` | -- | const NOT_STORED_SELECTION_SIZES: |
+| `PictureDrawing` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#PictureDrawing` | -- | type PictureDrawing = ReturnType<typeof pictureDrawingOf> |
+| `pictureDrawingOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pictureDrawingOf` | -- | function pictureDrawingOf(inputs: SvgInputs, reach?: PictureReach) |
+| `pictureHeadOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pictureHeadOf` | -- | function pictureHeadOf(inputs: SvgInputs, drawn: PictureDrawing): string |
+| `pictureId` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pictureId` | -- | function pictureId(seed: string): string |
+| `PicturePiece` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PicturePiece` | PI-19 | 型。 |
+| `PictureShift` | entry | interface | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PictureShift` | PI-19 | 型。 |
+| `PictureSource` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#PictureSource` | -- | type PictureSource = \| 'grid' \| 'fills' \| 'planPinned' \| 'plan' \| 'guidePinned' \| 'guide' \| 'actualPinned' \| 'actual' \| 'baselinePinned' \| 'baseline' \| 'link... |
+| `PieceCoordinateSpace` | entry | type | `src/adapter/svg-renderer/beneath-picture-pieces.ts#PieceCoordinateSpace` | PI-19 | 型。 |
 | `pointsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pointsOf` | -- | function pointsOf(path: Path): string |
 | `rounded` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#rounded` | PI-19 | 座標を小数 2 桁へ丸めた文字にする（`NS-3`）。 |
 | `RulerClockRow` | entry | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerClockRow` | PI-19 | 型。 |
 | `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、表示するタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
+| `rulerPlanFor` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#rulerPlanFor` | -- | function rulerPlanFor(inputs: SvgInputs, drawn: PictureDrawing): ReturnType<typeof rulerPlanOf> |
 | `SchedulePicture` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SchedulePicture` | -- | type SchedulePicture = 'screen' \| 'export' |
 | `screenPulledGeometryOf` | entry | function | `src/adapter/svg-renderer/pulled-labels.ts#screenPulledGeometryOf` | PI-19 | 画面の絵の左端と描く範囲で、表示位置へ動かした幾何（`PI-6` の `geometryInView` の答え）の中の寄せたラベル（表 T-444）を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2043`）。 |
 | `selectedLineWidth` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectedLineWidth` | -- | function selectedLineWidth(own: number, isSelected: boolean): number |
 | `selectionFrameSvg` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#selectionFrameSvg` | -- | function selectionFrameSvg(box: ScreenRect, color: string, key: string): string |
 | `svgFromSchedule` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#svgFromSchedule` | PI-19 | `FR-080` |
+| `SvgInputs` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SvgInputs` | -- | type SvgInputs = Parameters<typeof svgFromSchedule> |
 | `SvgSurface` | entry | interface | `src/adapter/svg-renderer/svg-surface.ts#SvgSurface` | PI-19 | 表 T-065 |
 | `swatchOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#swatchOf` | PI-19 | 色の欄の見本の色。 |
 | `THEME_HUE_ROSTER` | entry | const | `src/adapter/svg-renderer/svg-renderer.ts#THEME_HUE_ROSTER` | PI-19 | テーマの色相の並び（`S-73`、表 T-305）。 |
@@ -1171,10 +1188,19 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PulledLabel` | file only | interface | `src/adapter/svg-renderer/pulled-labels.ts#PulledLabel` | -- | interface PulledLabel |
 | `pulledLabelOf` | file only | function | `src/adapter/svg-renderer/pulled-labels.ts#pulledLabelOf` | -- | function pulledLabelOf(pull: LabelPull, edge: number): PulledLabel \| null |
 | `bandWidthOf` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#bandWidthOf` | -- | function bandWidthOf(input: Pick<GridInput, 'area' \| 'settings'>): number |
+| `dateGridParts` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#dateGridParts` | -- | function dateGridParts(input: GridInput): readonly string[] |
 | `GridInput` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#GridInput` | -- | interface GridInput |
 | `GridParts` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#GridParts` | -- | interface GridParts |
 | `gridParts` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#gridParts` | -- | function gridParts(input: GridInput): GridParts |
-| `rulerSvg` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerSvg` | -- | function rulerSvg( layout: ScheduleLayout, settings: DrawnSettings, band: ScreenRect, weekStart: number, ground: string, ink: string, rule: string, weekdayWo... |
+| `lanesCutGridParts` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#lanesCutGridParts` | -- | function lanesCutGridParts(input: GridInput): GridParts |
+| `PictureReach` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#PictureReach` | -- | interface PictureReach |
+| `RulerMark` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerMark` | -- | interface RulerMark |
+| `rulerMarksShownAt` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerMarksShownAt` | -- | function rulerMarksShownAt(plan: RulerPlan, shiftX: number): readonly ShownRulerMark[] |
+| `RulerPlan` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerPlan` | -- | interface RulerPlan |
+| `rulerPlanOf` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerPlanOf` | -- | function rulerPlanOf( layout: ScheduleLayout, settings: DrawnSettings, band: ScreenRect, weekStart: number, ground: string, ink: string, rule: string, weekda... |
+| `rulerSvg` | file only | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerSvg` | -- | function rulerSvg(...inputs: Parameters<typeof rulerPlanOf>): readonly string[] |
+| `ShownRulerMark` | file only | interface | `src/adapter/svg-renderer/schedule-grid.ts#ShownRulerMark` | -- | interface ShownRulerMark |
+| `DefsAndLayer` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#DefsAndLayer` | -- | interface DefsAndLayer { readonly defsParts: readonly string[]; readonly layerParts: readonly string[] } // Spec: ZO-12 /** @purity pure */ function watermar... |
 | `guideCursorPointOf` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#guideCursorPointOf` | -- | function guideCursorPointOf( regions: ScreenRegions, guideCursorMode: ViewerValues['guideCursorMode'], pointer: Point \| null, ): Point \| null |
 | `JumpLandingRing` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#JumpLandingRing` | -- | interface JumpLandingRing |
 | `jumpLandingRingParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#jumpLandingRingParts` | -- | function jumpLandingRingParts( viewer: ViewerValues, input: RingInput & Pick<OverlaysInput, 'isOperationStateDrawn'>, ): { readonly pinned: readonly string[]... |
@@ -1182,6 +1208,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `overlayParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#overlayParts` | -- | function overlayParts(input: OverlaysInput): OverlayParts |
 | `OverlaysInput` | file only | interface | `src/adapter/svg-renderer/schedule-overlays.ts#OverlaysInput` | -- | interface OverlaysInput |
 | `parentTaskParts` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#parentTaskParts` | -- | function parentTaskParts( geometry: DrawnGeometry, settings: DrawnSettings, themed: (specTableRowId: string) => string, isOperationStateDrawn: boolean, ): re... |
+| `tentativeAndWatermarkOf` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#tentativeAndWatermarkOf` | -- | function tentativeAndWatermarkOf(inputs: SvgInputs, drawn: PictureDrawing): { readonly tentative: DefsAndLayer; readonly watermark: DefsAndLayer } |
 | `watermarkSvg` | file only | function | `src/adapter/svg-renderer/schedule-overlays.ts#watermarkSvg` | -- | function watermarkSvg( area: ScreenRect, pictureWidth: number, mark: Watermark, ink: string, clipId: string, isDarkTheme: boolean, ): string |
 | `barBoxOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#barBoxOf` | -- | function barBoxOf(placed: Placed): ScreenRect |
 | `BaselineOutlineParts` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#BaselineOutlineParts` | -- | interface BaselineOutlineParts |
@@ -1190,6 +1217,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DependencyLinkParts` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#DependencyLinkParts` | -- | interface DependencyLinkParts |
 | `dependencyLinkParts` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#dependencyLinkParts` | -- | function dependencyLinkParts(input: DependencyLinksInput): DependencyLinkParts |
 | `DependencyLinksInput` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#DependencyLinksInput` | -- | interface DependencyLinksInput |
+| `endedTasksOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#endedTasksOf` | -- | function endedTasksOf(input: TaskFiguresInput): ReadonlySet<number> |
 | `HaloCut` | file only | interface | `src/adapter/svg-renderer/schedule-task-figures.ts#HaloCut` | -- | interface HaloCut |
 | `isCulled` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#isCulled` | -- | function isCulled(box: ScreenRect \| null, input: Pick<TaskFiguresInput, 'isOffScreenSkipped' \| 'drawnFrom' \| 'drawnTo' \| 'drawnLeftOf' \| 'drawnRightOf'>): bo... |
 | `landingLinkOf` | file only | function | `src/adapter/svg-renderer/schedule-task-figures.ts#landingLinkOf` | -- | function landingLinkOf(viewer: ViewerValues): string \| null |
@@ -1372,7 +1400,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `relayLinkSlotOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayLinkSlotOf` | -- | function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands: RelayLinkHands): void } |
 | `RelayPlace` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayPlace` | -- | type RelayPlace = Pick<Location, 'hash' \| 'host'> |
 | `wireAgentApiRelayLink` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#wireAgentApiRelayLink` | -- | function wireAgentApiRelayLink( running: RelayWiringLoop, relayLink: Pick<AgentApiRelayLink, 'aimAt' \| 'aimAtPasted'>, publication: AgentApiPublication, ): void |
-| `beneathPictureHoldOf` | file only | function | `src/framework/single-html-shell/beneath-picture-hold.ts#beneathPictureHoldOf` | -- | function beneathPictureHoldOf(): (...inputs: BeneathPictureInputs) => string |
+| `beneathPictureHoldOf` | file only | function | `src/framework/single-html-shell/beneath-picture-hold.ts#beneathPictureHoldOf` | -- | function beneathPictureHoldOf(): (shapes: HeldShapes, ...inputs: SvgInputs) => ShownBeneathPicture |
+| `HeldShapes` | file only | interface | `src/framework/single-html-shell/beneath-picture-hold.ts#HeldShapes` | -- | interface HeldShapes |
+| `ShownBeneathPicture` | file only | interface | `src/framework/single-html-shell/beneath-picture-hold.ts#ShownBeneathPicture` | -- | interface ShownBeneathPicture |
 | `clearBrowserStoredForReset` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#clearBrowserStoredForReset` | -- | function clearBrowserStoredForReset(): void |
 | `isStartupAgentApiEnabled` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#isStartupAgentApiEnabled` | -- | function isStartupAgentApiEnabled(): boolean |
 | `readBrowserStored` | file only | function | `src/framework/single-html-shell/browser-stored-values.ts#readBrowserStored` | -- | function readBrowserStored(row: BrowserStoredRow): string \| null |
@@ -1550,7 +1580,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
 | `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
 | `ask` | file only | function | `src/framework/single-html-shell/frame-run.ts#ask` | -- | function ask(parts: FrameLoopParts): void |
-| `beneathAndMarqueeOverlayShowerOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#beneathAndMarqueeOverlayShowerOf` | -- | function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneathSvg: string, overlaySvg: string) => string |
+| `beneathAndMarqueeOverlayShowerOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#beneathAndMarqueeOverlayShowerOf` | -- | function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneath: ShownBeneathPicture, overlaySvg: string) => () => string |
 | `environmentForRegionsOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#environmentForRegionsOf` | -- | function environmentForRegionsOf(environment: FrameEnvironment, propertyPanelWidth: number, isScheduleFiltered: boolean): ScreenEnvironment |
 | `frameValuesHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#frameValuesHoldOf` | -- | function frameValuesHoldOf() |
 | `owedOnNextFrameHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#owedOnNextFrameHoldOf` | -- | function owedOnNextFrameHoldOf() |
@@ -2754,4 +2784,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1273 name(s) leave through a public entry (666 of them published by table T-064), 1206 more are exported by a file and not by its entry.
+Totals: 1290 name(s) leave through a public entry (672 of them published by table T-064), 1219 more are exported by a file and not by its entry.

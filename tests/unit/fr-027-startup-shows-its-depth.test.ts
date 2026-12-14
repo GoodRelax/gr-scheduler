@@ -33,6 +33,7 @@ import {
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { settingNumber } from '../fixtures/setting-number'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const TEMPLATE_PATH = join(
   process.cwd(),
@@ -122,7 +123,7 @@ const REGIONS: ScreenRegions = regionsFromScreen(SCREEN, SETTINGS)
 const bootFrame = (() => {
   const painted: string[] = []
   const loop = frameLoop(
-    { showMarqueeOverlaySvg: () => undefined, showSvg: (one: string) => painted.push(one) },
+    { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: shownAsSvg((one: string) => painted.push(one)) },
     template(),
     SCREEN,
     undefined,

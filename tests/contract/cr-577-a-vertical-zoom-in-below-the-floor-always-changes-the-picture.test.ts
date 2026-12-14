@@ -449,7 +449,7 @@ function bench(document: Document): Bench {
     readFieldCommit: () => real.readFieldCommit(),
     readScreenPartAt: () => part,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)

@@ -36,6 +36,7 @@ import { validateDocument } from '../fixtures/grs-document'
 // Why: borrowed from the contract kind, as it reads a table from the .md at run time, so T-230's columns cannot fall behind.
 import { specTable } from '../contract/spec-table'
 import { storedViewPlaceOf } from '../../src/entity/document-model/document-settings/document-settings'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 // Why: BT-4 (FR-027) is the one document whose values the specification decided, so the cases build on it
 // rather than invent a second idea of what a document looks like.
@@ -183,7 +184,7 @@ const SCREEN: FrameEnvironment = {
 
 interface Host {
   readonly drawn: string[]
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
   frames(): number
 }
@@ -204,9 +205,9 @@ function host(): Host {
     drawn,
     surface: {
       showMarqueeOverlaySvg: () => undefined,
-      showSvg: (svg: string) => {
+      showBeneathPicture: shownAsSvg((svg: string) => {
         drawn.push(svg)
-      },
+      }),
     },
     runAnimationFrames: () => {
       // Why: bounded, so a loop that asks for a frame from inside a frame (NFR-010 forbids it) ends the test instead of hanging.

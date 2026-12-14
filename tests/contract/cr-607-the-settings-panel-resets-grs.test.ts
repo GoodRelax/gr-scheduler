@@ -359,7 +359,7 @@ async function bench(
   const document = structuredClone(TEMPLATE)
   const uid = firstTaskUid(document)
   const loop = startLoop(
-    { showSvg: () => undefined },
+    { showBeneathPicture: () => undefined },
     document,
     SCREEN,
     wiring,

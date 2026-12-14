@@ -334,7 +334,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language })
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)

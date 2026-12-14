@@ -17,6 +17,7 @@ import { editAnnotation } from '../../src/use-case/edit-document/edit-annotation
 import { commandsOf, commentBoxOf, documentOf, fieldOf, panelOf, itemOf, propertyLabelOf } from '../contract/cr-606-stage'
 import { specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
@@ -195,7 +196,7 @@ function stageOf(document: Document): Stage {
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
   let svg = ''
-  const loop = frameLoop({ showSvg: (drawn: string) => void (svg = drawn) } as never, document, SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((drawn: string) => void (svg = drawn)) } as never, document, SCREEN, wiring)
   drain()
   return {
     loop,

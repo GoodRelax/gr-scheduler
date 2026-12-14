@@ -91,7 +91,7 @@ function bench(document: Document, isFromTemplate: boolean): Bench {
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     document,
     SCREEN,
     { surface, language: 'ja' },

@@ -116,7 +116,7 @@ function stageOf(document: Document, screen: FrameEnvironment = SMALL_SCREEN): S
     },
   }
   const loop = frameLoop(
-    { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     document,
     screen,
     { surface, language: 'en' } as unknown as ScreenWiring,

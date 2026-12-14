@@ -29,6 +29,7 @@ import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
 import { DEFAULT_DISPLAY_RATIO, DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowOf = (tableId: string, specTableRowId: string): Readonly<Record<string, string>> => {
   const found = specTable(tableId).rows.find((row) => row.id === specTableRowId)
@@ -956,6 +957,7 @@ interface TwoPictures {
   readonly exportWhole: string
   readonly geometry: ReturnType<typeof geometryFromLayout>
   readonly ratio: number
+  readonly lanes: Box
 }
 
 const shellPictures = (schedule: ScheduleData): TwoPictures => {
@@ -967,7 +969,7 @@ const shellPictures = (schedule: ScheduleData): TwoPictures => {
     documentSettings: settings,
   } as unknown as Document
   const painted: string[] = []
-  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: (one: string) => painted.push(one) }, document, SCREEN)
+  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: shownAsSvg((one: string) => painted.push(one)) }, document, SCREEN)
   const screen = painted[painted.length - 1]
   const scene = loop.exportScene()
   const frame = loop.current()
@@ -990,6 +992,12 @@ const shellPictures = (schedule: ScheduleData): TwoPictures => {
     exportWhole: whole.svg,
     geometry: frame.geometry,
     ratio: SETTINGS_CONSTANTS.exportCanvas.width / SCREEN.width,
+    lanes: {
+      x0: frame.regions.taskGroupArea.x,
+      y0: frame.regions.taskGroupArea.y,
+      x1: frame.regions.taskGroupArea.x + frame.regions.taskGroupArea.width,
+      y1: frame.regions.taskGroupArea.y + frame.regions.taskGroupArea.height,
+    },
   }
 }
 
@@ -1051,7 +1059,18 @@ describe('EP-14 of table T-076 -- an export draws no dummy, and moves nothing', 
       figure.box !== null &&
       everyDummyX.some((x) => spansX(figure.box, x + width / 2)) &&
       onGrid(figure.box.x1 - figure.box.x0) <= onGrid(width) + GRID
+    // Why: the screen builds the lanes' grid past the drawn range (IMPS-2053); a grid figure the export keeps under
+    // the same key, or one wholly outside the lanes, is not dropped from what the screen shows.
+    const exportKeys = new Set([...pictures.exportInner.matchAll(/data-figure="([^"]*)"/g)].map((one) => one[1]))
+    const { lanes } = pictures
+    const isGridPastDrawn = (figure: Figure): boolean => {
+      const key = /data-figure="((?:task-group-[^"]*-(?:band|rule))|non-working-days|date-grid-\d+|hour-grid-\d+)"/.exec(figure.text)?.[1]
+      if (key === undefined) return false
+      const box = figure.box
+      return exportKeys.has(key) || (box !== null && (box.x1 < lanes.x0 || box.x0 > lanes.x1 || box.y1 < lanes.y0 || box.y0 > lanes.y1))
+    }
     for (const figure of onlyIn(pictures.screen, pictures.exportInner)) {
+      if (isGridPastDrawn(figure)) continue
       expect(isADummy(figure), `the export also dropped ${figure.text}`).toBe(true)
     }
 

@@ -18,6 +18,7 @@ import {
   type Stage,
 } from '../fixtures/fake-browser'
 import { pointerOf, taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -92,7 +93,7 @@ function bench(document: Record<string, unknown>, side: Side): Bench {
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   // Why: S-72 is a screen value, so the side is the one the browser hands the start.
-  const loop = frameLoop({ showSvg: (svg: string) => svgs.push(svg) } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never, document as never, SCREEN, {
     surface,
     language: 'ja',
     themePreference: side,

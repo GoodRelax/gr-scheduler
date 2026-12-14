@@ -98,7 +98,7 @@ function bench(document: Record<string, unknown>): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
   drain()
   const send = (input: Parameters<FrameLoop['receiveInput']>[0]): void => {
     loop.receiveInput(input)

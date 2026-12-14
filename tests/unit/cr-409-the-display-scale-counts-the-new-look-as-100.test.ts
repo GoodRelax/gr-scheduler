@@ -151,7 +151,7 @@ const headerAt = (scale: number): ScreenView => {
     ...structuredClone(TEMPLATE),
     documentSettings: { ...TEMPLATE.documentSettings, displayScaleRatio: scale },
   } as unknown as Document
-  frameLoop({ showSvg: () => undefined } as never, document, ENV, { surface, language: 'ja' })
+  frameLoop({ showBeneathPicture: () => undefined } as never, document, ENV, { surface, language: 'ja' })
   for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
     for (const callback of waiting.splice(0, waiting.length)) callback(turn)
   }

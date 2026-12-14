@@ -203,7 +203,7 @@ function loopOf(document: Record<string, unknown>): { loop: FrameLoop; drain(): 
     readFieldCommit: () => null,
     readScreenPartAt: () => null,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, {
     surface: surface as never,
     language: 'ja',
   })

@@ -24,6 +24,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowOf = (tableId: string, specTableRowId: string): Readonly<Record<string, string>> => {
   const found = specTable(tableId).rows.find((row) => row.id === specTableRowId)
@@ -71,7 +72,7 @@ interface Shell {
 
 function shell(env: FrameEnvironment = WINDOW, document: Document = documentOf()): Shell {
   const painted: string[] = []
-  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: (svg) => painted.push(svg) }, document, env)
+  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: shownAsSvg((svg) => painted.push(svg)) }, document, env)
   return { loop, painted }
 }
 

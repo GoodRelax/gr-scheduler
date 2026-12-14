@@ -31,6 +31,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { SCREEN as BENCH_SCREEN, day as benchDay, scheduleOf, sceneOf, taskOf } from '../unit/cr-430-cross-section-scene'
 import { specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const wholeRow = (table: string, id: string): string => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -314,12 +315,12 @@ function shellDocument(): Document {
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 
 interface Call {
-  readonly mouth: 'showSvg' | 'showMarqueeOverlaySvg'
+  readonly mouth: 'showBeneathPicture' | 'showMarqueeOverlaySvg'
   readonly svg: string
 }
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   readonly calls: Call[]
   runAnimationFrames(): void
 }
@@ -337,9 +338,9 @@ function host(): Host {
   }
   return {
     surface: {
-      showSvg: (svg) => {
-        calls.push({ mouth: 'showSvg', svg })
-      },
+      showBeneathPicture: shownAsSvg((svg) => {
+        calls.push({ mouth: 'showBeneathPicture', svg })
+      }),
       showMarqueeOverlaySvg: (svg) => {
         calls.push({ mouth: 'showMarqueeOverlaySvg', svg })
       },
@@ -402,7 +403,7 @@ function stage(): Stage {
       loop.receiveInput(input)
       pen.runAnimationFrames()
     },
-    beneathNow: () => last('showSvg'),
+    beneathNow: () => last('showBeneathPicture'),
     overlayNow: () => last('showMarqueeOverlaySvg'),
     mark: () => pen.calls.length,
   }

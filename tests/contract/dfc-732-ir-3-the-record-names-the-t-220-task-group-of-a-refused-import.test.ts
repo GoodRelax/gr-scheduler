@@ -162,7 +162,7 @@ function bench(): Bench {
       return Promise.resolve({ ok: true })
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store, undefined, clipboard)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store, undefined, clipboard)
   frames()
   return {
     loop,

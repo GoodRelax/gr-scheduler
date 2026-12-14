@@ -27,6 +27,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
@@ -138,7 +139,7 @@ const UNSETTLED_SCREEN: FrameEnvironment = {
 
 interface Host {
   readonly drawn: string[]
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   // Summary: runAnimationFrames runs what the loop asked frames for, until it asks for no more.
   runAnimationFrames(): void
   frames(): number
@@ -159,9 +160,9 @@ function host(): Host {
     drawn,
     surface: {
       showMarqueeOverlaySvg: () => undefined,
-      showSvg: (svg: string) => {
+      showBeneathPicture: shownAsSvg((svg: string) => {
         drawn.push(svg)
-      },
+      }),
     },
     runAnimationFrames: () => {
       // Why: bounded, so a loop that asks for a frame from inside a frame (NFR-010 forbids it) ends

@@ -18,6 +18,7 @@ import {
   type Stage,
 } from '../fixtures/fake-browser'
 import { NO_MODS, pointerOf, taskGroupDocument, SCREEN, taskOf, TEMPLATE } from './cr-541-stage'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 interface ProbeBench {
   readonly loop: FrameLoop
@@ -70,7 +71,7 @@ function probeBench(
     ...options.surface,
   } as unknown as ScreenSurface
   const loop = frameLoop(
-    { showSvg: (svg: string) => svgs.push(svg) } as never,
+    { showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never,
     document as never,
     SCREEN,
     { surface, language: 'ja' },
@@ -308,7 +309,7 @@ function panelBench(document: Record<string, unknown>): PanelBench {
       ? { watchFieldCommits: (drawn as unknown as Record<string, (wake: () => void) => void>)['watchFieldCommits'] }
       : {}),
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
   drain()
   benches.push({
     restore: () => {

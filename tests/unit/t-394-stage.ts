@@ -15,6 +15,7 @@ import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/s
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 export const groupIdOf = (index: number): string => `39400000-0000-4000-8000-${String(index).padStart(12, '0')}`
 
@@ -135,7 +136,7 @@ export function stage(document: Document, paletteEntry: IconId = DEPENDENCY_ARMI
           }
         : null,
   }
-  const loop = frameLoop({ showSvg: (svg: string) => void pictures.push(svg) } as never, document, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)) } as never, document, SCREEN, {
     surface,
     language: 'en',
   })

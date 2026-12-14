@@ -141,7 +141,7 @@ function stage(wish: Wish): Stage {
     asked.push(row)
     return true
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, documentOf(wish), SCREEN,
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, documentOf(wish), SCREEN,
     { surface, language: 'en', focusPropertyField } as never, undefined, () => undefined)
   drain()
   return {

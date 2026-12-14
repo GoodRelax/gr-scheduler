@@ -173,7 +173,7 @@ export function exportStage(
     rasterizePng: () => Promise.resolve({ ok: true as const, pngBytes: new Uint8Array([137, 80, 78, 71]) }),
   }
   const loop = frameLoop(
-    { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     document,
     screen,
     { surface, language } as unknown as ScreenWiring,

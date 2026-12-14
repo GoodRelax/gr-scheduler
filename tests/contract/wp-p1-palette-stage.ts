@@ -80,7 +80,7 @@ export async function paletteStage(options: PaletteStageOptions = {}): Promise<P
   const emptied = documentFromJson(EMPTY_DOCUMENT_TEXT)
   if (!emptied.ok) throw new Error('the bundled empty document is not GRS JSON')
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     options.document ?? here(),
     SCREEN,
     { surface, language: 'ja', readWatermarkUnlockAnswer: unlockPassword },

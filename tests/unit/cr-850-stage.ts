@@ -239,7 +239,7 @@ export function stage(scene: Scene): Stage {
     readScreenPartAt: (): ScreenPart | null => aimed,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)

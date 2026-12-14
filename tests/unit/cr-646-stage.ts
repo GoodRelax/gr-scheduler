@@ -331,7 +331,7 @@ export function stage(document: Document, emptyDocument?: Document): Stage {
     dayWidthPx: (PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x) * dayWidthPxOf({}),
   }
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     drawn as Document,
     SCREEN,
     wiring,

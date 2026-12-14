@@ -246,7 +246,7 @@ function host() {
     return ++handle
   }
   return {
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     runAnimationFrames: (): void => {
       // Why: bounded, so a loop that asks for a frame from inside a frame (NFR-010 forbids it)
       // ends the test instead of hanging it.

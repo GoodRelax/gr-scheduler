@@ -17,6 +17,7 @@ import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layo
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowCells = (table: string, id: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -614,7 +615,7 @@ describe(`DC-8 -- ${DC_8_WIDTH}`, () => {
       readFieldCommit: () => null,
       readScreenPartAt: (): ScreenPart | null => aimed,
     }
-    const loop = frameLoop({ showSvg: (svg: string) => void (shown = svg) } as never, shellDocument(), SCREEN, {
+    const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never, shellDocument(), SCREEN, {
       surface,
       language: 'en',
     })

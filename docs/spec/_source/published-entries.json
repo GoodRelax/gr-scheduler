@@ -3714,6 +3714,64 @@
      }
     },
     {
+     "name": "beneathPictureFromSchedule",
+     "note": {
+      "ja": [
+       "下の絵を断片の並び（`BeneathPicture`）で返す（表 T-065 の `IF-1`、`IMPS-2053`・`IMPS-2054`）。",
+       "受けるものは `svgFromSchedule` の引数の組と、覚えた下の絵（無ければ `null`）であり、画面の絵（`'screen'`）だけを組む —— エクスポートの絵（`FR-080`）は `svgFromSchedule` のままである。",
+       "覚えた下の絵を `beneathPictureShiftOf` が動かせるときは、その絵の断片を動かして返し、動かせないときは組み直す。",
+       "組み直す範囲は、覚えた下の絵の倍率と今の倍率が違うとき（ズーム）だけ描く範囲であり、ほか（覚えた下の絵が無いときを含む）は組む範囲である（表 T-071 の `CA-1` の ③）。",
+       "`SingleHtmlShell` が断片を覚えて `IF-1` へ渡すので公開した"
+      ]
+     }
+    },
+    {
+     "name": "beneathPictureShiftOf",
+     "note": {
+      "ja": [
+       "覚えた下の絵（`BeneathPicture`）を今のフレームの表示位置へ動かす平行移動の量（`PictureShift`）を返す。",
+       "⭐ 表 T-071 の `CA-1` の ③ の組み直す契機の ②（描く範囲が組む範囲の外へ出るフレームの前、倍率が錨のときと違う）のどちらかが当たるときは `null` を返す —— ② の判じの持ち主はこの関数だけであり、①（読むもの・画面の領域が変わった）は判じない。",
+       "`SingleHtmlShell`（`UF-206`）は `null` のとき下の絵を組み直す"
+      ]
+     }
+    },
+    {
+     "name": "BeneathPicture",
+     "note": {
+      "ja": [
+       "型。",
+       "下の絵の断片の並びと、錨（断片を組んだフレームの表示位置）と、組む範囲と、絵の外枠（幅・高さ・`viewBox`）"
+      ]
+     }
+    },
+    {
+     "name": "PicturePiece",
+     "note": {
+      "ja": [
+       "型。",
+       "断片 1 つ —— 鍵（表 T-020 の層の行と、描く物の ID の組）・層・座標・切り抜き（`'lanes'`・`'belowBand'`・`'none'`）・文字列（`IF-1`）"
+      ]
+     }
+    },
+    {
+     "name": "PieceCoordinateSpace",
+     "note": {
+      "ja": [
+       "型。",
+       "断片の座標 —— `'document'`（文書の座標）・`'band'`（帯の座標）・`'screen'`（画面の座標）（`IF-1`、`IMPS-2074`）"
+      ]
+     }
+    },
+    {
+     "name": "PictureShift",
+     "note": {
+      "ja": [
+       "型。",
+       "平行移動の量 —— 文書の座標の断片を動かす横と縦の 2 つの数（`IF-1`）"
+      ]
+     }
+    },
+    {
      "name": "beneathPointerReadingOf",
      "note": {
       "ja": [
