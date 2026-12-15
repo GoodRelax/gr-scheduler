@@ -23,6 +23,7 @@ import {
   scrollPositionWrite,
 } from './input-command-translator'
 import { modifierCombosOf } from './shortcut-keys'
+import { grabbedTaskGroupId } from './task-group-grab'
 import {
   bothAxesZoomAnswer,
   isPlaceSeatedIn,
@@ -69,6 +70,19 @@ function isWheelHere(context: InputContext, x: number, y: number): boolean {
   if (context.isSurfaceStanding) return false
   const region = regionAtPointer(context.regions, x, y)
   return region !== null && region !== 'appHeader'
+}
+
+// Spec: IMPS-2079, MK-10
+// Why: the answer commandFromInput's isBrowserDefaultStopped gives a wheel, read off the gates commandFromWheel and
+// taskGroupGrabWheel pass before they translate; every answer past those gates stops the default, so nothing is laid out.
+/** @purity pure */
+export function isWheelBrowserDefaultStopped(input: WheelInput, context: InputContext): boolean {
+  const press = context.pressed
+  if (press !== null && grabbedTaskGroupId(press) !== null) return true
+  const { isPlain: plain, isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isAltOnly: altOnly, isCtrlShift: ctrlShift } =
+    modifierCombosOf(input.modifiers)
+  if (!(plain || ctrl || shiftOnly || altOnly || ctrlShift) || !isWheelHere(context, input.x, input.y)) return false
+  return press !== null || !(plain && input.scrollPx.y === 0)
 }
 
 

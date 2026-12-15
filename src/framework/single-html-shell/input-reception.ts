@@ -19,6 +19,7 @@ import {
   isLandingMarkKeptBy,
   isPlainEnterKey,
   isTypedIntoSearchWord,
+  isWheelBrowserDefaultStopped,
   KEY,
   markerOperatedTaskUidOf,
   screenEventFromInput,
@@ -591,5 +592,6 @@ export function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput
   if (isWindowOrDividerGrabPress(input, parts.screen?.surface)) return true
   if (isLeftToTheHost(input, parts.screen?.surface)) return false
   if (startsNoTextSelection(parts, input, frame)) return true
-  return commandFromInput(input, context).isBrowserDefaultStopped
+  // Spec: IMPS-2079
+  return input.kind === 'wheel' ? isWheelBrowserDefaultStopped(input, context) : commandFromInput(input, context).isBrowserDefaultStopped
 }

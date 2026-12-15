@@ -112,7 +112,7 @@ import {
 } from './task-group-grab'
 import { commandFromTaskGroupPanelEntry } from './task-group-tree-entrances'
 import { commandFromKey, isViewScaleKey } from './shortcut-keys'
-import { commandFromWheel } from './wheel-input'
+import { commandFromWheel, isWheelBrowserDefaultStopped } from './wheel-input'
 import {
   fitWrites,
   keyZoomFactor,
@@ -576,7 +576,7 @@ export interface ScrollAnchor {
 
 export type ScrollPosition = NonNullable<DocumentSettings['scrollPosition']>
 
-export { settingsOf }
+export { isWheelBrowserDefaultStopped, settingsOf }
 
 /** @purity pure */
 export function heldScrollAnchorOf(settings: DocumentSettings): ScrollAnchor {
