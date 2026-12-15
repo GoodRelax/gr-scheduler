@@ -744,12 +744,12 @@ function lineRegionOf(
 
 // Spec: EL-13
 /** @purity pure */
-function nearnessOf(line: DrawnDependency, farUid: number, shapes: readonly TaskShape[], index: number): number[] {
+function nearnessOf(line: DrawnDependency, farUid: number, tasks: readonly TaskGeometry[], index: number): number[] {
   const first = line.points[0]
   const last = line.points[line.points.length - 1]
   if (first === undefined || last === undefined) return [index]
   const far = farUid === line.successorUid ? last : first
-  const farStart = shapes.find((one) => one.task.taskUid === farUid)?.planBand?.x ?? far.x
+  const farStart = bandOfBar(tasks.find((one) => one.taskUid === farUid)?.plan ?? null)?.x ?? far.x
   return [Math.hypot(last.x - first.x, last.y - first.y), -farStart, -index]
 }
 
@@ -837,18 +837,15 @@ type LineRegions = {
   readonly mark: Region | null
 }
 
-type DeadlineBox = { readonly taskUid: number; readonly box: ScreenRect }
-
-// Why: no region depends on the point; built once per drawn geometry, not once per input (a walk of every Task).
+// Spec: IMPS-2052
+// Why: the lines are the frame's own (IMPS-2076), built once per drawn geometry; the Tasks are asked per point (near).
 export interface PointerWalk {
   readonly geometry: DrawnGeometry
   readonly landed: LandedLink
   readonly sizes: GrabSizes
-  readonly shapes: readonly TaskShape[]
-  readonly taskRegions: readonly Region[]
+  readonly reach: number
   readonly linesOnShape: readonly LineRegions[]
   readonly linesOffShape: readonly LineRegions[]
-  readonly deadlineBoxes: readonly DeadlineBox[]
 }
 
 /** @purity pure */
@@ -868,48 +865,62 @@ function linesOf(geometry: DrawnGeometry, sizes: GrabSizes, isOnShape: boolean, 
   })
 }
 
-/** @purity pure */
-function deadlineBoxesOf(geometry: DrawnGeometry): readonly DeadlineBox[] {
-  const cut = geometry.pinnedBand ?? null
-  const boxes: DeadlineBox[] = []
-  for (const task of geometry.tasks) {
-    const mark = task.deadline ?? null
-    const box = cutRect(mark === null ? null : boxOfPath(mark.outline), cut, isScrolling(cut, task.taskUid))
-    if (box !== null) boxes.push({ taskUid: task.taskUid, box })
-  }
-  return boxes
-}
-
 // Spec: IMPS-1492, IMPS-1493
 /** @purity pure */
 export function pointerWalkOf(geometry: DrawnGeometry, sizes: GrabSizes, landed: LandedLink = null): PointerWalk {
-  const cut = geometry.pinnedBand ?? null
-  const shapes = geometry.tasks.map(shapeOf)
   return {
     geometry,
     landed,
     sizes,
-    shapes: shapes.map((shape) => cutShape(shape, cut)),
-    taskRegions: shapes.flatMap((shape) =>
-      regionsOfTask(shape, sizes)
-        .filter((one): one is Region => one !== null)
-        .map((one) => cutCovers(one, cut, isScrolling(cut, shape.task.taskUid)))),
+    reach: Math.max(...Object.values(sizes)),
     linesOnShape: linesOf(geometry, sizes, true, landed),
     linesOffShape: linesOf(geometry, sizes, false, landed),
-    deadlineBoxes: deadlineBoxesOf(geometry),
   }
+}
+
+// Spec: IMPS-2052, IMPS-1609
+// Why: each region regionsOfTask makes stands within one box of the shape grown by the widest grab size -- a milestone's
+// plan reaches S-278 of its width (GA-15), the marker reaches where it stands off (GA-18); near none, it claims nothing.
+/** @purity pure */
+function isShapeNear(shape: TaskShape, x: number, y: number, walk: PointerWalk): boolean {
+  const plan = shape.planBand
+  const widen = plan === null || shape.family !== 'milestone' ? 0 : (plan.width * Math.max(0, walk.sizes['S-278'] - 1)) / 2
+  const marker = shape.markerBox
+  const standsOff = shape.task.marker?.standsOffX ?? null
+  const boxes = [plan === null ? null : grown(plan, widen, 0), shape.actualBand, shape.dummyInk, shape.resumeBox,
+    marker === null || standsOff === null ? marker : merged(marker, { x: standsOff, y: marker.y, width: 0, height: marker.height }),
+    ...shape.task.fadeHandles.map(/** @purity pure */ (one) => ({ x: one.x, y: one.y, width: 0, height: 0 }))]
+  return boxes.some(/** @purity pure */ (box) => box !== null && isInsideRect(x, y, grown(box, walk.reach, walk.reach)))
+}
+
+type NearTasks = { readonly shapes: readonly TaskShape[]; readonly regions: readonly Region[] }
+
+// Spec: IMPS-2052, IMPS-1493
+/** @purity pure */
+function nearTasksOf(walk: PointerWalk, x: number, y: number): NearTasks {
+  const cut = walk.geometry.pinnedBand ?? null
+  const shapes: TaskShape[] = []
+  const regions: Region[] = []
+  for (const task of walk.geometry.tasks) {
+    const shape = shapeOf(task)
+    if (!isShapeNear(shape, x, y, walk)) continue
+    const isCut = isScrolling(cut, task.taskUid)
+    shapes.push(cutShape(shape, cut))
+    for (const one of regionsOfTask(shape, walk.sizes)) if (one !== null) regions.push(cutCovers(one, cut, isCut))
+  }
+  return { shapes, regions }
 }
 
 // Trap: the nearness walks every shape, so it is asked only of a mark that covers the point.
 /** @purity pure */
-function claimingRegions(walk: PointerWalk, x: number, y: number, isOnShape: boolean): readonly Region[] {
-  const out = walk.taskRegions.filter((region) => region.covers(x, y))
+function claimingRegions(walk: PointerWalk, near: NearTasks, x: number, y: number, isOnShape: boolean): readonly Region[] {
+  const out = near.regions.filter((region) => region.covers(x, y))
   const isInkOnlyInPlanEndGrab = !isOnShape && out.some((region) => region.type === 'planEnd')
   for (const { line, index, region, mark } of isOnShape ? walk.linesOnShape : walk.linesOffShape) {
     const answering = isInkOnlyInPlanEndGrab ? walk.linesOnShape[index]?.region ?? null : region
     if (isCovering(answering, x, y)) out.push(answering)
     if (mark !== null && line.continuation !== null && mark.covers(x, y)) {
-      out.push({ ...mark, nearness: nearnessOf(line, line.continuation.farUid, walk.shapes, index) })
+      out.push({ ...mark, nearness: nearnessOf(line, line.continuation.farUid, walk.geometry.tasks, index) })
     }
   }
   return out
@@ -924,11 +935,11 @@ function keptOnTheShape(regions: readonly Region[], covered: readonly TaskShape[
 }
 
 // Spec: HT-2
-// Trap: a dependency line is not a Task, so it never falls out here.
+// Trap: a dependency line is not a Task, so it never falls out here; each place a claimed Task is drawn is read, the last one standing.
 /** @purity pure */
 function keptByVerticalNearness(
   regions: readonly Region[],
-  shapes: readonly TaskShape[],
+  tasks: readonly TaskGeometry[],
   y: number,
 ): readonly Region[] {
   const claimed = new Set(
@@ -936,10 +947,8 @@ function keptByVerticalNearness(
   )
   if (claimed.size < 2) return regions
   const distances = new Map<number, number>()
-  for (const shape of shapes) {
-    if (claimed.has(shape.task.taskUid)) {
-      distances.set(shape.task.taskUid, verticalDistanceOf(shape, y))
-    }
+  for (const task of tasks) {
+    if (claimed.has(task.taskUid)) distances.set(task.taskUid, verticalDistanceOf(shapeOf(task), y))
   }
   const nearest = Math.min(...distances.values())
   return regions.filter((one) => one.taskUid === null || distances.get(one.taskUid) === nearest)
@@ -996,13 +1005,13 @@ function isInsideOrNull(box: ScreenRect | null, x: number, y: number): boolean {
 
 // Spec: GR-23, T-267, IMPS-1621, IMPS-1625, IMPS-1742, IMPS-1692, IMPS-1608
 /** @purity pure */
-function scheduleShapeHitOf(walk: PointerWalk, covered: readonly TaskShape[], x: number, y: number): Hit | null {
+function scheduleShapeHitOf(walk: PointerWalk, near: NearTasks, covered: readonly TaskShape[], x: number, y: number): Hit | null {
   const isOnShape = covered.length > 0
-  const claiming = claimingRegions(walk, x, y, isOnShape)
+  const claiming = claimingRegions(walk, near, x, y, isOnShape)
   const kept = isOnShape
     ? keptOnTheShape(claiming, covered)
-    : keptByVerticalNearness(claiming, walk.shapes, y)
-  const isOnMarkerBox = walk.shapes.some(
+    : keptByVerticalNearness(claiming, walk.geometry.tasks, y)
+  const isOnMarkerBox = near.shapes.some(
     (one) => isInsideOrNull(one.markerBox, x, y) || isInsideOrNull(one.resumeBox, x, y),
   )
   return bestOf(kept, orderFor(isOnShape, isOnMarkerBox), x, y)
@@ -1167,8 +1176,12 @@ function parentTaskLinkHitOf(geometry: DrawnGeometry, x: number, y: number): Hit
 
 // Spec: GR-26, DA-2, DA-6
 /** @purity pure */
-function deadlineHintOf(boxes: readonly DeadlineBox[], x: number, y: number): HintHolder | null {
-  const found = boxes.find((one) => isInsideRect(x, y, one.box))
+function deadlineHintOf(geometry: DrawnGeometry, x: number, y: number): HintHolder | null {
+  const cut = geometry.pinnedBand ?? null
+  const found = geometry.tasks.find(/** @purity pure */ (task) => {
+    const box = cutRect(task.deadline ? boxOfPath(task.deadline.outline) : null, cut, isScrolling(cut, task.taskUid))
+    return box !== null && isInsideRect(x, y, box)
+  })
   return found === undefined ? null : { kind: 'deadline', taskUid: found.taskUid }
 }
 
@@ -1189,7 +1202,7 @@ function baselineHintOf(geometry: DrawnGeometry, x: number, y: number): HintHold
 // Why: the press rows in their printed order with the two hint rows set between; the first row holding the point answers, and one with no hint answers none.
 /** @purity pure */
 function hintPastNotesOf(walk: PointerWalk, pressed: Hit | null, x: number, y: number): HintHolder | null {
-  const deadline = deadlineHintOf(walk.deadlineBoxes, x, y)
+  const deadline = deadlineHintOf(walk.geometry, x, y)
   if (deadline !== null) return deadline
   if (pressed === null) return baselineHintOf(walk.geometry, x, y)
   return pressed.item.kind === 'task' ? { kind: 'task', taskUid: pressed.item.taskUid } : null
@@ -1205,10 +1218,11 @@ export interface PointerAnswers {
 // Trap: keep the printed order -- the notes, the schedule shapes, the status line; sorting by row ID reverses it.
 /** @purity pure */
 export function answersAtPointer(walk: PointerWalk, x: number, y: number): PointerAnswers {
-  const covered = walk.shapes.filter((one) => isOnTheDrawnShape(one, x, y))
+  const near = nearTasksOf(walk, x, y)
+  const covered = near.shapes.filter((one) => isOnTheDrawnShape(one, x, y))
   const note = noteHitOf(walk.geometry, x, y, walk.sizes, covered.length > 0)
   if (note !== null) return { hit: note, hint: null }
-  const shape = scheduleShapeHitOf(walk, covered, x, y)
+  const shape = scheduleShapeHitOf(walk, near, covered, x, y)
   return {
     hit: pulledLabelHitOf(walk.geometry, walk.sizes, x, y) ?? shape ?? statusLineHitOf(walk.geometry, x, y, walk.sizes) ?? parentTaskLinkHitOf(walk.geometry, x, y),
     hint: hintPastNotesOf(walk, shape, x, y),
