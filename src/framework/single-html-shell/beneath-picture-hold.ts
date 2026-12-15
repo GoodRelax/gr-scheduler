@@ -18,7 +18,7 @@ import {
   type svgFromSchedule,
   type ViewerValues,
 } from '../../adapter/svg-renderer/svg-renderer'
-import { isSameData, isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+import { isSameData, isSameRecord, isSameScreenRegions, isSameSettingsApartFrom } from './drawn-picture-hold'
 
 type SvgInputs = Parameters<typeof svgFromSchedule>
 
@@ -78,7 +78,7 @@ function keysOf(shapes: HeldShapes, inputs: SvgInputs): { readonly still: StillK
   }
 }
 
-const ZOOM_SETTINGS: ReadonlySet<string> = new Set(['dayWidthPx', 'verticalZoom'])
+const ZOOM_SETTINGS: ReadonlySet<string> = new Set<keyof DocumentSettings>(['dayWidthPx', 'verticalZoom'])
 
 // Why: settings compare as data; a zoom (S-75, S-76) is no read, beneathPictureShiftOf judges it (CA-1 3, trigger 2).
 // Trap: the view place (S-77, S-78) is no key: the still pieces are moved to it (IMPS-2053).
@@ -92,7 +92,7 @@ function stillChangeOf(held: StillKey, now: StillKey): 'none' | 'zoom' | 'reads'
     isSameRecord(held.viewer, now.viewer, isSameData) &&
     isSameData(held.watermark, now.watermark) &&
     isSameData(held.weekdayWords, now.weekdayWords) &&
-    isSameRecord(held.settings, now.settings, (x, y, key) => key === 'scrollPosition' || ZOOM_SETTINGS.has(key) || isSameData(x, y)) &&
+    isSameSettingsApartFrom(held.settings, now.settings, ZOOM_SETTINGS) &&
     isSameScreenRegions(held.regions, now.regions) &&
     isSameData(held.hovered, now.hovered)
   )
