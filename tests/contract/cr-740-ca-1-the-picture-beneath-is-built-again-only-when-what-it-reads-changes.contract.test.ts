@@ -58,9 +58,9 @@ describe('CR-740 the manuscript these cases are driven by', () => {
     expect(CA_1).toContain(clause)
   })
 
-  it('T-071 CA-2 and CA-4 count the three carry-overs of CA-1 that their own key renews', () => {
-    expect(wholeRow('T-071', 'CA-2')).toContain('CA-1 の後段の 3 つはフレームの先頭で作り直さない')
-    expect(wholeRow('T-071', 'CA-4')).toContain('CA-1 の後段の 3 つは、本行の外である')
+  it('T-071 CA-2 and CA-4 name the carry-overs of CA-1 that their own key renews', () => {
+    expect(wholeRow('T-071', 'CA-2')).toContain('CA-1 の後段の持ち越し（① 〜 ④）はフレームの先頭で作り直さない')
+    expect(wholeRow('T-071', 'CA-4')).toContain('CA-1 の後段の持ち越し（① 〜 ④）は、本行の外である')
   })
 })
 
