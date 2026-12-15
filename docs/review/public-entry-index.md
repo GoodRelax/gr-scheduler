@@ -589,7 +589,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PointerAnswers` | entry | interface | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#PointerAnswers` | PI-7 | 型。 |
 | `PointerResolution` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#PointerResolution` | -- | type PointerResolution = 'press' \| 'doubleClick' \| 'hint' |
 | `PointerWalk` | entry | interface | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#PointerWalk` | PI-7 | 型。 |
-| `pointerWalkOf` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#pointerWalkOf` | PI-7 | 描いた幾何と掴み代の大きさ（`grabSizesOf` の答え）から、点に依らない当たりの領域 —— タスクの形・掴みの領域・依存線の領域・期限の箱 —— を 1 度に組んで答える。 |
+| `pointerWalkOf` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#pointerWalkOf` | PI-7 | 描いた幾何と掴み代の大きさ（`grabSizesOf` の答え）から、点に依らない当たりの領域 —— 依存線の領域 —— を 1 度に組んで答える。 |
 | `rightOf` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#rightOf` | -- | function rightOf(box: ScreenRect): number |
 | `selectionWithinDrawn` | entry | function | `src/entity/layout-engine/item-hit-area/drawn-selection.ts#selectionWithinDrawn` | PI-7 | 選択から、幾何に描かれていないタスクを外した選択を答える。 |
 | `selectionWithinDrawnTaskGroups` | entry | function | `src/entity/layout-engine/item-hit-area/drawn-selection.ts#selectionWithinDrawnTaskGroups` | PI-7 | `selectionWithinDrawn` の答えに、表 T-023c が名指さないタスクグループ —— ピン止めの帯に入りきらないタスクグループ（`FR-098`）と、段数の安全弁（表 T-014 の `ST-7`）が置かなかったタスクグループ —— のタスクを戻した選択を答える。 |
