@@ -5,23 +5,27 @@
 
 import { dayOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
+  documentLayoutOf,
   fitZoom,
   fixedFitSpanOf,
   groupDepthLimit,
   heightToNextTaskGroupOf,
+  layoutInView,
   mayReachStackSafetyCap,
   taskGroupIdsAtZoomY,
   taskGroupAnchorIn,
-  taskGroupPlacesAtZoomY,
   xFromDay,
+  type DocumentLayout,
   type TaskGroupPlacement,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { drawnSettingsOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   SETTINGS_BOUNDS,
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   automaticallyShownDepthOf,
+  withVerticalZoomRatio,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
@@ -50,6 +54,8 @@ import {
   settingOr,
   settingsOf,
 } from './input-command-translator'
+import type { WheelInput } from './input-source'
+import { modifierCombosOf } from './shortcut-keys'
 
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 const DEFAULT_VERTICAL_ZOOM = SETTINGS_DEFAULTS['verticalZoom.ratio'] as number
@@ -511,35 +517,71 @@ function dayHeldStill(
   return dayAnchorAt(context, centerX - (centerX - area.x) / factor)
 }
 
-// Spec: IMPS-1484, IMPS-1485, IMPS-1589
+export interface LaidAtZoom {
+  readonly documentLayout: DocumentLayout
+  readonly laidWith: {
+    readonly schedule: ScheduleData
+    readonly settings: DocumentSettings
+    readonly regions: ScreenRegions
+    readonly taskGroupControlsHeightPx: number | undefined
+    readonly shownTaskUids: null
+  }
+}
+
+// Spec: T-068, IMPS-2051, IMPS-2080
+/** @purity pure */
+function laidAtZoomOf(context: InputContext, settings: DocumentSettings, zoomY: number): LaidAtZoom {
+  const laidWith = {
+    schedule: context.document.scheduleData,
+    settings: withVerticalZoomRatio(settings, zoomY),
+    regions: context.regions,
+    taskGroupControlsHeightPx: context.taskGroupControlsHeightPx,
+    shownTaskUids: null,
+  }
+  const documentLayout = documentLayoutOf(laidWith.schedule, laidWith.settings, laidWith.regions, undefined, laidWith.taskGroupControlsHeightPx)
+  return { documentLayout, laidWith }
+}
+
+interface TaskGroupHeld {
+  readonly anchor: TaskGroupAnchor | null
+  readonly laid: LaidAtZoom | null
+}
+
+const NO_TASK_GROUP_HELD: TaskGroupHeld = { anchor: null, laid: null }
+
+// Spec: IMPS-1484, IMPS-1485, IMPS-1589, IMPS-2080
 /** @purity pure */
 function taskGroupHeldStill(
   context: InputContext,
   zoomX: number | null,
   vertical: VerticalZoomPlace | null,
   centerY: number,
-): TaskGroupAnchor | null {
-  if (vertical === null) return null
+): TaskGroupHeld {
+  if (vertical === null) return NO_TASK_GROUP_HELD
   const on = zoomOnScreen(context)
   const willBe = verticalRatioWithinBounds(context, vertical.ratio)
-  if (!(willBe > 0) || (willBe === on.y && vertical.depth === on.depth)) return null
+  if (!(willBe > 0) || (willBe === on.y && vertical.depth === on.depth)) return NO_TASK_GROUP_HELD
   const seat = scrolledAnchor(context, 0, 0)
   const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
   // Trap: lay the candidate out at the new zoomX too: lanes follow horizontal overlap (ST-2, ST-3).
-  const after = taskGroupPlacesAtZoomY(
-    context.document.scheduleData,
+  const laid = laidAtZoomOf(
+    context,
     {
       ...settingsAtDepth(settingsAtZoom(settingsOf(context.document), zoomX === null ? on.x : zoomWithinBounds(context, zoomX), null), vertical.depth),
       scrollPosition: scrollPositionOf(seat),
     },
-    context.regions,
     willBe,
-    context.taskGroupControlsHeightPx,
-  ).filter((taskGroup) => taskGroup.isPinned !== true)
+  )
+  const after = layoutInView(laid.documentLayout, laid.laidWith.settings, context.regions).taskGroups.filter((taskGroup) => taskGroup.isPinned !== true)
   const landed = taskGroupPointIn(after, held)
   const topEdge = topEdgeIn(after, seat)
-  if (landed === null || topEdge === null) return null
-  return taskGroupAnchorIn(after, topEdge + (landed - centerY), seat)
+  if (landed === null || topEdge === null) return { anchor: null, laid }
+  return { anchor: taskGroupAnchorIn(after, topEdge + (landed - centerY), seat), laid }
+}
+
+interface ZoomWritesLaid {
+  readonly writes: readonly DocumentCommand[]
+  readonly laid: LaidAtZoom | null
 }
 
 // Spec: FR-016, OP-10, IMPS-1589
@@ -550,10 +592,10 @@ function placeHeldStill(
   vertical: VerticalZoomPlace | null,
   centerX: number,
   centerY: number,
-): readonly DocumentCommand[] {
+): ZoomWritesLaid {
   const day = dayHeldStill(context, zoomX, centerX)
-  const row = taskGroupHeldStill(context, zoomX, vertical, centerY)
-  if (day === null && row === null) return placeSeated(context)
+  const { anchor: row, laid } = taskGroupHeldStill(context, zoomX, vertical, centerY)
+  if (day === null && row === null) return { writes: placeSeated(context), laid }
   const seat = scrolledAnchor(context, 0, 0)
   const heldDay = day ?? seat
   const heldTaskGroup = row ?? seat
@@ -564,9 +606,21 @@ function placeHeldStill(
     scrollTaskGroupFraction: heldTaskGroup.scrollTaskGroupFraction,
   }
   if (!isPlaceNamed(context.document.scheduleData, to.scrollDate, to.scrollTaskGroupId)) {
-    return placeSeated(context)
+    return { writes: placeSeated(context), laid }
   }
-  return isScrollPositionInForce(context, to) ? [] : [scrollPositionWrite(to)]
+  return { writes: isScrollPositionInForce(context, to) ? [] : [scrollPositionWrite(to)], laid }
+}
+
+/** @purity pure */
+function zoomWritesLaid(
+  context: InputContext,
+  zoomX: number | null,
+  vertical: VerticalZoomPlace | null,
+  pointerX: number | null,
+  pointerY: number | null,
+): ZoomWritesLaid {
+  const place = placeHeldStill(context, zoomX, vertical, zoomCenterX(context, pointerX), zoomCenterY(context, pointerY))
+  return { writes: [...place.writes, zoomCommand(context, zoomX, vertical)], laid: place.laid }
 }
 
 // Spec: FR-016
@@ -578,10 +632,63 @@ export function zoomWrites(
   pointerX: number | null,
   pointerY: number | null,
 ): readonly DocumentCommand[] {
-  return [
-    ...placeHeldStill(context, zoomX, vertical, zoomCenterX(context, pointerX), zoomCenterY(context, pointerY)),
-    zoomCommand(context, zoomX, vertical),
-  ]
+  return zoomWritesLaid(context, zoomX, vertical, pointerX, pointerY).writes
+}
+
+type HeldNotch = Pick<WheelInput, 'x' | 'y' | 'notches' | 'modifiers'>
+
+interface NotchesApplied {
+  readonly on: ZoomOnScreen
+  readonly zoomX: number | null
+  readonly vertical: VerticalZoomPlace | null
+  readonly conversion: readonly DocumentCommand[]
+  readonly endShown: TranslatedInput['verticalZoomEndShown']
+}
+
+// Spec: IMPS-2080, IMPS-2057, IMPS-2056, MK-2, MK-3, MK-4
+// Why: each notch steps from the zoom and depth the notches before it reached, as one written notch at a time would.
+/** @purity pure */
+function notchApplied(context: InputContext, before: NotchesApplied, notch: HeldNotch): NotchesApplied {
+  const factor = Math.pow(context.zoomStep, -notch.notches)
+  const { isCtrlOnly: isBoth, isShiftOnly: isTimeOnly } = modifierCombosOf(notch.modifiers)
+  const conversion = before.conversion.length === 0 && factor > 1 && !isTimeOnly ? zoomInConversionWrites(context) : before.conversion
+  const on = before.on
+  const zoomX = isBoth || isTimeOnly ? zoomTimesFrom(context, on, factor, 'x') : null
+  const stepped = isTimeOnly ? null : verticalZoomStepOf(convertedForZoomIn(context, conversion), on, factor)
+  const vertical = stepped ?? (isBoth ? { ratio: on.y, depth: on.depth } : null)
+  const isVerticalOnly = !isBoth && !isTimeOnly
+  return {
+    on: {
+      x: zoomX === null ? on.x : zoomWithinBounds(context, zoomX),
+      y: vertical === null ? on.y : verticalRatioWithinBounds(context, vertical.ratio),
+      depth: vertical === null ? on.depth : vertical.depth,
+    },
+    zoomX: zoomX ?? before.zoomX,
+    vertical: vertical ?? before.vertical,
+    conversion,
+    endShown: isVerticalOnly ? (stepped === null ? { end: factor < 1 ? 'min' : 'max', zoomY: on.y } : undefined) : before.endShown,
+  }
+}
+
+export interface WheelZoomNotchesAnswer {
+  readonly translated: TranslatedInput
+  readonly laid: LaidAtZoom | null
+}
+
+// Spec: IMPS-2080, IMPS-2057, IMPS-1589, IMPS-1484, OP-10, PI-18
+// Why: the place is read off the drawn picture under the last notch's centre and laid out once, at the zoom and depth
+// all the notches reached; the writes are commandFromInput's own for one notch.
+/** @purity pure */
+export function wheelZoomNotchesAnswer(notches: readonly HeldNotch[], context: InputContext): WheelZoomNotchesAnswer {
+  const start: NotchesApplied = { on: zoomOnScreen(context), zoomX: null, vertical: null, conversion: [], endShown: undefined }
+  const applied = notches.reduce((before: NotchesApplied, notch) => notchApplied(context, before, notch), start)
+  const ended = applied.endShown === undefined ? {} : { verticalZoomEndShown: applied.endShown }
+  const last = notches[notches.length - 1]
+  if (last === undefined || (applied.zoomX === null && applied.vertical === null)) {
+    return { translated: { ...changedInOrder([applied.conversion]), ...ended }, laid: null }
+  }
+  const zoom = zoomWritesLaid(context, applied.zoomX, applied.vertical, last.x, last.y)
+  return { translated: { ...changedInOrder([applied.conversion, zoom.writes]), ...ended }, laid: zoom.laid }
 }
 
 const FIT_ASKED: ShowModeEvent = { type: 'fitPressed' }

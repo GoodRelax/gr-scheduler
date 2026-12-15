@@ -139,7 +139,7 @@ export { commandFromFieldCommit } from './field-commit'
 export { isScrollbarThumbPress } from './frame-drags'
 export { diagnosisRowAskedOf, isPointerRelease, markerOperatedTaskUidOf, screenEventFromFieldCommit, screenEventFromInput } from './screen-state-input'
 export { selectionFromInput } from './selection-input'
-export { fitWrites, settingsAtDepth, taskGroupBandCeilingOf, zoomEntranceEndsOf } from './zoom-and-fit'
+export { fitWrites, settingsAtDepth, taskGroupBandCeilingOf, wheelZoomNotchesAnswer, zoomEntranceEndsOf } from './zoom-and-fit'
 
 export type PressRow = 'PTD-7' | 'PTD-1' | 'PTD-2' | 'PTD-3' | 'PTD-4' | 'PTD-4a' | 'PTD-5'
 
