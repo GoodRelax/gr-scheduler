@@ -498,7 +498,7 @@ function keptOnTheShape(regions: readonly Region[], covered: readonly TaskShape[
 // Spec: HT-2
 // Trap: a dependency line is not a Task, so it never falls out here; a claimed Task is read where it is drawn near the point.
 /** @purity pure */
-function keptByVerticalNearness(
+export function keptByVerticalNearness(
   regions: readonly Region[],
   shapes: readonly TaskShape[],
   y: number,
@@ -509,7 +509,8 @@ function keptByVerticalNearness(
   if (claimed.size < 2) return regions
   const distances = new Map<number, number>()
   for (const shape of shapes) {
-    if (claimed.has(shape.task.taskUid)) distances.set(shape.task.taskUid, verticalDistanceOf(shape, y))
+    const uid = shape.task.taskUid
+    if (claimed.has(uid)) distances.set(uid, Math.min(distances.get(uid) ?? Infinity, verticalDistanceOf(shape, y)))
   }
   const nearest = Math.min(...distances.values())
   return regions.filter((one) => one.taskUid === null || distances.get(one.taskUid) === nearest)

@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Selection } from '../../src/entity/document-model/selection/selection'
-import { answersAtPointer, grabSizesOf, pointerWalkOf } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
-import { nearTasksOf } from '../../src/entity/layout-engine/item-hit-area/task-grab-regions'
+import { answersAtPointer, grabSizesOf, keptByVerticalNearness, pointerWalkOf, type Region } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
+import { nearTasksOf, type TaskShape } from '../../src/entity/layout-engine/item-hit-area/task-grab-regions'
 import type { DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { drawnPictureHoldOf } from '../../src/framework/single-html-shell/drawn-picture-hold'
 import { SCENES, viewPlacesOf } from './cr-896-scene'
@@ -81,5 +81,23 @@ describe('CR-899 / SCN-129 -- the pointer searches the Tasks in vertical order',
       checked += 1
     }
     expect(checked, 'premise: the scenes draw many Tasks').toBeGreaterThan(0)
+  })
+})
+
+
+const shapeAt = (taskUid: number, top: number) => ({ task: { taskUid }, drawn: [{ band: { x: 0, y: top, width: 100, height: 4 } }] }) as unknown as TaskShape
+const claimOf = (taskUid: number) => ({ taskUid }) as unknown as Region
+
+// Spec: HT-2, FR-098
+describe('CR-899 / HT-2 -- a Task drawn twice is measured from its nearer shape', () => {
+  it('keeps the Task whose nearer copy is closer than the other Task, whichever copy comes last', () => {
+    const claims = [claimOf(1), claimOf(2), claimOf(1)]
+    const y = 50
+    const near = shapeAt(1, y - 5)
+    const between = shapeAt(2, y + 2)
+    const far = shapeAt(1, y + 3)
+    for (const shapes of [[near, between, far], [far, between, near]]) {
+      expect(keptByVerticalNearness(claims, shapes, y).map((one) => one.taskUid)).toEqual([1, 1])
+    }
   })
 })
