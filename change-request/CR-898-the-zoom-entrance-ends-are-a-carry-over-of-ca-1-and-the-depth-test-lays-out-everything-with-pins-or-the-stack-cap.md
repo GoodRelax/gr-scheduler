@@ -39,7 +39,9 @@
 | 1 | 持ち越し ④（ズームの入口の端の答え）の対象・鍵・許す古さ・持ち主。持ち越しの数を 3 から 4 へ | 表 T-071 の `CA-1` | `docs/spec/spec-ch5-02.md` |
 | 2 | 「後段の 3 つ」を「後段の持ち越し（① 〜 ④）」へ | 表 T-071 の `CA-2`・`CA-4` | `docs/spec/spec-ch5-02.md` |
 | 3 | 持ち主のユニットに ④ を書く | 表 T-075 の `UF-240` | `docs/spec/spec-ch5-01.md` |
-| 4 | ピン止めか安全弁のあるときの例外と理由 | 表 T-743 の `IMPS-2056` | `docs/spec/spec-ch4-17.md` |
+| 4 | ピン止めか安全弁のあるときの例外と理由。⛔ に「下の例外を除く」 | 表 T-743 の `IMPS-2056` | `docs/spec/spec-ch4-17.md` |
+| 4a | 刻みごとの深さの試しに、例外のときの `LC-1`〜`LC-11` の全体を含める | 表 T-743 の `IMPS-2057` | `docs/spec/spec-ch4-17.md` |
+| 4b | `CA-1` の ③ の組み直す契機の印を ①・② から ⓐ・ⓑ へ（持ち越しの番号と紛れないため） | 表 T-071 の `CA-1`、表 T-075 の `UF-206`、表 T-064 の `PI-19` の `beneathPictureShiftOf` | `docs/spec/spec-ch5-02.md`・`docs/spec/spec-ch5-01.md`・`docs/spec/_source/published-entries.json`（`npm run gen:entries` で `_assets/tbl-published-entries.md`） |
 | 5 | 原稿を読む契約試験の文を、2 の文に合わせる | — | `tests/contract/cr-740-ca-1-the-picture-beneath-is-built-again-only-when-what-it-reads-changes.contract.test.ts` |
 | 6 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
 
@@ -58,7 +60,7 @@
 
 ## 4. 数
 
-新しい行 0、直した行 5（`CA-1`・`CA-2`・`CA-4`・`UF-240`・`IMPS-2056`）、新しい場面 0。
+新しい行 0、直した行 8（`CA-1`・`CA-2`・`CA-4`・`UF-240`・`UF-206`・`PI-19`・`IMPS-2056`・`IMPS-2057`）、新しい場面 0。
 
 ## 5. 試験
 
@@ -76,3 +78,11 @@ PR の本文に書く。本 CR は基準線に行を足さない。
 
 - `defects.md` の `DFC-2540`: 「2026-12-15 `CR-898` が `zoomEntranceEndsHoldOf` を 表 T-071 の `CA-1` の ④ に書き、`CA-2`・`CA-4` を数に頼らない言い方にした。残りは `parent-task-hold.ts`・`shown-tasks-hold.ts` と、`src/framework` の作り置きの全数の数え直し。」
 - レビューの 重-2（`IMPS-2056` の例外）は `CR-898` が閉じた。`defects.md` に行を起こしていれば、閉じたと書く。
+
+## 9. PR 122 のレビューへの対応（`/mnt/project-files/cr-898/pr122-reviewer-findings.md`、重 1・中 1・軽 1）
+
+| 指摘 | 対応 |
+| --- | --- |
+| 重-1 最後の ⚠️ の条件が例外の条件と食い違う | 最後の ⚠️ を「ピン止めしたタスクグループが無く、どのタスクグループのタスクの数も `S-89` 以下の文書では」にし、例外と同じ語で書いた（コードの `mayReachStackSafetyCap` の条件） |
+| 中-1 ⛔ が無条件、`IMPS-2057` に例外が届かない | ⛔ に「（下の例外を除く）」を足した。`IMPS-2057` のダッシュの後を「刻みごとの深さの試し（`LC-1`・`LC-2` と、例外のときの `LC-1`〜`LC-11` の全体）は、刻みの数だけ走ってよい」にした（コードは刻みごとに `taskGroupIdsAtZoomY` を呼ぶ） |
+| 軽-1 持ち越しの ① 〜 ④ と ③ の中の契機の ①・② が紛れる | ③ の中の契機の印を ⓐ・ⓑ に変え、`UF-206` と `PI-19` の `beneathPictureShiftOf` の説明も合わせた。cr-740 の試験は契機の印を読まないので変えていない |
