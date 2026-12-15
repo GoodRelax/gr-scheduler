@@ -79,10 +79,10 @@ function isWheelHere(context: InputContext, x: number, y: number): boolean {
 export function isWheelBrowserDefaultStopped(input: WheelInput, context: InputContext): boolean {
   const press = context.pressed
   if (press !== null && grabbedTaskGroupId(press) !== null) return true
-  const { isPlain: plain, isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isAltOnly: altOnly, isCtrlShift: ctrlShift } =
-    modifierCombosOf(input.modifiers)
-  if (!(plain || ctrl || shiftOnly || altOnly || ctrlShift) || !isWheelHere(context, input.x, input.y)) return false
-  return press !== null || !(plain && input.scrollPx.y === 0)
+  const combos = modifierCombosOf(input.modifiers)
+  const isAssigned = combos.isPlain || combos.isCtrlOnly || combos.isShiftOnly || combos.isAltOnly || combos.isCtrlShift
+  if (!isAssigned || !isWheelHere(context, input.x, input.y)) return false
+  return press !== null || !(combos.isPlain && input.scrollPx.y === 0)
 }
 
 

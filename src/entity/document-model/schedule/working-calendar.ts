@@ -560,7 +560,8 @@ export interface WorkingDayWalker {
 /** @purity pure */
 export function workingDayWalkerOf(within: WorkingCalendar): WorkingDayWalker {
   const index = indexOfCalendar(within)
-  const dateFrom = /** @purity pure */ (from: CalendarDay, workingDays: number): CalendarDay => {
+  /** @purity pure */
+  const dateFrom = (from: CalendarDay, workingDays: number): CalendarDay => {
     const step = workingDays < 0 ? -1 : 1
     let remaining = Math.abs(workingDays)
     let at = serial(from)
@@ -575,7 +576,8 @@ export function workingDayWalkerOf(within: WorkingCalendar): WorkingDayWalker {
   }
   return {
     dateFromWorkingDays: dateFrom,
-    lastDayForLength: /** @purity pure */ (start, length) => {
+    /** @purity pure */
+    lastDayForLength: (start, length) => {
       if (length === 0) return start
       if (length < 0) return dateFrom(start, length)
       let at = serial(start)

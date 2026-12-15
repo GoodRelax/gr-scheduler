@@ -625,14 +625,8 @@ function zoomWritesLaid(
 
 // Spec: FR-016
 /** @purity pure */
-export function zoomWrites(
-  context: InputContext,
-  zoomX: number | null,
-  vertical: VerticalZoomPlace | null,
-  pointerX: number | null,
-  pointerY: number | null,
-): readonly DocumentCommand[] {
-  return zoomWritesLaid(context, zoomX, vertical, pointerX, pointerY).writes
+export function zoomWrites(...asked: Parameters<typeof zoomWritesLaid>): readonly DocumentCommand[] {
+  return zoomWritesLaid(...asked).writes
 }
 
 type HeldNotch = Pick<WheelInput, 'x' | 'y' | 'notches' | 'modifiers'>
@@ -656,18 +650,24 @@ function notchApplied(context: InputContext, before: NotchesApplied, notch: Held
   const zoomX = isBoth || isTimeOnly ? zoomTimesFrom(context, on, factor, 'x') : null
   const stepped = isTimeOnly ? null : verticalZoomStepOf(convertedForZoomIn(context, conversion), on, factor)
   const vertical = stepped ?? (isBoth ? { ratio: on.y, depth: on.depth } : null)
-  const isVerticalOnly = !isBoth && !isTimeOnly
   return {
-    on: {
-      x: zoomX === null ? on.x : zoomWithinBounds(context, zoomX),
-      y: vertical === null ? on.y : verticalRatioWithinBounds(context, vertical.ratio),
-      depth: vertical === null ? on.depth : vertical.depth,
-    },
+    on: onScreenAfter(context, on, zoomX, vertical),
     zoomX: zoomX ?? before.zoomX,
     vertical: vertical ?? before.vertical,
     conversion,
-    endShown: isVerticalOnly ? (stepped === null ? { end: factor < 1 ? 'min' : 'max', zoomY: on.y } : undefined) : before.endShown,
+    endShown: isBoth || isTimeOnly ? before.endShown : verticalEndShownOf(stepped, factor, on),
   }
+}
+
+/** @purity pure */
+function onScreenAfter(context: InputContext, on: ZoomOnScreen, zoomX: number | null, vertical: VerticalZoomPlace | null): ZoomOnScreen {
+  if (vertical === null) return { ...on, x: zoomX === null ? on.x : zoomWithinBounds(context, zoomX) }
+  return { x: zoomX === null ? on.x : zoomWithinBounds(context, zoomX), y: verticalRatioWithinBounds(context, vertical.ratio), depth: vertical.depth }
+}
+
+/** @purity pure */
+function verticalEndShownOf(stepped: VerticalZoomPlace | null, factor: number, on: ZoomOnScreen): TranslatedInput['verticalZoomEndShown'] {
+  return stepped === null ? { end: factor < 1 ? 'min' : 'max', zoomY: on.y } : undefined
 }
 
 export interface WheelZoomNotchesAnswer {

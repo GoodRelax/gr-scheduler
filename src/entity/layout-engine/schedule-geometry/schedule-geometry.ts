@@ -708,7 +708,6 @@ export function scheduleGeometryOf(
       tasks.push({ ...taskGeometryOf(inputs, task, placed), hasPlanDates: hasPlanDates(task), taskGroupId: placed.taskGroupId })
     }
   }
-
   const highlights = highlightGeometry(schedule, layout)
   const dependencies = dependenciesOf(schedule, inputs, regions)
   return {
@@ -755,18 +754,25 @@ function taskSpanOf(task: TaskGeometry, at: number): TaskSpanIndex['spans'][numb
 
 /** @purity pure */
 function taskOrderOf(tasks: readonly TaskGeometry[], layout: ScheduleLayout): ScheduleGeometry['taskOrder'] {
-  const pinnedIds = new Set(layout.taskGroups.filter((one) => one.isPinned === true).map((one) => one.taskGroupId))
+  const pinnedIds = pinnedTaskGroupIdsIn(layout)
   const band: TaskSpanIndex['spans'][number][] = []
   const scrolling: TaskSpanIndex['spans'][number][] = []
   tasks.forEach(/** @purity non-pure */ (task, at) => {
     const span = taskSpanOf(task, at) ?? { at, top: Infinity, bottom: -Infinity }
     ;(task.taskGroupId !== undefined && pinnedIds.has(task.taskGroupId) ? band : scrolling).push(span)
   })
-  const indexOf = (spans: TaskSpanIndex['spans'][number][]): TaskSpanIndex => {
-    spans.sort((one, other) => one.top - other.top || one.at - other.at)
-    return { spans, tallest: spans.reduce((most, one) => Math.max(most, one.bottom - one.top), 0) }
-  }
-  return { band: indexOf(band), document: indexOf(scrolling) }
+  return { band: spanIndexOf(band), document: spanIndexOf(scrolling) }
+}
+
+/** @purity pure */
+function spanIndexOf(unsorted: readonly TaskSpanIndex['spans'][number][]): TaskSpanIndex {
+  const spans = [...unsorted].sort((one, other) => one.top - other.top || one.at - other.at)
+  return { spans, tallest: spans.reduce((most, one) => Math.max(most, one.bottom - one.top), 0) }
+}
+
+/** @purity pure */
+function pinnedTaskGroupIdsIn(layout: ScheduleLayout): ReadonlySet<string> {
+  return new Set(layout.taskGroups.filter((one) => one.isPinned === true).map((one) => one.taskGroupId))
 }
 
 // Spec: IMPS-2053
@@ -900,7 +906,7 @@ export function geometryInView(
   const shift = viewShiftOf(laid, layout)
   const isHeld = layout === laid
   const inputs: GeometryInputs = isHeld ? remade.inputs : { ...remade.inputs, layout }
-  const pinnedIds = new Set(layout.taskGroups.filter((one) => one.isPinned === true).map((one) => one.taskGroupId))
+  const pinnedIds = pinnedTaskGroupIdsIn(layout)
   const tasks = isHeld ? geometry.tasks : geometry.tasks.map((task) =>
     movedTaskGeometry(task, shift.x, task.taskGroupId !== undefined && pinnedIds.has(task.taskGroupId) ? 0 : shift.y))
   const highlights = isHeld ? geometry.highlightBoxes : highlightGeometry(remade.schedule, layout)
