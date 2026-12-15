@@ -72,7 +72,7 @@ import {
   standingNoticesIn,
 } from './screen-session-queries'
 import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
-import { isSameData, isSameRecord, isSameScreenRegions, type LentDocumentLayout } from './drawn-picture-hold'
+import { isSameScreenRegions, isSameSettingsApartFrom, type LentDocumentLayout } from './drawn-picture-hold'
 import { applyHeldZoomNotches } from './input-reception'
 import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
@@ -102,16 +102,6 @@ interface HeldZoomEnds {
   readonly ends: ZoomEntranceEnds
 }
 
-// Why: the view place only shifts task groups and days; it changes no task group's height, order or the stored zoom.
-const VIEW_PLACE_FIELDS: ReadonlySet<string> = new Set<keyof DocumentSettings>([
-  'scrollPosition',
-])
-
-/** @purity pure */
-function isSameApartFromViewPlace(a: DocumentSettings, b: DocumentSettings): boolean {
-  return isSameRecord(a, b, (x, y, key) => VIEW_PLACE_FIELDS.has(key) || isSameData(x, y))
-}
-
 // Trap: away from the stored zoom the drawn zoom is a fit read off the drawn layout, so only then is the layout a key.
 /** @purity pure */
 function isSameZoomEndsInputs(held: HeldZoomEnds, now: Omit<HeldZoomEnds, 'ends'>): boolean {
@@ -120,7 +110,8 @@ function isSameZoomEndsInputs(held: HeldZoomEnds, now: Omit<HeldZoomEnds, 'ends'
   return (
     held.document.scheduleData === now.document.scheduleData &&
     held.taskGroupControlsHeightPx === now.taskGroupControlsHeightPx &&
-    isSameApartFromViewPlace(settingsOf(held.document), settingsOf(now.document)) &&
+    // Why: the view place only shifts task groups and days; it changes no task group's height, order or the stored zoom.
+    isSameSettingsApartFrom(settingsOf(held.document), settingsOf(now.document)) &&
     isSameScreenRegions(held.regions, now.regions)
   )
 }

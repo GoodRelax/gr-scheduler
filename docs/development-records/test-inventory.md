@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1445 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 289 | 5035 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 290 | 5041 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1084 | 13678 | 13 | 1 | 14 | 6 |
+| **all** | | | 1085 | 13684 | 13 | 1 | 14 | 6 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -76,12 +76,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (289) -- listing only
+## 6. The unit files kept for now (290) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 55 of 289.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 55 of 290.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -332,6 +332,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/t-727-a-left-exit-route-is-the-mirrored-rule.test.ts` | - | - | FR-009, T-222, T-727 |
 | `tests/unit/uf-105-fill-task-group-title-tree.test.ts` | fillTaskGroupTitleTree (non-pure) | - | FR-098 |
 | `tests/unit/uf-123-session-effects.test.ts` | runSessionEffects (non-pure), unwiredEffect (pure) | - | FR-088, FR-156, FR-157, T-280, T-286, T-289, T-290, T-292, T-293 |
+| `tests/unit/uf-161-an-unmoved-view-hands-back-the-same-settings.test.ts` | heldViewPlaceOf (non-pure), isSameSettingsApartFrom (pure), regionsFromScreen (pure) | - | 3 rows |
 | `tests/unit/uf-165-png-or-notice.test.ts` | pngOrNotice (non-pure) | - | FR-025, FR-080, T-233 |
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | answerRelayedCall (non-pure) | - | T-107 |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | agentApiRelayLinkOf (non-pure), wireAgentApiRelayLink (non-pure) | - | T-077 |
@@ -1400,6 +1401,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/t-727-a-left-exit-route-is-the-mirrored-rule.test.ts` | 1 | FR-009 | - | T-222, T-727 | AT-46 | - | - | - | - |
 | `tests/unit/uf-105-fill-task-group-title-tree.test.ts` | 3 | FR-098 | - | - | HF-19, U-22, UF-105 | - | - | - | - |
 | `tests/unit/uf-123-session-effects.test.ts` | 10 | FR-088, FR-156, FR-157 | - | T-280, T-286, T-289, T-290, T-292, T-293 | AG-14, DC-9, SD-5, UF-123 | - | - | - | - |
+| `tests/unit/uf-161-an-unmoved-view-hands-back-the-same-settings.test.ts` | 6 | - | - | - | CA-1, OP-10, UF-161 | - | - | - | - |
 | `tests/unit/uf-165-png-or-notice.test.ts` | 6 | FR-025, FR-080 | - | T-233 | IO-4, IO-6, RS-42, RS-43, S-81, S-217, UF-165 | - | - | - | - |
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | 15 | - | - | T-107 | AG-9a, AG-12, AM-25, ED-2, UF-185, UF-188 | - | - | - | - |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | 6 | - | - | T-077 | AG-12, AG-14, UF-188 | - | - | - | - |

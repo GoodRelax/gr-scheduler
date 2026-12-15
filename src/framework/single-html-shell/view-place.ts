@@ -13,6 +13,7 @@ import { isPlaceNamed } from '../../use-case/show-range/show-range'
 import { NOT_STORED_ZOOM_STEP, settingsAtDepth, type InputContext } from '../../adapter/input-command-translator/input-command-translator'
 import type { FrameEnvironment, FrameLoopHands } from './frame-loop'
 import { isSameEnvironment } from './frame-run'
+import { isSameData } from './drawn-picture-hold'
 import { readToday } from './clock-readers'
 
 const NOT_STORED_ZOOM = zoomStepAndBounds()
@@ -62,7 +63,7 @@ function viewPlaceOf(settings: DocumentSettings): ViewPlace {
 
 // Why: the held depth is laid over the stored one it was solved against (OP-10); a depth written since then stands.
 /** @purity pure */
-function withViewPlace(stored: DocumentSettings, place: ViewPlace, storedDepthAtFit: number | null): DocumentSettings {
+function placedSettingsOf(stored: DocumentSettings, place: ViewPlace, storedDepthAtFit: number | null): DocumentSettings {
   const ratio = place.verticalZoom?.ratio
   const verticalZoom = ratio === undefined ? stored.verticalZoom : { ...stored.verticalZoom, ratio }
   const placed = { ...stored, ...place, ...(verticalZoom === undefined ? {} : { verticalZoom }) }
@@ -70,6 +71,20 @@ function withViewPlace(stored: DocumentSettings, place: ViewPlace, storedDepthAt
   if (depth === undefined) return placed
   const storedDepth = automaticallyShownDepthOf(stored)
   return storedDepth === null || storedDepth === storedDepthAtFit ? settingsAtDepth(placed, depth) : placed
+}
+
+// Spec: CA-1, OP-10
+// Why: the same settings as last time come back as the same object, so every hold downstream keys on identity.
+// Trap: the place is laid over a new object (and a new verticalZoom) on every call; compared by identity, nothing is held.
+/** @purity pure */
+function withViewPlace(
+  stored: DocumentSettings,
+  place: ViewPlace,
+  storedDepthAtFit: number | null,
+  previous: DocumentSettings | null,
+): DocumentSettings {
+  const placed = placedSettingsOf(stored, place, storedDepthAtFit)
+  return previous !== null && isSameData(previous, placed) ? previous : placed
 }
 
 /** @purity pure */
@@ -251,11 +266,17 @@ interface HeldFit {
 }
 
 /** @purity pure */
-function heldFitViewOf(taken: HeldFit, document: Document, stored: DocumentSettings, environment: FrameEnvironment): ViewSettings | null {
+function heldFitViewOf(
+  taken: HeldFit,
+  document: Document,
+  stored: DocumentSettings,
+  environment: FrameEnvironment,
+  previous: DocumentSettings | null,
+): ViewSettings | null {
   if (!isSameEnvironment(taken.environment, environment) || !storedNamesAPlace(document, taken.place)) return null
   // Trap: the place alone is laid over; the whole held object would freeze every other
   // setting the author switches while no place is seated.
-  return { settings: withViewPlace(stored, taken.place, taken.storedDepth), isAtStoredZoom: taken.isAtStoredZoom }
+  return { settings: withViewPlace(stored, taken.place, taken.storedDepth, previous), isAtStoredZoom: taken.isAtStoredZoom }
 }
 
 /** @purity non-pure */
@@ -267,6 +288,7 @@ export function heldViewPlaceOf(
   let fromStartupTemplate = isStartedFromTemplate === true
   let regionsLastSeated: ScreenRegions | null = null
   let fitHeldForNoPlace: HeldFit | null = null
+  let fitSettingsLastShown: DocumentSettings | null = null
 
   const shownDepths = shownDepthHoldOf(hands)
 
@@ -276,15 +298,20 @@ export function heldViewPlaceOf(
     regionsLastSeated = regions
     if (storedNamesAPlace(document, stored)) {
       fitHeldForNoPlace = null
+      fitSettingsLastShown = null
       return { settings: stored, isAtStoredZoom: true }
     }
     const taken = fitHeldForNoPlace
-    const heldView = taken === null ? null : heldFitViewOf(taken, document, stored, hands.readEnvironment())
-    if (heldView !== null) return heldView
+    const heldView = taken === null ? null : heldFitViewOf(taken, document, stored, hands.readEnvironment(), fitSettingsLastShown)
+    if (heldView !== null) {
+      fitSettingsLastShown = heldView.settings
+      return heldView
+    }
     const environment = hands.readEnvironment()
     const view = viewSettings(document, stored, regions, fromStartupTemplate, readToday(), environment.taskGroupControlsHeightPx)
     const storedDepth = automaticallyShownDepthOf(stored)
     fitHeldForNoPlace = { environment, place: viewPlaceOf(view.settings), isAtStoredZoom: view.isAtStoredZoom, storedDepth }
+    fitSettingsLastShown = view.settings
     return view
   }
 
@@ -295,6 +322,7 @@ export function heldViewPlaceOf(
   /** @purity non-pure */
   function forgetFitForNoPlace(): void {
     fitHeldForNoPlace = null
+    fitSettingsLastShown = null
     shownDepths.forget()
   }
 
