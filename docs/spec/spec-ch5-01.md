@@ -524,7 +524,7 @@ src/
 | UF-30 | `InputCommandTranslator` | `input-command-translator.ts` | `pure` | `CP-18` の残り —— 入力の種類と押した所から、答える兄弟を選ぶ（表 T-023a・表 T-109）。<br>兄弟が共有する語彙と補助 —— 出力の型、日とタスクグループの座標、スクロールの錨 —— を持つ。<br>縦軸の上限の字と帯を、コピーせずに `PI-5`・`PI-37` へ問う | `FR-016`（`OW-3`）・`FR-034`（`OW-1`）・`FR-040`（`OW-4`）・`FR-070`（`OW-3`） |
 | UF-90 | `InputCommandTranslator` | `shortcut-keys.ts` | `pure` | 打鍵を、表 T-036 の割当に従って操作へ変える | — |
 | UF-91 | `InputCommandTranslator` | `wheel-input.ts` | `pure` | ホイールの回転を、表 T-023 の `MK-1` 〜 `MK-5` に従ってスクロールかズームへ変える。<br>ホイールのブラウザーの既定動作を止めるかを、命令に翻訳せずに決める（`MK-10`、`NFR-002` の 表 T-743 の `IMPS-2079`） | — |
-| UF-92 | `InputCommandTranslator` | `zoom-and-fit.ts` | `pure` | `Schedule Canvas` の倍率を決めて書き込む —— 1 段のズームと、全体表示。<br>ホイールのズームでは、ズームの中心の下に留める日付とタスクグループを渡し、次のフレームの割り付けから留める表示位置を求める（`NFR-002` の 表 T-743 の `IMPS-2080`） | — |
+| UF-92 | `InputCommandTranslator` | `zoom-and-fit.ts` | `pure` | `Schedule Canvas` の倍率を決めて書き込む —— 1 段のズームと、全体表示。<br>フレームの先頭で、持っていたホイールのズームの刻みを当て、倍率と深さと、ズームの中心の下を留める表示位置を、1 度だけ作る割り付けから求める（`NFR-002` の 表 T-743 の `IMPS-2080`） | — |
 | UF-93 | `InputCommandTranslator` | `display-scale-steps.ts` | `pure` | 表示の倍率を 1 段動かし、`Task Group Lanes` の中点の日とタスクグループを留める（`FR-039`・表 T-252） | — |
 | UF-94 | `InputCommandTranslator` | `frame-drags.ts` | `pure` | 画面の枠の UI パーツ —— パレットのグリップ・スクロールバー・パネルの境 —— を引いた量を、位置と幅の書き込みに変える | — |
 | UF-95 | `InputCommandTranslator` | `dual-cursor-input.ts` | `pure` | `Dual Cursor` の入口の押下とチャートの押下を、表 T-029a に従って日の置き場と追う側に変える | — |

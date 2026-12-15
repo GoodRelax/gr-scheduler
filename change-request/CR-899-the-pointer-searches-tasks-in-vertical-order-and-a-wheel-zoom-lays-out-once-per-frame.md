@@ -24,18 +24,20 @@
 
 規則 07 の **R1b**（EARS・文の決まり・重複・食い違い）、**R2 の「キャッシュ方針」**（`R2.20`）、**R2 の部品の責務**（表 T-276 の `UD-1`、1 つの問いに 1 つの持ち主）、**R6**（Gherkin）。
 
-- 出たこと（キャッシュ方針）: 新しいキャッシュは足していない。`IMPS-2078` の縦の順の並びは `ScheduleGeometry` の一部で、`CA-1` が `ScheduleGeometry` と一緒に持ち越す（`IMPS-2076` の端の並びと同じ形）。`IMPS-2080` で次のフレームへ渡す留める点は、入力が次のフレームに負うもの（表 T-075 の `UF-240` の「次のフレームに負うもの」）であり、1 フレームで消える。`IMPS-2081` の暦の索引は 1 回の計算の中で作って捨てる覚えで、`IMPS-2071` と同じく 4 点を行に書き、表 T-071 の後の 1 文から指した。
-- 出たこと（部品の責務）: 掴み代の幾何（表 T-266）と応える順（表 T-267・表 T-268・表 T-023d）は、変わる理由が別なので、`ItemHitArea` の中で `task-grab-regions.ts`（`UF-255`）と `item-hit-area.ts`（`UF-7`）に分けた（表 T-063 の `UT-16`）。表示位置を留める規則（`IMPS-1589`・`IMPS-1484`）は今までどおり `InputCommandTranslator` の `zoom-and-fit.ts`（`UF-92`）が持ち、`SingleHtmlShell` は呼ぶだけにした（`PI-18` の `zoomHeldPlaceWrites`）。暦の数え方は `Schedule` が持ち、割り付けは数え手を受け取るだけにした（`PI-1` の `workingDayWalkerOf`）。
+- 出たこと（キャッシュ方針）: 新しいキャッシュは足していない。`IMPS-2078` の縦の順の並びは `ScheduleGeometry` の一部で、`CA-1` が `ScheduleGeometry` と一緒に持ち越す（`IMPS-2076` の端の並びと同じ形）。`IMPS-2080` で持つホイールの刻みは、フレームの先頭まで待つ入力であり、フレームの先頭で当てて消える。刻みを当てて作った `DocumentLayout` は、`CA-1` の同じ物（そのフレームの割り付け）として使うので、持ち越しの物は増えない。`IMPS-2081` の暦の索引は 1 回の計算の中で作って捨てる覚えで、`IMPS-2071` と同じく 4 点を行に書き、表 T-071 の後の 1 文から指した。
+- 出たこと（部品の責務）: 掴み代の幾何（表 T-266）と応える順（表 T-267・表 T-268・表 T-023d）は、変わる理由が別なので、`ItemHitArea` の中で `task-grab-regions.ts`（`UF-255`）と `item-hit-area.ts`（`UF-7`）に分けた（表 T-063 の `UT-16`）。刻みを当てる規則と表示位置を留める規則（`IMPS-1589`・`IMPS-1484`）は今までどおり `InputCommandTranslator` の `zoom-and-fit.ts`（`UF-92`）が持ち、`SingleHtmlShell` は刻みを持ってフレームの先頭で呼ぶだけにした（`PI-18` の `wheelZoomNotchesAnswer`）。暦の数え方は `Schedule` が持ち、割り付けは数え手を受け取るだけにした（`PI-1` の `workingDayWalkerOf`）。
 - 出たこと（食い違いの芽）: 表 T-064 の `PI-7` の `pointerWalkOf` の注は「タスクの形・掴みの領域・依存線の領域・期限の箱を 1 度に組む」と書いていた。`IMPS-2078` と食い違うので、`Task` の形と掴みの領域は点ごとに近くの `Task` だけについて作ると直した（PR 121 のコードは既にこの形）。
 - 出たこと（EARS と文の決まり）: 新しい 4 行は、どれも主語 `GRS` と動詞を持つ。代名詞を使わず、指す物の名（`Task`・`DocumentLayout`・ズームの中心）を書いた。
 - 出たこと（仕様がコードに権威を預けない、検査 81）: 行の文には src の関数の名を書かず、表 T-064 の公開の名と仕様の行 ID で指した。
-- 出たこと（外に出る名）: 画面の語・`GRS JSON`・`Agent API`・MCP の名は作らず、変えない。新しい名 4 つ（`isWheelBrowserDefaultStopped`・`zoomHeldPlaceWrites`・`workingDayWalkerOf`・`WorkingDayWalker`）と新しいファイル名（`task-grab-regions.ts`）は、どれも `src/` の中の名で、製品の外へ出ない。⇒ オーナーの裁定は要らない。
+- 出たこと（外に出る名）: 画面の語・`GRS JSON`・`Agent API`・MCP の名は作らず、変えない。新しい名 4 つ（`isWheelBrowserDefaultStopped`・`wheelZoomNotchesAnswer`・`workingDayWalkerOf`・`WorkingDayWalker`）と新しいファイル名（`task-grab-regions.ts`）は、どれも `src/` の中の名で、製品の外へ出ない。⇒ オーナーの裁定は要らない。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
-1. ⭐ **`IMPS-2057` の直し方に案 A を選んだ**（`IMPS-2080`）。刻みは倍率と深さだけを書き、表示位置は次のフレームの先頭で、新しい倍率で作った `DocumentLayout` から求めて書く。`DocumentLayout` は表示位置を読まない（`IMPS-2051`）ので、表示位置を書く前に作れる。⇒ 1 フレームに 1 刻みしか届かない今の測りの場面でも、刻みごとの割り付けが消える。案 B（刻みを貯めて 1 度に翻訳する）は、1 フレームに 2 刻み以上届いたときしか効かず、翻訳とフレームで割り付けが 2 度残る。
-2. ⭐ **案 A をホイールのズーム（`MK-2`〜`MK-4`）に限った。** ボタン・ショートカット・`Agent API` のズームは、命令を当てるときに表示位置まで書く今のまま。`Agent API` の呼び手は書いた直後に表示位置を読むからである。
-3. ⭐ **1 フレームに 2 刻み以上届いたとき、留める点は最後の刻みの中心で読む**と決めた。留める日付とタスクグループは、閲覧者が見ている絵（画面に描いてある絵）から読む。中心が同じなら、1 つずつ当てたときと同じ所に留まる。
+1. ⭐ **`IMPS-2057` の直し方は、刻みを持ってフレームの先頭で当てる形にした**（`IMPS-2080`、レビューの重-1 を受けて案 A から替えた）。刻みは受け取ったときに翻訳せず、フレームの先頭で、文書の凍結された複製（`CS-1`）を取る前に当てる。倍率と深さで `DocumentLayout` を 1 度だけ作り、表示位置を求め、倍率と深さと表示位置を 1 回の書き込み（`CS-3`）で書き、同じ `DocumentLayout` をそのフレームの割り付け（`CA-1`）に使う。⇒ 割り付けはフレームに 1 度、文書の版は 1 刻みの束に 1 つ、フレームの途中で文書は変わらない（`CA-3`）。書き込みの差し替え（`FT-2`）が次のフレームを起こさないことは、表 T-078 の `FT-2` の行に注を 1 つ足して支えた。
+   - 案 A（刻みは倍率と深さを書き、表示位置はフレームで書く）は、複製を取った後に文書を書き（`CS-1`・`CA-3`）、新しい倍率と古い表示位置の版を通知で配り（中-1）、`OP-10` の `'automatic'` の文書で全体表示に戻りうる（中-4）ので捨てた。
+   - レビューの案 2（シェルが留めた表示位置を持って描き、文書へは後で書く）は、表 T-071 の外の持ち越しが 1 つ増えるので選ばなかった。
+2. ⭐ **ホイールのズーム（`MK-2`〜`MK-4`）に限った。** ボタン・ショートカット・`Agent API` のズームは、受け取ったときに命令を当てる今のまま。`Agent API` の呼び手は書いた直後に表示位置を読むからである。
+3. ⭐ **刻みを持っているあいだにほかの入力が届いたら、持っている刻みを先に当てる**と決めた。入力の順を入れ替えない。1 フレームに 2 刻み以上届いたとき、留める日付とタスクグループは、画面に描いてある絵で最後の刻みの中心の下に在る物とした。中心が同じなら、1 つずつ当てたときと同じ所に留まる。中心が刻みの間で動いたときの扱いは、`IMPS-2057` の「1 つずつ当てたときと同じ」の範囲と合わせる必要がある（5 節）。
 4. ⭐ **`IMPS-2052` の文を広げず、点の下の探し方を新しい行 `IMPS-2078` に置いた。** `IMPS-2052` の括弧の中の判定の並びは、描く範囲・依存線・帯・札・目盛で、ポインターの当たりを含まない。`IMPS-2076` が依存線の端について同じ形の行を持つので、`Task` について同じ形の行を足した。
 5. ⭐ **表 T-071 の `CA-1` の文は変えなかった。** 縦の順の並びは `ScheduleGeometry` の一部なので、`CA-1` の「`ScheduleGeometry`」に含まれる。PR 122（CR-898）が `CA-1` の行を書き換えているので、同じ行に触らないことで食い違いを避けた。
 6. ⭐ **縦の順に並べる物を、掴み代が立つ形（予定・実績・実績ダミー・進捗ステータスマーク・再開マーク）に限った。** 期限マークと基準の輪郭の説明（ヒント）を探す歩き方は本 CR の外で、今のまま残る（測っていない）。
@@ -51,7 +53,7 @@
 | 1 | `item-hit-area.ts` を分ける（1） | 表 T-075 の `UF-255`（新）・`UF-7`、表 T-063 の `UT-16`、表 T-074 の `SU-3`（232 → 233） | `docs/spec/spec-ch5-01.md` |
 | 2 | 点の下の `Task` を縦の順で探す（2） | 表 T-743 の `IMPS-2078`（新）、表 T-064 の `PI-6` の `ScheduleGeometry`・`PI-7` の `pointerWalkOf` と `PointerAnswers` の後の注 | `docs/spec/spec-ch4-17.md`・`docs/spec/_source/published-entries.json` |
 | 3 | ホイールの既定動作を翻訳せずに決める（3） | 表 T-743 の `IMPS-2079`（新）、表 T-064 の `PI-18` の `isWheelBrowserDefaultStopped`（新）、表 T-075 の `UF-91` | 同上・`docs/spec/spec-ch5-01.md` |
-| 4 | ホイールのズームで留める表示位置をフレームで決める（4、案 A） | 表 T-743 の `IMPS-2080`（新）、表 T-064 の `PI-18` の `zoomHeldPlaceWrites`（新）、表 T-075 の `UF-92` | 同上 |
+| 4 | ホイールのズームの刻みをフレームの先頭で当てる（4） | 表 T-743 の `IMPS-2080`（新）、表 T-064 の `PI-18` の `wheelZoomNotchesAnswer`（新）、表 T-075 の `UF-92`、表 T-078 の `FT-2` の注 | 同上・`docs/spec/spec-ch5-02.md` |
 | 5 | ヘッダーの高さを描いた直後に読まない（5） | —— 仕様は直さない。6 節の問いに回した | —— |
 | 6 | 暦の索引を 1 回の計算で 1 度だけ作る（6） | 表 T-743 の `IMPS-2081`（新）、表 T-064 の `PI-1` の `workingDayWalkerOf`・`WorkingDayWalker`（新）、表 T-071 の後の 1 文 | `docs/spec/spec-ch4-17.md`・`docs/spec/_source/published-entries.json`・`docs/spec/spec-ch5-02.md` |
 | 7 | 場面 | `SCN-128`（`IMPS-2079`・`IMPS-2080`）・`SCN-129`（`IMPS-2078`） | `docs/spec/08-10-test.md` |
@@ -70,12 +72,12 @@
 
 ## 3. 実装の席へ渡すこと
 
-1. ⚠️ **検査 26b（公開の名）は、本 CR の後、コードが名を書くまで赤になる。** `PI-18` の `isWheelBrowserDefaultStopped`・`zoomHeldPlaceWrites`、`PI-1` の `workingDayWalkerOf`・`WorkingDayWalker` の 4 つ。先例: PR 117（表 T-064 の `PI-5`）。
+1. ⚠️ **検査 26b（公開の名）は、本 CR の後、コードが名を書くまで赤になる。** `PI-18` の `isWheelBrowserDefaultStopped`・`wheelZoomNotchesAnswer`、`PI-1` の `workingDayWalkerOf`・`WorkingDayWalker` の 4 つ。先例: PR 117（表 T-064 の `PI-5`）。
 2. ⚠️ **検査 18（ユニットの木）は、`src/entity/layout-engine/item-hit-area/task-grab-regions.ts` ができるまで赤になる。** 本 CR は `src/` に触らない。
-3. **検査 100（1,000 行の上限）**: `input-command-translator.ts`（基準 1461 行）に再公開を足すときは、既にある `export { … } from './zoom-and-fit'` の行に `zoomHeldPlaceWrites` を足せば行は増えない。`isWheelBrowserDefaultStopped` は `wheel-input.ts` からの再公開が 1 行要るので、入口のどこかの 1 行を減らすか、`spec-needs.md` の 3 節のとおり入口の分け方を Designer に戻す。
+3. **検査 100（1,000 行の上限）を、入口の分け方を変えずに守る**（Designer が決めた）。`input-command-translator.ts`（基準 1461 行）には、既にある `export { … } from './zoom-and-fit'` の行に `wheelZoomNotchesAnswer` を足し（行は増えない）、`export { isWheelBrowserDefaultStopped } from './wheel-input'` を 1 行足す。足した 1 行は、同じ変更で、入口の中だけで使う小さな関数 1 つを兄弟のユニット（`wheel-input.ts` か `zoom-and-fit.ts`）へ移すなどして、入口の手書きの行を 1 行以上減らして打ち消す。表 T-064 の行は動かさない。
 4. `item-hit-area.ts` から `task-grab-regions.ts` へ移す物は、`spec-needs.md` の 1 節のとおり（`shapeOf`・`TaskShape`・`planRegionsOf`〜`bodyRegionOf`・`regionsOfTask`・近さの判定）。型（`Region` ほか）をどちらに置くかは Implementer が決めてよい。兄弟が公開エントリから図形の算を読む形（`pulled-label-hit.ts` と同じ）でよい。
-5. `IMPS-2080` の留める点を次のフレームへ運ぶ所は、`commandFromInput` の答えの欄（`verticalZoomEndShown` と同じ運び方）と、フレームの先頭（`frame-run.ts`、`UF-240`）を想定した。`UF-240` の行は PR 122 が書き換えているので、本 CR では触らない。
-6. 試験: `SCN-128`・`SCN-129`。数える試験（割り付けの回数、点ごとに読む `Task` の数）と、全部を歩く答えとの突き合わせ（乱数の種から作る点の群）を勧める。
+5. `IMPS-2080` の刻みを持ち、フレームの先頭で `wheelZoomNotchesAnswer` を呼んで書き、答えの `DocumentLayout` を `CA-1` に渡す所は、フレームの先頭（`frame-run.ts`、`UF-240`）を想定した。`UF-240` の行は PR 122 が書き換えているので、本 CR では触らない（5 節）。
+6. 試験: `SCN-128`（`IMPS-2079`・`IMPS-2080`・`IMPS-2081`）・`SCN-129`（`IMPS-2078`）。数える試験（割り付けの回数、点ごとに読む `Task` の数）と、全部を歩く答えとの突き合わせ（乱数の種から作る点の群）を勧める。
 
 ---
 
@@ -91,6 +93,9 @@
 
 - `IMPS-2055`（ヘッダーの高さ）—— 6 節。
 - 期限マークと基準の輪郭の説明を探す歩き方（③-6）。
+- ⭐ **PR 122 が develop に入った後に合わせること**（Integrator の取り込みの順に載せてほしい）:
+  - `IMPS-2057` の「まとめて当てた倍率・深さ・中心を、刻みを 1 つずつ当てたときと同じにする」の範囲を、倍率と深さ（と中心が同じときの留まる所）に限り、留める所は `IMPS-2080` を指す。`IMPS-2057` の文は PR 122 が受け持つので、本 CR では触らない（レビューの中-2）。
+  - `UF-240`（`frame-run.ts`）の「次のフレームに負うもの」の行に、持っていたホイールの刻みをフレームの先頭で当てることを足す（レビューの軽-2）。
 
 ---
 
