@@ -1531,6 +1531,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isSamePictureInputs` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSamePictureInputs` | -- | function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean |
 | `isSameRecord` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameRecord` | -- | function isSameRecord( a: object, b: object, isSame: (x: unknown, y: unknown, key: string) => boolean = Object.is, |
 | `isSameScreenRegions` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameScreenRegions` | -- | function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean |
+| `isSameSettingsApartFrom` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#isSameSettingsApartFrom` | -- | function isSameSettingsApartFrom( a: DocumentSettings, b: DocumentSettings, alsoApart: ReadonlySet<string> = NO_FIELD_BUT_THE_VIEW_PLACE, |
 | `LentDocumentLayout` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#LentDocumentLayout` | -- | interface LentDocumentLayout |
 | `PictureInputs` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#PictureInputs` | -- | interface PictureInputs |
 | `exportScene` | file only | function | `src/framework/single-html-shell/export-scene.ts#exportScene` | -- | function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop \| null |
@@ -2814,4 +2815,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1306 name(s) leave through a public entry (676 of them published by table T-064), 1233 more are exported by a file and not by its entry.
+Totals: 1306 name(s) leave through a public entry (676 of them published by table T-064), 1234 more are exported by a file and not by its entry.

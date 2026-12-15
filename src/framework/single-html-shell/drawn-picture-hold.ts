@@ -78,6 +78,18 @@ export function isSameData(x: unknown, y: unknown): boolean {
   return Array.isArray(x) === Array.isArray(y) && isSameRecord(x, y, isSameData)
 }
 
+const NO_FIELD_BUT_THE_VIEW_PLACE: ReadonlySet<string> = new Set<keyof DocumentSettings>()
+
+// Trap: the settings compare as data, apart from the view place (S-77, S-78) and what a caller also leaves out.
+/** @purity pure */
+export function isSameSettingsApartFrom(
+  a: DocumentSettings,
+  b: DocumentSettings,
+  alsoApart: ReadonlySet<string> = NO_FIELD_BUT_THE_VIEW_PLACE,
+): boolean {
+  return isSameRecord(a, b, (x, y, key) => key === 'scrollPosition' || alsoApart.has(key) || isSameData(x, y))
+}
+
 /** @purity pure */
 export function isSameScreenRegions(a: ScreenRegions, b: ScreenRegions): boolean {
   return isSameRecord(a, b, (x, y) => isSameRecord(x as object, y as object))
@@ -95,14 +107,13 @@ function isSameScheduleApartFromStatusDate(a: Document['scheduleData'], b: Docum
 
 // Spec: LC-3, CA-1, CA-2, IMPS-2051
 // Why: the view place (S-77, S-78) is not read by the layout; a scroll or a pan alone keeps the laid-out document.
-// Trap: the settings and the regions are new objects on every frame; compared by identity, nothing is ever held.
 /** @purity pure */
 export function isSameDocumentLayoutInputs(a: DocumentLayoutInputs, b: DocumentLayoutInputs): boolean {
   return (
     a.shownTaskUids === b.shownTaskUids &&
     a.taskGroupControlsHeightPx === b.taskGroupControlsHeightPx &&
     isSameScheduleApartFromStatusDate(a.schedule, b.schedule) &&
-    isSameRecord(a.settings, b.settings, (x, y, key) => key === 'scrollPosition' || isSameData(x, y)) &&
+    isSameSettingsApartFrom(a.settings, b.settings) &&
     isSameScreenRegions(a.regions, b.regions)
   )
 }

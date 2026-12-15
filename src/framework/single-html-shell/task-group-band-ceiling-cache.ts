@@ -11,20 +11,18 @@ import {
   taskGroupBandCeilingOf,
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
+import { isSameSettingsApartFrom } from './drawn-picture-hold'
+
+// Why: verticalZoom by its ratio moves no band, the shown depth does; scrollPosition (rewritten on every
+// pointer-zoom notch) moves every band alike, so no height changes.
+const VERTICAL_ZOOM: ReadonlySet<string> = new Set<keyof DocumentSettings>(['verticalZoom'])
 
 /** @purity pure */
 function isSameBandSettings(a: DocumentSettings, b: DocumentSettings): boolean {
-  if (a === b) return true
-  // Why: scrollPosition (rewritten on every pointer-zoom notch) moves every band alike, so no height
-  // changes; of verticalZoom only the ratio moves no band, the shown depth does.
-  const moveWithoutBand = new Set<string>(['verticalZoom', 'scrollPosition'])
-  if (a.verticalZoom?.automaticallyShownDepth !== b.verticalZoom?.automaticallyShownDepth) return false
-  const keys = new Set<string>([...Object.keys(a), ...Object.keys(b)])
-  for (const key of keys) {
-    if (moveWithoutBand.has(key)) continue
-    if (Reflect.get(a, key) !== Reflect.get(b, key)) return false
-  }
-  return true
+  return (
+    a.verticalZoom?.automaticallyShownDepth === b.verticalZoom?.automaticallyShownDepth &&
+    isSameSettingsApartFrom(a, b, VERTICAL_ZOOM)
+  )
 }
 
 interface HeldCeiling {
