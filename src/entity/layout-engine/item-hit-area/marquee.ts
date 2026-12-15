@@ -15,9 +15,9 @@ import {
   isScrolling,
   merged,
   rightOf,
-  shapeOf,
   type Item,
 } from './item-hit-area'
+import { shapeOf } from './task-grab-regions'
 
 /** @purity pure */
 function isEnclosedInclusive(box: ScreenRect | null, marquee: ScreenRect): boolean {
