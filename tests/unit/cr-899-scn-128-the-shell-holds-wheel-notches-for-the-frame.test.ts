@@ -9,6 +9,7 @@ import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-rendere
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { zoomStepAndBounds } from '../../src/framework/single-html-shell/view-place'
+import { SEARCH_PANEL_SURFACE } from '../../src/framework/single-html-shell/screen-session-queries'
 
 const laidOut = vi.hoisted(() => ({ callers: [] as string[] }))
 
@@ -48,7 +49,7 @@ afterEach(() => {
   else (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = realRaf
 })
 
-function stage(): { readonly loop: FrameLoop; send(input: HumanInput): void; paint(): void } {
+function stage(partAt: (x: number, y: number) => ScreenPart | null = () => null): { readonly loop: FrameLoop; send(input: HumanInput): void; paint(): void } {
   const waiting: ((time: number) => void)[] = []
   ;(globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = (callback: (time: number) => void): number => waiting.push(callback)
   const paint = (): void => {
@@ -56,7 +57,7 @@ function stage(): { readonly loop: FrameLoop; send(input: HumanInput): void; pai
       for (const callback of waiting.splice(0, waiting.length)) callback(turn)
     }
   }
-  const surface: ScreenSurface = { showScreenView: () => undefined, readFieldCommit: () => null, readScreenPartAt: (): ScreenPart | null => null }
+  const surface: ScreenSurface = { showScreenView: () => undefined, readFieldCommit: () => null, readScreenPartAt: partAt }
   const wiring: ScreenWiring = { surface, language: 'en' }
   const loop = frameLoop({ showBeneathPicture: () => undefined } as never, DOCUMENT, FULL_HD, wiring)
   paint()
@@ -107,5 +108,16 @@ describe('CR-899 / SCN-128 -- the shell holds wheel zoom notches for the next fr
     send(notch(area.x + 100, area.y + 100))
     const snapshot = loop.agentApiSeams().source.readSnapshot()
     expect(snapshot.document.documentSettings?.dayWidthPx).toBeCloseTo(before * STEP, 6)
+  })
+
+  it('a zoom wheel over the search window goes to the browser: never held, nothing zoomed (IMPS-1516, SV-15)', () => {
+    const { loop, send, paint } = stage(() => ({ part: SEARCH_PANEL_SURFACE, entry: null }) as ScreenPart)
+    const area = areaOf(loop)
+    const before = dayWidthOf(loop)
+    const shiftNotch = notch(area.x + 100, area.y + 100, { ...NO_KEYS, isShiftPressed: true })
+    expect(loop.isBrowserDefaultStopped(shiftNotch)).toBe(false)
+    send(shiftNotch)
+    paint()
+    expect(dayWidthOf(loop)).toBe(before)
   })
 })
