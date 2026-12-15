@@ -122,6 +122,7 @@ export {
   weekDayOf,
   workingCalendarOf,
   workingDayShiftOf,
+  workingDayWalkerOf,
   workingDaysBetween,
   workingMinutesBetween,
   workingSpansReader,
@@ -137,6 +138,7 @@ export type {
   MovedDay,
   WorkingCalendar,
   WorkingDayShift,
+  WorkingDayWalker,
   WorkingTimeCounter,
   WorkingTimeSet,
 } from './working-calendar'

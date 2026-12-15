@@ -6,12 +6,13 @@
 import { isCanvasElementVisible, isTimeOfDayVisibleOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
   dayOf,
-  lastDayForLength,
   planActualState,
   progressMarkerOf,
   textOfDay,
+  workingDayWalkerOf,
   type CalendarDay,
   type Task,
+  type WorkingDayWalker,
 } from '../../document-model/schedule/schedule'
 import {
   DEFAULT_MILESTONE_GLYPH,
@@ -675,11 +676,11 @@ function dummyAxisOf(inputs: GeometryInputs): { readonly pxPerDay: number; reado
 // Spec: IMPS-446
 // Why: the last day the writer puts (edit-task.ts), not the half-open end: a one-day dummy ends on its own day (JDG-15).
 /** @purity pure */
-function dummyLastDayOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>, from: CalendarDay): CalendarDay {
-  return lastDayForLength(inputs.within, from, inputs.settings.actualInitialDuration)
+function dummyLastDayOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>, walker: WorkingDayWalker, from: CalendarDay): CalendarDay {
+  return walker.lastDayForLength(from, inputs.settings.actualInitialDuration)
 }
 
-// Spec: IMPS-446, DM-2
+// Spec: IMPS-446, DM-2, IMPS-2081
 // Why: the last day of every dummy dummiesOf reaches, made once before the first Task is drawn (RVF-46); the test is
 // dummiesOf's own, so no Task meets a walk it did not meet before.
 // Trap: keyed by textOfDay, since two equal CalendarDay records are not one Map key.
@@ -687,10 +688,11 @@ function dummyLastDayOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>, from: Ca
 export function dummyEndsByFromOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>): ReadonlyMap<string, CalendarDay> {
   const ends = new Map<string, CalendarDay>()
   if (!inputs.isActualVisible || isTimeOfDayVisibleOf(inputs.settings)) return ends
+  const walker = workingDayWalkerOf(inputs.within)
   for (const placed of inputs.layout.placements) {
     if (placed.actualX !== null || placed.actualPlacement === 'sideways') continue
     const from = dayOf(inputs.taskByUid.get(placed.taskUid)?.start)
-    if (from !== null && !ends.has(textOfDay(from))) ends.set(textOfDay(from), dummyLastDayOf(inputs, from))
+    if (from !== null && !ends.has(textOfDay(from))) ends.set(textOfDay(from), dummyLastDayOf(inputs, walker, from))
   }
   return ends
 }
@@ -698,7 +700,7 @@ export function dummyEndsByFromOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>
 // Spec: IMPS-446
 /** @purity pure */
 function dummyEndOf(inputs: GeometryInputs, from: CalendarDay): CalendarDay {
-  return inputs.dummyEndByFrom.get(textOfDay(from)) ?? dummyLastDayOf(inputs, from)
+  return inputs.dummyEndByFrom.get(textOfDay(from)) ?? dummyLastDayOf(inputs, workingDayWalkerOf(inputs.within), from)
 }
 
 // Spec: DM-14, DM-2, DM-7, IMPS-435, IMPS-442, IMPS-444, IMPS-445, T-240, NG-2, IMPS-430, IMPS-1708, DM-9

@@ -72,7 +72,8 @@ import {
   standingNoticesIn,
 } from './screen-session-queries'
 import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
-import { isSameData, isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+import { isSameData, isSameRecord, isSameScreenRegions, type LentDocumentLayout } from './drawn-picture-hold'
+import { applyHeldZoomNotches } from './input-reception'
 import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
 import { familyPointedIn, rereadPartAfterDraw, type HintHolder } from './under-pointer-hold'
@@ -467,6 +468,7 @@ function layOutFramePicture(
   document: Document,
   settings: DocumentSettings,
   regions: ScreenRegions,
+  lent: LentDocumentLayout | null,
 ): { readonly drawnSettings: DocumentSettings; readonly layout: ScheduleLayout; readonly geometry: FrameValues['geometry']; readonly shapes: HeldShapes } {
   const { underPointer, shownTasks } = parts
   const diagnostics = delayDiagnosticsNow(parts)
@@ -483,7 +485,7 @@ function layOutFramePicture(
     parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), familyPointedIn(parts.readSession(), underPointer.hintHolder()), underPointer.grab()),
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),
     landedLink: landedLinkIn(parts.readSession()) ?? null,
-  })
+  }, lent)
   return { drawnSettings, layout, geometry, shapes: { documentLayout, scheduleGeometry } }
 }
 
@@ -566,7 +568,7 @@ function showScreenViewAndPlaceFocus(parts: FrameLoopParts, screen: ScreenWiring
 
 // Spec: IMPS-610, IMPS-611, IMPS-864
 /** @purity non-pure */
-export function runFrame(parts: FrameLoopParts): void {
+export function runFrame(parts: FrameLoopParts, lent: LentDocumentLayout | null = null): void {
   parts.frameValues.clearOwed()
   const { pointerPress, shownTasks, screen } = parts
   const document = parts.grabCarry.scrolled(pointerPress.previewDocument() ?? parts.readHeld().document)
@@ -580,7 +582,7 @@ export function runFrame(parts: FrameLoopParts): void {
   // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
   const view = parts.heldViewPlace.viewSettingsOnce(parts.readHeld().document, stored, regions)
   const settings = view.settings
-  const { drawnSettings, layout, geometry, shapes } = layOutFramePicture(parts, document, settings, regions)
+  const { drawnSettings, layout, geometry, shapes } = layOutFramePicture(parts, document, settings, regions, lent)
   parts.tellNewCapStop(parts, layout)
   const chosenObjects = pruneChoiceTo(parts, selectionWithinDrawnTaskGroups(selectedObjectsIn(parts.readSession()), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
   const values: FrameValues = {
@@ -659,7 +661,9 @@ function runAskedFrame(parts: FrameLoopParts): void {
   const values = parts.readValues()
   if (values !== null) spendFieldCommit(parts, values)
   parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosticsNow(parts), parts.documentFileFlow)), parts.readValues())
-  runFrame(parts)
+  // Spec: IMPS-2080, CS-1, CA-1, FT-2
+  const heldNotchesFrame = parts.readValues()
+  runFrame(parts, heldNotchesFrame === null ? null : applyHeldZoomNotches(parts, heldNotchesFrame))
 }
 
 // <generated -- do not edit by hand>

@@ -5,16 +5,8 @@
 
 import type { DrawnGeometry } from '../schedule-geometry/schedule-geometry'
 import { pulledLabelBoxesOf } from './pulled-label-hit'
-import {
-  grabSizesOf,
-  isCutAway,
-  isInsideRect,
-  isOnTheDrawnShape,
-  isScrolling,
-  shapeOf,
-  type Hit,
-  type TaskShape,
-} from './item-hit-area'
+import { grabSizesOf, isCutAway, isInsideRect, isScrolling, type Hit } from './item-hit-area'
+import { isOnTheDrawnShape, shapeOf, type TaskShape } from './task-grab-regions'
 
 export interface DependencyEnd {
   readonly taskUid: number
