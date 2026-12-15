@@ -15,7 +15,6 @@ import {
 } from '../../document-model/document-settings/document-settings'
 import {
   actualEndOf,
-  dateFromWorkingDays,
   dayFromSerial,
   dayOf,
   edgeInstantOf,
@@ -25,6 +24,7 @@ import {
   shownInstantReader,
   startSideOf,
   workingCalendarOf,
+  workingDayWalkerOf,
   type CalendarDay,
   type DateTimeSide,
   type InstantOnSide,
@@ -319,11 +319,12 @@ function laidTasksOf(rows: readonly { readonly id: string }[], membersByGroup: R
 }
 
 // Why: every day and edge the laid Tasks read is made once, before the first Task is laid (RVF-46, BGQA16 question 4
-// answer a), so the reader only looks them up; a text no laid Task holds is read afresh and answers the same.
+// answer a, IMPS-2081), so the reader only looks them up; a text no laid Task holds is read afresh and answers the same.
 /** @purity pure */
 function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, shown: InstantOnSide,
                       laidTasks: readonly Task[]): DayReader & EdgeReader {
   const onSide = instantOnSideReader(within)
+  const walker = workingDayWalkerOf(within)
   const asks = laidTasks.flatMap(edgeAsksOf)
   const days = daysByTextOf(laidTasks)
   /** @purity pure */
@@ -348,7 +349,7 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
     day,
     /** @purity pure */
     walk(from: CalendarDay, workingDays: number): CalendarDay {
-      return dateFromWorkingDays(within, from, workingDays)
+      return walker.dateFromWorkingDays(from, workingDays)
     },
   }
 }

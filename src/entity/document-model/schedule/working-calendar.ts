@@ -4,33 +4,16 @@
 // @purity    pure
 
 import {
-  MINUTES_PER_CALENDAR_DAY,
-  compareDays,
-  dayFromSerial,
-  utcWeekdayIndexOfSerial,
-  dayOf,
-  finishSideDayOf,
-  instantOf,
-  isDateWithoutTime,
-  serial,
-  textOfDay,
-  textOfDayAt,
-  type CalendarDay,
-  type StoredText,
+  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, finishSideDayOf,
+  instantOf, isDateWithoutTime, serial, textOfDay, textOfDayAt,
+  type CalendarDay, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
 import { planActualState } from './plan-actual-state'
 import { standardTimeZoneKeyOf, viewRegionOf, viewWallOfDataWall, zoneClockOf } from './time-zone'
 import {
-  DEFAULT_CALENDAR_VALUES,
-  type Calendar,
-  type Exception,
-  type PredecessorLink,
-  type Project,
-  type ScheduleData,
-  type Task,
-  type WeekDay,
-  type WorkingTime,
+  DEFAULT_CALENDAR_VALUES, type Calendar, type Exception, type PredecessorLink, type Project, type ScheduleData, type Task,
+  type WeekDay, type WorkingTime,
 } from './schedule-entities'
 
 export interface WorkingCalendar {
@@ -214,20 +197,8 @@ function workingDaysAt(index: CalendarIndex, from: CalendarDay, to: CalendarDay)
 }
 
 /** @purity pure */
-export function dateFromWorkingDays(within: WorkingCalendar, from: CalendarDay,
-                                    workingDays: number): CalendarDay {
-  const index = indexOfCalendar(within)
-  const step = workingDays < 0 ? -1 : 1
-  let remaining = Math.abs(workingDays)
-  let at = serial(from)
-  let walked = 0
-  while (remaining > 0) {
-    if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
-    const covered = step > 0 ? at : at - 1
-    at += step
-    if (isWorkingDayAt(index, covered)) remaining -= 1
-  }
-  return dayFromSerial(at)
+export function dateFromWorkingDays(within: WorkingCalendar, from: CalendarDay, workingDays: number): CalendarDay {
+  return workingDayWalkerOf(within).dateFromWorkingDays(from, workingDays)
 }
 
 // Why: not dateFromWorkingDays(from, 1), which answers a half-open end bound (Saturday for a Friday).
@@ -278,8 +249,7 @@ export interface WorkingDayShift {
 // Why: the one mapping the write, the question's counts and the Agent API share (R2.21); counts and walk are made
 // once here and moveDay only reads them (RVF-46). A day outside them is counted afresh, alone.
 /** @purity pure */
-export function workingDayShiftOf(within: WorkingCalendar, currentStart: CalendarDay, newStart: CalendarDay,
-                                  daysToMove: readonly CalendarDay[] = []): WorkingDayShift {
+export function workingDayShiftOf(within: WorkingCalendar, currentStart: CalendarDay, newStart: CalendarDay, daysToMove: readonly CalendarDay[] = []): WorkingDayShift {
   const index = indexOfCalendar(within)
   const uid = within.calendar.uid
   const fromZero = rankZeroSerial(index, currentStart, uid)
@@ -383,8 +353,7 @@ function rankWalkOf(index: CalendarIndex, zero: number, calendarUid: number, ahe
 }
 
 /** @purity pure */
-function workingDaysWalked(index: CalendarIndex, zero: number, step: 1 | -1,
-                           rank: number): { readonly days: readonly number[]; readonly isStopped: boolean } {
+function workingDaysWalked(index: CalendarIndex, zero: number, step: 1 | -1, rank: number): { readonly days: readonly number[]; readonly isStopped: boolean } {
   const days = [zero]
   while (days.length <= rank) {
     let at = (days[days.length - 1] ?? zero) + step
@@ -430,8 +399,7 @@ export function actualLastDay(task: Task): CalendarDay | null {
 
 // Spec: FR-011, IV-21, IMPS-403
 /** @purity pure */
-export function actualLengthOf(within: WorkingCalendar, start: CalendarDay,
-                               lastDay: CalendarDay): number {
+export function actualLengthOf(within: WorkingCalendar, start: CalendarDay, lastDay: CalendarDay): number {
   const order = compareDays(lastDay, start)
   if (order < 0) return -workingDaysBetween(within, lastDay, start)
   if (order === 0) return 1
@@ -579,20 +547,48 @@ export function plannedLengthMinutesOf(within: WorkingCalendar, task: Task): num
 
 // Spec: FR-011
 /** @purity pure */
-export function lastDayForLength(within: WorkingCalendar, start: CalendarDay,
-                                 length: number): CalendarDay {
-  if (length === 0) return start
-  if (length < 0) return dateFromWorkingDays(within, start, length)
+export function lastDayForLength(within: WorkingCalendar, start: CalendarDay, length: number): CalendarDay {
+  return workingDayWalkerOf(within).lastDayForLength(start, length)
+}
+
+export interface WorkingDayWalker {
+  readonly lastDayForLength: (start: CalendarDay, length: number) => CalendarDay
+  readonly dateFromWorkingDays: (from: CalendarDay, workingDays: number) => CalendarDay
+}
+
+// Spec: IMPS-2081, FR-011
+/** @purity pure */
+export function workingDayWalkerOf(within: WorkingCalendar): WorkingDayWalker {
   const index = indexOfCalendar(within)
-  let at = serial(start)
-  let remaining = length - 1
-  let walked = 0
-  while (remaining > 0) {
-    if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
-    at += 1
-    if (isWorkingDayAt(index, at)) remaining -= 1
+  const dateFrom = /** @purity pure */ (from: CalendarDay, workingDays: number): CalendarDay => {
+    const step = workingDays < 0 ? -1 : 1
+    let remaining = Math.abs(workingDays)
+    let at = serial(from)
+    let walked = 0
+    while (remaining > 0) {
+      if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
+      const covered = step > 0 ? at : at - 1
+      at += step
+      if (isWorkingDayAt(index, covered)) remaining -= 1
+    }
+    return dayFromSerial(at)
   }
-  return dayFromSerial(at)
+  return {
+    dateFromWorkingDays: dateFrom,
+    lastDayForLength: /** @purity pure */ (start, length) => {
+      if (length === 0) return start
+      if (length < 0) return dateFrom(start, length)
+      let at = serial(start)
+      let remaining = length - 1
+      let walked = 0
+      while (remaining > 0) {
+        if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
+        at += 1
+        if (isWorkingDayAt(index, at)) remaining -= 1
+      }
+      return dayFromSerial(at)
+    },
+  }
 }
 
 export interface MinuteSpan {
@@ -710,8 +706,7 @@ function minutesInside(spans: readonly MinuteSpan[], from: number, to: number): 
 
 type SpansOfDay = (atSerial: number) => readonly MinuteSpan[]
 
-// Why: the span [from, to) is walked over the half-open days [firstDay, endDayExclusive); a day the span does
-// not reach past its midnight is not walked.
+// Why: the span [from, to) is walked over the half-open days [firstDay, endDayExclusive); a day it does not reach past midnight is not walked.
 /** @purity pure */
 function endDayExclusiveOf(to: number): number {
   return Math.ceil(to / MINUTES_PER_CALENDAR_DAY)
