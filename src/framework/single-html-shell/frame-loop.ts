@@ -135,7 +135,7 @@ import {
   showDelayDiagnostics,
   type DelayDiagnosticsHold,
 } from './delay-diagnostics-hold'
-import { isBrowserDefaultStopped, receiveInput } from './input-reception'
+import { applyHeldZoomNotches, isBrowserDefaultStopped, receiveInput, zoomNotchHoldOf } from './input-reception'
 import { collectInputContext } from './input-context-collection'
 import {
   carryOutAction,
@@ -400,6 +400,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly documentFileFlow: DocumentFileFlow
   readonly owedJump: ReturnType<typeof owedJumpHolder>
   readonly underPointer: UnderPointerHold
+  readonly zoomNotches?: ReturnType<typeof zoomNotchHoldOf>
   readonly readRelayAddressHeld: () => string
   readonly parentTasks: ReturnType<typeof parentTaskHoldOf>
   readonly grabCarry: ReturnType<typeof taskGroupGrabCarryOf>
@@ -492,6 +493,9 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
     /** @purity non-pure */
     readSnapshot() {
       drainFieldEditNotices(parts, frameValues.read())
+      // Why: notches held before an Agent API call land first, so its stamp and writes follow them (IMPS-2080).
+      const heldNotchesFrame = frameValues.read()
+      if (heldNotchesFrame !== null) applyHeldZoomNotches(parts, heldNotchesFrame)
       const frame = frameValues.read()
       return {
         document: holder.read().document,
@@ -588,6 +592,7 @@ export function frameLoop(
   const tellNewCapStop = toldStackSafetyCapStopHoldOf()
   const underPointer = underPointerHoldOf()
   const drawnPictureAt = drawnPictureHoldOf()
+  const zoomNotches = zoomNotchHoldOf()
   const shownTooltipAndNotices = shownTooltipAndNoticesHoldOf()
   const changeWatchers = emptyChangeWatchers()
 
@@ -647,7 +652,7 @@ export function frameLoop(
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace)
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
-    parentTasks, grabCarry, bandCeilingFor, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
+    parentTasks, grabCarry, bandCeilingFor, zoomNotches, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: shownTooltipAndNotices.isTooltipStanding,
     readShownNotices: shownTooltipAndNotices.notices,
     emptyDocument, pageReload, tickEntryRepeat, heldViewPlace, readRelayAddressHeld: () => relayConnection.readHeldAddress(),

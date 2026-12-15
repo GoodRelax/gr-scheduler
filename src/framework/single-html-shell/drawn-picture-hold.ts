@@ -41,6 +41,14 @@ export interface PictureInputs {
   readonly landedLink?: LandedLink
 }
 
+export type DocumentLayoutInputs = Pick<PictureInputs, 'schedule' | 'settings' | 'regions' | 'taskGroupControlsHeightPx' | 'shownTaskUids'>
+
+// Why: the layout the frame start laid out for the held wheel notches, with what it was laid out from (IMPS-2080).
+export interface LentDocumentLayout {
+  readonly documentLayout: DocumentLayout
+  readonly laidWith: DocumentLayoutInputs
+}
+
 export interface DrawnPicture {
   readonly inputs: PictureInputs
   readonly documentLayout: DocumentLayout
@@ -89,7 +97,7 @@ function isSameScheduleApartFromStatusDate(a: Document['scheduleData'], b: Docum
 // Why: the view place (S-77, S-78) is not read by the layout; a scroll or a pan alone keeps the laid-out document.
 // Trap: the settings and the regions are new objects on every frame; compared by identity, nothing is ever held.
 /** @purity pure */
-export function isSameDocumentLayoutInputs(a: PictureInputs, b: PictureInputs): boolean {
+export function isSameDocumentLayoutInputs(a: DocumentLayoutInputs, b: DocumentLayoutInputs): boolean {
   return (
     a.shownTaskUids === b.shownTaskUids &&
     a.taskGroupControlsHeightPx === b.taskGroupControlsHeightPx &&
@@ -127,16 +135,20 @@ export function isSamePictureInputs(a: PictureInputs, b: PictureInputs): boolean
   return isSameShapeInputs(a, b) && isSameViewPlace(a.settings.scrollPosition, b.settings.scrollPosition) && isSameLandedLink(a.landedLink, b.landedLink)
 }
 
-// Spec: CA-1, CA-2, CA-4, IMPS-2051, IMPS-2073, IMPS-2077, IMPS-2038, IMPS-2072
+/** @purity pure */
+function documentLayoutFor(inputs: PictureInputs, lent: LentDocumentLayout | null): DocumentLayout {
+  if (lent !== null && isSameDocumentLayoutInputs(lent.laidWith, inputs)) return lent.documentLayout
+  return documentLayoutOf(inputs.schedule, inputs.settings, inputs.regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
+}
+
+// Spec: CA-1, CA-2, CA-4, IMPS-2051, IMPS-2073, IMPS-2077, IMPS-2038, IMPS-2072, IMPS-2080
 // Why: the same objects come back while no input moved; the layout and the shapes are kept or remade together (CA-4).
 /** @purity pure */
-function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): DrawnPicture {
+function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs, lent: LentDocumentLayout | null): DrawnPicture {
   if (held !== null && isSamePictureInputs(held.inputs, inputs)) return held
   const { schedule, settings, regions } = inputs
   const isDocumentKept = held !== null && isSameDocumentLayoutInputs(held.inputs, inputs)
-  const documentLayout = isDocumentKept
-    ? held.documentLayout
-    : documentLayoutOf(schedule, settings, regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
+  const documentLayout = isDocumentKept ? held.documentLayout : documentLayoutFor(inputs, lent)
   const layout = isDocumentKept && isSameViewPlace(held.inputs.settings.scrollPosition, settings.scrollPosition)
     ? held.layout
     : layoutInView(documentLayout, settings, regions)
@@ -153,8 +165,8 @@ function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs): Drawn
 /** @purity non-pure */
 export function drawnPictureHoldOf() {
   let drawnPicture: DrawnPicture | null = null
-  return /** @purity non-pure */ function drawnPictureAt(inputs: PictureInputs): DrawnPicture {
-    drawnPicture = drawnPictureOf(drawnPicture, inputs)
+  return /** @purity non-pure */ function drawnPictureAt(inputs: PictureInputs, lent: LentDocumentLayout | null = null): DrawnPicture {
+    drawnPicture = drawnPictureOf(drawnPicture, inputs, lent)
     return drawnPicture
   }
 }

@@ -19,7 +19,9 @@ import {
   isLandingMarkKeptBy,
   isPlainEnterKey,
   isTypedIntoSearchWord,
+  isWheelBrowserDefaultStopped,
   KEY,
+  wheelZoomNotchesAnswer,
   markerOperatedTaskUidOf,
   screenEventFromInput,
   selectionFromInput,
@@ -52,6 +54,9 @@ import {
   surfaceSettledOnRelease,
 } from './shell-answers-on-entry-release'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
+import type { LentDocumentLayout } from './drawn-picture-hold'
+
+type WheelNotch = Extract<HumanInput, { readonly kind: 'wheel' }>
 
 const GUIDE_CURSOR_NONE = 'none'
 
@@ -554,10 +559,63 @@ function askFrameIfOwed(parts: FrameLoopParts, input: HumanInput, before: Readin
   if (owesAFrame) parts.ask()
 }
 
+// Spec: IMPS-2080, MK-2, MK-3, MK-4
+// Why: a turn with Ctrl, Shift or Alt alone zooms (T-023); with no press, at a place the wheel acts, it is held.
+/** @purity pure */
+function isZoomNotchTurn(input: HumanInput): input is WheelNotch {
+  if (input.kind !== 'wheel') return false
+  return isCombo(input.modifiers, true, false, false) || isCombo(input.modifiers, false, true, false) || isCombo(input.modifiers, false, false, true)
+}
+
+/** @purity non-pure */
+export function zoomNotchHoldOf() {
+  let held: readonly WheelNotch[] = []
+  return {
+    /** @purity non-pure */
+    hold(notch: WheelNotch): void {
+      held = [...held, notch]
+    },
+    /** @purity non-pure */
+    take(): readonly WheelNotch[] {
+      const taken = held
+      held = []
+      return taken
+    },
+  }
+}
+
+// Spec: IMPS-2080, CS-3, OP-10, FT-2
+// Why: one write for every notch held, in arrival order; the frame start lays out with the layout it answers.
+/** @purity non-pure */
+export function applyHeldZoomNotches(parts: FrameLoopParts, frame: FrameValues): LentDocumentLayout | null {
+  const notches = parts.zoomNotches?.take() ?? []
+  const last = notches[notches.length - 1]
+  if (last === undefined) return null
+  const answer = wheelZoomNotchesAnswer(notches, parts.collectInputContext(frame))
+  carryOutActionUnlessSpent(parts, last, frame, answer.translated, false, false)
+  return answer.laid
+}
+
+// Spec: IMPS-2080
+// Why: an unpressed move reads the drawn picture only (FR-104); every other input reads the zoom or the place.
+/** @purity non-pure */
+function applyHeldZoomNotchesBefore(parts: FrameLoopParts, input: HumanInput, frame: FrameValues): boolean {
+  const isUnpressedMove = input.kind === 'pointer' && input.phase === 'move' && parts.pointerPress.pressed() === null
+  if (parts.zoomNotches === undefined || isUnpressedMove) return false
+  if (isZoomNotchTurn(input) && parts.pointerPress.pressed() === null && isWheelBrowserDefaultStopped(input, parts.collectInputContext(frame))) {
+    parts.zoomNotches.hold(input)
+    parts.ask()
+    recordLine(parts, parts.interactionRecorder, 'done', 'spent=zoomNotchHeld frame=yes')
+    return true
+  }
+  applyHeldZoomNotches(parts, frame)
+  return false
+}
+
 /** @purity non-pure */
 export function receiveInput(parts: FrameLoopParts, input: HumanInput): void {
   const frame = receiveArrival(parts, input)
-  if (frame === null) return
+  if (frame === null || applyHeldZoomNotchesBefore(parts, input, frame)) return
   const noticesBefore = parts.readSession().notices
   const isNoticeStandingOnArrival = spendNoticeRungFirst(parts, input, frame)
   const hasSettledFieldEntry = spendFieldCommit(parts, frame)
@@ -591,5 +649,6 @@ export function isBrowserDefaultStopped(parts: FrameLoopParts, input: HumanInput
   if (isWindowOrDividerGrabPress(input, parts.screen?.surface)) return true
   if (isLeftToTheHost(input, parts.screen?.surface)) return false
   if (startsNoTextSelection(parts, input, frame)) return true
-  return commandFromInput(input, context).isBrowserDefaultStopped
+  // Spec: IMPS-2079
+  return input.kind === 'wheel' ? isWheelBrowserDefaultStopped(input, context) : commandFromInput(input, context).isBrowserDefaultStopped
 }

@@ -318,6 +318,11 @@ interface BaselineOutline {
 
 type BandLink = Pick<DrawnDependency, 'predecessorUid' | 'successorUid' | 'elision'>
 
+export interface TaskSpanIndex {
+  readonly spans: readonly { readonly at: number; readonly top: number; readonly bottom: number }[]
+  readonly tallest: number
+}
+
 // Spec: IMPS-2073, CA-1
 // Trap: held while only the view place moves, so nothing here may read the view; geometryInView moves it per frame.
 export interface ScheduleGeometry {
@@ -335,12 +340,13 @@ export interface ScheduleGeometry {
     readonly pinnedTaskUids: ReadonlySet<number>
   }
   readonly lineIndex: LineIndex
+  readonly taskOrder: { readonly band: TaskSpanIndex; readonly document: TaskSpanIndex }
   readonly remade: ViewRemaking
 }
 
 // Spec: IMPS-2077, IMPS-2053
 // Why: the picture of one frame: the held shapes moved to the view place, and that frame's dependency lines.
-export interface DrawnGeometry extends Omit<ScheduleGeometry, 'dependencies' | 'lineIndex' | 'remade' | 'parentTasks'> {
+export interface DrawnGeometry extends Omit<ScheduleGeometry, 'dependencies' | 'lineIndex' | 'remade' | 'parentTasks' | 'taskOrder'> {
   readonly dependencies: readonly DrawnDependency[]
   // Why: optional, read as none when absent: a hand-built geometry draws no family.
   readonly parentTasks?: ParentTaskGeometry
@@ -348,6 +354,8 @@ export interface DrawnGeometry extends Omit<ScheduleGeometry, 'dependencies' | '
   readonly everyDependency?: readonly Pick<DependencyGeometry, 'predecessorUid' | 'successorUid'>[]
   // Why: IMPS-2038, IMPS-2072; the view edge the labels were pulled to; the document geometry is never pulled.
   readonly pulledTo?: number
+  // Why: IMPS-2078; the held order with the vertical shift the view gave each part; absent, the hit test reads every Task.
+  readonly taskOrder?: readonly { readonly index: TaskSpanIndex; readonly shiftY: number }[]
 }
 
 /** @purity pure */
@@ -700,7 +708,6 @@ export function scheduleGeometryOf(
       tasks.push({ ...taskGeometryOf(inputs, task, placed), hasPlanDates: hasPlanDates(task), taskGroupId: placed.taskGroupId })
     }
   }
-
   const highlights = highlightGeometry(schedule, layout)
   const dependencies = dependenciesOf(schedule, inputs, regions)
   return {
@@ -715,8 +722,57 @@ export function scheduleGeometryOf(
     parentTasks: parentTaskGeometryOf(inputs, parentTaskFamilies),
     ...pinnedBandOf(layout, regions),
     lineIndex: lineIndexOf(dependencies, laneIndexesOf(layout, settings)),
+    taskOrder: taskOrderOf(tasks, layout),
     remade: { schedule, storedSettings, inputs, dualCursor, parentTaskFamilies },
   }
+}
+
+// Why: the y of every point bandOfBar boxes (ItemHitArea), so the span holds the band the grab margins stand on.
+/** @purity pure */
+function barYsOf(bar: BarGeometry | null): readonly number[] {
+  if (bar === null) return []
+  if (bar.form === 'outline') return bar.points.map((one) => one.y)
+  const half = bar.strokeWidth / 2
+  return [bar.from.y - half, bar.to.y + half, ...(bar.head ?? []).map((one) => one.y),
+    ...bar.dots.flatMap((dot) => [dot.at.y - dot.radius, dot.at.y + dot.radius])]
+}
+
+// Spec: IMPS-2078, FR-104
+// Why: the shapes T-266's grab margins stand on (plan, actual, dummy, marker, resume mark) and the fade handles on them.
+/** @purity pure */
+function taskSpanOf(task: TaskGeometry, at: number): TaskSpanIndex['spans'][number] | null {
+  const marker = task.marker
+  const ink = task.dummies[0]?.ink ?? null
+  const resume = task.resume?.box ?? null
+  const ys = [
+    ...barYsOf(task.plan), ...barYsOf(task.actual), ...task.fadeHandles.map((one) => one.y),
+    ...(marker === null ? [] : [marker.center.y - marker.radius, marker.center.y + marker.radius]),
+    ...(ink === null ? [] : [ink.y, ink.y + ink.height]), ...(resume === null ? [] : [resume.y, resume.y + resume.height]),
+  ]
+  return ys.length === 0 ? null : { at, top: Math.min(...ys), bottom: Math.max(...ys) }
+}
+
+/** @purity pure */
+function taskOrderOf(tasks: readonly TaskGeometry[], layout: ScheduleLayout): ScheduleGeometry['taskOrder'] {
+  const pinnedIds = pinnedTaskGroupIdsIn(layout)
+  const band: TaskSpanIndex['spans'][number][] = []
+  const scrolling: TaskSpanIndex['spans'][number][] = []
+  tasks.forEach(/** @purity non-pure */ (task, at) => {
+    const span = taskSpanOf(task, at) ?? { at, top: Infinity, bottom: -Infinity }
+    ;(task.taskGroupId !== undefined && pinnedIds.has(task.taskGroupId) ? band : scrolling).push(span)
+  })
+  return { band: spanIndexOf(band), document: spanIndexOf(scrolling) }
+}
+
+/** @purity pure */
+function spanIndexOf(unsorted: readonly TaskSpanIndex['spans'][number][]): TaskSpanIndex {
+  const spans = [...unsorted].sort((one, other) => one.top - other.top || one.at - other.at)
+  return { spans, tallest: spans.reduce((most, one) => Math.max(most, one.bottom - one.top), 0) }
+}
+
+/** @purity pure */
+function pinnedTaskGroupIdsIn(layout: ScheduleLayout): ReadonlySet<string> {
+  return new Set(layout.taskGroups.filter((one) => one.isPinned === true).map((one) => one.taskGroupId))
 }
 
 // Spec: IMPS-2053
@@ -850,7 +906,7 @@ export function geometryInView(
   const shift = viewShiftOf(laid, layout)
   const isHeld = layout === laid
   const inputs: GeometryInputs = isHeld ? remade.inputs : { ...remade.inputs, layout }
-  const pinnedIds = new Set(layout.taskGroups.filter((one) => one.isPinned === true).map((one) => one.taskGroupId))
+  const pinnedIds = pinnedTaskGroupIdsIn(layout)
   const tasks = isHeld ? geometry.tasks : geometry.tasks.map((task) =>
     movedTaskGeometry(task, shift.x, task.taskGroupId !== undefined && pinnedIds.has(task.taskGroupId) ? 0 : shift.y))
   const highlights = isHeld ? geometry.highlightBoxes : highlightGeometry(remade.schedule, layout)
@@ -871,6 +927,7 @@ export function geometryInView(
       : commentGeometry(remade.schedule, inputs.settings, layout, snapsForTips(remade.schedule, tasks, highlights)),
     parentTasks: isHeld ? geometry.parentTasks : parentTaskGeometryOf(inputs, remade.parentTaskFamilies),
     ...(geometry.pinnedBand === undefined ? {} : { pinnedBand: geometry.pinnedBand }),
+    taskOrder: [{ index: geometry.taskOrder.band, shiftY: 0 }, { index: geometry.taskOrder.document, shiftY: shift.y }],
   }
 }
 
