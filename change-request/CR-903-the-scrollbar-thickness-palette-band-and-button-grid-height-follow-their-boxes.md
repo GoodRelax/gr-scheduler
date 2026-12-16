@@ -58,6 +58,7 @@
 | 7 | `CE-9`・`CE-16` を欠番、`NC-10`〜`NC-12` を足す、`CA-1`〜`CA-3` と節の文を合わせる | 表 T-071・T-071a・T-071b | 同上 |
 | 8 | 持ち主の役目 | 表 T-075 の `UF-47`・`UF-71`・`UF-105` | `docs/spec/spec-ch5-01.md` |
 | 9 | 場面 `SCN-136`〜`SCN-139` | UC-007 | `docs/spec/08-10-test.md` |
+| 9a | 図 F-046 の `CE-9` の箱を `NC-10`（灰の箱）に、`CE-15` の箱から `CE-16` を外す | 図 F-046 | `docs/spec/_assets/fig-caches.md` |
 | 10 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
 
 ## 2. 影響（`impact.py` と `induced.py`。7 節に再現の手順）
@@ -77,7 +78,7 @@ PR の本文に、直す前と後の数を書く。
 
 ## 4. 数
 
-新しい行 6（`IMPS-2084`〜`IMPS-2086`、`NC-10`〜`NC-12`）、欠番にした行 2（`CE-9`・`CE-16`）、直した行 9（`IMPS-1759`・`IMPS-2055`・`FT-3`・`CA-1`・`CA-2`・`CA-3`・`UF-47`・`UF-71`・`UF-105`）、直した RATIONALE 1（`FR-051`）、新しい場面 4。
+新しい行 6（`IMPS-2084`〜`IMPS-2086`、`NC-10`〜`NC-12`）、欠番にした行 2（`CE-9`・`CE-16`）、直した行 9（`IMPS-1759`・`IMPS-2055`・`FT-3`・`CA-1`・`CA-2`・`CA-3`・`UF-47`・`UF-71`・`UF-105`）、直した RATIONALE 1（`FR-051`）、直した図 1（F-046）、新しい場面 4。
 
 ## 5. 試験（Implementer と Verifier へ）
 
@@ -105,3 +106,15 @@ PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py T-071a T
 - `rulings.md` の `JDG-4690` の最後の欄: 「指示 —— 3 つの値を測った後の CR が当てる」を「`CR-903` が仕様に当てた（2026-12-16）。コードはまだ」に。
 - `defects.md`（コードの波が閉じる行）: 「`Scrollbars` の太さは起動時だけ測り、ブラウザーの倍率を変えると CSS px の太さが環境とずれる（Windows の Edge で、既定の太さは倍率 50 % で 30、100 % で 15 CSS px）。`Command Palette` の帯の大きさは、パレットか置き場が変わったときだけ測り、文字の大きさの設定や倍率の変化を拾わない。`CR-903` のコードの波が直す（`IMPS-2084`・`IMPS-2085`、`single-html-shell.ts` の `measuredScrollbarThickness`、`dom-screen-surface.ts` の `reportPaletteBand`）」
 - `CR-902` の defects の文案（`TASK_GROUP_CONTROLS_LULL_MS`）が行になっていれば、その行に「`CR-903` が仕様から 1 秒の測り直しを消した（`IMPS-2086`）。コードの波が閉じる」を足す。
+
+## 9. PR 130 のレビューへの対応（`/mnt/project-files/cr-903-review/pr130-reviewer-findings.md`、中 3・軽 4）
+
+| 指摘 | 対応 |
+| --- | --- |
+| 中-1 図 F-046 が `CE-9`・`CE-16` を描いたまま | `CE-9` の箱を `NC-10` の灰の箱にし、`CE-1`・`CE-4` への矢印は `NC-10` からの入力として残した。`CE-15` の箱から `CE-16` とパレットの帯を外した。図の前の文を「灰の箱は 3 つ（`NC-1`・`NC-2`・`NC-10`）」にした |
+| 中-2 `IMPS-2085` に付け替えと閉じた間の値が無い | 新しく描いた `Command Palette` とグリップを見張りに加え、外したものを外す文と、描いていない間は帯を 0 × 0 とし、閉じたときも区画を組み直す文を足した |
+| 中-3 `SCN-139` の Then | 「3 つの値が前と同じあいだ、`FT-3` としてフレームを起こさず、組み直さない」にした |
+| 軽-1 ディスプレイの例 | 例をブラウザーの倍率だけにし、ディスプレイの移動は ⚠️ で「測っていない」と書いた |
+| 軽-2 測りの箱の作り | 線と余白を持たないこと・幅（`inlineSize`）で引くこと・`display: none` で隠さないことを本文に、理由を RATIONALE に書いた |
+| 軽-3 誤字 | 「になる。」に直した |
+| 軽-4 `NC-11` の括弧 | 「`IMPS-2085` —— グリップの帯 `S-135a` を含む、角からグリップの端までの幅と高さ」にした |
