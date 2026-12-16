@@ -1,4 +1,4 @@
-// Guard cases for CR-903: the Command Palette band and the Task Group Buttons grid height follow their boxes (IMPS-2085, IMPS-2086, IMPS-2055).
+// Guard cases for CR-903: the Scrollbars thickness, the Command Palette band and the Task Group Buttons grid height follow their boxes (IMPS-2084, IMPS-2085, IMPS-2086, IMPS-2055).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,9 +9,10 @@ import type {
   TaskGroupTitle,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { domScreenSurface, type ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import { paletteBandWatch } from '../../src/framework/dom-screen-surface/window-frame-drawing'
+import { anchorKey, domScreenSurface, type ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
+import { paletteBandWatch } from '../../src/framework/dom-screen-surface/command-palette-drawing'
 import { taskGroupControlsHeightWatch } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
+import { NOT_STORED_SCROLLBAR_SIZES, watchScrollbarProbe } from '../../src/framework/single-html-shell/frame-loop'
 import { stage, surfaceOf, wiringOf, type FakeElement, type Stage } from '../fixtures/fake-browser'
 import { stubResizeObserver, type FakeResizeObservers } from '../fixtures/fake-resize-observer'
 import { taskGroupNameFont } from '../fixtures/task-group-name-font'
@@ -92,6 +93,8 @@ function boxAt(left: number, top: number, right: number, bottom: number): HTMLEl
   return { getBoundingClientRect: () => ({ left, top, right, bottom, x: left, y: top, width: right - left, height: bottom - top }) } as unknown as HTMLElement
 }
 
+const gripAnchors = (grip: HTMLElement): Map<string, HTMLElement> => new Map([[anchorKey({ kind: 'icon', icon: GRIP_ICON }), grip]])
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -125,15 +128,13 @@ describe('CR-903 / IMPS-2086 -- the grid height follows the grid boxes', () => {
   })
 
   // Spec: IMPS-2086, IMPS-2055, SCN-138
-  it('SCN-138: draws after a lull read no grid box, and a notice of the same height raises nothing', () => {
+  it('SCN-138: later draws read no grid box, and a notice of the same height raises nothing', () => {
     const observers = stubResizeObserver()
     const { built, gridHeights } = wired()
     surfaceOf(built).showScreenView(withTaskGroups('TaskGroupAlpha'))
     for (const grid of watchedNow(observers, gridsOf(built))) observers.notify(grid, GRID_PX)
     built.world.measured.length = 0
-    built.clockMs += 60_000
     surfaceOf(built).showScreenView(withTaskGroups('TaskGroupAlpha', 'TaskGroupBeta'))
-    built.clockMs += 60_000
     surfaceOf(built).showScreenView(withTaskGroups('TaskGroupAlpha'))
     expect(built.world.measured.filter((one) => gridsOf(built).includes(one))).toEqual([])
     for (const grid of watchedNow(observers, gridsOf(built))) observers.notify(grid, GRID_PX)
@@ -183,7 +184,7 @@ describe('CR-903 / IMPS-2085 -- the Command Palette band follows the palette and
     const rewatch = paletteBandWatch((bandPx) => bands.push(bandPx))
     const palette = boxAt(400, 300, 590, 469)
     const grip = boxAt(400, 300, 589.75, 469)
-    rewatch(palette, grip)
+    rewatch(palette, gripAnchors(grip))
     observers.notify(palette, 169)
     observers.notify(grip, 12)
     expect(bands).toEqual([])
@@ -202,9 +203,9 @@ describe('CR-903 / IMPS-2085 -- the Command Palette band follows the palette and
     const bands: { readonly width: number; readonly height: number }[] = []
     const rewatch = paletteBandWatch((bandPx) => bands.push(bandPx))
     const palette = boxAt(0, 0, 211.75, 179)
-    rewatch(palette, boxAt(0, 0, 211.75, 179))
+    rewatch(palette, gripAnchors(boxAt(0, 0, 211.75, 179)))
     observers.notify(palette, 179)
-    rewatch(null, null)
+    rewatch(null, new Map())
     expect(bands).toEqual([{ width: 211.75, height: 179 }, { width: 0, height: 0 }])
   })
 })
@@ -220,5 +221,50 @@ describe('CR-903 / IMPS-2055 -- nothing is read in the pass that draws', () => {
     expect(built.world.measured).toEqual([])
     expect(gridHeights).toEqual([])
     expect(bands).toEqual([])
+  })
+})
+
+describe('CR-903 / IMPS-2084 -- the Scrollbars thickness follows the probe content box', () => {
+  const PROBE_PX = 100
+  const S_205 = NOT_STORED_SCROLLBAR_SIZES['S-205']
+
+  // Spec: IMPS-2084, IMPS-1762, IMPS-1763, NC-12
+  it('watches the probe content box and starts at half the startup default, never under S-205', () => {
+    const observers = stubResizeObserver()
+    const probe = stage().host.createElement('div')
+    const thickness = watchScrollbarProbe(probe, PROBE_PX, 30, S_205, () => undefined)
+    expect(observers.watched).toEqual([{ target: probe, box: 'content-box' }])
+    expect(thickness()).toBe(Math.max(15, S_205))
+    expect(watchScrollbarProbe(probe, PROBE_PX, 0, S_205, () => undefined)()).toBe(S_205)
+  })
+
+  // Spec: IMPS-2084, IMPS-2055, FT-3, SCN-136
+  it('SCN-136: a notice of a narrower content box settles a thicker bar and asks a resize once; the same width asks nothing', () => {
+    const observers = stubResizeObserver()
+    const probe = stage().host.createElement('div')
+    let resizes = 0
+    const thickness = watchScrollbarProbe(probe, PROBE_PX, 15, S_205, () => (resizes += 1))
+    expect(thickness()).toBe(S_205)
+    // Step: the browser zoom halves, and the environment bar doubles to 30 CSS px
+    observers.notifyContentWidth(probe, PROBE_PX - 30)
+    expect(thickness()).toBe(15)
+    expect(resizes).toBe(1)
+    observers.notifyContentWidth(probe, PROBE_PX - 30)
+    expect(resizes).toBe(1)
+    // Step: the zoom doubles, and the bar thins to 7 CSS px: the thickness falls back to S-205
+    observers.notifyContentWidth(probe, PROBE_PX - 7)
+    expect(thickness()).toBe(Math.max(3.5, S_205))
+    expect(resizes).toBe(2)
+  })
+
+  // Spec: IMPS-2084, IMPS-1763
+  it('an overlay environment (bar 0) stays at S-205 and asks no resize', () => {
+    const observers = stubResizeObserver()
+    const probe = stage().host.createElement('div')
+    let resizes = 0
+    const thickness = watchScrollbarProbe(probe, PROBE_PX, 0, S_205, () => (resizes += 1))
+    observers.notifyContentWidth(probe, PROBE_PX)
+    expect(thickness()).toBe(S_205)
+    expect(resizes).toBe(0)
   })
 })

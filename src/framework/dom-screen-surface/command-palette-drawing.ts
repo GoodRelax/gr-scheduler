@@ -21,6 +21,7 @@ import {
   made,
   part,
 } from './dom-screen-surface'
+import { atNextPaint } from './window-frame-drawing'
 
 export const PALETTE_GRAB_BAND_ENTRY = 'IC-53'
 
@@ -114,8 +115,7 @@ export function paletteElement(
     palette.armedText === null ? null : made(host, 'div', STYLE.armedText + armedLabelStyle())
   if (armed !== null) armed.textContent = palette.armedText
 
-  // Trap: the band is a child of the palette part, never a sibling: PALETTE_FAINT_CSS uses
-  // :hover, which a sibling band would not keep matching while held.
+  // Trap: the band is a child of the palette part, never a sibling: PALETTE_FAINT_CSS's :hover would not keep matching it.
   const band = grabBandElement(host, palette, anchors)
   anchors.set(anchorKey({ kind: 'icon', icon: PALETTE_GRAB_BAND_ENTRY }), band)
 
@@ -128,4 +128,48 @@ export function paletteElement(
 
   drawn.replaceChildren(band, contents)
   return drawn
+}
+
+/** @purity non-pure */
+export function fillCommandPalette(host: Document, layer: Element, palette: CommandPalette | null, anchors: Map<string, HTMLElement>): HTMLElement | null {
+  const paletteDrawn = palette === null ? null : paletteElement(host, palette, anchors)
+  layer.replaceChildren(...(paletteDrawn === null ? [] : [paletteDrawn]))
+  return paletteDrawn
+}
+
+export interface PaletteBandPx {
+  readonly width: number
+  readonly height: number
+}
+
+// Spec: IMPS-2085, IMPS-2055, NC-11, FT-3
+/** @purity non-pure */
+export function paletteBandWatch(onBand: (bandPx: PaletteBandPx) => void): (palette: HTMLElement | null, anchors: Map<string, HTMLElement>) => void {
+  let bandPx: PaletteBandPx = { width: 0, height: 0 }
+  let watched: readonly HTMLElement[] = []
+
+  /** @purity non-pure */
+  function settleBand(width: number, height: number): void {
+    if (width === bandPx.width && height === bandPx.height) return
+    bandPx = { width, height }
+    onBand(bandPx)
+  }
+
+  /** @purity non-pure */
+  function readCornerToGripEnd(): (() => void) | void {
+    const [corner, gripEnd] = watched.map((one) => one.getBoundingClientRect())
+    if (corner === undefined || gripEnd === undefined) return
+    return () => settleBand(gripEnd.right - corner.left, gripEnd.bottom - corner.top)
+  }
+
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => atNextPaint(readCornerToGripEnd))
+  /** @purity non-pure */
+  function rewatchPaletteBand(palette: HTMLElement | null, anchors: Map<string, HTMLElement>): void {
+    observer?.disconnect()
+    const grip = anchors.get(anchorKey({ kind: 'icon', icon: PALETTE_GRAB_BAND_ENTRY }))
+    watched = palette === null || grip === undefined ? [] : [palette, grip]
+    for (const one of watched) observer?.observe(one, { box: 'border-box' })
+    if (watched.length === 0) settleBand(0, 0)
+  }
+  return rewatchPaletteBand
 }

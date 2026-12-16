@@ -278,37 +278,6 @@ export function atNextPaint(read: PaintRead): void {
   })
 }
 
-export interface PaletteBandPx {
-  readonly width: number
-  readonly height: number
-}
-
-// Spec: IMPS-2085, IMPS-2055, NC-11, FT-3
-/** @purity non-pure */
-export function paletteBandWatch(onBand: (bandPx: PaletteBandPx) => void): (palette: HTMLElement | null, grip: HTMLElement | null) => void {
-  let bandPx: PaletteBandPx = { width: 0, height: 0 }
-  let watched: readonly HTMLElement[] = []
-  const settleBand = (width: number, height: number): void =>
-    width === bandPx.width && height === bandPx.height ? undefined : onBand((bandPx = { width, height }))
-
-  // Trap: from the palette's corner to the grip's end, which no notice carries; the palette's border sits above the grip.
-  /** @purity non-pure */
-  function readBand(): () => void {
-    const [corner, end] = watched.map((one) => one.getBoundingClientRect())
-    return () => (corner === undefined || end === undefined ? undefined : settleBand(end.right - corner.left, end.bottom - corner.top))
-  }
-
-  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => atNextPaint(readBand))
-  /** @purity non-pure */
-  function rewatchPaletteBand(palette: HTMLElement | null, grip: HTMLElement | null): void {
-    observer?.disconnect()
-    watched = palette === null || grip === null ? [] : [palette, grip]
-    for (const one of watched) observer?.observe(one, { box: 'border-box' })
-    if (watched.length === 0) settleBand(0, 0)
-  }
-  return rewatchPaletteBand
-}
-
 type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
 
 export interface WindowReaders {

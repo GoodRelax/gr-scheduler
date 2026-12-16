@@ -5,7 +5,7 @@
 // @publishes table T-064 row PI-25
 
 import { chooseStartupDocument } from '../../use-case/choose-startup-document/choose-startup-document'
-import { NOT_STORED_SCROLLBAR_SIZES } from './frame-loop'
+import { NOT_STORED_SCROLLBAR_SIZES, watchScrollbarProbe } from './frame-loop'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { browserClipboard } from '../browser-clipboard/browser-clipboard'
 import { canvasRasterizer } from '../canvas-rasterizer/canvas-rasterizer'
@@ -53,7 +53,7 @@ import {
   type ShowPointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
-import { readLocalMoment, readMonotonicMs, readSystemStandardTimeZone } from './clock-readers'
+import { readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import { noWorkingWeekdayReason, noticeCountsOfImportRefusals } from './outcome-notices-and-questions'
 import { startupChoiceAsRead } from './document-intake'
 import {
@@ -393,10 +393,7 @@ function embeddedStartupDocument(): StartupReadings & {
   }
 }
 
-const scrollbarThicknessOf = (environmentDefault: number): number => Math.max(environmentDefault / 2, NOT_STORED_SCROLLBAR_SIZES['S-205'])
-
-// Spec: IMPS-1759, IMPS-2084, IMPS-1762, IMPS-1763, IMPS-1764, IMPS-1765, IMPS-2055, NC-12, FT-3
-// Trap: hidden by visibility, never display:none, which no notice reaches; no border or padding, so outer minus content is the bar.
+// Spec: IMPS-1759, IMPS-2084, NC-12
 /** @purity non-pure */
 function watchedScrollbarThickness(onThickness: () => void): () => number {
   const probe = document.createElement('div')
@@ -406,17 +403,7 @@ function watchedScrollbarThickness(onThickness: () => void): () => number {
       `width:${SCROLLBAR_PROBE_PX}px;height:${SCROLLBAR_PROBE_PX}px;`,
   )
   document.body.append(probe)
-  let thicknessPx = scrollbarThicknessOf(probe.offsetWidth - probe.clientWidth)
-  if (typeof ResizeObserver === 'undefined') return () => thicknessPx
-  new ResizeObserver(/** @purity non-pure */ (entries) => {
-    const box = entries[entries.length - 1]?.contentBoxSize?.[0]
-    if (box === undefined) return
-    const next = scrollbarThicknessOf(SCROLLBAR_PROBE_PX - box.inlineSize)
-    if (next === thicknessPx) return
-    thicknessPx = next
-    onThickness()
-  }).observe(probe, { box: 'content-box' })
-  return () => thicknessPx
+  return watchScrollbarProbe(probe, SCROLLBAR_PROBE_PX, probe.offsetWidth - probe.clientWidth, NOT_STORED_SCROLLBAR_SIZES['S-205'], onThickness)
 }
 
 /** @purity semi-pure-mutable */
@@ -632,8 +619,6 @@ function boot(): void {
   const screenSurface = domScreenSurface({
     host: document,
     mount: screenParts,
-    // Why: the clock measures a lull between draws, so a clock set back or forward must not change it (RVF-61).
-    readClockMs: readMonotonicMs,
     readTheme: page.heldTheme,
     appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeight,
     /** @purity non-pure */

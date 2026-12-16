@@ -201,7 +201,6 @@ function drawnOn(language: DisplayLanguage): FakeElement {
   const surface = domScreenSurface({
     host: built.host,
     mount: built.mount as unknown as Element,
-    readClockMs: (): number => 0,
     onAppHeaderHeightMeasured: (): void => {},
     readTheme: (): ScreenTheme => THEME,
   })

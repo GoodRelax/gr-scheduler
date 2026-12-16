@@ -18,7 +18,7 @@ import {
   type TooltipAnchor,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
-import { paletteBandWatch, windowReadersOf, type WindowReaders } from './window-frame-drawing'
+import { windowReadersOf, type WindowReaders } from './window-frame-drawing'
 
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -26,7 +26,7 @@ import iconGlyphs from './icon-glyphs.json'
 import { fillCappedAppHeader, fillScreenFrame, horizontalScrollbar, panelEdge, startupAppHeaderHeightPx, watchAppHeaderHeight } from './screen-frame-drawing'
 import { appHeaderStyle } from './app-header-drawing'
 import { confirmationElement, noticeElement } from './notices-drawing'
-import { PALETTE_GRAB_BAND_ENTRY, paletteElement } from './command-palette-drawing'
+import { fillCommandPalette, paletteBandWatch } from './command-palette-drawing'
 import { fieldEditingOf } from './field-editing'
 import { hyperlinkMarkPartOf, keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
 import {
@@ -871,7 +871,6 @@ function drawnKeyedBySurface(
 export interface ScreenSurfaceWiring {
   readonly host: Document
   readonly mount: Element
-  readonly readClockMs: () => number
   readonly onAppHeaderHeightMeasured: (heightPx: number) => void
   readonly appHeaderMaxHeightPx?: number
   readonly onTaskGroupControlsHeightMeasured?: (heightPx: number) => void
@@ -1289,11 +1288,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
     if (view.propertiesPanel !== null) rewritePanelReadouts(propertiesPanel, view.propertiesPanel)
     if (changed('commandPalette')) {
-      const palette = view.commandPalette
       const anchors = anchorsOf('commandPalette')
-      const paletteDrawn = palette === null ? null : paletteElement(host, palette, anchors)
-      paletteLayer.replaceChildren(...(paletteDrawn === null ? [] : [paletteDrawn]))
-      rewatchPaletteBand(paletteDrawn, paletteDrawn === null ? null : (anchors.get(anchorKey({ kind: 'icon', icon: PALETTE_GRAB_BAND_ENTRY })) ?? null))
+      rewatchPaletteBand(fillCommandPalette(host, paletteLayer, view.commandPalette, anchors), anchors)
     }
     if (changed('openModal')) redrawOpenModal(surfaceModal)
     placeOpenModal(modalLayer, view, changed)
