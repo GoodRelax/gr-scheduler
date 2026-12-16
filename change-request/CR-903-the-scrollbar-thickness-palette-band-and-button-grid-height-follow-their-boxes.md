@@ -56,7 +56,7 @@
 | 5 | 描いた直後に読まない・読み方 | 表 T-743 の `IMPS-2055` | `docs/spec/spec-ch4-17.md` |
 | 6 | 3 つの値も画面の寸法に数える | 表 T-078 の `FT-3` | `docs/spec/spec-ch5-02.md` |
 | 7 | `CE-9`・`CE-16` を欠番、`NC-10`〜`NC-12` を足す、`CA-1`〜`CA-3` と節の文を合わせる | 表 T-071・T-071a・T-071b | 同上 |
-| 8 | 持ち主の役目 | 表 T-075 の `UF-47`・`UF-71`・`UF-105` | `docs/spec/spec-ch5-01.md` |
+| 8 | 持ち主の役目 | 表 T-075 の `UF-47`・`UF-71`・`UF-105`・`UF-108` | `docs/spec/spec-ch5-01.md` |
 | 9 | 場面 `SCN-136`〜`SCN-139` | UC-007 | `docs/spec/08-10-test.md` |
 | 9a | 図 F-046 の `CE-9` の箱を `NC-10`（灰の箱）に、`CE-15` の箱から `CE-16` を外す | 図 F-046 | `docs/spec/_assets/fig-caches.md` |
 | 10 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
@@ -74,11 +74,11 @@ PR の本文に、直す前と後の数を書く。
 | `CE-16`（窓の置き場か `Command Palette` が変わったフレームで測る） | 欠番。`NC-11`（見張りの現在値） |
 | `CA-2` の「例外は `CE-9` の 1 つである」、`CA-3` の「…と、格子の高さ（`CE-9`）」 | 消した |
 | `UF-105` の「格子の高さを、格子の描き方が同じあいだ測り直さない（`CE-9`）」 | 「格子の箱の大きさを見張り、格子の高さが変わるたびに知らせる（`IMPS-2086`）」 |
-| `UF-71` の「`Command Palette` の帯の大きさは窓の置き場か `Command Palette` が変わったときだけ測る `CE-16`」 | 「`Command Palette` とグリップの箱を見張り、帯の大きさが変わるたびに知らせる（`IMPS-2085`）」 |
+| `UF-71` の「`Command Palette` の帯の大きさは窓の置き場か `Command Palette` が変わったときだけ測る `CE-16`」 | 「`CE-16`」の句を消した。帯の見張りは `UF-108`（`command-palette-drawing.ts`）の役目に「描いた `Command Palette` とグリップの箱を見張り、帯の大きさが変わるたびに知らせる（`IMPS-2085`）」と書いた |
 
 ## 4. 数
 
-新しい行 6（`IMPS-2084`〜`IMPS-2086`、`NC-10`〜`NC-12`）、欠番にした行 2（`CE-9`・`CE-16`）、直した行 9（`IMPS-1759`・`IMPS-2055`・`FT-3`・`CA-1`・`CA-2`・`CA-3`・`UF-47`・`UF-71`・`UF-105`）、直した RATIONALE 1（`FR-051`）、直した図 1（F-046）、新しい場面 4。
+新しい行 6（`IMPS-2084`〜`IMPS-2086`、`NC-10`〜`NC-12`）、欠番にした行 2（`CE-9`・`CE-16`）、直した行 10（`IMPS-1759`・`IMPS-2055`・`FT-3`・`CA-1`・`CA-2`・`CA-3`・`UF-47`・`UF-71`・`UF-105`・`UF-108`）、直した RATIONALE 1（`FR-051`）、直した図 1（F-046）、新しい場面 4。
 
 ## 5. 試験（Implementer と Verifier へ）
 
@@ -118,3 +118,7 @@ PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py T-071a T
 | 軽-2 測りの箱の作り | 線と余白を持たないこと・幅（`inlineSize`）で引くこと・`display: none` で隠さないことを本文に、理由を RATIONALE に書いた |
 | 軽-3 誤字 | 「になる。」に直した |
 | 軽-4 `NC-11` の括弧 | 「`IMPS-2085` —— グリップの帯 `S-135a` を含む、角からグリップの端までの幅と高さ」にした |
+
+## 10. 持ち主の付け替え（BOSS-Coordinator の判断、Verifier の理由）
+
+`Command Palette` の帯の見張り（`IMPS-2085`）と `NC-11` の持ち主を、`UF-71`（`dom-screen-surface.ts`）から `UF-108`（`command-palette-drawing.ts`）へ移した。`UF-191` は窓の共通の枠であり、`Command Palette` は窓ではない。`UF-71` に置くと `dom-screen-surface.ts` が関数の大きさの基準線（1557）を越える。
