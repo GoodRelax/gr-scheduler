@@ -6,7 +6,7 @@
 # Raising a line needs the owner's OK (JDG-520). Started 2026-12-03 on the CR-578 tree (frame-loop.ts left the list: 4,495 -> 769).
 2592 src/adapter/screen-renderer/properties-panel.ts
 1640 src/adapter/screen-renderer/delay-diagnostics-report.ts
-1557 src/framework/dom-screen-surface/dom-screen-surface.ts
+1535 src/framework/dom-screen-surface/dom-screen-surface.ts
 1211 src/framework/dom-screen-surface/properties-panel-drawing.ts
 1461 src/adapter/input-command-translator/input-command-translator.ts
 1440 src/entity/document-model/schedule/delay-diagnostics.ts
