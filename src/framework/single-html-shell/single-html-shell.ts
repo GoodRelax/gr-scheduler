@@ -18,6 +18,7 @@ import {
 } from '../../adapter/document-codec/document-codec'
 import {
   UNTITLED_DOCUMENT_TITLE,
+  startupAppHeaderItems,
   type DisplayLanguage,
   type ScreenSurface,
   type SearchFilterChange,
@@ -623,6 +624,7 @@ function boot(): void {
     // Why: the clock measures a lull between draws, so a clock set back or forward must not change it (RVF-61).
     readClockMs: readMonotonicMs,
     readTheme: page.heldTheme,
+    startupAppHeaderItems: startupAppHeaderItems(screenLanguage()),
     /** @purity non-pure */
     holdFocusPropertyField: (focus) => void (focusPropertyFieldHeld = focus),
     /** @purity non-pure */

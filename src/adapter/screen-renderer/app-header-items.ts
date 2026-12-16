@@ -249,6 +249,32 @@ export function appHeaderItemsFromDocument(
   }
 }
 
+// Spec: IMPS-1759, BO-1, UF-71
+// Why: BO-1 comes before BO-2, so no document's title, file or entry state is known; the entries and Branding alone set the row's height.
+/** @purity pure */
+export function startupAppHeaderItems(language: DisplayLanguage): AppHeaderItems {
+  return {
+    brandingText: BRANDING_LOGO?.text[language] ?? NO_WORDS,
+    ...brandingPlaceOf(),
+    documentTitle: null,
+    openedFileName: null,
+    fileSavedAt: null,
+    fileSavedByteLength: null,
+    fileNeverSavedText: '',
+    commands: inGroupBlocks(iconRoster.icons.filter((row) => row.surfaces.includes(APP_HEADER))).map(
+      (row): CommandItem => ({
+        icon: row.specTableRowId,
+        isEnabled: true,
+        isPressed: false,
+        isArmed: false,
+        isChosen: false,
+        label: iconLabel(row.specTableRowId, language),
+      }),
+    ),
+    language,
+  }
+}
+
 const SCALE_ECHO_BY_END = new Map(displayWords.scaleEcho.map((entry) => [entry.end, entry]))
 
 const PERCENT_SIGN = '%'

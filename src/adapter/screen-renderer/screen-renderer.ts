@@ -23,6 +23,7 @@ import {
   type VisibilityTable,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
+export { startupAppHeaderItems } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
 import { confirmationFromSession, dismissKeyOf, noticesFromSession } from './notices'
 export { converterAddress, downloadPageAddress } from './notices'

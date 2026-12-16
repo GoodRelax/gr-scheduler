@@ -31,6 +31,7 @@ import {
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { taskGroupNameFont } from '../fixtures/task-group-name-font'
 import { S_235 } from '../fixtures/display-scale'
+import { stubResizeObserver } from '../fixtures/fake-resize-observer'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
 const LINK_GUARDS: readonly string[] = ['pointerdown', 'pointerup', 'keydown']
@@ -1124,21 +1125,33 @@ describe('FR-051 (MUST / MUST NOT) -- the App Header height is measured, not hel
     expect(atMax.reportedHeights).toEqual([S_116.max])
   })
 
-  it('FT-3: reports again when a redraw measured a different height, and not otherwise', () => {
-    const built = wire({ 'App Header': 37 })
-    const surface = surfaceOf(built)
-    expect(built.reportedHeights).toEqual([37])
+  // Spec: IMPS-1759, IMPS-2055, FT-3
+  it('FT-3: reports again when the box watch brings a different height, and not otherwise', () => {
+    const observers = stubResizeObserver()
+    try {
+      const built = wire({ 'App Header': 37 })
+      const surface = surfaceOf(built)
+      const header = oneByRole(built.root(), 'App Header')
+      expect(built.reportedHeights).toEqual([37])
 
-    // Step: the machine's text grows between two frames.
-    built.world.heightsByRole.set('App Header', 44)
-    surface.showScreenView(EMPTY_VIEW)
-    expect(built.reportedHeights).toEqual([37, 44])
+      // Step: the machine's text grows between two frames; a redraw alone does not read it (CR-901).
+      built.world.heightsByRole.set('App Header', 44)
+      surface.showScreenView(EMPTY_VIEW)
+      expect(built.reportedHeights).toEqual([37])
 
-    // Why: nothing changed, so nothing is reported: NFR-010 forbids waking a frame on
-    // anything T-078 does not list.
-    surface.showScreenView(EMPTY_VIEW)
-    surface.showScreenView(RICH_VIEW)
-    expect(built.reportedHeights).toEqual([37, 44])
+      // Step: the host's box watch tells the new border-box height.
+      observers.notify(header, 44)
+      expect(built.reportedHeights).toEqual([37, 44])
+
+      // Why: nothing changed, so nothing is reported: NFR-010 forbids waking a frame on
+      // anything T-078 does not list.
+      observers.notify(header, 44)
+      surface.showScreenView(EMPTY_VIEW)
+      surface.showScreenView(RICH_VIEW)
+      expect(built.reportedHeights).toEqual([37, 44])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 
