@@ -6,6 +6,7 @@
 
 import {
   DISPLAY_SCALE_STEPS,
+  SETTINGS_CONSTANTS,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
@@ -224,7 +225,7 @@ export function brandingPlaceOf(): BrandingPlace {
   return { brandingSeatPx, documentTitleLeftPx: insetsPx + brandingSeatPx + NOT_STORED_DOCUMENT_TITLE_SIZES['S-492'] }
 }
 
-// Spec: U-31, FR-101, FR-038
+// Spec: U-31, FR-101, FR-038, IMPS-1758
 /** @purity pure */
 export function appHeaderItemsFromDocument(
   schedule: ScheduleData,
@@ -235,6 +236,7 @@ export function appHeaderItemsFromDocument(
   return {
     brandingText: BRANDING_LOGO?.text[displayLanguageOf(session)] ?? NO_WORDS,
     ...brandingPlaceOf(),
+    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeight,
     documentTitle: schedule.project?.title ?? null,
 
     openedFileName: readings.openedFileName,

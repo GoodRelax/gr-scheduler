@@ -23,8 +23,8 @@ import { windowReadersOf, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
-import { fillScreenFrame, horizontalScrollbar, panelEdge } from './screen-frame-drawing'
-import { appHeaderStyle, fillAppHeader } from './app-header-drawing'
+import { fillCappedAppHeader, fillScreenFrame, horizontalScrollbar, panelEdge, startupAppHeaderHeightPx, watchAppHeaderHeight } from './screen-frame-drawing'
+import { appHeaderStyle } from './app-header-drawing'
 import { confirmationElement, noticeElement } from './notices-drawing'
 import { PALETTE_GRAB_BAND_ENTRY, paletteElement } from './command-palette-drawing'
 import { fieldEditingOf } from './field-editing'
@@ -874,6 +874,7 @@ export interface ScreenSurfaceWiring {
   readonly mount: Element
   readonly readClockMs: () => number
   readonly onAppHeaderHeightMeasured: (heightPx: number) => void
+  readonly appHeaderMaxHeightPx?: number
   readonly onTaskGroupControlsHeightMeasured?: (heightPx: number) => void
   readonly onCommandPaletteBandMeasured?: (bandPx: { readonly width: number; readonly height: number }) => void
   readonly holdFocusPropertyField?: (focus: (row: string) => boolean) => void
@@ -1148,19 +1149,17 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   let lastKeys: Readonly<Record<string, string>> = {}
   let langShown = ''
   let headerHeightPx: number | null = null
+  let headerPlacedPx: number | null = null
   let paletteBandPx = { width: 0, height: 0 }
   let paletteElementDrawn: HTMLElement | null = null
   let paletteBandDrawn: HTMLElement | null = null
   const { anchorsOf, anchorFor } = tooltipAnchorTable(root)
 
-  // Spec: IMPS-1759, IMPS-1777
   /** @purity non-pure */
-  function reportHeaderHeight(): boolean {
-    const measured = appHeader.getBoundingClientRect().height
-    if (measured === headerHeightPx) return false
-    headerHeightPx = measured
-    onAppHeaderHeightMeasured(measured)
-    return true
+  function settleHeaderHeight(heightPx: number): void {
+    if (heightPx === headerHeightPx) return
+    headerHeightPx = heightPx
+    onAppHeaderHeightMeasured(heightPx)
   }
 
   /** @purity non-pure */
@@ -1254,16 +1253,16 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       root.setAttribute('lang', view.language)
     }
 
-    let isHeaderMoved = false
+    const isHeaderMoved = headerHeightPx !== headerPlacedPx
+    headerPlacedPx = headerHeightPx
     if (changed('appHeaderItems')) {
       if (fieldEditing.isDocumentTitleOpen()) {
         drawnKeys.appHeaderItems = lastKeys.appHeaderItems ?? ''
       } else {
         fieldEditing.holdDocumentTitle(
-          fillAppHeader(host, appHeader, view.appHeaderItems, anchorsOf('appHeaderItems')),
+          fillCappedAppHeader(host, appHeader, view.appHeaderItems, anchorsOf('appHeaderItems')),
           view.appHeaderItems.documentTitle ?? '',
         )
-        isHeaderMoved = reportHeaderHeight()
       }
     }
     if (changed('frame')) {
@@ -1381,7 +1380,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   }
 
   // Trap: onAppHeaderHeightMeasured fires here, before this factory returns: the callback may not reach for the surface, and BO-1's regions must wait for it.
-  reportHeaderHeight()
+  settleHeaderHeight(startupAppHeaderHeightPx(host, appHeader, wiring.appHeaderMaxHeightPx))
+  watchAppHeaderHeight(appHeader, settleHeaderHeight)
 
   wiring.holdFocusPropertyField?.((row) =>
     row === SEARCH_WORD_ROW ? searchPanel.focusWord() : fieldEditing.focusPropertyField(row),

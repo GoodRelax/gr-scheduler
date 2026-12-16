@@ -9,10 +9,7 @@ import iconRoster from './icon-roster.json'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { standardTimeZoneKeyOf, type DelayDiagnosticsReport, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
-import type {
-  ScreenRect,
-  ScreenRegions,
-} from '../../entity/layout-engine/screen-regions/screen-regions'
+import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { TaskGroupPlacement } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   VISIBILITY_TABLES,
@@ -204,6 +201,7 @@ export interface ScrollExtent {
 export interface AppHeaderItems {
   readonly brandingText?: string
   readonly brandingSeatPx?: number
+  readonly appHeaderMaxHeightPx?: number
   readonly documentTitleLeftPx?: number
   readonly documentTitle: string | null
   readonly openedFileName: string | null

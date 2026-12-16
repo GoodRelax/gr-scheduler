@@ -1,10 +1,11 @@
 // Guard cases for DFC-753: a first measured App Header height of zero still reaches the shell, once.
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import type { ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import { ROLE, type ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { surfaceOf, wire } from '../fixtures/fake-browser'
+import { stubResizeObserver } from '../fixtures/fake-resize-observer'
 import { bare, specTable } from './spec-table'
 
 const rowOf = (table: string, id: string) => {
@@ -58,12 +59,18 @@ describe('DFC-753 / FR-051 -- the App Header height settled from the host is rep
     expect(built.reportedHeights).toEqual([ZERO_HEIGHT_PX])
   })
 
-  // Spec: IMPS-1777
-  it('FR-051: a header that grows from zero reports its new height', () => {
-    const built = wire(THEME, { [ROLE.appHeader]: ZERO_HEIGHT_PX })
-    // Step: the host now measures the header taller, and the header is redrawn
-    built.world.heightsByRole.set(ROLE.appHeader, LATER_HEIGHT_PX)
-    surfaceOf(built).showScreenView(viewTitled('A plan'))
-    expect(built.reportedHeights).toEqual([ZERO_HEIGHT_PX, LATER_HEIGHT_PX])
+  // Spec: IMPS-1777, IMPS-1759
+  it('FR-051: a header that grows from zero reports its new height when the box watch brings it', () => {
+    const observers = stubResizeObserver()
+    try {
+      const built = wire(THEME, { [ROLE.appHeader]: ZERO_HEIGHT_PX })
+      surfaceOf(built).showScreenView(viewTitled('A plan'))
+      // Step: the host's box watch tells the header's new border-box height
+      const header = built.world.created.find((one) => one.getAttribute('data-role') === ROLE.appHeader)
+      observers.notify(header, LATER_HEIGHT_PX)
+      expect(built.reportedHeights).toEqual([ZERO_HEIGHT_PX, LATER_HEIGHT_PX])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
