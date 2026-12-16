@@ -61,7 +61,7 @@ describe.each(SCENES)('SCN-124 -- $name: a scroll and a pan keep the shapes and 
       const picture = drawnPictureAt(inputsAt(scene, place))
       first ??= picture
       const want = record.places[at]!
-      expect(picture.scheduleGeometry, `IMPS-2073 / CA-1: the shapes are held at ${place.name}`).toBe(first.scheduleGeometry)
+      expect(picture.scheduleGeometry, `IMPS-2073 / CE-1: the shapes are held at ${place.name}`).toBe(first.scheduleGeometry)
       expect(picture.scheduleGeometry.dependencies.length, place.name).toBe(want.total)
       const drawn = picture.geometry.dependencies.filter((line) => line.elision !== 'EL-6')
       expect(drawn.map((line) => `${keyOf(line)} ${line.elision}`), place.name).toEqual(want.lines)

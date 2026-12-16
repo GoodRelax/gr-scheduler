@@ -1,4 +1,4 @@
-// CR-897 / SCN-127, IMPS-2053, IMPS-2054, CA-1, IF-1: the picture beneath moved by the view equals the picture rebuilt at that view.
+// CR-897 / SCN-127, IMPS-2053, IMPS-2054, CE-5, IF-1: the picture beneath moved by the view equals the picture rebuilt at that view.
 
 import { readFileSync } from 'node:fs'
 
@@ -257,7 +257,7 @@ describe('SCN-127 the manuscript the cases below are driven by', () => {
   })
 })
 
-// Spec: SCN-127, IMPS-2053, IMPS-2054, CA-1
+// Spec: SCN-127, IMPS-2053, IMPS-2054, CE-5
 describe('SCN-127 a scroll across, a scroll down, a pan and a zoom show the picture a rebuild shows', () => {
   const across = acrossPlaces()
   const last = across[across.length - 1] as ViewPlace
@@ -294,7 +294,7 @@ describe('SCN-127 a scroll across, a scroll down, a pan and a zoom show the pict
     expect(zoom.shown.picture.reach).toEqual({ x: 0, y: 0 })
   })
 
-  it('the first frame, with nothing held, builds on the built range (CA-1 3)', () => {
+  it('the first frame, with nothing held, builds on the built range (IMPS-2082)', () => {
     const area = (frames[0] as Frame).inputs[4].taskGroupArea
     expect((frames[0] as Frame).shown.picture.reach).toEqual({ x: area.width, y: area.height })
   })

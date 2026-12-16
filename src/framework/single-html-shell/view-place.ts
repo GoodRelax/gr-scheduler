@@ -73,7 +73,7 @@ function placedSettingsOf(stored: DocumentSettings, place: ViewPlace, storedDept
   return storedDepth === null || storedDepth === storedDepthAtFit ? settingsAtDepth(placed, depth) : placed
 }
 
-// Spec: CA-1, OP-10
+// Spec: CE-3, OP-10
 // Why: the values shown last come back as the same object (a new one each frame missed every hold downstream).
 /** @purity pure */
 function withViewPlace(
@@ -234,7 +234,7 @@ export type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'>
 function shownDepthHoldOf(hands: ViewPlaceHands) {
   let chosenDepth: number | null = null
   let lastShownDepth: number | null = null
-  // Trap: one settings object per unchanged input; a new one each frame misses the layout and beneath holds (CA-1).
+  // Trap: one settings object per unchanged input; a new one each frame misses the layout and beneath holds (CE-3).
   let deepened: { readonly from: DocumentSettings; readonly depth: number; readonly to: DocumentSettings } | null = null
   return {
     /** @purity non-pure */

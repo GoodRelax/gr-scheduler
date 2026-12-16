@@ -84,7 +84,7 @@ export interface BeneathPointerReading {
   readonly pointerOnMarkerTaskUid: number | null
 }
 
-// Spec: PI-19, CA-1, ZO-2, ZO-3, ZO-8
+// Spec: PI-19, CE-5, ZO-2, ZO-3, ZO-8
 // Why: svgFromSchedule draws with this answer and the shell keys its held picture on it, so the two cannot part.
 /** @purity pure */
 export function beneathPointerReadingOf(

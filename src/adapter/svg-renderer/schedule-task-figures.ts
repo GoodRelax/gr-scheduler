@@ -955,7 +955,7 @@ function drawnDummyOf(
   return { ink: dummy.ink, figure: dummy.figure }
 }
 
-// Spec: ZO-2, CA-1, PI-19, IMPS-1660
+// Spec: ZO-2, CE-5, PI-19, IMPS-1660
 // Why: the one test of whether the pointer is on a dummy's grab area, read by the drawing and by the held picture's key;
 // the answering grab, not the ink box: where the marker answers inside the dummy's box, only the marker darkens.
 /** @purity pure */
@@ -964,7 +964,7 @@ export function pointerOnDummyTaskUidOf(hovered: Hit | null): number | null {
   return hovered.item.taskUid
 }
 
-// Spec: ZO-3, T-266, CA-1, PI-19, IMPS-492, IMPS-1660
+// Spec: ZO-3, T-266, CE-5, PI-19, IMPS-492, IMPS-1660
 // Why: the one test of whether the pointer is on a progress marker's grab area, read by the drawing and by the held picture's key.
 /** @purity pure */
 export function pointerOnMarkerTaskUidOf(hovered: Hit | null): number | null {

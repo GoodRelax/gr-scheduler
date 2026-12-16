@@ -1,4 +1,4 @@
-// CR-894 / IMPS-2038, IMPS-2051, IMPS-2072, CA-1: a scroll keeps the laid document, moves it to the view, then pulls.
+// CR-894 / IMPS-2038, IMPS-2051, IMPS-2072, CE-1: a scroll keeps the laid document, moves it to the view, then pulls.
 
 import { readFileSync } from 'node:fs'
 

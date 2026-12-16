@@ -1,4 +1,4 @@
-// CR-892 / IMPS-2051, LC-3, CA-1: the layout does not read the view place; a scroll or a pan alone keeps the laid-out document and only moves it.
+// CR-892 / IMPS-2051, LC-3, CE-1: the layout does not read the view place; a scroll or a pan alone keeps the laid-out document and only moves it.
 
 import { readFileSync } from 'node:fs'
 
@@ -88,7 +88,7 @@ describe('IMPS-2051 -- the layout is laid out in the document and the view place
   })
 })
 
-describe('CA-1 -- a frame that only scrolls keeps the laid-out document', () => {
+describe('CE-1 -- a frame that only scrolls keeps the laid-out document', () => {
   it('a scroll alone keeps the document layout and makes a new layout in view', () => {
     const drawnPictureAt = drawnPictureHoldOf()
     const first = drawnPictureAt(inputsAt(HERE))
@@ -112,7 +112,7 @@ describe('CA-1 -- a frame that only scrolls keeps the laid-out document', () => 
     expect(zoomed.documentLayout).not.toBe(first.documentLayout)
   })
 
-  // Spec: IMPS-2073, CA-1, CA-4
+  // Spec: IMPS-2073, CE-1, CA-4
   it('a scroll and a pan keep the ScheduleGeometry too; a day width remakes it with the document layout', () => {
     const drawnPictureAt = drawnPictureHoldOf()
     const first = drawnPictureAt(inputsAt(HERE))

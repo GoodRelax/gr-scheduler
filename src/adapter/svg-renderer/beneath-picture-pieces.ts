@@ -79,7 +79,7 @@ interface PictureAnchor {
   readonly heights: number
 }
 
-// Spec: CA-1, IMPS-2053, IMPS-2038
+// Spec: CE-5, IMPS-2053, IMPS-2038
 // Why: what a frame takes over unbuilt; the tasks pulled at the anchor are built each frame instead (IMPS-2038).
 interface StillPicture {
   readonly sources: Sources
@@ -90,7 +90,7 @@ interface StillPicture {
   readonly builtEachFrame: ReadonlySet<number>
 }
 
-// Spec: IF-1, CA-1, IMPS-2053, IMPS-2054
+// Spec: IF-1, CE-5, IMPS-2053, IMPS-2054
 export interface BeneathPicture {
   readonly head: string
   readonly groundClipId: string
@@ -201,7 +201,7 @@ function gridBoxOf(svg: string): ScreenRect | null {
   return box !== null && Object.values(box).every(Number.isFinite) ? box : null
 }
 
-// Spec: CA-1, IMPS-2053, IMPS-2054, IMPS-2038, FR-015
+// Spec: CE-5, IMPS-2053, IMPS-2054, IMPS-2038, FR-015
 // Why: built on the anchor and moved after; a pulled task, a line's ended task and the lanes-cut grid (IMPS-2052) are per frame.
 /** @purity pure */
 function stillPictureOf(inputs: SvgInputs, built: PictureDrawing): StillPicture {
@@ -247,7 +247,7 @@ function heightsOf(layout: ScheduleLayout): number {
   return layout.taskGroups.reduce(/** @purity pure */ (sum, one) => sum + one.height, 0)
 }
 
-// Spec: CA-1, IMPS-2053
+// Spec: CE-5, IMPS-2053
 /** @purity pure */
 function anchorOf(layout: ScheduleLayout): PictureAnchor {
   const scrollingAt = layout.taskGroups.findIndex(/** @purity pure */ (one) => one.isPinned !== true)
@@ -266,7 +266,7 @@ function isSameZoom(anchor: PictureAnchor, layout: ScheduleLayout): boolean {
   return layout.pxPerDay === anchor.pxPerDay && heightsOf(layout) === anchor.heights
 }
 
-// Spec: CA-1, IMPS-2053, IF-1
+// Spec: CE-5, IMPS-2053, IF-1
 // Why: trigger 2 only (PI-19): null once the drawn range leaves the built range or the zoom differs; UF-206 judges 1.
 /** @purity pure */
 export function beneathPictureShiftOf(picture: BeneathPicture, layout: ScheduleLayout): PictureShift | null {
@@ -390,7 +390,7 @@ function piecesOf(shown: { readonly sources: Sources; readonly defs: readonly So
   })
 }
 
-// Spec: IF-1, IMPS-2053, IMPS-2054, CA-1, FR-080
+// Spec: IF-1, IMPS-2053, IMPS-2054, CE-5, FR-080
 // Why: held is moved while beneathPictureShiftOf allows, else rebuilt past the drawn range; on it only for a zoom.
 // Trap: the screen picture only; the export stays svgFromSchedule (FR-080).
 /** @purity pure */

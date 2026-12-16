@@ -1147,7 +1147,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   root.append(jumpRippleLayer, dropCueLayer, scaleMessageLayer, readoutLayer)
 
   let lastKeys: Readonly<Record<string, string>> = {}
-  let langShown = ''
+  let langShown = '' // Spec: CE-27
   let headerHeightPx: number | null = null
   let headerPlacedPx: number | null = null
   let paletteBandPx = { width: 0, height: 0 }

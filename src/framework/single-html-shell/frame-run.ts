@@ -116,6 +116,7 @@ function isSameZoomEndsInputs(held: HeldZoomEnds, now: Omit<HeldZoomEnds, 'ends'
   )
 }
 
+// Spec: CE-6, IMPS-2083
 // Why: the ends lay the task groups out again; a pan moves the layout every frame but none of what they read.
 /** @purity non-pure */
 export function zoomEntranceEndsHoldOf() {
@@ -652,7 +653,7 @@ function runAskedFrame(parts: FrameLoopParts): void {
   const values = parts.readValues()
   if (values !== null) spendFieldCommit(parts, values)
   parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosticsNow(parts), parts.documentFileFlow)), parts.readValues())
-  // Spec: IMPS-2080, CS-1, CA-1, FT-2
+  // Spec: IMPS-2080, CS-1, CE-1, NC-4, FT-2
   const heldNotchesFrame = parts.readValues()
   runFrame(parts, heldNotchesFrame === null ? null : applyHeldZoomNotches(parts, heldNotchesFrame))
 }
