@@ -103,3 +103,12 @@ export function fillCappedAppHeader(host: Document, header: HTMLElement, items: 
   header.style.maxHeight = items.appHeaderMaxHeightPx === undefined ? '' : `${items.appHeaderMaxHeightPx}px`
   return fillAppHeader(host, header, items, anchors)
 }
+
+// Spec: IMPS-1759, IMPS-1758, BO-1
+// Why: the one read before the first frame, of a box filled and capped as the first view fills it.
+/** @purity non-pure */
+export function startupAppHeaderHeightPx(host: Document, header: HTMLElement, maxHeightPx: number | undefined): number {
+  const capped = maxHeightPx === undefined ? STARTUP_APP_HEADER_ITEMS : { ...STARTUP_APP_HEADER_ITEMS, appHeaderMaxHeightPx: maxHeightPx }
+  fillCappedAppHeader(host, header, capped, new Map())
+  return header.getBoundingClientRect().height
+}

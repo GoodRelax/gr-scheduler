@@ -23,7 +23,7 @@ import { windowReadersOf, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
-import { STARTUP_APP_HEADER_ITEMS, fillCappedAppHeader, fillScreenFrame, horizontalScrollbar, panelEdge, watchAppHeaderHeight } from './screen-frame-drawing'
+import { fillCappedAppHeader, fillScreenFrame, horizontalScrollbar, panelEdge, startupAppHeaderHeightPx, watchAppHeaderHeight } from './screen-frame-drawing'
 import { appHeaderStyle } from './app-header-drawing'
 import { confirmationElement, noticeElement } from './notices-drawing'
 import { PALETTE_GRAB_BAND_ENTRY, paletteElement } from './command-palette-drawing'
@@ -874,6 +874,7 @@ export interface ScreenSurfaceWiring {
   readonly mount: Element
   readonly readClockMs: () => number
   readonly onAppHeaderHeightMeasured: (heightPx: number) => void
+  readonly appHeaderMaxHeightPx?: number
   readonly onTaskGroupControlsHeightMeasured?: (heightPx: number) => void
   readonly onCommandPaletteBandMeasured?: (bandPx: { readonly width: number; readonly height: number }) => void
   readonly holdFocusPropertyField?: (focus: (row: string) => boolean) => void
@@ -1379,8 +1380,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   }
 
   // Trap: onAppHeaderHeightMeasured fires here, before this factory returns: the callback may not reach for the surface, and BO-1's regions must wait for it.
-  fillCappedAppHeader(host, appHeader, STARTUP_APP_HEADER_ITEMS, new Map())
-  settleHeaderHeight(appHeader.getBoundingClientRect().height)
+  settleHeaderHeight(startupAppHeaderHeightPx(host, appHeader, wiring.appHeaderMaxHeightPx))
   watchAppHeaderHeight(appHeader, settleHeaderHeight)
 
   wiring.holdFocusPropertyField?.((row) =>

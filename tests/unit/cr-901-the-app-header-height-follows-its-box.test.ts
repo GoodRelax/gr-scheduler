@@ -8,6 +8,7 @@ import { ROLE, domScreenSurface, type ScreenTheme } from '../../src/framework/do
 import {
   STARTUP_APP_HEADER_ITEMS,
   fillCappedAppHeader,
+  startupAppHeaderHeightPx,
   watchAppHeaderHeight,
 } from '../../src/framework/dom-screen-surface/screen-frame-drawing'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
@@ -22,6 +23,7 @@ const THEME: ScreenTheme = { preference: 'light', hue: 0 }
 const EMPTY_BOX_PX = 13
 const FILLED_BOX_PX = 29
 const GROWN_BOX_PX = 40.2
+const LARGE_TEXT_BOX_PX = 65
 
 // Why: FR-051 makes S-116 the box's cap; the number comes from table T-212, never typed here.
 function s116Px(): number {
@@ -62,15 +64,19 @@ function headerOf(built: Stage): FakeElement {
 }
 
 // Why: the fake host answers the header's height from what the header holds, so a read of the empty box shows.
-function wiredAnsweringFromContents(): Stage {
+// Why: and keeps it within the max-height the unit wrote, as a browser does.
+function wiredAnsweringFromContents(filledPx = FILLED_BOX_PX, appHeaderMaxHeightPx?: number): Stage {
   const built = stage()
   const answered = built.world.heightsByRole
   const plainGet = answered.get.bind(answered)
   answered.get = (role: string): number | undefined => {
     if (role !== ROLE.appHeader) return plainGet(role)
-    return headerOf(built).childNodes.length === 0 ? EMPTY_BOX_PX : FILLED_BOX_PX
+    const header = headerOf(built)
+    const cap = Number((styleMap(header).get('max-height') ?? '').replace('px', '') || Infinity)
+    return Math.min(header.childNodes.length === 0 ? EMPTY_BOX_PX : filledPx, cap)
   }
-  built.surface = domScreenSurface(wiringOf(built, THEME))
+  const wiring = wiringOf(built, THEME)
+  built.surface = domScreenSurface(appHeaderMaxHeightPx === undefined ? wiring : { ...wiring, appHeaderMaxHeightPx })
   return built
 }
 
@@ -85,6 +91,13 @@ describe('CR-901 / IMPS-1759 / BO-1 -- the startup height is the filled box', ()
     expect(built.reportedHeights).toEqual([FILLED_BOX_PX])
     const header = headerOf(built)
     expect(built.world.measured.filter((one) => one === header)).toHaveLength(1)
+  })
+
+  // Spec: IMPS-1758, IMPS-1759, BO-1
+  it('IMPS-1758: a startup box whose contents pass S-116 is read at S-116, not above it', () => {
+    const built = wiredAnsweringFromContents(LARGE_TEXT_BOX_PX, s116Px())
+    expect(styleMap(headerOf(built)).get('max-height')).toBe(`${s116Px()}px`)
+    expect(built.reportedHeights).toEqual([s116Px()])
   })
 
   // Spec: IMPS-1759, BO-1
@@ -187,5 +200,16 @@ describe('CR-901 -- the two helpers the surface calls', () => {
     expect(header.childNodes.length).toBeGreaterThan(0)
     fillCappedAppHeader(built.host, header as unknown as HTMLElement, STARTUP_APP_HEADER_ITEMS, new Map())
     expect(styleMap(header).get('max-height') ?? '').toBe('')
+  })
+
+  // Spec: IMPS-1758, IMPS-1759, BO-1
+  it('startupAppHeaderHeightPx fills the box, caps it when a cap is given, and reads it once', () => {
+    const built = stage({ [ROLE.appHeader]: FILLED_BOX_PX })
+    const header = built.host.createElement('div') as unknown as FakeElement
+    header.setAttribute('data-role', ROLE.appHeader)
+    expect(startupAppHeaderHeightPx(built.host, header as unknown as HTMLElement, s116Px())).toBe(FILLED_BOX_PX)
+    expect(styleMap(header).get('max-height')).toBe(`${s116Px()}px`)
+    expect(header.childNodes.length).toBeGreaterThan(0)
+    expect(built.world.measured.filter((one) => one === header)).toHaveLength(1)
   })
 })

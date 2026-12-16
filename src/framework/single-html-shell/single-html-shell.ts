@@ -6,6 +6,7 @@
 
 import { chooseStartupDocument } from '../../use-case/choose-startup-document/choose-startup-document'
 import { NOT_STORED_SCROLLBAR_SIZES } from './frame-loop'
+import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { browserClipboard } from '../browser-clipboard/browser-clipboard'
 import { canvasRasterizer } from '../canvas-rasterizer/canvas-rasterizer'
 import type { Document } from '../../entity/document-model/document/document'
@@ -623,12 +624,11 @@ function boot(): void {
     // Why: the clock measures a lull between draws, so a clock set back or forward must not change it (RVF-61).
     readClockMs: readMonotonicMs,
     readTheme: page.heldTheme,
+    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeight,
     /** @purity non-pure */
     holdFocusPropertyField: (focus) => void (focusPropertyFieldHeld = focus),
     /** @purity non-pure */
-    holdReadWatermarkUnlockAnswer: (read) => {
-      readWatermarkUnlockAnswerHeld = read
-    },
+    holdReadWatermarkUnlockAnswer: (read) => void (readWatermarkUnlockAnswerHeld = read),
     /** @purity non-pure */
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
     /** @purity non-pure */
