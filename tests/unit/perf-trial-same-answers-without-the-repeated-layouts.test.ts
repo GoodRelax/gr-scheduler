@@ -1,4 +1,4 @@
-// CR-892 perf trial (FR-016, FR-018, ST-7, CA-1, SQ-6): the shortcuts answer exactly what the full work answers.
+// CR-892 perf trial (FR-016, FR-018, ST-7, CE-1, SQ-6): the shortcuts answer exactly what the full work answers.
 import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
