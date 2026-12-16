@@ -833,3 +833,22 @@ export const NOT_STORED_SCROLLBAR_SIZES: {
   'S-205': 8,
 }
 // </generated>
+
+// Spec: IMPS-2084, IMPS-1762, IMPS-1763, IMPS-1764, IMPS-1765, IMPS-2055, NC-12, FT-3
+// Why: a thicker bar shrinks only the probe's content box, so outer width minus the notice's content width is the bar.
+// Trap: the probe hides by visibility, never display:none, which no notice reaches; with no border or padding outer minus content is the bar.
+/** @purity non-pure */
+export function watchScrollbarProbe(probe: Element, probeOuterPx: number, startupDefaultPx: number, floorPx: number, onThickness: () => void): () => number {
+  const thicknessOf = (environmentDefault: number): number => Math.max(environmentDefault / 2, floorPx)
+  let thicknessPx = thicknessOf(startupDefaultPx)
+  if (typeof ResizeObserver === 'undefined') return () => thicknessPx
+  new ResizeObserver(/** @purity non-pure */ (entries) => {
+    const box = entries[entries.length - 1]?.contentBoxSize?.[0]
+    if (box === undefined) return
+    const next = thicknessOf(probeOuterPx - box.inlineSize)
+    if (next === thicknessPx) return
+    thicknessPx = next
+    onThickness()
+  }).observe(probe, { box: 'content-box' })
+  return () => thicknessPx
+}

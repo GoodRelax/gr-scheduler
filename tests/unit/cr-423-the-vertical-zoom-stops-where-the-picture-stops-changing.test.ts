@@ -339,7 +339,7 @@ function bench(document: Document): Bench {
     }
   }
   const browser = fakeBrowser({ 'App Header': 37 })
-  const real = domScreenSurface({ ...wiringOf(browser, THEME), readClockMs: () => Date.now() })
+  const real = domScreenSurface(wiringOf(browser, THEME))
   const views: ScreenView[] = []
   let part: ScreenPart | null = null
   const surface: ScreenSurface = {

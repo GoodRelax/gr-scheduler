@@ -26,7 +26,7 @@ import iconGlyphs from './icon-glyphs.json'
 import { fillCappedAppHeader, fillScreenFrame, horizontalScrollbar, panelEdge, startupAppHeaderHeightPx, watchAppHeaderHeight } from './screen-frame-drawing'
 import { appHeaderStyle } from './app-header-drawing'
 import { confirmationElement, noticeElement } from './notices-drawing'
-import { PALETTE_GRAB_BAND_ENTRY, paletteElement } from './command-palette-drawing'
+import { fillCommandPalette, paletteBandWatch } from './command-palette-drawing'
 import { fieldEditingOf } from './field-editing'
 import { hyperlinkMarkPartOf, keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
 import {
@@ -49,8 +49,7 @@ import {
   headFoldedTaskGroupCountRight,
   markFoldedTaskGroupCount,
   markHeadEntries,
-  taskGroupControlsHeightReporter, watchTaskGroupLinkDrags,
-  taskGroupControlsMeasureKey,
+  taskGroupControlsHeightWatch, watchTaskGroupLinkDrags,
   taskGroupGrabCuesOf,
   taskGroupRowsOf,
   taskGroupsTopPx,
@@ -872,7 +871,6 @@ function drawnKeyedBySurface(
 export interface ScreenSurfaceWiring {
   readonly host: Document
   readonly mount: Element
-  readonly readClockMs: () => number
   readonly onAppHeaderHeightMeasured: (heightPx: number) => void
   readonly appHeaderMaxHeightPx?: number
   readonly onTaskGroupControlsHeightMeasured?: (heightPx: number) => void
@@ -1117,7 +1115,7 @@ function screenViewKeysOf(
 // Spec: IF-9, PI-38
 /** @purity non-pure */
 export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
-  const { host, readClockMs, onAppHeaderHeightMeasured, readTheme } = wiring
+  const { host, onAppHeaderHeightMeasured, readTheme } = wiring
 
   const root = made(host, 'div', STYLE.root + typefaceStyle() + themeStyle(readTheme()))
   root.setAttribute('data-unit', UNIT_ROW)
@@ -1150,9 +1148,6 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   let langShown = '' // Spec: CE-27
   let headerHeightPx: number | null = null
   let headerPlacedPx: number | null = null
-  let paletteBandPx = { width: 0, height: 0 }
-  let paletteElementDrawn: HTMLElement | null = null
-  let paletteBandDrawn: HTMLElement | null = null
   const { anchorsOf, anchorFor } = tooltipAnchorTable(root)
 
   /** @purity non-pure */
@@ -1166,21 +1161,9 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   function headerTopPx(): number {
     return headerHeightPx ?? 0
   }
-  // Why: measured on a palette or frame change only, not per frame; the drawn rectangles are the
-  // truth, since content decides the palette's width (S-135a note).
-  /** @purity non-pure */
-  function reportPaletteBand(): void {
-    // Trap: from the palette's corner, not the band's own box; the palette's border sits above it.
-    const corner = paletteElementDrawn?.getBoundingClientRect()
-    const band = paletteBandDrawn?.getBoundingClientRect()
-    const width = corner === undefined || band === undefined ? 0 : band.right - corner.left
-    const height = corner === undefined || band === undefined ? 0 : band.bottom - corner.top
-    if (width === paletteBandPx.width && height === paletteBandPx.height) return
-    paletteBandPx = { width, height }
-    wiring.onCommandPaletteBandMeasured?.(paletteBandPx)
-  }
-
-  const reportRowControlsHeight = taskGroupControlsHeightReporter(taskGroupTitleTree, readClockMs, wiring)
+  // Why: the drawn boxes are the truth, since content decides the palette's width (S-135a note).
+  const rewatchPaletteBand = paletteBandWatch((bandPx) => wiring.onCommandPaletteBandMeasured?.(bandPx))
+  const rewatchTaskGroupControls = taskGroupControlsHeightWatch(taskGroupTitleTree, wiring)
   watchTaskGroupLinkDrags(wiring)
 
   const help = helpWindowPainter(host, helpLayer)
@@ -1272,7 +1255,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     drawTaskGroupGrabCues(view.taskGroupPanel, changed('taskGroupGrabCues'))
     if (changed('taskGroupPanel')) {
       fillTaskGroupTitleTree(host, taskGroupTitleTree, view.taskGroupPanel, anchorsOf('taskGroupPanel'))
-      reportRowControlsHeight(taskGroupControlsMeasureKey(view, readTheme(), headerTopPx()))
+      rewatchTaskGroupControls()
       const taskGroupsTop = taskGroupsTopPx(view.taskGroupPanel)
       for (const corner of head) {
         if (taskGroupsTop === null) corner.removeAttribute('data-corner-band')
@@ -1305,12 +1288,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
     if (view.propertiesPanel !== null) rewritePanelReadouts(propertiesPanel, view.propertiesPanel)
     if (changed('commandPalette')) {
-      const palette = view.commandPalette
       const anchors = anchorsOf('commandPalette')
-      paletteElementDrawn = palette === null ? null : paletteElement(host, palette, anchors)
-      paletteBandDrawn =
-        palette === null ? null : (anchors.get(anchorKey({ kind: 'icon', icon: PALETTE_GRAB_BAND_ENTRY })) ?? null)
-      paletteLayer.replaceChildren(...(paletteElementDrawn === null ? [] : [paletteElementDrawn]))
+      rewatchPaletteBand(fillCommandPalette(host, paletteLayer, view.commandPalette, anchors), anchors)
     }
     if (changed('openModal')) redrawOpenModal(surfaceModal)
     placeOpenModal(modalLayer, view, changed)
@@ -1326,7 +1305,6 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       )
     }
 
-    if (changed('framePlace') || changed('commandPalette')) reportPaletteBand()
     if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view, panels, scheduleCanvasTopPx(view, headerTopPx()))
     if (isHeaderMoved || changed('notices')) {
       noticeLayer.setAttribute('style', STYLE.notices + `top:${headerTopPx()}px;` + zIndexStyle('UZ-4'))

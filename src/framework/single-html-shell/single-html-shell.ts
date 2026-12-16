@@ -5,7 +5,7 @@
 // @publishes table T-064 row PI-25
 
 import { chooseStartupDocument } from '../../use-case/choose-startup-document/choose-startup-document'
-import { NOT_STORED_SCROLLBAR_SIZES } from './frame-loop'
+import { NOT_STORED_SCROLLBAR_SIZES, watchScrollbarProbe } from './frame-loop'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { browserClipboard } from '../browser-clipboard/browser-clipboard'
 import { canvasRasterizer } from '../canvas-rasterizer/canvas-rasterizer'
@@ -53,7 +53,7 @@ import {
   type ShowPointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
-import { readLocalMoment, readMonotonicMs, readSystemStandardTimeZone } from './clock-readers'
+import { readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import { noWorkingWeekdayReason, noticeCountsOfImportRefusals } from './outcome-notices-and-questions'
 import { startupChoiceAsRead } from './document-intake'
 import {
@@ -393,19 +393,17 @@ function embeddedStartupDocument(): StartupReadings & {
   }
 }
 
-// Spec: IMPS-1759, IMPS-1762, IMPS-1763, IMPS-1764, IMPS-1765
+// Spec: IMPS-1759, IMPS-2084, NC-12
 /** @purity non-pure */
-function measuredScrollbarThickness(): number {
+function watchedScrollbarThickness(onThickness: () => void): () => number {
   const probe = document.createElement('div')
   probe.setAttribute(
     'style',
-    `position:fixed;visibility:hidden;overflow:scroll;` +
+    `position:fixed;visibility:hidden;overflow:scroll;border:0;padding:0;` +
       `width:${SCROLLBAR_PROBE_PX}px;height:${SCROLLBAR_PROBE_PX}px;`,
   )
   document.body.append(probe)
-  const environmentDefault = probe.offsetWidth - probe.clientWidth
-  probe.remove()
-  return Math.max(environmentDefault / 2, NOT_STORED_SCROLLBAR_SIZES['S-205'])
+  return watchScrollbarProbe(probe, SCROLLBAR_PROBE_PX, probe.offsetWidth - probe.clientWidth, NOT_STORED_SCROLLBAR_SIZES['S-205'], onThickness)
 }
 
 /** @purity semi-pure-mutable */
@@ -586,7 +584,7 @@ function boot(): void {
   const screenParts = document.createElement('div')
   document.body.append(scheduleCanvas, screenParts)
 
-  const scrollbarThickness = measuredScrollbarThickness()
+  const scrollbarThickness = watchedScrollbarThickness(() => loop?.resize(nowEnvironment()))
   let appHeaderHeightPx = 0
   let taskGroupControlsHeightPx = 0
   let commandPaletteBandPx = { width: 0, height: 0 }
@@ -599,7 +597,7 @@ function boot(): void {
     window.location.reload()
   }
   const nowEnvironment = (): FrameEnvironment =>
-    environmentOf(appHeaderHeightPx, scrollbarThickness, taskGroupControlsHeightPx, commandPaletteBandPx)
+    environmentOf(appHeaderHeightPx, scrollbarThickness(), taskGroupControlsHeightPx, commandPaletteBandPx)
 
   const shipped = shippedDocuments()
   const template = shipped.template
@@ -621,8 +619,6 @@ function boot(): void {
   const screenSurface = domScreenSurface({
     host: document,
     mount: screenParts,
-    // Why: the clock measures a lull between draws, so a clock set back or forward must not change it (RVF-61).
-    readClockMs: readMonotonicMs,
     readTheme: page.heldTheme,
     appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeight,
     /** @purity non-pure */

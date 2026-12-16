@@ -1606,6 +1606,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `standingNoticesIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#standingNoticesIn` | -- | function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] |
 | `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = \| Extract<NoticeReason, 'RS-15' \| 'RS-21' \| 'RS-25' \| 'RS-26' \| 'RS-51' \| 'RS-63' \| 'RS-64' \| 'RS-67'> \| ImportRefusalRow export i... |
 | `UnstoredZoom` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | interface UnstoredZoom |
+| `watchScrollbarProbe` | file only | function | `src/framework/single-html-shell/frame-loop.ts#watchScrollbarProbe` | -- | function watchScrollbarProbe(probe: Element, probeOuterPx: number, startupDefaultPx: number, floorPx: number, onThickness: () => void): () => number |
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
 | `WATERMARK_UNLOCK_ROW` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_ROW` | -- | const WATERMARK_UNLOCK_ROW = 'U-60' |
 | `ask` | file only | function | `src/framework/single-html-shell/frame-run.ts#ask` | -- | function ask(parts: FrameLoopParts): void |
@@ -2301,7 +2302,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `forgetCustomColor` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#forgetCustomColor` | -- | function forgetCustomColor(): void |
 | `swatchFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#swatchFieldElements` | -- | function swatchFieldElements( host: Document, field: PropertyField, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, ): readonly H... |
 | `armedLabelStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#armedLabelStyle` | -- | function armedLabelStyle(): string |
+| `fillCommandPalette` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#fillCommandPalette` | -- | function fillCommandPalette(host: Document, layer: Element, palette: CommandPalette \| null, anchors: Map<string, HTMLElement>): HTMLElement \| null |
 | `PALETTE_GRAB_BAND_ENTRY` | file only | const | `src/framework/dom-screen-surface/command-palette-drawing.ts#PALETTE_GRAB_BAND_ENTRY` | -- | const PALETTE_GRAB_BAND_ENTRY = 'IC-53' |
+| `PaletteBandPx` | file only | interface | `src/framework/dom-screen-surface/command-palette-drawing.ts#PaletteBandPx` | -- | interface PaletteBandPx |
+| `paletteBandWatch` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteBandWatch` | -- | function paletteBandWatch(onBand: (bandPx: PaletteBandPx) => void): (palette: HTMLElement \| null, anchors: Map<string, HTMLElement>) => void |
 | `paletteColumnsOf` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsOf` | -- | function paletteColumnsOf(entranceCount: number, perRowCap: number): number |
 | `paletteColumnsStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteColumnsStyle` | -- | function paletteColumnsStyle(entranceCount: number): string |
 | `paletteElement` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#paletteElement` | -- | function paletteElement( host: Document, palette: CommandPalette, anchors: Map<string, HTMLElement>, ): HTMLElement |
@@ -2423,8 +2427,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `markFoldedTaskGroupCount` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#markFoldedTaskGroupCount` | -- | function markFoldedTaskGroupCount(mark: HTMLElement, count: number, rightPx: string): void |
 | `markHeadEntries` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#markHeadEntries` | -- | function markHeadEntries(entries: HeadEntries, panel: TaskGroupPanel): void |
 | `TASK_GROUP_CONTROL_GROUND_MARK` | file only | const | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#TASK_GROUP_CONTROL_GROUND_MARK` | -- | const TASK_GROUP_CONTROL_GROUND_MARK = 'data-task-group-control-ground' |
-| `taskGroupControlsHeightReporter` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupControlsHeightReporter` | -- | function taskGroupControlsHeightReporter( taskGroupTitleTree: HTMLElement, readClockMs: () => number, wiring: Pick<ScreenSurfaceWiring, 'onTaskGroupControlsH... |
-| `taskGroupControlsMeasureKey` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupControlsMeasureKey` | -- | function taskGroupControlsMeasureKey( view: ScreenView, theme: ScreenTheme, headerHeightPx: number, ): string |
+| `taskGroupControlsHeightWatch` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupControlsHeightWatch` | -- | function taskGroupControlsHeightWatch( taskGroupTitleTree: HTMLElement, wiring: Pick<ScreenSurfaceWiring, 'onTaskGroupControlsHeightMeasured'>, ): () => void |
 | `TaskGroupGrabCues` | file only | interface | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#TaskGroupGrabCues` | -- | interface TaskGroupGrabCues |
 | `taskGroupGrabCuesOf` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupGrabCuesOf` | -- | function taskGroupGrabCuesOf(panel: TaskGroupPanel): TaskGroupGrabCues |
 | `taskGroupRowsOf` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupRowsOf` | -- | function taskGroupRowsOf(panel: TaskGroupPanel): TaskGroupPanel |
@@ -2819,4 +2822,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1306 name(s) leave through a public entry (676 of them published by table T-064), 1238 more are exported by a file and not by its entry.
+Totals: 1306 name(s) leave through a public entry (676 of them published by table T-064), 1241 more are exported by a file and not by its entry.
