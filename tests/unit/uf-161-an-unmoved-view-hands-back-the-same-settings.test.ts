@@ -1,4 +1,4 @@
-// UF-161 / CA-1, OP-10: an unmoved view hands back the same settings object; the holds compare settings apart from the view place one way.
+// UF-161 / CE-3, OP-10: an unmoved view hands back the same settings object; the holds compare settings apart from the view place one way.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -48,7 +48,7 @@ const STORED_WITH_DEPTH: Loose = { ...UNPLACED, verticalZoom: { ratio: 1, automa
 
 const STORED_WITHOUT_DEPTH: Loose = { ...UNPLACED, scrollPosition: { type: 'automatic' } }
 
-// Spec: CA-1, OP-10
+// Spec: CE-3, OP-10
 describe('UF-161 -- the fit held for no place hands back the same settings while nothing moved', () => {
   it.each([
     ['a stored depth', STORED_WITH_DEPTH],
@@ -81,8 +81,8 @@ describe('UF-161 -- the fit held for no place hands back the same settings while
   })
 })
 
-// Spec: CA-1, IMPS-2051
-describe('CA-1 -- the holds compare the settings apart from the view place one way', () => {
+// Spec: CE-3, IMPS-2051
+describe('CE-3 -- the holds compare the settings apart from the view place one way', () => {
   const settings = { ...STORED_WITH_DEPTH, scrollPosition: { type: 'automatic' } } as unknown as DocumentSettings
 
   it('Given two settings that differ only in the view place When compared Then they are the same', () => {

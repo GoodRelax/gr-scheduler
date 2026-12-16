@@ -1,4 +1,4 @@
-// CR-740 spec-only stage: one shell with its surfaces swapped, a press on any T-109 entrance, and the empty ground of T-071 CA-1 (3).
+// CR-740 spec-only stage: one shell with its surfaces swapped, a press on any T-109 entrance, and the empty ground of T-071a CE-5 (IMPS-2082).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -55,7 +55,7 @@ export const ALPHA_UID = 1
 const day = (d: number, time: string): string => `2026-04-${String(d).padStart(2, '0')}T${time}`
 
 // Why: no actual start, so the task is not started -- FR-043 draws its Actual Dummy and
-// T-023d GA-18 puts its progress marker outside the end grab, the two figures CA-1 (3) names.
+// T-023d GA-18 puts its progress marker outside the end grab, the two figures CE-5 names.
 function notStartedTask(uid: number, name: string, start: number, finish: number, taskGroupId: string): Task {
   return {
     uid,
@@ -273,7 +273,7 @@ export function stage(options: StageOptions = {}): Stage {
     overlayNow: () => last('showMarqueeOverlaySvg'),
     framesRun: () => ran,
     // Why: left of Alpha's plan bar, in bands that hold no task -- nothing the picture reads from the
-    // pointer (CA-1 (3)) is under any of these points.
+    // pointer (IMPS-2082) is under any of these points.
     ground: () => {
       const plan = alpha().plan
       const left = Math.min(...(plan.form === 'outline' ? plan.points : [plan.from, plan.to]).map((one: Point) => one.x))

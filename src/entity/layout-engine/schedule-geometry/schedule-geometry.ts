@@ -323,7 +323,7 @@ export interface TaskSpanIndex {
   readonly tallest: number
 }
 
-// Spec: IMPS-2073, CA-1
+// Spec: IMPS-2073, CE-1
 // Trap: held while only the view place moves, so nothing here may read the view; geometryInView moves it per frame.
 export interface ScheduleGeometry {
   readonly tasks: readonly TaskGeometry[]
@@ -673,7 +673,7 @@ export interface ViewRemaking {
   readonly parentTaskFamilies: ParentTaskFamilies | null
 }
 
-// Spec: CP-6, LC-10, LC-11, RV-5, SWS-4, IMPS-2051, IMPS-2073, CA-1, CA-4
+// Spec: CP-6, LC-10, LC-11, RV-5, SWS-4, IMPS-2051, IMPS-2073, CE-1, CA-4
 // Trap: lay it from the document layout (DocumentLayout.laidOut) to hold it across a scroll; it reads no view place.
 /** @purity pure */
 export function scheduleGeometryOf(
@@ -891,7 +891,7 @@ function progressLineInView(line: Path, layout: ScheduleLayout, shift: ViewShift
   return line.map((vertex, at) => point(vertex.x + shift.x, vertex.y + (isBand[at] === true ? 0 : shift.y)))
 }
 
-// Spec: IMPS-2051, IMPS-2053, IMPS-2073, IMPS-2074, IMPS-2075, IMPS-2076, IMPS-2077, CA-1
+// Spec: IMPS-2051, IMPS-2053, IMPS-2073, IMPS-2074, IMPS-2075, IMPS-2076, IMPS-2077, CE-1
 // Why: the held shapes move by the view place; what joins the band and the scroll is remade; the lines are judged here.
 /** @purity pure */
 export function geometryInView(

@@ -73,7 +73,7 @@ const notch = (x: number, y: number, modifiers: InputModifiers = { ...NO_KEYS, i
   ({ kind: 'wheel', x, y, modifiers, notches: -1, scrollPx: { x: 0, y: -100 } })
 const dayWidthOf = (loop: FrameLoop): number => loop.document().documentSettings?.dayWidthPx ?? Number.NaN
 
-// Spec: IMPS-2080, SCN-128, CS-1, CA-1, FT-2
+// Spec: IMPS-2080, SCN-128, CS-1, CE-1, NC-4, FT-2
 describe('CR-899 / SCN-128 -- the shell holds wheel zoom notches for the next frame', () => {
   it('two notches in one frame write once at the frame start and lay out once', () => {
     const { loop, send, paint } = stage()
@@ -88,7 +88,7 @@ describe('CR-899 / SCN-128 -- the shell holds wheel zoom notches for the next fr
     laidOut.callers.length = 0
     paint()
     expect(dayWidthOf(loop)).toBeCloseTo(before * STEP * STEP, 6)
-    expect(laidOut.callers, 'one layout for both notches, kept by the frame (CA-1)').toEqual(['notches'])
+    expect(laidOut.callers, 'one layout for both notches, kept by the frame (CE-1)').toEqual(['notches'])
     expect(loop.current()?.layout.pxPerDay).toBeCloseTo(before * STEP * STEP, 6)
   })
 

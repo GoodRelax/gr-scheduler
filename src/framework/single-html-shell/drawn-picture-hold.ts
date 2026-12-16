@@ -1,4 +1,4 @@
-// File: SingleHtmlShell frame loop: reuses the drawn picture's layout and geometry while what the picture reads stays the same (table T-071 CA-1); a status date or a scroll alone does not lay it out again.
+// File: SingleHtmlShell frame loop: reuses the drawn picture's layout and geometry while what the picture reads stays the same (table T-071a CE-1); a status date or a scroll alone does not lay it out again.
 // @unit      UF-230  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -105,7 +105,7 @@ function isSameScheduleApartFromStatusDate(a: Document['scheduleData'], b: Docum
       : Object.is(x, y))
 }
 
-// Spec: LC-3, CA-1, CA-2, IMPS-2051
+// Spec: LC-3, CE-1, CA-2, IMPS-2051
 // Why: the view place (S-77, S-78) is not read by the layout; a scroll or a pan alone keeps the laid-out document.
 /** @purity pure */
 export function isSameDocumentLayoutInputs(a: DocumentLayoutInputs, b: DocumentLayoutInputs): boolean {
@@ -123,7 +123,7 @@ function isSameViewPlace(a: DocumentSettings['scrollPosition'], b: DocumentSetti
   return a === b || (a !== undefined && b !== undefined && isSameRecord(a, b))
 }
 
-// Spec: CA-1, CA-4, IMPS-2051, IMPS-2073
+// Spec: CE-1, CA-4, IMPS-2051, IMPS-2073
 /** @purity pure */
 function isSameShapeInputs(a: PictureInputs, b: PictureInputs): boolean {
   return (
@@ -152,7 +152,7 @@ function documentLayoutFor(inputs: PictureInputs, lent: LentDocumentLayout | nul
   return documentLayoutOf(inputs.schedule, inputs.settings, inputs.regions, undefined, inputs.taskGroupControlsHeightPx, inputs.shownTaskUids)
 }
 
-// Spec: CA-1, CA-2, CA-4, IMPS-2051, IMPS-2073, IMPS-2077, IMPS-2038, IMPS-2072, IMPS-2080
+// Spec: CE-1, CA-2, CA-4, IMPS-2051, IMPS-2073, IMPS-2077, IMPS-2038, IMPS-2072, IMPS-2080
 // Why: the same objects come back while no input moved; the layout and the shapes are kept or remade together (CA-4).
 /** @purity pure */
 function drawnPictureOf(held: DrawnPicture | null, inputs: PictureInputs, lent: LentDocumentLayout | null): DrawnPicture {

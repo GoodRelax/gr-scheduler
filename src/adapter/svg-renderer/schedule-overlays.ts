@@ -335,7 +335,7 @@ function commentHandleSvg(box: CommentGeometry, ground: string, edge: string): s
   )
 }
 
-// Spec: ZO-8, CU-2, DC-3, CA-1, PI-19
+// Spec: ZO-8, CU-2, DC-3, CE-5, PI-19
 // Why: the reading that owns the point, so the drawn guide and the dual cursor readout agree on the edge (DFC-1053).
 /** @purity pure */
 export function guideCursorPointOf(

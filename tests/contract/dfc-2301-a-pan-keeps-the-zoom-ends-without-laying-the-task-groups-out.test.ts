@@ -70,6 +70,7 @@ const isEnabled = (built: PaletteStage, icon: string): boolean => {
   return (found[0] as { isEnabled: boolean }).isEnabled
 }
 
+// Spec: CE-6, IMPS-2083
 describe('DFC-2301 -- a pan keeps the IC-12..IC-15 ends without asking them again', () => {
   beforeEach(() => {
     asked.count = 0
