@@ -804,6 +804,7 @@ function shownTitleRow(
   return shown.row
 }
 
+// Spec: CE-17, IMPS-181
 /** @purity non-pure */
 function shownGridLine(host: Document, held: HeldTitleTree, at: number, line: NonNullable<TaskGroupPanel['groupGridLines']>[number]): HTMLElement {
   const style = boxStyle(line) + STYLE.groupGridLine
@@ -819,6 +820,7 @@ function shownGridLine(host: Document, held: HeldTitleTree, at: number, line: No
   return rule
 }
 
+// Spec: CE-17, IMPS-715
 /** @purity non-pure */
 function shownRulerAbbreviation(host: Document, held: HeldTitleTree, at: number, abbreviation: RulerAbbreviation): HTMLElement {
   const key = JSON.stringify(abbreviation)
