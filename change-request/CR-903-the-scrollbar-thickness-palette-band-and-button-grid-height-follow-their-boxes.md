@@ -56,7 +56,7 @@
 | 5 | 描いた直後に読まない・読み方 | 表 T-743 の `IMPS-2055` | `docs/spec/spec-ch4-17.md` |
 | 6 | 3 つの値も画面の寸法に数える | 表 T-078 の `FT-3` | `docs/spec/spec-ch5-02.md` |
 | 7 | `CE-9`・`CE-16` を欠番、`NC-10`〜`NC-12` を足す、`CA-1`〜`CA-3` と節の文を合わせる | 表 T-071・T-071a・T-071b | 同上 |
-| 8 | 持ち主の役目 | 表 T-075 の `UF-47`・`UF-71`・`UF-105`・`UF-108` | `docs/spec/spec-ch5-01.md` |
+| 8 | 持ち主の役目 | 表 T-075 の `UF-47`・`UF-48`・`UF-71`・`UF-105`・`UF-108` | `docs/spec/spec-ch5-01.md` |
 | 9 | 場面 `SCN-136`〜`SCN-139` | UC-007 | `docs/spec/08-10-test.md` |
 | 9a | 図 F-046 の `CE-9` の箱を `NC-10`（灰の箱）に、`CE-15` の箱から `CE-16` を外す | 図 F-046 | `docs/spec/_assets/fig-caches.md` |
 | 10 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
@@ -122,3 +122,7 @@ PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py T-071a T
 ## 10. 持ち主の付け替え（BOSS-Coordinator の判断、Verifier の理由）
 
 `Command Palette` の帯の見張り（`IMPS-2085`）と `NC-11` の持ち主を、`UF-71`（`dom-screen-surface.ts`）から `UF-108`（`command-palette-drawing.ts`）へ移した。`UF-191` は窓の共通の枠であり、`Command Palette` は窓ではない。`UF-71` に置くと `dom-screen-surface.ts` が関数の大きさの基準線（1557）を越える。
+
+## 11. `Scrollbars` の見張りの持ち主の分け方（BOSS-Coordinator の判断、PR 131 の Implementer の分け方）
+
+測りの箱を作って置くのは `UF-47`（`single-html-shell.ts`）、測りの箱の中身の箱を見張って太さを確定させ直すのは `UF-48`（`frame-loop.ts`）とした。`UF-47` は読み込むと起動が走り、試験から読めない。`NC-12` の持ち主を `UF-48` にし、`FT-3` の気づく者に `UF-48` を添えた。④ 2 の「持ち主は `UF-47` のまま」は、本節で覆した。
