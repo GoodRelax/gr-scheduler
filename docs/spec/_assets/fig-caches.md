@@ -45,7 +45,7 @@ flowchart LR
     subgraph SURF[画面に載せる側]
         C9[CE-9 格子の高さ<br>UF-105]:::cache
         C14[CE-14 下の絵の断片の要素<br>UF-49]:::cache
-        C15[CE-15・CE-16 UI パーツの記述とパレットの帯<br>UF-71]:::cache
+        C15[CE-15・CE-16・CE-27 UI パーツの記述とパレットの帯と言語<br>UF-71]:::cache
         C17[CE-17〜CE-23 ツリーの行・表のウィンドウ・休日の窓・吹き出し<br>UF-105・UF-182・UF-250・UF-205・UF-112]:::cache
     end
     subgraph ENT[1 回の計算の中]
