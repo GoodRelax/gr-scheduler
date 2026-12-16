@@ -506,7 +506,7 @@ ADR-001 — 画面の矩形とレイアウトと幾何をフレーム先頭で 1
 | NC-8 | 呼び手の名ごとの `Agent API` | 呼び手の名ごとの入口の登録である（`ED-2`・`AG-6`） —— 作り直すと、呼び手が見ている変更の監視を失う | `SingleHtmlShell` |
 | NC-9 | `App Header` の高さ | 箱の見張り（`IMPS-1759`）が知らせる現在値である —— 鍵で作り直す答えではない | `DomScreenSurface`（`UF-71`） |
 | NC-10 | タスクグループボタンの格子が縦に取る高さ（表 T-221 の `LF-16`） | 格子の箱の見張り（`IMPS-2086`）が知らせる現在値である —— 鍵で作り直す答えではない。<br>⚠️ 格子を 1 つも描いていない間は、前の値を保つ（`IMPS-2086`） | `DomScreenSurface`（`UF-105`） |
-| NC-11 | `Command Palette` の帯の大きさ（`IMPS-2085` —— グリップの帯 `S-135a` を含む、描いた `Command Palette` の角からグリップの端までの幅と高さ） | `Command Palette` とグリップの箱の見張り（`IMPS-2085`）が知らせる現在値である —— 鍵で作り直す答えではない | `DomScreenSurface`（`UF-71`） |
+| NC-11 | `Command Palette` の帯の大きさ（`IMPS-2085` —— グリップの帯 `S-135a` を含む、描いた `Command Palette` の角からグリップの端までの幅と高さ） | `Command Palette` とグリップの箱の見張り（`IMPS-2085`）が知らせる現在値である —— 鍵で作り直す答えではない | `DomScreenSurface`（`UF-108`） |
 | NC-12 | `Scrollbars` の太さ | 測りの箱の見張り（`IMPS-2084`）が知らせる現在値である —— 鍵で作り直す答えではない | `SingleHtmlShell`（`UF-47`） |
 
 キャッシュの全体を 図 F-046 に示す（`_assets/fig-caches.md`）。  
