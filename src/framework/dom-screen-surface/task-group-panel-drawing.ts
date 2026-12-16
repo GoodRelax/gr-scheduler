@@ -7,9 +7,8 @@ import type {
   RulerAbbreviation,
   TaskGroupTitle,
   TaskGroupPanel,
-  ScreenView,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { ScreenSurfaceWiring, ScreenTheme } from './dom-screen-surface'
+import type { ScreenSurfaceWiring } from './dom-screen-surface'
 import {
   NOT_STORED_ICON_SIZES,
   NOT_STORED_TASK_GROUP_BAND_SIZES,
@@ -35,9 +34,7 @@ import {
   made,
   part,
   stateGround,
-  themeStyle,
 } from './dom-screen-surface'
-import { panelEdge } from './screen-frame-drawing'
 
 const OPEN_EVERY_ROW_ENTRY = 'IC-74'
 
@@ -73,8 +70,6 @@ const ROW_FOLDING_GRID_MARK = 'data-row-folding-grid'
 const TASK_GROUP_CONTROL_PAIR_MARK = 'data-task-group-control-pair'
 
 const GROUP_GRID_LINE_MARK = 'data-group-grid-line'
-
-const TASK_GROUP_CONTROLS_LULL_MS = 1000
 
 /** @purity pure */
 function taskGroupControlStepPx(): number {
@@ -865,61 +860,46 @@ export function fillTaskGroupTitleTree(
   if (!isSameChildren(tree, drawn)) tree.replaceChildren(...drawn)
 }
 
-// Trap: no term may read style or geometry off the tree; a forced layout costs what the key saves.
+// Spec: IMPS-2086, IMPS-2055, LF-16, HF-19, NC-10, FT-3
 /** @purity non-pure */
-export function taskGroupControlsMeasureKey(
-  view: ScreenView,
-  theme: ScreenTheme,
-  headerHeightPx: number,
-): string {
-  const edge = panelEdge(view.frame, 'taskGroupPanel')
-  const taskGroupsDrawn =
-    view.taskGroupPanel.pinnedTitles.length + view.taskGroupPanel.titles.length > 0
-  return [
-    rowControlGridStyle(2, TASK_GROUP_CONTROL_STEPS.foldingGrid),
-    rowControlGridStyle(1, TASK_GROUP_CONTROL_STEPS.pair),
-    taskGroupControlBoxStyle(),
-    taskGroupControlGlyphGapStyle(),
-    String(taskGroupsDrawn),
-    view.language,
-    themeStyle(theme),
-    String(edge === null ? 'none' : edge.x),
-    String(headerHeightPx),
-  ].join('|')
-}
-
-/** @purity non-pure */
-export function taskGroupControlsHeightReporter(
+export function taskGroupControlsHeightWatch(
   taskGroupTitleTree: HTMLElement,
-  readClockMs: () => number,
   wiring: Pick<ScreenSurfaceWiring, 'onTaskGroupControlsHeightMeasured'>,
-): (measuredAgainst: string) => void {
+): () => void {
+  const heightsByGrid = new Map<Element, number | null>()
   let taskGroupControlsHeightPx = 0
-  let taskGroupControlsMeasuredAgainst: string | null = null
-  let taskGroupControlsPanelDrawnAtMs = 0
-
-  // Spec: LF-16, HF-19
-  /** @purity non-pure */
-  function reportRowControlsHeight(measuredAgainst: string): void {
-    const drawnAtMs = readClockMs()
-    const endsALull = drawnAtMs - taskGroupControlsPanelDrawnAtMs >= TASK_GROUP_CONTROLS_LULL_MS
-    taskGroupControlsPanelDrawnAtMs = drawnAtMs
-    if (
-      !endsALull &&
-      taskGroupControlsHeightPx !== 0 &&
-      measuredAgainst === taskGroupControlsMeasuredAgainst
-    )
-      return
-    taskGroupControlsMeasuredAgainst = measuredAgainst
-    let tallest = taskGroupControlsHeightPx
-    const stacked = `[${ROW_FOLDING_GRID_MARK}],[${TASK_GROUP_CONTROL_PAIR_MARK}]`
-    for (const box of taskGroupTitleTree.querySelectorAll(stacked)) {
-      tallest = Math.max(tallest, box.getBoundingClientRect().height)
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(/** @purity non-pure */ (entries) => {
+    for (const one of entries) {
+      const box = one.borderBoxSize?.[0]
+      if (box !== undefined && heightsByGrid.has(one.target)) heightsByGrid.set(one.target, box.blockSize)
     }
-    if (tallest === taskGroupControlsHeightPx) return
+    let tallest: number | null = null
+    for (const heightPx of heightsByGrid.values()) {
+      if (heightPx !== null && (tallest === null || heightPx > tallest)) tallest = heightPx
+    }
+    if (tallest === null || tallest === taskGroupControlsHeightPx) return
     taskGroupControlsHeightPx = tallest
     wiring.onTaskGroupControlsHeightMeasured?.(tallest)
+  })
+
+  /** @purity non-pure */
+  function rewatchTaskGroupControls(): void {
+    if (observer === null) return
+    const drawn = new Set<Element>([
+      ...taskGroupTitleTree.querySelectorAll(`[${ROW_FOLDING_GRID_MARK}]`),
+      ...taskGroupTitleTree.querySelectorAll(`[${TASK_GROUP_CONTROL_PAIR_MARK}]`),
+    ])
+    for (const grid of [...heightsByGrid.keys()]) {
+      if (drawn.has(grid)) continue
+      observer.unobserve(grid)
+      heightsByGrid.delete(grid)
+    }
+    for (const grid of drawn) {
+      if (heightsByGrid.has(grid)) continue
+      heightsByGrid.set(grid, null)
+      observer.observe(grid, { box: 'border-box' })
+    }
   }
 
-  return reportRowControlsHeight
+  return rewatchTaskGroupControls
 }

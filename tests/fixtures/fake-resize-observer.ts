@@ -9,29 +9,47 @@ export interface WatchedBox {
 
 export interface FakeResizeObservers {
   readonly watched: WatchedBox[]
+  // Why: the boxes still watched now, after unobserve and disconnect let some go.
+  watching(): unknown[]
   notify(target: unknown, blockSize: number): void
+  notifyContentWidth(target: unknown, inlineSize: number): void
+}
+
+interface Watcher {
+  readonly observer: object
+  readonly target: unknown
+  readonly tell: (entries: unknown[]) => void
 }
 
 // Why: installed on globalThis, the one place the unit looks for the host's ResizeObserver; undo with vi.unstubAllGlobals.
 export function stubResizeObserver(): FakeResizeObservers {
-  const watchers: { readonly target: unknown; readonly tell: (entries: unknown[]) => void }[] = []
+  let watchers: Watcher[] = []
   const watched: WatchedBox[] = []
   class FakeResizeObserver {
     constructor(private readonly tell: (entries: unknown[]) => void) {}
     observe(target: unknown, options?: { readonly box?: string }): void {
       watched.push({ target, box: options?.box })
-      watchers.push({ target, tell: this.tell })
+      watchers.push({ observer: this, target, tell: this.tell })
     }
-    unobserve(): void {}
-    disconnect(): void {}
+    unobserve(target: unknown): void {
+      watchers = watchers.filter((one) => one.observer !== this || one.target !== target)
+    }
+    disconnect(): void {
+      watchers = watchers.filter((one) => one.observer !== this)
+    }
   }
   vi.stubGlobal('ResizeObserver', FakeResizeObserver)
+  const tellAll = (target: unknown, entry: object): void => {
+    for (const one of watchers.filter((watcher) => watcher.target === target)) one.tell([{ target, ...entry }])
+  }
   return {
     watched,
+    watching: () => watchers.map((one) => one.target),
     notify(target: unknown, blockSize: number): void {
-      for (const one of watchers.filter((watcher) => watcher.target === target)) {
-        one.tell([{ target, borderBoxSize: [{ blockSize, inlineSize: 0 }] }])
-      }
+      tellAll(target, { borderBoxSize: [{ blockSize, inlineSize: 0 }] })
+    },
+    notifyContentWidth(target: unknown, inlineSize: number): void {
+      tellAll(target, { contentBoxSize: [{ blockSize: 0, inlineSize }] })
     },
   }
 }

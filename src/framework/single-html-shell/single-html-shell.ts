@@ -393,19 +393,30 @@ function embeddedStartupDocument(): StartupReadings & {
   }
 }
 
-// Spec: IMPS-1759, IMPS-1762, IMPS-1763, IMPS-1764, IMPS-1765
+const scrollbarThicknessOf = (environmentDefault: number): number => Math.max(environmentDefault / 2, NOT_STORED_SCROLLBAR_SIZES['S-205'])
+
+// Spec: IMPS-1759, IMPS-2084, IMPS-1762, IMPS-1763, IMPS-1764, IMPS-1765, IMPS-2055, NC-12, FT-3
+// Trap: hidden by visibility, never display:none, which no notice reaches; no border or padding, so outer minus content is the bar.
 /** @purity non-pure */
-function measuredScrollbarThickness(): number {
+function watchedScrollbarThickness(onThickness: () => void): () => number {
   const probe = document.createElement('div')
   probe.setAttribute(
     'style',
-    `position:fixed;visibility:hidden;overflow:scroll;` +
+    `position:fixed;visibility:hidden;overflow:scroll;border:0;padding:0;` +
       `width:${SCROLLBAR_PROBE_PX}px;height:${SCROLLBAR_PROBE_PX}px;`,
   )
   document.body.append(probe)
-  const environmentDefault = probe.offsetWidth - probe.clientWidth
-  probe.remove()
-  return Math.max(environmentDefault / 2, NOT_STORED_SCROLLBAR_SIZES['S-205'])
+  let thicknessPx = scrollbarThicknessOf(probe.offsetWidth - probe.clientWidth)
+  if (typeof ResizeObserver === 'undefined') return () => thicknessPx
+  new ResizeObserver(/** @purity non-pure */ (entries) => {
+    const box = entries[entries.length - 1]?.contentBoxSize?.[0]
+    if (box === undefined) return
+    const next = scrollbarThicknessOf(SCROLLBAR_PROBE_PX - box.inlineSize)
+    if (next === thicknessPx) return
+    thicknessPx = next
+    onThickness()
+  }).observe(probe, { box: 'content-box' })
+  return () => thicknessPx
 }
 
 /** @purity semi-pure-mutable */
@@ -586,7 +597,7 @@ function boot(): void {
   const screenParts = document.createElement('div')
   document.body.append(scheduleCanvas, screenParts)
 
-  const scrollbarThickness = measuredScrollbarThickness()
+  const scrollbarThickness = watchedScrollbarThickness(() => loop?.resize(nowEnvironment()))
   let appHeaderHeightPx = 0
   let taskGroupControlsHeightPx = 0
   let commandPaletteBandPx = { width: 0, height: 0 }
@@ -599,7 +610,7 @@ function boot(): void {
     window.location.reload()
   }
   const nowEnvironment = (): FrameEnvironment =>
-    environmentOf(appHeaderHeightPx, scrollbarThickness, taskGroupControlsHeightPx, commandPaletteBandPx)
+    environmentOf(appHeaderHeightPx, scrollbarThickness(), taskGroupControlsHeightPx, commandPaletteBandPx)
 
   const shipped = shippedDocuments()
   const template = shipped.template
