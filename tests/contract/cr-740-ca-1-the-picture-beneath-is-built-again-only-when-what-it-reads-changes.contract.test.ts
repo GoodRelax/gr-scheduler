@@ -34,7 +34,7 @@ const CA_1 = `${wholeRow('T-071a', 'CE-5')} ${wholeRow('T-743', 'IMPS-2082')}`
 const CA_1_KEY = '下の絵の断片の覚え（05-07-design.md の 表 T-071a の CE-5）の鍵を、下の絵が読むもの（本行の終わりの「読むもの」）とし、どれかが変わったフレームで断片の全部を組み直すこと'
 const CA_1_NOT_THE_POINTER = '指の位置そのものを鍵に入れてはならない（MUST NOT）'
 const CA_1_KEY_IS_ALL = '鍵に入れたものだけが絵に効くこと（MUST）'
-const CA_1_NO_EXPORT = 'エクスポート（FR-080）の絵は覚えない'
+const CA_1_NO_EXPORT = 'GRS は、エクスポート（FR-080）の絵を、下の絵の断片の覚えに入れないこと'
 
 beforeEach(() => {
   built.mockClear()
@@ -60,8 +60,8 @@ describe('CR-740 the manuscript these cases are driven by', () => {
   })
 
   it('T-071 CA-2 and CA-4 name the caches of T-071a that their own key renews', () => {
-    expect(wholeRow('T-071', 'CA-2')).toContain('自分の鍵で失効する CE-2〜CE-16 はフレームの先頭で作り直さない')
-    expect(wholeRow('T-071', 'CA-4')).toContain('自分の鍵で失効する CE-2〜CE-19 は、本行の外である')
+    expect(wholeRow('T-071', 'CA-2')).toContain('自分の鍵で失効する CE-2〜CE-23 はフレームの先頭で作り直さない')
+    expect(wholeRow('T-071', 'CA-4')).toContain('自分の鍵で失効する CE-2〜CE-26 は、本行の外である')
   })
 })
 
