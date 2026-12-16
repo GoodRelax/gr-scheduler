@@ -1163,17 +1163,17 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 231
+   "count": 232
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 814
+   "count": 815
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 119
+   "count": 117
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1223,7 +1223,7 @@
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 39
+   "count": 41
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1718,7 +1718,8 @@
   },
   "docs/spec/05-07-design.md": {
    "BO": 5,
-   "CA": 4,
+   "CA": 7,
+   "CE": 27,
    "CP": 52,
    "CS": 4,
    "EG": 8,
@@ -1732,6 +1733,7 @@
    "LY": 5,
    "MN": 9,
    "MS": 6,
+   "NC": 9,
    "NF": 4,
    "NR": 7,
    "NS": 6,

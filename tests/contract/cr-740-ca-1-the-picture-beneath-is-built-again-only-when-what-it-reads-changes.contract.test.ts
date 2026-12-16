@@ -1,4 +1,4 @@
-// CR-740 from docs/spec only: T-071 CA-1 (3) holds the picture beneath while what it reads is the same, and never holds the export picture.
+// CR-740 from docs/spec only: T-071a CE-5 (IMPS-2082) holds the picture beneath while what it reads is the same, and never holds the export picture.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -29,11 +29,12 @@ function screenBuildsDuring(run: () => void): number {
   return picturesBuilt('screen') - before
 }
 
-const CA_1 = wholeRow('T-071', 'CA-1')
-const CA_1_KEY = '鍵は、下の絵が読むもの（本行の終わりの「読むもの」）であり、どれかが変わったフレームで断片の全部を組み直す'
+// Why: CR-902 moved the old CA-1 (3) into the ledger row CE-5 and its rules into IMPS-2082; both are read, as the one cell was.
+const CA_1 = `${wholeRow('T-071a', 'CE-5')} ${wholeRow('T-743', 'IMPS-2082')}`
+const CA_1_KEY = '下の絵の断片の覚え（05-07-design.md の 表 T-071a の CE-5）の鍵を、下の絵が読むもの（本行の終わりの「読むもの」）とし、どれかが変わったフレームで断片の全部を組み直すこと'
 const CA_1_NOT_THE_POINTER = '指の位置そのものを鍵に入れてはならない（MUST NOT）'
 const CA_1_KEY_IS_ALL = '鍵に入れたものだけが絵に効くこと（MUST）'
-const CA_1_NO_EXPORT = 'エクスポート（FR-080）の絵は覚えない'
+const CA_1_NO_EXPORT = 'GRS は、エクスポート（FR-080）の絵を、下の絵の断片の覚えに入れないこと'
 
 beforeEach(() => {
   built.mockClear()
@@ -42,7 +43,7 @@ beforeEach(() => {
 
 afterEach(restoreAnimationFrame)
 
-// Spec: T-071, CA-2, CA-4, CA-1
+// Spec: T-071, CA-2, CA-4, CA-1, CE-5, IMPS-2082
 describe('CR-740 the manuscript these cases are driven by', () => {
   it.each([
     CA_1_KEY,
@@ -54,13 +55,13 @@ describe('CR-740 the manuscript these cases are driven by', () => {
     'デュアルカーソルの追従',
     '透かし',
     'テーマ',
-  ])('T-071 CA-1 (3) holds %s', (clause) => {
+  ])('T-071a CE-5 and IMPS-2082 hold %s', (clause) => {
     expect(CA_1).toContain(clause)
   })
 
-  it('T-071 CA-2 and CA-4 name the carry-overs of CA-1 that their own key renews', () => {
-    expect(wholeRow('T-071', 'CA-2')).toContain('CA-1 の後段の持ち越し（① 〜 ④）はフレームの先頭で作り直さない')
-    expect(wholeRow('T-071', 'CA-4')).toContain('CA-1 の後段の持ち越し（① 〜 ④）は、本行の外である')
+  it('T-071 CA-2 and CA-4 name the caches of T-071a that their own key renews', () => {
+    expect(wholeRow('T-071', 'CA-2')).toContain('自分の鍵で失効する CE-2〜CE-23 と CE-27 はフレームの先頭で作り直さない')
+    expect(wholeRow('T-071', 'CA-4')).toContain('自分の鍵で失効する CE-2〜CE-27 は、本行の外である')
   })
 })
 
