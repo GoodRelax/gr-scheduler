@@ -1,4 +1,4 @@
-// File: SingleHtmlShell: holds the picture beneath's pieces with their anchor while what they read is the same (table T-071 CA-1, carry-over 3).
+// File: SingleHtmlShell: holds the picture beneath's pieces with their anchor while what they read is the same (table T-071a CE-5, IMPS-2082).
 // @unit      UF-206  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -22,7 +22,7 @@ import { isSameData, isSameRecord, isSameScreenRegions, isSameSettingsApartFrom 
 
 type SvgInputs = Parameters<typeof svgFromSchedule>
 
-// Why: the laid-out document and its shapes, held by CA-1 across a scroll; the pieces read them, not the view's copies.
+// Why: the laid-out document and its shapes, held by CE-1 across a scroll; the pieces read them, not the view's copies.
 export interface HeldShapes {
   readonly documentLayout: DocumentLayout
   readonly scheduleGeometry: ScheduleGeometry
@@ -61,7 +61,7 @@ export interface ShownBeneathPicture {
   readonly shift: PictureShift
 }
 
-// Trap: no pointer field: the pointer moves every frame of a Range Selection, so a key holding it never hits (CA-1).
+// Trap: no pointer field: the pointer moves every frame of a Range Selection, so a key holding it never hits (CE-5).
 /** @purity pure */
 function keysOf(shapes: HeldShapes, inputs: SvgInputs): { readonly still: StillKey; readonly frame: FrameKey } {
   const [schedule, settings, layout, geometry, regions, selection, , viewer, follow, weekdayWords, pointer, hovered,
@@ -80,7 +80,7 @@ function keysOf(shapes: HeldShapes, inputs: SvgInputs): { readonly still: StillK
 
 const ZOOM_SETTINGS: ReadonlySet<string> = new Set<keyof DocumentSettings>(['dayWidthPx', 'verticalZoom'])
 
-// Why: settings compare as data; a zoom (S-75, S-76) is no read, beneathPictureShiftOf judges it (CA-1 3, trigger 2).
+// Why: settings compare as data; a zoom (S-75, S-76) is no read, beneathPictureShiftOf judges it (IMPS-2082, trigger 2).
 // Trap: the view place (S-77, S-78) is no key: the still pieces are moved to it (IMPS-2053).
 /** @purity pure */
 function stillChangeOf(held: StillKey, now: StillKey): 'none' | 'zoom' | 'reads' {
@@ -112,8 +112,8 @@ function isSameFrameKey(held: FrameKey, now: FrameKey): boolean {
   )
 }
 
-// Spec: CA-1, IF-1, IMPS-2053, IMPS-2054, FR-080
-// Why: the still key judges trigger 1 (what the picture reads); beneathPictureShiftOf judges trigger 2 (CA-1 3, PI-19).
+// Spec: CE-5, IMPS-2082, IF-1, IMPS-2053, IMPS-2054, FR-080
+// Why: the still key judges trigger 1 (what the picture reads); beneathPictureShiftOf judges trigger 2 (IMPS-2082, PI-19).
 /** @purity non-pure */
 export function beneathPictureHoldOf(): (shapes: HeldShapes, ...inputs: SvgInputs) => ShownBeneathPicture {
   let held: HeldBeneathPicture | null = null
