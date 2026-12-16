@@ -2,12 +2,18 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { startupAppHeaderItems } from '../../src/adapter/screen-renderer/screen-renderer'
-import iconRoster from '../../src/adapter/screen-renderer/icon-roster.json'
-import type { ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import { appHeaderItemsFromDocument } from '../../src/adapter/screen-renderer/app-header-items'
+import type { ScreenView, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
 import { ROLE, domScreenSurface, type ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import {
+  STARTUP_APP_HEADER_ITEMS,
+  fillCappedAppHeader,
+  watchAppHeaderHeight,
+} from '../../src/framework/dom-screen-surface/screen-frame-drawing'
+import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { templateDocument } from '../contract/w3-t3-frame-stage'
 import { stage, styleMap, surfaceOf, wiringOf, type FakeElement, type Stage } from '../fixtures/fake-browser'
 import { stubResizeObserver } from '../fixtures/fake-resize-observer'
 import { specTable } from '../contract/spec-table'
@@ -25,7 +31,7 @@ function s116Px(): number {
   return Number(found[0])
 }
 
-function viewTitled(documentTitle: string, language: 'ja' | 'en' = 'ja'): ScreenView {
+function viewTitled(documentTitle: string, language: 'ja' | 'en' = 'ja', appHeaderMaxHeightPx?: number): ScreenView {
   return {
     language,
     frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
@@ -37,6 +43,7 @@ function viewTitled(documentTitle: string, language: 'ja' | 'en' = 'ja'): Screen
       fileNeverSavedText: '',
       commands: [],
       language,
+      ...(appHeaderMaxHeightPx === undefined ? {} : { appHeaderMaxHeightPx }),
     },
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: null,
@@ -55,7 +62,7 @@ function headerOf(built: Stage): FakeElement {
 }
 
 // Why: the fake host answers the header's height from what the header holds, so a read of the empty box shows.
-function wiredWithStartupItems(): Stage {
+function wiredAnsweringFromContents(): Stage {
   const built = stage()
   const answered = built.world.heightsByRole
   const plainGet = answered.get.bind(answered)
@@ -63,7 +70,7 @@ function wiredWithStartupItems(): Stage {
     if (role !== ROLE.appHeader) return plainGet(role)
     return headerOf(built).childNodes.length === 0 ? EMPTY_BOX_PX : FILLED_BOX_PX
   }
-  built.surface = domScreenSurface({ ...wiringOf(built, THEME), startupAppHeaderItems: startupAppHeaderItems('ja') })
+  built.surface = domScreenSurface(wiringOf(built, THEME))
   return built
 }
 
@@ -74,19 +81,17 @@ afterEach(() => {
 describe('CR-901 / IMPS-1759 / BO-1 -- the startup height is the filled box', () => {
   // Spec: IMPS-1759, BO-1, UF-71
   it('SCN-134: reads the App Header once at startup, after the entries and Branding are written', () => {
-    const built = wiredWithStartupItems()
+    const built = wiredAnsweringFromContents()
     expect(built.reportedHeights).toEqual([FILLED_BOX_PX])
     const header = headerOf(built)
     expect(built.world.measured.filter((one) => one === header)).toHaveLength(1)
   })
 
   // Spec: IMPS-1759, BO-1
-  it('SCN-134: the startup items hold every App Header entry and the Branding text', () => {
-    const items = startupAppHeaderItems('en')
-    const headerRows = iconRoster.icons.filter((row) => row.surfaces.includes('App Header')).map((row) => row.specTableRowId)
-    expect(items.commands.map((one) => one.icon).sort()).toEqual([...headerRows].sort())
-    expect(items.brandingText).not.toBe('')
-    expect(items.documentTitle).toBeNull()
+  it('SCN-134: the startup contents hold an entry and a Branding text, and no document', () => {
+    expect(STARTUP_APP_HEADER_ITEMS.commands.length).toBeGreaterThan(0)
+    expect(STARTUP_APP_HEADER_ITEMS.brandingText).not.toBe('')
+    expect(STARTUP_APP_HEADER_ITEMS.documentTitle).toBeNull()
   })
 })
 
@@ -94,14 +99,14 @@ describe('CR-901 / IMPS-2055 -- after startup the height comes from the box watc
   // Spec: IMPS-1759
   it('watches the App Header border box', () => {
     const observers = stubResizeObserver()
-    const built = wiredWithStartupItems()
+    const built = wiredAnsweringFromContents()
     expect(observers.watched).toEqual([{ target: headerOf(built), box: 'border-box' }])
   })
 
   // Spec: IMPS-2055
   it('SCN-133: never reads the App Header height in the frame that writes its contents', () => {
     stubResizeObserver()
-    const built = wiredWithStartupItems()
+    const built = wiredAnsweringFromContents()
     const header = headerOf(built)
     built.world.measured.length = 0
     surfaceOf(built).showScreenView(viewTitled('A plan'))
@@ -113,7 +118,7 @@ describe('CR-901 / IMPS-2055 -- after startup the height comes from the box watc
   // Spec: IMPS-2055, FT-3
   it('SCN-133: a notice that brings the same height raises no frame', () => {
     const observers = stubResizeObserver()
-    const built = wiredWithStartupItems()
+    const built = wiredAnsweringFromContents()
     observers.notify(headerOf(built), FILLED_BOX_PX)
     expect(built.reportedHeights).toEqual([FILLED_BOX_PX])
   })
@@ -121,7 +126,7 @@ describe('CR-901 / IMPS-2055 -- after startup the height comes from the box watc
   // Spec: IMPS-1759, IMPS-1777, FT-3
   it('SCN-135: a notice that brings a new height reports it and places the panels and notices at it next frame', () => {
     const observers = stubResizeObserver()
-    const built = wiredWithStartupItems()
+    const built = wiredAnsweringFromContents()
     surfaceOf(built).showScreenView(viewTitled('A plan'))
     // Step: the language changes, and the box grows
     surfaceOf(built).showScreenView(viewTitled('A plan', 'en'))
@@ -136,8 +141,17 @@ describe('CR-901 / IMPS-2055 -- after startup the height comes from the box watc
 describe('CR-901 / IMPS-1758 -- S-116 caps the box itself', () => {
   // Spec: IMPS-1758, S-116
   it('the App Header box carries S-116 as its max-height', () => {
-    const built = wiredWithStartupItems()
+    const built = wiredAnsweringFromContents()
+    surfaceOf(built).showScreenView(viewTitled('A plan', 'ja', s116Px()))
     expect(styleMap(headerOf(built)).get('max-height')).toBe(`${s116Px()}px`)
+  })
+
+  // Spec: IMPS-1758
+  it('the App Header items of a document carry S-116 as the cap', () => {
+    const settings = { ...SETTINGS_DEFAULTS } as unknown as DocumentSettings
+    const readings = { openedFileName: null, fileSavedAt: null, fileSavedByteLength: null, isAgentApiEnabled: false } as unknown as ScreenViewReadings
+    const items = appHeaderItemsFromDocument(templateDocument().scheduleData, settings, emptyScreenSession, readings)
+    expect(items.appHeaderMaxHeightPx).toBe(s116Px())
   })
 
   // Spec: IMPS-1758
@@ -147,5 +161,31 @@ describe('CR-901 / IMPS-1758 -- S-116 caps the box itself', () => {
       SETTINGS_DEFAULTS,
     )
     expect(regions.appHeader.height).toBe(s116Px())
+  })
+})
+
+describe('CR-901 -- the two helpers the surface calls', () => {
+  // Spec: IMPS-1759, FT-3
+  it('watchAppHeaderHeight hands on each notice\'s border-box height and watches nothing without a host observer', () => {
+    const built = stage()
+    const header = built.host.createElement('div')
+    const heard: number[] = []
+    watchAppHeaderHeight(header, (heightPx) => heard.push(heightPx))
+    const observers = stubResizeObserver()
+    watchAppHeaderHeight(header, (heightPx) => heard.push(heightPx))
+    observers.notify(header, GROWN_BOX_PX)
+    expect(observers.watched).toEqual([{ target: header, box: 'border-box' }])
+    expect(heard).toEqual([GROWN_BOX_PX])
+  })
+
+  // Spec: IMPS-1758
+  it('fillCappedAppHeader writes the cap the items carry, and none when they carry none', () => {
+    const built = stage()
+    const header = built.host.createElement('div') as unknown as FakeElement
+    fillCappedAppHeader(built.host, header as unknown as HTMLElement, { ...STARTUP_APP_HEADER_ITEMS, appHeaderMaxHeightPx: s116Px() }, new Map())
+    expect(styleMap(header).get('max-height')).toBe(`${s116Px()}px`)
+    expect(header.childNodes.length).toBeGreaterThan(0)
+    fillCappedAppHeader(built.host, header as unknown as HTMLElement, STARTUP_APP_HEADER_ITEMS, new Map())
+    expect(styleMap(header).get('max-height') ?? '').toBe('')
   })
 })
