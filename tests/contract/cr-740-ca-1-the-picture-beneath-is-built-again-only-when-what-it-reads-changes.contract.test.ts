@@ -60,8 +60,8 @@ describe('CR-740 the manuscript these cases are driven by', () => {
   })
 
   it('T-071 CA-2 and CA-4 name the caches of T-071a that their own key renews', () => {
-    expect(wholeRow('T-071', 'CA-2')).toContain('自分の鍵で失効する CE-2〜CE-23 はフレームの先頭で作り直さない')
-    expect(wholeRow('T-071', 'CA-4')).toContain('自分の鍵で失効する CE-2〜CE-26 は、本行の外である')
+    expect(wholeRow('T-071', 'CA-2')).toContain('自分の鍵で失効する CE-2〜CE-23 と CE-27 はフレームの先頭で作り直さない')
+    expect(wholeRow('T-071', 'CA-4')).toContain('自分の鍵で失効する CE-2〜CE-27 は、本行の外である')
   })
 })
 
