@@ -18,4 +18,4 @@
 1107 src/adapter/input-command-translator/item-grab.ts
 1055 src/framework/mcp-relay-server/mcp-relay-server.ts
 1001 src/adapter/svg-renderer/schedule-task-figures.ts
-1006 src/adapter/screen-renderer/screen-renderer.ts
+1004 src/adapter/screen-renderer/screen-renderer.ts

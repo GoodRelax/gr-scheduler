@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 214 | 1445 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 290 | 5041 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 291 | 5054 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1085 | 13684 | 13 | 1 | 14 | 6 |
+| **all** | | | 1086 | 13697 | 13 | 1 | 14 | 6 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -76,12 +76,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (290) -- listing only
+## 6. The unit files kept for now (291) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 55 of 290.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 55 of 291.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -208,6 +208,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-899-imps-2081-one-calendar-index-per-walker.test.ts` | dateFromWorkingDays (pure), dayFromSerial (pure), lastDayForLength (pure), serial (pure), workingCalendarOf (pure), workingDayWalkerOf (pure) | yes | FR-011 |
 | `tests/unit/cr-899-scn-128-the-shell-holds-wheel-notches-for-the-frame.test.ts` | frameLoop (non-pure), zoomStepAndBounds (pure) | - | 6 rows |
 | `tests/unit/cr-899-scn-129-the-pointer-searches-tasks-in-vertical-order.test.ts` | answersAtPointer (pure), drawnPictureHoldOf (non-pure), grabSizesOf (pure), keptByVerticalNearness (pure), nearTasksOf (pure), pointerWalkOf (pure) | - | FR-098, T-266 |
+| `tests/unit/cr-901-the-app-header-height-follows-its-box.test.ts` | appHeaderItemsFromDocument (pure), domScreenSurface (non-pure), fillCappedAppHeader (non-pure), regionsFromScreen (pure), startupAppHeaderHeightPx (non-pure), watchAppHeaderHeight (non-pure) | - | FR-051, T-212 |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2980-a-marker-pulled-with-many-moves-puts-the-actual.test.ts` | - | - | FR-107, T-270, T-273 |
@@ -1277,6 +1278,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-899-imps-2081-one-calendar-index-per-walker.test.ts` | 2 | FR-011 | - | - | - | - | - | - | - |
 | `tests/unit/cr-899-scn-128-the-shell-holds-wheel-notches-for-the-frame.test.ts` | 4 | - | - | - | CA-1, CS-1, FT-2, LC-3, LC-11, SV-15 | - | - | - | - |
 | `tests/unit/cr-899-scn-129-the-pointer-searches-tasks-in-vertical-order.test.ts` | 3 | FR-098 | - | T-266 | HT-2 | - | - | - | - |
+| `tests/unit/cr-901-the-app-header-height-follows-its-box.test.ts` | 13 | FR-051 | - | T-212 | BO-1, FT-3, S-116, UF-71 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2980-a-marker-pulled-with-many-moves-puts-the-actual.test.ts` | 7 | FR-107 | - | T-270, T-273 | GO-9, LP-1, PE-8, PE-10, S-129, S-208 | - | - | - | - |
