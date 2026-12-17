@@ -135,7 +135,7 @@ export function fillAppHeader(
   strip.append(titleGround, fileStatus)
 
   const commands = headerCommandsOf(host, header)
-  commands.setAttribute('style', `${STYLE.headerCommands}margin-left:${appHeaderGapPx()}px;min-width:${entranceOuterWidthPx()}px;`)
+  commands.setAttribute('style', `${STYLE.headerCommands}margin-left:${appHeaderGapPx()}px;min-width:${widestEntranceCss()};`)
   const entries: HTMLElement[] = []
   for (const item of items.commands) {
     const entry = anchoredEntry(host, item, anchors)
@@ -160,9 +160,15 @@ export function fillAppHeader(
 export function titleStripWidthStyle(brandingSeatPx: number): string {
   const kept = chromeScaledPx(NOT_STORED_TITLE_STRIP_SIZES['S-648'])
   const dividerPx = NOT_STORED_DOCUMENT_TITLE_SIZES['S-492'] + appHeaderInsetPx() * 2
-  const othersPx = brandingSeatPx + dividerPx + appHeaderGapPx() + entranceOuterWidthPx()
-  return `width:max(0px,min(${kept}px,calc(100% - ${othersPx}px)));`
+  const othersPx = brandingSeatPx + dividerPx + appHeaderGapPx()
+  return `width:max(0px,min(${kept}px,calc(100% - ${othersPx}px - ${widestEntranceCss()})));`
 }
+
+export const WIDEST_ENTRANCE_VAR = '--grs-widest-entrance'
+
+// Why: IMPS-2091 keeps the widest entrance, which only a read knows; until the first read, one plain entrance stands in.
+/** @purity pure */
+const widestEntranceCss = (): string => `var(${WIDEST_ENTRANCE_VAR},${entranceOuterWidthPx()}px)`
 
 const COMMANDS_OF_HEADER = new WeakMap<HTMLElement, HTMLElement>()
 
@@ -222,21 +228,47 @@ export function turnHeaderCommands(commands: HTMLElement, wheel: WheelEvent): vo
   wheel.stopPropagation()
   const turned = Math.abs(wheel.deltaX) > Math.abs(wheel.deltaY) ? wheel.deltaX : wheel.deltaY
   const unitPx = wheel.deltaMode === wheel.DOM_DELTA_PAGE ? commands.clientWidth : wheelLinePx(wheel, commands)
-  commands.scrollLeft = Math.min(Math.max((commands.scrollLeft || 0) + turned * unitPx, 0), range)
+  const stepPx = turned * unitPx
+  if (stepPx === 0) return
+  const widestPx = widestEntrancePx(commands)
+  const slackPx = (commands.clientWidth || 0) - widestPx
+  const leftPx = commands.scrollLeft || 0
+  const cappedPx = Math.min(Math.max(stepPx, 1 - slackPx), slackPx - 1)
+  const toPx = slackPx < widestPx / 2 ? nextEntranceLeftPx(commands, stepPx > 0, range) : leftPx + cappedPx
+  commands.scrollLeft = Math.min(Math.max(toPx, 0), range)
+}
+
+/** @purity semi-pure-mutable */
+function widestEntrancePx(commands: HTMLElement): number {
+  const widths = Array.from(commands.children ?? [], /** @purity semi-pure-mutable */ (entrance) => (entrance as HTMLElement).offsetWidth || 0)
+  return widths.reduce(/** @purity pure */ (widest, width) => Math.max(widest, width), 0)
+}
+
+// Why: IMPS-2093 -- a row about one entrance wide steps one entrance at a time, its left edge on the row's; 1 px keeps a rounded stop inside.
+/** @purity semi-pure-mutable */
+function nextEntranceLeftPx(commands: HTMLElement, isForward: boolean, range: number): number {
+  const atPx = commands.scrollLeft || 0
+  const rowLeftPx = commands.getBoundingClientRect?.().left ?? 0
+  const lefts = Array.from(commands.children ?? [], /** @purity semi-pure-mutable */ (entrance) => entrance.getBoundingClientRect().left - rowLeftPx + atPx)
+  const ahead = lefts.filter(/** @purity pure */ (left) => (isForward ? left > atPx + 1 : left < atPx - 1))
+  if (ahead.length === 0) return isForward ? range : 0
+  return isForward ? Math.min(...ahead) : Math.max(...ahead)
 }
 
 export const HIDDEN_BEFORE_MARK = 'data-hidden-before'
 
 export const HIDDEN_AFTER_MARK = 'data-hidden-after'
 
-// Spec: IMPS-2089, IMPS-2090, IMPS-2055
+// Spec: IMPS-2089, IMPS-2090, IMPS-2091, IMPS-2055
 /** @purity non-pure */
 export function scrolledCommandsMark(commands: HTMLElement): () => void {
   const range = commandsScrollRangePx(commands)
   const left = commands.scrollLeft || 0
   const kept = Math.min(Math.max(left, 0), range)
+  const widestPx = widestEntrancePx(commands)
   return /** @purity non-pure */ () => {
     if (kept !== left) commands.scrollLeft = kept
+    if (widestPx > 0) (commands.parentNode as HTMLElement | null)?.style?.setProperty?.(WIDEST_ENTRANCE_VAR, `${widestPx}px`)
     markSide(commands, HIDDEN_BEFORE_MARK, kept > 0)
     markSide(commands, HIDDEN_AFTER_MARK, kept < range)
   }
