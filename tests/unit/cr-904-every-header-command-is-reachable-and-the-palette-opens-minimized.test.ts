@@ -30,9 +30,10 @@ import {
   scrolledCommandsMark,
   titleStripWidthStyle,
   turnHeaderCommands,
+  WIDEST_ENTRANCE_VAR,
 } from '../../src/framework/dom-screen-surface/app-header-drawing'
 import { isPaletteOpenedMinimized, paletteBandWatch } from '../../src/framework/dom-screen-surface/command-palette-drawing'
-import { NOT_STORED_ICON_SIZES, anchorKey, chromeScaledPx } from '../../src/framework/dom-screen-surface/dom-screen-surface'
+import { NOT_STORED_ICON_SIZES, anchorKey, chromeScaledPx, entranceOuterWidthPx } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { wheelLinePx } from '../../src/framework/dom-screen-surface/properties-panel-drawing'
 import { stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { stubResizeObserver } from '../fixtures/fake-resize-observer'
@@ -69,6 +70,42 @@ const rowOf = (scrollLeft: number, scrollWidth: number, clientWidth: number): HT
     removeAttribute: (name: string) => void marks.delete(name),
     hasAttribute: (name: string) => marks.has(name),
   } as unknown as HTMLElement & Row
+}
+
+const ENTRANCE_GAP_PX = 4
+
+const ENTRANCES_EDGE_MEASURED = Array.from({ length: 27 }, (_, at) => 24 + (at % 4) * 2)
+
+const ENTRANCES_WIDER_THAN_HALF_THE_ROW = Array.from({ length: 27 }, (_, at) => (at % 3 === 0 ? 40 : 26))
+
+const ENTRANCES_UP_TO_30 = Array.from({ length: 27 }, (_, at) => (at % 3 === 0 ? 30 : 22))
+
+// Why: a real row holds scrollLeft in device pixels and offsetWidth in whole CSS px; the boxes keep their fractions.
+const rowWithEntrances = (widths: readonly number[], clientWidth: number, deviceScale = 1): HTMLElement & Row => {
+  const lefts = widths.map((_, at) => widths.slice(0, at).reduce((sum, width) => sum + width + ENTRANCE_GAP_PX, 0))
+  const scrollWidth = (lefts[lefts.length - 1] ?? 0) + (widths[widths.length - 1] ?? 0)
+  const row = rowOf(0, scrollWidth, clientWidth)
+  let held = 0
+  Object.defineProperty(row, 'scrollLeft', { get: () => held, set: (to: number) => void (held = Math.round(to * deviceScale) / deviceScale) })
+  const children = widths.map((width, at) => ({ offsetWidth: Math.round(width), getBoundingClientRect: () => ({ left: (lefts[at] ?? 0) - held }) }))
+  return Object.assign(row, { children, getBoundingClientRect: () => ({ left: 0 }), lefts })
+}
+
+// Why: walks the row end to end one turn at a time and lists the entrances that show whole at some stop.
+const wholeAtSomeStop = (widths: readonly number[], clientWidth: number, deltaY: number, deviceScale = 1): number[] => {
+  const row = rowWithEntrances(widths, clientWidth, deviceScale)
+  const range = row.scrollWidth - clientWidth
+  const seen = new Set<number>()
+  row.scrollLeft = deltaY > 0 ? 0 : range
+  for (let turn = 0; turn <= widths.length * 100; turn += 1) {
+    widths.forEach((width, at) => {
+      const left = (row as unknown as { lefts: number[] }).lefts[at] ?? 0
+      if (left >= row.scrollLeft - 1e-6 && left + width <= row.scrollLeft + clientWidth + 1e-6) seen.add(at)
+    })
+    if (Math.abs(row.scrollLeft - (deltaY > 0 ? range : 0)) < 1) break
+    turnHeaderCommands(row, turnOf({ y: deltaY }).wheel)
+  }
+  return [...seen].sort((a, b) => a - b)
 }
 
 interface Turn {
@@ -131,7 +168,71 @@ describe('CR-904 / IMPS-2088, IMPS-2093 -- the wheel sends the overflowing row a
     expect(row.scrollLeft).toBe(344)
     expect(stops).toEqual({ prevented: true, stopped: true })
     turnHeaderCommands(row, turnOf({ y: -1000 }).wheel)
+    expect(row.scrollLeft, 'one turn moves the shown width less 1 px at most (no entrances: nothing more to subtract)').toBe(89)
+    turnHeaderCommands(row, turnOf({ y: -1000 }).wheel)
     expect(row.scrollLeft).toBe(0)
+  })
+
+  // Spec: IMPS-2093, SCN-140
+  it('SCN-140: one Edge notch (deltaY 100) at a time stops where each of 27 entrances shows whole, the row 66 px wide', () => {
+    for (const widths of [ENTRANCES_EDGE_MEASURED, ENTRANCES_WIDER_THAN_HALF_THE_ROW]) {
+      expect(wholeAtSomeStop(widths, 66, 100), `widest ${String(Math.max(...widths))} px, forward`).toEqual(widths.map((_, at) => at))
+      expect(wholeAtSomeStop(widths, 66, -100), `widest ${String(Math.max(...widths))} px, back`).toEqual(widths.map((_, at) => at))
+    }
+  })
+
+  // Spec: IMPS-2093, IMPS-2091, SCN-140
+  it('a row as wide as the widest entrance, or 1.4 times it, still shows each of 27 entrances whole at some stop, both ways', () => {
+    for (const shown of [30, 42]) {
+      expect(wholeAtSomeStop(ENTRANCES_UP_TO_30, shown, 100), `${String(shown)} px, forward`).toEqual(ENTRANCES_UP_TO_30.map((_, at) => at))
+      expect(wholeAtSomeStop(ENTRANCES_UP_TO_30, shown, -100), `${String(shown)} px, back`).toEqual(ENTRANCES_UP_TO_30.map((_, at) => at))
+    }
+  })
+
+  // Spec: IMPS-2093, IMPS-1515
+  it('at an OS scale of 150 %, with stops in device pixels and boxes in fractions, every entrance still shows whole', () => {
+    const third = (cssPx: number): number => Math.round(cssPx * 1.5) / 1.5
+    const cases = [
+      { widths: ENTRANCES_EDGE_MEASURED.map((width) => third(width + 0.4)), shown: 66 },
+      { widths: ENTRANCES_WIDER_THAN_HALF_THE_ROW.map((width) => third(width + 0.4)), shown: 66 },
+      { widths: ENTRANCES_UP_TO_30.map((width) => third(width + 0.4)), shown: third(30.4) },
+      { widths: ENTRANCES_UP_TO_30.map((width) => third(width + 0.4)), shown: third(42.4) },
+    ]
+    for (const { widths, shown } of cases) {
+      const all = widths.map((_, at) => at)
+      expect(wholeAtSomeStop(widths, shown, 100, 1.5), `${String(shown)} px, forward`).toEqual(all)
+      expect(wholeAtSomeStop(widths, shown, -100, 1.5), `${String(shown)} px, back`).toEqual(all)
+    }
+  })
+
+  // Spec: IMPS-2093
+  it('one turn moves the row at most the shown width less the widest entrance and 1 px; a smaller turn moves as it was turned', () => {
+    const wide = rowWithEntrances([30, 24, 30, 24, 30, 24, 30, 24, 30], 66)
+    turnHeaderCommands(wide, turnOf({ y: 100 }).wheel)
+    expect(wide.scrollLeft).toBe(35)
+    turnHeaderCommands(wide, turnOf({ y: 5 }).wheel)
+    expect(wide.scrollLeft).toBe(40)
+    turnHeaderCommands(wide, turnOf({ y: -100 }).wheel)
+    expect(wide.scrollLeft).toBe(5)
+  })
+
+  // Spec: IMPS-2093, IMPS-2091
+  it('when the shown width less the widest entrance is under half of it, one turn of any size brings the next entrance to the left edge', () => {
+    for (const shown of [30, 42]) {
+      const row = rowWithEntrances([30, 22, 22, 30, 22], shown)
+      turnHeaderCommands(row, turnOf({ y: 1 }).wheel)
+      expect(row.scrollLeft, `${String(shown)} px: a small turn`).toBe(34)
+      turnHeaderCommands(row, turnOf({ y: 400 }).wheel)
+      expect(row.scrollLeft, `${String(shown)} px: a large turn`).toBe(60)
+      turnHeaderCommands(row, turnOf({ y: -100 }).wheel)
+      expect(row.scrollLeft, `${String(shown)} px: back`).toBe(34)
+      turnHeaderCommands(row, turnOf({ y: 0, x: 0 }).wheel)
+      expect(row.scrollLeft, `${String(shown)} px: no turn, no step`).toBe(34)
+    }
+    const row = rowWithEntrances([30, 22, 22, 30, 22], 30)
+    row.scrollLeft = 86
+    turnHeaderCommands(row, turnOf({ y: 100 }).wheel)
+    expect(row.scrollLeft, 'past the last left edge in reach, the row stops at its end').toBe(row.scrollWidth - 30)
   })
 
   // Spec: IMPS-2093, MK-2, MK-3, MK-4, SCN-141
@@ -258,10 +359,11 @@ describe('CR-904 / IMPS-2091 -- the Project Title keeps S-648 times S-235', () =
   it('SCN-142: the strip is S-648 times S-235 wide at least, or what the band leaves after the seat, the divider and one entrance', () => {
     const style = titleStripWidthStyle(40)
     const kept = chromeScaledPx(TITLE_STRIP_PX)
-    expect(style).toMatch(new RegExp(`^width:max\\(0px,min\\(${kept}px,calc\\(100% - [0-9.]+px\\)\\)\\);$`))
-    const others = Number(/calc\(100% - ([0-9.]+)px\)/.exec(style)?.[1])
+    const widest = `var(${WIDEST_ENTRANCE_VAR},${entranceOuterWidthPx()}px)`
+    expect(style).toMatch(new RegExp(`^width:max\\(0px,min\\(${kept}px,calc\\(100% - [0-9.]+px - ${widest.replace(/[()]/g, '\\$&')}\\)\\)\\);$`))
+    const others = Number(/calc\(100% - ([0-9.]+)px/.exec(style)?.[1])
     expect(others).toBeGreaterThan(40)
-    expect(Number(/calc\(100% - ([0-9.]+)px\)/.exec(titleStripWidthStyle(80))?.[1])).toBeCloseTo(others + 40)
+    expect(Number(/calc\(100% - ([0-9.]+)px/.exec(titleStripWidthStyle(80))?.[1])).toBeCloseTo(others + 40)
   })
 
   // Spec: IMPS-2091
@@ -272,9 +374,22 @@ describe('CR-904 / IMPS-2091 -- the Project Title keeps S-648 times S-235', () =
     const row = header.children.find((one) => one.getAttribute('data-role') === ROW) as FakeElement
     const strip = header.children.find((one) => one.getAttribute('data-role') === 'Title And File Strip') as FakeElement
     expect(styleMap(row).get('flex')).toBe('0 1 auto')
-    expect(Number((styleMap(row).get('min-width') ?? '').replace('px', ''))).toBeGreaterThan(0)
+    expect(styleMap(row).get('min-width'), 'the widest entrance, one plain entrance until it is read').toBe(`var(${WIDEST_ENTRANCE_VAR},${entranceOuterWidthPx()}px)`)
     expect(styleMap(strip).get('min-width'), 'the strip keeps its automatic minimum').toBeUndefined()
     expect(styleMap(strip).get('width')).toContain(`${chromeScaledPx(TITLE_STRIP_PX)}px`)
+  })
+})
+
+describe('CR-904 / IMPS-2091 -- the widest entrance is read at the next paint', () => {
+  // Spec: IMPS-2091, IMPS-2055
+  it('the read at the next paint hands the widest entrance to the header, which the row and the strip keep', () => {
+    const set = new Map<string, string>()
+    const row = rowWithEntrances([30, 52, 30, 26], 66)
+    Object.assign(row, { parentNode: { style: { setProperty: (name: string, value: string) => void set.set(name, value) } } })
+    const write = scrolledCommandsMark(row)
+    expect(set.size, 'nothing is written by the read').toBe(0)
+    write()
+    expect(set.get(WIDEST_ENTRANCE_VAR)).toBe('52px')
   })
 })
 
