@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   commandFromInput,
   isWheelBrowserDefaultStopped,
+  wheelZoomNotchesAnswer,
   type InputContext,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -451,6 +452,17 @@ describe('CR-904 / IMPS-2093, IMPS-1589 -- the wheel over the App Header keeps M
     const fromRight = commandFromInput(wheelAt(REGIONS.appHeader.x + REGIONS.appHeader.width - 5, header.y, KEYS.ctrl), CONTEXT)
     expect(fromLeft).toEqual(fromRight)
     expect(fromLeft).not.toEqual(commandFromInput(wheelAt(lanes.x + 5, lanesCentre.y, KEYS.ctrl), CONTEXT))
+  })
+
+  // Spec: IMPS-2080, IMPS-1589, IMPS-2093, MK-2, MK-3, MK-4
+  it('held notches over the App Header (the path the shell zooms by) hold the centre of the Task Group Lanes, from either end', () => {
+    const ends = [REGIONS.appHeader.x + 5, REGIONS.appHeader.x + REGIONS.appHeader.width - 5]
+    for (const [name, keys] of [['ctrl', KEYS.ctrl], ['shift', KEYS.shift], ['alt', KEYS.alt]] as const) {
+      const held = (x: number, y: number) => wheelZoomNotchesAnswer([wheelAt(x, y, keys), wheelAt(x, y, keys)], CONTEXT).translated
+      const atCentre = held(lanesCentre.x, lanesCentre.y)
+      for (const x of ends) expect(held(x, header.y), `${name} at ${String(x)}`).toEqual(atCentre)
+      expect(held(lanes.x + 5, lanes.y + 5), `${name}: premise, the pointer moves the zoom over the lanes`).not.toEqual(atCentre)
+    }
   })
 
   // Spec: IMPS-2093, IMPS-2005, MK-1
