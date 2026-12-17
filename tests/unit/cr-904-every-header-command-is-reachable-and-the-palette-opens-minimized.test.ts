@@ -15,7 +15,7 @@ import {
   turnHeaderCommands,
 } from '../../src/framework/dom-screen-surface/app-header-drawing'
 import { isPaletteOpenedMinimized, paletteBandWatch } from '../../src/framework/dom-screen-surface/command-palette-drawing'
-import { anchorKey, chromeScaledPx } from '../../src/framework/dom-screen-surface/dom-screen-surface'
+import { NOT_STORED_ICON_SIZES, anchorKey, chromeScaledPx } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { wheelLinePx } from '../../src/framework/dom-screen-surface/properties-panel-drawing'
 import { stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { stubResizeObserver } from '../fixtures/fake-resize-observer'
@@ -208,7 +208,7 @@ describe('CR-904 / IMPS-2089, IMPS-2090 -- the hidden sides and the place kept',
   // Spec: IMPS-2089, IMPS-2087, S-138, S-235
   it('the fade is S-138 times S-235 wide, a mask over the row (no element to press), and the row draws no scrollbar', () => {
     const css = headerCommandsCss(ROW)
-    const fadePx = chromeScaledPx(16)
+    const fadePx = chromeScaledPx(NOT_STORED_ICON_SIZES['S-138'])
     expect(css).toContain(`[data-role="${ROW}"]{scrollbar-width:none;}`)
     expect(css).toContain(`[data-role="${ROW}"]::-webkit-scrollbar{display:none;}`)
     const before = new RegExp(`\\[data-role="${ROW}"\\]\\[${HIDDEN_BEFORE_MARK}\\]\\{-webkit-mask-image:linear-gradient\\(to right,transparent,#000 ([0-9.]+)px\\)`).exec(css)
@@ -217,8 +217,8 @@ describe('CR-904 / IMPS-2089, IMPS-2090 -- the hidden sides and the place kept',
     expect(Number(after?.[1])).toBeCloseTo(fadePx, 6)
   })
 
-  // Spec: IMPS-2090, IMPS-2087, SCN-142
-  it('SCN-142: the header keeps the same row across rewrites, so the place the viewer sent it to stays', () => {
+  // Spec: IMPS-2090, IMPS-2087
+  it('the header keeps the same row across rewrites, so the place the viewer sent it to stays', () => {
     const paints: (() => void)[] = []
     vi.stubGlobal('requestAnimationFrame', (callback: () => void) => paints.push(callback))
     const built = stage()
@@ -348,6 +348,14 @@ describe('CR-904 / IMPS-2092 -- the palette opens minimized when it would cover 
     tell(later)
     expect(judged).toHaveLength(1)
     expect(layer.style.visibility).toBe('')
+  })
+
+  // Spec: IMPS-2092
+  it('a palette drawn with no grip to watch is shown at once, never left hidden for a notice that cannot come', () => {
+    const { layer, judged, rewatch } = watchedOpening(true)
+    rewatch(boxAt(PALETTE.width, PALETTE.height), new Map(), false)
+    expect(layer.style.visibility).toBe('')
+    expect(judged).toEqual([])
   })
 
   // Spec: IMPS-2092, IMPS-1843

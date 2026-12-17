@@ -230,7 +230,7 @@ export function paletteBandWatch(
     observer?.disconnect()
     const grip = anchors.get(anchorKey({ kind: 'icon', icon: PALETTE_GRAB_BAND_ENTRY }))
     watched = palette === null || grip === undefined ? [] : [palette, grip]
-    opening?.drawn(palette, isMinimized)
+    opening?.drawn(watched.length === 0 ? null : palette, isMinimized)
     for (const one of watched) observer?.observe(one, { box: 'border-box' })
     if (watched.length === 0) settleBand(0, 0)
   }

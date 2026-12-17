@@ -11,8 +11,7 @@ import {
   STYLE,
   anchoredEntry,
   chromeScaledPx,
-  entranceGapPx,
-  entranceOuterHeightPx,
+  NOT_STORED_ICON_SIZES,
   entranceOuterWidthPx,
   made,
   markAgentApiLink,
@@ -251,7 +250,7 @@ function markSide(commands: HTMLElement, mark: string, isHidden: boolean): void 
 
 /** @purity pure */
 export function headerCommandsCss(role: string): string {
-  const fadePx = entranceOuterHeightPx() - entranceGapPx() * 2
+  const fadePx = chromeScaledPx(NOT_STORED_ICON_SIZES['S-138'])
   const at = `[data-role="${role}"]`
   const fade = (gradient: string): string => `-webkit-mask-image:${gradient};mask-image:${gradient};`
   return (
