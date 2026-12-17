@@ -11,11 +11,16 @@ import {
   STYLE,
   anchoredEntry,
   chromeScaledPx,
+  entranceGapPx,
+  entranceOuterHeightPx,
+  entranceOuterWidthPx,
   made,
   markAgentApiLink,
   part,
 } from './dom-screen-surface'
 import { linkElement } from './notices-drawing'
+import { wheelLinePx } from './properties-panel-drawing'
+import { atNextPaint } from './window-frame-drawing'
 
 const DISPLAY_LANGUAGE_ENTRY = 'IC-21'
 
@@ -105,7 +110,7 @@ export function drawLanguageReading(host: Document, entry: HTMLElement, language
   entry.append(code)
 }
 
-// Spec: U-31, FR-101, BR-7, HS-9, HS-10, HS-8, IMPS-990, IMPS-997, IMPS-998, IMPS-1779, IMPS-1778
+// Spec: U-31, FR-101, BR-7, HS-9, HS-10, HS-8, IMPS-990, IMPS-997, IMPS-998, IMPS-1779, IMPS-1778, IMPS-2090, IMPS-2091
 /** @purity non-pure */
 export function fillAppHeader(
   host: Document,
@@ -127,10 +132,12 @@ export function fillAppHeader(
   const savedAt = part(host, 'span', ROLE.fileSavedAt, fileStatusLineStyle(STYLE.fileSavedAt, 'S-210'))
   savedAt.textContent = fileSavedLine(items)
   fileStatus.append(fileName, savedAt)
-  const strip = part(host, 'span', ROLE.titleAndFileStrip, STYLE.titleAndFileStrip)
+  const strip = part(host, 'span', ROLE.titleAndFileStrip, STYLE.titleAndFileStrip + titleStripWidthStyle(items.brandingSeatPx ?? 0))
   strip.append(titleGround, fileStatus)
 
-  const commands = part(host, 'span', ROLE.headerCommands, `${STYLE.headerCommands}margin-left:${appHeaderGapPx()}px;`)
+  const commands = headerCommandsOf(host, header)
+  commands.setAttribute('style', `${STYLE.headerCommands}margin-left:${appHeaderGapPx()}px;min-width:${entranceOuterWidthPx()}px;`)
+  const entries: HTMLElement[] = []
   for (const item of items.commands) {
     const entry = anchoredEntry(host, item, anchors)
     // Trap: after anchoredEntry, never before: fillEntry replaces the body and drops the code.
@@ -138,12 +145,121 @@ export function fillAppHeader(
       drawLanguageReading(host, entry, items.language)
     }
     if (item.agentApiLink !== undefined) markAgentApiLink(host, entry, item.agentApiLink)
-    commands.append(entry)
+    entries.push(entry)
   }
+  commands.replaceChildren(...entries)
 
   // Trap: inset, seat, two divider gaps and the divider add up to documentTitleLeftPx, the export's title x (BR-2).
-  header.replaceChildren(brandingElement(host, items.brandingText ?? '', items.brandingSeatPx ?? 0), divider, strip, commands)
+  for (const one of [...header.childNodes]) if (one !== commands) header.removeChild(one)
+  if (commands.parentNode !== header) header.append(commands)
+  for (const one of [brandingElement(host, items.brandingText ?? '', items.brandingSeatPx ?? 0), divider, strip]) header.insertBefore(one, commands)
+  atNextPaint(/** @purity semi-pure-mutable */ () => scrolledCommandsMark(commands))
   return title
+}
+
+/** @purity pure */
+export function titleStripWidthStyle(brandingSeatPx: number): string {
+  const kept = chromeScaledPx(NOT_STORED_TITLE_STRIP_SIZES['S-648'])
+  const dividerPx = NOT_STORED_DOCUMENT_TITLE_SIZES['S-492'] + appHeaderInsetPx() * 2
+  const othersPx = brandingSeatPx + dividerPx + appHeaderGapPx() + entranceOuterWidthPx()
+  return `width:max(0px,min(${kept}px,calc(100% - ${othersPx}px)));`
+}
+
+const COMMANDS_OF_HEADER = new WeakMap<HTMLElement, HTMLElement>()
+
+/** @purity non-pure */
+function headerCommandsOf(host: Document, header: HTMLElement): HTMLElement {
+  const held = COMMANDS_OF_HEADER.get(header)
+  if (held !== undefined) return held
+  const commands = part(host, 'span', ROLE.headerCommands, STYLE.headerCommands)
+  followHeaderCommands(commands)
+  COMMANDS_OF_HEADER.set(header, commands)
+  return commands
+}
+
+const WHEEL_MAY_STOP_DEFAULT: AddEventListenerOptions = { passive: false }
+
+/** @purity non-pure */
+function followHeaderCommands(commands: HTMLElement): void {
+  if (typeof commands.addEventListener !== 'function') return
+  commands.addEventListener('wheel', /** @purity non-pure */ (event) => turnHeaderCommands(commands, event as WheelEvent), WHEEL_MAY_STOP_DEFAULT)
+  commands.addEventListener('focusin', /** @purity non-pure */ (event) => showFocusedEntrance(event.target))
+  commands.addEventListener('scroll', /** @purity non-pure */ () => atNextPaint(/** @purity semi-pure-mutable */ () => scrolledCommandsMark(commands)))
+}
+
+/** @purity non-pure */
+export function remarkHeaderCommands(header: HTMLElement): void {
+  const commands = COMMANDS_OF_HEADER.get(header)
+  if (commands !== undefined) atNextPaint(/** @purity semi-pure-mutable */ () => scrolledCommandsMark(commands))
+}
+
+/** @purity non-pure */
+function showFocusedEntrance(target: EventTarget | null): void {
+  const entrance = target as Partial<Element> | null
+  entrance?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' })
+}
+
+/** @purity semi-pure-mutable */
+function commandsScrollRangePx(commands: HTMLElement): number {
+  return Math.max(0, (commands.scrollWidth || 0) - (commands.clientWidth || 0))
+}
+
+export const SURFACE_STANDING_MARK = 'data-surface-standing'
+
+/** @purity non-pure */
+export function markSurfaceStanding(header: HTMLElement, isStanding: boolean): void {
+  markSide(header, SURFACE_STANDING_MARK, isStanding)
+}
+
+// Spec: IMPS-2087, IMPS-2088, IMPS-2093, IMPS-2002, MK-1, MK-5, IMPS-1515
+/** @purity non-pure */
+export function turnHeaderCommands(commands: HTMLElement, wheel: WheelEvent): void {
+  const isPlain = !wheel.ctrlKey && !wheel.shiftKey
+  const isCtrlShift = wheel.ctrlKey && wheel.shiftKey
+  if (wheel.altKey || wheel.metaKey || !(isPlain || isCtrlShift)) return
+  const range = commandsScrollRangePx(commands)
+  if (range === 0 || (commands.parentNode as Partial<Element> | null)?.hasAttribute?.(SURFACE_STANDING_MARK) === true) return
+  wheel.preventDefault()
+  wheel.stopPropagation()
+  const turned = Math.abs(wheel.deltaX) > Math.abs(wheel.deltaY) ? wheel.deltaX : wheel.deltaY
+  const unitPx = wheel.deltaMode === wheel.DOM_DELTA_PAGE ? commands.clientWidth : wheelLinePx(wheel, commands)
+  commands.scrollLeft = Math.min(Math.max((commands.scrollLeft || 0) + turned * unitPx, 0), range)
+}
+
+export const HIDDEN_BEFORE_MARK = 'data-hidden-before'
+
+export const HIDDEN_AFTER_MARK = 'data-hidden-after'
+
+// Spec: IMPS-2089, IMPS-2090, IMPS-2055
+/** @purity non-pure */
+export function scrolledCommandsMark(commands: HTMLElement): () => void {
+  const range = commandsScrollRangePx(commands)
+  const left = commands.scrollLeft || 0
+  const kept = Math.min(Math.max(left, 0), range)
+  return /** @purity non-pure */ () => {
+    if (kept !== left) commands.scrollLeft = kept
+    markSide(commands, HIDDEN_BEFORE_MARK, kept > 0)
+    markSide(commands, HIDDEN_AFTER_MARK, kept < range)
+  }
+}
+
+/** @purity non-pure */
+function markSide(commands: HTMLElement, mark: string, isHidden: boolean): void {
+  if (isHidden) commands.setAttribute(mark, '')
+  else commands.removeAttribute(mark)
+}
+
+/** @purity pure */
+export function headerCommandsCss(role: string): string {
+  const fadePx = entranceOuterHeightPx() - entranceGapPx() * 2
+  const at = `[data-role="${role}"]`
+  const fade = (gradient: string): string => `-webkit-mask-image:${gradient};mask-image:${gradient};`
+  return (
+    `${at}{scrollbar-width:none;}${at}::-webkit-scrollbar{display:none;}` +
+    `${at}[${HIDDEN_BEFORE_MARK}]{${fade(`linear-gradient(to right,transparent,#000 ${fadePx}px)`)}}` +
+    `${at}[${HIDDEN_AFTER_MARK}]{${fade(`linear-gradient(to left,transparent,#000 ${fadePx}px)`)}}` +
+    `${at}[${HIDDEN_BEFORE_MARK}][${HIDDEN_AFTER_MARK}]{${fade(`linear-gradient(to right,transparent,#000 ${fadePx}px,#000 calc(100% - ${fadePx}px),transparent)`)}}`
+  )
 }
 
 // <generated -- do not edit by hand>
@@ -157,5 +273,12 @@ const NOT_STORED_FILE_STATUS_SIZES: {
 } = {
   'S-210': 0.9375,
   'S-449': 1.125,
+}
+
+// Spec: T-206
+const NOT_STORED_TITLE_STRIP_SIZES: {
+  readonly 'S-648': number
+} = {
+  'S-648': 180,
 }
 // </generated>

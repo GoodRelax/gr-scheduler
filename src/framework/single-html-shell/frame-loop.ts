@@ -308,6 +308,9 @@ export interface FrameLoop {
   raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null): void
   /** @purity non-pure */
   fullScreenChanged(isFullScreen: boolean): void
+  // Spec: IMPS-2092
+  /** @purity non-pure */
+  minimizeOpeningPalette(): boolean
   /** @purity non-pure */
   pressContinued(): void
   // Spec: IMPS-2055
@@ -795,6 +798,7 @@ export function frameLoop(
       sendToSession({ type: 'fullScreenChanged', isFullScreen }, frameValues.read())
       if (session !== before && isSizeSettled(environment)) ask(parts)
     },
+    ...openingPaletteMembersOf(hands),
     /** @purity non-pure */
     pressContinued: () => void (isSizeSettled(environment) && ask(parts)),
     /** @purity non-pure */
@@ -810,6 +814,22 @@ export function frameLoop(
       const before = session
       sendToSession(fileDragEventIn(session, isOver), frameValues.read())
       if (session !== before && isSizeSettled(environment)) ask(parts)
+    },
+  }
+}
+
+// Spec: IMPS-2092, IMPS-1837
+// Why: the same step the IC-75 press takes, sent only to a palette shown expanded; true when it moved.
+/** @purity non-pure */
+function openingPaletteMembersOf(hands: FrameLoopHands): Pick<FrameLoop, 'minimizeOpeningPalette'> {
+  return {
+    /** @purity non-pure */
+    minimizeOpeningPalette(): boolean {
+      const palette = hands.readSession().screen.currentPaletteDisplayState
+      if (palette.kind !== 'shown' || palette.child.kind !== 'expanded') return false
+      hands.sendToSession({ type: 'paletteMinimizeToggled' }, hands.readValues())
+      hands.ask()
+      return true
     },
   }
 }

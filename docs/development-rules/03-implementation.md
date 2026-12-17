@@ -80,12 +80,14 @@ NOT_STORED_LABEL_SIZES               ラベルの幅の係数と予定日の字�
 NOT_STORED_FIT_MARGIN                全体表示で横に残す余白の比（`S-332`）
 NOT_STORED_STARTUP_MARGIN_TERMS      起動テンプレートの日程の左端の余白（`S-534`）の 2 つの項（`S-134` / `S-268`、`CR-707`。`view-place.ts` が読む）
 NOT_STORED_FILE_STATUS_SIZES         ヘッダーのファイルの状態の 2 段の字の係数（`S-449` / `S-210`、表 T-341 の `HS-7`、`CR-610`）
+NOT_STORED_TITLE_STRIP_SIZES         ヘッダーが `Project Title` とファイルの状態に残す幅の下限（`S-648`、表 T-447 の `IMPS-2091`、`CR-904`）
 NOT_STORED_AGENT_API_DOT_SIZES       `Agent API` が有効で取次に繋がっていない間の `IC-20` の点の径（`S-647`、表 T-668 の `IMPS-1068`、`CR-890`）
 NOT_STORED_FILE_CHOOSER_ID           ファイルを選ばせる面に渡す `id`（`S-452`、`FR-060`、`CR-619`）
 NOT_STORED_LIMITS                    取り消しの段数と上限（`S-94` / `S-95`）
 NOT_STORED_PALETTE_GROUP_RULE_SIZES  パレットの群の境目の線（`S-143`）
 NOT_STORED_PALETTE_ROW_CAP           パレットの 1 つの群が 1 段に並べる入口の数の上限（`S-488`、`CR-652`）
 NOT_STORED_ARMED_LABEL_SIZES         パレットの、いま構えているものの名称ラベルの字の大きさ（`S-489`、`CR-652`）
+NOT_STORED_PALETTE_OPENING_SHARE     頁を開いたときにパレットを最小化して出す、`Task Group Lanes` を覆う割合の境（`S-649`、表 T-449 の `IMPS-2092`、`CR-904`）
 NOT_STORED_PANEL_DIVIDER_SIZES       `Panel Divider` の掴み帯（`S-134`）
 NOT_STORED_PROPERTIES_PANEL_SIZES    `Properties Panel` が開く幅（`S-171`）
 NOT_STORED_PROPERTIES_PANEL_FLOOR    `Properties Panel` の幅の下限（`S-248`）

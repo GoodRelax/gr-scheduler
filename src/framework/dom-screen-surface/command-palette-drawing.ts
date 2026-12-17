@@ -142,11 +142,70 @@ export interface PaletteBandPx {
   readonly height: number
 }
 
-// Spec: IMPS-2085, IMPS-2055, NC-11, FT-3
+// Spec: IMPS-2092, S-535, S-649, IMPS-1814
+// Why: the palette's whole box, read in the same band notice (IMPS-2085); the band alone stops at the grip and holds no lower edge.
+/** @purity pure */
+export function isPaletteOpenedMinimized(
+  palettePx: PaletteBandPx,
+  bandPx: PaletteBandPx,
+  lanes: PaletteRect,
+  windowPx: PaletteBandPx,
+  sharePercent: number = NOT_STORED_PALETTE_OPENING_SHARE['S-649'],
+): boolean {
+  if (palettePx.width <= 0 || palettePx.height <= 0) return false
+  const left = Math.min(Math.max(lanes.x + lanes.width - bandPx.width, 0), Math.max(0, windowPx.width - bandPx.width))
+  const top = Math.min(Math.max(lanes.y, 0), Math.max(0, windowPx.height - bandPx.height))
+  if (top + palettePx.height > windowPx.height) return true
+  const across = Math.max(0, Math.min(left + palettePx.width, lanes.x + lanes.width) - Math.max(left, lanes.x))
+  const down = Math.max(0, Math.min(top + palettePx.height, lanes.y + lanes.height) - Math.max(top, lanes.y))
+  return across * down > lanes.width * lanes.height * (sharePercent / 100)
+}
+
+type PaletteRect = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+
+export type PaletteOpeningJudge = (isOverTheLine: (lanes: PaletteRect, windowPx: PaletteBandPx) => boolean) => boolean
+
+type PaletteOpening = 'drawnNotYet' | 'judging' | 'minimizing' | 'settled'
+
+// Spec: IMPS-2092, BO-1
+// Why: hidden until judged, so a palette the page opens minimized is never seen expanded for one frame.
 /** @purity non-pure */
-export function paletteBandWatch(onBand: (bandPx: PaletteBandPx) => void): (palette: HTMLElement | null, anchors: Map<string, HTMLElement>) => void {
+function paletteOpeningGate(layer: HTMLElement, judge: PaletteOpeningJudge | undefined) {
+  let opening: PaletteOpening = 'drawnNotYet'
+  const canJudge = judge !== undefined && typeof ResizeObserver !== 'undefined'
+  /** @purity non-pure */
+  function settle(): void {
+    opening = 'settled'
+    layer.style.visibility = ''
+  }
+  return {
+    /** @purity non-pure */
+    drawn(palette: HTMLElement | null, isMinimized: boolean): void {
+      if (opening === 'settled') return
+      if (palette === null || isMinimized || !canJudge) return settle()
+      if (opening !== 'drawnNotYet') return
+      opening = 'judging'
+      layer.style.visibility = 'hidden'
+    },
+    /** @purity non-pure */
+    told(palettePx: PaletteBandPx, bandPx: PaletteBandPx): void {
+      if (opening !== 'judging') return
+      opening = 'minimizing'
+      if (judge?.(/** @purity pure */ (lanes, windowPx) => isPaletteOpenedMinimized(palettePx, bandPx, lanes, windowPx)) !== true) settle()
+    },
+  }
+}
+
+// Spec: IMPS-2085, IMPS-2055, NC-11, FT-3, IMPS-2092
+/** @purity non-pure */
+export function paletteBandWatch(
+  onBand: (bandPx: PaletteBandPx) => void,
+  layer?: HTMLElement,
+  judge?: PaletteOpeningJudge,
+): (palette: HTMLElement | null, anchors: Map<string, HTMLElement>, isMinimized?: boolean) => void {
   let bandPx: PaletteBandPx = { width: 0, height: 0 }
   let watched: readonly HTMLElement[] = []
+  const opening = layer === undefined ? null : paletteOpeningGate(layer, judge)
 
   /** @purity non-pure */
   function settleBand(width: number, height: number): void {
@@ -159,17 +218,33 @@ export function paletteBandWatch(onBand: (bandPx: PaletteBandPx) => void): (pale
   function readCornerToGripEnd(): (() => void) | void {
     const [corner, gripEnd] = watched.map((one) => one.getBoundingClientRect())
     if (corner === undefined || gripEnd === undefined) return
-    return () => settleBand(gripEnd.right - corner.left, gripEnd.bottom - corner.top)
+    return /** @purity non-pure */ () => {
+      settleBand(gripEnd.right - corner.left, gripEnd.bottom - corner.top)
+      opening?.told({ width: corner.width, height: corner.height }, bandPx)
+    }
   }
 
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => atNextPaint(readCornerToGripEnd))
   /** @purity non-pure */
-  function rewatchPaletteBand(palette: HTMLElement | null, anchors: Map<string, HTMLElement>): void {
+  function rewatchPaletteBand(palette: HTMLElement | null, anchors: Map<string, HTMLElement>, isMinimized = false): void {
     observer?.disconnect()
     const grip = anchors.get(anchorKey({ kind: 'icon', icon: PALETTE_GRAB_BAND_ENTRY }))
     watched = palette === null || grip === undefined ? [] : [palette, grip]
+    opening?.drawn(palette, isMinimized)
     for (const one of watched) observer?.observe(one, { box: 'border-box' })
     if (watched.length === 0) settleBand(0, 0)
   }
   return rewatchPaletteBand
 }
+
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/settings.json (table T-206)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-206
+const NOT_STORED_PALETTE_OPENING_SHARE: {
+  readonly 'S-649': number
+} = {
+  'S-649': 20,
+}
+// </generated>

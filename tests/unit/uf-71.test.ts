@@ -34,6 +34,7 @@ import { S_235 } from '../fixtures/display-scale'
 import { stubResizeObserver } from '../fixtures/fake-resize-observer'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
+const HEADER_COMMANDS_SCROLL_EVENTS = ['wheel', 'focusin', 'scroll']
 const LINK_GUARDS: readonly string[] = ['pointerdown', 'pointerup', 'keydown']
 // Why: the search word field hears composition, so a word still being converted is not sent.
 const TEXT_ENTRY_EVENTS: readonly string[] = ['input', 'compositionstart', 'compositionend']
@@ -1187,9 +1188,14 @@ describe('表 T-078 / NFR-010 (MUST NOT) -- nothing in this unit wakes a frame',
         inHelp &&
         ((one.node.tagName === 'SUMMARY' && one.node.parentNode?.tagName === 'DETAILS' && LINK_GUARDS.includes(one.type)) ||
           (one.node.tagName === 'DETAILS' && one.type === 'toggle'))
+      // Why: IMPS-2088 / IMPS-2089 (CR-904): the Header Commands row turns an upright wheel across, shows a focused entrance and
+      // marks its hidden sides; the three move the row's own scroll and marks only, tell the shell nothing and raise no frame (T-078).
+      const isHeaderCommandsScroll =
+        one.node.getAttribute('data-role') === 'Header Commands' && HEADER_COMMANDS_SCROLL_EVENTS.includes(one.type)
       expect(
         noticing.some((part) => part.contains(one.node)) ||
           isLinkGuard ||
+          isHeaderCommandsScroll ||
           isFullTextGuard ||
           (TEXT_ENTRY_EVENTS.includes(one.type) && searchLayers.some((layer) => layer.contains(one.node))),
         `${one.type} on [data-role="${one.node.getAttribute('data-role') ?? ''}"]` +

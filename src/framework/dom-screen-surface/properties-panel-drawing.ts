@@ -436,7 +436,7 @@ function scrollingAncestorOf(field: Element): HTMLElement | null {
 
 // Spec: IMPS-1519
 /** @purity semi-pure-mutable */
-function wheelLinePx(wheel: WheelEvent, scroller: HTMLElement): number {
+export function wheelLinePx(wheel: WheelEvent, scroller: HTMLElement): number {
   if (wheel.deltaMode === wheel.DOM_DELTA_PAGE) return scroller.clientHeight
   if (wheel.deltaMode === wheel.DOM_DELTA_LINE) return NOT_STORED_WHEEL_UNITS['S-514']
   return 1
