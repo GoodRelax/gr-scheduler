@@ -76,4 +76,5 @@ leaf-unbuilt 3
 # LOWERED below-unbuilt 396 -> 394 on 2026-12-15 (CR-897 wave 4, PR 119 and PR 120; JDG-520): two more IMPS rows got code and tests.
 # LOWERED below-unbuilt 394 -> 393 on 2026-12-15 (CR-899, PR 123 and PR 121; JDG-520): the CR-899 rows got code and tests.
 # LOWERED below-unbuilt 393 -> 392 on 2026-12-17 (CR-903 spec PR 130 and code PR 131; JDG-520): the CR-903 rows got code and tests.
-below-unbuilt 392
+# LOWERED below-unbuilt 392 -> 391 on 2026-12-17 (CR-904 spec PR 132 and code PR 133; JDG-520): the CR-904 rows got code and tests.
+below-unbuilt 391
