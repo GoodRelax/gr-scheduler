@@ -24,9 +24,9 @@ export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
 import { fillCappedAppHeader, fillScreenFrame, horizontalScrollbar, panelEdge, startupAppHeaderHeightPx, watchAppHeaderHeight } from './screen-frame-drawing'
-import { appHeaderStyle } from './app-header-drawing'
+import { appHeaderStyle, headerCommandsCss, markSurfaceStanding } from './app-header-drawing'
 import { confirmationElement, noticeElement } from './notices-drawing'
-import { fillCommandPalette, paletteBandWatch } from './command-palette-drawing'
+import { fillCommandPalette, paletteBandWatch, type PaletteOpeningJudge } from './command-palette-drawing'
 import { fieldEditingOf } from './field-editing'
 import { hyperlinkMarkPartOf, keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
 import {
@@ -359,11 +359,9 @@ export const STYLE = {
   // S-463 (the Project Title, documentTitleStyle in app-header-drawing.ts) and NT-7's answer initial.
   documentTitle: 'min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.2;',
   brandingSeat: 'display:inline-flex;align-items:center;flex-shrink:0;',
-  brandingDivider:
-    `flex-shrink:0;align-self:stretch;margin-block:-${APP_HEADER_BLOCK_PADDING};background:${PAINT.brandingDivider};`,
+  brandingDivider: `flex-shrink:0;align-self:stretch;margin-block:-${APP_HEADER_BLOCK_PADDING};background:${PAINT.brandingDivider};`,
   // Why: x-only clip lets file lines hang into the padding the title's border-block grounds; contain:inline-size: name adds no width.
-  titleAndFileStrip:
-    'display:flex;align-items:center;flex:1 1 0;min-width:0;align-self:stretch;overflow-x:clip;overflow-y:visible;',
+  titleAndFileStrip: 'display:flex;align-items:center;flex:1 1 0;align-self:stretch;overflow-x:clip;overflow-y:visible;',
   documentTitleGround:
     'position:relative;z-index:1;display:flex;align-items:center;flex:0 1 auto;min-width:0;' +
     `background:${PAINT.ground};border-block:${APP_HEADER_BLOCK_PADDING} solid ${PAINT.ground};` +
@@ -380,7 +378,7 @@ export const STYLE = {
     `flex-direction:column;justify-content:center;align-items:flex-end;line-height:1.2;`,
   openedFileName: 'align-self:stretch;contain:inline-size;display:flex;justify-content:flex-end;',
   fileSavedAt: 'flex-shrink:0;white-space:pre;',
-  headerCommands: 'display:flex;align-items:center;gap:0.25em;',
+  headerCommands: 'display:flex;align-items:center;gap:0.25em;flex:0 1 auto;overflow-x:auto;overflow-y:hidden;',
   languageCode:
     'display:inline-block;vertical-align:middle;margin-left:0.25em;' +
     'font-size:0.8em;line-height:1;pointer-events:none;',
@@ -642,7 +640,7 @@ function entranceHoverGroundCss(): string {
 // Spec: IMPS-1804, IMPS-1847
 /** @purity pure */
 function hoverCss(): string {
-  return TASK_GROUP_CONTROL_SHOWN_CSS + PALETTE_FAINT_CSS + entranceHoverGroundCss() + POINTER_SHAPE_CSS
+  return TASK_GROUP_CONTROL_SHOWN_CSS + PALETTE_FAINT_CSS + entranceHoverGroundCss() + POINTER_SHAPE_CSS + headerCommandsCss(ROLE.headerCommands)
 }
 
 const POINTER_SHAPE_ATTRIBUTE = 'data-pointer-shape-shown'
@@ -875,6 +873,7 @@ export interface ScreenSurfaceWiring {
   readonly appHeaderMaxHeightPx?: number
   readonly onTaskGroupControlsHeightMeasured?: (heightPx: number) => void
   readonly onCommandPaletteBandMeasured?: (bandPx: { readonly width: number; readonly height: number }) => void
+  readonly judgePaletteOpening?: PaletteOpeningJudge
   readonly holdFocusPropertyField?: (focus: (row: string) => boolean) => void
   readonly holdReadWatermarkUnlockAnswer?: (read: () => string) => void
   readonly onSearchWordTyped?: () => void
@@ -1162,7 +1161,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     return headerHeightPx ?? 0
   }
   // Why: the drawn boxes are the truth, since content decides the palette's width (S-135a note).
-  const rewatchPaletteBand = paletteBandWatch((bandPx) => wiring.onCommandPaletteBandMeasured?.(bandPx))
+  const rewatchPaletteBand = paletteBandWatch((bandPx) => wiring.onCommandPaletteBandMeasured?.(bandPx), paletteLayer, wiring.judgePaletteOpening)
   const rewatchTaskGroupControls = taskGroupControlsHeightWatch(taskGroupTitleTree, wiring)
   watchTaskGroupLinkDrags(wiring)
 
@@ -1224,6 +1223,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     const isHelpOpenModal = view.openModal !== null && view.openModal.surface === HELP_MODAL_SURFACE
     const surfaceModal = isHelpOpenModal ? null : view.openModal
     const helpModal = view.helpModal ?? (isHelpOpenModal ? view.openModal : null)
+    markSurfaceStanding(appHeader, view.openModal !== null || helpModal !== null || view.confirmation !== null)
     const propertiesPanelKey = fieldEditing.panelKeyAfterCommits(propertiesPanelKeyOf(view.propertiesPanel))
     const keys = screenViewKeysOf(view, surfaceModal, helpModal, propertiesPanelKey)
     const changed = (name: string): boolean => keys[name] !== lastKeys[name]
@@ -1289,7 +1289,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     if (view.propertiesPanel !== null) rewritePanelReadouts(propertiesPanel, view.propertiesPanel)
     if (changed('commandPalette')) {
       const anchors = anchorsOf('commandPalette')
-      rewatchPaletteBand(fillCommandPalette(host, paletteLayer, view.commandPalette, anchors), anchors)
+      rewatchPaletteBand(fillCommandPalette(host, paletteLayer, view.commandPalette, anchors), anchors, view.commandPalette?.isMinimized)
     }
     if (changed('openModal')) redrawOpenModal(surfaceModal)
     placeOpenModal(modalLayer, view, changed)

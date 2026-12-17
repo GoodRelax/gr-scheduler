@@ -19,7 +19,7 @@ import {
   type TaskGroupPlacement,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
-import { drawnSettingsOf } from '../../entity/layout-engine/screen-regions/screen-regions'
+import { drawnSettingsOf, regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   SETTINGS_BOUNDS,
   SETTINGS_CONSTANTS,
@@ -675,9 +675,9 @@ export interface WheelZoomNotchesAnswer {
   readonly laid: LaidAtZoom | null
 }
 
-// Spec: IMPS-2080, IMPS-2057, IMPS-1589, IMPS-1484, OP-10, PI-18
+// Spec: IMPS-2080, IMPS-2057, IMPS-1589, IMPS-2093, IMPS-1484, OP-10, PI-18
 // Why: the place is read off the drawn picture under the last notch's centre and laid out once, at the zoom and depth
-// all the notches reached; the writes are commandFromInput's own for one notch.
+// all the notches reached; the writes are commandFromInput's own for one notch. Over the App Header the lanes' centre holds.
 /** @purity pure */
 export function wheelZoomNotchesAnswer(notches: readonly HeldNotch[], context: InputContext): WheelZoomNotchesAnswer {
   const start: NotchesApplied = { on: zoomOnScreen(context), zoomX: null, vertical: null, conversion: [], endShown: undefined }
@@ -687,7 +687,8 @@ export function wheelZoomNotchesAnswer(notches: readonly HeldNotch[], context: I
   if (last === undefined || (applied.zoomX === null && applied.vertical === null)) {
     return { translated: { ...changedInOrder([applied.conversion]), ...ended }, laid: null }
   }
-  const zoom = zoomWritesLaid(context, applied.zoomX, applied.vertical, last.x, last.y)
+  const isOverHeader = regionAtPointer(context.regions, last.x, last.y) === 'appHeader'
+  const zoom = zoomWritesLaid(context, applied.zoomX, applied.vertical, isOverHeader ? null : last.x, isOverHeader ? null : last.y)
   return { translated: { ...changedInOrder([applied.conversion, zoom.writes]), ...ended }, laid: zoom.laid }
 }
 

@@ -14,7 +14,7 @@ import {
   made,
   part,
 } from './dom-screen-surface'
-import { fillAppHeader } from './app-header-drawing'
+import { fillAppHeader, remarkHeaderCommands } from './app-header-drawing'
 
 /** @purity pure */
 function boxStyleWithin(box: ScreenRect, container: ScreenRect): string {
@@ -92,6 +92,7 @@ export function watchAppHeaderHeight(header: HTMLElement, onHeight: (heightPx: n
   if (Observer === undefined) return
   new Observer(/** @purity non-pure */ (entries) => {
     const box = entries[entries.length - 1]?.borderBoxSize?.[0]
+    remarkHeaderCommands(header)
     if (box !== undefined) onHeight(box.blockSize)
   }).observe(header, { box: 'border-box' })
 }

@@ -2268,6 +2268,15 @@ NOT_STORED_TARGETS = {
     # the one unit that draws the two lines. A NEW CONSTANT: one per consuming
     # SUBJECT, and NOT_STORED_DOCUMENT_TITLE_SIZES is the title's.
     'NOT_STORED_FILE_STATUS_SIZES': (['S-210', 'S-449'], DRAWN_FOR_THE_SCREEN_ALONE),
+    # CR-904: the width the App Header keeps for the Project Title and the
+    # file status beside the Header Commands (IMPS-2091), multiplied after
+    # S-235. A NEW CONSTANT: one per consuming SUBJECT -- the width of the
+    # title's strip is neither a text size of the file status nor the title's.
+    'NOT_STORED_TITLE_STRIP_SIZES': (['S-648'], DRAWN_FOR_THE_SCREEN_ALONE),
+    # CR-904: how much of the Task Group Lanes a palette opened expanded may
+    # cover before the page opens it minimized (IMPS-2092). Read by the unit
+    # that draws the palette, which judges it on the first band notice.
+    'NOT_STORED_PALETTE_OPENING_SHARE': (['S-649'], DRAWN_INSIDE_THE_COMMAND_PALETTE),
     # CR-619: the id every file chooser is handed (FR-060). Read where it
     # stands, by the one unit that opens the choosers.
     'NOT_STORED_FILE_CHOOSER_ID': (['S-452'], READ_WHERE_IT_STANDS),
@@ -3819,7 +3828,13 @@ TARGETS = [
     # CR-610: the file status's two text sizes stand in the unit that draws
     # the App Header's contents (HS-7).
     (os.path.join(FRAMEWORK, 'dom-screen-surface', 'app-header-drawing.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_FILE_STATUS_SIZES'),
+     lambda _erd: not_stored_block('NOT_STORED_FILE_STATUS_SIZES') + NEWLINE * 2
+     # CR-904: the width kept for the title and the file status (IMPS-2091).
+     + not_stored_block('NOT_STORED_TITLE_STRIP_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-904: the share that opens the palette minimized (IMPS-2092).
+    (os.path.join(FRAMEWORK, 'dom-screen-surface', 'command-palette-drawing.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_PALETTE_OPENING_SHARE'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-619: the chooser id stands in the unit that opens every chooser.
     (os.path.join(FRAMEWORK, 'file-system-access-file-store',

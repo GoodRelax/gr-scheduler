@@ -572,6 +572,18 @@ function raiseStartupNotices(running: FrameLoop, chosen: ReturnType<typeof choos
   if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(NEWER_FORMAT_OPENED_REASON)
 }
 
+type OpeningSize = { readonly width: number; readonly height: number }
+
+// Spec: IMPS-2092, S-535
+/** @purity non-pure */
+function paletteOpeningJudgeOf(loopOf: () => FrameLoop | null): (isOverTheLine: (lanes: OpeningSize & { readonly x: number; readonly y: number }, windowPx: OpeningSize) => boolean) => boolean {
+  return /** @purity non-pure */ (isOverTheLine) => {
+    const lanes = loopOf()?.current()?.regions.taskGroupArea
+    if (lanes === undefined || !isOverTheLine(lanes, { width: window.innerWidth, height: window.innerHeight })) return false
+    return loopOf()?.minimizeOpeningPalette() ?? false
+  }
+}
+
 // Spec: IMPS-977, IMPS-982
 /** @purity non-pure */
 function boot(): void {
@@ -648,6 +660,7 @@ function boot(): void {
       commandPaletteBandPx = bandPx
       loop?.resize(nowEnvironment())
     },
+    judgePaletteOpening: paletteOpeningJudgeOf(() => loop),
   })
 
   // Trap: build before BO-2: until its drop listeners exist, a dropped file navigates away (OP-4).
