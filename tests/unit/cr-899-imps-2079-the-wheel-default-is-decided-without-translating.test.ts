@@ -87,7 +87,8 @@ describe('CR-899 / IMPS-2079 -- the wheel default is decided without translating
     expect(SPEC).toContain('| IMPS-2079 | ホイールの既定動作を翻訳せずに決める |')
   })
 
-  it('every modifier, place, press and turn answers as commandFromInput answers (SCN-128, MK-10)', () => {
+  // Why: IMPS-2093 translates the wheel over the App Header too; alone the case takes 14 s (6.7 s before), so the 15 s default breaks under load.
+  it('every modifier, place, press and turn answers as commandFromInput answers (SCN-128, MK-10)', { timeout: 60_000 }, () => {
     let stopped = 0
     let kept = 0
     for (const point of POINTS) {

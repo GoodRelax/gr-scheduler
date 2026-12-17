@@ -68,8 +68,7 @@ export function taskGroupTurnedTo(context: InputContext, dy: number): TaskGroupA
 /** @purity pure */
 function isWheelHere(context: InputContext, x: number, y: number): boolean {
   if (context.isSurfaceStanding) return false
-  const region = regionAtPointer(context.regions, x, y)
-  return region !== null && region !== 'appHeader'
+  return regionAtPointer(context.regions, x, y) !== null
 }
 
 // Spec: IMPS-2079, MK-10
@@ -103,12 +102,16 @@ export function commandFromWheel(
   if (context.pressed !== null) return CONSUMED_ELSEWHERE
 
   const factor = Math.pow(context.zoomStep, -input.notches)
+  // Spec: IMPS-1589, IMPS-2093
+  // Why: a pointer over the App Header points at no date and no task group; the zoom holds the lanes' centre instead.
+  const isOverHeader = regionAtPointer(context.regions, input.x, input.y) === 'appHeader'
+  const [x, y] = isOverHeader ? [null, null] : [input.x, input.y]
 
-  if (ctrl) return bothAxesZoomAnswer(context, factor, input.x, input.y)
+  if (ctrl) return bothAxesZoomAnswer(context, factor, x, y)
   if (shiftOnly) {
-    return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, input.x, input.y))
+    return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, x, y))
   }
-  if (altOnly) return verticalZoomAnswer(context, factor, input.x, input.y)
+  if (altOnly) return verticalZoomAnswer(context, factor, x, y)
   return scrollTurnAnswer(input, context, plain)
 }
 

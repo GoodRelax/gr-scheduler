@@ -1,6 +1,22 @@
 // Guard cases for CR-904: narrow windows reach every Header Command, keep the title's width, and open the palette minimized.
 
+import { readFileSync } from 'node:fs'
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  commandFromInput,
+  isWheelBrowserDefaultStopped,
+  type InputContext,
+} from '../../src/adapter/input-command-translator/input-command-translator'
+import type { Document } from '../../src/entity/document-model/document/document'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { emptySelection } from '../../src/entity/document-model/selection/selection'
+import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
+import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
 import type { AppHeaderItems } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
@@ -367,5 +383,86 @@ describe('CR-904 / IMPS-2092 -- the palette opens minimized when it would cover 
     tell(shownLater)
     expect(judged).toEqual([])
     expect(layer.style.visibility).toBe('')
+  })
+})
+
+const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
+const SETTINGS: DocumentSettings = {
+  ...MEASURING.documentSettings,
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-04-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: MEASURING.scheduleData.taskGroups?.[1]?.id ?? '',
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+}
+const REGIONS = regionsFromScreen({ width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }, SETTINGS)
+const LAYOUT = layoutFromSchedule(MEASURING.scheduleData, SETTINGS, REGIONS)
+const CONTEXT: InputContext = {
+  document: { ...MEASURING, documentSettings: SETTINGS },
+  layout: LAYOUT,
+  geometry: geometryFromLayout(MEASURING.scheduleData, SETTINGS, LAYOUT, REGIONS, emptySelection(), null),
+  regions: REGIONS,
+  screen: emptyScreenSession.screen,
+  selection: emptySelection(),
+  zoomStep: 1.25,
+  zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
+  zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
+  pressed: null,
+  isTextEntryUnsettled: false,
+  isSurfaceStanding: false,
+  dualCursorFollowing: null,
+  today: '2026-04-01T00:00:00',
+  newTaskGroupId: 'task-group-minted-outside',
+  newCommentBoxId: 'comment-box-minted-outside',
+  newHighlightBoxId: 'highlight-box-minted-outside',
+}
+
+const KEYS = {
+  ctrl: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
+  shift: { isCtrlPressed: false, isShiftPressed: true, isAltPressed: false, isMetaPressed: false },
+  alt: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: true, isMetaPressed: false },
+  plain: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
+}
+
+const wheelAt = (x: number, y: number, modifiers: (typeof KEYS)[keyof typeof KEYS], notches = -1) =>
+  ({ kind: 'wheel' as const, x, y, modifiers, notches, scrollPx: { x: 0, y: notches * -100 } })
+
+describe('CR-904 / IMPS-2093, IMPS-1589 -- the wheel over the App Header keeps MK-1 .. MK-4', () => {
+  const header = { x: REGIONS.appHeader.x + 40, y: REGIONS.appHeader.y + 10 }
+  const lanes = REGIONS.taskGroupArea
+  const lanesCentre = { x: lanes.x + lanes.width / 2, y: lanes.y + lanes.height / 2 }
+
+  // Spec: IMPS-2093, MK-2, MK-3, MK-4, MK-10, SCN-141
+  it('SCN-141: Ctrl, Shift and Alt turns over the App Header zoom, and the browser default is stopped', () => {
+    for (const [name, keys] of [['ctrl', KEYS.ctrl], ['shift', KEYS.shift], ['alt', KEYS.alt]] as const) {
+      const input = wheelAt(header.x, header.y, keys)
+      const answer = commandFromInput(input, CONTEXT)
+      expect(answer.isBrowserDefaultStopped, name).toBe(true)
+      expect(isWheelBrowserDefaultStopped(input, CONTEXT), name).toBe(true)
+      expect(answer, name).toEqual(commandFromInput(wheelAt(lanesCentre.x, lanesCentre.y, keys), CONTEXT))
+    }
+  })
+
+  // Spec: IMPS-1589, IMPS-2093
+  it('the zoom from the App Header holds the centre of the Task Group Lanes, not the pointer x', () => {
+    const fromLeft = commandFromInput(wheelAt(REGIONS.appHeader.x + 5, header.y, KEYS.ctrl), CONTEXT)
+    const fromRight = commandFromInput(wheelAt(REGIONS.appHeader.x + REGIONS.appHeader.width - 5, header.y, KEYS.ctrl), CONTEXT)
+    expect(fromLeft).toEqual(fromRight)
+    expect(fromLeft).not.toEqual(commandFromInput(wheelAt(lanes.x + 5, lanesCentre.y, KEYS.ctrl), CONTEXT))
+  })
+
+  // Spec: IMPS-2093, IMPS-2005, MK-1
+  it('a plain turn over the App Header that reaches the translator scrolls the Task Group Lanes as over the lanes', () => {
+    const input = wheelAt(header.x, header.y, KEYS.plain, 1)
+    expect(commandFromInput(input, CONTEXT)).toEqual(commandFromInput(wheelAt(lanesCentre.x, lanesCentre.y, KEYS.plain, 1), CONTEXT))
+    expect(commandFromInput(input, CONTEXT).isBrowserDefaultStopped).toBe(true)
+  })
+
+  // Spec: IMPS-2002
+  it('while a surface stands, the wheel over the App Header is left to the browser', () => {
+    const input = wheelAt(header.x, header.y, KEYS.ctrl)
+    expect(isWheelBrowserDefaultStopped(input, { ...CONTEXT, isSurfaceStanding: true })).toBe(false)
   })
 })
