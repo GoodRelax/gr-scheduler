@@ -719,7 +719,7 @@
   {
    "from": "docs/development-rules/manuscript-schemas/settings.schema.json",
    "to": "docs/spec UIDs",
-   "count": 1
+   "count": 2
   },
   {
    "from": "docs/development-rules/manuscript-schemas/settings.schema.json",
@@ -734,7 +734,7 @@
   {
    "from": "docs/development-rules/manuscript-schemas/settings.schema.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 19
+   "count": 21
   },
   {
    "from": "docs/development-rules/manuscript-schemas/state-machines.schema.json",

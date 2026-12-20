@@ -182,9 +182,9 @@ describe(`Chapter 6.2 -- ${CH_6_2_ID}`, () => {
 
 describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
   // Spec: IMPS-1390
-  it('x-grsChanges is an array, and while S-541 is null it holds the CR-851 row and the rows of the known version', () => {
+  it('x-grsChanges is an array, and after the S-541 declaration it holds the CR-851 row and the rows of the known version', () => {
     expect(Array.isArray(PUBLISHED_SCHEMA['x-grsChanges'])).toBe(true)
-    expect(S_541).toBe('null')
+    expect(S_541).toBe('1.0.0')
     const rows = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly grsJsonVersion: string }[]
     const versions = [...new Set(rows.map((one) => one.grsJsonVersion))]
     expect(versions, 'the pre-release CR-851 version, then the known version').toHaveLength(2)
@@ -192,8 +192,8 @@ describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
     expect(versions[1]).toBe(KNOWN_VERSION)
   })
 
-  it(`FR-073 -- the ledger source holds the same CR-851 rows while S-541 is null (JDG-3262)`, () => {
-    expect(S_541).toBe('null')
+  it(`FR-073 -- the ledger source holds the same CR-851 rows after the S-541 declaration (JDG-3262)`, () => {
+    expect(S_541).toBe('1.0.0')
     expect(LEDGER_SOURCE['changes']).toEqual(PUBLISHED_SCHEMA['x-grsChanges'])
   })
 
