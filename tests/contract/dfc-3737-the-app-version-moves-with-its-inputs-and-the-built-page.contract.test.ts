@@ -56,7 +56,7 @@ function tool(root: string, args: string[]): { status: number | null; output: st
 const versionsText = (appAt: string): string =>
   `${JSON.stringify({ grsAppBuiltAt: appAt, grsAppInputs: ['src', 'index.html'] }, null, 1)}\n`
 
-const pageStamped = (at: string): string => `<!doctype html><head><meta charset="utf-8"><meta name="grs-build-version" content="${at}"></head>\n`
+const pageStamped = (at: string): string => `<!doctype html><head><meta charset="utf-8"><meta name="grs-built-at" content="${at}"></head>\n`
 
 // Why: the first commit holds the inputs, the version and the page built with it, the state a bump and a build leave.
 function repoWithBuiltPage(): string {

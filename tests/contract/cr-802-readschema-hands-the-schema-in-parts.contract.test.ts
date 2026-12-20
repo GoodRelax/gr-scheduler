@@ -6,7 +6,7 @@ import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
-import { relayPageVersionsOf } from './relay-page-versions'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -15,9 +15,9 @@ const REAL_COMMANDS_SCHEMA = readRepoFile('docs/spec/_source/grs-commands.schema
 
 const SMALL_DOCUMENT = JSON.stringify({
   title: 'small document',
-  'x-grsChanges': [{ version: '2099-01-01T00:00:00Z' }],
+  'x-grsChanges': [{ grsJsonVersion: '1.4.0' }],
   properties: {
-    schemaVersionUtc: { type: 'string' },
+    grsJsonVersion: { type: 'string' },
     scheduleData: { type: 'object' },
     documentSettings: { type: 'object' },
   },
@@ -190,8 +190,8 @@ class FakePage {
     this.sendFrame(0x1, Buffer.from(JSON.stringify(message), 'utf8'))
   }
 
-  presentKey(key: string, documentSchema: string = REAL_DOCUMENT_SCHEMA): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...relayPageVersionsOf(documentSchema) } })
+  presentKey(key: string): void {
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...RELAY_PAGE_VERSIONS } })
   }
 
   callsOf(method: string): Json[] {
@@ -253,7 +253,6 @@ function openSocket(port: number, answerer: Answerer): Promise<FakePage> {
 interface Started {
   readonly relay: McpRelay
   readonly client: StdioClient
-  readonly documentSchema: string
 }
 
 async function startRelay(options: Json = {}): Promise<Started> {
@@ -269,7 +268,7 @@ async function startRelay(options: Json = {}): Promise<Started> {
     ...options,
   } as Parameters<typeof startMcpRelay>[0])
   relays.push(relay)
-  return { relay, client, documentSchema: typeof options['documentSchema'] === 'string' ? options['documentSchema'] : REAL_DOCUMENT_SCHEMA }
+  return { relay, client }
 }
 
 const keyOf = (pageUrl: string): string => pageUrl.slice(pageUrl.indexOf('#') + 1)
@@ -280,12 +279,12 @@ const refusalOf = (result: Json): Json | undefined =>
 const reasonOf = (result: Json): unknown => refusalOf(result)?.['reason']
 
 
-async function connectPage({ relay, client, documentSchema }: Started, answerer: Answerer): Promise<FakePage> {
+async function connectPage({ relay, client }: Started, answerer: Answerer): Promise<FakePage> {
   const page = await openSocket(relay.port, answerer)
-  page.presentKey(keyOf(relay.pageUrl), documentSchema)
+  page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersionUtc')
+    const result = await client.callTool('pageAgentApiVersion')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -347,7 +346,7 @@ function notesInSpec(): string {
 const defNamesOf = (text: string): string[] => Object.keys(((JSON.parse(text) as Json)['$defs'] ?? {}) as Json)
 
 const versionOf = (text: string): unknown =>
-  (((JSON.parse(text) as Json)['x-grsChanges'] as Json[] | undefined) ?? []).at(-1)?.['version']
+  (((JSON.parse(text) as Json)['x-grsChanges'] as Json[] | undefined) ?? []).at(-1)?.['grsJsonVersion']
 
 // Spec: AM-30
 describe('AM-30 readSchema without defs or full is a table of contents', () => {
@@ -360,7 +359,7 @@ describe('AM-30 readSchema without defs or full is a table of contents', () => {
     const toc = JSON.parse(text) as Json
     const parsed = JSON.parse(schema) as Json
     expect(toc['part']).toBe(which)
-    expect(toc['schemaVersionUtc']).toBe(versionOf(REAL_DOCUMENT_SCHEMA))
+    expect(toc['grsJsonVersion']).toBe(versionOf(REAL_DOCUMENT_SCHEMA))
     expect(toc['topLevelKeys']).toEqual(Object.keys((parsed['properties'] ?? {}) as Json))
     const defs = toc['defs'] as Json[]
     expect(defs.map((one) => one['name'])).toEqual(defNamesOf(schema))
@@ -372,7 +371,7 @@ describe('AM-30 readSchema without defs or full is a table of contents', () => {
     const { client } = await startRelay()
     const toc = await jsonOf(client, { part: 'document' })
     const resource = await readResource(client, SCHEMA_URI)
-    expect(toc['schemaVersionUtc']).toBe(versionOf(resource))
+    expect(toc['grsJsonVersion']).toBe(versionOf(resource))
     expect((toc['defs'] as Json[]).map((one) => one['name'])).toEqual(defNamesOf(resource))
     expect((toc['defs'] as Json[]).length).toBeGreaterThan(0)
   })
@@ -380,8 +379,8 @@ describe('AM-30 readSchema without defs or full is a table of contents', () => {
   it('a schema with definitions lists them in order', async () => {
     const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT, commandsSchema: SMALL_COMMANDS })
     const document = await jsonOf(client, { part: 'document' })
-    expect(document['schemaVersionUtc']).toBe('2099-01-01T00:00:00Z')
-    expect(document['topLevelKeys']).toEqual(['schemaVersionUtc', 'scheduleData', 'documentSettings'])
+    expect(document['grsJsonVersion']).toBe('1.4.0')
+    expect(document['topLevelKeys']).toEqual(['grsJsonVersion', 'scheduleData', 'documentSettings'])
     expect((document['defs'] as Json[]).map((one) => one['name'])).toEqual(['Task', 'Dependency', 'Resource', 'Calendar'])
     const commands = await jsonOf(client, { part: 'commands' })
     expect((commands['defs'] as Json[]).map((one) => one['name'])).toEqual(['AddTask', 'NewTask', 'RemoveTask'])
@@ -521,7 +520,7 @@ describe('AG-12 the initialize instructions and the tool list point at the parts
     expect(text).toMatch(/reading only[^.]*column descriptions/i)
   })
 
-  it('readSchema in tools/list takes which, defs and full', async () => {
+  it('readSchema in tools/list takes part, defs, returnsWholeSchema and requestedGrsJsonVersion', async () => {
     const { client } = await startRelay()
     const id = client.newId()
     client.send({ jsonrpc: '2.0', id, method: 'tools/list', params: {} })
@@ -529,10 +528,90 @@ describe('AG-12 the initialize instructions and the tool list point at the parts
     const tool = tools.find((one) => one['name'] === 'readSchema')
     const input = tool?.['inputSchema'] as Json
     const properties = input['properties'] as Record<string, Json>
-    expect(Object.keys(properties).sort()).toEqual(['defs', 'part', 'returnsWholeSchema'])
+    expect(Object.keys(properties).sort()).toEqual(['defs', 'part', 'requestedGrsJsonVersion', 'returnsWholeSchema'])
+    expect(properties['requestedGrsJsonVersion']?.['type']).toBe('string')
     expect([...(properties['part']?.['enum'] as string[])].sort()).toEqual(['commands', 'document', 'notes'])
     expect(properties['defs']?.['type']).toBe('array')
     expect((properties['defs']?.['items'] as Json)['type']).toBe('string')
     expect(properties['returnsWholeSchema']?.['type']).toBe('boolean')
+  })
+})
+
+// Why: S-638 forbids copying the address into a test, so the test reads it from the settings manuscript.
+const CONVERTER_ADDRESS = (() => {
+  const settings = JSON.parse(readRepoFile('docs/spec/_source/settings.json', 'utf8')) as { blocks: { rows?: Json[] }[] }
+  const rows = settings.blocks.flatMap((block) => block.rows ?? []).filter((one) => one['id'] === 'S-638')
+  if (rows.length !== 1) throw new Error(`settings.json holds ${rows.length} rows S-638, not one`)
+  return (rows[0] as { default: { ja: string } }).default.ja.replace(/^`|`$/g, '')
+})()
+
+const SMALL_DOCUMENT_OF = (grsJsonVersion: string): string => {
+  const schema = JSON.parse(SMALL_DOCUMENT) as Json
+  return JSON.stringify({ ...schema, 'x-grsChanges': [{ grsJsonVersion }] })
+}
+
+// Spec: AM-30, JDG-4703, SCN-149, SCN-150, SCN-151
+describe('AM-30 readSchema compares requestedGrsJsonVersion with the version of its schema', () => {
+  it('SCN-149: a newer minor returns the 1.4.0 schema with a note that keeps the unknown keys', async () => {
+    const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT_OF('1.4.0'), commandsSchema: SMALL_COMMANDS })
+    const document = await jsonOf(client, { part: 'document', requestedGrsJsonVersion: '1.5.0' })
+    expect(document['grsJsonVersion']).toBe('1.4.0')
+    expect(document['note']).toBe(
+      'GRS Relay knows GRS JSON 1.4.0, and you asked for GRS JSON 1.5.0. ' +
+        'When you edit the file, keep every key and every value that the returned schema does not list, unchanged. ' +
+        'Ask the person to update GRS Relay to the latest version.',
+    )
+  })
+
+  it('SCN-149: a newer patch with returnsWholeSchema returns the whole schema and the note beside it', async () => {
+    const schema = SMALL_DOCUMENT_OF('1.4.0')
+    const { client } = await startRelay({ documentSchema: schema, commandsSchema: SMALL_COMMANDS })
+    const result = await client.callTool('readSchema', { part: 'document', returnsWholeSchema: true, requestedGrsJsonVersion: '1.4.1' })
+    const content = result['content'] as Json[]
+    expect(content.map((one) => one['text'])).toEqual([
+      schema,
+      expect.stringContaining('GRS Relay knows GRS JSON 1.4.0, and you asked for GRS JSON 1.4.1.'),
+    ])
+  })
+
+  it.each(['1.4.0', '1.3.9', '1.0.0'])('the same or an older minor %s returns the schema with no note', async (requested) => {
+    const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT_OF('1.4.0'), commandsSchema: SMALL_COMMANDS })
+    const document = await jsonOf(client, { part: 'document', requestedGrsJsonVersion: requested })
+    expect(document['grsJsonVersion']).toBe('1.4.0')
+    expect(Object.hasOwn(document, 'note')).toBe(false)
+  })
+
+  it('the versions compare as numbers: 1.10.0 is newer than 1.9.0', async () => {
+    const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT_OF('1.9.0'), commandsSchema: SMALL_COMMANDS })
+    const document = await jsonOf(client, { part: 'document', requestedGrsJsonVersion: '1.10.0' })
+    expect(document['note']).toEqual(expect.stringContaining('you asked for GRS JSON 1.10.0'))
+  })
+
+  it('SCN-150: a greater major is refused with grsJsonVersionTooNew and names 1.4.0', async () => {
+    const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT_OF('1.4.0'), commandsSchema: SMALL_COMMANDS })
+    const result = await client.callTool('readSchema', { part: 'document', requestedGrsJsonVersion: '2.0.0' })
+    expect(reasonOf(result)).toBe('grsJsonVersionTooNew')
+    expect(refusalOf(result)?.['newestKnownGrsJsonVersion']).toBe('1.4.0')
+    expect(Object.hasOwn(refusalOf(result) ?? {}, 'converterUrl')).toBe(false)
+  })
+
+  it('SCN-151: a smaller major is refused with grsJsonVersionTooOld, 2.0.0 and the converter page', async () => {
+    const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT_OF('2.1.0'), commandsSchema: SMALL_COMMANDS })
+    const result = await client.callTool('readSchema', { part: 'document', requestedGrsJsonVersion: '1.4.0' })
+    expect(reasonOf(result)).toBe('grsJsonVersionTooOld')
+    expect(refusalOf(result)?.['oldestReadableGrsJsonVersion']).toBe('2.0.0')
+    expect(refusalOf(result)?.['converterUrl']).toBe(CONVERTER_ADDRESS)
+  })
+
+  it('the refusal does not depend on the part: notes are refused the same way', async () => {
+    const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT_OF('1.4.0'), commandsSchema: SMALL_COMMANDS })
+    const result = await client.callTool('readSchema', { part: 'notes', requestedGrsJsonVersion: '2.0.0' })
+    expect(reasonOf(result)).toBe('grsJsonVersionTooNew')
+  })
+
+  it.each(['1.0', '01.0.0', '1.0.0-beta', '2026-11-29T06:07:34Z', 1])('a requestedGrsJsonVersion out of form (%j) answers malformedRequest', async (requested) => {
+    const { client } = await startRelay({ documentSchema: SMALL_DOCUMENT_OF('1.4.0'), commandsSchema: SMALL_COMMANDS })
+    const result = await client.callTool('readSchema', { part: 'document', requestedGrsJsonVersion: requested })
+    expect(reasonOf(result)).toBe('malformedRequest')
   })
 })

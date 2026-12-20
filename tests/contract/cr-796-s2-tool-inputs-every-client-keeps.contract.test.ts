@@ -306,7 +306,7 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
       shownTasks: undefined,
       appShell: undefined,
       writerName: 'agent under test',
-      schemaVersion: String((template as unknown as Json)['schemaVersionUtc']),
+      schemaVersion: String((template as unknown as Json)['grsJsonVersion']),
     }
     return { wiring, read: () => state.document }
   }

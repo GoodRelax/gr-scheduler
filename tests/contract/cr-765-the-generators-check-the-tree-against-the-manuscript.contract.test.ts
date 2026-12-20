@@ -165,7 +165,7 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   it('raising the version of the manuscript leaves AGENT_API_VERSION drifted', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      manuscript.version = '2099-01-01T00:00:00Z'
+      manuscript.version = '1.1.0'
     })
     const ran = run(copy, GENERATOR)
     expect(ran.status).toBe(1)
@@ -176,8 +176,10 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
     const copy = scratchCopy()
     const unit = join(copy, MEMBERS_UNIT)
     const text = readRepoFile(unit, 'utf8')
-    expect(text).toContain("const AGENT_API_VERSION = '2026-12-13T07:53:34Z'")
-    writeFileSync(unit, text.replace("const AGENT_API_VERSION = '2026-12-13T07:53:34Z'", "const AGENT_API_VERSION = '2099-01-01T00:00:00Z'"), 'utf8')
+    const version = String((JSON.parse(readRepoFile(join(copy, 'docs', 'spec', '_source', 'agent-api-members.json'), 'utf8')) as { version: unknown }).version)
+    const generated = `const AGENT_API_VERSION = '${version}'`
+    expect(text).toContain(generated)
+    writeFileSync(unit, text.replace(generated, "const AGENT_API_VERSION = '1.1.0'"), 'utf8')
     const ran = run(copy, GENERATOR)
     expect(ran.status).toBe(1)
     expect(ran.out).toContain(MEMBERS_UNIT)

@@ -126,7 +126,7 @@ describe('JDG-4122 / T-050: the Untitled task group made after the last one is d
       ...bench.loop.agentApiSeams(),
       writerName: 'cr-851 apply 3 tester',
       '$schema': TEMPLATE['$schema'],
-      schemaVersion: TEMPLATE.schemaVersionUtc,
+      schemaVersion: TEMPLATE.grsJsonVersion,
     } as never)
     return { api, bench }
   }

@@ -3,13 +3,25 @@
  "$id": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
  "$comment": "Generated from docs/spec/_source/erd.json (the root, the schedule data and the shared types) and docs/spec/_source/settings.json (documentSettings and the table shapes); x-grsChanges from docs/spec/_source/grs-json-changes.json. Never edit by hand. Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is docs/spec/_source/erd_json_to_schema.py. x-grsChanges is the change ledger of this format: one element per changed column, oldest first, each with version, kind (added, removed, renamed, converted, refused), entity and column, plus default (added), to (renamed) or rule (converted). It tells how the latest GRS reads a document of an older version. It stays empty until GRS goes into official use.",
  "title": "GRS JSON document",
- "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nA key inside an MSPDI object (project, calendars, tasks, resources, assignments and the parts of each MSPDI object) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nPassthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.\nActual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from the actual date-times when GRS opens a GRS JSON file.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\nschemaVersionUtc  Version of the shape\nbuildVersionUtc   GRS build that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
+ "description": "Terms:\nGRS is GoodRelax Scheduler, which opens and edits a Schedule Document and reads and writes GRS JSON files, the format that the GRS JSON Schema defines.\nMSPDI (Microsoft Project XML Data Interchange) is the XML file format that Microsoft Project uses. GRS can also read and write MSPDI (.xml) files.\nA key inside an MSPDI object (project, calendars, tasks, resources, assignments and the parts of each MSPDI object) has the meaning and values of the MSPDI element of the same name; only grs, parentTaskUid and siblingIndex are GRS's own, and a description notes what GRS does differently.\nConcepts:\nWBS is the tree of parent and child tasks, as in MSPDI.\nTask groups are GRS's own objects that let GRS draw several tasks in one Task Group Lane. Each task names exactly one task group in grs.taskGroupId.\nAn MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.\nGRS counts working days using a single calendar: the calendar that project.calendarUid names.\nPassthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.\nActual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from the actual date-times when GRS opens a GRS JSON file.\nDelay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.\nThe shape of GRS JSON:\n$schema           Address of the GRS JSON Schema\ngrsJsonVersion    Version of the GRS JSON format\nwriterBuiltAt     Build time of the GRS that wrote the file\ndocumentStamp     Last change, last save and last editor\ndocumentSettings  How GRS shows the schedule on opening\nscheduleData      Schedule data\n  +- head values: scheduleDataTimeZone, sourceFormat, importedTopTaskOutlineLevel, mspdiImportCount, lastMspdiImport, highestIssuedUid\n  +- same as MSPDI: project, calendars, tasks, resources, assignments\n  +- passthrough lists: passthroughCalendars, passthroughTasks, passthroughResources, passthroughAssignments\n  +- GRS only: taskGroups, baselineTasks, highlightBoxes, commentBoxes\nchangeLogEntries  Notes on changes\nOmit a property that has no value: never write null or [].",
  "x-grsChanges": [
   {
-   "version": "2026-11-29T06:07:34Z",
+   "grsJsonVersion": "2026-11-29T06:07:34Z",
    "kind": "refused",
    "entity": "ScheduleDocument",
    "column": "schemaVersionUtc"
+  },
+  {
+   "grsJsonVersion": "1.0.0",
+   "kind": "refused",
+   "entity": "ScheduleDocument",
+   "column": "schemaVersionUtc"
+  },
+  {
+   "grsJsonVersion": "1.0.0",
+   "kind": "refused",
+   "entity": "ScheduleDocument",
+   "column": "buildVersionUtc"
   }
  ],
  "type": "object",
@@ -22,13 +34,17 @@
     "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json"
    ]
   },
-  "schemaVersionUtc": {
-   "description": "The UTC time when the shape of GRS JSON, meaning the keys and the rules, last changed.",
-   "title": "Version of the shape",
-   "$ref": "#/$defs/UtcInstant"
+  "grsJsonVersion": {
+   "description": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH, for example 1.0.0. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows.",
+   "title": "Version of the GRS JSON format",
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+   "examples": [
+    "1.0.0"
+   ]
   },
-  "buildVersionUtc": {
-   "description": "The value serves debugging only; schemaVersionUtc tells whether GRS can read the file.",
+  "writerBuiltAt": {
+   "description": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file.",
    "title": "GRS build that wrote the file",
    "$ref": "#/$defs/UtcInstant"
   },
@@ -877,7 +893,7 @@
   }
  },
  "required": [
-  "schemaVersionUtc",
+  "grsJsonVersion",
   "scheduleData"
  ],
  "additionalProperties": false,

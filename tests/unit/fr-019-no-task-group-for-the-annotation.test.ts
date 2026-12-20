@@ -86,7 +86,7 @@ function emptyDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       sourceFormat: 'grs',

@@ -731,8 +731,8 @@ export interface GuideCursorLabel {
 
 export interface ScreenViewReadings {
   readonly openedFileName: string | null
-  // Why: the page's build version (grs-build-version, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
-  readonly pageVersions?: { readonly buildVersionUtc: string | null; readonly knownSchemaVersionUtc: string | null }
+  // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
+  readonly pageVersions?: { readonly builtAt: string | null; readonly newestKnownGrsJsonVersion: string | null }
   readonly fileSavedAt: string | null
   readonly jumpRipple?: JumpRipple | undefined
   readonly fileSavedByteLength: number | null

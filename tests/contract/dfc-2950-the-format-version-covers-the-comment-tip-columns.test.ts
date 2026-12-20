@@ -1,4 +1,4 @@
-// DFC-2950 spec-only cases: the format version (DR-4 schemaVersion) that the spec's published schema records, the shipped documents carry and a written GRS JSON carries is newer than the version that lacked the comment tip columns AT-163 .. AT-167, and a document saved with those columns opens (FR-073, FR-024).
+// DFC-2950 spec-only cases: the format version (DR-4 grsJsonVersion) that the spec's published schema records, the shipped documents carry and a written GRS JSON carries is newer than the version that lacked the comment tip columns AT-163 .. AT-167, and a document saved with those columns opens (FR-073, FR-024).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -10,11 +10,14 @@ import { validateDocument } from '../fixtures/grs-document'
 import { ERD_DETAIL, REQUIREMENTS, documentObject } from '../unit/cr-646-stage'
 import { BAR_UID, COMMENT_ID, HIGHLIGHT_ID, OTHER_COMMENT_ID, commentRow, highlightRow, tasksOf } from './cr-777-stage'
 
+// Spec: IMPS-1014
 const FR_073_RAISE =
-  '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）が変わったとき、`GRS` は、形式の版を、それまでのどの版よりも新しい時刻にすること。'
+  '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）か、刊行するスキーマの説明が変わったとき、`GRS` は、`IMPS-1013` の 3 つの数のうち当たる最も上の数を 1 つ上げ、上げた数より下の数を 0 にすること。'
 const FR_073_ONE_PLACE = '値の置き場は 表 T-052 の `DR-4` の 1 か所である'
-const FR_073_OLDER_READABLE = '`GRS` は、動いている `GRS` の造りが知る最大の版より新しい版を、読めない版とすること。'
-const DR_4_CONST = '書く形式の版（`schemaVersionUtc`）は、刊行するスキーマの変更の台帳（`x-grsChanges`、`05-07-design.md` の Chapter 6.2）の最後の行の版とすること（MUST）'
+// Spec: IMPS-1001
+const FR_073_OLDER_READABLE =
+  '`GRS` は、メジャーが動いている `GRS` の造りの知る最大の版（`newestKnownGrsJsonVersion`）と同じで、マイナーかパッチが大きい版を、読めない版とすること。'
+const DR_4_CONST = '書く形式の版（`grsJsonVersion`）は、刊行するスキーマの変更の台帳（`x-grsChanges`、`05-07-design.md` の Chapter 6.2）の最後の行の版とすること（MUST）'
 const DR_4_TEMPLATE = '値は `FR-027` のテンプレートが載せる版と同じ 1 か所から採る。'
 // Spec: IMPS-943
 const FR_024_BUILD_VERSION = '`GRS` は、載せる形式の版を、この造りの版とすること。'
@@ -26,13 +29,15 @@ const TIP_COLUMNS = ['AT-163', 'AT-164', 'AT-165', 'AT-166', 'AT-167'] as const
 const VERSION_WITHOUT_TIP_COLUMNS = '2026-10-15T05:52:20Z'
 
 const INSTANT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+const SEMVER_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 
 const ROOT = process.cwd()
 const readJson = (...parts: string[]): Record<string, any> => JSON.parse(readRepoFile(join(ROOT, ...parts), 'utf8')) as Record<string, any>
 
 // Spec: DR-4
 const SCHEMA = readJson('docs', 'spec', '_source', 'grs-document.schema.json')
-const SPEC_VERSION = String((SCHEMA['x-grsChanges'] as readonly Record<string, unknown>[]).at(-1)?.['version'])
+const LEDGER_VERSIONS = (SCHEMA['x-grsChanges'] as readonly Record<string, unknown>[]).map((row) => String(row['grsJsonVersion']))
+const SPEC_VERSION = String(LEDGER_VERSIONS.at(-1))
 
 // Spec: AT-163, AT-164, AT-165, AT-166, AT-167
 const columnNameOf = (id: string): string => {
@@ -54,7 +59,7 @@ const savedText = (version: string): string => {
     ],
     highlightBoxes: [highlightRow()],
   })
-  return JSON.stringify({ $schema: SCHEMA['$id'], ...root, schemaVersionUtc: version })
+  return JSON.stringify({ $schema: SCHEMA['$id'], ...root, grsJsonVersion: version })
 }
 
 const opened = (version: string) => {
@@ -72,8 +77,8 @@ describe('DFC-2950 -- the clauses these cases hold are the manuscript words', ()
 })
 
 describe('FR-073 / DR-4: the version the spec records is newer than the shape without the tip columns', () => {
-  it('DR-4: the published schema records the version as an RFC 3339 UTC instant', () => {
-    expect(SPEC_VERSION).toMatch(INSTANT_FORM)
+  it('DR-4: the published schema records the version as a semver version (IMPS-1012)', () => {
+    expect(SPEC_VERSION).toMatch(SEMVER_FORM)
   })
 
   it('FR-073 / AT-163 .. AT-167: the published CommentBox holds every tip column', () => {
@@ -81,8 +86,12 @@ describe('FR-073 / DR-4: the version the spec records is newer than the shape wi
     for (const id of TIP_COLUMNS) expect(properties, id).toContain(columnNameOf(id))
   })
 
-  it('FR-073: the recorded version is newer than the version that lacked the tip columns (string order is time order)', () => {
-    expect(SPEC_VERSION > VERSION_WITHOUT_TIP_COLUMNS).toBe(true)
+  // Why: the ledger is appended oldest first (IMPS-1387); the pre-release instant row stands before the semver version.
+  it('FR-073: the recorded version comes after the pre-release row, which is newer than the version without the tip columns', () => {
+    const preRelease = LEDGER_VERSIONS.filter((version) => INSTANT_FORM.test(version))
+    expect(preRelease).toHaveLength(1)
+    expect(preRelease[0]! > VERSION_WITHOUT_TIP_COLUMNS).toBe(true)
+    expect(LEDGER_VERSIONS.indexOf(preRelease[0]!)).toBeLessThan(LEDGER_VERSIONS.length - 1)
   })
 })
 
@@ -90,7 +99,7 @@ describe('DR-4 / FR-027: the shipped documents carry the version the spec record
   for (const file of ['startup-template.json', 'empty-document.json'] as const) {
     it(`DR-4 / FR-027: ${file} carries the spec version`, () => {
       const shipped = readJson('src', 'framework', 'single-html-shell', file)
-      expect(shipped['schemaVersionUtc']).toBe(SPEC_VERSION)
+      expect(shipped['grsJsonVersion']).toBe(SPEC_VERSION)
     })
   }
 })
@@ -108,7 +117,7 @@ describe('FR-073 / FR-024: a document saved with the tip columns opens and is wr
 
   it('FR-024 / DR-4: writing the opened document gives the spec version and fits the published schema', () => {
     const written = JSON.parse(jsonFromDocument(opened(SPEC_VERSION).document)) as Record<string, unknown>
-    expect(written['schemaVersionUtc']).toBe(SPEC_VERSION)
+    expect(written['grsJsonVersion']).toBe(SPEC_VERSION)
     const check = validateDocument(written)
     expect(check.errors).toEqual([])
   })

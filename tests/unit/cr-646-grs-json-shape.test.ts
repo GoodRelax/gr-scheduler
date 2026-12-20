@@ -36,7 +36,7 @@ afterEach(() => {
 
 const CREATED = '2025-12-01T09:15:00'
 
-const SCHEMA_VERSION = (SCHEMA['x-grsChanges'] as readonly { version: string }[]).at(-1)?.version
+const SCHEMA_VERSION = (SCHEMA['x-grsChanges'] as readonly { grsJsonVersion: string }[]).at(-1)?.grsJsonVersion
 
 /** @purity pure */
 function textOf(document: Record<string, any>): string {
@@ -56,19 +56,19 @@ function twoTasks(project: Record<string, unknown> = {}): Record<string, any> {
 }
 
 describe('CR-646 the manuscript as these cases read it', () => {
-  // Why: CR-699 (JDG-1677) raises the version to the instant a change lands, not the day.
-  it('FR-073: a shape change raises the version once, to the instant it is applied, and is not read across', () => {
+  // Why: CR-905 (JDG-4702) raises one part of a semver version; CR-699 (JDG-1677) had raised it to an instant.
+  it('FR-073: a shape change raises the version once, by one semver step, and is not read across', () => {
     // Why: CR-822 (JDG-2985) moved when and how often the version is raised to docs/development-rules/10-versions.md.
-    expect(REQUIREMENTS).toContain('文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）が変わったとき、`GRS` は、形式の版を、それまでのどの版よりも新しい時刻にすること。')
+    expect(REQUIREMENTS).toContain('文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）か、刊行するスキーマの説明が変わったとき、`GRS` は、`IMPS-1013` の 3 つの数のうち当たる最も上の数を 1 つ上げ、上げた数より下の数を 0 にすること。')
     expect(VERSION_TABLE).toContain('1 つの変更要求の中で版を上げるのは 1 度だけとする')
     expect(REQUIREMENTS).toContain('は、版を上げても古い形の文書を読み替えない')
   })
 
-  // Why: CR-699 (JDG-1677) made the version an RFC 3339 UTC instant; check 76 holds the same shape.
+  // Why: CR-905 (JDG-4704) made the version semver; check 76 holds the same shape.
   // Spec: IMPS-1381
-  it('FR-073 / JDG-1677: the schema version (the newest x-grsChanges version) is the manifest version, and it is an instant in YYYY-MM-DDTHH:MM:SSZ', () => {
-    expect(SCHEMA_VERSION).toBe(MANIFEST['schemaVersion'])
-    expect(SCHEMA_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
+  it('FR-073 / JDG-4704: the schema version (the last x-grsChanges version) is the manifest version, and it is semver', () => {
+    expect(SCHEMA_VERSION).toBe(MANIFEST['grsJsonVersion'])
+    expect(SCHEMA_VERSION).toMatch(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
   })
 
   // Spec: IMPS-1382
@@ -200,7 +200,7 @@ describe('X-10 FR-073 / T-297 / JDG-1206: the old shape is refused, not read acr
   })
 
   it('FR-073: the written GRS JSON names the version the schema holds', () => {
-    expect(JSON.parse(jsonFromDocument(readOk(textOf(twoTasks()))))['schemaVersionUtc']).toBe(SCHEMA_VERSION)
+    expect(JSON.parse(jsonFromDocument(readOk(textOf(twoTasks()))))['grsJsonVersion']).toBe(SCHEMA_VERSION)
   })
 })
 

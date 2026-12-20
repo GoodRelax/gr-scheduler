@@ -13,7 +13,7 @@ import {
   pageNotConnectedResult,
 } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
-import { relayPageVersionsOf } from './relay-page-versions'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -204,8 +204,8 @@ class FakePage {
     this.sendFrame(0x1, Buffer.from(JSON.stringify(message), 'utf8'))
   }
 
-  presentKey(key: string, documentSchema: string = DOCUMENT_SCHEMA): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...relayPageVersionsOf(documentSchema) } })
+  presentKey(key: string): void {
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...RELAY_PAGE_VERSIONS } })
   }
 
   notice(notice: unknown): void {
@@ -239,7 +239,7 @@ class FakePage {
 
 const defaultAnswerer: Answerer = (call) => {
   const method = String(call['method'])
-  if (method === 'agentApiVersionUtc') return { result: '1.0-fake' }
+  if (method === 'pageAgentApiVersion') return { result: '1.0-fake' }
   if (method === 'watchChanges') return { result: { isEarlierWatchReplaced: false } }
   return { result: { isAccepted: true, stamp: 'stamp-1', value: { method, params: call['params'] } } }
 }
@@ -378,7 +378,7 @@ async function connectPage(answerer: Answerer = defaultAnswerer): Promise<FakePa
   opened.page.presentKey(keyOf(theRelay().pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersionUtc')
+    const result = await client.callTool('pageAgentApiVersion')
     if (!isPageNotConnected(result)) return opened.page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)

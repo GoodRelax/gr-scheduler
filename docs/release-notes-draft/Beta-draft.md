@@ -106,7 +106,7 @@ The main renames of the Agent API:
 |---|---|
 | `readDelayDiagnostics`, `runDelayDiagnostics`, `issueDelayFixes` | `readDelayDiagnosis`, `runDelayDiagnosis`, `applyFixProposals` |
 | `readShownTasks` | `readDrawnTasks` |
-| `agentApiVersion`, `schemaVersion` | `agentApiVersionUtc`, `schemaVersionUtc` |
+| `agentApiVersion`, `schemaVersion` | `pageAgentApiVersion`, `newestKnownGrsJsonVersion` |
 | `readSchema`: `which`, `full` | `part`, `returnsWholeSchema` |
 | `readDocument`: `includeCarry` | `includesPassthrough` |
 | `readSearchRows`, `readTableRows`: `filters` | `followsScreenFiltersAndSort` (a boolean) |

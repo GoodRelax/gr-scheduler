@@ -38,7 +38,7 @@ test('SCN-46 SCN-47 SCN-48 SCN-51 UC-012 let an AI agent edit (FR-028, FR-064 T-
 
   let stamp: Record<string, unknown> = {}
   await test.step('SCN-46 UC-012.OK: the agent reads the version and checks it knows it (AM-1, AM-4, AG-1)', async () => {
-    const version = await call<Outcome>(page, 'return api.agentApiVersionUtc')
+    const version = await call<Outcome>(page, 'return api.pageAgentApiVersion')
     expect(version.threw).toBe(false)
     expect(version.value).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
     stamp = (await call<Outcome>(page, 'return api.readStamp()')).value

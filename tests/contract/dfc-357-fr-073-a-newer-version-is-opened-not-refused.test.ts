@@ -3,16 +3,17 @@
 import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
+import { comparedVersions, minorAfter } from '../fixtures/grs-json-version'
 
 // Why: read off the bundled startup template rather than typed here, so
 // moving the manuscript's version moves these cases with it.
-const GREATEST_KNOWN: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
+const GREATEST_KNOWN: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion
 
 const COLUMN_FROM_THE_FUTURE = 'aColumnNoBuildOfThisToolCanRead'
 
-// Why: built from GREATEST_KNOWN by FR-073's string-comparison rule, rather
-// than a literal, so it stays newer however far the version moves.
-const NEWER_THAN_KNOWN = `9${GREATEST_KNOWN.slice(1)}`
+// Why: built from GREATEST_KNOWN as the next minor (IMPS-1001), rather than a
+// literal, so it stays newer however far the version moves.
+const NEWER_THAN_KNOWN = minorAfter(GREATEST_KNOWN)
 
 function templateCopy(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(startupTemplate)) as Record<string, unknown>
@@ -20,7 +21,7 @@ function templateCopy(): Record<string, unknown> {
 
 function handed(version: string, isColumnPlanted = true): string {
   const root = templateCopy()
-  root['schemaVersionUtc'] = version
+  root['grsJsonVersion'] = version
   const schedule = root['scheduleData'] as { tasks: Record<string, unknown>[] }
   const first = schedule.tasks[0]
   if (first === undefined) throw new Error('the startup template holds no task to plant on')
@@ -30,7 +31,7 @@ function handed(version: string, isColumnPlanted = true): string {
 
 describe('DFC-357 / FR-073 -- a version newer than this build is opened, not refused', () => {
   it('sanity: the fixture is newer than the version this build knows', () => {
-    expect(NEWER_THAN_KNOWN > GREATEST_KNOWN).toBe(true)
+    expect(comparedVersions(NEWER_THAN_KNOWN, GREATEST_KNOWN)).toBeGreaterThan(0)
   })
 
   // Spec: IMPS-1002, IMPS-1008
@@ -63,7 +64,7 @@ describe('DFC-357 / FR-073 -- a version newer than this build is opened, not ref
 
   it('still refuses a newer document whose fault is not an unknown key', () => {
     const root = templateCopy()
-    root['schemaVersionUtc'] = NEWER_THAN_KNOWN
+    root['grsJsonVersion'] = NEWER_THAN_KNOWN
     const schedule = root['scheduleData'] as { tasks: Record<string, unknown>[] }
     const first = schedule.tasks[0]
     if (first === undefined) throw new Error('the startup template holds no task to spoil')

@@ -63,7 +63,7 @@ const TEMPLATE_PATH = join(
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersionUtc: unknown
+  readonly grsJsonVersion: unknown
   readonly scheduleData: { readonly project: object; readonly calendars: unknown; readonly [key: string]: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
@@ -118,7 +118,7 @@ function fixtureDocument(): Document {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project as Record<string, unknown>
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),

@@ -7,7 +7,7 @@ import { validateDocument } from '../fixtures/grs-document'
 
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; schemaVersionUtc: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 // Why: `settings` holds beta documentSettings keys (dayWidthPx, scrollPosition, ...), merged over the template's.
 export interface TaskGroupsDocument {
@@ -39,7 +39,7 @@ export function taskGroupsDocument(asked: TaskGroupsDocument): string {
   const { resources: _resources, assignments: _assignments, ...scheduleData } = TEMPLATE.scheduleData
   const built = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: TEMPLATE.documentStamp,
     documentSettings: {
       ...TEMPLATE.documentSettings,

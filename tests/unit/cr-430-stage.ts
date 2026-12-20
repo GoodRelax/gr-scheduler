@@ -112,7 +112,7 @@ export function benchDocument(settings: Record<string, unknown> = {}): Document 
   const rows = tasks.map((one) => taskGroupIdOf(one.uid))
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: structuredClone(template['documentStamp']),
     documentSettings: {
       ...structuredClone(template['documentSettings']),

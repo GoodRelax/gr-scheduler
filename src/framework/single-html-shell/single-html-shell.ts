@@ -59,7 +59,7 @@ import { startupChoiceAsRead } from './document-intake'
 import {
   EMBEDDED_DOCUMENT_ELEMENT_ID,
   GREATEST_KNOWN_SCHEMA_VERSION,
-  readBuildVersionUtc,
+  readPageBuiltAt,
   STARTUP_TEMPLATE_ELEMENT_ID,
 } from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
@@ -472,7 +472,7 @@ function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerNa
     const writerName = callerName ?? UNNAMED_AGENT_WRITER
     const held = byName.get(writerName)
     if (held !== undefined) return held
-    const made = installAgentApi({ ...running.agentApiSeams(), writerName, schemaVersion, buildVersion: readBuildVersionUtc() })
+    const made = installAgentApi({ ...running.agentApiSeams(), writerName, schemaVersion, buildVersion: readPageBuiltAt() })
     byName.set(writerName, made)
     return made
   }

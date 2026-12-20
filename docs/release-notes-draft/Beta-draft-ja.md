@@ -106,7 +106,7 @@ Agent API の主な改名:
 |---|---|
 | `readDelayDiagnostics`・`runDelayDiagnostics`・`issueDelayFixes` | `readDelayDiagnosis`・`runDelayDiagnosis`・`applyFixProposals` |
 | `readShownTasks` | `readDrawnTasks` |
-| `agentApiVersion`・`schemaVersion` | `agentApiVersionUtc`・`schemaVersionUtc` |
+| `agentApiVersion`・`schemaVersion` | `pageAgentApiVersion`・`newestKnownGrsJsonVersion` |
 | `readSchema` の `which`・`full` | `part`・`returnsWholeSchema` |
 | `readDocument` の `includeCarry` | `includesPassthrough` |
 | `readSearchRows`・`readTableRows` の `filters` | `followsScreenFiltersAndSort`（真偽の値） |

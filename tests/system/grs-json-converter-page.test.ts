@@ -24,7 +24,9 @@ const QUIET_MS = 2_000
 
 const readText = (path: string): string => readFileSync(path, 'utf8').replace(/^﻿/, '')
 const CHANGES: Obj[] = JSON.parse(readText(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')))['x-grsChanges'] ?? []
-const BETA_VERSION: string = CHANGES[CHANGES.length - 1]?.version ?? 'x-grsChanges is empty'
+// Why: until wave 2 the converter writes the pre-release beta: the one ledger row in the instant form (CR-905 1.3).
+const INSTANT_ROWS: Obj[] = CHANGES.filter((row: Obj) => typeof row.grsJsonVersion === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.grsJsonVersion))
+const BETA_VERSION: string = INSTANT_ROWS.length === 1 ? INSTANT_ROWS[0]?.grsJsonVersion : 'not exactly one x-grsChanges row in the UTC instant form'
 
 const ALPHA_SAMPLE = join(ROOT, 'studies', '85-grs-json-converter-page', 'alpha-sample.json')
 const ALPHA_WITH_NOTES = join(ROOT, 'tests', 'fixtures', 'alpha', 'sample-small-website-renewal.ja.json')

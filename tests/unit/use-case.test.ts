@@ -63,7 +63,7 @@ const DEFAULT_SETTINGS: Record<string, unknown> = (() => {
 // only the keys the aggregates touch.
 const documentOf = (part: Record<string, unknown> = {}): Document =>
   ({
-    schemaVersionUtc: '2026-11-29T06:07:34Z',
+    grsJsonVersion: '2026-11-29T06:07:34Z',
     scheduleData: {
       project: { title: 'A' },
       // Why: not an empty array -- table T-050 requires at least one
@@ -555,7 +555,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         ...built.loop.agentApiSeams(),
         writerName,
         '$schema': TEMPLATE['$schema'],
-        schemaVersion: TEMPLATE.schemaVersionUtc,
+        schemaVersion: TEMPLATE.grsJsonVersion,
       } as never)
     const outside = apiFor('use-case WS-2 writer')
     const inside = apiFor('use-case WS-2 subscriber')

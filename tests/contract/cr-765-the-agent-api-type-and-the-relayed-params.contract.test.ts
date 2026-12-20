@@ -57,15 +57,15 @@ const noNotice = (): void => undefined
 
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
   // Spec: IMPS-1059
-  it('agentApiVersion is the date-time the prose of T-107 gives and the manuscript declares (JDG-2741)', () => {
-    expect(installAgentApi(stubbedWiring).agentApiVersionUtc).toBe('2026-12-13T07:53:34Z')
-    expect(MANUSCRIPT.version).toBe('2026-12-13T07:53:34Z')
-    expect(MANUSCRIPT.version).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
-    expect(PRINTED).toContain('いまの版は `2026-12-13T07:53:34Z` である（`AM-1` が返す値）')
+  it('pageAgentApiVersion is the semver the prose of T-107 gives and the manuscript declares (JDG-2741, CR-905)', () => {
+    expect(installAgentApi(stubbedWiring).pageAgentApiVersion).toBe('1.0.0')
+    expect(MANUSCRIPT.version).toBe('1.0.0')
+    expect(MANUSCRIPT.version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
+    expect(PRINTED).toContain('いまの版は `1.0.0` である（`AM-1` が返す値）')
   })
 
-  it('schemaVersion is the format version the page was wired with (AM-2)', () => {
-    expect(installAgentApi(stubbedWiring).schemaVersionUtc).toBe(SCHEMA_VERSION_HELD)
+  it('newestKnownGrsJsonVersion is the format version the page was wired with (AM-2)', () => {
+    expect(installAgentApi(stubbedWiring).newestKnownGrsJsonVersion).toBe(SCHEMA_VERSION_HELD)
   })
 })
 
@@ -91,8 +91,8 @@ describe('the AgentApi value has exactly the 22 members of T-107 the page holds 
 describe('the AgentApi type, member by member (T-107)', () => {
   it('has 28 members and the published AgentApi is the same type', () => {
     expectTypeOf<keyof AgentApi>().toEqualTypeOf<
-      | 'agentApiVersionUtc'
-      | 'schemaVersionUtc'
+      | 'pageAgentApiVersion'
+      | 'newestKnownGrsJsonVersion'
       | 'readDocument'
       | 'readStamp'
       | 'readSelection'
@@ -123,8 +123,8 @@ describe('the AgentApi type, member by member (T-107)', () => {
   })
 
   it('the two properties are a number and a string', () => {
-    expectTypeOf<AgentApi['agentApiVersionUtc']>().toEqualTypeOf<string>()
-    expectTypeOf<AgentApi['schemaVersionUtc']>().toEqualTypeOf<string>()
+    expectTypeOf<AgentApi['pageAgentApiVersion']>().toEqualTypeOf<string>()
+    expectTypeOf<AgentApi['newestKnownGrsJsonVersion']>().toEqualTypeOf<string>()
   })
 
   it('the readers return what the return column names', () => {
@@ -186,7 +186,8 @@ describe('the AgentApi type, member by member (T-107)', () => {
       | 'sentName'
       | 'replacementName'
       | 'converterUrl'
-      | 'knownSchemaVersionUtc'
+      | 'newestKnownGrsJsonVersion'
+      | 'oldestReadableGrsJsonVersion'
       | 'missingTaskUids'
       | 'cause'
       | 'jsonPointer'
@@ -227,7 +228,7 @@ describe('RelayedParams: what the relay carries to each member is the argument c
 
   it('watchChanges carries nothing -- the relay reads waitMilliseconds itself and the page supplies the receiver', () => {
     expectTypeOf<RelayedParams['watchChanges']>().toEqualTypeOf<{}>()
-    expectTypeOf<RelayedParams['agentApiVersionUtc']>().toEqualTypeOf<{}>()
+    expectTypeOf<RelayedParams['pageAgentApiVersion']>().toEqualTypeOf<{}>()
   })
 })
 
@@ -257,13 +258,13 @@ describe('answerRelayedCall hands the named params to the member in the order th
   it('a property comes back as its value, and watchChanges is given a receiver of the page\'s own', async () => {
     const received: unknown[] = []
     const fake = {
-      agentApiVersionUtc: 4,
+      pageAgentApiVersion: 4,
       watchChanges: (receive: unknown): unknown => {
         received.push(receive)
         return { isEarlierWatchReplaced: false, stopWatching: () => true }
       },
     } as unknown as AgentApi
-    expect(await answerRelayedCall(fake, { member: 'agentApiVersionUtc', params: {} }, noNotice)).toEqual({ result: 4 })
+    expect(await answerRelayedCall(fake, { member: 'pageAgentApiVersion', params: {} }, noNotice)).toEqual({ result: 4 })
     expect(await answerRelayedCall(fake, { member: 'watchChanges', params: {} }, noNotice)).toEqual({
       result: { isEarlierWatchReplaced: false },
     })

@@ -2095,6 +2095,11 @@ NOT_STORED_TARGETS = {
     # CR-851: S-638, the converter's place on that page, fills {converterUrl}
     # of RS-91 (JDG-3306, JDG-3307) in the same unit for the same reason.
     'NOT_STORED_DOWNLOAD_ADDRESS': (['S-350', 'S-638'], READ_WHERE_IT_STANDS),
+    # CR-905 (JDG-4703, AV-3): GRS Relay's readSchema refuses an older major with
+    # grsJsonVersionTooOld and adds the converter's place, the same value RS-91
+    # fills. The relay bundle imports nothing of the page's units, so the row
+    # stands again in a relay unit, page-admission.ts.
+    'NOT_STORED_RELAY_CONVERTER_ADDRESS': (['S-638'], READ_WHERE_IT_STANDS),
     # CR-748: the address of the about page, which the help's link above the
     # basics block opens with the help's language (FR-036). It stands in the
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
@@ -3811,6 +3816,10 @@ TARGETS = [
     # reason words' {downloadUrl} (CR-565, FR-073).
     (os.path.join(ADAPTER, 'screen-renderer', 'notices.ts'),
      lambda _erd: not_stored_block('NOT_STORED_DOWNLOAD_ADDRESS'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
+    (os.path.join(FRAMEWORK, 'mcp-relay-server', 'page-admission.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_RELAY_CONVERTER_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-748: the about page's address stands in the unit that builds the
     # help's values and adds the help's language to it (FR-036).

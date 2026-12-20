@@ -20,8 +20,8 @@ type DocumentStamp = WriteRequest['expectedStamp']
 // From docs/spec/_source/agent-api-members.json (table T-107).
 // Spec: T-107, AG-12
 export interface RelayedParams {
-  agentApiVersionUtc: {}
-  schemaVersionUtc: {}
+  pageAgentApiVersion: {}
+  newestKnownGrsJsonVersion: {}
   readDocument: { includesPassthrough: boolean; taskUids: readonly number[]; parts: readonly string[] }
   readStamp: {}
   readSelection: {}

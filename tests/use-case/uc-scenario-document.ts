@@ -22,7 +22,7 @@ export const NAME = {
 
 const TEMPLATE = JSON.parse(readFileSync(resolve('src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as {
   $schema: string
-  schemaVersionUtc: string
+  grsJsonVersion: string
   scheduleData: Record<string, any>
   documentSettings: Record<string, any>
   documentStamp: unknown
@@ -88,7 +88,7 @@ export function scenarioDocument(given: ScenarioDocument): string {
   }))
   const built = {
     $schema: TEMPLATE.$schema,
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: TEMPLATE.documentStamp,
     documentSettings: {
       ...TEMPLATE.documentSettings,

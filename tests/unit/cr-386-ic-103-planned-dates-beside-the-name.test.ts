@@ -188,7 +188,7 @@ function fixtureDocument(planned: readonly Planned[], settings: Readonly<Record<
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: nested({ dayWidthPx: DAY_WIDTH, ...settings }, template.documentSettings),
     scheduleData: {

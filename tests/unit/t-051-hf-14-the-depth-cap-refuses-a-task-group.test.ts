@@ -132,7 +132,7 @@ function chainDocument(): Document {
   if (settings.verticalZoom !== undefined) delete settings.verticalZoom.automaticallyShownDepth
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: settings,
     scheduleData: {

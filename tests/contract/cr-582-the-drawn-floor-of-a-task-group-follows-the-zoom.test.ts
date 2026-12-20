@@ -100,7 +100,7 @@ function documentText(minHeight: number | null): string {
   const rows = [FLOORED, OTHER]
   return JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
       highestIssuedUid: 100,

@@ -25,7 +25,7 @@ const RULE_KEYS_ARE_ARGUMENT_NAMES = '1 つのオブジェクトとし、鍵は�
 const RULE_NOT_BY_HAND =
   '道具の入力の形はその原稿から刷り、手で書かない'
 const RULE_DESCRIPTION_FROM_TABLE = '道具の説明は同表の「何を担うか」の欄の英語（原稿の `en`）から刷り、手で書かない'
-const RULE_EMPTY_OBJECT = '引数を持たないメンバとプロパティ（`agentApiVersionUtc` ・ `schemaVersion`）は空のオブジェクトを受ける'
+const RULE_EMPTY_OBJECT = '引数を持たないメンバとプロパティ（`pageAgentApiVersion` ・ `newestKnownGrsJsonVersion`）は空のオブジェクトを受ける'
 const RULE_WAIT_KEY = '`watchChanges` だけは受け手の代わりに待つ長さ `waitMilliseconds` を受ける（`AG-12` の ⑤）'
 const RULE_WAIT_IS_AM_17 = '表 T-107 の `AM-17` の MCP だけの鍵である'
 
@@ -158,7 +158,7 @@ describe('mcpToolList: one tool per row of T-107, with the input the argument co
     const empty = members.filter((one) => one.arguments.length === 0)
     expect(empty).toHaveLength(10)
     for (const member of empty) expect(toolNamed(member.name).inputSchema.properties, member.id).toEqual({})
-    expect(empty.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['agentApiVersionUtc', 'schemaVersionUtc'])
+    expect(empty.filter((one) => one.isProperty).map((one) => one.name)).toEqual(['pageAgentApiVersion', 'newestKnownGrsJsonVersion'])
   })
 
   it('the members with an argument or an MCP-only key give their keys the types the rule derives', () => {

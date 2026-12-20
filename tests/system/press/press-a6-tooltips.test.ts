@@ -99,7 +99,7 @@ const pressDocument = (options: { readonly time: boolean }): string => {
   }
   const data = sample['scheduleData'] as Record<string, any>
   return JSON.stringify({
-    schemaVersionUtc: sample['schemaVersionUtc'],
+    grsJsonVersion: sample['grsJsonVersion'],
     documentSettings: settings,
     scheduleData: {
       scheduleDataTimeZone: { utcOffset: '+00:00' },

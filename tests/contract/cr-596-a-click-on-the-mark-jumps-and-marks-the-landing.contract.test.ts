@@ -486,7 +486,7 @@ const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = e
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, selection, null)
   const document = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     scheduleData: schedule,
     documentSettings: settings,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
@@ -1539,7 +1539,7 @@ const shellDocument = (rows: readonly ShellTaskGroup[], tasks: readonly (readonl
   const stateOf = (id: string | null): TreeState | undefined => rows.find((one) => one.id === id)?.treeState
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
       highestIssuedUid: 1000,

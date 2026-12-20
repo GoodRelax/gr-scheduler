@@ -33,7 +33,7 @@ const DAY_WIDTH_MAX = Number(SETTINGS_BOUNDS['dayWidthPx']?.max)
 
 const documentOf = (part: Record<string, unknown> = {}): Document =>
   ({
-    schemaVersionUtc: '1',
+    grsJsonVersion: '1',
     scheduleData: {
       scheduleDataTimeZone: { utcOffset: '+00:00' },
       highestIssuedUid: 9,

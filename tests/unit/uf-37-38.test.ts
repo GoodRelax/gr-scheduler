@@ -66,8 +66,8 @@ const T_052_DR2 = [
 ] as const
 
 // Spec: FR-073
-// Why: CR-699 (JDG-1677) made the format version an RFC 3339 UTC instant.
-const FR_073_FORMAT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+// Why: CR-905 (JDG-4704) made the format version a semver version of three numbers (IMPS-1012).
+const FR_073_FORMAT = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 
 // Why: FR-067 keeps the embedded content out of the body and CN-8 gives
 // the artifact a policy, so the container's type must never be one of these.
@@ -292,7 +292,7 @@ describe('the rosters these cases walk are the ones the tables state', () => {
 
   it('reads a bundled template that is a whole GRS JSON document (FR-027)', () => {
     expect(validateDocument(TEMPLATE).errors).toEqual([])
-    expect(String(TEMPLATE['schemaVersionUtc'])).toMatch(FR_073_FORMAT)
+    expect(String(TEMPLATE['grsJsonVersion'])).toMatch(FR_073_FORMAT)
     expect((templateSchedule['tasks'] as unknown[]).length).toBeGreaterThan(0)
   })
 })
@@ -394,7 +394,7 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
     const present = Object.keys(JSON.parse(jsonFromDocument(SMALL)) as Root)
     expect(Object.keys(payload).sort()).toEqual([...present].sort())
     expect(Object.keys(payload)[0], 'the address first').toBe('$schema')
-    for (const key of ['schemaVersionUtc', 'scheduleData', 'documentSettings', 'documentStamp']) expect(payload, key).toHaveProperty(key)
+    for (const key of ['grsJsonVersion', 'scheduleData', 'documentSettings', 'documentStamp']) expect(payload, key).toHaveProperty(key)
   })
 
   it('writes every present key of the schedule-data group, and no empty list', async () => {
@@ -437,8 +437,8 @@ describe('BT-1 of table T-034 -- the payload is what the application itself read
     const html = await exported(PLAIN_SHELL, ID, SMALL)
     const container = onlyContainer(html, ID)
     const payload = JSON.parse(container.payload) as Root
-    expect(payload['schemaVersionUtc']).toBe(TEMPLATE['schemaVersionUtc'])
-    expect(String(payload['schemaVersionUtc'])).toMatch(FR_073_FORMAT)
+    expect(payload['grsJsonVersion']).toBe(TEMPLATE['grsJsonVersion'])
+    expect(String(payload['grsJsonVersion'])).toMatch(FR_073_FORMAT)
     // Why: two copies of one fact is the failure FR-073 is about -- a
     // build that cannot tell a broken document from an old one.
     expect(container.startTag.toLowerCase()).not.toContain('version')

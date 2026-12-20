@@ -39,7 +39,7 @@ export function surfaceOfEntrance(entry: string): string {
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersionUtc: unknown
+  readonly grsJsonVersion: unknown
   readonly scheduleData: { readonly scheduleDataTimeZone: unknown; readonly project: object; readonly calendars: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
@@ -74,7 +74,7 @@ export function stageDocument(): Document {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project as Record<string, unknown>
   return {
     $schema: template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,

@@ -77,7 +77,7 @@ const wordOf = (group: string, key: string): Words => {
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; schemaVersionUtc: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 // Why: beta reads T00:00:00 as the end of the day before (JDG-3342), so a day runs from its 08:00 to its 17:00.
 const day = (dayOfMonth: number, time = '08:00:00'): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T${time}`
@@ -120,7 +120,7 @@ function fixture(): string {
   ]
   const built = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: TEMPLATE.documentStamp,
     documentSettings: {
       ...TEMPLATE.documentSettings,

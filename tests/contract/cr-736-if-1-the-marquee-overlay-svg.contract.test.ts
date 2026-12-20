@@ -244,7 +244,7 @@ describe('IF-1: the overlay has the size, viewBox and clip of the picture beneat
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersionUtc: unknown
+  readonly grsJsonVersion: unknown
   readonly scheduleData: { readonly scheduleDataTimeZone: object; readonly project: Readonly<Record<string, unknown>>; readonly calendars: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
@@ -283,7 +283,7 @@ function shellDocument(): Document {
   const template = structuredClone(TEMPLATE)
   return {
     $schema: template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),

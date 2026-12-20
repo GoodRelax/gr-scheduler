@@ -51,7 +51,7 @@ function kindOf(row: string): string {
   return name
 }
 
-const BUILT_VERSION: string = startupTemplate.schemaVersionUtc
+const BUILT_VERSION: string = startupTemplate.grsJsonVersion
 
 /** @purity pure */
 function templateDocument(): Document {

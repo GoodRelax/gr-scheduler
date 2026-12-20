@@ -35,7 +35,7 @@
   - 自由: パレットの色に加えて {"type": "custom", "light": {"hexColor": "#rrggbb"} } の形の色も使ってよい（16 進は小文字。明るいテーマの色だけを書く。暗いテーマの色は GRS が計算する）。原本に近くなるが、GRS の色の選び肢には無い色になる
 
 # 作り方
-1. grs-skeleton.json を丸ごと写し、次の所だけを書き換える。それ以外の値（"$schema"・calendars・schemaVersionUtc など）は変えず、"$schema" を先頭の鍵のまま残す。"$schema" の無い文書を GRS は開かない。
+1. grs-skeleton.json を丸ごと写し、次の所だけを書き換える。それ以外の値（"$schema"・calendars・grsJsonVersion など）は変えず、"$schema" を先頭の鍵のまま残す。"$schema" の無い文書を GRS は開かない。
    - scheduleData.project の name / title / startDate / statusDate
    - scheduleData.highestIssuedUid: 消す（GRS が開くときに文書の uid の最大値を取る）
    - scheduleData.tasks / taskGroups

@@ -22,7 +22,9 @@ const readText = (path: string): string => readFileSync(path, 'utf8').replace(/^
 const readJson = (path: string): any => JSON.parse(readText(path))
 
 const CHANGES: Obj[] = readJson(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'))['x-grsChanges'] ?? []
-const BETA_VERSION: string = CHANGES[CHANGES.length - 1]?.version ?? 'x-grsChanges is empty'
+// Why: until wave 2 the converter writes the pre-release beta: the one ledger row in the instant form (CR-905 1.3).
+const INSTANT_ROWS: Obj[] = CHANGES.filter((row: Obj) => typeof row.grsJsonVersion === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.grsJsonVersion))
+const BETA_VERSION: string = INSTANT_ROWS.length === 1 ? INSTANT_ROWS[0]?.grsJsonVersion : 'not exactly one x-grsChanges row in the UTC instant form'
 
 const ALPHA_SAMPLE = join(ROOT, 'studies', '85-grs-json-converter-page', 'alpha-sample.json')
 const ALPHA_WITH_NOTES = join(ROOT, 'tests', 'fixtures', 'alpha', 'sample-small-website-renewal.ja.json')
@@ -581,15 +583,29 @@ describe('JCR-21 build_converter_page.py --check', () => {
     expect(r.status).toBe(1)
     expect(r.out).toContain('index.html')
   })
-  it('JCR-21 / JCR-3: a new last x-grsChanges version makes grs-json-versions.json stale for --check', () => {
+  it('JCR-21 / JCR-3: a new value of the UTC instant x-grsChanges row makes grs-json-versions.json stale for --check', () => {
     const cwd = mirror()
     const schemaPath = join(cwd, 'docs', 'spec', '_source', 'grs-document.schema.json')
     const schema = readJson(schemaPath)
-    schema['x-grsChanges'] = [...schema['x-grsChanges'], { ...schema['x-grsChanges'].at(-1), version: '2099-12-31T23:59:59Z' }]
+    schema['x-grsChanges'] = schema['x-grsChanges'].map((row: Obj) =>
+      row.grsJsonVersion === BETA_VERSION ? { ...row, grsJsonVersion: '2099-12-31T23:59:59Z' } : row)
     writeFileSync(schemaPath, JSON.stringify(schema, null, 2))
     const r = buildIn(cwd, ['--check'])
     expect(r.status).toBe(1)
     expect(r.out).toContain('grs-json-versions.json')
+  })
+  it('CR-905 1.3: a second x-grsChanges row in the UTC instant form stops the build with a reason and writes no copy', () => {
+    const cwd = mirror()
+    const schemaPath = join(cwd, 'docs', 'spec', '_source', 'grs-document.schema.json')
+    const schema = readJson(schemaPath)
+    schema['x-grsChanges'] = [...schema['x-grsChanges'], { ...schema['x-grsChanges'][0], grsJsonVersion: '2099-12-31T23:59:59Z' }]
+    writeFileSync(schemaPath, JSON.stringify(schema, null, 2))
+    const versions = join(cwd, 'tools', 'grs-json-converter', 'grs-json-versions.json')
+    const before = hashOf(versions)
+    const r = buildIn(cwd, [])
+    expect(r.status).not.toBe(0)
+    expect(r.out).toContain('exactly one')
+    expect(hashOf(versions)).toBe(before)
   })
   it('JCR-3: an empty x-grsChanges stops the build with a reason and writes no copy', () => {
     const cwd = mirror()

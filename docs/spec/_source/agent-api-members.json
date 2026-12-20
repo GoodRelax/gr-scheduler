@@ -10,7 +10,7 @@
   "Rows are in the order the tables print them and the code declares them, which is not the numeric order. ONE STRING IS ONE PRINTED LINE.",
   "The rules about the Agent API are NOT here -- table T-035 (AG-n) and the requirements the `source` cells name hold them."
  ],
- "version": "2026-12-13T07:53:34Z",
+ "version": "1.0.0",
  "memberTypes": {
   "property": {
    "ja": "プロパティ"
@@ -33,7 +33,7 @@
    "en": [
     "Call readPageUrl first when the person asks for the address (URL) of the GRS page and before any work starts. readPageUrl answers even before a GRS page connects, with pageUrl, the whole address the person opens to connect the GRS page to GRS Relay, and isPageConnected, which says whether a GRS page holds a connection to GRS Relay now.",
     "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
-    "Then read agentApiVersionUtc. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 15 s after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
+    "Then read pageAgentApiVersion. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 15 s after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
     "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
     "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; the whole schemas are large, so read the whole schemas only when the parts are not enough.",
     "Read in small pieces: readSearchRows returns one page of the Search Window as the person sees the Search Window (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
@@ -156,7 +156,7 @@
     "**`Agent API` は 1 つの面に 30 のメンバをフラットに並べる。**",
     "用途別に分けない理由は Chapter 5.2 が持つ（`R2.5`）。",
     "いまの版は `{version}` である（`AM-1` が返す値）。",
-    "版は、文書の形式の版（`FR-073`）と同じ書式の日時である —— 呼び方が変われば、版はそれまでのどの版よりも新しい時刻になる（表 T-035 の `AG-1`）。",
+    "版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。",
     "版の決め方と上げ方は `docs/development-rules/10-versions.md` の表が持つ。",
     "⭐ **呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない。",
     "境界値は Chapter 6.1 が持つ。"
@@ -168,19 +168,19 @@
     "group": {
      "ja": "版"
     },
-    "name": "agentApiVersionUtc",
+    "name": "pageAgentApiVersion",
     "memberType": "property",
     "purity": "semi-pure-immutable",
     "arguments": [],
     "returns": "string",
     "carries": {
      "ja": [
-      "`Agent API` の版 —— `schemaVersion` と同じ書式の日時の文字列（`YYYY-MM-DDTHH:MM:SSZ`）。",
+      "このページの `Agent API` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `1.0.0`）。",
       "呼ぶ側が `readPageUrl`（`AM-36`）の次に読む"
      ],
      "en": [
-      "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ.",
-      "Read agentApiVersionUtc right after readPageUrl."
+      "The Agent API version of this page, a semver MAJOR.MINOR.PATCH (for example 1.0.0).",
+      "Read pageAgentApiVersion right after readPageUrl."
      ]
     },
     "source": {
@@ -192,19 +192,20 @@
     "group": {
      "ja": "版"
     },
-    "name": "schemaVersionUtc",
+    "name": "newestKnownGrsJsonVersion",
     "memberType": "property",
     "purity": "semi-pure-immutable",
     "arguments": [],
     "returns": "string",
     "carries": {
      "ja": [
-      "この版の `GRS` が読み書きする文書の形式の版。",
-      "いま開いている文書が持つ値は `AM-3` で読む"
+      "このページの `GRS` が知る最新の `GRS JSON` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `1.0.0`）。",
+      "この版の `GRS` が書く文書の形式の版でもある。",
+      "いま開いている文書が持つ版（`grsJsonVersion`）は `AM-3` で読む"
      ],
      "en": [
-      "The version of the GRS JSON format the connected GRS reads and writes.",
-      "The open document carries the document's own schemaVersionUtc, which readDocument returns."
+      "The newest GRS JSON version the GRS of this page knows, a semver MAJOR.MINOR.PATCH (for example 1.0.0); the GRS of this page writes documents in this version.",
+      "The open document carries the document's own version, grsJsonVersion, which readDocument returns."
      ]
     },
     "source": {
@@ -302,20 +303,30 @@
        "ja": "真ならスキーマの本文の全部を返す（資源と同じ本文） —— `defs` より先に効く",
        "en": "true returns the whole schema text, the same as the resource; returnsWholeSchema wins over defs"
       }
+     },
+     {
+      "name": "requestedGrsJsonVersion",
+      "type": "string",
+      "meaning": {
+       "ja": "任意 —— AI が編集するファイルの `grsJsonVersion`（semver、例 `1.0.0`）—— 取次は、メジャーが自分のスキーマより大きければ `grsJsonVersionTooNew` で、小さければ `grsJsonVersionTooOld` で拒み、マイナーかパッチだけが大きければスキーマに注を添えて返す（JDG-4703）",
+       "en": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 1.0.0). A greater major than the schema of GRS Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
+      }
      }
     ],
     "returns": "string",
     "carries": {
      "ja": [
       "取次が中に持つスキーマを部分ごとに返す（CR-802）。",
-      "`defs` も `full` も無ければ目次を返す —— 一番上の鍵と、`$defs` の名を 1 つに 1 行の説明で、文書のスキーマの版（`schemaVersion`）と共に。",
+      "`defs` も `full` も無ければ目次を返す —— 一番上の鍵と、`$defs` の名を 1 つに 1 行の説明で、スキーマの `GRS JSON` の版（答えの頭の `grsJsonVersion`）と共に。",
+      "`requestedGrsJsonVersion` を渡せば、取次はそのメジャーを自分のスキーマのメジャーと比べてから答える（表 T-035 の `AG-12` の ④、JDG-4703）。",
       "`defs` を渡せばその定義だけを、それが `$ref` で指すほかの定義の名と共に返し、`full` が真なら本文の全部（資源 `grs-document.schema.json`・`grs-commands.schema.json` と同じ本文）を返す。",
       "`which` が `notes` なら、書く前に読む短い注意を返す。",
       "ページはこのメンバを持たない（表 T-035 の `AG-12` の ④）—— 取次が中に持つものだけで答えるので、ページが繋がる前にも答える。"
      ],
      "en": [
       "Returns a JSON Schema the relay carries, in parts.",
-      "With neither defs nor returnsWholeSchema readSchema returns a table of contents: the top-level keys and every definition name with one line about the definition, and the document schema version (schemaVersionUtc).",
+      "With neither defs nor returnsWholeSchema readSchema returns a table of contents: the top-level keys and every definition name with one line about the definition, and the GRS JSON version of the schema (grsJsonVersion).",
+      "Pass requestedGrsJsonVersion, the grsJsonVersion of the file you edit: a greater major than the schema is refused with grsJsonVersionTooNew, a smaller major with grsJsonVersionTooOld and the converter page (converterUrl), and a newer minor or patch returns the schema with a note.",
       "With defs readSchema returns only the named definitions, with the names of the other definitions the named definitions refer to; with returnsWholeSchema true readSchema returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json.",
       "With part 'notes' readSchema returns the short notes to read before writing.",
       "readSchema works even before a page is connected; the schemas are the schemas of the page the relay serves."
@@ -1536,7 +1547,7 @@
       "name": "documentFaults",
       "type": "readonly { readonly jsonPointer: string; readonly reason: RefusalReason; readonly message: string }[]",
       "meaning": {
-       "ja": "インポートした文書の欠陥ごとの拒否 —— `reason` が `schemaViolation`・`documentInvalid`・`formatTooNew` のときだけ持ち、1 つの欠陥は `jsonPointer`（文書の中の誤りの所、JSON Pointer）・`reason`・`message` を持つ"
+       "ja": "インポートした文書の欠陥ごとの拒否 —— `reason` が `schemaViolation`・`documentInvalid` のときと、`grsJsonVersionTooNew` で読めなかった項目があるとき（メジャーが同じで新しい文書、`FR-360`）だけ持ち、1 つの欠陥は `jsonPointer`（文書の中の誤りの所、JSON Pointer）・`reason`・`message` を持つ —— メジャーが大きくて中身を見ずに拒んだときは持たない"
       },
       "optional": true
      },
@@ -1600,15 +1611,23 @@
       "name": "converterUrl",
       "type": "string",
       "meaning": {
-       "ja": "α の文書を β の形に変換するページの URL（`formatTooOld` のとき）"
+       "ja": "古い形式の文書を、この造りが読む形式に変換するページの URL（`grsJsonVersionTooOld` のとき、`S-638`）"
       },
       "optional": true
      },
      {
-      "name": "knownSchemaVersionUtc",
+      "name": "newestKnownGrsJsonVersion",
       "type": "string",
       "meaning": {
-       "ja": "この造りが知る GRS JSON の形の版（`formatTooNew`・`formatTooOld` のとき）"
+       "ja": "この造りが知る最新の `GRS JSON` の版（semver、`grsJsonVersionTooNew` のとき） —— `AM-2` と同じ値"
+      },
+      "optional": true
+     },
+     {
+      "name": "oldestReadableGrsJsonVersion",
+      "type": "string",
+      "meaning": {
+       "ja": "この造りが読む最も古い `GRS JSON` の版（semver、`grsJsonVersionTooOld` のとき） —— `newestKnownGrsJsonVersion` のメジャーに `.0.0` を付けた版"
       },
       "optional": true
      },
@@ -1774,15 +1793,15 @@
       }
      },
      {
-      "type": "'formatTooNew'",
+      "type": "'grsJsonVersionTooNew'",
       "meaning": {
-       "ja": "GRS JSON の形の版がこの造りの知る版より新しく、スキーマにも合わない"
+       "ja": "`GRS JSON` の版のメジャーがこの造りの知る最新の版のメジャーより大きいか、メジャーが同じで新しく、読めなかった項目がある"
       }
      },
      {
-      "type": "'formatTooOld'",
+      "type": "'grsJsonVersionTooOld'",
       "meaning": {
-       "ja": "GRS JSON の形の版がこの造りの読む版より古い（α の文書）"
+       "ja": "`GRS JSON` の版のメジャーがこの造りの読む最も古い版のメジャーより小さいか、文書が `grsJsonVersion` を持たない"
       }
      },
      {

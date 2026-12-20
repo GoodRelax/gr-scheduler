@@ -684,7 +684,7 @@ test('DFC-160: the entrances at the head of the task group panel stand apart, in
 
 const AGENT_API_ENTRANCE = 'IC-20'
 
-const AM_2 = 'schemaVersionUtc'
+const AM_2 = 'grsJsonVersion'
 const AM_3 = 'readDocument'
 const AM_11 = 'exportJson'
 const AM_13 = 'exportSvg'
@@ -903,7 +903,7 @@ async function versionReadings(
         return { refusal: `${asked.module} publishes no documentFromJson`, ...empty, greatest }
       }
       const parsed = JSON.parse(written.value) as Record<string, unknown>
-      const own = typeof parsed.schemaVersionUtc === 'string' ? parsed.schemaVersionUtc : ''
+      const own = typeof parsed.grsJsonVersion === 'string' ? parsed.grsJsonVersion : ''
       const later = `${String(Number(greatest.slice(0, 4)) + 1)}${greatest.slice(4)}`
       const reading = (text: string): string => {
         const out = codec.documentFromJson(text, greatest)
@@ -915,7 +915,7 @@ async function versionReadings(
         own,
         later,
         asWritten: reading(written.value),
-        ahead: reading(JSON.stringify({ ...parsed, schemaVersionUtc: later })),
+        ahead: reading(JSON.stringify({ ...parsed, grsJsonVersion: later })),
       }
     },
     names,
@@ -927,10 +927,10 @@ test('DFC-282: a document later than the build reads as newerThanKnown, and one 
 }) => {
   test.setTimeout(240_000)
 
-  const bundled = JSON.parse(readRepoFile(STARTUP_TEMPLATE, 'utf8')) as { schemaVersionUtc?: unknown }
+  const bundled = JSON.parse(readRepoFile(STARTUP_TEMPLATE, 'utf8')) as { grsJsonVersion?: unknown }
   expect(
-    typeof bundled.schemaVersionUtc,
-    `${STARTUP_TEMPLATE} carries no schemaVersionUtc, and it is the one FR-073 calls the greatest ` +
+    typeof bundled.grsJsonVersion,
+    `${STARTUP_TEMPLATE} carries no grsJsonVersion, and it is the one FR-073 calls the greatest ` +
       'version this build knows',
   ).toBe('string')
 
@@ -948,7 +948,7 @@ test('DFC-282: a document later than the build reads as newerThanKnown, and one 
       `AM-2 of table T-107 answers with the greatest version this build knows, and the bundled ` +
         `startup template is where it is read off -- a second copy of that value is what rule 03 ` +
         'forbids',
-    ).toBe(bundled.schemaVersionUtc)
+    ).toBe(bundled.grsJsonVersion)
     expect(
       read.own <= read.greatest,
       `the open document states ${read.own}, which is later than the ${read.greatest} the build ` +

@@ -61,7 +61,7 @@ function apiOf(stage: ExportStage): AgentApi {
   return installAgentApi({
     ...stage.loop.agentApiSeams(),
     writerName: 'cr-780 tester',
-    schemaVersion: documentOf().schemaVersionUtc,
+    schemaVersion: documentOf().grsJsonVersion,
   } as never)
 }
 

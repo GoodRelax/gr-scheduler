@@ -119,7 +119,7 @@ describe('CR-798 the manuscript these cases are driven by', () => {
   })
 })
 
-const TEMPLATE_VERSION = startupTemplate.schemaVersionUtc
+const TEMPLATE_VERSION = startupTemplate.grsJsonVersion
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 const LAYOUT = { canvas: CANVAS, textSizeStep: 1 }
 const ALL_TASKS: readonly number[] = [ALPHA, BRAVO, CHARLIE, DELTA, ECHO]

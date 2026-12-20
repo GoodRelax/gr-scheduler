@@ -137,7 +137,7 @@ function fixtureDocument(): Document {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),

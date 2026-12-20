@@ -138,7 +138,7 @@ function documentWith(tasks: readonly unknown[]): Document {
   const { statusDate: _statusDate, ...project } = structuredClone(template.scheduleData.project)
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
       highestIssuedUid: 100,

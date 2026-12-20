@@ -3,7 +3,7 @@
  "$comment": [
   "HAND-WRITTEN CONTRACT -- EDIT THIS FILE.",
   "Validates _source/grs-json-changes.json, which is the single source of truth of the GRS JSON change ledger (Chapter 6.2 of 05-07-design.md). It is not generated from anything and nothing is generated from it: check 76 validates the manuscript against it, and docs/spec/_source/erd_json_to_schema.py prints the manuscript's changes into the published schema as x-grsChanges.",
-  "It is where the fields of one ledger element are said (Chapter 6.2 points here): version, kind, entity, column, and per kind default (added), to (renamed) or rule (converted)."
+  "It is where the fields of one ledger element are said (Chapter 6.2 points here): grsJsonVersion, kind, entity, column, and per kind default (added), to (renamed) or rule (converted)."
  ],
  "type": "object",
  "required": ["$schema", "$comment", "changes"],
@@ -13,20 +13,20 @@
   "$comment": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
   "changes": {
    "type": "array",
-   "description": "Oldest first; an element is appended, never rewritten. While S-541 of table T-206 is null it holds only the element CR-851 writes (JDG-3262, JDG-3765; check 76).",
+   "description": "Oldest first; an element is appended, never rewritten, and the last element carries the newest version. While S-541 of table T-206 is null it holds only the elements a ruling writes: the element of CR-851 (JDG-3262, JDG-3765) and the two elements of 1.0.0 (CR-905, JDG-4699; check 76).",
    "items": { "$ref": "#/$defs/change" }
   }
  },
  "$defs": {
   "change": {
    "type": "object",
-   "required": ["version", "kind", "entity", "column"],
+   "required": ["grsJsonVersion", "kind", "entity", "column"],
    "additionalProperties": false,
    "properties": {
-    "version": {
+    "grsJsonVersion": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
-     "description": "The format version that landed the change (FR-073: RFC 3339 UTC, seconds, no fraction)."
+     "pattern": "^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z|(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*))$",
+     "description": "The GRS JSON version that landed the change: from 1.0.0 on a semver MAJOR.MINOR.PATCH (IMPS-1012, for example 1.0.0); before 1.0.0 the UTC instant YYYY-MM-DDTHH:MM:SSZ of the pre-release beta (CR-851). The name is the name of the root key of a document (JDG-4705)."
     },
     "kind": {
      "enum": ["added", "removed", "renamed", "converted", "refused"],

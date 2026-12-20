@@ -113,7 +113,7 @@ function documentWith(): Document {
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: structuredClone(template.documentSettings),
     scheduleData: {

@@ -77,7 +77,7 @@ function documentOf(wish: Wish): Document {
   const { statusDate: _statusDate, ...project } = data['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...settings,

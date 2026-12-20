@@ -21,7 +21,7 @@ const HEAD = ['HF-12', 'HF-16', 'HF-10', 'HF-17', 'HF-20'].map((rule) => ({ rule
 
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; schemaVersionUtc: string; scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, unknown>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
 const TASK_GROUP_A = '5c000000-0000-4000-8000-000000039001'
 const TASK_GROUP_B = '5c000000-0000-4000-8000-000000039002'
@@ -41,7 +41,7 @@ function fixture(): string {
   const style = { color: { type: 'theme' } }
   const built = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: TEMPLATE.documentStamp,
     documentSettings: {
       ...TEMPLATE.documentSettings,

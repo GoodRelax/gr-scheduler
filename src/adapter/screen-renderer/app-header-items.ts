@@ -274,8 +274,8 @@ const JSON_FENCE_CLOSE = '\n```'
 
 // Spec: FR-068, FR-027, FR-038, IMPS-1078, IMPS-1079, IMPS-1076, IMPS-1077
 /** @purity pure */
-export function imageToJsonPromptText(language: DisplayLanguage, schemaVersion: string): string {
-  const versionLine = `schemaVersion: ${schemaVersion}`
+export function imageToJsonPromptText(language: DisplayLanguage, grsJsonVersion: string): string {
+  const versionLine = `grsJsonVersion: ${grsJsonVersion}`
   const emptyDocument = JSON_FENCE_OPEN + imageToJsonPrompt.emptyDocument + JSON_FENCE_CLOSE
   return [imageToJsonPrompt[language], versionLine, emptyDocument].join('\n\n') + '\n'
 }

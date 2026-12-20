@@ -65,7 +65,7 @@ const projectOf = (): Project => ({
 
 export const documentOf = (tasks: readonly Task[]): Document =>
   ({
-    schemaVersionUtc: '2026-11-29T06:07:34Z',
+    grsJsonVersion: '2026-11-29T06:07:34Z',
     scheduleData: {
       scheduleDataTimeZone: { utcOffset: '+00:00' },
       sourceFormat: 'grs',
@@ -126,7 +126,7 @@ export function grsJsonOf(count: number, shape: (task: Record<string, unknown>, 
   })
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: structuredClone(template['documentStamp']),
     documentSettings: structuredClone(template['documentSettings']),
     scheduleData: {

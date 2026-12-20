@@ -122,7 +122,7 @@ describe('FR-100 (DFC-551 4) -- Undo and Redo with nothing to undo make no unsav
 // Spec: FR-100
 describe('FR-100 (DFC-781) -- an Agent API write is an unsaved edit like a person\'s', () => {
   const apiOf = (built: ShellBench): AgentApi =>
-    installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-781', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
+    installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-781', schemaVersion: TEMPLATE.grsJsonVersion } as never)
 
   it('a write that changed the title makes hasUnsavedEdits true', () => {
     const built = benchOf()
@@ -153,7 +153,7 @@ describe('NT-8 / IN-1 (DFC-555, DFC-686) -- the dismiss entrance of a notice', (
     const built = benchOf()
     raiseBoth(built)
     const [older] = noticeKeys(built)
-    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-686', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
+    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-686', schemaVersion: TEMPLATE.grsJsonVersion } as never)
     built.aim(dismissPart(older as string))
     built.click(40, 40)
     built.aim(null)

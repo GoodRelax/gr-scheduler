@@ -158,7 +158,7 @@ describe('FR-085 (DFC-696) -- a task group that left the document is no longer c
     const built = benchOf()
     take(built, TASK_GROUP_PANEL, null, 'g1')
     expect(chosenTaskGroups(built), 'premise').toEqual(['g1'])
-    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-696', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
+    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-696', schemaVersion: TEMPLATE.grsJsonVersion } as never)
     const written = (command: unknown): any => api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] } as never)
     expect(written({ type: 'deleteTaskGroup', taskGroupId: 'g1' }).isAccepted, 'premise: the task group was deleted').toBe(true)
     built.send(keyOf('x'))

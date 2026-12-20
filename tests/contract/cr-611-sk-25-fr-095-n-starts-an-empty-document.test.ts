@@ -265,7 +265,7 @@ describe('T-342 -- the empty document, after N and proceed', () => {
 
   it('BK-6: the template version, an empty changeLog, no fileSavedAt', async () => {
     const { after } = await emptyDocument()
-    expect(after['schemaVersionUtc']).toBe((JSON.parse(TEMPLATE_TEXT) as Loose)['schemaVersionUtc'])
+    expect(after['grsJsonVersion']).toBe((JSON.parse(TEMPLATE_TEXT) as Loose)['grsJsonVersion'])
     expect(after['changeLogEntries']).toBeUndefined()
     expect(after['documentStamp']['fileSavedAt']).toBeUndefined()
   })

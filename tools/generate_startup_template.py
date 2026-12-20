@@ -185,13 +185,18 @@ STARTUP_TEMPLATE_ELEMENT_ID = 'grs-startup-template'
 # fontSizeStep, TaskOrigin.sourceProjectId, Project.parentTaskProgressToleranceDays
 # and TaskGroup.editPermission take the place of the old keys.
 # CR-851 (JDG-3262, JDG-3765): the beta shape. ⭐ The version is no longer
-# typed here: it is the newest `version` of the change ledger, because from
-# beta on every shape change adds its rows there, and the CR-851 seat resets
-# that one row's time when it lands. Check 76 reads the same row.
+# typed here: it is the version of the LAST element of the change ledger
+# (CR-905), because from beta on every shape change adds its rows there.
+# The elements before 1.0.0 carry a UTC instant and the later ones a semver
+# version, so the greatest value is not the newest. Check 76 reads the same row.
+# CR-905 1.3: the converter (wave 2) still writes the pre-release beta, so
+# beta_of() hands it PRE_RELEASE_BETA_VERSION and rewrites the root keys.
+
+INSTANT = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
 
 
-def ledger_version():
-    """The newest version of docs/spec/_source/grs-json-changes.json.
+def ledger_changes():
+    """The elements of docs/spec/_source/grs-json-changes.json.
 
     @purity semi-pure-mutable
     """
@@ -199,10 +204,39 @@ def ledger_version():
     if not changes:
         sys.exit('generate_startup_template: the change ledger is empty, so '
                  'the format version has no source (JDG-3765)')
-    return max(one['version'] for one in changes)
+    return changes
+
+
+def ledger_version():
+    """The newest version of the change ledger: the version of its last element (CR-905).
+
+    @purity semi-pure-mutable
+    """
+    return ledger_changes()[-1]['grsJsonVersion']
+
+
+def pre_release_beta_version():
+    """The version of the pre-release beta: the one ledger element whose version is a UTC instant.
+
+    ⭐ CR-905 1.3: the CR-851 element (2026-11-29T06:07:34Z). The converter takes
+    and writes only that form until wave 2.
+
+    @purity semi-pure-mutable
+    """
+    instants = [one['grsJsonVersion'] for one in ledger_changes()
+                if INSTANT.match(one['grsJsonVersion'])]
+    if len(instants) != 1:
+        sys.exit('generate_startup_template: the change ledger holds %d elements '
+                 'whose grsJsonVersion is a UTC instant, not 1 (CR-905 1.3)' % len(instants))
+    return instants[0]
 
 
 SCHEMA_VERSION = ledger_version()
+PRE_RELEASE_BETA_VERSION = pre_release_beta_version()
+# CR-905 1.3: the root keys the converter writes until wave 2 -- the names before
+# 1.0.0, which the ledger's refused elements name (column).
+PRE_RELEASE_ROOT_KEY = 'schemaVersionUtc'
+PRE_RELEASE_DROPPED_KEYS = ('buildVersionUtc',)
 # CR-699 (DR-4): the first key of every document this file writes. S-540 of
 # table T-206 holds it; read through the one reader of not-stored strings.
 SCHEMA_ADDRESS = settings_reader.not_stored_string('S-540')
@@ -4741,7 +4775,7 @@ def beta_of(alpha, settings):
               "process.stdout.write(JSON.stringify(convertAlphaToBeta(alpha, version)));")
     try:
         ran = subprocess.run(
-            ['node', '--input-type=module', '-e', script, CONVERTER, SCHEMA_VERSION],
+            ['node', '--input-type=module', '-e', script, CONVERTER, PRE_RELEASE_BETA_VERSION],
             input=json.dumps(alpha, ensure_ascii=False).encode('utf-8'),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     except OSError as why:
@@ -4757,13 +4791,28 @@ def beta_of(alpha, settings):
     insist(not told.get('notes'),
            'the alpha-to-beta converter changed values of the document:\n    %s'
            % '\n    '.join(told.get('notes') or []))
-    beta = told['beta']
+    beta = with_root_versions(told['beta'])
     shape = json.load(io.open(SCHEMA, encoding='utf-8'))['properties']['documentSettings']
     beta['documentSettings'] = ordered_like(settings, shape)
     tasks = beta.get('scheduleData', {}).get('tasks')
     if tasks:
         beta['scheduleData']['tasks'] = tasks_depth_first(tasks)
     return beta
+
+
+def with_root_versions(beta):
+    """The converted document with the root keys of 1.0.0 (CR-905 1.3, JDG-4705).
+
+    The converter writes the root key of the pre-release beta (PRE_RELEASE_ROOT_KEY)
+    until wave 2; the template carries grsJsonVersion, the newest version of the
+    ledger, in the place the converter wrote its key (DR-4 order), and no build time.
+
+    @purity pure
+    """
+    insist(PRE_RELEASE_ROOT_KEY in beta, 'the converter wrote no %s, so the root key '
+           'of 1.0.0 has no place (CR-905 1.3: wave 2 changed the converter?)' % PRE_RELEASE_ROOT_KEY)
+    return dict(('grsJsonVersion', SCHEMA_VERSION) if key == PRE_RELEASE_ROOT_KEY else (key, value)
+                for key, value in beta.items() if key not in PRE_RELEASE_DROPPED_KEYS)
 
 
 def tasks_depth_first(tasks):
@@ -4915,7 +4964,7 @@ def manifest():
     @purity pure
     """
     return {
-        'schemaVersion': SCHEMA_VERSION,
+        'grsJsonVersion': SCHEMA_VERSION,
         'containerElementId': STARTUP_TEMPLATE_ELEMENT_ID,
     }
 

@@ -131,7 +131,7 @@ describe('S-629: a stored automaticallyShownDepth is drawn as stored, and openin
       ...bench.loop.agentApiSeams(),
       writerName: 'cr-851 show mode tester 2',
       '$schema': TEMPLATE['$schema'],
-      schemaVersion: TEMPLATE.schemaVersionUtc,
+      schemaVersion: TEMPLATE.grsJsonVersion,
     } as never)
 
   it('S-629: depth 1 at ratio 1 draws the top-level task groups only', () => {
@@ -253,7 +253,7 @@ describe('CM-15 RememberedActual: a remembered actual may hold only some of its 
       ...bench.loop.agentApiSeams(),
       writerName: 'cr-851 show mode tester 2',
       '$schema': TEMPLATE['$schema'],
-      schemaVersion: TEMPLATE.schemaVersionUtc,
+      schemaVersion: TEMPLATE.grsJsonVersion,
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),

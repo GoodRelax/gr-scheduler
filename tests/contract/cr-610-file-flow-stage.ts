@@ -140,7 +140,7 @@ export function oneTaskGroupDocument(title: string, rowId: string, uid: number):
   const { statusDate: _statusDate, ...project } = structuredClone(template['scheduleData'].project) as Record<string, unknown>
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: structuredClone(template['documentStamp']),
     documentSettings: structuredClone(template['documentSettings']),
     scheduleData: {

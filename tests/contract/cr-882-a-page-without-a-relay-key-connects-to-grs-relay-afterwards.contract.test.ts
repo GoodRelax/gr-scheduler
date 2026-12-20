@@ -36,13 +36,13 @@ import { nextStepElement } from '../../src/framework/dom-screen-surface/notices-
 import { stage, type FakeElement } from '../fixtures/fake-browser'
 import { GREATEST_KNOWN_SCHEMA_VERSION } from '../../src/framework/single-html-shell/document-file-flow'
 import { reasonWords, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
-import { AGENT_API_VERSION_UTC, relayPageVersionsOf } from './relay-page-versions'
+import { PAGE_AGENT_API_VERSION, RELAY_PAGE_VERSIONS, grsJsonVersionOfSchema } from './relay-page-versions'
 
 const RELAY_CONNECTION_DIALOG = 'GRS Relay Connection Dialog'
 const CONFIRMATION_SURFACE = 'Confirmation'
 const questionWords = (row: string): string =>
   (displayWords as unknown as { questions: readonly { specTableRowId: string; text: { ja: string } }[] }).questions.find((one) => one.specTableRowId === row)?.text.ja ?? row
-const DOCUMENT_SCHEMA = JSON.stringify({ title: 'test schema', 'x-grsChanges': [{ version: '2026-12-01T00:00:00Z' }] })
+const DOCUMENT_SCHEMA = JSON.stringify({ title: 'test schema', 'x-grsChanges': [{ grsJsonVersion: '1.0.0' }] })
 const CLOSE_REFUSED_BY_RELAY = 1008
 const CLOSE_REFUSED_FOR_VERSION = 4000
 const WAIT_MS = 3000
@@ -270,7 +270,7 @@ class FakeSocket {
   }
 }
 
-const PAGE_VERSIONS = { agentApiVersionUtc: '2026-12-13T07:53:34Z', schemaVersionUtc: '2026-12-01T00:00:00Z' }
+const PAGE_VERSIONS = { pageAgentApiVersion: '1.0.0' }
 const pageApiOf: AgentApiOfCaller = () => PAGE_VERSIONS as unknown as ReturnType<AgentApiOfCaller>
 
 /** @purity non-pure */
@@ -290,13 +290,13 @@ function publicPageLink(): { link: ReturnType<typeof agentApiRelayLinkOf>; socke
 }
 
 // Spec: AG-14, AG-12
-describe('AG-14 (3) (6) / AG-12 (7): the relay link aims at the pasted address and presents the key with both versions', () => {
+describe('AG-14 (3) (6) / AG-12 (7): the relay link aims at the pasted address and presents the key with the Agent API version', () => {
   it('a page without a key aims at nothing until an address is pasted', () => {
     const { link } = publicPageLink()
     expect(link.aimAt(pageApiOf)).toBe(false)
   })
 
-  it('the pasted address opens ws://127.0.0.1:<port>/ and the first message holds the key, agentApiVersionUtc and schemaVersionUtc', () => {
+  it('the pasted address opens ws://127.0.0.1:<port>/ and the first message holds the key and pageAgentApiVersion only (CR-905)', () => {
     const { link, sockets } = publicPageLink()
     link.aimAt(pageApiOf)
     expect(link.aimAtPasted(` http://127.0.0.1:52011/#${KEY} `)).toBe(true)
@@ -526,10 +526,10 @@ describe('EP-25: the exported picture does not draw the GRS Relay Connection Dia
 })
 
 // Spec: AM-2, AG-12
-describe('AM-2: the page and GRS Relay derive schemaVersionUtc from sources that agree', () => {
+describe('AM-2: the page and GRS Relay derive grsJsonVersion from sources that agree', () => {
   it('the page version (GREATEST_KNOWN_SCHEMA_VERSION) equals the last x-grsChanges version of the schema the relay serves', () => {
     const relaySchema = readRepoFile('docs/spec/_source/grs-document.schema.json', 'utf8')
-    expect(relayPageVersionsOf(relaySchema).schemaVersionUtc).toBe(GREATEST_KNOWN_SCHEMA_VERSION)
+    expect(grsJsonVersionOfSchema(relaySchema)).toBe(GREATEST_KNOWN_SCHEMA_VERSION)
   })
 })
 
@@ -550,18 +550,18 @@ describe('AG-12 (7): GRS Relay takes three origins and refuses the rest', () => 
 })
 
 // Spec: AG-12
-describe('AG-12 (7) / design 5: the key first, then the two versions', () => {
+describe('AG-12 (7) / design 5: the key first, then the Agent API version', () => {
   it('a "null" origin with a wrong key is closed with 1008', async () => {
     const relay = await startRelay()
     const page = await upgrade(relay.port, 'null')
-    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...relayPageVersionsOf(DOCUMENT_SCHEMA) } })
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...RELAY_PAGE_VERSIONS } })
     expect(await page.closeCode()).toBe(CLOSE_REFUSED_BY_RELAY)
   })
 
-  it('a wrong key with another agentApiVersionUtc is closed with 1008: the key is checked first', async () => {
+  it('a wrong key with another pageAgentApiVersion is closed with 1008: the key is checked first', async () => {
     const relay = await startRelay()
     const page = await upgrade(relay.port, 'https://goodrelax.github.io')
-    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...relayPageVersionsOf(DOCUMENT_SCHEMA), agentApiVersionUtc: '2000-01-01T00:00:00Z' } })
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...RELAY_PAGE_VERSIONS, pageAgentApiVersion: '0.9.0' } })
     expect(await page.closeCode()).toBe(CLOSE_REFUSED_BY_RELAY)
   })
 
@@ -571,21 +571,22 @@ describe('AG-12 (7) / design 5: the key first, then the two versions', () => {
     expect(await page.closeCode()).toBe(CLOSE_REFUSED_BY_RELAY)
   })
 
-  it('the right key with another agentApiVersionUtc is closed with 4000', async () => {
+  it('the right key with another pageAgentApiVersion is closed with 4000', async () => {
     const relay = await startRelay()
     const page = await upgrade(relay.port, 'https://goodrelax.github.io')
-    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...relayPageVersionsOf(DOCUMENT_SCHEMA), agentApiVersionUtc: '2000-01-01T00:00:00Z' } })
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...RELAY_PAGE_VERSIONS, pageAgentApiVersion: '0.9.0' } })
     expect(await page.closeCode()).toBe(CLOSE_REFUSED_FOR_VERSION)
   })
 
-  it('the right key with another schemaVersionUtc is closed with 4000', async () => {
+  // Why: CR-905 took the GRS JSON version out of the first message; a page built before CR-905 still sends one.
+  it('the right key and the relay\'s pageAgentApiVersion beside another grsJsonVersion stays connected', async () => {
     const relay = await startRelay()
     const page = await upgrade(relay.port, 'null')
-    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), agentApiVersionUtc: AGENT_API_VERSION_UTC, schemaVersionUtc: '2000-01-01T00:00:00Z' } })
-    expect(await page.closeCode()).toBe(CLOSE_REFUSED_FOR_VERSION)
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), pageAgentApiVersion: PAGE_AGENT_API_VERSION, grsJsonVersion: '2000-01-01T00:00:00Z' } })
+    expect(await page.closeCode()).toBeNull()
   })
 
-  it('the right key without the two versions (a page built before CR-882) is closed with 4000', async () => {
+  it('the right key without pageAgentApiVersion (a page built before CR-882) is closed with 4000', async () => {
     const relay = await startRelay()
     const page = await upgrade(relay.port, `http://127.0.0.1:${String(relay.port)}`)
     page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl) } })
@@ -595,7 +596,7 @@ describe('AG-12 (7) / design 5: the key first, then the two versions', () => {
   it('the right key with the relay\'s versions stays connected', async () => {
     const relay = await startRelay()
     const page = await upgrade(relay.port, 'https://goodrelax.github.io')
-    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...relayPageVersionsOf(DOCUMENT_SCHEMA) } })
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...RELAY_PAGE_VERSIONS } })
     expect(await page.closeCode()).toBeNull()
   })
 })

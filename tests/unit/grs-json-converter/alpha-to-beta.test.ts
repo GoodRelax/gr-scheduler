@@ -22,7 +22,9 @@ const ajv = new Ajv2020({ allErrors: true, strict: false, logger: false })
 const validateBeta = ajv.compile(betaSchema)
 
 const generatedChanges: Obj[] = read('docs/spec/_source/grs-document.schema.json')['x-grsChanges'] ?? []
-const BETA_VERSION: string | undefined = generatedChanges[generatedChanges.length - 1]?.version
+// Why: until wave 2 the converter writes the pre-release beta: the one ledger row in the instant form (CR-905 1.3).
+const instantRows = generatedChanges.filter((row: Obj) => typeof row.grsJsonVersion === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.grsJsonVersion))
+const BETA_VERSION: string | undefined = instantRows.length === 1 ? instantRows[0]?.grsJsonVersion : undefined
 // Why: the other tests run while the row is missing; the version tests below fail then.
 const conversionVersion = BETA_VERSION ?? '1970-01-01T00:00:00Z'
 const convertWith = (alpha: unknown) => convertAlphaToBeta(alpha, conversionVersion)

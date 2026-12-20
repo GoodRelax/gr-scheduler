@@ -4072,7 +4072,17 @@
      "note": {
       "ja": [
        "型。",
-       "エクスポートする文書に載せる版（`schemaVersionUtc` と、あれば `buildVersionUtc`）"
+       "エクスポートする文書に載せる版（`grsJsonVersion` と、あれば `writerBuiltAt`）"
+      ]
+     }
+    },
+    {
+     "name": "oldestReadableGrsJsonVersionOf",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "知る最新の `GRS JSON` の版から、読む最も古い版（メジャーに `.0.0` を付けた版）を答える。",
+       "`Agent API` が拒否 `grsJsonVersionTooOld` に添える値（表 T-400 の `AV-3`、CR-905）"
       ]
      }
     }

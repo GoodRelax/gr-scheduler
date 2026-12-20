@@ -128,7 +128,7 @@ function fixtureDocument(edit: (draft: any) => void = () => {}): Document {
   delete settings.scrollPosition
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: settings,
     scheduleData: {

@@ -25,7 +25,7 @@ const HS_12_NO_REWRITE = '`GRS` は、そのために開いている文書の `A
 const HS_11_KEPT = '⇒ 開いている文書の `AT-140` は開いたときに読んだ値のまま動かず、'
 
 const OPENED_STAMP = '2026-01-02T03:04:05Z'
-const SCHEMA_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersionUtc: string }).schemaVersionUtc
+const SCHEMA_VERSION = (JSON.parse(TEMPLATE_TEXT) as { grsJsonVersion: string }).grsJsonVersion
 
 const agentOf = (built: ShellStage) =>
   installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-459-tester', schemaVersion: SCHEMA_VERSION } as never)

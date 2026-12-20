@@ -24,7 +24,7 @@ const FILE = 'tools/artifact-versions.json'
 const KNOWN_KEYS = ['grsApp', 'grsRelay', 'serverSyncDemo']
 const APP_KEY = 'grsApp'
 const APP_PAGE = 'dist/index.html'
-const APP_VERSION_META = /<meta name="grs-build-version" content="([^"]*)">/
+const APP_VERSION_META = /<meta name="grs-built-at" content="([^"]*)">/
 const MS_PER_SECOND = 1000
 const LOCK = 'package-lock.json'
 

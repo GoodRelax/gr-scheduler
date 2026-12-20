@@ -68,10 +68,11 @@
   開いた直後の `isPageConnected` は `false` である —— 開いたページが繋がるのは、`Agent API` が有効なあいだだけである（`AG-12` の ②）。取次は繋がるのを待たずに答える。  
   ⚠️ 人が `IC-20` を押すまでの間に `AM-37` をもう一度呼べば、取次はもう 1 つタブを開く —— 取次は、開いたタブが人の画面に残っているかを知らない。そこで道具の説明と案内で、AI に `AM-37` を 1 回だけ呼ばせ、待つ間は `readPageUrl` で `isPageConnected` を見させる（CR-880 のレビュー M2）。  
   起動のしかたと断り方は 5 節と 7 節が持つ。  
-  ⭐ スキーマは部分ごとに渡す（CR-802） —— `which`（`document`・`commands`）だけなら目次（一番上の鍵、`$defs` の名を 1 つに 1 行の説明で、文書のスキーマの版 `schemaVersion`）を、`defs`（`$defs` の名の並び）を渡せばその定義だけを、それが `$ref` で指すほかの定義の名（`refersTo`）と知らない名（`unknown`）と共に、`full` が真なら本文の全部（下の「資源」の 2 つと同じ本文）を返す。  
+  ⭐ スキーマは部分ごとに渡す（CR-802） —— `which`（`document`・`commands`）だけなら目次（一番上の鍵、`$defs` の名を 1 つに 1 行の説明で、答えの頭のスキーマの `GRS JSON` の版 `grsJsonVersion`）を、`defs`（`$defs` の名の並び）を渡せばその定義だけを、それが `$ref` で指すほかの定義の名（`refersTo`）と知らない名（`unknown`）と共に、`full` が真なら本文の全部（下の「資源」の 2 つと同じ本文）を返す。  
   文書のスキーマの全部は大きく、AI の会話の多くを占めるので、要る定義だけを読ませる。  
   `which` が `notes` なら、書く前に読む短い注意（`tbl-agent-api-members.md` の「スキーマの注意」、原稿の `schemaNotes` から刷る。刷るときに、注意が言うスキーマの鍵と定義の名が `npm run gen` の刷った文書のスキーマにまだあるかを確かめ、無ければ止める）を返す —— 時刻・長さ・依存の数・進捗・新しい `uid` のような、間違えやすい所だけを持ち、どれもスキーマの説明と同じことを言う。  
-  ⭐ 取次が中に持つスキーマを正とする —— 取次が配るページは同じ組み立てで作るので、ページの `schemaVersion` は中に持つスキーマの版と同じである。`readSchema` の答えに `schemaVersion` を載せる。  
+  ⭐ 取次が中に持つスキーマを正とする —— 取次が配るページは同じ組み立てで作るので、ページの `newestKnownGrsJsonVersion`（`AM-2`）は中に持つスキーマの版と同じである。`readSchema` の答えの頭に `grsJsonVersion` を載せる。  
+  ⭐ AI は任意の引数 `requestedGrsJsonVersion` に、編集するファイルの `grsJsonVersion` を渡せる（`AG-12` の ④、JDG-4703、CR-905）。取次は、メジャーが中に持つスキーマより大きければ拒否 `grsJsonVersionTooNew`（`newestKnownGrsJsonVersion` を添える）を、小さければ拒否 `grsJsonVersionTooOld`（`oldestReadableGrsJsonVersion` と `converterUrl` を添える）を値で返す。メジャーが同じでマイナーかパッチが大きければ、スキーマを返し、答えに注 `note` を添える —— 注は英語で、返したスキーマに無いキーと値を変えずに残すことと、取次の更新を人に頼むことを言う。本文の全部と短い注意を返すときは、注を 2 つ目の文として添える。書式に合わない引数には拒否 `malformedRequest` を値で返す。  
   公開の `GRS` のページと手元のファイルのページ（`AG-14`）は取次と別に更新されるので、取次は繋ぐときにページの版を比べ、違えば断る（3.2、`AG-12` の ⑦、CR-882） —— 繋がっているページの版は、いつも中に持つスキーマの版と同じである。  
   違う `which`、名の並びでない `defs`、真偽でない `full` には拒否 `malformedRequest` を値で返す。  
   ⭐ 道具・引数・命令の説明は英語で書き、仕様の行 ID を入れない —— 読むのは AI であり、行 ID の先を AI は引けない。公開の仕様の宛先は初期化の案内に 1 度だけ置く。表の印字（`tbl-agent-api-members.md`・`tbl-document-commands.md`）は日本語のままとする。
@@ -83,7 +84,7 @@
   ⭐ ただし `applyCommands`（`AM-7`）の `request` は、刻印と命令の束を鍵に持つオブジェクトとし、束の 1 つは鍵 `type`（`tbl-document-commands.md` の 表 T-108 の確定名を並べた `enum`）を必ず持つオブジェクトとする。  
   命令ごとの鍵と型は道具の入力に刷らず、2 つ目の資源（下の「資源」）が持つ。  
   鍵ごとの説明は引数の欄の意味である。  
-  引数を持たないメンバとプロパティ（`agentApiVersionUtc` ・ `schemaVersion`）は空のオブジェクトを受ける。  
+  引数を持たないメンバとプロパティ（`pageAgentApiVersion` ・ `newestKnownGrsJsonVersion`）は空のオブジェクトを受ける。  
   ⚠️ `watchChanges` だけは受け手の代わりに待つ長さ `waitMilliseconds` を受ける（`AG-12` の ⑤）—— 表 T-107 の `AM-17` の MCP だけの鍵である。  
   ⚠️ エクスポートの 5 つ（`AM-11`〜`AM-15`）は保存の鍵 `fileName`・`canOverwrite` を受ける（`AG-12` の ⑨）—— これも MCP だけの鍵であり、取次が読んでページへ運ばない。  
   渡さなければ待たずに答える。  
@@ -115,11 +116,11 @@
   ほかの道は断る。
 - **繋ぐ** —— 取次が配ったページは同じ origin の WebSocket で繋ぎ、最初の文で、URL の断片から読んだ鍵を渡す（`AG-12` の ⑦）。  
   公開の `GRS` のページと手元のファイルのページは、人が窓（`U-69`）に貼ったアドレスの口へ `ws://127.0.0.1:<口>/` で繋ぎ、最初の文で、貼ったアドレスの `#` の後ろの鍵を渡す（`AG-14`）。  
-  最初の文は、鍵とともに、ページの `agentApiVersionUtc`（表 T-107 の `AM-1`）と `schemaVersionUtc`（`AM-2`）の値を運ぶ（`AG-12` の ⑦、CR-882）。  
-  取次は、origin が 3 つ（取次の origin・`https://goodrelax.github.io`・`null`）のどれかであることを WebSocket を受ける前に照らし、最初の文で、鍵を先に、2 つの版を後に照らす。  
+  最初の文は、鍵とともに、ページの `pageAgentApiVersion`（表 T-107 の `AM-1`）の値を運ぶ（`AG-12` の ⑦、CR-882、CR-905） —— `GRS JSON` の形が変わると `Agent API` の版も同じ段で上がるので、文書の形式の版は運ばない。  
+  取次は、origin が 3 つ（取次の origin・`https://goodrelax.github.io`・`null`）のどれかであることを WebSocket を受ける前に照らし、最初の文で、鍵を先に、版を後に照らす。  
   鍵が合わなければ、版によらず閉じる符号 1008 で閉じる —— 鍵を持たない相手に、1008 と 4000 の違いから取次の版を読ませない（`AG-12` の ⑦）。  
-  鍵が合い、版のどちらかが取次の版と違えば、取次はその WebSocket を閉じる符号 4000 で閉じる（5 節）。  
-  鍵と 2 つの版が合い、まだページが繋がっていなければ、取次はそのページを受け入れ、受け入れたことを通知 `relayPageAdmitted` でページへ告げる（`AG-12` の ②、CR-890）。  
+  鍵が合い、ページの `Agent API` の版が取次の版と違えば、取次はその WebSocket を閉じる符号 4000 で閉じる（5 節）。照らし方（同じでなければ断る）は CR-905 の波 3 まで変えない。  
+  鍵と版が合い、まだページが繋がっていなければ、取次はそのページを受け入れ、受け入れたことを通知 `relayPageAdmitted` でページへ告げる（`AG-12` の ②、CR-890）。  
   ページは、この通知を受けてから、取次に繋がったとみなし、`IC-20` を押された見た目にする —— WebSocket が開いたときには、取次はまだ鍵と版を照らしておらず、断るかもしれない。  
   取次は、断る WebSocket（鍵の違い・版の違い・2 つ目のページ）には `relayPageAdmitted` を告げない。  
   取次は、WebSocket を受けてから 10 秒のうちに最初の文が来なければ、閉じる符号 1008 で閉じる（5 節、CR-882） —— `null` を受けるので、どのサイトのサンドボックスの枠も鍵の無い WebSocket を開ける。最初の文を待つ長さに上限が無ければ、そのような WebSocket を幾つでも開いたまま置ける。  
@@ -132,7 +133,7 @@
 - **知らせる** —— ページは、購読した変更を `changeNoticed` の通知として取次へ送る（3.3）。
 
 ```text
-page  -> relay   {"jsonrpc":"2.0","method":"relayKeyPresented","params":{"key":"<key from #fragment>","agentApiVersionUtc":"<AM-1>","schemaVersionUtc":"<AM-2>"}}
+page  -> relay   {"jsonrpc":"2.0","method":"relayKeyPresented","params":{"key":"<key from #fragment>","pageAgentApiVersion":"<AM-1>"}}
 relay -> page    {"jsonrpc":"2.0","method":"relayPageAdmitted","params":{}}
 relay -> page    {"jsonrpc":"2.0","id":7,"method":"readStamp","params":{}}
 page  -> relay   {"jsonrpc":"2.0","id":7,"result":<the value readStamp returned>}
@@ -202,7 +203,7 @@ page  -> relay   {"jsonrpc":"2.0","method":"changeNoticed","params":<one change 
   繋がっているページは変わらない。
 - **最初の文が来ない接続** —— 取次は、WebSocket を受けてから 10 秒のうちに最初の文（`relayKeyPresented`）が来なければ、閉じる符号 1008 で閉じる（3.2、CR-882）。  
   ⚠️ 10 秒は、ページが WebSocket を開いた直後に最初の文を送る（同じ処理の中で送る）ことから見込んだ十分な長さであり、**測っていない**。実装で測り、足りなければ延ばす。
-- **版の違う接続** —— 鍵が合った最初の文の `agentApiVersionUtc` か `schemaVersionUtc` が取次の版と違うとき（2 つが無いときを含む）、取次はその WebSocket を閉じる符号 4000 で閉じる（`AG-12` の ⑦、CR-882）。  
+- **版の違う接続** —— 鍵が合った最初の文の `pageAgentApiVersion` が取次の版と違うとき（無いときを含む）、取次はその WebSocket を閉じる符号 4000 で閉じる（`AG-12` の ⑦、CR-882）。  
   4000 は WebSocket の決まりがアプリに任せる符号（4000〜4999）の初めであり、取次がアプリの符号として使うのはこれだけである。  
   ページは、閉じる符号 4000 を受けたら、繋ぎ直さずに、ダウンロードページを開くかを 表 T-234 の `QN-18` で人に問う（`AG-12` の ②）。  
   繋がっているページは変わらない。

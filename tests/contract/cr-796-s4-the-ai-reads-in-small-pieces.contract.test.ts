@@ -96,7 +96,7 @@ function wiringFor(state: State, writerName: string): AgentApiWiring {
     shownTasks: undefined,
     appShell: undefined,
     writerName,
-    schemaVersion: String(TEMPLATE['schemaVersionUtc']),
+    schemaVersion: String(TEMPLATE['grsJsonVersion']),
   }
 }
 

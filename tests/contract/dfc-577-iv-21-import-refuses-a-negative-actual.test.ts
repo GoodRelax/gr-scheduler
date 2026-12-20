@@ -66,7 +66,7 @@ const taskOf = (part: Omit<Task, 'grs'>): Task => ({
 })
 
 const documentOf = (tasks: readonly Task[]): Document => ({
-  schemaVersionUtc: '2026-11-29T06:07:34Z',
+  grsJsonVersion: '2026-11-29T06:07:34Z',
   documentStamp: {
     scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
     documentUpdatedAt: '2026-08-17T00:00:00Z',

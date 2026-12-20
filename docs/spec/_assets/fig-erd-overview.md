@@ -23,8 +23,8 @@ config:
 ---
 erDiagram
     Document {
-        文字列 schemaVersionUtc "形の版"
-        文字列 buildVersionUtc "書いた GRS のビルドの版"
+        文字列 grsJsonVersion "GRS JSON の形式の版"
+        文字列 writerBuiltAt "書いた GRS のビルドの時刻"
         オブジェクト documentStamp "文書刻印"
         オブジェクト documentSettings "文書設定"
         オブジェクト scheduleData "スケジュールデータ"

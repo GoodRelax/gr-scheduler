@@ -20,7 +20,7 @@ const WORK_RESOURCE = 1
 const benchOf = (schedule: Record<string, unknown>) => {
   const built = shell(taskGroupDocument([{ id: 'g1', parentId: null }, { id: 'g2', parentId: null }], {}, schedule))
   benches.push(built)
-  const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-386', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
+  const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-386', schemaVersion: TEMPLATE.grsJsonVersion } as never)
   const write = (...commands: Record<string, unknown>[]): { isAccepted: boolean; createdUids?: number[] } =>
     api.applyCommands({ expectedStamp: api.readStamp(), commands } as never) as never
   const data = () => built.loop.document().scheduleData as unknown as { resources?: Record<string, unknown>[]; assignments?: Record<string, unknown>[] }

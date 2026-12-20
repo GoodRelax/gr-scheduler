@@ -95,7 +95,7 @@ function wiringFor(state: State, busy: Busy = {}, seams: Seams = {}): AgentApiWi
     ...(landDelayFixes === undefined ? {} : { delayFixLog: { readDelayFixLog: () => [], landDelayFixes } }),
     ...windowSeams,
     writerName: WRITER,
-    schemaVersion: String(TEMPLATE['schemaVersionUtc']),
+    schemaVersion: String(TEMPLATE['grsJsonVersion']),
   } as AgentApiWiring
 }
 
@@ -312,7 +312,7 @@ describe('AM-3 readDocument parts -- the caller names what it reads', () => {
     expect(schedule['resources']).toBeUndefined()
     expect(document['documentSettings']).toBeUndefined()
     expect(document['documentStamp']).toEqual(state.document.documentStamp)
-    expect(document['schemaVersionUtc']).toBe(TEMPLATE['schemaVersionUtc'])
+    expect(document['grsJsonVersion']).toBe(TEMPLATE['grsJsonVersion'])
     expect((schedule['tasks'] as readonly unknown[]).length).toBe((state.document.scheduleData.tasks ?? []).length)
   })
 

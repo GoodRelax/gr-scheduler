@@ -190,7 +190,7 @@ const sceneOf = (spec: SceneSpec, override: Loose = {}): Scene => {
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, emptySelection(), null)
   const document = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: settings,
     scheduleData: schedule,

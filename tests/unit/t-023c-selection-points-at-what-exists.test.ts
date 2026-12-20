@@ -124,7 +124,7 @@ function richDocument(edit: (draft: any) => void = () => {}): Document {
   successor.predecessorLinks = [{ predecessorUid: PREDECESSOR, type: 1 }]
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: structuredClone(template.documentSettings),
     scheduleData: {

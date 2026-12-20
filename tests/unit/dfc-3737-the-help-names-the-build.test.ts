@@ -24,7 +24,7 @@ const helpShownIn = (helpLanguage: DisplayLanguage): ScreenSession =>
   }) as unknown as ScreenSession
 
 const buildLineOf = (language: DisplayLanguage, builtAt: string | null): string | undefined =>
-  helpModalFromSession(helpShownIn(language), AREA, { buildVersionUtc: builtAt, knownSchemaVersionUtc: KNOWN_SCHEMA })?.helpLegal.buildVersion
+  helpModalFromSession(helpShownIn(language), AREA, { builtAt: builtAt, newestKnownGrsJsonVersion: KNOWN_SCHEMA })?.helpLegal.buildVersion
 
 describe('IMPS-2011 -- the manuscript still says so', () => {
   it(IMPS_2011, () => {
@@ -47,7 +47,7 @@ describe('DFC-3737 -- the help shows the build version as stamped, in either hel
 
   // Spec: IMPS-2011, SCN-112
   it('a page that was not built shows no schema value either, even when the GRS knows its shape', () => {
-    expect(helpModalFromSession(helpShownIn('en'), AREA, { buildVersionUtc: null, knownSchemaVersionUtc: KNOWN_SCHEMA })?.helpLegal.schemaVersion).toBe('')
+    expect(helpModalFromSession(helpShownIn('en'), AREA, { builtAt: null, newestKnownGrsJsonVersion: KNOWN_SCHEMA })?.helpLegal.schemaVersion).toBe('')
   })
 
   // Spec: IMPS-2011, JDG-4657, JDG-4676
@@ -55,6 +55,6 @@ describe('DFC-3737 -- the help shows the build version as stamped, in either hel
     ['en', 'GRS JSON Schema version 2026-11-29T06:07:34Z'],
     ['ja', 'GRS JSON スキーマ バージョン 2026-11-29T06:07:34Z'],
   ] as const)('%s: the second value names the GRS JSON shape the GRS knows', (language, line) => {
-    expect(helpModalFromSession(helpShownIn(language), AREA, { buildVersionUtc: BUILT_AT, knownSchemaVersionUtc: KNOWN_SCHEMA })?.helpLegal.schemaVersion).toBe(line)
+    expect(helpModalFromSession(helpShownIn(language), AREA, { builtAt: BUILT_AT, newestKnownGrsJsonVersion: KNOWN_SCHEMA })?.helpLegal.schemaVersion).toBe(line)
   })
 })

@@ -8,7 +8,7 @@ import { validateDocument } from '../fixtures/grs-document'
 
 const TEMPLATE = JSON.parse(readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as {
   $schema: string
-  schemaVersionUtc: string
+  grsJsonVersion: string
   scheduleData: Record<string, any>
   documentSettings: Record<string, unknown>
   documentStamp: unknown
@@ -31,7 +31,7 @@ export function documentOf(groups: readonly { n: number; parent?: number; name: 
   const project = Object.fromEntries(Object.entries(TEMPLATE.scheduleData['project']).filter(([key]) => key !== 'statusDate'))
   const built = {
     $schema: TEMPLATE.$schema,
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: TEMPLATE.documentStamp,
     documentSettings: {
       ...TEMPLATE.documentSettings,

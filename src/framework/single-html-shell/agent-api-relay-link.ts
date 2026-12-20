@@ -180,8 +180,8 @@ function watchRelaySocket(sockets: RelaySockets, opened: WebSocket, aimed: Relay
   const sendWhileOpen = sendingOn(opened)
   opened.addEventListener('open', /** @purity non-pure */ () => {
     if (sockets.current !== opened) return
-    const { agentApiVersionUtc, schemaVersionUtc } = aimed.apiOf(null)
-    sendWhileOpen({ method: KEY_PRESENTED, params: { key: aimed.key, agentApiVersionUtc, schemaVersionUtc } })
+    const { pageAgentApiVersion } = aimed.apiOf(null)
+    sendWhileOpen({ method: KEY_PRESENTED, params: { key: aimed.key, pageAgentApiVersion } })
     sockets.send(RELAY_LINK_OPENED)
   })
   // Why: a word on a socket the page has dropped is not the relay taking the try of the moment (CR-890).

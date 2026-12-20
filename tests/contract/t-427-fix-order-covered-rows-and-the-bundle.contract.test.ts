@@ -272,7 +272,7 @@ describe('IMPS-660 -- AM-32 lands the bundle without saving first', () => {
     const api = installAgentApi({
       ...stage.loop.agentApiSeams(),
       writerName: 't-427-agent',
-      schemaVersion: String(TEMPLATE['schemaVersionUtc']),
+      schemaVersion: String(TEMPLATE['grsJsonVersion']),
     } as never)
     const outcome = api.applyFixProposals(api.readStamp(), [])
     expect(outcome.isAccepted).toBe(true)

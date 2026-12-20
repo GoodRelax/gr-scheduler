@@ -20,6 +20,10 @@ import {
   settle,
   type GrsDocument,
 } from '../../use-case/uc-harness'
+import { minorAfter } from '../../fixtures/grs-json-version'
+
+// Why: the version this build knows rides in the bundled startup template (FR-027); a newer minor is read by content.
+const KNOWN_VERSION = String(JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')).grsJsonVersion)
 
 type Words = { specTableRowId: string; text: { ja: string; en: string }; nextStep: { ja: string; en: string } }
 const DICTIONARY = JSON.parse(readRepoFile(resolve('docs/spec/_source/display-words.json'), 'utf8')) as {
@@ -29,7 +33,7 @@ const DICTIONARY = JSON.parse(readRepoFile(resolve('docs/spec/_source/display-wo
   differenceReview: { part: string; text: { en: string } }[]
 }
 const SCHEMA = JSON.parse(readRepoFile(resolve('docs/spec/_source/grs-document.schema.json'), 'utf8')) as {
-  'x-grsChanges': { version: string }[]
+  'x-grsChanges': { grsJsonVersion: string }[]
   properties: { documentSettings: { properties: Record<string, { default?: unknown }> } }
 }
 const PROMPT_EN = readRepoFile(resolve('docs/spec/_source/image-to-grs-json-prompt.en.md'), 'utf8')
@@ -276,7 +280,7 @@ test('DFC-922: a GRS JSON with a repeated task uid, or a reference to no task gr
 // Spec: FR-073, IMPS-1003, RS-63
 test('DFC-842: a GRS JSON of a newer format version with nothing unread opens and tells RS-63', async () => {
   const newer = documentWith([task(1, 'From a newer build', '2026-04-06T08:00:00', '2026-04-10T17:00:00')], (d) => {
-    d.schemaVersionUtc = '2099-01-01T00:00:00Z'
+    d.grsJsonVersion = minorAfter(KNOWN_VERSION)
   })
   await openFile('press-842.json', JSON.stringify(newer))
   expect(await taskNames(), 'IMPS-1002: the newer document did not open').toEqual(['From a newer build'])
@@ -424,10 +428,10 @@ test('DFC-2880: the shipped sample Three-Year Product Plan.json opens through IC
 // Spec: FR-073, DR-4, FR-024
 test('DFC-2950: a GRS JSON written by this build carries the version of the last row of the schema change ledger', async () => {
   const ledger = SCHEMA['x-grsChanges']
-  const last = ledger[ledger.length - 1]!.version
-  expect(last > '2026-10-15T05:52:20Z', 'premise: the ledger version is newer than the one before the comment box columns').toBe(true)
-  const written = JSON.parse((await writeOut('IO-2')).text) as { schemaVersionUtc: string }
-  expect(written.schemaVersionUtc, 'DR-4: the written version is not the last ledger row').toBe(last)
+  const last = ledger[ledger.length - 1]!.grsJsonVersion
+  expect(last, 'premise: the last ledger row holds a semver version (CR-905), newer than every pre-release instant').toMatch(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
+  const written = JSON.parse((await writeOut('IO-2')).text) as { grsJsonVersion: string }
+  expect(written.grsJsonVersion, 'DR-4: the written version is not the last ledger row').toBe(last)
 })
 
 // Spec: FR-057, EX-4, AT-1

@@ -11,7 +11,7 @@ import {
 } from '../../src/framework/mcp-relay-server/page-admission'
 
 const KEY = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE'
-const VERSIONS = { agentApiVersionUtc: '2026-12-01T00:00:00Z', schemaVersionUtc: '2026-11-01T00:00:00Z' }
+const VERSIONS = { pageAgentApiVersion: '1.0.0' }
 const RELAY_ORIGIN = 'http://127.0.0.1:52011'
 
 /** @purity pure */
@@ -35,8 +35,13 @@ describe('isTakenOrigin', () => {
 
 // Spec: AG-12
 describe('presentedKeyOf', () => {
-  it('reads the key and the two versions of relayKeyPresented', () => {
+  it('reads the key and the Agent API version of relayKeyPresented', () => {
     expect(presentedKeyOf(presented({ key: KEY, ...VERSIONS }))).toEqual({ key: KEY, ...VERSIONS })
+  })
+
+  // Why: CR-905 took the GRS JSON version out of the first message; a page built before CR-905 still sends one.
+  it('leaves out a grsJsonVersion that an older page still sends', () => {
+    expect(presentedKeyOf(presented({ key: KEY, ...VERSIONS, grsJsonVersion: '2026-11-29T06:07:34Z' }))).toEqual({ key: KEY, ...VERSIONS })
   })
 
   it.each([
@@ -58,17 +63,21 @@ describe('pageAdmissionOf', () => {
   it.each([
     ['no first message', null],
     ['a wrong key', { key: 'wrong', ...VERSIONS }],
-    ['a wrong key with another version: the key is checked first', { key: 'wrong', ...VERSIONS, agentApiVersionUtc: 'x' }],
+    ['a wrong key with another version: the key is checked first', { key: 'wrong', ...VERSIONS, pageAgentApiVersion: 'x' }],
   ] as const)('%s -> wrongKey', (_, page) => {
     expect(pageAdmissionOf(KEY, page, VERSIONS)).toBe('wrongKey')
   })
 
   it.each([
-    ['another agentApiVersionUtc', { agentApiVersionUtc: 'x' }],
-    ['another schemaVersionUtc', { schemaVersionUtc: 'x' }],
-    ['no versions', { agentApiVersionUtc: undefined, schemaVersionUtc: undefined }],
+    ['another pageAgentApiVersion', { pageAgentApiVersion: 'x' }],
+    ['no version', { pageAgentApiVersion: undefined }],
   ] as const)('the right key with %s -> otherVersion', (_, patch) => {
     expect(pageAdmissionOf(KEY, { key: KEY, ...VERSIONS, ...patch }, VERSIONS)).toBe('otherVersion')
+  })
+
+  // Why: until wave 3 of CR-905 the versions still compare for equality (AG-12 (7)); a newer minor is another version.
+  it('the right key with a newer minor of pageAgentApiVersion is still another version until wave 3', () => {
+    expect(pageAdmissionOf(KEY, { key: KEY, pageAgentApiVersion: '1.1.0' }, VERSIONS)).toBe('otherVersion')
   })
 })
 

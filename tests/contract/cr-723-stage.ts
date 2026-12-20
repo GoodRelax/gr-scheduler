@@ -39,7 +39,7 @@ export const SETTINGS_SOURCE = JSON.parse(readRepoFile(join(SPEC, '_source', 'se
 
 export const TABLES: readonly VisibilityTable[] = ['searchWindow', 'delayDiagnosisReportWindow', 'resourceListWindow']
 
-export const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
+export const BUILT_VERSION: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion
 
 const TASK_DAYS: readonly (readonly [number, string, string])[] = [
   [ALPHA, '2026-01-05', '2026-01-09'],

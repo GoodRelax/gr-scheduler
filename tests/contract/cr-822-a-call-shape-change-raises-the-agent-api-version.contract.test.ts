@@ -14,11 +14,27 @@ const MEMBERS = JSON.parse(READ('docs', 'spec', '_source', 'agent-api-members.js
 const REQUIREMENTS = unbroken(READ('docs', 'spec', '01-04-requirements.md'))
 const VERSION_TABLE = unbroken(READ('docs', 'development-rules', '10-versions.md'))
 
-const AG_1_PROMISE = '`GRS` は、`Agent API` に版を持たせること。`Agent API` の呼び方が変わったとき、`GRS` は、版を、それまでのどの版よりも新しい時刻にすること。'
-const TABLE_ANY_CHANGE = '呼び方が少しでも変われば上げる'
+const AG_1_PROMISE =
+  '`GRS` は、`Agent API` に版を持たせること。`Agent API` の呼び方が変わったとき、`GRS` は、版を、それまでのどの版よりも大きい版にすること（大小は `FR-073` の 表 T-660 の `IMPS-1012` の比べ方）。'
+// Why: CR-905 rewrote JDG-2986 (any change raises the version) as one step of semver.
+const TABLE_ANY_CHANGE = '壊すならメジャー、足すならマイナー、説明だけならパッチを上げる'
 
 const AGENT_API_VERSION = String(MEMBERS['version'])
 const INSTANT_FORM = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
+const SEMVER_FORM = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/
+
+const partsOf = (version: string): readonly [number, number, number] => {
+  const found = SEMVER_FORM.exec(version)
+  if (found === null) throw new Error(`${version} is not a semver version`)
+  return [Number(found[1]), Number(found[2]), Number(found[3])]
+}
+
+// Why: one step raises the highest part a change touches by 1 and sets the lower parts to 0 (10-versions.md 1).
+const isOneStep = (before: string, after: string): boolean => {
+  const [major, minor, patch] = partsOf(before)
+  const next = partsOf(after).join('.')
+  return [`${major + 1}.0.0`, `${major}.${minor + 1}.0`, `${major}.${minor}.${patch + 1}`].includes(next)
+}
 
 // Why: only what a caller depends on is fingerprinted -- names, kinds, arguments, return and value types.
 // Row IDs, groups, purity, every prose cell and the xProvisional mark of an unsettled name (JDG-3789) are left out.
@@ -60,13 +76,16 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-890 changes the handshake between GRS Relay and the page (relayPageAdmitted), not a listed call shape;
   // a relay of the old version must refuse the new page with 4000 (QN-18) rather than leave IC-20 unpressed.
   { version: '2026-12-13T07:53:34Z', fingerprint: 'aca8d49dc7d75696466e43c54cf6000341174c818aa8ed2bdcf011caed7bef09' },
+  // Why: CR-905 restarts the version at 1.0.0 (JDG-4698), renames AM-2 newestKnownGrsJsonVersion, adds the readSchema
+  // argument requestedGrsJsonVersion and the Refusal field oldestReadableGrsJsonVersion.
+  { version: '1.0.0', fingerprint: 'fb6c5090f812ff1acfbe4ebf09d8d250e2a837ac7f8e8b16c8d422aed7da5cf7' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
 
 const RAISE_MESSAGE =
   'AG-1: a change to the Agent API call shapes (tables T-107 and T-400) must raise the Agent API version. Set "version" ' +
-  'in docs/spec/_source/agent-api-members.json to the instant the change lands, regenerate (npm run gen), and add one ' +
+  'in docs/spec/_source/agent-api-members.json one semver step up, regenerate (npm run gen), and add one ' +
   '{ version, fingerprint } pair at the end of VERSION_FINGERPRINTS in this file (docs/development-rules/10-versions.md).'
 
 // Spec: AG-1, T-035
@@ -82,16 +101,26 @@ describe('CR-822 the clauses these cases hold are the words of the specification
 
 // Spec: AG-1
 describe('AG-1 -- a call-shape change raises the Agent API version', () => {
-  it('AG-1: the version is an RFC 3339 UTC instant of exactly 20 characters', () => {
-    expect(AGENT_API_VERSION).toMatch(INSTANT_FORM)
-    expect(new Date(Date.parse(AGENT_API_VERSION)).toISOString().replace(/\.000Z$/, 'Z')).toBe(AGENT_API_VERSION)
+  it('AG-1: the version is a semver version (CR-905)', () => {
+    expect(AGENT_API_VERSION).toMatch(SEMVER_FORM)
   })
 
-  it('AG-1: the pairs are in the instant form and strictly ascending, so the newest is last', () => {
+  it('AG-1: the instant pairs come first and ascend, the semver pairs start at 1.0.0, so the newest is last', () => {
     const versions = VERSION_FINGERPRINTS.map((pair) => pair.version)
-    for (const version of versions) expect(version).toMatch(INSTANT_FORM)
-    expect(versions).toEqual([...versions].sort())
+    const instants = versions.filter((version) => INSTANT_FORM.test(version))
+    expect(versions.slice(0, instants.length)).toEqual(instants)
+    expect(instants).toEqual([...instants].sort())
+    const semver = versions.slice(instants.length)
+    expect(semver[0]).toBe('1.0.0')
+    for (const version of semver) expect(version).toMatch(SEMVER_FORM)
     expect(new Set(versions).size).toBe(versions.length)
+  })
+
+  it('AG-1: each semver pair after 1.0.0 is one step from the pair before it', () => {
+    const semver = VERSION_FINGERPRINTS.map((pair) => pair.version).filter((version) => SEMVER_FORM.test(version))
+    for (let at = 1; at < semver.length; at++) {
+      expect(isOneStep(semver[at - 1]!, semver[at]!), `${semver[at - 1]} to ${semver[at]} is not one step`).toBe(true)
+    }
   })
 
   it('AG-1: the version of the manuscript has its pair, and it is the newest one', () => {

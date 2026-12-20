@@ -16,7 +16,7 @@ import { ONE_PARENT } from './cr-731-documents'
 import { BUILT_VERSION } from './cr-731-stage'
 import { windowStage, type WindowStage } from './cr-731-window-stage'
 import { specTable } from './spec-table'
-import { AGENT_API_VERSION_UTC, relayPageVersionsOf } from './relay-page-versions'
+import { PAGE_AGENT_API_VERSION, grsJsonVersionOfSchema } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -73,7 +73,10 @@ describe('the manuscript these cases read', () => {
   it('readDelayDiagnosis says in English that each fix log row says who fixed it, and the version was raised', () => {
     const member = memberRows().find((one) => one.name === 'readDelayDiagnosis')
     expect(member?.carries?.en?.[0]).toBe(READ_DIAGNOSIS_EN)
-    expect(String(MEMBERS_JSON['version']) > VERSION_BEFORE).toBe(true)
+    // Why: CR-905 moved the Agent API version from instants to semver, which comes after every instant (JDG-4698).
+    const version = String(MEMBERS_JSON['version'])
+    const isSemver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)
+    expect(isSemver || version > VERSION_BEFORE).toBe(true)
   })
 })
 
@@ -82,7 +85,7 @@ describe('the manuscript these cases read', () => {
 const MEMBER_NAMES: readonly string[] = specTable('T-107').rows.map((row) => (row.cells[1] ?? '').replace(/`/g, ''))
 const RELAY_DOCUMENT_SCHEMA = '{"title":"test schema"}\n'
 
-const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersion'])
+const PROPERTIES = new Set(['pageAgentApiVersion', 'newestKnownGrsJsonVersion'])
 
 interface Answered {
   readonly caller: string | null
@@ -92,13 +95,13 @@ interface Answered {
 function namedFakeApi(caller: string | null, answered: Answered[]): AgentApi {
   const api: Record<string, unknown> = {}
   for (const member of MEMBER_NAMES) {
-    if (PROPERTIES.has(member)) {
-      api[member] = member === 'agentApiVersionUtc' ? AGENT_API_VERSION_UTC : 1
+    // Why: the relay takes only a page of its own Agent API version (AG-12 (7), CR-882, CR-905).
+    if (member === 'newestKnownGrsJsonVersion') {
+      api[member] = grsJsonVersionOfSchema(RELAY_DOCUMENT_SCHEMA)
       continue
     }
-    // Why: the relay takes only a page of its own versions (AG-12 (7), CR-882); the relay here holds no schema version.
-    if (member === 'schemaVersionUtc') {
-      api[member] = relayPageVersionsOf(RELAY_DOCUMENT_SCHEMA).schemaVersionUtc
+    if (PROPERTIES.has(member)) {
+      api[member] = member === 'pageAgentApiVersion' ? PAGE_AGENT_API_VERSION : 1
       continue
     }
     api[member] = (): unknown => {
@@ -403,7 +406,7 @@ async function connected(): Promise<Bridged> {
   const bridged = await bridgePage(theRelay())
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    if (!isPageNotConnected(await client.callTool('agentApiVersionUtc'))) return bridged
+    if (!isPageNotConnected(await client.callTool('pageAgentApiVersion'))) return bridged
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
   }

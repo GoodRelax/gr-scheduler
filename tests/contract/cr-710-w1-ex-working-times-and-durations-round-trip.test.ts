@@ -440,7 +440,7 @@ describe('FR-073: a GRS JSON of the old shape is refused whole, not read onto em
   const without = (change: (parsed: Record<string, any>) => void, version?: string): string => {
     const parsed = JSON.parse(jsonFromDocument(held)) as Record<string, any>
     change(parsed)
-    if (version !== undefined) parsed['schemaVersionUtc'] = version
+    if (version !== undefined) parsed['grsJsonVersion'] = version
     return JSON.stringify(parsed)
   }
 
@@ -454,7 +454,7 @@ describe('FR-073: a GRS JSON of the old shape is refused whole, not read onto em
   })
 
   it('refuses a document under an older version as too old (RS-91): nothing is converted', () => {
-    const known = String((JSON.parse(jsonFromDocument(held)) as Record<string, unknown>)['schemaVersionUtc'])
+    const known = String((JSON.parse(jsonFromDocument(held)) as Record<string, unknown>)['grsJsonVersion'])
     const older = '2026-09-01T00:00:00Z'
     expect(older < known, `${older} is older than ${known}`).toBe(true)
     const reading = documentFromJson(without(() => undefined, older), known)

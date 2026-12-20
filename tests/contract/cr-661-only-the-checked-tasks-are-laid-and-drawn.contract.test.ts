@@ -104,7 +104,7 @@ function readDocument(childShowMode: string): Document {
   const { statusDate: _noStatusDate, ...project } = TEMPLATE['scheduleData']['project']
   const text = JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     scheduleData: {
       scheduleDataTimeZone: TEMPLATE['scheduleData']['scheduleDataTimeZone'],
       highestIssuedUid: 100,
@@ -130,7 +130,7 @@ function readDocument(childShowMode: string): Document {
     },
     documentStamp: TEMPLATE['documentStamp'],
   })
-  const read = documentFromJson(text, TEMPLATE['schemaVersionUtc'] as string)
+  const read = documentFromJson(text, TEMPLATE['grsJsonVersion'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }

@@ -8,7 +8,7 @@ import { CLEARING_UP_MS, launchReferenceBrowser, readDrawnSvg } from './live-app
 import { entranceRuledBy, keyOf, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-// Why: the plan the owner saw on 2026-12-03 06:02:00, frozen byte for byte; 89 task groups, 71 of them folded.
+// Why: the plan the owner saw on 2026-12-03 06:02:00, frozen but for its version line (CR-905); 89 task groups, 71 folded.
 const FROZEN_PLAN = readRepoFile(join(process.cwd(), 'plan', 'snapshots', 'gr-scheduler-plan-2026-12-03T0602.json'), 'utf8')
 
 const roleOf = (id: string): string => `[data-role="${bare(rowOf(specTable('T-103'), id).cells[0] ?? '')}"]`

@@ -30,7 +30,7 @@ const { verticalZoom: _verticalZoom, scrollPosition: _scrollPosition, ...UNPLACE
 const documentOf = (settings: Loose): Document =>
   ({
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: { ...TEMPLATE.documentStamp, lastEditedBy: { type: 'user', name: 'author' } },
     documentSettings: settings,
     scheduleData: TEMPLATE.scheduleData,

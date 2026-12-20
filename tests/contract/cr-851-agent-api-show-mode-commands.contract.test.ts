@@ -32,7 +32,7 @@ function stage(modes: Modes): { readonly api: AgentApi; readonly bench: ShellBen
     ...bench.loop.agentApiSeams(),
     writerName: 'cr-851 show mode tester',
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersionUtc,
+    schemaVersion: TEMPLATE.grsJsonVersion,
   } as never)
   return { api, bench }
 }
