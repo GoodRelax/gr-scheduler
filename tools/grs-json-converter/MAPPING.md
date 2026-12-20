@@ -10,6 +10,13 @@ The beta side is the frozen schema `studies/76-grs-json-beta-shape/terms/grs-jso
 (JDG-3807). Beta paths below use the schema's own names; `<E>.grs.passthrough` means the `grs.passthrough`
 of the beta object that the alpha object becomes.
 
+This mapping is step `JCS-1` of the converter spec: it writes the early beta (`schemaVersionUtc`). Step `JCS-2`
+(`early-beta-to-semver.mjs`, spec `JCR-29`) then renames the root key `schemaVersionUtc` to `grsJsonVersion` with
+the value `1.0.0` and drops `buildVersionUtc`; every other key stays as this mapping writes it. An alpha file
+therefore always ends as GRS JSON 1.0.0, so the English notes and refusals of this step call the target
+"GRS JSON 1.0.0" and "the GRS JSON 1.0.0 shape" (BGQA76 question 4, CR-906). Their meaning (what is cut, dropped
+or refused) is unchanged.
+
 Rules that hold for every row (not repeated in the rows):
 
 - R1 `null` is not written: the beta key is omitted (JDG-3309). An empty array or an empty object is not
@@ -68,7 +75,7 @@ Rules that hold for every row (not repeated in the rows):
 | alpha path | beta path | rule | ruling |
 |---|---|---|---|
 | `/$schema` | `$schema` | Written as the beta address `https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json`, whatever the alpha value | JDG-3337 |
-| `/schemaVersion` | `schemaVersionUtc` | Must be `2026-10-19T00:35:37Z`, or the input is refused (not an alpha document). The beta value has one source: the `version` of the last `x-grsChanges` row of the generated `docs/spec/_source/grs-document.schema.json` (manuscript `grs-json-changes.json`; the CR-851 landing seat sets its time). `build_converter_page.py` copies it into `grs-json-versions.json` and the page, and `--check` fails when it drifts; the module takes it as an argument and holds no copy; the test reads the same file. While `x-grsChanges` is empty the build stops with a message and the version tests fail (REVIEW-1 F1). `buildVersionUtc` is not written: no GRS build wrote the file (seat choice) | JDG-3263, JDG-3625, JDG-3765 |
+| `/schemaVersion` | `schemaVersionUtc` | Must be `2026-10-19T00:35:37Z`, or the input is refused (not an alpha document). The beta value is the value of `JCV-2` in the converter spec: the `grsJsonVersion` of the one `x-grsChanges` row in the UTC instant form (`YYYY-MM-DDTHH:MM:SSZ`) of the generated `docs/spec/_source/grs-document.schema.json` (manuscript `grs-json-changes.json`; the CR-851 row). `build_converter_page.py` copies it into `grs-json-versions.json` and the page, and `--check` fails when it drifts; the module takes it as an argument and holds no copy; the test reads the same file. While `x-grsChanges` holds not exactly one such row the build stops with a message and the version tests fail (REVIEW-1 F1). `buildVersionUtc` is not written: no GRS build wrote the file (seat choice) | JDG-3263, JDG-3625, JDG-3765 |
 | `/schedule` | `scheduleData` | Object renamed; members below | JDG-3380, JDG-3605 |
 | `/schedule/project` | `scheduleData.project` | Members below; GRS-only members of the alpha Project move to `scheduleData` and `documentSettings` | JDG-3569, JDG-3713, JDG-3720 |
 | `/schedule/calendars` | `scheduleData.calendars[]` | Array order by alpha `ordinal` (stable) | JDG-3550, JDG-3611 |

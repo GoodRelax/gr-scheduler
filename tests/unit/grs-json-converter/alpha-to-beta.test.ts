@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto'
 import { documentFromJson } from '../../../src/adapter/document-codec/json-codec'
 import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
+import { convertEarlyBetaToSemver } from '../../../tools/grs-json-converter/early-beta-to-semver.mjs'
 import { betaOpenRefusals } from './beta-opens'
 
 type Obj = Record<string, any>
@@ -24,9 +25,11 @@ const ajv = new Ajv2020({ allErrors: true, strict: false, logger: false })
 const validateBeta = ajv.compile(betaSchema)
 
 const generatedChanges: Obj[] = read('docs/spec/_source/grs-document.schema.json')['x-grsChanges'] ?? []
-// Why: until wave 2 the converter writes the pre-release beta: the one ledger row in the instant form (CR-905 1.3).
+// Why: JCS-1 writes the early beta (JCV-2): the one ledger row in the instant form; JCS-2 then writes JCV-3 (CR-906).
 const instantRows = generatedChanges.filter((row: Obj) => typeof row.grsJsonVersion === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.grsJsonVersion))
 const BETA_VERSION: string | undefined = instantRows.length === 1 ? instantRows[0]?.grsJsonVersion : undefined
+// Why: JCV-3 is the first ledger row in the semver form (CR-906 0 3-4), not the last one.
+const SEMVER_VERSION: string | undefined = generatedChanges.find((row: Obj) => typeof row.grsJsonVersion === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(row.grsJsonVersion))?.grsJsonVersion
 // Why: the other tests run while the row is missing; the version tests below fail then.
 const conversionVersion = BETA_VERSION ?? '1970-01-01T00:00:00Z'
 const convertWith = (alpha: unknown) => convertAlphaToBeta(alpha, conversionVersion)
@@ -77,8 +80,17 @@ const convert = (alpha: unknown): { beta: Obj; notes: string[] } => {
   expect(errorsOf(result.beta)).toEqual([])
   expect(orderBreaks(result.beta, betaSchema, '')).toEqual([])
   // Why: DFC-4029; the schema alone let through files that the beta GRS refuses, so every output must also open.
-  expect(betaOpenRefusals(result.beta)).toEqual([])
+  // The open runs on the output of JCS-2, the GRS JSON 1.0.0 file the converter writes from the JCS-1 output.
+  expect(betaOpenRefusals(semverOf(result.beta))).toEqual([])
   return { beta: result.beta as Obj, notes: result.notes }
+}
+
+// Why: JCR-6 chains JCS-1 and JCS-2; this is the second step, with the values grs-json-versions.json carries.
+const semverOf = (earlyBeta: unknown): Obj => {
+  const done = convertEarlyBetaToSemver(earlyBeta, conversionVersion, SEMVER_VERSION ?? '1.0.0')
+  if (!done.ok) throw new Error(`JCS-2 refused: ${done.message}`)
+  expect(done.notes).toEqual([])
+  return done.doc as Obj
 }
 
 
@@ -186,7 +198,10 @@ describe('refusals', () => {
     expect((missing as { message: string }).message).toContain('no schemaVersion')
     const wrong = convertWith({ ...baseDocument(), schemaVersion: '2026-01-01T00:00:00Z' })
     expect((wrong as { message: string }).message).toContain(ALPHA_SCHEMA_VERSION)
-    expect(convertWith({ schemaVersionUtc: '2026-11-29T06:07:34Z', scheduleData: {} })).toMatchObject({ ok: false, reason: 'notAlphaDocument' })
+    const early = convertWith({ schemaVersionUtc: '2026-11-29T06:07:34Z', scheduleData: {} })
+    expect(early).toMatchObject({ ok: false, reason: 'notAlphaDocument' })
+    // Why: BGQA76 question 4 and CR-906 1.1 (12); the GRS no longer opens an early beta file as it is.
+    expect((early as { message: string }).message).toBe('The file is not an alpha GRS JSON document: the file has schemaVersionUtc.')
   })
   it('refuses to run without a beta schemaVersionUtc (the module holds no copy of it)', () => {
     expect(() => convertAlphaToBeta(baseDocument(), undefined as unknown as string)).toThrow(TypeError)
@@ -200,11 +215,17 @@ describe('versions and the mapping table', () => {
     expect(convert(baseDocument()).beta.schemaVersionUtc).toBe(BETA_VERSION)
     expect(alphaSchema.properties.schemaVersion.const).toBe(ALPHA_SCHEMA_VERSION)
   })
-  // Why: wave 2 makes the converter write grsJsonVersion, flips this case and drops the re-root in beta-opens.ts.
-  it('CR-905 1.3: until wave 2 the running GRS refuses the converter output as it stands with RS-91', () => {
-    const reading = documentFromJson(JSON.stringify(convert(baseDocument()).beta), startupTemplateManifest.grsJsonVersion)
+  // Why: CR-906; the running GRS refuses the early beta (RS-91) and opens what JCS-2 writes from the same document.
+  it('JCR-29: the running GRS refuses the JCS-1 output alone with RS-91 and opens the JCS-2 output as a known version', () => {
+    const early = convert(baseDocument()).beta
+    const reading = documentFromJson(JSON.stringify(early), startupTemplateManifest.grsJsonVersion)
     expect(reading.ok).toBe(false)
     if (!reading.ok) expect(reading.reason).toBe('RS-91')
+    const semver = semverOf(early)
+    expect(semver.grsJsonVersion).toBe(SEMVER_VERSION)
+    const opened = documentFromJson(JSON.stringify(semver), startupTemplateManifest.grsJsonVersion)
+    expect(opened.ok).toBe(true)
+    if (opened.ok) expect(opened.formatVersion).toBe('known')
   })
   it('JCR-3 / JCR-21: grs-json-versions.json and the converter page carry that same version', () => {
     expect(BETA_VERSION, MISSING_ROW).toBeDefined()
@@ -613,6 +634,19 @@ describe('REVIEW-1 adversarial inputs', () => {
     expect(task.notes).toBe(`Existing notes.\n\nFull task name (cut to 512 characters by the alpha-to-beta converter): ${longName}`)
     expect(notes.some((note) => note.includes('project.name had 300 characters') && note.endsWith('P'.repeat(300)))).toBe(true)
     expect(notes.some((note) => note.includes('The name of task 1 had 516 characters') && note.endsWith(longName))).toBe(true)
+  })
+
+  // Why: BGQA76 question 4 and CR-906 1.1 (12); an alpha file always ends as GRS JSON 1.0.0, so the notes name that target.
+  it('BGQA76 q4: an alpha note names the target GRS JSON 1.0.0, and no note or refusal says the beta', () => {
+    const doc = withTasks(baseDocument(), [alphaTask(1)])
+    doc.schedule.project.name = 'P'.repeat(300)
+    const { notes } = convert(doc)
+    expect(notes.some((note) => note.includes('project.name had 300 characters, more than GRS JSON 1.0.0 allows'))).toBe(true)
+    expect(notes.join('\n')).not.toMatch(/the beta/i)
+    const source = readFileSync(join(ROOT, 'tools/grs-json-converter/alpha-to-beta.mjs'), 'utf8').split('\n')
+    const told = source.filter((line) => /(notes\.add|Refusal\()/.test(line)).map((line) => line.replace(/\$\{[^}]*\}/g, ''))
+    expect(told.filter((line) => /\bbeta\b/i.test(line))).toEqual([])
+    expect(told.filter((line) => line.includes('GRS JSON 1.0.0')).length).toBe(29)
   })
 
   it('a5 (F5): the time of day of scrollDate is ignored, as alpha drew it; the fraction moves whole days', () => {

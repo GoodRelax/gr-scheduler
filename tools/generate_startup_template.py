@@ -159,6 +159,8 @@ SAMPLE_OUT = os.path.join(ROOT, 'sample-schedule', 'Three-Year Product Plan.json
 ERD_JSON = os.path.join(ROOT, 'docs', 'spec', '_source', 'erd.json')
 LEDGER_JSON = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-json-changes.json')
 CONVERTER = os.path.join(ROOT, 'tools', 'grs-json-converter', 'alpha-to-beta.mjs')
+# CR-906: step JCS-2 of the converter, early beta -> semver (JCR-29).
+SEMVER_STEP = os.path.join(ROOT, 'tools', 'grs-json-converter', 'early-beta-to-semver.mjs')
 
 # CR-612 decision 1: the template's container carries an id of its own, never
 # BT-1's `embedded-document`, so a shipped page still opens from BT-4 and an
@@ -189,8 +191,9 @@ STARTUP_TEMPLATE_ELEMENT_ID = 'grs-startup-template'
 # (CR-905), because from beta on every shape change adds its rows there.
 # The elements before 1.0.0 carry a UTC instant and the later ones a semver
 # version, so the greatest value is not the newest. Check 76 reads the same row.
-# CR-905 1.3: the converter (wave 2) still writes the pre-release beta, so
-# beta_of() hands it PRE_RELEASE_BETA_VERSION and rewrites the root keys.
+# CR-906: the converter's step JCS-1 writes the early beta, whose version is
+# PRE_RELEASE_BETA_VERSION (JCV-2); beta_of() then runs step JCS-2, which
+# writes grsJsonVersion in place of schemaVersionUtc and drops buildVersionUtc.
 
 INSTANT = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
 
@@ -218,8 +221,9 @@ def ledger_version():
 def pre_release_beta_version():
     """The version of the pre-release beta: the one ledger element whose version is a UTC instant.
 
-    ⭐ CR-905 1.3: the CR-851 element (2026-11-29T06:07:34Z). The converter takes
-    and writes only that form until wave 2.
+    ⭐ The CR-851 element (2026-11-29T06:07:34Z): the value that recognizes an
+    early beta file in the converter (JCV-2). Step JCS-1 writes it, and step
+    JCS-2 takes it (CR-906).
 
     @purity semi-pure-mutable
     """
@@ -233,10 +237,6 @@ def pre_release_beta_version():
 
 SCHEMA_VERSION = ledger_version()
 PRE_RELEASE_BETA_VERSION = pre_release_beta_version()
-# CR-905 1.3: the root keys the converter writes until wave 2 -- the names before
-# 1.0.0, which the ledger's refused elements name (column).
-PRE_RELEASE_ROOT_KEY = 'schemaVersionUtc'
-PRE_RELEASE_DROPPED_KEYS = ('buildVersionUtc',)
 # CR-699 (DR-4): the first key of every document this file writes. S-540 of
 # table T-206 holds it; read through the one reader of not-stored strings.
 SCHEMA_ADDRESS = settings_reader.not_stored_string('S-540')
@@ -4767,15 +4767,21 @@ def beta_of(alpha, settings):
     """
     script = ("import { readFileSync } from 'node:fs';"
               "import { pathToFileURL } from 'node:url';"
-              "const [mod, version] = process.argv.slice(1);"
+              "const [mod, step, version, semver] = process.argv.slice(1);"
               "const { convertAlphaToBeta, ALPHA_SCHEMA_VERSION } ="
               " await import(pathToFileURL(mod).href);"
+              "const { convertEarlyBetaToSemver } = await import(pathToFileURL(step).href);"
               "const alpha = { ...JSON.parse(readFileSync(0, 'utf8')),"
               " schemaVersion: ALPHA_SCHEMA_VERSION };"
-              "process.stdout.write(JSON.stringify(convertAlphaToBeta(alpha, version)));")
+              "const early = convertAlphaToBeta(alpha, version);"
+              "const done = early.ok ? convertEarlyBetaToSemver(early.beta, version, semver) : null;"
+              "process.stdout.write(JSON.stringify(early.ok && done.ok"
+              " ? { ok: true, beta: done.doc, notes: early.notes.concat(done.notes) }"
+              " : early.ok ? { ok: false, reason: 'JCS-2', message: done.message } : early));")
     try:
         ran = subprocess.run(
-            ['node', '--input-type=module', '-e', script, CONVERTER, PRE_RELEASE_BETA_VERSION],
+            ['node', '--input-type=module', '-e', script, CONVERTER, SEMVER_STEP,
+             PRE_RELEASE_BETA_VERSION, SCHEMA_VERSION],
             input=json.dumps(alpha, ensure_ascii=False).encode('utf-8'),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     except OSError as why:
@@ -4791,28 +4797,13 @@ def beta_of(alpha, settings):
     insist(not told.get('notes'),
            'the alpha-to-beta converter changed values of the document:\n    %s'
            % '\n    '.join(told.get('notes') or []))
-    beta = with_root_versions(told['beta'])
+    beta = told['beta']
     shape = json.load(io.open(SCHEMA, encoding='utf-8'))['properties']['documentSettings']
     beta['documentSettings'] = ordered_like(settings, shape)
     tasks = beta.get('scheduleData', {}).get('tasks')
     if tasks:
         beta['scheduleData']['tasks'] = tasks_depth_first(tasks)
     return beta
-
-
-def with_root_versions(beta):
-    """The converted document with the root keys of 1.0.0 (CR-905 1.3, JDG-4705).
-
-    The converter writes the root key of the pre-release beta (PRE_RELEASE_ROOT_KEY)
-    until wave 2; the template carries grsJsonVersion, the newest version of the
-    ledger, in the place the converter wrote its key (DR-4 order), and no build time.
-
-    @purity pure
-    """
-    insist(PRE_RELEASE_ROOT_KEY in beta, 'the converter wrote no %s, so the root key '
-           'of 1.0.0 has no place (CR-905 1.3: wave 2 changed the converter?)' % PRE_RELEASE_ROOT_KEY)
-    return dict(('grsJsonVersion', SCHEMA_VERSION) if key == PRE_RELEASE_ROOT_KEY else (key, value)
-                for key, value in beta.items() if key not in PRE_RELEASE_DROPPED_KEYS)
 
 
 def tasks_depth_first(tasks):
