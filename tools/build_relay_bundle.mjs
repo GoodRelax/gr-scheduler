@@ -11,6 +11,11 @@
 //                               inside itself (CR-791: no second copy of the page)
 //   dist-relay/grs-relay.mcpb.sha256  its SHA-256, in the `sha256sum` line format
 //
+// dist-relay/grs-relay.mcpb is the one file of dist-relay/ that git keeps (.gitignore, the
+// owner's ruling 2026-12-20); the other two stay built, never committed. Only the Integrator
+// commits the bundle, and only bytes a passing GT-2 built: tools/check_reproducible_artifacts.mjs
+// is red while HEAD's copy differs from what this script writes. Never edit the bundle by hand.
+//
 // docs/spec/_assets/design-mcp-relay.md section 6 settles the contents. The
 // bundle is not signed (the user's ruling). Node built-ins only: the zip writer
 // below stores each entry deflated, with a fixed timestamp so two builds of the
