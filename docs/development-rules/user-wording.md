@@ -29,6 +29,7 @@
 | UW-18 | 展開する | expand | 折りたたんだタスクグループの配下を出して見せる | 開く（タスクグループを言うとき） | unfold, open (a task group) | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme` | JDG-1860・JDG-4641。「開く」はファイルを開くと紛れる。ファイル・窓・一覧を開くときは「開く」でよい。対の語は「折りたたむ」／collapse（UW-17） |
 | UW-19 | ドラッグする | drag | マウスのボタンを押したまま動かす | 掴む・引きずる・引く（線でなく、ものや図形を動かす・描くとき） | grab | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme`, `screen-words` | 2026-12-21 のオーナーの指摘（「ファイルを落とすと開きます」は NG）。依存線・親子の線を描くときは「線を引く」でよい。仕様の中の語「掴み代」「掴み領域」（用語集 U-43）は画面に出さない |
 | UW-20 | ドロップする | drop | ドラッグしたものを離して置く | 落とす・放す（ファイルを言うとき） | - | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme`, `screen-words` | 2026-12-21 のオーナーの指摘。「落とす」はダウンロード（UW-1）とも紛れる。用語集 U-68 の札は「ドロップの案内」 |
+| UW-21 | MCP バンドル | MCP bundle | MCP サーバーを AI アプリにインストールするためのファイル（.mcpb）。GRS では grs-relay.mcpb | 束・パッケージ | package | `readme`, `release-notes`, `download-page` | Claude Desktop の日本語の画面は、インストールした MCP バンドルを「拡張機能」と出す。その画面を指す所は画面の語で書く |
 
 **applies-to の値**
 

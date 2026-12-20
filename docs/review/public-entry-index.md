@@ -75,12 +75,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayFixChoiceWord` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoiceWord` | -- | type DelayFixChoiceWord = \| 'deleteLinkBetween' \| 'deleteLink' \| 'keepThisLink' \| 'setPlannedDate' \| 'clearPauseValues' \| 'markAsStarted' \| 'clearParentActua... |
 | `delayFixColumnsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixColumnsOf` | PI-1 | 修正案の表と修正の記録の表それぞれの欄（表 T-374 の行 ID）を、左からの順で返す |
 | `DelayFixCommand` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixCommand` | PI-1 | 型。 |
-| `delayFixCommands` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixCommands` | PI-1 | チェックの入った修正案の行から、1 つの束として発行する命令の列を作る（`FR-155`、表 T-027 の `UN-21`） |
+| `delayFixCommands` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixCommands` | PI-1 | チェックの入った修正案の行から、1 つのバッチとして発行する命令の列を作る（`FR-155`、表 T-027 の `UN-21`） |
 | `DelayFixKind` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixKind` | PI-1 | 型。 |
 | `DelayFixLink` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixLink` | -- | interface DelayFixLink |
 | `delayFixLogCells` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogCells` | PI-1 | 修正の記録の 1 行を、表 T-374 の書き方の文字列の列にする |
-| `delayFixLogRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogRowsInOrder` | PI-1 | 修正の記録の行を 表 T-374 の既定の並び（直した日時の新しい順 → 束の中の順）にする |
-| `delayFixLogRowsOf` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixLogRowsOf` | PI-1 | 発行した束の行から、修正の記録の行（表 T-317 の `DX-12`）を作る |
+| `delayFixLogRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogRowsInOrder` | PI-1 | 修正の記録の行を 表 T-374 の既定の並び（直した日時の新しい順 → バッチの中の順）にする |
+| `delayFixLogRowsOf` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixLogRowsOf` | PI-1 | 発行したバッチの行から、修正の記録の行（表 T-317 の `DX-12`）を作る |
 | `delayFixLogTsv` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogTsv` | PI-1 | 遅延診断レポートの修正の記録を `.tsv` の文字列 1 つにする（表 T-346 の `RW-20`）。 |
 | `DelayFixMarkdown` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixMarkdown` | PI-1 | 型。 |
 | `DelayFixMarkdownSection` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixMarkdownSection` | PI-1 | 型。 |
@@ -668,7 +668,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `CommandRefusal` | entry | interface | `src/use-case/edit-document/edit-document.ts#CommandRefusal` | PI-9 | 型。 |
 | `commandRefusalOf` | entry | function | `src/use-case/edit-document/edit-document.ts#commandRefusalOf` | PI-9 | 編集の断り 1 つを `AV-22` の形に直す。 |
 | `CommandRefusalReason` | entry | type | `src/use-case/edit-document/edit-document.ts#CommandRefusalReason` | -- | type CommandRefusalReason = \| 'commandRefused' \| 'malformedRequest' \| 'notDrawnYet' \| 'documentInvalid' \| 'duplicateKey' \| 'danglingReference' \| 'taskParentC... |
-| `confirmationOwedBy` | entry | function | `src/use-case/edit-document/deletion-confirmations.ts#confirmationOwedBy` | PI-9 | 削除の書き込みの束が 表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を負うかを決め、負うなら消える `Task` の名を挙げた問いを返す —— 連鎖は 表 T-050 の `CD-1`・`CD-2`・`CD-6` |
+| `confirmationOwedBy` | entry | function | `src/use-case/edit-document/deletion-confirmations.ts#confirmationOwedBy` | PI-9 | 削除の書き込みのバッチが 表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を負うかを決め、負うなら消える `Task` の名を挙げた問いを返す —— 連鎖は 表 T-050 の `CD-1`・`CD-2`・`CD-6` |
 | `CycledPlanActual` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycledPlanActual` | -- | interface CycledPlanActual |
 | `CycleSurroundings` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycleSurroundings` | -- | interface CycleSurroundings |
 | `cycleTaskPlanActualState` | entry | function | `src/use-case/edit-document/task-plan-actual.ts#cycleTaskPlanActualState` | PI-9 | 表 T-108 の `CM-15` の効果を求める。 |

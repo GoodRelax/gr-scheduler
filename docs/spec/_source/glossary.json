@@ -28502,7 +28502,7 @@
    },
    "definition": {
     "en": "The batch of document commands, applied atomically as one batch.",
-    "ja": "文書の命令の束。束の単位でまとめて当てる。"
+    "ja": "文書の命令のバッチ。バッチの単位でまとめて当てる。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -28528,7 +28528,7 @@
    },
    "definition": {
     "en": "A write request: the expected stamp and the batch of commands.",
-    "ja": "書き込みの依頼。照らす刻印と命令の束。"
+    "ja": "書き込みの依頼。照らす刻印と命令のバッチ。"
    },
    "renames": [
     {
@@ -30636,7 +30636,7 @@
    },
    "definition": {
     "en": "A command in the batch was refused, so no command in the batch was applied.",
-    "ja": "束の中の命令が断られたので、束のどの命令も当てていない。"
+    "ja": "バッチの中の命令が断られたので、バッチのどの命令も当てていない。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -32310,7 +32310,7 @@
    },
    "definition": {
     "en": "The position of the refused command in the batch, from 0.",
-    "ja": "断られた命令の、束の中の位置。0 から数える。"
+    "ja": "断られた命令の、バッチの中の位置。0 から数える。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -32380,7 +32380,7 @@
    },
    "definition": {
     "en": "The refusal of one command in a batch: its position, its commandType, the reason and the field.",
-    "ja": "束の中の 1 つの命令の断り。位置、種類、理由、欄。"
+    "ja": "バッチの中の 1 つの命令の断り。位置、種類、理由、欄。"
    },
    "renames": [
     {
@@ -33901,7 +33901,7 @@
    },
    "definition": {
     "en": "Writes a batch of commands atomically: every command is applied or the whole batch is refused. Hand over the stamp you last read as expectedStamp. The type and the fields of every command are in the resource grs-commands.schema.json.",
-    "ja": "命令の束をまとめて書く。すべての命令を当てるか、束全体を断るかのどちらか。最後に読んだ刻印を expectedStamp として渡す。各命令の type と欄は、資源 grs-commands.schema.json にある。"
+    "ja": "命令のバッチをまとめて書く。すべての命令を当てるか、バッチ全体を断るかのどちらか。最後に読んだ刻印を expectedStamp として渡す。各命令の type と欄は、資源 grs-commands.schema.json にある。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33998,8 +33998,8 @@
     "ja": "applyFixProposals"
    },
    "definition": {
-    "en": "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table. Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made.",
-    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つの束として当てる。束は「元に戻す」の 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLog）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。"
+    "en": "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table. Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made.",
+    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つのバッチとして当てる。バッチは「元に戻す」の 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLog）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。"
    },
    "renames": [
     {
@@ -34599,7 +34599,7 @@
    },
    "definition": {
     "en": "One document command as a value: its type and its fields. A batch of them is written atomically through applyCommands.",
-    "ja": "値として書いた 1 つの文書の命令。種類と欄を持つ。束にして applyCommands でまとめて書く。"
+    "ja": "値として書いた 1 つの文書の命令。種類と欄を持つ。バッチにして applyCommands でまとめて書く。"
    },
    "xGroup": "commandShape",
    "checkedBasis": [
@@ -34839,7 +34839,7 @@
    },
    "definition": {
     "en": "Creates an unnamed task with the given `start` and `finish` on the task group `taskGroupId`. Give exactly one of `taskShape` (`rectangle`, `chevron`, `arrow` or `dumbbell`) and `milestoneShape` (one of the 15 glyphs); `milestoneShape` makes the task a milestone. The new task's uid is `project.highestIssuedUid` plus 1, and `highestIssuedUid` moves to it, so later commands of the same batch can name the task (for example `editTask` with `taskUid` 42 when `highestIssuedUid` was 41). A `taskGroupId` that names no task group makes a new top-level task group with that id.",
-    "ja": "名前の無いタスクを、与えた start と finish で、タスクグループ taskGroupId の上に作る。taskShape（rectangle・chevron・arrow・dumbbell）と milestoneShape（15 の印のどれか）のちょうど 1 つを与え、milestoneShape はタスクをマイルストーンにする。新しいタスクの uid は project.highestIssuedUid に 1 を足した数で、highestIssuedUid もそこへ進むので、同じ束の後の命令がそのタスクを名指せる（例えば highestIssuedUid が 41 なら、taskUid 42 の editTask）。どのタスクグループも指さない taskGroupId は、その id の最上位のタスクグループを新しく作る。"
+    "ja": "名前の無いタスクを、与えた start と finish で、タスクグループ taskGroupId の上に作る。taskShape（rectangle・chevron・arrow・dumbbell）と milestoneShape（15 の印のどれか）のちょうど 1 つを与え、milestoneShape はタスクをマイルストーンにする。新しいタスクの uid は project.highestIssuedUid に 1 を足した数で、highestIssuedUid もそこへ進むので、同じバッチの後の命令がそのタスクを名指せる（例えば highestIssuedUid が 41 なら、taskUid 42 の editTask）。どのタスクグループも指さない taskGroupId は、その id の最上位のタスクグループを新しく作る。"
    },
    "xGroup": "taskCommands",
    "checkedBasis": [
@@ -36921,7 +36921,7 @@
    },
    "definition": {
     "en": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does; the page works out the zoom and the scroll position. Send `zoomToFit` in a separate batch, after the edits that change the rows, because `zoomToFit` measures the screen as drawn before the current batch. Unlike the button, `zoomToFit` does not unfold task groups; to unfold task groups, send setTaskGroupShowModesToAutomaticExceptHidden in an earlier batch. GRS refuses `zoomToFit` while the page has not drawn the screen yet.",
-    "ja": "全体表示のボタンと同じく、日程全体をページの画面に収める。ズームとスクロールの位置はページが自分で決める。束の前に描いた画面を測るので、行を変える編集の後に、それだけの束で送る。ボタンと違ってタスクグループを開かないので、そのためには前の束で setTaskGroupShowModesToAutomaticExceptHidden を送る。ページがまだ画面を描いていないあいだは断る。"
+    "ja": "全体表示のボタンと同じく、日程全体をページの画面に収める。ズームとスクロールの位置はページが自分で決める。バッチの前に描いた画面を測るので、行を変える編集の後に、それだけのバッチで送る。ボタンと違ってタスクグループを開かないので、そのためには前のバッチで setTaskGroupShowModesToAutomaticExceptHidden を送る。ページがまだ画面を描いていないあいだは断る。"
    },
    "renames": [
     {
@@ -37120,7 +37120,7 @@
    },
    "definition": {
     "en": "GRS Relay: the relay a person who uses MCP adds (grs-relay.mcpb, an MCP bundle that runs grs-relay.mjs). It listens only on 127.0.0.1 on the person's computer, serves the GRS page and carries the AI's tool calls to the Agent API of that page. A person who does not use MCP needs only the .html file.",
-    "ja": "GRS Relay: MCP を使う人が足す取次（grs-relay.mcpb。grs-relay.mjs を動かす MCP の束）。利用者の PC の中の 127.0.0.1 だけで待ち受け、GRS のページを配り、AI の道具の呼び出しをそのページの Agent API へ運ぶ。MCP を使わない人は .html ファイルだけで足りる。"
+    "ja": "GRS Relay: MCP を使う人が足す取次（grs-relay.mcpb。grs-relay.mjs を動かす MCP バンドル）。利用者の PC の中の 127.0.0.1 だけで待ち受け、GRS のページを配り、AI の道具の呼び出しをそのページの Agent API へ運ぶ。MCP を使わない人は .html ファイルだけで足りる。"
    },
    "xGroup": "deliverables",
    "xUses": [
@@ -37138,8 +37138,8 @@
     "ja": "grsRelayBundle"
    },
    "definition": {
-    "en": "grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own.",
-    "ja": "grs-relay.mcpb: 人が MCP のアプリに入れる MCP の束のファイル。これのほかに別のインストールは要らない。"
+    "en": "grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows grs-relay.mcpb as an extension.",
+    "ja": "grs-relay.mcpb: 人が MCP のアプリに入れる MCP バンドルのファイル。これのほかに別のインストールは要らない。Claude Desktop の日本語の画面は、grs-relay.mcpb を「拡張機能」と出す。"
    },
    "xGroup": "deliverables",
    "xParent": "grsRelay",
@@ -37155,7 +37155,7 @@
    },
    "definition": {
     "en": "grs-relay.mjs: the relay program inside the bundle.",
-    "ja": "grs-relay.mjs: 束の中の取次のプログラム。"
+    "ja": "grs-relay.mjs: バンドルの中の取次のプログラム。"
    },
    "xGroup": "deliverables",
    "xParent": "grsRelay",
@@ -37171,7 +37171,7 @@
    },
    "definition": {
     "en": "The version of GRS Relay: the time of the last commit that changed its contents, kept in the tools' artifact version file and written into the bundle.",
-    "ja": "GRS Relay の版。中身を最後に変えたコミットの時刻で、道具の成果物の版のファイルが持ち、束へ書き入れる。"
+    "ja": "GRS Relay の版。中身を最後に変えたコミットの時刻で、道具の成果物の版のファイルが持ち、バンドルへ書き入れる。"
    },
    "xGroup": "deliverables",
    "xParent": "grsRelay",

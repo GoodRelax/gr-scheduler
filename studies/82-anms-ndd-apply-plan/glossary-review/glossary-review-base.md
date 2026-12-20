@@ -271,7 +271,7 @@
 | 219 | `commentBoxWrapUnits` | commentBoxWrapUnits | commentBoxWrapUnits |  | そのほかの描く値 | The number of units after which the text of a Comment Box wraps. |
 | 220 | `grsApp` | grsApp | grsApp |  | 配るもの | The GRS app: the one .html file (dist/index.html) that holds the whole application and runs in a browser with no server and no installation. |
 | 221 | `grsRelay` | GRS Relay | GRS Relay |  | 配るもの | GRS Relay: the relay a person who uses MCP adds (grs-relay.mcpb, an MCP bundle that runs grs-relay.mjs). It listens only on 127.0.0.1 on the person's computer, serves the GRS page and carries the AI's tool calls to the Agent API of that page. A person who does not use MCP needs only the .html file. |
-| 222 | `grsRelayBundle` | grsRelayBundle | grsRelayBundle |  | 配るもの | grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. |
+| 222 | `grsRelayBundle` | grsRelayBundle | grsRelayBundle |  | 配るもの | grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows grs-relay.mcpb as an extension. |
 | 223 | `grsRelayScript` | grsRelayScript | grsRelayScript |  | 配るもの | grs-relay.mjs: the relay program inside the bundle. |
 | 224 | `grsRelayBuiltAt` | grsRelayBuiltAt | grsRelayBuiltAt |  | 配るもの | The version of GRS Relay: the time of the last commit that changed its contents, kept in the tools' artifact version file and written into the bundle. |
 | 225 | `serverSyncDemo` | serverSyncDemo | serverSyncDemo |  | 配るもの | The server sync demo: a zip file (grs-server-sync-demo.zip) that shows GRS working together with a server. |

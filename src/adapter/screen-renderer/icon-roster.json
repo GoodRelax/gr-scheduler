@@ -1173,7 +1173,7 @@
     "Delay Diagnosis Report"
    ],
    "group": null,
-   "entryTo": "いまのファイルへ上書きして保存し、書けたらチェックの入った直しを 1 つの束で発行する",
+   "entryTo": "いまのファイルへ上書きして保存し、書けたらチェックの入った直しを 1 つのバッチで発行する",
    "authority": "`FR-155` ・ 表 T-346 の `RW-12`",
    "arms": null,
    "armsShape": null

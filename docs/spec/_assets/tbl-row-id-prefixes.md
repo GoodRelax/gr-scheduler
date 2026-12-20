@@ -250,7 +250,7 @@
 | `UN` | Undo | 「元に戻す」の対象と対象外 | 仕様書 | `T-027` | 21 |
 | `UO` | Unit-test Omission | 単体試験を省略してよい場合 1 つ。<br>どの行にも当たらない関数には単体試験を書く | 規則 | `docs/development-rules/04-verification.md` | 11 |
 | `UT` | — | ユニットを割った理由 | 仕様書 | `T-063` | 19 |
-| `UW` | User Wording | 利用者が画面の外で読む文の語 1 つ —— 日英の使う語と避ける語（副。<br>画面の語は用語集が正。<br>applies-to に `screen-words` を持つ行は画面の語にも当てる） | 規則 | `docs/development-rules/user-wording.md` | 20 |
+| `UW` | User Wording | 利用者が画面の外で読む文の語 1 つ —— 日英の使う語と避ける語（副。<br>画面の語は用語集が正。<br>applies-to に `screen-words` を持つ行は画面の語にも当てる） | 規則 | `docs/development-rules/user-wording.md` | 21 |
 | `UZ` | UI Z-Order | 画面の UI パーツの重ね順（前面から背面へ）の段 | 仕様書 | `T-337` | 12 |
 | `V` | — | ユースケースと、前プロジェクトの要望との対応 | 仕様書 | `T-011` | 26 |
 | `VC` | Validation Contradiction | 進捗妥当性検査の矛盾の観点 | 仕様書 | `T-310` | 15 |

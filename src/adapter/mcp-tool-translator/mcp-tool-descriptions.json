@@ -315,7 +315,7 @@
   },
   {
    "name": "applyFixProposals",
-   "description": "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied.\nIssued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.\nUnlike the screen, applyFixProposals does not save first: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.\nIssuing does not run the diagnosis again; call runDelayDiagnosis to run the diagnosis again.",
+   "description": "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied.\nIssued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.\nUnlike the screen, applyFixProposals does not save first: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.\nIssuing does not run the diagnosis again; call runDelayDiagnosis to run the diagnosis again.",
    "inputSchema": {
     "type": "object",
     "properties": {
