@@ -412,7 +412,7 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 | 道具 | 何をするか | 何が見えないか | 誰が回すか |
 |---|---|---|---|
 | `tools/artifact_versions.mjs` | 公開物（中継の束・サーバー同期のデモ）の版を、入力が最後に変わった時刻に揃える。`check`（検査 85）は入力が版より後に変わると赤、`bump <名>` は版を書く | 入力の一覧（`tools/artifact-versions.json`）に入っていないファイルの変更。版の書式は見ない（検査 76・86 の持ち場） | 中身を変えた子セッション（`bump`）。検査 85 が毎回 |
-| `tools/check_reproducible_artifacts.mjs` | 公開物を 2 度作り、同じバイト列（SHA-256）になることを確かめる（`GT-2` の中） | 作る機械が変わったときの差。作り方が毎回同じ間違いをする場合の誤り | 関門 |
+| `tools/check_reproducible_artifacts.mjs` | 公開物を 2 度作り、同じバイト列（SHA-256）になることを確かめる（`GT-2` の中）。git（`HEAD`）の `dist-relay/grs-relay.mcpb` が組み立てた束と同じバイト列であることも確かめ、違うか無いと「組み直した束をコミットせよ」と赤にする。`--self-test` は比べの関数だけを確かめる（本番の実行も先に回す） | 作る機械が変わったときの差。作り方が毎回同じ間違いをする場合の誤り。コミットしていない（index だけの）束 | 関門（`GT-2`） |
 | `tools/check_versions.mjs` | 検査 86。版の規則が `10-versions.md` の外へ戻っていないか、`package.json`・lock・README・リリースノートが最新のリリースと同じ時刻を指すかを見る | タグそのもの（合流の後に利用者が打つ）。規則の文の言い換え（目印の語句にしか反応しない） | 検査 86 |
 | `tools/release_version.mjs` | リリースの 1 段目: `package.json` と lock の版を書き、タグ名・リリースノートの 2 つのファイル名・打つ `git tag` を出す。同じ時刻なら止まる | リリースノートの中身。タグを打つこと（利用者の手） | 調整役 |
 | `tools/relay_version.mjs` | 中継の版（区切りのある形と semver）を `artifact-versions.json` から読んで返す。組み立てが使う | 版の正しさ（上げ忘れは検査 85） | 組み立て |
