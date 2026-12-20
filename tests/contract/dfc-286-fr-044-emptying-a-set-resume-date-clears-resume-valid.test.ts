@@ -163,7 +163,7 @@ const scheduleWith = (task: Task): ScheduleData =>
 
 const documentOf = (schedule: ScheduleData): Document =>
   ({
-    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    grsJsonVersion: '2026-01-01T00:00:00Z',
     scheduleData: schedule,
     documentSettings: SETTINGS,
     documentStamp: {

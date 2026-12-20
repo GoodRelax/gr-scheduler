@@ -37,7 +37,7 @@ function dividerOf(stage: ExportStage): { readonly x: number; readonly y: number
 }
 
 const stampOf = (stage: ExportStage, document: Document): unknown =>
-  installAgentApi({ ...stage.loop.agentApiSeams(), writerName: 'w3-t3-tester', schemaVersion: document.schemaVersionUtc } as never).readStamp()
+  installAgentApi({ ...stage.loop.agentApiSeams(), writerName: 'w3-t3-tester', schemaVersion: document.grsJsonVersion } as never).readStamp()
 
 describe('W3-T3 -- the manuscript still says what these cases read', () => {
   it(CLAUSE_SAME_VALUE_IS_NO_EDIT, () => {

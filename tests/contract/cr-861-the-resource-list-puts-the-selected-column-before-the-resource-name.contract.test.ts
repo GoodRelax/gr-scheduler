@@ -200,7 +200,7 @@ function readerOf(): Reader {
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'cr-861 reader',
-    schemaVersion: String(TEMPLATE['schemaVersionUtc']),
+    schemaVersion: String(TEMPLATE['grsJsonVersion']),
   }
   return agentApiMembers(wiring) as unknown as Reader
 }

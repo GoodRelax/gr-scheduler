@@ -112,7 +112,7 @@ export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
 
 export const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId
 
-export const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.schemaVersion
+export const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.grsJsonVersion
 
 const OPENED_FILE_KNOWN = {
   greatestKnownVersion: GREATEST_KNOWN_SCHEMA_VERSION,
@@ -231,31 +231,31 @@ function savedDocumentText(document: Document, savedAt: string): string {
 
 /** @purity pure */
 function writtenVersions(): WrittenVersions {
-  const buildVersionUtc = BUILD_VERSION_UTC
-  return buildVersionUtc === null
-    ? { schemaVersionUtc: GREATEST_KNOWN_SCHEMA_VERSION }
-    : { schemaVersionUtc: GREATEST_KNOWN_SCHEMA_VERSION, buildVersionUtc }
+  const writerBuiltAt = PAGE_BUILT_AT
+  return writerBuiltAt === null
+    ? { grsJsonVersion: GREATEST_KNOWN_SCHEMA_VERSION }
+    : { grsJsonVersion: GREATEST_KNOWN_SCHEMA_VERSION, writerBuiltAt }
 }
 
-const BUILD_VERSION_META = 'meta[name="grs-build-version"]'
+const BUILD_VERSION_META = 'meta[name="grs-built-at"]'
 const UTC_SECOND = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
 // Spec: DR-4, AT-171
 // Why: the build writes its version into the page head (vite.config.ts); a page without it -- a test harness --
-// writes no buildVersionUtc, which AT-171 allows, rather than a value that is not the build's.
+// writes no writerBuiltAt, which AT-171 allows, rather than a value that is not the build's.
 /** @purity semi-pure-mutable */
-export function readBuildVersionUtc(): string | null {
+export function readPageBuiltAt(): string | null {
   const content = globalThis.document?.querySelector?.(BUILD_VERSION_META)?.getAttribute('content') ?? null
   return content !== null && UTC_SECOND.test(content) ? content : null
 }
 
 // Why: the head does not change while the page runs, so the version is read once, when this unit loads.
-const BUILD_VERSION_UTC = readBuildVersionUtc()
+const PAGE_BUILT_AT = readPageBuiltAt()
 
 // Trap: a function, not the constant; frame-run.ts shares an import cycle with this unit, so the constant may be unset while that one loads.
 /** @purity semi-pure-immutable */
-export function pageBuildVersionUtc(): string | null {
-  return BUILD_VERSION_UTC
+export function pageBuiltAt(): string | null {
+  return PAGE_BUILT_AT
 }
 
 interface WriteMoment {

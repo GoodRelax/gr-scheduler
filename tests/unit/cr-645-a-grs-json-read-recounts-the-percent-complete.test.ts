@@ -67,7 +67,7 @@ const documentObject = (tasks: readonly Record<string, unknown>[]): Record<strin
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       sourceFormat: template.scheduleData.sourceFormat,
@@ -108,7 +108,7 @@ const taskOf = (document: Document, uid: number): Task => {
   return found
 }
 
-const greatest = (): string => TEMPLATE['schemaVersionUtc'] as string
+const greatest = (): string => TEMPLATE['grsJsonVersion'] as string
 
 // Why: the document a test opens over; built from the bundled template so it is accepted as is.
 function currentDocument(): Document {

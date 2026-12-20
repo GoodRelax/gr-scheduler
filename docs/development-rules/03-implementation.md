@@ -66,6 +66,7 @@ NOT_STORED_DISPLAY_SCALE_BASE        表示の倍率が 100 のときの描く�
 NOT_STORED_DOWNLOAD_ADDRESS          最新版を入手する所の URL（`S-350`。版が新しい文書の案内の `{downloadUrl}`）
 NOT_STORED_ABOUT_ADDRESS             概要紹介の頁の所（`S-583`。ヘルプの基本操作の塊の上のリンク、`FR-036`、`CR-748`）
 NOT_STORED_SCHEMA_ADDRESS            刊行する GRS JSON のスキーマの所（`S-540`。書き出す文書の先頭の `"$schema"`、`DR-4`、`CR-699`）
+NOT_STORED_RELAY_CONVERTER_ADDRESS   GRS Relay が古い版を断るときに添える変換のページの所（`S-638`。`readSchema` の `grsJsonVersionTooOld` の `converterUrl`、取次の束は頁のユニットを読まないので、取次のユニット（`page-admission.ts`）に立つ。`CR-905`）
 NOT_STORED_DUAL_CURSOR_SIZES         2 連カーソルと基準日線の線の太さ（`S-194` / `S-333`）
 NOT_STORED_DELAY_MARK_SIZES          遅れの記号 `(!)` の縦棒と点の寸法（`S-328` 〜 `S-331`）
 NOT_STORED_BOTTLENECK_THRESHOLD      ボトルネックとする押し出し日数の下限（`S-397`、`CR-561`。`delay-diagnostics.ts` が読む）

@@ -22,7 +22,7 @@ type RequiredKeyOf<T> = { [K in keyof T]-?: object extends Pick<T, K> ? never : 
 
 // Spec: DR-4
 // Why: the type guards both ways that these are exactly the root keys ScheduleDocument cannot leave out.
-const REQUIRED_ROOT_KEYS = ['schemaVersionUtc', 'scheduleData'] as const satisfies readonly RequiredKeyOf<ScheduleDocument>[]
+const REQUIRED_ROOT_KEYS = ['grsJsonVersion', 'scheduleData'] as const satisfies readonly RequiredKeyOf<ScheduleDocument>[]
 
 const EVERY_REQUIRED_ROOT_KEY_LISTED: Exclude<RequiredKeyOf<ScheduleDocument>, (typeof REQUIRED_ROOT_KEYS)[number]> extends never
   ? true
@@ -62,9 +62,9 @@ export interface ScheduleDocument {
   /** AT-169 */
   readonly $schema?: string
   /** AT-170 */
-  readonly schemaVersionUtc: UtcInstant
+  readonly grsJsonVersion: string
   /** AT-171 */
-  readonly buildVersionUtc?: UtcInstant
+  readonly writerBuiltAt?: UtcInstant
   /** AT-172 */
   readonly documentStamp?: DocumentStamp
   /** AT-173 */
@@ -84,8 +84,8 @@ type UtcInstant = string
 // Why: '$schema' (DR-4) stands in the written text only -- DocumentCodec writes it first and drops it on read.
 const ROOT_KEYS = [
   '$schema',
-  'schemaVersionUtc',
-  'buildVersionUtc',
+  'grsJsonVersion',
+  'writerBuiltAt',
   'documentStamp',
   'documentSettings',
   'scheduleData',

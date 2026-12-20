@@ -820,7 +820,7 @@ const shellDocument = (
 ): Document =>
   ({
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),
@@ -901,7 +901,7 @@ const shellOf = (document: Document): Shell => {
   const api = installAgentApi({
     ...loop.agentApiSeams(),
     writerName: 'cr-728-tester',
-    schemaVersion: (TEMPLATE['schemaVersionUtc'] as string),
+    schemaVersion: (TEMPLATE['grsJsonVersion'] as string),
   } as never)
   const shell: Shell = {
     loop,

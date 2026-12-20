@@ -165,7 +165,7 @@ function documentOfTwoTaskGroups(fillers = 0): Document {
   const { resources: _resources, assignments: _assignments, ...scheduleData } = template.scheduleData
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: settings,
     scheduleData: {

@@ -133,7 +133,7 @@ function bench(): Bench {
     shownTasks: undefined,
     appShell: undefined,
     writerName: `agent under test ${benchCount}`,
-    schemaVersion: TEMPLATE['schemaVersionUtc'] as string,
+    schemaVersion: TEMPLATE['grsJsonVersion'] as string,
   }
 
   return {

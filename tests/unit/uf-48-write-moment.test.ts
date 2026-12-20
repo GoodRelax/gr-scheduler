@@ -93,7 +93,7 @@ function twoTaskGroupDocument(): Document {
   })
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       highestIssuedUid: 100,

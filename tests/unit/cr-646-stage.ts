@@ -64,7 +64,7 @@ export const S_483 = settingLiteral('S-483')
 export const DAY_START = '00:00:00'
 export const DAY_END = '23:59:00'
 
-export const KNOWN_VERSION = String(MANIFEST['schemaVersion'] ?? TEMPLATE['schemaVersionUtc'])
+export const KNOWN_VERSION = String(MANIFEST['grsJsonVersion'] ?? TEMPLATE['grsJsonVersion'])
 
 /** @purity pure */
 export function timeOf(text: string | null | undefined): string | null {
@@ -176,7 +176,7 @@ export function documentObject(parts: DocumentParts = {}): Record<string, any> {
         }
       : { type: 'automatic' }
   return {
-    schemaVersionUtc: KNOWN_VERSION,
+    grsJsonVersion: KNOWN_VERSION,
     documentStamp: template.documentStamp,
     documentSettings: { ...template.documentSettings, scrollPosition, ...parts.settings },
     scheduleData: withoutEmpty({

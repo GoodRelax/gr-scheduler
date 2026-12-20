@@ -106,7 +106,7 @@ const fixtureText = (): string => {
   const { scrollPosition: _s, ...documentSettings } = template.documentSettings as Record<string, unknown>
   const doc = {
     $schema: (template as unknown as { $schema?: string }).$schema,
-    schemaVersionUtc: (template as unknown as { schemaVersionUtc: string }).schemaVersionUtc,
+    grsJsonVersion: (template as unknown as { grsJsonVersion: string }).grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: {
       ...documentSettings,

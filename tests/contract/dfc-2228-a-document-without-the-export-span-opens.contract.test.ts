@@ -16,7 +16,7 @@ const TEMPLATE_TEXT = readFileSync(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )
-const KNOWN_VERSION = (JSON.parse(TEMPLATE_TEXT) as Loose)['schemaVersionUtc'] as string
+const KNOWN_VERSION = (JSON.parse(TEMPLATE_TEXT) as Loose)['grsJsonVersion'] as string
 const SPAN_KEY = 'fitDayRange'
 const SPAN_ENDS = ['firstDay', 'lastDay'] as const
 

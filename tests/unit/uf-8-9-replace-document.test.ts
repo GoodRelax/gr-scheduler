@@ -140,7 +140,7 @@ const rowed = (
   documentSettings: Record<string, unknown> = {},
 ): Document =>
   ({
-    schemaVersionUtc: '2026-11-29T06:07:34Z',
+    grsJsonVersion: '2026-11-29T06:07:34Z',
     scheduleData: scheduleOf({
       tasks,
       taskGroups: [groupOf({ id: G1, name: 'task group 1', siblingIndex: 0 })],
@@ -815,7 +815,7 @@ describe('表 T-230 の `WS-3` の位置に立つもの -- 行ごとに', () => 
       // Why: the stamp is left to the stamp-column cases; everything else must be what WS-3 answered.
       expect(landed.scheduleData).toEqual(drive.ws3Document.scheduleData)
       expect(landed.documentSettings).toEqual(drive.ws3Document.documentSettings)
-      expect(landed.schemaVersionUtc).toBe(drive.ws3Document.schemaVersionUtc)
+      expect(landed.grsJsonVersion).toBe(drive.ws3Document.grsJsonVersion)
     })
   }
 

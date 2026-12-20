@@ -35,7 +35,7 @@ const benchOf = (groups: readonly TaskGroupSeed[], seats: readonly Seat[], repre
 }
 
 const apiOf = (built: ShellBench) =>
-  installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-389', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
+  installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-389', schemaVersion: TEMPLATE.grsJsonVersion } as never)
 
 const taskUids = (built: ShellBench): readonly number[] =>
   ((built.loop.document().scheduleData.tasks ?? []) as readonly { uid: number }[]).map((one) => one.uid).sort((a, b) => a - b)

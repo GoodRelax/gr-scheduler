@@ -171,7 +171,7 @@ function documentWith(settings: Readonly<Record<string, unknown>>): Document {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       highestIssuedUid: 100,

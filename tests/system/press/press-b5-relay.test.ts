@@ -105,7 +105,7 @@ test.describe('B5 the GRS Relay and the page it serves', () => {
     initialized = await relay.ask('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'press-b5', version: '0' } })
     relay.tell('notifications/initialized')
     tools = (await relay.ask('tools/list', {})).result.tools
-    const unconnected = await relay.tool('agentApiVersionUtc')
+    const unconnected = await relay.tool('pageAgentApiVersion')
     const pageUrl = String(unconnected?.refusal?.pageUrl ?? '')
     expect(pageUrl, 'premise: pageNotConnected carries the whole address').toMatch(/^http:\/\/127\.0\.0\.1:\d+\/#.+/)
     page = await browser.newPage({ viewport: VIEWPORT, locale: 'en-US' })
@@ -238,8 +238,8 @@ test.describe('B5 the GRS Relay and the page it serves', () => {
 
   // Spec: AG-12, FR-150, AM-1, AM-3, AM-7
   test('DFC-1336: through the relay the AI reads the version and the document of the page and writes to it', async () => {
-    const inPage = await page.evaluate(() => (window as any).grSchedulerAgentApi.agentApiVersionUtc)
-    expect(await relay.tool('agentApiVersionUtc')).toBe(inPage)
+    const inPage = await page.evaluate(() => (window as any).grSchedulerAgentApi.pageAgentApiVersion)
+    expect(await relay.tool('pageAgentApiVersion')).toBe(inPage)
     const doc = await relay.tool('readDocument', { parts: ['taskGroups'] })
     const pageDoc = await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument())
     expect(doc.scheduleData.project.name).toBe(pageDoc.scheduleData.project.name)

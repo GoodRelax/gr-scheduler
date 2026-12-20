@@ -1713,10 +1713,10 @@ for (const entry of GENERATED['hintLines'] ?? []) {
 // Why: the version line fills {version} with the page's stamp and the GRS JSON shape the GRS knows; each value is put
 // back as the slot to hold the line to the written word.
 const PAGE_BUILT_AT = '2026-11-30T08:10:23Z'
-const PAGE_KNOWS_SCHEMA = '2026-11-29T06:07:34Z'
+const PAGE_KNOWS_SCHEMA = '1.0.0'
 const HELP_SHOWN_ON_A_BUILT_PAGE: Frame = {
   ...HELP_SHOWN,
-  readings: { ...HELP_SHOWN.readings, pageVersions: { buildVersionUtc: PAGE_BUILT_AT, knownSchemaVersionUtc: PAGE_KNOWS_SCHEMA } },
+  readings: { ...HELP_SHOWN.readings, pageVersions: { builtAt: PAGE_BUILT_AT, newestKnownGrsJsonVersion: PAGE_KNOWS_SCHEMA } },
 }
 const VERSION_VALUE_OF: Readonly<Record<string, string>> = { buildVersion: PAGE_BUILT_AT, schemaVersion: PAGE_KNOWS_SCHEMA }
 

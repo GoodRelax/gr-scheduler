@@ -261,7 +261,7 @@ function fixtureDocument(fixture: Fixture = {}): Document {
   const notes = (fixture.notes ?? [{}]).map(noteRecord)
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
@@ -1061,12 +1061,11 @@ describe('FR-019: the five look columns AT-148 .. AT-152 as drawn', () => {
 describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
   const COLUMNS = ['strokeColor', 'strokeWidthPx', 'fillColor', 'fillTransparencyPercent', 'textColor'] as const
 
-  const withoutColumns = (schemaVersion?: string): string => {
+  const withoutColumns = (): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const note of document['scheduleData']['commentBoxes'] as Record<string, unknown>[]) {
       for (const column of COLUMNS) delete note[column]
     }
-    if (schemaVersion !== undefined) document['schemaVersionUtc'] = schemaVersion
     return JSON.stringify(document)
   }
 
@@ -1097,7 +1096,7 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
   })
 
   it(`${NULLS_DRAW_DEFAULTS} -- the note read without the columns draws the same picture as one holding five nulls`, () => {
-    const read = documentFromJson(withoutColumns('2026-08-20T00:00:00Z'))
+    const read = documentFromJson(withoutColumns())
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
     const opened = bodyTag(stageOf(read.document).lastSvg())
     const nulls = bodyTag(stage().lastSvg())

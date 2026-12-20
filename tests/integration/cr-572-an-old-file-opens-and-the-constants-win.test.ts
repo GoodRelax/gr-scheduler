@@ -36,7 +36,7 @@ const OP_6_TELLS_NOTHING_WHEN_KNOWN =
   '文書の形式の版がこの造りの知る最大の版を超えないとき、`GRS` は、捨てたことも既定値に戻したことも告げないこと'
 const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
+const BUILT_VERSION: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion
 
 /** @purity pure */
 function msOfRow(table: string, id: string): number {

@@ -96,12 +96,19 @@ describe('T-738 -- the change ledger', () => {
   // Spec: IMPS-1387
   it('IMPS-1387: x-grsChanges is printed from grs-json-changes.json in its order, oldest first, and a grown ledger no longer matches the schema', () => {
     expect(SCHEMA['x-grsChanges']).toEqual(LEDGER.changes)
-    const versions = (LEDGER.changes as { version: string }[]).map((one) => one.version)
-    expect(versions, 'oldest first').toEqual([...versions].sort())
+    // Why: IMPS-1387; the newest is the last row, not the greatest value: the CR-851 instant comes before 1.0.0.
+    const versions = (LEDGER.changes as { grsJsonVersion: string }[]).map((one) => one.grsJsonVersion)
+    const instants = versions.filter((one) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(one))
+    expect(versions.slice(0, instants.length), 'the pre-release instants first').toEqual(instants)
+    const semver = versions.slice(instants.length).map((one) => one.split('.').map(Number))
+    for (let at = 1; at < semver.length; at++) {
+      const [a = [], b = []] = [semver[at - 1], semver[at]]
+      expect((a[0]! - b[0]!) || (a[1]! - b[1]!) || (a[2]! - b[2]!), 'oldest first').toBeLessThanOrEqual(0)
+    }
     expect(tree().check(GENERATOR).status, 'premise: the untouched copy passes').toBe(0)
     const manuscript = tree().read(LEDGER_PATH)
     const grown = JSON.parse(manuscript)
-    grown.changes.push({ ...grown.changes[0], column: 'buildVersionUtc' })
+    grown.changes.push({ ...grown.changes[0], column: 'writerBuiltAt' })
     tree().write(LEDGER_PATH, JSON.stringify(grown, null, 2))
     const run = tree().check(GENERATOR)
     tree().write(LEDGER_PATH, manuscript)

@@ -60,8 +60,8 @@ const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 // Spec: T-107
 const T_107 = [
-  { row: 'AM-1', name: 'agentApiVersionUtc', isProperty: true },
-  { row: 'AM-2', name: 'schemaVersionUtc', isProperty: true },
+  { row: 'AM-1', name: 'pageAgentApiVersion', isProperty: true },
+  { row: 'AM-2', name: 'newestKnownGrsJsonVersion', isProperty: true },
   { row: 'AM-3', name: 'readDocument', isProperty: false },
   { row: 'AM-4', name: 'readStamp', isProperty: false },
   { row: 'AM-5', name: 'readSelection', isProperty: false },
@@ -272,7 +272,7 @@ const openBenches: Bench[] = []
 function bench(startWithFrame = true, schedule: Loose = SMALL_SCHEDULE): Bench {
   benchCount += 1
   const writerName = `agent under test ${benchCount}`
-  const schemaVersion = TEMPLATE['schemaVersionUtc'] as string
+  const schemaVersion = TEMPLATE['grsJsonVersion'] as string
   const document = { ...startingDocument(), scheduleData: schedule } as unknown as Document
 
   const state = {
@@ -488,8 +488,8 @@ function sharesNothingWith(answer: unknown, held: unknown): boolean {
 
 // Spec: T-107
 function callEveryMember(api: AgentApi): void {
-  void api.agentApiVersionUtc
-  void api.schemaVersionUtc
+  void api.pageAgentApiVersion
+  void api.newestKnownGrsJsonVersion
   api.readDocument(false, [], [])
   api.readStamp()
   api.readSelection()
@@ -583,26 +583,26 @@ describe('table T-107 -- the roster', () => {
 
 describe('AM-1 / AM-2 -- the two versions', () => {
   it('AM-1 answers a value a caller can compare before it goes on (AG-1)', () => {
-    const version = bench().api.agentApiVersionUtc
-    expect(version).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
+    const version = bench().api.pageAgentApiVersion
+    expect(version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
   })
 
-  it('AM-1 is the date-time of JDG-2741 -- the tripwire rule 06 asks PND-60 to leave behind', () => {
+  it('AM-1 starts at 1.0.0 (JDG-4698) -- the tripwire rule 06 asks PND-60 to leave behind', () => {
     // Why: no table states the starting value, so this case is the tripwire that falls over when
-    // the pending decision is settled the other way.
-    expect(bench().api.agentApiVersionUtc).toBe('2026-12-13T07:53:34Z')
+    // the version is raised without a ruling (CR-905 moved the start from the instant of JDG-2741).
+    expect(bench().api.pageAgentApiVersion).toBe('1.0.0')
   })
 
   it("AM-2 answers the build's version, not the open document's (T-107 AM-2)", () => {
     const one = bench()
-    expect(one.api.schemaVersionUtc).toBe(one.schemaVersion)
+    expect(one.api.newestKnownGrsJsonVersion).toBe(one.schemaVersion)
   })
 
   it("AM-2 keeps answering the build's version after the document is replaced", () => {
     const one = bench()
-    one.document = { ...one.document, schemaVersionUtc: '1970-01-01T00:00:00Z' } as Document
-    expect(one.api.schemaVersionUtc).toBe(one.schemaVersion)
-    expect(one.api.readDocument(false, [], []).schemaVersionUtc).toBe('1970-01-01T00:00:00Z')
+    one.document = { ...one.document, grsJsonVersion: '1.0.0' } as Document
+    expect(one.api.newestKnownGrsJsonVersion).toBe(one.schemaVersion)
+    expect(one.api.readDocument(false, [], []).grsJsonVersion).toBe('1.0.0')
   })
 })
 
@@ -628,10 +628,10 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
     // Why: AG-4 states the outcome, not the mechanism: in a module a frozen value throws on write,
     // so the throw is the freeze working; the row cares about the line after it.
     expect(() => {
-      read['schemaVersionUtc'] = 'tampered'
+      read['grsJsonVersion'] = 'tampered'
     }).toThrow()
     expect((one.document.scheduleData as unknown as Loose)['project']).toBe(titleBefore)
-    expect(one.document.schemaVersionUtc).not.toBe('tampered')
+    expect(one.document.grsJsonVersion).not.toBe('tampered')
   })
 
   it('AM-4 answers a frozen copy of the stamp, with the four fields DR-4 names', () => {
@@ -688,7 +688,7 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
     one.isEditingInPlace = true
 
     expect(() => one.api.readDocument(false, [], [])).not.toThrow()
-    expect(one.api.readDocument(false, [], []).schemaVersionUtc).toBe(one.document.schemaVersionUtc)
+    expect(one.api.readDocument(false, [], []).grsJsonVersion).toBe(one.document.grsJsonVersion)
     expect(one.api.readStamp()).toEqual(one.document.documentStamp)
   })
 })

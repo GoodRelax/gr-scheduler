@@ -213,7 +213,7 @@ const scheduleWith = (baselineTasks: readonly unknown[]): ScheduleData =>
 
 const documentWith = (baselineTasks: readonly unknown[], isBaselineVisible: boolean): Document =>
   ({
-    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    grsJsonVersion: '2026-01-01T00:00:00Z',
     scheduleData: scheduleWith(baselineTasks),
     documentSettings: settingsWith(isBaselineVisible),
     documentStamp: {

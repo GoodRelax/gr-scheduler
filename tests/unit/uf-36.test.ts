@@ -827,7 +827,7 @@ describe('the ordinary case -- one MSPDI in', () => {
 
   it('takes from `current` only what MSPDI cannot carry (DR-3, DR-4, DR-5)', () => {
     const document = accepted(BASE_TEXT)
-    expect(document.schemaVersionUtc).toBe(CURRENT.schemaVersionUtc)
+    expect(document.grsJsonVersion).toBe(CURRENT.grsJsonVersion)
     expect(document.documentSettings).toEqual(CURRENT.documentSettings)
     expect(document.documentStamp).toEqual(CURRENT.documentStamp)
     expect(document.changeLogEntries).toEqual(CURRENT.changeLogEntries)

@@ -51,7 +51,7 @@ describe('CR-593 -- the manuscript these cases are driven by', () => {
   })
 })
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
+const BUILT_VERSION: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion
 
 function documentOf(): Document {
   const read = documentFromJson(JSON.stringify(startupTemplate), BUILT_VERSION)

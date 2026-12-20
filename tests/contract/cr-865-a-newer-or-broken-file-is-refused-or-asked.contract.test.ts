@@ -6,6 +6,7 @@ import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { TEMPLATE } from '../unit/cr-541-stage'
+import { majorBefore, minorAfter } from '../fixtures/grs-json-version'
 import {
   OPEN_CHOOSER,
   REQUIREMENTS,
@@ -34,13 +35,13 @@ const IMPS_2018_MUST_NOT = '`GRS` は、`documentSettings` の群の不一致を
 
 type Group = Record<string, unknown>
 
-const THIS_BUILD = TEMPLATE.schemaVersionUtc as string
-const NEWER = `9${THIS_BUILD.slice(1)}`
+const THIS_BUILD = TEMPLATE.grsJsonVersion as string
+const NEWER = minorAfter(THIS_BUILD)
 const COLUMN_FROM_THE_FUTURE = 'aColumnNoBuildOfThisToolCanRead'
 
 const rootOf = (document: Document, version: string): Group => {
   const root = JSON.parse(jsonFromDocument(document)) as Group
-  root['schemaVersionUtc'] = version
+  root['grsJsonVersion'] = version
   return root
 }
 const tasksOf = (root: Group): Group[] => (root['scheduleData'] as { tasks: Group[] }).tasks
@@ -53,7 +54,7 @@ const settingsOf = (root: Group): Group => root['documentSettings'] as Group
 
 const templateRoot = (version: string): Group => {
   const root = structuredClone(TEMPLATE) as unknown as Group
-  root['schemaVersionUtc'] = version
+  root['grsJsonVersion'] = version
   return root
 }
 
@@ -122,7 +123,7 @@ describe('FR-360 -- a newer document opens only when nothing in it goes unread',
   })
 
   it('Given an older document When it is decoded Then it is still refused with RS-91, and nothing is offered', () => {
-    const decoded = read(templateRoot('2000-01-01T00:00:00Z'))
+    const decoded = read(templateRoot(majorBefore(THIS_BUILD)))
     expect(decoded.ok).toBe(false)
     if (decoded.ok) return
     expect(decoded.reason).toBe('RS-91')
@@ -148,7 +149,7 @@ describe('FR-360 -- every road refuses a newer document with an unread column', 
     expect(toldTexts(built)).toContain(NEWER_REFUSED_TEXT())
   })
 
-  it('Given a newer document with an unread column When the Agent API is handed it Then importDocument refuses it as formatTooNew', async () => {
+  it('Given a newer document with an unread column When the Agent API is handed it Then importDocument refuses it as grsJsonVersionTooNew', async () => {
     const built = await shellStage()
     const api = installAgentApi({
       ...built.loop.agentApiSeams(),
@@ -160,7 +161,7 @@ describe('FR-360 -- every road refuses a newer document with an unread column', 
     const outcome = await api.importDocument({ text: JSON.stringify(root) } as never)
     await settle()
     expect(outcome.isAccepted, FR_360_MUST).toBe(false)
-    expect(JSON.stringify(outcome), FR_360_MUST).toContain('formatTooNew')
+    expect(JSON.stringify(outcome), FR_360_MUST).toContain('grsJsonVersionTooNew')
     expect(titleOf(built)).toBe('Here')
   })
 

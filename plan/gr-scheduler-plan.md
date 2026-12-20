@@ -184,6 +184,7 @@ GRS で `gr-scheduler-plan.json` を開くと、ベースラインが**点線の
 ## 確かめ
 
 - **CR-851 の着地（`2026-11-29T06:07:34Z`）で、`gr-scheduler-plan.json` と `gr-scheduler-plan-previous.json` を β の GRS JSON に変換した**（`tools/grs-json-converter/alpha-to-beta.mjs`。`schemaVersionUtc` は着地の時刻）。本書の列の名も β の綴りにした（`highestIssuedUid`・`siblingIndex`・`changeLogEntries`・`isBaselineOutlineVisible`）。
+- **CR-905 の波 1 で、`gr-scheduler-plan.json`・`gr-scheduler-plan-previous.json`・`snapshots/gr-scheduler-plan-2026-12-03T0602.json` の 3 行目の版の行を `"grsJsonVersion": "1.0.0"` に直した**（予定と実績は変えていない）。
 - `python -I tools/schema-only-writer/validate.py docs/spec/_source/grs-document.schema.json plan/gr-scheduler-plan.json` → 違反 0（`gr-scheduler-plan-previous.json` も 0）
 - `node tools/schema-only-writer/measure.mjs docs/spec/_source/grs-document.schema.json plan/gr-scheduler-plan.json plan/gr-scheduler-plan-previous.json`（**コミット済みの `dist/index.html`**、最後の変更は `a59082675`）→ 2 ファイルとも PASS（拒み 0・知らせ 0・エラー 0・例外 0・**数え直し 0**、読み戻し 194 と 194。`gr-scheduler-plan-previous.json` は 10:50 の巡で 193 と 193）
 - uid: 19:32 の更新はタスクを足さず、消さず、予定も動かさない（256 のまま）。注を足したのは 291。問 7 の遅れは 0

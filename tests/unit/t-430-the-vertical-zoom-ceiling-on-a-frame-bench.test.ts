@@ -83,7 +83,7 @@ function documentOf(asked: Asked): Document {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),

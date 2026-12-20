@@ -52,7 +52,7 @@ function fixtureDocument(): Document {
     template['scheduleData'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),

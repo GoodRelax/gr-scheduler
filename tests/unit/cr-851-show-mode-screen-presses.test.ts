@@ -136,7 +136,7 @@ describe('AM-16 / SJ-2 / T-328 taskGroupRevealAsked: focusTask reveals the task 
       ...bench.loop.agentApiSeams(),
       writerName: 'cr-851 reveal tester',
       '$schema': TEMPLATE['$schema'],
-      schemaVersion: TEMPLATE.schemaVersionUtc,
+      schemaVersion: TEMPLATE.grsJsonVersion,
     } as never)
     expect(api.focusTask(TASK_ON_G3).isAccepted).toBe(true)
     expect(modesOf(bench)).toEqual(filled({ g1: 'automatic', g2: 'automatic', g3: 'shown', g4: 'hidden', g5: 'hiddenUntilZoomIn' }))
@@ -148,7 +148,7 @@ describe('AM-16 / SJ-2 / T-328 taskGroupRevealAsked: focusTask reveals the task 
       ...bench.loop.agentApiSeams(),
       writerName: 'cr-851 reveal tester',
       '$schema': TEMPLATE['$schema'],
-      schemaVersion: TEMPLATE.schemaVersionUtc,
+      schemaVersion: TEMPLATE.grsJsonVersion,
     } as never)
     expect(api.focusTask(TASK_ON_G3).isAccepted).toBe(true)
     expect(modesOf(bench)).toEqual(filled({ g1: 'shown', g3: 'shown', g4: 'hidden' }))

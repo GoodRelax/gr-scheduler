@@ -51,7 +51,7 @@ import {
 } from '../../adapter/screen-renderer/screen-renderer'
 import { marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import { readBrowserStored } from './browser-stored-values'
-import { GREATEST_KNOWN_SCHEMA_VERSION, pageBuildVersionUtc } from './document-file-flow'
+import { GREATEST_KNOWN_SCHEMA_VERSION, pageBuiltAt } from './document-file-flow'
 import { drainFieldEditNotices, spendFieldCommit } from './field-entry'
 import { marqueeRect, tentativeDependencyOf } from './held-press-preview'
 import type { ResourceListWindow } from './resource-list-window'
@@ -515,7 +515,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnostics.isShown()),
     isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report()),
     jumpRipple: parts.owedJump.rippleOf(parts.readSession().screen, layout, geometry, regions),
-    pageVersions: { buildVersionUtc: pageBuildVersionUtc(), knownSchemaVersionUtc: GREATEST_KNOWN_SCHEMA_VERSION },
+    pageVersions: { builtAt: pageBuiltAt(), newestKnownGrsJsonVersion: GREATEST_KNOWN_SCHEMA_VERSION },
   }
 }
 

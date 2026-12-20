@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import type { ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
 import { browserClipboard } from '../../src/framework/browser-clipboard/browser-clipboard'
+import { minorAfter } from '../fixtures/grs-json-version'
 import { keyOf, taskGroupDocument, shell, TEMPLATE, type ShellBench } from './cr-541-stage'
 
 const benches: ShellBench[] = []
@@ -12,7 +13,8 @@ afterEach(() => {
   for (const one of benches.splice(0)) one.restore()
 })
 
-const NEWER_VERSION = '999.0'
+// Why: the next minor of the version this build knows is read by its contents (IMPS-1001, CR-905).
+const NEWER_VERSION = minorAfter(String(TEMPLATE.grsJsonVersion))
 const G1 = '55200000-0000-4000-8000-000000000001'
 const REPLACE_ENTRANCE = 'IC-71'
 const PROCEED_KEY = 'Y'
@@ -28,7 +30,7 @@ const takeOnChooser = (built: ShellBench, icon: string): void => {
 
 const newerDocument = (): Record<string, any> => {
   const document = taskGroupDocument([{ id: G1, parentId: null }])
-  document['schemaVersionUtc'] = NEWER_VERSION
+  document['grsJsonVersion'] = NEWER_VERSION
   document['scheduleData'].project.title = 'A plan from a newer build'
   return document
 }
@@ -44,7 +46,7 @@ describe('FR-073 / FR-022 / AM-8 (DFC-552 3) -- a newer version handed to import
   it.each(shapes)('%s: not refused for its version, opened on the person\'s Replace, and RS-63 told', async (_name, shape) => {
     const built = shell(taskGroupDocument([{ id: G1, parentId: null }]))
     benches.push(built)
-    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-552', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
+    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-552', schemaVersion: TEMPLATE.grsJsonVersion } as never)
     let outcome: any = 'pending'
     void api.importDocument(shape(newerDocument()) as never).then((value) => {
       outcome = value

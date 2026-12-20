@@ -86,7 +86,7 @@ const documentWith = (taskGroups: Record<string, unknown>[], tasks: Record<strin
   const data: Record<string, any> = JSON.parse(JSON.stringify({ ...scheduleData, highestIssuedUid: 5000, tasks, taskGroups }))
   edit?.(data)
   return JSON.stringify({
-    schemaVersionUtc: (template as unknown as { schemaVersionUtc: string }).schemaVersionUtc,
+    grsJsonVersion: (template as unknown as { grsJsonVersion: string }).grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: { ...documentSettings, ...settings },
     scheduleData: data,

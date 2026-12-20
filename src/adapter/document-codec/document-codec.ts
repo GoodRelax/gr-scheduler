@@ -9,7 +9,7 @@ import { withoutLeadingByteOrderMark } from './mspdi-codec'
 
 export type { AppShell, AppShellReading, AppShellSource } from './app-shell-source'
 
-export { documentFromJson, jsonFromDocument } from './json-codec'
+export { documentFromJson, jsonFromDocument, oldestReadableGrsJsonVersionOf } from './json-codec'
 export type { FormatVersionReading, JsonDecoding, JsonFault, JsonRefusalReason, WrittenVersions } from './json-codec'
 export { commandShapeFaults } from './grs-json-schema'
 

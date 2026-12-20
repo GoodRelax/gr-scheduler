@@ -143,7 +143,7 @@ function documentWithNoViewPlace(lastFinish: string | null = null): Loose {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project) as Loose
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),

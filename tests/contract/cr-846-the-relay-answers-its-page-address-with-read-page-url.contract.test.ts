@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { installAgentApi, type AgentApiWiring } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { mcpInstructions, mcpToolList } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
-import { relayPageVersionsOf } from './relay-page-versions'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -159,8 +159,8 @@ class FakePage {
     this.sendFrame(0x1, Buffer.from(JSON.stringify(message), 'utf8'))
   }
 
-  presentKey(key: string, documentSchema: string = DOCUMENT_SCHEMA): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...relayPageVersionsOf(documentSchema) } })
+  presentKey(key: string): void {
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...RELAY_PAGE_VERSIONS } })
   }
 
   callsOf(method: string): Json[] {

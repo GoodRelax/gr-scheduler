@@ -255,7 +255,7 @@ const groupOf = (id: string, showMode: NonNullable<TaskGroup['showMode']>): Task
 
 const documentOf = (taskGroups: readonly TaskGroup[]): Document =>
   ({
-    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    grsJsonVersion: '2026-01-01T00:00:00Z',
     scheduleData: {
       scheduleDataTimeZone: { utcOffset: '+00:00' },
       project: { title: 'A' },

@@ -52,7 +52,7 @@ const IX_17_FIELD =
 const FR_096_NO_NOTICE =
   '`GRS` は、期間を固定したエクスポートのたびに、期間を固定していることを告げる知らせを立てないこと'
 
-const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersionUtc: string }).schemaVersionUtc
+const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { grsJsonVersion: string }).grsJsonVersion
 
 // Spec: S-81, S-217
 const [S_81_WIDTH, S_81_HEIGHT] = (settingRow('S-81')['default']?.['pair'] ?? []).map(Number) as [number, number]

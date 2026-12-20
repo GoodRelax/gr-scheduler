@@ -152,7 +152,8 @@ export interface Refusal {
   readonly sentName?: string
   readonly replacementName?: string
   readonly converterUrl?: string
-  readonly knownSchemaVersionUtc?: string
+  readonly newestKnownGrsJsonVersion?: string
+  readonly oldestReadableGrsJsonVersion?: string
   readonly missingTaskUids?: readonly number[]
   readonly cause?: 'openInProgress' | 'documentInvalid' | 'canceledByUser'
   readonly jsonPointer?: string
@@ -180,8 +181,8 @@ export type RefusalReason =
   | 'fixProposalsEmpty'
   | 'importNotApplied'
   | 'schemaViolation'
-  | 'formatTooNew'
-  | 'formatTooOld'
+  | 'grsJsonVersionTooNew'
+  | 'grsJsonVersionTooOld'
   | 'documentInvalid'
   | 'retiredName'
   | 'pageNotConnected'
@@ -343,8 +344,8 @@ export type PageOpeningOutcome =
 
 // Spec: T-107
 export interface AgentApi {
-  readonly agentApiVersionUtc: string
-  readonly schemaVersionUtc: string
+  readonly pageAgentApiVersion: string
+  readonly newestKnownGrsJsonVersion: string
 
   /** @purity semi-pure-mutable */
   readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument
@@ -415,7 +416,7 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '2026-12-13T07:53:34Z'
+const AGENT_API_VERSION = '1.0.0'
 // </generated>
 
 export interface AgentApiWiring {
@@ -452,9 +453,7 @@ export interface AgentApiWiring {
 /** @purity pure */
 function writtenVersionsOf(wiring: Pick<AgentApiWiring, 'schemaVersion' | 'buildVersion'>): WrittenVersions {
   const { schemaVersion, buildVersion } = wiring
-  return typeof buildVersion === 'string'
-    ? { schemaVersionUtc: schemaVersion, buildVersionUtc: buildVersion }
-    : { schemaVersionUtc: schemaVersion }
+  return typeof buildVersion === 'string' ? { grsJsonVersion: schemaVersion, writerBuiltAt: buildVersion } : { grsJsonVersion: schemaVersion }
 }
 
 const NO_DROPPED_KEYS: ReadonlySet<string> = new Set()
@@ -501,7 +500,7 @@ function scheduleOfTasks(schedule: ScheduleData, taskUids: readonly number[]): S
 }
 
 const KEPT_DOCUMENT_PARTS: ReadonlySet<string> = new Set([
-  '$schema', 'schemaVersionUtc', 'buildVersionUtc', 'documentStamp', 'project', 'scheduleDataTimeZone',
+  '$schema', 'grsJsonVersion', 'writerBuiltAt', 'documentStamp', 'project', 'scheduleDataTimeZone',
 ])
 
 /** @purity pure */
@@ -656,10 +655,14 @@ function agentRefusal(
   }
 }
 
-// Spec: AV-3, S-638, RS-91
+// Spec: AV-3, S-638, RS-91, RS-64, FR-360, IMPS-1012
+// Why: too old adds the oldest readable version and the converter's place; too new adds the newest known one.
 /** @purity pure */
-function withConverterUrl(refusal: Refusal, wiring: Pick<AgentApiWiring, 'converterUrl'>): Refusal {
-  return refusal.reason === 'formatTooOld' && wiring.converterUrl !== undefined ? { ...refusal, converterUrl: wiring.converterUrl } : refusal
+function withVersionValues(refusal: Refusal, faults: readonly DocumentCodec.JsonFault[], wiring: Pick<AgentApiWiring, 'converterUrl' | 'schemaVersion'>): Refusal {
+  const oldest = DocumentCodec.oldestReadableGrsJsonVersionOf(wiring.schemaVersion)
+  const documentFaults = faults.map((one) => ({ jsonPointer: one.at, reason: refusal.reason, message: one.what }))
+  if (refusal.reason === 'grsJsonVersionTooOld') return { ...refusal, ...(oldest === null ? {} : { oldestReadableGrsJsonVersion: oldest }), ...(wiring.converterUrl === undefined ? {} : { converterUrl: wiring.converterUrl }) }
+  return refusal.reason === 'grsJsonVersionTooNew' ? { ...refusal, newestKnownGrsJsonVersion: wiring.schemaVersion, ...(documentFaults.length === 0 ? {} : { documentFaults }) } : refusal
 }
 
 /** @purity pure */
@@ -779,7 +782,7 @@ type HandedReading =
       readonly isNewerFormat: boolean
       readonly recountedCount: number
     }
-  | { readonly ok: false; readonly reason: RefusalReason; readonly what: string }
+  | { readonly ok: false; readonly reason: RefusalReason; readonly what: string; readonly faults: readonly DocumentCodec.JsonFault[] }
 
 type HandedText =
   | { readonly ok: true; readonly json: string }
@@ -797,7 +800,7 @@ function handedDocument(
   greatestKnownSchemaVersion: string,
 ): HandedReading {
   const given = textOfHanded(handed)
-  if (!given.ok) return { ok: false, reason: 'malformedRequest', what: given.what }
+  if (!given.ok) return { ok: false, reason: 'malformedRequest', what: given.what, faults: [] }
   const read = DocumentCodec.documentFromJson(given.json, greatestKnownSchemaVersion)
   if (read.ok) {
     const isNewerFormat = read.formatVersion === 'newerThanKnown'
@@ -808,15 +811,15 @@ function handedDocument(
       recountedCount: read.recountedCount,
     }
   }
-  const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ')
+  const faults = read.faults.map((one) => `${one.at} ${one.what}`).join('; ') || `grsJsonVersion has a greater major than ${greatestKnownSchemaVersion}, the newest version this GRS knows`
   const what = `the codec refused it (${REASON_OF_CODEC_REFUSAL[read.reason]}): ${faults}`
-  return { ok: false, reason: REASON_OF_CODEC_REFUSAL[read.reason], what }
+  return { ok: false, reason: REASON_OF_CODEC_REFUSAL[read.reason], what, faults: read.faults }
 }
 
 const REASON_OF_CODEC_REFUSAL: Readonly<Record<CodecRefusalReason, RefusalReason>> = {
   'RS-25': 'schemaViolation',
-  'RS-64': 'formatTooNew',
-  'RS-91': 'formatTooOld',
+  'RS-64': 'grsJsonVersionTooNew',
+  'RS-91': 'grsJsonVersionTooOld',
 }
 
 /** @purity pure */
@@ -1098,9 +1101,7 @@ async function importHandedDocument(
     return { isAccepted: false, refusal: notImplemented('importDocument', snapshot, 'the wiring carries no import road') }
   }
   const incoming = handedDocument(handedSource, wiring.schemaVersion)
-  if (!incoming.ok) {
-    return { isAccepted: false, refusal: withConverterUrl(agentRefusal('importDocument', incoming.reason, snapshot, incoming.what, []), wiring) }
-  }
+  if (!incoming.ok) return { isAccepted: false, refusal: withVersionValues(agentRefusal('importDocument', incoming.reason, snapshot, incoming.what, []), incoming.faults, wiring) }
   let answerAsked: (outcome: ImportOutcome) => void = () => undefined
   const asked = new Promise<ImportOutcome>(/** @purity non-pure */ (resolve) => {
     answerAsked = resolve
@@ -1355,8 +1356,8 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
 export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
   const { source } = wiring
   return {
-    agentApiVersionUtc: AGENT_API_VERSION,
-    schemaVersionUtc: wiring.schemaVersion,
+    pageAgentApiVersion: AGENT_API_VERSION,
+    newestKnownGrsJsonVersion: wiring.schemaVersion,
     ...readingMembersOf(wiring, source),
 
     /** @purity non-pure */

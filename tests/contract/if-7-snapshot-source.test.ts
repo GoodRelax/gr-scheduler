@@ -167,7 +167,7 @@ function endpoint(over: Shell = shell(), withholdScene = false): Endpoint {
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'the contract test for IF-7',
-    schemaVersion: startupTemplate.schemaVersionUtc,
+    schemaVersion: startupTemplate.grsJsonVersion,
   }
 
   return { api: installAgentApi(wiring), shell: over, reads: () => reads, last: () => last }

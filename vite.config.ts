@@ -237,7 +237,7 @@ const CHARSET_META = /<meta charset="utf-8"\s*\/?>/i
 
 function buildVersionMeta(): Plugin {
   return {
-    name: 'grs-build-version-meta',
+    name: 'grs-built-at-meta',
     transformIndexHtml(html) {
       const versions = JSON.parse(readFileSync(ARTIFACT_VERSIONS_FILE, 'utf8')) as { readonly grsAppBuiltAt?: unknown }
       const builtAt = versions.grsAppBuiltAt
@@ -245,7 +245,7 @@ function buildVersionMeta(): Plugin {
         throw new Error('tools/artifact-versions.json holds no grsAppBuiltAt of the form YYYY-MM-DDTHH:MM:SSZ')
       }
       if (!CHARSET_META.test(html)) throw new Error('index.html has no <meta charset="utf-8"> to put the build version after')
-      return html.replace(CHARSET_META, (tag) => `${tag}<meta name="grs-build-version" content="${builtAt}">`)
+      return html.replace(CHARSET_META, (tag) => `${tag}<meta name="grs-built-at" content="${builtAt}">`)
     },
   }
 }

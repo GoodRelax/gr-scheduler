@@ -24,7 +24,7 @@ import { bare, specTable } from './spec-table'
 type Json = Record<string, any>
 
 const FIXTURE_TEXT = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'measuring-document.json'), 'utf8')
-const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['schemaVersionUtc'] as string
+const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['grsJsonVersion'] as string
 const fixture = (): Json => JSON.parse(FIXTURE_TEXT) as Json
 
 // Spec: T-376

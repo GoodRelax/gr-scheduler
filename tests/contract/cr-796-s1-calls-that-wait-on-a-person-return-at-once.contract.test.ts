@@ -85,7 +85,7 @@ function wiringWith(takeInDocument: TakeIn): AgentApiWiring {
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'agent under test',
-    schemaVersion: String((TEMPLATE as unknown as Json)['schemaVersionUtc']),
+    schemaVersion: String((TEMPLATE as unknown as Json)['grsJsonVersion']),
   }
 }
 

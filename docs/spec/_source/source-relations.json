@@ -250,22 +250,12 @@
   {
    "from": "docs/spec/_source/grs-json-changes.json",
    "to": "docs/spec/_source/erd.json",
-   "family": "column names",
-   "fields": {
-    "column": 1
-   },
-   "prefixes": [],
-   "count": 1
-  },
-  {
-   "from": "docs/spec/_source/grs-json-changes.json",
-   "to": "docs/spec/_source/erd.json",
    "family": "entity names",
    "fields": {
-    "entity": 1
+    "entity": 3
    },
    "prefixes": [],
-   "count": 1
+   "count": 3
   },
   {
    "from": "docs/spec/_source/mspdi-custom-fields.json",
@@ -617,11 +607,6 @@
   },
   {
    "from": "docs/development-rules/manuscript-schemas/grs-json-changes.schema.json",
-   "to": "docs/spec UIDs",
-   "count": 1
-  },
-  {
-   "from": "docs/development-rules/manuscript-schemas/grs-json-changes.schema.json",
    "to": "docs/spec/05-07-design.md",
    "count": 1
   },
@@ -768,12 +753,12 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec UIDs",
-   "count": 50
+   "count": 51
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 240
+   "count": 242
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -803,7 +788,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 4
+   "count": 5
   },
   {
    "from": "docs/spec/_source/components.json",
@@ -933,7 +918,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 24
+   "count": 25
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1029,6 +1014,11 @@
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/01-04-requirements.md",
    "count": 101
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "to": "docs/spec/_source/agent-api-members.json",
+   "count": 4
   },
   {
    "from": "docs/spec/_source/glossary.json",
@@ -1178,7 +1168,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 33
+   "count": 35
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1421,6 +1411,20 @@
    "token": "K-3",
    "status": "retired",
    "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "ScheduleDocument.buildVersionUtc",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/grs-json-changes.json",
+   "field": "column",
+   "token": "ScheduleDocument.schemaVersionUtc",
+   "status": "unresolved",
+   "count": 2
   },
   {
    "from": "docs/spec/_source/property-items.json",

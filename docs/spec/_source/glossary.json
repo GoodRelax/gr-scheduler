@@ -1586,20 +1586,35 @@
    ]
   },
   {
-   "key": "versionUtcKeys",
+   "key": "versionKeys",
    "label": {
-    "en": "Version Keys in UTC",
+    "en": "Version Keys",
     "ja": "版のキー"
    },
    "definition": {
-    "en": "Priority 5: a key that states a version ends in VersionUtc, and its value is a UTC time to the second (`schemaVersionUtc`, `buildVersionUtc`). The rule wins over `dateTimeTypeSuffixes`.",
-    "ja": "優先 5: 版を言うキーは VersionUtc で終え、値は UTC の秒までの時刻（`schemaVersionUtc`・`buildVersionUtc`）。`dateTimeTypeSuffixes` に勝つ。"
+    "en": "Priority 5: a key that states a version that decides compatibility (the GRS JSON version, the Agent API version) ends in Version and says what it is the version of, and its value is a semver version of three numbers (grsJsonVersion, pageAgentApiVersion). A time that tells builds apart is not called a version and ends in At (writerBuiltAt), as dateTimeTypeSuffixes says. The pattern and an example of the value stay in the description of each key and tool, not in the name.",
+    "ja": "優先 5: 互換を判じる版（GRS JSON の版・Agent API の版）を言うキーは Version で終え、何の版かを名に書き、値は 3 つの数の semver（grsJsonVersion・pageAgentApiVersion）。ビルドを見分ける時刻は版と呼ばず、dateTimeTypeSuffixes のとおり At で終える（writerBuiltAt）。値の pattern と例は名ではなく、各キーと道具の説明が持つ。"
    },
+   "renames": [
+    {
+     "from": "Version Keys in UTC",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The versions that decide compatibility became semver, and build times end in At (JDG-4704).",
+      "ja": "互換を判じる版を semver にし、ビルドの時刻を At で終える（JDG-4704）。"
+     },
+     "basis": [
+      "JDG-4704"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
    "checkedBasis": [
     "JDG-3625",
-    "JDG-3638"
+    "JDG-3638",
+    "JDG-4704"
    ],
    "xUses": [
     "spec"
@@ -12922,14 +12937,14 @@
    ]
   },
   {
-   "key": "scheduleDocumentSchemaVersionUtc",
+   "key": "scheduleDocumentGrsJsonVersion",
    "label": {
-    "en": "schemaVersionUtc",
-    "ja": "schemaVersionUtc"
+    "en": "grsJsonVersion",
+    "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "The UTC time when the shape of GRS JSON, meaning the keys and the rules, last changed.",
-    "ja": "GRS JSON の形（キーと規則）が最後に変わった UTC の時刻。"
+    "en": "The version of the GRS JSON format the document is written in, a semver version of three numbers (for example 1.0.0). The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes.",
+    "ja": "文書が書かれた GRS JSON の形式の版。3 つの数の semver（例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すかキーの値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる。"
    },
    "renames": [
     {
@@ -12942,12 +12957,25 @@
      "basis": [
       "JDG-3625"
      ]
+    },
+    {
+     "from": "schemaVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The version became a semver version, and the name says what the version is the version of (OKPN, JDG-4705).",
+      "ja": "版が semver になり、何の版かを名に書く（OKPN、JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
     }
    ],
    "xGroup": "documentRoot",
    "xOwner": "ScheduleDocument",
    "checkedBasis": [
-    "JDG-3807"
+    "JDG-3807",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -12958,14 +12986,35 @@
    ]
   },
   {
-   "key": "buildVersionUtc",
+   "key": "grsJsonChangeGrsJsonVersion",
    "label": {
-    "en": "buildVersionUtc",
-    "ja": "buildVersionUtc"
+    "en": "grsJsonVersion",
+    "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "The value serves debugging only; schemaVersionUtc tells whether GRS can read the file.",
-    "ja": "この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、schemaVersionUtc が示す。"
+    "en": "The key of one row of x-grsChanges, the change ledger of the published GRS JSON schema: the GRS JSON version that landed the change. The rows before 1.0.0 carry the UTC time of the pre-release beta.",
+    "ja": "刊行する GRS JSON のスキーマの変更の台帳 x-grsChanges の 1 行のキー。その変更を入れた GRS JSON の版。1.0.0 より前の行は、先行 β の UTC の時刻を持つ。"
+   },
+   "xGroup": "documentRoot",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "grsJsonSchema",
+    "spec"
+   ]
+  },
+  {
+   "key": "writerBuiltAt",
+   "label": {
+    "en": "writerBuiltAt",
+    "ja": "writerBuiltAt"
+   },
+   "definition": {
+    "en": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file.",
+    "ja": "ファイルを書いた GRS のビルドの UTC の秒までの時刻。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、grsJsonVersion が示す。"
    },
    "renames": [
     {
@@ -12978,11 +13027,25 @@
      "basis": [
       "JDG-3625"
      ]
+    },
+    {
+     "from": "buildVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "A build time is not called a version and ends in At (JDG-4704, JDG-4705).",
+      "ja": "ビルドの時刻は版と呼ばず At で終える（JDG-4704・JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4704",
+      "JDG-4705"
+     ]
     }
    ],
    "xGroup": "documentRoot",
    "checkedBasis": [
-    "JDG-3807"
+    "JDG-3807",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -30753,22 +30816,37 @@
    ]
   },
   {
-   "key": "reasonFormatTooNew",
+   "key": "reasonGrsJsonVersionTooNew",
    "label": {
-    "en": "formatTooNew",
-    "ja": "formatTooNew"
+    "en": "grsJsonVersionTooNew",
+    "ja": "grsJsonVersionTooNew"
    },
    "definition": {
-    "en": "schemaVersionUtc is newer than the newest version this build knows, and the document does not match the schema.",
-    "ja": "schemaVersionUtc がこのビルドの知るいちばん新しい版より新しく、文書がスキーマに合わない。"
+    "en": "The major of the grsJsonVersion of the document is greater than the major of the newest version this build knows; or the major is the same, the version is newer, and the document holds a key this build cannot read.",
+    "ja": "文書の grsJsonVersion のメジャーが、このビルドの知る最新の版のメジャーより大きい。または、メジャーが同じで版が新しく、文書がこのビルドの読めないキーを持つ。"
    },
+   "renames": [
+    {
+     "from": "formatTooNew",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The name says which format: the GRS JSON version (JDG-4705).",
+      "ja": "何の形式かを名に書く —— GRS JSON の版（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
+    }
+   ],
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3625",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -30779,24 +30857,62 @@
    ]
   },
   {
-   "key": "reasonFormatTooOld",
+   "key": "reasonGrsJsonVersionTooOld",
    "label": {
-    "en": "formatTooOld",
-    "ja": "formatTooOld"
+    "en": "grsJsonVersionTooOld",
+    "ja": "grsJsonVersionTooOld"
    },
    "definition": {
-    "en": "schemaVersionUtc is older than the version this build reads (an alpha document). This build has no conversion for old versions.",
-    "ja": "schemaVersionUtc がこのビルドの読む版より古い（α の文書）。このビルドは古い版の変換を持たない。"
+    "en": "The major of the grsJsonVersion of the document is less than the major of the oldest version this build reads, or the document has no grsJsonVersion. This build has no conversion for old versions; the converter page converts the document.",
+    "ja": "文書の grsJsonVersion のメジャーが、このビルドの読む最も古い版のメジャーより小さいか、文書が grsJsonVersion を持たない。このビルドは古い版の変換を持たず、変換のページが文書を変換する。"
    },
+   "renames": [
+    {
+     "from": "formatTooOld",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The name says which format: the GRS JSON version (JDG-4705).",
+      "ja": "何の形式かを名に書く —— GRS JSON の版（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
+    }
+   ],
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3625",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "oldestReadableGrsJsonVersion",
+   "label": {
+    "en": "oldestReadableGrsJsonVersion",
+    "ja": "oldestReadableGrsJsonVersion"
+   },
+   "definition": {
+    "en": "The oldest GRS JSON version this build reads: the major of newestKnownGrsJsonVersion followed by .0.0 (for example 1.0.0). A refusal grsJsonVersionTooOld carries the value.",
+    "ja": "このビルドが読む最も古い GRS JSON の版。newestKnownGrsJsonVersion のメジャーに .0.0 を付けた版（例 1.0.0）。拒否 grsJsonVersionTooOld がこの値を添える。"
+   },
+   "xGroup": "refusals",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -32564,43 +32680,6 @@
    ]
   },
   {
-   "key": "knownSchemaVersionUtc",
-   "label": {
-    "en": "knownSchemaVersionUtc",
-    "ja": "knownSchemaVersionUtc"
-   },
-   "definition": {
-    "en": "The newest schemaVersionUtc this build knows.",
-    "ja": "このビルドが知る、いちばん新しい schemaVersionUtc。"
-   },
-   "renames": [
-    {
-     "from": "knownSchemaVersion",
-     "version": "GRS JSON beta / Agent API names",
-     "reason": {
-      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
-      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
-     },
-     "basis": [
-      "JDG-3781"
-     ]
-    }
-   ],
-   "xGroup": "refusals",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3625",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
    "key": "converterUrl",
    "label": {
     "en": "converterUrl",
@@ -32783,14 +32862,14 @@
    ]
   },
   {
-   "key": "agentApiVersionUtc",
+   "key": "pageAgentApiVersion",
    "label": {
-    "en": "agentApiVersionUtc",
-    "ja": "agentApiVersionUtc"
+    "en": "pageAgentApiVersion",
+    "ja": "pageAgentApiVersion"
    },
    "definition": {
-    "en": "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ. Read agentApiVersionUtc right after readPageUrl.",
-    "ja": "Agent API の版。YYYY-MM-DDTHH:MM:SSZ の形の UTC の日時の文字列。readPageUrl の次に読む。"
+    "en": "The Agent API version of the page, a semver version of three numbers (for example 1.0.0). Read pageAgentApiVersion right after readPageUrl.",
+    "ja": "ページの Agent API の版。3 つの数の semver（例 1.0.0）。readPageUrl の次に読む。"
    },
    "renames": [
     {
@@ -32803,12 +32882,25 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "agentApiVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The version became a semver version, and the name says whose version it is, the page or GRS Relay (JDG-4705).",
+      "ja": "版が semver になり、ページと GRS Relay のどちらの版かを名に書く（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
     }
    ],
    "xGroup": "members",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -32819,14 +32911,36 @@
    ]
   },
   {
-   "key": "agentApiSchemaVersionUtc",
+   "key": "relayKeyPresentedPageAgentApiVersion",
    "label": {
-    "en": "schemaVersionUtc",
-    "ja": "schemaVersionUtc"
+    "en": "pageAgentApiVersion",
+    "ja": "pageAgentApiVersion"
    },
    "definition": {
-    "en": "The version of the GRS JSON format this GRS reads and writes. The open document carries its own value, which readDocument returns.",
-    "ja": "この GRS が読み書きする GRS JSON の形式の版。開いている文書は自分の値を持ち、それは readDocument が返す。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the Agent API version of the page, the value of pageAgentApiVersion.",
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページの Agent API の版で、pageAgentApiVersion の値。"
+   },
+   "xGroup": "members",
+   "xParent": "pageAgentApiVersion",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "newestKnownGrsJsonVersion",
+   "label": {
+    "en": "newestKnownGrsJsonVersion",
+    "ja": "newestKnownGrsJsonVersion"
+   },
+   "definition": {
+    "en": "The newest GRS JSON version the GRS of the page knows, a semver version of three numbers (for example 1.0.0). A refusal grsJsonVersionTooNew carries the same value. The open document carries its own grsJsonVersion, which readDocument returns.",
+    "ja": "ページの GRS が知る最新の GRS JSON の版。3 つの数の semver（例 1.0.0）。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は自分の grsJsonVersion を持ち、それは readDocument が返す。"
    },
    "renames": [
     {
@@ -32839,13 +32953,49 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "schemaVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The member AM-2 and the value a refusal carries are one value under one name, apart from the version of the open document (JDG-4705).",
+      "ja": "道具 AM-2 と拒否に添える値を 1 つの名の 1 つの値にし、開いている文書の版と分ける（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
+    },
+    {
+     "from": "knownSchemaVersion",
+     "version": "GRS JSON beta / Agent API names",
+     "reason": {
+      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
+      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
+     },
+     "basis": [
+      "JDG-3781"
+     ]
+    },
+    {
+     "from": "knownSchemaVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The member AM-2 and the value a refusal carries are one value under one name (JDG-4705).",
+      "ja": "道具 AM-2 と拒否に添える値を 1 つの名の 1 つの値にする（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
     }
    ],
    "xGroup": "members",
    "xOwner": "AgentApi",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-3625",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -32900,16 +33050,66 @@
     "ja": "readSchema"
    },
    "definition": {
-    "en": "Returns a JSON Schema the relay carries, in parts. With neither defs nor full it returns a table of contents: the top-level keys and every definition name with one line about it, and the document schema version (schemaVersionUtc). With defs it returns only those definitions, with the names of the other definitions they refer to; with full true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json. With part 'notes' it returns the short notes to read before writing. It works even before a page is connected; the schemas are those of the page the relay serves.",
-    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も full も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、文書のスキーマの版（schemaVersionUtc）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。full が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。"
+    "en": "Returns a JSON Schema the relay carries, in parts. With neither defs nor full it returns a table of contents: the top-level keys and every definition name with one line about it, and the GRS JSON version of the schema (grsJsonVersion). With defs it returns only those definitions, with the names of the other definitions they refer to; with full true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json. With part 'notes' it returns the short notes to read before writing. It works even before a page is connected; the schemas are those of the page the relay serves. With requestedGrsJsonVersion, the grsJsonVersion of the file the AI edits, GRS Relay compares the major with the major of its schema: a greater major is refused with grsJsonVersionTooNew, a smaller one with grsJsonVersionTooOld, and a newer minor or patch returns the schema with a note.",
+    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も full も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、スキーマの GRS JSON の版（grsJsonVersion）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。full が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。requestedGrsJsonVersion（AI が編集するファイルの grsJsonVersion）を渡せば、GRS Relay はそのメジャーを自分のスキーマのメジャーと比べ、大きければ grsJsonVersionTooNew で、小さければ grsJsonVersionTooOld で拒み、マイナーかパッチだけが新しければ注を添えてスキーマを返す。"
    },
    "xGroup": "members",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3625",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4703",
+    "JDG-4705"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "requestedGrsJsonVersion",
+   "label": {
+    "en": "requestedGrsJsonVersion",
+    "ja": "requestedGrsJsonVersion"
+   },
+   "definition": {
+    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers (for example 1.0.0). GRS Relay compares the value with the version of its schema.",
+    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GRS Relay はこの値を自分のスキーマの版と比べる。"
+   },
+   "xGroup": "members",
+   "xParent": "readSchema",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "readSchemaGrsJsonVersion",
+   "label": {
+    "en": "grsJsonVersion",
+    "ja": "grsJsonVersion"
+   },
+   "definition": {
+    "en": "The head of a readSchema answer: the GRS JSON version of the schema GRS Relay holds, a semver version of three numbers (for example 1.0.0).",
+    "ja": "readSchema の答えの頭。GRS Relay が持つスキーマの GRS JSON の版で、3 つの数の semver（例 1.0.0）。"
+   },
+   "xGroup": "members",
+   "xParent": "readSchema",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -36595,7 +36795,7 @@
    ]
   },
   {
-   "key": "grsAppBuildVersion",
+   "key": "grsAppBuiltAt",
    "label": {
     "en": "buildVersion",
     "ja": "buildVersion"
@@ -36611,7 +36811,33 @@
     "spec"
    ],
    "xTags": [
-    "buildVersionUtc"
+    "writerBuiltAt",
+    "grsBuiltAtMeta"
+   ],
+   "checkedBasis": [
+    "JDG-4705"
+   ]
+  },
+  {
+   "key": "grsBuiltAtMeta",
+   "label": {
+    "en": "grs-built-at",
+    "ja": "grs-built-at"
+   },
+   "definition": {
+    "en": "The name of the meta element in the head of the GRS HTML that carries the UTC time, to the second, of the build of the page.",
+    "ja": "GRS の HTML の頭の meta 要素の名。ページのビルドの UTC の秒までの時刻を持つ。"
+   },
+   "xGroup": "deliverables",
+   "xParent": "grsAppBuiltAt",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "spec",
+    "src"
    ]
   },
   {

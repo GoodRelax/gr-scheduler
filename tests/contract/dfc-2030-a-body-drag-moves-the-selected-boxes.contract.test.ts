@@ -94,7 +94,7 @@ function fixtureDocument(at: Layout): Document {
   const { statusDate: _statusDate, ...undated } = project as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),

@@ -9,9 +9,9 @@ import { oneByRole, surfaceOf, wire, type FakeElement } from '../fixtures/fake-b
 
 // Spec: SCN-112
 const BUILT_AT = '2026-12-12T09:29:01Z'
-const KNOWN_SCHEMA: string = startupTemplateManifest.schemaVersion
-const NEWER_DOCUMENT_SCHEMA = '2026-12-20T00:00:00Z'
-const META_SELECTOR = 'meta[name="grs-build-version"]'
+const KNOWN_SCHEMA: string = startupTemplateManifest.grsJsonVersion
+const NEWER_DOCUMENT_SCHEMA = '1.1.0'
+const META_SELECTOR = 'meta[name="grs-built-at"]'
 
 type VersionPart = 'buildVersion' | 'schemaVersion'
 
@@ -47,7 +47,7 @@ async function helpOnABuiltPage(): Promise<HelpModal['helpLegal'] | undefined> {
   }
   vi.resetModules()
   const { shell, taskGroupDocument, keyOf } = await import('./cr-541-stage')
-  const opened = { ...taskGroupDocument([]), schemaVersionUtc: NEWER_DOCUMENT_SCHEMA }
+  const opened = { ...taskGroupDocument([]), grsJsonVersion: NEWER_DOCUMENT_SCHEMA }
   const bench = shell(opened)
   try {
     bench.send(keyOf('F1'))
@@ -59,12 +59,12 @@ async function helpOnABuiltPage(): Promise<HelpModal['helpLegal'] | undefined> {
 
 // Spec: FR-069, IMPS-2011, SCN-112
 describe('IMPS-2011 -- the shell fills the version line from the page stamp and the shape the GRS knows', () => {
-  // Why: the opened document carries a newer schemaVersionUtc, as after RS-63; the real open path is left to the e2e layer.
+  // Why: the opened document carries a newer grsJsonVersion, as after RS-63; the real open path is left to the e2e layer.
   it('the build version and the known GRS JSON shape version, never the opened document version', async () => {
     const legal = await helpOnABuiltPage()
     expect(legal?.buildVersion).toBe(wordOf('buildVersion', 'ja', BUILT_AT))
     expect(legal?.schemaVersion).toBe(wordOf('schemaVersion', 'ja', KNOWN_SCHEMA))
-    expect(JSON.stringify(legal), 'the opened document schemaVersionUtc stays off the line').not.toContain(NEWER_DOCUMENT_SCHEMA)
+    expect(JSON.stringify(legal), 'the opened document grsJsonVersion stays off the line').not.toContain(NEWER_DOCUMENT_SCHEMA)
   })
 })
 

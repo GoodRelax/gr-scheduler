@@ -160,7 +160,7 @@ function documentWithRoster(): Document {
   })
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: structuredClone(template.documentSettings),
     scheduleData: {

@@ -23,7 +23,7 @@ function kindOf(row: string): DocumentCommand['type'] {
   return name as DocumentCommand['type']
 }
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
+const BUILT_VERSION: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion
 
 function documentOf(): Document {
   const read = documentFromJson(JSON.stringify(startupTemplate), BUILT_VERSION)

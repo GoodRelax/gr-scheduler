@@ -36,7 +36,7 @@ export const SETTINGS_SOURCE = JSON.parse(readRepoFile(join(SPEC, '_source', 'se
 export const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
-export const BUILT_VERSION: string = TEMPLATE['schemaVersionUtc']
+export const BUILT_VERSION: string = TEMPLATE['grsJsonVersion']
 
 
 declare global {
@@ -158,7 +158,7 @@ export function documentOf(tasks: readonly TaskSpec[], spec: DocumentSpec): Docu
   }
   const raw: Loose = {
     $schema: TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),

@@ -658,7 +658,7 @@ describe('ScreenState (PI-36) -- Esc over a standing question (IN-4, IN-4a)', ()
 describe('Document (PI-34) -- table T-052', () => {
   const sound = {
     $schema: 'any string',
-    schemaVersionUtc: '2026-11-29T06:07:34Z',
+    grsJsonVersion: '2026-11-29T06:07:34Z',
     scheduleData: {},
     documentSettings: {},
     documentStamp: {},
@@ -667,11 +667,11 @@ describe('Document (PI-34) -- table T-052', () => {
   // Spec: DR-1, DR-4
   it('holds the two keys DR-4 requires, in the beta root order', () => {
     expect(documentViolations({}).filter((one) => one.row === 'DR-4').map((one) => one.at)).toEqual([
-      '/schemaVersionUtc',
+      '/grsJsonVersion',
       '/scheduleData',
     ])
     expect(documentViolations(sound)).toEqual([])
-    expect(documentViolations({ schemaVersionUtc: sound.schemaVersionUtc, scheduleData: {} })).toEqual([])
+    expect(documentViolations({ grsJsonVersion: sound.grsJsonVersion, scheduleData: {} })).toEqual([])
   })
 
   it('DR-1 catches a value put straight onto the root', () => {

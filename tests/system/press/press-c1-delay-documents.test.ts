@@ -120,7 +120,7 @@ const documentOf = (plan: Plan): string => {
   })
   const built = {
     $schema: SAMPLE['$schema'],
-    schemaVersionUtc: SAMPLE['schemaVersionUtc'],
+    grsJsonVersion: SAMPLE['grsJsonVersion'],
     documentStamp: SAMPLE['documentStamp'],
     documentSettings: {
       ...(SAMPLE['documentSettings'] as Record<string, unknown>),

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { APP_URL, HOST_STUB, VIEWPORT, openThroughIc1, press, readSample, savedFiles, settle } from '../../use-case/uc-harness'
 import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
+import { minorAfter } from '../../fixtures/grs-json-version'
 
 type Outcome = {
   isAccepted: boolean
@@ -14,7 +15,7 @@ type Outcome = {
   value?: unknown
   refusal?: { reason: string; stamp?: unknown; documentFaults?: unknown[]; commandRefusals?: Array<{ reason: string }> }
 }
-type Doc = { schemaVersionUtc: string; documentSettings: Record<string, unknown>; documentStamp: Record<string, unknown>; scheduleData: Record<string, any> }
+type Doc = { grsJsonVersion: string; documentSettings: Record<string, unknown>; documentStamp: Record<string, unknown>; scheduleData: Record<string, any> }
 
 const SCHEMA_SOURCE = resolve('docs/spec/_source/grs-document.schema.json')
 const PROMPT_SOURCE = { ja: resolve('docs/spec/_source/image-to-grs-json-prompt.ja.md'), en: resolve('docs/spec/_source/image-to-grs-json-prompt.en.md') }
@@ -406,7 +407,7 @@ test.describe('B5 the prompt entrance IC-115 and the schema file it hands over',
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(120_000)
     page = await openPage(browser, CLIPBOARD_STUB)
-    templateVersion = (await readDoc(page)).schemaVersionUtc
+    templateVersion = (await readDoc(page)).grsJsonVersion
     const download = page.waitForEvent('download', { timeout: 15_000 })
     await press(page, 'IC-115')
     const file = await download
@@ -425,11 +426,11 @@ test.describe('B5 the prompt entrance IC-115 and the schema file it hands over',
     expect(JSON.parse(schemaText)).toEqual(JSON.parse(readFileSync(SCHEMA_SOURCE, 'utf8')))
     const firstPromptLine = (path: string): string => readFileSync(path, 'utf8').replace(/\r\n/g, '\n').split('\n')[1]!.trim()
     expect([firstPromptLine(PROMPT_SOURCE.ja), firstPromptLine(PROMPT_SOURCE.en)].some((line) => copied.includes(line)), 'IMPS-1079 (1): the manuscript').toBe(true)
-    expect(copied).toContain('schemaVersion: ' + templateVersion)
+    expect(copied).toContain('grsJsonVersion: ' + templateVersion)
     const block = /```json\s*\n([^\n]+)\n\s*```/.exec(copied)
     expect(block, 'IMPS-1079 (3): the base document in a json fence on one line').not.toBeNull()
     const base = JSON.parse(block![1]!)
-    expect(base.schemaVersionUtc).toBe(templateVersion)
+    expect(base.grsJsonVersion).toBe(templateVersion)
     expect(base.scheduleData?.tasks ?? []).toEqual([])
     expect(copied, 'the schema is not pasted into the text').not.toContain('"$defs"')
     expect(copied, 'IMPS-1081: the prompt names the schema file').toContain('grs-document.schema.json')
@@ -468,13 +469,14 @@ test.describe('B5 the prompt entrance IC-115 and the schema file it hands over',
   })
 
   // Spec: IMPS-1381, IMPS-1317, IMPS-1008, DR-4, FR-073
-  test('DFC-1794: the schema leaves schemaVersionUtc unbound by const, and a newer version alone does not refuse the document', async () => {
+  test('DFC-1794: the schema leaves grsJsonVersion unbound by const, and a newer version alone does not refuse the document', async () => {
     const schema = JSON.parse(schemaText)
-    const version = schema.properties.schemaVersionUtc
+    const version = schema.properties.grsJsonVersion
     expect(version.const).toBeUndefined()
-    expect(version.$ref).toBe('#/$defs/UtcInstant')
+    expect(version.type).toBe('string')
+    expect(version.pattern).toBe('^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$')
     const changed = JSON.parse(JSON.stringify(await readDoc(page)))
-    changed.schemaVersionUtc = '2099-01-01T00:00:00Z'
+    changed.grsJsonVersion = minorAfter(changed.grsJsonVersion)
     changed.scheduleData.project.title = 'Press B5 newer version'
     await openThroughIc1(page, 'press-b5-newer.json', JSON.stringify(changed), 'IC-71')
     expect((await readDoc(page)).scheduleData.project.title).toBe('Press B5 newer version')

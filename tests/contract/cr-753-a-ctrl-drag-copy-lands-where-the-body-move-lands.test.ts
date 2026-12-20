@@ -182,7 +182,7 @@ function fixtureDocument(scene: Scene): Document {
   const settings = template['documentSettings'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...settings,

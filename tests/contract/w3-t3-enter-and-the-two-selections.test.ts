@@ -117,7 +117,7 @@ describe('FR-085 -- a task group selection points only at task groups the docume
     const api = installAgentApi({
       ...stage.loop.agentApiSeams(),
       writerName: 'w3-t3-tester',
-      schemaVersion: document.schemaVersionUtc,
+      schemaVersion: document.grsJsonVersion,
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),

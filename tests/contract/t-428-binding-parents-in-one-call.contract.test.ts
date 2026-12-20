@@ -68,7 +68,7 @@ describe('IMPS-1404 -- a write of parentTaskUid raises the unsaved edit', () => 
     const api = installAgentApi({
       ...stage.loop.agentApiSeams(),
       writerName: 't-428-agent',
-      schemaVersion: String(TEMPLATE['schemaVersionUtc']),
+      schemaVersion: String(TEMPLATE['grsJsonVersion']),
     } as never)
     const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: [bind(4, 1)] as never })
     expect(outcome.isAccepted).toBe(true)

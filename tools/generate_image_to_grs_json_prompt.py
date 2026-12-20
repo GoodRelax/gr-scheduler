@@ -13,7 +13,7 @@ per language) and forbids (MUST NOT) copying the schema or the base document
 into them: this generator carries both. The shell joins the pieces at the press
 (CR-562 section 5):
 
-    <prompt[lang]> "\\n\\n" "schemaVersion: " <schemaVersion>
+    <prompt[lang]> "\\n\\n" "grsJsonVersion: " <grsJsonVersion>
     "\\n\\n```json\\n" <emptyDocument> "\\n```\\n"
 
 and downloads <schema> as grs-document.schema.json.
@@ -91,9 +91,9 @@ BANNER = (
     'docs/spec/_source/image-to-grs-json-prompt.ja.md, '
     'docs/spec/_source/image-to-grs-json-prompt.en.md (each from its second '
     'line), docs/spec/_source/grs-document.schema.json (minified) and '
-    'tools/generate_startup_template.py (schemaVersion, and the pieces of the '
+    'tools/generate_startup_template.py (grsJsonVersion, and the pieces of the '
     'base document). FR-068: the copied string is prompt[lang] + blank line + '
-    '"schemaVersion: " + schemaVersion + blank line + a json fence holding '
+    '"grsJsonVersion: " + grsJsonVersion + blank line + a json fence holding '
     'emptyDocument; the join is not stored (CR-562 section 5). schema is the '
     'content of the file IO-10 the same press downloads (CR-827).' % REL_SELF
 )
@@ -235,7 +235,7 @@ def joined(built, language):
     Used here only to report its size; the shell does the same join. The
     schema is not in it: it goes out as the downloaded file (CR-827).
     """
-    return (built[language] + '\n\nschemaVersion: ' + built['schemaVersion']
+    return (built[language] + '\n\ngrsJsonVersion: ' + built['schemaVersion']
             + '\n\n' + FENCE + 'json\n' + built['emptyDocument'] + '\n'
             + FENCE + '\n')
 

@@ -29,7 +29,7 @@ const PARAM_KEYS: Readonly<Record<string, readonly string[]>> = Object.fromEntri
   }),
 )
 
-const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersionUtc'])
+const PROPERTIES = new Set(['pageAgentApiVersion', 'newestKnownGrsJsonVersion'])
 
 // Why: the two write members answer the stamp and the call itself, every other member a value; all say isAccepted (SEAM-1).
 const ANSWERS_ACCEPTED = new Set(['applyCommands', 'importDocument'])
@@ -96,7 +96,7 @@ const ASYNC_MEMBERS = new Set(['exportPng', 'importDocument'])
 const fakeApi = (mode: Mode): Fake => {
   const calls: { member: string; args: unknown[] }[] = []
   const receivers: ((notice: unknown) => void)[] = []
-  const api: Record<string, unknown> = { agentApiVersionUtc: '2098-07-06T05:04:03Z', schemaVersionUtc: '2042-04-02T00:00:00Z' }
+  const api: Record<string, unknown> = { pageAgentApiVersion: '2098-07-06T05:04:03Z', grsJsonVersion: '2042-04-02T00:00:00Z' }
   for (const member of METHODS) {
     api[member] = (...args: unknown[]): unknown => {
       calls.push({ member, args })
@@ -155,8 +155,8 @@ describe('SEAM-1: the fake is built from table T-107', () => {
 describe('SEAM-1 answerRelayedCall: every member answers what a direct call answers', () => {
   it('SEAM-1 properties: agentApiVersion and schemaVersion come back as the property value', async () => {
     const { api } = fakeApi('answer')
-    expect(resultOf(await answerRelayedCall(api, callOf('agentApiVersionUtc'), noNotice))).toBe('2098-07-06T05:04:03Z')
-    expect(resultOf(await answerRelayedCall(api, callOf('schemaVersionUtc'), noNotice))).toBe('2042-04-02T00:00:00Z')
+    expect(resultOf(await answerRelayedCall(api, callOf('pageAgentApiVersion'), noNotice))).toBe('2098-07-06T05:04:03Z')
+    expect(resultOf(await answerRelayedCall(api, callOf('grsJsonVersion'), noNotice))).toBe('2042-04-02T00:00:00Z')
   })
 
   it('SEAM-1 observable: each method of T-107 (but exportPng and watchChanges) answers what it returns, awaited', async () => {

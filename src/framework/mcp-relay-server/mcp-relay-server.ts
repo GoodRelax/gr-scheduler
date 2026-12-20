@@ -24,7 +24,7 @@ import {
   schemaNotes,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
-import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf } from './page-admission'
+import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent } from './page-admission'
 
 export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly input: NodeJS.ReadableStream
@@ -144,7 +144,7 @@ const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {
 }
 // Spec: AM-1, AG-12
 // Why: the relay refuses a page of another Agent API version (AG-12 (7)), so it holds the version the page holds.
-const AGENT_API_VERSION = '2026-12-13T07:53:34Z'
+const AGENT_API_VERSION = '1.0.0'
 // </generated>
 
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -426,15 +426,14 @@ function handlePageMessage(state: RelayState, text: string): void {
 /** @purity non-pure */
 function presentKey(state: RelayState, link: WebSocketLink, text: string): void {
   const presented = presentedKeyOf(text)
-  const versions = { agentApiVersionUtc: AGENT_API_VERSION, schemaVersionUtc: schemaVersionUtcOf(state.options) }
+  const versions = { pageAgentApiVersion: AGENT_API_VERSION }
   const admission = pageAdmissionOf(state.key, presented, versions)
   if (admission === 'wrongKey' || presented === null) {
     logAt(state, 'warn', 'refused a page link without the right key')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else if (admission === 'otherVersion') {
     // Why: the versions may be logged; the key never is (design-mcp-relay.md 4).
-    logAt(state, 'warn', `refused a page of another version (agentApiVersionUtc ${String(presented.agentApiVersionUtc)}, ` +
-      `schemaVersionUtc ${String(presented.schemaVersionUtc)}; the relay holds ${AGENT_API_VERSION}, ${String(versions.schemaVersionUtc)})`)
+    logAt(state, 'warn', `refused a page of another version (pageAgentApiVersion ${String(presented.pageAgentApiVersion)}; the relay holds ${AGENT_API_VERSION})`)
     closeWebSocket(link, CLOSE_REFUSED_FOR_VERSION)
   } else if (state.page !== null) {
     logAt(state, 'warn', 'refused a second page; the first one stays connected')
@@ -872,23 +871,12 @@ function recordAt(value: unknown, key: string): Record<string, unknown> {
   return isPlainRecord(held) ? held : {}
 }
 
-// Spec: IMPS-1387, FR-073
-// Why: the beta schema holds no const for its version; the ledger is appended oldest first, so the last row's
-// version is the version of the shape.
-/** @purity pure */
-function schemaVersionUtcOf(options: McpRelayOptions): unknown {
-  const schema = parsedJsonOf(options.documentSchema)
-  const ledger = isPlainRecord(schema) ? schema['x-grsChanges'] : undefined
-  const last: unknown = Array.isArray(ledger) ? ledger.at(-1) : undefined
-  return isPlainRecord(last) ? (last['version'] ?? null) : null
-}
-
 // Why: the page the relay serves is built with these schemas, so the version printed here is the page's (CR-802).
 /** @purity pure */
-function schemaPartOf(options: McpRelayOptions, part: string, defs: readonly string[] | undefined): string {
+function schemaPartOf(options: McpRelayOptions, part: string, defs: readonly string[] | undefined, note: string | null): string {
   const schema = parsedJsonOf(options[SCHEMA_TEXT_OF[part]!])
   const all = recordAt(schema, '$defs')
-  const head = { part, schemaVersionUtc: schemaVersionUtcOf(options) }
+  const head = { part, grsJsonVersion: grsJsonVersionOf(options.documentSchema), ...(note === null ? {} : { note }) }
   if (defs === undefined) {
     return JSON.stringify({
       ...head,
@@ -915,7 +903,7 @@ function isStringList(value: unknown): value is readonly string[] {
 /** @purity pure */
 function schemaToolResultOf(options: McpRelayOptions, toolArguments: unknown): McpToolResult {
   const given = isPlainRecord(toolArguments) ? toolArguments : {}
-  const { part, defs, returnsWholeSchema } = given
+  const { part, defs, returnsWholeSchema, requestedGrsJsonVersion } = given
   const isSchema = typeof part === 'string' && Object.hasOwn(SCHEMA_TEXT_OF, part)
   if (!isSchema && part !== NOTES) {
     return relayRefusalResult('malformedRequest', "readSchema takes part: 'document', 'commands' or 'notes'")
@@ -923,9 +911,12 @@ function schemaToolResultOf(options: McpRelayOptions, toolArguments: unknown): M
   if ((defs !== undefined && !isStringList(defs)) || (returnsWholeSchema !== undefined && typeof returnsWholeSchema !== 'boolean')) {
     return relayRefusalResult('malformedRequest', 'readSchema takes defs as a list of names and returnsWholeSchema as true or false')
   }
-  if (!isSchema) return { content: [{ type: 'text', text: schemaNotes() }] }
-  const text = returnsWholeSchema === true ? options[SCHEMA_TEXT_OF[part]!] : schemaPartOf(options, part, defs)
-  return { content: [{ type: 'text', text }] }
+  const requested = requestedVersionReading(grsJsonVersionOf(options.documentSchema), requestedGrsJsonVersion)
+  if (requested.kind === 'refused') return requested.result
+  const noted = versionNoteContent(requested.note)
+  if (!isSchema) return { content: [{ type: 'text', text: schemaNotes() }, ...noted] }
+  if (returnsWholeSchema === true) return { content: [{ type: 'text', text: options[SCHEMA_TEXT_OF[part]!] }, ...noted] }
+  return { content: [{ type: 'text', text: schemaPartOf(options, part, defs, requested.note) }] }
 }
 
 // Spec: AG-12

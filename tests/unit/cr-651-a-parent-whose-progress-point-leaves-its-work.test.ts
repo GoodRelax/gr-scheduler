@@ -63,7 +63,7 @@ const cm111Name = (): string => bare(cellOf('T-108', 'CM-111', '確定名')).rep
 const SCHEMA_VERSION = (JSON.parse(readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template-manifest.json'),
   'utf8',
-)) as { schemaVersion: string }).schemaVersion
+)) as { grsJsonVersion: string }).grsJsonVersion
 
 const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
@@ -539,8 +539,8 @@ describe('CR-651 S-487 FR-073 -- the bundled documents carry the new column and 
     ['startup-template.json', TEMPLATE_TEXT],
     ['empty-document.json', EMPTY_DOCUMENT_TEXT],
   ] as const)('S-487 FR-073 %s: schemaVersion is the manifest version and project.parentTaskProgressToleranceDays = S-487', (_file, text) => {
-    const raw = JSON.parse(text) as { schemaVersionUtc: string; documentSettings: { delayDiagnosisSettings: Loose } }
-    expect(raw.schemaVersionUtc).toBe(SCHEMA_VERSION)
+    const raw = JSON.parse(text) as { grsJsonVersion: string; documentSettings: { delayDiagnosisSettings: Loose } }
+    expect(raw.grsJsonVersion).toBe(SCHEMA_VERSION)
     expect(raw.documentSettings.delayDiagnosisSettings['parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
   })
 

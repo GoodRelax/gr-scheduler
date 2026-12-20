@@ -104,7 +104,7 @@ const TASK_UID = 1
 function oneTaskDocument(): Document {
   const template = structuredClone(TEMPLATE) as {
     $schema: unknown
-    schemaVersionUtc: unknown
+    grsJsonVersion: unknown
     scheduleData: Record<string, unknown>
     documentSettings: Record<string, unknown>
     documentStamp: unknown
@@ -113,7 +113,7 @@ function oneTaskDocument(): Document {
   const { statusDate: _statusDate, ...project } = scheduleData['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: template.documentSettings,
     scheduleData: {

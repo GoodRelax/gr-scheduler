@@ -17,6 +17,7 @@ import { editAnnotation } from '../../src/use-case/edit-document/edit-annotation
 import { commandsOf, commentBoxOf, documentOf, fieldOf, panelOf, itemOf, propertyLabelOf } from '../contract/cr-606-stage'
 import { specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { minorAfter } from '../fixtures/grs-json-version'
 import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
@@ -130,7 +131,7 @@ function fixtureDocument(fixture: Fixture = {}): Document {
   const zoomX = (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x) * (fixture.zoomFactor ?? 1)
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
@@ -488,11 +489,12 @@ describe('GRS JSON read: a comment box missing style.font.sizePx gets nothing ad
   const withoutColumn = (schemaVersion?: string): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const note of document['scheduleData']['commentBoxes'] as Record<string, any>[]) delete note['style']['font']['sizePx']
-    if (schemaVersion !== undefined) document['schemaVersionUtc'] = schemaVersion
+    if (schemaVersion !== undefined) document['grsJsonVersion'] = schemaVersion
     return JSON.stringify(document)
   }
 
-  for (const [label, version] of [['the version this build writes', undefined], ['an older version', '2026-08-20T00:00:00Z']] as const) {
+  // Why: CR-905; a semver build has no older minor below 1.0.0, so the second case is the next minor.
+  for (const [label, version] of [['the version this build writes', undefined], ['a newer minor version', minorAfter(String(TEMPLATE['grsJsonVersion']))]] as const) {
     it(`a comment box without fontSizePx is refused on open (${label}), at the size pointer (RS-25)`, () => {
       const read = documentFromJson(withoutColumn(version))
       expect(read.ok).toBe(false)

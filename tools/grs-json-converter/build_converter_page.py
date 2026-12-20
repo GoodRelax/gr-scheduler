@@ -11,7 +11,7 @@ WHAT IS READ.
   so the spec is the one place they are written; the addresses of table 3 are checked against it.
 - tools/grs-json-converter/alpha-to-beta.mjs: the value that recognizes an alpha file
   (ALPHA_SCHEMA_VERSION), and the module itself.
-- docs/spec/_source/grs-document.schema.json: the version of its last x-grsChanges row
+- docs/spec/_source/grs-document.schema.json: the grsJsonVersion of its one x-grsChanges row in the UTC instant form
   recognizes a beta file. While x-grsChanges is empty the build stops instead of guessing.
 - tools/grs-json-converter/grs-json-versions.mjs: the shared module (detect, chain, name).
 - tools/grs-json-converter/converter-page-template.html: the page with @@...@@ slots.
@@ -116,10 +116,16 @@ def beta_value():
             'docs/spec/_source/grs-document.schema.json has no x-grsChanges row, so the value that recognizes '
             'a beta file is unknown (JCR-3). Add the row to docs/spec/_source/grs-json-changes.json, run '
             'npm run gen:schema, then build again.')
-    version = changes[-1].get('version')
-    if not isinstance(version, str) or not UTC_INSTANT.match(version):
-        raise SystemExit('the last x-grsChanges row of grs-document.schema.json has no version YYYY-MM-DDTHH:MM:SSZ: %r'
-                         % (version,))
+    # CR-905 1.3: until wave 2 the converter still writes the pre-release beta (先行β). Its value is the
+    # grsJsonVersion of the one row whose grsJsonVersion is a UTC instant (the CR-851 row). Stop when that
+    # row is not exactly one, so nothing guesses which value recognizes a beta file.
+    instants = [row.get('grsJsonVersion') for row in changes
+                if isinstance(row.get('grsJsonVersion'), str) and UTC_INSTANT.match(row['grsJsonVersion'])]
+    if len(instants) != 1:
+        raise SystemExit('grs-document.schema.json has %d x-grsChanges rows whose grsJsonVersion is '
+                         'YYYY-MM-DDTHH:MM:SSZ, and the converter needs exactly one (CR-905 1.3): %r'
+                         % (len(instants), instants))
+    version = instants[0]
     return version
 
 

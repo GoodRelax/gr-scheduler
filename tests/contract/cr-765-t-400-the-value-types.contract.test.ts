@@ -86,7 +86,8 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
       'sentName',
       'replacementName',
       'converterUrl',
-      'knownSchemaVersionUtc',
+      'newestKnownGrsJsonVersion',
+      'oldestReadableGrsJsonVersion',
       'missingTaskUids',
       'cause',
       'jsonPointer',
@@ -159,8 +160,8 @@ const FIXED_REASONS = [
   'fixProposalsEmpty',
   'importNotApplied',
   'schemaViolation',
-  'formatTooNew',
-  'formatTooOld',
+  'grsJsonVersionTooNew',
+  'grsJsonVersionTooOld',
   'documentInvalid',
   'retiredName',
   'pageNotConnected',
@@ -377,7 +378,7 @@ describe('AV-4: the reasons a refusal carries, and what the relay returns of the
   })
 
   it('the reasons a table T-233 row id or a table T-220 row id gives pass through the same way', () => {
-    for (const reason of ['schemaViolation', 'formatTooNew', 'danglingReference']) {
+    for (const reason of ['schemaViolation', 'grsJsonVersionTooNew', 'danglingReference']) {
       const result = { isAccepted: false, refusal: refusalOf(reason) }
       const answered = mcpToolResultOf('exportJson', { result })
       expect((answered.structuredContent?.['refusal'] as { reason: string }).reason).toBe(reason)

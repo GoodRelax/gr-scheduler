@@ -76,7 +76,7 @@ export function documentOf(options: {
   const { statusDate: _statusDate, ...project } = template['scheduleData'].project as Loose
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...settings,

@@ -32,14 +32,14 @@ import { settingDefaultOf } from '../fixtures/setting-default'
 import { readRepoFile } from '../spec-files'
 import { unbroken } from './spec-table'
 import { templateDocument } from './w3-t3-frame-stage'
-import { relayPageVersionsOf } from './relay-page-versions'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 const AGENT_API_ENTRY = 'IC-20'
 const PAGE_ADMITTED = 'relayPageAdmitted'
 const CLOSE_REFUSED_BY_RELAY = 1008
 const CLOSE_REFUSED_FOR_VERSION = 4000
 const WAIT_MS = 1500
-const DOCUMENT_SCHEMA = JSON.stringify({ title: 'test schema', 'x-grsChanges': [{ version: '2026-12-01T00:00:00Z' }] })
+const DOCUMENT_SCHEMA = JSON.stringify({ title: 'test schema', 'x-grsChanges': [{ grsJsonVersion: '1.0.0' }] })
 
 const REQUIREMENTS = unbroken(readRepoFile('docs/spec/spec-ch4-15.md', 'utf8'))
 const RELAY_DESIGN = unbroken(readRepoFile('docs/spec/_assets/design-mcp-relay.md', 'utf8'))
@@ -151,10 +151,10 @@ const isAdmission = (text: unknown): boolean => typeof text === 'object' && text
 
 // Spec: AG-12
 describe('design-mcp-relay.md 3.2 / 4: GRS Relay tells the page it admits, and no page it refuses', () => {
-  it('the right key and both versions: the relay sends relayPageAdmitted, with no id and empty params, and stays open', async () => {
+  it('the right key and the Agent API version: the relay sends relayPageAdmitted, with no id and empty params, and stays open', async () => {
     const relay = await startRelay()
     const page = await pageEnd(relay.port)
-    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...relayPageVersionsOf(DOCUMENT_SCHEMA) } })
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...RELAY_PAGE_VERSIONS } })
     const { texts, closeCode } = await page.settled()
     expect(texts).toEqual([{ jsonrpc: '2.0', method: PAGE_ADMITTED, params: {} }])
     expect(closeCode).toBeNull()
@@ -163,16 +163,16 @@ describe('design-mcp-relay.md 3.2 / 4: GRS Relay tells the page it admits, and n
   it('a wrong key is closed with 1008 and never admitted', async () => {
     const relay = await startRelay()
     const page = await pageEnd(relay.port)
-    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...relayPageVersionsOf(DOCUMENT_SCHEMA) } })
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...RELAY_PAGE_VERSIONS } })
     const { texts, closeCode } = await page.settled()
     expect(texts.filter(isAdmission)).toEqual([])
     expect(closeCode).toBe(CLOSE_REFUSED_BY_RELAY)
   })
 
-  it('another agentApiVersionUtc is closed with 4000 and never admitted', async () => {
+  it('another pageAgentApiVersion is closed with 4000 and never admitted', async () => {
     const relay = await startRelay()
     const page = await pageEnd(relay.port)
-    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...relayPageVersionsOf(DOCUMENT_SCHEMA), agentApiVersionUtc: '2000-01-01T00:00:00Z' } })
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...RELAY_PAGE_VERSIONS, pageAgentApiVersion: '0.9.0' } })
     const { texts, closeCode } = await page.settled()
     expect(texts.filter(isAdmission)).toEqual([])
     expect(closeCode).toBe(CLOSE_REFUSED_FOR_VERSION)
@@ -181,7 +181,7 @@ describe('design-mcp-relay.md 3.2 / 4: GRS Relay tells the page it admits, and n
   it('a second page with the right key is closed with 1008 and never admitted; the first keeps its one admission', async () => {
     const relay = await startRelay()
     const first = await pageEnd(relay.port)
-    const presented = { jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...relayPageVersionsOf(DOCUMENT_SCHEMA) } }
+    const presented = { jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...RELAY_PAGE_VERSIONS } }
     first.send(presented)
     await new Promise((settle) => setTimeout(settle, 200))
     const second = await pageEnd(relay.port)
@@ -215,7 +215,7 @@ class FakeSocket {
   }
 }
 
-const PAGE_VERSIONS = relayPageVersionsOf(DOCUMENT_SCHEMA)
+const PAGE_VERSIONS = RELAY_PAGE_VERSIONS
 const pageApiOf: AgentApiOfCaller = () => PAGE_VERSIONS as unknown as ReturnType<AgentApiOfCaller>
 const KEY = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE'
 const ADMITTED_WORD = JSON.stringify({ jsonrpc: '2.0', method: PAGE_ADMITTED, params: {} })

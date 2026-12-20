@@ -114,7 +114,7 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
   // Spec: AM-3, AM-25
   it('the argument column of T-107 names the fourteen members with arguments and the MCP-only keys of the export rows and watchChanges', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
-      ['readSchema', ['part', 'defs', 'returnsWholeSchema']],
+      ['readSchema', ['part', 'defs', 'returnsWholeSchema', 'requestedGrsJsonVersion']],
       ['readDocument', ['includesPassthrough', 'taskUids', 'parts']],
       ['readSearchRows', ['word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
       ['readTableRows', ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
@@ -165,7 +165,7 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
   })
 
   it('design 3.1: the two properties and the members without a parameter take an empty object', () => {
-    for (const name of ['agentApiVersionUtc', 'schemaVersionUtc', 'readStamp', 'requestOpenFile']) {
+    for (const name of ['pageAgentApiVersion', 'newestKnownGrsJsonVersion', 'readStamp', 'requestOpenFile']) {
       expect(toolNamed(name).inputSchema.properties, name).toEqual({})
     }
   })

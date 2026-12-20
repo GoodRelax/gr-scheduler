@@ -375,7 +375,7 @@ function suspendedDocument(): Document {
   const { statusDate: _noStatusDate, ...project } = schedule['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     scheduleData: {
       scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
       highestIssuedUid: 100,

@@ -386,13 +386,13 @@ function commandsOnSurface(surface: string, language: DisplayLanguage): readonly
 
 const VERSION_SLOT = '{version}'
 
-// Why: knownSchemaVersionUtc is the newest GRS JSON shape the GRS knows, never the opened document's schemaVersionUtc.
+// Why: newestKnownGrsJsonVersion is the newest GRS JSON shape the GRS knows, never the opened document's grsJsonVersion.
 interface HelpVersions {
-  readonly buildVersionUtc: string | null
-  readonly knownSchemaVersionUtc: string | null
+  readonly builtAt: string | null
+  readonly newestKnownGrsJsonVersion: string | null
 }
 
-const NO_VERSIONS: HelpVersions = { buildVersionUtc: null, knownSchemaVersionUtc: null }
+const NO_VERSIONS: HelpVersions = { builtAt: null, newestKnownGrsJsonVersion: null }
 
 // Spec: IMPS-2011
 /** @purity pure */
@@ -405,12 +405,12 @@ function versionWordsOf(part: 'buildVersion' | 'schemaVersion', language: Displa
 // Why: a page that stamps no build version shows no version line at all, so the schema value goes with it.
 /** @purity pure */
 function helpLegalWords(language: DisplayLanguage, versions: HelpVersions): HelpModal['helpLegal'] {
-  const { buildVersionUtc, knownSchemaVersionUtc } = versions
+  const { builtAt, newestKnownGrsJsonVersion } = versions
   return {
     licensedUnder: HELP_LEGAL_WORDS_BY_PART.get('licensedUnder')?.text[language] ?? NO_WORDS,
     fullText: HELP_LEGAL_WORDS_BY_PART.get('fullText')?.text[language] ?? NO_WORDS,
-    buildVersion: versionWordsOf('buildVersion', language, buildVersionUtc),
-    schemaVersion: versionWordsOf('schemaVersion', language, buildVersionUtc === null ? null : knownSchemaVersionUtc),
+    buildVersion: versionWordsOf('buildVersion', language, builtAt),
+    schemaVersion: versionWordsOf('schemaVersion', language, builtAt === null ? null : newestKnownGrsJsonVersion),
   }
 }
 

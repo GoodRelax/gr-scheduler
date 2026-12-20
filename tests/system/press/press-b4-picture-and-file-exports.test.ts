@@ -641,21 +641,21 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
   })
 
   // Spec: IMPS-2011, AT-171, FR-069, SCN-112
-  test('DFC-3737, CR-884: the shipped page carries its build version, the help names it and the GRS JSON shape version, and a saved GRS JSON writes it as buildVersionUtc', async () => {
-    const version = /<meta name="grs-build-version" content="([^"]+)"/.exec(DIST)?.[1]
+  test('DFC-3737, CR-884: the shipped page carries its build version, the help names it and the GRS JSON shape version, and a saved GRS JSON writes it as writerBuiltAt', async () => {
+    const version = /<meta name="grs-built-at" content="([^"]+)"/.exec(DIST)?.[1]
     expect(version, 'the shipped dist/index.html carries the build version').toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
     await press(page, 'IC-22')
     const word = wordOf('helpLegal', 'buildVersion')
     const body = await page.evaluate(() => document.body.innerText)
     expect([word.ja, word.en].some((one) => body.includes(one.replace('{version}', version!))), 'IMPS-2011: the help shows ' + word.en.replace('{version}', version!)).toBe(true)
     const schemaWord = wordOf('helpLegal', 'schemaVersion')
-    const known = (JSON.parse(readFileSync(resolve('src/framework/single-html-shell/startup-template-manifest.json'), 'utf8')) as { schemaVersion?: string }).schemaVersion
-    expect(known, 'premise: the manifest names the GRS JSON shape version the GRS knows (GREATEST_KNOWN_SCHEMA_VERSION)').toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
+    const known = (JSON.parse(readFileSync(resolve('src/framework/single-html-shell/startup-template-manifest.json'), 'utf8')) as { grsJsonVersion?: string }).grsJsonVersion
+    expect(known, 'premise: the manifest names the GRS JSON shape version the GRS knows (GREATEST_KNOWN_SCHEMA_VERSION)').toMatch(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
     expect([schemaWord.ja, schemaWord.en].some((one) => body.includes(one.replace('{version}', known!))), 'IMPS-2011 / CR-884: the help shows ' + schemaWord.en.replace('{version}', known!)).toBe(true)
     await page.keyboard.press('Escape')
     await settle(page)
     const saved = await writeOut(page, 'IO-2')
-    expect((JSON.parse(saved.text) as Record<string, unknown>)['buildVersionUtc'], 'AT-171: the written file names the build').toBe(version)
+    expect((JSON.parse(saved.text) as Record<string, unknown>)['writerBuiltAt'], 'AT-171: the written file names the build').toBe(version)
   })
 })
 

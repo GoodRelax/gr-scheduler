@@ -39,7 +39,7 @@ const documentWith = (isProgressMarkerVisible: boolean): Document => {
   const scheduleData = structuredClone(TEMPLATE.scheduleData)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: settings,
     scheduleData: {

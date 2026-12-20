@@ -35,7 +35,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
   - free: besides the palette colors, a color may be {"type": "custom", "light": {"hexColor": "#rrggbb"} } (lowercase hex, the light-theme color only; GRS calculates the dark side). Closer to the original, but the color is not one of GRS's choices
 
 # How to build it
-1. Copy grs-skeleton.json whole and change only the following. Leave every other value ("$schema", calendars, schemaVersionUtc and so on) unchanged, and keep "$schema" as the first key: GRS refuses a document without it.
+1. Copy grs-skeleton.json whole and change only the following. Leave every other value ("$schema", calendars, grsJsonVersion and so on) unchanged, and keep "$schema" as the first key: GRS refuses a document without it.
    - scheduleData.project: name / title / startDate / statusDate
    - scheduleData.highestIssuedUid: remove it (GRS takes the highest uid of the document on opening)
    - scheduleData.tasks / taskGroups

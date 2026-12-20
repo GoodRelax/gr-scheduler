@@ -1,21 +1,24 @@
-// Test harness: the two versions a page hands GRS Relay in its first message, beside the key (AG-12 (7), CR-882).
+// Test harness: the version a page hands GRS Relay in its first message, beside the key (AG-12 (7), CR-882, CR-905).
 
 import { readRepoFile } from '../spec-files'
 
 export interface RelayPageVersions {
-  readonly agentApiVersionUtc: string
-  readonly schemaVersionUtc: unknown
+  readonly pageAgentApiVersion: string
 }
 
 // Spec: AM-1
 // Why: the version of the manuscript is the one the generator prints into the page and into the relay.
-export const AGENT_API_VERSION_UTC: string = (
+export const PAGE_AGENT_API_VERSION: string = (
   JSON.parse(readRepoFile('docs/spec/_source/agent-api-members.json', 'utf8')) as { readonly version: string }
 ).version
 
-// Spec: AM-2, AG-12
+// Spec: AG-12
+// Why: CR-905 took the GRS JSON version out of the first message; the relay compares the Agent API version alone.
+export const RELAY_PAGE_VERSIONS: RelayPageVersions = { pageAgentApiVersion: PAGE_AGENT_API_VERSION }
+
+// Spec: AM-2, IMPS-1387
 // Why: read as the relay reads its own (the last row of x-grsChanges), so a page of the same build matches.
-export function relayPageVersionsOf(documentSchema: string): RelayPageVersions {
+export function grsJsonVersionOfSchema(documentSchema: string): unknown {
   let schema: unknown = null
   try {
     schema = JSON.parse(documentSchema)
@@ -24,6 +27,5 @@ export function relayPageVersionsOf(documentSchema: string): RelayPageVersions {
   }
   const ledger = typeof schema === 'object' && schema !== null ? (schema as Record<string, unknown>)['x-grsChanges'] : undefined
   const last: unknown = Array.isArray(ledger) ? ledger.at(-1) : undefined
-  const schemaVersionUtc = typeof last === 'object' && last !== null ? ((last as Record<string, unknown>)['version'] ?? null) : null
-  return { agentApiVersionUtc: AGENT_API_VERSION_UTC, schemaVersionUtc }
+  return typeof last === 'object' && last !== null ? ((last as Record<string, unknown>)['grsJsonVersion'] ?? null) : null
 }

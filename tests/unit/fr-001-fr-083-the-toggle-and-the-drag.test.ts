@@ -309,7 +309,7 @@ const SCHEDULE = {
 } as unknown as ScheduleData
 
 const DOCUMENT = {
-  schemaVersionUtc: '2026-01-01T00:00:00Z',
+  grsJsonVersion: '2026-01-01T00:00:00Z',
   scheduleData: SCHEDULE,
   documentSettings: SETTINGS,
   documentStamp: {
@@ -676,7 +676,7 @@ function emptyDocument(): Document {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: template.documentSettings,
     scheduleData: {

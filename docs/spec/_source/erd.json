@@ -194,16 +194,16 @@
     "rows": [
      [
       "文字列",
-      "schemaVersionUtc",
+      "grsJsonVersion",
       {
-       "ja": "形の版"
+       "ja": "GRS JSON の形式の版"
       }
      ],
      [
       "文字列",
-      "buildVersionUtc",
+      "writerBuiltAt",
       {
-       "ja": "書いた GRS のビルドの版"
+       "ja": "書いた GRS のビルドの時刻"
       }
      ],
      [
@@ -516,8 +516,8 @@
      "Delay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.",
      "The shape of GRS JSON:",
      "$schema           Address of the GRS JSON Schema",
-     "schemaVersionUtc  Version of the shape",
-     "buildVersionUtc   GRS build that wrote the file",
+     "grsJsonVersion    Version of the GRS JSON format",
+     "writerBuiltAt     Build time of the GRS that wrote the file",
      "documentStamp     Last change, last save and last editor",
      "documentSettings  How GRS shows the schedule on opening",
      "scheduleData      Schedule data",
@@ -568,36 +568,40 @@
     },
     {
      "seat": 170,
-     "name": "schemaVersionUtc",
-     "type": "UTC の時刻",
+     "name": "grsJsonVersion",
+     "type": "文字列",
      "required": true,
      "key": "",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "スキーマの版（形が最後に変わった UTC の時刻）。GRS JSON の形（キーと規則）が最後に変わった UTC の時刻"
+      "ja": "GRS JSON の形式の版（semver の MAJOR.MINOR.PATCH、例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すか値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる（表 T-660 の `IMPS-1013`）"
      },
      "schemaNote": {
-      "en": "The UTC time when the shape of GRS JSON, meaning the keys and the rules, last changed."
+      "en": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH, for example 1.0.0. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows."
      },
      "schema": {
-      "title": "Version of the shape",
-      "$ref": "#/$defs/UtcInstant"
+      "title": "Version of the GRS JSON format",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "examples": [
+       "1.0.0"
+      ]
      }
     },
     {
      "seat": 171,
-     "name": "buildVersionUtc",
+     "name": "writerBuiltAt",
      "type": "UTC の時刻",
      "required": false,
      "key": "",
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "書いた GRS のビルドの版（UTC の時刻）。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、schemaVersionUtc が示す"
+      "ja": "ファイルを書いた GRS のビルドの UTC の秒までの時刻。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、grsJsonVersion が示す"
      },
      "schemaNote": {
-      "en": "The value serves debugging only; schemaVersionUtc tells whether GRS can read the file."
+      "en": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file."
      },
      "schema": {
       "title": "GRS build that wrote the file",

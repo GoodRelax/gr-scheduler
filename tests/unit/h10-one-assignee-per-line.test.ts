@@ -244,7 +244,7 @@ const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySe
 
 const CONTEXT: InputContext = {
   document: {
-    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    grsJsonVersion: '2026-01-01T00:00:00Z',
     scheduleData: SCHEDULE,
     documentSettings: SETTINGS,
     documentStamp: {

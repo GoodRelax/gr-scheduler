@@ -113,7 +113,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-44': '1a5a1d2e787107cb',
   'RS-46': 'afd6d2c53610eb08',
   'RS-63': '35fdbca9c5dd9a94',
-  'RS-64': '703a8541b38076cc',
+  'RS-64': 'aa262baa4822dfd8',
   'RS-49': 'bc8994edd6fe60b0',
   'RS-50': '9c533ceeee152bc5',
   'RS-51': 'b0e60615a251c9ce',
@@ -156,7 +156,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-88': '0e1f8f1cef6b1cc1',
   'RS-89': '6223323e361df6ff',
   'RS-90': '1865b12dbce8efb2',
-  'RS-91': '36d84a098406734b',
+  'RS-91': 'ba9150df12b248a4',
   'RS-92': '5a28b4e0f4f3f4aa',
   'RS-95': 'cd8a6776ff0cb8b3',
   // Why: CR-870 -- words of BGQA21 round 2 Q1 = a, "the" in lower case before the pj15 name (review M1, 2026-12-06);

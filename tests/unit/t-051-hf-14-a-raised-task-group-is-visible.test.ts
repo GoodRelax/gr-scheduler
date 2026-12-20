@@ -110,7 +110,7 @@ function documentWith(groups: readonly GroupSpec[], zoomY: number): Document {
   const folded = new Set(groups.filter((one) => one.treeState === 'collapsed').map((one) => one.id))
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: { ...structuredClone(template.documentSettings), verticalZoom: { ratio: zoomY } },
     scheduleData: {

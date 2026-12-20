@@ -109,7 +109,7 @@ function wiringFor(state: State): AgentApiWiring {
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'cr-796 s4b reader',
-    schemaVersion: String(TEMPLATE['schemaVersionUtc']),
+    schemaVersion: String(TEMPLATE['grsJsonVersion']),
   }
 }
 

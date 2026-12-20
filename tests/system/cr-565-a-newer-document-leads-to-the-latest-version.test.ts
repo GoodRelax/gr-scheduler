@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable } from '../contract/spec-table'
 import { DOWNLOAD_ADDRESS, DOWNLOAD_URL_SEAT } from '../fixtures/download-address'
+import { minorAfter } from '../fixtures/grs-json-version'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -53,8 +54,8 @@ const HANDED_TITLE = 'Handed over by a drop'
 
 const newerDocument = (): string => {
   const root = structuredClone(TEMPLATE)
-  const known = String(root['schemaVersionUtc'])
-  root['schemaVersionUtc'] = `9${known.slice(1)}`
+  const known = String(root['grsJsonVersion'])
+  root['grsJsonVersion'] = minorAfter(known)
   ;((root['scheduleData'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = HANDED_TITLE
   return JSON.stringify(root)
 }

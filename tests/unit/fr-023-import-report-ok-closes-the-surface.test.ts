@@ -113,7 +113,7 @@ const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)
 
 const DOCUMENT: Document = {
-  schemaVersionUtc: '2026-01-01T00:00:00Z',
+  grsJsonVersion: '2026-01-01T00:00:00Z',
   scheduleData: SCHEDULE,
   documentSettings: SETTINGS,
   documentStamp: {
