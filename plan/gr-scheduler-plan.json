@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.0.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-20T09:22:09Z",
-    "documentUpdatedAt": "2026-12-20T09:22:09Z",
+    "scheduleDataUpdatedAt": "2026-12-20T10:33:48Z",
+    "documentUpdatedAt": "2026-12-20T10:33:48Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -75,7 +75,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 847,
+    "highestIssuedUid": 850,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-20T18:25:00"
+      "statusDate": "2026-12-20T19:35:00"
     },
     "calendars": [
       {
@@ -7679,8 +7679,8 @@
       {
         "uid": 688,
         "name": "🌑 新レビュー基準の適用の完了",
-        "start": "2026-12-20T18:25:00",
-        "finish": "2026-12-20T18:25:00",
+        "start": "2026-12-20T19:35:00",
+        "finish": "2026-12-20T19:35:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -8365,8 +8365,8 @@
       {
         "uid": 689,
         "name": "🌑 実装の完成",
-        "start": "2026-12-20T18:25:00",
-        "finish": "2026-12-20T18:25:00",
+        "start": "2026-12-20T19:35:00",
+        "finish": "2026-12-20T19:35:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -8476,8 +8476,8 @@
       {
         "uid": 690,
         "name": "🌑 試験の完了",
-        "start": "2026-12-21T07:25:00",
-        "finish": "2026-12-21T07:25:00",
+        "start": "2026-12-21T07:30:00",
+        "finish": "2026-12-21T07:30:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -15811,8 +15811,8 @@
         "uid": 626,
         "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
         "start": "2026-12-04T08:47:00",
-        "finish": "2026-12-21T07:25:00",
-        "stop": "2026-12-20T18:25:00",
+        "finish": "2026-12-21T07:30:00",
+        "stop": "2026-12-20T19:35:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 97,
@@ -17101,11 +17101,13 @@
       {
         "uid": 838,
         "name": "🌑 CR-905 の波 2: 変換器が α と先行 β を受けて 1.0.0 を書く(Implementer)",
-        "start": "2026-12-20T18:35:00",
-        "finish": "2026-12-20T20:05:00",
-        "resumeValid": true,
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-20T18:20: restarts when CR-906 passes the review (847). 1.5 h placeholder (waves 1 and 3 took 71 and 51 min). Must land before the beta.",
+        "start": "2026-12-20T18:24:00",
+        "finish": "2026-12-20T18:46:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T18:24:00",
+        "actualFinish": "2026-12-20T18:46:00",
+        "notes": "pmo-10 2026-12-20T19:35: PR 140 opened 18:46, 22 min after its start (placeholder 1.5 h).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17150,10 +17152,13 @@
       {
         "uid": 839,
         "name": "🌑 CR-905 の波 2 の検証(Verifier)",
-        "start": "2026-12-20T20:05:00",
-        "finish": "2026-12-20T21:05:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-20T18:20: 1 h placeholder.",
+        "start": "2026-12-20T18:46:00",
+        "finish": "2026-12-20T19:10:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T18:46:00",
+        "actualFinish": "2026-12-20T19:10:00",
+        "notes": "pmo-10 2026-12-20T19:35: passed at 19:10 (PR 140, 66954ec5a).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17341,12 +17346,12 @@
         "uid": 844,
         "name": "🌑 CR-905 の波 3 の検証(Verifier)",
         "start": "2026-12-20T18:19:00",
-        "finish": "2026-12-20T19:19:00",
-        "stop": "2026-12-20T18:25:00",
-        "resumeValid": true,
-        "percentComplete": 10,
+        "finish": "2026-12-20T18:53:00",
+        "resumeValid": false,
+        "percentComplete": 100,
         "actualStart": "2026-12-20T18:19:00",
-        "notes": "pmo-10 2026-12-20T18:20: started about 18:19 on PR 139. 1 h placeholder, fixes included (the check of wave 1 took 38 min).",
+        "actualFinish": "2026-12-20T18:53:00",
+        "notes": "pmo-10 2026-12-20T19:35: passed at 18:53 (PR 139, f2afa3c54).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17450,12 +17455,12 @@
         "uid": 847,
         "name": "🌒 CR-906(変換器の仕様、PR 138)の審査と直し(Reviewer・Designer)",
         "start": "2026-12-20T17:45:00",
-        "finish": "2026-12-20T18:35:00",
-        "stop": "2026-12-20T18:25:00",
-        "resumeValid": true,
-        "percentComplete": 80,
+        "finish": "2026-12-20T18:23:00",
+        "resumeValid": false,
+        "percentComplete": 100,
         "actualStart": "2026-12-20T17:45:00",
-        "notes": "pmo-10 2026-12-20T18:25: passed the review; 3 small fixes left. The finish is a placeholder.",
+        "actualFinish": "2026-12-20T18:23:00",
+        "notes": "pmo-10 2026-12-20T19:35: the last 3 small fixes went in at 18:23 (a159b3649).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17479,6 +17484,115 @@
         "predecessorLinks": [
           {
             "predecessorUid": 845,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 848,
+        "name": "🌕 CR-905 の波 3 と CR-906(PR 138〜140)の取り込みと GT-2(統合役)",
+        "start": "2026-12-20T18:58:00",
+        "finish": "2026-12-20T19:32:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T18:58:00",
+        "actualFinish": "2026-12-20T19:32:00",
+        "notes": "pmo-10 2026-12-20T19:35: GT-2 passed on a21163e70 (vitest 65298, playwright 1241, 0 failed), recorded as 0b6b157d4.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 844,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 838,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 849,
+        "name": "🌑 オーナー: CI の設定 1 件(変換器の差分の試験が走る条件)に答える",
+        "start": "2026-12-21T07:25:00",
+        "finish": "2026-12-21T07:30:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-20T19:35: PR 140 review M1: the paths of converter-differential.yml miss early-beta-to-semver.mjs. Not a gate of the beta: the PR to main changes alpha-to-beta.mjs, so the run starts there anyway. 5 min placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
+        }
+      },
+      {
+        "uid": 850,
+        "name": "🌑 S-541 に 1.0.0 を入れる(BGQA74 の問 4、統合役)",
+        "start": "2026-12-20T19:35:00",
+        "finish": "2026-12-20T19:55:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-20T19:35: goes in before 228, so that the GT-2 of 228 runs on the release commit. 20 min placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 848,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -17564,8 +17678,8 @@
         "uid": 627,
         "name": "🌒 β の前の合流と GT-2",
         "start": "2026-12-04T08:59:00",
-        "finish": "2026-12-21T00:05:00",
-        "stop": "2026-12-20T18:25:00",
+        "finish": "2026-12-21T01:00:00",
+        "stop": "2026-12-20T19:35:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 99,
@@ -17760,8 +17874,8 @@
       {
         "uid": 228,
         "name": "🌑 最後の合流と GT-2(UI 試験の直しを入れる。PERF は 811 に分けた)",
-        "start": "2026-12-20T21:05:00",
-        "finish": "2026-12-20T22:05:00",
+        "start": "2026-12-20T19:55:00",
+        "finish": "2026-12-20T20:55:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-12T10:30: runs on the release version (229 first), so its GT-2 is the release GT-2. 1 h placeholder.",
@@ -17901,16 +18015,22 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 850,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 811,
-        "name": "🌑 負荷系の試験(PERF、オーナーが PC を空ける日曜 15:00〜20:30)(統合役)",
-        "start": "2026-12-20T22:05:00",
-        "finish": "2026-12-21T00:05:00",
+        "name": "🌑 負荷系の試験(PERF、オーナーが寝た後)(統合役)",
+        "start": "2026-12-20T23:00:00",
+        "finish": "2026-12-21T01:00:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T10:15: owner BGQA46 q1 = a: the PC is free from Sun 13:16 (was 15:00-20:30). 2 h placeholder (PMO).",
+        "notes": "pmo-10 2026-12-20T19:35: placed at 23:00 because the owner may use the PC until then; the owner wants the load tests while asleep (12-12). It can start as soon as the owner leaves the PC after 228. 2 h placeholder (PMO).",
         "parentTaskUid": 627,
         "siblingIndex": 3,
         "grs": {
@@ -17946,10 +18066,10 @@
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
         "start": "2026-12-12T09:34:00",
         "finish": "2026-12-21T21:40:00",
-        "stop": "2026-12-20T18:25:00",
+        "stop": "2026-12-20T19:35:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 88,
+        "percentComplete": 89,
         "actualStart": "2026-12-12T09:34:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 7 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 70,
@@ -17986,7 +18106,7 @@
         "uid": 229,
         "name": "🌑 node tools/release_version.mjs Beta・リリースノート(英日)・README の版の行",
         "start": "2026-12-12T09:34:00",
-        "finish": "2026-12-20T21:05:00",
+        "finish": "2026-12-20T19:55:00",
         "stop": "2026-12-12T09:56:00",
         "resumeValid": true,
         "milestone": false,
@@ -18019,8 +18139,8 @@
       {
         "uid": 230,
         "name": "🌑 develop → main の PR を出す(228 の GT-2 を通ったリリースの sha。GT-2 をもう一度回さない)",
-        "start": "2026-12-21T00:05:00",
-        "finish": "2026-12-21T00:20:00",
+        "start": "2026-12-21T01:00:00",
+        "finish": "2026-12-21T01:15:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-12T10:30: the version bump 229 goes before 228, so the 228 sha is the release sha and needs no second GT-2. 15 min (PMO). Was 1 h.",
@@ -23050,8 +23170,8 @@
       {
         "uid": 640,
         "name": "🌑 β の前の直しのまとめ",
-        "start": "2026-12-20T18:25:00",
-        "finish": "2026-12-20T18:25:00",
+        "start": "2026-12-20T19:35:00",
+        "finish": "2026-12-20T19:35:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -23131,8 +23251,8 @@
       {
         "uid": 578,
         "name": "🌑 β の前の直し(B14 の仕分けの後に置く。大きさは未定で、増える見込み)",
-        "start": "2026-12-20T18:25:00",
-        "finish": "2026-12-20T18:25:00",
+        "start": "2026-12-20T19:35:00",
+        "finish": "2026-12-20T19:35:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T06:57: BOSS 7th 06:4x: pre-beta work from the B14 sort; size unknown, expected to grow. Zero-length placeholder until the sort arrives; 228 waits it. pmo-8 2026-11-29T07:16: now waits the 5 seats (585 spec, 586 code A, 587 CR-578, 588 state machine, 589 tests) and the 96 words (584); B15 keeps the performance and dependency checks of row 17. pmo-8 2026-11-29T23:01: also waits CR-863 (595, 596) and GT-2 #16 (592). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T03:56: also waits the CR-856 rest (604). pmo-8 2026-11-30T04:01: also waits the fixedBy part (606). pmo-8 2026-11-30T10:01: also waits the third code A seat (608). pmo-9 2026-12-03T06:02: also waits GT-2 #25 (676). pmo-9 2026-12-03T09:34: also waits the known-red fix seat (677). pmo-9 2026-12-03T09:34: also waits GT-2 #26 (709).",
@@ -24003,8 +24123,8 @@
       {
         "uid": 749,
         "name": "🌑 6 回目の更新: 228 の GT-2 を通った β の版から grs-beta.html を作り、main への PR に入れる(統合役)",
-        "start": "2026-12-20T22:05:00",
-        "finish": "2026-12-20T22:35:00",
+        "start": "2026-12-20T20:55:00",
+        "finish": "2026-12-20T21:25:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-12T10:30: light work; runs beside the load tests 811 (fast-tracked). 30 min.",
@@ -28846,7 +28966,7 @@
         "name": "🌒 228 の後の片付けの合流と測り",
         "start": "2026-11-04T19:00:00",
         "finish": "2026-12-22T07:00:00",
-        "stop": "2026-12-20T18:25:00",
+        "stop": "2026-12-20T19:35:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 97,
@@ -34846,6 +34966,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Merge of develop ec4a1d956 into the PMO branch: the plan of the PMO branch is kept, and the root keys of this file and of gr-scheduler-plan-previous.json become grsJsonVersion 1.0.0 and writerBuiltAt (CR-905 wave 1). Actuals: 837 merge of PR 136/137 with GT-2 finished 18:20 (passed on a9de83e84), 833 DFC-4058 finished 18:20. CR-906 passed its review with 3 small fixes left (847). Wave 2 (838) 18:35-20:05, check to 21:05, 228 GT-2 to 22:05, 811 to 12-21 00:05, 230 to 00:20. The forecast stays 12-21 21:40. Delay Diagnosis before the key change: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-20T10:36:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Develop 0b6b157d4: all three waves of CR-905 and CR-906 are in, GT-2 passed on a21163e70 (vitest 65298, playwright 1241, 0 failed). Actuals: 847 18:23, 838 18:24-18:46, 844 18:53, 839 19:10, new task 848 (merge and GT-2) 18:58-19:32. New tasks: 850 S-541 = 1.0.0 before 228, so that the GT-2 of 228 runs on the release commit; 849 the owner answers the CI paths question, not a gate of the beta. Left: 229 bump and notes, 850, 228 GT-2 19:55-20:55, 749, 811 load tests 23:00-01:00 after the owner sleeps, 230 to 01:15, owner check 12-21 06:45, merge and tag 21:00. Forecast 12-21 21:40. PMO proposal to the owner: check tonight after 228 and merge in the morning slot, which would bring the beta to 12-21 07:25. Delay Diagnosis: unreliable 0, findings 0."
     }
   ]
 }
