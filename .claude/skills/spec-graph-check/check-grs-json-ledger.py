@@ -60,9 +60,9 @@ REL_ERD = 'docs/spec/_source/erd.json'
 REL_SCHEMA = 'docs/spec/_source/grs-document.schema.json'
 REL_PAGES = '.github/workflows/pages.yml'
 PAGES_COPY = 'cp -r docs/. _site/'
-INSTANT_SHAPE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
+INSTANT_SHAPE = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z')
 # IMPS-1012: three decimal integers, no leading zero but 0, no pre-release, no build mark.
-VERSION_SHAPE = re.compile(r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$')
+VERSION_SHAPE = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
 VERSION_KEY = 'grsJsonVersion'
 PRESENTATION = 'documentSettings'
 # The startup generator's one line that takes the version from the ledger.
@@ -106,9 +106,9 @@ def version_order(version):
     A value of neither form sorts last, after its contract has already reported it.
     """
     text = version if isinstance(version, str) else ''
-    if INSTANT_SHAPE.match(text):
+    if INSTANT_SHAPE.fullmatch(text):
         return (0, text)
-    if VERSION_SHAPE.match(text):
+    if VERSION_SHAPE.fullmatch(text):
         return (1, tuple(int(part) for part in text.split('.')))
     return (2, text)
 
@@ -168,7 +168,7 @@ def version_problems(version):
     if version is None:
         return ['%s: no element, so the format version has no source (JDG-3765)'
                 % REL_LEDGER]
-    if not VERSION_SHAPE.match(version):
+    if not VERSION_SHAPE.fullmatch(version):
         return ['%s: the format version %r is not a semver MAJOR.MINOR.PATCH (IMPS-1012)'
                 % (REL_LEDGER, version)]
     return []
@@ -201,7 +201,7 @@ def ledger_problems(ledger, contract, version, declared, have):
                             % (REL_LEDGER, ', '.join(j for j, _ in RULED_BEFORE_DECLARATION),
                                len(changes), len(ruled)))
         return problems + column_problems(changes, have)
-    if not VERSION_SHAPE.match(declared):
+    if not VERSION_SHAPE.fullmatch(declared):
         problems.append('S-541 %r is not a semver MAJOR.MINOR.PATCH (IMPS-1012)' % declared)
     if any(version_order(c.get(VERSION_KEY, '')) <= version_order(declared)
            for turn, c in enumerate(changes) if isinstance(c, dict) and turn not in ruled):
@@ -286,6 +286,7 @@ def self_test():
         ('a version without a patch', version_problems('1.0'), True),
         ('a version with a leading zero', version_problems('01.0.0'), True),
         ('a version with a pre-release', version_problems('1.0.0-beta'), True),
+        ('a version with a trailing newline', version_problems('1.0.0\n'), True),
         ('a clean version', version_problems('1.0.0'), False),
         ('the newest version is the last element, not the greatest text',
          schema_version(ledger(ruled)) != '1.0.0', False),
