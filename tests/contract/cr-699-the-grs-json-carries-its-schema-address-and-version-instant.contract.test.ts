@@ -181,7 +181,7 @@ describe(`Chapter 6.2 -- ${CH_6_2_ID}`, () => {
 })
 
 describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
-  // Spec: IMPS-1390
+  // Spec: IMPS-1390, IMPS-1016
   it('x-grsChanges is an array, and after the S-541 declaration it holds the CR-851 row and the rows of the known version', () => {
     expect(Array.isArray(PUBLISHED_SCHEMA['x-grsChanges'])).toBe(true)
     expect(S_541).toBe('1.0.0')
