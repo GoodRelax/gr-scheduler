@@ -11,8 +11,10 @@ WHAT IS READ.
   so the spec is the one place they are written; the addresses of table 3 are checked against it.
 - tools/grs-json-converter/alpha-to-beta.mjs: the value that recognizes an alpha file
   (ALPHA_SCHEMA_VERSION), and the module itself.
+- tools/grs-json-converter/early-beta-to-semver.mjs: step JCS-2, inlined like the alpha module.
 - docs/spec/_source/grs-document.schema.json: the grsJsonVersion of its one x-grsChanges row in the UTC instant form
-  recognizes a beta file. While x-grsChanges is empty the build stops instead of guessing.
+  recognizes an early beta file (JCV-2), and the grsJsonVersion of its first row in the semver form recognizes a
+  GRS JSON 1.0.0 file (JCV-3). When the ledger cannot name those values the build stops instead of guessing (JCR-3).
 - tools/grs-json-converter/grs-json-versions.mjs: the shared module (detect, chain, name).
 - tools/grs-json-converter/converter-page-template.html: the page with @@...@@ slots.
 
@@ -40,11 +42,13 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SPEC = os.path.join(HERE, 'spec', 'grs-json-converter-spec-ja.md')
 TEMPLATE = os.path.join(HERE, 'converter-page-template.html')
 ALPHA_MODULE = os.path.join(HERE, 'alpha-to-beta.mjs')
-MODULES = [ALPHA_MODULE, os.path.join(HERE, 'grs-json-versions.mjs')]
+MODULES = [ALPHA_MODULE, os.path.join(HERE, 'early-beta-to-semver.mjs'), os.path.join(HERE, 'grs-json-versions.mjs')]
 SCHEMA = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')
 VERSIONS_OUT = os.path.join(HERE, 'grs-json-versions.json')
 PAGE_OUT = os.path.join(ROOT, 'docs', 'grs-json-converter', 'index.html')
 UTC_INSTANT = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
+# MAJOR.MINOR.PATCH without leading zeros, pre-release or build marks (IMPS-1012).
+SEMVER = re.compile(r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$')
 
 README_URL = 'https://github.com/GoodRelax/gr-scheduler/blob/main/tools/grs-json-converter/README.md'
 FOLDER_URL = 'https://github.com/GoodRelax/gr-scheduler/tree/main/tools/grs-json-converter'
@@ -61,6 +65,7 @@ SLOT_NAMES = {
     u'画面の名（日）': 'label',  # screen name (ja)
     u'判じるキー': 'key',  # recognizing key
     u'判じる値': 'value',  # recognizing value
+    u'ファイルの grsJsonVersion の値': 'value',  # the grsJsonVersion of the file (JCW-18)
     u'キー': 'key',  # key
     u'値': 'value',  # value
     u'ブラウザの英語の理由': 'reason',  # the browser's reason in English
@@ -109,28 +114,42 @@ def alpha_value():
     return match.group(1)
 
 
-def beta_value():
+def ledger_rows():
     changes = json.loads(read(SCHEMA)).get('x-grsChanges') or []
     if not changes:
         raise SystemExit(
-            'docs/spec/_source/grs-document.schema.json has no x-grsChanges row, so the value that recognizes '
-            'a beta file is unknown (JCR-3). Add the row to docs/spec/_source/grs-json-changes.json, run '
-            'npm run gen:schema, then build again.')
-    # CR-905 1.3: until wave 2 the converter still writes the pre-release beta (先行β). Its value is the
-    # grsJsonVersion of the one row whose grsJsonVersion is a UTC instant (the CR-851 row). Stop when that
-    # row is not exactly one, so nothing guesses which value recognizes a beta file.
-    instants = [row.get('grsJsonVersion') for row in changes
-                if isinstance(row.get('grsJsonVersion'), str) and UTC_INSTANT.match(row['grsJsonVersion'])]
+            'docs/spec/_source/grs-document.schema.json has no x-grsChanges row, so the values that recognize '
+            'an early beta file and a GRS JSON 1.0.0 file are unknown (JCR-3). Add the row to '
+            'docs/spec/_source/grs-json-changes.json, run npm run gen:schema, then build again.')
+    return [row.get('grsJsonVersion') for row in changes if isinstance(row.get('grsJsonVersion'), str)]
+
+
+def beta_value():
+    """JCV-2: the grsJsonVersion of the one x-grsChanges row in the UTC instant form (the CR-851 row)."""
+    instants = [version for version in ledger_rows() if UTC_INSTANT.match(version)]
     if len(instants) != 1:
         raise SystemExit('grs-document.schema.json has %d x-grsChanges rows whose grsJsonVersion is '
-                         'YYYY-MM-DDTHH:MM:SSZ, and the converter needs exactly one (CR-905 1.3): %r'
+                         'YYYY-MM-DDTHH:MM:SSZ, and the converter needs exactly one (JCR-3): %r'
                          % (len(instants), instants))
-    version = instants[0]
-    return version
+    return instants[0]
 
 
-# How the value of each version of table 1 is found: never copied by hand (JCR-3).
-VALUE_SOURCES = {'alpha': alpha_value, 'beta': beta_value}
+def semver_value():
+    """JCV-3: the grsJsonVersion of the first x-grsChanges row in the semver form (CR-906 0 3-4)."""
+    semvers = [version for version in ledger_rows() if SEMVER.match(version)]
+    if not semvers:
+        raise SystemExit('grs-document.schema.json has no x-grsChanges row whose grsJsonVersion is a semver '
+                         'MAJOR.MINOR.PATCH, so the value that recognizes a GRS JSON 1.0.0 file is unknown (JCR-3)')
+    first, last = semvers[0], semvers[-1]
+    if SEMVER.match(first).group(1) != SEMVER.match(last).group(1):
+        raise SystemExit('the first semver x-grsChanges row is %s and the last is %s, of another major: add the row '
+                         'of the new major version to table 1 and its step to table 2 of the converter spec, then '
+                         'build again (JCR-3)' % (first, last))
+    return first
+
+
+# How the value of each version of table 1 is found, by its recognizing key: never copied by hand (JCR-3).
+VALUE_SOURCES = {'schemaVersion': alpha_value, 'schemaVersionUtc': beta_value, 'grsJsonVersion': semver_value}
 
 
 def version_table(spec):
@@ -139,16 +158,20 @@ def version_table(spec):
         if len(cells) != 6:
             raise SystemExit('a row of table 1 must have 6 cells: %r' % cells)
         name = unquote(cells[1])
-        if name not in VALUE_SOURCES:
-            raise SystemExit('table 1 names version %r, which build_converter_page.py cannot find the value of' % name)
-        value = VALUE_SOURCES[name]()
-        if name == 'alpha' and unquote(cells[5]) != value:
+        key = unquote(cells[4])
+        if key not in VALUE_SOURCES:
+            raise SystemExit('table 1 gives version %r the key %r, which build_converter_page.py cannot find the value of'
+                             % (name, key))
+        value = VALUE_SOURCES[key]()
+        if key == 'schemaVersion' and unquote(cells[5]) != value:
             raise SystemExit('table 1 gives alpha the value %r, but alpha-to-beta.mjs holds %r' % (unquote(cells[5]), value))
+        if key == 'grsJsonVersion' and name != value:
+            raise SystemExit('table 1 names the semver version %r, but x-grsChanges gives %r (JCR-3)' % (name, value))
         versions.append({
             'id': unquote(cells[0]),
             'name': name,
             'label': {'en': cells[2], 'ja': cells[3]},
-            'key': unquote(cells[4]),
+            'key': key,
             'value': value,
         })
     return {

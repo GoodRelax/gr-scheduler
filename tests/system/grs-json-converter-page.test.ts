@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../tools/grs-json-converter/alpha-to-beta.mjs'
+import { convertEarlyBetaToSemver } from '../../tools/grs-json-converter/early-beta-to-semver.mjs'
 
 type Obj = Record<string, any>
 type Lang = 'en' | 'ja'
@@ -24,9 +25,10 @@ const QUIET_MS = 2_000
 
 const readText = (path: string): string => readFileSync(path, 'utf8').replace(/^﻿/, '')
 const CHANGES: Obj[] = JSON.parse(readText(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')))['x-grsChanges'] ?? []
-// Why: until wave 2 the converter writes the pre-release beta: the one ledger row in the instant form (CR-905 1.3).
+// Why: JCV-2 is the one ledger row in the instant form; JCV-3 is the first ledger row in the semver form (JCR-3, CR-906).
 const INSTANT_ROWS: Obj[] = CHANGES.filter((row: Obj) => typeof row.grsJsonVersion === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.grsJsonVersion))
 const BETA_VERSION: string = INSTANT_ROWS.length === 1 ? INSTANT_ROWS[0]?.grsJsonVersion : 'not exactly one x-grsChanges row in the UTC instant form'
+const SEMVER_VERSION: string = CHANGES.find((row: Obj) => typeof row.grsJsonVersion === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(row.grsJsonVersion))?.grsJsonVersion ?? 'no x-grsChanges row in the semver form'
 
 const ALPHA_SAMPLE = join(ROOT, 'studies', '85-grs-json-converter-page', 'alpha-sample.json')
 const ALPHA_WITH_NOTES = join(ROOT, 'tests', 'fixtures', 'alpha', 'sample-small-website-renewal.ja.json')
@@ -61,13 +63,19 @@ const TABLE_1: VersionRow[] = SPEC_LINES.filter((line) => /^\| `JCV-\d+` \|/.tes
   const id = tick(cells[0] ?? '')
   return {
     id, name: tick(cells[1] ?? ''), screen: { en: cells[2] ?? '', ja: cells[3] ?? '' }, key: tick(cells[4] ?? ''),
-    value: id === 'JCV-2' ? BETA_VERSION : tick(cells[5] ?? ''),
+    value: id === 'JCV-2' ? BETA_VERSION : id === 'JCV-3' ? SEMVER_VERSION : tick(cells[5] ?? ''),
   }
 })
-const versionWord = (row: VersionRow, lang: Lang): string =>
-  word('JCW-15', lang, { [lang === 'en' ? '画面の名（英）' : '画面の名（日）']: row.screen[lang], 判じるキー: row.key, 判じる値: row.value })
+// Why: JCP-5; a version recognized by grsJsonVersion shows JCW-18 (the file's own value), any other JCW-15.
+const versionWord = (row: VersionRow, lang: Lang, fileValue?: string): string =>
+  row.key === 'grsJsonVersion'
+    ? word('JCW-18', lang, { 'ファイルの grsJsonVersion の値': fileValue ?? row.value })
+    : word('JCW-15', lang, { [lang === 'en' ? '画面の名（英）' : '画面の名（日）']: row.screen[lang], 判じるキー: row.key, 判じる値: row.value })
 const ALPHA_ROW = TABLE_1[0] as VersionRow
+const EARLY_BETA_ROW = TABLE_1[1] as VersionRow
+// Why: the newest version (JCR-2), the only target (JCR-7).
 const BETA_ROW = TABLE_1[TABLE_1.length - 1] as VersionRow
+const outName = (name: string): string => `${name.replace(/\.json$/i, '')}.${BETA_ROW.name}.json`
 
 const TAB: Record<Lang, string> = (() => {
   const m = /言語のタブ「([^」]+)」「([^」]+)」/.exec(specLineOf('`JCP-1`'))
@@ -83,7 +91,7 @@ const NAME_EXAMPLES: { from: string; out: string }[] = (() => {
   const at = SPEC_LINES.findIndex((line) => line.includes('`JCR-8`'))
   const end = SPEC_LINES.findIndex((line) => line.includes('`JCR-9`'))
   return SPEC_LINES.slice(at + 1, end).flatMap((line) => {
-    const m = /^\s*\| `([^`]*)` \| `([^`]*)` \| `([^`]*)` \|\s*$/.exec(line)
+    const m = /^\s*\| `([^`]*)` \| `([^`]*)` \| `([^`]*)`[^|]*\|\s*$/.exec(line)
     return m ? [{ from: m[1] ?? '', out: m[3] ?? '' }] : []
   })
 })()
@@ -93,14 +101,27 @@ const STATIC_IDS = ['JCW-1', 'JCW-2', 'JCW-3', 'JCW-4', 'JCW-5', 'JCW-6', 'JCW-7
 
 // Section: expected conversions
 
-const expectedOf = (doc: unknown): { bytes: Buffer; notes: string[] } => {
+// Why: JCR-6; an alpha file goes through JCS-1 (to the early beta) and JCS-2 (to GRS JSON 1.0.0).
+const earlyBetaOf = (doc: unknown): { doc: Obj; notes: string[] } => {
   const result = convertAlphaToBeta(doc, BETA_VERSION)
   if (!result.ok) throw new Error(`JCS-1 refuses the sample: ${result.message}`)
-  return { bytes: Buffer.from(`${JSON.stringify(result.beta, null, 2)}\n`, 'utf8'), notes: result.notes }
+  return { doc: result.beta, notes: result.notes }
+}
+const semverBytesOf = (earlyBeta: unknown): Buffer => {
+  const result = convertEarlyBetaToSemver(earlyBeta, BETA_VERSION, SEMVER_VERSION)
+  if (!result.ok) throw new Error(`JCS-2 refuses the sample: ${result.message}`)
+  return Buffer.from(`${JSON.stringify(result.doc, null, 2)}\n`, 'utf8')
+}
+const expectedOf = (doc: unknown): { bytes: Buffer; notes: string[] } => {
+  const early = earlyBetaOf(doc)
+  return { bytes: semverBytesOf(early.doc), notes: early.notes }
 }
 const ALPHA_TEXT = readText(ALPHA_SAMPLE)
 const NOTES_TEXT = readText(ALPHA_WITH_NOTES)
+// Why: a GRS JSON 1.0.0 file, already the newest version.
 const BETA_TEXT = expectedOf(JSON.parse(ALPHA_TEXT)).bytes.toString('utf8')
+// Why: an early beta file, as the earlier converter page wrote it (JCS-1 alone).
+const EARLY_BETA_TEXT = `${JSON.stringify(earlyBetaOf(JSON.parse(ALPHA_TEXT)).doc, null, 2)}\n`
 const REFUSED_TEXT = (() => {
   // Why: the alpha GRS refused a task that is its own parent too (IV-4), so JCS-1 still refuses it (DFC-4029).
   const doc = JSON.parse(ALPHA_TEXT)
@@ -118,7 +139,7 @@ const batchOutput = (name: string, text: string): Buffer => {
     writeFileSync(join(folder, name), text)
     const done = spawnSync(process.execPath, [join(TOOL_DIR, 'grs-json-convert.mjs'), '--out', 'out', name], { cwd: folder, encoding: 'utf8' })
     if (done.status !== 0) throw new Error(`the batch command failed: ${done.stdout}${done.stderr}`)
-    return readFileSync(join(folder, 'out', name.replace(/\.json$/i, '') + '.beta.json'))
+    return readFileSync(join(folder, 'out', outName(name)))
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }
@@ -196,7 +217,8 @@ const CJK = /[぀-ヿ㐀-鿿＀-￯αβ]/g
 test.describe('the spec clauses these cases read', () => {
   test('JCW / JCV / JCP / JCR-8 rows are present', () => {
     expect(WORDS.size).toBeGreaterThanOrEqual(36)
-    expect(TABLE_1.map((row) => row.name)).toEqual(['alpha', 'beta'])
+    expect(TABLE_1.map((row) => row.name)).toEqual(['alpha', 'beta', '1.0.0'])
+    expect(SEMVER_VERSION).toBe('1.0.0')
     expect(ALPHA_ROW.value).toBe(ALPHA_SCHEMA_VERSION)
     expect(BETA_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
     expect(TAB).toEqual({ en: 'English', ja: '日本語' })
@@ -256,7 +278,7 @@ test.describe('JCR-16 language', () => {
     await expect(page).toHaveTitle(word('JCW-2', 'ja'))
     await load(page, { name: 'plan.json', text: ALPHA_TEXT })
     const got = await downloadOf(page, 'ja')
-    expect(got?.name).toBe('plan.beta.json')
+    expect(got?.name).toBe('plan.1.0.0.json')
     expect(errors).toEqual([])
   })
 
@@ -313,19 +335,43 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
       await open(page, lang)
       await load(page, { name: 'plan.json', text: ALPHA_TEXT })
       const text = await shownWith(page, ...['JCW-11', 'JCW-12', 'JCW-13'].map((id) => word(id, lang)), 'plan.json',
-        versionWord(ALPHA_ROW, lang), `${word('JCW-17', lang)} plan.beta.json`)
+        versionWord(ALPHA_ROW, lang), `${word('JCW-17', lang)} plan.1.0.0.json`)
       expect(text, 'JCW-10 is gone once a file is read').not.toContain(word('JCW-10', lang))
-      const newer = TABLE_1.slice(TABLE_1.indexOf(ALPHA_ROW) + 1)
+      const newer = TABLE_1.slice(TABLE_1.indexOf(ALPHA_ROW) + 1).filter((row) => row.key === 'grsJsonVersion')
+      expect(newer.map((row) => row.name), 'JCR-7: the early beta is no target').toEqual(['1.0.0'])
       await expect.poll(async () => (await optionsOf(page)).options.map(normalized)).toEqual(newer.map((row) => normalized(versionWord(row, lang))))
       expect((await optionsOf(page)).selected, 'the newest version is the default').toBe(newer.length - 1)
     })
+  }
+
+  for (const lang of LANGS) {
+    test(`JCP-5 / JCR-29: an early beta file shows its version, GRS JSON 1.0.0 is the only target, the download is JCS-2 (${lang})`, async ({ page }) => {
+      await open(page, lang)
+      await load(page, { name: 'plan.beta.json', text: EARLY_BETA_TEXT })
+      await shownWith(page, versionWord(EARLY_BETA_ROW, lang), `${word('JCW-17', lang)} plan.beta.1.0.0.json`)
+      await expect.poll(async () => (await optionsOf(page)).options.map(normalized)).toEqual([normalized(word('JCW-18', lang, { 'ファイルの grsJsonVersion の値': '1.0.0' }))])
+      const got = await downloadOf(page, lang)
+      expect(got?.name).toBe('plan.beta.1.0.0.json')
+      expect(got?.bytes.equals(semverBytesOf(JSON.parse(EARLY_BETA_TEXT))), 'JCR-9 bytes').toBe(true)
+      await shownWith(page, word('JCW-25', lang), word('JCW-28', lang))
+    })
+
+    for (const value of ['1.0.0', '1.10.0']) {
+      test(`JCW-18 / JCR-28: a file of grsJsonVersion ${value} shows GRS JSON ${value} and needs no conversion (${lang})`, async ({ page }) => {
+        await open(page, lang)
+        await load(page, { name: 'new.json', text: JSON.stringify({ ...JSON.parse(BETA_TEXT), grsJsonVersion: value }) })
+        const text = await shownWith(page, normalized(`GRS JSON ${value}`), word('JCW-20', lang))
+        expect(text, 'JCW-18 shows the value once, without the key').not.toContain(`grsJsonVersion ${value}`)
+        await expect(convertButton(page, lang)).toBeDisabled()
+      })
+    }
   }
 
   test('JCR-18 / JCR-9 / JCR-19: download name and bytes, JCW-25, and JCW-28 for no notes', async ({ page }) => {
     await open(page)
     await load(page, { name: 'plan.json', text: ALPHA_TEXT })
     const got = await downloadOf(page, 'en')
-    expect(got?.name).toBe('plan.beta.json')
+    expect(got?.name).toBe('plan.1.0.0.json')
     expect(got?.bytes.equals(expectedOf(JSON.parse(ALPHA_TEXT)).bytes), 'JCR-9 bytes').toBe(true)
     expect(got?.bytes[0], 'no BOM').not.toBe(0xef)
     const text = await shownWith(page, word('JCW-25', 'en'), word('JCW-28', 'en'))
@@ -355,20 +401,20 @@ test.describe('JCP-5 / JCP-6 / JCR-17..JCR-19 converting one file (file://, JCR-
     await load(page, { name: 'renewal.json', text: NOTES_TEXT })
     expect(await downloadOf(page, 'en')).not.toBeNull()
     await load(page, { name: 'second.json', text: ALPHA_TEXT })
-    let text = await shownWith(page, 'second.json', `${word('JCW-17', 'en')} second.beta.json`)
+    let text = await shownWith(page, 'second.json', `${word('JCW-17', 'en')} second.1.0.0.json`)
     expect(text).not.toContain('renewal.json')
-    expect(text).not.toContain('renewal.beta.json')
+    expect(text).not.toContain('renewal.1.0.0.json')
     expect(text, 'the result word is gone').not.toContain(word('JCW-25', 'en'))
     expect(text, 'the notes are gone').not.toContain(wordHead('JCW-27', 'en'))
     expect(text).not.toContain(word('JCW-28', 'en'))
     await load(page, { name: 'third.json', text: BETA_TEXT })
     text = await shownWith(page, word('JCW-20', 'en'))
     expect(text).not.toContain('second.json')
-    expect(text).not.toContain('second.beta.json')
+    expect(text).not.toContain('second.1.0.0.json')
     expect(text).not.toContain(versionWord(ALPHA_ROW, 'en'))
     await expect(convertButton(page, 'en')).toBeDisabled()
     await load(page, { name: 'fourth.json', text: ALPHA_TEXT })
-    text = await shownWith(page, 'fourth.json', `${word('JCW-17', 'en')} fourth.beta.json`)
+    text = await shownWith(page, 'fourth.json', `${word('JCW-17', 'en')} fourth.1.0.0.json`)
     expect(text).not.toContain(word('JCW-20', 'en'))
     await expect(convertButton(page, 'en')).toBeEnabled()
   })
@@ -396,7 +442,15 @@ test.describe('JCW-20..JCW-26 refusals', () => {
       expected: (lang) => word('JCW-21', lang, { キー: 'schemaVersionUtc', 値: '2099-01-01T00:00:00Z' }),
     },
     { name: 'JCW-22 an array (not an object)', file: { name: 'a.json', text: '[1, 2]' }, expected: (lang) => word('JCW-22', lang) },
-    { name: 'JCW-22 an object without either key', file: { name: 'o.json', text: '{"name":"x"}' }, expected: (lang) => word('JCW-22', lang) },
+    { name: 'JCW-22 an object without any of the three keys', file: { name: 'o.json', text: '{"name":"x"}' }, expected: (lang) => word('JCW-22', lang) },
+    ...['2.0.0', '1.0', '01.0.0', '1.0.0-beta', '2026-12-20T00:00:00Z'].map((value) => ({
+      name: `JCW-21 an unknown grsJsonVersion ${value} (JCR-28 does not apply)`, file: { name: 'g.json', text: JSON.stringify({ grsJsonVersion: value }) },
+      expected: (lang: Lang) => word('JCW-21', lang, { キー: 'grsJsonVersion', 値: value }),
+    })),
+    {
+      name: 'JCW-21 all three keys unknown: grsJsonVersion is named', file: { name: 'u3.json', text: '{"schemaVersion":"x1","schemaVersionUtc":"x2","grsJsonVersion":"9.0.0"}' },
+      expected: (lang) => word('JCW-21', lang, { キー: 'grsJsonVersion', 値: '9.0.0' }),
+    },
     { name: 'JCW-23 not JSON', file: { name: 'b.json', text: '{ "schemaVersion": ' }, expected: (lang) => wordHead('JCW-23', lang) },
   ]
   for (const lang of LANGS) {
@@ -434,11 +488,11 @@ test.describe('JCR-14 one file at a time, drops', () => {
     await open(page)
     const zone = page.getByText(word('JCW-7', 'en'), { exact: true })
     await dropOn(zone, [{ name: 'first.json', text: ALPHA_TEXT }, { name: 'second.json', text: BETA_TEXT }])
-    const text = await shownWith(page, 'first.json', 'first.beta.json')
+    const text = await shownWith(page, 'first.json', 'first.1.0.0.json')
     expect(text).not.toContain('second.json')
     expect(text).not.toContain(word('JCW-20', 'en'))
     const got = await downloadOf(page, 'en')
-    expect(got?.name).toBe('first.beta.json')
+    expect(got?.name).toBe('first.1.0.0.json')
   })
 
   test('JCR-14: a file dropped outside the drop zone does not make the browser leave the page', async ({ page }) => {
@@ -530,7 +584,7 @@ test.describe('JCR-12 / JCR-13 no traffic, self-contained', () => {
       await page.goto(PAGE_URL)
       await load(page, { name: 'renewal.json', text: NOTES_TEXT })
       const overFile = await downloadOf(page, 'en')
-      expect(overHttp?.name).toBe('renewal.beta.json')
+      expect(overHttp?.name).toBe('renewal.1.0.0.json')
       expect(overFile?.name).toBe(overHttp?.name)
       expect(overFile?.bytes.equals(overHttp?.bytes ?? Buffer.alloc(0))).toBe(true)
     } finally {

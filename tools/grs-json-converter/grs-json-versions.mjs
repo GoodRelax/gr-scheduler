@@ -1,7 +1,7 @@
 // @ts-check
 // The known GRS JSON versions and the conversion steps between them, shared by the converter
 // page (docs/grs-json-converter/index.html) and the batch command (grs-json-convert.mjs).
-// Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md (JCR-1, JCR-4, JCR-6 to JCR-10).
+// Spec: tools/grs-json-converter/spec/grs-json-converter-spec-ja.md (JCR-1, JCR-4, JCR-6 to JCR-10, JCR-28).
 //
 // Pure: no DOM, no I/O, no clock. The table of versions (table 1 of the spec) is not held here:
 // build_converter_page.py writes it to grs-json-versions.json, the page carries a copy of that
@@ -10,19 +10,22 @@
 // other than the step modules next to it.
 
 import { convertAlphaToBeta } from './alpha-to-beta.mjs'
+import { convertEarlyBetaToSemver } from './early-beta-to-semver.mjs'
 
 /**
  * @typedef {{ id: string, name: string, label: { en: string, ja: string }, key: string, value: string }} Version
  * @typedef {{ versions: Version[] }} VersionTable
  * @typedef {{ ok: true, doc: unknown, notes: string[] }} StepDone
  * @typedef {{ ok: false, message: string }} StepRefused
- * @typedef {{ kind: 'version', index: number } | { kind: 'unknown', key: string, value: string } | { kind: 'notGrs' }} Detected
+ * @typedef {{ kind: 'version', index: number, value: string } | { kind: 'unknown', key: string, value: string } | { kind: 'notGrs' }} Detected
+ *   value of a version: the document's own value of the recognizing key. It differs from the table value only
+ *   for a newer minor or patch of the same major (JCR-28), which the page shows (JCW-18) and the command reports (JCR-30).
  */
 
 /**
  * Table 2 of the spec: one step for each pair of neighbouring versions, oldest first.
  * To add a version, add a row to table 1 and one step here (JCR-5).
- * @type {readonly { id: string, from: string, to: string, convert: (doc: unknown, target: Version) => StepDone | StepRefused }[]}
+ * @type {readonly { id: string, from: string, to: string, convert: (doc: unknown, target: Version, source: Version) => StepDone | StepRefused }[]}
  */
 export const CONVERSION_STEPS = [
   {
@@ -34,13 +37,56 @@ export const CONVERSION_STEPS = [
       return result.ok ? { ok: true, doc: result.beta, notes: result.notes } : { ok: false, message: result.message }
     },
   },
+  {
+    id: 'JCS-2',
+    from: 'beta',
+    to: '1.0.0',
+    convert: (doc, target, source) => convertEarlyBetaToSemver(doc, source.value, target.value),
+  },
 ]
 
 /** The reason given when a step stops on an exception instead of refusing (table 4, below JCW-39). */
 export const UNEXPECTED_VALUE_PREFIX = 'The converter stopped on an unexpected value: '
 
-/** The keys that may name the version of a GRS JSON document, the newer one first (JCR-4 step 3). */
-const VERSION_KEYS = ['schemaVersionUtc', 'schemaVersion']
+/** The recognizing key of the semver versions: only those versions are targets (JCR-7). */
+export const SEMVER_KEY = 'grsJsonVersion'
+
+/** The keys that may name the version of a GRS JSON document, the newer one first (JCR-4 step 4). */
+const VERSION_KEYS = [SEMVER_KEY, 'schemaVersionUtc', 'schemaVersion']
+
+/** MAJOR.MINOR.PATCH: three decimal integers without a leading zero, no pre-release or build mark (IMPS-1012). */
+const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+
+/**
+ * The three numbers of a semver value, or undefined when the value is not in the IMPS-1012 form.
+ * @param {unknown} value
+ * @returns {number[] | undefined}
+ */
+function semverParts(value) {
+  const match = typeof value === 'string' ? SEMVER.exec(value) : null
+  return match === null ? undefined : [Number(match[1]), Number(match[2]), Number(match[3])]
+}
+
+/**
+ * Compares two semver values number by number, never as strings (JCR-28): below 0, 0 or above 0.
+ * @param {number[]} a
+ * @param {number[]} b
+ */
+function compareSemver(a, b) {
+  for (let index = 0; index < 3; index += 1) {
+    const diff = (a[index] ?? 0) - (b[index] ?? 0)
+    if (diff !== 0) return diff
+  }
+  return 0
+}
+
+/**
+ * Whether a version may be chosen as a target: only a version recognized by grsJsonVersion (JCR-7).
+ * @param {Version} version
+ */
+export function isTargetVersion(version) {
+  return version.key === SEMVER_KEY
+}
 
 /**
  * Checks the shape of grs-json-versions.json and that a step joins every pair of neighbours.
@@ -86,8 +132,10 @@ export function detectVersion(table, doc) {
   const fields = /** @type {Record<string, unknown>} */ (doc)
   for (let index = table.versions.length - 1; index >= 0; index -= 1) {
     const version = table.versions[index]
-    if (Object.hasOwn(fields, version.key) && fields[version.key] === version.value) return { kind: 'version', index }
+    if (Object.hasOwn(fields, version.key) && fields[version.key] === version.value) return { kind: 'version', index, value: version.value }
   }
+  const newer = newerOfSameMajor(table, fields)
+  if (newer !== undefined) return newer
   const key = VERSION_KEYS.find((one) => Object.hasOwn(fields, one))
   if (key === undefined) return { kind: 'notGrs' }
   const value = fields[key]
@@ -95,14 +143,39 @@ export function detectVersion(table, doc) {
 }
 
 /**
- * The versions a document of the version at fromIndex may be converted to: only newer ones (JCR-7).
+ * A grsJsonVersion newer than a semver row of table 1 and of the same major is that row's version (JCR-28).
+ * @param {VersionTable} table
+ * @param {Record<string, unknown>} fields
+ * @returns {Detected | undefined}
+ */
+function newerOfSameMajor(table, fields) {
+  if (!Object.hasOwn(fields, SEMVER_KEY)) return undefined
+  const found = semverParts(fields[SEMVER_KEY])
+  if (found === undefined) return undefined
+  for (let index = table.versions.length - 1; index >= 0; index -= 1) {
+    const version = table.versions[index]
+    if (version === undefined || version.key !== SEMVER_KEY) continue
+    const row = semverParts(version.value)
+    if (row !== undefined && row[0] === found[0] && compareSemver(found, row) > 0) {
+      return { kind: 'version', index, value: /** @type {string} */ (fields[SEMVER_KEY]) }
+    }
+  }
+  return undefined
+}
+
+/**
+ * The versions a document of the version at fromIndex may be converted to: only newer ones whose
+ * recognizing key is grsJsonVersion (JCR-7).
  * @param {VersionTable} table
  * @param {number} fromIndex
  * @returns {number[]}
  */
 export function targetIndexes(table, fromIndex) {
   const out = []
-  for (let index = fromIndex + 1; index < table.versions.length; index += 1) out.push(index)
+  for (let index = fromIndex + 1; index < table.versions.length; index += 1) {
+    const version = table.versions[index]
+    if (version !== undefined && isTargetVersion(version)) out.push(index)
+  }
   return out
 }
 
@@ -123,10 +196,11 @@ export function convertBetween(table, doc, fromIndex, toIndex) {
   /** @type {string[]} */
   let notes = []
   for (let index = fromIndex; index < toIndex; index += 1) {
+    const source = table.versions[index]
     const target = table.versions[index + 1]
     let result
     try {
-      result = stepBetween(table.versions[index], target).convert(current, target)
+      result = stepBetween(source, target).convert(current, target, source)
     } catch (error) {
       return { ok: false, message: UNEXPECTED_VALUE_PREFIX + (error instanceof Error ? error.message : String(error)) }
     }

@@ -4,7 +4,15 @@
 
 Converts a GRS JSON file of GoodRelax Scheduler (GRS) into the format of a newer version.
 
-A GRS opens only the GRS JSON version it was made for. The beta GRS does not open a file saved by the alpha GRS: convert the file to the beta version first, then open it in the beta GRS.
+A GRS opens only a GRS JSON file in a format that the GRS can read. The current GRS does not open a file saved by the alpha GRS or by the early beta GRS: convert the file to GRS JSON 1.0.0 on the converter page first, and then open the converted file in the GRS.
+
+The converter knows three versions. The converter reads all three and writes only GRS JSON 1.0.0.
+
+| Version name (`--to`, file names) | Name on the page | Recognized by the top-level key |
+|---|---|---|
+| `alpha` | alpha | `schemaVersion` |
+| `beta` | early beta | `schemaVersionUtc` |
+| `1.0.0` | GRS JSON 1.0.0 | `grsJsonVersion` |
 
 There are two ways to convert. Both use the same conversion and give the same result.
 
@@ -30,10 +38,10 @@ You need [Node.js](https://nodejs.org/) version 20 or later. Nothing else is ins
 2. Open a terminal in the unpacked folder and run:
 
    ```
-   node tools/grs-json-converter/grs-json-convert.mjs --to beta --out converted old-files
+   node tools/grs-json-converter/grs-json-convert.mjs --to 1.0.0 --out converted old-files
    ```
 
-   Every `.json` file directly in `old-files` is converted to the beta version and written into `converted`. The original files are never changed.
+   The command converts every `.json` in `old-files` to GRS JSON 1.0.0 and writes the converted files into `converted`. The command does not change the original files.
 
 ```
 node tools/grs-json-converter/grs-json-convert.mjs [--to <version>] --out <folder> [--overwrite] <input>...
@@ -41,7 +49,7 @@ node tools/grs-json-converter/grs-json-convert.mjs [--to <version>] --out <folde
 
 | Option | Meaning |
 |---|---|
-| `--to <version>` | The version to convert to: `beta`. Without it, the newest version |
+| `--to <version>` | The version to convert to: `1.0.0`. Without `--to`, the newest version. `--to alpha` and `--to beta` are wrong usage (exit code 2), because the converter only reads alpha and early beta files |
 | `--out <folder>` | Where the converted files are written. Required; created if missing |
 | `--overwrite` | Replace a converted file that already exists. Without it, such an input fails and the existing file is kept |
 | `<input>...` | One or more files or folders. For a folder, the `.json` files directly in it (not in subfolders) |
@@ -50,9 +58,9 @@ node tools/grs-json-converter/grs-json-convert.mjs [--to <version>] --out <folde
 The command prints one line for each input, the conversion notes under each converted file, and a total:
 
 ```
-converted old-files/plan.json -> converted/plan.beta.json (2 notes)
+converted old-files/plan.json -> converted/plan.1.0.0.json (2 notes)
     <a note, in English>
-skipped   old-files/new.json: already beta
+skipped   old-files/new.json: already 1.0.0
 failed    old-files/other.json: <the reason>
 1 converted, 1 skipped, 1 failed
 ```
@@ -65,8 +73,8 @@ failed    old-files/other.json: <the reason>
 
 ## The converted file
 
-- The name is the original name without its `.json`, then `.` and the version name, then `.json`: `plan.json` becomes `plan.beta.json`.
-- Only conversion to a newer version is offered. A file that is already the newest version needs no conversion.
+- The name is the original name without the final `.json`, then `.` and the version name, then `.json`: `plan.json` becomes `plan.1.0.0.json`, and `plan.beta.json` (an early beta file that the earlier converter page wrote) becomes `plan.beta.1.0.0.json`.
+- Only conversion to GRS JSON 1.0.0 is offered. A file that is already GRS JSON 1.0.0, or a newer minor or patch version of the same major (such as 1.1.0), needs no conversion: the command reports the file as `skipped` with the file's own `grsJsonVersion`.
 - The conversion lists what it changed in meaning, or could not carry over, as notes in English.
 
 ## What is in this folder
@@ -74,8 +82,9 @@ failed    old-files/other.json: <the reason>
 | File | What it is |
 |---|---|
 | `spec/grs-json-converter-spec-ja.md` | The specification of the page and the command (Japanese) |
-| `alpha-to-beta.mjs` | The conversion from alpha to beta |
-| `MAPPING.md` | The rules of the alpha-to-beta conversion, key by key |
+| `alpha-to-beta.mjs` | The conversion from alpha to early beta (step JCS-1) |
+| `MAPPING.md` | The rules of the alpha-to-early-beta conversion, key by key |
+| `early-beta-to-semver.mjs` | The conversion from early beta to GRS JSON 1.0.0 (step JCS-2): renames the top-level key `schemaVersionUtc` to `grsJsonVersion` and drops `buildVersionUtc` |
 | `grs-json-versions.json`, `grs-json-versions.mjs` | The known versions, how a file's version is recognized, and how the steps are chained |
 | `grs-json-convert.mjs` | The batch command |
 | `build_converter_page.py` | Writes the converter page (`docs/grs-json-converter/index.html`) and `grs-json-versions.json` |
@@ -93,7 +102,15 @@ Open an issue at <https://github.com/GoodRelax/gr-scheduler/issues>. Say which v
 
 GoodRelax Scheduler（GRS）の GRS JSON のファイルを、新しい版の形式に変換します。
 
-GRS は、自分の版の GRS JSON だけを開きます。β 版の GRS は、α 版の GRS が保存したファイルを開けません。先に β 版に変換してから、β 版の GRS で開いてください。
+GRS は、GRS が読める形式の GRS JSON のファイルだけを開きます。今の GRS は、α 版と先行 β 版の GRS が保存したファイルを開けません。変換ページで GRS JSON 1.0.0 に変換してから、変換したファイルを GRS で開いてください。
+
+コンバーターは 3 つの版を知っています。コンバーターは 3 つの版のすべてを読み、GRS JSON 1.0.0 だけを書きます。
+
+| 版の名（`--to`、ファイル名） | ページでの名 | 見分けるキー（一番上のキー） |
+|---|---|---|
+| `alpha` | α 版 | `schemaVersion` |
+| `beta` | 先行 β 版 | `schemaVersionUtc` |
+| `1.0.0` | GRS JSON 1.0.0 | `grsJsonVersion` |
 
 変換のしかたは 2 つあります。どちらも同じ変換を使い、同じ結果になります。
 
@@ -119,16 +136,16 @@ GRS は、自分の版の GRS JSON だけを開きます。β 版の GRS は、�
 2. 展開したフォルダでターミナルを開き、次を実行します:
 
    ```
-   node tools/grs-json-converter/grs-json-convert.mjs --to beta --out converted old-files
+   node tools/grs-json-converter/grs-json-convert.mjs --to 1.0.0 --out converted old-files
    ```
 
-   `old-files` の直下のすべての `.json` を β 版に変換し、`converted` に書きます。元のファイルは変えません。
+   コマンドは、`old-files` の中のすべての `.json` を GRS JSON 1.0.0 に変換し、`converted` に書きます。コマンドは元のファイルを変えません。
 
 オプション・画面に出る行・終了コードは、上の英語の節の表のとおりです（コマンドが出す文は英語だけです）。
 
 | オプション | 意味 |
 |---|---|
-| `--to <版の名>` | 変換先の版（`beta`）。省けば最新の版 |
+| `--to <版の名>` | 変換先の版（`1.0.0`）。省けば最新の版。`--to alpha` と `--to beta` は使い方の誤り（終了コード 2）。コンバーターは α 版と先行 β 版のファイルを読むだけで、書かない |
 | `--out <フォルダ>` | 変換したファイルを書くフォルダ。必ず要る。無ければ作る |
 | `--overwrite` | 変換したファイルの名のファイルが既にあれば置き換える。無ければ、その入力は失敗にし、既にあるファイルは残す |
 | `<入力>...` | 1 つ以上のファイルかフォルダ。フォルダなら直下の `.json`（下のフォルダには入らない） |
@@ -142,8 +159,8 @@ GRS は、自分の版の GRS JSON だけを開きます。β 版の GRS は、�
 
 ## 変換したファイル
 
-- 名は、元の名から `.json` を除き、`.` と版の名と `.json` を付けたものです（`plan.json` → `plan.beta.json`）。
-- 新しい版への変換だけを持ちます。もう最新の版のファイルは変換が要りません。
+- 名は、元の名から `.json` を除き、`.` と版の名と `.json` を付けたものです（`plan.json` → `plan.1.0.0.json`。前の変換ページが書いた先行 β 版のファイル `plan.beta.json` → `plan.beta.1.0.0.json`）。
+- 変換先は GRS JSON 1.0.0 だけです。GRS JSON 1.0.0 のファイルと、メジャーが同じでより新しい版（1.1.0 など）のファイルは変換が要りません。コマンドは、変換が要らないファイルを `skipped` とし、ファイルの `grsJsonVersion` を出します。
 - 意味を変えた値や、新しい版に移せなかった値は、変換の注として英語で並べます。
 
 ## 不具合を知らせる
