@@ -2,7 +2,8 @@
 
 > 状態: ⭐ **変更要求だけ（波 0）**。仕様・原稿・コード・試験はまだ変えない。PR 136 のレビュー（止める 3・大 4・小 5）を 9 節で当てた —— 2026-12-20、Projects の Designer のスレッド「GRS Relay の版の互換性をゆるめる」（枝 `claude/project-thread-cb7c5g`、develop `cd4fd025` から）。
 > 起こり: オーナー 2026-12-16「今のバージョンだと互換性がきつすぎてやりにくい。」。GQA BGQA72（`docs/development-records/owner-qa/goodrelax-qa-b72-relay-version-compat.md`、12 回で閉じた）。オーナー 2026-12-20「決まったところは、先に書き始めろ」。
-> 当てる裁定: `JDG-4691`（P4）・`JDG-4695`・`JDG-4696`・`JDG-4697`・`JDG-4698`（`1.0.0` から）・`JDG-4699`（先行 β は変換器へ）・`JDG-4700`（NDD 基準を待たない）・`JDG-4702`（`GRS JSON` の読み方）・`JDG-4703`（`readSchema` の引数）・`JDG-4704`（用語集の優先 5）・`JDG-4705`（名）・`JDG-4706`（用語集の行）。
+> 当てる裁定: `JDG-3807`（β の GRS JSON の凍結。下の範囲に限って開ける）・`JDG-4691`（P4）・`JDG-4695`・`JDG-4696`・`JDG-4697`・`JDG-4698`（`1.0.0` から）・`JDG-4699`（先行 β は変換器へ）・`JDG-4700`（NDD 基準を待たない）・`JDG-4702`（`GRS JSON` の読み方）・`JDG-4703`（`readSchema` の引数）・`JDG-4704`（用語集の優先 5）・`JDG-4705`（名）・`JDG-4706`（用語集の行）。
+> ⛔ 凍結を開ける範囲（`JDG-3807`・`JDG-4138`）: `JDG-4704`・`JDG-4705` が、ファイルの根の 2 つのキー（`schemaVersionUtc` → `grsJsonVersion`、`buildVersionUtc` → `writerBuiltAt`）の名とその説明（semver の `pattern` と例、ビルドの時刻の説明）と、`x-grsChanges` の行のキー（`version` → `grsJsonVersion`）に限って凍結を開ける持ち主の裁定である。ほかのキー・構成・必須・型は変えない。波 1 の席は、この範囲を広げない。
 > 本 CR が持たないもの: 版が違うときの GRS と GRS Relay の動き（誰が判じるか・場面ごとの動き・警告とエラーの出し先・`S-541`）。GQA BGQA74（`docs/development-records/owner-qa/goodrelax-qa-b74-relay-version-behavior.md`）で決まった。波 3 で書く（10 節に骨）。
 > ⭐ BGQA74 は 2026-12-20 16:09 JST に閉じた（残 0）。オーナーは問 1〜7 のすべてに a と答えた。裁定の行の案は共有フォルダの `bxx-relay-version-compat/ledger-proposals-b74.md`（JDG の番号は Integrator が付ける。本 CR では「BGQA74 の問 N」と書く）。波 1 は今から起こせる。
 > 新しい ID: 本 CR は番号を占めない。新しい `IMPS`・場面・理由の行の番号は、波 1 の席が当てる日に測る（規則 02 の 2.5）。2026-12-20 に develop `cd4fd025` とリモートの枝のすべてで測った最大: `IMPS-2093`・`SCN-143`・`RS-100`・`QN-18`・`CR-904`。
@@ -41,7 +42,7 @@
 5. ⭐ **`IMPS-1015`・`IMPS-1016`（公式運用の前と後）は波 1 で直さない。** BGQA74 の問 4 の a（β の公開で `S-541` に `1.0.0` を入れる）を、波 3 で書く（10 節）。
 6. ⭐ **`IMPS-1079` の版の 1 行の札 `schemaVersion:` を `grsJsonVersion:` にする。** AI に渡す文の札がファイルの根のキーと同じ綴りなら、AI は札をそのままキーに写せる（`JDG-4705` のファイルの根の名）。
 7. ⭐ **波を 3 つに分け、仕様・原稿・コード・試験の改名を 1 つの波（波 1）にまとめる。** 理由は 4 節。
-8. ⭐ **刊行するスキーマの変更の台帳（`grs-json-changes.json`）は、足すだけの規則を保つ。** CR-851 の行の値（`2026-11-29T06:07:34Z`・`refused`・`ScheduleDocument`・`schemaVersionUtc`）は書き換えない —— `column` は「その版より前の名」なので旧の名が正しく、変換器は先行 β をこの値で見分ける（`JDG-4699`）。`1.0.0` の行を、変えた列ごとに 2 つ足す（`schemaVersionUtc` と `buildVersionUtc`、どちらも `refused`）。行のキー `version` だけは、台帳の形の改名（`JDG-4705`）としてすべての行で `grsJsonVersion` に直す。台帳の最新の版は、値の大小ではなく最後の行とする（時刻の形と semver が並ぶので、`max()` では決まらない）。
+8. ⭐ **刊行するスキーマの変更の台帳（`grs-json-changes.json`）は、足すだけの規則を保つ。** CR-851 の行の値（`2026-11-29T06:07:34Z`・`refused`・`ScheduleDocument`・`schemaVersionUtc`）は書き換えない —— `column` は「その版より前の名」なので旧の名が正しく、変換器は先行 β をこの値で見分ける（`JDG-4699`）。`1.0.0` の行を、変えた列ごとに 2 つ足す（`schemaVersionUtc` と `buildVersionUtc`、どちらも `refused`）。`renamed`（`to` を持ち、最新の GRS が古い名を新しい名へ移して読む）は選ばない —— `JDG-4699` の b で、β の GRS は先行 β の文書を読み替えずに断り、変換器へ案内する。名と同時に値の形（時刻 → semver）も変わるので、名を移すだけでは読めない。2 行の根拠の裁定は `JDG-4699`（断る）で、名は `JDG-4705` である。検査 76 の `RULED_BEFORE_DECLARATION` には、2 行を `('JDG-4699', {'kind': 'refused', 'entity': 'ScheduleDocument', 'column': 'schemaVersionUtc'})` と、同じ形の `buildVersionUtc` の対で足す（`S-541` が `null` の間に足してよい根拠は、`JDG-3765` の「β から後は、形を変える CR ごとに、変わったキー 1 つにつき 1 行を足す」）。行のキー `version` だけは、台帳の形の改名（`JDG-4705`）としてすべての行で `grsJsonVersion` に直す。台帳の最新の版は、値の大小ではなく最後の行とする（時刻の形と semver が並ぶので、`max()` では決まらない）。
 9. ⭐ **用語集の行の `key` も新しい名に直し、`AM-2` と断るときに添える値の 2 行を、1 つの行 `newestKnownGrsJsonVersion` にまとめる。** `JDG-4705` は 2 つを「同じ値・同じ名」とした。1 つの名に 2 つの行を持たせると、用語集の中で OKPN が崩れる。`renames[]` の `version` は `"GRS JSON 1.0.0 / Agent API 1.0.0"` とする（今の行の `"GRS JSON beta / Agent API names"` と同じ形）。
 10. ⭐ **メジャーが同じでファイルが新しく、読めなかった列がある文書（`FR-360`）も、`Agent API` では `grsJsonVersionTooNew` で拒む。** 名の意味（この GRS には新しすぎる版）が今の `formatTooNew` と同じ範囲を言う。添える値は、メジャーで断るときは `newestKnownGrsJsonVersion` だけ（中身を見ない）、読めなかった列で断るときは `newestKnownGrsJsonVersion` と `documentFaults`。
 11. ⭐ **`grsJsonVersion` が semver の書式に合わない文書（`1.0`・`01.0.0`・`1.0.0-beta`・時刻の形）は、版の判定の前に、表 T-233 の `RS-25` で拒む。** `Agent API` の理由の区分は `schemaViolation`。書式に合わない値は、新しいとも古いとも言えない。
@@ -63,7 +64,7 @@
 | 5 | `AM-1`・`AM-2` の名と説明 | 表 T-107 の `AM-1`・`AM-2` | 同上 | 1 |
 | 6 | `readSchema` の引数と答えの頭 | 表 T-107 の `AM-30`、`AG-12` の ④ | 同上、`docs/spec/spec-ch4-15.md`、`docs/spec/_assets/design-mcp-relay.md` の 3.1 | 1 |
 | 7 | ファイルの根の 2 つのキー | 表 T-052 の `DR-4`、表 T-649 の `IMPS-943`、表 T-342 の `BK-6`、表 T-723 の `IMPS-1317`、表 T-737 の `IMPS-1381` | `docs/spec/_source/erd.json`（`grs-document.schema.json` と `fig-erd-*.md` を刷る）、`docs/spec/spec-ch4-13.md`、`spec-ch4-15.md`、`spec-ch6-7.md` | 1 |
-| 8 | 刊行するスキーマの変更の台帳: 行のキーの改名、`1.0.0` の行を 2 つ足す、最新の版を最後の行にする（0 節 ③ の 8） | `x-grsChanges`（`05-07-design.md` の Chapter 6.2） | `docs/spec/_source/grs-json-changes.json`、原稿のスキーマ `docs/development-rules/manuscript-schemas/grs-json-changes.schema.json`（キーの名・`pattern` を時刻の形か semver に・説明）、`tools/generate_startup_template.py` の `ledger_version()`、検査 76 の `.claude/skills/spec-graph-check/check-grs-json-ledger.py`（並びの確かめと `RULED_BEFORE_DECLARATION` に `CR-905`） | 1 |
+| 8 | 刊行するスキーマの変更の台帳: 行のキーの改名、`1.0.0` の行を 2 つ足す、最新の版を最後の行にする（0 節 ③ の 8） | `x-grsChanges`（`05-07-design.md` の Chapter 6.2） | `docs/spec/_source/grs-json-changes.json`、原稿のスキーマ `docs/development-rules/manuscript-schemas/grs-json-changes.schema.json`（キーの名・`pattern` を時刻の形か semver に・説明）、`tools/generate_startup_template.py` の `ledger_version()`、検査 76 の `.claude/skills/spec-graph-check/check-grs-json-ledger.py`（並びの確かめと、`RULED_BEFORE_DECLARATION` に `JDG-4699` の対を 2 つ。0 節 ③ の 8） | 1 |
 | 9 | HTML の meta の名 | 表 T-671 の `IMPS-2011`、`SCN-112` | `docs/spec/spec-ch4-15.md`、`docs/spec/08-10-test.md`、`vite.config.ts` | 1 |
 | 10 | 最初の文の params の改名（照らし方は今のまま） | `AG-12` の ⑦、`design-mcp-relay.md` の 3.2 と 5 | `docs/spec/spec-ch4-15.md`、`docs/spec/_assets/design-mcp-relay.md` | 1 |
 | 11 | AI に渡す変換の文の版の札 | 表 T-670 の `IMPS-1079` | `docs/spec/spec-ch4-15.md`、`docs/spec/_source/image-to-grs-json-prompt.{ja,en}.md` | 1 |
@@ -101,7 +102,7 @@
 - `AM-1` `pageAgentApiVersion` —— 説明の頭に「このページの `Agent API` の版（semver、例 `1.0.0`）」を書く。
 - `AM-2` `newestKnownGrsJsonVersion` —— 説明の頭に「このページの GRS が知る最新の `GRS JSON` の版（semver、例 `1.0.0`）。開いている文書の版は `readDocument` が返す `grsJsonVersion`」を書く（BGQA72 の名の問い状の 4 回目で、名だけでは page と relay のどちらかが中程度の確信だった）。
 - `AM-30` `readSchema` —— AI が任意の引数 `requestedGrsJsonVersion` を渡したとき、`GRS` は、取次で、引数の版を取次のスキーマの版と比べること。<br>もし引数のメジャーが取次のスキーマのメジャーより大きい場合、`GRS` は、取次で、理由の区分を `grsJsonVersionTooNew` とした拒否に `newestKnownGrsJsonVersion` を添えて値で返すこと（`AG-9a`）。<br>もし引数のメジャーが取次のスキーマのメジャーより小さい場合、`GRS` は、取次で、理由の区分を `grsJsonVersionTooOld` とした拒否に `oldestReadableGrsJsonVersion` と `converterUrl` を添えて値で返すこと。<br>もし引数のメジャーが同じでマイナーかパッチが大きい場合、`GRS` は、取次で、スキーマを返し、下の注を添えること（`JDG-4703`）。<br>もし引数が `IMPS-1012` の書式に合わない場合、`GRS` は、取次で、理由の区分を `malformedRequest` とした拒否を値で返すこと（今の引数の誤りと同じ区分）。<br>`GRS` は、答えの頭の版を `grsJsonVersion` と書くこと。
-- `readSchema` が添える注の案（AI が読む外の文。波 1 の Opus 5.5 high が用語集と規則 07 の文の決まりで確かめる）: 「GRS Relay knows GRS JSON {grsJsonVersion}, and the file says GRS JSON {requestedGrsJsonVersion}. When you edit the file, keep every key that the returned schema does not list, unchanged. Ask the person to update GRS Relay to the latest version.」
+- `readSchema` が添える注の案（AI が読む外の文。波 1 の Opus 5.5 high が用語集と規則 07 の文の決まりで確かめる）: 「GRS Relay knows GRS JSON {grsJsonVersion}, and you asked for GRS JSON {requestedGrsJsonVersion}. When you edit the file, keep every key and every value that the returned schema does not list, unchanged. Ask the person to update GRS Relay to the latest version.」（値の出どころは引数 `requestedGrsJsonVersion`。マイナーは値も足す（BGQA74 の問 7 の a）ので、キーと値の両方を残す）
 
 **表 T-052（`DR-4`）**
 
@@ -248,10 +249,11 @@ Scenario: readSchema は、メジャーが古い版を求められたら grsJson
 | `agentApiSchemaVersionUtc` と `knownSchemaVersionUtc` | `newestKnownGrsJsonVersion`（1 行にまとめる） | `newestKnownGrsJsonVersion` | 道具 `AM-2`・断るときに添える値 |
 | `reasonFormatTooNew` | `reasonGrsJsonVersionTooNew` | `grsJsonVersionTooNew` | 拒否の理由 |
 | `reasonFormatTooOld` | `reasonGrsJsonVersionTooOld` | `grsJsonVersionTooOld` | 拒否の理由（定義の「（α の文書）」を直す） |
-| `grsAppBuildVersion` | `grsAppBuiltAt` | `builtAt` | 造りのビルドの時刻（`xTags` を `writerBuiltAt`・`grs-built-at` に） |
+| `grsAppBuildVersion` | `grsAppBuiltAt` | `buildVersion`（変えない） | 造りのビルドの時刻（`xTags` を `writerBuiltAt`・`grs-built-at` に）。`key` は、版の台帳 `tools/artifact-versions.json` の同じ物のキー `grsAppBuiltAt` と同じにする。`label` は、ヘルプの版の行の `display-words.json` の `part: "buildVersion"`（0 節 ③ の 14 で変えない）と合わせて残す。⚠️ `key` と `label` が食い違うので、ヘルプの札を変える裁定が出たときに `label` も直す |
 | `readSchema` | `readSchema`（変えない） | `readSchema` | 定義の「document schema version (schemaVersionUtc)」を `grsJsonVersion` に、引数 `requestedGrsJsonVersion` の 1 文を足す |
 
 ⚠️ 用語集の `key` を引く所（`glossary-tables.json`・生成器・試験）は、波 1 が `git grep -lw -- <今の key>` で数えてから直す。
+- 新しい `key` の数（3.2 節の「新しい名 17 個」とは別に数える。2026-12-20、`git grep -lw -- <名> -- . ':!docs/development-records' ':!change-request'`）: `scheduleDocumentGrsJsonVersion` 0・`reasonGrsJsonVersionTooNew` 0・`reasonGrsJsonVersionTooOld` 0・`grsAppBuiltAt` 7（同じ物のキーとして、`tools/artifact-versions.json`・`tools/artifact_versions.mjs`・`vite.config.ts`・`10-versions.md`・`spec-ch4-15.md`・`check.sh`・契約の試験 1 つ）。
 
 ## 4. 波の計画
 
@@ -289,7 +291,8 @@ for n in schemaVersionUtc buildVersionUtc agentApiVersionUtc knownSchemaVersionU
 ## 8. 台帳に書いてほしい文（Integrator へ）
 
 - `handoff.md`: 「`CR-905`（版の互換性をゆるめる）の変更要求を develop へ。波 1（改名と `GRS JSON` の読み方、Implementer 1 本）が次。波 3 は BGQA74 の答えを待つ」
-- `rulings.md`: 本 CR の 0 節 ③ の 7 つを、オーナーが覆してよい Designer の決めとして 1 行に。
+- `rulings.md`: 本 CR の 0 節 ③ の 14 の決めを、オーナーが覆してよい Designer の決めとして 1 行に。BGQA74 の 7 行は共有フォルダの `bxx-relay-version-compat/ledger-proposals-b74.md`。
+- 基準線（波 1 の着地のとき）: `tools/name-head-pairs-baseline.tsv` の旧の名の行（63・65・91・93・96・154・700・712・1127・1128・1254・1267・1271 行。`agentApiSchemaVersionUtc`・`agentApiVersionUtc`・`buildVersionUtc`・`grsAppBuildVersion`・`reasonFormatTooNew`・`reasonFormatTooOld`・`scheduleDocumentSchemaVersionUtc`・`schemaVersionUtc`）を、波 1 の新しい名で測り直す。
 
 ## 9. PR 136 のレビューへの対応（Reviewer の指摘、止める 3・大 4・小 5）
 
@@ -335,4 +338,15 @@ for n in schemaVersionUtc buildVersionUtc agentApiVersionUtc knownSchemaVersionU
 | 同上 | `connectionRefusal`（値 `relayAgentApiVersionTooOld`・`pageAgentApiVersionTooOld`） | 版で断られた理由。断られていないときは鍵を書かない |
 
 - 閉じる符号（`design-mcp-relay.md` の 5）: 4000 を「取次が古い」、4001 を「ページが古い」とする案。外の名ではない（ページと取次のあいだの手続き）が、`Agent API` の版（10-versions の 2 節の「手続き」）を上げる。
+
+## 11. PR 136 の 2 回目のレビューへの対応（大 2・小 4）
+
+| 指摘 | 当てたこと |
+|:---|:---|
+| 大 R1 `JDG-3807` の凍結を開ける根拠 | 冒頭の「当てる裁定」に `JDG-3807` を足し、`JDG-4704`・`JDG-4705` が開ける範囲（ファイルの根の 2 つのキーの名と説明、`x-grsChanges` の行のキー）と、ほかを変えないことを 1 文に書いた |
+| 大 R2 台帳の 2 行の裁定と `kind` | 0 節 ③ の 8 に、根拠の裁定（`JDG-4699`、名は `JDG-4705`、足してよい根拠は `JDG-3765`）と、`renamed` を選ばない理由（読み替えずに断る。値の形も変わる）と、`RULED_BEFORE_DECLARATION` の対の形を書いた |
+| 小 r3 8 節の「7 つ」 | 14 に直した |
+| 小 r4 `readSchema` の注 | 「you asked for」と書き、キーと値の両方を残す文にした |
+| 小 r5 `grsAppBuiltAt` と `label` | `key` を版の台帳の `grsAppBuiltAt` に合わせた根拠を書き、`label` は `buildVersion` のまま残すとした（食い違いを ⚠️ で書いた） |
+| 小 r6 新しい `key` の数と基準線 | 3.3 節に新しい `key` の数を別に書いた。8 節の統合役への文に `name-head-pairs-baseline.tsv` の行を足した |
 
