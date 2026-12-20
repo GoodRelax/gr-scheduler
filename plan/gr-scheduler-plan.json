@@ -3,8 +3,8 @@
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "buildVersionUtc": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-20T07:58:17Z",
-    "documentUpdatedAt": "2026-12-20T07:58:17Z",
+    "scheduleDataUpdatedAt": "2026-12-20T07:59:17Z",
+    "documentUpdatedAt": "2026-12-20T07:59:17Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -17230,11 +17230,14 @@
       },
       {
         "uid": 842,
-        "name": "🌑 CR-905 の波 3 の仕様と審査(版が違うときの動き、S-541)(Designer・Reviewer)",
-        "start": "2026-12-21T01:14:00",
-        "finish": "2026-12-21T04:14:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-20T16:20: writes the same rows as wave 1 (AG-12, T-660), so it starts after wave 1 lands. 3 h placeholder.",
+        "name": "🌒 CR-905 の波 3 の仕様を CR に書き、審査する(Designer・Reviewer。波 1 と並べる)",
+        "start": "2026-12-20T16:58:00",
+        "finish": "2026-12-20T19:58:00",
+        "stop": "2026-12-20T17:00:00",
+        "resumeValid": true,
+        "percentComplete": 1,
+        "actualStart": "2026-12-20T16:58:00",
+        "notes": "pmo-10 2026-12-20T17:00: BOSS-Coordinator 16:58: the Designer writes the wave 3 text into CR-905 now; docs/spec itself is not touched, so it runs beside wave 1. 3 h placeholder.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17261,22 +17264,16 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
-          },
-          {
-            "predecessorUid": 837,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 843,
-        "name": "🌑 CR-905 の波 3 の実装(GRS と GRS Relay、Implementer)",
-        "start": "2026-12-21T04:14:00",
-        "finish": "2026-12-21T08:14:00",
+        "name": "🌑 CR-905 の波 3 を当てる(仕様書・コード・試験、GRS と GRS Relay、Implementer)",
+        "start": "2026-12-21T01:14:00",
+        "finish": "2026-12-21T06:14:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-20T16:20: 4 h placeholder.",
+        "notes": "pmo-10 2026-12-20T17:00: after wave 1 lands (same rows AG-12, T-660). Now also applies the spec text from CR-905: 5 h placeholder (was 4 h).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17303,14 +17300,20 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 837,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 844,
         "name": "🌑 CR-905 の波 3 の検証(Verifier)",
-        "start": "2026-12-21T08:14:00",
-        "finish": "2026-12-21T09:44:00",
+        "start": "2026-12-21T06:14:00",
+        "finish": "2026-12-21T07:44:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-20T16:20: 1.5 h placeholder, fixes included.",
         "parentTaskUid": 626,
@@ -17421,11 +17424,11 @@
         "uid": 627,
         "name": "🌒 β の前の合流と GT-2",
         "start": "2026-12-04T08:59:00",
-        "finish": "2026-12-21T12:44:00",
+        "finish": "2026-12-21T10:44:00",
         "stop": "2026-12-20T17:00:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 95,
+        "percentComplete": 96,
         "actualStart": "2026-12-04T08:59:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 2 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 69,
@@ -17617,8 +17620,8 @@
       {
         "uid": 228,
         "name": "🌑 最後の合流と GT-2(UI 試験の直しを入れる。PERF は 811 に分けた)",
-        "start": "2026-12-21T09:44:00",
-        "finish": "2026-12-21T10:44:00",
+        "start": "2026-12-21T07:44:00",
+        "finish": "2026-12-21T08:44:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-12T10:30: runs on the release version (229 first), so its GT-2 is the release GT-2. 1 h placeholder.",
@@ -17758,8 +17761,8 @@
       {
         "uid": 811,
         "name": "🌑 負荷系の試験(PERF、オーナーが PC を空ける日曜 15:00〜20:30)(統合役)",
-        "start": "2026-12-21T10:44:00",
-        "finish": "2026-12-21T12:44:00",
+        "start": "2026-12-21T08:44:00",
+        "finish": "2026-12-21T10:44:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-12T10:15: owner BGQA46 q1 = a: the PC is free from Sun 13:16 (was 15:00-20:30). 2 h placeholder (PMO).",
         "parentTaskUid": 627,
@@ -17837,7 +17840,7 @@
         "uid": 229,
         "name": "🌑 node tools/release_version.mjs Beta・リリースノート(英日)・README の版の行",
         "start": "2026-12-12T09:34:00",
-        "finish": "2026-12-21T09:44:00",
+        "finish": "2026-12-21T07:44:00",
         "stop": "2026-12-12T09:56:00",
         "resumeValid": true,
         "milestone": false,
@@ -17870,8 +17873,8 @@
       {
         "uid": 230,
         "name": "🌑 develop → main の PR を出す(228 の GT-2 を通ったリリースの sha。GT-2 をもう一度回さない)",
-        "start": "2026-12-21T12:44:00",
-        "finish": "2026-12-21T12:59:00",
+        "start": "2026-12-21T10:44:00",
+        "finish": "2026-12-21T10:59:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-12T10:30: the version bump 229 goes before 228, so the 228 sha is the release sha and needs no second GT-2. 15 min (PMO). Was 1 h.",
@@ -23854,8 +23857,8 @@
       {
         "uid": 749,
         "name": "🌑 6 回目の更新: 228 の GT-2 を通った β の版から grs-beta.html を作り、main への PR に入れる(統合役)",
-        "start": "2026-12-21T10:44:00",
-        "finish": "2026-12-21T11:14:00",
+        "start": "2026-12-21T08:44:00",
+        "finish": "2026-12-21T09:14:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-12T10:30: light work; runs beside the load tests 811 (fast-tracked). 30 min.",
@@ -34657,6 +34660,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Owner 12-20 16:57 (via BOSS-Coordinator): the beta deadline is 12-21 23:00; the PC stays on until Monday noon and OneDrive is stopped before GT-2; BGQA75 (names of wave 3) answered, all a; PR 118 and PR 129 are to be closed. Actuals: 840 finished 16:55, 841 finished 16:57 (planned 21:00-21:30). 834 becomes the closing of the two PRs; 833 (DFC-4058) becomes a measurement inside the GT-2 of 837, as its ledger row says. Wave 3 still starts after wave 1 lands (same rows), so the early answer does not move the forecast: beta (234) 12-21 22:20, 40 min inside the deadline. Delay Diagnosis: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-20T08:02:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "BOSS-Coordinator 12-20 16:58: the Designer writes the wave 3 text into CR-905 now, beside wave 1. 842 started 16:58; 837->842 replaced by 837->843, since only the applying of wave 3 (843, now 5 h with the spec text) has to wait for wave 1. 844 ends 12-21 07:44, 228 GT-2 08:44, 811 10:44, 230 10:59. The forecast stays 12-21 22:20 because the owner's next free slot after 230 is 21:00; the slack before 21:00 grows from 8 h to 10 h. Delay Diagnosis: unreliable 0, findings 0."
     }
   ]
 }
