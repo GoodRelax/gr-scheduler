@@ -392,10 +392,11 @@ for n in schemaVersionUtc buildVersionUtc agentApiVersionUtc knownSchemaVersionU
 - `GRS` は、取次で、鍵が合った接続でだけ版を照らすこと（今のまま）。
 - `GRS` は、取次で、`pageAgentApiVersion` を取次の `minimumPageAgentApiVersion`・`recommendedPageAgentApiVersion` と比べ、取次の版を最初の文の `minimumRelayAgentApiVersion`・`recommendedRelayAgentApiVersion` と比べること。<br>`GRS` は、版を `IMPS-1012` の比べ方（3 つの整数を順に）で比べること。
 - もし取次の版が `minimumRelayAgentApiVersion` に届かない場合、`GRS` は、取次で、接続を閉じる符号 4000 で断ること。
-- もし `pageAgentApiVersion` が `minimumPageAgentApiVersion` に届かない場合、`GRS` は、取次で、接続を閉じる符号 4001 で断ること。<br>2 つが同時に当たるとき、`GRS` は、取次で、4000 を選ぶこと —— GRS Relay を新しくすれば、新しい GRS Relay が配るページで繋がる。
+- もし `pageAgentApiVersion` が `minimumPageAgentApiVersion` に届かない場合、`GRS` は、取次で、接続を閉じる符号 4001 で断ること。<br>取次の版が `minimumRelayAgentApiVersion` に届かず、`pageAgentApiVersion` も `minimumPageAgentApiVersion` に届かないとき、`GRS` は、取次で、4000 を選ぶこと —— GRS Relay を新しくすれば、新しい GRS Relay が配るページで繋がる。
 - もし鍵が合った最初の文が `pageAgentApiVersion` を持たない場合（CR-905 より前のページ）、`GRS` は、取次で、接続を閉じる符号 4000 で断ること —— 先行 β のページは 4000 を「版の違い」と読み、今の `QN-18` でダウンロードページへ案内する（PR 136 の 3 回目の n3）。4001 を知らないページへ 4001 を返すと、案内が出ない。
+- もし鍵が合った最初の文の `pageAgentApiVersion`・`minimumRelayAgentApiVersion`・`recommendedRelayAgentApiVersion` のどれかが、無いか `IMPS-1012` の書式に合わない場合、`GRS` は、取次で、`pageAgentApiVersion` が無いときと同じに、接続を閉じる符号 4000 で断ること（PR 136 の 4 回目の r9）—— 最初の文の形が CR-905 の形でないページは、CR-905 より前のページとして扱う。
 - 2 つの版がどちらも最低の版に届くとき、`GRS` は、取次で、受け入れの文 `relayPageAdmitted` に、`relayAgentApiVersion`・`relayBuiltAt`・`isRelayUpdateRecommended`・`isPageUpdateRecommended` を載せること。<br>`GRS` は、取次の版が `recommendedRelayAgentApiVersion` に届かないとき `isRelayUpdateRecommended` を `true` に、`pageAgentApiVersion` が `recommendedPageAgentApiVersion` に届かないとき `isPageUpdateRecommended` を `true` にすること。
-- ⚠️ 今の文「どちらかの版が取次の持つ版と違う場合、断る」と「取次が配ったページの版は取次の版と同じなので、この照合は、`AG-14` の窓でアドレスを渡したページでだけ断る」は、上の文に置き換える。2 文目の考え（取次が配ったページは断られない）は、取次が自分の版を自分の下限に必ず届かせること（12.3 節の生成器の確かめ）で保つ。
+- ⚠️ 今の `AG-12` の ⑦ の文「鍵が合い、どちらかの版が取次の持つ版と違う場合、……断ること」と「取次が配ったページの版は取次の版と同じなので、この照合は、`AG-14` の窓でアドレスを渡したページでだけ断る」は、本節の `AG-12` の ⑦ の 3 つ目から 8 つ目までの文（版を比べる文から受け入れの文まで）に置き換える。2 文目の考え（取次が配ったページは断られない）は、取次が自分の版を自分の下限に必ず届かせること（12.3 節の生成器の確かめ）で保つ。
 
 **`AG-12` の ②（断られたときと勧められたときのページ。BGQA74 の問 2・問 3 の a、BGQA75 の問 1〜3 の a）**
 
@@ -404,12 +405,12 @@ for n in schemaVersionUtc buildVersionUtc agentApiVersionUtc knownSchemaVersionU
 - `GRS` は、4000 か 4001 で断られたとき、`RS-90` を告げないこと（今の「版の違いで断られたとき」の文を、2 つの符号に当てる）。
 - もし受け入れの文の `isRelayUpdateRecommended` が `true` の場合、`GRS` は、表 T-233 の「GRS Relay の更新を勧める」知らせを、`{downloadUrl}` に `S-350` を差し込んで出すこと。
 - もし受け入れの文の `isPageUpdateRecommended` が `true` の場合、`GRS` は、表 T-233 の「ページの更新を勧める」知らせを、`{relayPageUrl}` に取次が配るページのアドレスを差し込んで出すこと。
-- `GRS` は、2 つの知らせを、`NT-5`（注意付きで受け付けた）の形で、人が × で消すまで出したままにすること。<br>`GRS` は、同じ知らせを、1 つのページを開いている間に 1 度だけ出すこと —— 繋ぎ直すたびに出すと、人は消し続けることになる。
+- `GRS` は、2 つの知らせを、`NT-5`（注意付きで受け付けた）の形で、人が × で消すまで出したままにすること（表 T-233 の新しい 2 行の表示の欄は「出す」。`RS-63` のような「時間で消す」ではない）。<br>`GRS` は、同じ知らせを、1 つのページを開いている間に 1 度だけ出すこと —— 繋ぎ直すたびに出すと、人は消し続けることになる。
 
 **表 T-400 の `AV-23`・`AV-24`・`AV-4`（AI。BGQA74 の問 3 の a、BGQA75 の問 4 の a）**
 
 - `GRS` は、取次で、`readPageUrl`・`openPageInBrowser` の答えに、`isRelayUpdateRecommended`・`isPageUpdateRecommended`（真偽）をいつも載せること。<br>`GRS` は、2 つの値を、取次が最後にページを受け入れたときの値とし、ページが繋がっていない間は `false` とすること。
-- もし取次が最後の接続を 4000 か 4001 で断り、その後にページを受け入れていない場合、`GRS` は、取次で、`readPageUrl`・`openPageInBrowser` の答えに `connectionRefusalReason` を載せること。<br>`GRS` は、値を、4000 のとき `relayAgentApiVersionTooOld`、4001 のとき `pageAgentApiVersionTooOld` とすること。<br>`GRS` は、版で断っていないとき、鍵を書かないこと（用語集の優先 19）。
+- もし取次が最後の接続を 4000 か 4001 で断り、その後にページを受け入れていない場合、`GRS` は、取次で、`readPageUrl`・`openPageInBrowser` の答えに `connectionRefusalReason` を載せること。<br>`GRS` は、値を、取次が古くて断ったとき `relayAgentApiVersionTooOld`、ページが古くて断ったとき `pageAgentApiVersionTooOld` とすること。<br>最初の文の形が CR-905 の形でないページを 4000 で断ったとき、`GRS` は、取次で、値を `pageAgentApiVersionTooOld` とすること（PR 136 の 4 回目の R7）。<br>⭐ 閉じる符号と理由の値を 1 対 1 にしない —— 4000 を CR-905 より前のページに返すのは、そのページに今の案内を出させるためだけであり、古いのはページである。取次は本当の理由を知っているので、AI には本当の理由を返す（AI が GRS Relay の再インストールを勧めても、先行 β のページは繋がらない）。<br>`GRS` は、版で断っていないとき、鍵を書かないこと（用語集の優先 19）。
 - `GRS` は、`relayAgentApiVersionTooOld`・`pageAgentApiVersionTooOld` を、表 T-400 の `AV-4` の理由の名の 1 つの名前空間に足すこと（BGQA75 の問 4 の a）。
 - `AM-36`・`AM-37` の道具の説明に、2 つの真偽と `connectionRefusalReason` を読んだ AI が人に何を告げるか（GRS Relay の再インストールか、取次が配るページを開くか）を 1 文ずつ書く。
 
@@ -474,7 +475,24 @@ Scenario: CR-905 より前のページは、閉じる符号 4000 で断る
   Given 先行 β のページが、最初の文で agentApiVersionUtc を送り、pageAgentApiVersion を送らない
   When 先行 β のページが GRS Relay に接続する
   Then GRS Relay は閉じる符号 4000 で断る
+  And AI が readPageUrl を呼ぶと、connectionRefusalReason は pageAgentApiVersionTooOld である
   But GRS Relay は閉じる符号 4001 を返さない
+
+@UC-012.OK @FR-064
+Scenario: ページが勧める版に届かなければ、接続して GRS Relay が配るページを勧める
+  Given GRS Relay がページに勧める版は 1.3.0 で、最低の版は 1.0.0 である
+  And 公開のページの Agent API の版は 1.2.0 である
+  When 公開のページが、窓で渡されたアドレスで GRS Relay に接続する
+  Then GRS Relay は受け入れの文で isPageUpdateRecommended を true として返す
+  And ページは「GRS Relay が、このページより新しい版のページを配っています」の知らせを、{relayPageUrl} に http://127.0.0.1:<口>/#<鍵> を差し込んで 1 度だけ出す
+
+@UC-012.RJ1 @FR-064
+Scenario: 両方が最低の版に届かなければ、GRS Relay が古いとして断る
+  Given ページの Agent API の版は 1.1.0 で、GRS Relay に求める最低の版は 1.3.0 である
+  And GRS Relay の Agent API の版は 1.2.0 で、ページに求める最低の版は 1.2.0 である
+  When ページが GRS Relay に接続する
+  Then GRS Relay は閉じる符号 4000 で断る
+  And AI が readPageUrl を呼ぶと、connectionRefusalReason は relayAgentApiVersionTooOld である
 ```
 
 ### 12.5 予測（波 3）
@@ -484,7 +502,7 @@ Scenario: CR-905 より前のページは、閉じる符号 4000 で断る
 | tables | 7 | T-035・T-107・T-400・T-233・T-234・T-660・T-206（T-206 は `S-541` の説明だけ） |
 | rows（足す行） | 3 | 表 T-234 に 1、表 T-233 に 2 |
 | rows（書き直す行） | 7 | `AG-12`・`AG-1`（台帳を指す 1 文）・`QN-18`・`AV-4`・`AV-23`・`AV-24`・`IMPS-1016`（`AM-36`・`AM-37` は説明の 1 文ずつで、数に入れない） |
-| uids | 7 | `QN` 1・`RS` 2・場面 4 |
+| uids | 9 | `QN` 1・`RS` 2・場面 6 |
 | 新しい原稿 | 2 | `agent-api-revisions.json` とその原稿のスキーマ |
 | 用語集 | 足す 10 前後 | 最初の文の params 4（`minimumRelayAgentApiVersion`・`recommendedRelayAgentApiVersion`・`pageBuiltAt`、`pageAgentApiVersion` は波 1）、受け入れの文の params 4（`relayAgentApiVersion`・`relayBuiltAt`・`isRelayUpdateRecommended`・`isPageUpdateRecommended`）、`connectionRefusalReason` とその値 2、差し込み `{relayPageUrl}`。同じ名は 1 行にまとめる（0 節 ③ の 9 と同じ考え） |
 
@@ -495,4 +513,17 @@ Scenario: CR-905 より前のページは、閉じる符号 4000 で断る
 3. ⭐ 受け入れの文に `isRelayUpdateRecommended`・`isPageUpdateRecommended` を足す。`JDG-4705` は受け入れの文の params を `relayAgentApiVersion`・`relayBuiltAt` の 2 つとしたが、BGQA74 の問 1 の a（GRS Relay が両方の向きを判じる）では、判じた結果をページへ渡す鍵が要る。名は BGQA75 の問 4 で決まった同じ意味の名を使い、新しい名を作らない。
 4. ⭐ 更新を勧める知らせは `NT-5` の形で、× で消すまで出し、1 つのページを開いている間に 1 度だけ出す。
 5. ⭐ `S-541` に `1.0.0` を入れるのは、波 3 ではなく、β の公開のコミット（Integrator）とする。
+
+### 12.7 PR 136 の 4 回目のレビュー（12 節、大 1・小 3）への対応
+
+| 指摘 | 当てたこと |
+|:---|:---|
+| 大 R7 CR-905 より前のページに逆の理由 | 4000 で断っても、AI へは `pageAgentApiVersionTooOld` を返す文と、符号と値を 1 対 1 にしない理由を足した。場面 4 に AI の 1 行を足した |
+| 小 r8 場面が足りない | 「ページが勧める版に届かない（`{relayPageUrl}`）」と「両方が最低の版に届かない（4000）」の 2 つの場面を足した（場面は 6） |
+| 小 r9 書式に合わない・下限が無い最初の文 | 3 つの版のどれかが無いか書式に合わないときは、CR-905 より前のページと同じに 4000 で断る、と書いた |
+| 小 r10 指示語 | 「2 つが同時に当たるとき」を名指しの文にし、「上の文」を「本節の `AG-12` の ⑦ の 3 つ目から 8 つ目までの文」にした |
+
+### 12.8 台帳に書いてほしい文（Integrator へ）
+
+- `rulings.md`（Designer の決め、覆してよい）: 「`CR-905` の 12.6 節の 3 —— 受け入れの文 `relayPageAdmitted` の params に、`JDG-4705` が並べた `relayAgentApiVersion`・`relayBuiltAt` の 2 つに加えて、`isRelayUpdateRecommended`・`isPageUpdateRecommended`（真偽）を載せる。理由: `JDG-4707` で GRS Relay が両方の向きを判じ、結果を受け入れの文で返すと決まり、ページは `recommendedPageAgentApiVersion` を持たないので、結果を運ぶ鍵が要る。名は `JDG-4717` でオーナーが同じ意味に決めた綴りを使い、新しい名を作らない。オーナーが覆したら、2 つの真偽の代わりに、取次の `recommendedPageAgentApiVersion` を受け入れの文で渡す（`JDG-4706` が用語集に載せないと決めた定数を、部品の間の約束に出すことになる）。引く裁定: `JDG-4705`・`JDG-4707`・`JDG-4717`。PR 136 の Reviewer の 4 回目は、新しい GQA は要らないと判じた」
 
