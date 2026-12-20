@@ -23821,6 +23821,27 @@
    ]
   },
   {
+   "key": "relayPageUrlSlot",
+   "label": {
+    "en": "{relayPageUrl}",
+    "ja": "{relayPageUrl}"
+   },
+   "definition": {
+    "en": "A slot in the text of a notification: the address of the GRS page that GRS Relay serves, http://127.0.0.1:<port>/#<key>, with the port and the key of the address that the person pasted into the page.",
+    "ja": "知らせの文の差し込み。GRS Relay が配る GRS のページのアドレス http://127.0.0.1:<口>/#<鍵>。口と鍵は、人がページに貼ったアドレスのもの。"
+   },
+   "xGroup": "notices",
+   "checkedBasis": [
+    "JDG-4716"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "screen",
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "askWhetherToGoOn",
    "label": {
     "en": "askWhetherToGoOn",
@@ -30126,6 +30147,75 @@
    ]
   },
   {
+   "key": "isRelayUpdateRecommended",
+   "label": {
+    "en": "isRelayUpdateRecommended",
+    "ja": "isRelayUpdateRecommended"
+   },
+   "definition": {
+    "en": "Whether the Agent API version of GRS Relay was older than recommendedRelayAgentApiVersion of the GRS page that GRS Relay took last. The message relayPageAdmitted and the answers of readPageUrl and openPageInBrowser carry the value; the answers carry false while no GRS page holds a connection. When the value is true, ask the person to download the latest GRS Relay from the download page and reinstall GRS Relay.",
+    "ja": "GRS Relay が最後に受け入れた GRS のページについて、GRS Relay の Agent API の版が、そのページの recommendedRelayAgentApiVersion より古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、ダウンロードページから新しい GRS Relay をダウンロードして再インストールするよう人に勧める。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4706",
+    "JDG-4717"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "isPageUpdateRecommended",
+   "label": {
+    "en": "isPageUpdateRecommended",
+    "ja": "isPageUpdateRecommended"
+   },
+   "definition": {
+    "en": "Whether the Agent API version of the GRS page that GRS Relay took last was older than the Agent API version that GRS Relay recommends for a GRS page. The message relayPageAdmitted and the answers of readPageUrl and openPageInBrowser carry the value; the answers carry false while no GRS page holds a connection. When the value is true, ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.",
+    "ja": "GRS Relay が最後に受け入れた GRS のページの Agent API の版が、GRS Relay の勧めるページの版より古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、GRS のページで文書を保存し、pageUrl を開いて、文書を開き直すよう人に勧める。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4706",
+    "JDG-4717"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "connectionRefusalReason",
+   "label": {
+    "en": "connectionRefusalReason",
+    "ja": "connectionRefusalReason"
+   },
+   "definition": {
+    "en": "Why GRS Relay refused a connection because of an Agent API version while no GRS page held a connection: relayAgentApiVersionTooOld or pageAgentApiVersionTooOld. The answers of readPageUrl and openPageInBrowser carry connectionRefusalReason only while no GRS page has connected after the refusal.",
+    "ja": "GRS のページが繋がっていない間に、GRS Relay が接続を版で断った理由。relayAgentApiVersionTooOld か pageAgentApiVersionTooOld。readPageUrl・openPageInBrowser の答えは、断った後に GRS のページが繋がるまでの間だけ connectionRefusalReason を持つ。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4706",
+    "JDG-4717"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "pageConnection",
    "label": {
     "en": "PageConnection",
@@ -30903,6 +30993,56 @@
     "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonRelayAgentApiVersionTooOld",
+   "label": {
+    "en": "relayAgentApiVersionTooOld",
+    "ja": "relayAgentApiVersionTooOld"
+   },
+   "definition": {
+    "en": "A value of connectionRefusalReason: the Agent API version of GRS Relay is older than minimumRelayAgentApiVersion of the GRS page, so GRS Relay refused the GRS page with the close code 4000.",
+    "ja": "connectionRefusalReason の値。GRS Relay の Agent API の版が GRS のページの minimumRelayAgentApiVersion より古いので、GRS Relay は閉じる符号 4000 で GRS のページを断った。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-4706",
+    "JDG-4717"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonPageAgentApiVersionTooOld",
+   "label": {
+    "en": "pageAgentApiVersionTooOld",
+    "ja": "pageAgentApiVersionTooOld"
+   },
+   "definition": {
+    "en": "A value of connectionRefusalReason: the Agent API version of the GRS page is older than the oldest Agent API version that GRS Relay takes, or the first message of the GRS page lacks pageAgentApiVersion or a lower bound of GRS Relay (a GRS page built before Agent API 1.0.0), so GRS Relay refused the GRS page.",
+    "ja": "connectionRefusalReason の値。GRS のページの Agent API の版が GRS Relay の受け入れる最も古い版より古いか、GRS のページの最初の文が pageAgentApiVersion か GRS Relay の下限を持たない（Agent API 1.0.0 より前のページ）ので、GRS Relay は GRS のページを断った。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-4706",
+    "JDG-4717"
+   ],
+   "xSince": "1.0.0",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -32935,6 +33075,111 @@
    },
    "xGroup": "members",
    "xParent": "pageAgentApiVersion",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "minimumRelayAgentApiVersion",
+   "label": {
+    "en": "minimumRelayAgentApiVersion",
+    "ja": "minimumRelayAgentApiVersion"
+   },
+   "definition": {
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the oldest Agent API version of GRS Relay that the page connects to, a semver version of three numbers (for example 1.0.0). When the Agent API version of GRS Relay is older, GRS Relay refuses the page with the close code 4000.",
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GRS Relay の Agent API の最も古い版で、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API の版がこの版より古いとき、GRS Relay は閉じる符号 4000 でページを断る。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "recommendedRelayAgentApiVersion",
+   "label": {
+    "en": "recommendedRelayAgentApiVersion",
+    "ja": "recommendedRelayAgentApiVersion"
+   },
+   "definition": {
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the Agent API version of GRS Relay that the page recommends, a semver version of three numbers (for example 1.0.0). When the Agent API version of GRS Relay is older, GRS Relay takes the page and sets isRelayUpdateRecommended to true.",
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GRS Relay の Agent API の版で、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API の版がこの版より古いとき、GRS Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "pageBuiltAt",
+   "label": {
+    "en": "pageBuiltAt",
+    "ja": "pageBuiltAt"
+   },
+   "definition": {
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the UTC time, to the second, of the build of the page, the value of the meta element grs-built-at; null when the page carries no build time. GRS Relay writes the value to the log and does not compare the value.",
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページのビルドの UTC の秒までの時刻で、meta 要素 grs-built-at の値。ページが時刻を持たないときは null。GRS Relay は値を記録に書き、比べない。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "relayAgentApiVersion",
+   "label": {
+    "en": "relayAgentApiVersion",
+    "ja": "relayAgentApiVersion"
+   },
+   "definition": {
+    "en": "A parameter of the message relayPageAdmitted that GRS Relay sends to the page when GRS Relay takes the page: the Agent API version of GRS Relay, a semver version of three numbers (for example 1.0.0).",
+    "ja": "GRS Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GRS Relay の Agent API の版で、3 つの数の semver（例 1.0.0）。"
+   },
+   "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "relayBuiltAt",
+   "label": {
+    "en": "relayBuiltAt",
+    "ja": "relayBuiltAt"
+   },
+   "definition": {
+    "en": "A parameter of the message relayPageAdmitted: the UTC time, to the second, of the build of GRS Relay; null when GRS Relay runs from the source without a build.",
+    "ja": "受け入れの文 relayPageAdmitted の引数。GRS Relay のビルドの UTC の秒までの時刻。ビルドせずにソースから動く GRS Relay では null。"
+   },
+   "xGroup": "members",
    "checkedBasis": [
     "JDG-4705",
     "JDG-4706"

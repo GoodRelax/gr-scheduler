@@ -97,7 +97,7 @@ describe('relayConnectionOf', () => {
     const { hands, connection } = connectionOver('pasted', opening)
     connection.loopMembers.watchPastedRelayAddress(() => true)
     connection.checkRelayAddress()
-    connection.loopMembers.sendRelayLinkEvent({ type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false })
+    connection.loopMembers.sendRelayLinkEvent({ type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false, isRefusedForPageVersion: false })
     expect(hands.sent.at(-1)).toEqual({ type: 'relayConnectionAsked' })
     expect(connection.readHeldAddress()).toBe('pasted')
   })
@@ -108,7 +108,7 @@ describe('relayConnectionOf', () => {
   ] as const)('%s does not raise the dialog again', (_, isByDialog, isRefusedForVersion) => {
     const opening = advanceScreenSession(emptyScreenSession, (isByDialog ? RELAY_LINK_OPEN_ASKED_BY_DIALOG : RELAY_LINK_OPEN_ASKED) as SessionEvent).state
     const { hands, connection } = connectionOver('', opening)
-    connection.loopMembers.sendRelayLinkEvent({ type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion })
+    connection.loopMembers.sendRelayLinkEvent({ type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion, isRefusedForPageVersion: false })
     expect(hands.sent.map((one) => one.type)).toEqual(['relayLinkClosed'])
   })
 

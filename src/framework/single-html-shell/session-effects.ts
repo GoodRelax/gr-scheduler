@@ -24,7 +24,7 @@ import { writeBrowserStored } from './browser-stored-values'
 import type { CarriedFixBundle } from './document-file-flow'
 import { askTimeShift, askWholeScheduleShift, baseChangeCommandsOf, issueCalendarCommand, noteChoiceMoved } from './field-entry'
 import { matchWatermarkUnlock } from './watermark-unlock'
-import { BROWSER_STORAGE_REFUSED_REASON, RELAY_VERSION_QUESTION_ASKED } from './outcome-notices-and-questions'
+import { BROWSER_STORAGE_REFUSED_REASON, PAGE_VERSION_QUESTION_ASKED, RELAY_VERSION_QUESTION_ASKED } from './outcome-notices-and-questions'
 import { NO_OBJECTS_SELECTED, isFlowSurface, selectedObjectsIn } from './screen-session-queries'
 import { SELECTION_CLEARED, carryOutAction, carryOutOwedAction, repeatHeldEntry } from './action-carry-out'
 import { writeDocument } from './document-write-gate'
@@ -48,6 +48,7 @@ const TURN_TAKING_EFFECTS: ReadonlySet<SessionEffect['type']> = new Set<SessionE
   'storeAgentApiEnabling',
   'checkRelayAddress',
   'raiseRelayVersionQuestion',
+  'raisePageVersionQuestion',
   'repeatHeldEntry',
   'writeProgressStep',
   'carryOutOwedAction',
@@ -168,6 +169,7 @@ export interface ScreenEffectHands {
   readonly startRelayRetryTimer: (delayMs: number) => void
   readonly closeRelayLink: () => void
   readonly raiseRelayVersionQuestion: (frame: FrameValues | null) => void
+  readonly raisePageVersionQuestion: (frame: FrameValues | null) => void
   readonly focusSearchWord: () => void
   readonly raiseSearchPanel: () => void
   readonly issueBaseChangeCommand: (effect: Extract<SessionEffect, { readonly type: 'issueBaseChangeCommand' }>, frame: FrameValues | null) => void
@@ -235,12 +237,13 @@ type RelayLinkEffectName = 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRe
 
 // Spec: AG-12, T-296
 /** @purity pure */
-function relayLinkRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, RelayLinkEffectName> {
+function relayLinkRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<SessionEffect>, RelayLinkEffectName | 'raisePageVersionQuestion'> {
   return {
     openRelaySocket: () => hands.openRelaySocket(),
     startRelayRetryTimer: (effect) => hands.startRelayRetryTimer(effect.delayMs),
     closeRelayLink: () => hands.closeRelayLink(),
     raiseRelayVersionQuestion: (_effect, frame) => hands.raiseRelayVersionQuestion(frame),
+    raisePageVersionQuestion: (_effect, frame) => hands.raisePageVersionQuestion(frame),
   }
 }
 
@@ -267,11 +270,11 @@ function screenDraftRunnersOf(hands: ScreenEffectHands): Pick<EffectRunners<Sess
   }
 }
 
-// Spec: AG-12, QN-18
-// Why: a socket's close, not a press, sends this, so nothing else asks for the frame that shows QN-18.
+// Spec: AG-12, QN-18, QN-19
+// Why: a socket's close, not a press, sends this, so nothing else asks for the frame that shows the question.
 /** @purity non-pure */
-function raiseRelayVersionQuestion(parts: FrameLoopParts, frame: FrameValues | null): void {
-  parts.sendToSession(RELAY_VERSION_QUESTION_ASKED, frame)
+function raiseVersionQuestion(parts: FrameLoopParts, asked: SessionEvent, frame: FrameValues | null): void {
+  parts.sendToSession(asked, frame)
   parts.ask()
 }
 
@@ -311,7 +314,8 @@ export function screenEffectHandsOf(
     discardIncomingDocument: () => parts.documentFileFlow.settleIncomingDocument(null),
     answerOverwriteQuestion: parts.documentFileFlow.answerOverwriteQuestion,
     carryOutOwedAction: (owedAction, frame) => carryOutOwedAction(parts, owedAction, frame),
-    raiseRelayVersionQuestion: (frame) => raiseRelayVersionQuestion(parts, frame),
+    raiseRelayVersionQuestion: (frame) => raiseVersionQuestion(parts, RELAY_VERSION_QUESTION_ASKED, frame),
+    raisePageVersionQuestion: (frame) => raiseVersionQuestion(parts, PAGE_VERSION_QUESTION_ASKED, frame),
     issueDelayFixBundle: parts.documentFileFlow.issueDelayFixBundle,
     bringCreatedTaskGroupIntoSight: parts.owedOnNextFrame.oweSight,
     beginInteractionRecord: parts.interactionRecorder.beginInteractionRecord,

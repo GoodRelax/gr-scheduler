@@ -172,13 +172,14 @@ describe('UF-188 openAgentApiRelayLink: when the page connects (AG-12 (2) (7))',
   })
 
   // Spec: AG-12
-  // Why: the two versions ride with the key, so the relay can refuse a page of another version (AG-12 (7), CR-882).
-  it('AG-12 (7): on open the first message presents the key from the hash and the page\'s two versions', () => {
+  // Why: the version, GRS Relay's two lower bounds and the build time ride with the key, so the relay judges both
+  // directions (AG-12 (7), CR-882, CR-905).
+  it('AG-12 (7): on open the first message presents the key from the hash, the page\'s version, the two lower bounds and the build time', () => {
     const { socket, fake } = openedWithKey()
     expect(socket.sent[0]).toEqual({
       jsonrpc: '2.0',
       method: 'relayKeyPresented',
-      params: { key: A_KEY, pageAgentApiVersion: '9.8.7-fake' },
+      params: { key: A_KEY, pageAgentApiVersion: '9.8.7-fake', minimumRelayAgentApiVersion: '1.0.0', recommendedRelayAgentApiVersion: '1.0.0', pageBuiltAt: null },
     })
     // Why: the first message carries no GRS JSON version (AG-12 (7), CR-905); this fake holds it as a callable.
     expect(typeof fake.api.newestKnownGrsJsonVersion).toBe('function')

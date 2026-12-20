@@ -273,7 +273,7 @@ footer { margin-top: 40px; }
   var state = emptyState();
 
   function emptyState() {
-    return { kind: 'empty', name: '', doc: null, sourceIndex: -1, refusal: null, result: null };
+    return { kind: 'empty', name: '', doc: null, sourceIndex: -1, sourceValue: '', refusal: null, result: null };
   }
 
   function byId(id) { return document.getElementById(id); }
@@ -285,8 +285,11 @@ footer { margin-top: 40px; }
     });
   }
 
-  function versionLine(index) {
+  // JCP-5: a version recognized by grsJsonVersion shows JCW-18 with the value given (the file's own value for
+  // the file, the table value for a target); any other version shows JCW-15.
+  function versionLine(index, value) {
     var version = VERSION_TABLE.versions[index];
+    if (isTargetVersion(version)) return word('JCW-18', { value: value === undefined ? version.value : value });
     return word('JCW-15', { label: version.label[lang], key: version.key, value: version.value });
   }
 
@@ -328,7 +331,7 @@ footer { margin-top: 40px; }
     byId('source-name').textContent = state.name;
     byId('source-version-label').hidden = !known;
     byId('source-version').hidden = !known;
-    byId('source-version').textContent = known ? versionLine(state.sourceIndex) : '';
+    byId('source-version').textContent = known ? versionLine(state.sourceIndex, state.sourceValue) : '';
     byId('target-label').hidden = !ready;
     byId('target-cell').hidden = !ready;
     renderTargets(ready);
@@ -382,17 +385,17 @@ footer { margin-top: 40px; }
     try {
       doc = JSON.parse(withoutBom(raw));
     } catch (error) {
-      state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, refusal: { kind: 'notJson', reason: error.message }, result: null };
+      state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, sourceValue: '', refusal: { kind: 'notJson', reason: error.message }, result: null };
       showNotes([]);
       render();
       return;
     }
     var found = detectVersion(VERSION_TABLE, doc);
     if (found.kind !== 'version') {
-      state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, refusal: found, result: null };
+      state = { kind: 'refused', name: name, doc: null, sourceIndex: -1, sourceValue: '', refusal: found, result: null };
     } else {
       var newest = found.index === newestIndex(VERSION_TABLE);
-      state = { kind: newest ? 'newest' : 'ready', name: name, doc: newest ? null : doc, sourceIndex: found.index, refusal: null, result: null };
+      state = { kind: newest ? 'newest' : 'ready', name: name, doc: newest ? null : doc, sourceIndex: found.index, sourceValue: found.value, refusal: null, result: null };
     }
     byId('target').value = '';
     showNotes([]);
@@ -403,7 +406,7 @@ footer { margin-top: 40px; }
   function readFile(file) {
     if (!file) return;
     file.text().then(function (raw) { readText(file.name, raw); }, function () {
-      state = { kind: 'refused', name: file.name, doc: null, sourceIndex: -1, refusal: { kind: 'unreadable' }, result: null };
+      state = { kind: 'refused', name: file.name, doc: null, sourceIndex: -1, sourceValue: '', refusal: { kind: 'unreadable' }, result: null };
       showNotes([]);
       render();
     });

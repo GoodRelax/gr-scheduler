@@ -34,7 +34,7 @@ function bootOn(hash: string): Booted {
   let enablingWatch: (isEnabled: boolean, isPressed: boolean) => void = () => undefined
   let pastedWatch: (text: string) => boolean = () => false
   const sendRelayLinkEvent = (event: RelayLinkEvent): void => void linkEvents.push(event)
-  const link = agentApiRelayLinkOf({ host: '127.0.0.1:52011', hash }, () => ({}) as WebSocket, sendRelayLinkEvent)
+  const link = agentApiRelayLinkOf({ host: '127.0.0.1:52011', hash }, () => ({}) as WebSocket, sendRelayLinkEvent, () => undefined, null)
   const relayLink = {
     aimAt: (apiOf: AgentApiOfCaller | null) => (aims.push(apiOf), link.aimAt(apiOf)),
     aimAtPasted: (text: string) => link.aimAtPasted(text),

@@ -14,6 +14,7 @@ import {
   convertBetween,
   convertedText,
   detectVersion,
+  isTargetVersion,
   newestIndex,
   outputNameOf,
   withoutBom,
@@ -29,7 +30,7 @@ class UsageError extends Error {}
 
 /** @param {VersionTable} table */
 function usageText(table) {
-  const names = table.versions.map((version) => version.name)
+  const names = table.versions.filter(isTargetVersion).map((version) => version.name)
   return [
     'Usage:',
     `  ${COMMAND} [--to <version>] --out <folder> [--overwrite] <input>...`,
@@ -75,8 +76,16 @@ function parseArgs(args, table) {
   }
   if (options.out === undefined) throw new UsageError('--out <folder> is required')
   if (options.inputs.length === 0) throw new UsageError('no input file or folder is given')
-  if (options.to !== undefined && !table.versions.some((version) => version.name === options.to)) {
-    throw new UsageError(`--to ${options.to} is not a known version (${table.versions.map((version) => version.name).join(', ')})`)
+  if (options.to !== undefined) {
+    const named = table.versions.find((version) => version.name === options.to)
+    if (named === undefined) {
+      throw new UsageError(`--to ${options.to} is not a known version (${table.versions.filter(isTargetVersion).map((version) => version.name).join(', ')})`)
+    }
+    // JCR-31: a version the converter only reads is no target (JCR-7).
+    if (!isTargetVersion(named)) {
+      const newest = table.versions[newestIndex(table)]?.name ?? ''
+      throw new UsageError(`--to ${named.name}: the converter only reads ${named.name} files and writes no ${named.name} files. Use --to ${newest}.`)
+    }
   }
   return { to: options.to, out: options.out, overwrite: options.overwrite, inputs: options.inputs }
 }
@@ -164,12 +173,13 @@ function convertOne(file, run) {
     return failed(`the file is not JSON: ${messageOf(error)}`)
   }
   const found = detectVersion(table, doc)
-  if (found.kind === 'notGrs') return failed('the file is not a GRS JSON file: it has neither schemaVersion nor schemaVersionUtc')
+  if (found.kind === 'notGrs') return failed('the file is not a GRS JSON file: the file has none of grsJsonVersion, schemaVersionUtc, or schemaVersion')
   if (found.kind === 'unknown') {
     return failed(`this converter does not know the version of the file (${found.key} ${found.value}); it may be newer than this converter`)
   }
   const source = table.versions[found.index]
-  if (found.index === targetIndex) return { kind: 'skipped', text: `${file}: already ${target.name}` }
+  // JCR-30: a newer minor or patch of the same major (JCR-28) is reported by its own grsJsonVersion.
+  if (found.index === targetIndex) return { kind: 'skipped', text: `${file}: already ${found.value === target.value ? target.name : found.value}` }
   if (found.index > targetIndex) {
     return failed(`the file is ${source.name}, which is newer than ${target.name}; conversion to an older version is not offered`)
   }

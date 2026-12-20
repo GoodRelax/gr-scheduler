@@ -1,0 +1,42 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$comment": [
+  "HAND-WRITTEN CONTRACT -- EDIT THIS FILE.",
+  "Validates _source/agent-api-revisions.json, the single source of truth of the Agent API revision ledger (AG-1 and AG-12 (7) of table T-035, CR-905). It is not generated from anything; tools/generate_agent_api.py validates the manuscript against it and prints the four lower bounds from it."
+ ],
+ "type": "object",
+ "required": ["$schema", "$comment", "revisions"],
+ "additionalProperties": false,
+ "properties": {
+  "$schema": { "type": "string" },
+  "$comment": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+  "revisions": {
+   "type": "array",
+   "minItems": 1,
+   "description": "Oldest first; an element is appended when a change request raises the Agent API version (10-versions.md section 2), and the last element carries the version of agent-api-members.json.",
+   "items": { "$ref": "#/$defs/revision" }
+  }
+ },
+ "$defs": {
+  "revision": {
+   "type": "object",
+   "required": ["agentApiVersion"],
+   "additionalProperties": false,
+   "properties": {
+    "agentApiVersion": {
+     "type": "string",
+     "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+     "description": "The Agent API version this element lands, a semver MAJOR.MINOR.PATCH (IMPS-1012)."
+    },
+    "whenRelayIsOlder": {
+     "enum": ["refuse", "recommendUpdate"],
+     "description": "What a page of this version or newer does to GRS Relay older than this version: refuse closes the link with close code 4000; recommendUpdate connects and recommends the GRS Relay update. Not written when the page does nothing."
+    },
+    "whenPageIsOlder": {
+     "enum": ["refuse", "recommendUpdate"],
+     "description": "What GRS Relay of this version or newer does to a page older than this version: refuse closes the link with close code 4001; recommendUpdate connects and recommends the page GRS Relay serves. Not written when GRS Relay does nothing."
+    }
+   }
+  }
+ }
+}

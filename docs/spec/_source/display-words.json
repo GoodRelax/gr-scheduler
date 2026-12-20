@@ -3884,6 +3884,28 @@
    }
   },
   {
+   "specTableRowId": "RS-102",
+   "text": {
+    "ja": "新しい版の GRS Relay があります",
+    "en": "A newer version of GRS Relay is available."
+   },
+   "nextStep": {
+    "ja": "{downloadUrl} から新しい GRS Relay をダウンロードして、再インストールしてください",
+    "en": "Download the latest GRS Relay from {downloadUrl}, and then reinstall GRS Relay."
+   }
+  },
+  {
+   "specTableRowId": "RS-103",
+   "text": {
+    "ja": "GRS Relay が、このページより新しい版のページを配っています",
+    "en": "GRS Relay serves a newer version of this page."
+   },
+   "nextStep": {
+    "ja": "このページで文書を保存してから、{relayPageUrl} を開いて、文書を開き直してください",
+    "en": "Save the document on this page, open {relayPageUrl}, and then open the document again."
+   }
+  },
+  {
    "specTableRowId": "RS-15",
    "text": {
     "ja": "操作を終えられませんでした",
@@ -3990,8 +4012,15 @@
   {
    "specTableRowId": "QN-18",
    "text": {
-    "ja": "GRS のページと GRS Relay の版が違います。ダウンロードページを開きますか？ ダウンロードページで、GRS と GRS Relay の両方を新しい版にしてください",
-    "en": "The GRS page and GRS Relay are different versions. Open the download page? On the download page, download the latest GRS and GRS Relay."
+    "ja": "GRS Relay の版が古いので、このページは GRS Relay に接続できません。ダウンロードページを開きますか？ ダウンロードページで新しい GRS Relay をダウンロードして、再インストールしてください",
+    "en": "GRS Relay is an older version, so this page cannot connect to GRS Relay. Open the download page? On the download page, download the latest GRS Relay and reinstall GRS Relay."
+   }
+  },
+  {
+   "specTableRowId": "QN-19",
+   "text": {
+    "ja": "このページの版が古いので、GRS Relay に接続できません。GRS Relay が配る新しいページを開きますか？ 新しいページは別のタブで開きます。このページで文書を保存してから、新しいページで文書を開き直してください",
+    "en": "This page is an older version, so this page cannot connect to GRS Relay. Open the newer page that GRS Relay serves? The newer page opens in another tab. Save the document on this page, and then open the document again on the newer page."
    }
   },
   {

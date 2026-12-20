@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { buildVersion } from './tools/relay_version.mjs'
+import { artifactBuiltAt, buildVersion } from './tools/relay_version.mjs'
 import { defineConfig, type Plugin } from 'vite'
 
 // The relay's own build (FR-150, AG-12 (1); docs/spec/_assets/design-mcp-relay.md
@@ -96,11 +96,13 @@ function relayEntry(): Plugin {
 // CR-820: the version is the UTC time the relay's inputs last changed, in semver form (tools/relay_version.mjs);
 // tools/build_relay_bundle.mjs writes the same into manifest.json, so the AI app and serverInfo agree.
 const relayVersion = buildVersion().semver
+// CR-905: the same instant as written in JSON (YYYY-MM-DDTHH:MM:SSZ), which the relay hands the page as relayBuiltAt.
+const relayBuiltAt = artifactBuiltAt('grsRelayBuiltAt')
 
 export default defineConfig({
   plugins: [relayEntry()],
   publicDir: false,
-  define: { __GRS_RELAY_VERSION__: JSON.stringify(relayVersion) },
+  define: { __GRS_RELAY_VERSION__: JSON.stringify(relayVersion), __GRS_RELAY_BUILT_AT__: JSON.stringify(relayBuiltAt) },
   ssr: { noExternal: true, target: 'node' },
   build: {
     ssr: true,

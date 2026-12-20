@@ -16,6 +16,7 @@ export interface AgentApiValuesEventCarried {
   readonly isRefusedByRelay: boolean
   readonly isAimedByDialog: boolean
   readonly isRefusedForVersion: boolean
+  readonly isRefusedForPageVersion: boolean
 }
 
 export type AgentApiValuesEffect =
@@ -66,7 +67,7 @@ export type AgentApiValuesEvent =
   | { readonly type: 'relayLinkCloseAsked' }
   | { readonly type: 'relayLinkOpened' }
   | { readonly type: 'relayLinkAdmitted' }
-  | { readonly type: 'relayLinkClosed'; readonly isRefusedByRelay: AgentApiValuesEventCarried['isRefusedByRelay']; readonly isRefusedForVersion: AgentApiValuesEventCarried['isRefusedForVersion'] }
+  | { readonly type: 'relayLinkClosed'; readonly isRefusedByRelay: AgentApiValuesEventCarried['isRefusedByRelay']; readonly isRefusedForVersion: AgentApiValuesEventCarried['isRefusedForVersion']; readonly isRefusedForPageVersion: AgentApiValuesEventCarried['isRefusedForPageVersion'] }
   | { readonly type: 'relayRetryDelayPassed' }
 
 export type AgentApiValuesEffectName =
@@ -74,6 +75,7 @@ export type AgentApiValuesEffectName =
   | 'raiseNotice'
   | 'openRelaySocket'
   | 'raiseRelayVersionQuestion'
+  | 'raisePageVersionQuestion'
   | 'startRelayRetryTimer'
   | 'closeRelayLink'
 
@@ -83,6 +85,7 @@ export type AgentApiValuesGuardName =
   | 'hasRetryLeft'
   | 'isTryAimedByDialog'
   | 'isRefusedForVersion'
+  | 'isRefusedForPageVersion'
 
 const agentApiEnablingStateMachine: { readonly initial: AgentApiEnablingState } = {
   initial: { kind: 'disabled' },
@@ -118,6 +121,8 @@ const AGENT_API_VALUES_GUARDS = {
   },
   isRefusedForVersion: (event: Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>): boolean =>
     event.isRefusedForVersion,
+  isRefusedForPageVersion: (event: Extract<AgentApiValuesEvent, { readonly type: 'relayLinkClosed' }>): boolean =>
+    event.isRefusedForPageVersion,
 }
 // </generated>
 
@@ -164,7 +169,8 @@ const LINKED: AgentApiRelayLinkState = { kind: 'linked' }
 const ADMITTED: AgentApiRelayLinkState = { kind: 'admitted' }
 const RELAY_LOST: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-90' }
 const RELAY_NOT_REACHED: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-100' }
-const RELAY_OF_ANOTHER_VERSION: AgentApiValuesEffect = { type: 'raiseRelayVersionQuestion' }
+const RELAY_OF_OLDER_VERSION: AgentApiValuesEffect = { type: 'raiseRelayVersionQuestion' }
+const PAGE_OF_OLDER_VERSION: AgentApiValuesEffect = { type: 'raisePageVersionQuestion' }
 
 /** @purity pure */
 function relayLinkStep(values: AgentApiValues, next: AgentApiRelayLinkState, effects: readonly AgentApiValuesEffect[]): AgentApiStep {
@@ -218,14 +224,15 @@ function onRelayLinkAdmitted(values: AgentApiValues): AgentApiStep {
 }
 
 // Spec: AG-12, AG-14
-// Why: a standby wake drops the link while the relay runs (CR-808); another version refuses every try alike (QN-18).
+// Why: a standby wake drops the link while the relay runs (CR-808); a version refusal refuses every try alike (QN-18, QN-19).
 /** @purity pure */
 function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClosed'>): AgentApiStep {
   const link = values.currentAgentApiRelayLinkState
   const isRefused = AGENT_API_VALUES_GUARDS.isRefusedByRelay(event)
   if (link.kind === 'admitted') return freshRetryStep(values)
   if (link.kind !== 'unlinked' && link.kind !== 'waitingToRetry' && AGENT_API_VALUES_GUARDS.isRefusedForVersion(event)) {
-    return relayLinkStep(values, UNLINKED, [RELAY_OF_ANOTHER_VERSION])
+    const asked = AGENT_API_VALUES_GUARDS.isRefusedForPageVersion(event) ? PAGE_OF_OLDER_VERSION : RELAY_OF_OLDER_VERSION
+    return relayLinkStep(values, UNLINKED, [asked])
   }
   switch (link.kind) {
     case 'opening':

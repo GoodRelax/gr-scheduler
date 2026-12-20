@@ -116,11 +116,14 @@
   ほかの道は断る。
 - **繋ぐ** —— 取次が配ったページは同じ origin の WebSocket で繋ぎ、最初の文で、URL の断片から読んだ鍵を渡す（`AG-12` の ⑦）。  
   公開の `GRS` のページと手元のファイルのページは、人が窓（`U-69`）に貼ったアドレスの口へ `ws://127.0.0.1:<口>/` で繋ぎ、最初の文で、貼ったアドレスの `#` の後ろの鍵を渡す（`AG-14`）。  
-  最初の文は、鍵とともに、ページの `pageAgentApiVersion`（表 T-107 の `AM-1`）の値を運ぶ（`AG-12` の ⑦、CR-882、CR-905） —— `GRS JSON` の形が変わると `Agent API` の版も同じ段で上がるので、文書の形式の版は運ばない。  
+  最初の文は、鍵とともに、ページの `pageAgentApiVersion`（表 T-107 の `AM-1`）・ページが取次に求める最低の版 `minimumRelayAgentApiVersion`・ページが取次に勧める版 `recommendedRelayAgentApiVersion`・ページのビルドの時刻 `pageBuiltAt` を運ぶ（`AG-12` の ⑦、CR-882、CR-905） —— `GRS JSON` の形が変わると `Agent API` の版も同じ段で上がるので、文書の形式の版は運ばない。2 つの下限は `AG-1` の改訂の台帳から生成器が作る。  
   取次は、origin が 3 つ（取次の origin・`https://goodrelax.github.io`・`null`）のどれかであることを WebSocket を受ける前に照らし、最初の文で、鍵を先に、版を後に照らす。  
   鍵が合わなければ、版によらず閉じる符号 1008 で閉じる —— 鍵を持たない相手に、1008 と 4000 の違いから取次の版を読ませない（`AG-12` の ⑦）。  
-  鍵が合い、ページの `Agent API` の版が取次の版と違えば、取次はその WebSocket を閉じる符号 4000 で閉じる（5 節）。照らし方（同じでなければ断る）は CR-905 の波 3 まで変えない。  
-  鍵と版が合い、まだページが繋がっていなければ、取次はそのページを受け入れ、受け入れたことを通知 `relayPageAdmitted` でページへ告げる（`AG-12` の ②、CR-890）。  
+  鍵が合えば、取次は両方の向きを判じる（`AG-12` の ⑦、JDG-4707）—— 取次の版を最初の文の 2 つの下限と比べ、`pageAgentApiVersion` を取次の `minimumPageAgentApiVersion`・`recommendedPageAgentApiVersion` と比べる。比べ方は 3 つの整数を順に比べる（`IMPS-1012`）。  
+  取次の版が `minimumRelayAgentApiVersion` に届かなければ閉じる符号 4000 で、`pageAgentApiVersion` が `minimumPageAgentApiVersion` に届かなければ閉じる符号 4001 で閉じる。両方が届かなければ 4000 で閉じる（5 節）。  
+  最初の文の 3 つの版のどれかが無いか書式に合わなければ、CR-905 より前のページとして 4000 で閉じる —— CR-905 より前のページは 4001 を知らない。  
+  2 つの版がどちらも最低の版に届き、まだページが繋がっていなければ、取次はそのページを受け入れ、受け入れたことを通知 `relayPageAdmitted` でページへ告げる（`AG-12` の ②、CR-890）。  
+  `relayPageAdmitted` は、取次の版 `relayAgentApiVersion`・取次のビルドの時刻 `relayBuiltAt`・勧める版に届かない側を言う `isRelayUpdateRecommended`・`isPageUpdateRecommended` を運ぶ（JDG-4705・JDG-4718）。ページは、どちらかが `true` なら、更新を勧める知らせ（表 T-233 の `RS-102`・`RS-103`）を 1 つのページを開いている間に 1 度だけ出す。  
   ページは、この通知を受けてから、取次に繋がったとみなし、`IC-20` を押された見た目にする —— WebSocket が開いたときには、取次はまだ鍵と版を照らしておらず、断るかもしれない。  
   取次は、断る WebSocket（鍵の違い・版の違い・2 つ目のページ）には `relayPageAdmitted` を告げない。  
   取次は、WebSocket を受けてから 10 秒のうちに最初の文が来なければ、閉じる符号 1008 で閉じる（5 節、CR-882） —— `null` を受けるので、どのサイトのサンドボックスの枠も鍵の無い WebSocket を開ける。最初の文を待つ長さに上限が無ければ、そのような WebSocket を幾つでも開いたまま置ける。  
@@ -133,8 +136,8 @@
 - **知らせる** —— ページは、購読した変更を `changeNoticed` の通知として取次へ送る（3.3）。
 
 ```text
-page  -> relay   {"jsonrpc":"2.0","method":"relayKeyPresented","params":{"key":"<key from #fragment>","pageAgentApiVersion":"<AM-1>"}}
-relay -> page    {"jsonrpc":"2.0","method":"relayPageAdmitted","params":{}}
+page  -> relay   {"jsonrpc":"2.0","method":"relayKeyPresented","params":{"key":"<key from #fragment>","pageAgentApiVersion":"<AM-1>","minimumRelayAgentApiVersion":"1.0.0","recommendedRelayAgentApiVersion":"1.0.0","pageBuiltAt":"2026-12-20T00:00:00Z"}}
+relay -> page    {"jsonrpc":"2.0","method":"relayPageAdmitted","params":{"relayAgentApiVersion":"1.0.0","relayBuiltAt":"2026-12-20T00:00:00Z","isRelayUpdateRecommended":false,"isPageUpdateRecommended":false}}
 relay -> page    {"jsonrpc":"2.0","id":7,"method":"readStamp","params":{}}
 page  -> relay   {"jsonrpc":"2.0","id":7,"result":<the value readStamp returned>}
 page  -> relay   {"jsonrpc":"2.0","method":"changeNoticed","params":<one change notice>}
@@ -189,7 +192,7 @@ page  -> relay   {"jsonrpc":"2.0","method":"changeNoticed","params":<one change 
 - **呼び出しの途中でページが切れた** —— 答えを待っていた呼び出しにも、同じ拒否を返す。  
   ページの側は、同じ宛先へ 1 秒・2 秒・4 秒・8 秒の間を置いて 4 回まで繋ぎ直しを試み、どれも繋がらなければ 表 T-233 の `RS-90` で人に告げる（`AG-12` の ②）。  
   繋ぎ直した接続がまた切れたら、1 秒から数え直す。  
-  ここで「繋ぎ直した接続」は、取次が `relayPageAdmitted` で受け入れた接続である（3.2、CR-890）。受け入れの前に切れた繋ぎ直しの試みは、版の違い（4000）を除き、断られたかどうかによらず、繋がらなかったものと数える（`AG-12` の ②）。  
+  ここで「繋ぎ直した接続」は、取次が `relayPageAdmitted` で受け入れた接続である（3.2、CR-890）。受け入れの前に切れた繋ぎ直しの試みは、版の違い（4000・4001）を除き、断られたかどうかによらず、繋がらなかったものと数える（`AG-12` の ②）。  
   繋ぎ直しの試みのうち、取次が断った試み（鍵が違う・2 つ目のページ —— 閉じる符号 1008）と、開く前に失敗した試みは、繋がらなかったものと数える。  
   初めの試みで繋いだ接続を取次が断ったときは、繋ぎ直さずにすぐ `RS-90` で告げる —— 同じ宛先へ繋ぎ直しても同じ理由で断られる（`AG-12` の ②）。  
   URL の断片の鍵で試みた初めの試みが繋がる前に閉じたとき（取次が止まっている・URL の断片に鍵を持つのに取次が配っていないページ）は、繋ぎ直さず、告げない（`AG-12` の ②）。  
@@ -203,9 +206,10 @@ page  -> relay   {"jsonrpc":"2.0","method":"changeNoticed","params":<one change 
   繋がっているページは変わらない。
 - **最初の文が来ない接続** —— 取次は、WebSocket を受けてから 10 秒のうちに最初の文（`relayKeyPresented`）が来なければ、閉じる符号 1008 で閉じる（3.2、CR-882）。  
   ⚠️ 10 秒は、ページが WebSocket を開いた直後に最初の文を送る（同じ処理の中で送る）ことから見込んだ十分な長さであり、**測っていない**。実装で測り、足りなければ延ばす。
-- **版の違う接続** —— 鍵が合った最初の文の `pageAgentApiVersion` が取次の版と違うとき（無いときを含む）、取次はその WebSocket を閉じる符号 4000 で閉じる（`AG-12` の ⑦、CR-882）。  
-  4000 は WebSocket の決まりがアプリに任せる符号（4000〜4999）の初めであり、取次がアプリの符号として使うのはこれだけである。  
-  ページは、閉じる符号 4000 を受けたら、繋ぎ直さずに、ダウンロードページを開くかを 表 T-234 の `QN-18` で人に問う（`AG-12` の ②）。  
+- **版で断る接続** —— 鍵が合った最初の文で、取次の版がページの求める最低の版に届かないとき（両方が届かないときと、最初の文が CR-905 より前の形のときを含む）、取次はその WebSocket を閉じる符号 4000 で閉じる。`pageAgentApiVersion` が取次の求める最低の版に届かないとき、取次はその WebSocket を閉じる符号 4001 で閉じる（`AG-12` の ⑦、CR-882、CR-905）。  
+  4000 と 4001 は WebSocket の決まりがアプリに任せる符号（4000〜4999）の初めの 2 つであり、取次がアプリの符号として使うのはこの 2 つだけである。  
+  ページは、閉じる符号 4000 を受けたら、繋ぎ直さずに、ダウンロードページを開くかを 表 T-234 の `QN-18` で人に問う。閉じる符号 4001 を受けたら、繋ぎ直さずに、取次が配る新しいページを開くかを 表 T-234 の `QN-19` で人に問う（`AG-12` の ②）。  
+  取次は、版で断った理由を、`readPageUrl`・`openPageInBrowser` の答えの `connectionRefusalReason` で AI に告げる（`AG-12` の ④）—— CR-905 より前のページを 4000 で断ったときも、値は `pageAgentApiVersionTooOld` である。  
   繋がっているページは変わらない。
 - **大きすぎる文** —— 1 つの文（分けて届いた文は合わせた長さ）が 64 MiB を超えたら、取次はその WebSocket を閉じる符号 1009 で閉じる。  
   ページが送る最大の答えは `exportEmbeddedHtml`（2 MB ほどのページと文書）と PNG であり、64 MiB はその何倍もある —— 上限は、ページが取次の記憶を埋めることを止めるためにある。

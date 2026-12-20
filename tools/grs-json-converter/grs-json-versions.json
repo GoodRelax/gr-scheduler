@@ -15,11 +15,21 @@
       "id": "JCV-2",
       "name": "beta",
       "label": {
-        "en": "beta",
-        "ja": "β 版"
+        "en": "early beta",
+        "ja": "先行 β 版"
       },
       "key": "schemaVersionUtc",
       "value": "2026-11-29T06:07:34Z"
+    },
+    {
+      "id": "JCV-3",
+      "name": "1.0.0",
+      "label": {
+        "en": "GRS JSON 1.0.0",
+        "ja": "GRS JSON 1.0.0"
+      },
+      "key": "grsJsonVersion",
+      "value": "1.0.0"
     }
   ]
 }

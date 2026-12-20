@@ -50,6 +50,13 @@ export const RELAY_VERSION_QUESTION_ASKED: SessionEvent = {
   owedAction: { kind: 'openDownloadPage' },
 }
 
+// Spec: AG-12, QN-19
+export const PAGE_VERSION_QUESTION_ASKED: SessionEvent = {
+  type: 'changeQuestionRaised',
+  question: { manner: CONFIRMATION_MANNER, question: 'QN-19', items: [] },
+  owedAction: { kind: 'openRelayPage' },
+}
+
 export const NOTICE_REASON_OF_FILE_FAULT: Readonly<
   Record<DocumentFileFaultReason, NoticeReason | null>
 > = {
