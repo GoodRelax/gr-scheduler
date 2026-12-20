@@ -40,7 +40,7 @@
     "en": "Open…"
    },
    "hint": {
-    "ja": "ファイルを開く。スケジュールキャンバスにファイルを落としても開ける。読んだ内容の扱いは開いたあとで選ぶ",
+    "ja": "ファイルを開く。スケジュールキャンバスにファイルをドロップしても開ける。読んだ内容の扱いは開いたあとで選ぶ",
     "en": "Open a file (or drop a file onto the schedule); you choose how GRS uses the contents of the file after GRS reads the file"
    }
   },
@@ -524,7 +524,7 @@
     "en": "Link Tasks"
    },
    "hint": {
-    "ja": "依存線を構える。タスクからタスクへ引く",
+    "ja": "依存線を構える。タスクからタスクへ線を引く",
     "en": "Link Tasks: draw a dependency line from one task to another"
    }
   },
@@ -678,7 +678,7 @@
     "en": "Set Parent Task"
    },
    "hint": {
-    "ja": "親タスクを結ぶ構え。子を選び、子タスクから親タスクへ引く",
+    "ja": "親タスクを結ぶ構え。子を選び、子タスクから親タスクへ線を引く",
     "en": "Set Parent Task: select the children, then drag from a child to the parent"
    }
   },
@@ -784,12 +784,12 @@
   {
    "specTableRowId": "IC-53",
    "label": {
-    "ja": "掴んで動かす",
+    "ja": "ドラッグして動かす",
     "en": "Drag to Move"
    },
    "hint": {
-    "ja": "取っ手を掴むとコマンドパレットを動かせる",
-    "en": "Grab the handle to move the Command Palette"
+    "ja": "取っ手をドラッグするとコマンドパレットを動かせる",
+    "en": "Drag the handle to move the Command Palette"
    }
   },
   {
@@ -2731,7 +2731,7 @@
   {
    "specTableRowId": "K-107",
    "label": {
-    "ja": "掴んだときの実績期間",
+    "ja": "ドラッグしたときの実績期間",
     "en": "actualInitialDuration"
    }
   },
@@ -3490,11 +3490,11 @@
   {
    "specTableRowId": "RS-53",
    "text": {
-    "ja": "タスクは期間を持つので、引かないと作れません",
+    "ja": "タスクは期間を持つので、ドラッグしないと作れません",
     "en": "A task has a span, so GRS creates a task only from a drag."
    },
    "nextStep": {
-    "ja": "始める日から終わる日まで引いてください。点を置きたいときはマイルストーンを使います",
+    "ja": "始める日から終わる日までドラッグしてください。点を置きたいときはマイルストーンを使います",
     "en": "Drag from the start day to the finish day. To place a point, use a milestone."
    }
   },
@@ -3505,7 +3505,7 @@
     "en": "The armed shape cannot be applied to what is selected."
    },
    "nextStep": {
-    "ja": "構えている図形はそのまま使えます。選択を解除して、空いている所に引いてください",
+    "ja": "構えている図形はそのまま使えます。選択を解除して、空いている所でドラッグしてください",
     "en": "The shape is still armed; clear the selection and drag on empty space."
    }
   },
@@ -3527,7 +3527,7 @@
     "en": "One of the selected children would form a loop if linked, so none was linked."
    },
    "nextStep": {
-    "ja": "親子が循環するタスクの選択を解除して、もう一度引いてください",
+    "ja": "親子が循環するタスクの選択を解除して、もう一度線を引いてください",
     "en": "Deselect the task that would form the loop, then drag again."
    }
   },
@@ -3538,7 +3538,7 @@
     "en": "One task cannot be both ends of a dependency."
    },
    "nextStep": {
-    "ja": "別のタスクへ引いてください",
+    "ja": "別のタスクへ線を引いてください",
     "en": "Draw the line to a different task."
    }
   },
@@ -3736,7 +3736,7 @@
     "en": "A milestone has no span, so a milestone cannot be a parent task."
    },
    "nextStep": {
-    "ja": "期間を持つタスクへ引いてください",
+    "ja": "期間を持つタスクへ線を引いてください",
     "en": "Drag to a task that has a span."
    }
   },
@@ -3747,7 +3747,7 @@
     "en": "A parent inferred from the dates cannot be selected or deleted."
    },
    "nextStep": {
-    "ja": "確定するには、親タスク設定を構えて子タスクから親タスクへ引いてください",
+    "ja": "確定するには、親タスク設定を構えて子タスクから親タスクへ線を引いてください",
     "en": "To make the parent definite, select Set Parent Task and drag from the child to the parent."
    }
   },
@@ -4469,7 +4469,7 @@
   {
    "part": "dropToOpen",
    "text": {
-    "ja": "ファイルを落とすと開きます",
+    "ja": "ファイルをドロップすると開きます",
     "en": "Drop the file to open the file"
    }
   }
@@ -4869,11 +4869,11 @@
   {
    "specTableRowId": "MK-9a",
    "text": {
-    "ja": "決まった順で掴む",
-    "en": "A fixed order decides which is grabbed"
+    "ja": "決まった順で 1 つを選ぶ",
+    "en": "A fixed order decides which one is picked"
    },
    "press": {
-    "ja": "掴む対象が重なったとき",
+    "ja": "押した所で対象が重なったとき",
     "en": "Where two things overlap"
    }
   },

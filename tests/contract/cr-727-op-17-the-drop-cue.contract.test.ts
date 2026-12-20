@@ -81,13 +81,13 @@ describe('CR-727 the manuscript these cases are driven by', () => {
       expect(wordOf(MANUSCRIPT_WORDS, language), language).toBeTruthy()
       expect(wordOf(GENERATED_WORDS, language), language).toBe(wordOf(MANUSCRIPT_WORDS, language))
     }
-    expect(wordOf(MANUSCRIPT_WORDS, 'ja')).toBe('ファイルを落とすと開きます')
+    expect(wordOf(MANUSCRIPT_WORDS, 'ja')).toBe('ファイルをドロップすると開きます')
     expect(wordOf(MANUSCRIPT_WORDS, 'en')).toBe('Drop the file to open the file')
   })
 
   it('the IC-1 hint says a file dropped on the schedule opens too', () => {
     const hint = MANUSCRIPT_WORDS['icons']?.find((one) => one.specTableRowId === 'IC-1')?.hint
-    expect(hint?.['ja']).toContain('スケジュールキャンバスにファイルを落としても開ける')
+    expect(hint?.['ja']).toContain('スケジュールキャンバスにファイルをドロップしても開ける')
     expect(hint?.['en']).toContain('drop a file onto the schedule')
   })
 })
