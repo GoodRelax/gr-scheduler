@@ -741,6 +741,16 @@ describe('AG-12 (2) / RS-102 / RS-103 / SCN-154 / SCN-156: an admitted page tell
     expect(steps.join('\n')).not.toContain('{relayPageUrl}')
   })
 
+  it('RS-103 keeps the address of its telling when the dialog opens again while RS-103 stands', async () => {
+    const built = await pastedPageStage()
+    built.loop.recommendRelayUpdates({ isRelayUpdateRecommended: false, isPageUpdateRecommended: true })
+    built.loop.raiseRelayConnectionDialog()
+    await built.repaint()
+    const steps = built.last().notices.flatMap((one) => one.nextSteps)
+    expect(steps).toContain(reasonNextStep('RS-103').replace('{relayPageUrl}', RELAY_PAGE))
+    expect(steps.join('\n')).not.toContain('{relayPageUrl}')
+  })
+
   it('no recommendation tells nothing', async () => {
     const built = await pastedPageStage()
     built.loop.recommendRelayUpdates({ isRelayUpdateRecommended: false, isPageUpdateRecommended: false })

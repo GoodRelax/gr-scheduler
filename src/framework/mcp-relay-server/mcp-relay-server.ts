@@ -207,7 +207,6 @@ interface RelayState {
   readonly origin: string
   readonly pageUrl: string
   page: WebSocketLink | null
-  // Why: the last page taken and the last version refusal, which readPageUrl tells the AI (AG-12 (4) (7)).
   admissions: AdmissionMemory
   // Why: the name the MCP client gave in initialize (clientInfo.name); the page writes under it (ED-2).
   callerName: string | null
@@ -430,12 +429,11 @@ function presentKey(state: RelayState, link: WebSocketLink, text: string): void 
   const presented = presentedKeyOf(text)
   const versions = { relayAgentApiVersion: AGENT_API_VERSION, minimumPageAgentApiVersion: MINIMUM_PAGE_AGENT_API_VERSION, recommendedPageAgentApiVersion: RECOMMENDED_PAGE_AGENT_API_VERSION }
   const admission = pageAdmissionOf(state.key, presented, versions)
+  state.admissions = admissionMemoryAfter(state.admissions, admission, state.page !== null)
   if (admission.kind === 'wrongKey' || presented === null) {
     logAt(state, 'warn', 'refused a page link without the right key')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else if (admission.kind === 'refusedForVersion') {
-    state.admissions = admissionMemoryAfter(state.admissions, admission)
-    // Why: the versions may be logged; the key never is (design-mcp-relay.md 4).
     logAt(state, 'warn', refusalLogLineOf(admission, presented, versions))
     closeWebSocket(link, admission.closeCode)
   } else if (state.page !== null) {
@@ -443,7 +441,6 @@ function presentKey(state: RelayState, link: WebSocketLink, text: string): void 
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else {
     state.page = link
-    state.admissions = admissionMemoryAfter(state.admissions, admission)
     sendText(link, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, method: PAGE_ADMITTED, params: admittedParamsOf(admission, versions) }))
     logAt(state, 'info', `a page connected (pageAgentApiVersion ${String(presented.pageAgentApiVersion)}, pageBuiltAt ${String(presented.pageBuiltAt)})`)
   }

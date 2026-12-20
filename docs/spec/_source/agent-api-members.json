@@ -232,7 +232,7 @@
      "en": [
       "Returns the address (URL) of the GRS page that GRS Relay serves, and whether a GRS page holds a connection to GRS Relay now.",
       "Call readPageUrl when the person asks for the address and before any work starts. If isPageConnected is false, open pageUrl with openPageInBrowser, or ask the person to open pageUrl in a browser (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header, so that the GRS page can connect to GRS Relay.",
-      "readPageUrl also returns isRelayUpdateRecommended and isPageUpdateRecommended, and returns connectionRefusalReason only after GRS Relay refuses a GRS page because of an Agent API version. If isRelayUpdateRecommended is true or connectionRefusalReason is relayAgentApiVersionTooOld, GRS Relay is older than the GRS page needs: ask the person to download the latest GRS Relay from the download page and reinstall GRS Relay. If isPageUpdateRecommended is true or connectionRefusalReason is pageAgentApiVersionTooOld, the GRS page is older than GRS Relay needs: ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.",
+      "readPageUrl also returns isRelayUpdateRecommended and isPageUpdateRecommended, and returns connectionRefusalReason only after GRS Relay refuses a GRS page because of an Agent API version. If isRelayUpdateRecommended is true or connectionRefusalReason is relayAgentApiVersionTooOld, GRS Relay is older than the version that the GRS page recommends or needs: ask the person to download the latest GRS Relay from the download page and reinstall GRS Relay. If isPageUpdateRecommended is true or connectionRefusalReason is pageAgentApiVersionTooOld, the GRS page is older than the version that GRS Relay recommends or needs: ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.",
       "readPageUrl answers even before a GRS page connects. pageUrl changes each time GRS Relay starts."
      ]
     },
@@ -253,7 +253,7 @@
     "returns": "PageOpeningOutcome",
     "carries": {
      "ja": [
-      "取次が自分で、人の PC の既定のブラウザーで、`AM-36` が返すのと同じアドレスの全部（`pageUrl`）を開き、`pageUrl` と `isPageConnected` を返す（CR-880）。",
+      "取次が自分で、人の PC の既定のブラウザーで、`AM-36` が返すのと同じアドレスの全部（`pageUrl`）を開き、`pageUrl`・`isPageConnected`・`isRelayUpdateRecommended`・`isPageUpdateRecommended` と、版で断った後は `connectionRefusalReason` を返す（CR-880）。",
       "いまページが取次に繋がっているとき、取次は何も開かずに、`isPageConnected` を真として返す —— 取次は 2 つ目のページを断る（表 T-035 の `AG-12` の ③）。",
       "開いたページは、人がそのページで `IC-20` を押して `Agent API` を有効にするまで、取次に繋がらない —— 開いた直後の `isPageConnected` は偽である。",
       "人が `IC-20` を押すまでの間にもう一度呼ばれると、取次はもう 1 つタブを開く —— 説明は、AI に 1 回だけ呼ばせ、待つ間は `AM-36` を呼ばせる。",
@@ -261,7 +261,7 @@
       "ページは `AM-37` を持たない（表 T-035 の `AG-12` の ④）。"
      ],
      "en": [
-      "Opens pageUrl, the whole address (URL) of the GRS page that GRS Relay serves, in the default browser of the person's computer, and returns pageUrl and isPageConnected.",
+      "Opens pageUrl, the whole address (URL) of the GRS page that GRS Relay serves, in the default browser of the person's computer, and returns pageUrl, isPageConnected, isRelayUpdateRecommended, isPageUpdateRecommended and, after a refusal, connectionRefusalReason.",
       "Call openPageInBrowser once instead of asking the person to copy pageUrl into a browser. openPageInBrowser takes no argument: GRS Relay opens only pageUrl.",
       "If a GRS page already holds a connection to GRS Relay, GRS Relay opens nothing and answers isPageConnected true: GRS Relay accepts one GRS page at a time.",
       "Right after the browser opens the GRS page, isPageConnected is false: the GRS page connects to GRS Relay only after the person opens a document in the GRS page and presses the Agent API button in the page header. Ask the person to do the two steps.",
@@ -2865,7 +2865,7 @@
       "name": "connectionRefusalReason",
       "type": "'relayAgentApiVersionTooOld' | 'pageAgentApiVersionTooOld'",
       "meaning": {
-       "ja": "取次が最後の接続を版で断り、その後にページを受け入れていないときだけ持つ —— 取次が古くて断ったとき `relayAgentApiVersionTooOld`、ページが古くて断ったとき（CR-905 より前のページを閉じる符号 4000 で断ったときも）`pageAgentApiVersionTooOld`（同上）"
+       "ja": "ページが繋がっていない間に取次が接続を版で断り、その後にページを受け入れていないときだけ持つ —— 取次が古くて断ったとき `relayAgentApiVersionTooOld`、ページが古くて断ったとき（CR-905 より前のページを閉じる符号 4000 で断ったときも）`pageAgentApiVersionTooOld`（同上）"
       },
       "optional": true
      }
@@ -2923,7 +2923,7 @@
         "name": "connectionRefusalReason",
         "type": "'relayAgentApiVersionTooOld' | 'pageAgentApiVersionTooOld'",
         "meaning": {
-         "ja": "取次が最後の接続を版で断り、その後にページを受け入れていないときだけ持つ —— 取次が古くて断ったとき `relayAgentApiVersionTooOld`、ページが古くて断ったとき（CR-905 より前のページを閉じる符号 4000 で断ったときも）`pageAgentApiVersionTooOld`（同上）"
+         "ja": "ページが繋がっていない間に取次が接続を版で断り、その後にページを受け入れていないときだけ持つ —— 取次が古くて断ったとき `relayAgentApiVersionTooOld`、ページが古くて断ったとき（CR-905 より前のページを閉じる符号 4000 で断ったときも）`pageAgentApiVersionTooOld`（同上）"
         },
         "optional": true
        }

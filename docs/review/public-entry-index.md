@@ -2731,7 +2731,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `openPageResultOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#openPageResultOf` | -- | async function openPageResultOf( opening: PageOpening, member: string, connectionStatus: () => Readonly<Record<string, unknown>>, ): Promise<McpToolResult> |
 | `PageOpening` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#PageOpening` | -- | interface PageOpening |
 | `AdmissionMemory` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#AdmissionMemory` | -- | interface AdmissionMemory |
-| `admissionMemoryAfter` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admissionMemoryAfter` | -- | function admissionMemoryAfter(memory: AdmissionMemory, admission: RefusedForVersion \| Taken): AdmissionMemory |
+| `admissionMemoryAfter` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admissionMemoryAfter` | -- | function admissionMemoryAfter(memory: AdmissionMemory, admission: PageAdmission, isPageHeld: boolean): AdmissionMemory |
 | `admittedParamsOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admittedParamsOf` | -- | function admittedParamsOf(admission: Taken, versions: RelayVersions): Readonly<Record<string, unknown>> |
 | `CLOSE_REFUSED_FOR_PAGE_VERSION` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#CLOSE_REFUSED_FOR_PAGE_VERSION` | -- | const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001 |
 | `CLOSE_REFUSED_FOR_RELAY_VERSION` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#CLOSE_REFUSED_FOR_RELAY_VERSION` | -- | const CLOSE_REFUSED_FOR_RELAY_VERSION = 4000 |

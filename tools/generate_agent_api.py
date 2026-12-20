@@ -122,6 +122,10 @@ def load():
     return doc
 
 
+# The Agent API version restarted at 1.0.0 (JDG-4698); a bound no row raises is 1.0.0 (CR-905 12.3).
+FIRST_AGENT_API_VERSION = '1.0.0'
+
+
 def semver_of(text):
     """'1.10.0' -> (1, 10, 0); the manuscript schema has checked the form (IMPS-1012).
 
@@ -142,13 +146,16 @@ def newest_version_with(rows, key, actions):
 def lower_bounds(rows, own_version):
     """The four lower bounds of AG-12 (7), from the ledger rows up to the own version (CR-905 12.3).
 
-    Stops when the rows are not in ascending order, when the last row is not the
+    Stops when the first row is not 1.0.0, when the rows are not in ascending order, when the last row is not the
     own version, when a row that raises the major does not refuse in both
     directions, or when a bound is newer than the own version -- GRS Relay would
     then refuse the page it serves itself.
 
     @purity non-pure
     """
+    if rows[0]['agentApiVersion'] != FIRST_AGENT_API_VERSION:
+        stop('%s: the first row must be %s, the bound when no row refuses or recommends'
+             % (REL_REVISIONS, FIRST_AGENT_API_VERSION))
     versions = [semver_of(row['agentApiVersion']) for row in rows]
     if any(later <= earlier for earlier, later in zip(versions, versions[1:])):
         stop('%s: the agentApiVersion of the rows must rise strictly, oldest first' % REL_REVISIONS)
@@ -160,7 +167,7 @@ def lower_bounds(rows, own_version):
             stop('%s: the row %s raises the major, which breaks the calls, so it refuses in both directions'
                  % (REL_REVISIONS, row['agentApiVersion']))
     held = [row for row in rows if semver_of(row['agentApiVersion']) <= semver_of(own_version)]
-    first = rows[0]['agentApiVersion']
+    first = FIRST_AGENT_API_VERSION
     minimum_relay = newest_version_with(held, 'whenRelayIsOlder', ('refuse',)) or first
     minimum_page = newest_version_with(held, 'whenPageIsOlder', ('refuse',)) or first
     bounds = {

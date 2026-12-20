@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 556 | 7129 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 556 | 7132 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 215 | 1446 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 293 | 5109 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1091 | 13808 | 13 | 1 | 14 | 6 |
+| **all** | | | 1091 | 13811 | 13 | 1 | 14 | 6 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -655,7 +655,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-826-fr-133-no-question-mark-or-flame-on-a-task-not-due-yet.contract.test.ts` | 14 | FR-133 | - | T-310 | DG-1, DG-2, DG-3, DT-1, DW-1, DX-6, DX-7, DX-8 | - | - | - | - |
 | `tests/contract/cr-827-the-image-prompt-hands-the-schema-as-a-file.contract.test.ts` | 10 | FR-068 | - | T-008, T-024 | CHN-2, IC-2, IC-115, IO-10 | - | - | - | - |
 | `tests/contract/cr-830-a-plan-end-takes-the-margin-of-a-dependency-line.test.ts` | 6 | FR-104 | - | T-266 | GA-2, GA-19, RP-1, S-253, S-285 | - | - | - | - |
-| `tests/contract/cr-846-the-relay-answers-its-page-address-with-read-page-url.contract.test.ts` | 14 | - | - | - | AG-12, AM-36, AV-23 | - | - | - | - |
+| `tests/contract/cr-846-the-relay-answers-its-page-address-with-read-page-url.contract.test.ts` | 16 | - | - | - | AG-12, AM-36, AV-23 | - | - | - | - |
 | `tests/contract/cr-850-the-status-line-the-cursors-and-the-grabs-snap-to-fifteen-minutes.contract.test.ts` | 18 | FR-046 | - | T-378 | CU-3, SG-1, SG-2, TX-3, WT-4 | - | - | - | - |
 | `tests/contract/cr-851-agent-api-show-mode-commands.contract.test.ts` | 14 | FR-028, FR-100 | VT-2 | T-328 | AT-153, AV-3, AV-4, AV-22, CM-26, CM-28, CM-72, CM-73, CM-102, CM-113, CM-114, CM-115, CM-116, HF-2, HF-3, HF-8, HF-10, HF-11, HF-12, HF-13, HF-16, IC-58, IC-59, IC-74, IC-77, IC-78, IC-90, IC-92 | - | - | - | - |
 | `tests/contract/cr-851-apply-3-rulings.contract.test.ts` | 16 | - | - | T-050 | AT-148, CM-27, MR-4, RS-25 | - | - | - | - |
@@ -684,7 +684,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-871-the-schedule-filter-does-not-arm-the-folding-controls.test.ts` | 20 | FR-029 | - | - | HF-10, HF-11, HF-12, HF-13, IC-58, IC-74, IC-77, IC-78, IC-90, IC-92, TD-2, TD-4, TD-5, TD-8 | - | - | - | - |
 | `tests/contract/cr-876-the-notification-box-is-painted-yellow.contract.test.ts` | 7 | - | - | - | NT-7, NT-8, NT-10, S-148, S-149, S-150, S-641, S-642, S-643, U-61, U-62 | - | - | - | - |
 | `tests/contract/cr-880-the-relay-opens-the-grs-page-in-the-default-browser.contract.test.ts` | 13 | - | - | - | AG-12, AM-37, AV-24 | - | - | - | - |
-| `tests/contract/cr-882-a-page-without-a-relay-key-connects-to-grs-relay-afterwards.contract.test.ts` | 47 | FR-080 | VT-2 | T-109, T-280, T-296 | AG-12, AG-14, AM-2, EP-25, IC-20, NT-1, PO-7, QN-18, QN-19, RS-27, RS-99, RS-100, RS-102, RS-103, S-99g, S-350, U-69 | - | - | - | - |
+| `tests/contract/cr-882-a-page-without-a-relay-key-connects-to-grs-relay-afterwards.contract.test.ts` | 48 | FR-080 | VT-2 | T-109, T-280, T-296 | AG-12, AG-14, AM-2, EP-25, IC-20, NT-1, PO-7, QN-18, QN-19, RS-27, RS-99, RS-100, RS-102, RS-103, S-99g, S-350, U-69 | - | - | - | - |
 | `tests/contract/cr-883-the-selected-dependency-line-is-drawn-in-front-of-the-labels.test.ts` | 8 | FR-110 | - | T-020 | SL-8, ZO-4, ZO-5, ZO-10 | - | - | - | - |
 | `tests/contract/cr-887-cr-888-a-name-off-the-left-edge-is-pulled-to-the-edge.contract.test.ts` | 31 | FR-098, FR-109 | - | T-272 | GR-10, GR-11, LP-2, LP-5, PE-8, PE-10, RF-1, RF-3, S-31, S-646 | - | - | - | - |
 | `tests/contract/cr-890-the-pressed-agent-api-entry-means-grs-relay-took-the-page.contract.test.ts` | 19 | - | VT-2 | T-296 | AG-12, EN-2, EN-9, IC-20, S-153, S-183, S-235, S-647 | - | - | - | - |

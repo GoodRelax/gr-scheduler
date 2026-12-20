@@ -356,9 +356,13 @@ type RelayLoopMembers = Pick<
 export function relayConnectionOf(
   parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask' | 'readSession' | 'raiseNotice'>,
   slot: ReturnType<typeof relayLinkSlotOf>,
-): { readonly checkRelayAddress: () => void; readonly readHeldAddress: () => string; readonly loopMembers: RelayLoopMembers } {
+): {
+  readonly checkRelayAddress: () => void; readonly readHeldAddress: () => string; readonly readRelayPageAddressTold: () => string | null
+  readonly loopMembers: RelayLoopMembers
+} {
   let aim: ((text: string) => boolean) | null = null
   let held = ''
+  let relayPageAddressTold: string | null = null
   /** @purity non-pure */
   const raise = (): void => {
     parts.sendToSession({ type: 'relayConnectionAsked' }, null)
@@ -383,7 +387,7 @@ export function relayConnectionOf(
       else if (isAdmittedIn(before) !== isAdmittedIn(parts.readSession())) parts.ask()
     },
     watchPastedRelayAddress: (next) => void (aim = next),
-    recommendRelayUpdates: relayUpdateTellerOf(parts),
+    recommendRelayUpdates: relayUpdateTellerOf(parts, () => void (relayPageAddressTold = relayPageAddressOf(held))),
     /** @purity non-pure */
     raiseRelayConnectionDialog: () => {
       held = ''
@@ -396,14 +400,14 @@ export function relayConnectionOf(
       parts.ask()
     },
   }
-  return { checkRelayAddress, readHeldAddress: () => held, loopMembers }
+  return { checkRelayAddress, readHeldAddress: () => held, readRelayPageAddressTold: () => relayPageAddressTold, loopMembers }
 }
 
 // Spec: AG-12, RS-102, RS-103
-// Why: each recommendation is told once while the page stays open; telling it on every reconnect makes the person
-// dismiss it again and again (AG-12 (2)).
+// Why: each recommendation is told once while the page stays open (AG-12 (2)); RS-103 keeps the address of its own
+// telling, as the held address goes when the dialog opens again while RS-103 stands.
 /** @purity non-pure */
-function relayUpdateTellerOf(parts: Pick<FrameLoopParts, 'raiseNotice'>): RelayLoopMembers['recommendRelayUpdates'] {
+function relayUpdateTellerOf(parts: Pick<FrameLoopParts, 'raiseNotice'>, keepRelayPageAddress: () => void): RelayLoopMembers['recommendRelayUpdates'] {
   let isRelayUpdateTold = false
   let isPageUpdateTold = false
   return /** @purity non-pure */ (recommendation) => {
@@ -413,6 +417,7 @@ function relayUpdateTellerOf(parts: Pick<FrameLoopParts, 'raiseNotice'>): RelayL
     }
     if (recommendation.isPageUpdateRecommended && !isPageUpdateTold) {
       isPageUpdateTold = true
+      keepRelayPageAddress()
       parts.raiseNotice(PAGE_UPDATE_RECOMMENDED, null)
     }
   }

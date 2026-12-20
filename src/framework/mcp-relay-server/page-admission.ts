@@ -117,7 +117,8 @@ export function pageAdmissionOf(expectedKey: string, presented: PresentedKey | n
 }
 
 /** @purity pure */
-export function admissionMemoryAfter(memory: AdmissionMemory, admission: RefusedForVersion | Taken): AdmissionMemory {
+export function admissionMemoryAfter(memory: AdmissionMemory, admission: PageAdmission, isPageHeld: boolean): AdmissionMemory {
+  if (admission.kind === 'wrongKey' || isPageHeld) return memory
   if (admission.kind === 'refusedForVersion') return { ...memory, connectionRefusalReason: admission.connectionRefusalReason }
   const { isRelayUpdateRecommended, isPageUpdateRecommended } = admission
   return { recommendation: { isRelayUpdateRecommended, isPageUpdateRecommended }, connectionRefusalReason: null }
@@ -129,6 +130,7 @@ export function admittedParamsOf(admission: Taken, versions: RelayVersions): Rea
   return { relayAgentApiVersion: versions.relayAgentApiVersion, relayBuiltAt: RELAY_BUILT_AT, isRelayUpdateRecommended, isPageUpdateRecommended }
 }
 
+// Why: the versions may be logged; the key never is (design-mcp-relay.md 4).
 /** @purity pure */
 export function refusalLogLineOf(admission: RefusedForVersion, presented: PresentedKey, versions: RelayVersions): string {
   return `refused a page for its version (${admission.connectionRefusalReason}; pageAgentApiVersion ` +
@@ -136,7 +138,6 @@ export function refusalLogLineOf(admission: RefusedForVersion, presented: Presen
     `the relay holds ${versions.relayAgentApiVersion} and takes pages from ${versions.minimumPageAgentApiVersion})`
 }
 
-// Spec: AM-36, AM-37, AV-23, AV-24
 /** @purity pure */
 export function connectionStatusOf(memory: AdmissionMemory, isPageConnected: boolean): Readonly<Record<string, unknown>> {
   return {

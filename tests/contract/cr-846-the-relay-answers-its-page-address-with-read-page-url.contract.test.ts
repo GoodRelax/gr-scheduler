@@ -414,6 +414,26 @@ describe('CR-905 AG-12 (7) / AV-23: readPageUrl tells why GRS Relay refused the 
     expect(Object.keys(answer)).not.toContain('connectionRefusalReason')
   })
 
+  it('a wrong key after a version refusal keeps connectionRefusalReason: a wrong key says nothing of a version', async () => {
+    const started = await startRelay()
+    const refused = await presentVersions(started, { pageAgentApiVersion: '0.9.0' })
+    expect(await closeCodeOf(refused)).toBe(CLOSE_REFUSED_FOR_PAGE_VERSION)
+    const stranger = await openSocket(started.relay.port, answerEverything)
+    stranger.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...RELAY_PAGE_VERSIONS } })
+    expect(await closeCodeOf(stranger)).toBe(1008)
+    expect((await readPageUrl(started.client))['connectionRefusalReason']).toBe('pageAgentApiVersionTooOld')
+  })
+
+  it('an older second page refused while a page is connected writes no connectionRefusalReason', async () => {
+    const started = await startRelay()
+    await connectPage(started, answerEverything)
+    const second = await presentVersions(started, { pageAgentApiVersion: '0.9.0' })
+    expect(await closeCodeOf(second)).toBe(CLOSE_REFUSED_FOR_PAGE_VERSION)
+    const answer = await readPageUrl(started.client)
+    expect(answer['isPageConnected']).toBe(true)
+    expect(Object.keys(answer)).not.toContain('connectionRefusalReason')
+  })
+
   it('a wrong key leaves no connectionRefusalReason: the key is not a version', async () => {
     const started = await startRelay()
     const page = await openSocket(started.relay.port, answerEverything)

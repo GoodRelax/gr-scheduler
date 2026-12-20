@@ -30199,8 +30199,8 @@
     "ja": "connectionRefusalReason"
    },
    "definition": {
-    "en": "Why GRS Relay refused the last connection of a GRS page because of an Agent API version: relayAgentApiVersionTooOld or pageAgentApiVersionTooOld. The answers of readPageUrl and openPageInBrowser carry connectionRefusalReason only while no GRS page has connected after the refusal.",
-    "ja": "GRS Relay が GRS のページの最後の接続を版で断った理由。relayAgentApiVersionTooOld か pageAgentApiVersionTooOld。readPageUrl・openPageInBrowser の答えは、断った後に GRS のページが繋がるまでの間だけ connectionRefusalReason を持つ。"
+    "en": "Why GRS Relay refused a connection because of an Agent API version while no GRS page held a connection: relayAgentApiVersionTooOld or pageAgentApiVersionTooOld. The answers of readPageUrl and openPageInBrowser carry connectionRefusalReason only while no GRS page has connected after the refusal.",
+    "ja": "GRS のページが繋がっていない間に、GRS Relay が接続を版で断った理由。relayAgentApiVersionTooOld か pageAgentApiVersionTooOld。readPageUrl・openPageInBrowser の答えは、断った後に GRS のページが繋がるまでの間だけ connectionRefusalReason を持つ。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
