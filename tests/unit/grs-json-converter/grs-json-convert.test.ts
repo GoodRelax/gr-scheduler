@@ -349,9 +349,14 @@ describe('JCR-26 / JCR-7 skipped', () => {
     if (fixtureVersion === SEMVER_VERSION) {
       expect(p.skipped.map((s) => s.version)).toEqual(['1.0.0'])
       expect(r.status).toBe(0)
+    } else if (/^1\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(String(fixtureVersion))) {
+      // Why: JCR-28 / JCR-30; a newer minor or patch of the same major is skipped with its own value.
+      expect(p.skipped.map((s) => s.version)).toEqual([fixtureVersion])
+      expect(r.status).toBe(0)
     } else {
-      // Why: JCR-28 makes a newer minor of the same major skipped too; anything else no row matches fails.
-      expect(p.skipped.length + p.failed.length).toBe(1)
+      // Why: JCR-4 step 4 makes a value no row of table 1 matches an unknown version, which fails.
+      expect(p.failed).toHaveLength(1)
+      expect(r.status).toBe(1)
     }
     expect(filesIn(join(cwd, 'out'))).toEqual([])
   })

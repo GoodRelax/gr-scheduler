@@ -116,7 +116,7 @@ GRS は、GRS が読める形式の GRS JSON のファイルだけを開きま�
 
 | しかた | 向いている場面 |
 |---|---|
-| ブラウザで [変換のページ](https://goodrelax.github.io/gr-scheduler/grs-json-converter/?lang=ja) を使う | ファイルを 1 つずつ変換する |
+| ブラウザで [変換ページ](https://goodrelax.github.io/gr-scheduler/grs-json-converter/?lang=ja) を使う | ファイルを 1 つずつ変換する |
 | PC でバッチのコマンド（Node.js）を動かす | たくさんのファイルをまとめて変換する |
 
 ## ブラウザで変換する
@@ -159,7 +159,7 @@ GRS は、GRS が読める形式の GRS JSON のファイルだけを開きま�
 
 ## 変換したファイル
 
-- 名は、元の名から `.json` を除き、`.` と版の名と `.json` を付けたものです（`plan.json` → `plan.1.0.0.json`。前の変換ページが書いた先行 β 版のファイル `plan.beta.json` → `plan.beta.1.0.0.json`）。
+- 名は、元の名から末尾の `.json` を除き、`.` と版の名と `.json` を付けたものです（`plan.json` → `plan.1.0.0.json`。前の変換ページが書いた先行 β 版のファイル `plan.beta.json` → `plan.beta.1.0.0.json`）。
 - 変換先は GRS JSON 1.0.0 だけです。GRS JSON 1.0.0 のファイルと、メジャーが同じでより新しい版（1.1.0 など）のファイルは変換が要りません。コマンドは、変換が要らないファイルを `skipped` とし、ファイルの `grsJsonVersion` を出します。
 - 意味を変えた値や、新しい版に移せなかった値は、変換の注として英語で並べます。
 
