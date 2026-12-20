@@ -37,7 +37,7 @@
 5. ⭐ **`grsJsonVersion` のメジャーが `JCV-3` と同じで、値が `1.0.0` より新しい文書（将来の `1.1.0`）は `JCV-3` の版と見て、「もう最新の版」（`JCW-20`、コマンドは `skipped`）とする（`JCR-28`）。** `JDG-4702` で、同じメジャーの GRS が中身で判じて開く。変換器は新しいマイナーの鍵を知らないので、書き換えない。
 6. ⭐ **semver の版の画面の表示は、ファイルの値を差し込んだ「GRS JSON {値}」だけにする（`JCW-18`）。** `JCW-15` の形（画面の名に判じるキーと値を添える）では「GRS JSON 1.0.0（grsJsonVersion 1.0.0）」と同じ数が 2 度出る。ファイルの値を差し込むので、`1.1.0` の文書は「GRS JSON 1.1.0」と出る（0 節 ③ の 5）。⚠️ 表示の語は BGQA76 の問 3 の表の最後の行でオーナーに見せた。
 7. ⭐ **`--to beta`（先行 β）と `--to alpha` は使い方の誤り（`JCR-24`、何も書かず終了コード 2）にする。** どちらも変換先でないため（0 節 ③ の 1）。今は `--to alpha` が入力ごとの `skipped`（`JCR-26`）か `failed`（`JCR-25`）で、`--to beta` は先行 β に変換する。理由の英語の文は `JCR-31`（1.1 節の ④）で決め、BGQA76 の問 3 の表でオーナーに見せた。外に出るコマンドの文なので、Opus 5.5 high が確かめる。
-8. ⭐ **入手のページ `docs/download/index.html` の節 `#alpha-files`・`#alpha-files-ja`（見出しと段落）をやめ、版の表示（`<p class="small">Version …`・`<p class="small">版 …`）のすぐ下に、小さな 1 行（`<p class="small">`）を英日に 1 つずつ置く（1.1 節の ⑨）。** BGQA76 の問 3 の追加でオーナーが「推奨どおりで良いがバージョン表示の下に小さく書くだけで良いよ。大多数の人には関係ないし。旧版使いの人には変換ページが出るし。」と答えた。今の文は「β 版に変換してから」で、問 1 の a の後は版の名 `beta` が先行 β を指すので、誤った案内になる。1 行は推奨の文（BGQA76 の問 3 の表）を 1 文に縮めた物で、変換ページへのリンクを残す（BOSS-Coordinator の勧めに、オーナーは反対していない）。節は main に無い（`git show origin/main:docs/download/index.html | grep -c alpha-files` → 0）ので、一度出した文を壊さない。節の id を指す所は、記録のほかに無い（`git grep -n "#alpha-files" -- src tests docs` → `rulings.md` の `JDG-4332` の 1 行だけ。変換器の仕様の 6 節の表も、済んだ移し替えの記録として節の名を書く）。
+8. ⭐ **入手のページ `docs/download/index.html` の節 `#alpha-files`・`#alpha-files-ja`（見出しと段落）をやめ、版の表示（`<p class="small">Version …`・`<p class="small">版 …`）と、その下の開き方と更新の仕方の段落の後に、小さな 1 行（`<p class="small">`）を英日に 1 つずつ置く（1.1 節の ⑨）。** BGQA76 の問 3 の追加でオーナーが「推奨どおりで良いがバージョン表示の下に小さく書くだけで良いよ。大多数の人には関係ないし。旧版使いの人には変換ページが出るし。」と答えた。今の文は「β 版に変換してから」で、問 1 の a の後は版の名 `beta` が先行 β を指すので、誤った案内になる。1 行は推奨の文（BGQA76 の問 3 の表）を 1 文に縮めた物で、変換ページへのリンクを残す（BOSS-Coordinator の勧めに、オーナーは反対していない）。節は main に無い（`git show origin/main:docs/download/index.html | grep -c alpha-files` → 0）ので、一度出した文を壊さない。節の id を指す所は、記録のほかに無い（`git grep -n "#alpha-files" -- src tests docs` → `rulings.md` の `JDG-4332` の 1 行だけ。変換器の仕様の 6 節の表も、済んだ移し替えの記録として節の名を書く）。
 9. ⭐ **semver の書式に合わない `grsJsonVersion`（`1.0`・`01.0.0`・`1.0.0-beta`）は、今の `JCW-21`（知らない版。新しい版かもしれない）のまま出す。** 書式の誤りに合う語を足すと新しい外の文が要り、GRS 本体は同じ文書を `RS-25` で断る（`CR-905` の 0 節 ③ の 11）。変換のページは、書式の誤ったファイルを直す道具ではない。
 
 ---
@@ -58,8 +58,8 @@
 | ⑧ | コマンドの `skipped` の行 | `JCR-27`、`JCR-30`（新） | 変換器の仕様の 5 節、`grs-json-convert.mjs` |
 | ⑨ | 入手のページの節をやめ、版の表示の下に小さな 1 行 | — | `docs/download/index.html` の `#alpha-files`・`#alpha-files-ja` と、版の表示の行（英 `Version …`・日 `版 …`） |
 | ⑩ | 説明書 | — | `tools/grs-json-converter/README.md`（33 行目と 122 行目の `--to beta` の例を `JCP-8` の例に、例の説明を `JCW-37` の文に、版の説明を表 1 の名に） |
-| ⑫ | `JCS-1` の英語の注と断る理由の 30 か所の呼び方（BGQA76 の問 4） | — | `alpha-to-beta.mjs`、`MAPPING.md`、`tests/unit/grs-json-converter/alpha-to-beta.test.ts`、差分の試験 `differential/alpha-beta-differential.mts`（文を比べる所があれば） |
 | ⑪ | 波 1 が置いた仮の置き直しを外す（`CR-905` の 1.3 節） | — | `tests/unit/grs-json-converter/beta-opens.ts` の `withRunningRootVersion`、`tools/generate_startup_template.py` の `PRE_RELEASE_ROOT_KEY`・`PRE_RELEASE_DROPPED_KEYS` の置き直し（`JCS-2` を通す形に替える） |
+| ⑫ | `JCS-1` の英語の注と断る理由の 30 か所の呼び方（BGQA76 の問 4） | — | `alpha-to-beta.mjs`、`MAPPING.md`、`tests/unit/grs-json-converter/alpha-to-beta.test.ts`、差分の試験 `differential/alpha-beta-differential.mts`（文を比べる所があれば） |
 
 ### 1.1 変換器の仕様に当てる文
 
@@ -142,14 +142,16 @@ BGQA76 の答え（問 1〜4 の a）を当てた文である。
 **⑨ 入手のページの小さな 1 行**（BGQA76 の問 3 の追加。外の文なので Reviewer が規則 07 で確かめる）
 
 - 節 `#alpha-files`（英の `<h2>` と `<p>`）と `#alpha-files-ja`（日の `<h2>` と `<p>`）を消す。
-- 英の版の表示 `<p class="small">Version <span data-built-at>…</span> (UTC)</p>` のすぐ下に、次の 1 行を置く:<br>`<p class="small">To open a file saved by the alpha GRS or by the early beta GRS, convert the file to GRS JSON 1.0.0 first on the <a href="https://goodrelax.github.io/gr-scheduler/grs-json-converter/" rel="noreferrer noopener" target="_blank">GRS JSON Version Converter</a> page.</p>`
-- 日の版の表示 `<p class="small">版 <span data-built-at>…</span>（UTC）</p>` のすぐ下に、次の 1 行を置く:<br>`<p class="small">α 版と先行 β 版の GRS が保存したファイルは、先に <a href="https://goodrelax.github.io/gr-scheduler/grs-json-converter/?lang=ja" rel="noreferrer noopener" target="_blank">GRS JSON バージョンコンバーター</a>のページで GRS JSON 1.0.0 に変換してから開いてください。</p>`
+- 英の版の表示 `<p class="small">Version <span data-built-at>…</span> (UTC)</p>` の下で、すぐ下の段落（`Open the downloaded GRS.html in Google Chrome or Microsoft Edge. …`）の後に、次の 1 行を置く（大多数の人が読む開き方と更新の仕方を先に置く。PR 138 の 2 回目のレビューの s3）:<br>`<p class="small">To open a file saved by the alpha GRS or by the early beta GRS, convert the file to GRS JSON 1.0.0 first on the <a href="https://goodrelax.github.io/gr-scheduler/grs-json-converter/" rel="noreferrer noopener" target="_blank">GRS JSON Version Converter</a> page.</p>`
+- 日の版の表示 `<p class="small">版 <span data-built-at>…</span>（UTC）</p>` の下で、すぐ下の段落（「ダウンロードした GRS.html は、Google Chrome か Microsoft Edge で開いてください。…」）の後に、次の 1 行を置く:<br>`<p class="small">α 版と先行 β 版の GRS が保存したファイルは、先に <a href="https://goodrelax.github.io/gr-scheduler/grs-json-converter/?lang=ja" rel="noreferrer noopener" target="_blank">GRS JSON バージョンコンバーター</a>のページで GRS JSON 1.0.0 に変換してから開いてください。</p>`
 - 消える段落の 3 文目（変換はブラウザの中で行い、ファイルをアップロードしない旨）は 1 行に入れない。変換ページの `JCW-5` が同じことを目立つ枠で言う。
 - 1 行は GRS の造りの段階の名（「β 版の GRS」）を使わない。変換ページの `JCW-4` は「今の GRS」と呼ぶ。
 
 **⑫ `JCS-1` の英語の注と断る理由**（BGQA76 の問 4 の a）
 
 - `alpha-to-beta.mjs` の `notes.add` と `Refusal` の文のうち、`beta` を含む 30 か所（`grep -nE "(notes\.add|Refusal\()" tools/grs-json-converter/alpha-to-beta.mjs | grep -ci beta`、develop `3a375877`）で、「the beta」を「GRS JSON 1.0.0」に、「the beta shape」を「the GRS JSON 1.0.0 shape」に替える。⭐ α のファイルの変換先はいつも `JCV-3` なので（0 節 ③ の 1）、`JCS-1` の注は 1.0.0 の出力の下にだけ出る。
+- 2194 行目の注の `not beta status keys`（「the」が無く、上の決まりに当たらない）は `not GRS JSON 1.0.0 status keys` にする。30 か所はこの 1 か所を含む（`grep … | grep -ci beta` の数）。
+- 替えない物: 567・690・734・880 行目の文字列 `grs-alpha-to-beta …` は UUID を作る種で、外に出る文ではない（替えると変換した文書の id が変わる）。1675 行目の `Full task name (cut to 512 characters by the alpha-to-beta converter): …` は注ではなく変換した文書に書く文で、名は段 `JCS-1` の変換器を指し誤りではないので残す。行の番号は develop `3a375877` の `alpha-to-beta.mjs` で数えた。
 - `notAlphaDocument` の文は `The file is not an alpha GRS JSON document: the file has schemaVersionUtc.` にする（`JCR-6` が先に版を判じるので、通常は届かない。今の文の「Open the file in GRS as it is.」は、β の GRS が先行 β を開かないので誤った案内になる）。
 - `MAPPING.md` の注の文と、文を比べる試験を同じに直す。文の意味（何を切り詰め、何を断るか）は変えない。Opus 5.5 high が規則 07 の指示代名詞の決まりで確かめる。
 
@@ -278,7 +280,7 @@ Implementer の PR では、加えて `python tools/grs-json-converter/build_con
 | 1 | 本 CR と BGQA76 | Designer（本スレッド） |
 | 2 | BGQA76 の答えを本 CR に当てる（済み、2026-12-20） | Designer（本スレッド） |
 | 3 | `CR-905` の波 1（PR 137）が develop に着地 | Integrator |
-| 4 | 1 節の ①〜⑪ を同じ PR で当てる | Implementer（Opus 5.5 high。版の名・刊行する JSON・外の文に触れる） |
+| 4 | 1 節の ①〜⑫ を同じ PR で当てる | Implementer（Opus 5.5 high。版の名・刊行する JSON・外の文に触れる） |
 | 5 | Verifier（1.2 節の場面）。外の文と名は Opus 5.5 high が確かめる | Verifier |
 
 ## 5. 台帳に書いてほしい文（Integrator へ）
@@ -305,3 +307,11 @@ Implementer の PR では、加えて `python tools/grs-json-converter/build_con
 | 小 m7 当てる裁定 | `JDG-4704`・`JDG-4710`・`JDG-4713` を足した |
 | 小 m8 英語と README | `JCW-22` を `none of A, B, or C` にした。⑩ に README の行（33 行目・122 行目）と、`JCW-4`・`JCW-37` の文を使うことを書いた |
 | 参考 ③ の 4 のメジャーを上げる CR | ③ の 4 に一言足した |
+
+## 7. PR 138 の 2 回目のレビューへの対応（小 3）
+
+| 指摘 | 当てたこと |
+|:---|:---|
+| 小 s1 4 節が ①〜⑪ のまま | 4 節を ①〜⑫ にし、1 節の表の ⑪ と ⑫ を番号の順に並べた |
+| 小 s2 2194 行目の `not beta status keys` | 1.1 節の ⑫ に 2194 行目の文と、替えない物（UUID の種 4 か所・1675 行目の文）を書いた |
+| 小 s3 入手のページの 1 行の位置 | 開き方と更新の仕方の段落の後に置く形にした（0 節 ③ の 8 と 1.1 節の ⑨） |
