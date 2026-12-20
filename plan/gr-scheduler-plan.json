@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.0.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-20T10:41:47Z",
-    "documentUpdatedAt": "2026-12-20T10:41:47Z",
+    "scheduleDataUpdatedAt": "2026-12-20T16:25:38Z",
+    "documentUpdatedAt": "2026-12-20T16:25:38Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-20T19:45:00"
+      "statusDate": "2026-12-21T01:25:00"
     },
     "calendars": [
       {
@@ -7679,11 +7679,13 @@
       {
         "uid": 688,
         "name": "🌑 新レビュー基準の適用の完了",
-        "start": "2026-12-20T19:45:00",
-        "finish": "2026-12-20T19:45:00",
+        "start": "2026-12-20T21:59:00",
+        "finish": "2026-12-20T21:59:00",
         "resumeValid": false,
         "milestone": true,
-        "percentComplete": 0,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T21:59:00",
+        "actualFinish": "2026-12-20T21:59:00",
         "notes": "pmo-9 2026-12-03T09:34: completion milestone of the task group 「新レビュー基準の適用(段 4〜7)」 (owner 12-03). It waits the last tasks of that group; PMO recomputes its date and completion each round.",
         "siblingIndex": 36,
         "grs": {
@@ -8365,11 +8367,13 @@
       {
         "uid": 689,
         "name": "🌑 実装の完成",
-        "start": "2026-12-20T19:45:00",
-        "finish": "2026-12-20T19:45:00",
+        "start": "2026-12-20T21:59:00",
+        "finish": "2026-12-20T21:59:00",
         "resumeValid": false,
         "milestone": true,
-        "percentComplete": 0,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T21:59:00",
+        "actualFinish": "2026-12-20T21:59:00",
         "notes": "pmo-9 2026-12-03T09:34: completion milestone of the task group 「実装」 (owner 12-03). It waits the last tasks of that group; PMO recomputes its date and completion each round.",
         "siblingIndex": 38,
         "grs": {
@@ -8476,8 +8480,8 @@
       {
         "uid": 690,
         "name": "🌑 試験の完了",
-        "start": "2026-12-20T21:40:00",
-        "finish": "2026-12-20T21:40:00",
+        "start": "2026-12-21T06:55:00",
+        "finish": "2026-12-21T06:55:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -8557,8 +8561,8 @@
       {
         "uid": 751,
         "name": "🌑 grs-beta.html と変換ページの公開の完了",
-        "start": "2026-12-21T07:20:00",
-        "finish": "2026-12-21T07:20:00",
+        "start": "2026-12-21T07:12:00",
+        "finish": "2026-12-21T07:12:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -8670,12 +8674,12 @@
       {
         "uid": 234,
         "name": "🌑 β版リリース",
-        "start": "2026-12-21T07:25:00",
-        "finish": "2026-12-21T07:25:00",
+        "start": "2026-12-21T07:17:00",
+        "finish": "2026-12-21T07:17:00",
         "milestone": true,
         "percentComplete": 0,
         "deadline": "2026-12-21T23:00:00",
-        "notes": "JDG-3001: no fixed date; the target is the deadline. pmo-10 2026-12-20T19:45: the owner agreed (19:40) to check the final build tonight 21:00-21:40 and to merge and tag 12-21 06:45-07:25. Deadline 12-21 23:00 (owner). Chain: 850 and 229 -> 228 GT-2 -> 835 -> 811 -> 230 -> 231-233. The morning slot has 5 min of slack; what does not fit moves to 21:00 (forecast 21:40).",
+        "notes": "JDG-3001: no fixed date; the target is the deadline. pmo-10 2026-12-21T01:25: deadline 12-21 23:00 (owner). One owner sitting 12-21 06:45: check 10 min, merge 10, Pages 2, publish 10 -> 07:17, with 13 min left in the slot to 07:30. If the check is not done by 07:10 or finds a defect, the merge goes to 21:00 (forecast 21:22).",
         "siblingIndex": 42,
         "grs": {
           "style": {
@@ -8727,8 +8731,8 @@
       {
         "uid": 691,
         "name": "🌑 β の関門の通過",
-        "start": "2026-12-21T07:25:00",
-        "finish": "2026-12-21T07:25:00",
+        "start": "2026-12-21T07:17:00",
+        "finish": "2026-12-21T07:17:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -15811,11 +15815,11 @@
         "uid": 626,
         "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
         "start": "2026-12-04T08:47:00",
-        "finish": "2026-12-20T21:40:00",
-        "stop": "2026-12-20T19:45:00",
+        "finish": "2026-12-21T06:55:00",
+        "stop": "2026-12-21T01:25:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 100,
+        "percentComplete": 99,
         "actualStart": "2026-12-04T08:47:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 6 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 67,
@@ -16977,10 +16981,11 @@
       {
         "uid": 835,
         "name": "🌖 オーナー: 最後の版で直しを確かめる(狭い窓と倍率・3 つの寸法の追従・版の表示を実物で)",
-        "start": "2026-12-20T21:00:00",
-        "finish": "2026-12-20T21:40:00",
+        "start": "2026-12-21T06:45:00",
+        "finish": "2026-12-21T06:55:00",
+        "resumeValid": true,
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-20T19:45: the owner agreed (19:40) to check the final build tonight after the GT-2 of 228 and before the load tests. If 228 is late, the check goes back to 12-21 06:45 and the merge to 21:00. 40 min placeholder.",
+        "notes": "pmo-10 2026-12-21T01:25: handed to the owner 12-20 22:23, no answer yet, so moved to the morning slot. 10 min (the integrator's estimate; the PMO placeholder was 40 min). If the check is not done by 07:10 or finds a defect, the merge goes to 21:00.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17571,8 +17576,11 @@
         "name": "🌑 S-541 に 1.0.0 を入れる(BGQA74 の問 4、統合役)",
         "start": "2026-12-20T19:45:00",
         "finish": "2026-12-20T20:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-20T19:35: goes in before 228, so that the GT-2 of 228 runs on the release commit. 20 min placeholder.",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T19:45:00",
+        "actualFinish": "2026-12-20T20:00:00",
+        "notes": "pmo-10 2026-12-20T22:25: PR 141 (opened 19:49, last commit 19:59), merged with 228. S-541 reads 1.0.0 in develop 1c1998ec4. The start is a PMO estimate.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17681,12 +17689,12 @@
         "uid": 627,
         "name": "🌒 β の前の合流と GT-2",
         "start": "2026-12-04T08:59:00",
-        "finish": "2026-12-21T01:00:00",
-        "stop": "2026-12-20T19:45:00",
-        "resumeValid": true,
+        "finish": "2026-12-21T01:18:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 99,
+        "percentComplete": 100,
         "actualStart": "2026-12-04T08:59:00",
+        "actualFinish": "2026-12-21T01:18:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 2 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 69,
         "grs": {
@@ -17877,11 +17885,14 @@
       {
         "uid": 228,
         "name": "🌑 最後の合流と GT-2(UI 試験の直しを入れる。PERF は 811 に分けた)",
-        "start": "2026-12-20T20:00:00",
-        "finish": "2026-12-20T21:00:00",
+        "start": "2026-12-20T21:59:00",
+        "finish": "2026-12-20T22:22:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T10:30: runs on the release version (229 first), so its GT-2 is the release GT-2. 1 h placeholder.",
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T21:59:00",
+        "actualFinish": "2026-12-20T22:22:00",
+        "notes": "pmo-10 2026-12-20T22:25: GT-2 passed on 068db98f8 (release Beta-20261220T095843Z), recorded as 1c1998ec4. The PMO plan of e3e04a26c is in it. The PC was in standby 19:46-21:56, so this slipped from 20:00-21:00.",
         "parentTaskUid": 627,
         "siblingIndex": 2,
         "grs": {
@@ -18036,10 +18047,13 @@
       {
         "uid": 811,
         "name": "🌑 負荷系の試験(PERF、オーナーが寝た後)(統合役)",
-        "start": "2026-12-20T23:00:00",
-        "finish": "2026-12-21T01:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-20T19:35: placed at 23:00 because the owner may use the PC until then; the owner wants the load tests while asleep (12-12). It can start as soon as the owner leaves the PC after 228. 2 h placeholder (PMO).",
+        "start": "2026-12-21T01:05:00",
+        "finish": "2026-12-21T01:18:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-21T01:05:00",
+        "actualFinish": "2026-12-21T01:18:00",
+        "notes": "pmo-10 2026-12-21T01:25: no operation got slower; only the known MK-2 and PG-8 stay under 60 fps. 13 min against the 2 h placeholder. Ran before the owner check, which had no answer yet.",
         "parentTaskUid": 627,
         "siblingIndex": 3,
         "grs": {
@@ -18067,12 +18081,6 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
-          },
-          {
-            "predecessorUid": 835,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
           }
         ]
       },
@@ -18080,11 +18088,11 @@
         "uid": 629,
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
         "start": "2026-12-12T09:34:00",
-        "finish": "2026-12-21T07:25:00",
-        "stop": "2026-12-20T19:45:00",
+        "finish": "2026-12-21T07:17:00",
+        "stop": "2026-12-21T01:25:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 95,
+        "percentComplete": 97,
         "actualStart": "2026-12-12T09:34:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 7 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 70,
@@ -18121,12 +18129,12 @@
         "uid": 229,
         "name": "🌑 node tools/release_version.mjs Beta・リリースノート(英日)・README の版の行",
         "start": "2026-12-12T09:34:00",
-        "finish": "2026-12-20T20:00:00",
-        "stop": "2026-12-12T09:56:00",
-        "resumeValid": true,
+        "finish": "2026-12-20T21:59:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
+        "percentComplete": 100,
         "actualStart": "2026-12-12T09:34:00",
+        "actualFinish": "2026-12-20T21:59:00",
         "notes": "pmo-10 2026-12-12T10:00: release notes drafted as PR 66 (commit 09:49), in review; the version bump stays for the integrator before 230. No longer waits 743.",
         "parentTaskUid": 629,
         "siblingIndex": 0,
@@ -18154,11 +18162,14 @@
       {
         "uid": 230,
         "name": "🌑 develop → main の PR を出す(228 の GT-2 を通ったリリースの sha。GT-2 をもう一度回さない)",
-        "start": "2026-12-21T01:00:00",
-        "finish": "2026-12-21T01:15:00",
+        "start": "2026-12-21T01:18:00",
+        "finish": "2026-12-21T01:45:00",
+        "stop": "2026-12-21T01:25:00",
+        "resumeValid": true,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T10:30: the version bump 229 goes before 228, so the 228 sha is the release sha and needs no second GT-2. 15 min (PMO). Was 1 h.",
+        "percentComplete": 26,
+        "actualStart": "2026-12-21T01:18:00",
+        "notes": "pmo-10 2026-12-21T01:25: PR 142, opened as a draft 12-20 22:31; head 098ccdd33 with the measured speed in the release notes; CI runs again. Left: CI green and out of draft before 06:45.",
         "parentTaskUid": 629,
         "siblingIndex": 1,
         "grs": {
@@ -18211,11 +18222,11 @@
       {
         "uid": 231,
         "name": "🌖 オーナー: PR を見て main へ合流する(PR が出たらすぐ、タグ・Release まで 1 回の座りで)",
-        "start": "2026-12-21T06:45:00",
-        "finish": "2026-12-21T07:00:00",
+        "start": "2026-12-21T06:55:00",
+        "finish": "2026-12-21T07:05:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T10:15: owner BGQA46 q2: bottleneck first; the owner merges, tags and releases as soon as the PR to main is out (was Sun 20:30). 30 min placeholder (PMO).",
+        "notes": "pmo-10 2026-12-21T01:25: approve and merge PR 142. 10 min placeholder (was 15).",
         "parentTaskUid": 629,
         "siblingIndex": 2,
         "grs": {
@@ -18262,11 +18273,11 @@
       {
         "uid": 232,
         "name": "🌑 Pages の配備(gh workflow run pages.yml --ref main)",
-        "start": "2026-12-21T07:00:00",
-        "finish": "2026-12-21T07:10:00",
+        "start": "2026-12-21T07:05:00",
+        "finish": "2026-12-21T07:07:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T09:35: inside the owner sitting. 15 min placeholder (PMO).",
+        "notes": "pmo-10 2026-12-21T01:25: pages.yml starts by itself on the push to main; the last 6 runs took 72 to 90 s (gh run list).",
         "parentTaskUid": 629,
         "siblingIndex": 3,
         "grs": {
@@ -18301,11 +18312,11 @@
       {
         "uid": 233,
         "name": "🌖 オーナー: Beta のタグを打ち、GitHub Release を作る",
-        "start": "2026-12-21T07:10:00",
-        "finish": "2026-12-21T07:25:00",
+        "start": "2026-12-21T07:07:00",
+        "finish": "2026-12-21T07:17:00",
         "milestone": false,
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T10:30: the integrator drafts the GitHub Release beforehand; the owner only tags and publishes. 15 min (was 30).",
+        "notes": "pmo-10 2026-12-21T01:25: the GitHub Release is ready as a draft; the owner publishes it, which makes the tag. 10 min placeholder (was 15).",
         "parentTaskUid": 629,
         "siblingIndex": 4,
         "grs": {
@@ -23185,11 +23196,13 @@
       {
         "uid": 640,
         "name": "🌑 β の前の直しのまとめ",
-        "start": "2026-12-20T19:45:00",
-        "finish": "2026-12-20T19:45:00",
+        "start": "2026-12-20T21:59:00",
+        "finish": "2026-12-20T21:59:00",
         "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T21:59:00",
+        "actualFinish": "2026-12-20T21:59:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 3 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 81,
         "grs": {
@@ -23266,10 +23279,13 @@
       {
         "uid": 578,
         "name": "🌑 β の前の直し(B14 の仕分けの後に置く。大きさは未定で、増える見込み)",
-        "start": "2026-12-20T19:45:00",
-        "finish": "2026-12-20T19:45:00",
+        "start": "2026-12-20T21:59:00",
+        "finish": "2026-12-20T21:59:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T21:59:00",
+        "actualFinish": "2026-12-20T21:59:00",
         "notes": "pmo-8 2026-11-29T06:57: BOSS 7th 06:4x: pre-beta work from the B14 sort; size unknown, expected to grow. Zero-length placeholder until the sort arrives; 228 waits it. pmo-8 2026-11-29T07:16: now waits the 5 seats (585 spec, 586 code A, 587 CR-578, 588 state machine, 589 tests) and the 96 words (584); B15 keeps the performance and dependency checks of row 17. pmo-8 2026-11-29T23:01: also waits CR-863 (595, 596) and GT-2 #16 (592). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T03:56: also waits the CR-856 rest (604). pmo-8 2026-11-30T04:01: also waits the fixedBy part (606). pmo-8 2026-11-30T10:01: also waits the third code A seat (608). pmo-9 2026-12-03T06:02: also waits GT-2 #25 (676). pmo-9 2026-12-03T09:34: also waits the known-red fix seat (677). pmo-9 2026-12-03T09:34: also waits GT-2 #26 (709).",
         "parentTaskUid": 640,
         "siblingIndex": 0,
@@ -24138,11 +24154,14 @@
       {
         "uid": 749,
         "name": "🌑 6 回目の更新: 228 の GT-2 を通った β の版から grs-beta.html を作り、main への PR に入れる(統合役)",
-        "start": "2026-12-20T21:00:00",
-        "finish": "2026-12-20T21:30:00",
+        "start": "2026-12-20T22:22:00",
+        "finish": "2026-12-20T22:28:00",
+        "resumeValid": false,
         "milestone": false,
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-12T10:30: light work; runs beside the load tests 811 (fast-tracked). 30 min.",
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T22:22:00",
+        "actualFinish": "2026-12-20T22:28:00",
+        "notes": "pmo-10 2026-12-21T01:25: grs-beta.html refreshed in b13ec6268 (22:23), check 53 adjusted in edcafb76e (22:27).",
         "siblingIndex": 95,
         "grs": {
           "style": {
@@ -24176,8 +24195,8 @@
       {
         "uid": 750,
         "name": "🌑 6 回目の更新: grs-beta.html に β の版が出たことを確かめる(main への合流と Pages の配備の後)(統合役)",
-        "start": "2026-12-21T07:10:00",
-        "finish": "2026-12-21T07:20:00",
+        "start": "2026-12-21T07:07:00",
+        "finish": "2026-12-21T07:12:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-9 2026-12-07T05:58: After the owner merges (231) and Pages deploys (232): compare the sha256 of the page with the file on main. 10 min placeholder (PMO). pmo-9 2026-12-07T06:13: now the 6th update (the beta build), after PR #38 and the update for the owner UI test.",
@@ -28981,7 +29000,7 @@
         "name": "🌒 228 の後の片付けの合流と測り",
         "start": "2026-11-04T19:00:00",
         "finish": "2026-12-22T07:00:00",
-        "stop": "2026-12-20T19:45:00",
+        "stop": "2026-12-21T01:25:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 97,
@@ -34997,6 +35016,22 @@
         "name": "PMO child session"
       },
       "changeDescription": "Owner 12-20 19:40 (via BOSS-Coordinator): agrees to check the final build tonight 21:00-21:40 and to merge and tag 12-21 06:45-07:25; the CI paths change is agreed and goes into 228 (849 finished). Order: 850 and 229 to 20:00, 228 GT-2 20:00-21:00, owner check 835 21:00-21:40, load tests 811 23:00-01:00, 230 to 01:15, 231-233 12-21 06:45-07:25. 230->835 replaced by 228->835 and 835->811. Forecast beta (234) 12-21 07:25 (was 21:40); the deadline stays 12-21 23:00. If 228 is late or the morning slot (5 min of slack) does not hold, the merge and tag go to 21:00. Tasks after the beta are not moved. Delay Diagnosis: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-20T13:28:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "The PC was in standby 19:46-21:56, so 228 and the owner check slipped; the owner chose to check tonight (21:57). Actuals: 850 S-541 = 1.0.0 finished 20:00 (PR 141), 229 release notes and bump 21:59, 228 final merge and GT-2 21:59-22:22 (passed on 068db98f8, release Beta-20261220T095843Z, recorded as 1c1998ec4). The umbrella 578 of the fixes before the beta and the milestones 640, 688, 689 that waited for it are closed at 21:59. 835 owner check handed over 22:23. Left: 749, 811 load tests 23:20-01:20, 230 to 01:35, merge and tag 12-21 06:45-07:25. Forecast beta (234) 12-21 07:25, deadline 12-21 23:00. Delay Diagnosis: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-20T16:27:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "BOSS-Coordinator 12-21 01:24: load and speed tests 811 finished 01:05-01:18, no operation slower; 749 finished 12-20 22:28; PR 142 to main is a draft at 098ccdd33 with CI running (230). The owner has not answered the check of 12-20 22:23, so 835 moves to the morning slot and everything the owner does is one sitting: check 06:45-06:55, approve and merge to 07:05, Pages to 07:07 (last 6 runs 72-90 s), publish the drafted Release to 07:17. 835->811 removed, since the load tests ran first. Forecast beta (234) 12-21 07:17, 13 min inside the slot; if the check is not done by 07:10 or finds a defect, the merge goes to 21:00. Deadline 12-21 23:00. Delay Diagnosis: unreliable 0, findings 0."
     }
   ]
 }
