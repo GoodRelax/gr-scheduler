@@ -308,7 +308,7 @@
 | K-104 | 依存線 | `dependencyLagDefault` | 依存を作ったときに置くラグ |
 | K-105 | 文字サイズ | `fontSizeStepSizes.S` / `fontSizeStepSizes.M` / `fontSizeStepSizes.L` | 文字サイズの段（S / M / L）の px |
 | K-106 | 画面の寸法 | `iconHintDelayMs` | アイコンの説明を出すまでの待ち時間 |
-| K-107 | 予実 | `actualInitialDuration` | 掴んだときの実績期間 |
+| K-107 | 予実 | `actualInitialDuration` | ドラッグしたときの実績期間 |
 | K-108 | 予実 | `milestoneActualDuration` | マイルストーンの実績期間 |
 | K-109 | 予実 | `dummyOpacity` | ダミーの濃さ |
 | K-115 | 注記 | `commentBoxPad` | コメントボックスの本文の箱の内側の余白 |

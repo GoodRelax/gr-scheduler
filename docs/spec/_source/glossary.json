@@ -17494,7 +17494,7 @@
    },
    "definition": {
     "en": "Open a file (or drop a file onto the schedule); you choose how GRS uses the contents of the file after GRS reads the file",
-    "ja": "ファイルを開く。スケジュールキャンバスにファイルを落としても開ける。読んだ内容の扱いは開いたあとで選ぶ"
+    "ja": "ファイルを開く。スケジュールキャンバスにファイルをドロップしても開ける。読んだ内容の扱いは開いたあとで選ぶ"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -19251,11 +19251,11 @@
    "key": "dragToMoveIcon",
    "label": {
     "en": "Drag to Move",
-    "ja": "掴んで動かす"
+    "ja": "ドラッグして動かす"
    },
    "definition": {
-    "en": "Grab the handle to move the Command Palette",
-    "ja": "取っ手を掴むとコマンドパレットを動かせる"
+    "en": "Drag the handle to move the Command Palette",
+    "ja": "取っ手をドラッグするとコマンドパレットを動かせる"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-53",

@@ -30,7 +30,7 @@
     "en": "Open…"
    },
    "hint": {
-    "ja": "ファイルを開く。スケジュールキャンバスにファイルを落としても開ける。読んだ内容の扱いは開いたあとで選ぶ",
+    "ja": "ファイルを開く。スケジュールキャンバスにファイルをドロップしても開ける。読んだ内容の扱いは開いたあとで選ぶ",
     "en": "Open a file (or drop a file onto the schedule); you choose how GRS uses the contents of the file after GRS reads the file"
    }
   },
@@ -774,12 +774,12 @@
   {
    "specTableRowId": "IC-53",
    "label": {
-    "ja": "掴んで動かす",
+    "ja": "ドラッグして動かす",
     "en": "Drag to Move"
    },
    "hint": {
-    "ja": "取っ手を掴むとコマンドパレットを動かせる",
-    "en": "Grab the handle to move the Command Palette"
+    "ja": "取っ手をドラッグするとコマンドパレットを動かせる",
+    "en": "Drag the handle to move the Command Palette"
    }
   },
   {
@@ -3202,7 +3202,7 @@
     "actualInitialDuration"
    ],
    "label": {
-    "ja": "掴んだときの実績期間",
+    "ja": "ドラッグしたときの実績期間",
     "en": "actualInitialDuration"
    }
   },
@@ -4221,11 +4221,11 @@
   {
    "specTableRowId": "RS-53",
    "text": {
-    "ja": "タスクは期間を持つので、引かないと作れません",
+    "ja": "タスクは期間を持つので、ドラッグしないと作れません",
     "en": "A task has a span, so GRS creates a task only from a drag."
    },
    "nextStep": {
-    "ja": "始める日から終わる日まで引いてください。点を置きたいときはマイルストーンを使います",
+    "ja": "始める日から終わる日までドラッグしてください。点を置きたいときはマイルストーンを使います",
     "en": "Drag from the start day to the finish day. To place a point, use a milestone."
    }
   },
@@ -4236,7 +4236,7 @@
     "en": "The armed shape cannot be applied to what is selected."
    },
    "nextStep": {
-    "ja": "構えている図形はそのまま使えます。選択を解除して、空いている所に引いてください",
+    "ja": "構えている図形はそのまま使えます。選択を解除して、空いている所でドラッグしてください",
     "en": "The shape is still armed; clear the selection and drag on empty space."
    }
   },
@@ -5169,7 +5169,7 @@
   {
    "part": "dropToOpen",
    "text": {
-    "ja": "ファイルを落とすと開きます",
+    "ja": "ファイルをドロップすると開きます",
     "en": "Drop the file to open the file"
    }
   }
@@ -5358,11 +5358,11 @@
   {
    "specTableRowId": "MK-9a",
    "text": {
-    "ja": "決まった順で掴む",
-    "en": "A fixed order decides which is grabbed"
+    "ja": "決まった順で 1 つを選ぶ",
+    "en": "A fixed order decides which one is picked"
    },
    "press": {
-    "ja": "掴む対象が重なったとき",
+    "ja": "押した所で対象が重なったとき",
     "en": "Where two things overlap"
    }
   },

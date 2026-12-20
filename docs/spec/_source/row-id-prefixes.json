@@ -2074,8 +2074,8 @@
    "prefix": "UW",
    "standsFor": "User Wording",
    "meaning": {
-    "en": "One word of the text the user reads outside the screen -- the Japanese and English words to use and to avoid (secondary; for screen words the glossary rules)",
-    "ja": "利用者が画面の外で読む文の語 1 つ —— 日英の使う語と避ける語（副。画面の語は用語集が正）"
+    "en": "One word of the text the user reads outside the screen -- the Japanese and English words to use and to avoid (secondary; for screen words the glossary rules; a row whose applies-to holds `screen-words` applies to screen words too)",
+    "ja": "利用者が画面の外で読む文の語 1 つ —— 日英の使う語と避ける語（副。画面の語は用語集が正。applies-to に `screen-words` を持つ行は画面の語にも当てる）"
    },
    "section": "docs/development-rules/user-wording.md",
    "xOwner": "rules"
