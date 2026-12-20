@@ -6783,7 +6783,7 @@
       "ja": "公式運用を始めた形式の版（`01-04-requirements.md` の `FR-073`）"
      },
      "default": {
-      "lit": "null",
+      "lit": "1.0.0",
       "code": true
      },
      "note": {
