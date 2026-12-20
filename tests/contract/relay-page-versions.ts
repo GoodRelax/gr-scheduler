@@ -4,6 +4,9 @@ import { readRepoFile } from '../spec-files'
 
 export interface RelayPageVersions {
   readonly pageAgentApiVersion: string
+  readonly minimumRelayAgentApiVersion: string
+  readonly recommendedRelayAgentApiVersion: string
+  readonly pageBuiltAt: string | null
 }
 
 // Spec: AM-1
@@ -13,8 +16,14 @@ export const PAGE_AGENT_API_VERSION: string = (
 ).version
 
 // Spec: AG-12
-// Why: CR-905 took the GRS JSON version out of the first message; the relay compares the Agent API version alone.
-export const RELAY_PAGE_VERSIONS: RelayPageVersions = { pageAgentApiVersion: PAGE_AGENT_API_VERSION }
+// Why: CR-905 took the GRS JSON version out of the first message; a page of the same build as the relay holds its
+// own version as both lower bounds of GRS Relay (agent-api-revisions.json holds one row, 1.0.0, so far).
+export const RELAY_PAGE_VERSIONS: RelayPageVersions = {
+  pageAgentApiVersion: PAGE_AGENT_API_VERSION,
+  minimumRelayAgentApiVersion: PAGE_AGENT_API_VERSION,
+  recommendedRelayAgentApiVersion: PAGE_AGENT_API_VERSION,
+  pageBuiltAt: null,
+}
 
 // Spec: AM-2, IMPS-1387
 // Why: read as the relay reads its own (the last row of x-grsChanges), so a page of the same build matches.

@@ -152,6 +152,7 @@ function readExportPictureReadings(parts: FrameLoopParts, regions: ScreenRegions
     ...NO_FILE_SAVED,
     isAgentApiEnabled: false,
     relayAddressHeld: '',
+    relayPageAddress: null,
     themePreference: parts.readSession().screen.themePreference,
     pointer: null,
     pointerRestedMs: 0,

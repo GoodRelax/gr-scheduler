@@ -168,6 +168,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-99': 'b5c80ed773f2cb79',
   // Why: BGQA57 Q7-1 and Q7-2 = a -- step 1 names the browser's on-screen permission "Apps on device" and the scene names it beside Local Network Access in the ruling's words, read together (2026-12-13).
   'RS-100': '802a82b3d75c7348',
+  // Why: CR-905 wave 3 -- words of BGQA75 Q3 = a (JDG-4716), read with their scenes (2026-12-20).
+  'RS-102': '7801d604ef861d39',
+  'RS-103': 'aafb59eb8068a804',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

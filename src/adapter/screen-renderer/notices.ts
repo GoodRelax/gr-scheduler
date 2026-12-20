@@ -267,12 +267,18 @@ export function downloadPageAddress(): string {
   return NOT_STORED_DOWNLOAD_ADDRESS['S-350']
 }
 
-// Spec: FR-073, IMPS-1009, IMPS-1010
+const RELAY_PAGE_SLOT = '{relayPageUrl}'
+
+// Spec: FR-073, IMPS-1009, IMPS-1010, RS-103
 /** @purity pure */
-export function linkedWordsOf(word: string): LinkedWords | null {
+export function linkedWordsOf(word: string, relayPageAddress: string | null = null): LinkedWords | null {
   for (const [slot, row] of ADDRESS_SLOT_ROWS) {
     const at = word.indexOf(slot)
     if (at >= 0) return { before: word.slice(0, at), address: NOT_STORED_DOWNLOAD_ADDRESS[row], after: word.slice(at + slot.length) }
+  }
+  const at = relayPageAddress === null ? -1 : word.indexOf(RELAY_PAGE_SLOT)
+  if (at >= 0 && relayPageAddress !== null) {
+    return { before: word.slice(0, at), address: relayPageAddress, after: word.slice(at + RELAY_PAGE_SLOT.length) }
   }
   return null
 }
@@ -288,22 +294,22 @@ function settingsFilledWord(word: string): string {
 }
 
 /** @purity pure */
-function filledWord(word: string): string {
+function filledWord(word: string, relayPageAddress: string | null): string {
   const settled = settingsFilledWord(word)
-  const linked = linkedWordsOf(settled)
+  const linked = linkedWordsOf(settled, relayPageAddress)
   return linked === null ? settled : linked.before + linked.address + linked.after
 }
 
 // Spec: FR-076, NT-1
 /** @purity pure */
-function reasonWord(reason: string, cell: ReasonCell, language: DisplayLanguage): string {
-  return filledWord(unfilledReasonWord(reason, cell, language))
+function reasonWord(reason: string, cell: ReasonCell, language: DisplayLanguage, relayPageAddress: string | null = null): string {
+  return filledWord(unfilledReasonWord(reason, cell, language), relayPageAddress)
 }
 
-// Spec: FR-073
+// Spec: FR-073, RS-103
 /** @purity pure */
-export function reasonNextStepLink(reason: string, language: DisplayLanguage): LinkedWords | null {
-  return linkedWordsOf(settingsFilledWord(unfilledReasonWord(reason, 'nextStep', language)))
+export function reasonNextStepLink(reason: string, language: DisplayLanguage, relayPageAddress: string | null = null): LinkedWords | null {
+  return linkedWordsOf(settingsFilledWord(unfilledReasonWord(reason, 'nextStep', language)), relayPageAddress)
 }
 
 // Spec: IMPS-1127
@@ -408,9 +414,9 @@ function countedText(word: string, affectedCount: number | null): Pick<Notice, '
 }
 
 /** @purity pure */
-function toldNotice(raised: RaisedNotice, language: DisplayLanguage): Notice {
-  const nextStep = reasonWord(raised.reason, 'nextStep', language)
-  const link = reasonNextStepLink(raised.reason, language)
+function toldNotice(raised: RaisedNotice, language: DisplayLanguage, relayPageAddress: string | null): Notice {
+  const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
+  const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
   return {
     manner: raised.manner,
     mannerText: mannerText(raised.manner, language),
@@ -451,7 +457,7 @@ function gatheredStartupNotice(pending: readonly Notice[], language: DisplayLang
 /** @purity pure */
 export function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] {
   const language = displayLanguageOf(session)
-  const told = readings.notices.map((raised) => toldNotice(raised, language))
+  const told = readings.notices.map((raised) => toldNotice(raised, language, readings.relayPageAddress ?? null))
   const startupPending = told.filter(isStartupPending)
 
   if (startupPending.length < 2) return told

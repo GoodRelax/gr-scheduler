@@ -22,8 +22,7 @@ import {
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
 import { confirmationFromSession, dismissKeyOf, noticesFromSession } from './notices'
-export { converterAddress, downloadPageAddress } from './notices'
-export { shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
+export { converterAddress, downloadPageAddress, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
 export type {
@@ -738,6 +737,7 @@ export interface ScreenViewReadings {
   readonly fileSavedByteLength: number | null
   readonly isAgentApiEnabled: boolean
   readonly relayAddressHeld?: string
+  readonly relayPageAddress?: string | null
   readonly pointer: { readonly x: number; readonly y: number } | null
   readonly pointerRestedMs: number
   readonly hintTargetDwellMs: number

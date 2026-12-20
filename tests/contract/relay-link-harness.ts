@@ -40,7 +40,7 @@ export function openRelayLinkThroughSession(
     values = step.state
     step.effects.forEach(run)
   }
-  const link = agentApiRelayLinkOf(place, openSocket, send)
+  const link = agentApiRelayLinkOf(place, openSocket, send, () => undefined, null)
   if (!link.aimAt(apiOf)) return null
   send(RELAY_LINK_CLOSE_ASKED)
   send(RELAY_LINK_OPEN_ASKED)

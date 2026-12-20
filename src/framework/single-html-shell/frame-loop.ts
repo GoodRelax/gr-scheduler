@@ -97,7 +97,7 @@ import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
 import { interactionRecorderOf, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import { effectRunnersOf, runSessionEffects, screenEffectHandsOf, sessionQueueOf } from './session-effects'
-import { relayConnectionOf, relayLinkSlotOf, type RelayLinkEvent, type RelayLinkHands } from './agent-api-relay-link'
+import { relayConnectionOf, relayLinkSlotOf, type RelayLinkEvent, type RelayLinkHands, type RelayUpdateRecommendation } from './agent-api-relay-link'
 import { heldViewPlaceOf, type HeldViewPlace } from './view-place'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
@@ -304,6 +304,9 @@ export interface FrameLoop {
   holdRelayLink(hands: RelayLinkHands): void
   /** @purity non-pure */
   sendRelayLinkEvent(event: RelayLinkEvent): void
+  // Spec: AG-12, RS-102, RS-103
+  /** @purity non-pure */
+  recommendRelayUpdates(recommendation: RelayUpdateRecommendation): void
   /** @purity non-pure */
   raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null): void
   /** @purity non-pure */
@@ -405,6 +408,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly underPointer: UnderPointerHold
   readonly zoomNotches?: ReturnType<typeof zoomNotchHoldOf>
   readonly readRelayAddressHeld: () => string
+  readonly readRelayPageAddressTold: () => string | null
   readonly parentTasks: ReturnType<typeof parentTaskHoldOf>
   readonly grabCarry: ReturnType<typeof taskGroupGrabCarryOf>
   bandCeilingFor: ReturnType<typeof taskGroupBandCeilingCacheOf>['bandCeilingFor']
@@ -659,6 +663,7 @@ export function frameLoop(
     isTooltipStanding: shownTooltipAndNotices.isTooltipStanding,
     readShownNotices: shownTooltipAndNotices.notices,
     emptyDocument, pageReload, tickEntryRepeat, heldViewPlace, readRelayAddressHeld: () => relayConnection.readHeldAddress(),
+    readRelayPageAddressTold: () => relayConnection.readRelayPageAddressTold(),
     frameValues, watermark, shownTooltipAndNotices, owedOnNextFrame, tellNewCapStop, followPanelFace, drawnPictureAt, zoomEntranceEndsAt,
     beneathPicture, showBeneathAndMarqueeOverlay, readPointerRestedMs, readHintTargetDwellMs, followTimedNotices,
     documentHolder: holder,

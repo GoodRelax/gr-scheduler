@@ -131,6 +131,7 @@ describe(`UF-123 -- ${UF_123_EVERY_KIND}`, () => {
       clearSelection: true,
       closeRelayLink: true,
       raiseRelayVersionQuestion: true,
+      raisePageVersionQuestion: true,
       discardIncomingDocument: true,
       handInteractionRecordToClipboard: true,
       importIncomingDocument: true,

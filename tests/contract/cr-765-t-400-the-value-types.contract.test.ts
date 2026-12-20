@@ -132,10 +132,10 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   // Spec: AV-22
   'AV-22': [['commandIndex', 'commandType', 'jsonPointer', 'reason', 'message', 'sentName', 'replacementName', 'min', 'max']],
   // Spec: AV-23
-  'AV-23': [['pageUrl', 'isPageConnected']],
+  'AV-23': [['pageUrl', 'isPageConnected', 'isRelayUpdateRecommended', 'isPageUpdateRecommended', 'connectionRefusalReason']],
   // Spec: AV-24
   'AV-24': [
-    ['isAccepted', 'pageUrl', 'isPageConnected'],
+    ['isAccepted', 'pageUrl', 'isPageConnected', 'isRelayUpdateRecommended', 'isPageUpdateRecommended', 'connectionRefusalReason'],
     ['isAccepted', 'refusal'],
   ],
 }
@@ -170,6 +170,8 @@ const FIXED_REASONS = [
   'badFileName',
   'fileExists',
   'saveFolderUnavailable',
+  'relayAgentApiVersionTooOld',
+  'pageAgentApiVersionTooOld',
   'duplicateKey',
   'danglingReference',
   'taskParentCycle',
@@ -360,7 +362,7 @@ describe('AV-4: the reasons a refusal carries, and what the relay returns of the
 
   it('the quoted reasons are the whole list, one name space with no row-id family', () => {
     expect(printed).toEqual([...FIXED_REASONS])
-    expect(new Set(printed).size).toBe(61)
+    expect(new Set(printed).size).toBe(63)
     const rest = valueRow('AV-4').fieldsCell.split(/<br\s*\/?>/i).map((line) => line.trim())
     expect(rest[0]).toContain('⛔ 1 つの値へ潰さない（`AG-9a`）')
   })

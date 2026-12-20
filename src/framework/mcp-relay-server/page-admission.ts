@@ -9,23 +9,49 @@ import { timingSafeEqual } from 'node:crypto'
 import { relayRefusalResult } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 
 const KEY_PRESENTED = 'relayKeyPresented'
-// Why: the public GRS and a page opened from a file, beside the relay's own origin (AG-12 (7), BGQA43 question 4);
-// a null origin is guarded by the key alone.
+// Why: beside its own origin, the public GRS and a file page; the key alone guards a null origin (AG-12 (7)).
 const PUBLIC_PAGE_ORIGIN = 'https://goodrelax.github.io'
 const FILE_PAGE_ORIGIN = 'null'
+declare const __GRS_RELAY_BUILT_AT__: string
+const RELAY_BUILT_AT: string | null = typeof __GRS_RELAY_BUILT_AT__ === 'string' ? __GRS_RELAY_BUILT_AT__ : null
 
 export interface PresentedKey {
   readonly key: string
   readonly pageAgentApiVersion: unknown
+  readonly minimumRelayAgentApiVersion: unknown
+  readonly recommendedRelayAgentApiVersion: unknown
+  readonly pageBuiltAt: unknown
 }
 
-// Why: the GRS JSON version is not compared on its own; a change of the GRS JSON shape raises the Agent API
-// version in the same part (10-versions.md section 2, CR-905).
 export interface RelayVersions {
-  readonly pageAgentApiVersion: string
+  readonly relayAgentApiVersion: string
+  readonly minimumPageAgentApiVersion: string
+  readonly recommendedPageAgentApiVersion: string
 }
 
-export type PageAdmission = 'taken' | 'wrongKey' | 'otherVersion'
+export type ConnectionRefusalReason = 'relayAgentApiVersionTooOld' | 'pageAgentApiVersionTooOld'
+
+export const CLOSE_REFUSED_FOR_RELAY_VERSION = 4000
+export const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001
+
+export interface UpdateRecommendation {
+  readonly isRelayUpdateRecommended: boolean
+  readonly isPageUpdateRecommended: boolean
+}
+
+type RefusedForVersion = { readonly kind: 'refusedForVersion'; readonly closeCode: number; readonly connectionRefusalReason: ConnectionRefusalReason }
+type Taken = { readonly kind: 'taken' } & UpdateRecommendation
+export type PageAdmission = { readonly kind: 'wrongKey' } | RefusedForVersion | Taken
+
+export interface AdmissionMemory {
+  readonly recommendation: UpdateRecommendation
+  readonly connectionRefusalReason: ConnectionRefusalReason | null
+}
+
+export const FIRST_ADMISSION_MEMORY: AdmissionMemory = {
+  recommendation: { isRelayUpdateRecommended: false, isPageUpdateRecommended: false },
+  connectionRefusalReason: null,
+}
 
 // Why: every value tested here came from JSON.parse, where an object is always an Object instance.
 /** @purity pure */
@@ -42,7 +68,6 @@ export function parsedJsonOf(text: string): unknown {
   }
 }
 
-// Spec: AG-12
 /** @purity pure */
 export function isTakenOrigin(relayOrigin: string, origin: string | undefined): boolean {
   return origin === relayOrigin || origin === PUBLIC_PAGE_ORIGIN || origin === FILE_PAGE_ORIGIN
@@ -54,16 +79,81 @@ export function presentedKeyOf(text: string): PresentedKey | null {
   if (!isPlainRecord(message) || message['method'] !== KEY_PRESENTED) return null
   const params = message['params']
   if (!isPlainRecord(params) || typeof params['key'] !== 'string') return null
-  return { key: params['key'], pageAgentApiVersion: params['pageAgentApiVersion'] }
+  return {
+    key: params['key'],
+    pageAgentApiVersion: params['pageAgentApiVersion'],
+    minimumRelayAgentApiVersion: params['minimumRelayAgentApiVersion'],
+    recommendedRelayAgentApiVersion: params['recommendedRelayAgentApiVersion'],
+    pageBuiltAt: params['pageBuiltAt'],
+  }
 }
 
-// Spec: AG-12, AM-1
-// Why: the key first, so a wrong key is 1008 whatever version it sends; until wave 3 of CR-905 the versions
-// must be equal, and a page that sends no pageAgentApiVersion is of another version (AG-12 (7)).
+const PAGE_BEFORE_CR_905: PageAdmission = {
+  kind: 'refusedForVersion', closeCode: CLOSE_REFUSED_FOR_RELAY_VERSION, connectionRefusalReason: 'pageAgentApiVersionTooOld',
+}
+
+const UNREAD_VERSION: SemverNumbers = [0, 0, 0]
+
+// Spec: AG-12, AM-1, IMPS-1012
+// Why: the key first (1008 whatever it sends); a page before CR-905 knows only 4000; when both are too old the reason names GRS Relay (AG-12 (7)).
 /** @purity pure */
 export function pageAdmissionOf(expectedKey: string, presented: PresentedKey | null, versions: RelayVersions): PageAdmission {
-  if (presented === null || !isSameKey(expectedKey, presented.key)) return 'wrongKey'
-  return presented.pageAgentApiVersion === versions.pageAgentApiVersion ? 'taken' : 'otherVersion'
+  if (presented === null || !isSameKey(expectedKey, presented.key)) return { kind: 'wrongKey' }
+  const page = semverNumbersOf(presented.pageAgentApiVersion)
+  const minimumRelay = semverNumbersOf(presented.minimumRelayAgentApiVersion)
+  const recommendedRelay = semverNumbersOf(presented.recommendedRelayAgentApiVersion)
+  if (page === null || minimumRelay === null || recommendedRelay === null) return PAGE_BEFORE_CR_905
+  const relay = semverNumbersOf(versions.relayAgentApiVersion) ?? UNREAD_VERSION
+  const minimumPage = semverNumbersOf(versions.minimumPageAgentApiVersion) ?? UNREAD_VERSION
+  const recommendedPage = semverNumbersOf(versions.recommendedPageAgentApiVersion) ?? UNREAD_VERSION
+  if (isOlder(relay, minimumRelay)) {
+    return { kind: 'refusedForVersion', closeCode: CLOSE_REFUSED_FOR_RELAY_VERSION, connectionRefusalReason: 'relayAgentApiVersionTooOld' }
+  }
+  if (isOlder(page, minimumPage)) {
+    return { kind: 'refusedForVersion', closeCode: CLOSE_REFUSED_FOR_PAGE_VERSION, connectionRefusalReason: 'pageAgentApiVersionTooOld' }
+  }
+  return { kind: 'taken', isRelayUpdateRecommended: isOlder(relay, recommendedRelay), isPageUpdateRecommended: isOlder(page, recommendedPage) }
+}
+
+/** @purity pure */
+export function admissionMemoryAfter(memory: AdmissionMemory, admission: PageAdmission, isPageHeld: boolean): AdmissionMemory {
+  if (admission.kind === 'wrongKey' || isPageHeld) return memory
+  if (admission.kind === 'refusedForVersion') return { ...memory, connectionRefusalReason: admission.connectionRefusalReason }
+  const { isRelayUpdateRecommended, isPageUpdateRecommended } = admission
+  return { recommendation: { isRelayUpdateRecommended, isPageUpdateRecommended }, connectionRefusalReason: null }
+}
+
+/** @purity pure */
+export function admittedParamsOf(admission: Taken, versions: RelayVersions): Readonly<Record<string, unknown>> {
+  const { isRelayUpdateRecommended, isPageUpdateRecommended } = admission
+  return { relayAgentApiVersion: versions.relayAgentApiVersion, relayBuiltAt: RELAY_BUILT_AT, isRelayUpdateRecommended, isPageUpdateRecommended }
+}
+
+// Why: the versions may be logged; the key never is (design-mcp-relay.md 4).
+/** @purity pure */
+export function refusalLogLineOf(admission: RefusedForVersion, presented: PresentedKey, versions: RelayVersions): string {
+  return `refused a page for its version (${admission.connectionRefusalReason}; pageAgentApiVersion ` +
+    `${String(presented.pageAgentApiVersion)}, minimumRelayAgentApiVersion ${String(presented.minimumRelayAgentApiVersion)}; ` +
+    `the relay holds ${versions.relayAgentApiVersion} and takes pages from ${versions.minimumPageAgentApiVersion})`
+}
+
+// Spec: AM-36, AM-37, AV-23, AV-24
+/** @purity pure */
+export function connectionStatusOf(memory: AdmissionMemory, isPageConnected: boolean): Readonly<Record<string, unknown>> {
+  return {
+    isPageConnected,
+    isRelayUpdateRecommended: isPageConnected && memory.recommendation.isRelayUpdateRecommended,
+    isPageUpdateRecommended: isPageConnected && memory.recommendation.isPageUpdateRecommended,
+    ...(memory.connectionRefusalReason === null ? {} : { connectionRefusalReason: memory.connectionRefusalReason }),
+  }
+}
+
+// Why: integers in turn, never strings: 1.10.0 is newer than 1.9.0 (IMPS-1012).
+/** @purity pure */
+export function isOlder(version: SemverNumbers, bound: SemverNumbers): boolean {
+  const [major, minor, patch] = version
+  const [boundMajor, boundMinor, boundPatch] = bound
+  return (major - boundMajor || minor - boundMinor || patch - boundPatch) < 0
 }
 
 /** @purity pure */
@@ -74,8 +164,7 @@ function isSameKey(expected: string, presented: string): boolean {
 }
 
 // Spec: IMPS-1387, FR-073
-// Why: the beta schema holds no const for its version; the ledger is appended oldest first, so the last row's
-// version is the version of the shape (CR-905).
+// Why: no const holds the version; the ledger grows oldest first, so its last row holds the shape's (CR-905).
 /** @purity pure */
 export function grsJsonVersionOf(documentSchema: string): unknown {
   const schema = parsedJsonOf(documentSchema)
@@ -85,18 +174,18 @@ export function grsJsonVersionOf(documentSchema: string): unknown {
 }
 
 // Spec: IMPS-1012
-// Why: three decimal integers, no leading zero but 0, no pre-release and no build mark. The relay bundle imports
-// none of the page's units, so the form stands here as it stands in json-codec.ts.
-const GRS_JSON_VERSION_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+// Why: the relay bundle imports none of the page's units, so the form stands here as in json-codec.ts.
+const SEMVER_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+
+export type SemverNumbers = readonly [number, number, number]
 
 /** @purity pure */
-function grsJsonVersionNumbersOf(version: unknown): readonly [number, number, number] | null {
-  const found = typeof version === 'string' ? GRS_JSON_VERSION_FORM.exec(version) : null
+export function semverNumbersOf(version: unknown): SemverNumbers | null {
+  const found = typeof version === 'string' ? SEMVER_FORM.exec(version) : null
   return found === null ? null : [Number(found[1]), Number(found[2]), Number(found[3])]
 }
 
-// Spec: AM-30, JDG-4703
-// Why: the note is English, as every word the relay hands an AI is (AG-12 (8)).
+// Why: English, as every word the relay hands an AI is (AM-30, AG-12 (8)).
 /** @purity pure */
 function newerMinorNote(grsJsonVersion: string, requestedGrsJsonVersion: string): string {
   return `GRS Relay knows GRS JSON ${grsJsonVersion}, and you asked for GRS JSON ${requestedGrsJsonVersion}. ` +
@@ -109,17 +198,16 @@ export type RequestedVersionReading =
   | { readonly kind: 'read'; readonly note: string | null }
 
 // Spec: AM-30, AG-9a, JDG-4703, IMPS-1012
-// Why: a greater major is too new and a smaller major too old, by the same rule and reasons the page uses on a
-// file (FR-073); a newer minor or patch still gets the schema, with a note that keeps the unknown keys.
+// Why: majors decide as on a file (FR-073); a newer minor or patch gets the schema and a note to keep unknown keys.
 /** @purity pure */
 export function requestedVersionReading(held: unknown, requested: unknown): RequestedVersionReading {
   if (requested === undefined) return { kind: 'read', note: null }
-  const asked = grsJsonVersionNumbersOf(requested)
+  const asked = semverNumbersOf(requested)
   if (asked === null) {
     const message = 'readSchema takes requestedGrsJsonVersion as a semver version of three numbers, such as 1.0.0'
     return { kind: 'refused', result: relayRefusalResult('malformedRequest', message) }
   }
-  const own = grsJsonVersionNumbersOf(held)
+  const own = semverNumbersOf(held)
   if (own === null) return { kind: 'read', note: null }
   const [askedMajor, askedMinor, askedPatch] = asked
   const [ownMajor, ownMinor, ownPatch] = own
@@ -137,7 +225,6 @@ export function requestedVersionReading(held: unknown, requested: unknown): Requ
   return { kind: 'read', note: isNewer > 0 ? newerMinorNote(String(held), String(requested)) : null }
 }
 
-// Why: the whole schema and the notes are returned as they are, so the note rides beside them.
 /** @purity pure */
 export function versionNoteContent(note: string | null): readonly { readonly type: 'text'; readonly text: string }[] {
   return note === null ? [] : [{ type: 'text', text: note }]
