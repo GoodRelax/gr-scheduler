@@ -28,7 +28,6 @@ const generatedChanges: Obj[] = read('docs/spec/_source/grs-document.schema.json
 // Why: JCS-1 writes the early beta (JCV-2): the one ledger row in the instant form; JCS-2 then writes JCV-3 (CR-906).
 const instantRows = generatedChanges.filter((row: Obj) => typeof row.grsJsonVersion === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.grsJsonVersion))
 const BETA_VERSION: string | undefined = instantRows.length === 1 ? instantRows[0]?.grsJsonVersion : undefined
-// Why: JCV-3 is the first ledger row in the semver form (CR-906 0 3-4), not the last one.
 const SEMVER_VERSION: string | undefined = generatedChanges.find((row: Obj) => typeof row.grsJsonVersion === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(row.grsJsonVersion))?.grsJsonVersion
 // Why: the other tests run while the row is missing; the version tests below fail then.
 const conversionVersion = BETA_VERSION ?? '1970-01-01T00:00:00Z'
@@ -80,12 +79,10 @@ const convert = (alpha: unknown): { beta: Obj; notes: string[] } => {
   expect(errorsOf(result.beta)).toEqual([])
   expect(orderBreaks(result.beta, betaSchema, '')).toEqual([])
   // Why: DFC-4029; the schema alone let through files that the beta GRS refuses, so every output must also open.
-  // The open runs on the output of JCS-2, the GRS JSON 1.0.0 file the converter writes from the JCS-1 output.
   expect(betaOpenRefusals(semverOf(result.beta))).toEqual([])
   return { beta: result.beta as Obj, notes: result.notes }
 }
 
-// Why: JCR-6 chains JCS-1 and JCS-2; this is the second step, with the values grs-json-versions.json carries.
 const semverOf = (earlyBeta: unknown): Obj => {
   const done = convertEarlyBetaToSemver(earlyBeta, conversionVersion, SEMVER_VERSION ?? '1.0.0')
   if (!done.ok) throw new Error(`JCS-2 refused: ${done.message}`)
@@ -200,7 +197,6 @@ describe('refusals', () => {
     expect((wrong as { message: string }).message).toContain(ALPHA_SCHEMA_VERSION)
     const early = convertWith({ schemaVersionUtc: '2026-11-29T06:07:34Z', scheduleData: {} })
     expect(early).toMatchObject({ ok: false, reason: 'notAlphaDocument' })
-    // Why: BGQA76 question 4 and CR-906 1.1 (12); the GRS no longer opens an early beta file as it is.
     expect((early as { message: string }).message).toBe('The file is not an alpha GRS JSON document: the file has schemaVersionUtc.')
   })
   it('refuses to run without a beta schemaVersionUtc (the module holds no copy of it)', () => {

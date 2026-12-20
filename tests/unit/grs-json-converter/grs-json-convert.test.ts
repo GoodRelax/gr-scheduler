@@ -28,7 +28,6 @@ const INSTANT_ROWS: Obj[] = CHANGES.filter((row: Obj) => typeof row.grsJsonVersi
 const BETA_VERSION: string = INSTANT_ROWS.length === 1 ? INSTANT_ROWS[0]?.grsJsonVersion : 'not exactly one x-grsChanges row in the UTC instant form'
 const SEMVER_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 const SEMVER_VERSION: string = CHANGES.find((row: Obj) => typeof row.grsJsonVersion === 'string' && SEMVER_FORM.test(row.grsJsonVersion))?.grsJsonVersion ?? 'no x-grsChanges row in the semver form'
-// Why: the newest version of table 1 (JCR-2); its name is its semver value (table 1, JCV-3).
 const NEWEST = SEMVER_VERSION
 const outName = (name: string): string => `${name.replace(/\.json$/i, '')}.${NEWEST}.json`
 
@@ -39,7 +38,6 @@ const BETA_FIXTURE = join(ROOT, 'tests', 'fixtures', 'measuring-document.json')
 const ALPHA_TEXT = readText(ALPHA_SAMPLE)
 const ALPHA_DOC = JSON.parse(ALPHA_TEXT)
 
-// Why: JCR-6; an alpha file goes through JCS-1 (to the early beta) and then JCS-2 (to GRS JSON 1.0.0).
 const earlyBetaOf = (alpha: unknown): { doc: Obj; notes: string[] } => {
   const result = convertAlphaToBeta(alpha, BETA_VERSION)
   if (!result.ok) throw new Error(`the sample is refused by JCS-1: ${result.message}`)
@@ -56,10 +54,8 @@ const expectedConversion = (alphaPath: string): { bytes: Buffer; notes: string[]
   const doc = semverOf(early.doc)
   return { bytes: Buffer.from(textOf(doc), 'utf8'), notes: early.notes, doc }
 }
-// Why: an early beta file, as the earlier converter page wrote it (JCS-1 alone).
 const EARLY_BETA_DOC = earlyBetaOf(ALPHA_DOC).doc
 const EARLY_BETA_TEXT = textOf(EARLY_BETA_DOC)
-// Why: a GRS JSON 1.0.0 file, already the newest version.
 const SEMVER_TEXT = expectedConversion(ALPHA_SAMPLE).bytes.toString('utf8')
 
 // Section: spec clauses read at test time

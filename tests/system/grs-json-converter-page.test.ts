@@ -73,7 +73,6 @@ const versionWord = (row: VersionRow, lang: Lang, fileValue?: string): string =>
     : word('JCW-15', lang, { [lang === 'en' ? '画面の名（英）' : '画面の名（日）']: row.screen[lang], 判じるキー: row.key, 判じる値: row.value })
 const ALPHA_ROW = TABLE_1[0] as VersionRow
 const EARLY_BETA_ROW = TABLE_1[1] as VersionRow
-// Why: the newest version (JCR-2), the only target (JCR-7).
 const BETA_ROW = TABLE_1[TABLE_1.length - 1] as VersionRow
 const outName = (name: string): string => `${name.replace(/\.json$/i, '')}.${BETA_ROW.name}.json`
 
@@ -101,7 +100,6 @@ const STATIC_IDS = ['JCW-1', 'JCW-2', 'JCW-3', 'JCW-4', 'JCW-5', 'JCW-6', 'JCW-7
 
 // Section: expected conversions
 
-// Why: JCR-6; an alpha file goes through JCS-1 (to the early beta) and JCS-2 (to GRS JSON 1.0.0).
 const earlyBetaOf = (doc: unknown): { doc: Obj; notes: string[] } => {
   const result = convertAlphaToBeta(doc, BETA_VERSION)
   if (!result.ok) throw new Error(`JCS-1 refuses the sample: ${result.message}`)
@@ -118,9 +116,7 @@ const expectedOf = (doc: unknown): { bytes: Buffer; notes: string[] } => {
 }
 const ALPHA_TEXT = readText(ALPHA_SAMPLE)
 const NOTES_TEXT = readText(ALPHA_WITH_NOTES)
-// Why: a GRS JSON 1.0.0 file, already the newest version.
 const BETA_TEXT = expectedOf(JSON.parse(ALPHA_TEXT)).bytes.toString('utf8')
-// Why: an early beta file, as the earlier converter page wrote it (JCS-1 alone).
 const EARLY_BETA_TEXT = `${JSON.stringify(earlyBetaOf(JSON.parse(ALPHA_TEXT)).doc, null, 2)}\n`
 const REFUSED_TEXT = (() => {
   // Why: the alpha GRS refused a task that is its own parent too (IV-4), so JCS-1 still refuses it (DFC-4029).

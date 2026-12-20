@@ -11,7 +11,6 @@ import {
 const GREATEST_KNOWN_SCHEMA_VERSION: string = startupTemplateManifest.grsJsonVersion
 
 // Why: DFC-4029; the schema cannot say T-220, so the open steps of document-file-flow.ts run here ([] = opens).
-// The document is the converter's GRS JSON 1.0.0 output (JCS-1 and then JCS-2, CR-906), opened as it stands.
 export function betaOpenRefusals(beta: unknown): string[] {
   const text = JSON.stringify(beta)
   const read = documentFromJson(text, GREATEST_KNOWN_SCHEMA_VERSION)
