@@ -79,7 +79,7 @@ function parseArgs(args, table) {
   if (options.to !== undefined) {
     const named = table.versions.find((version) => version.name === options.to)
     if (named === undefined) {
-      throw new UsageError(`--to ${options.to} is not a known version (${table.versions.map((version) => version.name).join(', ')})`)
+      throw new UsageError(`--to ${options.to} is not a known version (${table.versions.filter(isTargetVersion).map((version) => version.name).join(', ')})`)
     }
     // JCR-31: a version the converter only reads is no target (JCR-7).
     if (!isTargetVersion(named)) {
