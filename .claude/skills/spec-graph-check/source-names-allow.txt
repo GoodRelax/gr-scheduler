@@ -39,3 +39,6 @@ screen | K-83 | isGroupGridLinesVisible | Task Group Grid Lines | JDG-3745: the 
 screen | PR-14 | grs.startSlopeCalendarDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; one field edits both slopes, and the beta key counts calendar days (CR-851)
 screen | PR-14 | grs.finishSlopeCalendarDays | Start/Finish Slope (Days) | JDG-3838: the screen word is settled; one field edits both slopes, and the beta key counts calendar days (CR-851)
 screen | K-73 | stackDirection | Task Placement Direction | JDG-3913: the screen word is settled; the GRS JSON beta key is taskPlacementDirection (RN-5 of table T-104)
+screen | PR-51 | hyperlinkAddress | Hyperlink URL | JDG-3807: the frozen beta key (the MSPDI name HyperlinkAddress); JDG-4569: the screen word is settled; allowed by JDG-4580
+screen | PR-53 | hyperlinkAddress | Hyperlink URL | JDG-3807: the frozen beta key (the MSPDI name HyperlinkAddress); JDG-4569: the screen word is settled; allowed by JDG-4580
+screen | PR-55 | hyperlinkAddress | Hyperlink URL | JDG-3807: the frozen beta key (the MSPDI name HyperlinkAddress); JDG-4569: the screen word is settled; allowed by JDG-4580

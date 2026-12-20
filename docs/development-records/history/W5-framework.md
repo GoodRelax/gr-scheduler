@@ -1138,12 +1138,16 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-105 | `task-group-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-106 | `properties-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-107 | `field-editing.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-247 | `color-field-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-108 | `command-palette-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-109 | `open-modals-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-205 | `holiday-settings-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-743` の `src` の波の体 D） |
 | UF-110 | `notices-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-112 | `tooltips-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-182 | `search-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-253 | `table-row-window.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
+| UF-250 | `table-filter-menu-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
+| UF-251 | `delay-fix-cells-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
 | UF-191 | `window-frame-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 
 ### `dom-svg-surface` —— DomSvgSurface（PI-26）
@@ -1163,6 +1167,8 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | ユニット | ファイル | 種別 | 純粋性 | 公開 | 段 |
 | --- | --- | --- | --- | --- | --- |
 | UF-187 | `mcp-relay-server.ts` | **公開エントリ** | non-pure | PI-41 | 🧪 試験済 |
+| UF-244 | `default-browser.ts` | 内部 | non-pure |  | 🧪 試験済 |
+| UF-245 | `page-admission.ts` | 内部 | pure |  | 🔧 実装済 |
 
 ### `single-html-shell` —— SingleHtmlShell（PI-25）
 

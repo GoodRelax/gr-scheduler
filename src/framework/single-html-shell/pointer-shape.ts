@@ -337,10 +337,11 @@ function highlightBoxPointerRowOf(part: HighlightBoxPart | undefined): PointerRo
   }
 }
 
-// Spec: IN-2, FR-106, IMPS-1629, IMPS-1630, IMPS-1631, IMPS-1632, IMPS-1633, IMPS-1644, IMPS-1645, IMPS-1427, IMPS-1428
+// Spec: IN-2, FR-106, IMPS-1629, IMPS-1630, IMPS-1631, IMPS-1632, IMPS-1633, IMPS-1644, IMPS-1645, IMPS-1427, IMPS-1428, IMPS-2072
 /** @purity pure */
 export function pointerRowOf(hit: Grabbed | null, isArmed: boolean): PointerRow | null {
   if (isArmed || hit === null) return null
+  if (hit.isPulled === true) return 'PK-7'
   if (hit.grab === 'GR-14' && hit.item.kind === 'highlightBox') return highlightBoxPointerRowOf(hit.boxPart)
   if (hit.grab === 'GR-14' && hit.item.kind === 'commentBox') return hit.boxPart?.kind === 'anchor' ? 'PK-11' : 'PK-8'
   if (hit.grab === 'PTL-10') return hit.item.kind === 'parentTaskLink' && !hit.item.isStated ? 'PK-18' : 'PK-17'

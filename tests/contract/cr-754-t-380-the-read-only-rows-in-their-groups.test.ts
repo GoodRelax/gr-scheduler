@@ -23,7 +23,7 @@ import {
 // Spec: FR-072, T-369, T-380
 const T_369_AFTER_FO_16 = '`GRS` は、表 T-369 に行を持たない設定の値を、読むだけの行として `FO-16` の後に、表 T-380 の組と並びで置くこと。'
 const T_369_HEADINGS = '`GRS` は、読むだけの行の前に、`FR-038` の辞書の `readOnlySettings` の `heading` の語の 1 行を置くこと。'
-const T_369_FOLDABLE = '組の見出しを押したとき、`GRS` は、見出しの組を畳むこと。'
+const T_369_FOLDABLE = '組の見出しを押したとき、`GRS` は、見出しの組を折りたたむこと。'
 const T_369_WORDS = '`GRS` は、読むだけの行の名を 表 T-380 の「名の語」とすること。'
 const T_369_NO_RAW =
   '`GRS` は、読むだけの行の値を保存の字のまま（例: `true`・`automatic`・`0.8666666666666667`・`2026-03-29T00:00:00`）見せないこと。'

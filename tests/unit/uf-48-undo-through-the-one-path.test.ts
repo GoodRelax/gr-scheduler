@@ -26,6 +26,7 @@ import {
 } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { bare, specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the fixture edits a cloned template and the host fakes browser globals */
 
@@ -85,7 +86,7 @@ function twoTaskGroupDocument(edit: (draft: any) => void = () => {}): Document {
   })
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       highestIssuedUid: 100,
@@ -119,7 +120,7 @@ const SCREEN: FrameEnvironment = {
 
 interface Host {
   readonly drawn: string[]
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
 }
 
@@ -138,9 +139,9 @@ function host(): Host {
     drawn,
     surface: {
       showMarqueeOverlaySvg: () => undefined,
-      showSvg: (svg: string) => {
+      showBeneathPicture: shownAsSvg((svg: string) => {
         drawn.push(svg)
-      },
+      }),
     },
     runAnimationFrames: () => {
       // Why: bounded, so a loop that asks for a frame from inside a frame (NFR-010 forbids it) ends the test instead of hanging.

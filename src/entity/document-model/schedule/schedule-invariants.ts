@@ -409,6 +409,48 @@ function boundValueOf(
   return answer === undefined || !Number.isFinite(answer) ? null : answer
 }
 
+// Spec: IV-25, JDG-3085, JDG-3185, JDG-3314
+// Why: the schemes that run inside the page; a document handed on would run them on one press.
+const RUNNING_HYPERLINK_SCHEMES: readonly string[] = ['javascript:', 'vbscript:', 'data:']
+
+/** @purity pure */
+function isBlankChar(char: string | undefined): boolean {
+  return char !== undefined && char.charCodeAt(0) <= 0x20
+}
+
+// Spec: IV-25, AV-4, JDG-3185
+// Why: read as the browser reads it (no outer blanks or controls, no inner tabs or line breaks, any case).
+/** @purity pure */
+function isRunningHyperlinkAddress(address: string): boolean {
+  const kept = [...address].filter((char) => char !== '\t' && char !== '\n' && char !== '\r')
+  while (isBlankChar(kept[0])) kept.shift()
+  while (isBlankChar(kept[kept.length - 1])) kept.pop()
+  const read = kept.join('').toLowerCase()
+  return RUNNING_HYPERLINK_SCHEMES.some((scheme) => read.startsWith(scheme))
+}
+
+// Spec: IV-25, AT-207, AT-214, AT-221
+/** @purity pure */
+function runningHyperlinkBreaches(schedule: ScheduleData): readonly Breach[] {
+  const found: Breach[] = []
+  const lists = [
+    { key: 'tasks', rows: schedule.tasks ?? NO_ROWS },
+    { key: 'taskGroups', rows: schedule.taskGroups ?? NO_ROWS },
+    { key: 'commentBoxes', rows: schedule.commentBoxes ?? NO_ROWS },
+  ] as const
+  for (const { key, rows } of lists) {
+    for (const [index, row] of (rows as readonly { readonly hyperlinkAddress?: string }[]).entries()) {
+      const address = row.hyperlinkAddress
+      if (typeof address !== 'string' || !isRunningHyperlinkAddress(address)) continue
+      found.push({
+        at: `/scheduleData/${key}/${index}/hyperlinkAddress`,
+        what: `the hyperlink address may not start with ${RUNNING_HYPERLINK_SCHEMES.join(', ')}: ${address}`,
+      })
+    }
+  }
+  return found
+}
+
 const INVARIANTS: readonly Invariant[] = [
   {
     row: 'IV-1',
@@ -820,6 +862,12 @@ const INVARIANTS: readonly Invariant[] = [
       }
       return found
     },
+  },
+  {
+    row: 'IV-25',
+    kind: 'range',
+    /** @purity pure */
+    find: ({ schedule }) => runningHyperlinkBreaches(schedule),
   },
 ]
 

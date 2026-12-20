@@ -3,7 +3,7 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { FieldCommit, FieldEditNotice, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
+import type { FieldCommit, FieldEditNotice, PropertyControl, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
 
 // Why: not an attribute: a key spelled into one must be parsed back, and a separator breaks that.
@@ -37,6 +37,48 @@ export const TYPED_CONTROLS = new WeakSet<object>()
 export const TYPED_ROWS = new WeakMap<object, string>()
 
 export const CONTROL_PICKS = new WeakMap<Element, NonNullable<FieldCommit['pick']>>()
+
+export const HOST_CHANGE = 'change'
+export const HOST_CLICK = 'click'
+export const PRESSED_ATTRIBUTE = 'aria-pressed'
+export const PRESSED_VALUE = 'true'
+export const FIELD_ROW_ATTRIBUTE = 'data-field-row'
+export const CHOSEN_ATTRIBUTE = 'data-color-chosen'
+
+/** @purity non-pure */
+export function markChosen(entry: HTMLElement, isChosen: boolean): void {
+  if (!isChosen) return
+  entry.setAttribute(PRESSED_ATTRIBUTE, PRESSED_VALUE)
+  entry.setAttribute(CHOSEN_ATTRIBUTE, 'true')
+}
+
+/** @purity pure */
+export function fieldIdentityOf(row: string, control: PropertyControl): string {
+  return `${row}|${JSON.stringify(control.key)}`
+}
+
+// Why: a host input or check keeps the focus after its change; held, it stops the panel's redraw (CV-9, MH-2).
+/** @purity non-pure */
+export function letGoOnChange(entry: HTMLElement): void {
+  if (typeof entry.addEventListener !== 'function') return
+  entry.addEventListener(HOST_CHANGE, /** @purity non-pure */ () => {
+    if (typeof entry.blur === 'function') entry.blur()
+  })
+}
+
+// Spec: CV-9, IF-9
+// Why: a press reaches the panel's change listener as a list choice did, then lets the focus go, else the panel stays held and stale.
+/** @purity non-pure */
+export function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void {
+  if (typeof entry.addEventListener !== 'function') return
+  entry.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
+    beforeCommit()
+    if (typeof entry.dispatchEvent === 'function') {
+      entry.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
+    }
+    if (typeof entry.blur === 'function') entry.blur()
+  })
+}
 
 /** @purity pure */
 function textEntryControlOf(target: unknown): TextEntryControl | null {
@@ -266,6 +308,7 @@ type KeyedDate = ReturnType<typeof keyedDateOf>
 
 const DOCUMENT_TITLE_TASK_GROUP = 'U-27'
 const WATERMARK_UNLOCK_ROW = 'U-60'
+const RELAY_CONNECTION_ROW = 'U-69'
 const DOCUMENT_TITLE_KEY: PropertyFieldKey = { holder: 'project', column: 'title' }
 
 interface FieldEditingHands {
@@ -274,6 +317,7 @@ interface FieldEditingHands {
   readonly listen: (type: string, listener: (event: Event) => void) => void
   readonly noteFieldEdit: (kind: FieldEditNotice['kind'], row: string) => void
   readonly keepFieldCommit: (commit: FieldCommit | null) => void
+  readonly keepPastedTitleCommit: (commit: FieldCommit) => void
   readonly isPressTakenByStandingNotice: (key: unknown) => boolean
 }
 
@@ -281,6 +325,8 @@ interface FieldEditingHands {
 /** @purity non-pure */
 function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, listen: FieldEditingHands['listen']) {
   let fieldCommit: FieldCommit | null = null
+  // Why: its own slot, so the URL settled later on the same row does not overwrite the title the paste filled.
+  let pastedTitleCommit: FieldCommit | null = null
   let commitsHandedOut = 0
   const fieldEditNotices: FieldEditNotice[] = []
   // Why: what the last drawing showed (view.notices), not a state: the shell's session decides the notices.
@@ -297,6 +343,10 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
     keepFieldCommit: (commit: FieldCommit | null): void => {
       if (commit !== null) fieldCommit = commit
     },
+    /** @purity non-pure */
+    keepPastedTitleCommit: (commit: FieldCommit): void => {
+      pastedTitleCommit = commit
+    },
     /** @purity semi-pure-mutable */
     // Why: Enter only; the IN-4 ladder decides Esc from the session's notices (IF-9, NT-8, CR-874).
     isPressTakenByStandingNotice: (key: unknown): boolean => isNoticeDrawn && key === HOST_ENTER,
@@ -305,6 +355,12 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
     hands,
     /** @purity semi-pure-mutable */
     readFieldCommit: (): FieldCommit | null => {
+      if (pastedTitleCommit !== null) {
+        const pasted = pastedTitleCommit
+        pastedTitleCommit = null
+        commitsHandedOut += 1
+        return pasted
+      }
       const held = fieldCommit
       fieldCommit = null
       if (held !== null) commitsHandedOut += 1
@@ -484,6 +540,72 @@ function settlePanelFieldOnPressOutside(panel: PanelFieldHold, event: Event): vo
   letGoOfHeldText(panel, held.control)
 }
 
+const HYPERLINK_ADDRESS_COLUMN = 'hyperlinkAddress'
+const HYPERLINK_TITLE_COLUMN = 'hyperlink'
+const HTML_CLIPBOARD_TYPE = 'text/html'
+
+interface PastedHyperlink {
+  readonly address: string
+  readonly title: string
+}
+
+// Spec: PR-51, PR-53, PR-55, CHN-9, JDG-3316
+// Why: only this one paste's own data is read; GRS never reaches for the clipboard itself (navigator.clipboard.read).
+/** @purity semi-pure-mutable */
+function pastedHyperlinkOf(event: Event): PastedHyperlink | null {
+  const html = (event as Partial<ClipboardEvent>).clipboardData?.getData(HTML_CLIPBOARD_TYPE) ?? ''
+  if (html === '' || typeof DOMParser !== 'function') return null
+  const anchor = new DOMParser().parseFromString(html, 'text/html').querySelector('a[href]')
+  const address = anchor?.getAttribute('href')?.trim() ?? ''
+  if (anchor === null || anchor === undefined || address === '') return null
+  return { address, title: (anchor.textContent ?? '').replace(/\s+/g, ' ').trim() }
+}
+
+/** @purity pure */
+function keyWithoutColumnOf(key: PropertyFieldKey): string {
+  return JSON.stringify({ ...key, column: '' })
+}
+
+// Spec: PR-52, PR-54, PR-56
+/** @purity semi-pure-mutable */
+function titleControlOf(panel: PanelFieldHold, address: PropertyFieldKey): { readonly control: HTMLInputElement; readonly row: string; readonly key: PropertyFieldKey } | null {
+  const holder = keyWithoutColumnOf(address)
+  for (const drawn of panel.hands.propertiesPanel.querySelectorAll(FIELD_ROW_SELECTOR)) {
+    const named = CONTROL_KEYS.get(drawn)
+    if (named === undefined || named.key.column !== HYPERLINK_TITLE_COLUMN || keyWithoutColumnOf(named.key) !== holder) continue
+    return { control: drawn as HTMLInputElement, row: named.row, key: named.key }
+  }
+  return null
+}
+
+// Why: typed as the host types, so the field settles on Enter or on leaving it like any typed text, and undo keeps it.
+/** @purity non-pure */
+function typeIntoControl(host: Document, control: TextEntryControl, text: string): void {
+  const isTyped = typeof host.execCommand === 'function' && host.execCommand('insertText', false, text)
+  if (isTyped) return
+  control.value = text
+  ;(control as Partial<HTMLElement>).dispatchEvent?.(new Event('input', { bubbles: true }))
+}
+
+// Spec: PR-51, PR-53, PR-55, CHN-9, JDG-3316, SCN-107
+// Why: a copied link carries its page name as its words; it replaces the whole address but keeps a written title.
+/** @purity non-pure */
+function fillHyperlinkOnPaste(panel: PanelFieldHold, event: Event): void {
+  const control = textEntryControlOf(event.target)
+  const named = control === null ? undefined : CONTROL_KEYS.get(event.target as Element)
+  if (control === null || named === undefined || named.key.column !== HYPERLINK_ADDRESS_COLUMN) return
+  const pasted = pastedHyperlinkOf(event)
+  if (pasted === null) return
+  if (typeof event.preventDefault === 'function') event.preventDefault()
+  if (typeof control.select === 'function') control.select()
+  typeIntoControl(panel.hands.host, control, pasted.address)
+  if (pasted.title === '') return
+  const title = titleControlOf(panel, named.key)
+  if (title === null || title.control.value.trim() !== '') return
+  title.control.value = pasted.title
+  panel.hands.keepPastedTitleCommit({ row: title.row, key: title.key, text: pasted.title })
+}
+
 // Trap: keep this order: on one press the panel reads a date key, then Enter.
 /** @purity non-pure */
 function listenPanelFieldEdits(panel: PanelFieldHold): void {
@@ -493,6 +615,7 @@ function listenPanelFieldEdits(panel: PanelFieldHold): void {
   listen('focusout', (event: Event) => settlePanelFieldOnFocusOut(panel, event))
   listen('keydown', (event: Event) => answerPanelDeleteOrDateKey(panel, event))
   listen('keydown', (event: Event) => settlePanelFieldOnEnter(panel, event))
+  listen('paste', (event: Event) => fillHyperlinkOnPaste(panel, event))
 }
 
 /** @purity semi-pure-mutable */
@@ -651,6 +774,7 @@ function watchDocumentTitleField(documentTitle: DocumentTitleField, field: HTMLE
 interface WatermarkUnlockHold {
   readonly hands: FieldEditingHands
   watermarkUnlockEntry: TextEntryControl | null
+  entryRow: 'U-60' | 'U-69'
   watermarkUnlockSurface: HTMLElement | null
   currentSurfaceWatermarkUnlockHoldState: SurfaceWatermarkUnlockHoldState
 }
@@ -658,25 +782,34 @@ interface WatermarkUnlockHold {
 interface DrawnWatermarkUnlockModal {
   readonly element: HTMLElement
   readonly watermarkUnlockEntry: TextEntryControl | null
+  readonly relayAddressEntry: TextEntryControl | null
 }
 
 /** @purity pure */
 function watermarkUnlockHoldOf(hands: FieldEditingHands): WatermarkUnlockHold {
-  return { hands, watermarkUnlockEntry: null, watermarkUnlockSurface: null, currentSurfaceWatermarkUnlockHoldState: surfaceWatermarkUnlockHoldStateMachine.initial }
+  return { hands, watermarkUnlockEntry: null, entryRow: WATERMARK_UNLOCK_ROW, watermarkUnlockSurface: null, currentSurfaceWatermarkUnlockHoldState: surfaceWatermarkUnlockHoldStateMachine.initial }
 }
 
 /** @purity non-pure */
 function holdWatermarkUnlock(unlock: WatermarkUnlockHold, drawnModal: DrawnWatermarkUnlockModal | null): void {
-  unlock.watermarkUnlockEntry = drawnModal === null ? null : drawnModal.watermarkUnlockEntry
+  const relayAddressEntry = drawnModal === null ? null : drawnModal.relayAddressEntry
+  unlock.watermarkUnlockEntry = drawnModal === null ? null : (drawnModal.watermarkUnlockEntry ?? relayAddressEntry)
+  unlock.entryRow = relayAddressEntry === null ? WATERMARK_UNLOCK_ROW : RELAY_CONNECTION_ROW
   unlock.watermarkUnlockSurface = drawnModal === null ? null : drawnModal.element
-  if (drawnModal !== null && drawnModal.watermarkUnlockEntry !== null) {
+  if (drawnModal !== null && unlock.watermarkUnlockEntry !== null) {
     watchWatermarkUnlock(unlock, drawnModal.element)
   }
 }
 
 /** @purity semi-pure-mutable */
 function readWatermarkUnlockAnswer(unlock: WatermarkUnlockHold): string {
-  return unlock.watermarkUnlockEntry === null ? '' : unlock.watermarkUnlockEntry.value
+  return unlock.watermarkUnlockEntry === null || unlock.entryRow !== WATERMARK_UNLOCK_ROW ? '' : unlock.watermarkUnlockEntry.value
+}
+
+// Spec: AG-14
+/** @purity semi-pure-mutable */
+function readPastedRelayAddress(unlock: WatermarkUnlockHold): string {
+  return unlock.watermarkUnlockEntry === null || unlock.entryRow !== RELAY_CONNECTION_ROW ? '' : unlock.watermarkUnlockEntry.value
 }
 
 /** @purity non-pure */
@@ -684,7 +817,7 @@ function moveWatermarkUnlockHold(unlock: WatermarkUnlockHold, next: SurfaceWater
   const wasHeld = unlock.currentSurfaceWatermarkUnlockHoldState.kind !== 'notHeld'
   const isHeld = next.kind !== 'notHeld'
   unlock.currentSurfaceWatermarkUnlockHoldState = next
-  if (isHeld !== wasHeld) unlock.hands.noteFieldEdit(isHeld ? 'began' : 'ended', WATERMARK_UNLOCK_ROW)
+  if (isHeld !== wasHeld) unlock.hands.noteFieldEdit(isHeld ? 'began' : 'ended', unlock.entryRow)
 }
 
 // Spec: IN-6, FR-020
@@ -766,6 +899,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     focusPropertyField: (row: string): boolean => focusPropertyField(panel, documentTitle, row),
     watchSurfaceFields: watchAlso,
     readWatermarkUnlockAnswer: (): string => readWatermarkUnlockAnswer(unlock),
+    readPastedRelayAddress: (): string => readPastedRelayAddress(unlock),
     readFieldCommit: shared.readFieldCommit,
     readFieldEditNotices: shared.readFieldEditNotices,
     // Spec: IN-4, IF-9

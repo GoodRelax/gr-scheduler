@@ -27,6 +27,7 @@ import {
   stage,
   tipOf,
 } from './cr-777-stage'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 afterEach(restoreAnimationFrames)
 
@@ -125,7 +126,7 @@ describe('JDG-4122 / T-050: the Untitled task group made after the last one is d
       ...bench.loop.agentApiSeams(),
       writerName: 'cr-851 apply 3 tester',
       '$schema': TEMPLATE['$schema'],
-      schemaVersion: TEMPLATE.schemaVersionUtc,
+      schemaVersion: TEMPLATE.grsJsonVersion,
     } as never)
     return { api, bench }
   }
@@ -198,7 +199,7 @@ describe('JDG-4124 / IMPS-833: a tip freed by deleting its task keeps the height
   })
 })
 
-// Why: the frame loop hands the drawn picture to showSvg; the bench keeps the last one.
+// Why: the frame loop hands the drawn picture to showBeneathPicture; the bench keeps the last one.
 function pictureOf(document: Document): { readonly svg: string; readonly loop: FrameLoop } {
   const waiting: ((time: number) => void)[] = []
   ;(globalThis as Record<string, unknown>)['requestAnimationFrame'] = (callback: (time: number) => void): number => waiting.push(callback)
@@ -209,7 +210,7 @@ function pictureOf(document: Document): { readonly svg: string; readonly loop: F
     readScreenPartAt: () => null,
   } as unknown as ScreenSurface
   const loop = frameLoop(
-    { showSvg: (text: string) => void (svg = text), showMarqueeOverlaySvg: () => undefined } as never,
+    { showBeneathPicture: shownAsSvg((text: string) => void (svg = text)), showMarqueeOverlaySvg: () => undefined } as never,
     document,
     { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 },
     { surface, language: 'en' },

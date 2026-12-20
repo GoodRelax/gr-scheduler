@@ -8,6 +8,7 @@ import { bare, specTable, type SpecTable } from '../contract/spec-table'
 import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { comparedVersions, minorAfter } from '../fixtures/grs-json-version'
 
 const T025: SpecTable = specTable('T-025')
 const T032A: SpecTable = specTable('T-032a')
@@ -34,7 +35,7 @@ const REVIEW_ANSWERS: readonly string[] = [rowOf(T109, 'IC-95').id, rowOf(T109, 
 
 // Spec: FR-360, AG-9a
 // Why: the refusal value AM-8 carries for RS-64, which FR-360 makes the answer to an unread column.
-const REFUSED_AS_NEWER = 'formatTooNew'
+const REFUSED_AS_NEWER = 'grsJsonVersionTooNew'
 
 // Spec: T-107, AM-2, AM-3, AM-8, AM-11
 const AM_2 = bare(rowOf(T107, 'AM-2').cells[1] ?? '')
@@ -48,15 +49,13 @@ const FR_024_OWN_VERSION = 'FR-024 (MUST) states this build s own format version
 // Why: a name no schema of this build mentions, so the newer document carries a column this build cannot read.
 const COLUMN_FROM_THE_FUTURE = 'aColumnNoBuildOfThisToolCanRead'
 
-// Why: raises the version the build states through AM-2, not a constant date, so
-// the fixture stays newer however far the manuscript's version moves.
+// Why: raises the minor of the version the build states through AM-2, not a constant, so
+// the fixture stays newer however far the manuscript's version moves (IMPS-1001).
 /** @purity pure */
 function oneVersionNewerThan(known: string): string {
-  const raised = `9${known.slice(1)}`
-  if (!(raised > known)) {
-    throw new Error(
-      `this file could not build a version newer than ${JSON.stringify(known)} by string order`,
-    )
+  const raised = minorAfter(known)
+  if (comparedVersions(raised, known) <= 0) {
+    throw new Error(`this file could not build a version newer than ${JSON.stringify(known)}`)
   }
   return raised
 }
@@ -274,7 +273,7 @@ async function sweep(page: Page): Promise<Measured> {
     const handed = forget(JSON.parse(JSON.stringify(open)), uidHeldBack) as Bag & {
       scheduleData?: { project?: Bag }
     }
-    handed.schemaVersionUtc = given.handedVersion
+    handed.grsJsonVersion = given.handedVersion
     const handedTasks = tasksOf(handed)
     const uidsInBoth = handedTasks.map((task) => Number(task.uid))
     // Why: the same newer document with one column this build cannot read, handed first (FR-360).
@@ -514,12 +513,12 @@ function taken(): Measured {
   return measured
 }
 
-// Spec: FR-073, FR-024, T-107, AM-2
-test('FR-073 -- the format version is a UTC instant to the second, in one fixed shape', () => {
+// Spec: FR-073, FR-024, T-107, AM-2, IMPS-1012
+test('FR-073 -- the format version is a semver version of three decimal numbers (IMPS-1012)', () => {
   const seen = taken().buildVersion
   expect(
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(seen),
-    `AM-2 states the format version as ${JSON.stringify(seen)}, which is not YYYY-MM-DDTHH:MM:SSZ`,
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(seen),
+    `AM-2 states the format version as ${JSON.stringify(seen)}, which is not MAJOR.MINOR.PATCH`,
   ).toBe(true)
 })
 
@@ -532,7 +531,7 @@ test('FR-360 / FR-022 / MG-1 -- a newer document with an unread column is refuse
   const m = taken()
   const unmet: string[] = []
 
-  if (!(m.handedVersion > m.buildVersion)) {
+  if (!(comparedVersions(m.handedVersion, m.buildVersion) > 0)) {
     unmet.push(
       `the handed version ${m.handedVersion} did not order after the build's ${m.buildVersion}`,
     )

@@ -17,22 +17,42 @@ const DESIGN = unbroken(READ('docs', 'spec', '05-07-design.md'))
 const VERSION_TABLE = unbroken(READ('docs', 'development-rules', '10-versions.md'))
 
 // Why: each clause is cut from the manuscript as check 39 reads it, ending right before its (MUST) marker.
-const FR_073_RAISE_TO_INSTANT = '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）が変わったとき、`GRS` は、形式の版を、それまでのどの版よりも新しい時刻にすること'
-const FR_073_RAISE_TO_INSTANT_WITH_MARKER = `${FR_073_RAISE_TO_INSTANT}。`
-const FR_073_FORM = '`GRS` は、形式の版を RFC 3339 の UTC の `YYYY-MM-DDTHH:MM:SSZ` の書式で書くこと'
-const FR_073_STRING_ORDER = '`GRS` は、版の判別を文字列の大小で行うこと'
-const TABLE_RAISE_AT_THE_CHANGE = '文書の形（表 T-058 の列と 表 T-052 の鍵）を変える変更を当てる時刻'
+const IMPS_1014_RAISE_ONE_PART =
+  '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）か、刊行するスキーマの説明が変わったとき、`GRS` は、`IMPS-1013` の 3 つの数のうち当たる最も上の数を 1 つ上げ、上げた数より下の数を 0 にすること'
+const IMPS_1014_RAISE_ONE_PART_WITH_MARKER = `${IMPS_1014_RAISE_ONE_PART}。`
+const IMPS_1012_FORM =
+  '`GRS` は、形式の版（`grsJsonVersion`）を semver の `MAJOR.MINOR.PATCH`（3 つの 10 進の整数をピリオドで区切り、0 のほかは頭に 0 を付けず、pre-release とビルドの印を付けない）で書くこと'
+const IMPS_1012_NUMBER_ORDER = '`GRS` は、2 つの版を、メジャー・マイナー・パッチの順に整数として比べること'
+const IMPS_1012_NO_STRING_ORDER = '`GRS` は、版を文字列の大小で比べないこと'
+const TABLE_RAISE_AT_THE_CHANGE = '1 節の 3 つの数 —— 文書の形（表 T-058 の列と 表 T-052 の鍵）か、刊行するスキーマの説明を変える変更'
 const TABLE_ONE_RAISE_PER_CR = '1 つの変更要求の中で版を上げるのは 1 度だけとする'
 const FR_073_NO_LEDGER_ROW_BEFORE_USE = '⚠️ `S-541` が `null` の間も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始まり、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足す'
-const CH_6_2_VERSION_CONST = '起こしたスキーマで、`schemaVersionUtc` は、版を `const` で縛らず、UTC の時刻の定義を指すこと'
+const CH_6_2_VERSION_CONST =
+  '起こしたスキーマで、`grsJsonVersion` は、版を `const` で縛らず、semver の書式（`spec-ch4-15.md` の 表 T-660 の `IMPS-1012`）の `pattern` と例 `1.0.0` を持つ文字列とすること'
+const CH_6_2_NEWEST_IS_LAST = '変更の台帳の最新の版は、値の大小ではなく、最後の要素の版（各要素の `grsJsonVersion`）とすること'
 const CH_6_2_LEDGER_EMPTY_BEFORE_USE = '公式運用の前（`S-541` が `null`）の間も、変更の台帳は CR-851 の 1 行（α の文書を文書ごと拒む `refused` の行）から始め、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足すこと'
 
 const SCHEMA = JSON.parse(READ('docs', 'spec', '_source', 'grs-document.schema.json')) as Record<string, any>
 const ERD = JSON.parse(READ('docs', 'spec', '_source', 'erd.json')) as Record<string, any>
 
-const LEDGER = SCHEMA['x-grsChanges'] as readonly { readonly version: string }[]
-const SCHEMA_VERSION = String(LEDGER[LEDGER.length - 1]?.version)
+const LEDGER = SCHEMA['x-grsChanges'] as readonly { readonly grsJsonVersion: string }[]
+const SCHEMA_VERSION = String(LEDGER[LEDGER.length - 1]?.grsJsonVersion)
+// Why: the versions before 1.0.0 were pre-release instants (CR-851); they stay in the history as they were.
 const INSTANT_FORM = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
+const SEMVER_FORM = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/
+
+const partsOf = (version: string): readonly [number, number, number] => {
+  const found = SEMVER_FORM.exec(version)
+  if (found === null) throw new Error(`${version} is not a semver version`)
+  return [Number(found[1]), Number(found[2]), Number(found[3])]
+}
+
+// Why: IMPS-1014; one step raises the highest part it touches by 1 and sets the lower parts to 0.
+const isOneStep = (before: string, after: string): boolean => {
+  const [major, minor, patch] = partsOf(before)
+  const next = partsOf(after).join('.')
+  return [`${major + 1}.0.0`, `${major}.${minor + 1}.0`, `${major}.${minor}.${patch + 1}`].includes(next)
+}
 
 // Why: key order of an object carries no meaning, the order of an array does (a column's place, an entity's place).
 function canonical(value: unknown): string {
@@ -95,13 +115,15 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-10-19T00:35:37Z', fingerprint: 'd56e134406a60b9bf3b0657558959a0bfcca4612089eacb25b78e62073d00c63' },
   { version: '2026-11-25T00:00:00Z', fingerprint: '10f837491af6963bb3596850d4923556a958d4903a2ccf089a8419253ae9828f' },
   { version: '2026-11-29T06:07:34Z', fingerprint: '10f837491af6963bb3596850d4923556a958d4903a2ccf089a8419253ae9828f' },
+  { version: '1.0.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
 
 const RAISE_MESSAGE =
   'FR-073 / DR-4: a change to the document shape (the columns of table T-058, the keys of table T-052) must raise the ' +
-  'format version. Raise SCHEMA_VERSION to the instant the change lands, regenerate (npm run gen), and add one ' +
+  'format version. Add a ledger row in docs/spec/_source/grs-json-changes.json whose grsJsonVersion raises one part ' +
+  '(IMPS-1014), regenerate (npm run gen), and add one ' +
   '{ version, fingerprint } pair at the end of VERSION_FINGERPRINTS in this file.'
 
 const CURRENT_DOCUMENTS: readonly (readonly string[])[] = [
@@ -118,9 +140,10 @@ const CURRENT_DOCUMENTS: readonly (readonly string[])[] = [
 
 describe('DFC-2950 the clauses these cases hold are the manuscript words', () => {
   it.each([
-    FR_073_RAISE_TO_INSTANT_WITH_MARKER,
-    FR_073_FORM,
-    FR_073_STRING_ORDER,
+    IMPS_1014_RAISE_ONE_PART_WITH_MARKER,
+    `${IMPS_1012_FORM}。`,
+    `${IMPS_1012_NUMBER_ORDER}。`,
+    `${IMPS_1012_NO_STRING_ORDER}。`,
     FR_073_NO_LEDGER_ROW_BEFORE_USE,
   ])('01-04 FR-073 still says it: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
@@ -130,35 +153,42 @@ describe('DFC-2950 the clauses these cases hold are the manuscript words', () =>
     expect(VERSION_TABLE).toContain(clause)
   })
 
-  it.each([CH_6_2_VERSION_CONST, CH_6_2_LEDGER_EMPTY_BEFORE_USE])('05-07 Chapter 6.2 still says it: %s', (clause) => {
+  it.each([CH_6_2_VERSION_CONST, CH_6_2_NEWEST_IS_LAST, CH_6_2_LEDGER_EMPTY_BEFORE_USE])('05-07 Chapter 6.2 still says it: %s', (clause) => {
     expect(DESIGN).toContain(clause)
   })
 
-  it('FR-073 / DR-4: table T-052 row DR-4 is the one place of the version and names schemaVersion', () => {
+  it('FR-073 / DR-4: table T-052 row DR-4 is the one place of the version and names grsJsonVersion', () => {
     const row = specTable('T-052').rows.find((one) => one.id === 'DR-4')
     expect(row, 'table T-052 has row DR-4').toBeDefined()
-    expect((row?.cells ?? []).join(' ')).toContain('schemaVersion')
+    expect((row?.cells ?? []).join(' ')).toContain('`grsJsonVersion`')
   })
 })
 
-describe(`FR-073 -- ${FR_073_RAISE_TO_INSTANT}`, () => {
-  it('FR-073 / DR-4: the schemaVersion const of the schema is an RFC 3339 UTC instant of exactly 20 characters', () => {
-    expect(SCHEMA_VERSION).toHaveLength(20)
-    expect(SCHEMA_VERSION).toMatch(INSTANT_FORM)
-    expect(Number.isNaN(Date.parse(SCHEMA_VERSION)), 'a real instant').toBe(false)
-    expect(new Date(Date.parse(SCHEMA_VERSION)).toISOString().replace(/\.000Z$/, 'Z')).toBe(SCHEMA_VERSION)
+describe(`FR-073 -- ${IMPS_1012_FORM}`, () => {
+  it('FR-073 / DR-4: the version of the schema (the last ledger row) is a semver version', () => {
+    expect(SCHEMA_VERSION).toMatch(SEMVER_FORM)
   })
 
-  it('FR-073: before official use (S-541 null) the published ledger x-grsChanges holds only the CR-851 rows', () => {
-    expect(LEDGER.length).toBeGreaterThan(0)
-    for (const row of LEDGER) expect(row.version).toBe(SCHEMA_VERSION)
+  it('FR-073 / IMPS-1387: the ledger starts with the one CR-851 row in the instant form, and every later row is semver', () => {
+    const versions = LEDGER.map((row) => row.grsJsonVersion)
+    expect(versions.filter((version) => INSTANT_FORM.test(version))).toEqual([versions[0]])
+    for (const version of versions.slice(1)) expect(version).toMatch(SEMVER_FORM)
+  })
+
+  it('FR-073 / IMPS-1387: the semver rows never go down, so the last row is the newest', () => {
+    const semver = LEDGER.map((row) => row.grsJsonVersion).filter((version) => SEMVER_FORM.test(version)).map(partsOf)
+    for (let at = 1; at < semver.length; at++) {
+      const [a, b] = [semver[at - 1]!, semver[at]!]
+      const order = a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
+      expect(order, `row ${at} goes down`).toBeLessThanOrEqual(0)
+    }
   })
 
   it.each(CURRENT_DOCUMENTS.map((parts) => [parts.join('/'), parts] as const))(
     'FR-073 / DR-4: %s carries the build version and validates against the schema',
     (_name, parts) => {
       const document = JSON.parse(READ(...parts)) as Record<string, unknown>
-      expect(document['schemaVersionUtc']).toBe(SCHEMA_VERSION)
+      expect(document['grsJsonVersion']).toBe(SCHEMA_VERSION)
       const result = validateDocument(document)
       expect(result.errors).toEqual([])
       expect(result.valid).toBe(true)
@@ -170,17 +200,39 @@ describe(`FR-073 -- ${FR_073_RAISE_TO_INSTANT}`, () => {
       string,
       unknown
     >
-    expect(manifest['schemaVersion']).toBe(SCHEMA_VERSION)
+    expect(manifest['grsJsonVersion']).toBe(SCHEMA_VERSION)
   })
 })
 
-describe(`FR-073 -- a shape change raises the version (${FR_073_RAISE_TO_INSTANT_WITH_MARKER})`, () => {
-  it('FR-073: the pairs are in the instant form and strictly ascending, so the newest is last', () => {
+describe(`FR-073 -- a shape change raises the version (${IMPS_1014_RAISE_ONE_PART_WITH_MARKER})`, () => {
+  it('FR-073: the instant pairs come first and ascend, and the pairs from 1.0.0 are semver', () => {
     expect(VERSION_FINGERPRINTS.length).toBeGreaterThan(0)
-    for (const pair of VERSION_FINGERPRINTS) expect(pair.version).toMatch(INSTANT_FORM)
     const versions = VERSION_FINGERPRINTS.map((pair) => pair.version)
-    expect(versions).toEqual([...versions].sort())
+    const instants = versions.filter((version) => INSTANT_FORM.test(version))
+    const semver = versions.slice(instants.length)
+    expect(versions.slice(0, instants.length)).toEqual(instants)
+    expect(instants).toEqual([...instants].sort())
+    expect(semver[0]).toBe('1.0.0')
+    for (const version of semver) expect(version).toMatch(SEMVER_FORM)
     expect(new Set(versions).size).toBe(versions.length)
+  })
+
+  // Spec: IMPS-1014
+  it('FR-073 / IMPS-1014: each semver pair after 1.0.0 is one step from the pair before it', () => {
+    const semver = VERSION_FINGERPRINTS.map((pair) => pair.version).filter((version) => SEMVER_FORM.test(version))
+    for (let at = 1; at < semver.length; at++) {
+      expect(isOneStep(semver[at - 1]!, semver[at]!), `${semver[at - 1]} to ${semver[at]} is not one step`).toBe(true)
+    }
+  })
+
+  it('IMPS-1014: the step rule itself raises one part and zeroes the lower parts', () => {
+    expect(isOneStep('1.4.2', '2.0.0')).toBe(true)
+    expect(isOneStep('1.4.2', '1.5.0')).toBe(true)
+    expect(isOneStep('1.4.2', '1.4.3')).toBe(true)
+    expect(isOneStep('1.4.2', '1.5.2')).toBe(false)
+    expect(isOneStep('1.4.2', '1.6.0')).toBe(false)
+    expect(isOneStep('1.4.2', '2.4.2')).toBe(false)
+    expect(isOneStep('1.4.2', '1.4.2')).toBe(false)
   })
 
   it('FR-073 / DR-4: the version of the schema has its pair, and it is the newest one', () => {

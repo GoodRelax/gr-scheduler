@@ -306,7 +306,7 @@ function stage(): { api: AgentApi; bench: ShellBench } {
     ...bench.loop.agentApiSeams(),
     writerName: 'dfc-2642 tester',
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersionUtc,
+    schemaVersion: TEMPLATE.grsJsonVersion,
   } as never)
   return { api, bench }
 }

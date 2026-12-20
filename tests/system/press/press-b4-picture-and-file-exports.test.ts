@@ -599,7 +599,10 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     await press(page, (await page.$('[data-icon="IC-168"]')) === null ? 'IC-107' : 'IC-168')
     await page.waitForSelector('[data-icon="IC-155"]', { timeout: 8_000 })
     await press(page, 'IC-155')
-    const dateRowBox = '[data-role="Delay Fix Proposals"] tr:has(input[type="date"]) input[type="checkbox"]:not([data-search-shown-all])'
+    // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the check box and the date stand in the two lines of one data-row-at.
+    const dateLine = '[data-role="Delay Fix Proposals"] tr:has(input[type="date"])'
+    await page.waitForSelector(dateLine, { timeout: 8_000 })
+    const dateRowBox = `[data-role="Delay Fix Proposals"] tr[data-row-at="${(await page.getAttribute(dateLine, 'data-row-at')) ?? ''}"] input[type="checkbox"]:not([data-search-shown-all])`
     await page.waitForSelector(dateRowBox, { timeout: 8_000 })
     await page.click(dateRowBox)
     await settle(page)
@@ -611,9 +614,11 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
       const button = document.querySelector('[data-icon="IC-169"]')!
       let scope: Element | null = button.parentElement
       while (scope !== null && scope.querySelector('table') === null) scope = scope.parentElement
-      const table = scope!.querySelector('table')!
-      const cells = (row: Element): string[] => [...row.querySelectorAll('th, td')].map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
-      return { head: cells(table.querySelector('thead tr') ?? table.querySelector('tr')!), rows: [...table.querySelectorAll('tbody tr')].map(cells) }
+      const table = scope!.querySelector('[data-table-box]') ?? scope!.querySelector('table')!
+      const cells = (lines: Element[]): string[] => lines.flatMap((line) => [...line.querySelectorAll('th, td')]).map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())
+      const lines = [...table.querySelectorAll('tbody tr')]
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
+      return { head: cells([...table.querySelectorAll('thead tr')]), rows: rows.map(cells) }
     })
     const before = (await savedFiles(page)).length
     await press(page, 'IC-169')
@@ -635,18 +640,22 @@ test.describe('B4 -- the saved stamp, the fix-log TSV and the build version', ()
     expect(shownCells.every((cell) => firstRow.some((written) => written.replace(/\s+/g, ' ').trim() === cell)), 'RW-20: the row is written as shown: ' + JSON.stringify(shownCells) + ' vs ' + JSON.stringify(firstRow)).toBe(true)
   })
 
-  // Spec: IMPS-2011, AT-171, FR-069
-  test('DFC-3737: the shipped page carries its build version, the help names it, and a saved GRS JSON writes it as buildVersionUtc', async () => {
-    const version = /<meta name="grs-build-version" content="([^"]+)"/.exec(DIST)?.[1]
+  // Spec: IMPS-2011, AT-171, FR-069, SCN-112
+  test('DFC-3737, CR-884: the shipped page carries its build version, the help names it and the GRS JSON shape version, and a saved GRS JSON writes it as writerBuiltAt', async () => {
+    const version = /<meta name="grs-built-at" content="([^"]+)"/.exec(DIST)?.[1]
     expect(version, 'the shipped dist/index.html carries the build version').toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
     await press(page, 'IC-22')
     const word = wordOf('helpLegal', 'buildVersion')
     const body = await page.evaluate(() => document.body.innerText)
     expect([word.ja, word.en].some((one) => body.includes(one.replace('{version}', version!))), 'IMPS-2011: the help shows ' + word.en.replace('{version}', version!)).toBe(true)
+    const schemaWord = wordOf('helpLegal', 'schemaVersion')
+    const known = (JSON.parse(readFileSync(resolve('src/framework/single-html-shell/startup-template-manifest.json'), 'utf8')) as { grsJsonVersion?: string }).grsJsonVersion
+    expect(known, 'premise: the manifest names the GRS JSON shape version the GRS knows (GREATEST_KNOWN_SCHEMA_VERSION)').toMatch(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
+    expect([schemaWord.ja, schemaWord.en].some((one) => body.includes(one.replace('{version}', known!))), 'IMPS-2011 / CR-884: the help shows ' + schemaWord.en.replace('{version}', known!)).toBe(true)
     await page.keyboard.press('Escape')
     await settle(page)
     const saved = await writeOut(page, 'IO-2')
-    expect((JSON.parse(saved.text) as Record<string, unknown>)['buildVersionUtc'], 'AT-171: the written file names the build').toBe(version)
+    expect((JSON.parse(saved.text) as Record<string, unknown>)['writerBuiltAt'], 'AT-171: the written file names the build').toBe(version)
   })
 })
 

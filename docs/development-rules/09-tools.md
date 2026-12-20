@@ -89,7 +89,7 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 
 ---
 
-## 4. 門 —— 赤にする道具（44 本）
+## 4. 門 —— 赤にする道具（48 本）
 
 | 検査 | 道具 | 何を赤にするか | ⛔ 何が見えないか | 呼ぶ人 | 基準 |
 |---|---|---|---|---|---|
@@ -139,6 +139,7 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 | 99 | `tools/spec_files.py --check` | 割った文書（`01-04-requirements.md`・`05-07-design.md`）の部品のファイル（`docs/spec/spec-ch*.md`）が、`docs/spec/_source/spec-files.json` の並びと切れ目のとおりに在り、2 つ目から後の部品の頭（StrictDoc の欄・続ける節の見出し・最初のファイルの名の行）が目録から作る形と 1 字も違わないことを確かめる。部品の本文をつなぐと文書の全体になる。読み手は `tools/spec_files.py`・`tools/spec_files.mjs`・`tests/spec-files.ts`。B9（2026-11-27） |
 | 100 | `check-file-size.py` | 手書きの `src` のファイル（`<generated>` の区画を除く行）が 1,000 行を超えないことを確かめる。今 1,000 を超えるファイルは `file-size-baseline.txt` にその行数で保ち、増えたら赤、新しく超えても赤、減ったら行を下げよと告げる（検査 60・96 と同じラチェット。上げるのは持ち主の了承 `JDG-520`）。`JDG-695`、`CR-578` の 5.1 節（2026-12-03） |
 | 101 | `check-csp-hashes.py` | docs/ と dist/ の追跡している HTML のうち Content-Security-Policy の meta を持つものについて、inline の `<script>`・`<style>` の sha256 が `script-src`・`style-src` の hash と合うことを確かめる。合わなければ、ページ・要素・行・正しい hash を出して赤にする。どの要素にも合わない hash（編集の残り）も赤。`--fix` が hash を打ち直す。GT-2 #48（about ページの言語の表の字を替えて script が止まり `?lang=en` が日本語のままだった事故）。 | イベント属性・`style=""` 属性、`type="application/json"` の塊、HTTP ヘッダで送る方針 | `check.sh` | なし |
+| 102 | `tools/gqa_id_check.py` | `docs/development-records/owner-qa/goodrelax-qa-b<N>-*.md` の GQA について、自由欄を除く ❓ の見出し・表の行が残るあいだは 1 行目が `BGQA<N>`（N はファイル名の番号）であること、`BGQAxx` のような仮の ID が残っていないこと、同じ番号のファイルが 2 つ無いことを確かめる。`--self-test` は ID の欠け・番号違い・❓ の見出し・仮の ID が赤、答え済みの表と自由欄の ❓ は緑になることを確かめる。オーナー 2026-12-12（ID の付け忘れの再発防止）。 | 問いの中身は見ない。閉じた GQA（頭 4 行に「閉じた」か「(closed)」）と番号の無い古い GQA は飛ばす。 | `check.sh`・書いた直後のフック（`check-after-edit.py`）・`--all` ／ ファイル名 | — |
 | — | `check.mjs` | サンプル(studies/11-row-controls/row-controls-sample.html)と dist/index.html の両方に同じ 75 手を打ち、1 手ごとに rows / counts / arming / pinned の 4 読みを比べて、KNOWN_DIVERGENCES(仕様が勝つ差)にも KNOWN_DEFECTS(開いている不具合)にも載っていない食い違い、押せなかった手、盤が組み上がらないこと、名前が省略されたまま比べられないこと、そして『もう落ちなくなった KNOWN_DEFECTS の行』を赤にする。 | 問えるのはタスクグループ操作の 4 読みだけで、サンプルが持たないもの —— タスクバー、スケジュール画布、透かし —— は原理的に比べられず、S-127(pinnedTaskGroupMax=5)のピン上限も『読み単位でしか効かない除外では表せない』として意図的に問わない(最大 4 本まで)。さらに比べる相手は `file://` で開いた dist/index.html なので、ビルドし直していなければ古い成果物を測る。 | `npm run parity` | — |
 
 ---
@@ -424,13 +425,14 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 | `tools/generate_theme_hue_roster.py` | 色相の一覧（表 T-305）を `src/` へ刷る | 見た目 | `npm run gen` |
 | `tools/generate_time_zone_roster.py` | 時間帯の一覧（表 T-376）を `src/` へ刷る | 時間帯の名が実機にあること | `npm run gen` |
 | `docs/spec/_source/glossary_json_to_md.py` | 名の辞書 `glossary.json` を検査し、`_assets/tbl-glossary.md` を刷る（名は `glossary.json`、名でない文と表の並びは `glossary-tables.json`、表 T-109 の行は `icons.json` から。CR-857 の段 2）。命名のレビューの土台（`studies/82-anms-ndd-apply-plan/glossary-review/`）も刷る。`--check` あり | 名の欄が置き換えの印でなく名をじかに書く行（辞書がまだ持たない名）は刷るだけで止めない —— レビューの土台が全部を並べる | `npm run gen`（`npm run glossary`） |
-| `tools/apply_glossary_renames.py` | 持ち主が裁定した改名を当てる。`record <表>` が `glossary.json` の `renames[]` に改名を書き（日本語の名は `xLanguage: ja`、仕様に届くまで `xAppliedToSpec: false`）、`apply` が仕様の `.md`・`_source` の原稿・試験の中の前の名を 1 回の走査で新しい名へ置き換えて印を外す（`JDG-3836`・`JDG-3837`）。`--check` は残る前の名を数える。`--self-test` あり。表に `old` 列があれば、辞書がもう新しい名を持つ札に前の名だけを記録する（`CR-855`。1 語に前の名を幾つでも。記録した名は `avoid` から外す） | 置き換えるのは引用符・バッククォート・鉤括弧・表の升で囲まれた名だけ。文の中にじかに立つ名は数えて並べるだけ（別の意味の語かもしれない）。外との約束の群の語（GRS JSON・文書の命令・Agent API）は当てない（コードと一緒に `CR-851` が改める） | 名の裁定の後に人か子セッションが。その後に `npm run gen` |
+| `tools/apply_glossary_renames.py` | 持ち主が裁定した改名を当てる。`record <表>` が `glossary.json` の `renames[]` に改名を書き（日本語の名は `xLanguage: ja`、仕様に届くまで `xAppliedToSpec: false`）、`apply` が仕様の `.md`・`_source` の原稿・試験の中の前の名を 1 回の走査で新しい名へ置き換えて印を外す（`JDG-3836`・`JDG-3837`）。`--check` は残る前の名を数える。`--self-test` あり。表に `old` 列があれば、辞書がもう新しい名を持つ札に前の名だけを記録する（`CR-855`。1 語に前の名を幾つでも。記録した名は `avoid` から外す）。表記の表（規則 02 の 5 節）が「止める」綴りを書く新しい名は記録しない（`JDG-4641`） | 置き換えるのは引用符・バッククォート・鉤括弧・表の升で囲まれた名だけ。文の中にじかに立つ名は数えて並べるだけ（別の意味の語かもしれない）。外との約束の群の語（GRS JSON・文書の命令・Agent API）は当てない（コードと一緒に `CR-851` が改める） | 名の裁定の後に人か子セッションが。その後に `npm run gen` |
 | `tools/generate_user_wording.py` | 利用者の言葉の表（日英の並び、避ける開発者の語）を原稿から刷る | 語が正しいか | `npm run gen` |
 | `tools/tune_mspdi_samples.py` | MSPDI の見本 6 本を、遅延診断が「普通に管理された少しの遅れ」と読むよう書き直す（`--check`）。CR-618 の一回限りの台本 | 見本が今の診断で同じ結果か | 人が手で（まれ） |
 | `tools/rename/`（8 本） | 改名の台本: 表の組み立て・綴りの置き換え・記号の改名・字句の切り出し。`cr855_words.py` は `CR-855` の文の中の語（表記の改めと、ほかの意味を持たない名）を `docs/review/cr-855-words.tsv` のとおりに置き換え、ほかの意味を持つ語を並べる（`--dry-run`・`--apply`・`--list`・`--self-test`）。着地した CR（CR-792 ほか）の文書が呼ぶ。⚠️ 一回限り。回す前に必ず `--check` か空走り | 台本が今の木に合うか | 人が手で（まれ） |
 | `tools/schema-only-writer/`（`measure.mjs`・`validate.py`） | スキーマだけを渡した新しいサブエージェントが書いた GRS JSON を検証し、出荷物で開いて測る（手順は同じ場所の README） | サブエージェントの癖の個体差 | 人が手で |
 | `tools/handover_guard/`（`common.py`・`registry.py`・`hooks.py`・`handoff_check.py`・`self_test.py`） | 調整役の交代の守り。状態は git の共通ディレクトリのセッション台帳（手元だけ）。`hooks.py` が警告線を越えたら知らせ、`handoff_check.py` が引継書の中身を見る（検査 88）。入口は `guard.py`（第 14 節） | フックが効いていること自体（`.claude/settings.json` が有効かは別に確かめる） | フックと検査 88 |
 | `.claude/hooks/block-sweeping-git.py` | PreToolUse の守り。ほかのセッションの変更を巻き込む git の命令（全部を足す・全部を退避する）を断る | 断る形の列挙にない言い回し | フック |
+| `.claude/hooks/block-windows-device-names.py` | PreToolUse の守り。Windows の予約名（`CON`・`PRN`・`AUX`・`NUL`・`COM0`〜`9`・`LPT0`〜`9`、拡張子付きも）のファイルを書く呼び出しと、予約名へのリダイレクト（`2>nul` など）を断る。`--self-test` で 32 通りを確かめる | 命令が走らせるプログラム（スクリプト・`cp`・`touch`）が書く名前。リダイレクトでない引数 | フック |
 | `.claude/skills/spec-graph-check/check-code-point-words.py` | 検査 77。試験が符号位置で綴った画面の語が、仕様が持つ語であることを見る | 符号位置で綴らず別の書き方をした語 | 検査 77 |
 | `.claude/skills/spec-graph-check/check-conflict-markers.py` | 検査 74。追跡しているテキストに git の合流の印（`<<<<<<<`・`|||||||`・`>>>>>>>`）が残っていないこと | 印に似せた散文（行頭の形だけを見る） | 検査 74 |
 | `.claude/skills/spec-graph-check/check-grs-json-ledger.py` | 検査 76。`SCHEMA_VERSION` の形・変更の台帳・住所が FR-073 と合うこと | 形の中身の正しさ | 検査 76 |

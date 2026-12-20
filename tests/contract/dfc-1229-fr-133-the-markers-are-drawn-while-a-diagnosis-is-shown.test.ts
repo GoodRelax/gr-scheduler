@@ -14,6 +14,7 @@ import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-rendere
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
@@ -38,7 +39,7 @@ const documentWith = (isProgressMarkerVisible: boolean): Document => {
   const scheduleData = structuredClone(TEMPLATE.scheduleData)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: settings,
     scheduleData: {
@@ -96,7 +97,7 @@ const benchOf = (isProgressMarkerVisible: boolean) => {
     readFieldCommit: () => null,
     readScreenPartAt: () => aimed,
   }
-  const loop = frameLoop({ showSvg: (svg: string) => void (shown = svg) } as never, documentWith(isProgressMarkerVisible), SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never, documentWith(isProgressMarkerVisible), SCREEN, { surface, language: 'ja' })
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)

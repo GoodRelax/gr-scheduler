@@ -1,4 +1,4 @@
-// CR-699: a written GRS JSON opens with "$schema", its version is a UTC instant, the schema holds an empty ledger.
+// CR-699: a written GRS JSON opens with "$schema", its version is semver (CR-905), the schema holds the ledger.
 
 import { existsSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'
@@ -11,14 +11,18 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { specTable, unbroken } from './spec-table'
 
 const DR_4_FIRST_KEY =
-  '`$schema` / `schemaVersionUtc` / `buildVersionUtc` / `documentStamp` / `changeLogEntries` の 5 つを置き、`$schema` を文書の先頭の鍵とすること（MUST）'
+  '`$schema` / `grsJsonVersion` / `writerBuiltAt` / `documentStamp` / `changeLogEntries` の 5 つを置き、`$schema` を文書の先頭の鍵とすること（MUST）'
 // Spec: IMPS-1012
-const FR_073_FORM = '`GRS` は、形式の版を RFC 3339 の UTC の `YYYY-MM-DDTHH:MM:SSZ` の書式で書くこと。'
-const FR_073_NO_FRACTION = '`GRS` は、形式の版を UTC の秒までの時刻とすること。'
-const FR_073_STRING_ORDER = '`GRS` は、版の判別を文字列の大小で行うこと。'
-const FR_073_NEWER_UNREADABLE = '`GRS` は、動いている `GRS` の造りが知る最大の版より新しい版を、読めない版とすること。'
-// Why: CR-822 (JDG-2985) keeps the promise in FR-073; when the version is raised is docs/development-rules/10-versions.md.
-const FR_073_RAISE_TO_INSTANT = '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）が変わったとき、`GRS` は、形式の版を、それまでのどの版よりも新しい時刻にすること。'
+const FR_073_FORM =
+  '`GRS` は、形式の版（`grsJsonVersion`）を semver の `MAJOR.MINOR.PATCH`（3 つの 10 進の整数をピリオドで区切り、0 のほかは頭に 0 を付けず、pre-release とビルドの印を付けない）で書くこと。'
+const FR_073_NUMBER_ORDER = '`GRS` は、2 つの版を、メジャー・マイナー・パッチの順に整数として比べること。'
+const FR_073_NO_STRING_ORDER = '`GRS` は、版を文字列の大小で比べないこと。'
+// Spec: IMPS-1001
+const FR_073_NEWER_UNREADABLE =
+  '`GRS` は、メジャーが動いている `GRS` の造りの知る最大の版（`newestKnownGrsJsonVersion`）と同じで、マイナーかパッチが大きい版を、読めない版とすること。'
+// Spec: IMPS-1014
+const FR_073_RAISE_ONE_PART =
+  '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）か、刊行するスキーマの説明が変わったとき、`GRS` は、`IMPS-1013` の 3 つの数のうち当たる最も上の数を 1 つ上げ、上げた数より下の数を 0 にすること。'
 // Spec: IMPS-1015
 const FR_073_NO_LEDGER_ROW_BEFORE_USE = '⚠️ `S-541` が `null` の間も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始まり、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足す —— `S-541` が `null` の間、`GRS` は台帳の行で古い形の文書を読み替えない（1 文目）。'
 const CH_6_2_ID = '刊行するスキーマの `$id` は、`_assets/tbl-settings.md` の 表 T-206 の `S-540` の所とすること。'
@@ -54,8 +58,9 @@ const S_540 = settingDefault('S-540')
 const S_541 = settingDefault('S-541')
 
 // Why: FR-027's template carries the version this build knows; DR-4 names it as the one place.
-const KNOWN_VERSION = String(TEMPLATE_ROOT['schemaVersionUtc'])
+const KNOWN_VERSION = String(TEMPLATE_ROOT['grsJsonVersion'])
 const INSTANT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+const SEMVER_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 
 function opened(root: Record<string, unknown>): ReturnType<typeof documentFromJson> {
   return documentFromJson(JSON.stringify(root), KNOWN_VERSION)
@@ -71,8 +76,13 @@ function withoutKey(root: Record<string, unknown>, key: string): Record<string, 
   return Object.fromEntries(Object.entries(root).filter(([one]) => one !== key))
 }
 
-function secondsMoved(instant: string, seconds: number): string {
-  return new Date(Date.parse(instant) + seconds * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')
+// Why: moves one part of the known version by a step, so the cases follow the version the build knows.
+function versionMoved(version: string, part: 0 | 1 | 2, step: number): string {
+  const found = SEMVER_FORM.exec(version)
+  if (found === null) throw new Error(`${version} is not a semver version`)
+  const parts = [Number(found[1]), Number(found[2]), Number(found[3])]
+  parts[part] = (parts[part] ?? 0) + step
+  return parts.join('.')
 }
 
 describe('CR-699 -- the clauses these cases hold are the manuscript words', () => {
@@ -80,10 +90,10 @@ describe('CR-699 -- the clauses these cases hold are the manuscript words', () =
     for (const clause of [
       DR_4_FIRST_KEY,
       FR_073_FORM,
-      FR_073_NO_FRACTION,
-      FR_073_STRING_ORDER,
+      FR_073_NUMBER_ORDER,
+      FR_073_NO_STRING_ORDER,
       FR_073_NEWER_UNREADABLE,
-      FR_073_RAISE_TO_INSTANT,
+      FR_073_RAISE_ONE_PART,
       FR_073_NO_LEDGER_ROW_BEFORE_USE,
     ]) {
       expect(REQUIREMENTS.includes(clause), clause).toBe(true)
@@ -109,7 +119,7 @@ describe(`表 T-052 DR-4 -- ${DR_4_FIRST_KEY}`, () => {
     const written = JSON.parse(jsonFromDocument(templateDocument())) as Record<string, unknown>
     expect(Object.keys(written)[0]).toBe('$schema')
     expect(written['$schema']).toBe(S_540)
-    for (const key of ['schemaVersionUtc', 'documentStamp']) {
+    for (const key of ['grsJsonVersion', 'documentStamp']) {
       expect(Object.keys(written), key).toContain(key)
     }
     expect(TEMPLATE_ROOT['changeLogEntries'], 'premise: the template holds no change log entry').toBeUndefined()
@@ -172,12 +182,14 @@ describe(`Chapter 6.2 -- ${CH_6_2_ID}`, () => {
 
 describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
   // Spec: IMPS-1390
-  it('x-grsChanges is an array, and while S-541 is null it holds the CR-851 rows only', () => {
+  it('x-grsChanges is an array, and while S-541 is null it holds the CR-851 row and the rows of the known version', () => {
     expect(Array.isArray(PUBLISHED_SCHEMA['x-grsChanges'])).toBe(true)
     expect(S_541).toBe('null')
-    const rows = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly version: string }[]
-    expect(rows.length, 'the CR-851 rows').toBeGreaterThan(0)
-    expect([...new Set(rows.map((one) => one.version))], 'every row is the CR-851 version').toEqual([KNOWN_VERSION])
+    const rows = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly grsJsonVersion: string }[]
+    const versions = [...new Set(rows.map((one) => one.grsJsonVersion))]
+    expect(versions, 'the pre-release CR-851 version, then the known version').toHaveLength(2)
+    expect(versions[0]).toMatch(INSTANT_FORM)
+    expect(versions[1]).toBe(KNOWN_VERSION)
   })
 
   it(`FR-073 -- the ledger source holds the same CR-851 rows while S-541 is null (JDG-3262)`, () => {
@@ -193,38 +205,55 @@ describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
 })
 
 describe(`FR-073 -- ${FR_073_FORM}`, () => {
-  it(`FR-073 -- ${FR_073_NO_FRACTION}`, () => {
+  it('FR-073 -- a written GRS JSON carries a semver version', () => {
     const written = JSON.parse(jsonFromDocument(templateDocument())) as Record<string, unknown>
-    const version = String(written['schemaVersionUtc'])
-    expect(version).toMatch(INSTANT_FORM)
-    expect(version.length).toBe(20)
-    expect(secondsMoved(version, 0)).toBe(version)
+    const version = String(written['grsJsonVersion'])
+    expect(version).toMatch(SEMVER_FORM)
+    expect(version).toBe(KNOWN_VERSION)
   })
 
-  it(`FR-073 -- ${FR_073_RAISE_TO_INSTANT}`, () => {
-    const changes = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly version: string }[]
-    const published = String(changes[changes.length - 1]?.version)
+  it(`FR-073 -- ${FR_073_RAISE_ONE_PART}`, () => {
+    const changes = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly grsJsonVersion: string }[]
+    const published = String(changes[changes.length - 1]?.grsJsonVersion)
     expect(published).toBe(KNOWN_VERSION)
-    expect(published).toMatch(INSTANT_FORM)
+    expect(published).toMatch(SEMVER_FORM)
   })
 })
 
 describe(`FR-073 -- ${FR_073_NEWER_UNREADABLE}`, () => {
   // Spec: IMPS-1001
-  it(`FR-073 -- ${FR_073_STRING_ORDER}: one second after the known version is newer`, () => {
-    const later = secondsMoved(KNOWN_VERSION, 1)
-    expect(later > KNOWN_VERSION).toBe(true)
-    const reading = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: later })
+  it.each([
+    ['patch', 2],
+    ['minor', 1],
+  ] as const)(`FR-073 -- ${FR_073_NUMBER_ORDER}: one %s after the known version is newer`, (_part, part) => {
+    const later = versionMoved(KNOWN_VERSION, part, 1)
+    const reading = opened({ ...TEMPLATE_ROOT, grsJsonVersion: later })
+    expect(reading.ok, later).toBe(true)
     if (reading.ok) expect(reading.formatVersion).toBe('newerThanKnown')
-    else expect(reading.reason).toBe('RS-64')
   })
 
-  it('FR-073: the known version itself opens and is not newer; one second before it is refused as too old, not as newer', () => {
-    const known = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: KNOWN_VERSION })
+  it(`FR-073 -- ${FR_073_NO_STRING_ORDER}: minor 10 is newer than minor 9, though it sorts lower as a string`, () => {
+    const nine = versionMoved(KNOWN_VERSION, 1, 9)
+    const ten = versionMoved(KNOWN_VERSION, 1, 10)
+    expect(ten < nine, 'premise: minor 10 sorts lower as a string').toBe(true)
+    const reading = documentFromJson(JSON.stringify({ ...TEMPLATE_ROOT, grsJsonVersion: ten }), nine)
+    expect(reading.ok, ten).toBe(true)
+    if (reading.ok) expect(reading.formatVersion).toBe('newerThanKnown')
+  })
+
+  it('FR-073: one major after the known version is refused as newer (RS-64)', () => {
+    const later = versionMoved(KNOWN_VERSION, 0, 1)
+    const reading = opened({ ...TEMPLATE_ROOT, grsJsonVersion: later })
+    expect(reading.ok, later).toBe(false)
+    if (!reading.ok) expect(reading.reason).toBe('RS-64')
+  })
+
+  it('FR-073: the known version itself opens and is not newer; one major before it is refused as too old, not as newer', () => {
+    const known = opened({ ...TEMPLATE_ROOT, grsJsonVersion: KNOWN_VERSION })
     expect(known.ok, KNOWN_VERSION).toBe(true)
     if (known.ok) expect(known.formatVersion, KNOWN_VERSION).not.toBe('newerThanKnown')
-    const before = secondsMoved(KNOWN_VERSION, -1)
-    const older = opened({ ...TEMPLATE_ROOT, schemaVersionUtc: before })
+    const before = versionMoved(KNOWN_VERSION, 0, -1)
+    const older = opened({ ...TEMPLATE_ROOT, grsJsonVersion: before })
     expect(older.ok, before).toBe(false)
     if (!older.ok) expect(older.reason, before).toBe('RS-91')
   })

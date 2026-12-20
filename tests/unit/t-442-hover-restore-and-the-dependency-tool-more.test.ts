@@ -9,7 +9,7 @@ import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
-import type { Point, ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { Point, DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { boxOfRect, markerBoxOf, midX, midY, pointAnswering, resumeBoxOf, scanGrabAreas, type Box } from './cr-430-bench'
 import * as bench from './cr-430-stage'
 import {
@@ -133,7 +133,7 @@ const darkened = (svg: string, uid: number): string =>
     .sort()
     .join('+')
 
-const expectedDark = (geometry: ScheduleGeometry, uid: number, at: Point): string => {
+const expectedDark = (geometry: DrawnGeometry, uid: number, at: Point): string => {
   const hit = itemAtPointer(geometry, at.x, at.y, grabSizesOf())
   if (hit === null || hit.item.kind !== 'task' || (hit.item as { taskUid: number }).taskUid !== uid) return ''
   if (hit.grab === 'GA-18') return 'marker'

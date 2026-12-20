@@ -376,7 +376,7 @@ describe('PE-10 -- 進捗ステータスマーク（それ以外）', () => {
   })
 })
 
-describe('PE-11 -- フェードの掴み点', () => {
+describe('PE-11 -- スロープハンドル', () => {
   it(`PE-11 sideways: ${cellOf('PE-11', SIDEWAYS)}`, () => {
     const one = built()
     const body = at(one, FADED_UID, 'GA-9')

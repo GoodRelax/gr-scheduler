@@ -147,14 +147,19 @@ const itemParts = (page: Page, row: string) =>
 
 // Spec: FR-036, IMPS-1143, IMPS-1155
 const HIDDEN_SURFACES = new Set(['Search Window', 'Delay Diagnosis Report', 'Properties Panel', 'Resource List', 'Holiday Settings', 'Open As Dialog', 'Difference Review', 'Help Window'])
-const LEFT_OUT_IDS = new Set(['IC-52', 'IC-53', 'IC-75'])
+// Spec: IMPS-1155
+// Why: the T-109 column IMPS-1155 names is headed by the whole word of U-38, not by its first two letters as before.
+const ARMED_COLUMN = '\u69CB\u3048\u3066\u3044\u308B\u56F3\u5F62'
+// Why: IMPS-1143 as CR-849 amends it leaves IC-171 out too; T-109 has no IC-171 until CR-849 lands, so naming it
+// now leaves nothing out today and keeps this press true on both sides of that merge.
+const LEFT_OUT_IDS = new Set(['IC-52', 'IC-53', 'IC-75', 'IC-171'])
 const listedT109Rows = (): string[] => {
   const out: string[] = []
   for (const row of T_109.rows) {
     const surfaces = bareAll(row.by['\u9762'] ?? '')
     if (LEFT_OUT_IDS.has(row.id)) continue
     if (surfaces.every((one) => HIDDEN_SURFACES.has(one))) continue
-    if ((row.by['\u69CB\u3048'] ?? '').includes('AR-3')) continue
+    if ((row.by[ARMED_COLUMN] ?? '').includes('AR-3')) continue
     out.push(row.id)
   }
   return out
@@ -635,6 +640,7 @@ test('DFC-3005: the help lists exactly the T-109 rows FR-036 keeps, and no row o
   const drawn = await page.evaluate((help) => [...document.querySelectorAll(`${help} [data-table="T-109"][data-row]`)].map((one) => one.getAttribute('data-row') ?? ''), HELP)
   const icons = await page.evaluate((help) => [...document.querySelectorAll(`${help} [data-icon]`)].map((one) => one.getAttribute('data-icon') ?? ''), HELP)
   const known = new Set(T_109.rows.map((row) => row.id))
+  expect(T_109.rows.some((row) => (row.by[ARMED_COLUMN] ?? '').includes('AR-3')), 'premise: T-109 still has the column IMPS-1155 merges by').toBe(true)
   const expected = listedT109Rows()
   const missing = expected.filter((id) => !drawn.includes(id))
   const extra = drawn.filter((id) => !expected.includes(id))

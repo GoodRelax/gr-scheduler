@@ -1697,6 +1697,12 @@ NOT_STORED_TARGETS = {
     # controls for FR-039's floor), and FR-029 (MUST) gives those the gap S-243.
     'NOT_STORED_ENTRANCE_SIZES': (['S-138', 'S-237', 'S-243'],
                                   READ_WHERE_IT_STANDS),
+    # CR-890: the dot IMPS-1068 draws at the top right of IC-20 while the Agent
+    # API is on and the page is not linked to GRS Relay. ⛔ NOT FOLDED INTO
+    # NOT_STORED_ICON_SIZES: that constant composes every entrance's box, gap
+    # and frame, while S-647 is a mark one entrance lays over its shape.
+    # Drawn with the entrance, which no export draws (EP-1, EP-4).
+    'NOT_STORED_AGENT_API_DOT_SIZES': (['S-647'], DRAWN_WITH_WHERE_IT_STANDS),
     # ⭐ THE PRODUCT'S OWN NOTCH, AND NOT A DOCUMENT'S. S-236 is the ratio the
     # chart is drawn at when table T-202's S-234 reads 100, and FR-039 (MUST)
     # builds the drawing ratio out of the two: S-234 / 100 * S-236. The DOCUMENT
@@ -2089,6 +2095,11 @@ NOT_STORED_TARGETS = {
     # CR-851: S-638, the converter's place on that page, fills {converterUrl}
     # of RS-91 (JDG-3306, JDG-3307) in the same unit for the same reason.
     'NOT_STORED_DOWNLOAD_ADDRESS': (['S-350', 'S-638'], READ_WHERE_IT_STANDS),
+    # CR-905 (JDG-4703, AV-3): GRS Relay's readSchema refuses an older major with
+    # grsJsonVersionTooOld and adds the converter's place, the same value RS-91
+    # fills. The relay bundle imports nothing of the page's units, so the row
+    # stands again in a relay unit, page-admission.ts.
+    'NOT_STORED_RELAY_CONVERTER_ADDRESS': (['S-638'], READ_WHERE_IT_STANDS),
     # CR-748: the address of the about page, which the help's link above the
     # basics block opens with the help's language (FR-036). It stands in the
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
@@ -2116,15 +2127,27 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_DUMMY_ACTUAL_MINUTES': (['S-585'], READ_WHERE_IT_STANDS),
     # CR-556: the deadline mark's three ratios to the marker's diameter
     # (DA-2 of table T-304, FR-045) -- the arrowhead's width and height and
-    # the shaft's width. A NEW CONSTANT: one constant per consuming SUBJECT,
+    # the shaft's width. CR-885: the box height's ratio to the diameter
+    # (S-644) and the halo's ratio to the box height (S-645, DA-3); the three
+    # older ratios now multiply the box height, not the diameter. A NEW CONSTANT: one constant per consuming SUBJECT,
     # and none of the others is the deadline mark. EP-5 of table T-076 draws
     # the mark into an exported picture. Printed into schedule-layout.ts (OC-9
     # counts the arrowhead's width) and task-figures.ts (the outline).
     # WARNING: until the code wave reads it there, each copy is an unread
     # const that noUnusedLocals refuses -- the reader lands in the same code
     # wave as the mark (CR-556 section 8).
-    'NOT_STORED_DEADLINE_MARK_SIZES': (['S-365', 'S-366', 'S-367'],
+    'NOT_STORED_DEADLINE_MARK_SIZES': (['S-365', 'S-366', 'S-367', 'S-644', 'S-645'],
                                        DRAWN_INTO_THE_EXPORTED_PICTURE),
+    # CR-888: the width of the mark drawn before a name pulled to the left
+    # edge (IMPS-2043 of table T-444, FR-109), as a ratio to the marker's
+    # diameter. A NEW CONSTANT: one constant per consuming SUBJECT, and the
+    # pulled name's mark is none of the others -- S-366 holds the same 0.5
+    # for the deadline mark's head and is not reused (CR-888 section 0.2).
+    # IMPS-2041 draws the mark into an exported picture. Printed into
+    # task-figures.ts, the one unit that solves the pull's width (IMPS-2034)
+    # and the mark's box; the renderer reads the box, never the ratio.
+    'NOT_STORED_PULLED_NAME_MARK_SIZES': (['S-646'],
+                                          DRAWN_INTO_THE_EXPORTED_PICTURE_FROM_THE_SHAPE),
     # CR-588: the dash pattern of the pre-change plan's outline (BL-3 of table
     # T-339, FR-015) -- a pair, drawn length and gap, not scaled by the zoom.
     # A NEW CONSTANT: one constant per consuming SUBJECT, and none of the
@@ -2250,6 +2273,15 @@ NOT_STORED_TARGETS = {
     # the one unit that draws the two lines. A NEW CONSTANT: one per consuming
     # SUBJECT, and NOT_STORED_DOCUMENT_TITLE_SIZES is the title's.
     'NOT_STORED_FILE_STATUS_SIZES': (['S-210', 'S-449'], DRAWN_FOR_THE_SCREEN_ALONE),
+    # CR-904: the width the App Header keeps for the Project Title and the
+    # file status beside the Header Commands (IMPS-2091), multiplied after
+    # S-235. A NEW CONSTANT: one per consuming SUBJECT -- the width of the
+    # title's strip is neither a text size of the file status nor the title's.
+    'NOT_STORED_TITLE_STRIP_SIZES': (['S-648'], DRAWN_FOR_THE_SCREEN_ALONE),
+    # CR-904: how much of the Task Group Lanes a palette opened expanded may
+    # cover before the page opens it minimized (IMPS-2092). Read by the unit
+    # that draws the palette, which judges it on the first band notice.
+    'NOT_STORED_PALETTE_OPENING_SHARE': (['S-649'], DRAWN_INSIDE_THE_COMMAND_PALETTE),
     # CR-619: the id every file chooser is handed (FR-060). Read where it
     # stands, by the one unit that opens the choosers.
     'NOT_STORED_FILE_CHOOSER_ID': (['S-452'], READ_WHERE_IT_STANDS),
@@ -2388,7 +2420,10 @@ COLOR_TARGETS = {
                        # shape as S-503: one row read by both units.
                        'S-573',
                        # CR-763: the landing ring and ripple's color (SJ-10).
-                       'S-587'],
+                       'S-587',
+                       # CR-876: the notification box's ground, rule and quiet
+                       # text (NT-10); the box is DOM, so it reads them here.
+                       'S-641', 'S-642', 'S-643'],
     # The schedule itself: bars, the two lines, markers, bands -- and the time
     # ruler, which is drawn on this side too (`_source/components.json` gives
     # SvgRenderer the edge labeled "ruler and task groups" and gives ScreenRenderer no
@@ -3669,8 +3704,12 @@ TARGETS = [
     # (DM-3 of table T-240) is solved once, by `dummyInkWidthOf` in
     # schedule-layout.ts, and this unit copies that width onto
     # `DummyGeometry.ink`, which the renderer and the hit test (GR-17) both read.
+    # CR-888: NOT_STORED_PULLED_NAME_MARK_SIZES beside it -- this unit solves
+    # what a pull needs (IMPS-2034) and the mark's box (IMPS-2043) once per
+    # Task, read off no view; the renderer pulls by those numbers.
     (os.path.join(LAYOUT, 'schedule-geometry', 'task-figures.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES'),
+     lambda _erd: not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_PULLED_NAME_MARK_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # S-447 STANDS HERE AS WELL AS IN `svg-renderer.ts`, for the same reason
     # (CR-399). Table T-023d's closing rule (MUST) has GR-13 take only the
@@ -3778,6 +3817,10 @@ TARGETS = [
     (os.path.join(ADAPTER, 'screen-renderer', 'notices.ts'),
      lambda _erd: not_stored_block('NOT_STORED_DOWNLOAD_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
+    (os.path.join(FRAMEWORK, 'mcp-relay-server', 'page-admission.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_RELAY_CONVERTER_ADDRESS'),
+     ['docs/spec/_source/settings.json (table T-206)']),
     # CR-748: the about page's address stands in the unit that builds the
     # help's values and adds the help's language to it (FR-036).
     (os.path.join(ADAPTER, 'screen-renderer', 'open-modals.ts'),
@@ -3794,7 +3837,13 @@ TARGETS = [
     # CR-610: the file status's two text sizes stand in the unit that draws
     # the App Header's contents (HS-7).
     (os.path.join(FRAMEWORK, 'dom-screen-surface', 'app-header-drawing.ts'),
-     lambda _erd: not_stored_block('NOT_STORED_FILE_STATUS_SIZES'),
+     lambda _erd: not_stored_block('NOT_STORED_FILE_STATUS_SIZES') + NEWLINE * 2
+     # CR-904: the width kept for the title and the file status (IMPS-2091).
+     + not_stored_block('NOT_STORED_TITLE_STRIP_SIZES'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-904: the share that opens the palette minimized (IMPS-2092).
+    (os.path.join(FRAMEWORK, 'dom-screen-surface', 'command-palette-drawing.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_PALETTE_OPENING_SHARE'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-619: the chooser id stands in the unit that opens every chooser.
     (os.path.join(FRAMEWORK, 'file-system-access-file-store',
@@ -3939,6 +3988,7 @@ TARGETS = [
     # while a second value would be what it forbids (DFC-276).
     (os.path.join(FRAMEWORK, 'dom-screen-surface', 'dom-screen-surface.ts'),
      lambda _erd: not_stored_block('NOT_STORED_ICON_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_AGENT_API_DOT_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_BAND_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_COPY_SIZES') + NEWLINE * 2

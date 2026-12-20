@@ -27,6 +27,7 @@ import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/fram
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -187,7 +188,7 @@ function fixtureDocument(planned: readonly Planned[], settings: Readonly<Record<
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: nested({ dayWidthPx: DAY_WIDTH, ...settings }, template.documentSettings),
     scheduleData: {
@@ -278,7 +279,7 @@ function stage(
         : null,
   }
   const loop = frameLoop(
-    { showSvg: (svg: string) => void pictures.push(svg) } as any,
+    { showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)) } as any,
     fixtureDocument(planned, settings),
     SCREEN,
     { surface, language: 'en' },

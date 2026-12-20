@@ -3,18 +3,12 @@
 // @component McpRelayServer, layer Framework (table T-062)
 // @purity    non-pure
 // @publishes table T-064 row PI-41
-// Generated region: the member and key AG-12 (5) waits on and the keys AG-12 (9) saves by, from
+// Generated region: the members AG-12 (4) answers, the member and key (5) waits on and the keys (9) saves by, from
 // docs/spec/_source/agent-api-members.json (table T-107). Do not edit by hand; npm run gen.
 
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { lstat, mkdir, realpath, rename, unlink, writeFile } from 'node:fs/promises'
-import {
-  createServer,
-  STATUS_CODES,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from 'node:http'
+import { createServer, STATUS_CODES, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -29,15 +23,17 @@ import {
   relayTimedOutResult,
   schemaNotes,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
+import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
+import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent } from './page-admission'
 
-export interface McpRelayOptions {
+export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly input: NodeJS.ReadableStream
   readonly output: NodeJS.WritableStream
-  readonly log: (line: string) => void
   readonly pageHtml: Uint8Array
   readonly documentSchema: string
   readonly commandsSchema: string
   readonly callDeadlineMs?: number
+  readonly firstMessageDeadlineMs?: number
   readonly saveFolder?: string
   readonly confirmsBeforeOverwrite?: boolean
 }
@@ -96,36 +92,42 @@ const SCHEMA_RESOURCES: readonly SchemaResource[] = [
     uri: 'grs-relay://grs-document.schema.json',
     name: 'grs-document.schema.json',
     title: 'GRS JSON document schema',
-    description: 'The JSON Schema of the GRS JSON document, the same version as the page this relay serves.',
+    description: 'The JSON Schema of the GRS JSON document, the same version as the page the relay serves.',
     text: 'documentSchema',
   },
   {
     uri: 'grs-relay://grs-commands.schema.json',
     name: 'grs-commands.schema.json',
     title: 'GRS document commands schema',
-    description: 'The JSON Schema of the commands applyCommands takes: every command kind with its fields.',
+    description: 'The JSON Schema of the commands applyCommands takes: every command kind with the fields of each command kind.',
     text: 'commandsSchema',
   },
 ]
-// Why: the one member the relay answers from what it carries, so it works before a page is connected (AG-12 (4)).
-const READ_SCHEMA = 'readSchema'
 const SCHEMA_TEXT_OF: Readonly<Record<string, SchemaResource['text']>> = {
   document: 'documentSchema',
   commands: 'commandsSchema',
 }
 const NOTES = 'notes'
 const DEF_REFERENCE = /"#\/\$defs\/([^"/]+)"/g
-const KEY_PRESENTED = 'relayKeyPresented'
 const CHANGE_NOTICED = 'changeNoticed'
+// Why: the page shows the pressed Agent API entry only after this word (AG-12 (2), CR-890).
+const PAGE_ADMITTED = 'relayPageAdmitted'
 const CANCELED = 'notifications/cancelled'
 const LONGEST_TIMER_MS = 2 ** 31 - 1
 // Why: shorter than the MCP client's request timeout, which restarts the relay and drops the page (DFC-3252).
 const DEFAULT_CALL_DEADLINE_MS = 45_000
 // Why: shorter than the call deadline, so a watch never runs into the client's timeout itself.
 const LONGEST_WATCH_WAIT_MS = 40_000
+// Why: a socket that never presents the key is closed, so a stray page cannot hold the slot (design-mcp-relay.md 3.2).
+const FIRST_MESSAGE_DEADLINE_MS = 10_000
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/agent-api-members.json (table T-107, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
+// From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
+// Spec: AM-36, AM-37, AM-30, AG-12
+// Why: the relay answers the members named below from what it carries, so the members work before a page is connected (AG-12 (4)).
+const READ_PAGE_URL = 'readPageUrl'
+const OPEN_PAGE_IN_BROWSER = 'openPageInBrowser'
+const READ_SCHEMA = 'readSchema'
 // Spec: AM-17, AG-12
 const WATCH_CHANGES = 'watchChanges'
 const WAIT_MS_KEY = 'waitMilliseconds'
@@ -140,6 +142,9 @@ const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {
   exportEmbeddedHtml: '.html',
   exportFixLogTsv: '.tsv',
 }
+// Spec: AM-1, AG-12
+// Why: the relay refuses a page of another Agent API version (AG-12 (7)), so it holds the version the page holds.
+const AGENT_API_VERSION = '1.0.0'
 // </generated>
 
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -171,6 +176,8 @@ const CLOSE_UNSUPPORTED_DATA = 1003
 const CLOSE_INVALID_PAYLOAD = 1007
 const CLOSE_POLICY_VIOLATION = 1008
 const CLOSE_MESSAGE_TOO_BIG = 1009
+// Why: the close for a page of another version (design-mcp-relay.md 5); the first code WebSocket leaves to applications.
+const CLOSE_REFUSED_FOR_VERSION = 4000
 // Why: the largest answer a page sends is exportEmbeddedHtml -- the 2 MB page plus the document -- or a PNG;
 // 64 MiB holds either many times over and still stops a page from filling the relay's memory (RVF-70).
 const LONGEST_PAGE_MESSAGE_BYTES = 64 * 1024 * 1024
@@ -214,21 +221,6 @@ interface RelayState {
 
 // Why: an MCP reply has the same JSON-RPC result-or-error shape as a relayed answer.
 type McpReply = RelayedAnswer
-
-// Why: every value tested here came from JSON.parse, where an object is always an Object instance.
-/** @purity pure */
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return value instanceof Object && !Array.isArray(value)
-}
-
-/** @purity pure */
-function parsedJsonOf(text: string): unknown {
-  try {
-    return JSON.parse(text) as unknown
-  } catch {
-    return undefined
-  }
-}
 
 /** @purity pure */
 function payloadLengthOf(buffer: Buffer): { length: number; offset: number } | 'incomplete' | 'protocolError' {
@@ -430,33 +422,25 @@ function handlePageMessage(state: RelayState, text: string): void {
   settle(relayedAnswerOf(message))
 }
 
-/** @purity pure */
-function presentedKeyOf(text: string): string | null {
-  const message = parsedJsonOf(text)
-  if (!isPlainRecord(message) || message['method'] !== KEY_PRESENTED) return null
-  const params = message['params']
-  return isPlainRecord(params) && typeof params['key'] === 'string' ? params['key'] : null
-}
-
-/** @purity pure */
-function sameKey(expected: string, presented: string | null): boolean {
-  if (presented === null) return false
-  const want = Buffer.from(expected, 'utf8')
-  const got = Buffer.from(presented, 'utf8')
-  return want.length === got.length && timingSafeEqual(want, got)
-}
-
 // Spec: AG-12
 /** @purity non-pure */
 function presentKey(state: RelayState, link: WebSocketLink, text: string): void {
-  if (!sameKey(state.key, presentedKeyOf(text))) {
+  const presented = presentedKeyOf(text)
+  const versions = { pageAgentApiVersion: AGENT_API_VERSION }
+  const admission = pageAdmissionOf(state.key, presented, versions)
+  if (admission === 'wrongKey' || presented === null) {
     logAt(state, 'warn', 'refused a page link without the right key')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
+  } else if (admission === 'otherVersion') {
+    // Why: the versions may be logged; the key never is (design-mcp-relay.md 4).
+    logAt(state, 'warn', `refused a page of another version (pageAgentApiVersion ${String(presented.pageAgentApiVersion)}; the relay holds ${AGENT_API_VERSION})`)
+    closeWebSocket(link, CLOSE_REFUSED_FOR_VERSION)
   } else if (state.page !== null) {
     logAt(state, 'warn', 'refused a second page; the first one stays connected')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else {
     state.page = link
+    sendText(link, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, method: PAGE_ADMITTED, params: {} }))
     logAt(state, 'info', 'a page connected')
   }
 }
@@ -479,7 +463,7 @@ function upgradeRefusalOf(state: RelayState, request: IncomingMessage): number |
   const { headers } = request
   const status = httpStatusOf(state, request)
   if (status !== HTTP_OK) return status
-  if (headers.origin !== state.origin) return HTTP_FORBIDDEN
+  if (!isTakenOrigin(state.origin, headers.origin)) return HTTP_FORBIDDEN
   const upgradesToWebSocket = headers.upgrade?.toLowerCase() === 'websocket'
   const versionMatches = headers['sec-websocket-version'] === WEBSOCKET_VERSION
   if (!upgradesToWebSocket || !versionMatches || headers['sec-websocket-key'] === undefined) {
@@ -519,10 +503,18 @@ function acceptUpgrade(state: RelayState, request: IncomingMessage, socket: Sock
         return
       }
       hasPresentedKey = true
+      clearTimeout(deadline)
       presentKey(state, link, text)
     },
-    () => dropPage(state, link),
+    /** @purity non-pure */ () => {
+      clearTimeout(deadline)
+      dropPage(state, link)
+    },
   )
+  const deadline = setTimeout(/** @purity non-pure */ () => {
+    logAt(state, 'warn', 'refused a page link that presented no key in time')
+    closeWebSocket(link, CLOSE_POLICY_VIOLATION)
+  }, state.options.firstMessageDeadlineMs ?? FIRST_MESSAGE_DEADLINE_MS)
   if (head.length > 0) receiveChunk(link, head)
 }
 
@@ -683,7 +675,7 @@ async function saveTargetOf(options: McpRelayOptions, fileName: string): Promise
 function fileExistsResult(target: SaveTarget): McpToolResult {
   return relayRefusalResult(
     'fileExists',
-    `${target.path} already exists. Ask the person whether to replace it, ` +
+    `${target.path} already exists. Ask the person whether to replace the file, ` +
       'then call again with canOverwrite true; the old file is kept as .bak.',
   )
 }
@@ -802,6 +794,8 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   const toolArguments = isPlainRecord(params) ? params['arguments'] : undefined
   if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
   if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
+  if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, isPageConnected: state.page !== null } }) }
+  if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER) }
   const isSaving = Object.prototype.hasOwnProperty.call(SAVED_EXTENSION_OF, name)
   // Why: the save keys are the relay's own (AG-12 (9)); the page is never handed them.
   const call = relayedCallOf(isPlainRecord(toolArguments) && !isSaving ? { name, arguments: toolArguments } : { name })
@@ -877,23 +871,12 @@ function recordAt(value: unknown, key: string): Record<string, unknown> {
   return isPlainRecord(held) ? held : {}
 }
 
-// Spec: IMPS-1387, FR-073
-// Why: the beta schema holds no const for its version; the ledger is appended oldest first, so the last row's
-// version is the version of the shape.
-/** @purity pure */
-function schemaVersionUtcOf(options: McpRelayOptions): unknown {
-  const schema = parsedJsonOf(options.documentSchema)
-  const ledger = isPlainRecord(schema) ? schema['x-grsChanges'] : undefined
-  const last: unknown = Array.isArray(ledger) ? ledger.at(-1) : undefined
-  return isPlainRecord(last) ? (last['version'] ?? null) : null
-}
-
 // Why: the page the relay serves is built with these schemas, so the version printed here is the page's (CR-802).
 /** @purity pure */
-function schemaPartOf(options: McpRelayOptions, part: string, defs: readonly string[] | undefined): string {
+function schemaPartOf(options: McpRelayOptions, part: string, defs: readonly string[] | undefined, note: string | null): string {
   const schema = parsedJsonOf(options[SCHEMA_TEXT_OF[part]!])
   const all = recordAt(schema, '$defs')
-  const head = { part, schemaVersionUtc: schemaVersionUtcOf(options) }
+  const head = { part, grsJsonVersion: grsJsonVersionOf(options.documentSchema), ...(note === null ? {} : { note }) }
   if (defs === undefined) {
     return JSON.stringify({
       ...head,
@@ -920,7 +903,7 @@ function isStringList(value: unknown): value is readonly string[] {
 /** @purity pure */
 function schemaToolResultOf(options: McpRelayOptions, toolArguments: unknown): McpToolResult {
   const given = isPlainRecord(toolArguments) ? toolArguments : {}
-  const { part, defs, returnsWholeSchema } = given
+  const { part, defs, returnsWholeSchema, requestedGrsJsonVersion } = given
   const isSchema = typeof part === 'string' && Object.hasOwn(SCHEMA_TEXT_OF, part)
   if (!isSchema && part !== NOTES) {
     return relayRefusalResult('malformedRequest', "readSchema takes part: 'document', 'commands' or 'notes'")
@@ -928,9 +911,12 @@ function schemaToolResultOf(options: McpRelayOptions, toolArguments: unknown): M
   if ((defs !== undefined && !isStringList(defs)) || (returnsWholeSchema !== undefined && typeof returnsWholeSchema !== 'boolean')) {
     return relayRefusalResult('malformedRequest', 'readSchema takes defs as a list of names and returnsWholeSchema as true or false')
   }
-  if (!isSchema) return { content: [{ type: 'text', text: schemaNotes() }] }
-  const text = returnsWholeSchema === true ? options[SCHEMA_TEXT_OF[part]!] : schemaPartOf(options, part, defs)
-  return { content: [{ type: 'text', text }] }
+  const requested = requestedVersionReading(grsJsonVersionOf(options.documentSchema), requestedGrsJsonVersion)
+  if (requested.kind === 'refused') return requested.result
+  const noted = versionNoteContent(requested.note)
+  if (!isSchema) return { content: [{ type: 'text', text: schemaNotes() }, ...noted] }
+  if (returnsWholeSchema === true) return { content: [{ type: 'text', text: options[SCHEMA_TEXT_OF[part]!] }, ...noted] }
+  return { content: [{ type: 'text', text: schemaPartOf(options, part, defs, requested.note) }] }
 }
 
 // Spec: AG-12
@@ -1079,7 +1065,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
   server.on('upgrade', (request, socket, head) => acceptUpgrade(state, request, socket as Socket, head))
   server.on('error', (error) => logAt(state, 'error', String(error)))
   const stopReading = readMcpInput(state)
-  // Why: an MCP host keeps a server's stderr in its log files, so the key is cut here; pageNotConnected hands the whole address (RVF-64).
-  logAt(state, 'info', `open http://${host}/#... (the whole address comes with the pageNotConnected answer)`)
+  // Why: an MCP host keeps a server's stderr in its log files, so the key is cut here; readPageUrl hands the whole address (RVF-64).
+  logAt(state, 'info', `open http://${host}/#... (readPageUrl answers the whole address)`)
   return { port, pageUrl: state.pageUrl, close: () => closeRelay(state, server, stopReading) }
 }

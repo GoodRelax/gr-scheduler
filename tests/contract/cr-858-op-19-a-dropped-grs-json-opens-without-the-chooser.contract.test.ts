@@ -48,7 +48,7 @@ async function makeUnsaved(built: ShellStage): Promise<void> {
   const api = installAgentApi({
     ...built.loop.agentApiSeams(),
     writerName: 'cr-858-tester',
-    schemaVersion: TEMPLATE.schemaVersionUtc as string,
+    schemaVersion: TEMPLATE.grsJsonVersion as string,
   } as never)
   const outcome = api.applyCommands({
     expectedStamp: api.readStamp(),

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { bare, specTable } from '../../contract/spec-table'
 import { VIEWPORT, bandAt, dayAxis, dayNumber, launch, press, settle } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -59,6 +60,7 @@ const fmt = (c: Rgba): string => `rgba(${c.map((v) => +v.toFixed(2)).join(',')})
 const agent = async (): Promise<void> => {
   if ((await page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)) === 'object') return
   await press(page, 'IC-20')
+  await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
 }
 type Task = { uid: number; name?: string; start: string; finish: string; milestone?: boolean; actualStart?: string; actualFinish?: string; stop?: string; resume?: string; resumeValid?: boolean; percentComplete?: number; deadline?: string; parentTaskUid?: number; grs?: { taskGroupId?: string; style?: { taskShape?: string } } }

@@ -375,7 +375,7 @@ function suspendedDocument(): Document {
   const { statusDate: _noStatusDate, ...project } = schedule['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     scheduleData: {
       scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
       highestIssuedUid: 100,
@@ -411,7 +411,7 @@ function actualLines(): ReadonlyMap<number, LineBar> {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, suspendedDocument(), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, suspendedDocument(), SCREEN, wiring, undefined, () => undefined)
   for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
     for (const callback of waiting.splice(0, waiting.length)) callback(turn)
   }

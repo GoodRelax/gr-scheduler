@@ -210,6 +210,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "CE",
+   "standsFor": "Cache Entry",
+   "meaning": {
+    "en": "One cache the software holds, with its key, when it is made and dropped, its owner and its bound",
+    "ja": "GRS が持つキャッシュの 1 つ —— 鍵・作る時・捨てる時・持ち主・上限"
+   },
+   "section": "T-071a",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "CD",
    "standsFor": "Cascade Delete",
    "meaning": {
@@ -653,8 +663,8 @@
    "prefix": "FD",
    "standsFor": "Fade",
    "meaning": {
-    "en": "The cases of the shape of the Fade",
-    "ja": "フェードの形の場合分け"
+    "en": "The cases of the shape of the Slope",
+    "ja": "スロープの形の場合分け"
    },
    "section": "T-012a",
    "xOwner": "spec"
@@ -1179,6 +1189,16 @@
     "ja": "データの語 —— エンティティと列の日本語の呼び名"
    },
    "section": "T-101",
+   "xOwner": "spec"
+  },
+  {
+   "prefix": "NC",
+   "standsFor": "Not a Cache",
+   "meaning": {
+    "en": "One thing that looks like a cache but is not one, and why",
+    "ja": "キャッシュに見えてキャッシュではない物と、その理由"
+   },
+   "section": "T-071b",
    "xOwner": "spec"
   },
   {

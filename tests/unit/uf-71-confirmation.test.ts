@@ -707,7 +707,6 @@ function wiringOf(built: Stage): ScreenSurfaceWiring {
   return {
     host: built.host,
     mount: built.mount as unknown as Element,
-    readClockMs: (): number => Date.UTC(2026, 7, 22, 3, 4, 5),
     onAppHeaderHeightMeasured: (heightPx: number): void => {
       built.reportedHeights.push(heightPx)
     },
@@ -1232,7 +1231,8 @@ describe('table T-037 NT-7 (MUST) -- going on or calling it off is CHOSEN', () =
       expect(one, one.answer).not.toHaveProperty('isEnabled')
       expect(one, one.answer).not.toHaveProperty('isPressed')
       expect(one, one.answer).not.toHaveProperty('isArmed')
-      expect(Object.keys(one).sort(), one.answer).toEqual(['answer', 'text'])
+      // Why: isKeyAnswered says only whether a key answers the button (CR-886); it is no T-109 row.
+      expect(Object.keys(one).sort(), one.answer).toEqual(['answer', 'isKeyAnswered', 'text'])
     }
   })
 

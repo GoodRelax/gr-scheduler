@@ -94,7 +94,7 @@ describe('IMPS-625 -- the diagnosis is one report holding the T-317 fields', () 
     const api = installAgentApi({
       ...stage.loop.agentApiSeams(),
       writerName: 't-319-agent',
-      schemaVersion: String(TEMPLATE['schemaVersionUtc']),
+      schemaVersion: String(TEMPLATE['grsJsonVersion']),
     } as never) as unknown as { readDelayDiagnosis(parts: readonly string[], limit: number): Record<string, unknown> }
     const report = api.readDelayDiagnosis([], 0)
     for (const part of ['outcome', 'statusDate', 'unreliableCount', 'findings', 'bottlenecks', 'terminalPushOuts', 'walls', 'markerStates', 'fixProposals', 'fixLog']) {

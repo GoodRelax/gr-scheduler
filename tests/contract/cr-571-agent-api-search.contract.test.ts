@@ -213,7 +213,7 @@ function bench(parentShowMode: string, childShowMode: string): Bench {
     shownTasks: undefined,
     appShell: undefined,
     writerName,
-    schemaVersion: TEMPLATE['schemaVersionUtc'] as string,
+    schemaVersion: TEMPLATE['grsJsonVersion'] as string,
   }
   return { api: installAgentApi(wiring), state }
 }

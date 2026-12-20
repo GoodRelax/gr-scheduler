@@ -52,7 +52,7 @@ const IX_17_FIELD =
 const FR_096_NO_NOTICE =
   '`GRS` は、期間を固定したエクスポートのたびに、期間を固定していることを告げる知らせを立てないこと'
 
-const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersionUtc: string }).schemaVersionUtc
+const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { grsJsonVersion: string }).grsJsonVersion
 
 // Spec: S-81, S-217
 const [S_81_WIDTH, S_81_HEIGHT] = (settingRow('S-81')['default']?.['pair'] ?? []).map(Number) as [number, number]
@@ -191,7 +191,7 @@ function fieldRig(document: Document): FieldRig {
     },
     readScreenPartAt: () => part,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   const run = (): void => {
     for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
       for (const callback of waiting.splice(0, waiting.length)) callback(turn)

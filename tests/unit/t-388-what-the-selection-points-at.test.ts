@@ -26,7 +26,7 @@ const benchOf = (groups: readonly TaskGroupSeed[], seats: readonly Seat[], setti
 }
 
 const selectionOf = (built: ShellBench): { items: { kind: string; uid: number }[]; isOrdered: boolean } =>
-  installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-388', schemaVersion: TEMPLATE.schemaVersionUtc } as never).readSelection() as never
+  installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-388', schemaVersion: TEMPLATE.grsJsonVersion } as never).readSelection() as never
 const selectedUids = (built: ShellBench): readonly number[] => selectionOf(built).items.filter((one) => one.kind === 'task').map((one) => one.uid)
 
 type Pt = { x: number; y: number }

@@ -126,7 +126,7 @@ function bench(document: Record<string, unknown>): Bench {
       (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
   drain()
   const send = (input: Parameters<FrameLoop['receiveInput']>[0]): void => {
     loop.receiveInput(input)
@@ -255,7 +255,7 @@ const groupOf = (id: string, showMode: NonNullable<TaskGroup['showMode']>): Task
 
 const documentOf = (taskGroups: readonly TaskGroup[]): Document =>
   ({
-    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    grsJsonVersion: '2026-01-01T00:00:00Z',
     scheduleData: {
       scheduleDataTimeZone: { utcOffset: '+00:00' },
       project: { title: 'A' },

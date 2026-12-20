@@ -71,6 +71,7 @@ const AGENT_API_LINK_KEY = 'agentApi'
 
 // Provisional: OPQ-8
 const WATERMARK_UNLOCK_ENTRY_ATTRIBUTE = 'data-watermark-unlock'
+const RELAY_ADDRESS_ENTRY_ATTRIBUTE = 'data-relay-address'
 
 // Spec: IMPS-1153, IMPS-1168, IMPS-1169, IMPS-1170, IMPS-1171, IMPS-1172
 // Trap: a height bound here (flex:1 with min-height:0, or column-fill over a bounded box) sends a
@@ -351,6 +352,7 @@ function helpBlockNoteElement(host: Document, note: HelpModal['blockNotes'][numb
 interface DrawnModal {
   readonly element: HTMLElement
   readonly watermarkUnlockEntry: TextEntryControl | null
+  readonly relayAddressEntry: TextEntryControl | null
   readonly helpColumns: HelpColumnsDrawn | null
 }
 
@@ -444,6 +446,7 @@ export function modalElement(
   const header = modalTitleRow(host, modal, anchors)
   const body: HTMLElement[] = []
   let watermarkUnlockEntry: TextEntryControl | null = null
+  let relayAddressEntry: TextEntryControl | null = null
   let helpColumns: HelpColumnsDrawn | null = null
 
   if ('entries' in modal) {
@@ -454,13 +457,9 @@ export function modalElement(
   }
 
   if ('formats' in modal) body.push(...exportChooserBodyElements(host, modal))
-
   if ('candidates' in modal) body.push(...mergeCandidateElements(host, modal))
-
   if ('unreadColumns' in modal) body.push(...unreadColumnElements(host, modal))
-
   if ('droppedTaskNames' in modal) body.push(...importReportElements(host, modal))
-
   if ('choices' in modal) body.push(...openChooserRows(host, modal, anchors))
 
   if ('question' in modal) {
@@ -469,8 +468,14 @@ export function modalElement(
     body.push(...asked.elements)
   }
 
+  if ('addressHint' in modal) {
+    const asked = relayConnectionElements(host, modal)
+    relayAddressEntry = asked.relayAddressEntry
+    body.push(...asked.elements)
+  }
+
   drawn.replaceChildren(header, ...(isCloseOnlyTitled(modal) ? [closeOnlyTitledBody(host, body)] : body))
-  return { element: drawn, watermarkUnlockEntry, helpColumns }
+  return { element: drawn, watermarkUnlockEntry, relayAddressEntry, helpColumns }
 }
 
 type DifferenceReview = Extract<OpenModal, { readonly surface: 'Difference Review' }>
@@ -555,11 +560,42 @@ function watermarkUnlockElements(
   answerEntry.setAttribute('aria-label', modal.question)
   answerEntry.setAttribute(WATERMARK_UNLOCK_ENTRY_ATTRIBUTE, 'true')
 
-  const answers = made(host, 'div', STYLE.confirmationAnswers)
-  for (const answer of modal.answers) {
-    answers.append(confirmationAnswerElement(host, answer))
-  }
+  const answers = confirmationAnswersElement(host, modal.answers)
   return { elements: [question, answerEntry, answers], watermarkUnlockEntry: answerEntry }
+}
+
+// Spec: AG-14
+/** @purity non-pure */
+function relayConnectionElements(
+  host: Document,
+  modal: Extract<OpenModal, { readonly surface: 'GRS Relay Connection Dialog' }>,
+): { readonly elements: readonly HTMLElement[]; readonly relayAddressEntry: TextEntryControl } {
+  const label = made(host, 'div', '')
+  label.textContent = modal.addressLabel
+
+  // Why: type=text, not password: the person checks the pasted address by eye (AG-14 (2)).
+  const addressEntry = host.createElement('input')
+  addressEntry.setAttribute('type', 'text')
+  addressEntry.setAttribute('style', STYLE.watermarkUnlockEntry)
+  addressEntry.setAttribute('aria-label', modal.addressLabel)
+  addressEntry.setAttribute('spellcheck', 'false')
+  addressEntry.setAttribute('autocomplete', 'off')
+  addressEntry.setAttribute(RELAY_ADDRESS_ENTRY_ATTRIBUTE, 'true')
+  addressEntry.value = modal.address
+
+  const hint = made(host, 'div', '')
+  hint.textContent = modal.addressHint
+
+  const answers = confirmationAnswersElement(host, modal.answers)
+  return { elements: [label, addressEntry, hint, answers], relayAddressEntry: addressEntry }
+}
+
+// Why: the answers are read off OpenModal, so no type outside table T-064 crosses the folder (check 26b).
+/** @purity non-pure */
+function confirmationAnswersElement(host: Document, answers: Extract<OpenModal, { readonly surface: 'Watermark Unlock' }>['answers']): HTMLElement {
+  const row = made(host, 'div', STYLE.confirmationAnswers)
+  for (const answer of answers) row.append(confirmationAnswerElement(host, answer))
+  return row
 }
 
 /** @purity pure */
@@ -576,13 +612,14 @@ function closeOnlyTitledBody(host: Document, body: readonly HTMLElement[]): HTML
 }
 
 // Spec: IMPS-1087
+// Why: the rule goes on the top row under the body: the version line when the page stamps one, else the row of three.
 /** @purity pure */
-function helpLegalStyle(): string {
+function helpLegalStyle(isRuled: boolean): string {
   const gap = NOT_STORED_HELP_SIZES['S-457']
-  return (
-    `${STYLE.helpLegal}border-top:${NOT_STORED_HELP_SIZES['S-437']}px solid ${PAINT.rule};margin-top:${gap}em;padding-top:${gap}em;` +
-    'display:flow-root;'
-  )
+  const rule = isRuled
+    ? `border-top:${NOT_STORED_HELP_SIZES['S-437']}px solid ${PAINT.rule};margin-top:${gap}em;padding-top:${gap}em;`
+    : ''
+  return `${STYLE.helpLegal}${rule}display:flow-root;`
 }
 
 // Why: floats, so the folded text's summary shares their line (JDG-1391) and the opened text spans the box.
@@ -591,16 +628,30 @@ function helpLegalLeadStyle(): string {
   return `float:left;margin-right:${NOT_STORED_HELP_SIZES['S-436']}em;`
 }
 
+// Spec: IMPS-2011
+// Why: the two values float as the row of three does, so both lines keep the same gap between their parts.
+/** @purity non-pure */
+function helpVersionLines(host: Document, modal: HelpModal): readonly HTMLElement[] {
+  const values = [modal.helpLegal.buildVersion ?? '', modal.helpLegal.schemaVersion ?? '']
+  if (values[0] === '') return []
+  const line = made(host, 'div', helpLegalStyle(true))
+  for (const value of values.filter((one) => one !== '')) {
+    const part = made(host, 'div', helpLegalLeadStyle())
+    part.textContent = value
+    line.append(part)
+  }
+  return [line]
+}
+
 // Spec: IMPS-1085, IMPS-1086, IMPS-1088, IMPS-1091, IMPS-1089, IMPS-2011
 /** @purity non-pure */
-function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: HTMLElement; readonly fullText: HTMLElement } {
-  const legal = made(host, 'div', helpLegalStyle())
+function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: readonly HTMLElement[]; readonly fullText: HTMLElement } {
+  const versions = helpVersionLines(host, modal)
+  const legal = made(host, 'div', helpLegalStyle(versions.length === 0))
   const copyright = made(host, 'div', helpLegalLeadStyle())
   copyright.append(linkElement(host, NOT_STORED_HELP_SIZES['S-459'], modal.copyrightNotice, STYLE.helpLink))
   const licensedUnder = made(host, 'div', helpLegalLeadStyle())
   licensedUnder.textContent = modal.helpLegal.licensedUnder
-  const built = (modal.helpLegal.buildVersion ?? '') === '' ? [] : [made(host, 'div', helpLegalLeadStyle())]
-  for (const line of built) line.textContent = modal.helpLegal.buildVersion ?? ''
   const fullText = made(host, 'details', '')
   const summary = made(host, 'summary', STYLE.helpLegalSummary)
   summary.textContent = modal.helpLegal.fullText
@@ -611,8 +662,8 @@ function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: H
     line.textContent = text
     fullText.append(line)
   }
-  legal.append(copyright, licensedUnder, fullText, ...built)
-  return { legal, fullText }
+  legal.append(copyright, licensedUnder, fullText)
+  return { legal: [...versions, legal], fullText }
 }
 
 // Spec: IMPS-1086
@@ -621,7 +672,7 @@ function helpBodyElement(host: Document, modal: HelpModal): HelpColumnsDrawn {
   const body = made(host, 'div', helpBodyStyle())
   const columns = helpColumnsElement(host, modal.entries, openedHelpBodyWidthPx(modal, 0), modal, modal.blockNotes)
   const { legal, fullText } = helpLegalElement(host, modal)
-  body.append(columns, legal)
+  body.append(columns, ...legal)
   return { body, columns, fullText }
 }
 
@@ -701,7 +752,7 @@ function reasonLines(host: Document, text: string, nextStep: string, taskNames: 
   said.textContent = text
   const lines: HTMLElement[] = [said]
   if (nextStep !== '') {
-    const step = made(host, 'div', STYLE.noticeNextStep)
+    const step = made(host, 'div', STYLE.reportNextStep)
     step.textContent = nextStep
     lines.push(step)
   }
@@ -718,7 +769,7 @@ function reasonLines(host: Document, text: string, nextStep: string, taskNames: 
 /** @purity non-pure */
 function originMatchNoteElements(host: Document, note: string): HTMLElement[] {
   if (note === '') return []
-  const said = made(host, 'div', STYLE.noticeNextStep)
+  const said = made(host, 'div', STYLE.reportNextStep)
   said.setAttribute(ORIGIN_MATCH_NOTE_ATTRIBUTE, 'true')
   said.textContent = note
   return [said]
@@ -728,7 +779,7 @@ function originMatchNoteElements(host: Document, note: string): HTMLElement[] {
 /** @purity non-pure */
 function separateNoteElements(host: Document, note: string): HTMLElement[] {
   if (note === '') return []
-  const said = made(host, 'div', STYLE.noticeNextStep)
+  const said = made(host, 'div', STYLE.reportNextStep)
   said.setAttribute(SEPARATE_NOTE_ATTRIBUTE, 'true')
   said.textContent = note
   return [said]

@@ -21,6 +21,7 @@ import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedul
 import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowCells = (table: string, id: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -283,7 +284,7 @@ const shellDocument = (rows: readonly string[], tasks: readonly (readonly [Loose
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
       highestIssuedUid: 1000,
@@ -366,7 +367,7 @@ const shellOf = (document: Document): Shell => {
     readFieldCommit: () => null,
     readScreenPartAt: (): ScreenPart | null => aimed,
   }
-  const loop = frameLoop({ showSvg: (svg: string) => void (shown = svg) } as never, document, SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never, document, SCREEN, { surface, language: 'en' })
   drain()
   const frame = () => {
     const now = loop.current()

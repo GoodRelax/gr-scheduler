@@ -219,6 +219,10 @@ export type ReasonRow =
   | 'RS-76'
   | 'RS-77'
   | 'RS-92'
+  | 'RS-97'
+  | 'RS-98'
+  | 'RS-99'
+  | 'RS-100'
   | 'RS-15'
 
 // Spec: T-220
@@ -245,6 +249,7 @@ export type InvariantRow =
   | 'IV-21'
   | 'IV-22'
   | 'IV-24'
+  | 'IV-25'
 
 // Spec: FR-076
 export type NoticeReason = ReasonRow | InvariantRow
@@ -264,6 +269,7 @@ export type QuestionRow =
   | 'QN-15'
   | 'QN-16'
   | 'QN-17'
+  | 'QN-18'
   | 'QN-8'
 
 // Spec: T-037
@@ -360,6 +366,10 @@ export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner
   'RS-76': 'NT-3a',
   'RS-77': 'NT-5',
   'RS-92': 'NT-5',
+  'RS-97': 'NT-1',
+  'RS-98': 'NT-5',
+  'RS-99': 'NT-3a',
+  'RS-100': 'NT-3a',
   'RS-15': 'NT-3a',
   'IV-1': 'NT-1',
   'IV-2': 'NT-1',
@@ -383,6 +393,7 @@ export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner
   'IV-21': 'NT-1',
   'IV-22': 'NT-1',
   'IV-24': 'NT-1',
+  'IV-25': 'NT-1',
 }
 
 // Spec: T-233, FR-076
@@ -470,6 +481,10 @@ export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'h
   'RS-76': 'show',
   'RS-77': 'autoDismiss',
   'RS-92': 'autoDismiss',
+  'RS-97': 'show',
+  'RS-98': 'autoDismiss',
+  'RS-99': 'show',
+  'RS-100': 'show',
   'RS-15': 'show',
   'IV-1': 'show',
   'IV-2': 'show',
@@ -493,6 +508,7 @@ export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'h
   'IV-21': 'show',
   'IV-22': 'show',
   'IV-24': 'show',
+  'IV-25': 'show',
 }
 
 // Spec: T-233, FR-076
@@ -580,6 +596,10 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'RS-76': 'RS-76',
   'RS-77': 'RS-77',
   'RS-92': 'RS-92',
+  'RS-97': 'RS-97',
+  'RS-98': 'RS-98',
+  'RS-99': 'RS-99',
+  'RS-100': 'RS-100',
   'RS-15': 'RS-15',
   'IV-1': 'IV-1',
   'IV-2': 'IV-2',
@@ -603,6 +623,7 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'IV-21': 'IV-21',
   'IV-22': 'IV-22',
   'IV-24': 'IV-24',
+  'IV-25': 'IV-25',
 }
 
 // Spec: T-234, FR-076
@@ -620,6 +641,7 @@ export const QUESTION_DISPLAY_OF_ROW: Readonly<Record<QuestionRow, 'ask' | 'askO
   'QN-15': 'ask',
   'QN-16': 'ask',
   'QN-17': 'ask',
+  'QN-18': 'ask',
   'QN-8': 'ask',
 }
 // </generated>

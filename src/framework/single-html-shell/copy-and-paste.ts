@@ -112,6 +112,21 @@ export function landCopyDrag(
   if (isLanded) hands.sendToSession({ type: 'objectsPicked', pickedObjects: picked }, frame)
 }
 
+// Why: pasted into the source or below it, the copy is the source's sibling, right after it (IMPS-300, AT-55).
+/** @purity pure */
+function pasteParentOf(
+  chosenTaskGroups: readonly string[],
+  copiedSubtree: Readonly<Record<string, string>>,
+  schedule: ScheduleData,
+  sourceTaskGroupId: string,
+): string | null {
+  if (chosenTaskGroups.length !== 1) return null
+  const chosen = chosenTaskGroups[0] as string
+  if (copiedSubtree[chosen] === undefined) return chosen
+  const source = listsOf(schedule).taskGroups.find((one) => one.id === sourceTaskGroupId)
+  return source?.parentTaskGroupId ?? null
+}
+
 // Why: a copied source that is gone is still sent, so CM-8 / CM-28 refuse it by IV-2 and the paste is told RS-82, not RS-27.
 /** @purity non-pure */
 function pasteCommandFor(
@@ -137,10 +152,11 @@ function pasteCommandFor(
     newTaskGroupIds[id] = crypto.randomUUID()
     for (const child of byParent.get(id) ?? []) walking.push(child.id)
   }
+  const parentTaskGroupId = pasteParentOf(chosenTaskGroups, newTaskGroupIds, schedule, copied.taskGroupId)
   return {
     type: 'pasteTaskGroupSubtree',
     sourceTaskGroupId: copied.taskGroupId,
-    ...(chosenTaskGroups.length === 1 ? { parentTaskGroupId: chosenTaskGroups[0] as string } : {}),
+    ...(parentTaskGroupId === null ? {} : { parentTaskGroupId }),
     newTaskGroupIdBySourceTaskGroupId: newTaskGroupIds,
     // Why: a person's paste lands where it is seen, the copies below keep their values (JDG-3683); the command's absent is automatic.
     showMode: 'shown',

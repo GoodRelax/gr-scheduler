@@ -93,7 +93,7 @@ function emptyDocument(): Document {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: template.documentSettings,
     scheduleData: {
@@ -115,7 +115,7 @@ const SCREEN: FrameEnvironment = {
 const realRaf = (globalThis as any).requestAnimationFrame
 
 // Summary: the host runs the queued animation frames when asked and decides nothing about the palette.
-function host(): { readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }; runAnimationFrames(): void } {
+function host(): { readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }; runAnimationFrames(): void } {
   const waiting: ((time: number) => void)[] = []
   let handle = 0
   ;(globalThis as any).requestAnimationFrame = (callback: (time: number) => void): number => {
@@ -123,7 +123,7 @@ function host(): { readonly surface: { showSvg(svg: string): void; showMarqueeOv
     return ++handle
   }
   return {
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)

@@ -69,16 +69,20 @@ describe('W3-T3 -- the manuscript still says what these cases read', () => {
   })
 })
 
+// Why: IMPS-2044 lets only one of the two selections stand at a time, so each is cleared in its own scene.
 describe('SK-19 -- Enter, once nothing else is left to it, clears both selections', () => {
-  it(`"${CLAUSE_BOTH_CLEARED}"`, async () => {
+  const scenes: readonly (readonly [string, (stage: ExportStage) => Promise<void>, readonly unknown[], readonly string[]])[] = [
+    ['a picked task', (stage) => clickTask(stage, 1), [{ kind: 'task', uid: 1 }], []],
+    ['a chosen task group', (stage) => stage.pressRow(TASK_GROUP_PANEL, null, TASK_GROUP_B), [], [TASK_GROUP_B]],
+  ]
+  it.each(scenes)(`"${CLAUSE_BOTH_CLEARED}" -- %s`, async (_, choose, picked, chosen) => {
     const stage = exportStage(documentWithTaskGroups())
-    await clickTask(stage, 1)
-    await stage.pressRow(TASK_GROUP_PANEL, null, TASK_GROUP_B)
-    expect(pickedItems(stage), 'premise: a task is picked').toHaveLength(1)
-    expect(chosenTaskGroups(stage), 'premise: a task group is chosen').toEqual([TASK_GROUP_B])
+    await choose(stage)
+    expect(pickedItems(stage), 'premise: what is picked').toEqual(picked)
+    expect(chosenTaskGroups(stage), 'premise: what is chosen').toEqual(chosen)
     for (let turn = 0; turn < 3 && stage.lastView().propertiesPanel !== null; turn += 1) await stage.press(ENTER)
     expect(stage.lastView().propertiesPanel, 'premise: Enter took the panel down first').toBeNull()
-    expect(pickedItems(stage).length + chosenTaskGroups(stage).length, 'premise: both are still picked').toBe(2)
+    expect(pickedItems(stage).length + chosenTaskGroups(stage).length, 'premise: the selection still stands').toBe(1)
     await stage.press(ENTER)
     expect(pickedItems(stage)).toEqual([])
     expect(chosenTaskGroups(stage)).toEqual([])
@@ -113,7 +117,7 @@ describe('FR-085 -- a task group selection points only at task groups the docume
     const api = installAgentApi({
       ...stage.loop.agentApiSeams(),
       writerName: 'w3-t3-tester',
-      schemaVersion: document.schemaVersionUtc,
+      schemaVersion: document.grsJsonVersion,
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),

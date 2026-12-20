@@ -47,7 +47,7 @@ describe('CR-593 shell -- the manuscript these cases are driven by', () => {
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
-const BUILT_VERSION = TEMPLATE.schemaVersionUtc as string
+const BUILT_VERSION = TEMPLATE.grsJsonVersion as string
 
 const A = 'cccccccc-0000-4000-8000-000000000001'
 const B = 'cccccccc-0000-4000-8000-000000000002'
@@ -70,7 +70,7 @@ function sceneOf(): Document {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   const text = JSON.stringify({
     $schema: TEMPLATE['$schema'],
-    schemaVersionUtc: BUILT_VERSION,
+    grsJsonVersion: BUILT_VERSION,
     scheduleData: {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
       highestIssuedUid: 100,
@@ -202,7 +202,7 @@ function bench(document: Document): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)

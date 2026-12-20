@@ -35,6 +35,7 @@ import {
   type CommandItem,
   type HelpEntry,
   type DisplayLanguage,
+  type OpenModal,
   type ScreenViewReadings,
   type ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -131,6 +132,8 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   openChooser: 'part',
   // Why: this keys the Drop Cue's line (OP-17, U-68) by the part it fills.
   dropCue: 'part',
+  // Why: this keys the GRS Relay Connection Dialog's words (AG-14, U-69) by the part they fill.
+  relayConnectionDialog: 'part',
   differenceReview: 'part',
   // Why: no panelHeadings key: FR-072 names no state of the panel for a word to be printed in,
   // and the case below says so by name.
@@ -1707,25 +1710,31 @@ for (const entry of GENERATED['hintLines'] ?? []) {
   })
 }
 
-// Why: the build line fills {version} with the page's stamp; the stamp is put back as the slot to hold the line to
-// the written word.
+// Why: the version line fills {version} with the page's stamp and the GRS JSON shape the GRS knows; each value is put
+// back as the slot to hold the line to the written word.
 const PAGE_BUILT_AT = '2026-11-30T08:10:23Z'
+const PAGE_KNOWS_SCHEMA = '1.0.0'
 const HELP_SHOWN_ON_A_BUILT_PAGE: Frame = {
   ...HELP_SHOWN,
-  readings: { ...HELP_SHOWN.readings, buildVersionUtc: PAGE_BUILT_AT },
+  readings: { ...HELP_SHOWN.readings, pageVersions: { builtAt: PAGE_BUILT_AT, newestKnownGrsJsonVersion: PAGE_KNOWS_SCHEMA } },
 }
+const VERSION_VALUE_OF: Readonly<Record<string, string>> = { buildVersion: PAGE_BUILT_AT, schemaVersion: PAGE_KNOWS_SCHEMA }
 
 // Spec: FR-069, IMPS-2011
 for (const entry of GENERATED['helpLegal'] ?? []) {
-  const part = keyOf('helpLegal', entry) as 'licensedUnder' | 'fullText' | 'buildVersion'
+  const part = keyOf('helpLegal', entry) as 'licensedUnder' | 'fullText' | 'buildVersion' | 'schemaVersion'
+  const value = VERSION_VALUE_OF[part]
   place({
     section: 'helpLegal',
     key: part,
     field: 'text',
     unit: 'UF-66',
     what: `the help's license word ${part}`,
-    frame: part === 'buildVersion' ? HELP_SHOWN_ON_A_BUILT_PAGE : HELP_SHOWN,
-    read: (view) => view.helpModal?.helpLegal[part]?.split(PAGE_BUILT_AT).join('{version}'),
+    frame: value === undefined ? HELP_SHOWN : HELP_SHOWN_ON_A_BUILT_PAGE,
+    read: (view) => {
+      const shown = view.helpModal?.helpLegal[part]
+      return value === undefined ? shown : shown?.split(value).join('{version}')
+    },
   })
 }
 
@@ -1792,6 +1801,37 @@ for (const entry of GENERATED['dropCue'] ?? []) {
     what: "the Drop Cue's line",
     frame: frameWith({ root: rootWith({ currentDropCueDisplayState: { kind: 'shown' } }) }),
     read: (view) => view.dropCue?.text,
+  })
+}
+
+// Spec: AG-14, U-69
+// Why: the title is the heading, the field's name and the hint stand by the field, and Connect and
+// Cancel are the two answers, proceed then cancel (AG-14 (2)).
+const RELAY_CONNECTION_READ: Readonly<Record<string, (modal: Extract<OpenModal, { readonly surface: 'GRS Relay Connection Dialog' }>) => string | undefined>> = {
+  title: (modal) => modal.heading,
+  addressLabel: (modal) => modal.addressLabel,
+  addressHint: (modal) => modal.addressHint,
+  connect: (modal) => modal.answers.find((one) => one.answer === 'proceed')?.text,
+  cancel: (modal) => modal.answers.find((one) => one.answer === 'cancel')?.text,
+}
+for (const entry of GENERATED['relayConnectionDialog'] ?? []) {
+  const part = keyOf('relayConnectionDialog', entry)
+  const read = RELAY_CONNECTION_READ[part]
+  if (read === undefined) {
+    drop('relayConnectionDialog', part, 'AG-14 (2) names no place of the GRS Relay Connection Dialog for this part')
+    continue
+  }
+  place({
+    section: 'relayConnectionDialog',
+    key: part,
+    field: 'text',
+    unit: 'UF-66',
+    what: `the GRS Relay Connection Dialog's ${part} word`,
+    frame: surfaceOpen('GRS Relay Connection Dialog'),
+    read: (view) => {
+      const modal = view.openModal
+      return modal !== null && 'addressHint' in modal ? read(modal) : undefined
+    },
   })
 }
 
@@ -3036,8 +3076,8 @@ describe('CR-194 section 5 / PND-160 -- fill one word of the manuscript and it r
 
       const printed = withSettingValues(withConverterAddress(withDownloadAddress(cell.word)))
       const on =
-        cell.section === 'helpLegal' && cell.key === 'buildVersion'
-          ? framesShowing(cell.word.split('{version}').join(PAGE_BUILT_AT), cell.language)
+        cell.section === 'helpLegal' && VERSION_VALUE_OF[cell.key] !== undefined
+          ? framesShowing(cell.word.split('{version}').join(VERSION_VALUE_OF[cell.key] ?? ''), cell.language)
           : cell.section === 'helpNotes'
           ? helpNoteFramesShowing(cell.key, cell.word, cell.language)
           : cell.section === 'scaleEcho'

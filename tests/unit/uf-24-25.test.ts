@@ -37,7 +37,7 @@ const documentOf = (
   settingsUpdatedAt = T0,
 ): Document =>
   ({
-    schemaVersionUtc: '2026-11-23T00:00:00Z',
+    grsJsonVersion: '2026-11-23T00:00:00Z',
     documentStamp: {
       scheduleDataUpdatedAt: scheduleUpdatedAt,
       documentUpdatedAt: settingsUpdatedAt,

@@ -33,7 +33,7 @@ describe('the GRS JSON schema, as a shared fixture', () => {
   it('puts the three root groups where table T-052 puts them', () => {
     expect(schema.required).toContain('scheduleData')
     expect(schema.properties).toHaveProperty('documentSettings')
-    expect(schema.required).toContain('schemaVersionUtc')
+    expect(schema.required).toContain('grsJsonVersion')
     expect(schema.properties).toHaveProperty('documentStamp')
     expect(schema.properties).toHaveProperty('changeLogEntries')
   })

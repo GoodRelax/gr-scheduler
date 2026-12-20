@@ -38,9 +38,14 @@ const SETTINGS_GROUP = 'documentSettings'
 
 const SCHEMA_ADDRESS_KEY = '$schema'
 
-const VERSION_KEY = 'schemaVersionUtc'
+const VERSION_KEY = 'grsJsonVersion'
+
+// Spec: IMPS-1012, RS-91
+const GRS_JSON_VERSION_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 
 const ALPHA_VERSION_KEY = 'schemaVersion'
+
+const PRE_RELEASE_VERSION_KEY = 'schemaVersionUtc'
 
 // Spec: AT-20
 const GREATEST_UID = 2147483647
@@ -74,8 +79,34 @@ export interface BrokenSpotsRepair {
 }
 
 export interface WrittenVersions {
-  readonly schemaVersionUtc: string
-  readonly buildVersionUtc?: string
+  readonly grsJsonVersion: string
+  readonly writerBuiltAt?: string
+}
+
+export interface GrsJsonVersionParts {
+  readonly major: number
+  readonly minor: number
+  readonly patch: number
+}
+
+/** @purity pure */
+export function grsJsonVersionPartsOf(version: unknown): GrsJsonVersionParts | null {
+  const found = typeof version === 'string' ? GRS_JSON_VERSION_FORM.exec(version) : null
+  if (found === null) return null
+  return { major: Number(found[1]), minor: Number(found[2]), patch: Number(found[3]) }
+}
+
+// Why: by the three numbers as integers, never by the text: '1.10.0' is newer than '1.9.0'.
+/** @purity pure */
+export function comparedGrsJsonVersions(left: GrsJsonVersionParts, right: GrsJsonVersionParts): number {
+  return left.major - right.major || left.minor - right.minor || left.patch - right.patch
+}
+
+// Why: JDG-4702 refuses every smaller major, so the oldest readable version follows from the major alone.
+/** @purity pure */
+export function oldestReadableGrsJsonVersionOf(newestKnown: string): string | null {
+  const parts = grsJsonVersionPartsOf(newestKnown)
+  return parts === null ? null : `${parts.major}.0.0`
 }
 
 /** @purity pure */
@@ -278,33 +309,45 @@ function sortedFaults(parsed: unknown, faults: readonly JsonFault[], isNewer: bo
   return { refusing: isNewer ? [...settings.rest, ...settings.unread] : settings.rest, shaped: settings.shaped }
 }
 
-// Spec: IMPS-1001, IMPS-1012
-/** @purity pure */
-function declaredVersionOf(parsed: unknown): string {
-  const declared = isObject(parsed) ? parsed[VERSION_KEY] : undefined
-  return typeof declared === 'string' ? declared : ''
+interface VersionReading {
+  readonly refusal: JsonDecoding | null
+  readonly formatVersion: FormatVersionReading
 }
 
+// Why: names the version key the document holds instead, so the reason says which old shape it is.
 /** @purity pure */
-function formatVersionReading(
-  schemaVersionUtc: string,
-  greatestKnownSchemaVersion: string | undefined,
-): FormatVersionReading {
-  if (greatestKnownSchemaVersion === undefined) return 'notCompared'
-  return schemaVersionUtc > greatestKnownSchemaVersion ? 'newerThanKnown' : 'known'
-}
-
-// Spec: FR-073
-/** @purity pure */
-function olderFormatFaults(parsed: unknown, greatestKnownSchemaVersion: string | undefined): JsonFault[] {
-  if (!isObject(parsed)) return []
+function missingVersionFault(parsed: Readonly<Record<string, unknown>>): JsonFault {
   if (Object.hasOwn(parsed, ALPHA_VERSION_KEY)) {
-    return [jsonFault(`/${ALPHA_VERSION_KEY}`, 'is the version key of an alpha document; convert the file first')]
+    return jsonFault(`/${ALPHA_VERSION_KEY}`, 'is the version key of an alpha document; convert the file first')
   }
-  const declared = parsed[VERSION_KEY]
-  if (greatestKnownSchemaVersion === undefined || typeof declared !== 'string') return []
-  if (declared >= greatestKnownSchemaVersion) return []
-  return [jsonFault(`/${VERSION_KEY}`, `is older than ${greatestKnownSchemaVersion}, the version this GRS reads`)]
+  if (Object.hasOwn(parsed, PRE_RELEASE_VERSION_KEY)) {
+    return jsonFault(`/${PRE_RELEASE_VERSION_KEY}`, `is the version key of a document before GRS JSON 1.0.0; convert the file first`)
+  }
+  return jsonFault('', `has no ${VERSION_KEY}; convert the file first`)
+}
+
+// Spec: FR-073, IMPS-1001, IMPS-2094, IMPS-2095, IMPS-2096, IMPS-2097
+// Why: the version is judged before the contents; an older minor of the same major reads as known.
+/** @purity pure */
+function versionReading(parsed: unknown, greatestKnownSchemaVersion: string | undefined): VersionReading {
+  if (!isObject(parsed)) return { refusal: null, formatVersion: 'notCompared' }
+  if (!Object.hasOwn(parsed, VERSION_KEY)) return { refusal: refusal([missingVersionFault(parsed)], OLDER_FORMAT_REFUSAL_REASON), formatVersion: 'notCompared' }
+  const declared = grsJsonVersionPartsOf(parsed[VERSION_KEY])
+  if (declared === null) {
+    const fault = jsonFault(`/${VERSION_KEY}`, 'is not a semver MAJOR.MINOR.PATCH such as 1.0.0')
+    return { refusal: refusal([fault]), formatVersion: 'notCompared' }
+  }
+  const known = grsJsonVersionPartsOf(greatestKnownSchemaVersion)
+  if (known === null) return { refusal: null, formatVersion: 'notCompared' }
+  const version = String(parsed[VERSION_KEY])
+  if (declared.major > known.major) {
+    return { refusal: refusal([], NEWER_SCHEMA_REFUSAL_REASON), formatVersion: 'newerThanKnown' }
+  }
+  if (declared.major < known.major) {
+    const fault = jsonFault(`/${VERSION_KEY}`, `${version} is older than ${known.major}.0.0, the oldest version this GRS reads`)
+    return { refusal: refusal([fault], OLDER_FORMAT_REFUSAL_REASON), formatVersion: 'notCompared' }
+  }
+  return { refusal: null, formatVersion: comparedGrsJsonVersions(declared, known) > 0 ? 'newerThanKnown' : 'known' }
 }
 
 // Spec: IMPS-943, DR-4, IMPS-1386
@@ -332,9 +375,8 @@ export function documentFromJson(
     ])
   }
 
-  const older = olderFormatFaults(parsed, greatestKnownSchemaVersion)
-  if (older.length > 0) return refusal(older, OLDER_FORMAT_REFUSAL_REASON)
-  const formatVersion = formatVersionReading(declaredVersionOf(parsed), greatestKnownSchemaVersion)
+  const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion)
+  if (versionRefusal !== null) return versionRefusal
 
   const own = withHalfFitDayRangePaired(withOwnRootKeys(parsed, greatestKnownSchemaVersion))
   const faults: JsonFault[] = []
@@ -490,8 +532,8 @@ export function jsonFromDocument(document: Document, versions?: WrittenVersions)
     [SCHEMA_ADDRESS_KEY]: NOT_STORED_SCHEMA_ADDRESS['S-540'],
     ...(documentInWritingOrder(document) as Record<string, unknown>),
   }
-  if (versions !== undefined) stamped[VERSION_KEY] = versions.schemaVersionUtc
-  if (versions?.buildVersionUtc !== undefined) stamped['buildVersionUtc'] = versions.buildVersionUtc
+  if (versions !== undefined) stamped[VERSION_KEY] = versions.grsJsonVersion
+  if (versions?.writerBuiltAt !== undefined) stamped['writerBuiltAt'] = versions.writerBuiltAt
   return JSON.stringify(inSchemaOrder(stamped), null, 1) + '\n'
 }
 

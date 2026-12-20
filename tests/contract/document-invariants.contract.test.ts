@@ -439,6 +439,9 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
 
   'IV-24': () => withSchedule({ calendars: [calendarWithMonday(SIX_SPANS)] }),
 
+  // Why: read as the browser reads it, so outer blanks, an inner tab and upper case still run the script.
+  'IV-25': () => withSchedule({ tasks: [{ ...TASK_A, hyperlinkAddress: ' Java\tScript:alert(1)' }, TASK_B] }),
+
   // Why: a Task that is not a milestone takes a task shape and no milestone shape (AT-100, AT-101).
   'IV-22': () =>
     withSchedule({

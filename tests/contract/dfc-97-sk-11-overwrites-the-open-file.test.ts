@@ -170,7 +170,7 @@ function bench(document: Document): Bench {
   }
 
   const wiring: ScreenWiring = { surface, language: 'ja' as DisplayLanguage }
-  const loop = frameLoop({ showSvg: () => {} } as any, document, SCREEN, wiring, store)
+  const loop = frameLoop({ showBeneathPicture: () => {} } as any, document, SCREEN, wiring, store)
 
   return {
     loop,

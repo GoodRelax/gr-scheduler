@@ -91,7 +91,7 @@ function bench(under: ScreenPart | null) {
   } as unknown as ScreenSurface
   const document = taskGroupDocument([{ id: 'g1', parentId: null }])
   document['scheduleData'].tasks = [taskOf(1, { name: 'T1' })]
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, {
     surface,
     language: 'ja',
     focusPropertyField: (row: string) => {

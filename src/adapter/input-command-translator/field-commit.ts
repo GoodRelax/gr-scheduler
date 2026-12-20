@@ -77,6 +77,10 @@ function settledText(text: string): string | null {
 }
 
 /** @purity pure */
+function linkEditOf(column: 'hyperlinkAddress' | 'hyperlink', text: string): { readonly set: { readonly [key: string]: string } } | { readonly clear: [`/${typeof column}`] } {
+  return settledText(text) === null ? { clear: [`/${column}`] } : { set: { [column]: settledText(text) ?? '' } }
+}
+/** @purity pure */
 function settledNumber(text: string): number | null | undefined {
   const held = settledText(text)
   if (held === null) return null
@@ -322,7 +326,7 @@ const SLOPE_OF_COLUMN: Readonly<Record<string, 'startSlopeCalendarDays' | 'finis
 }
 
 /** @purity pure */
-function taskEditOf(uid: number, column: 'name' | 'notes' | 'deadline' | 'parentTaskUid', value: string | number | null): DocumentCommand {
+function taskEditOf(uid: number, column: 'name' | 'notes' | 'deadline' | 'parentTaskUid' | 'hyperlinkAddress' | 'hyperlink', value: string | number | null): DocumentCommand {
   return value === null
     ? { type: 'editTask', taskUid: uid, clear: [`/${column}`] }
     : { type: 'editTask', taskUid: uid, set: { [column]: value } }
@@ -357,7 +361,7 @@ function commandFromTaskColumn(
 
   switch (column) {
     case 'name':
-    case 'notes':
+    case 'notes': case 'hyperlinkAddress': case 'hyperlink':
       return [taskEditOf(uid, column, settledText(text))]
     case 'start':
     case 'finish':
@@ -422,7 +426,7 @@ function commandFromVisualColumn(
   }
 }
 
-// Spec: CM-107, IMPS-176
+// Spec: CM-107, IMPS-176, PR-55, PR-56
 /** @purity pure */
 function commandFromGroupColumn(
   group: TaskGroup,
@@ -455,13 +459,13 @@ function commandFromGroupColumn(
           : { type: 'editTaskGroup', taskGroupId, set: { minHeightPx } },
       ]
     }
+    case 'hyperlinkAddress': case 'hyperlink': return [{ type: 'editTaskGroup', taskGroupId, ...linkEditOf(column, text) }]
     default:
       return []
   }
 }
 
 const MIN_HEIGHT_COLUMN = 'minHeightPx'
-
 const CHECK_TEXTS: readonly string[] = [String(true), String(false)]
 
 // Spec: MH-2, MH-1, MH-3, DS-13, IMPS-186
@@ -511,7 +515,7 @@ function commandFromHighlightBoxColumn(
   }
 }
 
-// Spec: IMPS-852
+// Spec: IMPS-852, PR-53, PR-54
 // Why: dispatched by column: one field per column, and PR-28's three colors must not land in the text (S-7).
 /** @purity pure */
 function commandFromCommentBoxColumn(
@@ -534,6 +538,7 @@ function commandFromCommentBoxColumn(
           : { type: 'editCommentBox', commentBoxId: id, set: { text: written } },
       ]
     }
+    case 'hyperlinkAddress': case 'hyperlink': return [{ type: 'editCommentBox', commentBoxId: id, ...linkEditOf(column, text) }]
     default:
       return commandFromCommentBoxStyle(column, { text, number, isDarkTheme }, box.style, edit)
   }

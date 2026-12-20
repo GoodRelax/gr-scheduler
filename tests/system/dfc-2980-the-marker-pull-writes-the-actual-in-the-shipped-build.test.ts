@@ -11,10 +11,13 @@ const FROM = { x: 655, y: 88 }
 const TO = { x: 768, y: 88 }
 const DRAG_THRESHOLD_PX = 6
 
-// Why: a frame between moves, as a hand makes them; two rAF turns let the tentative picture be drawn before it is read.
+// Why: a frame between moves, read in the same call (GT-2 7312c65c5 ran 30 s out); a miss goes to the retrying expect.
 /** @purity non-pure */
-async function frame(page: Page): Promise<void> {
-  await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
+async function countAfterFrame(page: Page, selector: string): Promise<number> {
+  return page.evaluate(
+    (wanted: string) => new Promise<number>((done) => requestAnimationFrame(() => setTimeout(() => done(document.querySelectorAll(wanted).length), 0))),
+    selector,
+  )
 }
 
 /** @purity non-pure */
@@ -49,8 +52,8 @@ for (const travel of [64, 66, 70, 120]) {
     await page.mouse.down()
     for (let step = 1; step <= travel; step += 1) {
       await page.mouse.move(press0.x + step, press0.y)
-      await frame(page)
-      if (step > DRAG_THRESHOLD_PX) {
+      const drawn = await countAfterFrame(page, `[data-figure="task-${String(uid)}-actual"]`)
+      if (step > DRAG_THRESHOLD_PX && drawn !== 1) {
         await expect(
           page.locator(`[data-figure="task-${String(uid)}-actual"]`),
           `at ${String(step)} px of travel the tentative picture draws the pulled actual (FR-107 PE-8, FR-109 draws it while held)`,

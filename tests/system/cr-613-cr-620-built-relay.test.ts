@@ -85,8 +85,9 @@ function built(path: string): Buffer {
 const bundled = (): Map<string, Buffer> => unzip(built(BUNDLE))
 
 // Spec: T-232, PO-7
-test('T-232 PO-7: the built page\'s CSP has connect-src \'self\' and no other source', () => {
-  expect(directive(cspOf(built(PAGE).toString('utf8')), 'connect-src')).toEqual(["'self'"])
+// Why: CR-882 adds the loopback WebSocket alone (BGQA43 question 3); no localhost, wss: or http: source.
+test('T-232 PO-7: the built page\'s CSP has connect-src \'self\' ws://127.0.0.1:* and no other source', () => {
+  expect(directive(cspOf(built(PAGE).toString('utf8')), 'connect-src')).toEqual(["'self'", 'ws://127.0.0.1:*'])
 })
 
 test('design 6 / CR-791: grs-relay.mcpb is a zip of exactly two entries, manifest.json and server/grs-relay.mjs', () => {

@@ -5,6 +5,8 @@
 
 import { answerRelayedCall } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
 import type { SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { FrameLoop, FrameLoopHands, FrameLoopParts } from './frame-loop'
+import { openSurfaceNameIn } from './screen-session-queries'
 
 // Why: read off answerRelayedCall, the name table T-064 PI-17 lists; importing the
 // types by name would cross the folder with names the table does not hold (check 26b).
@@ -18,7 +20,8 @@ export type AgentApiOfCaller = (callerName: string | null) => AgentApi
 
 export type RelayLinkEvent = Extract<
   SessionEvent,
-  { readonly type: 'relayLinkOpenAsked' | 'relayLinkCloseAsked' | 'relayLinkOpened' | 'relayLinkClosed' | 'relayRetryDelayPassed' }
+  { readonly type: 'relayLinkOpenAsked' | 'relayLinkCloseAsked' | 'relayLinkOpened' | 'relayLinkAdmitted' | 'relayLinkClosed'
+    | 'relayRetryDelayPassed' }
 >
 
 export interface RelayLinkHands {
@@ -32,16 +35,25 @@ export interface RelayLinkHands {
 
 export interface AgentApiRelayLink {
   readonly hands: RelayLinkHands
-  // Why: false when the page's URL holds no key or no host, and then nothing may be opened (AG-12 (7)).
+  // Why: false when the URL holds no key or no host (AG-12 (7)); a pasted address is forgotten here (AG-14 (6)).
   /** @purity non-pure */
-  aimAt(apiOf: AgentApiOfCaller): boolean
+  aimAt(apiOf: AgentApiOfCaller | null): boolean
+  /** @purity non-pure */
+  aimAtPasted(text: string): boolean
 }
 
 const JSON_RPC_VERSION = '2.0'
 const KEY_PRESENTED = 'relayKeyPresented'
 const CHANGE_NOTICED = 'changeNoticed'
+const PAGE_ADMITTED = 'relayPageAdmitted'
 const INTERNAL_ERROR = -32603
 const CLOSE_REFUSED_BY_RELAY = 1008
+const CLOSE_REFUSED_FOR_VERSION = 4000
+const LOOPBACK = '127.0.0.1'
+const LOWEST_PORT = 1
+const HIGHEST_PORT = 65535
+// Why: no localhost: PO-7 allows only 127.0.0.1, and readPageUrl writes 127.0.0.1; the key is 32 bytes in base64url.
+const RELAY_ADDRESS = /^http:\/\/127\.0\.0\.1:([0-9]{1,5})\/?#([A-Za-z0-9_-]{43})$/
 
 interface RelayRequest {
   readonly id: number | string
@@ -54,6 +66,37 @@ interface RelayRequest {
 function relayKeyOf(hash: string): string | null {
   const key = hash.startsWith('#') ? hash.slice(1) : hash
   return key === '' ? null : key
+}
+
+export interface PastedRelayAddress {
+  readonly address: string
+  readonly key: string
+}
+
+// Spec: AG-14
+/** @purity pure */
+export function pastedRelayAddressOf(text: string): PastedRelayAddress | null {
+  const found = RELAY_ADDRESS.exec(text.trim())
+  if (found === null) return null
+  const [, portText = '', key = ''] = found
+  const port = Number(portText)
+  if (port < LOWEST_PORT || port > HIGHEST_PORT || String(port) !== portText) return null
+  return { address: `ws://${LOOPBACK}:${port}/`, key }
+}
+
+// Spec: AG-12
+/** @purity pure */
+function isRelayPageAdmitted(text: unknown): boolean {
+  if (typeof text !== 'string') return false
+  let read: unknown
+  try {
+    read = JSON.parse(text)
+  } catch {
+    return false
+  }
+  if (typeof read !== 'object' || read === null) return false
+  const { method, id } = read as Record<string, unknown>
+  return method === PAGE_ADMITTED && id === undefined
 }
 
 /** @purity pure */
@@ -116,15 +159,18 @@ interface RelayAim {
 }
 
 const RELAY_LINK_OPENED: RelayLinkEvent = { type: 'relayLinkOpened' }
-const RELAY_LINK_NOT_MADE: RelayLinkEvent = { type: 'relayLinkClosed', isRefusedByRelay: false }
+const RELAY_LINK_ADMITTED: RelayLinkEvent = { type: 'relayLinkAdmitted' }
+const RELAY_LINK_NOT_MADE: RelayLinkEvent = { type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false }
 const RELAY_RETRY_DELAY_PASSED: RelayLinkEvent = { type: 'relayRetryDelayPassed' }
-export const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked' }
+export const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: false }
+export const RELAY_LINK_OPEN_ASKED_BY_DIALOG: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: true }
 export const RELAY_LINK_CLOSE_ASKED: RelayLinkEvent = { type: 'relayLinkCloseAsked' }
 
 interface RelaySockets {
   readonly openSocket: (address: string) => WebSocket
   readonly send: (event: RelayLinkEvent) => void
   aim: RelayAim | null
+  apiOf: AgentApiOfCaller | null
   current: WebSocket | null
   retryTimer: ReturnType<typeof setTimeout> | null
 }
@@ -134,14 +180,24 @@ function watchRelaySocket(sockets: RelaySockets, opened: WebSocket, aimed: Relay
   const sendWhileOpen = sendingOn(opened)
   opened.addEventListener('open', /** @purity non-pure */ () => {
     if (sockets.current !== opened) return
-    sendWhileOpen({ method: KEY_PRESENTED, params: { key: aimed.key } })
+    const { pageAgentApiVersion } = aimed.apiOf(null)
+    sendWhileOpen({ method: KEY_PRESENTED, params: { key: aimed.key, pageAgentApiVersion } })
     sockets.send(RELAY_LINK_OPENED)
+  })
+  // Why: a word on a socket the page has dropped is not the relay taking the try of the moment (CR-890).
+  opened.addEventListener('message', /** @purity non-pure */ (event: MessageEvent) => {
+    if (sockets.current !== opened || !isRelayPageAdmitted(event.data)) return
+    sockets.send(RELAY_LINK_ADMITTED)
   })
   opened.addEventListener('close', /** @purity non-pure */ (event: CloseEvent) => {
     // Why: one socket is one try: a repeated close, or the late close of a socket the page closed, counts nothing.
     if (sockets.current !== opened) return
     sockets.current = null
-    sockets.send({ type: 'relayLinkClosed', isRefusedByRelay: event.code === CLOSE_REFUSED_BY_RELAY })
+    sockets.send({
+      type: 'relayLinkClosed',
+      isRefusedByRelay: event.code === CLOSE_REFUSED_BY_RELAY,
+      isRefusedForVersion: event.code === CLOSE_REFUSED_FOR_VERSION,
+    })
   })
   answerRelayRequests(aimed.apiOf, opened, sendWhileOpen)
 }
@@ -189,16 +245,37 @@ export function agentApiRelayLinkOf(
   openSocket: (address: string) => WebSocket,
   send: (event: RelayLinkEvent) => void,
 ): AgentApiRelayLink {
-  const sockets: RelaySockets = { openSocket, send, aim: null, current: null, retryTimer: null }
+  const sockets: RelaySockets = { openSocket, send, aim: null, apiOf: null, current: null, retryTimer: null }
   return {
     hands: relayLinkHandsOf(sockets),
     /** @purity non-pure */
-    aimAt(apiOf: AgentApiOfCaller): boolean {
+    aimAt(apiOf: AgentApiOfCaller | null): boolean {
       const key = relayKeyOf(place.hash)
-      sockets.aim = key === null || place.host === '' ? null : { apiOf, address: `ws://${place.host}/`, key }
+      sockets.apiOf = apiOf
+      sockets.aim = apiOf === null || key === null || place.host === '' ? null : { apiOf, address: `ws://${place.host}/`, key }
       return sockets.aim !== null
     },
+    /** @purity non-pure */
+    aimAtPasted(text: string): boolean {
+      const pasted = pastedRelayAddressOf(text)
+      if (pasted === null || sockets.apiOf === null) return false
+      sockets.aim = { apiOf: sockets.apiOf, ...pasted }
+      return true
+    },
   }
+}
+
+const RELAY_CONNECTION_ROW = 'U-69'
+
+export type RelayConnectionHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask'>
+
+// Spec: AG-14, U-69
+/** @purity non-pure */
+export function answerRelayConnection(hands: RelayConnectionHands, isProceeding: boolean): boolean {
+  if (openSurfaceNameIn(hands.readSession()) !== RELAY_CONNECTION_ROW) return false
+  hands.sendToSession({ type: 'relayConnectionAnswered', isProceeding }, hands.readValues())
+  if (!isProceeding) hands.ask()
+  return true
 }
 
 // Why: a late hold; the effect runners are built before the page has a relay link to hand them.
@@ -216,4 +293,109 @@ export function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands:
       held = hands
     },
   }
+}
+
+type RelayLoopMembers = Pick<
+  FrameLoop, 'holdRelayLink' | 'sendRelayLinkEvent' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog' | 'withdrawRelayConnection'
+>
+
+// Spec: AG-14, RS-99, RS-100
+// Why: the address lives in the relay link and here alone; neither the browser nor the document keeps it (AG-14 (3)).
+/** @purity non-pure */
+export function relayConnectionOf(
+  parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask' | 'readSession'>,
+  slot: ReturnType<typeof relayLinkSlotOf>,
+): { readonly checkRelayAddress: () => void; readonly readHeldAddress: () => string; readonly loopMembers: RelayLoopMembers } {
+  let aim: ((text: string) => boolean) | null = null
+  let held = ''
+  /** @purity non-pure */
+  const raise = (): void => {
+    parts.sendToSession({ type: 'relayConnectionAsked' }, null)
+    parts.ask()
+  }
+  /** @purity non-pure */
+  const checkRelayAddress = (): void => {
+    const pasted = parts.screen?.readPastedRelayAddress?.() ?? ''
+    const isAimed = aim?.(pasted) ?? false
+    if (isAimed) held = pasted
+    parts.sendToSession({ type: isAimed ? 'relayAddressMatched' : 'relayAddressMismatched' }, null)
+    parts.ask()
+  }
+  const loopMembers: RelayLoopMembers = {
+    holdRelayLink: slot.hold,
+    /** @purity non-pure */
+    sendRelayLinkEvent: (event) => {
+      const before = parts.readSession()
+      const isDialogTryFailing = isDialogTryFailingOn(before, event)
+      parts.sendToSession(event, null)
+      if (isDialogTryFailing) raise()
+      else if (isAdmittedIn(before) !== isAdmittedIn(parts.readSession())) parts.ask()
+    },
+    watchPastedRelayAddress: (next) => void (aim = next),
+    /** @purity non-pure */
+    raiseRelayConnectionDialog: () => {
+      held = ''
+      raise()
+    },
+    /** @purity non-pure */
+    withdrawRelayConnection: () => {
+      held = ''
+      parts.sendToSession({ type: 'relayConnectionWithdrawn' }, null)
+      parts.ask()
+    },
+  }
+  return { checkRelayAddress, readHeldAddress: () => held, loopMembers }
+}
+
+// Spec: IMPS-1068
+// Why: IC-20's pressed look and its dot follow admitted (CR-890), so a change of it owes a frame.
+/** @purity pure */
+function isAdmittedIn(session: ReturnType<FrameLoopParts['readSession']>): boolean {
+  return session.agentApi.currentAgentApiRelayLinkState.kind === 'admitted'
+}
+
+// Why: the cell of opening x relayLinkClosed that tells RS-100 keeps the Agent API on; the dialog then opens again (AG-14 (5)).
+/** @purity pure */
+function isDialogTryFailingOn(session: ReturnType<FrameLoopParts['readSession']>, event: RelayLinkEvent): boolean {
+  const link = session.agentApi.currentAgentApiRelayLinkState
+  return link.kind === 'opening' && link.isAimedByDialog && event.type === 'relayLinkClosed' && !event.isRefusedForVersion
+}
+
+type RelayWiringLoop = Pick<
+  FrameLoop, 'sendRelayLinkEvent' | 'watchAgentApiEnabling' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog' | 'withdrawRelayConnection'
+>
+
+// Why: the page's one global of the Agent API; publish(null) takes it away.
+export interface AgentApiPublication {
+  readonly apiOfNow: () => AgentApiOfCaller
+  readonly publish: (api: AgentApi | null) => void
+}
+
+// Spec: T-077, FR-065, AG-12, AG-14, IMPS-1058
+// Why: a page opened with a key connects at once; a page without one asks for the address only on a press (AG-14 (1)).
+/** @purity non-pure */
+export function wireAgentApiRelayLink(
+  running: RelayWiringLoop,
+  relayLink: Pick<AgentApiRelayLink, 'aimAt' | 'aimAtPasted'>,
+  publication: AgentApiPublication,
+): void {
+  running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled, isPressed) => {
+    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
+    if (!isEnabled) {
+      publication.publish(null)
+      relayLink.aimAt(null)
+      running.withdrawRelayConnection()
+      return
+    }
+    const apiOf = publication.apiOfNow()
+    publication.publish(apiOf(null))
+    if (relayLink.aimAt(apiOf)) running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
+    else if (isPressed) running.raiseRelayConnectionDialog()
+  })
+  running.watchPastedRelayAddress(/** @purity non-pure */ (text) => {
+    if (!relayLink.aimAtPasted(text)) return false
+    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
+    running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED_BY_DIALOG)
+    return true
+  })
 }

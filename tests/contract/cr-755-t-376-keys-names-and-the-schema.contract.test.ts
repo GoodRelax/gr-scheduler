@@ -261,7 +261,7 @@ describe(`FR-156 -- ${FR_156_PC_STANDARD}`, () => {
 type Json = Record<string, any>
 
 const FIXTURE_TEXT = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'measuring-document.json'), 'utf8')
-const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['schemaVersionUtc'] as string
+const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['grsJsonVersion'] as string
 
 const DAYLIGHT_SUFFIX = ' DST'
 const offsetOfKey = (key: string): string => key.replace(/^UTC/, '').replace(new RegExp(`${DAYLIGHT_SUFFIX}$`), '')

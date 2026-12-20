@@ -17,6 +17,7 @@ import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layo
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowCells = (table: string, id: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -375,9 +376,12 @@ const emphasizedLines = (svg: string, displayScale = 100, theme: Theme = 'light'
   inkedLines(svg, theme).filter((one) => Math.abs(widthOf(one) - EMPHASIZED_WIDTH(displayScale)) <= SVG_EPS)
 
 // Spec: SL-8, ZO-10
+// Why: ZO-10 also holds the selected line itself (CR-883); its key starts with dep-, an end outline's never does.
 const outlinesOf = (svg: string, theme: Theme = 'light'): readonly Element[] =>
   elementsOf(svg).filter(
-    (one) => one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null,
+    (one) =>
+      one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null &&
+      !(attrOf(one.attrs, 'data-figure') ?? '').startsWith('dep-'),
   )
 
 const traceOf = (svg: string, figure: Element, theme: Theme = 'light'): Element | undefined =>
@@ -569,7 +573,7 @@ const shellDocument = (): Document => {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
       highestIssuedUid: 1000,
@@ -611,7 +615,7 @@ describe(`DC-8 -- ${DC_8_WIDTH}`, () => {
       readFieldCommit: () => null,
       readScreenPartAt: (): ScreenPart | null => aimed,
     }
-    const loop = frameLoop({ showSvg: (svg: string) => void (shown = svg) } as never, shellDocument(), SCREEN, {
+    const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never, shellDocument(), SCREEN, {
       surface,
       language: 'en',
     })

@@ -6,10 +6,12 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
+import { holdsClockReading } from '../fixtures/clock-reading'
 import { DEFAULT_DISPLAY_SCALE, displayRatioAt } from '../fixtures/display-scale'
 import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 const T016: SpecTable = specTable('T-016')
 const T023: SpecTable = specTable('T-023')
@@ -589,6 +591,13 @@ async function entranceBox(
 // and a synthetic click reaches nothing.
 /** @purity non-pure */
 async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, entrance)
+  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, entrance: string): Promise<boolean> {
   const box = await entranceBox(page, entrance)
   if (box === null) return false
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
@@ -1983,12 +1992,12 @@ test('DFC-65: the time the header prints is the reader own clock, not UTC', asyn
     ).toEqual([])
 
     expect(
-      clocks.local.filter((one) => shown.includes(one)),
+      clocks.local.filter((one) => holdsClockReading(shown, one)),
       `the header prints ${JSON.stringify(shown)}, and none of the last few minutes of the ` +
         `reader clock (${clocks.local.join(', ')}) is in it`,
     ).not.toEqual([])
     expect(
-      clocks.utc.filter((one) => shown.includes(one)),
+      clocks.utc.filter((one) => holdsClockReading(shown, one)),
       `the header prints ${JSON.stringify(shown)}, which carries a UTC reading; FR-101 (MUST NOT) ` +
         'forbids putting UTC on the screen',
     ).toEqual([])

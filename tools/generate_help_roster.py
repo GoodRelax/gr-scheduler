@@ -33,7 +33,7 @@ THE LAYOUT IS FR-036'S OWN:
     `Search Window`, `Delay Diagnosis Report`, `Properties Panel`,
     `Resource List`, `Holiday Settings`, `Open As Dialog` or
     `Difference Review` (with or without `Help Window`; CR-665 added the
-    last two), and IC-52, IC-53 and IC-75, are left off the help -- the
+    last two), and IC-52, IC-53, IC-75 and IC-171 (CR-849), are left off the help -- the
     icons any other tool already teaches. CR-637 (MUST): an assignment
     whose entrance item is left off sits in `basics` instead (SK-8, whose
     entrance is IC-52);
@@ -139,7 +139,7 @@ SURFACE_BLOCKS = (TASK_GROUP_PANEL, APP_HEADER, COMMAND_PALETTE, PALETTE_CONTINU
 LEFT_OUT_SURFACES = ('Search Window', 'Delay Diagnosis Report', 'Properties Panel',
                      'Resource List', 'Holiday Settings',
                      'Open As Dialog', 'Difference Review')
-LEFT_OUT_ROWS = ('IC-52', 'IC-53', 'IC-75')
+LEFT_OUT_ROWS = ('IC-52', 'IC-53', 'IC-75', 'IC-171')
 
 # FR-036 names these by id: shown, and the rest of table T-023 split into the
 # rows with an entrance and the rows it keeps off the help. A row of that table

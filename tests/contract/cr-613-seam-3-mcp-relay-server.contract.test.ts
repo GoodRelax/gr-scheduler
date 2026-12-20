@@ -13,6 +13,7 @@ import {
   pageNotConnectedResult,
 } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -204,7 +205,7 @@ class FakePage {
   }
 
   presentKey(key: string): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key } })
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...RELAY_PAGE_VERSIONS } })
   }
 
   notice(notice: unknown): void {
@@ -238,7 +239,7 @@ class FakePage {
 
 const defaultAnswerer: Answerer = (call) => {
   const method = String(call['method'])
-  if (method === 'agentApiVersionUtc') return { result: '1.0-fake' }
+  if (method === 'pageAgentApiVersion') return { result: '1.0-fake' }
   if (method === 'watchChanges') return { result: { isEarlierWatchReplaced: false } }
   return { result: { isAccepted: true, stamp: 'stamp-1', value: { method, params: call['params'] } } }
 }
@@ -377,7 +378,7 @@ async function connectPage(answerer: Answerer = defaultAnswerer): Promise<FakePa
   opened.page.presentKey(keyOf(theRelay().pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersionUtc')
+    const result = await client.callTool('pageAgentApiVersion')
     if (!isPageNotConnected(result)) return opened.page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -503,14 +504,24 @@ describe('SEAM-3 WebSocket: who may connect (AG-12 (3) (7), design 5 and 7, CR-6
     expect(opened.status).toBe(101)
   })
 
-  it('AG-12 (7) / CR-620: another Origin, "null", or none at all is refused with 403 and no upgrade', async () => {
+  // Why: CR-882 overturned the refusal of "null" (BGQA43 question 4); the public GRS and a file page are taken too.
+  it('AG-12 (7) / CR-882: the public GRS origin and the "null" origin of a file page upgrade on /', async () => {
+    for (const one of ['https://goodrelax.github.io', 'null']) {
+      const opened = await handshake(theRelay().port, { origin: one })
+      expect(opened.status, one).toBe(101)
+    }
+  })
+
+  it('AG-12 (7) / CR-620: another Origin, or none at all, is refused with 403 and no upgrade', async () => {
     const port = theRelay().port
     for (const one of [
       `http://localhost:${String(port)}`,
       `https://127.0.0.1:${String(port)}`,
       `http://127.0.0.1:${String(port + 1)}`,
       'http://evil.example',
-      'null',
+      'https://example.com',
+      'http://goodrelax.github.io',
+      'https://goodrelax.github.io.evil.example',
       null,
     ]) {
       const opened = await handshake(port, { origin: one })

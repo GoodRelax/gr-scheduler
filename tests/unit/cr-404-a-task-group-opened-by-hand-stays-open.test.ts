@@ -227,7 +227,7 @@ function smallDocument(part: Fixture): Record<string, any> {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
@@ -325,7 +325,7 @@ function stage(document: Record<string, any>): Stage {
     readFieldCommit: () => null,
     readScreenPartAt: () => part,
   }
-  const loop: any = frameLoop({ showSvg: () => undefined } as any, document as any, SCREEN, {
+  const loop: any = frameLoop({ showBeneathPicture: () => undefined } as any, document as any, SCREEN, {
     surface: surface as any,
     language: 'ja',
   })

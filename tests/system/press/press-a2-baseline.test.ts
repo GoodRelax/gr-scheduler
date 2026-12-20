@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { bare, specTable } from '../../contract/spec-table'
 import { VIEWPORT, launch, openByDrop, openThroughIc1, press, readSample, settle } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -15,6 +16,7 @@ let startup = ''
 const agent = async (): Promise<void> => {
   if ((await page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)) === 'object') return
   await press(page, 'IC-20')
+  await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
 }
 

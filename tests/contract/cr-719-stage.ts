@@ -65,7 +65,7 @@ const projectOf = (): Project => ({
 
 export const documentOf = (tasks: readonly Task[]): Document =>
   ({
-    schemaVersionUtc: '2026-11-29T06:07:34Z',
+    grsJsonVersion: '2026-11-29T06:07:34Z',
     scheduleData: {
       scheduleDataTimeZone: { utcOffset: '+00:00' },
       sourceFormat: 'grs',
@@ -126,7 +126,7 @@ export function grsJsonOf(count: number, shape: (task: Record<string, unknown>, 
   })
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: structuredClone(template['documentStamp']),
     documentSettings: structuredClone(template['documentSettings']),
     scheduleData: {
@@ -196,7 +196,7 @@ export function settleLoop(document: Document): SettleLoop {
     readScreenPartAt: () => null as ScreenPart | null,
   }
   const wiring: ScreenWiring = { surface, language: 'ja' as DisplayLanguage }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, wiring)
   const runFrames = (): void => {
     for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
       for (const callback of waiting.splice(0, waiting.length)) callback(turn)

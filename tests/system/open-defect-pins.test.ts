@@ -14,6 +14,7 @@ import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
 import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf, shownCursorAt } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 interface Pin {
   readonly ledger: string
@@ -188,6 +189,13 @@ async function screenCensusOf(page: Page): Promise<{ parts: string; notice: stri
 // and a synthetic click has reached nothing in this project before.
 /** @purity non-pure */
 async function pressEntrance(page: Page, icon: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, icon)
+  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, icon: string): Promise<boolean> {
   const at = await page.evaluate(
     /** @purity semi-pure-mutable */
     (wanted: string) => {

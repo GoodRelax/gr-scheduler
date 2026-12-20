@@ -143,7 +143,7 @@ function documentWithNoViewPlace(lastFinish: string | null = null): Loose {
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project) as Loose
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
@@ -197,7 +197,7 @@ function pump(): Pump {
   }
 }
 
-const SVG: Loose = { showSvg: () => undefined }
+const SVG: Loose = { showBeneathPicture: () => undefined }
 
 const NO_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: string, x: number, y: number): Loose => ({

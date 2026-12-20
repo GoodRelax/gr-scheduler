@@ -11,6 +11,7 @@ import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -80,7 +81,7 @@ function bench(document: Record<string, unknown>): Bench {
     readFieldEditNotices: () => [],
     readScreenPartAt: () => null,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: (svg: string) => svgs.push(svg) } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never, document as never, SCREEN, {
     surface,
     language: 'ja',
   })
@@ -338,11 +339,11 @@ describe('FR-013 -- the delay mark', () => {
 })
 
 
-const FD_5_PER_END = '`GRS` は、矢羽根では、開始側の切り込みの深さを `fadeIn` に、終了側の先端の深さを `fadeOut` に、端ごとに置き換えること。'
-const FD_5_MUST_NOT = '`GRS` は、一方の端のフェード長で、もう一方の端の形を変えないこと。'
+const FD_5_PER_END = '`GRS` は、矢羽根では、開始側の切り込みの深さを `startSlopeCalendarDays` に、終了側の先端の深さを `finishSlopeCalendarDays` に、端ごとに置き換えること。'
+const FD_5_MUST_NOT = '`GRS` は、一方の端のスロープの日数で、もう一方の端の形を変えないこと。'
 const FD_5_UNSET_END =
-  '`GRS` は、フェード長が未設定（`null`）の矢羽根の端を、フェードの無い矢羽根と同じ深さ（`_assets/tbl-settings.md` の 表 T-201 の `S-43` ／ `S-44`）のまま描くこと。'
-const FD_5_ZERO_FLAT = '`GRS` は、フェード長が 0 の矢羽根の端を、平ら（深さ 0）に描くこと。'
+  '`GRS` は、スロープの日数が未設定（`null`）の矢羽根の端を、スロープの無い矢羽根と同じ深さ（`_assets/tbl-settings.md` の 表 T-201 の `S-43` ／ `S-44`）のまま描くこと。'
+const FD_5_ZERO_FLAT = '`GRS` は、スロープの日数が 0 の矢羽根の端を、平ら（深さ 0）に描くこと。'
 
 interface Ends {
   readonly startNotch: number

@@ -79,7 +79,7 @@ const fixtureDocument = (): Document => {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
@@ -150,7 +150,7 @@ const stage = (): Stage => {
           } as ScreenPart)
         : null,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(), SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(), SCREEN, { surface, language: 'en' })
   drain()
   return {
     loop,

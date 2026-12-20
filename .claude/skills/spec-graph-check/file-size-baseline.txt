@@ -1,20 +1,21 @@
+# PRUNED item-hit-area.ts (1262 -> 939, under 1000) on 2026-12-15 (CR-899 code, PR 121): the hit test by vertical order moved to task-grab-regions.ts (UF-255).
+# LOWERED search-panel-drawing.ts 2001 -> 1295 and PRUNED delay-fixes.ts (1490 -> 591, under 1000) on 2026-12-15 (DFC-4047, JDG-4677 kept; PR 115 with PR 116 and PR 118): the two files were split by responsibility into UF-250..UF-253.
+# RAISED search-panel-drawing.ts 1318 -> 2001 and delay-fixes.ts 1422 -> 1490 on 2026-12-13 with the owner's OK (BGQA67, JDG-4677) for CR-892 wave 1 (PR 100): a temporary raise, DFC-4047 holds the split, to be done before beta. dom-screen-surface.ts 1555 -> 1557 under JDG-778 (PR 100 wired the table-window rows; still below the 1560 held before PR 101 lowered it).
 # Check 100 (check-file-size.py): hand-written src files over 1,000 lines, held at their count (JDG-695, CR-578 section 5.1).
 # One "<count> <path>" per line. A file that grows fails; a file that shrinks asks for its line to be lowered.
 # Raising a line needs the owner's OK (JDG-520). Started 2026-12-03 on the CR-578 tree (frame-loop.ts left the list: 4,495 -> 769).
 2592 src/adapter/screen-renderer/properties-panel.ts
 1640 src/adapter/screen-renderer/delay-diagnostics-report.ts
-1560 src/framework/dom-screen-surface/dom-screen-surface.ts
-1533 src/framework/dom-screen-surface/properties-panel-drawing.ts
-1489 src/adapter/input-command-translator/input-command-translator.ts
+1535 src/framework/dom-screen-surface/dom-screen-surface.ts
+1211 src/framework/dom-screen-surface/properties-panel-drawing.ts
+1461 src/adapter/input-command-translator/input-command-translator.ts
 1440 src/entity/document-model/schedule/delay-diagnostics.ts
-1422 src/entity/document-model/schedule/delay-fixes.ts
-1345 src/framework/dom-screen-surface/search-panel-drawing.ts
+1295 src/framework/dom-screen-surface/search-panel-drawing.ts
 1326 src/adapter/document-codec/mspdi-codec.ts
 1274 src/framework/single-html-shell/document-file-flow.ts
-1263 src/entity/layout-engine/item-hit-area/item-hit-area.ts
-1122 src/adapter/agent-api-endpoint/agent-api-members.ts
+1120 src/adapter/agent-api-endpoint/agent-api-members.ts
 1111 src/use-case/import-document/import-document.ts
 1107 src/adapter/input-command-translator/item-grab.ts
-1068 src/framework/mcp-relay-server/mcp-relay-server.ts
+1046 src/framework/mcp-relay-server/mcp-relay-server.ts
 1001 src/adapter/svg-renderer/schedule-task-figures.ts
-1006 src/adapter/screen-renderer/screen-renderer.ts
+1004 src/adapter/screen-renderer/screen-renderer.ts

@@ -44,6 +44,8 @@ flowchart LR
 
 3. できた JSON を `schedule-data` に入れて、**開く → Dummy Server**。
 
+α 版で作った GRS JSON は、[GRS JSON バージョンコンバーター](https://goodrelax.github.io/gr-scheduler/grs-json-converter/?lang=ja)で β 版に変換してから `schedule-data` に置きます。
+
 ## 3. 自分のサーバー
 
 下記 4 つの API を持つ HTTPS サーバーを構築します。

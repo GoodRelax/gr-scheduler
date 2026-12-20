@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { VIEWPORT, launch, openByDrop, settle } from '../../use-case/uc-harness'
 import { bare, specTable, unbroken } from '../../contract/spec-table'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -99,9 +100,11 @@ const columnWords = (window: string, column: string): Promise<string[]> =>
     (asked: { window: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const at = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      return Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
-        .filter((row) => row.getClientRects().length > 0)
-        .map((row) => (row.children[at]?.textContent ?? '').trim())
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      return [...new Set(lines.map((one) => one.getAttribute('data-row-at')))]
+        .map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
+        .filter((row) => (row[0]?.getClientRects().length ?? 0) > 0)
+        .map((row) => (row.flatMap((one) => Array.from(one.children))[at]?.textContent ?? '').trim())
     },
     { window, column },
   )
@@ -131,6 +134,7 @@ const drawnTaskUids = (): Promise<string[]> =>
 const enableAgentApi = async (): Promise<void> => {
   if ((await page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)) === 'object') return
   await page.click('[data-icon="IC-20"]')
+  await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
   await settle(page)
 }
@@ -228,9 +232,11 @@ test('DFC-2327: each table filters by its own Visibility; the product is drawn, 
   await launch(page)
   await openResourceList()
   const resources = await page.evaluate((asked: string) => {
-    return Array.from(document.querySelectorAll(`${asked} tbody tr`)).map((row) => ({
-      key: row.querySelector('input[data-visibility-key]')?.getAttribute('data-visibility-key') ?? '',
-      cells: Array.from(row.children).map((one) => (one.textContent ?? '').trim()),
+    const lines = Array.from(document.querySelectorAll(`${asked} tbody tr`))
+    const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
+    return rows.map((row) => ({
+      key: row.map((one) => one.querySelector('input[data-visibility-key]')).find((one) => one !== null)?.getAttribute('data-visibility-key') ?? '',
+      cells: row.flatMap((one) => Array.from(one.children)).map((one) => (one.textContent ?? '').trim()),
     }))
   }, RL)
   const heads = await page.evaluate((asked: string) => Array.from(document.querySelectorAll(`${asked} thead th`)).map((one) => one.getAttribute('data-column') ?? ''), RL)
@@ -258,9 +264,11 @@ test('DFC-2327: each table filters by its own Visibility; the product is drawn, 
   const ofResource = await page.evaluate(
     (asked: { window: string; name: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`)).map((one) => one.getAttribute('data-column') ?? '')
-      return Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
-        .filter((row) => (row.children[heads.indexOf('SQ-2')]?.textContent ?? '').split(', ').includes(asked.name))
-        .map((row) => row.querySelector('input[data-visibility-key]')?.getAttribute('data-visibility-key') ?? '')
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      return [...new Set(lines.map((one) => one.getAttribute('data-row-at')))]
+        .map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
+        .filter((row) => (row.flatMap((one) => Array.from(one.children))[heads.indexOf('SQ-2')]?.textContent ?? '').split(', ').includes(asked.name))
+        .map((row) => row.map((one) => one.querySelector('input[data-visibility-key]')).find((one) => one !== null)?.getAttribute('data-visibility-key') ?? '')
     },
     { window: P, name },
   )
@@ -333,7 +341,7 @@ test('DFC-2416: a press anywhere brings a table window to the front; Ctrl+F rais
   await pressSelector(`${P} [data-icon="IC-52"]`)
   await page.keyboard.press('Escape')
   await settle(page)
-  const left = { report: await page.locator(`${REPORT} tbody`).count(), list: await page.locator(`${RL} tbody`).count() }
+  const left = { report: await page.locator(`${REPORT} [data-table-box]`).count(), list: await page.locator(`${RL} [data-table-box]`).count() }
   test.info().annotations.push({
     type: 'measured',
     description: `list then search: front ${first}; pressed the list strip: ${afterListPress}; Ctrl+F: ${afterCtrlF}, typed "${typed}"; report opened: ${reportFront}; pressed the search title bar: ${searchAgain}; closed the search window, Esc: report body ${left.report}, list body ${left.list}`,

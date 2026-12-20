@@ -9,6 +9,7 @@ import { bare, specTable, type SpecTable, unbroken } from '../contract/spec-tabl
 import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 
 const T025: SpecTable = specTable('T-025')
@@ -153,6 +154,13 @@ async function readTellings(page: Page): Promise<string[]> {
 }
 
 async function pressEntrance(page: Page, entrance: string): Promise<void> {
+  const pressed = await pressEntranceAlone(page, entrance)
+  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, entrance: string): Promise<void> {
   const at = await page.evaluate((wanted: string) => {
     const entry = document.querySelector(`[data-icon="${wanted}"]`)
     if (entry === null) return null

@@ -1,4 +1,4 @@
-// CR-740 spec-only stage: one shell with its surfaces swapped, a press on any T-109 entrance, and the empty ground of T-071 CA-1 (3).
+// CR-740 spec-only stage: one shell with its surfaces swapped, a press on any T-109 entrance, and the empty ground of T-071a CE-5 (IMPS-2082).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -12,6 +12,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { SvgSurface } from '../../src/adapter/svg-renderer/svg-renderer'
+import { joinedSvgOf } from '../beneath-picture-svg'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
@@ -38,7 +39,7 @@ export function surfaceOfEntrance(entry: string): string {
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersionUtc: unknown
+  readonly grsJsonVersion: unknown
   readonly scheduleData: { readonly scheduleDataTimeZone: unknown; readonly project: object; readonly calendars: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
@@ -54,7 +55,7 @@ export const ALPHA_UID = 1
 const day = (d: number, time: string): string => `2026-04-${String(d).padStart(2, '0')}T${time}`
 
 // Why: no actual start, so the task is not started -- FR-043 draws its Actual Dummy and
-// T-023d GA-18 puts its progress marker outside the end grab, the two figures CA-1 (3) names.
+// T-023d GA-18 puts its progress marker outside the end grab, the two figures CE-5 names.
 function notStartedTask(uid: number, name: string, start: number, finish: number, taskGroupId: string): Task {
   return {
     uid,
@@ -73,7 +74,7 @@ export function stageDocument(): Document {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project as Record<string, unknown>
   return {
     $schema: template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
@@ -123,7 +124,7 @@ export interface Point {
 }
 
 export interface SurfaceCall {
-  readonly mouth: 'showSvg' | 'showMarqueeOverlaySvg'
+  readonly mouth: 'showBeneathPicture' | 'showMarqueeOverlaySvg'
   readonly svg: string
 }
 
@@ -190,9 +191,9 @@ export function stage(options: StageOptions = {}): Stage {
   const records: string[] = []
   const inner = options.surface
   const surface: SvgSurface = {
-    showSvg: (svg) => {
-      calls.push({ mouth: 'showSvg', svg })
-      inner?.showSvg(svg)
+    showBeneathPicture: (picture, shift) => {
+      calls.push({ mouth: 'showBeneathPicture', svg: joinedSvgOf(picture) })
+      inner?.showBeneathPicture(picture, shift)
     },
     showMarqueeOverlaySvg: (svg) => {
       calls.push({ mouth: 'showMarqueeOverlaySvg', svg })
@@ -268,11 +269,11 @@ export function stage(options: StageOptions = {}): Stage {
       aimed = null
     },
     drain,
-    beneathNow: () => last('showSvg'),
+    beneathNow: () => last('showBeneathPicture'),
     overlayNow: () => last('showMarqueeOverlaySvg'),
     framesRun: () => ran,
     // Why: left of Alpha's plan bar, in bands that hold no task -- nothing the picture reads from the
-    // pointer (CA-1 (3)) is under any of these points.
+    // pointer (IMPS-2082) is under any of these points.
     ground: () => {
       const plan = alpha().plan
       const left = Math.min(...(plan.form === 'outline' ? plan.points : [plan.from, plan.to]).map((one: Point) => one.x))

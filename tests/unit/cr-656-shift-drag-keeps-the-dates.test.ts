@@ -90,7 +90,7 @@ describe('CR-656 -- the rows these cases are driven by', () => {
     expect(text).toContain('`Shift` を併用してクリックしたとき、`GRS` は、選択を 1 つずつ増減すること。')
     expect(text).toContain('`Shift` を併用してタスクの本体を引いたとき、`GRS` は、選択の全部を動かすこと（表 T-023 の `MK-16`）。')
     expect(text).toContain('`Shift` を併用してタスクの本体を引いたとき、`GRS` は、引いている間も離した後も、全部を選んだままとすること（`FR-107` の 表 T-270）。')
-    expect(text).toContain('端・フェードの掴み点・進捗ステータスマーク・ダミー・再開マークを `Shift` を併用して引いたとき、`GRS` は、`SL-7a` のとおり選択を掴んだ 1 つに絞ること。')
+    expect(text).toContain('端・スロープハンドル・進捗ステータスマーク・ダミー・再開マークを `Shift` を併用して引いたとき、`GRS` は、`SL-7a` のとおり選択を掴んだ 1 つに絞ること。')
   })
 
   it('T-270: a Shift-only body drag applies only the vertical part and reads Shift at the press', () => {
@@ -159,7 +159,7 @@ function fixtureDocument(): Document {
   const inProgress = { actualStart: '2026-04-06', stop: '2026-04-07', resumeValid: true, percentComplete: 20 }
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
@@ -262,7 +262,7 @@ function stage(): Stage {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, () => undefined)
   drain()
   return {
     loop,

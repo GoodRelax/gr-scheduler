@@ -1,4 +1,4 @@
-// CR-851 spec-only cases: the embedded HTML export, inputs that keep the depth, Ctrl+wheel (MK-2), formatTooOld and the show-mode words.
+// CR-851 spec-only cases: the embedded HTML export, inputs that keep the depth, Ctrl+wheel (MK-2), grsJsonVersionTooOld and the show-mode words.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -24,8 +24,10 @@ afterEach(() => {
 type VerticalZoom = { readonly ratio?: number; readonly automaticallyShownDepth?: number }
 
 const ROOT = process.cwd()
+// Why: the frozen study schema keeps the pre-release root keys that CR-905 renamed (JDG-4704); the published
+// schema is the beta shape a save must fit (FR-024).
 const BETA_SCHEMA = JSON.parse(
-  readRepoFile(join(ROOT, 'studies', '76-grs-json-beta-shape', 'terms', 'grs-json-beta.schema.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8'),
 ) as Record<string, unknown>
 const validateBeta = new Ajv2020({ allErrors: true, strict: false, logger: false }).compile(BETA_SCHEMA)
 const schemaErrorsOf = (document: unknown): string =>
@@ -59,7 +61,7 @@ const apiOn = (stage: { readonly loop: ExportStage['loop'] }, extra: Record<stri
     ...stage.loop.agentApiSeams(),
     writerName: 'cr-851 spec tester 2',
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersionUtc,
+    schemaVersion: TEMPLATE.grsJsonVersion,
     ...extra,
   } as never)
 
@@ -73,7 +75,7 @@ const appShell: AppShellSource = {
 }
 
 describe('CR-851 5.1 (CR-853 0 (3) item 2): the embedded HTML export of a zoomed-out document holds a valid beta file', () => {
-  it('IO-7 / S-76: zoomed out to the end with IC-14, exportEmbeddedHtml holds a GRS JSON that validates against the frozen beta schema', async () => {
+  it('IO-7 / S-76: zoomed out to the end with IC-14, exportEmbeddedHtml holds a GRS JSON that validates against the published beta schema', async () => {
     const stage = stageAt({ ratio: 1.5, automaticallyShownDepth: 3 })
     for (let turn = 0; turn < 20; turn += 1) await stage.take(ZOOM_OUT)
     const outcome = await apiOn(stage, { appShell }).exportEmbeddedHtml()
@@ -146,32 +148,47 @@ describe('MK-2: Ctrl+wheel zooms both axes; its vertical half is the same step a
   })
 })
 
-describe('RS-91 / AV-3: an alpha file handed to importDocument is refused formatTooOld with the converter address', () => {
+describe('RS-91 / AV-3: an alpha file handed to importDocument is refused grsJsonVersionTooOld with the converter address', () => {
   const S_638 = (() => {
     const settings = readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8')
     const row = settings.split('\n').find((line) => line.startsWith('| S-638 ')) ?? ''
     return /`(https:[^`]+)`/.exec(row)?.[1] ?? ''
   })()
 
-  const secondBefore = (version: string): string => {
-    const moved = new Date(Date.parse(version) - 1000).toISOString()
-    return version.includes('.') ? moved : moved.replace(/\.\d{3}Z$/, 'Z')
+  // Why: CR-905; a file is too old when its major is below the known major, or when it has no grsJsonVersion.
+  const majorBefore = (version: string): string => {
+    const [major = 0] = version.split('.').map(Number)
+    return `${major - 1}.99.0`
+  }
+  const withoutVersion = (root: Record<string, unknown>): Record<string, unknown> =>
+    Object.fromEntries(Object.entries(root).filter(([key]) => key !== 'grsJsonVersion'))
+
+  const refusalOfImport = async (root: Record<string, unknown>): Promise<Record<string, unknown>> => {
+    const bench = shell(taskGroupDocument(TREE))
+    benches.push(bench)
+    const outcome = await apiOn(bench).importDocument({ text: JSON.stringify(root) })
+    expect(outcome.isAccepted).toBe(false)
+    return outcome.isAccepted ? {} : (outcome.refusal as unknown as Record<string, unknown>)
   }
 
   it('RS-91 premise: S-638 holds an https address', () => {
     expect(S_638).toMatch(/^https:\/\//)
   })
 
-  it('RS-91 / AV-3: importDocument of a file one second older than the known version is refused formatTooOld, converterUrl = S-638', async () => {
-    const bench = shell(taskGroupDocument(TREE))
-    benches.push(bench)
-    const api = apiOn(bench)
-    const older = { ...taskGroupDocument(TREE), schemaVersionUtc: secondBefore(String(TEMPLATE.schemaVersionUtc)) }
-    const outcome = await api.importDocument({ text: JSON.stringify(older) })
-    expect(outcome.isAccepted).toBe(false)
-    if (outcome.isAccepted) return
-    const refusal = outcome.refusal as unknown as Record<string, unknown>
-    expect(refusal['reason']).toBe('formatTooOld')
+  it('RS-91 / AV-3: importDocument of a file one major older than the known version is refused grsJsonVersionTooOld, converterUrl = S-638', async () => {
+    const known = String(TEMPLATE.grsJsonVersion)
+    const refusal = await refusalOfImport({ ...taskGroupDocument(TREE), grsJsonVersion: majorBefore(known) })
+    expect(refusal['reason']).toBe('grsJsonVersionTooOld')
+    expect(refusal['converterUrl']).toBe(S_638)
+    expect(refusal['oldestReadableGrsJsonVersion']).toBe(`${known.split('.')[0]}.0.0`)
+  })
+
+  it.each([
+    ['an alpha file (schemaVersion)', 'schemaVersion'],
+    ['a pre-release beta file (schemaVersionUtc)', 'schemaVersionUtc'],
+  ])('RS-91 / AV-3: importDocument of %s with no grsJsonVersion is refused grsJsonVersionTooOld, converterUrl = S-638', async (_what, key) => {
+    const refusal = await refusalOfImport({ ...withoutVersion(taskGroupDocument(TREE)), [key]: '2026-11-29T06:07:34Z' })
+    expect(refusal['reason']).toBe('grsJsonVersionTooOld')
     expect(refusal['converterUrl']).toBe(S_638)
   })
 })
@@ -187,11 +204,12 @@ describe('JDG-3678 / JDG-3688: the show-mode buttons carry the ruled words', () 
   const rulingRow = (id: string): string => RULINGS.split('\n').find((line) => line.startsWith(`| ${id} `)) ?? ''
 
   // Why: JDG-4219 (2026-12-03) overturned JDG-3678's second sentence: the hint now names the parent's expand button.
-  it('JDG-4219: the IC-59 English hint ends with the sentence the ruling quotes, naming the parent task group', () => {
+  // Why: JDG-4591 (2026-12-09, CR-878) took the pronouns out of the English and quotes the whole new hint, so the latch reads that row.
+  it('JDG-4591: the IC-59 English hint ends with the sentence the ruling quotes, naming the parent task group', () => {
     const hint = String(iconOf(SPEC_WORDS, 'IC-59')['hint']['en'])
-    const second = hint.slice(hint.indexOf('To show it again'))
-    expect(second).toMatch(/^To show it again, press \[.+\] on the parent task group\.$/)
-    expect(rulingRow('JDG-4219')).toContain(second)
+    const second = hint.slice(hint.indexOf('To show the task group again'))
+    expect(second).toMatch(/^To show the task group again, press \[.+\] on the parent task group\.$/)
+    expect(rulingRow('JDG-4591')).toContain(hint)
   })
 
   // Spec: IC-74, IC-58, IC-78, IC-77, IC-92, IC-90

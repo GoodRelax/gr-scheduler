@@ -15,7 +15,7 @@ import {
 } from '../../document-model/document-settings/document-settings'
 import {
   actualEndOf,
-  dateFromWorkingDays,
+  dayFromSerial,
   dayOf,
   edgeInstantOf,
   instantOnSideReader,
@@ -24,12 +24,14 @@ import {
   shownInstantReader,
   startSideOf,
   workingCalendarOf,
+  workingDayWalkerOf,
   type CalendarDay,
   type DateTimeSide,
   type InstantOnSide,
   type ScheduleData,
   type StoredText,
   type Task,
+  type TaskGroup,
   type TaskStyle,
   type WorkingCalendar,
 } from '../../document-model/schedule/schedule'
@@ -194,6 +196,28 @@ export interface ScheduleLayout {
   readonly shownTaskUids?: ReadonlySet<number> | null
 }
 
+// Spec: LC-3, IMPS-2051
+// Trap: laidOut stands at its own origin (documentOriginOf) and no scroll; only layoutInView applies the view place.
+export interface DocumentLayout {
+  readonly laidOut: ScheduleLayout
+  readonly scrollAreaY: number
+  readonly pinnedIdsPlaced: ReadonlySet<string>
+}
+
+// Spec: LC-3, IMPS-2051
+// Why: the first dated start's day, near the content, whatever the view place: no lane depends on where the view stood.
+/** @purity pure */
+function documentOriginOf(
+  regions: ScreenRegions,
+  firstEdge: number | null,
+  pxPerDay: number,
+): Pick<ScheduleLayout, 'originDay' | 'originX'> & { readonly originSerial: number; readonly undatedX: number } {
+  const originSerial = firstEdge === null ? 0 : Math.floor(firstEdge)
+  const originX = regions.taskGroupArea.x
+  const undatedX = firstEdge === null ? originX : xAtEdge(firstEdge, originSerial, pxPerDay, originX)
+  return { originDay: firstEdge === null ? null : dayFromSerial(originSerial), originSerial, originX, undatedX }
+}
+
 export interface StackSafetyCapStop {
   readonly taskGroupId: string
   readonly cap: number
@@ -275,6 +299,18 @@ function edgesBySlotOf(asks: readonly EdgeAsk[],
   return edges
 }
 
+// Spec: LC-3, IMPS-2051
+// Why: an undated Task stands on the earliest start of the laid Tasks (undatedX), never at the view's left edge.
+/** @purity pure */
+function firstDatedEdgeOf(reader: EdgeReader, rows: readonly { readonly id: string }[],
+                          membersByGroup: ReadonlyMap<string, readonly Task[]>, shownTaskUids: ReadonlySet<number> | null): number | null {
+  let first = Number.POSITIVE_INFINITY
+  for (const task of laidTasksOf(rows, membersByGroup, shownTaskUids)) {
+    first = Math.min(first, reader.edge(task.start, 'start', startSideOf(task)) ?? Number.POSITIVE_INFINITY)
+  }
+  return Number.isFinite(first) ? first : null
+}
+
 // Why: the Tasks layoutFromSchedule lays: the members of the drawn rows that the filter keeps (TV-3, FR-003).
 /** @purity pure */
 function laidTasksOf(rows: readonly { readonly id: string }[], membersByGroup: ReadonlyMap<string, readonly Task[]>,
@@ -283,11 +319,12 @@ function laidTasksOf(rows: readonly { readonly id: string }[], membersByGroup: R
 }
 
 // Why: every day and edge the laid Tasks read is made once, before the first Task is laid (RVF-46, BGQA16 question 4
-// answer a), so the reader only looks them up; a text no laid Task holds is read afresh and answers the same.
+// answer a, IMPS-2081), so the reader only looks them up; a text no laid Task holds is read afresh and answers the same.
 /** @purity pure */
 function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, shown: InstantOnSide,
                       laidTasks: readonly Task[]): DayReader & EdgeReader {
   const onSide = instantOnSideReader(within)
+  const walker = workingDayWalkerOf(within)
   const asks = laidTasks.flatMap(edgeAsksOf)
   const days = daysByTextOf(laidTasks)
   /** @purity pure */
@@ -312,7 +349,7 @@ function dayReaderFor(within: WorkingCalendar, isTimeOfDayVisible: boolean, show
     day,
     /** @purity pure */
     walk(from: CalendarDay, workingDays: number): CalendarDay {
-      return dateFromWorkingDays(within, from, workingDays)
+      return walker.dateFromWorkingDays(from, workingDays)
     },
   }
 }
@@ -449,9 +486,11 @@ function deadlineXOf(
 
 // Spec: DA-2, OC-9
 // Why: one width for the drawn head and the room OC-9 counts, so the two cannot drift apart.
+// The head's width is a ratio of the box height m = d x S-644, not of the diameter d (CR-885).
 /** @purity pure */
 export function deadlineHeadHalfWidthOf(markerDiameter: number): number {
-  return (markerDiameter * NOT_STORED_DEADLINE_MARK_SIZES['S-365']) / 2
+  const boxHeight = markerDiameter * NOT_STORED_DEADLINE_MARK_SIZES['S-644']
+  return (boxHeight * NOT_STORED_DEADLINE_MARK_SIZES['S-365']) / 2
 }
 
 // Spec: OC-9, DA-2, IMPS-1946, OC-3, OC-4, OC-5, OC-6, IMPS-1947
@@ -601,33 +640,27 @@ function laneTopsOf(laneHeights: readonly number[], y: number, laneGap: number, 
   return tops
 }
 
-// Spec: T-068, VG-6, IMPS-1322, IMPS-1941, IMPS-1945, IMPS-1949, IMPS-1950, OC-6, OC-8, ST-1, ST-10, ST-3, ST-4, ST-5, ST-6, ST-8, ST-9, IMPS-770, IMPS-777, IMPS-779, TD-4, TD-5, IMPS-543, IMPS-171, IMPS-172, IMPS-173, IMPS-174, IMPS-179, IMPS-792, AS-2, IMPS-919, IMPS-1685, IMPS-1915, IMPS-928, IMPS-866, NG-6, NG-8
+// Spec: T-068, LC-3, IMPS-2051, VG-6, IMPS-1322, IMPS-1941, IMPS-1945, IMPS-1949, IMPS-1950, OC-6, OC-8, ST-1, ST-10, ST-3, ST-4, ST-5, ST-6, ST-8, ST-9, IMPS-770, IMPS-777, IMPS-779, TD-4, TD-5, IMPS-543, IMPS-171, IMPS-172, IMPS-173, IMPS-174, IMPS-179, IMPS-792, AS-2, IMPS-919, IMPS-1685, IMPS-1915, IMPS-928, IMPS-866, NG-6, NG-8
 /** @purity pure */
-export function layoutFromSchedule(
+export function documentLayoutOf(
   schedule: ScheduleData,
   storedSettings: DocumentSettings,
   regions: ScreenRegions,
   groupDepthCap?: number,
   taskGroupControlsHeightPx?: number,
   shownTaskUids: ReadonlySet<number> | null = null,
-): ScheduleLayout {
+): DocumentLayout {
   const settings = drawnSettingsOf(storedSettings)
-  const { pxPerDay, originDay, originX } = timeAxisOf(storedSettings, regions)
-  const originSerial = originDay === null ? 0 : serialOf(originDay)
+  const { pxPerDay } = timeAxisOf(storedSettings, regions)
 
-  const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
-  const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
-  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids, pinnedIds)
-  const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)
-  const rows = unfoldedTaskGroups.filter(
-    (glyph) => glyph.depth <= depthLimit || pinnedIds.has(glyph.id) || keptOpenIds.has(glyph.id),
-  )
+  const rows = taskGroupRowsOf(schedule, settings, groupDepthCap, shownTaskUids)
 
   const membersByGroup = membersByGroupOf(schedule)
   const assigneeLabels = assigneeLabelsOf(schedule)
 
   const within = workingCalendarOf(schedule)
   const reader = dayReaderFor(within, isTimeOfDayVisibleOf(settings), shownInstantReader(schedule, storedSettings.viewTimeZone), laidTasksOf(rows, membersByGroup, shownTaskUids))
+  const { originDay, originSerial, originX, undatedX } = documentOriginOf(regions, firstDatedEdgeOf(reader, rows, membersByGroup, shownTaskUids), pxPerDay)
   // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
   const isYearShownInDates = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
   const placements: TaskPlacement[] = []
@@ -665,7 +698,7 @@ export function layoutFromSchedule(
     const laneOf: number[] = []
     const measured = drawnTasks.map(/** @purity pure */ ({ task, kind, glyph, span, oneDay, outline, width }) => {
       const from = reader.edge(task.start, 'start', startSideOf(task))
-      const foundAt = from === null ? originX : xAtEdge(from, originSerial, pxPerDay, originX)
+      const foundAt = from === null ? undatedX : xAtEdge(from, originSerial, pxPerDay, originX)
       const x = kind === 'milestone' ? foundAt - width / 2 : foundAt
       const named = nameLabelOf(task, reader, isYearShownInDates, settings)
       const font = labelFontSize(kind, settings)
@@ -803,7 +836,6 @@ export function layoutFromSchedule(
   const shifted = shiftedPlacements(placements, band.shiftByTaskGroupId, band.droppedPinnedIds)
 
   const scrollingTaskGroups = lifted.filter((taskGroup) => taskGroup.isPinned !== true)
-  const scrollOffsetY = scrollOffsetOf(scrollingTaskGroups, settings, band.scrollAreaY)
   const contentHeight =
     Math.max(0, band.scrollingContentHeight) + lastTaskGroupReserveOf(scrollingTaskGroups, taskGroupControlsHeightPx)
   const nothingPlaced = leftmost === Number.POSITIVE_INFINITY
@@ -811,20 +843,68 @@ export function layoutFromSchedule(
   const contentX0 = nothingPlaced ? null : leftmost
 
   return {
-    pxPerDay,
-    tier: rulerTierOf(pxPerDay, storedSettings),
-    originDay,
-    originX,
-    rectangleHeight: planHeightOf('rectangle', settings),
-    taskGroups: scrolledTaskGroups(lifted, scrollOffsetY),
-    placements: scrolledPlacements(shifted, scrollOffsetY, band.pinnedIdsPlaced),
-    contentWidth,
-    contentHeight,
-    contentX0,
-    ...pinnedBandFieldsOf(band),
-    stackSafetyCapReached: capStop,
-    shownTaskUids,
+    laidOut: {
+      pxPerDay,
+      tier: rulerTierOf(pxPerDay, storedSettings),
+      originDay,
+      originX,
+      rectangleHeight: planHeightOf('rectangle', settings),
+      taskGroups: lifted,
+      placements: shifted,
+      contentWidth, contentHeight, contentX0,
+      ...pinnedBandFieldsOf(band),
+      stackSafetyCapReached: capStop,
+      shownTaskUids,
+    },
+    scrollAreaY: band.scrollAreaY, pinnedIdsPlaced: band.pinnedIdsPlaced,
   }
+}
+
+// Spec: T-068, LC-3, IMPS-2051
+/** @purity pure */
+export function layoutFromSchedule(...laidFrom: Parameters<typeof documentLayoutOf>): ScheduleLayout {
+  const [, storedSettings, regions] = laidFrom
+  return layoutInView(documentLayoutOf(...laidFrom), storedSettings, regions)
+}
+
+// Spec: LC-3, IMPS-2051, IMPS-2053, OP-10a
+/** @purity pure */
+export function layoutInView(documentLayout: DocumentLayout, storedSettings: DocumentSettings, regions: ScreenRegions): ScheduleLayout {
+  const laid = documentLayout.laidOut
+  const axis = timeAxisOf(storedSettings, regions)
+  const laidSerial = laid.originDay === null ? 0 : serialOf(laid.originDay)
+  const viewSerial = axis.originDay === null ? 0 : serialOf(axis.originDay)
+  const acrossX = axis.originX - laid.originX + (laidSerial - viewSerial) * laid.pxPerDay
+  const scrolling = laid.taskGroups.filter((taskGroup) => taskGroup.isPinned !== true)
+  const scrollOffsetY = scrollOffsetOf(scrolling, drawnSettingsOf(storedSettings), documentLayout.scrollAreaY)
+  return {
+    ...laid,
+    originDay: axis.originDay,
+    originX: axis.originX,
+    taskGroups: scrolledTaskGroups(laid.taskGroups, scrollOffsetY),
+    placements: scrolledPlacements(movedAcross(laid.placements, acrossX), scrollOffsetY, documentLayout.pinnedIdsPlaced),
+    contentX0: laid.contentX0 === null ? null : laid.contentX0 + acrossX,
+  }
+}
+
+// Spec: IMPS-2051
+// Trap: every field that holds an x on the screen moves; a width does not. A new x field on TaskPlacement goes here too.
+/** @purity pure */
+function movedAcross(placements: readonly TaskPlacement[], acrossX: number): readonly TaskPlacement[] {
+  if (acrossX === 0) return placements
+  const moved = (x: number | null): number | null => (x === null ? null : x + acrossX)
+  return placements.map(/** @purity pure */ (one) => ({
+    ...one,
+    x: one.x + acrossX,
+    actualX: moved(one.actualX),
+    actualReach: moved(one.actualReach),
+    dummyReach: moved(one.dummyReach),
+    markerAnchorX: moved(one.markerAnchorX),
+    labelX: one.labelX + acrossX,
+    occupiedX0: one.occupiedX0 + acrossX,
+    occupiedX1: one.occupiedX1 + acrossX,
+    deadlineX: moved(one.deadlineX),
+  }))
 }
 
 /** @purity pure */
@@ -845,6 +925,47 @@ export function landedShapeBoxOf(
   if (target.kind === 'commentBox') return geometry.commentBoxes.find((one) => one.id === target.commentBoxId)?.body ?? null
   const placed = taskPlacement(layout, target.taskUid)
   return placed === null ? null : { x: placed.x, y: placed.y, width: placed.width, height: placed.planHeight }
+}
+
+// Spec: FR-018, T-068
+/** @purity pure */
+function taskGroupRowsOf(
+  schedule: ScheduleData,
+  settings: DrawnSettings,
+  groupDepthCap: number | undefined,
+  shownTaskUids: ReadonlySet<number> | null,
+): readonly (TaskGroup & { depth: number })[] {
+  const depthLimit = Math.min(groupDepthCap ?? groupDepthLimit(settings), settings.maxGroupDepth)
+  const pinnedIds = new Set(pinnedTaskGroupIdsOf(settings))
+  const unfoldedTaskGroups = drawnGroups(schedule, shownTaskUids, pinnedIds)
+  const keptOpenIds = keptInViewByShowMode(unfoldedTaskGroups)
+  return unfoldedTaskGroups.filter(
+    (glyph) => glyph.depth <= depthLimit || pinnedIds.has(glyph.id) || keptOpenIds.has(glyph.id),
+  )
+}
+
+// Spec: ST-7
+/** @purity pure */
+export function mayReachStackSafetyCap(schedule: ScheduleData, drawn: DrawnSettings): boolean {
+  const members = new Map<string, number>()
+  for (const one of schedule.tasks ?? []) {
+    const count = (members.get(one.grs.taskGroupId) ?? 0) + 1
+    if (count > drawn.stackSafetyCap) return true
+    members.set(one.grs.taskGroupId, count)
+  }
+  return false
+}
+
+// Spec: FR-016, FR-018, ST-7, T-068
+// Why: with no pin and no task group over the stack cap, no row is taken away, so no task need be stacked.
+/** @purity pure */
+export function taskGroupIdsAtZoomY(...probe: Parameters<typeof taskGroupPlacesAtZoomY>): readonly string[] {
+  const [schedule, settings, , zoomY] = probe
+  const drawn = drawnSettingsOf(withVerticalZoomRatio(settings, zoomY))
+  if (pinnedTaskGroupIdsOf(drawn).length === 0 && !mayReachStackSafetyCap(schedule, drawn)) {
+    return taskGroupRowsOf(schedule, drawn, undefined, null).map((row) => row.id)
+  }
+  return taskGroupPlacesAtZoomY(...probe).map((one) => one.taskGroupId)
 }
 
 // Spec: FR-016, T-068, IMPS-1486
@@ -896,9 +1017,13 @@ const NOT_STORED_DEADLINE_MARK_SIZES: {
   readonly 'S-365': number
   readonly 'S-366': number
   readonly 'S-367': number
+  readonly 'S-644': number
+  readonly 'S-645': number
 } = {
   'S-365': 0.75,
   'S-366': 0.5,
   'S-367': 0.25,
+  'S-644': 0.5,
+  'S-645': 0.2,
 }
 // </generated>

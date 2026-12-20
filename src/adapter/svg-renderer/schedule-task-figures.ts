@@ -17,7 +17,7 @@ import {
   type MarkerGeometry,
   type Path,
   type Point,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   NOT_STORED_LABEL_SIZES,
@@ -46,14 +46,14 @@ import {
 type Placed = ScheduleLayout['placements'][number]
 
 type MarkerStroke = Pick<DrawnSettings, 'markerStroke'>
-type BaselineOutline = ScheduleGeometry['baselineOutlines'][number]
-type TaskGeometry = ScheduleGeometry['tasks'][number]
+type BaselineOutline = DrawnGeometry['baselineOutlines'][number]
+type TaskGeometry = DrawnGeometry['tasks'][number]
 type DeadlineGeometry = NonNullable<TaskGeometry['deadline']>
 type MilestoneLayer = NonNullable<Extract<BarGeometry, { readonly form: 'outline' }>['layers']>[number]
 type PathSegment = MilestoneLayer['segments'][number]
 
 export interface TaskFiguresInput {
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly settings: DrawnSettings
   readonly picture: SchedulePicture
   readonly themed: (specTableRowId: string) => string
@@ -97,7 +97,7 @@ export interface BaselineOutlineParts {
 }
 
 export interface DependencyLinksInput {
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly settings: DrawnSettings
   readonly themed: (specTableRowId: string) => string
   readonly selectedLinks: ReadonlySet<string>
@@ -118,6 +118,8 @@ export interface DependencyLinkParts {
   readonly defsParts: readonly string[]
   readonly linkParts: readonly string[]
   readonly pinnedLinkParts: readonly string[]
+  // Why: the selected line's own ink goes to ZO-10, in front of the labels; its halo stays in linkParts (ZO-4).
+  readonly selectedLinkParts: readonly string[]; readonly pinnedSelectedLinkParts: readonly string[]
 }
 
 interface Paint {
@@ -190,7 +192,7 @@ function deadlineSvg(deadline: DeadlineGeometry, themed: (specTableRowId: string
 }
 
 /** @purity pure */
-function barBoxOf(placed: Placed): ScreenRect {
+export function barBoxOf(placed: Placed): ScreenRect {
   const left = placed.actualX === null ? placed.x : Math.min(placed.x, placed.actualX)
   const right =
     placed.actualX === null
@@ -201,7 +203,7 @@ function barBoxOf(placed: Placed): ScreenRect {
 
 // Spec: DA-7
 /** @purity pure */
-function isCulled(box: ScreenRect | null, input: Pick<TaskFiguresInput,
+export function isCulled(box: ScreenRect | null, input: Pick<TaskFiguresInput,
   'isOffScreenSkipped' | 'drawnFrom' | 'drawnTo' | 'drawnLeftOf' | 'drawnRightOf'>): boolean {
   if (!input.isOffScreenSkipped || box === null) return false
   return (
@@ -367,8 +369,8 @@ export function markerGlyphSvg(symbol: MarkerGeometry['symbol'], themed: (specTa
 // Spec: FR-044, LF-13, S-308, S-310, IMPS-456, IMPS-458
 // Why: faint on the same condition the geometry shrinks it by S-25 (LF-13), so size and faintness never part.
 /** @purity pure */
-function resumeSvg(
-  resume: NonNullable<ScheduleGeometry['tasks'][number]['resume']>, ink: string, settings: DrawnSettings, key: string,
+export function resumeSvg(
+  resume: NonNullable<DrawnGeometry['tasks'][number]['resume']>, ink: string, settings: DrawnSettings, key: string,
 ): string {
   const named = figureKey(key)
   const drawn =
@@ -829,15 +831,12 @@ function inkOf(input: DependencyLinksInput, emphasis: Emphasis, halo: string): L
   return { halo, color: input.themed('S-159'), width, arrowId: input.arrowId, isWholeRoute: emphasis === 'landing' }
 }
 
-// Spec: GD-6, FR-009, EL-19, IMPS-375, IMPS-376, IMPS-377, IMPS-378
+// Spec: GD-6, FR-009, EL-19, IMPS-375, IMPS-376, IMPS-377, IMPS-378, IMPS-2077
 /** @purity pure */
 export function dependencyLinkParts(input: DependencyLinksInput): DependencyLinkParts {
   const { geometry, settings, themed } = input
-  const linkParts: string[] = []
-  const pinnedLinkParts: string[] = []
-  if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || geometry.dependencies.length === 0) {
-    return { defsParts: [], linkParts, pinnedLinkParts }
-  }
+  const parts = { linkParts: [] as string[], pinnedLinkParts: [] as string[], selectedLinkParts: [] as string[], pinnedSelectedLinkParts: [] as string[] }
+  if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || (geometry.everyDependency ?? geometry.dependencies).length === 0) return { defsParts: [], ...parts }
   const haloWidth = settings.dependencyWidth * NOT_STORED_DEPENDENCY_SIZES['S-224']
   const halo = `stroke="${themed('S-146')}" stroke-width="${rounded(haloWidth)}"`
   const masks: string[] = []
@@ -851,14 +850,17 @@ export function dependencyLinkParts(input: DependencyLinksInput): DependencyLink
     const mask = haloMaskOf(input, drawnBox, haloWidth, maskId)
     if (mask !== null) masks.push(mask)
     const ink = inkOf(input, emphasis, mask === null ? halo : `${halo} mask="url(#${maskId})"`)
-    ;(isLinkInBand(geometry.pinnedBand, link, ink.isWholeRoute) ? pinnedLinkParts : linkParts).push(
-      dependencyLinkSvg(link, ink),
-    )
+    const isPinned = isLinkInBand(geometry.pinnedBand, link, ink.isWholeRoute)
+    const drawn = dependencyLinkSvg(link, ink)
+    // Spec: ZO-10, SL-8, FR-110
+    // Why: only a selected line (SL-8) comes in front of the labels; its halo and the landing line (EL-16) stay in ZO-4.
+    parts[isPinned ? 'pinnedLinkParts' : 'linkParts'].push(emphasis === 'selected' ? drawn.halo : drawn.halo + drawn.line)
+    if (emphasis === 'selected') parts[isPinned ? 'pinnedSelectedLinkParts' : 'selectedLinkParts'].push(drawn.line)
   }
-  return { defsParts: [...dependencyDefsOf(input), ...masks], linkParts, pinnedLinkParts }
+  return { defsParts: [...dependencyDefsOf(input), ...masks], ...parts }
 }
 
-type DependencyLink = ScheduleGeometry['dependencies'][number]
+type DependencyLink = DrawnGeometry['dependencies'][number]
 
 interface LinkInk {
   readonly halo: string
@@ -870,7 +872,7 @@ interface LinkInk {
 
 // Spec: GD-6, EL-9, EL-19, IMPS-382, IMPS-386
 /** @purity pure */
-function dependencyLinkSvg(link: DependencyLink, ink: LinkInk): string {
+function dependencyLinkSvg(link: DependencyLink, ink: LinkInk): { readonly halo: string; readonly line: string } {
   const points = pointsOf(ink.isWholeRoute ? link.points : link.drawnPoints)
   const linkKey = figureKey(`dep-${link.predecessorUid}-${link.successorUid}`)
   const head = link.head === undefined && !ink.isWholeRoute ? '' : ` marker-end="url(#${ink.arrowId})"`
@@ -880,12 +882,10 @@ function dependencyLinkSvg(link: DependencyLink, ink: LinkInk): string {
       `<circle cx="${rounded(dot.x)}" cy="${rounded(dot.y)}"` +
       ` r="${rounded(mark.radius)}" fill="${ink.color}"${linkKey}/>`,
   )
-  return (
-    `<polyline points="${points}" fill="none" ${ink.halo}${linkKey}/>` +
-    `<polyline points="${points}" fill="none"` +
-    ` stroke="${ink.color}" stroke-width="${rounded(ink.width)}"${head}${linkKey}/>` +
-    dots.join('')
-  )
+  return {
+    halo: `<polyline points="${points}" fill="none" ${ink.halo}${linkKey}/>`,
+    line: `<polyline points="${points}" fill="none" stroke="${ink.color}" stroke-width="${rounded(ink.width)}"${head}${linkKey}/>${dots.join('')}`,
+  }
 }
 
 // Spec: FR-009, SL-8, EL-16
@@ -915,7 +915,7 @@ const SEEN_ENDS: Readonly<Record<DependencyLink['elision'], { readonly isPredece
 // Spec: SL-8, EL-16
 // Why: a set, so a Task ending two such lines is outlined once; a line the geometry no longer holds outlines nothing.
 /** @purity pure */
-function endedTasksOf(input: TaskFiguresInput): ReadonlySet<number> {
+export function endedTasksOf(input: TaskFiguresInput): ReadonlySet<number> {
   const out = new Set<number>()
   if (input.selectedLinks.size === 0 && input.landingLink === null) return out
   for (const link of input.geometry.dependencies) {
@@ -931,7 +931,7 @@ function endedTasksOf(input: TaskFiguresInput): ReadonlySet<number> {
 // Why: around every drawn figure -- plan, actual and the actual's dummy -- the box SL-8 builds from the seen figures only.
 /** @purity pure */
 function aroundTaskSvg(
-  task: ScheduleGeometry['tasks'][number], picture: SchedulePicture, color: string, key: string,
+  task: DrawnGeometry['tasks'][number], picture: SchedulePicture, color: string, key: string,
 ): readonly string[] {
   const dummy = drawnDummyOf(task, picture)
   const box = boxOfPoints([
@@ -948,14 +948,14 @@ function aroundTaskSvg(
 // Trap: draw DummyGeometry.figure, never rebuild it here: the shape's formula lives once, in the geometry (PI-5).
 /** @purity pure */
 function drawnDummyOf(
-  task: ScheduleGeometry['tasks'][number], picture: SchedulePicture,
+  task: DrawnGeometry['tasks'][number], picture: SchedulePicture,
 ): { readonly ink: ScreenRect; readonly figure: BarGeometry } | null {
   const dummy = task.dummies[0]
   if (picture !== 'screen' || dummy === undefined || dummy.figure === undefined) return null
   return { ink: dummy.ink, figure: dummy.figure }
 }
 
-// Spec: ZO-2, CA-1, PI-19, IMPS-1660
+// Spec: ZO-2, CE-5, PI-19, IMPS-1660
 // Why: the one test of whether the pointer is on a dummy's grab area, read by the drawing and by the held picture's key;
 // the answering grab, not the ink box: where the marker answers inside the dummy's box, only the marker darkens.
 /** @purity pure */
@@ -964,7 +964,7 @@ export function pointerOnDummyTaskUidOf(hovered: Hit | null): number | null {
   return hovered.item.taskUid
 }
 
-// Spec: ZO-3, T-266, CA-1, PI-19, IMPS-492, IMPS-1660
+// Spec: ZO-3, T-266, CE-5, PI-19, IMPS-492, IMPS-1660
 // Why: the one test of whether the pointer is on a progress marker's grab area, read by the drawing and by the held picture's key.
 /** @purity pure */
 export function pointerOnMarkerTaskUidOf(hovered: Hit | null): number | null {

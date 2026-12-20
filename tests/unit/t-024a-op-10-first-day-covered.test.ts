@@ -19,6 +19,7 @@ import { settingNumber } from '../fixtures/setting-number'
 import { displayRatioAt } from '../fixtures/display-scale'
 import { validateDocument } from '../fixtures/grs-document'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const T_024A = specTable('T-024a')
 
@@ -96,7 +97,7 @@ function documentOf(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: structuredClone(template.documentSettings),
     scheduleData: {
@@ -135,7 +136,7 @@ const realRaf = (globalThis as any).requestAnimationFrame
 
 // Summary: host drains the requestAnimationFrame queue that node lacks and decides nothing.
 function host(): {
-  readonly surface: { showSvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }
   readonly drawn: string[]
   runAnimationFrames(): void
 } {
@@ -149,9 +150,9 @@ function host(): {
   return {
     drawn,
     surface: {
-      showSvg: (svg: string) => {
+      showBeneathPicture: shownAsSvg((svg: string) => {
         drawn.push(svg)
-      },
+      }),
     },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {

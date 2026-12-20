@@ -136,7 +136,7 @@ const CASES: readonly Case[] = [
 const documentText = (tasks: readonly Record<string, unknown>[]): string =>
   JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     scheduleData: {
       scheduleDataTimeZone: TEMPLATE['scheduleData']['scheduleDataTimeZone'],
       highestIssuedUid: 100,
@@ -150,7 +150,7 @@ const documentText = (tasks: readonly Record<string, unknown>[]): string =>
   })
 
 function readDocument(): Document {
-  const read = documentFromJson(documentText(CASES.map((one) => one.row)), TEMPLATE['schemaVersionUtc'] as string)
+  const read = documentFromJson(documentText(CASES.map((one) => one.row)), TEMPLATE['grsJsonVersion'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }
@@ -322,7 +322,7 @@ const ROUNDING_CASES: readonly Case[] = [
 ]
 
 describe('FR-012 (MUST): the percent complete is round(actual / plan x 100), neither floor nor ceil (DFC-682)', () => {
-  const read = documentFromJson(documentText(ROUNDING_CASES.map((one) => one.row)), TEMPLATE['schemaVersionUtc'] as string)
+  const read = documentFromJson(documentText(ROUNDING_CASES.map((one) => one.row)), TEMPLATE['grsJsonVersion'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   // Spec: IMPS-473
   it.each(ROUNDING_CASES)('$name', ({ row, expected }) => {

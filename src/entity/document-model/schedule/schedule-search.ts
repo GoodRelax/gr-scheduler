@@ -14,7 +14,7 @@ import {
 import { instantOnSideReader, startSideOf } from './working-calendar'
 import { planActualState } from './plan-actual-state'
 import type { PlanActualState } from './plan-actual-state'
-import { taskGroupNameOf, taskGroupPathOf } from './task-group-names'
+import { taskGroupNameOf, taskGroupPathReaderOf } from './task-group-names'
 import type { CommentBox, HighlightBox, ScheduleData, Task } from './schedule-entities'
 import { taskGroupRankById } from './schedule-invariants'
 import { progressMarkerOf, type ProgressMarker } from './task-delay'
@@ -186,10 +186,11 @@ export function searchRowsOf(
   const heldTaskGroup = (taskGroupId: string | null | undefined): string | null =>
     taskGroupId !== null && taskGroupId !== undefined && rankById.has(taskGroupId) ? taskGroupId : null
   const pathByTaskGroupId = new Map<string, readonly string[]>()
+  const pathReader = taskGroupPathReaderOf(schedule)
   /** @purity pure */
   const pathOf = (taskGroupId: string | null): readonly string[] => {
     if (taskGroupId === null) return []
-    const held = pathByTaskGroupId.get(taskGroupId) ?? taskGroupPathOf(schedule, taskGroupId)
+    const held = pathByTaskGroupId.get(taskGroupId) ?? pathReader(taskGroupId)
     pathByTaskGroupId.set(taskGroupId, held)
     return held
   }

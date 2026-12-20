@@ -226,11 +226,29 @@ function countPress(
   return count
 }
 
+// Why: the attribute the drawn hyperlinks carry (SvgRenderer's HYPERLINK_ATTRIBUTE, the task group panel's names).
+const HYPERLINK_ATTRIBUTE = 'data-grs-hyperlink'
+const HYPERLINK_ICON = 'icon'
+const WHEEL_BUTTON = 1
+
+// Spec: IMPS-2031, HF-21
+// Why: a press on the hyperlink mark is no press on the name label, and Ctrl or the wheel on a task group's
+// name opens as the browser opens; neither is held, so the browser's own link takes the click.
+/** @purity semi-pure-mutable */
+function isPressLeftToTheBrowser(pointer: PointerEvent): boolean {
+  const target = pointer.target as Partial<Element> | null
+  const link = typeof target?.closest === 'function' ? target.closest(`[${HYPERLINK_ATTRIBUTE}]`) : null
+  if (link === null || link === undefined) return false
+  if (link.getAttribute(HYPERLINK_ATTRIBUTE) === HYPERLINK_ICON) return true
+  return pointer.ctrlKey || pointer.metaKey || pointer.button === WHEEL_BUTTON
+}
+
 /** @purity non-pure */
 function onPointerDown(state: PointerTracking, event: Event): void {
   if (!state.hands.isWatching()) return
   const pointer = event as PointerEvent
   if (state.gesture !== null) return
+  if (isPressLeftToTheBrowser(pointer)) return
   const button = buttonOf(pointer.button)
   if (button === null) return
 

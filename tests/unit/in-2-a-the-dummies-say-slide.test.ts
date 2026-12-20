@@ -63,7 +63,7 @@ const TEMPLATE_PATH = join(
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersionUtc: unknown
+  readonly grsJsonVersion: unknown
   readonly scheduleData: { readonly project: object; readonly calendars: unknown; readonly [key: string]: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
@@ -118,7 +118,7 @@ function fixtureDocument(): Document {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project as Record<string, unknown>
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
@@ -176,7 +176,7 @@ const GLOBAL = globalThis as unknown as { requestAnimationFrame?: AnimationFrame
 const realRaf = GLOBAL.requestAnimationFrame
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }
   runAnimationFrames(): void
 }
 
@@ -188,7 +188,7 @@ function host(): Host {
     return ++handle
   }
   return {
-    surface: { showSvg: () => undefined },
+    surface: { showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)

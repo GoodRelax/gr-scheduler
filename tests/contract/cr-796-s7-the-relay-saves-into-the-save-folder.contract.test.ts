@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import { unbroken } from './spec-table'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -162,7 +163,7 @@ class FakePage {
   }
 
   presentKey(key: string): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key } })
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...RELAY_PAGE_VERSIONS } })
   }
 
   callsOf(method: string): Json[] {
@@ -255,7 +256,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
   page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersionUtc')
+    const result = await client.callTool('pageAgentApiVersion')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -339,7 +340,7 @@ async function savingSetup(options: Json = {}, isFolderMade: boolean = true, ref
   const content = freshContent()
   const page = await connectPage(started, (call) => {
     const method = String(call['method'])
-    if (method === 'agentApiVersionUtc') return { result: '1.0-fake' }
+    if (method === 'pageAgentApiVersion') return { result: '1.0-fake' }
     const refused = refusals[method]
     if (refused !== undefined) return { result: refused }
     const value = content[method]

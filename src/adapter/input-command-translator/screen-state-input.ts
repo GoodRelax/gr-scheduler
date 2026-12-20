@@ -314,13 +314,14 @@ export function diagnosisRowAskedOf(input: HumanInput, context: InputContext): n
   return uid !== null && isDiagnosisRowAskedFor(uid, context) ? uid : null
 }
 
-// Spec: FR-130, PE-8, PE-10, RW-19, IMPS-561
+// Spec: FR-130, PE-8, PE-10, RW-19, IMPS-561, IMPS-2072
 /** @purity pure */
 export function markerOperatedTaskUidOf(input: HumanInput, context: InputContext): number | null {
   const press = context.pressed
   const uid = markerTaskUidOf(context)
   if (input.kind !== 'pointer' || !isMarkerReleaseIn(input, context) || press === null || uid === null) return null
-  return hasDraggedPastThreshold(press, input) || !isDiagnosisRowAskedFor(uid, context) ? uid : null
+  if (hasDraggedPastThreshold(press, input)) return press.hit?.isPulled === true ? null : uid
+  return isDiagnosisRowAskedFor(uid, context) ? null : uid
 }
 
 // Spec: PV-4, PV-5, T-280, IMPS-432

@@ -10,7 +10,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
-import { geometryFromLayout, type ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import { geometryFromLayout, type DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ParentTaskFamilies } from '../../src/entity/layout-engine/schedule-geometry/parent-task-arrows'
 import { drawnGroups } from '../../src/entity/layout-engine/schedule-layout/drawn-task-groups'
 import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -24,7 +24,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_003_LANES = '日程抽出（`FR-151` の 表 T-353）している間、`GRS` は、描くタスクだけで段を割り当てること。'
 const TD_8_KEEPS_TREE_STATE = '`GRS` は、本行の条件のために `showMode` を書き換えないこと'
-const TD_8_ANCESTORS = '⭐ 祖先は、子孫に描くタスクがあるので見出しとして描かれる。'
+const TD_8_ANCESTORS = '⭐ 祖先は、配下に描くタスクがあるので見出しとして描かれる。'
 const TV_3_NOT_FAINT = '`GRS` は、積に入らないタスクを薄く描かないこと。'
 const EL_20_FILTERED_END =
   '`GRS` は、端の `Task` を日程抽出（`FR-151` の 表 T-353 の `TV-3`）で描かないときも、載るタスクグループを描いていても、端を見えていない端とすること。'
@@ -104,7 +104,7 @@ function readDocument(childShowMode: string): Document {
   const { statusDate: _noStatusDate, ...project } = TEMPLATE['scheduleData']['project']
   const text = JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     scheduleData: {
       scheduleDataTimeZone: TEMPLATE['scheduleData']['scheduleDataTimeZone'],
       highestIssuedUid: 100,
@@ -130,7 +130,7 @@ function readDocument(childShowMode: string): Document {
     },
     documentStamp: TEMPLATE['documentStamp'],
   })
-  const read = documentFromJson(text, TEMPLATE['schemaVersionUtc'] as string)
+  const read = documentFromJson(text, TEMPLATE['grsJsonVersion'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }
@@ -156,7 +156,7 @@ const FAMILIES: ParentTaskFamilies = {
   selectedLinkChildUids: new Set(),
 }
 
-const geometryOf = (document: Document, shown: readonly number[] | null): ScheduleGeometry => {
+const geometryOf = (document: Document, shown: readonly number[] | null): DrawnGeometry => {
   const settings = settingsOf(document)
   const regions = regionsFromScreen(ENV, settings)
   const layout = layoutOf(document, shown)
@@ -217,7 +217,7 @@ describe(`TV-3 (MUST NOT): ${TV_3_NOT_FAINT}`, () => {
 })
 
 describe(`EL-20 (MUST): ${EL_20_FILTERED_END}`, () => {
-  const linkOf = (geometry: ScheduleGeometry) =>
+  const linkOf = (geometry: DrawnGeometry) =>
     geometry.dependencies.find((one) => one.predecessorUid === ALPHA && one.successorUid === CHARLIE)
 
   it('both ends checked: the line runs end to end with no continuation mark', () => {
@@ -241,7 +241,7 @@ describe(`EL-20 (MUST): ${EL_20_FILTERED_END}`, () => {
 })
 
 describe(`FR-135 (MUST): ${FR_135_FILTERED_END}`, () => {
-  const arrowOf = (geometry: ScheduleGeometry) => geometry.parentTasks?.arrows.find((one) => one.childUid === BRAVO)
+  const arrowOf = (geometry: DrawnGeometry) => geometry.parentTasks?.arrows.find((one) => one.childUid === BRAVO)
 
   it('both ends drawn: the family arrow carries no continuation mark', () => {
     expect(arrowOf(geometryOf(OPEN, null))?.continuationDots ?? []).toEqual([])

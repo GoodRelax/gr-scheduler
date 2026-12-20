@@ -45,7 +45,7 @@ describe('FR-020 (DFC-551 2) -- the day-and-time on the watermark', () => {
 
   it('is renewed by an accepted write that changed the document, and by nothing else', () => {
     const built = benchOf()
-    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-551', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
+    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-551', schemaVersion: TEMPLATE.grsJsonVersion } as never)
     const write = (title: string): any =>
       api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editProject', set: { title } }] } as never)
 

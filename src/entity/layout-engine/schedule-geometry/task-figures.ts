@@ -6,12 +6,13 @@
 import { isCanvasElementVisible, isTimeOfDayVisibleOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
   dayOf,
-  lastDayForLength,
   planActualState,
   progressMarkerOf,
   textOfDay,
+  workingDayWalkerOf,
   type CalendarDay,
   type Task,
+  type WorkingDayWalker,
 } from '../../document-model/schedule/schedule'
 import {
   DEFAULT_MILESTONE_GLYPH,
@@ -40,6 +41,7 @@ import {
   type DeadlineGeometry,
   type DummyGeometry,
   type GeometryInputs,
+  type LabelPull,
   type MarkerGeometry,
   type MilestoneLayer,
   type MilestoneLayerRole,
@@ -560,15 +562,16 @@ function drawnReferenceOf(inputs: GeometryInputs, placed: TaskPlacement): LabelR
   return labelReferenceOf(placed.shapeKind, plan, fade, band, settings)
 }
 
+// Why: with no floor, T-273 gives the lead and the marker from the end it sets the name by (IMPS-2035).
 /** @purity pure */
 function drawnLabelLayoutOf(inputs: GeometryInputs, task: Task,
-                            placed: TaskPlacement): LabelLayout {
+                            placed: TaskPlacement, isFloored = true): LabelLayout {
   const settings = inputs.settings
   const reference = drawnReferenceOf(inputs, placed)
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
   return labelLayoutOf(
     placed.shapeKind,
-    reference,
+    isFloored ? reference : { ...reference, nameFloor: Number.NEGATIVE_INFINITY },
     placed.labelTextWidth,
     diameter,
     isCanvasElementVisible(settings, 'isProgressStatusMarkVisible'),
@@ -611,11 +614,12 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
   const x = placed.deadlineX
   if (x === null) return null
   const d = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
-  const top = labelTierMiddleOf(placed, settings) - d / 2
-  const tipY = top + d
-  const headY = tipY - d * NOT_STORED_DEADLINE_MARK_SIZES['S-366']
+  const m = d * NOT_STORED_DEADLINE_MARK_SIZES['S-644']
+  const top = isThinLineShape(placed.shapeKind) ? labelTierMiddleOf(placed, settings) - d / 2 : placed.y
+  const tipY = top + m
+  const headY = tipY - m * NOT_STORED_DEADLINE_MARK_SIZES['S-366']
   const head = deadlineHeadHalfWidthOf(d)
-  const shaft = (d * NOT_STORED_DEADLINE_MARK_SIZES['S-367']) / 2
+  const shaft = (m * NOT_STORED_DEADLINE_MARK_SIZES['S-367']) / 2
   return {
     outline: [
       point(x - shaft, top),
@@ -626,7 +630,8 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
       point(x + shaft, headY),
       point(x + shaft, top),
     ],
-    haloWidth: d * settings.labelHaloOfFont,
+    // Trap: never labelHaloOfFont (S-34): the mark's edge has its own ratio (DA-3, BGQA60).
+    haloWidth: m * NOT_STORED_DEADLINE_MARK_SIZES['S-645'],
   }
 }
 
@@ -671,11 +676,11 @@ function dummyAxisOf(inputs: GeometryInputs): { readonly pxPerDay: number; reado
 // Spec: IMPS-446
 // Why: the last day the writer puts (edit-task.ts), not the half-open end: a one-day dummy ends on its own day (JDG-15).
 /** @purity pure */
-function dummyLastDayOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>, from: CalendarDay): CalendarDay {
-  return lastDayForLength(inputs.within, from, inputs.settings.actualInitialDuration)
+function dummyLastDayOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>, walker: WorkingDayWalker, from: CalendarDay): CalendarDay {
+  return walker.lastDayForLength(from, inputs.settings.actualInitialDuration)
 }
 
-// Spec: IMPS-446, DM-2
+// Spec: IMPS-446, DM-2, IMPS-2081
 // Why: the last day of every dummy dummiesOf reaches, made once before the first Task is drawn (RVF-46); the test is
 // dummiesOf's own, so no Task meets a walk it did not meet before.
 // Trap: keyed by textOfDay, since two equal CalendarDay records are not one Map key.
@@ -683,10 +688,11 @@ function dummyLastDayOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>, from: Ca
 export function dummyEndsByFromOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>): ReadonlyMap<string, CalendarDay> {
   const ends = new Map<string, CalendarDay>()
   if (!inputs.isActualVisible || isTimeOfDayVisibleOf(inputs.settings)) return ends
+  const walker = workingDayWalkerOf(inputs.within)
   for (const placed of inputs.layout.placements) {
     if (placed.actualX !== null || placed.actualPlacement === 'sideways') continue
     const from = dayOf(inputs.taskByUid.get(placed.taskUid)?.start)
-    if (from !== null && !ends.has(textOfDay(from))) ends.set(textOfDay(from), dummyLastDayOf(inputs, from))
+    if (from !== null && !ends.has(textOfDay(from))) ends.set(textOfDay(from), dummyLastDayOf(inputs, walker, from))
   }
   return ends
 }
@@ -694,7 +700,7 @@ export function dummyEndsByFromOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>
 // Spec: IMPS-446
 /** @purity pure */
 function dummyEndOf(inputs: GeometryInputs, from: CalendarDay): CalendarDay {
-  return inputs.dummyEndByFrom.get(textOfDay(from)) ?? dummyLastDayOf(inputs, from)
+  return inputs.dummyEndByFrom.get(textOfDay(from)) ?? dummyLastDayOf(inputs, workingDayWalkerOf(inputs.within), from)
 }
 
 // Spec: DM-14, DM-2, DM-7, IMPS-435, IMPS-442, IMPS-444, IMPS-445, T-240, NG-2, IMPS-430, IMPS-1708, DM-9
@@ -791,6 +797,48 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
   }
 }
 
+// Spec: IMPS-2034, IMPS-2037, IMPS-1709
+/** @purity pure */
+function drawnShapeEndOf(inputs: GeometryInputs, placed: TaskPlacement, dummies: readonly DummyGeometry[],
+                         reference: LabelReference): number {
+  const ends: number[] = []
+  for (const { ink } of dummies) ends.push(ink.x + ink.width)
+  if (inputs.isPlanVisible) ends.push(placed.x + placed.width)
+  if (inputs.isActualVisible && placed.actualX !== null) {
+    const side = placed.planHeight * inputs.settings.actualOfPlan
+    ends.push(placed.actualPlacement === 'sideways' ? placed.actualX + side / 2 : placed.actualX + placed.actualWidth)
+  }
+  return ends.length === 0 ? reference.x + reference.width : Math.max(...ends)
+}
+
+// Spec: IMPS-2034, IMPS-2035, IMPS-2042, IMPS-2043, LP-1, LP-2, LP-3, LP-4, LP-5, LP-6, XS-3, XS-4, S-646
+/** @purity pure */
+function labelPullOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
+                     assigneeLabel: ScreenRect | null, dummies: readonly DummyGeometry[]): LabelPull | null {
+  // Why: a milestone is a point, gone with its label once outside (IMPS-2042).
+  if (placed.shapeKind === 'milestone') return null
+  const unfloored = drawnLabelLayoutOf(inputs, task, placed, false)
+  const { settings } = inputs
+  const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
+  const reference = drawnReferenceOf(inputs, placed)
+  const isInside = isThinLineShape(placed.shapeKind) || unfloored.isFitting
+  const anchor = isInside ? reference.x : reference.x + reference.width
+  const markWidth = diameter * NOT_STORED_PULLED_NAME_MARK_SIZES['S-646']
+  return {
+    anchor,
+    referenceStart: reference.x,
+    drawnEnd: drawnShapeEndOf(inputs, placed, dummies, reference),
+    nameFloor: isInside ? reference.nameFloor : Number.NEGATIVE_INFINITY,
+    lead: unfloored.nameX - anchor,
+    markerOffset: unfloored.markerLeft === null ? null : unfloored.markerLeft - anchor,
+    assigneeLeft: assigneeLabel === null ? null : assigneeLabel.x,
+    assigneeRoom: assigneeLabel === null ? 0 : assigneeLabel.width + settings.assigneeLabelGap,
+    // Trap: the mark and S-32 count while the mark is not drawn too, or the label jumps where it appears (IMPS-2034).
+    offset: settings.labelPad + markWidth + settings.labelGap,
+    mark: { inset: settings.labelPad, width: markWidth, height: diameter, middleY: labelTierMiddleOf(placed, settings) },
+  }
+}
+
 // Spec: LF-9, NG-2, IMPS-398, XS-2, XS-9
 /** @purity pure */
 function actualBarOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement, actualHeight: number): BarGeometry | null {
@@ -823,6 +871,7 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
 
   const dummies = dummiesOf(inputs, task, placed, actualHeight)
   const marker = markerOf(inputs, task, placed)
+  const assigneeLabel = outsideLabelBoxOf(inputs, placed)
   const state = planActualState(task)
   const suspended = state === 'suspendedResumePlanned' || state === 'suspendedResumeUnknown'
 
@@ -851,8 +900,9 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
         ? fadeHandlePoints(placed, planTop)
         : [],
     label: labelBoxOf(inputs, task, placed),
-    assigneeLabel: outsideLabelBoxOf(inputs, placed),
+    assigneeLabel,
     deadline: deadlineOf(placed, settings),
+    labelPull: labelPullOf(inputs, task, placed, assigneeLabel, dummies),
   }
 }
 
@@ -865,9 +915,20 @@ const NOT_STORED_DEADLINE_MARK_SIZES: {
   readonly 'S-365': number
   readonly 'S-366': number
   readonly 'S-367': number
+  readonly 'S-644': number
+  readonly 'S-645': number
 } = {
   'S-365': 0.75,
   'S-366': 0.5,
   'S-367': 0.25,
+  'S-644': 0.5,
+  'S-645': 0.2,
+}
+
+// Spec: T-206
+const NOT_STORED_PULLED_NAME_MARK_SIZES: {
+  readonly 'S-646': number
+} = {
+  'S-646': 0.5,
 }
 // </generated>

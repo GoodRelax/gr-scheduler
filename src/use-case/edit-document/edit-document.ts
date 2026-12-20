@@ -10,6 +10,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
+  scheduleViolations,
   type Assignment,
   type BaselineTask,
   type Calendar,
@@ -232,6 +233,7 @@ const REASON_OF_INVARIANT: Readonly<Record<string, CommandRefusalReason>> = {
   'IV-21': 'finishBeforeStart',
   'IV-22': 'milestoneShapeMismatch',
   'IV-24': 'invalidWorkingTimes',
+  'IV-25': 'hyperlinkSchemeNotAllowed',
 }
 
 // Spec: AV-4
@@ -244,7 +246,7 @@ export function reasonOfInvariant(rule: InvariantRow): CommandRefusalReason {
 const REASON_OF_RULE: Readonly<Record<string, CommandRefusalReason>> = {
   'IV-1': 'duplicateKey', 'IV-2': 'notFound', 'IV-9': 'fillAndStrokeBothInvisible', 'IV-11': 'slopeWithoutFinish',
   'IV-12': 'slopeLongerThanTask', 'IV-14': 'unusableDate', 'IV-19': 'lastTaskGroupBeforeFirst',
-  'IV-21': 'finishBeforeStart', 'IV-24': 'invalidWorkingTimes',
+  'IV-21': 'finishBeforeStart', 'IV-24': 'invalidWorkingTimes', 'IV-25': 'hyperlinkSchemeNotAllowed',
   'AT-110': 'notFound', 'AT-116': 'notFound', 'FR-004': 'notFound', 'FR-005': 'notFound', 'FR-007': 'notFound',
   'FR-008': 'notFound', 'FR-009': 'notFound', 'FR-032': 'notFound', 'FR-042': 'notFound', 'FR-099': 'notFound',
   'FR-155': 'notFound', 'FR-046': 'unusableDate', 'FR-159': 'unusableDate', 'PF-8': 'unusableDate',
@@ -506,29 +508,19 @@ export function unwrittenEditRefusal(command: string, unwritten: { readonly poin
   return reject(command, 'T-108', `${unwritten.pointer} ${what}`, unwritten.fault)
 }
 
-const RUNNING_SCHEMES: readonly string[] = ['javascript:', 'vbscript:', 'data:']
-
-/** @purity pure */
-function isBlankChar(char: string | undefined): boolean {
-  return char !== undefined && char.charCodeAt(0) <= 0x20
-}
-
-// Spec: AV-4, JDG-3185, JDG-3314
-// Why: read as the browser reads it (no outer blanks or controls, no inner tabs or line breaks, any case).
+// Spec: AV-4, IV-25, JDG-3185, JDG-3314
+// Why: the command reads the address as the document invariant IV-25 reads it, through T-220 itself.
 /** @purity pure */
 export function isRefusedHyperlinkAddress(address: string): boolean {
-  const kept = [...address].filter((char) => char !== '\t' && char !== '\n' && char !== '\r')
-  while (isBlankChar(kept[0])) kept.shift()
-  while (isBlankChar(kept[kept.length - 1])) kept.pop()
-  const read = kept.join('').toLowerCase()
-  return RUNNING_SCHEMES.some((scheme) => read.startsWith(scheme))
+  const probe = { commentBoxes: [{ hyperlinkAddress: address }] } as unknown as ScheduleData
+  return scheduleViolations(probe, {}, ['IV-25']).length > 0
 }
 
 // Spec: AV-4, JDG-3314
 /** @purity pure */
 export function hyperlinkRefusals(command: string, address: string | undefined): readonly Refusal[] {
   if (address === undefined || !isRefusedHyperlinkAddress(address)) return []
-  const what = `the link address may not start with ${RUNNING_SCHEMES.join(', ')}: ${address}`
+  const what = `the link address may not start with javascript:, vbscript:, data:: ${address}`
   return [reject(command, 'AV-4', what, 'hyperlinkSchemeNotAllowed')]
 }
 

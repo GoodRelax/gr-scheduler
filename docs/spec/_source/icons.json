@@ -2226,6 +2226,23 @@
    ]
   },
   {
+   "id": "IC-171",
+   "surfaces": [
+    "U-32",
+    "U-14"
+   ],
+   "group": "—",
+   "entryTo": {
+    "ja": "ハイパーリンクの所（`hyperlinkAddress`）を閲覧環境の新しいタブで開く。<br>図形は外部リンクの印（四角から右上へ出る矢印）。<br>置き場はタスクとマイルストーンの名称ラベルの右肩の上（`FR-109` の 表 T-444 の `IMPS-2030`）と、コメントボックスの本文の箱の右肩の上（`FR-097` の 表 T-663 の `IMPS-2032`）。<br>⭐ `hyperlinkAddress` を持つものにだけ描く —— 押したときの振舞いは `IMPS-2031` が持つ"
+   },
+   "authority": "`FR-109`",
+   "switches": "—",
+   "arms": "—",
+   "unspacedCells": [
+    "entryTo"
+   ]
+  },
+  {
    "id": "IC-139",
    "surfaces": [
     "U-25"

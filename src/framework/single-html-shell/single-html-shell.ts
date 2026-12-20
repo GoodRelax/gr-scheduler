@@ -5,7 +5,8 @@
 // @publishes table T-064 row PI-25
 
 import { chooseStartupDocument } from '../../use-case/choose-startup-document/choose-startup-document'
-import { NOT_STORED_SCROLLBAR_SIZES } from './frame-loop'
+import { NOT_STORED_SCROLLBAR_SIZES, watchScrollbarProbe } from './frame-loop'
+import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { browserClipboard } from '../browser-clipboard/browser-clipboard'
 import { canvasRasterizer } from '../canvas-rasterizer/canvas-rasterizer'
 import type { Document } from '../../entity/document-model/document/document'
@@ -52,17 +53,17 @@ import {
   type ShowPointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
-import { readLocalMoment, readMonotonicMs, readSystemStandardTimeZone } from './clock-readers'
+import { readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import { noWorkingWeekdayReason, noticeCountsOfImportRefusals } from './outcome-notices-and-questions'
 import { startupChoiceAsRead } from './document-intake'
 import {
   EMBEDDED_DOCUMENT_ELEMENT_ID,
   GREATEST_KNOWN_SCHEMA_VERSION,
-  readBuildVersionUtc,
+  readPageBuiltAt,
   STARTUP_TEMPLATE_ELEMENT_ID,
 } from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
-import { RELAY_LINK_CLOSE_ASKED, RELAY_LINK_OPEN_ASKED, agentApiRelayLinkOf } from './agent-api-relay-link'
+import { agentApiRelayLinkOf, wireAgentApiRelayLink } from './agent-api-relay-link'
 
 const SCHEDULE_CANVAS_ROLE = 'Schedule Canvas'
 
@@ -103,7 +104,22 @@ function windowReadersOf(read: () => WindowReaders | null) {
     noteTextEntryFocus: (): boolean => read()?.noteTextEntryFocus() === true,
     /** @purity non-pure */
     takeBackTextEntry: (): boolean => read()?.takeBackTextEntry() === true,
+    /** @purity semi-pure-mutable */
+    readPastedRelayAddress: (): string => read()?.readPastedRelayAddress() ?? '',
+    // Spec: IMPS-2055, IMPS-2061
+    /** @purity non-pure */
+    atNextPaint: (paintRead: () => (() => void) | void): void => {
+      const readers = read()
+      if (readers === null) paintRead()?.()
+      else readers.atNextPaint(paintRead)
+    },
   }
+}
+
+// Spec: AG-12, QN-18
+/** @purity non-pure */
+function openInNewTab(address: string): void {
+  window.open(address, '_blank', 'noopener,noreferrer')
 }
 
 /** @purity semi-pure-mutable */
@@ -377,19 +393,17 @@ function embeddedStartupDocument(): StartupReadings & {
   }
 }
 
-// Spec: IMPS-1759, IMPS-1762, IMPS-1763, IMPS-1764, IMPS-1765
+// Spec: IMPS-1759, IMPS-2084, NC-12
 /** @purity non-pure */
-function measuredScrollbarThickness(): number {
+function watchedScrollbarThickness(onThickness: () => void): () => number {
   const probe = document.createElement('div')
   probe.setAttribute(
     'style',
-    `position:fixed;visibility:hidden;overflow:scroll;` +
+    `position:fixed;visibility:hidden;overflow:scroll;border:0;padding:0;` +
       `width:${SCROLLBAR_PROBE_PX}px;height:${SCROLLBAR_PROBE_PX}px;`,
   )
   document.body.append(probe)
-  const environmentDefault = probe.offsetWidth - probe.clientWidth
-  probe.remove()
-  return Math.max(environmentDefault / 2, NOT_STORED_SCROLLBAR_SIZES['S-205'])
+  return watchScrollbarProbe(probe, SCROLLBAR_PROBE_PX, probe.offsetWidth - probe.clientWidth, NOT_STORED_SCROLLBAR_SIZES['S-205'], onThickness)
 }
 
 /** @purity semi-pure-mutable */
@@ -458,27 +472,22 @@ function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerNa
     const writerName = callerName ?? UNNAMED_AGENT_WRITER
     const held = byName.get(writerName)
     if (held !== undefined) return held
-    const made = installAgentApi({ ...running.agentApiSeams(), writerName, schemaVersion, buildVersion: readBuildVersionUtc() })
+    const made = installAgentApi({ ...running.agentApiSeams(), writerName, schemaVersion, buildVersion: readPageBuiltAt() })
     byName.set(writerName, made)
     return made
   }
   return apiOf
 }
 
-// Spec: T-077, FR-065, AG-12, IMPS-1058
+// Spec: T-077, FR-065, AG-12, AG-14, IMPS-1058
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
   const relayLink = agentApiRelayLinkOf(window.location, (address) => new WebSocket(address), running.sendRelayLinkEvent)
   running.holdRelayLink(relayLink.hands)
-  running.watchAgentApiEnabling(/** @purity non-pure */ (isEnabled) => {
-    running.sendRelayLinkEvent(RELAY_LINK_CLOSE_ASKED)
-    if (!isEnabled) {
-      Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER)
-      return
-    }
-    const apiOf = agentApiPerCaller(running, schemaVersion)
-    Reflect.set(globalThis, AGENT_API_IDENTIFIER, apiOf(null))
-    if (relayLink.aimAt(apiOf)) running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
+  wireAgentApiRelayLink(running, relayLink, {
+    apiOfNow: () => agentApiPerCaller(running, schemaVersion),
+    /** @purity non-pure */
+    publish: (api) => void (api === null ? Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER) : Reflect.set(globalThis, AGENT_API_IDENTIFIER, api)),
   })
 }
 
@@ -563,6 +572,18 @@ function raiseStartupNotices(running: FrameLoop, chosen: ReturnType<typeof choos
   if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(NEWER_FORMAT_OPENED_REASON)
 }
 
+type OpeningSize = { readonly width: number; readonly height: number }
+
+// Spec: IMPS-2092, S-535
+/** @purity non-pure */
+function paletteOpeningJudgeOf(loopOf: () => FrameLoop | null): (isOverTheLine: (lanes: OpeningSize & { readonly x: number; readonly y: number }, windowPx: OpeningSize) => boolean) => boolean {
+  return /** @purity non-pure */ (isOverTheLine) => {
+    const lanes = loopOf()?.current()?.regions.taskGroupArea
+    if (lanes === undefined || !isOverTheLine(lanes, { width: window.innerWidth, height: window.innerHeight })) return false
+    return loopOf()?.minimizeOpeningPalette() ?? false
+  }
+}
+
 // Spec: IMPS-977, IMPS-982
 /** @purity non-pure */
 function boot(): void {
@@ -575,7 +596,7 @@ function boot(): void {
   const screenParts = document.createElement('div')
   document.body.append(scheduleCanvas, screenParts)
 
-  const scrollbarThickness = measuredScrollbarThickness()
+  const scrollbarThickness = watchedScrollbarThickness(() => loop?.resize(nowEnvironment()))
   let appHeaderHeightPx = 0
   let taskGroupControlsHeightPx = 0
   let commandPaletteBandPx = { width: 0, height: 0 }
@@ -588,7 +609,7 @@ function boot(): void {
     window.location.reload()
   }
   const nowEnvironment = (): FrameEnvironment =>
-    environmentOf(appHeaderHeightPx, scrollbarThickness, taskGroupControlsHeightPx, commandPaletteBandPx)
+    environmentOf(appHeaderHeightPx, scrollbarThickness(), taskGroupControlsHeightPx, commandPaletteBandPx)
 
   const shipped = shippedDocuments()
   const template = shipped.template
@@ -610,21 +631,20 @@ function boot(): void {
   const screenSurface = domScreenSurface({
     host: document,
     mount: screenParts,
-    // Why: the clock measures a lull between draws, so a clock set back or forward must not change it (RVF-61).
-    readClockMs: readMonotonicMs,
     readTheme: page.heldTheme,
+    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeight,
     /** @purity non-pure */
-    holdFocusPropertyField: (focus) => {
-      focusPropertyFieldHeld = focus
-    },
+    holdFocusPropertyField: (focus) => void (focusPropertyFieldHeld = focus),
     /** @purity non-pure */
-    holdReadWatermarkUnlockAnswer: (read) => {
-      readWatermarkUnlockAnswerHeld = read
-    },
+    holdReadWatermarkUnlockAnswer: (read) => void (readWatermarkUnlockAnswerHeld = read),
     /** @purity non-pure */
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
     /** @purity non-pure */
     onSearchWordTyped: () => loop?.pressContinued(),
+    /** @purity non-pure */
+    onTableRowsMoved: () => loop?.tableRowsMoved(),
+    /** @purity semi-pure-mutable */
+    isPressDraggedPast: (at) => loop?.isPressDraggedPast(at) ?? false,
     /** @purity non-pure */
     onTaskGroupControlsHeightMeasured: (heightPx) => {
       taskGroupControlsHeightPx = heightPx
@@ -640,6 +660,7 @@ function boot(): void {
       commandPaletteBandPx = bandPx
       loop?.resize(nowEnvironment())
     },
+    judgePaletteOpening: paletteOpeningJudgeOf(() => loop),
   })
 
   // Trap: build before BO-2: until its drop listeners exist, a dropped file navigates away (OP-4).
@@ -682,6 +703,7 @@ function boot(): void {
       focusPropertyField: (row) => focusPropertyFieldHeld?.(row),
       /** @purity semi-pure-mutable */
       readWatermarkUnlockAnswer: () => readWatermarkUnlockAnswerHeld?.() ?? '',
+      openInNewTab,
       /** @purity semi-pure-mutable */
       readFocusPosition: focusPositionOfPage,
       ...windowReadersOf(() => windowReadersHeld),

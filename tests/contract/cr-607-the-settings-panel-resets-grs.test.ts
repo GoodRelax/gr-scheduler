@@ -359,7 +359,7 @@ async function bench(
   const document = structuredClone(TEMPLATE)
   const uid = firstTaskUid(document)
   const loop = startLoop(
-    { showSvg: () => undefined },
+    { showBeneathPicture: () => undefined },
     document,
     SCREEN,
     wiring,
@@ -809,7 +809,7 @@ describe(`FR-153 "${FR_153_NO_AGENT_API}"`, () => {
     const api = installAgentApi({
       ...built.loop.agentApiSeams(),
       writerName: 'cr-607-tester',
-      schemaVersion: TEMPLATE.schemaVersionUtc,
+      schemaVersion: TEMPLATE.grsJsonVersion,
     } as never)
     const members = Object.keys(api)
     expect(members.filter((name) => /reset|reload|clear/i.test(name))).toEqual([])

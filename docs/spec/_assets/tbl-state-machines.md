@@ -121,6 +121,11 @@
 | `screen/watermarkUnlockAnswered` | 入力（`U-60` の答え）: `U-60` ・ `WM-6` ・ `WM-7` | `isProceeding` | `openSurfaceStateMachine` |
 | `screen/watermarkUnlockMatched` | 副作用の結果（照合）: `WM-6` ・ `WM-8` | — | `openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` |
 | `screen/watermarkUnlockMismatched` | 副作用の結果（照合）: `WM-8` | — | `openSurfaceStateMachine` |
+| `screen/relayConnectionAsked` | 副作用の結果（`storeAgentApiEnabling` の後、`IC-20` の押しで `Agent API` が有効になり、ページの URL が断片に鍵を持たないか口を持たない。シェルが送る（CR-882））: `AG-14` ・ `IC-20` | — | `openSurfaceStateMachine` |
+| `screen/relayConnectionAnswered` | 入力（`U-69` の答え（接続する・キャンセル））: `U-69` ・ `AG-14` | `isProceeding` | `openSurfaceStateMachine` |
+| `screen/relayAddressMatched` | 副作用の結果（照合。シェルは送る前に、取次の宛先を窓のアドレスに据える）: `AG-14` | — | `openSurfaceStateMachine` |
+| `screen/relayAddressMismatched` | 副作用の結果（照合）: `AG-14` ・ `RS-99` | — | `openSurfaceStateMachine` |
+| `screen/relayConnectionWithdrawn` | 副作用の結果（Agent API が有効から無効に変わったとき、シェルが送る）: `AG-14` | — | `openSurfaceStateMachine` |
 | `screen/settingsEntryPressed` | 入力: `IC-17` ・ `FR-072` | — | `propertiesPanelContentStateMachine` |
 | `screen/propertiesOfChoiceAsked` | 入力（パネルを出すことを要求が名指した押下。員数は各要求が持つ）: `FR-072` | `subject` | `propertiesPanelContentStateMachine` |
 | `screen/selectionMoved` | ほかの領域の結果（選択）: `FR-072` | `subject`（空もありうる） | `propertiesPanelContentStateMachine` |
@@ -199,7 +204,7 @@
 | `isOpenAccepted` | `event.isOpenAccepted`（いまファイルを開けるか（領域 `fileFlow` の `fileOperationStateMachine.idle` で、問いが立っていない）は、呼び手が判じて運ぶ） | `OP-17` |
 | `isOtherThanShownBase` | `event.isOtherThanShownBase`（選んだタイムゾーンが、いまの見せる基準と違うかは、呼び手が判じて運ぶ） | `FO-14` |
 | `isPanelTarget` | `event.target == 'panel'` | `IC-52` ・ `FR-072` |
-| `isProceeding` | `event.isProceeding` | `WM-6` ・ `WM-9` |
+| `isProceeding` | `event.isProceeding` | `WM-6` ・ `WM-9` ・ `AG-14` |
 | `isRungArmed` | `event.rung == 'armed'` | `IN-4` ・ `FR-016` |
 | `isRungDelayDiagnosisReport` | `event.rung == 'delayDiagnosisReport'` | `IN-4` ・ `RW-1` |
 | `isRungDualCursor` | `event.rung == 'dualCursorMode'` | `IN-4` ・ `DC-7` |
@@ -213,6 +218,7 @@
 | `isShiftZero` | `event.shiftMinutes == 0` | `FO-16` ・ `FR-157` |
 | `isSurfaceTarget` | `event.target == 'surface'` | `IC-52` |
 | `isWatermarkUnlockSurface` | `openSurfaceStateMachine.surfaceName == 'U-60'` | `U-60` ・ `WM-6` |
+| `isRelayConnectionSurface` | `openSurfaceStateMachine.surfaceName == 'U-69'` | `U-69` ・ `AG-14` |
 
 ### 根 `screen` の値
 
@@ -322,13 +328,18 @@
 | `screen/watermarkUnlockAnswered` | — | → 自己 [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & `isProceeding`（`event.isProceeding`）] / `matchWatermarkUnlock`<br>→ `closed` [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & not `isProceeding`（`event.isProceeding`）]<br>それ以外 → — |
 | `screen/watermarkUnlockMatched` | — | → `closed` [`watermarkDisplayStateMachine.shown` にいる & `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）]<br>それ以外 → — |
 | `screen/watermarkUnlockMismatched` | — | → 自己 [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）] / `raiseNotice`（`RS-41`）（面を閉じない）<br>それ以外 → — |
+| `screen/relayConnectionAsked` | → `open`（`surfaceName` は `U-69`） | → 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、窓に差し替える。`surfaceName` を書き換える（`U-69`））<br>→ 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotice`（`RS-27`）（開く道の答えを待つ面（`U-56`・`U-61`）は差し替えない。`Agent API` は有効のまま）<br>それ以外 → — |
+| `screen/relayConnectionAnswered` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isProceeding`（`event.isProceeding`）] / `checkRelayAddress`（シェルが入力欄の文字を取次のアドレスの形と照らす）<br>→ `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isProceeding`（`event.isProceeding`）]（キャンセル。`Agent API` は有効のまま、取次へ繋がない）<br>それ以外 → — |
+| `screen/relayAddressMatched` | — | → `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）]（シェルが `relayLinkCloseAsked` と、`isAimedByDialog` を真にした `relayLinkOpenAsked` を送る）<br>それ以外 → — |
+| `screen/relayAddressMismatched` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）] / `raiseNotice`（`RS-99`）（窓を閉じない）<br>それ以外 → — |
+| `screen/relayConnectionWithdrawn` | — | → `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）]（ほかの面が開いているときは受け流す。ほかの面を閉じない）<br>それ以外 → — |
 
 - `openSurfaceStateMachine.closed` —— 初期。根拠 `S-99g`
-- `openSurfaceStateMachine.open` —— 運ぶ値 `surfaceName`（`U-54` ・ `U-56` ・ `U-60` ・ `U-61` ・ `U-62`）。根拠 `S-99g` ・ `IC-52`
+- `openSurfaceStateMachine.open` —— 運ぶ値 `surfaceName`（`U-54` ・ `U-56` ・ `U-60` ・ `U-61` ・ `U-62` ・ `U-69`）。根拠 `S-99g` ・ `IC-52`
 
 表に無い出来事は `openSurfaceStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 18（葉の状態 2 × 出来事 9）、ガードの枝ごとに数えて 30。
+試験の数の見積もり: 交点 28（葉の状態 2 × 出来事 14）、ガードの枝ごとに数えて 47。
 
 ### ステートマシン `watermarkDisplayStateMachine`
 
@@ -869,14 +880,14 @@
 | `fileFlow/openChoiceAnswered` | 入力（`U-56` の 3 つの入口）: `IC-71` ・ `IC-72` ・ `IC-73` ・ `OP-3` | `openChoice`（`OP-3`。置き換え ／ 合流 ／ 重ね） ／ `question`（`QN-5`。置き換えを選んだときに立てる問い。挙げる名前は操作を始めた時点の文書（`CS-4`）。呼び手が詰める） | `fileOperationStateMachine` ・ `confirmationStateMachine` |
 | `fileFlow/mergeMappingAnswered` | 入力（`U-61` の 3 つの入口。壊れた所の問い（`FR-382`）では `IC-97` だけが出る）: `IC-95` ・ `IC-96` ・ `IC-97` ・ `FR-022` ・ `FR-382` | `mergeMapping`（`MM-1` ・ `MM-2` ・ `MM-4`） | `fileOperationStateMachine` |
 | `fileFlow/confirmationAnswered` | 入力（`Yes` / `No`、`y` / `n`、`Esc`）: `NT-7` ・ `IN-4` | `isProceeding`（`NT-7`。`Esc`（`IN-4` の段 `confirmation`）は偽。段は呼び手が決める） | `fileOperationStateMachine` ・ `confirmationStateMachine` |
-| `fileFlow/changeQuestionRaised` | 入力（確認を要る書き込みの束（タスクグループの削除・子孫タスクを持つ `Task` の削除・すべてのタスクグループの削除）、担当の削除、掴んで運んだタスクグループの移動と深すぎる配下の引き上げ（表 T-051 の `HF-15`）、AI がファイルを開くよう求めた（`AM-29`、`QN-17`））: `FR-032` ・ `FR-099` ・ `QN-1` ・ `QN-2` ・ `QN-3` ・ `QN-10` ・ `IC-66` ・ `IC-106` ・ `HF-20` ・ `HF-15` ・ `QN-16` ・ `AM-29` ・ `QN-17` | `question`（`QN-1` ・ `QN-2` ・ `QN-3` ・ `QN-10` ・ `QN-16` ・ `QN-17`） ／ `owedAction`（「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶダイアログを開くこと） | `confirmationStateMachine` |
+| `fileFlow/changeQuestionRaised` | 入力（確認を要る書き込みの束（タスクグループの削除・配下のタスクを持つ `Task` の削除・すべてのタスクグループの削除）、担当の削除、掴んで運んだタスクグループの移動と深すぎる配下の引き上げ（表 T-051 の `HF-15`）、AI がファイルを開くよう求めた（`AM-29`、`QN-17`）、取次が版の違いで断った（`AG-12` の ②、`QN-18`。`agentApi` の副作用 `raiseRelayVersionQuestion` の後にシェルが送る））: `FR-032` ・ `FR-099` ・ `QN-1` ・ `QN-2` ・ `QN-3` ・ `QN-10` ・ `IC-66` ・ `IC-106` ・ `HF-20` ・ `HF-15` ・ `QN-16` ・ `AM-29` ・ `QN-17` ・ `AG-12` ・ `QN-18` | `question`（`QN-1` ・ `QN-2` ・ `QN-3` ・ `QN-10` ・ `QN-16` ・ `QN-17` ・ `QN-18`） ／ `owedAction`（「続ける」で行う書き込みの束 —— `QN-17` では、`IC-1` と同じ道でファイルを選ぶダイアログを開くこと —— `QN-18` では、ダウンロードページ（`S-350`）を新しいタブで開くこと） | `confirmationStateMachine` |
 | `fileFlow/newDocumentEntryPressed` | 入力（新しく始める入口・`N`）: `IC-98` ・ `SK-25` ・ `FR-095` | `question`（`QN-5`。いまの文書を捨てる問い。呼び手が詰める） | `confirmationStateMachine` |
 | `fileFlow/grsResetEntryPressed` | 入力（GRS リセットの入口）: `IC-139` ・ `FR-153` | `question`（`QN-11`。GRS をリセットする問い。挙げる名前は、未保存の編集があるときだけ、いまの文書。呼び手が詰める） | `confirmationStateMachine` |
 | `fileFlow/flowSurfaceClosed` | ほかの領域の結果（画面の値の副作用 `tellFlowSurfaceClosed`。人が `×` か `Esc` で面を閉じた）: `IC-52` ・ `IN-4` | `surfaceName`（`U-56` ・ `U-61` ・ `U-62`） | 根 ・ `fileOperationStateMachine` |
 | `fileFlow/documentFileRead` | 副作用の結果（`readDocumentFile` が読み、形式を判じ、検証を通した）: `OP-5` ・ `OP-12` ・ `FR-023` | `question`（`QN-5`。読み直すときに立てる問い。挙げる名前は操作を始めた時点の文書（`CS-4`）。副作用の実行が詰める） ／ `incomingFile`（`OP-16`。読んだファイルの名前（ファイルを持たずに渡された文書では無い）と、読んだ中身のバイト数と、読んだ文書の文書名（`AT-3`。無いこともある）。`Open As Dialog` が出す。副作用の実行が詰める） | `fileOperationStateMachine` ・ `confirmationStateMachine` |
 | `fileFlow/documentOpenFailed` | 副作用の結果（読めない・選ばなかった・検証が拒んだ・読み直す相手が無い・着地を拒まれた（告げるのは副作用の中身））: `OP-5` ・ `OP-13` ・ `FR-023` | — | `fileOperationStateMachine` |
 | `fileFlow/mergeMappingAsked` | 副作用の結果（`importIncomingDocument` が対応付けを問うことになった）: `FR-022` ・ `U-61` ・ `FR-073` | `mergeCandidates`（`U-61`） ／ `unreadColumns`（`FR-073`） | `fileOperationStateMachine` |
-| `fileFlow/brokenSpotsAsked` | 副作用の結果（`readDocumentFile` が、版が同じ文書に壊れた所（表 T-660 の `IMPS-2012`）を見つけた。開き方を問う前に問う）: `FR-382` ・ `U-61` | `unreadColumns`（`FR-382`。捨てる知らない列の名） ／ `leftOutTaskNames`（`FR-382`。続けたときに捨てる `Task` の名前（子孫タスクを含む）。副作用の実行が詰める） | `fileOperationStateMachine` |
+| `fileFlow/brokenSpotsAsked` | 副作用の結果（`readDocumentFile` が、版が同じ文書に壊れた所（表 T-660 の `IMPS-2012`）を見つけた。開き方を問う前に問う）: `FR-382` ・ `U-61` | `unreadColumns`（`FR-382`。捨てる知らない列の名） ／ `leftOutTaskNames`（`FR-382`。続けたときに捨てる `Task` の名前（配下のタスクを含む）。副作用の実行が詰める） | `fileOperationStateMachine` |
 | `fileFlow/brokenSpotsAccepted` | 入力（`U-61` の「続けて開く」）: `IC-170` ・ `FR-382` | — | `fileOperationStateMachine` |
 | `fileFlow/documentOpenLanded` | 副作用の結果（インポートが着地した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る）: `RD-3` ・ `RD-4` ・ `FR-023` ・ `FR-101` ・ `OP-14` | `droppedTaskNames`（`RS-50`） ／ `missingTaskNames`（`RS-73` ・ `MG-11`。合流で、前回のインポートでは届いていて今回届かなかった `Task` の名前。合流でなければ空） ／ `reportedCounts`（`FR-076` ・ `U-62`。インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）の組の列。相乗りする理由は同じ理由に数える。着地しなかったインポートの件数は運ばない） ／ `openedFileName`（`FR-101`。無いこともある） ／ `openChoice`（`OP-3` ・ `RD-3` ・ `RD-4`。置き換え（`RD-4`）か、合流・重ね（`RD-3`）か） | 根 ・ `fileOperationStateMachine` ・ `unsavedEditsStateMachine` |
 | `fileFlow/overwriteQuestionRaised` | 副作用の結果（`writeDocumentFile` の途中で、同じとみなせない相手を見つけた）: `DI-4` ・ `QN-4` | `question`（`QN-4`） | `confirmationStateMachine` |
@@ -1022,8 +1033,8 @@
 | `fieldEntry/fieldFocusAsked` | 入力（欄に焦点を置くことを要求が名指した押下（名称・タスクグループ名・担当・注記の本文・枠の色・文書名））: `MK-13` ・ `FR-035` ・ `FR-097` | `fieldRow`（`PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `PR-22` ・ `U-27`） | `fieldEditStateMachine` |
 | `fieldEntry/creationLanded` | 副作用の結果（作る書き込みが着地し、作ったものが文書に在る）: `TC-9` ・ `FR-091` ・ `HF-14` ・ `HF-17` | `created`（作ったタスクの UID か、足したタスクグループの ID） | 根 ・ `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
 | `fieldEntry/fieldFocusWithdrawn` | 入力（`Esc`、欄の外の押し、パネルを閉じたこと、人が焦点を別の所へ動かしたこと、選択が変わったこと、求めた欄がパネルに無いこと。呼び手が決める）: `IN-5a` ・ `IN-5b` ・ `IN-4` | — | `fieldEditStateMachine` |
-| `fieldEntry/fieldEditBegan` | 入力（宿主が知らせる: 文字入力の欄で編集が始まった（焦点が入った）。人の押下・キーで入っても、求めた焦点が入っても同じ）: `IF-9` ・ `IN-5b` ・ `AG-9` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60`。編集が始まった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
-| `fieldEntry/fieldEditEnded` | 入力（宿主が知らせる: その欄の編集が終わった（確定・取り消し・欄が消えた —— どれでも））: `IF-9` ・ `SK-19` ・ `IN-4` ・ `IN-6` ・ `FR-091` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60`。編集が終わった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
+| `fieldEntry/fieldEditBegan` | 入力（宿主が知らせる: 文字入力の欄で編集が始まった（焦点が入った）。人の押下・キーで入っても、求めた焦点が入っても同じ）: `IF-9` ・ `IN-5b` ・ `AG-9` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60` ・ `U-69`。編集が始まった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
+| `fieldEntry/fieldEditEnded` | 入力（宿主が知らせる: その欄の編集が終わった（確定・取り消し・欄が消えた —— どれでも））: `IF-9` ・ `SK-19` ・ `IN-4` ・ `IN-6` ・ `FR-091` | `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60` ・ `U-69`。編集が終わった欄が名乗る行 ID） | `createdTaskNamingStateMachine` ・ `fieldEditStateMachine` |
 | `fieldEntry/choiceMoved` | ほかの領域の結果（選択。作ったものを選んだ変化は `creationLanded` が運ぶので送らない）: `FR-091` ・ `FR-072` | — | `createdTaskNamingStateMachine` |
 
 ### 名前付けと入力欄のガード
@@ -1085,7 +1096,7 @@
 
 - `fieldEditStateMachine.idle` —— 初期。根拠 `IN-5a` ・ `IN-5b` ・ `AG-9`
 - `fieldEditStateMachine.fieldFocusWanted` —— 運ぶ値 `fieldRow`（`PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `PR-22` ・ `U-27`）。根拠 `IN-5a` ・ `IN-5b` ・ `MK-13` ・ `HF-14` ・ `FR-091` ・ `FR-035`
-- `fieldEditStateMachine.editingField` —— 運ぶ値 `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60`）。根拠 `AG-9` ・ `IN-5a` ・ `IN-4` ・ `IN-6` ・ `SK-19` ・ `IF-9`
+- `fieldEditStateMachine.editingField` —— 運ぶ値 `fieldRow`（`IF-9` ・ `PR-1` ・ `AT-53` ・ `PR-16` ・ `PR-21` ・ `U-27` ・ `U-60` ・ `U-69`）。根拠 `AG-9` ・ `IN-5a` ・ `IN-4` ・ `IN-6` ・ `SK-19` ・ `IF-9`
 
 表に無い出来事は `fieldEditStateMachine` を変えない（同じ参照）。
 
@@ -1107,16 +1118,16 @@
 
 | 出来事 | どこから来るか | 運ぶ値 | 動かすもの |
 | --- | --- | --- | --- |
-| `selection/objectsPicked` | 入力（対象を選ぶ押下・範囲・`Shift` での増減・全選択・端のドラッグで絞ること。新しい選択は呼び手（入力の翻訳係）が組み、値が変わったときだけ送る。⭐ `Ctrl` ドラッグのコピー（表 T-308 の `CY-8`）だけは、コピーが着地したあとに殻が組んで送る —— コピーの `UID` は書き込みが払い出す）: `SL-2` ・ `SL-3` ・ `SL-4` ・ `SK-2` ・ `SL-7a` ・ `CY-8` | `pickedObjects`（`SL-1` ・ `SL-7b`） | `selectionStateMachine` |
+| `selection/objectsPicked` | 入力（対象を選ぶ押下・範囲・`Shift` での増減・全選択・端のドラッグで絞ること。新しい選択は呼び手（入力の翻訳係）が組み、値が変わったときだけ送る。⭐ `Ctrl` ドラッグのコピー（表 T-308 の `CY-8`）だけは、コピーが着地したあとに殻が組んで送る —— コピーの `UID` は書き込みが払い出す）: `SL-2` ・ `SL-3` ・ `SL-4` ・ `SK-2` ・ `SL-7a` ・ `CY-8` | `pickedObjects`（`SL-1` ・ `SL-7b`） | 根 ・ `selectionStateMachine` |
 | `selection/emptyAreaClicked` | 入力（何にも当たらない場所での素の左クリック（構えなし））: `MK-11` ・ `SL-6` | — | `selectionStateMachine` |
 | `selection/selectionEscapePressed` | 入力（`Esc`。画面の値の `escapePressed` と同じ押下から呼び手が作る）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | 根 ・ `selectionStateMachine` |
 | `selection/selectionSettleKeyPressed` | 入力（`Enter`。通知も確定していないその場の編集も無く、プロパティパネルも出していないときだけ呼び手が送る）: `SK-19` | — | 根 ・ `selectionStateMachine` |
 | `selection/selectionCleared` | 副作用の結果（画面の値の副作用 `clearSelection` の結果）: `FR-091` | — | `selectionStateMachine` |
 | `selection/selectionPruned` | 副作用の結果（書き込みが着地し、文書に無くなった対象を刈った。または、表示の切り替え・タスクグループの折りたたみと格納・縦軸の倍率で描かれなくなったタスクを刈った。⭐ 同じ着地で、文書に無くなったタスクグループもタスクグループの選択から刈る（`FR-085`））: `FR-081` ・ `UN-9` ・ `FR-049` ・ `FR-018` ・ `HR-1a` ・ `HR-6` ・ `FR-085` | `remainingObjects` ／ `chosenTaskGroups`（`FR-085`。刈ったあとに残るタスクグループ。文書から消えたタスクグループを除いたタスクグループの選択） | 根 ・ `selectionStateMachine` |
-| `selection/createdTaskSelected` | 副作用の結果（作る書き込みが着地し、作ったタスクが文書に在る）: `FR-001` ・ `FR-091` ・ `TC-9` | `createdTaskUid`（`TC-9`） | `selectionStateMachine` |
-| `selection/createdCommentBoxSelected` | 副作用の結果（置く書き込みが着地し、置いたコメントボックスが文書に在る）: `FR-019` ・ `AR-5` | `createdCommentBoxId`（`AT-110`） | `selectionStateMachine` |
-| `selection/taskGroupsPicked` | 入力（タスクグループパネルでタスクグループを選ぶ・増減する）: `FR-085` ・ `FR-042` | `chosenTaskGroups` | 根 |
-| `selection/createdTaskGroupSelected` | 副作用の結果（タスクグループを足す書き込みが着地し、足したタスクグループが文書に在る）: `HF-14` | `createdTaskGroupId` | 根 |
+| `selection/createdTaskSelected` | 副作用の結果（作る書き込みが着地し、作ったタスクが文書に在る）: `FR-001` ・ `FR-091` ・ `TC-9` | `createdTaskUid`（`TC-9`） | 根 ・ `selectionStateMachine` |
+| `selection/createdCommentBoxSelected` | 副作用の結果（置く書き込みが着地し、置いたコメントボックスが文書に在る）: `FR-019` ・ `AR-5` | `createdCommentBoxId`（`AT-110`） | 根 ・ `selectionStateMachine` |
+| `selection/taskGroupsPicked` | 入力（タスクグループパネルでタスクグループを選ぶ・増減する）: `FR-085` ・ `FR-042` | `chosenTaskGroups` | 根 ・ `selectionStateMachine` |
+| `selection/createdTaskGroupSelected` | 副作用の結果（タスクグループを足す書き込みが着地し、足したタスクグループが文書に在る）: `HF-14` | `createdTaskGroupId` | 根 ・ `selectionStateMachine` |
 | `selection/resourcesPicked` | 入力（担当リストで選ぶ・すべて選択・選択をすべて解除・増減する）: `FR-099` ・ `AS-6` | `chosenResources` | 根 |
 | `selection/copyTaken` | 入力（コピーできる選び方のときだけ呼び手が送る。コピーできないときは `RS-27` で断り、出来事を作らない）: `SK-4` ・ `FR-033` | `copiedForPaste` | 根 |
 
@@ -1129,6 +1140,7 @@
 | `hasPickedObjects` | `event.pickedObjects.items.length > 0` | `SL-3` ・ `SL-4` |
 | `hasRemainingObjects` | `event.remainingObjects.items.length > 0` | `FR-081` ・ `UN-9` |
 | `isRungSelection` | `event.rung == 'selection'` | `IN-4` |
+| `hasChosenTaskGroups` | `event.chosenTaskGroups.length > 0` | `FR-085` |
 
 ### 根 `selection` の値
 
@@ -1141,6 +1153,9 @@
 | `selection/createdTaskGroupSelected` | → 自己（`chosenTaskGroups` を作ったタスクグループ 1 つにする） |
 | `selection/resourcesPicked` | → 自己（`chosenResources` を書き換える） |
 | `selection/copyTaken` | → 自己（`copiedForPaste` を書き換える） |
+| `selection/objectsPicked` | → 自己 [`hasPickedObjects`（`event.pickedObjects.items.length > 0`）]（`chosenTaskGroups` を空にする —— 人が描画領域で対象を選ぶと、タスクグループの選択を解く）<br>それ以外 → — |
+| `selection/createdTaskSelected` | → 自己（`chosenTaskGroups` を空にする —— 作ったタスクを選ぶので、タスクグループの選択を解く） |
+| `selection/createdCommentBoxSelected` | → 自己（`chosenTaskGroups` を空にする —— 置いたコメントボックスを選ぶので、タスクグループの選択を解く） |
 | `selection/selectionEscapePressed` | → 自己 [`isRungSelection`（`event.rung == 'selection'`）]（`chosenTaskGroups` を空にする —— 段「選択」は対象とタスクグループの両方を解く）<br>それ以外 → — |
 | `selection/selectionSettleKeyPressed` | → 自己（`chosenTaskGroups` を空にする —— 対象とタスクグループの両方を解く） |
 | `selection/selectionPruned` | → 自己（`chosenTaskGroups` を、運ぶ `chosenTaskGroups`（文書に在るタスクグループだけ）に置き換える） |
@@ -1166,13 +1181,15 @@
 | `selection/selectionPruned` | — | → 自己 [`hasRemainingObjects`（`event.remainingObjects.items.length > 0`）]（`selectedObjects` を書き換える）<br>→ `nothingSelected` [not `hasRemainingObjects`（`event.remainingObjects.items.length > 0`）] |
 | `selection/createdTaskSelected` | → `objectsSelected`（`selectedObjects` は作ったタスク 1 つ） | → 自己（`selectedObjects` を作ったタスク 1 つに置き換える） |
 | `selection/createdCommentBoxSelected` | → `objectsSelected`（`selectedObjects` は置いたコメントボックス 1 つ） | → 自己（`selectedObjects` を置いたコメントボックス 1 つに置き換える） |
+| `selection/taskGroupsPicked` | — | → `nothingSelected` [`hasChosenTaskGroups`（`event.chosenTaskGroups.length > 0`）]（人がタスクグループを選ぶと、描画領域の選択を解く）<br>それ以外 → — |
+| `selection/createdTaskGroupSelected` | — | → `nothingSelected`（足したタスクグループを選ぶので、描画領域の選択を解く） |
 
 - `selectionStateMachine.nothingSelected` —— 初期。根拠 `SP-1` ・ `MK-11` ・ `SL-6`
 - `selectionStateMachine.objectsSelected` —— 運ぶ値 `selectedObjects`（`SL-1` ・ `SL-7b`）。根拠 `SP-2` ・ `SP-3` ・ `SL-1` ・ `IN-4`
 
 表に無い出来事は `selectionStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 16（葉の状態 2 × 出来事 8）、ガードの枝ごとに数えて 20。
+試験の数の見積もり: 交点 20（葉の状態 2 × 出来事 10）、ガードの枝ごとに数えて 25。
 
 ## 操作の記録（`interactionRecord`）
 
@@ -1241,10 +1258,11 @@
 | --- | --- | --- | --- |
 | `agentApi/agentApiEntryPressed` | 入力（`IC-20` を押した。無効のときは有効にし、有効のときは無効にする —— 有効にするのと無効にするのは同じ 1 つの入口である）: `IC-20` ・ `FR-065` | — | 根 ・ `agentApiEnablingStateMachine` |
 | `agentApi/rememberedEnablingLoaded` | 副作用の結果（起動のとき、シェルがブラウザー（オリジン）の記憶を読んだ結果）: `FR-065` ・ `S-99b` | `isRememberedEnabled`（`S-99b`。記憶が有効を指すか） | `agentApiEnablingStateMachine` |
-| `agentApi/relayLinkOpenAsked` | 副作用の結果（`storeAgentApiEnabling` の後か起動のとき、`Agent API` が有効で、ページの URL が取次の口と鍵（断片）を持つ。シェルが送る）: `AG-12` ・ `FR-065` | — | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayLinkOpenAsked` | 副作用の結果（`storeAgentApiEnabling` の後か起動のとき、`Agent API` が有効で、ページの URL が取次の口と鍵（断片）を持つ。シェルが送る）: `AG-12` ・ `FR-065` | `isAimedByDialog`（`AG-14`。窓（`U-69`）で渡したアドレスへ繋ぐか。URL の断片の鍵へ繋ぐときは偽） | `agentApiRelayLinkStateMachine` |
 | `agentApi/relayLinkCloseAsked` | 副作用の結果（`Agent API` の有効・無効が変わった。シェルが、`relayLinkOpenAsked` の前にも必ず送る）: `AG-12` ・ `FR-065` | — | `agentApiRelayLinkStateMachine` |
 | `agentApi/relayLinkOpened` | 副作用の結果（`openRelaySocket` が作った WebSocket が開いた。鍵を差し出すのはシェルである）: `AG-12` | — | `agentApiRelayLinkStateMachine` |
-| `agentApi/relayLinkClosed` | 副作用の結果（いまの WebSocket の最初の close。WebSocket を作れなかった（例外）ときも送る）: `AG-12` ・ `RS-90` | `isRefusedByRelay`（`AG-12`。閉じる符号が 1008（取次が断った）か） | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayLinkAdmitted` | 副作用の結果（いまの WebSocket で、取次がページを受け入れたと告げた（`_assets/design-mcp-relay.md` の 4 の 4。CR-890））: `AG-12` | — | `agentApiRelayLinkStateMachine` |
+| `agentApi/relayLinkClosed` | 副作用の結果（いまの WebSocket の最初の close。WebSocket を作れなかった（例外）ときも送る）: `AG-12` ・ `RS-90` | `isRefusedByRelay`（`AG-12`。閉じる符号が 1008（取次が断った）か） ／ `isRefusedForVersion`（`AG-12`。閉じる符号が 4000（取次が版の違いで断った）か） | `agentApiRelayLinkStateMachine` |
 | `agentApi/relayRetryDelayPassed` | 時間（`startRelayRetryTimer` が始めた待ち（`relayRetryDelayAfter`）が明けた）: `AG-12` | — | `agentApiRelayLinkStateMachine` |
 
 ### `Agent API` のガード
@@ -1256,6 +1274,8 @@
 | `isRememberedEnabled` | `event.isRememberedEnabled` | `FR-065` ・ `S-99b` |
 | `isRefusedByRelay` | `event.isRefusedByRelay` | `AG-12` |
 | `hasRetryLeft` | `relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null` | `AG-12` ・ `RS-90` |
+| `isTryAimedByDialog` | `agentApiRelayLinkStateMachine.isAimedByDialog == true` | `AG-14` |
+| `isRefusedForVersion` | `event.isRefusedForVersion` | `AG-12` ・ `QN-18` |
 
 ### 根 `agentApi` の値
 
@@ -1293,25 +1313,27 @@
 
 [![agentApiRelayLinkStateMachine](fig-sm-agentApiRelayLinkStateMachine.svg)](fig-sm-agentApiRelayLinkStateMachine.svg)
 
-| 出来事 | `unlinked` | `opening` | `linked` | `waitingToRetry` | `retrying` | `relinked` |
-| --- | --- | --- | --- | --- | --- | --- |
-| entry | — | / `openRelaySocket` | — | / `startRelayRetryTimer` | / `openRelaySocket` | — |
-| `agentApi/relayLinkOpenAsked` | → `opening` | — | — | — | — | — |
-| `agentApi/relayLinkOpened` | — | → `linked` | — | — | → `relinked`（`triesMade` を運ぶ） | — |
-| `agentApi/relayLinkClosed` | — | → `unlinked`（一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796）） | → `waitingToRetry` [not `isRefusedByRelay`（`event.isRefusedByRelay`）]（`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`）<br>→ `unlinked` [`isRefusedByRelay`（`event.isRefusedByRelay`）] / `raiseNotice`（`RS-90`）（最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）） | — | → `waitingToRetry` [`hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（`triesMade` を運ぶ）<br>→ `unlinked` [not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `waitingToRetry` [not `isRefusedByRelay`（`event.isRefusedByRelay`）]（繋ぎ直せた後に切れた: 待ちの並びの初めから数え直す。`triesMade` を 0 にする）<br>→ `waitingToRetry` [`isRefusedByRelay`（`event.isRefusedByRelay`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（取次が断った試みは、繋がらなかった 1 回に数える。`triesMade` を運ぶ）<br>→ `unlinked` [`isRefusedByRelay`（`event.isRefusedByRelay`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） |
-| `agentApi/relayRetryDelayPassed` | — | — | — | → `retrying`（`triesMade` に 1 を足す） | — | — |
-| `agentApi/relayLinkCloseAsked` | — | → `unlinked` / `closeRelayLink`（待ちを止め、いまの WebSocket を閉じる。その close は切れたことに数えない） | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` |
+| 出来事 | `unlinked` | `opening` | `linked` | `waitingToRetry` | `retrying` | `relinked` | `admitted` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| entry | — | / `openRelaySocket` | — | / `startRelayRetryTimer` | / `openRelaySocket` | — | — |
+| `agentApi/relayLinkOpenAsked` | → `opening` | — | — | — | — | — | — |
+| `agentApi/relayLinkOpened` | — | → `linked` | — | — | → `relinked`（`triesMade` を運ぶ） | — | — |
+| `agentApi/relayLinkClosed` | — | → `unlinked` [`isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`） & not `isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotice`（`RS-100`）（窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる。`Agent API` は有効のまま。シェルは貼った文字を持ったまま `screen/relayConnectionAsked` を送り、窓を開き直す（CR-882、BGQA49））<br>→ `unlinked` [not `isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`） & not `isRefusedForVersion`（`event.isRefusedForVersion`）]（一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseRelayVersionQuestion`（取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882）） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseRelayVersionQuestion`（取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedByRelay`（`event.isRefusedByRelay`）]（`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`）] / `raiseNotice`（`RS-90`）（最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）） | — | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseRelayVersionQuestion`（取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（`triesMade` を運ぶ）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseRelayVersionQuestion`（取次が版の違いで断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（受け入れの前に切れた繋ぎ直しは、断られたかどうかによらず、繋がらなかった 1 回に数える。`triesMade` を運ぶ（CR-890））<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `waitingToRetry`（受け入れられた後に切れた。取次は受け入れた後には断らないので、断りの区別をしない。`triesMade` を 0 にする（CR-890）） |
+| `agentApi/relayRetryDelayPassed` | — | — | — | → `retrying`（`triesMade` に 1 を足す） | — | — | — |
+| `agentApi/relayLinkAdmitted` | — | — | → `admitted`（取次が鍵と版を照らして受け入れた。`IC-20` を押された見た目にする（CR-890）） | — | — | → `admitted`（繋ぎ直しを取次が受け入れた。`triesMade` を捨てる（CR-890）） | — |
+| `agentApi/relayLinkCloseAsked` | — | → `unlinked` / `closeRelayLink`（待ちを止め、いまの WebSocket を閉じる。その close は切れたことに数えない） | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` |
 
 - `agentApiRelayLinkStateMachine.unlinked` —— 初期。根拠 `AG-12` ・ `FR-065`
-- `agentApiRelayLinkStateMachine.opening` —— entry / `openRelaySocket`。根拠 `AG-12`
+- `agentApiRelayLinkStateMachine.opening` —— 運ぶ値 `isAimedByDialog`（`relayLinkOpenAsked` が運んだ値）。entry / `openRelaySocket`。根拠 `AG-12` ・ `AG-14`
 - `agentApiRelayLinkStateMachine.linked` —— 根拠 `AG-12`
 - `agentApiRelayLinkStateMachine.waitingToRetry` —— 運ぶ値 `triesMade`（繋ぎ直しの試みを始めた数）。entry / `startRelayRetryTimer`。根拠 `AG-12`
 - `agentApiRelayLinkStateMachine.retrying` —— 運ぶ値 `triesMade`。entry / `openRelaySocket`。根拠 `AG-12`
 - `agentApiRelayLinkStateMachine.relinked` —— 運ぶ値 `triesMade`。根拠 `AG-12`
+- `agentApiRelayLinkStateMachine.admitted` —— 根拠 `AG-12` ・ `FR-065`
 
 表に無い出来事は `agentApiRelayLinkStateMachine` を変えない（同じ参照）。
 
-試験の数の見積もり: 交点 30（葉の状態 6 × 出来事 5）、ガードの枝ごとに数えて 34。
+試験の数の見積もり: 交点 42（葉の状態 7 × 出来事 6）、ガードの枝ごとに数えて 50。
 
 ## タスクグループの木（`taskGroupTree`）
 
@@ -1383,7 +1405,7 @@
 | `taskGroupTree/collapseBelowPressed` | → `hiddenUntilZoomIn` [`isBelowPressedTarget`（<code>event.pressedTarget.type == 'root' &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; event.pressedTarget.taskGroupId in ancestors(taskGroup.id)</code>）]（押した物の配下を、次の縦のズームインまで隠す。`hidden` の帯には触れない。頭の ∧∧ では最上位も含めすべてが当たる）<br>それ以外 → — | — | → `hiddenUntilZoomIn` [`isBelowPressedTarget`（<code>event.pressedTarget.type == 'root' &#124;&#124; event.pressedTarget.type == 'taskGroup' &amp;&amp; event.pressedTarget.taskGroupId in ancestors(taskGroup.id)</code>）]<br>それ以外 → — | — |
 | `taskGroupTree/retractIntoParentPressed` | → `hidden` [`isAtOrBelowPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; event.pressedTarget.taskGroupId in ancestors(taskGroup.id))</code>）]（押したタスクグループと配下をしまう。縦のズームでも全体表示でも戻らない）<br>それ以外 → — | — | → `hidden` [`isAtOrBelowPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; event.pressedTarget.taskGroupId in ancestors(taskGroup.id))</code>）]<br>それ以外 → — | → `hidden` [`isAtOrBelowPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; event.pressedTarget.taskGroupId in ancestors(taskGroup.id))</code>）]<br>それ以外 → — |
 | `taskGroupTree/childTaskGroupAddPressed` | — | → `automatic` [`isOnPathToPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; taskGroup.id in ancestors(event.pressedTarget.taskGroupId))</code>）]（押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ「元に戻す」の 1 段）<br>それ以外 → — | — | → `automatic` [`isOnPathToPressedTaskGroup`（<code>event.pressedTarget.type == 'taskGroup' &amp;&amp; (taskGroup.id == event.pressedTarget.taskGroupId &#124;&#124; taskGroup.id in ancestors(event.pressedTarget.taskGroupId))</code>）]（押した帯がピン止めのために描かれ（`FR-098`）、自分か道（祖先）が隠れているときは、先に道と自分の `hidden`・`hiddenUntilZoomIn` を `automatic` に戻す。押した結果が見えるように（`HF-13`・`HF-14`）。同じ「元に戻す」の 1 段）<br>それ以外 → — |
-| `taskGroupTree/taskGroupDropped` | → `hiddenUntilZoomIn` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]<br>それ以外 → — | → `shown` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & not `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]（別の親へ落としたタスクグループは見える。兄弟と配下は値を保つ。並びだけを変えたときは値を変えない。折りたたまれたタスクグループの末子として落としたときは次の 3 行が持つ（`hiddenUntilZoomIn` は値を保つ））<br>→ `hiddenUntilZoomIn` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]（折りたたまれたタスクグループの末子として落としたタスクグループは描かない。親を畳んだまま保つ（`HF-15`・`HM-6`）。「折りたたまれた」は、子がみな `hiddenUntilZoomIn` であること）<br>それ以外 → — | → `shown` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & not `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]<br>→ `hiddenUntilZoomIn` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]<br>それ以外 → — | → `shown` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & not `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]<br>それ以外 → — |
+| `taskGroupTree/taskGroupDropped` | → `hiddenUntilZoomIn` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]<br>それ以外 → — | → `shown` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & not `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]（別の親へ落としたタスクグループは見える。兄弟と配下は値を保つ。並びだけを変えたときは値を変えない。折りたたまれたタスクグループの末子として落としたときは次の 3 行が持つ（`hiddenUntilZoomIn` は値を保つ））<br>→ `hiddenUntilZoomIn` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]（折りたたまれたタスクグループの末子として落としたタスクグループは描かない。親を折りたたんだまま保つ（`HF-15`・`HM-6`）。「折りたたまれた」は、子がみな `hiddenUntilZoomIn` であること）<br>それ以外 → — | → `shown` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & not `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]<br>→ `hiddenUntilZoomIn` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]<br>それ以外 → — | → `shown` [`isDroppedTaskGroup`（`taskGroup.id == event.taskGroupId`） & `isReparent`（`event.isReparent == true`） & not `isIntoFoldedParent`（`event.isIntoFoldedParent == true`）]<br>それ以外 → — |
 | `taskGroupTree/fitPressed` | → `automatic`（全体表示は `shown` と `hiddenUntilZoomIn` を `automatic` へ戻し、`hidden` は残す） | — | — | → `automatic` |
 | `taskGroupTree/verticalZoomInRequested` | — | — | — | → `automatic`（縦を拡げる入力で溶ける。範囲の端でも変わる。値が変われば「元に戻す」の 1 段） |
 | `taskGroupTree/taskGroupRevealAsked` | — | → `shown` [`isRevealTarget`（`taskGroup.id == event.revealTargetId`）]（飛ぶ先のタスクグループを出す）<br>→ `automatic` [`isAncestorOfRevealTarget`（`taskGroup.id in ancestors(event.revealTargetId)`）]（飛ぶ先の道（祖先）の隠しを戻す。道の `automatic`・`shown` と兄弟には触れない）<br>それ以外 → — | → `shown` [`isRevealTarget`（`taskGroup.id == event.revealTargetId`）]<br>それ以外 → — | → `shown` [`isRevealTarget`（`taskGroup.id == event.revealTargetId`）]<br>→ `automatic` [`isAncestorOfRevealTarget`（`taskGroup.id in ancestors(event.revealTargetId)`）]<br>それ以外 → — |

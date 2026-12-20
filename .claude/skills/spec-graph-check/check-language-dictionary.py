@@ -41,7 +41,7 @@ MANUSCRIPT = 'SINGLE SOURCE OF TRUTH'
 EXEMPT = {
     'glossary.json': {
         '/terms[]/renames[]/from': (
-            94, 'a NAME, not prose: a rename of a Japanese label keeps the former '
+            96, 'a NAME, not prose: a rename of a Japanese label keeps the former '
                 'label as written, and xLanguage ja says its language (NDD '
                 'review standard A.2 step 2). 29 on 2026-11-25: the BGQA11 '
                 'renames (JDG-3901, JDG-3903) applied by '
@@ -62,6 +62,9 @@ EXEMPT = {
                 'names of fourteen pointer shapes it renamed (JDG-4547, JDG-4548, '
                 'JDG-4550, JDG-4552; the PR 36 review added the two circles '
                 'and the Default Arrow). '
+                '96 on 2026-12-13: JDG-4641 (BGQA57 question 4) recorded the former label '
+                '配下を折り畳み of the two Collapse Below buttons (IC-77, IC-78), '
+                'now spelled 配下を折りたたみ after JDG-1860. '
                 'Each later Japanese label rename raises the count by one.'),
     },
     'erd.json': {
@@ -98,7 +101,7 @@ EXEMPT = {
     },
     'property-items.json': {
         '/items[]/inputKinds[]': (
-            45, 'a CLASSIFICATION, not prose: the seven tokens 文字 / 複数行 / '
+            51, 'a CLASSIFICATION, not prose: the seven tokens 文字 / 複数行 / '
                 '日付 / 数値 / 真偽 / 選択 / 色 that table T-016 has always '
                 'printed in its 入力の型 column, one per GRS JSON column. The '
                 'schema of this manuscript states them as an enum, which is '
@@ -143,7 +146,11 @@ EXEMPT = {
                 'from the user (JDG-2532). '
                 '⭐ 44 -> 45 on 2026-10-19: CR-809 adds PR-50 (the '
                 'comment box text size), one more 数値 token, with its column '
-                '(JDG-300).'),
+                '(JDG-300). '
+                '⭐ 45 -> 51 on 2026-12-07: CR-849 adds PR-51..PR-56 (the '
+                'hyperlink address and title of a task, a comment box and a '
+                'task group), six more 文字 tokens of the same closed enum; '
+                'raised with leave from the user (JDG-4580).'),
     },
     'spec-files.json': {
         '/documents[]/parts[]/startsAt': (

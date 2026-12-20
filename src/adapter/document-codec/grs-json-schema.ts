@@ -1486,16 +1486,17 @@ const SCHEMA_DEFS: Readonly<Record<string, SchemaNode>> = {
 // Spec: T-220, OP-6, PI-2
 const GRS_DOCUMENT_SCHEMA: SchemaNode = {
   type: ['object'],
-  required: ['schemaVersionUtc', 'scheduleData'],
+  required: ['grsJsonVersion', 'scheduleData'],
   closed: true,
   properties: {
     $schema: {
       type: ['string'],
     },
-    schemaVersionUtc: {
-      ref: 'UtcInstant',
+    grsJsonVersion: {
+      type: ['string'],
+      pattern: '^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$',
     },
-    buildVersionUtc: {
+    writerBuiltAt: {
       ref: 'UtcInstant',
     },
     documentStamp: {

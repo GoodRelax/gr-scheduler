@@ -216,7 +216,7 @@ function entranceIn(built: Stage, icon: string): FakeElement {
 describe('the manuscripts still say what these cases read', () => {
   it('⭐ was really driven by the manuscripts, and not by a hollow read of them', () => {
     // Why: without this, a parse that picked up the wrong column makes every case below agree with anything.
-    expect(T_237_ROWS.map((row) => row.id)).toEqual(['EN-8', 'EN-1', 'EN-2', 'EN-3', 'EN-4', 'EN-5', 'EN-6', 'EN-7'])
+    expect(T_237_ROWS.map((row) => row.id)).toEqual(['EN-8', 'EN-1', 'EN-2', 'EN-3', 'EN-4', 'EN-5', 'EN-6', 'EN-7', 'EN-9'])
     for (const preference of THEMES) {
       expect(t236('S-146', preference).length).toBeGreaterThan(0)
       expect(t236('S-183', preference).length).toBeGreaterThan(0)

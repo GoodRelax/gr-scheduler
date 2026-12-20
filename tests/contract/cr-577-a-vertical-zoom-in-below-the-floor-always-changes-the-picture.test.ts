@@ -245,7 +245,7 @@ function documentOf(rows: readonly RowSpec[], place: Place, stacked = 0): Docume
   const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
@@ -442,14 +442,14 @@ function bench(document: Document): Bench {
     }
   }
   const browser = fakeBrowser({ 'App Header': 37 })
-  const real = domScreenSurface({ ...wiringOf(browser, THEME), readClockMs: () => Date.now() })
+  const real = domScreenSurface(wiringOf(browser, THEME))
   let part: ScreenPart | null = null
   const surface: ScreenSurface = {
     showScreenView: (view) => real.showScreenView(view),
     readFieldCommit: () => real.readFieldCommit(),
     readScreenPartAt: () => part,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)

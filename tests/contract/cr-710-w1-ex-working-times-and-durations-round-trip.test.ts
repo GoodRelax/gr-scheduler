@@ -18,6 +18,7 @@ import { validateImportedDocument } from '../../src/use-case/validate-imported-d
 import { currentDocument } from '../unit/cr-429-mspdi-fixtures'
 import { schemaFaults } from '../unit/cr-429-mspdi-schema'
 import { documentObject, elementTexts, taskElementOf, taskRow } from '../unit/cr-646-stage'
+import { comparedVersions, majorBefore } from '../fixtures/grs-json-version'
 import { unbroken } from './spec-table'
 import {
   JAN_FRIDAY,
@@ -440,7 +441,7 @@ describe('FR-073: a GRS JSON of the old shape is refused whole, not read onto em
   const without = (change: (parsed: Record<string, any>) => void, version?: string): string => {
     const parsed = JSON.parse(jsonFromDocument(held)) as Record<string, any>
     change(parsed)
-    if (version !== undefined) parsed['schemaVersionUtc'] = version
+    if (version !== undefined) parsed['grsJsonVersion'] = version
     return JSON.stringify(parsed)
   }
 
@@ -453,10 +454,10 @@ describe('FR-073: a GRS JSON of the old shape is refused whole, not read onto em
     expect(documentFromJson(without((parsed) => delete parsed['scheduleData'].scheduleDataTimeZone)).ok).toBe(false)
   })
 
-  it('refuses a document under an older version as too old (RS-91): nothing is converted', () => {
-    const known = String((JSON.parse(jsonFromDocument(held)) as Record<string, unknown>)['schemaVersionUtc'])
-    const older = '2026-09-01T00:00:00Z'
-    expect(older < known, `${older} is older than ${known}`).toBe(true)
+  it('refuses a document under an older major as too old (RS-91): nothing is converted', () => {
+    const known = String((JSON.parse(jsonFromDocument(held)) as Record<string, unknown>)['grsJsonVersion'])
+    const older = majorBefore(known)
+    expect(comparedVersions(older, known), `${older} is older than ${known}`).toBeLessThan(0)
     const reading = documentFromJson(without(() => undefined, older), known)
     expect(reading.ok).toBe(false)
     if (!reading.ok) expect(reading.reason).toBe('RS-91')

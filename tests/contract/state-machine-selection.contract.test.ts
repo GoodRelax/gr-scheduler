@@ -201,6 +201,11 @@ function expectedRoot(event: Loose, before: Loose): Loose {
       return { ...kept, chosenTaskGroups: [] }
     case 'selectionPruned':
       return { ...kept, chosenTaskGroups: event['chosenTaskGroups'] }
+    // Spec: FR-085, IMPS-2044
+    case 'objectsPicked':
+    case 'createdTaskSelected':
+    case 'createdCommentBoxSelected':
+      return { ...kept, chosenTaskGroups: [] }
     default:
       throw new Error(`root cell for ${String(event['type'])} has no oracle`)
   }

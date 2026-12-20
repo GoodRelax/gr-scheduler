@@ -8,6 +8,7 @@ import { specTable, type SpecTable } from '../contract/spec-table'
 import { afterPaint, settledReading, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 const T025: SpecTable = specTable('T-025')
 const T028: SpecTable = specTable('T-028')
@@ -155,6 +156,13 @@ async function openTheApp(): Promise<Opened> {
 // from pointer events, and a synthetic click has reached nothing here before.
 /** @purity non-pure */
 async function pressEntrance(page: Page, icon: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, icon)
+  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, icon: string): Promise<boolean> {
   const at = await page.evaluate((wanted: string) => {
     const entry = document.querySelector(`[data-icon="${wanted}"]`)
     if (entry === null) return null

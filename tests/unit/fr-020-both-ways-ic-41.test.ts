@@ -70,7 +70,7 @@ function emptyDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       sourceFormat: 'grs',
@@ -97,7 +97,7 @@ const realRaf = (globalThis as any).requestAnimationFrame
 // Why: node has no requestAnimationFrame, so the host is faked; nothing in
 // the fake decides anything about the watermark.
 function host(): {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
   frameAsked(): Promise<void>
 } {
@@ -112,7 +112,7 @@ function host(): {
   return {
     frameAsked: () =>
       waiting.length > 0 ? Promise.resolve() : new Promise<void>((done) => void askedListeners.push(done)),
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)

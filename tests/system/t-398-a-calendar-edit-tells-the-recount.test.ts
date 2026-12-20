@@ -2,6 +2,7 @@
 
 import { expect, test, type Page } from '@playwright/test'
 
+import { dismissImportReport } from './import-report'
 import { apply, opened } from './manual-scenarios-stage'
 import { dismissNotice, openByDrop, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
 import { scenarioDocument } from '../use-case/uc-scenario-document'
@@ -22,8 +23,9 @@ async function openedWithDocument(page: Page): Promise<void> {
   await page.setViewportSize(VIEWPORT)
   await opened(page)
   await openByDrop(page, 'recount.json', DOCUMENT)
-  // Why: reading GRS JSON recounts too (IMPS-470); that first notice is put away before the calendar edit.
+  // Why: reading GRS JSON recounts too (IMPS-470); that first report is put away before the calendar edit.
   await dismissNotice(page, 'RS-52')
+  await dismissImportReport(page)
 }
 
 const percents = async (page: Page): Promise<number[]> =>

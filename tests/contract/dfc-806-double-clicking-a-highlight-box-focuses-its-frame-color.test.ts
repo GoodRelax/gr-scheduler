@@ -167,7 +167,7 @@ function bench(options: BenchOptions = {}): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, documentOf(options.strokeColor ?? null) as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, documentOf(options.strokeColor ?? null) as never, SCREEN, {
     surface,
     language: 'ja',
     // Why: stands in for the host: a drawn field takes the focus (true); a field the panel did not draw is not there (null).

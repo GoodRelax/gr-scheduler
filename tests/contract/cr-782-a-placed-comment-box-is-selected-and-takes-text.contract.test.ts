@@ -186,7 +186,7 @@ function stageFor(document: Document): Bench {
   }
   const drawn = structuredClone(document) as unknown as Loose
   drawn['documentSettings'] = { ...(drawn['documentSettings'] as Loose), zoomX: PX_PER_DAY / 50 }
-  const loop = frameLoop({ showSvg: () => undefined } as never, drawn as unknown as Document, SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, drawn as unknown as Document, SCREEN, wiring)
   drain()
   const send = (input: PointerInput): void => {
     loop.receiveInput(input)

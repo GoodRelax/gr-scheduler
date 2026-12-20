@@ -63,7 +63,7 @@ function documentOf(groups: readonly GroupSpec[], tasks: readonly TaskSpec[]): D
   const siblingIndexOf = (one: GroupSpec): number => groups.filter((other) => other.parent === one.parent).indexOf(one)
   const raw: Loose = {
     $schema: TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),

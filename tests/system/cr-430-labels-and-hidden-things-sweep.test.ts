@@ -6,7 +6,7 @@ import { SETTINGS_DEFAULTS, displayScaleRatioOf, type DocumentSettings } from '.
 import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
-import { geometryFromLayout, type ScheduleGeometry, type TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import { geometryFromLayout, type DrawnGeometry, type TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -37,7 +37,7 @@ const T_266_WHERE = '掴む所'
 
 // Spec: T-266
 const FAMILY_WORDS: readonly (readonly [string, string])[] = [
-  ['fade', 'フェード'],
+  ['fade', 'スロープ'],
   ['marker', '進捗ステータスマーク'],
   ['resume', '再開マーク'],
   ['dependency', '依存線'],
@@ -166,7 +166,7 @@ const scheduleOf = (turn: Turn): ScheduleData =>
 interface Scene {
   readonly turn: Turn
   readonly drawn: TaskGeometry | null
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly taskGroupArea: Box
 }
 

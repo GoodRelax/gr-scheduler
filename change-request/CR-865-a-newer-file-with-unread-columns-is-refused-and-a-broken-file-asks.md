@@ -2,7 +2,7 @@
 
 > 起草の状態: 仕様とコードと試験を当てている（2026-12-06、Projects のスレッド「壊れた・新しい版のファイルの開き方を直す」、枝 `claude/project-thread-wm4qyu`、develop `27f7adc6` の上）。
 > 当てる裁定: 持ち主の BGQA23（2026-12-06）の問 1-3 = a、問 2 = a。台帳の `DFC-3931`・`DFC-855`（と同じ逸脱の `DFC-561`）を閉じる。裁定の番号は統合役が振る。
-> 面の語: 1 回目の GQA（`goodrelax-qa-cr865-broken-file-words.md`、2026-12-06）で、入口 `IC-170` を **Open Anyway** ／「続けて開く」、一覧の見出し 2 つを「捨てる列」／「捨てるタスク（配下を含む）」と決めた。2 回目（BGQA26、同じ日）で、面の上の 1 文目を「読み込んだファイルに、この版のスキーマに合わない所があります」に、`RS-25` の語を「読み込んだファイルの中身が、この版のスキーマに合いません」に決めた。閉じた GQA は `docs/development-records/owner-qa/goodrelax-qa-b26-broken-file-words.md`。
+> 面の語: 1 回目の GQA（`goodrelax-qa-cr865-broken-file-words.md`、2026-12-06）で、入口 `IC-170` を **Open Anyway** ／「続けて開く」、一覧の見出し 2 つを「捨てる列」／「捨てるタスク（配下を含む）」と決めた。2 回目（BGQA26、同じ日）で、面の上の 1 文目を「読み込んだファイルに、この版のスキーマに合わない所があります」に、`RS-25` の語を「読み込んだファイルの中身が、この版のスキーマに合いません」に決めた。閉じた GQA は `docs/development-records/owner-qa/closed/goodrelax-qa-b26-broken-file-words.md`。
 
 ---
 

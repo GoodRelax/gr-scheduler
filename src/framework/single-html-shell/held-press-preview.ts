@@ -8,7 +8,7 @@ import type { DocumentSettings } from '../../entity/document-model/document-sett
 import { dependencyStartOfHit } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import {
   type Point,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -72,7 +72,7 @@ export function marqueeRect(
   return { x: Math.min(press.at.x, at.x), y: Math.min(press.at.y, at.y), width, height }
 }
 
-// Spec: T-023d, PTD-3, FR-009, IMPS-335
+// Spec: T-023d, PTD-3, FR-009, IMPS-335, IMPS-2072
 /** @purity pure */
 function isPreviewedPress(press: PointerPress | null, isDependencyArmed: boolean): boolean {
   if (press === null) return false
@@ -81,7 +81,7 @@ function isPreviewedPress(press: PointerPress | null, isDependencyArmed: boolean
   if (press.pressRow === 'PTD-3' && isDependencyArmed) return false
   // Why: PTD-1 is not previewed: scrolledAnchor measures against the previewed layout; it runs away.
   if (press.pressRow === 'PTD-4') return true
-  return press.hit !== null && PREVIEWED_GRABS[press.hit.grab]
+  return press.hit !== null && PREVIEWED_GRABS[press.hit.grab] && press.hit.isPulled !== true
 }
 
 // Spec: IMPS-1784
@@ -147,9 +147,9 @@ export function tentativeDependencyOf(
   document: Document,
   settings: DocumentSettings,
   layout: ScheduleLayout,
-  geometry: ScheduleGeometry,
+  geometry: DrawnGeometry,
   regions: ScreenRegions,
-): ScheduleGeometry['dependencies'][number] | null {
+): DrawnGeometry['dependencies'][number] | null {
   if (press === null || at === null || press.on !== null) return null
   if (press.pressRow !== 'PTD-3' || armedOf(hands.readSession().screen.currentArmModeState)?.kind !== 'dependencyArmed') return null
   const from = dependencyStartOfHit(geometry, press.at.x, press.at.y, press.hit)

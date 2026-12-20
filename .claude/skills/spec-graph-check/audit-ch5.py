@@ -94,7 +94,8 @@ check("prose '表 T-065 は N 行' == T-065 rows", stated(r"表 T-065 は (\d+) 
 # check 32 of style-checks.py, which check.sh runs -- this file does not, so a
 # word this file caught was caught by nobody.  Two copies would part company.
 # 17 -> 18 on 2026-12-04: UT-18 (ImportDocument split into import-document.ts and import-report.ts, DFC-3738 RVF-35).
-check("T-063 rows", len(ut), 18)
+# 18 -> 19 on 2026-12-12: UT-19 (McpRelayServer split into mcp-relay-server.ts and default-browser.ts, CR-880).
+check("T-063 rows", len(ut), 19)
 
 # SU-1 defines a component by its public entry.  The earlier wording -- "it
 # publishes an interface outward" -- was false for 7 of the 34 (CP-25 publishes

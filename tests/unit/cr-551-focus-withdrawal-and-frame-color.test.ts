@@ -120,7 +120,7 @@ function bench(document: Record<string, unknown>): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, {
     surface,
     language: 'ja',
     // Why: a field the panel drew keeps the focus out (false, asked again); a field it did not draw is told

@@ -5,8 +5,10 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bareAll, specTable, type SpecTable } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO, S_235 } from '../fixtures/display-scale'
+import { comparedVersions } from '../fixtures/grs-json-version'
 import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 
 const T025: SpecTable = specTable('T-025')
@@ -188,6 +190,13 @@ async function readEntranceBoxes(page: Page, wanted: readonly string[]): Promise
 
 /** @purity non-pure */
 async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, entrance)
+  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, entrance: string): Promise<boolean> {
   const boxes = await readEntranceBoxes(page, [entrance])
   const box = boxes[0]
   if (box === undefined) return false
@@ -676,7 +685,7 @@ test('DFC-160: the entrances at the head of the task group panel stand apart, in
 
 const AGENT_API_ENTRANCE = 'IC-20'
 
-const AM_2 = 'schemaVersionUtc'
+const AM_2 = 'newestKnownGrsJsonVersion'
 const AM_3 = 'readDocument'
 const AM_11 = 'exportJson'
 const AM_13 = 'exportSvg'
@@ -895,8 +904,9 @@ async function versionReadings(
         return { refusal: `${asked.module} publishes no documentFromJson`, ...empty, greatest }
       }
       const parsed = JSON.parse(written.value) as Record<string, unknown>
-      const own = typeof parsed.schemaVersionUtc === 'string' ? parsed.schemaVersionUtc : ''
-      const later = `${String(Number(greatest.slice(0, 4)) + 1)}${greatest.slice(4)}`
+      const own = typeof parsed.grsJsonVersion === 'string' ? parsed.grsJsonVersion : ''
+      const [major, minor] = greatest.split('.').map(Number)
+      const later = `${String(major)}.${String(Number(minor) + 1)}.0`
       const reading = (text: string): string => {
         const out = codec.documentFromJson(text, greatest)
         return out.ok ? (out.formatVersion ?? 'no reading at all') : `refused: ${String(out.reason)}`
@@ -907,7 +917,7 @@ async function versionReadings(
         own,
         later,
         asWritten: reading(written.value),
-        ahead: reading(JSON.stringify({ ...parsed, schemaVersionUtc: later })),
+        ahead: reading(JSON.stringify({ ...parsed, grsJsonVersion: later })),
       }
     },
     names,
@@ -919,10 +929,10 @@ test('DFC-282: a document later than the build reads as newerThanKnown, and one 
 }) => {
   test.setTimeout(240_000)
 
-  const bundled = JSON.parse(readRepoFile(STARTUP_TEMPLATE, 'utf8')) as { schemaVersionUtc?: unknown }
+  const bundled = JSON.parse(readRepoFile(STARTUP_TEMPLATE, 'utf8')) as { grsJsonVersion?: unknown }
   expect(
-    typeof bundled.schemaVersionUtc,
-    `${STARTUP_TEMPLATE} carries no schemaVersionUtc, and it is the one FR-073 calls the greatest ` +
+    typeof bundled.grsJsonVersion,
+    `${STARTUP_TEMPLATE} carries no grsJsonVersion, and it is the one FR-073 calls the greatest ` +
       'version this build knows',
   ).toBe('string')
 
@@ -940,9 +950,9 @@ test('DFC-282: a document later than the build reads as newerThanKnown, and one 
       `AM-2 of table T-107 answers with the greatest version this build knows, and the bundled ` +
         `startup template is where it is read off -- a second copy of that value is what rule 03 ` +
         'forbids',
-    ).toBe(bundled.schemaVersionUtc)
+    ).toBe(bundled.grsJsonVersion)
     expect(
-      read.own <= read.greatest,
+      comparedVersions(read.own, read.greatest) <= 0,
       `the open document states ${read.own}, which is later than the ${read.greatest} the build ` +
         'knows, so the first reading below would not be the one this case means to press',
     ).toBe(true)

@@ -132,7 +132,7 @@ function appHeaderSvg(
   return ground + textSvg(x, y, titlePx * ratio, documentTitle, chromeInk(scene), weight)
 }
 
-// Spec: EP-3, EP-4
+// Spec: EP-3, EP-4, HF-21
 /** @purity pure */
 function taskGroupTitleSvg(
   title: TaskGroupTitle,
@@ -140,12 +140,14 @@ function taskGroupTitleSvg(
   settings: DrawnSettings,
   ink: string,
   ratio: number,
+  linkInk: string | null = null,
 ): string {
   if (title.label === null || title.label === '') return ''
   const fontSizePx = taskGroupTitleFontPxOf(title.depth, settings)
   const x = (panel.x + title.indentPx) * ratio
   const y = (title.box.y + fontSizePx) * ratio
-  return textSvg(x, y, fontSizePx * ratio, title.label, ink)
+  if (title.hyperlink === undefined || linkInk === null) return textSvg(x, y, fontSizePx * ratio, title.label, ink)
+  return textSvg(x, y, fontSizePx * ratio, title.label, linkInk).replace('<text ', '<text text-decoration="underline" ')
 }
 
 // Spec: EP-2, EP-3, FR-017, FR-156, IMPS-715
@@ -198,10 +200,11 @@ export function exportSvg(scene: ExportScene): SvgExport {
   const pinned = screenView.taskGroupPanel.pinnedTitles
   const drawn = drawnSettingsOf(settings)
   const ink = chromeInk(scene)
+  const linkInk = colorOf('S-503', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome === true)
   const drawnHere =
     appHeaderSvg(regions.appHeader, screenView.appHeaderItems, scene, ratio) +
     rectSvg(scaledRect(panel, ratio), chromeGround(scene)) +
-    [...pinned, ...titles].map((title) => taskGroupTitleSvg(title, panel, drawn, ink, ratio)).join('') +
+    [...pinned, ...titles].map((title) => taskGroupTitleSvg(title, panel, drawn, ink, ratio, linkInk)).join('') +
     groupGridLinesSvg(screenView, scene, ratio) +
     rulerAbbreviationsSvg(screenView, ink, ratio) +
     dividerLinesSvg(screenView, scene, ratio)

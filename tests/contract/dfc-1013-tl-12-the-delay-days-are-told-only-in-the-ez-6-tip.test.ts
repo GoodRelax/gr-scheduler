@@ -14,6 +14,7 @@ import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advan
 import { day, scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
 import { SCREEN } from '../unit/cr-541-stage'
 import { unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 type Language = 'ja' | 'en'
 
@@ -204,7 +205,7 @@ describe('DFC-1013 -- FR-047 (MUST NOT) the picture holds no days of delay', () 
       ...JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')),
     } as Record<string, unknown>
     const withTasks = { ...document, scheduleData: { ...(document['scheduleData'] as object), ...schedule } }
-    frameLoop({ showSvg: (svg: string) => pictures.push(svg) } as never, withTasks as never, SCREEN, {
+    frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => pictures.push(svg)) } as never, withTasks as never, SCREEN, {
       surface: surface as never,
       language: 'ja',
     })

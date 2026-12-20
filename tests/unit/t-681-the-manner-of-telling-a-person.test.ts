@@ -91,7 +91,7 @@ describe('T-681 -- a row that shares another row\'s words', () => {
     // Why: RS-7 shares the words of RS-6 (staleStamp in AV-4); a drag in flight is the RS-7 case.
     const built = shell(taskGroupDocument([{ id: 'g1', parentId: null }], {}, { tasks: [taskOf(1, { grs: { taskGroupId: 'g1' } })] }))
     benches.push(built)
-    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-681', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
+    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-681', schemaVersion: TEMPLATE.grsJsonVersion } as never)
     const points = (built.loop.current()?.geometry.tasks[0] as unknown as { plan: { points: { x: number; y: number }[] } }).plan.points
     const at = { x: (Math.min(...points.map((one) => one.x)) + Math.max(...points.map((one) => one.x))) / 2, y: (Math.min(...points.map((one) => one.y)) + Math.max(...points.map((one) => one.y))) / 2 }
     built.send(pointerOf('down', at.x, at.y))

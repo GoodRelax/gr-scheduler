@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from '../system/relay-connection-dialog'
 
 export const APP_URL = pathToFileURL(resolve('dist/index.html')).href
 export const VIEWPORT = { width: 1920, height: 1080 }
@@ -71,12 +72,15 @@ export type Box = { x: number; y: number; w: number; h: number }
 export const readSample = (name: string): string => readFileSync(resolve('sample-schedule', name), 'utf8')
 
 // Trap: a fixed wait misreads a cold first paint; wait until one reading repeats.
+// Trap: a loaded machine can hold an input's frame past 150 ms, so each reading follows a paint (DFC-3863).
 export const settle = async (page: Page, probe?: () => Promise<unknown>): Promise<void> => {
   const read = probe ?? (() => page.evaluate(() => document.querySelectorAll('[data-figure]').length + ':' + document.body.innerText.length))
+  await nextPaint(page)
   let last = JSON.stringify(await read())
   for (let i = 0; i < 40; i++) {
     // Why: 150 ms is the span two equal readings must cover -- this loop is the wait on a condition, not a guess.
     await page.waitForTimeout(150)
+    await nextPaint(page)
     const now = JSON.stringify(await read())
     if (now === last) return
     last = now
@@ -102,12 +106,14 @@ export const press = async (page: Page, id: string, within = ''): Promise<void> 
   await nextPaint(page)
   await page.click(icon(id, within))
   await settle(page)
+  if (id === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
 }
 
 // Spec: IC-20, FR-065
 export const enableAgentApi = async (page: Page): Promise<void> => {
-  await page.click(icon('IC-20'))
+  await page.click(icon(AGENT_API_ENTRANCE_ROW))
   await expect.poll(() => page.evaluate(() => typeof (window as any).grSchedulerAgentApi)).toBe('object')
+  await cancelRelayConnectionDialog(page)
 }
 
 export const readDocument = (page: Page): Promise<GrsDocument> => page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument())

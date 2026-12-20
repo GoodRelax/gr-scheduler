@@ -3,6 +3,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { VIEWPORT, dayAxis, launch, openByDrop, readSample, settle } from '../../use-case/uc-harness'
 import { bare, specTable, unbroken } from '../../contract/spec-table'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
+import { scrollTableBox, tableBoxScroll } from '../table-window-rows'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -72,6 +74,7 @@ const pressAndSeeRipple = async (x: number, y: number): Promise<number> => {
 const enableAgentApi = async (): Promise<void> => {
   if ((await page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)) === 'object') return
   await page.click('[data-icon="IC-20"]')
+  await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
   await settle(page)
 }
@@ -99,11 +102,15 @@ const openPanel = async (): Promise<void> => {
 
 // Why: a row far down the table is scrolled into the table box before the press, as the wheel would.
 const pressRowCell = async (window: string, row: string, column: string): Promise<number> => {
+  const scroll = await tableBoxScroll(page, window)
+  for (let top = 0; (await page.locator(`${window} ${row}`).count()) === 0 && top < scroll.height; top += Math.max(1, scroll.view)) await scrollTableBox(page, window, top)
   const at = await page.evaluate(
     (asked: { window: string; row: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const index = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      const target = document.querySelector(`${asked.window} ${asked.row}`)?.closest('tr')?.children[index] as HTMLElement | undefined
+      const rowAt = document.querySelector(`${asked.window} ${asked.row}`)?.closest('tr')?.getAttribute('data-row-at') ?? ''
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr[data-row-at="${rowAt}"]`))
+      const target = lines.flatMap((one) => Array.from(one.children))[index] as HTMLElement | undefined
       if (target === undefined) return null
       target.scrollIntoView({ block: 'center' })
       const r = target.getBoundingClientRect()
@@ -144,13 +151,16 @@ test.afterAll(async () => {
 // Spec: SJ-5, SJ-6, SJ-10, S-554
 test('DFC-2317: a jump from the search table lands the task across the middle and at S-554 down, with a ring and a ripple', async () => {
   await openPanel()
+  // Why: CR-892 (IMPS-2059) draws only the rows near the view; the lower half of the table is drawn once the box is scrolled down.
+  await scrollTableBox(page, P, Number.MAX_SAFE_INTEGER)
   const pick = await page.evaluate((asked: string) => {
     const heads = Array.from(document.querySelectorAll(`${asked} thead th`)).map((one) => one.getAttribute('data-column') ?? '')
-    const rows = Array.from(document.querySelectorAll(`${asked} tbody tr`))
+    const lines = Array.from(document.querySelectorAll(`${asked} tbody tr`))
+    const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
     const drawn = new Set(Array.from(document.querySelectorAll('[data-role="Schedule Canvas"] svg [data-figure$="-plan"]')).map((one) => one.getAttribute('data-figure')))
     for (const row of rows.slice(Math.floor(rows.length / 2))) {
-      const cells = Array.from(row.children).map((one) => (one.textContent ?? '').trim())
-      const uid = row.querySelector('[data-search-task]')?.getAttribute('data-search-task') ?? ''
+      const cells = row.flatMap((one) => Array.from(one.children)).map((one) => (one.textContent ?? '').trim())
+      const uid = row.map((one) => one.querySelector('[data-search-task]')).find((one) => one !== null)?.getAttribute('data-search-task') ?? ''
       const span = (Date.parse(cells[heads.indexOf('SQ-4')]!.replace(/\//g, '-')) - Date.parse(cells[heads.indexOf('SQ-3')]!.replace(/\//g, '-'))) / 86400000
       if (span >= 3 && span <= 20 && !drawn.has(`task-${uid}-plan`)) return uid
     }
@@ -219,7 +229,7 @@ test('DFC-2411: a jump to a dated comment box puts the box middle at the lanes m
     const cell = await row.boundingBox()
     if (cell === null) throw new Error('the comment box row is not listed')
     const heads = await page.evaluate((asked: string) => Array.from(document.querySelectorAll(`${asked} thead th`)).map((one) => one.getAttribute('data-column') ?? ''), P)
-    const textCell = row.locator('td').nth(heads.indexOf('SQ-7'))
+    const textCell = page.locator(`${P} tbody tr[data-row-at="${(await row.getAttribute('data-row-at')) ?? ''}"] td`).nth(heads.indexOf('SQ-7'))
     const at = await textCell.boundingBox()
     if (at === null) throw new Error('no SQ-7 cell')
     await pressAndSeeRipple(at.x + Math.min(at.width / 2, 30), at.y + at.height / 2)
@@ -260,7 +270,8 @@ test('DFC-2968: a snapped comment box is searched at the date where its tip is d
       await settle(page)
     }
     const heads = await page.evaluate((asked: string) => Array.from(document.querySelectorAll(`${asked} thead th`)).map((one) => one.getAttribute('data-column') ?? ''), P)
-    return (await page.locator(`${P} tbody tr`, { hasText: 'PRESSNOTE C2968' }).first().locator('td').nth(heads.indexOf('SQ-9')).innerText()).trim()
+    const rowAt = (await page.locator(`${P} tbody tr`, { hasText: 'PRESSNOTE C2968' }).first().getAttribute('data-row-at')) ?? ''
+    return (await page.locator(`${P} tbody tr[data-row-at="${rowAt}"] td`).nth(heads.indexOf('SQ-9')).innerText()).trim()
   }
   const before = await sq9()
   // Why: the task is moved by one week through the document commands; what is pressed here is the search table that follows it.
@@ -284,9 +295,9 @@ test('DFC-2412: the first jump after opening the large sample (from the diagnosi
   await expect(page.locator(`${REPORT} tbody tr`).first()).toBeVisible()
   const target = await page.evaluate((asked: string) => {
     const heads = Array.from(document.querySelectorAll(`${asked} thead th`)).map((one) => one.getAttribute('data-column') ?? '')
-    const row = document.querySelector(`${asked} tbody tr`)
-    const cell = row?.children[heads.indexOf('DT-4')]
-    const uid = row?.querySelector('[data-search-task]')?.getAttribute('data-search-task') ?? cell?.getAttribute('data-search-task') ?? ''
+    const row = Array.from(document.querySelectorAll(`${asked} tbody tr[data-row-at="0"]`))
+    const cell = row.flatMap((one) => Array.from(one.children))[heads.indexOf('DT-4')]
+    const uid = row.map((one) => one.querySelector('[data-search-task]')).find((one) => one !== null)?.getAttribute('data-search-task') ?? cell?.getAttribute('data-search-task') ?? ''
     const r = cell?.getBoundingClientRect()
     return r === undefined ? null : { uid, x: r.x + Math.min(r.width / 2, 30), y: r.y + r.height / 2 }
   }, REPORT)

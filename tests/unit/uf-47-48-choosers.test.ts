@@ -301,7 +301,7 @@ function documentWith(
   const template = structuredClone(TEMPLATE) as any
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
       highestIssuedUid: 100,
@@ -353,7 +353,7 @@ const SCREEN: FrameEnvironment = {
 }
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
 }
 
@@ -367,7 +367,7 @@ function host(): Host {
     return waiting.length
   }
   return {
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => {} },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => {} },
     runAnimationFrames: () => {
       // Why: bounded, so a loop that asks for a frame from inside a frame (NFR-010 forbids it)
       // ends the case instead of hanging it.
@@ -2009,7 +2009,7 @@ describe('table T-024 / FR-096 -- the three picture forms are written', () => {
     expect(text, 'BT-1 reads the document out of this container').toContain(
       '<script type="application/json" id="embedded-document">',
     )
-    expect(text, 'FR-024: the document inside it is GRS JSON').toContain('"schemaVersionUtc"')
+    expect(text, 'FR-024: the document inside it is GRS JSON').toContain('"grsJsonVersion"')
     expect(written[0]?.extension).toBe('.html')
   })
 

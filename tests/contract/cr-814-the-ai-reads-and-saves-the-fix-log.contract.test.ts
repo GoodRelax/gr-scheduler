@@ -24,6 +24,7 @@ import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-docume
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { ONE_PARENT } from './cr-731-documents'
 import { TEMPLATE } from './cr-731-stage'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 type Loose = Record<string, unknown>
@@ -175,7 +176,7 @@ class FakePage {
   }
 
   presentKey(key: string): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key } })
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...RELAY_PAGE_VERSIONS } })
   }
 
   callsOf(method: string): Json[] {
@@ -268,7 +269,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
   page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersionUtc')
+    const result = await client.callTool('pageAgentApiVersion')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -358,7 +359,7 @@ function benchOf(withLogSource: boolean): Bench {
     appShell: undefined,
     ...(withLogSource ? { delayFixLog } : {}),
     writerName: 'cr-814 agent',
-    schemaVersion: String(TEMPLATE['schemaVersionUtc']),
+    schemaVersion: String(TEMPLATE['grsJsonVersion']),
   } as unknown as AgentApiWiring
   return { api: agentApiMembers(wiring) as unknown as WideApi, logged }
 }
@@ -653,7 +654,7 @@ describe('AM-34 the relay: exportFixLogTsv is a tool and saves a .tsv into the s
     mkdirSync(folder)
     const started = await startRelay({ saveFolder: folder })
     const page = await connectPage(started, (call) => {
-      if (String(call['method']) === 'agentApiVersionUtc') return { result: '1.0-fake' }
+      if (String(call['method']) === 'pageAgentApiVersion') return { result: '1.0-fake' }
       return { result: { isAccepted: true, value: 'Heading\r\nrow\r\n' } }
     })
     return { started, folder, page }

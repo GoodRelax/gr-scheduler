@@ -22,7 +22,8 @@ const HINTS: Readonly<Record<string, Words>> = {
 const CHOICES: readonly (readonly [string, Words])[] = [
   // Why: JDG-1950 writes the slots the user read as Predecessor and Successor as {predecessor} and {successor} in the dictionary.
   ['FA-1', { ja: '{predecessor} → {successor} を消す', en: 'Delete {predecessor} → {successor}' }],
-  ['FA-3', { ja: 'この依存線を残す', en: 'Keep This Dependency Line' }],
+  // Why: CR-878 (JDG-4591) took the pointing words out of three choice words; the English of FA-15, FA-16 and FA-20 stays.
+  ['FA-3', { ja: '依存線を残す', en: 'Keep the Dependency Line' }],
   ['FA-4', { ja: '予定日を {date} にする', en: 'Set Planned Date to {date}' }],
   // Why: CR-770 (JDG-2250) renamed the English pause words to the Stop / Resume pair; the ja stays JDG-1950's.
   ['FA-7', { ja: '中断の値を外す', en: 'Clear the Stop and Resume Dates' }],
@@ -32,9 +33,9 @@ const CHOICES: readonly (readonly [string, Words])[] = [
   ['FA-14', { ja: 'マイルストーンの実績を外す', en: "Clear the Milestone's Actuals" }],
   ['FA-14', { ja: '未完了の先行をすべてマイルストーンの日で完了にする', en: "Finish Every Unfinished Predecessor on the Milestone's Date" }],
   ['FA-15', { ja: '後続の予定を依存線が求める最も早い日へ送る', en: 'Move the Successor to the Earliest Date the Dependency Line Allows' }],
-  ['FA-15', { ja: 'その依存線を消す', en: 'Delete the Dependency Line' }],
-  ['FA-16', { ja: 'その依存線を消す', en: 'Delete the Dependency Line' }],
-  ['FA-20', { ja: '基準日をその実績の日へ進める', en: 'Move the Status Date to the Actual Date' }],
+  ['FA-15', { ja: '依存線を消す', en: 'Delete the Dependency Line' }],
+  ['FA-16', { ja: '依存線を消す', en: 'Delete the Dependency Line' }],
+  ['FA-20', { ja: '基準日を実績の日へ進める', en: 'Move the Status Date to the Actual Date' }],
   ['FA-23', { ja: '完了にする', en: 'Mark as Finished' }],
   ['FA-23', { ja: 'まだ作業中とする', en: 'Mark as Still in Progress' }],
 ]

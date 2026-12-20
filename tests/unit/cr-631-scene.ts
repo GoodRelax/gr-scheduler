@@ -206,7 +206,7 @@ export const sceneOf = (
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, selection, null, undefined, drawn)
   const document = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: settings,
     scheduleData: schedule,

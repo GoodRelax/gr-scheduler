@@ -35,6 +35,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { bare, specTable, unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowCells = (table: string, id: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -192,7 +193,7 @@ const SL_8_ONCE = '1 つの `Task` が 2 本以上の選んだ線の端になる
 const SL_8_UNDRAWN = '`GRS` は、描いていない端（画面の外、`EL-2` の端）を囲まないこと。'
 const SL_8_FRAME_OVER = '端の `Task` 自体も選んでいるとき、`GRS` は、囲みの上に破線の枠を描くこと。'
 const ZO_10_OUTLINE =
-  '依存線の端の `Task` の囲み（表 T-023c の `SL-8` の選んだ依存線の端と、`FR-009` の 表 T-303 の `EL-16` の送った先の線の端）。<br>`GRS` は、選択の枠を、依存線の端の `Task` の囲みの上に描くこと。<br>`GRS` は、選んだ依存線と送った先の線そのものを、`ZO-4` の中で描くこと。'
+  '依存線の端の `Task` の囲み（表 T-023c の `SL-8` の選んだ依存線の端と、`FR-009` の 表 T-303 の `EL-16` の送った先の線の端）。<br>`GRS` は、選択の枠を、依存線の端の `Task` の囲みの上に描くこと。<br>`GRS` は、選んだ依存線（表 T-023c の `SL-8`）の線そのもの（本線・矢じり・続きマークの点）を、`ZO-4` ではなく本行に、依存線の端の `Task` の囲みより奥に描くこと。<br>`GRS` は、選んだ依存線の地の色の縁を `ZO-4` に描くこと。<br>`GRS` は、送った先の線（`EL-16`）そのものを、`ZO-4` の中で描くこと。'
 const FR_009_ZERO = '⓪ 表 T-303 の `EL-16` の印を付けた線は、ほかのどの線よりも手前である'
 const EP_12_LANDING = '続きマークで送った先の印（`FR-009` の 表 T-303 の `EL-16`）'
 const EP_12_SELECTION = '`Selection`（`U-39`）'
@@ -485,7 +486,7 @@ const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = e
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, selection, null)
   const document = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     scheduleData: schedule,
     documentSettings: settings,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
@@ -1191,9 +1192,12 @@ const sameVertices = (a: readonly Pt[], b: readonly Pt[]): boolean =>
   a.length > 0 && a.every((one) => b.some((other) => near(one, other))) && b.every((one) => a.some((other) => near(one, other)))
 
 // Spec: SL-8, ZO-10
+// Why: ZO-10 also holds the selected line itself (CR-883); its key starts with dep-, an end outline's never does.
 const outlinesOf = (svg: string, theme: Theme = 'light'): readonly Element[] =>
   elementsOf(svg).filter(
-    (one) => one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null,
+    (one) =>
+      one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null &&
+      !(attrOf(one.attrs, 'data-figure') ?? '').startsWith('dep-'),
   )
 
 // Spec: SL-8
@@ -1274,9 +1278,10 @@ describe(`(c) EL-16 / EL-19 -- the landing line: ${EL_19_WHOLE}`, () => {
       'screen',
       landed(1, 2, 2),
     )
-    for (const svg of [plain, withSelected]) {
+    // Why: ZO-10 holds the selected line itself (CR-883), so with one selected ZO-4 inks the other two.
+    for (const [svg, inZo4Count] of [[plain, 3], [withSelected, 2]] as const) {
       const inZo4 = inkedLines(svg, 'light').filter((one) => one.zo === 'ZO-4')
-      expect(inZo4.length, 'premise: three lines drawn in ZO-4').toBe(3)
+      expect(inZo4.length, `premise: ${inZo4Count} lines inked in ZO-4`).toBe(inZo4Count)
       const last = inZo4.at(-1)!
       expect(samePath(pointsAttr(last.attrs), route), FR_009_ZERO).toBe(true)
       expect(widthOf(last), FR_009_ZERO).toBeCloseTo(EMPHASIZED_WIDTH(), 2)
@@ -1534,7 +1539,7 @@ const shellDocument = (rows: readonly ShellTaskGroup[], tasks: readonly (readonl
   const stateOf = (id: string | null): TreeState | undefined => rows.find((one) => one.id === id)?.treeState
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     scheduleData: {
       scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
       highestIssuedUid: 1000,
@@ -1623,7 +1628,7 @@ const shellOf = (document: Document): Shell => {
     readFieldCommit: () => null,
     readScreenPartAt: (): ScreenPart | null => null,
   }
-  const loop = frameLoop({ showSvg: (svg: string) => void (shown = svg) } as never, document, SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never, document, SCREEN, { surface, language: 'en' })
   drain()
   const frame = () => {
     const now = loop.current()
@@ -1710,6 +1715,21 @@ describe(`(e) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
     const place = emptyPlace(shell)
     shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: MODS, notches: 1, scrollPx: { x: 0, y: 100 } })
     expect(isLandingShown(shell), EL_17_WHEEL_KEEPS).toBe(true)
+  })
+
+  // Spec: EL-19, SCN-126, IMPS-2076, IMPS-2077
+  it(`${EL_19_EL_6}: a zoom that takes both ends out of the view keeps the landed line in the frame with its whole route`, () => {
+    const shell = landedShell()
+    const place = emptyPlace(shell)
+    for (let turn = 0; turn < 12; turn += 1) {
+      shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: { ...MODS, isCtrlPressed: true }, notches: -1, scrollPx: { x: 0, y: -100 } })
+    }
+    const area = shell.taskGroupArea()
+    const line = shell.lines().find((one) => one.predecessorUid === 1 && one.successorUid === 2)
+    expect(line, 'IMPS-2076: the landed line is taken although no end is in view').toBeDefined()
+    expect(line!.points.every((one) => one.x < area.x), 'premise: the whole route is left of the view').toBe(true)
+    expect(line!.elision, 'premise: neither end is seen').toBe('EL-6')
+    expect(line!.points.length, EL_19_EL_6).toBeGreaterThan(1)
   })
 
   it(`${EL_17_CLEAR} -- a left press on an empty place clears it`, () => {

@@ -6,6 +6,11 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { copiedForPasteOf } from '../../src/framework/single-html-shell/frame-loop'
+import {
+  emptySelectionValues,
+  stepSelectionValues,
+  type SelectionValues,
+} from '../../src/use-case/advance-screen-session/selection-values'
 import type { ItemRef, Selection } from '../../src/entity/document-model/selection/selection'
 import { bare, unbroken } from '../contract/spec-table'
 import {
@@ -30,7 +35,7 @@ const PARENT_FROM_THE_TASK_GROUP =
 const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
 const NO_SAME_UID = '`GRS` は、複製した `Task` に、複製元と同じ `UID` を使わないこと。'
 // Spec: CM-8
-const CM_8_DOES = '選んだ `Task` を複製する —— 運ばない子孫タスクはコピーしない（`01-04-requirements.md` の 表 T-223 の `DU-1`）。'
+const CM_8_DOES = '選んだ `Task` を複製する —— 運ばない配下のタスクはコピーしない（`01-04-requirements.md` の 表 T-223 の `DU-1`）。'
 const CM_8_SOURCES = '`sourceTaskUids`: 鍵の並び（`Task.uid`、`AT-24`） —— 複製元の `Task`（1 つ以上）'
 const COPY_TAKEN_ROW =
   '| `selection/copyTaken` | 入力（コピーできる選び方のときだけ呼び手が送る。コピーできないときは `RS-27` で断り、出来事を作らない）: `SK-4` ・ `FR-033` | `copiedForPaste` | 根 |'
@@ -58,7 +63,7 @@ describe('FR-033 / CM-8 / T-293 -- the clauses this file is driven by still stan
   it('selection/copyTaken: an uncopyable choice is refused with RS-27 and makes no event', () => {
     expect(STATE_MACHINES).toContain(COPY_TAKEN_ROW)
   })
-  it('CR-541 section 11 row 8: a task group and Tasks chosen together copy the task group', () => {
+  it('CR-541 section 11 row 8 keeps its landed text; JDG-4639 overturned it (IMPS-2044, CR-889)', () => {
     expect(CR_541).toContain(CR_541_ROW_8)
   })
 })
@@ -104,8 +109,16 @@ describe('copiedForPasteOf -- the seam the copy key goes through', () => {
     expect(copiedForPasteOf([], picked({ kind: 'highlightBox', id: 'h-1' }))).toBeNull()
   })
 
-  it('CR-541 section 11 row 8: one task group and two Tasks chosen -> the task group is copied', () => {
-    expect(copiedForPasteOf(['task-group-a'], picked(task(1), task(2)))).toEqual({ kind: 'taskGroup', taskGroupId: 'task-group-a' })
+  // Why: JDG-4639 overturned CR-541 section 11 row 8; IMPS-2044 keeps the two selections apart, so the seam never
+  // sees a task group and Tasks together: picking the Tasks empties the task-group choice the copy reads.
+  it('IMPS-2044: a task group chosen, then two Tasks picked -> the choice is emptied and the two Tasks are copied', () => {
+    const chosen: SelectionValues = { ...emptySelectionValues, chosenTaskGroups: ['task-group-a'] }
+    const after = stepSelectionValues(chosen, { type: 'objectsPicked', pickedObjects: picked(task(1), task(2)) }).state
+    expect(after.chosenTaskGroups).toEqual([])
+    const current = after.currentSelectionState
+    expect(current.kind).toBe('objectsSelected')
+    const selected = current.kind === 'objectsSelected' ? current.selectedObjects : NOTHING
+    expect([...uidsOf(copiedForPasteOf(after.chosenTaskGroups, selected))].sort((a, b) => a - b)).toEqual([1, 2])
   })
 
   it('FR-033 (task group half) control: one task group and no Task -> the task group is copied', () => {

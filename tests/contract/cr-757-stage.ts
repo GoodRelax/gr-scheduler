@@ -52,7 +52,7 @@ export const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-word
 const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Loose
-const BUILT_VERSION: string = TEMPLATE['schemaVersionUtc']
+const BUILT_VERSION: string = TEMPLATE['grsJsonVersion']
 
 // Spec: FO-17, WH-11
 export function shiftWord(part: string, language: DisplayLanguage): string {
@@ -211,7 +211,7 @@ export function documentOf(spec: DocumentSpec): Document {
   const scrollDate = spec.scrollDate ?? null
   const raw: Loose = {
     $schema: TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE['schemaVersionUtc'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),
@@ -478,7 +478,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const loop = frameLoop(
-    { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     document,
     SCREEN,
     { surface, language } as unknown as ScreenWiring,

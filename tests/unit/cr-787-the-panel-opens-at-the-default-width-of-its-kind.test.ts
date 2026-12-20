@@ -235,7 +235,7 @@ function bench(): Bench {
     },
   }
   // Why: the range select of SCN-93 draws its rectangle through showMarqueeOverlaySvg; the bench does not paint it.
-  const loop = frameLoop({ showSvg: () => undefined, showMarqueeOverlaySvg: () => undefined } as never, documentOf() as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: () => undefined, showMarqueeOverlaySvg: () => undefined } as never, documentOf() as never, SCREEN, {
     surface,
     language: 'ja',
     // Why: stands in for the host that focuses the field MK-13 names; this bench does not draw the DOM.

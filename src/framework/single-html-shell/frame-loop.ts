@@ -6,7 +6,7 @@
 import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { WindowName } from '../../entity/document-model/screen-state/screen-state'
-import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -48,6 +48,7 @@ import {
 import {
   commandFromInput,
   fitWrites,
+  hasDraggedPastThreshold,
   type HumanInput,
   type InputAction,
   type InputContext,
@@ -96,7 +97,7 @@ import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
 import { interactionRecorderOf, type InteractionRecorder } from './interaction-record'
 import { taskGroupBandCeilingCacheOf } from './task-group-band-ceiling-cache'
 import { effectRunnersOf, runSessionEffects, screenEffectHandsOf, sessionQueueOf } from './session-effects'
-import { relayLinkSlotOf, type RelayLinkEvent, type RelayLinkHands } from './agent-api-relay-link'
+import { relayConnectionOf, relayLinkSlotOf, type RelayLinkEvent, type RelayLinkHands } from './agent-api-relay-link'
 import { heldViewPlaceOf, type HeldViewPlace } from './view-place'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
@@ -134,7 +135,7 @@ import {
   showDelayDiagnostics,
   type DelayDiagnosticsHold,
 } from './delay-diagnostics-hold'
-import { isBrowserDefaultStopped, receiveInput } from './input-reception'
+import { applyHeldZoomNotches, isBrowserDefaultStopped, receiveInput, zoomNotchHoldOf } from './input-reception'
 import { collectInputContext } from './input-context-collection'
 import {
   carryOutAction,
@@ -162,6 +163,7 @@ import {
   frameValuesHoldOf,
   isSameEnvironment,
   isSizeSettled,
+  owePartReread,
   owedOnNextFrameHoldOf,
   panelFaceChangeWidthResetHoldOf,
   runFrame,
@@ -237,7 +239,7 @@ export interface UnstoredZoom {
 export interface FrameValues {
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly settingsMeasuredWith: DocumentSettings
   readonly isPictureAtStoredZoom: boolean
   readonly unstoredZoom: UnstoredZoom | null
@@ -285,7 +287,19 @@ export interface FrameLoop {
   /** @purity semi-pure-mutable */
   agentApiSeams(): AgentApiSeams
   /** @purity non-pure */
-  watchAgentApiEnabling(watch: (isEnabled: boolean) => void): void
+  // Why: isPressed is false for the startup enabling read from the browser's memory (AG-14 (1)).
+  watchAgentApiEnabling(watch: (isEnabled: boolean, isPressed: boolean) => void): void
+  // Spec: AG-14
+  // Why: answers whether the pasted text aimed the relay link; only then does the GRS Relay Connection Dialog close.
+  /** @purity non-pure */
+  watchPastedRelayAddress(aim: (text: string) => boolean): void
+  // Spec: AG-14
+  /** @purity non-pure */
+  raiseRelayConnectionDialog(): void
+  // Spec: AG-14
+  // Why: the Agent API turned disabled; the GRS Relay Connection Dialog closes, and another surface stays open.
+  /** @purity non-pure */
+  withdrawRelayConnection(): void
   /** @purity non-pure */
   holdRelayLink(hands: RelayLinkHands): void
   /** @purity non-pure */
@@ -294,8 +308,18 @@ export interface FrameLoop {
   raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null): void
   /** @purity non-pure */
   fullScreenChanged(isFullScreen: boolean): void
+  // Spec: IMPS-2092
+  /** @purity non-pure */
+  minimizeOpeningPalette(): boolean
   /** @purity non-pure */
   pressContinued(): void
+  // Spec: IMPS-2055
+  // Why: a table window moved its rows under a pointer that may stand still; the part under it is read again.
+  /** @purity non-pure */
+  tableRowsMoved(): void
+  // Spec: HF-21, S-208
+  /** @purity semi-pure-mutable */
+  isPressDraggedPast(at: { readonly x: number; readonly y: number }): boolean
   /** @purity non-pure */
   fileDropped(): void
   /** @purity non-pure */
@@ -316,6 +340,11 @@ export interface ScreenWiring {
   // Why: only false (the focus did not enter) asks again; a host that cannot tell answers otherwise.
   readonly focusPropertyField?: (row: string) => unknown
   readonly readWatermarkUnlockAnswer?: () => string
+  readonly readPastedRelayAddress?: () => string
+  // Spec: IMPS-2055, IMPS-2061
+  // Why: the surface's one callback at the next paint, where every read runs before any write.
+  readonly atNextPaint?: (read: () => (() => void) | void) => void
+  readonly openInNewTab?: (address: string) => void
   // Trap: answers a row ID or FOCUS_ON_DOCUMENT_BODY, never the field's contents (FR-102 MUST NOT).
   readonly readFocusPosition?: () => string
   readonly readFocusedWindow?: () => WindowName | null
@@ -374,6 +403,8 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly documentFileFlow: DocumentFileFlow
   readonly owedJump: ReturnType<typeof owedJumpHolder>
   readonly underPointer: UnderPointerHold
+  readonly zoomNotches?: ReturnType<typeof zoomNotchHoldOf>
+  readonly readRelayAddressHeld: () => string
   readonly parentTasks: ReturnType<typeof parentTaskHoldOf>
   readonly grabCarry: ReturnType<typeof taskGroupGrabCarryOf>
   bandCeilingFor: ReturnType<typeof taskGroupBandCeilingCacheOf>['bandCeilingFor']
@@ -465,6 +496,9 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
     /** @purity non-pure */
     readSnapshot() {
       drainFieldEditNotices(parts, frameValues.read())
+      // Why: notches held before an Agent API call land first, so its stamp and writes follow them (IMPS-2080).
+      const heldNotchesFrame = frameValues.read()
+      if (heldNotchesFrame !== null) applyHeldZoomNotches(parts, heldNotchesFrame)
       const frame = frameValues.read()
       return {
         document: holder.read().document,
@@ -556,11 +590,12 @@ export function frameLoop(
   const screenLink: ScreenLink = { read: () => session.screen, send: (event) => sendToSession(event, frameValues.read()) }
   const { windows, delayDiagnostics, parentTasks } = screenHoldsOf(screenLink, () => shownTasks)
   const owedOnNextFrame = owedOnNextFrameHoldOf()
-  let agentApiEnablingWatch: ((isEnabled: boolean) => void) | null = null
+  let agentApiEnablingWatch: ((isEnabled: boolean, isPressed: boolean) => void) | null = null
   const relayLinkSlot = relayLinkSlotOf()
   const tellNewCapStop = toldStackSafetyCapStopHoldOf()
   const underPointer = underPointerHoldOf()
   const drawnPictureAt = drawnPictureHoldOf()
+  const zoomNotches = zoomNotchHoldOf()
   const shownTooltipAndNotices = shownTooltipAndNoticesHoldOf()
   const changeWatchers = emptyChangeWatchers()
 
@@ -620,10 +655,10 @@ export function frameLoop(
   const documentFileFlow = documentFileFlowOf(hands, heldViewPlace)
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnostics, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
-    parentTasks, grabCarry, bandCeilingFor, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
+    parentTasks, grabCarry, bandCeilingFor, zoomNotches, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
     isTooltipStanding: shownTooltipAndNotices.isTooltipStanding,
     readShownNotices: shownTooltipAndNotices.notices,
-    emptyDocument, pageReload, tickEntryRepeat, heldViewPlace,
+    emptyDocument, pageReload, tickEntryRepeat, heldViewPlace, readRelayAddressHeld: () => relayConnection.readHeldAddress(),
     frameValues, watermark, shownTooltipAndNotices, owedOnNextFrame, tellNewCapStop, followPanelFace, drawnPictureAt, zoomEntranceEndsAt,
     beneathPicture, showBeneathAndMarqueeOverlay, readPointerRestedMs, readHintTargetDwellMs, followTimedNotices,
     documentHolder: holder,
@@ -638,7 +673,8 @@ export function frameLoop(
     followChoiceOnPanel: (frame) => followChoiceOnPanel(parts, frame),
   }
 
-  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, { askBrowserForFullScreen, startScaleMessageTimer, startEntryRepeat: beginEntryRepeat, storeAgentApiEnabling, ...relayLinkSlot.hands }))
+  const relayConnection = relayConnectionOf(parts, relayLinkSlot)
+  const effectRunners = effectRunnersOf(screenEffectHandsOf(parts, { askBrowserForFullScreen, startScaleMessageTimer, startEntryRepeat: beginEntryRepeat, storeAgentApiEnabling, checkRelayAddress: relayConnection.checkRelayAddress, ...relayLinkSlot.hands }))
   sendToSession({ type: 'rememberedEnablingLoaded', isRememberedEnabled: isStartupAgentApiEnabled() }, null)
 
   /** @purity semi-pure-mutable */
@@ -681,7 +717,7 @@ export function frameLoop(
     // value would make the installer overwrite a reference already handed out.
     const isEnabled = isAgentApiEnabledIn(session)
     writeBrowserStored('S-99b', String(isEnabled), () => raiseNotice(BROWSER_STORAGE_REFUSED_REASON, null))
-    agentApiEnablingWatch?.(isEnabled)
+    agentApiEnablingWatch?.(isEnabled, true)
   }
 
   const snapshotSource = snapshotSourceOf(parts)
@@ -745,12 +781,11 @@ export function frameLoop(
     /** @purity semi-pure-mutable */
     agentApiSeams: () => agentApiSeamsOf(parts, snapshotSource, changeWatchers),
     /** @purity non-pure */
-    watchAgentApiEnabling(watch: (isEnabled: boolean) => void): void {
+    watchAgentApiEnabling(watch: (isEnabled: boolean, isPressed: boolean) => void): void {
       agentApiEnablingWatch = watch
-      if (isAgentApiEnabledIn(session)) watch(true)
+      if (isAgentApiEnabledIn(session)) watch(true, false)
     },
-    holdRelayLink: relayLinkSlot.hold,
-    sendRelayLinkEvent: (event) => sendToSession(event, null),
+    ...relayConnection.loopMembers,
     /** @purity non-pure */
     raiseStartupNotice(reason: StartupNoticeReason, affectedCount: number | null = null): void {
       if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotice(reason, affectedCount)
@@ -763,15 +798,16 @@ export function frameLoop(
       sendToSession({ type: 'fullScreenChanged', isFullScreen }, frameValues.read())
       if (session !== before && isSizeSettled(environment)) ask(parts)
     },
+    ...openingPaletteMembersOf(hands),
     /** @purity non-pure */
-    pressContinued(): void {
-      if (isSizeSettled(environment)) ask(parts)
-    },
+    pressContinued: () => void (isSizeSettled(environment) && ask(parts)),
+    /** @purity non-pure */
+    tableRowsMoved: () => owePartReread(parts),
+    /** @purity semi-pure-mutable */
+    isPressDraggedPast: (at) => isHeldPressDraggedPast(pointerPress, at),
     // Why: the store took the file in its capture listener; a host with no store still wakes (FT-1).
     /** @purity non-pure */
-    fileDropped(): void {
-      askToOpenDroppedFile(hands)
-    },
+    fileDropped: () => askToOpenDroppedFile(hands),
     // Spec: OP-17, T-280
     /** @purity non-pure */
     fileDragMoved(isOver: boolean): void {
@@ -780,6 +816,30 @@ export function frameLoop(
       if (session !== before && isSizeSettled(environment)) ask(parts)
     },
   }
+}
+
+// Spec: IMPS-2092, IMPS-1837
+// Why: the same step the IC-75 press takes, sent only to a palette shown expanded; true when it moved.
+/** @purity non-pure */
+function openingPaletteMembersOf(hands: FrameLoopHands): Pick<FrameLoop, 'minimizeOpeningPalette'> {
+  return {
+    /** @purity non-pure */
+    minimizeOpeningPalette(): boolean {
+      const palette = hands.readSession().screen.currentPaletteDisplayState
+      if (palette.kind !== 'shown' || palette.child.kind !== 'expanded') return false
+      hands.sendToSession({ type: 'paletteMinimizeToggled' }, hands.readValues())
+      hands.ask()
+      return true
+    },
+  }
+}
+
+// Spec: HF-21, S-208
+// Why: the translator's own press and threshold, so a task group name's link and its drag part at one distance.
+/** @purity semi-pure-mutable */
+function isHeldPressDraggedPast(pointerPress: PointerPressHold, at: { readonly x: number; readonly y: number }): boolean {
+  const pressed = pointerPress.pressed()
+  return pressed !== null && hasDraggedPastThreshold(pressed, at)
 }
 
 // <generated -- do not edit by hand>
@@ -793,3 +853,22 @@ export const NOT_STORED_SCROLLBAR_SIZES: {
   'S-205': 8,
 }
 // </generated>
+
+// Spec: IMPS-2084, IMPS-1762, IMPS-1763, IMPS-1764, IMPS-1765, IMPS-2055, NC-12, FT-3
+// Why: a thicker bar shrinks only the probe's content box, so outer width minus the notice's content width is the bar.
+// Trap: the probe hides by visibility, never display:none, which no notice reaches; with no border or padding outer minus content is the bar.
+/** @purity non-pure */
+export function watchScrollbarProbe(probe: Element, probeOuterPx: number, startupDefaultPx: number, floorPx: number, onThickness: () => void): () => number {
+  const thicknessOf = (environmentDefault: number): number => Math.max(environmentDefault / 2, floorPx)
+  let thicknessPx = thicknessOf(startupDefaultPx)
+  if (typeof ResizeObserver === 'undefined') return () => thicknessPx
+  new ResizeObserver(/** @purity non-pure */ (entries) => {
+    const box = entries[entries.length - 1]?.contentBoxSize?.[0]
+    if (box === undefined) return
+    const next = thicknessOf(probeOuterPx - box.inlineSize)
+    if (next === thicknessPx) return
+    thicknessPx = next
+    onThickness()
+  }).observe(probe, { box: 'content-box' })
+  return () => thicknessPx
+}

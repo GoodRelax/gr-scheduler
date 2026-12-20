@@ -11,7 +11,7 @@ import {
   type PointerAnswers,
   type PointerWalk,
 } from '../../entity/layout-engine/item-hit-area/item-hit-area'
-import type { ScheduleGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { ScreenSession, ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { PointerInput } from '../../adapter/input-command-translator/input-command-translator'
@@ -90,10 +90,11 @@ interface HintTarget {
 
 const NO_HINT_TARGET: HintTarget = { icon: null, iconRow: null, hint: null, scrollbarAxis: null }
 
-// Spec: EZ-2
+// Spec: EZ-2, IMPS-2031
 /** @purity pure */
 function iconRowOf(partUnderPointer: ScreenPart | null): string | null {
-  return partUnderPointer === null || partUnderPointer.entry === null ? null : partUnderPointer.taskGroupId
+  if (partUnderPointer === null || partUnderPointer.entry === null) return null
+  return partUnderPointer.hyperlinkFigure ?? partUnderPointer.taskGroupId
 }
 
 // Spec: EZ-2, EZ-6, FR-037, IN-3
@@ -108,7 +109,7 @@ function hintTargetOf(partUnderPointer: ScreenPart | null, hint: HintHolder | nu
 }
 
 interface HintWalk {
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly at: PointerPoint
   readonly holder: HintHolder | null
 }
@@ -174,7 +175,15 @@ export function underPointerHoldOf() {
       hintReleasedEntry = hintReleasedEntryAfter(hintReleasedEntry, input, isHeld, entryUnder)
     },
     /** @purity non-pure */
-    walkOver(geometry: ScheduleGeometry, landed: Parameters<typeof pointerWalkOf>[2]): PointerWalk {
+    holdPartStill(part: ScreenPart | null): boolean {
+      if (isSameScreenPart(part, partUnderPointer)) return false
+      partUnderPointer = part
+      const entryUnder = partUnderPointer?.entry ?? null
+      hintReleasedEntry = entryUnder === hintReleasedEntry ? hintReleasedEntry : null
+      return true
+    },
+    /** @purity non-pure */
+    walkOver(geometry: DrawnGeometry, landed: Parameters<typeof pointerWalkOf>[2]): PointerWalk {
       if (pointerWalk?.geometry !== geometry || pointerWalk.landed !== landed) {
         pointerWalk = pointerWalkOf(geometry, grabSizesOf(), landed)
       }
@@ -228,4 +237,18 @@ export function noteHintTarget(parts: Pick<FrameLoopParts, 'underPointer' | 'beg
   underPointer.holdHintTarget(next)
   parts.beginHintTargetDwell()
   parts.sendToSession(HINT_TARGET_CHANGED, frame)
+}
+
+// Spec: IN-3, SV-14
+// Why: a key (Esc closing a window) can take the part from under a still pointer, so read it again after each draw.
+/** @purity non-pure */
+export function rereadPartAfterDraw(
+  parts: Pick<FrameLoopParts, 'underPointer' | 'pointerPress' | 'screen' | 'beginHintTargetDwell' | 'sendToSession'>,
+  frame: FrameValues,
+): void {
+  const { underPointer, screen } = parts
+  const at = underPointer.pointerAt()
+  if (at === null || screen === undefined || parts.pointerPress.pressed() !== null) return
+  if (!underPointer.holdPartStill(screen.surface.readScreenPartAt(at.x, at.y))) return
+  noteHintTarget(parts, frame)
 }

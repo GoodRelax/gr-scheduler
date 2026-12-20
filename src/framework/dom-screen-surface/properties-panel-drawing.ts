@@ -16,14 +16,28 @@ import {
   NOT_STORED_PROPERTY_FIELD_SIZES,
   NOT_STORED_WHEEL_UNITS,
   PAINT,
-  SCREEN_COLORS,
   STYLE,
   anchoredEntry,
   commandEntry,
   made,
 } from './dom-screen-surface'
+import { colorFieldElements, forgetClosedCustomColor, forgetCustomColor, swatchFieldElements } from './color-field-drawing'
 import type { TextEntryControl } from './field-editing'
-import { CONTROL_KEYS, CONTROL_PICKS, isEnterTyped, SETTLED_AS_ONE_ATTRIBUTE, TYPED_CONTROLS, TYPED_ROWS } from './field-editing'
+import {
+  CONTROL_KEYS,
+  CONTROL_PICKS,
+  FIELD_ROW_ATTRIBUTE,
+  HOST_CHANGE,
+  HOST_CLICK,
+  SETTLED_AS_ONE_ATTRIBUTE,
+  TYPED_CONTROLS,
+  TYPED_ROWS,
+  commitOnPress,
+  fieldIdentityOf,
+  isEnterTyped,
+  letGoOnChange,
+  markChosen,
+} from './field-editing'
 
 // Spec: IMPS-30
 /** @purity pure */
@@ -422,7 +436,7 @@ function scrollingAncestorOf(field: Element): HTMLElement | null {
 
 // Spec: IMPS-1519
 /** @purity semi-pure-mutable */
-function wheelLinePx(wheel: WheelEvent, scroller: HTMLElement): number {
+export function wheelLinePx(wheel: WheelEvent, scroller: HTMLElement): number {
   if (wheel.deltaMode === wheel.DOM_DELTA_PAGE) return scroller.clientHeight
   if (wheel.deltaMode === wheel.DOM_DELTA_LINE) return NOT_STORED_WHEEL_UNITS['S-514']
   return 1
@@ -450,331 +464,6 @@ function optionElement(host: Document, value: string, choice: string): HTMLEleme
   return option
 }
 
-type ColorField = NonNullable<PropertyControl['color']>
-
-type ColorName = NonNullable<ColorField['names']>[number]
-
-type ColorEntrance = ColorField['theme']
-
-// Trap: the light side only: S-336 and S-337 hold one color for both themes, and a row that
-// split them would need the theme passed down to this side.
-/** @purity pure */
-function checkerColor(row: 'S-336' | 'S-337'): string {
-  return SCREEN_COLORS[row]?.light ?? ''
-}
-
-const UNSET_COLOR_VALUE = ''
-// Trap: change with NOT_DRAWN in svg-renderer.ts; a mismatch paints transparent as the ink color.
-const TRANSPARENT_PAINT = 'none'
-const CHECKER_TILE_SPAN = 2
-const SWATCH_BORDER_PX = 1
-const COLOR_CHOICE_ATTRIBUTE = 'data-color-choice'
-const HOST_CHANGE = 'change'
-const HOST_CLICK = 'click'
-const PRESSED_ATTRIBUTE = 'aria-pressed'
-const PRESSED_VALUE = 'true'
-const FIELD_ROW_ATTRIBUTE = 'data-field-row'
-const CHOSEN_ATTRIBUTE = 'data-color-chosen'
-
-// Spec: CV-9, S-335, S-336, S-337
-/** @purity pure */
-function checkerPattern(side: string): string {
-  const tile = `calc(${side} * ${CHECKER_TILE_SPAN} / ${NOT_STORED_PROPERTY_FIELD_SIZES['S-335']})`
-  return (
-    `repeating-conic-gradient(${checkerColor('S-337')} 0 25%, ${checkerColor('S-336')} 0 50%)` +
-    ` 0 0/${tile} ${tile}`
-  )
-}
-
-/** @purity pure */
-function swatchPaint(paint: string, side: string): string {
-  return paint === TRANSPARENT_PAINT ? `background:${checkerPattern(side)};` : `background:${paint};`
-}
-
-// Trap: read PAINT at the call; this file is imported by dom-screen-surface.ts, so a
-// module-level read of it sees nothing.
-/** @purity pure */
-function choiceSwatchBorder(): string {
-  return `border:${SWATCH_BORDER_PX}px solid ${PAINT.rule};`
-}
-
-/** @purity pure */
-function swatchBox(side: string): string {
-  return `display:inline-block;box-sizing:border-box;flex:none;width:${side};height:${side};vertical-align:middle;`
-}
-
-// Spec: CV-9, S-186
-/** @purity pure */
-function choiceSide(): string {
-  return `${fieldSizes().controlMinHeight}px`
-}
-
-// Spec: CV-9, S-530, S-531, S-147, IMPS-163
-/** @purity pure */
-function chosenOutline(isChosen: boolean): string {
-  if (!isChosen) return ''
-  const sizes = NOT_STORED_PROPERTY_FIELD_SIZES
-  return `outline:${sizes['S-530']}px solid ${PAINT.ink};outline-offset:${sizes['S-531']}px;`
-}
-
-/** @purity non-pure */
-function markChosen(entry: HTMLElement, isChosen: boolean): void {
-  if (!isChosen) return
-  entry.setAttribute(PRESSED_ATTRIBUTE, PRESSED_VALUE)
-  entry.setAttribute(CHOSEN_ATTRIBUTE, 'true')
-}
-
-// Spec: CV-9, T-294
-/** @purity pure */
-function paletteNamesOf(control: PropertyControl): readonly string[] {
-  const words = control.choices ?? []
-  const customWord = control.color?.customWord
-  return (control.choiceValues ?? []).filter(
-    (value, at) => value !== UNSET_COLOR_VALUE && words[at] !== customWord,
-  )
-}
-
-// Why: the one field whose host color input stands; only a press on the custom entrance opens it.
-const openCustomColor: { identity: string | null } = { identity: null }
-
-/** @purity pure */
-function colorFieldIdentity(row: string, control: PropertyControl): string {
-  return `${row}|${JSON.stringify(control.key)}`
-}
-
-// Spec: CV-9, CV-4
-// Why: the custom entrance commits one #rrggbb; the translator writes it to the side being drawn.
-/** @purity non-pure */
-function hostColorInput(host: Document, row: string, control: PropertyControl, color: ColorField): HTMLElement {
-  const custom = made(host, 'input', propertyColorStyle())
-  custom.setAttribute('type', 'color')
-  custom.setAttribute('title', color.customWord)
-  custom.setAttribute('aria-label', color.customWord)
-  custom.setAttribute('data-field-row', row)
-  custom.setAttribute('data-color-custom', 'true')
-  if (color.customValue !== '') (custom as HTMLInputElement).value = color.customValue
-  CONTROL_KEYS.set(custom, { row, key: control.key })
-  letGoOnChange(custom)
-  return custom
-}
-
-// Why: a host input or check keeps the focus after its change; held, it stops the panel's redraw (CV-9, MH-2).
-/** @purity non-pure */
-function letGoOnChange(entry: HTMLElement): void {
-  if (typeof entry.addEventListener !== 'function') return
-  entry.addEventListener(HOST_CHANGE, /** @purity non-pure */ () => {
-    if (typeof entry.blur === 'function') entry.blur()
-  })
-}
-
-// Spec: CV-9, IF-9
-// Why: a press reaches the panel's change listener as a choice from the list did, then lets the
-// focus go, which would otherwise hold the panel and leave it stale.
-/** @purity non-pure */
-function commitOnPress(entry: HTMLElement): void {
-  if (typeof entry.addEventListener !== 'function') return
-  entry.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
-    openCustomColor.identity = null
-    if (typeof entry.dispatchEvent === 'function') {
-      entry.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
-    }
-    if (typeof entry.blur === 'function') entry.blur()
-  })
-}
-
-/** @purity non-pure */
-function swatchButton(host: Document, row: string, style: string, hint: string): HTMLElement {
-  const entry = made(host, 'button', style)
-  entry.setAttribute('type', 'button')
-  entry.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-  entry.setAttribute('title', hint)
-  entry.setAttribute('aria-label', hint)
-  return entry
-}
-
-// Spec: CV-9, T-294, IMPS-165
-/** @purity non-pure */
-function colorChoiceElement(host: Document, row: string, control: PropertyControl, name: string): HTMLElement {
-  const at = (control.choiceValues ?? []).indexOf(name)
-  if (at < 0) return made(host, 'span', swatchBox(choiceSide()))
-  const paint = (control.color?.swatches ?? control.swatches)?.[at] ?? ''
-  const isChosen = control.text === name
-  const style = swatchBox(choiceSide()) + swatchPaint(paint, choiceSide()) + choiceSwatchBorder() + chosenOutline(isChosen)
-  const choice = swatchButton(host, row, style, control.choices?.[at] ?? name)
-  choice.setAttribute('value', name)
-  ;(choice as HTMLButtonElement).value = name
-  choice.setAttribute(COLOR_CHOICE_ATTRIBUTE, name)
-  markChosen(choice, isChosen)
-  CONTROL_KEYS.set(choice, { row, key: control.key })
-  commitOnPress(choice)
-  return choice
-}
-
-// Spec: CV-9, T-294
-/** @purity pure */
-function paletteOrderOf(control: PropertyControl, color: ColorField): readonly ColorName[] {
-  return color.names ?? paletteNamesOf(control).map((name) => ({ name, isOffered: true }))
-}
-
-/** @purity pure */
-function transparentOf(control: PropertyControl, color: ColorField): ColorName {
-  const listed = paletteOrderOf(control, color).find((one) => one.name === color.transparentName)
-  return listed ?? { name: color.transparentName, isOffered: false }
-}
-
-// Spec: CV-9
-// Why: an unoffered name keeps its place as an empty slot, so a color stays where it is learned.
-/** @purity non-pure */
-function colorSlotElement(host: Document, row: string, control: PropertyControl, one: ColorName): HTMLElement {
-  if (!one.isOffered) return made(host, 'span', swatchBox(choiceSide()))
-  return colorChoiceElement(host, row, control, one.name)
-}
-
-// Spec: CV-9, S-338, S-368
-/** @purity pure */
-function colorGridStyle(perLine: number): string {
-  return (
-    `display:grid;grid-template-columns:repeat(${perLine},max-content);` +
-    `gap:${fieldSizes().taskGroupGap}px;`
-  )
-}
-
-// Spec: CV-9
-/** @purity pure */
-function glyphSwatchStyle(entrance: ColorEntrance, isChosen: boolean): string {
-  const ground = entrance.paint === null ? `background:${PAINT.ground};` : swatchPaint(entrance.paint, choiceSide())
-  const ink = entrance.ink === '' ? PAINT.ink : entrance.ink
-  return (
-    swatchBox(choiceSide()) + ground + choiceSwatchBorder() + chosenOutline(isChosen) +
-    `display:inline-flex;align-items:center;justify-content:center;padding:0;font:inherit;line-height:1;color:${ink};`
-  )
-}
-
-/** @purity non-pure */
-function customEntryElement(
-  host: Document,
-  row: string,
-  control: PropertyControl,
-  color: ColorField,
-  slot: HTMLElement,
-): HTMLElement {
-  const isChosen = control.text !== UNSET_COLOR_VALUE && !paletteNamesOf(control).includes(control.text) &&
-    control.text !== color.transparentName
-  const entry = swatchButton(host, row, glyphSwatchStyle(color.custom, isChosen), color.custom.hint)
-  entry.setAttribute('data-color-custom-entry', 'true')
-  entry.textContent = color.custom.glyph
-  markChosen(entry, isChosen)
-  if (typeof entry.addEventListener !== 'function') return entry
-  entry.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
-    openCustomColor.identity = colorFieldIdentity(row, control)
-    slot.replaceChildren(hostColorInput(host, row, control, color))
-    if (typeof entry.blur === 'function') entry.blur()
-  })
-  return entry
-}
-
-// Spec: CV-9, CV-5, FR-007
-/** @purity non-pure */
-function themeEntryElement(host: Document, row: string, control: PropertyControl, color: ColorField): HTMLElement {
-  const isChosen = control.text === UNSET_COLOR_VALUE
-  const entry = swatchButton(host, row, glyphSwatchStyle(color.theme, isChosen), color.theme.hint)
-  entry.setAttribute('value', UNSET_COLOR_VALUE)
-  ;(entry as HTMLButtonElement).value = UNSET_COLOR_VALUE
-  entry.setAttribute('data-color-theme-entry', 'true')
-  entry.textContent = color.theme.glyph
-  markChosen(entry, isChosen)
-  CONTROL_KEYS.set(entry, { row, key: control.key })
-  commitOnPress(entry)
-  return entry
-}
-
-// Spec: CV-9
-// Why: a field that refuses transparent keeps the slot empty, so the custom entrance stays in its place.
-/** @purity non-pure */
-function transparentEntryElement(host: Document, row: string, control: PropertyControl, color: ColorField): HTMLElement {
-  const word = color.transparentWord
-  if (word === undefined || !transparentOf(control, color).isOffered) {
-    const slot = made(host, 'span', swatchBox(choiceSide()))
-    slot.setAttribute('data-color-transparent-slot', 'true')
-    return slot
-  }
-  const isChosen = control.text === color.transparentName
-  const style = swatchBox(choiceSide()) + swatchPaint(TRANSPARENT_PAINT, choiceSide()) + choiceSwatchBorder() + chosenOutline(isChosen)
-  const entry = swatchButton(host, row, style, word)
-  entry.setAttribute('value', color.transparentName)
-  ;(entry as HTMLButtonElement).value = color.transparentName
-  entry.setAttribute(COLOR_CHOICE_ATTRIBUTE, color.transparentName)
-  markChosen(entry, isChosen)
-  CONTROL_KEYS.set(entry, { row, key: control.key })
-  commitOnPress(entry)
-  return entry
-}
-
-// Why: MK-13 focuses a color field (JDG-410), which takes no text: the value's swatch, else the first.
-/** @purity non-pure */
-function holdColorFocusTarget(
-  focusByRow: Map<string, TextEntryControl> | null,
-  row: string,
-  slots: readonly HTMLElement[],
-): void {
-  const swatches = slots.filter((one) => one.getAttribute(FIELD_ROW_ATTRIBUTE) === row)
-  const target = swatches.find((one) => one.getAttribute(PRESSED_ATTRIBUTE) === PRESSED_VALUE) ?? swatches[0]
-  if (focusByRow === null || target === undefined || focusByRow.has(row)) return
-  focusByRow.set(row, target as HTMLElement & TextEntryControl)
-}
-
-// Spec: CV-9, CV-4, S-338, IMPS-33, IMPS-34
-/** @purity non-pure */
-function colorFieldElements(
-  host: Document,
-  row: string,
-  control: PropertyControl,
-  focusByRow: Map<string, TextEntryControl> | null,
-): readonly HTMLElement[] {
-  const color = control.color
-  if (color === undefined) return []
-  const perLine = NOT_STORED_PROPERTY_FIELD_SIZES['S-338']
-  const named = paletteOrderOf(control, color).filter((one) => one.name !== color.transparentName)
-  const slots = named.map((one) => colorSlotElement(host, row, control, one))
-  const slot = made(host, 'span', 'flex:1 1 100%;')
-  if (openCustomColor.identity === colorFieldIdentity(row, control)) {
-    slot.append(hostColorInput(host, row, control, color))
-  }
-  const theme = themeEntryElement(host, row, control, color)
-  const transparent = transparentEntryElement(host, row, control, color)
-  const custom = customEntryElement(host, row, control, color, slot)
-  const grid = made(host, 'div', colorGridStyle(perLine + 2))
-  grid.append(...slots.slice(0, perLine), theme, made(host, 'span', ''), ...slots.slice(perLine), transparent, custom)
-  holdColorFocusTarget(focusByRow, row, [...slots, theme, transparent, custom])
-  const palette = made(host, 'div', 'flex:1 1 100%;display:flex;flex-wrap:wrap;')
-  palette.setAttribute('data-color-palette', row)
-  palette.setAttribute('data-field-kind', control.kind)
-  palette.append(grid, slot)
-  return [palette]
-}
-
-// Spec: IMPS-155, IMPS-162, IMPS-166, IMPS-167
-/** @purity non-pure */
-function swatchFieldElements(
-  host: Document,
-  field: PropertyField,
-  control: PropertyControl,
-  focusByRow: Map<string, TextEntryControl> | null,
-): readonly HTMLElement[] {
-  const grid = made(host, 'div', colorGridStyle(NOT_STORED_PROPERTY_FIELD_SIZES['S-368']))
-  const slots = (control.choiceValues ?? []).map((value) => colorChoiceElement(host, field.row, control, value))
-  grid.append(...slots)
-  holdColorFocusTarget(focusByRow, field.row, slots)
-  const palette = made(host, 'div', 'flex:1 1 100%;')
-  palette.setAttribute('data-color-palette', field.row)
-  palette.setAttribute('data-field-kind', control.kind)
-  palette.append(grid)
-  if ((control.choiceValues ?? []).includes(control.text)) return [palette]
-  const shown = made(host, 'span', 'flex:1 1 100%;')
-  shown.textContent = field.text
-  return [palette, shown]
-}
-
 // Spec: FX-7
 /** @purity non-pure */
 function pressElement(host: Document, row: string, control: PropertyControl, word: string): HTMLElement {
@@ -787,19 +476,8 @@ function pressElement(host: Document, row: string, control: PropertyControl, wor
   ;(entry as HTMLButtonElement).value = control.text
   markControl(entry, control)
   CONTROL_KEYS.set(entry, { row, key: control.key })
-  commitOnPress(entry)
+  commitOnPress(entry, forgetCustomColor)
   return entry
-}
-
-// Why: a field no longer described closes its host color input, so it stands only after a press.
-/** @purity non-pure */
-function forgetClosedCustomColor(description: PropertiesPanel): void {
-  const standing = description.fields.flatMap((field) =>
-    field.controls.map((control) => colorFieldIdentity(field.row, control)),
-  )
-  if (openCustomColor.identity !== null && !standing.includes(openCustomColor.identity)) {
-    openCustomColor.identity = null
-  }
 }
 
 // Why: the open list, its narrowing and order outlive the redraw after each check; the filter regains the focus.
@@ -1008,7 +686,7 @@ function assigneeDropdownElements(
   combo: AssigneeComboOf,
   typedByRow: Map<string, TextEntryControl> | null,
 ): readonly HTMLElement[] {
-  const identity = colorFieldIdentity(row, control)
+  const identity = fieldIdentityOf(row, control)
   const field = made(host, 'span', 'display:flex;flex-direction:column;flex:1 1 100%;min-width:0;')
   field.setAttribute(ASSIGNEE_FIELD_ATTRIBUTE, row)
   const word = made(host, 'span', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;')
@@ -1140,7 +818,7 @@ function linkFieldElements(host: Document, row: string, control: PropertyControl
   unlink.textContent = UNLINK_GLYPH
   unlink.setAttribute(FIELD_ROW_ATTRIBUTE, row)
   CONTROL_KEYS.set(unlink, { row, key: control.key })
-  commitOnPress(unlink)
+  commitOnPress(unlink, forgetCustomColor)
   return [name, unlink]
 }
 
@@ -1270,7 +948,7 @@ function choiceLinesElement(host: Document, [head, place]: readonly [string, str
 // a press on the field opens the list under it, a press on a choice commits it as a list choice does.
 /** @purity non-pure */
 function twoLineChoiceElement(host: Document, row: string, control: PropertyControl, choiceLines: ChoiceLines): HTMLElement {
-  const identity = colorFieldIdentity(row, control)
+  const identity = fieldIdentityOf(row, control)
   const values = control.choiceValues ?? []
   const field = made(host, 'span', twoLineFieldStyle(control))
   field.setAttribute(TWO_LINE_CHOICE_ATTRIBUTE, row)

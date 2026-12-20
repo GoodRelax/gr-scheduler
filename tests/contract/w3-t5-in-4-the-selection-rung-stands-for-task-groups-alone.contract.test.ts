@@ -28,7 +28,7 @@ const IN_4_BOTH_SELECTIONS =
 
 type Loose = Record<string, unknown>
 
-const BUILT_VERSION: string = startupTemplate.schemaVersionUtc
+const BUILT_VERSION: string = startupTemplate.grsJsonVersion
 
 /** @purity pure */
 function templateDocument(): Document {

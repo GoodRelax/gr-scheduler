@@ -205,6 +205,20 @@ def check_generators(root, rel, generators):
                  'or fix the manuscript:' % rel] + report)
 
 
+GQA_TOOL = 'tools/gqa_id_check.py'
+
+
+def check_gqa(root, rel):
+    """An owner GQA keeps BGQA<N> on line 1 while a question waits (owner 2026-12-12)."""
+    if not os.path.exists(os.path.join(root, GQA_TOOL)):
+        return could_not_run('%s is missing' % GQA_TOOL)
+    code, out = run(root, [GQA_TOOL, rel])
+    if code == 0:
+        return 0
+    return tell(['%s was just written and its GQA ID is wrong or missing:' % rel]
+                + out.splitlines()[:SHOWN_LINES])
+
+
 def main():
     try:
         data = json.load(io.TextIOWrapper(sys.stdin.buffer, encoding='utf-8'))
@@ -228,6 +242,8 @@ def main():
         generators = GENERATORS.get(rel.rsplit('/', 1)[1])
         if generators:
             return check_generators(root, rel, generators)
+    if rel.startswith('docs/development-records/owner-qa/goodrelax-qa-') and rel.count('/') == 3:
+        return check_gqa(root, rel)
     if rel in ARTIFACT_GENERATORS:
         return check_generators(root, rel, ARTIFACT_GENERATORS[rel])
     return 0

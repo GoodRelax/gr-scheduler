@@ -204,7 +204,7 @@ function focusTwinAmong(layer: Element, mark: FocusMark, wordFieldAttribute: str
   const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
   const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
   const target = twin ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
-  target?.focus()
+  target?.focus({ preventScroll: true })
 }
 
 // Spec: IN-4, SV-14
@@ -258,6 +258,26 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
   }
 }
 
+export type PaintRead = () => (() => void) | void
+
+const paintReadsOf = new WeakMap<object, PaintRead[]>()
+
+// Spec: IMPS-2055, IMPS-2061
+// Why: the next paint runs every read, then the writes they return; a host with none runs both at once.
+/** @purity non-pure */
+export function atNextPaint(read: PaintRead): void {
+  const raf = globalThis.requestAnimationFrame
+  if (typeof raf !== 'function') return void read()?.()
+  const asked = paintReadsOf.get(raf)
+  if (asked !== undefined) return void asked.push(read)
+  const reads = [read]
+  paintReadsOf.set(raf, reads)
+  raf(/** @purity non-pure */ () => {
+    paintReadsOf.delete(raf)
+    for (const write of reads.map((one) => one())) write?.()
+  })
+}
+
 type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
 
 export interface WindowReaders {
@@ -270,6 +290,8 @@ export interface WindowReaders {
   // Why: asked on every input; it also notes a window field's value the first time the focus is found in it.
   readonly noteTextEntryFocus: () => boolean
   readonly takeBackTextEntry: () => boolean
+  readonly readPastedRelayAddress: () => string
+  readonly atNextPaint: (read: PaintRead) => void
 }
 
 interface TableWindowInput {
@@ -286,7 +308,7 @@ export function windowReadersOf(
   propertiesPanel: Element,
   painters: {
     readonly search: TableWindowInput; readonly report: TableWindowInput; readonly resourceList: TableWindowInput
-    readonly fields: Pick<TableWindowInput, 'takeBackTextEntry'> & { readonly isTextEntryFocused: () => boolean }
+    readonly fields: Pick<TableWindowInput, 'takeBackTextEntry'> & { readonly isTextEntryFocused: () => boolean; readonly readPastedRelayAddress: () => string }
   },
 ): WindowReaders {
   /** @purity semi-pure-mutable */
@@ -315,6 +337,6 @@ export function windowReadersOf(
   const takeBackTextEntry = (): boolean => tableWindows.some((one) => one.takeBackTextEntry()) || painters.fields.takeBackTextEntry()
   return {
     readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput,
-    noteTextEntryFocus, takeBackTextEntry,
+    noteTextEntryFocus, takeBackTextEntry, readPastedRelayAddress: painters.fields.readPastedRelayAddress, atNextPaint,
   }
 }

@@ -10,11 +10,12 @@ import type { IconId, ScreenPart, ScreenSurface } from '../../src/adapter/screen
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { BarGeometry, Point, ScheduleGeometry, TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { BarGeometry, Point, DrawnGeometry, TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 export const groupIdOf = (index: number): string => `39400000-0000-4000-8000-${String(index).padStart(12, '0')}`
 
@@ -103,7 +104,7 @@ export interface Stage {
   // Why: presses the one palette entry the stage was built with -- the dependency line unless another was named.
   arm(): void
   drag(from: Point, to: Point): void
-  geometry(): ScheduleGeometry
+  geometry(): DrawnGeometry
 }
 
 /** @purity non-pure */
@@ -135,7 +136,7 @@ export function stage(document: Document, paletteEntry: IconId = DEPENDENCY_ARMI
           }
         : null,
   }
-  const loop = frameLoop({ showSvg: (svg: string) => void pictures.push(svg) } as never, document, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)) } as never, document, SCREEN, {
     surface,
     language: 'en',
   })
@@ -171,7 +172,7 @@ export function stage(document: Document, paletteEntry: IconId = DEPENDENCY_ARMI
 }
 
 /** @purity pure */
-export function drawnTaskOf(geometry: ScheduleGeometry, uid: number): TaskGeometry {
+export function drawnTaskOf(geometry: DrawnGeometry, uid: number): TaskGeometry {
   const found = geometry.tasks.find((one) => one.taskUid === uid)
   if (found === undefined) throw new Error(`Task ${String(uid)} is not in this frame`)
   return found
@@ -188,10 +189,10 @@ export function boxOfBar(bar: BarGeometry | null, what: string): ScreenRect {
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y }
 }
 
-export const planBoxOf = (geometry: ScheduleGeometry, uid: number): ScreenRect =>
+export const planBoxOf = (geometry: DrawnGeometry, uid: number): ScreenRect =>
   boxOfBar(drawnTaskOf(geometry, uid).plan, `Task ${String(uid)} plan`)
 
-export const actualBoxOf = (geometry: ScheduleGeometry, uid: number): ScreenRect =>
+export const actualBoxOf = (geometry: DrawnGeometry, uid: number): ScreenRect =>
   boxOfBar(drawnTaskOf(geometry, uid).actual, `Task ${String(uid)} actual`)
 
 export const midY = (box: ScreenRect): number => box.y + box.height / 2

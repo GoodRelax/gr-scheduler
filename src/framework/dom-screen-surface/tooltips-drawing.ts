@@ -3,9 +3,11 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import type {
-  Tooltip,
-  TooltipAnchor,
+import {
+  UI_PART_NAMES,
+  type ScreenPart,
+  type Tooltip,
+  type TooltipAnchor,
 } from '../../adapter/screen-renderer/screen-renderer'
 import {
   NOT_STORED_HELP_SIZES,
@@ -264,6 +266,7 @@ export function tooltipAnchorTable(root: HTMLElement) {
       if (found !== undefined) return found
     }
     if (anchor.kind !== 'icon' || anchor.taskGroupId !== undefined) return undefined
+    if (anchor.hyperlinkFigure !== undefined) return hyperlinkMarkOf(root.ownerDocument, anchor.hyperlinkFigure)
     return root.querySelector<HTMLElement>(`[data-icon="${anchor.icon}"]`) ?? undefined
   }
 
@@ -318,4 +321,30 @@ function readoutStyle(x: number, y: number): string {
     `${STYLE.tooltip}font-size:${size};` +
     `pointer-events:none;white-space:nowrap;max-width:none;left:${x}px;top:${y}px;`
   )
+}
+
+// Spec: IMPS-2031, EZ-2
+// Why: the mark SvgRenderer draws on the Schedule Canvas, which lies outside the surface's own tree.
+const HYPERLINK_MARK = '[data-grs-hyperlink="icon"]'
+const HYPERLINK_ICON = 'IC-171'
+
+/** @purity semi-pure-mutable */
+function hyperlinkMarkOf(host: Document, figure: string): HTMLElement | undefined {
+  for (const mark of host.querySelectorAll<HTMLElement>(HYPERLINK_MARK)) {
+    if (mark.getAttribute('data-figure') === figure) return mark
+  }
+  return undefined
+}
+
+// Spec: IMPS-2031, EZ-2, U-32
+// Why: answered as the icon IC-171 on the Schedule Canvas, so EZ-2 shows its hint as for every other icon;
+// the figure key tells one task's or comment box's mark from another's.
+/** @purity semi-pure-mutable */
+export function hyperlinkMarkPartOf(first: Element | null): ScreenPart | null {
+  const figure = first?.closest(HYPERLINK_MARK)?.getAttribute('data-figure') ?? null
+  if (figure === null) return null
+  return {
+    part: UI_PART_NAMES['U-32'], entry: HYPERLINK_ICON, format: null, taskGroupId: null, resourceUid: null,
+    dividerPanel: null, noticeDismissKey: null, hyperlinkFigure: figure,
+  }
 }

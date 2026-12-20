@@ -167,7 +167,7 @@ function bench(statusDate: string | null): Bench {
     shownTasks: undefined,
     appShell: undefined,
     writerName,
-    schemaVersion: String(state.document.schemaVersionUtc),
+    schemaVersion: String(state.document.grsJsonVersion),
   }
   return { api: installAgentApi(wiring), state }
 }

@@ -140,7 +140,7 @@ export function oneTaskGroupDocument(title: string, rowId: string, uid: number):
   const { statusDate: _statusDate, ...project } = structuredClone(template['scheduleData'].project) as Record<string, unknown>
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: structuredClone(template['documentStamp']),
     documentSettings: structuredClone(template['documentSettings']),
     scheduleData: {
@@ -334,6 +334,9 @@ export interface StageOptions {
   readonly appShell?: AppShellSource
   readonly clipboard?: Clipboard
   readonly rasterizer?: Rasterizer
+  // Why: a stand-in for the host's text entries (CR-882 reads the pasted relay address through it).
+  readonly readPastedRelayAddress?: () => string
+  readonly openInNewTab?: (address: string) => void
 }
 
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }
@@ -367,10 +370,10 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
   const browser = standInBrowser()
   const store = fileSystemAccessFileStore(browser.environment)
   const loop = frameLoop(
-    { showSvg: () => undefined } as any,
+    { showBeneathPicture: () => undefined } as any,
     options.document ?? here(),
     SCREEN,
-    { surface, language: 'ja' },
+    { surface, language: 'ja', ...(options.readPastedRelayAddress === undefined ? {} : { readPastedRelayAddress: options.readPastedRelayAddress }), ...(options.openInNewTab === undefined ? {} : { openInNewTab: options.openInNewTab }) },
     store,
     undefined,
     options.clipboard,

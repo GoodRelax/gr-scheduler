@@ -174,7 +174,7 @@ const SCHEDULE = {
 const documentOf = (settings: Loose): Document =>
   ({
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: settings,
     scheduleData: SCHEDULE,

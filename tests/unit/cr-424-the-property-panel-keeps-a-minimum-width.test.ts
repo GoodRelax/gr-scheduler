@@ -108,7 +108,7 @@ function oneTaskDocument(): Document {
   const { statusDate: _statusDate, ...project } = scheduleData['project']
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersionUtc: TEMPLATE.schemaVersionUtc,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: structuredClone(TEMPLATE.documentSettings),
     scheduleData: {
@@ -190,7 +190,7 @@ function bench(): Bench {
     },
   }
   const loop = frameLoop(
-    { showSvg: () => undefined } as unknown as Parameters<typeof frameLoop>[0],
+    { showBeneathPicture: () => undefined } as unknown as Parameters<typeof frameLoop>[0],
     oneTaskDocument(),
     SCREEN,
     { surface, language: 'ja' },

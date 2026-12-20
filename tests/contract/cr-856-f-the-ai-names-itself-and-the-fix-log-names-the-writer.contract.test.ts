@@ -16,6 +16,7 @@ import { ONE_PARENT } from './cr-731-documents'
 import { BUILT_VERSION } from './cr-731-stage'
 import { windowStage, type WindowStage } from './cr-731-window-stage'
 import { specTable } from './spec-table'
+import { PAGE_AGENT_API_VERSION, grsJsonVersionOfSchema } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -31,7 +32,7 @@ const DX_12_ROW =
   '| DX-12 | 修正の記録 | 行ごとに: 日時、書いた者（`FR-155` の 表 T-374 の `FM-10` —— 人か AI か、AI が名乗った名）、表 T-373 の行 ID、観点の行 ID、`Task` の `uid` と名前、列、修正前、修正後 —— `FR-155` | FR-134 |'
 const FIX_LOG_FIELD_JA = '修正の記録の行（`DX-12`） —— `fixedBy` は、その行を当てた書き手（人か AI か、AI が名乗った名）'
 const READ_DIAGNOSIS_EN =
-  'The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who fixed it (fixedBy: the person, or the AI and the name it gave when it connected).'
+  'The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who made the fix (fixedBy: the person, or the AI and the name the AI gave when the AI connected).'
 // Why: the Agent API version this tree raised from (the version before CR-856 gave FixLogRow its writer).
 const VERSION_BEFORE = '2026-11-29T06:07:34Z'
 
@@ -72,14 +73,19 @@ describe('the manuscript these cases read', () => {
   it('readDelayDiagnosis says in English that each fix log row says who fixed it, and the version was raised', () => {
     const member = memberRows().find((one) => one.name === 'readDelayDiagnosis')
     expect(member?.carries?.en?.[0]).toBe(READ_DIAGNOSIS_EN)
-    expect(String(MEMBERS_JSON['version']) > VERSION_BEFORE).toBe(true)
+    // Why: CR-905 moved the Agent API version from instants to semver, which comes after every instant (JDG-4698).
+    const version = String(MEMBERS_JSON['version'])
+    const isSemver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)
+    expect(isSemver || version > VERSION_BEFORE).toBe(true)
   })
 })
 
 // Why: a fake Agent API per caller name: every member of table T-107 records the name it answered for.
 
 const MEMBER_NAMES: readonly string[] = specTable('T-107').rows.map((row) => (row.cells[1] ?? '').replace(/`/g, ''))
-const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersion'])
+const RELAY_DOCUMENT_SCHEMA = '{"title":"test schema"}\n'
+
+const PROPERTIES = new Set(['pageAgentApiVersion', 'newestKnownGrsJsonVersion'])
 
 interface Answered {
   readonly caller: string | null
@@ -89,8 +95,13 @@ interface Answered {
 function namedFakeApi(caller: string | null, answered: Answered[]): AgentApi {
   const api: Record<string, unknown> = {}
   for (const member of MEMBER_NAMES) {
+    // Why: the relay takes only a page of its own Agent API version (AG-12 (7), CR-882, CR-905).
+    if (member === 'newestKnownGrsJsonVersion') {
+      api[member] = grsJsonVersionOfSchema(RELAY_DOCUMENT_SCHEMA)
+      continue
+    }
     if (PROPERTIES.has(member)) {
-      api[member] = member === 'agentApiVersionUtc' ? '1.0-fake' : 1
+      api[member] = member === 'pageAgentApiVersion' ? PAGE_AGENT_API_VERSION : 1
       continue
     }
     api[member] = (): unknown => {
@@ -193,9 +204,11 @@ describe('the page link answers each relayed request with the Agent API of its c
   it('a request without callerName is answered by the Agent API for no name (null)', async () => {
     const { socket, asked, answered } = linkWith('#a-key-for-the-page-link-0123456789', '127.0.0.1:1')
     socket.emit('open')
+    // Why: on open the page reads its two versions off the Agent API for no name (AG-12 (7), CR-882).
+    expect(asked).toEqual([null])
     socket.deliver({ jsonrpc: '2.0', id: 6, method: 'readStamp', params: {} })
     await settle()
-    expect(asked).toEqual([null])
+    expect(asked).toEqual([null, null])
     expect(answered).toEqual([{ caller: null, member: 'readStamp' }])
   })
 
@@ -393,7 +406,7 @@ async function connected(): Promise<Bridged> {
   const bridged = await bridgePage(theRelay())
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    if (!isPageNotConnected(await client.callTool('agentApiVersionUtc'))) return bridged
+    if (!isPageNotConnected(await client.callTool('pageAgentApiVersion'))) return bridged
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
   }
@@ -410,7 +423,7 @@ describe('the relay carries the name the MCP client gave in initialize to the pa
       output: client.output,
       log: () => undefined,
       pageHtml: PAGE_HTML,
-      documentSchema: '{"title":"test schema"}\n',
+      documentSchema: RELAY_DOCUMENT_SCHEMA,
       commandsSchema: '{"title":"test commands schema"}',
     })
   })

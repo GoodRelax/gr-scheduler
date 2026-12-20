@@ -14,7 +14,7 @@ type Json = Record<string, unknown>
 
 const MEMBERS: readonly string[] = specTable('T-107').rows.map((row) => (row.cells[1] ?? '').replace(/`/g, ''))
 
-const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersion'])
+const PROPERTIES = new Set(['pageAgentApiVersion', 'schemaVersion'])
 
 const A_KEY = 'Oa5ibfMeXyHSMpj7la0NleMhCzr_E1cRCnQ2gkh-NmY'
 const A_HOST = '127.0.0.1:54690'
@@ -31,7 +31,7 @@ const fakeApi = (): Fake => {
   const api: Record<string, unknown> = {}
   for (const member of MEMBERS) {
     if (PROPERTIES.has(member)) {
-      api[member] = member === 'agentApiVersionUtc' ? '9.8.7-fake' : 42
+      api[member] = member === 'pageAgentApiVersion' ? '9.8.7-fake' : 42
       continue
     }
     api[member] = (...args: unknown[]): unknown => {
@@ -123,7 +123,7 @@ const openedWithKey = (): Opened & { socket: FakeSocket } => {
 // Spec: UF-185, AG-9a
 describe('UF-185 answerRelayedCall (SEAM-1)', () => {
   it('SEAM-1: a property answers its value', async () => {
-    const call = { member: 'agentApiVersionUtc', params: {} } as unknown as RelayedCall
+    const call = { member: 'pageAgentApiVersion', params: {} } as unknown as RelayedCall
     expect(await answerRelayedCall(fakeApi().api, call, () => undefined)).toEqual({ result: '9.8.7-fake' })
   })
 
@@ -171,9 +171,17 @@ describe('UF-188 openAgentApiRelayLink: when the page connects (AG-12 (2) (7))',
     expect(opened.sockets.map((one) => one.address)).toEqual([`ws://${A_HOST}/`])
   })
 
-  it('AG-12 (7): on open the first message presents the key from the hash', () => {
-    const { socket } = openedWithKey()
-    expect(socket.sent[0]).toEqual({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: A_KEY } })
+  // Spec: AG-12
+  // Why: the two versions ride with the key, so the relay can refuse a page of another version (AG-12 (7), CR-882).
+  it('AG-12 (7): on open the first message presents the key from the hash and the page\'s two versions', () => {
+    const { socket, fake } = openedWithKey()
+    expect(socket.sent[0]).toEqual({
+      jsonrpc: '2.0',
+      method: 'relayKeyPresented',
+      params: { key: A_KEY, pageAgentApiVersion: '9.8.7-fake' },
+    })
+    // Why: the first message carries no GRS JSON version (AG-12 (7), CR-905); this fake holds it as a callable.
+    expect(typeof fake.api.newestKnownGrsJsonVersion).toBe('function')
   })
 
   it('AG-12 (7): nothing is sent before the socket opens', () => {
@@ -216,7 +224,7 @@ describe('UF-188 openAgentApiRelayLink: answering the relay (design 3.2, 3.3)', 
 
   it('design 3.2: a property request answers its value', async () => {
     const { socket } = openedWithKey()
-    socket.deliver({ jsonrpc: '2.0', id: 1, method: 'agentApiVersionUtc', params: {} })
+    socket.deliver({ jsonrpc: '2.0', id: 1, method: 'pageAgentApiVersion', params: {} })
     await settle()
     expect(socket.sent.slice(1)).toEqual([{ jsonrpc: '2.0', id: 1, result: '9.8.7-fake' }])
   })

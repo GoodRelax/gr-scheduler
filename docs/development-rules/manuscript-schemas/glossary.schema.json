@@ -253,8 +253,8 @@
      "pattern": "^[A-Z]+-[0-9]+[a-z]?$"
     },
     "xSince": {
-     "description": "Project key (x-prefixed): for a term of a contract group (GRS JSON, Agent API, document commands), the schemaVersionUtc or agentApiVersionUtc that first published it (JDG-3427). A published term keeps its name and its meaning.",
-     "x-description-ja": "プロジェクトのキー（頭に x）: 外との約束の群（GRS JSON・Agent API・文書の命令）の語で、その語を初めて公開した schemaVersionUtc か agentApiVersionUtc（JDG-3427）。公開した語は名も意味も保つ。",
+     "description": "Project key (x-prefixed): for a term of a contract group (GRS JSON, Agent API, document commands), the grsJsonVersion or pageAgentApiVersion that first published it (JDG-3427). A published term keeps its name and its meaning.",
+     "x-description-ja": "プロジェクトのキー（頭に x）: 外との約束の群（GRS JSON・Agent API・文書の命令）の語で、その語を初めて公開した grsJsonVersion か pageAgentApiVersion（JDG-3427）。公開した語は名も意味も保つ。",
      "type": "string",
      "minLength": 1
     },

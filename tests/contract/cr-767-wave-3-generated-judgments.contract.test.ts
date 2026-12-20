@@ -348,7 +348,8 @@ const REPORTED = { droppedTaskNames: ['Task B'], missingTaskNames: ['Task M'], r
 const SCREEN = 'screen'
 const LINKED = { currentAgentApiRelayLinkState: { kind: 'linked' } }
 const relayLink = (kind: string, triesMade: number): Loose => ({ currentAgentApiRelayLinkState: { kind, triesMade } })
-const closed = (isRefusedByRelay: boolean): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay })
+const closed = (isRefusedByRelay: boolean, isRefusedForVersion = false): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion })
+const opening = (isAimedByDialog: boolean): Loose => ({ currentAgentApiRelayLinkState: { kind: 'opening', isAimedByDialog } })
 
 // Why: per guard, scenes on one or two cells naming it, with each comparison at its boundary;
 // whether a scene is true or false is not written here -- the manuscript condition says it.
@@ -472,6 +473,10 @@ const GUARD_CASES: readonly GuardCase[] = [
   { region: SCREEN, guard: 'isWatermarkUnlockSurface', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
     sc('U-60 open, a mismatch', { currentOpenSurfaceState: open('U-60') }, { type: 'watermarkUnlockMismatched' }),
     sc('U-30 open, a mismatch', { currentOpenSurfaceState: open('U-30') }, { type: 'watermarkUnlockMismatched' }),
+  ] },
+  { region: SCREEN, guard: 'isRelayConnectionSurface', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
+    sc('U-69 open, a mismatch', { currentOpenSurfaceState: open('U-69') }, { type: 'relayAddressMismatched' }),
+    sc('U-30 open, a mismatch', { currentOpenSurfaceState: open('U-30') }, { type: 'relayAddressMismatched' }),
   ] },
   { region: SCREEN, guard: 'isWatermarkUnlockSurface', machine: 'watermarkDisplayStateMachine', state: 'shown', scenes: [
     sc('U-60 open, matched', { currentOpenSurfaceState: open('U-60') }, { type: 'watermarkUnlockMatched' }),
@@ -632,6 +637,18 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('0 picked on nothing', {}, { type: 'objectsPicked', pickedObjects: NO_ITEMS }),
     sc('1 picked on nothing', {}, { type: 'objectsPicked', pickedObjects: ONE_ITEM }),
   ] },
+  { region: 'selection', guard: 'hasPickedObjects', machine: null, state: null, scenes: [
+    ...[NO_ITEMS, ONE_ITEM].map((picked) =>
+      sc(`${picked.items.length} picked with a task group chosen`, { chosenTaskGroups: ['group1'] }, { type: 'objectsPicked', pickedObjects: picked }, (b, a, truth) => {
+        expect(a['chosenTaskGroups'], 'a real pick empties the chosen task groups (IMPS-2044)').toEqual(truth ? [] : b['chosenTaskGroups'])
+      })),
+  ] },
+  { region: 'selection', guard: 'hasChosenTaskGroups', machine: 'selectionStateMachine', state: 'objectsSelected', scenes: [
+    ...[[], ['group1'], ['group1', 'group2']].map((chosen) =>
+      sc(`${chosen.length} task groups chosen over a selection`, { currentSelectionState: { kind: 'objectsSelected', selectedObjects: ONE_ITEM } }, { type: 'taskGroupsPicked', chosenTaskGroups: chosen }, (_b, a, truth) => {
+        expect((a['currentSelectionState'] as { kind: string }).kind, 'choosing a task group clears the drawing-area selection (IMPS-2044)').toBe(truth ? 'nothingSelected' : 'objectsSelected')
+      })),
+  ] },
   { region: 'selection', guard: 'hasRemainingObjects', machine: 'selectionStateMachine', state: 'objectsSelected', scenes: [
     sc('0 remain', { currentSelectionState: { kind: 'objectsSelected', selectedObjects: TWO_ITEMS } }, { type: 'selectionPruned', remainingObjects: NO_ITEMS, chosenTaskGroups: [] }),
     sc('1 remains', { currentSelectionState: { kind: 'objectsSelected', selectedObjects: TWO_ITEMS } }, { type: 'selectionPruned', remainingObjects: ONE_ITEM, chosenTaskGroups: [] }),
@@ -655,9 +672,13 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('the relay refused the first link', LINKED, closed(true)),
     sc('the first link dropped', LINKED, closed(false)),
   ] },
-  { region: 'agentApi', guard: 'isRefusedByRelay', machine: 'agentApiRelayLinkStateMachine', state: 'relinked', scenes: [
-    sc('the relay refused a retried link', relayLink('relinked', 1), closed(true)),
-    sc('a retried link dropped', relayLink('relinked', 1), closed(false)),
+  { region: 'agentApi', guard: 'isTryAimedByDialog', machine: 'agentApiRelayLinkStateMachine', state: 'opening', scenes: [
+    sc('the first try to a pasted address closed', opening(true), closed(false)),
+    sc('the first try with the key of the URL closed', opening(false), closed(false)),
+  ] },
+  { region: 'agentApi', guard: 'isRefusedForVersion', machine: 'agentApiRelayLinkStateMachine', state: 'linked', scenes: [
+    sc('the relay refused the page for its version', LINKED, closed(false, true)),
+    sc('the first link dropped', LINKED, closed(false)),
   ] },
   { region: 'agentApi', guard: 'hasRetryLeft', machine: 'agentApiRelayLinkStateMachine', state: 'retrying', scenes: [
     sc('the first retry failed', relayLink('retrying', 1), closed(false)),
@@ -668,6 +689,9 @@ const GUARD_CASES: readonly GuardCase[] = [
   { region: 'agentApi', guard: 'hasRetryLeft', machine: 'agentApiRelayLinkStateMachine', state: 'relinked', scenes: [
     sc('refused after two retries', relayLink('relinked', 2), closed(true)),
     sc('refused after four retries', relayLink('relinked', 4), closed(true)),
+    // Why: CR-890 3 (9): relinked no longer reads isRefusedByRelay; a drop before admission counts as a try too.
+    sc('dropped before admission after two retries', relayLink('relinked', 2), closed(false)),
+    sc('dropped before admission after four retries', relayLink('relinked', 4), closed(false)),
   ] },
 ]
 

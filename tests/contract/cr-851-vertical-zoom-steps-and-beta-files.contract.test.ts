@@ -17,8 +17,10 @@ afterEach(restoreAnimationFrames)
 type ShowMode = NonNullable<TaskGroupSeed['showMode']>
 type VerticalZoom = { readonly ratio?: number; readonly automaticallyShownDepth?: number }
 
+// Why: the frozen study schema keeps the pre-release root keys that CR-905 renamed (JDG-4704); the published
+// schema is the beta shape a save must fit (FR-024).
 const BETA_SCHEMA = JSON.parse(
-  readRepoFile(join(process.cwd(), 'studies', '76-grs-json-beta-shape', 'terms', 'grs-json-beta.schema.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8'),
 ) as Record<string, unknown>
 const validateBeta = new Ajv2020({ allErrors: true, strict: false, logger: false }).compile(BETA_SCHEMA)
 
@@ -64,7 +66,7 @@ const schemaErrorsOf = (document: unknown): string =>
   validateBeta(document) ? '' : JSON.stringify((validateBeta.errors ?? []).slice(0, 5))
 
 describe('CR-851 5.1 (CR-853 0 (3) item 2): a zoomed-out document is a valid beta file', () => {
-  it('S-76 / S-629: zoomed out to the end with IC-14, the SK-11 save validates against the frozen beta schema, ratio 1..240, depth 1..5', async () => {
+  it('S-76 / S-629: zoomed out to the end with IC-14, the SK-11 save validates against the published beta schema, ratio 1..240, depth 1..5', async () => {
     const stage = stageOf({ ratio: 1.5, automaticallyShownDepth: 3 })
     for (let turn = 0; turn < 20; turn += 1) await stage.take(ZOOM_OUT)
     const saved = await savedJson(stage)
@@ -76,14 +78,14 @@ describe('CR-851 5.1 (CR-853 0 (3) item 2): a zoomed-out document is a valid bet
     expect(zoom.automaticallyShownDepth).toBeLessThanOrEqual(5)
   })
 
-  it('S-76 / AM-12: the same zoomed-out document read by the Agent API exportJson validates against the frozen beta schema', async () => {
+  it('S-76 / AM-12: the same zoomed-out document read by the Agent API exportJson validates against the published beta schema', async () => {
     const stage = stageOf({ ratio: 1.5, automaticallyShownDepth: 3 })
     for (let turn = 0; turn < 20; turn += 1) await stage.take(ZOOM_OUT)
     const api = installAgentApi({
       ...stage.loop.agentApiSeams(),
       writerName: 'cr-851 zoom tester',
       '$schema': TEMPLATE['$schema'],
-      schemaVersion: TEMPLATE.schemaVersionUtc,
+      schemaVersion: TEMPLATE.grsJsonVersion,
     } as never)
     const outcome = api.exportJson()
     expect(outcome.isAccepted).toBe(true)
@@ -93,7 +95,7 @@ describe('CR-851 5.1 (CR-853 0 (3) item 2): a zoomed-out document is a valid bet
     expect(exported.documentSettings?.verticalZoom?.ratio ?? 1).toBeGreaterThanOrEqual(1)
   })
 
-  it('S-76 / FR-055: a fit (IC-10) then the SK-11 save validates against the frozen beta schema and lands ratio 1', async () => {
+  it('S-76 / FR-055: a fit (IC-10) then the SK-11 save validates against the published beta schema and lands ratio 1', async () => {
     const stage = stageOf({ ratio: 3, automaticallyShownDepth: 1 })
     await stage.take(FIT)
     const saved = await savedJson(stage)

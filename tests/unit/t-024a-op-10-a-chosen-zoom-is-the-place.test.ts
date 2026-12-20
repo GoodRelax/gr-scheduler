@@ -128,7 +128,7 @@ function fixtureDocument(edit: (draft: any) => void = () => {}): Document {
   delete settings.scrollPosition
   const draft = {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: settings,
     scheduleData: {
@@ -161,7 +161,7 @@ const realRaf = (globalThis as any).requestAnimationFrame
 
 // Summary: the fake host drains the animation-frame queue and counts the turns, so a case can ask for more frames.
 function host(): {
-  readonly surface: { showSvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }
   runAnimationFrames(turns?: number): number
 } {
   const waiting: ((time: number) => void)[] = []
@@ -172,7 +172,7 @@ function host(): {
     return ++handle
   }
   return {
-    surface: { showSvg: () => {} },
+    surface: { showBeneathPicture: () => {} },
     runAnimationFrames: (turns = 8): number => {
       let ran = 0
       for (let turn = 0; turn < turns && waiting.length > 0; turn += 1) {

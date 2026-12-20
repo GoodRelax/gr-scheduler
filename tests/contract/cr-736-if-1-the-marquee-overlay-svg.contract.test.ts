@@ -31,6 +31,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { SCREEN as BENCH_SCREEN, day as benchDay, scheduleOf, sceneOf, taskOf } from '../unit/cr-430-cross-section-scene'
 import { specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const wholeRow = (table: string, id: string): string => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -51,7 +52,7 @@ describe('CR-736 the manuscript these cases are driven by', () => {
     expect(supplies).toContain('Task Group Lanes の帯')
     expect(supplies).toContain('Schedule Canvas の中で下の絵の手前に載せること（MUST）')
     expect(supplies).toContain('重ねの絵に ZO-6 のほかの行を載せてはならない（MUST NOT）')
-    expect(supplies).toContain('渡された文字列が前に載せたものと同じなら画面を書き換えないこと（MUST）')
+    expect(supplies).toContain('渡された断片の文字列が前に載せたものと同じなら、その断片を書き換えないこと（MUST）')
     expect(supplies).toContain('重ねの絵は点を受けない')
     expect(supplies).toContain('IF-9')
   })
@@ -243,7 +244,7 @@ describe('IF-1: the overlay has the size, viewBox and clip of the picture beneat
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersionUtc: unknown
+  readonly grsJsonVersion: unknown
   readonly scheduleData: { readonly scheduleDataTimeZone: object; readonly project: Readonly<Record<string, unknown>>; readonly calendars: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
@@ -282,7 +283,7 @@ function shellDocument(): Document {
   const template = structuredClone(TEMPLATE)
   return {
     $schema: template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
@@ -314,12 +315,12 @@ function shellDocument(): Document {
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 
 interface Call {
-  readonly mouth: 'showSvg' | 'showMarqueeOverlaySvg'
+  readonly mouth: 'showBeneathPicture' | 'showMarqueeOverlaySvg'
   readonly svg: string
 }
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   readonly calls: Call[]
   runAnimationFrames(): void
 }
@@ -337,9 +338,9 @@ function host(): Host {
   }
   return {
     surface: {
-      showSvg: (svg) => {
-        calls.push({ mouth: 'showSvg', svg })
-      },
+      showBeneathPicture: shownAsSvg((svg) => {
+        calls.push({ mouth: 'showBeneathPicture', svg })
+      }),
       showMarqueeOverlaySvg: (svg) => {
         calls.push({ mouth: 'showMarqueeOverlaySvg', svg })
       },
@@ -402,7 +403,7 @@ function stage(): Stage {
       loop.receiveInput(input)
       pen.runAnimationFrames()
     },
-    beneathNow: () => last('showSvg'),
+    beneathNow: () => last('showBeneathPicture'),
     overlayNow: () => last('showMarqueeOverlaySvg'),
     mark: () => pen.calls.length,
   }

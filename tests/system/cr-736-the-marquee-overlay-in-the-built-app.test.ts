@@ -153,7 +153,7 @@ test.describe('CR-736 the manuscript these cases are driven by', () => {
     const text = unbroken((row?.cells ?? []).join(' ')).replace(/`/g, '')
     expect(text).toContain('Schedule Canvas の中で下の絵の手前に載せること（MUST）')
     expect(text).toContain('重ねの絵は点を受けない')
-    expect(text).toContain('渡された文字列が前に載せたものと同じなら画面を書き換えないこと（MUST）')
+    expect(text).toContain('渡された断片の文字列が前に載せたものと同じなら、その断片を書き換えないこと（MUST）')
   })
 
   test('T-065 IF-1 (a)-(c) keeps the overlay element only while it is not empty, as the last child, absolute, and called only on a change', () => {

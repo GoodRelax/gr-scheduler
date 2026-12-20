@@ -24,6 +24,7 @@ import { editAnnotation } from '../../src/use-case/edit-document/edit-annotation
 import { specTable, unbroken } from '../contract/spec-table'
 import { boxOfBar } from './cr-430-bench'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
@@ -260,7 +261,7 @@ function fixtureDocument(fixture: Fixture = {}): Document {
   const notes = (fixture.notes ?? [{}]).map(noteRecord)
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
@@ -326,7 +327,7 @@ function stageOf(document: Document): Stage {
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
   let svg = ''
-  const loop = frameLoop({ showSvg: (drawn: string) => void (svg = drawn) } as never, document, SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((drawn: string) => void (svg = drawn)) } as never, document, SCREEN, wiring)
   drain()
   return {
     loop,
@@ -1060,12 +1061,11 @@ describe('FR-019: the five look columns AT-148 .. AT-152 as drawn', () => {
 describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
   const COLUMNS = ['strokeColor', 'strokeWidthPx', 'fillColor', 'fillTransparencyPercent', 'textColor'] as const
 
-  const withoutColumns = (schemaVersion?: string): string => {
+  const withoutColumns = (): string => {
     const document = JSON.parse(JSON.stringify(fixtureDocument())) as Record<string, any>
     for (const note of document['scheduleData']['commentBoxes'] as Record<string, unknown>[]) {
       for (const column of COLUMNS) delete note[column]
     }
-    if (schemaVersion !== undefined) document['schemaVersionUtc'] = schemaVersion
     return JSON.stringify(document)
   }
 
@@ -1096,7 +1096,7 @@ describe(`05-07-design: ${MISSING_COLUMNS_READ_AS_NULL}`, () => {
   })
 
   it(`${NULLS_DRAW_DEFAULTS} -- the note read without the columns draws the same picture as one holding five nulls`, () => {
-    const read = documentFromJson(withoutColumns('2026-08-20T00:00:00Z'))
+    const read = documentFromJson(withoutColumns())
     if (!read.ok) throw new Error(`refused: ${JSON.stringify(read.faults)}`)
     const opened = bodyTag(stageOf(read.document).lastSvg())
     const nulls = bodyTag(stage().lastSvg())

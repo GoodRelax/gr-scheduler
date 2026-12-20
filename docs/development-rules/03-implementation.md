@@ -66,6 +66,7 @@ NOT_STORED_DISPLAY_SCALE_BASE        表示の倍率が 100 のときの描く�
 NOT_STORED_DOWNLOAD_ADDRESS          最新版を入手する所の URL（`S-350`。版が新しい文書の案内の `{downloadUrl}`）
 NOT_STORED_ABOUT_ADDRESS             概要紹介の頁の所（`S-583`。ヘルプの基本操作の塊の上のリンク、`FR-036`、`CR-748`）
 NOT_STORED_SCHEMA_ADDRESS            刊行する GRS JSON のスキーマの所（`S-540`。書き出す文書の先頭の `"$schema"`、`DR-4`、`CR-699`）
+NOT_STORED_RELAY_CONVERTER_ADDRESS   GRS Relay が古い版を断るときに添える変換のページの所（`S-638`。`readSchema` の `grsJsonVersionTooOld` の `converterUrl`、取次の束は頁のユニットを読まないので、取次のユニット（`page-admission.ts`）に立つ。`CR-905`）
 NOT_STORED_DUAL_CURSOR_SIZES         2 連カーソルと基準日線の線の太さ（`S-194` / `S-333`）
 NOT_STORED_DELAY_MARK_SIZES          遅れの記号 `(!)` の縦棒と点の寸法（`S-328` 〜 `S-331`）
 NOT_STORED_BOTTLENECK_THRESHOLD      ボトルネックとする押し出し日数の下限（`S-397`、`CR-561`。`delay-diagnostics.ts` が読む）
@@ -80,11 +81,14 @@ NOT_STORED_LABEL_SIZES               ラベルの幅の係数と予定日の字�
 NOT_STORED_FIT_MARGIN                全体表示で横に残す余白の比（`S-332`）
 NOT_STORED_STARTUP_MARGIN_TERMS      起動テンプレートの日程の左端の余白（`S-534`）の 2 つの項（`S-134` / `S-268`、`CR-707`。`view-place.ts` が読む）
 NOT_STORED_FILE_STATUS_SIZES         ヘッダーのファイルの状態の 2 段の字の係数（`S-449` / `S-210`、表 T-341 の `HS-7`、`CR-610`）
+NOT_STORED_TITLE_STRIP_SIZES         ヘッダーが `Project Title` とファイルの状態に残す幅の下限（`S-648`、表 T-447 の `IMPS-2091`、`CR-904`）
+NOT_STORED_AGENT_API_DOT_SIZES       `Agent API` が有効で取次に繋がっていない間の `IC-20` の点の径（`S-647`、表 T-668 の `IMPS-1068`、`CR-890`）
 NOT_STORED_FILE_CHOOSER_ID           ファイルを選ばせる面に渡す `id`（`S-452`、`FR-060`、`CR-619`）
 NOT_STORED_LIMITS                    取り消しの段数と上限（`S-94` / `S-95`）
 NOT_STORED_PALETTE_GROUP_RULE_SIZES  パレットの群の境目の線（`S-143`）
 NOT_STORED_PALETTE_ROW_CAP           パレットの 1 つの群が 1 段に並べる入口の数の上限（`S-488`、`CR-652`）
 NOT_STORED_ARMED_LABEL_SIZES         パレットの、いま構えているものの名称ラベルの字の大きさ（`S-489`、`CR-652`）
+NOT_STORED_PALETTE_OPENING_SHARE     頁を開いたときにパレットを最小化して出す、`Task Group Lanes` を覆う割合の境（`S-649`、表 T-449 の `IMPS-2092`、`CR-904`）
 NOT_STORED_PANEL_DIVIDER_SIZES       `Panel Divider` の掴み帯（`S-134`）
 NOT_STORED_PROPERTIES_PANEL_SIZES    `Properties Panel` が開く幅（`S-171`）
 NOT_STORED_PROPERTIES_PANEL_FLOOR    `Properties Panel` の幅の下限（`S-248`）
@@ -116,6 +120,7 @@ NOT_STORED_ANNOTATION_BOUNDS         その数値の行の下限・上限と鍵�
 NOT_STORED_CUSTOM_ACTUAL_LIGHTNESS   カスタムカラーの実績の塗りの明度の下限・上限（`S-415` / `S-416`）
 NOT_STORED_THEME_SOLVE               テーマ色を色相ごとに解く数 —— 寄せの刻み・上限・4 行の比・地の彩度を割る回数（`S-520` 〜 `S-526`、表 T-366、`CR-683`）
 NOT_STORED_DEADLINE_MARK_SIZES       期限の印の径・矢じり・軸の比（`S-365` / `S-366` / `S-367`、`CR-556`）
+NOT_STORED_PULLED_NAME_MARK_SIZES    左端に寄せた名前の印の幅の、進捗ステータスマークの径に対する比（`S-646`、表 T-444 の `IMPS-2043`、`CR-888`）
 NOT_STORED_BASELINE_OUTLINE_SIZES    変更前の予定の輪郭の破線の刻み（`S-444`、`CR-588`）
 NOT_STORED_PARENT_TASK_ARROW_SIZES    親タスクと子タスクの矢印の当たりの太さと、導いた親タスクへの矢印の破線の刻み（`S-485` / `S-486`、`CR-631`）
 NOT_STORED_SEARCH_PANEL_SIZES        検索パネルの大きさと、検索の表と遅延診断レポートの表の列の幅・下限・境目の掴み代（`S-421` / `S-422`、`CR-571`。`S-425` / `S-465` 〜 `S-474`、`CR-629`。`S-475` 〜 `S-481`、`CR-639`。`S-500` 〜 `S-502`、`CR-660`）
@@ -143,6 +148,9 @@ QUESTION_DISPLAY_OF_ROW              問いごとの問うか（表 T-234 の問
 AGENT_API_VERSION                    `Agent API` の版（`AM-1` が返す値。`_source/agent-api-members.json` の `version` から `tools/generate_agent_api.py` が `agent-api-members.ts` に刷る。`CR-765`）
 ELSEWHERE_DECLARED_FIELDS_MATCH      ほかのコンポーネントが宣言する 表 T-400 の型（`AV-13`・`AV-14`）の欄の名を型で照らす印（同じ生成器。`CR-765`）
 MEMBER_PARAMETERS                    引数を持つメンバごとの引数の名の順（表 T-107 の引数の欄。同じ生成器が `relayed-call.ts` に刷る。`CR-765`）
+READ_PAGE_URL                        取次が自分で答えるメンバ `readPageUrl` の確定名（表 T-107 の `AM-36` の `answeredBy: relay`、`AG-12` の ④。同じ生成器が `mcp-relay-server.ts` に刷る。`CR-846`）
+OPEN_PAGE_IN_BROWSER                 取次が自分で答えるメンバ `openPageInBrowser` の確定名（表 T-107 の `AM-37` の `answeredBy: relay`、`AG-12` の ④。同じ生成器。`CR-880`）
+READ_SCHEMA                          取次が自分で答えるメンバ `readSchema` の確定名（表 T-107 の `AM-30` の `answeredBy: relay`、`AG-12` の ④。同じ生成器。`CR-846`）
 WATCH_CHANGES                        取次が待つメンバの確定名（表 T-107 の `AM-17`。同じ生成器が `mcp-relay-server.ts` に刷る。`CR-765`）
 WAIT_MS_KEY                          そのメンバの MCP だけの鍵（`AM-17` の `waitMs`、`AG-12` の ⑤。同じ生成器。`CR-765`）
 FILE_NAME_KEY                        書き出しのメンバが保存に受ける MCP だけの鍵（`AM-11`〜`AM-15` の `fileName`、`AG-12` の ⑨。同じ生成器。`CR-796`）

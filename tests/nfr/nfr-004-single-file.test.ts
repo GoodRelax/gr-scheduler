@@ -74,6 +74,24 @@ function isSameOriginWsInterpolation(url: string, tail: string): boolean {
   return /^wss?:\/\/\$$/.test(url) && SAME_ORIGIN_HOST_HOLE.test(tail)
 }
 
+// Spec: CN-6, PO-7, AG-14
+// Why: CN-6 does not count the WebSocket to the relay on the same PC as communication: the CSP source of PO-7,
+// and the start of the address a person pastes into the GRS Relay Connection Dialog (RS-99 tells it).
+const LOOPBACK_RELAY_ADDRESSES: readonly string[] = ['ws://127.0.0.1:*', 'http://127.0.0.1']
+
+// Why: the dialog address becomes `ws://${LOOPBACK}:${port}/`; the minifier renames LOOPBACK, so the hole
+// counts only when the deliverable binds that very name to 127.0.0.1.
+const LOOPBACK_PORT_HOLE = /^\{([A-Za-z_$][\w$]*)\}:\$\{[A-Za-z_$][\w$]*\}\//
+
+// Spec: AG-14, PO-7
+function isLoopbackWsInterpolation(url: string, tail: string, text: string): boolean {
+  const hole = LOOPBACK_PORT_HOLE.exec(tail)
+  if (!/^ws:\/\/\$$/.test(url) || hole === null) return false
+  const name = (hole[1] ?? '').replace(/[$]/g, '\\$&')
+  const quote = "[`'\"]"
+  return new RegExp('(?:^|[^\\w$])' + name + '=' + quote + '127\\.0\\.0\\.1' + quote).test(text)
+}
+
 type UrlUse = { where: string; value: string }
 
 let deliverable = ''
@@ -196,11 +214,13 @@ test('NFR-004 / CN-6: given the built deliverable, when its raw text is scanned 
     const url = match[0].replace(/[.,;:'")\]]+$/, '')
     const tail = deliverable.slice((match.index ?? 0) + match[0].length)
     if (isSameOriginWsInterpolation(url, tail)) continue
+    if (isLoopbackWsInterpolation(url, tail, deliverable)) continue
     seen.add(url)
   }
   const external = [...seen]
     .filter((url) => !NON_DEREFERENCED_URI_IDENTIFIERS.includes(url))
     .filter((url) => !LINKS_PRESSED_BY_A_PERSON.includes(url))
+    .filter((url) => !LOOPBACK_RELAY_ADDRESSES.includes(url))
     .sort()
   expect(
     external,

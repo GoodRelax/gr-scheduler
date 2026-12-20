@@ -7,9 +7,8 @@ import type {
   RulerAbbreviation,
   TaskGroupTitle,
   TaskGroupPanel,
-  ScreenView,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { ScreenSurfaceWiring, ScreenTheme } from './dom-screen-surface'
+import type { ScreenSurfaceWiring } from './dom-screen-surface'
 import {
   NOT_STORED_ICON_SIZES,
   NOT_STORED_TASK_GROUP_BAND_SIZES,
@@ -35,9 +34,7 @@ import {
   made,
   part,
   stateGround,
-  themeStyle,
 } from './dom-screen-surface'
-import { panelEdge } from './screen-frame-drawing'
 
 const OPEN_EVERY_ROW_ENTRY = 'IC-74'
 
@@ -73,8 +70,6 @@ const ROW_FOLDING_GRID_MARK = 'data-row-folding-grid'
 const TASK_GROUP_CONTROL_PAIR_MARK = 'data-task-group-control-pair'
 
 const GROUP_GRID_LINE_MARK = 'data-group-grid-line'
-
-const TASK_GROUP_CONTROLS_LULL_MS = 1000
 
 /** @purity pure */
 function taskGroupControlStepPx(): number {
@@ -284,7 +279,9 @@ function grabCueElements(host: Document, cues: TaskGroupGrabCues): readonly HTML
 export function fillTaskGroupGrabCues(host: Document, layer: HTMLElement, tree: HTMLElement, panel: TaskGroupPanel): void {
   const cues = taskGroupGrabCuesOf(panel)
   layer.replaceChildren(...grabCueElements(host, cues))
-  tree.setAttribute(TASK_GROUP_CARRIED_MARK, String(cues.dropCue != null || cues.grabCopy != null))
+  const isCarried = cues.dropCue != null || cues.grabCopy != null
+  tree.setAttribute(TASK_GROUP_CARRIED_MARK, String(isCarried))
+  if (isCarried && pendingTaskGroupLink !== null) pendingTaskGroupLink.isCarried = true
 }
 
 // Spec: HF-18
@@ -421,6 +418,106 @@ function appendControlPair(host: Document, row: HTMLElement, title: TaskGroupTit
   controlPair.append(addChild)
 }
 
+// Spec: HF-21, IMPS-2031
+// Why: the browser's own link, so Ctrl and the wheel open as the browser opens; a plain press waits for a second.
+const HYPERLINK_ATTRIBUTE = 'data-grs-hyperlink'
+const TASK_GROUP_NAME_LINK = 'taskGroupName'
+const SECOND_PRESS_WAIT_MS = 500
+const MAIN_BUTTON = 0
+
+interface PendingTaskGroupLink {
+  readonly taskGroupId: string
+  readonly address: string
+  timer: ReturnType<typeof setTimeout> | null
+  isCarried: boolean
+}
+
+// Why: one per page: the press may redraw the panel and replace the element pressed (a row keeps its element only while unchanged, IMPS-2058).
+let pendingTaskGroupLink: PendingTaskGroupLink | null = null
+let isTaskGroupLinkWatched = false
+let isPressDraggedPast: NonNullable<ScreenSurfaceWiring['isPressDraggedPast']> = () => false
+
+// Spec: HF-21, S-208
+// Why: the press point and S-208 are the input translator's, read through the shell, so the link and the drag part at one distance.
+/** @purity non-pure */
+export function watchTaskGroupLinkDrags(wiring: Pick<ScreenSurfaceWiring, 'isPressDraggedPast'>): void {
+  isPressDraggedPast = wiring.isPressDraggedPast ?? isPressDraggedPast
+}
+
+/** @purity non-pure */
+function noteTaskGroupLinkDrag(event: Event): void {
+  const held = pendingTaskGroupLink
+  const pointer = event as PointerEvent
+  if (held !== null && held.timer === null && isPressDraggedPast({ x: pointer.clientX, y: pointer.clientY })) held.isCarried = true
+}
+
+/** @purity non-pure */
+function forgetPendingTaskGroupLink(): void {
+  if (pendingTaskGroupLink?.timer !== null && pendingTaskGroupLink?.timer !== undefined) clearTimeout(pendingTaskGroupLink.timer)
+  pendingTaskGroupLink = null
+}
+
+// Spec: HF-21, S-208
+// Why: in the capture phase, as the press may hold the pointer (HF-15); a press carried past S-208 opens nothing.
+/** @purity non-pure */
+function watchTaskGroupLinkRelease(host: Document): void {
+  if (isTaskGroupLinkWatched || typeof host.addEventListener !== 'function') return
+  isTaskGroupLinkWatched = true
+  host.addEventListener('pointermove', noteTaskGroupLinkDrag, true)
+  host.addEventListener('pointerup', /** @purity non-pure */ (event: Event) => {
+    noteTaskGroupLinkDrag(event)
+    const held = pendingTaskGroupLink
+    if (held === null || held.timer !== null) return
+    held.timer = setTimeout(/** @purity non-pure */ () => {
+      pendingTaskGroupLink = null
+      if (!held.isCarried) host.defaultView?.open(held.address, '_blank', 'noopener,noreferrer')
+    }, SECOND_PRESS_WAIT_MS)
+  }, true)
+}
+
+// Spec: HF-21, MK-13
+// Why: a second press within the wait is MK-13's double click, which opens the name field and never the link.
+/** @purity non-pure */
+function pressTaskGroupLink(host: Document, taskGroupId: string, address: string, event: Event): void {
+  const pointer = event as PointerEvent
+  if (pointer.button !== MAIN_BUTTON || pointer.ctrlKey || pointer.metaKey) return
+  watchTaskGroupLinkRelease(host)
+  const held = pendingTaskGroupLink
+  if (held !== null && held.taskGroupId === taskGroupId && held.timer !== null) {
+    forgetPendingTaskGroupLink()
+    return
+  }
+  forgetPendingTaskGroupLink()
+  pendingTaskGroupLink = { taskGroupId, address, timer: null, isCarried: false }
+}
+
+// Spec: HF-21, S-503, HF-15
+/** @purity non-pure */
+function taskGroupLabelElement(host: Document, title: TaskGroupTitle): HTMLElement {
+  const sized = STYLE.taskGroupLabel + `font-size:${title.fontPx}px;`
+  const link = title.hyperlink
+  if (link === undefined) {
+    const label = made(host, 'span', sized)
+    label.textContent = title.label
+    return label
+  }
+  const label = made(host, 'a', sized + `color:${PAINT.link};text-decoration:underline;cursor:pointer;`)
+  label.textContent = title.label
+  label.setAttribute('href', link.address)
+  label.setAttribute('target', '_blank')
+  label.setAttribute('rel', 'noopener noreferrer')
+  label.setAttribute('referrerpolicy', 'no-referrer')
+  label.setAttribute(HYPERLINK_ATTRIBUTE, TASK_GROUP_NAME_LINK)
+  label.setAttribute('title', link.title === null ? link.address : `${link.title}\n${link.address}`)
+  label.setAttribute('draggable', 'false')
+  label.addEventListener('pointerdown', (event: Event) => pressTaskGroupLink(host, title.taskGroupId, link.address, event))
+  label.addEventListener('click', /** @purity non-pure */ (event: Event) => {
+    const pointer = event as MouseEvent
+    if (!pointer.ctrlKey && !pointer.metaKey) event.preventDefault()
+  })
+  return label
+}
+
 // Spec: FR-098, GR-20, HF-4, HF-15, HF-18, IMPS-1965, IMPS-1968, IMPS-1969, IMPS-1971, EN-3, IMPS-791, IMPS-1972, IMPS-1987, IMPS-793
 /** @purity non-pure */
 function taskGroupTitleElement(host: Document, title: TaskGroupTitle, isPinned: boolean, anchoredIn: TaskGroupAnchors): HTMLElement {
@@ -454,8 +551,7 @@ function taskGroupTitleElement(host: Document, title: TaskGroupTitle, isPinned: 
   }
 
   // Trap: the size goes on the name alone; on the task group the em-sized marks would follow it (HF-5).
-  const label = made(host, 'span', STYLE.taskGroupLabel + `font-size:${title.fontPx}px;`)
-  label.textContent = title.label
+  const label = taskGroupLabelElement(host, title)
 
   // Trap: append the ground before every control: with no z-index, paint order is tree order.
   const ground = made(
@@ -640,7 +736,104 @@ function rulerAbbreviationElement(host: Document, abbreviation: RulerAbbreviatio
 
 const RULER_ABBREVIATION_MARK = 'data-ruler-abbreviation'
 
-// Spec: U-22, FR-098
+interface HeldTitleRow {
+  readonly key: string
+  readonly row: HTMLElement
+  // Why: the style past boxStyle, so a move writes what a rebuild would.
+  readonly placelessStyle: string
+  readonly anchors: readonly (readonly [string, HTMLElement])[]
+}
+
+interface HeldTitleTree {
+  readonly host: Document
+  rows: Map<string, HeldTitleRow>
+  readonly gridLines: HTMLElement[]
+  readonly abbreviations: { readonly key: string; readonly element: HTMLElement }[]
+}
+
+// Why: per tree element, so two surfaces never share rows.
+const heldTitleTrees = new WeakMap<HTMLElement, HeldTitleTree>()
+
+// Why: the box only places the row; theme and sizes stay out, as the row paints var(--gr-*) and fixed T-206 sizes.
+/** @purity pure */
+function titleRowKeyOf(title: TaskGroupTitle, isPinned: boolean): string {
+  const { box: _placeOnly, ...content } = title
+  return JSON.stringify([isPinned, content])
+}
+
+/** @purity non-pure */
+function builtTitleRow(host: Document, title: TaskGroupTitle, isPinned: boolean, key: string): HeldTitleRow {
+  const recorded = new Map<string, HTMLElement>()
+  const row = taskGroupTitleElement(host, title, isPinned, { anchors: recorded, taskGroupId: title.taskGroupId })
+  recorded.set(anchorKey({ kind: 'taskGroupTitle', taskGroupId: title.taskGroupId }), row)
+  const placed = boxStyle(title.box)
+  const style = row.getAttribute('style') ?? ''
+  const placelessStyle = style.startsWith(placed) ? style.slice(placed.length) : style
+  return { key, row, placelessStyle, anchors: [...recorded] }
+}
+
+// Spec: IMPS-2058
+// Why: a row whose content is unchanged is moved, not built again: a scroll-only frame makes no new row.
+/** @purity non-pure */
+function shownTitleRow(
+  host: Document,
+  held: HeldTitleTree,
+  kept: Map<string, HeldTitleRow>,
+  title: TaskGroupTitle,
+  isPinned: boolean,
+  anchors: Map<string, HTMLElement>,
+): HTMLElement {
+  const slot = `${isPinned ? 'pinned' : 'scrolling'} ${title.taskGroupId}`
+  const key = titleRowKeyOf(title, isPinned)
+  const last = held.rows.get(slot)
+  let shown: HeldTitleRow
+  if (last !== undefined && last.key === key && !kept.has(slot)) {
+    shown = last
+    const style = boxStyle(title.box) + last.placelessStyle
+    if (last.row.getAttribute('style') !== style) last.row.setAttribute('style', style)
+  } else {
+    shown = builtTitleRow(host, title, isPinned, key)
+  }
+  kept.set(slot, shown)
+  for (const [anchor, element] of shown.anchors) anchors.set(anchor, element)
+  return shown.row
+}
+
+// Spec: CE-17, IMPS-181
+/** @purity non-pure */
+function shownGridLine(host: Document, held: HeldTitleTree, at: number, line: NonNullable<TaskGroupPanel['groupGridLines']>[number]): HTMLElement {
+  const style = boxStyle(line) + STYLE.groupGridLine
+  const last = held.gridLines[at]
+  if (last !== undefined) {
+    if (last.getAttribute('style') !== style) last.setAttribute('style', style)
+    return last
+  }
+  const rule = made(host, 'div', style)
+  rule.setAttribute(GROUP_GRID_LINE_MARK, 'true')
+  rule.setAttribute('aria-hidden', 'true')
+  held.gridLines[at] = rule
+  return rule
+}
+
+// Spec: CE-17, IMPS-715
+/** @purity non-pure */
+function shownRulerAbbreviation(host: Document, held: HeldTitleTree, at: number, abbreviation: RulerAbbreviation): HTMLElement {
+  const key = JSON.stringify(abbreviation)
+  const last = held.abbreviations[at]
+  if (last !== undefined && last.key === key) return last.element
+  const element = rulerAbbreviationElement(host, abbreviation)
+  held.abbreviations[at] = { key, element }
+  return element
+}
+
+/** @purity pure */
+function isSameChildren(tree: HTMLElement, drawn: readonly HTMLElement[]): boolean {
+  const children = tree.childNodes
+  if (children.length !== drawn.length) return false
+  return drawn.every((one, at) => children[at] === one)
+}
+
+// Spec: U-22, FR-098, IMPS-2058
 /** @purity non-pure */
 export function fillTaskGroupTitleTree(
   host: Document,
@@ -648,84 +841,65 @@ export function fillTaskGroupTitleTree(
   panel: TaskGroupPanel,
   anchors: Map<string, HTMLElement>,
 ): void {
+  const found = heldTitleTrees.get(tree)
+  const held: HeldTitleTree = found !== undefined && found.host === host ? found : { host, rows: new Map(), gridLines: [], abbreviations: [] }
+  heldTitleTrees.set(tree, held)
+  const kept = new Map<string, HeldTitleRow>()
   const drawn: HTMLElement[] = []
-  for (const title of panel.pinnedTitles) {
-    const row = taskGroupTitleElement(host, title, true, { anchors, taskGroupId: title.taskGroupId })
-    anchors.set(anchorKey({ kind: 'taskGroupTitle', taskGroupId: title.taskGroupId }), row)
-    drawn.push(row)
-  }
-  for (const title of panel.titles) {
-    const row = taskGroupTitleElement(host, title, false, { anchors, taskGroupId: title.taskGroupId })
-    anchors.set(anchorKey({ kind: 'taskGroupTitle', taskGroupId: title.taskGroupId }), row)
-    drawn.push(row)
-  }
+  for (const title of panel.pinnedTitles) drawn.push(shownTitleRow(host, held, kept, title, true, anchors))
+  for (const title of panel.titles) drawn.push(shownTitleRow(host, held, kept, title, false, anchors))
+  held.rows = kept
   // Why: after the task groups, whose opaque ground would hide a line set before them; a hovered
   // task group's z-index still lifts its controls over the lines (HF-19).
-  for (const line of panel.groupGridLines ?? []) {
-    const rule = made(host, 'div', boxStyle(line) + STYLE.groupGridLine)
-    rule.setAttribute(GROUP_GRID_LINE_MARK, 'true')
-    rule.setAttribute('aria-hidden', 'true')
-    drawn.push(rule)
-  }
-  for (const abbreviation of panel.rulerAbbreviations ?? []) drawn.push(rulerAbbreviationElement(host, abbreviation))
-  tree.replaceChildren(...drawn)
+  const lines = panel.groupGridLines ?? []
+  for (const [at, line] of lines.entries()) drawn.push(shownGridLine(host, held, at, line))
+  held.gridLines.length = lines.length
+  const abbreviations = panel.rulerAbbreviations ?? []
+  for (const [at, abbreviation] of abbreviations.entries()) drawn.push(shownRulerAbbreviation(host, held, at, abbreviation))
+  held.abbreviations.length = abbreviations.length
+  if (!isSameChildren(tree, drawn)) tree.replaceChildren(...drawn)
 }
 
-// Trap: no term may read style or geometry off the tree; a forced layout costs what the key saves.
+// Spec: IMPS-2086, IMPS-2055, LF-16, HF-19, NC-10, FT-3
 /** @purity non-pure */
-export function taskGroupControlsMeasureKey(
-  view: ScreenView,
-  theme: ScreenTheme,
-  headerHeightPx: number,
-): string {
-  const edge = panelEdge(view.frame, 'taskGroupPanel')
-  const taskGroupsDrawn =
-    view.taskGroupPanel.pinnedTitles.length + view.taskGroupPanel.titles.length > 0
-  return [
-    rowControlGridStyle(2, TASK_GROUP_CONTROL_STEPS.foldingGrid),
-    rowControlGridStyle(1, TASK_GROUP_CONTROL_STEPS.pair),
-    taskGroupControlBoxStyle(),
-    taskGroupControlGlyphGapStyle(),
-    String(taskGroupsDrawn),
-    view.language,
-    themeStyle(theme),
-    String(edge === null ? 'none' : edge.x),
-    String(headerHeightPx),
-  ].join('|')
-}
-
-/** @purity non-pure */
-export function taskGroupControlsHeightReporter(
+export function taskGroupControlsHeightWatch(
   taskGroupTitleTree: HTMLElement,
-  readClockMs: () => number,
   wiring: Pick<ScreenSurfaceWiring, 'onTaskGroupControlsHeightMeasured'>,
-): (measuredAgainst: string) => void {
+): () => void {
+  const heightsByGrid = new Map<Element, number | null>()
   let taskGroupControlsHeightPx = 0
-  let taskGroupControlsMeasuredAgainst: string | null = null
-  let taskGroupControlsPanelDrawnAtMs = 0
-
-  // Spec: LF-16, HF-19
-  /** @purity non-pure */
-  function reportRowControlsHeight(measuredAgainst: string): void {
-    const drawnAtMs = readClockMs()
-    const endsALull = drawnAtMs - taskGroupControlsPanelDrawnAtMs >= TASK_GROUP_CONTROLS_LULL_MS
-    taskGroupControlsPanelDrawnAtMs = drawnAtMs
-    if (
-      !endsALull &&
-      taskGroupControlsHeightPx !== 0 &&
-      measuredAgainst === taskGroupControlsMeasuredAgainst
-    )
-      return
-    taskGroupControlsMeasuredAgainst = measuredAgainst
-    let tallest = taskGroupControlsHeightPx
-    const stacked = `[${ROW_FOLDING_GRID_MARK}],[${TASK_GROUP_CONTROL_PAIR_MARK}]`
-    for (const box of taskGroupTitleTree.querySelectorAll(stacked)) {
-      tallest = Math.max(tallest, box.getBoundingClientRect().height)
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(/** @purity non-pure */ (entries) => {
+    for (const one of entries) {
+      const box = one.borderBoxSize?.[0]
+      if (box !== undefined && heightsByGrid.has(one.target)) heightsByGrid.set(one.target, box.blockSize)
     }
-    if (tallest === taskGroupControlsHeightPx) return
+    let tallest: number | null = null
+    for (const heightPx of heightsByGrid.values()) {
+      if (heightPx !== null && (tallest === null || heightPx > tallest)) tallest = heightPx
+    }
+    if (tallest === null || tallest === taskGroupControlsHeightPx) return
     taskGroupControlsHeightPx = tallest
     wiring.onTaskGroupControlsHeightMeasured?.(tallest)
+  })
+
+  /** @purity non-pure */
+  function rewatchTaskGroupControls(): void {
+    if (observer === null) return
+    const drawn = new Set<Element>([
+      ...taskGroupTitleTree.querySelectorAll(`[${ROW_FOLDING_GRID_MARK}]`),
+      ...taskGroupTitleTree.querySelectorAll(`[${TASK_GROUP_CONTROL_PAIR_MARK}]`),
+    ])
+    for (const grid of [...heightsByGrid.keys()]) {
+      if (drawn.has(grid)) continue
+      observer.unobserve(grid)
+      heightsByGrid.delete(grid)
+    }
+    for (const grid of drawn) {
+      if (heightsByGrid.has(grid)) continue
+      heightsByGrid.set(grid, null)
+      observer.observe(grid, { box: 'border-box' })
+    }
   }
 
-  return reportRowControlsHeight
+  return rewatchTaskGroupControls
 }

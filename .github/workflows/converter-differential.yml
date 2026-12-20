@@ -1,0 +1,64 @@
+# Differential run of the alpha-to-beta GRS JSON converter (DFC-4029, JDG-4575).
+#
+# Why this exists: the beta open checks grew stricter after the converter was
+# reviewed, and nothing tied the two, so files the alpha GRS opened came out of
+# the converter in a shape the beta GRS refused. This run opens files with the
+# alpha code and the beta code side by side (tools/grs-json-converter/
+# differential/alpha-beta-differential.mts) and fails when the alpha GRS opened
+# a file that the beta GRS refuses after conversion.
+#
+# When it runs (JDG-4575, the owner's answer to BGQA37 question 2): only on a
+# pull request that changes the converter or the beta open checks, so the
+# other pull requests wait no longer. About 200 s for --n 3000 on 4 cores.
+#
+# The alpha GRS is main before the beta landed. Its source is checked out at a
+# fixed commit, because the alpha GRS no longer changes.
+name: converter-differential
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'tools/grs-json-converter/alpha-to-beta.mjs'
+      - 'tools/grs-json-converter/differential/**'
+      - 'src/entity/document-model/schedule/schedule-invariants.ts'
+      - 'src/use-case/validate-imported-document/validate-imported-document.ts'
+      - 'src/adapter/document-codec/json-codec.ts'
+      - '.github/workflows/converter-differential.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the run it replaces.
+concurrency:
+  group: converter-differential-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  differential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Checkout the alpha GRS source (main before the beta landed)
+        uses: actions/checkout@v4
+        with:
+          ref: 926ae5d2cdb13aa03ca19d573e5e9bfe285b1b22
+          path: .alpha-source
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          # The same major as pr-checks.yml and pages.yml.
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # A fixed seed, so a red run can be repeated by hand with the same command.
+      - name: Differential run
+        run: npx tsx tools/grs-json-converter/differential/alpha-beta-differential.mts --alpha .alpha-source --n 3000 --seed 1

@@ -122,6 +122,7 @@ export {
   weekDayOf,
   workingCalendarOf,
   workingDayShiftOf,
+  workingDayWalkerOf,
   workingDaysBetween,
   workingMinutesBetween,
   workingSpansReader,
@@ -137,6 +138,7 @@ export type {
   MovedDay,
   WorkingCalendar,
   WorkingDayShift,
+  WorkingDayWalker,
   WorkingTimeCounter,
   WorkingTimeSet,
 } from './working-calendar'
@@ -175,20 +177,17 @@ export {
   delayFixValueText,
 } from './delay-diagnostics-report-table'
 export { DELAY_FIX_KINDS, delayFixCommands, delayFixLogRowsOf, isRecommendedDelayFix, proposeDelayFixes } from './delay-fixes'
+export type { DelayFixCheck, FixLogRow, DelayFixRefusal, FixProposalRow } from './delay-fixes'
 export type {
-  DelayFixCheck,
   DelayFixChoice,
   DelayFixChoiceWord,
   DelayFixCommand,
   DelayFixLink,
-  FixLogRow,
   DelayFixOpenField,
   DelayFixPlacement,
-  DelayFixRefusal,
-  FixProposalRow,
   DelayFixKind,
   DelayFixValue,
-} from './delay-fixes'
+} from './delay-fix-methods'
 export type {
   DelayFixMarkdown,
   DelayFixMarkdownSection,

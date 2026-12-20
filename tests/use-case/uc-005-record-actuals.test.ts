@@ -5,23 +5,36 @@ import { VIEWPORT, answerConfirmation, drag, enableAgentApi, figureBox, launch, 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const DAY_MS = 86400000
-const weekdaysBetween = (fromIso: string, toIso: string, inclusive: boolean): number => {
+
+interface CalendarRows {
+  readonly weekDays: readonly { readonly dayType: number; readonly dayWorking: boolean }[]
+  readonly exceptions?: readonly { readonly fromDate: string; readonly toDate: string; readonly dayWorking: boolean }[]
+}
+
+// Why: a shutdown of the calendar is no working day either; counting weekdays alone moved with today (DFC-4066).
+const isWorkingDay = (t: number, calendar: CalendarRows): boolean => {
+  const day = new Date(t).toISOString().slice(0, 10)
+  const exception = calendar.exceptions?.find((one) => one.fromDate.slice(0, 10) <= day && day <= one.toDate.slice(0, 10))
+  if (exception !== undefined) return exception.dayWorking
+  return calendar.weekDays.find((one) => one.dayType === new Date(t).getUTCDay() + 1)?.dayWorking ?? false
+}
+
+const workingDaysBetween = (fromIso: string, toIso: string, calendar: CalendarRows): number => {
   let count = 0
-  const end = Date.parse(toIso.slice(0, 10) + 'T00:00:00Z') + (inclusive ? DAY_MS : 0)
+  const end = Date.parse(toIso.slice(0, 10) + 'T00:00:00Z')
   for (let t = Date.parse(fromIso.slice(0, 10) + 'T00:00:00Z'); t < end; t += DAY_MS) {
-    const weekday = new Date(t).getUTCDay()
-    if (weekday !== 0 && weekday !== 6) count++
+    if (isWorkingDay(t, calendar)) count++
   }
   return count
 }
 
 // Spec: FR-011
-// Why: both ends count as one day even on a non-working day; only the days between are weekdays.
-const actualLength = (fromIso: string, lastIso: string): number => {
+// Why: both ends count as one day even on a non-working day; only the days between are working days.
+const actualLength = (fromIso: string, lastIso: string, calendar: CalendarRows): number => {
   const from = Date.parse(fromIso.slice(0, 10) + 'T00:00:00Z')
   const last = Date.parse(lastIso.slice(0, 10) + 'T00:00:00Z')
   if (last === from) return 1
-  return 2 + weekdaysBetween(new Date(from + DAY_MS).toISOString(), lastIso, false)
+  return 2 + workingDaysBetween(new Date(from + DAY_MS).toISOString(), lastIso, calendar)
 }
 
 const markerShape = (page: Page, uid: number): Promise<string> =>
@@ -64,10 +77,12 @@ test('SCN-18 SCN-21 UC-005 record actuals (FR-043, FR-011, FR-012, FR-013 T-021 
 
   await test.step('SCN-18 UC-005.OK: actual start and duration are stored, and percentComplete is worked out from the dates (FR-012)', async () => {
     const now = await task()
+    const { calendars, project } = (await readDocument(page)).scheduleData as unknown as { calendars: (CalendarRows & { uid: number })[]; project: { calendarUid?: number } }
+    const calendar = calendars.find((one) => one.uid === project.calendarUid) ?? calendars[0]!
     expect(now.actualStart).toBe(now.start)
     expect(now.actualFinish).toBeUndefined()
     // Why: FR-012 counts the plan by FR-011's rule too, so a plan start on a rest day is one day.
-    const expected = Math.round((actualLength(now.actualStart, now.stop) / actualLength(now.start, now.finish)) * 100)
+    const expected = Math.round((actualLength(now.actualStart, now.stop, calendar) / actualLength(now.start, now.finish, calendar)) * 100)
     expect(Math.abs(now.percentComplete - expected)).toBeLessThanOrEqual(1)
     const actual = (await figureBox(page, 'task-' + uid + '-actual'))!
     const plan = (await figureBox(page, 'task-' + uid + '-plan'))!

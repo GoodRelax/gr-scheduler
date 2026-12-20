@@ -280,8 +280,10 @@ test('DFC-705: an open surface is replaced by the surface of another entrance, a
   await settle(page)
   const replaced = { saveAs: await page.locator(SAVE_AS).count(), unlock: await page.locator(UNLOCK).count() }
   expect(replaced, 'T-280 watermarkEntryPressed x open: U-54 is replaced by U-60').toEqual({ saveAs: 0, unlock: 1 })
-  await page.keyboard.press('Escape')
+  // Why: a level above the open surface can take the Esc (IN-4); Cancel closes U-60, which would cover the next case.
+  await page.click(`${UNLOCK} [data-confirmation-answer="cancel"]`)
   await settle(page)
+  await expect(page.locator(UNLOCK), 'Cancel closes the Watermark Unlock (U-60)').toHaveCount(0)
   test.info().annotations.push({ type: 'measured', description: `Save As Dialog open, Ctrl+Shift+E again: ${again} surface; IC-41 pressed: Save As Dialog ${replaced.saveAs}, Watermark Unlock ${replaced.unlock}. The ledger's roster step is not a surface today (U-49 is a T-335 window)` })
 })
 

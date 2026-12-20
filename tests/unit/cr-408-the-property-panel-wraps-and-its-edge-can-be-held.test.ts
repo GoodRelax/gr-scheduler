@@ -104,7 +104,7 @@ const TASK_UID = 1
 function oneTaskDocument(): Document {
   const template = structuredClone(TEMPLATE) as {
     $schema: unknown
-    schemaVersionUtc: unknown
+    grsJsonVersion: unknown
     scheduleData: Record<string, unknown>
     documentSettings: Record<string, unknown>
     documentStamp: unknown
@@ -113,7 +113,7 @@ function oneTaskDocument(): Document {
   const { statusDate: _statusDate, ...project } = scheduleData['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: template.documentSettings,
     scheduleData: {
@@ -181,7 +181,7 @@ function loopStage(): LoopStage {
       } as unknown as ScreenPart
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as unknown as Parameters<typeof frameLoop>[0], oneTaskDocument(), SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as unknown as Parameters<typeof frameLoop>[0], oneTaskDocument(), SCREEN, { surface, language: 'en' })
   drain()
   return {
     loop,

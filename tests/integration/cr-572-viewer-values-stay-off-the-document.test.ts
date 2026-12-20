@@ -71,7 +71,7 @@ const DC_7_TO_NULL = '置いた 2 本を消したとき、`GRS` は、`dualCurso
 const DC_6_NOT_IN_THE_DOCUMENT = '2 本の日付は画面の値であり（`_assets/tbl-settings.md` の 表 T-206 の `S-65`）、文書に入らない'
 const T_108_IS_EVERY_COMMAND = '本表は `applyDocumentChange` が受け取る命令の全数である'
 
-const BUILT_VERSION: string = startupTemplate.schemaVersionUtc
+const BUILT_VERSION: string = startupTemplate.grsJsonVersion
 const PREFERS_DARK = '(prefers-color-scheme: dark)'
 const GLOBAL = globalThis as any
 
@@ -278,7 +278,7 @@ function bench(document: Document = templateDocument()): Bench {
       return { ok: true, openedFile: { kind: 'writable', fileName: write.suggestedFileName } }
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as any, document, SCREEN, { surface, language: 'ja' }, store)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as any, document, SCREEN, { surface, language: 'ja' }, store)
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)

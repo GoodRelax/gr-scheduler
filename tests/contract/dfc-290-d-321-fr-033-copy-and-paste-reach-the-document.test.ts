@@ -165,7 +165,7 @@ function documentOfTwoTaskGroups(fillers = 0): Document {
   const { resources: _resources, assignments: _assignments, ...scheduleData } = template.scheduleData
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: structuredClone(template.documentStamp),
     documentSettings: settings,
     scheduleData: {
@@ -201,7 +201,7 @@ afterEach(() => {
 })
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
 }
 
@@ -212,7 +212,7 @@ function host(): Host {
     return waiting.length
   }
   return {
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -355,7 +355,7 @@ describe('FR-033 -- the manuscript this file is driven by', () => {
   })
 
   it('表 T-223 still copies no WBS descendant that was not chosen, and cascades a task group to the task groups below it', () => {
-    expect(rowOf(T_223, 'DU-1').cells.join(' ')).toContain('`GRS` は、選ばれていない子孫タスクを複製しないこと。')
+    expect(rowOf(T_223, 'DU-1').cells.join(' ')).toContain('`GRS` は、選ばれていない配下のタスクを複製しないこと。')
     expect(rowOf(T_223, 'DU-2').cells.join(' ')).toContain('配下のタスクグループ')
   })
 

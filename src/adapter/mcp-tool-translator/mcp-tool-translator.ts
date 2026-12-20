@@ -144,3 +144,10 @@ export function relayTimedOutResult(member: string, deadlineMs: number): McpTool
   const message = filledText(toolDescriptions.relayRefusals.relayTimedOut, { member, seconds })
   return relayRefusalResult('relayTimedOut', message, { member, waitedSeconds: deadlineMs / MS_PER_SECOND })
 }
+
+// Spec: AG-12, AM-37, AV-4
+/** @purity pure */
+export function browserNotOpenedResult(pageUrl: string, member: string): McpToolResult {
+  const message = filledText(toolDescriptions.relayRefusals.browserNotOpened, { pageUrl })
+  return relayRefusalResult('browserNotOpened', message, { member, pageUrl })
+}

@@ -101,20 +101,28 @@ const focus = async (uid: number): Promise<void> => {
 const bandBox = (group: string): Promise<Box> => boxOf(`task-group-${group}-band`)
 
 // Why: a point of the bar body where the plan itself is topmost -- clear of its ends, its label and its marker.
+// Spec: WM-15
+// Why: the four points EDGE_CLEARANCE_PX off the point must lie on the plan too, so the point is clear of its outline:
+// on a fade-out's slanted side the stroke answers elementFromPoint, but a press there is not on the body (no grab).
+// Trap: 80 % / 50 % of a 10-day task with a 4-day fade-out lies on that side; the watermark covered it until WM-15.
+const EDGE_CLEARANCE_PX = 3
 const bodyPoint = async (uid: number): Promise<Point> => {
   const plan = await boxOf(`task-${uid}-plan`)
   const found = await page.evaluate(
-    ({ uid, plan }) => {
+    ({ uid, plan, clear }) => {
+      const isPlan = (x: number, y: number): boolean => document.elementFromPoint(x, y)?.getAttribute('data-figure') === `task-${uid}-plan`
+      // Why: a neighbour only has to lie on the plan, not on top -- the name label may cover it.
+      const onPlan = (x: number, y: number): boolean => document.elementsFromPoint(x, y).some((one) => one.getAttribute('data-figure') === `task-${uid}-plan`)
       for (const share of [0.8, 0.7, 0.6, 0.9, 0.5, 0.4]) {
         for (const dy of [0.5, 0.3, 0.7]) {
           const x = plan.x + plan.w * share
           const y = plan.y + plan.h * dy
-          if (document.elementFromPoint(x, y)?.getAttribute('data-figure') === `task-${uid}-plan`) return { x, y }
+          if (isPlan(x, y) && onPlan(x - clear, y) && onPlan(x + clear, y) && onPlan(x, y - clear) && onPlan(x, y + clear)) return { x, y }
         }
       }
       return null
     },
-    { uid, plan },
+    { uid, plan, clear: EDGE_CLEARANCE_PX },
   )
   expect(found, `premise: a point of task ${uid} body is uncovered`).not.toBeNull()
   return found!

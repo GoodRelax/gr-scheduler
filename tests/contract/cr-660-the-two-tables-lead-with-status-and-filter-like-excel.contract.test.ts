@@ -619,13 +619,22 @@ describe('T-330 SV-18 / T-346 RW-9 -- the default width of a column is its T-206
     }
   })
 
-  it('SV-18: the drawn tasks table gives each column its T-206 width and the table their sum', () => {
+  // Spec: SV-18, IMPS-2060
+  it('SV-18: the drawn tasks table gives each column its T-206 width, in the heading and in the rows, and each pane the sum of its own', () => {
     const all = selfAndDescendants(drawnPanel(TASK_PANEL))
     const widths = TASK_COLUMNS.map((column) => settingPx(found(WIDTH_ROW[column], column)))
-    const cols = all.filter((one) => one.tagName === 'COL').map((one) => (one.getAttribute('style') ?? '').replace(/\s+/g, ''))
-    expect(cols).toEqual(widths.map((one) => `width:${one}px;`))
-    expect((all.find((one) => one.tagName === 'TABLE')?.getAttribute('style') ?? '').replace(/\s+/g, '')).toContain(
-      `width:${widths.reduce((sum, one) => sum + one, 0)}px`,
-    )
+    const fixedCount = all.filter((one) => one.tagName === 'TH' && one.getAttribute('data-fixed-column') === 'true').length
+    const sum = (some: readonly number[]): number => some.reduce((total, one) => total + one, 0)
+    const panes = ['corner', 'headingRest', 'fixedRows', 'restRows']
+    const paneTable = (pane: string): FakeElement | undefined =>
+      all.find((one) => one.getAttribute('data-table-pane') === pane)?.childNodes.find((one): one is FakeElement => (one as FakeElement).tagName === 'TABLE')
+    for (const pane of panes) {
+      const own = pane === 'corner' || pane === 'fixedRows' ? widths.slice(0, fixedCount) : widths.slice(fixedCount)
+      const table = paneTable(pane)
+      const cols = selfAndDescendants(table as FakeElement).filter((one) => one.tagName === 'COL').map((one) => (one.getAttribute('style') ?? '').replace(/\s+/g, ''))
+      expect(cols, pane).toEqual(own.map((one) => `width:${one}px;`))
+      expect((table?.getAttribute('style') ?? '').replace(/\s+/g, ''), pane).toContain(`width:${sum(own)}px`)
+    }
+    expect(fixedCount, 'premise: the tasks table fixes columns on the left (SV-6)').toBeGreaterThan(0)
   })
 })

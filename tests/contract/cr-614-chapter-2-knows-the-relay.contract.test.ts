@@ -16,6 +16,7 @@ import {
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import { specTable } from './spec-table'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -215,7 +216,7 @@ const nonLoopbackIpv4 = (): string[] => {
 }
 
 const MEMBERS: readonly string[] = specTable('T-107').rows.map((row) => (row.cells[1] ?? '').replace(/`/g, ''))
-const PROPERTIES = new Set(['agentApiVersionUtc', 'schemaVersion'])
+const PROPERTIES = new Set(['pageAgentApiVersion', 'schemaVersion'])
 
 const A_STAMP = 'stamp-614'
 // Why: the specification names no reason value for a malformed applyCommands, so
@@ -267,10 +268,10 @@ const theRelay = (): McpRelay => {
 async function connectPage(api: AgentApi): Promise<RelayedPage> {
   const page = await openPage(theRelay().port, api)
   const pageUrl = theRelay().pageUrl
-  page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: pageUrl.slice(pageUrl.indexOf('#') + 1) } })
+  page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: pageUrl.slice(pageUrl.indexOf('#') + 1), ...RELAY_PAGE_VERSIONS } })
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    if (!isPageNotConnected(await client.callTool('agentApiVersionUtc'))) return page
+    if (!isPageNotConnected(await client.callTool('pageAgentApiVersion'))) return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
   }

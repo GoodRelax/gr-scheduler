@@ -23,12 +23,12 @@ import { windowReadersOf, type WindowReaders } from './window-frame-drawing'
 export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
-import { fillScreenFrame, horizontalScrollbar, panelEdge } from './screen-frame-drawing'
-import { appHeaderStyle, fillAppHeader } from './app-header-drawing'
+import { fillCappedAppHeader, fillScreenFrame, horizontalScrollbar, panelEdge, startupAppHeaderHeightPx, watchAppHeaderHeight } from './screen-frame-drawing'
+import { appHeaderStyle, headerCommandsCss, markSurfaceStanding } from './app-header-drawing'
 import { confirmationElement, noticeElement } from './notices-drawing'
-import { PALETTE_GRAB_BAND_ENTRY, paletteElement } from './command-palette-drawing'
+import { fillCommandPalette, paletteBandWatch, type PaletteOpeningJudge } from './command-palette-drawing'
 import { fieldEditingOf } from './field-editing'
-import { keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
+import { hyperlinkMarkPartOf, keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
 import {
   fillPropertiesPanel,
   fitPanelFields,
@@ -49,8 +49,7 @@ import {
   headFoldedTaskGroupCountRight,
   markFoldedTaskGroupCount,
   markHeadEntries,
-  taskGroupControlsHeightReporter,
-  taskGroupControlsMeasureKey,
+  taskGroupControlsHeightWatch, watchTaskGroupLinkDrags,
   taskGroupGrabCuesOf,
   taskGroupRowsOf,
   taskGroupsTopPx,
@@ -139,6 +138,9 @@ const PAINT_ROW = {
   ink: 'S-147',
   quiet: 'S-148',
   rule: 'S-149',
+  noticeGround: 'S-641',
+  noticeRule: 'S-642',
+  noticeQuiet: 'S-643',
   panel: 'S-150',
   grabStrip: 'S-231',
   shadow: 'S-170',
@@ -173,6 +175,9 @@ export const PAINT = {
   ink: painted('ink'),
   quiet: painted('quiet'),
   rule: painted('rule'),
+  noticeGround: painted('noticeGround'),
+  noticeRule: painted('noticeRule'),
+  noticeQuiet: painted('noticeQuiet'),
   panel: painted('panel'),
   grabStrip: painted('grabStrip'),
   shadow: painted('shadow'),
@@ -311,11 +316,12 @@ const ENTRANCE_STATE_FILL = [
   ['EN-3', PAINT.pinned, PAINT.ground],
   ['EN-4', PAINT.pressed, PAINT.ground],
   ['EN-6', PAINT.pressed, PAINT.ground],
+  ['EN-9', PAINT.pressed, PAINT.ground],
 ] as const
 
 type EntranceStateRow = (typeof ENTRANCE_STATE_FILL)[number][0]
 
-// Spec: FR-029, T-237, EN-1, EN-2, EN-3, EN-4, EN-5, EN-7, IMPS-1118, IMPS-1119, IMPS-88
+// Spec: FR-029, T-237, EN-1, EN-2, EN-3, EN-4, EN-5, EN-7, EN-9, IMPS-1118, IMPS-1119, IMPS-88
 /** @purity pure */
 export function entranceStateFill(standing: readonly EntranceStateRow[]): string {
   for (const [specTableRowId, color, glyph] of ENTRANCE_STATE_FILL) {
@@ -353,11 +359,9 @@ export const STYLE = {
   // S-463 (the Project Title, documentTitleStyle in app-header-drawing.ts) and NT-7's answer initial.
   documentTitle: 'min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.2;',
   brandingSeat: 'display:inline-flex;align-items:center;flex-shrink:0;',
-  brandingDivider:
-    `flex-shrink:0;align-self:stretch;margin-block:-${APP_HEADER_BLOCK_PADDING};background:${PAINT.brandingDivider};`,
+  brandingDivider: `flex-shrink:0;align-self:stretch;margin-block:-${APP_HEADER_BLOCK_PADDING};background:${PAINT.brandingDivider};`,
   // Why: x-only clip lets file lines hang into the padding the title's border-block grounds; contain:inline-size: name adds no width.
-  titleAndFileStrip:
-    'display:flex;align-items:center;flex:1 1 0;min-width:0;align-self:stretch;overflow-x:clip;overflow-y:visible;',
+  titleAndFileStrip: 'display:flex;align-items:center;flex:1 1 0;align-self:stretch;overflow-x:clip;overflow-y:visible;',
   documentTitleGround:
     'position:relative;z-index:1;display:flex;align-items:center;flex:0 1 auto;min-width:0;' +
     `background:${PAINT.ground};border-block:${APP_HEADER_BLOCK_PADDING} solid ${PAINT.ground};` +
@@ -374,7 +378,7 @@ export const STYLE = {
     `flex-direction:column;justify-content:center;align-items:flex-end;line-height:1.2;`,
   openedFileName: 'align-self:stretch;contain:inline-size;display:flex;justify-content:flex-end;',
   fileSavedAt: 'flex-shrink:0;white-space:pre;',
-  headerCommands: 'display:flex;align-items:center;gap:0.25em;',
+  headerCommands: 'display:flex;align-items:center;gap:0.25em;flex:0 1 auto;overflow-x:auto;overflow-y:hidden;',
   languageCode:
     'display:inline-block;vertical-align:middle;margin-left:0.25em;' +
     'font-size:0.8em;line-height:1;pointer-events:none;',
@@ -442,12 +446,16 @@ export const STYLE = {
   notices:
     'position:absolute;left:0;right:0;pointer-events:none;' +
     'display:flex;flex-direction:column;align-items:center;',
+  // Spec: NT-10, S-641, S-642, S-643
   notice:
-    `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.ground};` +
-    `color:${PAINT.ink};border:1px solid ${PAINT.rule};pointer-events:auto;` +
+    `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.noticeGround};` +
+    `color:${PAINT.ink};border:1px solid ${PAINT.noticeRule};pointer-events:auto;` +
     'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;',
   noticeDismiss: 'flex:none;',
-  noticeNextStep: `color:${PAINT.quiet};`,
+  // Why: a next step may hold numbered steps on their own lines (RS-100); pre-line draws the line breaks.
+  noticeNextStep: `color:${PAINT.noticeQuiet};white-space:pre-line;`,
+  // Why: Import Report and Difference Review are not notification boxes, so NT-10 leaves their text on S-148.
+  reportNextStep: `color:${PAINT.quiet};`,
   noticeLink: `color:${PAINT.ink};text-decoration:underline;`,
   confirmation: STOPPING_BOX + 'display:flex;flex-direction:column;overflow:hidden;',
   confirmationHeader:
@@ -523,7 +531,7 @@ export function themeStyle(theme: ScreenTheme): string {
 
 // Spec: IMPS-1215, IMPS-1216
 /** @purity pure */
-function typefaceStyle(): string {
+export function typefaceStyle(): string {
   return `font-family:${NOT_STORED_TYPEFACES['S-246']};`
 }
 
@@ -557,8 +565,8 @@ export const SCREEN_Z_ORDER: readonly string[] = [
   'UZ-3',
   'UZ-4',
   'UZ-5',
-  'UZ-6',
   'UZ-13',
+  'UZ-6',
   'UZ-7',
   'UZ-8',
   'UZ-10',
@@ -610,23 +618,29 @@ const PALETTE_FAINT_CSS =
   `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.commandPalette}"]:not(:hover)` +
   `{opacity:${PALETTE_FAINTNESS};}`
 
-// Spec: IMPS-1117
+// Why: marks an entrance whose ground is a state fill other than EN-1 / EN-2 (EN-6, EN-8), so the hover keeps that fill.
+export const STATE_FILLED_ATTRIBUTE = 'data-state-filled'
+
+// Spec: IMPS-1117, IMPS-1118, EN-6, EN-8
 /** @purity pure */
 function entranceHoverGroundCss(): string {
   return (
     // Trap: `[data-icon]` without `button` tints the whole grab band, since IC-75 sits inside it.
     `[data-unit="${UNIT_ROW}"] button[data-icon]:not([aria-disabled="true"])` +
-    ':not([data-armed="true"]):not([data-pressed="true"]):not([data-pinned="true"])' +
+    `:not([data-armed="true"]):not([data-pressed="true"]):not([data-pinned="true"]):not([${STATE_FILLED_ATTRIBUTE}])` +
     // Why: `!important` because entrance grounds are inline declarations, which outrank any rule.
     `:hover{background:${stateGround(PAINT.hoveredEntrance, 'S-214')} !important;}` +
-    `[data-unit="${UNIT_ROW}"] button[data-armed="true"]:not([aria-disabled="true"]):hover{box-shadow:inset 0 0 0 100vmax ${stateGround(PAINT.hoveredEntrance, 'S-214')};}`
+    // Trap: replacing a state fill with the faint hover ground leaves the S-146 glyph on a near-white ground (DFC-4033).
+    `[data-unit="${UNIT_ROW}"] button[data-armed="true"]:not([aria-disabled="true"]):hover,` +
+    `[data-unit="${UNIT_ROW}"] button[${STATE_FILLED_ATTRIBUTE}]:not([aria-disabled="true"]):hover` +
+    `{box-shadow:inset 0 0 0 100vmax ${stateGround(PAINT.hoveredEntrance, 'S-214')};}`
   )
 }
 
 // Spec: IMPS-1804, IMPS-1847
 /** @purity pure */
 function hoverCss(): string {
-  return TASK_GROUP_CONTROL_SHOWN_CSS + PALETTE_FAINT_CSS + entranceHoverGroundCss() + POINTER_SHAPE_CSS
+  return TASK_GROUP_CONTROL_SHOWN_CSS + PALETTE_FAINT_CSS + entranceHoverGroundCss() + POINTER_SHAPE_CSS + headerCommandsCss(ROLE.headerCommands)
 }
 
 const POINTER_SHAPE_ATTRIBUTE = 'data-pointer-shape-shown'
@@ -668,7 +682,7 @@ export function boxStyle(box: ScreenRect): string {
 /** @purity pure */
 export function anchorKey(anchor: TooltipAnchor): string {
   if (anchor.kind === 'icon') {
-    return [anchor.kind, anchor.surface, anchor.icon, anchor.taskGroupId].filter((one) => one !== undefined).join(' ')
+    return [anchor.kind, anchor.surface, anchor.icon, anchor.taskGroupId, anchor.hyperlinkFigure].filter((one) => one !== undefined).join(' ')
   }
   if (anchor.kind === 'taskGroupTitle') return `taskGroupTitle ${anchor.taskGroupId}`
   if (anchor.kind === 'scrollbar') return `scrollbar ${anchor.axis}`
@@ -774,16 +788,17 @@ export function fillEntry(
   entry.replaceChildren(shape)
 }
 
-// Spec: FR-029, T-109, T-237, EN-1, IMPS-1108, IMPS-1111, IMPS-1116, IMPS-1119, IMPS-1805, IMPS-1806, IMPS-1807
+// Spec: FR-029, T-109, T-237, EN-1, EN-9, IMPS-1108, IMPS-1111, IMPS-1116, IMPS-1119, IMPS-1805, IMPS-1806, IMPS-1807
 /** @purity non-pure */
 export function commandEntry(host: Document, item: CommandItem): HTMLElement {
   const base = item.isEnabled ? entryStyle() : entryFaintStyle()
   const standing: EntranceStateRow[] = []
   if (item.isEnabled && item.isScheduleFilterApplied === true) standing.push('EN-8')
   if (item.isEnabled && item.isArmed) standing.push('EN-1')
-  if (item.isEnabled && item.isPressed) standing.push('EN-2')
+  if (item.isEnabled && item.isPressed) standing.push(item.agentApiLink === 'linked' ? 'EN-9' : 'EN-2')
   if (item.isEnabled && item.isChosen) standing.push('EN-6')
   const entry = made(host, 'button', base + entranceStateFill(standing))
+  if (standing.includes('EN-6') || standing.includes('EN-8')) entry.setAttribute(STATE_FILLED_ATTRIBUTE, 'true')
   entry.setAttribute('type', 'button')
   entry.setAttribute('data-icon', item.icon)
   entry.setAttribute('data-enabled', String(item.isEnabled))
@@ -796,6 +811,23 @@ export function commandEntry(host: Document, item: CommandItem): HTMLElement {
   entry.setAttribute('aria-label', item.label === '' ? item.icon : item.label)
   fillEntry(host, entry, item.icon)
   return entry
+}
+
+// Spec: IMPS-1068, IMPS-1105, AG-12, S-647, S-153
+/** @purity non-pure */
+export function markAgentApiLink(host: Document, entry: HTMLElement, link: NonNullable<CommandItem['agentApiLink']>): void {
+  // Why: on but unlinked tells false, as off does; the dot alone shows it (BGQA65 a).
+  const pressed = link === 'linked' ? 'true' : 'false'
+  entry.setAttribute('aria-pressed', pressed)
+  entry.setAttribute('data-pressed', pressed)
+  if (link !== 'unlinked') return
+  const across = chromeScaledPx(NOT_STORED_AGENT_API_DOT_SIZES['S-647'])
+  const at = `position:absolute;top:${-entranceBorderPx()}px;right:${-entranceBorderPx()}px;width:${across}px;height:${across}px;`
+  const dot = made(host, 'span', `${at}border-radius:50%;background:${PAINT.caution};pointer-events:none;`)
+  dot.setAttribute('data-agent-api-unlinked-dot', 'true')
+  dot.setAttribute('aria-hidden', 'true')
+  entry.style.position = 'relative'
+  entry.append(dot)
 }
 
 /** @purity non-pure */
@@ -837,13 +869,17 @@ function drawnKeyedBySurface(
 export interface ScreenSurfaceWiring {
   readonly host: Document
   readonly mount: Element
-  readonly readClockMs: () => number
   readonly onAppHeaderHeightMeasured: (heightPx: number) => void
+  readonly appHeaderMaxHeightPx?: number
   readonly onTaskGroupControlsHeightMeasured?: (heightPx: number) => void
   readonly onCommandPaletteBandMeasured?: (bandPx: { readonly width: number; readonly height: number }) => void
+  readonly judgePaletteOpening?: PaletteOpeningJudge
   readonly holdFocusPropertyField?: (focus: (row: string) => boolean) => void
   readonly holdReadWatermarkUnlockAnswer?: (read: () => string) => void
   readonly onSearchWordTyped?: () => void
+  // Spec: IMPS-2055, IMPS-2059
+  readonly onTableRowsMoved?: () => void
+  readonly isPressDraggedPast?: (at: { readonly x: number; readonly y: number }) => boolean
   // Why: on the wiring, not the seam: the focus and the settled filter changes are no member IF-9 lists.
   readonly holdWindowReaders?: (readers: WindowReaders) => void
   readonly readTheme: () => ScreenTheme
@@ -1035,8 +1071,7 @@ function readScreenPartAttributes(first: Element | null, root: Element) {
   let entry: string | null = null, format: string | null = null, group: string | null = null
   let uid: string | null = null, panel: string | null = null, part: string | null = null
   let dismissKey: string | null = null, answer: string | null = null, axis: string | null = null
-  let onImportReportDismiss = false
-  let onGrabStrip = false
+  let onImportReportDismiss = false, onGrabStrip = false
   while (node !== null && node !== root) {
     entry = entry ?? node.getAttribute('data-icon')
     format = format ?? node.getAttribute('data-format')
@@ -1079,7 +1114,7 @@ function screenViewKeysOf(
 // Spec: IF-9, PI-38
 /** @purity non-pure */
 export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
-  const { host, readClockMs, onAppHeaderHeightMeasured, readTheme } = wiring
+  const { host, onAppHeaderHeightMeasured, readTheme } = wiring
 
   const root = made(host, 'div', STYLE.root + typefaceStyle() + themeStyle(readTheme()))
   root.setAttribute('data-unit', UNIT_ROW)
@@ -1109,50 +1144,33 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   root.append(jumpRippleLayer, dropCueLayer, scaleMessageLayer, readoutLayer)
 
   let lastKeys: Readonly<Record<string, string>> = {}
-  let langShown = ''
+  let langShown = '' // Spec: CE-27
   let headerHeightPx: number | null = null
-  let paletteBandPx = { width: 0, height: 0 }
-  let paletteElementDrawn: HTMLElement | null = null
-  let paletteBandDrawn: HTMLElement | null = null
+  let headerPlacedPx: number | null = null
   const { anchorsOf, anchorFor } = tooltipAnchorTable(root)
 
-  // Spec: IMPS-1759, IMPS-1777
   /** @purity non-pure */
-  function reportHeaderHeight(): boolean {
-    const measured = appHeader.getBoundingClientRect().height
-    if (measured === headerHeightPx) return false
-    headerHeightPx = measured
-    onAppHeaderHeightMeasured(measured)
-    return true
+  function settleHeaderHeight(heightPx: number): void {
+    if (heightPx === headerHeightPx) return
+    headerHeightPx = heightPx
+    onAppHeaderHeightMeasured(heightPx)
   }
 
   /** @purity non-pure */
   function headerTopPx(): number {
     return headerHeightPx ?? 0
   }
-  // Why: measured on a palette or frame change only, not per frame; the drawn rectangles are the
-  // truth, since content decides the palette's width (S-135a note).
-  /** @purity non-pure */
-  function reportPaletteBand(): void {
-    // Trap: from the palette's corner, not the band's own box; the palette's border sits above it.
-    const corner = paletteElementDrawn?.getBoundingClientRect()
-    const band = paletteBandDrawn?.getBoundingClientRect()
-    const width = corner === undefined || band === undefined ? 0 : band.right - corner.left
-    const height = corner === undefined || band === undefined ? 0 : band.bottom - corner.top
-    if (width === paletteBandPx.width && height === paletteBandPx.height) return
-    paletteBandPx = { width, height }
-    wiring.onCommandPaletteBandMeasured?.(paletteBandPx)
-  }
-
-  const reportRowControlsHeight = taskGroupControlsHeightReporter(taskGroupTitleTree, readClockMs, wiring)
+  // Why: the drawn boxes are the truth, since content decides the palette's width (S-135a note).
+  const rewatchPaletteBand = paletteBandWatch((bandPx) => wiring.onCommandPaletteBandMeasured?.(bandPx), paletteLayer, wiring.judgePaletteOpening)
+  const rewatchTaskGroupControls = taskGroupControlsHeightWatch(taskGroupTitleTree, wiring)
+  watchTaskGroupLinkDrags(wiring)
 
   const help = helpWindowPainter(host, helpLayer)
 
-  const searchPanel = searchPanelPainter(host, searchPanelLayer, () => wiring.onSearchWordTyped?.())
+  const searchPanel = searchPanelPainter(host, searchPanelLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.())
+  const report = searchPanelPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.())
 
-  const report = searchPanelPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY)
-
-  const resourceList = searchPanelPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY)
+  const resourceList = searchPanelPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.())
 
   // Why: read through closures, since fieldEditing is made after the painters.
   const holidaySettings = holidaySettingsWindowPainter(host, holidaySettingsLayer, {
@@ -1205,6 +1223,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     const isHelpOpenModal = view.openModal !== null && view.openModal.surface === HELP_MODAL_SURFACE
     const surfaceModal = isHelpOpenModal ? null : view.openModal
     const helpModal = view.helpModal ?? (isHelpOpenModal ? view.openModal : null)
+    markSurfaceStanding(appHeader, view.openModal !== null || helpModal !== null || view.confirmation !== null)
     const propertiesPanelKey = fieldEditing.panelKeyAfterCommits(propertiesPanelKeyOf(view.propertiesPanel))
     const keys = screenViewKeysOf(view, surfaceModal, helpModal, propertiesPanelKey)
     const changed = (name: string): boolean => keys[name] !== lastKeys[name]
@@ -1217,16 +1236,16 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       root.setAttribute('lang', view.language)
     }
 
-    let isHeaderMoved = false
+    const isHeaderMoved = headerHeightPx !== headerPlacedPx
+    headerPlacedPx = headerHeightPx
     if (changed('appHeaderItems')) {
       if (fieldEditing.isDocumentTitleOpen()) {
         drawnKeys.appHeaderItems = lastKeys.appHeaderItems ?? ''
       } else {
         fieldEditing.holdDocumentTitle(
-          fillAppHeader(host, appHeader, view.appHeaderItems, anchorsOf('appHeaderItems')),
+          fillCappedAppHeader(host, appHeader, view.appHeaderItems, anchorsOf('appHeaderItems')),
           view.appHeaderItems.documentTitle ?? '',
         )
-        isHeaderMoved = reportHeaderHeight()
       }
     }
     if (changed('frame')) {
@@ -1236,7 +1255,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     drawTaskGroupGrabCues(view.taskGroupPanel, changed('taskGroupGrabCues'))
     if (changed('taskGroupPanel')) {
       fillTaskGroupTitleTree(host, taskGroupTitleTree, view.taskGroupPanel, anchorsOf('taskGroupPanel'))
-      reportRowControlsHeight(taskGroupControlsMeasureKey(view, readTheme(), headerTopPx()))
+      rewatchTaskGroupControls()
       const taskGroupsTop = taskGroupsTopPx(view.taskGroupPanel)
       for (const corner of head) {
         if (taskGroupsTop === null) corner.removeAttribute('data-corner-band')
@@ -1269,12 +1288,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
     if (view.propertiesPanel !== null) rewritePanelReadouts(propertiesPanel, view.propertiesPanel)
     if (changed('commandPalette')) {
-      const palette = view.commandPalette
       const anchors = anchorsOf('commandPalette')
-      paletteElementDrawn = palette === null ? null : paletteElement(host, palette, anchors)
-      paletteBandDrawn =
-        palette === null ? null : (anchors.get(anchorKey({ kind: 'icon', icon: PALETTE_GRAB_BAND_ENTRY })) ?? null)
-      paletteLayer.replaceChildren(...(paletteElementDrawn === null ? [] : [paletteElementDrawn]))
+      rewatchPaletteBand(fillCommandPalette(host, paletteLayer, view.commandPalette, anchors), anchors, view.commandPalette?.isMinimized)
     }
     if (changed('openModal')) redrawOpenModal(surfaceModal)
     placeOpenModal(modalLayer, view, changed)
@@ -1290,7 +1305,6 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       )
     }
 
-    if (changed('framePlace') || changed('commandPalette')) reportPaletteBand()
     if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view, panels, scheduleCanvasTopPx(view, headerTopPx()))
     if (isHeaderMoved || changed('notices')) {
       noticeLayer.setAttribute('style', STYLE.notices + `top:${headerTopPx()}px;` + zIndexStyle('UZ-4'))
@@ -1320,7 +1334,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     const first: Element | null = ask.call(host, x, y)
     const { isRootReached, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss } =
       readScreenPartAttributes(first, root)
-    if (!isRootReached || part === null) return windowsAnswerAt({ x, y, first, walked: null })
+    if (!isRootReached || part === null) return windowsAnswerAt({ x, y, first, walked: hyperlinkMarkPartOf(first) })
     return windowsAnswerAt({ x, y, first, walked: closeOnlyTitledGrabOf(modalLayer, first, {
       part: part === ROLE.taskGroupTitleTree ? ROLE.taskGroupPanel : part,
       entry,
@@ -1344,7 +1358,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   }
 
   // Trap: onAppHeaderHeightMeasured fires here, before this factory returns: the callback may not reach for the surface, and BO-1's regions must wait for it.
-  reportHeaderHeight()
+  settleHeaderHeight(startupAppHeaderHeightPx(host, appHeader, wiring.appHeaderMaxHeightPx))
+  watchAppHeaderHeight(appHeader, settleHeaderHeight)
 
   wiring.holdFocusPropertyField?.((row) =>
     row === SEARCH_WORD_ROW ? searchPanel.focusWord() : fieldEditing.focusPropertyField(row),
@@ -1533,6 +1548,13 @@ export const NOT_STORED_ICON_SIZES: {
   'S-141': 4,
   'S-237': 1,
   'S-243': 1,
+}
+
+// Spec: T-206
+const NOT_STORED_AGENT_API_DOT_SIZES: {
+  readonly 'S-647': number
+} = {
+  'S-647': 6,
 }
 
 // Spec: T-206
@@ -1886,5 +1908,8 @@ export const SCREEN_COLORS: {
   'S-544': { light: '#ffffff', dark: '#ffffff', isFollowingHue: false },
   'S-573': { light: '#07695a', dark: '#4fd1b5', isFollowingHue: false },
   'S-587': { light: '#b31959', dark: '#f283b1', isFollowingHue: false },
+  'S-641': { light: '#fff8c5', dark: '#4a3b00', isFollowingHue: false },
+  'S-642': { light: '#d4a72c', dark: '#8a6d00', isFollowingHue: false },
+  'S-643': { light: '#5b6068', dark: '#d9c98a', isFollowingHue: false },
 }
 // </generated>

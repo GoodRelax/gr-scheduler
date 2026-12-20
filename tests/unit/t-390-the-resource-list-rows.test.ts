@@ -50,7 +50,7 @@ const until = async (built: ShellBench, isThere: () => boolean): Promise<void> =
   }
 }
 
-const apiOf = (built: ShellBench) => installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-390', schemaVersion: TEMPLATE.schemaVersionUtc } as never)
+const apiOf = (built: ShellBench) => installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-390', schemaVersion: TEMPLATE.grsJsonVersion } as never)
 
 describe('T-390 -- the Resource List deletes an assignee that came in by an import', () => {
   // Spec: IMPS-277

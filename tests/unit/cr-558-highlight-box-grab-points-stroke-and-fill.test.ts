@@ -19,6 +19,7 @@ import { editAnnotation } from '../../src/use-case/edit-document/edit-annotation
 import { specTable, unbroken } from '../contract/spec-table'
 import { boxOfBar } from './cr-430-bench'
 import { DEFAULT_DISPLAY_RATIO } from '../fixtures/display-scale'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
@@ -220,7 +221,7 @@ function fixtureDocument(fixture: Fixture = {}): Document {
   const schedule = template['scheduleData'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
@@ -282,7 +283,7 @@ function stage(fixture: Fixture = {}): Stage {
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
   let svg = ''
-  const loop = frameLoop({ showSvg: (drawn: string) => void (svg = drawn) } as never, fixtureDocument(fixture), SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((drawn: string) => void (svg = drawn)) } as never, fixtureDocument(fixture), SCREEN, wiring)
   drain()
   return {
     loop,

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { specTable } from '../../contract/spec-table'
 import { VIEWPORT, launch, openByDrop, readSample, settle } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 240_000 })
 
@@ -265,6 +266,7 @@ test('DFC-2303: the line carrying the landing mark answers a press on its drawn 
   await page.mouse.up()
   await settle(page)
   await page.click('[data-icon="IC-20"]').catch(() => undefined)
+  await cancelRelayConnectionDialog(page)
   await settle(page)
   const selection = await page.evaluate(() => JSON.stringify((window as unknown as { grSchedulerAgentApi?: { readSelection(): unknown } }).grSchedulerAgentApi?.readSelection() ?? null))
   const [, p, s] = /^dep-(\d+)-(\d+)$/.exec(name) ?? []

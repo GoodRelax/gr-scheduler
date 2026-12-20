@@ -3,6 +3,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { readRepoFile } from '../../spec-files'
+import { dismissImportReport } from '../import-report'
+import { minorAfter } from '../../fixtures/grs-json-version'
 import { bare, specTable } from '../../contract/spec-table'
 import { APP_URL, HOST_STUB, VIEWPORT, answerConfirmation, enableAgentApi, icon, nextPaint, openByDrop, press, readDocument, readSample, savedFiles, settle } from '../../use-case/uc-harness'
 
@@ -359,10 +361,10 @@ test.describe('B2 merges, newer files and constants', () => {
 
   // Spec: FR-073, IMPS-1004, IMPS-1005, FR-360, RS-64
   test('FR-360 (CR-865): a newer file with an unread column is refused with RS-64 before the Open As Dialog, and nothing is asked', async () => {
-    const version = await page.evaluate(() => String((window as any).grSchedulerAgentApi.schemaVersionUtc))
+    const version = await page.evaluate(() => String((window as any).grSchedulerAgentApi.newestKnownGrsJsonVersion))
     const newer = (column: string): string => {
-      const document = JSON.parse(smallJson) as { schemaVersionUtc: string; scheduleData: { tasks: Array<Record<string, unknown>> } }
-      document.schemaVersionUtc = `9${version.slice(1)}`
+      const document = JSON.parse(smallJson) as { grsJsonVersion: string; scheduleData: { tasks: Array<Record<string, unknown>> } }
+      document.grsJsonVersion = minorAfter(version)
       document.scheduleData.tasks[0]![column] = 'carried by this file only'
       return JSON.stringify(document)
     }
@@ -536,6 +538,7 @@ test.describe('B2 the table views saved and restored', () => {
     await expect(page.locator(FILTER_BAND), 'TV-11: the Filtered by Checks Bar is shown').toHaveCount(1)
     expect(await shownOf(), 'OP-18: the same tasks are drawn').toEqual(shown)
     expect(await wouldWarn(), 'OP-18: opening is not an unsaved edit').toBe(false)
+    await dismissImportReport(page)
     // Step: (3) one more resource row checked is an unsaved edit; one undo takes it back.
     await dragAside(SEARCH_WINDOW)
     await press(page, 'IC-129', RESOURCE_LIST)

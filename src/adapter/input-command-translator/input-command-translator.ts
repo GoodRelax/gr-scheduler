@@ -42,7 +42,7 @@ import {
 import type {
   AnchorSnap,
   Point,
-  ScheduleGeometry,
+  DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   dateAtX,
@@ -112,7 +112,7 @@ import {
 } from './task-group-grab'
 import { commandFromTaskGroupPanelEntry } from './task-group-tree-entrances'
 import { commandFromKey, isViewScaleKey } from './shortcut-keys'
-import { commandFromWheel } from './wheel-input'
+import { commandFromWheel, isWheelBrowserDefaultStopped } from './wheel-input'
 import {
   fitWrites,
   keyZoomFactor,
@@ -139,7 +139,7 @@ export { commandFromFieldCommit } from './field-commit'
 export { isScrollbarThumbPress } from './frame-drags'
 export { diagnosisRowAskedOf, isPointerRelease, markerOperatedTaskUidOf, screenEventFromFieldCommit, screenEventFromInput } from './screen-state-input'
 export { selectionFromInput } from './selection-input'
-export { fitWrites, settingsAtDepth, taskGroupBandCeilingOf, zoomEntranceEndsOf } from './zoom-and-fit'
+export { fitWrites, settingsAtDepth, taskGroupBandCeilingOf, wheelZoomNotchesAnswer, zoomEntranceEndsOf } from './zoom-and-fit'
 
 export type PressRow = 'PTD-7' | 'PTD-1' | 'PTD-2' | 'PTD-3' | 'PTD-4' | 'PTD-4a' | 'PTD-5'
 
@@ -178,13 +178,13 @@ export interface PointerPress {
   // Trap: the vertical twin, for the same reason: the last task group scrolled to the top runs past the content.
   readonly verticalWholeAtPress?: VerticalWhole
   // Trap: the picture DRAWN when the press began; the context's geometry follows the held picture (PE-8, DFC-2980).
-  readonly geometryAtPress?: ScheduleGeometry
+  readonly geometryAtPress?: DrawnGeometry
 }
 
 export interface InputContext {
   readonly document: Document
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly regions: ScreenRegions
   readonly screen: ScreenValues
   readonly selection: Selection
@@ -534,7 +534,7 @@ export interface PlacedCommentAnchor {
 /** @purity pure */
 export function commentAnchorAt(
   layout: ScheduleLayout,
-  snapsFrom: Pick<ScheduleGeometry, 'tasks' | 'highlightBoxes'>,
+  snapsFrom: Pick<DrawnGeometry, 'tasks' | 'highlightBoxes'>,
   x: number,
   y: number,
 ): PlacedCommentAnchor | TranslatedInput {
@@ -576,7 +576,7 @@ export interface ScrollAnchor {
 
 export type ScrollPosition = NonNullable<DocumentSettings['scrollPosition']>
 
-export { settingsOf }
+export { isWheelBrowserDefaultStopped, settingsOf }
 
 /** @purity pure */
 export function heldScrollAnchorOf(settings: DocumentSettings): ScrollAnchor {

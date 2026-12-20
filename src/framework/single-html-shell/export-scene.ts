@@ -8,7 +8,7 @@ import type { DocumentSettings } from '../../entity/document-model/document-sett
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { emptySelection } from '../../entity/document-model/selection/selection'
 import { dateTextOf } from '../../entity/document-model/schedule/schedule'
-import { geometryFromLayout } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
+import { geometryInView, scheduleGeometryOf } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   fixedFitSpanOf,
   layoutFromSchedule,
@@ -35,7 +35,7 @@ import { paletteCornerOf } from './command-palette-place'
 import { environmentForRegionsOf, screenViewReadingsOf, type ScreenViewReadingsTaken } from './frame-run'
 import type { FrameEnvironment, FrameLoopParts } from './frame-loop'
 
-// Spec: FR-080, EP-11, EP-12, EP-15, EP-16, EP-17, EP-18, EP-19, EP-20, EP-21, EP-22, EP-23, IMPS-958
+// Spec: FR-080, EP-11, EP-12, EP-15, EP-16, EP-17, EP-18, EP-19, EP-20, EP-21, EP-22, EP-23, EP-25, IMPS-958
 /** @purity pure */
 function pictureSessionOf(session: ScreenSession): ScreenSession {
   const now = session.screen
@@ -151,6 +151,7 @@ function readExportPictureReadings(parts: FrameLoopParts, regions: ScreenRegions
     openedFileName: null,
     ...NO_FILE_SAVED,
     isAgentApiEnabled: false,
+    relayAddressHeld: '',
     themePreference: parts.readSession().screen.themePreference,
     pointer: null,
     pointerRestedMs: 0,
@@ -182,13 +183,13 @@ export function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop | nul
   const document = parts.readHeld().document
   const { regions, settings, layout, dualCursor } = exportViewNow(parts, document)
   const nothingSelected = emptySelection()
-  const geometry = geometryFromLayout(
-    document.scheduleData,
-    settings,
+  // Spec: IMPS-2076, EL-15
+  // Why: the export judges its lines as a frame does, from the ends over its own lanes and band, not by walking every line.
+  const geometry = geometryInView(
+    scheduleGeometryOf(document.scheduleData, settings, layout, regions, nothingSelected, dualCursor),
     layout,
     regions,
-    nothingSelected,
-    dualCursor,
+    null,
   )
   return {
     svg: svgFromSchedule(

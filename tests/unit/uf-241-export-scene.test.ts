@@ -127,7 +127,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     readHintTargetDwellMs: () => 0,
     drawnPictureAt,
     beneathPicture: vi.fn(() => ''),
-    showBeneathAndMarqueeOverlay: beneathAndMarqueeOverlayShowerOf({ showSvg: vi.fn(), showMarqueeOverlaySvg: vi.fn() }),
+    showBeneathAndMarqueeOverlay: beneathAndMarqueeOverlayShowerOf({ showBeneathPicture: vi.fn(), showMarqueeOverlaySvg: vi.fn() }),
   }
   return { parts: parts as unknown as FrameLoopParts, viewSettingsOnce, watermarkAskedWith, drawnPictureAt }
 }

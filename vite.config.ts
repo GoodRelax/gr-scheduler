@@ -152,8 +152,9 @@ function inlineBuiltAssetsIntoHtml(): Plugin {
             `script-src ${scriptSources}`,
             `base-uri 'none'`,
             `form-action 'none'`,
-            // The page a relay serves opens a WebSocket back to that same origin (PO-7).
-            `connect-src 'self'`,
+            // The page a relay serves opens a WebSocket back to that same origin; a public or local page opens one
+            // to the relay address the person pasted in the GRS Relay Connection Dialog (PO-7, AG-14).
+            `connect-src 'self' ws://127.0.0.1:*`,
           ].join('; ')
 
           // ⚠️ Emitted as the FIRST thing in the head, and only now that the
@@ -236,7 +237,7 @@ const CHARSET_META = /<meta charset="utf-8"\s*\/?>/i
 
 function buildVersionMeta(): Plugin {
   return {
-    name: 'grs-build-version-meta',
+    name: 'grs-built-at-meta',
     transformIndexHtml(html) {
       const versions = JSON.parse(readFileSync(ARTIFACT_VERSIONS_FILE, 'utf8')) as { readonly grsAppBuiltAt?: unknown }
       const builtAt = versions.grsAppBuiltAt
@@ -244,7 +245,7 @@ function buildVersionMeta(): Plugin {
         throw new Error('tools/artifact-versions.json holds no grsAppBuiltAt of the form YYYY-MM-DDTHH:MM:SSZ')
       }
       if (!CHARSET_META.test(html)) throw new Error('index.html has no <meta charset="utf-8"> to put the build version after')
-      return html.replace(CHARSET_META, (tag) => `${tag}<meta name="grs-build-version" content="${builtAt}">`)
+      return html.replace(CHARSET_META, (tag) => `${tag}<meta name="grs-built-at" content="${builtAt}">`)
     },
   }
 }

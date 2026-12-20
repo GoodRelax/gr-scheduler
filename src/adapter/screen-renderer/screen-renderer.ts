@@ -9,10 +9,7 @@ import iconRoster from './icon-roster.json'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import { standardTimeZoneKeyOf, type DelayDiagnosticsReport, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
-import type {
-  ScreenRect,
-  ScreenRegions,
-} from '../../entity/layout-engine/screen-regions/screen-regions'
+import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { TaskGroupPlacement } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   VISIBILITY_TABLES,
@@ -25,7 +22,7 @@ import {
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
 import { confirmationFromSession, dismissKeyOf, noticesFromSession } from './notices'
-export { converterAddress } from './notices'
+export { converterAddress, downloadPageAddress } from './notices'
 export { shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
@@ -57,7 +54,7 @@ export const FIT_SPAN_COPY_TEXT = 'copyCurrent'
 export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 
 export const ASSIGNEE_LIST_SEPARATOR = ','
-import { helpModalFromSession, openModalFromSession, type BrokenSpotsWords } from './open-modals'
+import { helpModalFromSession, openModalFromSession, type BrokenSpotsWords, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
@@ -166,6 +163,8 @@ export interface CommandItem {
   // Why: not isPressed: a chosen exclusive entry is EN-6 of T-237, not a toggle that is on (EN-2).
   readonly isChosen: boolean
   readonly label: string
+  // Why: IC-20 alone: pressed there is EN-9 (the page is linked to GRS Relay); on but unlinked is IMPS-1068's dot.
+  readonly agentApiLink?: 'linked' | 'unlinked' | 'off'
   readonly isScheduleFilterApplied?: boolean
   readonly isLabelShown?: boolean
   readonly isLabelBold?: boolean
@@ -202,6 +201,7 @@ export interface ScrollExtent {
 export interface AppHeaderItems {
   readonly brandingText?: string
   readonly brandingSeatPx?: number
+  readonly appHeaderMaxHeightPx?: number
   readonly documentTitleLeftPx?: number
   readonly documentTitle: string | null
   readonly openedFileName: string | null
@@ -265,6 +265,7 @@ export interface TaskGroupTitle {
   readonly isHeld?: boolean
   readonly isPinned: boolean
   readonly isSelected: boolean
+  readonly hyperlink?: { readonly address: string; readonly title: string | null }
 }
 
 export interface TaskGroupExpander {
@@ -479,7 +480,7 @@ export interface PaletteGroup {
   readonly commands: readonly CommandItem[]
 }
 
-interface OpenSurface {
+export interface OpenSurface {
   readonly heading: string
   readonly commands: readonly CommandItem[]
 }
@@ -495,7 +496,7 @@ export interface HelpModal extends OpenSurface {
   readonly attributions: readonly string[]
   readonly downloadLink: HelpLink
   readonly aboutLink: HelpLink
-  readonly helpLegal: { readonly licensedUnder: string; readonly fullText: string; readonly buildVersion?: string }
+  readonly helpLegal: { readonly licensedUnder: string; readonly fullText: string; readonly buildVersion?: string; readonly schemaVersion?: string }
   readonly blockNotes: readonly { readonly block: string; readonly text: string }[]
   readonly area: HelpWindowArea
   readonly place?: WindowPlace
@@ -557,11 +558,8 @@ export type OpenModal =
   | HelpModal
   | ExportChooser
   | OpenChooser
-  | (OpenSurface & {
-      readonly surface: 'Watermark Unlock'
-      readonly question: string
-      readonly answers: readonly ConfirmationAnswer[]
-    })
+  | WatermarkUnlockModal
+  | RelayConnectionModal
   | (OpenSurface & {
       readonly surface: 'Difference Review'
       readonly candidates: readonly DifferenceReviewLine[]
@@ -656,8 +654,8 @@ export interface ConfirmationItem {
 export interface ConfirmationAnswer {
   readonly answer: string
   readonly text: string
+  readonly isKeyAnswered: boolean
 }
-
 
 export interface Tooltip {
   readonly anchor: TooltipAnchor
@@ -673,7 +671,7 @@ export type TooltipRow =
   | { readonly kind: 'note'; readonly text: string }
 
 export type TooltipAnchor =
-  | { readonly kind: 'icon'; readonly icon: IconId; readonly surface?: string; readonly taskGroupId?: string }
+  | { readonly kind: 'icon'; readonly icon: IconId; readonly surface?: string; readonly taskGroupId?: string; readonly hyperlinkFigure?: string }
   | { readonly kind: 'task'; readonly taskUid: number }
   | { readonly kind: 'deadline'; readonly taskUid: number }
   | { readonly kind: 'baseline'; readonly taskUid: number }
@@ -733,12 +731,13 @@ export interface GuideCursorLabel {
 
 export interface ScreenViewReadings {
   readonly openedFileName: string | null
-  // Why: the page's own build version (grs-build-version); absent or null on a page that was not built.
-  readonly buildVersionUtc?: string | null
+  // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
+  readonly pageVersions?: { readonly builtAt: string | null; readonly newestKnownGrsJsonVersion: string | null }
   readonly fileSavedAt: string | null
   readonly jumpRipple?: JumpRipple | undefined
   readonly fileSavedByteLength: number | null
   readonly isAgentApiEnabled: boolean
+  readonly relayAddressHeld?: string
   readonly pointer: { readonly x: number; readonly y: number } | null
   readonly pointerRestedMs: number
   readonly hintTargetDwellMs: number
@@ -959,7 +958,7 @@ export function screenViewFromRegions(
   readings: ScreenViewReadings,
 ): ScreenView {
   const language = displayLanguageOf(session)
-  const help = helpModalFromSession(session, helpWindowAreaOf(regions), readings.buildVersionUtc ?? null)
+  const help = helpModalFromSession(session, helpWindowAreaOf(regions), readings.pageVersions)
   const shown: Omit<ScreenView, 'tooltips'> = {
     language,
     frame: screenFrameFromRegions(regions, settings, session, readings),

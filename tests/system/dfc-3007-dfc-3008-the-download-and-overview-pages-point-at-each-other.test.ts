@@ -32,7 +32,7 @@ test.describe('DFC-3007: the download page wording and the install steps (JDG-25
     expect(text, '⑥ ja').not.toContain('となる予定')
     expect(text.toLowerCase(), '⑥ en').not.toContain('coming soon')
     const headings = await page.evaluate(() => [...document.querySelectorAll('h2, h3, h4')].map((one) => (one.textContent ?? '').trim()))
-    expect(headings, '⑤ the last section says it is for the command line (JDG-2513)').toEqual(expect.arrayContaining(['コマンドラインの Claude Code から使う', 'Use it from Claude Code on the command line']))
+    expect(headings, '⑤ the last section says it is for the command line (JDG-2513)').toEqual(expect.arrayContaining(['コマンドラインの Claude Code から使う', 'Use GRS Relay from Claude Code on the command line']))
   })
 })
 

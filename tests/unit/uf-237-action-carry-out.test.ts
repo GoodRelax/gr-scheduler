@@ -460,11 +460,11 @@ describe('carryOutAction: the image-to-JSON prompt is copied and the schema file
     expect(rig.notices).toEqual(['RS-65'])
   })
 
-  it('IMPS-1079: the copied prompt carries the version line "schemaVersion: "', async () => {
+  it('IMPS-1079: the copied prompt carries the version line "grsJsonVersion: "', async () => {
     const rig = rigOf({}, { files: true })
     carryOutAction(rig.parts, act({ kind: 'copyImageToJsonPrompt' }), FRAME)
     await settled()
-    expect((rig.copied[0] as unknown as { text: string }).text).toContain('schemaVersion: ')
+    expect((rig.copied[0] as unknown as { text: string }).text).toContain('grsJsonVersion: ')
   })
 
   it('IMPS-1078: the prompt is made from the manuscript of the screen language at the moment of the copy', async () => {

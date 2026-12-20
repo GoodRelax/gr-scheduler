@@ -23,6 +23,7 @@ import {
   scrollPositionWrite,
 } from './input-command-translator'
 import { modifierCombosOf } from './shortcut-keys'
+import { grabbedTaskGroupId } from './task-group-grab'
 import {
   bothAxesZoomAnswer,
   isPlaceSeatedIn,
@@ -67,8 +68,20 @@ export function taskGroupTurnedTo(context: InputContext, dy: number): TaskGroupA
 /** @purity pure */
 function isWheelHere(context: InputContext, x: number, y: number): boolean {
   if (context.isSurfaceStanding) return false
-  const region = regionAtPointer(context.regions, x, y)
-  return region !== null && region !== 'appHeader'
+  return regionAtPointer(context.regions, x, y) !== null
+}
+
+// Spec: IMPS-2079, MK-10
+// Why: the answer commandFromInput's isBrowserDefaultStopped gives a wheel, read off the gates commandFromWheel and
+// taskGroupGrabWheel pass before they translate; every answer past those gates stops the default, so nothing is laid out.
+/** @purity pure */
+export function isWheelBrowserDefaultStopped(input: WheelInput, context: InputContext): boolean {
+  const press = context.pressed
+  if (press !== null && grabbedTaskGroupId(press) !== null) return true
+  const combos = modifierCombosOf(input.modifiers)
+  const isAssigned = combos.isPlain || combos.isCtrlOnly || combos.isShiftOnly || combos.isAltOnly || combos.isCtrlShift
+  if (!isAssigned || !isWheelHere(context, input.x, input.y)) return false
+  return press !== null || !(combos.isPlain && input.scrollPx.y === 0)
 }
 
 
@@ -89,12 +102,16 @@ export function commandFromWheel(
   if (context.pressed !== null) return CONSUMED_ELSEWHERE
 
   const factor = Math.pow(context.zoomStep, -input.notches)
+  // Spec: IMPS-1589, IMPS-2093
+  // Why: a pointer over the App Header points at no date and no task group; the zoom holds the lanes' centre instead.
+  const isOverHeader = regionAtPointer(context.regions, input.x, input.y) === 'appHeader'
+  const [x, y] = isOverHeader ? [null, null] : [input.x, input.y]
 
-  if (ctrl) return bothAxesZoomAnswer(context, factor, input.x, input.y)
+  if (ctrl) return bothAxesZoomAnswer(context, factor, x, y)
   if (shiftOnly) {
-    return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, input.x, input.y))
+    return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, x, y))
   }
-  if (altOnly) return verticalZoomAnswer(context, factor, input.x, input.y)
+  if (altOnly) return verticalZoomAnswer(context, factor, x, y)
   return scrollTurnAnswer(input, context, plain)
 }
 

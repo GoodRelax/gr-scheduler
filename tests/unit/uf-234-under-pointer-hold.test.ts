@@ -8,6 +8,7 @@ import type { FrameLoopParts, FrameValues } from '../../src/framework/single-htm
 import {
   answersAtPointerOf,
   noteHintTarget,
+  rereadPartAfterDraw,
   underPointerHoldOf,
   type HintHolder,
 } from '../../src/framework/single-html-shell/under-pointer-hold'
@@ -17,6 +18,7 @@ import { G, MODS, barOf, centerOf, emptyPoint, sceneOf, type Loose, type Scene }
 
 type AnswerParts = Pick<FrameLoopParts, 'readSession' | 'underPointer'>
 type NoteParts = Pick<FrameLoopParts, 'underPointer' | 'beginHintTargetDwell' | 'sendToSession'>
+type RereadParts = Pick<FrameLoopParts, 'underPointer' | 'pointerPress' | 'screen' | 'beginHintTargetDwell' | 'sendToSession'>
 
 const SCENE: Scene = sceneOf(null)
 
@@ -235,5 +237,73 @@ describe('noteHintTarget: the icon wait and the dismissed tooltip follow the hin
     overHolder(noting, null, { x: 9, y: 5 })
     expect(noting.dwell).toHaveBeenCalledTimes(2)
     expect(noting.parts.underPointer.hintTarget().hint).toBeNull()
+  })
+})
+
+interface Rereading {
+  readonly parts: RereadParts
+  readonly read: ReturnType<typeof vi.fn>
+  readonly dwell: ReturnType<typeof vi.fn>
+  readonly send: ReturnType<typeof vi.fn>
+}
+
+const rereadingOf = (drawn: ScreenPart | null, pressed: unknown = null): Rereading => {
+  const read = vi.fn(() => drawn)
+  const dwell = vi.fn()
+  const send = vi.fn()
+  const parts = {
+    underPointer: underPointerHoldOf(),
+    pointerPress: { pressed: () => pressed },
+    screen: { surface: { readScreenPartAt: read } },
+    beginHintTargetDwell: dwell,
+    sendToSession: send,
+  } as unknown as RereadParts
+  return { parts, read, dwell, send }
+}
+
+const restOver = (rereading: Rereading, part: ScreenPart | null): void => {
+  rereading.parts.underPointer.pointTo({ x: 7, y: 9 })
+  rereading.parts.underPointer.holdPart(part, moveAt(7, 9), false)
+  noteHintTarget(rereading.parts, FRAME)
+  rereading.dwell.mockClear()
+  rereading.send.mockClear()
+}
+
+// Spec: IN-3, SV-14, EZ-2
+describe('rereadPartAfterDraw: a draw that takes the part from under a still pointer moves the hint target (IN-3, SV-14)', () => {
+  it('IN-3: before the pointer has come onto the page there is no point, so nothing is read and nothing is told', () => {
+    const rereading = rereadingOf(partOf('IC-12'))
+    rereadPartAfterDraw(rereading.parts, FRAME)
+    expect(rereading.read).not.toHaveBeenCalled()
+    expect(rereading.send).not.toHaveBeenCalled()
+    expect(rereading.parts.underPointer.part()).toBeNull()
+  })
+
+  it('IN-3: while a press is held the drag reads its own parts, so the draw reads nothing', () => {
+    const rereading = rereadingOf(null, { kind: 'held' })
+    restOver(rereading, partOf('IC-127'))
+    rereadPartAfterDraw(rereading.parts, FRAME)
+    expect(rereading.read).not.toHaveBeenCalled()
+    expect(rereading.parts.underPointer.part()?.entry).toBe('IC-127')
+    expect(rereading.send).not.toHaveBeenCalled()
+  })
+
+  it('EZ-2: the same part still under the pointer after the draw starts no wait and tells the session nothing', () => {
+    const rereading = rereadingOf(partOf('IC-127'))
+    restOver(rereading, partOf('IC-127'))
+    rereadPartAfterDraw(rereading.parts, FRAME)
+    expect(rereading.read).toHaveBeenCalledWith(7, 9)
+    expect(rereading.dwell).not.toHaveBeenCalled()
+    expect(rereading.send).not.toHaveBeenCalled()
+  })
+
+  it('SV-14: Esc closing the Search Window leaves nothing under the still pointer, and the session hears the target changed', () => {
+    const rereading = rereadingOf(null)
+    restOver(rereading, partOf('IC-127'))
+    rereadPartAfterDraw(rereading.parts, FRAME)
+    expect(rereading.parts.underPointer.part()).toBeNull()
+    expect(rereading.parts.underPointer.hintTarget().icon).toBeNull()
+    expect(rereading.dwell).toHaveBeenCalledTimes(1)
+    expect(rereading.send).toHaveBeenCalledWith({ type: 'hintTargetChanged' }, FRAME)
   })
 })

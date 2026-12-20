@@ -130,7 +130,7 @@ const STAMP: DocumentStamp = {
 
 const documentOf = (scheduleData: Partial<ScheduleData>, settings: Record<string, unknown> = {}): Document =>
   ({
-    schemaVersionUtc: '2026-11-23T00:00:00Z',
+    grsJsonVersion: '2026-11-23T00:00:00Z',
     documentStamp: STAMP,
     documentSettings: { ...DEFAULT_SETTINGS, ...settings } as unknown as DocumentSettings,
     scheduleData: {

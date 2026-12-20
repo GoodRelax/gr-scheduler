@@ -19,6 +19,7 @@ import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/s
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const REQUIREMENTS = unbroken(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
@@ -142,7 +143,7 @@ function fixtureDocument(): Document {
   const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template.schemaVersionUtc,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
@@ -226,7 +227,7 @@ function stage(): Stage {
         : null,
   }
   const loop = frameLoop(
-    { showSvg: (svg: string) => void pictures.push(svg) } as any,
+    { showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)) } as any,
     fixtureDocument(),
     SCREEN,
     { surface, language: 'en' },

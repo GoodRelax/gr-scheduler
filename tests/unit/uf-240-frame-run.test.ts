@@ -20,9 +20,10 @@ vi.mock('../../src/entity/layout-engine/schedule-layout/schedule-layout', async 
   const original = await importOriginal<typeof import('../../src/entity/layout-engine/schedule-layout/schedule-layout')>()
   return {
     ...original,
-    layoutFromSchedule: (...args: Parameters<typeof original.layoutFromSchedule>) => {
+    // Why: the frame lays the document out through documentLayoutOf and moves it to the view place (IMPS-2051).
+    documentLayoutOf: (...args: Parameters<typeof original.documentLayoutOf>) => {
       seen.layouts += 1
-      return original.layoutFromSchedule(...args)
+      return original.documentLayoutOf(...args)
     },
   }
 })
@@ -59,6 +60,8 @@ const TALL_DOCUMENT: Document = sceneOf(null, undefined, false, TALL).context.do
 
 const SETTLED: FrameEnvironment = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
 const UNSETTLED: FrameEnvironment = { ...SETTLED, width: 0, height: 0 }
+// Why: the picture beneath is beyond this unit; one piece stands for it.
+const BENEATH = { head: '<svg>', pieces: [{ key: 'beneath', layer: 'ZO-1', space: 'document', clip: 'lanes', svg: '<g id="beneath"/>' }] }
 
 interface RigOptions {
   readonly document?: Document
@@ -71,7 +74,7 @@ interface Rig {
   readonly sent: SessionEvent[]
   readonly drawnPictureAt: ReturnType<typeof vi.fn>
   readonly beneathPicture: ReturnType<typeof vi.fn>
-  readonly showSvg: ReturnType<typeof vi.fn>
+  readonly showBeneathPicture: ReturnType<typeof vi.fn>
   readonly showScreenView: ReturnType<typeof vi.fn>
   readonly focusPropertyField: ReturnType<typeof vi.fn>
   readonly writeDocument: ReturnType<typeof vi.fn>
@@ -90,8 +93,8 @@ const rigOf = (options: RigOptions = {}): Rig => {
     order.push('layout')
     return realDrawnPictureAt(inputs)
   })
-  const beneathPicture = vi.fn(() => '<g id="beneath"/>')
-  const showSvg = vi.fn(() => { order.push('showSvg') })
+  const beneathPicture = vi.fn(() => ({ picture: BENEATH, shift: { x: 0, y: 0 } }))
+  const showBeneathPicture = vi.fn(() => { order.push('showBeneathPicture') })
   const showScreenView = vi.fn(() => { order.push('showScreenView') })
   const focusPropertyField = vi.fn((row: string) => { order.push(`focus ${row}`) })
   const writeDocument = vi.fn(() => { order.push('writeDocument') })
@@ -123,6 +126,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     frameValues,
     owedOnNextFrame,
     shownTooltipAndNotices,
+    readRelayAddressHeld: () => '',
     pointerPress: { previewDocument: () => null, heldPropertyPanelWidth: () => null, pressed: () => null },
     underPointer: {
       hintHolder: () => null, grab: () => null, pointerAt: () => null, iconUnderPointer: () => null, part: () => null, iconRow: () => null,
@@ -147,11 +151,11 @@ const rigOf = (options: RigOptions = {}): Rig => {
     readHintTargetDwellMs: () => 0,
     drawnPictureAt,
     beneathPicture,
-    showBeneathAndMarqueeOverlay: beneathAndMarqueeOverlayShowerOf({ showSvg, showMarqueeOverlaySvg: vi.fn() }),
+    showBeneathAndMarqueeOverlay: beneathAndMarqueeOverlayShowerOf({ showBeneathPicture, showMarqueeOverlaySvg: vi.fn() }),
   }
   return {
     parts: parts as unknown as FrameLoopParts,
-    order, sent, drawnPictureAt, beneathPicture, showSvg, showScreenView, focusPropertyField, writeDocument, owedOnNextFrame,
+    order, sent, drawnPictureAt, beneathPicture, showBeneathPicture, showScreenView, focusPropertyField, writeDocument, owedOnNextFrame,
   }
 }
 
@@ -180,11 +184,11 @@ describe('isSizeSettled: nothing is drawn before the size of the screen is settl
 
   it('BO-1: a frame loop started before the size is settled draws not one picture until the size settles', () => {
     ;(globalThis as Loose)['requestAnimationFrame'] = undefined
-    const showSvg = vi.fn()
-    const loop = frameLoop({ showSvg, showMarqueeOverlaySvg: vi.fn() }, DOCUMENT, UNSETTLED)
-    expect(showSvg).not.toHaveBeenCalled()
+    const showBeneathPicture = vi.fn()
+    const loop = frameLoop({ showBeneathPicture, showMarqueeOverlaySvg: vi.fn() }, DOCUMENT, UNSETTLED)
+    expect(showBeneathPicture).not.toHaveBeenCalled()
     loop.resize(SETTLED)
-    expect(showSvg).toHaveBeenCalledTimes(1)
+    expect(showBeneathPicture).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -202,9 +206,9 @@ describe('runFrame: one frame lays the picture out once and hands every drawer t
     runFrame(rig.parts)
     const picture = pictureOf(rig)
     const beneath = rig.beneathPicture.mock.calls[0] as unknown[]
-    expect(beneath[2]).toBe(picture.layout)
-    expect(beneath[3]).toBe(picture.geometry)
-    expect(beneath[4]).toBe(regionsAskedOf(rig))
+    expect(beneath[3]).toBe(picture.layout)
+    expect(beneath[4]).toBe(picture.geometry)
+    expect(beneath[5]).toBe(regionsAskedOf(rig))
   })
 
   it('LY-5: the frame values kept for the next input are the same layout, geometry and regions the drawers got', () => {
@@ -225,8 +229,8 @@ describe('runFrame: one frame lays the picture out once and hands every drawer t
     expect(readingOf().placedTaskGroups).toBe(layout.taskGroups)
     expect(readingOf().placedTaskGroupIds).toEqual(idsOf(layout))
     expect(readingOf().taskGroupPanelDrawnWidth).toBe(regionsAskedOf(rig).taskGroupPanel.width)
-    expect(rig.order.indexOf('layout')).toBeLessThan(rig.order.indexOf('showSvg'))
-    expect(rig.order.indexOf('showSvg')).toBeLessThan(rig.order.indexOf('showScreenView'))
+    expect(rig.order.indexOf('layout')).toBeLessThan(rig.order.indexOf('showBeneathPicture'))
+    expect(rig.order.indexOf('showBeneathPicture')).toBeLessThan(rig.order.indexOf('showScreenView'))
   })
 
   it('T-068: the task groups the layout placed are laid in tree order, parent before its children', () => {
@@ -239,7 +243,7 @@ describe('runFrame: one frame lays the picture out once and hands every drawer t
     const rig = rigOf()
     runFrame(rig.parts)
     expect(rig.drawnPictureAt).toHaveBeenCalledTimes(1)
-    expect(rig.showSvg).toHaveBeenCalledTimes(1)
+    expect(rig.showBeneathPicture).toHaveBeenCalledTimes(1)
     expect(rig.showScreenView).not.toHaveBeenCalled()
   })
 
@@ -274,8 +278,8 @@ describe('runFrame: the view place owed to the next frame is written once', () =
     const rig = rigOf({ document: TALL_DOCUMENT })
     rig.owedOnNextFrame.oweSight(FAR_TASK_GROUP)
     runFrame(rig.parts)
-    expect(rig.showSvg).toHaveBeenCalledTimes(1)
-    expect(rig.order.indexOf('writeDocument')).toBeLessThan(rig.order.indexOf('showSvg'))
+    expect(rig.showBeneathPicture).toHaveBeenCalledTimes(1)
+    expect(rig.order.indexOf('writeDocument')).toBeLessThan(rig.order.indexOf('showBeneathPicture'))
     runFrame(rig.parts)
     expect(rig.writeDocument).toHaveBeenCalledTimes(1)
   })
@@ -285,7 +289,7 @@ describe('runFrame: the view place owed to the next frame is written once', () =
     rig.owedOnNextFrame.oweSight('top')
     runFrame(rig.parts)
     expect(rig.writeDocument).not.toHaveBeenCalled()
-    expect(rig.showSvg).toHaveBeenCalledTimes(1)
+    expect(rig.showBeneathPicture).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -320,7 +324,7 @@ describe('ask: a frame is run when one is asked for, and only one while it is ow
     ;(globalThis as Loose)['requestAnimationFrame'] = undefined
     const rig = rigOf()
     ask(rig.parts)
-    expect(rig.showSvg).toHaveBeenCalledTimes(1)
+    expect(rig.showBeneathPicture).toHaveBeenCalledTimes(1)
     expect(rig.parts.frameValues.isOwed()).toBe(false)
   })
 
@@ -329,10 +333,10 @@ describe('ask: a frame is run when one is asked for, and only one while it is ow
     ;(globalThis as Loose)['requestAnimationFrame'] = (callback: () => void): number => waiting.push(callback)
     const rig = rigOf()
     ask(rig.parts)
-    expect(rig.showSvg).not.toHaveBeenCalled()
+    expect(rig.showBeneathPicture).not.toHaveBeenCalled()
     expect(rig.parts.frameValues.isOwed()).toBe(true)
     waiting.splice(0).forEach((callback) => callback())
-    expect(rig.showSvg).toHaveBeenCalledTimes(1)
+    expect(rig.showBeneathPicture).toHaveBeenCalledTimes(1)
     expect(rig.parts.frameValues.isOwed()).toBe(false)
   })
 
@@ -346,7 +350,7 @@ describe('ask: a frame is run when one is asked for, and only one while it is ow
     expect(waiting).toHaveLength(1)
     waiting.splice(0).forEach((callback) => callback())
     expect(rig.drawnPictureAt).toHaveBeenCalledTimes(1)
-    expect(rig.showSvg).toHaveBeenCalledTimes(1)
+    expect(rig.showBeneathPicture).toHaveBeenCalledTimes(1)
   })
 
   it('T-078: once the asked frame has run, a new ask owes a new frame', () => {

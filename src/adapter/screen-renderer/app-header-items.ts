@@ -6,6 +6,7 @@
 
 import {
   DISPLAY_SCALE_STEPS,
+  SETTINGS_CONSTANTS,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
@@ -138,7 +139,7 @@ function commandStateOf(
       return { isEnabled: true, isPressed: isShowingSettings(session) }
 
     case AGENT_API_ENTRY:
-      return { isEnabled: true, isPressed: readings.isAgentApiEnabled }
+      return { isEnabled: true, isPressed: agentApiLinkOf(session, readings) === 'linked' }
 
     case DELAY_DIAGNOSTICS_ENTRY:
       return { isEnabled: true, isPressed: readings.isDelayDiagnosticsReportOpen === true }
@@ -146,6 +147,13 @@ function commandStateOf(
     default:
       return USABLE_AND_OFF
   }
+}
+
+// Spec: AG-12, IMPS-1068, EN-9, T-296
+/** @purity pure */
+function agentApiLinkOf(session: ScreenSession, readings: ScreenViewReadings): NonNullable<CommandItem['agentApiLink']> {
+  if (!readings.isAgentApiEnabled) return 'off'
+  return session.agentApi.currentAgentApiRelayLinkState.kind === 'admitted' ? 'linked' : 'unlinked'
 }
 
 /** @purity pure */
@@ -164,6 +172,7 @@ function commandItemFor(
     isChosen: false,
     label: iconLabel(icon, displayLanguageOf(session)),
     ...scheduleFilterMarkOf(icon, settings),
+    ...(icon === AGENT_API_ENTRY ? { agentApiLink: agentApiLinkOf(session, readings) } : {}),
   }
 }
 
@@ -216,7 +225,7 @@ export function brandingPlaceOf(): BrandingPlace {
   return { brandingSeatPx, documentTitleLeftPx: insetsPx + brandingSeatPx + NOT_STORED_DOCUMENT_TITLE_SIZES['S-492'] }
 }
 
-// Spec: U-31, FR-101, FR-038
+// Spec: U-31, FR-101, FR-038, IMPS-1758
 /** @purity pure */
 export function appHeaderItemsFromDocument(
   schedule: ScheduleData,
@@ -227,6 +236,7 @@ export function appHeaderItemsFromDocument(
   return {
     brandingText: BRANDING_LOGO?.text[displayLanguageOf(session)] ?? NO_WORDS,
     ...brandingPlaceOf(),
+    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeight,
     documentTitle: schedule.project?.title ?? null,
 
     openedFileName: readings.openedFileName,
@@ -264,8 +274,8 @@ const JSON_FENCE_CLOSE = '\n```'
 
 // Spec: FR-068, FR-027, FR-038, IMPS-1078, IMPS-1079, IMPS-1076, IMPS-1077
 /** @purity pure */
-export function imageToJsonPromptText(language: DisplayLanguage, schemaVersion: string): string {
-  const versionLine = `schemaVersion: ${schemaVersion}`
+export function imageToJsonPromptText(language: DisplayLanguage, grsJsonVersion: string): string {
+  const versionLine = `grsJsonVersion: ${grsJsonVersion}`
   const emptyDocument = JSON_FENCE_OPEN + imageToJsonPrompt.emptyDocument + JSON_FENCE_CLOSE
   return [imageToJsonPrompt[language], versionLine, emptyDocument].join('\n\n') + '\n'
 }

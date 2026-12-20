@@ -34,7 +34,7 @@ import {
   commentAnchorPointOf,
   type BarGeometry,
   type Point,
-  type DependencyGeometry,
+  type DrawnDependency,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   snappedInstantAtX,
@@ -88,7 +88,7 @@ import {
   settingOr,
 } from './input-command-translator'
 
-type FarEndGeometry = NonNullable<DependencyGeometry['continuation']>['far']
+type FarEndGeometry = NonNullable<DrawnDependency['continuation']>['far']
 
 const MK_13_GRAB_TASK_GROUPS: ReadonlySet<string> = new Set([
   'GA-3', 'GA-4', 'GA-5', 'GA-6', 'GA-9', 'GA-12', 'GA-13', 'GA-14',
@@ -420,7 +420,7 @@ function dummyReleaseWrite(
   ])
 }
 
-// Spec: GO-9
+// Spec: GO-9, IMPS-2072
 /** @purity pure */
 function markerPullWrite(
   context: InputContext,
@@ -428,7 +428,7 @@ function markerPullWrite(
   release: PointerInput,
   uid: number,
 ): TranslatedInput {
-  if (markerPullRow(context, press, uid) === 'PE-10') return CONSUMED_ELSEWHERE
+  if (press.hit?.isPulled === true || markerPullRow(context, press, uid) === 'PE-10') return CONSUMED_ELSEWHERE
   const task = taskByUid(context.document.scheduleData, uid)
   if (task !== null && planActualState(task) !== 'notStarted') {
     return actualEndWrite(context, release, uid, 'GA-4')

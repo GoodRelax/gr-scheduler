@@ -17,6 +17,7 @@ import startupTemplate from '../../src/framework/single-html-shell/startup-templ
 import { bare, specTable } from '../contract/spec-table'
 import { DOWNLOAD_ADDRESS, DOWNLOAD_URL_SEAT, withDownloadAddress } from '../fixtures/download-address'
 import { validateDocument } from '../fixtures/grs-document'
+import { comparedVersions, majorBefore, minorAfter } from '../fixtures/grs-json-version'
 import { settingDefaultOf } from '../fixtures/setting-default'
 import { DESIGN, DISPLAY_WORDS, REQUIREMENTS } from './cr-541-stage'
 
@@ -84,9 +85,9 @@ type Group = Record<string, unknown>
 
 // Why: this build states its own version through the bundled template (AM-2);
 // no table of the manuscript holds the value.
-const THIS_BUILD: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
-const NEWER = `9${THIS_BUILD.slice(1)}`
-const OLDER = '2000-01-01T00:00:00Z'
+const THIS_BUILD: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion
+const NEWER = minorAfter(THIS_BUILD)
+const OLDER = majorBefore(THIS_BUILD)
 const UNKNOWN_KEY = 'keyFromALaterVersion'
 const UNKNOWN_COLUMN = 'aColumnNoBuildOfThisToolCanRead'
 // Why: a nested item the document held until CR-572 made it a tool constant (S-81); no stored item is nested now.
@@ -103,7 +104,7 @@ const firstTaskOf = (root: Group): Group => {
 
 const handed = (version: string, change: (root: Group) => void = () => undefined): string => {
   const root = templateCopy()
-  root['schemaVersionUtc'] = version
+  root['grsJsonVersion'] = version
   change(root)
   return JSON.stringify(root)
 }
@@ -126,8 +127,8 @@ describe('CR-565 -- the manuscript these cases are driven by', () => {
   })
 
   it('premise: the fixture versions order around this build s version', () => {
-    expect(NEWER > THIS_BUILD).toBe(true)
-    expect(OLDER < THIS_BUILD).toBe(true)
+    expect(comparedVersions(NEWER, THIS_BUILD)).toBeGreaterThan(0)
+    expect(comparedVersions(OLDER, THIS_BUILD)).toBeLessThan(0)
   })
 })
 
@@ -137,7 +138,7 @@ describe('FR-024 (MUST) -- what is written fits this build s own schema, at this
     ['a newer document', NEWER],
   ])('%s, once written, carries this build s schemaVersion', (_name, version) => {
     const written = writtenOf(opened(handed(version)).document)
-    expect(written['schemaVersionUtc'], FR_024_OWN_VERSION).toBe(THIS_BUILD)
+    expect(written['grsJsonVersion'], FR_024_OWN_VERSION).toBe(THIS_BUILD)
     expect(validateDocument(written).errors, FR_024_FITS_THE_SCHEMA).toEqual([])
   })
 
@@ -351,7 +352,7 @@ function bench(): Bench {
       return { ok: true, openedFile: { kind: 'writable', fileName: write.suggestedFileName } } as never
     },
   }
-  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined }, templateCopy() as unknown as Document, { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }, { surface, language: 'ja' }, store)
+  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined }, templateCopy() as unknown as Document, { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }, { surface, language: 'ja' }, store)
   frames()
   const pressOn = async (at: Partial<ScreenPart> & { part: string }): Promise<void> => {
     part = { entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null, ...at } as ScreenPart
@@ -463,7 +464,7 @@ describe('FR-073 through the shell -- a newer document opened and saved', () => 
     const bytes = run.saved[run.saved.length - 1]
     expect(bytes, 'SK-11 wrote nothing').toBeDefined()
     const written = JSON.parse(new TextDecoder().decode(bytes)) as Group
-    expect(written['schemaVersionUtc'], FR_024_OWN_VERSION).toBe(THIS_BUILD)
+    expect(written['grsJsonVersion'], FR_024_OWN_VERSION).toBe(THIS_BUILD)
     expect(validateDocument(written).errors, FR_024_FITS_THE_SCHEMA).toEqual([])
   })
 })

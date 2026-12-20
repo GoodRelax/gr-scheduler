@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest'
 
 import { createHash } from 'node:crypto'
 
+import { documentFromJson } from '../../../src/adapter/document-codec/json-codec'
+import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
 import { betaOpenRefusals } from './beta-opens'
 
@@ -22,7 +24,9 @@ const ajv = new Ajv2020({ allErrors: true, strict: false, logger: false })
 const validateBeta = ajv.compile(betaSchema)
 
 const generatedChanges: Obj[] = read('docs/spec/_source/grs-document.schema.json')['x-grsChanges'] ?? []
-const BETA_VERSION: string | undefined = generatedChanges[generatedChanges.length - 1]?.version
+// Why: until wave 2 the converter writes the pre-release beta: the one ledger row in the instant form (CR-905 1.3).
+const instantRows = generatedChanges.filter((row: Obj) => typeof row.grsJsonVersion === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.grsJsonVersion))
+const BETA_VERSION: string | undefined = instantRows.length === 1 ? instantRows[0]?.grsJsonVersion : undefined
 // Why: the other tests run while the row is missing; the version tests below fail then.
 const conversionVersion = BETA_VERSION ?? '1970-01-01T00:00:00Z'
 const convertWith = (alpha: unknown) => convertAlphaToBeta(alpha, conversionVersion)
@@ -155,7 +159,8 @@ const EMPTY_DOCUMENT = 'src/framework/single-html-shell/empty-document.json'
 
 describe('every alpha file the repository holds converts to a valid beta document', () => {
   const files = [
-    ...readdirSync(join(ROOT, 'demo/server-sync/schedule-data')).filter((f) => f.endsWith('.json')).map((f) => `demo/server-sync/schedule-data/${f}`),
+    // Why: the server-sync demo now ships beta samples; the alpha originals stay here as the corpus.
+    ...readdirSync(join(ROOT, 'tests/fixtures/alpha')).filter((f) => f.endsWith('.json')).map((f) => `tests/fixtures/alpha/${f}`),
     EMPTY_DOCUMENT,
   ]
   it.each(files)('%s', (file) => {
@@ -190,10 +195,16 @@ describe('refusals', () => {
 })
 
 describe('versions and the mapping table', () => {
-  it('writes the schemaVersionUtc of the last x-grsChanges row of the generated schema', () => {
+  it('writes as schemaVersionUtc the one x-grsChanges row in the UTC instant form (CR-905 1.3)', () => {
     expect(BETA_VERSION ?? '', MISSING_ROW).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
     expect(convert(baseDocument()).beta.schemaVersionUtc).toBe(BETA_VERSION)
     expect(alphaSchema.properties.schemaVersion.const).toBe(ALPHA_SCHEMA_VERSION)
+  })
+  // Why: wave 2 makes the converter write grsJsonVersion, flips this case and drops the re-root in beta-opens.ts.
+  it('CR-905 1.3: until wave 2 the running GRS refuses the converter output as it stands with RS-91', () => {
+    const reading = documentFromJson(JSON.stringify(convert(baseDocument()).beta), startupTemplateManifest.grsJsonVersion)
+    expect(reading.ok).toBe(false)
+    if (!reading.ok) expect(reading.reason).toBe('RS-91')
   })
   it('JCR-3 / JCR-21: grs-json-versions.json and the converter page carry that same version', () => {
     expect(BETA_VERSION, MISSING_ROW).toBeDefined()
@@ -543,7 +554,7 @@ describe('REVIEW-1 adversarial inputs', () => {
     const none = withTasks(baseDocument(), [alphaTask(1, { start: null, finish: null })])
     const refused = convertWith(none)
     expect(refused).toMatchObject({ ok: false, reason: 'unconvertibleValue' })
-    expect((refused as { message: string }).message).toContain('no date to put in their place')
+    expect((refused as { message: string }).message).toContain('no date to put in place of the missing dates')
   })
 
   it('a2 (F3, F4, F12): an end at midnight keeps its own day; a null corner radius draws no rounding; no whole-day note', () => {
@@ -570,7 +581,7 @@ describe('REVIEW-1 adversarial inputs', () => {
     expect(fit(null, '2026-12-08T23:59:00').range).toEqual({ type: 'fixed', firstDay: '2026-12-08', lastDay: '2026-12-08' })
     const reversed = fit('2026-12-10T00:00:00', '2026-12-02T23:59:00')
     expect(reversed.range).toEqual({ type: 'fixed', firstDay: '2026-12-10', lastDay: '2026-12-10' })
-    expect(reversed.notes.join('\n')).toContain('pulled to its first day')
+    expect(reversed.notes.join('\n')).toContain('pulled to the first day')
     expect(fit(null, null).range).toEqual({ type: 'automatic' })
   })
 
@@ -587,7 +598,7 @@ describe('REVIEW-1 adversarial inputs', () => {
       { type: 'freePoint', dateTime: '2026-12-03T00:00:00', taskGroupId: G1, taskGroupTopOffsetPercent: 25 },
       { type: 'freePoint', dateTime: '2026-12-03T00:00:00', taskGroupId: G1, taskGroupTopOffsetPercent: 50 },
     ])
-    expect(notes.join('\n')).toContain('written at its alpha fallback point')
+    expect(notes.join('\n')).toContain('written at the alpha fallback point')
   })
 
   it('a4 (F9): a string over a beta bound is cut to the bound in code points; notes[] and the task notes keep the full text', () => {
@@ -898,6 +909,31 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect(notes.filter((one) => one.startsWith('DATA LOSS: ') && one.includes('is not a date-time'))).toHaveLength(3)
   })
 
+  it('IV-25: a carried hyperlink address that runs in the page is dropped with its title and a DATA LOSS note', () => {
+    const doc = twoTasks()
+    doc.schedule.tasks[0].carry = { Priority: '500', Hyperlink: 'Page A', HyperlinkAddress: ' Java\tScript:alert(1)' }
+    doc.schedule.tasks[1].carry = { Hyperlink: 'Page B', HyperlinkAddress: 'https://example.com/b' }
+    const { beta, notes } = convert(doc)
+    const [first, second] = beta.scheduleData.tasks
+    expect(first.hyperlinkAddress).toBeUndefined()
+    expect(first.hyperlink).toBeUndefined()
+    expect(first.grs.passthrough).toEqual({ Priority: '500' })
+    expect(second).toMatchObject({ hyperlink: 'Page B', hyperlinkAddress: 'https://example.com/b' })
+    expect(notes.filter((one) => one.startsWith('DATA LOSS: '))).toEqual([
+      'DATA LOSS: task 1 held a hyperlink that starts with javascript:, vbscript: or data: (" Java\\tScript:alert(1)"); the address and the hyperlink title were dropped',
+    ])
+  })
+
+  it('IV-25: the DATA LOSS line shows only the first 80 characters of a long address', () => {
+    const doc = twoTasks()
+    const long = `data:image/png;base64,${'A'.repeat(400)}`
+    doc.schedule.tasks[0].carry = { HyperlinkAddress: long }
+    const { notes } = convert(doc)
+    const line = notes.find((one) => one.startsWith('DATA LOSS: task 1 held a hyperlink'))
+    expect(line).toContain(`("${long.slice(0, 80)}...")`)
+    expect(line).not.toContain(long.slice(0, 81))
+  })
+
   it('a task that is its own parent is still refused: the alpha GRS refused it too (IV-4)', () => {
     const doc = twoTasks()
     doc.schedule.tasks[0].parentTaskUid = 1
@@ -932,6 +968,7 @@ describe('DFC-4029 guard: every beta refusal rule is answered for', () => {
     'IV-22': 'convertTaskStyle writes the shape from Task.milestone',
     'IV-23': 'convertTask writes a style for every task',
     'IV-24': ALPHA_REFUSED_TOO,
+    'IV-25': 'IV-25 case (a carried hyperlink address that runs in the page)',
   }
   const FOREIGN_KEYS: Record<string, string> = {
     'Assignment.resourceUid -> Resource.uid': 'assignment case',

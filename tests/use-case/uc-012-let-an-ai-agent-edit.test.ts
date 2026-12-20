@@ -31,14 +31,16 @@ test('SCN-46 SCN-47 SCN-48 SCN-51 UC-012 let an AI agent edit (FR-028, FR-064 T-
   await test.step('SCN-46 UC-012.OK: a person turns the Agent API on, and it shows as on (IC-20, FR-065)', async () => {
     await press(page, 'IC-20')
     expect(await page.evaluate(() => typeof (window as any).grSchedulerAgentApi)).toBe('object')
-    await expect(page.locator(icon('IC-20'))).toHaveAttribute('data-pressed', 'true')
+    // Why: no GRS Relay took this page, so on shows as the dot, not the pressed look (IMPS-1068, CR-890, BGQA65).
+    await expect(page.locator(icon('IC-20'))).toHaveAttribute('data-pressed', 'false')
+    await expect(page.locator(`${icon('IC-20')} [data-agent-api-unlinked-dot="true"]`)).toHaveCount(1)
   })
 
   let stamp: Record<string, unknown> = {}
   await test.step('SCN-46 UC-012.OK: the agent reads the version and checks it knows it (AM-1, AM-4, AG-1)', async () => {
-    const version = await call<Outcome>(page, 'return api.agentApiVersionUtc')
+    const version = await call<Outcome>(page, 'return api.pageAgentApiVersion')
     expect(version.threw).toBe(false)
-    expect(version.value).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
+    expect(version.value).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
     stamp = (await call<Outcome>(page, 'return api.readStamp()')).value
     // Why: beta writes no null (MAPPING R1): the startup document was never saved, so it has no fileSavedAt.
     expect(Object.keys(stamp).sort()).toEqual(['documentUpdatedAt', 'lastEditedBy', 'scheduleDataUpdatedAt'])

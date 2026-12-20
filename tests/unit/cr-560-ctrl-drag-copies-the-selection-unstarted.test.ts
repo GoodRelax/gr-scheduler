@@ -175,7 +175,7 @@ function fixtureDocument(): Document {
   const inProgress = { actualStart: '2026-04-06', stop: '2026-04-07', resumeValid: true, percentComplete: 20 }
   return {
     '$schema': template['$schema'],
-    schemaVersionUtc: template['schemaVersionUtc'],
+    grsJsonVersion: template['grsJsonVersion'],
     documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
@@ -325,7 +325,7 @@ function stage(): Stage {
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
   const shown: (PointerShape | null)[] = []
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, (one) => {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, (one) => {
     shown.push(one)
   })
   drain()

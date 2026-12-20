@@ -203,7 +203,7 @@ function loopOf(document: Record<string, unknown>): { loop: FrameLoop; drain(): 
     readFieldCommit: () => null,
     readScreenPartAt: () => null,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, {
     surface: surface as never,
     language: 'ja',
   })
@@ -232,7 +232,7 @@ describe('CR-608 test 6 -- the Agent API createTaskGroup makes a deep task group
     const api = installAgentApi({
       ...loop.agentApiSeams(),
       writerName: 'cr-608-tester',
-      schemaVersion: TEMPLATE.schemaVersionUtc as string,
+      schemaVersion: TEMPLATE.grsJsonVersion as string,
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),

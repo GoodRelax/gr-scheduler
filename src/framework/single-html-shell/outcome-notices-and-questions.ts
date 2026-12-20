@@ -43,6 +43,13 @@ export const AGENT_OPEN_FILE_ASKED: SessionEvent = {
   owedAction: { kind: 'openDocumentFile' },
 }
 
+// Spec: AG-12, QN-18
+export const RELAY_VERSION_QUESTION_ASKED: SessionEvent = {
+  type: 'changeQuestionRaised',
+  question: { manner: CONFIRMATION_MANNER, question: 'QN-18', items: [] },
+  owedAction: { kind: 'openDownloadPage' },
+}
+
 export const NOTICE_REASON_OF_FILE_FAULT: Readonly<
   Record<DocumentFileFaultReason, NoticeReason | null>
 > = {
@@ -91,6 +98,7 @@ const REFUSAL_SITUATIONS: readonly RefusalSituation[] = [
   { reason: 'RS-86', command: null, rule: 'IV-12' },
   { reason: 'RS-87', command: null, rule: 'IV-14' },
   { reason: 'RS-88', command: null, rule: 'IV-21' },
+  { reason: 'RS-97', command: null, rule: 'AV-4', reasonCategory: 'hyperlinkSchemeNotAllowed' },
 ]
 
 // Spec: IMPS-338, IMPS-1422, IMPS-1125, IMPS-1130

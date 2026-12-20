@@ -103,7 +103,7 @@ const scheduleWithTitle = (title: string | null): Schedule =>
 
 const documentWithTitle = (title: string | null): Document =>
   ({
-    schemaVersionUtc: '2026-01-01T00:00:00Z',
+    grsJsonVersion: '2026-01-01T00:00:00Z',
     scheduleData: scheduleWithTitle(title),
     documentSettings: SETTINGS,
     documentStamp: {

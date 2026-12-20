@@ -6,3 +6,5 @@ docs/spec/_source/property-items.json | Task.predecessors | PR-37: read-only, no
 docs/spec/_source/property-items.json | Task.successors | PR-38: read-only, not a document column -- the dependencies whose predecessor is this Task, one line each
 docs/spec/_source/property-items.json | PredecessorLink.successorUid | PR-44: read-only, not a document column -- the task that nests the dependency (ET-3)
 docs/development-rules/manuscript-schemas/property-items.schema.json | X-23 | CR-710's own item list ("CR-710 X-23"), not a row of the specification's X table
+docs/spec/_source/grs-json-changes.json | ScheduleDocument.schemaVersionUtc | CR-905 (JDG-4699, JDG-4705): a refused row names the root key an older document carries; 1.0.0 renamed the key to grsJsonVersion, and the append-only ledger keeps the old name
+docs/spec/_source/grs-json-changes.json | ScheduleDocument.buildVersionUtc | CR-905 (JDG-4699, JDG-4705): a refused row names the root key an older document carries; 1.0.0 renamed the key to writerBuiltAt, and the append-only ledger keeps the old name

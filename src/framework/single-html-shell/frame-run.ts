@@ -51,7 +51,7 @@ import {
 } from '../../adapter/screen-renderer/screen-renderer'
 import { marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import { readBrowserStored } from './browser-stored-values'
-import { pageBuildVersionUtc } from './document-file-flow'
+import { GREATEST_KNOWN_SCHEMA_VERSION, pageBuiltAt } from './document-file-flow'
 import { drainFieldEditNotices, spendFieldCommit } from './field-entry'
 import { marqueeRect, tentativeDependencyOf } from './held-press-preview'
 import type { ResourceListWindow } from './resource-list-window'
@@ -63,6 +63,7 @@ import {
   importReportLinesIn,
   isAgentApiEnabledIn,
   isRecordingInteractionsIn,
+  landedLinkIn,
   mergeReviewIn,
   panelShowingIn,
   questionIn,
@@ -71,9 +72,11 @@ import {
   standingNoticesIn,
 } from './screen-session-queries'
 import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
-import { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
+import { isSameScreenRegions, isSameSettingsApartFrom, type LentDocumentLayout } from './drawn-picture-hold'
+import { applyHeldZoomNotches } from './input-reception'
+import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'
 import { heldWholeOf, type HeldWholes } from './pointer-press-hold'
-import { familyPointedIn, type HintHolder } from './under-pointer-hold'
+import { familyPointedIn, rereadPartAfterDraw, type HintHolder } from './under-pointer-hold'
 import { delayDiagnosticsNow, isDelayDiagnosticsReportOpen } from './delay-diagnostics-hold'
 import { SEARCH_WORD_ROW } from './input-context-collection'
 import { placeWithTop, pruneChoiceTo, undoneStepCount, writeScrollPlace } from './document-write-gate'
@@ -99,16 +102,6 @@ interface HeldZoomEnds {
   readonly ends: ZoomEntranceEnds
 }
 
-// Why: the view place only shifts task groups and days; it changes no task group's height, order or the stored zoom.
-const VIEW_PLACE_FIELDS: ReadonlySet<string> = new Set<keyof DocumentSettings>([
-  'scrollPosition',
-])
-
-/** @purity pure */
-function isSameApartFromViewPlace(a: DocumentSettings, b: DocumentSettings): boolean {
-  return isSameRecord(a, b, (x, y, key) => VIEW_PLACE_FIELDS.has(key) || Object.is(x, y))
-}
-
 // Trap: away from the stored zoom the drawn zoom is a fit read off the drawn layout, so only then is the layout a key.
 /** @purity pure */
 function isSameZoomEndsInputs(held: HeldZoomEnds, now: Omit<HeldZoomEnds, 'ends'>): boolean {
@@ -117,11 +110,13 @@ function isSameZoomEndsInputs(held: HeldZoomEnds, now: Omit<HeldZoomEnds, 'ends'
   return (
     held.document.scheduleData === now.document.scheduleData &&
     held.taskGroupControlsHeightPx === now.taskGroupControlsHeightPx &&
-    isSameApartFromViewPlace(settingsOf(held.document), settingsOf(now.document)) &&
+    // Why: the view place only shifts task groups and days; it changes no task group's height, order or the stored zoom.
+    isSameSettingsApartFrom(settingsOf(held.document), settingsOf(now.document)) &&
     isSameScreenRegions(held.regions, now.regions)
   )
 }
 
+// Spec: CE-6, IMPS-2083
 // Why: the ends lay the task groups out again; a pan moves the layout every frame but none of what they read.
 /** @purity non-pure */
 export function zoomEntranceEndsHoldOf() {
@@ -164,7 +159,21 @@ export function toldStackSafetyCapStopHoldOf() {
 export function frameValuesHoldOf() {
   let values: FrameValues | null = null
   let owed = false
+  let isRereadOwed = false
   return {
+    // Spec: IMPS-2055
+    /** @purity non-pure */
+    owePartReread: (): boolean => {
+      const wasOwed = isRereadOwed
+      isRereadOwed = true
+      return !wasOwed
+    },
+    /** @purity non-pure */
+    takePartReread: (): boolean => {
+      const wasOwed = isRereadOwed
+      isRereadOwed = false
+      return wasOwed
+    },
     /** @purity semi-pure-mutable */
     read: (): FrameValues | null => values,
     /** @purity semi-pure-mutable */
@@ -253,6 +262,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly fileSavedAt: string | null
   readonly fileSavedByteLength: number | null
   readonly isAgentApiEnabled: boolean
+  readonly relayAddressHeld: string
   readonly themePreference: ScreenValues['themePreference']
   readonly hintHolderUnderPointer: HintHolder | null
   readonly iconRowUnderPointer?: string | null
@@ -281,7 +291,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly isParentTaskLinksShown?: boolean
   readonly parentTaskChoice?: NonNullable<ScreenViewReadings['parentTaskChoice']> | null
   readonly jumpRipple?: ScreenViewReadings['jumpRipple']
-  readonly buildVersionUtc?: string | null
+  readonly pageVersions?: NonNullable<ScreenViewReadings['pageVersions']>
 }
 
 /** @purity pure */
@@ -430,15 +440,17 @@ function writeOwedSight(hands: FrameLoopHands, taskGroupId: string | null, setti
 }
 
 /** @purity non-pure */
-export function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneathSvg: string, overlaySvg: string) => string {
+export function beneathAndMarqueeOverlayShowerOf(surface: SvgSurface): (beneath: ShownBeneathPicture, overlaySvg: string) => () => string {
   let overlayShown = ''
-  return /** @purity non-pure */ (beneathSvg, overlaySvg) => {
-    surface.showSvg(beneathSvg)
+  return /** @purity non-pure */ (beneath, overlaySvg) => {
+    // Why: every frame hands its picture; IF-1 touches no piece that is the same as the one shown (IMPS-2054).
+    surface.showBeneathPicture(beneath.picture, beneath.shift)
     if (overlaySvg !== overlayShown) {
       overlayShown = overlaySvg
       surface.showMarqueeOverlaySvg(overlaySvg)
     }
-    return beneathSvg + overlaySvg
+    // Why: IR-4's census reads the pieces as one string, made only when a record asks (recordFrame).
+    return /** @purity pure */ () => `${beneath.picture.head}${beneath.picture.pieces.map((one) => one.svg).join('')}</svg>${overlaySvg}`
   }
 }
 
@@ -448,12 +460,13 @@ function layOutFramePicture(
   document: Document,
   settings: DocumentSettings,
   regions: ScreenRegions,
-): { readonly drawnSettings: DocumentSettings; readonly layout: ScheduleLayout; readonly geometry: FrameValues['geometry'] } {
+  lent: LentDocumentLayout | null,
+): { readonly drawnSettings: DocumentSettings; readonly layout: ScheduleLayout; readonly geometry: FrameValues['geometry']; readonly shapes: HeldShapes } {
   const { underPointer, shownTasks } = parts
   const diagnostics = delayDiagnosticsNow(parts)
   // Trap: the drawn settings only; S-63 itself is never written for the diagnosis (DFC-1229).
   const drawnSettings = diagnostics === null ? settings : withProgressMarksShown(settings)
-  const { layout, geometry } = parts.drawnPictureAt({
+  const { layout, geometry, documentLayout, scheduleGeometry } = parts.drawnPictureAt({
     schedule: document.scheduleData,
     settings: drawnSettings,
     regions,
@@ -463,8 +476,9 @@ function layOutFramePicture(
     delayDiagnostics: diagnostics?.drawing,
     parentTaskFamilies: parts.parentTasks.familiesFor(document.scheduleData, parts.readSession(), familyPointedIn(parts.readSession(), underPointer.hintHolder()), underPointer.grab()),
     shownTaskUids: shownTasks.drawnSet(document.scheduleData),
-  })
-  return { drawnSettings, layout, geometry }
+    landedLink: landedLinkIn(parts.readSession()) ?? null,
+  }, lent)
+  return { drawnSettings, layout, geometry, shapes: { documentLayout, scheduleGeometry } }
 }
 
 /** @purity non-pure */
@@ -475,6 +489,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     openedFileName: parts.readSession().fileFlow.openedFileName,
     ...parts.documentFileFlow.readFileSaved(),
     isAgentApiEnabled: isAgentApiEnabledIn(parts.readSession()),
+    relayAddressHeld: parts.readRelayAddressHeld(),
     themePreference: parts.readSession().screen.themePreference,
     pointer: underPointer.pointerAt(),
     pointerRestedMs,
@@ -500,16 +515,19 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     ...parts.parentTasks.readings(parts.readSession(), parts.delayDiagnostics.isShown()),
     isDelayDiagnosticsReportOpen: isDelayDiagnosticsReportOpen(parts.delayDiagnostics.isShown(), parts.windows.report()),
     jumpRipple: parts.owedJump.rippleOf(parts.readSession().screen, layout, geometry, regions),
-    buildVersionUtc: pageBuildVersionUtc(),
+    pageVersions: { builtAt: pageBuiltAt(), newestKnownGrsJsonVersion: GREATEST_KNOWN_SCHEMA_VERSION },
   }
 }
 
 /** @purity non-pure */
-function showScheduleCanvasPicture(parts: FrameLoopParts, document: Document, drawnSettings: DocumentSettings, values: FrameValues, chosenObjects: Selection): string {
+function showScheduleCanvasPicture(
+  parts: FrameLoopParts, document: Document, drawnSettings: DocumentSettings, values: FrameValues, chosenObjects: Selection, shapes: HeldShapes,
+): () => string {
   const { pointerPress, underPointer } = parts
   const { layout, geometry, regions } = values
-  const beneathSvg =
+  const beneath =
     parts.beneathPicture(
+      shapes,
       document.scheduleData,
       drawnSettings,
       layout,
@@ -526,7 +544,7 @@ function showScheduleCanvasPicture(parts: FrameLoopParts, document: Document, dr
       tentativeDependencyOf(parts, pointerPress.pressed(), underPointer.pointerAt(), document, drawnSettings, layout, geometry, regions),
     )
   const overlaySvg = marqueeOverlaySvg(document.scheduleData, drawnSettings, regions, parts.readSession().screen, marqueeRect(pointerPress.pressed(), underPointer.pointerAt()))
-  return parts.showBeneathAndMarqueeOverlay(beneathSvg, overlaySvg)
+  return parts.showBeneathAndMarqueeOverlay(beneath, overlaySvg)
 }
 
 /** @purity non-pure */
@@ -542,7 +560,7 @@ function showScreenViewAndPlaceFocus(parts: FrameLoopParts, screen: ScreenWiring
 
 // Spec: IMPS-610, IMPS-611, IMPS-864
 /** @purity non-pure */
-export function runFrame(parts: FrameLoopParts): void {
+export function runFrame(parts: FrameLoopParts, lent: LentDocumentLayout | null = null): void {
   parts.frameValues.clearOwed()
   const { pointerPress, shownTasks, screen } = parts
   const document = parts.grabCarry.scrolled(pointerPress.previewDocument() ?? parts.readHeld().document)
@@ -556,7 +574,7 @@ export function runFrame(parts: FrameLoopParts): void {
   // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
   const view = parts.heldViewPlace.viewSettingsOnce(parts.readHeld().document, stored, regions)
   const settings = view.settings
-  const { drawnSettings, layout, geometry } = layOutFramePicture(parts, document, settings, regions)
+  const { drawnSettings, layout, geometry, shapes } = layOutFramePicture(parts, document, settings, regions, lent)
   parts.tellNewCapStop(parts, layout)
   const chosenObjects = pruneChoiceTo(parts, selectionWithinDrawnTaskGroups(selectedObjectsIn(parts.readSession()), geometry, layout, document.scheduleData, drawnSettings, pointerPress.previewDocument() !== null))
   const values: FrameValues = {
@@ -571,9 +589,11 @@ export function runFrame(parts: FrameLoopParts): void {
     ask(parts)
     return
   }
-  const drawnSvg = showScheduleCanvasPicture(parts, document, drawnSettings, values, chosenObjects)
+  const drawnSvg = showScheduleCanvasPicture(parts, document, drawnSettings, values, chosenObjects, shapes)
+  /** @purity non-pure */
+  const recordThisFrame = (): void => recordFrame(parts, parts.interactionRecorder, isRecordingInteractionsIn(parts.readSession()) ? drawnSvg() : '', layout)
   if (screen === undefined) {
-    recordFrame(parts, parts.interactionRecorder, drawnSvg, layout)
+    recordThisFrame()
     return
   }
   const screenView =
@@ -586,26 +606,56 @@ export function runFrame(parts: FrameLoopParts): void {
       screenViewReadingsOf(document, regions, layout, heldWholeOf(pointerPress.pressed()), readScreenViewReadingsTaken(parts, values, pointerRestedMs, hintTargetDwellMs)),
     )
   showScreenViewAndPlaceFocus(parts, screen, screenView)
+  owePartReread(parts)
   // Why: recorded once the focus is placed, so IR-1 reads where this frame left it.
-  recordFrame(parts, parts.interactionRecorder, drawnSvg, layout)
+  recordThisFrame()
 }
 
 /** @purity non-pure */
 export function ask(parts: FrameLoopParts): void {
   if (parts.frameValues.isOwed()) return
   parts.frameValues.markOwed()
+  atNextPaint(parts, /** @purity non-pure */ () => {
+    payOwedPartReread(parts)
+    return () => runAskedFrame(parts)
+  })
+}
+
+// Spec: IMPS-2055, IMPS-2061
+// Why: at the start of the next paint the host has laid out what was drawn, so the read costs no layout; it runs with
+// the other reads of that paint, before any write there, an asked frame's included (atNextPaint).
+/** @purity non-pure */
+export function owePartReread(parts: FrameLoopParts): void {
+  if (parts.frameValues.owePartReread()) atNextPaint(parts, () => payOwedPartReread(parts))
+}
+
+// Spec: IMPS-2055, IMPS-2061
+// Why: the surface's next paint when it has one; a host with no surface takes its own, or runs at once.
+/** @purity non-pure */
+function atNextPaint(parts: FrameLoopParts, read: () => (() => void) | void): void {
   const raf = globalThis.requestAnimationFrame
-  if (typeof raf === 'function') raf(() => runAskedFrame(parts))
-  else runAskedFrame(parts)
+  if (parts.screen?.atNextPaint !== undefined) parts.screen.atNextPaint(read)
+  else if (typeof raf === 'function') raf(() => read()?.())
+  else read()?.()
+}
+
+/** @purity non-pure */
+function payOwedPartReread(parts: FrameLoopParts): void {
+  if (!parts.frameValues.takePartReread()) return
+  const values = parts.frameValues.read()
+  if (values !== null) rereadPartAfterDraw(parts, values)
 }
 
 // Why: the change a press raises (a color swatch's click, FT-1) comes after the release asked this frame.
 /** @purity non-pure */
 function runAskedFrame(parts: FrameLoopParts): void {
+  payOwedPartReread(parts)
   const values = parts.readValues()
   if (values !== null) spendFieldCommit(parts, values)
   parts.shownTasks.writeViews(parts.windows.takeTypedInput(parts.readSession(), parts.screen, () => parts.windows.fixTablesNow(delayDiagnosticsNow(parts), parts.documentFileFlow)), parts.readValues())
-  runFrame(parts)
+  // Spec: IMPS-2080, CS-1, CE-1, NC-4, FT-2
+  const heldNotchesFrame = parts.readValues()
+  runFrame(parts, heldNotchesFrame === null ? null : applyHeldZoomNotches(parts, heldNotchesFrame))
 }
 
 // <generated -- do not edit by hand>

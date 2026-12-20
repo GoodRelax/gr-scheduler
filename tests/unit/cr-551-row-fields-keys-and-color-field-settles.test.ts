@@ -19,6 +19,7 @@ import {
   type Stage,
 } from '../fixtures/fake-browser'
 import { pointerOf, taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
@@ -46,7 +47,9 @@ const BLUE = bare(verticalIn('T-294', 'S-319').cells[1] ?? '')
 
 const IR_1 =
   '欄なら 表 T-016 の行 ID、入口なら `_assets/tbl-glossary.md` の 表 T-109 の行 ID、プロパティパネルのタスクグループ名の欄なら `_assets/fig-erd-detail.md` の `AT-53`、どれでもなければ文書の本体。'
-const CV_9_HOST_INPUT = '`GRS` は、閲覧環境の色の入力（`input type=color`）を、カスタムカラーの入口を押したときにだけ出すこと。'
+const CV_9_HOST_INPUT =
+  'カスタムカラーの入口を押したとき、`GRS` は、閲覧環境の色の入力（`input type=color`）の選ぶ窓を、カスタムカラーの入口の押下の続きとして直に開くこと。'
+const CV_9_HOST_UNSEEN = '`GRS` は、閲覧環境の色の入力を、色の欄に見える形で描かないこと。'
 
 const GLOBAL = globalThis as unknown as Record<string, unknown>
 const realRaf = GLOBAL['requestAnimationFrame']
@@ -90,7 +93,7 @@ function bench(document: Record<string, unknown>): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: (svg: string) => svgs.push(svg) } as never, document as never, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never, document as never, SCREEN, { surface, language: 'ja' })
   drain()
   const send = (input: Parameters<FrameLoop['receiveInput']>[0]): void => {
     loop.receiveInput(input)
@@ -265,8 +268,9 @@ describe('IR-1 -- the task group fields carry their T-016 row IDs', () => {
 })
 
 describe('CV-9 / JDG-397 -- the custom color input', () => {
-  it('CV-9 still says: 押したときにだけ出す', () => {
+  it('CV-9 still says: 押したら窓を直に開く / 入力を見せない', () => {
     expect(REQUIREMENTS).toContain(CV_9_HOST_INPUT)
+    expect(REQUIREMENTS).toContain(CV_9_HOST_UNSEEN)
   })
 
   for (const [name, press] of [

@@ -59,7 +59,7 @@ const STORED_KEYS: readonly string[] = [...new Set(STORED_TABLES.flatMap((id) =>
 
 const NOT_STORED_KEYS: ReadonlySet<string> = new Set(NOT_STORED_TABLES.flatMap((id) => keysOfTable(id)))
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersionUtc: string }).schemaVersionUtc
+const BUILT_VERSION: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion
 
 /** @purity pure */
 function templateCopy(): Record<string, unknown> {

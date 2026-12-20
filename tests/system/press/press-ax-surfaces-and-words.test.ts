@@ -6,6 +6,8 @@ import { bare, specTable } from '../../contract/spec-table'
 import { readStateMachineView } from '../../contract/state-machine-manuscript'
 import { taskBodyPoint } from '../live-app'
 import { VIEWPORT, icon, launch, openByDrop, openThroughIc1, readDocument, settle } from '../../use-case/uc-harness'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
+import { listedRowCount } from '../table-window-rows'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -48,6 +50,7 @@ let page: Page
 const enableAgentApi = async (_page?: Page): Promise<void> => {
   if ((await page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)) === 'object') return
   await page.click('[data-icon="IC-20"]')
+  await cancelRelayConnectionDialog(page)
   await expect.poll(() => page.evaluate(() => typeof (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi)).toBe('object')
   await settle(page)
 }
@@ -302,8 +305,15 @@ test('DFC-3302: a word composed through the browser IME stays in the same search
   const field = `${SEARCH} input[data-search-word]`
   await expect(page.locator(`${SEARCH} tbody tr`).first()).toBeVisible()
   const rowTexts = (): Promise<string[]> =>
-    page.evaluate((s) => Array.from(document.querySelectorAll(`${s} tbody tr`)).filter((row) => row.getClientRects().length > 0).map((row) => (row.textContent ?? '').trim()), SEARCH)
+    page.evaluate((s) => {
+      const lines = Array.from(document.querySelectorAll(`${s} tbody tr`)).filter((row) => row.getClientRects().length > 0)
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt))
+      return rows.map((row) => row.map((one) => one.textContent ?? '').join('').trim())
+    }, SEARCH)
+  // Why: CR-892 (IMPS-2059) draws only the rows near the view; the last row's place counts every listed row.
+  const listedCount = (): Promise<number> => listedRowCount(page, SEARCH)
   const all = await rowTexts()
+  const allCount = await listedCount()
   const names = (await readDocument(page)).scheduleData.tasks.map((one) => String(one['name'] ?? '')).filter((one) => one.length >= 2)
   const word = names.map((one) => one.slice(0, 2)).find((part) => all.filter((row) => row.includes(part)).length < all.length) ?? ''
   expect(word, 'premise: a two-letter start of a task name narrows the list').not.toBe('')
@@ -322,12 +332,13 @@ test('DFC-3302: a word composed through the browser IME stays in the same search
     await cdp.send('Input.imeSetComposition', { text: composing, selectionStart: composing.length, selectionEnd: composing.length })
     await settle(page)
     const same = await page.evaluate((s) => document.querySelector(s) === (window as unknown as { __axField: Element | null }).__axField, field)
-    steps.push({ composing, same, value: await page.locator(field).inputValue(), rows: (await rowTexts()).length })
+    steps.push({ composing, same, value: await page.locator(field).inputValue(), rows: await listedCount() })
   }
   await cdp.send('Input.insertText', { text: word })
   await settle(page)
   const committed = { same: await page.evaluate((s) => document.querySelector(s) === (window as unknown as { __axField: Element | null }).__axField, field), value: await page.locator(field).inputValue() }
   const filtered = await rowTexts()
+  const filteredCount = await listedCount()
   await cdp.detach()
   await page.click(field)
   await page.keyboard.press('Control+a')
@@ -346,10 +357,10 @@ test('DFC-3302: a word composed through the browser IME stays in the same search
   for (const one of steps) {
     expect(one.same, `composing "${one.composing}": the same field`).toBe(true)
     expect(one.value, `composing "${one.composing}": the field keeps the composed text`).toBe(one.composing)
-    expect(one.rows, `composing "${one.composing}": nothing filtered yet`).toBe(all.length)
+    expect(one.rows, `composing "${one.composing}": nothing filtered yet`).toBe(allCount)
   }
   expect(committed).toEqual({ same: true, value: word })
   expect(filtered.length).toBeGreaterThan(0)
-  expect(filtered.length).toBeLessThan(all.length)
+  expect(filteredCount).toBeLessThan(allCount)
   expect(filtered, 'the committed word filters as the same word typed without IME (SV-5)').toEqual(typed)
 })

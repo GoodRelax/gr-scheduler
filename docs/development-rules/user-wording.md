@@ -13,7 +13,7 @@
 | UW-2 | ダウンロードページ | download page | 配るファイルを置いたページの名 | 入手のページ・入手の頁 | - | `readme`, `release-notes`, `about-page` | - |
 | UW-3 | インストールする | install | アプリ・MCP サーバー・拡張機能を足す | 入れる | put in | `readme`, `release-notes`, `download-page`, `demo-readme` | - |
 | UW-4 | インストール方法 | How to install | 足し方を説く節の見出し | 入れ方 | - | `readme`, `release-notes`, `download-page` | - |
-| UW-5 | ダウンロードせずに使う | use it without downloading | ブラウザーで開くだけの使い方 | 入れずに使う | no install | `readme`, `release-notes`, `download-page` | - |
+| UW-5 | ダウンロードせずに使う | use GRS without downloading | ブラウザーで開くだけの使い方 | 入れずに使う | no install | `readme`, `release-notes`, `download-page` | - |
 | UW-6 | 再インストールする | reinstall | 足したものを足し直す | 入れ直す | put back | `release-notes`, `download-page` | - |
 | UW-7 | アンインストールする | uninstall | 足したものを取り除く | 外す・抜く | take out | `release-notes`, `download-page` | - |
 | UW-8 | 起動する | start | アプリ・サーバーを動かし始める | 立ち上げる・起こす | wake | `readme`, `release-notes`, `download-page`, `demo-readme` | - |
@@ -25,6 +25,8 @@
 | UW-14 | バックアップを取る | keep a backup | ファイルの複製を残して守る | 控えを取る | keep a copy | `readme`, `release-notes` | - |
 | UW-15 | ページ | page | ウェブのページ | 頁 | - | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme` | - |
 | UW-16 | クリックする | click | マウスでボタンなどを押す | 押す（マウスの操作を言うとき） | press (with the mouse) | `readme`, `release-notes`, `download-page`, `demo-readme` | キーやボタン全般を言うときは「押す」でよい。画面のボタンの名は display-words.json が正 |
+| UW-17 | 折りたたむ | collapse | タスクグループの配下を隠して 1 行に縮める | 折り畳む・畳む・閉じる（タスクグループを言うとき） | fold | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme` | JDG-1860・JDG-4641。名詞の形は「折りたたみ」（画面の札「配下を折りたたみ」）。対の語は「展開する」／expand（UW-18）。表記の表（docs/development-rules/02-changing-the-spec.md 5 節）が「折り畳」を検査 32 で止める |
+| UW-18 | 展開する | expand | 折りたたんだタスクグループの配下を出して見せる | 開く（タスクグループを言うとき） | unfold, open (a task group) | `readme`, `release-notes`, `download-page`, `about-page`, `demo-readme` | JDG-1860・JDG-4641。「開く」はファイルを開くと紛れる。ファイル・窓・一覧を開くときは「開く」でよい。対の語は「折りたたむ」／collapse（UW-17） |
 
 **applies-to の値**
 

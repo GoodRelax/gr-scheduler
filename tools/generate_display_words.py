@@ -148,8 +148,10 @@ HELP_BLOCK_NOTES = ('browser',)
 # as SEARCH_PANEL_PARTS. The copyright line is not a word: it is NOTICE's own
 # spelling, carried by generate_license.py. These are KEYS, not words.
 # DFC-3737: buildVersion is the line naming the build the page was made from;
-# {version} is the page's grs-build-version (10-versions.md section 2).
-HELP_LEGAL_PARTS = ('licensedUnder', 'fullText', 'buildVersion')
+# {version} is the page's grs-built-at (10-versions.md section 2).
+# CR-884: schemaVersion is the second value of the same line, the newest GRS
+# JSON shape this GRS knows (newestKnownGrsJsonVersion, IMPS-2011).
+HELP_LEGAL_PARTS = ('licensedUnder', 'fullText', 'buildVersion', 'schemaVersion')
 # CR-748, CR-785: the links the help body carries (FR-036). Above the basics
 # block, the download page (setting S-350) and then the technical overview
 # (setting S-583); on IC-20's item, the link to the download page again. No
@@ -471,6 +473,13 @@ OPEN_CHOOSER_PARTS = ('file', 'documentTitle', 'cancel')
 # of its own, not a part of openChooser: the line is a sentence, and check 32
 # reads openChooser.text as names in Title Case (JDG-1862).
 DROP_CUE_PARTS = ('dropToOpen',)
+# CR-882: the GRS Relay Connection Dialog (U-69, AG-14 of table T-035) -- its title,
+# the name and the line under its address field, and its two word buttons. No
+# table holds them as rows (AG-14 (2) gives the buttons no row of table T-109,
+# as WM-7 does), so they are HELD HERE, the same move as OPEN_CHOOSER_PARTS.
+# KEYS, not words. A section of its own: the hint is a sentence.
+RELAY_CONNECTION_DIALOG_PARTS = ('title', 'addressLabel', 'addressHint',
+                                 'connect', 'cancel')
 # CR-712: the note the Difference Review (U-61) always shows while it offers
 # "take in as a separate task" (MG-10 of table T-032). No table holds it as a
 # row, so it is HELD HERE, the same move as OPEN_CHOOSER_PARTS. KEYS, not words.
@@ -893,6 +902,7 @@ def roster():
         'exportChooser': list(EXPORT_CHOOSER_PARTS),
         'openChooser': list(OPEN_CHOOSER_PARTS),
         'dropCue': list(DROP_CUE_PARTS),
+        'relayConnectionDialog': list(RELAY_CONNECTION_DIALOG_PARTS),
         'differenceReview': list(DIFFERENCE_REVIEW_PARTS),
         'parentTaskChoice': list(PARENT_TASK_CHOICE_PARTS),
         'hintLines': hint_lines(),
@@ -994,6 +1004,7 @@ SHAPE = {
     'exportChooser': ('part', ('text',)),
     'openChooser': ('part', ('text',)),
     'dropCue': ('part', ('text',)),
+    'relayConnectionDialog': ('part', ('text',)),
     'differenceReview': ('part', ('text',)),
     'parentTaskChoice': ('part', ('text',)),
     'hintLines': ('specTableRowId', ('text',)),
@@ -1131,7 +1142,7 @@ def build(doc, keys_by_row):
                     'confirmationMarks', 'fileStatus', 'branding',
                     'defaultNames',
                     'exportFormats', 'fitSpanField', 'exportChooser', 'openChooser',
-                    'dropCue',
+                    'dropCue', 'relayConnectionDialog',
                     'differenceReview',
                     'assignments', 'arms',
                     'weekdays', 'hintLines',

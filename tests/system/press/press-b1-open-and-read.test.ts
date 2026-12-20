@@ -20,6 +20,10 @@ import {
   settle,
   type GrsDocument,
 } from '../../use-case/uc-harness'
+import { minorAfter } from '../../fixtures/grs-json-version'
+
+// Why: the version this build knows rides in the bundled startup template (FR-027); a newer minor is read by content.
+const KNOWN_VERSION = String(JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')).grsJsonVersion)
 
 type Words = { specTableRowId: string; text: { ja: string; en: string }; nextStep: { ja: string; en: string } }
 const DICTIONARY = JSON.parse(readRepoFile(resolve('docs/spec/_source/display-words.json'), 'utf8')) as {
@@ -29,7 +33,7 @@ const DICTIONARY = JSON.parse(readRepoFile(resolve('docs/spec/_source/display-wo
   differenceReview: { part: string; text: { en: string } }[]
 }
 const SCHEMA = JSON.parse(readRepoFile(resolve('docs/spec/_source/grs-document.schema.json'), 'utf8')) as {
-  'x-grsChanges': { version: string }[]
+  'x-grsChanges': { grsJsonVersion: string }[]
   properties: { documentSettings: { properties: Record<string, { default?: unknown }> } }
 }
 const PROMPT_EN = readRepoFile(resolve('docs/spec/_source/image-to-grs-json-prompt.en.md'), 'utf8')
@@ -276,7 +280,7 @@ test('DFC-922: a GRS JSON with a repeated task uid, or a reference to no task gr
 // Spec: FR-073, IMPS-1003, RS-63
 test('DFC-842: a GRS JSON of a newer format version with nothing unread opens and tells RS-63', async () => {
   const newer = documentWith([task(1, 'From a newer build', '2026-04-06T08:00:00', '2026-04-10T17:00:00')], (d) => {
-    d.schemaVersionUtc = '2099-01-01T00:00:00Z'
+    d.grsJsonVersion = minorAfter(KNOWN_VERSION)
   })
   await openFile('press-842.json', JSON.stringify(newer))
   expect(await taskNames(), 'IMPS-1002: the newer document did not open').toEqual(['From a newer build'])
@@ -424,10 +428,10 @@ test('DFC-2880: the shipped sample Three-Year Product Plan.json opens through IC
 // Spec: FR-073, DR-4, FR-024
 test('DFC-2950: a GRS JSON written by this build carries the version of the last row of the schema change ledger', async () => {
   const ledger = SCHEMA['x-grsChanges']
-  const last = ledger[ledger.length - 1]!.version
-  expect(last > '2026-10-15T05:52:20Z', 'premise: the ledger version is newer than the one before the comment box columns').toBe(true)
-  const written = JSON.parse((await writeOut('IO-2')).text) as { schemaVersionUtc: string }
-  expect(written.schemaVersionUtc, 'DR-4: the written version is not the last ledger row').toBe(last)
+  const last = ledger[ledger.length - 1]!.grsJsonVersion
+  expect(last, 'premise: the last ledger row holds a semver version (CR-905), newer than every pre-release instant').toMatch(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
+  const written = JSON.parse((await writeOut('IO-2')).text) as { grsJsonVersion: string }
+  expect(written.grsJsonVersion, 'DR-4: the written version is not the last ledger row').toBe(last)
 })
 
 // Spec: FR-057, EX-4, AT-1
@@ -466,12 +470,15 @@ test('DFC-720: Ctrl+S on a document opened from MSPDI writes GRS JSON and never 
   }
 })
 
-// Spec: EX-3, EX-6, RS-77, RS-15, IMPS-1126
-test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-15), a progress edit on a file with work (RS-77), no free fade frame (RS-15)', async () => {
+// Spec: EX-3, EX-6, RS-77, RS-15, RS-96, IMPS-2022, SCN-76, IMPS-1126
+test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-96), a progress edit on a file with work (RS-77), no free fade frame (RS-15)', async () => {
   const before = await documentText()
   await openFile('press-557-broken.xml', '<?xml version="1.0"?><Project xmlns="http://schemas.microsoft.com/project"><Tasks><Task></Project>')
   const toldBroken = await shownNow()
-  expect(toldBroken, `the unreadable MSPDI was not told with RS-15; shown: ${toldBroken.slice(0, 300)}`).toContain(reason('RS-15').text.en)
+  // Why: IMPS-2022 tells a file that is not closed XML with RS-96 and the schema names, and SCN-76 says RS-15 is not shown.
+  expect(toldBroken, `the unreadable MSPDI was not told with RS-96; shown: ${toldBroken.slice(0, 300)}`).toContain(reason('RS-96').text.en)
+  expect(toldBroken, 'IMPS-2022: RS-96 names the MSPDI schemas GRS reads').toContain(reason('RS-96').nextStep.en)
+  expect(toldBroken, 'SCN-76: the unreadable MSPDI is not told with RS-15').not.toContain(reason('RS-15').text.en)
   expect(await documentText(), 'the unreadable file changed the document').toBe(before)
   await dismissAll()
   const withWork = mspdiTask(51, 'Work task', '<Start>2026-04-06T08:00:00</Start><Finish>2026-04-10T17:00:00</Finish><Duration>PT40H0M0S</Duration><DurationFormat>7</DurationFormat><Work>PT40H0M0S</Work>')

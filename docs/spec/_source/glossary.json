@@ -1586,20 +1586,35 @@
    ]
   },
   {
-   "key": "versionUtcKeys",
+   "key": "versionKeys",
    "label": {
-    "en": "Version Keys in UTC",
+    "en": "Version Keys",
     "ja": "版のキー"
    },
    "definition": {
-    "en": "Priority 5: a key that states a version ends in VersionUtc, and its value is a UTC time to the second (`schemaVersionUtc`, `buildVersionUtc`). The rule wins over `dateTimeTypeSuffixes`.",
-    "ja": "優先 5: 版を言うキーは VersionUtc で終え、値は UTC の秒までの時刻（`schemaVersionUtc`・`buildVersionUtc`）。`dateTimeTypeSuffixes` に勝つ。"
+    "en": "Priority 5: a key that states a version that decides compatibility (the GRS JSON version, the Agent API version) ends in Version and says what it is the version of, and its value is a semver version of three numbers (grsJsonVersion, pageAgentApiVersion). A time that tells builds apart is not called a version and ends in At (writerBuiltAt), as dateTimeTypeSuffixes says. The pattern and an example of the value stay in the description of each key and tool, not in the name.",
+    "ja": "優先 5: 互換を判じる版（GRS JSON の版・Agent API の版）を言うキーは Version で終え、何の版かを名に書き、値は 3 つの数の semver（grsJsonVersion・pageAgentApiVersion）。ビルドを見分ける時刻は版と呼ばず、dateTimeTypeSuffixes のとおり At で終える（writerBuiltAt）。値の pattern と例は名ではなく、各キーと道具の説明が持つ。"
    },
+   "renames": [
+    {
+     "from": "Version Keys in UTC",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The versions that decide compatibility became semver, and build times end in At (JDG-4704).",
+      "ja": "互換を判じる版を semver にし、ビルドの時刻を At で終える（JDG-4704）。"
+     },
+     "basis": [
+      "JDG-4704"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
    "checkedBasis": [
     "JDG-3625",
-    "JDG-3638"
+    "JDG-3638",
+    "JDG-4704"
    ],
    "xUses": [
     "spec"
@@ -3000,21 +3015,54 @@
    ]
   },
   {
-   "key": "below",
+   "key": "descendant",
    "label": {
-    "en": "Below",
+    "en": "Descendants",
     "ja": "配下"
    },
    "definition": {
-    "en": "Below (descendants): everything under a task group in the task group tree. The task group itself is not included. (JDG-3660)",
-    "ja": "配下: その帯より下のすべて。帯自身は含まない。（JDG-3660）"
+    "en": "Descendants: everything under a task group in the task group tree, or everything under a task in the WBS. The starting task group or task is not included. The specification and the screen both write 配下 in Japanese; the code writes descendant. (JDG-3660, JDG-4558)",
+    "ja": "配下: タスクグループの木で、あるタスクグループより下のすべて。または WBS で、あるタスクより下のすべて。起点のタスクグループとタスクは含まない。仕様書と画面は「配下」と書き、コードは descendant と書く。（JDG-3660、JDG-4558）"
+   },
+   "avoid": {
+    "ja": [
+     "子孫"
+    ]
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
-    "JDG-3660"
+    "JDG-3660",
+    "JDG-4558"
    ],
    "xUses": [
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "below",
+     "version": "CR-881",
+     "reason": {
+      "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+     },
+     "basis": [
+      "JDG-4557",
+      "JDG-4558"
+     ]
+    },
+    {
+     "from": "Below",
+     "version": "CR-881",
+     "reason": {
+      "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+     },
+     "basis": [
+      "JDG-4557",
+      "JDG-4558"
+     ],
+     "xLanguage": "en"
+    }
    ],
    "xTags": [
     "child"
@@ -5231,7 +5279,7 @@
     "ja": "grs"
    },
    "definition": {
-    "en": "An MSPDI object keeps the values that only GRS uses under the key grs of that object.",
+    "en": "An MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.",
     "ja": "MSPDI のオブジェクトは、GRS だけが使う値を、そのオブジェクトのキー grs の下に持つ。"
    },
    "xGroup": "sharedTypes",
@@ -5678,7 +5726,7 @@
     "ja": "widthPx"
    },
    "definition": {
-    "en": "The width of a stroke in pixels, from 1 to 10. Horizontal and vertical zoom leave this width unchanged.",
+    "en": "The width of a stroke in pixels, from 1 to 10. Horizontal and vertical zoom leave the width unchanged.",
     "ja": "線の太さ（ピクセル、1〜10）。横と縦のズームは、この太さを変えない。"
    },
    "renames": [
@@ -6153,7 +6201,7 @@
     "ja": "calendarUid"
    },
    "definition": {
-    "en": "Same as MSPDI Project/CalendarUID. GRS counts all working days with this one calendar. When this key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
+    "en": "Same as MSPDI Project/CalendarUID. GRS counts all working days with the one calendar that the key names. When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar.",
     "ja": "MSPDI の Project/CalendarUID と同じ。GRS はすべての稼働日をこの 1 つのカレンダーで数える。このキーが無いか、calendars[] のどの uid にも合わないときは、isBaseCalendar が真の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う。"
    },
    "xGroup": "project",
@@ -7250,7 +7298,7 @@
     "ja": "representativeTaskUid"
    },
    "definition": {
-    "en": "The uid of the WBS task that this task group stands for.",
+    "en": "The uid of the WBS task that the task group stands for.",
     "ja": "このタスクグループが代表する WBS のタスクの uid。"
    },
    "renames": [
@@ -7286,7 +7334,7 @@
     "ja": "showMode"
    },
    "definition": {
-    "en": "What a person wants for this task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
+    "en": "What a person wants for the task group. \"shown\": GRS draws the task group at any depth unless an ancestor hides the task group. \"hidden\": GRS hides the task group and every task group below. \"automatic\": GRS decides from automaticallyShownDepth, the pins and the path to a shown task group below. \"hiddenUntilZoomIn\": GRS hides the task group and every task group below until the next vertical zoom-in.",
     "ja": "このタスクグループについて人が望むこと。\"shown\": 祖先がこのタスクグループを隠さない限り、GRS はどの深さでもこのタスクグループを描く。\"hidden\": GRS はこのタスクグループを配下ごと親に格納する。\"automatic\": GRS は、automaticallyShownDepth、ピン、見えている配下のタスクグループへの道から決める。\"hiddenUntilZoomIn\": 次の縦のズームインまで、GRS はこのタスクグループと配下のすべてのタスクグループを隠す。"
    },
    "renames": [
@@ -7432,7 +7480,7 @@
     "ja": "allowedEditorGroupName"
    },
    "definition": {
-    "en": "The name of the group of people allowed to edit the tasks in this task group. GRS treats those tasks as read-only for every person and AI agent, because GRS alone holds no group of its own.",
+    "en": "The name of the group of people allowed to edit the tasks in the task group. GRS treats the tasks in the task group as read-only for every person and AI agent, because GRS alone holds no groups of people.",
     "ja": "このタスクグループのタスクを編集してよい人の組の名。GRS はそれらのタスクを、どの人にもどの AI エージェントにも読み取り専用として扱う。GRS は単体では自分の組を持たないからである。"
    },
    "renames": [
@@ -8273,7 +8321,7 @@
     "ja": "importSessionId"
    },
    "definition": {
-    "en": "The id of the import that brought the task in; every import makes a new one. This id stands in for sourceProjectUid when the MSPDI file had no Project/UID.",
+    "en": "The id of the import that brought the task in; every import makes a new one. The id stands in for sourceProjectUid when the MSPDI file had no Project/UID.",
     "ja": "タスクを持ち込んだインポートの id。インポートのたびに新しく作る。MSPDI のファイルに Project/UID が無いときは、この id が sourceProjectUid の代わりになる。"
    },
    "xGroup": "graphicStyleAndOrigin",
@@ -8295,7 +8343,7 @@
     "ja": "mspdiImportCountWhenLastIncluded"
    },
    "definition": {
-    "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained this task. A value below the current count means that the latest import left this task out.",
+    "en": "A copy of scheduleData.mspdiImportCount at the last import whose file contained the task. A value below the current count means that the latest import left the task out.",
     "ja": "このタスクを含むファイルをインポートした最後の時の scheduleData.mspdiImportCount の写し。値が今の回数より小さいとき、最新のインポートはこのタスクを含まなかった。"
    },
    "renames": [
@@ -8416,7 +8464,7 @@
     "ja": "taskGroupTopOffsetPercent"
    },
    "definition": {
-    "en": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of that Task Group Lane, in percent of the lane height.",
+    "en": "Only when type is \"freePoint\". How far the Leader Target lies below the top edge of the Task Group Lane of the task group that taskGroupId names, in percent of the lane height.",
     "ja": "type が \"freePoint\" のときだけ書く。線先がそのタスクグループレーンの上の縁からどれだけ下にあるか（レーンの高さに対する %）。"
    },
    "renames": [
@@ -9171,7 +9219,7 @@
     "ja": "sizePx"
    },
    "definition": {
-    "en": "The size of the comment box text in pixels, from 8 to 24. Horizontal and vertical zoom leave this size unchanged.",
+    "en": "The size of the comment box text in pixels, from 8 to 24. Horizontal and vertical zoom leave the size unchanged.",
     "ja": "コメントボックスの文字の大きさ（ピクセル、8〜24）。横と縦のズームは、この大きさを変えない。"
    },
    "renames": [
@@ -9857,7 +9905,7 @@
     "ja": "表示の倍率"
    },
    "definition": {
-    "en": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by this ratio when drawing, and saves those values unscaled.",
+    "en": "GRS multiplies the values of keys ending in Px, which are CSS pixels, by the ratio when drawing, and saves the Px values unscaled.",
     "ja": "GRS は、名前が Px で終わるキーの値（CSS ピクセル）に、描くときにこの倍率を掛ける。GRS はそれらの値を、倍率を掛けずに保存する。"
    },
    "renames": [
@@ -9895,7 +9943,7 @@
     "ja": "文字サイズ"
    },
    "definition": {
-    "en": "Font Size: the size step of the text that GRS draws on the schedule (small, medium or large). GRS holds the pixel size of each step, and displayScaleRatio scales that size.",
+    "en": "Font Size: the size step of the text that GRS draws on the schedule (small, medium or large). GRS holds the pixel size of each step, and displayScaleRatio scales the pixel size.",
     "ja": "文字サイズ: GRS が日程に描く文字の大きさの段（small・medium・large）。GRS は各段のピクセルの大きさを持ち、displayScaleRatio がその大きさを拡大・縮小する。"
    },
    "renames": [
@@ -10108,7 +10156,7 @@
     "ja": "verticalZoom"
    },
    "definition": {
-    "en": "When this key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses that value as Zoom to Fit does.",
+    "en": "When the key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses automaticallyShownDepth as Zoom to Fit does.",
     "ja": "このキーが無いとき、GRS は「全体を収める」と同じように両方の値を選ぶ。automaticallyShownDepth だけが無いときは、GRS はその値を「全体を収める」と同じように選ぶ。"
    },
    "xGroup": "documentSettings",
@@ -10316,7 +10364,7 @@
     "ja": "表示の上端が指すタスクグループのどこにあるか"
    },
    "definition": {
-    "en": "Only when type is \"fixed\". How far the top edge lies below the top of that task group, not of the screen, in percent of the lane height plus the gap below.",
+    "en": "Only when type is \"fixed\". How far the top edge lies below the top of the task group that topEdgeTaskGroupId names, not of the screen, in percent of the lane height plus the gap below.",
     "ja": "type が \"fixed\" のときだけ書く。上端が、画面の上ではなくそのタスクグループの上から、どれだけ下にあるか。単位は、レーンの高さと下の隙間を足した長さに対する % である。"
    },
    "renames": [
@@ -10675,7 +10723,7 @@
     "ja": "zoneNameType"
    },
    "definition": {
-    "en": "Which name of the zone GRS shows for this clock: the standard-time name or the daylight-time name. This value does not change the offset.",
+    "en": "Which name of the zone GRS shows for the clock: the standard-time name or the daylight-time name. The value does not change the offset.",
     "ja": "GRS がこの時計に見せるゾーンの名: 標準時の名か夏時間の名。この値は時差を変えない。"
    },
    "renames": [
@@ -10968,7 +11016,7 @@
     "ja": "進捗ステータスマーク"
    },
    "definition": {
-    "en": "When this value is true, GRS draws the Resume Marks and the Progress Status Marks.",
+    "en": "When the value is true, GRS draws the Resume Marks and the Progress Status Marks.",
     "ja": "この値が true のとき、GRS は再開マークと進捗ステータスマークを描く。"
    },
    "renames": [
@@ -11119,7 +11167,7 @@
     "ja": "scheduleCanvasElements"
    },
    "definition": {
-    "en": "GRS writes the keys in this order: bars, labels, lines.",
+    "en": "GRS writes the keys in the following order: bars, labels, lines.",
     "ja": "GRS はキーを、バー、ラベル、線の順に書く。"
    },
    "xGroup": "documentSettings",
@@ -11142,7 +11190,7 @@
     "ja": "タスク配置方向"
    },
    "definition": {
-    "en": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; this value does not order the task groups.",
+    "en": "The Placement Direction: how GRS stacks the overlapping tasks of one Task Group Lane on Stack Tiers; the value does not order the task groups.",
     "ja": "タスク配置方向。タスク配置方向は、1 本のタスクグループレーンの中で重なるタスクを、GRS が積み段に積む向きである。この値はタスクグループの順を決めない。"
    },
    "renames": [
@@ -11798,7 +11846,7 @@
     "ja": "columnFilters"
    },
    "definition": {
-    "en": "The column filters of this table, one per filtered column, by the column names of this table. Absent means no column has a filter.",
+    "en": "The column filters of the table, one per filtered column, by the column names of the table. Absent means no column has a filter.",
     "ja": "この表の列のフィルタ。フィルタを掛けた列ごとに 1 つ、この表の列の名前で持つ。無ければどの列にもフィルタは無い。"
    },
    "xGroup": "documentSettings",
@@ -12210,7 +12258,7 @@
     "ja": "importedTopTaskOutlineLevel"
    },
    "definition": {
-    "en": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives this OutlineLevel to the top WBS tasks when writing MSPDI.",
+    "en": "The MSPDI OutlineLevel of the top tasks in the imported file, not counting the project summary task; GRS gives the top WBS tasks the OutlineLevel importedTopTaskOutlineLevel when writing MSPDI.",
     "ja": "インポートしたファイルの最上位のタスクの MSPDI OutlineLevel。この値はプロジェクトの要約タスクを数えない。GRS は MSPDI を書くとき、WBS の最上位のタスクにこの OutlineLevel を付ける。"
    },
    "renames": [
@@ -12285,7 +12333,7 @@
     "ja": "lastMspdiImport"
    },
    "definition": {
-    "en": "People and AI agents read this object; GRS compares mspdiImportCount instead.",
+    "en": "People and AI agents read lastMspdiImport; GRS compares mspdiImportCount instead.",
     "ja": "人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる。"
    },
    "xGroup": "documentRoot",
@@ -12501,7 +12549,7 @@
     "ja": "precedingCalendarUid"
    },
    "definition": {
-    "en": "The uid of the nearest calendar in calendars[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+    "en": "The uid of the nearest calendar in calendars[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
     "ja": "MSPDI でこの要素より前にある、calendars[] の中のいちばん近いカレンダーの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ。"
    },
    "xGroup": "documentRoot",
@@ -12547,7 +12595,7 @@
     "ja": "precedingTaskUid"
    },
    "definition": {
-    "en": "The uid of the nearest task in tasks[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+    "en": "The uid of the nearest task in tasks[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
     "ja": "MSPDI でこの要素より前にある、tasks[] の中のいちばん近いタスクの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ。"
    },
    "xGroup": "documentRoot",
@@ -12592,7 +12640,7 @@
     "ja": "precedingResourceUid"
    },
    "definition": {
-    "en": "The uid of the nearest resource in resources[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+    "en": "The uid of the nearest resource in resources[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
     "ja": "MSPDI でこの要素より前にある、resources[] の中のいちばん近い担当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ。"
    },
    "xGroup": "documentRoot",
@@ -12637,7 +12685,7 @@
     "ja": "precedingAssignmentUid"
    },
    "definition": {
-    "en": "The uid of the nearest assignment in assignments[] that precedes this element in MSPDI. No key puts the element first; equal values keep array order.",
+    "en": "The uid of the nearest assignment in assignments[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order.",
     "ja": "MSPDI でこの要素より前にある、assignments[] の中のいちばん近い割当の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ。"
    },
    "xGroup": "documentRoot",
@@ -12889,14 +12937,14 @@
    ]
   },
   {
-   "key": "scheduleDocumentSchemaVersionUtc",
+   "key": "scheduleDocumentGrsJsonVersion",
    "label": {
-    "en": "schemaVersionUtc",
-    "ja": "schemaVersionUtc"
+    "en": "grsJsonVersion",
+    "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "The UTC time when the shape of GRS JSON, meaning the keys and the rules, last changed.",
-    "ja": "GRS JSON の形（キーと規則）が最後に変わった UTC の時刻。"
+    "en": "The version of the GRS JSON format the document is written in, a semver version of three numbers (for example 1.0.0). The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes.",
+    "ja": "文書が書かれた GRS JSON の形式の版。3 つの数の semver（例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すかキーの値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる。"
    },
    "renames": [
     {
@@ -12909,12 +12957,25 @@
      "basis": [
       "JDG-3625"
      ]
+    },
+    {
+     "from": "schemaVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The version became a semver version, and the name says what the version is the version of (OKPN, JDG-4705).",
+      "ja": "版が semver になり、何の版かを名に書く（OKPN、JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
     }
    ],
    "xGroup": "documentRoot",
    "xOwner": "ScheduleDocument",
    "checkedBasis": [
-    "JDG-3807"
+    "JDG-3807",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -12925,14 +12986,48 @@
    ]
   },
   {
-   "key": "buildVersionUtc",
+   "key": "grsJsonChangeGrsJsonVersion",
    "label": {
-    "en": "buildVersionUtc",
-    "ja": "buildVersionUtc"
+    "en": "grsJsonVersion",
+    "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "This value serves debugging only; schemaVersionUtc tells whether GRS can read the file.",
-    "ja": "この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、schemaVersionUtc が示す。"
+    "en": "The key of one row of x-grsChanges, the change ledger of the published GRS JSON schema: the GRS JSON version that landed the change. The rows before 1.0.0 carry the UTC time of the pre-release beta.",
+    "ja": "刊行する GRS JSON のスキーマの変更の台帳 x-grsChanges の 1 行のキー。その変更を入れた GRS JSON の版。1.0.0 より前の行は、先行 β の UTC の時刻を持つ。"
+   },
+   "renames": [
+    {
+     "from": "version",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "A ledger row names the value as the file root names the same value (JDG-4705).",
+      "ja": "台帳の行は、ファイルの根と同じ値を同じ名で呼ぶ（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
+    }
+   ],
+   "xGroup": "documentRoot",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "grsJsonSchema",
+    "spec"
+   ]
+  },
+  {
+   "key": "writerBuiltAt",
+   "label": {
+    "en": "writerBuiltAt",
+    "ja": "writerBuiltAt"
+   },
+   "definition": {
+    "en": "The UTC time, to the second, of the build of the GRS that wrote the file. The value serves debugging only; grsJsonVersion tells whether GRS can read the file.",
+    "ja": "ファイルを書いた GRS のビルドの UTC の秒までの時刻。この値はデバッグのためだけにある。GRS がファイルを読めるかどうかは、grsJsonVersion が示す。"
    },
    "renames": [
     {
@@ -12945,11 +13040,25 @@
      "basis": [
       "JDG-3625"
      ]
+    },
+    {
+     "from": "buildVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "A build time is not called a version and ends in At (JDG-4704, JDG-4705).",
+      "ja": "ビルドの時刻は版と呼ばず At で終える（JDG-4704・JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4704",
+      "JDG-4705"
+     ]
     }
    ],
    "xGroup": "documentRoot",
    "checkedBasis": [
-    "JDG-3807"
+    "JDG-3807",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -13926,6 +14035,24 @@
     "JDG-3356"
    ],
    "xSpecTableRowId": "U-60",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "relayConnectionDialog",
+   "label": {
+    "en": "GRS Relay Connection Dialog",
+    "ja": "GRS Relay 接続ダイアログ"
+   },
+   "definition": {
+    "en": "The GRS Relay Connection Dialog: on a GRS page whose URL holds no relay key, takes the GRS Relay address that a person pastes, and connects the GRS page to GRS Relay without opening the document again.",
+    "ja": "GRS Relay 接続ダイアログ: URL に取次の鍵を持たない GRS のページで、人が貼る GRS Relay のアドレスを受け、文書を開き直さずに GRS のページを GRS Relay に接続する。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "dialog",
+   "xSpecTableRowId": "U-69",
    "xUses": [
     "screen",
     "spec"
@@ -15146,8 +15273,8 @@
     "ja": "掴み点"
    },
    "definition": {
-    "en": "A Grab Point: a place to grab as a point or a corner, such as the end of a bar, a fade point or the corner of a box.",
-    "ja": "掴み点: 点や角として掴める場所。バーの端、フェードの点、ボックスの角など。"
+    "en": "A Grab Point: a place to grab as a point or a corner, such as the end of a bar, a Slope Handle or the corner of a box.",
+    "ja": "掴み点: 点や角として掴める場所。バーの端、スロープハンドル、ボックスの角など。"
    },
    "xGroup": "pointerParts",
    "checkedBasis": [
@@ -15186,8 +15313,8 @@
     "ja": "スロープハンドル"
    },
    "definition": {
-    "en": "The Slope Handle: the handle that sets the fade of a Plan Bar.",
-    "ja": "スロープハンドル: 予定バーのフェードを決めるハンドル。"
+    "en": "The Slope Handle: the handle that sets the slope of a Plan Bar.",
+    "ja": "スロープハンドル: 予定バーのスロープを決めるハンドル。"
    },
    "renames": [
     {
@@ -16032,7 +16159,6 @@
      "basis": [
       "JDG-4550"
      ],
-     "xAppliedToSpec": false,
      "xLanguage": "ja"
     }
    ],
@@ -17367,7 +17493,7 @@
     "ja": "開く"
    },
    "definition": {
-    "en": "Open a file (or drop one onto the schedule); how its contents are used is chosen after reading",
+    "en": "Open a file (or drop a file onto the schedule); you choose how GRS uses the contents of the file after GRS reads the file",
     "ja": "ファイルを開く。スケジュールキャンバスにファイルを落としても開ける。読んだ内容の扱いは開いたあとで選ぶ"
    },
    "xGroup": "icons",
@@ -17446,7 +17572,7 @@
     "ja": "前回予定"
    },
    "definition": {
-    "en": "Show or hide the baseline. With no baseline yet, choose its file.",
+    "en": "Show or hide the baseline. With no baseline yet, choose the baseline file.",
     "ja": "前回予定の表示切替。前回予定が無いときは、そのファイルを選ぶ"
    },
    "xGroup": "icons",
@@ -17778,7 +17904,7 @@
     "ja": "検索"
    },
    "definition": {
-    "en": "Open the search panel; if it is open, bring it to the front and return to its search box",
+    "en": "Open the Search Window; if the Search Window is open, bring the Search Window to the front and return to the search box",
     "ja": "検索ウィンドウを出す。出ていれば前に出して入力欄へ戻る"
    },
    "xGroup": "icons",
@@ -17833,8 +17959,8 @@
     "ja": "日程の画像をデータ化するプロンプト"
    },
    "definition": {
-    "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in PowerPoint, Excel, etc. into JSON data GoodRelax Scheduler can process, and download its schema file",
-    "ja": "AIにPPTやExcelなどで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、そのスキーマのファイルをダウンロードする"
+    "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data",
+    "ja": "AIに、例えばPPTやExcelで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -17876,7 +18002,7 @@
    },
    "definition": {
     "en": "Show or hide the document's drawing settings in the Properties Panel, where the theme color is chosen",
-    "ja": "文書の描画設定をプロパティパネルに表示する。もう一度押すとパネルを閉じる。テーマ色もここで選ぶ"
+    "ja": "文書の描画設定をプロパティパネルに表示する。もう一度押すとパネルを閉じる。テーマ色もプロパティパネルで選ぶ"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-17",
@@ -18529,7 +18655,7 @@
     "ja": "コメントボックス"
    },
    "definition": {
-    "en": "Comment Box: drag where it should stand to place one",
+    "en": "Comment Box: drag where the comment box should stand to place a comment box",
     "ja": "コメントボックスを構える。置きたい位置をドラッグすると置く"
    },
    "xGroup": "icons",
@@ -18587,7 +18713,7 @@
     "ja": "開始日で揃える"
    },
    "definition": {
-    "en": "Align the selected items to their start",
+    "en": "Align the starts of the selected items",
     "ja": "選んだものを開始日で揃える"
    },
    "xGroup": "icons",
@@ -18607,7 +18733,7 @@
     "ja": "終了日で揃える"
    },
    "definition": {
-    "en": "Align the selected items to their finish",
+    "en": "Align the finishes of the selected items",
     "ja": "選んだものを終了日で揃える"
    },
    "xGroup": "icons",
@@ -18696,7 +18822,7 @@
     "ja": "透かしを非表示（パスワードが必要）"
    },
    "definition": {
-    "en": "Show or hide the watermark; the unlock password is asked only to hide it",
+    "en": "Show or hide the watermark; GRS asks for the unlock password only to hide the watermark",
     "ja": "透かしの表示切替。非表示にするときだけ透かし解除パスワードを求める"
    },
    "xGroup": "icons",
@@ -18883,7 +19009,7 @@
     "ja": "親タスク設定"
    },
    "definition": {
-    "en": "Set Parent Task: select the children, then drag from a child to its parent",
+    "en": "Set Parent Task: select the children, then drag from a child to the parent",
     "ja": "親タスクを結ぶ構え。子を選び、子タスクから親タスクへ引く"
    },
    "xGroup": "icons",
@@ -18903,7 +19029,7 @@
     "ja": "文字サイズ"
    },
    "definition": {
-    "en": "Step the font size up by one; after the largest step it goes back to the smallest",
+    "en": "Step the font size up by one; after the largest step the font size goes back to the smallest",
     "ja": "文字サイズを 1 段大きくする。いちばん大きい段の次はいちばん小さい段へ戻る"
    },
    "xGroup": "icons",
@@ -18992,8 +19118,8 @@
     "ja": "基準日"
    },
    "definition": {
-    "en": "Place, move, or clear the status date; the Status Line is drawn there",
-    "ja": "基準日を置く・動かす・消す。基準日線はその位置に引く"
+    "en": "Place, move, or clear the status date; GRS draws the Status Line at the status date",
+    "ja": "基準日を置く・動かす・消す。基準日線は基準日の位置に引く"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-44",
@@ -19108,7 +19234,7 @@
     "ja": "閉じる"
    },
    "definition": {
-    "en": "Close the open window; Esc closes it too",
+    "en": "Close the open window; Esc closes the window too",
     "ja": "開いている面を閉じる。Esc でも閉じる"
    },
    "xGroup": "icons",
@@ -19128,8 +19254,8 @@
     "ja": "掴んで動かす"
    },
    "definition": {
-    "en": "Grab here to move the Command Palette",
-    "ja": "ここを掴むとコマンドパレットを動かせる"
+    "en": "Grab the handle to move the Command Palette",
+    "ja": "取っ手を掴むとコマンドパレットを動かせる"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-53",
@@ -19168,7 +19294,7 @@
     "ja": "構えている図形"
    },
    "definition": {
-    "en": "The armed shape; Esc clears it",
+    "en": "The armed shape; Esc clears the armed shape",
     "ja": "いま構えている図形。Esc で解除"
    },
    "xGroup": "icons",
@@ -19244,7 +19370,7 @@
     "ja": "配下を展開"
    },
    "definition": {
-    "en": "Expand every task group below this one",
+    "en": "Expand every task group below the task group",
     "ja": "このタスクグループの配下をすべて展開する"
    },
    "xGroup": "icons",
@@ -19282,7 +19408,7 @@
     "ja": "親に格納"
    },
    "definition": {
-    "en": "Retract this task group itself into its parent",
+    "en": "Retract the task group, with everything under the task group, into the parent task group. To show the task group again, press [∨] on the parent task group.",
     "ja": "このタスクグループ自身を親に格納する"
    },
    "xGroup": "icons",
@@ -19331,10 +19457,10 @@
    "key": "collapseBelowIcon",
    "label": {
     "en": "Collapse Below",
-    "ja": "配下を折り畳み"
+    "ja": "配下を折りたたみ"
    },
    "definition": {
-    "en": "Collapse every task group below this one",
+    "en": "Collapse every task group below the task group",
     "ja": "このタスクグループの配下をすべて折りたたむ"
    },
    "xGroup": "icons",
@@ -19357,12 +19483,26 @@
       "JDG-3902"
      ],
      "xLanguage": "ja"
+    },
+    {
+     "from": "配下を折り畳み",
+     "version": "BGQA57",
+     "reason": {
+      "en": "The spelling follows the notation ruling 折りたたむ (JDG-1860, JDG-4641).",
+      "ja": "綴りを表記の裁定の「折りたたむ」にそろえた（JDG-1860、JDG-4641）。"
+     },
+     "basis": [
+      "JDG-1860",
+      "JDG-4641"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "checkedBasis": [
     "JDG-3659",
     "JDG-3901",
-    "JDG-3902"
+    "JDG-3902",
+    "JDG-4641"
    ]
   },
   {
@@ -19372,7 +19512,7 @@
     "ja": "1 階層展開"
    },
    "definition": {
-    "en": "Expand only this task group's own children, leaving deeper task groups collapsed",
+    "en": "Expand only the children of the task group, leaving deeper task groups collapsed",
     "ja": "このタスクグループの直下の子だけを展開する。孫より下は折りたたんだままにする"
    },
    "xGroup": "icons",
@@ -19423,8 +19563,8 @@
     "ja": "配下に追加"
    },
    "definition": {
-    "en": "Add one task group below this one, and type its name there",
-    "ja": "このタスクグループの配下にタスクグループを 1 つ追加する。名前はその場で打つ"
+    "en": "Add one task group below the task group, and type the name of the new task group in place",
+    "ja": "このタスクグループの配下にタスクグループを 1 つ追加する。名前は追加した所で打つ"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -19443,7 +19583,7 @@
     "ja": "ピン止め"
    },
    "definition": {
-    "en": "Pin or unpin the task group so it stays on screen",
+    "en": "Pin or unpin the task group so the task group stays on screen",
     "ja": "タスクグループをピン止めして画面に残す。もう一度押すと外す"
    },
    "xGroup": "icons",
@@ -19463,8 +19603,8 @@
     "ja": "タスクグループを削除"
    },
    "definition": {
-    "en": "Delete this task group, the task groups below it and the tasks they carry",
-    "ja": "このタスクグループと、その配下のタスクグループと、載っているタスクを削除する"
+    "en": "Delete the task group, the task groups below the task group, and the tasks on all of the task groups",
+    "ja": "このタスクグループと、このタスクグループの配下のタスクグループと、載っているタスクを削除する"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-82",
@@ -19483,7 +19623,7 @@
     "ja": "すべてのタスクグループを削除"
    },
    "definition": {
-    "en": "Delete all task groups and the tasks they carry",
+    "en": "Delete all task groups and the tasks on the task groups",
     "ja": "すべてのタスクグループと、載っているタスクを削除する"
    },
    "xGroup": "icons",
@@ -19561,7 +19701,7 @@
     "ja": "フィルタをクリア"
    },
    "definition": {
-    "en": "Clear every column filter in this table and put the rows back in their original order",
+    "en": "Clear every column filter in the table and put the rows back in the original order",
     "ja": "この表のすべての列のフィルターをクリアし、並びを元の順に戻す"
    },
    "xGroup": "icons",
@@ -19581,7 +19721,7 @@
     "ja": "チェックで日程抽出"
    },
    "definition": {
-    "en": "Turn the Schedule Filter on or off: draw only the tasks this table shows",
+    "en": "Turn the Schedule Filter on or off: draw only the tasks the table shows",
     "ja": "日程抽出の切替。この表で「表示」の行のタスクだけをタスクグループレーンズに描く"
    },
    "xGroup": "icons",
@@ -19682,7 +19822,7 @@
     "ja": "元のサイズに戻す"
    },
    "definition": {
-    "en": "Restore the window to its size",
+    "en": "Restore the window to the previous size",
     "ja": "最大化したウィンドウを元のサイズに戻す"
    },
    "xGroup": "icons",
@@ -19702,7 +19842,7 @@
     "ja": "フィルタ"
    },
    "definition": {
-    "en": "Open this column's filter and sort",
+    "en": "Open the filter and sort of the column",
     "ja": "この列のフィルターと並べ替えを開く"
    },
    "xGroup": "icons",
@@ -19722,7 +19862,7 @@
     "ja": "昇順"
    },
    "definition": {
-    "en": "Sort by this column, ascending",
+    "en": "Sort by the column, ascending",
     "ja": "この列で昇順に並べる"
    },
    "xGroup": "icons",
@@ -19742,7 +19882,7 @@
     "ja": "降順"
    },
    "definition": {
-    "en": "Sort by this column, descending",
+    "en": "Sort by the column, descending",
     "ja": "この列で降順に並べる"
    },
    "xGroup": "icons",
@@ -19843,7 +19983,7 @@
     "ja": ".md"
    },
    "definition": {
-    "en": "Write this report as a Markdown file",
+    "en": "Write the report as a Markdown file",
     "ja": "本レポートをMarkdownで出力する"
    },
    "xGroup": "icons",
@@ -19863,7 +20003,7 @@
     "ja": "Copy"
    },
    "definition": {
-    "en": "Copy this report to the clipboard as Markdown",
+    "en": "Copy the report to the clipboard as Markdown",
     "ja": "遅延診断レポートを Markdown でクリップボードへコピーする"
    },
    "xGroup": "icons",
@@ -20217,7 +20357,7 @@
     "ja": "選択中"
    },
    "definition": {
-    "en": "This resource is selected; click to deselect it",
+    "en": "The resource is selected; click to deselect the resource",
     "ja": "この担当は選ばれている。押すと選択を解除"
    },
    "xGroup": "icons",
@@ -20237,7 +20377,7 @@
     "ja": "未選択"
    },
    "definition": {
-    "en": "This resource is not selected; click to select it",
+    "en": "The resource is not selected; click to select the resource",
     "ja": "この担当は選ばれていない。押すと選択"
    },
    "xGroup": "icons",
@@ -20257,7 +20397,7 @@
     "ja": "曜日"
    },
    "definition": {
-    "en": "Switch this weekday between working and not working (the document changes only when applied)",
+    "en": "Switch the weekday between working and not working (the document changes only when applied)",
     "ja": "この曜日を稼働にするか休みにするかを切り替える（適用するまで文書は変わらない）"
    },
    "xGroup": "icons",
@@ -20317,7 +20457,7 @@
     "ja": "削除"
    },
    "definition": {
-    "en": "Delete this range (the document changes only when applied)",
+    "en": "Delete the range (the document changes only when applied)",
     "ja": "この時間帯を消す（適用するまで文書は変わらない）"
    },
    "xGroup": "icons",
@@ -20377,7 +20517,7 @@
     "ja": "削除"
    },
    "definition": {
-    "en": "Delete this exception day row (the document changes only when applied)",
+    "en": "Delete the exception day row (the document changes only when applied)",
     "ja": "この例外日の行を削除する（適用するまで文書は変わらない）"
    },
    "xGroup": "icons",
@@ -20397,7 +20537,7 @@
     "ja": "休み"
    },
    "definition": {
-    "en": "Switch this exception day between day off and working",
+    "en": "Switch the exception day between day off and working",
     "ja": "この例外日を休みにするか稼働にするかを切り替える"
    },
    "xGroup": "icons",
@@ -20417,7 +20557,7 @@
     "ja": "適用"
    },
    "definition": {
-    "en": "Apply the draft to the document; it can be undone",
+    "en": "Apply the draft to the document; Undo takes the change back",
     "ja": "下書きを文書へ適用する。元に戻せる"
    },
    "xGroup": "icons",
@@ -20546,7 +20686,7 @@
    "key": "collapseAllIcon",
    "label": {
     "en": "Collapse Below",
-    "ja": "配下を折り畳み"
+    "ja": "配下を折りたたみ"
    },
    "definition": {
     "en": "Collapse every task group",
@@ -20585,12 +20725,26 @@
       "JDG-3902"
      ],
      "xLanguage": "ja"
+    },
+    {
+     "from": "配下を折り畳み",
+     "version": "BGQA57",
+     "reason": {
+      "en": "The spelling follows the notation ruling 折りたたむ (JDG-1860, JDG-4641).",
+      "ja": "綴りを表記の裁定の「折りたたむ」にそろえた（JDG-1860、JDG-4641）。"
+     },
+     "basis": [
+      "JDG-1860",
+      "JDG-4641"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "checkedBasis": [
     "JDG-3688",
     "JDG-3901",
-    "JDG-3902"
+    "JDG-3902",
+    "JDG-4641"
    ]
   },
   {
@@ -20661,8 +20815,8 @@
     "ja": "最も浅い段に追加"
    },
    "definition": {
-    "en": "Add one task group at the shallowest level, and type its name there",
-    "ja": "最も浅い段にタスクグループを 1 つ追加する。名前はその場で打つ"
+    "en": "Add one task group at the shallowest level, and type the name of the new task group in place",
+    "ja": "最も浅い段にタスクグループを 1 つ追加する。名前は追加した所で打つ"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -20749,7 +20903,7 @@
     "ja": "両方とも残す"
    },
    "definition": {
-    "en": "Keep the duplicated tasks as separate things, both of them; the added ones can no longer be written back to their master",
+    "en": "Keep both copies of each duplicated task as separate tasks; the added copies can no longer be written back to the master",
     "ja": "重複しているタスクを、別のものとして両方とも残す。追加した側はインポート元へ戻せなくなる"
    },
    "xGroup": "icons",
@@ -20817,13 +20971,50 @@
    ]
   },
   {
+   "key": "openHyperlinkIcon",
+   "label": {
+    "en": "Open Hyperlink",
+    "ja": "ハイパーリンクを開く"
+   },
+   "definition": {
+    "en": "Open the hyperlink in a new tab",
+    "ja": "ハイパーリンクを新しいタブで開く"
+   },
+   "xGroup": "icons",
+   "xSpecTableRowId": "IC-171",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "externalLinkIcon",
+   "label": {
+    "en": "External Link Icon",
+    "ja": "外部リンクの印"
+   },
+   "definition": {
+    "en": "The External Link Icon: the shape of the Open Hyperlink icon, an arrow leaving a square toward its upper right. It means that pressing opens a page outside GRS.",
+    "ja": "外部リンクの印: ハイパーリンクを開くアイコンの形。四角から右上へ出る矢印で、押すと GRS の外のページが開くことを表す。"
+   },
+   "xGroup": "icons",
+   "xParent": "openHyperlinkIcon",
+   "xSpecTableRowId": "IC-171",
+   "checkedBasis": [
+    "JDG-4562"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "grsResetIcon",
    "label": {
     "en": "GRS Reset",
     "ja": "GRS リセット"
    },
    "definition": {
-    "en": "Clear what GRS keeps in this browser and reload the page; asks first",
+    "en": "Clear what GRS keeps in the browser and reload the page; asks first",
     "ja": "GRS がこのブラウザーに覚えた値を消して、ページを読み直す。先に確かめる"
    },
    "xGroup": "icons",
@@ -23748,6 +23939,26 @@
    ]
   },
   {
+   "key": "notificationBoxColor",
+   "label": {
+    "en": "notificationBoxColor",
+    "ja": "notificationBoxColor"
+   },
+   "definition": {
+    "en": "A manner of notice: Color of notification box.",
+    "ja": "通知の作法: 通知ボックスの色。"
+   },
+   "xGroup": "notices",
+   "xSpecTableRowId": "NT-10",
+   "xUses": [
+    "screen",
+    "spec"
+   ],
+   "checkedBasis": [
+    "JDG-4286"
+   ]
+  },
+  {
    "key": "deleteTaskGroupQuestion",
    "label": {
     "en": "deleteTaskGroupQuestion",
@@ -24017,7 +24228,7 @@
     "ja": "irreversibleOperationQuestion"
    },
    "definition": {
-    "en": "The question that asks: \"Continue? This can't be undone.\"",
+    "en": "The question that asks: \"Continue? Undo cannot take back the change.\"",
     "ja": "次を問う問い: 「この操作を続けますか？ 元に戻せない変更が起きます」"
    },
    "xGroup": "questions",
@@ -29896,6 +30107,63 @@
    ]
   },
   {
+   "key": "isPageConnected",
+   "label": {
+    "en": "isPageConnected",
+    "ja": "isPageConnected"
+   },
+   "definition": {
+    "en": "Whether a GRS page holds a connection to GRS Relay now; false before the person opens pageUrl and while the GRS page reconnects.",
+    "ja": "いま GRS のページが取次につながっているか。人が pageUrl を開く前と、ページがつなぎ直している間は偽。"
+   },
+   "xGroup": "valueTypes",
+   "xSince": "2026-12-08T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "pageConnection",
+   "label": {
+    "en": "PageConnection",
+    "ja": "PageConnection"
+   },
+   "definition": {
+    "en": "The answer to readPageUrl: pageUrl, the whole address to open, and isPageConnected.",
+    "ja": "readPageUrl への答え。開くアドレスの全部 pageUrl と、isPageConnected を持つ。"
+   },
+   "xGroup": "valueTypes",
+   "xSince": "2026-12-08T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "pageOpeningOutcome",
+   "label": {
+    "en": "PageOpeningOutcome",
+    "ja": "PageOpeningOutcome"
+   },
+   "definition": {
+    "en": "The answer to openPageInBrowser: pageUrl and isPageConnected, or a refusal when GRS Relay cannot start the default browser.",
+    "ja": "openPageInBrowser への答え。pageUrl と isPageConnected を持つか、取次が既定のブラウザーを起動できなかったときの拒否である。"
+   },
+   "xGroup": "valueTypes",
+   "xSince": "2026-12-12T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "refusedBy",
    "label": {
     "en": "refusedBy",
@@ -30561,22 +30829,37 @@
    ]
   },
   {
-   "key": "reasonFormatTooNew",
+   "key": "reasonGrsJsonVersionTooNew",
    "label": {
-    "en": "formatTooNew",
-    "ja": "formatTooNew"
+    "en": "grsJsonVersionTooNew",
+    "ja": "grsJsonVersionTooNew"
    },
    "definition": {
-    "en": "schemaVersionUtc is newer than the newest version this build knows, and the document does not match the schema.",
-    "ja": "schemaVersionUtc がこのビルドの知るいちばん新しい版より新しく、文書がスキーマに合わない。"
+    "en": "The major of the grsJsonVersion of the document is greater than the major of the newest version this build knows; or the major is the same, the version is newer, and the document holds a key this build cannot read.",
+    "ja": "文書の grsJsonVersion のメジャーが、このビルドの知る最新の版のメジャーより大きい。または、メジャーが同じで版が新しく、文書がこのビルドの読めないキーを持つ。"
    },
+   "renames": [
+    {
+     "from": "formatTooNew",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The name says which format: the GRS JSON version (JDG-4705).",
+      "ja": "何の形式かを名に書く —— GRS JSON の版（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
+    }
+   ],
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3625",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -30587,24 +30870,62 @@
    ]
   },
   {
-   "key": "reasonFormatTooOld",
+   "key": "reasonGrsJsonVersionTooOld",
    "label": {
-    "en": "formatTooOld",
-    "ja": "formatTooOld"
+    "en": "grsJsonVersionTooOld",
+    "ja": "grsJsonVersionTooOld"
    },
    "definition": {
-    "en": "schemaVersionUtc is older than the version this build reads (an alpha document). This build has no conversion for old versions.",
-    "ja": "schemaVersionUtc がこのビルドの読む版より古い（α の文書）。このビルドは古い版の変換を持たない。"
+    "en": "The major of the grsJsonVersion of the document is less than the major of the oldest version this build reads, or the document has no grsJsonVersion. This build has no conversion for old versions; the converter page converts the document.",
+    "ja": "文書の grsJsonVersion のメジャーが、このビルドの読む最も古い版のメジャーより小さいか、文書が grsJsonVersion を持たない。このビルドは古い版の変換を持たず、変換のページが文書を変換する。"
    },
+   "renames": [
+    {
+     "from": "formatTooOld",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The name says which format: the GRS JSON version (JDG-4705).",
+      "ja": "何の形式かを名に書く —— GRS JSON の版（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
+    }
+   ],
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3625",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "oldestReadableGrsJsonVersion",
+   "label": {
+    "en": "oldestReadableGrsJsonVersion",
+    "ja": "oldestReadableGrsJsonVersion"
+   },
+   "definition": {
+    "en": "The oldest GRS JSON version this build reads: the major of newestKnownGrsJsonVersion followed by .0.0 (for example 1.0.0). A refusal grsJsonVersionTooOld carries the value.",
+    "ja": "このビルドが読む最も古い GRS JSON の版。newestKnownGrsJsonVersion のメジャーに .0.0 を付けた版（例 1.0.0）。拒否 grsJsonVersionTooOld がこの値を添える。"
+   },
+   "xGroup": "refusals",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -30705,6 +31026,27 @@
     "JDG-3781"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonBrowserNotOpened",
+   "label": {
+    "en": "browserNotOpened",
+    "ja": "browserNotOpened"
+   },
+   "definition": {
+    "en": "GRS Relay could not start the default browser of the person's computer to open pageUrl.",
+    "ja": "取次が pageUrl を開くために、人の PC の既定のブラウザーを起動できなかった。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -32351,43 +32693,6 @@
    ]
   },
   {
-   "key": "knownSchemaVersionUtc",
-   "label": {
-    "en": "knownSchemaVersionUtc",
-    "ja": "knownSchemaVersionUtc"
-   },
-   "definition": {
-    "en": "The newest schemaVersionUtc this build knows.",
-    "ja": "このビルドが知る、いちばん新しい schemaVersionUtc。"
-   },
-   "renames": [
-    {
-     "from": "knownSchemaVersion",
-     "version": "GRS JSON beta / Agent API names",
-     "reason": {
-      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
-      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
-     },
-     "basis": [
-      "JDG-3781"
-     ]
-    }
-   ],
-   "xGroup": "refusals",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3625",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
    "key": "converterUrl",
    "label": {
     "en": "converterUrl",
@@ -32570,14 +32875,14 @@
    ]
   },
   {
-   "key": "agentApiVersionUtc",
+   "key": "pageAgentApiVersion",
    "label": {
-    "en": "agentApiVersionUtc",
-    "ja": "agentApiVersionUtc"
+    "en": "pageAgentApiVersion",
+    "ja": "pageAgentApiVersion"
    },
    "definition": {
-    "en": "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ. Read it first.",
-    "ja": "Agent API の版。YYYY-MM-DDTHH:MM:SSZ の形の UTC の日時の文字列。最初に読む。"
+    "en": "The Agent API version of the page, a semver version of three numbers (for example 1.0.0). Read pageAgentApiVersion right after readPageUrl.",
+    "ja": "ページの Agent API の版。3 つの数の semver（例 1.0.0）。readPageUrl の次に読む。"
    },
    "renames": [
     {
@@ -32590,12 +32895,25 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "agentApiVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The version became a semver version, and the name says whose version it is, the page or GRS Relay (JDG-4705).",
+      "ja": "版が semver になり、ページと GRS Relay のどちらの版かを名に書く（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
     }
    ],
    "xGroup": "members",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -32606,14 +32924,36 @@
    ]
   },
   {
-   "key": "agentApiSchemaVersionUtc",
+   "key": "relayKeyPresentedPageAgentApiVersion",
    "label": {
-    "en": "schemaVersionUtc",
-    "ja": "schemaVersionUtc"
+    "en": "pageAgentApiVersion",
+    "ja": "pageAgentApiVersion"
    },
    "definition": {
-    "en": "The version of the GRS JSON format this GRS reads and writes. The open document carries its own value, which readDocument returns.",
-    "ja": "この GRS が読み書きする GRS JSON の形式の版。開いている文書は自分の値を持ち、それは readDocument が返す。"
+    "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the Agent API version of the page, the value of pageAgentApiVersion.",
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページの Agent API の版で、pageAgentApiVersion の値。"
+   },
+   "xGroup": "members",
+   "xParent": "pageAgentApiVersion",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "newestKnownGrsJsonVersion",
+   "label": {
+    "en": "newestKnownGrsJsonVersion",
+    "ja": "newestKnownGrsJsonVersion"
+   },
+   "definition": {
+    "en": "The newest GRS JSON version the GRS of the page knows, a semver version of three numbers (for example 1.0.0). A refusal grsJsonVersionTooNew carries the same value. The open document carries the grsJsonVersion of the document, and readDocument returns that grsJsonVersion.",
+    "ja": "ページの GRS が知る最新の GRS JSON の版。3 つの数の semver（例 1.0.0）。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は文書の grsJsonVersion を持ち、readDocument がその grsJsonVersion を返す。"
    },
    "renames": [
     {
@@ -32626,15 +32966,89 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "schemaVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The member AM-2 and the value a refusal carries are one value under one name, apart from the version of the open document (JDG-4705).",
+      "ja": "道具 AM-2 と拒否に添える値を 1 つの名の 1 つの値にし、開いている文書の版と分ける（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
+    },
+    {
+     "from": "knownSchemaVersion",
+     "version": "GRS JSON beta / Agent API names",
+     "reason": {
+      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
+      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
+     },
+     "basis": [
+      "JDG-3781"
+     ]
+    },
+    {
+     "from": "knownSchemaVersionUtc",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "The member AM-2 and the value a refusal carries are one value under one name (JDG-4705).",
+      "ja": "道具 AM-2 と拒否に添える値を 1 つの名の 1 つの値にする（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
     }
    ],
    "xGroup": "members",
    "xOwner": "AgentApi",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-3625",
+    "JDG-4705",
+    "JDG-4706"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "readPageUrl",
+   "label": {
+    "en": "readPageUrl",
+    "ja": "readPageUrl"
+   },
+   "definition": {
+    "en": "Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl without the GRS page, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts.",
+    "ja": "取次が配る GRS のページのアドレスと、いまページが取次につながっているかを返す。取次が自分で答え、ページがつながる前でも答える。人がアドレスを尋ねたときと、作業を始める前に呼ぶ。"
+   },
+   "xGroup": "members",
+   "xSince": "2026-12-08T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "openPageInBrowser",
+   "label": {
+    "en": "openPageInBrowser",
+    "ja": "openPageInBrowser"
+   },
+   "definition": {
+    "en": "Opens pageUrl in the default browser of the person's computer and returns pageUrl and isPageConnected. GRS Relay answers openPageInBrowser without the GRS page and opens nothing while a GRS page holds a connection to GRS Relay.",
+    "ja": "人の PC の既定のブラウザーで pageUrl を開き、pageUrl と isPageConnected を返す。取次が自分で答え、ページが取次につながっている間は何も開かない。"
+   },
+   "xGroup": "members",
+   "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -32649,16 +33063,66 @@
     "ja": "readSchema"
    },
    "definition": {
-    "en": "Returns a JSON Schema the relay carries, in parts. With neither defs nor full it returns a table of contents: the top-level keys and every definition name with one line about it, and the document schema version (schemaVersionUtc). With defs it returns only those definitions, with the names of the other definitions they refer to; with full true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json. With part 'notes' it returns the short notes to read before writing. It works even before a page is connected; the schemas are those of the page the relay serves.",
-    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も full も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、文書のスキーマの版（schemaVersionUtc）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。full が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。"
+    "en": "Returns a JSON Schema the relay carries, in parts. With neither defs nor full it returns a table of contents: the top-level keys and every definition name with one line about it, and the GRS JSON version of the schema (grsJsonVersion). With defs it returns only those definitions, with the names of the other definitions they refer to; with full true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json. With part 'notes' it returns the short notes to read before writing. It works even before a page is connected; the schemas are those of the page the relay serves. With requestedGrsJsonVersion, the grsJsonVersion of the file the AI edits, GRS Relay compares the major of requestedGrsJsonVersion with the major of the schema GRS Relay holds: a greater major is refused with grsJsonVersionTooNew, a smaller major with grsJsonVersionTooOld, and a newer minor or patch returns the schema with a note.",
+    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も full も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、スキーマの GRS JSON の版（grsJsonVersion）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。full が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。requestedGrsJsonVersion（AI が編集するファイルの grsJsonVersion）を渡せば、GRS Relay は requestedGrsJsonVersion のメジャーを GRS Relay が持つスキーマのメジャーと比べ、大きければ grsJsonVersionTooNew で、小さければ grsJsonVersionTooOld で拒み、マイナーかパッチだけが新しければ注を添えてスキーマを返す。"
    },
    "xGroup": "members",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3625",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4703",
+    "JDG-4705"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "requestedGrsJsonVersion",
+   "label": {
+    "en": "requestedGrsJsonVersion",
+    "ja": "requestedGrsJsonVersion"
+   },
+   "definition": {
+    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers (for example 1.0.0). GRS Relay compares the value with the version of the schema GRS Relay holds.",
+    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GRS Relay はこの値を GRS Relay が持つスキーマの版と比べる。"
+   },
+   "xGroup": "members",
+   "xParent": "readSchema",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "readSchemaGrsJsonVersion",
+   "label": {
+    "en": "grsJsonVersion",
+    "ja": "grsJsonVersion"
+   },
+   "definition": {
+    "en": "The head of a readSchema answer: the GRS JSON version of the schema GRS Relay holds, a semver version of three numbers (for example 1.0.0).",
+    "ja": "readSchema の答えの頭。GRS Relay が持つスキーマの GRS JSON の版で、3 つの数の semver（例 1.0.0）。"
+   },
+   "xGroup": "members",
+   "xParent": "readSchema",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -34495,7 +34959,7 @@
     "ja": "beginTaskActual"
    },
    "definition": {
-    "en": "Starts the actual of the task `taskUid` after the person dragged its dummy actual (the placeholder mark of an actual that has not started). `grabbedArea` names the mark that was dragged, `releasedPlace` is where it was let go, and `snapMinutes` is the snap step in minutes that sets the length of the actual.",
+    "en": "Starts the actual of the task `taskUid` after the person dragged the dummy actual of the task (the placeholder mark of an actual that has not started). `grabbedArea` names the mark that was dragged, `releasedPlace` is where the mark was let go, and `snapMinutes` is the snap step in minutes that sets the length of the actual.",
     "ja": "人がタスク taskUid の実績ダミー（まだ始まっていない実績の代わりの印）をドラッグした後に、その実績を始める。grabbedArea はドラッグした印を、releasedPlace は離した所を、snapMinutes は実績の長さを決める刻み（分）を言う。"
    },
    "xGroup": "taskCommands",
@@ -35276,7 +35740,7 @@
     "ja": "deleteDependency"
    },
    "definition": {
-    "en": "Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line in that direction is deleted; to delete only one, use `deleteDependencyAt`.",
+    "en": "Deletes the dependency lines from `predecessorUid` to `successorUid`. Every line from `predecessorUid` to `successorUid` is deleted; to delete only one, use `deleteDependencyAt`.",
     "ja": "predecessorUid から successorUid への依存線を削除する。その向きの線はすべて消える。1 本だけ消すには deleteDependencyAt を使う。"
    },
    "xGroup": "dependencyCommands",
@@ -35300,7 +35764,7 @@
     "ja": "deleteDependencyAt"
    },
    "definition": {
-    "en": "Deletes one dependency line among those in the same direction, named by `successorUid`, `predecessorUid` and its position `index` (0 is the first) in the successor's list of dependencies. Refused if no such line exists. Lines in the same direction have no name of their own, so the position in the list is the only way to name one.",
+    "en": "Deletes one dependency line among the lines in the same direction, named by `successorUid`, `predecessorUid` and the position `index` of the line (0 is the first) in the successor's list of dependencies. Refused if no such line exists. Lines in the same direction have no separate names, so the position in the list is the only way to name one.",
     "ja": "同じ向きの線のうちの 1 本を削除する。successorUid、predecessorUid と、後続の依存の並びの中の位置 index（0 が最初）で名指す。その線が無ければ断る。同じ向きの線は自分の名前を持たないので、並びの中の位置が 1 本を名指す唯一の方法である。"
    },
    "xGroup": "dependencyCommands",
@@ -35593,7 +36057,7 @@
     "ja": "pasteTaskGroupSubtree"
    },
    "definition": {
-    "en": "Duplicates the subtree of task groups rooted at `sourceTaskGroupId`, placing the copy of the root under `parentTaskGroupId` (absent: top level). `newTaskGroupIdBySourceTaskGroupId` maps each source `id` to the `id` of its copy.",
+    "en": "Duplicates the subtree of task groups rooted at `sourceTaskGroupId`, placing the copy of the root under `parentTaskGroupId` (absent: top level). `newTaskGroupIdBySourceTaskGroupId` maps each source `id` to the `id` of the copy.",
     "ja": "sourceTaskGroupId を根とするタスクグループの部分木を複製し、根の写しを parentTaskGroupId（無ければ最上位）の下に置く。newTaskGroupIdBySourceTaskGroupId は、元の id それぞれから写しの id への対応である。"
    },
    "xGroup": "taskGroupCommands",
@@ -35745,7 +36209,7 @@
     "ja": "moveTaskGroup"
    },
    "definition": {
-    "en": "Changes the parent and the place among its siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`.",
+    "en": "Changes the parent and the place among the siblings of the task group `taskGroupId` to `parentTaskGroupId` (absent: top level) and `siblingIndex`.",
     "ja": "タスクグループ taskGroupId の親と兄弟の中の位置を、parentTaskGroupId（無ければ最上位）と siblingIndex に変える。"
    },
    "xGroup": "taskGroupCommands",
@@ -36160,7 +36624,7 @@
     "ja": "pinTaskGroup"
    },
    "definition": {
-    "en": "Pins the task group `taskGroupId` by adding it to the pinned task groups.",
+    "en": "Pins the task group `taskGroupId` by adding the task group to the pinned task groups.",
     "ja": "タスクグループ taskGroupId をピン止めしたタスクグループに足して、ピン止めする。"
    },
    "xGroup": "settingsCommands",
@@ -36187,7 +36651,7 @@
     "ja": "unpinTaskGroup"
    },
    "definition": {
-    "en": "Unpins the task group `taskGroupId` by removing it from the pinned task groups. When the last one is removed, the `pinnedTaskGroupIds` property is removed too; [] is never written.",
+    "en": "Unpins the task group `taskGroupId` by removing the task group from the pinned task groups. When the last one is removed, the `pinnedTaskGroupIds` property is removed too; [] is never written.",
     "ja": "タスクグループ taskGroupId をピン止めしたタスクグループから外す。最後の 1 つを外すと pinnedTaskGroupIds のプロパティも取り除き、[] は書かない。"
    },
    "xGroup": "settingsCommands",
@@ -36211,7 +36675,7 @@
     "ja": "zoomToFit"
    },
    "definition": {
-    "en": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does; the page works out the zoom and the scroll position itself. Send it in a batch of its own, after the edits that change the rows, because it measures the screen as drawn before its batch. Unlike the button, it does not unfold task groups; send setTaskGroupShowModesToAutomaticExceptHidden in an earlier batch for that. It is refused while the page has not drawn its screen yet.",
+    "en": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does; the page works out the zoom and the scroll position. Send `zoomToFit` in a separate batch, after the edits that change the rows, because `zoomToFit` measures the screen as drawn before the current batch. Unlike the button, `zoomToFit` does not unfold task groups; to unfold task groups, send setTaskGroupShowModesToAutomaticExceptHidden in an earlier batch. GRS refuses `zoomToFit` while the page has not drawn the screen yet.",
     "ja": "全体表示のボタンと同じく、日程全体をページの画面に収める。ズームとスクロールの位置はページが自分で決める。束の前に描いた画面を測るので、行を変える編集の後に、それだけの束で送る。ボタンと違ってタスクグループを開かないので、そのためには前の束で setTaskGroupShowModesToAutomaticExceptHidden を送る。ページがまだ画面を描いていないあいだは断る。"
    },
    "renames": [
@@ -36344,7 +36808,7 @@
    ]
   },
   {
-   "key": "grsAppBuildVersion",
+   "key": "grsAppBuiltAt",
    "label": {
     "en": "buildVersion",
     "ja": "buildVersion"
@@ -36360,7 +36824,47 @@
     "spec"
    ],
    "xTags": [
-    "buildVersionUtc"
+    "writerBuiltAt",
+    "grsBuiltAtMeta"
+   ],
+   "checkedBasis": [
+    "JDG-4705"
+   ]
+  },
+  {
+   "key": "grsBuiltAtMeta",
+   "label": {
+    "en": "grs-built-at",
+    "ja": "grs-built-at"
+   },
+   "definition": {
+    "en": "The name of the meta element in the head of the GRS HTML that carries the UTC time, to the second, of the build of the page.",
+    "ja": "GRS の HTML の頭の meta 要素の名。ページのビルドの UTC の秒までの時刻を持つ。"
+   },
+   "renames": [
+    {
+     "from": "grs-build-version",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "A build time is not called a version and ends in At (JDG-4704, JDG-4705).",
+      "ja": "ビルドの時刻は版と呼ばず At で終える（JDG-4704・JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4704",
+      "JDG-4705"
+     ]
+    }
+   ],
+   "xGroup": "deliverables",
+   "xParent": "grsAppBuiltAt",
+   "checkedBasis": [
+    "JDG-4705",
+    "JDG-4706"
+   ],
+   "xSince": "1.0.0",
+   "xUses": [
+    "spec",
+    "src"
    ]
   },
   {

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { bare, specTable } from '../../contract/spec-table'
 import { VIEWPORT, launch, nextPaint, openByDrop, pressRowControl, press, readSample, settle } from '../../use-case/uc-harness'
 import { rowOf } from '../sws-case'
+import { cancelRelayConnectionDialog } from '../relay-connection-dialog'
 
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
@@ -90,6 +91,7 @@ test('DFC-3850: hovering darkens only the grab area that answers, and the depend
 
   await press(page, 'IC-80')
   await press(page, 'IC-20')
+  await cancelRelayConnectionDialog(page)
   const label = await page.evaluate(() => {
     const e = [...document.querySelectorAll('[data-figure^="task-4-"]')].find((one) => /label$/.test(one.getAttribute('data-figure') ?? '') && one.getAttribute('data-figure') !== 'task-4-label')
     if (!e) return null
