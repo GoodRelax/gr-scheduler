@@ -20,6 +20,7 @@ on:
     branches: [develop, main]
     paths:
       - 'tools/grs-json-converter/alpha-to-beta.mjs'
+      - 'tools/grs-json-converter/early-beta-to-semver.mjs'
       - 'tools/grs-json-converter/differential/**'
       - 'src/entity/document-model/schedule/schedule-invariants.ts'
       - 'src/use-case/validate-imported-document/validate-imported-document.ts'

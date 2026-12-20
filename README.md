@@ -12,12 +12,12 @@ Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnostics, 
   - `grs-relay.mcpb` -- GRS Relay, which lets an AI assistant work on the schedule you have open (see below).
   - `grs-server-sync-demo.zip` -- a demo that opens and saves schedules on a small HTTPS server on your PC (Windows).
 
-## Status: alpha
+## Status: beta
 
-- Version `20261031T105821Z`, tag `Alpha-20261031T105821Z` (2026-10-31).
-- What the current version holds, the known limits of the current version and how to install GRS: see [the release notes](docs/release-notes/Alpha-20261031T105821Z.md) and [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases).
+- Version `20261220T095843Z`, tag `Beta-20261220T095843Z` (2026-12-20).
+- What the current version holds, the known limits of the current version and how to install GRS: see [the release notes](docs/release-notes/Beta-20261220T095843Z.md) and [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases).
 - The open items are listed in [the handoff](docs/development-records/handoff.md) and the [change requests](change-request/).
-- During the alpha, the GRS JSON format can change from one version to the next, and a newer version may not open a file saved by an older one. Keep the `GRS.html` you used together with your files.
+- GRS refuses a file when the first number of the GRS JSON version differs from the first number that the running GRS knows. Keep the `GRS.html` you used together with your files.
 
 ## Use with an AI (GRS Relay)
 

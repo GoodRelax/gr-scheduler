@@ -12,12 +12,12 @@ HTML ファイル 1 つで動くガントチャートの日程管理ツールで
   - `grs-relay.mcpb` —— GRS Relay。開いている日程表を AI に扱わせるためのものです（下を参照）。
   - `grs-server-sync-demo.zip` —— 同じ PC の上の小さな HTTPS サーバーで日程表を開き・保存するデモです（Windows）。
 
-## 状態: α 版
+## 状態: β 版
 
-- 版 `20261031T105821Z`、タグ `Alpha-20261031T105821Z`（2026-10-31）。
-- 今の版でできること・分かっている制約・インストール方法は、[リリースノート](docs/release-notes/Alpha-20261031T105821Z-ja.md) と [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases) を見てください。
+- 版 `20261220T095843Z`、タグ `Beta-20261220T095843Z`（2026-12-20）。
+- 今の版でできること・分かっている制約・インストール方法は、[リリースノート](docs/release-notes/Beta-20261220T095843Z-ja.md) と [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases) を見てください。
 - 残っている項目は [引継書](docs/development-records/handoff.md) と [変更要求](change-request/) にあります。
-- α 版のあいだは、版が上がると GRS JSON の形が変わることがあり、古い版で保存したファイルを新しい版で開けない場合があります。使っている版の `GRS.html` を、ファイルと一緒に残しておいてください。
+- GRS は、GRS JSON の版の 1 つ目の数が、動いている GRS の知る版と違うファイルを断ります。使っている版の `GRS.html` を、ファイルと一緒に残しておいてください。
 
 ## AI と使う（GRS Relay）
 
