@@ -3,8 +3,8 @@
   "schemaVersionUtc": "2026-11-29T06:07:34Z",
   "buildVersionUtc": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-20T07:17:25Z",
-    "documentUpdatedAt": "2026-12-20T07:17:25Z",
+    "scheduleDataUpdatedAt": "2026-12-20T07:58:17Z",
+    "documentUpdatedAt": "2026-12-20T07:58:17Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-20T16:20:00"
+      "statusDate": "2026-12-20T17:00:00"
     },
     "calendars": [
       {
@@ -7679,8 +7679,8 @@
       {
         "uid": 688,
         "name": "🌑 新レビュー基準の適用の完了",
-        "start": "2026-12-20T16:20:00",
-        "finish": "2026-12-20T16:20:00",
+        "start": "2026-12-20T17:00:00",
+        "finish": "2026-12-20T17:00:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -8365,8 +8365,8 @@
       {
         "uid": 689,
         "name": "🌑 実装の完成",
-        "start": "2026-12-20T16:20:00",
-        "finish": "2026-12-20T16:20:00",
+        "start": "2026-12-20T17:00:00",
+        "finish": "2026-12-20T17:00:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -8674,8 +8674,8 @@
         "finish": "2026-12-21T22:20:00",
         "milestone": true,
         "percentComplete": 0,
-        "deadline": "2026-12-18T23:00:00",
-        "notes": "JDG-3001: no fixed date; the target is the deadline. pmo-10 2026-12-20T16:20: the owner's deadline 12-18 23:00 has passed; a new deadline is the owner's to set (PMO proposes 12-21 23:00). BGQA74 Q6 = a: waves 1-3 of CR-905 land before the beta. Chain: 827 wave 1 -> 828 -> 837 -> 842-844 wave 3 -> 228 GT-2 -> 811 -> 230 -> owner check 835 (21:00) -> merge and tag. Forecast 12-21 22:20; the wave durations are placeholders.",
+        "deadline": "2026-12-21T23:00:00",
+        "notes": "JDG-3001: no fixed date; the target is the deadline. pmo-10 2026-12-20T17:00: the owner set the deadline to 12-21 23:00 (12-20 16:57), and agreed to keep the PC on until Monday noon and to stop OneDrive before GT-2. Chain: 827 wave 1 -> 828 -> 837 -> 842-844 wave 3 -> 228 GT-2 -> 811 -> 230 -> owner check 835 (21:00) -> merge and tag. Forecast 12-21 22:20; the wave durations are placeholders.",
         "siblingIndex": 42,
         "grs": {
           "style": {
@@ -15812,7 +15812,7 @@
         "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
         "start": "2026-12-04T08:47:00",
         "finish": "2026-12-21T21:40:00",
-        "stop": "2026-12-20T16:20:00",
+        "stop": "2026-12-20T17:00:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 93,
@@ -16693,9 +16693,9 @@
         "name": "🌒 CR-905 の波 1: 版の名の付け替えと GRS JSON の読み方(仕様・コード・試験、Implementer)",
         "start": "2026-12-20T16:14:00",
         "finish": "2026-12-20T22:14:00",
-        "stop": "2026-12-20T16:20:00",
+        "stop": "2026-12-20T17:00:00",
         "resumeValid": true,
-        "percentComplete": 2,
+        "percentComplete": 13,
         "actualStart": "2026-12-20T16:14:00",
         "notes": "pmo-10 2026-12-20T16:20: started 16:14. More than 300 files (CR-905 section 4). 6 h placeholder (was 4 h).",
         "parentTaskUid": 626,
@@ -16903,11 +16903,11 @@
       },
       {
         "uid": 833,
-        "name": "🌑 DFC-4058(PC が遅いとき SCN-127 と IMPS-2079 が時間切れ)の直し",
-        "start": "2026-12-20T16:20:00",
-        "finish": "2026-12-20T18:20:00",
+        "name": "🌑 DFC-4058: SCN-127 と IMPS-2079 の試験の時間を 837 の GT-2 で測る(統合役)",
+        "start": "2026-12-21T00:14:00",
+        "finish": "2026-12-21T01:14:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-17T03:45: test robustness; 2 h placeholder.",
+        "notes": "pmo-10 2026-12-20T17:00: the ledger says to measure the durations in a GT-2 and close the row as noise if they pass, so it rides on the GT-2 of 837 instead of a separate 2 h.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -16927,15 +16927,23 @@
             }
           },
           "taskGroupId": "2042cd99-bb8e-4a87-b11a-95c0065403a8"
-        }
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 837,
+            "type": 3,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
       },
       {
         "uid": 834,
-        "name": "🌑 PR 118(表 T-075 のレビューの直し)の取り込み(統合役)",
-        "start": "2026-12-20T16:20:00",
-        "finish": "2026-12-20T16:50:00",
+        "name": "🌑 PR 118 と PR 129 を閉じる(オーナーの了承 12-20 16:57)",
+        "start": "2026-12-20T17:00:00",
+        "finish": "2026-12-20T17:10:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-17T03:45: the only open PR (gh, 12-17). 30 min.",
+        "notes": "pmo-10 2026-12-20T17:00: the owner agreed to close both PRs (was: merge PR 118). Both still open at 16:57.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17152,11 +17160,14 @@
       },
       {
         "uid": 840,
-        "name": "🌑 CR-905 の波 3 の新しい外の名の GQA を書く(Designer。波 1 と並べる)",
+        "name": "🌕 CR-905 の波 3 の新しい外の名の GQA を書く(BGQA75、Designer)",
         "start": "2026-12-20T16:20:00",
-        "finish": "2026-12-20T17:50:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-20T16:20: CR-905 section 4 allows the name ruling of wave 3 beside wave 1. Names are listed in its section 10.2. 1.5 h placeholder.",
+        "finish": "2026-12-20T16:55:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T16:20:00",
+        "actualFinish": "2026-12-20T16:55:00",
+        "notes": "pmo-10 2026-12-20T17:00: BGQA75 was handed to the owner at 16:55. The start is a PMO estimate.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17180,11 +17191,14 @@
       },
       {
         "uid": 841,
-        "name": "🌑 オーナー: 波 3 の新しい外の名に答える",
-        "start": "2026-12-20T21:00:00",
-        "finish": "2026-12-20T21:30:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-20T16:20: PMO proposal 12-20 21:00-21:30. The latest slot that still holds 12-21 is the morning 12-21 06:45-07:30. 30 min placeholder.",
+        "name": "🌕 オーナー: BGQA75 に答える(波 3 の新しい外の名。4 問すべて a)",
+        "start": "2026-12-20T16:55:00",
+        "finish": "2026-12-20T16:57:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-20T16:55:00",
+        "actualFinish": "2026-12-20T16:57:00",
+        "notes": "pmo-10 2026-12-20T17:00: answered 16:57, all a. Was planned for 21:00-21:30.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17408,7 +17422,7 @@
         "name": "🌒 β の前の合流と GT-2",
         "start": "2026-12-04T08:59:00",
         "finish": "2026-12-21T12:44:00",
-        "stop": "2026-12-20T16:20:00",
+        "stop": "2026-12-20T17:00:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 95,
@@ -17783,7 +17797,7 @@
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
         "start": "2026-12-12T09:34:00",
         "finish": "2026-12-21T22:20:00",
-        "stop": "2026-12-20T16:20:00",
+        "stop": "2026-12-20T17:00:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 87,
@@ -22887,8 +22901,8 @@
       {
         "uid": 640,
         "name": "🌑 β の前の直しのまとめ",
-        "start": "2026-12-20T16:20:00",
-        "finish": "2026-12-20T16:20:00",
+        "start": "2026-12-20T17:00:00",
+        "finish": "2026-12-20T17:00:00",
         "resumeValid": false,
         "milestone": false,
         "percentComplete": 0,
@@ -22968,8 +22982,8 @@
       {
         "uid": 578,
         "name": "🌑 β の前の直し(B14 の仕分けの後に置く。大きさは未定で、増える見込み)",
-        "start": "2026-12-20T16:20:00",
-        "finish": "2026-12-20T16:20:00",
+        "start": "2026-12-20T17:00:00",
+        "finish": "2026-12-20T17:00:00",
         "milestone": false,
         "percentComplete": 0,
         "notes": "pmo-8 2026-11-29T06:57: BOSS 7th 06:4x: pre-beta work from the B14 sort; size unknown, expected to grow. Zero-length placeholder until the sort arrives; 228 waits it. pmo-8 2026-11-29T07:16: now waits the 5 seats (585 spec, 586 code A, 587 CR-578, 588 state machine, 589 tests) and the 96 words (584); B15 keeps the performance and dependency checks of row 17. pmo-8 2026-11-29T23:01: also waits CR-863 (595, 596) and GT-2 #16 (592). pmo-8 2026-11-30T03:56: also waits the code A follow-up (602). pmo-8 2026-11-30T03:56: also waits the CR-856 rest (604). pmo-8 2026-11-30T04:01: also waits the fixedBy part (606). pmo-8 2026-11-30T10:01: also waits the third code A seat (608). pmo-9 2026-12-03T06:02: also waits GT-2 #25 (676). pmo-9 2026-12-03T09:34: also waits the known-red fix seat (677). pmo-9 2026-12-03T09:34: also waits GT-2 #26 (709).",
@@ -28683,7 +28697,7 @@
         "name": "🌒 228 の後の片付けの合流と測り",
         "start": "2026-11-04T19:00:00",
         "finish": "2026-12-22T07:00:00",
-        "stop": "2026-12-20T16:20:00",
+        "stop": "2026-12-20T17:00:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 97,
@@ -34635,6 +34649,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "BGQA74 Q6 = a (owner, 12-20 16:09): waves 1, 2 and 3 of CR-905 all land before the beta. The plan of 12-17 was stale (deadline 12-18 23:00 passed), so it is copied to gr-scheduler-plan-previous.json and re-planned from 12-20 16:20. Actuals: 824 BGQA72 rounds 8-12 finished 12-18 18:14 to 12-20 15:26; 825 CR-905 draft 15:26-15:52; 826 review 15:53-16:14; 836 BGQA74 answered 16:09; 827 (wave 1) started 16:14. New tasks: 837 merge of PR 136 and wave 1 with GT-2, 838-839 wave 2 (converter), 840 GQA of the wave 3 names, 841 owner answers it (PMO proposal 12-20 21:00), 842 wave 3 spec and review, 843 code, 844 verify; 839 and 844 gate 228. Placeholders, not measured: wave 1 6 h + 2 h, wave 2 3 h + 1 h, wave 3 3 h + 4 h + 1.5 h. Forecast beta (234) 12-21 22:20. The deadline field stays 12-18 23:00 until the owner sets a new one; PMO proposes 12-21 23:00. Delay Diagnosis: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-20T08:00:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Owner 12-20 16:57 (via BOSS-Coordinator): the beta deadline is 12-21 23:00; the PC stays on until Monday noon and OneDrive is stopped before GT-2; BGQA75 (names of wave 3) answered, all a; PR 118 and PR 129 are to be closed. Actuals: 840 finished 16:55, 841 finished 16:57 (planned 21:00-21:30). 834 becomes the closing of the two PRs; 833 (DFC-4058) becomes a measurement inside the GT-2 of 837, as its ledger row says. Wave 3 still starts after wave 1 lands (same rows), so the early answer does not move the forecast: beta (234) 12-21 22:20, 40 min inside the deadline. Delay Diagnosis: unreliable 0, findings 0."
     }
   ]
 }
