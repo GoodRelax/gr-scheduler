@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest'
 
 import { createHash } from 'node:crypto'
 
+import { documentFromJson } from '../../../src/adapter/document-codec/json-codec'
+import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
 import { betaOpenRefusals } from './beta-opens'
 
@@ -193,10 +195,16 @@ describe('refusals', () => {
 })
 
 describe('versions and the mapping table', () => {
-  it('writes the schemaVersionUtc of the last x-grsChanges row of the generated schema', () => {
+  it('writes as schemaVersionUtc the one x-grsChanges row in the UTC instant form (CR-905 1.3)', () => {
     expect(BETA_VERSION ?? '', MISSING_ROW).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
     expect(convert(baseDocument()).beta.schemaVersionUtc).toBe(BETA_VERSION)
     expect(alphaSchema.properties.schemaVersion.const).toBe(ALPHA_SCHEMA_VERSION)
+  })
+  // Why: wave 2 makes the converter write grsJsonVersion, flips this case and drops the re-root in beta-opens.ts.
+  it('CR-905 1.3: until wave 2 the running GRS refuses the converter output as it stands with RS-91', () => {
+    const reading = documentFromJson(JSON.stringify(convert(baseDocument()).beta), startupTemplateManifest.grsJsonVersion)
+    expect(reading.ok).toBe(false)
+    if (!reading.ok) expect(reading.reason).toBe('RS-91')
   })
   it('JCR-3 / JCR-21: grs-json-versions.json and the converter page carry that same version', () => {
     expect(BETA_VERSION, MISSING_ROW).toBeDefined()

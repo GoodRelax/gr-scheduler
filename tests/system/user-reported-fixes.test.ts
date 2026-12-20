@@ -5,6 +5,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bareAll, specTable, type SpecTable } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO, S_235 } from '../fixtures/display-scale'
+import { comparedVersions } from '../fixtures/grs-json-version'
 import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
@@ -684,7 +685,7 @@ test('DFC-160: the entrances at the head of the task group panel stand apart, in
 
 const AGENT_API_ENTRANCE = 'IC-20'
 
-const AM_2 = 'grsJsonVersion'
+const AM_2 = 'newestKnownGrsJsonVersion'
 const AM_3 = 'readDocument'
 const AM_11 = 'exportJson'
 const AM_13 = 'exportSvg'
@@ -904,7 +905,8 @@ async function versionReadings(
       }
       const parsed = JSON.parse(written.value) as Record<string, unknown>
       const own = typeof parsed.grsJsonVersion === 'string' ? parsed.grsJsonVersion : ''
-      const later = `${String(Number(greatest.slice(0, 4)) + 1)}${greatest.slice(4)}`
+      const [major, minor] = greatest.split('.').map(Number)
+      const later = `${String(major)}.${String(Number(minor) + 1)}.0`
       const reading = (text: string): string => {
         const out = codec.documentFromJson(text, greatest)
         return out.ok ? (out.formatVersion ?? 'no reading at all') : `refused: ${String(out.reason)}`
@@ -950,7 +952,7 @@ test('DFC-282: a document later than the build reads as newerThanKnown, and one 
         'forbids',
     ).toBe(bundled.grsJsonVersion)
     expect(
-      read.own <= read.greatest,
+      comparedVersions(read.own, read.greatest) <= 0,
       `the open document states ${read.own}, which is later than the ${read.greatest} the build ` +
         'knows, so the first reading below would not be the one this case means to press',
     ).toBe(true)

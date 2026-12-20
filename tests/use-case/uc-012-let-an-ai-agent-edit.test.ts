@@ -40,7 +40,7 @@ test('SCN-46 SCN-47 SCN-48 SCN-51 UC-012 let an AI agent edit (FR-028, FR-064 T-
   await test.step('SCN-46 UC-012.OK: the agent reads the version and checks it knows it (AM-1, AM-4, AG-1)', async () => {
     const version = await call<Outcome>(page, 'return api.pageAgentApiVersion')
     expect(version.threw).toBe(false)
-    expect(version.value).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/)
+    expect(version.value).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
     stamp = (await call<Outcome>(page, 'return api.readStamp()')).value
     // Why: beta writes no null (MAPPING R1): the startup document was never saved, so it has no fileSavedAt.
     expect(Object.keys(stamp).sort()).toEqual(['documentUpdatedAt', 'lastEditedBy', 'scheduleDataUpdatedAt'])
