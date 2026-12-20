@@ -53,7 +53,9 @@ CR_FROM = 175
 # ⚠️ The 2026-11-29 apply of BGQA10 widened both again: 表 T-054 gained CH-8 to
 # CH-11 and 1.6 gained GL-010 to GL-012 (AI linkage and the basic
 # features, JDG-4144 and JDG-4170).
-CHALLENGE = re.compile(r'`?(CH-(?:1[01]|[1-9])|GL-0(?:0[1-9]|1[0-2]))`?')
+# ⚠️ CR-908 widened both again: 表 T-054 gained CH-12 and 1.6 gained GL-013
+# (compatibility across versions, the owner's 2026-12-21 card answer "a").
+CHALLENGE = re.compile(r'`?(CH-(?:1[0-2]|[1-9])|GL-0(?:0[1-9]|1[0-3]))`?')
 # Rule ②: which clauses of the review standard were held against it?
 # ⛔ DO NOT DROP R1 FROM THIS RANGE. It is a
 # real group -- docs/development-rules/07-review-standards.md opens with
