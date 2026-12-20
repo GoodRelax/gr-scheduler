@@ -62,6 +62,7 @@
 | 3 | 古いマイナーの文書を、版が同じ文書と同じに扱う（0 節 ③ の 2） | 表 T-660 の新しい行 1 | 同上 | 1 |
 | 4 | 断る理由の名と添える値 | 表 T-400 の `AV-3`（`knownSchemaVersionUtc`・`converterUrl`・`documentFaults` の説明、新しい欄 `oldestReadableGrsJsonVersion`）・`AV-4`（`formatTooNew`・`formatTooOld`） | `docs/spec/_source/agent-api-members.json`（`npm run gen` で `_assets/tbl-agent-api-members.md`） | 1 |
 | 5 | `AM-1`・`AM-2` の名と説明 | 表 T-107 の `AM-1`・`AM-2` | 同上 | 1 |
+| 5a | `Agent API` の版の書式と、呼び方が変わったときの約束（波 1 の Implementer の報告） | 表 T-035 の `AG-1`、表 T-107 の前書き | `docs/spec/spec-ch4-15.md`、`docs/spec/_source/agent-api-members.json`（`_assets/tbl-agent-api-members.md` を刷る）、試験 `cr-765-t-107-the-printed-call-shapes.contract.test.ts` の 2 つの文 | 1 |
 | 6 | `readSchema` の引数と答えの頭 | 表 T-107 の `AM-30`、`AG-12` の ④ | 同上、`docs/spec/spec-ch4-15.md`、`docs/spec/_assets/design-mcp-relay.md` の 3.1 | 1 |
 | 7 | ファイルの根の 2 つのキー | 表 T-052 の `DR-4`、表 T-649 の `IMPS-943`、表 T-342 の `BK-6`、表 T-723 の `IMPS-1317`、表 T-737 の `IMPS-1381` | `docs/spec/_source/erd.json`（`grs-document.schema.json` と `fig-erd-*.md` を刷る）、`docs/spec/spec-ch4-13.md`、`spec-ch4-15.md`、`spec-ch6-7.md` | 1 |
 | 8 | 刊行するスキーマの変更の台帳: 行のキーの改名、`1.0.0` の行を 2 つ足す、最新の版を最後の行にする（0 節 ③ の 8） | `x-grsChanges`（`05-07-design.md` の Chapter 6.2） | `docs/spec/_source/grs-json-changes.json`、原稿のスキーマ `docs/development-rules/manuscript-schemas/grs-json-changes.schema.json`（キーの名・`pattern` を時刻の形か semver に・説明）、`tools/generate_startup_template.py` の `ledger_version()`、検査 76 の `.claude/skills/spec-graph-check/check-grs-json-ledger.py`（並びの確かめと、`RULED_BEFORE_DECLARATION` に `JDG-4699` の対を 2 つ。0 節 ③ の 8） | 1 |
@@ -104,6 +105,11 @@
 - `AM-2` `newestKnownGrsJsonVersion` —— 説明の頭に「このページの GRS が知る最新の `GRS JSON` の版（semver、例 `1.0.0`）。開いている文書の版は `readDocument` が返す `grsJsonVersion`」を書く（BGQA72 の名の問い状の 4 回目で、名だけでは page と relay のどちらかが中程度の確信だった）。
 - `AM-30` `readSchema` —— AI が任意の引数 `requestedGrsJsonVersion` を渡したとき、`GRS` は、取次で、引数の版を取次のスキーマの版と比べること。<br>もし引数のメジャーが取次のスキーマのメジャーより大きい場合、`GRS` は、取次で、理由の区分を `grsJsonVersionTooNew` とした拒否に `newestKnownGrsJsonVersion` を添えて値で返すこと（`AG-9a`）。<br>もし引数のメジャーが取次のスキーマのメジャーより小さい場合、`GRS` は、取次で、理由の区分を `grsJsonVersionTooOld` とした拒否に `oldestReadableGrsJsonVersion` と `converterUrl` を添えて値で返すこと。<br>もし引数のメジャーが同じでマイナーかパッチが大きい場合、`GRS` は、取次で、スキーマを返し、下の注を添えること（`JDG-4703`）。<br>もし引数が `IMPS-1012` の書式に合わない場合、`GRS` は、取次で、理由の区分を `malformedRequest` とした拒否を値で返すこと（今の引数の誤りと同じ区分）。<br>`GRS` は、答えの頭の版を `grsJsonVersion` と書くこと。
 - `readSchema` が添える注の案（AI が読む外の文。波 1 の Opus 5.5 high が用語集と規則 07 の文の決まりで確かめる）: 「GRS Relay knows GRS JSON {grsJsonVersion}, and you asked for GRS JSON {requestedGrsJsonVersion}. When you edit the file, keep every key and every value that the returned schema does not list, unchanged. Ask the person to update GRS Relay to the latest version.」（値の出どころは引数 `requestedGrsJsonVersion`。マイナーは値も足す（BGQA74 の問 7 の a）ので、キーと値の両方を残す）
+
+**表 T-035 の `AG-1` と 表 T-107 の前書き**
+
+- `AG-1`（2 文目と 4 文目を直す。ほかは今のまま）—— 「`GRS` は、`Agent API` に版を持たせること。<br>`Agent API` の呼び方が変わったとき、`GRS` は、版を、それまでのどの版よりも大きい版にすること（大小は `FR-073` の 表 T-660 の `IMPS-1012` の比べ方）。<br>⚠️ 版の決め方と上げ方は `docs/development-rules/10-versions.md` の表が持つ（CR-822）。<br>`GRS` は、版を、文書の形式の版（`FR-073` の 表 T-660 の `IMPS-1012`）と同じ semver の書式で書くこと。<br>版どうしは文字列の一致で比べる。<br>呼び出す側は最初に版を読む」。<br>⭐ どの数を上げるか（壊すならメジャー、足すならマイナー、説明だけならパッチ）は、仕様に書かず `10-versions.md` だけが持つ（`JDG-2980`・`JDG-2985`。検査 86）。「文字列の一致で比べる」は、波 3 が下限との比べに替えるまで今のまま。
+- 表 T-107 の前書きの版の文 —— 「版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。」。「いまの版は … である（`AM-1` が返す値）」の値は `1.0.0` にする。試験の `VERSION_SENTENCE` と `CHANGE_RAISES_VERSION` は、この 2 つの文に合わせる。
 
 **表 T-052（`DR-4`）**
 
@@ -194,7 +200,7 @@ Scenario: readSchema は、メジャーが古い版を求められたら grsJson
 |:---|---:|:---|
 | tables（触る表） | 13 | T-660・T-107・T-400・T-035・T-052・T-233・T-649・T-342・T-670・T-671・T-723・T-737・T-740（T-107 と T-400 は `agent-api-members.json` から刷る。T-649・T-723・T-740 は名と値の書き換えだけ） |
 | rows（足す行） | 4 | 表 T-660 に 4（新しすぎる版・古すぎる版・書式に合わない版・古いマイナーの文書）。`oldestReadableGrsJsonVersion` は 表 T-400 の `AV-3`（`Refusal`）の欄で、行ではない |
-| rows（書き直す行） | 19 | `IMPS-1001`・`IMPS-1012`・`IMPS-1013`・`IMPS-1014`・`AM-1`・`AM-2`・`AM-30`・`AV-3`・`AV-4`・`AG-12`・`DR-4`・`RS-64`（メジャーの場合を入れる）・`RS-91`（先行 β の文書も入れる）・`IMPS-943`・`BK-6`・`IMPS-1079`・`IMPS-2011`・`IMPS-1381`・`DPC-33`（`IMPS-1317` は名だけで、数に入れない。`IMPS-2012` は変えない）。ほかに画面の文 1（`display-words.json` の `RS-91` の `text`） |
+| rows（書き直す行） | 20 | `IMPS-1001`・`IMPS-1012`・`IMPS-1013`・`IMPS-1014`・`AM-1`・`AM-2`・`AM-30`・`AV-3`・`AV-4`・`AG-12`・`DR-4`・`RS-64`（メジャーの場合を入れる）・`RS-91`（先行 β の文書も入れる）・`IMPS-943`・`BK-6`・`IMPS-1079`・`IMPS-2011`・`IMPS-1381`・`DPC-33`・`AG-1`（`IMPS-1317` は名だけで、数に入れない。`IMPS-2012` は変えない）。ほかに画面の文 1（`display-words.json` の `RS-91` の `text`）と、表 T-107 の前書きの文 2 |
 | uids（新しい ID） | 12 | `IMPS` 4、場面 8 |
 | figures | 2 | `fig-erd-detail.md`・`fig-erd-overview.md`（`erd.json` から刷る。ルートの 2 つの名だけ） |
 | 用語集 | 直す 10（うち 2 行を 1 行にまとめる）・足す 2・置き場の行 4 | `JDG-4706` の 8 行に、`readSchema`（定義の「document schema version (schemaVersionUtc)」）と `grsAppBuildVersion`（`label` と `xTags`）の 2 行を足した（PR 136 の M2）。置き場の行は `pageAgentApiVersion`（最初の文の params）・`readSchema` の答えの頭・`grs-built-at`・`x-grsChanges` の行の `grsJsonVersion`。行の数は、10 − 1（まとめる）＋ 2 ＋ 4 で、直す・足す行が合わせて 15 |
