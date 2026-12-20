@@ -416,7 +416,7 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 | `tools/check_versions.mjs` | 検査 86。版の規則が `10-versions.md` の外へ戻っていないか、`package.json`・lock・README・リリースノートが最新のリリースと同じ時刻を指すかを見る | タグそのもの（合流の後に利用者が打つ）。規則の文の言い換え（目印の語句にしか反応しない） | 検査 86 |
 | `tools/release_version.mjs` | リリースの 1 段目: `package.json` と lock の版を書き、タグ名・リリースノートの 2 つのファイル名・打つ `git tag` を出す。同じ時刻なら止まる | リリースノートの中身。タグを打つこと（利用者の手） | 調整役 |
 | `tools/relay_version.mjs` | 中継の版（区切りのある形と semver）を `artifact-versions.json` から読んで返す。組み立てが使う | 版の正しさ（上げ忘れは検査 85） | 組み立て |
-| `tools/build_relay_bundle.mjs` | 中継を AI アプリに入れる束（`.mcpb`）に詰める。版は `relay_version.mjs` から | 束が相手のアプリで動くこと（`GT-2` の外の実機） | `npm run build:relay` |
+| `tools/build_relay_bundle.mjs` | 中継を AI アプリに入れる MCP バンドル（`.mcpb`）に詰める。版は `relay_version.mjs` から | バンドルが相手のアプリで動くこと（`GT-2` の外の実機） | `npm run build:relay` |
 | `tools/stamp_download_page.mjs` | 入手の頁に中継とデモの版を書き入れる（配備の組み立ての中） | 頁の他の語 | 配備の組み立て |
 | `tools/generate_agent_api.py` | `agent-api-members.json`（表 T-107）から `src/` の Agent API の呼び方の型を刷る。`--check` あり | 原稿の側の誤り | `npm run gen` |
 | `tools/generate_document_commands.py` | `document-commands.json`（表 T-108）から `src/` の命令の型を刷る。`--check` あり | 同上 | `npm run gen` |

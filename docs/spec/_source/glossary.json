@@ -37138,8 +37138,8 @@
     "ja": "grsRelayBundle"
    },
    "definition": {
-    "en": "grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows it as an extension.",
-    "ja": "grs-relay.mcpb: 人が MCP のアプリに入れる MCP バンドルのファイル。これのほかに別のインストールは要らない。Claude Desktop の日本語の画面では「拡張機能」と出る。"
+    "en": "grs-relay.mcpb: the MCP bundle file a person installs in an MCP application; it needs no separate installation of its own. Claude Desktop shows grs-relay.mcpb as an extension.",
+    "ja": "grs-relay.mcpb: 人が MCP のアプリに入れる MCP バンドルのファイル。これのほかに別のインストールは要らない。Claude Desktop の日本語の画面は、grs-relay.mcpb を「拡張機能」と出す。"
    },
    "xGroup": "deliverables",
    "xParent": "grsRelay",

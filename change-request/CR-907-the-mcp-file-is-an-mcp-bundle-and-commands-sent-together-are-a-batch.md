@@ -33,6 +33,7 @@
 4. ⭐ **コードの内側の名（`fixBundle`・`delayFixBundleOf`・`document-commands.json` の欄 `bundle`）と、`src/` のコメントの bundle は直さない。** 外に出ない名であり、BGQA77 は外に出る訳を決めた。直すなら別の CR で、NDD の改名の手順に従う。
 5. ⭐ **仕様の文を写した試験の文字列（19 か所）は、新しい仕様の文に合わせて直す。** 試験が確かめる中身は変えない。
 6. ⭐ **台帳（rulings・defects など）と過去のリリースノートの「束」は直さない。** 記録だからである。
+7. ⭐ **GRS JSON バージョンコンバーターの README と仕様（`tools/grs-json-converter/`）の「バッチのコマンド」は、本 CR では直さない。** コンバーターの外に出る呼び名を変えるかはオーナーに問う（β の後）。本 CR は GRS の仕様の中の 1 か所（`S-638` の注）だけを、ぶつからない書き方にした。
 
 ---
 
@@ -48,6 +49,9 @@
 | 6 | 生成物を作り直す（`npm run gen`） | `_assets/tbl-*.md`・`icon-roster.json`・`docs/review/public-entry-index.md`・`studies/82-anms-ndd-apply-plan/glossary-review/` の 2 つ |
 | 7 | 仕様の文を写した試験の文字列を直す（バッチ 16・バンドル 3） | `tests/contract/` の 7 つ・`tests/system/` の 2 つ・`tests/unit/` の 1 つ |
 | 8 | 場面の文が動いた行の指紋を、語と読み合わせてから記録し直す（語は場面を言ったままなので直さない） | 表 T-233 の `RS-10`（`tests/contract/t-233-reason-words-tell-the-row.contract.test.ts`）。表 T-037 の `NT-7`・表 T-109 の `IC-157` の検査 37 の基準線は、基準線を書く統合役に頼む（語は読み合わせ済み） |
+| 9 | レビュー（PR 144）の指摘: 表 T-206 の `S-638` の注の「バッチのコマンド」（GRS JSON バージョンコンバーターの、PC で動かす変換のコマンド）が、本 CR の「バッチ」とぶつかる。⇒ 注を「PC で動かす変換のコマンド」に書き換える | `_source/settings.json` → `_assets/tbl-settings.md`（生成） |
+| 10 | レビューの指摘: 用語集の `grsRelayBundle` の注を規則 07 の文の決まり（代名詞を使わず指す物の名を書く）に合わせる ——「Claude Desktop の日本語の画面は、grs-relay.mcpb を『拡張機能』と出す。」／「Claude Desktop shows grs-relay.mcpb as an extension.」 | `_source/glossary.json` |
+| 11 | レビューの指摘: 利用者に見せる文の語の表に `UW-19`「MCP バンドル」／MCP bundle（避ける語: 束・パッケージ／package）を足す。道具の目録の `build_relay_bundle.mjs` の行の「束」を「MCP バンドル」・「バンドル」にする | `docs/development-rules/user-wording.json` → `user-wording.md`（生成）・`docs/development-rules/09-tools.md` |
 
 ## 2. 数の予測と実測
 

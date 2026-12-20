@@ -6738,7 +6738,7 @@
       "ja": "`https://goodrelax.github.io/gr-scheduler/grs-json-converter/`"
      },
      "note": {
-      "ja": "⭐ 版が古い文書（α の文書）を拒んだときの案内（表 T-233 の `RS-91`）が、語の `{converterUrl}` の場所へ本行を差し込む（`FR-073`）。⭐ GRS JSON のファイルを新しい版の形に変えるページ（GRS JSON バージョンコンバーター）を指す。ページはブラウザの中で変換し、どこにも通信しない。ページとバッチのコマンドの仕様は `GRS` 本体の仕様の外にある（`tools/grs-json-converter/spec/grs-json-converter-spec-ja.md`）。⛔ 語・コード・試験にこの URL を書き写さない（規則と理由は `S-350` と同じく `FR-073` が持つ）。保存しない理由は `S-350` と同じである"
+      "ja": "⭐ 版が古い文書（α の文書）を拒んだときの案内（表 T-233 の `RS-91`）が、語の `{converterUrl}` の場所へ本行を差し込む（`FR-073`）。⭐ GRS JSON のファイルを新しい版の形に変えるページ（GRS JSON バージョンコンバーター）を指す。ページはブラウザの中で変換し、どこにも通信しない。ページと PC で動かす変換のコマンドの仕様は `GRS` 本体の仕様の外にある（`tools/grs-json-converter/spec/grs-json-converter-spec-ja.md`）。⛔ 語・コード・試験にこの URL を書き写さない（規則と理由は `S-350` と同じく `FR-073` が持つ）。保存しない理由は `S-350` と同じである"
      }
     },
     {
