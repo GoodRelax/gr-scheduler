@@ -58,6 +58,9 @@ TREES = [
 ]
 
 FILES = [
+    ('docs/grs-beta.html',
+     u'generated. A byte copy of dist/index.html, published on main at its own '
+     u'address (JDG-4133); dist/ is out of scope for the same reason'),
     ('docs/review/dr-sites.jsonl',
      u'the inventory the rename was aimed by: one line per site, each RECORDING '
      u'the old spelling it replaced'),
