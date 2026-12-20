@@ -347,6 +347,8 @@ for n in schemaVersionUtc buildVersionUtc agentApiVersionUtc knownSchemaVersionU
 | 4 | `readPageUrl`・`openPageInBrowser` の答え（表 T-400 の `AV-23`・`AV-24`） | `connectionRefusalReason`（値 `relayAgentApiVersionTooOld`・`pageAgentApiVersionTooOld`、断っていないときは鍵を書かない）、`isRelayUpdateRecommended`・`isPageUpdateRecommended`（真偽） |
 
 - 閉じる符号（`design-mcp-relay.md` の 5）: 4000 を「取次が古い」、4001 を「ページが古い」とする案。外の名ではない（ページと取次のあいだの手続き）が、`Agent API` の版（10-versions の 2 節の「手続き」）を上げる。
+- ⚠️ 波 3 で確かめる（PR 136 の 3 回目の n3）: github.io の先行 β のページは 4000 を「版の違い」と読み、`QN-18` でダウンロードページへ案内する。新しい GRS Relay が先行 β のページを「ページが古い」で断るときに 4001 を使うと、先行 β のページは 4001 を知らず、案内が出ない。先行 β のページへは 4000 を返すか、先行 β のページが 4001 をどう扱うかを、波 3 の仕様で 1 文確かめる。
+- 波 3 で書く（n2）: `connectionRefusalReason` の値は、表 T-400 の `AV-4` の 1 つの名前空間に足す（BGQA75 の問 4 に書いた）。
 
 ## 11. PR 136 の 2 回目のレビューへの対応（大 2・小 4）
 
