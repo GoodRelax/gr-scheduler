@@ -7,7 +7,7 @@ export const RW_12_NOTICE_LINE =
   '`GRS` は、結果の知らせ（`RW-17`）を、修正案の下の段の並びの下に 1 行を足して出すこと。'
 
 export const RW_17_UNDER_AT_THE_LEFT =
-  '束を発行した後（`FR-155`）、束を当てたとき、`GRS` は、修正案の下の段（`RW-12`）の釦の並びの下に 1 行を足し、足した行の左端から、辞書の `delayFixes` の `fixedNotice`（n は当てた束の行の数）を出すこと。'
+  'バッチを発行した後（`FR-155`）、バッチを当てたとき、`GRS` は、修正案の下の段（`RW-12`）の釦の並びの下に 1 行を足し、足した行の左端から、辞書の `delayFixes` の `fixedNotice`（n は当てたバッチの行の数）を出すこと。'
 
 export const RW_17_ONE_LINE_TALLER =
   '`GRS` は、修正案の下の段を、知らせがある間だけ 1 行高くすること。'

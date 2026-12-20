@@ -13,7 +13,7 @@ const DESIGN = unbroken(readRepoFile(join(SPEC, '_assets', 'design-mcp-relay.md'
 const MEMBERS = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-agent-api-members.md'), 'utf8'))
 
 const DESIGN_STEPS =
-  'AI 連携を使い始める手順 —— 束をダウンロードする・AI のアプリにインストールする・インストールされて有効であることを確かめる・AI に開く所を尋ねる・その所を開く・文書を開く・`IC-20` を押す・AI に頼む・保存する、の順である。'
+  'AI 連携を使い始める手順 —— バンドルをダウンロードする・AI のアプリにインストールする・インストールされて有効であることを確かめる・AI に開く所を尋ねる・その所を開く・文書を開く・`IC-20` を押す・AI に頼む・保存する、の順である。'
 const DESIGN_RESTART =
   '頼み文の後に、AI のアプリを終了して起動し直す道を書く —— 窓を閉じるだけでは終わらないことと、終わったことを OS の道具（Windows のタスクマネージャー）で確かめる道。'
 const DESIGN_NOT_A_STEP = '起動し直すことは手順の 1 段にしない'

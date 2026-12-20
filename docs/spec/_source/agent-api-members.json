@@ -707,7 +707,7 @@
       "name": "request",
       "type": "WriteRequest",
       "meaning": {
-       "ja": "照合する刻印と命令の束",
+       "ja": "照合する刻印と命令のバッチ",
        "en": "The stamp you last read (expectedStamp) and the batch of commands"
       }
      }
@@ -820,13 +820,13 @@
     "returns": "WriteOutcome",
     "carries": {
      "ja": [
-      "遅延診断の修正案を、画面の修正（`FR-155`）と同じく 1 つの束として当てる —— 束は 1 つの「元に戻す」の段（`UN-21`）であり、1 つでも断られれば何も当てない。",
+      "遅延診断の修正案を、画面の修正（`FR-155`）と同じく 1 つのバッチとして当てる —— バッチは 1 つの「元に戻す」の段（`UN-21`）であり、1 つでも断られれば何も当てない。",
       "当てた行は修正ログ（`DX-12`）に残り、修正案の表から外れる。",
       "⚠️ 画面と違い、先に保存しない（利用者の裁定、CR-803） —— 段は呼んだ書き手のものなので `undoEdit` で戻せ、保存はエクスポートの道具の `fileName` でする。",
       "当てても診断は作り直さない —— 作り直すのは `runDelayDiagnosis`"
      ],
      "en": [
-      "Issues fix proposals of the Delay Diagnosis as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied.",
+      "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied.",
       "Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.",
       "Unlike the screen, applyFixProposals does not save first: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.",
       "Issuing does not run the diagnosis again; call runDelayDiagnosis to run the diagnosis again."
@@ -1417,14 +1417,14 @@
       "name": "expectedStamp",
       "type": "DocumentStamp",
       "meaning": {
-       "ja": "呼ぶ側が最後に読んだ刻印 —— 今の刻印と 1 つでも違えば束ごと拒む（`AG-2`）"
+       "ja": "呼ぶ側が最後に読んだ刻印 —— 今の刻印と 1 つでも違えばバッチごと拒む（`AG-2`）"
       }
      },
      {
       "name": "commands",
       "type": "readonly DocumentCommand[]",
       "meaning": {
-       "ja": "命令の束 —— 束の単位で原子的に適用する（`AG-3`）"
+       "ja": "命令のバッチ —— バッチの単位で原子的に適用する（`AG-3`）"
       }
      }
     ],
@@ -1727,7 +1727,7 @@
      {
       "type": "'commandRefused'",
       "meaning": {
-       "ja": "束の命令のどれかが拒まれ、束ごと当てなかった（`AG-3`）"
+       "ja": "バッチの命令のどれかが拒まれ、バッチごと当てなかった（`AG-3`）"
       }
      },
      {
@@ -2759,7 +2759,7 @@
       "name": "commandIndex",
       "type": "number",
       "meaning": {
-       "ja": "束の中の命令の位置（0 から）"
+       "ja": "バッチの中の命令の位置（0 から）"
       }
      },
      {

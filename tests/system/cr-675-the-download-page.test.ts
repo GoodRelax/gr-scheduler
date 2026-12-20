@@ -19,7 +19,7 @@ const DESIGN_SELF_CONTAINED = '頁は外の資源を読まない —— 頁の�
 const DESIGN_TOP_BUTTON = '最上部の大きなボタン —— 押すと `GRS.html` をダウンロードする。'
 const DESIGN_NOTHING_ON_OPEN = '⛔ 頁を開いただけでは何もダウンロードしない（理由は `S-350` の注）。'
 const DESIGN_STEPS =
-  'AI 連携を使い始める手順 —— 束をダウンロードする・AI のアプリにインストールする・インストールされて有効であることを確かめる・AI に開く所を尋ねる・その所を開く・文書を開く・`IC-20` を押す・AI に頼む・保存する、の順である。'
+  'AI 連携を使い始める手順 —— バンドルをダウンロードする・AI のアプリにインストールする・インストールされて有効であることを確かめる・AI に開く所を尋ねる・その所を開く・文書を開く・`IC-20` を押す・AI に頼む・保存する、の順である。'
 const DESIGN_WHOLE_ADDRESS = '`#` の後ろの鍵まで丸ごと開く。'
 const DESIGN_ADDRESS_CHANGES = '開く所は、取次を起動するたびに変わること（4 節の 1）。'
 const DESIGN_CAN = 'AI にできること・できないこと'
@@ -34,7 +34,7 @@ const DESIGN_DEFAULT = '既定は英語とする —— 頁は、閲覧者がど
 const DESIGN_REMEMBERED = '選んだ言語は閲覧者のブラウザーにだけ覚えさせる'
 const DESIGN_LISTEN = '待ち受けるのは `127.0.0.1` だけであり'
 const SETTINGS_NOTHING_ON_OPEN = '⛔ 頁を開いただけでは何も落とさせない'
-const SETTINGS_BUNDLE_LINK = '⭐ この頁には、AI のアプリが入れる MCP の束（`grs-relay.mcpb`、`FR-150`）もリンクで置く（利用者の指示）。'
+const SETTINGS_BUNDLE_LINK = '⭐ この頁には、AI のアプリが入れる MCP バンドル（`grs-relay.mcpb`、`FR-150`）もリンクで置く（利用者の指示）。'
 
 const backticked = (clause: string): string[] => [...clause.matchAll(/`([^`]+)`/g)].map((found) => found[1] ?? '')
 const [GRS_HTML = ''] = backticked(DESIGN_TOP_BUTTON)
