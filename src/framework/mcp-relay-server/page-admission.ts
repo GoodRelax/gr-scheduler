@@ -95,8 +95,7 @@ const PAGE_BEFORE_CR_905: PageAdmission = {
 const UNREAD_VERSION: SemverNumbers = [0, 0, 0]
 
 // Spec: AG-12, AM-1, IMPS-1012
-// Why: the key first (1008 whatever it sends); a page before CR-905 knows only 4000 though the page is older, and
-// when both are too old GRS Relay names itself, as the page GRS Relay serves then connects (AG-12 (7)).
+// Why: the key first (1008 whatever it sends); a page before CR-905 knows only 4000; when both are too old the reason names GRS Relay (AG-12 (7)).
 /** @purity pure */
 export function pageAdmissionOf(expectedKey: string, presented: PresentedKey | null, versions: RelayVersions): PageAdmission {
   if (presented === null || !isSameKey(expectedKey, presented.key)) return { kind: 'wrongKey' }
@@ -138,6 +137,7 @@ export function refusalLogLineOf(admission: RefusedForVersion, presented: Presen
     `the relay holds ${versions.relayAgentApiVersion} and takes pages from ${versions.minimumPageAgentApiVersion})`
 }
 
+// Spec: AM-36, AM-37, AV-23, AV-24
 /** @purity pure */
 export function connectionStatusOf(memory: AdmissionMemory, isPageConnected: boolean): Readonly<Record<string, unknown>> {
   return {
