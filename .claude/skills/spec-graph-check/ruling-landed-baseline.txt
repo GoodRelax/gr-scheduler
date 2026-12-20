@@ -202,3 +202,4 @@
 # document can show. ⛔ A held line is a debt, not a permission, and it holds in
 # BOTH directions: a row that stops being a miss turns this file red, so an
 # exemption cannot rot. No row is held.
+HELD JDG-4734 the landing is .github/workflows/converter-differential.yml (commit 068db98f8); a CI workflow is not a path shape this check reads
