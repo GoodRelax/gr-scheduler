@@ -14,8 +14,8 @@ Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnostics, 
 
 ## Status: beta
 
-- Version `20261220T095843Z`, tag `Beta-20261220T095843Z` (2026-12-20).
-- What the current version holds, the known limits of the current version and how to install GRS: see [the release notes](docs/release-notes/Beta-20261220T095843Z.md) and [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases).
+- Version `20261220T190632Z`, tag `Beta-20261220T190632Z` (2026-12-20).
+- What the current version holds, the known limits of the current version and how to install GRS: see [the release notes](docs/release-notes/Beta-20261220T190632Z.md) and [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases).
 - The open items are listed in [the handoff](docs/development-records/handoff.md) and the [change requests](change-request/).
 - GRS refuses a file when the first number of the GRS JSON version differs from the first number that the running GRS knows. Keep the `GRS.html` you used together with your files.
 
