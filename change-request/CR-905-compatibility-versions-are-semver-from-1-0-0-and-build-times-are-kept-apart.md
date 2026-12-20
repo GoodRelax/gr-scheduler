@@ -74,6 +74,7 @@
 | 15 | 版の検査と契約の試験を semver にする | 検査 76、`dfc-2950-…` と `cr-822-…` の契約の試験 | `tools/`・`.claude/skills/spec-graph-check/`・`tests/contract/` | 1 |
 | 16 | 場面（新しく 8 つ、直す 1 つ）と、品質の確かめの行 | `UC-018`・`UC-012`、`SCN-112`、表 T-740 の `DPC-33` | `docs/spec/08-10-test.md` | 1 |
 | 17 | 変換器が α と先行 β を受けて β（`1.0.0`）を書く | — | `tools/grs-json-converter/`（変換器の仕様 `spec/grs-json-converter-spec-ja.md`） | 2 |
+| 17a | 変換器と初期テンプレートの生成器が台帳から先行 β の値を読む所（波 1 と波 2 の継ぎ目。1.3 節） | — | `tools/grs-json-converter/build_converter_page.py` の `beta_value()`、`tools/generate_startup_template.py`、変換器の試験 3 つ | 1 |
 | 18 | 版が違うときの動き（BGQA74）・改訂の台帳 `agent-api-revisions.json` と下限の生成器・最初の文の下限と受け入れの文の params・`QN-18`・`IMPS-1015`/`IMPS-1016`・`S-541` | `AG-12` の ⑦、表 T-234 の `QN-18`、表 T-660、表 T-206 の `S-541` | 波 3 で決める | 3 |
 
 ### 1.1 EARS の文（波 1 が当てる。行の番号は当てる日に測る）
@@ -177,6 +178,15 @@ Scenario: readSchema は、メジャーが古い版を求められたら grsJson
 ```
 
 `SCN-112` は、`schemaVersionUtc` を `grsJsonVersion` に、2 つの版の値を `1.0.0`（形式の版）と時刻（ビルドの版）に直す。
+
+### 1.3 波 1 と波 2 の継ぎ目（変換器が読む台帳の行）
+
+今の変換器（`build_converter_page.py` の `beta_value()`、変換器の仕様の `JCV-2`・`JCR-3`）は、刷ったスキーマの `x-grsChanges` の**最後の行**の `version` を、先行 β の文書を見分ける値として読み、UTC の時刻の形だけを受ける。波 1 が行のキーを `grsJsonVersion` にして `1.0.0` の行を足すと、最後の行は `1.0.0` になり、変換器と試験が赤になる（波 1 の Implementer の報告、2026-12-20）。
+
+- 波 1 は、変換器の**読む所だけ**を直す —— 先行 β の値は、台帳のうち `grsJsonVersion` が UTC の時刻の形である唯一の行（CR-851 の行、`2026-11-29T06:07:34Z`、`refused`・`schemaVersionUtc`）から、キー `grsJsonVersion` で読む。⛔ 「`column` が `schemaVersionUtc` の `refused` の行」では選ばない —— 波 1 が足す `1.0.0` の行も `column` が `schemaVersionUtc` の `refused` である（0 節 ③ の 8）。時刻の形の行が 1 つでないときは、生成器が止まる。
+- 波 1 は、変換器の**書く物**（先行 β の形の文書）を変えない。波 1 の後、波 2 の前は、変換器が書いた文書を GRS が `grsJsonVersionTooOld` で断る。β の公開の前に波 2 が着地するので、利用者には出ない（BGQA74 の問 6 の a）。
+- 初期テンプレートの生成器（`generate_startup_template.py`）は、根のキーを `grsJsonVersion`、値を台帳の最後の行の `1.0.0` で書く（0 節 ③ の 8 の「最新の版は最後の行」）。
+- 変換器の仕様の `JCV-2` の「`x-grsChanges` の最後の行の `version`」は、波 2 の Designer が「`grsJsonVersion` が UTC の時刻の形である唯一の行」に直す。
 
 ## 2. 予測（波 1 が当てた後に突き合わせる）
 
