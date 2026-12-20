@@ -335,17 +335,16 @@ for n in schemaVersionUtc buildVersionUtc agentApiVersionUtc knownSchemaVersionU
 - 場面 2・4 の AI（問 3 の a）—— 版で断られた間、`GRS` は、取次で、`readPageUrl`・`openPageInBrowser` の答えに、繋がっていない理由（取次が古い・ページが古い）を添えること。
 - `S-541`（問 4 の a）—— β の公開のコミットで、`S-541` に `1.0.0` を入れる。`IMPS-1016` を「メジャーを上げた後の古い文書は、GRS の中で読み替えず、変換器へ案内する。マイナーとパッチの変更は読み替えを要らない」に書き直し、`IMPS-1015` を消すか、`S-541` が `null` の間だけの文として残すかを波 3 で決める。
 
-### 10.2 波 3 で裁定を取る新しい外の名（案）
+### 10.2 波 3 で裁定を取る新しい外の名（GQA BGQA75）
 
-⛔ 規則（プロジェクトの指示）: 新しい外の名はオーナーの裁定を取る。次の案を、波 3 の Designer が用語集の `namingRules` と `user-wording.md` に照らしてから GQA で出す。
+⛔ 規則（プロジェクトの指示）: 新しい外の名はオーナーの裁定を取る。GQA BGQA75（`docs/development-records/owner-qa/goodrelax-qa-b75-relay-version-names.md`、残 4）で問う。案は用語集の `namingRules`（優先 9・13・19）と `user-wording.md`（「接続する」「ダウンロードページ」「再インストールする」）に照らした。新しい名 7 つ（下の表の名と差し込み）は、記録と `change-request/` を除く木に 0 件（2026-12-20、`git grep -lw -- <名> -- . ':!docs/development-records' ':!change-request'`）。
 
-| 置き場 | 案 | 中身 |
+| 問 | 置き場 | 推しの案 |
 |:---|:---|:---|
-| 問い（表 T-234） | `QN-18` を直す | 日「GRS Relay が古いので、このページは GRS Relay に繋がりません。新しい GRS Relay を入れるために、ダウンロードページを開きますか？」 |
-| 問い（表 T-234） | 新しい行 | 日「このページが古いので、GRS Relay に繋がりません。GRS Relay が配る新しいページを開きますか？」 |
-| 知らせ（表 T-233） | 新しい行 2 | GRS Relay の更新を勧める・ページの更新を勧める（消せる知らせ） |
-| `readPageUrl`・`openPageInBrowser` の答え（表 T-400 の `AV-23`・`AV-24`） | `isRelayUpdateRecommended`・`isPageUpdateRecommended`（真偽） | 勧める版に届かない側 |
-| 同上 | `connectionRefusal`（値 `relayAgentApiVersionTooOld`・`pageAgentApiVersionTooOld`） | 版で断られた理由。断られていないときは鍵を書かない |
+| 1 | 問い（表 T-234 の `QN-18` を直す） | GRS Relay が古くて接続できない。ダウンロードページで新しい GRS Relay をダウンロードし、再インストールする |
+| 2 | 問い（表 T-234 の新しい行） | ページが古くて接続できない。GRS Relay が配る新しいページを別のタブで開く。文書を保存してから開き直す |
+| 3 | 知らせ（表 T-233 の新しい行 2）、差し込み `{relayPageUrl}` | GRS Relay の更新を勧める・ページの更新を勧める（消せる知らせ） |
+| 4 | `readPageUrl`・`openPageInBrowser` の答え（表 T-400 の `AV-23`・`AV-24`） | `connectionRefusalReason`（値 `relayAgentApiVersionTooOld`・`pageAgentApiVersionTooOld`、断っていないときは鍵を書かない）、`isRelayUpdateRecommended`・`isPageUpdateRecommended`（真偽） |
 
 - 閉じる符号（`design-mcp-relay.md` の 5）: 4000 を「取次が古い」、4001 を「ページが古い」とする案。外の名ではない（ページと取次のあいだの手続き）が、`Agent API` の版（10-versions の 2 節の「手続き」）を上げる。
 
