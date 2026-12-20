@@ -21,9 +21,10 @@ const RS_25_IS_SHOWN_BY_NT_1 = /^\| RS-25 \|[^|]*\| `NT-1` \| 出す \|/m
 const RS_25 = WORDS.reasons.find((one) => one.specTableRowId === 'RS-25')
 const RS_11 = WORDS.reasons.find((one) => one.specTableRowId === 'RS-11')
 
-// Why: a conforming GRS JSON has a schema address, a version and a schedule; none of these has any of them.
+// Why: the off-shape JSON carries the known grsJsonVersion only; without it the open says RS-91, not RS-25 (CR-905).
+const KNOWN_VERSION = String((JSON.parse(readRepoFile(resolve('src', 'framework', 'single-html-shell', 'startup-template-manifest.json'), 'utf8')) as Record<string, unknown>)['grsJsonVersion'])
 const BROKEN_JSON = '{"x":'
-const OFF_SHAPE_JSON = '{"x":1}'
+const OFF_SHAPE_JSON = JSON.stringify({ grsJsonVersion: KNOWN_VERSION, x: 1 })
 // Why: the open route reads the single document container of a .html; its id is the one the shipped page uses for an embedded document.
 const htmlHoldingOffShapeContent = (): string =>
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>GRS</title></head><body><div id="app"></div>' +

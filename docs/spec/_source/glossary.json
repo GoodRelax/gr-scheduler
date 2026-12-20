@@ -12995,6 +12995,19 @@
     "en": "The key of one row of x-grsChanges, the change ledger of the published GRS JSON schema: the GRS JSON version that landed the change. The rows before 1.0.0 carry the UTC time of the pre-release beta.",
     "ja": "刊行する GRS JSON のスキーマの変更の台帳 x-grsChanges の 1 行のキー。その変更を入れた GRS JSON の版。1.0.0 より前の行は、先行 β の UTC の時刻を持つ。"
    },
+   "renames": [
+    {
+     "from": "version",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "A ledger row names the value as the file root names the same value (JDG-4705).",
+      "ja": "台帳の行は、ファイルの根と同じ値を同じ名で呼ぶ（JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4705"
+     ]
+    }
+   ],
    "xGroup": "documentRoot",
    "checkedBasis": [
     "JDG-4705",
@@ -32939,8 +32952,8 @@
     "ja": "newestKnownGrsJsonVersion"
    },
    "definition": {
-    "en": "The newest GRS JSON version the GRS of the page knows, a semver version of three numbers (for example 1.0.0). A refusal grsJsonVersionTooNew carries the same value. The open document carries its own grsJsonVersion, which readDocument returns.",
-    "ja": "ページの GRS が知る最新の GRS JSON の版。3 つの数の semver（例 1.0.0）。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は自分の grsJsonVersion を持ち、それは readDocument が返す。"
+    "en": "The newest GRS JSON version the GRS of the page knows, a semver version of three numbers (for example 1.0.0). A refusal grsJsonVersionTooNew carries the same value. The open document carries the grsJsonVersion of the document, and readDocument returns that grsJsonVersion.",
+    "ja": "ページの GRS が知る最新の GRS JSON の版。3 つの数の semver（例 1.0.0）。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は文書の grsJsonVersion を持ち、readDocument がその grsJsonVersion を返す。"
    },
    "renames": [
     {
@@ -33050,8 +33063,8 @@
     "ja": "readSchema"
    },
    "definition": {
-    "en": "Returns a JSON Schema the relay carries, in parts. With neither defs nor full it returns a table of contents: the top-level keys and every definition name with one line about it, and the GRS JSON version of the schema (grsJsonVersion). With defs it returns only those definitions, with the names of the other definitions they refer to; with full true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json. With part 'notes' it returns the short notes to read before writing. It works even before a page is connected; the schemas are those of the page the relay serves. With requestedGrsJsonVersion, the grsJsonVersion of the file the AI edits, GRS Relay compares the major with the major of its schema: a greater major is refused with grsJsonVersionTooNew, a smaller one with grsJsonVersionTooOld, and a newer minor or patch returns the schema with a note.",
-    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も full も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、スキーマの GRS JSON の版（grsJsonVersion）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。full が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。requestedGrsJsonVersion（AI が編集するファイルの grsJsonVersion）を渡せば、GRS Relay はそのメジャーを自分のスキーマのメジャーと比べ、大きければ grsJsonVersionTooNew で、小さければ grsJsonVersionTooOld で拒み、マイナーかパッチだけが新しければ注を添えてスキーマを返す。"
+    "en": "Returns a JSON Schema the relay carries, in parts. With neither defs nor full it returns a table of contents: the top-level keys and every definition name with one line about it, and the GRS JSON version of the schema (grsJsonVersion). With defs it returns only those definitions, with the names of the other definitions they refer to; with full true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json. With part 'notes' it returns the short notes to read before writing. It works even before a page is connected; the schemas are those of the page the relay serves. With requestedGrsJsonVersion, the grsJsonVersion of the file the AI edits, GRS Relay compares the major of requestedGrsJsonVersion with the major of the schema GRS Relay holds: a greater major is refused with grsJsonVersionTooNew, a smaller major with grsJsonVersionTooOld, and a newer minor or patch returns the schema with a note.",
+    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も full も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、スキーマの GRS JSON の版（grsJsonVersion）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。full が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。requestedGrsJsonVersion（AI が編集するファイルの grsJsonVersion）を渡せば、GRS Relay は requestedGrsJsonVersion のメジャーを GRS Relay が持つスキーマのメジャーと比べ、大きければ grsJsonVersionTooNew で、小さければ grsJsonVersionTooOld で拒み、マイナーかパッチだけが新しければ注を添えてスキーマを返す。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33076,8 +33089,8 @@
     "ja": "requestedGrsJsonVersion"
    },
    "definition": {
-    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers (for example 1.0.0). GRS Relay compares the value with the version of its schema.",
-    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GRS Relay はこの値を自分のスキーマの版と比べる。"
+    "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers (for example 1.0.0). GRS Relay compares the value with the version of the schema GRS Relay holds.",
+    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GRS Relay はこの値を GRS Relay が持つスキーマの版と比べる。"
    },
    "xGroup": "members",
    "xParent": "readSchema",
@@ -36828,6 +36841,20 @@
     "en": "The name of the meta element in the head of the GRS HTML that carries the UTC time, to the second, of the build of the page.",
     "ja": "GRS の HTML の頭の meta 要素の名。ページのビルドの UTC の秒までの時刻を持つ。"
    },
+   "renames": [
+    {
+     "from": "grs-build-version",
+     "version": "GRS JSON 1.0.0 / Agent API 1.0.0",
+     "reason": {
+      "en": "A build time is not called a version and ends in At (JDG-4704, JDG-4705).",
+      "ja": "ビルドの時刻は版と呼ばず At で終える（JDG-4704・JDG-4705）。"
+     },
+     "basis": [
+      "JDG-4704",
+      "JDG-4705"
+     ]
+    }
+   ],
    "xGroup": "deliverables",
    "xParent": "grsAppBuiltAt",
    "checkedBasis": [

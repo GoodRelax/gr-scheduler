@@ -513,12 +513,12 @@ function taken(): Measured {
   return measured
 }
 
-// Spec: FR-073, FR-024, T-107, AM-2
-test('FR-073 -- the format version is a UTC instant to the second, in one fixed shape', () => {
+// Spec: FR-073, FR-024, T-107, AM-2, IMPS-1012
+test('FR-073 -- the format version is a semver version of three decimal numbers (IMPS-1012)', () => {
   const seen = taken().buildVersion
   expect(
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(seen),
-    `AM-2 states the format version as ${JSON.stringify(seen)}, which is not YYYY-MM-DDTHH:MM:SSZ`,
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(seen),
+    `AM-2 states the format version as ${JSON.stringify(seen)}, which is not MAJOR.MINOR.PATCH`,
   ).toBe(true)
 })
 
@@ -531,7 +531,7 @@ test('FR-360 / FR-022 / MG-1 -- a newer document with an unread column is refuse
   const m = taken()
   const unmet: string[] = []
 
-  if (!(m.handedVersion > m.buildVersion)) {
+  if (!(comparedVersions(m.handedVersion, m.buildVersion) > 0)) {
     unmet.push(
       `the handed version ${m.handedVersion} did not order after the build's ${m.buildVersion}`,
     )
