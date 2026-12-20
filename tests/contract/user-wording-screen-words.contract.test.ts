@@ -51,3 +51,5 @@ describe('user wording rows that apply to screen-words keep their avoided words 
     }
   }
 })
+
+// Spec: UW-19, UW-20

@@ -685,7 +685,7 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 684	milestoneMeetingPeopleIcon	checked	icons				Milestone (Meeting People)	マイルストーン（会議の人）		JDG-3703	screen spec	IC-87		Milestone (Meeting People): drag on empty space to create one	会議の人 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る
 685	milestoneSmilingFaceIcon	checked	icons				Milestone (Smiling Face)	マイルストーン（笑顔）		JDG-3703 JDG-3901	screen spec	IC-88		Milestone (Smiling Face): drag on empty space to create one	嬉しい顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る
 686	milestoneBeerMugIcon	checked	icons				Milestone (Beer Mug)	マイルストーン（ビールジョッキ）		JDG-3703	screen spec	IC-89		Milestone (Beer Mug): drag on empty space to create one	ビールジョッキ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る
-687	linkTasksIcon	checked	icons				Link Tasks	依存線を引く		JDG-79 JDG-2251	screen spec	IC-61		Link Tasks: draw a dependency line from one task to another	依存線を構える。タスクからタスクへ引く
+687	linkTasksIcon	checked	icons				Link Tasks	依存線を引く		JDG-79 JDG-2251	screen spec	IC-61		Link Tasks: draw a dependency line from one task to another	依存線を構える。タスクからタスクへ線を引く
 688	calloutIcon	checked	icons				Comment Box	コメントボックス		JDG-2250 JDG-3371 JDG-3901	screen spec	IC-35		Comment Box: drag where the comment box should stand to place a comment box	コメントボックスを構える。置きたい位置をドラッグすると置く
 689	highlightBoxIcon	checked	icons				Highlight Box	ハイライトボックス		JDG-4280	screen spec	IC-36		Highlight Box: drag over the range to enclose	ハイライトボックスを構える。囲みたい範囲をドラッグする
 690	alignToStartIcon	checked	icons				Align to Start	開始日で揃える		JDG-4280	screen spec	IC-37		Align the starts of the selected items	選んだものを開始日で揃える
@@ -699,7 +699,7 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 698	percentCompleteLabelIcon	checked	icons				Percent Complete Label	完了率ラベル		JDG-4280	screen spec	IC-80		Show or hide the Percent Complete Label	完了率ラベルを表示する。もう一度押すと非表示にする
 699	showDependencyLinesIcon	checked	icons				Show Dependency Lines	依存線の表示		JDG-79	screen spec	IC-81		Show or hide every Dependency Line	依存線を表示する。もう一度押すと非表示にする
 700	showParentTasksIcon	checked	icons				Show Parent Tasks	親タスク表示		JDG-1667	screen spec	IC-141		Show or hide the parent tasks as arrows from child to parent	親タスクと子タスクを、子タスクから親タスクへの矢印で表示する。もう一度押すと非表示にする
-701	setParentTaskIcon	checked	icons				Set Parent Task	親タスク設定		JDG-1667	screen spec	IC-142		Set Parent Task: select the children, then drag from a child to the parent	親タスクを結ぶ構え。子を選び、子タスクから親タスクへ引く
+701	setParentTaskIcon	checked	icons				Set Parent Task	親タスク設定		JDG-1667	screen spec	IC-142		Set Parent Task: select the children, then drag from a child to the parent	親タスクを結ぶ構え。子を選び、子タスクから親タスクへ線を引く
 702	canvasFontSizeIcon	checked	icons				Font Size	文字サイズ		JDG-1245	screen spec	IC-99		Step the font size up by one; after the largest step the font size goes back to the smallest	文字サイズを 1 段大きくする。いちばん大きい段の次はいちばん小さい段へ戻る
 703	stackDirectionIcon	checked	icons				Task Placement Direction	タスク配置方向		JDG-3913 JDG-3916	screen spec	IC-101		Swap the direction the bars are stacked in, up or down	タスク配置方向を、上向きと下向きで入れ替える
 704	plannedDatesIcon	checked	icons				Planned Dates	予定日		JDG-4280	screen spec	IC-103		Show or hide the planned dates to the right of task and milestone names	タスクとマイルストーンの名前の右に予定日を表示する。もう一度押すと非表示にする

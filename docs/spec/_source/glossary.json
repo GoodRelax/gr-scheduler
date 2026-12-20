@@ -18635,7 +18635,7 @@
    },
    "definition": {
     "en": "Link Tasks: draw a dependency line from one task to another",
-    "ja": "依存線を構える。タスクからタスクへ引く"
+    "ja": "依存線を構える。タスクからタスクへ線を引く"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -19010,7 +19010,7 @@
    },
    "definition": {
     "en": "Set Parent Task: select the children, then drag from a child to the parent",
-    "ja": "親タスクを結ぶ構え。子を選び、子タスクから親タスクへ引く"
+    "ja": "親タスクを結ぶ構え。子を選び、子タスクから親タスクへ線を引く"
    },
    "xGroup": "icons",
    "checkedBasis": [
