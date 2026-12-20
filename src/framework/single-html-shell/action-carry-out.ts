@@ -70,6 +70,7 @@ import {
 } from './screen-session-queries'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
 import { downloadPageAddress } from '../../adapter/screen-renderer/screen-renderer'
+import { relayPageAddressOf } from './agent-api-relay-link'
 import { EDITED_BY_SCREEN, undoneStepCount } from './document-write-gate'
 
 const TIME_SHIFT_LANDED: SessionEvent = { type: 'timeShiftLanded' }
@@ -194,6 +195,13 @@ export function repeatHeldEntry(parts: FrameLoopParts): void {
   parts.tickEntryRepeat(repeatTimesOfHeldEntry().intervalMs)
 }
 
+// Why: the person pressed yes, so the browser lets the tab open; the document stays here, as QN-19 says (AG-12 (2)).
+/** @purity non-pure */
+function openRelayPage(parts: FrameLoopParts): void {
+  const address = relayPageAddressOf(parts.readRelayAddressHeld())
+  if (address !== null) parts.screen?.openInNewTab?.(address)
+}
+
 /** @purity non-pure */
 export function carryOutOwedAction(parts: FrameLoopParts, owedAction: FileFlowOwedAction, frame: FrameValues | null): void {
   if (owedAction.kind === 'startNewDocument') {
@@ -208,6 +216,7 @@ export function carryOutOwedAction(parts: FrameLoopParts, owedAction: FileFlowOw
     return
   }
   if (owedAction.kind === 'openDownloadPage') return parts.screen?.openInNewTab?.(downloadPageAddress())
+  if (owedAction.kind === 'openRelayPage') return openRelayPage(parts)
   if (frame === null) return
   const before = parts.readHeld().document
   for (const bundle of owedAction.writes) parts.writeDocument(bundle, frame)

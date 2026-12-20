@@ -24,7 +24,7 @@ import {
   schemaNotes,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
-import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent } from './page-admission'
+import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent, FIRST_ADMISSION_MEMORY, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, refusalLogLineOf, type AdmissionMemory } from './page-admission'
 
 export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly input: NodeJS.ReadableStream
@@ -142,9 +142,11 @@ const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {
   exportEmbeddedHtml: '.html',
   exportFixLogTsv: '.tsv',
 }
-// Spec: AM-1, AG-12
-// Why: the relay refuses a page of another Agent API version (AG-12 (7)), so it holds the version the page holds.
+// Spec: AM-1, AG-1, AG-12
+// Why: the relay compares its own version with the page's lower bounds, and the page's version with the two below (AG-12 (7)).
 const AGENT_API_VERSION = '1.0.0'
+const MINIMUM_PAGE_AGENT_API_VERSION = '1.0.0'
+const RECOMMENDED_PAGE_AGENT_API_VERSION = '1.0.0'
 // </generated>
 
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -176,8 +178,6 @@ const CLOSE_UNSUPPORTED_DATA = 1003
 const CLOSE_INVALID_PAYLOAD = 1007
 const CLOSE_POLICY_VIOLATION = 1008
 const CLOSE_MESSAGE_TOO_BIG = 1009
-// Why: the close for a page of another version (design-mcp-relay.md 5); the first code WebSocket leaves to applications.
-const CLOSE_REFUSED_FOR_VERSION = 4000
 // Why: the largest answer a page sends is exportEmbeddedHtml -- the 2 MB page plus the document -- or a PNG;
 // 64 MiB holds either many times over and still stops a page from filling the relay's memory (RVF-70).
 const LONGEST_PAGE_MESSAGE_BYTES = 64 * 1024 * 1024
@@ -207,6 +207,8 @@ interface RelayState {
   readonly origin: string
   readonly pageUrl: string
   page: WebSocketLink | null
+  // Why: the last page taken and the last version refusal, which readPageUrl tells the AI (AG-12 (4) (7)).
+  admissions: AdmissionMemory
   // Why: the name the MCP client gave in initialize (clientInfo.name); the page writes under it (ED-2).
   callerName: string | null
   nextPageCallId: number
@@ -426,22 +428,24 @@ function handlePageMessage(state: RelayState, text: string): void {
 /** @purity non-pure */
 function presentKey(state: RelayState, link: WebSocketLink, text: string): void {
   const presented = presentedKeyOf(text)
-  const versions = { pageAgentApiVersion: AGENT_API_VERSION }
+  const versions = { relayAgentApiVersion: AGENT_API_VERSION, minimumPageAgentApiVersion: MINIMUM_PAGE_AGENT_API_VERSION, recommendedPageAgentApiVersion: RECOMMENDED_PAGE_AGENT_API_VERSION }
   const admission = pageAdmissionOf(state.key, presented, versions)
-  if (admission === 'wrongKey' || presented === null) {
+  if (admission.kind === 'wrongKey' || presented === null) {
     logAt(state, 'warn', 'refused a page link without the right key')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
-  } else if (admission === 'otherVersion') {
+  } else if (admission.kind === 'refusedForVersion') {
+    state.admissions = admissionMemoryAfter(state.admissions, admission)
     // Why: the versions may be logged; the key never is (design-mcp-relay.md 4).
-    logAt(state, 'warn', `refused a page of another version (pageAgentApiVersion ${String(presented.pageAgentApiVersion)}; the relay holds ${AGENT_API_VERSION})`)
-    closeWebSocket(link, CLOSE_REFUSED_FOR_VERSION)
+    logAt(state, 'warn', refusalLogLineOf(admission, presented, versions))
+    closeWebSocket(link, admission.closeCode)
   } else if (state.page !== null) {
     logAt(state, 'warn', 'refused a second page; the first one stays connected')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else {
     state.page = link
-    sendText(link, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, method: PAGE_ADMITTED, params: {} }))
-    logAt(state, 'info', 'a page connected')
+    state.admissions = admissionMemoryAfter(state.admissions, admission)
+    sendText(link, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, method: PAGE_ADMITTED, params: admittedParamsOf(admission, versions) }))
+    logAt(state, 'info', `a page connected (pageAgentApiVersion ${String(presented.pageAgentApiVersion)}, pageBuiltAt ${String(presented.pageBuiltAt)})`)
   }
 }
 
@@ -794,8 +798,8 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   const toolArguments = isPlainRecord(params) ? params['arguments'] : undefined
   if (typeof name !== 'string') return { error: { code: INVALID_PARAMS, message: 'tools/call needs a tool name' } }
   if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
-  if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, isPageConnected: state.page !== null } }) }
-  if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER) }
+  if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, ...connectionStatusOf(state.admissions, state.page !== null) } }) }
+  if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER, () => connectionStatusOf(state.admissions, state.page !== null)) }
   const isSaving = Object.prototype.hasOwnProperty.call(SAVED_EXTENSION_OF, name)
   // Why: the save keys are the relay's own (AG-12 (9)); the page is never handed them.
   const call = relayedCallOf(isPlainRecord(toolArguments) && !isSaving ? { name, arguments: toolArguments } : { name })
@@ -1047,6 +1051,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     origin: `http://${host}`,
     pageUrl: `http://${host}/#${key}`,
     page: null,
+    admissions: FIRST_ADMISSION_MEMORY,
     callerName: null,
     nextPageCallId: 1,
     pageCalls: new Map(),

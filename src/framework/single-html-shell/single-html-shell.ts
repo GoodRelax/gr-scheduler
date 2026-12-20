@@ -59,6 +59,7 @@ import { startupChoiceAsRead } from './document-intake'
 import {
   EMBEDDED_DOCUMENT_ELEMENT_ID,
   GREATEST_KNOWN_SCHEMA_VERSION,
+  pageBuiltAt,
   readPageBuiltAt,
   STARTUP_TEMPLATE_ELEMENT_ID,
 } from './document-file-flow'
@@ -482,7 +483,9 @@ function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerNa
 // Spec: T-077, FR-065, AG-12, AG-14, IMPS-1058
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
-  const relayLink = agentApiRelayLinkOf(window.location, (address) => new WebSocket(address), running.sendRelayLinkEvent)
+  const relayLink = agentApiRelayLinkOf(
+    window.location, (address) => new WebSocket(address), running.sendRelayLinkEvent, running.recommendRelayUpdates, pageBuiltAt(),
+  )
   running.holdRelayLink(relayLink.hands)
   wireAgentApiRelayLink(running, relayLink, {
     apiOfNow: () => agentApiPerCaller(running, schemaVersion),

@@ -332,7 +332,8 @@ const RELAY_OPEN_ASKED = { type: 'relayLinkOpenAsked', isAimedByDialog: false }
 const RELAY_CLOSE_ASKED = { type: 'relayLinkCloseAsked' }
 const RELAY_OPENED = { type: 'relayLinkOpened' }
 const RELAY_DELAY_PASSED = { type: 'relayRetryDelayPassed' }
-const relayClosed = (isRefusedByRelay: boolean, isRefusedForVersion = false): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion })
+const relayClosed = (isRefusedByRelay: boolean, isRefusedForVersion = false, isRefusedForPageVersion = false): Loose =>
+  ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion, isRefusedForPageVersion })
 // Spec: AG-14
 // Why: the first try to an address pasted in the GRS Relay Connection Dialog (CR-882).
 const openingByDialog = (): ScreenSession => {
@@ -348,12 +349,13 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
     'relayLinkClosed @ opening #0': { ...relaySample('opening', null, relayClosed(false), 'unlinked'), session: openingByDialog() },
     'relayLinkClosed @ opening #1': relaySample('opening', null, relayClosed(false), 'unlinked'),
     'relayLinkClosed @ opening #2': relaySample('opening', null, relayClosed(false, true), 'unlinked'),
+    'relayLinkClosed @ opening #3': relaySample('opening', null, relayClosed(false, true, true), 'unlinked'),
     'relayLinkCloseAsked @ opening #0': relaySample('opening', null, RELAY_CLOSE_ASKED, 'unlinked'),
   },
   'agentApiRelayLinkStateMachine.waitingToRetry': {
-    'relayLinkClosed @ linked #1': relaySample('linked', null, relayClosed(false), 'waitingToRetry'),
-    'relayLinkClosed @ retrying #1': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
-    'relayLinkClosed @ relinked #1': relaySample('relinked', 2, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ linked #2': relaySample('linked', null, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ retrying #2': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ relinked #2': relaySample('relinked', 2, relayClosed(false), 'waitingToRetry'),
     // Spec: AG-12
     // Why: CR-890: a drop after the relay admitted the page.
     'relayLinkClosed @ admitted #0': relaySample('admitted', null, relayClosed(false), 'waitingToRetry'),
@@ -363,8 +365,9 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
   'agentApiRelayLinkStateMachine.retrying': {
     'relayLinkOpened @ retrying #0': relaySample('retrying', 1, RELAY_OPENED, 'relinked'),
     'relayLinkClosed @ retrying #0': relaySample('retrying', 1, relayClosed(false, true), 'unlinked'),
-    'relayLinkClosed @ retrying #1': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
-    'relayLinkClosed @ retrying #2': relaySample('retrying', 4, relayClosed(false), 'unlinked'),
+    'relayLinkClosed @ retrying #1': relaySample('retrying', 1, relayClosed(false, true, true), 'unlinked'),
+    'relayLinkClosed @ retrying #2': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ retrying #3': relaySample('retrying', 4, relayClosed(false), 'unlinked'),
     'relayRetryDelayPassed @ waitingToRetry #0': relaySample('waitingToRetry', 3, RELAY_DELAY_PASSED, 'retrying'),
     'relayLinkCloseAsked @ retrying #0': relaySample('retrying', 2, RELAY_CLOSE_ASKED, 'unlinked'),
   },

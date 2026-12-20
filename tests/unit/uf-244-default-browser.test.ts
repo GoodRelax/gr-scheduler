@@ -66,14 +66,14 @@ describe('UF-244 browserToolOf: the OS tool that hands a URL to the default brow
 describe('UF-244 openPageResultOf: the answer of openPageInBrowser', () => {
   it('no page: the tool starts once with pageUrl and the answer is accepted with isPageConnected false', async () => {
     const { opening, starts } = openingWith('spawn', null)
-    const result = await openPageResultOf(opening, MEMBER)
+    const result = await openPageResultOf(opening, MEMBER, () => ({ isPageConnected: opening.page !== null }))
     expect(starts).toEqual([['xdg-open', PAGE_URL]])
     expect(result.structuredContent).toEqual({ isAccepted: true, pageUrl: PAGE_URL, isPageConnected: false })
   })
 
   it('a page is connected: nothing starts and the answer says isPageConnected true', async () => {
     const { opening, starts } = openingWith('spawn', {})
-    const result = await openPageResultOf(opening, MEMBER)
+    const result = await openPageResultOf(opening, MEMBER, () => ({ isPageConnected: opening.page !== null }))
     expect(starts).toHaveLength(0)
     expect(result.structuredContent).toEqual({ isAccepted: true, pageUrl: PAGE_URL, isPageConnected: true })
   })
@@ -81,7 +81,7 @@ describe('UF-244 openPageResultOf: the answer of openPageInBrowser', () => {
   it('the tool cannot start: browserNotOpened with pageUrl, and no log line holds the key', async () => {
     const lines: string[] = []
     const { opening } = openingWith('error', null, lines)
-    const result = await openPageResultOf(opening, MEMBER)
+    const result = await openPageResultOf(opening, MEMBER, () => ({ isPageConnected: opening.page !== null }))
     const refusal = (result.structuredContent as { refusal: Record<string, unknown> }).refusal
     expect(refusal).toMatchObject({ refusedBy: 'relay', member: MEMBER, reason: 'browserNotOpened', pageUrl: PAGE_URL })
     expect(lines.length).toBeGreaterThan(0)

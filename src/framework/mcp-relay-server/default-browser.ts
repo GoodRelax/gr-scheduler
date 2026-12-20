@@ -68,10 +68,15 @@ function runBrowserTool(options: DefaultBrowserOptions, pageUrl: string): Promis
 // Spec: AM-37, AV-24, AG-12
 // Trap: pageUrl carries the key after #; a log line that prints pageUrl puts the key in the MCP host's log files.
 /** @purity non-pure */
-export async function openPageResultOf(opening: PageOpening, member: string): Promise<McpToolResult> {
+export async function openPageResultOf(
+  opening: PageOpening,
+  member: string,
+  connectionStatus: () => Readonly<Record<string, unknown>>,
+): Promise<McpToolResult> {
   const { options, host, pageUrl } = opening
+  // Why: isPageConnected, the two update recommendations and a standing refusal reason, as readPageUrl answers (AV-24).
   const accepted = (): McpToolResult =>
-    mcpToolResultOf(member, { result: { isAccepted: true, pageUrl, isPageConnected: opening.page !== null } })
+    mcpToolResultOf(member, { result: { isAccepted: true, pageUrl, ...connectionStatus() } })
   if (opening.page !== null) return accepted()
   options.log(`GRS Relay [info]: opening http://${host}/#... in the default browser`)
   if ((await runBrowserTool(options, pageUrl)) === 'opened') return accepted()

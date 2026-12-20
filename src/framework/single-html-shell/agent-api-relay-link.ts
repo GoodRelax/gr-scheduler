@@ -48,8 +48,19 @@ const CHANGE_NOTICED = 'changeNoticed'
 const PAGE_ADMITTED = 'relayPageAdmitted'
 const INTERNAL_ERROR = -32603
 const CLOSE_REFUSED_BY_RELAY = 1008
-const CLOSE_REFUSED_FOR_VERSION = 4000
+// Why: GRS Relay closes with 4000 when GRS Relay is older and with 4001 when the page is older (design-mcp-relay.md 5).
+const CLOSE_REFUSED_FOR_RELAY_VERSION = 4000
+const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001
+
+// <generated -- do not edit by hand>
+// From docs/spec/_source/agent-api-members.json (the revision ledger agent-api-revisions.json, the lower bounds of AG-12 (7) the page holds).
+// Spec: AG-1, AG-12
+const MINIMUM_RELAY_AGENT_API_VERSION = '1.0.0'
+const RECOMMENDED_RELAY_AGENT_API_VERSION = '1.0.0'
+// </generated>
 const LOOPBACK = '127.0.0.1'
+const SOCKET_SCHEME = 'ws://'
+const PAGE_SCHEME = 'http://'
 const LOWEST_PORT = 1
 const HIGHEST_PORT = 65535
 // Why: no localhost: PO-7 allows only 127.0.0.1, and readPageUrl writes 127.0.0.1; the key is 32 bytes in base64url.
@@ -68,6 +79,15 @@ function relayKeyOf(hash: string): string | null {
   return key === '' ? null : key
 }
 
+// Spec: AG-14, QN-19, RS-103
+// Why: the page GRS Relay serves is the address the person pasted, with the slash before # that AG-14 (3) lets
+// the person leave out; a page that GRS Relay served itself is never older than GRS Relay, so it holds none.
+/** @purity pure */
+export function relayPageAddressOf(heldAddress: string): string | null {
+  const pasted = pastedRelayAddressOf(heldAddress)
+  return pasted === null ? null : `${pasted.address.replace(SOCKET_SCHEME, PAGE_SCHEME)}#${pasted.key}`
+}
+
 export interface PastedRelayAddress {
   readonly address: string
   readonly key: string
@@ -81,22 +101,34 @@ export function pastedRelayAddressOf(text: string): PastedRelayAddress | null {
   const [, portText = '', key = ''] = found
   const port = Number(portText)
   if (port < LOWEST_PORT || port > HIGHEST_PORT || String(port) !== portText) return null
-  return { address: `ws://${LOOPBACK}:${port}/`, key }
+  return { address: `${SOCKET_SCHEME}${LOOPBACK}:${port}/`, key }
 }
 
 // Spec: AG-12
+export interface RelayUpdateRecommendation {
+  readonly isRelayUpdateRecommended: boolean
+  readonly isPageUpdateRecommended: boolean
+}
+
+// Spec: AG-12
+// Why: null when the text is not relayPageAdmitted; a recommendation GRS Relay did not send reads as false.
 /** @purity pure */
-function isRelayPageAdmitted(text: unknown): boolean {
-  if (typeof text !== 'string') return false
+export function relayPageAdmittedOf(text: unknown): RelayUpdateRecommendation | null {
+  if (typeof text !== 'string') return null
   let read: unknown
   try {
     read = JSON.parse(text)
   } catch {
-    return false
+    return null
   }
-  if (typeof read !== 'object' || read === null) return false
-  const { method, id } = read as Record<string, unknown>
-  return method === PAGE_ADMITTED && id === undefined
+  if (typeof read !== 'object' || read === null) return null
+  const { method, id, params } = read as Record<string, unknown>
+  if (method !== PAGE_ADMITTED || id !== undefined) return null
+  const given = typeof params === 'object' && params !== null ? (params as Record<string, unknown>) : {}
+  return {
+    isRelayUpdateRecommended: given['isRelayUpdateRecommended'] === true,
+    isPageUpdateRecommended: given['isPageUpdateRecommended'] === true,
+  }
 }
 
 /** @purity pure */
@@ -160,7 +192,9 @@ interface RelayAim {
 
 const RELAY_LINK_OPENED: RelayLinkEvent = { type: 'relayLinkOpened' }
 const RELAY_LINK_ADMITTED: RelayLinkEvent = { type: 'relayLinkAdmitted' }
-const RELAY_LINK_NOT_MADE: RelayLinkEvent = { type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false }
+const RELAY_LINK_NOT_MADE: RelayLinkEvent = {
+  type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false, isRefusedForPageVersion: false,
+}
 const RELAY_RETRY_DELAY_PASSED: RelayLinkEvent = { type: 'relayRetryDelayPassed' }
 export const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: false }
 export const RELAY_LINK_OPEN_ASKED_BY_DIALOG: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: true }
@@ -169,6 +203,8 @@ export const RELAY_LINK_CLOSE_ASKED: RelayLinkEvent = { type: 'relayLinkCloseAsk
 interface RelaySockets {
   readonly openSocket: (address: string) => WebSocket
   readonly send: (event: RelayLinkEvent) => void
+  readonly recommend: (recommendation: RelayUpdateRecommendation) => void
+  readonly pageBuiltAt: string | null
   aim: RelayAim | null
   apiOf: AgentApiOfCaller | null
   current: WebSocket | null
@@ -181,13 +217,22 @@ function watchRelaySocket(sockets: RelaySockets, opened: WebSocket, aimed: Relay
   opened.addEventListener('open', /** @purity non-pure */ () => {
     if (sockets.current !== opened) return
     const { pageAgentApiVersion } = aimed.apiOf(null)
-    sendWhileOpen({ method: KEY_PRESENTED, params: { key: aimed.key, pageAgentApiVersion } })
+    const params = {
+      key: aimed.key,
+      pageAgentApiVersion,
+      minimumRelayAgentApiVersion: MINIMUM_RELAY_AGENT_API_VERSION,
+      recommendedRelayAgentApiVersion: RECOMMENDED_RELAY_AGENT_API_VERSION,
+      pageBuiltAt: sockets.pageBuiltAt,
+    }
+    sendWhileOpen({ method: KEY_PRESENTED, params })
     sockets.send(RELAY_LINK_OPENED)
   })
   // Why: a word on a socket the page has dropped is not the relay taking the try of the moment (CR-890).
   opened.addEventListener('message', /** @purity non-pure */ (event: MessageEvent) => {
-    if (sockets.current !== opened || !isRelayPageAdmitted(event.data)) return
+    const recommendation = sockets.current === opened ? relayPageAdmittedOf(event.data) : null
+    if (recommendation === null) return
     sockets.send(RELAY_LINK_ADMITTED)
+    sockets.recommend(recommendation)
   })
   opened.addEventListener('close', /** @purity non-pure */ (event: CloseEvent) => {
     // Why: one socket is one try: a repeated close, or the late close of a socket the page closed, counts nothing.
@@ -196,7 +241,8 @@ function watchRelaySocket(sockets: RelaySockets, opened: WebSocket, aimed: Relay
     sockets.send({
       type: 'relayLinkClosed',
       isRefusedByRelay: event.code === CLOSE_REFUSED_BY_RELAY,
-      isRefusedForVersion: event.code === CLOSE_REFUSED_FOR_VERSION,
+      isRefusedForVersion: event.code === CLOSE_REFUSED_FOR_RELAY_VERSION || event.code === CLOSE_REFUSED_FOR_PAGE_VERSION,
+      isRefusedForPageVersion: event.code === CLOSE_REFUSED_FOR_PAGE_VERSION,
     })
   })
   answerRelayRequests(aimed.apiOf, opened, sendWhileOpen)
@@ -244,8 +290,10 @@ export function agentApiRelayLinkOf(
   place: RelayPlace,
   openSocket: (address: string) => WebSocket,
   send: (event: RelayLinkEvent) => void,
+  recommend: (recommendation: RelayUpdateRecommendation) => void,
+  pageBuiltAt: string | null,
 ): AgentApiRelayLink {
-  const sockets: RelaySockets = { openSocket, send, aim: null, apiOf: null, current: null, retryTimer: null }
+  const sockets: RelaySockets = { openSocket, send, recommend, pageBuiltAt, aim: null, apiOf: null, current: null, retryTimer: null }
   return {
     hands: relayLinkHandsOf(sockets),
     /** @purity non-pure */
@@ -266,6 +314,8 @@ export function agentApiRelayLinkOf(
 }
 
 const RELAY_CONNECTION_ROW = 'U-69'
+const RELAY_UPDATE_RECOMMENDED = 'RS-102'
+const PAGE_UPDATE_RECOMMENDED = 'RS-103'
 
 export type RelayConnectionHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask'>
 
@@ -297,13 +347,14 @@ export function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands:
 
 type RelayLoopMembers = Pick<
   FrameLoop, 'holdRelayLink' | 'sendRelayLinkEvent' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog' | 'withdrawRelayConnection'
+    | 'recommendRelayUpdates'
 >
 
 // Spec: AG-14, RS-99, RS-100
 // Why: the address lives in the relay link and here alone; neither the browser nor the document keeps it (AG-14 (3)).
 /** @purity non-pure */
 export function relayConnectionOf(
-  parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask' | 'readSession'>,
+  parts: Pick<FrameLoopParts, 'screen' | 'sendToSession' | 'ask' | 'readSession' | 'raiseNotice'>,
   slot: ReturnType<typeof relayLinkSlotOf>,
 ): { readonly checkRelayAddress: () => void; readonly readHeldAddress: () => string; readonly loopMembers: RelayLoopMembers } {
   let aim: ((text: string) => boolean) | null = null
@@ -332,6 +383,7 @@ export function relayConnectionOf(
       else if (isAdmittedIn(before) !== isAdmittedIn(parts.readSession())) parts.ask()
     },
     watchPastedRelayAddress: (next) => void (aim = next),
+    recommendRelayUpdates: relayUpdateTellerOf(parts),
     /** @purity non-pure */
     raiseRelayConnectionDialog: () => {
       held = ''
@@ -345,6 +397,25 @@ export function relayConnectionOf(
     },
   }
   return { checkRelayAddress, readHeldAddress: () => held, loopMembers }
+}
+
+// Spec: AG-12, RS-102, RS-103
+// Why: each recommendation is told once while the page stays open; telling it on every reconnect makes the person
+// dismiss it again and again (AG-12 (2)).
+/** @purity non-pure */
+function relayUpdateTellerOf(parts: Pick<FrameLoopParts, 'raiseNotice'>): RelayLoopMembers['recommendRelayUpdates'] {
+  let isRelayUpdateTold = false
+  let isPageUpdateTold = false
+  return /** @purity non-pure */ (recommendation) => {
+    if (recommendation.isRelayUpdateRecommended && !isRelayUpdateTold) {
+      isRelayUpdateTold = true
+      parts.raiseNotice(RELAY_UPDATE_RECOMMENDED, null)
+    }
+    if (recommendation.isPageUpdateRecommended && !isPageUpdateTold) {
+      isPageUpdateTold = true
+      parts.raiseNotice(PAGE_UPDATE_RECOMMENDED, null)
+    }
+  }
 }
 
 // Spec: IMPS-1068

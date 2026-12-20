@@ -50,6 +50,7 @@ import {
   type ScreenViewReadings,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
+import { relayPageAddressOf } from './agent-api-relay-link'
 import { readBrowserStored } from './browser-stored-values'
 import { GREATEST_KNOWN_SCHEMA_VERSION, pageBuiltAt } from './document-file-flow'
 import { drainFieldEditNotices, spendFieldCommit } from './field-entry'
@@ -263,6 +264,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly fileSavedByteLength: number | null
   readonly isAgentApiEnabled: boolean
   readonly relayAddressHeld: string
+  readonly relayPageAddress: string | null
   readonly themePreference: ScreenValues['themePreference']
   readonly hintHolderUnderPointer: HintHolder | null
   readonly iconRowUnderPointer?: string | null
@@ -490,6 +492,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     ...parts.documentFileFlow.readFileSaved(),
     isAgentApiEnabled: isAgentApiEnabledIn(parts.readSession()),
     relayAddressHeld: parts.readRelayAddressHeld(),
+    relayPageAddress: relayPageAddressOf(parts.readRelayAddressHeld()),
     themePreference: parts.readSession().screen.themePreference,
     pointer: underPointer.pointerAt(),
     pointerRestedMs,

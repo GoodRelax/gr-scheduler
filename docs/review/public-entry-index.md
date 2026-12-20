@@ -950,7 +950,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ImportOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportOutcome` | -- | type ImportOutcome = \| |
 | `messageOf` | file only | function | `src/adapter/agent-api-endpoint/agent-api-members.ts#messageOf` | -- | function messageOf(thrown: unknown): string |
 | `PageConnection` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageConnection` | -- | interface PageConnection |
-| `PageOpeningOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageOpeningOutcome` | -- | type PageOpeningOutcome = \| { readonly isAccepted: true; readonly pageUrl: string; readonly isPageConnected: boolean } \| { readonly isAccepted: false; readon... |
+| `PageOpeningOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#PageOpeningOutcome` | -- | type PageOpeningOutcome = \| |
 | `SavedFile` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#SavedFile` | -- | interface SavedFile |
 | `SearchWindowPage` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#SearchWindowPage` | -- | interface SearchWindowPage |
 | `TableCell` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#TableCell` | -- | interface TableCell |
@@ -1416,7 +1416,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentApiOfCaller` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiOfCaller` | -- | type AgentApiOfCaller = (callerName: string \| null) => AgentApi |
 | `AgentApiPublication` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiPublication` | -- | interface AgentApiPublication |
 | `AgentApiRelayLink` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#AgentApiRelayLink` | -- | interface AgentApiRelayLink |
-| `agentApiRelayLinkOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#agentApiRelayLinkOf` | -- | function agentApiRelayLinkOf( place: RelayPlace, openSocket: (address: string) => WebSocket, send: (event: RelayLinkEvent) => void, ): AgentApiRelayLink |
+| `agentApiRelayLinkOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#agentApiRelayLinkOf` | -- | function agentApiRelayLinkOf( place: RelayPlace, openSocket: (address: string) => WebSocket, send: (event: RelayLinkEvent) => void, recommend: (recommendatio... |
 | `answerRelayConnection` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#answerRelayConnection` | -- | function answerRelayConnection(hands: RelayConnectionHands, isProceeding: boolean): boolean |
 | `PastedRelayAddress` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#PastedRelayAddress` | -- | interface PastedRelayAddress |
 | `pastedRelayAddressOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#pastedRelayAddressOf` | -- | function pastedRelayAddressOf(text: string): PastedRelayAddress \| null |
@@ -1424,11 +1424,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RELAY_LINK_OPEN_ASKED` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_OPEN_ASKED` | -- | const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: false } |
 | `RELAY_LINK_OPEN_ASKED_BY_DIALOG` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_OPEN_ASKED_BY_DIALOG` | -- | const RELAY_LINK_OPEN_ASKED_BY_DIALOG: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: true } |
 | `RelayConnectionHands` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayConnectionHands` | -- | type RelayConnectionHands = Pick<FrameLoopHands, 'readSession' \| 'readValues' \| 'sendToSession' \| 'ask'> |
-| `relayConnectionOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayConnectionOf` | -- | function relayConnectionOf( parts: Pick<FrameLoopParts, 'screen' \| 'sendToSession' \| 'ask' \| 'readSession'>, slot: ReturnType<typeof relayLinkSlotOf>, ): { r... |
+| `relayConnectionOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayConnectionOf` | -- | function relayConnectionOf( parts: Pick<FrameLoopParts, 'screen' \| 'sendToSession' \| 'ask' \| 'readSession' \| 'raiseNotice'>, slot: ReturnType<typeof relayLin... |
 | `RelayLinkEvent` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayLinkEvent` | -- | type RelayLinkEvent = Extract< |
 | `RelayLinkHands` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayLinkHands` | -- | interface RelayLinkHands |
 | `relayLinkSlotOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayLinkSlotOf` | -- | function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands: RelayLinkHands): void } |
+| `relayPageAddressOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayPageAddressOf` | -- | function relayPageAddressOf(heldAddress: string): string \| null |
+| `relayPageAdmittedOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayPageAdmittedOf` | -- | function relayPageAdmittedOf(text: unknown): RelayUpdateRecommendation \| null |
 | `RelayPlace` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayPlace` | -- | type RelayPlace = Pick<Location, 'hash' \| 'host'> |
+| `RelayUpdateRecommendation` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayUpdateRecommendation` | -- | interface RelayUpdateRecommendation |
 | `wireAgentApiRelayLink` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#wireAgentApiRelayLink` | -- | function wireAgentApiRelayLink( running: RelayWiringLoop, relayLink: Pick<AgentApiRelayLink, 'aimAt' \| 'aimAtPasted'>, publication: AgentApiPublication, ): void |
 | `beneathPictureHoldOf` | file only | function | `src/framework/single-html-shell/beneath-picture-hold.ts#beneathPictureHoldOf` | -- | function beneathPictureHoldOf(): (shapes: HeldShapes, ...inputs: SvgInputs) => ShownBeneathPicture |
 | `HeldShapes` | file only | interface | `src/framework/single-html-shell/beneath-picture-hold.ts#HeldShapes` | -- | interface HeldShapes |
@@ -1655,6 +1658,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NOTICE_REASON_OF_FILE_FAULT` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_FILE_FAULT` | -- | const NOTICE_REASON_OF_FILE_FAULT: Readonly< Record<DocumentFileFaultReason, NoticeReason \| null> > = |
 | `NOTICE_REASON_OF_SPENT_ENTRANCE` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_SPENT_ENTRANCE` | -- | const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly< Record<SpentEntranceSituation, NoticeReason> > = |
 | `noticeCountsOfImportRefusals` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#noticeCountsOfImportRefusals` | -- | function noticeCountsOfImportRefusals( refusals: readonly { readonly rule: string }[], ): ReadonlyMap<ImportRefusalRow, number> |
+| `PAGE_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PAGE_VERSION_QUESTION_ASKED` | -- | const PAGE_VERSION_QUESTION_ASKED: SessionEvent = |
 | `PICTURE_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PICTURE_COPIED_REASON` | -- | const PICTURE_COPIED_REASON: NoticeReason = 'RS-68' |
 | `PROMPT_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PROMPT_COPIED_REASON` | -- | const PROMPT_COPIED_REASON: NoticeReason = 'RS-65' |
 | `reasonOfWriteRefusal` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#reasonOfWriteRefusal` | -- | function reasonOfWriteRefusal(refusal: PlanRefusal \| ReplacementRefusal): NoticeReason \| null |
@@ -2097,10 +2101,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `holidaySettingsOf` | file only | function | `src/adapter/screen-renderer/holiday-settings.ts#holidaySettingsOf` | -- | function holidaySettingsOf( session: ScreenSession, schedule: ScheduleData, window: HolidaySettingsWindowState \| null, canvas: ScreenRect, ): HolidaySettings... |
 | `confirmationAnswers` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationAnswers` | -- | function confirmationAnswers(language: DisplayLanguage, isKeyAnswered: boolean): readonly ConfirmationAnswer[] |
 | `confirmationFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationFromSession` | -- | function confirmationFromSession( session: ScreenSession, readings: ScreenViewReadings, ): Confirmation \| null |
-| `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notices.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string): LinkedWords \| null |
+| `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notices.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `noticesFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#noticesFromSession` | -- | function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] |
 | `questionCell` | file only | function | `src/adapter/screen-renderer/notices.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
-| `reasonNextStepLink` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonNextStepLink` | -- | function reasonNextStepLink(reason: string, language: DisplayLanguage): LinkedWords \| null |
+| `reasonNextStepLink` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonNextStepLink` | -- | function reasonNextStepLink(reason: string, language: DisplayLanguage, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `reasonSurfaceWords` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonSurfaceWords` | -- | function reasonSurfaceWords( reason: string, language: DisplayLanguage, ): { readonly text: string; readonly nextStep: string; readonly dismissText: string } |
 | `shownDateTimeOf` | file only | function | `src/adapter/screen-renderer/notices.ts#shownDateTimeOf` | -- | function shownDateTimeOf(stored: string): string |
 | `timeZoneAbbreviationOf` | file only | function | `src/adapter/screen-renderer/notices.ts#timeZoneAbbreviationOf` | -- | function timeZoneAbbreviationOf(key: string, language: DisplayLanguage): string |
@@ -2547,10 +2551,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentApiValues` | file only | interface | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValues` | -- | interface AgentApiValues |
 | `AgentApiValuesAxes` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesAxes` | -- | type AgentApiValuesAxes = Omit<AgentApiValues, never> |
 | `AgentApiValuesEffect` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEffect` | -- | type AgentApiValuesEffect = \| { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice' \| 'startRelayRetryTimer'> } \| { readonly type: 'raiseNotice'; ... |
-| `AgentApiValuesEffectName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEffectName` | -- | type AgentApiValuesEffectName = \| 'storeAgentApiEnabling' \| 'raiseNotice' \| 'openRelaySocket' \| 'raiseRelayVersionQuestion' \| 'startRelayRetryTimer' \| 'close... |
+| `AgentApiValuesEffectName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEffectName` | -- | type AgentApiValuesEffectName = \| 'storeAgentApiEnabling' \| 'raiseNotice' \| 'openRelaySocket' \| 'raiseRelayVersionQuestion' \| 'raisePageVersionQuestion' \| 's... |
 | `AgentApiValuesEvent` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEvent` | -- | type AgentApiValuesEvent = \| { readonly type: 'agentApiEntryPressed' } \| { readonly type: 'rememberedEnablingLoaded'; readonly isRememberedEnabled: AgentApiV... |
 | `AgentApiValuesEventCarried` | file only | interface | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesEventCarried` | -- | interface AgentApiValuesEventCarried |
-| `AgentApiValuesGuardName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesGuardName` | -- | type AgentApiValuesGuardName = \| 'isRememberedEnabled' \| 'isRefusedByRelay' \| 'hasRetryLeft' \| 'isTryAimedByDialog' \| 'isRefusedForVersion' const agentApiEna... |
+| `AgentApiValuesGuardName` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesGuardName` | -- | type AgentApiValuesGuardName = \| 'isRememberedEnabled' \| 'isRefusedByRelay' \| 'hasRetryLeft' \| 'isTryAimedByDialog' \| 'isRefusedForVersion' \| 'isRefusedForPa... |
 | `AgentApiValuesKey` | file only | type | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesKey` | -- | type AgentApiValuesKey = \| 'agentApi' \| 'agentApiEnablingStateMachine.disabled' \| 'agentApiEnablingStateMachine.enabled' \| 'agentApiRelayLinkStateMachine.unl... |
 | `AgentApiValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/agent-api-values.ts#AgentApiValuesStateCarried` | -- | interface AgentApiValuesStateCarried |
 | `emptyAgentApiValues` | file only | const | `src/use-case/advance-screen-session/agent-api-values.ts#emptyAgentApiValues` | -- | const emptyAgentApiValues: AgentApiValues = { ...AGENT_API_VALUES_INITIAL_AXES } |
@@ -2724,19 +2728,32 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `BrowserTool` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#BrowserTool` | -- | interface BrowserTool |
 | `browserToolOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#browserToolOf` | -- | function browserToolOf(platform: NodeJS.Platform, pageUrl: string, systemRoot: string \| undefined): BrowserTool \| null |
 | `DefaultBrowserOptions` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#DefaultBrowserOptions` | -- | interface DefaultBrowserOptions |
-| `openPageResultOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#openPageResultOf` | -- | async function openPageResultOf(opening: PageOpening, member: string): Promise<McpToolResult> |
+| `openPageResultOf` | file only | function | `src/framework/mcp-relay-server/default-browser.ts#openPageResultOf` | -- | async function openPageResultOf( opening: PageOpening, member: string, connectionStatus: () => Readonly<Record<string, unknown>>, ): Promise<McpToolResult> |
 | `PageOpening` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#PageOpening` | -- | interface PageOpening |
+| `AdmissionMemory` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#AdmissionMemory` | -- | interface AdmissionMemory |
+| `admissionMemoryAfter` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admissionMemoryAfter` | -- | function admissionMemoryAfter(memory: AdmissionMemory, admission: RefusedForVersion \| Taken): AdmissionMemory |
+| `admittedParamsOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admittedParamsOf` | -- | function admittedParamsOf(admission: Taken, versions: RelayVersions): Readonly<Record<string, unknown>> |
+| `CLOSE_REFUSED_FOR_PAGE_VERSION` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#CLOSE_REFUSED_FOR_PAGE_VERSION` | -- | const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001 |
+| `CLOSE_REFUSED_FOR_RELAY_VERSION` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#CLOSE_REFUSED_FOR_RELAY_VERSION` | -- | const CLOSE_REFUSED_FOR_RELAY_VERSION = 4000 |
+| `ConnectionRefusalReason` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#ConnectionRefusalReason` | -- | type ConnectionRefusalReason = 'relayAgentApiVersionTooOld' \| 'pageAgentApiVersionTooOld' |
+| `connectionStatusOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#connectionStatusOf` | -- | function connectionStatusOf(memory: AdmissionMemory, isPageConnected: boolean): Readonly<Record<string, unknown>> |
+| `FIRST_ADMISSION_MEMORY` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#FIRST_ADMISSION_MEMORY` | -- | const FIRST_ADMISSION_MEMORY: AdmissionMemory = |
 | `grsJsonVersionOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#grsJsonVersionOf` | -- | function grsJsonVersionOf(documentSchema: string): unknown |
+| `isOlder` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isOlder` | -- | function isOlder(version: SemverNumbers, bound: SemverNumbers): boolean |
 | `isPlainRecord` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isPlainRecord` | -- | function isPlainRecord(value: unknown): value is Record<string, unknown> |
 | `isTakenOrigin` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isTakenOrigin` | -- | function isTakenOrigin(relayOrigin: string, origin: string \| undefined): boolean |
-| `PageAdmission` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#PageAdmission` | -- | type PageAdmission = 'taken' \| 'wrongKey' \| 'otherVersion' |
+| `PageAdmission` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#PageAdmission` | -- | type PageAdmission = { readonly kind: 'wrongKey' } \| RefusedForVersion \| Taken |
 | `pageAdmissionOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#pageAdmissionOf` | -- | function pageAdmissionOf(expectedKey: string, presented: PresentedKey \| null, versions: RelayVersions): PageAdmission |
 | `parsedJsonOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#parsedJsonOf` | -- | function parsedJsonOf(text: string): unknown |
 | `PresentedKey` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#PresentedKey` | -- | interface PresentedKey |
 | `presentedKeyOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#presentedKeyOf` | -- | function presentedKeyOf(text: string): PresentedKey \| null |
+| `refusalLogLineOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#refusalLogLineOf` | -- | function refusalLogLineOf(admission: RefusedForVersion, presented: PresentedKey, versions: RelayVersions): string |
 | `RelayVersions` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#RelayVersions` | -- | interface RelayVersions |
 | `RequestedVersionReading` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#RequestedVersionReading` | -- | type RequestedVersionReading = \| { readonly kind: 'refused'; readonly result: ReturnType<typeof relayRefusalResult> } \| { readonly kind: 'read'; readonly not... |
 | `requestedVersionReading` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#requestedVersionReading` | -- | function requestedVersionReading(held: unknown, requested: unknown): RequestedVersionReading |
+| `SemverNumbers` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#SemverNumbers` | -- | type SemverNumbers = readonly [number, number, number] |
+| `semverNumbersOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#semverNumbersOf` | -- | function semverNumbersOf(version: unknown): SemverNumbers \| null |
+| `UpdateRecommendation` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#UpdateRecommendation` | -- | interface UpdateRecommendation |
 | `versionNoteContent` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#versionNoteContent` | -- | function versionNoteContent(note: string \| null): readonly { readonly type: 'text'; readonly text: string }[] |
 
 ## PlaceTask (PI-42, `src/use-case/place-task/place-task.ts`)
@@ -2843,4 +2860,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1307 name(s) leave through a public entry (677 of them published by table T-064), 1261 more are exported by a file and not by its entry.
+Totals: 1307 name(s) leave through a public entry (677 of them published by table T-064), 1278 more are exported by a file and not by its entry.

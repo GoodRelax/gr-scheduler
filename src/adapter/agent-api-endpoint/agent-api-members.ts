@@ -191,6 +191,8 @@ export type RefusalReason =
   | 'badFileName'
   | 'fileExists'
   | 'saveFolderUnavailable'
+  | 'relayAgentApiVersionTooOld'
+  | 'pageAgentApiVersionTooOld'
   | 'duplicateKey'
   | 'danglingReference'
   | 'taskParentCycle'
@@ -335,11 +337,21 @@ export interface SavedFile {
 export interface PageConnection {
   readonly pageUrl: string
   readonly isPageConnected: boolean
+  readonly isRelayUpdateRecommended: boolean
+  readonly isPageUpdateRecommended: boolean
+  readonly connectionRefusalReason?: 'relayAgentApiVersionTooOld' | 'pageAgentApiVersionTooOld'
 }
 
 // Spec: AV-24
 export type PageOpeningOutcome =
-  | { readonly isAccepted: true; readonly pageUrl: string; readonly isPageConnected: boolean }
+  | {
+      readonly isAccepted: true
+      readonly pageUrl: string
+      readonly isPageConnected: boolean
+      readonly isRelayUpdateRecommended: boolean
+      readonly isPageUpdateRecommended: boolean
+      readonly connectionRefusalReason?: 'relayAgentApiVersionTooOld' | 'pageAgentApiVersionTooOld'
+    }
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
 // Spec: T-107

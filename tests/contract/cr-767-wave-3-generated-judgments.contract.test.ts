@@ -348,7 +348,8 @@ const REPORTED = { droppedTaskNames: ['Task B'], missingTaskNames: ['Task M'], r
 const SCREEN = 'screen'
 const LINKED = { currentAgentApiRelayLinkState: { kind: 'linked' } }
 const relayLink = (kind: string, triesMade: number): Loose => ({ currentAgentApiRelayLinkState: { kind, triesMade } })
-const closed = (isRefusedByRelay: boolean, isRefusedForVersion = false): Loose => ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion })
+const closed = (isRefusedByRelay: boolean, isRefusedForVersion = false, isRefusedForPageVersion = false): Loose =>
+  ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion, isRefusedForPageVersion })
 const opening = (isAimedByDialog: boolean): Loose => ({ currentAgentApiRelayLinkState: { kind: 'opening', isAimedByDialog } })
 
 // Why: per guard, scenes on one or two cells naming it, with each comparison at its boundary;
@@ -679,6 +680,10 @@ const GUARD_CASES: readonly GuardCase[] = [
   { region: 'agentApi', guard: 'isRefusedForVersion', machine: 'agentApiRelayLinkStateMachine', state: 'linked', scenes: [
     sc('the relay refused the page for its version', LINKED, closed(false, true)),
     sc('the first link dropped', LINKED, closed(false)),
+  ] },
+  { region: 'agentApi', guard: 'isRefusedForPageVersion', machine: 'agentApiRelayLinkStateMachine', state: 'linked', scenes: [
+    sc('the relay refused the page as the older one (4001)', LINKED, closed(false, true, true)),
+    sc('the relay refused the page as the newer one (4000)', LINKED, closed(false, true)),
   ] },
   { region: 'agentApi', guard: 'hasRetryLeft', machine: 'agentApiRelayLinkStateMachine', state: 'retrying', scenes: [
     sc('the first retry failed', relayLink('retrying', 1), closed(false)),

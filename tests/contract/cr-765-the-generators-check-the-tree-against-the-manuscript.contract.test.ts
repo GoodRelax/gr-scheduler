@@ -17,6 +17,8 @@ const MANUSCRIPT = 'docs/spec/_source/agent-api-members.json'
 const MEMBERS_UNIT = 'src/adapter/agent-api-endpoint/agent-api-members.ts'
 const RELAYED_UNIT = 'src/adapter/agent-api-endpoint/relayed-call.ts'
 const RELAY_UNIT = 'src/framework/mcp-relay-server/mcp-relay-server.ts'
+// Why: CR-905 wave 3 prints the page's two lower bounds of GRS Relay into the relay link.
+const RELAY_LINK_UNIT = 'src/framework/single-html-shell/agent-api-relay-link.ts'
 const DESCRIPTIONS = 'src/adapter/mcp-tool-translator/mcp-tool-descriptions.json'
 const GENERATOR = 'tools/generate_agent_api.py'
 const DESCRIPTION_GENERATOR = 'tools/generate_mcp_tool_descriptions.py'
@@ -28,7 +30,7 @@ const COMMAND_GENERATOR = 'tools/generate_document_commands.py'
 
 // Why: the manuscript schemas live beside the development rules (JDG-3420), and the generators validate against them.
 const SCHEMA_DIR = 'docs/development-rules/manuscript-schemas'
-const COPIED = [SOURCE_DIR, SCHEMA_DIR, MEMBERS_UNIT, RELAYED_UNIT, RELAY_UNIT, DESCRIPTIONS, GENERATOR, DESCRIPTION_GENERATOR, COMMAND_GENERATOR]
+const COPIED = [SOURCE_DIR, SCHEMA_DIR, MEMBERS_UNIT, RELAYED_UNIT, RELAY_UNIT, RELAY_LINK_UNIT, DESCRIPTIONS, GENERATOR, DESCRIPTION_GENERATOR, COMMAND_GENERATOR]
 
 interface Member {
   id: string
@@ -167,6 +169,11 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
     editManuscript(copy, (manuscript) => {
       manuscript.version = '1.1.0'
     })
+    // Why: a raised version also adds its row to the revision ledger (10-versions.md, CR-905), or the generator stops on the ledger first.
+    const ledger = join(copy, 'docs', 'spec', '_source', 'agent-api-revisions.json')
+    const revisions = JSON.parse(readRepoFile(ledger, 'utf8')) as { revisions: { agentApiVersion: string }[] }
+    revisions.revisions.push({ agentApiVersion: '1.1.0' })
+    writeFileSync(ledger, JSON.stringify(revisions, null, 1), 'utf8')
     const ran = run(copy, GENERATOR)
     expect(ran.status).toBe(1)
     expect(ran.out).toContain(MEMBERS_UNIT)

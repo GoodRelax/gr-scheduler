@@ -76,9 +76,9 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-890 changes the handshake between GRS Relay and the page (relayPageAdmitted), not a listed call shape;
   // a relay of the old version must refuse the new page with 4000 (QN-18) rather than leave IC-20 unpressed.
   { version: '2026-12-13T07:53:34Z', fingerprint: 'aca8d49dc7d75696466e43c54cf6000341174c818aa8ed2bdcf011caed7bef09' },
-  // Why: CR-905 restarts the version at 1.0.0 (JDG-4698), renames AM-2 newestKnownGrsJsonVersion, adds the readSchema
-  // argument requestedGrsJsonVersion and the Refusal field oldestReadableGrsJsonVersion.
-  { version: '1.0.0', fingerprint: 'fb6c5090f812ff1acfbe4ebf09d8d250e2a837ac7f8e8b16c8d422aed7da5cf7' },
+  // Why: CR-905 restarts at 1.0.0 (JDG-4698) with its renames, and wave 3 adds the version refusal keys (JDG-4717);
+  // 1.0.0 was never released and a CR raises the version once (10-versions.md section 2), so 1.0.0 holds wave 3.
+  { version: '1.0.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

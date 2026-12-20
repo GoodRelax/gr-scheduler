@@ -290,7 +290,8 @@ describe('CR-846 AM-36 readPageUrl: the relay answers the page address itself', 
   it('the AI asks for the page address before any page is connected', async () => {
     const { relay, client } = await startRelay()
     const answer = await readPageUrl(client)
-    expect(Object.keys(answer).sort()).toEqual(['isPageConnected', 'pageUrl'])
+    // Why: no refusal stands, so connectionRefusalReason is not written (JDG-4717).
+    expect(Object.keys(answer).sort()).toEqual(['isPageConnected', 'isPageUpdateRecommended', 'isRelayUpdateRecommended', 'pageUrl'])
     expect(answer['pageUrl']).toMatch(PAGE_URL_FORM)
     expect(answer['pageUrl']).toBe(relay.pageUrl)
     expect(answer['isPageConnected']).toBe(false)
@@ -350,5 +351,102 @@ describe('CR-846 AG-12 (8): the first line of the instructions names readPageUrl
   it.each(['address', 'URL', 'connect', 'open'])('the description of the tool readPageUrl holds the word %s', (word) => {
     const tool = mcpToolList().find((one) => one.name === READ_PAGE_URL)
     expect(tool?.description).toContain(word)
+  })
+})
+
+const CLOSE_REFUSED_FOR_RELAY_VERSION = 4000
+const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001
+
+function closeCodeOf(page: FakePage): Promise<number | null> {
+  const socket = page.socket
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), WAIT_MS)
+    socket.on('data', (bytes: Buffer) => {
+      if (((bytes[0] ?? 0) & 0x0f) !== 0x8 || bytes.length < 4) return
+      clearTimeout(timer)
+      resolve(bytes.readUInt16BE(2))
+    })
+  })
+}
+
+async function presentVersions({ relay }: Started, versions: Json): Promise<FakePage> {
+  const page = await openSocket(relay.port, answerEverything)
+  page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...RELAY_PAGE_VERSIONS, ...versions } })
+  return page
+}
+
+// Spec: AG-12, AM-36, AV-23, SCN-152, SCN-155, SCN-157
+describe('CR-905 AG-12 (7) / AV-23: readPageUrl tells why GRS Relay refused the last page for its version', () => {
+  it('SCN-152 / SCN-157: a page that needs a newer GRS Relay is closed with 4000 and the reason is relayAgentApiVersionTooOld', async () => {
+    const started = await startRelay()
+    for (const versions of [{ minimumRelayAgentApiVersion: '9.0.0', recommendedRelayAgentApiVersion: '9.0.0' },
+      { pageAgentApiVersion: '0.9.0', minimumRelayAgentApiVersion: '9.0.0', recommendedRelayAgentApiVersion: '9.0.0' }]) {
+      const page = await presentVersions(started, versions)
+      expect(await closeCodeOf(page)).toBe(CLOSE_REFUSED_FOR_RELAY_VERSION)
+      const answer = await readPageUrl(started.client)
+      expect(answer['connectionRefusalReason']).toBe('relayAgentApiVersionTooOld')
+      expect(answer['isPageConnected']).toBe(false)
+    }
+  })
+
+  it('a page below the relay\'s minimum is closed with 4001 and the reason is pageAgentApiVersionTooOld', async () => {
+    const started = await startRelay()
+    const page = await presentVersions(started, { pageAgentApiVersion: '0.9.0' })
+    expect(await closeCodeOf(page)).toBe(CLOSE_REFUSED_FOR_PAGE_VERSION)
+    expect((await readPageUrl(started.client))['connectionRefusalReason']).toBe('pageAgentApiVersionTooOld')
+  })
+
+  it('SCN-155: a page before CR-905 is closed with 4000, never 4001, and the reason is pageAgentApiVersionTooOld', async () => {
+    const started = await startRelay()
+    const page = await openSocket(started.relay.port, answerEverything)
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(started.relay.pageUrl), agentApiVersionUtc: '2026-12-01T00:00:00Z' } })
+    expect(await closeCodeOf(page)).toBe(CLOSE_REFUSED_FOR_RELAY_VERSION)
+    expect((await readPageUrl(started.client))['connectionRefusalReason']).toBe('pageAgentApiVersionTooOld')
+  })
+
+  it('a page GRS Relay takes after a refusal clears connectionRefusalReason', async () => {
+    const started = await startRelay()
+    const refused = await presentVersions(started, { pageAgentApiVersion: '0.9.0' })
+    expect(await closeCodeOf(refused)).toBe(CLOSE_REFUSED_FOR_PAGE_VERSION)
+    await connectPage(started, answerEverything)
+    const answer = await readPageUrl(started.client)
+    expect(answer['isPageConnected']).toBe(true)
+    expect(Object.keys(answer)).not.toContain('connectionRefusalReason')
+  })
+
+  it('a wrong key leaves no connectionRefusalReason: the key is not a version', async () => {
+    const started = await startRelay()
+    const page = await openSocket(started.relay.port, answerEverything)
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'wrong', ...RELAY_PAGE_VERSIONS } })
+    expect(await closeCodeOf(page)).toBe(1008)
+    expect(Object.keys(await readPageUrl(started.client))).not.toContain('connectionRefusalReason')
+  })
+})
+
+// Spec: AG-12, AM-36, AV-23, SCN-154
+describe('CR-905 AG-12 (7) / AV-23 / SCN-154: GRS Relay hands its recommendations to the page and to the AI', () => {
+  it('a page that recommends a newer GRS Relay is taken; the admission and readPageUrl say isRelayUpdateRecommended', async () => {
+    const started = await startRelay()
+    const page = await presentVersions(started, { recommendedRelayAgentApiVersion: '9.0.0' })
+    const answer = await waitUntilConnected(started.client, true)
+    expect(answer['isRelayUpdateRecommended']).toBe(true)
+    expect(answer['isPageUpdateRecommended']).toBe(false)
+    const admitted = await until(() => page.callsOf('relayPageAdmitted')[0], 'the admission message')
+    expect(admitted['params']).toEqual({
+      relayAgentApiVersion: RELAY_PAGE_VERSIONS.pageAgentApiVersion,
+      relayBuiltAt: null,
+      isRelayUpdateRecommended: true,
+      isPageUpdateRecommended: false,
+    })
+  })
+
+  it('while no page holds a connection, both recommendations read false', async () => {
+    const started = await startRelay()
+    const page = await presentVersions(started, { recommendedRelayAgentApiVersion: '9.0.0' })
+    await waitUntilConnected(started.client, true)
+    page.drop()
+    const answer = await waitUntilConnected(started.client, false)
+    expect(answer['isRelayUpdateRecommended']).toBe(false)
+    expect(answer['isPageUpdateRecommended']).toBe(false)
   })
 })

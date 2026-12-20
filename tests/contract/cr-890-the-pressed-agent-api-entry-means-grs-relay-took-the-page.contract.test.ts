@@ -37,7 +37,7 @@ import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 const AGENT_API_ENTRY = 'IC-20'
 const PAGE_ADMITTED = 'relayPageAdmitted'
 const CLOSE_REFUSED_BY_RELAY = 1008
-const CLOSE_REFUSED_FOR_VERSION = 4000
+const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001
 const WAIT_MS = 1500
 const DOCUMENT_SCHEMA = JSON.stringify({ title: 'test schema', 'x-grsChanges': [{ grsJsonVersion: '1.0.0' }] })
 
@@ -151,12 +151,17 @@ const isAdmission = (text: unknown): boolean => typeof text === 'object' && text
 
 // Spec: AG-12
 describe('design-mcp-relay.md 3.2 / 4: GRS Relay tells the page it admits, and no page it refuses', () => {
-  it('the right key and the Agent API version: the relay sends relayPageAdmitted, with no id and empty params, and stays open', async () => {
+  // Why: wave 3 of CR-905 fills the params: the relay's version and build time and the two recommendations (JDG-4718).
+  it('the right key and the Agent API version: the relay sends relayPageAdmitted, with no id, its version and the two recommendations, and stays open', async () => {
     const relay = await startRelay()
     const page = await pageEnd(relay.port)
     page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...RELAY_PAGE_VERSIONS } })
     const { texts, closeCode } = await page.settled()
-    expect(texts).toEqual([{ jsonrpc: '2.0', method: PAGE_ADMITTED, params: {} }])
+    expect(texts).toEqual([{
+      jsonrpc: '2.0',
+      method: PAGE_ADMITTED,
+      params: { relayAgentApiVersion: RELAY_PAGE_VERSIONS.pageAgentApiVersion, relayBuiltAt: null, isRelayUpdateRecommended: false, isPageUpdateRecommended: false },
+    }])
     expect(closeCode).toBeNull()
   })
 
@@ -169,13 +174,13 @@ describe('design-mcp-relay.md 3.2 / 4: GRS Relay tells the page it admits, and n
     expect(closeCode).toBe(CLOSE_REFUSED_BY_RELAY)
   })
 
-  it('another pageAgentApiVersion is closed with 4000 and never admitted', async () => {
+  it('a pageAgentApiVersion below the relay\'s minimum is closed with 4001 and never admitted', async () => {
     const relay = await startRelay()
     const page = await pageEnd(relay.port)
     page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(relay.pageUrl), ...RELAY_PAGE_VERSIONS, pageAgentApiVersion: '0.9.0' } })
     const { texts, closeCode } = await page.settled()
     expect(texts.filter(isAdmission)).toEqual([])
-    expect(closeCode).toBe(CLOSE_REFUSED_FOR_VERSION)
+    expect(closeCode).toBe(CLOSE_REFUSED_FOR_PAGE_VERSION)
   })
 
   it('a second page with the right key is closed with 1008 and never admitted; the first keeps its one admission', async () => {
@@ -232,6 +237,8 @@ function relayPageLink(): { link: ReturnType<typeof agentApiRelayLinkOf>; socket
       return socket as unknown as WebSocket
     },
     (event) => void told.push(event),
+    () => undefined,
+    null,
   )
   link.aimAt(pageApiOf)
   return { link, sockets: made, told }
@@ -437,7 +444,7 @@ describe('a change of admitted owes a frame, so IC-20 changes look without waiti
     expect(page.asks()).toBe(0)
     page.send({ type: 'relayLinkAdmitted' })
     expect(page.asks()).toBe(1)
-    page.send({ type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false })
+    page.send({ type: 'relayLinkClosed', isRefusedByRelay: false, isRefusedForVersion: false, isRefusedForPageVersion: false })
     expect(page.asks()).toBe(2)
   })
 })

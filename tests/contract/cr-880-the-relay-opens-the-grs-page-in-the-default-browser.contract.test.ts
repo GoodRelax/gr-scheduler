@@ -324,7 +324,7 @@ describe('CR-880 AM-37 openPageInBrowser: the relay opens the GRS page in the de
     expect(starts[0]?.args).toEqual([relay.pageUrl])
     expect(starts[0]?.args).toContain(address['pageUrl'])
     expect(starts[0]?.options.shell).toBe(false)
-    expect(answer).toEqual({ isAccepted: true, pageUrl: address['pageUrl'], isPageConnected: false })
+    expect(answer).toEqual({ isAccepted: true, pageUrl: address['pageUrl'], isPageConnected: false, isRelayUpdateRecommended: false, isPageUpdateRecommended: false })
   })
 
   it('a page is already connected: the relay starts no program and the page receives no call', async () => {
@@ -333,9 +333,29 @@ describe('CR-880 AM-37 openPageInBrowser: the relay opens the GRS page in the de
     const received = page.received.length
     const answer = await answerOf(started.client, OPEN_PAGE_IN_BROWSER)
     expect(started.starts).toHaveLength(0)
-    expect(answer).toEqual({ isAccepted: true, pageUrl: started.relay.pageUrl, isPageConnected: true })
+    expect(answer).toEqual({ isAccepted: true, pageUrl: started.relay.pageUrl, isPageConnected: true, isRelayUpdateRecommended: false, isPageUpdateRecommended: false })
     expect(page.callsOf(OPEN_PAGE_IN_BROWSER)).toHaveLength(0)
     expect(page.received).toHaveLength(received)
+  })
+
+  it('after GRS Relay refuses a page for its version, the accepted answer carries connectionRefusalReason', async () => {
+    const started = await startRelayWith({ exitCode: 0 })
+    const page = await openSocket(started.relay.port, () => ({ result: '1.0-fake' }))
+    page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: keyOf(started.relay.pageUrl), ...RELAY_PAGE_VERSIONS, pageAgentApiVersion: '0.9.0' } })
+    const deadline = Date.now() + WAIT_MS
+    while ((await answerOf(started.client, READ_PAGE_URL))['connectionRefusalReason'] === undefined) {
+      if (Date.now() > deadline) throw new Error('the refusal never stood')
+      await sleep(POLL_MS)
+    }
+    const answer = await answerOf(started.client, OPEN_PAGE_IN_BROWSER)
+    expect(answer).toEqual({
+      isAccepted: true,
+      pageUrl: started.relay.pageUrl,
+      isPageConnected: false,
+      isRelayUpdateRecommended: false,
+      isPageUpdateRecommended: false,
+      connectionRefusalReason: 'pageAgentApiVersionTooOld',
+    })
   })
 
   it.each<[string, ToolEnd]>([
