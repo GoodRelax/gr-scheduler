@@ -15,19 +15,20 @@ const OFFSET = { dx: 60, dy: -40 }
 // (T-023b), so a fixed point breaks whenever the sample moves a bar under it (DFC-2132).
 // Trap: a grab area reaches up to 12 px past a bar (S-250 and kin), so the band must also lie under every point that far away (CR-873).
 const GRAB_REACH = Math.max(...Object.values(grabSizesOf())) + 1
-// Why: SCN-29 drags the body S-600 right and up of the anchor (CM-46) by OFFSET; SCN-30 double-clicks it there, clear of the palette.
+// Why: SCN-29 drags the body S-600 up-right of the anchor by OFFSET (CM-46); placing it opens an S-604 wide panel, moving the palette left.
 const S_600 = Number(/\d+/.exec(bare(specTable('T-217').rows.find((row) => row.id === 'S-600')?.cells[2] ?? ''))?.[0])
+const S_604 = Number(/\d+/.exec(bare(specTable('T-206').rows.find((row) => row.id === 'S-604')?.cells[1] ?? ''))?.[0])
 const BODY_AT = { dx: S_600 + OFFSET.dx, dy: -S_600 + OFFSET.dy }
-if (!Number.isFinite(S_600)) throw new Error('table T-217 row S-600 holds no number')
+if (!Number.isFinite(S_600) || !Number.isFinite(S_604)) throw new Error('table T-217 row S-600 or table T-206 row S-604 holds no number')
 const bareSpotNear = (page: Page, near: { x: number; y: number }, landing: { dx: number; dy: number } | null = null): Promise<{ x: number; y: number }> =>
-  page.evaluate(({ x, y, reach, landing }) => {
+  page.evaluate(({ x, y, reach, landing, shift }) => {
     const isBand = (px: number, py: number): boolean =>
       /^task-group-.*-band$/.test(document.elementFromPoint(px, py)?.getAttribute('data-figure') ?? '')
     const palette = document.querySelector('[data-role="Command Palette"]')?.getBoundingClientRect() ?? null
     const margin = 2 * reach
     const isClearOfPalette = (px: number, py: number): boolean =>
       landing === null || palette === null || palette.width === 0 ||
-      px + landing.dx + margin < palette.left || px + landing.dx - margin > palette.right ||
+      px + landing.dx + margin < palette.left - shift || px + landing.dx - margin > palette.right ||
       py + landing.dy + margin < palette.top || py + landing.dy - margin > palette.bottom
     const isBare = (px: number, py: number): boolean =>
       isClearOfPalette(px, py) && [-reach, 0, reach].every((ox) => [-reach, 0, reach].every((oy) => isBand(px + ox, py + oy)))
@@ -42,7 +43,17 @@ const bareSpotNear = (page: Page, near: { x: number; y: number }, landing: { dx:
       }
     }
     throw new Error('no bare spot near ' + x + ',' + y)
-  }, { ...near, reach: GRAB_REACH, landing })
+  }, { ...near, reach: GRAB_REACH, landing, shift: S_604 })
+
+const clearPointOf = (page: Page, figure: string, body: { x: number; y: number; w: number; h: number }): Promise<{ x: number; y: number }> =>
+  page.evaluate(({ figure, body }) => {
+    const points: { x: number; y: number }[] = []
+    for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) points.push({ x: body.x + (body.w * i) / 8, y: body.y + (body.h * j) / 8 })
+    points.sort((a, b) => Math.hypot(a.x - body.x - body.w / 2, a.y - body.y - body.h / 2) - Math.hypot(b.x - body.x - body.w / 2, b.y - body.y - body.h / 2))
+    const found = points.find((at) => document.elementFromPoint(at.x, at.y)?.getAttribute('data-figure') === figure)
+    if (found === undefined) throw new Error(`no point of ${figure} is on top: something covers the whole body`)
+    return found
+  }, { figure, body })
 
 const cornerRadius = async (page: Page, id: string): Promise<number> => Number(await page.locator('[data-figure="box-' + id + '"]').getAttribute('rx'))
 
@@ -89,7 +100,8 @@ test('SCN-29 SCN-30 SCN-31 SCN-33 UC-008 tell by annotations (FR-019, T-023b AR-
 
   await test.step('SCN-30 UC-008.OK: the body text is typed and drawn inside the box (FR-097, MK-13, PR-21)', async () => {
     const body = (await figureBox(page, 'comment-' + commentId))!
-    await page.mouse.dblclick(body.x + body.w / 2, body.y + body.h / 2)
+    const press = await clearPointOf(page, 'comment-' + commentId, body)
+    await page.mouse.dblclick(press.x, press.y)
     await settle(page)
     await expect(page.locator('[data-role="Properties Panel"] textarea[data-field-row="PR-21"]')).toBeFocused()
     await page.keyboard.type('Check with vendor')
