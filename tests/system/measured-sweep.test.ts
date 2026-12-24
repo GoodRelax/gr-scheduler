@@ -2941,7 +2941,7 @@ test('DFC-233: the settings surface prints dictionary words and no raw identifie
 })
 
 // Why: the new task group is found by the name typed, as HF-14 has it stand nameless and
-// dropped if settled empty.
+// dropped if settled empty. The names are short enough that IMPS-1967 shows them whole at 0.62 (CR-909).
 // Why: both halves are pressed, as HF-17 holds HF-14 to the same scroll (HF-9).
 // Spec: HF-17, HF-14, HF-9
 test('DFC-234: a task group added at the head, and one added under the last task group, are both brought into view', async () => {
@@ -2963,7 +2963,7 @@ test('DFC-234: a task group added at the head, and one added under the last task
     ).not.toBeNull()
     if (headField === null) return
 
-    const headName = 'ZetaHeadTaskGroup'
+    const headName = 'ZetaHead'
     await page.keyboard.type(headName)
     await page.keyboard.press('Enter')
     await settledShape(page)
@@ -3001,7 +3001,7 @@ test('DFC-234: a task group added at the head, and one added under the last task
     ).not.toBeNull()
     if (childField === null) return
 
-    const childName = 'ZetaChildTaskGroup'
+    const childName = 'ZetaChild'
     await page.keyboard.type(childName)
     await page.keyboard.press('Enter')
     await settledShape(page)

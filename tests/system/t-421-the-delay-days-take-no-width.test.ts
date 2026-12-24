@@ -6,7 +6,8 @@ import { applied, opened } from './manual-scenarios-stage'
 import { figureBox, openByDrop, VIEWPORT } from '../use-case/uc-harness'
 import { lightColorOf, markerFills, scenarioDocument } from '../use-case/uc-scenario-document'
 
-// Why: A has not started and its start lies six working days before the status date (DL-2); B begins the next day in the same group.
+// Why: A has not started and its start lies six working days before the status date (DL-2); B begins two days later in the
+// Why: same group, clear of A's name and its S-651 room (OC-1) but well inside the six days a counted delay would take.
 const DOCUMENT = scenarioDocument({
   groups: ['Lane'],
   statusDate: '2026-12-09',
@@ -14,7 +15,7 @@ const DOCUMENT = scenarioDocument({
   dayWidthPx: 40,
   tasks: [
     { uid: 1, name: 'A', group: 'Lane', start: '2026-12-01', finish: '2026-12-01' },
-    { uid: 2, name: 'B', group: 'Lane', start: '2026-12-02', finish: '2026-12-03' },
+    { uid: 2, name: 'B', group: 'Lane', start: '2026-12-03', finish: '2026-12-04' },
   ],
 })
 

@@ -144,7 +144,8 @@ test.describe('T-600 -- the rows of the Time Ruler on the shipped build', () => 
   test('IMPS-714: a display time zone adds one row a third of the band high, printing its hours or its 0 o\'clock date', async ({ page }) => {
     await openedWithDocument(page)
     const groundHeight = async (): Promise<number> => Number(await page.getAttribute('[data-figure="ruler-ground"]', 'height'))
-    await atDayWidth(page, 400, true)
+    // Why: 450 px a day prints every hour (IMPS-712), so the zone's 9 o'clock stands over UTC 0:00.
+    await atDayWidth(page, 450, true)
     const band = await groundHeight()
     const before = await rulerLabels(page)
     await applied(page, [{ type: 'editDocumentSettings', set: { additionalTimeZones: [{ utcOffset: '+09:00', zoneNameType: 'standard' }] } }], 'a +09:00 clock is added')
