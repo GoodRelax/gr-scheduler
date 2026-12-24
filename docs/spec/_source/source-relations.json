@@ -1214,7 +1214,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 131
+   "count": 132
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1289,12 +1289,12 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec UIDs",
-   "count": 495
+   "count": 498
   },
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 933
+   "count": 941
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1314,7 +1314,7 @@
   {
    "from": "docs/spec/_source/settings.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 31
+   "count": 32
   },
   {
    "from": "docs/spec/_source/settings.json",
@@ -1816,7 +1816,7 @@
    "PI": 52
   },
   "docs/spec/_source/settings.json": {
-   "S": 534
+   "S": 536
   },
   "docs/spec/_source/state-machines.json": {
    "RG": 16
