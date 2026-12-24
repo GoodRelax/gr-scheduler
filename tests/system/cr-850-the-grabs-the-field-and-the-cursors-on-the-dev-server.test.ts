@@ -21,8 +21,8 @@ const PROPERTIES = '[data-role="Properties Panel"]'
 const STATUS_LINE = '[data-figure="status-line"]'
 const PLAN_OF_TASK_1 = '[data-figure="task-1-plan"]'
 const HOUR_TICKS = '[data-figure^="ruler-hour-tick-"]'
-// Why: zoom 100 (dayWidthPx 375) is well over S-577 (hour tier) and S-578 (half-hour grid); every x below is read from the hour ticks.
-const HOUR_TIER_ZOOM = 100
+// Why: zoom 125 is over S-577 and S-578, and wide enough that IMPS-712 prints every hour; x is read from the hour ticks.
+const HOUR_TIER_ZOOM = 125
 const STATUS_AT = '2026-03-04T12:00:00'
 const PINNED_NOW = new Date('2026-03-04T09:00:00')
 const DEFAULT_FINISH = 'T17:00:00'

@@ -7,10 +7,11 @@ import { figureBox, openByDrop, press, settle, VIEWPORT } from '../use-case/uc-h
 import { scenarioDocument } from '../use-case/uc-scenario-document'
 
 // Why: the data zone of the template is +00:00, so a start of 08:00 reads 17:00 at +09:00.
+// Why: 450 px a day is the width where IMPS-712 prints every hour (18.75 px an hour against the 16.88 px of a two-digit label).
 const DOCUMENT = scenarioDocument({
   groups: ['Lane'],
   leftEdgeDay: '2026-12-07',
-  dayWidthPx: 400,
+  dayWidthPx: 450,
   canvas: { isPlanDatesVisible: true },
   tasks: [{ uid: 1, name: 'Basic design', group: 'Lane', start: '2026-12-07', finish: '2026-12-08' }],
 })

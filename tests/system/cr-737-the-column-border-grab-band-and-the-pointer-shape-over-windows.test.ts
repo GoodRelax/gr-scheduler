@@ -189,9 +189,16 @@ for (const win of WINDOWS) {
         const page = stage.page
         const columns = (await columnsOf(page, win.selector)).filter((one) => !NO_BORDER.has(one.column))
         expect(columns.length, 'premise: the window shows bordered columns').toBeGreaterThan(0)
+        const winBox = await boxOf(page, win.selector)
+        if (winBox === null) throw new Error(`${win.selector} is not on the screen`)
+        // Why: a mark scrolled past the window's right edge is not on the screen; the point there is the canvas (GR-16 is col-resize too).
+        const pressable = columns.filter((one) => one.mark.right + EDGE + 2 < winBox.right)
+        expect(pressable.length, 'premise: some marks lie inside the window').toBeGreaterThan(0)
         for (const one of columns) {
           const gap = one.box.right - one.mark.right
           expect(gap, `${one.column}: the gap between IC-122 and the border`).toBeGreaterThanOrEqual(BAND + PAD_EM * one.fontPx - TOLERANCE_PX)
+        }
+        for (const one of pressable) {
           expect(await shapeAt(page, one.mark.x + one.mark.width / 2, middleOf(one.mark)), `${one.column}: over IC-122 itself the shape is not the border's`).not.toBe('col-resize')
         }
         const first = columns[0]
