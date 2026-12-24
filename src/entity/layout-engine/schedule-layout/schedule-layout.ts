@@ -598,7 +598,7 @@ function nameLabelLayoutOf(task: Task, kind: ShapeKind, reference: LabelReferenc
   return labelLayoutOf(kind, reference, text, markerDiameter, hasShownMarks, outwardStart, settings)
 }
 
-// Spec: OC-1, OC-2, IMPS-1949, FR-383
+// Spec: OC-1, OC-2, IMPS-1949, IMPS-1950, FR-383
 /** @purity pure */
 function labeledLeftOf(
   kind: ShapeKind,

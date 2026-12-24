@@ -117,6 +117,51 @@ describe('T-243 IMPS-1949 / T-632 IMPS-866 -- hidden plan and actual keep their 
     expect(footprintOf(hidden).bands).toEqual(footprintOf(drawnAll).bands)
   })
 
+  const lateSeeds = (shape: 'rectangle' | 'chevron'): TaskSeed[] => [
+    { uid: 5, start: 5, finish: 8, name: 'A', shape, extra: { actualStart: day(6), actualFinish: day(30) } },
+    { uid: 6, start: 14, finish: 16, name: 'B', shape: 'rectangle' },
+  ]
+
+  // Spec: IMPS-1949, IMPS-1950, OC-5
+  it.each(['rectangle', 'chevron'] as const)('IMPS-1949: %s -- an actual running far past the plan and the name keeps its room while S-228 hides it', (shape) => {
+    const late = scheduleOf(lateSeeds(shape))
+    const shown = stageOf(late)
+    const actual = shown.drawn(5).actual
+    if (actual === null || actual.form !== 'outline') throw new Error('premise: the late actual is an outline')
+    const actualRight = Math.max(...actual.points.map((one) => one.x))
+    const next = shown.placed(6)
+    expect(actualRight, 'premise: the actual runs past the next plan start').toBeGreaterThan(next.x)
+    expect(shown.placed(5).stack, 'premise: the late actual keeps the next task off its stack').not.toBe(next.stack)
+    for (const over of [{ [ACTUAL]: false }, { [PLAN]: false, [ACTUAL]: false }]) {
+      const hidden = stageOf(late, over)
+      const kept = hidden.placed(5)
+      const label = hidden.drawn(5).label
+      if (label === null) throw new Error('premise: the name is drawn')
+      expect(label.x + label.width + kept.labelFontSize * S_651, 'premise: the moved name ends before the hidden actual').toBeLessThan(actualRight)
+      expect(kept.occupiedX1, 'the hidden actual keeps its right end').toBeGreaterThanOrEqual(actualRight - 1e-9)
+      expect(kept.stack, 'the next task stays off the hidden actual').not.toBe(hidden.placed(6).stack)
+    }
+  })
+
+  // Spec: OC-2, IMPS-1950, IMPS-1717
+  it('OC-2 / IMPS-1950: an arrow counts its percent label where drawn and where held, and never starts right of its plan', () => {
+    const arrow = scheduleOf([{ uid: 7, start: 10, finish: 20, name: 'Arrow', shape: 'arrow', extra: { actualStart: day(14), percentComplete: 40 } }])
+    const labelOn = { 'scheduleCanvasElements.isPercentCompleteLabelVisible': true }
+    const held = stageOf(arrow, labelOn).drawn(7).assigneeLabel
+    if (held === null) throw new Error('premise: the percent label is drawn with everything shown')
+    for (const over of [{}, { [ACTUAL]: false }, { [PLAN]: false }, { [PLAN]: false, [ACTUAL]: false }]) {
+      const stage = stageOf(arrow, { ...labelOn, ...over })
+      const placed = stage.placed(7)
+      const drawn = stage.drawn(7).assigneeLabel
+      if (drawn === null) throw new Error('premise: the percent label is drawn')
+      expect(placed.occupiedX0, `${JSON.stringify(over)}: where drawn`).toBeLessThanOrEqual(drawn.x + 1e-9)
+      expect(placed.occupiedX0, `${JSON.stringify(over)}: where held`).toBeLessThanOrEqual(held.x + 1e-9)
+      expect(placed.occupiedX0, `${JSON.stringify(over)}: the plan's left end`).toBeLessThanOrEqual(placed.x + 1e-9)
+    }
+    const moved = stageOf(arrow, { ...labelOn, [ACTUAL]: false }).drawn(7).assigneeLabel
+    expect(moved?.x ?? Number.POSITIVE_INFINITY, 'premise: S-228 off moves the label left to the plan start').toBeLessThan(held.x)
+  })
+
   // Spec: IMPS-866
   it('IMPS-866: what S-227 / S-228 hide is not drawn', () => {
     const noPlan = stageOf(schedule, { [PLAN]: false })
