@@ -32,6 +32,8 @@ const SHORT_NAME = 'A'
 const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 0, scrollbarThickness: 0, propertyPanelWidth: 0 }
 const X_SAMPLES = 300
 const Y_SAMPLES = 12
+const INK_COLUMNS = 8
+const INK_FAMILIES = ['plan', 'actual', 'dummy', 'marker'] as const
 
 const T_266_WHERE = '掴む所'
 
@@ -251,8 +253,18 @@ const answeredIn = (scene: Scene): ReadonlySet<string> => {
   // Why: no 1 px floor on x: S-1 is a constant, and at S-54 a figure can be narrower than 1 px.
   const stepX = (band.x1 - band.x0) / X_SAMPLES
   const stepY = Math.max((band.y1 - band.y0) / Y_SAMPLES, 1)
+  const columns: number[] = []
+  for (let x = band.x0; x <= band.x1; x += stepX) columns.push(x)
+  // Why: a long name widens the band, so the grid alone can step over an early actual under 1 px wide at S-54.
+  const drawn = scene.drawn
+  for (const box of drawn === null ? [] : INK_FAMILIES.flatMap((family) => inkOf(drawn, family))) {
+    for (let k = 0; k <= INK_COLUMNS; k += 1) {
+      const x = box.x0 + ((box.x1 - box.x0) * k) / INK_COLUMNS
+      if (x >= band.x0 && x <= band.x1) columns.push(x)
+    }
+  }
   for (let y = band.y0; y <= band.y1; y += stepY) {
-    for (let x = band.x0; x <= band.x1; x += stepX) {
+    for (const x of columns) {
       const hit = itemAtPointer(scene.geometry, x, y, sizes)
       if (hit === null) continue
       if (hit.item.kind !== 'task' || hit.item.taskUid !== TASK_UID) continue
