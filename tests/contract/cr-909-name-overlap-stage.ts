@@ -1,10 +1,7 @@
 // Test helper: CR-909 scenes of one Task Group, laid out and drawn, and the boxes FR-383 keeps a name clear of.
 
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
-
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { screenPulledGeometryOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
@@ -19,86 +16,10 @@ import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout
 import { regionsFromScreen, type ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { settingNumber } from './t-038-layout-stage'
 
-export const GROUP = '00000000-0000-4000-8000-0000000009a9'
+export * from './cr-909-scenes'
+
 const SCREEN = { width: 1600, height: 900, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const S_651 = settingNumber('T-206', 'S-651')
-
-// Why: SCN-158 names its names: every Task name of the six sample documents, read in file order.
-export function sampleNames(): readonly string[] {
-  const folder = join(process.cwd(), 'sample-schedule')
-  const names: string[] = []
-  for (const file of readdirSync(folder).filter((one) => one.endsWith('.xml')).sort()) {
-    const text = readFileSync(join(folder, file), 'utf8')
-    for (const task of text.matchAll(/<Task>[\s\S]*?<\/Task>/g)) {
-      const name = /<Name>([^<]*)<\/Name>/.exec(task[0])?.[1]
-      if (name !== undefined && name !== '') names.push(name.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'))
-    }
-  }
-  return names
-}
-
-export function seededRandom(seed: number): () => number {
-  let state = seed
-  return () => {
-    state = (state * 1103515245 + 12345) % 2147483648
-    return state / 2147483648
-  }
-}
-
-export const dayText = (offset: number): string => new Date(Date.UTC(2026, 3, 1) + offset * 86400000).toISOString().slice(0, 10)
-
-export interface SceneTask {
-  readonly uid: number
-  readonly name: string
-  readonly start: string
-  readonly finish: string
-  readonly shape: 'rectangle' | 'chevron' | 'arrow' | 'dumbbell' | 'milestone'
-  readonly extra?: Readonly<Record<string, unknown>>
-}
-
-export function taskOf(seed: SceneTask): Task {
-  const milestone = seed.shape === 'milestone'
-  const style = milestone ? blankTaskStyle(true) : { ...blankTaskStyle(false), taskShape: seed.shape }
-  return {
-    uid: seed.uid,
-    name: seed.name,
-    start: `${seed.start}T00:00:00`,
-    finish: `${seed.finish}T${milestone ? '00:00:00' : '17:00:00'}`,
-    ...(milestone ? { milestone: true } : {}),
-    ...(seed.extra ?? {}),
-    grs: { style, taskGroupId: GROUP },
-  } as unknown as Task
-}
-
-export function scheduleOf(tasks: readonly SceneTask[]): ScheduleData {
-  return {
-    scheduleDataTimeZone: { utcOffset: '+00:00' },
-    highestIssuedUid: 1000,
-    project: { startDate: `${dayText(-30)}T00:00:00` },
-    tasks: tasks.map(taskOf),
-    taskGroups: [{ id: GROUP, name: 'g', siblingIndex: 0 }],
-  } as unknown as ScheduleData
-}
-
-export function settingsOf(over: Readonly<Record<string, unknown>>, leftEdgeDay: string): DocumentSettings {
-  const out: Record<string, unknown> = {}
-  const merged: Record<string, unknown> = {
-    ...SETTINGS_DEFAULTS,
-    taskPlacementDirection: 'topToBottom',
-    scrollPosition: { type: 'fixed', leftEdgeDay, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: GROUP, topEdgeTaskGroupOffsetPercent: 0 },
-    ...over,
-  }
-  for (const [key, value] of Object.entries(merged)) {
-    const dot = key.indexOf('.')
-    if (dot < 0) {
-      out[key] = value
-      continue
-    }
-    const head = key.slice(0, dot)
-    out[head] = { ...((out[head] as Record<string, unknown>) ?? {}), [key.slice(dot + 1)]: value }
-  }
-  return out as unknown as DocumentSettings
-}
 
 export interface Drawn {
   readonly layout: ScheduleLayout

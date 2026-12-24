@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 558 | 7150 | 12 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 215 | 1448 | 2 | 0 | 0 | 1 |
+| `system` | TS-3 | - | 216 | 1459 | 4 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 293 | 5116 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1093 | 13838 | 15 | 1 | 14 | 7 |
+| **all** | | | 1094 | 13849 | 17 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -54,12 +54,12 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/system/press/press-a5-about-page.test.ts` | DFC-3110 |
 | `tests/unit/dfc-4048-a-clock-reading-is-not-found-inside-another-reading.test.ts` | DFC-4048 |
 
-## 5. Expected-to-fail cases (15)
+## 5. Expected-to-fail cases (17)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 12 of 15.
+named either way: 14 of 17.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
@@ -75,6 +75,8 @@ named either way: 12 of 15.
 | `tests/contract/state-machine-gesture.contract.test.ts` | %s (DFC-687) | DFC-687 |
 | `tests/contract/state-machine-gesture.contract.test.ts` | pointerPressed on entry %s (DFC-687) | DFC-687 |
 | `tests/contract/usecase-one-to-one.contract.test.ts` | T-062 | none |
+| `tests/system/cr-909-drawn-name-boxes.test.ts` | FR-383 / OC-6: no drawn name crosses a lowered actual that runs past its plan end | none |
+| `tests/system/cr-909-drawn-name-boxes.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
@@ -1023,6 +1025,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-858-a-real-drop-opens-a-grs-json-without-the-chooser.test.ts` | 13 | FR-067, FR-087 | - | T-024a | IC-1, OP-4, OP-11, OP-17, OP-19, QN-5, RS-14 | - | - | - | - |
 | `tests/system/cr-874-esc-in-three-fields-on-the-built-page.test.ts` | 4 | - | - | T-103, T-283 | IF-9, IN-4, WM-9 | - | - | - | - |
 | `tests/system/cr-903-the-scrollbar-thickness-follows-the-environment.test.ts` | 1 | - | - | T-025, T-206 | S-205, U-21 | - | - | - | - |
+| `tests/system/cr-909-drawn-name-boxes.test.ts` | 11 | FR-003, FR-025, FR-049, FR-080, FR-093, FR-383 | - | - | IC-3, IO-3, IO-4, IO-6, OC-1, OC-6, OP-19, S-228, S-246 | - | - | 2: none, none | - |
 | `tests/system/dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test.ts` | 3 | - | - | T-025, T-103 | MC-6, MH-4, MK-1, S-197 | - | - | - | - |
 | `tests/system/dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test.ts` | 3 | FR-023, FR-076, UC-010 | - | T-233 | IC-1, NT-1, RS-11, RS-25, RS-91 | - | - | - | - |
 | `tests/system/dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test.ts` | 1 | FR-095, FR-107 | - | T-245, T-267, T-270 | GA-5, GO-9, PE-8, QN-5 | - | - | - | - |

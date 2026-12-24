@@ -1,0 +1,156 @@
+{
+ "$schema": "https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json",
+ "grsJsonVersion": "1.0.0",
+ "writerBuiltAt": "2026-12-20T18:54:17Z",
+ "documentStamp": {
+  "scheduleDataUpdatedAt": "2026-12-24T16:09:18Z",
+  "documentUpdatedAt": "2026-12-24T16:09:18Z",
+  "fileSavedAt": "2026-12-24T16:09:27Z",
+  "lastEditedBy": {
+   "type": "user"
+  }
+ },
+ "documentSettings": {
+  "displayScaleRatio": 1,
+  "fontSizePreset": "medium",
+  "isThemeMonochrome": false,
+  "themeHue": "blue",
+  "isTimeOfDayVisible": false,
+  "dayWidthPx": 3.75,
+  "verticalZoom": {
+   "ratio": 1,
+   "automaticallyShownDepth": 1
+  },
+  "taskGroupPanelWidthPx": 188,
+  "isTaskGroupPanelWidthFixed": false,
+  "taskPlacementDirection": "bottomToTop",
+  "scheduleCanvasElements": {
+   "isPlanBarVisible": true,
+   "isActualBarVisible": false,
+   "isBaselineOutlineVisible": false,
+   "isAssigneeLabelVisible": false,
+   "isPercentCompleteLabelVisible": false,
+   "isProgressStatusMarkVisible": false,
+   "isPlanDatesVisible": false,
+   "isDependencyLineVisible": true,
+   "isProgressLineVisible": false,
+   "isDateGridLinesVisible": false,
+   "isTaskGroupGridLinesVisible": true
+  },
+  "delayDiagnosisSettings": {
+   "parentTaskProgressToleranceWorkingDays": 1
+  }
+ },
+ "scheduleData": {
+  "scheduleDataTimeZone": {
+   "utcOffset": "+09:00"
+  },
+  "sourceFormat": "grs",
+  "importedTopTaskOutlineLevel": 1,
+  "mspdiImportCount": 0,
+  "highestIssuedUid": 2,
+  "project": {
+   "creationDate": "2026-12-25T01:08:22",
+   "calendarUid": 1,
+   "weekStartDay": 1
+  },
+  "calendars": [
+   {
+    "uid": 1,
+    "name": "Standard",
+    "isBaseCalendar": true,
+    "weekDays": [
+     {
+      "dayType": 1,
+      "dayWorking": false
+     },
+     {
+      "dayType": 2,
+      "dayWorking": true
+     },
+     {
+      "dayType": 3,
+      "dayWorking": true
+     },
+     {
+      "dayType": 4,
+      "dayWorking": true
+     },
+     {
+      "dayType": 5,
+      "dayWorking": true
+     },
+     {
+      "dayType": 6,
+      "dayWorking": true
+     },
+     {
+      "dayType": 7,
+      "dayWorking": false
+     }
+    ]
+   }
+  ],
+  "tasks": [
+   {
+    "uid": 1,
+    "name": "テストと準備と考え事と",
+    "start": "2027-02-26T08:00:00",
+    "finish": "2027-04-07T17:00:00",
+    "percentComplete": 0,
+    "grs": {
+     "style": {
+      "taskShape": "rectangle",
+      "fill": {
+       "color": {
+        "type": "theme"
+       },
+       "opacityPercent": 100
+      },
+      "stroke": {
+       "color": {
+        "type": "theme"
+       },
+       "opacityPercent": 100,
+       "widthPx": 1
+      }
+     },
+     "taskGroupId": "72cdba04-796e-4694-98d3-44e767445395"
+    }
+   },
+   {
+    "uid": 2,
+    "name": "テスト",
+    "start": "2027-02-15T08:00:00",
+    "finish": "2027-02-22T17:00:00",
+    "percentComplete": 0,
+    "grs": {
+     "style": {
+      "taskShape": "rectangle",
+      "fill": {
+       "color": {
+        "type": "theme"
+       },
+       "opacityPercent": 100
+      },
+      "stroke": {
+       "color": {
+        "type": "theme"
+       },
+       "opacityPercent": 100,
+       "widthPx": 1
+      }
+     },
+     "taskGroupId": "72cdba04-796e-4694-98d3-44e767445395"
+    }
+   }
+  ],
+  "taskGroups": [
+   {
+    "id": "72cdba04-796e-4694-98d3-44e767445395",
+    "name": "Untitled",
+    "siblingIndex": 0
+   }
+  ]
+ }
+}
