@@ -602,16 +602,14 @@ function nameLabelLayoutOf(task: Task, kind: ShapeKind, reference: LabelReferenc
 /** @purity pure */
 function labeledLeftOf(
   kind: ShapeKind,
-  references: { readonly held: LabelReference; readonly drawn: LabelReference },
+  references: { readonly held: LabelReference; readonly planOnly: LabelReference },
   at: { readonly x: number; readonly actual: { readonly x: number } | null; readonly nameX: number; readonly outsideWidth: number },
-  shown: { readonly isActualShown: boolean; readonly isPlanShown: boolean },
 ): number {
   const { x, actual } = at
   // Trap: weigh the plan diamond whatever S-227 says, as Math.min(x, actual.x) does: a toggle must not move a lane (T-038).
   const heldAnchor = assigneeAnchorOf(kind, references.held, actual === null ? x : Math.min(x, actual.x), x)
-  const drawnStart = shown.isActualShown && actual !== null ? Math.min(x, actual.x) : x
-  const drawnAnchor = assigneeAnchorOf(kind, references.drawn, drawnStart, shown.isPlanShown ? x : null)
-  return Math.min(Math.min(heldAnchor, drawnAnchor) - at.outsideWidth, x, at.nameX)
+  const planOnlyAnchor = assigneeAnchorOf(kind, references.planOnly, x, x)
+  return Math.min(Math.min(heldAnchor, planOnlyAnchor) - at.outsideWidth, x, at.nameX)
 }
 
 // Spec: OC-3, IMPS-1950, OC-1
@@ -680,7 +678,6 @@ export function documentLayoutOf(
   // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
   const isYearShownInDates = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
   const isActualShown = isCanvasElementVisible(settings, 'isActualBarVisible')
-  const isPlanShown = isCanvasElementVisible(settings, 'isPlanBarVisible')
   const placements: TaskPlacement[] = []
   const taskGroupPlacements: TaskGroupPlacement[] = []
 
@@ -729,7 +726,8 @@ export function documentLayoutOf(
       const dummyReach = actualReach !== null || from === null ? null : dummyReachOf(kind, dummyBand, settings)
       const planRight = x + width
       const heldReference = labelReferenceOf(kind, { x, width }, fade, actual ?? dummyBand, settings)
-      const drawnReference = isActualShown ? heldReference : labelReferenceOf(kind, { x, width }, fade, null, settings)
+      const planOnlyReference = labelReferenceOf(kind, { x, width }, fade, null, settings)
+      const drawnReference = isActualShown ? heldReference : planOnlyReference
       const referenceEnd = drawnReference.x + drawnReference.width
       const laid = nameLabelLayoutOf(task, kind, drawnReference, referenceEnd, text, markerDiameter, settings)
       const markerAnchorX = laid.markerLeft
@@ -744,8 +742,8 @@ export function documentLayoutOf(
       const outsideWidth =
         outsideLabel === '' ? 0 : settings.assigneeLabelGap + outsideLabelWidth
       const deadlineX = deadlineXOf(task, kind, reader, originSerial, pxPerDay, originX)
-      const references = { held: heldReference, drawn: drawnReference }
-      const labeledX0 = labeledLeftOf(kind, references, { x, actual, nameX: laid.nameX, outsideWidth }, { isActualShown, isPlanShown })
+      const references = { held: heldReference, planOnly: planOnlyReference }
+      const labeledX0 = labeledLeftOf(kind, references, { x, actual, nameX: laid.nameX, outsideWidth })
       const labeled = { x0: labeledX0, x1: labeledX1 }
       // Why: OC-8 is never counted: the late count is shown only in the EZ-6 tip (TL-12), never drawn.
       const occupied = occupiedSpanOf(labeled, spread, deadlineX, markerDiameter)

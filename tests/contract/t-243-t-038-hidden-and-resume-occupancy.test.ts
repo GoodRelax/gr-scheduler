@@ -144,7 +144,7 @@ describe('T-243 IMPS-1949 / T-632 IMPS-866 -- hidden plan and actual keep their 
   })
 
   // Spec: OC-2, IMPS-1950, IMPS-1717
-  it('OC-2 / IMPS-1950: an arrow counts its percent label where drawn and where held, and never starts right of its plan', () => {
+  it('OC-2 / IMPS-1950: an arrow counts its percent label at both S-228 places in every view, and never starts right of its plan', () => {
     const arrow = scheduleOf([{ uid: 7, start: 10, finish: 20, name: 'Arrow', shape: 'arrow', extra: { actualStart: day(14), percentComplete: 40 } }])
     const labelOn = { 'scheduleCanvasElements.isPercentCompleteLabelVisible': true }
     const held = stageOf(arrow, labelOn).drawn(7).assigneeLabel
@@ -160,6 +160,11 @@ describe('T-243 IMPS-1949 / T-632 IMPS-866 -- hidden plan and actual keep their 
     }
     const moved = stageOf(arrow, { ...labelOn, [ACTUAL]: false }).drawn(7).assigneeLabel
     expect(moved?.x ?? Number.POSITIVE_INFINITY, 'premise: S-228 off moves the label left to the plan start').toBeLessThan(held.x)
+    for (const plan of [true, false]) {
+      const leftOf = (actualShown: boolean) => stageOf(arrow, { ...labelOn, [PLAN]: plan, [ACTUAL]: actualShown }).placed(7).occupiedX0
+      expect(leftOf(true), `plan ${plan}: S-228 leaves the label's room where it was`).toBeCloseTo(leftOf(false), 6)
+      expect(leftOf(true), `plan ${plan}: the room reaches the S-228 off place`).toBeLessThanOrEqual((moved?.x ?? 0) + 1e-9)
+    }
   })
 
   // Spec: IMPS-866
