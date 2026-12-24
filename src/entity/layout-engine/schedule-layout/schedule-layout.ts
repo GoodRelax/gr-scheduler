@@ -598,7 +598,23 @@ function nameLabelLayoutOf(task: Task, kind: ShapeKind, reference: LabelReferenc
   return labelLayoutOf(kind, reference, text, markerDiameter, hasShownMarks, outwardStart, settings)
 }
 
-// Spec: OC-3, IMPS-1950
+// Spec: OC-1, OC-2, IMPS-1949, FR-383
+/** @purity pure */
+function labeledLeftOf(
+  kind: ShapeKind,
+  references: { readonly held: LabelReference; readonly drawn: LabelReference },
+  at: { readonly x: number; readonly actual: { readonly x: number } | null; readonly nameX: number; readonly outsideWidth: number },
+  shown: { readonly isActualShown: boolean; readonly isPlanShown: boolean },
+): number {
+  const { x, actual } = at
+  // Trap: weigh the plan diamond whatever S-227 says, as Math.min(x, actual.x) does: a toggle must not move a lane (T-038).
+  const heldAnchor = assigneeAnchorOf(kind, references.held, actual === null ? x : Math.min(x, actual.x), x)
+  const drawnStart = shown.isActualShown && actual !== null ? Math.min(x, actual.x) : x
+  const drawnAnchor = assigneeAnchorOf(kind, references.drawn, drawnStart, shown.isPlanShown ? x : null)
+  return Math.min(Math.min(heldAnchor, drawnAnchor) - at.outsideWidth, x, at.nameX)
+}
+
+// Spec: OC-3, IMPS-1950, OC-1
 /** @purity pure */
 function labeledRightOf(kind: ShapeKind, planRight: number, referenceEnd: number, nameRight: number): number {
   return isThinLineShape(kind) ? Math.max(planRight, nameRight) : Math.max(planRight, referenceEnd, nameRight)
@@ -640,7 +656,7 @@ function laneTopsOf(laneHeights: readonly number[], y: number, laneGap: number, 
   return tops
 }
 
-// Spec: T-068, LC-3, IMPS-2051, VG-6, IMPS-1322, IMPS-1941, IMPS-1945, IMPS-1949, IMPS-1950, OC-6, OC-8, ST-1, ST-10, ST-3, ST-4, ST-5, ST-6, ST-8, ST-9, IMPS-770, IMPS-777, IMPS-779, TD-4, TD-5, IMPS-543, IMPS-171, IMPS-172, IMPS-173, IMPS-174, IMPS-179, IMPS-792, AS-2, IMPS-919, IMPS-1685, IMPS-1915, IMPS-928, IMPS-866, NG-6, NG-8
+// Spec: T-068, LC-3, IMPS-2051, VG-6, IMPS-1322, IMPS-1941, IMPS-1945, IMPS-1949, IMPS-1950, OC-1, OC-2, FR-383, IMPS-2099, IMPS-2100, S-651, OC-6, OC-8, ST-1, ST-10, ST-3, ST-4, ST-5, ST-6, ST-8, ST-9, IMPS-770, IMPS-777, IMPS-779, TD-4, TD-5, IMPS-543, IMPS-171, IMPS-172, IMPS-173, IMPS-174, IMPS-179, IMPS-792, AS-2, IMPS-919, IMPS-1685, IMPS-1915, IMPS-928, IMPS-866, NG-6, NG-8
 /** @purity pure */
 export function documentLayoutOf(
   schedule: ScheduleData,
@@ -663,6 +679,8 @@ export function documentLayoutOf(
   const { originDay, originSerial, originX, undatedX } = documentOriginOf(regions, firstDatedEdgeOf(reader, rows, membersByGroup, shownTaskUids), pxPerDay)
   // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
   const isYearShownInDates = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
+  const isActualShown = isCanvasElementVisible(settings, 'isActualBarVisible')
+  const isPlanShown = isCanvasElementVisible(settings, 'isPlanBarVisible')
   const placements: TaskPlacement[] = []
   const taskGroupPlacements: TaskGroupPlacement[] = []
 
@@ -710,35 +728,25 @@ export function documentLayoutOf(
       const dummyBand = dummyBandOf(kind, { x, width }, markerDiameter, { pxPerDay, isTimeOfDayVisible: reader.isTimeOfDayVisible })
       const dummyReach = actualReach !== null || from === null ? null : dummyReachOf(kind, dummyBand, settings)
       const planRight = x + width
-      // Trap: read no toggle here but S-63, which the drawing side reads: a toggle must not move a lane (T-038).
-      const reference = labelReferenceOf(
-        kind,
-        { x, width },
-        fade,
-        actual ?? dummyBand,
-        settings,
-      )
-      const referenceEnd = reference.x + reference.width
-      const laid = nameLabelLayoutOf(task, kind, reference, referenceEnd, text, markerDiameter, settings)
+      const heldReference = labelReferenceOf(kind, { x, width }, fade, actual ?? dummyBand, settings)
+      const drawnReference = isActualShown ? heldReference : labelReferenceOf(kind, { x, width }, fade, null, settings)
+      const referenceEnd = drawnReference.x + drawnReference.width
+      const laid = nameLabelLayoutOf(task, kind, drawnReference, referenceEnd, text, markerDiameter, settings)
       const markerAnchorX = laid.markerLeft
       const placement: LabelPlacement = laid.isFitting ? 'inside' : 'right'
       const labelX = laid.nameX
-      const labeledX1 = labeledRightOf(kind, planRight, referenceEnd, laid.nameX + text)
+      const nameRoom = font * NOT_STORED_LABEL_SIZES['S-651']
+      const labeledX1 = labeledRightOf(kind, planRight, heldReference.x + heldReference.width, laid.nameX + text + nameRoom)
       // Trap: never condition this on planActualDisplay: a toggle must not move a Task (T-038).
       const spread = actual !== null && actualPlacementOf(kind) === 'inside' ? actual : null
       const outsideLabel = shownOutsideLabelOf(task, settings, assigneeLabels)
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
         outsideLabel === '' ? 0 : settings.assigneeLabelGap + outsideLabelWidth
-      // Trap: weigh the plan diamond whatever S-227 says, as Math.min(x, actual.x) does: a toggle must not move a lane (T-038).
-      const assigneeAnchor = assigneeAnchorOf(
-        kind,
-        reference,
-        actual === null ? x : Math.min(x, actual.x),
-        x,
-      )
       const deadlineX = deadlineXOf(task, kind, reader, originSerial, pxPerDay, originX)
-      const labeled = { x0: assigneeAnchor - outsideWidth, x1: labeledX1 }
+      const references = { held: heldReference, drawn: drawnReference }
+      const labeledX0 = labeledLeftOf(kind, references, { x, actual, nameX: laid.nameX, outsideWidth }, { isActualShown, isPlanShown })
+      const labeled = { x0: labeledX0, x1: labeledX1 }
       // Why: OC-8 is never counted: the late count is shown only in the EZ-6 tip (TL-12), never drawn.
       const occupied = occupiedSpanOf(labeled, spread, deadlineX, markerDiameter)
       return { task, kind, glyph, oneDay, outline, x, width, named, font, placement, actual, labelX,
@@ -1006,10 +1014,14 @@ export const NOT_STORED_LABEL_SIZES: {
   readonly 'S-196': number
   readonly 'S-233': number
   readonly 'S-325': number
+  readonly 'S-650': number
+  readonly 'S-651': number
 } = {
   'S-196': 2,
   'S-233': 1.5,
   'S-325': 0.85,
+  'S-650': 1.09,
+  'S-651': 0.5,
 }
 
 // Spec: T-206

@@ -896,7 +896,7 @@ export function pictureHeadOf(inputs: SvgInputs, drawn: PictureDrawing): string 
   )
 }
 
-// Spec: FR-080, T-020, T-076, FR-105, BL-3, IMPS-1450, IMPS-1412, IMPS-1622, IMPS-1623, IMPS-1739, IMPS-1740, IMPS-1741, IMPS-1743, IMPS-1744, ZO-1, ZO-11, ZO-12, ZO-1a, ZO-4, ZO-7, EP-6, GD-7, IMPS-1446
+// Spec: FR-080, T-020, T-076, FR-105, BL-3, IMPS-1450, IMPS-1412, IMPS-1622, IMPS-1623, IMPS-1739, IMPS-1740, IMPS-1741, IMPS-1743, IMPS-1744, ZO-1, ZO-11, ZO-12, ZO-1a, ZO-4, ZO-7, EP-6, GD-7, IMPS-1446, IMPS-2101
 // Trap: snapshot-source.ts reads Parameters<typeof svgFromSchedule>[3] and [4] by position; insert no parameter ahead of regions.
 /** @purity pure */
 export function svgFromSchedule(

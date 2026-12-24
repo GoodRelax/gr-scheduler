@@ -57,7 +57,7 @@ import {
 } from '../../entity/document-model/selection/selection'
 import {
   clockTextOf,
-  labelUnits,
+  labelWidth,
   MORE_ASSIGNEES_MARK,
   lengthTextOf,
   planDateText,
@@ -715,11 +715,11 @@ export function dateEntryWidthOf(isDateTime: boolean): number {
   return isDateTime ? NOT_STORED_PROPERTY_CONTROL_SIZES['S-590'] : NOT_STORED_PROPERTY_CONTROL_SIZES['S-589']
 }
 
-// Spec: FR-006, FR-093, S-199, IMPS-41, IMPS-42
+// Spec: FR-006, FR-093, S-199, IMPS-41, IMPS-42, IMPS-51
 /** @purity pure */
 export function widthOf(text: string, choices: readonly string[] | null, labelCoef: number): number {
-  const widest = (choices ?? []).reduce((most, one) => Math.max(most, labelUnits(one)), labelUnits(text))
-  return widest * labelCoef + NOT_STORED_PROPERTY_CONTROL_SIZES['S-199']
+  const widest = (choices ?? []).reduce((most, one) => Math.max(most, labelWidth(one, 1, { labelCoef })), labelWidth(text, 1, { labelCoef }))
+  return widest + NOT_STORED_PROPERTY_CONTROL_SIZES['S-199']
 }
 
 // Spec: AS-5, AS-6

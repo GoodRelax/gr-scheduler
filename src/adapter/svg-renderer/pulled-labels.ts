@@ -111,7 +111,7 @@ function laneKeyOf(placed: Placed): string {
   return `${placed.taskGroupId}|${placed.stack}`
 }
 
-// Spec: IMPS-2039, IMPS-2052, LF-19
+// Spec: IMPS-2039, IMPS-2052, LF-19, IMPS-2102
 /** @purity pure */
 function isReaching(one: Pulling, lefts: ReadonlyMap<string, readonly { readonly uid: number; readonly left: number }[]>,
                     edge: number): boolean {

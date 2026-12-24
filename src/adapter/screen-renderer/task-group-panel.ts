@@ -24,7 +24,6 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
-  charUnits,
   groupDepthLimit,
   isDroppedByShowMode,
   keptInViewByShowMode,
@@ -94,7 +93,7 @@ export function taskGroupTitleFontPxOf(depth: number, settings: DocumentSettings
   return depth === 1 ? drawn.taskGroupTitleFont * drawn.taskGroupTitleTopScale : drawn.taskGroupTitleFont
 }
 
-// Spec: IMPS-1962, IMPS-1967, IMPS-1970
+// Spec: IMPS-1962, IMPS-1967, IMPS-1970, FR-093
 /** @purity pure */
 function labelCutToFit(
   text: string,
@@ -104,14 +103,13 @@ function labelCutToFit(
 ): string {
   if (labelWidth(text, fontSizePx, settings) <= availableWidthPx) return text
 
-  const unitWidthPx = fontSizePx * settings.labelCoef
   const widthForKeptPx = availableWidthPx - labelWidth(TRUNCATION_MARK, fontSizePx, settings)
-  let units = 0
+  let keptWidthPx = 0
   let kept = ''
   for (const character of text) {
-    const grown = units + charUnits(character)
-    if (grown * unitWidthPx > widthForKeptPx) break
-    units = grown
+    const grown = keptWidthPx + labelWidth(character, fontSizePx, settings)
+    if (grown > widthForKeptPx) break
+    keptWidthPx = grown
     kept += character
   }
   return kept + TRUNCATION_MARK

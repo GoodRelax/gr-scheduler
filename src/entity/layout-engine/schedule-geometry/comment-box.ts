@@ -11,7 +11,7 @@ import {
   type LeaderTarget,
   type ScheduleData,
 } from '../../document-model/schedule/schedule'
-import { charUnits, labelUnits, xOfInstant, type ScheduleLayout } from '../schedule-layout/schedule-layout'
+import { charUnits, labelWidth, xOfInstant, type ScheduleLayout } from '../schedule-layout/schedule-layout'
 import { drawnAnnotationNumber, opacityOf } from './highlight-box'
 import {
   point,
@@ -282,14 +282,14 @@ function wrappedLines(text: string, limit: number): readonly string[] {
   return out
 }
 
-// Spec: IMPS-1027, IMPS-1029
-// Why: an empty or null text estimates 0 units, so it takes the box's own font size as its floor, never one full-width
-// character: that one is scaled by S-30 and would move the floor with a document setting (FR-097).
+// Spec: IMPS-1027, IMPS-1029, FR-093
+// Why: an empty or null text estimates 0 wide, so it takes the box's own font size as its floor, never one full-width
+// character: that one is scaled by S-650 and would move the floor with the coefficient (IMPS-1029).
 /** @purity pure */
-function textWidthOf(lines: readonly string[], fontSize: number, labelCoef: number): number {
+function textWidthOf(lines: readonly string[], fontSize: number, settings: DrawnSettings): number {
   let widest = 0
-  for (const line of lines) widest = Math.max(widest, labelUnits(line))
-  return widest === 0 ? fontSize : widest * fontSize * labelCoef
+  for (const line of lines) widest = Math.max(widest, labelWidth(line, fontSize, settings))
+  return widest === 0 ? fontSize : widest
 }
 
 // Spec: FR-019, FR-097, IMPS-827, IMPS-837, IMPS-803, IMPS-1027, IMPS-1030, IMPS-1032, IMPS-853, IMPS-855, TV-4
@@ -309,7 +309,7 @@ export function commentGeometry(
     const offset = box.bodyOffsetPx
     const fontSize = drawnAnnotationNumber(box.style.font.sizePx, 'S-624')
     const pad = settings.commentBoxPad
-    const width = textWidthOf(lines, fontSize, settings.labelCoef) + 2 * pad
+    const width = textWidthOf(lines, fontSize, settings) + 2 * pad
     const height = lines.length * fontSize + 2 * pad
     out.push({
       id: box.id,
