@@ -2082,7 +2082,12 @@ NOT_STORED_TARGETS = {
     # planned dates at the name's size times S-325 for T-273's fit and OC-1,
     # and this is the unit that measures them; the renderer draws the dates'
     # <tspan> at the same factor and reads it from this unit's public entry.
-    'NOT_STORED_LABEL_SIZES': (['S-196', 'S-233', 'S-325'],
+    # ⭐ CR-909: S-650 (the full-width coefficient of FR-093) and S-651 (the
+    # room OC-1 adds after the name label's right end) ride the same constant.
+    # This is the unit that estimates and places the label, and both rows'
+    # notes give S-233's reason for not being kept (the document holds no
+    # typeface).
+    'NOT_STORED_LABEL_SIZES': (['S-196', 'S-233', 'S-325', 'S-650', 'S-651'],
                                DRAWN_INTO_THE_EXPORTED_PICTURE_FROM_THE_SHAPE),
     # ⭐ CR-551: FR-055's fit leaves S-332 of the Task Group Lanes's width free on each
     # side. ⛔ A NEW CONSTANT: its subject is the fit, which fitZoom in

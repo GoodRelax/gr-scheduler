@@ -7,6 +7,7 @@ import { day, scheduleOf, settingNumber, stageOf, type Stage, type TaskSeed } fr
 
 const DRAW_RATIO = settingNumber('T-206', 'S-236')
 const S_32 = settingNumber('T-201', 'S-32')
+const S_651 = settingNumber('T-206', 'S-651')
 
 const PLAN = 'scheduleCanvasElements.isPlanBarVisible'
 const ACTUAL = 'scheduleCanvasElements.isActualBarVisible'
@@ -41,7 +42,7 @@ describe('T-038 OC-4 -- the resume icon is not in the occupied span', () => {
     const placed = stage.placed(1)
     const planEnd = placed.x + placed.width
     expect(resume.box.x, 'premise: the icon stands right of the plan end').toBeGreaterThan(planEnd)
-    expect(placed.occupiedX1).toBeCloseTo(Math.max(planEnd, placed.labelX + placed.labelTextWidth), 6)
+    expect(placed.occupiedX1).toBeCloseTo(Math.max(planEnd, placed.labelX + placed.labelTextWidth + placed.labelFontSize * S_651), 6)
     expect(placed.occupiedX1).toBeLessThan(resume.box.x)
   })
 })
@@ -74,15 +75,96 @@ describe('T-243 IMPS-1948 / IMPS-1951 -- one switch for both marks, and no room 
 
 describe('T-243 IMPS-1949 / T-632 IMPS-866 -- hidden plan and actual keep their occupancy and band height', () => {
   const drawnAll = stageOf(schedule)
-  const cases = [
-    ['plan hidden', { [PLAN]: false }],
+  const actualCases = [
     ['actual hidden', { [ACTUAL]: false }],
     ['both hidden', { [PLAN]: false, [ACTUAL]: false }],
   ] as const
 
+  // Spec: IMPS-1949, IMPS-866, OC-1
+  it('IMPS-1949 / IMPS-866: plan hidden -- the stacks, the occupied spans, the names and the band height are those drawn', () => {
+    expect(footprintOf(stageOf(schedule, { [PLAN]: false }))).toEqual(footprintOf(drawnAll))
+  })
+
+  // Why: the right end is the drawn extent of what S-228 hid, or the moved name plus its room, whichever is farther.
+  // Spec: IMPS-1949, IMPS-866, OC-1, IMPS-1950
+  it.each(actualCases)('IMPS-1949 / IMPS-866: %s -- the room the hidden actual and dummy took while drawn stays in the occupied span', (_name, over) => {
+    const hidden = stageOf(schedule, over)
+    for (const uid of [1, 2, 3, 4]) {
+      const shown = drawnAll.placed(uid)
+      const kept = hidden.placed(uid)
+      const label = hidden.drawn(uid).label
+      if (label === null) throw new Error(`premise: task ${uid} draws its name`)
+      const actual = drawnAll.drawn(uid).actual
+      const heldRight = Math.max(
+        shown.x + shown.width,
+        ...(actual !== null && actual.form === 'outline' ? actual.points.map((one) => one.x) : []),
+        ...drawnAll.drawn(uid).dummies.map((one) => one.ink.x + one.ink.width),
+      )
+      expect(kept.occupiedX0, `task ${uid}: the left end is the one drawn`).toBeCloseTo(shown.occupiedX0, 6)
+      expect(kept.occupiedX1, `task ${uid}: the right end`).toBeCloseTo(
+        Math.max(heldRight, label.x + label.width + kept.labelFontSize * S_651), 6)
+    }
+    expect(drawnAll.drawn(3).dummies.length, 'premise: the unstarted task drew a dummy to keep').toBeGreaterThan(0)
+    expect(hidden.drawn(1).label?.x, 'premise: the stopped task\'s name moved right with the plan reference')
+      .toBeGreaterThan(drawnAll.drawn(1).label?.x ?? Number.POSITIVE_INFINITY)
+  })
+
   // Spec: IMPS-1949, IMPS-866
-  it.each(cases)('IMPS-1949 / IMPS-866: %s -- the stacks, the occupied spans and the band height are those drawn', (_name, over) => {
-    expect(footprintOf(stageOf(schedule, over))).toEqual(footprintOf(drawnAll))
+  it.each(actualCases)('IMPS-1949 / IMPS-866: %s -- while the stacks stay, the band height is the one drawn', (_name, over) => {
+    const hidden = stageOf(schedule, over)
+    const stacksOf = (stage: Stage) => stage.layout.placements.map((one) => [one.taskUid, one.stack])
+    expect(stacksOf(hidden), 'premise: the moved names regroup nothing here').toEqual(stacksOf(drawnAll))
+    expect(footprintOf(hidden).bands).toEqual(footprintOf(drawnAll).bands)
+  })
+
+  const lateSeeds = (shape: 'rectangle' | 'chevron'): TaskSeed[] => [
+    { uid: 5, start: 5, finish: 8, name: 'A', shape, extra: { actualStart: day(6), actualFinish: day(30) } },
+    { uid: 6, start: 14, finish: 16, name: 'B', shape: 'rectangle' },
+  ]
+
+  // Spec: IMPS-1949, IMPS-1950, OC-5
+  it.each(['rectangle', 'chevron'] as const)('IMPS-1949: %s -- an actual running far past the plan and the name keeps its room while S-228 hides it', (shape) => {
+    const late = scheduleOf(lateSeeds(shape))
+    const shown = stageOf(late)
+    const actual = shown.drawn(5).actual
+    if (actual === null || actual.form !== 'outline') throw new Error('premise: the late actual is an outline')
+    const actualRight = Math.max(...actual.points.map((one) => one.x))
+    const next = shown.placed(6)
+    expect(actualRight, 'premise: the actual runs past the next plan start').toBeGreaterThan(next.x)
+    expect(shown.placed(5).stack, 'premise: the late actual keeps the next task off its stack').not.toBe(next.stack)
+    for (const over of [{ [ACTUAL]: false }, { [PLAN]: false, [ACTUAL]: false }]) {
+      const hidden = stageOf(late, over)
+      const kept = hidden.placed(5)
+      const label = hidden.drawn(5).label
+      if (label === null) throw new Error('premise: the name is drawn')
+      expect(label.x + label.width + kept.labelFontSize * S_651, 'premise: the moved name ends before the hidden actual').toBeLessThan(actualRight)
+      expect(kept.occupiedX1, 'the hidden actual keeps its right end').toBeGreaterThanOrEqual(actualRight - 1e-9)
+      expect(kept.stack, 'the next task stays off the hidden actual').not.toBe(hidden.placed(6).stack)
+    }
+  })
+
+  // Spec: OC-2, IMPS-1946, IMPS-1717
+  it('OC-2 / IMPS-1946: an arrow counts its percent label at both S-228 places in every view, and never starts right of its plan', () => {
+    const arrow = scheduleOf([{ uid: 7, start: 10, finish: 20, name: 'Arrow', shape: 'arrow', extra: { actualStart: day(14), percentComplete: 40 } }])
+    const labelOn = { 'scheduleCanvasElements.isPercentCompleteLabelVisible': true }
+    const held = stageOf(arrow, labelOn).drawn(7).assigneeLabel
+    if (held === null) throw new Error('premise: the percent label is drawn with everything shown')
+    for (const over of [{}, { [ACTUAL]: false }, { [PLAN]: false }, { [PLAN]: false, [ACTUAL]: false }]) {
+      const stage = stageOf(arrow, { ...labelOn, ...over })
+      const placed = stage.placed(7)
+      const drawn = stage.drawn(7).assigneeLabel
+      if (drawn === null) throw new Error('premise: the percent label is drawn')
+      expect(placed.occupiedX0, `${JSON.stringify(over)}: where drawn`).toBeLessThanOrEqual(drawn.x + 1e-9)
+      expect(placed.occupiedX0, `${JSON.stringify(over)}: where held`).toBeLessThanOrEqual(held.x + 1e-9)
+      expect(placed.occupiedX0, `${JSON.stringify(over)}: the plan's left end`).toBeLessThanOrEqual(placed.x + 1e-9)
+    }
+    const moved = stageOf(arrow, { ...labelOn, [ACTUAL]: false }).drawn(7).assigneeLabel
+    expect(moved?.x ?? Number.POSITIVE_INFINITY, 'premise: S-228 off moves the label left to the plan start').toBeLessThan(held.x)
+    for (const plan of [true, false]) {
+      const leftOf = (actualShown: boolean) => stageOf(arrow, { ...labelOn, [PLAN]: plan, [ACTUAL]: actualShown }).placed(7).occupiedX0
+      expect(leftOf(true), `plan ${plan}: S-228 leaves the label's room where it was`).toBeCloseTo(leftOf(false), 6)
+      expect(leftOf(true), `plan ${plan}: the room reaches the S-228 off place`).toBeLessThanOrEqual((moved?.x ?? 0) + 1e-9)
+    }
   })
 
   // Spec: IMPS-866
@@ -123,5 +205,56 @@ describe('T-243 IMPS-1949 / T-632 IMPS-866 -- hidden plan and actual keep their 
     const withActual = stageOf(scheduleOf([seeds[1] as TaskSeed]))
     const without = stageOf(scheduleOf([{ ...(seeds[1] as TaskSeed), extra: {} }]))
     expect(without.layout.taskGroups[0]?.height).toBeCloseTo(withActual.layout.taskGroups[0]?.height ?? -1, 6)
+  })
+})
+
+describe('T-038 OC-1 (CR-909) -- the name label counts where it is drawn, and S-651 of its size after it', () => {
+  const views = [
+    ['all shown', {}],
+    ['plan hidden', { [PLAN]: false }],
+    ['actual hidden', { [ACTUAL]: false }],
+    ['both hidden', { [PLAN]: false, [ACTUAL]: false }],
+    ['marks hidden', { [MARKS]: false }],
+    ['marks and actual hidden', { [MARKS]: false, [ACTUAL]: false }],
+  ] as const
+
+  // Spec: OC-1, IMPS-1950, IMPS-2099
+  it.each(views)('OC-1: %s -- the laid name starts where it is drawn and its room is inside the occupied span', (_name, over) => {
+    const stage = stageOf(schedule, over)
+    for (const uid of [1, 2, 3, 4]) {
+      const placed = stage.placed(uid)
+      const label = stage.drawn(uid).label
+      if (label === null) throw new Error(`premise: task ${uid} draws its name`)
+      expect(placed.labelX, `task ${uid}: laid where drawn`).toBeCloseTo(label.x, 6)
+      expect(placed.occupiedX1, `task ${uid}: the room after the name`)
+        .toBeGreaterThanOrEqual(label.x + label.width + placed.labelFontSize * S_651 - 1e-9)
+    }
+  })
+
+  // Why: SCN-159's two tasks, unstarted, at a zoom where the name moved by S-228 reaches the next plan.
+  const review = scheduleOf([
+    { uid: 1, start: 41, finish: 45, name: '基本設計レビュー' },
+    { uid: 2, start: 58, finish: 61, name: '結合試験準備' },
+  ])
+  const narrow = { dayWidthPx: 8 }
+
+  // Spec: OC-1, IMPS-2099, IMPS-2100, ST-9, FR-383
+  it('OC-1 / IMPS-2100: S-228 off moves the name past the plan, so the next task takes a new stack and the band grows', () => {
+    const shown = stageOf(review, narrow)
+    const hidden = stageOf(review, { ...narrow, [ACTUAL]: false })
+    expect([shown.placed(1).stack, shown.placed(2).stack], 'premise: with the actual shown, one stack holds both').toEqual([0, 0])
+    expect(hidden.placed(1).stack).not.toBe(hidden.placed(2).stack)
+    expect(hidden.layout.taskGroups[0]?.stackCount).toBe(2)
+    expect(hidden.layout.taskGroups[0]?.height ?? 0).toBeGreaterThan(shown.layout.taskGroups[0]?.height ?? Number.POSITIVE_INFINITY)
+    for (const stage of [shown, hidden]) {
+      const name = stage.drawn(1).label
+      const next = stage.placed(2)
+      const nextName = stage.drawn(2).label
+      if (name === null || nextName === null) throw new Error('premise: both names are drawn')
+      const crossesSpan = (x0: number, x1: number) => name.x + name.width > x0 && name.x < x1
+      const sharesStack = stage.placed(1).stack === next.stack
+      expect(sharesStack && crossesSpan(next.x, next.x + next.width), 'the name crosses the next plan in its stack').toBe(false)
+      expect(sharesStack && crossesSpan(nextName.x, nextName.x + nextName.width), 'the name crosses the next name in its stack').toBe(false)
+    }
   })
 })

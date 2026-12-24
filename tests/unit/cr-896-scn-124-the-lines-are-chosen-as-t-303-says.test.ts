@@ -16,7 +16,7 @@ interface RecordedPlace {
   readonly routes: string
 }
 
-// Why: made by develop 26e38174 (geometryFromLayout over layoutFromSchedule at each place), before the shapes left the view.
+// Why: made as develop 26e38174 made it (the shapes laid afresh at each place, not held); remade for CR-909's name widths.
 const RECORD = JSON.parse(readFileSync('tests/fixtures/cr-896-dependency-lines-golden.json', 'utf8')) as Record<string, {
   readonly landedKeys: readonly string[]
   readonly places: readonly RecordedPlace[]
