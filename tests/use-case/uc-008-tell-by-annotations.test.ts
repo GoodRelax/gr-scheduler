@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { DROP_STEPS, VIEWPORT, bandAt, dayAxis, dayNumber, drag, enableAgentApi, figureBox, launch, press, pressRowControl, readDocument, settle } from './uc-harness'
 import { grabSizesOf } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
+import { bare, specTable } from '../contract/spec-table'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -14,12 +15,22 @@ const OFFSET = { dx: 60, dy: -40 }
 // (T-023b), so a fixed point breaks whenever the sample moves a bar under it (DFC-2132).
 // Trap: a grab area reaches up to 12 px past a bar (S-250 and kin), so the band must also lie under every point that far away (CR-873).
 const GRAB_REACH = Math.max(...Object.values(grabSizesOf())) + 1
-const bareSpotNear = (page: Page, near: { x: number; y: number }): Promise<{ x: number; y: number }> =>
-  page.evaluate(({ x, y, reach }) => {
+// Why: SCN-29 drags the body S-600 right and up of the anchor (CM-46) by OFFSET; SCN-30 double-clicks it there, clear of the palette.
+const S_600 = Number(/\d+/.exec(bare(specTable('T-217').rows.find((row) => row.id === 'S-600')?.cells[2] ?? ''))?.[0])
+const BODY_AT = { dx: S_600 + OFFSET.dx, dy: -S_600 + OFFSET.dy }
+if (!Number.isFinite(S_600)) throw new Error('table T-217 row S-600 holds no number')
+const bareSpotNear = (page: Page, near: { x: number; y: number }, landing: { dx: number; dy: number } | null = null): Promise<{ x: number; y: number }> =>
+  page.evaluate(({ x, y, reach, landing }) => {
     const isBand = (px: number, py: number): boolean =>
       /^task-group-.*-band$/.test(document.elementFromPoint(px, py)?.getAttribute('data-figure') ?? '')
+    const palette = document.querySelector('[data-role="Command Palette"]')?.getBoundingClientRect() ?? null
+    const margin = 2 * reach
+    const isClearOfPalette = (px: number, py: number): boolean =>
+      landing === null || palette === null || palette.width === 0 ||
+      px + landing.dx + margin < palette.left || px + landing.dx - margin > palette.right ||
+      py + landing.dy + margin < palette.top || py + landing.dy - margin > palette.bottom
     const isBare = (px: number, py: number): boolean =>
-      [-reach, 0, reach].every((ox) => [-reach, 0, reach].every((oy) => isBand(px + ox, py + oy)))
+      isClearOfPalette(px, py) && [-reach, 0, reach].every((ox) => [-reach, 0, reach].every((oy) => isBand(px + ox, py + oy)))
     // Why: the task group under the point is tried first; a bar can fill a whole task group, so nearby task groups follow.
     for (let row = 0; row < 30; row++) {
       for (const dy of [row * 10, -row * 10]) {
@@ -31,7 +42,7 @@ const bareSpotNear = (page: Page, near: { x: number; y: number }): Promise<{ x: 
       }
     }
     throw new Error('no bare spot near ' + x + ',' + y)
-  }, { ...near, reach: GRAB_REACH })
+  }, { ...near, reach: GRAB_REACH, landing })
 
 const cornerRadius = async (page: Page, id: string): Promise<number> => Number(await page.locator('[data-figure="box-' + id + '"]').getAttribute('rx'))
 
@@ -40,7 +51,7 @@ test('SCN-29 SCN-30 SCN-31 SCN-33 UC-008 tell by annotations (FR-019, T-023b AR-
   await launch(page)
   await enableAgentApi(page)
   let commentId = ''
-  const ANCHOR = await bareSpotNear(page, ANCHOR_NEAR)
+  const ANCHOR = await bareSpotNear(page, ANCHOR_NEAR, BODY_AT)
   const RANGE_FROM = await bareSpotNear(page, RANGE_FROM_NEAR)
   let anchorTaskGroup: string | null = null
 
