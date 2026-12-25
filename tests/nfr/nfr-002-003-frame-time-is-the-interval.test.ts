@@ -391,8 +391,14 @@ const BARE_SPOT_PROBE_STEP_PX = 2
 // Spec: FR-104, T-266, T-206
 /** @purity semi-pure-mutable */
 function widestGrabMarginPx(): number {
-  const cited = T266.rows.flatMap((row) => row.cells.join(' ').match(/\bS-\d+\b/g) ?? [])
-  const reaches = cited.map((id) => Number(/^(\d+(?:\.\d+)?)px$/.exec((rowOf(T206, id).cells[1] ?? '').trim())?.[1] ?? 0))
+  const cited = [...new Set(T266.rows.flatMap((row) => row.cells.join(' ').match(/\bS-\d+\b/g) ?? []))]
+  const reaches = cited.map((id) => {
+    const stated = (rowOf(T206, id).cells[1] ?? '').trim()
+    const px = /^(\d+(?:\.\d+)?)\s*px\b/.exec(stated)
+    if (px !== null) return Number(px[1])
+    if (/^\d+(?:\.\d+)?\s*\u00d7/.test(stated)) return 0
+    throw new Error(`table T-206 row ${id}, cited by table T-266, states its grab margin in no form this file reads: ${stated}`)
+  })
   const widest = Math.max(0, ...reaches)
   if (widest === 0) throw new Error('table T-266 cites no grab margin that table T-206 states in px')
   return widest
