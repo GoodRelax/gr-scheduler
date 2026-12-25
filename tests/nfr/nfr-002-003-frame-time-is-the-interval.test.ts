@@ -116,10 +116,52 @@ const FRAME_PROBE = `(() => {
 // comes at the harness's rate, so a stretch no denser than its input is named input-bound.
 const INPUT_BOUND = 'input-bound'
 
+// Spec: MK-7, MC-8
+// Why: DFC-4070 -- bursts let each run fold other moves into a frame, so the pan drew 250 to
+// 2,900 elements; this records when each move came and what each frame of the walk drew.
+// Trap: installed BEFORE FRAME_PROBE, so the count runs outside the time FRAME_PROBE
+// calls inside the redraw call.
+const PAN_PROBE = `(() => {
+  const state = { arrivals: [], drawn: [], counting: false };
+  const raw = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = function (callback) {
+    return raw(function (stamp) {
+      try {
+        callback(stamp);
+      } finally {
+        if (state.counting) {
+          const drawing = document.querySelector(${JSON.stringify(DRAWN_SVG)});
+          state.drawn.push([stamp, drawing === null ? -1 : drawing.getElementsByTagName('*').length]);
+        }
+      }
+    });
+  };
+  window.addEventListener('pointermove', function (event) {
+    state.arrivals.push([event.timeStamp, performance.now()]);
+  }, { capture: true, passive: true });
+  Object.defineProperty(window, '__grsPanProbe', { value: state });
+})();`
+
+// Spec: MK-7
+// Why: the points are the curve the burst drive used, one point per move; 352 moves run the
+// slower (vertical) swing round four times, so every run covers the same ground.
+const PAN_STEPS = 352
+
+// Why: past one frame in 20 waiting on the harness's next move (framesHeldByHarness), the
+// number is the harness's pace, not the application's.
+const PAN_HELD_SHARE_CEILING = 0.05
+
 interface Frame {
   readonly stamp: number
   readonly enter: number
   readonly inside: number
+  readonly leave: number
+}
+
+interface PacedRecord {
+  readonly names: readonly string[]
+  readonly arrivals: readonly [number, number][]
+  readonly drawn: readonly [number, number][]
 }
 
 interface Segment {
@@ -134,6 +176,11 @@ interface Segment {
   readonly inputs: number
   readonly inputMean: number
   readonly inputBound: boolean
+  readonly paced: boolean
+  readonly heldByHarness: number
+  readonly drawnLeast: number
+  readonly drawnMedian: number
+  readonly drawnMost: number
 }
 
 /** @purity pure */
@@ -222,6 +269,7 @@ test.beforeAll(async () => {
   const context = await browser.newContext({ viewport: BASE_SCREEN })
   const page = await context.newPage()
   try {
+    await page.addInitScript(PAN_PROBE)
     await page.addInitScript(FRAME_PROBE)
     await page.goto(pathToFileURL(SHIPPED_BUILD).href)
     await readSettledDrawnSvg(page)
@@ -439,6 +487,70 @@ async function driveColumnBorder(page: Page, cdp: Cdp, perBurst: number): Promis
   }
 }
 
+const PAN_STRETCH = 'MK-7 pan'
+
+// Spec: MK-7, PTD-1, MC-8
+// Why: the browser answers a move once the page is handed it at a frame's start, so awaiting
+// each move makes frame k draw point k, while the next move already waits behind the frame.
+/** @purity non-pure */
+async function driveFramePacedPan(
+  page: Page,
+  cdp: Cdp,
+  center: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
+  held: number,
+): Promise<void> {
+  const pointAt = (step: number): PointerEventArgs => ({
+    type: 'mouseMoved',
+    x: center.x + Math.sin(step / 7) * (center.w / 5),
+    y: center.y + Math.cos(step / 14) * (center.h / 5),
+    button: 'left',
+    buttons: 1,
+    modifiers: held,
+  })
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: center.x, y: center.y, modifiers: held })
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mousePressed',
+    x: center.x,
+    y: center.y,
+    button: 'left',
+    buttons: 1,
+    clickCount: 1,
+    modifiers: held,
+  })
+  await page.evaluate(() => {
+    const probe = (window as unknown as { __grsPanProbe?: { counting: boolean } }).__grsPanProbe
+    if (probe !== undefined) probe.counting = true
+  })
+  await markSegment(page, PAN_STRETCH, 'start')
+  for (let step = 0; step < PAN_STEPS; step += 1) {
+    await cdp.send('Input.dispatchMouseEvent', { ...pointAt(step) })
+  }
+  await markSegment(page, PAN_STRETCH, 'end')
+  await page.evaluate(() => {
+    const probe = (window as unknown as { __grsPanProbe?: { counting: boolean } }).__grsPanProbe
+    if (probe !== undefined) probe.counting = false
+  })
+  // Why: back to the press point before the release, so the view MK-1 starts from is the
+  // opening view, as it was when MK-1 came first.
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: center.x,
+    y: center.y,
+    button: 'left',
+    buttons: 1,
+    modifiers: held,
+  })
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased',
+    x: center.x,
+    y: center.y,
+    button: 'left',
+    buttons: 0,
+    clickCount: 1,
+  })
+  await page.waitForTimeout(500)
+}
+
 // Spec: MC-8, MK-1, MK-2, MK-6, MK-7, PTD-1, PTD-5
 // Why: MK-8 (dragging an item) is not driven: finding a task bar needs a handle the spec
 // does not settle, and a stretch at a guessed point would time whatever it hit.
@@ -489,6 +601,10 @@ async function sweep(
     8,
   )
 
+  // Why: walked before the wheel stretches, whose folded notches leave the view in a
+  // different place on every run, so the pan starts from the opening view each time.
+  await driveFramePacedPan(page, cdp, center, CTRL)
+
   await driveSegment(
     page,
     'MK-1 scroll',
@@ -525,30 +641,6 @@ async function sweep(
     },
     WHEEL_ROUNDS,
   )
-
-  await burst(cdp, [
-    { type: 'mouseMoved', x: center.x, y: center.y, modifiers: CTRL },
-    {
-      type: 'mousePressed',
-      x: center.x,
-      y: center.y,
-      button: 'left',
-      buttons: 1,
-      clickCount: 1,
-      modifiers: CTRL,
-    },
-  ])
-  await driveSegment(
-    page,
-    'MK-7 pan',
-    async (round) => {
-      await burst(cdp, sweepPath(round, CTRL, PER_BURST))
-    },
-    DRAG_ROUNDS,
-  )
-  await burst(cdp, [
-    { type: 'mouseReleased', x: center.x, y: center.y, button: 'left', buttons: 0, clickCount: 1 },
-  ])
 
   const from = await bareCanvasPoint(page, { x: center.x - center.w / 3, y: center.y - center.h / 3 })
   if (from === null) throw new Error('MK-6 found no spot in the drawing that hits nothing to press on')
@@ -589,7 +681,20 @@ async function sweep(
     return { samples: probe?.samples ?? [], marks: probe?.marks ?? [], inputs: probe?.inputs ?? [] }
   })
 
-  const { segments, barren } = summarize(raw.samples, raw.marks, raw.inputs)
+  const pan = await page.evaluate(() => {
+    const probe = (
+      window as unknown as {
+        __grsPanProbe?: { arrivals: [number, number][]; drawn: [number, number][] }
+      }
+    ).__grsPanProbe
+    return { arrivals: probe?.arrivals ?? [], drawn: probe?.drawn ?? [] }
+  })
+
+  const { segments, barren } = summarize(raw.samples, raw.marks, raw.inputs, {
+    names: [PAN_STRETCH],
+    arrivals: pan.arrivals,
+    drawn: pan.drawn,
+  })
 
   const environment = await page.evaluate(() => {
     let renderer = ''
@@ -704,18 +809,24 @@ function summarize(
   samples: readonly [number, number, number][],
   marks: readonly [string, string, number][],
   inputs: readonly number[],
+  paced: PacedRecord = { names: [], arrivals: [], drawn: [] },
 ): { segments: Segment[]; barren: string[] } {
   // Why: the browser hands one stamp to every callback of a frame, so samples group by
   // stamp and a frame's inside time is the sum of its callbacks.
-  const byStamp = new Map<number, { enter: number; inside: number }>()
+  const byStamp = new Map<number, { enter: number; inside: number; leave: number }>()
   for (const [stamp, enter, leave] of samples) {
     const held = byStamp.get(stamp)
-    if (held === undefined) byStamp.set(stamp, { enter, inside: leave - enter })
-    else held.inside += leave - enter
+    if (held === undefined) byStamp.set(stamp, { enter, inside: leave - enter, leave })
+    else {
+      held.inside += leave - enter
+      held.leave = Math.max(held.leave, leave)
+    }
   }
   const frames: Frame[] = [...byStamp.entries()]
-    .map(([stamp, one]) => ({ stamp, enter: one.enter, inside: one.inside }))
+    .map(([stamp, one]) => ({ stamp, enter: one.enter, inside: one.inside, leave: one.leave }))
     .sort((a, b) => a.enter - b.enter)
+  // Why: a frame's drawing is counted after each of its callbacks, so the last count stands.
+  const drawnAt = new Map<number, number>(paced.drawn)
 
   const segments: Segment[] = []
   const barren: string[] = []
@@ -743,6 +854,11 @@ function summarize(
     const myInputs = inputs.filter((at) => at >= start && at <= end)
     const inputMean = myInputs.length > 1 ? (end - start) / (myInputs.length - 1) : Number.NaN
     const intervalMean = mean(intervals)
+    const isPaced = paced.names.includes(name)
+    const heldByHarness = isPaced ? framesHeldByHarness(mine, paced.arrivals) : 0
+    const drawn = isPaced
+      ? mine.map((frame) => drawnAt.get(frame.stamp)).filter((one): one is number => one !== undefined)
+      : []
     segments.push({
       name,
       frames: mine.length,
@@ -754,10 +870,50 @@ function summarize(
       insideMean: round(mean(insides)),
       inputs: myInputs.length,
       inputMean: round(inputMean),
-      inputBound: !(Number.isFinite(inputMean) && inputMean * 1.5 < intervalMean),
+      // Why: a paced stretch has one move per frame by design, so the density of its input
+      // says nothing; what tells is how many frames waited on the harness's next move.
+      inputBound: isPaced
+        ? heldByHarness > PAN_HELD_SHARE_CEILING * intervals.length
+        : !(Number.isFinite(inputMean) && inputMean * 1.5 < intervalMean),
+      paced: isPaced,
+      heldByHarness,
+      drawnLeast: drawn.length === 0 ? Number.NaN : Math.min(...drawn),
+      drawnMedian: percentile(drawn, 0.5),
+      drawnMost: drawn.length === 0 ? Number.NaN : Math.max(...drawn),
     })
   }
   return { segments, barren }
+}
+
+// Spec: MK-7
+// Why: the drawn counts go beside the number, so two runs can be seen to have drawn the same.
+/** @purity pure */
+function pacedNote(one: Segment): string {
+  if (!one.paced) return ''
+  return (
+    `; one move per frame, ${String(one.heldByHarness)} frame(s) waited on the harness; ` +
+    `elements drawn per frame least ${String(one.drawnLeast)} median ${String(one.drawnMedian)} ` +
+    `most ${String(one.drawnMost)}`
+  )
+}
+
+// Why: a frame waited on the harness only when its move came after the previous frame ended
+// and its interval outgrew the stretch's shortest by half, so a refresh was missed.
+/** @purity pure */
+function framesHeldByHarness(mine: readonly Frame[], arrivals: readonly [number, number][]): number {
+  const intervals = mine.slice(1).map((frame, k) => frame.stamp - (mine[k]?.stamp ?? frame.stamp))
+  const shortest = Math.min(...intervals)
+  let held = 0
+  for (let k = 1; k < mine.length; k += 1) {
+    const previous = mine[k - 1]
+    const current = mine[k]
+    if (previous === undefined || current === undefined) continue
+    // Why: the move a frame draws is handed to the page just before that frame's callbacks.
+    const move = arrivals.find(([, handed]) => handed > previous.leave && handed <= current.enter)
+    if (move === undefined) continue
+    if (move[0] > previous.leave && current.stamp - previous.stamp > 1.5 * shortest) held += 1
+  }
+  return held
 }
 
 /** @purity non-pure */
@@ -1191,7 +1347,7 @@ test('T-043 -- the interval between frames and the time inside the call are two 
         `${one.name}: interval p95 ${String(one.intervalP95)}ms / mean ${String(one.intervalMean)}ms ` +
         `vs inside p95 ${String(one.insideP95)}ms / mean ${String(one.insideMean)}ms ` +
         `(${String(one.frames)} frames, ${String(one.inputs)} input events one every ` +
-        `${String(one.inputMean)}ms${one.inputBound ? `, ${INPUT_BOUND}` : ''})`,
+        `${String(one.inputMean)}ms${pacedNote(one)}${one.inputBound ? `, ${INPUT_BOUND}` : ''})`,
     )
     .join('\n  ')
 
@@ -1254,6 +1410,7 @@ test('NFR-002 / NFR-003 / FR-025 / FR-067 / FR-021 / FR-029 -- the gates and the
       `${String(one.intervalWorst)}ms over ${String(one.frames)} frames; time inside the redraw ` +
       `call p95 ${String(one.insideP95)}ms, mean ${String(one.insideMean)}ms; ` +
       `${String(one.inputs)} input events, one every ${String(one.inputMean)}ms` +
+      pacedNote(one) +
       (one.inputBound
         ? ` -- ⛔ ${INPUT_BOUND}: the frames are no denser than the harness's own input, so this ` +
           'number is NOT a gate value and the stretch has to be driven from a real device before ' +
@@ -1411,6 +1568,7 @@ test('NFR-002 / NFR-003 / FR-025 / FR-067 / FR-021 / FR-029 -- the gates and the
         `mean ${String(one.intervalMean)}ms worst ${String(one.intervalWorst)}ms | inside the ` +
         `call p95 ${String(one.insideP95)}ms mean ${String(one.insideMean)}ms | ` +
         `${String(one.inputs)} input events one every ${String(one.inputMean)}ms` +
+        pacedNote(one) +
         (one.inputBound ? ` | ⛔ ${INPUT_BOUND}` : ''),
     )
     .join('\n      ')
