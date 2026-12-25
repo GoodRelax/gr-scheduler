@@ -16,7 +16,7 @@ afterEach(restoreAnimationFrames)
 const CV_9 = unbroken(specTable('T-017b').rows.find((one) => one.id === 'CV-9')?.cells.join(' | ') ?? '')
 const CLAUSE_PRESS = '透明の入口を押されたとき、色を残し、塗りの不透明度'
 const CLAUSE_SHOWN = '塗りの不透明度が 0 の間、色の見本ではなく透明の入口を、欄の値を示す見本として囲むこと'
-const CLAUSE_CHOSEN = '塗りの不透明度を、不透明度の欄の既定'
+const CLAUSE_CHOSEN = 'またはテーマに戻す入口を押されたとき、`GRS` は、色を置き（テーマに戻す入口では欄を `null` へ戻し）、塗りの不透明度を、不透明度の欄の既定'
 const CLAUSE_ONE_UNDO = '色と不透明度の 2 つの変更を 1 つの編集として扱い、1 回の元に戻すで 2 つとも戻すこと'
 
 const t217Default = (id: string): number => Number(/\d+/.exec(bare(specTable('T-217').rows.find((one) => one.id === id)?.by['既定'] ?? ''))?.[0])
@@ -93,29 +93,30 @@ describe.each(HOLDERS)(`CV-9 on the %s fill (default opacity %i)`, (holder, rest
   })
 
   // Spec: CV-9, S-371, S-375
-  it('at opacity 0 a named color, or a custom color, is written with the default opacity', () => {
+  it('at opacity 0 a named color, a custom color, or the theme entrance is written with the default opacity', () => {
     expect(writtenFill(holder, 0, 'blue')).toEqual({ color: { type: 'palette', name: 'blue' }, opacityPercent: restored })
     expect(writtenFill(holder, 0, 'red'), 'the kept color itself shows again').toEqual({ color: RED, opacityPercent: restored })
     expect(writtenFill(holder, 0, '#123456')?.opacityPercent).toBe(restored)
+    expect(writtenFill(holder, 0, ''), 'the theme entrance puts the field back to null').toEqual({ color: { type: 'theme' }, opacityPercent: restored })
   })
 
   // Spec: CV-9
-  it('the theme entrance, and a color chosen at another opacity, leave the opacity as it is', () => {
-    expect(writtenFill(holder, 0, '')?.opacityPercent, 'CV-9 names the named swatches and the custom color only').toBe(0)
+  it('a color, or the theme entrance, chosen at another opacity leaves the opacity as it is', () => {
     expect(writtenFill(holder, 30, 'blue')?.opacityPercent).toBe(30)
+    expect(writtenFill(holder, 30, '')?.opacityPercent).toBe(30)
   })
 
   // Spec: CV-9, FR-031
-  it('one Ctrl+Z takes back both the color and the opacity', async () => {
+  it.each([['blue', { type: 'palette', name: 'blue' }], ['', { type: 'theme' }]] as const)('one Ctrl+Z after "%s" takes back both the color and the opacity', async (text, written) => {
     const stage = exportStage(boxDocument(holder, 0))
     const fillNow = (): unknown => {
       const held = stage.loop.document().scheduleData
       const boxes = (holder === 'highlightBox' ? held.highlightBoxes : held.commentBoxes) ?? []
       return boxes.find((one) => one.id === BOX)?.style.fill
     }
-    stage.commitNext(commitOf(holder, 'blue'))
+    stage.commitNext(commitOf(holder, text))
     await stage.pointAt(1, 1)
-    expect(fillNow(), 'premise: the press wrote both').toEqual({ color: { type: 'palette', name: 'blue' }, opacityPercent: restored })
+    expect(fillNow(), 'premise: the press wrote both').toEqual({ color: written, opacityPercent: restored })
     await stage.press(UNDO)
     expect(fillNow()).toEqual({ color: RED, opacityPercent: 0 })
   })

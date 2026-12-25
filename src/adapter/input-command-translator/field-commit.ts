@@ -224,7 +224,7 @@ function colorCommandsOf(
 
 /** @purity pure */
 function paintWithColor(paint: Paint | undefined, color: Color, restoredRow: 'S-371' | 'S-375' | null = null): Paint {
-  const isShownAgain = restoredRow !== null && paint?.opacityPercent === 0 && color.type !== THEME_COLOR.type
+  const isShownAgain = restoredRow !== null && paint?.opacityPercent === 0
   return isShownAgain ? { ...paint, color, opacityPercent: NOT_STORED_ANNOTATION_SIZES[restoredRow] } : { ...paint, color }
 }
 
