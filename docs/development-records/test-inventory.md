@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1459 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 293 | 5116 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 294 | 5120 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1096 | 13863 | 13 | 1 | 14 | 7 |
+| **all** | | | 1097 | 13867 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -77,12 +77,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (293) -- listing only
+## 6. The unit files kept for now (294) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 56 of 293.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 56 of 294.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -231,6 +231,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-540-the-write-path-guards-the-notes-used-to-hold.test.ts` | editDocument (pure), planDocumentChange (pure) | yes | FR-020, FR-063 |
 | `tests/unit/dfc-551-the-watermark-time-moves-only-when-the-document-does.test.ts` | installAgentApi (non-pure) | - | FR-020 |
 | `tests/unit/dfc-552-the-promises-kept-with-the-outside.test.ts` | browserClipboard (pure), installAgentApi (non-pure) | - | FR-022, FR-073 |
+| `tests/unit/dfc-559-a-host-without-sha-256-falls-to-rs-15.test.ts` | matchWatermarkUnlock (non-pure) | - | FR-020 |
 | `tests/unit/dfc-567-fr-029-a-header-zoom-entrance-fades-where-a-press-changes-no-zoom.test.ts` | - | - | FR-016, FR-018, FR-029, T-109, T-201, T-203, T-206, T-262 |
 | `tests/unit/dfc-705-an-entrance-of-another-surface-replaces-the-open-one.test.ts` | - | - | T-280 |
 | `tests/unit/dfc-785-the-minimized-band-shows-that-the-record-runs.test.ts` | - | - | FR-053, FR-102 |
@@ -1311,6 +1312,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-540-the-write-path-guards-the-notes-used-to-hold.test.ts` | 8 | FR-020, FR-063 | - | - | CM-38, CM-42, CM-43, CM-105, CM-108, IV-12 | - | - | - | - |
 | `tests/unit/dfc-551-the-watermark-time-moves-only-when-the-document-does.test.ts` | 3 | FR-020 | - | - | - | - | - | - | - |
 | `tests/unit/dfc-552-the-promises-kept-with-the-outside.test.ts` | 4 | FR-022, FR-073 | - | - | AG-12, AM-8, CHN-9, IF-5, IO-6, RS-63 | - | - | - | - |
+| `tests/unit/dfc-559-a-host-without-sha-256-falls-to-rs-15.test.ts` | 4 | FR-020 | - | - | RS-15, RS-41, S-101 | - | - | - | - |
 | `tests/unit/dfc-567-fr-029-a-header-zoom-entrance-fades-where-a-press-changes-no-zoom.test.ts` | 11 | FR-016, FR-018, FR-029 | - | T-109, T-201, T-203, T-206, T-262 | IC-12, IC-13, IC-14, IC-15, S-1, S-54, S-75, S-76, S-97, S-229, S-236, ZE-1, ZE-3 | - | - | - | - |
 | `tests/unit/dfc-705-an-entrance-of-another-surface-replaces-the-open-one.test.ts` | 3 | - | - | T-280 | IC-62, RO-1, S-99g | - | - | - | - |
 | `tests/unit/dfc-785-the-minimized-band-shows-that-the-record-runs.test.ts` | 5 | FR-053, FR-102 | - | - | IC-76, S-99e | - | - | - | - |
