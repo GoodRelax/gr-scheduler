@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 560 | 7164 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 561 | 7186 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1459 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 298 | 5158 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1101 | 13905 | 13 | 1 | 14 | 7 |
+| **all** | | | 1102 | 13927 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -701,6 +701,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-909-fr-383-names-do-not-overlap.test.ts` | 8 | FR-080, FR-093, FR-383 | - | - | OC-1, OC-2, OC-6, S-228 | - | - | - | - |
 | `tests/contract/cr-910-lowered-actual-counts-across.test.ts` | 8 | FR-003, FR-049, FR-383 | - | - | OC-5, OC-6, S-228, ST-3 | - | - | - | - |
 | `tests/contract/cr-911-scn-166-task-group-panel-name-cut.test.ts` | 6 | FR-085, FR-093 | - | - | S-30, S-650, S-652, S-653 | - | - | - | - |
+| `tests/contract/cr-913-scn-168-172-the-head-expands-and-collapses-every-task-group-one-level.test.ts` | 22 | - | - | - | HF-12, HF-22, HF-23, HR-1a, HR-4, HR-7, HR-9, HR-10, IC-172, IC-173, TD-2, TD-3, TD-6, UN-14 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -1043,8 +1044,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/divider-color-corner-and-sticky-field.test.ts` | 4 | FR-006, FR-019, FR-029, FR-039, FR-065, FR-072 | - | T-016, T-023b, T-025, T-109, T-206, T-217, T-236, T-305 | AM-3, IC-16, IC-17, IN-2, MK-13, PR-21, PR-28, S-72, S-73, S-132, S-134, S-149, S-193, S-208 | - | - | - | - |
 | `tests/system/drawn-svg-normalization.sws.test.ts` | 4 | FR-020, SWS-7 | - | T-025, T-218, T-231 | NS-1, TS-3, WY-2 | - | - | - | - |
 | `tests/system/duplicate-paste-and-dual-cursor.test.ts` | 14 | FR-004, FR-033, FR-048, FR-065, FR-082, NFR-004, UC-001 | - | T-008, T-025, T-029a, T-036, T-050, T-109, T-206, T-211 | AM-3, AM-5, CD-2, CHN-9, CN-1, CU-2, CU-3, DC-1, DC-7, DC-9, DU-1, DU-2, GR-20, HF-6, MK-13, S-65, S-66, S-125, SK-4, SK-5, SL-4 | - | - | - | - |
-| `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | 1 | FR-029 | - | T-109 | HF-10, HF-12, HF-16, HF-17, HF-20, MK-1, MK-5, UN-8 | - | - | 1: none | - |
-| `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | 1 | FR-098 | - | T-103, T-109 | GR-19, GR-24, HF-6, HF-10, HF-12, HF-16, HF-17, HF-20, OP-18, RO-2, RW-2, S-79, S-533, SV-1, TV-2, TV-9, TV-11, U-32, U-67, UZ-5, UZ-6, UZ-7, WB-2, WB-7, WB-8, WC-1 | - | - | 1: none | - |
+| `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | 1 | FR-029 | - | T-109 | HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23, MK-1, MK-5, UN-8 | - | - | 1: none | - |
+| `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | 1 | FR-098 | - | T-103, T-109 | GR-19, GR-24, HF-6, HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23, OP-18, RO-2, RW-2, S-79, S-533, SV-1, TV-2, TV-9, TV-11, U-32, U-67, UZ-5, UZ-6, UZ-7, WB-2, WB-7, WB-8, WC-1 | - | - | 1: none | - |
 | `tests/system/first-frame-is-the-settled-frame.test.ts` | 1 | NFR-004 | - | T-025 | - | - | - | - | - |
 | `tests/system/fr-019-hm-9-the-task-group-tree-decides-what-is-below.test.ts` | 1 | FR-019, FR-065, UC-002 | - | T-014, T-015a, T-023a, T-023b, T-023d, T-025, T-028, T-051, T-058, T-107, T-109, T-206, T-220 | AG-4, AM-3, AR-6, AT-52, AT-55, GA-9, GR-20, HF-6, HF-15, HM-3, HM-8, HM-9, IN-2, IV-10, IV-19, MC-6, PTD-5, S-138, S-208, ST-2 | - | - | - | - |
 | `tests/system/fr-052-no-band-on-a-panel-not-shown.test.ts` | 1 | FR-052 | - | T-023d, T-025, T-206 | GR-22, S-99h, S-134, S-208 | - | - | - | - |
@@ -1207,7 +1208,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-541-task-group-panel-open-all-and-reset.test.ts` | 8 | - | - | T-109, T-328 | HF-2, HF-4, HF-10, S-313 | - | - | - | - |
 | `tests/unit/cr-550-dual-cursor-readout.test.ts` | 17 | - | - | - | CU-3, DC-1, DC-3, EZ-6, IN-7, S-124, S-439 | - | - | - | - |
 | `tests/unit/cr-551-agent-import-checks-every-shape.test.ts` | 3 | - | - | T-220 | AG-9a, AM-8, CV-1, RS-25 | - | - | - | - |
-| `tests/unit/cr-551-delete-all-rows-date-fields-and-color-field.test.ts` | 27 | FR-006, FR-007, FR-038 | - | T-016, T-109, T-234, T-294 | CD-2, CD-6, CV-1, CV-2, CV-3, CV-5, CV-9, HF-10, HF-12, HF-16, HF-17, HF-20, IC-106, IN-3, MK-13, NT-7, PR-3, PR-10, PR-47, QN-10, S-315, S-335, S-336, S-337, S-338, S-530, S-531, SK-6 | - | - | - | - |
+| `tests/unit/cr-551-delete-all-rows-date-fields-and-color-field.test.ts` | 27 | FR-006, FR-007, FR-038 | - | T-016, T-109, T-234, T-294 | CD-2, CD-6, CV-1, CV-2, CV-3, CV-5, CV-9, HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23, IC-106, IC-172, IC-173, IN-3, MK-13, NT-7, PR-3, PR-10, PR-47, QN-10, S-315, S-335, S-336, S-337, S-338, S-530, S-531, SK-6 | - | - | - | - |
 | `tests/unit/cr-551-fit-status-line-and-cursors.test.ts` | 18 | FR-046, FR-048, FR-055, FR-082, FR-106 | - | T-023d, T-109 | CU-2, CU-3, DC-3, DC-4, DC-7, DC-8, DC-9, EN-7, GR-10, GR-16, GR-22, GR-23, IC-44, IC-45, IC-48, LC-5, OC-2, PK-10, S-30, S-65, S-66, S-163, S-177, S-183, S-194, S-195, S-332, S-333, S-334, S-340, SL-8 | - | - | - | - |
 | `tests/unit/cr-551-focus-withdrawal-and-frame-color.test.ts` | 10 | FR-019, FR-038 | - | T-016, T-109, T-236, T-294 | CM-110, CV-9, GR-14, HF-14, IN-5a, IR-1, MK-13, PR-22, S-312, SK-6, SK-14, SL-1 | - | - | - | - |
 | `tests/unit/cr-551-header-roster-tooltips-and-scrollbars.test.ts` | 14 | FR-041, FR-051 | - | T-028 | IC-16, IC-100, IN-7, S-339 | - | - | - | - |

@@ -31,8 +31,8 @@ const ROW = '[data-depth]'
 
 // Spec: T-109
 const HEADER_ENTRANCES = T_109.rows.filter((row) => bareAll(row.by['面'] ?? '').includes(nameOf('U-31'))).map((row) => row.id)
-// Spec: HF-10, HF-12, HF-16, HF-17, HF-20
-const HEAD_ROW = ['IC-78', 'IC-92', 'IC-74', 'IC-93', 'IC-106'].map(icon)
+// Spec: HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23
+const HEAD_ROW = ['IC-78', 'IC-92', 'IC-74', 'IC-173', 'IC-172', 'IC-93', 'IC-106'].map(icon)
 const NOT_A_BUTTON = new Set([icon('IC-54'), icon('IC-102')])
 
 // Spec: SV-1, RW-2, RO-2, WC-1, IMPS-1159, WB-7
