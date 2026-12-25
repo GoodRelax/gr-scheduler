@@ -25,6 +25,7 @@ const T107: SpecTable = specTable('T-107')
 const T204: SpecTable = specTable('T-204')
 const T226: SpecTable = specTable('T-226')
 const T233: SpecTable = specTable('T-233')
+const T741: SpecTable = specTable('T-741')
 
 const BASE_SCREEN = screenOf(rowOf(T025, 'MC-6'))
 
@@ -44,11 +45,27 @@ const AGENT_API_ENTRANCE = 'IC-20'
 
 const EXPORT_ENTRANCE = /IC-\d+[a-z]?/.exec(rowOf(T103, 'U-54').cells[0] ?? '')?.[0] ?? 'IC-2'
 
-// Spec: NFR-002
-const FRAME_RATE_FLOOR = 60
+// Spec: NFR-002, TG-2, MK-7, SCN-167
+const FRAME_RATE_FLOORS = frameRateFloorsIn(rowOf(T741, 'TG-2'))
+const FRAME_RATE_FLOOR = FRAME_RATE_FLOORS.general
+const PAN_FRAME_RATE_FLOOR = FRAME_RATE_FLOORS.pan
 
-// Spec: NFR-003
+// Spec: NFR-003, TG-3
 const FRAME_TIME_P95_CEILING_MS = 16.7
+// Why: the one place to change when the owner gives the pan its own ceiling (CR-912).
+const PAN_FRAME_TIME_P95_CEILING_MS = FRAME_TIME_P95_CEILING_MS
+
+/** @purity pure */
+function frameRateFloorsIn(row: SpecRow): { readonly general: number; readonly pan: number } {
+  const stated = row.by['\u5024'] ?? ''
+  const found = [...stated.matchAll(/\u6bce\u79d2 (\d+) \u30d5\u30ec\u30fc\u30e0/g)]
+  const panAt = stated.indexOf('`MK-7`')
+  const [general, pan] = found
+  if (found.length !== 2 || general === undefined || pan === undefined || !(general.index < panAt && panAt < pan.index)) {
+    throw new Error(`table T-741 row TG-2 no longer states a floor and then the MK-7 pan's floor: ${stated}`)
+  }
+  return { general: Number(general[1]), pan: Number(pan[1]) }
+}
 
 const EXPORT_CANVAS = sizeOf(rowOf(T204, 'S-81'))
 
@@ -1416,16 +1433,19 @@ test('NFR-002 / NFR-003 / FR-025 / FR-067 / FR-021 / FR-029 -- the gates and the
           'number is NOT a gate value and the stretch has to be driven from a real device before ' +
           'it can be'
         : '')
-    if (!(one.frameRate >= FRAME_RATE_FLOOR)) {
+    const isPan = one.name === PAN_STRETCH
+    const floor = isPan ? PAN_FRAME_RATE_FLOOR : FRAME_RATE_FLOOR
+    const ceiling = isPan ? PAN_FRAME_TIME_P95_CEILING_MS : FRAME_TIME_P95_CEILING_MS
+    if (!(one.frameRate >= floor)) {
       unmet.push(
         `NFR-002 ${one.name}: ${String(one.frameRate)} frames per second, below ` +
-          `${String(FRAME_RATE_FLOOR)} -- ${both} ${stamp}`,
+          `${String(floor)} -- ${both} ${stamp}`,
       )
     }
-    if (!(one.intervalP95 <= FRAME_TIME_P95_CEILING_MS)) {
+    if (!(one.intervalP95 <= ceiling)) {
       unmet.push(
         `NFR-003 ${one.name}: the 95th percentile of the frame time is ` +
-          `${String(one.intervalP95)}ms, over ${String(FRAME_TIME_P95_CEILING_MS)}ms -- ${both} ` +
+          `${String(one.intervalP95)}ms, over ${String(ceiling)}ms -- ${both} ` +
           stamp,
       )
     }
