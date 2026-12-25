@@ -128,3 +128,23 @@ describe('CR-915 IMPS-403 (13.3): a task with no actual before the edit has no g
     expect(refusedRules(edited(timed(true, {}), command))).toEqual(['IV-21'])
   })
 })
+
+describe('CR-915 IMPS-403 (13.3) and GO-7: the dummy finish released before the start while the time of day shows', () => {
+  const releasedAt = (finish: string, snapMinutes: number): DocumentCommand =>
+    ({ type: 'beginTaskActual', taskUid: TIMED_UID, grabbedPoint: 'barDummyFinish', releasedPlace: { start: finish, finish }, snapMinutes }) as DocumentCommand
+
+  // Spec: IMPS-403, IMPS-401, GO-7
+  it.each([
+    ['the same day, before the plan start 10:30', '2026-04-06T09:00:00'],
+    ['the day before the plan start', '2026-04-05T12:00:00'],
+  ])('refuses a release on %s by IV-21 instead of lifting it to the floor', (_where, finish) => {
+    expect(refusedRules(edited(timed(true, {}), releasedAt(finish, 60)))).toEqual(['IV-21'])
+  })
+
+  // Spec: IMPS-401
+  it('still lifts a release after the start but inside the snap to the floor', () => {
+    const task = taskOf(edited(timed(true, {}), releasedAt('2026-04-06T10:45:00', 60)))
+    expect(task.actualStart).toBe('2026-04-06T10:30:00')
+    expect(task.stop).toBe('2026-04-06T11:30:00')
+  })
+})

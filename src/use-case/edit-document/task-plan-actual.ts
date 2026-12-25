@@ -519,7 +519,8 @@ function dummyFinishText(actualStart: string, released: string, lastDay: Calenda
   const from = instantOf(actualStart)
   const to = instantOf(released)
   if (!isTimedDummy(frame) || from === null || to === null) return textOfFinishSide(lastDay, frame.project)
-  return textOfInstant(Math.max(to, from + frame.snapMinutes))
+  // Why: a release before the start is written as released, so IMPS-403 refuses it rather than the floor lifting it.
+  return textOfInstant(to < from ? to : Math.max(to, from + frame.snapMinutes))
 }
 
 // Spec: IMPS-441, IMPS-449, IMPS-450, IMPS-451
