@@ -110,3 +110,21 @@ describe('CR-915 IMPS-402 and IMPS-403: a zero working length outside the workin
     expect(taskOf(edited(timed(true, {}), inProgress(at('18:00'), at('18:00')))).stop).toBe(at('18:01'))
   })
 })
+
+describe('CR-915 IMPS-403 (13.3): a task with no actual before the edit has no gap to compare', () => {
+  // Spec: IMPS-403, AV-4
+  it('refuses the first actual 17:30 to 17:00 through setTaskProgressStatus, as finishBeforeStart', () => {
+    const result = edited(timed(true, {}), inProgress(at('17:30'), at('17:00')))
+    expect(refusedRules(result)).toEqual(['IV-21'])
+    if (result.ok) return
+    const [refusal] = result.refusals
+    if (refusal === undefined) throw new Error('no refusal')
+    expect(commandRefusalOf(refusal, 0, 'setTaskProgressStatus').reason).toBe('finishBeforeStart')
+  })
+
+  // Spec: IMPS-403
+  it('refuses the same two values written as cells, the road a column edit takes', () => {
+    const command = { type: 'editTask', taskUid: TIMED_UID, set: { actualStart: at('17:30'), stop: at('17:00'), resumeValid: true } } as DocumentCommand
+    expect(refusedRules(edited(timed(true, {}), command))).toEqual(['IV-21'])
+  })
+})
