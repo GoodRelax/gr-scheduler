@@ -1345,7 +1345,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 127
+   "count": 128
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1630,7 +1630,7 @@
    "EL": 21,
    "EN": 9,
    "EP": 25,
-   "EX": 19,
+   "EX": 20,
    "EZ": 12,
    "FA": 26,
    "FD": 9,
