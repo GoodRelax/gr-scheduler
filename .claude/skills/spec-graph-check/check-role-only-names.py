@@ -21,11 +21,11 @@ plural).
 
 THE ROSTER (role-only-names-roster.txt beside this script). Each line is
 "<kind> <name> -- <reason>", kind one of layer, component, folder, file,
-type. A finding on the roster is held, with its reason printed. Like check 100:
+type. A finding on the roster is held, with its reason printed.
   - a finding not on the roster FAILS (name the part by what it holds, or
     have the owner rule the name and add a line with the ruling);
-  - a roster line whose name is gone prints OK and asks for the line to
-    leave in the same commit.
+  - a roster line whose name is gone FAILS too: remove the line in the same
+    commit as the rename, so a stale line cannot hold the name again later.
 
 WHAT IT DOES NOT SEE. Function and variable names (rule 07 holds those to
 the part-of-speech table, not to this list). A role word spelled into a
@@ -159,8 +159,8 @@ def verdict(found, held):
                             % (kind, name, ', '.join(wheres[:3]), role_word_of(name), REL_ROSTER))
     for key in sorted(held):
         if key[0] != 'bad' and key not in found:
-            asks.append('%s %s is on %s but no longer found: remove its line in this commit'
-                        % (key[0], key[1], REL_ROSTER))
+            failures.append('%s %s is on %s but no longer found: remove its line in this commit'
+                            % (key[0], key[1], REL_ROSTER))
     return failures, asks, kept
 
 
@@ -195,7 +195,7 @@ def self_test():
     cases = [
         ('an unheld finding', found, {('layer', 'layoutEngine'): 'r'}, 1, 0),
         ('every finding held', found, {('layer', 'layoutEngine'): 'r', ('type', 'FooManager'): 'r'}, 0, 0),
-        ('a stale roster line', {}, {('type', 'Gone'): 'r'}, 0, 1),
+        ('a stale roster line', {}, {('type', 'Gone'): 'r'}, 1, 0),
         ('a malformed roster line', {}, {('bad', '3'): 'x'}, 1, 0),
     ]
     for label, given, held, want_fail, want_ask in cases:
@@ -206,7 +206,7 @@ def self_test():
             ok = False
     if ok:
         print('OK       check 104 self-test: role words found in every case and spelling, plain names left alone; '
-              'an unheld finding and a malformed line red, a stale line asked')
+              'an unheld finding, a malformed line and a stale line red')
     return 0 if ok else 1
 
 

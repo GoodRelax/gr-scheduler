@@ -20,12 +20,13 @@ WHAT IS READ.
 A unit is a finding when EITHER source marks it pure.
 
 THE ROSTER (framework-pure-units-roster.txt beside this script). Each line is
-"<file path> <audit number> -- <reason>". Like check 100:
+"<file path> <audit number> -- <reason>", the reason naming when the rule
+moves out. The roster only shrinks:
   - a finding not on the roster FAILS (move the rule to the layer that owns
     it, never add a line without the owner);
-  - a roster line whose unit is no longer a pure Framework unit prints OK and
-    asks for the line to leave in the same commit, so the roster shrinks as
-    the rules move out.
+  - a roster line whose unit is no longer a pure Framework unit FAILS too:
+    remove the line in the same commit as the move, so a stale line cannot
+    let the unit turn pure again unseen.
 
 INFORMATION, NOT A GATE. The count of top-level functions tagged
 "@purity pure" in src/framework is printed (the A-6 measure). Many are small
@@ -147,8 +148,8 @@ def verdict(found, held):
                             % (path, ', '.join(sources), REL_ROSTER))
     for path in sorted(k for k in held if not isinstance(k, tuple)):
         if path not in found:
-            asks.append('%s is on %s but is no longer a pure Framework unit: remove its line in this commit'
-                        % (path, REL_ROSTER))
+            failures.append('%s is on %s but is no longer a pure Framework unit: remove its line in this commit'
+                            % (path, REL_ROSTER))
     return failures, asks, kept
 
 
@@ -185,7 +186,7 @@ def self_test():
     cases = [
         ('an unheld unit', found, {}, 1, 0),
         ('a held unit', found, {'src/framework/a/x.ts': ('A-3', 'r')}, 0, 0),
-        ('a unit that moved out', {}, {'src/framework/a/x.ts': ('A-3', 'r')}, 0, 1),
+        ('a unit that moved out', {}, {'src/framework/a/x.ts': ('A-3', 'r')}, 1, 0),
         ('a malformed roster line', {}, {('bad', '4'): (None, 'x')}, 1, 0),
     ]
     for label, given, held, want_fail, want_ask in cases:
@@ -196,7 +197,7 @@ def self_test():
             ok = False
     if ok:
         print('OK       check 105 self-test: T-075 rows, head comments and folder names read; an unheld unit and '
-              'a malformed line red, a unit that moved out asked')
+              'a malformed line red, a stale line for a unit that moved out red')
     return 0 if ok else 1
 
 

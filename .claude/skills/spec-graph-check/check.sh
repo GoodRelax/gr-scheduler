@@ -492,11 +492,13 @@
 #   104    check-role-only-names.py : a layer or component of table T-062, or
 #          a folder, file or type of src/, holds a role word (Manager,
 #          Service, Handler, Engine ...; rule 07 R2 Naming) and is not on
-#          role-only-names-roster.txt with its reason. Roster 3 on e2f13ed7
+#          role-only-names-roster.txt with its reason, or a roster line
+#          names what is gone. Roster 3 on e2f13ed7
 #   105    check-framework-pure-units.py : a Framework unit is marked pure
 #          (table T-075 or its head comment; rule 07 R2 CA and SoC, table
-#          T-060 LY-3) and is not on framework-pure-units-roster.txt.
-#          Roster 4 on e2f13ed7, shrink only
+#          T-060 LY-3) and is not on framework-pure-units-roster.txt, or a
+#          roster line names a unit no longer pure. Roster 4 on e2f13ed7,
+#          shrink only
 #
 # Green does NOT prove the specification is sound: defects of meaning have
 # appeared while all of these were green. They stop broken references, not

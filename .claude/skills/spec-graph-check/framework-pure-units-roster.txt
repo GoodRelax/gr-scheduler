@@ -1,9 +1,10 @@
 # Check 105 (check-framework-pure-units.py): Framework units marked pure, held until their rule moves out.
 # One "<file path> <audit number> -- <reason>" per line. The audit number names the finding of the
 # layer and name audit of 2026-12-25 (b-layer-name-audit/layer-name-audit.md) that holds the move.
-# A pure Framework unit not on this roster fails; a line whose unit moved out asks to leave.
+# A pure Framework unit not on this roster fails, and so does a line whose unit moved out (remove it in that commit).
+# Each reason ends with when the rule moves out.
 # Never add a line without the owner: the roster only shrinks. Started 2026-12-26 on develop e2f13ed7.
-src/framework/single-html-shell/document-intake.ts A-3 -- UF-243 reads an opened file into the document to import (parse, name the refusal, repair FR-382, drop WBS subtrees CD-1): rules of ImportDocument and ValidateImportedDocument.
-src/framework/single-html-shell/outcome-notices-and-questions.ts A-3 -- UF-225 chooses the notice reason (table T-233) and the question from what happened: a rule of the use case that owns the outcome.
-src/framework/mcp-relay-server/page-admission.ts A-3 -- UF-245 decides whether the relay admits a page (AG-12 (7)): the relay process has no UseCase, so the owner chooses between McpToolTranslator (Adapter) and a new place.
-src/framework/single-html-shell/screen-session-queries.ts A-2/A-4 -- UF-226 answers the values the shell reads from the ScreenSession (PI-39): screen rules of AdvanceScreenSession (A-2); table T-060 LY-5 allows Framework no pure unit, so the table and the unit disagree (A-4).
+src/framework/single-html-shell/document-intake.ts A-3 -- UF-243 reads an opened file into the document to import (parse, name the refusal, repair FR-382, drop WBS subtrees CD-1): rules of ImportDocument and ValidateImportedDocument. Moves out before the beta, with the A-3 move (after the wave C merge).
+src/framework/single-html-shell/outcome-notices-and-questions.ts A-3 -- UF-225 chooses the notice reason (table T-233) and the question from what happened: a rule of the use case that owns the outcome. Moves out before the beta, with the A-3 move (after the wave C merge).
+src/framework/mcp-relay-server/page-admission.ts A-3 -- UF-245 decides whether the relay admits a page (AG-12 (7)): the relay process has no UseCase, so the owner chooses between McpToolTranslator (Adapter) and a new place. Moves out before the beta, with the A-3 move (after the PR 173 merge).
+src/framework/single-html-shell/screen-session-queries.ts A-2/A-4 -- UF-226 answers the values the shell reads from the ScreenSession (PI-39): screen rules of AdvanceScreenSession (A-2); table T-060 LY-5 allows Framework no pure unit, so the table and the unit disagree (A-4). Moves out before the beta, with the A-2 move (after the PR 170 merge).
