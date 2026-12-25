@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.1.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-25T20:19:15Z",
-    "documentUpdatedAt": "2026-12-25T20:19:15Z",
+    "scheduleDataUpdatedAt": "2026-12-25T22:09:09Z",
+    "documentUpdatedAt": "2026-12-25T22:09:09Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -75,7 +75,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 878,
+    "highestIssuedUid": 880,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-26T06:30:00"
+      "statusDate": "2026-12-26T07:10:00"
     },
     "calendars": [
       {
@@ -15816,7 +15816,7 @@
         "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
         "start": "2026-12-04T08:47:00",
         "finish": "2026-12-27T09:10:00",
-        "stop": "2026-12-26T05:20:00",
+        "stop": "2026-12-26T07:10:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 95,
@@ -17902,10 +17902,13 @@
       {
         "uid": 858,
         "name": "🌑 測り方の直し(BGQA81 の問 1・2: PR 158 の範囲選択、ズーム、パンの p95 の線 18.2 ms の仕様と試験)(Implementer・Verifier)",
-        "start": "2026-12-26T02:45:00",
-        "finish": "2026-12-26T04:45:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: the owner answered a to both; goes in with the feature and the fixes (BOSS-Coordinator). 2 h placeholder.",
+        "start": "2026-12-26T04:30:00",
+        "finish": "2026-12-26T04:55:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T04:30:00",
+        "actualFinish": "2026-12-26T04:55:00",
+        "notes": "pmo-10 2026-12-26T07:10: PR 168 (pan p95 ceiling from TG-3, MK-1 settles first) merged 04:55. Whether PR 158 went in is not checked.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17980,16 +17983,25 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 880,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 861,
         "name": "🌑 grs-beta.html を今の develop で差し替える PR(統合役)",
-        "start": "2026-12-26T02:45:00",
-        "finish": "2026-12-26T03:45:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: owner BGQA81 q3: publish grs-beta.html first. 1 h placeholder.",
+        "start": "2026-12-26T02:42:00",
+        "finish": "2026-12-26T07:06:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T02:42:00",
+        "actualFinish": "2026-12-26T07:06:00",
+        "notes": "pmo-10 2026-12-26T07:10: PR 159 opened 02:42 and rebuilt on the first merge (develop e2f13ed7e, GT-2 passed 07:05); waits for the owner merge.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18051,9 +18063,12 @@
         "uid": 863,
         "name": "🌑 全タスクグループを 1 階層だけ展開 [>]・折り畳む [<] の CR の仕様(Designer)",
         "start": "2026-12-26T02:45:00",
-        "finish": "2026-12-26T04:45:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: owner BGQA81 q3: add one feature. 2 h placeholder.",
+        "finish": "2026-12-26T03:19:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T02:45:00",
+        "actualFinish": "2026-12-26T03:19:00",
+        "notes": "pmo-10 2026-12-26T07:10: PR 163 opened 03:19. The start is the plan time.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18077,11 +18092,14 @@
       },
       {
         "uid": 864,
-        "name": "🌑 [>]・[<] の画面の言葉の GQA を書く(Designer)",
-        "start": "2026-12-26T04:45:00",
-        "finish": "2026-12-26T05:15:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: new words on the screen need the owner ruling. 30 min placeholder.",
+        "name": "🌕 [>]・[<] の画面の言葉の GQA を書く(BGQA84、Designer)",
+        "start": "2026-12-26T03:19:00",
+        "finish": "2026-12-26T04:00:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T03:19:00",
+        "actualFinish": "2026-12-26T04:00:00",
+        "notes": "pmo-10 2026-12-26T07:10: written as BGQA84. Times are a PMO estimate.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18113,11 +18131,14 @@
       },
       {
         "uid": 865,
-        "name": "🌑 オーナー: [>]・[<] の言葉の GQA に答える",
-        "start": "2026-12-26T09:10:00",
-        "finish": "2026-12-26T09:25:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: 15 min placeholder.",
+        "name": "🌕 オーナー: [>]・[<] の言葉の GQA(BGQA84)に答える",
+        "start": "2026-12-26T05:50:00",
+        "finish": "2026-12-26T06:15:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T05:50:00",
+        "actualFinish": "2026-12-26T06:15:00",
+        "notes": "pmo-10 2026-12-26T07:10: recorded 06:21 (JDG-4762..4769). Times are a PMO estimate.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18150,10 +18171,13 @@
       {
         "uid": 866,
         "name": "🌑 [>]・[<] の実装(Implementer)",
-        "start": "2026-12-26T09:25:00",
-        "finish": "2026-12-26T11:25:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: 2 h placeholder (waves of CR-905 took 22-71 min).",
+        "start": "2026-12-26T04:17:00",
+        "finish": "2026-12-26T06:25:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T04:17:00",
+        "actualFinish": "2026-12-26T06:25:00",
+        "notes": "pmo-10 2026-12-26T07:10: PR 167 opened 04:17, merged 05:48 and again at 06:25 with the BGQA84 words.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18173,23 +18197,18 @@
             }
           },
           "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 865,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ]
+        }
       },
       {
         "uid": 867,
         "name": "🌑 [>]・[<] の確かめ(Verifier)",
-        "start": "2026-12-26T11:25:00",
-        "finish": "2026-12-26T12:25:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: 1 h placeholder.",
+        "start": "2026-12-26T06:25:00",
+        "finish": "2026-12-26T07:05:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T06:25:00",
+        "actualFinish": "2026-12-26T07:05:00",
+        "notes": "pmo-10 2026-12-26T07:10: checked and in the GT-2 of the first merge (passed 07:05).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18216,6 +18235,12 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 865,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
@@ -18223,8 +18248,11 @@
         "uid": 868,
         "name": "🌑 使う人に見える不具合を選び出す(β に入れる物、Designer)",
         "start": "2026-12-26T02:45:00",
-        "finish": "2026-12-26T03:45:00",
-        "percentComplete": 0,
+        "finish": "2026-12-26T02:59:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T02:45:00",
+        "actualFinish": "2026-12-26T02:59:00",
         "notes": "pmo-10 2026-12-26T02:45: owner BGQA81 q3: fix as many as possible. 1 h placeholder.",
         "parentTaskUid": 626,
         "grs": {
@@ -18249,11 +18277,14 @@
       },
       {
         "uid": 869,
-        "name": "🌑 選んだ不具合の直し(Implementer)",
-        "start": "2026-12-26T03:45:00",
-        "finish": "2026-12-26T09:45:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: 6 h placeholder; the size is not known until 868.",
+        "name": "🌒 選んだ不具合の直し(PR 160〜162・164・165 は取り込み済み、波 C と CR-915(PR 169・171・172)が進行中、Implementer)",
+        "start": "2026-12-26T02:59:00",
+        "finish": "2026-12-26T10:00:00",
+        "stop": "2026-12-26T07:10:00",
+        "resumeValid": true,
+        "percentComplete": 60,
+        "actualStart": "2026-12-26T02:59:00",
+        "notes": "pmo-10 2026-12-26T07:10: wave C (save, open and the # key) started 07:07; BOSS-Coordinator: whether it is ready by 12:25 is not known yet. Finish 10:00 is a placeholder.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18286,8 +18317,8 @@
       {
         "uid": 870,
         "name": "🌑 不具合の直しの確かめ(Verifier)",
-        "start": "2026-12-26T09:45:00",
-        "finish": "2026-12-26T11:15:00",
+        "start": "2026-12-26T10:00:00",
+        "finish": "2026-12-26T11:30:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T02:45: 1.5 h placeholder.",
         "parentTaskUid": 626,
@@ -18571,6 +18602,73 @@
         "predecessorLinks": [
           {
             "predecessorUid": 855,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 879,
+        "name": "🌒 CR-916(GRS Relay の再接続の知らせ、BGQA83 の問 5・BGQA84 の問 1・2)の実装(Implementer)",
+        "start": "2026-12-26T06:36:00",
+        "finish": "2026-12-26T10:36:00",
+        "stop": "2026-12-26T07:10:00",
+        "resumeValid": true,
+        "percentComplete": 14,
+        "actualStart": "2026-12-26T06:36:00",
+        "notes": "pmo-10 2026-12-26T07:10: in the beta (BOSS-Coordinator 07:07). Spec PR 170 is reviewed; code started 06:36. 4 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        }
+      },
+      {
+        "uid": 880,
+        "name": "🌑 CR-916 の確かめ(Verifier)",
+        "start": "2026-12-26T10:36:00",
+        "finish": "2026-12-26T11:36:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T07:10: one check after the code. 1 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 879,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19056,10 +19154,10 @@
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
         "start": "2026-12-12T09:34:00",
         "finish": "2026-12-27T09:32:00",
-        "stop": "2026-12-26T05:20:00",
+        "stop": "2026-12-26T07:10:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 92,
+        "percentComplete": 93,
         "actualStart": "2026-12-12T09:34:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 7 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 70,
@@ -19131,10 +19229,10 @@
         "name": "🌑 develop → main の PR を出す(228 の GT-2 を通ったリリースの sha。GT-2 をもう一度回さない)",
         "start": "2026-12-21T01:18:00",
         "finish": "2026-12-27T00:15:00",
-        "stop": "2026-12-26T05:20:00",
+        "stop": "2026-12-26T07:10:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 87,
+        "percentComplete": 88,
         "actualStart": "2026-12-21T01:18:00",
         "notes": "pmo-10 2026-12-26T02:45: PR 142 head moves to the rebuilt release (855) and leaves draft after the speed run (876).",
         "parentTaskUid": 629,
@@ -30003,10 +30101,10 @@
         "name": "🌒 228 の後の片付けの合流と測り",
         "start": "2026-11-04T19:00:00",
         "finish": "2026-12-27T14:47:00",
-        "stop": "2026-12-26T05:20:00",
+        "stop": "2026-12-26T07:10:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 97,
+        "percentComplete": 98,
         "actualStart": "2026-11-04T19:00:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 8 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 121,
@@ -36083,6 +36181,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change (task name): 855 now also writes in the release notes that GRS JSON 1.1.0 documents are opened only after updating GRS (BOSS-Coordinator 06:28: an older beta that opens one and writes MSPDI gives broken XML without a notice). Previous plan saved (ddf77af7d). The GT-2 of the first merge went red twice on test-side fixes and runs a third time; it was planned for 12:25 (859), so the forecast 12-27 09:32 does not move."
+    },
+    {
+      "changedAt": "2026-12-25T22:10:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change: CR-916 (GRS Relay reconnect notice, BGQA83 q5 and BGQA84 q1-2) joins the beta as 879 code (started 06:36) and 880 check, before 859 (BOSS-Coordinator 07:07). Previous plan saved (ae25eba0b). Actuals: 861 PR 159 rebuilt on the first merge (develop e2f13ed7e, GT-2 passed 07:05), waits for the owner merge 862; [>][<] done: 863 PR 163, 864 BGQA84 written, 865 answered (recorded 06:21), 866 PR 167, 867 in the GT-2; 858 PR 168; 868 done 02:59; 869 in progress (PR 160-162, 164, 165 in; wave C from 07:07 and CR-915 PR 169, 171, 172 under way). 865->866 replaced by 865->867, since the code came before the words. If wave C is not ready by 12:25, the owner's 14:00 merge and UAT move back. Forecast 12-27 09:32. Delay Diagnosis: unreliable 0, findings 0."
     }
   ]
 }
