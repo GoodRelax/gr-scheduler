@@ -211,18 +211,29 @@ describe(`T-273 LP-6 -- ${says('LP-6')}`, () => {
 })
 
 describe(`T-273 LP-7 -- ${says('LP-7')}`, () => {
-  it('stands the marker left S-584 right of the right edge of the basis diamond and the name S-301 right of it', () => {
+  // Spec: LP-7, IMPS-1716
+  it('stands the marker S-584 right of the drawn plan or basis diamond, whichever reaches further right, and the name S-301 right of it', () => {
     const scene = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 })
     const basis = basisOf(scene)
+    const plan = bandOf(mustBe(scene.taskOf(1).plan ?? scene.taskOf(1).milestoneFigure, 'a plan diamond'))
     const marker = markerOf(scene)
+    expect(plan.right, 'premise: the actual diamond is smaller than the plan diamond').toBeGreaterThan(basis.right + EPS)
     expect(marker.center.x - marker.radius, `${says('LP-7')} ${LP_THE_MARKER_POSITION_IS_ITS_LEFT}`).toBeCloseTo(
-      basis.right + EDGE_GAP,
+      Math.max(plan.right, basis.right) + EDGE_GAP,
       6,
     )
     expect(nameStartOf(scene), says('LP-7')).toBeCloseTo(
       marker.center.x + marker.radius + MILESTONE_NAME_GAP,
       6,
     )
+  })
+
+  // Spec: LP-7, S-227
+  it('with the plan hidden, weighs only the basis diamond', () => {
+    const scene = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 }, { 'scheduleCanvasElements.isPlanBarVisible': false })
+    expect(scene.taskOf(1).plan, 'premise: the plan is not drawn').toBeNull()
+    const marker = markerOf(scene)
+    expect(marker.center.x - marker.radius, says('LP-7')).toBeCloseTo(basisOf(scene).right + EDGE_GAP, 6)
   })
 })
 
@@ -249,7 +260,7 @@ describe('T-273 the closing rules of the table', () => {
     }
   })
 
-  // Spec: IMPS-1714, IMPS-1715
+  // Spec: IMPS-1714, IMPS-1715, IMPS-2106
   it(LP_THE_ASSIGNEE_LABEL, () => {
     const scene = sceneOf({
       tasks: [taskOf({ name: SHORT, start: day(6), finish: day(28), ...WIDE_ACTUAL })],
@@ -262,7 +273,9 @@ describe('T-273 the closing rules of the table', () => {
     const plan = bandOf(mustBe(drawn.plan, 'a plan'))
     const actual = bandOf(mustBe(drawn.actual, 'an actual'))
     const earliest = Math.min(plan.left, actual.left)
-    expect(label.right, LP_THE_ASSIGNEE_LABEL).toBeCloseTo(earliest - ASSIGNEE_GAP, 6)
+    // Why: S-302 is measured from the halo's outer edge, half the halo past the glyphs (IMPS-2106, CR-915).
+    const haloReach = (scene.placedOf(1) as unknown as { readonly labelFontSize: number }).labelFontSize * stored('S-34') / 2
+    expect(label.right, LP_THE_ASSIGNEE_LABEL).toBeCloseTo(earliest - ASSIGNEE_GAP - haloReach, 6)
   })
 
   // Spec: IMPS-1713, IMPS-1719, IMPS-925, FR-340

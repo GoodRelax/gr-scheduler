@@ -36,6 +36,7 @@ const TRANSPARENT_PAINT = 'none'
 const CHECKER_TILE_SPAN = 2
 const SWATCH_BORDER_PX = 1
 const COLOR_CHOICE_ATTRIBUTE = 'data-color-choice'
+const COLOR_TIER_ENTRANCES = 2
 
 // Spec: CV-9, S-335, S-336, S-337
 /** @purity pure */
@@ -172,6 +173,15 @@ function colorSlotElement(host: Document, row: string, control: PropertyControl,
   return colorChoiceElement(host, row, control, one.name)
 }
 
+// Spec: IMPS-33, CV-9, S-338, S-186, S-191, S-189, S-190, S-603
+/** @purity pure */
+export function colorRowNameBasis(namePercent: number, nameGap: number): string {
+  const sizes = NOT_STORED_PROPERTY_FIELD_SIZES
+  const columns = sizes['S-338'] + COLOR_TIER_ENTRANCES
+  const tier = columns * sizes['S-186'] + (columns - 1) * sizes['S-191']
+  return `max(0px, min(${namePercent}%, calc(100% - ${tier + nameGap}px)))`
+}
+
 // Spec: CV-9, S-338, S-368, S-191
 /** @purity pure */
 function colorGridStyle(perLine: number): string {
@@ -286,7 +296,7 @@ export function colorFieldElements(
   const theme = themeEntryElement(host, row, control, color)
   const transparent = transparentEntryElement(host, row, control, color)
   const custom = customEntryElement(host, row, control, color, slot)
-  const grid = made(host, 'div', colorGridStyle(perLine + 2))
+  const grid = made(host, 'div', colorGridStyle(perLine + COLOR_TIER_ENTRANCES))
   grid.append(...slots.slice(0, perLine), theme, made(host, 'span', ''), ...slots.slice(perLine), transparent, custom)
   holdColorFocusTarget(focusByRow, row, [...slots, theme, transparent, custom])
   const palette = made(host, 'div', 'flex:1 1 100%;display:flex;flex-wrap:wrap;')
