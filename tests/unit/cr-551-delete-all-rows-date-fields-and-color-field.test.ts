@@ -227,7 +227,7 @@ const inField = (built: Bench, row: string): FakeElement[] =>
 const HF_20 = '`GRS` は、`HF-10` のボタンの並びに、すべてのタスクグループを消すボタンを 1 つ置くこと（タスクグループごとの削除（表 T-109 の `IC-82`）を段 0 で押すもの、入口は 表 T-109 の `IC-106`）。'
 const CD_6_ONE_TASK_GROUP = '`CD-6` —— タスクグループが 0 になるので、表 T-389 の `IMPS-2001` により、同じ操作の一部として深さ `L1` のタスクグループが 1 つできる（「元に戻す」1 回で戻る）。'
 // Spec: IMPS-1987
-const E_36_HEAD = '`GRS` は、頭が持つ入口を 5 つ、タスクグループが持つ入口を 7 つとすること。'
+const E_36_HEAD = '`GRS` は、頭が持つ入口を 7 つ、タスクグループが持つ入口を 7 つとすること。'
 
 const QN_10 = WORDS.questions.find((one) => one.specTableRowId === 'QN-10')?.text.ja ?? ''
 const YES = (WORDS.confirmation.find((one) => one.answer === 'proceed')?.text.ja ?? '').slice(0, 1).toUpperCase()
@@ -244,7 +244,7 @@ const HEAD_ENTRANCES = ['IC-74', 'IC-78', 'IC-92', 'IC-93', 'IC-106']
 const TASK_GROUP_ONLY_ENTRANCES = ['IC-59', 'IC-60']
 
 describe('HF-20 / CD-6 / QN-10 -- the head deletes every task group', () => {
-  it('HF-20 / CD-6 / E-36 still say: すべてのタスクグループを消す操作子 / 深さ L1 のタスクグループが 1 つ作られる / 頭が持つ入口が 5 つ', () => {
+  it('HF-20 / CD-6 / E-36 still say: すべてのタスクグループを消す操作子 / 深さ L1 のタスクグループが 1 つ作られる / 頭が持つ入口が 7 つ', () => {
     expect(REQUIREMENTS).toContain(HF_20)
     expect(REQUIREMENTS).toContain(CD_6_ONE_TASK_GROUP)
     expect(REQUIREMENTS).toContain(E_36_HEAD)

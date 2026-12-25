@@ -43,7 +43,7 @@ const rowText = (table: string, id: string): string => unbroken(rowOf(table, id)
 const englishName = (id: string): string => bare(rowOf('T-103', id).by['確定名（英）'] ?? '')
 
 const HF_10_ORDER =
-  '`GRS` は、頭の並びを、左から すべて折りたたむ・1 階層展開する・すべて展開する・足す・すべて消すの順に、1 行に並べること。'
+  '`GRS` は、頭の並びを、左から すべて折りたたむ・1 階層展開する・すべて展開する・すべてを 1 階層折りたたむ・すべてを 1 階層展開する・足す・すべて消すの順に、1 行に並べること。'
 const HF_10_NOT_TWO_TIERS =
   '2 段に積まないのは、パネルの頭の高さが 2 段に足りない倍率で、下の段のボタンが隠れて押せなくなるからである。'
 const HF_20_LAST = '並びの最後、`HF-17`（最も浅い段へ足す）の右隣である。'

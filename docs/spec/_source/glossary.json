@@ -20809,6 +20809,40 @@
    ]
   },
   {
+   "key": "expandAllOneLevelIcon",
+   "label": {
+    "en": "Expand All One Level",
+    "ja": "すべて 1 階層展開"
+   },
+   "definition": {
+    "en": "Expand every task group one level deeper than shown now: each branch shows one more level",
+    "ja": "すべてのタスクグループを、いま見えている所から 1 階層ずつ展開する。枝ごとに、いま見えているいちばん深い所の 1 つ下まで出す"
+   },
+   "xGroup": "icons",
+   "xSpecTableRowId": "IC-172",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "collapseAllOneLevelIcon",
+   "label": {
+    "en": "Collapse All One Level",
+    "ja": "すべて 1 階層折りたたみ"
+   },
+   "definition": {
+    "en": "Collapse every task group one level shallower than shown now: each branch hides its deepest level shown",
+    "ja": "すべてのタスクグループを、いま見えている所から 1 階層ずつ折りたたむ。枝ごとに、いま見えているいちばん深い段を隠す"
+   },
+   "xGroup": "icons",
+   "xSpecTableRowId": "IC-173",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "addTopTaskGroupIcon",
    "label": {
     "en": "Add Top Task Group",
