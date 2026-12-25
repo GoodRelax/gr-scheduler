@@ -14,7 +14,7 @@ const CLAUSE_RIGHT_MARGIN =
   '`GRS` は、頭の並びのいちばん右のボタン（すべて消す）の外形と、タスクグループパネルの右端とのあいだを、タスクグループの並び（`HF-4`）と同じく `_assets/tbl-settings.md` の 表 T-206 の `S-313` とすること'
 const CLAUSE_TAB_ORDER = '`GRS` は、焦点が `Tab` で進む順を、頭の並びの左から右とすること'
 
-// Spec: T-109
+// Spec: T-109, HF-10, HF-22, HF-23
 const TASK_GROUP_PANEL = bare(specTable('T-103').rows.find((one) => one.id === 'U-22')?.by['確定名（英）'] ?? '')
 const headEntryOf = (rule: string): string => {
   const found = specTable('T-109').rows.filter(
@@ -24,7 +24,16 @@ const headEntryOf = (rule: string): string => {
   return found[0]?.id ?? ''
 }
 const DELETE_EVERY_TASK_GROUP = headEntryOf('HF-20')
-const HEAD_ROW = [headEntryOf('HF-12'), headEntryOf('HF-16'), headEntryOf('HF-10'), headEntryOf('HF-17'), DELETE_EVERY_TASK_GROUP]
+// Why: HF-10's order, left to right: HF-12, HF-16, HF-10, HF-23, HF-22, HF-17, HF-20.
+const HEAD_ROW = [
+  headEntryOf('HF-12'),
+  headEntryOf('HF-16'),
+  headEntryOf('HF-10'),
+  headEntryOf('HF-23'),
+  headEntryOf('HF-22'),
+  headEntryOf('HF-17'),
+  DELETE_EVERY_TASK_GROUP,
+]
 
 // Spec: S-313
 const S_313 = Number(/(\d+(?:\.\d+)?)\s*px/.exec(specTable('T-206').rows.find((one) => one.id === 'S-313')?.by['既定'] ?? '')?.[1])
@@ -86,7 +95,7 @@ async function openTheApp(baseURL: string | undefined): Promise<{ page: Page; cl
 test('the manuscript still says what these cases read', () => {
   expect(REQUIREMENTS).toContain(CLAUSE_RIGHT_MARGIN)
   expect(REQUIREMENTS).toContain(CLAUSE_TAB_ORDER)
-  expect(HEAD_ROW).toHaveLength(5)
+  expect(HEAD_ROW).toHaveLength(7)
   expect(Number.isFinite(S_313)).toBe(true)
 })
 

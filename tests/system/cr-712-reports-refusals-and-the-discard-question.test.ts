@@ -189,6 +189,34 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
     expect(await waitForWords(page, IMPORT_REPORT, reasonWords('RS-51')), 'RS-51 is a line of U-62 at start-up').toBe(true)
     expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not in the start-up notice').toBe(false)
   })
+
+  // Spec: FR-012, RS-52, JDG-1196
+  test('a document handed at start-up whose percent complete disagrees with its dates reports RS-52 with the count in U-62 (DFC-1816)', async ({ page }) => {
+    await launch(page)
+    const written = await writeOutHtml(page)
+    const found = EMBEDDED.exec(written)
+    expect(found, 'premise: the written .html embeds its document').not.toBeNull()
+    const embedded = JSON.parse(found![2]!) as { scheduleData: { tasks: Array<Record<string, unknown>> } }
+    const tasks = embedded.scheduleData.tasks
+    const parents = new Set(tasks.map((one) => one['parentTaskUid']))
+    // Why: an unstarted leaf Task recounts to 0 (FR-012), so the 70 written here moves on reading.
+    const unstarted = tasks.filter((one) => !('actualStart' in one) && one['milestone'] !== true && !parents.has(one['uid'])).slice(0, 2)
+    expect(unstarted, 'premise: the written document has two unstarted leaf tasks').toHaveLength(2)
+    for (const one of unstarted) one['percentComplete'] = 70
+    const handed = written.replace(EMBEDDED, `$1${JSON.stringify(embedded).replace(/</g, '\\u003c')}$3`)
+    const path = test.info().outputPath('dfc-1816-handed.html')
+    writeFileSync(path, handed)
+    await page.goto(pathToFileURL(path).href)
+    await page.waitForSelector('[data-role="Schedule Canvas"]')
+    await settle(page)
+    expect(await waitForWords(page, IMPORT_REPORT, reasonWords('RS-52')), 'RS-52 is a line of U-62 at start-up').toBe(true)
+    const parts = await page.evaluate(
+      (wanted: string) => Array.from(document.querySelectorAll(`${wanted} span`)).map((one) => one.textContent ?? ''),
+      `${IMPORT_REPORT} [data-report-reason="RS-52"]`,
+    )
+    expect(parts, 'the line carries the number of Tasks whose value moved').toContain('2')
+    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-52')), 'RS-52 is not in the start-up notice').toBe(false)
+  })
 })
 
 test.describe(`MG-10 (MUST): ${MG_10_ALWAYS_ON_U_61}`, () => {

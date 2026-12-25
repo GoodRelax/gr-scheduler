@@ -193,7 +193,7 @@ const T_051_HF4_THE_WHOLE_RUN =
 const T_051_HF4_DELETE_ABOVE_ADD = '`GRS` は、消すを上、足すを下に置くこと。'
 
 const T_051_HF10_THE_HEAD_RUN =
-  '`GRS` は、頭の並びを、左から すべて折りたたむ・1 階層展開する・すべて展開する・足す・すべて消すの順に、1 行に並べること。'
+  '`GRS` は、頭の並びを、左から すべて折りたたむ・1 階層展開する・すべて展開する・すべてを 1 階層折りたたむ・すべてを 1 階層展開する・足す・すべて消すの順に、1 行に並べること。'
 
 const T_051_HF10_NOT_TWO_TIERS =
   '2 段に積まないのは、パネルの頭の高さが 2 段に足りない倍率で、下の段のボタンが隠れて押せなくなるからである。'
@@ -3567,6 +3567,8 @@ const HF10_LEFT_TO_RIGHT = [
   entranceForRule('HF-12'),
   entranceForRule('HF-16'),
   entranceForRule('HF-10'),
+  entranceForRule('HF-23'),
+  entranceForRule('HF-22'),
   entranceForRule('HF-17'),
   HF20_HEAD_DELETE ?? '(table T-109 names no head entrance for HF-20)',
 ]
@@ -3942,13 +3944,13 @@ describe('表 T-051 HF-10 (MUST) -- the run at the panel’s head, left to right
     }
   })
 
-  it('⭐ GIVEN the panel is drawn WHEN the head’s controls are read from the left THEN they stand in HF-10’s order (MUST: すべて折りたたむ・1 階層展開する・すべて展開する・足す・すべて消す)', () => {
+  it('⭐ GIVEN the panel is drawn WHEN the head’s controls are read from the left THEN they stand in HF-10’s order (MUST: すべて折りたたむ・1 階層展開する・すべて展開する・すべてを 1 階層折りたたむ・すべてを 1 階層展開する・足す・すべて消す)', () => {
     const built = drawn(oneLiveTaskGroup())
 
     expect(leftToRight(nodesFor(built, HF10_LEFT_TO_RIGHT)), T_051_HF10_THE_HEAD_RUN).toEqual(HF10_LEFT_TO_RIGHT)
   })
 
-  it('⭐ GIVEN the panel is drawn WHEN the head’s five controls are read THEN they share one top, with no second tier (HF-10: 1 行に並べること)', () => {
+  it('⭐ GIVEN the panel is drawn WHEN the head’s seven controls are read THEN they share one top, with no second tier (HF-10: 1 行に並べること)', () => {
     for (const view of [oneLiveTaskGroup(), viewWith({ taskGroupPanel: { pinnedTitles: [], titles: [] } })]) {
       const head = nodesFor(drawn(view), HF10_LEFT_TO_RIGHT)
       expect(head.map(iconOf).sort(), `premise: ${T_051_HF10_THE_HEAD_RUN}`).toEqual([...HF10_LEFT_TO_RIGHT].sort())
@@ -3992,7 +3994,7 @@ describe('表 T-051 HF-10 (MUST) -- the run at the panel’s head, left to right
     expect(nodesFor(built, [entranceForRule('HF-3')]).length).toBe(2)
   })
 
-  it('⭐⭐ GIVEN a panel with NO task groups at all WHEN the head is read THEN all five are still drawn (HF-17: タスクグループが 1 つも無い文書では押す相手が存在しない)', () => {
+  it('⭐⭐ GIVEN a panel with NO task groups at all WHEN the head is read THEN all seven are still drawn (HF-17: タスクグループが 1 つも無い文書では押す相手が存在しない)', () => {
     // Why: a head drawn only beside a task group would leave an empty document no way
     // to gain one, which HF-17's reason forbids.
     const built = drawn(viewWith({ taskGroupPanel: { pinnedTitles: [], titles: [] } }))

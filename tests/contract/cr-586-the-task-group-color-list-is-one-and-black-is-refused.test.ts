@@ -6,9 +6,12 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
+import { commandFromFieldCommit } from '../../src/adapter/input-command-translator/field-commit'
+import type { InputContext } from '../../src/adapter/input-command-translator/input-command-translator'
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
 import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
+  FieldCommit,
   PropertyControl,
   ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -124,7 +127,8 @@ const isRequiredPart = (field: string): boolean => {
 const NO_TRANSPARENT_FIELDS: readonly string[] = ['commentBox.style.stroke.color', 'commentBox.style.font.color']
 const generatedChoicesOf = (field: string): readonly string[] => {
   const names = field === 'taskGroup.style.color' ? PALETTE_SHAPE.filter((name) => !BANDLESS.includes(name)) : PALETTE_SHAPE
-  const takesClear = !isRequiredPart(field) && !NO_TRANSPARENT_FIELDS.includes(field)
+  // Why: CV-9 leaves transparent off the comment box line and text only; a box fill takes it as opacity 0 (JDG-3276).
+  const takesClear = !NO_TRANSPARENT_FIELDS.includes(field)
   const offered = [...names, ...(takesClear ? [TRANSPARENT] : [])]
   return PALETTE.filter((name) => offered.includes(name))
 }
@@ -137,6 +141,8 @@ describe(`CV-9: ${CV_9_GENERATED}`, () => {
   it(`${CV_9_FRAME_TRANSPARENT} ${CV_9_COMMENT_NO_TRANSPARENT} -- the fill columns and the highlight frame take transparent, the comment line and text do not`, () => {
     expect(COLUMN_SHAPES.Paint['opacityPercent']?.min, 'a fill (Paint) can be made see-through').toBe(0)
     expect(generatedChoicesOf('highlightBox.style.stroke.color')).toContain(TRANSPARENT)
+    expect(generatedChoicesOf('highlightBox.style.fill.color'), 'JDG-3276: the highlight box fill').toContain(TRANSPARENT)
+    expect(generatedChoicesOf('commentBox.style.fill.color'), 'JDG-3276: the comment box fill').toContain(TRANSPARENT)
     expect(PALETTE_SHAPE).not.toContain(TRANSPARENT)
     expect(generatedChoicesOf('commentBox.style.stroke.color')).not.toContain(TRANSPARENT)
     expect(isRequiredPart('commentBox.style.font.color'), 'the comment text always holds a color').toBe(true)
@@ -355,5 +361,38 @@ describe(`the panel's color fields offer each column's generated choices (CV-9, 
     const offered = (control?.color?.names ?? []).filter((one) => one.isOffered).map((one) => one.name)
     expect(offered).toEqual(TASK_GROUP_COLORS)
     for (const name of BANDLESS) expect(offered).not.toContain(name)
+  })
+})
+
+// Spec: JDG-3276, CV-9, FR-019
+describe('JDG-3276 -- the transparent entrance of a box fill sets the opacity to 0 and keeps the color (DFC-3725)', () => {
+  const RED: Color = { type: 'palette', name: 'red' as never }
+  const scheduleWithRedFills = (): ScheduleData => ({
+    ...PANEL_SCHEDULE,
+    highlightBoxes: (PANEL_SCHEDULE.highlightBoxes ?? []).map((one) => ({ ...one, style: { ...one.style, fill: { color: RED, opacityPercent: 50 } } })),
+    commentBoxes: (PANEL_SCHEDULE.commentBoxes ?? []).map((one) => ({ ...one, style: { ...one.style, fill: { color: RED, opacityPercent: 100 } } })),
+  })
+  const contextOf = (schedule: ScheduleData): InputContext =>
+    ({
+      document: { scheduleData: schedule, documentSettings: SETTINGS },
+      screen: { ...emptyScreenSession.screen, themePreference: 'light' },
+      selection: emptySelection(),
+    }) as unknown as InputContext
+
+  it.each([
+    ['highlight box', 'highlightBox', HIGHLIGHT_ID, 'editHighlightBox', 'highlightBoxId'],
+    ['comment box', 'commentBox', COMMENT_ID, 'editCommentBox', 'commentBoxId'],
+  ] as const)('the %s fill: transparent writes opacity 0 with the red kept', (_label, holder, id, type, idKey) => {
+    const commit = { row: 'PR', key: { holder, id, column: 'style.fill.color' }, text: TRANSPARENT } as unknown as FieldCommit
+    expect(commandFromFieldCommit(commit, contextOf(scheduleWithRedFills()))).toEqual([
+      { type, [idKey]: id, set: { style: { fill: { color: RED, opacityPercent: 0 } } } },
+    ])
+  })
+
+  it('control: a palette name on the box fill still writes the color and keeps the opacity', () => {
+    const commit = { row: 'PR', key: { holder: 'highlightBox', id: HIGHLIGHT_ID, column: 'style.fill.color' }, text: 'blue' } as unknown as FieldCommit
+    expect(commandFromFieldCommit(commit, contextOf(scheduleWithRedFills()))).toEqual([
+      { type: 'editHighlightBox', highlightBoxId: HIGHLIGHT_ID, set: { style: { fill: { color: { type: 'palette', name: 'blue' }, opacityPercent: 50 } } } },
+    ])
   })
 })

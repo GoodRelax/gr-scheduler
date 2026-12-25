@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.0.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-25T17:46:05Z",
-    "documentUpdatedAt": "2026-12-25T17:46:05Z",
+    "scheduleDataUpdatedAt": "2026-12-25T20:19:15Z",
+    "documentUpdatedAt": "2026-12-25T20:19:15Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -75,7 +75,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 876,
+    "highestIssuedUid": 878,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-26T02:45:00"
+      "statusDate": "2026-12-26T05:20:00"
     },
     "calendars": [
       {
@@ -15816,10 +15816,10 @@
         "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
         "start": "2026-12-04T08:47:00",
         "finish": "2026-12-27T09:10:00",
-        "stop": "2026-12-26T02:45:00",
+        "stop": "2026-12-26T05:20:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 94,
+        "percentComplete": 95,
         "actualStart": "2026-12-04T08:47:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 6 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 67,
@@ -17033,6 +17033,12 @@
           },
           {
             "predecessorUid": 876,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 877,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18536,6 +18542,42 @@
         ]
       },
       {
+        "uid": 877,
+        "name": "🌑 β の公開の前に付帯情報を整理して確かめる(ヘルプ・コンバーター・ダウンロードページ・紹介ページ・サンプルサーバー・プラグイン・仕様書・計画・README・リリースノート・GRS Relay の配布物・サンプルの日程・LICENSE・NOTICE・SECURITY・Release とタグ)",
+        "start": "2026-12-26T23:00:00",
+        "finish": "2026-12-27T01:00:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T05:20: owner memo 12-26 05:17 (items listed by the owner, the rest added by BOSS-Coordinator). Runs after the release rebuild (855) beside the speed run; the owner sees the result in the check 835. 2 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 855,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
         "uid": 625,
         "name": "🌕 ダークの任意色とハイパーリンクの試験(仕様だけを読む別の席)",
         "start": "2026-12-07T09:30:00",
@@ -19014,10 +19056,10 @@
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
         "start": "2026-12-12T09:34:00",
         "finish": "2026-12-27T09:32:00",
-        "stop": "2026-12-26T02:45:00",
+        "stop": "2026-12-26T05:20:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 91,
+        "percentComplete": 92,
         "actualStart": "2026-12-12T09:34:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 7 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 70,
@@ -19089,10 +19131,10 @@
         "name": "🌑 develop → main の PR を出す(228 の GT-2 を通ったリリースの sha。GT-2 をもう一度回さない)",
         "start": "2026-12-21T01:18:00",
         "finish": "2026-12-27T00:15:00",
-        "stop": "2026-12-26T02:45:00",
+        "stop": "2026-12-26T05:20:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 85,
+        "percentComplete": 87,
         "actualStart": "2026-12-21T01:18:00",
         "notes": "pmo-10 2026-12-26T02:45: PR 142 head moves to the rebuilt release (855) and leaves draft after the speed run (876).",
         "parentTaskUid": 629,
@@ -27785,6 +27827,42 @@
         ]
       },
       {
+        "uid": 878,
+        "name": "🌑 β の後: サンプルサーバー版の機能追加(複数の日程、URL の ID で日程を開く・URL をコピーする、GRS Relay の対応版、HTML サーバーとサンプル版の GRS)",
+        "start": "2026-12-27T09:32:00",
+        "finish": "2026-12-27T17:32:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T05:20: owner memo 12-26 05:17. The date is not decided; placed right after the beta with an 8 h placeholder only to keep it in the plan.",
+        "parentTaskUid": 649,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "58ad5f2e-37d3-5bfc-905d-ec92ea43038b"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 234,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
         "uid": 648,
         "name": "🌑 フィルタの名と左端の名(DFC-3410・3397)",
         "start": "2026-12-27T09:32:00",
@@ -29925,7 +30003,7 @@
         "name": "🌒 228 の後の片付けの合流と測り",
         "start": "2026-11-04T19:00:00",
         "finish": "2026-12-27T14:47:00",
-        "stop": "2026-12-26T02:45:00",
+        "stop": "2026-12-26T05:20:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 97,
@@ -35989,6 +36067,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change after BGQA81 (owner 12-26 02:38: q1 a, q2 a; q3 publish grs-beta.html first, add one feature, then UAT, publish the beta on main during the holidays, end date not written). Previous plan saved (d45cc1a0e). Actuals: 856 speed run 12-25 16:27-16:40, 857 and 860 answered 02:38. New chain: 861 grs-beta.html PR -> 862 owner merge (12-26 09:00); 863-867 [>][<] (spec, words GQA, owner answer 09:10, code, check); 868-870 user-visible defects; 858 measuring fixes; 859 merge and GT-2 (13:25); 871-872 second grs-beta.html (owner merge 14:00); 873 owner UAT 14:10-17:10; 874-875 UAT fixes and GT-2; 855 release rebuild; 876 speed run after the BOSSBOSS GO; 835 owner check 12-27 09:00; 231-233 to 09:32. Forecast beta (234) 12-27 09:32. All durations are placeholders; the token budget (2 % a day to 12-30 19:00) may stretch them. The deadline stays open. Delay Diagnosis: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-25T20:20:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change: owner memo 12-26 05:17 (via BOSS-Coordinator). Previous plan saved (the plan of ba8cc602b, as in develop e64d9bf22). New 877: sort out and check the material around the release (help, converter, download page, intro page, sample server, plug-in, spec, plan, README, release notes, GRS Relay bundle, sample schedules, LICENSE/NOTICE/SECURITY, GitHub Release and tag), after the release rebuild 855 and before the owner check 835, 2 h placeholder. New 878 after the beta: sample-server features (several schedules, open a schedule by an ID in the URL, copy that URL, a GRS Relay for the sample server, an HTML server and a sample GRS there); date not decided, 8 h placeholder right after the beta. The owner's times and the forecast (12-27 09:32) do not move. Delay Diagnosis: unreliable 0, findings 0."
     }
   ]
 }

@@ -1,4 +1,4 @@
-// Unit tests: the four folding controls of a task group and the five of the panel head.
+// Unit tests: the four folding controls of a task group and the seven of the panel head.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -487,7 +487,7 @@ describe('the manuscript still says what these cases read', () => {
     // anything.
     expect(TASK_GROUP_PANEL).toBe('Task Group Panel')
     expect(TASK_GROUP_TITLE_TREE).toBe('Task Group Title Tree')
-    expect(T_051_AT_THE_HEAD.slice().sort()).toEqual(['HF-10', 'HF-12', 'HF-16', 'HF-17', 'HF-20'])
+    expect(T_051_AT_THE_HEAD.slice().sort()).toEqual(['HF-10', 'HF-12', 'HF-16', 'HF-17', 'HF-20', 'HF-22', 'HF-23'])
     expect(new Set([HIDE, OPEN_ONE_LEVEL, FOLD_BELOW, OPEN_ALL_BELOW]).size).toBe(4)
     expect(
       new Set([
@@ -541,7 +541,7 @@ describe('the manuscript still says what these cases read', () => {
     expect(REQUIREMENTS).toContain('⭐ パネルの頭は段 0 であり、タスクグループではない（`HR-2`）。')
     // Spec: HF-20
     expect(REQUIREMENTS).toContain(
-      '`GRS` は、頭が持つ入口を 5 つ、タスクグループが持つ入口を 7 つとすること。',
+      '`GRS` は、頭が持つ入口を 7 つ、タスクグループが持つ入口を 7 つとすること。',
     )
     expect(REQUIREMENTS).toContain(
       '段 0 には格納する先の親が無いので格納できず（`HF-3`）、タスクグループでないので留められない（`FR-098`）。',
@@ -928,9 +928,9 @@ describe('表 T-051 の結び -- the head does at 段 0 what the paired control 
 })
 
 // Spec: HF-20
-describe('表 T-051 の結び -- the head has five entrances and a task group has seven', () => {
-  it('⛔ the roster itself splits five and seven, and hide and pin stay on the task group', () => {
-    expect(AT_THE_HEAD).toHaveLength(5)
+describe('表 T-051 の結び -- the head has seven entrances and a task group has seven', () => {
+  it('⛔ the roster itself splits seven and seven, and hide and pin stay on the task group', () => {
+    expect(AT_THE_HEAD).toHaveLength(7)
     expect(ON_A_TASK_GROUP).toHaveLength(7)
     // Why: none of the seven is also at the head, so the split is the
     // manuscript's reason and not a coincidence of two counts.
@@ -943,7 +943,7 @@ describe('表 T-051 の結び -- the head has five entrances and a task group ha
     }
   })
 
-  it('⛔ MUST: the panel draws seven entrances on a task group and five at its head', () => {
+  it('⛔ MUST: the panel draws seven entrances on a task group and seven at its head', () => {
     // Why: nothing in ScreenView enumerates a task group's entrances, so this
     // one case is driven through the DOM surface.
     const built = wire(THEME, { 'App Header': 37 })
