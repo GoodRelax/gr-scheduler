@@ -706,6 +706,23 @@ export function headEntryElements(host: Document): HeadEntries {
   }
 }
 
+const HEAD_ENTRY_OF_ICON: Readonly<Record<HeadIcon, keyof HeadEntries>> = {
+  [COLLAPSE_EVERY_ROW_ENTRY]: 'collapseEveryTaskGroup',
+  [OPEN_LEVEL_ZERO_ENTRY]: 'openLevelZero',
+  [OPEN_EVERY_ROW_ENTRY]: 'openEveryTaskGroup',
+  [COLLAPSE_ALL_ONE_LEVEL_ENTRY]: 'collapseAllOneLevel',
+  [EXPAND_ALL_ONE_LEVEL_ENTRY]: 'expandAllOneLevel',
+  [ADD_TOP_ROW_ENTRY]: 'addTopTaskGroup',
+  [DELETE_EVERY_ROW_ENTRY]: 'deleteEveryTaskGroup',
+}
+
+// Spec: HF-10
+// Why: the order they are added is the Tab order, so it follows the drawn run from left to right.
+/** @purity pure */
+export function headEntriesInRunOrder(entries: HeadEntries): readonly HTMLElement[] {
+  return HEAD_RUN.map((icon) => entries[HEAD_ENTRY_OF_ICON[icon]])
+}
+
 // Spec: HF-10, HF-17, HF-20, HF-22, HF-23
 /** @purity non-pure */
 export function markHeadEntries(entries: HeadEntries, panel: TaskGroupPanel): void {

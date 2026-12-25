@@ -56,7 +56,7 @@ export type AllOneLevelTarget = string | null
 
 // Spec: HR-10, HR-2, SCN-170
 // Why: the one switch for BGQA82 question 1 example 3: false leaves level 0 unchosen, so HR-10 never folds the top
-// and is faint when only the top is drawn; the press and both armings read the targets through here only.
+// and is faint when only the top is drawn; the press and both armings read it through allOneLevelPressOf.
 export const COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO = true
 
 // Why: a parent the document does not hold leaves the task group at the top, as inTreeOrder places it.
@@ -118,7 +118,7 @@ export function isAllOneLevelArmed(
   // Trap: climbed guards a parentId ring; without it the walk never returns.
   /** @purity pure */
   const hasOneToHideBelow = (target: AllOneLevelTarget, climbed: Set<string>): boolean =>
-    (childrenByTarget.get(target) ?? []).some((child) => {
+    (childrenByTarget.get(target) ?? []).some(/** @purity pure */ (child) => {
       if (climbed.has(child.id)) return false
       climbed.add(child.id)
       return (!collapsedIds.has(child.id) && !pinnedIds.has(child.id)) || hasOneToHideBelow(child.id, climbed)

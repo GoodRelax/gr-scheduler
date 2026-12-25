@@ -45,6 +45,7 @@ import {
   fillTaskGroupGrabCues,
   fillTaskGroupTitleTree,
   foldedTaskGroupCountElement,
+  headEntriesInRunOrder,
   headEntryElements,
   headFoldedTaskGroupCountRight,
   markFoldedTaskGroupCount,
@@ -1123,19 +1124,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   const { appHeader, modalLayer, helpLayer, noticeLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer, holidaySettingsLayer } = layers
 
   const headEntries = headEntryElements(host)
-  const { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, collapseAllOneLevel, expandAllOneLevel } = headEntries
-  const { addTopTaskGroup, deleteEveryTaskGroup } = headEntries
   const headFoldedTaskGroups = foldedTaskGroupCountElement(host, 0, headFoldedTaskGroupCountRight())
-  // Why: the order they are added is the Tab order, so it follows the drawn run from left to right.
-  const head = [
-    collapseEveryTaskGroup,
-    openLevelZero,
-    openEveryTaskGroup,
-    collapseAllOneLevel,
-    expandAllOneLevel,
-    addTopTaskGroup,
-    deleteEveryTaskGroup,
-  ]
+  const head = headEntriesInRunOrder(headEntries)
   taskGroupPanel.append(...head, headFoldedTaskGroups)
   const panels = { taskGroupPanel, propertiesPanel }
 

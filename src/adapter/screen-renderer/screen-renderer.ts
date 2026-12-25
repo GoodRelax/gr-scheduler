@@ -58,6 +58,8 @@ import { propertiesPanelFromSelection } from './properties-panel'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
 import { drawnTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSchedule, taskGroupTitleFontPxOf } from './task-group-panel'
+import type { TaskGroupDropCue, TaskGroupGrabCopy } from './task-group-panel'
+export type { TaskGroupDropCue, TaskGroupGrabCopy } from './task-group-panel'
 import { searchPanelFromSession, type SearchPanelView } from './search-panel'
 import {
   delayDiagnosticsReportFromWindow,
@@ -226,18 +228,6 @@ export interface TaskGroupPanel {
   readonly rulerAbbreviations?: readonly RulerAbbreviation[]
   readonly dropCue?: TaskGroupDropCue | null
   readonly grabCopy?: TaskGroupGrabCopy | null
-}
-
-export interface TaskGroupDropCue {
-  readonly lineY: number
-  readonly lineIndentPx: number
-  readonly isPastDepthCap?: boolean
-}
-
-export interface TaskGroupGrabCopy {
-  readonly x: number
-  readonly y: number
-  readonly name: string
 }
 
 export interface RulerAbbreviation {

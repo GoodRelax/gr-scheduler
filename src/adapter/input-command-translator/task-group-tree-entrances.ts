@@ -6,15 +6,12 @@
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { taskGroupDepthOf, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import {
-  allOneLevelTargetsOf,
-  isAllOneLevelArmed,
+  allOneLevelPressOf,
   isDroppedByShowMode,
   keptInViewByShowMode,
-  treeDrawnTaskGroupIdsOf,
-  type AllOneLevelPress,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { DEFAULT_TASK_GROUP_NAME } from '../screen-renderer/screen-renderer'
-import { allOneLevelWritesFor, showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { taskGroupStandUpWrites, taskGroupTreeWrites } from '../../use-case/arrange-task-groups/arrange-task-groups'
 import {
   CONSUMED_ELSEWHERE,
@@ -36,6 +33,12 @@ import { zoomOnScreen } from './zoom-and-fit'
 type ShowModeEvent = Parameters<typeof showModeWritesFor>[1]
 
 const ROOT_PRESSED = { type: 'root' } as const
+
+const EXPAND_ALL_ONE_LEVEL_ENTRY = 'IC-172'
+
+const COLLAPSE_ALL_ONE_LEVEL_ENTRY = 'IC-173'
+
+type AllOneLevelPress = Parameters<typeof allOneLevelPressOf>[4]
 
 /** @purity pure */
 function taskGroupPressed(taskGroupId: string): { readonly type: 'taskGroup'; readonly taskGroupId: string } {
@@ -61,9 +64,9 @@ export function commandFromTaskGroupPanelEntry(entry: string, taskGroupId: strin
       return commandFromRowExpanderCloseAll(context)
     case ENTRY.taskGroupExpanderOpenLevelZero:
       return commandFromRowExpanderOpenLevelZero(context)
-    case ENTRY.taskGroupExpanderOpenAllOneLevel:
+    case EXPAND_ALL_ONE_LEVEL_ENTRY:
       return commandFromAllOneLevel(context, 'expandAllOneLevel')
-    case ENTRY.taskGroupExpanderCloseAllOneLevel:
+    case COLLAPSE_ALL_ONE_LEVEL_ENTRY:
       return commandFromAllOneLevel(context, 'collapseAllOneLevel')
     case ENTRY.taskGroupAddTopTaskGroup:
       return taskGroupStoodUp(context, null)
@@ -101,15 +104,21 @@ export function commandFromRowExpanderOpenLevelZero(context: InputContext): Tran
 }
 
 // Spec: IC-172, IC-173, HF-22, HF-23, HR-9, HR-10, T-328, UN-14, IMPS-1979, IMPS-1980
-// Trap: task-group-panel.ts arms IC-172 and IC-173 through the same targets and isAllOneLevelArmed; change both together.
+// Why: one list is one undo step; no two targets share a task group below them, so one document serves them all.
 /** @purity pure */
 export function commandFromAllOneLevel(context: InputContext, press: AllOneLevelPress): TranslatedInput {
   const taskGroups = context.document.scheduleData.taskGroups ?? []
-  const treeDrawnIds = treeDrawnTaskGroupIdsOf(taskGroups, zoomOnScreen(context).depth)
-  const targets = allOneLevelTargetsOf(taskGroups, treeDrawnIds, press)
   const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
-  if (!isAllOneLevelArmed(taskGroups, targets, collapsedIdsOf(context), pinned, press)) return nothingToDo(null)
-  return foldsOrNothing(allOneLevelWritesFor(context.document.scheduleData, targets, press), null)
+  const { targets, isArmed } = allOneLevelPressOf(taskGroups, zoomOnScreen(context).depth, collapsedIdsOf(context), pinned, press)
+  if (!isArmed) return nothingToDo(null)
+  const type = press === 'expandAllOneLevel' ? 'expandOneLevelPressed' : 'collapseBelowPressed'
+  const writes = new Map<string, DocumentCommand>()
+  for (const target of targets) {
+    for (const write of treeWritesOf(context, { type, pressedTarget: target === null ? ROOT_PRESSED : taskGroupPressed(target) })) {
+      if (write.type === 'setTaskGroupShowMode') writes.set(write.taskGroupId, write)
+    }
+  }
+  return foldsOrNothing([...writes.values()], null)
 }
 
 // Spec: IC-58, IC-59, IC-60, IC-77, IC-82, IC-90, IC-91, T-328, HF-11, HF-3, HR-4, HR-5, HR-7, IMPS-1973, IMPS-793

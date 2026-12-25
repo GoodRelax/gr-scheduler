@@ -24,13 +24,10 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
-  allOneLevelTargetsOf,
+  allOneLevelPressOf,
   groupDepthLimit,
-  isAllOneLevelArmed,
   isDroppedByShowMode,
   keptInViewByShowMode,
-  treeDrawnTaskGroupIdsOf,
-  type AllOneLevelPress,
   labelWidth,
   rulerTierOf,
   timeAxisOf,
@@ -62,6 +59,18 @@ interface PanelIndex extends OpenArming {
 }
 
 type IndexCore = Omit<PanelIndex, keyof OpenArming>
+
+export interface TaskGroupDropCue {
+  readonly lineY: number
+  readonly lineIndentPx: number
+  readonly isPastDepthCap?: boolean
+}
+
+export interface TaskGroupGrabCopy {
+  readonly x: number
+  readonly y: number
+  readonly name: string
+}
 
 interface OpenArming {
   readonly collapsedIds: ReadonlySet<string>
@@ -312,16 +321,15 @@ function ancestorIdsOf(groups: readonly TaskGroup[], groupsById: ReadonlyMap<str
 }
 
 // Spec: HF-22, HF-23, HR-9, HR-10, IMPS-1979, IMPS-1980
-// Trap: task-group-tree-entrances.ts arms IC-172 and IC-173 through the same targets (commandFromAllOneLevel); change both together.
 /** @purity pure */
 function isAllOneLevelArmedIn(
   taskGroups: readonly TaskGroup[],
   collapsedIds: ReadonlySet<string>,
   settings: DrawnSettings,
-  press: AllOneLevelPress,
+  press: Parameters<typeof allOneLevelPressOf>[4],
 ): boolean {
-  const targets = allOneLevelTargetsOf(taskGroups, treeDrawnTaskGroupIdsOf(taskGroups, groupDepthLimit(settings)), press)
-  return isAllOneLevelArmed(taskGroups, targets, collapsedIds, new Set(settings.pinnedTaskGroupIds ?? []), press)
+  const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
+  return allOneLevelPressOf(taskGroups, groupDepthLimit(settings), collapsedIds, pinned, press).isArmed
 }
 
 // Spec: HF-2, HF-10, HF-11, HF-12, HF-13, HF-16, HF-22, HF-23, RS-28, RS-29, RS-30, RS-31, IMPS-1979, IMPS-1981

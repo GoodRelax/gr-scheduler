@@ -1,8 +1,8 @@
-// CR-913 Feature: the head's Expand All One Level (IC-172) and Collapse All One Level (IC-173) move every branch one level (HR-9, HR-10, HF-22, HF-23).
+// CR-913 Feature (SCN-168 to SCN-172): the head's Expand All One Level (IC-172) and Collapse All One Level (IC-173) move every branch one level (HR-9, HR-10, HF-22, HF-23).
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO } from '../../src/entity/layout-engine/schedule-layout/group-level-of-detail'
 import { REQUIREMENTS, shell, taskGroupDocument, type ShellBench, type TaskGroupSeed } from '../unit/cr-541-stage'
 
 const PANEL = 'Task Group Panel'
@@ -19,6 +19,9 @@ const HR_10_CHOOSES =
 const HR_10_LEVEL_ZERO = '選んだ物が段 0 のとき、`GRS` は、`HR-2` と同じく最上位のタスクグループも折りたたむこと'
 const HF_22_ONE_UNDO = '`GRS` は、`HF-22` の 1 回の押しの書き込みを、選んだ物の数によらず「元に戻す」の 1 段とすること（表 T-027 の `UN-14`）。'
 const HF_22_STILL = '`HF-22` のボタンを押したとき、`GRS` は、倍率も表示位置も動かさないこと。'
+const HF_22_FAINT_WRITES_NOTHING = '`HF-22` のボタンが薄い間にボタンを押したとき、`GRS` は、タスクグループの値を書き換えないこと。'
+const HF_22_FAINT_BY_PINS =
+  '`HR-9` が選ぶどの物も、子がみなピン止めのタスクグループで、ピン止めでもう描いているとき（表 T-329 の `TD-2`・`TD-3`）である。'
 
 // Why: deeper than any tree here, so only a person's fold, a retract or a pin decides what is drawn.
 const EVERY_LEVEL_DEEP = { verticalZoom: { ratio: 1, automaticallyShownDepth: 5 } }
@@ -66,7 +69,8 @@ const FOLDED: ShowMode = 'hiddenUntilZoomIn'
 
 describe('CR-913 -- the manuscript these cases are driven by', () => {
   it('HR-9, HR-10, HF-22 still say what the press chooses, that pins are not counted, and one undo step', () => {
-    for (const clause of [HR_9_CHOOSES, HR_9_NO_PIN, HR_10_CHOOSES, HR_10_LEVEL_ZERO, HF_22_ONE_UNDO, HF_22_STILL]) {
+    const clauses = [HR_9_CHOOSES, HR_9_NO_PIN, HR_10_CHOOSES, HR_10_LEVEL_ZERO, HF_22_ONE_UNDO, HF_22_STILL]
+    for (const clause of [...clauses, HF_22_FAINT_WRITES_NOTHING, HF_22_FAINT_BY_PINS]) {
       expect(REQUIREMENTS).toContain(clause)
     }
   })
@@ -150,10 +154,18 @@ describe('Scenario: SCN-170 with only the top task groups drawn, HF-23 folds the
     press(bench, EXPAND_ALL_ONE_LEVEL)
     expect(drawnNames(bench)).toEqual(['企画', '設計'])
   })
+
+  it('HF-23: pressed while faint, it writes no value (the HF-22 rule HF-23 shares)', () => {
+    const bench = benchOf(rows)
+    press(bench, COLLAPSE_ALL_ONE_LEVEL)
+    const folded = showModes(bench)
+    press(bench, COLLAPSE_ALL_ONE_LEVEL)
+    expect(showModes(bench)).toEqual(folded)
+  })
 })
 
 describe('Scenario: SCN-171 a retracted child stays retracted while a sibling is drawn', () => {
-  it('Given 帳票 retracted into 設計 and 画面 drawn, Then HF-22 is faint and pressing it leaves 帳票 undrawn', () => {
+  it('Given 帳票 retracted into 設計 and 画面 drawn, When the head is read, Then HF-22 is faint; When it is pressed, Then no value is written', () => {
     const bench = benchOf([
       { name: '設計', parent: null },
       { name: '画面', parent: '設計' },
@@ -212,6 +224,13 @@ describe('BGQA82 question 1 -- the tree figures, example by example', () => {
     expect(drawnNames(bench)).toEqual(['開発', '機能A', '部品A1', '細目A1a', '機能B', '部品B1'])
   })
 
+  it('example 2 (the owner check of round 2): [>] and then [<] give the first picture back, with 機能A still open', () => {
+    const bench = benchOf(example2)
+    press(bench, EXPAND_ALL_ONE_LEVEL)
+    press(bench, COLLAPSE_ALL_ONE_LEVEL)
+    expect(drawnNames(bench)).toEqual(['開発', '機能A', '部品A1', '機能B'])
+  })
+
   it('example 2: [<] from the first picture hides 部品A1 only; 機能B is folded already and stays', () => {
     const bench = benchOf(example2)
     press(bench, COLLAPSE_ALL_ONE_LEVEL)
@@ -233,7 +252,7 @@ describe('BGQA82 question 1 -- the tree figures, example by example', () => {
     expect(drawnNames(bench), 'after [>]').toEqual(['企画', '設計'])
   })
 
-  it('example 4: [>] leaves 企画 (its child has no child) and opens 設計; [<] next folds both, so the first picture does not come back', () => {
+  it('example 4 / SCN-172: [>] leaves 企画 (its child has no child) and opens 設計; [<] next folds both, and one undo comes back', () => {
     const bench = benchOf([
       { name: '企画', parent: null },
       { name: '企画書', parent: '企画' },
@@ -274,6 +293,22 @@ describe('HR-9: a pin is not counted when the press chooses its targets', () => 
     const bench = benchOf(rows, { ...EVERY_LEVEL_DEEP, pinnedTaskGroupIds: ['A1a'] })
     press(bench, COLLAPSE_ALL_ONE_LEVEL)
     expect(bench.last().taskGroupPanel.pinnedTitles.map((title) => title.taskGroupId)).toEqual(['A1a'])
+  })
+})
+
+describe('HF-22: faint when every child of every chosen task group is pinned and drawn by the pin', () => {
+  it('Given 設計 folded and its only child 画面 pinned, Then HR-9 chooses 設計 but HF-22 is faint, and a press writes nothing', () => {
+    const bench = benchOf(
+      [
+        { name: '設計', parent: null },
+        { name: '画面', parent: '設計', showMode: FOLDED },
+      ],
+      { ...EVERY_LEVEL_DEEP, pinnedTaskGroupIds: ['画面'] },
+    )
+    expect(bench.last().taskGroupPanel.canExpandAllOneLevel).toBe(false)
+    const before = showModes(bench)
+    press(bench, EXPAND_ALL_ONE_LEVEL)
+    expect(showModes(bench)).toEqual(before)
   })
 })
 

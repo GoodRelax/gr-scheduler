@@ -97,16 +97,8 @@ export {
   unnamedOutlineWidthOf,
   zoomYAtRectangleLabelFont,
 } from './shape-cross-sections'
-export {
-  COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO,
-  allOneLevelTargetsOf,
-  groupDepthLimit,
-  groupDepthThresholdOf,
-  isAllOneLevelArmed,
-  keptInViewByShowMode,
-} from './group-level-of-detail'
-export type { AllOneLevelPress, AllOneLevelTarget } from './group-level-of-detail'
-export { inTreeOrder, isDroppedByShowMode, treeDrawnTaskGroupIdsOf } from './drawn-task-groups'
+export { groupDepthLimit, groupDepthThresholdOf, keptInViewByShowMode } from './group-level-of-detail'
+export { allOneLevelPressOf, inTreeOrder, isDroppedByShowMode } from './drawn-task-groups'
 export {
   NOT_STORED_SIZES,
   assigneeAnchorOf,
