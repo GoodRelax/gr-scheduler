@@ -302,11 +302,8 @@ const inkOf = (drawn: TaskGeometry, family: string): readonly Box[] => {
 const touches = (a: Box, b: Box): boolean => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1
 
 // Spec: FR-108
-// Why: the frame clips the scrolling layer to the task group area, so a figure whose
-// Why: whole ink sits outside that area is not drawn in this frame and carries
-// Why: no grab area. Reading the display setting alone would ask FR-104 about
-// Why: a bar the author cannot see -- at the high end of the zoom one day is
-// Why: over a thousand px wide, and most of the figure is off the right edge.
+// Why: the frame clips the scrolling layer to the task group area, so a figure wholly outside it is not drawn and has no
+// grab area; the display setting alone would ask FR-104 about a bar off screen (at the top zoom a day is over 1000 px).
 const showsInFrame = (scene: Scene, family: string): boolean =>
   scene.drawn !== null && inkOf(scene.drawn, family).some((box) => touches(box, scene.taskGroupArea))
 

@@ -11,8 +11,7 @@ const RANGE_FROM_NEAR = { x: 1400, y: 500 }
 const RANGE_TO = { x: 1600, y: 650 }
 const OFFSET = { dx: 60, dy: -40 }
 
-// Why: AR-5 and AR-6 act only where the press hits nothing; on a drawn bar the existing item wins
-// (T-023b), so a fixed point breaks whenever the sample moves a bar under it (DFC-2132).
+// Why: AR-5 and AR-6 act only where the press hits nothing (T-023b): a fixed point breaks once a bar moves under it (DFC-2132).
 // Trap: a grab area reaches up to 12 px past a bar (S-250 and kin), so the band must also lie under every point that far away (CR-873).
 const GRAB_REACH = Math.max(...Object.values(grabSizesOf())) + 1
 // Why: SCN-29 drags the body S-600 up-right of the anchor by OFFSET (CM-46); placing it opens an S-604 wide panel, moving the palette left.
@@ -137,8 +136,7 @@ test('SCN-29 SCN-30 SCN-31 SCN-33 UC-008 tell by annotations (FR-019, T-023b AR-
     expect(await cornerRadius(page, highlightId)).toBe(box.style.cornerRadiusPx ?? 0)
   })
 
-  // Why: measured while the box is drawn; extension 2a later hides the pointed task group, which in the
-  // template is an ancestor of the range task groups, so the box is no longer drawn after it (DFC-2132).
+  // Why: measured while drawn: extension 2a then hides the pointed task group, an ancestor of the box's range (DFC-2132).
   await test.step('SCN-29 UC-008.OK over zoom: the corner radius stays the same when the zoom changes (T-217)', async () => {
     const radius = (await readDocument(page)).scheduleData.highlightBoxes?.[0]!.style.cornerRadiusPx ?? 0
     await press(page, 'IC-13')

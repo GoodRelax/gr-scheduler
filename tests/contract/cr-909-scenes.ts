@@ -8,7 +8,6 @@ import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/d
 
 export const GROUP = '00000000-0000-4000-8000-0000000009a9'
 
-// Why: SCN-158 names its names: every Task name of the six sample documents, read in file order.
 export function sampleNames(): readonly string[] {
   const folder = join(process.cwd(), 'sample-schedule')
   const names: string[] = []
@@ -88,7 +87,6 @@ export function settingsOf(over: Readonly<Record<string, unknown>>, leftEdgeDay:
 export const SHOWN = 'scheduleCanvasElements.'
 export const ACTUAL_OFF = { [`${SHOWN}isActualBarVisible`]: false }
 export const DEFAULT_DAY_WIDTH = SETTINGS_DEFAULTS['dayWidthPx'] as number
-// Why: SCN-158's least, default and greatest zoom: a quarter, one and four times the default day width.
 export const ZOOMS = [DEFAULT_DAY_WIDTH / 4, DEFAULT_DAY_WIDTH, DEFAULT_DAY_WIDTH * 4] as const
 const SCENE_COUNT = 500
 const SHAPES = ['rectangle', 'chevron', 'arrow', 'dumbbell', 'milestone'] as const
@@ -112,7 +110,6 @@ export interface SweepScene {
   readonly toggles: Readonly<Record<string, boolean>>
 }
 
-// Why: one seed, so scene n is the same scene on every run and a failure names it.
 export const SWEEP_SCENES: readonly SweepScene[] = (() => {
   const names = sampleNames()
   const random = seededRandom(909)
