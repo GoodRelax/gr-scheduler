@@ -10,7 +10,7 @@ import {
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
-import { recountedPercentComplete, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
+import { additionalTimeZonesKeptIn, recountedPercentComplete, tableWindowsKeptIn } from '../../use-case/edit-document/edit-document'
 import {
   collectSchemaFaults,
   inSchemaOrder,
@@ -465,15 +465,17 @@ interface SettingsSettling {
   readonly clampedCount: number
 }
 
-// Spec: OP-6, RS-51, OP-18
+// Spec: OP-6, RS-51, OP-18, IMPS-738
 /** @purity pure */
 function settledSettings(settings: DocumentSettings | undefined, scheduleData: ScheduleData): SettingsSettling {
   if (settings === undefined) return { settings, clampedCount: 0 }
   const paired = pairedFitDayRange(tableWindowsKeptIn(settings, scheduleData))
-  const clamp = clampedSettings(paired)
+  const zoned = additionalTimeZonesKeptIn(paired)
+  const cutCount = zoned === paired ? 0 : 1
+  const clamp = clampedSettings(zoned)
   return clamp.clamped.length === 0
-    ? { settings: paired, clampedCount: 0 }
-    : { settings: clamp.settings, clampedCount: clamp.clamped.length }
+    ? { settings: zoned, clampedCount: cutCount }
+    : { settings: clamp.settings, clampedCount: clamp.clamped.length + cutCount }
 }
 
 // Spec: FR-012, OP-6, RS-51, RS-52, IMPS-468
