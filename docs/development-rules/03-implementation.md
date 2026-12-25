@@ -112,6 +112,7 @@ NOT_STORED_TASK_GROUP_GRAB_COPY_SIZES       運んでいるタスクグループ
 NOT_STORED_TASK_GROUP_DROP_RING_SIZES       差し込み線の左端の丸の外径（`S-620`、`CR-789`）
 NOT_STORED_TASK_GROUP_GRAB_SIZES            掴んだタスクグループを運び始める距離と、縁で送る幅と速さ（`S-208` / `S-597` / `S-598`、`CR-772`）
 NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES      掴み代とタスクグループ名の隔たり（`S-218`）
+NOT_STORED_TASK_GROUP_NAME_SIZES            タスクグループパネルの名前の幅の見積もりの係数（半角 `S-652`・全角 `S-653`、表 T-206 の `IMPS-1967`、`CR-911`）
 NOT_STORED_SCROLLBAR_SIZES           スクロールバーの厚みの下限（`S-205`）
 NOT_STORED_SCHEDULE_FILTER_BAR_SIZES スケジュールフィルタの帯の高さと字（`S-497` / `S-498`、`CR-661`、`CR-722`）。写しは 2 つ —— 帯を下げる `SingleHtmlShell`、帯を描く `DomScreenSurface`
 NOT_STORED_ANNOTATION_SIZES          注記の見せ方の既定（表 T-217 の全行。`S-132` ・ `S-369` 〜 `S-371` ・ `S-374` ・ `S-375`）
