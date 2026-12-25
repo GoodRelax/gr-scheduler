@@ -760,6 +760,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-96 | `task-group-tree-entrances.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-97 | `task-group-grab.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-98 | `item-grab.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-256 | `actual-end-grab.ts` | 内部 | pure |  | 🔧 実装済（`DFC-2571` —— `item-grab.ts` から実績の端の掴みを割った） |
 | UF-99 | `armed-placement.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-100 | `field-commit.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-101 | `selection-input.ts` | 内部 | pure |  | 🔧 実装済 |

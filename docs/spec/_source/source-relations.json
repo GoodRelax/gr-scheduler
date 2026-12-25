@@ -175,12 +175,12 @@
    "family": "IC",
    "fields": {
     "firstRow": 5,
-    "specTableRowId": 142
+    "specTableRowId": 144
    },
    "prefixes": [
     "IC"
    ],
-   "count": 147
+   "count": 149
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -348,7 +348,7 @@
    "family": "rows",
    "fields": {
     "evidence": 288,
-    "rows": 225,
+    "rows": 229,
     "xEvidence": 437
    },
    "prefixes": [
@@ -401,7 +401,7 @@
     "WM",
     "ZE"
    ],
-   "count": 950
+   "count": 954
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -470,13 +470,13 @@
    "family": "IC",
    "fields": {
     "evidence": 30,
-    "rows": 105,
+    "rows": 107,
     "xEvidence": 57
    },
    "prefixes": [
     "IC"
    ],
-   "count": 192
+   "count": 194
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1065,7 +1065,7 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 187
+   "count": 191
   },
   {
    "from": "docs/spec/_source/icons.json",
@@ -1075,7 +1075,7 @@
   {
    "from": "docs/spec/_source/icons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 208
+   "count": 210
   },
   {
    "from": "docs/spec/_source/icons.json",
@@ -1180,7 +1180,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 815
+   "count": 822
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1345,7 +1345,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 125
+   "count": 127
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1370,7 +1370,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 77
+   "count": 79
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1648,10 +1648,10 @@
    "GR": 14,
    "HB": 12,
    "HC": 4,
-   "HF": 21,
+   "HF": 23,
    "HM": 13,
    "HN": 7,
-   "HR": 9,
+   "HR": 11,
    "HS": 12,
    "HT": 4,
    "IN": 11,
@@ -1780,7 +1780,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 5,
-   "UF": 233,
+   "UF": 234,
    "UT": 19,
    "VM": 31,
    "WS": 7
@@ -1805,7 +1805,7 @@
    "RL": 33
   },
   "docs/spec/_source/glossary.json": {
-   "IC": 140,
+   "IC": 142,
    "K": 129,
    "N": 15,
    "P": 22,
