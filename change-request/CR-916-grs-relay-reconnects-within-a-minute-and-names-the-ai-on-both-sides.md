@@ -241,7 +241,7 @@ Feature: 立てた知らせの名（PR 173 の問い 4）
     - 24: `W5-framework.md` に `web-socket-link.ts` の行がまだ無い（PR 173 が足す）。
     - 26b: 表 T-064 の `PI-40` の `pageReconnectedNote` を、`mcp-tool-translator.ts` がまだ export しない。
     - 60・69 と `machines:types:check`: 表 T-286 の原稿を変えたが、生成した `notice-values.ts` を commit していない（刷り直すと実装の側の型が合わず、型検査が赤になる）。生成の囲いの証しが崩れるので、60（関数の大きさ）と 69（書き写し）が生成した関数まで数える。PR 169 の頭では 60・69 は緑だった（同じ `src/` で測った）。
-    - 単体試験: 表 T-286 のガードの言葉を試験の側で評価する 2 ファイル（`state-machine-notices.contract.test.ts` ほか）が、新しい関数 `standingKey` の本体をまだ持たない。
+    - 単体試験の 3 ファイル（CI の `build-and-test` で `Test Files 3 failed | 845 passed (848)`）: 表 T-286 のガードの言葉を試験の側で評価する `state-machine-notices.contract.test.ts` と `cr-767-wave-3-generated-judgments.contract.test.ts` が、新しい関数 `standingKey` の本体をまだ持たない。`units.contract.test.ts` は、表 T-075 の `UF-257` の `web-socket-link.ts` が `src/` にまだ無いので赤である。
   - 残る 27・37・66・85・97 は PR 169 の頭でも赤である。
   - `npm run typecheck`: exit 0。触った仕様を読む試験: `Test Files 27 passed`・`Tests 1087 passed`（表 T-286 を変える前）。
 
@@ -257,7 +257,7 @@ PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py AG-12 
 
 ## 10. 台帳への文案（Integrator が書き写す）
 
-⛔ **Integrator への頼み: 本 PR（PR 170）と実装の PR 173 を、同じ取り込みで develop に入れてください。** PR 173 は本 PR の枝へ向いているので、PR 173 を本 PR の枝へ入れた後に、本 PR を develop へ入れる。**GT-2 は両方が入った後で走らせてください。** 本 PR だけでは、8 節の 6 つの赤（18・24・26b・60・69 と単体試験 2 ファイル）が残り、GT-2 が赤になる（再レビューの 3 番の指摘。行は PR 173 へ移さない）。
+⛔ **Integrator への頼み: 本 PR（PR 170）と実装の PR 173 を、同じ取り込みで develop に入れてください。** PR 173 は本 PR の枝へ向いているので、PR 173 を本 PR の枝へ入れた後に、本 PR を develop へ入れる。**GT-2 は両方が入った後で走らせてください。** 本 PR だけでは、8 節の 6 つの赤（18・24・26b・60・69 と単体試験 3 ファイル）が残り、GT-2 が赤になる（再レビューの 3 番の指摘。行は PR 173 へ移さない）。
 
 
 `docs/development-records/rulings.md` の `JDG-4755` の状態の欄:
