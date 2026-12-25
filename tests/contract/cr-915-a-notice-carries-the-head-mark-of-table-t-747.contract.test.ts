@@ -15,7 +15,7 @@ import type { Notice } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { headMarkElement, noticeElement } from '../../src/framework/dom-screen-surface/notices-drawing'
 import { descendants, stage, type FakeElement } from '../fixtures/fake-browser'
-import { bare, bareAll, specTable } from './spec-table'
+import { bare, specTable } from './spec-table'
 
 const LANGUAGES = ['ja', 'en'] as const
 
@@ -32,7 +32,8 @@ const T233 = specTable('T-233')
 const T234 = specTable('T-234')
 
 // Why: the cell says what the row covers before the em-dash pair and why after it.
-const coveredOf = (cell: string): readonly string[] => bareAll(cell.split(' —— ')[0] ?? '')
+const coveredOf = (cell: string): readonly string[] =>
+  [...(cell.split(' —— ')[0] ?? '').matchAll(/`([^`]+)`/g)].map((found) => found[1] ?? '')
 
 const MARK_ROWS = T747.rows.map((row) => ({
   id: row.id,
@@ -49,7 +50,7 @@ const expectedRowOf = (reason: string) =>
 const nameOf = (rowId: string, language: Language): string | undefined =>
   MANUSCRIPT.noticeMarks.find((one) => one.specTableRowId === rowId)?.name[language]
 
-// Spec: T-747, IMPS-2104, IMPS-2105, NT-5
+// Spec: T-747, NK-1, NK-2, NK-3, NK-4, NK-5, IMPS-2104, IMPS-2105, NT-5
 describe('CR-915 -- the head mark of table T-747', () => {
   it('table T-747 is read -> the five rows stand -> each writes one mark and the manuscript names each', () => {
     expect(MARK_ROWS.map((row) => row.mark).sort()).toEqual(['⚠️', '⛔', '✅', '❓', '🔄'].sort())

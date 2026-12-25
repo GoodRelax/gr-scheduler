@@ -260,7 +260,7 @@ function isMarkedBy(row: NoticeMarkRow, reason: MarkedReason): boolean {
   return row.reasons.includes(reason.reason) || row.manners.includes(reason.manner)
 }
 
-// Spec: T-747, IMPS-2104, IMPS-2105
+// Spec: T-747, NK-1, NK-2, NK-3, NK-4, IMPS-2104, IMPS-2105
 // Why: rows are tried from the top; a card gathering several reasons (NT-4) takes the topmost row any of them reaches.
 /** @purity pure */
 export function reasonsHeadMark(reasons: readonly MarkedReason[], language: DisplayLanguage): HeadMarked {
