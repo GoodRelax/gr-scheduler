@@ -2,81 +2,25 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
+  ACTUAL_OFF,
   crossingsOf,
   dayText,
+  DEFAULT_DAY_WIDTH,
   drawnOf,
   framedOf,
   GROUP,
-  sampleNames,
   scheduleOf,
-  seededRandom,
   settingsOf,
+  SHOWN,
+  SWEEP_SCENES as scenes,
+  SWEEP_VIEWS as VIEWS,
+  ZOOMS,
   type Crossing,
   type SceneTask,
+  type SweepScene as Scene,
 } from './cr-909-name-overlap-stage'
-
-const SHOWN = 'scheduleCanvasElements.'
-const ACTUAL_OFF = { [`${SHOWN}isActualBarVisible`]: false }
-const DEFAULT_DAY_WIDTH = SETTINGS_DEFAULTS['dayWidthPx'] as number
-// Why: SCN-158's least, default and greatest zoom: a quarter, one and four times the default day width.
-const ZOOMS = [DEFAULT_DAY_WIDTH / 4, DEFAULT_DAY_WIDTH, DEFAULT_DAY_WIDTH * 4] as const
-const SCENE_COUNT = 500
-const SHAPES = ['rectangle', 'chevron', 'arrow', 'dumbbell', 'milestone'] as const
-
-const extraOf = (kind: string, shape: SceneTask['shape'], start: number, length: number): Record<string, unknown> => {
-  const point = shape === 'milestone'
-  if (kind === 'early') {
-    return { actualStart: `${dayText(start - 2)}T00:00:00`, stop: `${dayText(point ? start - 2 : start + Math.max(0, length - 3))}T17:00:00`, resumeValid: true }
-  }
-  if (kind === 'late') {
-    return { actualStart: `${dayText(start + 2)}T00:00:00`, stop: `${dayText(point ? start + 2 : start + length + 3)}T17:00:00`, resumeValid: true }
-  }
-  if (kind === 'partial') return { actualStart: `${dayText(start)}T00:00:00`, stop: `${dayText(start + Math.floor(length / 3))}T17:00:00` }
-  if (kind === 'deadline') return { deadline: `${dayText(start + length + 2)}T17:00:00` }
-  return {}
-}
-
-interface Scene {
-  readonly number: number
-  readonly schedule: ScheduleData
-  readonly toggles: Readonly<Record<string, boolean>>
-}
-
-// Why: one seed, so scene n is the same scene on every run and a failure names it.
-const scenes: readonly Scene[] = (() => {
-  const names = sampleNames()
-  const random = seededRandom(909)
-  const pick = <T,>(from: readonly T[]): T => from[Math.floor(random() * from.length)]!
-  return Array.from({ length: SCENE_COUNT }, (_, number) => {
-    const tasks = Array.from({ length: 7 }, (_unused, at): SceneTask => {
-      const shape = pick(SHAPES)
-      const start = Math.floor(random() * 40)
-      const length = shape === 'milestone' ? 0 : Math.floor(random() * 12)
-      const kind = pick(['none', 'none', 'early', 'late', 'partial', 'deadline'])
-      const extra = { percentComplete: Math.floor(random() * 100), ...extraOf(kind, shape, start, length) }
-      return { uid: at + 1, name: pick(names), start: dayText(start), finish: dayText(start + length), shape, extra }
-    })
-    const toggles = {
-      [`${SHOWN}isPlanBarVisible`]: random() < 0.8,
-      [`${SHOWN}isActualBarVisible`]: random() < 0.5,
-      [`${SHOWN}isProgressStatusMarkVisible`]: random() < 0.5,
-      [`${SHOWN}isAssigneeLabelVisible`]: random() < 0.3,
-      [`${SHOWN}isPercentCompleteLabelVisible`]: random() < 0.3,
-      [`${SHOWN}isPlanDatesVisible`]: random() < 0.3,
-    }
-    return { number, schedule: scheduleOf(tasks), toggles }
-  })
-})()
-
-const VIEWS: readonly (readonly [string, (scene: Scene) => Readonly<Record<string, unknown>>, readonly number[]])[] = [
-  ['the default toggles', () => ({}), ZOOMS],
-  ['S-228 off', () => ACTUAL_OFF, ZOOMS],
-  ['S-227 and S-63 off', () => ({ [`${SHOWN}isPlanBarVisible`]: false, [`${SHOWN}isProgressStatusMarkVisible`]: false }), [DEFAULT_DAY_WIDTH]],
-  ['random toggles', (scene) => scene.toggles, ZOOMS],
-]
 
 const crossingsIn = (view: (scene: Scene) => Readonly<Record<string, unknown>>, zooms: readonly number[]): readonly string[] => {
   const found: string[] = []
