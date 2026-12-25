@@ -81,12 +81,17 @@ describe('CR-915 -- the head mark of table T-747', () => {
     expect(reasonHeadMark(refused, 'ja').mark).not.toBe(reasonHeadMark(cautioned, 'ja').mark)
   })
 
-  it('a card gathering several reasons -> its mark is asked for -> it is the topmost row any of them reaches', () => {
-    const rows = MARK_ROWS.map((row) => row.id)
-    const first = T233.rows.map((row) => row.id).find((reason) => expectedRowOf(reason)?.id === rows[0]) ?? ''
-    const last = T233.rows.map((row) => row.id).find((reason) => expectedRowOf(reason)?.id === rows[rows.length - 2]) ?? ''
-    const gathered = [last, first].map((reason) => ({ reason, manner: MANNER_OF.get(reason) ?? '' }))
-    expect(reasonsHeadMark(gathered, 'en').mark).toBe(MARK_ROWS[0]?.mark)
+  it('IMPS-2104: a card gathering a failed and an updated reason (NT-4) -> its mark is asked for -> the failed mark stands, by NK-1, NK-2, NK-4, NK-3', () => {
+    const reasonOf = (rowId: string): string =>
+      T233.rows.map((row) => row.id).find((reason) => expectedRowOf(reason)?.id === rowId) ?? ''
+    const markOf = (rowId: string): string | undefined => MARK_ROWS.find((row) => row.id === rowId)?.mark
+    const order = ['NK-1', 'NK-2', 'NK-4', 'NK-3']
+    for (const [at, first] of order.entries()) {
+      for (const later of order.slice(at + 1)) {
+        const gathered = [later, first].map((rowId) => ({ reason: reasonOf(rowId), manner: MANNER_OF.get(reasonOf(rowId)) ?? '' }))
+        expect(reasonsHeadMark(gathered, 'en').mark, `${later} with ${first}`).toBe(markOf(first))
+      }
+    }
   })
 
   it('a question of table T-234 is raised -> the confirmation is built -> it carries the mark of the row on table T-234', () => {

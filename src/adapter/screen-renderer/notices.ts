@@ -236,6 +236,7 @@ export interface HeadMarked {
 }
 
 interface NoticeMarkRow {
+  readonly specTableRowId: string
   readonly mark: string
   readonly reasons: readonly string[]
   readonly manners: readonly string[]
@@ -260,11 +261,22 @@ function isMarkedBy(row: NoticeMarkRow, reason: MarkedReason): boolean {
   return row.reasons.includes(reason.reason) || row.manners.includes(reason.manner)
 }
 
+const GATHERED_MARK_ORDER: readonly string[] = ['NK-1', 'NK-2', 'NK-4', 'NK-3']
+
+/** @purity pure */
+function gatheredRank(row: NoticeMarkRow): number {
+  const rank = GATHERED_MARK_ORDER.indexOf(row.specTableRowId)
+  return rank < 0 ? GATHERED_MARK_ORDER.length : rank
+}
+
 // Spec: T-747, NK-1, NK-2, NK-3, NK-4, IMPS-2104, IMPS-2105
-// Why: rows are tried from the top; a card gathering several reasons (NT-4) takes the topmost row any of them reaches.
+// Why: each reason takes the topmost row naming it; a card gathering several (NT-4) keeps the first by IMPS-2104's order.
 /** @purity pure */
 export function reasonsHeadMark(reasons: readonly MarkedReason[], language: DisplayLanguage): HeadMarked {
-  return headMarkOfRow(NOTICE_MARK_ROWS.find((row) => reasons.some((reason) => isMarkedBy(row, reason))), language)
+  const rows = reasons
+    .map((reason) => NOTICE_MARK_ROWS.find((row) => isMarkedBy(row, reason)))
+    .filter((row): row is NoticeMarkRow => row !== undefined)
+  return headMarkOfRow([...rows].sort((a, b) => gatheredRank(a) - gatheredRank(b))[0], language)
 }
 
 // Spec: T-747, IMPS-2104
