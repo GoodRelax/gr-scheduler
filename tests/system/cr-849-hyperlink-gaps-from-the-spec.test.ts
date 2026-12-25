@@ -42,6 +42,7 @@ const HF_21_NO_MARK = '`GRS` は、ハイパーリンクを持つタスクグル
 const PR_EMPTY = '空にして確定するとプロパティを除く'
 const PR_PASTE = 'HTML に `<a href>` があれば、最初の `<a href>` の URL をこの欄に、その文字（ページ名）を同じ実体の `hyperlink` の欄に入れる —— `hyperlink` の欄に既に字があるときは題を上書きしない。'
 const PR_PLAIN = 'HTML が無ければ貼った文字だけをこの欄に入れる'
+const IN_4_TAKE_BACK = '`Esc` でその場の編集を取り消したとき、`GRS` は、編集を始める前の値へ戻すこと。'
 const SK_19 = '出ている通知が無い間、 `Enter` を押したとき、`GRS` は、その場の編集（名称・担当名・タスクグループ名・文書名・プロパティの入力）を確定すること。'
 
 const PANEL = '[data-role="Properties Panel"]'
@@ -143,10 +144,10 @@ async function opened(page: Page, text: string): Promise<void> {
 
 test.describe('CR-849 the manuscript these cases are driven by', () => {
   test('IV-25, IMPS-2030, IMPS-2032, IMPS-2033, HF-21, PR-53 to PR-56 and SK-19 still read this way', () => {
-    const all = ['spec-ch4-02.md', 'spec-ch4-09.md', 'spec-ch4-11.md', 'spec-ch4-13.md', 'spec-ch4-15.md', 'spec-ch6-7.md', '_assets/tbl-property-items.md']
+    const all = ['spec-ch4-02.md', 'spec-ch4-09.md', 'spec-ch4-11.md', 'spec-ch4-13.md', 'spec-ch4-15.md', 'spec-ch4-17.md', 'spec-ch6-7.md', '_assets/tbl-property-items.md']
       .map((name) => unbroken(readRepoFile(join(SPEC, name), 'utf8')))
       .join('\n')
-    for (const clause of [IV_25, IV_25_ENTITIES, IMPS_2033, IMPS_2030_PLACE, IMPS_2030_TITLE_ONLY, IMPS_2030_EXPORT, IMPS_2032, HF_21_EXPORT, HF_21_NO_MARK, SK_19]) {
+    for (const clause of [IV_25, IV_25_ENTITIES, IMPS_2033, IMPS_2030_PLACE, IMPS_2030_TITLE_ONLY, IMPS_2030_EXPORT, IMPS_2032, HF_21_EXPORT, HF_21_NO_MARK, SK_19, IN_4_TAKE_BACK]) {
       expect(all, clause).toContain(clause)
     }
     const properties = readRepoFile(join(SPEC, '_assets', 'tbl-property-items.md'), 'utf8')
@@ -337,6 +338,7 @@ async function pasteInto(page: Page, row: string, plain: string, html: string | 
 interface Holding {
   readonly url: string
   readonly title: string
+  readonly clearLink: Record<string, unknown>
   read(doc: GrsDocument): Record<string, any>
   open(page: Page): Promise<void>
 }
@@ -344,6 +346,7 @@ interface Holding {
 const COMMENT_BOX: Holding = {
   url: 'PR-53',
   title: 'PR-54',
+  clearLink: { type: 'editCommentBox', commentBoxId: COMMENT, clear: ['/hyperlink', '/hyperlinkAddress'] },
   read: (doc) => (doc.scheduleData.commentBoxes ?? []).find((one) => one['id'] === COMMENT) ?? {},
   // Spec: MK-13
   async open(page) {
@@ -359,6 +362,7 @@ const COMMENT_BOX: Holding = {
 const TASK_GROUP: Holding = {
   url: 'PR-55',
   title: 'PR-56',
+  clearLink: { type: 'editTaskGroup', taskGroupId: rowIdOf(1), clear: ['/hyperlink', '/hyperlinkAddress'] },
   read: (doc) => doc.scheduleData.taskGroups.find((one) => one['id'] === rowIdOf(1)) ?? {},
   // Spec: MK-13
   async open(page) {
@@ -401,6 +405,37 @@ for (const [label, holding] of [['comment box (PR-53, PR-54)', COMMENT_BOX], ['t
       await page.keyboard.press('Escape')
       await settle(page)
       await commitField(page, holding.url, '')
+    })
+
+    await test.step(`${IN_4_TAKE_BACK} -- Esc after the paste takes back the title the same paste filled (DFC-4031)`, async () => {
+      await pasteInto(page, holding.url, 'https://example.com/page', '<a href="https://example.com/page">Page name</a>')
+      await expect(page.locator(fieldOf(holding.title)).first(), 'premise: the paste filled the empty title').toHaveValue('Page name')
+      await page.keyboard.press('Escape')
+      await settle(page)
+      await expect(page.locator(fieldOf(holding.url)).first(), 'the URL is back to the value before the paste').toHaveValue('')
+      await expect(page.locator(fieldOf(holding.title)).first(), 'the title is back to the value before the paste').toHaveValue('')
+      const now = holding.read(await readDocument(page))
+      expect(Object.keys(now), 'neither the URL nor the title reached the document').not.toContain('hyperlinkAddress')
+      expect(Object.keys(now)).not.toContain('hyperlink')
+    })
+
+    await test.step(`${PR_PASTE} -- the next press goes to the title field, then Enter: both are written (DFC-4031)`, async () => {
+      await pasteInto(page, holding.url, 'https://example.com/q', '<a href="https://example.com/q">Q name</a>')
+      await expect(page.locator(fieldOf(holding.title)).first(), 'premise: the paste filled the empty title').toHaveValue('Q name')
+      await page.locator(fieldOf(holding.title)).first().click()
+      await page.keyboard.press('Enter')
+      await settle(page)
+      const now = holding.read(await readDocument(page))
+      expect(now['hyperlinkAddress']).toBe('https://example.com/q')
+      expect(now['hyperlink'], 'the title the paste filled is written').toBe('Q name')
+      // Why: Enter with nothing left to settle puts the panel away (SK-19); the link is cleared without the panel.
+      const cleared = await page.evaluate((command) => {
+        const api = (window as any).grSchedulerAgentApi
+        return api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] }).isAccepted
+      }, holding.clearLink)
+      expect(cleared, 'premise: the link is cleared for the next step').toBe(true)
+      await settle(page)
+      await holding.open(page)
     })
 
     await test.step(`${PR_PASTE} -- empty title`, async () => {

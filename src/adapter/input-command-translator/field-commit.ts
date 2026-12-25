@@ -180,18 +180,18 @@ function settledColor(text: string, previous: Color | undefined, isDarkTheme: bo
 
 const TRANSPARENT_NAME = 'transparent'
 
-// Spec: CV-5, CV-9, IV-9, FR-023
-// Why: beta stores no transparent color (CR-851): a transparent fill or line is its key left out, so a field that
-// offers transparent hands its clear here; a field that does not (cleared null) reads the text as a color.
+// Spec: CV-5, CV-9, IV-9, FR-023, JDG-3276
+// Why: beta stores no transparent color (CR-851): a fill or line leaves its key out, a box fill sets opacity 0;
+// a field that offers transparent hands that command here, one that does not (null) reads the text as a color.
 /** @purity pure */
 function colorCommandsOf(
   text: string,
   previous: Color | undefined,
   isDarkTheme: boolean,
   written: (color: Color) => DocumentCommand,
-  cleared: DocumentCommand | null,
+  madeTransparent: DocumentCommand | null,
 ): readonly DocumentCommand[] {
-  if (cleared !== null && settledText(text) === TRANSPARENT_NAME) return [cleared]
+  if (madeTransparent !== null && settledText(text) === TRANSPARENT_NAME) return [madeTransparent]
   const color = settledColor(text, previous, isDarkTheme)
   return color === undefined ? [] : [written(color)]
 }
@@ -505,7 +505,7 @@ function commandFromHighlightBoxColumn(
         clear: ['/style/stroke'],
       })
     case 'style.fill.color':
-      return colorCommandsOf(text, fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(fill, color) }), null)
+      return colorCommandsOf(text, fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(fill, color) }), edit({ fill: paintWithOpacity(fill, 0) }))
     case 'style.stroke.widthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(stroke, { widthPx: number }) })]
     case 'style.fill.opacityPercent':
@@ -560,7 +560,7 @@ function commandFromCommentBoxStyle(
     case 'style.stroke.color':
       return colorCommandsOf(text, style.stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(style.stroke, { color }) }), null)
     case 'style.fill.color':
-      return colorCommandsOf(text, style.fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(style.fill, color) }), null)
+      return colorCommandsOf(text, style.fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(style.fill, color) }), edit({ fill: paintWithOpacity(style.fill, 0) }))
     case 'style.font.color':
       return colorCommandsOf(text, style.font.color, isDarkTheme, (color) => edit({ font: { color } }), null)
     case 'style.stroke.widthPx':

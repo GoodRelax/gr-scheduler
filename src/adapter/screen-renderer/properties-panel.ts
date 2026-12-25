@@ -483,7 +483,7 @@ interface BetaPlace {
   readonly column: string
   readonly path: readonly string[]
   readonly isColor?: true
-  readonly isClearable?: true
+  readonly offersTransparent?: true
   readonly isOpacity?: true
   readonly isTaskGroupColor?: true
 }
@@ -502,9 +502,9 @@ function placeAt(shape: ShapedEntity, column: string, marks: PlaceMarks = NO_MAR
 const PATH_STEP = '.'
 
 const COLOR: PlaceMarks = { isColor: true }
-const CLEARABLE_COLOR: PlaceMarks = { isColor: true, isClearable: true }
+const TRANSPARENT_OFFERED_COLOR: PlaceMarks = { isColor: true, offersTransparent: true }
 const OPACITY: PlaceMarks = { isOpacity: true }
-const TASK_GROUP_COLOR: PlaceMarks = { ...CLEARABLE_COLOR, isTaskGroupColor: true }
+const TASK_GROUP_COLOR: PlaceMarks = { ...TRANSPARENT_OFFERED_COLOR, isTaskGroupColor: true }
 
 // Spec: T-016, T-056
 // Why: a table T-016 column is its beta path from the entity (CR-851), so the path is the column split at its dots;
@@ -513,8 +513,8 @@ const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, Shape
   TaskVisual: {
     'grs.style.milestoneShape': placeAt('TaskStyle', 'milestoneShape'),
     'grs.style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
-    'grs.style.stroke.color': placeAt('Stroke', 'color', CLEARABLE_COLOR),
-    'grs.style.fill.color': placeAt('Paint', 'color', CLEARABLE_COLOR),
+    'grs.style.stroke.color': placeAt('Stroke', 'color', TRANSPARENT_OFFERED_COLOR),
+    'grs.style.fill.color': placeAt('Paint', 'color', TRANSPARENT_OFFERED_COLOR),
   },
   TaskGroup: {
     'style.color': placeAt('TaskGroupStyle', 'color', TASK_GROUP_COLOR),
@@ -524,14 +524,14 @@ const BETA_PLACES: { readonly [E in PanelEntity]?: Readonly<Record<string, Shape
     'style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
     // Why: CV-9 offers no transparent on the comment box line (FR-019), though the beta stroke may be left out.
     'style.stroke.color': placeAt('Stroke', 'color', COLOR),
-    'style.fill.color': placeAt('Paint', 'color', COLOR),
+    'style.fill.color': placeAt('Paint', 'color', TRANSPARENT_OFFERED_COLOR),
     'style.fill.opacityPercent': placeAt('Paint', 'opacityPercent', OPACITY),
     'style.font.color': placeAt('CommentBoxStyle', 'font.color', COLOR),
   },
   HighlightBox: {
     'style.stroke.widthPx': placeAt('Stroke', 'widthPx'),
-    'style.stroke.color': placeAt('Stroke', 'color', CLEARABLE_COLOR),
-    'style.fill.color': placeAt('Paint', 'color', COLOR),
+    'style.stroke.color': placeAt('Stroke', 'color', TRANSPARENT_OFFERED_COLOR),
+    'style.fill.color': placeAt('Paint', 'color', TRANSPARENT_OFFERED_COLOR),
     'style.fill.opacityPercent': placeAt('Paint', 'opacityPercent', OPACITY),
   },
 }
@@ -2315,7 +2315,7 @@ function colorChoicesOf(key: PropertyFieldKey): readonly string[] | null {
   const place = betaPlaceOf(entity, key.column)
   if (place.isColor !== true) return null
   const names = place.isTaskGroupColor === true ? TASK_GROUP_PALETTE_NAMES : PALETTE_NAMES
-  return place.isClearable === true ? [...names, TRANSPARENT] : names
+  return place.offersTransparent === true ? [...names, TRANSPARENT] : names
 }
 
 const COLOR_HOLDER_ENTITIES: Readonly<Partial<Record<PropertyFieldKey['holder'], PanelEntity>>> = {
