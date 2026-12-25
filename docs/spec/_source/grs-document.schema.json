@@ -2052,7 +2052,7 @@
    ]
   },
   "Passthrough": {
-   "description": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes the child elements back to MSPDI. Under Project, the keys Calendars, Tasks, Resources and Assignments hold only the children of the MSPDI lists of the same names that are not rows; GRS holds the rows (Calendar, Task, Resource, Assignment) as GRS objects. Under Task, the key OutlineNumber holds the outline number that GRS read from MSPDI; GRS does not write the key back, writes the outline number rebuilt from the task tree instead, and rebuilds WBS and WBSLevel only for a task whose two outline numbers differ.",
+   "description": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes the child elements back to MSPDI. Under Project, the keys Calendars, Tasks, Resources and Assignments hold only the children of the MSPDI lists of the same names that are not rows; GRS holds the rows (Calendar, Task, Resource, Assignment) as GRS objects. Under Task, the key #ImportedOutlineNumber is not an element name: the key holds the OutlineNumber that GRS read from MSPDI, and GRS does not write the key to MSPDI. When writing MSPDI, GRS rebuilds WBS and WBSLevel only for a task whose OutlineNumber rebuilt from the task tree differs from #ImportedOutlineNumber.",
    "type": "object",
    "minProperties": 1,
    "additionalProperties": {
