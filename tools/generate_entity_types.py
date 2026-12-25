@@ -1665,6 +1665,19 @@ NOT_STORED_TARGETS = {
     # refuses that reading in as many words.
     'NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES': (['S-138', 'S-218'],
                                        SUBTRACTED_WHERE_IT_STANDS),
+    # ⭐ CR-911 (JDG-4743, BGQA80 question 1): S-652 and S-653 are the half-width
+    # and full-width coefficients IMPS-1967 hands FR-093's one formula when it
+    # judges and cuts a task group name in the panel. ⛔ NOT FOLDED INTO
+    # NOT_STORED_LABEL_SIZES, though S-650 is S-653's counterpart there: one
+    # constant per consuming SUBJECT, and that one is the name label's, printed
+    # into schedule-layout.ts -- IMPS-1967 forbids the panel those coefficients.
+    # ⛔ Nor into the two lines above: those are rooms subtracted from the panel
+    # width, and these are what the name's width is estimated with. ⭐ The
+    # ground is the eighth: what they settle is where the name is cut, EP-3 of
+    # table T-076 draws the panel's cut label into the exported picture, and the
+    # screen and the export read the same cut.
+    'NOT_STORED_TASK_GROUP_NAME_SIZES': (['S-652', 'S-653'],
+                                         DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
     # S-243 joins the three because the one unit that draws every entrance
     # draws the Task Group Panel's too: FR-029 (MUST) gives an entrance on that
     # panel the gap S-243 instead of S-141, and the box and frame line stay.
@@ -3921,6 +3934,7 @@ TARGETS = [
     (os.path.join(ADAPTER, 'screen-renderer', 'task-group-panel.ts'),
      lambda _erd: not_stored_block('NOT_STORED_TASK_GROUP_CONTROL_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_TASK_GROUP_NAME_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_CHROME_SCALE'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # ⭐ The only generated region that lands in Framework, for the reason the

@@ -60,6 +60,7 @@ const settingOf = (table: string, id: string): number =>
 const S_140 = settingOf('T-206', 'S-140')
 const S_138 = settingOf('T-206', 'S-138')
 const S_218 = settingOf('T-206', 'S-218')
+const S_652 = settingOf('T-206', 'S-652')
 // Why: S-73 holds the name of the theme hue (table T-202); the readings carry the angle GRS gives that name.
 const THEME_HUE_NAME = (rowOf('T-202', 'S-73').by[DEFAULT_COLUMN] ?? '').replace(/[`']/g, '')
 const THEME_HUE = themeHueDegreesOf({ themeHue: THEME_HUE_NAME as NonNullable<DocumentSettings['themeHue']> })
@@ -87,9 +88,10 @@ const drawnPanelOf = (settings: DocumentSettings): number =>
       26 * S_235 * 4,
   )
 
-// Spec: FR-093, FR-039
-const drawnPerCharacterOf = (settings: DocumentSettings, depth: number): number =>
-  taskGroupNameFontPx(depth) * keyOf(settings, 'labelCoef') * DEFAULT_DISPLAY_RATIO
+// Spec: FR-093, FR-039, IMPS-1967, S-652
+// Why: the panel estimates a half-width character by S-652, not by labelCoef (S-30), since CR-911.
+const drawnPerCharacterOf = (depth: number): number =>
+  taskGroupNameFontPx(depth) * S_652 * DEFAULT_DISPLAY_RATIO
 
 // Spec: FR-029, T-252
 const DRAWN_GRAB_STRIP = S_138 * S_235 + S_218
@@ -206,7 +208,7 @@ describe('DFC-49 / FR-085 -- the task group panel works the indent out once', ()
   it.each(DEPTHS)(
     'cuts a depth %i name at the room `indentPx`, `S-140`, `S-138` and `S-218` leave',
     (depth) => {
-      const perCharacter = drawnPerCharacterOf(PANEL, depth)
+      const perCharacter = drawnPerCharacterOf(depth)
       const room =
         drawnPanelOf(PANEL) -
         deepestTitle(depth, 'a task group', PANEL).indentPx -

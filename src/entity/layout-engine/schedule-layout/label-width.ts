@@ -22,16 +22,22 @@ export function labelUnits(text: string): number {
   return units
 }
 
-// Spec: LC-5, FR-093, IMPS-1939, IMPS-1940, IMPS-2103, IMPS-2098, IMPS-51, S-650
+// Spec: LC-5, FR-093, IMPS-1939, IMPS-1940, IMPS-2103, IMPS-2098, IMPS-51, IMPS-1967, S-650
 // Why: reads labelCoef alone, so the properties panel can hand its own (IMPS-51) at a font size of 1.
+// Why: the full-width coefficient defaults to S-650; only the Task Group Panel hands its own (IMPS-1967, S-653).
 // Trap: never take the full-width width as twice labelCoef: S-650 stands apart (FR-093).
 /** @purity pure */
-export function labelWidth(text: string, fontSize: number, settings: Pick<DrawnSettings, 'labelCoef'>): number {
+export function labelWidth(
+  text: string,
+  fontSize: number,
+  settings: Pick<DrawnSettings, 'labelCoef'>,
+  fullWidthCoef: number = NOT_STORED_LABEL_SIZES['S-650'],
+): number {
   let halfWidth = 0
   let fullWidth = 0
   for (const character of text) {
     if (charUnits(character) === 1) halfWidth += 1
     else fullWidth += 1
   }
-  return halfWidth * fontSize * settings.labelCoef + fullWidth * fontSize * NOT_STORED_LABEL_SIZES['S-650']
+  return halfWidth * fontSize * settings.labelCoef + fullWidth * fontSize * fullWidthCoef
 }

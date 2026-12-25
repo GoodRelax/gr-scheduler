@@ -93,21 +93,27 @@ export function taskGroupTitleFontPxOf(depth: number, settings: DocumentSettings
   return depth === 1 ? drawn.taskGroupTitleFont * drawn.taskGroupTitleTopScale : drawn.taskGroupTitleFont
 }
 
+// Spec: IMPS-1967, FR-093, S-652, S-653
+/** @purity pure */
+function taskGroupNameWidth(text: string, fontSizePx: number): number {
+  return labelWidth(
+    text,
+    fontSizePx,
+    { labelCoef: NOT_STORED_TASK_GROUP_NAME_SIZES['S-652'] },
+    NOT_STORED_TASK_GROUP_NAME_SIZES['S-653'],
+  )
+}
+
 // Spec: IMPS-1962, IMPS-1967, IMPS-1970, FR-093
 /** @purity pure */
-function labelCutToFit(
-  text: string,
-  availableWidthPx: number,
-  fontSizePx: number,
-  settings: DrawnSettings,
-): string {
-  if (labelWidth(text, fontSizePx, settings) <= availableWidthPx) return text
+function labelCutToFit(text: string, availableWidthPx: number, fontSizePx: number): string {
+  if (taskGroupNameWidth(text, fontSizePx) <= availableWidthPx) return text
 
-  const widthForKeptPx = availableWidthPx - labelWidth(TRUNCATION_MARK, fontSizePx, settings)
+  const widthForKeptPx = availableWidthPx - taskGroupNameWidth(TRUNCATION_MARK, fontSizePx)
   let keptWidthPx = 0
   let kept = ''
   for (const character of text) {
-    const grown = keptWidthPx + labelWidth(character, fontSizePx, settings)
+    const grown = keptWidthPx + taskGroupNameWidth(character, fontSizePx)
     if (grown > widthForKeptPx) break
     keptWidthPx = grown
     kept += character
@@ -202,7 +208,7 @@ function taskGroupTitleOf(
   const shownLabel =
     wholeLabel === null
       ? null
-      : labelCutToFit(wholeLabel, availableLabelWidthPx(depth, settings), fontSizePx, settings)
+      : labelCutToFit(wholeLabel, availableLabelWidthPx(depth, settings), fontSizePx)
 
   return {
     taskGroupId: group.id,
@@ -579,6 +585,15 @@ const NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES: {
 } = {
   'S-138': 16,
   'S-218': 4,
+}
+
+// Spec: T-206
+const NOT_STORED_TASK_GROUP_NAME_SIZES: {
+  readonly 'S-652': number
+  readonly 'S-653': number
+} = {
+  'S-652': 0.5,
+  'S-653': 1,
 }
 
 // Spec: T-206
