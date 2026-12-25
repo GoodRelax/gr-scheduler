@@ -324,7 +324,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => opened(given),
     cases: [
       { title: 'T-109: with nothing open, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with nothing open, the five head entrances of the Task Group Panel are pressable', controls: headGroup },
+      { title: 'HF-10: with nothing open, the seven head entrances of the Task Group Panel are pressable', controls: headGroup },
       { title: 'IMPS-1814: with nothing open, every shown Command Palette entrance is pressable', controls: paletteGroup },
     ],
   },
@@ -334,7 +334,7 @@ const SWEEPS: readonly Sweep[] = [
     cases: [
       { title: 'TV-11: with the schedule filter on, every App Header entrance is pressable', controls: headerGroup },
       {
-        title: 'HF-10: with the schedule filter on (TV-11), the five head entrances of the Task Group Panel are pressable',
+        title: 'HF-10: with the schedule filter on (TV-11), the seven head entrances of the Task Group Panel are pressable',
         controls: headGroup,
       },
       { title: 'TV-11: with the schedule filter on, the band word entrance is pressable', controls: bandGroup() },
@@ -347,7 +347,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => openedThen(given, openSearch),
     cases: [
       { title: 'SV-9: with the Search Window open, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Search Window open at SV-9, the five head entrances of the Task Group Panel are pressable', controls: headGroup },
+      { title: 'HF-10: with the Search Window open at SV-9, the seven head entrances of the Task Group Panel are pressable', controls: headGroup },
       { title: 'SV-1: with the Search Window open, every title-bar entrance is pressable', controls: iconsIn(SEARCH, SEARCH_BAR) },
     ],
   },
@@ -359,7 +359,7 @@ const SWEEPS: readonly Sweep[] = [
     }),
     cases: [
       { title: 'WB-2: with the Search Window minimized, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Search Window minimized, the five head entrances of the Task Group Panel are pressable', controls: headGroup },
+      { title: 'HF-10: with the Search Window minimized, the seven head entrances of the Task Group Panel are pressable', controls: headGroup },
       { title: 'WB-2: with the Search Window minimized, every title-bar entrance is pressable', controls: iconsIn(SEARCH, SEARCH_BAR) },
     ],
   },
@@ -382,7 +382,7 @@ const SWEEPS: readonly Sweep[] = [
     }),
     cases: [
       { title: 'WB-8: with the Search Window dragged to the bottom-right corner, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Search Window dragged to the bottom-right corner, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the Search Window dragged to the bottom-right corner, the seven head entrances are pressable', controls: headGroup },
       { title: 'WB-8: with the Search Window dragged to the bottom-right corner, every title-bar entrance is pressable', controls: iconsIn(SEARCH, SEARCH_BAR) },
     ],
   },
@@ -403,7 +403,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => openedThen(given, openReport),
     cases: [
       { title: 'RW-5: with the Delay Diagnosis Report open, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Delay Diagnosis Report open at RW-5, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the Delay Diagnosis Report open at RW-5, the seven head entrances are pressable', controls: headGroup },
       { title: 'RW-2: with the Delay Diagnosis Report open, every title-bar entrance is pressable', controls: iconsIn(REPORT, TABLE_BAR) },
     ],
   },
@@ -415,7 +415,7 @@ const SWEEPS: readonly Sweep[] = [
     }),
     cases: [
       { title: 'WB-2: with the Delay Diagnosis Report minimized, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Delay Diagnosis Report minimized, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the Delay Diagnosis Report minimized, the seven head entrances are pressable', controls: headGroup },
       { title: 'WB-2: with the Delay Diagnosis Report minimized, every title-bar entrance is pressable', controls: iconsIn(REPORT, TABLE_BAR) },
     ],
   },
@@ -424,7 +424,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => openedThen(given, openResourceList),
     cases: [
       { title: 'RO-6: with the Resource List open, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Resource List open at RO-6, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the Resource List open at RO-6, the seven head entrances are pressable', controls: headGroup },
       { title: 'RO-2: with the Resource List open, every title-bar entrance is pressable', controls: iconsIn(RESOURCE_LIST, TABLE_BAR) },
     ],
   },
@@ -452,7 +452,7 @@ const SWEEPS: readonly Sweep[] = [
     }),
     cases: [
       { title: 'WB-2: with the Help minimized, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Help minimized to the bottom-right of its box, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the Help minimized to the bottom-right of its box, the seven head entrances are pressable', controls: headGroup },
       { title: 'WB-2: with the Help minimized, every title-bar entrance is pressable', controls: iconsIn(HELP, HELP_BAR) },
     ],
   },
@@ -461,7 +461,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => openedThen(given, (page) => showWindow(page, PROPERTIES, () => pressIn(page, HEADER, icon('IC-17')))),
     cases: [
       { title: 'UZ-11: with the Properties Panel open, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Properties Panel open, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the Properties Panel open, the seven head entrances are pressable', controls: headGroup },
       { title: 'IC-139: with the Properties Panel open on the document settings, its reset and close entrances are pressable', controls: iconsIn(PROPERTIES, PROPERTIES_ENTRANCES) },
     ],
   },
@@ -470,7 +470,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => openedThen(given, (page) => pressIn(page, PALETTE, icon('IC-75'))),
     cases: [
       { title: 'IMPS-1838: with the Command Palette minimized, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Command Palette minimized, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the Command Palette minimized, the seven head entrances are pressable', controls: headGroup },
       { title: 'IMPS-1839: with the Command Palette minimized, its grip entrances are pressable', controls: iconsIn(PALETTE, GRIP) },
     ],
   },
@@ -479,7 +479,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => openedThen(given, (page) => dragPalette(page, SCREEN_EDGE.bottomLeft)),
     cases: [
       { title: 'IMPS-1814: with the Command Palette dragged to the bottom-left corner, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the Command Palette dragged to the bottom-left corner, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the Command Palette dragged to the bottom-left corner, the seven head entrances are pressable', controls: headGroup },
       { title: 'IMPS-1814: with the Command Palette dragged to the bottom-left corner, its grip entrances are pressable inside the window', controls: iconsIn(PALETTE, GRIP) },
     ],
   },
@@ -495,7 +495,7 @@ const SWEEPS: readonly Sweep[] = [
     open: fullScreen,
     cases: [
       { title: 'IMPS-813: in full screen, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: in full screen, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: in full screen, the seven head entrances are pressable', controls: headGroup },
     ],
   },
   {
@@ -503,7 +503,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => fixedWidth(given, 50),
     cases: [
       { title: 'IMPS-1253: with the panel width fixed at 50 px, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the panel width fixed at 50 px (drawn at the IMPS-1253 floor), the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the panel width fixed at 50 px (drawn at the IMPS-1253 floor), the seven head entrances are pressable', controls: headGroup },
     ],
   },
   {
@@ -511,7 +511,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => fixedWidth(given, 188),
     cases: [
       { title: 'S-533: with the panel width fixed at the default 188 px, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the panel width fixed at the default 188 px, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the panel width fixed at the default 188 px, the seven head entrances are pressable', controls: headGroup },
     ],
   },
   {
@@ -519,7 +519,7 @@ const SWEEPS: readonly Sweep[] = [
     open: (given) => fixedWidth(given, 1700),
     cases: [
       { title: 'S-79: with the panel width fixed at 1700 px, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with the panel width fixed at 1700 px, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with the panel width fixed at 1700 px, the seven head entrances are pressable', controls: headGroup },
     ],
   },
   {
@@ -527,7 +527,7 @@ const SWEEPS: readonly Sweep[] = [
     open: pinned,
     cases: [
       { title: 'FR-098: with two task groups pinned, every App Header entrance is pressable', controls: headerGroup },
-      { title: 'HF-10: with two task groups pinned, the five head entrances are pressable', controls: headGroup },
+      { title: 'HF-10: with two task groups pinned, the seven head entrances are pressable', controls: headGroup },
       { title: 'HF-6: with two task groups pinned, the always-drawn IC-60 of each pinned task group is pressable', controls: pinGroup },
     ],
   },
