@@ -27,6 +27,40 @@ export type ParentPath = keyof typeof childOrder.parents
 
 export type HeldValues = Readonly<Record<string, MspdiValue>>
 
+const GRS_NOTE_MARK = '#'
+
+// Spec: EX-17, EX-18
+/** @purity pure */
+export function isGrsNoteKey(name: string): boolean {
+  return name.startsWith(GRS_NOTE_MARK)
+}
+
+const NCNAME =
+  /^[A-Z_a-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}][-.0-9\u00B7\u0300-\u036F\u203F-\u2040A-Z_a-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}]*$/u
+
+/** @purity pure */
+export function isXmlElementName(name: string): boolean {
+  return NCNAME.test(name)
+}
+
+// Spec: EX-18, RS-15
+/** @purity pure */
+export function unwritableKeysOf(held: HeldValues, path: string): readonly string[] {
+  const found: string[] = []
+  for (const [name, value] of Object.entries(held)) {
+    if (isGrsNoteKey(name)) continue
+    if (!isXmlElementName(name)) {
+      found.push(`${path}/${name}`)
+      continue
+    }
+    const items = Array.isArray(value) ? value : [value]
+    for (const item of items) {
+      if (isHeldValues(item)) found.push(...unwritableKeysOf(item, `${path}/${name}`))
+    }
+  }
+  return found
+}
+
 const NOTHING_CONSUMED: ReadonlySet<string> = new Set()
 
 /** @purity pure */
@@ -96,8 +130,12 @@ function elementsOfValue(name: string, value: MspdiValue, path: string): XmlElem
 }
 
 /** @purity pure */
+// Spec: EX-18
+/** @purity pure */
 function elementsOfHeld(held: HeldValues, path: string): XmlElement[] {
-  return Object.entries(held).flatMap(([name, value]) => elementsOfValue(name, value, path))
+  return Object.entries(held)
+    .filter(([name]) => !isGrsNoteKey(name) && isXmlElementName(name))
+    .flatMap(([name, value]) => elementsOfValue(name, value, path))
 }
 
 // Spec: EX-10
@@ -133,15 +171,14 @@ export interface WrittenLists {
   readonly rest: Passthrough | undefined
 }
 
-// Spec: DF-2, DF-3, EX-10, EX-15, FR-021
+// Spec: DF-2, DF-3, EX-10, FR-021
 // Why: a stray has no row to follow, so it goes after the rows; NR-6 leaves the order of different names open.
 /** @purity pure */
 export function writtenLists(
   lists: readonly (readonly [string, readonly XmlElement[]])[],
   carried: Passthrough | undefined,
-  namespaceKey: string,
 ): WrittenLists {
-  const { [namespaceKey]: _namespace, ...kept } = carried ?? {}
+  const kept = carried ?? {}
   const collections: PlacedChild[] = []
   for (const [name, rows] of lists) {
     const strays = kept[name]

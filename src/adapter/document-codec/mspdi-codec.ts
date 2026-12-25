@@ -41,6 +41,7 @@ import {
   mspdiElementOf,
   passthroughOf,
   projectPassthroughOf,
+  unwritableKeysOf,
   writtenChildren,
   writtenLists,
   writtenMspdiElement,
@@ -83,12 +84,25 @@ export interface MspdiEncoding {
 // Why: the XSD's namespace, written for a document not imported; reading matches local names in any namespace.
 export const MSPDI_NAMESPACE = 'http://schemas.microsoft.com/project/2007'
 
-// Why: XML reserves names that begin with xml, so the key never meets a carried element of the Project.
-const CARRIED_NAMESPACE = 'xmlns'
+// Spec: EX-17, T-748
+// Why: the one roster of the notes GRS writes for itself; a test holds it to table T-748, so a note added
+// without a row, or a row without '#', turns the test red.
+export const GRS_NOTE_KEYS = {
+  importedNamespace: '#xmlns',
+  stopCountedFrom: '#StopCountedFrom',
+  importedOutlineNumber: '#ImportedOutlineNumber',
+} as const
 
-// Why: '#' is in no XML name, so the key never meets a carried element; its value is the ActualDuration the
-// stop was counted from, and the stop stays unwritten only while that original is still carried unchanged.
-const STOP_COUNTED_FROM = '#StopCountedFrom'
+// Spec: EX-15, GK-1
+const CARRIED_NAMESPACE = GRS_NOTE_KEYS.importedNamespace
+
+// Spec: IMPS-423, GK-2
+// Why: its value is the ActualDuration the stop was counted from, and the stop stays unwritten only while that
+// original is still carried unchanged.
+const STOP_COUNTED_FROM = GRS_NOTE_KEYS.stopCountedFrom
+
+// Spec: EX-2, DV-16, DV-17, GK-3
+const IMPORTED_OUTLINE_NUMBER = GRS_NOTE_KEYS.importedOutlineNumber
 
 // Why: element paths, not names; the table keys by path because one name changes shape with its parent.
 export const PATHS = {
@@ -663,7 +677,7 @@ function taskDraftOf(element: XmlElement, path: string, ofFile: TaskColumnsOfFil
   const isEmptyRow = typeof start !== 'string' && typeof finish !== 'string' && (typeof name !== 'string' || name === '')
   if (typeof uid !== 'number' || isEmptyRow) return null
   const links = linksOfTask(element, ofFile.summaryTarget)
-  const read = passthroughOf(element, path, [...columns.consumed, ...TASK_REBUILT])
+  const read = withImportedOutlineNumber(passthroughOf(element, path, [...columns.consumed, ...TASK_REBUILT]), element)
   const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
   const fade = fadeOfPassthrough(withLinks, ofFile.fadeColumns)
   const { passthrough, ...slopes } = fade
@@ -680,6 +694,14 @@ function taskDraftOf(element: XmlElement, path: string, ofFile: TaskColumnsOfFil
       },
     },
   }
+}
+
+// Spec: EX-2, DV-16, GK-3
+// Why: the path the file gave the task, kept so a write tells a task GRS moved from one it did not (BGQA83 Q2).
+/** @purity pure */
+function withImportedOutlineNumber(read: Passthrough | undefined, element: XmlElement): Passthrough | undefined {
+  const imported = textColumn(element, 'OutlineNumber')
+  return imported === null ? read : { ...read, [IMPORTED_OUTLINE_NUMBER]: imported }
 }
 
 interface LinksReading {
@@ -890,7 +912,14 @@ function exceptionOf(element: XmlElement): Exception | null {
 // Why: reads the model, not the XML, so a GRS JSON is told the same way. Trap: an element GRS consumes is not seen here.
 /** @purity pure */
 export function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' | 'mspdi15' {
-  const held: readonly (readonly [Passthrough | undefined, string])[] = [
+  const held = carriedValuesOf(scheduleData)
+  return held.some(([one, path]) => one !== undefined && holdsPj15Only(one, path)) ? 'mspdi15' : 'mspdi12'
+}
+
+// Why: every place the document carries MSPDI children, each with the element path it is written under.
+/** @purity pure */
+function carriedValuesOf(scheduleData: ScheduleData): readonly (readonly [Passthrough | undefined, string])[] {
+  return [
     [scheduleData.project?.grs?.passthrough, PATHS.project],
     ...(scheduleData.calendars ?? []).flatMap((calendar) => [
       [calendar.grs?.passthrough, PATHS.calendar] as const,
@@ -908,7 +937,16 @@ export function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' | 'mspdi15
     ...(scheduleData.passthroughResources ?? []).map((row) => [row.mspdiElement, PATHS.resource] as const),
     ...(scheduleData.passthroughAssignments ?? []).map((row) => [row.mspdiElement, PATHS.assignment] as const),
   ]
-  return held.some(([one, path]) => one !== undefined && holdsPj15Only(one, path)) ? 'mspdi15' : 'mspdi12'
+}
+
+// Spec: EX-18, IMPS-1126, RS-15
+// Why: a key no XML element can bear is left out and counted with the other export notices, never written broken.
+/** @purity pure */
+function tellUnwritableKeys(scheduleData: ScheduleData, run: ExportRun): void {
+  for (const [held, path] of carriedValuesOf(scheduleData)) {
+    if (held === undefined) continue
+    for (const at of unwritableKeysOf(held, `/${path}`)) run.notices.push(notice(at, 'is no XML element name, so it is not written'))
+  }
 }
 
 // Section: tree order
@@ -973,6 +1011,7 @@ export interface ExportRun {
 export function mspdiFromDocument(document: Document, lastSaved: string): MspdiEncoding {
   const run: ExportRun = { notices: [] }
   const scheduleData = document.scheduleData
+  tellUnwritableKeys(scheduleData, run)
   const root: XmlElement = {
     name: 'Project',
     text: '',
@@ -1012,7 +1051,7 @@ function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string, r
     ['Tasks', writtenTasks(scheduleData, frames, run)],
     ['Resources', writtenResources(scheduleData, run)],
     ['Assignments', writtenAssignments(scheduleData, run)],
-  ], carried, CARRIED_NAMESPACE)
+  ], carried)
   return writtenChildren(PATHS.project, [...named, ...listed.collections], listed.rest)
 }
 
@@ -1176,7 +1215,20 @@ function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElemen
     ...fade.appended,
     ...writtenConstraintOfGrs(task, writing),
   ]
-  return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, writtenTaskPassthrough(fade.passthrough, writing)) }
+  const carried = withRebuiltWbs(writtenTaskPassthrough(fade.passthrough, writing), task.uid, writing)
+  return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, carried) }
+}
+
+// Spec: EX-2, DV-16, DV-17
+// Why: only a task whose path moved since the import gets the tree's number, so the partner's own WBS format
+// stays on every task GRS did not move; with no imported path the carried values go back as read.
+/** @purity pure */
+function withRebuiltWbs(carried: Passthrough | undefined, uid: number, writing: TaskWriting): Passthrough | undefined {
+  const imported = carried?.[IMPORTED_OUTLINE_NUMBER]
+  const number = writing.numbers.get(uid)
+  const level = writing.outlineLevels.get(uid)
+  if (carried === undefined || typeof imported !== 'string' || number === undefined || imported === number) return carried
+  return { ...carried, WBS: number, ...(level === undefined ? {} : { WBSLevel: String(level) }) }
 }
 
 // Spec: IMPS-410, IMPS-422, IMPS-423
@@ -1187,12 +1239,12 @@ function writtenTaskColumns(task: Task): PlacedChild[] {
   return writtenColumns(task, isStopCounted ? TASK_COLUMNS.filter(([column]) => column !== 'stop') : TASK_COLUMNS)
 }
 
-// Spec: IMPS-1976, IMPS-423
+// Spec: IMPS-1976, EX-18
+// Why: a note ('#') is never left out here by name; the writer leaves every note out by its first character.
 /** @purity pure */
 function writtenTaskPassthrough(carried: Passthrough | undefined, writing: TaskWriting): Passthrough | undefined {
-  if (carried === undefined) return undefined
-  const leaves = isGrsSourced(writing.scheduleData) ? [...CONSTRAINT_LEAVES, STOP_COUNTED_FROM] : [STOP_COUNTED_FROM]
-  return withoutKeys(carried, leaves)
+  if (carried === undefined || !isGrsSourced(writing.scheduleData)) return carried
+  return withoutKeys(carried, CONSTRAINT_LEAVES)
 }
 
 const MUST_START_ON = '2'

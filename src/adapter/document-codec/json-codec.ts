@@ -19,7 +19,7 @@ import {
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
-import { isObject, rowsInTreeOrder, tasksInTreeOrder, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { GRS_NOTE_KEYS, isObject, rowsInTreeOrder, tasksInTreeOrder, withoutLeadingByteOrderMark } from './mspdi-codec'
 
 export type { JsonFault } from './grs-json-schema'
 
@@ -49,6 +49,9 @@ const PRE_RELEASE_VERSION_KEY = 'schemaVersionUtc'
 
 // Spec: AT-20
 const GREATEST_UID = 2147483647
+
+// Spec: EX-19
+const PREVIOUS_NAMESPACE_KEY = 'xmlns'
 
 export type JsonDecoding =
   | {
@@ -378,7 +381,7 @@ export function documentFromJson(
   const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion)
   if (versionRefusal !== null) return versionRefusal
 
-  const own = withHalfFitDayRangePaired(withOwnRootKeys(parsed, greatestKnownSchemaVersion))
+  const own = withNamespaceNoteRenamed(withHalfFitDayRangePaired(withOwnRootKeys(parsed, greatestKnownSchemaVersion)))
   const faults: JsonFault[] = []
   collectSchemaFaults(own, faults)
   const isNewer = formatVersion === 'newerThanKnown'
@@ -416,6 +419,21 @@ function withCountedHighestIssuedUid(document: Document): Document {
     ...document,
     scheduleData: { ...document.scheduleData, highestIssuedUid: highestUidOf(document.scheduleData) },
   }
+}
+
+// Spec: EX-19, GK-1
+/** @purity pure */
+function withNamespaceNoteRenamed(parsed: unknown): unknown {
+  const data = isObject(parsed) ? parsed['scheduleData'] : undefined
+  const project = isObject(data) ? data['project'] : undefined
+  const grs = isObject(project) ? project['grs'] : undefined
+  const carried = isObject(grs) ? grs['passthrough'] : undefined
+  if (!isObject(parsed) || !isObject(data) || !isObject(project) || !isObject(grs) || !isObject(carried)) return parsed
+  if (!Object.hasOwn(carried, PREVIOUS_NAMESPACE_KEY)) return parsed
+  const { [PREVIOUS_NAMESPACE_KEY]: previous, ...rest } = carried
+  const noteKey = GRS_NOTE_KEYS.importedNamespace
+  const passthrough = Object.hasOwn(rest, noteKey) ? rest : { ...rest, [noteKey]: previous }
+  return { ...parsed, scheduleData: { ...data, project: { ...project, grs: { ...grs, passthrough } } } }
 }
 
 // Spec: FX-1
