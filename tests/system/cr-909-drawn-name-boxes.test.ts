@@ -33,6 +33,8 @@ const SWEEP_MS = 15 * 60_000
 const DROP_FRAMES = 120
 // Spec: IC-3, IO-6
 const COPY_PICTURE = 'IC-3'
+// Why: the copy paints a PNG first; a fresh page's first paint has taken past the 5 s default (measured on f479cc08).
+const COPY_MS = 15_000
 const OWNER_ZOOMS = Array.from({ length: 29 }, (_, at) => Math.round(DEFAULT_DAY_WIDTH * 1.1 ** (at - 14) * 1000) / 1000)
 
 type Kind = 'plain' | 'lowered actual' | 'pulled name'
@@ -301,7 +303,7 @@ async function copiedPicture(): Promise<void> {
     }
   })
   await press(live(), COPY_PICTURE)
-  await expect.poll(() => live().evaluate(() => (window as any).__grsCopied !== undefined), { message: 'premise: IC-3 wrote a picture to the clipboard' }).toBe(true)
+  await expect.poll(() => live().evaluate(() => (window as any).__grsCopied !== undefined), { message: 'premise: IC-3 wrote a picture to the clipboard', timeout: COPY_MS }).toBe(true)
 }
 
 test.describe('SCN-158 (stage 2) -- seven tasks in one Task Group, drawn by the shipped build', () => {
