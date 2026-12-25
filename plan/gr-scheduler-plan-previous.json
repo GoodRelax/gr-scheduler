@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.0.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-25T03:07:34Z",
-    "documentUpdatedAt": "2026-12-25T03:07:34Z",
+    "scheduleDataUpdatedAt": "2026-12-25T07:30:22Z",
+    "documentUpdatedAt": "2026-12-25T07:30:22Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -75,7 +75,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 856,
+    "highestIssuedUid": 860,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-25T12:15:00"
+      "statusDate": "2026-12-25T16:35:00"
     },
     "calendars": [
       {
@@ -8480,8 +8480,8 @@
       {
         "uid": 690,
         "name": "🌑 試験の完了",
-        "start": "2026-12-25T21:10:00",
-        "finish": "2026-12-25T21:10:00",
+        "start": "2026-12-25T21:15:00",
+        "finish": "2026-12-25T21:15:00",
         "resumeValid": false,
         "milestone": true,
         "percentComplete": 0,
@@ -15815,11 +15815,11 @@
         "uid": 626,
         "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
         "start": "2026-12-04T08:47:00",
-        "finish": "2026-12-25T21:10:00",
-        "stop": "2026-12-25T12:15:00",
+        "finish": "2026-12-25T21:15:00",
+        "stop": "2026-12-25T16:35:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 98,
+        "percentComplete": 99,
         "actualStart": "2026-12-04T08:47:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 6 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 67,
@@ -17713,12 +17713,12 @@
         "uid": 854,
         "name": "🌒 CR-912(パン MK-7 の目標 55 fps)の仕様・実装・取り込み",
         "start": "2026-12-25T10:20:00",
-        "finish": "2026-12-25T15:00:00",
-        "stop": "2026-12-25T12:15:00",
-        "resumeValid": true,
-        "percentComplete": 41,
+        "finish": "2026-12-25T11:24:00",
+        "resumeValid": false,
+        "percentComplete": 100,
         "actualStart": "2026-12-25T10:20:00",
-        "notes": "pmo-10 2026-12-25T12:15: PR 156 (NFR) and PR 157 (code), checked; BOSS-Coordinator: the integrator merges it this afternoon. The finish is a placeholder.",
+        "actualFinish": "2026-12-25T11:24:00",
+        "notes": "pmo-10 2026-12-25T16:35: PR 156 and 157 merged 11:24; GT-2 passed on 9cd0940a6, recorded c2406f378 12:57.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17743,10 +17743,10 @@
       {
         "uid": 855,
         "name": "🌑 β の版を CR-909〜912 入りで作り直す(版の bump・リリースノート・GT-2、統合役)",
-        "start": "2026-12-25T15:00:00",
-        "finish": "2026-12-25T15:45:00",
+        "start": "2026-12-25T16:45:00",
+        "finish": "2026-12-25T17:30:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-25T12:15: PR 142 to main is still an open draft at the release of 12-20; main got only PR 145 (grs-beta.html and the converter page, 12-21 07:30). PMO placeholder 45 min.",
+        "notes": "pmo-10 2026-12-25T16:35: not known whether it started (ask the integrator). PR 142 to main is still an open draft; main has the beta page of 12-21 (PR 145). 45 min placeholder, one GT-2 included.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -17829,6 +17829,62 @@
             "lagFormat": 7
           }
         ]
+      },
+      {
+        "uid": 857,
+        "name": "🌑 オーナー: BGQA81 に答える(パンの p95 の線 18.2 ms、前の操作のホイールの残りを測りから除く)",
+        "start": "2026-12-25T21:00:00",
+        "finish": "2026-12-25T21:15:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-25T16:35: the GQA is being written by another thread. Both questions are about how the speed is measured; the product code does not change. PMO recommends doing their fixes (858-859) after the beta; they join the beta chain only if the owner says so. 15 min placeholder in owner hours.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
+        }
+      },
+      {
+        "uid": 860,
+        "name": "🌑 オーナー: β の新しい締めを決める(前の締め 12-21 23:00 は過ぎた)",
+        "start": "2026-12-25T21:00:00",
+        "finish": "2026-12-25T21:05:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-25T16:35: PMO options: A 12-25 21:32 (current develop, measuring fixes after the beta), B 12-26 12:00 (fixes in the beta), reserve 12-30 22:00 (after the token reset). 5 min placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
+        }
       },
       {
         "uid": 625,
@@ -18309,10 +18365,10 @@
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
         "start": "2026-12-12T09:34:00",
         "finish": "2026-12-25T21:32:00",
-        "stop": "2026-12-25T12:15:00",
+        "stop": "2026-12-25T16:35:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 97,
+        "percentComplete": 98,
         "actualStart": "2026-12-12T09:34:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 7 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 70,
@@ -18384,10 +18440,10 @@
         "name": "🌑 develop → main の PR を出す(228 の GT-2 を通ったリリースの sha。GT-2 をもう一度回さない)",
         "start": "2026-12-21T01:18:00",
         "finish": "2026-12-25T16:50:00",
-        "stop": "2026-12-25T12:15:00",
+        "stop": "2026-12-25T16:35:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 96,
+        "percentComplete": 100,
         "actualStart": "2026-12-21T01:18:00",
         "notes": "pmo-10 2026-12-25T12:15: PR 142 still a draft; its head moves to the rebuilt release (855) and leaves draft after the measuring (856).",
         "parentTaskUid": 629,
@@ -27080,6 +27136,78 @@
         ]
       },
       {
+        "uid": 858,
+        "name": "🌑 β の後(PMO の推奨): 測りの直し(PR 158 の範囲選択、ズーム、パンの p95 の線の仕様と試験)(Implementer・Verifier)",
+        "start": "2026-12-25T21:40:00",
+        "finish": "2026-12-25T23:40:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-25T16:35: after BGQA81 (857). PR 158 is checked and waits for the owner. 2 h placeholder.",
+        "parentTaskUid": 649,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "58ad5f2e-37d3-5bfc-905d-ec92ea43038b"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 857,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 859,
+        "name": "🌑 β の後(PMO の推奨): 測りの直しの取り込みと GT-2(統合役)",
+        "start": "2026-12-25T23:40:00",
+        "finish": "2026-12-26T00:20:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-25T16:35: GT-2 took 22-34 min on 12-20. 40 min placeholder.",
+        "parentTaskUid": 649,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "58ad5f2e-37d3-5bfc-905d-ec92ea43038b"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 858,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
         "uid": 648,
         "name": "🌑 フィルタの名と左端の名(DFC-3410・3397)",
         "start": "2026-12-25T21:32:00",
@@ -29220,10 +29348,10 @@
         "name": "🌒 228 の後の片付けの合流と測り",
         "start": "2026-11-04T19:00:00",
         "finish": "2026-12-26T09:15:00",
-        "stop": "2026-12-25T12:15:00",
+        "stop": "2026-12-25T16:35:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 98,
+        "percentComplete": 99,
         "actualStart": "2026-11-04T19:00:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 8 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 121,
@@ -35268,6 +35396,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "BOSS-Coordinator 12:08: speed runs wait for the token reset (by 16:59) and a GO from BOSSBOSS per run. 856 moves to 17:30-18:30 (placeholder; the GO time is not known). 835 (21:00) and 231-233 (to 21:32) do not move, since the owner's slot starts at 21:00. Same plan change as the entry before; the previous plan stays the copy of 546c95036. The deadline stays until the owner sets one."
+    },
+    {
+      "changedAt": "2026-12-25T07:35:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (owner 12-25 16:27 via BOSS-Coordinator: tidy the plan and show the bottleneck). The plan before the change is saved as gr-scheduler-plan-previous.json (81571bebd, as in develop c2406f378). Actual: 854 CR-912 finished 11:24 (GT-2 passed, c2406f378). New: 857 owner answers BGQA81 (two questions on how speed is measured) and 860 owner sets the new deadline, both 21:00 tonight; 858-859 measuring fixes (PR 158, zoom, pan p95 line) and their GT-2 placed after the beta under 649, as PMO recommends, since the product code does not change. Beta chain: 855 rebuild and GT-2 16:45-17:30 (start not known) -> 856 speed run 17:30-18:30 (after the BOSSBOSS GO) -> 835 owner check 21:00 -> 231-233 to 21:32. Bottlenecks in order: token budget (2 % a day to 12-30 19:00; capacity not known), owner answers, the GO of the speed run, one PC, the owner sitting. Deadline options for the owner: A 12-25 21:32, B 12-26 12:00, reserve 12-30 22:00; the deadline field is unchanged. Delay Diagnosis: unreliable 0, findings 0."
     }
   ]
 }
