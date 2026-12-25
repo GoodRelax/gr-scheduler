@@ -365,6 +365,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
+| `allOneLevelPressOf` | entry | function | `src/entity/layout-engine/schedule-layout/drawn-task-groups.ts#allOneLevelPressOf` | PI-5 | 頭の「すべて 1 階層展開」と「すべて 1 階層折りたたみ」の押し（表 T-015 の `HR-9`・`HR-10`）が選ぶタスクグループと、押しの前後で折りたたまれているタスクグループの数が変わるか（表 T-051 の `HF-22`・`HF-23`、`IMPS-1980`）を返す。 |
 | `assigneeAnchorOf` | entry | function | `src/entity/layout-engine/schedule-layout/label-placement.ts#assigneeAnchorOf` | PI-5 | 担当と進捗のラベルの右端を合わせる位置。 |
 | `charUnits` | entry | function | `src/entity/layout-engine/schedule-layout/label-width.ts#charUnits` | PI-5 | 1 字の単位数（`FR-093` の全角 2・半角 1、境は U+0100）。 |
 | `clockTextOf` | entry | function | `src/entity/layout-engine/schedule-layout/name-label.ts#clockTextOf` | PI-5 | 瞬間の時刻を 24 時間制、時を 0 で埋めず分を 2 桁で書く（`FR-158` の 表 T-375） |
@@ -438,6 +439,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `zoomYAtRectangleLabelFont` | entry | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#zoomYAtRectangleLabelFont` | PI-5 | 与えた字の大きさに、矩形（表 T-201 の `S-13`）の名称ラベルの字が等しくなる `zoomY`。 |
 | `assigneeLabelsOf` | file only | function | `src/entity/layout-engine/schedule-layout/assignee-label.ts#assigneeLabelsOf` | -- | function assigneeLabelsOf(schedule: ScheduleData): ReadonlyMap<number, string> |
 | `drawnGroups` | file only | function | `src/entity/layout-engine/schedule-layout/drawn-task-groups.ts#drawnGroups` | -- | function drawnGroups( schedule: ScheduleData, shownTaskUids: ReadonlySet<number> \| null = null, |
+| `AllOneLevelPress` | file only | type | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#AllOneLevelPress` | -- | type AllOneLevelPress = 'expandAllOneLevel' \| 'collapseAllOneLevel' |
+| `AllOneLevelTarget` | file only | type | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#AllOneLevelTarget` | -- | type AllOneLevelTarget = string \| null |
+| `allOneLevelTargetsOf` | file only | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#allOneLevelTargetsOf` | -- | function allOneLevelTargetsOf( taskGroups: readonly TaskGroup[], treeDrawnIds: ReadonlySet<string>, press: AllOneLevelPress, ): readonly AllOneLevelTarget[] |
+| `COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO` | file only | const | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO` | -- | const COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO = true |
+| `isAllOneLevelArmed` | file only | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#isAllOneLevelArmed` | -- | function isAllOneLevelArmed( taskGroups: readonly TaskGroup[], targets: readonly AllOneLevelTarget[], collapsedIds: ReadonlySet<string>, pinnedIds: ReadonlyS... |
 | `assigneeHaloReachOf` | file only | function | `src/entity/layout-engine/schedule-layout/label-placement.ts#assigneeHaloReachOf` | -- | function assigneeHaloReachOf(fontSize: number, settings: DrawnSettings): number |
 | `nameLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/name-label.ts#nameLabelOf` | -- | function nameLabelOf(task: Task, reader: DayReader, isYearShownInDates: boolean \| null, settings: DrawnSettings): NameLabel |
 | `nameLabelWidthOf` | file only | function | `src/entity/layout-engine/schedule-layout/name-label.ts#nameLabelWidthOf` | -- | function nameLabelWidthOf(named: NameLabel, fontSize: number, settings: DrawnSettings): number |
@@ -1077,6 +1083,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `wheelZoomNotchesAnswer` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#wheelZoomNotchesAnswer` | PI-18 | フレームの先頭で持っていたホイールのズームの刻みを届いた順に当て、倍率と深さと、ズームの中心の下を留める表示位置を書く命令（1 回の書き込みのぶん）と、求めた倍率と深さで 1 度だけ作った `DocumentLayout`（表 T-064 の `PI-5`）を答える（`01-04-requirements.md`... |
 | `zoomEntranceEndsOf` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomEntranceEndsOf` | PI-18 | 倍率の 4 つの入口（`IC-12`〜`IC-15`）のそれぞれについて、いま押しても倍率が 1 段も動かない端に在るかを答える（時間の軸は `_assets/tbl-settings.md` の `S-75` の範囲と `S-229`、縦軸は 表 T-262 の `ZE-1`・`ZE-3`）。 |
 | `zoomYCeiling` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#zoomYCeiling` | -- | function zoomYCeiling(context: InputContext): number \| null |
+| `actualEndCommand` | file only | function | `src/adapter/input-command-translator/actual-end-grab.ts#actualEndCommand` | -- | function actualEndCommand( context: InputContext, uid: number, task: Task, grab: ActualEndHold, released: { readonly start: string; readonly finish: string }... |
 | `commandFromArmed` | file only | function | `src/adapter/input-command-translator/armed-placement.ts#commandFromArmed` | -- | function commandFromArmed( release: PointerInput, press: PointerPress, context: InputContext, ): TranslatedInput |
 | `commandFromArmingEntry` | file only | function | `src/adapter/input-command-translator/armed-placement.ts#commandFromArmingEntry` | -- | function commandFromArmingEntry(entry: string, context: InputContext): TranslatedInput |
 | `commandFromDependencyDrag` | file only | function | `src/adapter/input-command-translator/armed-placement.ts#commandFromDependencyDrag` | -- | function commandFromDependencyDrag( release: PointerInput, press: PointerPress, context: InputContext, ): TranslatedInput |
@@ -1105,6 +1112,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskGroupGrabScrollSpeedAt` | file only | function | `src/adapter/input-command-translator/task-group-grab.ts#taskGroupGrabScrollSpeedAt` | -- | function taskGroupGrabScrollSpeedAt(pointerY: number, panelTop: number, panelBottom: number): number |
 | `taskGroupGrabWheel` | file only | function | `src/adapter/input-command-translator/task-group-grab.ts#taskGroupGrabWheel` | -- | function taskGroupGrabWheel(input: WheelInput, context: InputContext): TranslatedInput \| null |
 | `taskGroupLiftMovesAfter` | file only | function | `src/adapter/input-command-translator/task-group-grab.ts#taskGroupLiftMovesAfter` | -- | function taskGroupLiftMovesAfter( taskGroups: readonly TaskGroup[], heldGroupId: string, landing: Pick<TaskGroupGrabLanding, 'parentId' \| 'order' \| 'depth'>,... |
+| `commandFromAllOneLevel` | file only | function | `src/adapter/input-command-translator/task-group-tree-entrances.ts#commandFromAllOneLevel` | -- | function commandFromAllOneLevel(context: InputContext, press: AllOneLevelPress): TranslatedInput |
 | `commandFromRowEntry` | file only | function | `src/adapter/input-command-translator/task-group-tree-entrances.ts#commandFromRowEntry` | -- | function commandFromRowEntry( entry: string, taskGroupId: string \| null, context: InputContext, ): TranslatedInput |
 | `commandFromRowExpanderCloseAll` | file only | function | `src/adapter/input-command-translator/task-group-tree-entrances.ts#commandFromRowExpanderCloseAll` | -- | function commandFromRowExpanderCloseAll(context: InputContext): TranslatedInput |
 | `commandFromRowExpanderOpenAll` | file only | function | `src/adapter/input-command-translator/task-group-tree-entrances.ts#commandFromRowExpanderOpenAll` | -- | function commandFromRowExpanderOpenAll(context: InputContext): TranslatedInput |
@@ -1310,7 +1318,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ParentPath` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#ParentPath` | -- | type ParentPath = keyof typeof childOrder.parents |
 | `passthroughOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#passthroughOf` | -- | function passthroughOf(element: XmlElement, path: string, consumed: readonly string[]): Passthrough \| undefined |
 | `PlacedChild` | file only | interface | `src/adapter/document-codec/mspdi-child-placement.ts#PlacedChild` | -- | interface PlacedChild |
+| `projectPassthroughOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#projectPassthroughOf` | -- | function projectPassthroughOf(root: XmlElement, consumed: readonly string[]): Passthrough \| undefined |
 | `writtenChildren` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenChildren` | -- | function writtenChildren( path: string, named: readonly PlacedChild[], passthrough: Passthrough \| undefined, ): readonly XmlElement[] |
+| `WrittenLists` | file only | interface | `src/adapter/document-codec/mspdi-child-placement.ts#WrittenLists` | -- | interface WrittenLists |
+| `writtenLists` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenLists` | -- | function writtenLists( lists: readonly (readonly [string, readonly XmlElement[]])[], carried: Passthrough \| undefined, namespaceKey: string, ): WrittenLists |
 | `writtenMspdiElement` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenMspdiElement` | -- | function writtenMspdiElement(name: string, element: MspdiElement, path: string): XmlElement |
 | `BYTE_ORDER_MARK` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#BYTE_ORDER_MARK` | -- | const BYTE_ORDER_MARK = '\uFEFF' |
 | `childOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#childOf` | -- | function childOf(element: XmlElement, name: string): XmlElement \| null |
@@ -1612,7 +1623,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ShowPointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#ShowPointerShape` | -- | type ShowPointerShape = (shape: PointerShape \| null) => void |
 | `STACK_SAFETY_CAP_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#STACK_SAFETY_CAP_REASON` | -- | const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24' |
 | `standingNoticesIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#standingNoticesIn` | -- | function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] |
-| `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = \| Extract<NoticeReason, 'RS-15' \| 'RS-21' \| 'RS-25' \| 'RS-26' \| 'RS-51' \| 'RS-63' \| 'RS-64' \| 'RS-67'> \| ImportRefusalRow export i... |
+| `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = \| Extract<NoticeReason, 'RS-15' \| 'RS-21' \| 'RS-25' \| 'RS-26' \| 'RS-51' \| 'RS-52' \| 'RS-63' \| 'RS-64' \| 'RS-67'> \| ImportRefusalRo... |
 | `UnstoredZoom` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | interface UnstoredZoom |
 | `watchScrollbarProbe` | file only | function | `src/framework/single-html-shell/frame-loop.ts#watchScrollbarProbe` | -- | function watchScrollbarProbe(probe: Element, probeOuterPx: number, startupDefaultPx: number, floorPx: number, onThickness: () => void): () => number |
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
@@ -1771,7 +1782,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `zoomStepAndBounds` | file only | function | `src/framework/single-html-shell/view-place.ts#zoomStepAndBounds` | -- | function zoomStepAndBounds(): Pick<InputContext, 'zoomStep' \| 'zoomMin' \| 'zoomMax'> |
 | `answerWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#answerWatermarkUnlock` | -- | function answerWatermarkUnlock(hands: WatermarkUnlockHands, isProceeding: boolean): boolean |
 | `matchWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#matchWatermarkUnlock` | -- | async function matchWatermarkUnlock(hands: WatermarkUnlockHands, answer: string): Promise<void> |
-| `WatermarkUnlockHands` | file only | type | `src/framework/single-html-shell/watermark-unlock.ts#WatermarkUnlockHands` | -- | type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' \| 'readValues' \| 'sendToSession' \| 'ask'> |
+| `WATERMARK_DIGEST_UNAVAILABLE_REASON` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_DIGEST_UNAVAILABLE_REASON` | -- | const WATERMARK_DIGEST_UNAVAILABLE_REASON: NoticeReason = 'RS-15' |
+| `WatermarkUnlockHands` | file only | type | `src/framework/single-html-shell/watermark-unlock.ts#WatermarkUnlockHands` | -- | type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' \| 'readValues' \| 'sendToSession' \| 'ask' \| 'raiseNotice'> |
 
 ## DomSvgSurface (PI-26, `src/framework/dom-svg-surface/dom-svg-surface.ts`)
 
@@ -2043,9 +2055,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TableWindowState` | entry | interface | `src/adapter/screen-renderer/table-window.ts#TableWindowState` | PI-37 | 型。 |
 | `tableWithScheduleFilterOff` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableWithScheduleFilterOff` | -- | function tableWithScheduleFilterOff(view: TableView): TableView |
 | `tableWithScheduleFilterToggled` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableWithScheduleFilterToggled` | PI-37 | 表の日程抽出の入切を返す（表 T-353 の `TV-5`・`TV-8`）。 |
-| `TaskGroupDropCue` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupDropCue` | -- | interface TaskGroupDropCue |
+| `TaskGroupDropCue` | entry | interface | `src/adapter/screen-renderer/task-group-panel.ts#TaskGroupDropCue` | -- | interface TaskGroupDropCue |
 | `TaskGroupExpander` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupExpander` | -- | interface TaskGroupExpander |
-| `TaskGroupGrabCopy` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupGrabCopy` | -- | interface TaskGroupGrabCopy |
+| `TaskGroupGrabCopy` | entry | interface | `src/adapter/screen-renderer/task-group-panel.ts#TaskGroupGrabCopy` | -- | interface TaskGroupGrabCopy |
 | `TaskGroupPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupPanel` | -- | interface TaskGroupPanel |
 | `TaskGroupTitle` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupTitle` | -- | interface TaskGroupTitle |
 | `taskGroupTitleFontPxOf` | entry | function | `src/adapter/screen-renderer/task-group-panel.ts#taskGroupTitleFontPxOf` | PI-37 | タスクグループ名の字の大きさ。 |
@@ -2445,6 +2457,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `fillTaskGroupTitleTree` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#fillTaskGroupTitleTree` | -- | function fillTaskGroupTitleTree( host: Document, tree: HTMLElement, panel: TaskGroupPanel, anchors: Map<string, HTMLElement>, ): void |
 | `foldedTaskGroupCountElement` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#foldedTaskGroupCountElement` | -- | function foldedTaskGroupCountElement(host: Document, count: number, rightPx: string): HTMLElement |
 | `HeadEntries` | file only | interface | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#HeadEntries` | -- | interface HeadEntries |
+| `headEntriesInRunOrder` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headEntriesInRunOrder` | -- | function headEntriesInRunOrder(entries: HeadEntries): readonly HTMLElement[] |
 | `headEntryElements` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headEntryElements` | -- | function headEntryElements(host: Document): HeadEntries |
 | `headFoldedTaskGroupCountRight` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headFoldedTaskGroupCountRight` | -- | function headFoldedTaskGroupCountRight(): string |
 | `markFoldedTaskGroupCount` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#markFoldedTaskGroupCount` | -- | function markFoldedTaskGroupCount(mark: HTMLElement, count: number, rightPx: string): void |
@@ -2862,4 +2875,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1307 name(s) leave through a public entry (677 of them published by table T-064), 1280 more are exported by a file and not by its entry.
+Totals: 1308 name(s) leave through a public entry (678 of them published by table T-064), 1292 more are exported by a file and not by its entry.

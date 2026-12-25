@@ -99,7 +99,7 @@ export {
   zoomYAtRectangleLabelFont,
 } from './shape-cross-sections'
 export { groupDepthLimit, groupDepthThresholdOf, keptInViewByShowMode } from './group-level-of-detail'
-export { inTreeOrder, isDroppedByShowMode } from './drawn-task-groups'
+export { allOneLevelPressOf, inTreeOrder, isDroppedByShowMode } from './drawn-task-groups'
 export {
   NOT_STORED_SIZES,
   assigneeAnchorOf,

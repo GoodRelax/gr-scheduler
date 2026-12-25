@@ -34,7 +34,7 @@ const cellOf = (tableId: string, specTableRowId: string, heading: string): strin
 }
 
 const IV_21_NOT_BELOW_ZERO =
-  '`actualStart` と実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）がともに非 `null` の `Task` で、`FR-011` が日付から数えた実績の長さが 0 を下回らないこと。'
+  '`actualStart` と実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）がともに非 `null` の `Task` で、`FR-011` が数えた実績の長さ（`IMPS-412` の稼働時間の分）が 0 を下回らないこと。'
 
 const IV_21_FLOOR_IS_NOT_ITS_CONCERN = '⚠️ **0 以上で床を下回る値は本行の対象ではない**'
 

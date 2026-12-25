@@ -48,7 +48,7 @@ describe('T-683 -- an assignment whose entrance is off the columns', () => {
 describe('T-683 -- the order inside the Task Group Panel block', () => {
   // Spec: IMPS-1152
   it('IMPS-1152: the head entrances in the HF-10 order, then each task group entrance in the HF-1 and HF-4 order', () => {
-    const head = ['HF-12', 'HF-16', 'HF-10', 'HF-17', 'HF-20'].map(entranceRuledBy)
+    const head = ['HF-12', 'HF-16', 'HF-10', 'HF-23', 'HF-22', 'HF-17', 'HF-20'].map(entranceRuledBy)
     const grid = ['HF-3', 'HF-13', 'HF-11', 'HF-2'].map(entranceRuledBy)
     // Spec: HF-4, IC-82, IC-91, IC-60
     const besides = ['IC-82', entranceRuledBy('HF-14'), 'IC-60']

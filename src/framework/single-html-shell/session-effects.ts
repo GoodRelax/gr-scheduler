@@ -116,8 +116,9 @@ export function sessionQueueOf(stepOne: SessionStepper, readHeld: () => Document
   }
   return {
     /** @purity non-pure */
-    send(event: SessionEvent, frame: FrameValues | null): void {
-      const turn = { event, frame, held: readHeld() }
+    // Why: a caller may name the document the event stands for; a save names the one it wrote (CS-4, DFC-782).
+    send(event: SessionEvent, frame: FrameValues | null, held: Document = readHeld()): void {
+      const turn = { event, frame, held }
       if (waiting === null) dispatch(turn)
       else queueBehind(waiting, turn)
     },

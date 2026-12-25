@@ -389,7 +389,7 @@ export interface FrameLoopHands {
   readonly files: FileStore | undefined
   readonly rasterizer: Rasterizer | undefined
   readonly appShell: AppShellSource | undefined
-  sendFromFlow(event: SessionEvent): void
+  sendFromFlow(event: SessionEvent, held?: Document): void
   endFileOperation(ended: SessionEvent): void
   raiseFileFault(fault: DocumentFileFault): void
   replaceHeldDocument(call: ReplacementCall): boolean
@@ -695,8 +695,8 @@ export function frameLoop(
   }
 
   /** @purity non-pure */
-  function sendFromFlow(event: SessionEvent): void {
-    sendToSession(event, frameValues.read())
+  function sendFromFlow(event: SessionEvent, held?: Document): void {
+    sendToSession(event, frameValues.read(), held)
     if (isSizeSettled(environment)) ask(parts)
   }
 

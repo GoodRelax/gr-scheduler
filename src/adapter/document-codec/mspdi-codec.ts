@@ -40,7 +40,9 @@ import {
   holdsPj15Only,
   mspdiElementOf,
   passthroughOf,
+  projectPassthroughOf,
   writtenChildren,
+  writtenLists,
   writtenMspdiElement,
   type ParentPath,
   type PlacedChild,
@@ -450,7 +452,7 @@ function highestUidRead(scheduleData: ScheduleData, held: number): number {
 /** @purity pure */
 function projectFromRoot(root: XmlElement, namespace: string | null): Project {
   const columns = readColumns(root, 'Project', PROJECT_COLUMNS)
-  const read = passthroughOf(root, PATHS.project, [...columns.consumed, ...PROJECT_REBUILT])
+  const read = projectPassthroughOf(root, [...columns.consumed, ...PROJECT_REBUILT])
   // Spec: EX-15
   const passthrough = namespace === null ? read : { ...read, [CARRIED_NAMESPACE]: namespace }
   return { ...columns.values, ...grsOfPassthrough(passthrough) } as Project
@@ -1005,15 +1007,13 @@ function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string, r
     ...(carried?.['FinishDate'] === undefined ? optionalLeaf('FinishDate', latestTaskFinish(scheduleData)) : []),
     ...definitions.named,
   ]
-  const lists: readonly [string, readonly XmlElement[]][] = [
+  const listed = writtenLists([
     ['Calendars', writtenCalendars(scheduleData, run)],
     ['Tasks', writtenTasks(scheduleData, frames, run)],
     ['Resources', writtenResources(scheduleData, run)],
     ['Assignments', writtenAssignments(scheduleData, run)],
-  ]
-  for (const [name, rows] of lists) if (rows.length > 0) named.push(collection(name, rows))
-  const { [CARRIED_NAMESPACE]: _namespace, ...rest } = carried ?? {}
-  return writtenChildren(PATHS.project, named, Object.keys(rest).length === 0 ? undefined : rest)
+  ], carried, CARRIED_NAMESPACE)
+  return writtenChildren(PATHS.project, [...named, ...listed.collections], listed.rest)
 }
 
 /** @purity pure */
