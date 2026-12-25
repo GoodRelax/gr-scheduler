@@ -1487,6 +1487,28 @@
    "armsShape": null
   },
   {
+   "specTableRowId": "IC-172",
+   "surfaces": [
+    "Task Group Panel"
+   ],
+   "group": null,
+   "entryTo": "すべてのタスクグループを 1 階層展開する（枝ごとに、いま描いているいちばん深い所の 1 つ下まで）",
+   "authority": "表 T-051 の `HF-22`",
+   "arms": null,
+   "armsShape": null
+  },
+  {
+   "specTableRowId": "IC-173",
+   "surfaces": [
+    "Task Group Panel"
+   ],
+   "group": null,
+   "entryTo": "すべてのタスクグループを 1 階層折りたたむ（枝ごとに、いま描いているいちばん深い段を隠す）",
+   "authority": "表 T-051 の `HF-23`",
+   "arms": null,
+   "armsShape": null
+  },
+  {
    "specTableRowId": "IC-93",
    "surfaces": [
     "Task Group Panel"

@@ -42,6 +42,7 @@ import {
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { pastedUidsOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import type { PointerInput } from './input-source'
+import { actualEndCommand } from './actual-end-grab'
 import { treeWritesOf } from './task-group-tree-entrances'
 import { verticalZoomSetOf, zoomOnScreen, zoomSetOf } from './zoom-and-fit'
 import { isPlaceNamed } from '../../use-case/show-range/show-range'
@@ -69,14 +70,12 @@ import {
   isScrollPositionInForce,
   isSwallowedSecondPress,
   nothingToDo,
-  placementAt,
   pointerDaySerial,
   scrolledAnchor,
   serialOfDay,
   type ActualEndHold,
   type InPlaceTarget,
   type InputContext,
-  type PlacedPlanActual,
   type PointerPress,
   type TranslatedInput,
   NO_PROJECT,
@@ -358,10 +357,8 @@ function actualEndWrite(
   grab: ActualEndHold,
 ): TranslatedInput {
   const held = releasedTaskOf(context, release, uid)
-  if (held === null) return CONSUMED_ELSEWHERE
-  const place = actualEndPlacement(held.task, grab, held.released)
-  if (place === null) return CONSUMED_ELSEWHERE
-  return changed([{ type: 'setTaskProgressStatus', taskUid: uid, ...place }])
+  const write = held === null ? null : actualEndCommand(context, uid, held.task, grab, held.released)
+  return write === null ? CONSUMED_ELSEWHERE : changed([write])
 }
 
 type DummyHold = Extract<DocumentCommand, { readonly type: 'beginTaskActual' }>['grabbedPoint']
@@ -1056,29 +1053,6 @@ function clampedFadeDays(task: Task, grab: 'GA-7' | 'GA-8', pulled: number, span
   const other = grab === 'GA-7' ? task.grs.finishSlopeCalendarDays : task.grs.startSlopeCalendarDays
   const room = span - (other ?? 0)
   return Math.min(Math.max(0, pulled), Math.max(0, room))
-}
-
-const ACTUAL_START_HOLDS: readonly ActualEndHold[] = ['GA-3', 'GA-12']
-
-// Spec: GO-3, GO-4, GO-5
-/** @purity pure */
-function actualEndPlacement(
-  task: Task,
-  grab: ActualEndHold,
-  released: { readonly start: string; readonly finish: string },
-): PlacedPlanActual | null {
-  const heldText = task.actualStart
-  if (heldText === undefined || dayOf(heldText) === null) return null
-  const isStartHeld = ACTUAL_START_HOLDS.includes(grab)
-  // Why: an actual start not moved keeps its text as it stands (T-350 WT-10).
-  const actualStart = isStartHeld || grab === 'GA-16' ? released.start : heldText
-  // Why: GO-5 keeps the last day; the end holds put the released place itself, not a working day (GO-3).
-  const lastDay = isStartHeld ? null : released.finish
-  const lastDayColumn = planActualState(task) === 'finished' ? 'actualFinish' : 'stop'
-  const moved: Task = lastDay === null
-    ? { ...task, actualStart }
-    : { ...task, actualStart, [lastDayColumn]: lastDay }
-  return placementAt(moved)
 }
 
 // Spec: SL-7, SL-4, MK-16, IMPS-1654

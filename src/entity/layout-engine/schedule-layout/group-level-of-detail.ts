@@ -48,3 +48,80 @@ export function groupDepthLimit(settings: DrawnSettings): number {
 export function groupDepthThresholdOf(depth: number, settings: DrawnSettings): number {
   return settings.groupLevelOfDetailBase * Math.pow(settings.groupLevelOfDetailRatio, depth - 2)
 }
+
+export type AllOneLevelPress = 'expandAllOneLevel' | 'collapseAllOneLevel'
+
+// Why: null is level 0, the panel head, which holds no value of its own (HR-2); a string is a task group id.
+export type AllOneLevelTarget = string | null
+
+// Spec: HR-10, HR-2, SCN-170
+// Why: the one switch for BGQA82 question 1 example 3: false leaves level 0 unchosen, so HR-10 never folds the top
+// and is faint when only the top is drawn; the press and both armings read it through allOneLevelPressOf.
+export const COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO = true
+
+// Why: a parent the document does not hold leaves the task group at the top, as inTreeOrder places it.
+/** @purity pure */
+function childrenByTargetOf(taskGroups: readonly TaskGroup[]): ReadonlyMap<AllOneLevelTarget, readonly TaskGroup[]> {
+  const ids = new Set(taskGroups.map((taskGroup) => taskGroup.id))
+  const childrenByTarget = new Map<AllOneLevelTarget, TaskGroup[]>()
+  for (const taskGroup of taskGroups) {
+    const parentId = taskGroup.parentTaskGroupId
+    const target = parentId !== undefined && ids.has(parentId) ? parentId : null
+    const siblings = childrenByTarget.get(target)
+    if (siblings === undefined) childrenByTarget.set(target, [taskGroup])
+    else siblings.push(taskGroup)
+  }
+  return childrenByTarget
+}
+
+// Spec: HR-9, HR-10, IMPS-1991
+// Why: level 0 is always drawn (IMPS-1991); no chosen one is below another, so the press order changes nothing.
+/** @purity pure */
+export function allOneLevelTargetsOf(
+  taskGroups: readonly TaskGroup[],
+  treeDrawnIds: ReadonlySet<string>,
+  press: AllOneLevelPress,
+): readonly AllOneLevelTarget[] {
+  const childrenByTarget = childrenByTargetOf(taskGroups)
+  /** @purity pure */
+  const treeChildrenOf = (target: AllOneLevelTarget): readonly TaskGroup[] =>
+    (childrenByTarget.get(target) ?? []).filter((child) => treeDrawnIds.has(child.id))
+  /** @purity pure */
+  const isChosen = (target: AllOneLevelTarget): boolean => {
+    const treeChildren = treeChildrenOf(target)
+    if (press === 'expandAllOneLevel') return (childrenByTarget.get(target) ?? []).length > 0 && treeChildren.length === 0
+    if (target === null && !COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO) return false
+    return treeChildren.length > 0 && treeChildren.every((child) => treeChildrenOf(child.id).length === 0)
+  }
+  const candidates: readonly AllOneLevelTarget[] = [
+    null,
+    ...taskGroups.filter((taskGroup) => treeDrawnIds.has(taskGroup.id)).map((taskGroup) => taskGroup.id),
+  ]
+  return candidates.filter(isChosen)
+}
+
+// Spec: HF-22, HF-23, IMPS-1979, IMPS-1980
+// Why: armed when the press changes how many task groups are collapsed: HR-7 draws every child of a target, and HR-4
+// hides every task group below a target that is neither collapsed nor pinned (a pin keeps drawing it, TD-2).
+/** @purity pure */
+export function isAllOneLevelArmed(
+  taskGroups: readonly TaskGroup[],
+  targets: readonly AllOneLevelTarget[],
+  collapsedIds: ReadonlySet<string>,
+  pinnedIds: ReadonlySet<string>,
+  press: AllOneLevelPress,
+): boolean {
+  const childrenByTarget = childrenByTargetOf(taskGroups)
+  if (press === 'expandAllOneLevel') {
+    return targets.some((target) => (childrenByTarget.get(target) ?? []).some((child) => collapsedIds.has(child.id)))
+  }
+  // Trap: climbed guards a parentId ring; without it the walk never returns.
+  /** @purity pure */
+  const hasOneToHideBelow = (target: AllOneLevelTarget, climbed: Set<string>): boolean =>
+    (childrenByTarget.get(target) ?? []).some(/** @purity pure */ (child) => {
+      if (climbed.has(child.id)) return false
+      climbed.add(child.id)
+      return (!collapsedIds.has(child.id) && !pinnedIds.has(child.id)) || hasOneToHideBelow(child.id, climbed)
+    })
+  return targets.some((target) => hasOneToHideBelow(target, new Set()))
+}

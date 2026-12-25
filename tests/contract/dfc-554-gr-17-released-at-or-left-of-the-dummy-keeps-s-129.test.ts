@@ -54,7 +54,7 @@ const DM_1_THE_PLAN_START_DAY = '`GRS` は、ダミーを予定の開始日の�
 const AT_39_NOT_NEGATIVE = '| `Task` | `percentComplete` | 整数（0 以上） |'
 
 const IV_21_NOT_BELOW_ZERO =
-  '`actualStart` と実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）がともに非 `null` の `Task` で、`FR-011` が日付から数えた実績の長さが 0 を下回らないこと。'
+  '`actualStart` と実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）がともに非 `null` の `Task` で、`FR-011` が数えた実績の長さ（`IMPS-412` の稼働時間の分）が 0 を下回らないこと。'
 
 const cellOf = (tableId: string, specTableRowId: string, heading: string): string => {
   const row = specTable(tableId).rows.find((one) => one.id === specTableRowId)

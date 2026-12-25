@@ -28,6 +28,7 @@ import {
   type PointerInput,
   type PointerPress,
 } from '../../src/adapter/input-command-translator/input-command-translator'
+import { screenEventFromDualCursorEntry } from '../../src/adapter/input-command-translator/dual-cursor-input'
 import {
   advanceScreenSession,
   emptyScreenSession,
@@ -348,5 +349,29 @@ describe('FR-083 SP-1 / SP-4 -- the arming entrances still arm and still un-arm'
       const after = pressing(entry, armedWith({ kind: 'highlightBoxArmed' }), null)
       expect(after.currentArmModeState, entry).toEqual(armState({ kind: 'highlightBoxArmed' }))
     }
+  })
+})
+
+// Spec: T-280, PND-313, DC-1, IC-45
+describe('T-280 armModeStateMachine x dualCursorEntryPressed -- a press with no day to place keeps the arm (DFC-704)', () => {
+  const NO_DAY_LAYOUT = { ...LAYOUT, originDay: null }
+
+  const pressingWithNoDay = (given: ScreenValues): ScreenValues => {
+    const event = screenEventFromInput(pointerOf('up'), { ...BASE, layout: NO_DAY_LAYOUT, screen: given, pressed: pressOn(IC_45) })
+    if (event === null) return given
+    return advanceScreenSession({ ...emptyScreenSession, screen: given }, event).state.screen
+  }
+
+  it('premise: the layout of this case gives no day at the middle of the task group area', () => {
+    expect(screenEventFromDualCursorEntry({ ...BASE, layout: NO_DAY_LAYOUT })).toEqual(
+      expect.objectContaining({ type: 'dualCursorEntryPressed', hasDaysToPlace: false }),
+    )
+  })
+
+  it.each(ARMS)('keeps $row and leaves the mode off', ({ armed }) => {
+    const after = pressingWithNoDay(armedWith(armed))
+    expect(after.currentArmModeState).toEqual(armState(armed))
+    expect(after.currentDualCursorModeState.kind).toBe('off')
+    expect(after.dualCursor).toBeNull()
   })
 })
