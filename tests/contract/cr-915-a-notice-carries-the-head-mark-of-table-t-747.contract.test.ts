@@ -40,6 +40,7 @@ const MARK_ROWS = T747.rows.map((row) => ({
   mark: bare(row.by['印'] ?? ''),
   covered: coveredOf(row.by['印を置くもの'] ?? ''),
   asks: (row.by['印を置くもの'] ?? '').startsWith('表 T-234'),
+  names: (row.by['印の名（ja ／ en）'] ?? '').split(' ／ '),
 }))
 
 const MANNER_OF = new Map(T233.rows.map((row) => [row.id, bare(row.by['作法'] ?? '')]))
@@ -52,11 +53,11 @@ const nameOf = (rowId: string, language: Language): string | undefined =>
 
 // Spec: T-747, NK-1, NK-2, NK-3, NK-4, NK-5, IMPS-2104, IMPS-2105, NT-5
 describe('CR-915 -- the head mark of table T-747', () => {
-  it('table T-747 is read -> the five rows stand -> each writes one mark and the manuscript names each', () => {
+  it('table T-747 is read -> the five rows stand -> each writes one mark and the manuscript names each as the table does', () => {
     expect(MARK_ROWS.map((row) => row.mark).sort()).toEqual(['⚠️', '⛔', '✅', '❓', '🔄'].sort())
     for (const row of MARK_ROWS) {
       for (const language of LANGUAGES) {
-        expect(nameOf(row.id, language), `${row.id} ${language}`).toBeTruthy()
+        expect(nameOf(row.id, language), `${row.id} ${language}`).toBe(row.names[LANGUAGES.indexOf(language)])
       }
     }
   })

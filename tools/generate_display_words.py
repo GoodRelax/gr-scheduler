@@ -233,6 +233,11 @@ REASON_ID = re.compile(r'^RS-\d+$')
 MANNER_ID = re.compile(r'^NT-\d+[a-z]?$')
 CODE_POINT = re.compile(r'U\+([0-9A-F]{4,6})')
 QUESTION_TABLE_NEEDLE = u'表 T-234'
+# The columns of table T-747, read by heading so a new column moves nothing.
+MARK_COLUMN = u'印'
+MARK_NAME_COLUMN = u'印の名（ja ／ en）'
+MARK_COVERS_COLUMN = u'印を置くもの'
+MARK_NAME_JOIN = u' ／ '
 # The cell says what the row covers before the em-dash pair and why after it.
 COVERAGE_END = u' —— '
 
@@ -753,8 +758,16 @@ def notice_marks():
     known_manners = set(one['manner'] for one in notices['reasons'])
     known_manners.add(notices['invariantRefusals']['manner'])
     marks = []
-    for cells in table_rows(REL_NOTICE_MARKS, NOTICE_MARK_ROW, NOTICE_MARK_TABLE):
-        row_id, glyph_cell, covers = cells[0], cells[1], cells[2]
+    for row in spec_tables.read(REL_NOTICE_MARKS, NOTICE_MARK_TABLE):
+        if not NOTICE_MARK_ROW.match('| %s |' % row.id):
+            continue
+        row_id, glyph_cell = row.id, row.cell(MARK_COLUMN)
+        covers = row.cell(MARK_COVERS_COLUMN)
+        names = row.cell(MARK_NAME_COLUMN).split(MARK_NAME_JOIN)
+        if len(names) != len(LANGUAGES):
+            raise SystemExit('%s: row %s of table %s does not name the mark in '
+                             'each language' % (REL_NOTICE_MARKS, row_id,
+                                                NOTICE_MARK_TABLE))
         glyphs = CODE_SPAN.findall(glyph_cell)
         points = ''.join(chr(int(point, 16))
                          for point in CODE_POINT.findall(glyph_cell))
@@ -774,7 +787,9 @@ def notice_marks():
                                 ', '.join(unknown), REL_NOTICE_REASONS))
         marks.append({'specTableRowId': row_id, 'mark': glyphs[0],
                       'reasons': reasons, 'manners': manners,
-                      'questions': QUESTION_TABLE_NEEDLE in covers})
+                      'questions': QUESTION_TABLE_NEEDLE in covers,
+                      'tableName': dict(zip(LANGUAGES, (one.strip()
+                                                         for one in names)))})
     asking = [one['specTableRowId'] for one in marks if one['questions']]
     if len(asking) != 1:
         raise SystemExit('%s: table %s has %d row(s) that mark the questions, '
@@ -1277,12 +1292,32 @@ def build(doc, keys_by_row, marks_by_row):
                             for entry in doc[section]]
             continue
         if section == 'noticeMarks':
-            out[section] = [dict(marks_by_row[entry['specTableRowId']],
-                                 name=entry['name'])
+            out[section] = [mark_entry(marks_by_row[entry['specTableRowId']],
+                                       entry['name'])
                             for entry in doc[section]]
             continue
         out[section] = [unmarked(entry, section) for entry in doc[section]]
     return json.dumps(out, ensure_ascii=False, indent=1) + '\n'
+
+
+# Spec: T-747, IMPS-2105
+def mark_entry(mark, name):
+    """One noticeMarks entry for src/: the joins of table T-747 and the name.
+
+    ⛔ The manuscript's name must be the name column of table T-747 letter for
+    letter (the note under the table); a drift is refused, not carried.
+
+    @purity pure
+    """
+    if name != mark['tableName']:
+        raise ValueError('noticeMarks/%s: the name %s is not the name %s that '
+                         'table %s writes' % (mark['specTableRowId'], name,
+                                               mark['tableName'],
+                                               NOTICE_MARK_TABLE))
+    out = dict((key, value) for key, value in mark.items()
+               if key != 'tableName')
+    out['name'] = name
+    return out
 
 
 # Spec: IMPS-1194, FR-381
