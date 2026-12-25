@@ -1443,6 +1443,28 @@
    }
   },
   {
+   "specTableRowId": "IC-172",
+   "label": {
+    "ja": "すべて 1 階層展開",
+    "en": "Expand All One Level"
+   },
+   "hint": {
+    "ja": "すべてのタスクグループを、いま見えている所から 1 階層ずつ展開する。",
+    "en": "Expand every task group one level deeper than shown now."
+   }
+  },
+  {
+   "specTableRowId": "IC-173",
+   "label": {
+    "ja": "すべて 1 階層折りたたみ",
+    "en": "Collapse All One Level"
+   },
+   "hint": {
+    "ja": "すべてのタスクグループを、いま見えている所から 1 階層ずつ折りたたむ。縦にズームインすると戻る。",
+    "en": "Collapse every task group one level shallower than shown now. Zoom in vertically to show the task groups again."
+   }
+  },
+  {
    "specTableRowId": "IC-93",
    "label": {
     "ja": "最も浅い段に追加",

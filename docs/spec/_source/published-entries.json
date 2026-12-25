@@ -2106,6 +2106,16 @@
      }
     },
     {
+     "name": "allOneLevelPressOf",
+     "note": {
+      "ja": [
+       "頭の「すべて 1 階層展開」と「すべて 1 階層折りたたみ」の押し（表 T-015 の `HR-9`・`HR-10`）が選ぶタスクグループと、押しの前後で折りたたまれているタスクグループの数が変わるか（表 T-051 の `HF-22`・`HF-23`、`IMPS-1980`）を返す。",
+       "選ぶ物は、ピン止めを数えない木で決める（`HR-9` の 2 文目）。",
+       "タスクグループパネルの濃さと押しの訳（`InputCommandTranslator`）が同じ 1 本を読むために公開した"
+      ]
+     }
+    },
+    {
      "name": "inTreeOrder",
      "note": {
       "ja": [
@@ -6240,6 +6250,15 @@
       "ja": [
        "取次が自ら返す拒否の値（刻印を持たない）。",
        "保存の拒否 `badFileName`・`fileExists`・`saveFolderUnavailable` もこれで返す（表 T-035 の `AG-12` の ⑨、`_assets/design-mcp-relay.md` の 5）"
+      ]
+     }
+    },
+    {
+     "name": "pageReconnectedNote",
+     "note": {
+      "ja": [
+       "取次が同じ起動のあいだにページを受け入れ直した後、次の道具の答えに 1 度だけ添える英語の注（表 T-035 の `AG-12` の ②、CR-916）。",
+       "文は `_source/agent-api-members.json` の `relayNoteTexts` の `pageReconnected` から刷る（`_assets/design-mcp-relay.md` の 3.1）"
       ]
      }
     }

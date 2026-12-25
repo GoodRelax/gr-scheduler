@@ -93,8 +93,6 @@ const HELP_ENTRY_PRESSED: ScreenValuesEvent = { type: 'helpEntryPressed' }
 
 const FULL_SCREEN_ENTRY_PRESSED: ScreenValuesEvent = { type: 'fullScreenEntryPressed' }
 
-const ARM_DROPPED: ScreenValuesEvent = { type: 'escapePressed', rung: 'armed' }
-
 type CalendarDraft = Extract<ScreenValuesEvent, { readonly type: 'calendarDraftEdited' }>['calendarDraft']
 
 const CALENDAR_APPLY_ENTRY_PRESSED: ScreenValuesEvent = { type: 'calendarApplyEntryPressed' }
@@ -200,12 +198,9 @@ function screenEventFromEntry(entry: string, context: InputContext): ScreenValue
       return HELP_ENTRY_PRESSED
     case ENTRY.fullScreen:
       return FULL_SCREEN_ENTRY_PRESSED
-    case ENTRY.dualCursor: {
-      const entered = screenEventFromDualCursorEntry(context)
-      const isPlacingNothing = entered.type === 'dualCursorEntryPressed' && !entered.hasDaysToPlace
-      // Temporary: spec says only a raised mode drops the arm (T-280); here any press with the mode off does, one with no day to place too (DFC-704). Until: DFC-704 is fixed.
-      return isPlacingNothing && context.dualCursorFollowing === null ? ARM_DROPPED : entered
-    }
+    case ENTRY.dualCursor:
+      // Why: the machine drops the arm only when the press raises the mode (T-280, PND-313); one with no day keeps it.
+      return screenEventFromDualCursorEntry(context)
     case ENTRY.themePreference:
       return themeTurned(context)
     case ENTRY.watermark:

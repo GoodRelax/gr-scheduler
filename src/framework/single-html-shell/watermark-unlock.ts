@@ -5,6 +5,7 @@
 
 import { readBrowserStored } from './browser-stored-values'
 import { isWatermarkUnlockMatched } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
+import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { FrameLoopHands } from './frame-loop'
 import { openSurfaceNameIn } from './screen-session-queries'
 
@@ -36,7 +37,10 @@ async function sha256HexOf(text: string): Promise<string | null> {
   }
 }
 
-export type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask'>
+export type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask' | 'raiseNotice'>
+
+// Why: a host that cannot digest has no row of table T-233 of its own, so it falls to RS-15, never RS-41 (DFC-559).
+export const WATERMARK_DIGEST_UNAVAILABLE_REASON: NoticeReason = 'RS-15'
 
 // Spec: FR-020, U-60
 /** @purity non-pure */
@@ -47,12 +51,16 @@ export function answerWatermarkUnlock(hands: WatermarkUnlockHands, isProceeding:
   return true
 }
 
-// Spec: FR-020, RS-41, IMPS-869, WM-8
+// Spec: FR-020, RS-41, RS-15, IMPS-869, IMPS-1126, WM-8
 /** @purity non-pure */
 export async function matchWatermarkUnlock(hands: WatermarkUnlockHands, answer: string): Promise<void> {
   const given = await sha256HexOf(answer)
-  // Temporary: spec says a reason with no row is RS-15 (T-233); here no SHA-256 reads as RS-41 (DFC-559). Until: DFC-559 is fixed.
-  if (given === null || !isWatermarkUnlockMatched(given, readBrowserStored('S-99c'), WATERMARK_UNLOCK_DIGEST['S-101'])) {
+  // Trap: the surface stays open as on a mismatch; only the reason differs, and only while U-60 is still open.
+  if (given === null) {
+    if (openSurfaceNameIn(hands.readSession()) === WATERMARK_UNLOCK_ROW) hands.raiseNotice(WATERMARK_DIGEST_UNAVAILABLE_REASON, null)
+    return
+  }
+  if (!isWatermarkUnlockMatched(given, readBrowserStored('S-99c'), WATERMARK_UNLOCK_DIGEST['S-101'])) {
     hands.sendToSession({ type: 'watermarkUnlockMismatched' }, null)
     return
   }
