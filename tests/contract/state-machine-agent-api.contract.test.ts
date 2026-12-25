@@ -94,6 +94,7 @@ const NOTICE_RS20 = { type: 'raiseNotice', reason: 'RS-20' }
 const NOTICE_RS90 = { type: 'raiseNotice', reason: 'RS-90' }
 const NOTICE_RS104 = { type: 'raiseNotice', reason: 'RS-104' }
 const NOTICE_RS100 = { type: 'raiseNotice', reason: 'RS-100' }
+const NOTICE_RS105 = { type: 'raiseNotice', reason: 'RS-105' }
 const ASK_QN18 = { type: 'raiseRelayVersionQuestion' }
 const ASK_QN19 = { type: 'raisePageVersionQuestion' }
 const OPEN_SOCKET = { type: 'openRelaySocket' }
@@ -328,6 +329,8 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
     expect(MACHINE.transitions['rememberedEnablingLoaded']?.['disabled']).toMatchObject({
       to: 'enabled',
       guard: [{ name: 'isRememberedEnabled' }],
+      effect: 'raiseNotice',
+      effectArgument: 'RS-105',
     })
     expect(MACHINE.transitions['relayLinkClosed']).toBeUndefined()
   })
@@ -424,12 +427,12 @@ describe('SD-3 (T-296): every cell of the table', () => {
       expect(effectsOf(result).sort(byType)).toEqual([NOTICE_RS20, STORE].sort(byType))
     })
 
-    it('disabled x rememberedEnablingLoaded [isRememberedEnabled] -> enabled, no effect', () => {
+    it('disabled x rememberedEnablingLoaded [isRememberedEnabled] -> enabled, tells RS-105', () => {
       const session = withEnabling('disabled', base)
       const result = step(session, loaded(true))
       expect(enablingOf(result.state)).toEqual({ kind: 'enabled' })
       expect(relayOf(result.state), 'the relay link is another machine').toBe(relayOf(session))
-      expect(result.effects).toEqual([])
+      expect(result.effects).toEqual([NOTICE_RS105])
     })
 
     it.each([
@@ -563,12 +566,13 @@ describe('T-296 root cell: storeAgentApiEnabling fires on every press, from eith
   })
 })
 
-describe('RS-20: raiseNotice with reason RS-20 only on enabled -> disabled', () => {
+describe('RS-20 and RS-105: raiseNotice RS-20 only on enabled -> disabled by a press, RS-105 only on a remembered enabling', () => {
   it.each(MACHINE.states.flatMap((s) => OWN_EVENTS.map(([label, event]) => [`${s.key} x ${label}`, s.key, event] as const)))(
     '%s',
     (_, kind, event) => {
       const notices = effectsOf(step(withEnabling(kind), event)).filter((e) => e['type'] === 'raiseNotice')
-      const expected = kind === 'enabled' && event['type'] === 'agentApiEntryPressed' ? [NOTICE_RS20] : []
+      const isRemembered = kind === 'disabled' && event['type'] === 'rememberedEnablingLoaded' && event['isRememberedEnabled'] === true
+      const expected = kind === 'enabled' && event['type'] === 'agentApiEntryPressed' ? [NOTICE_RS20] : isRemembered ? [NOTICE_RS105] : []
       expect(notices).toEqual(expected)
     },
   )

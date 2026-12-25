@@ -858,7 +858,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/rvf-63-64-70-the-relay-logs-by-level-cuts-the-key-and-caps-what-it-holds.contract.test.ts` | 15 | FR-150 | - | - | AG-6, AG-12 | - | - | - | - |
 | `tests/contract/seams.contract.test.ts` | 6 | - | - | T-062, T-065, T-206 | LR-1, LR-5, S-53, S-96 | - | - | - | - |
 | `tests/contract/spec-table-reads-the-whole-cell.contract.test.ts` | 12 | FR-036 | - | T-036, T-075, T-109 | IC-52, SK-3, SK-7, UF-41 | - | - | - | - |
-| `tests/contract/state-machine-agent-api.contract.test.ts` | 49 | FR-065, FR-365, NFR-010 | VT-2 | T-233, T-296 | AG-12, QN-18, QN-19, RS-20, RS-90, RS-104, SD-1, SD-3, SD-5, SF-3, SS-5, SS-6 | - | - | - | - |
+| `tests/contract/state-machine-agent-api.contract.test.ts` | 49 | FR-065, FR-365, NFR-010 | VT-2 | T-233, T-296 | AG-12, QN-18, QN-19, RS-20, RS-90, RS-104, RS-105, SD-1, SD-3, SD-5, SF-3, SS-5, SS-6 | - | - | - | - |
 | `tests/contract/state-machine-field-entry.contract.test.ts` | 8 | FR-035, FR-091 | VT-2 | T-250, T-292 | AT-53, HF-14, HF-17, IF-9, IN-5a, IN-5b, MK-13, PR-1, SD-3, SD-5, SF-3, SS-5, U-60 | - | - | - | - |
 | `tests/contract/state-machine-file-flow.contract.test.ts` | 4 | FR-022, FR-153, FR-155, FR-382 | VT-2 | T-250, T-290 | MG-9a, MG-11, MG-14, NT-7, OP-2, OP-3, OP-15, QN-1, QN-4, QN-5, QN-11, RS-27, RS-73, SD-1, SD-3, SF-3, SS-5, SX-3, UN-21 | - | - | - | - |
 | `tests/contract/state-machine-gesture.contract.test.ts` | 6 | FR-018 | VT-2 | T-023a, T-027, T-250, T-289 | AG-9, IC-12, IC-13, IC-14, IC-15, PTD-1, PTD-2, PTD-3, PTD-7, S-172, SD-3, SF-3, SS-5, UN-1, UN-2, UN-4, UN-5, UN-8, UN-9, UN-16 | - | - | 2: DFC-687, DFC-687 | - |
@@ -873,7 +873,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-032-import-sequence-and-one-by-one.test.ts` | 3 | FR-022, FR-056 | - | T-032, T-032a | MG-13, MM-3 | - | - | - | - |
 | `tests/contract/t-056-color-entities-and-t-062-edit-document.contract.test.ts` | 6 | - | - | T-056, T-062 | CP-9, ET-34, ET-35 | - | - | - | - |
 | `tests/contract/t-233-an-empty-next-step-adds-no-words.contract.test.ts` | 3 | - | - | T-233 | RS-15, RS-68 | - | - | - | - |
-| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` | 7 | FR-038 | - | T-037, T-233 | NT-1, NT-3a, RS-85, RS-86, RS-90, RS-92, RS-99, RS-100, RS-104, RS-105 | - | - | - | - |
+| `tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` | 7 | FR-038 | - | T-037, T-233 | NT-1, NT-3a, RS-85, RS-86, RS-92, RS-99, RS-100 | - | - | - | - |
 | `tests/contract/t-239-shapes-and-name-label-rows.test.ts` | 8 | FR-001, FR-078 | - | T-012, T-058, T-239, T-273, T-454 | AT-101, DS-3, LP-5, S-32, S-196, SH-1, SH-2, SH-3, SH-4, SH-5, TC-4, TC-11, TC-12 | - | - | - | - |
 | `tests/contract/t-243-t-038-hidden-and-resume-occupancy.test.ts` | 13 | FR-003, FR-049, FR-383 | - | T-038, T-243, T-266, T-632 | GA-3, GA-4, OC-1, OC-2, OC-4, OC-5, S-32, S-63, S-227, S-228, S-651, ST-9 | - | - | - | - |
 | `tests/contract/t-271-the-mid-line-and-the-line-resume-icon.test.ts` | 2 | FR-109 | - | T-271 | XS-6, XS-7, XS-12 | - | - | - | - |

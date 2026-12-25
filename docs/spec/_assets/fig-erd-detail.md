@@ -321,7 +321,7 @@ erDiagram
 | ET-29 | `UtcInstant` | UTC の時刻（秒まで） | — | **エクスポートしない** | — | FR-024, FR-063 |
 | ET-30 | `StandardUtcOffset` | 標準時の UTC との差（夏時間を足さない） | — | **エクスポートしない** | — | FR-156 |
 | ET-31 | `MspdiValue` | 1 つの MSPDI の値（文字列・配列・子要素名をキーにするオブジェクト） | — | **エクスポートしない** | — | FR-021 |
-| ET-32 | `Passthrough` | 1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `Task` の `grs.passthrough` は、要素の名でない鍵 `#StopCountedFrom`（`Stop` を持たない `Task` の止まりを数えた元の `ActualDuration` の字、`IMPS-423`）も持つ —— `#` は XML の名に入らないので、要素の名と重ならない。⚠️ ただし `Project` の `grs.passthrough` の鍵 `Calendars`・`Tasks`・`Resources`・`Assignments` は、同じ名の MSPDI の一覧の、行でない子だけを持つ —— 行（`Calendar`・`Task`・`Resource`・`Assignment`）は GRS の実体として持つ。⚠️ `Task` の `grs.passthrough` の鍵 `OutlineNumber` は、インポートしたときの道すじ（`Task/OutlineNumber` の字）であり、GRS は書き戻さない —— エクスポートは木から作り直した道すじ（表 T-059 の `DV-6`）を書き、2 つの道すじが違うタスクだけ `WBS`・`WBSLevel` を作り直す（`DV-16`・`DV-17`） | — | **エクスポートしない** | — | FR-021 |
+| ET-32 | `Passthrough` | 1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `Task` の `grs.passthrough` は、要素の名でない鍵 `#StopCountedFrom`（`Stop` を持たない `Task` の止まりを数えた元の `ActualDuration` の字、`IMPS-423`）も持つ —— `#` は XML の名に入らないので、要素の名と重ならない。⚠️ ただし `Project` の `grs.passthrough` の鍵 `Calendars`・`Tasks`・`Resources`・`Assignments` は、同じ名の MSPDI の一覧の、行でない子だけを持つ —— 行（`Calendar`・`Task`・`Resource`・`Assignment`）は GRS の実体として持つ。⚠️ `Task` の `grs.passthrough` は、要素の名でない鍵 `#ImportedOutlineNumber`（インポートしたときの `Task/OutlineNumber` の字）も持つ —— `#StopCountedFrom` と同じく `#` を付けた GRS の鍵であり、エクスポートは MSPDI の子に書かない。エクスポートは木から作り直した道すじ（表 T-059 の `DV-6`）を `Task/OutlineNumber` に書き、`DV-6` が `#ImportedOutlineNumber` と違うタスクだけ `WBS`・`WBSLevel` を作り直す（`DV-16`・`DV-17`）。⚠️ 鍵の名は BGQA84 の問 6 で持ち主の裁定を待つ | — | **エクスポートしない** | — | FR-021 |
 | ET-15 | `MspdiElement` | GRS が実体として持たない MSPDI の要素まるごと（通過のリストの要素） | — | **エクスポートしない** | — | FR-021 |
 | ET-33 | `ColorSide` | 色の片側（明るいテーマか暗いテーマ）の値 | — | **エクスポートしない** | — | FR-007 |
 | ET-34 | `Color` | 色。テーマ色・パレットの名・自分で決めた色の 3 通り | — | **エクスポートしない** | — | FR-007, FR-041 |
@@ -610,7 +610,7 @@ erDiagram
 | DV-5 | `Task` | `outlineLevel` | `Task/OutlineLevel` | `parentTaskUid` の木の深さ。**浅く丸めない**（`FR-004`） |
 | DV-6 | `Task` | `outlineNumber` | `Task/OutlineNumber` | 木の道すじ。**照合の鍵にしない** |
 | DV-7 | `Task` | `summary` | `Task/Summary` | 子を持つかどうか |
-| DV-16 | `Task` | `wbs` | `Task/WBS` | インポートしたときの道すじ（`grs.passthrough` の `OutlineNumber`）が、木から作り直した道すじ（`DV-6`）と同じタスクは、持ち越した `WBS` をそのまま返す（交換相手の独自の書式を保つ）。2 つが違うタスクは `DV-6` と同じ字を書く。インポートしたときの道すじを持ち越していないタスクは、持ち越した `WBS` があればそのまま返し、無ければ書かない（`01-04-requirements.md` の 表 T-033 の `EX-2`） |
+| DV-16 | `Task` | `wbs` | `Task/WBS` | インポートしたときの道すじ（`grs.passthrough` の `#ImportedOutlineNumber`）が、木から作り直した道すじ（`DV-6`）と同じタスクは、持ち越した `WBS` をそのまま返す（交換相手の独自の書式を保つ）。2 つが違うタスクは `DV-6` と同じ字を書く。インポートしたときの道すじを持ち越していないタスクは、持ち越した `WBS` があればそのまま返し、無ければ書かない（`01-04-requirements.md` の 表 T-033 の `EX-2`） |
 | DV-17 | `Task` | `wbsLevel` | `Task/WBSLevel` | `DV-16` と同じ条件で、道すじが同じなら持ち越した `WBSLevel` をそのまま返し、違えば `DV-5` と同じ数を書く。`DV-16` が書かないタスクには書かない |
 | DV-8 | `Task` | `duration` | `Task/Duration` | `start` から `finish` までの、文書の暦の稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。⭐ 交換相手の `Duration` の定義（稼働する時間の合計）と同じであり、公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く（Microsoft Learn の Project XML の `Task` の要素の例）。**人が編集していないタスクは受け取った値をそのまま返す** |
 | DV-11 | `Task` | `actualDuration` | `Task/ActualDuration` | `FR-011` が日時から数えた実績の長さ（分）。**人がそのタスクの実績を編集していないあいだは、インポートした原値をそのまま返す**（表 T-019 の注記） |

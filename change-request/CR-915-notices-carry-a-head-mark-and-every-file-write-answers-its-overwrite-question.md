@@ -1,11 +1,12 @@
 # CR-915 —— BGQA83 の答えを仕様に入れる（通知の頭の印・3 つの面の見出し・GRS Relay の 2 つの通知・ファイルへ書くどの入口も上書きの問いに答える・ほか 7 つ）
 
-> 状態: ⭐ **仕様を当てた。コードは 1 か所だけ変えた（`RS-104` の 1 枝 —— 下の注）。ほかの実装は 5 節の Implementer の 3 つの波が行う**。 —— 2026-12-25、Projects の Designer のスレッド「不具合の直し方の答えを仕様にする」（枝 `claude/project-thread-4brxx3`、develop `e64d9bf2` から）。
+> 状態: ⭐ **仕様を当てた。コードは 2 か所だけ変えた（`RS-104` の 1 枝と `RS-105` の 1 升 —— 下の注）。ほかの実装は 5 節の Implementer の 3 つの波が行う**。 —— 2026-12-25、Projects の Designer のスレッド「不具合の直し方の答えを仕様にする」（枝 `claude/project-thread-4brxx3`、develop `e64d9bf2` から）。
 > 当てる裁定: `JDG-4751`〜`JDG-4754`・`JDG-4756`〜`JDG-4761`（BGQA83 の問 1〜4・6〜11）、BGQA83 の「決まったこと」の `DFC-2706`・`DFC-2707`、PR 164 の Verifier の指摘「遅延診断レポートの書き出しの穴」。
+> 🔄 *2026-12-25 の 2 巡目: PR 169 の Reviewer の指摘（A-1〜A-3・B-1〜B-3・検査 66・71）と BOSS-Coordinator の決め（B-1 の印の当て方）を当てた。変えた所は 11 節にまとめた。*
 > ⛔ 入れない: `JDG-4755`（問 5、GRS Relay の再接続）は別の CR が扱う。
-> 新しい ID（2026-12-25 19:20Z に develop `e64d9bf2` と開いている PR #158・#160〜#166 の差分で測り直した。どれも空いていた）: 表 `T-747`、行 ID の接頭辞 `NK`（`NK-1`〜`NK-5`）、`IMPS-2104`〜`IMPS-2106`、表 T-233 の `RS-104`・`RS-105`、表 T-059 の `DV-16`・`DV-17`。CR の番号は BOSS-Coordinator の見込み（CR-915）であり、Integrator が確かめる。
-> 触ってよいファイル（始めに決めた。ほかは読むだけ）: 本 CR、`docs/spec/` の下の 1 節の表のファイル、`npm run gen` が書き直す生成物（`src/adapter/screen-renderer/display-words.json`・`src/adapter/screen-renderer/image-to-grs-json-prompt.json`・`src/use-case/advance-screen-session/notice-values.ts`）、`docs/development-records/changelog.md` の末尾の 1 行。vitest が赤くなったので、後から 2 つを足した: `src/use-case/advance-screen-session/agent-api-values.ts`（3 行）と、原稿を読む試験 4 つと補助 1 つ（`tests/contract/` の `cr-712-the-display-manner-of-every-task-group.contract.test.ts`・`t-233-reason-words-tell-the-row.contract.test.ts`・`state-machine-agent-api.contract.test.ts`・`relay-link-harness.ts`）。
-> ⚠️ コードを変えた理由（規則 02 の 3.5）: 試験 `tests/contract/cr-767-wave-3-generated-judgments.contract.test.ts` は、状態機械の原稿の升ごとに、コードが同じ副作用を出すかを確かめる。原稿の `linked` × `relayLinkClosed` [`isRefusedByRelay`] の升を `RS-104` にすると、コードを直すまでこの試験が赤のまま残り、本 PR だけでは develop に入れられない。⇒ 升を読むコードの 3 行（副作用の型に `RS-104` を足し、その升の副作用を `RS-104` にする）を同じコミットに入れた。BOSS-Coordinator の「コードは変えません」から外れる所はここだけである。
+> 新しい ID（2026-12-25 19:20Z に develop `e64d9bf2` と開いている PR #158・#160〜#166 の差分で測り直した。どれも空いていた）: 表 `T-747`、行 ID の接頭辞 `NK`（`NK-1`〜`NK-5`）、`IMPS-2104`〜`IMPS-2106`、表 T-233 の `RS-104`・`RS-105`、表 T-059 の `DV-16`・`DV-17`、*2 巡目に `S-189a`（表 T-206）*。CR の番号は BOSS-Coordinator の見込み（CR-915）であり、Integrator が確かめる。
+> 触ってよいファイル（始めに決めた。ほかは読むだけ）: 本 CR、`docs/spec/` の下の 1 節の表のファイル、`npm run gen` が書き直す生成物（`src/adapter/screen-renderer/display-words.json`・`src/adapter/screen-renderer/image-to-grs-json-prompt.json`・`src/use-case/advance-screen-session/notice-values.ts`）、`docs/development-records/changelog.md` の末尾の 1 行。vitest が赤くなったので、後から 2 つを足した: `src/use-case/advance-screen-session/agent-api-values.ts`（1 巡目 3 行、2 巡目 5 行）と、原稿を読む試験 4 つと補助 1 つ（`tests/contract/` の `cr-712-the-display-manner-of-every-task-group.contract.test.ts`・`t-233-reason-words-tell-the-row.contract.test.ts`・`state-machine-agent-api.contract.test.ts`・`relay-link-harness.ts`）。
+> ⚠️ コードを変えた理由（規則 02 の 3.5）: 試験 `tests/contract/cr-767-wave-3-generated-judgments.contract.test.ts` は、状態機械の原稿の升ごとに、コードが同じ副作用を出すかを確かめる。原稿の `linked` × `relayLinkClosed` [`isRefusedByRelay`] の升を `RS-104` にすると、コードを直すまでこの試験が赤のまま残り、本 PR だけでは develop に入れられない。⇒ 升を読むコードの 3 行（副作用の型に `RS-104` を足し、その升の副作用を `RS-104` にする）を同じコミットに入れた。*2 巡目に、同じ理由で `disabled` × `rememberedEnablingLoaded` [`isRememberedEnabled`] の升に `RS-105` を足し、読むコード（副作用の型に `RS-105`、その升の副作用）を同じコミットに入れた（Reviewer の A-1）。* BOSS-Coordinator の「コードは変えません」から外れる所はこの 2 つだけである。
 > ⚠️ PR 163（`CR-913`）と同じファイル（`tbl-glossary.md`・`tbl-row-id-prefixes.md`・`tbl-state-machines.md`・`display-words.json`・`glossary-tables.json`・`state-machines.json`・`changelog.md`）に、PR 166（`CR-914`）と同じファイル（`spec-ch4-13.md`）に触れる。同じ行には触れない（6 節の表）。生成物は、取り込む側が原稿を合わせた後に `npm run gen` で刷り直す。
 
 ---
@@ -52,7 +53,7 @@
 
 出たこと（表示するタイムゾーンの件数）: `RS-51` の件数は「収めた鍵の数」（表 T-233）なので、5 つ目から後をいくつ捨てても 1 件（`S-575` の鍵 1 つ）と数えると書いた。GQA の図の「（1 件）」と同じ。
 
-出たこと（WBS の作り直しの元）: 「アウトライン番号が取り込んだときから変わったか」を判じるには、取り込んだときの番号が要る。今の取り込みは `OutlineNumber` を消費して捨てる（`mspdi-codec.ts` の `TASK_REBUILT`）。新しい鍵の名を作らずに済むよう、MSPDI の要素の名のまま `Task` の `grs.passthrough` に `OutlineNumber` を持ち越し、書き戻さないと書いた（`ET-32` の注、③ の 2）。
+出たこと（WBS の作り直しの元）: 「アウトライン番号が取り込んだときから変わったか」を判じるには、取り込んだときの番号が要る。今の取り込みは `OutlineNumber` を消費して捨てる（`mspdi-codec.ts` の `TASK_REBUILT`）。🔄 *2 巡目: 鍵を足さずに判じる道を探した（11 節の A-2）。持ち越した `WBSLevel` と今の段を比べる道は、同じ段のまま親を移した（GQA の図の「画面設計」）・兄弟の順を入れ替えたタスクを見落とす。持ち越した `WBS` と今の道すじを比べる道は、相手の独自の書式（例 `PRJ-1.1`）では判じられない。親の `WBS` が子の `WBS` の頭にあるかを見る道は、GQA の図の「画面設計」は拾うが、兄弟の順の入れ替えと、親の字を頭に持たない書式を見落とす。どちらも裁定（問 2 の a）と同じ結果にならない。⇒ 鍵が要る。1 巡目の形（要素の名のまま `OutlineNumber`）は、`Passthrough` の「GRS が使わず書き戻す」と食い違い、書き出しが外し忘れると `Task` に `OutlineNumber` が 2 つ並ぶ。⇒ 前例 `#StopCountedFrom`（`IMPS-423`、取り込んだ字を GRS が持ち、MSPDI に書かない）と同じ `#` 付きの鍵 `#ImportedOutlineNumber` に改めた。鍵の名は外に出る名なので、BGQA84 の問 6 で持ち主に問う（③ の 2、7 節の ❓ 4）。*
 
 出たこと（`PV-1` と `GO-7`）: `GO-7` は時刻を表示していないとき「`actualStart` ＝ 予定の開始日」と書き、日付だけの字は表 T-350 の開始の側で読むので、既定の開始時刻が付く。`PV-1` に同じ値を書く文を足し、`GO-7` は変えない。
 
@@ -60,20 +61,20 @@
 
 出たこと（T-290 の穴の原因）: `IC-140`・`IC-169` の書き出しは `fileFlow/documentFileWriteAsked` を通らず、`fileOperationStateMachine` が `idle` のまま上書きの問い（`QN-4`）を立てる。`idle` の升は `confirmationAnswered` に何もしないので、問いの答えが書き込みに届かず（`answerOverwriteQuestion` が呼ばれない）、シェルの書き込みが待ち続ける。⇒ 2 つの入口を `documentFileWriteAsked` の `writeForm` に足し（`delayReportExport`・`delayFixRecordExport`）、`writingDocumentFile` の今の升（`QN-4` の答え → `answerOverwriteQuestion`、終わり → `documentFileWriteEnded` → `idle`）に載せた。`overwriteQuestionRaised` は `writingDocumentFile` の間だけ来ると書き、`documentFileWriteEnded` に「取りやめた」を足した。升も状態も足していない。
 
-出たこと（OKPN・OMPV、規則 07 の R2）: 足した・変えたデータの要素を 1 つずつ見た。`writeForm` の 2 つの値（`delayReportExport`・`delayFixRecordExport`）は、どちらも「何をどの形でファイルへ書くか」の 1 種類の値で、既にある `save`・`beforeFixOverwrite`・`beforeFixBackup` と同じ種類であり、1 つの値が 1 つの入口（`IC-140`・`IC-169`）だけを指す。`Task` の `grs.passthrough` の `OutlineNumber` は、MSPDI の要素の名で引く今の `Passthrough` の 1 種類の値（要素の字）のままで、意味は「インポートしたときの道すじ」1 つである —— 書き戻さないことと `DV-6` との違いは `ET-32` の注が言う。`DV-16`・`DV-17` は MSPDI の `Task/WBS`・`Task/WBSLevel` の 1 つずつで、`GRS JSON` の鍵ではない。表 T-233 の `RS-104` は「初めの接続を取次が断った」、`RS-90` は「繋いでいた接続が切れ、繋ぎ直しもどれも繋がらなかった」で、1 つの行が 2 つの場面を持っていたのを 2 行に分けた（OMPV）。表 T-747 の `NK-` の行は印 1 つに 1 行で、1 つの理由に当たる印は行を上から当てて 1 つに決まる（OKPN）。
+出たこと（OKPN・OMPV、規則 07 の R2）: 足した・変えたデータの要素を 1 つずつ見た。`writeForm` の 2 つの値（`delayReportExport`・`delayFixRecordExport`）は、どちらも「何をどの形でファイルへ書くか」の 1 種類の値で、既にある `save`・`beforeFixOverwrite`・`beforeFixBackup` と同じ種類であり、1 つの値が 1 つの入口（`IC-140`・`IC-169`）だけを指す。*`Task` の `grs.passthrough` の `#ImportedOutlineNumber` は、`#StopCountedFrom` と同じ「GRS が持つ、要素でない鍵」の種類で、意味は「インポートしたときの `Task/OutlineNumber` の字」1 つである —— 要素の名の鍵（GRS が使わず書き戻す）とは `#` で分かれ、1 つの鍵の空間に 2 つの意味が混ざらない（OKPN）。*`DV-16`・`DV-17` は MSPDI の `Task/WBS`・`Task/WBSLevel` の 1 つずつで、`GRS JSON` の鍵ではない。表 T-233 の `RS-104` は「初めの接続を取次が断った」、`RS-90` は「繋いでいた接続が切れ、繋ぎ直しもどれも繋がらなかった」で、1 つの行が 2 つの場面を持っていたのを 2 行に分けた（OMPV）。表 T-747 の `NK-` の行は印 1 つに 1 行で、1 つの理由に当たる印は行を上から当てて 1 つに決まる（OKPN）。
 
 出たこと（文の決まり、規則 07）: 足した文は主語（`GRS`・取次・人・持ち主）と動詞を持ち、代名詞を使わない。受け身は使っていない。
 
-出たこと（外に出る名と文）: 新しい画面の語は `RS-104`・`RS-105` の文だけで、どちらも持ち主が BGQA83 の問 6・問 7 で選んだ文を一字も変えずに入れた。スキーマの `Passthrough` の説明（en）の 1 文目は問 4 の案のまま、2 文目（`OutlineNumber`）は本 CR が書いた —— 外に出る説明なので Opus 5.5 high の確かめが要る。印の名と、文書でないファイルの上書きの問いの文は、案だけを 7 節に書き、持ち主に問う（③ の 7・8）。
+出たこと（外に出る名と文）: 新しい画面の語は `RS-104`・`RS-105` の文だけで、どちらも持ち主が BGQA83 の問 6・問 7 で選んだ文を一字も変えずに入れた。スキーマの `Passthrough` の説明（en）の 1 文目は問 4 の案のまま、*最後の 2 文（`#ImportedOutlineNumber`）*は本 CR が書いた —— 外に出る説明なので Opus 5.5 high の確かめが要る。*2 巡目に、比べる 2 つ（木から作り直した `OutlineNumber` と `#ImportedOutlineNumber`）を文の中で名指した（Reviewer の A-2）。*印の名と、文書でないファイルの上書きの問いの文は、案だけを 7 節に書き、持ち主に問う（③ の 7・8）。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
-1. ⭐ **印の当て方**: ⛔ ＝ 受け付けなかった・失敗した・上限（作法 `NT-1`・`NT-3a`・`NT-6`）、⚠️ ＝ 注意付きで受け付けた・破壊的な結果・起動時の用件（`NT-3`・`NT-4`・`NT-5`）、✅ ＝ 求めたことを済ませた（`RS-65`・`RS-68`）、🔄 ＝ GRS が自ら数え直した・戻した（`RS-52`・`RS-105`）、❓ ＝ 問い（表 T-234 の全行）。`Import Report` の行にも同じ印を置く。
-2. ⭐ **WBS の作り直しの元を、`Task` の `grs.passthrough` の `OutlineNumber`（MSPDI の要素の名のまま）に持つ。** 新しい鍵の名を作らない。前の版で読んだ文書（`OutlineNumber` を持ち越していない）では、持ち越した `WBS` をそのまま返す（今の振る舞い）。
-3. ⭐ **`RS-105` の印は 🔄**（GRS が前の状態に戻した）。⚠️ にもできる。
+1. ⭐ **印の当て方**: ⛔ ＝ 受け付けなかった・失敗した・上限（作法 `NT-1`・`NT-3a`・`NT-6`）*と `RS-90`*、⚠️ ＝ 注意付きで受け付けた・破壊的な結果・起動時の用件（`NT-3`・`NT-4`・`NT-5`）、✅ ＝ 求めたことを済ませた（`RS-65`・`RS-68`）、🔄 ＝ GRS が自ら数え直した・収めた・1 つを採った・外した（*`RS-51`・`RS-52`・`RS-60`・`RS-98`*）、❓ ＝ 問い（表 T-234 の全行）。*2 巡目: Reviewer の B-1 の見立てに BOSS-Coordinator が合わせると決めた（`RS-90` は ⛔、`RS-105` は ⚠️、`RS-51`・`RS-60`・`RS-98` は 🔄）。持ち主の「内容によって使え」に沿い、後から変えられるので問わない。*`Import Report` の行にも同じ印を置く。
+2. ❓ *（2 巡目に問いへ移した）* **WBS の作り直しの元を、`Task` の `grs.passthrough` の `#ImportedOutlineNumber` に持つ**（`#StopCountedFrom` と同じ形、MSPDI に書かない）。鍵の名は BGQA84 の問 6 で持ち主に問う。前の版で読んだ文書（鍵を持っていない）では、持ち越した `WBS` をそのまま返す（今の振る舞い）。波 C の ⑤ は答えを待つ。
+3. ⭐ ~~`RS-105` の印は 🔄~~ *2 巡目: `RS-105` の印は ⚠️（作法 `NT-4` のまま `NK-2` に当たる）。AI が文書に触れうることへの注意だから（B-1）。*
 4. ⭐ **`RS-104` の作法は `NT-3a`（失敗）、印は ⛔。** `RS-90` の作法（`NT-5`）は変えない。
-5. ⭐ **色の行の項目名の欄の幅を、割合を測らずに式で決めた**（`S-189` の幅と、中身の幅から色の欄の 1 段目の幅を引いた幅の狭いほう）。持ち主は「割合は実装のスレッドが測って決める」と言ったが、式なら測った数を仕様に書き足す手間が要らず、どの窓の高さでも入る。実装のスレッドが測って、式では見え方が悪いと分かれば、割合の値の行を足す CR を起こす。
-6. ⭐ **遅延診断レポートと修正の記録の書き出しを、文書の保存と同じ書き込みの状態に載せた。** 書き出しの間は、別の保存・開くを `RS-27` で断る（今の `writingDocumentFile` の升のまま）。
+5. ⭐ ~~色の行の項目名の欄の幅を、割合を測らずに式で決めた~~ *2 巡目: 持ち主の文（「割合は実装のスレッドが測って決める」）に戻し、色の行の項目名の欄の割合を設定値 `S-189a` に持つ。値は波 B のスレッド「色の欄と依存線の描き方を直す」の測り（窓 1090×520、スクロールバー 15 px で上限 34.1 %、17 px なら 33.5 % —— 33 % にした）。割合だけではパネルを狭めたときに行の幅およそ 204 px より下ではみ出すので、1 巡目の式（`S-190` も引く形に直した）を上限として残した。項目名が収まらないときは今の `IMPS-36`〜`IMPS-39` で折る（Reviewer の B-3）。*
+6. ⭐ **遅延診断レポートと修正の記録の書き出しを、文書の保存と同じ書き込みの状態に載せた。** 書き出しの間は、別の保存・開くを `RS-27` で断る（今の `writingDocumentFile` の升のまま）。*⚠️ 振る舞いの変化（Reviewer の A-3）: 逆に、開く・取り込み・合流の途中（`fileOperationStateMachine` が `idle` でない間）に `IC-140`・`IC-169` を押すと、`RS-27`（出さない）で捨てる。今までは並べて書けた。遅延診断レポートは同じページの浮く窓（`U-66`）であり、長く待つ状態（`awaitingOpenChoice`・`awaitingDiscardAnswer`・`awaitingMergeMapping`）はどれも面（`U-56`・`U-55`・`U-61`）を手前に立てるので、人は待っている物を見ている —— `RS-27` を出さない理屈が当たると判じた。黙って捨てるのが分かりにくいと分かれば、`RS-27` を出す形にする CR を起こす。*
 7. ❓ **印の名（ツールチップの語）は案のまま当てない**（7 節）。名を辞書に足すのは持ち主の答えの後。
 8. ❓ **レポート・修正の記録・バックアップの上書きの問いの文は、今の `QN-4`（文書の保存向けの文）のまま**にした。合う文の案を 7 節に書いた。
 9. ❓ **用語集の `importReportDialog` の日本語の名「インポート報告ダイアログ」は変えていない。** 見出しの「インポート結果」と揃えるかを問う（7 節）。`differenceReviewDialog` は既に「差分確認ダイアログ」で、見出しと合う。
@@ -89,10 +90,10 @@
 | 3 | 時刻を表示していないときの `actualStart` は、予定の開始の日に既定の開始時刻 | `PV-1` | `docs/spec/spec-ch4-06.md` |
 | 4 | `Passthrough` の説明（en）と `ET-32`（ja）に 1 文ずつ | `ET-32` | `docs/spec/_source/erd.json` |
 | 5 | 2 つ目のタブで初めの接続を断られたときの通知 | 表 T-233 の `RS-104`・`RS-90`、`AG-12` の ②、表 T-296 の `agentApiRelayLinkStateMachine` の `linked` × `relayLinkClosed` の 1 枝 | `_source/notice-reasons.json`・`_source/display-words.json`・`spec-ch4-15.md`・`_source/state-machines.json`・`_assets/design-mcp-relay.md` |
-| 6 | 起動時に Agent API が有効と告げる | 表 T-233 の `RS-105`、`NT-4` | `_source/notice-reasons.json`・`_source/display-words.json`・`spec-ch4-16.md` |
+| 6 | 起動時に Agent API が有効と告げる | 表 T-233 の `RS-105`、`NT-4`、*表 T-296 の `agentApiEnablingStateMachine` の `disabled` × `rememberedEnablingLoaded` の 1 升* | `_source/notice-reasons.json`・`_source/display-words.json`・`spec-ch4-16.md`・*`_source/state-machines.json`* |
 | 7 | 通知と問いの頭の印と、印の名の扱い | 表 `T-747`（`NK-1`〜`NK-5`）、`IMPS-2104`・`IMPS-2105`、`NT-5`、接頭辞 `NK` | `spec-ch4-16.md`・`_source/row-id-prefixes.json` |
-| 8 | 3 つの面の見出し（名詞の形）と「差分確認」 | 表 T-103 の `U-60`〜`U-62`、表 T-032 の `MG-3` | `_source/glossary-tables.json`・`spec-ch4-13.md` |
-| 9 | 色の行だけ項目名の欄を狭める | `IMPS-33` | `spec-ch4-03.md` |
+| 8 | 3 つの面の見出し（名詞の形、*語も本文に*）と「差分確認」 | 表 T-103 の `U-60`〜`U-62`、表 T-032 の `MG-3` | `_source/glossary-tables.json`・`spec-ch4-13.md` |
+| 9 | 色の行だけ項目名の欄を狭める | `IMPS-33`、*`S-189a`* | `spec-ch4-03.md`・*`_source/settings.json`* |
 | 10 | ラベルを横切る水平 1 本をやめ、通路を通す | 表 T-222 の `RP-1` と注 | `spec-ch6-7.md` |
 | 11 | マイルストーンのマーカーを外側の菱形から測る | 表 T-273 の `LP-7` と注 | `spec-ch4-09.md` |
 | 12 | ラベルの隙間を縁の外の端から測る | `IMPS-2106` と注 | `spec-ch4-09.md` |
@@ -106,7 +107,7 @@
 - `AG-12` の ②: もし初めの試みで繋いだ接続を取次が版の違いのほかの理由で断った場合、`GRS` は、繋ぎ直しを試みずに、表 T-233 の `RS-104` を告げること。
 - `IMPS-2104`: `GRS` は、通知の欄に立てる 1 枚の頭に、その 1 枚が運ぶ理由の表 T-747 の印を 1 つ置くこと。`GRS` は、問いの文の頭に `NK-5` の印を置くこと。
 - `IMPS-2105`: `GRS` は、印の名を、印のツールチップと支援技術向けの印の名に使うこと。`GRS` は、印の名を画面に字として刷らないこと。
-- `IMPS-33`: `GRS` は、色の行の項目名の欄の幅を、`S-189` の割合の幅と、パネルの中身の幅から色の欄の 1 段目の幅を引いた幅の、狭いほうとすること。
+- `IMPS-33`: *`GRS` は、色の行の項目名の欄の幅を、行の幅（縦のスクロールバーを除くパネルの中身の幅）の `S-189a`（33 %）の割合とすること。ただし、行の幅から色の欄の 1 段目の幅と `S-190` を引いた幅のほうが狭いときは、引いた幅とすること（2 巡目）。*
 - `RP-1`: 同じ段で、入口辺と出口辺の間隔が入口の走り以上で、入口辺の手前に後続の担当と進捗のラベルを描いていないとき、`GRS` は、出口辺から入口辺へ水平に 1 本で結ぶ（ほかは `RP-4`）。
 - `LP-7`: `GRS` は、マイルストーンのマーカーを、描いている予定の菱形と基準の菱形のうち右端が右にあるほうの右端から `S-584` だけ右に置くこと。
 - `IMPS-2106`: `GRS` は、`IMPS-1715`〜`IMPS-1717` の `S-302` を、担当と進捗のラベルの縁の外の端から測ること。
@@ -145,6 +146,13 @@ Feature: 2 つ目のタブで断られた接続（BGQA83 の問 6）
     When 人が、2 つ目のタブで Agent API を押し、GRS Relay が初めの接続を断る
     Then GRS は、2 つ目のタブで RS-104 を告げ、繋ぎ直しを試みない
 
+Feature: 起動時に Agent API が有効と告げる（BGQA83 の問 7）
+  Scenario: 前に有効にしたブラウザーで GRS を開く
+    Given このブラウザーで、前に Agent API を有効にした
+    When 人が、GRS を開く
+    Then GRS は、RS-105 を 1 度告げ、頭に ⚠️ を置く
+    And GRS は、ページを開いている間、RS-105 をもう告げない
+
 Feature: WBS 番号（BGQA83 の問 2）
   Scenario: 親を移したタスクだけ、WBS 番号を作り直す
     Given MSPDI を取り込んだ文書で、「画面設計」の WBS は 1.1、「実装」の WBS は PRJ-2 である
@@ -168,7 +176,7 @@ Feature: WBS 番号（BGQA83 の問 2）
 書く前の `impact.py`（指す要求 / 参照）: `NT-4` 0/3、`NT-5` 2/19、`T-233` 要求 46、`RS-90` 1/7、`AG-12` 4/125、`U-60` 4/22、`U-61` 6/33、`U-62` 5/27、`RS-51` 2/5、`OP-6` 7/15、`EX-2` 3/6、`DV-6` 1/1、`ET-32` 0/1、`PV-1` 1/6、`GO-7` 2/7、`CV-9` 5/38、`RP-1` 1/4、`RP-4` 0/2、`LP-7` 1/4、`S-302` 1/6、`S-34` 2/6、`T-290` 要求 7、`QN-4` 0/5、`RW-20` 3/9、`IC-140` 2/9、`IC-169` 3/6、`MG-3` 1/2。書いた後の数は 4 節。
 
 - 裁かれた行との突き合わせ（規則 02 の 1 節の「導いた条項」）: `JDG-1900`・`JDG-1901`（`RP-2`・`RP-3` の通路）・`JDG-4517`（`IMPS-1716`）・`JDG-300`・`JDG-4746`・`JDG-4747` を `rulings.md` で読んだ。本 CR の文はどれとも食い違わない。`IMPS-1716` と `RP-2`〜`RP-8` は変えない。
-- 外部契約: `GRS JSON` のスキーマは `Passthrough` の説明の文だけが変わる（型・鍵・必須は変わらない —— `grs-document.schema.json` の差分は `description` の 1 行）。Agent API・MCP の名は変わらない。
+- 外部契約: `GRS JSON` のスキーマは `Passthrough` の説明の文だけが変わる（型・必須は変わらない —— `grs-document.schema.json` の差分は `description` の 1 行）。*⚠️ 2 巡目: `Task` の `grs.passthrough` に GRS が持つ鍵 `#ImportedOutlineNumber` が 1 つ増える（スキーマの型は今の `additionalProperties` で受ける）。鍵の名は外に出る名なので BGQA84 の問 6 で問う。*Agent API・MCP の名は変わらない。
 - 画面の語: `RS-104`・`RS-105` の 2 つの項が増える。ほかの語は変わらない。
 
 ## 3. 変えない範囲
@@ -192,8 +200,8 @@ Feature: WBS 番号（BGQA83 の問 2）
 | 波 | 中身 | 触るファイル（見込み。`grep` で測った 2026-12-25） | 待つもの |
 | --- | --- | --- | --- |
 | A 画面の言葉と印 | ① 辞書に印の名の節（例 `noticeMarks`、行は `NK-1`〜`NK-5`）を足し、名簿を表 T-747 から起こす ② `surfaces` の名簿に `U-60`〜`U-62` を足し、3 つの見出しの語を足す（ja「透かし解除」「差分確認」「インポート結果」、en「Watermark Unlock」「Difference Review」「Import Report」）③ 通知の 1 枚・`Import Report` の行・問いの頭に印を描き、名を `title` と `aria-label` に入れる（`IMPS-2104`・`IMPS-2105`）④ 3 つの面に見出しを描く | `tools/generate_display_words.py`、`docs/spec/_source/display-words.json`（印の名と見出しの項だけ）と生成物、`src/framework/dom-screen-surface/notices-drawing.ts`、`src/framework/dom-screen-surface/open-modals-drawing.ts`、`src/adapter/screen-renderer/open-modals.ts`、通知の値を組む所（`src/use-case/advance-screen-session/` の通知の値。生成の `notice-values.ts` の外） | 持ち主の答え（7 節の ❓ 1）—— 名を足す前に答えが要る。見出しは待たない |
-| B 描画の位置 | ① `LP-7` のマーカー ② `IMPS-2106` のラベルの隙間 ③ `RP-1` に当てる条件（後続がラベルを描いているか）④ `IMPS-33` の色の行の項目名の欄 | `src/entity/layout-engine/schedule-layout/label-placement.ts`、`src/entity/layout-engine/schedule-geometry/dependency-route.ts`（と呼ぶ `schedule-geometry.ts`）、`src/framework/dom-screen-surface/properties-panel-drawing.ts`・`color-field-drawing.ts` | 無い（PR 165 が `src/adapter/screen-renderer/properties-panel.ts` を直しているので、そのファイルは触らずに済む形にする） |
-| C 読み書きと状態 | ① 表 T-290: `IC-140`・`IC-169` を `documentFileWriteAsked` で送り、`writeForm` に 2 つの値を足す ② （`RS-104` は本 CR が当てた）③ `RS-105`（起動時の通知の理由）④ 表示するタイムゾーンを 4 つに収める ⑤ MSPDI の `OutlineNumber` の持ち越しと `WBS`・`WBSLevel` の作り直し ⑥ `PV-1` の時刻 | `src/framework/single-html-shell/delay-diagnostics-report-window.ts`・`document-file-flow.ts`・`action-carry-out.ts`・`frame-loop.ts`・`single-html-shell.ts`・`outcome-notices-and-questions.ts`、`src/use-case/advance-screen-session/file-flow-values.ts`、`src/adapter/document-codec/mspdi-codec.ts`・`json-codec.ts`、`src/use-case/import-document/import-document.ts`、`src/use-case/edit-document/task-plan-actual.ts` | PR 164（`document-file-flow.ts`・`frame-loop.ts`）と PR 165（`frame-loop.ts`・`single-html-shell.ts`）が develop に入った後に枝を切る |
+| B 描画の位置 | ① `LP-7` のマーカー ② `IMPS-2106` のラベルの隙間 ③ `RP-1` に当てる条件（後続がラベルを描いているか）④ `IMPS-33` の色の行の項目名の欄（*2 巡目: `S-189a` の割合*） | `src/entity/layout-engine/schedule-layout/label-placement.ts`、`src/entity/layout-engine/schedule-geometry/dependency-route.ts`（と呼ぶ `schedule-geometry.ts`）、`src/framework/dom-screen-surface/properties-panel-drawing.ts`・`color-field-drawing.ts` | 無い（PR 165 が `src/adapter/screen-renderer/properties-panel.ts` を直しているので、そのファイルは触らずに済む形にする） |
+| C 読み書きと状態 | ① 表 T-290: `IC-140`・`IC-169` を `documentFileWriteAsked` で送り、`writeForm` に 2 つの値を足す ② （`RS-104` は本 CR が当てた）③ *（`RS-105` の升とコードは 2 巡目に本 CR が当てた）* ④ 表示するタイムゾーンを 4 つに収める ⑤ MSPDI の `OutlineNumber` を `#ImportedOutlineNumber` に持ち越し、`WBS`・`WBSLevel` を作り直す（*書き出しは `#` の鍵を MSPDI の子に書かない —— `writtenTaskPassthrough` が `#StopCountedFrom` を外す所と同じ*）⑥ `PV-1` の時刻 ⑦ *`IC-140`・`IC-169` の中身は押した時点の窓の中身で取り、終わりは必ず `documentFileWriteEnded`（`documentFileSaved` を送らない）* | `src/framework/single-html-shell/delay-diagnostics-report-window.ts`・`document-file-flow.ts`・`action-carry-out.ts`・`frame-loop.ts`・`single-html-shell.ts`・`outcome-notices-and-questions.ts`、`src/use-case/advance-screen-session/file-flow-values.ts`、`src/adapter/document-codec/mspdi-codec.ts`・`json-codec.ts`、`src/use-case/import-document/import-document.ts`、`src/use-case/edit-document/task-plan-actual.ts` | PR 164（`document-file-flow.ts`・`frame-loop.ts`）と PR 165（`frame-loop.ts`・`single-html-shell.ts`）が develop に入った後に枝を切る。*⑤ は BGQA84 の問 6 の答えを待つ* |
 
 - 3 つの波が同じファイルに触れるのは、波 A と C の通知の理由の名簿（生成物 `notice-values.ts`）だけで、どちらも原稿を変えずに読むだけである。
 - 試験: 1.2 の場面を、波ごとに仕様だけを読む試験にする。`08-10-test.md` の `SCN-` の番号は、PR 163 が入った後の試験の波が取る。
@@ -212,7 +220,7 @@ Feature: WBS 番号（BGQA83 の問 2）
 
 取り込む側は、原稿を 3 つとも入れた後に `npm run gen` で生成物を刷り直す（生成物の衝突は原稿から解ける）。
 
-## 7. 持ち主に問うこと（❓ 3 つ、BOSS-Coordinator が次の GQA に束ねる）
+## 7. 持ち主に問うこと（❓ 4 つ。*1〜3 は BGQA84 の問 5-1〜5-3、4 は問 6 に載った*）
 
 1. ❓ **印の名（ツールチップと支援技術向けの名）の語。** 案:
 
@@ -226,6 +234,7 @@ Feature: WBS 番号（BGQA83 の問 2）
 
 2. ❓ **文書でないファイル（遅延診断レポート・修正の記録・直す前のバックアップ）の上書きの問いの文。** 今は文書の保存向けの `QN-4`（「開いたときと同じ文書ではありません。上書きしますか？ 開いてから今までにファイルへ加えられた変更は失われます」）が出る。案（表 T-234 に `QN-20` を足す）: ja「選んだファイルには中身があります。上書きしますか？ 上書きすると、選んだファイルの今の中身は失われます」、en「The chosen file is not empty. Overwrite the chosen file? Overwriting loses the current contents of the chosen file.」
 3. ❓ **用語集の `Import Report` の日本語の名。** 見出しは「インポート結果」、用語集の名は「インポート報告ダイアログ」。案 a: 用語集を「インポート結果ダイアログ」に揃える ／ 案 b: 今のまま（見出しと用語集の名が違う）。
+4. ❓ *（2 巡目）* **WBS の作り直しの元を持つ鍵の名と形。** 案 a（推奨）: `Task` の `grs.passthrough` に `#ImportedOutlineNumber`（`#StopCountedFrom` と同じ形、MSPDI に書かない）／ 案 b: 要素の名のまま `OutlineNumber`（1 巡目の形。書き出しが外す名簿に足し、`Passthrough` の 1 文目に例外を書く）／ 案 c: 鍵を足さず、持ち越した `WBSLevel` が今の段と違うか、親の `WBS` が子の `WBS` の頭に無いタスクを作り直す（兄弟の順の入れ替えと、親の字を頭に持たない独自の書式を見落とす）。
 
 ## 8. 検査の結果（実測）
 
@@ -244,6 +253,20 @@ Feature: WBS 番号（BGQA83 の問 2）
   - 97 —— 作りの無い行が 391 → 399（`NK-1`〜`NK-5`・`IMPS-2104`〜`IMPS-2106` の 8 行。5 節の波 A・B が作る）。基準線は Integrator。
   - 途中で出て直した赤: 11（`IMPS-2106` が `S-34` の注を写した —— 写さずに指した）、22（② に OKPN・OMPV の段が無かった）、55（試験の注釈の密度が 319 → 320 bp —— 足した注釈を除いた）。
 - 個人情報の点検（`python tools/privacy_count.py --staged`）: commit の前に走らせ、PR の本文に数を書く。
+
+### 8.1 2 巡目（2026-12-25 20:30Z ごろ、枝 `b88a84c2` の上）
+
+- 新しい行 ID（1 巡目と同じ測り方）: 1 巡目の 12 に `S-189a` を足した 13。
+- 検査 5〜10 の数: `tables=407  figures=33  rows=3700  uids=238`（`S-189a` で +1）。
+- `npm run typecheck`: exit 0。
+- `npx vitest run`（設定値を足す前の版で全体）: `Test Files  842 passed (842)` / `Tests  64863 passed | 53 expected fail | 24 skipped | 10 todo (64950)`。設定値を足した後に、設定値の原稿を読む 26 ファイル: `Test Files  26 passed (26)` / `Tests  985 passed (985)`。
+- `npm run gen:check` の各段: 赤は `machines:check` の 1 つだけ —— `fig-sm-agentApiEnablingStateMachine.svg` が古い（`RS-105` の升に副作用が付いた）。図を描き直す道具（drawio-uml の `draw.py` と Graphviz・draw.io）がクラウドに無い。Integrator が手元で `npm run machines` を走らせて描き直す（10 節）。ほかの段は一致（`tbl-row-id-prefixes.md`・`source-relations.json`・`test-inventory.md` は刷り直した —— Reviewer の検査 71）。
+- `spec-graph-check`: `red: 27 37 58 66 85 97`。
+  - 27 —— 上の図 1 つ（Integrator）。
+  - 37・85・97 —— 1 巡目と同じ（97 は 399 のまま。`S-189a` は作りの無い行に数えられていない）。
+  - 58 —— クラウドに `msedge` が無い。
+  - 66 —— CR-915 が `display-words.json` に触れたのに、`perf-pending.md` にも測りの記録にも無い（Integrator の台帳、10 節）。
+  - 途中で出て直した赤: 7（用語集に `JDG-4759` と書いた —— 仕様の外の ID なので消した）、46（`IMPS-33` の括弧の中で文が終わった）。
 
 ## 9. 再現
 
@@ -271,3 +294,18 @@ PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py NT-1 N
 - 検査 37: `NT-4`・`NT-5` の語は読み合わせ済み —— `--write-baseline` で指紋を書き直す。
 - 検査 97: `below-unbuilt` の基準を 391 → 399 にする（`NK-1`〜`NK-5`・`IMPS-2104`〜`IMPS-2106`。5 節の波 A・B が作ると戻る）。
 - 検査 85: `grsApp`・`grsRelay` の版を上げる（`node tools/artifact_versions.mjs bump grsApp`・`bump grsRelay`）。
+- *検査 27（`machines:check`）: 手元で `npm run machines` を走らせ、`docs/spec/_assets/fig-sm-agentApiEnablingStateMachine.svg` を描き直す（`disabled` → `enabled` の `rememberedEnablingLoaded` の矢に `raiseNotice` が付いた）。*
+- *検査 66: `docs/development-records/perf-pending.md` に CR-915 を足す（`display-words.json` と描画の位置の波 B が速さに触れうる）。*
+
+## 11. 2 巡目の直し（PR 169 の Reviewer の指摘、2026-12-25）
+
+| 指摘 | 直したこと | 変えた ID |
+| --- | --- | --- |
+| A-1 `RS-105` を出す升が無い | 表 T-296 の `agentApiEnablingStateMachine` の `disabled` × `rememberedEnablingLoaded` [`isRememberedEnabled`] に副作用 `raiseNotice` `RS-105` を足し、升の注に「起動のときに 1 度だけ来る、`enabled` は捨てる ⇒ 1 ページで高々 1 度」と書いた。コードの型と升も同じコミットで直した（規則 02 の 3.5） | 表 T-296、`agent-api-values.ts` |
+| A-2 `OutlineNumber` の鍵 | 鍵を足さずに判じる道は無かった（② の「WBS の作り直しの元」）。`#ImportedOutlineNumber`（`#StopCountedFrom` と同じ形、MSPDI に書かない）に改め、スキーマの説明（en）で比べる 2 つを名指した。鍵の名は BGQA84 の問 6 で問う | `ET-32`、表 T-059 の `DV-16`、`grs-document.schema.json` |
+| A-3 書き込みの状態の明記 | `documentFileWriteEnded` の注に「2 つの書き出しは必ず本イベントで終わり、`documentFileSaved` を送らない（`FR-100`）」、`writeForm` の注に「中身は押した時点の窓の中身で取る（`CS-4` と同じ）」。開く・取り込みの途中の押下を `RS-27` で捨てる変化は ③ の 6 に書いた | 表 T-290 |
+| B-1 印の当て方 | `RS-90` を `NK-1`（⛔）に名で置き、`RS-105` を `NK-4` から外して `NK-2`（⚠️）に、`RS-51`・`RS-60`・`RS-98` を `NK-4`（🔄）に足した（BOSS-Coordinator の決め） | 表 T-747 の `NK-1`・`NK-4` と注 |
+| B-2 見出しの語 | 表 T-103 の `U-60`〜`U-62` に、見出しの語（ja・en）を書いた。`U-60` の頭を「透かし解除。」にして `U-61`・`U-62` と揃えた | 表 T-103 |
+| B-3 `IMPS-33` | 設定値 `S-189a`（33 %、波 B の測り）を足し、`IMPS-33` を「`S-189a` の割合、ただし行の幅から 1 段目と `S-190` を引いた幅を超えない」にした。根拠の文も「色の行だけ境目がずれる」に直した | `IMPS-33`、`S-189a` |
+| 検査 71 | `test-inventory.md` を刷り直した | — |
+| 検査 66 | 10 節に台帳の文を足した | — |
