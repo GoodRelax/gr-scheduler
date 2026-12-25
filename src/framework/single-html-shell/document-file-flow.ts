@@ -53,6 +53,7 @@ import {
   openDocumentFile,
   saveDocumentFile,
   type ChosenFileSaveRequest,
+  type ChosenWriteDestination,
   type DocumentFileSaving,
   type FileStore,
   type OpenedFileState,
@@ -63,6 +64,8 @@ import {
 import { exportPng, exportSvg, type ExportScene, type Rasterizer } from '../../adapter/image-exporter/image-exporter'
 import {
   DEFAULT_TASK_GROUP_NAME,
+  DELAY_DIAGNOSTICS_REPORT_EXTENSION,
+  DELAY_FIX_LOG_EXTENSION,
   delayFixBackupFileNameOf,
   exportFileNameOf,
   tableViewsOnTheirColumns,
@@ -127,6 +130,7 @@ export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWrit
 export const EXPORT_CHOOSER_ROW = 'U-54'
 
 const OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-4'
+const OTHER_FILE_OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-20'
 
 type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitingOpenChoice' }>['incomingFile']
 
@@ -498,15 +502,23 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
 function overwriteQuestionAskersOf(hands: DocumentFileFlowHands) {
   let settleOverwrite: ((isProceeding: boolean) => void) | null = null
 
-  // Spec: DI-4, QN-4, T-290
   /** @purity non-pure */
-  function askToWriteOverDestination(): Promise<boolean> {
+  function askToWriteOver(asked: ConfirmationQuestion): Promise<boolean> {
     return new Promise<boolean>(/** @purity non-pure */ (answer) => {
       settleOverwrite = answer
-      const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: OVERWRITE_QUESTION, items: [] }
+      const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: asked, items: [] }
       hands.sendFromFlow({ type: 'overwriteQuestionRaised', question })
     })
   }
+
+  // Spec: DI-4, QN-4, T-290
+  /** @purity non-pure */
+  const askToWriteOverDestination = (): Promise<boolean> => askToWriteOver(OVERWRITE_QUESTION)
+
+  // Spec: DI-4, QN-20
+  /** @purity non-pure */
+  const askToWriteOverOtherFile = async (there: ChosenWriteDestination): Promise<boolean> =>
+    there.kind === 'empty' || (await askToWriteOver(OTHER_FILE_OVERWRITE_QUESTION))
 
   /** @purity non-pure */
   function answerOverwriteQuestion(isProceeding: boolean): void {
@@ -515,7 +527,7 @@ function overwriteQuestionAskersOf(hands: DocumentFileFlowHands) {
     settle?.(isProceeding)
   }
 
-  return { askToWriteOverDestination, answerOverwriteQuestion }
+  return { askToWriteOverDestination, askToWriteOverOtherFile, answerOverwriteQuestion }
 }
 
 /** @purity non-pure */
@@ -1055,7 +1067,7 @@ async function saveHeldDocumentToFile(
 /** @purity non-pure */
 async function backupHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile'>,
   store: FileStore,
   saved: Document,
 ): Promise<void> {
@@ -1065,10 +1077,31 @@ async function backupHeldDocumentToFile(
     suggestedFileName: delayFixBackupFileNameOf(saved.scheduleData.project?.title ?? '', readLocalMoment(), extension),
     extension,
     isBecomingOpenedFile: false,
-    askToWriteOver: async (there) => there.kind === 'empty' || (await flow.askToWriteOverDestination()),
+    askToWriteOver: flow.askToWriteOverOtherFile,
   })
   if (writing.ok) return hands.sendFromFlow(DIAGNOSTIC_FIX_BACKUP_SAVED)
   hands.raiseFileFault(writing.fault)
+}
+
+type DelayFileWriteForm = Extract<FileFlowWriteForm, { readonly kind: 'delayReportExport' | 'delayFixRecordExport' }>
+
+// Spec: FR-134, RW-7, RW-20, IO-8, IO-9, T-290
+// Why: no document is written, so the write ends in documentFileWriteEnded and leaves the unsaved edits be (FR-100).
+/** @purity non-pure */
+async function writeDelayFile(
+  hands: Pick<DocumentFileFlowHands, 'raiseFileFault'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile'>,
+  store: FileStore,
+  writeForm: DelayFileWriteForm,
+): Promise<void> {
+  const writing = await store.writeChosenFile({
+    bytes: new TextEncoder().encode(writeForm.text),
+    suggestedFileName: writeForm.suggestedFileName,
+    extension: writeForm.kind === 'delayReportExport' ? DELAY_DIAGNOSTICS_REPORT_EXTENSION : DELAY_FIX_LOG_EXTENSION,
+    isBecomingOpenedFile: false,
+    askToWriteOver: flow.askToWriteOverOtherFile,
+  })
+  if (!writing.ok) hands.raiseFileFault(writing.fault)
 }
 
 type SaveRequest = Parameters<typeof saveDocumentFile>[1]
@@ -1083,7 +1116,7 @@ interface AskedWrite {
 /** @purity non-pure */
 function documentFileWriting(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'isOpenedFileSaved' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverOtherFile' | 'noteFileSaved' | 'isOpenedFileSaved' | 'readFileSaved'>,
   store: FileStore,
   write: AskedWrite,
   writeForm: FileFlowWriteForm,
@@ -1096,6 +1129,9 @@ function documentFileWriting(
       return backupHeldDocumentToFile(hands, flow, store, write.asked)
     case 'export':
       return exportHeldDocumentToFile(hands, flow, store, write, writeForm.format as ExportFormatId)
+    case 'delayReportExport':
+    case 'delayFixRecordExport':
+      return writeDelayFile(hands, flow, store, writeForm)
   }
 }
 
