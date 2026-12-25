@@ -301,6 +301,8 @@ PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py NT-1 N
 
 - *3 巡目の基準線: 検査 37 は `T-234` の `QN-20` の新しい組（語は表の行と読み合わせた）も `--write-baseline` で記録する。検査 97 の `below-unbuilt` は 391 → 405（2 巡目の 8 に `GK-1`〜`GK-3`・`EX-17`〜`EX-19` の 6 を足す）。検査 66 は `image-to-grs-json-prompt.json` も触れた。*
 - *4 巡目の基準線: 検査 37 は `T-220` の `IV-21`（`IMPS-403` へ指す ⚠️ の 1 文を足した）・`T-037` の `NT-4`・`NT-5` の指紋も、語を表の行と読み合わせてから `--write-baseline` で記録する。検査 97 の `below-unbuilt` は 4 巡目の枝で 405（波 A〜C が作ると戻る）。検査 66 と 85 は 1 巡目の文案のまま。*
+- *波 C の台帳の行（12.2 の 3）と検査 83: `converted` の行の `column` は、古い文書が持つ鍵の名（`xmlns`）であり、表 T-058 の列ではない —— 1.0.0 の `refused` の 2 行が古い根の鍵の名を持つのと同じ形である。行は直さず、検査 83 の免除の名簿 `.claude/skills/spec-graph-check/source-references-exempt.txt` に次の 1 行を足す（免除の名簿は検査の基準線と同じく Integrator が書く）:*
+  `docs/spec/_source/grs-json-changes.json | Project.xmlns | CR-915 (EX-19): a converted row names the key an older document carries in Project.grs.passthrough; GRS reads it as #xmlns by EX-19, and #xmlns is a GRS-held key of table T-748, not a column of table T-058`
 - *BGQA84 の問 5-3（用語集の改名）: BGQA84 の裁定の ID を振った後に、次の 1 行（タブ区切り、頭に見出しの行 `key language new basis reasonEn reasonJa`）で `PYTHONIOENCODING=utf-8 python tools/apply_glossary_renames.py record <rows.tsv>` を走らせ、`apply` と `npm run gen` を続ける: `importReportDialog` ／ `ja` ／ `インポート結果ダイアログ` ／ `<問 5-3 の JDG>` ／ `The owner aligned the name with the surface heading (BGQA84 Q5-3).` ／ `持ち主が面の見出し「インポート結果」に揃えた（BGQA84 の問 5-3）。`*
 
 ## 11. 2 巡目の直し（PR 169 の Reviewer の指摘、2026-12-25）
@@ -440,6 +442,7 @@ Reviewer が develop `e64d9bf2` の `dist/index.html`（新しい形を知らな
 | A | `IMPS-2104` の束ねた 1 枚の印: 頭の印を決める関数（今は表 T-747 の行の順で最初に当たる行を採る）を、`NK-1`・`NK-2`・`NK-4`・`NK-3` の順で採るように直し、🔄 と ⛔ を束ねた 1 枚が ⛔ になる試験を足す |
 | A | `LP-7`（12.3 の 3）: マイルストーンのマーカーを測る予定の右端を、予定を隠しているときも入れる（予定の表示で外している分岐を外す）。予定を隠しても名前の左端が動かない試験を足し、`t-243` の期待を合わせ直す |
 | A | `CV-9`: 不透明度 0 の箱の塗りの欄でテーマに戻す入口を押したときも、塗りの不透明度を既定にし、`null` への戻しと 1 つの編集にする（1 回の元に戻すで 2 つとも戻る）。場面: 透明にした箱で「T」を押すと、テーマの色が既定の不透明度で見える |
+| C | `IMPS-738`（表示するタイムゾーンを初めの 4 つに切る）のために `DocumentCodec` が呼ぶ `EditDocument` の `additionalTimeZonesKeptIn` を、表 T-064 の `PI-9` の名簿（`docs/spec/_source/published-entries.json`、同じ道の `tableWindowsKeptIn` の行の形）に足し、生成物を刷り直す —— 原稿の行は読むコードと同じ巡で着地させる（規則 02 の 3.5）ので、関数を足す波 C が足す |
 | C | ⑧ に: `IMPS-403` は開始を後ろへ動かす編集（プロパティパネルの `actualStart`、開始のマーカーのドラッグ、`setTaskProgressStatus`）と、遅延診断の修正の窓・`applyFixProposals` にも当たる。`Agent API` の理由は `finishBeforeStart`。判じるのは実績の端を変える編集だけで、終わりから始まりを引いた差が編集の前より小さくなるときだけ拒む（13.5 の N-1）。⑨ の `EX-18` の判定は `NCName`（`:` を通さない）。⑨ は完了の条件に入れる: 表 T-290 の `overwriteQuestionRaised` の `carries` と `isOverwriteQuestion` が `QN-20` も聞き、`QN-20` の答えが書き込みに届く（PR 164 の Verifier が見つけた不具合が `QN-20` で再び起きないこと）。⑩ に: どの深さの `#` の鍵も書かない、XML の名でない鍵を書かずに知らせる、読むどの道でも `xmlns` を `#xmlns` に移す、表 T-748 に無い `#` の鍵を持ち回る、表 T-748 の注の 3 つの試験、配っている見本の 4 つの文書（`docs/about/samples/sample-large-erp-program.en.json`・`.ja.json`、`demo/server-sync/schedule-data/` の `sample-small-website-renewal.ja.json`・`sample-medium-sfa-webapp.ja.json`）を新しい形（`#xmlns`、1.1.0）で書き直し、サーバー同期のデモの zip の版を上げる（Integrator） |
 
 12.4 の場面の表に足す行:
