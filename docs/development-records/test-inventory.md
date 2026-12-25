@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1459 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 295 | 5134 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 298 | 5158 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1098 | 13881 | 13 | 1 | 14 | 7 |
+| **all** | | | 1101 | 13905 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -77,12 +77,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (295) -- listing only
+## 6. The unit files kept for now (298) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 57 of 295.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 59 of 298.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -214,6 +214,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-904-every-header-command-is-reachable-and-the-palette-opens-minimized.test.ts` | anchorKey (pure), chromeScaledPx (pure), commandFromInput (pure), emptySelection (pure), entranceOuterWidthPx (pure), fillAppHeader (non-pure), geometryFromLayout (pure), headerCommandsCss (pure), isPaletteOpenedMinimized (pure), isWheelBrowserDefaultStopped (pure), layoutFromSchedule (pure), markSurfaceStanding (non-pure), paletteBandWatch (non-pure), regionsFromScreen (pure), remarkHeaderCommands (non-pure), scrolledCommandsMark (non-pure), titleStripWidthStyle (pure), turnHeaderCommands (non-pure), wheelLinePx (semi-pure-mutable), wheelZoomNotchesAnswer (pure) | - | 11 rows |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
+| `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | editTask (pure), instantOf (pure), xOfInstant (pure) | yes | FR-011, T-378 |
 | `tests/unit/dfc-2980-a-marker-pulled-with-many-moves-puts-the-actual.test.ts` | - | - | FR-107, T-270, T-273 |
 | `tests/unit/dfc-3100-the-assignee-filter-takes-its-own-keys.test.ts` | commandFromInput (pure), domScreenSurface (non-pure), emptySelection (pure), selectionWith (pure) | - | T-225 |
 | `tests/unit/dfc-3102-dfc-3103-shifted-keys-and-keyed-dates.test.ts` | commandFromInput (pure), domScreenSurface (non-pure), emptySelection (pure) | - | 3 rows |
@@ -234,7 +235,9 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-559-a-host-without-sha-256-falls-to-rs-15.test.ts` | matchWatermarkUnlock (non-pure) | - | FR-020 |
 | `tests/unit/dfc-567-fr-029-a-header-zoom-entrance-fades-where-a-press-changes-no-zoom.test.ts` | - | - | FR-016, FR-018, FR-029, T-109, T-201, T-203, T-206, T-262 |
 | `tests/unit/dfc-667-a-stray-child-of-an-mspdi-list-is-carried.test.ts` | documentFromJson (pure), documentFromMspdi (pure), jsonFromDocument (pure), mspdiFromDocument (pure) | yes | FR-021 |
+| `tests/unit/dfc-691-a-question-over-a-standing-question.test.ts` | stepFileFlowValues (pure) | yes | T-290 |
 | `tests/unit/dfc-705-an-entrance-of-another-surface-replaces-the-open-one.test.ts` | - | - | T-280 |
+| `tests/unit/dfc-782-an-edit-made-while-the-save-is-written-stays-unsaved.test.ts` | frameLoop (non-pure) | - | FR-100, T-036, T-290 |
 | `tests/unit/dfc-785-the-minimized-band-shows-that-the-record-runs.test.ts` | - | - | FR-053, FR-102 |
 | `tests/unit/dfc-974-a-drawn-pointer-survives-an-unquoted-url.test.ts` | pointerImageOf (pure) | yes | FR-106, T-269 |
 | `tests/unit/dfc-991-the-task-group-boxes-are-measured-by-the-renderer.test.ts` | - | - | FR-098, T-064 |
@@ -1296,6 +1299,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-904-every-header-command-is-reachable-and-the-palette-opens-minimized.test.ts` | 33 | - | - | - | MK-1, MK-2, MK-3, MK-4, MK-5, MK-10, S-138, S-235, S-535, S-648, S-649 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
+| `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |
 | `tests/unit/dfc-2980-a-marker-pulled-with-many-moves-puts-the-actual.test.ts` | 7 | FR-107 | - | T-270, T-273 | GO-9, LP-1, PE-8, PE-10, S-129, S-208 | - | - | - | - |
 | `tests/unit/dfc-3100-the-assignee-filter-takes-its-own-keys.test.ts` | 5 | - | - | T-225 | AS-5, IF-9, PR-16, SK-3, SK-18 | - | - | - | - |
 | `tests/unit/dfc-3102-dfc-3103-shifted-keys-and-keyed-dates.test.ts` | 10 | - | - | - | IN-5a, IN-6, SK-16 | - | - | - | - |
@@ -1316,7 +1320,9 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-559-a-host-without-sha-256-falls-to-rs-15.test.ts` | 4 | FR-020 | - | - | RS-15, RS-41, S-101 | - | - | - | - |
 | `tests/unit/dfc-567-fr-029-a-header-zoom-entrance-fades-where-a-press-changes-no-zoom.test.ts` | 11 | FR-016, FR-018, FR-029 | - | T-109, T-201, T-203, T-206, T-262 | IC-12, IC-13, IC-14, IC-15, S-1, S-54, S-75, S-76, S-97, S-229, S-236, ZE-1, ZE-3 | - | - | - | - |
 | `tests/unit/dfc-667-a-stray-child-of-an-mspdi-list-is-carried.test.ts` | 14 | FR-021 | - | - | DF-2, DF-3, MR-3, NR-4, NR-6, RS-60 | - | - | - | - |
+| `tests/unit/dfc-691-a-question-over-a-standing-question.test.ts` | 3 | - | - | T-290 | DI-4, NT-7, QN-4 | - | - | - | - |
 | `tests/unit/dfc-705-an-entrance-of-another-surface-replaces-the-open-one.test.ts` | 3 | - | - | T-280 | IC-62, RO-1, S-99g | - | - | - | - |
+| `tests/unit/dfc-782-an-edit-made-while-the-save-is-written-stays-unsaved.test.ts` | 8 | FR-100 | - | T-036, T-290 | CS-4, OP-10, SK-11, SX-1 | - | - | - | - |
 | `tests/unit/dfc-785-the-minimized-band-shows-that-the-record-runs.test.ts` | 5 | FR-053, FR-102 | - | - | IC-76, S-99e | - | - | - | - |
 | `tests/unit/dfc-974-a-drawn-pointer-survives-an-unquoted-url.test.ts` | 3 | FR-106 | - | T-269 | IN-2 | - | - | - | - |
 | `tests/unit/dfc-991-the-task-group-boxes-are-measured-by-the-renderer.test.ts` | 2 | FR-098 | - | T-064 | PI-37, SC-1 | - | - | - | - |
