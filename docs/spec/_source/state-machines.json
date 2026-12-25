@@ -541,28 +541,31 @@
     ]
    },
    {
-    "name": "wordsRow",
+    "name": "standingKey",
     "parameters": [
-     "reason"
+     "reason",
+     "callerName"
     ],
     "meaning": {
-     "ja": "表 T-233 で、その理由が語を借りる行（まとめ方の「語は …」）。借りなければその理由自身"
+     "ja": "立っている通知の 1 枚を見分ける組 —— 表 T-233 で、その理由が語を借りる行（まとめ方の「語は …」。借りなければその理由自身）と、呼び手の名（`RS-106`・`RS-107` だけが持つ。無ければ `null`）の組（`AG-12` の ②、CR-916）"
     },
     "evidence": [
      "NT-3",
-     "FR-076"
+     "FR-076",
+     "AG-12"
     ]
    },
    {
-    "name": "wordsRowsOf",
+    "name": "standingKeysOf",
     "parameters": [
      "standing"
     ],
     "meaning": {
-     "ja": "立っている通知の並びの、1 枚ずつの `wordsRow` の並び。`null` を受けると空"
+     "ja": "立っている通知の並びの、1 枚ずつの `standingKey` の並び。`null` を受けると空"
     },
     "evidence": [
-     "NT-3"
+     "NT-3",
+     "AG-12"
     ]
    }
   ]
@@ -2243,6 +2246,12 @@
        "note": {
         "ja": "無いこともある"
        }
+      },
+      {
+       "name": "callerName",
+       "note": {
+        "ja": "無いこともある。表 T-233 の `RS-106` と `RS-107` だけが持つ、取次が MCP の初期化で受けた呼び手の名（表 T-035 の `ED-2`、`AG-12` の ②、CR-916）。名の無い呼び手では空であり、語は辞書の `defaultNames` の `caller` が補う"
+       }
       }
      ]
     },
@@ -2297,7 +2306,13 @@
       {
        "name": "reason",
        "note": {
-        "ja": "押された通知の理由。`NT-3` の束ねで 1 つの理由に 1 枚なので、理由が通知を 1 つに決める"
+        "ja": "押された通知の理由。`NT-3` の束ねで 1 つの理由に 1 枚なので、理由が通知を 1 つに決める。ただし `RS-106` と `RS-107` は呼び手の名ごとに 1 枚なので、理由と `callerName` の組が決める（`AG-12` の ②、CR-916）"
+       }
+      },
+      {
+       "name": "callerName",
+       "note": {
+        "ja": "押された通知が持つ呼び手の名。無いこともある（`noticeRaised` の `callerName` と同じ）"
        }
       }
      ]
@@ -2378,10 +2393,11 @@
     },
     {
      "name": "isSameReasonStanding",
-     "condition": "wordsRow(event.reason) in wordsRowsOf(noticeDisplayStateMachine.standing)",
+     "condition": "standingKey(event.reason, event.callerName) in standingKeysOf(noticeDisplayStateMachine.standing)",
      "evidence": [
       "NT-3",
-      "FR-076"
+      "FR-076",
+      "AG-12"
      ]
     },
     {
@@ -8255,7 +8271,7 @@
       {
        "name": "standing",
        "note": {
-        "ja": "出ている通知の列。古い順。1 つは理由と件数"
+        "ja": "出ている通知の列。古い順。1 つは理由と件数と、`RS-106`・`RS-107` では立てたときの呼び手の名（`AG-12` の ②、CR-916）"
        }
       }
      ],
@@ -8338,10 +8354,11 @@
       }
      ],
      "xEvidence": [
-      "NT-3"
+      "NT-3",
+      "AG-12"
      ],
      "xNote": {
-      "ja": "その 1 枚の件数を増やし、いちばん新しい位置へ動かす。相乗りする理由どうし（表 T-233 のまとめ方）は同じ理由と数える"
+      "ja": "その 1 枚の件数を増やし、いちばん新しい位置へ動かす。相乗りする理由どうし（表 T-233 のまとめ方）は同じ理由と数える。呼び手の名が違う `RS-106`・`RS-107` は同じ理由と数えず、立っている 1 枚の名を書き換えない（`AG-12` の ②、CR-916）"
      }
     },
     {
