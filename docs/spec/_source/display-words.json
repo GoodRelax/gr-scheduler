@@ -3510,6 +3510,28 @@
    }
   },
   {
+   "specTableRowId": "RS-106",
+   "text": {
+    "ja": "{name} がこの GRS に再接続しました",
+    "en": "{name} reconnected to this GRS."
+   },
+   "nextStep": {
+    "ja": "心当たりが無いときは、「Agent API」を押して無効にしてください",
+    "en": "If you did not expect the reconnection, press Agent API to turn the Agent API off."
+   }
+  },
+  {
+   "specTableRowId": "RS-107",
+   "text": {
+    "ja": "{name} がこの GRS に接続しました",
+    "en": "{name} connected to this GRS."
+   },
+   "nextStep": {
+    "ja": "心当たりが無いときは、「Agent API」を押して無効にしてください",
+    "en": "If you did not expect the connection, press Agent API to turn the Agent API off."
+   }
+  },
+  {
    "specTableRowId": "RS-53",
    "text": {
     "ja": "タスクは期間を持つので、ドラッグしないと作れません",
