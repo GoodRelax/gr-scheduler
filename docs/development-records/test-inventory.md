@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1459 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 294 | 5126 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 294 | 5130 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1097 | 13873 | 13 | 1 | 14 | 7 |
+| **all** | | | 1097 | 13877 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -1313,7 +1313,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-551-the-watermark-time-moves-only-when-the-document-does.test.ts` | 3 | FR-020 | - | - | - | - | - | - | - |
 | `tests/unit/dfc-552-the-promises-kept-with-the-outside.test.ts` | 4 | FR-022, FR-073 | - | - | AG-12, AM-8, CHN-9, IF-5, IO-6, RS-63 | - | - | - | - |
 | `tests/unit/dfc-567-fr-029-a-header-zoom-entrance-fades-where-a-press-changes-no-zoom.test.ts` | 11 | FR-016, FR-018, FR-029 | - | T-109, T-201, T-203, T-206, T-262 | IC-12, IC-13, IC-14, IC-15, S-1, S-54, S-75, S-76, S-97, S-229, S-236, ZE-1, ZE-3 | - | - | - | - |
-| `tests/unit/dfc-667-a-stray-child-of-an-mspdi-list-is-carried.test.ts` | 10 | FR-021 | - | - | DF-2, DF-3, NR-4, NR-6 | - | - | - | - |
+| `tests/unit/dfc-667-a-stray-child-of-an-mspdi-list-is-carried.test.ts` | 14 | FR-021 | - | - | DF-2, DF-3, MR-3, NR-4, NR-6, RS-60 | - | - | - | - |
 | `tests/unit/dfc-705-an-entrance-of-another-surface-replaces-the-open-one.test.ts` | 3 | - | - | T-280 | IC-62, RO-1, S-99g | - | - | - | - |
 | `tests/unit/dfc-785-the-minimized-band-shows-that-the-record-runs.test.ts` | 5 | FR-053, FR-102 | - | - | IC-76, S-99e | - | - | - | - |
 | `tests/unit/dfc-974-a-drawn-pointer-survives-an-unquoted-url.test.ts` | 3 | FR-106 | - | T-269 | IN-2 | - | - | - | - |
