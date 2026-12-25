@@ -38,6 +38,7 @@ import { columnKindOf, isColumnValue } from './grs-json-schema'
 import {
   PARENT_ORDERS,
   holdsPj15Only,
+  isHeldValues,
   mspdiElementOf,
   passthroughOf,
   writtenChildren,
@@ -451,9 +452,30 @@ function highestUidRead(scheduleData: ScheduleData, held: number): number {
 function projectFromRoot(root: XmlElement, namespace: string | null): Project {
   const columns = readColumns(root, 'Project', PROJECT_COLUMNS)
   const read = passthroughOf(root, PATHS.project, [...columns.consumed, ...PROJECT_REBUILT])
+  const strays = straysOfLists(root)
+  const held = read === undefined && strays === undefined ? undefined : { ...read, ...strays }
   // Spec: EX-15
-  const passthrough = namespace === null ? read : { ...read, [CARRIED_NAMESPACE]: namespace }
+  const passthrough = namespace === null ? held : { ...held, [CARRIED_NAMESPACE]: namespace }
   return { ...columns.values, ...grsOfPassthrough(passthrough) } as Project
+}
+
+// Why: the four lists are read as rows (PROJECT_REBUILT), so a child of a list that is not the list's row has no
+// row to hold it; the project, which holds the lists, carries it under the list's name (DF-3) instead of dropping it.
+const LIST_PATHS: readonly (readonly [string, string])[] = [
+  ['Calendars', PATHS.calendar], ['Tasks', PATHS.task], ['Resources', PATHS.resource], ['Assignments', PATHS.assignment],
+]
+
+// Spec: DF-2, DF-3, FR-021, IMPS-878
+/** @purity pure */
+function straysOfLists(root: XmlElement): Passthrough | undefined {
+  const strays: Record<string, Passthrough> = {}
+  for (const [name, rowPath] of LIST_PATHS) {
+    const collection = childOf(root, name)
+    const rowName = rowPath.slice(rowPath.lastIndexOf('/') + 1)
+    const held = collection === null ? undefined : passthroughOf(collection, `${PATHS.project}/${name}`, [rowName])
+    if (held !== undefined) strays[name] = held
+  }
+  return Object.keys(strays).length === 0 ? undefined : strays
 }
 
 // Why: MS Project writes one project summary task per file; UID and OutlineLevel tell it, never ID (DV-4).
@@ -1011,9 +1033,23 @@ function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string, r
     ['Resources', writtenResources(scheduleData, run)],
     ['Assignments', writtenAssignments(scheduleData, run)],
   ]
-  for (const [name, rows] of lists) if (rows.length > 0) named.push(collection(name, rows))
-  const { [CARRIED_NAMESPACE]: _namespace, ...rest } = carried ?? {}
+  const { [CARRIED_NAMESPACE]: _namespace, ...kept } = carried ?? {}
+  for (const [name, rows] of lists) {
+    const strays = kept[name]
+    const children = isHeldValues(strays) ? writtenListChildren(name, rows, strays) : rows
+    if (children.length > 0) named.push(collection(name, children))
+  }
+  const rest = Object.fromEntries(Object.entries(kept)
+    .filter(([name, value]) => !(lists.some(([list]) => list === name) && isHeldValues(value))))
   return writtenChildren(PATHS.project, named, Object.keys(rest).length === 0 ? undefined : rest)
+}
+
+// Spec: DF-2, DF-3, EX-10, FR-021
+// Why: a carried stray has no row beside it to follow, so it goes after the rows; NR-6 does not compare the order
+// of children with different names, and strays of one name keep their own order.
+/** @purity pure */
+function writtenListChildren(name: string, rows: readonly XmlElement[], strays: Passthrough): readonly XmlElement[] {
+  return writtenChildren(`${PATHS.project}/${name}`, rows.map((element) => ({ element })), strays)
 }
 
 /** @purity pure */
