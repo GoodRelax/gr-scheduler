@@ -241,6 +241,7 @@ interface NoticeMarkRow {
   readonly reasons: readonly string[]
   readonly manners: readonly string[]
   readonly questions: boolean
+  readonly gatheredRank: number | null
   readonly name: Readonly<Record<DisplayLanguage, string>>
 }
 
@@ -261,16 +262,13 @@ function isMarkedBy(row: NoticeMarkRow, reason: MarkedReason): boolean {
   return row.reasons.includes(reason.reason) || row.manners.includes(reason.manner)
 }
 
-const GATHERED_MARK_ORDER: readonly string[] = ['NK-1', 'NK-2', 'NK-4', 'NK-3']
-
 /** @purity pure */
 function gatheredRank(row: NoticeMarkRow): number {
-  const rank = GATHERED_MARK_ORDER.indexOf(row.specTableRowId)
-  return rank < 0 ? GATHERED_MARK_ORDER.length : rank
+  return row.gatheredRank ?? NOTICE_MARK_ROWS.length
 }
 
 // Spec: T-747, NK-1, NK-2, NK-3, NK-4, IMPS-2104, IMPS-2105
-// Why: each reason takes the topmost row naming it; a card gathering several (NT-4) keeps the first by IMPS-2104's order.
+// Why: each reason takes the topmost row naming it; a card gathering several (NT-4) keeps the lowest gatheredRank, IMPS-2104's order read by the generator.
 /** @purity pure */
 export function reasonsHeadMark(reasons: readonly MarkedReason[], language: DisplayLanguage): HeadMarked {
   const rows = reasons

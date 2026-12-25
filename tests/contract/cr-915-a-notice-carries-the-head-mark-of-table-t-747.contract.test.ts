@@ -43,6 +43,16 @@ const MARK_ROWS = T747.rows.map((row) => ({
   names: (row.by['印の名（ja ／ en）'] ?? '').split(' ／ '),
 }))
 
+const T681 = specTable('T-681')
+
+// Why: the sentence of IMPS-2104 naming NT-4 and an order is the oracle (specTable drops the `<br>`, so sentences split at the full stop).
+const GATHERED_ORDER: readonly string[] = (() => {
+  const cell = T681.rows.find((row) => row.id === 'IMPS-2104')?.by['実装仕様'] ?? ''
+  const clauses = cell.split('。').filter((clause) => clause.includes('`NT-4`') && clause.includes('の順で'))
+  if (clauses.length !== 1) throw new Error(`IMPS-2104 holds ${clauses.length} clause(s) ordering a gathered card`)
+  return coveredOf(clauses[0] ?? '').filter((id) => /^NK-\d+$/.test(id))
+})()
+
 const MANNER_OF = new Map(T233.rows.map((row) => [row.id, bare(row.by['作法'] ?? '')]))
 
 const expectedRowOf = (reason: string) =>
@@ -81,11 +91,16 @@ describe('CR-915 -- the head mark of table T-747', () => {
     expect(reasonHeadMark(refused, 'ja').mark).not.toBe(reasonHeadMark(cautioned, 'ja').mark)
   })
 
-  it('IMPS-2104: a card gathering a failed and an updated reason (NT-4) -> its mark is asked for -> the failed mark stands, by NK-1, NK-2, NK-4, NK-3', () => {
+  it('IMPS-2104: the order of a gathered card is read from the clause naming NT-4 -> it names every row marking a reason once, the questions row aside', () => {
+    expect(GATHERED_ORDER.length, 'no duplicate row').toBe(new Set(GATHERED_ORDER).size)
+    expect([...GATHERED_ORDER].sort()).toEqual(MARK_ROWS.filter((row) => !row.asks).map((row) => row.id).sort())
+  })
+
+  it('IMPS-2104: a card gathering reasons of two different marks (NT-4) -> its mark is asked for -> the mark first in the order of IMPS-2104 stands', () => {
     const reasonOf = (rowId: string): string =>
       T233.rows.map((row) => row.id).find((reason) => expectedRowOf(reason)?.id === rowId) ?? ''
     const markOf = (rowId: string): string | undefined => MARK_ROWS.find((row) => row.id === rowId)?.mark
-    const order = ['NK-1', 'NK-2', 'NK-4', 'NK-3']
+    const order = GATHERED_ORDER
     for (const [at, first] of order.entries()) {
       for (const later of order.slice(at + 1)) {
         const gathered = [later, first].map((rowId) => ({ reason: reasonOf(rowId), manner: MANNER_OF.get(reasonOf(rowId)) ?? '' }))

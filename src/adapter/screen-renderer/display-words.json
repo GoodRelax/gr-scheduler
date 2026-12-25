@@ -5091,6 +5091,7 @@
    ],
    "manners": [],
    "questions": false,
+   "gatheredRank": 3,
    "name": {
     "ja": "完了",
     "en": "Done"
@@ -5107,6 +5108,7 @@
    ],
    "manners": [],
    "questions": false,
+   "gatheredRank": 2,
    "name": {
     "ja": "更新",
     "en": "Updated"
@@ -5124,6 +5126,7 @@
     "NT-6"
    ],
    "questions": false,
+   "gatheredRank": 0,
    "name": {
     "ja": "失敗",
     "en": "Failed"
@@ -5139,6 +5142,7 @@
     "NT-5"
    ],
    "questions": false,
+   "gatheredRank": 1,
    "name": {
     "ja": "警告",
     "en": "Warning"
@@ -5150,6 +5154,7 @@
    "reasons": [],
    "manners": [],
    "questions": true,
+   "gatheredRank": null,
    "name": {
     "ja": "確認",
     "en": "Confirmation"

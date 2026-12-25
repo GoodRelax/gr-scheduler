@@ -240,6 +240,16 @@ MARK_COVERS_COLUMN = u'印を置くもの'
 MARK_NAME_JOIN = u' ／ '
 # The cell says what the row covers before the em-dash pair and why after it.
 COVERAGE_END = u' —— '
+# The order in which a card gathering reasons of different marks (NT-4) keeps
+# one mark: the clause of IMPS-2104 (table T-681) that names NT-4 and an order.
+# ⭐ Read every run, so the order the specification writes reaches src/ and no
+# hand copy of it stands in the code.
+GATHERED_TABLE = 'T-681'
+GATHERED_ROW = 'IMPS-2104'
+GATHERED_COLUMN = u'実装仕様'
+GATHERED_CLAUSE_BREAK = '<br>'
+GATHERED_CLAUSE_NEEDLES = (u'`NT-4`', u'の順で')
+MARK_ROW_ID = re.compile(r'^NK-\d+$')
 
 # Table T-109 writes an em dash in the 群 column for a row that belongs to no
 # group, the same convention tools/generate_icon_roster.py reads.
@@ -801,7 +811,42 @@ def notice_marks():
         raise SystemExit('%s: table %s gives no mark to a reason of manner %s'
                          % (REL_NOTICE_MARKS, NOTICE_MARK_TABLE,
                             ', '.join(uncovered)))
+    order = gathered_mark_order(marks)
+    for one in marks:
+        one['gatheredRank'] = (order.index(one['specTableRowId'])
+                               if one['specTableRowId'] in order else None)
     return marks
+
+
+# Spec: IMPS-2104, NT-4, T-747
+def gathered_mark_order(marks):
+    """The rows of table T-747 in the order IMPS-2104 keeps one mark by (NT-4).
+
+    ⛔ The clause must be one, must name each row once, and must name every
+    row that marks a reason (all but the row of the questions); a row added to
+    table T-747 and left out of the order fails here instead of ranking last.
+
+    @purity semi-pure-mutable
+    """
+    cell = spec_tables.read(REL_NOTICE_MARKS, GATHERED_TABLE).by_id(
+        GATHERED_ROW).cell(GATHERED_COLUMN)
+    clauses = [one for one in cell.split(GATHERED_CLAUSE_BREAK)
+               if all(needle in one for needle in GATHERED_CLAUSE_NEEDLES)]
+    if len(clauses) != 1:
+        raise SystemExit('%s: row %s of table %s has %d clause(s) that order '
+                         'the marks of a gathered card, and needs exactly one'
+                         % (REL_NOTICE_MARKS, GATHERED_ROW, GATHERED_TABLE,
+                            len(clauses)))
+    order = [one for one in CODE_SPAN.findall(clauses[0].split(COVERAGE_END)[0])
+             if MARK_ROW_ID.match(one)]
+    marking = sorted(one['specTableRowId'] for one in marks
+                     if not one['questions'])
+    if len(set(order)) != len(order) or sorted(order) != marking:
+        raise SystemExit('%s: row %s orders %s, which is not each of the rows '
+                         '%s of table %s once'
+                         % (REL_NOTICE_MARKS, GATHERED_ROW, ', '.join(order),
+                            ', '.join(marking), NOTICE_MARK_TABLE))
+    return order
 
 
 def invariants_sharing_words():
