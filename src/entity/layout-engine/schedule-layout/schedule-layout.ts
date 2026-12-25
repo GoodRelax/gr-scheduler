@@ -679,6 +679,7 @@ export function documentLayoutOf(
   // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
   const isYearShownInDates = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
   const isActualShown = isCanvasElementVisible(settings, 'isActualBarVisible')
+  const isPlanShown = isCanvasElementVisible(settings, 'isPlanBarVisible')
   const placements: TaskPlacement[] = []
   const taskGroupPlacements: TaskGroupPlacement[] = []
 
@@ -730,7 +731,8 @@ export function documentLayoutOf(
       const planOnlyReference = labelReferenceOf(kind, { x, width }, fade, null, settings)
       const drawnReference = isActualShown ? heldReference : planOnlyReference
       const referenceEnd = drawnReference.x + drawnReference.width
-      const laid = nameLabelLayoutOf(task, kind, drawnReference, referenceEnd, text, markerDiameter, settings, planRight)
+      const laid = nameLabelLayoutOf(task, kind, drawnReference, referenceEnd, text, markerDiameter, settings,
+                                     isPlanShown ? planRight : null)
       const markerAnchorX = laid.markerLeft
       const placement: LabelPlacement = laid.isFitting ? 'inside' : 'right'
       const labelX = laid.nameX

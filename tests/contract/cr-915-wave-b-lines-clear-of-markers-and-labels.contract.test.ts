@@ -1,11 +1,17 @@
-// CR-915 wave B spec-only cases: RP-1 spares a successor's label, LP-7 weighs the outer diamond, IMPS-2106 measures from the halo.
+// CR-915 wave B spec-only cases: RP-1 spares a successor's label, LP-7 weighs the drawn diamonds, IMPS-2106 measures from the halo.
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
-import type { DrawnDependency } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
+import type { DrawnDependency, Point as ScreenPoint } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { Document } from '../../src/entity/document-model/document/document'
 import { displayRatioAt } from '../fixtures/display-scale'
+import { documentOf, taskOf } from './cr-606-stage'
+import { exportStage, restoreAnimationFrames } from './w3-t3-frame-stage'
 import { specTable, unbroken } from './spec-table'
 import { day, scheduleOf, settingNumber, stageOf, type Stage, type TaskSeed } from './t-038-layout-stage'
+
+afterEach(restoreAnimationFrames)
 
 const FS = 1
 const SF = 2
@@ -13,6 +19,7 @@ const SF = 2
 const S_34 = settingNumber('T-201', 'S-34')
 const S_302 = settingNumber('T-201', 'S-302')
 const S_584 = settingNumber('T-201', 'S-584')
+const S_301 = settingNumber('T-201', 'S-301')
 
 // Why: with no assignment the label is the no-assignee mark alone (AS-2), which is label enough for the rules here.
 const LABELS = {
@@ -50,8 +57,7 @@ function crossesBox(points: DrawnDependency['points'], box: { x: number; y: numb
 describe('CR-915 -- the manuscript these cases are driven by', () => {
   it('T-222 RP-1 and T-273 LP-7 still say what the cases press', () => {
     expect(RP_1).toContain('入口辺の手前に後続の担当と進捗のラベル')
-    expect(LP_7).toContain('予定の菱形（隠していても）')
-    expect(LP_7).toContain('右端が右にあるほうの右端から `S-584` だけ右')
+    expect(LP_7).toContain('描いている予定の菱形と描いている基準の菱形のうち右端が右にあるほうの右端から `S-584` だけ右（隠した菱形は測らない）')
   })
 })
 
@@ -112,20 +118,116 @@ describe(`T-273 LP-7 (DFC-2706) -- ${LP_7}`, () => {
     const placed = stage.placed(1)
     expect(marker.center.x - marker.radius, LP_7).toBeCloseTo(placed.x + placed.width + S_584 * displayRatioAt(scale / 100), 6)
   })
+})
 
-  // Spec: LP-7, S-227, FR-049
-  it.each(SCALES)('display scale %i: hiding the plan moves neither the marker nor the name', (scale) => {
-    const schedule = scheduleOf([
-      { uid: 1, start: 6, finish: 6, name: 'gate', milestone: true, extra: { actualStart: day(6), actualFinish: day(6), percentComplete: 100 } },
-    ])
-    const shown = stageOf(schedule, { ...NO_LABEL, displayScaleRatio: scale / 100 })
-    const hidden = stageOf(schedule, { ...NO_LABEL, displayScaleRatio: scale / 100, 'scheduleCanvasElements.isPlanBarVisible': false })
-    const shownMarker = shown.drawn(1).marker
-    const hiddenMarker = hidden.drawn(1).marker
-    if (shownMarker === null || hiddenMarker === null) throw new Error('premise: the milestone draws its marker')
-    expect(hidden.drawn(1).plan, 'premise: the plan is not drawn').toBeNull()
-    expect(hiddenMarker.center.x, LP_7).toBeCloseTo(shownMarker.center.x, 6)
-    expect(hidden.placed(1).labelX, LP_7).toBeCloseTo(shown.placed(1).labelX, 6)
+// Why: the actual falls on the plan's day, so its smaller diamond ends left of the plan diamond (CR-915 13.7 Background).
+const GATE: TaskSeed = { uid: 1, start: 6, finish: 6, name: 'Gate', milestone: true, extra: { actualStart: day(6), actualFinish: day(6), percentComplete: 100 } }
+const KICKOFF: TaskSeed = { uid: 1, start: 6, finish: 6, name: 'Kickoff', milestone: true }
+const AT_100 = { displayScaleRatio: 1 }
+const PLAN_HIDDEN = { ...AT_100, 'scheduleCanvasElements.isPlanBarVisible': false }
+const ACTUAL_HIDDEN = { ...AT_100, 'scheduleCanvasElements.isActualBarVisible': false }
+
+const rightOf = (points: readonly ScreenPoint[]): number => Math.max(...points.map((one) => one.x))
+const leftOf = (points: readonly ScreenPoint[]): number => Math.min(...points.map((one) => one.x))
+
+/** @purity pure */
+function figureOf(stage: Stage, which: 'plan' | 'actual' | 'dummy'): readonly ScreenPoint[] {
+  const drawn = stage.drawn(1) as unknown as Record<string, unknown>
+  const held = which === 'dummy' ? (drawn['dummies'] as readonly { readonly figure?: unknown }[] | undefined)?.[0]?.figure : drawn[which]
+  const points = (held as { readonly points?: readonly ScreenPoint[] } | null | undefined)?.points
+  if (points === undefined || points.length === 0) throw new Error(`premise: the ${which} diamond is drawn`)
+  return points
+}
+
+/** @purity pure */
+function markerLeftOf(stage: Stage): number {
+  const marker = stage.drawn(1).marker
+  if (marker === null) throw new Error('premise: the milestone draws its marker')
+  return marker.center.x - marker.radius
+}
+
+describe(`CR-915 13.7 (BGQA85 Q2 b) -- the marker and the name follow the drawn diamonds: ${LP_7}`, () => {
+  const SCALES = [50, 100, 200] as const
+
+  // Spec: LP-7, FR-049, IMPS-1521
+  it.each(SCALES)('display scale %i: with the plan hidden, they stand off the actual diamond, and the press finds them there', (scale) => {
+    const ratio = displayRatioAt(scale / 100)
+    const stage = stageOf(scheduleOf([GATE]), { ...NO_LABEL, ...PLAN_HIDDEN, displayScaleRatio: scale / 100 })
+    const shown = stageOf(scheduleOf([GATE]), { ...NO_LABEL, displayScaleRatio: scale / 100 })
+    expect(stage.drawn(1).plan, 'premise: the plan is not drawn').toBeNull()
+    expect(rightOf(figureOf(shown, 'actual')), 'premise: the actual diamond ends left of the plan diamond').toBeLessThan(rightOf(figureOf(shown, 'plan')))
+    expect(markerLeftOf(stage), LP_7).toBeCloseTo(rightOf(figureOf(stage, 'actual')) + S_584 * ratio, 6)
+    const marker = stage.drawn(1).marker!
+    expect(stage.placed(1).labelX, LP_7).toBeCloseTo(marker.center.x + marker.radius + S_301 * ratio, 6)
+    expect(stage.placed(1).labelX, 'FR-049: a milestone moves when the plan is hidden').toBeLessThan(shown.placed(1).labelX)
+    const label = stage.drawn(1).label
+    if (label === null) throw new Error('premise: the name is drawn')
+    const TASK = { kind: 'task', taskUid: 1 }
+    expect(itemAtPointer(stage.geometry, marker.center.x, marker.center.y, grabSizesOf())?.item, 'the press on the marker').toEqual(TASK)
+    const middle = { x: label.x + label.width / 2, y: label.y + label.height / 2 }
+    expect(itemAtPointer(stage.geometry, middle.x, middle.y, grabSizesOf(), 'doubleClick')?.item, 'the double click on the name').toEqual(TASK)
+  })
+
+  // Spec: LP-7
+  it('with the actual hidden, they stand off the plan diamond', () => {
+    const stage = stageOf(scheduleOf([{ ...GATE, extra: { actualStart: day(7), actualFinish: day(7), percentComplete: 100 } }]), { ...NO_LABEL, ...ACTUAL_HIDDEN })
+    expect(stage.drawn(1).actual, 'premise: the actual is not drawn').toBeNull()
+    expect(markerLeftOf(stage), LP_7).toBeCloseTo(rightOf(figureOf(stage, 'plan')) + S_584 * displayRatioAt(1), 6)
+  })
+
+  // Spec: LP-7
+  it('with both shown, they stand off the outer of the two diamonds', () => {
+    for (const actualDay of [6, 7]) {
+      const stage = stageOf(scheduleOf([{ ...GATE, extra: { actualStart: day(actualDay), actualFinish: day(actualDay), percentComplete: 100 } }]), { ...NO_LABEL, ...AT_100 })
+      const outer = Math.max(rightOf(figureOf(stage, 'plan')), rightOf(figureOf(stage, 'actual')))
+      expect(markerLeftOf(stage), `${LP_7} (actual on day ${actualDay})`).toBeCloseTo(outer + S_584 * displayRatioAt(1), 6)
+    }
+  })
+
+  // Spec: LP-7, FR-043
+  it('a milestone not yet started, with the plan hidden, stands them off the dummy diamond', () => {
+    const stage = stageOf(scheduleOf([KICKOFF]), { ...NO_LABEL, ...PLAN_HIDDEN })
+    expect(markerLeftOf(stage), LP_7).toBeCloseTo(rightOf(figureOf(stage, 'dummy')) + S_584 * displayRatioAt(1), 6)
+  })
+
+  // Spec: IMPS-1716, IMPS-2106, S-302
+  it('with the plan hidden, the assignee label stands S-302 left of the actual diamond, from its halo', () => {
+    const stage = stageOf(scheduleOf([GATE]), { ...LABELS, ...PLAN_HIDDEN })
+    const label = stage.drawn(1).assigneeLabel
+    if (label === null) throw new Error('premise: the milestone draws its assignee label')
+    const haloReach = (stage.placed(1).labelFontSize * S_34) / 2
+    expect(label.x + label.width + haloReach + S_302 * displayRatioAt(1), 'IMPS-1716').toBeCloseTo(leftOf(figureOf(stage, 'actual')), 6)
+  })
+})
+
+const GATE_DAY = '2026-04-08T08:00:00'
+
+/** @purity pure */
+function gateDocument(isPlanShown: boolean): Document {
+  const built = documentOf({
+    tasks: [taskOf(1, { name: 'Gate', milestone: true, start: GATE_DAY, finish: GATE_DAY, actualStart: GATE_DAY, actualFinish: GATE_DAY, percentComplete: 100 })],
+  }) as unknown as { documentSettings?: Record<string, unknown> }
+  const settings = built.documentSettings ?? {}
+  const elements = (settings['scheduleCanvasElements'] ?? {}) as Record<string, unknown>
+  const canvas = { ...elements, isPlanBarVisible: isPlanShown, isProgressStatusMarkVisible: true }
+  return { ...built, documentSettings: { ...settings, scheduleCanvasElements: canvas } } as unknown as Document
+}
+
+describe('CR-915 13.7 (BGQA85 Q2 b) -- the exported picture puts the name where the screen does', () => {
+  // Spec: LP-7, FR-080
+  it('with the plan shown and hidden, the exported name starts at the drawn name, and hiding the plan moves both alike', async () => {
+    const starts: number[] = []
+    for (const isPlanShown of [true, false]) {
+      const stage = exportStage(gateDocument(isPlanShown))
+      const drawn = stage.loop.current()?.geometry.tasks.find((one) => one.taskUid === 1)?.label
+      if (drawn === undefined || drawn === null) throw new Error('premise: the screen draws the name')
+      await stage.take('IC-2')
+      await stage.takeFormat('IO-3')
+      const exported = Number(/<text x="([\d.]+)"[^>]*>Gate<\/text>/.exec(stage.writtenSvg())?.[1])
+      expect(exported, `plan shown: ${isPlanShown}`).toBeCloseTo(drawn.x, 2)
+      starts.push(exported)
+    }
+    expect(starts[1], 'FR-049: a milestone moves when the plan is hidden').toBeLessThan(starts[0]!)
   })
 })
 

@@ -212,7 +212,7 @@ describe(`T-273 LP-6 -- ${says('LP-6')}`, () => {
 
 describe(`T-273 LP-7 -- ${says('LP-7')}`, () => {
   // Spec: LP-7, IMPS-1716
-  it('stands the marker S-584 right of the plan or basis diamond, whichever reaches further right, and the name S-301 right of it', () => {
+  it('stands the marker S-584 right of the drawn plan or basis diamond, whichever reaches further right, and the name S-301 right of it', () => {
     const scene = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 })
     const basis = basisOf(scene)
     const plan = bandOf(mustBe(scene.taskOf(1).plan ?? scene.taskOf(1).milestoneFigure, 'a plan diamond'))
@@ -228,13 +228,12 @@ describe(`T-273 LP-7 -- ${says('LP-7')}`, () => {
     )
   })
 
-  // Spec: LP-7, S-227, FR-049
-  it('with the plan hidden, still weighs the hidden plan diamond, so neither the marker nor the name moves', () => {
-    const shown = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 })
+  // Spec: LP-7, S-227
+  it('with the plan hidden, weighs only the basis diamond', () => {
     const scene = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 }, { 'scheduleCanvasElements.isPlanBarVisible': false })
     expect(scene.taskOf(1).plan, 'premise: the plan is not drawn').toBeNull()
-    expect(markerOf(scene).center.x, says('LP-7')).toBeCloseTo(markerOf(shown).center.x, 6)
-    expect(nameStartOf(scene), says('LP-7')).toBeCloseTo(nameStartOf(shown), 6)
+    const marker = markerOf(scene)
+    expect(marker.center.x - marker.radius, says('LP-7')).toBeCloseTo(basisOf(scene).right + EDGE_GAP, 6)
   })
 })
 
