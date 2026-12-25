@@ -155,7 +155,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-87': 'b6b6bb28f94a91c1',
   'RS-88': '0e1f8f1cef6b1cc1',
   'RS-89': '6223323e361df6ff',
-  'RS-90': '1865b12dbce8efb2',
+  'RS-90': '5d1da1fe8e5dd58b',
   'RS-91': 'ba9150df12b248a4',
   'RS-92': '5a28b4e0f4f3f4aa',
   'RS-95': 'dbe24e2538a464bd',
@@ -171,6 +171,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-905 wave 3 -- words of BGQA75 Q3 = a (JDG-4716), read with their scenes (2026-12-20).
   'RS-102': '7801d604ef861d39',
   'RS-103': 'aafb59eb8068a804',
+  'RS-104': '18cd564d1e039e90',
+  'RS-105': '2219a2546617f308',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

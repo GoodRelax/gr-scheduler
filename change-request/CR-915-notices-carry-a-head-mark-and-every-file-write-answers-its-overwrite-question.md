@@ -1,0 +1,273 @@
+# CR-915 —— BGQA83 の答えを仕様に入れる（通知の頭の印・3 つの面の見出し・GRS Relay の 2 つの通知・ファイルへ書くどの入口も上書きの問いに答える・ほか 7 つ）
+
+> 状態: ⭐ **仕様を当てた。コードは 1 か所だけ変えた（`RS-104` の 1 枝 —— 下の注）。ほかの実装は 5 節の Implementer の 3 つの波が行う**。 —— 2026-12-25、Projects の Designer のスレッド「不具合の直し方の答えを仕様にする」（枝 `claude/project-thread-4brxx3`、develop `e64d9bf2` から）。
+> 当てる裁定: `JDG-4751`〜`JDG-4754`・`JDG-4756`〜`JDG-4761`（BGQA83 の問 1〜4・6〜11）、BGQA83 の「決まったこと」の `DFC-2706`・`DFC-2707`、PR 164 の Verifier の指摘「遅延診断レポートの書き出しの穴」。
+> ⛔ 入れない: `JDG-4755`（問 5、GRS Relay の再接続）は別の CR が扱う。
+> 新しい ID（2026-12-25 19:20Z に develop `e64d9bf2` と開いている PR #158・#160〜#166 の差分で測り直した。どれも空いていた）: 表 `T-747`、行 ID の接頭辞 `NK`（`NK-1`〜`NK-5`）、`IMPS-2104`〜`IMPS-2106`、表 T-233 の `RS-104`・`RS-105`、表 T-059 の `DV-16`・`DV-17`。CR の番号は BOSS-Coordinator の見込み（CR-915）であり、Integrator が確かめる。
+> 触ってよいファイル（始めに決めた。ほかは読むだけ）: 本 CR、`docs/spec/` の下の 1 節の表のファイル、`npm run gen` が書き直す生成物（`src/adapter/screen-renderer/display-words.json`・`src/adapter/screen-renderer/image-to-grs-json-prompt.json`・`src/use-case/advance-screen-session/notice-values.ts`）、`docs/development-records/changelog.md` の末尾の 1 行。vitest が赤くなったので、後から 2 つを足した: `src/use-case/advance-screen-session/agent-api-values.ts`（3 行）と、原稿を読む試験 4 つと補助 1 つ（`tests/contract/` の `cr-712-the-display-manner-of-every-task-group.contract.test.ts`・`t-233-reason-words-tell-the-row.contract.test.ts`・`state-machine-agent-api.contract.test.ts`・`relay-link-harness.ts`）。
+> ⚠️ コードを変えた理由（規則 02 の 3.5）: 試験 `tests/contract/cr-767-wave-3-generated-judgments.contract.test.ts` は、状態機械の原稿の升ごとに、コードが同じ副作用を出すかを確かめる。原稿の `linked` × `relayLinkClosed` [`isRefusedByRelay`] の升を `RS-104` にすると、コードを直すまでこの試験が赤のまま残り、本 PR だけでは develop に入れられない。⇒ 升を読むコードの 3 行（副作用の型に `RS-104` を足し、その升の副作用を `RS-104` にする）を同じコミットに入れた。BOSS-Coordinator の「コードは変えません」から外れる所はここだけである。
+> ⚠️ PR 163（`CR-913`）と同じファイル（`tbl-glossary.md`・`tbl-row-id-prefixes.md`・`tbl-state-machines.md`・`display-words.json`・`glossary-tables.json`・`state-machines.json`・`changelog.md`）に、PR 166（`CR-914`）と同じファイル（`spec-ch4-13.md`）に触れる。同じ行には触れない（6 節の表）。生成物は、取り込む側が原稿を合わせた後に `npm run gen` で刷り直す。
+
+---
+
+## 0. ⛔ 立ちどまって答える 3 つ
+
+### 0.1 裁定の鎖
+
+| 裁定・指摘 | 何を決めたか | 本 CR との関係 |
+| --- | --- | --- |
+| `JDG-4751`（問 1 の a） | 表示するタイムゾーンが 5 つ以上なら、先頭の 4 つを残し、`RS-51` で告げる | `FR-156` の `IMPS-738` に 2 文 |
+| `JDG-4752`（問 2 の a） | アウトライン番号が変わったタスクだけ、WBS 番号と WBS の段を作り直す | 表 T-059 に `DV-16`・`DV-17`、表 T-033 の `EX-2` に 1 文、`ET-32` に注 |
+| `JDG-4753`（問 3 の a） | 時刻を表示していないとき、進捗マーカーの 1 押しは予定の開始の日に既定の開始時刻を付けて書く | 表 T-021a の `PV-1` に 1 文 |
+| `JDG-4754`（問 4 の a） | スキーマの `Passthrough` の説明（en）と `ET-32`（ja）に 1 文ずつ | GQA の案の文をそのまま足した |
+| `JDG-4756`（問 6 の a） | 初めの接続を断られたときだけ、新しい通知を出す | 表 T-233 に `RS-104`、`AG-12` の ② と `RS-90` と状態機械 `agentApiRelayLinkStateMachine` の 1 升 |
+| `JDG-4757`（問 7 の a） | 起動時に「Agent API が有効」と告げる | 表 T-233 に `RS-105`、`NT-4` に 1 句 |
+| `JDG-4758`（問 8 の b） | 言葉の代わりに印を出す。内容によって ⛔ ⚠️ ✅ ❓ 🔄 を使う | 表 `T-747`（`NK-1`〜`NK-5`）、`IMPS-2104`・`IMPS-2105`、`NT-5` に 1 文 |
+| `JDG-4759`（問 9） | 見出しは名詞の形。日本語「透かし解除」「差分確認」「インポート結果」、英語は案のまま | 表 T-103 の `U-60`〜`U-62` に見出しの句、`U-61` と `MG-3` の「差分の確認」を「差分確認」に |
+| `JDG-4760`（問 10 の a） | 色の行だけ項目名の欄を狭める | `FR-006` の `IMPS-33` に 2 文 |
+| `JDG-4761`（問 11 の a） | 後続がラベルを持つときは、段の間の通路を通る形で結ぶ | 表 T-222 の `RP-1` の状況と注 |
+| BGQA83 の「決まったこと」の `DFC-2706` | マーカーも、予定と実績の外側のひし形から測る | 表 T-273 の `LP-7` と注 |
+| BGQA83 の「決まったこと」の `DFC-2707` | ラベルの隙間を、縁取りの外から測る | `IMPS-2106` と注 |
+| PR 164 の Verifier の指摘（遅延診断レポートの書き出しの穴） | 上書きの問いにどう答えても何も書かれず、その後の保存・書き出し・開くが全部失敗する | 表 T-290 の 3 つの出来事 |
+
+### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
+
+- `GL-006`（マニュアルを読まずに使える）—— 通知の種類が頭の印で分かれ（`NT-5` の MUST を満たす）、3 つの面に見出しが出て、2 つ目のタブで断られた人に効く次の一手を告げ、起動時に Agent API が有効なことに気づける。
+- `CH-10`（MSPDI で往復する）—— WBS 番号が、書き出す木と食い違わなくなり、動かしていないタスクでは相手の書式を保つ（`FR-021`・`FR-057`）。スキーマの `Passthrough` の説明が PR 160 の中身を言う。
+- `CH-11`（予定と実績）—— 進捗マーカーの 1 押しとダミーの掴み（`GO-7`）が同じ値を書く。
+- `GL-003`（ぬるサク）・`FR-109` —— 依存線が担当と進捗のラベルとマーカーの下を通らない（`JDG-1900`）。
+- `FR-060`・`FR-134`・`FR-155` —— ファイルへ書くどの入口でも、上書きの問いに答えた後に次の保存が通る。
+
+### ② レビュー観点のどの条項を当て、何が出たか
+
+規則 07 の **R1b**（文の決まり・仕様の重複・食い違い）と **R1** の検証可能性、規則 02 の 1 節の 2（`impact.py` と `induced.py`、2 節に結果）、規則 02 の 3.5（原稿の行と読む側を同じ巡で着地させる）。
+
+出たこと（印と既存の規則）: 本書は ⛔ ⚠️ ⭐ を文の頭の印に使う（規則 03）。表 T-747 の印は画面に描く字なので、表の頭に「本書の印とは別物」と書き、表の中では印を符号の位置（U+…）と一緒にコードの中に書いた。⚠️ の字は持ち主の書いたとおり U+26A0 U+FE0F（絵の字の形）にした。
+
+出たこと（印の当て方）: 印を作法（表 T-037 の行）だけで決めると、作法が `NT-5` の行のうち「コピーしました」（`RS-65`・`RS-68`）が ⚠️ になる。⇒ 行を上から当てる表にし、作法で決まらない行を名で拾う `NK-3`（✅）・`NK-4`（🔄）を上に置いた。
+
+出たこと（読み上げの名）: 支援技術による読み上げは対象外（表 T-004 の `LM-2`）だが、字だけの入口に名を添える今の持ち方（表 T-017b の `CV-9` の「T」「O」、`color-field-drawing.ts` が辞書の語を `title` と `aria-label` に入れる）がある。⇒ 印の名を辞書に持ち、ツールチップと支援技術向けの名に使い、画面には刷らないと書いた（`IMPS-2105`）。
+
+出たこと（3 つの面の見出しと辞書の名簿）: 辞書の `surfaces` の名簿は、表 T-109 の `IC-52`（面を閉じる入口）の面の欄から起こす（`tools/generate_display_words.py` の `CLOSE_SURFACE_ROW`）。`U-60`〜`U-62` は `IC-52` で閉じないので名簿に無く、語だけを足すと生成器が拒む。⇒ 仕様（表 T-103）に「見出しを置く・語は辞書の `surfaces`」と書き、語と名簿の直しは同じ波で Implementer が当てる（規則 02 の 3.5）。語は 5 節に書いた。
+
+出たこと（表示するタイムゾーンの件数）: `RS-51` の件数は「収めた鍵の数」（表 T-233）なので、5 つ目から後をいくつ捨てても 1 件（`S-575` の鍵 1 つ）と数えると書いた。GQA の図の「（1 件）」と同じ。
+
+出たこと（WBS の作り直しの元）: 「アウトライン番号が取り込んだときから変わったか」を判じるには、取り込んだときの番号が要る。今の取り込みは `OutlineNumber` を消費して捨てる（`mspdi-codec.ts` の `TASK_REBUILT`）。新しい鍵の名を作らずに済むよう、MSPDI の要素の名のまま `Task` の `grs.passthrough` に `OutlineNumber` を持ち越し、書き戻さないと書いた（`ET-32` の注、③ の 2）。
+
+出たこと（`PV-1` と `GO-7`）: `GO-7` は時刻を表示していないとき「`actualStart` ＝ 予定の開始日」と書き、日付だけの字は表 T-350 の開始の側で読むので、既定の開始時刻が付く。`PV-1` に同じ値を書く文を足し、`GO-7` は変えない。
+
+出たこと（`RP-1` の除き方）: 対向族で入口が後続の開始の辺のとき（`FS`）だけ、ラベルが入口の手前に立つ。入口が終了の辺のとき（`SF` を `IMPS-1325` で返した形）はラベルが反対側にあるので当たらない。⇒ 「入口辺の手前に…ラベルを描いていない」と書き、当たらない線は今の `RP-4` の「同じ段で `RP-1` に当たらない」に入る。`RP-4` は変えない。
+
+出たこと（T-290 の穴の原因）: `IC-140`・`IC-169` の書き出しは `fileFlow/documentFileWriteAsked` を通らず、`fileOperationStateMachine` が `idle` のまま上書きの問い（`QN-4`）を立てる。`idle` の升は `confirmationAnswered` に何もしないので、問いの答えが書き込みに届かず（`answerOverwriteQuestion` が呼ばれない）、シェルの書き込みが待ち続ける。⇒ 2 つの入口を `documentFileWriteAsked` の `writeForm` に足し（`delayReportExport`・`delayFixRecordExport`）、`writingDocumentFile` の今の升（`QN-4` の答え → `answerOverwriteQuestion`、終わり → `documentFileWriteEnded` → `idle`）に載せた。`overwriteQuestionRaised` は `writingDocumentFile` の間だけ来ると書き、`documentFileWriteEnded` に「取りやめた」を足した。升も状態も足していない。
+
+出たこと（OKPN・OMPV、規則 07 の R2）: 足した・変えたデータの要素を 1 つずつ見た。`writeForm` の 2 つの値（`delayReportExport`・`delayFixRecordExport`）は、どちらも「何をどの形でファイルへ書くか」の 1 種類の値で、既にある `save`・`beforeFixOverwrite`・`beforeFixBackup` と同じ種類であり、1 つの値が 1 つの入口（`IC-140`・`IC-169`）だけを指す。`Task` の `grs.passthrough` の `OutlineNumber` は、MSPDI の要素の名で引く今の `Passthrough` の 1 種類の値（要素の字）のままで、意味は「インポートしたときの道すじ」1 つである —— 書き戻さないことと `DV-6` との違いは `ET-32` の注が言う。`DV-16`・`DV-17` は MSPDI の `Task/WBS`・`Task/WBSLevel` の 1 つずつで、`GRS JSON` の鍵ではない。表 T-233 の `RS-104` は「初めの接続を取次が断った」、`RS-90` は「繋いでいた接続が切れ、繋ぎ直しもどれも繋がらなかった」で、1 つの行が 2 つの場面を持っていたのを 2 行に分けた（OMPV）。表 T-747 の `NK-` の行は印 1 つに 1 行で、1 つの理由に当たる印は行を上から当てて 1 つに決まる（OKPN）。
+
+出たこと（文の決まり、規則 07）: 足した文は主語（`GRS`・取次・人・持ち主）と動詞を持ち、代名詞を使わない。受け身は使っていない。
+
+出たこと（外に出る名と文）: 新しい画面の語は `RS-104`・`RS-105` の文だけで、どちらも持ち主が BGQA83 の問 6・問 7 で選んだ文を一字も変えずに入れた。スキーマの `Passthrough` の説明（en）の 1 文目は問 4 の案のまま、2 文目（`OutlineNumber`）は本 CR が書いた —— 外に出る説明なので Opus 5.5 high の確かめが要る。印の名と、文書でないファイルの上書きの問いの文は、案だけを 7 節に書き、持ち主に問う（③ の 7・8）。
+
+### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
+
+1. ⭐ **印の当て方**: ⛔ ＝ 受け付けなかった・失敗した・上限（作法 `NT-1`・`NT-3a`・`NT-6`）、⚠️ ＝ 注意付きで受け付けた・破壊的な結果・起動時の用件（`NT-3`・`NT-4`・`NT-5`）、✅ ＝ 求めたことを済ませた（`RS-65`・`RS-68`）、🔄 ＝ GRS が自ら数え直した・戻した（`RS-52`・`RS-105`）、❓ ＝ 問い（表 T-234 の全行）。`Import Report` の行にも同じ印を置く。
+2. ⭐ **WBS の作り直しの元を、`Task` の `grs.passthrough` の `OutlineNumber`（MSPDI の要素の名のまま）に持つ。** 新しい鍵の名を作らない。前の版で読んだ文書（`OutlineNumber` を持ち越していない）では、持ち越した `WBS` をそのまま返す（今の振る舞い）。
+3. ⭐ **`RS-105` の印は 🔄**（GRS が前の状態に戻した）。⚠️ にもできる。
+4. ⭐ **`RS-104` の作法は `NT-3a`（失敗）、印は ⛔。** `RS-90` の作法（`NT-5`）は変えない。
+5. ⭐ **色の行の項目名の欄の幅を、割合を測らずに式で決めた**（`S-189` の幅と、中身の幅から色の欄の 1 段目の幅を引いた幅の狭いほう）。持ち主は「割合は実装のスレッドが測って決める」と言ったが、式なら測った数を仕様に書き足す手間が要らず、どの窓の高さでも入る。実装のスレッドが測って、式では見え方が悪いと分かれば、割合の値の行を足す CR を起こす。
+6. ⭐ **遅延診断レポートと修正の記録の書き出しを、文書の保存と同じ書き込みの状態に載せた。** 書き出しの間は、別の保存・開くを `RS-27` で断る（今の `writingDocumentFile` の升のまま）。
+7. ❓ **印の名（ツールチップの語）は案のまま当てない**（7 節）。名を辞書に足すのは持ち主の答えの後。
+8. ❓ **レポート・修正の記録・バックアップの上書きの問いの文は、今の `QN-4`（文書の保存向けの文）のまま**にした。合う文の案を 7 節に書いた。
+9. ❓ **用語集の `importReportDialog` の日本語の名「インポート報告ダイアログ」は変えていない。** 見出しの「インポート結果」と揃えるかを問う（7 節）。`differenceReviewDialog` は既に「差分確認ダイアログ」で、見出しと合う。
+
+---
+
+## 1. 対応
+
+| # | 直すこと | 仕様の ID | 置き場 |
+| --- | --- | --- | --- |
+| 1 | 表示するタイムゾーンが 4 つより多いとき、先頭の 4 つを残して `RS-51` で告げる | `IMPS-738` | `docs/spec/spec-ch4-11.md` |
+| 2 | 道すじが変わったタスクだけ `WBS`・`WBSLevel` を作り直す | `EX-2`、表 T-059 の `DV-16`・`DV-17`、`ET-32` | `docs/spec/spec-ch4-13.md`、`docs/spec/_source/erd.json`（→ `_assets/fig-erd-detail.md`・`grs-document.schema.json`） |
+| 3 | 時刻を表示していないときの `actualStart` は、予定の開始の日に既定の開始時刻 | `PV-1` | `docs/spec/spec-ch4-06.md` |
+| 4 | `Passthrough` の説明（en）と `ET-32`（ja）に 1 文ずつ | `ET-32` | `docs/spec/_source/erd.json` |
+| 5 | 2 つ目のタブで初めの接続を断られたときの通知 | 表 T-233 の `RS-104`・`RS-90`、`AG-12` の ②、表 T-296 の `agentApiRelayLinkStateMachine` の `linked` × `relayLinkClosed` の 1 枝 | `_source/notice-reasons.json`・`_source/display-words.json`・`spec-ch4-15.md`・`_source/state-machines.json`・`_assets/design-mcp-relay.md` |
+| 6 | 起動時に Agent API が有効と告げる | 表 T-233 の `RS-105`、`NT-4` | `_source/notice-reasons.json`・`_source/display-words.json`・`spec-ch4-16.md` |
+| 7 | 通知と問いの頭の印と、印の名の扱い | 表 `T-747`（`NK-1`〜`NK-5`）、`IMPS-2104`・`IMPS-2105`、`NT-5`、接頭辞 `NK` | `spec-ch4-16.md`・`_source/row-id-prefixes.json` |
+| 8 | 3 つの面の見出し（名詞の形）と「差分確認」 | 表 T-103 の `U-60`〜`U-62`、表 T-032 の `MG-3` | `_source/glossary-tables.json`・`spec-ch4-13.md` |
+| 9 | 色の行だけ項目名の欄を狭める | `IMPS-33` | `spec-ch4-03.md` |
+| 10 | ラベルを横切る水平 1 本をやめ、通路を通す | 表 T-222 の `RP-1` と注 | `spec-ch6-7.md` |
+| 11 | マイルストーンのマーカーを外側の菱形から測る | 表 T-273 の `LP-7` と注 | `spec-ch4-09.md` |
+| 12 | ラベルの隙間を縁の外の端から測る | `IMPS-2106` と注 | `spec-ch4-09.md` |
+| 13 | ファイルへ書くどの入口も、上書きの問いに答えた後に次の保存を受ける | 表 T-290 の `documentFileWriteAsked`・`overwriteQuestionRaised`・`documentFileWriteEnded` | `_source/state-machines.json` |
+
+### 1.1 EARS の文（要約）
+
+- `IMPS-738`: もし表示するタイムゾーン（`S-575`）が 4 つより多い場合、`GRS` は、先頭の 4 つを残し、5 つ目から後を捨てること。件数は `S-575` の鍵 1 つと数え、`RS-51` で告げる。
+- `EX-2`: `GRS` は、`Task/WBS` と `Task/WBSLevel` を、道すじ（`DV-6`）がインポートしたときから変わったタスクだけ作り直し、ほかのタスクでは持ち越した値を返すこと。
+- `PV-1`: 時刻を表示していない間、もし覚えている実績が無い場合、`GRS` は、`actualStart` を `start` の日とし、時刻を表 T-350 の開始の側の時刻（文書の既定の開始時刻）とすること。
+- `AG-12` の ②: もし初めの試みで繋いだ接続を取次が版の違いのほかの理由で断った場合、`GRS` は、繋ぎ直しを試みずに、表 T-233 の `RS-104` を告げること。
+- `IMPS-2104`: `GRS` は、通知の欄に立てる 1 枚の頭に、その 1 枚が運ぶ理由の表 T-747 の印を 1 つ置くこと。`GRS` は、問いの文の頭に `NK-5` の印を置くこと。
+- `IMPS-2105`: `GRS` は、印の名を、印のツールチップと支援技術向けの印の名に使うこと。`GRS` は、印の名を画面に字として刷らないこと。
+- `IMPS-33`: `GRS` は、色の行の項目名の欄の幅を、`S-189` の割合の幅と、パネルの中身の幅から色の欄の 1 段目の幅を引いた幅の、狭いほうとすること。
+- `RP-1`: 同じ段で、入口辺と出口辺の間隔が入口の走り以上で、入口辺の手前に後続の担当と進捗のラベルを描いていないとき、`GRS` は、出口辺から入口辺へ水平に 1 本で結ぶ（ほかは `RP-4`）。
+- `LP-7`: `GRS` は、マイルストーンのマーカーを、描いている予定の菱形と基準の菱形のうち右端が右にあるほうの右端から `S-584` だけ右に置くこと。
+- `IMPS-2106`: `GRS` は、`IMPS-1715`〜`IMPS-1717` の `S-302` を、担当と進捗のラベルの縁の外の端から測ること。
+- 表 T-290: `IC-140`・`IC-169` を押したとき、`GRS` は、`fileOperationStateMachine` を `writingDocumentFile` へ進めてから書くこと。上書きの問いに答えたとき、`GRS` は、答えを書き込みに渡し（「続ける」なら書き、`No` か `Esc` なら書かない）、`idle` へ戻ること。
+
+### 1.2 場面（Gherkin、実装の波の試験の元。`08-10-test.md` には足していない —— ③ の理由は 5 節の注）
+
+```gherkin
+Feature: 通知の頭の印（BGQA83 の問 8）
+  Scenario: 受け付けなかった通知と注意付きで受け付けた通知は、頭の印で分かれる
+    Given 文書を開いている
+    When 人が、稼働する曜日が 1 つも無い暦を文書の暦にしようとする
+    Then GRS は、通知の頭に ⛔ を置く
+    When 人が、Agent API を無効にする
+    Then GRS は、RS-20 の通知の頭に ⚠️ を置く
+    And 2 つの通知の頭の印のツールチップは、辞書の印の名である
+
+Feature: ファイルへ書くどの入口も、上書きの問いに答えた後に次の保存を受ける（表 T-290）
+  Scenario Outline: 遅延診断レポートを中身のあるファイルへ書き出す
+    Given 遅延診断レポートの窓を開いている
+    When 人が、IC-140 を押し、保存の選び窓で中身のあるファイルを選ぶ
+    Then GRS は、上書きの問いを出す
+    When 人が、問いに <答え> で答える
+    Then GRS は、選んだファイルの中身を <中身> にする
+    When 人が、Ctrl ＋ S を押す
+    Then GRS は、文書を保存し、「Writing to a file is not available here.」を告げない
+    Examples:
+      | 答え     | 中身             |
+      | Yes      | レポートの文字列 |
+      | No       | 前のまま         |
+      | Esc      | 前のまま         |
+
+Feature: 2 つ目のタブで断られた接続（BGQA83 の問 6）
+  Scenario: 別のタブが繋がっている間に、このタブで Agent API を押す
+    Given 1 つ目のタブが GRS Relay に繋がっている
+    When 人が、2 つ目のタブで Agent API を押し、GRS Relay が初めの接続を断る
+    Then GRS は、2 つ目のタブで RS-104 を告げ、繋ぎ直しを試みない
+
+Feature: WBS 番号（BGQA83 の問 2）
+  Scenario: 親を移したタスクだけ、WBS 番号を作り直す
+    Given MSPDI を取り込んだ文書で、「画面設計」の WBS は 1.1、「実装」の WBS は PRJ-2 である
+    When 人が、「画面設計」を「実装」の下へ移し、MSPDI へ書き出す
+    Then GRS は、「画面設計」の WBS に 2.1、WBSLevel に 2 を書く
+    And GRS は、「実装」の WBS に PRJ-2 を書く
+```
+
+## 2. 影響（`impact.py` と `induced.py` で測った。2026-12-25、develop `e64d9bf2`）
+
+```
+誘導部分グラフ（NT-1 NT-4 NT-5 T-037 T-233 RS-90 AG-12 U-60 U-61 U-62 T-103 IMPS-738 S-575 RS-51 OP-6
+  EX-2 DV-6 ET-32 PV-1 GO-7 IMPS-33 CV-9 S-189 S-603 RP-1 RP-4 T-222 LP-7 IMPS-1715 IMPS-1716 IMPS-1717
+  S-302 S-34 T-290 DI-4 QN-4 RW-20 IC-140 IC-169 MG-3 T-273）:
+  種 36 / 41 が仕様の対象（IMPS- の行 5 つはグラフの対象ではない）、種の間の辺 27、閉路 3
+  大きさ 2 : AG-12 RS-90      → 両方を 1 回の書き込みで書いた（AG-12 の ② の 1 文と RS-90 の場面の 1 文）
+  大きさ 3 : OP-6 RS-51 U-62  → U-62 だけを書いた（見出しの句）。OP-6・RS-51 は読んだだけ
+  大きさ 2 : IC-169 RW-20     → どちらも書いていない（T-290 の出来事が IC-169 と RW-20 を指す）
+```
+
+書く前の `impact.py`（指す要求 / 参照）: `NT-4` 0/3、`NT-5` 2/19、`T-233` 要求 46、`RS-90` 1/7、`AG-12` 4/125、`U-60` 4/22、`U-61` 6/33、`U-62` 5/27、`RS-51` 2/5、`OP-6` 7/15、`EX-2` 3/6、`DV-6` 1/1、`ET-32` 0/1、`PV-1` 1/6、`GO-7` 2/7、`CV-9` 5/38、`RP-1` 1/4、`RP-4` 0/2、`LP-7` 1/4、`S-302` 1/6、`S-34` 2/6、`T-290` 要求 7、`QN-4` 0/5、`RW-20` 3/9、`IC-140` 2/9、`IC-169` 3/6、`MG-3` 1/2。書いた後の数は 4 節。
+
+- 裁かれた行との突き合わせ（規則 02 の 1 節の「導いた条項」）: `JDG-1900`・`JDG-1901`（`RP-2`・`RP-3` の通路）・`JDG-4517`（`IMPS-1716`）・`JDG-300`・`JDG-4746`・`JDG-4747` を `rulings.md` で読んだ。本 CR の文はどれとも食い違わない。`IMPS-1716` と `RP-2`〜`RP-8` は変えない。
+- 外部契約: `GRS JSON` のスキーマは `Passthrough` の説明の文だけが変わる（型・鍵・必須は変わらない —— `grs-document.schema.json` の差分は `description` の 1 行）。Agent API・MCP の名は変わらない。
+- 画面の語: `RS-104`・`RS-105` の 2 つの項が増える。ほかの語は変わらない。
+
+## 3. 変えない範囲
+
+| 対象 | 理由 |
+| --- | --- |
+| `AG-12` の再接続の打ち切りと再接続の知らせ（問 5） | `JDG-4755` は別の CR が扱う |
+| 表 T-234 の `QN-4` の文 | 文書でないファイルの上書きの文は持ち主に問う（③ の 8） |
+| 辞書の `surfaces` の 3 つの語と印の名の項 | 生成器の名簿と同じ波で当てる（② の「3 つの面の見出し」、③ の 7） |
+| 用語集の `importReportDialog` の名 | ③ の 9 |
+| `GO-7`・`RP-2`〜`RP-8`・`IMPS-1716`・`S-189`・`S-302`・`S-34` | 指すだけ。値と文は変えない |
+| `08-10-test.md` | 新しい場面の番号は PR 163 の `SCN-168`〜`SCN-172` と重なりうるので、PR 163 が入った後に試験の波が足す |
+
+## 4. 数（実測）
+
+- 予測: 表 +1（`T-747`）、行 +12（`NK-1`〜`NK-5`・`IMPS-2104`〜`IMPS-2106`・`RS-104`・`RS-105`・`DV-16`・`DV-17`）、接頭辞 +1（`NK`）、UID +0、図 +0、場面 +0。書き換える行 12（`IMPS-738`・`EX-2`・`PV-1`・`IMPS-33`・`RP-1`・`LP-7`・`NT-4`・`NT-5`・`AG-12`・`U-60`〜`U-62` は 1 行ずつ、`MG-3`）、状態機械の升 1 と出来事 3。
+- 実測は 8 節（検査の結果）に貼る。
+
+## 5. 実装の分け方の案（ファイルが重ならない 3 つの波）
+
+| 波 | 中身 | 触るファイル（見込み。`grep` で測った 2026-12-25） | 待つもの |
+| --- | --- | --- | --- |
+| A 画面の言葉と印 | ① 辞書に印の名の節（例 `noticeMarks`、行は `NK-1`〜`NK-5`）を足し、名簿を表 T-747 から起こす ② `surfaces` の名簿に `U-60`〜`U-62` を足し、3 つの見出しの語を足す（ja「透かし解除」「差分確認」「インポート結果」、en「Watermark Unlock」「Difference Review」「Import Report」）③ 通知の 1 枚・`Import Report` の行・問いの頭に印を描き、名を `title` と `aria-label` に入れる（`IMPS-2104`・`IMPS-2105`）④ 3 つの面に見出しを描く | `tools/generate_display_words.py`、`docs/spec/_source/display-words.json`（印の名と見出しの項だけ）と生成物、`src/framework/dom-screen-surface/notices-drawing.ts`、`src/framework/dom-screen-surface/open-modals-drawing.ts`、`src/adapter/screen-renderer/open-modals.ts`、通知の値を組む所（`src/use-case/advance-screen-session/` の通知の値。生成の `notice-values.ts` の外） | 持ち主の答え（7 節の ❓ 1）—— 名を足す前に答えが要る。見出しは待たない |
+| B 描画の位置 | ① `LP-7` のマーカー ② `IMPS-2106` のラベルの隙間 ③ `RP-1` に当てる条件（後続がラベルを描いているか）④ `IMPS-33` の色の行の項目名の欄 | `src/entity/layout-engine/schedule-layout/label-placement.ts`、`src/entity/layout-engine/schedule-geometry/dependency-route.ts`（と呼ぶ `schedule-geometry.ts`）、`src/framework/dom-screen-surface/properties-panel-drawing.ts`・`color-field-drawing.ts` | 無い（PR 165 が `src/adapter/screen-renderer/properties-panel.ts` を直しているので、そのファイルは触らずに済む形にする） |
+| C 読み書きと状態 | ① 表 T-290: `IC-140`・`IC-169` を `documentFileWriteAsked` で送り、`writeForm` に 2 つの値を足す ② （`RS-104` は本 CR が当てた）③ `RS-105`（起動時の通知の理由）④ 表示するタイムゾーンを 4 つに収める ⑤ MSPDI の `OutlineNumber` の持ち越しと `WBS`・`WBSLevel` の作り直し ⑥ `PV-1` の時刻 | `src/framework/single-html-shell/delay-diagnostics-report-window.ts`・`document-file-flow.ts`・`action-carry-out.ts`・`frame-loop.ts`・`single-html-shell.ts`・`outcome-notices-and-questions.ts`、`src/use-case/advance-screen-session/file-flow-values.ts`、`src/adapter/document-codec/mspdi-codec.ts`・`json-codec.ts`、`src/use-case/import-document/import-document.ts`、`src/use-case/edit-document/task-plan-actual.ts` | PR 164（`document-file-flow.ts`・`frame-loop.ts`）と PR 165（`frame-loop.ts`・`single-html-shell.ts`）が develop に入った後に枝を切る |
+
+- 3 つの波が同じファイルに触れるのは、波 A と C の通知の理由の名簿（生成物 `notice-values.ts`）だけで、どちらも原稿を変えずに読むだけである。
+- 試験: 1.2 の場面を、波ごとに仕様だけを読む試験にする。`08-10-test.md` の `SCN-` の番号は、PR 163 が入った後の試験の波が取る。
+- 生成の注意（規則 02 の 3.5）: 波 A は、辞書の節と生成器と読む側を 1 つのコミットで入れる。足した節を読む側が無いまま生成すると、名簿の検査が拒む。
+
+## 6. PR 163・PR 166 と重なる所
+
+| ファイル | 本 CR が触れた所 | PR 163 | PR 166 |
+| --- | --- | --- | --- |
+| `_source/glossary-tables.json`・`_assets/tbl-glossary.md` | `U-60`〜`U-62` の 3 行 | `HR-`・`IC-171`〜`IC-173`・`U-22`・`U-66` の行（別の行） | — |
+| `_source/state-machines.json`・`_assets/tbl-state-machines.md` | `fileFlow` の 3 つの出来事、`agentApi` の 1 枝 | `HF-`・タスクグループの木の行（別の領域） | — |
+| `_source/display-words.json`・生成物 | `reasons` に 2 項 | `icons` ほか（別の節） | — |
+| `_source/row-id-prefixes.json`・`tbl-row-id-prefixes.md` | `NK` の 1 項 | 接頭辞の件数の列 | — |
+| `spec-ch4-13.md` | `EX-2`・`MG-3` | `EX-` の別の行（1 行） | `EX-10` |
+| `changelog.md` | 末尾に 1 行 | 末尾に 1 行 | 末尾に 1 行 |
+
+取り込む側は、原稿を 3 つとも入れた後に `npm run gen` で生成物を刷り直す（生成物の衝突は原稿から解ける）。
+
+## 7. 持ち主に問うこと（❓ 3 つ、BOSS-Coordinator が次の GQA に束ねる）
+
+1. ❓ **印の名（ツールチップと支援技術向けの名）の語。** 案:
+
+   | 行 | 印 | ja | en |
+   | --- | --- | --- | --- |
+   | `NK-1` | ⛔ | できませんでした | Not done |
+   | `NK-2` | ⚠️ | 注意 | Caution |
+   | `NK-3` | ✅ | 済みました | Done |
+   | `NK-4` | 🔄 | GRS が変えました | Changed by GRS |
+   | `NK-5` | ❓ | 問い | Question |
+
+2. ❓ **文書でないファイル（遅延診断レポート・修正の記録・直す前のバックアップ）の上書きの問いの文。** 今は文書の保存向けの `QN-4`（「開いたときと同じ文書ではありません。上書きしますか？ 開いてから今までにファイルへ加えられた変更は失われます」）が出る。案（表 T-234 に `QN-20` を足す）: ja「選んだファイルには中身があります。上書きしますか？ 上書きすると、選んだファイルの今の中身は失われます」、en「The chosen file is not empty. Overwrite the chosen file? Overwriting loses the current contents of the chosen file.」
+3. ❓ **用語集の `Import Report` の日本語の名。** 見出しは「インポート結果」、用語集の名は「インポート報告ダイアログ」。案 a: 用語集を「インポート結果ダイアログ」に揃える ／ 案 b: 今のまま（見出しと用語集の名が違う）。
+
+## 8. 検査の結果（実測）
+
+すべて develop `e64d9bf2` の上で、2026-12-25 に測った。
+
+- 新しい行 ID（`git diff -U0 origin/develop -- docs/spec` の `+| ID` から `-| ID` を引いた）: `DV-16` `DV-17` `IMPS-2104` `IMPS-2105` `IMPS-2106` `NK-1`〜`NK-5` `RS-104` `RS-105` の 12 —— 予測どおり。書き換えた行は 15（同じ行 ID の消して足した組）。
+- 検査 5〜10 の数: 前 `tables=406  figures=33  rows=3690  uids=238`、後 `tables=407  figures=33  rows=3699  uids=238`（表 +1。検査の `rows` は `_assets` の生成した表の行を数えないので +9）。
+- `npm run gen:check`: `docs/development-records/test-inventory.md` が古いと言われたので `npm run gen:tests` で刷り直した。ほかは一致（`fig-components` と `view-*` の図は道具が無く確かめていない —— 本 CR は図に触れない）。⚠️ `npm run gen` の全体は、クラウドに `draw.py`（drawio-uml の技能）が無いので `gen:components` と `gen:relations` の図の段で止まる。残りの段は 1 つずつ走らせた。
+- `npm run typecheck`: exit 0。
+- `npx vitest run`: `Test Files  842 passed (842)` / `Tests  64863 passed | 53 expected fail | 24 skipped | 10 todo (64950)`。
+  - 1 回目は 4 ファイル 8 件が赤だった: 表 T-233 の行の数（90 → 92）と辞書の項の数（85 → 87）、`RS-90`・`RS-104`・`RS-105` の場面と語の指紋、表 T-296 の升（`RS-90` → `RS-104`）、原稿の升とコードの副作用の突き合わせ。場面と語は読み合わせてから指紋を書いた。試験を消した・飛ばした・弱めた所は無い。
+- `spec-graph-check`（`bash .claude/skills/spec-graph-check/check.sh`）: 前 `red: 58`、後 `red: 37 58 85 97`。
+  - 58 —— クラウドに基準のブラウザー `msedge` が無い（`CLAUDE.md` の 3.4、前と同じ）。
+  - 37 —— 表 T-037 の `NT-4`・`NT-5` の行が動いたので、辞書の作法の語（「起動時の保留中の用件」「注意付きで受け付けたとき」）と読み合わせよ、という赤。読み合わせた —— 2 つの語は直した行を今も言う。基準線を書くのは Integrator（`--write-baseline`）。
+  - 85 —— `grsApp`・`grsRelay` の入力（生成物と `agent-api-values.ts`）が変わったので版を上げよ、という赤。版の bump は Integrator。
+  - 97 —— 作りの無い行が 391 → 399（`NK-1`〜`NK-5`・`IMPS-2104`〜`IMPS-2106` の 8 行。5 節の波 A・B が作る）。基準線は Integrator。
+  - 途中で出て直した赤: 11（`IMPS-2106` が `S-34` の注を写した —— 写さずに指した）、22（② に OKPN・OMPV の段が無かった）、55（試験の注釈の密度が 319 → 320 bp —— 足した注釈を除いた）。
+- 個人情報の点検（`python tools/privacy_count.py --staged`）: commit の前に走らせ、PR の本文に数を書く。
+
+## 9. 再現
+
+```
+git fetch origin claude/project-thread-4brxx3
+git checkout claude/project-thread-4brxx3
+npm run gen:check
+bash .claude/skills/spec-graph-check/check.sh
+PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py NT-1 NT-4 NT-5 T-037 T-233 RS-90 AG-12 U-60 U-61 U-62 T-103 IMPS-738 S-575 RS-51 OP-6 EX-2 DV-6 ET-32 PV-1 GO-7 IMPS-33 CV-9 S-189 S-603 RP-1 RP-4 T-222 LP-7 IMPS-1715 IMPS-1716 IMPS-1717 S-302 S-34 T-290 DI-4 QN-4 RW-20 IC-140 IC-169 MG-3 T-273
+```
+
+## 10. 台帳への文案（Integrator が書き写す）
+
+`docs/development-records/rulings.md` の `JDG-4751`〜`JDG-4754`・`JDG-4756`〜`JDG-4761` の状態の欄:
+
+> 適用済（仕様）—— CR-915。コードは CR-915 の 5 節の波が当てる
+
+`docs/development-records/defects.md`:
+
+- `DFC-2569`・`DFC-3587`・`DFC-2570`・`DFC-4027`・`DFC-787`・`DFC-750`・`DFC-3504`・`DFC-4034`・`DFC-4026`・`DFC-2706`・`DFC-2707`: 「CR-915 が仕様を当てた（BGQA83）。コードは CR-915 の 5 節の波 A〜C」
+- 新しい不具合（PR 164 の Verifier の案を本 CR の直しに合わせた）: 「遅延診断レポートの Markdown の書き出し（`IC-140`）と修正の記録の TSV（`IC-169`）で中身のあるファイルを選ぶと、上書きの問い（`QN-4`）にどう答えても何も書かれず、その後はページを読み直すまで保存・書き出し・開くが全部「Writing to a file is not available here.」で失敗する。原因: 2 つの入口が `fileFlow/documentFileWriteAsked` を通らず、`fileOperationStateMachine` が `idle` のまま問いが立つので、答えが書き込みに届かない。CR-915 が表 T-290 を直した（仕様）。コードは波 C。直す前から有る」
+
+検査の基準線（Integrator が取り込むときに）:
+
+- 検査 37: `NT-4`・`NT-5` の語は読み合わせ済み —— `--write-baseline` で指紋を書き直す。
+- 検査 97: `below-unbuilt` の基準を 391 → 399 にする（`NK-1`〜`NK-5`・`IMPS-2104`〜`IMPS-2106`。5 節の波 A・B が作ると戻る）。
+- 検査 85: `grsApp`・`grsRelay` の版を上げる（`node tools/artifact_versions.mjs bump grsApp`・`bump grsRelay`）。

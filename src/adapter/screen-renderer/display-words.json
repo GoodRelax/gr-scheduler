@@ -3900,6 +3900,17 @@
    }
   },
   {
+   "specTableRowId": "RS-105",
+   "text": {
+    "ja": "このブラウザーで前に有効にしたので、Agent API が有効です",
+    "en": "The Agent API is on, as set earlier in this browser."
+   },
+   "nextStep": {
+    "ja": "無効にするときは「Agent API」を押してください",
+    "en": "To turn the Agent API off, press Agent API."
+   }
+  },
+  {
    "specTableRowId": "RS-20",
    "text": {
     "ja": "Agent API を無効にしても、既に渡した参照は取り消せません",
@@ -4216,6 +4227,17 @@
    "nextStep": {
     "ja": "AI に開く所を尋ね、AI が答えたアドレスを開き直してから「Agent API」を押してください",
     "en": "Ask the AI for the address to open, open the address again, then press Agent API."
+   }
+  },
+  {
+   "specTableRowId": "RS-104",
+   "text": {
+    "ja": "GRS Relay が接続を断りました",
+    "en": "GRS Relay refused the connection."
+   },
+   "nextStep": {
+    "ja": "別のタブで Agent API を有効にしているときは、別のタブの「Agent API」を押して無効にしてから、このタブの「Agent API」を押してください。ほかのときは、AI に開く所を尋ね、AI が答えたアドレスを開き直してください",
+    "en": "If the Agent API is on in another tab, press Agent API in the other tab to turn the Agent API off, then press Agent API in this tab. Otherwise, ask the AI for the address to open and open the address again."
    }
   },
   {

@@ -1232,6 +1232,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "NK",
+   "standsFor": "Notice Mark",
+   "meaning": {
+    "en": "One mark that heads a notification or a question, and the notifications and questions it heads",
+    "ja": "通知と問いの頭に置く印の 1 つと、その印を置く通知と問い"
+   },
+   "section": "T-747",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "NR",
    "standsFor": "",
    "meaning": {

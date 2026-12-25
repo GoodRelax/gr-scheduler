@@ -92,6 +92,7 @@ const AGENT_EFFECTS = [...ENABLING_EFFECTS, ...RELAY_EFFECTS]
 const STORE = { type: 'storeAgentApiEnabling' }
 const NOTICE_RS20 = { type: 'raiseNotice', reason: 'RS-20' }
 const NOTICE_RS90 = { type: 'raiseNotice', reason: 'RS-90' }
+const NOTICE_RS104 = { type: 'raiseNotice', reason: 'RS-104' }
 const NOTICE_RS100 = { type: 'raiseNotice', reason: 'RS-100' }
 const ASK_QN18 = { type: 'raiseRelayVersionQuestion' }
 const ASK_QN19 = { type: 'raisePageVersionQuestion' }
@@ -357,7 +358,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
       version,
       pageVersion,
       { to: 'waitingToRetry', guard: [notVersion, { name: 'isRefusedByRelay', not: true }] },
-      { to: 'unlinked', guard: [notVersion, { name: 'isRefusedByRelay' }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+      { to: 'unlinked', guard: [notVersion, { name: 'isRefusedByRelay' }], effect: 'raiseNotice', effectArgument: 'RS-104' },
     ])
     expect(t['relayLinkClosed']?.['retrying']).toMatchObject([
       version,
@@ -471,7 +472,7 @@ const RELAY_CELLS: readonly RelayCell[] = [
   ['opening x relayLinkClosed(true) -> unlinked, no notice, no retry', relayState('opening'), closed(true), relayState('unlinked'), []],
   ['opening x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('opening'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ['linked x relayLinkClosed [not isRefusedByRelay] -> waitingToRetry(0) / entry startRelayRetryTimer(1 s)', relayState('linked'), closed(false), relayState('waitingToRetry', 0), [retryTimer(1000)]],
-  ['linked x relayLinkClosed [isRefusedByRelay] -> unlinked / raiseNotice(RS-90)', relayState('linked'), closed(true), relayState('unlinked'), [NOTICE_RS90]],
+  ['linked x relayLinkClosed [isRefusedByRelay] -> unlinked / raiseNotice(RS-104)', relayState('linked'), closed(true), relayState('unlinked'), [NOTICE_RS104]],
   ['linked x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('linked'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ['waitingToRetry(0) x relayRetryDelayPassed -> retrying(1) / entry openRelaySocket', relayState('waitingToRetry', 0), DELAY_PASSED, relayState('retrying', 1), [OPEN_SOCKET]],
   ['waitingToRetry(1) x relayRetryDelayPassed -> retrying(2) / entry openRelaySocket', relayState('waitingToRetry', 1), DELAY_PASSED, relayState('retrying', 2), [OPEN_SOCKET]],
@@ -791,7 +792,7 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
     }
     const refused = relayRun(relayState('unlinked'), [OPEN_ASKED, OPENED, closed(true)])
     expect(refused.last).toEqual({ kind: 'unlinked' })
-    expect(refused.effects).toEqual([OPEN_SOCKET, NOTICE_RS90])
+    expect(refused.effects).toEqual([OPEN_SOCKET, NOTICE_RS104])
   })
 
   // Spec: AG-12, FR-065
@@ -813,10 +814,10 @@ describe('CR-890 / AG-12 (2): the page counts as linked only after GRS Relay adm
     expect(run.effects).toEqual([OPEN_SOCKET])
   })
 
-  it('a second page the relay refuses with 1008 never reaches admitted and tells RS-90', () => {
+  it('a second page the relay refuses with 1008 never reaches admitted and tells RS-104', () => {
     const run = relayRun(relayState('unlinked'), [OPEN_ASKED, OPENED, closed(true)])
     expect(run.kinds).not.toContain('admitted')
-    expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
+    expect(noticesOf(run.effects)).toEqual([NOTICE_RS104])
   })
 
   it('an admitted link that drops leaves admitted at once and is admitted again when a retry is admitted', () => {

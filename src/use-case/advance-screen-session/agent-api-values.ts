@@ -21,7 +21,7 @@ export interface AgentApiValuesEventCarried {
 
 export type AgentApiValuesEffect =
   | { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice' | 'startRelayRetryTimer'> }
-  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' | 'RS-100' }
+  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' | 'RS-100' | 'RS-104' }
   | { readonly type: 'startRelayRetryTimer'; readonly delayMs: number }
 
 // <generated -- do not edit by hand>
@@ -169,6 +169,7 @@ const LINKED: AgentApiRelayLinkState = { kind: 'linked' }
 const ADMITTED: AgentApiRelayLinkState = { kind: 'admitted' }
 const RELAY_LOST: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-90' }
 const RELAY_NOT_REACHED: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-100' }
+const RELAY_REFUSED_FIRST_LINK: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-104' }
 const RELAY_OF_OLDER_VERSION: AgentApiValuesEffect = { type: 'raiseRelayVersionQuestion' }
 const PAGE_OF_OLDER_VERSION: AgentApiValuesEffect = { type: 'raisePageVersionQuestion' }
 
@@ -238,7 +239,7 @@ function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClos
     case 'opening':
       return relayLinkStep(values, UNLINKED, AGENT_API_VALUES_GUARDS.isTryAimedByDialog(values) ? [RELAY_NOT_REACHED] : NO_EFFECTS)
     case 'linked':
-      return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_LOST]) : freshRetryStep(values)
+      return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_REFUSED_FIRST_LINK]) : freshRetryStep(values)
     case 'retrying':
     case 'relinked':
       return retryOrGiveUp(values, link.triesMade)

@@ -157,6 +157,7 @@ export type ReasonRow =
   | 'RS-96'
   | 'RS-16'
   | 'RS-19'
+  | 'RS-105'
   | 'RS-20'
   | 'RS-21'
   | 'RS-22'
@@ -187,6 +188,7 @@ export type ReasonRow =
   | 'RS-52'
   | 'RS-89'
   | 'RS-90'
+  | 'RS-104'
   | 'RS-53'
   | 'RS-54'
   | 'RS-55'
@@ -307,6 +309,7 @@ export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner
   'RS-96': 'NT-1',
   'RS-16': 'NT-5',
   'RS-19': 'NT-4',
+  'RS-105': 'NT-4',
   'RS-20': 'NT-5',
   'RS-21': 'NT-1',
   'RS-22': 'NT-5',
@@ -337,6 +340,7 @@ export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner
   'RS-52': 'NT-3',
   'RS-89': 'NT-3',
   'RS-90': 'NT-5',
+  'RS-104': 'NT-3a',
   'RS-53': 'NT-1',
   'RS-54': 'NT-1',
   'RS-55': 'NT-1',
@@ -424,6 +428,7 @@ export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'h
   'RS-96': 'show',
   'RS-16': 'report',
   'RS-19': 'hide',
+  'RS-105': 'show',
   'RS-20': 'show',
   'RS-21': 'show',
   'RS-22': 'hide',
@@ -454,6 +459,7 @@ export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'h
   'RS-52': 'report',
   'RS-89': 'show',
   'RS-90': 'show',
+  'RS-104': 'show',
   'RS-53': 'hide',
   'RS-54': 'autoDismiss',
   'RS-55': 'hide',
@@ -541,6 +547,7 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'RS-96': 'RS-96',
   'RS-16': 'RS-16',
   'RS-19': 'RS-19',
+  'RS-105': 'RS-105',
   'RS-20': 'RS-20',
   'RS-21': 'RS-21',
   'RS-22': 'RS-22',
@@ -571,6 +578,7 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
   'RS-52': 'RS-52',
   'RS-89': 'RS-89',
   'RS-90': 'RS-90',
+  'RS-104': 'RS-104',
   'RS-53': 'RS-53',
   'RS-54': 'RS-54',
   'RS-55': 'RS-55',
