@@ -32,6 +32,7 @@ import {
   type ScheduleData,
   type Task,
   type WorkingCalendar,
+  workingCalendarOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
 import { acceptedEdit, refusedEdit, reject, settingsOf, withOptional } from './edit-document'
@@ -61,6 +62,7 @@ type LastDayCheck =
 /** @purity pure */
 function settledLastDay(within: WorkingCalendar, start: CalendarDay, lastDay: CalendarDay,
                         floor: CalendarDay): LastDayCheck {
+  if (compareDays(lastDay, start) < 0) return { ok: true, lastDay }
   const length = actualLengthOf(within, start, lastDay)
   if (length < 0) return { ok: false, length }
   return { ok: true, lastDay: compareDays(lastDay, floor) < 0 ? floor : lastDay }
@@ -349,6 +351,7 @@ function minuteCheckedLastText(within: WorkingCalendar, task: Task, actualStart:
   const from = instantOnSide(within, actualStart, startSideOf(task))
   const to = instantOnSide(within, lastText, 'finish')
   if (from === null || to === null) return { ok: true, text: lastText }
+  if (to < from) return { ok: true, text: lastText }
   const minutes = actualMinutesOf(within, from, to)
   if (minutes < 0) return reversedActual(`${minutes} worked minutes`)
   if (!isTimeOfDayVisible || to >= from + TYPED_FLOOR_MINUTES) return { ok: true, text: lastText }
@@ -369,6 +372,50 @@ function placedLastDayText(document: Document, task: Task, within: WorkingCalend
     : textOfFinishSide(settled.lastDay, projectOf(document.scheduleData))
   if (milestone) return { ok: true, text }
   return minuteCheckedLastText(within, task, actualStart, text, isTimeOfDayVisibleOf(settingsOf(document)))
+}
+
+type ActualEnds = Pick<Task, 'milestone' | 'actualStart' | 'actualFinish' | 'stop'>
+
+// Spec: IV-21, IMPS-403
+/** @purity pure */
+function actualSpanMinutesOf(within: WorkingCalendar, task: ActualEnds): number | null {
+  const end = task.actualFinish ?? task.stop
+  if (task.actualStart === undefined || end === undefined) return null
+  const from = instantOnSide(within, task.actualStart, startSideOf(task))
+  const to = instantOnSide(within, end, 'finish')
+  return from === null || to === null ? null : to - from
+}
+
+/** @purity pure */
+function isActualEndsSame(before: ActualEnds, after: ActualEnds): boolean {
+  return before.actualStart === after.actualStart && before.actualFinish === after.actualFinish
+    && before.stop === after.stop
+}
+
+// Spec: IMPS-403, IV-21, RS-88
+// Why: one judge after every command, so no entrance (drag, panel, fix proposals, Agent API) is missed.
+/** @purity pure */
+export function actualOrderRefusalOf(before: Document, after: Document, command: string): Refusal | null {
+  const was = before.scheduleData.tasks ?? []
+  const now = after.scheduleData.tasks ?? []
+  if (was === now) return null
+  let wasByUid: ReadonlyMap<number, Task> | null = null
+  let withinBefore: WorkingCalendar | null = null
+  let withinAfter: WorkingCalendar | null = null
+  for (const [index, task] of now.entries()) {
+    if (was[index] === task) continue
+    wasByUid ??= new Map(was.map((one) => [one.uid, one]))
+    const held = wasByUid.get(task.uid)
+    if (held !== undefined && isActualEndsSame(held, task)) continue
+    withinAfter ??= workingCalendarOf(after.scheduleData)
+    const span = actualSpanMinutesOf(withinAfter, task)
+    if (span === null || span >= 0) continue
+    withinBefore ??= workingCalendarOf(before.scheduleData)
+    const heldSpan = held === undefined ? null : actualSpanMinutesOf(withinBefore, held)
+    if (heldSpan !== null && heldSpan < 0 && span >= heldSpan) continue
+    return reject(command, 'IV-21', `the actual of task ${task.uid} would end ${-span} minutes before it starts`)
+  }
+  return null
 }
 
 // Spec: CM-13, FR-010, FR-103, IMPS-387, IMPS-406
