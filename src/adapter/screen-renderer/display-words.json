@@ -5043,6 +5043,13 @@
    }
   },
   {
+   "specTableRowId": "QN-20",
+   "text": {
+    "ja": "選んだファイルには中身があります。上書きしますか？ 上書きすると、選んだファイルの今の中身は失われます",
+    "en": "The chosen file is not empty. Overwrite the chosen file? Overwriting loses the current contents of the chosen file."
+   }
+  },
+  {
    "specTableRowId": "QN-8",
    "text": {
     "ja": "この操作を続けますか？ 元に戻せない変更が起きます",

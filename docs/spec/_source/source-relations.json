@@ -199,12 +199,12 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "QN",
    "fields": {
-    "specTableRowId": 16
+    "specTableRowId": 17
    },
    "prefixes": [
     "QN"
    ],
-   "count": 16
+   "count": 17
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -935,7 +935,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 27
+   "count": 30
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1105,7 +1105,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 161
+   "count": 169
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1120,7 +1120,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 12
+   "count": 15
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1131,6 +1131,11 @@
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/_source/settings.json",
    "count": 24
+  },
+  {
+   "from": "docs/spec/_source/notice-reasons.json",
+   "to": "docs/spec/_source/state-machines.json",
+   "count": 1
   },
   {
    "from": "docs/spec/_source/property-items.json",
@@ -1225,7 +1230,7 @@
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 191
+   "count": 192
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1625,7 +1630,7 @@
    "EL": 21,
    "EN": 9,
    "EP": 25,
-   "EX": 16,
+   "EX": 19,
    "EZ": 12,
    "FA": 26,
    "FD": 9,
@@ -1637,6 +1642,7 @@
    "G": 14,
    "GA": 23,
    "GD": 7,
+   "GK": 3,
    "GO": 11,
    "GP": 7,
    "GR": 14,
@@ -1808,7 +1814,7 @@
    "X": 5
   },
   "docs/spec/_source/notice-reasons.json": {
-   "QN": 16,
+   "QN": 17,
    "RS": 94
   },
   "docs/spec/_source/property-items.json": {

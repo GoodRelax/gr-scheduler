@@ -277,6 +277,7 @@ export type QuestionRow =
   | 'QN-17'
   | 'QN-18'
   | 'QN-19'
+  | 'QN-20'
   | 'QN-8'
 
 // Spec: T-037
@@ -668,6 +669,7 @@ export const QUESTION_DISPLAY_OF_ROW: Readonly<Record<QuestionRow, 'ask' | 'askO
   'QN-17': 'ask',
   'QN-18': 'ask',
   'QN-19': 'ask',
+  'QN-20': 'ask',
   'QN-8': 'ask',
 }
 // </generated>
