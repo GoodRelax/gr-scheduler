@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 558 | 7150 | 12 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 559 | 7158 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 215 | 1448 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 293 | 5116 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1093 | 13838 | 15 | 1 | 14 | 7 |
+| **all** | | | 1094 | 13846 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -54,12 +54,12 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/system/press/press-a5-about-page.test.ts` | DFC-3110 |
 | `tests/unit/dfc-4048-a-clock-reading-is-not-found-inside-another-reading.test.ts` | DFC-4048 |
 
-## 5. Expected-to-fail cases (15)
+## 5. Expected-to-fail cases (13)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 12 of 15.
+named either way: 10 of 13.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
@@ -68,8 +68,6 @@ named either way: 12 of 15.
 | `tests/contract/cr-757-fo-17-the-settings-row-asks-then-moves.test.ts` | UN-13 / FR-159: ${FR_159_ONE_UNDO} -- S-77 scrollDate is back too | none |
 | `tests/contract/cr-757-qn-15-wh-11-what-the-question-shows.test.ts` | a dateless milestone (read as 17:00, the end of the last span) is not counted outside a... | none |
 | `tests/contract/cr-757-qn-15-wh-11-what-the-question-shows.test.ts` | a milestone written at 17:00 (its WT-5 default time) is not counted outside after the move | none |
-| `tests/contract/cr-909-fr-383-names-do-not-overlap.test.ts` | IMPS-2102: a name pulled to the left edge crosses nothing | none |
-| `tests/contract/cr-909-fr-383-names-do-not-overlap.test.ts` | FR-383 / OC-6: no name box crosses a lowered actual that runs past its plan end | none |
 | `tests/contract/document-invariants.contract.test.ts` | $row is reported for $member too | none |
 | `tests/contract/e24-paste-refused-while-several-task-groups-are-chosen.test.ts` | ${EDIT_PERMISSION_LANDS_ON_CHOSEN_TASK_GROUP} -- one Task from an editPermission task g... | DFC-730 |
 | `tests/contract/state-machine-gesture.contract.test.ts` | %s (DFC-687) | DFC-687 |
@@ -695,7 +693,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-894-a-pulled-label-answers-a-press.contract.test.ts` | 12 | - | - | T-022 | AS-1, GA-18, GR-10, GR-11, MK-13, PE-1, PE-8, PE-10, PK-7, PR-1, PR-16 | - | - | - | - |
 | `tests/contract/cr-905-the-grs-json-version-is-a-semver-version.contract.test.ts` | 18 | FR-073 | - | - | RS-25, RS-63, RS-64, RS-91 | - | - | - | - |
 | `tests/contract/cr-905-the-revision-ledger-gives-the-four-lower-bounds.contract.test.ts` | 6 | - | - | - | AG-1, AG-12 | - | - | - | - |
-| `tests/contract/cr-909-fr-383-names-do-not-overlap.test.ts` | 8 | FR-080, FR-093, FR-383 | - | - | OC-1, OC-2, OC-6, S-228 | - | - | 2: none, none | - |
+| `tests/contract/cr-909-fr-383-names-do-not-overlap.test.ts` | 8 | FR-080, FR-093, FR-383 | - | - | OC-1, OC-2, OC-6, S-228 | - | - | - | - |
+| `tests/contract/cr-910-lowered-actual-counts-across.test.ts` | 8 | FR-003, FR-049, FR-383 | - | - | OC-5, OC-6, S-228, ST-3 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |

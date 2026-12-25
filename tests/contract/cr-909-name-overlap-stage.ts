@@ -161,7 +161,7 @@ export function partsOf(task: TaskGeometry): readonly { readonly part: Part; rea
     if (box !== null) parts.push({ part: 'shape', box })
   }
   const actual = barBox(task.actual)
-  // Why: OC-6 counts the lowered actual of a line-only shape across only, so it is told apart from the other shapes.
+  // Why: the lowered actual of a line-only shape (OC-6) is told apart from the other shapes, so a crossing names it.
   const isLowered = task.shapeKind === 'arrow' || task.shapeKind === 'dumbbell'
   if (actual !== null) parts.push({ part: isLowered ? 'lowered actual' : 'shape', box: actual })
   if (task.marker !== null) {
