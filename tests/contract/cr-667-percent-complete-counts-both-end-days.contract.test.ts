@@ -183,7 +183,7 @@ const ENV: ScreenEnvironment = {
   propertyPanelWidth: 0,
 }
 
-const REGIONS = regionsFromScreen(ENV, SETTINGS)
+const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
 
 const ROOT: ScreenSession = {
   ...emptyScreenSession,

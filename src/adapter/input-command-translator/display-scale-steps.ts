@@ -6,7 +6,6 @@
 import { taskGroupAnchorIn, taskGroupPlacesAtZoomY } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   displayRatioOf,
-  drawnSettingsOf,
   regionsAtDisplayScale,
   type ScreenRect,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -71,8 +70,8 @@ function centerOf(area: ScreenRect): { readonly x: number; readonly y: number } 
 /** @purity pure */
 function taskGroupAreaWidthAt(context: InputContext, next: DisplayScale): number {
   const settings = settingsOf(context.document)
-  const held = settingOr(drawnSettingsOf(settings), 'taskGroupPanelWidthPx')
-  const moved = settingOr(drawnSettingsOf({ ...settings, displayScaleRatio: next }), 'taskGroupPanelWidthPx')
+  const held = context.regions.taskGroupPanel.width
+  const moved = regionsAtDisplayScale(context.regions, settings, next, (context.document.scheduleData.taskGroups ?? []).length).taskGroupPanel.width
   return context.regions.taskGroupArea.width + held - moved
 }
 
@@ -93,7 +92,7 @@ function displayScaleWrites(
   const seat = scrolledAnchor(context, 0, 0)
   const day = dayAnchorAt(context, centerX - taskGroupAreaWidthAt(context, next) / 2 / (after / before))
   const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
-  const afterRegions = regionsAtDisplayScale(context.regions, settings, next)
+  const afterRegions = regionsAtDisplayScale(context.regions, settings, next, (context.document.scheduleData.taskGroups ?? []).length)
   // Trap: ask PI-5 at the new ratio; the band is not linear in it, so no arithmetic answers.
   const on = zoomOnScreen(context)
   const afterTaskGroups = taskGroupPlacesAtZoomY(

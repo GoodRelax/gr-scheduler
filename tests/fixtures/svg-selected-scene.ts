@@ -11,7 +11,7 @@ import { SCREEN, sceneOf, scheduleOf, type SceneWish } from '../unit/cr-430-cros
 export const svgSelecting = (wish: SceneWish, selection: Selection): string => {
   const scene = sceneOf(wish)
   const schedule = scheduleOf(wish)
-  const regions = regionsFromScreen(SCREEN, scene.settings)
+  const regions = regionsFromScreen(SCREEN, scene.settings, 0)
   const layout = layoutFromSchedule(schedule, scene.settings, regions)
   const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, selection, wish.dualCursor ?? null)
   return svgFromSchedule(

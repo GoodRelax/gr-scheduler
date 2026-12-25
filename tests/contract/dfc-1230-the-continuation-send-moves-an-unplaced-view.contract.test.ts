@@ -180,7 +180,7 @@ const documentOf = (settings: Loose): Document =>
     scheduleData: SCHEDULE,
   }) as unknown as Document
 
-const REGIONS: Regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, TEMPLATE_SETTINGS as unknown as Settings)
+const REGIONS: Regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, TEMPLATE_SETTINGS as unknown as Settings, 0)
 
 interface Scene {
   readonly stored: Loose
@@ -194,7 +194,7 @@ interface Scene {
 // Why: the picture is laid out at the place the view is drawn from (`drawn`), while the document the
 // translator reads holds what is stored (`stored`) -- for the template, no place at all.
 const sceneOf = (stored: Loose, drawn: Loose): Scene => {
-  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, drawn as unknown as Settings)
+  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, drawn as unknown as Settings, 0)
   const layout = layoutFromSchedule(SCHEDULE, drawn as unknown as Settings, regions)
   const geometry = geometryFromLayout(SCHEDULE, drawn as unknown as Settings, layout, regions, emptySelection(), null)
   const context = {

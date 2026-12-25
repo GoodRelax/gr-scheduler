@@ -25,7 +25,7 @@ import {
   schemaNotes,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
-import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './websocket-link'
+import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
 import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent, FIRST_ADMISSION_MEMORY, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, localIsoTimeOf, refusalLogLineOf, type AdmissionMemory, type PageAdmission, type PresentedKey, type RelayVersions } from './page-admission'
 
 export interface McpRelayOptions extends DefaultBrowserOptions {

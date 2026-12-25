@@ -144,7 +144,7 @@ const settingsOf = (document: Document): DocumentSettings => document.documentSe
 
 const layoutOf = (document: Document, shown: readonly number[] | null): ScheduleLayout => {
   const settings = settingsOf(document)
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   return layoutFromSchedule(document.scheduleData, settings, regions, undefined, undefined, shown === null ? null : new Set(shown))
 }
 
@@ -158,7 +158,7 @@ const FAMILIES: ParentTaskFamilies = {
 
 const geometryOf = (document: Document, shown: readonly number[] | null): DrawnGeometry => {
   const settings = settingsOf(document)
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutOf(document, shown)
   return geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null, undefined, FAMILIES)
 }

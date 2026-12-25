@@ -27,7 +27,7 @@ const SETTINGS = {
   },
   taskPlacementDirection: 'topToBottom',
 } as unknown as DocumentSettings
-const REGIONS = regionsFromScreen(SCREEN, SETTINGS)
+const REGIONS = regionsFromScreen(SCREEN, SETTINGS, 0)
 const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)
 

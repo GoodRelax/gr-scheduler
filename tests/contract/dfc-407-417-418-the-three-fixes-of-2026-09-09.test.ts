@@ -102,7 +102,7 @@ const draw = (schedule: ScheduleData, over: Readonly<Record<string, unknown>> = 
     displayScaleRatio: DEFAULT_DISPLAY_SCALE,
     ...over,
   })
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   return {

@@ -137,7 +137,7 @@ function titleLeftInTheExport(items: AppHeaderItems): number {
   } as unknown as ScreenView
   const scene: ExportScene = {
     svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
-    regions: regionsFromScreen({ width: 1920, height: 1080, appHeaderHeight: 37, scrollbarThickness: 8, propertyPanelWidth: 0 }, SETTINGS),
+    regions: regionsFromScreen({ width: 1920, height: 1080, appHeaderHeight: 37, scrollbarThickness: 8, propertyPanelWidth: 0 }, SETTINGS, 0),
     screenView: view,
     settings: SETTINGS,
     themePreference: 'light',

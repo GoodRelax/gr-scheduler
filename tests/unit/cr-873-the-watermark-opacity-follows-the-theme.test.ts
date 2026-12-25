@@ -47,7 +47,7 @@ const WISH: SceneWish = { tasks: [taskOf({ uid: 1, name: 'one', start: day(2), f
 const pictureIn = (themePreference: 'light' | 'dark'): string => {
   const scene = sceneOf(WISH)
   const schedule = scheduleOf(WISH)
-  const regions = regionsFromScreen(SCREEN, scene.settings)
+  const regions = regionsFromScreen(SCREEN, scene.settings, 0)
   const layout = layoutFromSchedule(schedule, scene.settings, regions)
   const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, scene.selection, null)
   return svgFromSchedule(

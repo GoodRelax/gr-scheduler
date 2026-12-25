@@ -956,7 +956,7 @@ export function screenViewFromRegions(
     frame: screenFrameFromRegions(regions, settings, session, readings),
     appHeaderItems: appHeaderItemsFromDocument(schedule, settings, session, readings),
     taskGroupPanel: withRulerAbbreviations(
-      taskGroupPanelFromSchedule(schedule, settings, selection, session, readings),
+      taskGroupPanelFromSchedule(schedule, settings, selection, session, readings, regions.taskGroupPanel.width),
       rulerAbbreviationsOf(regions, schedule, settings, language),
     ),
     propertiesPanel: propertiesPanelFromSelection(schedule, settings, selection, session, readings),

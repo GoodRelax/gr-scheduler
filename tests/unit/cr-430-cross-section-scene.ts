@@ -369,7 +369,7 @@ export const sceneOf = (wish: SceneWish): Scene => {
     ...(wish.settings ?? {}),
   })
   const schedule = scheduleOf(wish)
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection =
     wish.selectTaskUid == null
