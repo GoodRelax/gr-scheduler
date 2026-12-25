@@ -1316,7 +1316,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ParentPath` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#ParentPath` | -- | type ParentPath = keyof typeof childOrder.parents |
 | `passthroughOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#passthroughOf` | -- | function passthroughOf(element: XmlElement, path: string, consumed: readonly string[]): Passthrough \| undefined |
 | `PlacedChild` | file only | interface | `src/adapter/document-codec/mspdi-child-placement.ts#PlacedChild` | -- | interface PlacedChild |
+| `projectPassthroughOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#projectPassthroughOf` | -- | function projectPassthroughOf(root: XmlElement, consumed: readonly string[]): Passthrough \| undefined |
 | `writtenChildren` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenChildren` | -- | function writtenChildren( path: string, named: readonly PlacedChild[], passthrough: Passthrough \| undefined, ): readonly XmlElement[] |
+| `WrittenLists` | file only | interface | `src/adapter/document-codec/mspdi-child-placement.ts#WrittenLists` | -- | interface WrittenLists |
+| `writtenLists` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenLists` | -- | function writtenLists( lists: readonly (readonly [string, readonly XmlElement[]])[], carried: Passthrough \| undefined, namespaceKey: string, ): WrittenLists |
 | `writtenMspdiElement` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenMspdiElement` | -- | function writtenMspdiElement(name: string, element: MspdiElement, path: string): XmlElement |
 | `BYTE_ORDER_MARK` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#BYTE_ORDER_MARK` | -- | const BYTE_ORDER_MARK = '\uFEFF' |
 | `childOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#childOf` | -- | function childOf(element: XmlElement, name: string): XmlElement \| null |
@@ -2869,4 +2872,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1308 name(s) leave through a public entry (678 of them published by table T-064), 1286 more are exported by a file and not by its entry.
+Totals: 1308 name(s) leave through a public entry (678 of them published by table T-064), 1289 more are exported by a file and not by its entry.
