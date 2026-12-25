@@ -2,9 +2,10 @@
 
 > 状態: ⭐ **仕様を当てた。コードは 2 か所だけ変えた（`RS-104` の 1 枝と `RS-105` の 1 升 —— 下の注）。ほかの実装は 5 節の Implementer の 3 つの波が行う**。 —— 2026-12-25、Projects の Designer のスレッド「不具合の直し方の答えを仕様にする」（枝 `claude/project-thread-4brxx3`、develop `e64d9bf2` から）。
 > 当てる裁定: `JDG-4751`〜`JDG-4754`・`JDG-4756`〜`JDG-4761`（BGQA83 の問 1〜4・6〜11）、BGQA83 の「決まったこと」の `DFC-2706`・`DFC-2707`、PR 164 の Verifier の指摘「遅延診断レポートの書き出しの穴」。
+> 🔄 *2026-12-25 の 3 巡目: BGQA84 の問 3・4・5-1〜5-3・6 の答えを当てた（12 節）。コードは変えていない。*
 > 🔄 *2026-12-25 の 2 巡目: PR 169 の Reviewer の指摘（A-1〜A-3・B-1〜B-3・検査 66・71）と BOSS-Coordinator の決め（B-1 の印の当て方）を当てた。変えた所は 11 節にまとめた。*
 > ⛔ 入れない: `JDG-4755`（問 5、GRS Relay の再接続）は別の CR が扱う。
-> 新しい ID（2026-12-25 19:20Z に develop `e64d9bf2` と開いている PR #158・#160〜#166 の差分で測り直した。どれも空いていた）: 表 `T-747`、行 ID の接頭辞 `NK`（`NK-1`〜`NK-5`）、`IMPS-2104`〜`IMPS-2106`、表 T-233 の `RS-104`・`RS-105`、表 T-059 の `DV-16`・`DV-17`、*2 巡目に `S-189a`（表 T-206）*。CR の番号は BOSS-Coordinator の見込み（CR-915）であり、Integrator が確かめる。
+> 新しい ID（2026-12-25 19:20Z に develop `e64d9bf2` と開いている PR #158・#160〜#166 の差分で測り直した。どれも空いていた）: 表 `T-747`、行 ID の接頭辞 `NK`（`NK-1`〜`NK-5`）、`IMPS-2104`〜`IMPS-2106`、表 T-233 の `RS-104`・`RS-105`、表 T-059 の `DV-16`・`DV-17`、*2 巡目に `S-189a`（表 T-206）、3 巡目に表 `T-748`・接頭辞 `GK`（`GK-1`〜`GK-3`）・`EX-17`〜`EX-19`・表 T-234 の `QN-20`*。CR の番号は BOSS-Coordinator の見込み（CR-915）であり、Integrator が確かめる。
 > 触ってよいファイル（始めに決めた。ほかは読むだけ）: 本 CR、`docs/spec/` の下の 1 節の表のファイル、`npm run gen` が書き直す生成物（`src/adapter/screen-renderer/display-words.json`・`src/adapter/screen-renderer/image-to-grs-json-prompt.json`・`src/use-case/advance-screen-session/notice-values.ts`）、`docs/development-records/changelog.md` の末尾の 1 行。vitest が赤くなったので、後から 2 つを足した: `src/use-case/advance-screen-session/agent-api-values.ts`（1 巡目 3 行、2 巡目 5 行）と、原稿を読む試験 4 つと補助 1 つ（`tests/contract/` の `cr-712-the-display-manner-of-every-task-group.contract.test.ts`・`t-233-reason-words-tell-the-row.contract.test.ts`・`state-machine-agent-api.contract.test.ts`・`relay-link-harness.ts`）。
 > ⚠️ コードを変えた理由（規則 02 の 3.5）: 試験 `tests/contract/cr-767-wave-3-generated-judgments.contract.test.ts` は、状態機械の原稿の升ごとに、コードが同じ副作用を出すかを確かめる。原稿の `linked` × `relayLinkClosed` [`isRefusedByRelay`] の升を `RS-104` にすると、コードを直すまでこの試験が赤のまま残り、本 PR だけでは develop に入れられない。⇒ 升を読むコードの 3 行（副作用の型に `RS-104` を足し、その升の副作用を `RS-104` にする）を同じコミットに入れた。*2 巡目に、同じ理由で `disabled` × `rememberedEnablingLoaded` [`isRememberedEnabled`] の升に `RS-105` を足し、読むコード（副作用の型に `RS-105`、その升の副作用）を同じコミットに入れた（Reviewer の A-1）。* BOSS-Coordinator の「コードは変えません」から外れる所はこの 2 つだけである。
 > ⚠️ PR 163（`CR-913`）と同じファイル（`tbl-glossary.md`・`tbl-row-id-prefixes.md`・`tbl-state-machines.md`・`display-words.json`・`glossary-tables.json`・`state-machines.json`・`changelog.md`）に、PR 166（`CR-914`）と同じファイル（`spec-ch4-13.md`）に触れる。同じ行には触れない（6 節の表）。生成物は、取り込む側が原稿を合わせた後に `npm run gen` で刷り直す。
@@ -220,7 +221,7 @@ Feature: WBS 番号（BGQA83 の問 2）
 
 取り込む側は、原稿を 3 つとも入れた後に `npm run gen` で生成物を刷り直す（生成物の衝突は原稿から解ける）。
 
-## 7. 持ち主に問うこと（❓ 4 つ。*1〜3 は BGQA84 の問 5-1〜5-3、4 は問 6 に載った*）
+## 7. 持ち主に問うこと（*1〜4 は BGQA84 で答えが出た（12 節）。残りは 12.3 の ❓ 2 つ*）
 
 1. ❓ **印の名（ツールチップと支援技術向けの名）の語。** 案:
 
@@ -297,6 +298,9 @@ PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py NT-1 N
 - *検査 27（`machines:check`）: 手元で `npm run machines` を走らせ、`docs/spec/_assets/fig-sm-agentApiEnablingStateMachine.svg` を描き直す（`disabled` → `enabled` の `rememberedEnablingLoaded` の矢に `raiseNotice` が付いた）。*
 - *検査 66: `docs/development-records/perf-pending.md` に CR-915 を足す（`display-words.json` と描画の位置の波 B が速さに触れうる）。*
 
+- *3 巡目の基準線: 検査 37 は `T-234` の `QN-20` の新しい組（語は表の行と読み合わせた）も `--write-baseline` で記録する。検査 97 の `below-unbuilt` は 391 → 405（2 巡目の 8 に `GK-1`〜`GK-3`・`EX-17`〜`EX-19` の 6 を足す）。検査 66 は `image-to-grs-json-prompt.json` も触れた。*
+- *BGQA84 の問 5-3（用語集の改名）: BGQA84 の裁定の ID を振った後に、次の 1 行（タブ区切り、頭に見出しの行 `key language new basis reasonEn reasonJa`）で `PYTHONIOENCODING=utf-8 python tools/apply_glossary_renames.py record <rows.tsv>` を走らせ、`apply` と `npm run gen` を続ける: `importReportDialog` ／ `ja` ／ `インポート結果ダイアログ` ／ `<問 5-3 の JDG>` ／ `The owner aligned the name with the surface heading (BGQA84 Q5-3).` ／ `持ち主が面の見出し「インポート結果」に揃えた（BGQA84 の問 5-3）。`*
+
 ## 11. 2 巡目の直し（PR 169 の Reviewer の指摘、2026-12-25）
 
 | 指摘 | 直したこと | 変えた ID |
@@ -309,3 +313,67 @@ PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py NT-1 N
 | B-3 `IMPS-33` | 設定値 `S-189a`（33 %、波 B の測り）を足し、`IMPS-33` を「`S-189a` の割合、ただし行の幅から 1 段目と `S-190` を引いた幅を超えない」にした。根拠の文も「色の行だけ境目がずれる」に直した | `IMPS-33`、`S-189a` |
 | 検査 71 | `test-inventory.md` を刷り直した | — |
 | 検査 66 | 10 節に台帳の文を足した | — |
+
+## 12. 3 巡目 —— BGQA84 の答え（2026-12-26 05:20〜05:49 JST、オーナー）
+
+### 12.1 当てたこと
+
+| 問 | 答え | 直したこと | 変えた ID |
+| --- | --- | --- | --- |
+| 3 | b —— 終わりが始まりより前なら、いつも断る | `IMPS-402` を「長さ 0 のうち、終わりの瞬間が `actualStart` と同じものだけ床へ持ち上げる」にし、`IMPS-403` に「編集で置く終わりの瞬間が `actualStart` より前なら、長さが 0 でも拒み `RS-88` を告げる（時刻を表示しないときの前の日・休みの日も同じ）」を足した。`RS-88` の語（「実績の終了が実績の開始より前になるので、変えられません」）は答えにそのまま合うので変えない | `IMPS-402`・`IMPS-403` |
+| 4 | a —— 透明の後に色を選ぶと見える | 表 T-017b の `CV-9` に 4 文: 箱の塗りの透明は色を残して不透明度 0、不透明度 0 の間は透明の入口を囲む、不透明度 0 で色を選ぶと既定（`S-371` の 50、`S-375` の 100）に戻す、2 つの変更は 1 回の元に戻すで戻る | `CV-9` |
+| 5-1 | オーナーの語彙 | 表 T-747 に「印の名（ja ／ en）」の列: 失敗／Failed、警告／Warning、完了／Done、更新／Updated、確認／Confirmation。`Finish` を使わない理由を注に書いた | 表 T-747 |
+| 5-2 | a | 表 T-234 に `QN-20`（文書でないファイルの上書き）を足し、語を案の文にした。`DI-4` に「文書は `QN-4`、文書でないファイルは `QN-20`」 | `QN-20`、`DI-4` |
+| 5-3 | a | ⚠️ **当てていない**。用語集の名は `tools/apply_glossary_renames.py record` で改名を記録する決まりで、道具が裁定の ID（`JDG-`）を求める。BGQA84 の裁定の ID は Integrator が振るので、10 節の手順で Integrator が当てる | —（10 節） |
+| 6 | a に 4 つの条件 | `EX-17`（控えの鍵は例外なく `#` で始め、全数は表 T-748）・`EX-18`（書き出しは先頭の字 `#` で判じて書かない）・`EX-19`（前の文書の `xmlns` を `#xmlns` として読み、`#xmlns` を書く）、表 T-748（`GK-1` `#xmlns`・`GK-2` `#StopCountedFrom`・`GK-3` `#ImportedOutlineNumber`）と、知らない人が読んで分かる理由・例・守り方の注。`EX-15` の `xmlns` を `#xmlns` に。`ET-32` の説明（ja・en）を書き直し、en にオーナーの英文をそのまま入れた。`Agent API` の注（`readSchema` の `notes`）と MCP の初期化の案内に、同じ英文を 1 行ずつ足した | `EX-15`・`EX-17`〜`EX-19`、表 T-748、`ET-32`、`agent-api-members.json` の `schemaNotes` と `mcpInstructions` |
+
+### 12.2 問 6 で調べて決めたこと（覆してよい）
+
+1. **控えの鍵は 3 つだけ**。`src/` で `grs.passthrough` に要素でない鍵を書く所を探した（`grep` で `passthrough` に名を指して書く所を全部読んだ）。`mspdi-codec.ts` の `CARRIED_NAMESPACE`（`xmlns`、`Project`）と `STOP_COUNTED_FROM`（`#StopCountedFrom`、`Task`）の 2 つだけで、ほかの書き込み（`ActualDuration`・`ExtendedAttributes`・`ExtendedAttribute`）は MSPDI の要素の名である。これに本 CR の `#ImportedOutlineNumber` を足して 3 つ。
+2. **`xmlns` の読み替えは `IMPS-1016` と食い違わない**。`IMPS-1016` が禁じるのは、メジャーが下の文書を台帳の行で読み替えることである。前の文書はメジャーが同じ（1.x）なので、`IMPS-2097` のとおり版が同じ文書と同じに読む必要があり、`xmlns` を読まないと名前空間 URI が変わって往復が一致しない（`EX-15`）。⇒ `#xmlns` が無く `xmlns` があれば `xmlns` を読み、書くのは `#xmlns` だけ（`EX-19`）。両方あれば `#xmlns` を採る。
+3. **`grsJsonVersion` は 1.0.0 → 1.1.0（マイナー）にする**。スキーマの形（項目・型）は変わらない（`grs.passthrough` は今も任意の鍵を受ける）。新しい `GRS` は 1.0.0 の文書を意味を変えずに読む（`xmlns` を読む）。ただし新しい `GRS` が書く文書は、1.0.0 の `GRS` が知らない控えの鍵を持つので、パッチ（説明だけ）ではない。メジャーではないのは、1.0.0 の文書の言うことが 1 つも意味を失わないからである。⇒ 台帳（`grs-json-changes.json`）に 2 行: `{1.1.0, renamed, Project, xmlns, to: #xmlns}`、`{1.1.0, added, Task, #ImportedOutlineNumber, default: 無し}`。⚠️ 台帳の手書きのスキーマ（`docs/development-rules/manuscript-schemas/grs-json-changes.schema.json`）は `column` と `to` に `#` を許さないので、先頭の `#` を許す直しが要る。⚠️ 版を上げるのは、控えの鍵を書くコードと同じ波 C の巡で行う（規則 02 の 3.5、規則 10 の「1 つの変更要求の中で版を上げるのは 1 度だけ」、`dfc-2950` の試験の版と指紋の対、同じ段で `Agent API` の版をパッチで上げる —— 注の文が変わったため）。
+4. **古い β 版（1.0.0）で新しい文書を開いたときの影響**（コードを読んでの推定。試していない）: 1.1.0 は 1.0.0 の `GRS` には「読めない版」（`IMPS-1001`）で、`grs.passthrough` の鍵はどれもスキーマが受けるので読めなかった列は 0 になり、`RS-63`（最新版の入手の案内）を告げて開く（`IMPS-1008`）。その後で MSPDI へ書き出すと、1.0.0 の書き出しは `#StopCountedFrom` と `xmlns` だけを名で除くので、`#ImportedOutlineNumber` と `#xmlns` を要素の名として書き、XML として壊れたファイルになる。名前空間 URI も既定の URI に戻る。`GRS JSON` への保存は鍵を持ち回るので壊れない。
+
+### 12.3 推測で決めずに残したこと（❓ 2 つ、オーナーの裁定が要る）
+
+1. ❓ **古い β 版の壊れた書き出しを、版で防ぐか。** 案 a（推奨）: マイナー（1.1.0）のまま —— 古い β 版は `RS-63` で最新版を案内してから開く。書き出しが壊れるのは、案内を読まずに古い β 版で MSPDI へ書き出したときだけ。案 b: メジャー（2.0.0）に上げる —— 古い β 版は新しい文書を拒む（`IMPS-2094`）が、新しい `GRS` も 1.x の文書を全部拒み、変換のページへ案内する（`IMPS-2095`）。今ある利用者の文書が、変換するまで開けなくなる。
+2. ❓ **`Agent API` で控えの鍵を変える書き込みを、`GRS` が拒むか。** オーナーの英文は AI への頼みで、今の仕様は拒まない。案 a（推奨）: 今は拒まない（説明の文で頼むだけ）—— 拒むには新しい拒否の理由（外に出る名）が要り、別の CR で問う。案 b: 拒む —— 足す・変える・消すを、新しい拒否の理由で拒む。
+
+### 12.4 実装の波へ足すこと
+
+| 波 | 足すこと |
+| --- | --- |
+| A | 印の名の辞書の項に、表 T-747 の語（失敗／Failed ほか）を入れる |
+| B（案） | `CV-9` の 4 文（透明の後の色、元に戻す 1 回）—— 色の欄を直している波なので、BOSS-Coordinator が割り先を決める |
+| C | ⑧ `IMPS-402`・`IMPS-403` —— ⚠️ `tests/contract/dfc-554-gr-17-released-at-or-left-of-the-dummy-keeps-s-129.test.ts` の「休みの日に離すと床へ持ち上げる」2 件は、新しい `IMPS-403` では拒む（`RS-88`）ので、コードと同じ巡で裏返す（本 CR は前提の文の 1 つだけを新しい文に替えた）⑨ `QN-20` —— 表 T-290 の `overwriteQuestionRaised` の `carries` と `isOverwriteQuestion` の条件に `QN-20` を足す（原稿とコードを同じ巡で。`cr-767` が原稿の升とコードを突き合わせるので、本 CR は原稿の升を変えていない）、3 つの書き出しの問いを `QN-20` にする ⑩ `EX-17`〜`EX-19`: 書き出しの名簿（`withoutKeys` の `STOP_COUNTED_FROM`、`CARRIED_NAMESPACE` の分け方）を先頭の字 `#` の判定に替える、`xmlns` を `#xmlns` に改めて前の `xmlns` も読む、`#ImportedOutlineNumber` を取り込みで置く、コードの控えの鍵を表 T-748 と突き合わせて `#` の無い鍵・表に無い鍵を赤にする試験 ⑪ 版を 1.1.0 に（12.2 の 3）⑫ 条件 4 の試験（下の場面） |
+
+```gherkin
+Feature: 控えの鍵（BGQA84 の問 6）
+  Scenario Outline: # で始まる鍵は、どの道を通っても MSPDI に書かれず、値は変わらない
+    Given MSPDI を取り込んだ文書で、タスク「画面設計」の grs.passthrough が #ImportedOutlineNumber "1.1" と #StopCountedFrom を持ち、Project の grs.passthrough が #xmlns を持つ
+    When 人が <道> を通す
+    Then GRS JSON の 3 つの控えの鍵の値は変わらない
+    And MSPDI へ書き出したファイルは、名前が # で始まる要素を 1 つも持たず、根の名前空間 URI は取り込んだときの URI である
+    Examples:
+      | 道 |
+      | GRS JSON へ保存して開き直す |
+      | MSPDI へ書き出す |
+      | Agent API で文書を読み、別のタスクの名前を applyCommands で変える |
+
+  Scenario: 前の GRS が保存した文書の xmlns を読む
+    Given Project の grs.passthrough が xmlns "http://schemas.microsoft.com/project" を持ち、#xmlns を持たない GRS JSON
+    When 人が文書を開き、MSPDI へ書き出す
+    Then 書き出したファイルの根の名前空間 URI は "http://schemas.microsoft.com/project" である
+    When 人が文書を GRS JSON へ保存する
+    Then 保存したファイルの Project の grs.passthrough は #xmlns を持ち、xmlns を持たない
+```
+
+### 12.5 検査の結果（3 巡目、2026-12-25 21:10Z ごろ、枝 `17ff618b` の上）
+
+- 新しい行 ID: 2 巡目までの 13 に `GK-1`〜`GK-3`・`EX-17`〜`EX-19`・`QN-20` を足した 20。表は `T-748` を足して +1。
+- 検査 5〜10 の数: `tables=408  figures=33  rows=3707  uids=238`。
+- `npm run typecheck`: exit 0。
+- `npx vitest run`: 1 回目 `Test Files  2 failed | 840 passed (842)`。赤は 2 つで、どちらも原稿を読む試験だった: `cr-712` の表 T-234 の行の数（16 → 17、`ask` 15 → 16）と、`dfc-554` の前提の文（`IMPS-402` の文を新しい文に替えた）。試験を直した後、2 ファイル: `Test Files  2 passed (2)` / `Tests  23 passed (23)`。試験を消した・飛ばした・弱めた所は無い。
+- `npm run gen:check` の各段: 赤は `machines:check` の 1 つだけ（2 巡目と同じ図。Integrator）。
+- `spec-graph-check`: `red: 27 37 58 66 85 97`（2 巡目と同じ顔ぶれ。97 は 405、37 に `QN-20` の組、66 に `image-to-grs-json-prompt.json` が加わった —— 10 節）。途中で出て直した赤: 9（`spec-ch4-13.md` の「表 T-234 の 16 行」を 17 行に —— 数えた主張の文で、`QN-20` は入口ではないので「0 件」は今も正しい）。
+

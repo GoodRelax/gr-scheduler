@@ -2052,7 +2052,7 @@
    ]
   },
   "Passthrough": {
-   "description": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes the child elements back to MSPDI. Under Project, the keys Calendars, Tasks, Resources and Assignments hold only the children of the MSPDI lists of the same names that are not rows; GRS holds the rows (Calendar, Task, Resource, Assignment) as GRS objects. Under Task, the key #ImportedOutlineNumber is not an element name: the key holds the OutlineNumber that GRS read from MSPDI, and GRS does not write the key to MSPDI. When writing MSPDI, GRS rebuilds WBS and WBSLevel only for a task whose OutlineNumber rebuilt from the task tree differs from #ImportedOutlineNumber.",
+   "description": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes the child elements back to MSPDI. Under Project, the keys Calendars, Tasks, Resources and Assignments hold only the children of the MSPDI lists of the same names that are not rows; GRS holds the rows (Calendar, Task, Resource, Assignment) as GRS objects. A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key. For example, under Task, the key #ImportedOutlineNumber holds the OutlineNumber that GRS read from MSPDI; when writing MSPDI, GRS rebuilds WBS and WBSLevel only for a task whose OutlineNumber rebuilt from the task tree differs from #ImportedOutlineNumber.",
    "type": "object",
    "minProperties": 1,
    "additionalProperties": {
