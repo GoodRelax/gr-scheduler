@@ -16,7 +16,7 @@ const OWNER_CASE = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'cr-909
 const IS_ANY_FONT = process.env['GRS_CR909_ANY_FONT'] === '1'
 // Spec: IMPS-2098, S-246
 const MEASURED_FONTS = ['Yu Gothic UI', 'Yu Gothic'] as const
-// Why: the crossings CR-910 is to clear, as the shipped build draws them today; set both to [] when its code lands.
+// Why: the pulled names (IMPS-2039) and lowered actuals (OC-6) CR-910 is to clear, as drawn today; [] once it lands.
 const KNOWN_PULLED: readonly string[] = [
   "pulled name | left edge inside, scene 2 at 15px/day: task 7's name over task 2's label",
   "pulled name | left edge inside, scene 2 at 15px/day: task 2's name over task 7's marker",
@@ -33,7 +33,6 @@ const SWEEP_MS = 15 * 60_000
 const DROP_FRAMES = 120
 // Spec: IC-3, IO-6
 const COPY_PICTURE = 'IC-3'
-// Why: the copy paints a PNG first; a fresh page's first paint has taken past the 5 s default (measured on f479cc08).
 const COPY_MS = 15_000
 const OWNER_ZOOMS = Array.from({ length: 29 }, (_, at) => Math.round(DEFAULT_DAY_WIDTH * 1.1 ** (at - 14) * 1000) / 1000)
 
@@ -331,14 +330,12 @@ test.describe('SCN-158 (stage 2) -- seven tasks in one Task Group, drawn by the 
     return found
   }
 
-  // Why: the pulled names IMPS-2039 leaves over a task that runs past the edge, as stage 1 finds them. CR-910 empties the list.
   // Spec: IMPS-2102, IMPS-2039, FR-383
   test('IMPS-2102: the names pulled to the left edge cross only what CR-910 is to clear', async () => {
     test.setTimeout(SWEEP_MS)
     expect(kindOf(await sweptOnce('edge', edgeSheets, 'export'), 'pulled name')).toEqual(KNOWN_PULLED)
   })
 
-  // Why: OC-6 counts a lowered actual across not at all, so one past its plan end lies under the next name. CR-910 empties it.
   // Spec: FR-383, OC-6
   test('FR-383 / OC-6: the drawn names cross only the lowered actuals CR-910 is to clear', async () => {
     test.setTimeout(SWEEP_MS)
