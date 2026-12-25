@@ -384,6 +384,14 @@ interface PanelFieldHold {
   currentSurfacePanelFieldHoldState: SurfacePanelFieldHoldState
   // Why: set after the holder's focusin, which forgets it; a later change carrying the value at focus is no edit.
   takenBack: { readonly control: TextEntryControl; readonly value: string } | null
+  // Why: the title a paste into the URL field filled; it is written when that edit ends, and Esc takes it back (IN-4).
+  pastedTitle: PastedTitle | null
+}
+
+interface PastedTitle {
+  readonly addressControl: TextEntryControl
+  readonly titleControl: HTMLInputElement
+  readonly commit: FieldCommit
 }
 
 /** @purity non-pure */
@@ -395,6 +403,7 @@ function panelFieldHoldOf(hands: FieldEditingHands): PanelFieldHold {
     typedControlsByTaskGroup: new Map<string, TextEntryControl>(),
     currentSurfacePanelFieldHoldState: surfacePanelFieldHoldStateMachine.initial,
     takenBack: null,
+    pastedTitle: null,
   }
 }
 
@@ -404,6 +413,11 @@ function movePanelFieldHold(panel: PanelFieldHold, next: SurfacePanelFieldHoldSt
   const now = heldTextOf(next)?.control ?? null
   panel.currentSurfacePanelFieldHoldState = next
   if (was === now) return
+  const pasted = panel.pastedTitle
+  if (pasted !== null && was === pasted.addressControl) {
+    panel.pastedTitle = null
+    panel.hands.keepPastedTitleCommit(pasted.commit)
+  }
   if (was !== null) panel.hands.noteFieldEdit('ended', rowOf(was))
   if (now !== null) panel.hands.noteFieldEdit('began', rowOf(now))
 }
@@ -488,12 +502,22 @@ function takeBackPanelField(panel: PanelFieldHold): boolean {
   const held = heldTextOf(panel.currentSurfacePanelFieldHoldState)
   if (held === null || !isFocusOn(panel.hands.host, held.control)) return false
   held.control.value = held.valueAtFocus
+  takeBackPastedTitle(panel, held.control)
   panel.jointRow.restore()
   panel.keyedDate.clear()
   focusHolder(holderOf(panel, held.control))
   movePanelFieldHold(panel, surfacePanelFieldHoldStateMachine.initial)
   panel.takenBack = { control: held.control, value: held.valueAtFocus }
   return true
+}
+
+/** @purity non-pure */
+function takeBackPastedTitle(panel: PanelFieldHold, addressControl: TextEntryControl): void {
+  const pasted = panel.pastedTitle
+  if (pasted === null || pasted.addressControl !== addressControl) return
+  panel.pastedTitle = null
+  // Why: the paste fills only an empty title (CHN-9), so taking it back empties the title again (DFC-4031).
+  pasted.titleControl.value = ''
 }
 
 // Why: the host's date entry clears one segment per press, which leaves an invalid date that
@@ -603,7 +627,7 @@ function fillHyperlinkOnPaste(panel: PanelFieldHold, event: Event): void {
   const title = titleControlOf(panel, named.key)
   if (title === null || title.control.value.trim() !== '') return
   title.control.value = pasted.title
-  panel.hands.keepPastedTitleCommit({ row: title.row, key: title.key, text: pasted.title })
+  panel.pastedTitle = { addressControl: control, titleControl: title.control, commit: { row: title.row, key: title.key, text: pasted.title } }
 }
 
 // Trap: keep this order: on one press the panel reads a date key, then Enter.
