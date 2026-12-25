@@ -16,18 +16,9 @@ const OWNER_CASE = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'cr-909
 const IS_ANY_FONT = process.env['GRS_CR909_ANY_FONT'] === '1'
 // Spec: IMPS-2098, S-246
 const MEASURED_FONTS = ['Yu Gothic UI', 'Yu Gothic'] as const
-// Why: the pulled names (IMPS-2039) and lowered actuals (OC-6) CR-910 is to clear, as drawn today; [] once it lands.
-const KNOWN_PULLED: readonly string[] = [
-  "pulled name | left edge inside, scene 2 at 15px/day: task 7's name over task 2's label",
-  "pulled name | left edge inside, scene 2 at 15px/day: task 2's name over task 7's marker",
-  "pulled name | left edge inside, scene 2 at 15px/day: task 2's name over task 7's label",
-]
-const KNOWN_LOWERED: readonly string[] = [
-  "lowered actual | the default toggles, scene 97 at 15px/day: task 4's name over task 5's actual",
-  "lowered actual | the default toggles, scene 392 at 15px/day: task 5's name over task 2's actual",
-  "lowered actual | random toggles, scene 392 at 15px/day: task 5's name over task 2's actual",
-  "lowered actual | left edge inside, scene 392 at 15px/day: task 5's name over task 2's actual",
-]
+// Why: the pulled names (IMPS-2039) and lowered actuals (OC-6) CR-910 cleared: none is left on the shipped build.
+const KNOWN_PULLED: readonly string[] = []
+const KNOWN_LOWERED: readonly string[] = []
 const SWEEP_BATCH = 25
 const SWEEP_MS = 15 * 60_000
 const DROP_FRAMES = 120
