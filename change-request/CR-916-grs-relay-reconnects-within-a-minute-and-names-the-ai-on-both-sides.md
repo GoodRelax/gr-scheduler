@@ -1,7 +1,7 @@
 # CR-916 —— GRS Relay の再接続を 1 分で決め、繋がり直したら画面とチャットの両方で告げる（ほか、タスクグループパネルの幅の床）
 
 > 状態: ⭐ **仕様を当てた。コードは変えていない。実装は 5 節の 2 つの波が行う**。 —— 2026-12-26（JST）、Projects の Designer のスレッド「GRS Relay の再接続の仕様と言葉を決める」（枝 `claude/project-thread-g27xuq`）。
-> 当てる裁定: `JDG-4755`（BGQA83 の問 5）。言葉は BGQA84 の問 1・問 2 の推奨（a）で入れた —— 答えが違えば、語と `RS-107` を直す。
+> 当てる裁定: `JDG-4755`（BGQA83 の問 5）と、BGQA84 の問 1・問 2（持ち主が 2026-12-26 に推奨 a を選んだ。語は案のまま）。
 > ⛔ 入れない: BGQA84 の問 3〜5（実績の逆向き・透明の後の色・PR 169 の 3 つの言葉）は、答えの後に別の CR が当てる。
 > ⚠️ **PR 169（CR-915）の上に積んだ**: 本 CR は `AG-12` の 1 行・表 T-233・`design-mcp-relay.md` の 5 節に触れ、どれも PR 169 が同じ行を直している（`AG-12` は 1 行の表の行なので、別々に直すと必ずぶつかる）。⇒ 枝は PR 169 の頭 `b88a84c2` から切った。PR 169 が develop に入るまで、本 PR の差分には PR 169 の差分も見える。取り込む順は PR 169 → 本 PR。
 > 新しい ID（2026-12-26 に、PR 169 の頭と開いている PR #142・#158〜#168 の差分で測った。どれも空いていた）: 表 T-233 の `RS-106`・`RS-107`。CR の番号は BOSS-Coordinator が渡した（CR-916）。
@@ -16,8 +16,8 @@
 | 裁定・指摘 | 何を決めたか | 本 CR との関係 |
 |:---|:---|:---|
 | `JDG-4755`（BGQA83 の問 5、持ち主の原文: 「a の方向だが、無限リトライは止める。リトライは15秒間隔4回で終了。 i.e., GRS Relayが再開して、1分後には再接続の有無が決まる。リトライが成功したら、http..... に再接続しました の通知をチャット側で伝える。GRSの画面にも xxx(AIの(セッション)名)がこのGRSに再接続しました 。[OK] を出せるとなおよい。理由: 予期せぬAIからGRSにつなげられるとSecurity的に気持ち悪すぎる。」） | 取次がページの生死を確かめる（案 a）。繋ぎ直しは 15 秒おき 4 回で打ち切る。繋がり直したら、チャットと画面の両方で告げる | `AG-12` の ② ③、`design-mcp-relay.md` の 3.1・3.2・5、表 T-233 の `RS-90`・`RS-106` |
-| BGQA84 の問 1（答え待ち、推奨 a で入れた） | 再接続の知らせの言葉と、名が無いときの言い方 | `RS-106` の語、`design-mcp-relay.md` の 3.1 の注の文 |
-| BGQA84 の問 2（答え待ち、推奨 a で入れた） | 起動時に人が押さずに繋がったときも名を告げる | `RS-107`、`AG-12` の ② |
+| BGQA84 の問 1（a、2026-12-26 05:20 JST） | 再接続の知らせの言葉と、名が無いときの言い方 | `RS-106` の語、`design-mcp-relay.md` の 3.1 の注の文 |
+| BGQA84 の問 2（a、2026-12-26 05:20 JST） | 起動時に人が押さずに繋がったときも名を告げる | `RS-107`、`AG-12` の ② |
 | PR 167 の Verifier の指摘 F1 | パネルを最も狭くすると、頭の折りたたみ込んだ数が左の端で切れる | `IMPS-1253`（BGQA84 の「決まったこと」に入れた） |
 
 ### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
@@ -48,7 +48,7 @@
 
 出たこと（文の決まり、規則 07）: 足した文は主語（`GRS`・取次・ページ・人・持ち主）と動詞を持ち、代名詞を使わない。受け身は使っていない。
 
-出たこと（外に出る名と文）: 新しい画面の語は `RS-106`・`RS-107` の文と次にすること（BGQA84 の問 1・問 2 の推奨のまま）、AI が読む注の文（同問 1）である。どれも持ち主の答え待ちで、Opus 5.5 high の確かめが要る。`GRS JSON`・Agent API・MCP の道具の名は変わらない。
+出たこと（外に出る名と文）: 新しい画面の語は `RS-106`・`RS-107` の文と次にすること（BGQA84 の問 1・問 2 で持ち主が選んだ a のまま）、AI が読む注の文（同問 1）である。外に出る文なので、Opus 5.5 high の確かめが要る。`GRS JSON`・Agent API・MCP の道具の名は変わらない。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
@@ -161,8 +161,8 @@ Feature: タスクグループパネルの幅の床（PR 167 の F1）
 
 | 波 | 中身 | 触るファイル（見込み。`grep` で測った 2026-12-26） | 待つもの |
 |:---|:---|:---|:---|
-| A 取次 | ① 繋がっているページへ ping の枠を送り、pong かほかの枠で生死を見る（15 秒・2 回）② 鍵と版の合う 2 つ目の接続で ping を送り、5 秒で決める ③ `relayPageAdmitted` に `callerName` ④ 繋がり直しの注を、次の道具の答えに 1 度だけ添える | `src/framework/mcp-relay-server/mcp-relay-server.ts`・`page-admission.ts`、`src/adapter/mcp-tool-translator/mcp-tool-translator.ts`（注の文を置くなら） | BGQA84 の問 1（注の文） |
-| B ページ | ① 繋ぎ直しの間を 15 秒 × 4 に ② `relinked` で `RS-106` を、起動時に有効に戻したページの初めの受け入れで `RS-107` を告げる（状態機械の升と同じコミット）③ `relayPageAdmitted` の `callerName` を読み、無ければ名の無い呼び手の語を差し込む（辞書に語を足す: ja「AI」、en「An AI」）④ `IMPS-1253` の床に頭の並びを足す | `src/use-case/advance-screen-session/agent-api-values.ts`、`docs/spec/_source/state-machines.json` と生成物、`src/framework/single-html-shell/agent-api-relay-link.ts`、通知の値を組む所、`docs/spec/_source/display-words.json`（名の無い語だけ）、パネルの床を数える所（`IMPS-1253` を引く所） | PR 169 が develop に入った後。BGQA84 の問 1・問 2 |
+| A 取次 | ① 繋がっているページへ ping の枠を送り、pong かほかの枠で生死を見る（15 秒・2 回）② 鍵と版の合う 2 つ目の接続で ping を送り、5 秒で決める ③ `relayPageAdmitted` に `callerName` ④ 繋がり直しの注を、次の道具の答えに 1 度だけ添える | `src/framework/mcp-relay-server/mcp-relay-server.ts`・`page-admission.ts`、`src/adapter/mcp-tool-translator/mcp-tool-translator.ts`（注の文を置くなら） | 無い |
+| B ページ | ① 繋ぎ直しの間を 15 秒 × 4 に ② `relinked` で `RS-106` を、起動時に有効に戻したページの初めの受け入れで `RS-107` を告げる（状態機械の升と同じコミット）③ `relayPageAdmitted` の `callerName` を読み、無ければ名の無い呼び手の語を差し込む（辞書に語を足す: ja「AI」、en「An AI」）④ `IMPS-1253` の床に頭の並びを足す | `src/use-case/advance-screen-session/agent-api-values.ts`、`docs/spec/_source/state-machines.json` と生成物、`src/framework/single-html-shell/agent-api-relay-link.ts`、通知の値を組む所、`docs/spec/_source/display-words.json`（名の無い語だけ）、パネルの床を数える所（`IMPS-1253` を引く所） | PR 169 が develop に入った後 |
 
 - 2 つの波が同じファイルに触れるのは無い。
 - 試験: 1.2 の場面を、波ごとに仕様だけを読む試験にする。15 秒・2 回・5 秒の実測は波 A が `design-mcp-relay.md` の 5 の ⚠️ を書き換える CR で残す。
@@ -179,7 +179,7 @@ Feature: タスクグループパネルの幅の床（PR 167 の F1）
 
 ## 7. 持ち主に問うこと
 
-BGQA84（`/mnt/project-files/bgqa84/goodrelax-qa-b84-relay-reconnect-words.md`）の問 1・問 2 が本 CR の言葉を決める。問 3〜5 は本 CR の外。
+無い。本 CR の言葉は BGQA84 の問 1・問 2 で決まった（どちらも a）。BGQA84 の問 3〜5 は本 CR の外。
 
 ## 8. 検査の結果（実測）
 
@@ -212,7 +212,7 @@ PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py AG-12 
 
 `docs/development-records/rulings.md` の `JDG-4755` の状態の欄:
 
-> 適用済（仕様）—— CR-916。言葉は BGQA84 の問 1・問 2。コードは CR-916 の 5 節の波 A・B
+> 適用済（仕様）—— CR-916。言葉は BGQA84 の問 1・問 2 の a。コードは CR-916 の 5 節の波 A・B
 
 `docs/development-records/defects.md`:
 
