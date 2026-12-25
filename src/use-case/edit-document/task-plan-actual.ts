@@ -8,6 +8,7 @@ import { isTimeOfDayVisibleOf, SETTINGS_CONSTANTS } from '../../entity/document-
 import type { RememberedActual } from '../../entity/document-model/screen-state/screen-state'
 import {
   actualLengthOf,
+  actualMinutesOf,
   compareDays,
   dayOf,
   isoDurationTextOfMinutes,
@@ -331,18 +332,38 @@ function progressDateRefusals(placement: ProgressStatusPlacement): readonly Refu
 
 type LastDayText =
   | { readonly ok: true; readonly text: string }
-  | { readonly ok: false; readonly length: number }
+  | { readonly ok: false; readonly what: string }
+
+// Why: a typed or Agent API value is written as typed (IMPS-1605), so its floor is the 1-minute step (CR-710 X-10).
+const TYPED_FLOOR_MINUTES = 1
+
+// Spec: FR-011, IV-21, IMPS-401, IMPS-402, IMPS-403, IMPS-412, IMPS-415
+/** @purity pure */
+function minuteCheckedLastText(within: WorkingCalendar, task: Task, actualStart: string, lastText: string,
+                               isTimeOfDayVisible: boolean): LastDayText {
+  const from = instantOnSide(within, actualStart, startSideOf(task))
+  const to = instantOnSide(within, lastText, 'finish')
+  if (from === null || to === null) return { ok: true, text: lastText }
+  const minutes = actualMinutesOf(within, from, to)
+  if (minutes < 0) return { ok: false, what: `an actual of ${minutes} worked minutes ends before it starts` }
+  if (!isTimeOfDayVisible || to >= from + TYPED_FLOOR_MINUTES) return { ok: true, text: lastText }
+  return { ok: true, text: textOfInstant(from + TYPED_FLOOR_MINUTES) }
+}
 
 // Spec: FR-011, IV-21, FR-103
 /** @purity pure */
-function placedLastDayText(data: ScheduleData, task: Task, within: WorkingCalendar,
+function placedLastDayText(document: Document, task: Task, within: WorkingCalendar,
                            actualStart: string, askedText: string): LastDayText {
   const from = dayOf(actualStart) as CalendarDay
   const asked = dayOf(askedText) as CalendarDay
-  const settled = settledLastDay(within, from, asked, floorDayOf(within, from, isMilestone(task)))
-  if (!settled.ok) return settled
-  if (compareDays(settled.lastDay, asked) === 0) return { ok: true, text: askedText }
-  return { ok: true, text: textOfFinishSide(settled.lastDay, projectOf(data)) }
+  const milestone = isMilestone(task)
+  const settled = settledLastDay(within, from, asked, floorDayOf(within, from, milestone))
+  if (!settled.ok) return { ok: false, what: `an actual of ${settled.length} worked days ends before it starts` }
+  const text = compareDays(settled.lastDay, asked) === 0
+    ? askedText
+    : textOfFinishSide(settled.lastDay, projectOf(document.scheduleData))
+  if (milestone) return { ok: true, text }
+  return minuteCheckedLastText(within, task, actualStart, text, isTimeOfDayVisibleOf(settingsOf(document)))
 }
 
 // Spec: CM-13, FR-010, FR-103, IMPS-387, IMPS-406
@@ -368,13 +389,9 @@ export function setTaskProgressStatus(
   }
   const actualStart = command.actualStart as string
   const finished = status === 'finished'
-  const lastDay = placedLastDayText(document.scheduleData, task, within, actualStart,
+  const lastDay = placedLastDayText(document, task, within, actualStart,
                                     (finished ? command.actualFinish : command.stop) as string)
-  if (!lastDay.ok) {
-    return refusedEdit([
-      reject('CM-13', 'IV-21', `an actual of ${lastDay.length} worked days ends before it starts`),
-    ])
-  }
+  if (!lastDay.ok) return refusedEdit([reject('CM-13', 'IV-21', lastDay.what)])
   const placed = withActualColumns(task, {
     actualStart,
     stop: finished ? undefined : lastDay.text,
