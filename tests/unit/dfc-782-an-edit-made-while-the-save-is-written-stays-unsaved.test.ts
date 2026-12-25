@@ -213,13 +213,28 @@ interface Stage {
   finishWrite(): Promise<void>
 }
 
-async function stage(opened: OpenedFileState): Promise<Stage> {
+interface Origin {
+  readonly isStartedFromTemplate?: boolean
+  prepare?(document: Document): void
+}
+
+async function stage(opened: OpenedFileState, origin: Origin = {}): Promise<Stage> {
   const pane = host()
   const screen = screenPane()
   const files = fileStore(opened)
   const document = templateDocument()
   const uid = firstTaskUid(document)
-  const loop = frameLoop(pane.surface, document, SCREEN, screen.wiring, files.store)
+  origin.prepare?.(document)
+  const loop = frameLoop(
+    pane.surface,
+    document,
+    SCREEN,
+    screen.wiring,
+    files.store,
+    undefined,
+    undefined,
+    origin.isStartedFromTemplate,
+  )
   const turn = async (): Promise<void> => {
     await settle()
     pane.runAnimationFrames()
@@ -261,8 +276,8 @@ const NAME_A = 'Name standing when the save began'
 const NAME_B = 'Name typed while the save was written'
 
 // Why: A is named before SK-11 and B while the write waits, so the written text tells them apart.
-async function editedDuringTheWrite(opened: OpenedFileState): Promise<Stage> {
-  const built = await stage(opened)
+async function editedDuringTheWrite(opened: OpenedFileState, origin: Origin = {}): Promise<Stage> {
+  const built = await stage(opened, origin)
   await built.rename(NAME_A)
   await built.press(SK_11)
   expect(built.files.writes.length, 'SK-11 did not reach the file store').toBe(1)
@@ -314,6 +329,110 @@ describe('DFC-782 -- the unsaved mark when an edit lands while the save is writt
     const built = await editedDuringTheWrite({ kind: 'none' })
 
     expect(built.files.writes.map((one) => one.road)).toEqual(['writeChosenFile'])
+    expect(built.files.writes[0]?.text).toContain(NAME_A)
+    expect(built.files.writes[0]?.text).not.toContain(NAME_B)
+    expect(firstTaskName(built.loop.document())).toBe(NAME_B)
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+  })
+})
+
+interface WrittenSettings {
+  readonly scrollPosition?: { readonly type?: string }
+  readonly verticalZoom?: { readonly automaticallyShownDepth?: number }
+}
+
+const writtenSettings = (text: string): WrittenSettings =>
+  (JSON.parse(text) as { documentSettings: WrittenSettings }).documentSettings
+
+const heldSettings = (built: Stage): WrittenSettings =>
+  (built.loop.document() as unknown as { documentSettings: WrittenSettings }).documentSettings
+
+interface Situation {
+  readonly title: string
+  readonly opened: OpenedFileState
+  readonly origin: Origin
+  // Why: proves the stage really makes the written document differ from the held one.
+  expectWrittenApartFromHeld(built: Stage, text: string): void
+}
+
+const SITUATIONS: readonly Situation[] = [
+  {
+    title: 'OP-10: a document started from the startup template',
+    opened: { kind: 'none' },
+    origin: { isStartedFromTemplate: true },
+    expectWrittenApartFromHeld: (built, text) => {
+      expect(writtenSettings(text).scrollPosition?.type, 'the written copy has no place').toBe('fixed')
+      expect(heldSettings(built).scrollPosition?.type, 'the held document took the place').not.toBe(
+        'fixed',
+      )
+    },
+  },
+  {
+    title: 'JDG-3669: a document with no automaticallyShownDepth',
+    opened: OPENED,
+    origin: {
+      prepare: (document) => {
+        const zoom = (document as unknown as { documentSettings: WrittenSettings }).documentSettings
+          .verticalZoom as { automaticallyShownDepth?: number }
+        delete zoom.automaticallyShownDepth
+      },
+    },
+    expectWrittenApartFromHeld: (built, text) => {
+      expect(writtenSettings(text).verticalZoom?.automaticallyShownDepth).toBeGreaterThanOrEqual(1)
+      expect(heldSettings(built).verticalZoom?.automaticallyShownDepth).toBeUndefined()
+    },
+  },
+]
+
+// Spec: OP-10, JDG-3669, IMPS-977, IMPS-979, SX-1, SK-11, DFC-782
+describe.each(SITUATIONS)('DFC-782 -- $title', ({ opened, origin, expectWrittenApartFromHeld }) => {
+  const save = async (built: Stage): Promise<void> => {
+    const before = built.files.writes.length
+    await built.press(SK_11)
+    expect(built.files.writes.length, 'SK-11 did not reach the file store').toBe(before + 1)
+    await built.finishWrite()
+  }
+
+  it('SX-1: a save with no edit in between clears the unsaved mark', async () => {
+    const built = await stage(opened, origin)
+    await built.rename(NAME_A)
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+
+    await save(built)
+
+    expectWrittenApartFromHeld(built, built.files.writes[0]?.text ?? '')
+    expect(built.loop.hasUnsavedEdits()).toBe(false)
+  })
+
+  it('IMPS-977: a second save with no edit leaves nothing unsaved', async () => {
+    const built = await stage(opened, origin)
+    await built.rename(NAME_A)
+    await save(built)
+
+    await save(built)
+
+    expect(built.loop.hasUnsavedEdits()).toBe(false)
+  })
+
+  it('IMPS-979: undo back to the saved document clears the mark and redo raises it', async () => {
+    const built = await stage(opened, origin)
+    await built.rename(NAME_A)
+    await save(built)
+    await built.rename(NAME_B)
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+
+    await built.press(SK_6)
+    expect(firstTaskName(built.loop.document()), 'undo did not return to A').toBe(NAME_A)
+    expect(built.loop.hasUnsavedEdits(), 'the document is again the saved one').toBe(false)
+
+    await built.press(SK_7)
+    expect(firstTaskName(built.loop.document()), 'redo did not return to B').toBe(NAME_B)
+    expect(built.loop.hasUnsavedEdits()).toBe(true)
+  })
+
+  it('DFC-782: an edit made while the write waits stays unsaved', async () => {
+    const built = await editedDuringTheWrite(opened, origin)
+
     expect(built.files.writes[0]?.text).toContain(NAME_A)
     expect(built.files.writes[0]?.text).not.toContain(NAME_B)
     expect(firstTaskName(built.loop.document())).toBe(NAME_B)
