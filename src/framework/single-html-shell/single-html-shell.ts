@@ -339,11 +339,14 @@ const NEWER_FORMAT_REFUSED_REASON: StartupNoticeReason = 'RS-64'
 
 interface StartupReadings {
   readonly clampedCount: number
+  readonly recountedCount: number
   readonly isNewerFormat: boolean
   readonly isRefusedAsNewer: boolean
 }
 
-const NOTHING_READ: StartupReadings = { clampedCount: 0, isNewerFormat: false, isRefusedAsNewer: false }
+const NOTHING_READ: StartupReadings = { clampedCount: 0, recountedCount: 0, isNewerFormat: false, isRefusedAsNewer: false }
+
+const PERCENT_COMPLETE_RECOUNTED_REASON: StartupNoticeReason = 'RS-52'
 
 // Spec: FR-360, IMPS-2019
 /** @purity pure */
@@ -351,6 +354,7 @@ function startupReadingsOf(read: ReturnType<typeof documentFromJson>): StartupRe
   if (!read.ok) return { ...NOTHING_READ, isRefusedAsNewer: read.reason === NEWER_FORMAT_REFUSED_REASON }
   return {
     clampedCount: read.clampedCount,
+    recountedCount: read.recountedCount,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     isRefusedAsNewer: false,
   }
@@ -570,7 +574,10 @@ function raiseStartupNotices(running: FrameLoop, chosen: ReturnType<typeof choos
   if (chosen.row === 'BT-1' && embedded.clampedCount > 0) {
     running.raiseStartupNotice('RS-51', embedded.clampedCount)
   }
-  // Temporary: spec says a recount on reading is told (FR-012, RS-52); here BT-1 recounts untold (DFC-1816). Until: DFC-1816 is fixed.
+  // Why: told as opening a file tells it, with the Tasks whose value moved (FR-012, JDG-1196, DFC-1816).
+  if (chosen.row === 'BT-1' && embedded.recountedCount > 0) {
+    running.raiseStartupNotice(PERCENT_COMPLETE_RECOUNTED_REASON, embedded.recountedCount)
+  }
   // Why: a newer embedded document with an unread column was refused at decoding and told RS-64 above (FR-360).
   if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(NEWER_FORMAT_OPENED_REASON)
 }

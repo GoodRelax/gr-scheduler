@@ -265,7 +265,7 @@ export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
 export type ImportRefusalRow = Extract<NoticeReason, `IV-${string}` | 'RS-15' | 'RS-78' | 'RS-79' | 'RS-80' | 'RS-81'>
 
 export type StartupNoticeReason =
-  | Extract<NoticeReason, 'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-51' | 'RS-63' | 'RS-64' | 'RS-67'>
+  | Extract<NoticeReason, 'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-51' | 'RS-52' | 'RS-63' | 'RS-64' | 'RS-67'>
   | ImportRefusalRow
 
 export interface FrameLoop {
