@@ -4191,6 +4191,11 @@ TARGETS = [
     (os.path.join(USECASE, 'edit-document', 'edit-annotation.ts'),
      lambda _erd: annotation_defaults_block() + NEWLINE * 2 + annotation_bounds_block(),
      ['docs/spec/_source/settings.json (table T-217)']),
+    # CR-915 (BGQA84 Q4, CV-9): a color chosen on a box fill at opacity 0
+    # writes the opacity field's default (S-371 / S-375) in the same edit.
+    (os.path.join(ADAPTER, 'input-command-translator', 'field-commit.ts'),
+     lambda _erd: annotation_defaults_block(),
+     ['docs/spec/_source/settings.json (table T-217)']),
     # CR-558 S-3 / CR-559 S-3: a `null` look column is drawn with table T-217's
     # default. Resolved once here, in the geometry, so the renderer draws
     # numbers only. JDG-4120: no bounds here -- a file holding a value outside
