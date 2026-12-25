@@ -439,7 +439,7 @@ Reviewer が develop `e64d9bf2` の `dist/index.html`（新しい形を知らな
 | --- | --- |
 | A | `IMPS-2104` の束ねた 1 枚の印: 頭の印を決める関数（今は表 T-747 の行の順で最初に当たる行を採る）を、`NK-1`・`NK-2`・`NK-4`・`NK-3` の順で採るように直し、🔄 と ⛔ を束ねた 1 枚が ⛔ になる試験を足す |
 | A | `LP-7`（12.3 の 3）: マイルストーンのマーカーを測る予定の右端を、予定を隠しているときも入れる（予定の表示で外している分岐を外す）。予定を隠しても名前の左端が動かない試験を足し、`t-243` の期待を合わせ直す |
-| C | ⑧ に: `IMPS-403` は開始を後ろへ動かす編集（プロパティパネルの `actualStart`、開始のマーカーのドラッグ、`setTaskProgressStatus`）と、遅延診断の修正の窓・`applyFixProposals` にも当たる。`Agent API` の理由は `finishBeforeStart`。⑨ は完了の条件に入れる: 表 T-290 の `overwriteQuestionRaised` の `carries` と `isOverwriteQuestion` が `QN-20` も聞き、`QN-20` の答えが書き込みに届く（PR 164 の Verifier が見つけた不具合が `QN-20` で再び起きないこと）。⑩ に: どの深さの `#` の鍵も書かない、XML の名でない鍵を書かずに知らせる、読むどの道でも `xmlns` を `#xmlns` に移す、表 T-748 に無い `#` の鍵を持ち回る、表 T-748 の注の 3 つの試験、配っている見本の 4 つの文書（`docs/about/samples/sample-large-erp-program.en.json`・`.ja.json`、`demo/server-sync/schedule-data/` の `sample-small-website-renewal.ja.json`・`sample-medium-sfa-webapp.ja.json`）を新しい形（`#xmlns`、1.1.0）で書き直し、サーバー同期のデモの zip の版を上げる（Integrator） |
+| C | ⑧ に: `IMPS-403` は開始を後ろへ動かす編集（プロパティパネルの `actualStart`、開始のマーカーのドラッグ、`setTaskProgressStatus`）と、遅延診断の修正の窓・`applyFixProposals` にも当たる。`Agent API` の理由は `finishBeforeStart`。判じるのは実績の端を変える編集だけで、終わりから始まりを引いた差が編集の前より小さくなるときだけ拒む（13.5 の N-1）。⑨ の `EX-18` の判定は `NCName`（`:` を通さない）。⑨ は完了の条件に入れる: 表 T-290 の `overwriteQuestionRaised` の `carries` と `isOverwriteQuestion` が `QN-20` も聞き、`QN-20` の答えが書き込みに届く（PR 164 の Verifier が見つけた不具合が `QN-20` で再び起きないこと）。⑩ に: どの深さの `#` の鍵も書かない、XML の名でない鍵を書かずに知らせる、読むどの道でも `xmlns` を `#xmlns` に移す、表 T-748 に無い `#` の鍵を持ち回る、表 T-748 の注の 3 つの試験、配っている見本の 4 つの文書（`docs/about/samples/sample-large-erp-program.en.json`・`.ja.json`、`demo/server-sync/schedule-data/` の `sample-small-website-renewal.ja.json`・`sample-medium-sfa-webapp.ja.json`）を新しい形（`#xmlns`、1.1.0）で書き直し、サーバー同期のデモの zip の版を上げる（Integrator） |
 
 12.4 の場面の表に足す行:
 
@@ -459,7 +459,34 @@ Feature: 終わりが始まりより前になる編集を、どちらの端で�
     Then GRS は、文書を変えず、RS-88 を告げる
     When AI が、Agent API で同じ編集を送る
     Then GRS は、理由の名 finishBeforeStart で拒む
+
+  Scenario: 取り込んだときから逆向きのタスクで、実績の端に触れない編集は受ける
+    Given MSPDI から取り込んだ、実績の開始が 12/7 17:30、stop が 12/7 17:00 のタスク
+    When 人が、そのタスクの名前を変える
+    Then GRS は、名前の変更を受け、RS-88 を告げない
+    When AI が、Agent API で同じタスクの担当を変える
+    Then GRS は、その編集を受ける
+
+  Scenario: 全部のタスクをずらす命令は、逆向きのタスクがあってもバッチの全体を断らない
+    Given 実績の開始が 12/7 17:30、stop が 12/7 17:00 のタスク 1 つと、逆向きでないタスク 2 つを持つ文書
+    When AI が、Agent API の applyCommands で、shiftScheduleByMinutes で全部のタスクを 60 分ずらす命令を送る
+    Then GRS は、バッチを受け、3 つのタスクの両端を 60 分ずらす
+    And 逆向きのタスクの終わりから始まりを引いた差は、命令の前と同じである
+
+  Scenario: 逆向きを広げる編集は断り、逆向きを縮める編集は受ける
+    Given 実績の開始が 12/7 17:30、stop が 12/7 17:00 のタスク
+    When 人が、stop を 12/7 16:30 にする
+    Then GRS は、文書を変えず、RS-88 を告げる
+    When 人が、stop を 12/7 17:15 にする
+    Then GRS は、その編集を受ける
 ```
+
+### 13.5 Reviewer の読み直しの 2 件（2026-12-25 21:55Z）
+
+| 指摘 | 直したこと | 変えた ID |
+| --- | --- | --- |
+| N-1（中）取り込んだ逆向きのタスクは、どの編集も拒まれる | `IMPS-403` の条件を「実績の端（`actualStart`・`actualFinish`・`stop`）を変える編集で、結果が逆向きになり、かつ終わりから始まりを引いた差が編集の前より小さくなるとき」に絞った。実績の端に触れない編集は拒まないこと、差を小さくしない編集（両端を同じだけ動かす・終わりを後ろへ動かす）は拒まず、全部のタスクをずらす命令は `AG-3` のバッチの全体を断らないことを 2 文で足した。場面 3 つを 13.3 に足した | `IMPS-403` |
+| N-2（低）`Name` は `a:b` を通す | `EX-18` の判定を Namespaces in XML 1.0 の `NCName`（`:` を含まない名）にし、例に `a:b` を足した。表 T-748 の注の試験 ③ にも `a:b` を足した | `EX-18`、表 T-748 の注 |
 
 ### 13.4 検査の結果（4 巡目）
 
