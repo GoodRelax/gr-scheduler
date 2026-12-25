@@ -494,6 +494,18 @@ const KNOWN_DIVERGENCES = [
     why: 'HF-20: the head of the Task Group Panel holds an entrance that deletes every task group (IC-106); '
       + 'the sample has no such entrance, so GRS alone draws it',
   },
+  {
+    reading: 'arming',
+    onlyInGrs: 'head:IC-173=',
+    why: 'HF-23 (CR-913): the head of the Task Group Panel holds Collapse All One Level (IC-173, HR-10); '
+      + 'the sample has no such entrance, so GRS alone draws it, faint by IMPS-1980',
+  },
+  {
+    reading: 'arming',
+    onlyInGrs: 'head:IC-172=',
+    why: 'HF-22 (CR-913): the head of the Task Group Panel holds Expand All One Level (IC-172, HR-9); '
+      + 'the sample has no such entrance, so GRS alone draws it, faint by IMPS-1980',
+  },
   // ⭐ A PIN OUTLIVES A HIDE AND A FOLD (CR-862, JDG-3804, JDG-3811). Table T-329's TD-2 and TD-3 let a
   // pinned task group through its own hide and through every hide or fold above it, and TD-5 keeps it at
   // any zoom; the pin draws that one task group and no ancestor or child. The sample predates the ruling:
