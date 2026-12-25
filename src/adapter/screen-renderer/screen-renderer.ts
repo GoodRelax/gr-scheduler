@@ -218,6 +218,8 @@ export interface TaskGroupPanel {
   readonly canOpenEveryTaskGroup?: boolean
   readonly canCloseEveryTaskGroup?: boolean
   readonly canOpenLevelZero?: boolean
+  readonly canExpandAllOneLevel?: boolean
+  readonly canCollapseAllOneLevel?: boolean
   readonly foldedTaskGroupCount?: number
   readonly groupGridLines?: readonly ScreenRect[]
   // Trap: optional so literals compile; absent prints no abbreviation (FR-017, FR-156).

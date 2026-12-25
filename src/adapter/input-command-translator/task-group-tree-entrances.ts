@@ -5,9 +5,16 @@
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { taskGroupDepthOf, type TaskGroup } from '../../entity/document-model/schedule/schedule'
-import { isDroppedByShowMode, keptInViewByShowMode } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import {
+  allOneLevelTargetsOf,
+  isAllOneLevelArmed,
+  isDroppedByShowMode,
+  keptInViewByShowMode,
+  treeDrawnTaskGroupIdsOf,
+  type AllOneLevelPress,
+} from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { DEFAULT_TASK_GROUP_NAME } from '../screen-renderer/screen-renderer'
-import { showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { allOneLevelWritesFor, showModeWritesFor, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import { taskGroupStandUpWrites, taskGroupTreeWrites } from '../../use-case/arrange-task-groups/arrange-task-groups'
 import {
   CONSUMED_ELSEWHERE,
@@ -54,6 +61,10 @@ export function commandFromTaskGroupPanelEntry(entry: string, taskGroupId: strin
       return commandFromRowExpanderCloseAll(context)
     case ENTRY.taskGroupExpanderOpenLevelZero:
       return commandFromRowExpanderOpenLevelZero(context)
+    case ENTRY.taskGroupExpanderOpenAllOneLevel:
+      return commandFromAllOneLevel(context, 'expandAllOneLevel')
+    case ENTRY.taskGroupExpanderCloseAllOneLevel:
+      return commandFromAllOneLevel(context, 'collapseAllOneLevel')
     case ENTRY.taskGroupAddTopTaskGroup:
       return taskGroupStoodUp(context, null)
     case ENTRY.taskGroupDeleteAll:
@@ -87,6 +98,18 @@ export function commandFromRowExpanderOpenLevelZero(context: InputContext): Tran
   )
   if (!hasACollapsedTopTaskGroup) return nothingToDo(null)
   return foldsOrNothing(treeWritesOf(context, { type: 'expandOneLevelPressed', pressedTarget: ROOT_PRESSED }), null)
+}
+
+// Spec: IC-172, IC-173, HF-22, HF-23, HR-9, HR-10, T-328, UN-14, IMPS-1979, IMPS-1980
+// Trap: task-group-panel.ts arms IC-172 and IC-173 through the same targets and isAllOneLevelArmed; change both together.
+/** @purity pure */
+export function commandFromAllOneLevel(context: InputContext, press: AllOneLevelPress): TranslatedInput {
+  const taskGroups = context.document.scheduleData.taskGroups ?? []
+  const treeDrawnIds = treeDrawnTaskGroupIdsOf(taskGroups, zoomOnScreen(context).depth)
+  const targets = allOneLevelTargetsOf(taskGroups, treeDrawnIds, press)
+  const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
+  if (!isAllOneLevelArmed(taskGroups, targets, collapsedIdsOf(context), pinned, press)) return nothingToDo(null)
+  return foldsOrNothing(allOneLevelWritesFor(context.document.scheduleData, targets, press), null)
 }
 
 // Spec: IC-58, IC-59, IC-60, IC-77, IC-82, IC-90, IC-91, T-328, HF-11, HF-3, HR-4, HR-5, HR-7, IMPS-1973, IMPS-793

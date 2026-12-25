@@ -832,6 +832,8 @@ export const ENTRY = {
   taskGroupExpanderOpenAll: 'IC-74',
   taskGroupExpanderCloseAll: 'IC-78',
   taskGroupExpanderOpenLevelZero: 'IC-92',
+  taskGroupExpanderCloseAllOneLevel: 'IC-173',
+  taskGroupExpanderOpenAllOneLevel: 'IC-172',
   taskGroupAddTopTaskGroup: 'IC-93',
   taskGroupPin: 'IC-60',
   taskGroupDelete: 'IC-82',

@@ -3942,13 +3942,13 @@ describe('表 T-051 HF-10 (MUST) -- the run at the panel’s head, left to right
     }
   })
 
-  it('⭐ GIVEN the panel is drawn WHEN the head’s controls are read from the left THEN they stand in HF-10’s order (MUST: すべて折りたたむ・1 階層展開する・すべて展開する・足す・すべて消す)', () => {
+  it('⭐ GIVEN the panel is drawn WHEN the head’s controls are read from the left THEN they stand in HF-10’s order (MUST: すべて折りたたむ・1 階層展開する・すべて展開する・すべてを 1 階層折りたたむ・すべてを 1 階層展開する・足す・すべて消す)', () => {
     const built = drawn(oneLiveTaskGroup())
 
     expect(leftToRight(nodesFor(built, HF10_LEFT_TO_RIGHT)), T_051_HF10_THE_HEAD_RUN).toEqual(HF10_LEFT_TO_RIGHT)
   })
 
-  it('⭐ GIVEN the panel is drawn WHEN the head’s five controls are read THEN they share one top, with no second tier (HF-10: 1 行に並べること)', () => {
+  it('⭐ GIVEN the panel is drawn WHEN the head’s seven controls are read THEN they share one top, with no second tier (HF-10: 1 行に並べること)', () => {
     for (const view of [oneLiveTaskGroup(), viewWith({ taskGroupPanel: { pinnedTitles: [], titles: [] } })]) {
       const head = nodesFor(drawn(view), HF10_LEFT_TO_RIGHT)
       expect(head.map(iconOf).sort(), `premise: ${T_051_HF10_THE_HEAD_RUN}`).toEqual([...HF10_LEFT_TO_RIGHT].sort())

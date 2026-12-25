@@ -5,6 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { ScheduleData, TaskGroup } from '../../entity/document-model/schedule/schedule'
+import type { AllOneLevelPress, AllOneLevelTarget } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { DocumentCommand, EditResult } from './edit-document'
 import { edited, listsOf, refused, reject, withScheduleData } from './edit-document'
 import type { TaskGroupCommandOf } from './edit-task-group'
@@ -211,6 +212,24 @@ export function setTaskGroupShowMode(
 /** @purity pure */
 export function setTaskGroupShowModesToAutomaticExceptHidden(document: Document): EditResult {
   return editedByTheCellsOf(document, { type: 'fitPressed' })
+}
+
+// Spec: HR-9, HR-10, HF-22, HF-23, UN-14, T-328
+// Why: one list is one undo step; no two targets share a task group below them, so one document serves them all.
+/** @purity pure */
+export function allOneLevelWritesFor(
+  data: ScheduleData,
+  targets: readonly AllOneLevelTarget[],
+  press: AllOneLevelPress,
+): readonly DocumentCommand[] {
+  const taskGroups = listsOf(data).taskGroups
+  const type = press === 'expandAllOneLevel' ? 'expandOneLevelPressed' : 'collapseBelowPressed'
+  const changed = new Map<string, ShowMode>()
+  for (const target of targets) {
+    const pressedTarget: ShowModePressedTarget = target === null ? { type: 'root' } : { type: 'taskGroup', taskGroupId: target }
+    for (const [taskGroupId, showMode] of changedShowModesOf(taskGroups, { type, pressedTarget })) changed.set(taskGroupId, showMode)
+  }
+  return [...changed].map(([taskGroupId, showMode]): DocumentCommand => ({ type: 'setTaskGroupShowMode', taskGroupId, showMode }))
 }
 
 // <generated -- do not edit by hand>

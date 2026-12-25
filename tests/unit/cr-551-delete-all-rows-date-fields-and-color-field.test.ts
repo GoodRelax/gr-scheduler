@@ -239,8 +239,8 @@ const TASK_GROUPS: readonly TaskGroupSeed[] = [
 ]
 const NAMES = ['Alpha', 'Beta', 'Gamma']
 
-// Spec: T-109, HF-10, HF-12, HF-16, HF-17, HF-20
-const HEAD_ENTRANCES = ['IC-74', 'IC-78', 'IC-92', 'IC-93', 'IC-106']
+// Spec: T-109, HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23
+const HEAD_ENTRANCES = ['IC-74', 'IC-78', 'IC-92', 'IC-172', 'IC-173', 'IC-93', 'IC-106']
 const TASK_GROUP_ONLY_ENTRANCES = ['IC-59', 'IC-60']
 
 describe('HF-20 / CD-6 / QN-10 -- the head deletes every task group', () => {
@@ -252,8 +252,8 @@ describe('HF-20 / CD-6 / QN-10 -- the head deletes every task group', () => {
     for (const icon of HEAD_ENTRANCES) expect(bare(verticalIn('T-109', icon).cells[0] ?? '')).toBe('Task Group Panel')
   })
 
-  it('E-36: 頭が持つ入口が 5 つ -- the head carries IC-106 and none of the hide / pin entrances', () => {
-    // Spec: HF-20, E-36, IC-106
+  it('E-36: 頭が持つ入口が 7 つ -- the head carries IC-106 and none of the hide / pin entrances', () => {
+    // Spec: HF-20, HF-22, HF-23, E-36, IC-106, IC-172, IC-173
     const built = bench(documentWith(TASK_GROUPS, NAMES))
     const panel = byRole(built.built.root(), 'Task Group Panel')[0] as FakeElement
     const inRow = (node: FakeElement): boolean => {

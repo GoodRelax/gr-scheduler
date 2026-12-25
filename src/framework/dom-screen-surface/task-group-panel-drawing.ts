@@ -42,6 +42,10 @@ const COLLAPSE_EVERY_ROW_ENTRY = 'IC-78'
 
 const OPEN_LEVEL_ZERO_ENTRY = 'IC-92'
 
+const COLLAPSE_ALL_ONE_LEVEL_ENTRY = 'IC-173'
+
+const EXPAND_ALL_ONE_LEVEL_ENTRY = 'IC-172'
+
 const ADD_TOP_ROW_ENTRY = 'IC-93'
 
 const DELETE_EVERY_ROW_ENTRY = 'IC-106'
@@ -51,6 +55,8 @@ const HEAD_RUN = [
   COLLAPSE_EVERY_ROW_ENTRY,
   OPEN_LEVEL_ZERO_ENTRY,
   OPEN_EVERY_ROW_ENTRY,
+  COLLAPSE_ALL_ONE_LEVEL_ENTRY,
+  EXPAND_ALL_ONE_LEVEL_ENTRY,
   ADD_TOP_ROW_ENTRY,
   DELETE_EVERY_ROW_ENTRY,
 ] as const
@@ -666,6 +672,8 @@ export interface HeadEntries {
   readonly openEveryTaskGroup: HTMLElement
   readonly collapseEveryTaskGroup: HTMLElement
   readonly openLevelZero: HTMLElement
+  readonly collapseAllOneLevel: HTMLElement
+  readonly expandAllOneLevel: HTMLElement
   readonly addTopTaskGroup: HTMLElement
   readonly deleteEveryTaskGroup: HTMLElement
 }
@@ -684,24 +692,28 @@ function markHeadEntry(
   markPanelCornerEntry(entry, headStepFromEdge(icon), canAct)
 }
 
-// Spec: HF-10, HF-12, HF-16, HF-17, HF-20, IMPS-1987, IMPS-1988
+// Spec: HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23, IMPS-1987, IMPS-1988
 /** @purity non-pure */
 export function headEntryElements(host: Document): HeadEntries {
   return {
     openEveryTaskGroup: headEntryElement(host, OPEN_EVERY_ROW_ENTRY),
     collapseEveryTaskGroup: headEntryElement(host, COLLAPSE_EVERY_ROW_ENTRY),
     openLevelZero: headEntryElement(host, OPEN_LEVEL_ZERO_ENTRY),
+    collapseAllOneLevel: headEntryElement(host, COLLAPSE_ALL_ONE_LEVEL_ENTRY),
+    expandAllOneLevel: headEntryElement(host, EXPAND_ALL_ONE_LEVEL_ENTRY),
     addTopTaskGroup: headEntryElement(host, ADD_TOP_ROW_ENTRY),
     deleteEveryTaskGroup: headEntryElement(host, DELETE_EVERY_ROW_ENTRY),
   }
 }
 
-// Spec: HF-10, HF-17, HF-20
+// Spec: HF-10, HF-17, HF-20, HF-22, HF-23
 /** @purity non-pure */
 export function markHeadEntries(entries: HeadEntries, panel: TaskGroupPanel): void {
   markHeadEntry(entries.collapseEveryTaskGroup, COLLAPSE_EVERY_ROW_ENTRY, panel.canCloseEveryTaskGroup)
   markHeadEntry(entries.openLevelZero, OPEN_LEVEL_ZERO_ENTRY, panel.canOpenLevelZero)
   markHeadEntry(entries.openEveryTaskGroup, OPEN_EVERY_ROW_ENTRY, panel.canOpenEveryTaskGroup)
+  markHeadEntry(entries.collapseAllOneLevel, COLLAPSE_ALL_ONE_LEVEL_ENTRY, panel.canCollapseAllOneLevel)
+  markHeadEntry(entries.expandAllOneLevel, EXPAND_ALL_ONE_LEVEL_ENTRY, panel.canExpandAllOneLevel)
   markHeadEntry(entries.addTopTaskGroup, ADD_TOP_ROW_ENTRY, true)
   markHeadEntry(entries.deleteEveryTaskGroup, DELETE_EVERY_ROW_ENTRY, true)
 }

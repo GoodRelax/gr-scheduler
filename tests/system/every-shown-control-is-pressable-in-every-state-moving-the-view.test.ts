@@ -12,8 +12,8 @@ test.describe.configure({ timeout: 180_000 })
 
 const icon = (id: string): string => rowOf(specTable('T-109'), id).id
 const ROW = '[data-depth]'
-// Spec: HF-10, HF-12, HF-16, HF-17, HF-20
-const HEAD_ROW = ['IC-78', 'IC-92', 'IC-74', 'IC-93', 'IC-106'].map(icon)
+// Spec: HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23
+const HEAD_ROW = ['IC-78', 'IC-92', 'IC-74', 'IC-173', 'IC-172', 'IC-93', 'IC-106'].map(icon)
 const COLLAPSE_ALL = icon('IC-78')
 const OTHER_HEAD = new Set(HEAD_ROW.filter((one) => one !== COLLAPSE_ALL))
 const ROOT = rowIdOf(0)
@@ -152,7 +152,7 @@ const VIEW_CASES: readonly ViewCase[] = [
   },
   { title: 'IMPS-1981: scrolling the task groups down and back up leaves the other four head entrances as they were', move: 'scroll', keep: (one) => OTHER_HEAD.has(one) },
   { title: 'IMPS-1108: scrolling the task groups down and back up leaves every other shown entrance as it was', move: 'scroll', keep: (one) => !HEAD_ROW.includes(one) },
-  { title: 'IMPS-1981: panning the schedule right and back left leaves the five head entrances as they were', move: 'pan', keep: (one) => HEAD_ROW.includes(one) },
+  { title: 'IMPS-1981: panning the schedule right and back left leaves the seven head entrances as they were', move: 'pan', keep: (one) => HEAD_ROW.includes(one) },
   { title: 'IMPS-1108: panning the schedule right and back left leaves every other shown entrance as it was', move: 'pan', keep: (one) => !HEAD_ROW.includes(one) },
 ]
 

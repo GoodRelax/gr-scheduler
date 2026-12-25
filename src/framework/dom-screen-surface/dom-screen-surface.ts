@@ -1122,11 +1122,20 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   const { frameLayer, taskGroupPanel, taskGroupTitleTree, propertiesPanel, dividerBandLayer, paletteLayer, searchPanelLayer } = layers
   const { appHeader, modalLayer, helpLayer, noticeLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer, holidaySettingsLayer } = layers
 
-  const { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, addTopTaskGroup, deleteEveryTaskGroup } =
-    headEntryElements(host)
+  const headEntries = headEntryElements(host)
+  const { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, collapseAllOneLevel, expandAllOneLevel } = headEntries
+  const { addTopTaskGroup, deleteEveryTaskGroup } = headEntries
   const headFoldedTaskGroups = foldedTaskGroupCountElement(host, 0, headFoldedTaskGroupCountRight())
   // Why: the order they are added is the Tab order, so it follows the drawn run from left to right.
-  const head = [collapseEveryTaskGroup, openLevelZero, openEveryTaskGroup, addTopTaskGroup, deleteEveryTaskGroup]
+  const head = [
+    collapseEveryTaskGroup,
+    openLevelZero,
+    openEveryTaskGroup,
+    collapseAllOneLevel,
+    expandAllOneLevel,
+    addTopTaskGroup,
+    deleteEveryTaskGroup,
+  ]
   taskGroupPanel.append(...head, headFoldedTaskGroups)
   const panels = { taskGroupPanel, propertiesPanel }
 
@@ -1261,10 +1270,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
         if (taskGroupsTop === null) corner.removeAttribute('data-corner-band')
         else corner.setAttribute('data-corner-band', String(taskGroupsTop - scheduleCanvasTopPx(view, headerTopPx())))
       }
-      markHeadEntries(
-        { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, addTopTaskGroup, deleteEveryTaskGroup },
-        view.taskGroupPanel,
-      )
+      markHeadEntries(headEntries, view.taskGroupPanel)
       markFoldedTaskGroupCount(
         headFoldedTaskGroups,
         view.taskGroupPanel.foldedTaskGroupCount ?? 0,

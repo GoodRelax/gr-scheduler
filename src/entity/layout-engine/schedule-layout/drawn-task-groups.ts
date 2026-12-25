@@ -5,6 +5,7 @@
 
 import { SETTINGS_CONSTANTS } from '../../document-model/document-settings/document-settings'
 import { bySiblingIndex, type ScheduleData, type TaskGroup } from '../../document-model/schedule/schedule'
+import { keptInViewByShowMode } from './group-level-of-detail'
 
 const NO_ROWS: readonly never[] = []
 const NO_PINS: ReadonlySet<string> = new Set()
@@ -108,4 +109,19 @@ export function inTreeOrder<T extends TaskGroup>(
   walk(null)
   for (const row of rows) if (!seen.has(row.id)) ordered.push(row)
   return ordered
+}
+
+// Spec: HR-9, T-329, TD-1, TD-2, TD-3, TD-4, TD-6, TD-7, FR-018
+// Why: no pin (HR-9): a pin keeps one row in view, so counting it would call every ancestor of a pinned deep row
+// open; the schedule filter (TD-8) and the scroll are not read, as IMPS-1979 does not read them.
+/** @purity pure */
+export function treeDrawnTaskGroupIdsOf(taskGroups: readonly TaskGroup[], depthLimit: number): ReadonlySet<string> {
+  const byId = new Map(taskGroups.map((taskGroup) => [taskGroup.id, taskGroup]))
+  const unhidden = taskGroups.filter(/** @purity pure */ (taskGroup) => !isDroppedByShowMode(taskGroup, byId))
+  const keptByShown = keptInViewByShowMode(unhidden)
+  return new Set(
+    unhidden
+      .filter((taskGroup) => depthOf(taskGroup, byId) <= depthLimit || keptByShown.has(taskGroup.id))
+      .map((taskGroup) => taskGroup.id),
+  )
 }
