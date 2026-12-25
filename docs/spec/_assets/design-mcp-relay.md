@@ -110,7 +110,7 @@
   MCP の誤りにするのは、ページがメンバを呼べずに例外で終わったときだけである。  
   ⭐ **繋がり直しの注**（`AG-12` の ②、BGQA83 の問 5、CR-916） —— 取次は、同じ起動の中で前にページを受け入れたことがあり、もう一度ページを受け入れたら、繋がり直した時刻を覚える。  
   取次は、その後に最初に答える道具の答え（取次が自分で答える `readSchema`・`readPageUrl`・`AM-37` と、拒否を含む）に、英語の注を 1 つの文として 1 度だけ添え、覚えた時刻を消す。  
-  注の文は `The GRS page reconnected to GRS Relay at {time}. Tell the person: "GRS reconnected to {address}."` である —— `{time}` は取次の PC の時刻帯の ISO 8601（例 `2026-12-26T05:00:12+09:00`）、`{address}` は鍵を除いたアドレス（`http://127.0.0.1:<口>/`）である。  
+  注の文は `tbl-agent-api-members.md` の原稿 `_source/agent-api-members.json` の `relayNoteTexts` の `pageReconnected` が持ち（BGQA84 の問 1）、`relayRefusalTexts` と同じく生成器が取次へ刷る —— 手で打ち直さない。`{time}` は取次の PC の時刻帯の ISO 8601（例 `2026-12-26T05:00:12+09:00`）、`{address}` は鍵を除いたアドレス（`http://127.0.0.1:<口>/`）である。  
   ⛔ 注に鍵を書かない —— 注は AI の会話に残り、人のチャットに写される。  
   注を添える前にもう一度繋がり直したら、取次は時刻を新しいものに替え、注は 1 つのままとする。  
   ⚠️ 取次は人のチャットへ直に書く道を持たない —— MCP の記録の知らせ（`notifications/message`）は、AI のアプリが人に見せるとは限らないので使わない。AI が道具を呼ばない間、注は届かない。  

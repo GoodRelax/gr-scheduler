@@ -3,9 +3,9 @@
 > 状態: ⭐ **仕様を当てた。コードは変えていない。実装は 5 節の 2 つの波が行う**。 —— 2026-12-26（JST）、Projects の Designer のスレッド「GRS Relay の再接続の仕様と言葉を決める」（枝 `claude/project-thread-g27xuq`）。
 > 当てる裁定: `JDG-4755`（BGQA83 の問 5）と、BGQA84 の問 1・問 2（持ち主が 2026-12-26 に推奨 a を選んだ。語は案のまま）。
 > ⛔ 入れない: BGQA84 の問 3〜5（実績の逆向き・透明の後の色・PR 169 の 3 つの言葉）は、答えの後に別の CR が当てる。
-> ⚠️ **PR 169（CR-915）の上に積んだ**: 本 CR は `AG-12` の 1 行・表 T-233・`design-mcp-relay.md` の 5 節に触れ、どれも PR 169 が同じ行を直している（`AG-12` は 1 行の表の行なので、別々に直すと必ずぶつかる）。⇒ 枝は PR 169 の頭 `b88a84c2` から切った。PR 169 が develop に入るまで、本 PR の差分には PR 169 の差分も見える。取り込む順は PR 169 → 本 PR。
+> ⚠️ **PR 169（CR-915）の上に積んだ**: 本 CR は `AG-12` の 1 行・表 T-233・`design-mcp-relay.md` の 5 節に触れ、どれも PR 169 が同じ行を直している（`AG-12` は 1 行の表の行なので、別々に直すと必ずぶつかる）。⇒ 枝は PR 169 の頭 `b88a84c2` から切り、PR 169 の後の頭（`17ff618b`・`809bfea5`）を merge で取り込んだ（履歴は書き換えない）。PR 169 が develop に入るまで、本 PR の差分には PR 169 の差分も見える。取り込む順は PR 169 → 本 PR。
 > 新しい ID（2026-12-26 に、PR 169 の頭と開いている PR #142・#158〜#168 の差分で測った。どれも空いていた）: 表 T-233 の `RS-106`・`RS-107`。CR の番号は BOSS-Coordinator が渡した（CR-916）。
-> 触ってよいファイル（始めに決めた。ほかは読むだけ）: 本 CR、`docs/spec/spec-ch4-15.md`（`AG-12` だけ）、`docs/spec/spec-ch4-17.md`（`IMPS-1253` だけ）、`docs/spec/_assets/design-mcp-relay.md`、`docs/spec/_source/notice-reasons.json`・`docs/spec/_source/display-words.json`（`RS-90` の場面と `RS-106`・`RS-107`）、`npm run gen:notices`・`noticereasons`・`words` が書き直す生成物（`docs/spec/_assets/tbl-notice-reasons.md`・`src/use-case/advance-screen-session/notice-values.ts`・`src/adapter/screen-renderer/display-words.json`）、`docs/development-records/changelog.md` の末尾の 1 行、原稿の数を読む試験（赤くなったときだけ。8 節）。
+> 触ってよいファイル（始めに決めた。ほかは読むだけ）: 本 CR、`docs/spec/spec-ch4-15.md`（`AG-12` だけ）、`docs/spec/spec-ch4-17.md`（`IMPS-1253` だけ）、`docs/spec/_assets/design-mcp-relay.md`、`docs/spec/_source/notice-reasons.json`・`docs/spec/_source/display-words.json`（`RS-90` の場面と `RS-106`・`RS-107`）、`npm run gen:notices`・`noticereasons`・`words` が書き直す生成物（`docs/spec/_assets/tbl-notice-reasons.md`・`src/use-case/advance-screen-session/notice-values.ts`・`src/adapter/screen-renderer/display-words.json`）、`docs/development-records/changelog.md` の末尾の 1 行、原稿の数を読む試験（赤くなったときだけ。8 節）。 Reviewer の指摘 P-2 で、後から次を足した: `docs/spec/_source/agent-api-members.json`（`relayNoteTexts` と、繋ぎ直しの時間を言う 2 文）、その原稿の形 `docs/development-rules/manuscript-schemas/agent-api-members.schema.json`、生成器 `tools/generate_mcp_tool_descriptions.py` と生成物 `src/adapter/mcp-tool-translator/mcp-tool-descriptions.json`。
 
 ---
 
@@ -50,6 +50,8 @@
 
 出たこと（外に出る名と文）: 新しい画面の語は `RS-106`・`RS-107` の文と次にすること（BGQA84 の問 1・問 2 で持ち主が選んだ a のまま）、AI が読む注の文（同問 1）である。外に出る文なので、Opus 5.5 high の確かめが要る。`GRS JSON`・Agent API・MCP の道具の名は変わらない。
 
+出たこと（AI が読む文の置き場と、古い時間の文、Reviewer の指摘 P-2）: 注の文は、取次が自分で出す文の前例（`relayRefusalTexts`）どおり `agent-api-members.json` の `relayNoteTexts` に置き、生成器が `mcp-tool-descriptions.json` の `relayNotes` へ刷る。設計書は原稿を指すだけにした。あわせて、AI が読む 2 文が古い繋ぎ直しの時間（約 15 秒）を言っていたので、1 分に直した —— 拒否 `pageNotConnected` の文（「retries for about 15 s」→「retries for up to 1 minute」、「after 1 minute」を足した）と、初期化の案内（「15 s after a tool answered pageNotConnected」→「1 minute after …」）。どちらも `JDG-4755` の 1 分から導いた直しで、外に出る文なので Opus 5.5 high の確かめが要る。
+
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
 1. ⭐ **生死の確かめは WebSocket の ping の枠で、15 秒ごと・2 回続けて答えが無ければ外す。2 つ目の接続が来たときは、すぐ問い合わせて 5 秒待つ。** 3 つの数は測っていない（`design-mcp-relay.md` の 5 に ⚠️）。実装の波が、省電力の待機から戻ったときとブラウザーを強制終了したときに測る。
@@ -58,6 +60,9 @@
 4. ⭐ **`RS-106`・`RS-107` の作法は `NT-5`（人が [OK] か × で消すまで出す）、印は表 T-747 の `NK-2`（⚠️）。** `RS-90` と同じ作法である。
 5. ⭐ **初めの接続を断られたページ（`RS-104`）は、今どおり繋ぎ直さない。** 繋ぎ直すと、1 つ目のタブを閉じた瞬間に 2 つ目のタブが黙って繋がり、持ち主の理由に反する。
 6. ⭐ **パネルの幅の床に頭の並びを足し、数の字の幅は数が取りうる最大で測る**（PR 167 の F1）。
+7. ⭐ **`RS-107` の次にすること（en）は「If you did not expect the connection, …」にした**（Reviewer の指摘 P-3）。BGQA84 の問 2 は「次にすることは問 1 と同じ」と言い、問 1 の en は「the reconnection」である。起動時の場面は繋ぎ直しではないので、名詞だけを場面に合わせた。ja は問 1 と同じ文のままである。持ち主が字のとおりを望めば、1 語を戻す。
+8. ⭐ **繋ぎ直しが続けて起きても、`RS-106` を積まずに 1 枚の件数を増やす**（Reviewer の指摘 P-4、`NT-3` の数え方）。人は繋がり直した回数を読める。
+9. ⭐ **AI が読む 2 文の時間を 1 分に直した**（② の「AI が読む文の置き場と、古い時間の文」）。
 
 ---
 
@@ -72,6 +77,7 @@
 | 5 | 起動時に押さずに繋がったら、`RS-107` を告げる | `AG-12` の ②、表 T-233 の `RS-107` | `spec-ch4-15.md`、`_source/notice-reasons.json`・`_source/display-words.json` |
 | 6 | 取次が、繋がっているページの生死を確かめ、答えの無いページを外す | `AG-12` の ③ | `spec-ch4-15.md`、`design-mcp-relay.md` の 5 |
 | 7 | パネルの幅の床に、頭の並びと数を足す | `IMPS-1253` | `docs/spec/spec-ch4-17.md` |
+| 8 | AI が読む注の文を原稿に置き、生成器で取次へ刷る。AI が読む 2 文の繋ぎ直しの時間を 1 分にする | `AG-12` の ②、表 T-107 の原稿 | `docs/spec/_source/agent-api-members.json`、`tools/generate_mcp_tool_descriptions.py` |
 
 ### 1.1 EARS の文（要約）
 
@@ -139,7 +145,7 @@ Feature: タスクグループパネルの幅の床（PR 167 の F1）
 書く前の `impact.py`（指す要求 / 参照）: `AG-12` 4/126、`RS-90` 1/8、`RS-104` 1/4、`HF-10` 3/29、`ED-2` 2/6（`IMPS-1253` はグラフの対象ではない）。書いた後の数は 8 節。
 
 - 裁かれた行との突き合わせ: `JDG-4755`・`JDG-4756`（RS-104）・`JDG-4757`（RS-105）・`JDG-4758`（印）を `rulings.md` と CR-915 で読んだ。本 CR の文はどれとも食い違わない。
-- 外部契約: `GRS JSON` のスキーマ・Agent API の名・MCP の道具の名と入力は変わらない。道具の答えに、繋がり直した後の 1 度だけ英語の注（text の中身 1 つ）が増える。取次とページの間の `relayPageAdmitted` に、今も呼び出しが運ぶ `callerName` の鍵が増える。
+- 外部契約: `GRS JSON` のスキーマ・Agent API の名・MCP の道具の名と入力は変わらない。拒否 `pageNotConnected` の文と、初期化の案内の 1 文が、繋ぎ直しの時間を 1 分と言うように変わる（② の P-2 の段）。道具の答えに、繋がり直した後の 1 度だけ英語の注（text の中身 1 つ）が増える。取次とページの間の `relayPageAdmitted` に、今も呼び出しが運ぶ `callerName` の鍵が増える。
 - 画面の語: `RS-106`・`RS-107` の 2 つの項が増える。
 
 ## 3. 変えない範囲
@@ -161,7 +167,7 @@ Feature: タスクグループパネルの幅の床（PR 167 の F1）
 
 | 波 | 中身 | 触るファイル（見込み。`grep` で測った 2026-12-26） | 待つもの |
 |:---|:---|:---|:---|
-| A 取次 | ① 繋がっているページへ ping の枠を送り、pong かほかの枠で生死を見る（15 秒・2 回）② 鍵と版の合う 2 つ目の接続で ping を送り、5 秒で決める ③ `relayPageAdmitted` に `callerName` ④ 繋がり直しの注を、次の道具の答えに 1 度だけ添える | `src/framework/mcp-relay-server/mcp-relay-server.ts`・`page-admission.ts`、`src/adapter/mcp-tool-translator/mcp-tool-translator.ts`（注の文を置くなら） | 無い |
+| A 取次 | ① 繋がっているページへ ping の枠を送り、pong かほかの枠で生死を見る（15 秒・2 回）② 鍵と版の合う 2 つ目の接続で ping を送り、5 秒で決める ③ `relayPageAdmitted` に `callerName` ④ 繋がり直しの注（生成物 `mcp-tool-descriptions.json` の `relayNotes.pageReconnected` を読む）を、次の道具の答えに 1 度だけ添える | `src/framework/mcp-relay-server/mcp-relay-server.ts`・`page-admission.ts`、`src/adapter/mcp-tool-translator/mcp-tool-translator.ts`（注の文を置くなら） | 無い |
 | B ページ | ① 繋ぎ直しの間を 15 秒 × 4 に ② `relinked` で `RS-106` を、起動時に有効に戻したページの初めの受け入れで `RS-107` を告げる（状態機械の升と同じコミット）③ `relayPageAdmitted` の `callerName` を読み、無ければ名の無い呼び手の語を差し込む（辞書に語を足す: ja「AI」、en「An AI」）④ `IMPS-1253` の床に頭の並びを足す | `src/use-case/advance-screen-session/agent-api-values.ts`、`docs/spec/_source/state-machines.json` と生成物、`src/framework/single-html-shell/agent-api-relay-link.ts`、通知の値を組む所、`docs/spec/_source/display-words.json`（名の無い語だけ）、パネルの床を数える所（`IMPS-1253` を引く所） | PR 169 が develop に入った後 |
 
 - 2 つの波が同じファイルに触れるのは無い。
@@ -196,6 +202,10 @@ Feature: タスクグループパネルの幅の床（PR 167 の F1）
   - 37・66・85・97 は PR 169 の頭で既に赤（CR-915 の 8 節と同じ）。37 は表 T-037 の `NT-4`・`NT-5` の指紋、66 は CR-915 の `display-words.json` の性能の待ち、85 は `grsApp`・`grsRelay` の版、97 は作りの無い行 399。どれも Integrator が基準線と版で閉じる。本 CR は 85 の入力（生成物）を足すが、版の bump は Integrator。
   - 前の 71 は、検査を走らせている間に本 CR の編集が入ったためで、`gen:tests` の後に消えた。
   - 途中で出て直した赤: 55（試験の注釈の密度 319 → 320 bp —— 足した注釈を前の行にまとめた）。
+- **Reviewer の指摘を当てた後（PR 169 の `809bfea5` を取り込んだ上、2026-12-26）**:
+  - `npx vitest run`（全体）: `Test Files  842 passed (842)` / `Tests  64865 passed | 53 expected fail | 24 skipped | 10 todo (64952)`。
+  - `npm run typecheck`: exit 0。`npm run gen:check`: `machines:check` の 1 段だけが赤（`fig-sm-agentApiEnablingStateMachine.svg is stale` —— PR 169 の頭だけでも赤、draw.io が要る）。`&&` で止まるので、残りの段を 1 つずつ走らせた: 赤 0。
+  - `spec-graph-check`: `red: 27 37 66 85 97`、`tables=408  figures=33  rows=3709  uids=238`。どれも PR 169 の頭で同じく赤（27 は上の図）。
 - 個人情報の点検（`python tools/privacy_count.py --staged`）: commit の前に走らせ、PR の本文に数を書く。
 
 ## 9. 再現
