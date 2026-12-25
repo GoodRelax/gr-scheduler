@@ -331,11 +331,16 @@ function progressDateRefusals(placement: ProgressStatusPlacement): readonly Refu
 }
 
 type LastDayText =
+  | { readonly ok: false; readonly refusal: Refusal }
   | { readonly ok: true; readonly text: string }
-  | { readonly ok: false; readonly what: string }
 
-// Why: a typed or Agent API value is written as typed (IMPS-1605), so its floor is the 1-minute step (CR-710 X-10).
+// Why: a typed or Agent API value is written as typed (IMPS-1605), so its floor is the 1-minute storage step (FR-054).
 const TYPED_FLOOR_MINUTES = 1
+
+/** @purity pure */
+function reversedActual(length: string): LastDayText {
+  return { ok: false, refusal: reject('CM-13', 'IV-21', `an actual of ${length} ends before it starts`) }
+}
 
 // Spec: FR-011, IV-21, IMPS-401, IMPS-402, IMPS-403, IMPS-412, IMPS-415
 /** @purity pure */
@@ -345,7 +350,7 @@ function minuteCheckedLastText(within: WorkingCalendar, task: Task, actualStart:
   const to = instantOnSide(within, lastText, 'finish')
   if (from === null || to === null) return { ok: true, text: lastText }
   const minutes = actualMinutesOf(within, from, to)
-  if (minutes < 0) return { ok: false, what: `an actual of ${minutes} worked minutes ends before it starts` }
+  if (minutes < 0) return reversedActual(`${minutes} worked minutes`)
   if (!isTimeOfDayVisible || to >= from + TYPED_FLOOR_MINUTES) return { ok: true, text: lastText }
   return { ok: true, text: textOfInstant(from + TYPED_FLOOR_MINUTES) }
 }
@@ -358,7 +363,7 @@ function placedLastDayText(document: Document, task: Task, within: WorkingCalend
   const asked = dayOf(askedText) as CalendarDay
   const milestone = isMilestone(task)
   const settled = settledLastDay(within, from, asked, floorDayOf(within, from, milestone))
-  if (!settled.ok) return { ok: false, what: `an actual of ${settled.length} worked days ends before it starts` }
+  if (!settled.ok) return reversedActual(`${settled.length} worked days`)
   const text = compareDays(settled.lastDay, asked) === 0
     ? askedText
     : textOfFinishSide(settled.lastDay, projectOf(document.scheduleData))
@@ -391,7 +396,7 @@ export function setTaskProgressStatus(
   const finished = status === 'finished'
   const lastDay = placedLastDayText(document, task, within, actualStart,
                                     (finished ? command.actualFinish : command.stop) as string)
-  if (!lastDay.ok) return refusedEdit([reject('CM-13', 'IV-21', lastDay.what)])
+  if (!lastDay.ok) return refusedEdit([lastDay.refusal])
   const placed = withActualColumns(task, {
     actualStart,
     stop: finished ? undefined : lastDay.text,
