@@ -26,6 +26,8 @@ const T204: SpecTable = specTable('T-204')
 const T226: SpecTable = specTable('T-226')
 const T233: SpecTable = specTable('T-233')
 const T741: SpecTable = specTable('T-741')
+const T206: SpecTable = specTable('T-206')
+const T266: SpecTable = specTable('T-266')
 
 const BASE_SCREEN = screenOf(rowOf(T025, 'MC-6'))
 
@@ -46,23 +48,28 @@ const AGENT_API_ENTRANCE = 'IC-20'
 const EXPORT_ENTRANCE = /IC-\d+[a-z]?/.exec(rowOf(T103, 'U-54').cells[0] ?? '')?.[0] ?? 'IC-2'
 
 // Spec: NFR-002, TG-2, MK-7, SCN-167
-const FRAME_RATE_FLOORS = frameRateFloorsIn(rowOf(T741, 'TG-2'))
+const FRAME_RATE_FLOORS = generalThenPanIn(rowOf(T741, 'TG-2'), /\u6bce\u79d2 (\d+) \u30d5\u30ec\u30fc\u30e0/g, 'floor')
 const FRAME_RATE_FLOOR = FRAME_RATE_FLOORS.general
 const PAN_FRAME_RATE_FLOOR = FRAME_RATE_FLOORS.pan
 
-// Spec: NFR-003, TG-3
-const FRAME_TIME_P95_CEILING_MS = 16.7
-// Why: the one place to change when the owner gives the pan its own ceiling (CR-912).
-const PAN_FRAME_TIME_P95_CEILING_MS = FRAME_TIME_P95_CEILING_MS
+// Spec: NFR-003, TG-3, MK-7, SCN-167
+const FRAME_TIME_P95_CEILINGS_MS = generalThenPanIn(rowOf(T741, 'TG-3'), /(\d+(?:\.\d+)?) \u30df\u30ea\u79d2/g, 'ceiling')
+const FRAME_TIME_P95_CEILING_MS = FRAME_TIME_P95_CEILINGS_MS.general
+const PAN_FRAME_TIME_P95_CEILING_MS = FRAME_TIME_P95_CEILINGS_MS.pan
 
+// Why: a TG-2 or TG-3 value cell in any other shape fails the load, never a line the spec no longer draws.
 /** @purity pure */
-function frameRateFloorsIn(row: SpecRow): { readonly general: number; readonly pan: number } {
+function generalThenPanIn(
+  row: SpecRow,
+  value: RegExp,
+  what: string,
+): { readonly general: number; readonly pan: number } {
   const stated = row.by['\u5024'] ?? ''
-  const found = [...stated.matchAll(/\u6bce\u79d2 (\d+) \u30d5\u30ec\u30fc\u30e0/g)]
+  const found = [...stated.matchAll(value)]
   const panAt = stated.indexOf('`MK-7`')
   const [general, pan] = found
   if (found.length !== 2 || general === undefined || pan === undefined || !(general.index < panAt && panAt < pan.index)) {
-    throw new Error(`table T-741 row TG-2 no longer states a floor and then the MK-7 pan's floor: ${stated}`)
+    throw new Error(`table T-741 row ${row.id} no longer states a ${what} and then the MK-7 pan's ${what}: ${stated}`)
   }
   return { general: Number(general[1]), pan: Number(pan[1]) }
 }
@@ -384,16 +391,59 @@ async function driveSegment(
 // Spec: MK-6, PTD-5
 // Why: a fixed point can land on the Command Palette, and MK-6 then times a palette press.
 const BARE_SPOT_STEP_PX = 12
-const BARE_SPOT_CLEARANCE_PX = 8
+const BARE_SPOT_PROBE_STEP_PX = 2
 
-// Why: a task group's own ground on every side, read just before the press, wherever the palette stands.
+// Spec: FR-104, T-266, T-206
+/** @purity semi-pure-mutable */
+function widestGrabMarginPx(): number {
+  const cited = [...new Set(T266.rows.flatMap((row) => row.cells.join(' ').match(/\bS-\d+\b/g) ?? []))]
+  const reaches = cited.map((id) => {
+    const stated = (rowOf(T206, id).cells[1] ?? '').trim()
+    const px = /^(\d+(?:\.\d+)?)\s*px\b/.exec(stated)
+    if (px !== null) return Number(px[1])
+    if (/^\d+(?:\.\d+)?\s*\u00d7/.test(stated)) return 0
+    throw new Error(`table T-206 row ${id}, cited by table T-266, states its grab margin in no form this file reads: ${stated}`)
+  })
+  const widest = Math.max(0, ...reaches)
+  if (widest === 0) throw new Error('table T-266 cites no grab margin that table T-206 states in px')
+  return widest
+}
+
+const BARE_SPOT_CLEARANCE_PX = widestGrabMarginPx()
+
+const SETTLED_QUIET_MS = 500
+const SETTLED_CAP_MS = 60_000
+
+// Spec: MK-2, MK-6, PTD-5
+// Why: wheel notches the browser still holds land after a stretch ends, inside the next stretch or under its press.
+/** @purity non-pure */
+async function inputsSettled(page: Page, before: string): Promise<void> {
+  const waited = await page.evaluate(
+    ([quiet, cap]: [number, number]) =>
+      new Promise<number>((done) => {
+        const begun = performance.now()
+        const tick = (): void => {
+          const inputs = (window as unknown as { __grsFrameProbe?: { inputs: number[] } }).__grsFrameProbe?.inputs ?? []
+          const now = performance.now()
+          const isQuiet = now - (inputs[inputs.length - 1] ?? 0) >= quiet
+          if (isQuiet || now - begun >= cap) done(isQuiet ? now - begun : -1)
+          else setTimeout(tick, 50)
+        }
+        tick()
+      }),
+    [SETTLED_QUIET_MS, SETTLED_CAP_MS] as [number, number],
+  )
+  if (waited < 0) throw new Error(`${before}: input events kept arriving for ${SETTLED_CAP_MS}ms after the stretch before it`)
+}
+
+// Why: ground past the widest grab margin on every side (inside one a press takes PTD-3), read just before the press.
 /** @purity semi-pure-mutable */
 async function bareCanvasPoint(
   page: Page,
   near: { readonly x: number; readonly y: number },
 ): Promise<{ readonly x: number; readonly y: number } | null> {
   return page.evaluate(
-    ([selector, at, step, clearance]: [string, { x: number; y: number }, number, number]) => {
+    ([selector, at, step, clearance, probeStep]: [string, { x: number; y: number }, number, number, number]) => {
       const drawing = document.querySelector(selector)
       if (drawing === null) return null
       const box = drawing.getBoundingClientRect()
@@ -408,7 +458,9 @@ async function bareCanvasPoint(
         const name = hit.closest('[data-figure]')?.getAttribute('data-figure') ?? ''
         return name.startsWith('task-group-') || name === 'non-working-days'
       }
-      const around = [[0, 0], [clearance, 0], [-clearance, 0], [0, clearance], [0, -clearance]]
+      const span = Math.floor(clearance / probeStep) + 1
+      const reach = Array.from({ length: 2 * span + 1 }, (_unused, i) => (i - span) * probeStep)
+      const around = [[0, 0], ...reach.flatMap((dx) => reach.map((dy) => [dx, dy]))]
       const spots: { x: number; y: number; far: number }[] = []
       for (let y = box.top + clearance; y <= box.bottom - clearance; y += step) {
         for (let x = box.left + clearance; x <= box.right - clearance; x += step) {
@@ -419,7 +471,7 @@ async function bareCanvasPoint(
       const found = spots.find((one) => around.every(([dx, dy]) => isGround(one.x + (dx ?? 0), one.y + (dy ?? 0))))
       return found === undefined ? null : { x: found.x, y: found.y }
     },
-    [DRAWN_SVG, near, BARE_SPOT_STEP_PX, BARE_SPOT_CLEARANCE_PX] as [string, { x: number; y: number }, number, number],
+    [DRAWN_SVG, near, BARE_SPOT_STEP_PX, BARE_SPOT_CLEARANCE_PX, BARE_SPOT_PROBE_STEP_PX] as [string, { x: number; y: number }, number, number, number],
   )
 }
 
@@ -640,6 +692,7 @@ async function sweep(
     WHEEL_ROUNDS,
   )
 
+  await inputsSettled(page, 'MK-2 zoom')
   await driveSegment(
     page,
     'MK-2 zoom',
@@ -659,6 +712,7 @@ async function sweep(
     WHEEL_ROUNDS,
   )
 
+  await inputsSettled(page, 'MK-6 range select')
   const from = await bareCanvasPoint(page, { x: center.x - center.w / 3, y: center.y - center.h / 3 })
   if (from === null) throw new Error('MK-6 found no spot in the drawing that hits nothing to press on')
   await burst(cdp, [

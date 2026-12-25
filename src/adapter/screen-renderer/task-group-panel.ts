@@ -24,6 +24,7 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
+  allOneLevelPressOf,
   groupDepthLimit,
   isDroppedByShowMode,
   keptInViewByShowMode,
@@ -59,6 +60,18 @@ interface PanelIndex extends OpenArming {
 
 type IndexCore = Omit<PanelIndex, keyof OpenArming>
 
+export interface TaskGroupDropCue {
+  readonly lineY: number
+  readonly lineIndentPx: number
+  readonly isPastDepthCap?: boolean
+}
+
+export interface TaskGroupGrabCopy {
+  readonly x: number
+  readonly y: number
+  readonly name: string
+}
+
 interface OpenArming {
   readonly collapsedIds: ReadonlySet<string>
   readonly taskGroupIdsWithACollapsedTaskGroupBelow: ReadonlySet<string>
@@ -67,6 +80,8 @@ interface OpenArming {
   readonly hasATaskGroupToCollapse: boolean
   readonly hasACollapsedTaskGroup: boolean
   readonly hasACollapsedTopTaskGroup: boolean
+  readonly canExpandAllOneLevel: boolean
+  readonly canCollapseAllOneLevel: boolean
 }
 
 const TRUNCATION_MARK = '\u2026'
@@ -305,7 +320,19 @@ function ancestorIdsOf(groups: readonly TaskGroup[], groupsById: ReadonlyMap<str
   return ancestorIds
 }
 
-// Spec: HF-2, HF-10, HF-11, HF-12, HF-13, HF-16, RS-28, RS-29, RS-30, RS-31, IMPS-1979, IMPS-1981
+// Spec: HF-22, HF-23, HR-9, HR-10, IMPS-1979, IMPS-1980
+/** @purity pure */
+function isAllOneLevelArmedIn(
+  taskGroups: readonly TaskGroup[],
+  collapsedIds: ReadonlySet<string>,
+  settings: DrawnSettings,
+  press: Parameters<typeof allOneLevelPressOf>[4],
+): boolean {
+  const pinned = new Set(settings.pinnedTaskGroupIds ?? [])
+  return allOneLevelPressOf(taskGroups, groupDepthLimit(settings), collapsedIds, pinned, press).isArmed
+}
+
+// Spec: HF-2, HF-10, HF-11, HF-12, HF-13, HF-16, HF-22, HF-23, RS-28, RS-29, RS-30, RS-31, IMPS-1979, IMPS-1981
 // Trap: task-group-tree-entrances.ts arms IC-58, IC-74, IC-77, IC-90 and IC-92 by these same tests (isOpenAllBelowArmed,
 // isEveryTaskGroupOpenArmed, hasATaskGroupToCollapseBelow, isOpenOneLevelArmed, commandFromRowExpanderOpenLevelZero); change both together.
 /** @purity pure */
@@ -336,6 +363,8 @@ function openArmingOf(
     hasATaskGroupToCollapse: taskGroups.some(isToCollapse),
     hasACollapsedTaskGroup: collapsedIds.size > 0,
     hasACollapsedTopTaskGroup: taskGroups.some((group) => group.parentTaskGroupId === undefined && collapsedIds.has(group.id)),
+    canExpandAllOneLevel: isAllOneLevelArmedIn(taskGroups, collapsedIds, settings, 'expandAllOneLevel'),
+    canCollapseAllOneLevel: isAllOneLevelArmedIn(taskGroups, collapsedIds, settings, 'collapseAllOneLevel'),
   }
 }
 
@@ -527,6 +556,8 @@ export function taskGroupPanelFromSchedule(
     canOpenEveryTaskGroup: index.hasACollapsedTaskGroup,
     canCloseEveryTaskGroup: canCloseEveryTaskGroupIn(index),
     canOpenLevelZero: index.hasACollapsedTopTaskGroup,
+    canExpandAllOneLevel: index.canExpandAllOneLevel,
+    canCollapseAllOneLevel: index.canCollapseAllOneLevel,
     foldedTaskGroupCount: index.foldedTaskGroupCountAtLevelZero,
     ...grabCuesOf(grabbed, readings.pointer, schedule),
   }

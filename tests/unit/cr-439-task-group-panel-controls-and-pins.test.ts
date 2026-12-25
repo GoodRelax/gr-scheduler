@@ -43,7 +43,7 @@ const rowText = (table: string, id: string): string => unbroken(rowOf(table, id)
 const englishName = (id: string): string => bare(rowOf('T-103', id).by['確定名（英）'] ?? '')
 
 const HF_10_ORDER =
-  '`GRS` は、頭の並びを、左から すべて折りたたむ・1 階層展開する・すべて展開する・足す・すべて消すの順に、1 行に並べること。'
+  '`GRS` は、頭の並びを、左から すべて折りたたむ・1 階層展開する・すべて展開する・すべてを 1 階層折りたたむ・すべてを 1 階層展開する・足す・すべて消すの順に、1 行に並べること。'
 const HF_10_NOT_TWO_TIERS =
   '2 段に積まないのは、パネルの頭の高さが 2 段に足りない倍率で、下の段のボタンが隠れて押せなくなるからである。'
 const HF_20_LAST = '並びの最後、`HF-17`（最も浅い段へ足す）の右隣である。'
@@ -76,7 +76,7 @@ function iconFor(hfRow: string): string {
   return (found[0] as { id: string }).id
 }
 
-const HEAD_RULES = ['HF-12', 'HF-16', 'HF-10', 'HF-17', 'HF-20'] as const
+const HEAD_RULES = ['HF-12', 'HF-16', 'HF-10', 'HF-23', 'HF-22', 'HF-17', 'HF-20'] as const
 
 const headEntrances = (built: Stage, icons: readonly string[]): FakeElement[] =>
   descendants(oneByRole(built.root(), TASK_GROUP_PANEL)).filter((one) =>
@@ -166,7 +166,7 @@ describe('CR-439 Task Group Panel -- the clauses still stand', () => {
 })
 
 describe('the head of the panel (HF-10, HF-12)', () => {
-  it('HF-10 左から すべて折りたたむ・1 階層展開する・すべて展開する・足す・すべて消すの順 -- the five head entrances stand in that order', () => {
+  it('HF-10 左から すべて折りたたむ・1 階層展開する・すべて展開する・すべてを 1 階層折りたたむ・すべてを 1 階層展開する・足す・すべて消すの順 -- the seven head entrances stand in that order', () => {
     const built = drawn({ pinnedTitles: [], titles: [PLAIN] })
     const wanted = HEAD_RULES.map(iconFor)
     const head = headEntrances(built, wanted)
@@ -184,7 +184,7 @@ describe('the head of the panel (HF-10, HF-12)', () => {
   it.each([
     ['with a task group drawn', [PLAIN]],
     ['with no task group drawn', []],
-  ] as const)('HF-10 1 行に並べること -- the five head entrances share one top, %s', (_name, titles) => {
+  ] as const)('HF-10 1 行に並べること -- the seven head entrances share one top, %s', (_name, titles) => {
     const built = drawn({ pinnedTitles: [], titles: [...titles], foldedTaskGroupCount: 3 })
     const head = headEntrances(built, HEAD_RULES.map(iconFor))
     expect(head, `premise: ${HF_10_ORDER}`).toHaveLength(HEAD_RULES.length)
