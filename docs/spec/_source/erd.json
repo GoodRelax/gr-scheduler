@@ -512,6 +512,7 @@
      "An MSPDI object keeps the values that only GRS uses under the key grs of the same MSPDI object.",
      "GRS counts working days using a single calendar: the calendar that project.calendarUid names.",
      "Passthrough: GRS keeps the MSPDI values that GRS does not use in grs.passthrough of each object, and the MSPDI elements that GRS does not turn into objects in the passthrough lists; GRS writes both back to MSPDI.",
+     "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
      "Actual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from the actual date-times when GRS opens a GRS JSON file.",
      "Delay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.",
      "The shape of GRS JSON:",
@@ -2673,10 +2674,10 @@
        "origin": "Carry",
        "exchange": "",
        "meaning": {
-        "ja": "持ち越した MSPDI の値。このタスクの MSPDI の値のうち、GRS が使わないもの。GRS はそれらを MSPDI へ書き戻すために持つ"
+        "ja": "持ち越した MSPDI の値。このタスクの MSPDI の値のうち、GRS が使わないもの。GRS はそれらを MSPDI へ書き戻すために持つ。⚠️ `#` で始まる鍵は要素ではなく、GRS の控えの鍵である（`#StopCountedFrom`・`#ImportedOutlineNumber`、`ET-32`）—— MSPDI へ書かない"
        },
        "schemaNote": {
-        "en": "The MSPDI values of the task that GRS does not use; GRS keeps the values to write the values back to MSPDI."
+        "en": "The MSPDI values of the task that GRS does not use, keyed by element name as in Passthrough; GRS keeps the values to write the values back to MSPDI. A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key."
        },
        "schema": {
         "$ref": "#/$defs/Passthrough"
@@ -4594,8 +4595,8 @@
    "name": "Passthrough",
    "kind": "type",
    "description": {
-    "ja": "1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `Task` の `grs.passthrough` は、要素の名でない鍵 `#StopCountedFrom`（`Stop` を持たない `Task` の止まりを数えた元の `ActualDuration` の字、`IMPS-423`）も持つ —— `#` は XML の名に入らないので、要素の名と重ならない。⚠️ ただし `Project` の `grs.passthrough` の鍵 `Calendars`・`Tasks`・`Resources`・`Assignments` は、同じ名の MSPDI の一覧の、行でない子だけを持つ —— 行（`Calendar`・`Task`・`Resource`・`Assignment`）は GRS の実体として持つ。⚠️ `Task` の `grs.passthrough` は、要素の名でない鍵 `#ImportedOutlineNumber`（インポートしたときの `Task/OutlineNumber` の字）も持つ —— `#StopCountedFrom` と同じく `#` を付けた GRS の鍵であり、エクスポートは MSPDI の子に書かない。エクスポートは木から作り直した道すじ（表 T-059 の `DV-6`）を `Task/OutlineNumber` に書き、`DV-6` が `#ImportedOutlineNumber` と違うタスクだけ `WBS`・`WBSLevel` を作り直す（`DV-16`・`DV-17`）。⚠️ 鍵の名は BGQA84 の問 6 で持ち主の裁定を待つ",
-    "en": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes the child elements back to MSPDI. Under Project, the keys Calendars, Tasks, Resources and Assignments hold only the children of the MSPDI lists of the same names that are not rows; GRS holds the rows (Calendar, Task, Resource, Assignment) as GRS objects. Under Task, the key #ImportedOutlineNumber is not an element name: the key holds the OutlineNumber that GRS read from MSPDI, and GRS does not write the key to MSPDI. When writing MSPDI, GRS rebuilds WBS and WBSLevel only for a task whose OutlineNumber rebuilt from the task tree differs from #ImportedOutlineNumber."
+    "ja": "1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `#` で始まる鍵は要素ではなく、GRS が自分のために持つ控えの鍵である（全数は `spec-ch4-13.md` の 表 T-748 —— `Project` の `#xmlns`、`Task` の `#StopCountedFrom`・`#ImportedOutlineNumber`）—— XML の要素の名は `#` を含めないので、控えの鍵は要素の名と重ならない。エクスポートは、`#` で始まる鍵を先頭の字で判じて MSPDI の子に書かない（`EX-17`・`EX-18`）。人も AI も控えの鍵とその値を足さず、名を変えず、書き換えず、消さない。⚠️ ただし `Project` の `grs.passthrough` の鍵 `Calendars`・`Tasks`・`Resources`・`Assignments` は、同じ名の MSPDI の一覧の、行でない子だけを持つ —— 行（`Calendar`・`Task`・`Resource`・`Assignment`）は GRS の実体として持つ。⭐ 例: `Task` の `#ImportedOutlineNumber` は、インポートしたときの `Task/OutlineNumber` の字である。エクスポートは木から作り直した道すじ（表 T-059 の `DV-6`）を `Task/OutlineNumber` に書き、`DV-6` が `#ImportedOutlineNumber` と違うタスクだけ `WBS`・`WBSLevel` を作り直す（`DV-16`・`DV-17`）",
+    "en": "The MSPDI child elements of one entity that GRS does not use, keyed by element name. GRS writes the child elements back to MSPDI. Under Project, the keys Calendars, Tasks, Resources and Assignments hold only the children of the MSPDI lists of the same names that are not rows; GRS holds the rows (Calendar, Task, Resource, Assignment) as GRS objects. A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key. For example, under Task, the key #ImportedOutlineNumber holds the OutlineNumber that GRS read from MSPDI; when writing MSPDI, GRS rebuilds WBS and WBSLevel only for a task whose OutlineNumber rebuilt from the task tree differs from #ImportedOutlineNumber."
    },
    "export": false,
    "carry": false,

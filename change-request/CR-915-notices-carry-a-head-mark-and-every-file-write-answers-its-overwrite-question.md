@@ -2,9 +2,11 @@
 
 > 状態: ⭐ **仕様を当てた。コードは 2 か所だけ変えた（`RS-104` の 1 枝と `RS-105` の 1 升 —— 下の注）。ほかの実装は 5 節の Implementer の 3 つの波が行う**。 —— 2026-12-25、Projects の Designer のスレッド「不具合の直し方の答えを仕様にする」（枝 `claude/project-thread-4brxx3`、develop `e64d9bf2` から）。
 > 当てる裁定: `JDG-4751`〜`JDG-4754`・`JDG-4756`〜`JDG-4761`（BGQA83 の問 1〜4・6〜11）、BGQA83 の「決まったこと」の `DFC-2706`・`DFC-2707`、PR 164 の Verifier の指摘「遅延診断レポートの書き出しの穴」。
+> 🔄 *2026-12-25 の 4 巡目: PR 169 の 3 回目の確かめ（高 2・中 6・低 3）と、BOSS-Coordinator の決め、版の裁定（1.1.0）を当てた（13 節）。コードは変えていない。*
+> 🔄 *2026-12-25 の 3 巡目: BGQA84 の問 3・4・5-1〜5-3・6 の答えを当てた（12 節）。コードは変えていない。*
 > 🔄 *2026-12-25 の 2 巡目: PR 169 の Reviewer の指摘（A-1〜A-3・B-1〜B-3・検査 66・71）と BOSS-Coordinator の決め（B-1 の印の当て方）を当てた。変えた所は 11 節にまとめた。*
 > ⛔ 入れない: `JDG-4755`（問 5、GRS Relay の再接続）は別の CR が扱う。
-> 新しい ID（2026-12-25 19:20Z に develop `e64d9bf2` と開いている PR #158・#160〜#166 の差分で測り直した。どれも空いていた）: 表 `T-747`、行 ID の接頭辞 `NK`（`NK-1`〜`NK-5`）、`IMPS-2104`〜`IMPS-2106`、表 T-233 の `RS-104`・`RS-105`、表 T-059 の `DV-16`・`DV-17`、*2 巡目に `S-189a`（表 T-206）*。CR の番号は BOSS-Coordinator の見込み（CR-915）であり、Integrator が確かめる。
+> 新しい ID（2026-12-25 19:20Z に develop `e64d9bf2` と開いている PR #158・#160〜#166 の差分で測り直した。どれも空いていた）: 表 `T-747`、行 ID の接頭辞 `NK`（`NK-1`〜`NK-5`）、`IMPS-2104`〜`IMPS-2106`、表 T-233 の `RS-104`・`RS-105`、表 T-059 の `DV-16`・`DV-17`、*2 巡目に `S-189a`（表 T-206）、3 巡目に表 `T-748`・接頭辞 `GK`（`GK-1`〜`GK-3`）・`EX-17`〜`EX-19`・表 T-234 の `QN-20`*。CR の番号は BOSS-Coordinator の見込み（CR-915）であり、Integrator が確かめる。
 > 触ってよいファイル（始めに決めた。ほかは読むだけ）: 本 CR、`docs/spec/` の下の 1 節の表のファイル、`npm run gen` が書き直す生成物（`src/adapter/screen-renderer/display-words.json`・`src/adapter/screen-renderer/image-to-grs-json-prompt.json`・`src/use-case/advance-screen-session/notice-values.ts`）、`docs/development-records/changelog.md` の末尾の 1 行。vitest が赤くなったので、後から 2 つを足した: `src/use-case/advance-screen-session/agent-api-values.ts`（1 巡目 3 行、2 巡目 5 行）と、原稿を読む試験 4 つと補助 1 つ（`tests/contract/` の `cr-712-the-display-manner-of-every-task-group.contract.test.ts`・`t-233-reason-words-tell-the-row.contract.test.ts`・`state-machine-agent-api.contract.test.ts`・`relay-link-harness.ts`）。
 > ⚠️ コードを変えた理由（規則 02 の 3.5）: 試験 `tests/contract/cr-767-wave-3-generated-judgments.contract.test.ts` は、状態機械の原稿の升ごとに、コードが同じ副作用を出すかを確かめる。原稿の `linked` × `relayLinkClosed` [`isRefusedByRelay`] の升を `RS-104` にすると、コードを直すまでこの試験が赤のまま残り、本 PR だけでは develop に入れられない。⇒ 升を読むコードの 3 行（副作用の型に `RS-104` を足し、その升の副作用を `RS-104` にする）を同じコミットに入れた。*2 巡目に、同じ理由で `disabled` × `rememberedEnablingLoaded` [`isRememberedEnabled`] の升に `RS-105` を足し、読むコード（副作用の型に `RS-105`、その升の副作用）を同じコミットに入れた（Reviewer の A-1）。* BOSS-Coordinator の「コードは変えません」から外れる所はこの 2 つだけである。
 > ⚠️ PR 163（`CR-913`）と同じファイル（`tbl-glossary.md`・`tbl-row-id-prefixes.md`・`tbl-state-machines.md`・`display-words.json`・`glossary-tables.json`・`state-machines.json`・`changelog.md`）に、PR 166（`CR-914`）と同じファイル（`spec-ch4-13.md`）に触れる。同じ行には触れない（6 節の表）。生成物は、取り込む側が原稿を合わせた後に `npm run gen` で刷り直す。
@@ -220,7 +222,7 @@ Feature: WBS 番号（BGQA83 の問 2）
 
 取り込む側は、原稿を 3 つとも入れた後に `npm run gen` で生成物を刷り直す（生成物の衝突は原稿から解ける）。
 
-## 7. 持ち主に問うこと（❓ 4 つ。*1〜3 は BGQA84 の問 5-1〜5-3、4 は問 6 に載った*）
+## 7. 持ち主に問うこと（*1〜4 は BGQA84 で答えが出た（12 節）。残りは 12.3 の ❓ 1 つ*）
 
 1. ❓ **印の名（ツールチップと支援技術向けの名）の語。** 案:
 
@@ -297,6 +299,10 @@ PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py NT-1 N
 - *検査 27（`machines:check`）: 手元で `npm run machines` を走らせ、`docs/spec/_assets/fig-sm-agentApiEnablingStateMachine.svg` を描き直す（`disabled` → `enabled` の `rememberedEnablingLoaded` の矢に `raiseNotice` が付いた）。*
 - *検査 66: `docs/development-records/perf-pending.md` に CR-915 を足す（`display-words.json` と描画の位置の波 B が速さに触れうる）。*
 
+- *3 巡目の基準線: 検査 37 は `T-234` の `QN-20` の新しい組（語は表の行と読み合わせた）も `--write-baseline` で記録する。検査 97 の `below-unbuilt` は 391 → 405（2 巡目の 8 に `GK-1`〜`GK-3`・`EX-17`〜`EX-19` の 6 を足す）。検査 66 は `image-to-grs-json-prompt.json` も触れた。*
+- *4 巡目の基準線: 検査 37 は `T-220` の `IV-21`（`IMPS-403` へ指す ⚠️ の 1 文を足した）・`T-037` の `NT-4`・`NT-5` の指紋も、語を表の行と読み合わせてから `--write-baseline` で記録する。検査 97 の `below-unbuilt` は 4 巡目の枝で 405（波 A〜C が作ると戻る）。検査 66 と 85 は 1 巡目の文案のまま。*
+- *BGQA84 の問 5-3（用語集の改名）: BGQA84 の裁定の ID を振った後に、次の 1 行（タブ区切り、頭に見出しの行 `key language new basis reasonEn reasonJa`）で `PYTHONIOENCODING=utf-8 python tools/apply_glossary_renames.py record <rows.tsv>` を走らせ、`apply` と `npm run gen` を続ける: `importReportDialog` ／ `ja` ／ `インポート結果ダイアログ` ／ `<問 5-3 の JDG>` ／ `The owner aligned the name with the surface heading (BGQA84 Q5-3).` ／ `持ち主が面の見出し「インポート結果」に揃えた（BGQA84 の問 5-3）。`*
+
 ## 11. 2 巡目の直し（PR 169 の Reviewer の指摘、2026-12-25）
 
 | 指摘 | 直したこと | 変えた ID |
@@ -309,3 +315,162 @@ PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/induced.py NT-1 N
 | B-3 `IMPS-33` | 設定値 `S-189a`（33 %、波 B の測り）を足し、`IMPS-33` を「`S-189a` の割合、ただし行の幅から 1 段目と `S-190` を引いた幅を超えない」にした。根拠の文も「色の行だけ境目がずれる」に直した | `IMPS-33`、`S-189a` |
 | 検査 71 | `test-inventory.md` を刷り直した | — |
 | 検査 66 | 10 節に台帳の文を足した | — |
+
+## 12. 3 巡目 —— BGQA84 の答え（2026-12-26 05:20〜05:49 JST、オーナー）
+
+### 12.1 当てたこと
+
+| 問 | 答え | 直したこと | 変えた ID |
+| --- | --- | --- | --- |
+| 3 | b —— 終わりが始まりより前なら、いつも断る | `IMPS-402` を「長さ 0 のうち、終わりの瞬間が `actualStart` と同じものだけ床へ持ち上げる」にし、`IMPS-403` に「編集で置く終わりの瞬間が `actualStart` より前なら、長さが 0 でも拒み `RS-88` を告げる（時刻を表示しないときの前の日・休みの日も同じ）」を足した。`RS-88` の語（「実績の終了が実績の開始より前になるので、変えられません」）は答えにそのまま合うので変えない | `IMPS-402`・`IMPS-403` |
+| 4 | a —— 透明の後に色を選ぶと見える | 表 T-017b の `CV-9` に 4 文: 箱の塗りの透明は色を残して不透明度 0、不透明度 0 の間は透明の入口を囲む、不透明度 0 で色を選ぶと既定（`S-371` の 50、`S-375` の 100）に戻す、2 つの変更は 1 回の元に戻すで戻る | `CV-9` |
+| 5-1 | オーナーの語彙 | 表 T-747 に「印の名（ja ／ en）」の列: 失敗／Failed、警告／Warning、完了／Done、更新／Updated、確認／Confirmation。`Finish` を使わない理由を注に書いた | 表 T-747 |
+| 5-2 | a | 表 T-234 に `QN-20`（文書でないファイルの上書き）を足し、語を案の文にした。`DI-4` に「文書は `QN-4`、文書でないファイルは `QN-20`」 | `QN-20`、`DI-4` |
+| 5-3 | a | ⚠️ **当てていない**。用語集の名は `tools/apply_glossary_renames.py record` で改名を記録する決まりで、道具が裁定の ID（`JDG-`）を求める。BGQA84 の裁定の ID は Integrator が振るので、10 節の手順で Integrator が当てる | —（10 節） |
+| 6 | a に 4 つの条件 | `EX-17`（控えの鍵は例外なく `#` で始め、全数は表 T-748）・`EX-18`（書き出しは先頭の字 `#` で判じて書かない）・`EX-19`（前の文書の `xmlns` を `#xmlns` として読み、`#xmlns` を書く）、表 T-748（`GK-1` `#xmlns`・`GK-2` `#StopCountedFrom`・`GK-3` `#ImportedOutlineNumber`）と、知らない人が読んで分かる理由・例・守り方の注。`EX-15` の `xmlns` を `#xmlns` に。`ET-32` の説明（ja・en）を書き直し、en にオーナーの英文をそのまま入れた。`Agent API` の注（`readSchema` の `notes`）と MCP の初期化の案内に、同じ英文を 1 行ずつ足した | `EX-15`・`EX-17`〜`EX-19`、表 T-748、`ET-32`、`agent-api-members.json` の `schemaNotes` と `mcpInstructions` |
+
+### 12.2 問 6 で調べて決めたこと（覆してよい）
+
+1. **控えの鍵は 3 つだけ**。`src/` で `grs.passthrough` に要素でない鍵を書く所を探した（`grep` で `passthrough` に名を指して書く所を全部読んだ）。`mspdi-codec.ts` の `CARRIED_NAMESPACE`（`xmlns`、`Project`）と `STOP_COUNTED_FROM`（`#StopCountedFrom`、`Task`）の 2 つだけで、ほかの書き込み（`ActualDuration`・`ExtendedAttributes`・`ExtendedAttribute`）は MSPDI の要素の名である。これに本 CR の `#ImportedOutlineNumber` を足して 3 つ。
+2. **`xmlns` の読み替えは `IMPS-1016` と食い違わない**。`IMPS-1016` が禁じるのは、メジャーが下の文書を台帳の行で読み替えることである。前の文書はメジャーが同じ（1.x）なので、`IMPS-2097` のとおり版が同じ文書と同じに読む必要があり、`xmlns` を読まないと名前空間 URI が変わって往復が一致しない（`EX-15`）。⇒ `#xmlns` が無く `xmlns` があれば `xmlns` を読み、書くのは `#xmlns` だけ（`EX-19`）。両方あれば `#xmlns` を採る。
+3. **`grsJsonVersion` と `Agent API` の版（`pageAgentApiVersion`）を、どちらも 1.0.0 → 1.1.0（マイナー）にする** —— *持ち主が決めた（2026-12-26、12.3 の 1 の案 a）*。スキーマの形（項目・型）は変わらない（`grs.passthrough` は今も任意の鍵を受ける）。新しい `GRS` は 1.0.0 の文書を意味を変えずに読む（`xmlns` を読む）。ただし新しい `GRS` が書く文書は、1.0.0 の `GRS` が知らない控えの鍵を持つので、パッチ（説明だけ）ではない。メジャーではないのは、1.0.0 の文書の言うことが 1 つも意味を失わないからである。⇒ 台帳（`grs-json-changes.json`）に 2 行: `{1.1.0, renamed, Project, xmlns, to: #xmlns}`、`{1.1.0, added, Task, #ImportedOutlineNumber, default: 無し}`。⚠️ 台帳の手書きのスキーマ（`docs/development-rules/manuscript-schemas/grs-json-changes.schema.json`）は `column` と `to` に `#` を許さないので、先頭の `#` を許す直しが要る。⚠️ 版を上げるのは、控えの鍵を書くコードと同じ波 C の巡で行う（規則 02 の 3.5、規則 10 の「1 つの変更要求の中で版を上げるのは 1 度だけ」、`dfc-2950` の試験の版と指紋の対、同じ段で `Agent API` の版も 1.1.0 に上げる（`docs/spec/_source/agent-api-members.json` の `version`、規則 10 の 2 節の行）—— 持ち主が 2 つを同じ版にそろえた）。
+4. **古い β 版（1.0.0）で新しい文書を開いたときの影響**（*4 巡目: Reviewer が develop の build `e64d9bf2` の `dist/index.html` で再現した —— 推定のとおりだった。13.2*）: 1.1.0 は 1.0.0 の `GRS` には「読めない版」（`IMPS-1001`）で、`grs.passthrough` の鍵はどれもスキーマが受けるので読めなかった列は 0 になり、`RS-63`（最新版の入手の案内）を告げて開く（`IMPS-1008`）。その後で MSPDI へ書き出すと、1.0.0 の書き出しは `#StopCountedFrom` と `xmlns` だけを名で除くので、`#ImportedOutlineNumber` と `#xmlns` を要素の名として書き、XML として壊れたファイルになる。名前空間 URI も既定の URI に戻る。`GRS JSON` への保存は鍵を持ち回るので壊れない。
+
+### 12.3 推測で決めずに残したこと（*1 と 3 は決まった。残りは ❓ 1 つ*）
+
+1. ✅ *（2026-12-26 に持ち主が案 a を選んだ —— `GRS JSON` と `Agent API` の版をどちらも 1.1.0）* **古い β 版の壊れた書き出しを、版で防ぐか。** 案 a（推奨）: マイナー（1.1.0）のまま —— 古い β 版は `RS-63` で最新版を案内してから開く。書き出しが壊れるのは、案内を読まずに古い β 版で MSPDI へ書き出したときだけ。案 b: メジャー（2.0.0）に上げる —— 古い β 版は新しい文書を拒む（`IMPS-2094`）が、新しい `GRS` も 1.x の文書を全部拒み、変換のページへ案内する（`IMPS-2095`）。今ある利用者の文書が、変換するまで開けなくなる。
+2. ❓ **控えの鍵を変えた文書を `GRS` に渡されたとき、`GRS` が拒むか。** *4 巡目に絞った: `applyCommands` は `grs.passthrough` に書けない（書ける JSON Pointer は閉じた名簿）ので、控えの鍵が変わりうる道は 2 つだけ —— `Agent API` の `importDocument` で渡された文書と、人が手で直して開いたファイル。* オーナーの英文は AI への頼みで、今の仕様は拒まない。案 a（推奨）: 今は拒まない（説明の文で頼むだけ）—— 拒むには新しい拒否の理由（外に出る名）が要り、別の CR で問う。案 b: 拒む —— 足す・変える・消すを、新しい拒否の理由で拒む。
+
+3. ✅ *（2026-12-25 21:45Z、BOSS-Coordinator が推奨の案 a を採った。オーナーの裁定ではない —— `FR-049` の結びと合い、後で変えるのも容易なため。`LP-7` を直した）* *（4 巡目、PR 171・172 の Verifier の指摘）* **予定を隠したとき、マイルストーンの名前が動いてよいか。** 表 T-273 の `LP-7` は、マーカーを「**描いている**予定の菱形と基準の菱形のうち右端が右にあるほう」から測る。
+   実績を出したマイルストーンで予定を隠すと、予定の菱形は描かれないので、マーカーは実績の菱形の右へ寄り、名前も一緒に左へ動く（Verifier の実測: 窓 1400×500、倍率 1、「Gate」の名の左端が 661.75 px → 658.00 px、3.75 px）。
+   一方、`FR-049` の結び（「基準が同じ間は、マーカーの描く位置が動いても、名前・占有・帯高は動かない」）と、`IMPS-1995` の理由（隠した予定の名称ラベルを動かさない）は、名前が動かないと書く。
+   どちらにも持ち主の裁定は無い —— `LP-7` の「描いている」は 1 巡目に本 CR が `IMPS-1716` の「描いている」（`JDG-4517` の、持ち主に問わずに決めた ②、覆してよい）に揃えて書いた語であり、`FR-049` の結びは `CR-380` の決定 9（持ち主に問わずに決めた読み）から来た。
+   例（予定の菱形が実績の菱形より大きく、右端が 3.75 px 右にある）:
+
+   ```text
+   予定を出しているとき        予定を隠したとき（今の LP-7）    予定を隠したとき（案 a）
+     ◇◆ ▶ Gate                 ◆ ▶ Gate                         ◆   ▶ Gate
+     |←S-584→|                 名前が 3.75 px 左へ動く           名前もマーカーも動かない
+   ```
+
+   案 a（推奨）: `LP-7` から「描いている」を外し、隠した予定の菱形も測る（名前もマーカーも動かない）。
+   理由: `LP-7` が外側の菱形から測るのは、予定の菱形の頂点で降りる依存線をマーカーの下から出すためで、予定を隠すと依存線も描かないので、理由が当たらない。
+   隠した物の占有を動かさない `FR-049`・`IMPS-1949` の考え方と揃い、3.75 px のために段が組み替わることも無い。
+   代償: 予定を隠している間、マーカーと実績の菱形のあいだが 3.75 px 広く空く。
+   コードの直しは 1 か所（予定を隠しているかどうかで予定の右端を外す分岐を外す）。
+   案 b: `LP-7` を今のまま残し、`FR-049` の結びと `IMPS-1995` の理由に「マイルストーンのマーカーは描いている菱形から測るので、予定を隠すと名前が動く」を足す。
+
+### 12.4 実装の波へ足すこと
+
+| 波 | 足すこと |
+| --- | --- |
+| A | 印の名の辞書の項に、表 T-747 の語（失敗／Failed ほか）を入れる |
+| B（案） | `CV-9` の 4 文（透明の後の色、元に戻す 1 回）—— 色の欄を直している波なので、BOSS-Coordinator が割り先を決める |
+| C | ⑧ `IMPS-402`・`IMPS-403` —— ⚠️ `tests/contract/dfc-554-gr-17-released-at-or-left-of-the-dummy-keeps-s-129.test.ts` の「休みの日に離すと床へ持ち上げる」2 件は、新しい `IMPS-403` では拒む（`RS-88`）ので、コードと同じ巡で裏返す（本 CR は前提の文の 1 つだけを新しい文に替えた）⑨ `QN-20` —— 表 T-290 の `overwriteQuestionRaised` の `carries` と `isOverwriteQuestion` の条件に `QN-20` を足す（原稿とコードを同じ巡で。`cr-767` が原稿の升とコードを突き合わせるので、本 CR は原稿の升を変えていない）、3 つの書き出しの問いを `QN-20` にする ⑩ `EX-17`〜`EX-19`: 書き出しの名簿（`withoutKeys` の `STOP_COUNTED_FROM`、`CARRIED_NAMESPACE` の分け方）を先頭の字 `#` の判定に替える、`xmlns` を `#xmlns` に改めて前の `xmlns` も読む、`#ImportedOutlineNumber` を取り込みで置く、コードの控えの鍵を表 T-748 と突き合わせて `#` の無い鍵・表に無い鍵を赤にする試験 ⑪ `GRS JSON` と `Agent API` の版を、どちらも 1.1.0 に（12.2 の 3）⑫ 条件 4 の試験（下の場面） |
+
+```gherkin
+Feature: 控えの鍵（BGQA84 の問 6）
+  Scenario Outline: # で始まる鍵は、どの道を通っても MSPDI に書かれず、値は変わらない
+    Given MSPDI を取り込んだ文書で、タスク「画面設計」の grs.passthrough が #ImportedOutlineNumber "1.1" と #StopCountedFrom を持ち、Project の grs.passthrough が #xmlns を持つ
+    When 人が <道> を通す
+    Then GRS JSON の 3 つの控えの鍵の値は変わらない
+    And MSPDI へ書き出したファイルは、名前が # で始まる要素を 1 つも持たず、根の名前空間 URI は取り込んだときの URI である
+    Examples:
+      | 道 |
+      | GRS JSON へ保存して開き直す |
+      | MSPDI へ書き出す |
+      | Agent API で文書を読み、別のタスクの名前を applyCommands で変える |
+
+  Scenario: 前の GRS が保存した文書の xmlns を読む
+    Given Project の grs.passthrough が xmlns "http://schemas.microsoft.com/project" を持ち、#xmlns を持たない GRS JSON
+    When 人が文書を開き、MSPDI へ書き出す
+    Then 書き出したファイルの根の名前空間 URI は "http://schemas.microsoft.com/project" である
+    When 人が文書を GRS JSON へ保存する
+    Then 保存したファイルの Project の grs.passthrough は #xmlns を持ち、xmlns を持たない
+```
+
+### 12.5 検査の結果（3 巡目、2026-12-25 21:10Z ごろ、枝 `17ff618b` の上）
+
+- 新しい行 ID: 2 巡目までの 13 に `GK-1`〜`GK-3`・`EX-17`〜`EX-19`・`QN-20` を足した 20。表は `T-748` を足して +1。
+- 検査 5〜10 の数: `tables=408  figures=33  rows=3707  uids=238`。
+- `npm run typecheck`: exit 0。
+- `npx vitest run`: 1 回目 `Test Files  2 failed | 840 passed (842)`。赤は 2 つで、どちらも原稿を読む試験だった: `cr-712` の表 T-234 の行の数（16 → 17、`ask` 15 → 16）と、`dfc-554` の前提の文（`IMPS-402` の文を新しい文に替えた）。試験を直した後、2 ファイル: `Test Files  2 passed (2)` / `Tests  23 passed (23)`。試験を消した・飛ばした・弱めた所は無い。
+- `npm run gen:check` の各段: 赤は `machines:check` の 1 つだけ（2 巡目と同じ図。Integrator）。
+- `spec-graph-check`: `red: 27 37 58 66 85 97`（2 巡目と同じ顔ぶれ。97 は 405、37 に `QN-20` の組、66 に `image-to-grs-json-prompt.json` が加わった —— 10 節）。途中で出て直した赤: 9（`spec-ch4-13.md` の「表 T-234 の 16 行」を 17 行に —— 数えた主張の文で、`QN-20` は入口ではないので「0 件」は今も正しい）。
+
+## 13. 4 巡目 —— PR 169 の 3 回目の確かめ（2026-12-25）
+
+### 13.1 直したこと
+
+| 指摘 | 直したこと | 変えた ID |
+| --- | --- | --- |
+| H-1 断るのが終わりを置く編集だけ | `IMPS-403` を「入口を問わず、どちらの端を動かした編集でも、終わりの瞬間が `actualStart` より前になれば、長さ 0 でも拒み、文書を変えない」に書き直した（BOSS-Coordinator の決め: 開始を後ろへ動かす編集も同じ）。画面は `RS-88`、`Agent API` は今ある理由の名 `finishBeforeStart`（`AV-4`）—— 新しい外の名は要らない。`RS-88` の読む所に `IMPS-403` を足した。`IV-21` には「編集は本行より狭い（`IMPS-403`）、インポートは本行のまま」を足した —— 交換相手が書いた長さ 0 の逆向きの実績を、取り込みで捨てないため（Reviewer の案 b）。古い注 3 つ（`IMPS-451`・`GO-7`・`IMPS-1606`）を新しい決まりに合わせた | `IMPS-403`・`IV-21`・`RS-88`、`IMPS-451`・`GO-7`・`IMPS-1606` の注 |
+| H-2 `xmlns` がメモリに残る | `EX-19` を「どの道で読むときも（開く・合流・重ね・起動時・`importDocument`・サーバー同期）、`xmlns` を `#xmlns` に改め、`xmlns` を持たない文書として持つ。両方あれば `#xmlns` を採り `xmlns` を捨てる」にした（BOSS-Coordinator の決め） | `EX-19` |
+| M-1 1 段目だけを見ている | `EX-18` を「`#` で始まる鍵は、どの深さでも（1 段目・入れ子・通過のリストの要素の中）書かない」にし、「`#` で始まらず XML の名でもない鍵は書かず、MSPDI の書き出しの知らせとして数える（`RS-15`、`IMPS-1126` —— 今の書き出しの知らせと同じ道）」を足した。スキーマは狭めない（メジャーになる） | `EX-18` |
+| M-2 検査の作り方 | 表 T-748 の注に 3 つの試験を書いた: ① コードの控えの鍵の名簿（1 か所）と表 T-748 が同じ集まりで、どれも `#` で始まる ② `sample-schedule/` の MSPDI を全部取り込み、どの実体の `grs.passthrough` の 1 段目の鍵も、元の XML の子要素の名か表 T-748 の鍵である（名簿に載せずに足した鍵を捕まえる）③ 控えの鍵と `#x`・`a b` を持つ文書を書き出し、XML として読めて `#` の要素が無い | 表 T-748 の注 |
+| M-3 知らない `#` の鍵 | `EX-17` に「表 T-748 に無い `#` の鍵も捨てず、`GRS JSON` では値を変えずに持ち回る（MSPDI には書かない）」を足した | `EX-17` |
+| M-4 古い β 版の影響 | 12.2 の 4 を、Reviewer の再現の結果に直した（13.2） | — |
+| M-5 見本の文書 | 波 C の ⑩ に足した（13.3） | — |
+| M-6 スキーマの `Task` の passthrough の説明 | `Task.grs.passthrough` の説明（en）に「keyed by element name as in Passthrough」とオーナーの英文をそのまま足し、ja にも控えの鍵の 1 文を足した。スキーマの頭の「Passthrough:」の行の後にも、オーナーの英文を 1 行足した —— AI が `Task` の定義だけを読んでも、頭だけを読んでも、同じ文に当たる | `erd.json`（→ `grs-document.schema.json`） |
+| L-1 場面に `importDocument` が無い | 13.3 の場面の表に 3 行を足した | — |
+| L-2 `QN-20` の升 | 波 C の完了の条件に書いた（13.3） | — |
+| L-3 問いが広い | 12.3 の 2 を、控えの鍵が変わりうる 2 つの道（`importDocument` と、手で直したファイル）に絞った | — |
+| PR 171 の低い指摘 1 —— 違う印の理由を束ねた `NT-4` の 1 枚 | `IMPS-2104` に「`NT-4` で印の違う理由を束ねたときは、`NK-1`・`NK-2`・`NK-4`・`NK-3` の順で最初に当たる印を 1 つ置く」を足した（持ち主に問わずに決めた、覆してよい —— 表の行の順で採ると、失敗が更新の印に隠れる）。今の `NT-4` の理由は `RS-19` と `RS-105` だけで、どちらも ⚠️ なので、画面は今と変わらない | `IMPS-2104` |
+| PR 172 の Verifier の指摘 —— 予定を隠すとマイルストーンの名前が動く | `LP-7` の「描いている」を外し、隠した予定の菱形からも測るようにした（名前もマーカーも動かない）。理由の 2 行を結びに足した。BOSS-Coordinator が 12.3 の 3 の推奨（案 a）を採った —— オーナーの裁定ではない | `LP-7` |
+| 版（持ち主の裁定） | `GRS JSON` と `Agent API` の版を、どちらも 1.1.0 にする（12.2 の 3、12.3 の 1）。 | — |
+
+### 13.2 古い β 版の再現の結果と、マイナーで足りる理由
+
+Reviewer が develop `e64d9bf2` の `dist/index.html`（新しい形を知らない古い β 版の代わり）で、`sample-large-erp-program.en.json` から作った 3 つの文書を開き、MSPDI へ書き出した:
+
+| 文書 | 開いたときの知らせ | 書き出した MSPDI | 根の名前空間 URI |
+| --- | --- | --- | --- |
+| 元のまま（1.0.0、`xmlns`） | 無し | 正しい XML | 元のまま |
+| 新しい形（1.1.0、`#xmlns`、全タスクに `#ImportedOutlineNumber`） | `RS-63`（最新版の入手の案内）だけ | 壊れた XML（`<#xmlns>`・`<#ImportedOutlineNumber>` を要素の名として書いた） | `…/project/2007` に変わった |
+| 1.0.0 のまま `#ImportedOutlineNumber` だけ足した | 無し | 壊れた XML | 元のまま |
+
+どれも、書き出しの時点では何の知らせも出なかった。古い β 版の安全網（読めなかった列を数えて告げる `IMPS-1008`）は `grs.passthrough` の鍵を見ない —— `Passthrough` がどの鍵も受けるので、古い β 版は「読めなかった列 0」と判じ、`RS-63` のほかに何も言わずに開く。
+
+持ち主はこれを知ったうえで 1.1.0 を選んだ（12.3 の 1 の案 a）。マイナーで足りる理由: 規則 10 の表と `IMPS-1013` がメジャーに当てる「今ある項目の名を変える」の項目は、表 T-058 の列と表 T-052 の鍵である（`IMPS-1014`）。`grs.passthrough` の鍵は MSPDI の要素の名か控えの鍵で、表 T-058 の列でも表 T-052 の鍵でもない。新しい `GRS` は 1.0.0 の文書を意味を変えずに読む（`EX-19`）ので、今ある文書の言うことは 1 つも失われない。
+
+### 13.3 実装の波へ足すこと（12.4 に加える）
+
+| 波 | 足すこと |
+| --- | --- |
+| A | `IMPS-2104` の束ねた 1 枚の印: 頭の印を決める関数（今は表 T-747 の行の順で最初に当たる行を採る）を、`NK-1`・`NK-2`・`NK-4`・`NK-3` の順で採るように直し、🔄 と ⛔ を束ねた 1 枚が ⛔ になる試験を足す |
+| A | `LP-7`（12.3 の 3）: マイルストーンのマーカーを測る予定の右端を、予定を隠しているときも入れる（予定の表示で外している分岐を外す）。予定を隠しても名前の左端が動かない試験を足し、`t-243` の期待を合わせ直す |
+| C | ⑧ に: `IMPS-403` は開始を後ろへ動かす編集（プロパティパネルの `actualStart`、開始のマーカーのドラッグ、`setTaskProgressStatus`）と、遅延診断の修正の窓・`applyFixProposals` にも当たる。`Agent API` の理由は `finishBeforeStart`。⑨ は完了の条件に入れる: 表 T-290 の `overwriteQuestionRaised` の `carries` と `isOverwriteQuestion` が `QN-20` も聞き、`QN-20` の答えが書き込みに届く（PR 164 の Verifier が見つけた不具合が `QN-20` で再び起きないこと）。⑩ に: どの深さの `#` の鍵も書かない、XML の名でない鍵を書かずに知らせる、読むどの道でも `xmlns` を `#xmlns` に移す、表 T-748 に無い `#` の鍵を持ち回る、表 T-748 の注の 3 つの試験、配っている見本の 4 つの文書（`docs/about/samples/sample-large-erp-program.en.json`・`.ja.json`、`demo/server-sync/schedule-data/` の `sample-small-website-renewal.ja.json`・`sample-medium-sfa-webapp.ja.json`）を新しい形（`#xmlns`、1.1.0）で書き直し、サーバー同期のデモの zip の版を上げる（Integrator） |
+
+12.4 の場面の表に足す行:
+
+```gherkin
+    Examples:
+      | 道 |
+      | Agent API の importDocument で文書を渡す |
+      | 取次の exportMspdi と exportJson で書き出す |
+      | 合流（IC-72）と重ね（IC-73）で開く |
+```
+
+```gherkin
+Feature: 終わりが始まりより前になる編集を、どちらの端でも断る（BGQA84 の問 3）
+  Scenario: 開始を後ろへ動かして逆向きにする
+    Given 稼働時間が 08:00〜17:00 の暦で、実績の開始が 12/7 17:00、stop が 12/7 17:30 のタスク
+    When 人が、プロパティパネルで実績の開始を 12/7 18:00 にする
+    Then GRS は、文書を変えず、RS-88 を告げる
+    When AI が、Agent API で同じ編集を送る
+    Then GRS は、理由の名 finishBeforeStart で拒む
+```
+
+### 13.4 検査の結果（4 巡目）
+
+測った枝: `809bfea5` に 4 巡目の直しを載せた作業木（2026-12-25 21:50Z ごろ）。
+
+| 打ったもの | 要約の行 |
+| --- | --- |
+| `npm run typecheck` | エラー無し（`tsc --noEmit && tsc -p tsconfig.entity.json --noEmit`） |
+| `npm run gen:check` | `FAIL docs/spec/_assets/fig-sm-agentApiEnablingStateMachine.svg is stale`（検査 27 と同じ。draw.io と Graphviz が要る）。後ろの段は鎖で止まるので、`*:check` を 1 つずつ 42 本打ち、42 本とも OK |
+| `npx vitest run`（全体、`IMPS-1606` の注を直す前） | `Test Files 1 failed \| 841 passed (842)` —— 落ちた 1 つは `fr-103-t-245-what-a-released-end-puts.test.ts` で、`IMPS-1606` の注の 1 文目を固定している。注を 2 行に分けて 1 文目を元の字のまま残し、そのファイルは `Test Files 1 passed (1)` |
+| `npx vitest run`（`IMPS-2104`・`IMPS-1606`・`IMPS-403`・`LP-7`・`EX-17`〜`EX-19`・`T-748` を読む試験 5 ファイル） | `Test Files 5 passed (5)`・`Tests 336 passed (336)` |
+| `bash .claude/skills/spec-graph-check/check.sh` | `FAILURES ABOVE -- red: 27 37 58 66 85 97` —— 27 は図（上）、37 は指紋（`NT-4`・`NT-5`・`IV-21`・`QN-20`、10 節）、58 は `msedge` が無い、66 は `perf-pending.md`、85 は `builtAt`、97 は `below-unbuilt: 405 > 391 held`。どれも Integrator の持ち場か環境で、3 巡目と同じ組 |
+
+

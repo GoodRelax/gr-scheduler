@@ -760,6 +760,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "GK",
+   "standsFor": "GRS-held Key",
+   "meaning": {
+    "en": "One key that GRS keeps for itself in grs.passthrough, starting with #, and the value the key holds",
+    "ja": "GRS が自分のために grs.passthrough に持つ、# で始まる鍵の 1 つと、鍵が持つ値"
+   },
+   "section": "T-748",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "GO",
    "standsFor": "Grab outcome",
    "meaning": {

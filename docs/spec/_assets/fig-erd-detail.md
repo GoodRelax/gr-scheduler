@@ -321,7 +321,7 @@ erDiagram
 | ET-29 | `UtcInstant` | UTC の時刻（秒まで） | — | **エクスポートしない** | — | FR-024, FR-063 |
 | ET-30 | `StandardUtcOffset` | 標準時の UTC との差（夏時間を足さない） | — | **エクスポートしない** | — | FR-156 |
 | ET-31 | `MspdiValue` | 1 つの MSPDI の値（文字列・配列・子要素名をキーにするオブジェクト） | — | **エクスポートしない** | — | FR-021 |
-| ET-32 | `Passthrough` | 1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `Task` の `grs.passthrough` は、要素の名でない鍵 `#StopCountedFrom`（`Stop` を持たない `Task` の止まりを数えた元の `ActualDuration` の字、`IMPS-423`）も持つ —— `#` は XML の名に入らないので、要素の名と重ならない。⚠️ ただし `Project` の `grs.passthrough` の鍵 `Calendars`・`Tasks`・`Resources`・`Assignments` は、同じ名の MSPDI の一覧の、行でない子だけを持つ —— 行（`Calendar`・`Task`・`Resource`・`Assignment`）は GRS の実体として持つ。⚠️ `Task` の `grs.passthrough` は、要素の名でない鍵 `#ImportedOutlineNumber`（インポートしたときの `Task/OutlineNumber` の字）も持つ —— `#StopCountedFrom` と同じく `#` を付けた GRS の鍵であり、エクスポートは MSPDI の子に書かない。エクスポートは木から作り直した道すじ（表 T-059 の `DV-6`）を `Task/OutlineNumber` に書き、`DV-6` が `#ImportedOutlineNumber` と違うタスクだけ `WBS`・`WBSLevel` を作り直す（`DV-16`・`DV-17`）。⚠️ 鍵の名は BGQA84 の問 6 で持ち主の裁定を待つ | — | **エクスポートしない** | — | FR-021 |
+| ET-32 | `Passthrough` | 1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（`grs.passthrough`）。鍵は要素の名である。⚠️ ただし `#` で始まる鍵は要素ではなく、GRS が自分のために持つ控えの鍵である（全数は `spec-ch4-13.md` の 表 T-748 —— `Project` の `#xmlns`、`Task` の `#StopCountedFrom`・`#ImportedOutlineNumber`）—— XML の要素の名は `#` を含めないので、控えの鍵は要素の名と重ならない。エクスポートは、`#` で始まる鍵を先頭の字で判じて MSPDI の子に書かない（`EX-17`・`EX-18`）。人も AI も控えの鍵とその値を足さず、名を変えず、書き換えず、消さない。⚠️ ただし `Project` の `grs.passthrough` の鍵 `Calendars`・`Tasks`・`Resources`・`Assignments` は、同じ名の MSPDI の一覧の、行でない子だけを持つ —— 行（`Calendar`・`Task`・`Resource`・`Assignment`）は GRS の実体として持つ。⭐ 例: `Task` の `#ImportedOutlineNumber` は、インポートしたときの `Task/OutlineNumber` の字である。エクスポートは木から作り直した道すじ（表 T-059 の `DV-6`）を `Task/OutlineNumber` に書き、`DV-6` が `#ImportedOutlineNumber` と違うタスクだけ `WBS`・`WBSLevel` を作り直す（`DV-16`・`DV-17`） | — | **エクスポートしない** | — | FR-021 |
 | ET-15 | `MspdiElement` | GRS が実体として持たない MSPDI の要素まるごと（通過のリストの要素） | — | **エクスポートしない** | — | FR-021 |
 | ET-33 | `ColorSide` | 色の片側（明るいテーマか暗いテーマ）の値 | — | **エクスポートしない** | — | FR-007 |
 | ET-34 | `Color` | 色。テーマ色・パレットの名・自分で決めた色の 3 通り | — | **エクスポートしない** | — | FR-007, FR-041 |
@@ -490,7 +490,7 @@ erDiagram
 | AT-209 | `Task` | `grs.style` | `TaskStyle` | 否 | — | GRS | — | 見た目（型 TaskStyle） |
 | AT-61 | `Task` | `grs.taskGroupId` | 文字列（UUID） | 否 | FK | GRS | — | 載せるタスクグループ |
 | AT-210 | `Task` | `grs.importOrigin` | `ImportOrigin` | 可 | — | GRS | — | インポート元の控え（型 ImportOrigin。インポートしたタスクだけ）。GRS で作ったタスクは importOrigin を持たない |
-| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | 持ち越した MSPDI の値。このタスクの MSPDI の値のうち、GRS が使わないもの。GRS はそれらを MSPDI へ書き戻すために持つ |
+| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | 持ち越した MSPDI の値。このタスクの MSPDI の値のうち、GRS が使わないもの。GRS はそれらを MSPDI へ書き戻すために持つ。⚠️ `#` で始まる鍵は要素ではなく、GRS の控えの鍵である（`#StopCountedFrom`・`#ImportedOutlineNumber`、`ET-32`）—— MSPDI へ書かない |
 | AT-42 | `Task` | `predecessorLinks` | `PredecessorLink[]` | 可 | — | Consume | `Task/PredecessorLink` | 先行への結び付き |
 | AT-45 | `PredecessorLink` | `predecessorUid` | 整数（`Uid`） | 否 | FK | Consume | `PredecessorLink/PredecessorUID` | 先行タスク。**後続は入れ子の位置が表す** |
 | AT-46 | `PredecessorLink` | `type` | 整数（列挙 4 値） | 否 | — | Consume | `PredecessorLink/Type` | 依存の種類（判別子ではない） |
