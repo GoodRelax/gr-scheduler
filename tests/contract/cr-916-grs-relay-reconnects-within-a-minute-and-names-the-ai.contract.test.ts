@@ -21,7 +21,8 @@ import {
   type AgentApiValuesEffect,
   type AgentApiValuesEvent,
 } from '../../src/use-case/advance-screen-session/agent-api-values'
-import { noticesFromSession } from '../../src/adapter/screen-renderer/notices'
+import { dismissKeyOf, noticesFromSession } from '../../src/adapter/screen-renderer/notices'
+import { emptyNoticeValues, stepNoticeValues, type NoticeValues, type StandingNotice } from '../../src/use-case/advance-screen-session/notice-values'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
@@ -417,7 +418,7 @@ const LANGUAGE_OF = { ja: 'ja', en: 'en' } as const
 
 function shownText(reason: string, callerName: string | null, language: 'ja' | 'en', affectedCount: number | null = null): { text: string; count: number | null } {
   const session = { screen: { screenLanguage: LANGUAGE_OF[language] } }
-  const readings = { notices: [{ manner: 'NT-5', reason, affectedCount }], relayCallerName: callerName }
+  const readings = { notices: [{ manner: 'NT-5', reason, affectedCount, ...(callerName === null ? {} : { callerName }) }] }
   const [notice] = noticesFromSession(session as never, readings as never)
   return { text: notice?.text ?? '', count: notice?.affectedCount ?? null }
 }
@@ -443,5 +444,57 @@ describe('RS-106 / RS-107 words: {name} takes the caller name, or the dictionary
 
   it('a gathered RS-106 keeps its words and shows its count (NT-3)', () => {
     expect(shownText('RS-106', CALLER, 'ja', 2)).toEqual({ text: 'claude-ai がこの GRS に再接続しました', count: 2 })
+  })
+})
+
+/** @purity pure */
+function standingAfter(...steps: readonly ({ readonly reason: string; readonly callerName: string | null; readonly isDismissed?: boolean })[]): readonly StandingNotice[] {
+  let values: NoticeValues = emptyNoticeValues
+  for (const one of steps) {
+    const event = one.isDismissed === true
+      ? { type: 'noticeDismissPressed' as const, reason: one.reason, callerName: one.callerName }
+      : { type: 'noticeRaised' as const, reason: one.reason, affectedCount: null, callerName: one.callerName }
+    values = stepNoticeValues(values, event).state
+  }
+  return values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing : []
+}
+
+// Spec: AG-12, NT-3, T-286
+describe('AG-12 (2): a raised RS-106 / RS-107 keeps the caller name it was raised under (CR-916, PR 173 Q4)', () => {
+  it('another reconnect under the same name gathers into the standing card and counts 2 (NT-3)', () => {
+    expect(standingAfter({ reason: 'RS-106', callerName: CALLER }, { reason: 'RS-106', callerName: CALLER })).toEqual([
+      { reason: 'RS-106', affectedCount: 2, callerName: CALLER },
+    ])
+  })
+
+  it('a reconnect under another name stands a new card and leaves the first card and its name as they were', () => {
+    expect(standingAfter({ reason: 'RS-106', callerName: CALLER }, { reason: 'RS-106', callerName: 'other-ai' })).toEqual([
+      { reason: 'RS-106', affectedCount: null, callerName: CALLER },
+      { reason: 'RS-106', affectedCount: null, callerName: 'other-ai' },
+    ])
+  })
+
+  it('a caller with no name stands apart from a named one', () => {
+    expect(standingAfter({ reason: 'RS-106', callerName: CALLER }, { reason: 'RS-106', callerName: null })).toHaveLength(2)
+  })
+
+  it('pressing OK on one card takes that pair of reason and name away and leaves the other card', () => {
+    const left = standingAfter(
+      { reason: 'RS-106', callerName: CALLER },
+      { reason: 'RS-106', callerName: 'other-ai' },
+      { reason: 'RS-106', callerName: CALLER, isDismissed: true },
+    )
+    expect(left).toEqual([{ reason: 'RS-106', affectedCount: null, callerName: 'other-ai' }])
+  })
+
+  it('the two cards are drawn with two names and two dismiss keys', () => {
+    const session = { screen: { screenLanguage: 'ja' } }
+    const notices = [
+      { manner: 'NT-5', reason: 'RS-106', affectedCount: null, callerName: CALLER },
+      { manner: 'NT-5', reason: 'RS-106', affectedCount: null, callerName: 'other-ai' },
+    ]
+    const shown = noticesFromSession(session as never, { notices } as never)
+    expect(shown.map((one) => one.text)).toEqual(['claude-ai がこの GRS に再接続しました', 'other-ai がこの GRS に再接続しました'])
+    expect(new Set(notices.map((one) => dismissKeyOf(one))).size).toBe(2)
   })
 })

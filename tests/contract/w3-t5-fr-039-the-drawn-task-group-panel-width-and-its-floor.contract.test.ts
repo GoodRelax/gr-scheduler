@@ -54,10 +54,10 @@ const DISPLAY_SCALE_KEY = bare(cellOf('T-202', 'S-234', 'キー'))
 const ROW_CONTROL_COLUMNS = 4
 const OUTER_WIDTH = S_138 + S_243 * 2 + S_237 * 2
 
-// Spec: HF-10, IMPS-1253 -- collapse all, open one level, open all, close all one level, open all one level, add, delete all.
+// Spec: HF-10, IMPS-1253
 const HEAD_RUN_ENTRANCES = 7
 
-// Spec: IMPS-1253 -- the head count is drawn and estimated at 0.75 of S-138.
+// Why: IMPS-1253 draws and estimates the head count at 0.75 of S-138.
 const HEAD_COUNT_FONT_PX = S_138 * 0.75
 
 /** @purity pure */

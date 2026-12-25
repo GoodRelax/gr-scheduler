@@ -417,7 +417,6 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly zoomNotches?: ReturnType<typeof zoomNotchHoldOf>
   readonly readRelayAddressHeld: () => string
   readonly readRelayPageAddressTold: () => string | null
-  readonly readRelayCallerName: ReturnType<typeof relayConnectionOf>['readRelayCallerName']
   readonly parentTasks: ReturnType<typeof parentTaskHoldOf>
   readonly grabCarry: ReturnType<typeof taskGroupGrabCarryOf>
   bandCeilingFor: ReturnType<typeof taskGroupBandCeilingCacheOf>['bandCeilingFor']
@@ -468,6 +467,10 @@ function startupReadingLanded(reason: NoticeReason, count: number | null): Sessi
 }
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
+
+// Spec: AG-12, RS-106, RS-107
+// Why: each card keeps the name it was raised under; a later link under another name stands its own card (CR-916).
+const CALLER_NAMED_REASONS: ReadonlySet<NoticeReason> = new Set<NoticeReason>(['RS-106', 'RS-107'])
 
 export type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number]
 export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']>
@@ -672,7 +675,7 @@ export function frameLoop(
     isTooltipStanding: shownTooltipAndNotices.isTooltipStanding,
     readShownNotices: shownTooltipAndNotices.notices,
     emptyDocument, pageReload, tickEntryRepeat, heldViewPlace, readRelayAddressHeld: () => relayConnection.readHeldAddress(),
-    readRelayPageAddressTold: () => relayConnection.readRelayPageAddressTold(), readRelayCallerName: () => relayConnection.readRelayCallerName(),
+    readRelayPageAddressTold: () => relayConnection.readRelayPageAddressTold(),
     frameValues, watermark, shownTooltipAndNotices, owedOnNextFrame, tellNewCapStop, followPanelFace, drawnPictureAt, zoomEntranceEndsAt,
     beneathPicture, showBeneathAndMarqueeOverlay, readPointerRestedMs, readHintTargetDwellMs, followTimedNotices,
     documentHolder: holder,
@@ -712,7 +715,7 @@ export function frameLoop(
   // Spec: FR-076, NT-3, T-233, T-286
   /** @purity non-pure */
   function raiseNotice(reason: NoticeReason, affectedCount: number | null): void {
-    sendToSession({ type: 'noticeRaised', reason, affectedCount }, null)
+    sendToSession({ type: 'noticeRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayConnection.readRelayCallerName() : null }, null)
     if (isSizeSettled(environment)) ask(parts)
   }
 

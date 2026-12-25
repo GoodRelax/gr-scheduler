@@ -2011,7 +2011,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PropertyFieldKey` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#PropertyFieldKey` | -- | type PropertyFieldKey = \| |
 | `PropertyLink` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyLink` | -- | interface PropertyLink |
 | `RaisedConfirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedConfirmation` | -- | interface RaisedConfirmation |
-| `RaisedNotice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedNotice` | -- | interface RaisedNotice |
+| `RaisedNotice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedNotice` | -- | interface RaisedNotice extends NoticeCallerName |
 | `resourceListAfterEntry` | entry | function | `src/adapter/screen-renderer/resource-list.ts#resourceListAfterEntry` | PI-37 | 担当リストのウィンドウの入口（表 T-370 の `RO-1`・`RO-2`・表 T-330 の `SV-7`・`SV-8`、表 T-335 の `WB-2`・`WB-3`）を押した後のウィンドウの値を答える。 |
 | `resourceListAfterFilterChange` | entry | function | `src/adapter/screen-renderer/resource-list.ts#resourceListAfterFilterChange` | PI-37 | 列のフィルターの変化と表示の列の印の変化を、担当リストのウィンドウの値へ当てる（表 T-330 の `SV-7`、表 T-353 の `TV-2`）。 |
 | `resourceListColumnHeadings` | entry | function | `src/adapter/screen-renderer/resource-list.ts#resourceListColumnHeadings` | PI-37 | 担当リストの表（表 T-371）の列の一覧（列の行 ID・画面の名・値の種類）。 |
@@ -2115,11 +2115,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `confirmationAnswers` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationAnswers` | -- | function confirmationAnswers(language: DisplayLanguage, isKeyAnswered: boolean): readonly ConfirmationAnswer[] |
 | `confirmationFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationFromSession` | -- | function confirmationFromSession( session: ScreenSession, readings: ScreenViewReadings, ): Confirmation \| null |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notices.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
+| `NoticeCallerName` | file only | interface | `src/adapter/screen-renderer/notices.ts#NoticeCallerName` | -- | interface NoticeCallerName |
 | `noticesFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#noticesFromSession` | -- | function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] |
 | `questionCell` | file only | function | `src/adapter/screen-renderer/notices.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
 | `reasonNextStepLink` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonNextStepLink` | -- | function reasonNextStepLink(reason: string, language: DisplayLanguage, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `reasonSurfaceWords` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonSurfaceWords` | -- | function reasonSurfaceWords( reason: string, language: DisplayLanguage, ): { readonly text: string; readonly nextStep: string; readonly dismissText: string } |
-| `RelayCallerReading` | file only | interface | `src/adapter/screen-renderer/notices.ts#RelayCallerReading` | -- | interface RelayCallerReading |
 | `shownDateTimeOf` | file only | function | `src/adapter/screen-renderer/notices.ts#shownDateTimeOf` | -- | function shownDateTimeOf(stored: string): string |
 | `timeZoneAbbreviationOf` | file only | function | `src/adapter/screen-renderer/notices.ts#timeZoneAbbreviationOf` | -- | function timeZoneAbbreviationOf(key: string, language: DisplayLanguage): string |
 | `timeZoneFieldWord` | file only | function | `src/adapter/screen-renderer/notices.ts#timeZoneFieldWord` | -- | function timeZoneFieldWord(part: string, language: DisplayLanguage): string |
@@ -2459,7 +2459,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HeadEntries` | file only | interface | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#HeadEntries` | -- | interface HeadEntries |
 | `headEntriesInRunOrder` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headEntriesInRunOrder` | -- | function headEntriesInRunOrder(entries: HeadEntries): readonly HTMLElement[] |
 | `headEntryElements` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headEntryElements` | -- | function headEntryElements(host: Document): HeadEntries |
-| `headFoldedTaskGroupCountRight` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headFoldedTaskGroupCountRight` | -- | function headFoldedTaskGroupCountRight(): string |
+| `headFoldedTaskGroupCountPlace` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headFoldedTaskGroupCountPlace` | -- | function headFoldedTaskGroupCountPlace(): string |
 | `markFoldedTaskGroupCount` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#markFoldedTaskGroupCount` | -- | function markFoldedTaskGroupCount(mark: HTMLElement, count: number, rightPx: string): void |
 | `markHeadEntries` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#markHeadEntries` | -- | function markHeadEntries(entries: HeadEntries, panel: TaskGroupPanel): void |
 | `TASK_GROUP_CONTROL_GROUND_MARK` | file only | const | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#TASK_GROUP_CONTROL_GROUND_MARK` | -- | const TASK_GROUP_CONTROL_GROUND_MARK = 'data-task-group-control-ground' |
@@ -2772,14 +2772,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `semverNumbersOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#semverNumbersOf` | -- | function semverNumbersOf(version: unknown): SemverNumbers \| null |
 | `UpdateRecommendation` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#UpdateRecommendation` | -- | interface UpdateRecommendation |
 | `versionNoteContent` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#versionNoteContent` | -- | function versionNoteContent(note: string \| null): readonly { readonly type: 'text'; readonly text: string }[] |
-| `CLOSE_GOING_AWAY` | file only | const | `src/framework/mcp-relay-server/websocket-link.ts#CLOSE_GOING_AWAY` | -- | const CLOSE_GOING_AWAY = 1001 |
-| `CLOSE_POLICY_VIOLATION` | file only | const | `src/framework/mcp-relay-server/websocket-link.ts#CLOSE_POLICY_VIOLATION` | -- | const CLOSE_POLICY_VIOLATION = 1008 |
-| `closeWebSocket` | file only | function | `src/framework/mcp-relay-server/websocket-link.ts#closeWebSocket` | -- | function closeWebSocket(link: WebSocketLink, code: number): void |
-| `openWebSocket` | file only | function | `src/framework/mcp-relay-server/websocket-link.ts#openWebSocket` | -- | function openWebSocket(socket: Socket, onText: (text: string) => void, onClosed: () => void): WebSocketLink |
-| `receiveChunk` | file only | function | `src/framework/mcp-relay-server/websocket-link.ts#receiveChunk` | -- | function receiveChunk(link: WebSocketLink, chunk: Buffer): void |
-| `sendPing` | file only | function | `src/framework/mcp-relay-server/websocket-link.ts#sendPing` | -- | function sendPing(link: WebSocketLink): void |
-| `sendText` | file only | function | `src/framework/mcp-relay-server/websocket-link.ts#sendText` | -- | function sendText(link: WebSocketLink, text: string): void |
-| `WebSocketLink` | file only | interface | `src/framework/mcp-relay-server/websocket-link.ts#WebSocketLink` | -- | interface WebSocketLink |
+| `CLOSE_GOING_AWAY` | file only | const | `src/framework/mcp-relay-server/web-socket-link.ts#CLOSE_GOING_AWAY` | -- | const CLOSE_GOING_AWAY = 1001 |
+| `CLOSE_POLICY_VIOLATION` | file only | const | `src/framework/mcp-relay-server/web-socket-link.ts#CLOSE_POLICY_VIOLATION` | -- | const CLOSE_POLICY_VIOLATION = 1008 |
+| `closeWebSocket` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#closeWebSocket` | -- | function closeWebSocket(link: WebSocketLink, code: number): void |
+| `openWebSocket` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#openWebSocket` | -- | function openWebSocket(socket: Socket, onText: (text: string) => void, onClosed: () => void): WebSocketLink |
+| `receiveChunk` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#receiveChunk` | -- | function receiveChunk(link: WebSocketLink, chunk: Buffer): void |
+| `sendPing` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#sendPing` | -- | function sendPing(link: WebSocketLink): void |
+| `sendText` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#sendText` | -- | function sendText(link: WebSocketLink, text: string): void |
+| `WebSocketLink` | file only | interface | `src/framework/mcp-relay-server/web-socket-link.ts#WebSocketLink` | -- | interface WebSocketLink |
 
 ## PlaceTask (PI-42, `src/use-case/place-task/place-task.ts`)
 

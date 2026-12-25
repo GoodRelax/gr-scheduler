@@ -21,7 +21,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, noticesFromSession, type RelayCallerReading } from './notices'
+import { confirmationFromSession, dismissKeyOf, noticesFromSession, type NoticeCallerName } from './notices'
 export { converterAddress, downloadPageAddress, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
@@ -594,7 +594,7 @@ export interface DifferenceReviewLine extends MergeCandidateLine {
   readonly originMatchNote?: string
 }
 
-export interface RaisedNotice {
+export interface RaisedNotice extends NoticeCallerName {
   readonly manner: string
   readonly reason: string
   readonly affectedCount: number | null
@@ -720,7 +720,7 @@ export interface GuideCursorLabel {
   readonly at: { readonly x: number; readonly y: number }
 }
 
-export interface ScreenViewReadings extends RelayCallerReading {
+export interface ScreenViewReadings {
   readonly openedFileName: string | null
   // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
   readonly pageVersions?: { readonly builtAt: string | null; readonly newestKnownGrsJsonVersion: string | null }

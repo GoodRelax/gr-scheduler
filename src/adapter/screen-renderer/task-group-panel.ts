@@ -518,8 +518,7 @@ export function taskGroupPanelFromSchedule(
   storedSettings: DocumentSettings,
   _selection: Selection,
   _session: ScreenSession,
-  readings: ScreenViewReadings,
-  panelWidthPx?: number,
+  readings: ScreenViewReadings, panelWidthPx?: number,
 ): TaskGroupPanel {
   const settings = drawnSettingsOf(storedSettings)
   const index = { ...panelIndexWithArmingOf(schedule, settings, readings), panelWidthPx }
