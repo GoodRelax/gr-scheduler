@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 565 | 7223 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 565 | 7226 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 298 | 5157 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 299 | 5160 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1106 | 13964 | 13 | 1 | 14 | 7 |
+| **all** | | | 1107 | 13970 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -77,12 +77,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (298) -- listing only
+## 6. The unit files kept for now (299) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 59 of 298.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 60 of 299.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -212,6 +212,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-901-the-app-header-height-follows-its-box.test.ts` | appHeaderItemsFromDocument (pure), domScreenSurface (non-pure), fillCappedAppHeader (non-pure), regionsFromScreen (pure), startupAppHeaderHeightPx (non-pure), watchAppHeaderHeight (non-pure) | - | FR-051, T-212 |
 | `tests/unit/cr-903-the-palette-band-and-grid-height-follow-their-boxes.test.ts` | anchorKey (pure), domScreenSurface (non-pure), paletteBandWatch (non-pure), taskGroupControlsHeightWatch (non-pure), watchScrollbarProbe (non-pure) | - | 7 rows |
 | `tests/unit/cr-904-every-header-command-is-reachable-and-the-palette-opens-minimized.test.ts` | anchorKey (pure), chromeScaledPx (pure), commandFromInput (pure), emptySelection (pure), entranceOuterWidthPx (pure), fillAppHeader (non-pure), geometryFromLayout (pure), headerCommandsCss (pure), isPaletteOpenedMinimized (pure), isWheelBrowserDefaultStopped (pure), layoutFromSchedule (pure), markSurfaceStanding (non-pure), paletteBandWatch (non-pure), regionsFromScreen (pure), remarkHeaderCommands (non-pure), scrolledCommandsMark (non-pure), titleStripWidthStyle (pure), turnHeaderCommands (non-pure), wheelLinePx (semi-pure-mutable), wheelZoomNotchesAnswer (pure) | - | 11 rows |
+| `tests/unit/cr-915-imps-404-a-grabbed-actual-never-shrinks-to-zero.test.ts` | actualEndCommand (pure), actualLengthOf (pure), dayOf (pure), editDocument (pure), snapMinutesOfView (pure), workingCalendarOf (pure), workingTimeCounterOf (pure) | yes | 2 rows |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | documentFromJson (pure) | yes | T-313, T-314 |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | commandFromInput (pure), grabSizesOf (pure), itemAtPointer (untagged), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | T-206, T-270 |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | editTask (pure), instantOf (pure), xOfInstant (pure) | yes | FR-011, T-378 |
@@ -702,8 +703,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-910-lowered-actual-counts-across.test.ts` | 8 | FR-003, FR-049, FR-383 | - | - | OC-5, OC-6, S-228, ST-3 | - | - | - | - |
 | `tests/contract/cr-911-scn-166-task-group-panel-name-cut.test.ts` | 6 | FR-085, FR-093 | - | - | S-30, S-650, S-652, S-653 | - | - | - | - |
 | `tests/contract/cr-913-scn-168-172-the-head-expands-and-collapses-every-task-group-one-level.test.ts` | 22 | - | - | - | HF-12, HF-22, HF-23, HR-1a, HR-4, HR-7, HR-9, HR-10, IC-172, IC-173, TD-2, TD-3, TD-6, UN-14 | - | - | - | - |
-| `tests/contract/cr-915-ex-17-19-a-note-key-never-reaches-mspdi.test.ts` | 12 | - | - | T-748 | AG-3, DV-16, DV-17, EX-2, EX-15, EX-17, EX-18, EX-19, GK-1, GK-2, GK-3, RS-15 | - | - | - | - |
-| `tests/contract/cr-915-imps-403-an-end-before-the-start-is-refused-at-either-end.test.ts` | 9 | - | - | - | AG-3, AV-4, IV-21, RS-88 | - | - | - | - |
+| `tests/contract/cr-915-ex-17-19-a-note-key-never-reaches-mspdi.test.ts` | 13 | - | - | T-748 | AG-3, CN-5, DV-16, DV-17, EX-2, EX-15, EX-17, EX-18, EX-19, GK-1, GK-2, GK-3, RS-15 | - | - | - | - |
+| `tests/contract/cr-915-imps-403-an-end-before-the-start-is-refused-at-either-end.test.ts` | 11 | - | - | - | AG-3, AV-4, GO-7, IV-21, RS-88 | - | - | - | - |
 | `tests/contract/cr-915-qn-20-a-file-that-is-no-document-asks-its-own-overwrite-question.test.ts` | 6 | FR-100 | VT-2 | T-234, T-290 | DI-4, IC-140, IC-158, IC-169, QN-20 | - | - | - | - |
 | `tests/contract/cr-915-rs-105-pv-1-imps-738-startup-notice-actual-start-and-four-zones.test.ts` | 6 | FR-065, FR-158 | - | T-350 | NT-4, OP-6, PV-1, RS-51, RS-105, S-482, S-575 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
@@ -1302,6 +1303,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-901-the-app-header-height-follows-its-box.test.ts` | 13 | FR-051 | - | T-212 | BO-1, FT-3, S-116, UF-71 | - | - | - | - |
 | `tests/unit/cr-903-the-palette-band-and-grid-height-follow-their-boxes.test.ts` | 11 | - | - | - | FT-3, NC-10, NC-11, NC-12, S-205, UF-71, UF-105 | - | - | - | - |
 | `tests/unit/cr-904-every-header-command-is-reachable-and-the-palette-opens-minimized.test.ts` | 33 | - | - | - | MK-1, MK-2, MK-3, MK-4, MK-5, MK-10, S-138, S-235, S-535, S-648, S-649 | - | - | - | - |
+| `tests/unit/cr-915-imps-404-a-grabbed-actual-never-shrinks-to-zero.test.ts` | 3 | - | - | - | GO-3, IV-21 | - | - | - | - |
 | `tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts` | 4 | - | - | T-313, T-314 | BD-2, BD-4, S-128 | - | - | - | - |
 | `tests/unit/dfc-1991-sl-4-a-shift-drag-keeps-the-selection.test.ts` | 8 | - | - | T-206, T-270 | PE-1, S-208, SL-4, SL-7a, TC-5 | - | - | - | - |
 | `tests/unit/dfc-2571-the-actual-floor-while-time-is-shown.test.ts` | 13 | FR-011 | - | T-378 | GO-3, GO-5, IV-21, SG-1, SG-2 | - | - | - | - |

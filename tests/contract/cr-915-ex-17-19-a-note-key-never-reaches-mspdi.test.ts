@@ -182,7 +182,7 @@ describe('CR-915 EX-17 to EX-19: the notes ride every road unchanged and never r
   })
 })
 
-describe('CR-915 EX-15: the imported namespace URI is written as a well-formed attribute (PR 174 F-3)', () => {
+describe('CR-915 EX-15: the imported namespace URI is written as a well-formed attribute (PR 174, finding 3)', () => {
   const ROOT_TAG = /<Project xmlns="([^"<]*)">/
 
   // Spec: EX-15, CN-5
