@@ -950,7 +950,10 @@ export function mspdiFromDocument(document: Document, lastSaved: string): MspdiE
     children: writtenProjectChildren(scheduleData, lastSaved, run),
   }
   const namespace = scheduleData.project?.grs?.passthrough?.[GRS_NOTE_KEYS.importedNamespace]
-  return { text: writtenXml(root, typeof namespace === 'string' ? namespace : MSPDI_NAMESPACE), notices: run.notices }
+  const written = writtenXml(root, typeof namespace === 'string' ? namespace : MSPDI_NAMESPACE)
+  // Spec: EX-20, RS-15
+  for (const at of written.strippedAt) run.notices.push(notice(at, 'held a char XML 1.0 cannot hold, left out of the file'))
+  return { text: written.text, notices: run.notices }
 }
 
 const GRS_SAVE_VERSION = '12'
