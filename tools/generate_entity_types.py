@@ -2071,7 +2071,10 @@ NOT_STORED_TARGETS = {
          'S-197', 'S-198', 'S-335', 'S-338', 'S-368', 'S-530', 'S-531',
          # CR-787: S-607, how many choices the two-line list of FO-14 /
          # FO-15 shows before it scrolls, drawn by the same unit.
-         'S-607'],
+         'S-607',
+         # CR-915: S-189a, the color row's share for its name (IMPS-33),
+         # drawn by the same unit beside S-189.
+         'S-189a'],
         DRAWN_WITH_WHERE_IT_STANDS),
     # NOT FOLDED INTO NOT_STORED_PALETTE_GROUP_RULE_SIZES though both are one
     # rule's thickness drawn by dom-screen-surface.ts: one constant per

@@ -107,7 +107,7 @@ function propertyFieldStyle(): string {
 function propertyFieldNameStyle(isSegmented = false, isColorRow = false): string {
   const size = fieldSizes()
   return (
-    `color:${PAINT.quiet};flex:0 0 ${isColorRow ? colorRowNameBasis(size.namePercent, size.nameGap) : `${size.namePercent}%`};` +
+    `color:${PAINT.quiet};flex:0 0 ${isColorRow ? colorRowNameBasis() : `${size.namePercent}%`};` +
     `text-align:right;font-size:${size.nameTextScale}em;` +
     `text-wrap:balance;overflow-wrap:anywhere;${isSegmented ? 'word-break:keep-all;' : ''}`
   )

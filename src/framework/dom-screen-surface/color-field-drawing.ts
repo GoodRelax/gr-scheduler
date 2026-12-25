@@ -173,13 +173,13 @@ function colorSlotElement(host: Document, row: string, control: PropertyControl,
   return colorChoiceElement(host, row, control, one.name)
 }
 
-// Spec: IMPS-33, CV-9, S-338, S-186, S-191, S-189, S-190, S-603
+// Spec: IMPS-33, CV-9, S-338, S-186, S-191, S-189a, S-190, S-603
 /** @purity pure */
-export function colorRowNameBasis(namePercent: number, nameGap: number): string {
+export function colorRowNameBasis(): string {
   const sizes = NOT_STORED_PROPERTY_FIELD_SIZES
   const columns = sizes['S-338'] + COLOR_TIER_ENTRANCES
   const tier = columns * sizes['S-186'] + (columns - 1) * sizes['S-191']
-  return `max(0px, min(${namePercent}%, calc(100% - ${tier + nameGap}px)))`
+  return `max(0px, min(${sizes['S-189a']}%, calc(100% - ${tier + sizes['S-190']}px)))`
 }
 
 // Spec: CV-9, S-338, S-368, S-191
