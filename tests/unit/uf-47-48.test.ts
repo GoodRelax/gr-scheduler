@@ -367,8 +367,8 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
     const taskGroupArea = values.regions.taskGroupArea
     const actualEnd = placement.actualX! + placement.actualWidth
 
-    // Why: a premise: OC-6 takes a below-shifted actual out of the count, so this case means what it says only while
-    // the actual is drawn on the plan and runs past it.
+    // Why: a premise: the actual is drawn on the plan (OC-5; a lowered one is OC-6's) and runs past it, which is the
+    // part of an actual this case measures the fit by.
     expect(placement.actualPlacement).toBe('inside')
     expect(placement.actualX).not.toBeNull()
     expect(actualEnd).toBeGreaterThan(placement.x + placement.width)

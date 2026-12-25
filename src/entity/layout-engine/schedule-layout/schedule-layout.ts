@@ -735,8 +735,8 @@ export function documentLayoutOf(
       const labelX = laid.nameX
       const nameRoom = font * NOT_STORED_LABEL_SIZES['S-651']
       const labeledX1 = labeledRightOf(kind, planRight, heldReference.x + heldReference.width, laid.nameX + text + nameRoom)
-      // Trap: never condition this on planActualDisplay: a toggle must not move a Task (T-038).
-      const spread = actual !== null && actualPlacementOf(kind) === 'inside' ? actual : null
+      // Trap: never condition this on planActualDisplay: a toggle must not move a Task (T-038). OC-6 counts a lowered actual too.
+      const spread = actual !== null && actualPlacementOf(kind) !== 'sideways' ? actual : null
       const outsideLabel = shownOutsideLabelOf(task, settings, assigneeLabels)
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =

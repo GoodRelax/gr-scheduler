@@ -113,17 +113,13 @@ describe('SCN-158 (stage 1) -- the names of seven tasks in one Task Group cross 
     expect(framedCrossings(false)).toEqual([])
   })
 
-  // Why: it.fails -- IMPS-2039 hides a pulled name only for a task whose left end stands right of the edge, so a
-  // pulled name can land on a task that starts left of the edge and runs past it; FR-383 forbids it. Goes to the ledger.
-  // Spec: IMPS-2102, IMPS-2039, FR-383
-  it.fails('IMPS-2102: a name pulled to the left edge crosses nothing', () => {
+  // Spec: IMPS-2102, IMPS-2039, FR-383, OC-6
+  it('IMPS-2102: a name pulled to the left edge crosses nothing', () => {
     expect(framedCrossings(true)).toEqual([])
   })
 
-  // Why: it.fails -- OC-6 (MUST NOT) counts the lowered actual of an arrow or a dumbbell across not at all, so a
-  // lowered actual that runs past its plan end may lie under the next name; FR-383 forbids it. The clash goes to the ledger.
   // Spec: FR-383, OC-6
-  it.fails('FR-383 / OC-6: no name box crosses a lowered actual that runs past its plan end', () => {
+  it('FR-383 / OC-6: no name box crosses a lowered actual that runs past its plan end', () => {
     const found = VIEWS.flatMap(([, view, zooms]) => crossingsIn(view, zooms))
     expect(found.filter((one) => one.endsWith('lowered actual'))).toEqual([])
   })
