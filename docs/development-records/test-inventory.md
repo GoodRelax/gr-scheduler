@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1459 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 294 | 5130 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 295 | 5134 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1097 | 13877 | 13 | 1 | 14 | 7 |
+| **all** | | | 1098 | 13881 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -77,12 +77,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (294) -- listing only
+## 6. The unit files kept for now (295) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 57 of 294.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 57 of 295.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -231,6 +231,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-540-the-write-path-guards-the-notes-used-to-hold.test.ts` | editDocument (pure), planDocumentChange (pure) | yes | FR-020, FR-063 |
 | `tests/unit/dfc-551-the-watermark-time-moves-only-when-the-document-does.test.ts` | installAgentApi (non-pure) | - | FR-020 |
 | `tests/unit/dfc-552-the-promises-kept-with-the-outside.test.ts` | browserClipboard (pure), installAgentApi (non-pure) | - | FR-022, FR-073 |
+| `tests/unit/dfc-559-a-host-without-sha-256-falls-to-rs-15.test.ts` | matchWatermarkUnlock (non-pure) | - | FR-020 |
 | `tests/unit/dfc-567-fr-029-a-header-zoom-entrance-fades-where-a-press-changes-no-zoom.test.ts` | - | - | FR-016, FR-018, FR-029, T-109, T-201, T-203, T-206, T-262 |
 | `tests/unit/dfc-667-a-stray-child-of-an-mspdi-list-is-carried.test.ts` | documentFromJson (pure), documentFromMspdi (pure), jsonFromDocument (pure), mspdiFromDocument (pure) | yes | FR-021 |
 | `tests/unit/dfc-705-an-entrance-of-another-surface-replaces-the-open-one.test.ts` | - | - | T-280 |
@@ -949,7 +950,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/integration/cr-572-viewer-values-stay-off-the-document.test.ts` | 28 | FR-039, FR-041, FR-048, FR-052, FR-063, FR-080, FR-100 | - | T-027, T-108, T-206, T-215 | CM-111, DC-6, DC-7, IC-16, IC-17, IC-47, IC-99, IC-100, S-2, S-3, S-66, S-70, S-171, UN-13, WY-1 | - | - | - | - |
 | `tests/integration/schedule-drawing.sws.test.ts` | 38 | FR-001, FR-003, FR-009, FR-013, FR-014, FR-017, FR-021, FR-029, FR-039, FR-043, FR-048, FR-054, FR-080, FR-089, FR-094, FR-097, FR-098, SWS-1, SWS-2, SWS-3, SWS-4, SWS-5, SWS-6 | - | T-018, T-051, T-077, T-206, T-209, T-218, T-221, T-222, T-240, T-252, T-272, T-273 | AT-17, BO-1, DS-1, DS-7, EP-14, GA-20, HF-1, HF-19, IV-17, LF-1, LF-2, LF-3, LF-5, LF-11, LF-12, LF-14, LF-15, LF-16, LF-17, LF-18, LF-19, LP-1, LP-2, OC-10, PI-5, PI-6, PI-19, PI-35, PM-1a, RF-1, RP-1, RP-2, RP-4, RV-1, RV-6, S-1, S-8, S-17, S-31, S-39, S-54, S-55, S-63, S-67, S-75, S-77, S-108, S-138, S-243, S-260, SH-3, ST-5, TS-2, VG-1, VG-2, VG-5, VG-6, VG-7, WT-2, WT-4, XS-6, XS-10 | - | - | - | - |
 | `tests/nfr/nfr-001-010-011-013-the-rest-of-chapter-7.test.ts` | 7 | FR-018, FR-065, NFR-001, NFR-002, NFR-003, NFR-004, NFR-010, NFR-011, NFR-013 | VT-3 | T-025, T-043 | AM-8, CN-1, MC-4, MC-5, MC-6, MC-7, MC-8, MC-9, MK-8, PG-1, PG-4, PG-5, PG-6, PG-7, PG-8, PG-9, PG-10, PG-11, PG-12, PG-14 | - | - | - | - |
-| `tests/nfr/nfr-002-003-frame-time-is-the-interval.test.ts` | 5 | FR-021, FR-022, FR-025, FR-029, FR-067, FR-076, NFR-002, NFR-003, NFR-004, NFR-010, SWS-6 | VT-3 | T-024, T-025, T-034, T-036, T-043, T-103, T-107, T-204, T-226, T-228, T-233, T-741 | AM-8, AM-15, BT-1, CN-1, GR-28, MC-4, MC-5, MC-7, MC-8, MC-10, MK-1, MK-2, MK-6, MK-7, MK-8, NR-1, NR-2, NR-3, NR-4, NR-5, NT-1, OP-12, PG-2, PG-3, PTD-1, PTD-5, RS-40, S-425, SK-24, SV-18, TG-2, TG-3, TP-6, U-61 | - | - | - | - |
+| `tests/nfr/nfr-002-003-frame-time-is-the-interval.test.ts` | 5 | FR-021, FR-022, FR-025, FR-029, FR-067, FR-076, FR-104, NFR-002, NFR-003, NFR-004, NFR-010, SWS-6 | VT-3 | T-024, T-025, T-034, T-036, T-043, T-103, T-107, T-204, T-206, T-226, T-228, T-233, T-266, T-741 | AM-8, AM-15, BT-1, CN-1, GR-28, MC-4, MC-5, MC-7, MC-8, MC-10, MK-1, MK-2, MK-6, MK-7, MK-8, NR-1, NR-2, NR-3, NR-4, NR-5, NT-1, OP-12, PG-2, PG-3, PTD-1, PTD-3, PTD-5, RS-40, S-425, SK-24, SV-18, TG-2, TG-3, TP-6, U-61 | - | - | - | - |
 | `tests/nfr/nfr-004-single-file.test.ts` | 5 | FR-069, FR-073, NFR-004, NFR-011 | - | - | AG-12, AG-14, BR-4, CN-1, CN-6, CN-8, DR-4, LM-14, PO-7, RS-99, S-350, S-459, S-540, S-583, S-638 | - | - | - | - |
 | `tests/system/cr-381-task-group-names-drawn-at-their-own-size.test.ts` | 2 | FR-039, FR-065, FR-085, FR-094 | - | T-025, T-051, T-107, T-109, T-201, T-202, T-252 | DS-1, HF-5, PI-37, S-36, S-38, S-234 | - | - | - | - |
 | `tests/system/cr-389-full-screen-is-asked-of-the-browser.test.ts` | 5 | FR-038, FR-071 | - | T-025 | IC-11, RS-59 | - | - | - | - |
@@ -1312,6 +1313,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-540-the-write-path-guards-the-notes-used-to-hold.test.ts` | 8 | FR-020, FR-063 | - | - | CM-38, CM-42, CM-43, CM-105, CM-108, IV-12 | - | - | - | - |
 | `tests/unit/dfc-551-the-watermark-time-moves-only-when-the-document-does.test.ts` | 3 | FR-020 | - | - | - | - | - | - | - |
 | `tests/unit/dfc-552-the-promises-kept-with-the-outside.test.ts` | 4 | FR-022, FR-073 | - | - | AG-12, AM-8, CHN-9, IF-5, IO-6, RS-63 | - | - | - | - |
+| `tests/unit/dfc-559-a-host-without-sha-256-falls-to-rs-15.test.ts` | 4 | FR-020 | - | - | RS-15, RS-41, S-101 | - | - | - | - |
 | `tests/unit/dfc-567-fr-029-a-header-zoom-entrance-fades-where-a-press-changes-no-zoom.test.ts` | 11 | FR-016, FR-018, FR-029 | - | T-109, T-201, T-203, T-206, T-262 | IC-12, IC-13, IC-14, IC-15, S-1, S-54, S-75, S-76, S-97, S-229, S-236, ZE-1, ZE-3 | - | - | - | - |
 | `tests/unit/dfc-667-a-stray-child-of-an-mspdi-list-is-carried.test.ts` | 14 | FR-021 | - | - | DF-2, DF-3, MR-3, NR-4, NR-6, RS-60 | - | - | - | - |
 | `tests/unit/dfc-705-an-entrance-of-another-surface-replaces-the-open-one.test.ts` | 3 | - | - | T-280 | IC-62, RO-1, S-99g | - | - | - | - |
