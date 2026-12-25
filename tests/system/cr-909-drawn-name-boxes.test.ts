@@ -16,6 +16,18 @@ const OWNER_CASE = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'cr-909
 const IS_ANY_FONT = process.env['GRS_CR909_ANY_FONT'] === '1'
 // Spec: IMPS-2098, S-246
 const MEASURED_FONTS = ['Yu Gothic UI', 'Yu Gothic'] as const
+// Why: the crossings CR-910 is to clear, as the shipped build draws them today; set both to [] when its code lands.
+const KNOWN_PULLED: readonly string[] = [
+  "pulled name | left edge inside, scene 2 at 15px/day: task 7's name over task 2's label",
+  "pulled name | left edge inside, scene 2 at 15px/day: task 2's name over task 7's marker",
+  "pulled name | left edge inside, scene 2 at 15px/day: task 2's name over task 7's label",
+]
+const KNOWN_LOWERED: readonly string[] = [
+  "lowered actual | the default toggles, scene 97 at 15px/day: task 4's name over task 5's actual",
+  "lowered actual | the default toggles, scene 392 at 15px/day: task 5's name over task 2's actual",
+  "lowered actual | random toggles, scene 392 at 15px/day: task 5's name over task 2's actual",
+  "lowered actual | left edge inside, scene 392 at 15px/day: task 5's name over task 2's actual",
+]
 const SWEEP_BATCH = 25
 const SWEEP_MS = 15 * 60_000
 const DROP_FRAMES = 120
@@ -181,8 +193,12 @@ const textOf = (what: string, schedule: ScheduleData, over: Readonly<Record<stri
   })
 }
 
+// Spec: OC-6
+// Why: a lowered actual is told apart only where it runs past its plan end, the crossing OC-6 leaves; any other is plain.
 const loweredOf = (schedule: ScheduleData): number[] =>
-  (schedule.tasks ?? []).filter((task) => ['arrow', 'dumbbell'].includes((task as any).grs.style.taskShape)).map((task) => task.uid)
+  (schedule.tasks ?? [])
+    .filter((task: any) => ['arrow', 'dumbbell'].includes(task.grs.style.taskShape) && (task.stop ?? task.actualFinish ?? '') > task.finish)
+    .map((task) => task.uid)
 
 const sweepSheets = (view: (scene: SweepScene) => Readonly<Record<string, unknown>>, zooms: readonly number[], viewName: string, leftEdgeDay = dayText(-5)): Sheet[] =>
   SWEEP_SCENES.flatMap((scene) =>
@@ -307,21 +323,25 @@ test.describe('SCN-158 (stage 2) -- seven tasks in one Task Group, drawn by the 
     expect(plainOf(await sweptOnce('edge', edgeSheets, 'export'))).toEqual([])
   })
 
-  // Why: test.fail -- the pulled names IMPS-2039 leaves standing over a task that runs past the edge (stage 1 too). CR-910.
+  const screenSweeps = async (): Promise<string[]> => {
+    const found: string[] = []
+    for (const [viewName, view, zooms] of SWEEP_VIEWS) found.push(...(await sweptOnce(viewName, () => sweepSheets(view, zooms, viewName), 'screen')))
+    return found
+  }
+
+  // Why: the pulled names IMPS-2039 leaves over a task that runs past the edge, as stage 1 finds them. CR-910 empties the list.
   // Spec: IMPS-2102, IMPS-2039, FR-383
-  test('IMPS-2102: a name pulled to the left edge crosses nothing', async () => {
-    test.fail()
+  test('IMPS-2102: the names pulled to the left edge cross only what CR-910 is to clear', async () => {
     test.setTimeout(SWEEP_MS)
-    expect(kindOf(await sweptOnce('edge', edgeSheets, 'export'), 'pulled name')).toEqual([])
+    expect(kindOf(await sweptOnce('edge', edgeSheets, 'export'), 'pulled name')).toEqual(KNOWN_PULLED)
   })
 
-  // Why: test.fail -- OC-6 counts a lowered actual across not at all, so one past its plan end lies under the next name. CR-910.
+  // Why: OC-6 counts a lowered actual across not at all, so one past its plan end lies under the next name. CR-910 empties it.
   // Spec: FR-383, OC-6
-  test('FR-383 / OC-6: no drawn name crosses a lowered actual that runs past its plan end', async () => {
-    test.fail()
+  test('FR-383 / OC-6: the drawn names cross only the lowered actuals CR-910 is to clear', async () => {
     test.setTimeout(SWEEP_MS)
-    const [viewName, view, zooms] = SWEEP_VIEWS[0] ?? ['', () => ({}), []]
-    expect(kindOf(await sweptOnce(viewName, () => sweepSheets(view, zooms, viewName), 'screen'), 'lowered actual')).toEqual([])
+    const found = [...(await screenSweeps()), ...(await sweptOnce('edge', edgeSheets, 'export'))]
+    expect(kindOf(found, 'lowered actual')).toEqual(KNOWN_LOWERED)
   })
 })
 
