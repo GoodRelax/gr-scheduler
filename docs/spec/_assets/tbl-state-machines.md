@@ -702,7 +702,7 @@
 
 | 出来事 | どこから来るか | 運ぶ値 | 動かすもの |
 | --- | --- | --- | --- |
-| `notices/noticeRaised` | 副作用の結果（副作用 `raiseNotice` の実行。ほかの領域の遷移とシェルの流れが返す）: `FR-076` ・ `NT-3` | `reason`（表 T-233 の `RS-` の行、または 表 T-220 の行） ／ `affectedCount`（無いこともある） ／ `callerName`（無いこともある。表 T-233 の `RS-106` と `RS-107` だけが持つ、取次が MCP の初期化で受けた呼び手の名（表 T-035 の `ED-2`、`AG-12` の ②、CR-916）。名の無い呼び手では空であり、語は辞書の `defaultNames` の `caller` が補う） | `noticeDisplayStateMachine` |
+| `notices/noticeRaised` | 副作用の結果（副作用 `raiseNotice` の実行。ほかの領域の遷移とシェルの流れが返す）: `FR-076` ・ `NT-3` | `reason`（表 T-233 の `RS-` の行、または 表 T-220 の行） ／ `affectedCount`（無いこともある） ／ `callerName`（無いこともある。表 T-233 の `RS-106` と `RS-107` だけが持つ、取次が MCP の初期化で受けた呼び手の名（表 T-229 の `ED-2`、表 T-035 の `AG-12` の ②、CR-916）。名の無い呼び手では空であり、語は辞書の `defaultNames` の `caller` が補う） | `noticeDisplayStateMachine` |
 | `notices/noticeTimeElapsed` | 副作用の結果（シェルが数えた `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経った。ポインターが箱の上にある間の止めと、離れたときの数え直しはシェルの時計の仕事であり、本機械は期限が来たことだけを受ける）: `NT-2` ・ `FT-4` | `reason`（期限が来た 1 枚の理由） | `noticeDisplayStateMachine` |
 | `notices/newestNoticeDismissAsked` | 入力（`Esc`（`IN-4` の第 1 段）／ `Enter`（`SK-19` の第 1 段）。段は呼び手が決め、同じ入力のほかの何よりも先に進める）: `NT-8` ・ `IN-4` ・ `SK-19` | — | `noticeDisplayStateMachine` |
 | `notices/noticeDismissPressed` | 入力（1 つの通知の `OK` の入口を押して離した）: `NT-8` | `reason`（押された通知の理由。`NT-3` の束ねで 1 つの理由に 1 枚なので、理由が通知を 1 つに決める。ただし `RS-106` と `RS-107` は呼び手の名ごとに 1 枚なので、理由と `callerName` の組が決める（`AG-12` の ②、CR-916）） ／ `callerName`（押された通知が持つ呼び手の名。無いこともある（`noticeRaised` の `callerName` と同じ）） | `noticeDisplayStateMachine` |
