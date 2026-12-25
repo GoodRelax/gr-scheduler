@@ -307,6 +307,14 @@ export interface FrameLoop {
   // Spec: AG-12, RS-102, RS-103
   /** @purity non-pure */
   recommendRelayUpdates(recommendation: RelayUpdateRecommendation): void
+  // Spec: AG-12, ED-2, RS-106, RS-107
+  // Why: the name GRS Relay took the page under, held for the notices of a link the person did not press (CR-916).
+  /** @purity non-pure */
+  holdRelayCallerName(callerName: string | null): void
+  // Spec: AG-12, RS-105, RS-107
+  // Why: the next first try comes from the startup enabling, which the person did not press (BGQA84 Q2).
+  /** @purity non-pure */
+  expectStartupRelayAdmission(): void
   /** @purity non-pure */
   raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null): void
   /** @purity non-pure */
@@ -409,6 +417,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly zoomNotches?: ReturnType<typeof zoomNotchHoldOf>
   readonly readRelayAddressHeld: () => string
   readonly readRelayPageAddressTold: () => string | null
+  readonly readRelayCallerName: ReturnType<typeof relayConnectionOf>['readRelayCallerName']
   readonly parentTasks: ReturnType<typeof parentTaskHoldOf>
   readonly grabCarry: ReturnType<typeof taskGroupGrabCarryOf>
   bandCeilingFor: ReturnType<typeof taskGroupBandCeilingCacheOf>['bandCeilingFor']
@@ -663,7 +672,7 @@ export function frameLoop(
     isTooltipStanding: shownTooltipAndNotices.isTooltipStanding,
     readShownNotices: shownTooltipAndNotices.notices,
     emptyDocument, pageReload, tickEntryRepeat, heldViewPlace, readRelayAddressHeld: () => relayConnection.readHeldAddress(),
-    readRelayPageAddressTold: () => relayConnection.readRelayPageAddressTold(),
+    readRelayPageAddressTold: () => relayConnection.readRelayPageAddressTold(), readRelayCallerName: () => relayConnection.readRelayCallerName(),
     frameValues, watermark, shownTooltipAndNotices, owedOnNextFrame, tellNewCapStop, followPanelFace, drawnPictureAt, zoomEntranceEndsAt,
     beneathPicture, showBeneathAndMarqueeOverlay, readPointerRestedMs, readHintTargetDwellMs, followTimedNotices,
     documentHolder: holder,

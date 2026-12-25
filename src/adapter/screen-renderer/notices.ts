@@ -406,6 +406,21 @@ function isStartupPending(notice: Notice): boolean {
 
 const COUNT_SLOT = '{count}'
 
+const CALLER_NAME_SLOT = '{name}'
+
+export interface RelayCallerReading {
+  readonly relayCallerName?: string | null
+}
+
+const UNNAMED_CALLER_WORD = displayWords.defaultNames.find((entry) => entry.use === 'caller')?.text
+
+// Why: the name GRS Relay took from MCP initialize (ED-2); a caller that gave none reads as the dictionary's word (RS-106).
+/** @purity pure */
+function callerNamedText(word: string, callerName: string | null, language: DisplayLanguage): string {
+  if (!word.includes(CALLER_NAME_SLOT)) return word
+  return word.split(CALLER_NAME_SLOT).join(callerName ?? UNNAMED_CALLER_WORD?.[language] ?? NO_WORDS)
+}
+
 // Spec: NT-3, IMPS-2033, RS-98, JDG-4568
 /** @purity pure */
 function countedText(word: string, affectedCount: number | null): Pick<Notice, 'text' | 'affectedCount'> {
@@ -414,13 +429,13 @@ function countedText(word: string, affectedCount: number | null): Pick<Notice, '
 }
 
 /** @purity pure */
-function toldNotice(raised: RaisedNotice, language: DisplayLanguage, relayPageAddress: string | null): Notice {
+function toldNotice(raised: RaisedNotice, language: DisplayLanguage, relayPageAddress: string | null, callerName: string | null): Notice {
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
   return {
     manner: raised.manner,
     mannerText: mannerText(raised.manner, language),
-    ...countedText(reasonWord(raised.reason, 'text', language), raised.affectedCount),
+    ...countedText(callerNamedText(reasonWord(raised.reason, 'text', language), callerName, language), raised.affectedCount),
     nextSteps: nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep],
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
@@ -457,7 +472,7 @@ function gatheredStartupNotice(pending: readonly Notice[], language: DisplayLang
 /** @purity pure */
 export function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] {
   const language = displayLanguageOf(session)
-  const told = readings.notices.map((raised) => toldNotice(raised, language, readings.relayPageAddress ?? null))
+  const told = readings.notices.map((raised) => toldNotice(raised, language, readings.relayPageAddress ?? null, readings.relayCallerName ?? null))
   const startupPending = told.filter(isStartupPending)
 
   if (startupPending.length < 2) return told

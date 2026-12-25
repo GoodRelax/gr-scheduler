@@ -485,6 +485,7 @@ function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerNa
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
   const relayLink = agentApiRelayLinkOf(
     window.location, (address) => new WebSocket(address), running.sendRelayLinkEvent, running.recommendRelayUpdates, pageBuiltAt(),
+    running.holdRelayCallerName,
   )
   running.holdRelayLink(relayLink.hands)
   wireAgentApiRelayLink(running, relayLink, {

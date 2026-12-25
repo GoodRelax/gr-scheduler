@@ -5116,6 +5116,13 @@
     "ja": "Untitled",
     "en": "Untitled"
    }
+  },
+  {
+   "use": "caller",
+   "text": {
+    "ja": "AI",
+    "en": "An AI"
+   }
   }
  ],
  "exportFormats": [

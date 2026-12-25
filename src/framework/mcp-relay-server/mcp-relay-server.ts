@@ -18,13 +18,14 @@ import {
   mcpToolList,
   mcpToolResultOf,
   pageNotConnectedResult,
+  pageReconnectedNote,
   relayedCallOf,
   relayRefusalResult,
   relayTimedOutResult,
   schemaNotes,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
-import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent, FIRST_ADMISSION_MEMORY, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, refusalLogLineOf, type AdmissionMemory } from './page-admission'
+import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent, FIRST_ADMISSION_MEMORY, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, localIsoTimeOf, refusalLogLineOf, type AdmissionMemory, type PageAdmission, type PresentedKey, type RelayVersions } from './page-admission'
 
 export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly input: NodeJS.ReadableStream
@@ -34,6 +35,9 @@ export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly commandsSchema: string
   readonly callDeadlineMs?: number
   readonly firstMessageDeadlineMs?: number
+  readonly pageLivenessIntervalMs?: number
+  readonly heldPageProbeMs?: number
+  readonly now?: () => Date
   readonly saveFolder?: string
   readonly confirmsBeforeOverwrite?: boolean
 }
@@ -120,6 +124,11 @@ const DEFAULT_CALL_DEADLINE_MS = 45_000
 const LONGEST_WATCH_WAIT_MS = 40_000
 // Why: a socket that never presents the key is closed, so a stray page cannot hold the slot (design-mcp-relay.md 3.2).
 const FIRST_MESSAGE_DEADLINE_MS = 10_000
+// Why: a page whose browser vanished without a close frame would hold the slot until the relay restarts; a ping every
+// 15 s, two unanswered in a row, lets the page go, and a second page waits 5 s on one ping (AG-12 (3), CR-916).
+const PAGE_LIVENESS_INTERVAL_MS = 15_000
+const UNANSWERED_PINGS_TO_DROP = 2
+const HELD_PAGE_PROBE_MS = 5_000
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
@@ -198,6 +207,15 @@ interface WebSocketLink {
   buffered: Buffer
   fragments: Buffer[] | null
   isClosing: boolean
+  // Why: a pong or any other frame says the page lives; the count is compared before and after a ping (CR-916).
+  heardChunks: number
+  readonly heardWaiters: Set<() => void>
+}
+
+interface PageLiveness {
+  readonly timer: ReturnType<typeof setInterval>
+  heardAtPing: number | null
+  unansweredPings: number
 }
 
 interface RelayState {
@@ -210,6 +228,11 @@ interface RelayState {
   admissions: AdmissionMemory
   // Why: the name the MCP client gave in initialize (clientInfo.name); the page writes under it (ED-2).
   callerName: string | null
+  liveness: PageLiveness | null
+  readonly probeTimers: Set<ReturnType<typeof setTimeout>>
+  // Why: a page taken after an earlier one in the same run is a reconnect; the next tool answer tells the AI (CR-916).
+  hasTakenPage: boolean
+  pageReconnectedAt: Date | null
   nextPageCallId: number
   readonly pageCalls: Map<number, (answer: RelayedAnswer | null) => void>
   isWatchSubscribed: boolean
@@ -355,9 +378,15 @@ function receiveChunk(link: WebSocketLink, chunk: Buffer): void {
 
 /** @purity non-pure */
 function openWebSocket(socket: Socket, onText: (text: string) => void, onClosed: () => void): WebSocketLink {
-  const link: WebSocketLink = { socket, onText, buffered: Buffer.alloc(0), fragments: null, isClosing: false }
+  const link: WebSocketLink = {
+    socket, onText, buffered: Buffer.alloc(0), fragments: null, isClosing: false, heardChunks: 0, heardWaiters: new Set(),
+  }
   socket.setNoDelay(true)
-  socket.on('data', (chunk: Buffer) => receiveChunk(link, chunk))
+  socket.on('data', /** @purity non-pure */ (chunk: Buffer) => {
+    link.heardChunks += 1
+    for (const heard of [...link.heardWaiters]) heard()
+    receiveChunk(link, chunk)
+  })
   // Trap: the http server keeps its sockets half-open, so without this a page that goes
   // away with no close frame never fires 'close' and stays the connected page.
   socket.on('end', () => socket.destroy())
@@ -423,32 +452,119 @@ function handlePageMessage(state: RelayState, text: string): void {
   settle(relayedAnswerOf(message))
 }
 
+type TakenAdmission = Extract<PageAdmission, { readonly kind: 'taken' }>
+
 // Spec: AG-12
 /** @purity non-pure */
 function presentKey(state: RelayState, link: WebSocketLink, text: string): void {
   const presented = presentedKeyOf(text)
   const versions = { relayAgentApiVersion: AGENT_API_VERSION, minimumPageAgentApiVersion: MINIMUM_PAGE_AGENT_API_VERSION, recommendedPageAgentApiVersion: RECOMMENDED_PAGE_AGENT_API_VERSION }
   const admission = pageAdmissionOf(state.key, presented, versions)
-  state.admissions = admissionMemoryAfter(state.admissions, admission, state.page !== null)
   if (admission.kind === 'wrongKey' || presented === null) {
     logAt(state, 'warn', 'refused a page link without the right key')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else if (admission.kind === 'refusedForVersion') {
+    state.admissions = admissionMemoryAfter(state.admissions, admission, state.page !== null)
     logAt(state, 'warn', refusalLogLineOf(admission, presented, versions))
     closeWebSocket(link, admission.closeCode)
   } else if (state.page !== null) {
+    probeHeldPage(state, state.page, link, admission, presented, versions)
+  } else {
+    takePage(state, link, admission, presented, versions)
+  }
+}
+
+// Spec: AG-12, ED-2, RS-106
+/** @purity non-pure */
+function takePage(state: RelayState, link: WebSocketLink, admission: TakenAdmission, presented: PresentedKey, versions: RelayVersions): void {
+  state.admissions = admissionMemoryAfter(state.admissions, admission, false)
+  state.page = link
+  if (state.hasTakenPage) state.pageReconnectedAt = (state.options.now ?? (() => new Date()))()
+  state.hasTakenPage = true
+  const params = admittedParamsOf(admission, versions, state.callerName)
+  sendText(link, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, method: PAGE_ADMITTED, params }))
+  watchPageLiveness(state, link)
+  logAt(state, 'info', `a page connected (pageAgentApiVersion ${String(presented.pageAgentApiVersion)}, pageBuiltAt ${String(presented.pageBuiltAt)})`)
+}
+
+/** @purity non-pure */
+function sendPing(link: WebSocketLink): void {
+  if (link.isClosing || link.socket.destroyed) return
+  link.socket.write(encodedFrameOf(OPCODE_PING, Buffer.alloc(0)))
+}
+
+// Spec: AG-12
+// Why: a page that answers nothing is gone; its socket is cut at once, since a vanished browser never ends it (CR-916).
+/** @purity non-pure */
+function dropSilentPage(state: RelayState, link: WebSocketLink, why: string): void {
+  logAt(state, 'warn', why)
+  closeWebSocket(link, CLOSE_GOING_AWAY)
+  link.socket.destroy()
+  dropPage(state, link)
+}
+
+// Spec: AG-12
+// Why: the browser answers a ping itself, so the page's script adds no word to the link (design-mcp-relay.md 5, CR-916).
+/** @purity non-pure */
+function watchPageLiveness(state: RelayState, link: WebSocketLink): void {
+  const liveness: PageLiveness = {
+    timer: setInterval(/** @purity non-pure */ () => {
+      if (state.page !== link) return
+      const isUnanswered = liveness.heardAtPing !== null && link.heardChunks === liveness.heardAtPing
+      liveness.unansweredPings = isUnanswered ? liveness.unansweredPings + 1 : 0
+      if (liveness.unansweredPings >= UNANSWERED_PINGS_TO_DROP) {
+        dropSilentPage(state, link, `the page answered no ping ${String(UNANSWERED_PINGS_TO_DROP)} times in a row; the page is let go`)
+        return
+      }
+      liveness.heardAtPing = link.heardChunks
+      sendPing(link)
+    }, state.options.pageLivenessIntervalMs ?? PAGE_LIVENESS_INTERVAL_MS),
+    heardAtPing: null,
+    unansweredPings: 0,
+  }
+  state.liveness = liveness
+}
+
+// Spec: AG-12
+// Why: a second page with the right key and version asks first whether the held page lives: a tab that is open
+// answers and the second page is refused as before; a page that vanished answers nothing and the second one is taken.
+/** @purity non-pure */
+function probeHeldPage(
+  state: RelayState,
+  held: WebSocketLink,
+  link: WebSocketLink,
+  admission: TakenAdmission,
+  presented: PresentedKey,
+  versions: RelayVersions,
+): void {
+  /** @purity non-pure */
+  const decide = (isHeard: boolean): void => {
+    clearTimeout(timer)
+    state.probeTimers.delete(timer)
+    held.heardWaiters.delete(onHeard)
+    if (link.isClosing || link.socket.destroyed) return
+    if (!isHeard && state.page === held) {
+      dropSilentPage(state, held, 'the connected page answered no ping while a second page asked to connect; the second page is taken')
+    }
+    if (state.page === null) {
+      takePage(state, link, admission, presented, versions)
+      return
+    }
     logAt(state, 'warn', 'refused a second page; the first one stays connected')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
-  } else {
-    state.page = link
-    sendText(link, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, method: PAGE_ADMITTED, params: admittedParamsOf(admission, versions) }))
-    logAt(state, 'info', `a page connected (pageAgentApiVersion ${String(presented.pageAgentApiVersion)}, pageBuiltAt ${String(presented.pageBuiltAt)})`)
   }
+  const onHeard = (): void => decide(true)
+  const timer = setTimeout(() => decide(false), state.options.heldPageProbeMs ?? HELD_PAGE_PROBE_MS)
+  state.probeTimers.add(timer)
+  held.heardWaiters.add(onHeard)
+  sendPing(held)
 }
 
 /** @purity non-pure */
 function dropPage(state: RelayState, link: WebSocketLink): void {
   if (state.page !== link) return
+  if (state.liveness !== null) clearInterval(state.liveness.timer)
+  state.liveness = null
   state.page = null
   state.isWatchSubscribed = false
   state.notices = []
@@ -941,7 +1057,7 @@ function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unkn
     case 'tools/list':
       return { result: { tools: mcpToolList() } }
     case 'tools/call':
-      return toolCallReplyOf(state, id, params)
+      return toolCallReplyOf(state, id, params).then((reply) => withReconnectNote(state, reply))
     case 'resources/list':
       return { result: { resources: SCHEMA_RESOURCES.map((one) => schemaResourceOf(one, state.options)) } }
     case 'resources/templates/list':
@@ -951,6 +1067,20 @@ function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unkn
     default:
       return { error: { code: METHOD_NOT_FOUND, message: `Unknown method: ${method}` } }
   }
+}
+
+// Spec: AG-12
+// Why: GRS Relay cannot write in the person's chat, so the first tool answer after a reconnect asks the AI to say so,
+// once; the address leaves out the key, which would stay in the chat (design-mcp-relay.md 3.1, CR-916).
+/** @purity non-pure */
+function withReconnectNote(state: RelayState, reply: McpReply | null): McpReply | null {
+  const reconnectedAt = state.pageReconnectedAt
+  if (reconnectedAt === null || reply === null || !('result' in reply) || !isPlainRecord(reply.result)) return reply
+  const result = reply.result as unknown as McpToolResult
+  if (!Array.isArray(result.content)) return reply
+  state.pageReconnectedAt = null
+  const note = pageReconnectedNote(localIsoTimeOf(reconnectedAt), `${state.origin}/`)
+  return { result: { ...result, content: [...result.content, { type: 'text', text: note }] } }
 }
 
 /** @purity non-pure */
@@ -1025,6 +1155,8 @@ function listenOnLoopback(server: Server): Promise<number> {
 /** @purity non-pure */
 function closeRelay(state: RelayState, server: Server, stopReading: () => void): Promise<void> {
   stopReading()
+  for (const timer of state.probeTimers) clearTimeout(timer)
+  state.probeTimers.clear()
   const page = state.page
   if (page !== null) {
     closeWebSocket(page, CLOSE_GOING_AWAY)
@@ -1050,6 +1182,10 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     page: null,
     admissions: FIRST_ADMISSION_MEMORY,
     callerName: null,
+    liveness: null,
+    probeTimers: new Set(),
+    hasTakenPage: false,
+    pageReconnectedAt: null,
     nextPageCallId: 1,
     pageCalls: new Map(),
     isWatchSubscribed: false,

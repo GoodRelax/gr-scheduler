@@ -12151,12 +12151,15 @@
      "source": "relinked",
      "target": "admitted",
      "trigger": "relayLinkAdmitted",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-106",
      "xEvidence": [
       "AG-12",
-      "FR-065"
+      "FR-065",
+      "RS-106"
      ],
      "xNote": {
-      "ja": "繋ぎ直しを取次が受け入れた。`triesMade` を捨てる（CR-890）"
+      "ja": "繋ぎ直しを取次が受け入れた。`triesMade` を捨てる（CR-890）。人が押さずに繋がったので、どの AI が繋がったかを告げる（BGQA83 の問 5、CR-916）"
      }
     },
     {
