@@ -3196,7 +3196,7 @@
        "QN-20"
       ],
       "note": {
-       "ja": "`writeDocumentFile` の途中で、同じとみなせない相手を見つけた —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る）"
+       "ja": "`writeDocumentFile` の途中で、文書を書く先に同じとみなせない相手を見つけた（`QN-4`）か、文書でないファイルを書く先に中身があった（`QN-20`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る）"
       }
      },
      "carries": [
