@@ -144,9 +144,9 @@ const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {
 }
 // Spec: AM-1, AG-1, AG-12
 // Why: the relay compares its own version with the page's lower bounds, and the page's version with the two below (AG-12 (7)).
-const AGENT_API_VERSION = '1.0.0'
+const AGENT_API_VERSION = '1.1.0'
 const MINIMUM_PAGE_AGENT_API_VERSION = '1.0.0'
-const RECOMMENDED_PAGE_AGENT_API_VERSION = '1.0.0'
+const RECOMMENDED_PAGE_AGENT_API_VERSION = '1.1.0'
 // </generated>
 
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
