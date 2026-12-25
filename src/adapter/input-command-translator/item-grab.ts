@@ -5,9 +5,11 @@
 
 import {
   actualLastDay,
+  actualMinutesOf,
   dayOf,
   dayOfInstant,
   instantOf,
+  instantOnSide,
   plannedInstantsOf,
   MINUTES_PER_CALENDAR_DAY,
   planActualState,
@@ -361,7 +363,21 @@ function actualEndWrite(
   if (held === null) return CONSUMED_ELSEWHERE
   const place = actualEndPlacement(held.task, grab, held.released)
   if (place === null) return CONSUMED_ELSEWHERE
-  return changed([{ type: 'setTaskProgressStatus', taskUid: uid, ...place }])
+  return changed([{ type: 'setTaskProgressStatus', taskUid: uid, ...snapFlooredPlacement(context, held.task, place) }])
+}
+
+// Spec: FR-011, IMPS-401, IMPS-402, IMPS-404, GO-3, GO-5, T-378
+/** @purity pure */
+function snapFlooredPlacement(context: InputContext, task: Task, place: PlacedPlanActual): PlacedPlanActual {
+  const snap = snapMinutesOfView(context)
+  if (snap >= MINUTES_PER_CALENDAR_DAY || task.milestone === true || place.actualStart === undefined) return place
+  const column = place.actualFinish === undefined ? 'stop' : 'actualFinish'
+  const last = place[column]
+  const within = workingCalendarOf(context.document.scheduleData)
+  const from = instantOnSide(within, place.actualStart, 'start')
+  const to = last === undefined ? null : instantOnSide(within, last, 'finish')
+  if (from === null || to === null || to >= from + snap || actualMinutesOf(within, from, to) < 0) return place
+  return { ...place, [column]: textOfInstant(from + snap) }
 }
 
 type DummyHold = Extract<DocumentCommand, { readonly type: 'beginTaskActual' }>['grabbedPoint']
