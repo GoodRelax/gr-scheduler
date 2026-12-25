@@ -1,0 +1,8 @@
+# Check 104 (check-role-only-names.py): names that hold a role word, held with a reason.
+# One "<kind> <name> -- <reason>" per line; kind is layer, component, folder, file or type.
+# A name not on this roster fails; a line whose name is gone asks to leave. A new line needs the reason
+# and, for a name that leaves the product (screen words, GRS JSON, Agent API, MCP), the owner's ruling.
+# Started 2026-12-26 on develop e2f13ed7 (layer and name audit 2026-12-25, findings N-1, N-2, N-4).
+layer layoutEngine -- The name of the inner Entity layer (table T-062, glossary entityComponents), not of a component or a class: rule 07 R2 "Naming" holds component and class names to the layer table, and a layer name is not in that table. Not shown outside the product. Renaming reaches section 5.1 of the specification and src/ (29 places spell layoutEngine, 152 with the folder name in import paths, measured with grep -rn on 2026-12-26), so it waits for the owner (audit N-2).
+folder layout-engine -- The folder of the layer layoutEngine (table T-062, chapter 5.3 places one folder per layer). Held for the same reason as the layer line above (audit N-2).
+type TextEntrySurfaceHandlers -- An internal type of AdvanceScreenSession (UF-246) that maps each text-entry event to its screen step; not shown outside the product. Renaming it regenerates docs/review/public-entry-index.md and docs/development-records/test-inventory.md, which PR 171 to PR 173 also change, so the rename waits for those merges; the name is then chosen by the JDG-4294 procedure (audit N-1).
