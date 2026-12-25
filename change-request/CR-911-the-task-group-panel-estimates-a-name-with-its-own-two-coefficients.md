@@ -64,7 +64,8 @@
 | 5 | 選び直す義務の行に 2 つの係数を足す | 表 T-026 の `RC-3` | `docs/spec/spec-ch4-17.md` |
 | 6 | 試験の場面 | `SCN-166`（UC-002） | `docs/spec/08-10-test.md` |
 | 7 | 変更履歴に 1 行 | — | `docs/development-records/changelog.md` |
-| 8 | 生成物（`npm run gen` の出力） | `tbl-settings.md`・`tbl-row-id-prefixes.md`・`source-relations.json` | 生成 |
+| 8 | 生成物（`npm run gen` の出力） | `tbl-settings.md`・`tbl-row-id-prefixes.md`・`source-relations.json`・`tbl-published-entries.md`・`docs/review/public-entry-index.md` | 生成 |
+| 9 | 式を述べる 3 か所から `IMPS-1967` の係数を指す（PR 155 の Implementer の気づき） | 表 T-075 の `UF-133`・Chapter 5.2 の `LC-5`・`PI-5` の `labelWidth` | `docs/spec/spec-ch5-01.md`・`docs/spec/spec-ch5-02.md`・`docs/spec/_source/published-entries.json` |
 
 ## 2. 影響（`impact.py` と `induced.py` で測った。2026-12-25、develop `da85f28f`）
 
