@@ -1,0 +1,16 @@
+# Check 106 reads this file. One row per name a ruling replaced. Columns: the old name, the decided name, the JDG that decided it,
+# where to look (comma-separated globs; empty = src/**/*.ts, src/**/*.json, docs/spec/**/*.md, docs/spec/**/*.json),
+# and a regex that replaces the whole-word match of the old name (empty = whole word). Lines holding "alphaName" are skipped:
+# those are the xProvisional notes, which the provisional kind reports. The Agent API names thread adds its own rows here.
+# Seeded 2026-12-26 from the BGQA87 question 1 table (delay diagnosis answer of readDelayDiagnosis).
+old	new	ruling	paths	pattern
+outcome	isDiagnosed	JDG-4396	src/entity/document-model/schedule/delay-diagnostics.ts,src/adapter/mcp-tool-translator/mcp-tool-descriptions.json,docs/spec/_source/agent-api-members.json,docs/spec/_assets/tbl-agent-api-members.md	(?<![A-Za-z0-9_])outcome(?![A-Za-z0-9_;])
+markerStates	diagnosisMarks	JDG-4398		
+terminalsReached	reachedEndTaskCount	JDG-4397		
+terminalPushOuts	endTaskDelays	JDG-3473		
+terminalDelayMinutes	endTaskDelayMinutes	JDG-3473		
+pushOutMinutes	delayContributionMinutes	JDG-3473		
+settledPushOuts	finishedDelayContributions	JDG-3473		
+walls	diagnosisBlockers	JDG-3473		
+inheritedDelayMinutes	dependencyDelayMinutes	JDG-3476		
+selfDelayMinutes	internalDelayMinutes	JDG-3476		

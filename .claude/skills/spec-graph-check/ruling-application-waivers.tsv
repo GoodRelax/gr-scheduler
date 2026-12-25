@@ -1,0 +1,4 @@
+# Check 106 reads this file. The only way to hold a finding of check 106 back.
+# Columns: kind (as check 106 prints it), subject (as check 106 prints it), the reason in words, the expiry (YYYY-MM-DD),
+# the date the row was written. At most 60 days between the two dates. An expired row is red; a row that matches nothing is red.
+kind	subject	reason	expires	written
