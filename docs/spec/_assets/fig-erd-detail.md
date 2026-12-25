@@ -490,7 +490,7 @@ erDiagram
 | AT-209 | `Task` | `grs.style` | `TaskStyle` | 否 | — | GRS | — | 見た目（型 TaskStyle） |
 | AT-61 | `Task` | `grs.taskGroupId` | 文字列（UUID） | 否 | FK | GRS | — | 載せるタスクグループ |
 | AT-210 | `Task` | `grs.importOrigin` | `ImportOrigin` | 可 | — | GRS | — | インポート元の控え（型 ImportOrigin。インポートしたタスクだけ）。GRS で作ったタスクは importOrigin を持たない |
-| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | 持ち越した MSPDI の値。このタスクの MSPDI の値のうち、GRS が使わないもの。GRS はそれらを MSPDI へ書き戻すために持つ |
+| AT-43 | `Task` | `grs.passthrough` | `Passthrough` | 可 | — | Carry | — | 持ち越した MSPDI の値。このタスクの MSPDI の値のうち、GRS が使わないもの。GRS はそれらを MSPDI へ書き戻すために持つ。⚠️ `#` で始まる鍵は要素ではなく、GRS の控えの鍵である（`#StopCountedFrom`・`#ImportedOutlineNumber`、`ET-32`）—— MSPDI へ書かない |
 | AT-42 | `Task` | `predecessorLinks` | `PredecessorLink[]` | 可 | — | Consume | `Task/PredecessorLink` | 先行への結び付き |
 | AT-45 | `PredecessorLink` | `predecessorUid` | 整数（`Uid`） | 否 | FK | Consume | `PredecessorLink/PredecessorUID` | 先行タスク。**後続は入れ子の位置が表す** |
 | AT-46 | `PredecessorLink` | `type` | 整数（列挙 4 値） | 否 | — | Consume | `PredecessorLink/Type` | 依存の種類（判別子ではない） |
