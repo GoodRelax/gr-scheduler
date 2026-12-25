@@ -50,6 +50,7 @@ function crossesBox(points: DrawnDependency['points'], box: { x: number; y: numb
 describe('CR-915 -- the manuscript these cases are driven by', () => {
   it('T-222 RP-1 and T-273 LP-7 still say what the cases press', () => {
     expect(RP_1).toContain('入口辺の手前に後続の担当と進捗のラベル')
+    expect(LP_7).toContain('予定の菱形（隠していても）')
     expect(LP_7).toContain('右端が右にあるほうの右端から `S-584` だけ右')
   })
 })
@@ -110,6 +111,21 @@ describe(`T-273 LP-7 (DFC-2706) -- ${LP_7}`, () => {
     expect(bendX + half, `${LP_7}: the bend at ${bendX}, the marker from ${marker.center.x - marker.radius}`).toBeLessThan(marker.center.x - marker.radius)
     const placed = stage.placed(1)
     expect(marker.center.x - marker.radius, LP_7).toBeCloseTo(placed.x + placed.width + S_584 * displayRatioAt(scale / 100), 6)
+  })
+
+  // Spec: LP-7, S-227, FR-049
+  it.each(SCALES)('display scale %i: hiding the plan moves neither the marker nor the name', (scale) => {
+    const schedule = scheduleOf([
+      { uid: 1, start: 6, finish: 6, name: 'gate', milestone: true, extra: { actualStart: day(6), actualFinish: day(6), percentComplete: 100 } },
+    ])
+    const shown = stageOf(schedule, { ...NO_LABEL, displayScaleRatio: scale / 100 })
+    const hidden = stageOf(schedule, { ...NO_LABEL, displayScaleRatio: scale / 100, 'scheduleCanvasElements.isPlanBarVisible': false })
+    const shownMarker = shown.drawn(1).marker
+    const hiddenMarker = hidden.drawn(1).marker
+    if (shownMarker === null || hiddenMarker === null) throw new Error('premise: the milestone draws its marker')
+    expect(hidden.drawn(1).plan, 'premise: the plan is not drawn').toBeNull()
+    expect(hiddenMarker.center.x, LP_7).toBeCloseTo(shownMarker.center.x, 6)
+    expect(hidden.placed(1).labelX, LP_7).toBeCloseTo(shown.placed(1).labelX, 6)
   })
 })
 

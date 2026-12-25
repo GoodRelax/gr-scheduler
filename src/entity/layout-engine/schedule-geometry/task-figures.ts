@@ -577,8 +577,8 @@ function drawnLabelLayoutOf(inputs: GeometryInputs, task: Task,
     isCanvasElementVisible(settings, 'isProgressStatusMarkVisible'),
     outwardStartOf(reference.x + reference.width, task, placed.shapeKind, diameter),
     settings,
-    // Why: a hidden plan diamond is not drawn, so it is not weighed (LP-7 reads "drawn" as IMPS-1716 does).
-    inputs.isPlanVisible ? placed.x + placed.width : null,
+    // Why: LP-7 weighs the plan diamond even when hidden, so hiding the plan moves neither marker nor name (FR-049).
+    placed.x + placed.width,
   )
 }
 
