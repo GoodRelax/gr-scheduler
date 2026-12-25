@@ -48,23 +48,28 @@ const AGENT_API_ENTRANCE = 'IC-20'
 const EXPORT_ENTRANCE = /IC-\d+[a-z]?/.exec(rowOf(T103, 'U-54').cells[0] ?? '')?.[0] ?? 'IC-2'
 
 // Spec: NFR-002, TG-2, MK-7, SCN-167
-const FRAME_RATE_FLOORS = frameRateFloorsIn(rowOf(T741, 'TG-2'))
+const FRAME_RATE_FLOORS = generalThenPanIn(rowOf(T741, 'TG-2'), /\u6bce\u79d2 (\d+) \u30d5\u30ec\u30fc\u30e0/g, 'floor')
 const FRAME_RATE_FLOOR = FRAME_RATE_FLOORS.general
 const PAN_FRAME_RATE_FLOOR = FRAME_RATE_FLOORS.pan
 
-// Spec: NFR-003, TG-3
-const FRAME_TIME_P95_CEILING_MS = 16.7
-// Why: the one place to change when the owner gives the pan its own ceiling (CR-912).
-const PAN_FRAME_TIME_P95_CEILING_MS = FRAME_TIME_P95_CEILING_MS
+// Spec: NFR-003, TG-3, MK-7, SCN-167
+const FRAME_TIME_P95_CEILINGS_MS = generalThenPanIn(rowOf(T741, 'TG-3'), /(\d+(?:\.\d+)?) \u30df\u30ea\u79d2/g, 'ceiling')
+const FRAME_TIME_P95_CEILING_MS = FRAME_TIME_P95_CEILINGS_MS.general
+const PAN_FRAME_TIME_P95_CEILING_MS = FRAME_TIME_P95_CEILINGS_MS.pan
 
+// Why: a TG-2 or TG-3 value cell in any other shape fails the load, never a line the spec no longer draws.
 /** @purity pure */
-function frameRateFloorsIn(row: SpecRow): { readonly general: number; readonly pan: number } {
+function generalThenPanIn(
+  row: SpecRow,
+  value: RegExp,
+  what: string,
+): { readonly general: number; readonly pan: number } {
   const stated = row.by['\u5024'] ?? ''
-  const found = [...stated.matchAll(/\u6bce\u79d2 (\d+) \u30d5\u30ec\u30fc\u30e0/g)]
+  const found = [...stated.matchAll(value)]
   const panAt = stated.indexOf('`MK-7`')
   const [general, pan] = found
   if (found.length !== 2 || general === undefined || pan === undefined || !(general.index < panAt && panAt < pan.index)) {
-    throw new Error(`table T-741 row TG-2 no longer states a floor and then the MK-7 pan's floor: ${stated}`)
+    throw new Error(`table T-741 row ${row.id} no longer states a ${what} and then the MK-7 pan's ${what}: ${stated}`)
   }
   return { general: Number(general[1]), pan: Number(pan[1]) }
 }
@@ -409,8 +414,8 @@ const BARE_SPOT_CLEARANCE_PX = widestGrabMarginPx()
 const SETTLED_QUIET_MS = 500
 const SETTLED_CAP_MS = 60_000
 
-// Spec: MK-6, PTD-5
-// Why: wheel notches the browser still holds land after a stretch ends and move the view under the press.
+// Spec: MK-2, MK-6, PTD-5
+// Why: wheel notches the browser still holds land after a stretch ends, inside the next stretch or under its press.
 /** @purity non-pure */
 async function inputsSettled(page: Page, before: string): Promise<void> {
   const waited = await page.evaluate(
@@ -687,6 +692,7 @@ async function sweep(
     WHEEL_ROUNDS,
   )
 
+  await inputsSettled(page, 'MK-2 zoom')
   await driveSegment(
     page,
     'MK-2 zoom',
