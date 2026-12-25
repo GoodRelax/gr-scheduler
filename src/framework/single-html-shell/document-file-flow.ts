@@ -618,8 +618,7 @@ export function documentFileFlowOf(
     const store = hands.files
     if (store === undefined) return hands.endFileOperation(DOCUMENT_FILE_WRITE_ENDED)
     // Why: taken here and passed in, so no await inside can swap the document asked for (CS-4).
-    // OP-10 gives the written copy the startup template's place; the held document keeps its own.
-    // Trap: the written copy may be another object (OP-10, JDG-3669); the held one is left saved (IMPS-979).
+    // Trap: OP-10 and JDG-3669 can make the written copy another object; the held one is left saved (IMPS-979).
     const began = hands.readHeld().document
     const asked = viewPlace.documentToWrite(began)
     void documentFileWriting(hands, flow, store, { asked, began }, writeForm)
@@ -1020,21 +1019,18 @@ function isOverwritableOpenedFile(openedFile: OpenedFileState, isOpenedFileSaved
 // Spec: SX-1, HS-4, T-340, CS-4, FR-100, IMPS-979
 // Why: the file holds the document held when the save began (CS-4); a later write stays unsaved (DFC-782).
 /** @purity non-pure */
-function landSavedDocument(
+async function writeGrsJson(
   hands: DocumentFileFlowHands,
   flow: Pick<DocumentFileFlow, 'noteFileSaved'>,
-  saving: Extract<DocumentFileSaving, { readonly ok: true }>,
-  written: { readonly began: Document; readonly byteLength: number; readonly savedAt: string },
-): void {
+  { store, request }: { readonly store: FileStore; readonly request: SaveRequest },
+  written: { readonly began: Document; readonly text: string; readonly savedAt: string },
+): Promise<void> {
+  const saving: DocumentFileSaving = await saveDocumentFile(store, request)
+  if (!saving.ok) return hands.raiseFileFault(saving.fault)
   const openedFileName = saving.openedFile.kind === 'none' ? null : saving.openedFile.fileName
   hands.sendFromFlow({ type: 'documentFileSaved', openedFileName }, written.began)
-  flow.noteFileSaved(written.byteLength, written.savedAt)
+  flow.noteFileSaved(new TextEncoder().encode(written.text).length, written.savedAt)
   if (hands.readHeld().document !== written.began) hands.sendFromFlow(DOCUMENT_EDIT_LANDED)
-}
-
-/** @purity pure */
-function byteLengthOfText(text: string): number {
-  return new TextEncoder().encode(text).length
 }
 
 // Spec: SK-11, FR-060, FR-096, IMPS-967, IMPS-971, DI-5, IMPS-1048
@@ -1047,20 +1043,11 @@ async function saveHeldDocumentToFile(
 ): Promise<void> {
   const savedAt = readInstantOfWrite()
   const text = savedDocumentText(saved, savedAt)
-  const project = saved.scheduleData.project ?? {}
-
   const openedFile = await store.readOpenedFileState()
-  const saving: DocumentFileSaving =
-    !isOverwritableOpenedFile(openedFile, flow.isOpenedFileSaved())
-      ? await saveDocumentFile(store, chosenFileSave(flow, { text }, project, SAVE_FORM))
-      : await saveDocumentFile(store, {
-          destination: 'openedFile',
-          content: { text },
-          form: SAVE_FORM,
-        })
-
-  if (saving.ok) return landSavedDocument(hands, flow, saving, { began, byteLength: byteLengthOfText(text), savedAt })
-  hands.raiseFileFault(saving.fault)
+  const request: SaveRequest = !isOverwritableOpenedFile(openedFile, flow.isOpenedFileSaved())
+    ? chosenFileSave(flow, { text }, saved.scheduleData.project ?? {}, SAVE_FORM)
+    : { destination: 'openedFile', content: { text }, form: SAVE_FORM }
+  return writeGrsJson(hands, flow, { store, request }, { began, text, savedAt })
 }
 
 // Spec: SX-3, RW-15, FR-155
@@ -1083,6 +1070,8 @@ async function backupHeldDocumentToFile(
   if (writing.ok) return hands.sendFromFlow(DIAGNOSTIC_FIX_BACKUP_SAVED)
   hands.raiseFileFault(writing.fault)
 }
+
+type SaveRequest = Parameters<typeof saveDocumentFile>[1]
 
 interface AskedWrite {
   readonly asked: Document
@@ -1124,6 +1113,8 @@ async function exportHeldDocumentToFile(
   const savedAt = readInstantOfWrite()
   const exported = exportedText(form, written, { savedAt, savedLocalAt: readLocalMoment() })
   const text = exported?.text ?? null
+  const project = written.scheduleData.project ?? {}
+  if (form === SAVE_FORM && text !== null) return writeGrsJson(hands, flow, { store, request: chosenFileSave(flow, { text }, project, form) }, { began, text, savedAt })
   // Why: a form that builds no picture owes no cap stop (CR-440 decision 9); the value rides with the content.
   const picture =
     text === null
@@ -1131,12 +1122,8 @@ async function exportHeldDocumentToFile(
       : { content: { text }, capStopTaskGroupId: null }
   if (picture === null) return
 
-  const saving = await saveDocumentFile(
-    store,
-    chosenFileSave(flow, picture.content, written.scheduleData.project ?? {}, form),
-  )
+  const saving = await saveDocumentFile(store, chosenFileSave(flow, picture.content, project, form))
   if (saving.ok) {
-    if (form === SAVE_FORM && text !== null) return landSavedDocument(hands, flow, saving, { began, byteLength: byteLengthOfText(text), savedAt })
     // Trap: leave stackSafetyCapToldFor alone; it is the frame's, and touching it silences the screen.
     if (picture.capStopTaskGroupId !== null) hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
     if (form === 'IO-1') tellMspdiWritten(hands, written, exported?.unlistedNoticeCount ?? 0)
