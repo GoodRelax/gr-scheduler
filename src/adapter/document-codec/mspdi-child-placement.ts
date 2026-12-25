@@ -110,6 +110,51 @@ export interface PlacedChild {
   readonly element: XmlElement
 }
 
+const PROJECT_PATH = 'Project'
+
+// Spec: DF-2, DF-3, FR-021, IMPS-878
+// Why: a list the project consumes is read as rows, so a child of it that is no row is carried by the project (DF-3).
+/** @purity pure */
+export function projectPassthroughOf(root: XmlElement, consumed: readonly string[]): Passthrough | undefined {
+  const strays: Record<string, Passthrough> = {}
+  for (const name of consumed) {
+    const path = `${PROJECT_PATH}/${name}`
+    const rows = [...PARENT_ORDERS.get(path)?.ranks.keys() ?? []]
+    const list = root.children.find((child) => child.name === name)
+    const held = list === undefined || rows.length !== 1 ? undefined : passthroughOf(list, path, rows)
+    if (held !== undefined) strays[name] = held
+  }
+  const carried = passthroughOf(root, PROJECT_PATH, consumed)
+  return Object.keys(strays).length === 0 ? carried : { ...carried, ...strays }
+}
+
+export interface WrittenLists {
+  readonly collections: readonly PlacedChild[]
+  readonly rest: Passthrough | undefined
+}
+
+// Spec: DF-2, DF-3, EX-10, EX-15, FR-021
+// Why: a stray has no row to follow, so it goes after the rows; NR-6 leaves the order of different names open.
+/** @purity pure */
+export function writtenLists(
+  lists: readonly (readonly [string, readonly XmlElement[]])[],
+  carried: Passthrough | undefined,
+  namespaceKey: string,
+): WrittenLists {
+  const { [namespaceKey]: _namespace, ...kept } = carried ?? {}
+  const collections: PlacedChild[] = []
+  for (const [name, rows] of lists) {
+    const strays = kept[name]
+    const children = isHeldValues(strays)
+      ? writtenChildren(`${PROJECT_PATH}/${name}`, rows.map((element) => ({ element })), strays)
+      : rows
+    if (children.length > 0) collections.push({ element: { name, text: '', children } })
+  }
+  const rest = Object.fromEntries(Object.entries(kept)
+    .filter(([name, value]) => !(lists.some(([list]) => list === name) && isHeldValues(value))))
+  return { collections, rest: Object.keys(rest).length === 0 ? undefined : rest }
+}
+
 // Why: a row GRS holds keeps no place between a carried leaf, a carried element and the children it writes, so
 // under such a row an undeclared child is placed among the carried siblings of its own kind (EX-10).
 type ChildAnchors = 'kind' | 'siblings'

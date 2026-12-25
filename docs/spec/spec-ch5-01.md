@@ -281,7 +281,7 @@ traces: FR-062, FR-065, FR-067, NFR-011
 | --- | --- | --- | --- |
 | SU-1 | **コンポーネント** | **フォルダの外へ見せる公開エントリを 1 つ持つもの**（規則は本節が MUST で定める）。<br>⚠️ **公開メンバを持たないものもある** —— `CP-25` は Vite の入口であり、他から呼ばれるメンバを持たない（`PI-25`） | **52。<br>** 全数は 表 T-062、公開する名前は 表 T-064 |
 | SU-2 | **モジュール** | **複数のユニットを束ねた、コンポーネントの一部。<br>** 外へは公開しない | ⭐ **0** |
-| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **233。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
+| SU-3 | **ユニット** | **1 ファイル。<br>** 公開エントリもユニットである | **234。<br>** 全数は 表 T-075、割った理由は 表 T-063 |
 
 **入れ子は コンポーネント ＞ モジュール ＞ ユニット である。**  
 **モジュールは任意の中間段であり、無いときはコンポーネントが直にユニットを持つ。**
@@ -531,6 +531,7 @@ src/
 | UF-96 | `InputCommandTranslator` | `task-group-tree-entrances.ts` | `pure` | タスクグループの折りたたみ・展開・格納・足しの入口を、表 T-015・表 T-051・表 T-328 に従って書き込みに変える | — |
 | UF-97 | `InputCommandTranslator` | `task-group-grab.ts` | `pure` | 掴んだタスクグループを 表 T-051 の `HF-15` に従って運び、落ち先（隙間と段）を親と並びの書き込み（表 T-108 の `CM-73`）に変える | — |
 | UF-98 | `InputCommandTranslator` | `item-grab.ts` | `pure` | チャートの上で掴んだ選択対象を離したとき、掴んだ所（表 T-266・表 T-023d）ごとに、置く値（表 T-245・表 T-246・表 T-270）を書き込みに変える | — |
+| UF-256 | `InputCommandTranslator` | `actual-end-grab.ts` | `pure` | 掴んだ実績の端（表 T-266 の `GA-3`・`GA-4`・`GA-12`・`GA-13`・`GA-16`）を離したとき、置く値（表 T-245 の `GO-3`・`GO-4`・`GO-5`）を進捗の状態の書き込み（表 T-108 の `CM-13`）に変える。<br>時刻を表示している間、寄せの単位が 1 日に満たないとき（表 T-378 の `SG-2`）は、実績の終わりを寄せの単位の床へ持ち上げてから書き込みに変える（`FR-011` の `IMPS-401`） | — |
 | UF-99 | `InputCommandTranslator` | `armed-placement.ts` | `pure` | 構え（表 T-023b）を、ドラッグした範囲か、選んでいるタスクに当てて書き込みに変える | — |
 | UF-100 | `InputCommandTranslator` | `field-commit.ts` | `pure` | プロパティパネルで確定した値を、表 T-016 の入力の型に従って 表 T-108 の命令にする | — |
 | UF-101 | `InputCommandTranslator` | `selection-input.ts` | `pure` | 入力から次の選択を、表 T-023c に従って決める | — |
@@ -570,7 +571,7 @@ src/
 | UF-164 | `SingleHtmlShell` | `field-entry.ts` | `non-pure` | 名前付けと入力欄の領域（表 T-292）の出来事を、面と機械の間で運ぶ —— 焦点の求めと再試行（`MK-13`・`IN-5a`・`IN-5b`）、知らせの汲み出し（`IF-9`）、確定の書き込み（`SK-19`）。<br>状態を読む前に知らせを汲み、動いた選択も求めを取り下げる | — |
 | UF-165 | `SingleHtmlShell` | `document-file-flow.ts` | `non-pure` | 文書のファイルの流れ（表 T-290）—— 開く・保存する・エクスポートする・渡された文書とドロップされたファイルをインポートする —— をファイルの門を通して運ぶ。<br>開く前に検証して使えない日付のタスクを落とし（`FR-023`）、開き方・合流の対応・上書きの問いの答えを待ち（`QN-4`・`QN-5`・`OP-3`・表 T-032a）、失敗を 表 T-233 の理由で告げる | — |
 | UF-243 | `SingleHtmlShell` | `document-intake.ts` | `pure` | 開いたファイルの字をインポートする文書に読む —— 解き、拒んだ理由を名指し、版が同じ `GRS JSON` の壊れた所を直した読み（`FR-382`）にし、タスクを WBS の部分木ごと落とす（`CD-1`） | — |
-| UF-166 | `SingleHtmlShell` | `watermark-unlock.ts` | `non-pure` | 透かしの解除の門（`FR-020`・`U-60`） —— 答えの SHA-256 を求め、記憶の値（`S-99c`、無ければ `S-101`）と照らすことを `CP-50` に問う。<br>SHA-256 を求められない環境では、合わない答えとして `RS-41` を告げる | — |
+| UF-166 | `SingleHtmlShell` | `watermark-unlock.ts` | `non-pure` | 透かしの解除の門（`FR-020`・`U-60`） —— 答えの SHA-256 を求め、記憶の値（`S-99c`、無ければ `S-101`）と照らすことを `CP-50` に問う。<br>SHA-256 を求められない環境では、答えを照らさず、`U-60` を合わない答えのときと同じく開いたままにし、`U-60` が開いている間だけ、行の無い理由の落ち先の `RS-15` を告げる（`FR-076` の `IMPS-1126`） —— 合う・合わないを決めていないので、`RS-41`（合わない答え）は告げない | — |
 | UF-167 | `SingleHtmlShell` | `task-group-band-ceiling-cache.ts` | `non-pure` | 縦軸のズームの天井（`FR-016`、`taskGroupBandCeilingOf`）を、帯を変えない入力のあいだ使い回す（表 T-071a の `CE-4`） —— 帯を変えない設定の列（縦の倍率と表示の位置）は鍵から外す | — |
 | UF-168 | `SingleHtmlShell` | `copy-and-paste.ts` | `non-pure` | 選んだタスクグループかタスクをコピーし、コピーしたものを貼る命令を作る（`FR-033`・`SK-4`・`SK-5`・`DU-2`） —— 重ねの上限を超える貼り付けは告げて止め、貼る先が 2 つ以上なら貼らない | — |
 | UF-123 | `SingleHtmlShell` | `session-effects.ts` | `non-pure` | ステートマシンが返した副作用を、返った順に 1 つずつ種類ごとの実行へ渡すこと（`runSessionEffects`）と、その実行の表の型（`EffectRunners` —— 副作用の種類の全数を 1 つ残らず求める。<br>全数は 表 T-280 ・ 表 T-286 ・ 表 T-289 ・ 表 T-290 ・ 表 T-292 ・ 表 T-293 の状態遷移表の升）と、シェルの副作用の手の表（どの手が各副作用を実行するか —— `screenEffectHandsOf` ・ `effectRunnersOf`）、まだ結線していない領域の種類の置き場（`unwiredEffect` —— 呼ばれたら投げる。<br>シェルはその領域の出来事を送らないので届かない）。<br>セッションの出来事の待ち行列（`sessionQueueOf` —— 送り口と番と、あふれの記録 —— `SF-11`）と、出来事を送ってから、その出来事が残した値を読むかフレームを求めて進む副作用（`raiseNotice` ・ `storeScreenLanguage` ・ `askBrowserForFullScreen` ・ `readDocumentFile` ・ `writeDocumentFile` ・ `handInteractionRecordToClipboard` ・ `storeAgentApiEnabling` ・ `repeatHeldEntry` ・ `writeProgressStep` ・ `carryOutOwedAction` ・ `issueDelayFixBundle` ・ `issueBaseChangeCommand` ・ `issueCalendarCommand` ・ 表のウィンドウの絞り込みを外す 2 つ）を、待ち行列の番として積むこと | — |

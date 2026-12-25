@@ -166,18 +166,21 @@ export function noteChoiceMoved(hands: FieldEntryHands, frame: FrameValues | nul
 // Spec: IF-9, FO-14, FO-16, WC-4, WC-8
 /** @purity non-pure */
 export function spendFieldCommit(hands: FieldEntryHands, frame: FrameValues): boolean {
-  if (hands.screen === undefined) return false
-  const commit = hands.screen.surface.readFieldCommit()
-  if (commit === null) return false
-  const context = hands.collectInputContext(frame)
-  const drafted = screenEventFromFieldCommit(commit, context)
-  if (drafted !== null) hands.sendToSession(drafted, frame)
-  else {
-    const commands = commandFromFieldCommit(commit, context)
-    if (commands.length > 0) hands.writeDocument(commands, frame, true)
+  const surface = hands.screen?.surface
+  if (surface === undefined) return false
+  let isSpent = false
+  for (let commit = surface.readFieldCommit(); commit !== null; commit = surface.readFieldCommit()) {
+    const context = hands.collectInputContext(frame)
+    const drafted = screenEventFromFieldCommit(commit, context)
+    if (drafted !== null) hands.sendToSession(drafted, frame)
+    else {
+      const commands = commandFromFieldCommit(commit, context)
+      if (commands.length > 0) hands.writeDocument(commands, frame, true)
+    }
+    // Trap: spent on the commit, not the commands (SK-19); a URL paste hands its title as a second commit (CHN-9).
+    isSpent = true
   }
-  // Trap: true on the commit, not the commands; a value naming no task group is still a settled edit (SK-19).
-  return true
+  return isSpent
 }
 
 const TIME_SHIFT_QUESTION = 'QN-14'
