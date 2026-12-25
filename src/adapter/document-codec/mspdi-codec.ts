@@ -58,7 +58,7 @@ import {
   type ClaimedFrame,
   type FadeColumn,
 } from './mspdi-fade-frames'
-import { taskGroupsFromTasks, tasksInTreeOrder } from './mspdi-imported-task-groups'
+import { taskGroupsFromTasks, tasksInTreeOrder, wbsRebuiltUids } from './mspdi-imported-task-groups'
 import { mspdiFault, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type XmlElement } from './mspdi-xml'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
@@ -1063,6 +1063,7 @@ interface TaskWriting {
   readonly base: number
   readonly outlineLevels: ReadonlyMap<number, number>
   readonly numbers: ReadonlyMap<number, string>
+  readonly wbsRebuilt: ReadonlySet<number>
   readonly hasChildren: ReadonlySet<number>
   readonly frames: readonly ClaimedFrame[]
   readonly within: WorkingCalendar
@@ -1075,11 +1076,13 @@ function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[
   const base = scheduleData.importedTopTaskOutlineLevel ?? 1
   const outlineLevels = new Map<number, number>()
   for (const [uid, depth] of taskDepths(ordered)) outlineLevels.set(uid, depth - 1 + base)
+  const numbers = outlineNumbers(ordered, base)
   const writing: TaskWriting = {
     scheduleData,
     base,
     outlineLevels,
-    numbers: outlineNumbers(ordered, base),
+    numbers,
+    wbsRebuilt: wbsRebuiltUids(ordered, { numbers, levels: outlineLevels }, GRS_NOTE_KEYS.importedOutlineNumber),
     hasChildren: new Set(ordered.flatMap((task) => (task.parentTaskUid === undefined ? [] : [task.parentTaskUid]))),
     frames,
     within: workingCalendarOf(scheduleData),
@@ -1155,14 +1158,11 @@ function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElemen
 }
 
 // Spec: EX-2, DV-16, DV-17
-// Why: only a task whose path moved since the import gets the tree's number, so the partner's own WBS format
-// stays on every task GRS did not move; with no imported path the carried values go back as read.
 /** @purity pure */
 function withRebuiltWbs(carried: Passthrough | undefined, uid: number, writing: TaskWriting): Passthrough | undefined {
-  const imported = carried?.[GRS_NOTE_KEYS.importedOutlineNumber]
   const number = writing.numbers.get(uid)
   const level = writing.outlineLevels.get(uid)
-  if (carried === undefined || typeof imported !== 'string' || number === undefined || imported === number) return carried
+  if (carried === undefined || number === undefined || !writing.wbsRebuilt.has(uid)) return carried
   return { ...carried, WBS: number, ...(level === undefined ? {} : { WBSLevel: String(level) }) }
 }
 

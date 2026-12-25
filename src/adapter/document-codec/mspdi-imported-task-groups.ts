@@ -1,4 +1,4 @@
-// File: DocumentCodec, MSPDI half: builds the task groups from the WBS tree of the imported tasks, names each task's group, and walks rows in tree order.
+// File: DocumentCodec, MSPDI half: builds the task groups from the WBS tree of the imported tasks, names each task's group, walks rows in tree order, and tells which WBS the tree rebuilds.
 // @unit      UF-156  (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
@@ -141,4 +141,43 @@ export function rowsInTreeOrder<Row, Key>(
 /** @purity pure */
 export function tasksInTreeOrder(tasks: readonly Task[]): readonly Task[] {
   return rowsInTreeOrder(tasks, (task) => task.uid, (task) => task.parentTaskUid, (task) => task.siblingIndex)
+}
+
+export interface WrittenTree {
+  readonly numbers: ReadonlyMap<number, string>
+  readonly levels: ReadonlyMap<number, number>
+}
+
+// Spec: EX-2, DV-16, DV-17
+// Why: a task keeps its partner's WBS while its tree parent and level are as imported, whatever its order; a rebuilt
+// number another task still carries sends that task to its tree number too, and DV-6 numbers never repeat, so it ends.
+/** @purity pure */
+export function wbsRebuiltUids(tasks: readonly Task[], tree: WrittenTree, importedKey: string): ReadonlySet<number> {
+  const importedOf = (task: Task | undefined): string | undefined => {
+    const imported = task?.grs.passthrough?.[importedKey]
+    return typeof imported === 'string' ? imported : undefined
+  }
+  const byUid = new Map(tasks.map((task) => [task.uid, task]))
+  const rebuilt = new Set<number>()
+  const carriers = new Map<string, number[]>()
+  for (const task of tasks) {
+    if (!tree.numbers.has(task.uid)) continue
+    const carried = task.grs.passthrough?.['WBS']
+    if (typeof carried === 'string') carriers.set(carried, [...(carriers.get(carried) ?? []), task.uid])
+    const imported = importedOf(task)
+    if (imported === undefined) continue
+    const steps = imported === '0' ? [] : imported.split('.')
+    const parent = task.parentTaskUid === undefined ? '' : importedOf(byUid.get(task.parentTaskUid))
+    const isAsImported = (parent === '0' ? '' : parent) === steps.slice(0, -1).join('.') && tree.levels.get(task.uid) === steps.length
+    if (!isAsImported) rebuilt.add(task.uid)
+  }
+  const queue = [...rebuilt]
+  for (let uid = queue.pop(); uid !== undefined; uid = queue.pop()) {
+    for (const other of carriers.get(tree.numbers.get(uid) ?? '') ?? []) {
+      if (rebuilt.has(other)) continue
+      rebuilt.add(other)
+      queue.push(other)
+    }
+  }
+  return rebuilt
 }
