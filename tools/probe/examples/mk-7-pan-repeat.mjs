@@ -4,7 +4,8 @@
 //   node tools/probe/examples/mk-7-pan-repeat.mjs                                  (dist/index.html, 5 runs)
 //   node tools/probe/examples/mk-7-pan-repeat.mjs --build old.html --build new.html --runs 10
 //   node tools/probe/examples/mk-7-pan-repeat.mjs --drive burst                    (the drive before DFC-4070)
-// Prints one JSON line per run, then one JSON summary per build and drive.
+// Prints one JSON line per run, then one JSON summary per build and drive; fpsBelowFloor
+// counts the runs under fpsFloor, the pan's floor of table T-741 row TG-2.
 // Exit 0 = measured, 1 = could not be measured, 2 = bad arguments.
 //
 // NOT COPIED: FRAME_PROBE, PAN_PROBE and PAN_STEPS are read at run time out of the test
@@ -17,13 +18,14 @@
 // then 150 bursts of 24 moves), only so the two spreads can be put side by side.
 
 import { chromium } from 'playwright'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '../../..')
 const NFR_TEST = path.join(ROOT, 'tests', 'nfr', 'nfr-002-003-frame-time-is-the-interval.test.ts')
+const SPEC = path.join(ROOT, 'docs', 'spec')
 const DRAWN_SVG = '[data-role="Schedule Canvas"] svg'
 
 function fail(code, reason) {
@@ -58,6 +60,17 @@ const FRAME_PROBE = constant('FRAME_PROBE')
 const PAN_PROBE = constant('PAN_PROBE').replace('${JSON.stringify(DRAWN_SVG)}', JSON.stringify(DRAWN_SVG))
 const PAN_STEPS = Number(/const PAN_STEPS = (\d+)/.exec(source)?.[1] ?? NaN)
 if (!Number.isInteger(PAN_STEPS)) fail(1, `PAN_STEPS is not in ${NFR_TEST}`)
+
+// The pan's floor is read out of table T-741 row TG-2 (CR-912: 55 for MK-7, 60 elsewhere),
+// the second "per second N frames" of the value, after `MK-7`, as the test reads it.
+const tg2 = readdirSync(SPEC).filter((one) => one.endsWith('.md'))
+  .flatMap((one) => readFileSync(path.join(SPEC, one), 'utf8').split('\n'))
+  .find((line) => line.startsWith('| TG-2 |'))
+const floors = [...(tg2 ?? '').matchAll(/\u6bce\u79d2 (\d+) \u30d5\u30ec\u30fc\u30e0/g)]
+if (floors.length !== 2 || !(floors[0].index < tg2.indexOf('`MK-7`') && tg2.indexOf('`MK-7`') < floors[1].index)) {
+  fail(1, `table T-741 row TG-2 no longer states a floor and then the MK-7 pan's floor: ${tg2}`)
+}
+const PAN_FLOOR = Number(floors[1][1])
 
 const CTRL = 2
 const PER_BURST = 24
@@ -193,7 +206,8 @@ for (const [build, runs] of results) {
     fps,
     fpsMedian: percentile(fps, 0.5),
     fpsSpread: round2(fps.at(-1) - fps[0]),
-    fpsBelow60: fps.filter((one) => one < 60).length,
+    fpsFloor: PAN_FLOOR,
+    fpsBelowFloor: fps.filter((one) => one < PAN_FLOOR).length,
     drawnTotalLeast: Math.min(...totals),
     drawnTotalMost: Math.max(...totals),
   }) + '\n')
