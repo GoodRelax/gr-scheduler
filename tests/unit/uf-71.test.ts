@@ -863,6 +863,8 @@ const taskGroupTitle = (patch: Partial<TaskGroupTitle> & { taskGroupId: string }
 
 const notice = (patch: Partial<Notice> & { manner: string; text: string }): Notice => ({
   mannerText: '',
+  mark: '⚠️',
+  markName: 'Caution',
   nextSteps: [],
   affectedCount: null,
   dismissText: 'OK',

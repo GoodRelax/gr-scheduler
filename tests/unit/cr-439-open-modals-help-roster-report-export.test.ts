@@ -140,6 +140,8 @@ const HOSTILE_NAME = '<img src=x onerror=alert(1)>'
 const REPORT: OpenModal = {
   surface: 'Import Report',
   heading: 'Report heading',
+  mark: '⛔',
+  markName: 'Not done',
   commands: [],
   droppedTaskNames: [HOSTILE_NAME, 'Plain dropped task'],
   text: 'Some tasks were dropped',
@@ -150,6 +152,8 @@ const REPORT: OpenModal = {
   reportLines: [
     {
       reason: 'RS-50',
+      mark: '⛔',
+      markName: 'Not done',
       text: 'Some tasks were dropped',
       nextStep: 'Fix the dates and read again',
       count: null,

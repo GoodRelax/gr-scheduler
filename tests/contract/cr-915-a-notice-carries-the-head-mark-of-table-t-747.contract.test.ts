@@ -1,0 +1,126 @@
+// Contract tests: the head mark of a notice, an Import Report line and a question, read against table T-747 (CR-915).
+
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import {
+  confirmationFromSession,
+  questionHeadMark,
+  reasonHeadMark,
+  reasonsHeadMark,
+} from '../../src/adapter/screen-renderer/notices'
+import type { Notice } from '../../src/adapter/screen-renderer/screen-renderer'
+import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { headMarkElement, noticeElement } from '../../src/framework/dom-screen-surface/notices-drawing'
+import { descendants, stage, type FakeElement } from '../fixtures/fake-browser'
+import { bare, bareAll, specTable } from './spec-table'
+
+const LANGUAGES = ['ja', 'en'] as const
+
+type Language = (typeof LANGUAGES)[number]
+
+const MANUSCRIPT = JSON.parse(
+  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+) as { readonly noticeMarks: readonly { readonly specTableRowId: string; readonly name: Readonly<Record<Language, string>> }[] }
+
+const T747 = specTable('T-747')
+
+const T233 = specTable('T-233')
+
+const T234 = specTable('T-234')
+
+// Why: the cell says what the row covers before the em-dash pair and why after it.
+const coveredOf = (cell: string): readonly string[] => bareAll(cell.split(' —— ')[0] ?? '')
+
+const MARK_ROWS = T747.rows.map((row) => ({
+  id: row.id,
+  mark: bare(row.by['印'] ?? ''),
+  covered: coveredOf(row.by['印を置くもの'] ?? ''),
+  asks: (row.by['印を置くもの'] ?? '').startsWith('表 T-234'),
+}))
+
+const MANNER_OF = new Map(T233.rows.map((row) => [row.id, bare(row.by['作法'] ?? '')]))
+
+const expectedRowOf = (reason: string) =>
+  MARK_ROWS.find((row) => row.covered.includes(reason) || row.covered.includes(MANNER_OF.get(reason) ?? ''))
+
+const nameOf = (rowId: string, language: Language): string | undefined =>
+  MANUSCRIPT.noticeMarks.find((one) => one.specTableRowId === rowId)?.name[language]
+
+// Spec: T-747, IMPS-2104, IMPS-2105, NT-5
+describe('CR-915 -- the head mark of table T-747', () => {
+  it('table T-747 is read -> the five rows stand -> each writes one mark and the manuscript names each', () => {
+    expect(MARK_ROWS.map((row) => row.mark).sort()).toEqual(['⚠️', '⛔', '✅', '❓', '🔄'].sort())
+    for (const row of MARK_ROWS) {
+      for (const language of LANGUAGES) {
+        expect(nameOf(row.id, language), `${row.id} ${language}`).toBeTruthy()
+      }
+    }
+  })
+
+  it('every reason of table T-233 is raised -> its mark is asked for -> it is the topmost row naming the reason or its manner', () => {
+    for (const reason of T233.rows.map((row) => row.id)) {
+      const expected = expectedRowOf(reason)
+      expect(expected, `${reason}: table T-747 gives it no mark`).toBeDefined()
+      for (const language of LANGUAGES) {
+        const marked = reasonHeadMark(reason, language)
+        expect(marked.mark, `${reason} ${language}`).toBe(expected?.mark)
+        expect(marked.markName, `${reason} ${language}`).toBe(nameOf(expected?.id ?? '', language))
+      }
+    }
+  })
+
+  it('NT-5: a reason not accepted and a reason accepted with a caution -> both are marked -> the two marks differ', () => {
+    const refused = T233.rows.find((row) => bare(row.by['作法'] ?? '') === 'NT-1')?.id ?? ''
+    const cautioned = 'RS-20'
+    expect(MANNER_OF.get(cautioned), 'premise: RS-20 is told in the manner of NT-5').toBe('NT-5')
+    expect(reasonHeadMark(refused, 'ja').mark).not.toBe(reasonHeadMark(cautioned, 'ja').mark)
+  })
+
+  it('a card gathering several reasons -> its mark is asked for -> it is the topmost row any of them reaches', () => {
+    const rows = MARK_ROWS.map((row) => row.id)
+    const first = T233.rows.map((row) => row.id).find((reason) => expectedRowOf(reason)?.id === rows[0]) ?? ''
+    const last = T233.rows.map((row) => row.id).find((reason) => expectedRowOf(reason)?.id === rows[rows.length - 2]) ?? ''
+    const gathered = [last, first].map((reason) => ({ reason, manner: MANNER_OF.get(reason) ?? '' }))
+    expect(reasonsHeadMark(gathered, 'en').mark).toBe(MARK_ROWS[0]?.mark)
+  })
+
+  it('a question of table T-234 is raised -> the confirmation is built -> it carries the mark of the row on table T-234', () => {
+    const asking = MARK_ROWS.filter((row) => row.asks)
+    expect(asking.length, 'one row of table T-747 marks the questions').toBe(1)
+    const question = T234.rows[0]?.id ?? ''
+    const shown = confirmationFromSession(emptyScreenSession, {
+      confirmation: { manner: 'NT-7', question, items: [] },
+      parentTaskChoice: null,
+    } as never)
+    expect(shown?.mark).toBe(asking[0]?.mark)
+    expect(questionHeadMark('en').markName).toBe(nameOf(asking[0]?.id ?? '', 'en'))
+  })
+
+  it('IMPS-2105: a notice is drawn -> the mark stands first -> its name is the tooltip and the accessible name, never printed', () => {
+    const host = stage().host
+    const marked = reasonHeadMark('RS-20', 'ja')
+    const notice: Notice = {
+      manner: 'NT-5',
+      mannerText: '',
+      ...marked,
+      text: 'NoticeTextOne',
+      nextSteps: [],
+      affectedCount: null,
+      dismissText: 'OK',
+      dismissKey: 'NT-5/RS-20',
+      raisedNotices: [],
+    }
+    const box = noticeElement(host, notice) as unknown as FakeElement
+    const head = descendants(box).find((one) => one.getAttribute('data-head-mark') !== null)
+    expect(box.textContent.startsWith(marked.mark), 'the mark stands first').toBe(true)
+    expect(head?.textContent).toBe(marked.mark)
+    expect(head?.getAttribute('title')).toBe(marked.markName)
+    expect(head?.getAttribute('aria-label')).toBe(marked.markName)
+    expect(box.textContent).not.toContain(marked.markName)
+    const alone = headMarkElement(host, marked) as unknown as FakeElement
+    expect(alone.textContent).toBe(marked.mark)
+  })
+})

@@ -3433,6 +3433,27 @@
     "ja": "休日の設定",
     "en": "Working Time"
    }
+  },
+  {
+   "name": "Watermark Unlock",
+   "heading": {
+    "ja": "透かし解除",
+    "en": "Watermark Unlock"
+   }
+  },
+  {
+   "name": "Difference Review",
+   "heading": {
+    "ja": "差分確認",
+    "en": "Difference Review"
+   }
+  },
+  {
+   "name": "Import Report",
+   "heading": {
+    "ja": "インポート結果",
+    "en": "Import Report"
+   }
   }
  ],
  "notices": [
@@ -5050,6 +5071,77 @@
    "text": {
     "ja": "OK",
     "en": "OK"
+   }
+  }
+ ],
+ "noticeMarks": [
+  {
+   "specTableRowId": "NK-3",
+   "mark": "✅",
+   "reasons": [
+    "RS-65",
+    "RS-68"
+   ],
+   "manners": [],
+   "questions": false,
+   "name": {
+    "ja": "済みました",
+    "en": "Done"
+   }
+  },
+  {
+   "specTableRowId": "NK-4",
+   "mark": "🔄",
+   "reasons": [
+    "RS-52",
+    "RS-105"
+   ],
+   "manners": [],
+   "questions": false,
+   "name": {
+    "ja": "GRS が変えました",
+    "en": "Changed by GRS"
+   }
+  },
+  {
+   "specTableRowId": "NK-1",
+   "mark": "⛔",
+   "reasons": [],
+   "manners": [
+    "NT-1",
+    "NT-3a",
+    "NT-6"
+   ],
+   "questions": false,
+   "name": {
+    "ja": "できませんでした",
+    "en": "Not done"
+   }
+  },
+  {
+   "specTableRowId": "NK-2",
+   "mark": "⚠️",
+   "reasons": [],
+   "manners": [
+    "NT-3",
+    "NT-4",
+    "NT-5"
+   ],
+   "questions": false,
+   "name": {
+    "ja": "注意",
+    "en": "Caution"
+   }
+  },
+  {
+   "specTableRowId": "NK-5",
+   "mark": "❓",
+   "reasons": [],
+   "manners": [],
+   "questions": true,
+   "name": {
+    "ja": "問い",
+    "en": "Question"
    }
   }
  ],

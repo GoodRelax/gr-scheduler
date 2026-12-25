@@ -131,7 +131,7 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "specTableRowId": 183
+    "specTableRowId": 188
    },
    "prefixes": [
     "AR",
@@ -143,6 +143,7 @@
     "FM",
     "IO",
     "MK",
+    "NK",
     "NT",
     "PF",
     "PS",
@@ -155,7 +156,7 @@
     "VS",
     "ZN"
    ],
-   "count": 183
+   "count": 188
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -860,7 +861,7 @@
   {
    "from": "docs/spec/_source/display-words.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 9
+   "count": 10
   },
   {
    "from": "docs/spec/_source/display-words.json",

@@ -20,6 +20,14 @@ import {
 
 const CONFIRMATION_PART_ATTRIBUTE = 'data-confirmation-part'
 
+export type HeadMarked = Pick<Notice, 'mark' | 'markName'>
+
+export const HEAD_MARK_ATTRIBUTE = 'data-head-mark'
+
+const HEAD_MARK_STYLE = 'flex:none;'
+
+const HEAD_MARKED_LINE_STYLE = 'display:flex;align-items:baseline;gap:0.5em;'
+
 type LinkedWords = Exclude<NonNullable<Notice['nextStepLinks']>[number], null>
 
 export const LINK_TARGET = '_blank'
@@ -83,16 +91,36 @@ export function dismissButtonElement(host: Document, text: string, keyAttribute:
   return dismiss
 }
 
-// Spec: NT-1, NT-3a, NT-8, NT-5, NT-6, NT-9
+// Spec: T-747, IMPS-2104, IMPS-2105, CV-9
+/** @purity non-pure */
+export function headMarkElement(host: Document, marked: HeadMarked): HTMLElement {
+  const drawn = made(host, 'span', HEAD_MARK_STYLE)
+  drawn.setAttribute(HEAD_MARK_ATTRIBUTE, marked.mark)
+  drawn.setAttribute('role', 'img')
+  drawn.setAttribute('title', marked.markName)
+  drawn.setAttribute('aria-label', marked.markName)
+  drawn.textContent = marked.mark
+  return drawn
+}
+
+// Spec: IMPS-2104, U-62, WM-7
+/** @purity non-pure */
+export function headMarkedLineElement(host: Document, marked: HeadMarked, text: string, wordsStyle = ''): HTMLElement {
+  const line = made(host, 'div', HEAD_MARKED_LINE_STYLE)
+  const words = made(host, 'span', wordsStyle)
+  words.textContent = text
+  line.append(headMarkElement(host, marked), words)
+  return line
+}
+
+// Spec: NT-1, NT-3a, NT-8, NT-5, NT-6, NT-9, IMPS-2104
 /** @purity non-pure */
 export function noticeElement(host: Document, notice: Notice): HTMLElement {
   const drawn = made(host, 'div', STYLE.notice)
   drawn.setAttribute('data-manner', notice.manner)
   drawn.setAttribute('role', 'status')
   drawn.setAttribute(NOTICE_BOX_ATTRIBUTE, notice.raisedNotices.map((one) => one.reason).join(NOTICE_BOX_REASON_SEPARATOR))
-  const text = made(host, 'div', '')
-  text.textContent = notice.text
-  drawn.append(text)
+  drawn.append(headMarkedLineElement(host, notice, notice.text))
   if (notice.affectedCount !== null) {
     const count = made(host, 'div', '')
     count.textContent = String(notice.affectedCount)
@@ -124,7 +152,7 @@ export function confirmationAnswerElement(
   return drawn
 }
 
-// Spec: U-55, NT-7, FR-032, FR-076, T-258, CQ-4, IMPS-258, IMPS-259, IMPS-260, IMPS-263, IMPS-264, CQ-1, CQ-3, IMPS-1138
+// Spec: U-55, NT-7, FR-032, FR-076, T-258, CQ-4, IMPS-258, IMPS-259, IMPS-260, IMPS-263, IMPS-264, CQ-1, CQ-3, IMPS-1138, IMPS-2104
 /** @purity non-pure */
 export function confirmationElement(host: Document, confirmation: Confirmation): HTMLElement {
   const at = confirmation.at
@@ -134,8 +162,7 @@ export function confirmationElement(host: Document, confirmation: Confirmation):
   drawn.setAttribute('aria-modal', 'true')
   drawn.setAttribute('data-manner', confirmation.manner)
 
-  const text = made(host, 'div', 'white-space:pre-line;')
-  text.textContent = confirmation.text
+  const text = headMarkedLineElement(host, confirmation, confirmation.text, 'white-space:pre-line;')
 
   const items = confirmation.items.map(/** @purity non-pure */ (item) => {
     const line = made(host, 'div', STYLE.confirmationItem)
