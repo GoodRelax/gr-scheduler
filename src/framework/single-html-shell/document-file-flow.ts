@@ -78,7 +78,7 @@ import type {
   MergeMapping,
 } from './frame-loop'
 import { isSizeSettled } from './frame-run'
-import { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
+import { DOCUMENT_EDIT_LANDED, EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import {
   CONFIRMATION_MANNER,
@@ -1015,18 +1015,20 @@ function isOverwritableOpenedFile(openedFile: OpenedFileState, isOpenedFileSaved
   return isOpenedFileSaved || openedFile.fileName.endsWith(extensionOfForm(SAVE_FORM))
 }
 
-// Spec: SX-1, HS-4, T-340
+// Spec: SX-1, HS-4, T-340, CS-4, FR-100, IMPS-979
+// Why: the file holds the document the save began with (CS-4), so that one becomes the saved document; a write
+// that landed while the file was being written is not in the file and stays an unsaved edit (DFC-782).
 /** @purity non-pure */
 function landSavedDocument(
   hands: DocumentFileFlowHands,
   flow: Pick<DocumentFileFlow, 'noteFileSaved'>,
   saving: Extract<DocumentFileSaving, { readonly ok: true }>,
-  byteLength: number,
-  savedAt: string,
+  written: { readonly document: Document; readonly byteLength: number; readonly savedAt: string },
 ): void {
   const openedFileName = saving.openedFile.kind === 'none' ? null : saving.openedFile.fileName
-  hands.sendFromFlow({ type: 'documentFileSaved', openedFileName })
-  flow.noteFileSaved(byteLength, savedAt)
+  hands.sendFromFlow({ type: 'documentFileSaved', openedFileName }, written.document)
+  flow.noteFileSaved(written.byteLength, written.savedAt)
+  if (hands.readHeld().document !== written.document) hands.sendFromFlow(DOCUMENT_EDIT_LANDED)
 }
 
 /** @purity pure */
@@ -1056,7 +1058,7 @@ async function saveHeldDocumentToFile(
           form: SAVE_FORM,
         })
 
-  if (saving.ok) return landSavedDocument(hands, flow, saving, byteLengthOfText(text), savedAt)
+  if (saving.ok) return landSavedDocument(hands, flow, saving, { document: saved, byteLength: byteLengthOfText(text), savedAt })
   hands.raiseFileFault(saving.fault)
 }
 
@@ -1128,7 +1130,7 @@ async function exportHeldDocumentToFile(
     chosenFileSave(flow, picture.content, written.scheduleData.project ?? {}, form),
   )
   if (saving.ok) {
-    if (form === SAVE_FORM && text !== null) return landSavedDocument(hands, flow, saving, byteLengthOfText(text), savedAt)
+    if (form === SAVE_FORM && text !== null) return landSavedDocument(hands, flow, saving, { document: written, byteLength: byteLengthOfText(text), savedAt })
     // Trap: leave stackSafetyCapToldFor alone; it is the frame's, and touching it silences the screen.
     if (picture.capStopTaskGroupId !== null) hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
     if (form === 'IO-1') tellMspdiWritten(hands, written, exported?.unlistedNoticeCount ?? 0)
