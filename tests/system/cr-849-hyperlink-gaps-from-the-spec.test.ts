@@ -338,6 +338,7 @@ async function pasteInto(page: Page, row: string, plain: string, html: string | 
 interface Holding {
   readonly url: string
   readonly title: string
+  readonly clearLink: Record<string, unknown>
   read(doc: GrsDocument): Record<string, any>
   open(page: Page): Promise<void>
 }
@@ -345,6 +346,7 @@ interface Holding {
 const COMMENT_BOX: Holding = {
   url: 'PR-53',
   title: 'PR-54',
+  clearLink: { type: 'editCommentBox', commentBoxId: COMMENT, clear: ['/hyperlink', '/hyperlinkAddress'] },
   read: (doc) => (doc.scheduleData.commentBoxes ?? []).find((one) => one['id'] === COMMENT) ?? {},
   // Spec: MK-13
   async open(page) {
@@ -360,6 +362,7 @@ const COMMENT_BOX: Holding = {
 const TASK_GROUP: Holding = {
   url: 'PR-55',
   title: 'PR-56',
+  clearLink: { type: 'editTaskGroup', taskGroupId: rowIdOf(1), clear: ['/hyperlink', '/hyperlinkAddress'] },
   read: (doc) => doc.scheduleData.taskGroups.find((one) => one['id'] === rowIdOf(1)) ?? {},
   // Spec: MK-13
   async open(page) {
@@ -414,6 +417,25 @@ for (const [label, holding] of [['comment box (PR-53, PR-54)', COMMENT_BOX], ['t
       const now = holding.read(await readDocument(page))
       expect(Object.keys(now), 'neither the URL nor the title reached the document').not.toContain('hyperlinkAddress')
       expect(Object.keys(now)).not.toContain('hyperlink')
+    })
+
+    await test.step(`${PR_PASTE} -- the next press goes to the title field, then Enter: both are written (DFC-4031)`, async () => {
+      await pasteInto(page, holding.url, 'https://example.com/q', '<a href="https://example.com/q">Q name</a>')
+      await expect(page.locator(fieldOf(holding.title)).first(), 'premise: the paste filled the empty title').toHaveValue('Q name')
+      await page.locator(fieldOf(holding.title)).first().click()
+      await page.keyboard.press('Enter')
+      await settle(page)
+      const now = holding.read(await readDocument(page))
+      expect(now['hyperlinkAddress']).toBe('https://example.com/q')
+      expect(now['hyperlink'], 'the title the paste filled is written').toBe('Q name')
+      // Why: Enter with nothing left to settle puts the panel away (SK-19); the link is cleared without the panel.
+      const cleared = await page.evaluate((command) => {
+        const api = (window as any).grSchedulerAgentApi
+        return api.applyCommands({ expectedStamp: api.readStamp(), commands: [command] }).isAccepted
+      }, holding.clearLink)
+      expect(cleared, 'premise: the link is cleared for the next step').toBe(true)
+      await settle(page)
+      await holding.open(page)
     })
 
     await test.step(`${PR_PASTE} -- empty title`, async () => {

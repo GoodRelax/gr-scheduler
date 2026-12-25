@@ -413,13 +413,17 @@ function movePanelFieldHold(panel: PanelFieldHold, next: SurfacePanelFieldHoldSt
   const now = heldTextOf(next)?.control ?? null
   panel.currentSurfacePanelFieldHoldState = next
   if (was === now) return
-  const pasted = panel.pastedTitle
-  if (pasted !== null && was === pasted.addressControl) {
-    panel.pastedTitle = null
-    panel.hands.keepPastedTitleCommit(pasted.commit)
-  }
+  if (was !== null) settlePastedTitle(panel, was)
   if (was !== null) panel.hands.noteFieldEdit('ended', rowOf(was))
   if (now !== null) panel.hands.noteFieldEdit('began', rowOf(now))
+}
+
+/** @purity non-pure */
+function settlePastedTitle(panel: PanelFieldHold, addressControl: TextEntryControl): void {
+  const pasted = panel.pastedTitle
+  if (pasted === null || pasted.addressControl !== addressControl) return
+  panel.pastedTitle = null
+  panel.hands.keepPastedTitleCommit(pasted.commit)
 }
 
 // Trap: blur while the hold still names the control: keepFieldChange drops the repeated change
@@ -468,6 +472,8 @@ function settleHeldCommit(panel: PanelFieldHold, held: SurfaceHeldText, commit: 
   const isJointRow = panel.jointRow.holds(held.control)
   if (isJointRow) panel.hands.keepFieldCommit(panel.jointRow.settle())
   else if (commit !== null && commit.text !== held.valueAtFocus) panel.hands.keepFieldCommit(commit)
+  // Why: with the URL, so both are spent before a press on the title field starts a gesture that refuses writes.
+  settlePastedTitle(panel, held.control)
   return isJointRow
 }
 
