@@ -664,7 +664,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `acceptedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
 | `ActualGrabHold` | entry | type | `src/use-case/edit-document/edit-task.ts#ActualGrabHold` | -- | type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint'] |
-| `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | -- | function additionalTimeZonesKeptIn(settings: DocumentSettings): DocumentSettings |
+| `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | PI-9 | 表示するタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。 |
 | `AnnotationAnchor` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationAnchor` | PI-9 | 型。 |
 | `AnnotationCommand` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationCommand` | -- | type AnnotationCommand = \| |
 | `baseChangeCommandOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseChangeCommandOf` | PI-9 | 選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え） |
@@ -2880,4 +2880,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1309 name(s) leave through a public entry (678 of them published by table T-064), 1296 more are exported by a file and not by its entry.
+Totals: 1309 name(s) leave through a public entry (679 of them published by table T-064), 1296 more are exported by a file and not by its entry.

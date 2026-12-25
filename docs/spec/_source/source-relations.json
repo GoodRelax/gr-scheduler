@@ -1180,12 +1180,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 233
+   "count": 234
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 822
+   "count": 823
   },
   {
    "from": "docs/spec/_source/published-entries.json",
