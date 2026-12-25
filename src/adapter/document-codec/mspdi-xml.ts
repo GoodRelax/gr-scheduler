@@ -309,6 +309,12 @@ function escapedText(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+// Why: a parser turns raw tab and line breaks in an attribute into spaces, so they are written as references.
+/** @purity pure */
+function escapedAttribute(value: string): string {
+  return escapedText(value).replace(/"/g, '&quot;').replace(/\t/g, '&#9;').replace(/\n/g, '&#10;').replace(/\r/g, '&#13;')
+}
+
 // Spec: CN-5
 /** @purity pure */
 export function writtenXml(root: XmlElement, namespace: string): string {
@@ -323,7 +329,7 @@ export function writtenXml(root: XmlElement, namespace: string): string {
       parts.push(`${pad}</${step.element.name}>\n`)
       continue
     }
-    const attributes = step.depth === 0 ? ` xmlns="${escapedText(namespace)}"` : ''
+    const attributes = step.depth === 0 ? ` xmlns="${escapedAttribute(namespace)}"` : ''
     if (step.element.children.length === 0) {
       parts.push(`${pad}<${step.element.name}${attributes}>`)
       parts.push(escapedText(step.element.text))

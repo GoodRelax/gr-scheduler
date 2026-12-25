@@ -182,6 +182,30 @@ describe('CR-915 EX-17 to EX-19: the notes ride every road unchanged and never r
   })
 })
 
+describe('CR-915 EX-15: the imported namespace URI is written as a well-formed attribute (PR 174 F-3)', () => {
+  const ROOT_TAG = /<Project xmlns="([^"<]*)">/
+
+  // Spec: EX-15, CN-5
+  it.each([
+    ['a double quote and a less-than sign', 'urn:a"b<c'],
+    ['an ampersand and an apostrophe', "urn:a&b'c"],
+    ['a tab and a line break, which a parser would normalize', 'urn:a\tb\nc'],
+  ])('writes a URI holding %s so the root reads back to the same URI', (_what, uri) => {
+    const document = imported()
+    const project = document.scheduleData.project
+    const carried = { ...(project?.grs?.passthrough ?? {}), [GRS_NOTE_KEYS.importedNamespace]: uri }
+    const written = mspdiFromDocument({
+      ...document,
+      scheduleData: { ...document.scheduleData, project: { ...project, grs: { ...project?.grs, passthrough: carried } } },
+    }, LAST_SAVED).text
+    expect(written, 'the start tag of the root closes its attribute once').toMatch(ROOT_TAG)
+    expect(written.match(ROOT_TAG)?.[1], 'no raw white space a parser would turn into a space').not.toMatch(/[\t\n\r]/)
+    const read = documentFromMspdi(written, opened(TEMPLATE_TEXT))
+    if (!read.ok) throw new Error(`the written MSPDI does not import: ${read.reason}`)
+    expect(read.document.scheduleData.project?.grs?.passthrough?.[GRS_NOTE_KEYS.importedNamespace]).toBe(uri)
+  })
+})
+
 describe('CR-915 EX-19: the xmlns of a document saved before the # rule is read as #xmlns on every road', () => {
   const beforeTheRule = (extra: Passthrough = {}): string => {
     const root = JSON.parse(saved(imported())) as Record<string, any>
