@@ -6,6 +6,7 @@ import { settingDefaultOf, type ScreenViewReadings, type TaskGroupTitle } from '
 import { taskGroupPanelFromSchedule, taskGroupTitleFontPxOf } from '../../src/adapter/screen-renderer/task-group-panel'
 import { drawnSettingsOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { labelWidth } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import type { ScheduleData, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -59,8 +60,8 @@ const SCENE: ScheduleData = {
   ] as unknown as TaskGroup[],
 }
 
-const titlesOf = (): ReadonlyMap<string, TaskGroupTitle> => {
-  const panel = taskGroupPanelFromSchedule(SCENE, settingsOf(), emptySelection(), SESSION, READINGS)
+const titlesOf = (settings: DocumentSettings = settingsOf()): ReadonlyMap<string, TaskGroupTitle> => {
+  const panel = taskGroupPanelFromSchedule(SCENE, settings, emptySelection(), SESSION, READINGS)
   return new Map([...panel.pinnedTitles, ...panel.titles].map((title) => [title.taskGroupId, title]))
 }
 const titleOf = (taskGroupId: string): TaskGroupTitle => {
@@ -147,5 +148,29 @@ describe('IMPS-1967 second sentence -- the panel does not read the name label co
     // Why: by the name label coefficients both names would be cut (CR-911 section 5); the panel shows them whole all the same.
     expect(titleOf(ZETA_ID).label).toBe(ZETA)
     expect(titleOf(FINANCE_ID).label).toBe(FINANCE)
+  })
+})
+
+describe('FR-085 RATIONALE -- a changed labelCoef (S-30) does not move where the panel cuts a name (CR-911)', () => {
+  // Why: the document cannot carry labelCoef (drawnSettingsOf puts the constant last), so the change is made on drawn settings.
+  const drawnWithLabelCoef = (labelCoef: number): DocumentSettings => {
+    const drawn = drawnSettingsOf(settingsOf())
+    const changed = Object.create(Object.getPrototypeOf(drawn), Object.getOwnPropertyDescriptors(drawn)) as Record<string, unknown>
+    changed['labelCoef'] = labelCoef
+    return changed as unknown as DocumentSettings
+  }
+  const shownOf = (settings: DocumentSettings): readonly (string | null)[] =>
+    [...titlesOf(settings).values()].map((title) => title.label)
+
+  // Spec: IMPS-1967, FR-085, S-30, S-652, S-653
+  it.each([0.3, 0.5, 0.9])('IMPS-1967: at labelCoef %f the panel shows every name as it does at the default', (labelCoef) => {
+    const changed = drawnWithLabelCoef(labelCoef)
+    const fontPx = taskGroupTitleFontPxOf(1, settingsOf())
+    // Why: the premise -- the changed value reaches the drawn settings the panel reads, so the name label estimate moves.
+    expect(drawnSettingsOf(changed).labelCoef).toBe(labelCoef)
+    expect(labelWidth(ZETA, fontPx, drawnSettingsOf(changed))).toBeCloseTo(ZETA.length * fontPx * labelCoef, 9)
+    expect(shownOf(changed)).toEqual(shownOf(settingsOf()))
+    expect(titlesOf(changed).get(ZETA_ID)?.label).toBe(ZETA)
+    expect(titlesOf(changed).get(LONG_ID)?.label).toBe(titlesOf().get(LONG_ID)?.label)
   })
 })

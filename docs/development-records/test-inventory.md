@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 559 | 7155 | 12 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 559 | 7156 | 12 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 215 | 1448 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 293 | 5116 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1094 | 13843 | 15 | 1 | 14 | 7 |
+| **all** | | | 1094 | 13844 | 15 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -696,7 +696,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-905-the-grs-json-version-is-a-semver-version.contract.test.ts` | 18 | FR-073 | - | - | RS-25, RS-63, RS-64, RS-91 | - | - | - | - |
 | `tests/contract/cr-905-the-revision-ledger-gives-the-four-lower-bounds.contract.test.ts` | 6 | - | - | - | AG-1, AG-12 | - | - | - | - |
 | `tests/contract/cr-909-fr-383-names-do-not-overlap.test.ts` | 8 | FR-080, FR-093, FR-383 | - | - | OC-1, OC-2, OC-6, S-228 | - | - | 2: none, none | - |
-| `tests/contract/cr-911-scn-166-task-group-panel-name-cut.test.ts` | 5 | FR-085, FR-093 | - | - | S-30, S-650, S-652, S-653 | - | - | - | - |
+| `tests/contract/cr-911-scn-166-task-group-panel-name-cut.test.ts` | 6 | FR-085, FR-093 | - | - | S-30, S-650, S-652, S-653 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -792,7 +792,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/dfc-406-d-411-the-reason-a-refused-write-carries.test.ts` | 8 | FR-009 | - | T-016, T-037, T-233 | AG-9a, IV-2, NT-1, NT-3a, NT-8, RS-10, RS-55, RS-56, RS-58, RS-82, SK-19, UF-48 | - | - | - | - |
 | `tests/contract/dfc-407-417-418-the-three-fixes-of-2026-09-09.test.ts` | 5 | FR-013, FR-039, FR-043, FR-078, FR-094 | - | T-012, T-108, T-201, T-231, T-252 | AG-5, NS-3, S-24, S-63, S-64, S-328, SH-5 | - | - | - | - |
 | `tests/contract/dfc-459-1701-hs-12-the-ai-reads-the-save-time-the-header-shows.test.ts` | 9 | FR-101 | - | T-341 | AG-2, AG-9a, AM-3, AM-4, AM-11, AT-140, AV-3, HS-5, HS-6, HS-11, HS-12 | - | - | - | - |
-| `tests/contract/dfc-49-one-indent-for-the-screen-and-the-picture.test.ts` | 4 | FR-029, FR-039, FR-085, FR-093 | - | T-202, T-252 | S-30, S-36, S-37, S-38, S-73, S-79, S-125, S-126, S-138, S-140, S-218 | - | - | - | - |
+| `tests/contract/dfc-49-one-indent-for-the-screen-and-the-picture.test.ts` | 4 | FR-029, FR-039, FR-085, FR-093 | - | T-202, T-252 | S-30, S-36, S-37, S-38, S-73, S-79, S-125, S-126, S-138, S-140, S-218, S-652 | - | - | - | - |
 | `tests/contract/dfc-507-go-3-go-4-a-finished-actual-finish-follows-the-grab.test.ts` | 14 | FR-006, FR-011, FR-054, FR-103 | - | T-016, T-019, T-021a, T-245 | GA-3, GA-4, GA-16, GO-3, GO-4, PA-5, PR-6, PV-2, RV-1, RV-6, WT-2, WT-4 | - | - | - | - |
 | `tests/contract/dfc-545-a-held-choice-or-checkbox-is-no-text-entry.contract.test.ts` | 5 | - | - | T-305 | IF-9, IN-5a, IN-6, PR-1, SK-3, SK-19, WS-2 | - | - | - | - |
 | `tests/contract/dfc-550-if-3-an-unexpected-file-store-rejection-tells-rs-75-or-rs-76.test.ts` | 11 | FR-060 | VT-2 | T-065, T-233, T-290 | CP-28, IC-2, IF-3, NT-3a, OP-2, OP-8, OP-13, RS-27, RS-75, RS-76, SK-10, SK-11, SK-21, U-54, U-56 | - | - | - | - |
