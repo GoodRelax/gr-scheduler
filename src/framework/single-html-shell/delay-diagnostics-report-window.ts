@@ -13,8 +13,7 @@ import {
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { writeClipboard, type Clipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
-import type { TableView } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { FileFlowWriteForm } from '../../use-case/advance-screen-session/file-flow-values'
+import type { FileFlowWriteForm, TableView } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   DELAY_FIX_LOG_EXTENSION,
   delayDiagnosticsReportAfterEntry,
