@@ -4347,36 +4347,36 @@
   {
    "specTableRowId": "NK-3",
    "name": {
-    "ja": "済みました",
+    "ja": "完了",
     "en": "Done"
    }
   },
   {
    "specTableRowId": "NK-4",
    "name": {
-    "ja": "GRS が変えました",
-    "en": "Changed by GRS"
+    "ja": "更新",
+    "en": "Updated"
    }
   },
   {
    "specTableRowId": "NK-1",
    "name": {
-    "ja": "できませんでした",
-    "en": "Not done"
+    "ja": "失敗",
+    "en": "Failed"
    }
   },
   {
    "specTableRowId": "NK-2",
    "name": {
-    "ja": "注意",
-    "en": "Caution"
+    "ja": "警告",
+    "en": "Warning"
    }
   },
   {
    "specTableRowId": "NK-5",
    "name": {
-    "ja": "問い",
-    "en": "Question"
+    "ja": "確認",
+    "en": "Confirmation"
    }
   }
  ],

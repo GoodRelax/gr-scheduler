@@ -141,7 +141,7 @@ const REPORT: OpenModal = {
   surface: 'Import Report',
   heading: 'Report heading',
   mark: '⛔',
-  markName: 'Not done',
+  markName: 'Failed',
   commands: [],
   droppedTaskNames: [HOSTILE_NAME, 'Plain dropped task'],
   text: 'Some tasks were dropped',
@@ -153,7 +153,7 @@ const REPORT: OpenModal = {
     {
       reason: 'RS-50',
       mark: '⛔',
-      markName: 'Not done',
+      markName: 'Failed',
       text: 'Some tasks were dropped',
       nextStep: 'Fix the dates and read again',
       count: null,

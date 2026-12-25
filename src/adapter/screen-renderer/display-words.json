@@ -5085,7 +5085,7 @@
    "manners": [],
    "questions": false,
    "name": {
-    "ja": "済みました",
+    "ja": "完了",
     "en": "Done"
    }
   },
@@ -5101,8 +5101,8 @@
    "manners": [],
    "questions": false,
    "name": {
-    "ja": "GRS が変えました",
-    "en": "Changed by GRS"
+    "ja": "更新",
+    "en": "Updated"
    }
   },
   {
@@ -5118,8 +5118,8 @@
    ],
    "questions": false,
    "name": {
-    "ja": "できませんでした",
-    "en": "Not done"
+    "ja": "失敗",
+    "en": "Failed"
    }
   },
   {
@@ -5133,8 +5133,8 @@
    ],
    "questions": false,
    "name": {
-    "ja": "注意",
-    "en": "Caution"
+    "ja": "警告",
+    "en": "Warning"
    }
   },
   {
@@ -5144,8 +5144,8 @@
    "manners": [],
    "questions": true,
    "name": {
-    "ja": "問い",
-    "en": "Question"
+    "ja": "確認",
+    "en": "Confirmation"
    }
   }
  ],
