@@ -29,6 +29,13 @@ export type HeldValues = Readonly<Record<string, MspdiValue>>
 
 const GRS_NOTE_MARK = '#'
 
+// Spec: EX-17, T-748, GK-1, GK-2, GK-3
+export const GRS_NOTE_KEYS = {
+  importedNamespace: '#xmlns',
+  stopCountedFrom: '#StopCountedFrom',
+  importedOutlineNumber: '#ImportedOutlineNumber',
+} as const
+
 // Spec: EX-17, EX-18
 /** @purity pure */
 export function isGrsNoteKey(name: string): boolean {
@@ -53,10 +60,7 @@ export function unwritableKeysOf(held: HeldValues, path: string): readonly strin
       found.push(`${path}/${name}`)
       continue
     }
-    const items = Array.isArray(value) ? value : [value]
-    for (const item of items) {
-      if (isHeldValues(item)) found.push(...unwritableKeysOf(item, `${path}/${name}`))
-    }
+    for (const item of heldItemsOf(value)) found.push(...unwritableKeysOf(item, `${path}/${name}`))
   }
   return found
 }
@@ -102,16 +106,18 @@ export function mspdiElementOf(element: XmlElement, path: string): MspdiElement 
   return passthroughOf(element, path, [])
 }
 
+/** @purity pure */
+function heldItemsOf(value: MspdiValue): readonly HeldValues[] {
+  return (Array.isArray(value) ? value : [value]).filter(isHeldValues)
+}
+
 // Spec: AT-143, EX-1
 /** @purity pure */
 export function holdsPj15Only(held: HeldValues, path: string): boolean {
   const marks = PARENT_ORDERS.get(path)?.pj15Only
   for (const [name, value] of Object.entries(held)) {
     if (marks?.has(name) === true) return true
-    const items = Array.isArray(value) ? value : [value]
-    for (const item of items) {
-      if (isHeldValues(item) && holdsPj15Only(item, `${path}/${name}`)) return true
-    }
+    if (heldItemsOf(value).some((item) => holdsPj15Only(item, `${path}/${name}`))) return true
   }
   return false
 }
@@ -129,8 +135,6 @@ function elementsOfValue(name: string, value: MspdiValue, path: string): XmlElem
   return [{ name, text: '', children: placedChildren(at, elementsOfHeld(value, at), [], 'siblings') }]
 }
 
-/** @purity pure */
-// Spec: EX-18
 /** @purity pure */
 function elementsOfHeld(held: HeldValues, path: string): XmlElement[] {
   return Object.entries(held)

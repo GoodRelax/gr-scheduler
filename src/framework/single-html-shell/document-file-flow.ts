@@ -25,7 +25,6 @@ import { missingTaskNamesOf } from '../../use-case/merge-schedules/merge-schedul
 import type {
   FileFlowImportAnswer,
   FileFlowOpenRoute,
-  FileFlowQuestion,
   FileFlowWriteForm,
   FileOperationState,
   NoticeReason,
@@ -53,7 +52,6 @@ import {
   openDocumentFile,
   saveDocumentFile,
   type ChosenFileSaveRequest,
-  type ChosenWriteDestination,
   type DocumentFileSaving,
   type FileStore,
   type OpenedFileState,
@@ -84,7 +82,6 @@ import { isSizeSettled } from './frame-run'
 import { DOCUMENT_EDIT_LANDED, EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import {
-  CONFIRMATION_MANNER,
   HEIGHT_CEILING_REASON,
   NOTICE_REASON_OF_RASTER_FAULT,
   SEAM_ABSENT_REASON,
@@ -95,7 +92,7 @@ import {
   noWorkingWeekdayReason,
   noticeCountsOfImportRefusals,
   noticeReasonOfRefusals,
-  type ConfirmationQuestion,
+  overwriteQuestionAskersOf,
 } from './outcome-notices-and-questions'
 import { OPEN_CHOOSER_ROW } from './screen-session-queries'
 import {
@@ -128,9 +125,6 @@ export const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' }
 export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' }
 
 export const EXPORT_CHOOSER_ROW = 'U-54'
-
-const OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-4'
-const OTHER_FILE_OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-20'
 
 type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitingOpenChoice' }>['incomingFile']
 
@@ -495,39 +489,6 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
       telling = { kind: 'fixed', count: rows.length }
     },
   }
-}
-
-// Why: continuations, not states: the machine's effects settle them (CR-460 decision 5).
-/** @purity non-pure */
-function overwriteQuestionAskersOf(hands: DocumentFileFlowHands) {
-  let settleOverwrite: ((isProceeding: boolean) => void) | null = null
-
-  /** @purity non-pure */
-  function askToWriteOver(asked: ConfirmationQuestion): Promise<boolean> {
-    return new Promise<boolean>(/** @purity non-pure */ (answer) => {
-      settleOverwrite = answer
-      const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: asked, items: [] }
-      hands.sendFromFlow({ type: 'overwriteQuestionRaised', question })
-    })
-  }
-
-  // Spec: DI-4, QN-4, T-290
-  /** @purity non-pure */
-  const askToWriteOverDestination = (): Promise<boolean> => askToWriteOver(OVERWRITE_QUESTION)
-
-  // Spec: DI-4, QN-20
-  /** @purity non-pure */
-  const askToWriteOverOtherFile = async (there: ChosenWriteDestination): Promise<boolean> =>
-    there.kind === 'empty' || (await askToWriteOver(OTHER_FILE_OVERWRITE_QUESTION))
-
-  /** @purity non-pure */
-  function answerOverwriteQuestion(isProceeding: boolean): void {
-    const settle = settleOverwrite
-    settleOverwrite = null
-    settle?.(isProceeding)
-  }
-
-  return { askToWriteOverDestination, askToWriteOverOtherFile, answerOverwriteQuestion }
 }
 
 /** @purity non-pure */

@@ -19,7 +19,9 @@ import {
   jsonFault,
   type JsonFault,
 } from './grs-json-schema'
-import { GRS_NOTE_KEYS, isObject, rowsInTreeOrder, tasksInTreeOrder, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { GRS_NOTE_KEYS } from './mspdi-child-placement'
+import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
+import { rowsInTreeOrder, tasksInTreeOrder } from './mspdi-imported-task-groups'
 
 export type { JsonFault } from './grs-json-schema'
 

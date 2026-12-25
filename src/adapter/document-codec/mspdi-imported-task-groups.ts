@@ -1,9 +1,9 @@
-// File: DocumentCodec, MSPDI half: builds the task groups from the WBS tree of the imported tasks and names each task's group.
+// File: DocumentCodec, MSPDI half: builds the task groups from the WBS tree of the imported tasks, names each task's group, and walks rows in tree order.
 // @unit      UF-156  (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-import type { TaskGroup } from '../../entity/document-model/schedule/schedule'
+import type { Task, TaskGroup } from '../../entity/document-model/schedule/schedule'
 
 export interface WbsRow {
   readonly uid: number
@@ -93,4 +93,52 @@ function rowIdOfTask(uid: number): string {
   const sign = scalar < 0 ? 'f' : '0'
   const digits = Math.abs(scalar).toString(16).padStart(11, '0').slice(-11)
   return `00000000-0000-4000-8000-${sign}${digits}`
+}
+
+/** @purity pure */
+function childrenByParent<Row, Key>(
+  rows: readonly Row[],
+  keyOf: (row: Row) => Key,
+  parentOf: (row: Row) => Key | undefined,
+): Map<Key | undefined, Row[]> {
+  const known = new Set(rows.map(keyOf))
+  const family = new Map<Key | undefined, Row[]>()
+  for (const row of rows) {
+    const parentKey = parentOf(row)
+    const parent = parentKey !== undefined && known.has(parentKey) ? parentKey : undefined
+    const kin = family.get(parent)
+    if (kin === undefined) family.set(parent, [row])
+    else kin.push(row)
+  }
+  return family
+}
+
+// Why: a walk, not a flat sort, so a child follows its parent; a row on a ring is appended, not dropped.
+/** @purity pure */
+export function rowsInTreeOrder<Row, Key>(
+  rows: readonly Row[],
+  keyOf: (row: Row) => Key,
+  parentOf: (row: Row) => Key | undefined,
+  rankOf: (row: Row) => number | undefined,
+): readonly Row[] {
+  if (rows.length < 2) return rows
+  const family = childrenByParent(rows, keyOf, parentOf)
+  const rank = (row: Row): number => rankOf(row) ?? Number.MAX_SAFE_INTEGER
+  for (const kin of family.values()) kin.sort((a, b) => rank(a) - rank(b))
+  const out: Row[] = []
+  const seen = new Set<Key>()
+  const stack: Row[] = [...(family.get(undefined) ?? [])].reverse()
+  for (let row = stack.pop(); row !== undefined; row = stack.pop()) {
+    const key = keyOf(row)
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(row)
+    stack.push(...[...(family.get(key) ?? [])].reverse().filter((child) => !seen.has(keyOf(child))))
+  }
+  return [...out, ...rows.filter((row) => !seen.has(keyOf(row)))]
+}
+
+/** @purity pure */
+export function tasksInTreeOrder(tasks: readonly Task[]): readonly Task[] {
+  return rowsInTreeOrder(tasks, (task) => task.uid, (task) => task.parentTaskUid, (task) => task.siblingIndex)
 }
