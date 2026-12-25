@@ -32,7 +32,7 @@ export function drawnOf(schedule: ScheduleData, settings: DocumentSettings): Dra
   return { layout, geometry: geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null) }
 }
 
-// Why: the pieces a frame and exportScene compose (export-scene.ts), with the names pulled to the left edge (IMPS-2034).
+// Spec: IMPS-2034
 export function framedOf(schedule: ScheduleData, settings: DocumentSettings): Drawn {
   const regions = regionsFromScreen(SCREEN, settings)
   const layout = layoutFromSchedule(schedule, settings, regions)
@@ -65,7 +65,7 @@ const barBox = (bar: BarGeometry | null): Box | null => {
   return pathBox([line.from, line.to], (line.strokeWidth ?? 1) / 2)
 }
 
-// Why: the estimated name box FR-093 and OC-1 lay by: the drawn label with S-651 of its size after it (SCN-158, stage 1).
+// Spec: FR-093, OC-1, S-651
 export function nameBoxOf(task: TaskGeometry, isRoomKept = true): Box | null {
   if (task.label === null || task.pulled?.isHidden === true) return null
   const box = rectBox(task.label)

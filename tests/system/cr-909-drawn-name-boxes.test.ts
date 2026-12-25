@@ -12,7 +12,6 @@ import { CLEARING_UP_MS, DRAWN_SVG, launchReferenceBrowser } from './live-app'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 const OWNER_CASE = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'cr-909-owner-case.json'), 'utf8')
-// Why: a run on another font checks the mechanics only; IMPS-2098 promises nothing there, so it never stands for the pass.
 const IS_ANY_FONT = process.env['GRS_CR909_ANY_FONT'] === '1'
 // Spec: IMPS-2098, S-246
 const MEASURED_FONTS = ['Yu Gothic UI', 'Yu Gothic'] as const
@@ -52,7 +51,6 @@ interface Sheet {
 }
 
 // Spec: FR-383
-// Why: runs in the page; a stroke keeps half its width each side, a text is its glyph box; pulled on either side (IMPS-2102).
 /** @purity semi-pure-mutable */
 function hitsOnPage(given: { readonly svg: string | null; readonly selector: string; readonly lowered: readonly number[] }): Hit[] {
   const SLACK_PX = 0.5
@@ -99,7 +97,6 @@ function hitsOnPage(given: { readonly svg: string | null; readonly selector: str
 }
 
 // Spec: IMPS-2098, S-246
-// Why: a font the machine lacks falls back, so a width equal over two different fallbacks means the font itself drew.
 /** @purity semi-pure-mutable */
 function firstMeasuredFontOnPage(fonts: readonly string[]): string | null {
   const pen = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D
@@ -115,7 +112,7 @@ function firstMeasuredFontOnPage(fonts: readonly string[]): string | null {
   return null
 }
 
-// Why: runs in the page. One drop per sheet -- the shipped open road (OP-19) -- then two frames, then the measure.
+// Spec: OP-19
 /** @purity semi-pure-mutable */
 async function sheetsOnPage(given: { readonly batch: readonly Sheet[]; readonly selector: string; readonly picture: 'screen' | 'export'; readonly frames: number }) {
   const api = (window as any).grSchedulerAgentApi
@@ -261,7 +258,6 @@ async function exportedSvg(): Promise<string> {
 }
 
 // Spec: FR-025, IO-4, IO-6, IMPS-2101
-// Why: runs in the page; the PNG against the SVG painted at its size, pixel by pixel; the copy caught at clipboard.write.
 /** @purity semi-pure-mutable */
 async function picturesOnPage(svg: string): Promise<{ readonly pngSize: string; readonly differingPixels: number; readonly isCopySame: boolean }> {
   const api = (window as any).grSchedulerAgentApi
