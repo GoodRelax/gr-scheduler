@@ -17797,10 +17797,10 @@
       {
         "uid": 856,
         "name": "🌑 負荷・速さの測り(CR-911 の perf-pending を含む、統合役)",
-        "start": "2026-12-25T15:45:00",
-        "finish": "2026-12-25T16:45:00",
+        "start": "2026-12-25T17:30:00",
+        "finish": "2026-12-25T18:30:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-25T12:15: the owner is at work on Friday daytime, so the PC is free. 1 h placeholder (the run of 12-21 took 13 min).",
+        "notes": "pmo-10 2026-12-25T12:20: speed runs wait for the token reset (planned by 16:59) and then for a GO from BOSSBOSS per run (owner's notice via BOSS-Coordinator). The GO time is not known: 17:30 is a placeholder with 30 min for the GO, then 1 h (the run of 12-21 took 13 min).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -35260,6 +35260,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change under the owner's notice of 12-25 (via BOSS-Coordinator): the plan before the change is saved as gr-scheduler-plan-previous.json (546c95036). Facts since 12-21: PR 145 put grs-beta.html and the converter page on main (12-21 07:30); PR 142, the release to main, is still an open draft, so 231-233 and the beta (234) did not happen. New tasks: 851 CR-909 (02:06-08:44), 852 CR-910 (08:52-10:53), 853 CR-911 (09:36-10:53) finished; 854 CR-912 in progress, merged this afternoon; 855 rebuild of the release with GT-2, 856 load and speed measuring. Chain: 854 -> 855 -> 856 -> 835 owner check -> 231-233. Forecast beta (234) 12-25 21:32 (PMO proposal; the owner's call). The deadline 12-21 23:00 has passed. Tasks after the beta moved behind it. Delay Diagnosis: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-25T03:20:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "BOSS-Coordinator 12:08: speed runs wait for the token reset (by 16:59) and a GO from BOSSBOSS per run. 856 moves to 17:30-18:30 (placeholder; the GO time is not known). 835 (21:00) and 231-233 (to 21:32) do not move, since the owner's slot starts at 21:00. Same plan change as the entry before; the previous plan stays the copy of 546c95036. The deadline stays until the owner sets one."
     }
   ]
 }
