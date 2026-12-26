@@ -158,10 +158,11 @@ Feature: 起動時に Agent API が有効と告げる（BGQA83 の問 7）
 
 Feature: WBS 番号（BGQA83 の問 2）
   Scenario: 親を移したタスクだけ、WBS 番号を作り直す
-    Given MSPDI を取り込んだ文書で、「画面設計」の WBS は 1.1、「実装」の WBS は PRJ-2 である
-    When 人が、「画面設計」を「実装」の下へ移し、MSPDI へ書き出す
+    Given MSPDI を取り込んだ文書で、自分のタスクグループを持つ要約タスク「画面設計」の WBS は 1.1、「実装」の WBS は PRJ-2 である
+    When 人が、「画面設計」のタスクグループを「実装」のタスクグループの下へ移し、MSPDI へ書き出す
     Then GRS は、「画面設計」の WBS に 2.1、WBSLevel に 2 を書く
     And GRS は、「実装」の WBS に PRJ-2 を書く
+  # 葉のタスクをほかのタスクグループへ載せ替える命令（CM-19）は taskGroupId だけを書き、木の親を変えないので、この場面は要約タスクで起こす（PR 174 の Verifier の付記）
 ```
 
 ## 2. 影響（`impact.py` と `induced.py` で測った。2026-12-25、develop `e64d9bf2`）
@@ -432,6 +433,9 @@ Reviewer が develop `e64d9bf2` の `dist/index.html`（新しい形を知らな
 | A | `IMPS-2104` の束ねた 1 枚の印: 頭の印を決める関数（今は表 T-747 の行の順で最初に当たる行を採る）を、`NK-1`・`NK-2`・`NK-4`・`NK-3` の順で採るように直し、🔄 と ⛔ を束ねた 1 枚が ⛔ になる試験を足す |
 | A | `LP-7`（12.3 の 3、BGQA85 の問 2 の b）: マイルストーンのマーカーと名前を、描いている菱形だけから測る（予定を隠せば実績かダミーの菱形、実績を隠せば予定の菱形）。13.7 の場面を試験にし、`t-243` の期待を合わせ直す |
 | A | `CV-9`: 不透明度 0 の箱の塗りの欄でテーマに戻す入口を押したときも、塗りの不透明度を既定にし、`null` への戻しと 1 つの編集にする（1 回の元に戻すで 2 つとも戻る）。場面: 透明にした箱で「T」を押すと、テーマの色が既定の不透明度で見える |
+| C | `DV-16`（13.9 の H-1）: 木の根の側から順に判じ、木の親の `WBS` を作り直したタスクも作り直す。`RS-108`（13.9 の M-1）: `EX-18` の書かなかった鍵と `EX-20` の字を除いた欄を数えて 1 枚で告げ、`RS-15` を運ばない。13.9 の場面を試験にする |
+| B | `LP-7`・`IMPS-1716`（13.9 の M-3）: 予定も実績も隠している間は、描かない予定の菱形の位置から測る |
+| C | `EX-2`・`DV-16`・`DV-17`（13.8 の F-2）: 作り直すかを、木の親の `#ImportedOutlineNumber` とタスクの `#ImportedOutlineNumber` の末尾を除いた字、段で判じる。重なる字の作り直しを繰り返す。`EX-20`（13.8 の F-4）: MSPDI の書き出しで XML 1.0 の `Char` に当たらない字を除き、`RS-15` に数える。13.8 の場面を試験にする |
 | C | `IMPS-738`（表示するタイムゾーンを初めの 4 つに切る）のために `DocumentCodec` が呼ぶ `EditDocument` の `additionalTimeZonesKeptIn` を、表 T-064 の `PI-9` の名簿（`docs/spec/_source/published-entries.json`、同じ道の `tableWindowsKeptIn` の行の形）に足し、生成物を刷り直す —— 原稿の行は読むコードと同じ巡で着地させる（規則 02 の 3.5）ので、関数を足す波 C が足す |
 | C | ⑧ に: `IMPS-403` は開始を後ろへ動かす編集（プロパティパネルの `actualStart`、開始のマーカーのドラッグ、`setTaskProgressStatus`）と、遅延診断の修正の窓・`applyFixProposals` にも当たる。`Agent API` の理由は `finishBeforeStart`。判じるのは実績の端を変える編集だけで、終わりから始まりを引いた差が編集の前より小さくなるときだけ拒む（13.5 の N-1）。⑨ の `EX-18` の判定は `NCName`（`:` を通さない）。⑨ は完了の条件に入れる: 表 T-290 の `overwriteQuestionRaised` の `carries` と `isOverwriteQuestion` が `QN-20` も聞き、`QN-20` の答えが書き込みに届く（PR 164 の Verifier が見つけた不具合が `QN-20` で再び起きないこと）。⑩ に: どの深さの `#` の鍵も書かない、XML の名でない鍵を書かずに知らせる、読むどの道でも `xmlns` を `#xmlns` に移す、表 T-748 に無い `#` の鍵を持ち回る、表 T-748 の注の 3 つの試験、配っている見本の 4 つの文書（`docs/about/samples/sample-large-erp-program.en.json`・`.ja.json`、`demo/server-sync/schedule-data/` の `sample-small-website-renewal.ja.json`・`sample-medium-sfa-webapp.ja.json`）を新しい形（`#xmlns`、1.1.0）で書き直し、サーバー同期のデモの zip の版を上げる（Integrator） |
 
@@ -544,6 +548,98 @@ Feature: 予定か実績を隠したマイルストーンの名前とマーカ�
     When 人が、予定の表示を切る
     Then 担当と進捗のラベルは、実績の菱形の左端から S-302 だけ左に置かれる
 ```
+
+### 13.8 PR 174 の確かめで出た 2 点（2026-12-26、BOSS-Coordinator の頼み）
+
+| 指摘 | 決めたこと（持ち主に問わずに決めた、覆してよい） | 変えた ID |
+| --- | --- | --- |
+| F-2 動かして戻しただけで、触っていないタスクの独自の WBS が書き換わる | 作り直すかを、道すじ（`DV-6`）ではなく「木の親と段がインポートしたときと同じか」で判じる。木の親の `#ImportedOutlineNumber` が、タスクの `#ImportedOutlineNumber` から末尾の数を除いた字と同じで、段が同じなら持ち越す。兄弟の中の順だけが変わったこと（タスクグループの並べ直し・日付の順の並べ直し・兄弟を消して詰まった）は理由にしない。作り直した字が持ち越した字と重なるときは、持ち越した側も `DV-6` の字に作り直し、同じ字の `WBS` を 2 つ書かない | `EX-2`、表 T-059 の `DV-16`・`DV-17`、`Passthrough` の注（ja） |
+| F-4 名前の制御文字で壊れた XML を書く | `EX-20` を足した: MSPDI へ書くとき、XML 1.0 の `Char` に当たらない字を要素の文と属性の値から除く。文書の値は変えない。*知らせは 13.9 で `RS-108` に替えた（`RS-15` は「操作を終えられませんでした」と出て合わない）* | `EX-20` |
+| F-6 の 1 つ目 `overwriteQuestionRaised` の注 | 「同じとみなせない相手」を「上書きを問う相手（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`）」にした。升の `QN-20` は 12.4 のとおり波 C が足す | 状態機械の注 |
+
+F-2 で確かめたこと:
+- 兄弟を本当に入れ替えたとき（タスクグループを動かしたまま戻さない）も、木の親と段が同じなので、どちらの WBS も持ち越す。持ち越す字は取り込んだときにどれも違っていたので、重ならない。ファイルの中の並び（`ID`）は新しい順になり、WBS の字は順に並ばない —— 交換相手の独自の字は順で振り直さないので、保つほうを採った。
+- 数の WBS（`1.1`・`1.2`）で、ほかの親から移したタスクが `DV-6` の `1.1` になり、残った兄弟が持ち越す `1.1` と重なるときは、残った兄弟も `DV-6` の字に作り直す。
+
+```gherkin
+Feature: 木の親と段を変えていないタスクの WBS は保つ（EX-2、PR 174 の F-2）
+  Background:
+    Given MSPDI を取り込んだ文書で、どのタスクの WBS も独自の字「W-<UID>」である
+
+  Scenario: タスクグループを動かして戻しても、WBS は変わらない
+    When 人が、タスクグループ 3 を先頭へ動かし、元の位置へ戻し、MSPDI へ書き出す
+    Then GRS は、どのタスクの WBS にも取り込んだときの「W-<UID>」を書く
+
+  Scenario: 日付の順に並べ直されても、WBS は変わらない
+    Given 取り込んだファイルで、タスク 4.4 が 4.2 より早く始まる
+    When 人が、タスクグループ 2 を 1 の下へ下げて元へ上げ、MSPDI へ書き出す
+    Then GRS は、タスクグループ 4 と 5 のタスクの WBS に「W-<UID>」を書く
+
+  Scenario: 兄弟を消しても、残った兄弟の WBS は詰めない
+    When 人が、葉のタスク 1.1 を消し、MSPDI へ書き出す
+    Then GRS は、1.2〜1.6 だったタスクの WBS に「W-<UID>」を書く
+
+
+Feature: 木の親か段を変えたタスクと、その子孫の WBS を作り直す（EX-2・DV-16、PR 169 の最後の読み直しの H-1）
+  Background:
+    Given MSPDI を取り込んだ文書で、WBS が OutlineNumber と同じ数の字である
+    And 要約タスク「画面設計」（1.1）は自分のタスクグループを持ち、子「画面の下書き」（1.1.1）を持つ
+    And 要約タスク「実装」（2）は子「コーディング」（2.1）を持つ
+
+  Scenario: 親を移すと、移したタスクと子孫を作り直す
+    When 人が、「画面設計」のタスクグループを「実装」のタスクグループの下の末尾へ移し、MSPDI へ書き出す
+    Then GRS は、「画面設計」の WBS に 2.2、WBSLevel に 2 を書く
+    And GRS は、「画面の下書き」の WBS に 2.2.1、WBSLevel に 3 を書く
+    And GRS は、「実装」と「コーディング」の WBS に 2 と 2.1 を書く（触っていない枝は保つ）
+
+  Scenario: 段を変えると、そのタスクと子孫を作り直す
+    When 人が、「画面設計」のタスクグループを 1 段上げて「実装」と同じ段に置き、MSPDI へ書き出す
+    Then GRS は、「画面設計」の WBS と子「画面の下書き」の WBS を、DV-6 の字（「画面設計」の新しい道すじと、その下の .1）に作り直す
+    And GRS は、「実装」と「コーディング」の WBS に 2 と 2.1 を書く
+
+  Scenario: 作り直した字が持ち越す字と重なると、持ち越す側と子孫も作り直す
+    When 人が、「画面設計」のタスクグループを「実装」のタスクグループの下の先頭へ移し、MSPDI へ書き出す
+    Then GRS は、「画面設計」の WBS に 2.1、「画面の下書き」の WBS に 2.1.1 を書く
+    And GRS は、もとの 2.1 だった「コーディング」の WBS を、2.1 と重ならない DV-6 の字（2.2）に作り直す
+    And GRS が作り直した字と同じ字の WBS は、ほかに無い
+
+Feature: XML 1.0 に書けない字は MSPDI に書かない（EX-20、PR 174 の F-4）
+  Scenario: 名前の制御文字を除いて書き出し、知らせる
+    Given 名前が「a」U+0001「b」のタスク
+    When 人が、MSPDI へ書き出す
+    Then GRS は、そのタスクの Name に「ab」を書き、書いたファイルは XML として読める
+    And GRS は、RS-108 を 1 件で告げ、頭に ⚠️ を置く（RS-15 は運ばない）
+    And 文書のタスクの名前は「a」U+0001「b」のままである
+```
+
+### 13.9 PR 169 の最後の読み直し（高 1・中 3・低 4、2026-12-26）
+
+| 指摘 | 直したこと | 変えた ID |
+| --- | --- | --- |
+| H-1 親を移した要約タスクの子が古い WBS のまま | `DV-16` に 3 つ目の条件「木の親の `WBS` を作り直していない」を足し、木の根の側から順に判じる。親を作り直せば子孫もみな作り直す。重なりで作り直したタスクの子孫も同じ。`EX-2` も同じ形にした。場面 3 つ（親を移す・段を変える・重なる）を 13.8 の後の Feature に書いた | `DV-16`・`EX-2`、`Passthrough` の注 |
+| M-1 `EX-20`・`EX-18` の知らせが「操作を終えられませんでした」と出る | 表 T-233 に `RS-108`（作法 `NT-5`、`RS-98` と同じ形）を足し、`EX-18`（書かなかった鍵）と `EX-20`（字を除いた欄）を 1 枚にまとめた。件数は「所」の数 —— 字を除いた欄 1 つと、書かなかった鍵 1 つを、それぞれ 1 と数える。語は下の案で、⚠️ オーナーの裁定待ち（行の場面に書いた） | `RS-108`、`EX-18`・`EX-20` |
+| M-2 `Passthrough` の英語の説明が古い規則のまま | `en` の例の文を新しい `DV-16` に合わせた（下に今の文と直した文）。⚠️ スキーマに出る文なので、オーナーの裁定待ち | `Passthrough` の説明（en） |
+| M-3 予定も実績も隠したとき、`LP-7` に測る菱形が無い | `LP-7` と `IMPS-1716` に「予定も実績も隠している間は、`IMPS-1710` のとおり、描かない予定の菱形の位置から測る」を足した。`IMPS-1716` の行も「描いている予定の菱形と描いている基準の菱形」にそろえた | `LP-7`・`IMPS-1716`、表 T-273 の結び |
+| L-1 Background と 4 つ目の場面の Given が食い違う | 4 つ目の場面を、数の WBS の別の Feature に移した（H-1 の場面と一緒） | — |
+| L-2 `DV-16` の「その字」があいまい | 「タスクの `#ImportedOutlineNumber` の中の数の個数」と書き、「除いた字が空のとき、木の親が無いことを同じとみなす」を書いた。取り込んだファイルがもとから同じ字の `WBS` を持つときは、作り直した字と重ならない限りそのまま返すと書いた | `DV-16` |
+| L-3 当たり判定の指し先 | 表 T-273 の結びと `spec-ch4-13.md` の選択の注の指し先を `FR-108` にした（選択の枠は 表 T-023c の `SL-8`） | 表 T-273 の結び、`FR-049` の注 |
+| L-4 `CV-9` のテーマに戻す入口の出どころ | 「テーマに戻す入口を含めたのは、持ち主に問わずに決めたことであり、覆してよい」を添えた | `CV-9` |
+
+`RS-108` の語の案（⚠️ オーナーの裁定待ち。`display-words.json` にはこの案で入れた）:
+
+| 欄 | 日本語 | 英語 |
+| --- | --- | --- |
+| 文 | XML に書けない文字を {count} か所で除いて書き出しました | Removed characters that XML does not allow from {count} places. |
+| 次にすること | タスクの名前などに、見えない文字が残っていないか確かめてください | Check the task names and other texts for invisible characters. |
+
+⚠️ `EX-18` の場合は、字だけでなく鍵（MSPDI の要素）を丸ごと書かない。同じ 1 枚にまとめたのは、どちらも人が手で直したファイルか取り込んだファイルから来る稀な場合で、ファイルは書けており、確かめる所が同じ（名前や文）だからである。
+
+`Passthrough` の説明（en、スキーマと画像から GRS JSON を起こすプロンプトに出る）の例の文:
+
+| | 文 |
+| --- | --- |
+| 今 | For example, under Task, the key #ImportedOutlineNumber holds the OutlineNumber that GRS read from MSPDI; when writing MSPDI, GRS rebuilds WBS and WBSLevel only for a task whose OutlineNumber rebuilt from the task tree differs from #ImportedOutlineNumber. |
+| 直した | For example, under Task, the key #ImportedOutlineNumber holds the OutlineNumber that GRS read from MSPDI. When writing MSPDI, GRS keeps the WBS and WBSLevel that GRS read for a task whose parent and level in the task tree match #ImportedOutlineNumber. GRS rebuilds WBS and WBSLevel for every other task, for each descendant of a task with a rebuilt WBS, and for a task whose kept WBS would repeat a rebuilt WBS. |
 
 ### 13.4 検査の結果（4 巡目）
 
