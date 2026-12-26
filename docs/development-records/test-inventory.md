@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 577 | 7369 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 579 | 7389 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 300 | 5174 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1120 | 14127 | 13 | 1 | 14 | 7 |
+| **all** | | | 1122 | 14147 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -588,7 +588,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-765-the-generators-check-the-tree-against-the-manuscript.contract.test.ts` | 10 | - | - | T-107, T-400 | - | - | - | - | - |
 | `tests/contract/cr-765-the-mcp-tool-inputs-are-the-printed-arguments.contract.test.ts` | 15 | - | - | T-107, T-108 | AG-12, AM-7, AM-11, AM-12, AM-13, AM-14, AM-15, AM-17, AM-19, AM-25, AM-33 | - | - | - | - |
 | `tests/contract/cr-766-t-108-the-printed-commands-and-the-values-they-carry.contract.test.ts` | 19 | - | - | T-058, T-064, T-108, T-202, T-203 | AT-144, CM-107, CM-112, PI-8 | - | - | - | - |
-| `tests/contract/cr-766-the-applycommands-input-is-one-choice-per-command.contract.test.ts` | 17 | - | - | T-019, T-108 | AG-12, AM-7, CM-13 | - | - | - | - |
+| `tests/contract/cr-766-the-applycommands-input-is-one-choice-per-command.contract.test.ts` | 21 | - | - | T-019, T-108 | AG-12, AM-7, CM-13, IV-14 | - | - | - | - |
 | `tests/contract/cr-766-the-clauses-that-point-at-t-108.contract.test.ts` | 8 | FR-019, FR-057 | - | T-075, T-108 | CM-39, CM-46, UF-16, WT-6, WT-7 | - | - | - | - |
 | `tests/contract/cr-766-the-command-unions-carry-the-printed-values.contract.test.ts` | 10 | - | - | T-019, T-108 | CM-13, CM-38, CM-107 | - | - | - | - |
 | `tests/contract/cr-766-the-generators-print-the-commands-from-the-manuscript.contract.test.ts` | 14 | - | - | T-108 | AG-12, AM-7, CM-19, TX-10 | - | - | - | - |
@@ -717,7 +717,9 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-918-imps-764-a-zoned-date-time-from-mspdi.test.ts` | 12 | FR-021 | - | - | EX-4 | - | - | - | - |
 | `tests/contract/cr-918-w2-a-saved-document-opens-after-the-settings-names-change.contract.test.ts` | 5 | - | - | - | K-67, K-77, K-83, K-84, K-110, K-122, K-123, K-141, K-142, K-144, K-145 | - | - | - | - |
 | `tests/contract/cr-920-c1-imps-2110-an-offset-or-fractional-seconds-is-converted-on-open.contract.test.ts` | 26 | FR-156, FR-341 | - | T-036, T-103, T-233 | IV-14, NT-5, RS-50, RS-112, RS-113, U-62 | - | - | - | - |
-| `tests/contract/cr-920-c1-imps-764-one-function-converts-every-date-time.contract.test.ts` | 8 | - | - | - | IV-14, MG-15 | - | - | - | - |
+| `tests/contract/cr-920-c1-imps-764-an-ai-command-date-time-is-converted.contract.test.ts` | 5 | - | - | - | IV-14 | - | - | - | - |
+| `tests/contract/cr-920-c1-imps-764-one-function-converts-every-date-time.contract.test.ts` | 14 | - | - | T-108 | IV-14, MG-15 | - | - | - | - |
+| `tests/contract/cr-920-c1-the-day-japan-india-and-the-us-share-runs-end-to-end.contract.test.ts` | 5 | FR-156 | - | - | IC-71, MG-15, RS-112, RS-113 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
