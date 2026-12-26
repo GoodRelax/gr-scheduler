@@ -2,6 +2,7 @@
 // @unit      UF-296  (docs/spec/05-07-design.md, table T-075)
 // @component AgentApiEndpoint, layer Adapter (table T-062)
 // @purity    pure
+// Generated region: COLUMN_KEY_OF_UNSTORED_ROW from table T-749. Do not edit by hand; npm run gen.
 
 import type { SearchRows as HeldSearchRows } from '../../entity/document-model/schedule/schedule'
 import { storedColumnOf } from '../screen-renderer/screen-renderer'
@@ -95,14 +96,26 @@ export function searchAnswerOf(held: HeldSearchRows): SearchRows {
   return { taskRows: held.taskRows.map(taskSearchRowOf), commentBoxRows: held.commentBoxRows.map(commentBoxSearchRowOf) }
 }
 
-// Spec: AV-17, AV-20, JDG-3285, T-331, T-347, T-371, T-374
-// Why: the columns no stored view names: isChecked for the check columns, the AV-35 field names for the fix log
-// (CR-919 section 5). Every other column answers the GRS JSON name its stored views use.
+// Spec: AV-17, AV-20, JDG-3285, T-749
+// <generated -- do not edit by hand>
+// From table T-749 (the Agent API column keys of the columns GRS JSON never stores).
+// Rebuild: npm run gen (tools/generate_agent_column_keys.py).
 const COLUMN_KEY_OF_UNSTORED_ROW: Readonly<Record<string, string>> = {
-  'SQ-10': 'isChecked', 'DT-8': 'isChecked', 'RQ-1': 'isChecked',
-  'FM-1': 'isChecked', 'FM-2': 'fixedDateTime', 'FM-3': 'fixType', 'FM-4': 'findingReason', 'FM-5': 'taskName',
-  'FM-6': 'propertyField', 'FM-7': 'before', 'FM-8': 'after', 'FM-9': 'taskType', 'FM-10': 'fixedBy',
+  'SQ-10': 'isChecked',
+  'DT-8': 'isChecked',
+  'RQ-1': 'isChecked',
+  'FM-1': 'isChecked',
+  'FM-2': 'fixedDateTime',
+  'FM-3': 'fixType',
+  'FM-4': 'findingReason',
+  'FM-5': 'taskName',
+  'FM-6': 'propertyField',
+  'FM-7': 'before',
+  'FM-8': 'after',
+  'FM-9': 'taskType',
+  'FM-10': 'fixedBy',
 }
+// </generated>
 
 // Spec: AV-17, AV-20
 /** @purity pure */
