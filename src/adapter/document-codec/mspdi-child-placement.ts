@@ -200,7 +200,7 @@ export function writtenLists(
 // under such a row an undeclared child is placed among the carried siblings of its own kind (EX-10).
 type ChildAnchors = 'kind' | 'siblings'
 
-// Spec: EX-10, IMPS-878
+// Spec: EX-10, IMPS-878, MR-3, FR-021
 /** @purity pure */
 export function writtenChildren(
   path: string,
@@ -208,7 +208,13 @@ export function writtenChildren(
   passthrough: Passthrough | undefined,
 ): readonly XmlElement[] {
   const written = named.map((one) => one.element)
-  return placedChildren(path, passthrough === undefined ? [] : elementsOfHeld(passthrough, path), written, 'kind')
+  const repeating = PARENT_ORDERS.get(path)?.repeating
+  const single = new Set(written.map((one) => one.name).filter((name) => repeating?.has(name) !== true))
+  const held = passthrough === undefined ? [] : elementsOfHeld(passthrough, path)
+  // Why: the reader takes the first of two leaves, so a carried one beside a written one hides the value set in GRS.
+  const isReplaced = (one: XmlElement): boolean => one.children.length === 0 && single.has(one.name)
+  const kept = held.filter((one) => !isReplaced(one))
+  return placedChildren(path, kept, written, 'kind')
 }
 
 // Spec: EX-10
