@@ -29,7 +29,7 @@ import {
   timeOf,
 } from './cr-646-stage'
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const A_MOMENT = '2026-10-04T09:00:00'
 
 // Spec: FR-057, CM-39
@@ -42,7 +42,7 @@ const CM_39_POINTS = '例外日の `fromDate` ／ `toDate` の時刻は、本命
 // Spec: DV-8, T-059
 // Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
 const DV_8_COUNTS =
-  '`start` から `finish` までの、文書の暦の稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。'
+  '`start` から `finish` までの、プロジェクトカレンダーの稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。'
 const DV_8_EXAMPLE = '水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く'
 // Spec: EX-12, T-033
 const EX_12_REBUILDS = '`GRS` は、日付を編集したタスクの `Duration` を `DV-8` のとおり作り直すこと。'
@@ -268,7 +268,7 @@ describe('JDG-1164 / JDG-1223: the Open As Dialog (U-56) heading and the three d
     expect([hintOf(MANUSCRIPT, 'IC-71'), hintOf(MANUSCRIPT, 'IC-72'), hintOf(MANUSCRIPT, 'IC-73')].map((one) => (one as { ja: string }).ja)).toEqual([
       '開くファイルで現在の文書を置き換える',
       '開くファイルの内容を現在の文書に追加する',
-      '開くファイルの内容を変更前の予定として重ねる',
+      '開くファイルの内容を前回予定として重ねる',
     ])
   })
 

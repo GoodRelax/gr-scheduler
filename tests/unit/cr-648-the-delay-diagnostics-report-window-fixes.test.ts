@@ -62,28 +62,28 @@ const SCHEDULE = {
 } as unknown as Schedule
 
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
-const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 3 }
+const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 3 }
 
 const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2027-06-04T00:00:00',
   findings: [
-    { row: 'VS-1', kind: 'suspicion', layer: 1, uid: 2, name: 'Bravo', values: { percentComplete: 0 }, proposedActualFinish: null },
-    { row: 'VO-5', kind: 'omission', layer: 1, uid: 3, name: 'Milestone', values: {}, proposedActualFinish: '2027-05-07T17:00:00' },
+    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 2, taskName: 'Bravo', values: { percentComplete: 0 }, suggestedActualFinish: null },
+    { findingReason: 'milestoneAchievedWithoutActualFinish', findingType: 'omission', fixStageIndex: 0, taskUid: 3, taskName: 'Milestone', values: {}, suggestedActualFinish: '2027-05-07T17:00:00' },
   ],
-  bottlenecks: [{ uid: 2, name: 'Bravo', ...QUANTITIES, path: [2] }, { uid: 1, name: 'Alpha', ...QUANTITIES, path: [1] }],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 0,
-  markerStates: [
-    { uid: 1, row: 'DG-2' },
-    { uid: 2, row: 'DG-2' },
-    { uid: 3, row: 'DG-1' },
-    { uid: 4, row: 'DG-4' },
+  bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [2] }, { taskUid: 1, taskName: 'Alpha', ...QUANTITIES, bottleneckAncestorTaskUids: [1] }],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 0,
+  diagnosisMarks: [
+    { taskUid: 1, diagnosisMark: 'bottleneck' },
+    { taskUid: 2, diagnosisMark: 'bottleneck' },
+    { taskUid: 3, diagnosisMark: 'unreliable' },
+    { taskUid: 4, diagnosisMark: 'delay' },
   ],
-  settledPushOuts: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 // Why: the table's view is handed in beside the window; none is set here.
@@ -100,17 +100,36 @@ const viewIn = (language: 'ja' | 'en') =>
 const STAMP = { documentName: 'Plan', madeAt: '2027/06/04 10:00' }
 
 describe('CR-648 DT-1 -- the status order and the precedence', () => {
-  it('DT-1: DG-1, the doubtful-or-missing, DG-2, DG-3, DG-4, then the settled', () => {
-    expect(DELAY_REPORT_STATUSES).toEqual(['DG-1', 'doubtful', 'DG-2', 'DG-3', 'DG-4', 'settled'])
+  it('DT-1: DG-1, suspicion (DK-1), omission (DK-2), DG-2, DG-3, DG-4, then the settled', () => {
+    expect(DELAY_REPORT_STATUSES).toEqual(['DG-1', 'suspicion', 'omission', 'DG-2', 'DG-3', 'DG-4', 'settled'])
   })
 
-  it('DT-1: a bottleneck with a T-311 finding is shown doubtful, and the summary does not count it a bottleneck', () => {
+  it('DT-1: a bottleneck with a T-311 finding is shown as suspicion (DK-1), and the summary does not count it a bottleneck', () => {
     const rows = delayDiagnosticsReportRows(REPORT, SCHEDULE)
-    expect(rows.find((one) => one.taskUid === 2)?.status).toBe('doubtful')
+    expect(rows.find((one) => one.taskUid === 2)?.status).toBe('suspicion')
     const bottleneck = wordIn('delayReportStatuses', 'specTableRowId', 'DG-2').ja
     const counted = viewIn('ja')?.summary.find((one) => one.status === 'DG-2')?.text ?? ''
     expect(counted).toContain(bottleneck)
     expect(counted).toContain(' 1 ')
+  })
+
+  // Spec: DK-1, DK-2
+  it('DT-1: a task with only a T-312 finding and no DG-1 is shown as omission (DK-2), in its own word', () => {
+    const omitted: DelayDiagnosticsReport = { ...REPORT, diagnosisMarks: REPORT.diagnosisMarks.filter((one) => one.taskUid !== 3) }
+    expect(delayDiagnosticsReportRows(omitted, SCHEDULE).find((one) => one.taskUid === 3)?.status).toBe('omission')
+    expect(wordIn('delayReportStatuses', 'specTableRowId', 'DK-2')).toEqual({ ja: '記載漏れ', en: 'Omission' })
+    expect(wordIn('delayReportStatuses', 'specTableRowId', 'DK-1')).toEqual({ ja: '疑義', en: 'Suspicion' })
+  })
+
+  // Spec: DK-2
+  it('DT-1: a task with both a T-311 and a T-312 finding is shown as suspicion (DK-1); a DG-1 task stays DG-1', () => {
+    const both: DelayDiagnosticsReport = {
+      ...REPORT,
+      findings: [...REPORT.findings, { ...REPORT.findings[1]!, taskUid: 2, taskName: 'Bravo' }],
+    }
+    const rows = delayDiagnosticsReportRows(both, SCHEDULE)
+    expect(rows.find((one) => one.taskUid === 2)?.status).toBe('suspicion')
+    expect(rows.find((one) => one.taskUid === 3)?.status).toBe('DG-1')
   })
 })
 
@@ -149,18 +168,18 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
 
   it('DT-7 / T-311 / VS-6: the parent-progress doubt prints its told words, filled with the points, the days and the tolerance', () => {
     const values = {
-      parentPoint: '2027-05-03T08:00:00',
-      leftmostPoint: '2027-05-10T08:00:00',
-      leftmostUid: 1,
-      rightmostPoint: '2027-05-12T08:00:00',
-      rightmostUid: 2,
+      parentPointDay: '2027-05-03T08:00:00',
+      leftmostPointDay: '2027-05-10T08:00:00',
+      leftmostTaskUid: 1,
+      rightmostPointDay: '2027-05-12T08:00:00',
+      rightmostTaskUid: 2,
       // Why: CR-710 holds the VS-6 distance in working minutes; 5 working days of 480 minutes read back as 5 (TX-8).
       outsideMinutes: 2400,
-      parentTaskProgressToleranceDays: 1,
+      parentTaskProgressToleranceWorkingDays: 1,
     }
     const report: DelayDiagnosticsReport = {
       ...REPORT,
-      findings: [{ row: 'VS-6', kind: 'suspicion', layer: 4, uid: 4, name: 'Delta', values, proposedActualFinish: null }],
+      findings: [{ findingReason: 'parentProgressPointOutsideLeafDescendants', findingType: 'suspicion', fixStageIndex: 3, taskUid: 4, taskName: 'Delta', values, suggestedActualFinish: null }],
     }
     const slots = { parent: '2027/05/03', leftmost: '2027/05/10', rightmost: '2027/05/12', days: '5', tolerance: '1' }
     for (const language of ['ja', 'en'] as const) {

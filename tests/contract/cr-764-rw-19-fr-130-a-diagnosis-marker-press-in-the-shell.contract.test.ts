@@ -20,17 +20,17 @@ const RW_19_STEPS_IN_ORDER =
 const RW_19_FIRST = '① 最小化しているときは戻し（`IC-129`）、手前に出す'
 const RW_19_SECOND = '② 診断結果の表（`RW-11` の `IC-154`）を出していないときは出す'
 const RW_19_FOURTH = '④ 行を表の中に送り、`RW-14` と同じいまの行の印を付ける。'
-const RW_19_DG_4_CYCLES = '`GRS` は、`DG-4`（`!`）と、どの状態でもないマーカーを、今どおり巡らせること。'
+const RW_19_DG_4_CYCLES = '`GRS` は、`DG-4`（`!`）と、どの状態でもないマークを、今どおり巡らせること。'
 const RW_19_PULL = '`GRS` は、引く操作（`PE-8` の「引く」の欄）を変えないこと。'
-const RW_19_ONE_MARK = '`GRS` は、いまの行の印を、次に別のタスクのマーカーで ① 〜 ④ を行うまで残すこと。'
+const RW_19_ONE_MARK = '`GRS` は、いまの行の印を、次に別のタスクのマークで ① 〜 ④ を行うまで残すこと。'
 const RW_19_MARK_GONE = '`GRS` が診断を作り直して印の付いた行が無くなったとき、`GRS` は、いまの行の印を消すこと。'
 const RW_19_FIXES_STILL = '`GRS` は、`RW-19` の押下で、修正案の表と修正案の表のいまの行（`RW-14`）を動かさないこと。'
 const RW_19_SELECTED = '`GRS` は、押したタスクを今どおり選ぶこと（`FR-107`）。'
 const RW_19_VIEW_STILL = '`GRS` は、`RW-19` の押下で `Schedule Canvas` の見る位置を動かさないこと。'
-const RW_1_REOPENED = '窓だけを閉じている間、`Task Group Lanes` のマーカーを押したとき、`GRS` は、窓を開かないこと（`RW-19`）。'
+const RW_1_REOPENED = '窓だけを閉じている間、`Task Group Lanes` のマークを押したとき、`GRS` は、窓を開かないこと（`RW-19`）。'
 const RW_1_IC_107 = '窓だけを閉じている間、`IC-107` を押したとき、`GRS` は、診断をやり直して窓を開くこと（`FR-130`）。'
 const PE_8_EXCEPTION =
-  '遅延診断レポートの窓が開いている間、`FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いたマーカーを押したとき、`GRS` は、マーカーのタスクの行にいまの行の印が付いていなければ巡らせないこと（`FR-134` の 表 T-346 の `RW-19` に従う）。'
+  '遅延診断レポートの窓が開いている間、`FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いたマークを押したとき、`GRS` は、マークのタスクの行にいまの行の印が付いていなければ巡らせないこと（`FR-134` の 表 T-346 の `RW-19` に従う）。'
 const PE_10_EXCEPTION = '遅延診断レポートの窓が開いている間、`GRS` は、`PE-10` にも `PE-8` と同じ例外を当てること（`RW-19`）。'
 // Why: CR-781 rewrote this sentence of FR-130: an open window (minimized included) is closed alone like IC-52, and the marks stay.
 const FR_130_THE_SAME_ENTRY =

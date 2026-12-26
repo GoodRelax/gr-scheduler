@@ -422,7 +422,7 @@ interface Scene {
   readonly spec: SceneSpec
   readonly settings: Loose
   readonly schedule: Schedule
-  readonly taskGroupArea: Rect
+  readonly taskGroupLanes: Rect
   readonly rows: readonly Row[]
   readonly placements: readonly Placement[]
   readonly lines: readonly Line[]
@@ -516,7 +516,7 @@ const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = e
     spec,
     settings,
     schedule,
-    taskGroupArea: (regions as unknown as { readonly taskGroupArea: Rect }).taskGroupArea,
+    taskGroupLanes: (regions as unknown as { readonly taskGroupLanes: Rect }).taskGroupLanes,
     rows: typedLayout.taskGroups,
     placements: typedLayout.placements,
     lines: geometry.dependencies as unknown as readonly Line[],
@@ -762,7 +762,7 @@ describe(`(a) PE-12 -- one still click on the mark: ${PE_12_SEND}`, () => {
     expect(onlyOf(writes, SET_SCROLL), MK_13_MARK).toBeDefined()
     const moved = placementOf(sceneAfter(scene, writes), 2)
     expect(moved, 'the far end is laid out after the send').toBeDefined()
-    expect(moved!.x + moved!.width / 2, MK_13_MARK).toBeCloseTo(scene.taskGroupArea.x + scene.taskGroupArea.width / 2, 2)
+    expect(moved!.x + moved!.width / 2, MK_13_MARK).toBeCloseTo(scene.taskGroupLanes.x + scene.taskGroupLanes.width / 2, 2)
   })
 
   it(`EL-16: the release carries the landing mark on the line and its far end -- ${EL_16_MARK}`, () => {
@@ -1008,7 +1008,7 @@ describe(`(b) EL-20 -- ${EL_20_STAND}`, () => {
 
   it(`${EL_20_NO_ANCESTOR} -- task group b sorts first: the end stands on the top of the task groups under the band`, () => {
     const scene = sceneOf(HIDDEN_FIRST_AT_THE_TOP)
-    expect(lineOf(scene, 1, 2).points.at(-1)!.y, EL_20_NO_ANCESTOR).toBeCloseTo(scene.taskGroupArea.y, 9)
+    expect(lineOf(scene, 1, 2).points.at(-1)!.y, EL_20_NO_ANCESTOR).toBeCloseTo(scene.taskGroupLanes.y, 9)
   })
 
   it(`${EL_20_NO_ANCESTOR} -- task group b sits between a and c: the end stands on the foot of a, not of c`, () => {
@@ -1610,7 +1610,7 @@ interface Shell {
   send(input: HumanInput): void
   svg(): string
   lines(): readonly Line[]
-  taskGroupArea(): Rect
+  taskGroupLanes(): Rect
 }
 
 const shellOf = (document: Document): Shell => {
@@ -1643,7 +1643,7 @@ const shellOf = (document: Document): Shell => {
     },
     svg: () => shown,
     lines: () => frame().geometry.dependencies as unknown as readonly Line[],
-    taskGroupArea: () => frame().regions.taskGroupArea as unknown as Rect,
+    taskGroupLanes: () => frame().regions.taskGroupLanes as unknown as Rect,
   }
 }
 
@@ -1664,7 +1664,7 @@ const isLandingShown = (shell: Shell): boolean => emphasizedLines(shell.svg(), '
 const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings?.displayScaleRatio ?? 1) * 100
 
 const emptyPlace = (shell: Shell): Pt => {
-  const area = shell.taskGroupArea()
+  const area = shell.taskGroupLanes()
   return { x: area.x + area.width - 30, y: area.y + area.height - 30 }
 }
 
@@ -1724,7 +1724,7 @@ describe(`(e) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
     for (let turn = 0; turn < 12; turn += 1) {
       shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: { ...MODS, isCtrlPressed: true }, notches: -1, scrollPx: { x: 0, y: -100 } })
     }
-    const area = shell.taskGroupArea()
+    const area = shell.taskGroupLanes()
     const line = shell.lines().find((one) => one.predecessorUid === 1 && one.successorUid === 2)
     expect(line, 'IMPS-2076: the landed line is taken although no end is in view').toBeDefined()
     expect(line!.points.every((one) => one.x < area.x), 'premise: the whole route is left of the view').toBe(true)

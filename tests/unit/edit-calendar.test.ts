@@ -75,7 +75,7 @@ const documentOf = (part: Record<string, unknown> = {}): Document =>
     },
   }) as unknown as Document
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
@@ -353,7 +353,7 @@ const documentWithAPricedTask = (): Document =>
   })
 
 // Spec: FR-012, NT-3, EX-5
-describe('FR-012 -- 暦を編集したときの完了率の数え直し (DFC-353)', () => {
+describe('FR-012 -- カレンダーを編集したときの完了率の数え直し (DFC-353)', () => {
   // Spec: IMPS-464
   it('GIVEN a plan of 9/7 to 9/14 with 3 worked days WHEN Saturday becomes a worked day THEN the stored 完了率 is counted again', () => {
     const document = documentWithAPricedTask()
@@ -422,7 +422,7 @@ describe('FR-012 -- 暦を編集したときの完了率の数え直し (DFC-353
   })
 
   // Spec: IMPS-466
-  it('FR-012 -- 暦の変更と同じ書き込みの中で行うこと（MUST）。別の書き込みに分けてはならない（MUST NOT）', () => {
+  it('FR-012 -- カレンダーの変更と同じ書き込みの中で行うこと（MUST）。別の書き込みに分けてはならない（MUST NOT）', () => {
     // Why: the proof is one plan carrying both halves and one undo step holding the document before the
     // write, where the old figure is.
     const document = documentWithAPricedTask()

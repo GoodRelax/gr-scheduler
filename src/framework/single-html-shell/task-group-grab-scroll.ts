@@ -25,6 +25,8 @@ type GrabScroll = Extract<InputAction, { readonly kind: 'scrollTaskGroupGrab' }>
 
 type HeldGrabScroll = NonNullable<ReturnType<typeof grabScrollTopOf>>
 
+type TaskGroupGrabCarryHands = Pick<FrameLoopHands, 'ask' | 'readPressed' | 'readSession' | 'collectInputContext' | 'readHeld' | 'writeDocument'>
+
 const PLAIN_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } as const
 
 // Spec: HF-15, MK-1, WS-2
@@ -64,7 +66,7 @@ function turnedGrabScrollPlace(owed: HeldGrabScroll, stored: DocumentSettings): 
 
 // Spec: HF-15, S-597, S-598
 /** @purity non-pure */
-export function taskGroupGrabCarryOf(hands: FrameLoopHands) {
+export function taskGroupGrabCarryOf(hands: TaskGroupGrabCarryHands) {
   const held = heldGrabScrollOf()
   let tickedAtMs: number | null = null
 

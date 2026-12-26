@@ -104,7 +104,7 @@ export function shell(document: Document = longDocument(), language: 'ja' | 'en'
       return view
     },
     stripPoint,
-    area: () => frame().regions.taskGroupArea,
+    area: () => frame().regions.taskGroupLanes,
     press: (taskGroupId) => {
       const at = stripPoint(taskGroupId)
       drawn = stripOf(taskGroupId)

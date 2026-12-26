@@ -299,8 +299,6 @@ export function storedColumnOf(column: SearchColumn): StoredColumn {
 }
 
 // Spec: T-372, T-315
-// Temporary: CR-851 behaviour: DT-1 doubtful is written as suspicion, settled as finishedDelayContribution.
-// Until: the delay-diagnosis worker settles the split (PN-8..10).
 const STORED_VALUE_OF_SHOWN: Readonly<Partial<Record<StoredColumn, Readonly<Record<string, string>>>>> = {
   progressStatus: {
     'DG-1': 'unreliable', 'DG-2': 'bottleneck', 'DG-3': 'bottleneckPath', 'PM-4': 'delay',
@@ -308,14 +306,11 @@ const STORED_VALUE_OF_SHOWN: Readonly<Partial<Record<StoredColumn, Readonly<Reco
     suspendedResumePlanned: 'suspendedWithResumeDate', suspendedResumeUnknown: 'suspendedWithoutResumeDate',
   },
   diagnosisStatus: {
-    'DG-1': 'unreliable', doubtful: 'suspicion', 'DG-2': 'bottleneck', 'DG-3': 'bottleneckPath', 'DG-4': 'delay',
+    'DG-1': 'unreliable', suspicion: 'suspicion', omission: 'omission', 'DG-2': 'bottleneck', 'DG-3': 'bottleneckPath',
+    'DG-4': 'delay',
     settled: 'finishedDelayContribution',
   },
   resourceSelectionStatus: { chosen: 'selected', unchosen: 'notSelected' },
-}
-
-const EXTRA_SHOWN_OF_STORED: Readonly<Partial<Record<StoredColumn, Readonly<Record<string, string>>>>> = {
-  diagnosisStatus: { omission: 'doubtful' },
 }
 
 /** @purity pure */
@@ -326,7 +321,7 @@ function storedValueOf(column: StoredColumn, shown: string): string {
 /** @purity pure */
 function shownValueOf(column: StoredColumn, stored: string): string {
   const pairs = Object.entries(STORED_VALUE_OF_SHOWN[column] ?? {})
-  return pairs.find(([, key]) => key === stored)?.[0] ?? EXTRA_SHOWN_OF_STORED[column]?.[stored] ?? stored
+  return pairs.find(([, key]) => key === stored)?.[0] ?? stored
 }
 
 /** @purity pure */

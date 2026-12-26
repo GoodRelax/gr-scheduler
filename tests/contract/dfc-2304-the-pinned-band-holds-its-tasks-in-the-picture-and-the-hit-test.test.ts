@@ -269,7 +269,7 @@ describe('DFC-2304: the pinned band holds its tasks in the picture and in the hi
     const [first, ...rest] = SCENES
     if (first === undefined) throw new Error('no scene')
     const pinnedAt = barOf(first.scene, PINNED_UID)
-    expect(pinnedAt.y).toBeGreaterThanOrEqual(first.scene.regions.taskGroupArea.y)
+    expect(pinnedAt.y).toBeGreaterThanOrEqual(first.scene.regions.taskGroupLanes.y)
     for (const { scroll, scene } of rest) {
       const pinned = barOf(scene, PINNED_UID)
       expect({ x: pinned.x, y: pinned.y }, scroll.name).toEqual({ x: pinnedAt.x, y: pinnedAt.y })
@@ -305,7 +305,7 @@ describe('DFC-2304: the pinned band holds its tasks in the picture and in the hi
         )
         expect(drawnInBand(picture, uid, scrollTop), `${scroll.name}: task ${uid}`).toBe(false)
       }
-      const area = scene.regions.taskGroupArea
+      const area = scene.regions.taskGroupLanes
       const cuts = [...picture.clipRects.entries()].filter(([id]) => isCutAtBand(picture, id, scrollTop))
       expect(cuts.length, `${scroll.name}: a clip begins at the band edge`).toBeGreaterThan(0)
       for (const [, rect] of cuts) expect(rect.y + rect.height, scroll.name).toBeGreaterThanOrEqual(area.y + area.height - 0.01)

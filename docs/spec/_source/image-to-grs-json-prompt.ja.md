@@ -1,14 +1,14 @@
 <!-- SINGLE SOURCE OF TRUTH -- EDIT THIS FILE. The Japanese prompt of FR-068 (turn a schedule image into GRS JSON); this first line is not part of the prompt. Generated from it: src/adapter/screen-renderer/image-to-grs-json-prompt.json. Copied BY HAND, not generated (DFC-1796): the prompt block of docs/guides/schedule-to-grs-json/prompt-ja.md, which names the attached files grs-skeleton.json and grs-document.schema.json where this text names the downloaded schema file grs-document.schema.json and the appended json block -- carry every other change there too. Rebuild: npm run gen -->
-あなたは日程の読み取りと変換の専門家です。添付した日程（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端のスロープ・横並びも、できるだけ元の日程に合わせてください。
+あなたはスケジュールの読み取りと変換の専門家です。添付したスケジュール（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端のスロープ・横並びも、できるだけ元のスケジュールに合わせてください。
 
 # 添付
-- 日程の原本: ［ファイル名。複数なら全部］
+- スケジュールの原本: ［ファイル名。複数なら全部］
 - 形の正（JSON Schema 2020-12）: このプロンプトと一緒に渡したファイル grs-document.schema.json。スキーマに厳密に従う
 - 土台の文書: 本文の後ろの `json` の囲み
 
 # 前提
 - 基準の年: ［原本に年が書かれていないときの年。例 2026］
-- 休日: ［土日休み など。書かなければ土台の文書の暦（月〜金が稼働）のまま］
+- 休日: ［土日休み など。書かなければ土台のプロジェクトカレンダー（月〜金が稼働）のまま］
 - タスクグループの分け方の希望: ［例 原本の左端の見出しをタスクグループにする／担当ごとにタスクグループにする。無ければ原本の見た目どおり］
 - 色の合わせ方: ［パレット／自由。書かなければパレット］
   - パレット: 色は {"type": "palette", "name": 名} とし、名は "white" "black" "dimGray"（濃い灰色）"lightGray"（薄い灰色）"red" "blue" "yellow" "green" "orange" "purple" の 10 語から、原本に最も近いものを選ぶ。GRS の中で後から色を選び直せる
@@ -25,7 +25,7 @@
 2. スキーマの決まり
    - どのオブジェクトも、スキーマの required の鍵をすべて持ち、スキーマに無い鍵を持たない（additionalProperties は false）。
    - 値が無い鍵は書かない。null も、空の配列 [] も書かない。
-   - 日付と日時は "YYYY-MM-DDTHH:MM:SS" の形の文字列にし、必ず時刻まで書く（帯は書かない）。原本が日だけを示すとき、時刻は鍵の側で決まる: 開始の側（start・actualStart・resume・project.startDate）は project.defaultStartTime（無ければ {{S-482}}）、終了の側（finish・actualFinish・stop・deadline・project.statusDate）は project.defaultFinishTime（無ければ {{S-483}}）。マイルストーンは start も finish も終了の側の時刻（2 つは同じ瞬間）。暦の例外の fromDate は 00:00:00、toDate は 23:59:00。documentStamp だけは "YYYY-MM-DDTHH:MM:SSZ"。
+   - 日付と日時は "YYYY-MM-DDTHH:MM:SS" の形の文字列にし、必ず時刻まで書く（帯は書かない）。原本が日だけを示すとき、時刻は鍵の側で決まる: 開始の側（start・actualStart・resume・project.startDate）は project.defaultStartTime（無ければ {{S-482}}）、終了の側（finish・actualFinish・stop・deadline・project.statusDate）は project.defaultFinishTime（無ければ {{S-483}}）。マイルストーンは start も finish も終了の側の時刻（2 つは同じ瞬間）。カレンダーの例外の fromDate は 00:00:00、toDate は 23:59:00。documentStamp だけは "YYYY-MM-DDTHH:MM:SSZ"。
    - 日付は 1984-01-01 から 2149-12-31 の間にする。
 3. タスクグループ（scheduleData.taskGroups）
    - 原本の見出しの 1 行を 1 つのタスクグループにする。id は小文字の UUID（例 "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01"）で、文書の中で重ならないようにする。
@@ -36,7 +36,7 @@
    - style は {"color": 原本のタスクグループの帯（背景）の色。「色の合わせ方」に従って選ぶ}。ただしタスクグループの色に "black" は使えない。帯に自分の色が無ければ style を書かない。
    - タスクグループは必ず 1 つ以上置く。
 4. 横並びを保つ（重要）
-   - GRS は 1 つのタスクグループの中のタスクを、開始日の早い順に、重ならない一番上の段へ自動で積む。そのため原本で横一列に並んでいた物が、同じタスクグループの別の物に押されて段が崩れることがある。これを防ぐため、次のようにする。
+   - GRS は 1 つのタスクグループの中のタスクを、開始日の早い順に、重ならない段のうち下から数えて最初の段へ自動で積む（documentSettings.taskPlacementDirection が "bottomToTop" のとき。"topToBottom" なら上から数える）。そのため原本で横一列に並んでいた物が、同じタスクグループの別の物に押されて段が崩れることがある。段の崩れを防ぐため、次のようにする。
    - 原本の見出しの行の中で、タスクまたはマイルストーンが 2 つ以上、同じ高さに横一列に並んでいたら、それを 1 本の並びとする。形状が違ってもよい（バーと ◇ が同じ高さに並んでいれば、まとめて 1 本の並び）。
    - 並び 1 本ごとに、見出しのタスクグループの 1 段下に子のタスクグループ（parentTaskGroupId が見出しのタスクグループの id のタスクグループ）を作り、並びの物をすべてその子のタスクグループに載せる。子のタスクグループには、その並びの物だけを載せる。
    - 子のタスクグループの siblingIndex は、原本で上にある並びから 0, 1, 2 … と振る。
@@ -53,6 +53,7 @@
      - 完了: actualStart と actualFinish に日付、percentComplete は 100。
      - 進行中: actualStart と stop（いま実績が届いている最後の日）に日付、percentComplete は読み取れた値（読めなければ書かない）。
      - 未着手・実績が描かれていない: actualStart・stop・actualFinish・percentComplete を書かない。
+     - GRS は、文書を開くときに percentComplete をこれらの日付と予定から数え直し、違う値を置き換える（置き換えたタスクの数を GRS が知らせる）。
      - 実績の最後の日を actualStart より前にしない。
    - resume・resumeValid・deadline・notes・calendarUid は書かない。
    - 依存（矢印でタスクどうしがつながっている）は、後のタスクの predecessorLinks に {"predecessorUid": 前のタスクの uid, "type": 1, "linkLag": 0, "lagFormat": 7} を入れる。type は 0 = 終了→終了、1 = 終了→開始、2 = 開始→終了、3 = 開始→開始。linkLag の単位は、lagFormat が何であっても 0.1 分である（lagFormat 7 は、日で表示することだけを言う）。1 日は project.minutesPerDay 分で、無ければ {{S-128}} 分 —— ラグが無ければ 0、2 日のラグは 2 × 1 日の分数 × 10（project.minutesPerDay が無ければ 2 × {{S-128}} × 10）。矢印が入ってこないタスクは predecessorLinks を持たない。
@@ -72,9 +73,9 @@
      - 矢羽根の形（>===>）: "chevron"
      - 細い線の矢印（--->）: "arrow"
      - 両端に点がある線（*----*）: "dumbbell"
-   - マイルストーンは taskShape を持たない。milestoneShape を "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug" から最も近いものにする。どれにも当たらない記号では milestoneShape を書かない。
+   - マイルストーンは taskShape を持たない。milestoneShape を "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug" から最も近いものにする。どれにも当たらない記号でも最も近いものを選び、「合わせきれなかったこと」に書く。マイルストーンは必ず milestoneShape を持つ。milestoneShape の無いマイルストーンを GRS は開かない。
    - fill は {"color": 塗りの色}、stroke は {"color": 輪郭の線の色, "widthPx": 輪郭の太さ}。どちらも原本の色から「色の合わせ方」に従って選ぶ。塗りが無い（輪郭だけの）バーは fill を、輪郭が無いバーは stroke を書かない。fill と stroke を両方とも書かないことはしない。
-   - 色のグラデーションは元の日程に合わせる:
+   - 色のグラデーションは元のスケジュールに合わせる:
      - 背景の色や透明へ薄れていくグラデーションは、濃い側の色を塗りにし、薄れる部分を 6. のスロープで表す。
      - 2 つの色のあいだのグラデーションは、バーの面積の広いほうの色（半々なら中央の色）を塗りにし、「合わせきれなかったこと」に書く。
    - 原本で最も多く使われているバーの色は、パレットの色の代わりに {"type": "theme"} にし、documentSettings.themeHue をその色に最も近い色相の名にする。名は "blue" "blueGreen" "green" "yellowGreen" "yellow" "orange" "red" "redPurple" "purple" "indigo" の 10 語。テーマの色はテーマの色相で描かれ、実績のバーや印の色もそれに揃う。原本がほぼ無彩色なら themeHue は "blue" のままにする。
@@ -83,7 +84,7 @@
 9. 担当（読み取れたときだけ）
    - scheduleData.resources に {"uid": 整数, "name": 担当名, "type": 1, "isCostResource": false}、scheduleData.assignments に {"uid": 整数, "taskUid": uid, "resourceUid": 担当の uid}。uid はタスクと別に 1 から振ってよい。
 10. project
-   - scheduleData.project の name と title に元の日程の題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日（無ければ書かない）を入れる。
+   - scheduleData.project の name と title に元のスケジュールの題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日（無ければ書かない）を入れる。
    - documentSettings.themeHue は 8. のとおり。
 
 # 画像を読むときの決まり
@@ -102,7 +103,7 @@
    - どのタスクも grs.taskGroupId と grs.style を持つ
    - predecessorUid、grs.taskGroupId、parentTaskUid、parentTaskGroupId、assignments の taskUid / resourceUid がすべて実在する
    - どのタスクグループも name を持つ
-   - finish が start より前のタスクが無い。マイルストーンは start と finish が同じで、taskShape を持たない
+   - finish が start より前のタスクが無い。マイルストーンは start と finish が同じで、milestoneShape を持ち、taskShape を持たない
    - スロープを持つタスクは rectangle か chevron で、finish を持ち、2 つのスロープの和が期間の暦日を超えない
    - 原本で同じ高さに横一列に並んでいた物（形状が違っても）は、その物だけが載る 1 つのタスクグループに入っている（その並びしか無い見出しのタスクグループを除く）。子のタスクグループの name は日本語 2 語まで・英語 3 語まで。タスクグループの深さは 3 まで
    - 色は「色の合わせ方」で許した形だけで、fill と stroke を両方とも書いていないものが無い

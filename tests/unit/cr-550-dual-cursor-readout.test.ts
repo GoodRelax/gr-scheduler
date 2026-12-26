@@ -30,7 +30,7 @@ import {
   tooltipsFromScreenView,
 } from '../../src/adapter/screen-renderer/tooltips'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
-import { showPointTip } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { showPointTip, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import {
   emptyScreenSession,
@@ -60,7 +60,7 @@ const IN_7_RIGHT =
 const IN_7_LEFT =
   '左へ返しても左端が窓の左端から `S-339` の内側に収まらないとき、`GRS` は、左端を窓の左端から `S-339` の位置に置くこと'
 const IN_7_BOTTOM =
-  '下端が窓の下端から `S-339` の内側に収まらないとき、`GRS` は、下端を点から `S-460` だけ上に揃えて、説明をポインターの上へ返すこと —— 説明は常にマウスカーソルの下に出し、下に収まらないときだけ上へ返す'
+  '下端が窓の下端から `S-339` の内側に収まらないとき、`GRS` は、下端を点から `S-460` だけ上に揃えて、説明をポインターの上へ返すこと —— 説明は常にポインターの下に出し、下に収まらないときだけ上へ返す'
 const IN_7_NOT_ABOVE =
   '上へ返しても上端が窓の上端から `S-339` の内側に収まらないとき、`GRS` は、説明を返さずに下に置くこと'
 // Why: CR-870 (BGQA21 Q7 = a) turned these two from "not shown" to "shown", and placed the tip below the readout.
@@ -198,7 +198,7 @@ const stageOf = (stored: Placed) => {
   const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(SCHEDULE, settings, regions)
   const axis = timeAxisOf(settings, regions)
-  const middleY = regions.taskGroupArea.y + regions.taskGroupArea.height / 2
+  const middleY = regions.taskGroupLanes.y + regions.taskGroupLanes.height / 2
   const pointOn = (year: number, month: number, day: number) => {
     const x = xFromDay(layout, { year, month, day })
     expect(dateAtX(axis, x), 'premise: the point stands on that day').toEqual({ year, month, day })
@@ -355,7 +355,7 @@ const drawnReadout = (at: { x: number; y: number }, room: { width: number; heigh
   }
   Object.defineProperty(layer, 'firstElementChild', { get: () => layer.children[0] ?? null })
   const readout: ScreenView['dualCursorReadout'] = { lines: ['a', 'b', 'c'], at }
-  showPointTip(host as unknown as Document, layer as unknown as HTMLElement, readout)
+  showPointTip(host as unknown as Document, layer as unknown as HTMLElement, readout, tooltipMarksOf())
   const shown = layer.children[0] as FakeNode | undefined
   expect(shown, 'premise: the readout is in the layer').toBeDefined()
   const style = shown!.style.replace(/\s/g, '')

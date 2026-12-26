@@ -317,7 +317,7 @@
   {
    "name": "RunDelayDiagnostics",
    "shape": "component",
-   "description": "Computes the delay diagnosis by the document calendar (UC-015).",
+   "description": "Computes the delay diagnosis by the Project Calendar (UC-015).",
    "remark": "UC-015"
   },
   {
@@ -703,6 +703,13 @@
   },
   {
    "source": "AdvanceScreenSession",
+   "target": "ApplyDocumentChange",
+   "arrow": "dependency",
+   "label": "write refusals",
+   "description": "reads the write refusal types to name the notice reason each one raises (CR-921)"
+  },
+  {
+   "source": "AdvanceScreenSession",
    "target": "ScreenState",
    "arrow": "dependency",
    "label": "carried types",
@@ -727,7 +734,7 @@
    "target": "Schedule",
    "arrow": "dependency",
    "label": "calendar draft",
-   "description": "builds the Holiday Settings draft from the document calendar and judges it as CM-39 does"
+   "description": "builds the Holiday Settings draft from the Project Calendar and judges it as CM-39 does"
   },
   {
    "source": "AdvanceScreenSession",

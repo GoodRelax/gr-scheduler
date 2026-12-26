@@ -11,6 +11,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
 import { delayDiagnosticsReportRows, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
+import { markRowOfName } from './cr-919-rows-of-names'
 
 // Why: the large sample before CR-790, frozen for the CR-651 / CR-716 sweeps; the shipped sample now shows one VS-6 (CR-790).
 const FIXTURE_DIR = join(process.cwd(), 'tests', 'fixtures')
@@ -47,9 +48,9 @@ const RANGE_PARENTS = 6
 const VS_6_PARENTS = NAMED_PARENTS.length + RANGE_PARENTS
 
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.markerStates.find((one) => one.uid === uid)?.row
+  ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 const vs6Uids = (report: DelayDiagnosticsReport): readonly number[] =>
-  report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)
+  report.findings.filter((one) => one.findingReason === 'parentProgressPointOutsideLeafDescendants').map((one) => one.taskUid)
 
 // Spec: T-315, DG-1, VS-6, T-311
 describe('CR-716 -- the rows the large sample is judged by', () => {
@@ -85,19 +86,19 @@ describe('CR-716 DX-8 -- the large sample before CR-790', () => {
   })
 
   it('DX-7: the count not analyzed equals the number of DG-1 tasks and is at least the VS-6 parents', () => {
-    const dg1 = report.markerStates.filter((one) => one.row === 'DG-1').length
-    expect(report.unreliableCount).toBe(dg1)
+    const dg1 = report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
+    expect(report.unreliableTaskCount).toBe(dg1)
     expect(dg1).toBeGreaterThanOrEqual(VS_6_PARENTS)
   })
 
-  it('DT-1: every VS-6 parent is listed as DG-1 and not as doubtful; its reason carries VS-6', () => {
+  it('DT-1: every VS-6 parent is listed as DG-1 and not as suspicion; its reason carries VS-6', () => {
     const document = sampleDocument(LARGE_FILE)
     const rows = delayDiagnosticsReportRows(report, document.scheduleData)
     for (const uid of parents) {
       const row = rows.find((one) => one.taskUid === uid)
       expect(row?.status, `uid ${uid}`).toBe('DG-1')
       const findings = row?.reason.kind === 'unreliable' ? row.reason.findings : []
-      expect(findings.map((one) => one.row), `uid ${uid}`).toContain('VS-6')
+      expect(findings.map((one) => one.findingReason), `uid ${uid}`).toContain('parentProgressPointOutsideLeafDescendants')
     }
   })
 })

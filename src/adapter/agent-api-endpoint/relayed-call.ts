@@ -8,6 +8,8 @@
 import {
   messageOf,
   type AgentApi,
+  type DelayDiagnosisPartName,
+  type DocumentPartName,
   type ExportOutcome,
   type ImportSource,
   type TableWindowName,
@@ -22,13 +24,13 @@ type DocumentStamp = WriteRequest['expectedStamp']
 export interface RelayedParams {
   pageAgentApiVersion: {}
   newestKnownGrsJsonVersion: {}
-  readDocument: { includesPassthrough: boolean; taskUids: readonly number[]; parts: readonly string[] }
+  readDocument: { includesPassthrough: boolean; taskUids: readonly number[]; parts: readonly DocumentPartName[] }
   readStamp: {}
   readSelection: {}
   readSearchRows: { word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
   readTableRows: { table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'; word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
   readDrawnTasks: {}
-  readDelayDiagnosis: { parts: readonly string[]; limit: number }
+  readDelayDiagnosis: { parts: readonly DelayDiagnosisPartName[]; limit: number }
   applyCommands: { request: WriteRequest }
   importDocument: { source: ImportSource }
   requestOpenFile: {}
@@ -139,7 +141,7 @@ function answerWatch(api: AgentApi, sendNotice: (notice: unknown) => void): Rela
 /** @purity non-pure */
 async function answerPng(api: AgentApi): Promise<RelayedAnswer> {
   const exported: ExportOutcome<Uint8Array> = await api.exportPng()
-  return { result: exported.isAccepted ? { isAccepted: true, value: base64Of(exported.value) } : exported }
+  return { result: exported.isAccepted ? { isAccepted: true, exportedContent: base64Of(exported.exportedContent) } : exported }
 }
 
 /** @purity non-pure */

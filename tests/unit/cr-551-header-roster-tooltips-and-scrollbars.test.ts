@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { ScreenPart, ScreenSurface, ScreenView, Tooltip } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
-import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { keepTooltipsInside, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { byRole, selfAndDescendants, surfaceOf, wire, type FakeElement, type Stage } from '../fixtures/fake-browser'
 import { pointerOf, taskGroupDocument, SCREEN } from './cr-541-stage'
@@ -189,11 +189,12 @@ function shown(anchorLeft: number, windowWidth: number, tipWidth: number): FakeN
   const anchor = nodeOf(ANCHOR_WIDTH)
   anchor.rect = { left: anchorLeft, top: 10, right: anchorLeft + ANCHOR_WIDTH, bottom: 34 }
   const tip: Tooltip = { anchor: { kind: 'icon', icon: 'IC-22' }, text: 'a description of the icon', assignment: null }
-  const element = tooltipElement(host as unknown as Document, tip, () => anchor as unknown as HTMLElement) as unknown as FakeNode
+  const marks = tooltipMarksOf()
+  const element = tooltipElement(host as unknown as Document, tip, () => anchor as unknown as HTMLElement, marks) as unknown as FakeNode
   const layer = nodeOf(windowWidth)
   layer.rect = { left: 0, top: 0, right: windowWidth, bottom: 700 }
   layer.children = [element]
-  keepTooltipsInside(layer as unknown as HTMLElement)
+  keepTooltipsInside(layer as unknown as HTMLElement, marks)
   return element
 }
 
@@ -235,9 +236,9 @@ describe('IN-7 (table T-028) -- tooltips', () => {
 })
 
 const FR_051_BAND_TO_BAR = '`GRS` は、`canvasPadding` の余白にも、タスクグループの帯の地を、縦の `Scrollbars` の左端まで続けて塗ること。'
-const FR_051_NOT_IN_VERTICAL = '`GRS` は、タスクグループの帯の地も日程の形も、縦の `Scrollbars` の帯の中へ描かないこと。'
+const FR_051_NOT_IN_VERTICAL = '`GRS` は、タスクグループの帯の地もスケジュールの形も、縦の `Scrollbars` の帯の中へ描かないこと。'
 const FR_051_BOTTOM = '`GRS` は、横の `Scrollbars` を、`GRS` が占める画面の下端に接して置くこと。'
-const FR_051_NOT_IN_HORIZONTAL = '`GRS` は、日程（タスクグループの帯・形・罫線）を、横の `Scrollbars` の帯の中へ描かないこと。'
+const FR_051_NOT_IN_HORIZONTAL = '`GRS` は、スケジュール（タスクグループの帯・形・罫線）を、横の `Scrollbars` の帯の中へ描かないこと。'
 
 interface Box {
   readonly x: number
@@ -328,7 +329,7 @@ describe('FR-051 -- the scrollbar bands', () => {
   })
 
   // Spec: IMPS-1772
-  it('FR-051: タスクグループの帯の地も日程の形も、縦の Scrollbars の帯の中へ描いてはならない', () => {
+  it('FR-051: タスクグループの帯の地もスケジュールの形も、縦の Scrollbars の帯の中へ描いてはならない', () => {
     // Spec: FR-051
     const built = manyTaskGroups()
     const vertical = built.view().frame.scrollbars.find((one) => one.axis === 'vertical')?.track as Box
@@ -338,7 +339,7 @@ describe('FR-051 -- the scrollbar bands', () => {
   })
 
   // Spec: IMPS-1774
-  it('FR-051: 日程（タスクグループの帯・形・罫線）を横の Scrollbars の帯の中へ描いてはならない', () => {
+  it('FR-051: スケジュール（タスクグループの帯・形・罫線）を横の Scrollbars の帯の中へ描いてはならない', () => {
     // Spec: FR-051
     const built = manyTaskGroups()
     const horizontal = built.view().frame.scrollbars.find((one) => one.axis === 'horizontal')?.track as Box

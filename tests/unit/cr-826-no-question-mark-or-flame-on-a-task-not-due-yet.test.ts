@@ -74,9 +74,9 @@ describe('CR-826 FR-133 / DW-3 -- a milestone with no predecessor', () => {
   it('the premise: each milestone is a DW-3 wall and DG-1 in DX-8', () => {
     for (const uid of [MILESTONE_LATE, MILESTONE_EARLY, MILESTONE_SAME]) {
       const report = diagnose(dw3Document(uid))
-      expect(report.walls.some((one) => one.row === 'DW-3' && one.causeUid === uid), `DW-3 for ${uid}`).toBe(true)
+      expect(report.diagnosisBlockers.some((one) => one.causeType === 'milestoneWithoutPredecessor' && one.causeTaskUid === uid), `DW-3 for ${uid}`).toBe(true)
       expect(markOf(report, uid), `DX-8 for ${uid}`).toBe('DG-1')
-      expect(report.unreliableCount).toBe(dg1Count(report))
+      expect(report.unreliableTaskCount).toBe(dg1Count(report))
     }
   })
 
@@ -151,7 +151,7 @@ describe('CR-826 T-315 -- DG-2, DG-3 on due tasks are kept; DG-4 is never a draw
     const report = diagnose(document)
     const rewritten: DelayDiagnosticsReport = {
       ...report,
-      markerStates: report.markerStates.map((one) => (one.uid === NOT_DUE ? { uid: one.uid, row: 'DG-2' as const } : one)),
+      diagnosisMarks: report.diagnosisMarks.map((one) => (one.taskUid === NOT_DUE ? { taskUid: one.taskUid, diagnosisMark: 'bottleneck' as const } : one)),
     }
     expect(drawn(document, rewritten).has(NOT_DUE)).toBe(false)
   })

@@ -160,13 +160,13 @@ const regionsOf = (
     width: screen.width,
     height: screen.height - screen.appHeaderHeight,
   }
-  const taskGroupAreaWidth =
+  const taskGroupLanesWidth =
     canvas.width -
     SETTINGS_CONSTANTS.canvasPadding -
     panelWidthPx -
     PROPERTIES_PANEL_WIDTH -
     screen.scrollbarThickness
-  const taskGroupAreaHeight =
+  const taskGroupLanesHeight =
     canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
   return {
     appHeader: header,
@@ -180,7 +180,7 @@ const regionsOf = (
     timeRuler: {
       x: canvas.x + panelWidthPx,
       y: canvas.y,
-      width: taskGroupAreaWidth,
+      width: taskGroupLanesWidth,
       height: rulerHeightPx,
     },
     propertiesPanel: {
@@ -189,11 +189,11 @@ const regionsOf = (
       width: PROPERTIES_PANEL_WIDTH,
       height: canvas.height,
     },
-    taskGroupArea: {
+    taskGroupLanes: {
       x: canvas.x + panelWidthPx,
       y: canvas.y + rulerHeightPx,
-      width: taskGroupAreaWidth,
-      height: taskGroupAreaHeight,
+      width: taskGroupLanesWidth,
+      height: taskGroupLanesHeight,
     },
   }
 }
@@ -253,7 +253,7 @@ const dividersOf = (regions: ScreenRegions): readonly PanelDivider[] => {
 
 // Spec: EP-10, SC-4
 const scrollbarsOf = (regions: ScreenRegions): readonly Scrollbar[] => {
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   const bar = SCREEN.scrollbarThickness
   return [
     {
@@ -310,7 +310,7 @@ const rowOf = (
   ...taskGroupNameFont(depth),
   wholeLabel: label,
   isLabelTruncated: false,
-  expander: { canOpen: true, canClose: true, canCloseBelow: false },
+  taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
   isPinned: false,
   isSelected: false,
 })
@@ -733,7 +733,7 @@ const T_076_ROWS: readonly {
     id: 'EP-5',
     part: "Task Group Lanes's contents (U-1 .. U-46)",
     expectation: 'arrives',
-    holds: (assembledSvg) => assembledSvg.pictureCount === 1 && !hasRect(assembledSvg, assembledSvg.scene.regions.taskGroupArea),
+    holds: (assembledSvg) => assembledSvg.pictureCount === 1 && !hasRect(assembledSvg, assembledSvg.scene.regions.taskGroupLanes),
   },
   {
     id: 'EP-6',
@@ -850,14 +850,14 @@ describe('FR-080 -- a part left out leaves a gap, it does not move its neighbors
 
   it('draws the same geometry whether or not the parts it leaves out are there', async () => {
     // Why: the controls are spent, not removed: HF-1 places them on every task
-    // group, so the expander is not nullable; only armed or spent may vary.
+    // group, so taskGroupButtons is not nullable; only armed or spent may vary.
     const withEverything = await exportedOf(TALL_SCENE)
     const bare = await exportedOf(
       sceneOf(
         viewOf(
           TALL_TASK_GROUPS.map((row) => ({
             ...row,
-            expander: { canOpen: false, canClose: false, canCloseBelow: false },
+            taskGroupButtons: { canOpen: false, canClose: false, canCloseBelow: false },
             canOpenOneLevel: false,
             canAddChildTaskGroup: false,
             isPinned: false,

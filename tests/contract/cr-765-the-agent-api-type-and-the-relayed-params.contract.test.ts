@@ -31,7 +31,8 @@ import type {
 } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import type { RelayedParams } from '../../src/adapter/agent-api-endpoint/relayed-call'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Selection } from '../../src/entity/document-model/selection/selection'
+import type { Selection } from '../../src/adapter/agent-api-endpoint/selection-answer'
+import type { DelayDiagnosisPartName, DocumentPartName } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import { printedMembers } from './cr-765-printed-tables'
 import { unbroken } from './spec-table'
 
@@ -58,10 +59,10 @@ const noNotice = (): void => undefined
 describe('AM-1 and AG-1: the version the AgentApi hands out is the one the table prints', () => {
   // Spec: IMPS-1059
   it('pageAgentApiVersion is the semver the prose of T-107 gives and the manuscript declares (JDG-2741, CR-905)', () => {
-    expect(installAgentApi(stubbedWiring).pageAgentApiVersion).toBe('1.1.0')
-    expect(MANUSCRIPT.version).toBe('1.1.0')
+    expect(installAgentApi(stubbedWiring).pageAgentApiVersion).toBe('2.0.0')
+    expect(MANUSCRIPT.version).toBe('2.0.0')
     expect(MANUSCRIPT.version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
-    expect(PRINTED).toContain('いまの版は `1.1.0` である（`AM-1` が返す値）')
+    expect(PRINTED).toContain('いまの版は `2.0.0` である（`AM-1` が返す値）')
   })
 
   it('newestKnownGrsJsonVersion is the format version the page was wired with (AM-2)', () => {
@@ -134,10 +135,12 @@ describe('the AgentApi type, member by member (T-107)', () => {
     expectTypeOf<ReturnType<AgentApi['readSearchRows']>>().toEqualTypeOf<SearchWindowPage>()
     expectTypeOf<ReturnType<AgentApi['readDrawnTasks']>>().toEqualTypeOf<DrawnTasks>()
     expectTypeOf<ReturnType<AgentApi['readDelayDiagnosis']>>().toEqualTypeOf<DelayDiagnosisReport>()
-    // Spec: AM-3, AM-25
+    // Spec: AM-3, AM-25, AV-42
     expectTypeOf<Parameters<AgentApi['readDocument']>>().toEqualTypeOf<
-      [includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]]
+      [includesPassthrough: boolean, taskUids: readonly number[], parts: readonly DocumentPartName[]]
     >()
+    // Spec: AM-19, AV-43
+    expectTypeOf<Parameters<AgentApi['readDelayDiagnosis']>>().toEqualTypeOf<[parts: readonly DelayDiagnosisPartName[], limit: number]>()
     expectTypeOf<Parameters<AgentApi['readSearchRows']>>().toEqualTypeOf<
       [word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number]
     >()
@@ -182,9 +185,7 @@ describe('the AgentApi type, member by member (T-107)', () => {
       | 'waitedSeconds'
       | 'fileName'
       | 'existingFilePath'
-      | 'saveFolder'
-      | 'sentName'
-      | 'replacementName'
+      | 'saveFolderPath'
       | 'converterUrl'
       | 'newestKnownGrsJsonVersion'
       | 'oldestReadableGrsJsonVersion'
@@ -207,7 +208,7 @@ describe('RelayedParams: what the relay carries to each member is the argument c
     expectTypeOf<RelayedParams['readDocument']>().toEqualTypeOf<{
       includesPassthrough: boolean
       taskUids: readonly number[]
-      parts: readonly string[]
+      parts: readonly DocumentPartName[]
     }>()
     expectTypeOf<RelayedParams['readSearchRows']>().toEqualTypeOf<{
       word: string
@@ -219,7 +220,7 @@ describe('RelayedParams: what the relay carries to each member is the argument c
     expectTypeOf<RelayedParams['importDocument']>().toEqualTypeOf<{ source: ImportSource }>()
     expectTypeOf<RelayedParams['focusTask']>().toEqualTypeOf<{ taskUid: number }>()
     expectTypeOf<RelayedParams['showOnlyTasks']>().toEqualTypeOf<{ taskUids: readonly number[] }>()
-    expectTypeOf<RelayedParams['readDelayDiagnosis']>().toEqualTypeOf<{ parts: readonly string[]; limit: number }>()
+    expectTypeOf<RelayedParams['readDelayDiagnosis']>().toEqualTypeOf<{ parts: readonly DelayDiagnosisPartName[]; limit: number }>()
     expectTypeOf<RelayedParams['applyFixProposals']>().toEqualTypeOf<{ expectedStamp: Stamp; fixProposalKeys: readonly string[] }>()
     expectTypeOf<RelayedParams['runDelayDiagnosis']>().toEqualTypeOf<{}>()
     expectTypeOf<RelayedParams['closeWindow']>().toEqualTypeOf<{ tableWindow: TableWindowName }>()

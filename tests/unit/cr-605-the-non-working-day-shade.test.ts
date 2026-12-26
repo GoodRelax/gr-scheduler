@@ -36,7 +36,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Spec: FR-054
 const FR_054_POINTER = '`GRS` は、非稼働日を 表 T-343 に従って描くこと。'
 // Spec: OD-1
-const OD_1_RULE = '`GRS` は、本要求が決める文書の暦で、稼働日でない日を塗ること。'
+const OD_1_RULE = '`GRS` は、本要求が決めるプロジェクトカレンダーで、稼働日でない日を塗ること。'
 const OD_1_BOTH = '曜日の稼働（`WeekDay`）と、繰り返しの無い例外日（`Exception`、`_assets/fig-erd-detail.md` の `AT-82`）の両方に従う。'
 const OD_1_RECURRING = '⚠️ 繰り返しの例外日は実日付へ展開しない（表 T-606 の `IMPS-758`）ので、塗らない。'
 const OD_1_WORKING = '⭐ 稼働にする例外日（`dayWorking` が真）は、週末でも塗らない'
@@ -50,7 +50,7 @@ const OD_3_EXTENT = '`GRS` は、`Task Group Lanes`（`_assets/tbl-glossary.md` 
 const OD_3_PINNED = 'ピン止めしたタスクグループ（`U-46`）の上も塗る。'
 const OD_3_NOT_RULER = '`GRS` は、`Time Ruler`（`U-19`）の帯を塗らないこと'
 // Spec: OD-4
-const OD_4_ORDER = '`GRS` は、非稼働日の塗りを、タスクグループの帯とタスクグループの色（`FR-042`）の上、日付罫線（`U-17`）・グループ罫線（`U-18`）と日程の図形の下に描くこと'
+const OD_4_ORDER = '`GRS` は、非稼働日の塗りを、タスクグループの帯とタスクグループの色（`FR-042`）の上、日付罫線（`U-17`）・タスクグループ罫線（`U-18`）とスケジュールの図形の下に描くこと'
 // Spec: OD-5
 const OD_5_COLOR = '`GRS` は、非稼働日を `_assets/tbl-settings.md` の 表 T-236 の `S-450` で塗ること。'
 // Spec: OD-6
@@ -178,7 +178,7 @@ const scheduleWith = (wish: Wish = {}): Schedule => {
 interface Frame {
   readonly scheduleData: Schedule
   readonly layout: ScheduleLayout
-  readonly taskGroupArea: ScreenRect
+  readonly taskGroupLanes: ScreenRect
   readonly timeRuler: ScreenRect
   readonly svg: (picture?: 'screen' | 'export', preference?: 'light' | 'dark') => string
 }
@@ -209,11 +209,11 @@ const frameOf = (tier: Tier, schedule: Schedule, over: Readonly<Record<string, u
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = emptySelection()
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
-  const rects = regions as unknown as { taskGroupArea: ScreenRect; timeRuler: ScreenRect }
+  const rects = regions as unknown as { taskGroupLanes: ScreenRect; timeRuler: ScreenRect }
   return {
     scheduleData: schedule,
     layout,
-    taskGroupArea: rects.taskGroupArea,
+    taskGroupLanes: rects.taskGroupLanes,
     timeRuler: rects.timeRuler,
     svg: (picture = 'screen', preference = 'light') =>
       svgFromSchedule(schedule, settings, layout, geometry, regions, selection, picture, {
@@ -317,7 +317,7 @@ const offByException = (exceptions: readonly ExceptionRow[]): ((at: CalendarDay)
   exceptions.some((row) => row.dayWorking === false && isNonRecurringException(row) && covers(row, at))
 
 const expectedRunsOf = (frame: Frame, svg: string, shaded: (at: CalendarDay) => boolean): readonly Run[] => {
-  const left = frame.taskGroupArea.x
+  const left = frame.taskGroupLanes.x
   const right = bandRightOf(svg)
   const first = dateAtX(frame.layout, left)
   const last = dateAtX(frame.layout, right)
@@ -327,14 +327,14 @@ const expectedRunsOf = (frame: Frame, svg: string, shaded: (at: CalendarDay) => 
   let open: { x0: number; x1: number } | null = null
   for (let at = plus(first, -2); utcOf(at) <= utcOf(plus(last, 2)); at = plus(at, 1)) {
     if (!shaded(at)) {
-      if (open !== null) out.push({ ...open, y0: frame.taskGroupArea.y, y1: frame.taskGroupArea.y + frame.taskGroupArea.height })
+      if (open !== null) out.push({ ...open, y0: frame.taskGroupLanes.y, y1: frame.taskGroupLanes.y + frame.taskGroupLanes.height })
       open = null
       continue
     }
     const x = xFromDay(frame.layout, at)
     open = open === null ? { x0: x, x1: x + px } : { x0: open.x0, x1: x + px }
   }
-  if (open !== null) out.push({ ...open, y0: frame.taskGroupArea.y, y1: frame.taskGroupArea.y + frame.taskGroupArea.height })
+  if (open !== null) out.push({ ...open, y0: frame.taskGroupLanes.y, y1: frame.taskGroupLanes.y + frame.taskGroupLanes.height })
   return out
     .map((one) => ({ ...one, x0: Math.max(one.x0, left), x1: Math.min(one.x1, right) }))
     .filter((one) => one.x1 - one.x0 > ROUND)
@@ -467,7 +467,7 @@ describe('OD-2 -- the ruler tier decides how much is shaded', () => {
 
   it(`「${OD_2_YEAR}」 at the year tier nothing is shaded, exceptions in view included`, () => {
     const frame = tierFrame('year')
-    const first = dateAtX(frame.layout, frame.taskGroupArea.x)
+    const first = dateAtX(frame.layout, frame.taskGroupLanes.x)
     expect(first === null ? Number.NaN : utcOf(first), 'premise: the exceptions are in view').toBeLessThanOrEqual(
       utcOf(dayFromText(SHUTDOWN.fromDate)),
     )
@@ -490,9 +490,9 @@ describe('OD-3 -- where the shade stands', () => {
       const runs = runsOf(shadeOf(frame.svg()))
       expect(runs.length, 'premise: something is shaded').toBeGreaterThan(0)
       for (const one of runs) {
-        expect(Math.abs(one.y0 - frame.taskGroupArea.y), 'top of the Task Group Lanes').toBeLessThanOrEqual(ROUND)
-        expect(Math.abs(one.y1 - (frame.taskGroupArea.y + frame.taskGroupArea.height)), 'bottom of the Task Group Lanes').toBeLessThanOrEqual(ROUND)
-        expect(one.x0, 'not left of the Task Group Lanes').toBeGreaterThanOrEqual(frame.taskGroupArea.x - ROUND)
+        expect(Math.abs(one.y0 - frame.taskGroupLanes.y), 'top of the Task Group Lanes').toBeLessThanOrEqual(ROUND)
+        expect(Math.abs(one.y1 - (frame.taskGroupLanes.y + frame.taskGroupLanes.height)), 'bottom of the Task Group Lanes').toBeLessThanOrEqual(ROUND)
+        expect(one.x0, 'not left of the Task Group Lanes').toBeGreaterThanOrEqual(frame.taskGroupLanes.x - ROUND)
       }
     })
   }
@@ -514,7 +514,7 @@ describe('OD-3 -- where the shade stands', () => {
   it(`「${OD_3_NOT_RULER}」 no run reaches into the Time Ruler band`, () => {
     const frame = tierFrame('yearMonthDayWeekday')
     const ruler = frame.timeRuler
-    expect(ruler.y + ruler.height, 'premise: the ruler sits above the Task Group Lanes').toBeLessThanOrEqual(frame.taskGroupArea.y + ROUND)
+    expect(ruler.y + ruler.height, 'premise: the ruler sits above the Task Group Lanes').toBeLessThanOrEqual(frame.taskGroupLanes.y + ROUND)
     for (const one of runsOf(shadeOf(frame.svg()))) {
       const overlap = Math.min(one.y1, ruler.y + ruler.height) - Math.max(one.y0, ruler.y)
       expect(overlap, 'shade inside the ruler band').toBeLessThanOrEqual(ROUND)

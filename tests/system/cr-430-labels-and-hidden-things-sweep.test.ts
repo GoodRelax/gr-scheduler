@@ -169,7 +169,7 @@ interface Scene {
   readonly turn: Turn
   readonly drawn: TaskGeometry | null
   readonly geometry: DrawnGeometry
-  readonly taskGroupArea: Box
+  readonly taskGroupLanes: Box
 }
 
 const sceneOf = (turn: Turn): Scene => {
@@ -179,12 +179,12 @@ const sceneOf = (turn: Turn): Scene => {
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const drawn = geometry.tasks.find((one) => one.taskUid === TASK_UID) ?? null
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   return {
     turn,
     drawn,
     geometry,
-    taskGroupArea: { x0: area.x, x1: area.x + area.width, y0: area.y, y1: area.y + area.height },
+    taskGroupLanes: { x0: area.x, x1: area.x + area.width, y0: area.y, y1: area.y + area.height },
   }
 }
 
@@ -227,7 +227,7 @@ const dummyBoxesOf = (drawn: TaskGeometry): readonly Box[] =>
   }))
 
 const bandOf = (scene: Scene): Box | null => {
-  if (scene.drawn === null) return scene.taskGroupArea
+  if (scene.drawn === null) return scene.taskGroupLanes
   const parts: Box[] = labelBoxesOf(scene).map(([, box]) => box)
   for (const bar of [scene.drawn.plan, scene.drawn.actual, scene.drawn.milestoneFigure]) {
     const box = barBox(bar)
@@ -238,10 +238,10 @@ const bandOf = (scene: Scene): Box | null => {
   const margin = 16
   return {
     // Why: from the task group area's own edge: at S-54 with the constant S-1 an early actual is under 1 px wide there.
-    x0: Math.max(Math.min(...parts.map((one) => one.x0)) - margin, scene.taskGroupArea.x0),
-    x1: Math.min(Math.max(...parts.map((one) => one.x1)) + margin, scene.taskGroupArea.x1 - 1),
-    y0: Math.max(Math.min(...parts.map((one) => one.y0)) - margin, scene.taskGroupArea.y0 + 1),
-    y1: Math.min(Math.max(...parts.map((one) => one.y1)) + margin, scene.taskGroupArea.y1 - 1),
+    x0: Math.max(Math.min(...parts.map((one) => one.x0)) - margin, scene.taskGroupLanes.x0),
+    x1: Math.min(Math.max(...parts.map((one) => one.x1)) + margin, scene.taskGroupLanes.x1 - 1),
+    y0: Math.max(Math.min(...parts.map((one) => one.y0)) - margin, scene.taskGroupLanes.y0 + 1),
+    y1: Math.min(Math.max(...parts.map((one) => one.y1)) + margin, scene.taskGroupLanes.y1 - 1),
   }
 }
 
@@ -305,7 +305,7 @@ const touches = (a: Box, b: Box): boolean => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y
 // Why: the frame clips the scrolling layer to the task group area, so a figure wholly outside it is not drawn and has no
 // grab area; the display setting alone would ask FR-104 about a bar off screen (at the top zoom a day is over 1000 px).
 const showsInFrame = (scene: Scene, family: string): boolean =>
-  scene.drawn !== null && inkOf(scene.drawn, family).some((box) => touches(box, scene.taskGroupArea))
+  scene.drawn !== null && inkOf(scene.drawn, family).some((box) => touches(box, scene.taskGroupLanes))
 
 // Spec: FR-104, FR-108, FR-018
 const wantedIn = (scene: Scene): readonly string[] => {

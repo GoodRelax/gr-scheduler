@@ -124,9 +124,9 @@ function diagnose(document: Document): DelayDiagnosticsReport {
 type Finding = DelayDiagnosticsReport['findings'][number]
 
 const vs6Of = (report: DelayDiagnosticsReport): readonly Finding[] =>
-  report.findings.filter((one) => one.row === 'VS-6')
+  report.findings.filter((one) => one.findingReason === 'parentProgressPointOutsideLeafDescendants')
 const vs6On = (report: DelayDiagnosticsReport, uid: number): readonly Finding[] =>
-  vs6Of(report).filter((one) => one.uid === uid)
+  vs6Of(report).filter((one) => one.taskUid === uid)
 const valuesOf = (finding: Finding | undefined): Loose =>
   ((finding as unknown as { values?: Loose } | undefined)?.values ?? {}) as Loose
 
@@ -197,7 +197,7 @@ describe('CR-651 -- the rows these cases are driven by', () => {
     ['T-311', 'VS-6', '観点', '親が頂点を打たないときは判じない'],
     ['T-311', 'VS-6', '観点', '子を持つ配下の点は数えない'],
     // Why: CR-710 counts the distance in working minutes and holds it against S-487 x minutesPerDay.
-    ['T-311', 'VS-6', '観点', '外れは文書の暦（`FR-054`）の稼働時間の分で、親の点から外れた側の端の点まで数え'],
+    ['T-311', 'VS-6', '観点', '外れはプロジェクトカレンダー（`FR-054`）の稼働時間の分で、親の点から外れた側の端の点まで数え'],
     ['T-022', 'PL-3', '頂点', 'もし `resume` < 基準日 の場合、`GRS` は、`resume` に頂点を打つこと。'],
     ['T-022', 'PL-4', '頂点', 'もし `start` < 基準日 の場合、`GRS` は、`start` に頂点を打つこと。'],
     ['T-108', 'CM-111', '正', '`FR-131`'],
@@ -265,23 +265,23 @@ describe('CR-651 FR-014 T-022 -- progressPointDayOf answers the day the vertex i
 })
 
 describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its leaves', () => {
-  it('VS-6 left by more than S-487: one finding on the parent, kind suspicion, layer 4', () => {
+  it('VS-6 left by more than S-487: one finding on the parent, kind suspicion, fix stage index 3 (layer 4)', () => {
     const report = diagnose(LEFT_PARENT(S_487_DEFAULT))
-    expect(vs6Of(report).map((one) => one.uid)).toEqual([G])
+    expect(vs6Of(report).map((one) => one.taskUid)).toEqual([G])
     const finding = vs6On(report, G)[0]
-    expect(finding?.kind).toBe('suspicion')
-    expect(finding?.layer).toBe(4)
+    expect(finding?.findingType).toBe('suspicion')
+    expect(finding?.fixStageIndex).toBe(3)
   })
 
   it('VS-6 values: parentPoint, leftmost and rightmost point and uid, working days outside, tolerance', () => {
     const values = valuesOf(vs6On(diagnose(LEFT_PARENT(S_487_DEFAULT)), G)[0])
-    expect(dayText(values['parentPoint'])).toBe(D(5, 6))
-    expect(dayText(values['leftmostPoint'])).toBe(D(5, 12))
-    expect(values['leftmostUid']).toBe(C1)
-    expect(dayText(values['rightmostPoint'])).toBe(D(5, 19))
-    expect(values['rightmostUid']).toBe(C2)
+    expect(dayText(values['parentPointDay'])).toBe(D(5, 6))
+    expect(dayText(values['leftmostPointDay'])).toBe(D(5, 12))
+    expect(values['leftmostTaskUid']).toBe(C1)
+    expect(dayText(values['rightmostPointDay'])).toBe(D(5, 19))
+    expect(values['rightmostTaskUid']).toBe(C2)
     expect(outsideDaysOf(values)).toBe(LEFT_WORKING_DAYS)
-    expect(values['parentTaskProgressToleranceDays']).toBe(S_487_DEFAULT)
+    expect(values['parentTaskProgressToleranceWorkingDays']).toBe(S_487_DEFAULT)
   })
 
   it('VS-6 FR-054: the gap is counted in working days of the document calendar (a weekend inside it)', () => {
@@ -298,11 +298,11 @@ describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its
 
   it('VS-6 right side: the parent point right of the rightmost leaf by more than the tolerance', () => {
     const report = diagnose(RIGHT_PARENT(S_487_DEFAULT))
-    expect(vs6Of(report).map((one) => one.uid)).toEqual([G])
+    expect(vs6Of(report).map((one) => one.taskUid)).toEqual([G])
     const values = valuesOf(vs6On(report, G)[0])
-    expect(dayText(values['parentPoint'])).toBe(D(5, 20))
-    expect(dayText(values['rightmostPoint'])).toBe(D(5, 13))
-    expect(values['rightmostUid']).toBe(C2)
+    expect(dayText(values['parentPointDay'])).toBe(D(5, 20))
+    expect(dayText(values['rightmostPointDay'])).toBe(D(5, 13))
+    expect(values['rightmostTaskUid']).toBe(C2)
     expect(outsideDaysOf(values)).toBe(RIGHT_WORKING_DAYS)
     expect(vs6On(diagnose(RIGHT_PARENT(RIGHT_WORKING_DAYS - 1)), G)).toHaveLength(1)
   })
@@ -334,11 +334,11 @@ describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its
   })
 
   // Spec: IMPS-571
-  it('VS-6 S-487 is read from Project.parentTaskProgressToleranceDays: raising it takes the finding away', () => {
+  it('VS-6 S-487 is read from Project.parentTaskProgressToleranceWorkingDays: raising it takes the finding away', () => {
     const document = LEFT_PARENT(S_487_DEFAULT)
     expect(vs6On(diagnose(document), G)).toHaveLength(1)
     expect(vs6On(diagnose(withTolerance(document, 1000)), G)).toHaveLength(0)
-    expect(valuesOf(vs6On(diagnose(withTolerance(document, 2)), G)[0])['parentTaskProgressToleranceDays']).toBe(2)
+    expect(valuesOf(vs6On(diagnose(withTolerance(document, 2)), G)[0])['parentTaskProgressToleranceWorkingDays']).toBe(2)
   })
 })
 
@@ -355,8 +355,8 @@ describe('CR-651 T-311 VS-6 -- which descendants give a point', () => {
     const found = vs6On(diagnose(document), G)
     expect(found).toHaveLength(1)
     const values = valuesOf(found[0])
-    expect(dayText(values['leftmostPoint'])).toBe(STATUS_DAY)
-    expect(dayText(values['rightmostPoint'])).toBe(STATUS_DAY)
+    expect(dayText(values['leftmostPointDay'])).toBe(STATUS_DAY)
+    expect(dayText(values['rightmostPointDay'])).toBe(STATUS_DAY)
     expect(outsideDaysOf(values)).toBe(5)
   })
 
@@ -388,16 +388,16 @@ describe('CR-651 T-311 VS-6 -- which descendants give a point', () => {
       { id: 'r4', parentId: 'r1', tasks: [inProgress(B2, 'Leaf two', S(5, 3), F(5, 14), F(5, 12), { parentTaskUid: B })] },
     ])
     const report = diagnose(document)
-    expect(vs6Of(report).map((one) => one.uid).sort()).toEqual([A, B])
+    expect(vs6Of(report).map((one) => one.taskUid).sort()).toEqual([A, B])
     const ofA = valuesOf(vs6On(report, A)[0])
-    expect(dayText(ofA['leftmostPoint'])).toBe(D(5, 12))
-    expect(ofA['leftmostUid']).toBe(B1)
-    expect(dayText(ofA['rightmostPoint'])).toBe(D(5, 18))
-    expect(ofA['rightmostUid']).toBe(A1)
+    expect(dayText(ofA['leftmostPointDay'])).toBe(D(5, 12))
+    expect(ofA['leftmostTaskUid']).toBe(B1)
+    expect(dayText(ofA['rightmostPointDay'])).toBe(D(5, 18))
+    expect(ofA['rightmostTaskUid']).toBe(A1)
     expect(outsideDaysOf(ofA)).toBe(5)
     const ofB = valuesOf(vs6On(report, B)[0])
-    expect(dayText(ofB['rightmostPoint'])).toBe(D(5, 13))
-    expect(ofB['rightmostUid']).toBe(B2)
+    expect(dayText(ofB['rightmostPointDay'])).toBe(D(5, 13))
+    expect(ofB['rightmostTaskUid']).toBe(B2)
   })
 })
 
@@ -436,7 +436,7 @@ describe('CR-651 T-311 VS-6 -- parents that are not judged', () => {
 // Why: CR-716 retired the cases "VS-6 paints no marker" -- T-315 DG-1 now names the VS-6 parent.
 describe('CR-651 FR-131 VS-6 is a doubt', () => {
   it('VS-6 every VS-6 finding is a suspicion, never a contradiction', () => {
-    for (const finding of vs6Of(diagnose(RIGHT_PARENT(S_487_DEFAULT)))) expect(finding.kind).toBe('suspicion')
+    for (const finding of vs6Of(diagnose(RIGHT_PARENT(S_487_DEFAULT)))) expect(finding.findingType).toBe('suspicion')
   })
 })
 
@@ -481,7 +481,7 @@ const describeFound = (found: readonly Finding[]): string =>
   found
     .map((one) => {
       const values = valuesOf(one)
-      return `${one.uid}:${dayText(values['parentPoint'])}/${dayText(values['leftmostPoint'])}..${dayText(values['rightmostPoint'])}:${String(outsideDaysOf(values))}`
+      return `${one.taskUid}:${dayText(values['parentPointDay'])}/${dayText(values['leftmostPointDay'])}..${dayText(values['rightmostPointDay'])}:${String(outsideDaysOf(values))}`
     })
     .join(' ')
 
@@ -490,14 +490,14 @@ describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
     const found = vs6On(diagnose(sample(LARGE_FILE)), 208)
     expect(found).toHaveLength(1)
     const values = valuesOf(found[0])
-    expect(dayText(values['parentPoint'])).toBe('2026-09-02')
-    expect(dayText(values['leftmostPoint'])).toBe('2026-11-25')
+    expect(dayText(values['parentPointDay'])).toBe('2026-09-02')
+    expect(dayText(values['leftmostPointDay'])).toBe('2026-11-25')
     expect(outsideDaysOf(values)).toBe(55)
-    expect(found[0]?.kind).toBe('suspicion')
+    expect(found[0]?.findingType).toBe('suspicion')
   })
 
   it('VS-6 sample-small-website-renewal.ja.xml: the one VS-6 is on uid 38', () => {
-    expect(vs6Of(diagnose(sample('sample-small-website-renewal.ja.xml'))).map((one) => one.uid)).toEqual([38])
+    expect(vs6Of(diagnose(sample('sample-small-website-renewal.ja.xml'))).map((one) => one.taskUid)).toEqual([38])
   })
 
   // Why: the en twin of the large sample gave identical counts (CR-618 decision 5) and CR-790 froze ja only,
@@ -520,14 +520,14 @@ describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
 
   it('VS-6 sample-large-erp-program at the default tolerance names exactly the parents CR-651 section 0.3 lists', () => {
     const report = diagnose(sample(LARGE_FILE))
-    expect(vs6Of(report).map((one) => one.uid).sort((a, b) => a - b)).toEqual(LARGE_AT_DEFAULT)
+    expect(vs6Of(report).map((one) => one.taskUid).sort((a, b) => a - b)).toEqual(LARGE_AT_DEFAULT)
   })
 
   // Why: CR-710 places a Stop the file lacks by ActualDuration's working minutes, not rounded days (FR-011).
   it('VS-6 sample-large-erp-program at 7 keeps exactly 208, 200, 182 and 181, at 55, 59, 37 and 55 working days', () => {
     const report = diagnose(withTolerance(sample(LARGE_FILE), WEEKLY_TOLERANCE))
-    expect(vs6Of(report).map((one) => one.uid).sort((a, b) => a - b)).toEqual(LARGE_AT_WEEKLY)
-    const days = new Map(vs6Of(report).map((one) => [one.uid, outsideDaysOf(valuesOf(one))]))
+    expect(vs6Of(report).map((one) => one.taskUid).sort((a, b) => a - b)).toEqual(LARGE_AT_WEEKLY)
+    const days = new Map(vs6Of(report).map((one) => [one.taskUid, outsideDaysOf(valuesOf(one))]))
     expect([days.get(208), days.get(200), days.get(182), days.get(181)]).toEqual([55, 59, 37, 55])
   })
 
@@ -589,7 +589,7 @@ describe('CR-651 S-487 FR-073 -- the bundled documents carry the new column and 
 const CALM = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
-const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 const cm87 = (parentTaskProgressToleranceWorkingDays: number): DocumentCommand =>
   ({ type: 'editDocumentSettings', set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays } } }) as unknown as DocumentCommand

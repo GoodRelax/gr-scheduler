@@ -10,7 +10,7 @@ import type {
   CommandItem,
   CommandPalette,
   PaletteGroup,
-  TaskGroupExpander,
+  TaskGroupButtons,
   TaskGroupTitle,
   ScreenFrame,
   ScreenSurface,
@@ -691,17 +691,17 @@ const taskGroupTitle = (patch: Partial<TaskGroupTitle> & { taskGroupId: string }
   isLabelTruncated: false,
   // Why: the neutral fixture carries the three controls with none armed, because HF-1 puts
   // them on every task group and having nothing to fold is a state, not their absence.
-  expander: { canOpen: false, canClose: false, canCloseBelow: false },
+  taskGroupButtons: { canOpen: false, canClose: false, canCloseBelow: false },
   isPinned: false,
   isSelected: false,
   ...patch,
 })
 
-const EVERY_CONTROL: TaskGroupExpander = { canOpen: true, canClose: true, canCloseBelow: true }
+const EVERY_CONTROL: TaskGroupButtons = { canOpen: true, canClose: true, canCloseBelow: true }
 
-const NOTHING_TO_OPEN: TaskGroupExpander = { canOpen: false, canClose: true, canCloseBelow: true }
+const NOTHING_TO_OPEN: TaskGroupButtons = { canOpen: false, canClose: true, canCloseBelow: true }
 
-const NOTHING_TO_FOLD: TaskGroupExpander = { canOpen: false, canClose: false, canCloseBelow: false }
+const NOTHING_TO_FOLD: TaskGroupButtons = { canOpen: false, canClose: false, canCloseBelow: false }
 
 const paletteWith = (commands: readonly CommandItem[]): CommandPalette =>
   ({
@@ -721,9 +721,9 @@ function drawn(view: ScreenView): Stage {
   return built
 }
 
-const oneTaskGroup = (expander: TaskGroupExpander = EVERY_CONTROL, taskGroupId = 'TaskGroupAlpha'): ScreenView =>
+const oneTaskGroup = (taskGroupButtons: TaskGroupButtons = EVERY_CONTROL, taskGroupId = 'TaskGroupAlpha'): ScreenView =>
   viewWith({
-    taskGroupPanel: { pinnedTitles: [], titles: [taskGroupTitle({ taskGroupId, expander })] },
+    taskGroupPanel: { pinnedTitles: [], titles: [taskGroupTitle({ taskGroupId, taskGroupButtons })] },
   })
 
 const whatWasDrawn = (part: FakeElement): string =>
@@ -872,7 +872,7 @@ describe('表 T-051 HF-6 -- the ground laid under a task group’s controls', ()
     const short = rect(0, 40, 170, 21.625)
     const built = drawn(
       viewWith({
-        taskGroupPanel: { pinnedTitles: [], titles: [taskGroupTitle({ taskGroupId: 'TaskGroupAlpha', expander: EVERY_CONTROL, box: short })] },
+        taskGroupPanel: { pinnedTitles: [], titles: [taskGroupTitle({ taskGroupId: 'TaskGroupAlpha', taskGroupButtons: EVERY_CONTROL, box: short })] },
       }),
     )
     const row = taskGroupElement(built)
@@ -934,8 +934,8 @@ describe('表 T-051 HF-6 -- the ground laid under a task group’s controls', ()
         taskGroupPanel: {
           pinnedTitles: [],
           titles: [
-            taskGroupTitle({ taskGroupId: 'TaskGroupAlpha', expander: EVERY_CONTROL, box: rect(0, 40, 170, 29) }),
-            taskGroupTitle({ taskGroupId: 'TaskGroupBeta', expander: EVERY_CONTROL, box: rect(0, 69, 170, 29) }),
+            taskGroupTitle({ taskGroupId: 'TaskGroupAlpha', taskGroupButtons: EVERY_CONTROL, box: rect(0, 40, 170, 29) }),
+            taskGroupTitle({ taskGroupId: 'TaskGroupBeta', taskGroupButtons: EVERY_CONTROL, box: rect(0, 69, 170, 29) }),
           ],
         },
       }),
@@ -999,7 +999,7 @@ describe('FR-029 (MUST) -- an entrance with nothing to do is painted S-149', () 
       viewWith({
         taskGroupPanel: {
           pinnedTitles: [],
-          titles: [taskGroupTitle({ taskGroupId: 'TaskGroupAlpha', expander: EVERY_CONTROL })],
+          titles: [taskGroupTitle({ taskGroupId: 'TaskGroupAlpha', taskGroupButtons: EVERY_CONTROL })],
           canOpenEveryTaskGroup: false,
           canCloseEveryTaskGroup: false,
         },
@@ -1021,7 +1021,7 @@ describe('FR-029 (MUST) -- an entrance with nothing to do is painted S-149', () 
       viewWith({
         taskGroupPanel: {
           pinnedTitles: [],
-          titles: [taskGroupTitle({ taskGroupId: 'TaskGroupAlpha', expander: EVERY_CONTROL })],
+          titles: [taskGroupTitle({ taskGroupId: 'TaskGroupAlpha', taskGroupButtons: EVERY_CONTROL })],
           canOpenEveryTaskGroup: true,
           canCloseEveryTaskGroup: true,
         },

@@ -196,7 +196,7 @@
       "文字列",
       "grsJsonVersion",
       {
-       "ja": "GRS JSON の形式の版"
+       "ja": "GRS JSON の形式のバージョン"
       }
      ],
      [
@@ -576,7 +576,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "GRS JSON の形式の版（semver の MAJOR.MINOR.PATCH、例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すか値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる（表 T-660 の `IMPS-1013`）"
+      "ja": "GRS JSON の形式のバージョン（semver の MAJOR.MINOR.PATCH、例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すか値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる（表 T-660 の `IMPS-1013`）"
      },
      "schemaNote": {
       "en": "The version of the GRS JSON format the document is written in: a semver version of three numbers, MAJOR.MINOR.PATCH, for example 1.0.0. The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes. GRS opens a document whose major is the major GRS knows."
@@ -856,7 +856,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**"
+      "ja": "発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**。キーが無い文書を開くとき、`GRS` は 4 つの配列の `uid` の最大をこの値にする（表 T-239 の `TC-2`）"
      },
      "schemaNote": {
       "en": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening."
@@ -894,7 +894,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "暦。GRS は、project.calendarUid が指す暦のほかの暦を、MSPDI へ書き戻すためだけに持つ"
+      "ja": "カレンダー。GRS は、project.calendarUid が指すカレンダーのほかのカレンダーを、MSPDI へ書き戻すためだけに持つ"
      },
      "schemaNote": {
       "en": "GRS keeps the calendars other than the one that project.calendarUid names only to write the other calendars back to MSPDI."
@@ -916,7 +916,7 @@
      "origin": "Carry",
      "exchange": "",
      "meaning": {
-      "ja": "GRS が暦にしない MSPDI の要素"
+      "ja": "GRS がカレンダーにしない MSPDI の要素"
      },
      "schema": {
       "type": "array",
@@ -936,7 +936,7 @@
        "origin": "Carry",
        "exchange": "",
        "meaning": {
-        "ja": "前にある、いちばん近い暦の uid（先頭では書かない）。MSPDI でこの要素より前にある、calendars[] の中のいちばん近い暦の uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ"
+        "ja": "前にある、いちばん近いカレンダーの uid（先頭では書かない）。MSPDI でこの要素より前にある、calendars[] の中のいちばん近いカレンダーの uid。キーが無いと、その要素は先頭に来る。値が等しいときは、配列の順を保つ"
        },
        "schemaNote": {
         "en": "The uid of the nearest calendar in calendars[] that precedes the passthrough element in MSPDI. No key puts the element first; equal values keep array order."
@@ -1287,7 +1287,7 @@
    "seat": 1,
    "name": "Project",
    "description": {
-    "ja": "プロジェクトの基本情報と、文書ぜんたいに掛かる暦の既定",
+    "ja": "プロジェクトの基本情報と、文書ぜんたいに掛かるカレンダーの既定",
     "en": "GRS writes the keys in the order of the MSPDI schema, and the GRS part comes last under grs."
    },
    "export": true,
@@ -1314,7 +1314,7 @@
      "origin": "Own",
      "exchange": "Project/UID",
      "meaning": {
-      "ja": "一意な識別子（文字列）。プロジェクトの識別子。MSPDI の Project の UID と同じで、文字列で書く。MSPDI にもある物（タスク・担当・割当・暦）は整数の uid を持ち、GRS だけが定める物（タスクグループ・ハイライトボックス・コメントボックス）は UUID の id を持つ"
+      "ja": "一意な識別子（文字列）。プロジェクトの識別子。MSPDI の Project の UID と同じで、文字列で書く。MSPDI にもある物（タスク・担当・割当・カレンダー）は整数の uid を持ち、GRS だけが定める物（タスクグループ・ハイライトボックス・コメントボックス）は UUID の id を持つ"
      },
      "schemaNote": {
       "en": "The identifier of the project, the same as MSPDI Project UID, written as a string. Tasks, resources, assignments and calendars, which also exist in MSPDI, take an integer uid; the objects that only GRS defines (a task group, a Highlight Box, a Comment Box) take an id, which is a UUID."
@@ -1496,7 +1496,7 @@
      "origin": "Consume",
      "exchange": "Project/CalendarUID",
      "meaning": {
-      "ja": "稼働日を数える暦。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初の暦を使い、それも無ければ組み込みの月曜〜金曜の暦を使う"
+      "ja": "稼働日を数えるカレンダー。このキーが無いか、calendars[] のどの uid にも当たらないとき、GRS は isBaseCalendar が true の最初のカレンダーを使い、それも無ければ組み込みの月曜〜金曜のカレンダーを使う"
      },
      "schemaNote": {
       "en": "When the key is absent or matches no uid in calendars[], GRS uses the first calendar with isBaseCalendar true, or else a built-in Monday-to-Friday calendar."
@@ -1598,7 +1598,7 @@
      "origin": "Own",
      "exchange": "Project/WeekStartDay",
      "meaning": {
-      "ja": "週の始まりの曜日。暦ではなくここが置き場である（`FR-088`）。**`0` が日曜で、土曜の `6` まで 1 ずつ増える**（正は Chapter 6.2 が指す公式 XSD）。⛔ **`WeekDay.dayType` とは番号が 1 ずれる** —— 同じ曜日が別の数で書かれる。"
+      "ja": "週の始まりの曜日。カレンダーではなくここが置き場である（`FR-088`）。**`0` が日曜で、土曜の `6` まで 1 ずつ増える**（正は Chapter 6.2 が指す公式 XSD）。⛔ **`WeekDay.dayType` とは番号が 1 ずれる** —— 同じ曜日が別の数で書かれる。"
      },
      "schemaNote": {
       "en": "The first day of the week: 0 is Sunday, 1 is Monday, and so on to 6, Saturday. GRS starts each week of the Time Ruler on the day that weekStartDay names."
@@ -1674,7 +1674,7 @@
    "seat": 6,
    "name": "Calendar",
    "description": {
-    "ja": "暦 1 つ。稼働日と非稼働日を決める"
+    "ja": "カレンダー 1 つ。稼働日と非稼働日を決める"
    },
    "export": true,
    "carry": true,
@@ -1697,7 +1697,7 @@
      "origin": "Own",
      "exchange": "Calendars/Calendar/UID",
      "meaning": {
-      "ja": "暦の識別子"
+      "ja": "カレンダーの識別子"
      },
      "schema": {
       "$ref": "#/$defs/Uid"
@@ -1712,7 +1712,7 @@
      "origin": "Own",
      "exchange": "Calendars/Calendar/Name",
      "meaning": {
-      "ja": "暦の名前"
+      "ja": "カレンダーの名前"
      },
      "schema": {
       "type": "string",
@@ -1728,7 +1728,7 @@
      "origin": "Own",
      "exchange": "Calendars/Calendar/IsBaseCalendar",
      "meaning": {
-      "ja": "基準の暦か"
+      "ja": "基準のカレンダーか"
      },
      "schema": {
       "type": "boolean",
@@ -1744,7 +1744,7 @@
      "origin": "Consume",
      "exchange": "Calendars/Calendar/BaseCalendarUID",
      "meaning": {
-      "ja": "受け継ぐ元の暦。GRS はこの値を書き戻すが、受け継がない。GRS は、この暦が並べる日だけを数える"
+      "ja": "受け継ぐ元のカレンダー。GRS はこの値を書き戻すが、受け継がない。GRS は、このカレンダーが並べる日だけを数える"
      },
      "schemaNote": {
       "en": "GRS writes the value back but does not inherit: GRS counts only the days that the calendar holding baseCalendarUid lists."
@@ -1836,7 +1836,7 @@
    "carry": true,
    "carry_seat": 27,
    "key_note": {
-    "ja": "親の暦 ＋ 配列の位置"
+    "ja": "親のカレンダー ＋ 配列の位置"
    },
    "schema": {
     "type": "object",
@@ -1949,14 +1949,14 @@
    "seat": 8,
    "name": "Exception",
    "description": {
-    "ja": "暦の例外日（弱エンティティ）",
+    "ja": "カレンダーの例外日（弱エンティティ）",
     "en": "GRS keeps an exception without fromDate or toDate for MSPDI and leaves the exception out of the count."
    },
    "export": true,
    "carry": true,
    "carry_seat": 28,
    "key_note": {
-    "ja": "親の暦 ＋ 配列の位置"
+    "ja": "親のカレンダー ＋ 配列の位置"
    },
    "schema": {
     "type": "object",
@@ -2454,7 +2454,7 @@
      "origin": "Consume",
      "exchange": "Task/CalendarUID",
      "meaning": {
-      "ja": "交換相手のタスクごとの暦。稼働日の数え上げには使わない（`FR-054`）"
+      "ja": "交換相手のタスクごとのカレンダー。稼働日の数え上げには使わない（`FR-054`）"
      },
      "schemaNote": {
       "en": "GRS keeps the value only to write the value back to MSPDI."
@@ -2792,7 +2792,7 @@
       "ja": "ラグを見せる単位。値と記号は交換相手の XSD の列挙（`mspdi_pj12.xsd:2203`）が持つ。⭐ `GRS` が解するのは `7`（稼働日）・`5`（時）・`3`（分）である —— ほかの値は読んで保ち、見せるだけにする（`FR-009`）"
      },
      "schemaNote": {
-      "en": "The unit in which MSPDI shows the lag, as an MSPDI code, for example 3 for minutes, 5 for hours and 7 for days. linkLag holds the length in tenths of a minute whatever the unit. GRS understands only 3, 5 and 7, and keeps any other code as it is."
+      "en": "The unit in which MSPDI shows the lag, as an MSPDI code, for example 3 for minutes, 5 for hours and 7 for days. linkLag holds the length in tenths of a minute whatever the unit. GRS understands only 3, 5 and 7, and keeps any other code unchanged."
      },
      "schema": {
       "type": "integer",
@@ -3051,7 +3051,7 @@
      "origin": "Consume",
      "exchange": "Resource/CalendarUID",
      "meaning": {
-      "ja": "交換相手の担当ごとの暦。稼働日の数え上げには使わない（`FR-054`）"
+      "ja": "交換相手の担当ごとのカレンダー。稼働日の数え上げには使わない（`FR-054`）"
      },
      "schemaNote": {
       "en": "GRS keeps the value only to write the value back to MSPDI."
@@ -3425,7 +3425,7 @@
    "seat": 18,
    "name": "BaselineTask",
    "description": {
-    "ja": "変更前の予定のタスク 1 つ。輪郭を重ねて描くためだけに持つ"
+    "ja": "前回予定のタスク 1 つ。輪郭を重ねて描くためだけに持つ"
    },
    "export": false,
    "carry": false,
@@ -3478,7 +3478,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "変更前の予定の開始"
+      "ja": "前回予定の開始"
      },
      "schema": {
       "$ref": "#/$defs/DateTime"
@@ -3493,7 +3493,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "変更前の予定の終了"
+      "ja": "前回予定の終了"
      },
      "schema": {
       "$ref": "#/$defs/DateTime"
@@ -4259,7 +4259,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "その版の時刻"
+      "ja": "そのバージョンの時刻"
      },
      "schemaNote": {
       "en": "GRS fills in the time when GRS adds the entry; a person may change the time later."
@@ -4403,7 +4403,7 @@
    "name": "Uid",
    "kind": "type",
    "description": {
-    "ja": "タスク・担当・割当・暦の識別子（MSPDI UID と同じ整数）",
+    "ja": "タスク・担当・割当・カレンダーの識別子（MSPDI UID と同じ整数）",
     "en": "The identifier of a task, a resource, an assignment or a calendar, unique within one array, the same as MSPDI UID, whether the entity came from MSPDI or GRS made the entity; GRS never reuses a uid."
    },
    "export": false,
@@ -5083,7 +5083,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）"
+      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）。**省いたタスクは `'rectangle'` で描く**"
      },
      "schemaNote": {
       "en": "The shape of the Plan Bar and the Actual Bar of a task that is not a milestone. \"dumbbell\": a thin line with a dot at each end."
@@ -5451,7 +5451,7 @@
    "child": "Calendar",
    "multiplicity": "1 ─ 0..1",
    "label": {
-    "ja": "文書の既定の暦（`calendarUid`）"
+    "ja": "文書の既定のカレンダー（`calendarUid`）"
    },
    "fromColumn": "calendarUid",
    "toColumn": "uid"
@@ -5462,7 +5462,7 @@
    "child": "Calendar",
    "multiplicity": "0..n ─ 0..1",
    "label": {
-    "ja": "交換相手のタスクごとの暦（`calendarUid`）"
+    "ja": "交換相手のタスクごとのカレンダー（`calendarUid`）"
    },
    "fromColumn": "calendarUid",
    "toColumn": "uid"
@@ -5473,7 +5473,7 @@
    "child": "Calendar",
    "multiplicity": "0..n ─ 0..1",
    "label": {
-    "ja": "交換相手の担当ごとの暦（`calendarUid`）"
+    "ja": "交換相手の担当ごとのカレンダー（`calendarUid`）"
    },
    "fromColumn": "calendarUid",
    "toColumn": "uid"
@@ -5484,7 +5484,7 @@
    "child": "Calendar",
    "multiplicity": "0..n ─ 0..1",
    "label": {
-    "ja": "継承元の暦（`baseCalendarUid`）"
+    "ja": "継承元のカレンダー（`baseCalendarUid`）"
    },
    "fromColumn": "baseCalendarUid",
    "toColumn": "uid"
@@ -5606,7 +5606,7 @@
    "child": "BaselineTask",
    "multiplicity": "0..1 ─ 0..1",
    "label": {
-    "ja": "変更前の予定との対応（`uid` の一致。参照ではない）。対応が無いものは描かない（`FR-015`）"
+    "ja": "前回予定との対応（`uid` の一致。参照ではない）。対応が無いものは描かない（`FR-015`）"
    },
    "fromColumn": null,
    "toColumn": null,
@@ -5776,7 +5776,7 @@
    "name": "duration",
    "exchange": "Task/Duration",
    "source": {
-    "ja": "`start` から `finish` までの、文書の暦の稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。⭐ 交換相手の `Duration` の定義（稼働する時間の合計）と同じであり、公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く（Microsoft Learn の Project XML の `Task` の要素の例）。**人が編集していないタスクは受け取った値をそのまま返す**"
+    "ja": "`start` から `finish` までの、プロジェクトカレンダーの稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。⭐ 交換相手の `Duration` の定義（稼働する時間の合計）と同じであり、公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く（Microsoft Learn の Project XML の `Task` の要素の例）。**人が編集していないタスクは受け取った値をそのまま返す**"
    }
   },
   {

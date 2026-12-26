@@ -173,7 +173,7 @@ const decoded = (json: Loose): Document => {
 const writtenOf = (stage: Stage): Loose => {
   const outcome = stage.api().exportJson()
   if (!outcome.isAccepted) throw new Error('premise: exportJson is accepted')
-  return JSON.parse(outcome.value) as Loose
+  return JSON.parse(outcome.exportedContent) as Loose
 }
 
 const settingsOf = (stage: Stage): Loose => stage.loop.document().documentSettings as unknown as Loose
@@ -270,8 +270,8 @@ const SJ_2_TARGET = '`GRS` は、飛ぶ先のタスクグループ（タスク�
 const SJ_5_MIDDLE = '`GRS` は、飛ぶ先の予定の形（タスクは描いた予定の図形、コメントボックスは箱）の縦の中点が'
 const SJ_6_MIDDLE = '`GRS` は、形の横の中点が `Task Group Lanes` の横の中点に来るよう、`S-77` と `S-177` を置くこと。'
 const AT_114_SNAPPED = '吸着しているあいだも、吸着した点が描かれた帯のタスクグループを持つ'
-const IMPS_1082 = '`GRS` は、土台の文書を、初期テンプレートと同じ版と同じ `documentSettings` を持ち、タスクを 1 つも持たない `GRS JSON` とすること。'
-const IMPS_1079_NO_SCHEMA = '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`grsJsonVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `grsJsonVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
+const IMPS_1082 = '`GRS` は、土台の文書を、初期テンプレートと同じバージョンと同じ `documentSettings` を持ち、タスクを 1 つも持たない `GRS JSON` とすること。'
+const IMPS_1079_NO_SCHEMA = '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) バージョンの 1 行（`grsJsonVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `grsJsonVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
 const TP_9 = '`GRS` は、縦のズームに、表示する深さ `automaticallyShownDepth`（`S-629`）を保存すること'
 
 const cellOf = (table: string, id: string): string => unbroken((specTable(table).rows.find((one) => one.id === id)?.cells ?? []).join(' '))
@@ -346,7 +346,7 @@ describe('Day -- every Day field the page writes is YYYY-MM-DD, and the written 
     ['MK-5 (Ctrl+Shift+wheel, sideways)', { ...NO_MODS, isCtrlPressed: true, isShiftPressed: true }, { x: 0, y: 300 }],
   ] as const)('after a scroll by %s: the written file holds days and validates', async (_name, modifiers, scrollPx) => {
     const stage = stageOf(jumpScene(FAR_PLACE))
-    const area = stage.loop.current()?.regions.taskGroupArea
+    const area = stage.loop.current()?.regions.taskGroupLanes
     if (area === undefined) throw new Error('premise: a frame is drawn')
     const before = JSON.stringify(settingsOf(stage)['scrollPosition'])
     for (let turn = 0; turn < 3; turn += 1) {
@@ -425,7 +425,7 @@ const landedBox = (stage: Stage): Landing => {
   return {
     place: settingsOf(stage)['scrollPosition'] ?? {},
     boxMiddle: { x: body.x + body.width / 2, y: body.y + body.height / 2 },
-    lanes: frame['regions']['taskGroupArea'],
+    lanes: frame['regions']['taskGroupLanes'],
     pinnedBandHeight: Number(frame['layout']['pinnedBandHeight'] ?? 0),
   }
 }

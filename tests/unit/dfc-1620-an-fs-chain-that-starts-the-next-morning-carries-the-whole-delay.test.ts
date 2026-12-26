@@ -87,8 +87,8 @@ function terminalDelayOf(report: unknown, uid: number): number {
       return
     }
     const record = node as Loose
-    const minutes = record['terminalDelayMinutes']
-    if (record['uid'] === uid && typeof minutes === 'number') found.push(minutes / MINUTES_PER_WORKING_DAY)
+    const minutes = record['endTaskDelayMinutes']
+    if (record['taskUid'] === uid && typeof minutes === 'number') found.push(minutes / MINUTES_PER_WORKING_DAY)
     for (const value of Object.values(record)) visit(value)
   }
   visit(report)

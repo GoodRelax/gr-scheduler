@@ -234,8 +234,8 @@ const day = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T00:00:
 const endOfDay = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T17:00:00`
 
 // Spec: FR-017
-const xOfDay = (d: number, regions: { taskGroupArea: { x: number } }, pxPerDay: number): number =>
-  regions.taskGroupArea.x + (d - 1) * pxPerDay
+const xOfDay = (d: number, regions: { taskGroupLanes: { x: number } }, pxPerDay: number): number =>
+  regions.taskGroupLanes.x + (d - 1) * pxPerDay
 
 interface Drawn {
   readonly schedule: ScheduleData
@@ -467,7 +467,7 @@ const withWeekStart = (weekStartDay: number | null): ScheduleData => {
 interface RulerFrame {
   readonly svg: string
   readonly band: ScreenRect
-  readonly taskGroupArea: ScreenRect
+  readonly taskGroupLanes: ScreenRect
   readonly layout: ScheduleLayout
   readonly settings: DocumentSettings
 }
@@ -500,7 +500,7 @@ const rulerAt = (
     LIGHT_VIEWER,
   )
   expect(layout.pxPerDay, 'the sample missed the day width it names').toBeCloseTo(pxPerDay, 9)
-  return { svg, band: regions.timeRuler, taskGroupArea: regions.taskGroupArea, layout, settings }
+  return { svg, band: regions.timeRuler, taskGroupLanes: regions.taskGroupLanes, layout, settings }
 }
 
 // Why: a thousandth to either side of each boundary, so a sample that drifts off its
@@ -604,7 +604,7 @@ describe('SWS-1 -- decide the interval between two ticks (FR-017)', () => {
       for (const [tier, pxPerDay] of steps) {
         const frame = rulerAt(pxPerDay, { 'scheduleCanvasElements.isDateGridLinesVisible': true }, NO_TASK_SCHEDULE)
         expect(frame.layout.tier).toBe(tier)
-        const area = frame.taskGroupArea
+        const area = frame.taskGroupLanes
         const grid = xsOf(
           linesOf(frame.svg).filter(
             (line) =>
@@ -754,7 +754,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
         const taskGroups = drawn.layout.taskGroups
         expect(taskGroups.length, name).toBeGreaterThan(0)
         expect(taskGroups[0]?.y, `${name}: the first task group starts at the Task Group Lanes`).toBeCloseTo(
-          drawn.regions.taskGroupArea.y,
+          drawn.regions.taskGroupLanes.y,
           6,
         )
         for (let i = 1; i < taskGroups.length; i += 1) {
@@ -862,7 +862,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
 
       const pinned = taskGroupByIdOf(drawn, 'g3')
       expect(pinned.y, 'FR-098: the band stands at the top of the Task Group Lanes').toBeCloseTo(
-        drawn.regions.taskGroupArea.y,
+        drawn.regions.taskGroupLanes.y,
         6,
       )
 
@@ -872,7 +872,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       expect(
         scrolling[0]?.y,
         'LF-14: the remainder begins below the band by one taskGroupGap',
-      ).toBeCloseTo(drawn.regions.taskGroupArea.y + band + SETTINGS_CONSTANTS.taskGroupGap, 6)
+      ).toBeCloseTo(drawn.regions.taskGroupLanes.y + band + SETTINGS_CONSTANTS.taskGroupGap, 6)
 
       for (let index = 1; index < scrolling.length; index += 1) {
         const above = scrolling[index - 1]
@@ -1421,21 +1421,21 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
         placed.y + placed.planHeight / 2,
         6,
       )
-      expect(placed.labelPlacement, '| LP-1 | `===` | 出す | 入る | 基準の開始から `S-584` だけ右 | マーカーの右端 ＋ `S-32` |').toBe('inside')
+      expect(placed.labelPlacement, '| LP-1 | `===` | 出す | 入る | 基準の開始から `S-584` だけ右 | マークの右端 ＋ `S-32` |').toBe('inside')
       expect(
         marker.center.x - marker.radius,
-        '| LP-1 | `===` | 出す | 入る | 基準の開始から `S-584` だけ右 | マーカーの右端 ＋ `S-32` |',
+        '| LP-1 | `===` | 出す | 入る | 基準の開始から `S-584` だけ右 | マークの右端 ＋ `S-32` |',
       ).toBeCloseTo((placed.actualX ?? 0) + settingNumber('S-584') * DISPLAY_RATIO, 6)
       const label = geometryOf(drawn, 1).label
       expect(label, 'the name is drawn').not.toBeNull()
       if (label === null) return
       expect(
         label.x + label.width + NOT_STORED_SIZES['S-260'],
-        '⭐ 「入る」とは、（マーカーを出すなら `S-584` ＋ マーカーの径 ＋ `S-32`、出さないなら `S-31`）＋ 名前の幅 ＋ 実績の終了の内側の幅（表 T-206 の `S-260`）が、基準の幅以下であることとすること（MUST）。',
+        '⭐ 「入る」とは、（マークを出すなら `S-584` ＋ マークの径 ＋ `S-32`、出さないなら `S-31`）＋ 名前の幅 ＋ 実績の終了の内側の幅（表 T-206 の `S-260`）が、基準の幅以下であることとすること（MUST）。',
       ).toBeLessThanOrEqual(actualRight + 1e-9)
       expect(
         marker.center.x + marker.radius,
-        '⛔ 名称ラベルをマーカーの左に置いてはならない（MUST NOT） —— どのタスクグループでも左から マーカー → 名前 の順である。',
+        '⛔ 名称ラベルをマークの左に置いてはならない（MUST NOT） —— どのタスクグループでも左から マーク → 名前 の順である。',
       ).toBeCloseTo(label.x - SETTINGS_CONSTANTS.labelGap * DISPLAY_RATIO, 6)
     },
   )
@@ -1473,7 +1473,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       expect(placed.labelPlacement, 'premise: the name does not fit the dummy (LP-2)').toBe('right')
       expect(
         marker.center.x - marker.radius - holdRight,
-        '| LP-2 | `===` | 出す | 入らない | 基準の終了から `S-584` だけ右 | マーカーの右端 ＋ `S-32` |',
+        '| LP-2 | `===` | 出す | 入らない | 基準の終了から `S-584` だけ右 | マークの右端 ＋ `S-32` |',
       ).toBeCloseTo(settingNumber('S-584') * DISPLAY_RATIO, 6)
     },
   )

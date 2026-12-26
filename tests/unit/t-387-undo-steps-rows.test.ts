@@ -32,14 +32,14 @@ const press = (built: ShellBench, entry: string): void => {
   built.aim(null)
 }
 const selected = (built: ShellBench): number =>
-  (installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-387', schemaVersion: TEMPLATE.grsJsonVersion } as never).readSelection() as unknown as { items: unknown[] }).items.length
+  (installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-387', schemaVersion: TEMPLATE.grsJsonVersion } as never).readSelection() as unknown as { selectedItems: unknown[] }).selectedItems.length
 
 describe('T-387 -- a drag that does not change the document makes no step', () => {
   // Spec: IMPS-218
   it('IMPS-218: a range selection (SL-3) from an empty place leaves the history empty', () => {
     const built = benchOf()
     const before = JSON.stringify(built.loop.document())
-    const area = built.loop.current()?.regions.taskGroupArea as { x: number; y: number; width: number; height: number }
+    const area = built.loop.current()?.regions.taskGroupLanes as { x: number; y: number; width: number; height: number }
     const from = { x: area.x + area.width - 20, y: area.y + area.height - 20 }
     const to = { x: area.x + 2, y: area.y + 2 }
     built.send(pointerOf('down', from.x, from.y))
