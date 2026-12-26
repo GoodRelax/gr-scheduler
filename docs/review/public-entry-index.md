@@ -153,8 +153,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `nextIssuedUid` | entry | function | `src/entity/document-model/schedule/schedule.ts#nextIssuedUid` | PI-1 | 次に発行する `uid`（`highestIssuedUid` に 1 を足した数）。 |
 | `nextWorkingDay` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#nextWorkingDay` | PI-1 | 起点の**翌稼働日**。 |
 | `NoWorkingDayReached` | entry | class | `src/entity/document-model/schedule/working-calendar.ts#NoWorkingDayReached` | PI-1 | 例外の型 —— 稼働日を数える歩みが、受け入れる範囲（表 T-214）の中で稼働日に着かなかった |
-| `OffsetOrFractionText` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#OffsetOrFractionText` | -- | interface OffsetOrFractionText |
-| `offsetOrFractionTextOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#offsetOrFractionTextOf` | -- | function offsetOrFractionTextOf(text: StoredText): OffsetOrFractionText \| null |
 | `oppositeSideHexOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#oppositeSideHexOf` | -- | function oppositeSideHexOf(hex: string): string |
 | `Paint` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Paint` | PI-1 | 型。 |
 | `PaletteColor` | entry | type | `src/entity/document-model/schedule/stored-color.ts#PaletteColor` | -- | type PaletteColor = Extract<Color, { readonly type: 'palette' }> |
@@ -1537,19 +1535,19 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `STARTUP_TEMPLATE_ELEMENT_ID` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#STARTUP_TEMPLATE_ELEMENT_ID` | -- | const STARTUP_TEMPLATE_ELEMENT_ID: string = startupTemplateManifest.containerElementId |
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OffsetDateNotingFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked... |
 | `BrokenIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#BrokenIntake` | -- | interface BrokenIntake |
+| `ConvertedOffsetDates` | file only | interface | `src/framework/single-html-shell/document-intake.ts#ConvertedOffsetDates` | -- | interface ConvertedOffsetDates |
 | `decodedDocument` | file only | function | `src/framework/single-html-shell/document-intake.ts#decodedDocument` | -- | function decodedDocument( format: ExchangeFormat, text: string, current: Document, known: { readonly greatestKnownVersion: string; readonly containerOrder: r... |
 | `DecodedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#DecodedIntake` | -- | interface DecodedIntake |
 | `NOT_OPENABLE_HTML_REASON` | file only | const | `src/framework/single-html-shell/document-intake.ts#NOT_OPENABLE_HTML_REASON` | -- | const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67' |
-| `OffsetDateRefusal` | file only | interface | `src/framework/single-html-shell/document-intake.ts#OffsetDateRefusal` | -- | interface OffsetDateRefusal |
-| `offsetDateRefusalOf` | file only | function | `src/framework/single-html-shell/document-intake.ts#offsetDateRefusalOf` | -- | function offsetDateRefusalOf(incoming: Document, isMspdi: boolean): OffsetDateRefusal \| null |
 | `RefusedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#RefusedIntake` | -- | interface RefusedIntake |
 | `startupChoiceAsRead` | file only | function | `src/framework/single-html-shell/document-intake.ts#startupChoiceAsRead` | -- | function startupChoiceAsRead<T extends { readonly document: Document }>(choice: T): T |
 | `UnreadableMspdi` | file only | interface | `src/framework/single-html-shell/document-intake.ts#UnreadableMspdi` | -- | interface UnreadableMspdi |
+| `withOffsetDatesConverted` | file only | function | `src/framework/single-html-shell/document-intake.ts#withOffsetDatesConverted` | -- | function withOffsetDatesConverted(incoming: Document): ConvertedOffsetDates |
 | `withRunningHyperlinksDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withRunningHyperlinksDropped` | -- | function withRunningHyperlinksDropped(scheduleData: ScheduleData): |
 | `withTaskSubtreesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withTaskSubtreesDropped` | -- | function withTaskSubtreesDropped( hands: SettingsLimitsHands, incoming: Document, droppedSeeds: ReadonlySet<number>, ): { readonly document: Document; readon... |
 | `withUnusableDatesDropped` | file only | function | `src/framework/single-html-shell/document-intake.ts#withUnusableDatesDropped` | -- | function withUnusableDatesDropped( hands: SettingsLimitsHands, incoming: Document, verdict: ReturnType<typeof validateImportedDocument>, ): { readonly docume... |
+| `offsetDatesConvertedNoting` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#offsetDatesConvertedNoting` | -- | function offsetDatesConvertedNoting( hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, flow: OffsetDateNoting, incoming: Document, ): Document |
 | `offsetDateValueHoldOf` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#offsetDateValueHoldOf` | -- | function offsetDateValueHoldOf() |
-| `verdictNotingOffsetDate` | file only | function | `src/framework/single-html-shell/document-open-flow.ts#verdictNotingOffsetDate` | -- | function verdictNotingOffsetDate( flow: { readonly noteOffsetDateValue: (value: OffsetDateValueTold) => void }, isMspdi: boolean, candidate: ImportCandidate,... |
 | `agentHolderOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#agentHolderOf` | -- | function agentHolderOf(holder: DocumentHolder, landed: () => void): DocumentHolder |
 | `changeAudienceOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#changeAudienceOf` | -- | function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: Parameters<typeof notifyChangeWatchers>[0]): ChangeAudience |
 | `DOCUMENT_EDIT_LANDED` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#DOCUMENT_EDIT_LANDED` | -- | const DOCUMENT_EDIT_LANDED: SessionEvent = { type: 'documentEditLanded', isBackToSavedDocument: false } |
@@ -2146,6 +2144,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notices.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
 | `NoticeCallerName` | file only | interface | `src/adapter/screen-renderer/notices.ts#NoticeCallerName` | -- | interface NoticeCallerName |
 | `noticesFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#noticesFromSession` | -- | function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] |
+| `offsetDateLineNamed` | file only | function | `src/adapter/screen-renderer/notices.ts#offsetDateLineNamed` | -- | function offsetDateLineNamed<T extends { readonly reason: string; readonly count: number \| null; readonly text: string }>( line: T, told: OffsetDateValueTold... |
 | `offsetDateValueNamed` | file only | function | `src/adapter/screen-renderer/notices.ts#offsetDateValueNamed` | -- | function offsetDateValueNamed( notices: readonly Notice[], told: OffsetDateValueTold \| null \| undefined, language: DisplayLanguage, ): readonly Notice[] |
 | `questionCell` | file only | function | `src/adapter/screen-renderer/notices.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
 | `questionHeadMark` | file only | function | `src/adapter/screen-renderer/notices.ts#questionHeadMark` | -- | function questionHeadMark(language: DisplayLanguage): HeadMarked |
@@ -2923,4 +2922,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1318 name(s) leave through a public entry (686 of them published by table T-064), 1330 more are exported by a file and not by its entry.
+Totals: 1316 name(s) leave through a public entry (686 of them published by table T-064), 1331 more are exported by a file and not by its entry.

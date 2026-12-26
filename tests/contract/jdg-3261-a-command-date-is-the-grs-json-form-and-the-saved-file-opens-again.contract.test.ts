@@ -1,9 +1,10 @@
 // JDG-3261 with IV-14: a command date takes the GRS JSON form only, and an accepted write saves a file that opens again.
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import type { DocumentCommand, SettingsLimits, WriteMoment } from '../../src/use-case/apply-document-change/apply-document-change'
 import { commandRefusalOf, isCommandDateTime, isCommandDay, type Refusal } from '../../src/use-case/edit-document/edit-document'
@@ -336,19 +337,19 @@ afterEach(restoreAnimationFrames)
 
 // Spec: PV-4, IMPS-1666, IMPS-764, IMPS-2110
 describe('the screen sends a remembered actual back in the command form', () => {
-  const ZONED_ACTUAL = '<ActualStart>2027-01-04T08:00:00+09:00</ActualStart><Stop>2027-01-06T17:00:00.000</Stop>'
   const IMPORTED = 7
+  // Why: an opened MSPDI takes the PC's standard time (IMPS-745), so the machine stands in UTC+09:00 here.
+  beforeEach(() => void vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-540))
+  afterEach(() => vi.restoreAllMocks())
 
-  // Why: an MSPDI file is the one way an offset can be written into a file the open takes in (IMPS-764 reads it zone-free).
-  it('a taken-off actual read from an MSPDI offset comes back in the command form', async () => {
+  /** @purity non-pure */
+  async function openedThenCycled(name: string, bytes: Uint8Array): Promise<Task | undefined> {
     const opening = await shellStage({ document: here() })
-    const xml = mspdiText({ tasks: mspdiTask(IMPORTED, '2027-01-04T08:00:00', '2027-01-15T17:00:00', ZONED_ACTUAL) })
-    await opening.open(opening.file('master.xml', UTF8.encode(xml)))
+    await opening.open(opening.file(name, bytes))
     if (opening.last().openModal !== null) await opening.press(OPEN_CHOOSER(), 'IC-71')
     if (opening.last().confirmation !== null) await opening.answer('proceed')
     const opened = opening.loop.document()
     const imported = (opened.scheduleData.tasks ?? []).find((one) => one.uid === IMPORTED)
-    expect({ actualStart: imported?.actualStart, stop: imported?.stop }).toEqual({ actualStart: '2027-01-04T08:00:00', stop: '2027-01-06T17:00:00' })
     const january = { type: 'fixed', leftEdgeDay: '2027-01-01', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: imported?.grs?.taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }
     const built = stage({ ...opened, documentSettings: { ...opened.documentSettings, scrollPosition: january } } as Document)
     const pressMarker = (): void => {
@@ -357,18 +358,20 @@ describe('the screen sends a remembered actual back in the command form', () => 
       built.click(marker.center.x, marker.center.y)
     }
     for (const _step of ['finished', 'suspended', 'notStarted', 'inProgress']) pressMarker()
-    const back = (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === IMPORTED)
-    expect(back?.actualStart).toBe('2027-01-04T08:00:00')
-    expect(back?.stop).toBe('2027-01-06T17:00:00')
+    return (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === IMPORTED)
+  }
+
+  it('a taken-off actual read from an MSPDI offset comes back in the command form', async () => {
+    const zoned = '<ActualStart>2027-01-04T08:00:00+09:00</ActualStart><Stop>2027-01-06T17:00:00.000</Stop>'
+    const xml = mspdiText({ tasks: mspdiTask(IMPORTED, '2027-01-04T08:00:00', '2027-01-15T17:00:00', zoned) })
+    const back = await openedThenCycled('master.xml', UTF8.encode(xml))
+    expect([back?.actualStart, back?.stop]).toEqual(['2027-01-04T08:00:00', '2027-01-06T17:00:00'])
   })
 
-  it('a GRS JSON with a zoned actual cannot put the zoned actual on the screen', async () => {
-    const built = await shellStage({ document: here() })
-    const before = structuredClone(built.loop.document())
-    const zoned = taskRow(IMPORTED, { name: 'Design', start: '2027-01-04T08:00:00', finish: '2027-01-15T17:00:00', actualStart: '2027-01-04T08:00:00+09:00' })
-    await built.open(built.file('zoned.json', jsonBytes(asDocument({ tasks: [zoned], scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } } }))))
-    const reasons = built.last().notices.flatMap((one) => one.raisedNotices.map((raised) => raised.reason))
-    expect(reasons).toContain('RS-112')
-    expect(built.loop.document()).toEqual(before)
+  it('a GRS JSON with a zoned actual opens with the actual converted, and the marker cycle keeps it', async () => {
+    const zoned = { actualStart: '2027-01-04T08:00:00+05:30', stop: '2027-01-06T17:00:00+05:30' }
+    const task = taskRow(IMPORTED, { name: 'Design', start: '2027-01-04T08:00:00', finish: '2027-01-15T17:00:00', ...zoned })
+    const back = await openedThenCycled('zoned.json', jsonBytes(asDocument({ tasks: [task], scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } } })))
+    expect([back?.actualStart, back?.stop]).toEqual(['2027-01-04T11:30:00', '2027-01-06T20:30:00'])
   })
 })

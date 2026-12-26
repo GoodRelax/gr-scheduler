@@ -4,17 +4,22 @@
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
-import {
-  validateImportedDocument,
-  type ImportCandidate,
-  type ImportVerdict,
-} from '../../use-case/validate-imported-document/validate-imported-document'
-import { offsetDateRefusalOf, type OffsetDateRefusal } from './document-intake'
+import type { Document } from '../../entity/document-model/document/document'
+import type { OffsetDateValueTold } from '../../adapter/screen-renderer/screen-renderer'
+import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
+import { withOffsetDatesConverted } from './document-intake'
+import type { DocumentFileFlowHands } from './document-file-flow'
 
-type OffsetDateValueTold = OffsetDateRefusal['told']
+const OFFSET_DATES_CONVERTED_REASON: Extract<NoticeReason, 'RS-112'> = 'RS-112'
 
-// Spec: IMPS-2110, RS-112, RS-113
-// Why: a raised notice carries a reason and a count only, so the place and the value stand here for the words to read.
+interface OffsetDateNoting {
+  readonly noteOffsetDateValue: (value: Partial<OffsetDateValueTold>) => void
+}
+
+const NOTHING_TOLD: OffsetDateValueTold = { place: null, value: null, converted: null, zone: '', fromZone: null }
+
+// Spec: IMPS-2110, MG-15, RS-112, RS-113
+// Why: a raised notice carries a reason and a count only, so the first converted value and the zones stand here for the words.
 /** @purity non-pure */
 export function offsetDateValueHoldOf() {
   let told: OffsetDateValueTold | null = null
@@ -22,20 +27,20 @@ export function offsetDateValueHoldOf() {
     /** @purity semi-pure-mutable */
     readOffsetDateValue: (): OffsetDateValueTold | null => told,
     /** @purity non-pure */
-    noteOffsetDateValue: (value: OffsetDateValueTold): void => void (told = value),
+    noteOffsetDateValue: (value: Partial<OffsetDateValueTold>): void => void (told = { ...(told ?? NOTHING_TOLD), ...value }),
   }
 }
 
-// Spec: IMPS-2110, RS-112, RS-113
-// Why: the first date with an offset or fractional seconds refuses the whole file ahead of the other checks and drops no task.
+// Spec: IMPS-764, IMPS-2110, RS-112
 /** @purity non-pure */
-export function verdictNotingOffsetDate(
-  flow: { readonly noteOffsetDateValue: (value: OffsetDateValueTold) => void },
-  isMspdi: boolean,
-  candidate: ImportCandidate,
-): ImportVerdict {
-  const refusal = offsetDateRefusalOf(candidate.document, isMspdi)
-  if (refusal === null) return validateImportedDocument(candidate)
-  flow.noteOffsetDateValue(refusal.told)
-  return { ok: false, refusals: [{ rule: refusal.reason, at: refusal.told.place.at, what: refusal.told.value, notice: 'NT-1' }] }
+export function offsetDatesConvertedNoting(
+  hands: Pick<DocumentFileFlowHands, 'raiseNotice'>,
+  flow: OffsetDateNoting,
+  incoming: Document,
+): Document {
+  const converted = withOffsetDatesConverted(incoming)
+  if (converted.told === null) return incoming
+  flow.noteOffsetDateValue(converted.told)
+  hands.raiseNotice(OFFSET_DATES_CONVERTED_REASON, converted.count)
+  return converted.document
 }

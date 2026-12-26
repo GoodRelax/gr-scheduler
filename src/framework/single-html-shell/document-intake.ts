@@ -9,10 +9,7 @@ import { editDocument, listsOf, wbsSubtreesOf } from '../../use-case/edit-docume
 import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
-import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import {
-  DATE_COLUMNS, compareDays, dayOf, offsetOrFractionTextOf, scheduleDataZoneKeyOf, zoneClockOf,
-} from '../../entity/document-model/schedule/schedule'
+import { DATE_COLUMNS, convertedDateTimeOf, scheduleDataZoneKeyOf, zoneClockOf } from '../../entity/document-model/schedule/schedule'
 import {
   documentFromEmbeddedHtml,
   documentFromJson,
@@ -161,16 +158,13 @@ export function withTaskSubtreesDropped(
   return { document, droppedNames }
 }
 
-const OFFSET_EQUAL_REASON: Extract<NoticeReason, 'RS-112'> = 'RS-112'
-
-const OFFSET_UNLIKE_REASON: Extract<NoticeReason, 'RS-113'> = 'RS-113'
-
 // Why: a name-less entity is told by the head of its text, this many characters long (IMPS-2110).
 const TEXT_HEAD_LENGTH = 20
 
-export interface OffsetDateRefusal {
-  readonly reason: typeof OFFSET_EQUAL_REASON | typeof OFFSET_UNLIKE_REASON
-  readonly told: OffsetDateValueTold
+export interface ConvertedOffsetDates {
+  readonly document: Document
+  readonly count: number
+  readonly told: OffsetDateValueTold | null
 }
 
 interface DateRow extends Omit<DatePlace, 'column'> {
@@ -228,38 +222,51 @@ function dateRowsOf(schedule: ScheduleData): readonly DateRow[] {
   return Object.keys(schedule).flatMap((key) => byList[key]?.() ?? [])
 }
 
-/** @purity pure */
-function isWithinAcceptedDays(text: string): boolean {
-  const day = dayOf(text)
-  const min = dayOf(SETTINGS_CONSTANTS.importMinDate)
-  const max = dayOf(SETTINGS_CONSTANTS.importMaxDate)
-  return day !== null && min !== null && max !== null && compareDays(day, min) >= 0 && compareDays(day, max) <= 0
+// Why: a date and an exception day keep the day the file writes (IMPS-764), so their offset goes unconverted.
+const DAY_KEPT_ENTITIES: ReadonlySet<DatePlaceEntity> = new Set(['exceptionDay', 'highlightBox'])
+
+const OFFSET_TAIL = /(?:Z|[+-]\d{2}:?\d{2})$/
+
+interface OffsetDate {
+  readonly row: object
+  readonly place: DatePlace
+  readonly value: string
+  readonly converted: string
 }
 
-const NON_ZERO_FRACTION = /:\d{2}\.\d*[1-9]/
-
-// Spec: IMPS-2110, RS-112, RS-113, IMPS-764, FR-156
-// Why: the first date only its offset or fractional seconds keep unreadable; an offset unlike the document's time zone is
-// told without a corrected value (GRS converts no offset, IMPS-764); an MSPDI value with a non-zero fraction is told by RS-112.
 /** @purity pure */
-export function offsetDateRefusalOf(incoming: Document, isMspdi: boolean): OffsetDateRefusal | null {
-  const schedule = incoming.scheduleData
-  for (const { row, columns, ...where } of dateRowsOf(schedule)) {
+function convertedValueOf(value: string, isDayKept: boolean, zoneMinutes: number): string | null {
+  const converted = convertedDateTimeOf(value, zoneMinutes, zoneMinutes)
+  return converted === null || !isDayKept ? converted : convertedDateTimeOf(value.trim().replace(OFFSET_TAIL, ''), zoneMinutes, zoneMinutes)
+}
+
+/** @purity pure */
+function offsetDatesOf(schedule: ScheduleData, zoneMinutes: number): readonly OffsetDate[] {
+  return dateRowsOf(schedule).flatMap(({ row, columns, ...where }) => {
     const cells: Readonly<Record<string, unknown>> = { ...row }
-    for (const [column, value] of Object.entries(cells)) {
-      if (!columns.includes(column) || typeof value !== 'string') continue
-      const read = offsetOrFractionTextOf(value)
-      if (read === null || !isWithinAcceptedDays(read.corrected)) continue
-      const zone = scheduleDataZoneKeyOf(schedule)
-      const isUnlike = !(isMspdi && NON_ZERO_FRACTION.test(value)) && read.offsetMinutes !== null && read.offsetMinutes !== zoneClockOf(zone).offsetMinutes
+    return Object.entries(cells).flatMap(([column, value]) => {
+      if (!columns.includes(column) || typeof value !== 'string') return []
+      const converted = convertedValueOf(value, DAY_KEPT_ENTITIES.has(where.entity), zoneMinutes)
       const place: DatePlace = { ...where, column, at: `${where.at}/${column}` }
-      return {
-        reason: isUnlike ? OFFSET_UNLIKE_REASON : OFFSET_EQUAL_REASON,
-        told: { place, value, corrected: read.corrected, zone, offset: read.offset },
-      }
-    }
-  }
-  return null
+      return converted === null || converted === value ? [] : [{ row, place, value, converted }]
+    })
+  })
+}
+
+// Spec: IMPS-764, IMPS-2110, RS-112
+// Why: an offset, a fraction or a date's offset is converted to the document's time zone before IV-14 reads the value, so no
+// row drops for it; a value no conversion reads is left for IV-14 (FR-341). The first value found is the input's first.
+/** @purity pure */
+export function withOffsetDatesConverted(incoming: Document): ConvertedOffsetDates {
+  const zone = scheduleDataZoneKeyOf(incoming.scheduleData)
+  const zoneMinutes = zoneClockOf(zone).offsetMinutes
+  const found = offsetDatesOf(incoming.scheduleData, zoneMinutes)
+  const first = found[0]
+  if (first === undefined) return { document: incoming, count: 0, told: null }
+  const scheduleData = structuredClone(incoming.scheduleData)
+  for (const one of offsetDatesOf(scheduleData, zoneMinutes)) (one.row as Record<string, unknown>)[one.place.column] = one.converted
+  const told = { place: first.place, value: first.value, converted: first.converted, zone, fromZone: null }
+  return { document: { ...incoming, scheduleData }, count: found.length, told }
 }
 
 // Spec: CV-3, BO-2

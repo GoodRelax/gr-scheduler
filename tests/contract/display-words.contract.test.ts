@@ -2390,7 +2390,7 @@ for (const entry of GENERATED['taskTypes'] ?? []) {
 // Spec: IMPS-2110, RS-112, RS-113
 // Why: the pieces reach the screen only inside a refused opening's notice, which no frame here raises; the CR-920 C1 test reads them there.
 for (const entry of GENERATED['datePlaces'] ?? []) {
-  drop('datePlaces', keyOf('datePlaces', entry), 'composed into {place} of RS-112 and RS-113 from the readings of a refused opening')
+  drop('datePlaces', keyOf('datePlaces', entry), 'composed into {place} of RS-112 from the readings of a converting opening')
 }
 
 // Spec: SV-7, SV-13, SQ-1

@@ -97,7 +97,6 @@ function offsetMinutesOf(offset: string | undefined, fromUtcOffsetMinutes: numbe
 }
 
 // Spec: IMPS-764, IV-14, MG-15
-// Why: every entrance converts through this one calculation, so one moment gives one value wherever it comes in.
 /** @purity pure */
 export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number, fromUtcOffsetMinutes: number): string | null {
   const hit = OFFSET_OR_FRACTION.exec(text?.trim() ?? '')
@@ -112,26 +111,6 @@ export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number
   const shift = toUtcOffsetMinutes - offsetMinutes
   if (shift === 0 && fraction === undefined && offset === undefined) return hit[0]
   return `${textOfInstant(instant + shift).slice(0, -3)}${seconds ?? ':00'}`
-}
-
-export interface OffsetOrFractionText {
-  readonly corrected: string
-  readonly offset: string | null
-  readonly offsetMinutes: number | null
-}
-
-const OLD_OFFSET_OR_FRACTION = /^(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?)((?<=:\d{2}:\d{2})\.\d+)?(Z|z|[+-]\d{2}:?\d{2})?$/
-
-// Spec: IV-14, IMPS-2110
-/** @purity pure */
-export function offsetOrFractionTextOf(text: StoredText): OffsetOrFractionText | null {
-  if (text === null || text === undefined) return null
-  const hit = OLD_OFFSET_OR_FRACTION.exec(text.trim())
-  if (hit === null || (hit[2] === undefined && hit[3] === undefined)) return null
-  const corrected = hit[1] as string
-  if (instantOf(corrected) === null) return null
-  const offset = hit[3] ?? null
-  return { corrected, offset, offsetMinutes: offset === null ? null : offsetMinutesOf(offset, 0) ?? 0 }
 }
 
 /** @purity pure */

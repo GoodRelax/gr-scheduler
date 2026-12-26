@@ -106,7 +106,7 @@ import {
 } from './document-intake'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
-import { offsetDateValueHoldOf, verdictNotingOffsetDate } from './document-open-flow'
+import { offsetDateValueHoldOf, offsetDatesConvertedNoting } from './document-open-flow'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
@@ -800,7 +800,8 @@ export async function openDocumentIntoHold(
   }
   const readIn = handedIn
 
-  const verdict = verdictNotingOffsetDate(flow, readIn.format === 'mspdi', { document: incoming, byteLength: readIn.byteLength, emptyRowTaskUids: [] })
+  incoming = offsetDatesConvertedNoting(hands, flow, incoming)
+  const verdict = validateImportedDocument({ document: incoming, byteLength: readIn.byteLength, emptyRowTaskUids: [] })
   const dropping = withUnusableDatesDropped(hands, incoming, verdict)
   const droppedNames = dropping.droppedNames
   incoming = dropping.document

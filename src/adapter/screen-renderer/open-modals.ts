@@ -27,7 +27,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, type HeadMarked } from './notices'
+import { confirmationAnswers, downloadPageAddress, offsetDateLineNamed, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, type HeadMarked } from './notices'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -125,7 +125,7 @@ function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage):
     .sort((a, b) => PRINTED_REASON_ORDER.indexOf(a.reason) - PRINTED_REASON_ORDER.indexOf(b.reason))
     .map(/** @purity pure */ (one) => {
       const said = reasonSurfaceWords(one.reason, language)
-      return { ...one, ...reasonHeadMark(one.reason, language), text: said.text, nextStep: said.nextStep }
+      return offsetDateLineNamed({ ...one, ...reasonHeadMark(one.reason, language), text: said.text, nextStep: said.nextStep }, readings.offsetDateValue, language)
     })
 }
 

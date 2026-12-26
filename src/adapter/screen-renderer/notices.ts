@@ -181,11 +181,11 @@ export interface DatePlace {
 }
 
 export interface OffsetDateValueTold {
-  readonly place: DatePlace
-  readonly value: string
-  readonly corrected: string
+  readonly place: DatePlace | null
+  readonly value: string | null
+  readonly converted: string | null
   readonly zone: string
-  readonly offset: string | null
+  readonly fromZone: string | null
 }
 
 const DATE_PLACE_WORDS = new Map(displayWords.datePlaces.map((entry) => [entry.part, entry.text]))
@@ -199,7 +199,6 @@ const PROPERTY_ROW_OF_DATE_COLUMN: ColumnWords = {
   baselineTask: { start: 'PR-3', finish: 'PR-47' },
 }
 
-// Provisional: OPQ-86
 const DATE_PLACE_PART_OF_COLUMN: ColumnWords = {
   task: { stop: 'taskStop' },
   milestone: { stop: 'taskStop' },
@@ -236,7 +235,7 @@ function datePlaceShapeOf(place: DatePlace): string {
   return place.uid === null ? 'named' : 'namedWithUid'
 }
 
-// Spec: IMPS-2110, OPQ-86
+// Spec: IMPS-2110
 /** @purity pure */
 export function datePlaceText(place: DatePlace, language: DisplayLanguage): string {
   const column = datePlaceColumnWord(place, language)
@@ -255,7 +254,18 @@ export function datePlaceText(place: DatePlace, language: DisplayLanguage): stri
 
 const OFFSET_DATE_REASONS: ReadonlySet<string> = new Set(['RS-112', 'RS-113'])
 
-// Why: a raised notice carries a reason and a count only; the place and the value of the refused date stand in the readings.
+/** @purity pure */
+function offsetDateSlotsOf(told: OffsetDateValueTold, language: DisplayLanguage): Slots {
+  return {
+    place: told.place === null ? '' : datePlaceText(told.place, language),
+    value: told.value ?? '',
+    converted: told.converted ?? '',
+    zone: told.zone,
+    fromZone: told.fromZone ?? '',
+  }
+}
+
+// Why: a raised notice carries a reason and a count only; the first converted value and the zones stand in the readings.
 /** @purity pure */
 export function offsetDateValueNamed(
   notices: readonly Notice[],
@@ -263,17 +273,23 @@ export function offsetDateValueNamed(
   language: DisplayLanguage,
 ): readonly Notice[] {
   if (told == null) return notices
-  const slots: Slots = {
-    place: datePlaceText(told.place, language),
-    value: told.value,
-    corrected: told.corrected,
-    zone: told.zone,
-    offset: told.offset ?? '',
-  }
+  const slots = offsetDateSlotsOf(told, language)
   return notices.map(/** @purity pure */ (notice) => {
     if (!notice.raisedNotices.some((raised) => OFFSET_DATE_REASONS.has(raised.reason))) return notice
     return { ...notice, text: filledOnce(notice.text, slots), nextSteps: notice.nextSteps.map((step) => filledOnce(step, slots)) }
   })
+}
+
+// Spec: IMPS-2110, MG-15, U-62
+// Why: the Import Report line of RS-112 or RS-113 holds its count inside the words, so the count is not drawn again after them.
+/** @purity pure */
+export function offsetDateLineNamed<T extends { readonly reason: string; readonly count: number | null; readonly text: string }>(
+  line: T,
+  told: OffsetDateValueTold | null | undefined,
+  language: DisplayLanguage,
+): T {
+  if (told == null || !OFFSET_DATE_REASONS.has(line.reason)) return line
+  return { ...line, text: filledOnce(line.text, { ...offsetDateSlotsOf(told, language), count: String(line.count ?? '') }), count: null }
 }
 
 // Spec: BS-3, WH-11
