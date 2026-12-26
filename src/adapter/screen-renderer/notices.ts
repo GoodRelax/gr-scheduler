@@ -483,6 +483,14 @@ function callerNamedText(word: string, callerName: string | null, language: Disp
   return word.split(CALLER_NAME_SLOT).join(callerName ?? UNNAMED_CALLER_WORD?.[language] ?? NO_WORDS)
 }
 
+// Spec: IMPS-2108, RS-109
+// Why: the value is a text of the file and goes in last, so no brace the file holds is read as a slot.
+/** @purity pure */
+function mspdiValueNamedText(word: string, unusable: ScreenViewReadings['unusableMspdiValue']): string {
+  if (unusable == null) return word
+  return word.split('{element}').join(unusable.element).split('{value}').join(unusable.value)
+}
+
 // Spec: NT-3, IMPS-2033, RS-98, JDG-4568
 /** @purity pure */
 function countedText(word: string, affectedCount: number | null): Pick<Notice, 'text' | 'affectedCount'> {
@@ -491,14 +499,17 @@ function countedText(word: string, affectedCount: number | null): Pick<Notice, '
 }
 
 /** @purity pure */
-function toldNotice(raised: RaisedNotice, language: DisplayLanguage, relayPageAddress: string | null): Notice {
+function toldNotice(raised: RaisedNotice, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue'>): Notice {
+  const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
+  const counted = countedText(callerNamedText(reasonWord(raised.reason, 'text', language), raised.callerName ?? null, language), raised.affectedCount)
   return {
     manner: raised.manner,
     mannerText: mannerText(raised.manner, language),
     ...reasonsHeadMark([raised], language),
-    ...countedText(callerNamedText(reasonWord(raised.reason, 'text', language), raised.callerName ?? null, language), raised.affectedCount),
+    ...counted,
+    text: mspdiValueNamedText(counted.text, readings.unusableMspdiValue),
     nextSteps: nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep],
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
@@ -536,7 +547,7 @@ function gatheredStartupNotice(pending: readonly Notice[], language: DisplayLang
 /** @purity pure */
 export function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] {
   const language = displayLanguageOf(session)
-  const told = readings.notices.map((raised) => toldNotice(raised, language, readings.relayPageAddress ?? null))
+  const told = readings.notices.map((raised) => toldNotice(raised, language, readings))
   const startupPending = told.filter(isStartupPending)
 
   if (startupPending.length < 2) return told

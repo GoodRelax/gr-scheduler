@@ -5,7 +5,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import { scheduleViolations, withCompletedCustomColors, type ScheduleData } from '../../entity/document-model/schedule/schedule'
-import { editDocument, listsOf, wbsSubtreesOf } from '../../use-case/edit-document/edit-document'
+import { editDocument, listsOf, wbsSubtreesOf, withLostLeaderLinesRemoved } from '../../use-case/edit-document/edit-document'
 import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
@@ -24,6 +24,10 @@ export const NOT_OPENABLE_HTML_REASON: Extract<NoticeReason, 'RS-67'> = 'RS-67'
 
 const NOT_MSPDI_SCHEMA_REASON: Extract<NoticeReason, 'RS-96'> = 'RS-96'
 
+const UNUSABLE_MSPDI_VALUE_REASON: Extract<NoticeReason, 'RS-109'> = 'RS-109'
+
+export type UnusableMspdiValue = NonNullable<Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: false }>['unusableValue']>
+
 type JsonRefusalReason = Extract<ReturnType<typeof documentFromJson>, { readonly ok: false }>['reason']
 
 const NO_DROPPED_SEEDS: ReadonlySet<number> = new Set<number>()
@@ -34,12 +38,14 @@ export interface DecodedIntake {
   readonly recountedCount: number
   readonly duplicateLeaves: number
   readonly droppedHyperlinks: number
+  readonly removedLeaderLines: number
   readonly unlistedNoticeCount: number
   readonly isNewerFormat: boolean
 }
 
 export interface RefusedIntake {
-  readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON | typeof NOT_MSPDI_SCHEMA_REASON
+  readonly refusal: JsonRefusalReason | typeof NOT_OPENABLE_HTML_REASON | typeof NOT_MSPDI_SCHEMA_REASON | typeof UNUSABLE_MSPDI_VALUE_REASON
+  readonly unusableValue?: UnusableMspdiValue
 }
 
 // Spec: FR-382, IMPS-2012
@@ -54,10 +60,13 @@ export interface UnreadableMspdi {
   readonly unlistedFaultCount: number
 }
 
+// Spec: IMPS-2109
 /** @purity pure */
 function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { readonly ok: true }>): DecodedIntake {
+  const { document, removedLeaderLines } = withLostLeaderLinesRemoved(read.document)
   return {
-    document: read.document,
+    document,
+    removedLeaderLines,
     clampedCount: read.clampedCount,
     recountedCount: read.recountedCount,
     duplicateLeaves: 0,
@@ -67,7 +76,7 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
   }
 }
 
-// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033
+// Spec: OP-12, FR-073, IMPS-1074, IMPS-1075, IMPS-469, IMPS-1071, IMPS-2022, IMPS-2033, IMPS-2108
 /** @purity pure */
 export function decodedDocument(
   format: ExchangeFormat,
@@ -89,11 +98,13 @@ export function decodedDocument(
   }
   const read = documentFromMspdi(text, current)
   if (!read.ok && read.reason === 'notConformingToSchema') return { refusal: NOT_MSPDI_SCHEMA_REASON }
+  if (!read.ok && read.unusableValue !== undefined) return { refusal: UNUSABLE_MSPDI_VALUE_REASON, unusableValue: read.unusableValue }
   if (!read.ok) return { unlistedFaultCount: read.faults.length }
   const dropped = withRunningHyperlinksDropped(read.document.scheduleData)
   return {
     document: { ...read.document, scheduleData: dropped.scheduleData },
     droppedHyperlinks: dropped.droppedHyperlinks,
+    removedLeaderLines: 0,
     clampedCount: 0,
     // Why: an MSPDI keeps the percent complete it carried (FR-012, FR-021).
     recountedCount: 0,

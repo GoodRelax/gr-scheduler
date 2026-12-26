@@ -5,11 +5,14 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import {
+  bySiblingIndex,
   commentBoxShownDateOf,
   compareDays,
   dayOf,
   isStoredColor,
+  textOfDayStart,
   THEME_COLOR,
+  type CalendarDay,
   type CommentBox,
   type CommentBoxStyle,
   type HighlightBox,
@@ -488,6 +491,42 @@ export function commentBoxesReleasedFrom(data: ScheduleData, released: ReleasedT
     return { ...box, leaderTarget: { type: 'freePoint', dateTime, ...place } as const }
   })
   return isChanged ? next : boxes
+}
+
+/** @purity pure */
+function isLostTarget(target: LeaderTarget, lists: ReturnType<typeof listsOf>): boolean {
+  if (target.type === 'task') return !lists.tasks.some((one) => one.uid === target.taskUid)
+  if (target.type === 'highlightBox') return !lists.highlightBoxes.some((one) => one.id === target.highlightBoxId)
+  return !lists.taskGroups.some((one) => one.id === target.taskGroupId)
+}
+
+// Spec: IMPS-2109, AT-12
+/** @purity pure */
+function firstDayOfDocument(data: ScheduleData): CalendarDay | null {
+  if (data.project?.startDate !== undefined) return dayOf(data.project.startDate)
+  const days = listsOf(data).tasks.map((task) => dayOf(task.start)).filter((day) => day !== null)
+  return days.reduce<CalendarDay | null>((first, day) => (first === null || compareDays(day, first) < 0 ? day : first), null)
+}
+
+// Spec: IMPS-2109, LC-9, AT-55
+/** @purity pure */
+function documentHeadPoint(data: ScheduleData): FreePoint | null {
+  const day = firstDayOfDocument(data)
+  const [head] = listsOf(data).taskGroups.filter((one) => one.parentTaskGroupId === undefined).sort(bySiblingIndex)
+  if (day === null || head === undefined) return null
+  return { type: 'freePoint', dateTime: textOfDayStart(day), taskGroupId: head.id, taskGroupTopOffsetPercent: LANE_MIDDLE }
+}
+
+// Spec: IMPS-2109, LF-17
+// Why: a body offset of zero draws no leader line; a document with no place for the point keeps its boxes and is refused under IV-2.
+/** @purity pure */
+export function withLostLeaderLinesRemoved(document: Document): { readonly document: Document; readonly removedLeaderLines: number } {
+  const lists = listsOf(document.scheduleData)
+  const lost = new Set(lists.commentBoxes.filter((box) => isLostTarget(box.leaderTarget, lists)))
+  const leaderTarget = lost.size === 0 ? null : documentHeadPoint(document.scheduleData)
+  if (leaderTarget === null) return { document, removedLeaderLines: 0 }
+  const commentBoxes = lists.commentBoxes.map((box) => (lost.has(box) ? { ...box, leaderTarget, bodyOffsetPx: { dx: 0, dy: 0 } } : box))
+  return { document: withScheduleData(document, { commentBoxes }), removedLeaderLines: lost.size }
 }
 
 type AnnotationEdit<K extends AnnotationCommand['type']> = (

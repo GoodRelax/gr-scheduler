@@ -730,6 +730,7 @@ export interface ScreenViewReadings {
   readonly isAgentApiEnabled: boolean
   readonly relayAddressHeld?: string
   readonly relayPageAddress?: string | null
+  readonly unusableMspdiValue?: { readonly element: string; readonly value: string } | null | undefined
   readonly pointer: { readonly x: number; readonly y: number } | null
   readonly pointerRestedMs: number
   readonly hintTargetDwellMs: number
