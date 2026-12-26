@@ -6,7 +6,7 @@ import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { installAgentApi, type AgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import { agentColumnKeyOf } from '../../src/adapter/agent-api-endpoint/agent-api-members'
+import { agentColumnKeyOf } from '../../src/adapter/agent-api-endpoint/search-answer'
 import { searchAnswerOf } from '../../src/adapter/agent-api-endpoint/search-answer'
 import { mcpToolList } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'

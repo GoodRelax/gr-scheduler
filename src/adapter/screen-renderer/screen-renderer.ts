@@ -91,7 +91,7 @@ export type { WindowPlace, WindowShown } from './window-box'
 export { imageToJsonPromptText, imageToJsonSchemaFile } from './app-header-items'
 export { delayFixBackupFileNameOf, delayFixLogFileNameOf, exportFileNameOf, UNTITLED_DOCUMENT_TITLE } from './open-modals'
 export type { SearchFilterChange, SearchPanelShown, SearchPanelView } from './search-panel'
-export { filteredSearchRows, taskSearchColumnHeadings } from './search-table-filters'
+export { filteredSearchRows, storedColumnOf, taskSearchColumnHeadings } from './search-table-filters'
 export type { SearchColumnHeading, TableRowCells } from './search-table-filters'
 export {
   MARK_COLOR_ROWS,

@@ -1,9 +1,10 @@
-// File: AgentApiEndpoint: the search rows readSearchRows answers, in the names of table T-400 (AV-40, AV-41).
+// File: AgentApiEndpoint: the search rows and the column keys the Agent API answers, in the names of table T-400.
 // @unit      UF-28   (docs/spec/05-07-design.md, table T-075)
 // @component AgentApiEndpoint, layer Adapter (table T-062)
 // @purity    pure
 
 import type { SearchRows as HeldSearchRows } from '../../entity/document-model/schedule/schedule'
+import { storedColumnOf } from '../screen-renderer/screen-renderer'
 
 type HeldTaskRow = HeldSearchRows['taskRows'][number]
 type HeldCommentBoxRow = HeldSearchRows['commentBoxRows'][number]
@@ -11,20 +12,14 @@ type HeldCommentBoxRow = HeldSearchRows['commentBoxRows'][number]
 // Spec: AV-40, T-331
 // Why: the answer's own shape: the screen's search rows keep their names (CR-918 W5 owns them), and the Agent API
 // answers the names the owner ruled (BGQA97). taskGroupId is null for a task that sits in no task group the document holds.
-export interface TaskSearchRow {
-  readonly taskUid: number
+export type TaskSearchRow = Pick<HeldTaskRow, 'taskUid' | 'percentComplete' | 'actualStart' | 'actualFinish' | 'milestone' | 'taskGroupId'> & {
   readonly taskName: string
   readonly resourceNames: readonly string[]
   readonly start: string | null
   readonly finish: string | null
-  readonly percentComplete: number | null
-  readonly actualStart: string | null
-  readonly actualFinish: string | null
   readonly progressStatus: string
   readonly progressStatusMark: string
-  readonly milestone: boolean
   readonly taskGroupPath: readonly string[]
-  readonly taskGroupId: string | null
 }
 
 // Spec: AV-41, T-331
@@ -43,13 +38,11 @@ export interface SearchRows {
 }
 
 // Spec: AV-40, T-019a
-// Why: the values setTaskProgressStatus takes (JDG-3285: no row id and no screen-only name goes out).
-const PROGRESS_STATUS_OF: Readonly<Record<HeldTaskRow['planActualState'], string>> = {
-  notStarted: 'notStarted',
-  inProgress: 'inProgress',
-  finished: 'finished',
-  suspendedResumeUnknown: 'suspendedWithoutResumeDate',
-  suspendedResumePlanned: 'suspendedWithResumeDate',
+// Why: the values setTaskProgressStatus takes (JDG-3285): the two suspended states carry their resume date in the name.
+/** @purity pure */
+function progressStatusOf(state: HeldTaskRow['planActualState']): string {
+  if (state === 'suspendedResumeUnknown') return 'suspendedWithoutResumeDate'
+  return state === 'suspendedResumePlanned' ? 'suspendedWithResumeDate' : state
 }
 
 // Spec: AV-40, T-021, PM-1a, PM-1, PM-2, PM-3, PM-4, JDG-3742, JDG-4398
@@ -76,7 +69,7 @@ function taskSearchRowOf(row: HeldTaskRow): TaskSearchRow {
     percentComplete: row.percentComplete,
     actualStart: row.actualStart,
     actualFinish: row.actualFinish,
-    progressStatus: PROGRESS_STATUS_OF[row.planActualState],
+    progressStatus: progressStatusOf(row.planActualState),
     progressStatusMark: PROGRESS_STATUS_MARK_OF[row.progressMarker],
     milestone: row.milestone,
     taskGroupPath: row.rowPath,
@@ -100,4 +93,19 @@ function commentBoxSearchRowOf(row: HeldCommentBoxRow): CommentBoxSearchRow {
 /** @purity pure */
 export function searchAnswerOf(held: HeldSearchRows): SearchRows {
   return { taskRows: held.taskRows.map(taskSearchRowOf), commentBoxRows: held.commentBoxRows.map(commentBoxSearchRowOf) }
+}
+
+// Spec: AV-17, AV-20, JDG-3285, T-331, T-347, T-371, T-374
+// Why: the columns no stored view names: isChecked for the check columns, the AV-35 field names for the fix log
+// (CR-919 section 5). Every other column answers the GRS JSON name its stored views use.
+const COLUMN_KEY_OF_UNSTORED_ROW: Readonly<Record<string, string>> = {
+  'SQ-10': 'isChecked', 'DT-8': 'isChecked', 'RQ-1': 'isChecked',
+  'FM-1': 'isChecked', 'FM-2': 'fixedDateTime', 'FM-3': 'fixType', 'FM-4': 'findingReason', 'FM-5': 'taskName',
+  'FM-6': 'propertyField', 'FM-7': 'before', 'FM-8': 'after', 'FM-9': 'taskType', 'FM-10': 'fixedBy',
+}
+
+// Spec: AV-17, AV-20
+/** @purity pure */
+export function agentColumnKeyOf(column: string): string {
+  return COLUMN_KEY_OF_UNSTORED_ROW[column] ?? storedColumnOf(column)
 }

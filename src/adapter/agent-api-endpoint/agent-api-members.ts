@@ -32,7 +32,8 @@ import {
   type TaskDiagnosisMark,
 } from '../../entity/document-model/schedule/schedule'
 import { selectionAnswerOf, type Selection } from './selection-answer'
-import { searchAnswerOf, type CommentBoxSearchRow, type SearchRows, type TaskSearchRow } from './search-answer'
+import { agentColumnKeyOf, searchAnswerOf, type CommentBoxSearchRow, type SearchRows, type TaskSearchRow } from './search-answer'
+import { plannedAsSent, withPageExpansions, type PageExpansions, type PlannedBatch } from './planned-batch'
 import {
   applyDocumentChange,
   replaceDocument,
@@ -519,9 +520,8 @@ export interface AgentApiWiring {
   readonly historySteps?: HistoryStepper | undefined
   readonly askToOpenFile?: (() => void) | undefined
   readonly converterUrl?: string | undefined
-  readonly pageFitWrites?: (() => readonly DocumentCommand[] | null) | undefined
-  // Spec: CM-117, CM-118, CM-119, ZE-12
-  readonly pageVerticalZoomWrites?: ((command: VerticalZoomCommand) => readonly DocumentCommand[] | null) | undefined
+  readonly pageFitWrites?: PageExpansions['pageFitWrites']
+  readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
   readonly runDelayDiagnostics?: (() => void) | undefined
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: TableWindowName) => void) | undefined
@@ -624,27 +624,6 @@ function documentAsRead(document: Document, includesPassthrough: unknown, taskUi
 
 type ColumnHeading = ReturnType<typeof taskSearchColumnHeadings>[number]
 
-// Spec: AV-17, AV-20, JDG-3285, T-331, T-347, T-371, T-374
-// Why: the screen and the stored views keep the row ids; the Agent API answers the GRS JSON name of each column,
-// isChecked for the check columns and the AV-34 / AV-35 field names for the fix tables (CR-919 section 5).
-const COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
-  'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
-  'SQ-6': 'taskGroupPath', 'SQ-7': 'text', 'SQ-8': 'taskGroupName', 'SQ-9': 'leaderTargetDay', 'SQ-10': 'isChecked',
-  'SQ-11': 'percentComplete', 'SQ-12': 'actualStart', 'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
-  'DT-1': 'diagnosisStatus', 'DT-2': 'resourceNames', 'DT-3': 'percentComplete', 'DT-4': 'taskName',
-  'DT-5': 'planDates', 'DT-6': 'actualDates', 'DT-7': 'diagnosisReason', 'DT-8': 'isChecked', 'DT-9': 'taskType',
-  'DT-10': 'estimatedFinish',
-  'RQ-1': 'isChecked', 'RQ-2': 'resourceName', 'RQ-3': 'resourceSelectionStatus', 'RQ-4': 'assignedTaskCount',
-  'RQ-5': 'assignedTaskNames',
-  'FM-1': 'isChecked', 'FM-2': 'fixedDateTime', 'FM-3': 'fixType', 'FM-4': 'findingReason', 'FM-5': 'taskName',
-  'FM-6': 'propertyField', 'FM-7': 'before', 'FM-8': 'after', 'FM-9': 'taskType', 'FM-10': 'fixedBy',
-}
-
-/** @purity pure */
-export function agentColumnKeyOf(column: string): string {
-  return COLUMN_KEY_OF_ROW[column] ?? column
-}
-
 /** @purity pure */
 function agentColumnOf(heading: ColumnHeading): TableColumn {
   return { columnKey: agentColumnKeyOf(heading.column), ja: heading.ja, en: heading.en, valueType: heading.isDate ? 'date' : 'text' }
@@ -713,11 +692,6 @@ function isAgentTable(table: unknown): table is AgentTable {
 }
 
 /** @purity semi-pure-mutable */
-function tableRowsListedOf(document: Document, table: AgentTable, word: string, isAsShown: boolean, log: DelayFixLogSource | undefined): readonly TableRow[] {
-  return screenTableRowsOf(document, table, word, isAsShown, log).map(agentRowOf)
-}
-
-/** @purity semi-pure-mutable */
 function screenTableRowsOf(document: Document, table: AgentTable, word: string, isAsShown: boolean, log: DelayFixLogSource | undefined) {
   const look = { word, isAsShown, language: TABLE_CELL_LANGUAGE } as const
   const { scheduleData } = document
@@ -732,13 +706,13 @@ function screenTableRowsOf(document: Document, table: AgentTable, word: string, 
 
 /** @purity semi-pure-mutable */
 function tableRowsPageOf(document: Document, table: AgentTable, look: { readonly word: unknown; readonly followsScreenFiltersAndSort: unknown; readonly log: DelayFixLogSource | undefined }, offset: unknown, limit: unknown): TableRowsOutcome {
-  const rows = tableRowsListedOf(document, table, typeof look.word === 'string' ? look.word : '', look.followsScreenFiltersAndSort !== false, look.log)
+  const rows = screenTableRowsOf(document, table, typeof look.word === 'string' ? look.word : '', look.followsScreenFiltersAndSort !== false, look.log)
   const { start, end } = pageBoundsOf(offset, limit)
   return {
     isAccepted: true,
     table,
     columns: TABLE_COLUMNS[table],
-    rows: rows.slice(start, end),
+    rows: rows.slice(start, end).map(agentRowOf),
     rowCount: rows.length,
     offset: start,
     nextOffset: end < rows.length ? end : null,
@@ -1001,47 +975,6 @@ function malformedWriteRequestWhat(request: WriteRequest): string | null {
     }
   }
   return null
-}
-
-// Why: the batch the caller sent and, for each planned command, its place in it: withPageExpansions expands zoomToFit
-// and the vertical zoom, and AV-22 names the command the caller sent (its index and type), not a part of the expansion.
-interface PlannedBatch {
-  readonly sent: readonly DocumentCommand[]
-  readonly planned: readonly DocumentCommand[]
-  readonly sentIndexOfPlanned: readonly number[]
-}
-
-/** @purity pure */
-function plannedAsSent(commands: readonly DocumentCommand[]): PlannedBatch {
-  return { sent: commands, planned: commands, sentIndexOfPlanned: commands.map((_command, at) => at) }
-}
-
-type VerticalZoomCommand = Extract<DocumentCommand, { readonly type: 'verticalZoomIn' | 'verticalZoomOut' | 'verticalZoomTo' }>
-
-/** @purity pure */
-function isVerticalZoomCommand(command: DocumentCommand): command is VerticalZoomCommand {
-  return command.type === 'verticalZoomIn' || command.type === 'verticalZoomOut' || command.type === 'verticalZoomTo'
-}
-
-type ExpandedBatch = { readonly ok: true; readonly batch: PlannedBatch } | { readonly ok: false; readonly undrawnIndex: number }
-
-// Spec: CM-102, FR-055, CM-117, CM-118, CM-119, ZE-12
-// Why: each expansion counts from the screen drawn before the batch, so of two vertical zooms the later one stands.
-/** @purity semi-pure-mutable */
-function withPageExpansions(wiring: AgentApiWiring, commands: readonly DocumentCommand[]): ExpandedBatch {
-  if (!commands.some((command) => command.type === 'zoomToFit' || isVerticalZoomCommand(command))) return { ok: true, batch: plannedAsSent(commands) }
-  const fit = commands.some((command) => command.type === 'zoomToFit') ? (wiring.pageFitWrites?.() ?? null) : null
-  const planned: DocumentCommand[] = []
-  const sentIndexOfPlanned: number[] = []
-  for (const [at, command] of commands.entries()) {
-    const parts = isVerticalZoomCommand(command) ? (wiring.pageVerticalZoomWrites?.(command) ?? null) : command.type === 'zoomToFit' ? (fit ?? [command]) : [command]
-    if (parts === null) return { ok: false, undrawnIndex: at }
-    for (const part of parts) {
-      planned.push(part)
-      sentIndexOfPlanned.push(at)
-    }
-  }
-  return { ok: true, batch: { sent: commands, planned, sentIndexOfPlanned } }
 }
 
 // Spec: ZE-12, AV-22
