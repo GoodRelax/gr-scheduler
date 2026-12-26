@@ -1246,7 +1246,7 @@
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 192
+   "count": 195
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1745,6 +1745,7 @@
    "TV": 13,
    "TX": 12,
    "TY": 9,
+   "UK": 13,
    "UN": 21,
    "UZ": 12,
    "V": 26,
