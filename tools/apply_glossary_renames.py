@@ -46,8 +46,13 @@ apply
     with every delimited place of its former name listed -- when two pending
     renames send its former name to two names (円 to 白抜きの円 and to
     塗りの円: a place does not say which one it means), or when another term
-    still carries the former name. The others are applied. When every chosen
-    rename is held, apply writes nothing and exits 1.
+    still carries the former name, or when its new name is the former name
+    of a pending rename left out of the choice (M -> N chosen, N -> O not:
+    the written N and the N already there could no longer be told apart;
+    choose both, and one pass applies them). The others are applied, and
+    tools/rename/glossary-renames-applied.tsv gets a row for each, which
+    --check reads. When every chosen rename is held, apply writes nothing and
+    exits 1.
     Only a DELIMITED former name is replaced: inside `...`, "...", '...',
     a Japanese bracket pair, **...**, or a whole table cell | ... |. A former
     name that stands loose in a sentence is listed for a person to read
@@ -74,8 +79,10 @@ apply --dry-run
 
 --check
     Counts the delimited former names still written in the files below, for
-    every pending rename and, with --version V, for the renames of version V
-    already applied. Exit 1 when any remains or a rename is held (a two-way
+    every pending rename, every rename apply has listed in
+    tools/rename/glossary-renames-applied.tsv (so a former name written back
+    after apply turns it red), and, with --version V, for the renames of
+    version V already applied. Exit 1 when any remains or a rename is held (a two-way
     former name is a rename a person has still to make). Loose hits are
     counted, never failed. --list prints each place.
 
@@ -462,6 +469,62 @@ def load_keeps():
 KEEPS = {}
 
 
+def applied_file():
+    return os.path.join(ROOT, 'tools', 'rename', 'glossary-renames-applied.tsv')
+
+
+APPLIED_COLUMNS = ('key', 'language', 'from', 'to')
+
+
+def load_applied():
+    """[(key, language, from)] of tools/rename/glossary-renames-applied.tsv:
+    the renames apply has applied since BGQA87. --check counts their former
+    names with no --version, so a former name written back after apply turns
+    it red. Renames applied before the list began are counted only with
+    --version (their former names are common words in many places)."""
+    path = applied_file()
+    if not os.path.isfile(path):
+        return []
+    with io.open(path, encoding='utf-8', newline='') as f:
+        return [(r['key'], r['language'], r['from'])
+                for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)]
+
+
+def remember_applied(clean):
+    """Add the renames apply has just applied to the list --check reads."""
+    path = applied_file()
+    known = set(load_applied())
+    rows = [(t['key'], r.get('xLanguage', ''), old, new) for t, r, old, new in clean
+            if old != new and (t['key'], r.get('xLanguage', ''), old) not in known]
+    if not rows:
+        return
+    fresh = not os.path.isfile(path)
+    if fresh and not os.path.isdir(os.path.dirname(path)):
+        os.makedirs(os.path.dirname(path))
+    with io.open(path, 'a', encoding='utf-8', newline='') as f:
+        if fresh:
+            f.write('\t'.join(APPLIED_COLUMNS) + '\n')
+        for row in rows:
+            f.write('\t'.join(row) + '\n')
+
+
+def watched_renames(doc, chosen):
+    """[(term, rename, old, new)] of the applied renames in the list, not
+    already in chosen."""
+    listed = set(load_applied())
+    have = {id(c[1]) for c in chosen}
+    found = []
+    for term in doc['terms']:
+        if is_contract(term):
+            continue
+        for rename in term.get('renames', []):
+            if id(rename) in have or rename.get('xAppliedToSpec') is False:
+                continue
+            if (term['key'], rename.get('xLanguage', ''), rename['from']) in listed:
+                found.append((term, rename, rename['from'], current_name(term, rename)))
+    return found
+
+
 def kept_lines(lines, path=None):
     """{line index: {names}} the keep list keeps in the file at path."""
     entries = KEEPS.get(rel(path), ()) if path else ()
@@ -613,6 +676,26 @@ def judge(selected, pending, doc):
             held.append((chosen, '; '.join(reasons)))
         else:
             clean.append(chosen)
+    # A chain: a chosen rename writes a name that a pending rename left out
+    # of this pass still reads as its former name (before -> middle chosen,
+    # middle -> after not). Applied alone, the written middle and the middle
+    # already there could no longer be told apart; in one pass they can.
+    moved = True
+    while moved:
+        moved = False
+        staying = {id(c) for c in clean}
+        unread = OrderedDict()
+        for c in list(pending) + list(selected):
+            if id(c) not in staying and c[2] != c[3]:
+                unread.setdefault(c[2], c[0]['key'])
+        for chosen in list(clean):
+            _term, _rename, old, new = chosen
+            if old != new and new in unread:
+                clean.remove(chosen)
+                held.append((chosen, 'the new name %r is still the former name of the pending '
+                             'rename of %s; apply that one first, or both together (--key %s)'
+                             % (new, unread[new], unread[new])))
+                moved = True
     return clean, held
 
 
@@ -773,6 +856,7 @@ def apply(listing, keys=(), dry=False, rows_path=None):
     for _term, rename, _old, _new in clean:
         rename.pop('xAppliedToSpec', None)
     save_glossary(doc)
+    remember_applied(clean)
     for path, count in per_file.items():
         say('replaced %4d  %s' % (count, path))
     say_held(held, files, listing)
@@ -790,6 +874,7 @@ def apply(listing, keys=(), dry=False, rows_path=None):
 def check(version, listing):
     doc = load_glossary()
     chosen = chosen_renames(doc, version)
+    chosen += watched_renames(doc, chosen)
     pending = [c for c in chosen if c[1].get('xAppliedToSpec') is False]
     _clean, held = judge(chosen, pending, doc)
     for c, why in held:
@@ -891,13 +976,19 @@ def self_test():
         say('FAIL     a two-way former name was not held: %r %r' % (clean, held))
     global KEEPS
     saved, KEEPS = KEEPS, {'tests/k.test.ts': [('Fit All', u"x('Fit All')", 'a quote')]}
+    first, second = (a, {}, 'M', 'N'), (b, {}, 'N', 'O')
+    clean, held = judge([first], [first, second], {'terms': []})
+    together, _h = judge([first, second], [first, second], {'terms': []})
+    if clean or [h[0] for h in held] != [first] or together != [first, second]:
+        bad += 1
+        say('FAIL     a chain applied by halves was not held: %r %r' % (clean, held))
     kept_text = u"  x('Fit All')\ny('Fit All')\n"
     got, n = replace_kept(kept_text, names, pattern, os.path.join(ROOT, 'tests', 'k.test.ts'))
     KEEPS = saved
     if n != 1 or got != kept_text.replace(u"y('Fit All')", u"y('Show All')"):
         bad += 1
         say('FAIL     a row of the keep list: %r' % got)
-    say('%s self-test: %d case(s)' % ('OK      ' if not bad else 'FAIL    ', len(cases) + 10))
+    say('%s self-test: %d case(s)' % ('OK      ' if not bad else 'FAIL    ', len(cases) + 11))
     return 1 if bad else 0
 
 

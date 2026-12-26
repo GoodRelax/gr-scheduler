@@ -109,6 +109,20 @@ describe('BGQA87: a former name left after a rename turns --check red', () => {
     expect(red.out).toContain(`left   ${TEST_NOTE}:1 古い窓`)
   })
 
+  it('a former name written back after apply turns the plain --check red, with no --version', () => {
+    const root = treeWith([WINDOW], { [SPEC_NOTE]: '| A-1 | 古い窓 |\n' })
+    const applied = run(root, 'apply')
+    expect(applied.status, applied.out).toBe(0)
+    const green = run(root, '--check')
+    expect(green.status, green.out).toBe(0)
+
+    mkdirSync(dirname(join(root, TEST_NOTE)), { recursive: true })
+    writeFileSync(join(root, TEST_NOTE), "expect(cell).toBe('古い窓')\n", 'utf8')
+    const red = run(root, '--check', '--list')
+    expect(red.status, red.out).toBe(1)
+    expect(red.out).toContain(`left   ${TEST_NOTE}:1 古い窓`)
+  })
+
   it('a row of the keep list keeps a quote that means something else, and a row whose line is gone is listed', () => {
     const quote = "expect(text).toContain('古い窓')"
     const root = treeWith([WINDOW], {
@@ -150,6 +164,29 @@ describe('BGQA87: apply judges only the chosen renames and holds a two-way forme
     expect(refused.status, refused.out).toBe(1)
     expect(refused.out).toContain('REFUSED  every chosen rename is held; nothing was written')
     expect(read(root, SPEC_NOTE)).toBe(files[SPEC_NOTE])
+  })
+
+  it('apply --key on the first of a chain (before -> middle, middle -> after) holds it, so one name never means two things', () => {
+    const first = term('chainFirst', '中', '前')
+    const second = term('chainSecond', '後', '中')
+    const chain = { [SPEC_NOTE]: '| X | 前 | 中 |\n' }
+    const root = treeWith([first, second], chain)
+    const refused = run(root, 'apply', '--key', 'chainFirst')
+    expect(refused.status, refused.out).toBe(1)
+    expect(refused.out).toContain("the new name '中' is still the former name of the pending rename of chainSecond")
+    expect(read(root, SPEC_NOTE)).toBe(chain[SPEC_NOTE])
+    expect(renamesOf(root, 'chainFirst')[0]?.xAppliedToSpec).toBe(false)
+
+    const both = run(root, 'apply', '--key', 'chainFirst', '--key', 'chainSecond')
+    expect(both.status, both.out).toBe(0)
+    expect(read(root, SPEC_NOTE), 'one pass: the two renames never chain').toBe('| X | 中 | 後 |\n')
+  })
+
+  it('apply with no --key applies a chain in one pass', () => {
+    const root = treeWith([term('chainFirst', '中', '前'), term('chainSecond', '後', '中')], { [SPEC_NOTE]: '| X | 前 | 中 |\n' })
+    const applied = run(root, 'apply')
+    expect(applied.status, applied.out).toBe(0)
+    expect(read(root, SPEC_NOTE)).toBe('| X | 中 | 後 |\n')
   })
 
   it('apply --key applies the chosen term only', () => {
