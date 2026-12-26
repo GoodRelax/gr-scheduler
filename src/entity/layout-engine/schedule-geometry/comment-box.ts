@@ -210,7 +210,7 @@ const PERCENT = 100
 export function commentAnchorPointOf(around: AnchorSurroundings, box: CommentBox): Point | null {
   const leader = box.leaderTarget
   if (leader.type === 'freePoint') {
-    const instant = freePointInstantOf(around.schedule, leader.dateTime)
+    const instant = freePointInstantOf(around, leader.dateTime)
     const fraction = leader.taskGroupTopOffsetPercent / PERCENT
     return instant === null ? null : freeAnchorPointOf(around.layout, instant, leader.taskGroupId, fraction)
   }
@@ -218,15 +218,15 @@ export function commentAnchorPointOf(around: AnchorSurroundings, box: CommentBox
   return isHeldTarget(around.schedule, target) ? targetPointOf(around.snaps, target, null) : null
 }
 
-// Spec: IMPS-830, FR-019, JDG-320
-// Why: the instant a free tip stands on: a date-time that cannot be read stands at the start of the document's start
-// date; the drag reads it back through commentAnchorPointOf, so the box is never grabbed where nothing is drawn.
+// Spec: IMPS-830, IMPS-2051, FR-019, JDG-320
+// Why: an unreadable date-time stands at the start date, else at firstLaidDay; with neither no day is there, so the
+// box is not drawn. The drag reads the instant back through commentAnchorPointOf, so it grabs only what is drawn.
 /** @purity pure */
-function freePointInstantOf(schedule: ScheduleData, dateTime: string): number | null {
+function freePointInstantOf(around: Pick<AnchorSurroundings, 'schedule' | 'layout'>, dateTime: string): number | null {
   const instant = instantOf(dateTime)
   if (instant !== null) return instant
-  const start = dayOf(schedule.project?.startDate)
-  return start === null ? null : instantOf(textOfDayStart(start))
+  const day = dayOf(around.schedule.project?.startDate) ?? around.layout.firstLaidDay ?? null
+  return day === null ? null : instantOf(textOfDayStart(day))
 }
 
 type HeldTarget =

@@ -112,10 +112,18 @@ describe('IMPS-830: the drag moves an unreadable free tip from where it is drawn
   })
 })
 
-// Why: IMPS-830 names the start date (AT-12, which may be absent) and no other place; with none, the box stays undrawn.
-describe('IMPS-830: with no start date the ruling names no place', () => {
-  it('draws no box and keeps its date-time as held', () => {
+describe('IMPS-830 with no start date: the box stands on the day an undated Task stands on (IMPS-2051)', () => {
+  it('draws the tip at the start of the earliest start of the laid Tasks', () => {
     const built = staged(null)
+    const earliest = (built.loop.document().scheduleData.tasks ?? []).map((one) => String(one.start).slice(0, 10)).sort()[0]!
+    expect(commentDrawn(built.loop), 'the box is drawn').not.toBeNull()
+    expect(tipOf(built.loop).x).toBeCloseTo(columnLeft(built.loop, earliest), 0)
+  })
+
+  it('draws no box when no laid Task has a start either, and keeps its date-time as held', () => {
+    const document = withStartDate(documentWith([commentRow({ leaderTarget: freePoint(UNREADABLE, groupOf(FREE_UID), 50) })]), null)
+    const undated = { ...document, scheduleData: { ...document.scheduleData, tasks: (document.scheduleData.tasks ?? []).map((one) => ({ ...one, start: 'none' })) } } as Document
+    const built = stage(undated)
     expect(commentDrawn(built.loop)).toBeNull()
     expect(commentStored(built.loop).leaderTarget).toEqual(freePoint(UNREADABLE, groupOf(FREE_UID), 50))
   })
