@@ -104,6 +104,7 @@ import {
   type RefusedIntake,
   type UnreadableMspdi,
 } from './document-intake'
+import { NOT_NEWER, tellOpenedReading, unusableMspdiValueHoldOf, type OpenedReading } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
 import startupTemplateManifest from './startup-template-manifest.json'
@@ -147,8 +148,6 @@ const OVERLAY_NOT_DRAWN_REASON: NoticeReason = 'RS-16'
 const MERGE_OVERWROTE_REASON: NoticeReason = 'RS-71'
 
 const MERGE_KEPT_REASON: NoticeReason = 'RS-72'
-
-const NEWER_FORMAT_OPENED_REASON: NoticeReason = 'RS-63'
 
 const READING_BROKE_REASON: NoticeReason = 'RS-75'
 
@@ -293,10 +292,11 @@ function importedFormatOf(format: ExchangeFormat): ImportedFormat {
   return format === 'singleHtml' ? 'grsJson' : format
 }
 
-// Spec: IMPS-1007
+// Spec: IMPS-1007, IMPS-2108
 /** @purity non-pure */
 function acceptedIntake(
   hands: Pick<DocumentFileFlowHands, 'raiseNotice'>,
+  flow: Pick<OpeningFlow, 'noteUnusableMspdiValue'>,
   decoded: DecodedIntake | RefusedIntake | UnreadableMspdi | BrokenIntake,
 ): DecodedIntake | BrokenIntake | null {
   if ('unlistedFaultCount' in decoded) {
@@ -304,6 +304,7 @@ function acceptedIntake(
     return null
   }
   if (!('refusal' in decoded)) return decoded
+  if (decoded.unusableValue !== undefined) flow.noteUnusableMspdiValue(decoded.unusableValue)
   hands.raiseNotice(decoded.refusal, null)
   return null
 }
@@ -313,18 +314,6 @@ function acceptedIntake(
 /** @purity non-pure */
 function tellUnlisted(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, count: number): void {
   if (count > 0) hands.raiseNotice(UNLISTED_REASON, count > 1 ? count : null)
-}
-
-interface NewerFormatReading {
-  readonly isNewerFormat: boolean
-}
-
-const NOT_NEWER: NewerFormatReading = { isNewerFormat: false }
-
-// Spec: IMPS-1000, IMPS-1003, IMPS-1008, FR-360
-/** @purity non-pure */
-function tellNewerFormat(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reading: NewerFormatReading): void {
-  if (reading.isNewerFormat) hands.raiseNotice(NEWER_FORMAT_OPENED_REASON, null)
 }
 
 // Spec: DI-3
@@ -609,6 +598,7 @@ export function documentFileFlowOf(
     beginReadingDocumentFile,
     beginWritingDocumentFile,
     ...fileSavedReadingOf(hands),
+    ...unusableMspdiValueHoldOf(),
     ...delayFixBundleHoldOf(hands),
   }
   return flow
@@ -616,7 +606,7 @@ export function documentFileFlowOf(
 
 export type DocumentFileFlow = ReturnType<typeof documentFileFlowOf>
 
-type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened'>
+type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened' | 'noteUnusableMspdiValue'>
 
 interface ReadInFile {
   readonly format: ImportedFormat
@@ -686,11 +676,11 @@ function landOpenedDocument(
   hands: DocumentFileFlowHands,
   names: ReportedLines,
   openChoice: OpenChoice,
-  newer: NewerFormatReading,
+  newer: OpenedReading,
   openedFileName: string | null = null,
 ): void {
   hands.sendFromFlow({ type: 'documentOpenLanded', ...names, openedFileName, openChoice })
-  tellNewerFormat(hands, newer)
+  tellOpenedReading(hands, newer, openChoice)
 }
 
 // Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457
@@ -713,7 +703,7 @@ function landImportedDocument(
   reading: ReadingTally,
   request: ImportRequest,
   droppedTaskNames: readonly (string | null)[],
-  newer: NewerFormatReading,
+  newer: OpenedReading,
 ): void {
   const outcome = importDocument(request)
   const report = outcome.ok ? outcome.report : null
@@ -731,7 +721,7 @@ function landReplacedDocument(
   flow: Pick<OpeningFlow, 'noteFileOpened'>,
   store: FileStore | null,
   droppedTaskNames: readonly (string | null)[],
-  newer: NewerFormatReading,
+  newer: OpenedReading,
   readIn: ReadInFile,
   incoming: Document,
 ): void {
@@ -787,12 +777,12 @@ export async function openDocumentIntoHold(
       hands.raiseNotice(NOTICE_REASON_OF_FORMAT_MISMATCH[reading.mismatch], null)
       return false
     }
-    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, decodedDocument(reading.format, file.text, current, OPENED_FILE_KNOWN)))
+    const decoded = await brokenSpotsLeftOut(hands, flow, acceptedIntake(hands, flow, decodedDocument(reading.format, file.text, current, OPENED_FILE_KNOWN)))
     if (decoded === null) return false
     handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
     incoming = reading.format === 'mspdi' ? withSystemTimeZone(decoded.document) : decoded.document
     tellDecodedIntake(hands, decoded)
-    newer = { isNewerFormat: decoded.isNewerFormat }
+    newer = { isNewerFormat: decoded.isNewerFormat, removedLeaderLines: decoded.removedLeaderLines }
   }
   const readIn = handedIn
 

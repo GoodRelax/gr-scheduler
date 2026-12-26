@@ -60,7 +60,7 @@ import {
 } from './mspdi-fade-frames'
 import { tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
 import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-groups'
-import { mspdiFault, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type XmlElement } from './mspdi-xml'
+import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
 
@@ -76,7 +76,7 @@ export type MspdiDecoding =
       readonly notices: readonly MspdiNotice[]
       readonly duplicateLeaves: number
     }
-  | { readonly ok: false; readonly reason: MspdiRefusalReason; readonly faults: readonly MspdiFault[] }
+  | { readonly ok: false; readonly reason: MspdiRefusalReason; readonly faults: readonly MspdiFault[]; readonly unusableValue?: UnusableMspdiValue }
 
 export interface MspdiEncoding {
   readonly text: string
@@ -170,13 +170,12 @@ function minutesOfDuration(raw: string): number | null {
 /** @purity pure */
 function duplicateLeafCount(root: XmlElement): number {
   let count = 0
-  const pending: { readonly element: XmlElement; readonly path: string }[] = [{ element: root, path: root.name }]
-  for (let one = pending.pop(); one !== undefined; one = pending.pop()) {
-    const repeating = PARENT_ORDERS.get(one.path)?.repeating
+  for (const { element, path } of parentsInFileOrder(root)) {
+    const repeating = PARENT_ORDERS.get(path)?.repeating
     const seen = new Set<string>()
-    for (const child of one.element.children) {
-      if (child.children.length > 0) pending.push({ element: child, path: `${one.path}/${child.name}` })
-      else if (repeating?.has(child.name) === true) continue
+    for (const child of element.children) {
+      if (child.children.length > 0) continue
+      if (repeating?.has(child.name) === true) continue
       else if (seen.has(child.name)) count += 1
       else seen.add(child.name)
     }
@@ -324,7 +323,7 @@ interface ImportRun {
   readonly notices: MspdiNotice[]
 }
 
-// Spec: FR-021, FR-023, IO-1, IMPS-2022
+// Spec: FR-021, FR-023, IO-1, IMPS-2022, IMPS-2108
 /** @purity pure */
 export function documentFromMspdi(text: string, current: Document): MspdiDecoding {
   const reading = readXml(withoutLeadingByteOrderMark(text))
@@ -332,6 +331,11 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
   const root = reading.root
   if (root.name !== 'Project') {
     return { ok: false, reason: 'notConformingToSchema', faults: [mspdiFault('', `the root element is <${root.name}>, not <Project> (mspdi_pj12.xsd)`)] }
+  }
+  const unusableValue = firstUnusableScheduleValue(root)
+  if (unusableValue !== null) {
+    const fault = mspdiFault(unusableValue.element, `holds ${JSON.stringify(unusableValue.value)}, which is outside the set of the element`)
+    return { ok: false, reason: 'unusableScheduleValue', faults: [fault], unusableValue }
   }
   const stray = straySummaryFaults(root)
   if (stray.length > 0) return { ok: false, reason: 'strayProjectSummary', faults: stray }

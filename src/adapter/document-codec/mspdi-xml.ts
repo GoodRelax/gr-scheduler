@@ -8,10 +8,99 @@ export interface MspdiFault {
   readonly what: string
 }
 
-// Spec: IMPS-2022, MR-4
-// Why: notConformingToSchema is a file not closed as XML or with a root that is not Project, told by RS-96;
+// Spec: IMPS-2022, IMPS-2108, MR-4
+// Why: a file not closed as XML or whose root is not Project is told by RS-96, a value no schedule can be computed from by RS-109;
 // strayProjectSummary refuses a row of a readable file (MR-4), which has no row of its own in table T-233.
-export type MspdiRefusalReason = 'notConformingToSchema' | 'strayProjectSummary'
+export type MspdiRefusalReason = 'notConformingToSchema' | 'strayProjectSummary' | 'unusableScheduleValue'
+
+// Why: element is the last two steps of the path, as RS-109 names it; value is the text as the file holds it.
+export interface UnusableMspdiValue {
+  readonly element: string
+  readonly value: string
+}
+
+const WHOLE_NUMBER = /^[+-]?\d+$/
+
+/** @purity pure */
+function wholeWithin(...bands: readonly (readonly [number, number])[]): (text: string) => boolean {
+  return (text) => WHOLE_NUMBER.test(text.trim()) && bands.some(([low, high]) => Number(text) >= low && Number(text) <= high)
+}
+
+/** @purity pure */
+function isTruthText(text: string): boolean {
+  return ['0', '1', 'true', 'false'].includes(text.trim())
+}
+
+const EXCEPTION_TYPE = 'Exception/Type'
+const EXCEPTION_PERIOD = 'Exception/Period'
+const DAILY_EXCEPTION = 1
+
+// Spec: IMPS-2108, AT-46, AT-48, AT-73, AT-74, AT-81, AT-82, AT-204
+// Why: the sets are those of mspdi_pj12.xsd, so DayType 0 and LagFormat 53, which no column takes, are carried and not refused.
+const SCHEDULE_VALUES: ReadonlyMap<string, (text: string) => boolean> = new Map([
+  ['PredecessorLink/Type', wholeWithin([0, 3])],
+  ['PredecessorLink/LagFormat', wholeWithin([3, 12], [19, 20], [35, 44], [51, 53])],
+  ['WeekDay/DayType', wholeWithin([0, 7])],
+  ['WeekDay/DayWorking', isTruthText],
+  ['Exception/DayWorking', isTruthText],
+  [EXCEPTION_TYPE, wholeWithin([1, 9])],
+  [EXCEPTION_PERIOD, wholeWithin([-Infinity, Infinity])],
+])
+
+/** @purity pure */
+function stepOf(parent: XmlElement, child: XmlElement): string {
+  return `${parent.name}/${child.name}`
+}
+
+// Spec: IMPS-2108, AT-82
+// Why: only a daily exception reads its period, to tell a single run from a repeated one.
+/** @purity pure */
+function isPeriodOfDailyBelowOne(exception: XmlElement, step: string, text: string): boolean {
+  if (step !== EXCEPTION_PERIOD || Number(text) >= 1) return false
+  const type = exception.children.find((one) => stepOf(exception, one) === EXCEPTION_TYPE)
+  return type !== undefined && Number(type.text) === DAILY_EXCEPTION
+}
+
+// Why: only the first child of a name is judged, since the reader takes that one (MR-3 drops the rest); an empty one reads as an absent one.
+/** @purity pure */
+function unusableChildOf(element: XmlElement): UnusableMspdiValue | null {
+  const seen = new Set<string>()
+  for (const child of element.children) {
+    const step = stepOf(element, child)
+    const isSound = SCHEDULE_VALUES.get(step)
+    if (isSound === undefined || seen.has(step) || child.children.length > 0) continue
+    seen.add(step)
+    if (child.text.trim() === '') continue
+    if (!isSound(child.text) || isPeriodOfDailyBelowOne(element, step, child.text)) return { element: step, value: child.text }
+  }
+  return null
+}
+
+export interface PlacedElement {
+  readonly element: XmlElement
+  readonly path: string
+}
+
+// Why: a stack, not recursion, so a deeply nested file cannot overflow; the last child is pushed first to keep the order of the file.
+/** @purity pure */
+export function* parentsInFileOrder(root: XmlElement): Generator<PlacedElement> {
+  const pending: PlacedElement[] = [{ element: root, path: root.name }]
+  for (let one = pending.pop(); one !== undefined; one = pending.pop()) {
+    yield one
+    const nested = one.element.children.filter((child) => child.children.length > 0)
+    for (const child of nested.reverse()) pending.push({ element: child, path: `${one.path}/${child.name}` })
+  }
+}
+
+// Spec: IMPS-2108
+/** @purity pure */
+export function firstUnusableScheduleValue(root: XmlElement): UnusableMspdiValue | null {
+  for (const { element } of parentsInFileOrder(root)) {
+    const found = unusableChildOf(element)
+    if (found !== null) return found
+  }
+  return null
+}
 
 export interface XmlElement {
   readonly name: string
