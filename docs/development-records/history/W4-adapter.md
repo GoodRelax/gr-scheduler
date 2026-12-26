@@ -710,6 +710,9 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-29 | `snapshot-source.ts` | 内部 | n/a |  | 🧪 試験済 |
 | UF-185 | `relayed-call.ts` | 内部 | non-pure |  | 🧪 試験済 |
 | UF-280 | `agent-api-answers.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 3a —— `agent-api-members.ts` から割る） |
+| UF-295 | `selection-answer.ts` | 内部 | pure |  | 🧪 試験済 |
+| UF-296 | `search-answer.ts` | 内部 | pure |  | 🧪 試験済 |
+| UF-297 | `planned-batch.ts` | 内部 | semi-pure-mutable |  | 🧪 試験済 |
 
 ### `clipboard-gateway` —— ClipboardGateway（PI-24）
 
@@ -808,7 +811,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-199 | `resource-list.ts` | 内部 | pure |  | 🔧 実装済（`CR-722` の波 2 の A —— 表 T-370・表 T-371 のウィンドウの中身。`IC-62` で開く入口は `SingleHtmlShell` の `UF-200` が答える） |
 | UF-204 | `holiday-settings.ts` | 内部 | pure |  | 🔧 実装済（`CR-743` の波の体 C —— 休日の設定 `U-65` の中身を下書きか文書の暦から組む。断りの判じ（`WC-10`）は UseCase の下書きの規則が持ち、波を合わせるときに `open-modals.ts` へつなぐ）<br>⭐ 2026-10-14 合わせの体: 下書きは `UF-203` の `CalendarDraft` をそのまま読み、断りは `calendarDraftRefusalsOf`、面の中身の形は描き手（`UF-205`）の名（`HolidaySettingsBody` ほか）にした |
 | UF-267 | `color-fields.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1c —— `properties-panel.ts` から割る） |
-| UF-258 | `delay-fix-tables.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 3b —— `delay-diagnostics-report.ts` から割る） |
+| UF-258 | `delay-fix-tables.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-263 | `dependency-fields.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1c —— `properties-panel.ts` から割る） |
 | UF-264 | `document-settings-fields.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1c —— `properties-panel.ts` から割る） |
 | UF-266 | `read-only-settings-fields.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1c —— `properties-panel.ts` から割る） |

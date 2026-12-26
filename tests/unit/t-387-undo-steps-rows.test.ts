@@ -32,7 +32,7 @@ const press = (built: ShellBench, entry: string): void => {
   built.aim(null)
 }
 const selected = (built: ShellBench): number =>
-  (installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-387', schemaVersion: TEMPLATE.grsJsonVersion } as never).readSelection() as unknown as { items: unknown[] }).items.length
+  (installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-387', schemaVersion: TEMPLATE.grsJsonVersion } as never).readSelection() as unknown as { selectedItems: unknown[] }).selectedItems.length
 
 describe('T-387 -- a drag that does not change the document makes no step', () => {
   // Spec: IMPS-218

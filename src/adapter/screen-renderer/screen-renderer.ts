@@ -65,8 +65,8 @@ import {
   delayDiagnosticsReportFromWindow,
   type DelayDiagnosticsReportView,
   type DelayDiagnosticsReportWindow,
-  type DelayFixTables,
 } from './delay-diagnostics-report'
+import type { DelayFixTables } from './delay-fix-tables'
 import { resourceListFromWindow, type ResourceListView } from './resource-list'
 import {
   isScheduleFilterAppliedIn,
@@ -91,7 +91,7 @@ export type { WindowPlace, WindowShown } from './window-box'
 export { imageToJsonPromptText, imageToJsonSchemaFile } from './app-header-items'
 export { delayFixBackupFileNameOf, delayFixLogFileNameOf, exportFileNameOf, UNTITLED_DOCUMENT_TITLE } from './open-modals'
 export type { SearchFilterChange, SearchPanelShown, SearchPanelView } from './search-panel'
-export { filteredSearchRows, taskSearchColumnHeadings } from './search-table-filters'
+export { filteredSearchRows, storedColumnOf, taskSearchColumnHeadings } from './search-table-filters'
 export type { SearchColumnHeading, TableRowCells } from './search-table-filters'
 export {
   MARK_COLOR_ROWS,
@@ -137,7 +137,8 @@ export {
   delayReportColumnHeadings,
   delayReportTableRows,
 } from './delay-diagnostics-report'
-export type { DelayDiagnosticsReportView, DelayDiagnosticsReportWindow, DelayFixTelling } from './delay-diagnostics-report'
+export type { DelayDiagnosticsReportView, DelayDiagnosticsReportWindow } from './delay-diagnostics-report'
+export type { DelayFixTelling } from './delay-fix-tables'
 
 export { drawnTaskGroupBoxesOf, taskGroupTitleFontPxOf }
 import { screenFrameFromRegions } from './screen-frame'

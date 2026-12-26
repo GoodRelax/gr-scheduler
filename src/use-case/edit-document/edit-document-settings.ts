@@ -44,6 +44,7 @@ import {
   settingsOf,
   withOptional,
   isSameValue,
+  type SetAndClear,
 } from './edit-document'
 import type { ProjectCommand } from './edit-project'
 import { checkDay } from './edit-task'
@@ -435,8 +436,9 @@ function filterDaysOf(window: TableWindow): readonly string[] {
   return ranges.flatMap(/** @purity pure */ (one) => [fieldOf(one, 'firstDay'), fieldOf(one, 'lastDay')]).filter(/** @purity pure */ (one): one is string => typeof one === 'string')
 }
 
-// Spec: CM-111, T-108
-const SETTINGS_GROUPS = setGroupsOf<EditDocumentSettingsSet>()('/verticalZoom', '/scheduleCanvasElements', '/delayDiagnosisSettings')
+// Spec: CM-111, CM-120, T-108
+const SETTINGS_GROUPS = setGroupsOf<EditDocumentSettingsSet>()('/scheduleCanvasElements', '/delayDiagnosisSettings')
+const VERTICAL_ZOOM_GROUPS = setGroupsOf<EditVerticalZoomSet>()('/verticalZoom')
 
 interface SettingsContext {
   readonly settings: DocumentSettings
@@ -446,8 +448,8 @@ interface SettingsContext {
 type SettingsRule = (value: unknown, context: SettingsContext) => Refusal | null
 
 /** @purity pure */
-function ruleOf(row: string, isGood: (value: unknown) => boolean, what: string): SettingsRule {
-  return (value) => (isGood(value) ? null : reject('CM-111', row, `${what}: ${JSON.stringify(value)}`))
+function ruleOf(row: string, isGood: (value: unknown) => boolean, what: string, command = 'CM-111'): SettingsRule {
+  return (value) => (isGood(value) ? null : reject(command, row, `${what}: ${JSON.stringify(value)}`))
 }
 
 /** @purity pure */
@@ -505,6 +507,16 @@ function isScrollPosition(value: unknown): boolean {
   return fieldOf(value, 'type') === 'fixed' && isPlace && isOffsets
 }
 
+// Spec: S-630, S-77, AV-4
+/** @purity pure */
+const scrollPositionRule: SettingsRule = (value) => {
+  const day = fieldOf(value, 'leftEdgeDay')
+  if (fieldOf(value, 'type') === 'fixed' && day !== undefined && !isAcceptedDay(day)) {
+    return reject('CM-111', 'S-77', `not a day: ${JSON.stringify(day)}`)
+  }
+  return isScrollPosition(value) ? null : reject('CM-111', 'S-630', `not a scroll position of the shape the schema gives: ${JSON.stringify(value)}`)
+}
+
 // Spec: S-627, S-532, S-518, S-519, FX-1
 // Trap: refused, never pulled to the first day; only a document read is settled that way (FX-1).
 /** @purity pure */
@@ -545,12 +557,15 @@ const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
     `not 0 to ${MOST_ADDITIONAL_TIME_ZONES} time zones of table T-376`,
   ),
   '/dayWidthPx': ruleOf('FR-016', Number.isFinite, 'zoom must be a finite number'),
-  '/verticalZoom/ratio': ruleOf('FR-016', Number.isFinite, 'zoom must be a finite number'),
-  '/verticalZoom/automaticallyShownDepth': ruleOf('S-629', isWholeAtLeast(1, SETTINGS_CONSTANTS.maxGroupDepth), 'not a depth of the task group tree'),
   '/taskGroupPanelWidthPx': panelWidthRule,
   '/fitDayRange': fitDayRangeRule,
-  '/scrollPosition': ruleOf('S-630', isScrollPosition, 'not a scroll position of the shape the schema gives'),
+  '/scrollPosition': scrollPositionRule,
   '/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays': ruleOf('S-487', isWholeAtLeast(0, Infinity), 'not an integer of 0 or more'),
+}
+
+const VERTICAL_ZOOM_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
+  '/verticalZoom/ratio': ruleOf('FR-016', Number.isFinite, 'zoom must be a finite number', 'CM-120'),
+  '/verticalZoom/automaticallyShownDepth': ruleOf('S-629', isWholeAtLeast(1, SETTINGS_CONSTANTS.maxGroupDepth), 'not a depth of the task group tree', 'CM-120'),
 }
 
 /** @purity pure */
@@ -563,29 +578,54 @@ const ZOOM_KEYS: Readonly<Record<string, string>> = { dayWidthPx: '/dayWidthPx',
 // Spec: FR-016, S-75, S-76, IV-16, IMPS-1458
 // Why: a written zoom is clamped into the bounds of table T-206 (the entity's), never refused: a wheel past an end stops there.
 /** @purity pure */
-function zoomClamped(settings: DocumentSettings, pointers: readonly string[]): DocumentSettings {
+function zoomClamped(settings: DocumentSettings, pointers: readonly string[], groups: readonly string[]): DocumentSettings {
   const moved = clampedSettings(settings).clamped.filter((one) => pointers.includes(ZOOM_KEYS[one.key] ?? ''))
   return moved.reduce(/** @purity semi-pure-immutable */ (held, one) => {
-    const set = one.key.split('.').reduceRight<unknown>((inner, key) => ({ [key]: inner }), one.now) as EditDocumentSettingsSet
-    const written = editedRecord(held, { set }, SETTINGS_GROUPS, EDIT_DOCUMENT_SETTINGS_CLEARS)
+    const set = one.key.split('.').reduceRight<unknown>((inner, key) => ({ [key]: inner }), one.now) as object
+    const written = editedRecord(held, { set }, groups, [])
     return written.ok ? written.record : held
   }, settings)
 }
 
-// Spec: CM-111, T-108, UN-20
+interface SettingsWriting {
+  readonly row: string
+  readonly groups: readonly string[]
+  readonly clears: readonly string[]
+  readonly rules: Readonly<Partial<Record<string, SettingsRule>>>
+}
+
+const DOCUMENT_SETTINGS_WRITING: SettingsWriting = { row: 'CM-111', groups: SETTINGS_GROUPS, clears: EDIT_DOCUMENT_SETTINGS_CLEARS, rules: SETTINGS_RULES }
+const VERTICAL_ZOOM_WRITING: SettingsWriting = { row: 'CM-120', groups: VERTICAL_ZOOM_GROUPS, clears: EDIT_VERTICAL_ZOOM_CLEARS, rules: VERTICAL_ZOOM_RULES }
+
+// Spec: CM-111, CM-120, T-108, UN-20
 /** @purity pure */
-const settingsEdited: SettingsEdit<'editDocumentSettings'> = (document, command, limits) => {
+function settingsWritten(
+  document: Document,
+  command: SetAndClear<object, string>,
+  limits: SettingsLimits,
+  writing: SettingsWriting,
+): EditResult {
   const held = settingsOf(document)
-  const written = editedRecord(held, command, SETTINGS_GROUPS, EDIT_DOCUMENT_SETTINGS_CLEARS)
-  if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-111', written)])
+  const written = editedRecord(held, command, writing.groups, writing.clears)
+  if (!written.ok) return refusedEdit([unwrittenEditRefusal(writing.row, written)])
   const context: SettingsContext = { settings: written.record, limits }
   const refusals = written.setPointers.flatMap(/** @purity semi-pure-immutable */ (pointer) => {
-    const refusal = SETTINGS_RULES[pointer]?.(leafOf(written.record, pointer), context) ?? null
+    const refusal = writing.rules[pointer]?.(leafOf(written.record, pointer), context) ?? null
     return refusal === null ? [] : [refusal]
   })
   if (refusals.length > 0) return refusedEdit(refusals)
-  return settingsPut(document, held, zoomClamped(withoutEmptyLists(written.record, written.setPointers), written.setPointers))
+  return settingsPut(document, held, zoomClamped(withoutEmptyLists(written.record, written.setPointers), written.setPointers, writing.groups))
 }
+
+// Spec: CM-111, T-108, UN-20
+/** @purity pure */
+const settingsEdited: SettingsEdit<'editDocumentSettings'> = (document, command, limits) =>
+  settingsWritten(document, command, limits, DOCUMENT_SETTINGS_WRITING)
+
+// Spec: CM-120, ZE-12, T-108
+/** @purity pure */
+const verticalZoomEdited: SettingsEdit<'editVerticalZoom'> = (document, command, limits) =>
+  settingsWritten(document, command, limits, VERTICAL_ZOOM_WRITING)
 
 // Spec: CM-68, IMPS-780, IMPS-794
 /** @purity pure */
@@ -613,12 +653,22 @@ const unpinEdited: SettingsEdit<'unpinTaskGroup'> = (document, command) => {
 const fitRefused: SettingsEdit<'zoomToFit'> = () =>
   refusedEdit([reject('CM-102', 'FR-055', 'the page has not drawn its screen yet, so it cannot count the fit')])
 
+// Spec: CM-117, CM-118, CM-119, ZE-12
+/** @purity pure */
+function verticalZoomRefused(row: 'CM-117' | 'CM-118' | 'CM-119'): EditResult {
+  return refusedEdit([reject(row, 'ZE-12', 'the page has not drawn its screen yet, so it cannot count the vertical zoom')])
+}
+
 const SETTINGS_EDITS: { readonly [K in DocumentSettingsCommand['type']]: SettingsEdit<K> } = {
   editDocumentSettings: settingsEdited,
   editTableWindow: tableWindowEdited,
   pinTaskGroup: pinEdited,
   unpinTaskGroup: unpinEdited,
   zoomToFit: fitRefused,
+  verticalZoomIn: () => verticalZoomRefused('CM-117'),
+  verticalZoomOut: () => verticalZoomRefused('CM-118'),
+  verticalZoomTo: () => verticalZoomRefused('CM-119'),
+  editVerticalZoom: verticalZoomEdited,
 }
 
 // Spec: T-108, FR-063, IMPS-1942, IMPS-1944, IMPS-1203, IMPS-1251

@@ -125,7 +125,7 @@ def load():
 
 
 # CR-919 (AG-15): the parts readDelayDiagnosis and readDocument always keep, so no part name names them.
-DIAGNOSIS_ALWAYS_KEPT = ('isDiagnosed', 'statusDate', 'unreliableCount')
+DIAGNOSIS_ALWAYS_KEPT = ('isDiagnosed', 'statusDate', 'unreliableTaskCount')
 DOCUMENT_ALWAYS_KEPT = ('$schema', 'grsJsonVersion', 'writerBuiltAt', 'documentStamp', 'project',
                         'scheduleDataTimeZone', 'scheduleData')
 PART_NAMES_ARGUMENT = 'parts'

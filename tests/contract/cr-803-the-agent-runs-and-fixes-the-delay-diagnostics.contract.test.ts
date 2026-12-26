@@ -340,18 +340,18 @@ describe('AM-3 readDocument parts -- the caller names what it reads', () => {
 })
 
 describe('AM-19 readDelayDiagnostics parts and limit -- the caller narrows the report', () => {
-  it("parts ['findings'] with limit 2 keeps findings plus outcome, statusDate, unreliableCount; each list has at most 2", () => {
+  it("parts ['findings'] with limit 2 keeps findings plus isDiagnosed, statusDate, unreliableTaskCount; each list has at most 2", () => {
     const api = apiOf(stateOf(ONE_PARENT()))
     const whole = api.readDelayDiagnosis([], 0)
     expect((whole['findings'] as readonly unknown[]).length, 'premise: the bench has findings').toBeGreaterThan(0)
 
     const narrow = api.readDelayDiagnosis(['findings'], 2)
 
-    expect(Object.keys(narrow).sort()).toEqual(['findings', 'outcome', 'statusDate', 'unreliableCount'])
+    expect(Object.keys(narrow).sort()).toEqual(['findings', 'isDiagnosed', 'statusDate', 'unreliableTaskCount'])
     for (const value of Object.values(narrow)) if (Array.isArray(value)) expect(value.length).toBeLessThanOrEqual(2)
-    expect(narrow['outcome']).toEqual(whole['outcome'])
+    expect(narrow['isDiagnosed']).toEqual(whole['isDiagnosed'])
     expect(narrow['statusDate']).toEqual(whole['statusDate'])
-    expect(narrow['unreliableCount']).toEqual(whole['unreliableCount'])
+    expect(narrow['unreliableTaskCount']).toEqual(whole['unreliableTaskCount'])
   })
 
   it('limit cuts every list of the whole report and 0 means no limit', () => {

@@ -176,7 +176,7 @@ function endpoint(over: Shell = shell(), withholdScene = false): Endpoint {
 
 function exported<TValue>(answer: ExportOutcome<TValue>): TValue {
   if (!answer.isAccepted) throw new Error(`expected a value, was refused: ${JSON.stringify(answer.refusal)}`)
-  return answer.value
+  return answer.exportedContent
 }
 
 function rootSizeOf(svg: string): { readonly width: number; readonly height: number } {

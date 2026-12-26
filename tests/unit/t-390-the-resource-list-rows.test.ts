@@ -99,7 +99,7 @@ describe('T-370 -- the Resource List follows the document', () => {
     expect(named(built, 41), 'an undo').toContain('Anna')
     expect(named(built, 41)).not.toContain('Anna B')
     const replacement = taskGroupDocument([{ id: '5c390000-0000-4000-8000-000000000009', parentId: null }], {}, { resources: [{ uid: 77, name: 'Boris', type: 1, isCostResource: false }] })
-    const outcome = (await api.importDocument({ text: JSON.stringify(replacement) })) as { isAccepted: boolean }
+    const outcome = (await api.importDocument({ grsJsonText: JSON.stringify(replacement) })) as { isAccepted: boolean }
     expect(outcome.isAccepted, 'premise: the document was replaced').toBe(true)
     // Why: AM-8 asks the person the three ways of OP-3 first; IC-71 replaces.
     await until(built, () => built.last().openModal?.surface === 'Open As Dialog')

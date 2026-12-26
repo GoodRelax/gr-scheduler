@@ -335,8 +335,13 @@ describe(`T-035 AG-9 "${AG_9_EDITING}" -- through the Agent API while a field is
     return outcome
   }
 
-  // Spec: CM-111, UN-8
-  const ZOOM = { type: 'editDocumentSettings', set: { dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x, verticalZoom: { ratio: 2 } } }
+  // Spec: CM-111, CM-119, UN-8
+  // Why: the AI moves the vertical zoom with verticalZoomTo, never with editDocumentSettings (CR-919, ZE-11);
+  // 1.5 stays under the ceiling the screen's [+] stops at for this scene (about 1.76), so the ratio lands as sent.
+  const ZOOM = [
+    { type: 'editDocumentSettings', set: { dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x } },
+    { type: 'verticalZoomTo', targetRatio: 1.5 },
+  ]
   // Spec: CM-111, UN-13
   const MONOCHROME = { type: 'editDocumentSettings', set: { isThemeMonochrome: true } }
   // Spec: CM-104, UN-13
@@ -344,16 +349,16 @@ describe(`T-035 AG-9 "${AG_9_EDITING}" -- through the Agent API while a field is
 
   it.each(HALF_TYPED)(`%s: [setZoom] is accepted and moves zoomY; "${MH_4_KEEP_INPUT}"`, (row, text) => {
     const { built, input, label } = heldOn(row, text)
-    const outcome = apply(built, [ZOOM])
+    const outcome = apply(built, ZOOM)
     expect(outcome.isAccepted ? null : outcome.refusal.reason, WS_2_EXEMPT).toBeNull()
-    expect(zoomYOf(built.loop), WS_2_EXEMPT).toBe(2)
+    expect(zoomYOf(built.loop), WS_2_EXEMPT).toBe(1.5)
     expectTheFieldKept(built, row, input, text, label)
   })
 
   it.each([
     ['setThemeMonochrome', [MONOCHROME]],
     ['setProjectTitle', [TITLE]],
-    ['setZoom with setThemeMonochrome', [ZOOM, MONOCHROME]],
+    ['setZoom with setThemeMonochrome', [...ZOOM, MONOCHROME]],
   ] as const)('%s is refused with editingInPlace while PR-20 is half-typed, and accepted once it is settled', (_name, commands) => {
     expect(apply(bench(sceneOf()), commands).isAccepted, 'premise: accepted with no field held').toBe(true)
 

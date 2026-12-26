@@ -619,7 +619,7 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
     await unlink(temporary).catch(() => undefined)
     return relayRefusalResult('saveFolderUnavailable', `${target.path} could not be written: ${String(error)}`)
   }
-  const saved = { isAccepted: true, savedFilePath: target.path, bytes: bytes.length, backupFilePath: target.isExisting ? `${target.path}${BAK_SUFFIX}` : null }
+  const saved = { isAccepted: true, savedFilePath: target.path, savedFileBytes: bytes.length, backupFilePath: target.isExisting ? `${target.path}${BAK_SUFFIX}` : null }
   return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
 }
 
@@ -647,7 +647,7 @@ async function saveResultOf(
   const reply = await pageReplyOf(state, call, canceled)
   if ('unanswered' in reply) return reply.unanswered
   const exported = 'result' in reply.answer && isPlainRecord(reply.answer.result) ? reply.answer.result : {}
-  const value = exported['value']
+  const value = exported['exportedContent']
   if (exported['isAccepted'] !== true || typeof value !== 'string') return mcpToolResultOf(call.member, reply.answer)
   const target = await judged()
   if (!('path' in target)) return target
@@ -702,6 +702,27 @@ async function watchResultOf(
   return mcpToolResultOf(WATCH_CHANGES, { result: { notices } })
 }
 
+// Spec: AG-15, AM-3, AM-19, AG-9a
+// Why: the names a list argument may hold are the enum the tool's input shape prints (AV-42, AV-43); a name outside it
+// is refused here, never dropped by the page, so an AI that sent a name of Agent API 1.x does not read a missing part as empty.
+/** @purity pure */
+function namesOutsideTheEnum(toolName: string, toolArguments: unknown): McpToolResult | null {
+  if (!isPlainRecord(toolArguments)) return null
+  const tool = mcpToolList().find((one) => one.name === toolName)
+  for (const [key, shape] of Object.entries(tool?.inputSchema.properties ?? {})) {
+    const items = recordAt(shape, 'items')
+    const listed = items['enum']
+    const given = toolArguments[key]
+    if (!Array.isArray(listed) || !Array.isArray(given)) continue
+    const outside = given.filter((one: unknown) => !listed.includes(one))
+    if (outside.length === 0) continue
+    const named = outside.map((one: unknown) => JSON.stringify(one)).join(', ')
+    const message = `${key} holds ${named}, which ${outside.length === 1 ? 'is' : 'are'} not among the names ${toolName} takes: ${listed.join(', ')}.`
+    return relayRefusalResult('malformedRequest', message, { member: toolName, jsonPointer: `/${key}` })
+  }
+  return null
+}
+
 /** @purity non-pure */
 async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown): Promise<McpReply | null> {
   const name = isPlainRecord(params) ? params['name'] : undefined
@@ -710,6 +731,8 @@ async function toolCallReplyOf(state: RelayState, id: unknown, params: unknown):
   if (name === READ_SCHEMA) return { result: schemaToolResultOf(state.options, toolArguments) }
   if (name === READ_PAGE_URL) return { result: mcpToolResultOf(name, { result: { pageUrl: state.pageUrl, ...connectionStatusOf(state.admissions, state.page !== null) } }) }
   if (name === OPEN_PAGE_IN_BROWSER) return { result: await openPageResultOf(state, OPEN_PAGE_IN_BROWSER, () => connectionStatusOf(state.admissions, state.page !== null)) }
+  const outsideTheEnum = namesOutsideTheEnum(name, toolArguments)
+  if (outsideTheEnum !== null) return { result: outsideTheEnum }
   const isSaving = Object.prototype.hasOwnProperty.call(SAVED_EXTENSION_OF, name)
   // Why: the save keys are the relay's own (AG-12 (9)); the page is never handed them.
   const call = relayedCallOf(isPlainRecord(toolArguments) && !isSaving ? { name, arguments: toolArguments } : { name })

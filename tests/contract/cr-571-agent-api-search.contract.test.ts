@@ -15,7 +15,8 @@ import {
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
-import { searchRowsOf, type SearchRows } from '../../src/entity/document-model/schedule/schedule'
+import { searchRowsOf } from '../../src/entity/document-model/schedule/schedule'
+import { searchAnswerOf, type SearchRows } from '../../src/adapter/agent-api-endpoint/search-answer'
 import { emptySelection, type Selection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -258,7 +259,7 @@ describe('table T-107 AM-25 / AM-16 and table T-332 SJ-9 -- the clauses these ca
 describe(`AM-25 readSearchRows -- ${AM_25_RETURNS}`, () => {
   it.each(['', 'ｐｍ', 'budget', 'nothing hits this'])('answers the rows searchRowsOf gives for %j', (word) => {
     const one = bench('automatic', 'automatic')
-    expect(readSearchRowsOf(one.api, word)).toEqual(searchRowsOf(one.state.document.scheduleData, word))
+    expect(readSearchRowsOf(one.api, word)).toEqual(searchAnswerOf(searchRowsOf(one.state.document.scheduleData, word)))
   })
 
   it('writes nothing: the document and the undo history stay as they were', () => {

@@ -815,8 +815,38 @@ def value_schema(value, doc, columns, schema):
         node = own_schema(value, doc, columns, schema)
     else:
         node = column_schema(manuscript.pointers(value)[0], columns, schema)
+    node = with_text_patterns(node, value)
     if value.get('list'):
         node = {'type': 'array', 'items': node}
+    return node
+
+
+def with_text_patterns(node, value):
+    """The node with the text forms a command takes where the saved column differs (CR-919).
+
+    `textPattern` is the form of a string value. `unpatternedFields` names string
+    fields of the objects a column value holds whose saved pattern the command does
+    not keep: calendar exceptions take a day, a date-time or the text the calendar
+    already holds, so a pattern would stop an AI from sending the held list back.
+    The run-time shape check does not judge a pattern (SHAPE_NOT_JUDGED): the
+    planning refuses a bad text with a reason of its own; the pattern tells the AI
+    the form.
+
+    @purity pure
+    """
+    if 'textPattern' not in value and 'unpatternedFields' not in value:
+        return node
+    node = copy.deepcopy(node)
+    if 'textPattern' in value:
+        if node.get('type') != 'string':
+            stop('value %s has textPattern, but its schema is not a string' % value['name'])
+        node['pattern'] = value['textPattern']
+    for field in value.get('unpatternedFields', []):
+        holder = node['items'] if node.get('type') == 'array' else node
+        inner = holder.get('properties', {}).get(field)
+        if inner is None or inner.get('type') != 'string':
+            stop('value %s names unpatternedFields %s, which is no string field of its schema' % (value['name'], field))
+        inner.pop('pattern', None)
     return node
 
 
@@ -851,7 +881,10 @@ def object_schema(values, doc, columns, schema, description, first=None):
     required = list(properties)
     for value in values:
         node = value_schema(value, doc, columns, schema)
-        told = column_description(value, columns, schema)
+        # CR-919: a value's own English (meaning.en) comes first; else its column's description.
+        own = value.get('meaning', {})
+        told = (english(own, 'value %s' % value['name']) if own.get('en')
+                else column_description(value, columns, schema))
         if told:
             node['description'] = told
         properties[value['name']] = node

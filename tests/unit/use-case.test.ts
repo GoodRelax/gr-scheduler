@@ -192,15 +192,15 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
   const settingsOf = (document: Document) => document.documentSettings!
 
   it('FR-016 clamps the zoom into what S-75 and S-76 allow rather than refusing', () => {
-    const result = editDocumentSettings(
-      documentOf(),
-      { type: 'editDocumentSettings', set: { dayWidthPx: 1000 * 3.75, verticalZoom: { ratio: 0.0001 } } },
-      LIMITS,
-    )
+    const result = editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { dayWidthPx: 1000 * 3.75 } }, LIMITS)
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(settingsOf(result.document).dayWidthPx).toBe(900)
-    expect(settingsOf(result.document).verticalZoom?.ratio).toBe(1)
+    const vertical = editDocumentSettings(result.document, { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 0.0001 } } }, LIMITS)
+    expect(vertical.ok).toBe(true)
+    if (!vertical.ok) return
+    expect(settingsOf(vertical.document).dayWidthPx).toBe(900)
+    expect(settingsOf(vertical.document).verticalZoom?.ratio).toBe(1)
   })
 
   // Spec: IMPS-1781
@@ -324,7 +324,8 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     for (const command of [
       { type: 'editDocumentSettings', set: { scheduleCanvasElements: { isDependencyLineVisible: false } } },
       { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 210 } },
-      { type: 'editDocumentSettings', set: { dayWidthPx: 2 * 3.75, verticalZoom: { ratio: 2 } } },
+      { type: 'editDocumentSettings', set: { dayWidthPx: 2 * 3.75 } },
+      { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 2 } } },
     ] as const) {
       const plan = planOf(document, [command as DocumentCommand])
       expect(plan.ok && plan.history.done).toHaveLength(0)
@@ -367,7 +368,6 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         type: 'editDocumentSettings',
         set: {
           dayWidthPx: 2 * 3.75,
-          verticalZoom: { ratio: 2 },
           scrollPosition: {
             type: 'fixed',
             leftEdgeDay: '2026-03-01',
@@ -377,6 +377,8 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
           },
         },
       },
+      // Spec: CM-120
+      { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 2 } } },
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
@@ -447,8 +449,10 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     const first = planOf(start, [
       {
         type: 'editDocumentSettings',
-        set: { dayWidthPx: 4 * 3.75, verticalZoom: { ratio: 4 }, scrollPosition: { type: 'automatic' } },
+        set: { dayWidthPx: 4 * 3.75, scrollPosition: { type: 'automatic' } },
       },
+      // Spec: CM-120
+      { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 4 } } },
     ])
     expect(first.ok).toBe(true)
     if (!first.ok) return

@@ -17,6 +17,7 @@ import { descendants } from '../fixtures/fake-browser'
 import { OPENED_REPORT, reportViewOf } from './cr-721-stage'
 import { windowStage } from './cr-731-window-stage'
 import { specTable, unbroken } from './spec-table'
+import { columnKeyOf } from './cr-919-column-keys'
 
 type Loose = Record<string, unknown>
 type Words = { readonly ja: string; readonly en: string }
@@ -147,14 +148,14 @@ const TEMPLATE = JSON.parse(
 ) as Loose & { readonly scheduleData: Loose }
 
 interface TableColumn {
-  readonly key: string
+  readonly columnKey: string
   readonly ja: string
   readonly en: string
   readonly valueType: string
 }
 interface TableRow {
-  readonly key: number | string
-  readonly cells: readonly { readonly column: string; readonly text: string }[]
+  readonly rowKey: number | string
+  readonly cells: readonly { readonly columnKey: string; readonly text: string }[]
 }
 interface TablePage {
   readonly columns: readonly TableColumn[]
@@ -277,29 +278,29 @@ function delayedDocument(view?: Loose): Document {
 const page = (document: Document = delayedDocument(), follow = true): TablePage =>
   readerOf(document).readTableRows('delayDiagnosisReport', '', follow)
 const rowOf = (read: TablePage, uid: number): TableRow => {
-  const found = read.rows.find((row) => row.key === uid)
+  const found = read.rows.find((row) => row.rowKey === uid)
   if (found === undefined) throw new Error(`the report has no row ${String(uid)}`)
   return found
 }
-const textIn = (row: TableRow, column: string): string => row.cells.find((one) => one.column === column)?.text ?? ''
+const textIn = (row: TableRow, rowId: string): string => row.cells.find((one) => one.columnKey === columnKeyOf(rowId))?.text ?? ''
 
 // Spec: AM-28, T-347, DT-10
 describe('DT-10 through the Agent API -- readTableRows(delayDiagnosisReport)', () => {
   it('the columns are the rows of table T-347 in order, DT-10 among them, with its dictionary words', () => {
     const { columns } = page()
-    expect(columns.map((one) => one.key)).toEqual(REPORT_IDS)
-    const dt10 = columns.find((one) => one.key === 'DT-10')
+    expect(columns.map((one) => one.columnKey)).toEqual(REPORT_IDS.map(columnKeyOf))
+    const dt10 = columns.find((one) => one.columnKey === columnKeyOf('DT-10'))
     expect(dt10?.ja).toBe(wordOf('DT-10').ja)
     expect(dt10?.en).toBe(wordOf('DT-10').en)
   })
 
   it('DT-10 is a date column: its filter picks a span of days (いつから・いつまで)', () => {
     expect(cellOf('T-347', 'DT-10', 'フィルター')).toContain('いつから')
-    expect(page().columns.find((one) => one.key === 'DT-10')?.valueType).toBe('date')
+    expect(page().columns.find((one) => one.columnKey === columnKeyOf('DT-10'))?.valueType).toBe('date')
   })
 
   it('premise: the three tasks stand in the report', () => {
-    const keys = page().rows.map((row) => row.key)
+    const keys = page().rows.map((row) => row.rowKey)
     expect(keys).toEqual(expect.arrayContaining([STARTED, NOT_STARTED, WALLED]))
   })
 
@@ -318,7 +319,7 @@ describe('DT-10 through the Agent API -- readTableRows(delayDiagnosisReport)', (
 
   it('S-636: a saved sort on estimatedFinish orders the rows by the estimated finish, under followsScreenFiltersAndSort only', () => {
     const keysOf = (direction: string, follow: boolean): Array<number | string> =>
-      page(delayedDocument({ columnSort: { column: 'estimatedFinish', direction } }), follow).rows.map((row) => row.key)
+      page(delayedDocument({ columnSort: { column: 'estimatedFinish', direction } }), follow).rows.map((row) => row.rowKey)
     const ascending = keysOf('ascending', true)
     const descending = keysOf('descending', true)
     expect(ascending.indexOf(STARTED)).toBeLessThan(ascending.indexOf(NOT_STARTED))

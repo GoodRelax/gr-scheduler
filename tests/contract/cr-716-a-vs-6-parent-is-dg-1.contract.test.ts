@@ -8,6 +8,7 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import { delayDiagnosticsReportRows, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 import { REQUIREMENTS, taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { findingRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 type Loose = Record<string, unknown>
 
@@ -66,10 +67,10 @@ function diagnose(document: Document): DelayDiagnosticsReport {
 }
 
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.markerStates.find((one) => one.uid === uid)?.row
+  ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 const findingCount = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
-  report.findings.filter((one) => one.row === row && one.uid === uid).length
-const dg1Count = (report: DelayDiagnosticsReport): number => report.markerStates.filter((one) => one.row === 'DG-1').length
+  report.findings.filter((one) => findingRowOfName(one.findingReason) === row && one.taskUid === uid).length
+const dg1Count = (report: DelayDiagnosticsReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
 
 const inProgress = (uid: number, name: string, start: string, finish: string, stop: string, extra: Loose = {}): Loose =>
   taskOf(uid, { name, start, finish, actualStart: start, stop, percentComplete: 30, resumeValid: true, ...extra })
@@ -176,8 +177,8 @@ describe('CR-716 DX-8 / T-315 DG-1 / T-311 VS-6 -- a parent with a VS-6 finding 
   it('no wall is raised for the VS-6 parent: the doubt reaches the parent alone', () => {
     for (const make of [bottleneckBelow, lateParent]) {
       const report = diagnose(make(DEFAULT_TOLERANCE))
-      expect(report.walls.filter((one) => one.causeUid === G)).toEqual([])
-      expect(report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)).toEqual([G])
+      expect(report.diagnosisBlockers.filter((one) => one.causeTaskUid === G)).toEqual([])
+      expect(report.findings.filter((one) => one.findingReason === 'parentProgressPointOutsideLeafDescendants').map((one) => one.taskUid)).toEqual([G])
     }
   })
 })
@@ -295,10 +296,10 @@ describe('CR-716 DX-7 -- the count not analyzed equals the number of DG-1 tasks'
     ['the tolerance widened: none', bottleneckBelow(WIDE_TOLERANCE), 0],
     ['a VS-6 parent and a VO-5 milestone', withMilestone(DEFAULT_TOLERANCE), 2],
     ['the same with the tolerance widened: the milestone alone', withMilestone(WIDE_TOLERANCE), 1],
-  ] as const)('%s: unreliableCount is the number of DG-1 tasks (%i)', (_name, document, expected) => {
+  ] as const)('%s: unreliableTaskCount is the number of DG-1 tasks (%i)', (_name, document, expected) => {
     const report = diagnose(document)
     expect(dg1Count(report)).toBe(expected)
-    expect(report.unreliableCount).toBe(expected)
+    expect(report.unreliableTaskCount).toBe(expected)
   })
 })
 
@@ -313,7 +314,7 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
     expect(row?.status).toBe('DG-1')
     expect(row?.reason.kind).toBe('unreliable')
     const findings = row?.reason.kind === 'unreliable' ? row.reason.findings : []
-    expect(findings.map((one) => one.row)).toContain('VS-6')
+    expect(findings.map((one) => one.findingReason)).toContain('parentProgressPointOutsideLeafDescendants')
   })
 
   it('the leaves are listed on their own statuses, not as DG-1', () => {

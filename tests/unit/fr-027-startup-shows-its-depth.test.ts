@@ -209,8 +209,8 @@ function fitWrite(settings: DocumentSettings): Record<string, unknown> {
   }
   const writes = (action.writes as readonly (readonly DocumentCommand[])[])
     .flat()
-    .filter((one) => one.type === 'editDocumentSettings' && 'verticalZoom' in (one.set ?? {}))
-  expect(writes, 'exactly one CM-111 per press (FR-031)').toHaveLength(1)
+    .filter((one) => one.type === 'editVerticalZoom' && 'verticalZoom' in (one.set ?? {}))
+  expect(writes, 'exactly one CM-120 per press (FR-031)').toHaveLength(1)
   return (writes[0] as unknown as { readonly set: Record<string, unknown> }).set
 }
 
