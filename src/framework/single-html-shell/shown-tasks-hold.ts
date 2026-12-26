@@ -39,6 +39,14 @@ export type TableViewsHeld = { readonly [T in VisibilityTable]: TableView }
 
 export type TableViewChanges = { readonly [T in VisibilityTable]?: TableView }
 
+type SearchPanelOpenerHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession'>
+
+type TableViewWriterHands = Pick<FrameLoopHands, 'readValues' | 'readHeld' | 'writeDocument'>
+
+type FrameFollowerHands = SearchPanelOpenerHands & Pick<FrameLoopHands, 'readHeld'>
+
+type ShownTasksHoldHands = TableViewWriterHands & FrameFollowerHands
+
 const NO_UIDS: readonly number[] = []
 
 /** @purity pure */
@@ -300,7 +308,7 @@ function drawnSetKeeper() {
 
 // Spec: OP-18, TV-8, TV-12, WB-2, AM-27, IMPS-1866
 /** @purity non-pure */
-function openSearchPanelMinimized(hands: FrameLoopHands, windows: HeldTableWindows, isReplaced: boolean): void {
+function openSearchPanelMinimized(hands: SearchPanelOpenerHands, windows: HeldTableWindows, isReplaced: boolean): void {
   const shown = hands.readSession().screen.currentSearchPanelDisplayState
   if (shown.kind === 'hidden') hands.sendToSession(SEARCH_PANEL_OPENED, hands.readValues())
   if (shown.kind === 'hidden' || (isReplaced && shown.child.kind === 'normal')) hands.sendToSession(SEARCH_PANEL_MINIMIZE_TOGGLED, hands.readValues())
@@ -313,7 +321,7 @@ function openSearchPanelMinimized(hands: FrameLoopHands, windows: HeldTableWindo
 /** @purity non-pure */
 function openTableWindowMinimized(
   table: VisibilityTable,
-  opener: { readonly hands: FrameLoopHands; readonly windows: HeldTableWindows; readonly startDelayDiagnostics: () => void },
+  opener: { readonly hands: SearchPanelOpenerHands; readonly windows: HeldTableWindows; readonly startDelayDiagnostics: () => void },
   isReplaced: boolean,
 ): void {
   const { windows } = opener
@@ -368,7 +376,7 @@ type CreatedTasks = ReturnType<typeof createdTasksKeeper>
 
 // Spec: CM-112, UN-20, TV-6, TV-8, SJ-0, IMPS-1863
 /** @purity non-pure */
-function tableViewWriterOf(hands: FrameLoopHands, windows: HeldTableWindows, views: () => TableViewsHeld, judged: { readonly diagnosis: Diagnosis; readonly created: CreatedTasks }) {
+function tableViewWriterOf(hands: TableViewWriterHands, windows: HeldTableWindows, views: () => TableViewsHeld, judged: { readonly diagnosis: Diagnosis; readonly created: CreatedTasks }) {
   /** @purity non-pure */
   const writeViews = (changes: TableViewChanges, frame: FrameValues | null = hands.readValues()): void => {
     const writes = tableViewWrites(hands.readHeld().document, views(), changes)
@@ -398,7 +406,7 @@ function tableViewWriterOf(hands: FrameLoopHands, windows: HeldTableWindows, vie
 // Spec: OP-18, TV-7, TV-8, TV-9
 // Why: once at the head of a frame: a closed search panel lets its filter go, and a filter come on opens its window.
 /** @purity non-pure */
-function frameFollowerOf(hands: FrameLoopHands, windows: HeldTableWindows, views: () => TableViewsHeld, held: { readonly diagnosis: Diagnosis; readonly created: CreatedTasks; readonly letGo: (table: VisibilityTable) => void }) {
+function frameFollowerOf(hands: FrameFollowerHands, windows: HeldTableWindows, views: () => TableViewsHeld, held: { readonly diagnosis: Diagnosis; readonly created: CreatedTasks; readonly letGo: (table: VisibilityTable) => void }) {
   const filters = appliedFilterFollower()
   const isSearchPanelClosed = searchPanelClosingFollower()
   const opener = { hands, windows, startDelayDiagnostics: held.diagnosis.startDelayDiagnostics }
@@ -425,7 +433,7 @@ function frameFollowerOf(hands: FrameLoopHands, windows: HeldTableWindows, views
 
 // Spec: TV-1, TV-2, TV-6, TV-7, TV-8, TV-9, TV-13, SJ-0, SJ-9, EL-21, AM-26, AM-27, OP-18, UN-20, IMPS-1862
 /** @purity non-pure */
-export function shownTasksHoldOf(hands: FrameLoopHands, windows: HeldTableWindows, diagnosis: Diagnosis) {
+export function shownTasksHoldOf(hands: ShownTasksHoldHands, windows: HeldTableWindows, diagnosis: Diagnosis) {
   const viewsOf = tableViewsKeeper()
   const created = createdTasksKeeper()
   const drawnSetOf = drawnSetKeeper()
