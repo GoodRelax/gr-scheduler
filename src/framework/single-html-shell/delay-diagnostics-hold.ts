@@ -35,18 +35,18 @@ export type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFrom
 
 export interface HeldDelayDiagnostics {
   readonly of: Document
-  readonly report: DelayDiagnosticsReport
+  readonly report: Parameters<typeof delayDiagnosticsReportRows>[0]
   readonly drawing: DelayDiagnosticsDrawing
   readonly reportTaskUids: ReadonlySet<number>
   readonly markedTaskUids: ReadonlySet<number>
   readonly fixLogAtRun: ReadonlySet<FixLogRow>
 }
 
-// Spec: FR-130, FR-133, PE-8, T-315, S-3, IMPS-545, IMPS-549
+// Spec: FR-130, FR-133, PE-8, T-315, S-3, IMPS-545, IMPS-549, IMPS-556
 // Why: made only on a run (IC-107, IC-168), never on an edit.
 /** @purity pure */
 function delayDiagnosticsOf(document: Document, fixLogAtRun: ReadonlySet<FixLogRow>): HeldDelayDiagnostics {
-  const report = delayDiagnosisOf(document)
+  const report: HeldDelayDiagnostics['report'] = { ...delayDiagnosisOf(document), diagnosedSchedule: document.scheduleData }
   const symbolByUid = new Map(diagnosedMarkerRowsOf(report, document.scheduleData))
   const reportTaskUids = new Set(delayDiagnosticsReportRows(report, document.scheduleData).map((row) => row.taskUid))
   return { of: document, report, drawing: { isShown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }

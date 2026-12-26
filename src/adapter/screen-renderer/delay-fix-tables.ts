@@ -6,6 +6,7 @@
 import {
   isRecommendedDelayFix,
   type DelayFixCheck,
+  type DelayFinding,
   type FixLogRow,
   type FixProposalRow,
 } from '../../entity/document-model/schedule/schedule'
@@ -97,6 +98,18 @@ export function withFixValues<W extends DelayFixHoldingWindow>(window: W, change
 
 export interface DelayFixHoldingWindow {
   readonly fixes?: DelayFixWindowValues
+}
+
+// Spec: FM-4, AV-34
+// Why: a log row keeps no other end but the dependencies it changed, so a row without them fits every finding of its reason.
+/** @purity pure */
+export function isFindingOfRow(one: DelayFinding, row: FixProposalRow | FixLogRow): boolean {
+  if (one.findingReason !== row.findingReason || one.taskUid !== row.taskUid) return false
+  const { predecessorUid, successorUid, linkType } = one.values
+  const other = predecessorUid ?? successorUid
+  if (typeof other !== 'number' || other === row.taskUid) return true
+  if (row.before.type === 'links') return row.before.links.some((link) => link.predecessorUid === other && (linkType === undefined || link.type === linkType))
+  return !('relatedTaskUids' in row) || row.relatedTaskUids.includes(other)
 }
 
 /** @purity pure */

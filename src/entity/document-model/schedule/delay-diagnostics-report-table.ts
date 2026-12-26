@@ -161,12 +161,17 @@ function rowOf(task: Task, status: DelayReportStatus, report: DelayDiagnosticsRe
   }
 }
 
-// Spec: FR-134, T-347, DT-2, IMPS-638, IMPS-640, TV-10
+// Why: the shell holds the report with the document it diagnosed, so an edit after the run changes no reason; absent reads as the document given.
+interface ReportAsHeld extends DelayDiagnosticsReport {
+  readonly diagnosedSchedule?: ScheduleData
+}
+
+// Spec: FR-134, T-347, DT-2, IMPS-556, IMPS-638, IMPS-640, TV-10
 /** @purity pure */
-export function delayDiagnosticsReportRows(report: DelayDiagnosticsReport, schedule: ScheduleData): readonly DelayReportRow[] {
+export function delayDiagnosticsReportRows(report: ReportAsHeld, schedule: ScheduleData): readonly DelayReportRow[] {
   const statuses = delayReportStatusesOf(report)
   const assignees = assigneeNamesByTaskUid(schedule)
-  const tasks = new Map((schedule.tasks ?? []).map((task) => [task.uid, task.name ?? '']))
+  const tasks = new Map(((report.diagnosedSchedule ?? schedule).tasks ?? []).map((task) => [task.uid, task.name ?? '']))
   const estimatedFinishes = estimatedFinishesOf(report)
   const rows = (schedule.tasks ?? []).flatMap(/** @purity pure */ (task) => {
     const status = statuses.get(task.uid)
@@ -260,7 +265,7 @@ export interface DelayFixWords {
   readonly cascadePrefix: string
   readonly readOnlyReason: string
   readonly fixKindOf: (fixKind: DelayFixKind) => string
-  readonly findingOf: (findingReason: FindingReason, taskUid: number) => string
+  readonly findingOf: (row: FixProposalRow | FixLogRow) => string
   readonly columnOf: (column: string) => string
   readonly choiceOf: (choice: DelayFixChoice, findingReason: FindingReason) => string
   readonly taskNameOf: (taskUid: number) => string
@@ -426,8 +431,8 @@ function proposalAfterText(row: FixProposalRow, words: DelayFixWords): string {
 }
 
 /** @purity pure */
-function findingCellText(findingReason: FindingReason, taskUid: number, isCascade: boolean, words: DelayFixWords): string {
-  const finding = words.findingOf(findingReason, taskUid)
+function findingCellText(row: FixProposalRow | FixLogRow, isCascade: boolean, words: DelayFixWords): string {
+  const finding = words.findingOf(row)
   return isCascade ? `${words.cascadePrefix} ${finding}` : finding
 }
 
@@ -441,7 +446,7 @@ function minuteText(fixedAt: string): string {
 function sharedCellOf(column: string, row: FixProposalRow | FixLogRow, isCascade: boolean, words: DelayFixWords): string {
   switch (column) {
     case 'FM-4':
-      return findingCellText(row.findingReason, row.taskUid, isCascade, words)
+      return findingCellText(row, isCascade, words)
     case 'FM-9':
       return words.taskTypeWordOf(row.taskUid)
     case 'FM-5':

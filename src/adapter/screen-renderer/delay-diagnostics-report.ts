@@ -64,6 +64,7 @@ import {
   delayDiagnosticsReportWithPick,
   delayFixValuesOf,
   isAdoptable,
+  isFindingOfRow,
   withFixValues,
   type DelayFixCellView,
   type DelayFixFooterView,
@@ -325,12 +326,13 @@ interface ShownTimes {
 /** @purity pure */
 function quantityText(minutes: number, times: ShownTimes): string {
   const minutesPerDay = times.minutesPerDayOf()
-  if (times.isTimeOfDayVisible) return lengthTextOf(minutes, minutesPerDay)
-  return String(Math.ceil(minutes / minutesPerDay))
+  return times.isTimeOfDayVisible ? lengthTextOf(minutes, minutesPerDay) : String(Math.ceil(minutes / minutesPerDay))
 }
 
+// Why: project, tasks and toldDates read the document as it was diagnosed, so a later edit changes no sentence (IMPS-556).
 interface ShownTimesAndTasks extends ShownTimes {
   readonly project: ReturnType<typeof projectOf>
+  readonly toldDates: ShownDateTimes
   readonly tasks: ReadonlyMap<number, Task>
 }
 
@@ -347,18 +349,23 @@ function quantityWordOf(part: string, times: ShownTimes): QuantityWord {
   return times.isTimeOfDayVisible ? { part: `${part}${WHEN_TIME_SHOWN}`, slot: 'amount' } : { part, slot: 'days' }
 }
 
-// Spec: TX-7, TX-8
+type ReportAsHeld = Parameters<typeof delayDiagnosticsReportRows>[0]
+
+// Spec: TX-7, TX-8, IMPS-556
 /** @purity pure */
-function shownTimesOf(schedule: ScheduleData, isTimeOfDayVisible: boolean | undefined, viewTimeZone: unknown): ShownTimesAndTasks {
+function shownTimesOf(report: ReportAsHeld, schedule: ScheduleData, isTimeOfDayVisible: boolean | undefined, viewTimeZone: unknown): ShownTimesAndTasks {
   const zone = viewTimeZoneOf(viewTimeZone)
-  const isInTime = isTimeOfDayVisible === true
-  const project = projectOf(schedule)
+  const settings = { isTimeOfDayVisible: isTimeOfDayVisible === true, ...(zone === undefined ? {} : { viewTimeZone: zone }) }
+  const diagnosed = report.diagnosedSchedule ?? schedule
+  const project = projectOf(diagnosed)
+  const dates = shownDateTimesOf(schedule, settings)
   return {
-    isTimeOfDayVisible: isInTime,
+    isTimeOfDayVisible: settings.isTimeOfDayVisible,
     minutesPerDayOf: () => minutesPerWorkingDayOf(project),
-    dates: shownDateTimesOf(schedule, zone === undefined ? { isTimeOfDayVisible: isInTime } : { isTimeOfDayVisible: isInTime, viewTimeZone: zone }),
+    dates,
+    toldDates: diagnosed === schedule ? dates : shownDateTimesOf(diagnosed, settings),
     project,
-    tasks: new Map((schedule.tasks ?? []).map((task) => [task.uid, task])),
+    tasks: new Map((diagnosed.tasks ?? []).map((task) => [task.uid, task])),
   }
 }
 
@@ -373,8 +380,8 @@ function viewTimeZoneOf(value: unknown): ViewTimeZone | undefined {
 }
 
 /** @purity pure */
-function shownTimesIn(rows: { readonly schedule: ScheduleData; readonly isTimeOfDayVisible?: boolean; readonly viewTimeZone?: unknown }): ShownTimesAndTasks {
-  return shownTimesOf(rows.schedule, rows.isTimeOfDayVisible, rows.viewTimeZone)
+function shownTimesIn(rows: { readonly report: ReportAsHeld; readonly schedule: ScheduleData; readonly isTimeOfDayVisible?: boolean; readonly viewTimeZone?: unknown }): ShownTimesAndTasks {
+  return shownTimesOf(rows.report, rows.schedule, rows.isTimeOfDayVisible, rows.viewTimeZone)
 }
 
 // Spec: TX-7, DT-5, DT-6
@@ -422,7 +429,7 @@ function findingDateText(one: ShownFinding, key: string, column: string, times: 
   const stored = one.values[key]
   const ownerUid = key.startsWith(PREDECESSOR_KEY_HEAD) ? one.values['predecessorUid'] : one.taskUid
   const owner = typeof ownerUid === 'number' ? times.tasks.get(ownerUid) : undefined
-  return typeof stored === 'string' ? dateTimeText(stored, times.dates, sideOfTaskColumn(owner ?? {}, column)) : ''
+  return typeof stored === 'string' ? dateTimeText(stored, times.toldDates, sideOfTaskColumn(owner ?? {}, column)) : ''
 }
 
 // Spec: T-751, SQ-1
@@ -436,11 +443,10 @@ function findingTaskText(taskUid: number, language: DisplayLanguage, times: Show
 // Why: the values hold no lag format (the Agent API answers them as they are), so the format is read off the dependency.
 /** @purity pure */
 function findingLagText(one: ShownFinding, linkLag: number, language: DisplayLanguage, times: ShownTimesAndTasks): string {
-  const { predecessorUid, linkType } = one.values
   const held = times.tasks.get(one.taskUid)?.predecessorLinks?.find(/** @purity pure */ (link) =>
-    link.predecessorUid === predecessorUid && link.type === linkType && (link.linkLag ?? 0) === linkLag)
+    link.predecessorUid === one.values['predecessorUid'] && link.type === one.values['linkType'] && (link.linkLag ?? 0) === linkLag)
   if (held === undefined) return ''
-  const text = lagText(times.project, { ...held, linkLag }, times.isTimeOfDayVisible ? times.dates.instantOf : null)
+  const text = lagText(times.project, { ...held, linkLag }, times.isTimeOfDayVisible ? times.toldDates.instantOf : null)
   return Number.isFinite(Number(text)) ? filled(wordOf(LAG_DAYS_WORD, language), { lag: text }) : text
 }
 
@@ -705,7 +711,7 @@ export function delayDiagnosticsReportFromWindow(
   viewTimeZone: unknown = null,
 ): DelayDiagnosticsReportView | null {
   if (window === null || report === null) return null
-  const times = shownTimesOf(schedule, isTimeOfDayVisible, viewTimeZone)
+  const times = shownTimesOf(report, schedule, isTimeOfDayVisible, viewTimeZone)
   const diagnosis = diagnosisReportViewOf(session, window, view, report, schedule, layout, times)
   const words = fixWordsOf(schedule, displayLanguageOf(session), report, times)
   const values = delayFixValuesOf(window)
@@ -800,7 +806,7 @@ export function delayReportTableRows(
 ): readonly TableRowCells[] {
   const held = tableViewOf(settings, 'delayDiagnosisReportWindow')
   const view = look.isAsShown ? held : tableWithViewsCleared(held)
-  const times = shownTimesOf(schedule, settings.isTimeOfDayVisible, settings.viewTimeZone)
+  const times = shownTimesOf(report, schedule, settings.isTimeOfDayVisible, settings.viewTimeZone)
   const withCells = taskGroupsWithCells(delayDiagnosticsReportRows(report, schedule), look.language, times)
   const checked = new Set(shownRowKeysOf('delayDiagnosisReportWindow', view))
   return shownTaskGroupsFrom({ word: look.word, view }, withCells).map(/** @purity semi-pure-immutable */ (shown) => {
@@ -971,7 +977,7 @@ export function delayDiagnosticsReportMarkdownOf(
   const all = delayDiagnosticsReportRows(report, schedule)
   const printed = markdownViewOf(view)
   const look = { word: window.panel.word, view: printed }
-  const times = shownTimesOf(schedule, isTimeOfDayVisible, viewTimeZone)
+  const times = shownTimesOf(report, schedule, isTimeOfDayVisible, viewTimeZone)
   const rows = shownTaskGroupsOf(look, all, language, times).map((shown) => ({ status: shown.row.status, cells: markdownCellsOf(shown.cells) }))
   const columns = shownFiltersOf(printed.columnFilters, DELAY_REPORT_COLUMNS).map((one) => ({
     heading: partWordOf(COLUMN_WORDS, one.column, language),
@@ -1056,13 +1062,13 @@ function fixWordOf(part: string, language: DisplayLanguage): string {
 }
 
 // Spec: FM-4, DT-7, VO-5
-// Why: a finding of the report reads as its DT-7 text; a chain row's finding is no finding of the report, so it reads as its aspect.
+// Why: a row reads as its finding's DT-7 text; a chain row, or a row that fits findings of different texts, reads as its aspect.
 /** @purity pure */
-function fixFindingWordOf(report: DelayDiagnosticsReport | null, findingReason: FindingReason, taskUid: number, language: DisplayLanguage, times: ShownTimesAndTasks): string {
-  const finding = report?.findings.find((one) => one.findingReason === findingReason && one.taskUid === taskUid)
-  if (finding !== undefined) return findingText(finding, language, times)
-  if (findingReason === MILESTONE_ACHIEVED_REASON) return partWordOf(REASON_WORDS, 'milestoneAchieved', language)
-  const findingRow = findingRowOf(findingReason)
+function fixFindingWordOf(report: DelayDiagnosticsReport | null, row: FixProposalRow | FixLogRow, language: DisplayLanguage, times: ShownTimesAndTasks): string {
+  const [text, ...others] = new Set((report?.findings ?? []).filter((one) => isFindingOfRow(one, row)).map((one) => findingText(one, language, times)))
+  if (text !== undefined && others.length === 0) return text
+  if (row.findingReason === MILESTONE_ACHIEVED_REASON) return partWordOf(REASON_WORDS, 'milestoneAchieved', language)
+  const findingRow = findingRowOf(row.findingReason)
   if (!ASPECT_WORDS.has(findingRow) && findingRow.startsWith(OMISSION_ROW_HEAD)) return partWordOf(REASON_WORDS, 'missingActual', language)
   return rowWordOf(ASPECT_WORDS, findingRow, language)
 }
@@ -1111,7 +1117,7 @@ function fixWriterWordOf(writer: Parameters<DelayFixWords['fixedByOf']>[0], lang
 /** @purity pure */
 function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: DelayDiagnosticsReport | null, times: ShownTimesAndTasks): FixWords {
   const tasks = schedule.tasks ?? []
-  const names = new Map(tasks.map((task) => [task.uid, task.name]))
+  const names = new Map([...tasks, ...times.tasks.values()].map((task) => [task.uid, task.name]))
   const nameOf = (taskUid: number): string => names.get(taskUid) ?? String(taskUid)
   const milestones = new Set(tasks.flatMap((task) => (task.milestone === true ? [task.uid] : [])))
   const word = (part: string): string => fixWordOf(part, language)
@@ -1125,7 +1131,7 @@ function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: D
       cascadePrefix: word('cascadePrefix'),
       readOnlyReason: word('readOnlyReason'),
       fixKindOf: word,
-      findingOf: (findingRow, taskUid) => fixFindingWordOf(report, findingRow, taskUid, language, times),
+      findingOf: (row) => fixFindingWordOf(report, row, language, times),
       columnOf: (column) => fixColumnWordOf(column, language),
       choiceOf: (choice, findingReason) => fixChoiceWordOf(choice, findingReason, nameOf, language),
       taskNameOf: nameOf,
@@ -1226,7 +1232,7 @@ export function delayFixTableRows(
   look: { readonly word: string; readonly language: DisplayLanguage },
 ): readonly TableRowCells[] {
   const { scheduleData: schedule, documentSettings } = document
-  const words = fixWordsOf(schedule, look.language, report, shownTimesOf(schedule, documentSettings.isTimeOfDayVisible, documentSettings.viewTimeZone))
+  const words = fixWordsOf(schedule, look.language, report, shownTimesOf(report, schedule, documentSettings.isTimeOfDayVisible, documentSettings.viewTimeZone))
   return shownFixRowsOf(table, tables, words)
     .filter((shown) => isFixWordFound(shown, look.word))
     .map((shown, at) => ({ key: 'key' in shown.row ? shown.row.key : at, cells: shown.columns.map((column) => ({ column, text: fixCellOf(shown, column) })) }))
@@ -1347,7 +1353,7 @@ const REASON_ROW_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords
 function delayFixTellingText(telling: DelayFixTelling, words: FixWords): string {
   const language = words.language
   if (telling.kind === 'fixed') return filled(fixWordOf('fixedNotice', language), { n: telling.count })
-  const row = `${words.cells.findingOf(telling.row.findingReason, telling.row.taskUid)} / ${words.cells.taskNameOf(telling.row.taskUid)}`
+  const row = `${words.cells.findingOf(telling.row)} / ${words.cells.taskNameOf(telling.row.taskUid)}`
   return filled(fixWordOf('refusedNotice', language), { row, reason: rowWordOf(REASON_ROW_WORDS, telling.reason, language) })
 }
 
@@ -1487,7 +1493,7 @@ export function delayFixLogTsvOf(
   isTimeOfDayVisible = false,
   viewTimeZone: unknown = null,
 ): string {
-  const words = fixWordsOf(schedule, language, report, shownTimesOf(schedule, isTimeOfDayVisible, viewTimeZone))
+  const words = fixWordsOf(schedule, language, report, shownTimesOf(report, schedule, isTimeOfDayVisible, viewTimeZone))
   return fixLogTsvOf(foundFixRowsOf(shownFixRowsOf('log', fixTables, words), window.panel.word, delayFixValuesOf(window).views.log), language)
 }
 
@@ -1500,7 +1506,7 @@ export function delayFixLogTsvWhole(
   language: DisplayLanguage,
 ): string {
   const { scheduleData: schedule, documentSettings } = document
-  const words = fixWordsOf(schedule, language, report, shownTimesOf(schedule, documentSettings.isTimeOfDayVisible, documentSettings.viewTimeZone))
+  const words = fixWordsOf(schedule, language, report, shownTimesOf(report, schedule, documentSettings.isTimeOfDayVisible, documentSettings.viewTimeZone))
   return fixLogTsvOf(shownFixRowsOf('log', fixTables, words), language)
 }
 
