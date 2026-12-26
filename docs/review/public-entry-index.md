@@ -706,6 +706,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `hyperlinkRefusals` | entry | function | `src/use-case/edit-document/edit-document.ts#hyperlinkRefusals` | -- | function hyperlinkRefusals(command: string, address: string \| undefined): readonly Refusal[] |
 | `InvariantRefusal` | entry | interface | `src/use-case/edit-document/edit-document.ts#InvariantRefusal` | PI-9 | 型。 |
 | `InvariantRow` | entry | type | `src/use-case/edit-document/edit-document.ts#InvariantRow` | PI-9 | 型。 |
+| `isCommandDateTime` | entry | function | `src/use-case/edit-document/edit-document.ts#isCommandDateTime` | -- | function isCommandDateTime(value: unknown): value is string |
+| `isCommandDay` | entry | function | `src/use-case/edit-document/edit-document.ts#isCommandDay` | -- | function isCommandDay(value: unknown): value is string |
 | `isDayType` | entry | function | `src/use-case/edit-document/edit-calendar.ts#isDayType` | PI-9 | 数が曜日の種類（1 〜 7、1 は日曜、`AT-73`）か。 |
 | `isRefusedHyperlinkAddress` | entry | function | `src/use-case/edit-document/edit-document.ts#isRefusedHyperlinkAddress` | -- | function isRefusedHyperlinkAddress(address: string): boolean |
 | `isSameValue` | entry | function | `src/use-case/edit-document/edit-document.ts#isSameValue` | -- | function isSameValue(left: unknown, right: unknown): boolean |
@@ -794,6 +796,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskGroupsReleasedFrom` | file only | function | `src/use-case/edit-document/edit-task-group.ts#taskGroupsReleasedFrom` | -- | function taskGroupsReleasedFrom( taskGroups: readonly TaskGroup[], doomedTaskUids: ReadonlySet<number>, ): readonly TaskGroup[] |
 | `tasksRankedByTheTaskGroupTree` | file only | function | `src/use-case/edit-document/task-group-order.ts#tasksRankedByTheTaskGroupTree` | -- | function tasksRankedByTheTaskGroupTree(data: ScheduleData): readonly Task[] |
 | `withTaskGroup` | file only | function | `src/use-case/edit-document/edit-task-group.ts#withTaskGroup` | -- | function withTaskGroup(document: Document, taskGroup: TaskGroup): Document |
+| `checkDateTime` | file only | function | `src/use-case/edit-document/edit-task.ts#checkDateTime` | -- | function checkDateTime(text: string, held?: string): DayCheck |
 | `checkDay` | file only | function | `src/use-case/edit-document/edit-task.ts#checkDay` | -- | function checkDay(text: string): DayCheck |
 | `EDIT_TASK_STYLE_CLEARS` | file only | const | `src/use-case/edit-document/edit-task.ts#EDIT_TASK_STYLE_CLEARS` | -- | const EDIT_TASK_STYLE_CLEARS: readonly EditTaskStyleClear[] = ['/fill', '/stroke'] |
 | `EditTaskClear` | file only | type | `src/use-case/edit-document/edit-task.ts#EditTaskClear` | -- | type EditTaskClear = \| '/name' \| '/notes' \| '/deadline' \| '/parentTaskUid' \| '/hyperlinkAddress' \| '/hyperlink' \| '/grs/startSlopeCalendarDays' \| '/grs/finis... |
@@ -802,7 +805,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditTaskStyleSet` | file only | interface | `src/use-case/edit-document/edit-task.ts#EditTaskStyleSet` | -- | interface EditTaskStyleSet |
 | `isMilestone` | file only | function | `src/use-case/edit-document/edit-task.ts#isMilestone` | -- | function isMilestone(task: Task): boolean |
 | `PasteLanding` | file only | interface | `src/use-case/edit-document/edit-task.ts#PasteLanding` | -- | interface PasteLanding |
-| `planDateRefusals` | file only | function | `src/use-case/edit-document/edit-task.ts#planDateRefusals` | -- | function planDateRefusals(row: string, start: string, finish: string): readonly Refusal[] |
+| `planDateRefusals` | file only | function | `src/use-case/edit-document/edit-task.ts#planDateRefusals` | -- | function planDateRefusals(row: string, start: string, finish: string, held?: Pick<Task, 'start' \| 'finish'>): readonly Refusal[] |
 | `repriced` | file only | function | `src/use-case/edit-document/percent-complete.ts#repriced` | -- | function repriced(within: WorkingCalendar, task: Task): Task |
 | `TaskCommandOf` | file only | type | `src/use-case/edit-document/edit-task.ts#TaskCommandOf` | -- | type TaskCommandOf<K extends TaskCommand['type']> = Extract<TaskCommand, { readonly type: K }> |
 | `withTask` | file only | function | `src/use-case/edit-document/edit-task.ts#withTask` | -- | function withTask(document: Document, next: Task): Document |
@@ -2905,4 +2908,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1310 name(s) leave through a public entry (680 of them published by table T-064), 1320 more are exported by a file and not by its entry.
+Totals: 1312 name(s) leave through a public entry (680 of them published by table T-064), 1321 more are exported by a file and not by its entry.

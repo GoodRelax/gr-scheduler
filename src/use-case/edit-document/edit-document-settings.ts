@@ -34,6 +34,7 @@ import {
   acceptedEdit,
   editedRecord,
   fieldOf,
+  isCommandDay,
   keyOutsideOf,
   listsOf,
   refusedEdit,
@@ -463,7 +464,7 @@ function isPercentBelowHundred(value: unknown): boolean {
 /** @purity pure */
 function isScrollPosition(value: unknown): boolean {
   if (fieldOf(value, 'type') === 'automatic') return Object.keys(value as object).length === 1
-  const isPlace = isDayText(fieldOf(value, 'leftEdgeDay')) && typeof fieldOf(value, 'topEdgeTaskGroupId') === 'string'
+  const isPlace = isCommandDay(fieldOf(value, 'leftEdgeDay')) && typeof fieldOf(value, 'topEdgeTaskGroupId') === 'string'
   const isOffsets = isPercentBelowHundred(fieldOf(value, 'leftEdgeDayOffsetPercent')) && isPercentBelowHundred(fieldOf(value, 'topEdgeTaskGroupOffsetPercent'))
   return fieldOf(value, 'type') === 'fixed' && isPlace && isOffsets
 }
@@ -473,8 +474,10 @@ function isScrollPosition(value: unknown): boolean {
 /** @purity pure */
 const fitDayRangeRule: SettingsRule = (value) => {
   if (fieldOf(value, 'type') === 'automatic') return null
-  const first = dayOf(fieldOf(value, 'firstDay') as string | undefined)
-  const last = dayOf(fieldOf(value, 'lastDay') as string | undefined)
+  const firstText = fieldOf(value, 'firstDay')
+  const lastText = fieldOf(value, 'lastDay')
+  const first = isCommandDay(firstText) ? dayOf(firstText) : null
+  const last = isCommandDay(lastText) ? dayOf(lastText) : null
   if (fieldOf(value, 'type') !== 'fixed' || first === null || last === null) {
     return reject('CM-111', 'S-518', `not a fit day range of two days: ${JSON.stringify(value)}`)
   }

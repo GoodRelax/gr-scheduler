@@ -17,7 +17,7 @@ import {
   type EditHistory,
   type HistoryLimits,
 } from '../../entity/document-model/edit-history/edit-history'
-import { withCompletedCustomColors, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { scheduleViolations, withCompletedCustomColors, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import {
   editDocument,
   settingsOf,
@@ -26,6 +26,7 @@ import {
   type DocumentCommand,
   type DrawnTipLanePercents,
   type EditReport,
+  type InvariantRefusal,
   type Refusal,
   type SettingsLimits,
 } from '../edit-document/edit-document'
@@ -224,16 +225,22 @@ function refusalOfMoment(moment: WriteMoment, commands: readonly DocumentCommand
 }
 
 // Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421
-// Why: every command is checked where it lands (JDG-2414); one refusal refuses the whole write.
+// Why: every command is checked where it lands (JDG-2414), against IV-14 too (JDG-3261); one refusal refuses all.
 /** @purity pure */
 function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
   let held = input.document
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
+  const unreadable = new Set(unreadableDatesOf(held.scheduleData).map((one) => one.at))
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
+      continue
+    }
+    const left = result.document.scheduleData === held.scheduleData ? [] : unreadableDatesOf(result.document.scheduleData).filter((one) => !unreadable.has(one.at))
+    if (left.length > 0) {
+      refusals.push(...left.map((one) => ({ ...one, commandIndex })))
       continue
     }
     held = result.document
@@ -241,6 +248,14 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
   }
   return { held, refusals, recountedTaskUids }
 }
+
+// Spec: IV-14, T-220, WS-3, JDG-3261
+/** @purity pure */
+function unreadableDatesOf(schedule: ScheduleData): readonly InvariantRefusal[] {
+  return scheduleViolations(schedule, {}, [UNREADABLE_DATE_ROW]).map((one) => ({ rule: UNREADABLE_DATE_ROW, at: one.at, what: one.what }))
+}
+
+const UNREADABLE_DATE_ROW = 'IV-14' as const
 
 // Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, CV-3
 /** @purity pure */

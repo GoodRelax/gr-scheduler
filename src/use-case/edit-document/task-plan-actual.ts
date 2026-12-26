@@ -10,6 +10,7 @@ import {
   actualLengthOf,
   actualMinutesOf,
   compareDays,
+  DATE_COLUMNS,
   dayOf,
   isoDurationTextOfMinutes,
   instantAfterWorkingMinutes,
@@ -35,9 +36,9 @@ import {
   workingCalendarOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
-import { acceptedEdit, refusedEdit, reject, settingsOf, withOptional } from './edit-document'
+import { acceptedEdit, isCommandDay, refusedEdit, reject, settingsOf, withOptional } from './edit-document'
 import {
-  checkDay,
+  checkDateTime,
   isMilestone,
   withTask,
   type ActualGrabHold,
@@ -320,13 +321,19 @@ const RESUME_VALID_OF_STATUS: Readonly<Record<Exclude<ProgressStatus, 'notStarte
   finished: false,
 }
 
+// Why: the screen builds a status from the dates the task holds, moved between columns (a finish becomes a stop).
+/** @purity pure */
+function heldDateTextOf(task: Task, text: string): string | undefined {
+  return DATE_COLUMNS.Task.some((column) => task[column] === text) ? text : undefined
+}
+
 // Spec: CM-13, IV-14
 /** @purity pure */
-function progressDateRefusals(placement: ProgressStatusPlacement): readonly Refusal[] {
+function progressDateRefusals(placement: ProgressStatusPlacement, task: Task): readonly Refusal[] {
   const faults: Refusal[] = []
   for (const label of DATES_OF_STATUS[placement.progressStatus]) {
     const text = placement[label]
-    const checked = text === undefined ? { ok: false as const, what: 'is missing' } : checkDay(text)
+    const checked = text === undefined ? { ok: false as const, what: 'is missing' } : checkDateTime(text, heldDateTextOf(task, text))
     if (!checked.ok) faults.push(reject('CM-13', 'IV-14', `${label} ${checked.what}`))
   }
   return faults
@@ -426,7 +433,7 @@ export function setTaskProgressStatus(
   task: Task,
   within: WorkingCalendar,
 ): EditResult {
-  const faults = progressDateRefusals(command)
+  const faults = progressDateRefusals(command, task)
   if (faults.length > 0) return refusedEdit(faults)
   const status = command.progressStatus
   if (status === 'notStarted') {
@@ -568,7 +575,7 @@ export function beginTaskActual(
     ['releasedPlace.finish', released.finish],
   ]
   for (const [label, text] of checks) {
-    const checked = checkDay(text)
+    const checked = checkDateTime(text, isCommandDay(text) ? text : heldDateTextOf(task, text))
     if (!checked.ok) return refusedEdit([reject('CM-14', 'IV-14', `${label} ${checked.what}`)])
   }
   const frame = dummyActualFrameOf(document, task, within, command.snapMinutes)
