@@ -213,7 +213,7 @@ function choiceCountOf(one: RowCase): number {
 }
 
 function rowOf(rows: readonly FixRow[], one: RowCase): FixRow {
-  const found = rows.filter((row) => row.findingRow === one.findingRow && row.taskUid === one.taskUid)
+  const found = rows.filter((row) => row.findingReasonRow === one.findingRow && row.taskUid === one.taskUid)
   expect(found.map((row) => row.fixRow), `${one.findingRow} on task ${String(one.taskUid)}`).toEqual([one.fixRow])
   return found[0] as FixRow
 }
@@ -361,7 +361,7 @@ describe('FA-7 -- pause values on a task that also has an actual finish and no a
     expect(row.choices ?? []).toEqual([])
     expect(commandListOf(row)).toEqual([])
     expect(row['isCheckable']).toBe(false)
-    expect(row.openField).toEqual({ taskUid: 1, field: 'PR-4' })
+    expect(row.manualEditTargetRow).toEqual({ taskUid: 1, field: 'PR-4' })
     expect(row.before).toEqual({ type: 'dateTimes', dateTimes: [F('05-12'), null] })
   })
 

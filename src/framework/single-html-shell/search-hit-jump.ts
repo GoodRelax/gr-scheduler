@@ -105,7 +105,7 @@ export function jumpToSearchHit(hands: SearchJumpHands, cell: SearchJumpCell | n
   if (writes.length > 0) hands.writeDocument(writes, frame)
   hands.sendToSession({ type: 'objectsPicked', pickedObjects: selectionWith(emptySelection(), hit.item) }, frame)
   noteChoiceMoved(hands, frame)
-  if (cell.kind === 'task' && typeof cell.openField === 'string') report.openField?.(cell.openField)
+  if (cell.kind === 'task' && typeof cell.propertyRowToOpen === 'string') report.openField?.(cell.propertyRowToOpen)
   if (plan.isBlockedByPinnedTaskGroups) hands.raiseNotice(PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON, null)
   else report.oweLanding(cell, reach.landing === null)
 }

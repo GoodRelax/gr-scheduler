@@ -237,7 +237,7 @@ interface KeyedRow extends FixRow {
 }
 
 const vc15RowsOf = (rows: readonly FixRow[]): readonly KeyedRow[] =>
-  rows.filter((one) => one.findingRow === 'VC-15' && one.taskUid === INTEGRATION) as unknown as readonly KeyedRow[]
+  rows.filter((one) => one.findingReasonRow === 'VC-15' && one.taskUid === INTEGRATION) as unknown as readonly KeyedRow[]
 
 const checkedCommands = (rows: readonly FixRow[]): readonly Loose[] =>
   commandsOf(rows.filter((one) => one.checked === true)) as unknown as readonly Loose[]

@@ -160,12 +160,12 @@ function searchJumpFrom(start: Element, layer: Element): SearchJumpCell | null {
 }
 
 /** @purity semi-pure-mutable */
-function fixLandingFrom(node: Element): { readonly relatedTaskUids?: readonly number[]; readonly openField?: string } {
+function fixLandingFrom(node: Element): { readonly relatedTaskUids?: readonly number[]; readonly propertyRowToOpen?: string } {
   const related = node.getAttribute(SEARCH_JUMP_RELATED_ATTRIBUTE)
   const field = node.getAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE)
   return {
     ...(related === null || related === '' ? {} : { relatedTaskUids: related.split(UID_JOIN).map(Number) }),
-    ...(field === null ? {} : { openField: field }),
+    ...(field === null ? {} : { propertyRowToOpen: field }),
   }
 }
 

@@ -102,7 +102,7 @@ describe('FA-5 -- VC-5: actualStart is a date candidate, start or the earlier ac
     const row = oneRow(proposed(zeroLengthDone('2027-05-12')), 'VC-5', 1)
     expect(row.fixRow).toBe('FA-5')
     expect(dayOfValue(row.after)).toBe('2027-05-10')
-    expect(row['openField']).toEqual({ taskUid: 1, field: 'PR-4' })
+    expect(row['manualEditTargetRow']).toEqual({ taskUid: 1, field: 'PR-4' })
   })
 })
 
@@ -114,7 +114,7 @@ describe('FA-6 -- VC-6: actualStart is a date candidate, start or the actualFini
     expect(row.fixKind).toBe('suggestedDate')
     expect(row['checked']).toBe(false)
     expect(dayOfValue(row.after)).toBe('2027-05-10')
-    expect(row['openField']).toEqual({ taskUid: 1, field: 'PR-4' })
+    expect(row['manualEditTargetRow']).toEqual({ taskUid: 1, field: 'PR-4' })
   })
 
   // Spec: FA-6
@@ -134,7 +134,7 @@ describe('FA-13 -- VC-13: the binding end of the predecessor is raised on the da
     expect(row.fixRow).toBe('FA-13')
     expect(row.fixKind).toBe('suggestedDate')
     expect(dayOfValue(row.after)).toBe('2027-05-18')
-    expect(row['openField']).toEqual({ taskUid: 1, field: 'PR-6' })
+    expect(row['manualEditTargetRow']).toEqual({ taskUid: 1, field: 'PR-6' })
     const placement = placementOf(row)
     expect(placement['taskUid']).toBe(1)
     expect(dayIn(placement, 'actualFinish')).toBe('2027-05-18')
@@ -161,7 +161,7 @@ describe('FA-17 -- VS-2: a milestone with a child is mended by hand on the child
     expect(row.fixKind).toBe('byHand')
     expect(row['commands']).toEqual([])
     expect(row['isCheckable']).toBe(false)
-    expect(row['openField']).toEqual({ taskUid: 2, field: 'PR-15' })
+    expect(row['manualEditTargetRow']).toEqual({ taskUid: 2, field: 'PR-15' })
   })
 })
 
@@ -172,7 +172,7 @@ describe('FA-18 -- VS-3: the predecessor actualStart, the successor actualStart 
     expect(row.fixRow).toBe('FA-18')
     expect(row.fixKind).toBe('suggestedDate')
     expect(dayOfValue(row.after)).toBe('2027-05-10')
-    expect(row['openField']).toEqual({ taskUid: 1, field: 'PR-4' })
+    expect(row['manualEditTargetRow']).toEqual({ taskUid: 1, field: 'PR-4' })
     expect(placementOf(row)['taskUid']).toBe(1)
   })
 
@@ -190,7 +190,7 @@ describe('FA-13 -- SS binds the start: the predecessor actualStart on the succes
     const document = successorDoneBeforePredecessor('05-20', SS)
     expect(findingRowsOf(document)).toContain('VC-13')
     const row = oneRow(proposed(document), 'VC-13', 2)
-    expect(row['openField']).toEqual({ taskUid: 1, field: 'PR-4' })
+    expect(row['manualEditTargetRow']).toEqual({ taskUid: 1, field: 'PR-4' })
     const placement = placementOf(row)
     expect(dayIn(placement, 'actualStart')).toBe('2027-05-18')
     expect(placement['actualFinish']).toBeUndefined()
