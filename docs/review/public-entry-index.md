@@ -2806,7 +2806,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `relayedCallOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayedCallOf` | PI-40 | MCP の道具の呼び出しを、ページへ運ぶ呼び出しに写す |
 | `relayRefusalResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayRefusalResult` | PI-40 | 取次が自ら返す拒否の値（刻印を持たない）。 |
 | `relayTimedOutResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayTimedOutResult` | PI-40 | 取次の締め切りを過ぎた呼び出しの答え。 |
+| `SCHEMA_MIME_TYPE` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_MIME_TYPE` | PI-40 | スキーマの資源に付ける MIME の型の名（`_assets/design-mcp-relay.md` の 3.1） |
+| `SCHEMA_RESOURCES` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_RESOURCES` | PI-40 | 取次が MCP の資源として出す 2 つのスキーマの、アドレス・名・題・説明の表（`_assets/design-mcp-relay.md` の 3.1） |
+| `SCHEMA_TEXT_OF` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_TEXT_OF` | PI-40 | `readSchema` の `part` の値から、返すスキーマの文を引く表（`_assets/design-mcp-relay.md` の 3.1） |
 | `schemaNotes` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#schemaNotes` | PI-40 | `readSchema` が `notes` で返す、書く前に読む短い注意（CR-802）。 |
+| `schemaResourceOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#schemaResourceOf` | PI-40 | スキーマの資源 1 つを、`resources/list` の答えの 1 行の形に組む（`_assets/design-mcp-relay.md` の 3.1） |
+| `SchemaResource` | file only | interface | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SchemaResource` | -- | interface SchemaResource |
 
 ## McpRelayServer (PI-41, `src/framework/mcp-relay-server/mcp-relay-server.ts`)
 
@@ -2959,4 +2964,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1331 name(s) leave through a public entry (700 of them published by table T-064), 1353 more are exported by a file and not by its entry.
+Totals: 1335 name(s) leave through a public entry (704 of them published by table T-064), 1354 more are exported by a file and not by its entry.

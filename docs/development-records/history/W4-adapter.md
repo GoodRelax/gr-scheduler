@@ -786,7 +786,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | ユニット | ファイル | 種別 | 純粋性 | 公開 | 段 |
 | --- | --- | --- | --- | --- | --- |
 | UF-186 | `mcp-tool-translator.ts` | **公開エントリ** | pure | PI-40 | 🧪 試験済 |
-| UF-291 | `mcp-protocol-answers.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 3a —— `mcp-relay-server.ts` から割る） |
+| UF-291 | `mcp-protocol-answers.ts` | 内部 | pure |  | 🔧 実装済（スキーマの資源の表と関数 1 つだけを `CR-922` の波 1 で移した。残りは `CR-921` の波 3a —— `mcp-relay-server.ts` から割る） |
 | UF-290 | `relay-page-admission.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 3a —— `page-admission.ts` から割る） |
 
 ### `screen-renderer` —— ScreenRenderer（PI-37）
