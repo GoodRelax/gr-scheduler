@@ -6,7 +6,9 @@
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
+  dayOf,
   instantOf,
+  textOfDayStart,
   type CommentBox,
   type LeaderTarget,
   type ScheduleData,
@@ -208,12 +210,23 @@ const PERCENT = 100
 export function commentAnchorPointOf(around: AnchorSurroundings, box: CommentBox): Point | null {
   const leader = box.leaderTarget
   if (leader.type === 'freePoint') {
-    const instant = instantOf(leader.dateTime)
+    const instant = freePointInstantOf(around.schedule, leader.dateTime)
     const fraction = leader.taskGroupTopOffsetPercent / PERCENT
     return instant === null ? null : freeAnchorPointOf(around.layout, instant, leader.taskGroupId, fraction)
   }
   const target = targetOf(leader)
   return isHeldTarget(around.schedule, target) ? targetPointOf(around.snaps, target, null) : null
+}
+
+// Spec: IMPS-830, FR-019, JDG-320
+// Why: the instant a free tip stands on: a date-time that cannot be read stands at the start of the document's start
+// date; the drag reads it back through commentAnchorPointOf, so the box is never grabbed where nothing is drawn.
+/** @purity pure */
+function freePointInstantOf(schedule: ScheduleData, dateTime: string): number | null {
+  const instant = instantOf(dateTime)
+  if (instant !== null) return instant
+  const start = dayOf(schedule.project?.startDate)
+  return start === null ? null : instantOf(textOfDayStart(start))
 }
 
 type HeldTarget =
