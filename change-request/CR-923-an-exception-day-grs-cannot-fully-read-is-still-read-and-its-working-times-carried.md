@@ -3,10 +3,10 @@
 > 状態: ⭐ **仕様（Designer の PR）を当てた。Reviewer の所見 17 件（`/mnt/project-files/b-pr216-review/pr216-reviewer-findings.md`、頭 `e56df935`）を 14 節のとおり、2 回目の所見 7 件（同じフォルダの `pr216-reviewer-findings-round2.md`、頭 `97f98ae2`）を 15 節、3 回目の所見 2 件（`pr216-reviewer-findings-round3.md`、頭 `127eac16`）を 16 節のとおり当てた。** 手で書く src と試験は 8 節の波 W1・W2 の Implementer が当てる。2026-12-26、Projects の Designer のスレッド。
 > 枝: `claude/project-thread-gcohbn`。PR 215 の頭 `9508fd62` から切った。`git merge-base --is-ancestor 4465191f 9508fd62` が真なので、PR 212（`CR-920` の波 C7、頭 `4465191f`）と PR 200（`CR-920` の仕様、頭 `4fd7887c`）を含む。
 > 材料: `/mnt/project-files/b-pr212-verify/pr212-verifier-findings.md` の M-1・L-1、`/mnt/project-files/b-pr213-215-verify/pr213-215-verifier-findings.md` の A 節の M-1、`CR-920` の 11 節の `defects.md` の候補（読めない `Exceptions` を告げない）。
-> 新しい ID: 表 T-606 の `IMPS-2117`、付録 A.3 の `OPQ-85`。当てる前に、origin の全部の枝（210 本）の木と、開いている PR の本文で、`CR-923`・`IMPS-2117`・`OPQ-85`・`BGQA107` が 0 件であることを確かめた（13 節の命令）。
-> 残る問い: 1（❓ `OPQ-85` —— 知らせの語と作法。BGQA107 の問 1）。小数秒の付いた時刻は、本 CR で問わず、BGQA103 の問 1 の答え（日時の小数秒）に従う（③ の 4）。
+> 新しい ID: 表 T-606 の `IMPS-2117`、表 T-233 の `RS-114`（BGQA107 の答えの後。`RS-111`〜`113` は別の PR が使うので、origin の全部の枝と開いている PR の本文で `RS-114` が 0 件であることを確かめた）、付録 A.3 の `OPQ-85`（BGQA107 の答えで閉じて行を除いた。番号は使い回さない）。当てる前に、origin の全部の枝（210 本）の木と、開いている PR の本文で、`CR-923`・`IMPS-2117`・`OPQ-85`・`BGQA107` が 0 件であることを確かめた（13 節の命令）。
+> 残る問い: 0。BGQA107 の問 1 は a（17 節）。時刻の小数秒は 17 節の線で決めた（③ の 4）。
 
-**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch4-11.md`、`docs/spec/A-appendix.md`、`docs/spec/spec-ch4-13.md`（`EX-4` の例外の文だけ。2 回目の所見の L-12 で足した）、生成物の `docs/spec/_assets/tbl-row-id-prefixes.md`（`row_id_prefixes_json_to_md.py`）と `docs/spec/_source/source-relations.json`（`npm run gen:relations`）。
+**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch4-11.md`、`docs/spec/A-appendix.md`、BGQA107 の答えを当てるときに足した `docs/spec/_source/notice-reasons.json`・`docs/spec/_source/display-words.json`・`docs/spec/_source/glossary-tables.json` とその生成物（`docs/spec/_assets/tbl-notice-reasons.md`・`docs/spec/_assets/tbl-glossary.md`・`src/use-case/advance-screen-session/notice-values.ts` の生成の区・`src/adapter/screen-renderer/display-words.json`）と、生成物の `docs/development-records/test-inventory.md`（`npm run gen:tests`）と、行の数を数える試験 2 本（`tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` の指紋の 1 行、`tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` の数）、`docs/spec/spec-ch4-13.md`（`EX-4` の例外の文だけ。2 回目の所見の L-12 で足した）、生成物の `docs/spec/_assets/tbl-row-id-prefixes.md`（`row_id_prefixes_json_to_md.py`）と `docs/spec/_source/source-relations.json`（`npm run gen:relations`）。
 
 ---
 
@@ -29,7 +29,7 @@
 1. ⭐ **直し方は 4 節の案 A（例外日を 1 つずつ読み、持てない `WorkingTimes` だけをその例外日の持ち回りにする）とした。** 足した祝日も、元のファイルの時間帯も、例外日の並びも失わない。新しい外の名前（`GRS JSON` のキー、画面の語）が要らないのは案 A だけである。
 2. ⭐ **持ち回る `WorkingTimes` を持つ稼働の例外日は、時間帯の無い稼働の例外日として数える。** `AT-159` が「workingTimes の無い稼働する例外は 08:00-12:00 と 13:00-17:00 を使う」と既に決めており、`IMPS-2117` はそれを指すだけである。
 3. ⭐ **告げるのは、置き換えの後のプロジェクトカレンダーの、繰り返しの無い稼働の例外日だけ。要素（`Exception` か例外日として読んだ `0` の行）1 つを 1 行とし、行に始まりの日と名前（空なら始まりの日だけ）を並べる。** 休みの日・繰り返しの例外日・ほかのカレンダーは `S-580` で数えることが無い。要素ごとの始まりの日と名前なら、利用者が元のファイルで直す所を探せる（Reviewer の M-3・M-4・N-2）。並べ方は、名前を持つ理由 `RS-50`・`RS-73` の今の決まり（`U-62` の理由の語の下に名前を並べる。上限を置かず残らず並べる。`IMPS-937` は件数だけで済ませることを禁じる）に合わせた —— 今の知らせの決まりに、名前を何件まで出すかの上限は無い。告げるのは置き換え（`OP-3`）の後だけで、合流では告げない（3 回目の N-4。合流の後のプロジェクトカレンダーは文書のカレンダーのままで、読んだファイルの例外日は数えに使われない。同じ内容のカレンダーに `MG-5` でまとまるときは、前のインポートで告げてある）。前回予定として重ねるときと `GRS JSON` を開くときも告げない（`IMPS-2109` が重ねるときに告げないのと同じ筋）。
-4. ✅ **時刻の帯は、`JDG-3261`（問いは時刻の欄も含む）と `IMPS-764` のとおり落として読み、ファイルの時間帯で数える。** 落とす帯の形も `IMPS-764` と同じ（`Z` か、`-14:00`〜`+14:00` の `±hh:mm`）にし、外れる帯（例 `+15:00`）は ④ の持てない時刻とした（2 回目の L-11）。 席の新しい決めではなく、決まった裁定を時刻の欄に当てた（Reviewer の H-2、BOSS-Coordinator の指示）。⚠️ **小数秒の付いた時刻は、BGQA103 の問 1 の答え（日時の小数秒、`IMPS-2110`）に従う。** 答えが出るまでの仕様の文は「④ の持てない時刻」（持ち回り、`S-580` で数え、件数に入る）で、答えが出たら `IMPS-2117` の ⚠️ の文に従って改める。
+4. ✅ **時刻の帯は、`JDG-3261`（問いは時刻の欄も含む）と `IMPS-764` のとおり落として読み、ファイルの時間帯で数える。** 落とす帯の形も `IMPS-764` と同じ（`Z` か、`-14:00`〜`+14:00` の `±hh:mm`）にし、外れる帯（例 `+15:00`）は ④ の持てない時刻とした（2 回目の L-11）。 席の新しい決めではなく、決まった裁定を時刻の欄に当てた（Reviewer の H-2、BOSS-Coordinator の指示）。⭐ **時刻の小数秒（17 節）**: スキーマに合うファイルを時刻の小数秒で断らない。数字が 0 だけの小数秒（`.000`）は値が変わらないので落として読み、書き出しでも書かない（`EX-4` の例外）。0 でない小数秒は ④ の持てない時刻として持ち回り、`RS-114` で並べる。BGQA103 の問 1 の答え（a2）は、BOSS-Coordinator の読みでは `GRS JSON` を開くときの日付と日時の決まりで、`WorkingTime` の時刻の欄には当たらない。`JDG-3261` の「時刻は `HH:MM:SS`」は文書が持つ時刻の形で、0 の小数秒を落とした値も、持ち回る字も、この形を破らない。
 5. ⭐ **`Exceptions` の中の `Exception` でない子は、持ち回って `Exception` の後に書く。** 置いた位置を覚える鍵が無いので、何も直さないファイルでも子の位置が変わる。スキーマに合わないファイルだけで起きる（3 節の表の 7）。
 6. ⭐ **`0` の行（Project 2003 の形）で、持てない `WorkingTimes` を持つ行も、日付が 2 つあれば例外日として読む**（`IMPS-2116` の文を改めた）。今は数えずに持ち回るが、`GRS` が `Exceptions` を書くと交換相手は `0` の行を読まなくなり（`IMPS-2116` の RATIONALE、MPXJ の読み手）、その休みが MS Project の側で消える。
 7. ⭐ **持ち回る `WorkingTimes` を持つ例外日は、`IMPS-731` の「自分の時間帯を持つ例外日」とし、当てた 1 組を受けない**（Reviewer の H-1・M-1）。名前の直し・日付の直し・稼働から休みへの切り替えの後も、持ち回りは同じ例外日に付いて残り、ファイルの時間帯のまま書き戻す。利用者が後から決めた値（名前・日付・休み）はそのまま文書に入る。⭐ **休みから稼働へ切り替えたときは、持ち回りを文書から捨てる**（2 回目の N-1 の案 a）。休みの日の持ち回りは数えに使われていなかった値で、残すと画面の「稼働」・`GRS` の数え（`S-580`）・書き出す時間帯（元の時間帯）が 3 つともずれ、利用者は画面で気付けない。捨てると 3 つが `S-580` にそろい、新しい画面の語も要らない。休みの例外日はインポートの知らせに出ない（③ の 3）ので、この日だけは知らせでも見えなかった。稼働の例外日の名前と日付を直すだけなら、インポートの知らせで告げてあるので持ち回りを残す。切り替えは、`AT-71` の並びで同じ位置にあり同じ持ち回りを持つ元の行と比べて見分ける（3 回目の L-14。例外日の行は自分の ID を持たないので、同じ位置で比べる `IMPS-910` にならい、位置がずれたときに別の日の持ち回りを捨てないよう、持ち回りが同じことも求める）。`CM-39` が例外日に列の時間帯を書いたとき（今は `Agent API` の `replaceCalendarRules` の `exceptions[].workingTimes` だけが書く。休日設定の例外日の一覧 `WC-4` は例外日ごとの時間帯の欄を持たない）は、後から決めた時間帯が勝ち、持ち回りを文書から捨てる。⇒ `IMPS-731` の文は変えない。
@@ -142,7 +142,7 @@ A を採った理由: 3 つの「失わない」を全部満たし、数えの�
 | 波 | 中身 | 触るファイル | 順 | 目安 |
 |:---|:---|:---|:---|:---|
 | W1 | 読む: `exceptionsOfCalendar` が `null` を返さず、`exceptionOf` が持てない `WorkingTimes` を consumed に入れずに例外日を返す（`rowWithTimes` の `passthroughOf` が `WorkingTimes` を例外日の持ち回りに入れる）。`workingTimesOf` は帯を落として時刻を読み（曜日と例外日の両方）、①〜④ を持てない形とする（片方だけの `WorkingTime` も）。`Exception` でない子は `Exceptions` の持ち回りに残す。`exceptionOfWeekDay` も同じ形で、日付が 2 つあれば例外日を返す。直す: `edit-calendar.ts` の `withWorkingTimes` の `added` が、持ち回りを持つ例外日を「自分の時間帯を持つ例外日」として除く。休みから稼働へ切り替えた例外日（受け取った行の `isWorking` が真で、`stampedExceptions` と同じ同じ位置の元の行が、同じ持ち回りを持ち `isWorking` が偽）は、`grs.passthrough` から `WorkingTimes` を捨てる。`CM-39` が例外日に列の時間帯を書いたら、その例外日の `grs.passthrough` から `WorkingTimes` を捨てる。休日設定の下書き（`calendar-draft.ts`）が切り替え・名前・日付の直しで例外日の `grs` を落とさないことを試験で確かめる。書く: `writtenException` が持ち回る `WorkingTimes` を書き、列の時間帯があるときは書かない。帯を落とした時刻は帯なしで書く。`writtenCalendar` の `joinedRows` は今のまま。試験: 9 節の S-1〜S-12（S-6b・S-7b を含む）を契約の試験 1 本に（S-5・S-5b は波 W2）。PR 212 の試験の 2 つを改める —— `IMPS-2116: a row with six working times counts no day off and is written back as read`（`it.each` の 4 行目。後は休みに数え、`Exception` として書く）、`IMPS-2116: Exceptions GRS cannot read still make the DayType 0 rows copies, and both are written back once`（`exceptions` が `undefined` でなくなる。写しの扱いと書き出しの字は変わらない）。小数秒は BGQA103 の問 1 の答えまで ④ のまま | `src/adapter/document-codec/mspdi-calendars.ts`、`src/use-case/edit-document/edit-calendar.ts`、試験 | PR 212・PR 215 の後 | 4 時間 |
-| W2 | 知らせ: `OPQ-85` の答えの行を、インポートの数え（`DecodedIntake`）と `tellDecodedIntake` に足す。並べるのは、置き換えの後のプロジェクトカレンダーの例外日の始まりの日と名前（要素ごとに 1 行）で、合流では並べない。`U-62` の理由の語の下に置く（`RS-50` の `droppedTaskNames` と同じ運び方。表 T-290 の `fileFlow/documentOpenLanded` の運ぶ値は、Designer が行と語を足すときに一緒に足す） | `src/adapter/document-codec/mspdi-codec.ts`（`MspdiDecoding` の数）、`src/framework/single-html-shell/document-intake.ts`・`document-file-flow.ts`、試験 | BGQA107 の答えと、Designer が行と語を足した後 | 1 時間 |
+| W2 | 知らせ: `RS-114`（行と語は本 PR で足した）を、インポートの数え（`DecodedIntake`）と `tellDecodedIntake` に足す。並べるのは、置き換えの後のプロジェクトカレンダーの例外日の始まりの日と名前（要素ごとに 1 行）で、合流では並べない。`U-62` の理由の語の下に置く（`RS-50` の `droppedTaskNames` と同じ運び方）。⚠️ 表 T-290 の `fileFlow/documentOpenLanded` の運ぶ値（`carries`）と `hasAnythingToReport` の条件は、`docs/spec/_source/state-machines.json` から `src` の型が生成されるので、波 W2 の PR で一緒に足す（本 PR で足すと、運ばないコードが型検査で落ちる）。`state-machines.json` の差分は Designer か Reviewer が確かめる | `src/adapter/document-codec/mspdi-codec.ts`（`MspdiDecoding` の数）、`src/framework/single-html-shell/document-intake.ts`・`document-file-flow.ts`、試験 | BGQA107 の答えと、Designer が行と語を足した後 | 1 時間 |
 
 ## 9. 場面（Gherkin。波の試験と Verifier が照らす場面）
 
@@ -226,6 +226,7 @@ Feature: GRS reads working times written in forms GRS did not read before
       | from           | to             |
       | 09:00:00+09:00 | 12:00:00+09:00 |
       | 09:00:00Z      | 12:00:00Z      |
+      | 09:00:00.000   | 12:00:00.000   |
 
   Scenario Outline: S-4b A time GRS cannot hold is carried and the day counts with the ranges of S-580
     Given an MSPDI XML whose project calendar holds an Exception for 2027-01-01 with DayWorking 1 and the WorkingTimes <inside>
@@ -237,7 +238,7 @@ Feature: GRS reads working times written in forms GRS did not read before
       | inside                                                    |
       | holding a WorkingTime whose FromTime is " 09:00:00 "      |
       | holding a WorkingTime with a FromTime and no ToTime       |
-      | holding a WorkingTime whose FromTime is "09:00:00.000"    |
+      | holding a WorkingTime whose FromTime is "09:00:00.500"    |
 
   Scenario: S-5 The person is shown each exception day element counted with the ranges of S-580
     Given an MSPDI XML whose project calendar holds an Exception for 2027-01-11 with no Name, DayWorking 1 and WorkingTimes GRS cannot hold
@@ -246,7 +247,7 @@ Feature: GRS reads working times written in forms GRS did not read before
     And one repeating Exception of the project calendar with DayWorking 1 and WorkingTimes GRS cannot hold
     And a resource calendar with one Exception with DayWorking 1 and WorkingTimes GRS cannot hold
     When the person opens the file and chooses to replace the document
-    Then the Import Report shows, under the reason that OPQ-85 decides, exactly two lines in this order
+    Then the Import Report shows, under the words of RS-114, exactly two lines in this order
       | line                  |
       | 2027-01-04 Inventory  |
       | 2027-01-11            |
@@ -257,7 +258,7 @@ Feature: GRS reads working times written in forms GRS did not read before
     Given a document whose project calendar already carries the working times of a working exception day for 2027-01-11 from an earlier import
     And an MSPDI XML whose project calendar holds an Exception for 2027-02-01 with DayWorking 1 and WorkingTimes GRS cannot hold
     When the person opens the file and chooses to merge it into the document
-    Then the Import Report shows no line under the reason that OPQ-85 decides
+    Then the Import Report shows no line under the words of RS-114
 
   Scenario: S-9 A child of Exceptions that is not an Exception does not hide the exception days
     Given an MSPDI XML whose Exceptions hold an Exception for 2027-01-04, an element named Note, and an Exception for 2027-01-01
@@ -308,7 +309,8 @@ Feature: GRS reads working times written in forms GRS did not read before
 | `defects.md`（新しい行の候補） | MSPDI の取り込みの知らせ（`MspdiNotice`。例 繰り返しの例外日 `IMPS-758`）は、行の無い理由の落ち先 `RS-15`「操作を終えられませんでした」で告げられ、取り込めたのに失敗と読める。本 CR の持ち物でない（12 節） |
 | `defects.md`（新しい行の候補。Reviewer の L-7） | MSPDI の曜日の行（`DayType` `1`〜`7`）が `GRS` の持てない `WorkingTimes`（小数秒の付いた時刻、片方だけの時間帯など）を持つと、`WeekDays` を丸ごと持ち回り、曜日が 1 つも読めずに `IV-17` でスキーマに合うファイルを断ることがある。時刻の帯は `CR-923` の波 W1 で落として読むので、帯だけのファイルは開くようになる。残りは `CR-923` の 12 節が別の CR に回した |
 | `defects.md`（新しい行の候補。Reviewer の 2 回目の写す文） | `edit-calendar.ts` の `withWorkingTimes` は、値の変わった稼働の例外日で時間帯の無い物を「面で足した」と見て、当てた 1 組を書く。`IMPS-731` は面で足した例外日だけに書くと言うので、インポートした稼働の例外日の名前や日付を、組を変える当てと同じ当てで直すと、仕様に無い時間帯が入る。`CR-923` は持ち回りを持つ日だけを `IMPS-731` の「自分の時間帯を持つ例外日」と名指した。持ち回りを持たない日のずれは残る |
-| `pending-decisions.md` | `CR-923` の ③ の 1〜3・5〜9 は席が決めた（覆してよい）。③ の 4 は `JDG-3261` の当て（小数秒は BGQA103 の問 1 に従う）。`OPQ-85` は BGQA107 の問 1 |
+| `pending-decisions.md` | `CR-923` の ③ の 1〜3・5〜9 は席が決めた（覆してよい）。③ の 4 の帯は `JDG-3261` の当て、時刻の小数秒は BOSS-Coordinator の線（17 節）。`OPQ-85` は BGQA107 の問 1 の a で閉じた |
+| `rulings.md` | BGQA107 の問 1 の答え「a」—— 時間帯を読めなかった稼働の例外日を、表 T-233 の `RS-114`（`NT-5`、`U-62` に並べる）で、例外日ごとの始まりの日と名前の 1 行ずつで告げる。語は BGQA107 の表 B のとおり |
 | 名簿（CR の一覧） | `CR-923` を open で足す。波 W1・W2 が当てる |
 | `handoff.md` | W1 は PR 212・PR 215 の後。W2 は BGQA107 の答えと、Designer が表 T-233 の行と語を足した後 |
 
@@ -377,3 +379,18 @@ gh api "repos/GoodRelax/gr-scheduler/pulls?state=open&per_page=100" --jq '.[] | 
 - ⚠️ 合流の後のプロジェクトカレンダーが文書のカレンダーのままであることは、コード（`import-document.ts` の `mergedProject`。`calendarUid` は `PROFILE_COLUMNS` に無い）で確かめた。仕様は `MG-4` が問うプロジェクトの基本情報に `Project.calendarUid` を入れていないだけで、合流が `calendarUid` を保つと言い切る行は無い。言い切る行が要るなら、別の CR にする。
 - ⚠️ BGQA107 v3 はオーナーに出してあるので、本 PR では差し替えない。「決まったこと」の「知らせに並べる例外日」の行の「合流でも、読んだファイルの例外日だけを並べる」は、答えが出た後の版で「合流では並べない（合流の後は読んだファイルの例外日を数えに使わないため）」に直す（Designer の決めた事の欄で、問 1 の答えには響かない）。
 - 検査（16 節を当てた後）: `check.sh` は `FAILURES ABOVE -- red: 23 26b 37 58 66 85 97`、`rows=3801  uids=238`、`FAIL     below-unbuilt: 403 > 391 held`（前と同じ）。途中で 46（括弧の中の文の終わり）が赤になり、1 文にまとめて緑に戻した。`npm run gen:check` は `OK     docs/development-records/test-inventory.md is current (1119 test files)`。
+
+## 17. BGQA107 の答えと、時刻の小数秒の決め（頭 `b9c170f9` の後）
+
+- BGQA107 の問 1 の答えは **a**（ほかの欄は空）。表 T-233 に `RS-114`（作法 `NT-5`、表示の仕方 `report` = `U-62` に並べる、出典 `IMPS-2117`）を足し、語は BGQA107 の表 B のまま辞書に足した。`U-62` の用語の行に「例外日を並べる理由（`RS-114`）」を足した。`IMPS-2117` の「未決: OPQ-85」を `RS-114` に替え、付録の `OPQ-85` の行を除いた。
+- 時刻の小数秒は、BOSS-Coordinator の線で決めた: ① スキーマに合うファイルを時刻の小数秒で断らない、② 数字が 0 だけの小数秒は落として読む（値が変わらない）、③ 0 でない小数秒は ④ の持てない時刻として持ち回り、`RS-114` で並べる。`IMPS-2117` の ⚠️ の文を外し、② と ① の文を足した。② は書き出しの字を変えるので、表 T-033 の `EX-4` の例外に足した。
+- 今ある裁定と合うか: `JDG-3261` は `GRS JSON` の日時（帯・小数秒を断る）と時刻の形（`HH:MM:SS`）を決め、MSPDI の帯を落とす。文書が持つ時刻は ② の後も `HH:MM:SS` で、③ の字は持ち回りにあり時刻の列に入らないので、ぶつからない。日時の小数秒で断る `IMPS-2110` は日時の欄の行で、時刻の欄に当てないと `IMPS-2117` に書いた。BGQA103 の問 1 の答え（a2）は、BOSS-Coordinator の読みでは `GRS JSON` を開くときの日付と日時の決まりで、時刻の欄を決めていない。
+- BGQA107 の紙: 答えの後の版で「合流でも…並べる」の一節を直す（16 節）。紙はオーナーの PC にあり、本スレッドは差し替えていない。
+- 検査（本節を当てた後）: 下の 18 節。
+
+## 18. 検査（17 節を当てた後）
+
+- `bash .claude/skills/spec-graph-check/check.sh`: `FAILURES ABOVE -- red: 23 26b 37 58 66 85 97`、`rows=3801  uids=238`（`RS-114` を足し `OPQ-85` を除いたので数は同じ）、`FAIL     below-unbuilt: 403 > 391 held`（前と同じ）。途中の走りで 71（試験の目録が古い）が赤になり、`npm run gen:tests` で `docs/development-records/test-inventory.md`（生成物）を作り直して緑に戻した。
+- `npm run gen:check`: `OK     docs/development-records/test-inventory.md is current (1119 test files)`。`npm run gen` は `gen:components` の `draw.py` が無くて止まるので、後ろの生成器を 1 つずつ走らせ、`gen:relations` も走らせた（`gen:relations:check` は OK）。
+- `npm run typecheck`: 92 件の誤りで、土台 `9508fd62`（job 160646267969）の 92 件と並べて一致。`npm run build`: 通過（`dist/index.html` の変更は戻した。`dist` は Integrator の持ち物）。
+- `npm test`: `Test Files  14 failed | 851 passed (865)`、`Tests  51 failed | 65474 passed`。うち 13 ファイル 48 件は本 PR の前の頭 `b9c170f9` の木でも同じに赤（同じ 13 ファイルを走らせて `Tests  48 failed | 900 passed`）。残りの 1 ファイル 3 件（`cr-712-the-display-manner-of-every-task-group`、理由の行の数）は、`RS-114` を足した数に直して緑（`Tests  16 passed (16)`）。`t-233-reason-words-tell-the-row` は場面と語を読み合わせて指紋を 1 行足し、緑（`Tests  103 passed (103)`）。

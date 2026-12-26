@@ -181,6 +181,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // the leader lines removed), read with their scenes (2026-12-26).
   'RS-109': '3e841b4a0eaeb0d5',
   'RS-110': '24214d5f5a29f2c8',
+  // Why: CR-923 / BGQA107 question 1 (a): the scene of IMPS-2117 and the words of table B were read together.
+  'RS-114': '3598e93cc540915d',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {
