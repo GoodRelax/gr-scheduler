@@ -96,22 +96,35 @@ export function settingsAtDepth(settings: DocumentSettings, depth: number): Docu
   return { ...settings, verticalZoom: { ...settings.verticalZoom, automaticallyShownDepth: depth } }
 }
 
+// Spec: CM-111, CM-120, ZE-12
 // Why: only a vertical zoom step and the fit write the depth (JDG-3675); every other zoom write keeps the stored one.
 /** @purity pure */
-export function zoomSetOf(zoomX: number, zoomY: number): DocumentCommand {
-  return { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: zoomY } } }
+export function zoomSetOf(zoomX: number, zoomY: number): readonly DocumentCommand[] {
+  return [
+    { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE } },
+    { type: 'editVerticalZoom', set: { verticalZoom: { ratio: zoomY } } },
+  ]
 }
 
+// Spec: CM-111, CM-120, ZE-12
 /** @purity pure */
-export function verticalZoomSetOf(zoomX: number, to: VerticalZoomPlace): DocumentCommand {
-  const verticalZoom = { ratio: to.ratio, automaticallyShownDepth: to.depth }
-  return { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom } }
+export function verticalZoomSetOf(zoomX: number, to: VerticalZoomPlace): readonly DocumentCommand[] {
+  return [
+    { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE } },
+    verticalZoomWriteOf(to),
+  ]
+}
+
+// Spec: CM-120
+/** @purity pure */
+function verticalZoomWriteOf(to: VerticalZoomPlace): DocumentCommand {
+  return { type: 'editVerticalZoom', set: { verticalZoom: { ratio: to.ratio, automaticallyShownDepth: to.depth } } }
 }
 
 // Spec: FR-031, FR-055, HF-8, CM-72, T-328, IMPS-219, IMPS-220, IMPS-221, UN-17
 /** @purity pure */
 export function fitWrites(context: InputContext): readonly (readonly DocumentCommand[])[] {
-  return [[fitCommand(context)], [{ type: 'setTaskGroupShowModesToAutomaticExceptHidden' }]]
+  return [fitCommands(context), [{ type: 'setTaskGroupShowModesToAutomaticExceptHidden' }]]
 }
 
 const ZOOM_IN_ASKED: ShowModeEvent = { type: 'verticalZoomInRequested' }
@@ -162,7 +175,7 @@ const HOURS_PER_DAY = 24
 /** @purity pure */
 export function zoomXCeiling(context: InputContext, isTimeOfDayVisible: boolean): number | null {
   if (isTimeOfDayVisible) return (HOURS_PER_DAY * NOT_STORED_HOUR_WIDTH_CEILING['S-579']) / SETTINGS_CONSTANTS.pxPerDayAt1x
-  const width = context.regions.taskGroupArea.width
+  const width = context.regions.taskGroupLanes.width
   const pxPerDayAt1x = drawnSettingsOf(settingsOf(context.document)).pxPerDayAt1x
   const ceiling = width / (NOT_STORED_VISIBLE_DAY_FLOOR['S-229'] * pxPerDayAt1x)
   if (!Number.isFinite(ceiling) || ceiling <= 0) return null
@@ -267,6 +280,51 @@ export function verticalZoomAnswer(
   return zoomedAfter(conversion, factor, zoomWrites(context, null, stepped, pointerX, pointerY))
 }
 
+export type AgentVerticalZoomCommand =
+  | { readonly type: 'verticalZoomIn' }
+  | { readonly type: 'verticalZoomOut' }
+  | { readonly type: 'verticalZoomTo'; readonly targetRatio: number }
+
+/** @purity pure */
+function writesOfAnswer(answer: TranslatedInput): readonly DocumentCommand[] {
+  const action = answer.action
+  return action !== null && action.kind === 'changeDocument' ? action.writes.flat() : []
+}
+
+// Spec: ZE-9, ZE-6, FR-018
+// Why: every depth step of ZE-6's first sentence, until no deeper depth changes the drawn task groups.
+/** @purity pure */
+function deepestEffectiveDepthFrom(context: InputContext, on: ZoomOnScreen): number {
+  let depth = on.depth
+  for (let next = effectiveDepthFrom(context, { ...on, depth }, 1); next !== null; next = effectiveDepthFrom(context, { ...on, depth }, 1)) depth = next
+  return depth
+}
+
+// Spec: ZE-9, ZE-10, ZE-11, ZE-12, IMPS-1469, S-76
+/** @purity pure */
+function verticalZoomToWrites(context: InputContext, targetRatio: number): readonly DocumentCommand[] {
+  const on = zoomOnScreen(context)
+  if (targetRatio === on.y) return []
+  if (targetRatio < on.y) {
+    const ratio = verticalRatioWithinBounds(context, targetRatio)
+    return ratio === on.y ? [] : zoomWrites(context, null, { ratio, depth: on.depth }, null, null)
+  }
+  const conversion = zoomInConversionWrites(context)
+  const converted = convertedForZoomIn(context, conversion)
+  const depth = deepestEffectiveDepthFrom(converted, on)
+  const ratio = verticalRatioWithinBounds(converted, zoomYWithinCeiling(converted, on.x, targetRatio))
+  if (ratio === on.y && depth === on.depth) return conversion
+  return [...conversion, ...zoomWrites(context, null, { ratio, depth }, null, null)]
+}
+
+// Spec: CM-117, CM-118, CM-119, ZE-7, ZE-8, ZE-9, ZE-10, ZE-11, ZE-12
+// Why: the road of the vertical (+) and (-) (JDG-3675), counted from the screen drawn before the batch, with no ZE-5 message.
+/** @purity pure */
+export function agentVerticalZoomWrites(context: InputContext, command: AgentVerticalZoomCommand): readonly DocumentCommand[] {
+  if (command.type === 'verticalZoomTo') return verticalZoomToWrites(context, command.targetRatio)
+  return writesOfAnswer(verticalZoomAnswer(context, keyZoomFactor(context, command.type === 'verticalZoomIn'), null, null))
+}
+
 // Spec: FR-016, MK-2, FR-018, FR-031, T-328, IMPS-222, IMPS-223
 // Why: the vertical half takes the same step as the vertical zoom; at its end the date axis still moves.
 /** @purity pure */
@@ -357,7 +415,7 @@ function tallestBandAtZoomY(
 // where the zoom stops with the zoom it started from (DFC-628).
 /** @purity pure */
 function zoomYWithinBand(context: InputContext, drawnZoomX: number, wanted: number, upTo: number): number {
-  if (!(context.regions.taskGroupArea.height > 0) || !Number.isFinite(wanted)) return wanted
+  if (!(context.regions.taskGroupLanes.height > 0) || !Number.isFinite(wanted)) return wanted
   const remembered = context.taskGroupBandCeiling?.(drawnZoomX, upTo, wanted)
   const ceiling =
     remembered !== undefined && Number.isFinite(remembered)
@@ -385,7 +443,7 @@ function bandCeilingUpTo(
   upTo: number,
   enough: number = Number.POSITIVE_INFINITY,
 ): number {
-  const height = context.regions.taskGroupArea.height
+  const height = context.regions.taskGroupLanes.height
   if (!(height > 0)) return context.zoomMax
   const search = NOT_STORED_ROW_BAND_CEILING_SEARCH
   const reaches = tallestBandAtZoomY(context, drawnZoomX, height)
@@ -441,7 +499,7 @@ function zoomYWithinCeiling(context: InputContext, drawnZoomX: number, stepped: 
 }
 
 /** @purity pure */
-function zoomCommand(context: InputContext, zoomX: number | null, vertical: VerticalZoomPlace | null): DocumentCommand {
+function zoomCommands(context: InputContext, zoomX: number | null, vertical: VerticalZoomPlace | null): readonly DocumentCommand[] {
   const on = zoomOnScreen(context)
   const x = zoomX === null ? on.x : zoomX
   return vertical === null ? zoomSetOf(x, on.y) : verticalZoomSetOf(x, vertical)
@@ -460,13 +518,13 @@ function placeSeated(context: InputContext): readonly DocumentCommand[] {
 
 /** @purity pure */
 function zoomCenterX(context: InputContext, pointerX: number | null): number {
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   return pointerX === null ? area.x + area.width / 2 : pointerX
 }
 
 /** @purity pure */
 function zoomCenterY(context: InputContext, pointerY: number | null): number {
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   return pointerY === null ? area.y + area.height / 2 : pointerY
 }
 
@@ -512,7 +570,7 @@ function dayHeldStill(
   centerX: number,
 ): Pick<ScrollAnchor, 'scrollDate' | 'scrollDateFraction'> | null {
   if (zoomX === null) return null
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   const factor = zoomWithinBounds(context, zoomX) / zoomOnScreen(context).x
   if (!Number.isFinite(factor) || factor <= 0) return null
   return dayAnchorAt(context, centerX - (centerX - area.x) / factor)
@@ -564,7 +622,7 @@ function taskGroupHeldStill(
   if (!(willBe > 0) || (willBe === on.y && vertical.depth === on.depth)) return NO_TASK_GROUP_HELD
   const seat = scrolledAnchor(context, 0, 0)
   const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
-  // Trap: lay the candidate out at the new zoomX too: lanes follow horizontal overlap (ST-2, ST-3).
+  // Trap: lay the candidate out at the new zoomX too: Stack Tiers follow horizontal overlap (ST-2, ST-3).
   const laid = laidAtZoomOf(
     context,
     {
@@ -621,7 +679,7 @@ function zoomWritesLaid(
   pointerY: number | null,
 ): ZoomWritesLaid {
   const place = placeHeldStill(context, zoomX, vertical, zoomCenterX(context, pointerX), zoomCenterY(context, pointerY))
-  return { writes: [...place.writes, zoomCommand(context, zoomX, vertical)], laid: place.laid }
+  return { writes: [...place.writes, ...zoomCommands(context, zoomX, vertical)], laid: place.laid }
 }
 
 // Spec: FR-016
@@ -770,7 +828,7 @@ export function statusLineWrites(context: InputContext): readonly DocumentComman
 // Why: a picture drawn at the fit stores no zoom; a place written alone moves the next picture to the stored zoom (DFC-2410).
 /** @purity pure */
 export function unstoredZoomWrites(context: InputContext): readonly DocumentCommand[] {
-  return (context.isPictureAtStoredZoom ?? isPlaceSeatedIn(context)) ? [] : [zoomCommand(context, null, null)]
+  return (context.isPictureAtStoredZoom ?? isPlaceSeatedIn(context)) ? [] : zoomCommands(context, null, null)
 }
 
 /** @purity pure */
@@ -784,7 +842,7 @@ export function isPlaceSeatedIn(context: InputContext): boolean {
 export function statusLineCentered(context: InputContext, date: string): readonly DocumentCommand[] {
   const day = dayOf(date)
   if (day === null) return []
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   const onDay = dayAnchorAt(context, xFromDay(context.layout, day) - area.width / 2)
   const rows = isPlaceSeatedIn(context) ? heldScrollAnchorOf(settingsOf(context.document)) : scrolledAnchor(context, 0, 0)
   const to: ScrollAnchor = {
@@ -798,9 +856,9 @@ export function statusLineCentered(context: InputContext, date: string): readonl
   return isScrollPositionInForce(context, to) ? [] : [scrollPositionWrite(to)]
 }
 
-// Spec: SK-18, FR-055
+// Spec: SK-18, FR-055, CM-120
 /** @purity pure */
-function fitCommand(context: InputContext): DocumentCommand {
+function fitCommands(context: InputContext): readonly DocumentCommand[] {
   const schedule = scheduleDataOf(context)
   const fitted = fittedNow(context, context.layout.shownTaskUids ?? null)
   const fittedPlace = heldScrollAnchorOf({ scrollPosition: fitted.scrollPosition })
@@ -817,14 +875,16 @@ function fitCommand(context: InputContext): DocumentCommand {
     scrollDateFraction: fixed === null ? place.scrollDateFraction : 0,
     scrollTaskGroupFraction: 0,
   }
-  return {
-    type: 'editDocumentSettings',
-    set: {
-      dayWidthPx: fixed === null ? fitted.dayWidthPx : fixed.zoomX * DAY_WIDTH_AT_ZOOM_ONE,
-      verticalZoom: { ratio: fitted.verticalZoomRatio, automaticallyShownDepth: fitted.automaticallyShownDepth },
-      scrollPosition: scrollPositionOf(placed),
+  return [
+    {
+      type: 'editDocumentSettings',
+      set: {
+        dayWidthPx: fixed === null ? fitted.dayWidthPx : fixed.zoomX * DAY_WIDTH_AT_ZOOM_ONE,
+        scrollPosition: scrollPositionOf(placed),
+      },
     },
-  }
+    verticalZoomWriteOf({ ratio: fitted.verticalZoomRatio, depth: fitted.automaticallyShownDepth }),
+  ]
 }
 
 // Spec: FX-3, FX-1, S-75
@@ -833,6 +893,6 @@ function fixedSpanAcrossOf(context: InputContext): { readonly zoomX: number; rea
   const settings = settingsOf(context.document)
   const span = fixedFitSpanOf(settings)
   if (span === null) return null
-  const zoomX = context.regions.taskGroupArea.width / span.days / drawnSettingsOf(settings).pxPerDayAt1x
+  const zoomX = context.regions.taskGroupLanes.width / span.days / drawnSettingsOf(settings).pxPerDayAt1x
   return { zoomX: Math.max(context.zoomMin, Math.min(context.zoomMax, zoomX)), scrollDate: dayTextOf(span.start) }
 }

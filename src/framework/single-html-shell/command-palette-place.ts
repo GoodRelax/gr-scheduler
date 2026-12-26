@@ -20,7 +20,7 @@ export function paletteCornerOf(
 ): { readonly x: number; readonly y: number } {
   if (draggedTo !== null) return draggedTo
   const band = bandSizeOf(env)
-  const corner = { x: regions.taskGroupArea.x + regions.taskGroupArea.width - band.width, y: regions.taskGroupArea.y }
+  const corner = { x: regions.taskGroupLanes.x + regions.taskGroupLanes.width - band.width, y: regions.taskGroupLanes.y }
   return paletteCornerInWindow(corner, band, windowSizeOf(env))
 }
 

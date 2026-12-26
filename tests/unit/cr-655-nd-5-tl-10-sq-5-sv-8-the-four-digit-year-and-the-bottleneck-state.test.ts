@@ -178,7 +178,7 @@ const DOCUMENT = diagnosedDocument()
 const SCHEDULE = DOCUMENT.scheduleData
 const REPORT = scheduleEntry.diagnoseDelay(DOCUMENT, scheduleEntry.workingCalendarOf(SCHEDULE))
 // Spec: SQ-5, DG-2, T-315, DG-1, DG-3
-const BOTTLENECKS: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = new Map(REPORT.bottlenecks.map((one) => [one.uid, 'DG-2' as const]))
+const BOTTLENECKS: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = new Map(REPORT.bottlenecks.map((one) => [one.taskUid, 'DG-2' as const]))
 
 const WORDS = JSON.parse(
   readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),

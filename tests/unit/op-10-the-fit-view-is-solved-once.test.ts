@@ -219,7 +219,7 @@ interface Picture {
   readonly pxPerDay: number
   readonly firstDay: string
   readonly rectangleHeight: number
-  readonly taskGroupAreaWidth: number
+  readonly taskGroupLanesWidth: number
   readonly propertiesPanelWidth: number
 }
 
@@ -301,7 +301,7 @@ function bench(document: Loose, env: FrameEnvironment = SCREEN, pen: Pump = pump
         pxPerDay: values.layout.pxPerDay as number,
         firstDay: dayTextOf((values.layout.originDay ?? null) as Loose | null),
         rectangleHeight: values.layout.rectangleHeight as number,
-        taskGroupAreaWidth: values.regions.taskGroupArea.width as number,
+        taskGroupLanesWidth: values.regions.taskGroupLanes.width as number,
         propertiesPanelWidth: values.regions.propertiesPanel.width as number,
       }
     },
@@ -401,8 +401,8 @@ describe('OP-10 の答えは 1 度だけ求める -- 求め直す出来事が来
     const pen = pump()
     const wide = bench(documentWithNoViewPlace(), SCREEN, pen)
     const narrow = bench(documentWithNoViewPlace(), NARROWER, pen)
-    expect(narrow.picture().taskGroupAreaWidth).toBe(
-      wide.picture().taskGroupAreaWidth - PANEL_WIDTH_WHEN_OPENED,
+    expect(narrow.picture().taskGroupLanesWidth).toBe(
+      wide.picture().taskGroupLanesWidth - PANEL_WIDTH_WHEN_OPENED,
     )
     expect(narrow.picture().pxPerDay).not.toBe(wide.picture().pxPerDay)
   })
@@ -417,7 +417,7 @@ describe('OP-10 の答えは 1 度だけ求める -- 求め直す出来事が来
 
     expect(built.taskCount(), 'the drag made no task, so nothing narrowed').toBe(SPANS.length + 1)
     expect(built.panelIsShown(), 'the panel did not open, so nothing narrowed').toBe(true)
-    expect(built.picture().taskGroupAreaWidth).toBe(before.taskGroupAreaWidth - PANEL_WIDTH_WHEN_OPENED)
+    expect(built.picture().taskGroupLanesWidth).toBe(before.taskGroupLanesWidth - PANEL_WIDTH_WHEN_OPENED)
     expect(built.picture().pxPerDay).toBe(before.pxPerDay)
     expect(built.picture().firstDay).toBe(before.firstDay)
     expect(built.picture().pxPerDay).not.toBe(narrowAnswer.pxPerDay)
@@ -474,7 +474,7 @@ describe('OP-10 の答えを取り直す出来事', () => {
 
     built.resizeTo(NARROWER)
 
-    expect(built.picture().taskGroupAreaWidth).toBe(freshlyNarrow.taskGroupAreaWidth)
+    expect(built.picture().taskGroupLanesWidth).toBe(freshlyNarrow.taskGroupLanesWidth)
     expect(built.picture().pxPerDay).not.toBe(before.pxPerDay)
     expect(built.picture().pxPerDay).toBe(freshlyNarrow.pxPerDay)
   })

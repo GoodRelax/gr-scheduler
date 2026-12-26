@@ -341,7 +341,7 @@ const planEndOf = (loop: FrameLoop, uid: number): Point => {
 }
 
 const groundOf = (loop: FrameLoop): Point => {
-  const area = frameOf(loop).regions.taskGroupArea
+  const area = frameOf(loop).regions.taskGroupLanes
   return { x: area.x + area.width - 4, y: area.y + area.height - 4 }
 }
 

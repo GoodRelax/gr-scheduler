@@ -80,7 +80,7 @@ function alphaOpensInner(text: string): { ok: boolean; why?: string } {
 }
 // Why: deleteTask reads no zoom or panel limit; the open flow passed the limits of no frame.
 const ALPHA_LIMITS = { zoomMin: 0.01, zoomMax: 100, taskGroupAreaWidthWithoutPanels: 1000 }
-const BETA_LIMITS = { zoomMin: 0.01, zoomMax: 100, taskGroupAreaWidthWithoutTaskGroupPanel: 1000 }
+const BETA_LIMITS = { zoomMin: 0.01, zoomMax: 100, taskGroupLanesWidthWithoutTaskGroupPanel: 1000 }
 export function betaOpens(text: string): { ok: boolean; rules: string[]; why?: string } {
   const d = bCodec.documentFromJson(text, V)
   if (!d.ok) return { ok: false, rules: (d.faults ?? []).map((f: any) => 'schema ' + String(f.at ?? f.path ?? '').replace(/\/\d+/g, '/#') + ' ' + String(f.what ?? f.message ?? '').replace(/\d+/g, 'N').slice(0, 60)), why: JSON.stringify(d.faults).slice(0, 300) }

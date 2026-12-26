@@ -247,12 +247,12 @@ describe('T-444 the tiers of table T-271', () => {
   it('arrow in the top task group: the f box of tier 1 stays inside the lanes and the ruler is drawn over it', () => {
     const scene = one('arrow', WIDE)
     const regions = regionsFromScreen(SCREEN, scene.settings, 0) as unknown as {
-      readonly taskGroupArea: { readonly y: number }
+      readonly taskGroupLanes: { readonly y: number }
       readonly timeRuler: { readonly y: number; readonly height: number }
     }
     expect(groupOf(scene).taskGroupId, 'premise: the task stands in the top task group').toBe(scene.layout.taskGroups[0]?.taskGroupId)
-    expect(labelBand(scene).top).toBeGreaterThanOrEqual(regions.taskGroupArea.y - EPS)
-    expect(regions.timeRuler.y + regions.timeRuler.height).toBeLessThanOrEqual(regions.taskGroupArea.y + EPS)
+    expect(labelBand(scene).top).toBeGreaterThanOrEqual(regions.taskGroupLanes.y - EPS)
+    expect(regions.timeRuler.y + regions.timeRuler.height).toBeLessThanOrEqual(regions.taskGroupLanes.y + EPS)
     const svg = scene.svg()
     const label = svg.indexOf('data-figure="task-1-label"')
     const ruler = svg.indexOf('data-figure="ruler-ground"')

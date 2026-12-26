@@ -28,7 +28,7 @@ export function dualCursorGeometry(
   return {
     cursorAX: xOfInstant(layout, first),
     cursorBX: xOfInstant(layout, second),
-    top: regions.taskGroupArea.y,
-    bottom: regions.taskGroupArea.y + regions.taskGroupArea.height,
+    top: regions.taskGroupLanes.y,
+    bottom: regions.taskGroupLanes.y + regions.taskGroupLanes.height,
   }
 }

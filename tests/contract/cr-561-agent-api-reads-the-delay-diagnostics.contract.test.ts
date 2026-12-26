@@ -89,7 +89,7 @@ function chainDocument(statusDate: string | null): Document {
 }
 
 const HISTORY_LIMITS = { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024 }
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const SCREEN: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const READ_AT = '2026-08-20T08:30:00Z'
 
@@ -198,7 +198,7 @@ function diagnosed(document: Document): unknown {
 // Spec: DX-11, DX-12
 /** @purity pure */
 function reportPartOf(value: unknown): unknown {
-  const fixParts = new Set(['fixProposals', 'fixLog'])
+  const fixParts = new Set(['fixProposals', 'fixLogEntries'])
   return Object.fromEntries(Object.entries(value as Loose).filter(([key]) => !fixParts.has(key)))
 }
 
@@ -227,6 +227,13 @@ describe(`AM-19 readDelayDiagnostics -- ${AM_19_RETURNS}`, () => {
   it(`${FR_134_TWO_READERS} -- the value is the report diagnoseDelay makes of the open document`, () => {
     const one = bench(F(15))
     expect(reportPartOf(readDelayDiagnosticsOf(one.api))).toEqual(diagnosed(one.state.document))
+  })
+
+  // Spec: AM-19, AV-9, T-751
+  it('a finding answers its values under the Agent API names and in the stored spelling, never in screen words', () => {
+    const read = readDelayDiagnosticsOf(bench(F(15)).api) as { readonly findings: readonly Loose[] }
+    const finding = read.findings.find((one) => one['findingReason'] === 'finishPassedWithoutActualFinishOrStop' && one['taskUid'] === 101)
+    expect(finding?.['values']).toEqual({ finish: F(8), actualStart: S(6), actualFinish: null, stop: null })
   })
 
   it('with no status date it still answers the report (FR-130 DX-1), not a throw', () => {

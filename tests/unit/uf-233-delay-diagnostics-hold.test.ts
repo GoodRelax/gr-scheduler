@@ -51,8 +51,8 @@ const BASE = sceneOf(null, emptySelection(), false, SPEC).context.document
 const documentAt = (statusDay: number): Document =>
   ({ ...BASE, scheduleData: scheduleOf(SPEC, iso(statusDay)) }) as unknown as Document
 
-const logRow = (fixRow: string, taskUid: number): FixLogRow =>
-  ({ fixRow, findingRow: 'VO-1', taskUid, column: 'actualStart', fixedAt: '2026-02-12T00:00:00', fixedBy: 'person', order: 1, after: null, isCascade: false }) as unknown as FixLogRow
+const logRow = (propertyField: string, taskUid: number): FixLogRow =>
+  ({ findingReason: 'actualStartMissing', taskUid, propertyField, fixedDateTime: '2026-02-12T00:00:00', fixedBy: 'person', applyIndex: 1, after: null, isCascade: false }) as unknown as FixLogRow
 
 interface Rig {
   readonly parts: Parts
@@ -216,15 +216,18 @@ describe('delayDiagnosticsNow: the diagnosis held while S-445 is true (FR-130, S
 
   it('RW-16: the fix log read at the run is remembered, so fixes issued after the run leave the proposals until the next diagnosis', () => {
     const rig = rigOf()
-    const before = logRow('FX-1', LATE_UID)
+    const before = logRow('actualStartField', LATE_UID)
     rig.setLog([before])
     showDelayDiagnostics(rig.parts, true)
     const held = delayDiagnosticsNow(rig.parts)
     expect([...(held?.fixLogAtRun ?? [])]).toEqual([before])
-    const issued = logRow('FX-2', LATE_UID)
+    const issued = logRow('actualFinishField', LATE_UID)
     rig.setLog([before, issued])
-    const proposals = [{ fixRow: 'FX-1', findingRow: 'VO-1', taskUid: LATE_UID, column: 'actualStart' }, { fixRow: 'FX-2', findingRow: 'VO-1', taskUid: LATE_UID, column: 'actualStart' }]
-    expect(proposalsNotIssuedSinceRun(proposals, [before, issued], held!.fixLogAtRun).map((one) => one.fixRow)).toEqual(['FX-1'])
+    const proposals = [
+      { findingReason: 'actualStartMissing' as const, taskUid: LATE_UID, propertyField: 'actualStartField' as const },
+      { findingReason: 'actualStartMissing' as const, taskUid: LATE_UID, propertyField: 'actualFinishField' as const },
+    ]
+    expect(proposalsNotIssuedSinceRun(proposals, [before, issued], held!.fixLogAtRun).map((one) => one.propertyField)).toEqual(['actualStartField'])
   })
 
   it('RW-16: a file flow that keeps no fix log runs with an empty log', () => {

@@ -183,8 +183,8 @@ const SEEDS: readonly Seed[] = [
   { name: 'Zeta, the task whose name ends the picture', start: '2026-06-15', finish: '2026-07-03' },
 ]
 
-const taskGroupAreaOf = (loop: FrameLoop) => {
-  const area = loop.current()?.regions.taskGroupArea
+const taskGroupLanesOf = (loop: FrameLoop) => {
+  const area = loop.current()?.regions.taskGroupLanes
   if (area === undefined) throw new Error('the shell has no frame')
   return area
 }
@@ -220,7 +220,7 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
   it('FR-055: Task Group Lanes の幅に S-332 を掛けた余白を片側ずつ残して収める -- left and right', () => {
     // Spec: FR-055, S-332
     const built = fitted()
-    const area = taskGroupAreaOf(built.loop)
+    const area = taskGroupLanesOf(built.loop)
     const margin = area.width * S_332
     const { left, right } = extentOf(built.loop)
     expect(left - area.x, 'the left margin').toBeCloseTo(margin, 0)
@@ -231,7 +231,7 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
   it('FR-055: no name label is cut at the right edge of the Task Group Lanes (the drawn label measured by LC-5)', () => {
     // Spec: FR-055, LC-5
     const built = fitted()
-    const area = taskGroupAreaOf(built.loop)
+    const area = taskGroupLanesOf(built.loop)
     for (const found of built.svg().matchAll(/<text\b([^>]*)data-figure="task-\d+-label"[^>]*>([^<]*)</g)) {
       const attributes = found[1] ?? ''
       const x = Number(/\bx="([^"]+)"/.exec(attributes)?.[1])
@@ -244,7 +244,7 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
   it('FR-055: 着地する縦の倍率で描いた絵で測る -- the margins hold with the OC-2 labels and the markers shown', () => {
     // Spec: FR-055, OC-2
     const built = fitted({ isPercentCompleteLabelVisible: true, isProgressStatusMarkVisible: true, isPlanDatesVisible: true })
-    const area = taskGroupAreaOf(built.loop)
+    const area = taskGroupLanesOf(built.loop)
     const margin = area.width * S_332
     const { left, right } = extentOf(built.loop)
     expect(left - area.x, 'the left margin').toBeCloseTo(margin, 0)
@@ -255,7 +255,7 @@ describe('FR-055 -- the fit leaves a margin on each side', () => {
     // Spec: FR-055, S-177
     const built = fitted()
     const layout = built.loop.current()?.layout
-    const area = taskGroupAreaOf(built.loop)
+    const area = taskGroupLanesOf(built.loop)
     const offset = Number((built.settings()['scrollPosition'] as Record<string, unknown>)['leftEdgeDayOffsetPercent']) / 100
     expect(offset).toBeGreaterThanOrEqual(0)
     expect(offset).toBeLessThan(1)
@@ -302,7 +302,7 @@ describe('FR-046 / FR-106 -- the status-date line', () => {
     expect(String(built.loop.document().scheduleData.project?.statusDate).slice(0, 10), 'premise: IC-44 wrote today').toBe(localToday())
     const line = statusLineOf(built.svg())
     expect(line, 'the line is drawn').toBeDefined()
-    const area = taskGroupAreaOf(built.loop)
+    const area = taskGroupLanesOf(built.loop)
     expect(Number(attrOf(line ?? '', 'x1'))).toBeCloseTo(area.x + area.width / 2, 0)
     expect(built.settings()['dayWidthPx'], '倍率を変えずに').toBe(before['dayWidthPx'])
     expect(built.settings()['verticalZoom'], '倍率を変えずに').toEqual(before['verticalZoom'])
@@ -348,7 +348,7 @@ describe('FR-046 / FR-106 -- the status-date line', () => {
     document.scheduleData.project.statusDate = '2026-05-01T00:00:00'
     const built = bench(document)
     const line = statusLineOf(built.svg()) ?? ''
-    const area = taskGroupAreaOf(built.loop)
+    const area = taskGroupLanesOf(built.loop)
     // Why: T-023d ranks GR-10 and GR-23 above GR-16, so the probe stands on the line below every task.
     built.move(Number(attrOf(line, 'x1')), area.y + area.height - 5)
     expect(String(built.shapes[built.shapes.length - 1])).toContain(PK_10_SPELLING)
@@ -423,7 +423,7 @@ describe('FR-048 / DC-9 -- the dual cursor and the guide cursor are one exclusiv
       // Spec: DC-9, DC-4, DC-7
       const built = bench(documentOf(SEEDS))
       built.press('Command Palette', IC_DUAL)
-      const area = taskGroupAreaOf(built.loop)
+      const area = taskGroupLanesOf(built.loop)
       built.move(area.x + 200, area.y + 40)
       built.click(area.x + 200, area.y + 40)
       built.move(area.x + 400, area.y + 40)
@@ -443,7 +443,7 @@ describe('FR-048 / DC-9 -- the dual cursor and the guide cursor are one exclusiv
     // Spec: FR-048, S-195, S-194, DC-8
     const built = bench(documentOf(SEEDS))
     built.press('Command Palette', IC_DUAL)
-    const area = taskGroupAreaOf(built.loop)
+    const area = taskGroupLanesOf(built.loop)
     built.move(area.x + 200, area.y + 40)
     built.click(area.x + 200, area.y + 40)
     built.move(area.x + 400, area.y + 40)
@@ -456,7 +456,7 @@ describe('FR-048 / DC-9 -- the dual cursor and the guide cursor are one exclusiv
     // Spec: FR-048, S-195, S-194
     const built = bench(documentOf(SEEDS))
     built.press('Command Palette', IC_SINGLE)
-    const area = taskGroupAreaOf(built.loop)
+    const area = taskGroupLanesOf(built.loop)
     built.move(area.x + 300, area.y + 60)
     const lines = cursorLines(built.svg())
     expect(lines.length, 'the guide line is painted S-195').toBeGreaterThanOrEqual(1)

@@ -46,6 +46,7 @@ import {
   type Rasterizer,
 } from '../../adapter/image-exporter/image-exporter'
 import {
+  agentVerticalZoomWrites,
   commandFromInput,
   fitWrites,
   hasDraggedPastThreshold,
@@ -559,6 +560,12 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     pageFitWrites: () => {
       const frame = frameValues.read()
       return frame === null ? null : fitWrites(collectInputContext(parts, frame)).flat()
+    },
+    // Why: ZE-12: the Agent API's vertical zoom takes the road of the vertical buttons, counted from the screen drawn before the batch.
+    /** @purity non-pure */
+    pageVerticalZoomWrites: (command) => {
+      const frame = frameValues.read()
+      return frame === null ? null : agentVerticalZoomWrites(collectInputContext(parts, frame), command)
     },
     /** @purity non-pure */
     askToOpenFile: () => {

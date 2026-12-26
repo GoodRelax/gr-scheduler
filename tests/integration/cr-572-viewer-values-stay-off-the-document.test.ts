@@ -566,10 +566,10 @@ describe('CR-572 item 7 -- the dual cursor dates are never in the file, and leav
     const built = bench()
     const document = JSON.stringify(built.loop.document())
     built.press('IC-45')
-    const taskGroupArea = built.loop.current()?.regions.taskGroupArea
-    if (taskGroupArea === undefined) throw new Error('no frame')
-    built.send(pointer('down', taskGroupArea.x + taskGroupArea.width / 3, taskGroupArea.y + 10))
-    built.send(pointer('up', taskGroupArea.x + taskGroupArea.width / 3, taskGroupArea.y + 10))
+    const taskGroupLanes = built.loop.current()?.regions.taskGroupLanes
+    if (taskGroupLanes === undefined) throw new Error('no frame')
+    built.send(pointer('down', taskGroupLanes.x + taskGroupLanes.width / 3, taskGroupLanes.y + 10))
+    built.send(pointer('up', taskGroupLanes.x + taskGroupLanes.width / 3, taskGroupLanes.y + 10))
     expect(built.loop.hasUnsavedEdits()).toBe(false)
     expect(JSON.stringify(built.loop.document())).toBe(document)
     built.press('IC-100')

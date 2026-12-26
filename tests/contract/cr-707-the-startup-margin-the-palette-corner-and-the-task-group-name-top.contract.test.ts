@@ -148,7 +148,7 @@ describe(`表 T-024a OP-10 -- ${OP_10_MARGIN}`, () => {
     const now = drawnNow(loop)
     const first = dayOf(firstDayCovered(document))
     expect(first).not.toBeNull()
-    expect(xFromDay(now.layout, first!)).toBeCloseTo(now.regions.taskGroupArea.x + STARTUP_MARGIN_PX, 6)
+    expect(xFromDay(now.layout, first!)).toBeCloseTo(now.regions.taskGroupLanes.x + STARTUP_MARGIN_PX, 6)
   })
 
   it('the same document opened as a file (no BT-4) is not given the margin by this clause', () => {
@@ -175,9 +175,9 @@ describe(`表 T-024a OP-10 -- ${OP_10_WRITTEN}`, () => {
     expect(written.topEdgeTaskGroupId).toBe(drawn.topEdgeTaskGroupId)
 
     const axis = timeAxisOf(writtenSettings, regions)
-    const atMargin = dateAtX(axis, regions.taskGroupArea.x + STARTUP_MARGIN_PX)
+    const atMargin = dateAtX(axis, regions.taskGroupLanes.x + STARTUP_MARGIN_PX)
     expect(atMargin).toEqual(dayOf(firstDayCovered(document)))
-    expect(dateAtX(axis, regions.taskGroupArea.x)).not.toEqual(dayOf(firstDayCovered(document)))
+    expect(dateAtX(axis, regions.taskGroupLanes.x)).not.toEqual(dayOf(firstDayCovered(document)))
   })
 
   it('the open document keeps its null place', () => {
@@ -190,7 +190,7 @@ describe(`FR-053 -- ${FR_053_CORNER}`, () => {
   // Spec: IMPS-1818, IMPS-1819
   it('an undragged palette stands with its band\'s right end on the Task Group Lanes\'s right edge and its top on the Task Group Lanes\'s top', () => {
     const { loop, view } = bench(template(), true)
-    const area = drawnNow(loop).regions.taskGroupArea
+    const area = drawnNow(loop).regions.taskGroupLanes
     const palette = view().commandPalette
     expect(palette).not.toBeNull()
     expect(palette!.at.x + BAND.width).toBeCloseTo(area.x + area.width, 6)
@@ -202,7 +202,7 @@ describe(`FR-053 -- ${FR_053_CORNER}`, () => {
     const narrow = { width: 90, height: BAND.height }
     loop.resize({ ...SCREEN, commandPaletteBandPx: narrow })
     drain()
-    const area = drawnNow(loop).regions.taskGroupArea
+    const area = drawnNow(loop).regions.taskGroupLanes
     expect(view().commandPalette!.at.x + narrow.width).toBeCloseTo(area.x + area.width, 6)
   })
 })

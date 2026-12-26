@@ -80,7 +80,7 @@ const EVERY_KIND = (): Document =>
 const KIND_ORDER = ['automatic', 'choose', 'suggestedDate', 'byHand'] as const
 
 const rowNamed = (rows: readonly FixRow[], findingRow: string, taskUid: number): FixRow => {
-  const found = rows.filter((one) => one.findingRow === findingRow && one.taskUid === taskUid)
+  const found = rows.filter((one) => one.findingReasonRow === findingRow && one.taskUid === taskUid)
   expect(found.length, `one ${findingRow} row on task ${String(taskUid)}`).toBeGreaterThanOrEqual(1)
   return found[0] as FixRow
 }
@@ -95,7 +95,7 @@ describe('IMPS-671 -- machine fixes go by layer, then the deeper parent first', 
   it('the layer-1 VC-2 fix goes before the layer-4 VC-11 fixes, though it sits on a shallower task', () => {
     const rows = proposed(LAYERS())
     const selfLink = rowNamed(rows, 'VC-2', 5)
-    for (const parent of rows.filter((one) => one.findingRow === 'VC-11')) {
+    for (const parent of rows.filter((one) => one.findingReasonRow === 'VC-11')) {
       expect(applyOrderOf(selfLink)).toBeLessThan(applyOrderOf(parent))
     }
     expect((commandsOf(machineRows(rows))[0] as { type: string }).type).toBe('deleteDependency')
@@ -105,7 +105,7 @@ describe('IMPS-671 -- machine fixes go by layer, then the deeper parent first', 
   it('in layer 4 the depth-1 parent goes before the depth-0 parent, so one pass sets the root from mended children', () => {
     const rows = proposed(LAYERS())
     const deep = rowNamed(rows, 'VC-11', 1)
-    for (const root of rows.filter((one) => one.findingRow === 'VC-11' && one.taskUid === 10)) {
+    for (const root of rows.filter((one) => one.findingReasonRow === 'VC-11' && one.taskUid === 10)) {
       expect(applyOrderOf(deep)).toBeLessThan(applyOrderOf(root))
     }
     const after = written(heldOf(LAYERS()), commandsOf(machineRows(rows))).document
@@ -117,7 +117,7 @@ describe('IMPS-671 -- machine fixes go by layer, then the deeper parent first', 
 describe('IMPS-673 to IMPS-677 -- a finding the VC-10 fix already mended (VC-12 on the same parent)', () => {
   const covered = (rows: readonly FixRow[]): FixRow => {
     const mender = rowNamed(rows, 'VC-10', 1)
-    const found = rows.filter((one) => one.findingRow === 'VC-12' && one.causedBy === keyOf(mender))
+    const found = rows.filter((one) => one.findingReasonRow === 'VC-12' && one.causedBy === keyOf(mender))
     expect(found, 'one VC-12 row stands under the VC-10 row').toHaveLength(1)
     return found[0] as FixRow
   }
@@ -125,7 +125,7 @@ describe('IMPS-673 to IMPS-677 -- a finding the VC-10 fix already mended (VC-12 
   // Spec: IMPS-673
   it('the mended VC-12 finding keeps a row of its own', () => {
     const rows = proposed(FINISHED_CHILDREN())
-    expect(rows.filter((one) => one.findingRow === 'VC-12').length).toBeGreaterThanOrEqual(1)
+    expect(rows.filter((one) => one.findingReasonRow === 'VC-12').length).toBeGreaterThanOrEqual(1)
     expect(covered(rows).fixRow).toBe('FA-12')
   })
 
@@ -155,7 +155,7 @@ describe('IMPS-673 to IMPS-677 -- a finding the VC-10 fix already mended (VC-12 
   it('unchecking the VC-10 row gives every VC-12 row its own fix again', () => {
     const before = proposed(FINISHED_CHILDREN())
     const unchecked = proposed(FINISHED_CHILDREN(), [{ key: keyOf(rowNamed(before, 'VC-10', 1)), checked: false, choice: null, date: null }])
-    const own = unchecked.filter((one) => one.findingRow === 'VC-12')
+    const own = unchecked.filter((one) => one.findingReasonRow === 'VC-12')
     expect(own.length).toBeGreaterThanOrEqual(1)
     for (const row of own) {
       expect(row.causedBy).toBeNull()
@@ -173,7 +173,7 @@ describe('IMPS-682 / IMPS-683 / IMPS-684 -- the order of the proposals table', (
 
   // Spec: IMPS-682
   it('fix kind first: automatic, then choose, then date candidate, then by hand', () => {
-    const kinds = ordered().map((one) => one.fixKind)
+    const kinds = ordered().map((one) => one.fixType)
     expect(new Set(kinds)).toEqual(new Set(KIND_ORDER))
     const ranks = kinds.map((one) => KIND_ORDER.indexOf(one))
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
@@ -181,15 +181,15 @@ describe('IMPS-682 / IMPS-683 / IMPS-684 -- the order of the proposals table', (
 
   // Spec: IMPS-682
   it('among machine rows: the lower layer first, then the deeper parent', () => {
-    const machine = ordered().filter((one) => one.fixKind === 'automatic' && one.causedBy === null)
-    expect(machine[0]?.findingRow).toBe('VC-2')
-    const depths = machine.filter((one) => one.findingRow === 'VC-11').map((one) => one.depth)
+    const machine = ordered().filter((one) => one.fixType === 'automatic' && one.causedBy === null)
+    expect(machine[0]?.findingReason).toBe('selfDependency')
+    const depths = machine.filter((one) => one.findingReason === 'parentPlanDatesDifferFromChildren').map((one) => one.parentTaskDepth)
     expect(depths).toEqual([...depths].sort((a, b) => b - a))
   })
 
   // Spec: IMPS-682
   it('among date candidates of one viewpoint: the older start first, then the lower uid', () => {
-    const uids = ordered().filter((one) => one.findingRow === 'VO-1').map((one) => one.taskUid)
+    const uids = ordered().filter((one) => one.findingReason === 'actualStartMissing').map((one) => one.taskUid)
     expect(uids).toEqual([62, 63, 68, 69])
   })
 
@@ -229,9 +229,9 @@ describe('IMPS-670 -- the after cell of a row on a task its edit group does not 
     cascadePrefix: '> ',
     readOnlyReason: READ_ONLY_REASON,
     fixKindOf: (kind) => kind,
-    findingOf: (row) => row,
+    findingOf: (row) => row.findingReason,
     columnOf: (column) => column,
-    choiceOf: (choice) => choice.word,
+    choiceOf: (choice) => choice.action,
     taskNameOf: (uid) => `Task ${String(uid)}`,
     taskTypeWordOf: () => 'task',
     linkTypeOf: (linkType) => String(linkType),
@@ -243,7 +243,7 @@ describe('IMPS-670 -- the after cell of a row on a task its edit group does not 
   it('the read-only VC-11 row writes the reason under FM-8, a row of a writable task writes its date', () => {
     const proposalColumns = COLUMNS.filter((one) => one !== 'FM-2' && one !== 'FM-10')
     const at = proposalColumns.indexOf('FM-8')
-    const readOnly = asRows(proposed(READ_ONLY_PARENT())).find((one) => one.refusal !== null)
+    const readOnly = asRows(proposed(READ_ONLY_PARENT())).find((one) => one.refusalReason !== null)
     expect(readOnly, 'premise: a refused row').toBeDefined()
     expect(delayFixProposalCells(readOnly!, words, COLUMNS)[at]).toBe(READ_ONLY_REASON)
     const open = asRows(proposed(ONE_PARENT()))[0]!

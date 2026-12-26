@@ -11,9 +11,9 @@ const cellOf = (table: string, id: string, heading: string): string =>
 // Why: each clause ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_151_NOT_SAVED = '`GRS` は、検索ウィンドウの表示・位置・大きさ・語・列の幅を文書に保存しないこと。'
 const FR_151_SAVED = '`GRS` は、検索の表・遅延診断レポートの表・担当リストの表の見え方 —— 表示の列の値・日程抽出の入切・列のフィルター・並べ替え —— を文書に保存すること'
-const FR_151_WHY = '（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`） —— 日程抽出した日程を、そのまま人に渡すためである（利用者が定めた）。'
+const FR_151_WHY = '（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`） —— 日程抽出したスケジュールを、そのまま人に渡すためである（利用者が定めた）。'
 const FR_151_EDIT = '3 つの表の見え方が変わったとき、`GRS` は、見え方の変更を「元に戻す」の 1 段（`FR-031` の 表 T-027 の `UN-20`）とすること。'
-const FR_151_RECEIVER = '`IMPS-1866` —— 受け取った人は、開いた直後に赤い入口と帯で、日程抽出した日程だと読める。'
+const FR_151_RECEIVER = '`IMPS-1866` —— 受け取った人は、開いた直後に赤い入口と帯で、日程抽出したスケジュールだと読める。'
 const FR_134_NOT_WRITTEN = '`GRS` は、レポートと窓の状態（出ているか・位置・大きさ・語・列の幅）を文書に書かないこと。'
 const FR_134_SAVED = '`GRS` は、レポートの表の見え方を文書に保存すること（`FR-151`、表 T-203 の `S-636`）。'
 const FR_099_NOT_SAVED = '`GRS` は、担当リストのウィンドウの状態（出ているか・位置・大きさ・語・列の幅・選択）を文書に保存しないこと（`_assets/tbl-settings.md` の 表 T-206 の `S-545`・`S-546`）。'

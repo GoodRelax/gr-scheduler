@@ -30,12 +30,12 @@ const FR_009_LITERAL =
 const FR_009_MINUTES = '`GRS` は、長さを決められない形式（百分率・経過の月・空の形式、長さを決める列が空のとき）のラグを、分の字面（`2880m`）で見せること。'
 const FR_009_DECIMALS = '`GRS` は、ラグの見せる数を小数 2 桁までにすること。'
 // Spec: VC-15, BD-2
-const VC_15_LAG = '⭐ `linkLag` は稼働時間の分として数え（`FR-009` の換算 —— 形式 `7`・`5`・`3`）、先行の瞬間から文書の暦の稼働時間で進めた瞬間と比べる。'
+const VC_15_LAG = '⭐ `linkLag` は稼働時間の分として数え（`FR-009` の換算 —— 形式 `7`・`5`・`3`）、先行の瞬間からプロジェクトカレンダーの稼働時間で進めた瞬間と比べる。'
 const VC_15_NOT_JUDGED = '`GRS` は、`VC-15` で、`linkLag` が 0 の依存と、`FR-009` が解する形式（`IMPS-359`）のラグを持つ依存だけを判じること。'
-const BD_2_LAG = '`GRS` は、`linkLag` を `VC-15` と同じく稼働時間の分で数えること。`GRS` は、`linkLag` を文書の暦で進めること。'
+const BD_2_LAG = '`GRS` は、`linkLag` を `VC-15` と同じく稼働時間の分で数えること。`GRS` は、`linkLag` をプロジェクトカレンダーで進めること。'
 const BD_2_ZERO = '`GRS` は、`FR-009` が解さない形式のラグを 0 として流すこと。'
 // Spec: UF-128
-const UF_128 = '文書の暦で稼働日を判じ、数え、進め、ラグを稼働日へ換算する'
+const UF_128 = 'プロジェクトカレンダーで稼働日を判じ、数え、進め、ラグを稼働日へ換算する'
 
 // Spec: S-128, AT-48
 const S_128 = numberIn(rowOf('T-209', 'S-128').by['値'] ?? '')
@@ -236,7 +236,7 @@ function planDocument(plan: Plan): Document {
 
 const contradictionsOn = (document: Document): readonly string[] =>
   diagnoseDelay(document, workingCalendarOf(document.scheduleData)).findings
-    .filter((one) => one.row === 'VC-15' && one.uid === B).map((one) => one.row)
+    .filter((one) => one.findingReason === 'planDatesViolateDependency' && one.taskUid === B).map((one) => one.findingReason)
 
 // Why: the status date sits before both tasks, so no omission and no projected delay can arise.
 const BEFORE = day(3, 17)
@@ -245,7 +245,7 @@ const planned = (bStart: string, lag: number, lagFormat: number, minutesPerDay: 
 
 describe(`VC-15 -- ${VC_15_LAG}`, () => {
   it('VC-15 A ends Tuesday the 7th; with a lag of 2 working days B may not start on the 8th', () => {
-    expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2), WORKING_DAYS))).toEqual(['VC-15'])
+    expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2), WORKING_DAYS))).toEqual(['planDatesViolateDependency'])
   })
 
   // Why: the lag advances from A's instant (Tue 7th 17:00) by working minutes: two working days end Thu 9th 17:00,
@@ -255,7 +255,7 @@ describe(`VC-15 -- ${VC_15_LAG}`, () => {
   })
 
   it('VC-15 the working day is Project.minutesPerDay when it is set', () => {
-    expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2, 450), WORKING_DAYS, 450))).toEqual(['VC-15'])
+    expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2, 450), WORKING_DAYS, 450))).toEqual(['planDatesViolateDependency'])
   })
 
   // Why: the lag is counted in working minutes, not rounded to whole days: 1.5 days end at noon on the 9th.
@@ -277,9 +277,9 @@ const terminalDelayOfB = (lagFormat: number): number | undefined => {
     lag: tenthsOfDays(2),
     lagFormat,
   })
-  return diagnoseDelay(document, workingCalendarOf(document.scheduleData)).terminalPushOuts
+  return diagnoseDelay(document, workingCalendarOf(document.scheduleData)).endTaskDelays
     // Why: the push-out is counted in working minutes (T-314); read back as working days of S-128 minutes.
-    .map((one) => ({ ...one, days: one.terminalDelayMinutes / S_128 })).find((one) => one.uid === B)?.days
+    .map((one) => ({ ...one, days: one.endTaskDelayMinutes / S_128 })).find((one) => one.taskUid === B)?.days
 }
 
 describe(`BD-2 -- ${BD_2_LAG}`, () => {

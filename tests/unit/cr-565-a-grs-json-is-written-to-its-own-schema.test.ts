@@ -27,21 +27,21 @@ const FR_024_FITS_THE_SCHEMA =
 // Spec: IMPS-944
 const FR_024_NO_KEY_WRITTEN_BACK = '`GRS` は、読んだ文書が持っていた、スキーマに無い鍵を書き戻さないこと。'
 // Spec: IMPS-943
-const FR_024_OWN_VERSION = '`GRS` は、載せる形式の版を、この造りの版とすること。'
+const FR_024_OWN_VERSION = '`GRS` は、載せる形式のバージョンを、この造りのバージョンとすること。'
 // Spec: OP-6
 const OP_6_DROPPED_NOT_WRITTEN_BACK = '範囲へ収めること（表 T-233 の `RS-51`）。`GRS` は、捨てた鍵を書き戻さないこと'
 // Spec: FR-073, IMPS-1002
-const FR_073_NOT_REFUSED_FOR_BEING_NEWER = 'もし開いた文書の形式の版が読めない版であり、読めなかった列（`IMPS-1004`）が 1 つも無い場合、`GRS` は文書を受けて開くこと。'
-const FR_073_NOT_OPENED_SILENTLY = '`GRS` は、読めない版の文書を黙って開かないこと。'
+const FR_073_NOT_REFUSED_FOR_BEING_NEWER = 'もし開いた文書の形式のバージョンが読めないバージョンであり、読めなかった列（`IMPS-1004`）が 1 つも無い場合、`GRS` は文書を受けて開くこと。'
+const FR_073_NOT_OPENED_SILENTLY = '`GRS` は、読めないバージョンの文書を黙って開かないこと。'
 // Spec: IMPS-1005, FR-360
-const FR_073_NOT_OPENED_WITH_COLUMNS_DROPPED = '`GRS` は、読めない版の文書の読めなかった列を捨てて文書を開かないこと。'
+const FR_073_NOT_OPENED_WITH_COLUMNS_DROPPED = '`GRS` は、読めないバージョンの文書の読めなかった列を捨てて文書を開かないこと。'
 const FR_073_NOT_CARRIED = '`GRS` は、読めなかった列を持ち回って書き戻さないこと。'
 // Spec: FR-360
-const FR_360_REFUSED_WITH_RS_64 = 'もし開いた文書の形式の版が読めない版（表 T-660 の `IMPS-1001`）であり、読めなかった列（表 T-660 の `IMPS-1004`）が 1 つ以上ある場合、`GRS` は、文書を開かずに拒み、表 T-233 の `RS-64` を告げること。'
+const FR_360_REFUSED_WITH_RS_64 = 'もし開いた文書の形式のバージョンが読めないバージョン（表 T-660 の `IMPS-1001`）であり、読めなかった列（表 T-660 の `IMPS-1004`）が 1 つ以上ある場合、`GRS` は、文書を開かずに拒み、表 T-233 の `RS-64` を告げること。'
 // Spec: IMPS-1008
-const FR_073_RS_63 = 'もし読めない版の文書に読めなかった列が 1 つも無い場合、`GRS` は、問わずに文書を開くこと。読めなかった列が 1 つも無い読めない版の文書を開いたとき、`GRS` は、表 T-233 の `RS-63` を告げること。'
+const FR_073_RS_63 = 'もし読めないバージョンの文書に読めなかった列が 1 つも無い場合、`GRS` は、問わずに文書を開くこと。読めなかった列が 1 つも無い読めないバージョンの文書を開いたとき、`GRS` は、表 T-233 の `RS-63` を告げること。'
 const FR_073_SCHEDULE_REFUSED_WHOLE =
-  'もし文書のスケジュールデータの群が動いている造りのスキーマに合わない場合、`GRS` は版によらず文書ごと拒むこと —— 例外は、版が同じ文書の壊れた所（`FR-382`）だけである。'
+  'もし文書のスケジュールデータの群が動いている造りのスキーマに合わない場合、`GRS` はバージョンによらず文書ごと拒むこと —— 例外は、バージョンが同じ文書の壊れた所（`FR-382`）だけである。'
 const FR_073_LEAD_TO_THE_LATEST =
   '`GRS` が 表 T-233 の `RS-63`・`RS-64` のどの理由を告げるときも、`GRS` は、最新版を入手する所（`_assets/tbl-settings.md` の 表 T-206 の `S-350`）を案内すること。'
 const FR_073_NOT_COPIED_INTO_WORDS = '`GRS` は、最新版を入手する所を、告げる語に書き写さないこと。'

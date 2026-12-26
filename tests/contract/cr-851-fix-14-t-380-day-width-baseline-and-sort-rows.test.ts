@@ -1,4 +1,4 @@
-// CR-851 apply 4 spec-only cases: T-380 RN-1 / RN-3 / RN-6 / RN-7 / RN-8 -- the day width percent, the baseline outline row, and a sort row's own-table heading word.
+// CR-851 apply 4 spec-only cases: T-380 RN-1 / RN-3 / RN-6 / RN-7 / RN-8 -- the day width in px (CR-918), the baseline outline row, and a sort row's own-table heading word.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -13,7 +13,7 @@ const SECTION = 'readOnlySettings'
 const STARTUP = TEMPLATE.documentSettings as unknown as Loose
 
 // Spec: S-75
-// Why: the default width the percent is a ratio of is read from the settings manuscript row.
+// Why: the default width is read from the settings manuscript row, so a case at the default follows it.
 const SETTINGS_MANUSCRIPT: unknown = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8'))
 const rowsOf = (node: unknown): readonly Loose[] => {
   if (Array.isArray(node)) return node.flatMap(rowsOf)
@@ -52,8 +52,9 @@ const columnHeading = (specTableRowId: string, language: DisplayLanguage): strin
 }
 
 describe('premise -- the rows and the default these cases read', () => {
-  it('S-75 default is 3.75 and the dictionary names the percent form', () => {
+  it('S-75 default is 3.75 and the dictionary names the px form and the percent form', () => {
     expect(S_75_DEFAULT).toBe(3.75)
+    for (const language of LANGUAGES) expect(partWord(SECTION, 'pixels', language)).toBe('{n} px')
     expect(partWord(SECTION, 'percent', 'ja')).toContain('{n}')
   })
 
@@ -62,33 +63,35 @@ describe('premise -- the rows and the default these cases read', () => {
   })
 })
 
-describe('T-380 RN-3 -- the day width row is dayWidthPx over the S-75 default, 1 being 100', () => {
+describe('T-380 RN-3 -- the day width row is dayWidthPx itself in px, rounded to two decimals (JDG-3707, JDG-3292)', () => {
   // Spec: RN-3, S-75
-  it.each(LANGUAGES)('%s: width / default as a percent', (language) => {
-    for (const [width, percent] of [
-      [S_75_DEFAULT, '100'],
-      [S_75_DEFAULT * 2, '200'],
-      [S_75_DEFAULT / 2, '50'],
-      [S_75_DEFAULT * 1.5, '150'],
-      [S_75_DEFAULT * 0.8, '80'],
+  it.each(LANGUAGES)('%s: the stored width in px, not a ratio of the default', (language) => {
+    for (const [width, px] of [
+      [S_75_DEFAULT, '3.75'],
+      [S_75_DEFAULT * 2, '7.5'],
+      [24, '24'],
+      [0.075, '0.08'],
+      [900, '900'],
+      [10.38961, '10.39'],
+      [2.004, '2'],
     ] as const) {
-      expect(rowText(language, { dayWidthPx: width }, settingLabel('K-67', language)), `${width}px`).toBe(word('percent', language, { n: percent }))
+      expect(rowText(language, { dayWidthPx: width }, settingLabel('K-67', language)), `${width}px`).toBe(word('pixels', language, { n: px }))
     }
   })
 
   // Spec: RN-3, S-234
-  it('the display scale S-234 is applied at drawing, not to the stored width: dayWidthPx at the default reads 100 at any scale', () => {
+  it('the display scale S-234 is applied at drawing, not to the stored width: dayWidthPx at the default reads 3.75 px at any scale', () => {
     for (const scale of [0.5, 1, 1.5, 2]) {
       expect(rowText('en', { dayWidthPx: S_75_DEFAULT, displayScaleRatio: scale }, settingLabel('K-67', 'en')), `scale ${scale}`).toBe(
-        word('percent', 'en', { n: '100' }),
+        word('pixels', 'en', { n: '3.75' }),
       )
     }
   })
 
   // Spec: RN-3
-  it('the day width row and the vertical zoom row are two rows: a vertical ratio of 2 reads 200 beside a day width at 100', () => {
+  it('the day width row and the vertical zoom row are two rows: a vertical ratio of 2 reads 200% beside a day width of 3.75 px', () => {
     const settings = { dayWidthPx: S_75_DEFAULT, verticalZoom: { ratio: 2 } }
-    expect(rowText('en', settings, settingLabel('K-67', 'en'))).toBe('100%')
+    expect(rowText('en', settings, settingLabel('K-67', 'en'))).toBe('3.75 px')
     expect(rowText('en', settings, settingLabel('K-68', 'en'))).toBe('200%')
   })
 })

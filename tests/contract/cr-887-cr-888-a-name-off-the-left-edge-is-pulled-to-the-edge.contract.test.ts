@@ -37,7 +37,7 @@ const MARK_OF_DIAMETER = notStored('S-646')
 
 // Spec: IMPS-2034, IMPS-2041
 // Why: the left edge of the Task Group Lanes the scene draws, the edge a label is pulled to.
-const EDGE = regionsFromScreen(SCREEN, sceneOf({ tasks: [] }).settings, 0).taskGroupArea.x
+const EDGE = regionsFromScreen(SCREEN, sceneOf({ tasks: [] }).settings, 0).taskGroupLanes.x
 
 const MARKS_ON = { 'scheduleCanvasElements.isProgressStatusMarkVisible': true }
 
@@ -355,8 +355,8 @@ describe('CR-887 -- the name of a bar whose start is left of the lanes is pulled
     expect(geometry.pinnedBand?.pinnedTaskUids.has(1)).toBe(true)
     const svg = svgFromSchedule(schedule, settings, layout, geometry, regions, emptySelection(), 'screen',
       { themePreference: 'light', guideCursorMode: 'none' })
-    expect(textX(svg, 'task-1-label')!).toBeGreaterThanOrEqual(regions.taskGroupArea.x)
-    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(regions.taskGroupArea.x + LABEL_PAD, 1)
+    expect(textX(svg, 'task-1-label')!).toBeGreaterThanOrEqual(regions.taskGroupLanes.x)
+    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(regions.taskGroupLanes.x + LABEL_PAD, 1)
   })
 
   it('Scenario: an exported picture pulls the name to its own left edge', () => {
@@ -367,8 +367,8 @@ describe('CR-887 -- the name of a bar whose start is left of the lanes is pulled
       scheduleOf(wish), scene.settings, scene.layout, scene.geometry as never, regions, scene.selection,
       'export', { themePreference: 'light', guideCursorMode: 'none' },
     )
-    expect(textX(svg, 'task-1-label')!).toBeGreaterThanOrEqual(regions.taskGroupArea.x)
-    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(regions.taskGroupArea.x + LABEL_PAD, 1)
+    expect(textX(svg, 'task-1-label')!).toBeGreaterThanOrEqual(regions.taskGroupLanes.x)
+    expect(markOf(svg, 1)![0]!.x).toBeCloseTo(regions.taskGroupLanes.x + LABEL_PAD, 1)
   })
 })
 

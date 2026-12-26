@@ -23,7 +23,7 @@ config:
 ---
 erDiagram
     Document {
-        文字列 grsJsonVersion "GRS JSON の形式の版"
+        文字列 grsJsonVersion "GRS JSON の形式のバージョン"
         文字列 writerBuiltAt "書いた GRS のビルドの時刻"
         オブジェクト documentStamp "文書刻印"
         オブジェクト documentSettings "文書設定"

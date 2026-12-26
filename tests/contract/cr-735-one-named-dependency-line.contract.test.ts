@@ -170,7 +170,7 @@ describe('T-108 CM-93 -- deletes only the order-th line among the lines from one
     const result = editDocument(
       THREE_LINES(),
       deleteAt(1, 2, 0),
-      { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 },
+      { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 },
       'Row',
     ) as unknown as { ok: boolean; document?: Document }
     expect(result.ok).toBe(true)
@@ -382,7 +382,7 @@ describe('T-310 VC-3 / T-373 FA-3 -- lines in both directions between the same t
     expect(findings).toContain('VC-1')
     const rows = proposed(before)
     expect(rowOfFa3(rows, 2).fixKind).toBe('automatic')
-    expect(rows.filter((one) => one.findingRow === 'VC-3' && one.taskUid === 1)).toEqual([])
+    expect(rows.filter((one) => one.findingReasonRow === 'VC-3' && one.taskUid === 1)).toEqual([])
   })
 
   it('the machine deletes only the second same-way line (order 1) and the reverse line stays', () => {

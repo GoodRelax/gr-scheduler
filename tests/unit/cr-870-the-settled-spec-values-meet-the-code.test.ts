@@ -53,7 +53,7 @@ const EZ_6_BELOW =
 const EZ_6_KEEPS_READOUT = '`Dual Cursor` のモードにいる間、本行の説明を出したとき、`GRS` は、`DC-3` の 3 行を消さないこと'
 const PTD_2_NO_PRESS_HIT = '`GRS` は、押下の当たり判定を行わないこと'
 const PTD_2_HINT_HIT = '`GRS` は、ポインターを止めたときの説明（`FR-092` の 表 T-040 の `EZ-6`）のための当たりを、押下の当たりの外に置き、本モード中も行うこと'
-const IN_2_ARROW = '`Dual Cursor` モードの間、`GRS` は、日程の上のポインターの形を、どこでも既定の矢印（閲覧環境の `default`）とすること'
+const IN_2_ARROW = '`Dual Cursor` モードの間、`GRS` は、スケジュールの上のポインターの形を、どこでも既定の矢印（閲覧環境の `default`）とすること'
 const RW_4_NOT_DIAGNOSED =
   '`GRS` は、まとめに、基準日と件数に代えて、辞書の `delayReportSummary` の `notDiagnosed` の語（「基準日が無いので診断しなかった」）だけを出すこと'
 const IMPS_2022_REFUSE =
@@ -236,19 +236,19 @@ describe('SCN-96 -- while measuring with the Dual Cursor, a pointer rested on a 
 // Section: SCN-59
 
 const NOT_DIAGNOSED: DelayDiagnosticsReport = {
-  outcome: 'notDiagnosed',
+  isDiagnosed: false,
   statusDate: null,
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 0,
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
-const DIAGNOSED: DelayDiagnosticsReport = { ...NOT_DIAGNOSED, outcome: 'diagnosed', statusDate: '2027-01-08T00:00:00' }
+const DIAGNOSED: DelayDiagnosticsReport = { ...NOT_DIAGNOSED, isDiagnosed: true, statusDate: '2027-01-08T00:00:00' }
 const NO_TASKS = { tasks: [] } as unknown as ScheduleData
 
 type Word = { readonly ja: string; readonly en: string }

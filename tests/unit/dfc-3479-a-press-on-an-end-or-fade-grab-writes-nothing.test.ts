@@ -73,8 +73,8 @@ function pointsAnswering(built: Stage, uid: number, grabArea: string): readonly 
   const found: Point[] = []
   for (let y = box.y0 - reach; y <= box.y1 + reach; y += 0.5) {
     for (let x = box.x0 - reach; x <= box.x1 + reach; x += 0.5) {
-      if (x <= frame.taskGroupArea.x0 || x >= frame.taskGroupArea.x1) continue
-      if (y <= frame.taskGroupArea.y0 || y >= frame.taskGroupArea.y1) continue
+      if (x <= frame.taskGroupLanes.x0 || x >= frame.taskGroupLanes.x1) continue
+      if (y <= frame.taskGroupLanes.y0 || y >= frame.taskGroupLanes.y1) continue
       const hit = itemAtPointer(frame.geometry, x, y, sizes)
       if (hit === null || hit.grab !== grabArea) continue
       if (hit.item.kind === 'task' && hit.item.taskUid !== uid) continue

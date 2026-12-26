@@ -8,8 +8,8 @@
 # is red as stale -- delete it in the same change.
 #
 # -- the user kept these names on purpose (JDG-2691) --
-screen | K-77 | isDependencyVisible | Dependency Lines | JDG-2691: the dependency is the thing; the line is how it is drawn (JDG-2241)
-screen | K-144 | viewTimeZone | Project Base Time Zone | JDG-2691: the user chose the name (JDG-1784); the base field writes viewTimeZone and Project.scheduleDataTimeZone both
+screen | K-77 | isDependencyVisible | Dependency Line | JDG-2691: the dependency is the thing; the line is how it is drawn (JDG-2241); singular name JDG-3375 (CR-918 W2)
+screen | K-144 | viewTimeZone | Display Base Time Zone | JDG-4827: the user ruled the name (BGQA93 question 2 a, CR-918 W2); the base field writes viewTimeZone and Project.scheduleDataTimeZone both
 #
 # -- ruled for renaming; CR-792 deletes the line when it lands --
 screen | K-121 | leftEdgeDayOffsetPercent | Left Edge Time | JDG-3807: the frozen beta key; the percent of a day past leftEdgeDay, which the screen shows as a time
@@ -26,8 +26,11 @@ screen | PR-36 | actualFinish | Actual Date | one field edits the actual start a
 screen | PR-48 | id | Bring to Front | an action on the comment box, not a value; the item names the row it acts on
 screen | PR-49 | id | Bring to Front | an action on the highlight box, not a value; the item names the row it acts on
 screen | PR-8 | resumeValid | Resume Date Confirmed | the MSPDI name ResumeValid, kept as MSPDI spells it
-screen | K-67 | zoomX | Horizontal Zoom | JDG-2725: the screen spells the axis X as Horizontal
+screen | K-67 | zoomX | Day Width | JDG-4827: the screen names what the value is, the width of one day (BGQA93 question 2 a, CR-918 W2); the GRS JSON beta key is dayWidthPx
 screen | K-68 | zoomY | Vertical Zoom | JDG-2725: the screen spells the axis Y as Vertical
+screen | K-122 | isPlanVisible | Plan Bar | JDG-4827: the screen names the bar the toggle shows (BGQA93 question 2 a, CR-918 W2); the GRS JSON beta key is isPlanBarVisible
+screen | K-123 | isActualVisible | Actual Bar | JDG-4827: the screen names the bar the toggle shows (BGQA93 question 2 a, CR-918 W2); the GRS JSON beta key is isActualBarVisible
+screen | K-145 | displayTimeZones | Additional Time Zones | JDG-3741 and JDG-4827: the screen word is settled (BGQA93 question 2 a, CR-918 W2); the GRS JSON beta key is additionalTimeZones
 screen | K-75 | isAssigneeVisible | Assignee Label | JDG-2725: the toggle shows or hides the assignee label on the bar; the screen names the label
 screen | K-76 | isPercentCompleteVisible | Percent Complete Label | JDG-2725: the toggle shows or hides the percent-complete label on the bar; the screen names the label
 #

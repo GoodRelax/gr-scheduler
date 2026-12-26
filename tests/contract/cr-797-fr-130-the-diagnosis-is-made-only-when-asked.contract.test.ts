@@ -27,14 +27,14 @@ import { FINISH_OF, FS, START_OF, documentOf, type TaskSpec } from './cr-731-sta
 import { agentApiOf, windowStage, type WindowStage } from './cr-760-stage'
 import { specTable, unbroken } from './spec-table'
 
-const FR_130_NEVER_BY_ITSELF = '診断を出している間、文書が変わったとき、`GRS` は、診断を自分からやり直さないこと（マーカーと一覧は、`IMPS-560` の `Task` のほかは、診断した時の結果のまま残る）。'
+const FR_130_NEVER_BY_ITSELF = '診断を出している間、文書が変わったとき、`GRS` は、診断を自分からやり直さないこと（マークと一覧は、`IMPS-560` の `Task` のほかは、診断した時の結果のまま残る）。'
 const FR_130_ONLY_WHEN_ASKED = '`GRS` は、診断を、`IC-107`（窓を閉じたあと）と `IC-168` を押したときと、AI が `Agent API` の `AM-31`（`runDelayDiagnosis`）を呼んだときだけにやり直すこと。'
-const FR_130_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま、いまの文書で診断をやり直すこと。窓の `IC-168` を押したとき、`GRS` は、やり直した結果をマーカーと一覧に出すこと。'
+const FR_130_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま、いまの文書で診断をやり直すこと。窓の `IC-168` を押したとき、`GRS` は、やり直した結果をマークと一覧に出すこと。'
 const FR_130_OPERATED_DROPS =
   '`GRS` は、進捗ステータスマークを押して状態を巡らせたか、引いて実績の終了を動かした `Task`（表 T-270 の `PE-8`・`PE-10`）を、次に診断するまで、`FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の印に代えて普段の状態の印で描くこと。'
-const FR_130_JUMP_KEEPS = '窓が開いている間、マーカーを押して行へ送るだけのとき（`FR-134` の 表 T-346 の `RW-19`）、`GRS` は、診断の印を外さないこと。'
+const FR_130_JUMP_KEEPS = '窓が開いている間、マークを押して行へ送るだけのとき（`FR-134` の 表 T-346 の `RW-19`）、`GRS` は、診断の印を外さないこと。'
 const FR_130_ONLY_END = '`GRS` は、`IC-40`（`FR-049`）を押したときにだけ、診断の表示を終えること（`RW-1`）。'
-const PE_8_DROPS = '押して巡らせても引いても、`GRS` は、マーカーのタスクの `DG-1` 〜 `DG-3` の印を次の診断まで外すこと（`FR-130`）。'
+const PE_8_DROPS = '押して巡らせても引いても、`GRS` は、マークのタスクの `DG-1` 〜 `DG-3` の印を次の診断まで外すこと（`FR-130`）。'
 const RW_16_ISSUED_LEAVE =
   'バッチを発行したとき、`GRS` は、発行した行を、次に診断するまで修正案の表から外すこと。'
 const RW_16_UNDO_BRINGS_BACK = 'バッチを元に戻したとき、`GRS` は、バッチの行を修正案の表に戻すこと（利用者が定めた）。'

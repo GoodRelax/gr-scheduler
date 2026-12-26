@@ -231,13 +231,13 @@ const hover = (one: Stage, place: Point): string | null => {
 const planEndPoint = (one: Stage): Point => {
   const frame = frameOf(one.loop)
   const end = planBox(one.loop, BAR_UID).x1
-  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, stripAround(frame.taskGroupArea, end, end)), 'GA-2')
+  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, stripAround(frame.taskGroupLanes, end, end)), 'GA-2')
 }
 
 const planStartPoint = (one: Stage): Point => {
   const frame = frameOf(one.loop)
   const start = planBox(one.loop, BAR_UID).x0
-  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, stripAround(frame.taskGroupArea, start, start)), 'GA-1')
+  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, stripAround(frame.taskGroupLanes, start, start)), 'GA-1')
 }
 
 describe('CR-430 -- the manuscript these cases are driven by', () => {
@@ -466,7 +466,7 @@ describe('FR-106 -- what the product writes under the pointer', () => {
     const before = cursorOf(hover(one, place))
     expect(before, 'the loop wrote no image for GA-2').not.toBeNull()
     one.send(pointer('down', place.x, place.y))
-    one.send(pointer('move', xOfDay(one.loop, april(2)), frameOf(one.loop).taskGroupArea.y1 - 2))
+    one.send(pointer('move', xOfDay(one.loop, april(2)), frameOf(one.loop).taskGroupLanes.y1 - 2))
     const during = one.shown()
     expect(cursorOf(during[during.length - 1] ?? null)?.svg, FR_106_HOLDS_WHILE_PRESSED).toBe(before!.svg)
   })

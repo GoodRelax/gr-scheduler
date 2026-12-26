@@ -89,7 +89,7 @@ describe('Scenario (BGQA17 scene 3): Given a tree A > A1 > A1a and B > B1 drawn 
   it("Then B's Expand Below (IC-58) and Expand One Level (IC-90) are faint", async () => {
     const built = await expandedThenFiltered()
     const b = titleOf(built.last(), B)
-    expect(b?.expander.canOpen).toBe(false)
+    expect(b?.taskGroupButtons.canOpen).toBe(false)
     expect(b?.canOpenOneLevel).toBe(false)
   })
 
@@ -109,7 +109,7 @@ describe("Scenario: Given every task group shown but B1 retracted into B by a pe
     const built = await paletteStage({ document: document as never })
     expect(built.last().taskGroupPanel.canOpenEveryTaskGroup).toBe(true)
     const b = titleOf(built.last(), B)
-    expect(b?.expander.canOpen).toBe(true)
+    expect(b?.taskGroupButtons.canOpen).toBe(true)
     expect(b?.canOpenOneLevel).toBe(true)
   })
 
@@ -136,7 +136,7 @@ describe('Scenario: Given every task group shown; When the schedule filter draws
     const document = withFilter(taskGroupDocument(treeWith(allShown)), [A])
     const built = await paletteStage({ document: document as never })
     expect(drawnIds(built.last()), 'precondition: the filter leaves A1 out').not.toContain(A1)
-    expect(titleOf(built.last(), A)?.expander.canCloseBelow).toBe(true)
+    expect(titleOf(built.last(), A)?.taskGroupButtons.canCloseBelow).toBe(true)
   })
 
   it("Then pressing A's IC-77 folds A1, though A1 is not drawn", async () => {
@@ -204,12 +204,12 @@ describe('Scenario (TD-2, TD-5): Given A collapsed below by a person and A1 pinn
     expect(drawnIds(built.last()), 'precondition: the pin draws A1').toContain(A1)
     const a = titleOf(built.last(), A)
     expect(a?.canOpenOneLevel).toBe(false)
-    expect(a?.expander.canOpen).toBe(true)
+    expect(a?.taskGroupButtons.canOpen).toBe(true)
   })
 
   it("Then A's Collapse Below (IC-77) is faint, and pressing it writes nothing: the pin keeps A1 drawn and A1A is collapsed already (HF-11)", async () => {
     const built = await paletteStage({ document: aCollapsedA1Pinned() as never })
-    expect(titleOf(built.last(), A)?.expander.canCloseBelow).toBe(false)
+    expect(titleOf(built.last(), A)?.taskGroupButtons.canCloseBelow).toBe(false)
     const before = taskGroupsOf(built)
     await built.press(TASK_GROUP_PANEL, 'IC-77', { taskGroupId: A })
     expect(taskGroupsOf(built)).toBe(before)
@@ -239,9 +239,9 @@ function pressesOf(view: ScreenView): readonly Press[] {
     { entry: 'IC-78', isArmed: panel.canCloseEveryTaskGroup === true },
   ]
   const rows = [...panel.pinnedTitles, ...panel.titles].flatMap((title): Press[] => [
-    { entry: 'IC-58', taskGroupId: title.taskGroupId, isArmed: title.expander.canOpen === true },
+    { entry: 'IC-58', taskGroupId: title.taskGroupId, isArmed: title.taskGroupButtons.canOpen === true },
     { entry: 'IC-90', taskGroupId: title.taskGroupId, isArmed: title.canOpenOneLevel === true },
-    { entry: 'IC-77', taskGroupId: title.taskGroupId, isArmed: title.expander.canCloseBelow === true },
+    { entry: 'IC-77', taskGroupId: title.taskGroupId, isArmed: title.taskGroupButtons.canCloseBelow === true },
   ])
   return [...head, ...rows]
 }

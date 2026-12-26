@@ -303,7 +303,7 @@ test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was 
   })
 })
 
-interface TaskGroupArea {
+interface TaskGroupLanes {
   readonly top: number
   readonly bottom: number
   readonly scrollbarTop: number
@@ -311,7 +311,7 @@ interface TaskGroupArea {
 
 // Spec: FR-051, GR-21
 /** @purity semi-pure-mutable */
-async function taskGroupAreaOf(page: Page): Promise<TaskGroupArea> {
+async function taskGroupLanesOf(page: Page): Promise<TaskGroupLanes> {
   return page.evaluate((selector: string) => {
     const bars = Array.from(document.querySelectorAll(selector)).map((one) => one.getBoundingClientRect())
     const down = bars.filter((box) => box.height > box.width)
@@ -354,7 +354,7 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
     const opened = await openWith(baseURL, 60)
     try {
       const { page } = opened
-      const area = await taskGroupAreaOf(page)
+      const area = await taskGroupLanesOf(page)
       expect((await drawnTaskGroups(page)).map((row) => row.id), 'the premise: the last task group starts off the screen').not.toContain('r59')
       await scrollToTheEnd(page)
       const shown = await hoverAndRead(page, 'r59')
@@ -383,7 +383,7 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
     let band = 0
     let reserve = 0
     try {
-      const area = await taskGroupAreaOf(measuring.page)
+      const area = await taskGroupLanesOf(measuring.page)
       const first = await taskGroupById(measuring.page, 'r0')
       band = first.box.height
       reserve = (first.grid?.height ?? Number.NaN) - band
@@ -401,7 +401,7 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
     await pressAt(page, entrance)
     await nextPaint(page)
     await readSettledDrawnSvg(page)
-    return { opened, area: await taskGroupAreaOf(page), band, reserve, rows: await drawnTaskGroups(page) }
+    return { opened, area: await taskGroupLanesOf(page), band, reserve, rows: await drawnTaskGroups(page) }
   }
 
   test('FR-055 (MUST): the fit refuses the depth whose task groups fit only without the reserve', async ({ baseURL }) => {
@@ -440,7 +440,7 @@ test.describe('FR-051 / JDG-376 (MUST NOT): the group is not drawn into the hori
     const opened = await openWith(baseURL, 60, BASE_SCREEN, 0.5)
     try {
       const { page } = opened
-      const area = await taskGroupAreaOf(page)
+      const area = await taskGroupLanesOf(page)
       const rows = await drawnTaskGroups(page)
       const cut = rows.find((row) => row.box.y < area.bottom - 2 && row.box.y + (row.grid?.height ?? 0) > area.scrollbarTop + 1)
       if (cut === undefined) throw new Error(`no lattice reaches past ${area.scrollbarTop}: ${JSON.stringify(rows.slice(-2))}`)

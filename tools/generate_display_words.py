@@ -440,7 +440,7 @@ READ_ONLY_SETTINGS_PARTS = ('heading', 'groupShowHide', 'groupLabels',
                             'monochrome', 'color', 'filterOn', 'filterOff',
                             'stackUp', 'stackDown',
                             'notSet', 'notSetFromTop', 'viewLeftEdge',
-                            'viewTopEdge', 'groupFromTop', 'percent',
+                            'viewTopEdge', 'groupFromTop', 'percent', 'pixels',
                             'itemCount', 'columnCount',
                             'columnCountOne', 'none', 'defaultOrder',
                             'sortAscending', 'sortDescending')
@@ -553,9 +553,9 @@ PARENT_TASK_CHOICE_PARTS = ('childTasks', 'tasks', 'links')
 # id IS the key, and `hint_lines` checks each one is still a row of the table.
 # CR-648: the Delay Diagnosis Report window (FR-134, table T-346). The column
 # headings are READ from table T-347, the move `searchColumns` makes with table
-# T-331. The statuses are DT-1's six in its order, each keyed by the row it is
-# made of -- four rows of table T-315, and the two rows of table T-317 DT-1 names
-# for the doubtful-or-missing finding (DX-3) and the settled push-out (DX-9) --
+# T-331. The statuses are DT-1's seven in its order, each keyed by the row it is
+# made of -- four rows of table T-315, suspicion and omission (DK-1 and DK-2 of
+# table T-750, CR-919) and the settled push-out (DX-9 of table T-317) --
 # so no word of the code's vocabulary enters the manuscript. They are HELD HERE
 # and `delay_report_statuses` checks each still stands in its table. The summary line (RW-4), the Markdown labels
 # (RW-6) and the sentence patterns of DT-7 are no table's rows either: HELD
@@ -566,7 +566,9 @@ DELAY_MARKER_ROW = re.compile(r'^\| (DG-\d+[a-z]?) \|')
 DELAY_MARKER_TABLE = 'T-315'
 DELAY_REPORT_ROW = re.compile(r'^\| (DX-\d+[a-z]?) \|')
 DELAY_REPORT_TABLE = 'T-317'
-DELAY_REPORT_STATUSES = ('DG-1', 'DX-3', 'DG-2', 'DG-3', 'DG-4', 'DX-9')
+DELAY_REPORT_KIND_ROW = re.compile(r'^\| (DK-\d+[a-z]?) \|')
+DELAY_REPORT_KIND_TABLE = 'T-750'
+DELAY_REPORT_STATUSES = ('DG-1', 'DK-1', 'DK-2', 'DG-2', 'DG-3', 'DG-4', 'DX-9')
 DELAY_REPORT_SUMMARY_PARTS = ('statusDate', 'afterStatusDate', 'count', 'between',
                               'unreliable', 'notDiagnosed')
 # CR-870 (BGQA21 Q2): notDiagnosed is the whole summary when the run did not
@@ -575,7 +577,8 @@ DELAY_REPORT_MARKDOWN_PARTS = ('documentName', 'madeAt', 'filter', 'none')
 DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
                              'bottleneckPath', 'late', 'settled',
                              'settledWhenTimeShown',
-                             'finding', 'wall', 'missingActual',
+                             'finding', 'findingItemSeparator',
+                             'findingTaskSeparator', 'diagnosisBlocker',
                              'milestoneAchieved', 'parentProgressOutside',
                              'parentProgressOutsideWhenTimeShown',
                              'proposal')
@@ -583,12 +586,24 @@ DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
 # that shows the time of day uses (TX-8): the amount carries its own unit
 # (TX-10), so these words put no unit word after it.
 # CR-670: the aspect word DT-7 prints for a finding (one per row of tables
-# T-310 and T-311) and the wall word it prints for a wall (one per row of table
-# T-316). READ from the tables, the move `delayReportColumns` makes. VS-6 is
-# left out: it speaks in its own told words, `parentProgressOutside` above.
-DELAY_ASPECT_ROW = re.compile(r'^\| (V[CS]-\d+[a-z]?) \|')
-DELAY_ASPECT_TABLES = ('T-310', 'T-311')
-DELAY_ASPECTS_WITH_OWN_WORDS = ('VS-6',)
+# T-310, T-311 and T-312) and the wall word it prints for a wall (one per row
+# of table T-316). READ from the tables, the move `delayReportColumns` makes.
+# VS-6 and VO-5 are left out: they speak in their own told words,
+# `parentProgressOutside` and `milestoneAchieved` above. CR-919 gave each
+# omission of table T-312 its own aspect word (BGQA106).
+DELAY_ASPECT_ROW = re.compile(r'^\| (V[CSO]-\d+[a-z]?) \|')
+DELAY_ASPECT_TABLES = ('T-310', 'T-311', 'T-312')
+DELAY_ASPECTS_WITH_OWN_WORDS = ('VS-6', 'VO-5')
+# CR-919 (BGQA104): the item names a finding's values are told under. Table
+# T-751 is READ for both the keys and the names: a row may name several keys
+# (FV-17, FV-18), so an entry is keyed by the value key and not by the row, and
+# a row that writes no name (FV-8) asks for no word. finding_item_problems
+# holds each word against the table and against the property item it borrows.
+DELAY_FINDING_ITEM_ROW = re.compile(r'^\| (FV-\d+[a-z]?) \|')
+DELAY_FINDING_ITEM_TABLE = 'T-751'
+FINDING_ITEM_NAME = re.compile(u'\uff08([^\uff08\uff09]+?) \uff0f ([^\uff08\uff09]+?)'
+                               u'(?: \u2014\u2014 [^\uff08\uff09]*)?\uff09')
+PROPERTY_ROW_ID = re.compile(r'^PR-\d+[a-z]?$')
 DELAY_WALL_ROW = re.compile(r'^\| (DW-\d+[a-z]?) \|')
 DELAY_WALL_TABLE = 'T-316'
 # CR-731: the fix proposals and the fix log of the Delay Diagnosis Report
@@ -608,15 +623,15 @@ DELAY_FIX_PARTS = ('fixCount', 'humanCounter', 'automatic', 'choose',
                    # The words of the choices of table T-373's choose rows
                    # (JDG-1950), one per distinct choice word: FA-1, FA-3,
                    # FA-4 (twice, told apart by the date), FA-7, FA-9, FA-14,
-                   # FA-15 and FA-16 (deleteLink), FA-20, FA-23. FA-25 offers
+                   # FA-15 and FA-16 (deleteDependency), FA-20, FA-23. FA-25 offers
                    # none since CR-863.
-                   'deleteLinkBetween', 'keepThisLink', 'setPlannedDate',
-                   'clearPauseValues', 'markAsStarted',
-                   'clearParentActualFinish', 'finishChildrenOnParentFinish',
-                   'clearMilestoneActuals', 'finishPredecessorsOnMilestoneDate',
-                   'moveSuccessorToEarliestDate', 'deleteLink',
-                   'moveStatusDateToActual', 'markAsFinished',
-                   'markAsStillInProgress',
+                   'deleteDependencyBetween', 'keepDependencyDeleteDuplicates', 'setPlannedDate',
+                   'clearSuspensionValues', 'markStarted',
+                   'clearParentActualFinish', 'finishChildrenAtParentActualFinish',
+                   'clearMilestoneActuals', 'finishPredecessorsAtMilestoneActualFinish',
+                   'moveSuccessorToEarliestDate', 'deleteDependency',
+                   'moveStatusDateToActual', 'markFinished',
+                   'markStillInProgress',
                    # The three headings table T-346's RW-20 puts after the Fix
                    # Log columns in the .tsv (CR-813).
                    'tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid',
@@ -934,6 +949,31 @@ def hint_lines():
     return list(HINT_LINES)
 
 
+def delay_finding_items():
+    """Table T-751's named items in its order: key, words, property row or None.
+
+    @purity semi-pure-mutable
+    """
+    found = []
+    for row in table_rows(REL_REQUIREMENTS, DELAY_FINDING_ITEM_ROW,
+                          DELAY_FINDING_ITEM_TABLE):
+        if row[2].startswith(EM_DASH):
+            continue
+        keys = CODE_SPAN.findall(row[1])
+        names = FINDING_ITEM_NAME.findall(row[2])
+        if not keys or len(keys) != len(names):
+            raise SystemExit('%s: row %s of table %s names %d key(s) and %d '
+                             'item name(s)'
+                             % (REL_REQUIREMENTS, row[0],
+                                DELAY_FINDING_ITEM_TABLE, len(keys), len(names)))
+        borrowed = [one for one in CODE_SPAN.findall(row[2])
+                    if PROPERTY_ROW_ID.match(one)]
+        found.extend({'key': key, 'text': dict(zip(LANGUAGES, name)),
+                      'property': borrowed[0] if borrowed else None}
+                     for key, name in zip(keys, names))
+    return found
+
+
 def delay_report_statuses():
     """DT-1's statuses, after checking their rows still stand.
 
@@ -942,13 +982,17 @@ def delay_report_statuses():
     rows = ([row[0] for row in table_rows(REL_REQUIREMENTS, DELAY_MARKER_ROW,
                                           DELAY_MARKER_TABLE)]
             + [row[0] for row in table_rows(REL_REQUIREMENTS, DELAY_REPORT_ROW,
-                                            DELAY_REPORT_TABLE)])
+                                            DELAY_REPORT_TABLE)]
+            + [row[0] for row in table_rows(REL_REQUIREMENTS,
+                                            DELAY_REPORT_KIND_ROW,
+                                            DELAY_REPORT_KIND_TABLE)])
     missing = [status for status in DELAY_REPORT_STATUSES if status not in rows]
     if missing:
-        raise SystemExit('%s: tables %s and %s have no row %s, so the report '
-                         'statuses cannot be keyed'
+        raise SystemExit('%s: tables %s, %s and %s have no row %s, so the '
+                         'report statuses cannot be keyed'
                          % (REL_REQUIREMENTS, DELAY_MARKER_TABLE,
-                            DELAY_REPORT_TABLE, ', '.join(missing)))
+                            DELAY_REPORT_KIND_TABLE, DELAY_REPORT_TABLE,
+                            ', '.join(missing)))
     return list(DELAY_REPORT_STATUSES)
 
 
@@ -1049,7 +1093,11 @@ def roster():
         'delayReportAspects': [row[0] for table in DELAY_ASPECT_TABLES
                                for row in table_rows(REL_REQUIREMENTS,
                                                      DELAY_ASPECT_ROW, table)
-                               if row[0] not in DELAY_ASPECTS_WITH_OWN_WORDS],
+                               # CR-919 retired VC-8 (JDG-4786): its name and
+                               # layer cells hold RETIRED_ROW_MARK, so no word.
+                               if row[0] not in DELAY_ASPECTS_WITH_OWN_WORDS
+                               and not row[1].startswith(RETIRED_ROW_MARK)],
+        'delayReportFindingItems': [one['key'] for one in delay_finding_items()],
         'delayReportWalls': [row[0] for row in
                              table_rows(REL_REQUIREMENTS, DELAY_WALL_ROW,
                                         DELAY_WALL_TABLE)],
@@ -1159,6 +1207,7 @@ SHAPE = {
     'delayReportMarkdown': ('part', ('text',)),
     'delayReportReasons': ('part', ('text',)),
     'delayReportAspects': ('specTableRowId', ('text',)),
+    'delayReportFindingItems': ('part', ('text',)),
     'delayReportWalls': ('specTableRowId', ('text',)),
     'delayFixColumns': ('specTableRowId', ('text',)),
     'delayFixes': ('part', ('text',)),
@@ -1285,6 +1334,33 @@ def help_link_row_problems(doc, wanted):
     return found
 
 
+# Spec: T-751
+def finding_item_problems(doc, items):
+    """Each item name is table T-751's, and the property item's it borrows.
+
+    @purity pure
+    """
+    found = []
+    words = dict((one['part'], one['text'])
+                 for one in doc['delayReportFindingItems'])
+    labels = dict((one['specTableRowId'], one['label'])
+                  for one in doc['properties'])
+    for item in items:
+        where = 'delayReportFindingItems/%s' % item['key']
+        if words[item['key']] != item['text']:
+            found.append('%s: the word %s is not the name %s that table %s '
+                         'writes' % (where, words[item['key']], item['text'],
+                                     DELAY_FINDING_ITEM_TABLE))
+        if item['property'] is None:
+            continue
+        label = dict((lang, labels[item['property']][lang].replace(BREAK_MARK, ''))
+                     for lang in LANGUAGES)
+        if label != item['text']:
+            found.append('%s: the name %s is not the word %s of %s'
+                         % (where, item['text'], label, item['property']))
+    return found
+
+
 # Spec: IMPS-1354
 def build(doc, keys_by_row, marks_by_row):
     """What reaches src/: the manuscript's own entries, under a banner.
@@ -1330,7 +1406,8 @@ def build(doc, keys_by_row, marks_by_row):
                     'delayReportColumns',
                     'delayReportStatuses', 'delayReportSummary',
                     'delayReportMarkdown', 'delayReportReasons',
-                    'delayReportAspects', 'delayReportWalls',
+                    'delayReportAspects', 'delayReportFindingItems',
+                    'delayReportWalls',
                     'delayFixColumns', 'delayFixes'):
         if section == 'settings':
             out[section] = [unmarked({'specTableRowId': entry['specTableRowId'],
@@ -1449,7 +1526,8 @@ def filled(doc):
 def main():
     wanted = roster()
     doc = json.load(io.open(path_of(REL_SOURCE), encoding='utf-8'))
-    found = problems(doc, wanted)
+    found = (problems(doc, wanted)
+             or finding_item_problems(doc, delay_finding_items()))
     if found:
         for problem in found:
             say('  %s' % problem)

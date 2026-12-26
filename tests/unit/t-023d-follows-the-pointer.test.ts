@@ -528,7 +528,7 @@ const FOLLOWERS: readonly Follower[] = [
   },
   {
     row: 'GA-20',
-    area: '再開マーク -- マーカーのさらに外側',
+    area: '再開マーク -- マークのさらに外側',
     press: (loop) => resumePoint(loop, SUSPENDED_UID),
     reads: (loop) => centroid(resumeOf(loop, SUSPENDED_UID).head, 'the resume icon head').x,
   },
@@ -588,7 +588,7 @@ describe('the manuscript still states the rule this file is about', () => {
     expect(
       closingRuleLine(),
       'the schedule shapes the cases below drive stand behind GR-23',
-    ).toContain('日程の形（`GR-23`）')
+    ).toContain('スケジュールの形（`GR-23`）')
   })
 
   it('is a MUST, and forbids a write while the button is down (MUST NOT)', () => {
@@ -682,7 +682,7 @@ describe('the fixture draws every figure the nine rows are grabbed on', () => {
     expect(icon.head.length).toBeGreaterThan(0)
     const at = resumePoint(built.loop, SUSPENDED_UID)
     const away = Math.hypot(at.x - marker.center.x, at.y - marker.center.y)
-    expect(away, 'table T-023d GA-20: 再開マークはマーカーのさらに外側').toBeGreaterThan(
+    expect(away, 'table T-023d GA-20: 再開マークはマークのさらに外側').toBeGreaterThan(
       marker.radius,
     )
   })
@@ -1234,7 +1234,7 @@ describe('table T-023d GR-21: the schedule follows the pointer while its grip is
       expect(bar.thumb[length], `${axis}: the thumb has no length to press`).toBeGreaterThan(0)
     }
     const frame = frameOf(built.loop)
-    const area = (built.loop.current() as any).regions.taskGroupArea as { width: number; height: number }
+    const area = (built.loop.current() as any).regions.taskGroupLanes as { width: number; height: number }
     expect(
       (frame.layout as any).contentWidth,
       'wideFixtureDocument: the horizontal content must overflow the Task Group Lanes',

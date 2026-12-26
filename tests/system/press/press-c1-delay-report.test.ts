@@ -30,7 +30,7 @@ const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\
 const patternOf = (pattern: string): RegExp => new RegExp('^' + pattern.split(/\{[a-z]+\}/i).map(escaped).join('(.+?)') + '$')
 const headOf = (pattern: string): string => pattern.split('{')[0] ?? pattern
 
-const STATUS_IDS = ['DG-1', 'DX-3', 'DG-2', 'DG-3', 'DG-4', 'DX-9']
+const STATUS_IDS = ['DG-1', 'DK-1', 'DK-2', 'DG-2', 'DG-3', 'DG-4', 'DX-9']
 const statusOf = (word: string): string | undefined => STATUS_IDS.find((id) => wordOf('delayReportStatuses', id).ja === word || wordOf('delayReportStatuses', id).en === word)
 const GROUND: Record<string, string> = { 'DG-1': 'S-389', 'DG-2': 'S-387', 'DG-3': 'S-385', 'DG-4': 'S-326' }
 
@@ -496,19 +496,25 @@ test('DFC-1940: the reason column tells the aspects and walls in words, never by
   const words = [
     ...listOf('delayReportAspects').map((one) => (one['text'] as Words).ja),
     ...listOf('delayReportWalls').map((one) => (one['text'] as Words).ja),
-    wordOf('delayReportReasons', 'missingActual').ja,
     wordOf('delayReportReasons', 'milestoneAchieved').ja,
     headOf(wordOf('delayReportReasons', 'parentProgressOutside').ja),
   ]
   const unworded = unreliable.filter((one) => !words.some((word) => one.reason.startsWith(word)))
+  // Spec: IMPS-569, IMPS-581
+  const omissionWords = ['VO-1', 'VO-2', 'VO-3', 'VO-4'].map((id) => wordOf('delayReportAspects', id).ja)
+  const omitted = rows.filter((one) => statusOf(one.status) === 'DK-2')
+  const unwordedOmissions = omitted.filter((one) => !omissionWords.some((word) => one.reason.startsWith(word)))
   measured(`${rows.length} rows; reasons with a row ID: ${ids.length}; DG-1 rows ${unreliable.length}, not opening with a dictionary word: ${unworded.map((one) => one.reason).slice(0, 3).join(' | ') || 'none'}`)
   expect(unreliable.length, 'premise: DG-1 rows').toBeGreaterThan(0)
   expect(ids.map((one) => one.reason)).toEqual([])
   expect(unworded.map((one) => one.reason)).toEqual([])
+  expect(new Set(omissionWords).size, 'each omission row has its own word').toBe(4)
+  expect(omitted.length, 'premise: omission rows').toBeGreaterThan(0)
+  expect(unwordedOmissions.map((one) => one.reason)).toEqual([])
 })
 
 // Spec: DT-1, RW-4, FR-133, T-315
-test('DFC-1941: the status cells and the summary draw the marker pictures in their grounds; the doubtful and the settled keep a blank picture width', async () => {
+test('DFC-1941: the status cells and the summary draw the marker pictures in their grounds; suspicion, omission and the settled keep a blank picture width', async () => {
   await showTable('IC-154')
   const at = await columnIndexes()
   const cells = await page.evaluate(
@@ -543,7 +549,7 @@ test('DFC-1941: the status cells and the summary draw the marker pictures in the
   }, REPORT)
   measured(`statuses ${[...byStatus.entries()].map(([id, one]) => `${id}:${one.glyph ? 'glyph' : 'none'}`).join(',')}; word lefts ${[...lefts].join('/')}; summary ${summary.map((one) => `${one.text.slice(0, 14)}:${one.glyph ? 'glyph' : `lead ${Math.round(one.lead)}px`}`).join(', ')}`)
   for (const [id, one] of byStatus) {
-    if (id === 'DX-3' || id === 'DX-9') expect(one.glyph, `${id} draws no picture`).toBe(false)
+    if (id === 'DK-1' || id === 'DK-2' || id === 'DX-9') expect(one.glyph, `${id} draws no picture`).toBe(false)
     else {
       expect(one.glyph, `${id} draws its picture`).toBe(true)
       expect(one.fills, `${id} picture ground`).toContain(lightColorOf(GROUND[id] ?? ''))
@@ -554,7 +560,7 @@ test('DFC-1941: the status cells and the summary draw the marker pictures in the
     const item = summary.find((one) => one.text.startsWith(wordOf('delayReportStatuses', id).ja))
     if (byStatus.has(id)) expect(item?.glyph, `summary ${id} carries the picture`).toBe(true)
   }
-  for (const id of ['DX-3', 'DX-9']) {
+  for (const id of ['DK-1', 'DK-2', 'DX-9']) {
     const item = summary.find((one) => one.text.startsWith(wordOf('delayReportStatuses', id).ja))
     if (item !== undefined) expect(Math.abs(item.lead - item.font), `summary ${id} keeps one picture width`).toBeLessThanOrEqual(1)
   }

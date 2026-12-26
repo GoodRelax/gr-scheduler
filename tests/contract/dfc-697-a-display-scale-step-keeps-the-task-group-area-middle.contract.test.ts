@@ -70,7 +70,7 @@ function taskGroupPartAt(frame: FrameValues, y: number): { readonly taskGroupId:
 }
 
 const middleOf = (frame: FrameValues) => {
-  const area = frame.regions.taskGroupArea
+  const area = frame.regions.taskGroupLanes
   return {
     day: daySerialAt(frame, area.x + area.width / 2),
     row: taskGroupPartAt(frame, area.y + area.height / 2),
@@ -103,9 +103,9 @@ describe('DFC-697 / FR-039, DS-1, DS-9, S-234 -- the middle of the Task Group La
     built.send(press)
     const after = frameOf(built)
     expect(built.loop.document().documentSettings?.displayScaleRatio, 'premise: the press moved the step').not.toBe(start)
-    const widthMoved = after.regions.taskGroupArea.width !== before.regions.taskGroupArea.width
+    const widthMoved = after.regions.taskGroupLanes.width !== before.regions.taskGroupLanes.width
     expect(widthMoved, 'premise: DS-9 moved the Task Group Lanes width unless the floor holds the panel').toBe(isPanelWidthMoved)
-    expect(after.regions.taskGroupArea.y, 'premise: DS-1 moved the Task Group Lanes top').not.toBe(before.regions.taskGroupArea.y)
+    expect(after.regions.taskGroupLanes.y, 'premise: DS-1 moved the Task Group Lanes top').not.toBe(before.regions.taskGroupLanes.y)
     const landed = middleOf(after)
     expect(landed.day, `${FR_039_HOLD_THE_MIDDLE} -- the date`).toBeCloseTo(held.day, DIGITS)
     expect(landed.row.taskGroupId, `${FR_039_HOLD_THE_MIDDLE} -- the task group`).toBe(held.row.taskGroupId)
