@@ -100,7 +100,7 @@ const settingOf = (document: Document, key: string): unknown =>
       document.documentSettings,
     )
 
-// Summary: the `set` of an editDocumentSettings that writes one value at a dotted settings path.
+// Summary: `setAt` shall build the `set` of an editDocumentSettings that writes one value at a dotted settings path.
 const setAt = (key: string, value: unknown): Record<string, unknown> =>
   key.split('.').reduceRight<unknown>((inner, part) => ({ [part]: inner }), value) as Record<string, unknown>
 

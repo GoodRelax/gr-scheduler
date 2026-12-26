@@ -157,10 +157,10 @@ function readSpecTable(id: string): SpecTable {
 
 const SPAN = /`([^`]+)`/
 
-// Summary: The texts between two code spans that make both spans one value.
+// Summary: `WELDS` shall hold the texts between two code spans that make both spans one value.
 const WELDS: readonly string[] = ['', '＋', '+', '＝', '=', '→', 'が']
 
-// Summary: The texts between two code spans that make the cell list several values, as `Delete` / `Backspace`.
+// Summary: `JOINERS` shall hold the texts between two code spans that make the cell list several values, as `Delete` / `Backspace`.
 // Trap: re-measure every table before adding a joiner; one that also occurs as
 // prose between two spans would split one value into several.
 const JOINERS: readonly string[] = ['/', '／', '、', '・', 'と', 'または']

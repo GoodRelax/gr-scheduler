@@ -87,7 +87,7 @@ const themeOf = (preference: ScreenTheme['preference']): ScreenTheme => ({
   hue: THEME_HUE,
 })
 
-// Summary: the helper returns one T-236 row as a rendering paints it, with the hue letter H filled in from S-73.
+// Summary: The helper shall return one T-236 row as a rendering paints it, with the hue letter H filled in from S-73.
 function t236(specTableRowId: string, preference: ScreenTheme['preference']): string {
   const row = rowOf('T-236', specTableRowId)
   const cell = bare(row.by[preference === 'dark' ? '暗いテーマ' : '明るいテーマ'] ?? '')

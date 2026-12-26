@@ -2,7 +2,7 @@
 
 import type { BeneathPicture, PicturePiece, PictureShift } from '../src/adapter/svg-renderer/svg-renderer'
 
-// Summary: joinedSvgOf() joins the pieces as IR-4's frame record does, with no holder and no move.
+// Summary: `joinedSvgOf()` shall join the pieces as IR-4's frame record does, with no holder and no move.
 export function joinedSvgOf(picture: BeneathPicture): string {
   return `${picture.head}${picture.pieces.map((one) => one.svg).join('')}</svg>`
 }

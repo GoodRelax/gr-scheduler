@@ -166,7 +166,7 @@ const task = (one: Planned): Task =>
     grs: { style: blankTaskStyle(one.milestone), taskGroupId: rowIdOf(one.uid) },
   }) as unknown as Task
 
-// Summary: nested() expands dotted keys (scheduleCanvasElements.isPlanDatesVisible) into the nested DocumentSettings shape.
+// Summary: `nested()` shall expand dotted keys (scheduleCanvasElements.isPlanDatesVisible) into the nested DocumentSettings shape.
 const nested = (flat: Readonly<Record<string, unknown>>, into: Record<string, unknown> = {}): Record<string, unknown> => {
   const out: Record<string, unknown> = { ...into }
   for (const [key, value] of Object.entries(flat)) {

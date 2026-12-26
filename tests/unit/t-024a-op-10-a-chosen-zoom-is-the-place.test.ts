@@ -120,7 +120,7 @@ const group = (id: string, order: number, label: string): unknown => ({
   siblingIndex: order,
 })
 
-// Summary: the fixture holds two task groups, two Tasks and no stored place, so OP-10 draws every first frame.
+// Summary: The fixture shall hold two task groups, two Tasks and no stored place, so OP-10 draws every first frame.
 function fixtureDocument(edit: (draft: any) => void = () => {}): Document {
   const template = structuredClone(TEMPLATE) as any
   const settings = structuredClone(template.documentSettings)
@@ -159,7 +159,7 @@ const SCREEN: FrameEnvironment = {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-// Summary: the fake host drains the animation-frame queue and counts the turns, so a case can ask for more frames.
+// Summary: The fake host shall drain the animation-frame queue and count the turns, so a case can ask for more frames.
 function host(): {
   readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }
   runAnimationFrames(turns?: number): number

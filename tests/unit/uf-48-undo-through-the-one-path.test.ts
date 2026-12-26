@@ -126,7 +126,7 @@ interface Host {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-// Summary: the fake host runs a frame only when a case says so, and never otherwise.
+// Summary: The fake host shall run a frame only when a case says so, and never otherwise.
 function host(): Host {
   const drawn: string[] = []
   const waiting: ((time: number) => void)[] = []
@@ -157,7 +157,7 @@ function host(): Host {
 
 const INSTANT = '2026-08-21T13:00:00Z'
 
-// Summary: a host whose clock stands still at INSTANT, so the instant a write stamps is known.
+// Summary: `frozenHost` shall give a host whose clock stands still at INSTANT, so the instant a write stamps is known.
 function frozenHost(): Host {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(INSTANT))
@@ -223,7 +223,7 @@ const WATCHER = 'agent-under-test'
 
 const REGISTERED: (() => void)[] = []
 
-// Summary: the watcher subscribes from where the document stands now, so only changes after this point are owed.
+// Summary: The watcher shall subscribe from where the document stands now, so only changes after this point are owed.
 function watching(loop: ReturnType<typeof frameLoop>): ChangeNotice[] {
   const taken: ChangeNotice[] = []
   const watchers = loop.agentApiSeams().changeWatchers

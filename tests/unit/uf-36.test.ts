@@ -542,7 +542,7 @@ interface ColumnRow {
   readonly row: string
   readonly entity: string
   readonly column: string
-  // Summary: The element path is relative to the entity's own element.
+  // Summary: The element path shall be relative to the entity's own element.
   readonly element: string
   readonly value: string | number | boolean
   readonly text: string
