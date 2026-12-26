@@ -208,11 +208,11 @@
       },
       "startDate": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
       },
       "statusDate": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
        "description": "GRS draws the Status Line at statusDate and runs Delay Diagnosis for statusDate. Without statusDate, GRS draws no Status Line and Delay Diagnosis does not run."
       }
      },
@@ -384,11 +384,11 @@
     },
     "start": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
     },
     "finish": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
      "description": "A milestone has the same start and finish."
     },
     "taskGroupId": {
@@ -493,16 +493,16 @@
       },
       "start": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
       },
       "finish": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
        "description": "A milestone has the same start and finish."
       },
       "deadline": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
       },
       "parentTaskUid": {
        "type": "integer",
@@ -598,20 +598,20 @@
     },
     "actualStart": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
     },
     "stop": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
      "description": "GRS removes stop when GRS finishes the task; actualFinish then holds the end."
     },
     "resume": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
     },
     "actualFinish": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
      "description": "A percentComplete of 100 does not mean finished."
     }
    },
@@ -689,16 +689,16 @@
      "properties": {
       "actualStart": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
       },
       "actualFinish": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
        "description": "A percentComplete of 100 does not mean finished."
       },
       "stop": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
        "description": "GRS removes stop when GRS finishes the task; actualFinish then holds the end."
       },
       "passthroughActualDuration": {
@@ -1974,11 +1974,11 @@
        },
        "fromDate": {
         "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
        },
        "toDate": {
         "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
        },
        "dayWorking": {
         "type": "boolean"
@@ -2262,7 +2262,7 @@
       },
       "dateTime": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
       },
       "taskGroupId": {
        "type": "string",
@@ -2441,7 +2441,7 @@
         },
         "dateTime": {
          "type": "string",
-         "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
         },
         "taskGroupId": {
          "type": "string",
@@ -3094,12 +3094,12 @@
     },
     "firstDay": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
      "description": "The first day that the Highlight Box covers, as a day in the time zone of scheduleData.scheduleDataTimeZone."
     },
     "lastDay": {
      "type": "string",
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
     },
     "firstTaskGroupId": {
      "type": "string",
@@ -3160,12 +3160,12 @@
      "properties": {
       "firstDay": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$",
        "description": "The first day that the Highlight Box covers, as a day in the time zone of scheduleData.scheduleDataTimeZone."
       },
       "lastDay": {
        "type": "string",
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
       },
       "firstTaskGroupId": {
        "type": "string",
@@ -3784,11 +3784,11 @@
         },
         "firstDay": {
          "type": "string",
-         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
         },
         "lastDay": {
          "type": "string",
-         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
         }
        },
        "additionalProperties": false,
@@ -3857,7 +3857,7 @@
         },
         "leftEdgeDay": {
          "type": "string",
-         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
         },
         "leftEdgeDayOffsetPercent": {
          "type": "number",
@@ -4095,11 +4095,11 @@
              },
              "firstDay": {
               "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
              },
              "lastDay": {
               "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
              }
             },
             "required": [
@@ -4352,11 +4352,11 @@
              },
              "firstDay": {
               "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
              },
              "lastDay": {
               "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
              }
             },
             "required": [
@@ -4604,11 +4604,11 @@
              },
              "firstDay": {
               "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
              },
              "lastDay": {
               "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))?$"
              }
             },
             "required": [

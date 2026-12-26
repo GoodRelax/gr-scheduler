@@ -95,6 +95,23 @@ function essence(node: Json, withoutNull = false): Json {
   return out
 }
 
+// Spec: IMPS-764
+// Why: a command reads a date-time and a day the way every entrance does -- a Z or an offset up to 14:00 and fractional seconds,
+// which GRS converts and drops -- so the command schema widens the document's written form and nothing else.
+const DOCUMENT_DATE_TIME = '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$'
+const DOCUMENT_DAY = '^\\d{4}-\\d{2}-\\d{2}$'
+const OFFSET = '(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))'
+const COMMAND_READS: Readonly<Record<string, string>> = {
+  [DOCUMENT_DATE_TIME]: `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?${OFFSET}?$`,
+  [DOCUMENT_DAY]: `^\\d{4}-\\d{2}-\\d{2}${OFFSET}?$`,
+}
+
+function asCommandReads(shape: Json): Json {
+  const pattern = shape['pattern']
+  if (typeof pattern !== 'string' || COMMAND_READS[pattern] === undefined) return shape
+  return { ...shape, pattern: COMMAND_READS[pattern] }
+}
+
 function columnSchema(writes: string): Json {
   const [entity = '', ...path] = writes.split('.')
   if (path.length === 0) return SETTING_DEFS[writes] ?? {}
@@ -231,9 +248,49 @@ describe('a value that writes a document column takes that column\'s shape in th
     (_label, writes, name, path, value) => {
       let node: Json = alternativesOf(name)[0] ?? {}
       for (const step of path) node = propertiesOf(node)[step] ?? {}
-      expect(essence(node)).toEqual(essence(columnSchema(writes ?? ''), value.nonNull))
+      expect(essence(node)).toEqual(asCommandReads(essence(columnSchema(writes ?? ''), value.nonNull)))
     },
   )
+})
+
+// Spec: IMPS-764, IV-14
+describe('a command date-time and day take what the conversion reads and refuse what it cannot read', () => {
+  const dateTime = new RegExp(COMMAND_READS[DOCUMENT_DATE_TIME] ?? '')
+  const day = new RegExp(COMMAND_READS[DOCUMENT_DAY] ?? '')
+
+  it.each([
+    '2027-01-04T09:00:00',
+    '2027-01-04T09:00:00Z',
+    '2027-01-04T09:00:00+05:30',
+    '2027-01-04T09:00:00+0545',
+    '2027-01-12T09:00:00-08:00',
+    '2027-01-04T09:00:00.500',
+    '2027-01-04T09:00:00.5+09:00',
+    '2027-01-04T09:00:00+14:00',
+  ])('a date-time %s is taken', (text) => {
+    expect(dateTime.test(text)).toBe(true)
+  })
+
+  it.each([
+    '2027-01-04T09:00:00+25:00',
+    '2027-01-04T09:00:00+09:60',
+    '2027-01-04T09:00:00+14:30',
+    '2027-01-04T09:00:00z',
+    '2027-01-04T09:00+09:00',
+    '2027-01-04 09:00:00',
+  ])('a date-time %s is refused', (text) => {
+    expect(dateTime.test(text)).toBe(false)
+  })
+
+  it('a day takes a written day with or without an offset and refuses a time or a broken offset', () => {
+    expect(['2027-01-18', '2027-01-18Z', '2027-01-18-08:00'].every((text) => day.test(text))).toBe(true)
+    expect(['2027-01-18T00:00:00', '2027-01-18+25:00'].some((text) => day.test(text))).toBe(false)
+  })
+
+  it('every command date-time and day in the published schema is one of the two read forms', () => {
+    const patterns = new Set([...JSON.stringify(COMMANDS_SCHEMA).matchAll(/"pattern":"(\^\\\\d\{4\}[^"]*)"/g)].map((one) => JSON.parse(`"${one[1]}"`) as string))
+    expect([...patterns].sort()).toEqual(Object.values(COMMAND_READS).sort())
+  })
 })
 
 describe('the published input refuses a command whose shape is off (schema level; the runtime refusal is DFC-2856)', () => {
