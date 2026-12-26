@@ -85,7 +85,8 @@ export function releaseProblems(notes, versions) {
     if (value !== newest.compact) out.push(`${where} is ${JSON.stringify(value)}, not the newest release ${newest.compact}`)
   }
   const english = `Version \`${newest.compact}\`, tag \`${newest.tag}\``
-  const japanese = `版 \`${newest.compact}\`、タグ \`${newest.tag}\``
+  // Why: README-ja.md writes the word バージョン for a version (JDG-4658); the line is read word for word.
+  const japanese = `バージョン \`${newest.compact}\`、タグ \`${newest.tag}\``
   if (!versions.readme.includes(english)) out.push(`README.md does not say: ${english}`)
   if (!versions.readmeJa.includes(japanese)) out.push(`README-ja.md does not say: ${japanese}`)
   return out
@@ -159,11 +160,14 @@ function selfTestProblems() {
   const good = {
     numbers: { 'package.json version': '20261019T022508Z' },
     readme: 'Version `20261019T022508Z`, tag `Alpha-20261019T022508Z`',
-    readmeJa: '版 `20261019T022508Z`、タグ `Alpha-20261019T022508Z`',
+    readmeJa: 'バージョン `20261019T022508Z`、タグ `Alpha-20261019T022508Z`',
   }
   if (releaseProblems(notes, good).length !== 0) out.push('self-test: matching release versions are red')
   if (releaseProblems(notes, { ...good, numbers: { 'package.json version': '0.0.0' } }).length !== 1) {
     out.push('self-test: a planted package.json mismatch is not found')
+  }
+  if (releaseProblems(notes, { ...good, readmeJa: '版 `20261019T022508Z`、タグ `Alpha-20261019T022508Z`' }).length !== 1) {
+    out.push('self-test: README-ja.md with the retired word 版 is not found (JDG-4658)')
   }
   return out
 }

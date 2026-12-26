@@ -1,0 +1,14 @@
+# check 108: pronouns of the outward texts per file (path TAB count; JDG-4586). Lower only; rebuild with --update (see the script).
+docs/about/index.html	3
+docs/download/index.html	1
+docs/release-notes/Alpha-20261019T022508Z-ja.md	7
+docs/release-notes/Alpha-20261019T022508Z.md	41
+docs/release-notes/Alpha-20261031T105821Z-ja.md	6
+docs/release-notes/Alpha-20261031T105821Z.md	39
+docs/release-notes/Beta-20261220T190632Z-ja.md	2
+docs/release-notes/Beta-20261220T190632Z.md	2
+docs/spec/_source/agent-api-members.json	46
+docs/spec/_source/display-words.json	13
+docs/spec/_source/grs-document.schema.json	1
+src/framework/mcp-relay-server/page-admission.ts	1
+tools/grs-json-converter/spec/grs-json-converter-spec-ja.md	2

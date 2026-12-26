@@ -14,7 +14,7 @@ HTML ファイル 1 つで動くガントチャートの日程管理ツールで
 
 ## 状態: β 版
 
-- 版 `20261220T190632Z`、タグ `Beta-20261220T190632Z`（2026-12-20）。
+- バージョン `20261220T190632Z`、タグ `Beta-20261220T190632Z`（2026-12-20）。
 - 今のバージョンでできること・分かっている制約・インストール方法は、[リリースノート](docs/release-notes/Beta-20261220T190632Z-ja.md) と [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases) を見てください。
 - 残っている項目は [引継書](docs/development-records/handoff.md) と [変更要求](change-request/) にあります。
 - GRS は、GRS JSON のバージョンの 1 つ目の数が、動いている GRS の知るバージョンと違うファイルを断ります。使っているバージョンの `GRS.html` を、ファイルと一緒に残しておいてください。
