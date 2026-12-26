@@ -563,7 +563,7 @@ function taskGroupHeldStill(
   if (!(willBe > 0) || (willBe === on.y && vertical.depth === on.depth)) return NO_TASK_GROUP_HELD
   const seat = scrolledAnchor(context, 0, 0)
   const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
-  // Trap: lay the candidate out at the new zoomX too: lanes follow horizontal overlap (ST-2, ST-3).
+  // Trap: lay the candidate out at the new zoomX too: Stack Tiers follow horizontal overlap (ST-2, ST-3).
   const laid = laidAtZoomOf(
     context,
     {

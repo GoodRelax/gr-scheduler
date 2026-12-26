@@ -1,4 +1,4 @@
-// File: ScreenRenderer: the panel dividers, the scrollbar lanes and the wholes they span (GR-21) of ScreenView's frame.
+// File: ScreenRenderer: the panel dividers, the Scroll Tracks and the wholes they span (GR-21) of ScreenView's frame.
 // @unit      UF-61   (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure

@@ -65,7 +65,7 @@ export function drawnEdgeOverhangOf(shapeKind: ShapeKind, outlineWidth: number):
 }
 
 // Spec: VG-5, LF-2, LF-3, S-39
-// Why: a lane with no outline named (an empty lane, the rectangle floor) is laid at the S-39 width (unnamedOutlineWidthOf).
+// Why: a Stack Tier with no outline named (an empty Stack Tier, the rectangle floor) is laid at the S-39 width (unnamedOutlineWidthOf).
 /** @purity pure */
 export function drawnExtentOf(
   shapeKind: ShapeKind,
