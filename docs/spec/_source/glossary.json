@@ -30222,7 +30222,7 @@
    },
    "definition": {
     "en": "The key of the column: the name GRS JSON stores the column under (for example taskName); isChecked for the check column of a row.",
-    "ja": "列の鍵。GRS JSON がその列を保存する名（例 taskName）。行のチェックの列は isChecked。"
+    "ja": "列の鍵。GRS JSON が列を保存する名（例 taskName）。行のチェックの列は isChecked。"
    },
    "renames": [
     {

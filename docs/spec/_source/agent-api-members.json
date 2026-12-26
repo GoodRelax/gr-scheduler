@@ -80,7 +80,7 @@
    "ja": [
     "取次が自分で拒むときの答えの `what` の文である（表 T-035 の `AG-12`、`_assets/design-mcp-relay.md` の 5）。",
     "読むのは AI なので英語で書き、1 つの文字列を 1 文として空白で繋ぐ。",
-    "波括弧の名（`{pageUrl}`・`{member}`・`{seconds}`・`{fileName}`・`{backupFilePath}`）は、取次がその時の値で埋める。"
+    "波括弧の名（`{pageUrl}`・`{member}`・`{seconds}`・`{fileName}`・`{backupFilePath}`）は、取次が断りの文を返す時点の値で埋める。"
    ]
   },
   "pageNotConnected": {
@@ -117,7 +117,7 @@
    "ja": [
     "取次が道具の答えに 1 度だけ添える注の文である（表 T-035 の `AG-12` の ②、`_assets/design-mcp-relay.md` の 3.1、CR-916）。",
     "読むのは AI なので英語で書き、1 つの文字列を 1 文として空白で繋ぐ。",
-    "波括弧の名（`{time}`・`{address}`）は、取次がその時の値で埋める —— `{address}` は鍵を除いたアドレスである。",
+    "波括弧の名（`{time}`・`{address}`）は、取次が注を添える時点の値で埋める —— `{address}` は鍵を除いたアドレスである。",
     "文は持ち主が BGQA84 の問 1 で選んだ a のままである。"
    ]
   },
@@ -318,7 +318,7 @@
       "name": "defs",
       "type": "readonly string[]",
       "meaning": {
-       "ja": "返す定義の名（スキーマの `$defs` の名、例 `Task`・`PredecessorLink`）—— 渡せばその定義だけを返す",
+       "ja": "返す定義の名（スキーマの `$defs` の名、例 `Task`・`PredecessorLink`）—— 渡せば、名を挙げた定義だけを返す",
        "en": "Names of definitions to return, as named in the schema's $defs (for example Task, PredecessorLink); readSchema returns only the named definitions"
       }
      },
@@ -377,7 +377,7 @@
       "type": "boolean",
       "meaning": {
        "ja": "MSPDI の持ち越しの欄（スケジュールデータの群 `passthroughCalendars`・`passthroughTasks`・`passthroughResources`・`passthroughAssignments` と、要素ごとの `grs.passthrough`）を含めるか —— 省けば `false` で、答えはどれも持たない（文書は持ち続ける、CR-919）",
-       "en": "Whether to keep the data GRS carries over from MSPDI unread: the scheduleData groups passthroughCalendars, passthroughTasks, passthroughResources and passthroughAssignments, and the grs.passthrough key of each element. false when omitted; the answer then has none of them, though the document keeps them"
+       "en": "Whether to keep the data GRS carries over from MSPDI unread: the scheduleData groups passthroughCalendars, passthroughTasks, passthroughResources and passthroughAssignments, and the grs.passthrough key of each element. false when omitted; the answer then has none of the pass-through groups and keys, though the document keeps the pass-through groups and keys"
       }
      },
      {
@@ -404,7 +404,7 @@
       "ルートの 3 群すべてを含む。",
       "⭐ 既定では MSPDI の持ち越しの欄（`passthrough` で始まる群と、`grs.passthrough`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
       "GRS で作った文書では持ち越しの欄の多くが空なので、減り方はずっと小さい。",
-      "`taskUids` が空でなければ、タスクに属する 3 つの群（`tasks`・`assignments`・`baselineTasks`）をそのタスクだけにする。",
+      "`taskUids` が空でなければ、タスクに属する 3 つの群（`tasks`・`assignments`・`baselineTasks`）を、`taskUids` が挙げたタスクだけにする。",
       "タスクグループの一覧だけ（id・名・親・順）を読むには `parts` に `taskGroups` だけを渡す —— タスク・暦・担当は付いてこない（利用者 2026-10-19）"
      ],
      "en": [
@@ -668,12 +668,12 @@
       "画面の値も文書も書かない。",
       "正確な遅延の解析（信用できない値・ボトルネック・ボトルネック経路）はこの命令が返す。",
       "`readSearchRows`（`AM-25`）の遅れは基準日との比べだけである",
-      "量はすべて稼働の分である —— `dependencyDelayMinutes` は先行タスクに押された開始の遅れ、`internalDelayMinutes` は開始に予定の長さを足した時より見込みの終了が遅れる分（親タスクは 0）、`delayContributionMinutes` はそのタスクが末端のタスク（マイルストーンと後続の無いタスク）の遅れに占める分を、届く `reachedEndTaskCount` 個の末端について足したもの（表 T-314 の `DQ-2` 〜 `DQ-4`）。",
-      "`endTaskDelays` は末端のタスクごとに、`endTaskDelayMinutes`（見込みの終了が予定の終了より遅れる分）と `delayContributions`（その遅れを生んだタスクと分）を持つ。",
+      "量はすべて稼働の分である —— `dependencyDelayMinutes` は先行タスクに押された開始の遅れ、`internalDelayMinutes` は開始に予定の長さを足した時より見込みの終了が遅れる分（親タスクは 0）、`delayContributionMinutes` は各タスクが末端のタスク（マイルストーンと後続の無いタスク）の遅れに占める分を、届く `reachedEndTaskCount` 個の末端について足したもの（表 T-314 の `DQ-2` 〜 `DQ-4`）。",
+      "`endTaskDelays` は末端のタスクごとに、`endTaskDelayMinutes`（見込みの終了が予定の終了より遅れる分）と `delayContributions`（`endTaskDelayMinutes` の遅れを生んだタスクと、タスクごとの分）を持つ。",
       "日に直すには文書の `Project.minutesPerDay`（空なら既定の値 —— 文書のスキーマの説明が持つ）で割る —— 画面は遅延寄与を切り上げた日で出す。",
       "`diagnosisBlockers` は診断が止まった所の並びであり、原因のタスク 1 つに 1 つ置く —— `causeType` は止まった訳（`contradiction` 値が矛盾するタスク、`derivedParentUndetermined` 親を導けないタスク、`milestoneWithoutPredecessor` 依存線の無いマイルストーン —— 表 T-316 の `DW-1`〜`DW-3`）、`causeTaskUid` は原因のタスク、`stoppedTaskUids` は診断しなかったタスク（原因が先頭）である。",
       "同じ `causeType` の診断阻害は `causeTaskUid` で見分ける —— 依存線が循環したタスクのように、`stoppedTaskUids` が同じ並びになることがある。",
-      "タスクグループの先頭のマイルストーン（そのタスクグループに、それより前の日に始まるタスクが無いもの）は日程の起点であり、先行が無くても診断阻害にしない（表 T-316 の `DW-3`、CR-817）。",
+      "タスクグループの先頭のマイルストーン（同じタスクグループに、マイルストーンの日より前に始まるタスクが無いもの）は日程の起点であり、先行が無くても診断阻害にしない（表 T-316 の `DW-3`、CR-817）。",
       "`delays` は基準日に対して遅れた `Task` を 1 つに 1 つ並べる —— `taskUid`、`delayWorkingDays`（遅れの稼働日）、`progressStatus`（`inProgress` 進行中のまま予定の終了を過ぎた、`notStarted` 未着手のまま予定の開始を過ぎた、`suspendedWithResumeDate` 中断のまま再開予定を過ぎた —— 表 T-021b の `DL-1` 〜 `DL-3`）。",
       "`diagnosisMarks` は `Task` ごとの診断の印であり、`taskUid` と `diagnosisMark`（`unreliable` 信用できない・要修正、`bottleneck` ボトルネック、`bottleneckPath` ボトルネック経路、`delay` 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`）を持つ。",
       "`findings` の `findingType` は矛盾・疑義・記載漏れを言い、`findingReason` は観点の名である（JDG-3285 —— 値に行 ID を出さない）。",
@@ -868,7 +868,7 @@
       "`expectedStamp` が今の刻印と違えば `staleStamp` で拒む（`AG-2`）。",
       "⭐ 戻す段を書いたのが呼んだ書き手（表 T-229 の `ED-2`）でなければ `notOwnEdit` で拒む —— AI が人の編集を黙って戻さない。",
       "`focusTask`（`AM-16`）がタスクグループを展開したときは、それが呼んだ書き手の 1 段になる —— タスクを作ってから `focusTask` を呼んだ後は、1 回目の `undoEdit` が展開を戻し、2 回目が作成を戻す。",
-      "縦のズーム（`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo`）は履歴の段にならない —— ただし、ズームインで `hiddenUntilZoomIn` のタスクグループが出たときは、そのタスクグループの書き込みを 1 段にする（表 T-262 の `ZE-12`、JDG-3676）。"
+      "縦のズーム（`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo`）は履歴の段にならない —— ただし、ズームインで `hiddenUntilZoomIn` のタスクグループが出たときは、出たタスクグループの書き込みを 1 段にする（表 T-262 の `ZE-12`、JDG-3676）。"
      ],
      "en": [
       "Undoes the newest step of the edit history, but only a step you wrote yourself; a step the person wrote is refused with notOwnEdit.",
@@ -1891,7 +1891,7 @@
      {
       "type": "'actualFinishBeforeActualStart'",
       "meaning": {
-       "ja": "（文書の欠陥）タスクの実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）が実績の始まり（`actualStart`）より前（表 T-220 の `IV-21`、JDG-4473、CR-919）"
+       "ja": "（文書の欠陥）タスクの実績の最後の日（完了なら `actualFinish`、完了でなければ `stop`）が実績の始まり（`actualStart`）より前（表 T-220 の `IV-21`、JDG-4473、CR-919）"
       }
      },
      {
@@ -2584,7 +2584,7 @@
       "name": "columnKey",
       "type": "string",
       "meaning": {
-       "ja": "列の鍵 —— GRS JSON がその列を保存する名（列のフィルターの `column` と同じ値、表 T-331 の `SQ-1` なら `taskName`）、行のチェックの列は `isChecked`（JDG-3285）"
+       "ja": "列の鍵 —— GRS JSON が列を保存する名（列のフィルターの `column` と同じ値、表 T-331 の `SQ-1` なら `taskName`）、行のチェックの列は `isChecked`（JDG-3285）"
       }
      },
      {
@@ -3074,7 +3074,7 @@
       "name": "delayContributionMinutes",
       "type": "number",
       "meaning": {
-       "ja": "そのタスクが末端のタスクの遅れに占める分を、届く末端について足したもの（稼働の分、`DQ-4`、JDG-3473）"
+       "ja": "`taskUid` のタスクが末端のタスクの遅れに占める分を、届く末端について足したもの（稼働の分、`DQ-4`、JDG-3473）"
       }
      },
      {
@@ -3127,7 +3127,7 @@
       "name": "delayContributionMinutes",
       "type": "number",
       "meaning": {
-       "ja": "そのタスクが末端のタスクの遅れに占める分を、届く末端について足したもの（稼働の分、`DQ-4`、JDG-3473）"
+       "ja": "`taskUid` のタスクが末端のタスクの遅れに占める分を、届く末端について足したもの（稼働の分、`DQ-4`、JDG-3473）"
       }
      },
      {
@@ -3180,7 +3180,7 @@
       "name": "delayContributions",
       "type": "readonly DelayContribution[]",
       "meaning": {
-       "ja": "その遅れを生んだタスクと分（`AV-29`）"
+       "ja": "`endTaskDelayMinutes` の遅れを生んだタスクと分（`AV-29`）"
       }
      }
     ],
@@ -3205,7 +3205,7 @@
       "name": "delayContributionMinutes",
       "type": "number",
       "meaning": {
-       "ja": "そのタスクが生んだ分（稼働の分）"
+       "ja": "`taskUid` のタスクが生んだ分（稼働の分）"
       }
      }
     ],

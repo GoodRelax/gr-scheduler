@@ -5799,7 +5799,7 @@
      "name": "storedColumnOf",
      "note": {
       "ja": [
-       "表の列の行 ID から、`GRS JSON` がその列を保存する名（列のフィルターの `column`）を返す。",
+       "表の列の行 ID から、`GRS JSON` が列を保存する名（列のフィルターの `column`）を返す。",
        "保存しない修正の表の列は、行 ID のまま返す。",
        "`Agent API` の列の鍵（表 T-400 の `AV-17` の `columnKey`）を組むために読む（CR-919）"
       ]
