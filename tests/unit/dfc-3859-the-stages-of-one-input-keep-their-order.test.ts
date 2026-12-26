@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 // Trap: frame-loop.ts is evaluated before input-reception.ts; the other order leaves cycle constants undefined.
 import '../../src/framework/single-html-shell/frame-loop'
-import type { FrameLoopParts, FrameValues } from '../../src/framework/single-html-shell/frame-loop'
+import type { FrameLoopParts, FrameValues, ScreenLink } from '../../src/framework/single-html-shell/frame-loop'
 import { receiveInput } from '../../src/framework/single-html-shell/input-reception'
 import { underPointerHoldOf } from '../../src/framework/single-html-shell/under-pointer-hold'
 import { parentTaskHoldOf } from '../../src/framework/single-html-shell/parent-task-hold'
@@ -22,7 +22,6 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import type { ScreenLink } from '../../src/framework/single-html-shell/screen-session-queries'
 import { G, MODS, barOf, centerOf, emptyPoint, pointerAt, sceneOf, type Loose, type Scene } from './cr-631-scene'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')

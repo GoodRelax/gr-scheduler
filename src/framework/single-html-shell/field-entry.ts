@@ -3,8 +3,9 @@
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { ScreenSession, SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import { fieldFocusWantedIn, type ScreenSession, type SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
+  KEY,
   commandFromFieldCommit,
   screenEventFromFieldCommit,
   type HumanInput,
@@ -24,10 +25,12 @@ import {
   CONFIRMATION_MANNER,
   WORKING_TIMES_UNLIKE_DAY_REASON,
 } from './outcome-notices-and-questions'
-import { FIELD_FOCUS_WITHDRAWING_KEYS, fieldFocusWantedIn } from './screen-session-queries'
 
 export const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' }
 export const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' }
+
+// Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
+export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab'])
 
 const TASK_NAME_FIELD_ROW = 'PR-1'
 
@@ -141,7 +144,6 @@ export function tryWantedFieldBeforeInput(
   else fieldFocusRetries.focusWantedField(hands.screen.focusPropertyField)
 }
 
-// Spec: IN-5a
 /** @purity semi-pure-mutable */
 export function isFieldFocusWanted(hands: FieldEntryHands): boolean {
   return fieldFocusWantedIn(hands.readSession()) !== null && hands.screen?.focusPropertyField !== undefined

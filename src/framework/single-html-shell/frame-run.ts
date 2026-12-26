@@ -22,11 +22,21 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { settingsOf } from '../../use-case/edit-document/edit-document'
-import type {
-  ScreenSession,
-  ScreenValues,
-  SearchPanelSession,
-  SessionEvent,
+import {
+  dualCursorFollowingIn,
+  importReportLinesIn,
+  isAgentApiEnabledIn,
+  isRecordingInteractionsIn,
+  landedLinkIn,
+  mergeReviewIn,
+  panelShowingIn,
+  questionIn,
+  selectedObjectsIn,
+  standingNoticesIn,
+  type ScreenSession,
+  type ScreenValues,
+  type SearchPanelSession,
+  type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import {
@@ -35,10 +45,12 @@ import {
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
+  SEARCH_PANEL_SURFACE,
   displayLanguageOf,
   drawnTaskGroupBoxesOf,
   horizontalWholeOf,
   panelFaceOf,
+  raisedNoticesOf,
   rulerWeekdayWords,
   screenViewFromRegions,
   scrollExtentOf,
@@ -58,20 +70,6 @@ import type { ResourceListWindow } from './resource-list-window'
 import { recordFrame } from './interaction-record'
 import { readInstantOfWrite } from './clock-readers'
 import { STACK_SAFETY_CAP_REASON } from './outcome-notices-and-questions'
-import {
-  dualCursorFollowingIn,
-  importReportLinesIn,
-  isAgentApiEnabledIn,
-  isRecordingInteractionsIn,
-  landedLinkIn,
-  mergeReviewIn,
-  panelShowingIn,
-  questionIn,
-  raisedNoticesOf,
-  selectedObjectsIn,
-  standingNoticesIn,
-} from './screen-session-queries'
-import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
 import { isSameScreenRegions, isSameSettingsApartFrom, type LentDocumentLayout } from './drawn-picture-hold'
 import { applyHeldZoomNotches } from './input-reception'
 import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'

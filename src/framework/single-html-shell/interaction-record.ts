@@ -4,18 +4,18 @@
 // @purity    non-pure
 
 import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { HumanInput } from '../../adapter/input-command-translator/input-command-translator'
-import { writeClipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
-import type { FrameLoopHands } from './frame-loop'
-import { readMonotonicMs } from './clock-readers'
 import {
   dualCursorFollowingIn,
   isQuestionAskedIn,
   isRecordingInteractionsIn,
   panelShowingIn,
   standingNoticesIn,
-} from './screen-session-queries'
+  type ScreenSession,
+} from '../../use-case/advance-screen-session/advance-screen-session'
+import type { HumanInput } from '../../adapter/input-command-translator/input-command-translator'
+import { writeClipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
+import type { FrameLoopHands } from './frame-loop'
+import { readMonotonicMs } from './clock-readers'
 
 // Trap: the dash the record already writes for an empty value; IR-2's third value of S-99h is none.
 const UNREAD_IN_RECORD = '-'

@@ -30,7 +30,7 @@ import { COPY_REFUSED_REASON } from './outcome-notices-and-questions'
 import { jumpToSearchHit } from './search-hit-jump'
 import type { FrameLoopHands, FrameLoopParts } from './frame-loop'
 
-export { DELAY_DIAGNOSTICS_REPORT_SURFACE } from './screen-session-queries'
+export { DELAY_DIAGNOSTICS_REPORT_SURFACE } from '../../adapter/screen-renderer/screen-renderer'
 
 const COPY_ENTRY: IconId = 'IC-108'
 const EXPORT_ENTRY: IconId = 'IC-140'

@@ -4,7 +4,10 @@
 // @purity    non-pure
 
 import {
+  NO_OBJECTS_SELECTED,
   calendarCommandOf,
+  isFlowSurface,
+  selectedObjectsIn,
   type FileFlowImportAnswer,
   type FileFlowOpenRoute,
   type FileFlowOwedAction,
@@ -25,7 +28,6 @@ import type { CarriedFixBundle } from './document-file-flow'
 import { askTimeShift, askWholeScheduleShift, baseChangeCommandsOf, issueCalendarCommand, noteChoiceMoved } from './field-entry'
 import { matchWatermarkUnlock } from './watermark-unlock'
 import { BROWSER_STORAGE_REFUSED_REASON, PAGE_VERSION_QUESTION_ASKED, RELAY_VERSION_QUESTION_ASKED } from './outcome-notices-and-questions'
-import { NO_OBJECTS_SELECTED, isFlowSurface, selectedObjectsIn } from './screen-session-queries'
 import { SELECTION_CLEARED, carryOutAction, carryOutOwedAction, repeatHeldEntry } from './action-carry-out'
 import { writeDocument } from './document-write-gate'
 

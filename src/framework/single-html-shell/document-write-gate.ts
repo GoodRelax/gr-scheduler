@@ -29,6 +29,11 @@ import {
 import { listsOf, type SettingsLimits } from '../../use-case/edit-document/edit-document'
 import {
   chosenResourcePruningOf,
+  isChangingDocumentIn,
+  isDeliveringNoticesIn,
+  isEditingFieldIn,
+  isQuestionAskedIn,
+  selectedObjectsIn,
   type ScreenSession,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -38,13 +43,6 @@ import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-re
 import { drainFieldEditNotices, noteChoiceMoved } from './field-entry'
 import { readInstantOfWrite } from './clock-readers'
 import { RECOUNTED_PERCENT_COMPLETE_REASON, reasonOfWriteRefusal } from './outcome-notices-and-questions'
-import {
-  isChangingDocumentIn,
-  isDeliveringNoticesIn,
-  isEditingFieldIn,
-  isQuestionAskedIn,
-  selectedObjectsIn,
-} from './screen-session-queries'
 import { showDelayDiagnostics } from './delay-diagnostics-hold'
 import { scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
 import type { AgentApiWiring, FrameLoopHands, FrameLoopParts, FrameValues } from './frame-loop'

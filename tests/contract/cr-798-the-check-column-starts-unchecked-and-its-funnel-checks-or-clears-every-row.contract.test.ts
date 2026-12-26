@@ -33,7 +33,8 @@ import type { ResourceTableWindow, TaskTableWindow } from '../../src/entity/docu
 import type { DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { drawnTaskUidsOf, shownTasksHoldOf } from '../../src/framework/single-html-shell/shown-tasks-hold'
+import { drawnTaskUidsOf } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { shownTasksHoldOf } from '../../src/framework/single-html-shell/shown-tasks-hold'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
 import {
   NO_ROW_CHECKED,

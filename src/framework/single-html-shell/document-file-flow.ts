@@ -34,6 +34,7 @@ import type {
 import {
   NOTICE_DISPLAY_OF_REASON,
   NOTICE_WORDS_ROW_OF_REASON,
+  OPEN_CHOOSER_ROW,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { importDocument, type ImportRequest, type OpenChoice } from '../../use-case/import-document/import-document'
 import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
@@ -94,7 +95,6 @@ import {
   noticeReasonOfRefusals,
   overwriteQuestionAskersOf,
 } from './outcome-notices-and-questions'
-import { OPEN_CHOOSER_ROW } from './screen-session-queries'
 import {
   decodedDocument,
   withTaskSubtreesDropped,

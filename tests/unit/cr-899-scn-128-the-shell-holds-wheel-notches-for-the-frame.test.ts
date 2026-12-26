@@ -5,11 +5,10 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { HumanInput, InputModifiers } from '../../src/adapter/input-command-translator/input-command-translator'
-import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
+import { SEARCH_PANEL_SURFACE, type ScreenPart, type ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { zoomStepAndBounds } from '../../src/framework/single-html-shell/view-place'
-import { SEARCH_PANEL_SURFACE } from '../../src/framework/single-html-shell/screen-session-queries'
 
 const laidOut = vi.hoisted(() => ({ callers: [] as string[] }))
 
