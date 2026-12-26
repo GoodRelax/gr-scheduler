@@ -1018,6 +1018,8 @@ function onEscapePressed(values: ScreenValues, event: EventOf<'escapePressed'>):
   return unchanged(values)
 }
 
+// Why: the press translation (screen-state-input.ts) carries shapeKind with taskShapeArmed and glyph with
+// milestoneShapeArmed every time; the carried fields are nullable only because the event table is generated whole (RVF-50).
 /** @purity pure */
 function required<T>(value: T | null, name: string): T {
   if (value === null) throw new RangeError(`armEntryPressed carries no ${name}`)

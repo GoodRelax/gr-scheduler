@@ -95,19 +95,9 @@ export function readXml(text: string): XmlReading {
       break
     }
     if (open > foundAt) {
-      const raw = text.slice(foundAt, open)
-      const frame = stack[stack.length - 1]
-      if (frame === undefined) {
-        if (raw.trim() !== '') {
-          return { ok: false, fault: mspdiFault('', 'character data outside the root element') }
-        }
-      } else {
-        const decoded = decodedText(raw)
-        if (decoded === null) {
-          return { ok: false, fault: mspdiFault(where(), 'an entity reference this reader does not define') }
-        }
-        frame.texts.push(decoded)
-      }
+      const between = readTextBetween(text.slice(foundAt, open), stack)
+      if (!between.ok) return { ok: false, fault: between.fault }
+      if (between.text !== null) stack[stack.length - 1]?.texts.push(between.text)
     }
     foundAt = open
 
@@ -143,6 +133,23 @@ export function readXml(text: string): XmlReading {
   if (stack.length > 0) return { ok: false, fault: mspdiFault(where(), 'an element that was never closed') }
   if (root === null) return { ok: false, fault: mspdiFault('', 'no element at all') }
   return { ok: true, root, rootNamespace }
+}
+
+type TextReading =
+  | { readonly ok: true; readonly text: string | null }
+  | { readonly ok: false; readonly fault: MspdiFault }
+
+// Why: outside the root element only white space may stand between tags; inside it the text is decoded for the open
+// element (null: nothing to keep).
+// Spec: FR-023
+/** @purity pure */
+function readTextBetween(raw: string, stack: readonly OpenElement[]): TextReading {
+  if (stack[stack.length - 1] === undefined) {
+    return raw.trim() === '' ? { ok: true, text: null } : { ok: false, fault: mspdiFault('', 'character data outside the root element') }
+  }
+  const decoded = decodedText(raw)
+  if (decoded === null) return { ok: false, fault: mspdiFault(pathOf(stack, stack.length), 'an entity reference this reader does not define') }
+  return { ok: true, text: decoded }
 }
 
 type MarkupReading =
