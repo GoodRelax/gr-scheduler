@@ -110,6 +110,7 @@
 | `spec-ch4-03.md` | 表 T-369 の `FO-15` に英語の単数の名（#21） |
 | `spec-ch4-11.md` | `IMPS-735` が `FO-15` の名を指す（Reviewer の M7）。試験 `cr-755` の引用も同じ文に。表 T-606 に `IMPS-2116`（曜日の行に書いた例外日と、例外日の書き出し）と RATIONALE の 7 行 |
 | MSPDI の 0 だけの小数秒（BOSS-Coordinator の決め） | `IMPS-764` に `.000` を落として読む文と、落とした小数秒を書かない文。`IV-14` の MSPDI の小数秒の文。`IMPS-2110` に MSPDI の 0 でない小数秒を `RS-112` で告げる文。`EX-4` の例外に同じ日時 |
+| `published-entries.json`（波 C1 の名） | 表 T-064 の `PI-1` に `offsetOrFractionTextOf`、`PI-37` に `DatePlace`・`DatePlaceEntity`・`OffsetDateValueTold`、`PI-13` に `ImportCandidate`・`ImportVerdict`（`SingleHtmlShell` の開く路が読む。どれも外の層から内の層を読む向きで、表 T-061 に合う） |
 | `spec-ch4-13.md`（追加） | `EX-4` の例外に `IMPS-2116`（M-5）、`IMPS-2108` の字を持たない要素と `Period` の上の端（M-6） |
 | `erd.json` | `AT-71` の意味の欄に `WeekDays/WeekDay`（`DayType` 0）からも読むこと（L-6）。生成物 `fig-erd-detail.md`。スキーマは変わらない |
 | `published-entries.json` | 表 T-064 の `PI-9` に `withLostLeaderLinesRemoved`（③ の 16）、`PI-1` に `rowsInTreeOrder`・`tasksInTreeOrder`（波 C4）。生成物 `tbl-published-entries.md` |
@@ -624,9 +625,9 @@ Feature: A date-time with an offset or fractional seconds is unreadable in GRS J
     Then GRS imports the file and the task starts at 2027-01-04T09:00:00
     And an MSPDI export writes the Start "2027-01-04T09:00:00"
 
-  Scenario: A working time with an offset is still read
-    Given a GRS JSON whose calendar working time runs from "08:00:00+09:00" to "17:00:00"
-    When the person opens the file
+  Scenario: The time-only reading still reads a working time with an offset
+    Given a document whose calendar holds a working time from "08:00:00+09:00" to "17:00:00"
+    When GRS reads the working hours of the calendar
     Then the working time runs from 08:00 to 17:00
 
 Feature: Exported pictures carry the build of the GRS that wrote them

@@ -153,7 +153,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `nextWorkingDay` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#nextWorkingDay` | PI-1 | 起点の**翌稼働日**。 |
 | `NoWorkingDayReached` | entry | class | `src/entity/document-model/schedule/working-calendar.ts#NoWorkingDayReached` | PI-1 | 例外の型 —— 稼働日を数える歩みが、受け入れる範囲（表 T-214）の中で稼働日に着かなかった |
 | `OffsetOrFractionText` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#OffsetOrFractionText` | -- | interface OffsetOrFractionText |
-| `offsetOrFractionTextOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#offsetOrFractionTextOf` | -- | function offsetOrFractionTextOf(text: StoredText): OffsetOrFractionText \| null |
+| `offsetOrFractionTextOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#offsetOrFractionTextOf` | PI-1 | 日時か日付の字が帯か小数秒を持ち、外せば読めるとき、外した字・帯の字・帯の UTC からの差（分）を答える。 |
 | `oppositeSideHexOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#oppositeSideHexOf` | -- | function oppositeSideHexOf(hex: string): string |
 | `Paint` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Paint` | PI-1 | 型。 |
 | `PaletteColor` | entry | type | `src/entity/document-model/schedule/stored-color.ts#PaletteColor` | -- | type PaletteColor = Extract<Color, { readonly type: 'palette' }> |
@@ -895,8 +895,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `hasNoWorkingWeekday` | entry | function | `src/use-case/validate-imported-document/validate-imported-document.ts#hasNoWorkingWeekday` | PI-13 | 文書の暦が稼働する曜日を 1 つも持たないか（`IV-17`）を答える —— 開いた文書と起動時の文書を、いまの文書にする前に断るための判じである（`FR-088`）。 |
-| `ImportCandidate` | entry | interface | `src/use-case/validate-imported-document/validate-imported-document.ts#ImportCandidate` | -- | interface ImportCandidate |
-| `ImportVerdict` | entry | type | `src/use-case/validate-imported-document/validate-imported-document.ts#ImportVerdict` | -- | type ImportVerdict = \| { readonly ok: true } \| { readonly ok: false; readonly refusals: readonly ValidationRefusal[] } const BYTES_PER_MEGABYTE = 1024 * 1024 |
+| `ImportCandidate` | entry | interface | `src/use-case/validate-imported-document/validate-imported-document.ts#ImportCandidate` | PI-13 | 型。 |
+| `ImportVerdict` | entry | type | `src/use-case/validate-imported-document/validate-imported-document.ts#ImportVerdict` | PI-13 | 型。 |
 | `validateImportedDocument` | entry | function | `src/use-case/validate-imported-document/validate-imported-document.ts#validateImportedDocument` | PI-13 | `FR-023` / `NFR-009` |
 | `ValidationRefusal` | entry | interface | `src/use-case/validate-imported-document/validate-imported-document.ts#ValidationRefusal` | -- | interface ValidationRefusal |
 
@@ -1940,8 +1940,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ConfirmationItem` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationItem` | -- | interface ConfirmationItem |
 | `converterAddress` | entry | function | `src/adapter/screen-renderer/notices.ts#converterAddress` | PI-37 | alpha の文書を beta へ変える変換のページの宛先 |
 | `dateEntryWidthOf` | entry | function | `src/adapter/screen-renderer/properties-panel.ts#dateEntryWidthOf` | PI-37 | 日付の欄（引数が偽）と、日付と時刻の欄（真）が要る幅を、字の大きさに対する倍率で答える（`FR-006`、`_assets/tbl-settings.md` の 表 T-206 の `S-589`・`S-590`）。 |
-| `DatePlace` | entry | interface | `src/adapter/screen-renderer/notices.ts#DatePlace` | -- | interface DatePlace |
-| `DatePlaceEntity` | entry | type | `src/adapter/screen-renderer/notices.ts#DatePlaceEntity` | -- | type DatePlaceEntity = 'task' \| 'milestone' \| 'project' \| 'commentBox' \| 'highlightBox' \| 'baselineTask' \| 'exceptionDay' |
+| `DatePlace` | entry | interface | `src/adapter/screen-renderer/notices.ts#DatePlace` | PI-37 | 型。 |
+| `DatePlaceEntity` | entry | type | `src/adapter/screen-renderer/notices.ts#DatePlaceEntity` | PI-37 | 型。 |
 | `DEFAULT_TASK_GROUP_NAME` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DEFAULT_TASK_GROUP_NAME` | PI-37 | タスクグループを既定の名前で立てるときの語。 |
 | `DEFAULT_WINDOW_PLACE` | entry | const | `src/adapter/screen-renderer/window-box.ts#DEFAULT_WINDOW_PLACE` | PI-37 | 覚えた位置も大きさも無いウィンドウの値 —— 既定の箱で描く（表 T-335 の `WB-1`・`WB-6`）。 |
 | `DELAY_DIAGNOSTICS_REPORT_EXTENSION` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DELAY_DIAGNOSTICS_REPORT_EXTENSION` | PI-37 | エクスポートするファイルの拡張子（表 T-024 の `IO-8`、表 T-346 の `RW-7`）。 |
@@ -2014,7 +2014,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MergeCandidateLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#MergeCandidateLine` | -- | interface MergeCandidateLine |
 | `nextSearchPanelTextSizeStep` | entry | function | `src/adapter/screen-renderer/search-panel.ts#nextSearchPanelTextSizeStep` | PI-37 | `IC-127` の押下で、字の大きさの段を表 T-333 の並びの次へ進める（末尾の次は先頭 —— `FR-151` の 表 T-330 の `SV-16`） |
 | `Notice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Notice` | -- | interface Notice extends HeadMarked |
-| `OffsetDateValueTold` | entry | interface | `src/adapter/screen-renderer/notices.ts#OffsetDateValueTold` | -- | interface OffsetDateValueTold |
+| `OffsetDateValueTold` | entry | interface | `src/adapter/screen-renderer/notices.ts#OffsetDateValueTold` | PI-37 | 型。 |
 | `OpenChoiceLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenChoiceLine` | -- | interface OpenChoiceLine |
 | `OpenChooser` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenChooser` | -- | interface OpenChooser extends OpenSurface |
 | `OPENED_DELAY_DIAGNOSTICS_REPORT` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#OPENED_DELAY_DIAGNOSTICS_REPORT` | PI-37 | 開いたばかりの遅延診断レポートの窓の値（表 T-346 の `RW-1`、`S-451`）。 |
@@ -2922,4 +2922,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1317 name(s) leave through a public entry (680 of them published by table T-064), 1330 more are exported by a file and not by its entry.
+Totals: 1317 name(s) leave through a public entry (686 of them published by table T-064), 1330 more are exported by a file and not by its entry.
