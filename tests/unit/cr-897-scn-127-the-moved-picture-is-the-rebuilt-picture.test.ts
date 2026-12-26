@@ -342,9 +342,8 @@ describe('SCN-127 a scroll across, a scroll down, a pan and a zoom show the pict
     expect((frames[0] as Frame).shown.picture.reach).toEqual({ x: area.width, y: area.height })
   })
 
-  // Why: the pinned frames are run once, as the frames above are, and each scene is held to the rebuild in a case of its
-  // own, so no one case carries all 109 rebuilds; the places, the holders' one run through them and the comparing are
-  // as they were in the one case before.
+  // Why: the pinned frames run once, as the frames above do; each scene is held to the rebuild in a case of its own, so
+  // no one case carries all 109 rebuilds. The places, the one run through them and the comparing are unchanged.
   const back = Array.from({ length: 30 }, (_none, at) => ({ ...(down[down.length - 1] as ViewPlace), days: last.days - (at * STEP_PX) / DAY_WIDTH_PX }))
   const pinned = framesOf([...across, ...down, ...back], PINNED)
   const pinnedScenes: readonly (readonly [string, number, number])[] = [
