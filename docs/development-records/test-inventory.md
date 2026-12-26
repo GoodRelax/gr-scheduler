@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 561 | 7190 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 562 | 7200 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 298 | 5158 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1102 | 13932 | 13 | 1 | 14 | 7 |
+| **all** | | | 1103 | 13942 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -892,6 +892,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-337-screen-z-order.contract.test.ts` | 12 | FR-152 | - | T-103, T-337 | S-99g, UZ-5, UZ-6, UZ-7, UZ-8, UZ-13 | - | - | - | - |
 | `tests/contract/t-339-the-baseline-holds-only-what-it-draws.contract.test.ts` | 1 | - | - | T-339 | AT-134, AT-138, ET-18 | - | - | - | - |
 | `tests/contract/t-373-date-candidate-and-by-hand-rows.contract.test.ts` | 10 | FR-012 | - | T-310, T-373 | FA-5, FA-6, FA-13, FA-17, FA-18, PR-15, VC-5, VC-6, VC-13, VS-2, VS-3 | - | - | - | - |
+| `tests/contract/t-373-every-fix-row-offers-the-choices-the-table-names.contract.test.ts` | 10 | FR-012 | - | T-019, T-310, T-318, T-373 | FA-1, FA-3, FA-7, FA-14, FA-15, FA-26, FM-7, PR-36, VC-5, VC-6, VC-7, VC-14, VC-15 | - | - | - | - |
 | `tests/contract/t-394-the-lag-and-the-kind-of-a-dependency.contract.test.ts` | 9 | FR-038 | - | T-018, T-109, T-394 | AT-48, VC-15 | - | - | - | - |
 | `tests/contract/t-395-the-plan-actual-state.contract.test.ts` | 3 | - | - | T-019, T-395 | - | - | - | - | - |
 | `tests/contract/t-398-the-completion-rate-counts-the-dates.contract.test.ts` | 4 | FR-011, FR-023 | - | T-398 | - | - | - | - | - |
