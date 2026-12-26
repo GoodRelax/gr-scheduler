@@ -316,6 +316,44 @@ describe('CD-7 -- before a deleted task is read in the task tree order MSPDI is 
   })
 })
 
+// Spec: CD-7, AT-187, AT-191, FR-021
+describe('CD-7 -- two carried elements that come to name one row keep the order they were written in', () => {
+  const SECOND_CARRIED_TASK_XML = CARRIED_TASK_XML.replace('9', '10')
+  const SECOND_CARRIED_RESOURCE_XML = CARRIED_RESOURCE_XML.replace('8', '9')
+  const resourceOrderIn = (text: string): readonly string[] =>
+    [...(/<Resources>([\s\S]*?)<\/Resources>/.exec(text)?.[1] ?? '').matchAll(/<Resource>\s*<UID>(\d+)<\/UID>/g)].map((found) => found[1] ?? '')
+  const afterLastTask = `${taskXml(DETAILED_DESIGN_UID, '詳細設計', 2)}${SECOND_CARRIED_TASK_XML}`
+  const twoCarried = imported(masterXml().replace(taskXml(DETAILED_DESIGN_UID, '詳細設計', 2), afterLastTask))
+  const reparented = edited(twoCarried, {
+    type: 'editTask', taskUid: DETAILED_DESIGN_UID, set: { parentTaskUid: REQUIREMENTS_UID }, clear: [],
+  })
+
+  it('Given the second element is written before the first after a re-parent (precondition)', () => {
+    expect(taskOrderIn(exported(twoCarried).text)).toEqual(['1', '2', '9', '3', '10'])
+    expect(taskOrderIn(exported(reparented).text)).toEqual(['1', '3', '10', '2', '9'])
+  })
+
+  it.each([
+    ['基本設計', [BASIC_DESIGN_UID], ['1', '3', '10', '9']],
+    ['詳細設計', [DETAILED_DESIGN_UID], ['1', '10', '2', '9']],
+    ['基本設計, then 詳細設計', [BASIC_DESIGN_UID, DETAILED_DESIGN_UID], ['1', '10', '9']],
+    ['要件 with 詳細設計 under it, then 基本設計', [REQUIREMENTS_UID, BASIC_DESIGN_UID], ['10', '9']],
+  ])('When %s is deleted, Then the elements left keep their order, and so they do read back from MSPDI', (_what, uids, order) => {
+    const deleted = edited(reparented, ...uids.map((taskUid): DocumentCommand => ({ type: 'deleteTask', taskUid })))
+    const text = exported(deleted).text
+    expect(taskOrderIn(text)).toEqual(order)
+    expect(taskOrderIn(exported(imported(text)).text)).toEqual(order)
+  })
+
+  it('When Sato is deleted between two carried resources, Then both keep their order', () => {
+    const between = masterXml().replace(resourceXml(SATO_UID, 'Sato'), `${SECOND_CARRIED_RESOURCE_XML}${resourceXml(SATO_UID, 'Sato')}`)
+    const held = imported(between)
+    expect(resourceOrderIn(exported(held).text), 'precondition').toEqual(['1', '9', '2', '8'])
+    const deleted = edited(held, { type: 'deleteResources', resourceUids: [SATO_UID] })
+    expect(resourceOrderIn(exported(deleted).text)).toEqual(['1', '9', '8'])
+  })
+})
+
 // Spec: CD-7, CD-1, CD-2, CD-6
 describe('CD-7 -- every other way a row is deleted rewrites the key', () => {
   it('deleteTaskGroup (CD-2): the task group of 基本設計 goes with 基本設計, and E follows 要件', () => {

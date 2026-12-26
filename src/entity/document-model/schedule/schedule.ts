@@ -217,7 +217,7 @@ export type {
 } from './delay-diagnostics-report-table'
 export { completedCustomColor, customColorChosen, customSideOf, hslOf, isStoredColor, isTaskGroupColor, oppositeSideHexOf, THEME_COLOR, withCompletedCustomColors } from './stored-color'
 export type { CustomColor, PaletteColor } from './stored-color'
-export { bySiblingIndex, scheduleViolations, taskGroupRankById, wbsNestingOf } from './schedule-invariants'
+export { bySiblingIndex, rowsInTreeOrder, scheduleViolations, taskGroupRankById, tasksInTreeOrder, wbsNestingOf } from './schedule-invariants'
 export type { InvariantKind, ScheduleViolation } from './schedule-invariants'
 export { taskGroupNameOf } from './task-group-names'
 export { commentBoxShownDateOf, isSearchWordFound, leaderTaskGroupIdOf, searchRowsOf } from './schedule-search'

@@ -13,6 +13,7 @@ import {
   dayOf,
   instantOf,
   scheduleViolations,
+  tasksInTreeOrder,
   type Assignment,
   type BaselineTask,
   type Calendar,
@@ -716,22 +717,25 @@ function withCarriedPositionsKept(before: Document, result: EditResult): EditRes
     const rows = result.document.scheduleData[position.rows] as readonly { readonly uid: number }[] | undefined
     const carried = result.document.scheduleData[position.carried] as readonly CarriedElement[] | undefined
     if (held === undefined || held === rows || carried === undefined || carried.length === 0) continue
-    const moved = keysAfterDeletion(held, rows ?? NO_ROWS)
-    if (moved.size === 0) continue
-    const rewritten = carried.map((element) => carriedElementRekeyed(element, position.key, moved))
-    if (rewritten.some((element, index) => element !== carried[index])) parts[position.carried] = rewritten
+    const written = position.rows === 'tasks' ? tasksInTreeOrder(before.scheduleData.tasks ?? []) : held
+    const moved = keysAfterDeletion(written, rows ?? NO_ROWS)
+    if (!carried.some((element) => moved.has(element[position.key]))) continue
+    parts[position.carried] = carriedInWrittenOrder(carried, position.key, written).map((element) =>
+      carriedElementRekeyed(element, position.key, moved),
+    )
   }
   if (Object.keys(parts).length === 0) return result
   return acceptedEdit(withScheduleData(result.document, parts), result.report)
 }
 
-// Spec: CD-7
-// Why: each deleted uid maps to the nearest row before it that stays, or to undefined when none stays before it.
+// Spec: CD-7, DV-4
+// Why: each deleted uid maps to the nearest row before it that stays, or to undefined when none stays before it;
+// `held` stands in the order MSPDI is written in.
 /** @purity pure */
 function keysAfterDeletion(
   held: readonly { readonly uid: number }[],
   rows: readonly { readonly uid: number }[],
-): ReadonlyMap<number, number | undefined> {
+): ReadonlyMap<unknown, number | undefined> {
   const kept = new Set(rows.map((row) => row.uid))
   const moved = new Map<number, number | undefined>()
   let nearest: number | undefined
@@ -743,14 +747,30 @@ function keysAfterDeletion(
 }
 
 // Spec: CD-7
+// Why: elements that name one row are written in list order, so two keys that become one keep their old places only
+// when the list stands in the written order: no key first, a key no row holds last.
+/** @purity pure */
+function carriedInWrittenOrder(
+  carried: readonly CarriedElement[],
+  key: string,
+  written: readonly { readonly uid: number }[],
+): readonly CarriedElement[] {
+  const placeOf = new Map<unknown, number>(written.map((row, at) => [row.uid, at]))
+  /** @purity pure */
+  const placeOfElement = (element: CarriedElement): number =>
+    element[key] === undefined ? -1 : (placeOf.get(element[key]) ?? written.length)
+  return [...carried].sort((a, b) => placeOfElement(a) - placeOfElement(b))
+}
+
+// Spec: CD-7
 /** @purity pure */
 function carriedElementRekeyed(
   element: CarriedElement,
   key: string,
-  moved: ReadonlyMap<number, number | undefined>,
+  moved: ReadonlyMap<unknown, number | undefined>,
 ): CarriedElement {
   const named = element[key]
-  if (typeof named !== 'number' || !moved.has(named)) return element
+  if (!moved.has(named)) return element
   return withOptional(element, key, moved.get(named))
 }
 
