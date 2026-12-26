@@ -93,6 +93,24 @@
      }
     },
     {
+     "name": "rowsInTreeOrder",
+     "note": {
+      "ja": [
+       "行の並びを、親を指すキーと兄弟の順位でたどった木の順（深さ優先、親の後に子）に並べる。",
+       "親が並びに無い行は根とし、輪に入った行は落とさず末尾に足す"
+      ]
+     }
+    },
+    {
+     "name": "tasksInTreeOrder",
+     "note": {
+      "ja": [
+       "`Task` の並びを木の順（`parentTaskUid` と `siblingIndex`）に並べる —— MSPDI の書き出しが `ID` を振る順（`_assets/fig-erd-detail.md` の 表 T-059 の `DV-4`）。",
+       "書き出しと、消す命令が位置のキーを書き換える順（`01-04-requirements.md` の 表 T-050 の `CD-7`）が同じ 1 本を読むために公開した"
+      ]
+     }
+    },
+    {
      "name": "wbsNestingOf",
      "note": {
       "ja": [
