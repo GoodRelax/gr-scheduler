@@ -680,6 +680,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "FK",
+   "standsFor": "Finding Keys",
+   "meaning": {
+    "en": "The order of the value items that one aspect of a delay diagnosis finding shows (table T-752)",
+    "ja": "遅延診断の指摘の観点ごとの、値の項目の並び（表 T-752）"
+   },
+   "section": "T-752",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "FM",
    "standsFor": "",
    "meaning": {
