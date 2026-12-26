@@ -4,14 +4,13 @@ import { describe, expect, it, vi } from 'vitest'
 
 // Trap: frame-loop.ts is evaluated before input-reception.ts; the other order leaves cycle constants undefined.
 import '../../src/framework/single-html-shell/frame-loop'
-import type { FrameLoopParts, FrameValues } from '../../src/framework/single-html-shell/frame-loop'
+import type { FrameLoopParts, FrameValues, ScreenLink } from '../../src/framework/single-html-shell/frame-loop'
 import { isBrowserDefaultStopped, receiveInput } from '../../src/framework/single-html-shell/input-reception'
 import { underPointerHoldOf } from '../../src/framework/single-html-shell/under-pointer-hold'
 import { parentTaskHoldOf } from '../../src/framework/single-html-shell/parent-task-hold'
 import type { HumanInput, PointerPress } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptySelection, selectionWith, type Selection } from '../../src/entity/document-model/selection/selection'
-import type { ScreenLink } from '../../src/framework/single-html-shell/screen-session-queries'
 import {
   advanceScreenSession,
   emptyScreenSession,

@@ -9,10 +9,10 @@ import {
   relayConnectionOf,
   relayLinkSlotOf,
 } from '../../src/framework/single-html-shell/agent-api-relay-link'
-import { openSurfaceNameIn } from '../../src/framework/single-html-shell/screen-session-queries'
 import {
   advanceScreenSession,
   emptyScreenSession,
+  openSurfaceNameIn,
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'

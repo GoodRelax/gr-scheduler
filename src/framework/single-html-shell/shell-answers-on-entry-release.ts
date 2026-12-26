@@ -5,12 +5,14 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import { settingsOf } from '../../use-case/edit-document/edit-document'
-import type {
-  ScreenSession,
-  ScreenValuesEvent,
-  SearchPanelSession,
-  SessionEvent,
-  TableView,
+import {
+  DIFFERENCE_REVIEW_ROW,
+  fileOperationKindIn,
+  type ScreenSession,
+  type ScreenValuesEvent,
+  type SearchPanelSession,
+  type SessionEvent,
+  type TableView,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { OpenChoice } from '../../use-case/import-document/import-document'
 import {
@@ -19,7 +21,9 @@ import {
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
+  DELAY_DIAGNOSTICS_REPORT_SURFACE,
   HOLIDAY_SETTINGS_SURFACE,
+  PROPERTIES_PANEL_SURFACE,
   displayLanguageOf,
   holidaySettingsAfterEntry,
   nextSearchPanelTextSizeStep,
@@ -35,7 +39,6 @@ import { answerReportEntry } from './delay-diagnostics-report-window'
 import { answerOpenChoice } from './document-file-flow'
 import { answerTableWindowEntry } from './resource-list-window'
 import { GRS_RESET_ENTRY, grsResetEntryPressedOf } from './outcome-notices-and-questions'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE, DIFFERENCE_REVIEW_ROW, PROPERTIES_PANEL_SURFACE, fileOperationKindIn } from './screen-session-queries'
 import {
   answerDelayDiagnosticsEntry,
   delayDiagnosticsNow,

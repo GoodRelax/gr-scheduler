@@ -22,7 +22,7 @@ import {
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
 import { confirmationFromSession, dismissKeyOf, noticesFromSession, type HeadMarked, type NoticeCallerName } from './notices'
-export { converterAddress, downloadPageAddress, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
+export { converterAddress, downloadPageAddress, raisedNoticesOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
 export type {
@@ -145,6 +145,10 @@ export { horizontalWholeOf, scrollExtentOf, verticalWholeOf } from './screen-fra
 export type { HorizontalWhole, VerticalWhole } from './screen-frame'
 export { achromatic, colorOf, isScheduleColorRow } from '../svg-renderer/svg-renderer'
 import { dualCursorReadoutOf, guideCursorLabelOf, tooltipsFromScreenView } from './tooltips'
+export { DELAY_DIAGNOSTICS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTIES_PANEL_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_PANEL_SURFACE, displayEventsBetween, grabbedShown, grabbedWindowBox,
+ placeOf, placesOf, rememberedOf, shownOf, windowPlacesAfterClosing, windowPlacesAfterColumnDrag, windowPlacesAfterEscape, windowPlacesAfterGrab, windowPlacesAtPress, windowsNow,
+ withFrontTableWindowSettled, withHolidaySettings, withTableWindowRaised, withTableWindows } from './tool-window-arrangement'
+export type { Handed, HeldPlaces, ToolWindow, WindowPlaces } from './tool-window-arrangement'
 
 export type { FieldCommit, FieldEditNotice, ScreenPart, ScreenSurface } from './screen-surface'
 export type { WindowName } from '../../use-case/advance-screen-session/advance-screen-session'

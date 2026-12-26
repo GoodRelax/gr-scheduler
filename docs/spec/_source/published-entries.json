@@ -5604,6 +5604,264 @@
        "⭐ `SingleHtmlShell` が既定の言語をコピーせずに同じ値を読むために公開した"
       ]
      }
+    },
+    {
+     "name": "raisedNoticesOf",
+     "note": {
+      "ja": [
+       "立っている通知（`PI-39` の `ScreenSession`）から描く通知の形を作る（`NT-5`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "DELAY_DIAGNOSTICS_REPORT_SURFACE",
+     "note": {
+      "ja": [
+       "遅延診断レポートの窓の面の名",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "RESOURCE_LIST_SURFACE",
+     "note": {
+      "ja": [
+       "担当リストの窓の面の名（表 T-103 の `U-49`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "PROPERTIES_PANEL_SURFACE",
+     "note": {
+      "ja": [
+       "プロパティパネルの面の名",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "SEARCH_PANEL_SURFACE",
+     "note": {
+      "ja": [
+       "検索の窓の面の名",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "ToolWindow",
+     "note": {
+      "ja": [
+       "型。",
+       "層 `UZ-6` を分け合う窓 —— 3 つの表の窓と休日設定（`WC-11`）"
+      ]
+     }
+    },
+    {
+     "name": "WindowPlaces",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-335 の窓の置き場を、表示のステートマシンと合わせて読んだ値"
+      ]
+     }
+    },
+    {
+     "name": "HeldPlaces",
+     "note": {
+      "ja": [
+       "型。",
+       "殻が保つ窓の置き場。",
+       "隠れている窓の置き場も、開き直しのために保つ（`WB-6`）"
+      ]
+     }
+    },
+    {
+     "name": "Handed",
+     "note": {
+      "ja": [
+       "型。",
+       "最後に渡した置き場と、その元"
+      ]
+     }
+    },
+    {
+     "name": "DISPLAY_OF",
+     "note": {
+      "ja": [
+       "3 つの窓（遅延診断レポート・担当リスト・休日設定）の、表示のステートマシンの鍵と出来事",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "DISPLAYED_WINDOWS",
+     "note": {
+      "ja": [
+       "表示をステートマシンで読む 3 つの窓の一覧",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "shownOf",
+     "note": {
+      "ja": [
+       "表示のステートマシンから窓の表示（通常・最小化・最大化）を読む。",
+       "隠れていれば `null`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "displayEventsBetween",
+     "note": {
+      "ja": [
+       "窓の表示を今のものから求めるものへ移す出来事の並び（表 T-280、`WB-2`・`WB-3`・`WB-5`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "windowsNow",
+     "note": {
+      "ja": [
+       "保った置き場と表示のステートマシンから、いまの窓の置き場を作る（`S-451`・`S-545`・`S-639`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "placesOf",
+     "note": {
+      "ja": [
+       "次の窓の置き場から、保つ置き場を作る。",
+       "閉じた窓は置き場を保つ（`WB-6`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "placeOf",
+     "note": {
+      "ja": [
+       "窓から表示を除いた置き場",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "rememberedOf",
+     "note": {
+      "ja": [
+       "開き直す窓を、保った置き場から通常の表示で作る（`WB-6`・`RO-1`・`RW-1`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "withTableWindows",
+     "note": {
+      "ja": [
+       "遅延診断レポートと担当リストの窓を置き、開いたか前へ出た窓を前にする（`RO-1`・`RW-1`・`WB-11`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "withHolidaySettings",
+     "note": {
+      "ja": [
+       "休日設定の窓を置き、開いたか前へ出た窓を前にする（`WC-11`・`WB-11`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "withTableWindowRaised",
+     "note": {
+      "ja": [
+       "窓を前へ出す（`WB-11`、層 `UZ-6`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "withFrontTableWindowSettled",
+     "note": {
+      "ja": [
+       "前の窓が閉じたとき、その前に出ていた窓を前にする（`WB-11`・`RW-5`・`RO-6`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "windowPlacesAtPress",
+     "note": {
+      "ja": [
+       "押した窓を前へ出し、外の押しで開いた列のフィルターを閉じる（`WB-11`・`SV-7`・`IN-1`）。",
+       "殻の入口の ID と、面から窓を引く表を引数で受ける",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "windowPlacesAfterGrab",
+     "note": {
+      "ja": [
+       "掴んで動かした窓の置き場（`WB-8`・`WB-9`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "windowPlacesAfterColumnDrag",
+     "note": {
+      "ja": [
+       "列の縁を掴んで変えた列の幅（`SV-18`・`RW-9`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "windowPlacesAfterClosing",
+     "note": {
+      "ja": [
+       "ヘルプと面が閉じた後の置き場（`WB-6`・`WB-10`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "grabbedShown",
+     "note": {
+      "ja": [
+       "掴んだ窓の表示",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "grabbedWindowBox",
+     "note": {
+      "ja": [
+       "掴みが窓の箱を動かした後の箱。",
+       "最大化した窓は動かさない（`WB-8`・`WB-9`・`SV-18`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "windowPlacesAfterEscape",
+     "note": {
+      "ja": [
+       "`Esc` の段（`RG-16`）で、開いた列のフィルターを閉じた置き場。",
+       "閉じるものが無ければ `null`（`IN-4`・`SV-14`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
     }
    ]
   },
@@ -6173,6 +6431,308 @@
       "ja": [
        "出来事の後に保存済みとみなす文書を答える —— 未保存の印を落とす出来事（保存・開いた文書の着地・新しい文書・起動時の文書）の後で未保存の編集が無ければ、いま持っている文書を、ほかは持っていた文書を答える（`IMPS-979`）。",
        "⭐ `SingleHtmlShell` が、出来事を 1 段進めるたびに保存済みの文書を決めるために公開した —— 決め方を殻に持たない"
+      ]
+     }
+    },
+    {
+     "name": "EscapeTarget",
+     "note": {
+      "ja": [
+       "型。",
+       "`ScreenState` の `EscapeTarget` を、`ScreenRenderer` へコピーせずに渡し直したもの（表 T-283 の `RG-16` の `Esc` の段）"
+      ]
+     }
+    },
+    {
+     "name": "TableViewsHeld",
+     "note": {
+      "ja": [
+       "型。",
+       "3 つの表（検索・遅延診断レポート・担当リスト）の、いま当てている表示の列と日程抽出（表 T-353）"
+      ]
+     }
+    },
+    {
+     "name": "TableViewChanges",
+     "note": {
+      "ja": [
+       "型。",
+       "`TableViewsHeld` のうち変える表だけを持つ形"
+      ]
+     }
+    },
+    {
+     "name": "isFilteredByChecks",
+     "note": {
+      "ja": [
+       "表の表示で日程抽出（表 T-353）が掛かっているか",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "taskUidsOf",
+     "note": {
+      "ja": [
+       "スケジュールの中のタスクの `uid` の集合",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "drawnTaskUidsOf",
+     "note": {
+      "ja": [
+       "3 つの表の日程抽出から `Task Group Lanes` に描くタスクの `uid` を決める（`TV-1`・`TV-2`・`TV-7`・`TV-13`）。",
+       "どの表にも日程抽出が無ければ `null`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "appliedTablesOf",
+     "note": {
+      "ja": [
+       "日程抽出が掛かっている表の一覧（`TV-11`・`AM-26`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "viewWithFilterOff",
+     "note": {
+      "ja": [
+       "表の表示から日程抽出を外した表示（`TV-8`）。",
+       "外し方は引数で受ける",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "tableViewWriteParts",
+     "note": {
+      "ja": [
+       "表の表示の変化を、文書へ書く窓の編集（`CM-112`）と、表示に戻ったタスクの `uid`（`TV-6`）に分けて答える。",
+       "書くものが無ければ `null`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "jumpViewChangesOf",
+     "note": {
+      "ja": [
+       "飛ぶ先のタスクを隠している表の表示を、見せる表示へ変える（`SJ-0`・`TV-13`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "searchViewWithCreated",
+     "note": {
+      "ja": [
+       "日程抽出の間に作ったタスクを、検索の表のチェック済みに加える（`TV-7`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "OPEN_CHOOSER_ROW",
+     "note": {
+      "ja": [
+       "開く選択の面の行 ID（`U-56`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "DIFFERENCE_REVIEW_ROW",
+     "note": {
+      "ja": [
+       "差分の確認の面の行 ID（`U-61`）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "NO_OBJECTS_SELECTED",
+     "note": {
+      "ja": [
+       "何も選んでいないときの 1 つの空の選択。",
+       "殻が選択を参照で比べるので、同じ 1 つを返す",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "openSurfaceNameIn",
+     "note": {
+      "ja": [
+       "開いている面の名、閉じていれば `null`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "dualCursorFollowingIn",
+     "note": {
+      "ja": [
+       "デュアルカーソルが追っているカーソル（A か B）、切っていれば `null`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "panelShowingIn",
+     "note": {
+      "ja": [
+       "プロパティパネルが出している中身（選択か文書設定）、隠れていれば `null`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "standingNoticesIn",
+     "note": {
+      "ja": [
+       "立っている通知の並び（`NT-3`、表 T-286）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "isDeliveringNoticesIn",
+     "note": {
+      "ja": [
+       "変更を届けている最中か（表 T-286）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "importReportLinesIn",
+     "note": {
+      "ja": [
+       "取り込みの報告が出す 3 つの値（落としたタスク・見つからないタスク・数）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "landedLinkIn",
+     "note": {
+      "ja": [
+       "着地の印が指す線（`EL-16`・`EL-19`・`FR-098`）、印が無ければ `null`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "isChangingDocumentIn",
+     "note": {
+      "ja": [
+       "押しが文書を変えている最中か（`AG-9`・`WS-2`、表 T-289）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "isAgentApiEnabledIn",
+     "note": {
+      "ja": [
+       "`Agent API` が有効か（表 T-296）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "selectedObjectsIn",
+     "note": {
+      "ja": [
+       "選んでいる対象。",
+       "何も選んでいなければ `NO_OBJECTS_SELECTED`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "isQuestionAskedIn",
+     "note": {
+      "ja": [
+       "問いを出している最中か（表 T-290）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "isAnySurfaceStanding",
+     "note": {
+      "ja": [
+       "面・ヘルプ・問いのどれかが立っているか（表 T-280）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "questionIn",
+     "note": {
+      "ja": [
+       "出している問い、無ければ `null`",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "fileOperationKindIn",
+     "note": {
+      "ja": [
+       "ファイル操作の状態の種類（表 T-290）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "mergeReviewIn",
+     "note": {
+      "ja": [
+       "合わせる候補・読めなかった列・落としたタスクの名（表 T-290 の状態が運ぶ値）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "isFlowSurface",
+     "note": {
+      "ja": [
+       "面の名がファイルの流れの面（`U-56`・`U-61`・`U-62`）か",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "fieldFocusWantedIn",
+     "note": {
+      "ja": [
+       "焦点を求めている入力欄の行、無ければ `null`（表 T-292）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "isEditingFieldIn",
+     "note": {
+      "ja": [
+       "入力欄を編集している最中か（表 T-292）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "isRecordingInteractionsIn",
+     "note": {
+      "ja": [
+       "操作を記録している最中か（表 T-295）",
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
     }

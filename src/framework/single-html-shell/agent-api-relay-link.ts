@@ -4,9 +4,8 @@
 // @purity    non-pure
 
 import { answerRelayedCall } from '../../adapter/agent-api-endpoint/agent-api-endpoint'
-import type { SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import { openSurfaceNameIn, type SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { FrameLoop, FrameLoopHands, FrameLoopParts } from './frame-loop'
-import { openSurfaceNameIn } from './screen-session-queries'
 
 // Why: read off answerRelayedCall, the name table T-064 PI-17 lists; importing the
 // types by name would cross the folder with names the table does not hold (check 26b).

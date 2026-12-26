@@ -6,10 +6,13 @@
 import { escapeTarget, type EscapeTarget } from '../../entity/document-model/screen-state/screen-state'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import { regionAtPointer, type ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
-import type {
-  ScreenSession,
-  ScreenValuesEvent,
-  SessionEvent,
+import {
+  dualCursorFollowingIn,
+  isQuestionAskedIn,
+  standingNoticesIn,
+  type ScreenSession,
+  type ScreenValuesEvent,
+  type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   commandFromInput,
@@ -29,7 +32,7 @@ import {
   type InputContext,
   type PointerPress,
 } from '../../adapter/input-command-translator/input-command-translator'
-import { HOLIDAY_SETTINGS_SURFACE, type ScreenPart, type ScreenSurface } from '../../adapter/screen-renderer/screen-renderer'
+import { HOLIDAY_SETTINGS_SURFACE, PROPERTIES_PANEL_SURFACE, type ScreenPart, type ScreenSurface } from '../../adapter/screen-renderer/screen-renderer'
 import { windowGrabPointerOf, type Grabbed } from './pointer-shape'
 import { reportBeforeJumpOf } from './delay-diagnostics-report-window'
 import { answerSettledFormat } from './document-file-flow'
@@ -38,7 +41,6 @@ import { isLeavingTaskGroupLanes } from './held-press-preview'
 import { recordHappening, recordLine } from './interaction-record'
 import { answerWatermarkUnlock } from './watermark-unlock'
 import { answerRelayConnection } from './agent-api-relay-link'
-import { PROPERTIES_PANEL_SURFACE, dualCursorFollowingIn, isQuestionAskedIn, standingNoticesIn } from './screen-session-queries'
 import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
 import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, pressedOnOf } from './pointer-press-hold'

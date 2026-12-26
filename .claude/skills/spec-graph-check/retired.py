@@ -501,4 +501,10 @@ RETIRED = {'FR-050', 'T-030',
            # them, refused with the broken row's ID. The answer went into
            # FR-023 and the preamble of table T-220, and the row left
            # appendix A.3. The ledgers name it, so the number stays burned.
-           'OPQ-20'}
+           'OPQ-20',
+           # CR-921 wave 1a (2026-12-26): UF-226 screen-session-queries.ts
+           # emptied -- the session readers went to UF-292, the surface names
+           # to UF-285, raisedNoticesOf to UF-67, the key set to field-entry.ts
+           # and ScreenLink to frame-loop.ts. CR-921 and the records name it,
+           # so the seat stays burned.
+           'UF-226'}

@@ -10,13 +10,18 @@ import { utcOffsetOfKey, type ScheduleData } from '../../entity/document-model/s
 import { stepCount } from '../../entity/document-model/edit-history/edit-history'
 import type { ReplacementCall } from '../../use-case/apply-document-change/apply-document-change'
 import { listsOf, settingsOf } from '../../use-case/edit-document/edit-document'
-import type {
-  CreatedSubject,
-  FileFlowOwedAction,
-  FileFlowWriteForm,
-  PropertiesSubject,
-  ScreenSession,
-  SessionEvent,
+import {
+  NO_OBJECTS_SELECTED,
+  isAnySurfaceStanding,
+  isEditingFieldIn,
+  isQuestionAskedIn,
+  selectedObjectsIn,
+  type CreatedSubject,
+  type FileFlowOwedAction,
+  type FileFlowWriteForm,
+  type PropertiesSubject,
+  type ScreenSession,
+  type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { FileStore } from '../../adapter/file-gateway/file-gateway'
 import {
@@ -61,13 +66,6 @@ import {
   changeQuestionRaisedBy,
   discardQuestionOf,
 } from './outcome-notices-and-questions'
-import {
-  NO_OBJECTS_SELECTED,
-  isAnySurfaceStanding,
-  isEditingFieldIn,
-  isQuestionAskedIn,
-  selectedObjectsIn,
-} from './screen-session-queries'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
 import { downloadPageAddress } from '../../adapter/screen-renderer/screen-renderer'
 import { relayPageAddressOf } from './agent-api-relay-link'
