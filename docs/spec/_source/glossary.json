@@ -1622,8 +1622,8 @@
     "ja": "バージョン"
    },
    "definition": {
-    "en": "Version: the number that tells one release of GRS, of GRS Relay, of the Agent API or of the GRS JSON format from another. In Japanese the word is バージョン, never 版; the set phrases α 版, β 版 and 最新版 stay as they are (JDG-4658).",
-    "ja": "バージョン: GRS・GRS Relay・Agent API・GRS JSON の形式の、ある出し方をほかの出し方から見分ける番号。日本語では「版」と書かず「バージョン」と書く。慣用句の「α 版」「β 版」「最新版」はそのまま残す（JDG-4658）。"
+    "en": "Version: the number that tells one release of GRS, of GRS Relay, of the Agent API or of the GRS JSON format from another. In Japanese the word is バージョン, never 版; the set phrases α 版, β 版, 最新版 and デモ版, and the UUID name 版 4 の UUID, stay as they are (JDG-4658).",
+    "ja": "バージョン: GRS・GRS Relay・Agent API・GRS JSON の形式の、ある出し方をほかの出し方から見分ける番号。日本語では「版」と書かず「バージョン」と書く。慣用句の「α 版」「β 版」「最新版」「デモ版」と、UUID の名の「版 4 の UUID」はそのまま残す（JDG-4658）。"
    },
    "avoid": {
     "ja": [
