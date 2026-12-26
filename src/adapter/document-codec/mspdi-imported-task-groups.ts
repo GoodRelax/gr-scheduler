@@ -149,9 +149,8 @@ export interface WrittenTree {
 }
 
 // Spec: EX-2, DV-16, DV-17
-// Why: a task keeps its partner's WBS while its tree parent and level are as imported and its parent's WBS is kept;
-// a rebuilt task takes its descendants along, and a kept task holding a rebuilt number is rebuilt with its own.
-// Rebuilt numbers are DV-6 numbers, which never repeat, so the walk ends; a repeat the file wrote itself stays.
+// Why: the partner's WBS stays while tree parent, level and the parent's WBS hold; a rebuild takes the descendants and
+// any kept task holding the new number along, and DV-6 numbers never repeat, so the walk ends.
 /** @purity pure */
 export function wbsRebuiltUids(tasks: readonly Task[], tree: WrittenTree, importedKey: string): ReadonlySet<number> {
   /** @purity pure */
