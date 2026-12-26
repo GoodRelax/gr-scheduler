@@ -16,9 +16,10 @@ import {
   withExceptionNameTyped,
   withRangeTimeTyped,
 } from '../../src/use-case/advance-screen-session/calendar-draft'
+import { emptyFileFlowValues, stepFileFlowValues } from '../../src/use-case/advance-screen-session/file-flow-values'
 import { editCalendar } from '../../src/use-case/edit-document/edit-calendar'
 import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
-import { OPEN_CHOOSER, UTF8, shellStage, surfaceOfEntrance, type ShellStage } from './cr-610-file-flow-stage'
+import { OPEN_CHOOSER, UTF8, partName, shellStage, surfaceOfEntrance, type ShellStage } from './cr-610-file-flow-stage'
 
 // Why: 2027-01-01 is a Friday and 2027-01-04, 2027-01-05, 2027-01-11 and 2027-01-12 are weekdays, so each works unless an exception says otherwise.
 const NEW_YEAR = '2027-01-01'
@@ -302,6 +303,8 @@ describe('IMPS-2117 -- GRS reads working times written in forms GRS did not read
     expect(isWorkingOn(document, NEW_YEAR)).toBe(true)
     expect(spansOn(document, NEW_YEAR)).toEqual(DEFAULT_SPANS)
     expect(writtenExceptionOn(written(document), NEW_YEAR)).toBe(exceptionRow(NEW_YEAR, '1', inside))
+    const report = built.last().openModal as { readonly reportLines?: readonly { reason: string; names: readonly string[] }[] } | null
+    expect(report?.reportLines?.find((one) => one.reason === 'RS-114')?.names).toEqual(['2027/01/01 Holiday'])
   })
 })
 
@@ -341,5 +344,101 @@ describe('IMPS-2117 -- the rest of the exception days', () => {
     await built.open(built.file('partner.xml', UTF8.encode(mspdiFile(listed(UNREADABLE + broken)))))
     expect(built.last().openModal).toBeNull()
     expect(toldOf(built)).toEqual(['IV-14'])
+  })
+})
+
+const REPORT_REASON = 'RS-114'
+
+interface ReportLine {
+  readonly reason: string
+  readonly names: readonly (string | null)[]
+  readonly text: string
+}
+
+/** @purity pure */
+function reportLinesOf(built: ShellStage): readonly ReportLine[] {
+  const report = built.last().openModal as { readonly reportLines?: readonly ReportLine[] } | null
+  return report?.reportLines ?? []
+}
+
+const unreadTimesLine = (built: ShellStage): ReportLine | undefined => reportLinesOf(built).find((one) => one.reason === REPORT_REASON)
+
+const countOfUnlisted = (built: ShellStage): number => toldOf(built).filter((one) => one === 'RS-15').length
+
+/** @purity pure */
+function yearlyRow(inside: string): string {
+  return `<Exception><EnteredByOccurrences>1</EnteredByOccurrences>${period('2027-03-01', '2030-03-01')}<Occurrences>4</Occurrences><Name>Yearly</Name><Type>2</Type><DayWorking>1</DayWorking>${inside}</Exception>`
+}
+
+/** @purity pure */
+function resourceCalendar(inside: string): string {
+  return `<Calendar><UID>2</UID><Name>Crew</Name><IsBaseCalendar>0</IsBaseCalendar><BaseCalendarUID>1</BaseCalendarUID><Exceptions>${exceptionRow('2027-01-18', '1', inside, 'Crew day')}</Exceptions></Calendar>`
+}
+
+const READABLE_SPANS = `<WorkingTimes>${spanOf('09:00:00', '12:00:00')}</WorkingTimes>`
+
+/** @purity pure */
+function reportedFile(inside: string): string {
+  const inventory = exceptionRow(MONDAY, '1', inside, 'Inventory').replace(period(MONDAY), period(MONDAY, '2027-01-08'))
+  const rows = exceptionRow(SHIFT_DAY, '1', inside, null) + inventory + exceptionRow('2027-01-13', '0', inside) + yearlyRow(inside)
+  return mspdiFile(listed(rows)).replace('</Calendars>', `${resourceCalendar(inside)}</Calendars>`)
+}
+
+/** @purity non-pure */
+async function openedAs(text: string, entry: 'IC-71' | 'IC-72' | 'IC-73', built?: ShellStage): Promise<ShellStage> {
+  const stage = built ?? await shellStage()
+  await stage.open(stage.file('partner.xml', UTF8.encode(text)))
+  expect(stage.last().openModal, `the file was refused: ${JSON.stringify(toldOf(stage))}`).not.toBeNull()
+  await stage.press(OPEN_CHOOSER(), entry)
+  if (stage.last().confirmation !== null) await stage.answer('proceed')
+  return stage
+}
+
+// Spec: IMPS-2117, RS-114, U-62, OP-3, IMPS-758, IMPS-937
+describe('RS-114 -- the person is shown each exception day element counted with the ranges of S-580', () => {
+  it('S-5: a replace lists the working non-repeating exception days of the project calendar, one line each, by start day', async () => {
+    const built = await openedAs(reportedFile(SIX_SPANS), 'IC-71')
+    const line = unreadTimesLine(built)
+    // Why: IMPS-2117 shows the start day as the start-day field of WC-4 shows it (2027/01/04).
+    expect(line?.names).toEqual(['2027/01/04 Inventory', '2027/01/11'])
+    expect(line?.text).toContain('8:00-12:00')
+    expect(line?.text).not.toContain('{defaultWorkingTimes}')
+  })
+
+  it('S-5: the carried days add no RS-15; the repeating day tells only what it told before (IMPS-758)', async () => {
+    const carried = await openedAs(reportedFile(SIX_SPANS), 'IC-71')
+    const readable = await openedAs(reportedFile(READABLE_SPANS), 'IC-71')
+    expect(unreadTimesLine(readable)).toBeUndefined()
+    expect(countOfUnlisted(carried)).toBe(countOfUnlisted(readable))
+  })
+
+  it('RS-114: an empty WorkingTimes is no working time GRS cannot hold, so its day is not listed', async () => {
+    const built = await openedAs(mspdiFile(listed(exceptionRow(SHIFT_DAY, '1', '<WorkingTimes></WorkingTimes>'))), 'IC-71')
+    expect(unreadTimesLine(built)).toBeUndefined()
+  })
+
+  it('S-5: overlaying the same file as the previous plan shows no exception day', async () => {
+    const built = await openedAs(reportedFile(SIX_SPANS), 'IC-73')
+    expect(unreadTimesLine(built)).toBeUndefined()
+  })
+
+  it('S-5b: a merge shows no exception day', async () => {
+    const built = await openedAs(mspdiFile(listed(WORKING_UNREADABLE)), 'IC-71')
+    expect(unreadTimesLine(built)?.names).toEqual(['2027/01/11 Shift'])
+    await built.press(partName('U-62'), null, { isImportReportDismiss: true })
+    await openedAs(mspdiFile(listed(exceptionRow('2027-02-01', '1', SIX_SPANS))), 'IC-72', built)
+    expect(reportLinesOf(built).map((one) => one.reason)).not.toContain(REPORT_REASON)
+  })
+
+  it('T-290: a landing with only exception days raises U-62, and closing U-62 empties them', () => {
+    const days = [{ fromDate: `${SHIFT_DAY}T00:00:00`, name: null }]
+    const landed = stepFileFlowValues(emptyFileFlowValues, {
+      type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: days,
+      reportedCounts: [], openedFileName: null, openChoice: 'replace',
+    })
+    expect(landed.effects).toContainEqual({ type: 'raiseFlowSurface', surfaceName: 'U-62' })
+    expect(landed.state.exceptionDaysWithUnreadTimes).toEqual(days)
+    const closed = stepFileFlowValues(landed.state, { type: 'flowSurfaceClosed', surfaceName: 'U-62' })
+    expect(closed.state.exceptionDaysWithUnreadTimes).toEqual([])
   })
 })

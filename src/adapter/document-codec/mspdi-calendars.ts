@@ -13,6 +13,7 @@ import {
   type ScheduleData,
   type WeekDay,
   type WorkingTime,
+  workingCalendarOf,
 } from '../../entity/document-model/schedule/schedule'
 import { isHeldValues, type ParentPath, passthroughOf, type PlacedChild, writtenChildren, writtenMspdiElement } from './mspdi-child-placement'
 import type { XmlElement } from './mspdi-xml'
@@ -195,7 +196,7 @@ function settledTimeText(text: string): string {
 // Why: a zone of the IMPS-764 form and a fraction of zeros change no time, so the export writes the time without them.
 /** @purity pure */
 function withSettledTimes(workingTime: XmlElement): XmlElement {
-  const children = workingTime.children.map((one) => {
+  const children = workingTime.children.map(/** @purity pure */ (one) => {
     if ((one.name !== 'FromTime' && one.name !== 'ToTime') || one.children.length > 0) return one
     const text = settledTimeText(one.text)
     return text === one.text ? one : { ...one, text }
@@ -260,6 +261,23 @@ function exceptionOf(element: XmlElement, pairs: ColumnPairs = EXCEPTION_COLUMNS
     ? { ...columns, values: { ...columns.values, ...dates.values } }
     : columns
   return rowWithTimes(element, PATHS.exception, read, workingTimes, isPeriodRead ? ['TimePeriod'] : []) as unknown as Exception
+}
+
+export interface ExceptionDayWithUnreadTimes {
+  readonly fromDate: string
+  readonly name: string | null
+}
+
+// Spec: IMPS-2117, RS-114, IMPS-762
+// Why: a WorkingTimes GRS cannot hold always holds a child, so an empty carried one is told apart and not listed.
+/** @purity pure */
+export function exceptionDaysWithUnreadTimes(scheduleData: ScheduleData): readonly ExceptionDayWithUnreadTimes[] {
+  const listed = workingCalendarOf(scheduleData).exceptions.filter(/** @purity pure */ (one) => {
+    const carried = one.grs?.passthrough[WORKING_TIMES]
+    return one.dayWorking === true && isNonRecurringException(one) && isHeldValues(carried) && Object.keys(carried).length > 0
+  })
+  const lines = listed.map((one) => ({ fromDate: one.fromDate ?? '', name: one.name === undefined || one.name === '' ? null : one.name }))
+  return [...lines].sort((a, b) => (instantOf(a.fromDate) ?? 0) - (instantOf(b.fromDate) ?? 0))
 }
 
 /** @purity pure */

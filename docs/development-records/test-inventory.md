@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 576 | 7358 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 577 | 7382 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 300 | 5174 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1119 | 14116 | 13 | 1 | 14 | 7 |
+| **all** | | | 1120 | 14140 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -717,7 +717,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-918-w2-a-saved-document-opens-after-the-settings-names-change.contract.test.ts` | 5 | - | - | - | K-67, K-77, K-83, K-84, K-110, K-122, K-123, K-141, K-142, K-144, K-145 | - | - | - | - |
 | `tests/contract/cr-920-c3-a-leader-line-to-nothing-is-removed.contract.test.ts` | 12 | FR-028 | - | - | AT-114, AT-164, AT-166, BT-1, IV-2, RS-110 | - | - | - | - |
 | `tests/contract/cr-920-c3-an-mspdi-value-grs-cannot-use-is-refused.contract.test.ts` | 12 | - | - | - | AT-46, AT-48, AT-73, AT-74, AT-81, AT-82, AT-204, EX-4, RS-109 | - | - | - | - |
-| `tests/contract/cr-920-c7-the-exception-days-written-as-weekday-day-type-0.contract.test.ts` | 27 | - | - | - | AT-71, AT-81, AT-82, AT-159, CM-39, EX-4, IV-14, IV-17, MG-5 | - | - | - | - |
+| `tests/contract/cr-920-c7-the-exception-days-written-as-weekday-day-type-0.contract.test.ts` | 28 | - | - | - | AT-71, AT-81, AT-82, AT-159, CM-39, EX-4, IV-14, IV-17, MG-5 | - | - | - | - |
+| `tests/contract/cr-923-every-exception-day-is-read-and-unholdable-working-times-carried.contract.test.ts` | 23 | FR-021 | VT-2 | T-220, T-290 | AT-71, AT-81, EX-4, IV-14, IV-24, OP-3, RS-15, RS-114, S-1, S-2, S-3, S-4, S-5, S-6, S-7, S-8, S-9, S-10, S-11, S-12, S-580, U-62, WC-4 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |

@@ -463,7 +463,7 @@ export interface FrameLoopParts extends FrameLoopHands {
 /** @purity pure */
 function startupReadingLanded(reason: NoticeReason, count: number | null): SessionEvent {
   const reportedCounts = [{ reason, count: count ?? 1 }]
-  return { type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
+  return { type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
 }
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'

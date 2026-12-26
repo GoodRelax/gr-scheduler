@@ -54,7 +54,7 @@ import {
 } from './mspdi-fade-frames'
 import { taskGroupsFromTasks, tasksInTreeOrder, wbsRebuiltUids } from './mspdi-imported-task-groups'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
-import { calendarsFromRoot, writtenCalendars } from './mspdi-calendars'
+import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, writtenCalendars } from './mspdi-calendars'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
 
@@ -69,6 +69,8 @@ export type MspdiDecoding =
       readonly document: Document
       readonly notices: readonly MspdiNotice[]
       readonly duplicateLeaves: number
+      // Spec: RS-114
+      readonly exceptionDaysWithUnreadTimes: readonly ExceptionDayWithUnreadTimes[]
     }
   | { readonly ok: false; readonly reason: MspdiRefusalReason; readonly faults: readonly MspdiFault[]; readonly unusableValue?: UnusableMspdiValue }
 
@@ -330,6 +332,7 @@ export function documentFromMspdi(text: string, current: Document): MspdiDecodin
     ok: true,
     notices: run.notices,
     duplicateLeaves: duplicateLeafCount(root),
+    exceptionDaysWithUnreadTimes: exceptionDaysWithUnreadTimes(scheduleData),
     document: { ...current, scheduleData },
   }
 }

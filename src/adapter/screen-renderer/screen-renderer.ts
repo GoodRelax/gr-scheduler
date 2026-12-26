@@ -760,6 +760,8 @@ export interface ScreenViewReadings {
   readonly leftOutTaskNames?: readonly (string | null)[] | null
   readonly droppedTaskNames?: readonly (string | null)[]
   readonly missingTaskNames?: readonly (string | null)[]
+  // Spec: RS-114
+  readonly exceptionDaysWithUnreadTimes?: readonly { readonly fromDate: string; readonly name: string | null }[]
   readonly reportedCounts?: readonly { readonly reason: string; readonly count: number }[]
   readonly notices: readonly RaisedNotice[]
   readonly confirmation: RaisedConfirmation | null

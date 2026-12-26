@@ -41,6 +41,8 @@ export interface DecodedIntake {
   readonly removedLeaderLines: number
   readonly unlistedNoticeCount: number
   readonly isNewerFormat: boolean
+  // Spec: RS-114
+  readonly exceptionDaysWithUnreadTimes: Extract<ReturnType<typeof documentFromMspdi>, { readonly ok: true }>['exceptionDaysWithUnreadTimes']
 }
 
 export interface RefusedIntake {
@@ -73,6 +75,7 @@ function decodedJsonIntake(read: Extract<ReturnType<typeof documentFromJson>, { 
     droppedHyperlinks: 0,
     unlistedNoticeCount: 0,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
+    exceptionDaysWithUnreadTimes: [],
   }
 }
 
@@ -111,6 +114,7 @@ export function decodedDocument(
     duplicateLeaves: read.duplicateLeaves,
     unlistedNoticeCount: read.notices.length,
     isNewerFormat: false,
+    exceptionDaysWithUnreadTimes: read.exceptionDaysWithUnreadTimes,
   }
 }
 

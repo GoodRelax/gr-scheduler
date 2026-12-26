@@ -82,8 +82,8 @@ export function isDeliveringNoticesIn(session: ScreenSession): boolean {
 
 /** @purity pure */
 export function importReportLinesIn(session: ScreenSession) {
-  const { droppedTaskNames, missingTaskNames, reportedCounts } = session.fileFlow
-  return { droppedTaskNames, missingTaskNames, reportedCounts }
+  const { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes, reportedCounts } = session.fileFlow
+  return { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes, reportedCounts }
 }
 
 // Spec: NT-5

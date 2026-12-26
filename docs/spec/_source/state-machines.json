@@ -2630,6 +2630,13 @@
       ]
      },
      {
+      "name": "exceptionDaysWithUnreadTimes",
+      "rows": [
+       "U-62",
+       "RS-114"
+      ]
+     },
+     {
       "name": "reportedCounts",
       "rows": [
        "U-62",
@@ -2666,11 +2673,12 @@
         "U-62",
         "RS-50",
         "RS-73",
+        "RS-114",
         "FR-101",
         "FR-076"
        ],
        "note": {
-        "ja": "`droppedTaskNames` と `missingTaskNames` と `reportedCounts` と `openedFileName` を書き換える（名は運ばれたときだけ）"
+        "ja": "`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` と `openedFileName` を書き換える（名は運ばれたときだけ）"
        }
       },
       {
@@ -2699,7 +2707,7 @@
        "IC-52"
       ],
       "note": {
-       "ja": "`droppedTaskNames` と `missingTaskNames` と `reportedCounts` を空にする"
+       "ja": "`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` を空にする"
       }
      },
      "newDocumentLanded": {
@@ -3171,6 +3179,16 @@
        }
       },
       {
+       "name": "exceptionDaysWithUnreadTimes",
+       "rows": [
+        "RS-114",
+        "IMPS-2117"
+       ],
+       "note": {
+        "ja": "置き換え（表 T-024a の `OP-3`）で MSPDI を文書にしたとき、プロジェクトカレンダーの繰り返しの無い稼働の例外日のうち、`GRS` が持てない時間帯を持ち回る例外日の始まりの日（`fromDate`）と名前（`name`、空なら `null`）の組の列。始まりの日の順。置き換えでなければ空"
+       }
+      },
+      {
        "name": "reportedCounts",
        "rows": [
         "FR-076",
@@ -3343,12 +3361,13 @@
    "guards": [
     {
      "name": "hasAnythingToReport",
-     "condition": "event.droppedTaskNames.length > 0 || event.missingTaskNames.length > 0 || event.reportedCounts.length > 0",
+     "condition": "event.droppedTaskNames.length > 0 || event.missingTaskNames.length > 0 || event.exceptionDaysWithUnreadTimes.length > 0 || event.reportedCounts.length > 0",
      "evidence": [
       "FR-023",
       "MG-14",
       "U-62",
-      "FR-076"
+      "FR-076",
+      "RS-114"
      ]
     },
     {
