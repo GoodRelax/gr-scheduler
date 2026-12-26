@@ -250,9 +250,10 @@ Feature: GRS reads working times written in forms GRS did not read before
     When the person opens the file and chooses to replace the document
     Then the Import Report shows, under the words of RS-114, exactly two lines in this order
       | line                  |
-      | 2027-01-04 Inventory  |
-      | 2027-01-11            |
-    And GRS does not tell the reason RS-15
+      | 2027/01/04 Inventory  |
+      | 2027/01/11            |
+    And the carried exception days raise no notice with the reason RS-15
+    And the notice of the repeating Exception under IMPS-758 is still told
     And opening the same file to overlay it as the previous plan shows no exception day
 
   Scenario: S-5b A merge shows no exception day
@@ -407,3 +408,10 @@ gh api "repos/GoodRelax/gr-scheduler/pulls?state=open&per_page=100" --jq '.[] | 
 
 - MSPDI の日時の小数秒（`.000` は落とす、0 でない物は断って `RS-112`）は `CR-920` の持ち物で、本 CR は触れない。
 - 検査（19 節を当てた後）: `check.sh` は `FAILURES ABOVE -- red: 23 26b 37 58 66 85 97`、`FAIL     below-unbuilt: 403 > 391 held`（前と同じ）。`npm run gen:check` は `OK     docs/development-records/test-inventory.md is current (1119 test files)`。`src`・試験に触れていないので試験は走らせていない。
+
+## 20. Implementer の問いへの答え（PR 218、土台 `c7cd430c`）
+
+- `S-5` の行の日付を、休日設定の例外日の一覧（`WC-4`）と同じ形 `2027/01/04` にした。
+- `S-5` の「`RS-15` を告げない」を「持ち回る例外日のために `RS-15` を増やさない」にした。繰り返しの例外日の知らせ（`IMPS-758`）は今のまま残る（11 節と 12 節の候補のとおり、その語が `RS-15` で出る件は本 CR の持ち物でない）。
+- `{defaultWorkingTimes}` の書く形を `IMPS-2117` に書いた: `S-580` の時間帯を `H:MM` で、日本語「8:00〜12:00 と 13:00〜17:00」、英語「8:00–12:00 and 13:00–17:00」（BGQA107 の表 B の画面の例と同じ）。
+- 検査（20 節を当てた後）: `check.sh` は `FAILURES ABOVE -- red: 23 26b 37 58 66 85 97`、`FAIL     below-unbuilt: 403 > 391 held`（前と同じ）。`npm run gen:check` は `OK     docs/development-records/test-inventory.md is current (1119 test files)`。
