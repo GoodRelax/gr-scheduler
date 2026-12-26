@@ -3,7 +3,7 @@
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { dayOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { dayOf, projectOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   documentLayoutOf,
   fitZoom,
@@ -53,6 +53,7 @@ import {
   scrollPositionWrite,
   settingOr,
   settingsOf,
+  scheduleDataOf,
 } from './input-command-translator'
 import type { WheelInput } from './input-source'
 import { modifierCombosOf } from './shortcut-keys'
@@ -119,13 +120,13 @@ const ZOOM_IN_ASKED: ShowModeEvent = { type: 'verticalZoomInRequested' }
 // Why: a vertical zoom-in turns every hiddenUntilZoomIn to automatic, at the end of the range too; an undo step of its own.
 /** @purity pure */
 function zoomInConversionWrites(context: InputContext): readonly DocumentCommand[] {
-  return showModeWritesFor(context.document.scheduleData, ZOOM_IN_ASKED)
+  return showModeWritesFor(scheduleDataOf(context), ZOOM_IN_ASKED)
 }
 
 /** @purity pure */
 function convertedForZoomIn(context: InputContext, conversion: readonly DocumentCommand[]): InputContext {
   if (conversion.length === 0) return context
-  const scheduleData = scheduleAfterShowModeWrites(context.document.scheduleData, conversion)
+  const scheduleData = scheduleAfterShowModeWrites(scheduleDataOf(context), conversion)
   return { ...context, document: { ...context.document, scheduleData } }
 }
 
@@ -203,7 +204,7 @@ function measuredAtScreenZoomX(context: InputContext, on: ZoomOnScreen): Documen
 // Spec: FR-016, FR-018, ZE-1
 /** @purity pure */
 function taskGroupIdsAtZoomYIn(context: InputContext, measuredWith: DocumentSettings, zoomY: number): readonly string[] {
-  return taskGroupIdsAtZoomY(context.document.scheduleData, measuredWith, context.regions, zoomY, context.taskGroupControlsHeightPx)
+  return taskGroupIdsAtZoomY(scheduleDataOf(context), measuredWith, context.regions, zoomY, context.taskGroupControlsHeightPx)
 }
 
 /** @purity pure */
@@ -310,7 +311,7 @@ export function zoomEntranceEndsOf(context: InputContext): ZoomEntranceEnds {
 /** @purity pure */
 function deepestFloorZoomYOf(context: InputContext, measuredWith: DocumentSettings): number | null {
   const top = floorZoomYOf(measuredWith)
-  if (top === null || mayReachStackSafetyCap(context.document.scheduleData, drawnSettingsOf(measuredWith))) return null
+  if (top === null || mayReachStackSafetyCap(scheduleDataOf(context), drawnSettingsOf(measuredWith))) return null
   return top
 }
 
@@ -449,7 +450,7 @@ function zoomCommand(context: InputContext, zoomX: number | null, vertical: Vert
 // Spec: OP-10
 /** @purity pure */
 function placeSeated(context: InputContext): readonly DocumentCommand[] {
-  const schedule = context.document.scheduleData
+  const schedule = scheduleDataOf(context)
   const held = heldScrollAnchorOf(settingsOf(context.document))
   if (isPlaceNamed(schedule, held.scrollDate, held.scrollTaskGroupId)) return []
   const at = scrolledAnchor(context, 0, 0)
@@ -532,7 +533,7 @@ export interface LaidAtZoom {
 /** @purity pure */
 function laidAtZoomOf(context: InputContext, settings: DocumentSettings, zoomY: number): LaidAtZoom {
   const laidWith = {
-    schedule: context.document.scheduleData,
+    schedule: scheduleDataOf(context),
     settings: withVerticalZoomRatio(settings, zoomY),
     regions: context.regions,
     taskGroupControlsHeightPx: context.taskGroupControlsHeightPx,
@@ -605,7 +606,7 @@ function placeHeldStill(
     scrollTaskGroupId: heldTaskGroup.scrollTaskGroupId,
     scrollTaskGroupFraction: heldTaskGroup.scrollTaskGroupFraction,
   }
-  if (!isPlaceNamed(context.document.scheduleData, to.scrollDate, to.scrollTaskGroupId)) {
+  if (!isPlaceNamed(scheduleDataOf(context), to.scrollDate, to.scrollTaskGroupId)) {
     return { writes: placeSeated(context), laid }
   }
   return { writes: isScrollPositionInForce(context, to) ? [] : [scrollPositionWrite(to)], laid }
@@ -716,7 +717,7 @@ function datedSettings(context: InputContext): DocumentSettings {
 // Spec: FR-055, HF-8, TV-1, IMPS-806
 /** @purity pure */
 function fittedNow(context: InputContext, shownTaskUids: ReadonlySet<number> | null = null) {
-  return fitOf(context, showModesReset(context.document.scheduleData), datedSettings(context), shownTaskUids)
+  return fitOf(context, showModesReset(scheduleDataOf(context)), datedSettings(context), shownTaskUids)
 }
 
 /** @purity pure */
@@ -737,7 +738,7 @@ export function zoomOnScreen(context: InputContext): ZoomOnScreen {
   // Trap: keep ?? and not === true: an absent flag falls back to OP-10's base half.
   const held = heldScrollAnchorOf(settings)
   const atStoredZoom =
-    context.isPictureAtStoredZoom ?? isPlaceNamed(context.document.scheduleData, held.scrollDate, held.scrollTaskGroupId)
+    context.isPictureAtStoredZoom ?? isPlaceNamed(scheduleDataOf(context), held.scrollDate, held.scrollTaskGroupId)
   if (atStoredZoom) return { ...storedZoomOf(settings), depth: shownDepthIn(context) }
   const fitted = fittedAsDrawn(context)
   const depth = shownDepthIn(context, fitted.automaticallyShownDepth)
@@ -756,13 +757,13 @@ function shownDepthIn(context: InputContext, fittedDepth: number | null = null):
 // Trap: keep the folds as viewSettings in view-place.ts drew them; only the asked fit discards (HF-8).
 /** @purity pure */
 function fittedAsDrawn(context: InputContext) {
-  return fitOf(context, context.document.scheduleData, datedSettings(context), null)
+  return fitOf(context, scheduleDataOf(context), datedSettings(context), null)
 }
 
 // Spec: FR-046, IC-44, IMPS-515, IMPS-516, IMPS-525, SK-20
 /** @purity pure */
 export function statusLineWrites(context: InputContext): readonly DocumentCommand[] {
-  if (context.document.scheduleData.project?.statusDate !== undefined) return [{ type: 'editProject', clear: ['/statusDate'] }]
+  if (projectOf(scheduleDataOf(context)).statusDate !== undefined) return [{ type: 'editProject', clear: ['/statusDate'] }]
   return [{ type: 'editProject', set: { statusDate: context.today } }, ...statusLineCentered(context, context.today)]
 }
 
@@ -775,7 +776,7 @@ export function unstoredZoomWrites(context: InputContext): readonly DocumentComm
 /** @purity pure */
 export function isPlaceSeatedIn(context: InputContext): boolean {
   const held = heldScrollAnchorOf(settingsOf(context.document))
-  return isPlaceNamed(context.document.scheduleData, held.scrollDate, held.scrollTaskGroupId)
+  return isPlaceNamed(scheduleDataOf(context), held.scrollDate, held.scrollTaskGroupId)
 }
 
 // Spec: FR-046, OP-10, IMPS-527, IMPS-528
@@ -800,7 +801,7 @@ export function statusLineCentered(context: InputContext, date: string): readonl
 // Spec: SK-18, FR-055
 /** @purity pure */
 function fitCommand(context: InputContext): DocumentCommand {
-  const schedule = context.document.scheduleData
+  const schedule = scheduleDataOf(context)
   const fitted = fittedNow(context, context.layout.shownTaskUids ?? null)
   const fittedPlace = heldScrollAnchorOf({ scrollPosition: fitted.scrollPosition })
   const at = scrolledAnchor(context, 0, 0)

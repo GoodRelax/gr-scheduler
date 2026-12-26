@@ -8,9 +8,9 @@ import {
   compareDays,
   dayOf,
   taskByUid,
-  standardTimeZoneKeyOf,
   textOfDay,
   viewRegionOf,
+  scheduleDataZoneKeyOf,
   type CalendarDay,
 } from '../../entity/document-model/schedule/schedule'
 import { snapMinutesOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -56,6 +56,7 @@ import {
   rememberedActualIn,
   type InputContext,
   settingsOf,
+  scheduleDataOf,
 } from './input-command-translator'
 
 const HELP_MODAL = 'Help Window'
@@ -124,7 +125,7 @@ function surfaceEntered(surfaceName: string): ScreenValuesEvent {
 /** @purity pure */
 function heldCalendarDraftOf(context: InputContext): CalendarDraft {
   const held = context.screen.currentCalendarDraftState
-  return held.kind === 'drafted' ? held.calendarDraft : calendarDraftOf(context.document.scheduleData)
+  return held.kind === 'drafted' ? held.calendarDraft : calendarDraftOf(scheduleDataOf(context))
 }
 
 // Why: an edit that leaves the draft as it is moves nothing (calendar-draft.ts hands the same draft back).
@@ -150,7 +151,7 @@ function exceptionEdited(
 function exceptionAdded(context: InputContext): ScreenValuesEvent | null {
   const today = dayOf(context.today)
   if (today === null) return null
-  return calendarDraftEdited(context, (draft) => withExceptionAdded(draft, context.document.scheduleData, today))
+  return calendarDraftEdited(context, (draft) => withExceptionAdded(draft, scheduleDataOf(context), today))
 }
 
 // Why: the entrances of one row: IC-133's place is the weekday's AT-73 code, the others' the row's place in the draft.
@@ -327,7 +328,7 @@ function screenEventAfterMarkerPress(
 ): ScreenValuesEvent | null {
   const uid = markerReleasedOf(input, context)
   if (uid === null || isDiagnosisRowAskedFor(uid, context)) return null
-  const task = taskByUid(context.document.scheduleData, uid)
+  const task = taskByUid(scheduleDataOf(context), uid)
   if (task === null) return null
   const remembered = rememberedActualIn(context, uid)
   const snapAt = snapMinutesOf(context.layout.pxPerDay, settingsOf(context.document))
@@ -398,10 +399,9 @@ function baseTimeZoneDraftEventOf(
   if (column === 'cancel') return BASE_CHANGE_CANCEL_PRESSED
   if (column === 'keepGlobalTime' || column === 'keepLocalTime') return { type: 'baseChangeEntryPressed', chosenWay: column }
   if (text === '') return null
-  const document = context.document
   const shownBase = viewRegionOf(
-    standardTimeZoneKeyOf(document.scheduleData.scheduleDataTimeZone.utcOffset),
-    settingsOf(document).viewTimeZone,
+    scheduleDataZoneKeyOf(scheduleDataOf(context)),
+    settingsOf(context.document).viewTimeZone,
   )
   return { type: 'baseTimeZoneChosen', chosenRegion: text, isOtherThanShownBase: text !== shownBase }
 }

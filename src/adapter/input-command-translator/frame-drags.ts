@@ -26,6 +26,7 @@ import {
   type TranslatedInput,
   settingsOf,
   settingOr,
+  scheduleDataOf,
 } from './input-command-translator'
 
 // Spec: FR-053, GR-19, IMPS-1802, IMPS-1810
@@ -141,7 +142,7 @@ function taskGroupPanelWidthAfterDrag(settings: DocumentSettings, traveled: numb
   const stored = settingOr(settings, 'taskGroupPanelWidthPx')
   const ratio = displayScaleFractionOf(settings)
   const drawnWidthOf = (at: DocumentSettings): number =>
-    regionsAtDisplayScale(context.regions, at, settingOr(at, 'displayScaleRatio'), (context.document.scheduleData.taskGroups ?? []).length).taskGroupPanel.width
+    regionsAtDisplayScale(context.regions, at, settingOr(at, 'displayScaleRatio'), (scheduleDataOf(context).taskGroups ?? []).length).taskGroupPanel.width
   const drawnAtPress = drawnWidthOf(settings)
   const floor = drawnWidthOf({ ...settings, taskGroupPanelWidthPx: 0 })
   const isWiderThanFloor = drawnAtPress + traveled > floor

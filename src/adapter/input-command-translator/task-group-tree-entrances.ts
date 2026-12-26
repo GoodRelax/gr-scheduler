@@ -27,6 +27,7 @@ import {
   type TranslatedInput,
   settingsOf,
   parentIdOf,
+  scheduleDataOf,
 } from './input-command-translator'
 import { zoomOnScreen } from './zoom-and-fit'
 
@@ -96,7 +97,7 @@ export function commandFromRowExpanderCloseAll(context: InputContext): Translate
 /** @purity pure */
 export function commandFromRowExpanderOpenLevelZero(context: InputContext): TranslatedInput {
   const collapsed = collapsedIdsOf(context)
-  const hasACollapsedTopTaskGroup = (context.document.scheduleData.taskGroups ?? []).some(
+  const hasACollapsedTopTaskGroup = (scheduleDataOf(context).taskGroups ?? []).some(
     (taskGroup) => parentIdOf(taskGroup) === null && collapsed.has(taskGroup.id),
   )
   if (!hasACollapsedTopTaskGroup) return nothingToDo(null)
@@ -107,7 +108,7 @@ export function commandFromRowExpanderOpenLevelZero(context: InputContext): Tran
 // Why: one list is one undo step; no two targets share a task group below them, so one document serves them all.
 /** @purity pure */
 export function commandFromAllOneLevel(context: InputContext, press: AllOneLevelPress): TranslatedInput {
-  const taskGroups = context.document.scheduleData.taskGroups ?? []
+  const taskGroups = scheduleDataOf(context).taskGroups ?? []
   const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
   const { targets, isArmed } = allOneLevelPressOf(taskGroups, zoomOnScreen(context).depth, collapsedIdsOf(context), pinned, press)
   if (!isArmed) return nothingToDo(null)
@@ -192,8 +193,7 @@ function taskGroupDeleted(_context: InputContext, taskGroupId: string): Translat
 // Why: CM-27 once per top task group in one bundle: one undo unit, and the task group rule of T-050 sees the last go.
 /** @purity pure */
 export function everyTaskGroupDeleted(context: InputContext): TranslatedInput {
-  const document = context.document
-  const deletes: DocumentCommand[] = (document.scheduleData.taskGroups ?? [])
+  const deletes: DocumentCommand[] = (scheduleDataOf(context).taskGroups ?? [])
     .filter((taskGroup) => parentIdOf(taskGroup) === null)
     .map((taskGroup): DocumentCommand => ({ type: 'deleteTaskGroup', taskGroupId: taskGroup.id }))
   if (deletes.length === 0) return CONSUMED_ELSEWHERE
@@ -215,7 +215,7 @@ function placedRowIdsOf(context: InputContext): ReadonlySet<string> {
 /** @purity pure */
 function collapsedIdsOf(context: InputContext): ReadonlySet<string> {
   const placed = placedRowIdsOf(context)
-  const taskGroups = context.document.scheduleData.taskGroups ?? []
+  const taskGroups = scheduleDataOf(context).taskGroups ?? []
   const byId = taskGroupsById(taskGroups)
   const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
   const unhidden = taskGroups.filter(/** @purity pure */ (taskGroup) => !isDroppedByShowMode(taskGroup, byId, pinned))
@@ -243,7 +243,7 @@ function isEveryTaskGroupOpenArmed(context: InputContext): boolean {
 function isOpenAllBelowArmed(context: InputContext, taskGroupId: string): boolean {
   const collapsed = collapsedIdsOf(context)
   if (collapsed.has(taskGroupId)) return false
-  const schedule = context.document.scheduleData
+  const schedule = scheduleDataOf(context)
   const parentOf = new Map((schedule.taskGroups ?? []).map((one) => [one.id, parentIdOf(one)] as const))
   return (schedule.taskGroups ?? []).some(
     (taskGroup) => collapsed.has(taskGroup.id) && isTaskGroupUnder(parentOf, parentIdOf(taskGroup), taskGroupId),
@@ -255,7 +255,7 @@ function isOpenAllBelowArmed(context: InputContext, taskGroupId: string): boolea
 function isOpenOneLevelArmed(context: InputContext, taskGroupId: string): boolean {
   const collapsed = collapsedIdsOf(context)
   if (collapsed.has(taskGroupId)) return false
-  return (context.document.scheduleData.taskGroups ?? []).some(
+  return (scheduleDataOf(context).taskGroups ?? []).some(
     (child) => parentIdOf(child) === taskGroupId && collapsed.has(child.id),
   )
 }
@@ -272,14 +272,14 @@ export function taskGroupStoodUp(context: InputContext, parentTaskGroupId: strin
 function taskGroupsToCollapseOf(context: InputContext): readonly TaskGroup[] {
   const collapsed = collapsedIdsOf(context)
   const pinned = new Set(settingsOf(context.document).pinnedTaskGroupIds ?? [])
-  return (context.document.scheduleData.taskGroups ?? []).filter((one) => !collapsed.has(one.id) && !pinned.has(one.id))
+  return (scheduleDataOf(context).taskGroups ?? []).filter((one) => !collapsed.has(one.id) && !pinned.has(one.id))
 }
 
 // Spec: IC-77, HF-11, RS-29, IMPS-1979, IMPS-1980
 /** @purity pure */
 function hasATaskGroupToCollapseBelow(context: InputContext, taskGroupId: string): boolean {
   if (collapsedIdsOf(context).has(taskGroupId)) return false
-  const parentOf = new Map((context.document.scheduleData.taskGroups ?? []).map((one) => [one.id, parentIdOf(one)] as const))
+  const parentOf = new Map((scheduleDataOf(context).taskGroups ?? []).map((one) => [one.id, parentIdOf(one)] as const))
   return taskGroupsToCollapseOf(context).some((taskGroup) => isTaskGroupUnder(parentOf, parentIdOf(taskGroup), taskGroupId))
 }
 

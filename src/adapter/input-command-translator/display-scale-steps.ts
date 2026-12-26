@@ -26,6 +26,7 @@ import {
   settingOr,
   scrollPositionOf,
   scrollPositionWrite,
+  scheduleDataOf,
 } from './input-command-translator'
 import { settingsAtDepth, taskGroupPointIn, topEdgeIn, unstoredZoomWrites, zoomOnScreen } from './zoom-and-fit'
 
@@ -88,13 +89,13 @@ function displayScaleWrites(
   const area = context.regions.taskGroupArea
   const { x: centerX, y: centerY } = centerOf(area)
   const seat = scrolledAnchor(context, 0, 0)
-  const afterRegions = regionsAtDisplayScale(context.regions, settings, next, (context.document.scheduleData.taskGroups ?? []).length)
+  const afterRegions = regionsAtDisplayScale(context.regions, settings, next, (scheduleDataOf(context).taskGroups ?? []).length)
   const day = dayAnchorAt(context, centerX - taskGroupAreaWidthAt(context, afterRegions) / 2 / (after / before))
   const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
   // Trap: ask PI-5 at the new ratio; the band is not linear in it, so no arithmetic answers.
   const on = zoomOnScreen(context)
   const afterTaskGroups = taskGroupPlacesAtZoomY(
-    context.document.scheduleData,
+    scheduleDataOf(context),
     { ...settingsAtDepth(settings, on.depth), displayScaleRatio: next, scrollPosition: scrollPositionOf(seat) },
     afterRegions,
     on.y,
