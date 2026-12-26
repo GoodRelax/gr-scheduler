@@ -14,7 +14,6 @@ import {
   markControl,
 } from './properties-panel-drawing'
 
-// Why: the one two-line choice whose list stands; the panel redraws it open until a choice or a press elsewhere.
 const openTwoLineChoice: { identity: string | null } = { identity: null }
 
 const CHOICE_MARK = '▾'
@@ -61,8 +60,7 @@ function choiceLinesElement(host: Document, [head, place]: readonly [string, str
 }
 
 // Spec: FO-14, FO-15, FR-156, IMPS-740
-// Why: the host's list draws one line per choice and the zone names take two, so the field draws its own:
-// a press on the field opens the list under it, a press on a choice commits it as a list choice does.
+// Why: the host's list draws one line per choice and a zone name takes two, so the field draws its own list.
 /** @purity non-pure */
 export function twoLineChoiceElement(host: Document, drawnFor: TwoLineChoiceOf, choiceLines: ChoiceLines): HTMLElement {
   const { row, control } = drawnFor
@@ -93,7 +91,6 @@ function closeTwoLineList(field: HTMLElement): void {
   field.querySelector(`[${TWO_LINE_LIST_ATTRIBUTE}]`)?.remove()
 }
 
-// Why: a field the panel has since redrawn lets go of the listener.
 /** @purity non-pure */
 function closeOnPressElsewhere(host: Document, field: HTMLElement): void {
   /** @purity non-pure */

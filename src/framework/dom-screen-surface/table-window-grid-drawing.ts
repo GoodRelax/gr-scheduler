@@ -294,7 +294,6 @@ export function widthOf(widths: readonly number[]): number {
 }
 
 // Spec: IMPS-2060
-// Why: the fixed columns and the rest, each pane with its own table; a side with no column draws no pane.
 /** @purity pure */
 function paneSpansOf(shape: TableShape, count: number): readonly { readonly isFixed: boolean; readonly from: number; readonly to: number }[] {
   return [
@@ -380,7 +379,6 @@ function tablePane(host: Document, pane: TablePane, widthPx: number, heightPx: n
 }
 
 // Spec: IMPS-2059, IMPS-2060
-// Why: the scroll and the read heights move only the drawn rows and their place; the heading and the box stay.
 /** @purity non-pure */
 export function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void {
   const shape = tableShapeOf(view, sizing)

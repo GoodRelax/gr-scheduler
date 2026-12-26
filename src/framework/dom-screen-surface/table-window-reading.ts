@@ -43,7 +43,11 @@ import {
   COLUMN_ATTRIBUTE,
   SHOWN_ALL_ATTRIBUTE,
   VISIBILITY_KEY_ATTRIBUTE,
-  searchJumpFrom,
+  SEARCH_JUMP_TASK_ATTRIBUTE,
+  SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE,
+  SEARCH_JUMP_RELATED_ATTRIBUTE,
+  SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE,
+  UID_JOIN,
   type DrawnTable,
   type ColumnSizing,
   windowStyle,
@@ -139,6 +143,30 @@ export function tableWindowPartAt(
   const column = headingColumnOf(first, window)
   if (column !== null) return { ...answer, entry: FILTER_ENTRY, searchFilterColumn: column }
   return { ...answer, searchJumpTarget: searchJumpFrom(first, window) }
+}
+
+type SearchJumpCell = NonNullable<ScreenPart['searchJumpTarget']>
+
+// Spec: SJ-1
+/** @purity semi-pure-mutable */
+function searchJumpFrom(start: Element, layer: Element): SearchJumpCell | null {
+  for (let node: Element | null = start; node !== null && node !== layer; node = node.parentElement) {
+    const task = node.getAttribute(SEARCH_JUMP_TASK_ATTRIBUTE)
+    if (task !== null) return { kind: 'task', taskUid: Number(task), ...fixLandingFrom(node) }
+    const box = node.getAttribute(SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE)
+    if (box !== null) return { kind: 'commentBox', commentBoxId: box }
+  }
+  return null
+}
+
+/** @purity semi-pure-mutable */
+function fixLandingFrom(node: Element): { readonly relatedTaskUids?: readonly number[]; readonly openField?: string } {
+  const related = node.getAttribute(SEARCH_JUMP_RELATED_ATTRIBUTE)
+  const field = node.getAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE)
+  return {
+    ...(related === null || related === '' ? {} : { relatedTaskUids: related.split(UID_JOIN).map(Number) }),
+    ...(field === null ? {} : { openField: field }),
+  }
 }
 
 // Spec: SV-5, SV-10, SV-11, SV-18, IMPS-2062

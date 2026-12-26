@@ -169,8 +169,7 @@ function dependencyText(
 }
 
 // Spec: IMPS-349, IMPS-366, IMPS-367, IMPS-350, IMPS-361, TX-3
-// Why: only the lag is editable (CM-38); kind and both ends are read-only rows of table T-016.
-// Why: a host number entry shows nothing for a lag spelled with a unit (3h, 30m), so that lag is a text entry.
+// Why: only the lag is editable (CM-38); a number entry shows nothing for a lag with a unit (3h), so it is text.
 /** @purity pure */
 export function dependencyFields(
   schedule: ScheduleData,

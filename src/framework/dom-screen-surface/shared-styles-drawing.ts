@@ -9,9 +9,7 @@ import {
   colorOf,
   isScheduleColorRow,
   markColorVariableOf,
-  type ScreenFrame,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { horizontalScrollbar } from './screen-frame-drawing'
 import { headerCommandsCss } from './app-header-drawing'
 import {
   chromeScaledPx,
@@ -145,7 +143,6 @@ function entryGlyphRoom(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): string {
 const GLYPH_TOKEN = /\{(IC-\d+[a-z]?)\}/
 
 // Spec: FR-036, EZ-2, IMPS-1180
-// Trap: the dictionary embeds a glyph as {IC-nn}; printing the token as text shows the row id.
 /** @purity non-pure */
 export function appendAssignment(
   host: Document,
@@ -231,16 +228,14 @@ export const STYLE = {
     'position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;' +
     `font:inherit;color:${PAINT.ink};`,
   layer: 'position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;',
-  // Trap: isolate the Task Group Title Tree, so a hovered task group's raise stays inside it; unisolated it
-  // lifts the task group over every later layer, the divider band and the modals included.
+  // Trap: unisolated, a hovered task group's raise lifts it over every later layer, the divider band and the modals included.
   treeIsolation: 'isolation:isolate;',
   appHeader:
     'position:absolute;left:0;top:0;right:0;box-sizing:border-box;display:flex;' +
     `align-items:center;padding:${APP_HEADER_BLOCK_PADDING} 0.75em;line-height:1.5;` +
     `overflow:hidden;white-space:nowrap;background:${PAINT.ground};color:${PAINT.ink};` +
     `border-bottom:1px solid ${PAINT.rule};pointer-events:auto;`,
-  // Trap: every text here stays at S-529's normal weight, the h2 heading included; the bold are S-245 (OC-1 labels),
-  // S-463 (the Project Title, documentTitleStyle in app-header-drawing.ts) and NT-7's answer initial.
+  // Trap: every text here keeps S-529's normal weight, h2 included; only S-245 (OC-1), S-463 (Project Title) and NT-7's initial are bold.
   documentTitle: 'min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.2;',
   brandingSeat: 'display:inline-flex;align-items:center;flex-shrink:0;',
   brandingDivider: `flex-shrink:0;align-self:stretch;margin-block:-${APP_HEADER_BLOCK_PADDING};background:${PAINT.brandingDivider};`,
@@ -280,8 +275,7 @@ export const STYLE = {
     `background:${PAINT.panel};color:${PAINT.ink};` +
     'pointer-events:auto;',
   taskGroupLabel: 'flex:1;overflow:hidden;',
-  // Trap: in the flex flow each control would take room from the name, so the browser's
-  // ellipsis cuts it while isLabelTruncated stays false and no tooltip is raised (FR-085).
+  // Trap: in the flex flow a control takes room from the name; the ellipsis then cuts it with no tooltip (FR-085).
   taskGroupControl:
     `position:absolute;font:inherit;background:transparent;color:${PAINT.ink};` +
     'border:none;cursor:pointer;pointer-events:auto;',
@@ -293,8 +287,7 @@ export const STYLE = {
   heading: 'font-weight:normal;margin:0 0 0.5em 0;',
   field: 'display:flex;gap:0.5em;line-height:1.6;',
   fieldName: `color:${PAINT.quiet};min-width:9em;`,
-  // Why: the band stays clamped in command-palette-place.ts (paletteCornerInWindow); a palette wider or
-  // taller than the window is otherwise left alone, since content decides its size (S-135a note).
+  // Why: content decides the palette's size (S-135a note); only its band is clamped (paletteCornerInWindow).
   commandPalette:
     `box-sizing:border-box;background:${PAINT.panel};color:${PAINT.ink};` +
     `border:1px solid ${PAINT.rule};border-radius:0.25em;` +
@@ -383,8 +376,7 @@ export interface ScreenTheme {
 }
 
 // Spec: FR-041, S-74, CF-1, IMPS-138, IMPS-168, IMPS-169
-// Trap: every H, not the first (DFC-754); and the one graying of SvgRenderer, so screen and export agree.
-// Why: a row the schedule picture also paints takes the picture's solved value (T-366), never its own cell.
+// Trap: every H, not the first (DFC-754); SvgRenderer's graying and, for a picture row, its solved value (T-366).
 /** @purity pure */
 function hued(specTableRowId: string, written: string, isFollowingHue: boolean, theme: ScreenTheme): string {
   if (isScheduleColorRow(specTableRowId)) {
@@ -498,18 +490,6 @@ export function showPointerShapeOver(mount: HTMLElement, spelling: string): stri
   mount.style.cursor = spelling
   mount.toggleAttribute(POINTER_SHAPE_ATTRIBUTE, spelling !== '')
   return spelling
-}
-
-// Spec: FR-051, HF-19
-// Why: a hanging group may cross canvasPadding but not the horizontal Scrollbars band; no band
-// lies under the Task Group Panel, so the tree stops where the chart's band starts.
-/** @purity non-pure */
-export function markFrame(root: HTMLElement, taskGroupTitleTree: HTMLElement, grabCueLayer: HTMLElement, frame: ScreenFrame): void {
-  root.setAttribute('data-full-screen', String(frame.isFullScreen))
-  const band = horizontalScrollbar(frame)
-  const clip = band === undefined ? '' : `clip-path:inset(0 0 calc(100% - ${band.track.y}px) 0);`
-  taskGroupTitleTree.setAttribute('style', STYLE.layer + STYLE.treeIsolation + clip + zIndexStyle('UZ-11'))
-  grabCueLayer.setAttribute('style', STYLE.layer + clip + zIndexStyle('UZ-11'))
 }
 
 export const DROP_CUE_WORDS_STYLE =

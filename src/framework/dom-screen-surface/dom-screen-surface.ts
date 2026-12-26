@@ -6,6 +6,7 @@
 
 import type {
   CommandItem,
+  ScreenFrame,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -19,6 +20,7 @@ import iconGlyphs from './icon-glyphs.json'
 import {
   fillCappedAppHeader,
   fillScreenFrame,
+  horizontalScrollbar,
   panelEdge,
   startupAppHeaderHeightPx,
   watchAppHeaderHeight,
@@ -82,7 +84,6 @@ import {
   SCROLLBAR_AXIS_ATTRIBUTE,
   themeStyle,
   SCALE_MESSAGE_STYLE,
-  markFrame,
 } from './shared-styles-drawing'
 export {
   PAINT, entranceGapPx, entranceBorderPx, entranceOuterWidthPx, entranceOuterHeightPx, appendAssignment, entryStyle,
@@ -665,6 +666,18 @@ function screenViewKeysOf(
     scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosticsReport?.canvas, view.resourceList?.canvas]),
     tooltips: described(view.tooltips),
   }
+}
+
+// Spec: FR-051, HF-19
+// Why: a hanging group may cross canvasPadding but not the horizontal Scrollbars band; no band
+// lies under the Task Group Panel, so the tree stops where the chart's band starts.
+/** @purity non-pure */
+function markFrame(root: HTMLElement, taskGroupTitleTree: HTMLElement, grabCueLayer: HTMLElement, frame: ScreenFrame): void {
+  root.setAttribute('data-full-screen', String(frame.isFullScreen))
+  const band = horizontalScrollbar(frame)
+  const clip = band === undefined ? '' : `clip-path:inset(0 0 calc(100% - ${band.track.y}px) 0);`
+  taskGroupTitleTree.setAttribute('style', STYLE.layer + STYLE.treeIsolation + clip + zIndexStyle('UZ-11'))
+  grabCueLayer.setAttribute('style', STYLE.layer + clip + zIndexStyle('UZ-11'))
 }
 
 // Spec: IF-9, PI-38

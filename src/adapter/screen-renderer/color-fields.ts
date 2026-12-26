@@ -102,8 +102,7 @@ const TRANSPARENT_WORD_OF_COLUMN: Readonly<Partial<Record<string, string>>> = {
   'style.stroke.color': 'noLine',
 }
 
-// Why: a row follows the theme hue (its hue column is a circle) exactly when its color moves with
-// the hue; read through colorOf, the one published reading of table T-236.
+// Why: a row follows the theme hue exactly when colorOf (the one reading of table T-236) moves with the hue.
 const HUES_APART: readonly [number, number] = [0, 180]
 
 /** @purity pure */
@@ -163,8 +162,7 @@ function withColorField(control: PropertyControl, look: ColorLook): PropertyCont
   const nullRow = NULL_ROW_OF_FIELD[`${control.key.holder}.${control.key.column}`]
   const transparentPart = TRANSPARENT_WORD_OF_COLUMN[control.key.column]
   const values = ['', ...names, ...(custom === null || stored === null ? [] : [stored])]
-  // Why: the color input is seeded with a value to choose, not a swatch, so it keeps
-  // the hue while monochrome is on; CV-7 grays only what is painted.
+  // Why: the color input holds a value to choose, not paint, so it keeps the hue in monochrome (CV-7).
   const drawn = swatchOf(stored, form, look.hue, look.isDarkTheme, false).paint
   const swatches = values.map((value) =>
     swatchOf(value === '' ? null : value, form, look.hue, look.isDarkTheme, look.isMonochrome),

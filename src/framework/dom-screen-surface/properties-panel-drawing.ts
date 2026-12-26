@@ -131,8 +131,7 @@ function propertyControlsStyle(): string {
 }
 
 // Spec: IMPS-43, IMPS-50, IMPS-66, PR-5, S-589, S-590, IMPS-52
-// Why: a date or a choice from a fixed list never shrinks below the host's own drawing of it (JDG-2046, JDG-2098):
-// the em floor alone falls short where the host raises small text to its least size.
+// Why: a date or fixed-list choice keeps the host's drawn width (JDG-2046, JDG-2098); the host raises small text.
 /** @purity pure */
 export function propertyControlStyle(widthInFontSizes: number, sizing: 'fill' | 'asDate' | 'date' | 'keptChoice' = 'fill'): string {
   const flex = {
@@ -245,8 +244,7 @@ const SINGLE_LINE_ROWS = 1
 const LINE_BREAKS = /[\r\n]+/g
 
 // Spec: IMPS-55, IMPS-56, IMPS-57
-// Trap: no min-width from widthInFontSizes: FR-006 exempts these kinds from the room rule, and a
-// floor wider than the panel pushes the field out past its right edge.
+// Trap: no widthInFontSizes floor (FR-006 exempts these kinds); a floor wider than the panel pushes the field out.
 /** @purity pure */
 function propertyWrappingStyle(): string {
   return (
@@ -308,8 +306,7 @@ function watchWrappingField(field: Element, isSingleLine: boolean): void {
   if (typeof field.addEventListener !== 'function') return
   field.addEventListener('input', /** @purity non-pure */ () => {
     const typed = field as Partial<HTMLTextAreaElement>
-    // Why: a paste into a one-line value drops its breaks, as a text input does; wrapping itself
-    // never writes a break into the value (FR-006).
+    // Why: a paste into a one-line value drops its breaks, as a text input does; wrapping writes none (FR-006).
     if (isSingleLine && typeof typed.value === 'string') {
       const joined = typed.value.replace(LINE_BREAKS, '')
       if (joined !== typed.value) typed.value = joined
@@ -667,8 +664,7 @@ export function fieldElement(
 }
 
 // Spec: IMPS-984, IMPS-985
-// Why: laid out as a field row, name left and entry right, but carries no field row: it holds no
-// value; anchored so a press reaches the shell as any entry's does (T-109).
+// Why: laid out as a field row but holds no value, so no field row; anchored like any entry (T-109).
 /** @purity non-pure */
 function headEntryElement(host: Document, entry: PropertiesPanel['commands'][number], anchors: Map<string, HTMLElement>): HTMLElement {
   const line = made(host, 'div', propertyFieldStyle())

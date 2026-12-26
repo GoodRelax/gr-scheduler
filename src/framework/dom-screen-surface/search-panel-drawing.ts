@@ -246,8 +246,6 @@ export function jumpCellStyle(): string {
   return `cursor:pointer;color:${PAINT.link};text-decoration:underline;`
 }
 
-type SearchJumpCell = NonNullable<ScreenPart['searchJumpTarget']>
-
 export interface ColumnSizing {
   readonly floor: number
   readonly measured: ReadonlyMap<string, number>
@@ -277,28 +275,6 @@ export function searchPanelPlaceOf(view: TableWindowView, defaultRatio: SizeRati
   const size = { width: canvas.width * defaultRatio.width, height: canvas.height * defaultRatio.height }
   const defaultBox = { x: canvas.x, y: canvas.y + canvas.height - size.height, ...size }
   return windowNormalBoxOf(view, defaultBox, canvas)
-}
-
-// Spec: SJ-1
-/** @purity semi-pure-mutable */
-export function searchJumpFrom(start: Element, layer: Element): SearchJumpCell | null {
-  for (let node: Element | null = start; node !== null && node !== layer; node = node.parentElement) {
-    const task = node.getAttribute(SEARCH_JUMP_TASK_ATTRIBUTE)
-    if (task !== null) return { kind: 'task', taskUid: Number(task), ...fixLandingFrom(node) }
-    const box = node.getAttribute(SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE)
-    if (box !== null) return { kind: 'commentBox', commentBoxId: box }
-  }
-  return null
-}
-
-/** @purity semi-pure-mutable */
-function fixLandingFrom(node: Element): { readonly relatedTaskUids?: readonly number[]; readonly openField?: string } {
-  const related = node.getAttribute(SEARCH_JUMP_RELATED_ATTRIBUTE)
-  const field = node.getAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE)
-  return {
-    ...(related === null || related === '' ? {} : { relatedTaskUids: related.split(UID_JOIN).map(Number) }),
-    ...(field === null ? {} : { openField: field }),
-  }
 }
 
 // Spec: SV-16, T-333
