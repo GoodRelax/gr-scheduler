@@ -515,7 +515,7 @@ describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
 
   it('after the fixes were issued the row count equals the length of fixLog', () => {
     const { api, logged } = benchWithIssuedFixes()
-    const logLength = (api.readDelayDiagnosis([], 0)['fixLog'] as readonly unknown[]).length
+    const logLength = (api.readDelayDiagnosis([], 0)['fixLogEntries'] as readonly unknown[]).length
 
     const answer = api.readTableRows('fixLog', '', true, 0, 100)
 

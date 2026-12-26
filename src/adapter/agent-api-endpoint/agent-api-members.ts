@@ -605,7 +605,7 @@ function documentPartsOf(document: Document, parts: unknown): Document {
 }
 
 // Spec: AV-43, AM-19
-const KEPT_DIAGNOSIS_PARTS: ReadonlySet<string> = new Set(['isDiagnosed', 'statusDate', 'unreliableCount'])
+const KEPT_DIAGNOSIS_PARTS: ReadonlySet<string> = new Set(['isDiagnosed', 'statusDate', 'unreliableTaskCount'])
 
 /** @purity pure */
 function diagnosticsPartsOf(diagnostics: DelayDiagnosisReport, parts: unknown, limit: unknown): DelayDiagnosisReport {
@@ -725,9 +725,9 @@ function screenTableRowsOf(document: Document, table: AgentTable, word: string, 
   if (table === 'resourceList') return resourceListTableRows(scheduleData, documentSettings, NO_CHOSEN_RESOURCES, look)
   const report = delayDiagnosisOf(document)
   if (table === 'delayDiagnosisReport') return delayReportTableRows(report, scheduleData, documentSettings, look)
-  const { fixProposals, fixLog } = delayDiagnosisWithFixes(document, log)
+  const { fixProposals, fixLogEntries } = delayDiagnosisWithFixes(document, log)
   const fixTable = table === 'fixLog' ? 'log' : 'proposals'
-  return delayFixTableRows(fixTable, { proposals: fixProposals, log: fixLog }, { scheduleData, documentSettings }, report, look)
+  return delayFixTableRows(fixTable, { proposals: fixProposals, log: fixLogEntries }, { scheduleData, documentSettings }, report, look)
 }
 
 /** @purity semi-pure-mutable */
@@ -796,7 +796,7 @@ const NO_SHOWN_TASKS: DrawnTasks = { filteringTableWindows: [] }
 function delayDiagnosisWithFixes(document: Document, log: DelayFixLogSource | undefined): DelayDiagnosisReport {
   const report = delayDiagnosisOf(document)
   const fixProposals = delayFixProposalRows(proposeDelayFixes(document, report, []), document.scheduleData)
-  return { ...report, fixProposals, fixLog: log?.readDelayFixLog() ?? [] }
+  return { ...report, fixProposals, fixLogEntries: log?.readDelayFixLog() ?? [] }
 }
 
 // Spec: AM-19, DT-10
@@ -1413,9 +1413,9 @@ async function exportEmbeddedHtmlOf(wiring: AgentApiWiring, snapshot: AgentSnaps
 
 /** @purity semi-pure-mutable */
 function fixLogTsvOf(document: Document, log: DelayFixLogSource | undefined): ExportOutcome<string> {
-  const { fixProposals, fixLog } = delayDiagnosisWithFixes(document, log)
+  const { fixProposals, fixLogEntries } = delayDiagnosisWithFixes(document, log)
   const report = delayDiagnosisOf(document)
-  const tables = { proposals: fixProposals, log: fixLog }
+  const tables = { proposals: fixProposals, log: fixLogEntries }
   const exportedContent = delayFixLogTsvWhole(tables, { scheduleData: document.scheduleData, documentSettings: settingsOf(document) }, report, TABLE_CELL_LANGUAGE)
   return { isAccepted: true, exportedContent }
 }
