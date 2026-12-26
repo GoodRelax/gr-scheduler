@@ -47,7 +47,7 @@ import {
   foldedTaskGroupCountElement,
   headEntriesInRunOrder,
   headEntryElements,
-  headFoldedTaskGroupCountRight,
+  headFoldedTaskGroupCountPlace,
   markFoldedTaskGroupCount,
   markHeadEntries,
   taskGroupControlsHeightWatch, watchTaskGroupLinkDrags,
@@ -1124,7 +1124,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   const { appHeader, modalLayer, helpLayer, noticeLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer, holidaySettingsLayer } = layers
 
   const headEntries = headEntryElements(host)
-  const headFoldedTaskGroups = foldedTaskGroupCountElement(host, 0, headFoldedTaskGroupCountRight())
+  const headFoldedTaskGroups = foldedTaskGroupCountElement(host, 0, headFoldedTaskGroupCountPlace())
   const head = headEntriesInRunOrder(headEntries)
   taskGroupPanel.append(...head, headFoldedTaskGroups)
   const panels = { taskGroupPanel, propertiesPanel }
@@ -1264,7 +1264,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       markFoldedTaskGroupCount(
         headFoldedTaskGroups,
         view.taskGroupPanel.foldedTaskGroupCount ?? 0,
-        headFoldedTaskGroupCountRight(),
+        headFoldedTaskGroupCountPlace(),
       )
     }
     if (changed('propertiesPanel') && view.propertiesPanel !== null) {

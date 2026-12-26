@@ -59,7 +59,7 @@ const stageOf = (
     scheduleCanvasElements: { isBaselineOutlineVisible: true },
     ...settings,
   } as unknown as DocumentSettings
-  const regions = regionsFromScreen(SCREEN, merged)
+  const regions = regionsFromScreen(SCREEN, merged, 0)
   const layout = layoutFromSchedule(schedule, merged, regions)
   const geometry = geometryFromLayout(schedule, merged, layout, regions, emptySelection(), null)
   const result = geometry as unknown as { tasks: readonly DrawnTask[]; baselineOutlines: readonly Outline[] }

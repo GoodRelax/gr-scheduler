@@ -572,7 +572,7 @@ export function runFrame(parts: FrameLoopParts, lent: LentDocumentLayout | null 
   shownTasks.followFrame()
   parts.followPanelFace(parts)
   const panelWidth = propertiesPanelWidthOf(parts.readSession(), pointerPress.heldPropertyPanelWidth())
-  const regions = regionsFromScreen(environmentForRegionsOf(parts.readEnvironment(), panelWidth, shownTasks.appliedTables().length > 0), stored)
+  const regions = regionsFromScreen(environmentForRegionsOf(parts.readEnvironment(), panelWidth, shownTasks.appliedTables().length > 0), stored, (document.scheduleData.taskGroups ?? []).length)
   // Trap: not the preview; a longer bar would refit and shrink the axis under the drag.
   const view = parts.heldViewPlace.viewSettingsOnce(parts.readHeld().document, stored, regions)
   const settings = view.settings

@@ -368,7 +368,8 @@ function dismissText(language: DisplayLanguage): string {
 // Spec: NT-8
 /** @purity pure */
 export function dismissKeyOf(raised: RaisedNotice): string {
-  return raised.manner + DISMISS_KEY_ROW_SEPARATOR + raised.reason
+  const name = raised.callerName ?? null
+  return raised.manner + DISMISS_KEY_ROW_SEPARATOR + raised.reason + (name === null ? '' : DISMISS_KEY_ROW_SEPARATOR + name)
 }
 
 // Spec: NT-7
@@ -406,6 +407,21 @@ function isStartupPending(notice: Notice): boolean {
 
 const COUNT_SLOT = '{count}'
 
+const CALLER_NAME_SLOT = '{name}'
+
+export interface NoticeCallerName {
+  readonly callerName?: string | null
+}
+
+const UNNAMED_CALLER_WORD = displayWords.defaultNames.find((entry) => entry.use === 'caller')?.text
+
+// Why: the name GRS Relay took from MCP initialize (ED-2); a caller that gave none reads as the dictionary's word (RS-106).
+/** @purity pure */
+function callerNamedText(word: string, callerName: string | null, language: DisplayLanguage): string {
+  if (!word.includes(CALLER_NAME_SLOT)) return word
+  return word.split(CALLER_NAME_SLOT).join(callerName ?? UNNAMED_CALLER_WORD?.[language] ?? NO_WORDS)
+}
+
 // Spec: NT-3, IMPS-2033, RS-98, JDG-4568
 /** @purity pure */
 function countedText(word: string, affectedCount: number | null): Pick<Notice, 'text' | 'affectedCount'> {
@@ -420,7 +436,7 @@ function toldNotice(raised: RaisedNotice, language: DisplayLanguage, relayPageAd
   return {
     manner: raised.manner,
     mannerText: mannerText(raised.manner, language),
-    ...countedText(reasonWord(raised.reason, 'text', language), raised.affectedCount),
+    ...countedText(callerNamedText(reasonWord(raised.reason, 'text', language), raised.callerName ?? null, language), raised.affectedCount),
     nextSteps: nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep],
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),

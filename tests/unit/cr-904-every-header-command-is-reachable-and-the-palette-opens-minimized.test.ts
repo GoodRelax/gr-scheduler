@@ -513,7 +513,7 @@ const SETTINGS: DocumentSettings = {
     topEdgeTaskGroupOffsetPercent: 0,
   },
 }
-const REGIONS = regionsFromScreen({ width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }, SETTINGS)
+const REGIONS = regionsFromScreen({ width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }, SETTINGS, 0)
 const LAYOUT = layoutFromSchedule(MEASURING.scheduleData, SETTINGS, REGIONS)
 const CONTEXT: InputContext = {
   document: { ...MEASURING, documentSettings: SETTINGS },

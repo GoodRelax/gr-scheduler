@@ -107,7 +107,7 @@ function documentOf(arranged: Arranged, schedule: Loose = {}): Loose {
 const ENVIRONMENT = { ...SCREEN, propertyPanelWidth: 0 }
 
 function layoutOfDocument(doc: Loose, shown: readonly number[] | null = null): ScheduleLayout {
-  const regions = regionsFromScreen(ENVIRONMENT as never, doc.documentSettings)
+  const regions = regionsFromScreen(ENVIRONMENT as never, doc.documentSettings, (doc.scheduleData.taskGroups ?? []).length)
   return layoutFromSchedule(doc.scheduleData, doc.documentSettings, regions, undefined, undefined, shown === null ? null : new Set(shown))
 }
 
@@ -326,7 +326,7 @@ describe('CR-862 section 4 (EL-20 row) -- a dependency end in a drawn pinned tas
       },
     )
   const scene = (doc: Loose) => {
-    const regions = regionsFromScreen(ENVIRONMENT as never, doc.documentSettings)
+    const regions = regionsFromScreen(ENVIRONMENT as never, doc.documentSettings, (doc.scheduleData.taskGroups ?? []).length)
     const layout = layoutFromSchedule(doc.scheduleData, doc.documentSettings, regions)
     const geometry = geometryFromLayout(doc.scheduleData, doc.documentSettings, layout, regions, emptySelection(), null)
     const line = (geometry.dependencies as unknown as readonly Loose[]).find((one) => one.predecessorUid === 1 && one.successorUid === 2)

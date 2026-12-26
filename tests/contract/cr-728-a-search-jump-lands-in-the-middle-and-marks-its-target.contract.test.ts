@@ -280,7 +280,7 @@ const placeAt = (leftEdgeDay: string, topEdgeTaskGroupId = 'g0', topEdgeTaskGrou
 
 const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = emptySelection()): Scene => {
   const settings = { ...SETTINGS_DEFAULTS, ...placeAt(HOME), dayWidthPx: 3.75, ...spec.settings, ...override }
-  const regions = regionsFromScreen({ ...ENVIRONMENT, height: spec.screenHeight ?? ENVIRONMENT.height } as never, settings as never)
+  const regions = regionsFromScreen({ ...ENVIRONMENT, height: spec.screenHeight ?? ENVIRONMENT.height } as never, settings as never, 0)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule as never, settings as never, regions)
   const geometry = geometryFromLayout(schedule as never, settings as never, layout, regions, selection, null)

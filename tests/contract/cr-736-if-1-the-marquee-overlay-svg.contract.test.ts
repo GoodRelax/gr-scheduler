@@ -97,7 +97,7 @@ function piecesOf(settings?: Readonly<Record<string, unknown>>): Pieces {
   const wish = { tasks: TASKS, ...(settings === undefined ? {} : { settings }) }
   const scene = sceneOf(wish)
   const schedule = scheduleOf(wish)
-  const regions = regionsFromScreen(BENCH_SCREEN, scene.settings)
+  const regions = regionsFromScreen(BENCH_SCREEN, scene.settings, 0)
   const layout = layoutFromSchedule(schedule, scene.settings, regions)
   const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, scene.selection, null)
   return {

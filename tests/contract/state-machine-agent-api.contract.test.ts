@@ -95,6 +95,7 @@ const NOTICE_RS90 = { type: 'raiseNotice', reason: 'RS-90' }
 const NOTICE_RS104 = { type: 'raiseNotice', reason: 'RS-104' }
 const NOTICE_RS100 = { type: 'raiseNotice', reason: 'RS-100' }
 const NOTICE_RS105 = { type: 'raiseNotice', reason: 'RS-105' }
+const NOTICE_RS106 = { type: 'raiseNotice', reason: 'RS-106' }
 const ASK_QN18 = { type: 'raiseRelayVersionQuestion' }
 const ASK_QN19 = { type: 'raisePageVersionQuestion' }
 const OPEN_SOCKET = { type: 'openRelaySocket' }
@@ -453,7 +454,7 @@ type RelayCell = readonly [label: string, from: Loose, event: Loose, lands: Loos
 
 // Spec: AG-12, RS-90, SD-1, SD-3, T-296
 // Why: predictions written from the printed table; lands null is a blank cell. Delays are design-mcp-relay.md
-// section 5 (1 s, 2 s, 4 s, 8 s); entering a state runs its entry, and the cell's own effect is listed beside it.
+// section 5 (15 s each, CR-916); entering a state runs its entry, and the cell's own effect is listed beside it.
 const RELAY_CELLS: readonly RelayCell[] = [
   ['unlinked x relayLinkOpenAsked -> opening / entry openRelaySocket', relayState('unlinked'), OPEN_ASKED, relayState('opening'), [OPEN_SOCKET]],
   ['unlinked x relayLinkOpenAsked [by the dialog] -> opening(isAimedByDialog) / entry openRelaySocket', relayState('unlinked'), OPEN_ASKED_BY_DIALOG, OPENING_BY_DIALOG, [OPEN_SOCKET]],
@@ -465,7 +466,7 @@ const RELAY_CELLS: readonly RelayCell[] = [
   ['linked x relayLinkClosed [isRefusedForPageVersion] -> unlinked / raisePageVersionQuestion(QN-19), no retry', relayState('linked'), CLOSED_FOR_PAGE_VERSION, relayState('unlinked'), [ASK_QN19]],
   ['retrying(2) x relayLinkClosed [isRefusedForPageVersion] -> unlinked / raisePageVersionQuestion(QN-19)', relayState('retrying', 2), CLOSED_FOR_PAGE_VERSION, relayState('unlinked'), [ASK_QN19]],
   ['relinked(2) x relayLinkClosed [isRefusedForPageVersion] -> unlinked / raisePageVersionQuestion(QN-19)', relayState('relinked', 2), CLOSED_FOR_PAGE_VERSION, relayState('unlinked'), [ASK_QN19]],
-  ['admitted x relayLinkClosed(page version) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), CLOSED_FOR_PAGE_VERSION, relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  ['admitted x relayLinkClosed(page version) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), CLOSED_FOR_PAGE_VERSION, relayState('waitingToRetry', 0), [retryTimer(15_000)]],
   ['opening(dialog) x relayLinkOpened -> linked', OPENING_BY_DIALOG, OPENED, relayState('linked'), []],
   ['linked x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18), no retry', relayState('linked'), CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
   ['retrying(2) x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18)', relayState('retrying', 2), CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
@@ -474,7 +475,7 @@ const RELAY_CELLS: readonly RelayCell[] = [
   ['opening x relayLinkClosed(false) -> unlinked, no notice, no retry', relayState('opening'), closed(false), relayState('unlinked'), []],
   ['opening x relayLinkClosed(true) -> unlinked, no notice, no retry', relayState('opening'), closed(true), relayState('unlinked'), []],
   ['opening x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('opening'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
-  ['linked x relayLinkClosed [not isRefusedByRelay] -> waitingToRetry(0) / entry startRelayRetryTimer(1 s)', relayState('linked'), closed(false), relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  ['linked x relayLinkClosed [not isRefusedByRelay] -> waitingToRetry(0) / entry startRelayRetryTimer(15 s)', relayState('linked'), closed(false), relayState('waitingToRetry', 0), [retryTimer(15_000)]],
   ['linked x relayLinkClosed [isRefusedByRelay] -> unlinked / raiseNotice(RS-104)', relayState('linked'), closed(true), relayState('unlinked'), [NOTICE_RS104]],
   ['linked x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('linked'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ['waitingToRetry(0) x relayRetryDelayPassed -> retrying(1) / entry openRelaySocket', relayState('waitingToRetry', 0), DELAY_PASSED, relayState('retrying', 1), [OPEN_SOCKET]],
@@ -483,25 +484,25 @@ const RELAY_CELLS: readonly RelayCell[] = [
   ['waitingToRetry(1) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('waitingToRetry', 1), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ['retrying(1) x relayLinkOpened -> relinked(1)', relayState('retrying', 1), OPENED, relayState('relinked', 1), []],
   ['retrying(4) x relayLinkOpened -> relinked(4)', relayState('retrying', 4), OPENED, relayState('relinked', 4), []],
-  ['retrying(1) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(1) / entry startRelayRetryTimer(2 s)', relayState('retrying', 1), closed(false), relayState('waitingToRetry', 1), [retryTimer(2000)]],
-  ['retrying(2) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(4 s)', relayState('retrying', 2), closed(false), relayState('waitingToRetry', 2), [retryTimer(4000)]],
-  ['retrying(3) x relayLinkClosed(true) [hasRetryLeft] -> waitingToRetry(3) / entry startRelayRetryTimer(8 s)', relayState('retrying', 3), closed(true), relayState('waitingToRetry', 3), [retryTimer(8000)]],
+  ['retrying(1) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(1) / entry startRelayRetryTimer(15 s)', relayState('retrying', 1), closed(false), relayState('waitingToRetry', 1), [retryTimer(15_000)]],
+  ['retrying(2) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(15 s)', relayState('retrying', 2), closed(false), relayState('waitingToRetry', 2), [retryTimer(15_000)]],
+  ['retrying(3) x relayLinkClosed(true) [hasRetryLeft] -> waitingToRetry(3) / entry startRelayRetryTimer(15 s)', relayState('retrying', 3), closed(true), relayState('waitingToRetry', 3), [retryTimer(15_000)]],
   ['retrying(4) x relayLinkClosed(false) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('retrying', 4), closed(false), relayState('unlinked'), [NOTICE_RS90]],
   ['retrying(4) x relayLinkClosed(true) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('retrying', 4), closed(true), relayState('unlinked'), [NOTICE_RS90]],
   ['retrying(2) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('retrying', 2), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   // Why: CR-890 3 (9): a retry closed before admission is a failed try, refused or not.
-  ['relinked(2) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(4 s)', relayState('relinked', 2), closed(false), relayState('waitingToRetry', 2), [retryTimer(4000)]],
+  ['relinked(2) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(15 s)', relayState('relinked', 2), closed(false), relayState('waitingToRetry', 2), [retryTimer(15_000)]],
   ['relinked(4) x relayLinkClosed(false) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('relinked', 4), closed(false), relayState('unlinked'), [NOTICE_RS90]],
-  ['relinked(1) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(1) / entry startRelayRetryTimer(2 s)', relayState('relinked', 1), closed(true), relayState('waitingToRetry', 1), [retryTimer(2000)]],
-  ['relinked(2) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(4 s)', relayState('relinked', 2), closed(true), relayState('waitingToRetry', 2), [retryTimer(4000)]],
+  ['relinked(1) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(1) / entry startRelayRetryTimer(15 s)', relayState('relinked', 1), closed(true), relayState('waitingToRetry', 1), [retryTimer(15_000)]],
+  ['relinked(2) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(15 s)', relayState('relinked', 2), closed(true), relayState('waitingToRetry', 2), [retryTimer(15_000)]],
   ['relinked(4) x relayLinkClosed [isRefusedByRelay & not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('relinked', 4), closed(true), relayState('unlinked'), [NOTICE_RS90]],
   ['relinked(1) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('relinked', 1), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ['linked x relayLinkAdmitted -> admitted', relayState('linked'), ADMITTED, relayState('admitted'), []],
-  ['relinked(2) x relayLinkAdmitted -> admitted (triesMade dropped)', relayState('relinked', 2), ADMITTED, relayState('admitted'), []],
-  ['relinked(4) x relayLinkAdmitted -> admitted (triesMade dropped)', relayState('relinked', 4), ADMITTED, relayState('admitted'), []],
-  ['admitted x relayLinkClosed(false) -> waitingToRetry(0) / entry startRelayRetryTimer(1 s)', relayState('admitted'), closed(false), relayState('waitingToRetry', 0), [retryTimer(1000)]],
-  ['admitted x relayLinkClosed(true) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), closed(true), relayState('waitingToRetry', 0), [retryTimer(1000)]],
-  ['admitted x relayLinkClosed(version) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), CLOSED_FOR_VERSION, relayState('waitingToRetry', 0), [retryTimer(1000)]],
+  ['relinked(2) x relayLinkAdmitted -> admitted (triesMade dropped) / raiseNotice(RS-106)', relayState('relinked', 2), ADMITTED, relayState('admitted'), [NOTICE_RS106]],
+  ['relinked(4) x relayLinkAdmitted -> admitted (triesMade dropped) / raiseNotice(RS-106)', relayState('relinked', 4), ADMITTED, relayState('admitted'), [NOTICE_RS106]],
+  ['admitted x relayLinkClosed(false) -> waitingToRetry(0) / entry startRelayRetryTimer(15 s)', relayState('admitted'), closed(false), relayState('waitingToRetry', 0), [retryTimer(15_000)]],
+  ['admitted x relayLinkClosed(true) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), closed(true), relayState('waitingToRetry', 0), [retryTimer(15_000)]],
+  ['admitted x relayLinkClosed(version) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), CLOSED_FOR_VERSION, relayState('waitingToRetry', 0), [retryTimer(15_000)]],
   ['admitted x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('admitted'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ...(
     [
@@ -725,14 +726,14 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
   it('繋いでいた取次との接続が切れたとき、`GRS` は、ページから同じ宛先（口と鍵）へ繋ぎ直しを試みること', () => {
     const run = relayRun(relayState('linked'), [closed(false), DELAY_PASSED])
     expect(run.kinds).toEqual(['waitingToRetry', 'retrying'])
-    expect(run.effects).toEqual([retryTimer(1000), OPEN_SOCKET])
+    expect(run.effects).toEqual([retryTimer(15_000), OPEN_SOCKET])
   })
 
   // Spec: AG-12, RS-90
-  it('同じ宛先へ 1 秒・2 秒・4 秒・8 秒の間を置いて 4 回まで繋ぎ直しを試み', () => {
+  it('同じ宛先へ 15 秒・15 秒・15 秒・15 秒の間を置いて 4 回まで繋ぎ直しを試み', () => {
     const fail = [DELAY_PASSED, closed(false)]
     const run = relayRun(relayState('linked'), [closed(false), ...fail, ...fail, ...fail, ...fail])
-    expect(delaysOf(run.effects)).toEqual([1000, 2000, 4000, 8000])
+    expect(delaysOf(run.effects)).toEqual([15_000, 15_000, 15_000, 15_000])
     expect(run.effects.filter((e) => e['type'] === 'openRelaySocket')).toHaveLength(4)
     expect(run.last).toEqual({ kind: 'unlinked' })
   })
@@ -753,11 +754,11 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
   })
 
   // Spec: AG-12
-  it('繋ぎ直した接続がまた切れたら、1 秒から数え直す。', () => {
+  it('繋ぎ直した接続がまた切れたら、1 回目から数え直す。', () => {
     // Why: reconnected means admitted (CR-890 3 (9)), so the word of admission stands between the open and the close.
     const run = relayRun(relayState('linked'), [closed(false), DELAY_PASSED, closed(false), DELAY_PASSED, OPENED, ADMITTED, closed(false)])
     expect(run.last).toEqual({ kind: 'waitingToRetry', triesMade: 0 })
-    expect(delaysOf(run.effects)).toEqual([1000, 2000, 1000])
+    expect(delaysOf(run.effects)).toEqual([15_000, 15_000, 15_000])
   })
 
   // Spec: AG-12, RS-90
@@ -765,14 +766,14 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
     const run = relayRun(relayState('waitingToRetry', 1), [DELAY_PASSED, OPENED, closed(false)])
     expect(run.kinds).toEqual(['retrying', 'relinked', 'waitingToRetry'])
     expect(run.last).toEqual({ kind: 'waitingToRetry', triesMade: 2 })
-    expect(delaysOf(run.effects)).toEqual([4000])
+    expect(delaysOf(run.effects)).toEqual([15_000])
   })
 
   // Spec: AG-12, RS-90
   it('a relay that opens every retry and drops it before admission still ends in RS-90', () => {
     const openThenDrop = [DELAY_PASSED, OPENED, closed(false)]
     const run = relayRun(relayState('linked'), [closed(false), ...openThenDrop, ...openThenDrop, ...openThenDrop, ...openThenDrop])
-    expect(delaysOf(run.effects)).toEqual([1000, 2000, 4000, 8000])
+    expect(delaysOf(run.effects)).toEqual([15_000, 15_000, 15_000, 15_000])
     expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
     expect(run.last).toEqual({ kind: 'unlinked' })
   })
@@ -781,7 +782,7 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
   it('取次が断った試み（鍵が違う・2 つ目のページ —— 閉じる符号 1008）と、開く前に失敗した試みは、繋がらなかったものと数える。', () => {
     const refused = relayRun(relayState('relinked', 2), [closed(true)])
     expect(refused.last).toEqual({ kind: 'waitingToRetry', triesMade: 2 })
-    expect(delaysOf(refused.effects)).toEqual([4000])
+    expect(delaysOf(refused.effects)).toEqual([15_000])
     const failedRetry = relayRun(relayState('waitingToRetry', 0), [DELAY_PASSED, closed(true)])
     expect(failedRetry.last).toEqual({ kind: 'waitingToRetry', triesMade: 1 })
     expect(noticesOf(relayRun(relayState('relinked', 4), [closed(true)]).effects)).toEqual([NOTICE_RS90])
@@ -824,25 +825,25 @@ describe('CR-890 / AG-12 (2): the page counts as linked only after GRS Relay adm
     expect(noticesOf(run.effects)).toEqual([NOTICE_RS104])
   })
 
-  it('an admitted link that drops leaves admitted at once and is admitted again when a retry is admitted', () => {
+  it('an admitted link that drops leaves admitted at once and is admitted again when a retry is admitted, telling RS-106', () => {
     const run = relayRun(relayState('admitted'), [closed(false), DELAY_PASSED, OPENED, ADMITTED])
     expect(run.kinds).toEqual(['waitingToRetry', 'retrying', 'relinked', 'admitted'])
     expect(run.last).toEqual({ kind: 'admitted' })
-    expect(noticesOf(run.effects)).toEqual([])
+    expect(noticesOf(run.effects)).toEqual([NOTICE_RS106])
   })
 
   it('an admitted link whose every retry fails tells RS-90 and ends unlinked', () => {
     const fail = [DELAY_PASSED, closed(false)]
     const run = relayRun(relayState('admitted'), [closed(false), ...fail, ...fail, ...fail, ...fail])
-    expect(delaysOf(run.effects)).toEqual([1000, 2000, 4000, 8000])
+    expect(delaysOf(run.effects)).toEqual([15_000, 15_000, 15_000, 15_000])
     expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
     expect(run.last).toEqual({ kind: 'unlinked' })
   })
 
-  it('a drop after a re-admission counts the waits from 1 s again', () => {
+  it('a drop after a re-admission counts the tries from the first again', () => {
     const run = relayRun(relayState('admitted'), [closed(false), DELAY_PASSED, closed(false), DELAY_PASSED, OPENED, ADMITTED, closed(false)])
     expect(run.last).toEqual({ kind: 'waitingToRetry', triesMade: 0 })
-    expect(delaysOf(run.effects)).toEqual([1000, 2000, 1000])
+    expect(delaysOf(run.effects)).toEqual([15_000, 15_000, 15_000])
   })
 })
 
