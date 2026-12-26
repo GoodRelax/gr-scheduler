@@ -674,6 +674,8 @@ function bindingEndDrafts(context: FixContext, finding: DelayFinding): readonly 
 }
 
 // Spec: FA-14, VC-14, PR-36
+// Why: clearing the actuals takes every actual date away, as an emptied PR-36 does; clearing actualStart alone left
+// actualFinish, a finish with no start, so the choice was never formed and the row offered one choice only.
 /** @purity pure */
 function milestoneActualDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const milestone = context.byUid.get(finding.uid)
@@ -683,7 +685,8 @@ function milestoneActualDrafts(context: FixContext, finding: DelayFinding): read
   const open = tasksOf(context, numbersIn(finding, 'predecessorUids'))
     .filter((task) => !isFinishedTask(task))
   if (finish === undefined || open.length === 0) return []
-  const cleared = actualsOutcome(milestone, { actualStart: undefined }, datesValue([null, null]))
+  const noActuals = { actualStart: undefined, stop: undefined, actualFinish: undefined, resume: undefined }
+  const cleared = actualsOutcome(milestone, noActuals, datesValue([null, null]))
   const choices = [
     ...(cleared === null ? [] : [choiceOf('clearMilestoneActuals', 'clearMilestoneActuals', {}, cleared)]),
     ...(finish === undefined || finishDay === null ? [] : [choiceOf('finishPredecessorsOnMilestoneDate', 'finishPredecessorsOnMilestoneDate', { date: finish }, {
