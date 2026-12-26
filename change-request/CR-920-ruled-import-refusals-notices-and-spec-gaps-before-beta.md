@@ -2,11 +2,11 @@
 
 > 状態: ⭐ **仕様（Designer の PR）を当てた。** 手で書く src と試験は 8 節の波 C1〜C4 の Implementer が当てる。2026-12-26、Projects の Designer のスレッド。
 > 枝: `claude/project-thread-l5wa4z`。PR 198（`CR-921`、頭 `a55ff2a4`）の上に切り、PR 199（`CR-918` の W1・W2、頭 `277fe54a`）を合わせた（合わせの commit `8691a344`。衝突 6 ファイルは、`CR-919` の「疑義」と「記載漏れ」の分けと `CR-921` の行を残し、`CR-918` の語（マーク・バージョン）を当てて解いた）。
-> 決まり: 0.1 節の裁定 17 件。**残る問いは 1（❓ OPQ-83、2 つの知らせの語のうち決まっていない 6 つ）。** 席が決めたことは 0 の ③（覆してよい）。
+> 決まり: 0.1 節の裁定 18 件。**残る問いは 1（❓ OPQ-83、2 つの知らせの語のうち決まっていない 6 つ）。** 席が決めたことは 0 の ③（覆してよい）。
 > 新しい ID: 表 T-646 の `IMPS-2108`・`IMPS-2109`、表 T-241 の `IX-18`、表 T-106 の `VK-5`〜`VK-8`、表 T-105 の `X-6`、付録 A.3 の `OPQ-83`。当てる前に、本枝の木と開いている PR 27 本の頭で、どの ID も docs・src・tests・tools・change-request に書かれていないことを `git grep` で確かめた（`IX-17` は `retired.py` が退かせた番号、`OPQ-81`・`OPQ-82` は台帳が使うので避けた）。
 > 材料: `/mnt/project-files/b-unapplied-rulings/beta-before-appliers.md`（1 節の「どこにも無い 14 件」）、`/mnt/project-files/b-pr189-191-193-verify/findings.md`（CD-7 と帯）、`/mnt/project-files/b-jdg320-comment-box/findings.md`（IMPS-830）、`/mnt/project-files/b-cr918-w1-w2/report.md`（2 節と 8 節）、`/mnt/project-files/b-pr192-review/pr192-prompt-review.md`（2 節と 3 節）、PR 197 の本文。
 
-**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch1-3.md`・`spec-ch4-01.md`・`spec-ch4-04.md`・`spec-ch4-06.md`・`spec-ch4-07.md`・`spec-ch4-11.md`・`spec-ch4-12.md`・`spec-ch4-13.md`・`spec-ch4-14.md`・`spec-ch6-7.md`・`A-appendix.md`、原稿 `docs/spec/_source/erd.json`・`display-words.json`・`glossary.json`・`glossary-tables.json`、`npm run gen` と `npm run words` の出力（`docs/spec/_assets/fig-erd-detail.md`・`tbl-glossary.md`・`tbl-row-id-prefixes.md`、`docs/spec/_source/grs-document.schema.json`、`src/adapter/screen-renderer/display-words.json`、`studies/82-anms-ndd-apply-plan/glossary-review/glossary-terms.tsv`）、`npm run gen:relations` の `docs/spec/_source/source-relations.json`、`tools/generate_image_to_grs_json_prompt.py` の `src/adapter/screen-renderer/image-to-grs-json-prompt.json`、仕様の文を引く試験 5 本（`cr-561`・`dfc-2458`・`cr-699`・`cr-860`・`t-239`）、`npm run gen:tests` の `docs/development-records/test-inventory.md`。
+**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch1-3.md`・`spec-ch4-01.md`・`spec-ch4-04.md`・`spec-ch4-06.md`・`spec-ch4-07.md`・`spec-ch4-11.md`・`spec-ch4-12.md`・`spec-ch4-13.md`・`spec-ch4-14.md`・`spec-ch4-17.md`・`spec-ch5-01.md`・`spec-ch6-7.md`・`08-10-test.md`・`A-appendix.md`、原稿 `docs/spec/_source/erd.json`・`display-words.json`・`glossary.json`・`glossary-tables.json`・`settings.json`、`npm run gen` と `npm run words` の出力（`docs/spec/_assets/fig-erd-detail.md`・`tbl-glossary.md`・`tbl-row-id-prefixes.md`・`tbl-settings.md`、`docs/spec/_source/grs-document.schema.json`、`src/adapter/screen-renderer/display-words.json`、`studies/82-anms-ndd-apply-plan/glossary-review/glossary-terms.tsv`）、`npm run gen:relations` の `docs/spec/_source/source-relations.json`、`tools/generate_image_to_grs_json_prompt.py` の `src/adapter/screen-renderer/image-to-grs-json-prompt.json`、仕様の文を引く試験 7 本（`cr-561`・`dfc-2458`・`cr-699`・`cr-860`・`t-239`・`cr-863`・`dfc-1620`）、`npm run gen:tests` の `docs/development-records/test-inventory.md`。
 
 ---
 
@@ -32,6 +32,7 @@
 | 14 | BGQA99 の問 2 の a（PR 199 が当てた。台帳はまだ） | 単独の「日程」は「スケジュール」と書く | #3 の新しい文の「全体の日程」を「全体のスケジュール」にした（③ の 1） | 本 PR |
 | 15 | `JDG-4790`（BGQA89 の問 6 の a） | `lagFormat` の説明の `as it is` → `unchanged` | `CR-919` が当てた。本 CR の `IMPS-2108` は、その文（GRS が読むのは 3・5・7、ほかの番号は書き換えずに残す）と食い違わない（③ の 3） | — |
 | 16 | `JDG-4777` | 検査の基準線を問わずに上げない | 本 PR は基準線を 1 つも上げていない | — |
+| 18 | `JDG-3473`（問 4-12-5 の 2）・`JDG-3474` | 押し出しは `delayContribution`（遅延寄与）。「押し出し」は名として使わない | 仕様の 21 か所と `S-397` の名と注（`settings.json`）の「押し出し」を「遅延寄与」に（`DQ-4` の名「押し出し日数」→「遅延寄与」、`DX-5`「終端ごとの遅延寄与」、`BD-4` の名「終端まで押し出す」→「終端から遅延寄与を配る」、`FR-132`・`IMPS-601`・`DX-9`・`DW-2`・`IMPS-1434`・`VM-7`・`MP-3`・`UF-271`・`IMPS-2067`・`SCN` の 1 行ほか）。`RP-8` の「押し出す」は線の位置をずらす別の意味なので残した。数え方: `grep -rn 押し出 docs/spec --include=*.md docs/spec/_source/settings.json`（前 22 行 → 後 1 行、`RP-8`） | 本 PR |
 | 17 | `JDG-3731`（GRS JSON の beta で `stackDirection` → `taskPlacementDirection`）／ `JDG-3807` | 文書のキーは `taskPlacementDirection`。スキーマ・`IMPS-1944`・`RN-5` はもう新しい名を書く | `ST-5` の括弧のキーを `taskPlacementDirection` に。仕様の手で書く `.md` に残る `stackDirection` は 0。残る 1 か所は生成物の表 T-104 の `K-73`（`tbl-glossary.md:274`）で、用語集の改名の印（`xAppliedToSpec: false`）が前の名を印字させている。印を外すと `npm run words` が `src` の画面の語の `K-73` の鍵も変え、`properties-panel.ts`・`input-command-translator.ts` が鍵 `stackDirection` で引く所の試験 3 本（62 件）が落ちた。⇒ 印は外さず、波 C5 に回した（③ の 10）。PR 199・PR 192 の頭も同じ 2 か所を残しており、両 PR の差分とは重ならない | 本 PR（`ST-5`）・C5（`K-73`） |
 
 ### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
@@ -43,10 +44,10 @@
 
 ### ② レビュー観点のどの条項を当て、何が出たか
 
-規則 02 の 1 節（仕様が正）と 3.5、規則 07 の文の決まり（代名詞を使わず指す物の名を書く・主語と動詞・受け身）と R1.3（同じことを 2 か所で言わない）、EARS。
+規則 02 の 1 節（仕様が正）と 3.5、規則 07 の文の決まり（代名詞を使わず指す物の名を書く・主語と動詞・受け身）と R1 の観点「仕様の重複・競合の排除」（同じことを 2 か所で言わない）、EARS。
 
 - 文の決まり: 新しい英語の 4 文（#3 の 2 つ、#4 の 3 つのうち新しい形の 2 つ）は、どれも主語と動詞を持ち、代名詞 it を使わない。`The finished task delayed …` は裁定の英語そのままで、`settledWhenTimeShown` は同じ形の `{days} working days` を `{amount}` にしただけである。
-- R1.3: 帯の扱いの持ち主は `IV-14`（読めない値の定め）と `IMPS-764`（MSPDI で落とす）の 2 つに分け、互いを指すだけにした。日時の列ごとの落とし方は今までどおり `FR-341`（`Task` の列）と `FR-023`（ほかの列）が持つ。
+- R1 の重複・競合の排除: 帯の扱いの持ち主は `IV-14`（読めない値の定め）と `IMPS-764`（MSPDI で落とす）の 2 つに分け、互いを指すだけにした。日時の列ごとの落とし方は今までどおり `FR-341`（`Task` の列）と `FR-023`（ほかの列）が持つ。
 - 確かめ（#4）: スキーマで名が `Px`・`Percent`・`Ratio` で終わるキーは 12 個（`bodyOffsetPx`・`cornerRadiusPx`・`dayWidthPx`・`minHeightPx`・`sizePx`・`taskGroupPanelWidthPx`・`widthPx`、`leftEdgeDayOffsetPercent`・`opacityPercent`・`taskGroupTopOffsetPercent`・`topEdgeTaskGroupOffsetPercent`、`displayScaleRatio`）。`Px` の 7 つはどれも CSS の px の長さ（`displayScaleRatio` の説明が「Px で終わるキーは CSS の px」と言う）、`Percent` の 4 つは 0〜100 の百分率、`displayScaleRatio` は 1 が等倍の倍率（列挙 0.5〜2、既定 1）。`Fraction` で終わるキーは 0 個。`verticalZoom.ratio` は名が `ratio` だけで「終わりが Ratio」に当たらず、説明が「既定の大きさに対する比」と言う。`percentComplete`・`isPercentCompleteLabelVisible` は Percent で終わらない。⇒ 3 文は全部のキーに合う。
 - 確かめ（#2）: 本枝の木で、起動のテンプレートにコメントボックスを 1 つ足して `documentFromJson` → `validateImportedDocument` を通した。線先が無いタスク・無いハイライトボックス・無いタスクグループ（自由点）の 3 通りとも、文書ごと `IV-2` で断られた（`no Task of this document holds uid 99999` ほか）。線先がある自由点は開いた。⇒ 「今は開けない」は本当である。
 - 確かめ（#6）: 同じ道に、`Project.startDate` と `Task.start` の末尾を変えた文書を通した。`+09:00`・`Z`・`-05:00`・`+0900`・`.500`（小数秒）は 5 通りとも開き、小文字の `z` だけが `IV-14` で断られた。⇒ 帯を断っていない（`calendar-day.ts` の `TIME_TAIL` が `(?:Z|[+-]\d{2}:?\d{2})?` で帯を受けて捨てる）。日付だけの字に付いた帯（`2027-01-04+09:00`）は `dayOf` が読まないので、今も断られる。
@@ -88,6 +89,7 @@
 | `spec-ch4-14.md` | 表 T-241 に `IX-18` |
 | `spec-ch1-3.md` | 表 T-006b の `A-5`、表 T-054 の `CH-1`・`CH-5`・`CH-8` |
 | `spec-ch4-01.md` | `ST-5` のキー名 `stackDirection` → `taskPlacementDirection` |
+| `spec-ch4-06.md`・`spec-ch4-07.md`・`spec-ch4-17.md`・`spec-ch5-01.md`・`spec-ch6-7.md`・`08-10-test.md`・`settings.json` | 「押し出し」→「遅延寄与」（#18） |
 | `A-appendix.md` | 付録 A.3 に `OPQ-83`（分類 E: 語が決まるまで作らない） |
 | `erd.json` | 頭の注に 3 文、`AT-100`・`AT-101` の意味の欄 |
 | `display-words.json` | `delayReportReasons` の `settled`・`settledWhenTimeShown` の日英 |
@@ -321,7 +323,7 @@ Feature: The glossary and the settings face name the task placement direction by
 
 - `npm run gen:check`、`npm run typecheck`、`bash .claude/skills/spec-graph-check/check.sh` を本 PR の頭で走らせた（PR の本文に行）。
 - `check.sh` の赤: 前（PR 199 を合わせた木）`23 37 58 66 85 97` → 後 `23 37 58 66 85 97`（同じ組。増えも減りもしない）。58 は `msedge` が無い環境の赤（CLAUDE.md の 3.4）。
-- `npx vitest run`（全体）: 失敗 48 件・13 ファイルは、PR 199 を合わせた木（`8691a344`）で同じ 13 ファイルを走らせた 48 件と 1 件ずつ同じ（`CR-921` の縦ズームの命令をコードがまだ持たない）。本 PR が足した失敗は 0。
+- `npx vitest run`（全体）: 失敗 48 件・13 ファイルは、PR 199 を合わせた木（`8691a344`）で同じ 13 ファイルを走らせた 48 件と 1 件ずつ同じ（`CR-921` の縦ズームの命令をコードがまだ持たない）。本 PR が足した失敗は 0。#18 の後に、遅延診断の表と設定 `S-397` と `SCN` を読む試験 58 ファイルを走らせ直し、失敗は基の組の `cr-765-t-107` の 2 件だけだった。
 - 数の行（前 → 後）: `rows` 3791 → 3798（`IX-18`・`VK-5`〜`VK-8`・`X-6`・`OPQ-83` の 7 行。`IMPS-` の 2 行は `rows` に数えない）、`tables=408 figures=33 uids=238`。
 - `npm run typecheck` の 92 件の誤りは PR 198 の頭（`a55ff2a4`）と同じ 92 件で、本 PR は 1 件も足していない（`CR-921` の命令の名をコードがまだ持たない。波 1a〜3b が当てる）。
 
@@ -343,7 +345,8 @@ Feature: The glossary and the settings face name the task placement direction by
 
 ## 12. 本 CR の持ち物でない物
 
-- 「押し出し」の残り（`DQ-4` の名「押し出し日数」、`DX-5`「終端ごとの押し出し」、`BD-4`、`S-397` の名、`FR-132` の文ほか約 20 か所）: `JDG-3473` の「押し出しは名として使わない」に当たるが、本 CR の #3 は `JDG-4792` の範囲（確定した押し出し）だけである。`pushOutMinutes` → `delayContributionMinutes` は `CR-919` の名簿の側。BOSS-Coordinator が当てる先を決める。
+- 表 T-314 の「英（コード）」の欄（`DQ-2` `inheritedDelayMinutes`・`DQ-3` `selfDelayMinutes`・`DQ-4` `pushOutMinutes`）: `src` の今の名を書く欄で、`CR-919` の波 A が `src` を `AV-26` の名（`dependencyDelayMinutes`・`internalDelayMinutes`・`delayContributionMinutes`）にそろえるときに一緒に直す。`DQ-4` の名の欄（日本語）は #18 で直した。
+- `JDG-3473` の同じ裁定の残り 2 語（本 PR は直していない。BOSS-Coordinator が当てる先を決める）: 末端は `endTask`（末端タスク）だが、仕様は遅延診断の文で「終端」を 18 か所に書く（`spec-ch4-06.md` 11・`spec-ch4-07.md` 6・`tbl-settings.md` 1。`ST-10` の「区間の判定に終端」、`spec-ch4-13.md` の「終端揃え」、`tbl-published-entries.md` の「半開区間の終端」は別の意味なので数えない）。壁は `diagnosisBlocker`（診断阻害）だが、「壁」を 16 か所に書く（`spec-ch4-06.md` 8・`spec-ch4-07.md` 5・`spec-ch5-01.md` 1・`A-appendix.md` 1・`tbl-row-id-prefixes.md` 1。`壁時計` は数えない。表 T-316 の題「解析を止める壁」、`DX-6` の名「壁」、`IMPS-599`「壁に当たったとき」ほか）。画面の語にも「届いた終端 {n} 件」（`delayReportReasons` の 2 行）がある。
 - 小数秒（5 節）: `CR-918` の決定 9 の未決。
 - `Agent API` の命令が日付の部分だけ読める日時を受ける件（`b-jdg320-comment-box/findings.md` の 5 節）: PR 197 の続きが持つ。
 - `CR-918` の W1・W2 の残りの問い 3 つ（PR 199 の報告の 9 節）。
