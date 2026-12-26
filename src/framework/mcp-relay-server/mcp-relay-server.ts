@@ -191,6 +191,7 @@ interface RelayState {
   isDroppingNotices: boolean
   readonly noticeWaiters: Set<() => void>
   readonly sockets: Set<Socket>
+  lastSave: Promise<unknown>
   readonly mcpCancels: Map<string, () => void>
 }
 
@@ -632,8 +633,8 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
   return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
 }
 
-// Spec: AG-12, AM-11, AM-12, AM-13, AM-14, AM-15
-// Trap: the target is judged again after the page answers; a file may have appeared in the meantime.
+// Spec: AG-12, AM-11, AM-12, AM-13, AM-14, AM-15, IMPS-2112
+// Trap: saves take turns, and the target is judged again in its turn: a file may have appeared, and a failing save puts its .bak back.
 /** @purity non-pure */
 async function saveResultOf(
   state: RelayState,
@@ -658,9 +659,12 @@ async function saveResultOf(
   const exported = 'result' in reply.answer && isPlainRecord(reply.answer.result) ? reply.answer.result : {}
   const value = exported['exportedContent']
   if (exported['isAccepted'] !== true || typeof value !== 'string') return mcpToolResultOf(call.member, reply.answer)
-  const target = await judged()
-  if (!('path' in target)) return target
-  return writeSaveTarget(target, Buffer.from(value, extension === BASE64_EXTENSION ? 'base64' : 'utf8'))
+  const turn = state.lastSave.then(/** @purity non-pure */ async () => {
+    const target = await judged()
+    return 'path' in target ? writeSaveTarget(target, Buffer.from(value, extension === BASE64_EXTENSION ? 'base64' : 'utf8')) : target
+  })
+  state.lastSave = turn.catch(() => undefined)
+  return turn
 }
 
 /** @purity non-pure */
@@ -1024,6 +1028,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     isDroppingNotices: false,
     noticeWaiters: new Set(),
     sockets: new Set(),
+    lastSave: Promise.resolve(),
     mcpCancels: new Map(),
   }
   server.on('connection', /** @purity non-pure */ (socket: Socket) => {

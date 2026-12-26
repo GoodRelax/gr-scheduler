@@ -15,9 +15,13 @@ import { readRepoFile } from '../spec-files'
 import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
-type Step = 'writeTemporary' | 'moveToBackup' | 'placeNew' | 'restoreBackup' | 'removeTemporary'
+type Step = 'lookUp' | 'writeTemporary' | 'moveToBackup' | 'placeNew' | 'restoreBackup' | 'removeTemporary'
 
-const disk = vi.hoisted(() => ({ failing: new Map<string, string>(), steps: [] as string[] }))
+const disk = vi.hoisted(() => ({
+  failing: new Map<string, string>(),
+  steps: [] as string[],
+  heldPlacing: null as Promise<string | null> | null,
+}))
 
 // Why: only the save's own steps are named and can fail; every other call of node:fs/promises goes to the real one.
 vi.mock('node:fs/promises', async (importOriginal) => {
@@ -29,9 +33,19 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   }
   return {
     ...real,
+    lstat: async (path: string): Promise<unknown> => {
+      taken('lookUp', `lstat '${path}'`)
+      return real.lstat(path)
+    },
     rename: async (from: string, to: string): Promise<void> => {
       const step = to.endsWith('.bak') ? 'moveToBackup' : from.endsWith('.bak') ? 'restoreBackup' : 'placeNew'
       taken(step, `rename '${from}' -> '${to}'`)
+      const held = step === 'placeNew' ? disk.heldPlacing : null
+      if (held !== null) {
+        disk.heldPlacing = null
+        const code = await held
+        if (code !== null) throw Object.assign(new Error(`${code}: made to fail, rename '${from}' -> '${to}'`), { code })
+      }
       await real.rename(from, to)
     },
     writeFile: async (path: string, bytes: Buffer, options: { flag: string }): Promise<void> => {
@@ -59,6 +73,7 @@ const cleanups: (() => Promise<void> | void)[] = []
 afterEach(async () => {
   disk.failing.clear()
   disk.steps.length = 0
+  disk.heldPlacing = null
   vi.restoreAllMocks()
   for (const clean of cleanups.splice(0).reverse()) await clean()
 })
@@ -96,7 +111,9 @@ function textsOf(held: Buffer): { readonly texts: string[]; readonly rest: Buffe
 }
 
 // Why: null stands for a silent page, which never answers a call.
-async function connectPage(relay: McpRelay, exportedContent: string | null): Promise<void> {
+type PageContent = string | null | (() => string)
+
+async function connectPage(relay: McpRelay, contentOf: PageContent): Promise<void> {
   const socket: Socket = connect(relay.port, '127.0.0.1')
   cleanups.push(() => void socket.destroy())
   socket.on('error', () => undefined)
@@ -120,7 +137,8 @@ async function connectPage(relay: McpRelay, exportedContent: string | null): Pro
     for (const text of read.texts) {
       const message = JSON.parse(text) as Json
       if (message['method'] === 'relayPageAdmitted') isAdmitted = true
-      if (message['id'] === undefined || exportedContent === null) continue
+      if (message['id'] === undefined || contentOf === null) continue
+      const exportedContent = typeof contentOf === 'string' ? contentOf : contentOf()
       socket.write(clientFrame(JSON.stringify({ jsonrpc: '2.0', id: message['id'], result: { isAccepted: true, exportedContent } })))
     }
   })
@@ -137,7 +155,7 @@ interface Relayed {
   callTool(name: string, args: Json): Promise<Json>
 }
 
-async function relayed(exportedContent: string | null): Promise<Relayed> {
+async function relayed(contentOf: PageContent, options: Json = {}): Promise<Relayed> {
   const folder = realpathSync(mkdtempSync(join(tmpdir(), 'grs-cr922-')))
   cleanups.push(() => rmSync(folder, { recursive: true, force: true }))
   const input = new PassThrough()
@@ -152,12 +170,13 @@ async function relayed(exportedContent: string | null): Promise<Relayed> {
     documentSchema: '{}',
     commandsSchema: '{}',
     saveFolder: folder,
+    ...options,
   } as Parameters<typeof startMcpRelay>[0])
   cleanups.push(async () => {
     input.end()
     await relay.close()
   })
-  await connectPage(relay, exportedContent)
+  await connectPage(relay, contentOf)
   let lastId = 0
   return {
     folder,
@@ -168,6 +187,7 @@ async function relayed(exportedContent: string | null): Promise<Relayed> {
         () => written.split('\n').slice(0, -1).map((line) => JSON.parse(line) as Json).find((one) => one['id'] === id),
         `the answer of ${name}`,
       )
+      if (answer['result'] === undefined) throw new Error(JSON.stringify(answer['error']))
       return (answer['result'] as Json)['structuredContent'] as Json
     },
   }
@@ -218,7 +238,7 @@ describe('IMPS-2112: whichever step of the overwrite fails, plan.json keeps the 
 
   it('.bak goes back to its name before the temporary file is removed', async () => {
     await overwrite({ 'plan.json': EARLIER }, { placeNew: 'EPERM' })
-    expect(disk.steps).toEqual(['writeTemporary', 'moveToBackup', 'placeNew', 'restoreBackup', 'removeTemporary'])
+    expect(disk.steps.filter((step) => step !== 'lookUp')).toEqual(['writeTemporary', 'moveToBackup', 'placeNew', 'restoreBackup', 'removeTemporary'])
   })
 
   it('a temporary file that cannot be removed either does not stop the earlier file from coming back', async () => {
@@ -292,6 +312,77 @@ describe('IMPS-2112, BGQA105: when .bak cannot go back either, the refusal says 
   it('a file name that looks like a slot is written as it is', () => {
     const told = backupNotRestoredMessage('It failed', '{backupFilePath}.json', '/saves/x.bak')
     expect(told).toContain('under the name {backupFilePath}.json. The earlier content is in /saves/x.bak.')
+  })
+})
+
+interface TwoSaves {
+  readonly folder: string
+  readonly first: Json
+  readonly second: Json
+  readonly stepsWhileHeld: readonly string[]
+}
+
+// Why: the first save stops between moving plan.json to .bak and placing its new file; the second save is asked for there.
+async function secondSaveDuringTheFirst(firstFailsWith: string | null, heldMs: number, options: Json = {}, secondName = 'plan.json'): Promise<TwoSaves> {
+  const contents = ['content of the first save', 'content of the second save']
+  const { folder, callTool } = await relayed(() => contents.shift() ?? 'no third save', options)
+  writeFileSync(join(folder, 'plan.json'), EARLIER)
+  let release = (_code: string | null): void => undefined
+  disk.heldPlacing = new Promise((resolve) => (release = resolve))
+  const save = (fileName: string): Promise<Json> => callTool('exportJson', { fileName, canOverwrite: true })
+  const first = save('plan.json')
+  await until(() => (disk.steps.includes('placeNew') ? true : undefined), 'the first save to place its file')
+  const second = save(secondName)
+  await Promise.race([second, new Promise((resolve) => setTimeout(resolve, heldMs))])
+  const stepsWhileHeld = disk.steps.filter((step) => step !== 'lookUp')
+  release(firstFailsWith)
+  return { folder, first: await first, second: await second, stepsWhileHeld }
+}
+
+// Spec: NFR-017, IMPS-2112, AG-12
+describe('IMPS-2112: one GRS Relay makes its saves one at a time, so a save told as done is still there', () => {
+  const HELD_MS = 300
+
+  it('a first save that fails does not put the earlier content over the file of a second save told as done', async () => {
+    const { folder, first, second } = await secondSaveDuringTheFirst('EPERM', HELD_MS)
+    expect(first['isAccepted']).toBe(false)
+    expect(second['isAccepted']).toBe(true)
+    expect(filesOf(folder)).toEqual({ 'plan.json': 'content of the second save', 'plan.json.bak': EARLIER })
+  })
+
+  it('two saves told as done leave both contents: the second in plan.json, the first in .bak', async () => {
+    const { folder, first, second } = await secondSaveDuringTheFirst(null, HELD_MS)
+    expect([first['isAccepted'], second['isAccepted']]).toEqual([true, true])
+    expect(second['backupFilePath']).toBe(join(folder, 'plan.json.bak'))
+    expect(filesOf(folder)).toEqual({ 'plan.json': 'content of the second save', 'plan.json.bak': 'content of the first save' })
+  })
+
+  it('a save of another name waits for its turn as well', async () => {
+    const { folder, second, stepsWhileHeld } = await secondSaveDuringTheFirst('EPERM', HELD_MS, {}, 'other.json')
+    expect(stepsWhileHeld).toEqual(['writeTemporary', 'moveToBackup', 'placeNew'])
+    expect(second['isAccepted']).toBe(true)
+    expect(filesOf(folder)).toEqual({ 'plan.json': EARLIER, 'other.json': 'content of the second save' })
+  })
+
+  it('IMPS-2114: the time a save waits for its turn does not count against the deadline for the page', async () => {
+    const { second } = await secondSaveDuringTheFirst(null, HELD_MS, { callDeadlineMs: HELD_MS / 2 })
+    expect(second['isAccepted']).toBe(true)
+  })
+
+  it('a save that ends in an error, not in a refusal, does not stop the next save', async () => {
+    // Why: the lookup before the page is asked must pass, so the failure starts when the page is asked.
+    const lookUps = [(): unknown => disk.failing.set('lookUp', 'EACCES'), (): unknown => disk.failing.delete('lookUp')]
+    const { folder, callTool } = await relayed(() => {
+      lookUps.shift()?.()
+      return NEWER
+    })
+    writeFileSync(join(folder, 'plan.json'), EARLIER)
+    const save = (): Promise<Json> => callTool('exportJson', { fileName: 'plan.json', canOverwrite: true })
+    await expect(save()).rejects.toThrow('EACCES')
+    expect(filesOf(folder)).toEqual({ 'plan.json': EARLIER })
+    disk.failing.clear()
+    expect((await save())['isAccepted']).toBe(true)
+    expect(filesOf(folder)).toEqual({ 'plan.json': NEWER, 'plan.json.bak': EARLIER })
   })
 })
 
