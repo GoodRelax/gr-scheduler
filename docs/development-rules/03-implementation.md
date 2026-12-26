@@ -154,6 +154,7 @@ MINIMUM_RELAY_AGENT_API_VERSION      ページが求める GRS Relay の最低�
 RECOMMENDED_RELAY_AGENT_API_VERSION  ページが勧める GRS Relay の版（同上）
 MINIMUM_PAGE_AGENT_API_VERSION       GRS Relay が求めるページの最低の版（`AG-12` の ⑦。同じ原稿から同じ生成器が `mcp-relay-server.ts` に刷る。`CR-905`）
 RECOMMENDED_PAGE_AGENT_API_VERSION   GRS Relay が勧めるページの版（同上）
+COLUMN_KEY_OF_UNSTORED_ROW           `GRS JSON` が保存しない列を `Agent API` が指す鍵（表 T-749。`tools/generate_agent_column_keys.py` が `search-answer.ts` に刷る。`CR-919`）
 ELSEWHERE_DECLARED_FIELDS_MATCH      ほかのコンポーネントが宣言する 表 T-400 の型（`AV-13`・`AV-14`）の欄の名を型で照らす印（同じ生成器。`CR-765`）
 MEMBER_PARAMETERS                    引数を持つメンバごとの引数の名の順（表 T-107 の引数の欄。同じ生成器が `relayed-call.ts` に刷る。`CR-765`）
 READ_PAGE_URL                        取次が自分で答えるメンバ `readPageUrl` の確定名（表 T-107 の `AM-36` の `answeredBy: relay`、`AG-12` の ④。同じ生成器が `mcp-relay-server.ts` に刷る。`CR-846`）

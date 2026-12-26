@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 577 | 7395 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 577 | 7397 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1121 | 14156 | 13 | 1 | 14 | 7 |
+| **all** | | | 1121 | 14158 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -716,7 +716,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-915-wave-b-lines-clear-of-markers-and-labels.contract.test.ts` | 13 | FR-043, FR-049, FR-080 | - | T-222, T-273 | AS-2, LP-7, RP-1, RP-4, S-34, S-302, ZO-3 | - | - | - | - |
 | `tests/contract/cr-916-grs-relay-reconnects-within-a-minute-and-names-the-ai.contract.test.ts` | 24 | - | VT-2 | T-286 | AG-12, ED-2, NT-3, RS-90, RS-105, RS-106, RS-107 | - | - | - | - |
 | `tests/contract/cr-918-w4b-a-carried-element-follows-the-row-before-a-deleted-one.test.ts` | 22 | FR-021, FR-023, FR-031, FR-032 | - | T-050 | AT-187, CD-1, CD-2, CD-5, CD-6, CD-7, DF-3, MR-4 | - | - | - | - |
-| `tests/contract/cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test.ts` | 20 | - | - | T-108, T-331, T-371, T-400 | AG-12, AG-15, AM-3, AM-19, AV-2, AV-3, AV-5, AV-7, AV-16, AV-17, AV-18, AV-19, AV-20, AV-22, AV-39, AV-40, AV-41, AV-42, AV-43 | - | - | - | - |
+| `tests/contract/cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test.ts` | 22 | - | - | T-108, T-331, T-371, T-400, T-749 | AG-12, AG-15, AM-3, AM-19, AV-2, AV-3, AV-5, AV-7, AV-16, AV-17, AV-18, AV-19, AV-20, AV-22, AV-39, AV-40, AV-41, AV-42, AV-43, UK-1, UK-13 | - | - | - | - |
 | `tests/contract/cr-919-the-ai-zooms-the-vertical-axis-like-a-person.contract.test.ts` | 25 | - | VT-2 | T-328 | AV-4, CM-111, CM-117, CM-118, CM-119, CM-120, EL-10, FO-13, IC-5, IC-10, IC-14, IC-15, MK-2, S-76, S-629, SJ-1, UN-8, WS-2, ZE-4, ZE-7, ZE-9, ZE-10, ZE-11, ZE-12 | - | - | - | - |
 | `tests/contract/cr-919-the-names-read-back-as-their-rows.contract.test.ts` | 6 | - | - | T-016, T-310, T-311, T-312, T-315, T-316 | AV-25, AV-30, AV-31, AV-34, DG-1, DG-4, DW-1, DW-3, VC-8, VC-13 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |

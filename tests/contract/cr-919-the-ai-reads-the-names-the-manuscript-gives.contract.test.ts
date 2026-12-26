@@ -87,6 +87,21 @@ describe('readTableRows answers in the names of AV-17 to AV-20', () => {
   })
 })
 
+// Spec: T-749
+describe('table T-749 names the key of every column GRS JSON never stores, and the product answers it', () => {
+  const rows = specTable('T-749').rows
+  it('T-749 holds UK-1 to UK-13, each the change request table also names', () => {
+    const ids = ['UK-1', 'UK-2', 'UK-3', 'UK-4', 'UK-5', 'UK-6', 'UK-7', 'UK-8', 'UK-9', 'UK-10', 'UK-11', 'UK-12', 'UK-13']
+    expect(rows.map((row) => row.id)).toEqual(ids)
+  })
+  it.each(rows.map((row) => [row.id, row.by['列'] ?? '', row.by['列の鍵'] ?? ''] as const))('%s: %s answers %s', (_id, column, key) => {
+    const rowId = /`([A-Z]+-\d+)`/.exec(column)?.[1] ?? ''
+    const bare = key.replace(/`/g, '')
+    expect(COLUMN_KEY_OF_ROW[rowId], 'the change request table agrees').toBe(bare)
+    expect(agentColumnKeyOf(rowId)).toBe(bare)
+  })
+})
+
 // Spec: AV-16, AV-17, AV-40, AV-41
 describe('readSearchRows answers in the names of AV-16, AV-40 and AV-41', () => {
   it('the page and every task row carry exactly the manuscript fields, and no row id is a value of progressStatusMark', () => {

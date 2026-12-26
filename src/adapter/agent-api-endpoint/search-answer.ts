@@ -96,7 +96,7 @@ export function searchAnswerOf(held: HeldSearchRows): SearchRows {
   return { taskRows: held.taskRows.map(taskSearchRowOf), commentBoxRows: held.commentBoxRows.map(commentBoxSearchRowOf) }
 }
 
-// Spec: AV-17, AV-20, JDG-3285, T-749
+// Spec: AV-17, AV-20, JDG-3285, T-749, UK-1, UK-2, UK-3, UK-4, UK-5, UK-6, UK-7, UK-8, UK-9, UK-10, UK-11, UK-12, UK-13
 // <generated -- do not edit by hand>
 // From table T-749 (the Agent API column keys of the columns GRS JSON never stores).
 // Rebuild: npm run gen (tools/generate_agent_column_keys.py).
