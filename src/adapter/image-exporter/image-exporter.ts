@@ -33,6 +33,8 @@ export interface ExportScene {
   readonly settings: DocumentSettings
   readonly themePreference: ViewerValues['themePreference']
   readonly themeHue: number
+  // Why: optional so a scene built by hand need not carry it; absent or null writes neither field (IX-18).
+  readonly builtAt?: string | null
 }
 
 export interface ImageExportFault {
@@ -180,7 +182,65 @@ function dividerLinesSvg(view: ScreenView, scene: ExportScene, ratio: number): s
     .join('')
 }
 
-// Spec: FR-025, FR-080, IX-10, IX-11, EP-24, TX-9, IMPS-961, IX-1, IX-5, IX-9, IMPS-801, EP-10, EP-13, EP-15, EP-16, EP-17, EP-18, EP-19, EP-20, EP-21, EP-22, EP-23, IMPS-948, IMPS-956, IMPS-957, IMPS-959, IX-2
+const BUILT_AT_FIELD = 'grs-built-at'
+
+// Spec: IX-18
+/** @purity pure */
+function builtAtMetadataSvg(builtAt: string | null | undefined): string {
+  if (builtAt === null || builtAt === undefined) return ''
+  return `<metadata><meta name="${BUILT_AT_FIELD}" content="${escaped(builtAt)}"/></metadata>`
+}
+
+// Why: the PNG chunk CRC of ISO/IEC 15948 annex D, one table built once.
+const CRC_TABLE: readonly number[] = Array.from({ length: 256 }, /** @purity pure */ (_, n) => {
+  let c = n
+  for (let k = 0; k < 8; k += 1) c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+  return c >>> 0
+})
+
+/** @purity pure */
+function crc32Of(bytes: Uint8Array): number {
+  let c = 0xffffffff
+  for (const byte of bytes) c = (CRC_TABLE[(c ^ byte) & 0xff] ?? 0) ^ (c >>> 8)
+  return (c ^ 0xffffffff) >>> 0
+}
+
+/** @purity pure */
+function bigEndianWord(value: number): Uint8Array {
+  return Uint8Array.of((value >>> 24) & 0xff, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff)
+}
+
+// Trap: one Latin-1 byte per character, as tEXt is read; a UTF-8 encoder would split a wide character in two.
+/** @purity pure */
+function textChunkOf(key: string, value: string): Uint8Array {
+  const data = Uint8Array.from(`tEXt${key}\u0000${value}`, /** @purity pure */ (character) => character.charCodeAt(0) & 0xff)
+  const chunk = new Uint8Array(4 + data.length + 4)
+  chunk.set(bigEndianWord(data.length - 4), 0)
+  chunk.set(data, 4)
+  chunk.set(bigEndianWord(crc32Of(data)), 4 + data.length)
+  return chunk
+}
+
+// Spec: IX-18
+// Why: just before IEND, so every chunk the rasterizer wrote keeps its bytes; bytes not ending in IEND come back as they were.
+/** @purity pure */
+function withBuiltAtText(pngBytes: Uint8Array, builtAt: string | null | undefined): Uint8Array {
+  if (builtAt === null || builtAt === undefined) return pngBytes
+  const iendStart = pngBytes.length - 12
+  const isIendLast =
+    iendStart >= 8 &&
+    String.fromCharCode(...pngBytes.subarray(iendStart + 4, iendStart + 8)) === 'IEND' &&
+    pngBytes[iendStart] === 0 && pngBytes[iendStart + 1] === 0 && pngBytes[iendStart + 2] === 0 && pngBytes[iendStart + 3] === 0
+  if (!isIendLast) return pngBytes
+  const chunk = textChunkOf(BUILT_AT_FIELD, builtAt)
+  const written = new Uint8Array(pngBytes.length + chunk.length)
+  written.set(pngBytes.subarray(0, iendStart), 0)
+  written.set(chunk, iendStart)
+  written.set(pngBytes.subarray(iendStart), iendStart + chunk.length)
+  return written
+}
+
+// Spec: FR-025, FR-080, IX-10, IX-11, EP-24, TX-9, IMPS-961, IX-1, IX-5, IX-9, IMPS-801, EP-10, EP-13, EP-15, EP-16, EP-17, EP-18, EP-19, EP-20, EP-21, EP-22, EP-23, IMPS-948, IMPS-956, IMPS-957, IMPS-959, IX-2, IX-18
 /** @purity pure */
 export function exportSvg(scene: ExportScene): SvgExport {
   const { regions, screenView, settings } = scene
@@ -213,6 +273,7 @@ export function exportSvg(scene: ExportScene): SvgExport {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${rounded(width)}"` +
     ` height="${rounded(height)}" viewBox="0 0 ${rounded(width)} ${rounded(height)}">` +
+    builtAtMetadataSvg(scene.builtAt) +
     `<defs><clipPath id="${FIT_CLIP_ID}">` +
     `<rect x="0" y="0" width="${rounded(width)}" height="${rounded(height)}"/>` +
     '</clipPath></defs>' +
@@ -225,7 +286,7 @@ export function exportSvg(scene: ExportScene): SvgExport {
   return { ok: true, svg, heightPx: height }
 }
 
-// Spec: FR-025, FR-028
+// Spec: FR-025, FR-028, IX-18
 /** @purity semi-pure-mutable */
 export async function exportPng(
   rasterizer: Rasterizer,
@@ -239,7 +300,8 @@ export async function exportPng(
     heightPx: picture.heightPx,
   }
   try {
-    return { ...picture, png: await rasterizer.rasterizePng(picture.svg, sizePx) }
+    const png = await rasterizer.rasterizePng(picture.svg, sizePx)
+    return { ...picture, png: png.ok ? { ok: true, pngBytes: withBuiltAtText(png.pngBytes, scene.builtAt) } : png }
   } catch {
     // Why: a rejection's reason cannot be read without its message; report the least claim.
     return {

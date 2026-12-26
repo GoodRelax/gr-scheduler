@@ -31,7 +31,7 @@ const FR_068_ONE_LINE = '`GRS` は、(3) を空白を除いた 1 行の JSON に
 const FR_068_LANGUAGE =
   '`GRS` は、コピーした瞬間の画面の言語（`FR-038` の `S-99`、`screenLanguage`）の原稿から、プロンプトを作ること'
 const FR_068_BASE =
-  '`GRS` は、土台の文書を、初期テンプレートと同じ版と同じ `documentSettings` を持ち、タスクを 1 つも持たない `GRS JSON` とすること。`GRS` は、土台の文書を、初期テンプレートと同じ生成器で同じ回に起こすこと'
+  '`GRS` は、土台の文書を、初期テンプレートと同じバージョンと同じ `documentSettings` を持ち、タスクを 1 つも持たない `GRS JSON` とすること。`GRS` は、土台の文書を、初期テンプレートと同じ生成器で同じ回に起こすこと'
 // Spec: IMPS-1076
 const FR_068_OPENED_BY_OP_2 = '`GRS` は、AI から返った文書を、表 T-024a の `OP-2` の「開く」1 つから受けること。'
 // Spec: IMPS-1084

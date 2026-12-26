@@ -49,8 +49,8 @@ const LF_6_PLAN = '予定側は、横幅に `chevronNotchOfWidth` を掛けた�
 const LF_7_HEAD = '矢じりの横幅は、`thinArrowHeadLength` と、横幅に `arrowHeadOfSpan` を掛けた値の小さいほう。'
 const LF_10_CENTER = '図形の中心は、その図形の外接枠の中心とする（上下も左右も）'
 // Spec: T-058, AT-101, T-239, IMPS-1881
-const AT_101_DEFAULT = "省いたマイルストーンは `'diamond'` で描く"
-const STAR_SPELLING = '☆ ＝ `star`'
+const AT_101_DEFAULT = "キーを持たないタスクをマイルストーンとして描くとき（表 T-339 の `BL-2`）、GRS は `'diamond'` で描く"
+const STAR_SPELLING = '星 ＝ `star`'
 // Spec: T-023d, GR-27, T-267, HT-1
 const GR_27_AREA =
   '`FR-015` の 表 T-339 の `BL-2` が置いた形の内側と、輪郭の線 —— 形は `HT-1` と同じに読む（線だけの形は、矢じりと点の縦幅を含む線の帯）。'

@@ -18,12 +18,12 @@ const FR_130_NOT_KEPT = '`GRS` は、診断で導いた親タスクと子タス�
 const FR_131_ONE_EACH =
   '`GRS` は、表 T-310 〜 表 T-312 の観点に当たった 1 件ごとに、指摘を 1 つ作ること。'
 const FR_132_BOTTLENECK =
-  '`GRS` は、押し出し日数（`DQ-4`）を稼働日へ切り上げた数が `S-397` 以上で完了していない `Task` をボトルネックとすること。'
+  '`GRS` は、遅延寄与（`DQ-4`）を稼働日へ切り上げた数が `S-397` 以上で完了していない `Task` をボトルネックとすること。'
 const FR_132_WORKING_DAYS =
   '`GRS` は、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空のときは `S-128`）を 1 日として稼働日へ切り上げること。'
 const FR_132_NOT_DONE = '`GRS` は、完了（表 T-019a の `PS-2`）したタスクをボトルネックとしないこと。'
 const FR_132_DX_9 =
-  '`GRS` は、押し出し日数を `IMPS-592` と同じく切り上げた数が `S-397` 以上の完了したタスクを、レポートの 表 T-317 の `DX-9` に確定した押し出しとして出すこと。'
+  '`GRS` は、遅延寄与を `IMPS-592` と同じく切り上げた数が `S-397` 以上の完了したタスクを、レポートの 表 T-317 の `DX-9` に完了済みの遅延寄与として出すこと。'
 const FR_133_PATH_MARK =
   '`GRS` は、ボトルネック経路の印（`DG-3`）を、ボトルネックの祖先タスク（`parentTaskUid` を遡る縦の道、`FR-135` で導いた親タスクを含む）にだけ付けること。'
 const FR_133_NOT_DOWNSTREAM = '`GRS` は、ボトルネック経路の印を依存の下流に付けないこと。'
@@ -50,7 +50,7 @@ const CLAUSES = [
   FR_132_BOTTLENECK,
   '`GRS` は、表 T-313 の 4 つの段を `BD-1` から `BD-4` の順に行うこと。',
   FR_132_WORKING_DAYS,
-  '`GRS` は、量をすべて文書の暦の稼働時間の分で数えること（表 T-314、暦は `FR-054`）。',
+  '`GRS` は、量をすべてプロジェクトカレンダーの稼働時間の分で数えること（表 T-314、カレンダーは `FR-054`）。',
   FR_132_NOT_DONE,
   FR_132_DX_9,
   FR_133_PATH_MARK,
@@ -517,7 +517,7 @@ describe('CR-561 -- the clauses these cases are driven by', () => {
       'DX-11',
       'DX-12',
     ])
-    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけ文書の暦の稼働時間を進めた瞬間）とすること。')
+    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。')
     expect(cellOf('T-314', 'DQ-3', '定義')).toContain('max(0, `DQ-1` − (最早開始 ＋ 計画期間))')
     expect(cellOf('T-316', 'DW-1', '紫（表 T-315 の `DG-1`）を付けるタスク')).toBe('原因の `Task` と、その依存の下流すべて')
     expect(cellOf('T-316', 'DW-2', '紫（表 T-315 の `DG-1`）を付けるタスク')).toContain('候補が 0 のときは原因だけ')

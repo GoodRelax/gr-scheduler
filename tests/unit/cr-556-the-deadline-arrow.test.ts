@@ -51,7 +51,7 @@ const anyRowText = (table: string, id: string): string => {
 
 const DA_1_DRAW = '`GRS` は、`deadline` が `null` でない `Task`（マイルストーンを含む）の印を、`Task` を置いたタスクグループを描くときに描くこと。'
 const DA_1_NULL = '`GRS` は、`deadline` が `null` の `Task` には印を描かないこと。'
-const DA_1_NOT_THE_TOGGLES = '`GRS` は、期限マークを、予定と実績の表示の切り替え（`_assets/tbl-settings.md` の 表 T-202 の `S-227` ／ `S-228`）と、進捗ステータスマークの切り替え（表 T-202 の `S-63`）に従わせないこと。'
+const DA_1_NOT_THE_TOGGLES = '`GRS` は、期限マークを、予定と実績バーの切り替え（`_assets/tbl-settings.md` の 表 T-202 の `S-227` ／ `S-228`）と、進捗ステータスマークの切り替え（表 T-202 の `S-63`）に従わせないこと。'
 const DA_1_FOLDED = '`GRS` は、折りたたんだタスクグループ・格納したタスクグループ・詳しさの段で描かないタスクグループに載る `Task` の印を描かないこと。'
 const DA_2_ONE_SHAPE = '`GRS` は、期限マークを下を指す矢印 1 つとし、縦の軸（矩形）と、下を指す二等辺三角形の矢じりを、1 つの塗りの形として描くこと。'
 const DA_2_HEIGHT = '`GRS` は、期限マークの箱の高さ m を、`Task` の進捗ステータスマークの径 d に `_assets/tbl-settings.md` の 表 T-206 の `S-644` を掛けた長さとすること'
@@ -67,7 +67,7 @@ const DA_4_NO_SNAP = '`GRS` は、非稼働日の期限を稼働日へ寄せな�
 const DA_5_CENTER = '`GRS` は、中心線を共有する形（表 T-012 の `SH-1` ／ `SH-2`）では、期限マークの箱の上端を予定の上端に置くこと。'
 const DA_5_TIER_ONE = '`GRS` は、線だけの形（表 T-012 の `SH-3` ／ `SH-4`）では、期限マークの箱の上端を、1 段目（`FR-109` の 表 T-271 の `XS-4`）の中心に高さ d の箱を置いたときの上端に置くこと。'
 const DA_5_MILESTONE = '`GRS` は、マイルストーン（表 T-012 の `SH-5`）では、期限マークの箱の上端を予定の菱形（表 T-271 の `XS-8`）の上端に置くこと。'
-const DA_5_SAME_BAND = '箱はマーカーと同じ帯に収まる'
+const DA_5_SAME_BAND = '箱はマークと同じ帯に収まる'
 const DA_6_NO_HIT = '期限マークの上でポインターを押したとき、`GRS` は、印が無いときと同じもの（表 T-023a と 表 T-267）に応えさせること。'
 const DA_6_SAME_ANSWER = '期限マークの上でポインターを押したとき、`GRS` は、印が無いときと同じもの（表 T-023a と 表 T-267）に応えさせること。'
 const DA_6_OWN_HINT = '期限マークの上でポインターを止めたとき、`GRS` は、印そのものの説明を出すこと'

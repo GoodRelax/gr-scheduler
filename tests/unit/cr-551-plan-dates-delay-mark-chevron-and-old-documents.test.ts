@@ -245,7 +245,7 @@ describe('FR-002 -- plan dates at the name size x S-325', () => {
 
 
 const FR_013_COLORS =
-  '`GRS` は、遅れ（表 T-021 の `PM-4`）のマーカーの地を `_assets/tbl-settings.md` の 表 T-236 の `S-326` で、記号を 表 T-236 の `S-327` で塗ること。'
+  '`GRS` は、遅れ（表 T-021 の `PM-4`）のマークの地を `_assets/tbl-settings.md` の 表 T-236 の `S-326` で、記号を 表 T-236 の `S-327` で塗ること。'
 const FR_013_BAR = '`GRS` は、遅れの記号 `(!)` の縦棒の太さを、`S-24` に 表 T-206 の `S-328` を掛けた値とすること。'
 const FR_013_PARTS = '`GRS` は、遅れの記号 `(!)` の縦棒の下端・点の中心・点の半径を、表 T-206 の `S-329` ・ `S-330` ・ `S-331` とすること。'
 

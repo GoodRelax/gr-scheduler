@@ -234,7 +234,7 @@
    ],
    "shownFor": "both",
    "note": {
-    "ja": "終了日とは別の独立マーカー"
+    "ja": "終了日とは別の独立マーク"
    },
    "mspdi": {
     "ja": "`Task/Deadline`"

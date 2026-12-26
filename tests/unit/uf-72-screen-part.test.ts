@@ -232,7 +232,7 @@ const T_103_U47_POINTS_AT_ITS_OWNER = '表 T-051 の `HF-1`'
 const T_103_U47_HOLDS_NO_COUNT = /\d+\s*つで\s*1\s*組/
 
 const T_023A_ONLY_THE_DRAWING_AREA =
-  '`GRS` は、判定順序を日程の描画領域だけに適用すること。'
+  '`GRS` は、判定順序をスケジュールの描画領域だけに適用すること。'
 
 const T_065_THE_SIDE_THAT_DREW_IT =
   '点がどの入口の上かは、その入口を描いた側が答えること（MUST）'

@@ -328,10 +328,10 @@ describe('CR-754 premise -- the clauses and table T-380 these cases read', () =>
     expect(partWord(SECTION, 'shownResources', 'en')).toBe('Shown Resources')
     const things = ['K-122', 'K-123', 'K-78', 'K-77', 'K-79', 'K-84', 'K-75', 'K-76', 'K-124', 'K-82', 'K-83'].map((one) => settingLabel(one, 'en'))
     expect(things).toEqual([
-      'Plan',
-      'Actual',
+      'Plan Bar',
+      'Actual Bar',
       'Progress Status Mark',
-      'Dependency Lines',
+      'Dependency Line',
       'Progress Line',
       'Baseline',
       'Assignee Label',

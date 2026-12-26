@@ -210,7 +210,7 @@ describe(`table T-266 -- one value moves one target and one direction: ${FR_104_
     ).toEqual([])
   })
 
-  const MARKER_CAP = 'マーカーの中心で止めること'
+  const MARKER_CAP = 'マークの中心で止めること'
   const INNER = '内側'
 
   // Why: only the inner value the clause names, never the row's other two: GA-3's inner reach

@@ -29,7 +29,7 @@ import {
 import type { ExportScene } from '../../adapter/image-exporter/image-exporter'
 import { displayLanguageOf, rulerWeekdayWords, screenViewFromRegions } from '../../adapter/screen-renderer/screen-renderer'
 import { svgFromSchedule, themeHueDegreesOf } from '../../adapter/svg-renderer/svg-renderer'
-import { NO_FILE_SAVED } from './document-file-flow'
+import { NO_FILE_SAVED, pageBuiltAt } from './document-file-flow'
 import { firstRowIdOf } from './view-place'
 import { paletteCornerOf } from './command-palette-place'
 import { environmentForRegionsOf, screenViewReadingsOf, type ScreenViewReadingsTaken } from './frame-run'
@@ -177,7 +177,7 @@ function readExportPictureReadings(parts: FrameLoopParts, regions: ScreenRegions
   }
 }
 
-// Spec: FR-080, IX-12, EP-11, EP-12, ST-7, IMPS-964, IMPS-949, WM-1, WM-2
+// Spec: FR-080, IX-12, EP-11, EP-12, ST-7, IMPS-964, IMPS-949, WM-1, WM-2, IX-18
 // Why: the cap stop rides on the scene (CR-440 decision 9), so an export owes its telling by value.
 /** @purity semi-pure-mutable */
 export function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop | null {
@@ -223,5 +223,6 @@ export function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop | nul
     themePreference: parts.readSession().screen.themePreference,
     themeHue: themeHueDegreesOf(settingsOf(document)),
     capStopTaskGroupId: layout.stackSafetyCapReached?.taskGroupId ?? null,
+    builtAt: pageBuiltAt(),
   }
 }

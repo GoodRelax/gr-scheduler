@@ -871,7 +871,7 @@ describe('T-028 IN-2 names five places and no more', () => {
     // so a marquee signal there would promise what that row forbids.
     expect(
       shapeAt(built, timeRuler(built.loop)),
-      'T-023a: 判定順序を適用するのは日程の描画領域だけとすること（MUST）',
+      'T-023a: 判定順序を適用するのはスケジュールの描画領域だけとすること（MUST）',
     ).toBeNull()
   })
 

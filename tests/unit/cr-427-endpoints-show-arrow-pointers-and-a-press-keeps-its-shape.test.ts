@@ -404,10 +404,10 @@ describe('CR-427 section 9 -- what the change request leaves open', () => {
     const T_269_FALLBACKS =
       '端の箱の矢印・スロープの三角・マイルストーンの実績とダミーの ●・再開の折れ矢印は `ew-resize`、マイルストーンの予定の ○ は `move`（横にも縦にも動く）'
     const T_269_PK_3 = '| PK-3 | スロープの三角（開始 ／ 終了） | 直角三角形。開始の三角は左上へ、終了の三角は右下へ広がる | 白 ／ 黒 | 丸め | `S-294` | 直角の頂点 |'
-    const T_269_PK_5 = '| PK-5 | 円 | 円 | 予定は ○（白 ／ 黒）、実績とダミーは ●（黒 ／ 白）（同上） | — | 径は `S-295`（○ と ● で別の値） | 中心 |'
+    const T_269_PK_5 = '| PK-5 | 白抜きの円 ／ 塗りの円 | 円 | 予定は ○（白 ／ 黒）、実績とダミーは ●（黒 ／ 白）（同上） | — | 径は `S-295`（○ と ● で別の値） | 中心 |'
     for (const clause of [T_269_PK_5_ON_MILESTONES, T_269_FALLBACKS, T_269_PK_3, T_269_PK_5]) expect(REQUIREMENTS).toContain(clause)
     const pointerCell = (id: string): string => (specTable('T-266').rows.find((one) => one.id === id)?.by['ポインター（表 T-269）'] ?? '').trim()
-    expect(['GA-7', 'GA-8', 'GA-15', 'GA-16', 'GA-17'].map(pointerCell)).toEqual(['開始のスロープの三角（`PK-3`）', '終了のスロープの三角（`PK-3`）', '円 ○（`PK-5`）', '円 ●（`PK-5`）', '円 ●（`PK-5`）'])
+    expect(['GA-7', 'GA-8', 'GA-15', 'GA-16', 'GA-17'].map(pointerCell)).toEqual(['開始のスロープの三角（`PK-3`）', '終了のスロープの三角（`PK-3`）', '白抜きの円 ○（`PK-5`）', '塗りの円 ●（`PK-5`）', '塗りの円 ●（`PK-5`）'])
     const settingCell = (id: string): readonly number[] =>
       (bare(specTable('T-206').rows.find((one) => one.id === id)?.by['既定'] ?? '').match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
     const [triangleWidth, triangleHeight] = settingCell('S-294')

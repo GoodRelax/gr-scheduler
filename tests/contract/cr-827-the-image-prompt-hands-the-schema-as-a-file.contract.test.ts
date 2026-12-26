@@ -18,7 +18,7 @@ const REQUIREMENTS = unbroken(read(SPEC, '01-04-requirements.md'))
 const DESIGN = unbroken(read(SPEC, '05-07-design.md'))
 
 const FR_068_STATEMENT =
-  '**STATEMENT**: 作成者が求めたとき、`GRS` は、日程の画像から `GRS JSON` を AI に作らせるプロンプトを、クリップボードへコピーすること。'
+  '**STATEMENT**: 作成者が求めたとき、`GRS` は、スケジュールの画像から `GRS JSON` を AI に作らせるプロンプトを、クリップボードへコピーすること。'
 const FR_068_THREE_PARTS =
   '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`grsJsonVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `grsJsonVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
 // Spec: IMPS-1079
@@ -30,7 +30,7 @@ const FR_068_DOWNLOAD =
 // Spec: IMPS-1080
 const FR_068_NAME = '`GRS` は、ダウンロードに渡すスキーマのファイルの名を `grs-document.schema.json` に固定すること。`GRS` は、ファイルの中身を、スキーマを空白を除いた 1 行の JSON にしたものとすること。'
 // Spec: IMPS-1081
-const FR_068_MANUSCRIPT_NAMES = '`GRS` は、プロンプトの原稿に、スキーマのファイルを日程の原本と一緒に AI へ渡すよう書くこと。`GRS` は、プロンプトの原稿で、スキーマのファイルの名を名指すこと。'
+const FR_068_MANUSCRIPT_NAMES = '`GRS` は、プロンプトの原稿に、スキーマのファイルをスケジュールの原本と一緒に AI へ渡すよう書くこと。`GRS` は、プロンプトの原稿で、スキーマのファイルの名を名指すこと。'
 // Spec: IMPS-1084
 const FR_068_ENTRANCE =
   '`GRS` は、プロンプトをコピーする入口を、表 T-109 の `IC-115` とすること。作成者が `IC-115` を押したとき、`GRS` は、面を開かずにプロンプトをコピーすること（スキーマのファイルは `FR-367`）。'
