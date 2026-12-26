@@ -278,6 +278,12 @@ describe('GRS Relay closes the part names to the enum of the tool input', () => 
     expect(messageOf(answer)).not.toContain('"tasks"')
   })
 
+  it.each(['markerStates', 'findings'])('readDelayDiagnosis with parts sent as the string %s, not a list, is refused as malformedRequest', async (parts) => {
+    const answer = await callOnRelay('readDelayDiagnosis', { parts })
+    expect(reasonOf(answer)).toBe('malformedRequest')
+    expect(messageOf(answer)).toContain('not a list')
+  })
+
   it('a call whose parts are all in the enum is not refused for its names; with no page it goes on to the page and is refused for that', async () => {
     const answer = await callOnRelay('readDocument', { parts: ['tasks'] })
     expect(reasonOf(answer)).not.toBe('malformedRequest')

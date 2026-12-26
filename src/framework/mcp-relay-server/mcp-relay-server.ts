@@ -561,7 +561,7 @@ async function realFolderOf(folder: string): Promise<string | McpToolResult> {
     await mkdir(folder, { recursive: true })
     return await realpath(folder)
   } catch (error) {
-    return relayRefusalResult('saveFolderUnavailable', `The save folder ${folder} cannot be made or read: ${String(error)}`)
+    return relayRefusalResult('saveFolderUnavailable', `The save folder ${folder} cannot be made or read: ${String(error)}`, { saveFolderPath: folder })
   }
 }
 
@@ -572,7 +572,7 @@ async function saveTargetOf(options: McpRelayOptions, fileName: string): Promise
   const folder = await realFolderOf(resolve(options.saveFolder || join(homedir(), 'Documents', 'GRS')))
   if (typeof folder !== 'string') return folder
   const named = resolve(folder, fileName)
-  const leadsOut = relayRefusalResult('badFileName', `fileName ${fileName} leads out of the save folder`)
+  const leadsOut = relayRefusalResult('badFileName', `fileName ${fileName} leads out of the save folder`, { fileName })
   if (!isInside(folder, named)) return leadsOut
   const parent = await realFolderOf(dirname(named))
   if (typeof parent !== 'string') return parent
@@ -580,7 +580,7 @@ async function saveTargetOf(options: McpRelayOptions, fileName: string): Promise
   if (!isInside(folder, path)) return leadsOut
   const held = await lstatOrAbsent(path)
   if (held !== null && !held.isFile()) {
-    return relayRefusalResult('badFileName', `fileName ${fileName} names a folder or a link, not a file`)
+    return relayRefusalResult('badFileName', `fileName ${fileName} names a folder or a link, not a file`, { fileName })
   }
   return { path, isExisting: held !== null }
 }
@@ -591,6 +591,7 @@ function fileExistsResult(target: SaveTarget): McpToolResult {
     'fileExists',
     `${target.path} already exists. Ask the person whether to replace the file, ` +
       'then call again with canOverwrite true; the old file is kept as .bak.',
+    { existingFilePath: target.path },
   )
 }
 
@@ -617,7 +618,7 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
   } catch (error) {
     // Why: the write's own error is the one told; a temporary that was never made has nothing to remove.
     await unlink(temporary).catch(() => undefined)
-    return relayRefusalResult('saveFolderUnavailable', `${target.path} could not be written: ${String(error)}`)
+    return relayRefusalResult('saveFolderUnavailable', `${target.path} could not be written: ${String(error)}`, { saveFolderPath: dirname(target.path) })
   }
   const saved = { isAccepted: true, savedFilePath: target.path, savedFileBytes: bytes.length, backupFilePath: target.isExisting ? `${target.path}${BAK_SUFFIX}` : null }
   return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
@@ -635,7 +636,7 @@ async function saveResultOf(
   const extension = SAVED_EXTENSION_OF[call.member]!
   const fileName = toolArguments[FILE_NAME_KEY]
   const problem = saveNameProblemOf(fileName, extension)
-  if (problem !== null) return relayRefusalResult('badFileName', problem)
+  if (problem !== null) return relayRefusalResult('badFileName', problem, typeof fileName === 'string' ? { fileName } : {})
   const mayReplace = toolArguments[OVERWRITE_KEY] === true || state.options.confirmsBeforeOverwrite === false
   /** @purity non-pure */
   const judged = async (): Promise<SaveTarget | McpToolResult> => {
@@ -703,8 +704,8 @@ async function watchResultOf(
 }
 
 // Spec: AG-15, AM-3, AM-19, AG-9a
-// Why: the names a list argument may hold are the enum the tool's input shape prints (AV-42, AV-43); a name outside it
-// is refused here, never dropped by the page, so an AI that sent a name of Agent API 1.x does not read a missing part as empty.
+// Why: the names a list argument may hold are the enum the tool's input shape prints (AV-42, AV-43); a name outside it,
+// or a value that is no list, is refused here, so an AI that sent a 1.x name never reads a missing part as empty.
 /** @purity pure */
 function namesOutsideTheEnum(toolName: string, toolArguments: unknown): McpToolResult | null {
   if (!isPlainRecord(toolArguments)) return null
@@ -713,11 +714,13 @@ function namesOutsideTheEnum(toolName: string, toolArguments: unknown): McpToolR
     const items = recordAt(shape, 'items')
     const listed = items['enum']
     const given = toolArguments[key]
-    if (!Array.isArray(listed) || !Array.isArray(given)) continue
-    const outside = given.filter((one: unknown) => !listed.includes(one))
-    if (outside.length === 0) continue
-    const named = outside.map((one: unknown) => JSON.stringify(one)).join(', ')
-    const message = `${key} holds ${named}, which ${outside.length === 1 ? 'is' : 'are'} not among the names ${toolName} takes: ${listed.join(', ')}.`
+    if (!Array.isArray(listed) || given === undefined) continue
+    const outside = Array.isArray(given) ? given.filter((one: unknown) => !listed.includes(one)) : null
+    if (outside !== null && outside.length === 0) continue
+    const named = (outside ?? []).map((one: unknown) => JSON.stringify(one)).join(', ')
+    const message = outside === null
+      ? `${key} is ${JSON.stringify(given)}, not a list of the names ${toolName} takes: ${listed.join(', ')}.`
+      : `${key} holds ${named}, which ${outside.length === 1 ? 'is' : 'are'} not among the names ${toolName} takes: ${listed.join(', ')}.`
     return relayRefusalResult('malformedRequest', message, { member: toolName, jsonPointer: `/${key}` })
   }
   return null

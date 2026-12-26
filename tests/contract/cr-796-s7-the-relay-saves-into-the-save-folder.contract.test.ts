@@ -459,6 +459,7 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
     expect(result['isError']).not.toBe(true)
     expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('badFileName')
+    expect(refusalOf(result)?.['fileName'], 'AV-3: the refusal names the fileName it was handed').toBe(make(here.base))
     expect(filesUnder(here.base)).toEqual([])
   })
 
@@ -492,6 +493,7 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
     const result = await started.client.callTool(method, { fileName: name })
     expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('badFileName')
+    expect(refusalOf(result)?.['fileName']).toBe(name)
     expect(filesUnder(here.base)).toEqual([])
   })
 
@@ -517,6 +519,7 @@ describe('AG-12 (9) / design 5: saveFolderUnavailable when the folder cannot be 
     const result = await started.client.callTool('exportJson', { fileName: 'a.json' })
     expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('saveFolderUnavailable')
+    expect(refusalOf(result)?.['saveFolderPath'], 'AV-3: the refusal names the folder').toBe(join(blocker, 'sub'))
     expect(filesUnder(here.base)).toEqual(['blocker'])
   })
 })
@@ -530,6 +533,7 @@ describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is t
     const result = await started.client.callTool('exportJson', { fileName: 'a.json' })
     expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('fileExists')
+    expect(refusalOf(result)?.['existingFilePath'], 'AV-3: the refusal names the file that is there').toBe(realpathSync(join(place.folder, 'a.json')))
     expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe(FIRST_TEXT)
     expect(filesUnder(place.folder)).toEqual(['a.json'])
   })
