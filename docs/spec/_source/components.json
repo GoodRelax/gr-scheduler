@@ -703,6 +703,13 @@
   },
   {
    "source": "AdvanceScreenSession",
+   "target": "ApplyDocumentChange",
+   "arrow": "dependency",
+   "label": "write refusals",
+   "description": "reads the write refusal types to name the notice reason each one raises (CR-921)"
+  },
+  {
+   "source": "AdvanceScreenSession",
    "target": "ScreenState",
    "arrow": "dependency",
    "label": "carried types",

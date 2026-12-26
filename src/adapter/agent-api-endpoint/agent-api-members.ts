@@ -362,13 +362,48 @@ export type PageOpeningOutcome =
     }
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
+// Spec: AV-42
+export type DocumentPartName =
+  | 'documentSettings'
+  | 'changeLogEntries'
+  | 'sourceFormat'
+  | 'importedTopTaskOutlineLevel'
+  | 'mspdiImportCount'
+  | 'lastMspdiImport'
+  | 'highestIssuedUid'
+  | 'calendars'
+  | 'passthroughCalendars'
+  | 'tasks'
+  | 'passthroughTasks'
+  | 'resources'
+  | 'passthroughResources'
+  | 'assignments'
+  | 'passthroughAssignments'
+  | 'taskGroups'
+  | 'baselineTasks'
+  | 'highlightBoxes'
+  | 'commentBoxes'
+
+// Spec: AV-43
+export type DelayDiagnosisPartName =
+  | 'findings'
+  | 'bottlenecks'
+  | 'endTaskDelays'
+  | 'diagnosisBlockers'
+  | 'diagnosisMarks'
+  | 'finishedDelayContributions'
+  | 'derivedParentTasks'
+  | 'delays'
+  | 'fixProposals'
+  | 'fixLog'
+
 // Spec: T-107
 export interface AgentApi {
   readonly pageAgentApiVersion: string
   readonly newestKnownGrsJsonVersion: string
 
   /** @purity semi-pure-mutable */
-  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument
+  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly DocumentPartName[]): ScheduleDocument
   /** @purity semi-pure-mutable */
   readStamp(): DocumentStamp
   /** @purity semi-pure-mutable */
@@ -380,7 +415,7 @@ export interface AgentApi {
   /** @purity semi-pure-mutable */
   readDrawnTasks(): DrawnTasks
   /** @purity semi-pure-mutable */
-  readDelayDiagnosis(parts: readonly string[], limit: number): DelayDiagnosisReport
+  readDelayDiagnosis(parts: readonly DelayDiagnosisPartName[], limit: number): DelayDiagnosisReport
 
   /** @purity non-pure */
   applyCommands(request: WriteRequest): WriteOutcome

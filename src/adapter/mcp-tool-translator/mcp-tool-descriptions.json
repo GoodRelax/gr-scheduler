@@ -96,9 +96,30 @@
      "parts": {
       "type": "array",
       "items": {
-       "type": "string"
+       "type": "string",
+       "enum": [
+        "documentSettings",
+        "changeLogEntries",
+        "sourceFormat",
+        "importedTopTaskOutlineLevel",
+        "mspdiImportCount",
+        "lastMspdiImport",
+        "highestIssuedUid",
+        "calendars",
+        "passthroughCalendars",
+        "tasks",
+        "passthroughTasks",
+        "resources",
+        "passthroughResources",
+        "assignments",
+        "passthroughAssignments",
+        "taskGroups",
+        "baselineTasks",
+        "highlightBoxes",
+        "commentBoxes"
+       ]
       },
-      "description": "Names of the parts to keep: keys of scheduleData (tasks, calendars, resources, assignments, taskGroups, baselineTasks and the rest) and documentSettings, changeLogEntries; an empty list keeps everything. project and documentStamp are always kept; a part left out is absent from the answer"
+      "description": "Names of the parts to keep: keys of scheduleData (tasks, calendars, resources, assignments, taskGroups, baselineTasks and the rest) and documentSettings, changeLogEntries; an empty list keeps everything. project and documentStamp are always kept; a part left out is absent from the answer; a name outside the list is refused as malformedRequest"
      }
     }
    }
@@ -196,9 +217,21 @@
      "parts": {
       "type": "array",
       "items": {
-       "type": "string"
+       "type": "string",
+       "enum": [
+        "findings",
+        "bottlenecks",
+        "endTaskDelays",
+        "diagnosisBlockers",
+        "diagnosisMarks",
+        "finishedDelayContributions",
+        "derivedParentTasks",
+        "delays",
+        "fixProposals",
+        "fixLog"
+       ]
       },
-      "description": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLog); an empty list keeps everything. isDiagnosed, statusDate and unreliableCount are always kept"
+      "description": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLog); an empty list keeps everything. isDiagnosed, statusDate and unreliableCount are always kept; a name outside the list is refused as malformedRequest"
      },
      "limit": {
       "type": "number",
