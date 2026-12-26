@@ -2,7 +2,7 @@
 
 > 状態: ⭐ **段 1 の頭を当てた**（振る舞いの要求 3 件と、形の名の書き直し）。画面の語と仕様の文の改名は、1.3 節の波で Implementer が当てる。段 2 は 4 節。 —— 2026-12-26、Projects の Designer のスレッド「β 版の前にそろえる用語の案を作る」（枝 `claude/project-thread-7whtup`、PR 181 の頭 `c323aacb` から。develop は `4771f1b4`）。
 > 決まり: オーナーは「連休中のβ版リリース前に用語は統一する。」と答えた（BGQA89 の問 7）。言い換えの文と、決まりが 2 通りに読める所は BGQA92・BGQA93・BGQA96 で聞いた。
-> 新しい ID: 表 T-050 の `CD-7`、表 T-662 の `IMPS-2107`、場面 `SCN-174`〜`SCN-180`。退けた ID: 表 T-102 の `P-15`。当てる前（2026-12-26、`c323aacb` の木）に、新しい 5 つの ID がどこにも書かれていないことを `grep -rn` で確かめてから当てた。`SCN-177`〜`SCN-180` はレビューの後に足し、同じ確かめ（本枝の木と `change-request/`）をしてから当てた。`CR-918` は BOSS-Coordinator が渡した番号で、開いている PR と `change-request/` に同じ番号が無いことを同じ日に確かめた。
+> 新しい ID: 表 T-050 の `CD-7`、表 T-662 の `IMPS-2107`、場面 `SCN-174`〜`SCN-182`。退けた ID: 表 T-102 の `P-15`。当てる前（2026-12-26、`c323aacb` の木）に、新しい 5 つの ID がどこにも書かれていないことを `grep -rn` で確かめてから当てた。`SCN-177`〜`SCN-182` はレビューの後に足し、同じ確かめ（本枝の木と `change-request/`）をしてから当てた。`CR-918` は BOSS-Coordinator が渡した番号で、開いている PR と `change-request/` に同じ番号が無いことを同じ日に確かめた。
 > 下書き: `/mnt/project-files/b-terms-before-beta/cr-draft-terms-before-beta.md`（波の名簿・残す語・数の元）。
 
 ---
@@ -48,7 +48,7 @@
 4. 決定 4 ⭐ **`MG-8` は、外れた形のキーを消して新しい種類の既定の形を置く、と書いた。** 前の文は「`null` へ戻す」で、2 つのキーに分けた後の形では言えない。今のコード（`import-document.ts` の `styleFollowingMilestone`）がこの形で動く。
 5. 決定 5 ⭐ **表 T-102 の `P-15`（`shapeKind` の値 `'milestone'`）を退けた。** `taskShape` は 4 値で `'milestone'` を持たない。`retired.py` に席を焼いた。
 6. 決定 6 ⭐ **`TaskVisual` を `TaskStyle` に直したのは、`shapeKind` と同じ行の所だけである。** `CD-1`・`DU-1`・`IV-23` の `TaskVisual` は、`TaskStyle` を `Task` の `grs.style` に入れ子で持つ形（`JDG-3699`）と文の意味が合わないので、名だけ替えずに 4 節の段 2 に残した。
-7. 決定 7 ⭐ **場面 `SCN-174`〜`SCN-180` は自動の場面とした**（`@manual` を付けない）。試験は波 W4 の Implementer が書く。
+7. 決定 7 ⭐ **場面 `SCN-174`〜`SCN-182` は自動の場面とした**（`@manual` を付けない）。試験は波 W4 の Implementer が書く。
 8. 決定 8 ⭐ **`JDG-3311` の「`IV-22` は要らなくなる」は、`IV-22` を 2 つのキーの形に書き直して残すと読んだ。** `GRS JSON` は `taskShape` と `milestoneShape` を同時に持てるので、`Task.milestone` と食い違う形を断る規則が要る。Agent API の断りの理由 `milestoneShapeMismatch` は名も意味も今のまま。
 9. 決定 9 ⭐ **MSPDI の日時の小数秒は扱わない。** `JDG-3261` は帯だけを裁いた。今の動き（秒まで読み、秒より下を読み捨てる）を W4a は変えない。小数秒をどう読むかは未決の問いとして残す。
 10. 決定 10 ⭐ **帯を落として読んだ日時は、帯を書かずにエクスポートする（`IMPS-764`、表 T-033 の `EX-4`・`EX-7` の例外）。** `GRS JSON` の日時は帯を持てず（Chapter 6.2）、スキーマは凍結なので、元の帯を文書に残す所が無い。帯を書き戻したいときは、別の裁定が要る。
@@ -64,7 +64,7 @@
 | 2 | 持ち越した要素の位置のキーの書き換え（`JDG-3613`） | 表 T-050 の `CD-7` | `docs/spec/spec-ch4-04.md` |
 | 3 | テンプレートの `id` を作り直す（`JDG-3565`） | 表 T-662 の `IMPS-2107` と注 1 行 | `docs/spec/spec-ch4-15.md` |
 | 4 | `shapeKind` を `taskShape`・`milestoneShape` に（`JDG-3311`） | `IV-22`・`MG-8`・`G-1`・`IMPS-1879`・`SQ-14`・`ND-1` の注・`IMPS-1122` と注・表 T-102 の `N-1`・`P-10`・`P-16`・`P-17`、`P-15` を退ける、接頭辞 `SH` の意味 | `spec-ch1-3.md`・`spec-ch4-01.md`・`spec-ch4-10.md`・`spec-ch4-13.md`・`spec-ch4-16.md`・`spec-ch6-7.md`・`_source/glossary-tables.json`・`_source/row-id-prefixes.json`・`.claude/skills/spec-graph-check/retired.py` |
-| 5 | 場面 7 本 | `SCN-174`（`UC-010`）・`SCN-175`・`SCN-177`〜`SCN-180`（`UC-023`）・`SCN-176`（`UC-018`） | `docs/spec/08-10-test.md` |
+| 5 | 場面 9 本 | `SCN-174`・`SCN-181`（`UC-010`）・`SCN-175`・`SCN-177`〜`SCN-180`・`SCN-182`（`UC-023`）・`SCN-176`（`UC-018`） | `docs/spec/08-10-test.md` |
 | 6 | 試験の引用 3 本 | `IV-22`・`MG-8`・`SQ-14` の文 | `tests/contract/cr-586-*.test.ts` 2 本、`tests/contract/cr-760-clauses.ts` |
 | 7 | 生成物 | 接頭辞の数（`CD` 6 → 7、`P` 22 → 21）、表 T-102 | `_assets/tbl-glossary.md`・`_assets/tbl-row-id-prefixes.md`・`_source/source-relations.json`・`studies/82-anms-ndd-apply-plan/glossary-review/` の生成物 2 本 |
 | 8 | 変更履歴 | 1 行 | `docs/development-records/changelog.md` |
@@ -73,7 +73,9 @@
 
 ```gherkin
   @UC-010.OK @FR-054
-  Scenario: SCN-174 MSPDI の日時が UTC からの差の帯を持っていても、帯を落としてインポートし、帯を書かずに書き戻す（CR-918）
+  Scenario: SCN-174 MSPDI の日時が UTC からの差の帯を持っていても、帯を落としてインポートする（CR-918）
+  @UC-010.OK @FR-054 @FR-057
+  Scenario: SCN-181 帯を落としてインポートした日時は、帯を書かずにエクスポートする（CR-918）
   @UC-023.OK @FR-032
   Scenario: SCN-175 持ち越した要素が指すタスクを消すと、同じ命令の中で位置のキーが前に残るタスクを指す（CR-918）
   @UC-023.OK @FR-032 @FR-021
@@ -84,6 +86,8 @@
   Scenario: SCN-179 持ち越しの要素が指すタスクを動かしても、位置のキーは変わらない（CR-918）
   @UC-023.OK @FR-032
   Scenario: SCN-180 担当を消して割当が一緒に消えると、持ち越しの割当の要素は前に残る割当を指す（CR-918）
+  @UC-023.OK @FR-032 @FR-021
+  Scenario: SCN-182 位置のキーを失った持ち越しの要素は、タスクの一覧の先頭に書き戻る（CR-918）
   @UC-018.OK @FR-027
   Scenario: SCN-176 テンプレートから 2 度始めた文書は、同じ `id` を 1 つも持たない（CR-918）
 ```
@@ -111,8 +115,8 @@
 | W1 名の改め（`G`） | #2・3・7・10・11・12・14・15・16・19・20・21（仕様の文の 5 か所）・22。BGQA93 の問 4 の 4 つの名（`namingRules`・`mspdiElementNames`・`versionKeys`・`descriptiveNames`）と `workingTimeIcon`。表 T-269 の `PK-5`。表 T-102 の `P-14` の値の綴り（`'endpointSpan'` → スキーマの `'dumbbell'`、`JDG-3696`・`JDG-3711`）と `P-16` の並び（今 8 つ → スキーマの 15 個）も名と一緒に直す。単数の名（`Highlight Boxes`・`Annotations` の表と本文、`U-1`）。`record` の後に `apply`、文の中の所（下書きの `dry-run-places.txt`）を 1 つずつ読む | `docs/spec/**/*.md`（生成物を除く）、`docs/spec/_source/` の `glossary.json`・`glossary-tables.json`・`display-words.json`・`icons.json`・`settings.json`・`state-machines.json`・`row-id-prefixes.json`・`image-to-grs-json-prompt.ja.md`、`tests/**/*.ts` の引用、生成物（`npm run gen`） | 本 PR |
 | W2 凍結の約束の欄の名（`C` と手） | #1・8・9・13 と BGQA93 の問 4 の 8 つ（`dayWidthPx`・`fitDayRangeType`・`fitDayRange`・`viewTimeZone`・`isPlanBarVisible`・`isActualBarVisible`・`isTaskGroupGridLinesVisible`・`pinnedTaskGroupIds`）、#2・3 の `isBaselineOutlineVisible`、K-77 の「Dependency Lines」→「Dependency Line」（`JDG-3375`） | `glossary.json` の `documentSettings` の群、`display-words.json` | W1 の後（同じ `glossary.json`）。`C` の 5 段目は版を自分で上げるので、Agent API の CR（`CR-919` の予定）と 1 回の `apply` にまとめるか、順に走らせるかを Integrator と決める |
 | W3 頁 | 紹介ページ・ダウンロードページ・README-ja・SECURITY.md・プロンプトの説明。BGQA92 の問 1〜3 の文、「日程表」「日程データ」、版、暦、長音、価値のことば（#19・20）、英語の「Delay Diagnostics」（#21）、PNG と SVG の欄 `grs-built-at`（BGQA92 の問 5、入れる時期は BGQA89 の問 5） | `docs/about/index.html`（ja と `EN_TEXT`、台本の CSP の指紋）、`docs/download/index.html`、`README-ja.md`、`SECURITY.md`、`docs/guides/schedule-to-grs-json/prompt-ja.md`、`vite.config.ts`（`grs-built-at` を入れるとき） | 本 PR。⚠️ README-ja の版の行は検査 86 が字面で読む |
-| W4a 帯付きの日時 | `IMPS-764`、`SCN-174`。直す所は `mspdi-codec.ts` の `columnValueOf` と `readColumns`（日時の欄）。書き出しは決定 10（帯を書かない）。時刻だけの欄（`xsd:time` の `FromTime`・`ToTime`）の帯は、裁定が「日時」だけを言うので範囲の外。小数秒は決定 9 のとおり変えない | `src/adapter/document-codec/mspdi-codec.ts` と試験 | 本 PR |
-| W4b 持ち越した要素の位置 | `CD-7`、`SCN-175`・`SCN-177`〜`SCN-180`。消す命令: `deleteTask`・`deleteTaskGroup`（`CD-2`）・`deleteResources`・`deleteUnreferencedResources`・`deleteAssignment`、`CD-6` の全削除（`task-group-tree-entrances.ts`）、連鎖で割当が消える `CD-1`・`CD-5`。⚠️ Calendar を消す命令は無い（`edit-calendar.ts` にも無い）ので、`CD-7` の Calendar の部分は今は通る道が無い。開くときに使えない日付のタスクを落とす `document-intake.ts` の `withTaskSubtreesDropped` は `deleteTask` を通るので一緒に直る。合流の `MG-11`（`merge-schedules.ts`）が同じ道を通るかを確かめ、通らなければ `src/use-case/merge-schedules/` も触る | `src/use-case/edit-document/`（と、要れば `src/use-case/merge-schedules/`）と試験 | 本 PR |
+| W4a 帯付きの日時 | `IMPS-764`、`SCN-174`・`SCN-181`。直す所は `mspdi-codec.ts` の `columnValueOf` と `readColumns`（日時の欄）。書き出しは決定 10（帯を書かない）。時刻だけの欄（`xsd:time` の `FromTime`・`ToTime`）の帯は、裁定が「日時」だけを言うので範囲の外。小数秒は決定 9 のとおり変えない | `src/adapter/document-codec/mspdi-codec.ts` と試験 | 本 PR |
+| W4b 持ち越した要素の位置 | `CD-7`、`SCN-175`・`SCN-177`〜`SCN-180`・`SCN-182`。消す命令: `deleteTask`・`deleteTaskGroup`（`CD-2`）・`deleteResources`・`deleteUnreferencedResources`・`deleteAssignment`、`CD-6` の全削除（`task-group-tree-entrances.ts`）、連鎖で割当が消える `CD-1`・`CD-5`。⚠️ Calendar を消す命令は無い（`edit-calendar.ts` にも無い）ので、`CD-7` の Calendar の部分は今は通る道が無い。開くときに使えない日付のタスクを落とす `document-intake.ts` の `withTaskSubtreesDropped` は `deleteTask` を通るので一緒に直る。合流の `MG-11`（`merge-schedules.ts`）が同じ道を通るかを確かめ、通らなければ `src/use-case/merge-schedules/` も触る | `src/use-case/edit-document/`（と、要れば `src/use-case/merge-schedules/`）と試験 | 本 PR |
 | W4c テンプレートの `id` | `IMPS-2107`、`SCN-176`。DFC-3584 を閉じる。`Uuid` を指す 8 つの値をすべて書き換える: `TaskGroup.parentTaskGroupId`・`Task.grs.taskGroupId`・`HighlightBox.firstTaskGroupId`・`HighlightBox.lastTaskGroupId`・`LeaderTarget.taskGroupId`・`LeaderTarget.highlightBoxId`・`documentSettings.pinnedTaskGroupIds`・`documentSettings.scrollPosition.topEdgeTaskGroupId`（今のテンプレートはボックスを持たないが、テンプレートが変わっても崩れないように）。テンプレートはページを読むたびに 1 回だけ読まれるので、`startupTemplateDocument` で作り直せば足りる | `src/framework/single-html-shell/single-html-shell.ts`（`startupTemplateDocument`）と試験 | 本 PR |
 
 **並べられる組**: W3・W4a・W4b・W4c は互いに同じファイルを触らないので、同時に進められる。W1 と W2 は同じ `glossary.json` と `display-words.json` を触るので、1 人が W1 → W2 の順に当てる。W1 は `tests/**/*.ts` の引用を書き換えるので、W4 の試験のファイルと同じファイルを触らないかを当てる前に `git diff --name-only` で確かめる。W4b が `src/use-case/merge-schedules/` に及ぶときだけ、W4b の触るファイルが増える（ほかの波とは重ならない）。
@@ -151,10 +155,10 @@ impact.py T-662: 指す要求 0 件（表 T-662 は FR-027 の実装仕様の表
 
 ## 3. 数（実測）
 
-- 予測: 表 +0、行 +0（`CD-7` +1、`P-15` −1。`IMPS-2107` は検査 5〜10 の行の数に入らない）、UID +0、図 +0、場面 +7（`SCN-174`〜`SCN-180`）。
+- 予測: 表 +0、行 +0（`CD-7` +1、`P-15` −1。`IMPS-2107` は検査 5〜10 の行の数に入らない）、UID +0、図 +0、場面 +9（`SCN-174`〜`SCN-182`）。
 - 実測（`md-checks.py`、`c323aacb` の作業木と本枝の木で打った）: `tables=408  figures=33  rows=3723  uids=238` → `tables=408  figures=33  rows=3723  uids=238`。
 - 行の数（`cat docs/spec/*.md | grep -c '^| CD-'` ほか）: `CD-` 6 → 7、`IMPS-` 1968 → 1969、表 T-102 の `P-` 22 → 21。
-- 場面（`grep -c 'Scenario: SCN-' docs/spec/08-10-test.md`）: 167 → 174。
+- 場面（`grep -c 'Scenario: SCN-' docs/spec/08-10-test.md`）: 167 → 176。
 - 仕様の `shapeKind`（`cat docs/spec/*.md | grep -o shapeKind | wc -l`）: 9 → 0。`TaskVisual`（同じ数え方）: 13 → 4（`CD-1`・`DU-1`・`IV-23` は 4 節の段 2）。
 - ⚠️ 数の範囲: 上の `shapeKind` 9 → 0 は `docs/spec/*.md` だけの数。`_assets/tbl-state-machines.md`（29 か所）・`_source/state-machines.json`（5 か所）・`src/` の 10 ファイルに残る `shapeKind` は、構えの状態機械が運ぶ値（`'milestone'` を含む）で、`Task.grs.style` のキーとは別の物である。同じ名を別の物に使うと NEIM に外れるので、状態機械の値の改名は W1 の後の別の行で扱う（名は持ち主に問う）。用語集 `N-13` の `TaskVisual` は段 2 で直す。
 
@@ -168,6 +172,49 @@ impact.py T-662: 指す要求 0 件（表 T-662 は FR-027 の実装仕様の表
 | 33 | `JDG-3375`（b） | 用語集 `cursors` の意味の文の頭「The Cursors:」を「The Cursor:」に | `glossary.json` |
 
 あわせて: `CD-1`・`DU-1`・`IV-23` の `TaskVisual` を、`TaskStyle` を `grs.style` に入れ子で持つ形（`JDG-3699`）で書き直す（決定 6）。
+
+### 4.1 当てた結果（段 2 の頭）
+
+| # | 裁定 | 当てたこと | 置き場 |
+| --- | --- | --- | --- |
+| 2 | `JDG-3288` | `RW-6`・`RW-20` に「中身は画面の言語で書く人向けの書類で、外の契約に数えない」 | `spec-ch4-07.md` |
+| 4 | `JDG-3305` | `CN-5` に名指しの例外（修正の記録の `.tsv` は BOM 付き・CRLF）、`RW-20` から `CN-5` を指す | `spec-ch1-3.md`・`spec-ch4-07.md` |
+| 5 | `JDG-3348` | 用語集に `view`（View ／ 見えている範囲）と `timeAxis`（Time Axis ／ 時間軸）、表 T-103 に `U-70`・`U-71` | `glossary.json`・`glossary-tables.json` |
+| 7 | `JDG-3361` | 表 T-103 の `U-1` を `{label:taskGroupLane}` に。`G-2`・`EP-5`・`LY-2`・`CP-5`・`U-50` の `Task Groups` も | `glossary-tables.json`・`spec-ch1-3.md`・`spec-ch4-14.md`・`spec-ch5-01.md` |
+| 10 | `JDG-3367` | `GR-21` の「帯」を `Scroll Track` に | `spec-ch4-08.md`、試験の引用 1 本 |
+| 11 | `JDG-3368` | 「操作子」をボタンの名に（仕様の文と、命令の原稿の日本語の意味 8 か所） | `spec-ch4-02.md`・`spec-ch4-11.md`・`08-10-test.md`・`document-commands.json`・`glossary.json` |
+| 12 | `JDG-3369` | 「名前の写し」を「名前のドラッグ中コピー」に | `08-10-test.md` |
+| 13 | `JDG-3370` | 「札」をラベルの語に（BGQA68 の問 2 の引用 1 か所は字のまま残す） | `spec-ch4-09.md`・`spec-ch4-17.md`・`08-10-test.md`・`glossary.json` |
+| 16 | `JDG-3461` | 「予実の状態」を「進捗ステータス」に（15 か所） | `spec-ch4-05.md`・`spec-ch5-01.md`・`spec-ch5-02.md`・`spec-ch6-7.md`・`row-id-prefixes.json` |
+| 17 | `JDG-3523` | `hexColor` の意味の文 | `glossary.json` |
+| 18 | `JDG-3558` | 5.4 節が用語集の `uid`・`id` を指す | `spec-ch5-02.md` |
+| 19・24・25 | `JDG-3650`・`JDG-3776`・`JDG-3777` | `unitSuffixes` に Count・Depth・Index（0 から）、Order で終わるキーを使わない、ページ送りの 3 語。`typeDiscriminator` に「`type` は必須」 | `glossary.json` |
+| 20 | `JDG-3662` | 用語集に `taskGroupVisibility`、`IMPS-779` に導いた結果の名 | `glossary.json`・`spec-ch4-11.md` |
+| 22 | `JDG-3704` | `colorDimGray` に CSS の darkgray との違い | `glossary.json` |
+| 23 | `JDG-3716` | `descriptiveNames` の許す略に Url | `glossary.json` |
+| 26 | `JDG-3803` | `TC-2` を `highestIssuedUid` で書き直し、キーの無い文書の読み方と上限の断りを足す。`IMPS-200` と `AT-20` も | `spec-ch4-01.md`・`spec-ch4-04.md`・`erd.json` |
+| 27 | `JDG-4151` | `checkedBasis` を 7 語に足す（`collapsed`・`columnKey`・`relayConnectionDialog`・`openAnywayIcon`・`openHyperlinkIcon`・`grsDocumentSchema`・`grsCommandsSchema`） | `glossary.json` |
+| 30 | `JDG-4768` | 当てる所は既に直っていた（名は「インポート結果ダイアログ」、前の名は `formerLabels` に残る） | —— |
+| 32・33 | `JDG-3375`（b） | `fixProposal` の英語の名と `cursors` の意味の文の頭 | `glossary.json` |
+| —— | BGQA96 の問 1 の a | `descriptiveNames` に「規則 07 の NEIM を GRS JSON の名に当てた決まり」 | `glossary.json` |
+| —— | ③ の 1 | 「日程表」「日程データ」を指す物で「スケジュール」「スケジュールキャンバス」に（仕様書 1〜3 章、試験の仕様 51 行、用語集 2 語） | `spec-ch1-3.md`・`08-10-test.md`・`glossary.json` |
+| —— | 決定 6 | `CD-1`・`DU-1`・`IV-23` の `TaskVisual` を、`Task` が `grs.style` に入れ子で持つ `TaskStyle` に | `spec-ch4-04.md`・`spec-ch6-7.md`、試験の引用 1 本 |
+
+あわせて、段 1 の取り込みの判定で出た 3 件を直した: `SCN-174` と `SCN-178` の 2 つ目の動作（エクスポート）を `SCN-181`・`SCN-182` に分けた。`MG-8` が 1 つの文で `AT-100`・`AT-101` を 2 度指していたのを 1 度にした。`EX-4` の ⚠️ の文に主語「`GRS` は」を足した。
+
+### 4.2 段 2 で当てなかった行と、その理由
+
+- **#8・#9（`U-61` を `Difference Review Dialog`、`U-55` を `Confirmation Message` に）**: 表 T-103 の名は、表 T-109 の `面` の欄とコードの面の名（`data-role`、`open-modals.ts`・`dom-screen-surface.ts`・`display-words.json` の `surfaces`）を兼ねる。名を変えると原稿とコードと試験を同じ巡で直す要がある（規則 02 の 3.5）。W1 か新しい Implementer の波に回す。
+- **#1（`JDG-3277`、`S-236` の 0.625 を定数 38 個に畳む）**: 定数の値と `src/` の描き方が一緒に変わる。仕様だけでは当てられないので、Implementer の波に回す。
+- **#6・#14 と、#10・#11・#16 のコードの識別子**: コードの改名なので Implementer の波に回す。
+- **#21（`JDG-3671`）**: `CR-919` の `CM-119` が例外を原稿の JSON で持つ形を作るので、`CR-919` に任せる。
+- **#27 の残り 11 語**: Agent API と MCP の 9 語（`isPageConnected`・`pageConnection`・`pageOpeningOutcome`・`reasonBrowserNotOpened`・`reasonUnknownCommand`・`fileName`・`canOverwrite`・`readPageUrl`・`openPageInBrowser`）は `CR-919` の持ち分。`expandAllOneLevelIcon`・`collapseAllOneLevelIcon` は BGQA82 の問 3 の答えが `rulings.md` に JDG の行として書かれていないので、拠り所を書けない（Integrator に JDG の行を頼む）。
+- **「日程表」の残り 2 語**: `drawnTaskUids`・`readShownTasks` の日本語の意味は Agent API の語なので `CR-919` に任せる。
+
+### 4.3 段 2 で見つけて、直さなかったもの
+
+- 用語集の `createTask` の英語の説明が `project.highestIssuedUid` と書く（正しくは `scheduleData.highestIssuedUid`）。命令のスキーマに出る文なので、`CR-919` か凍結の約束の直しで扱う。
+- 仕様の文が、スキーマと `erd.json` に無い実体 `TaskGroupMember` を指す（`cat docs/spec/*.md | grep -c TaskGroupMember` で 12 行、`CD-1`・`DU-1` ほか）。タスクグループへの所属は `Task.grs.taskGroupId` が持つ。決定 6 と同じ形の直しが要る。
 
 ## 5. 確かめ方
 

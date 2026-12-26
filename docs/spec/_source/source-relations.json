@@ -936,7 +936,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 30
+   "count": 32
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1006,7 +1006,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 61
+   "count": 62
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1822,7 +1822,7 @@
    "K": 129,
    "N": 15,
    "P": 21,
-   "U": 66,
+   "U": 68,
    "VK": 4,
    "X": 5
   },

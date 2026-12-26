@@ -39,7 +39,7 @@ function rowOf(table: SpecTable, id: string): SpecRow {
 // Spec: MG-8
 const MG_8_KEEP = 'MSPDI で「上書き」が選ばれたとき、`GRS` は、タスクの見た目（色・形状）と、どのタスクグループに載っているかを保つこと。'
 const MG_8_REALIGN =
-  '上書きで `Task.milestone` が変わり、保った形（`TaskStyle.taskShape` か `TaskStyle.milestoneShape`）が `05-07-design.md` の 表 T-220 の `IV-22` に外れるとき、`GRS` は、外れた形のキーを消し、新しい種類の既定の形（マイルストーンは `milestoneShape` の `\'diamond\'`、ほかは `taskShape` の `\'rectangle\'`、既定の形の持ち主は `_assets/fig-erd-detail.md` の `AT-100`・`AT-101`）を置くこと'
+  '上書きで `Task.milestone` が変わり、保った形（`TaskStyle.taskShape` か `TaskStyle.milestoneShape`）が `05-07-design.md` の 表 T-220 の `IV-22` に外れるとき、`GRS` は、外れた形のキーを消し、新しい種類の既定の形（マイルストーンは `milestoneShape` の `\'diamond\'`、ほかは `taskShape` の `\'rectangle\'`）を置くこと'
 // Spec: T-251
 const ND_BY_TASK_MILESTONE =
   '`GRS` は、`ND-1` と `ND-2` のどちらで書くかを `Task.milestone` だけで決めること。'

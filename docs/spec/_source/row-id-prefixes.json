@@ -1492,7 +1492,7 @@
    "standsFor": "",
    "meaning": {
     "en": "A step of the order that tells the plan-actual state",
-    "ja": "予実の状態を判別する順の段"
+    "ja": "進捗ステータスを判別する順の段"
    },
    "section": "T-019a",
    "xOwner": "spec"

@@ -399,7 +399,7 @@ erDiagram
 | AT-177 | `ScheduleData` | `lastMspdiImport` | オブジェクト | 可 | — | GRS | — | 最後の MSPDI のインポート（インポートするたびに上書き。一度もインポートしていなければ無い）。人と AI エージェントがこのオブジェクトを読む。GRS は代わりに mspdiImportCount を比べる |
 | AT-178 | `ScheduleData` | `lastMspdiImport.importedAt` | UTC の時刻 | 否 | — | GRS | — | インポートした時（UTC） |
 | AT-179 | `ScheduleData` | `lastMspdiImport.fileName` | 文字列（1〜255 字） | 否 | — | GRS | — | インポートしたファイルの名（フォルダーを除く）。GRS はファイル名だけを書き、フォルダーを決して書かない。こうして、ファイルは個人のパスを持たない |
-| AT-20 | `ScheduleData` | `highestIssuedUid` | 整数（0〜2147483647） | 可 | — | GRS | — | 発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う** |
+| AT-20 | `ScheduleData` | `highestIssuedUid` | 整数（0〜2147483647） | 可 | — | GRS | — | 発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**。キーが無い文書を開くとき、`GRS` は 4 つの配列の `uid` の最大をこの値にする（表 T-239 の `TC-2`） |
 | AT-180 | `ScheduleData` | `project` | `Project` | 可 | — | GRS | — | プロジェクト（1 件）。scheduleData.project は、プロジェクト全体の値だけを持つ。MSPDI のリスト（calendars, tasks, resources, assignments）は、MSPDI のように project の中に入らず、scheduleData の中で project と並ぶ |
 | AT-181 | `ScheduleData` | `calendars` | `Calendar[]` | 可 | — | GRS | — | 暦。GRS は、project.calendarUid が指す暦のほかの暦を、MSPDI へ書き戻すためだけに持つ |
 | AT-182 | `ScheduleData` | `passthroughCalendars` | オブジェクトの配列 | 可 | — | Carry | — | GRS が暦にしない MSPDI の要素 |
