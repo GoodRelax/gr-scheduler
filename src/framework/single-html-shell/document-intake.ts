@@ -192,8 +192,11 @@ function rowsOf<T>(list: readonly T[] | undefined, rowOf: (item: T, index: numbe
   return (list ?? []).map(rowOf)
 }
 
+const DATE_ROW_ORDER = ['project', 'calendars', 'tasks', 'baselineTasks', 'highlightBoxes', 'commentBoxes'] as const
+
 // Spec: IV-14, IMPS-2110
-// Why: the rows and columns IV-14 sweeps (DATE_COLUMNS), each list where the input holds it, so the first found is the input's first.
+// Why: the rows and columns IV-14 sweeps (DATE_COLUMNS), in the order RS-112 names its first value by: the entities in a fixed
+// order, then the list and the columns in their order, never the place of the text in the file.
 /** @purity pure */
 function dateRowsOf(schedule: ScheduleData): readonly DateRow[] {
   const taskGroupName = (id: string): string | null => schedule.taskGroups?.find((group) => group.id === id)?.name ?? null
@@ -223,7 +226,7 @@ function dateRowsOf(schedule: ScheduleData): readonly DateRow[] {
       name: baseline.name ?? null, uid: baseline.uid, at: `/scheduleData/baselineTasks/${index}`,
     })),
   }
-  return Object.keys(schedule).flatMap((key) => byList[key]?.() ?? [])
+  return DATE_ROW_ORDER.flatMap((key) => byList[key]?.() ?? [])
 }
 
 // Why: an exception day and a highlight box day are days of the calendar (IMPS-764), so their offset goes unconverted.
@@ -242,8 +245,9 @@ interface ConvertedDate {
 function convertedDatesOf(schedule: ScheduleData, toMinutes: number, fromMinutes: number): readonly ConvertedDate[] {
   return dateRowsOf(schedule).flatMap(({ row, columns, ...where }) => {
     const cells: Readonly<Record<string, unknown>> = { ...row }
-    return Object.entries(cells).flatMap(([column, value]) => {
-      if (!columns.includes(column) || typeof value !== 'string') return []
+    return columns.flatMap((column) => {
+      const value = cells[column]
+      if (typeof value !== 'string') return []
       const done = convertedDateTimeOf(value, toMinutes, fromMinutes, DAY_KEPT_ENTITIES.has(where.entity))
       const place: DatePlace = { ...where, column, at: `${where.at}/${column}` }
       const isTold = done.isOffsetDropped || done.isFractionDropped

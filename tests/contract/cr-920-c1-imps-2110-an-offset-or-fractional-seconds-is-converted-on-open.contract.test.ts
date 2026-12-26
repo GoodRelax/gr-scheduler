@@ -267,12 +267,12 @@ describe('IMPS-2110: the place of the first converted value is told in words the
   it('the words of RS-112 tell the count, the zone, the place, the value and the converted value; a brace in a name is no slot', () => {
     const read = convertedOf({ zone: '+09:00', tasks: [{ ...designWith('2027-01-12T09:00:00-08:00'), name: '結合テスト' }] })
     expect(notice(read, 'ja').text).toBe(
-      '時差か小数秒の付いた日時 1 個を、文書のタイムゾーン（UTC+09:00）の時刻に直して開きました。例: タスク「結合テスト」（UID 12）の予定開始日 2027-01-12T09:00:00-08:00 → 2027-01-13T02:00:00',
+      '時差か小数秒の付いた日時 1 個を、文書のタイムゾーン（UTC+09:00）の時刻に直しました。例: タスク「結合テスト」（UID 12）の予定開始日 2027-01-12T09:00:00-08:00 → 2027-01-13T02:00:00',
     )
     expect(notice(read, 'ja').nextSteps).toEqual(['保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません'])
     const braced = convertedOf({ zone: '+09:00', tasks: [{ ...designWith('2027-01-04T09:00:00.500'), name: '{value}' }] })
     expect(notice(braced, 'en').text).toBe(
-      'GRS opened the file after converting 1 date-times with a time zone offset or fractional seconds to the time zone of the document (UTC+09:00). Example: the Planned Start of the task "{value}" (UID 12) 2027-01-04T09:00:00.500 → 2027-01-04T09:00:00',
+      'GRS converted 1 date-times with a time zone offset or fractional seconds to the time zone of the document (UTC+09:00). Example: the Planned Start of the task "{value}" (UID 12) 2027-01-04T09:00:00.500 → 2027-01-04T09:00:00',
     )
   })
 })
@@ -421,7 +421,7 @@ const namesUnderRs50 = (view: ScreenView): readonly unknown[] => {
 const taskNamed = (stage: Stage, name: string) => stage.loop.document().scheduleData.tasks?.find((one) => one.name === name)
 
 const rs112 = (place: string, value: string, converted: string, count = 1): string =>
-  `GRS opened the file after converting ${count} date-times with a time zone offset or fractional seconds to the time zone of the document (UTC+09:00). Example: ${place} ${value} → ${converted}`
+  `GRS converted ${count} date-times with a time zone offset or fractional seconds to the time zone of the document (UTC+09:00). Example: ${place} ${value} → ${converted}`
 
 /** @purity non-pure */
 async function opened(seed: FileSeed, language: DisplayLanguage = 'en'): Promise<Stage> {

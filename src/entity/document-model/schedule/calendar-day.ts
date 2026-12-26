@@ -110,7 +110,6 @@ interface DateTimeParts {
   readonly text: string
   readonly date: string
   readonly instant: number | null
-  readonly seconds: string | undefined
   readonly fraction: string | undefined
   readonly offset: string | undefined
   readonly offsetMinutes: number
@@ -125,12 +124,12 @@ function dateTimePartsOf(text: StoredText, fromUtcOffsetMinutes: number): DateTi
   const offsetMinutes = offsetMinutesOf(offset, fromUtcOffsetMinutes)
   const instant = clock === undefined ? null : instantOf(`${date}T${clock}${seconds ?? ''}`)
   if (offsetMinutes === null || (clock !== undefined && instant === null)) return null
-  return { text: whole, date: date as string, instant, seconds, fraction, offset, offsetMinutes }
+  return { text: whole, date: date as string, instant, fraction, offset, offsetMinutes }
 }
 
 // Spec: IMPS-764, IV-14, MG-15
-// Why: a value is converted once, straight from its own offset or the time zone it comes from to the one it lands in; a
-// calendar day keeps its day and time, dropping the offset and the fraction only.
+// Why: a value is converted once, straight from its own offset or the time zone it comes from to the one it lands in, its
+// seconds cut to the minute; a calendar day keeps its day and time, dropping the offset and the fraction only.
 /** @purity pure */
 export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number, fromUtcOffsetMinutes: number, isCalendarDay = false): DateTimeConversion {
   const parts = dateTimePartsOf(text, fromUtcOffsetMinutes)
@@ -139,7 +138,7 @@ export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number
   const flags = { isOffsetDropped: parts.offset !== undefined, isFractionDropped: parts.fraction !== undefined, isTimeZoneConverted: shift !== 0 && parts.offset === undefined }
   if (!flags.isOffsetDropped && !flags.isFractionDropped && shift === 0) return { text: parts.text, ...flags }
   if (parts.instant === null) return { text: parts.date, ...flags }
-  return { text: `${textOfInstant(parts.instant + shift).slice(0, -3)}${parts.seconds ?? ':00'}`, ...flags }
+  return { text: `${textOfInstant(parts.instant + shift).slice(0, -3)}:00`, ...flags }
 }
 
 /** @purity pure */
