@@ -149,8 +149,9 @@ export interface WrittenTree {
 }
 
 // Spec: EX-2, DV-16, DV-17
-// Why: a task keeps its partner's WBS while its tree parent and level are as imported, whatever its order; a rebuilt
-// number another task still carries sends that task to its tree number too, and DV-6 numbers never repeat, so it ends.
+// Why: a task keeps its partner's WBS while its tree parent and level are as imported and its parent's WBS is kept;
+// a rebuilt task takes its descendants along, and a kept task holding a rebuilt number is rebuilt with its own.
+// Rebuilt numbers are DV-6 numbers, which never repeat, so the walk ends; a repeat the file wrote itself stays.
 /** @purity pure */
 export function wbsRebuiltUids(tasks: readonly Task[], tree: WrittenTree, importedKey: string): ReadonlySet<number> {
   /** @purity pure */
@@ -159,26 +160,26 @@ export function wbsRebuiltUids(tasks: readonly Task[], tree: WrittenTree, import
     return typeof imported === 'string' ? imported : undefined
   }
   const byUid = taskMapOf(tasks)
-  const rebuilt = new Set<number>()
+  const children = new Map<number, number[]>()
   const carriers = new Map<string, number[]>()
+  const queue: number[] = []
   for (const task of tasks) {
     if (!tree.numbers.has(task.uid)) continue
     const carried = task.grs.passthrough?.['WBS']
     if (typeof carried === 'string') carriers.set(carried, [...(carriers.get(carried) ?? []), task.uid])
     const imported = importedOf(task)
     if (imported === undefined) continue
+    if (task.parentTaskUid !== undefined) children.set(task.parentTaskUid, [...(children.get(task.parentTaskUid) ?? []), task.uid])
     const steps = imported === '0' ? [] : imported.split('.')
     const parent = task.parentTaskUid === undefined ? '' : importedOf(byUid.get(task.parentTaskUid))
     const isAsImported = (parent === '0' ? '' : parent) === steps.slice(0, -1).join('.') && tree.levels.get(task.uid) === steps.length
-    if (!isAsImported) rebuilt.add(task.uid)
+    if (!isAsImported) queue.push(task.uid)
   }
-  const queue = [...rebuilt]
+  const rebuilt = new Set<number>()
   for (let uid = queue.pop(); uid !== undefined; uid = queue.pop()) {
-    for (const other of carriers.get(tree.numbers.get(uid) ?? '') ?? []) {
-      if (rebuilt.has(other)) continue
-      rebuilt.add(other)
-      queue.push(other)
-    }
+    if (rebuilt.has(uid)) continue
+    rebuilt.add(uid)
+    queue.push(...(children.get(uid) ?? []), ...(carriers.get(tree.numbers.get(uid) ?? '') ?? []))
   }
   return rebuilt
 }
