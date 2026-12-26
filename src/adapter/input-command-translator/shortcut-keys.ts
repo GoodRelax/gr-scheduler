@@ -20,6 +20,7 @@ import {
   type InputAction,
   type InputContext,
   type TranslatedInput,
+  scheduleDataOf,
 } from './input-command-translator'
 import { displayScaleStep } from './display-scale-steps'
 import {
@@ -177,7 +178,7 @@ export function isViewScaleKey(input: KeyInput): boolean {
 // Spec: SK-3, SL-1, FR-046, IMPS-1400, IMPS-1417, IMPS-1419, PTL-11
 /** @purity pure */
 function deleteCommandsFor(context: InputContext): readonly DocumentCommand[] {
-  const schedule = context.document.scheduleData
+  const schedule = scheduleDataOf(context)
   const commands: DocumentCommand[] = []
   for (const one of context.selection.items) {
     switch (one.kind) {

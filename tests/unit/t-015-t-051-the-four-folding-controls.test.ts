@@ -448,7 +448,7 @@ const ONE_DRAWN_TASK_GROUP: TaskGroupTitle = {
   label: 'TaskGroupAlpha',
   wholeLabel: 'TaskGroupAlpha',
   isLabelTruncated: false,
-  expander: { canOpen: true, canClose: true, canCloseBelow: true },
+  taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: true },
   isPinned: false,
   isSelected: false,
   canOpenOneLevel: true,
@@ -1002,7 +1002,7 @@ describe('FR-029 -- the arming of every entrance the panel carries', () => {
         const row = TASK_GROUPS.find((one) => one.name === name)
         if (row === undefined) continue
         expect(
-          (titleOf(built, row.id).expander as any).canClose,
+          (titleOf(built, row.id).taskGroupButtons as any).canClose,
           `HF-3 was drawn faint on the drawn task group ${name}`,
         ).toBe(true)
       }
@@ -1013,13 +1013,13 @@ describe('FR-029 -- the arming of every entrance the panel carries', () => {
     // Spec: HF-2, RS-28, T-329
     const open = stage()
     expect(
-      (titleOf(open, ALPHA).expander as any).canOpen,
+      (titleOf(open, ALPHA).taskGroupButtons as any).canOpen,
       'nothing is folded under Alpha and its opener is armed',
     ).toBe(false)
 
     const held = stage({ folded: [BETA] })
     expect(
-      (titleOf(held, ALPHA).expander as any).canOpen,
+      (titleOf(held, ALPHA).taskGroupButtons as any).canOpen,
       'Beta is folded under Alpha and Alpha’s opener is faint',
     ).toBe(true)
   })
@@ -1028,11 +1028,11 @@ describe('FR-029 -- the arming of every entrance the panel carries', () => {
     const built = stage()
 
     expect(
-      (titleOf(built, DELTA).expander as any).canCloseBelow,
+      (titleOf(built, DELTA).taskGroupButtons as any).canCloseBelow,
       'a leaf’s fold is armed although the picture cannot move',
     ).toBe(false)
     expect(
-      (titleOf(built, GAMMA).expander as any).canCloseBelow,
+      (titleOf(built, GAMMA).taskGroupButtons as any).canCloseBelow,
       'a task group with a drawn child has its fold drawn faint',
     ).toBe(true)
   })
@@ -1177,7 +1177,7 @@ describe('表 T-051 の HF-18 -- the number a task group shows is the number tha
       for (const name of drawnTaskGroups(built)) {
         const row = TASK_GROUPS.find((one) => one.name === name)
         if (row === undefined) continue
-        const armed = (titleOf(built, row.id).expander as any).canOpen === true
+        const armed = (titleOf(built, row.id).taskGroupButtons as any).canOpen === true
         if (armed !== foldedCountOf(built, row.id) > 0) {
           apart.push(
             `${JSON.stringify(shape)} ${name}: canOpen=${String(armed)} count=${String(

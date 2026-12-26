@@ -348,7 +348,7 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
     const started = await startRelay({ saveFolder: folder })
     await connectPage(started, (call) => {
       if (String(call['method']) === 'pageAgentApiVersion') return { result: '1.0-fake' }
-      return { result: { isAccepted: true, value: '{"first":1}' } }
+      return { result: { isAccepted: true, exportedContent: '{"first":1}' } }
     })
     return { started, folder }
   }

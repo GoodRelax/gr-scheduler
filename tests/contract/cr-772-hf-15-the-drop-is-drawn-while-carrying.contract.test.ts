@@ -6,7 +6,7 @@ import { taskGroupPanelFromSchedule } from '../../src/adapter/screen-renderer/ta
 import type { ScreenViewReadings, TaskGroupPanel } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { PAINT } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import { fillTaskGroupGrabCues, fillTaskGroupTitleTree } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
+import { fillTaskGroupGrabCues, fillTaskGroupTitleTree, taskGroupTitleTreeHoldsOf } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { stage, type FakeElement } from '../fixtures/fake-browser'
 import { numberIn, rowOf } from '../unit/cr-541-stage'
@@ -113,7 +113,7 @@ function treeOf(panel: TaskGroupPanel): { readonly children: FakeElement[] } {
   const built = stage()
   const tree = built.host.createElement('div') as unknown as FakeElement
   const cues = built.host.createElement('div') as unknown as FakeElement
-  fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, new Map<string, HTMLElement>())
+  fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, new Map<string, HTMLElement>(), taskGroupTitleTreeHoldsOf())
   fillTaskGroupGrabCues(built.host, cues as unknown as HTMLElement, tree as unknown as HTMLElement, panel)
   return { children: [...tree.children, ...cues.children] }
 }

@@ -84,7 +84,10 @@ const commandsSchema = readJson(COMMANDS_SCHEMA_FILE)
 
 const tools: { name: string; description: string; inputSchema: unknown }[] = descriptions.tools
 const memberRows: { name: string; carries: { en: string[] } }[] = members.members.rows
-const commandRows: { name: string; carries: { en: string[] } }[] = commands.rows
+// Why: a row whose manuscript says agent: false (CM-120) is a screen-only command the AI never sees (CR-919).
+const commandRows: { name: string; carries: { en: string[] } }[] = commands.rows.filter(
+  (row: { agent?: boolean }) => row.agent !== false,
+)
 
 // Spec: T-107
 describe('CR-796 slice 3 -- tool descriptions are English and hold no row id', () => {

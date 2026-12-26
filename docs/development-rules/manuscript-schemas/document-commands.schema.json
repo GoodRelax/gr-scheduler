@@ -170,6 +170,21 @@
     "meaning": {
      "$ref": "#/$defs/prose"
     },
+    "textPattern": {
+     "description": "CR-919: the form of a string value the command takes, printed as the pattern of the value in grs-commands.schema.json.",
+     "type": "string",
+     "minLength": 1
+    },
+    "unpatternedFields": {
+     "description": "CR-919: string fields of the objects a column value holds whose saved pattern the command does not keep (calendar exceptions also take a day and the text the calendar already holds).",
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
     "xProvisional": {
      "$ref": "#/$defs/provisionalMarks"
     }

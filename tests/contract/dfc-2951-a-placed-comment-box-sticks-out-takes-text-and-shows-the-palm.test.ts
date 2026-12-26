@@ -98,7 +98,7 @@ const freePointOf = (built: { loop: Parameters<typeof frameOf>[0] }): Point => {
 }
 
 const insideArea = (loop: Parameters<typeof frameOf>[0], rect: { x: number; y: number; width: number; height: number }): boolean => {
-  const area = frameOf(loop).regions.taskGroupArea
+  const area = frameOf(loop).regions.taskGroupLanes
   return rect.x >= area.x && rect.y >= area.y && rect.x + rect.width <= area.x + area.width && rect.y + rect.height <= area.y + area.height
 }
 
@@ -109,7 +109,7 @@ const pointAt = (built: WindowStage, phase: 'down' | 'up', x: number, y: number)
 async function placedOn(document: Document): Promise<{ built: WindowStage; at: Point }> {
   const built = await windowStage(document)
   const at = freePointOf(built)
-  const area = frameOf(built.loop).regions.taskGroupArea
+  const area = frameOf(built.loop).regions.taskGroupLanes
   if (at.x < area.x || at.x > area.x + area.width || at.y < area.y || at.y > area.y + area.height) {
     throw new Error(`premise: the free point ${JSON.stringify(at)} is inside the Task Group Lanes`)
   }

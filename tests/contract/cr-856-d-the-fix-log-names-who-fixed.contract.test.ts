@@ -14,6 +14,7 @@ import { BUILT_VERSION } from './cr-731-stage'
 import { windowStage, type WindowStage } from './cr-731-window-stage'
 import { pointerOf } from '../unit/cr-541-stage'
 import { specTable } from './spec-table'
+import { columnKeyOf } from './cr-919-column-keys'
 
 type Loose = Record<string, unknown>
 type Words = { readonly ja: string; readonly en: string }
@@ -26,7 +27,7 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 // Why: the rows quoted byte for byte from docs/spec/spec-ch4-07.md (CR-856 section 4). The DX-12 change is not in the tree
 // (the Agent API row shape waits for the question 2 of CR-856 section 12), so no case here reads DX-12.
 const FM_10_ROW =
-  '| FM-10 | 修正の記録 | 修正者 | その行を当てたバッチの書き手 —— 画面の修正の入口（表 T-346 の `RW-12`）で当てた行は人、`Agent API` で当てた行は AI（文書の刻印の `lastEditedBy` の書き手と同じ分け方）。<br>AI が名乗った名があれば添える。<br>⚠️ 人の名は出さない —— `GRS` は利用者アカウントを持たない（表 T-009 の `XO-2`） | 辞書の `delayFixes` の `fixedByPerson`・`fixedByAgent`・`fixedByNamedAgent` の語 | 値の一覧 | FR-155 |'
+  '| FM-10 | 修正の記録 | 修正者 | その行を当てたバッチの書き手 —— 画面の修正の入口（表 T-346 の `RW-12`）で当てた行は人、`Agent API` で当てた行は AI（文書刻印の `lastEditedBy` の書き手と同じ分け方）。<br>AI が名乗った名があれば添える。<br>⚠️ 人の名は出さない —— `GRS` は利用者アカウントを持たない（表 T-009 の `XO-2`） | 辞書の `delayFixes` の `fixedByPerson`・`fixedByAgent`・`fixedByNamedAgent` の語 | 値の一覧 | FR-155 |'
 const IMPS_681_ROW = '| IMPS-681 | 表 T-374 の欄の順 | `GRS` は、表 T-374 の欄を 表 T-374 の行の順に左から並べること。 | FR-155 |'
 const RW_20_ROWS_IN_ORDER = '`GRS` は、`.tsv` の 2 行目からに、エクスポートする時の並べ替えとフィルターを済ませた行を、表の欄の順に、表に出ているのと同じ字で書き'
 
@@ -79,8 +80,11 @@ describe('CR-856 D -- the manuscript these cases read', () => {
 })
 
 interface TablePage {
-  readonly columns: readonly { readonly key: string; readonly ja: string; readonly en: string }[]
-  readonly rows: readonly { readonly key: unknown; readonly cells: readonly { readonly column: string; readonly text: string }[] }[]
+  readonly columns: readonly { readonly columnKey: string; readonly ja: string; readonly en: string }[]
+  readonly rows: readonly {
+    readonly rowKey: unknown
+    readonly cells: readonly { readonly columnKey: string; readonly text: string }[]
+  }[]
 }
 interface WideApi {
   readTableRows(table: string, word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TablePage
@@ -114,11 +118,11 @@ async function fixedByTheAgent(document: Document = ONE_PARENT()): Promise<Windo
 
 const logOf = (stage: WindowStage): TablePage => apiOf(stage).readTableRows('fixLog', '', true, 0, 100)
 const fixedByCells = (stage: WindowStage): string[] =>
-  logOf(stage).rows.map((row) => row.cells.find((one) => one.column === 'FM-10')?.text ?? '(no FM-10 cell)')
+  logOf(stage).rows.map((row) => row.cells.find((one) => one.columnKey === columnKeyOf('FM-10'))?.text ?? '(no FM-10 cell)')
 
 const BOM = String.fromCharCode(0xfeff)
 function tsvLines(stage: WindowStage): string[][] {
-  const value = String(apiOf(stage).exportFixLogTsv()['value'] ?? '')
+  const value = String(apiOf(stage).exportFixLogTsv()['exportedContent'] ?? '')
   const body = value.startsWith(BOM) ? value.slice(1) : value
   return body
     .split('\r\n')
@@ -130,17 +134,17 @@ function tsvLines(stage: WindowStage): string[][] {
 describe('IMPS-681 -- the Fix Log lays its columns out in the row order of table T-374', () => {
   it('readTableRows(fixLog) lists FM-2, FM-10, FM-4, FM-9, FM-5, FM-6, FM-7, FM-8 with the dictionary words', async () => {
     const { columns } = logOf(await fixedOnTheScreen())
-    expect(columns.map((one) => one.key)).toEqual(LOG_IDS)
-    expect(columns.find((one) => one.key === 'FM-10')?.ja).toBe(columnWord('FM-10').ja)
-    expect(columns.find((one) => one.key === 'FM-10')?.en).toBe(columnWord('FM-10').en)
+    expect(columns.map((one) => one.columnKey)).toEqual(LOG_IDS.map(columnKeyOf))
+    expect(columns.find((one) => one.columnKey === columnKeyOf('FM-10'))?.ja).toBe(columnWord('FM-10').ja)
+    expect(columns.find((one) => one.columnKey === columnKeyOf('FM-10'))?.en).toBe(columnWord('FM-10').en)
   })
 
   it('the proposals table has no Fixed By column: nobody has fixed a proposal yet', async () => {
     const stage = await windowStage(ONE_PARENT())
     await stage.press('IC-107')
-    const keys = apiOf(stage).readTableRows('fixProposals', '', true, 0, 100).columns.map((one) => one.key)
-    expect(keys).not.toContain('FM-10')
-    expect(keys).toEqual(PROPOSAL_IDS)
+    const keys = apiOf(stage).readTableRows('fixProposals', '', true, 0, 100).columns.map((one) => one.columnKey)
+    expect(keys).not.toContain(columnKeyOf('FM-10'))
+    expect(keys).toEqual(PROPOSAL_IDS.map(columnKeyOf))
   })
 })
 

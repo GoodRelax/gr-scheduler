@@ -9,19 +9,19 @@ HTML ファイル 1 つで動くガントチャートの日程管理ツールで
 - **ブラウザーで開く:** <https://goodrelax.github.io/gr-scheduler/>
 - **ダウンロードする:** <https://goodrelax.github.io/gr-scheduler/download/>
   - `GRS.html` —— アプリ全体が 1 つのファイルです。好きな場所に保存し、ブラウザーで開きます。オフラインでも動きます。
-  - `grs-relay.mcpb` —— GRS Relay。開いている日程表を AI に扱わせるためのものです（下を参照）。
-  - `grs-server-sync-demo.zip` —— 同じ PC の上の小さな HTTPS サーバーで日程表を開き・保存するデモです（Windows）。
+  - `grs-relay.mcpb` —— GRS Relay。開いているスケジュールを AI に扱わせるためのものです（下を参照）。
+  - `grs-server-sync-demo.zip` —— 同じ PC の上の小さな HTTPS サーバーでスケジュールを開き・保存するデモです（Windows）。
 
 ## 状態: β 版
 
 - 版 `20261220T190632Z`、タグ `Beta-20261220T190632Z`（2026-12-20）。
-- 今の版でできること・分かっている制約・インストール方法は、[リリースノート](docs/release-notes/Beta-20261220T190632Z-ja.md) と [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases) を見てください。
+- 今のバージョンでできること・分かっている制約・インストール方法は、[リリースノート](docs/release-notes/Beta-20261220T190632Z-ja.md) と [GitHub Releases](https://github.com/GoodRelax/gr-scheduler/releases) を見てください。
 - 残っている項目は [引継書](docs/development-records/handoff.md) と [変更要求](change-request/) にあります。
-- GRS は、GRS JSON の版の 1 つ目の数が、動いている GRS の知る版と違うファイルを断ります。使っている版の `GRS.html` を、ファイルと一緒に残しておいてください。
+- GRS は、GRS JSON のバージョンの 1 つ目の数が、動いている GRS の知るバージョンと違うファイルを断ります。使っているバージョンの `GRS.html` を、ファイルと一緒に残しておいてください。
 
 ## AI と使う（GRS Relay）
 
-GRS Relay は、AI アプリと GRS のページを結ぶ MCP サーバーです。MCP（AI アプリが外の道具を使うための共通の仕組み）に対応した AI アプリなら使えます。AI は、あなたが開いている日程表を読み、書き換え、遅延診断を実行し、ファイルを保存できます。変更はすべて画面で見えます。日程表のデータはブラウザーの中にだけあり、GRS Relay は写しを持ちません。
+GRS Relay は、AI アプリと GRS のページを結ぶ MCP サーバーです。MCP（AI アプリが外の道具を使うための共通の仕組み）に対応した AI アプリなら使えます。AI は、あなたが開いているスケジュールを読み、書き換え、遅延診断を実行し、ファイルを保存できます。変更はすべて画面で見えます。スケジュールデータはブラウザーの中にだけあり、GRS Relay は写しを持ちません。
 
 - `grs-relay.mcpb` —— MCP バンドル（.mcpb）を読み込める AI アプリなら、ドラッグ & ドロップでインストールできます。
 - `grs-relay.mjs` —— ほかの MCP 対応アプリでは、Node.js 18 以降でこのファイルを MCP サーバーとして登録します。
@@ -30,9 +30,9 @@ GRS Relay は、AI アプリと GRS のページを結ぶ MCP サーバーです
 
 ## ファイル
 
-- **GRS JSON** —— GRS の形式です。1 つのファイルに日程表の全体が入ります。
+- **GRS JSON** —— GRS の形式です。1 つのファイルにスケジュールの全体が入ります。
 - **MSPDI**（Microsoft Project の XML）—— インポートとエクスポート。
-- **単一 HTML** —— アプリと日程表を 1 つの HTML ファイルにまとめてエクスポートできます。受け取った人は、受け取った .html ファイルをブラウザーで開くだけで日程表を見て、編集できます。GRS を持っていない相手にも、そのまま配れます。
+- **単一 HTML** —— アプリとスケジュールを 1 つの HTML ファイルにまとめてエクスポートできます。受け取った人は、受け取った .html ファイルをブラウザーで開くだけでスケジュールを見て、編集できます。GRS を持っていない相手にも、そのまま配れます。
 
 ## 文書
 

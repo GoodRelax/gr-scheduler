@@ -73,11 +73,11 @@ interface FitRun {
 
 // Spec: FR-055, LF-16, IMPS-808
 /** @purity pure */
-function fitsTaskGroupArea(run: ScheduleLayout, regions: ScreenRegions): boolean {
+function fitsTaskGroupLanes(run: ScheduleLayout, regions: ScreenRegions): boolean {
   // Provisional: OPQ-9
   if (run.stackSafetyCapReached !== null) return false
-  const remainderTop = run.scrollAreaY ?? regions.taskGroupArea.y
-  return run.contentHeight <= regions.taskGroupArea.y + regions.taskGroupArea.height - remainderTop
+  const remainderTop = run.scrollAreaY ?? regions.taskGroupLanes.y
+  return run.contentHeight <= regions.taskGroupLanes.y + regions.taskGroupLanes.height - remainderTop
 }
 
 // Spec: IMPS-808
@@ -223,10 +223,10 @@ export function fitZoom(
   if (atUnity.taskGroups.length === 0 && atUnity.stackSafetyCapReached === null) {
     return fitOfEmpty(stored, deepest, floorZoomY)
   }
-  const margin = regions.taskGroupArea.width * NOT_STORED_FIT_MARGIN['S-332']
-  const room = regions.taskGroupArea.width - FIT_MARGIN_SIDES * margin
+  const margin = regions.taskGroupLanes.width * NOT_STORED_FIT_MARGIN['S-332']
+  const room = regions.taskGroupLanes.width - FIT_MARGIN_SIDES * margin
   const from = atUnity.contentWidth <= 0 ? 1 : clampedZoom(room / atUnity.contentWidth, zoom)
-  const fits = (run: ScheduleLayout): boolean => fitsTaskGroupArea(run, regions)
+  const fits = (run: ScheduleLayout): boolean => fitsTaskGroupLanes(run, regions)
   const landed = landedFit(
     deepestFittingDepth(deepest, (cap) => runAt(from, floorZoomY, cap), fits),
     (depth, zoomY) =>

@@ -244,9 +244,13 @@ describe(`IX-12 -- ${IX_12}`, () => {
     await built.repaint()
     expect(pictureOf(built).svg, `${IX_12}: a smaller window (S-77, S-78)`).toBe(first)
 
-    // Spec: CM-111
-    const zoomed = { dayWidthPx: 3 * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: 2 } }
-    expect(apply(api, [{ type: kindOf('CM-111'), set: zoomed }]).isAccepted, 'premise: CM-111 moves both zooms').toBe(true)
+    // Spec: CM-111, CM-117
+    const verticalBefore = JSON.stringify(built.loop.document().documentSettings?.verticalZoom)
+    const zoomed = [{ type: kindOf('CM-111'), set: { dayWidthPx: 3 * DAY_WIDTH_AT_ZOOM_ONE } }, { type: kindOf('CM-117') }]
+    expect(apply(api, zoomed).isAccepted, 'premise: CM-111 and CM-117 move both zooms').toBe(true)
+    expect(JSON.stringify(built.loop.document().documentSettings?.verticalZoom), 'premise: CM-117 moved the vertical zoom').not.toBe(
+      verticalBefore,
+    )
     await built.repaint()
     expect(pictureOf(built).svg, `${IX_12}: zoomed (S-75, S-76)`).toBe(first)
 
@@ -272,17 +276,17 @@ describe(`IX-13 -- ${IX_13}`, () => {
     expect(rootSize(pictureOf(built).svg)[0], `${IX_13}: the picture is S-81 wide`).toBe(S_81_WIDTH)
     expect(narrow.propertiesPanel.width, `${IX_13}: the Properties Panel is given closed`).toBe(0)
     expect(narrow.appHeader.width, `${IX_13}: laid out at the S-81 width, not the window's`).toBe(S_81_WIDTH)
-    expect(narrow.taskGroupArea, IX_13).toEqual(wide.taskGroupArea)
+    expect(narrow.taskGroupLanes, IX_13).toEqual(wide.taskGroupLanes)
   })
 
   it(`the Task Group Lanes runs from the S-518 day's left edge to the day after S-519 -- ${IX_13_DAY}`, async () => {
     const { built } = await spannedStage()
-    const { taskGroupArea } = sceneOf(built).regions
+    const { taskGroupLanes } = sceneOf(built).regions
     const xs = planXs(pictureOf(built).svg, SPANNED_TASK)
-    expect(Math.min(...xs), `${IX_13_DAY}: the span's first day opens the Task Group Lanes`).toBeCloseTo(taskGroupArea.x, 1)
-    expect(Math.max(...xs), `${IX_13_DAY}: the span's last day closes the Task Group Lanes`).toBeCloseTo(taskGroupArea.x + taskGroupArea.width, 1)
+    expect(Math.min(...xs), `${IX_13_DAY}: the span's first day opens the Task Group Lanes`).toBeCloseTo(taskGroupLanes.x, 1)
+    expect(Math.max(...xs), `${IX_13_DAY}: the span's last day closes the Task Group Lanes`).toBeCloseTo(taskGroupLanes.x + taskGroupLanes.width, 1)
     const firstTaskXs = planXs(pictureOf(built).svg, 1)
-    const dayWidth = taskGroupArea.width / SPAN_DAYS
+    const dayWidth = taskGroupLanes.width / SPAN_DAYS
     // Why: Task 1 runs 6 .. 10 April, five calendar days; its width is five of the span's days.
     expect(Math.max(...firstTaskXs) - Math.min(...firstTaskXs), IX_13_DAY).toBeCloseTo(5 * dayWidth, 1)
   })

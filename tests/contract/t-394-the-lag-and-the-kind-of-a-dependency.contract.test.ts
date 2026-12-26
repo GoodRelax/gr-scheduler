@@ -73,15 +73,15 @@ describe('T-394 -- the lag', () => {
         draft['scheduleData'].project.statusDate = '2026-04-03T17:00:00'
       })
       return diagnoseDelay(document, workingCalendarOf(document.scheduleData)).findings
-        .filter((one) => one.row === 'VC-15' && one.uid === 2)
-        .map((one) => one.row)
+        .filter((one) => one.findingReason === 'planDatesViolateDependency' && one.taskUid === 2)
+        .map((one) => one.findingReason)
     }
-    expect(contradictions({ linkLag: 0, lagFormat: FORMAT.d }), 'premise: a zero lag is judged').toEqual(['VC-15'])
+    expect(contradictions({ linkLag: 0, lagFormat: FORMAT.d }), 'premise: a zero lag is judged').toEqual(['planDatesViolateDependency'])
     for (const lagFormat of [FORMAT.d, FORMAT.h, FORMAT.ed, 19]) {
-      expect(contradictions({ lagFormat }), `empty, format ${lagFormat}`).toEqual(['VC-15'])
-      expect(contradictions({ linkLag: 0, lagFormat }), `zero, format ${lagFormat}`).toEqual(['VC-15'])
+      expect(contradictions({ lagFormat }), `empty, format ${lagFormat}`).toEqual(['planDatesViolateDependency'])
+      expect(contradictions({ linkLag: 0, lagFormat }), `zero, format ${lagFormat}`).toEqual(['planDatesViolateDependency'])
     }
-    expect(contradictions({}), 'empty, no format').toEqual(['VC-15'])
+    expect(contradictions({}), 'empty, no format').toEqual(['planDatesViolateDependency'])
   })
 
   // Spec: IMPS-363

@@ -185,7 +185,7 @@ const REGIONS: Regions = regionsFromScreen(ENVIRONMENT as unknown as Environment
 interface Scene {
   readonly stored: Loose
   readonly drawn: Loose
-  readonly taskGroupArea: Rect
+  readonly taskGroupLanes: Rect
   readonly placements: readonly Placement[]
   readonly lines: readonly Line[]
   readonly context: InputContext
@@ -220,7 +220,7 @@ const sceneOf = (stored: Loose, drawn: Loose): Scene => {
   return {
     stored,
     drawn,
-    taskGroupArea: (regions as unknown as { readonly taskGroupArea: Rect }).taskGroupArea,
+    taskGroupLanes: (regions as unknown as { readonly taskGroupLanes: Rect }).taskGroupLanes,
     placements: (layout as unknown as { readonly placements: readonly Placement[] }).placements,
     lines: geometry.dependencies as unknown as readonly Line[],
     context,
@@ -346,7 +346,7 @@ describe(`(a) translator -- EL-12: ${EL_12_SEND}`, () => {
       const far = scene.placements.find((one) => one.taskUid === 2)
       expect(far, 'premise: Task 2 is laid out (depth 1, not hidden by the LOD)').toBeDefined()
       expect(
-        far!.x >= scene.taskGroupArea.x && far!.x + far!.width <= scene.taskGroupArea.x + scene.taskGroupArea.width,
+        far!.x >= scene.taskGroupLanes.x && far!.x + far!.width <= scene.taskGroupLanes.x + scene.taskGroupLanes.width,
         'premise: Task 2 lies inside the Task Group Lanes across',
       ).toBe(true)
       const { press } = stillClickOn(scene)
@@ -389,7 +389,7 @@ describe(`(b) shell view place -- ${OP_10_CHOICE}`, () => {
     const shell = bootShell()
     const view = shell.viewSettingsOnce(documentOf(TEMPLATE_SETTINGS), TEMPLATE_SETTINGS as unknown as DocumentSettings, REGIONS)
     const margin = settingNumber('S-134') / 2 + settingNumber('S-268') / 2
-    const drawnFirst = dateAtX(timeAxisOf(view.settings, REGIONS), REGIONS.taskGroupArea.x + margin)
+    const drawnFirst = dateAtX(timeAxisOf(view.settings, REGIONS), REGIONS.taskGroupLanes.x + margin)
     const drawnText = drawnFirst === null ? null : new Date(Date.UTC(drawnFirst.year, drawnFirst.month - 1, drawnFirst.day)).toISOString()
     expect(dayOf(drawnText), OP_10_FIRST_DAY).toBe(FIRST_DAY)
     expect(placeIn(view.settings as unknown as Loose)['topEdgeTaskGroupId'], OP_10_TEMPLATE_PLACE).toBe(HEAD_TASK_GROUP)

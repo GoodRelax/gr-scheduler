@@ -143,24 +143,24 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 |---|---|---|
 | `JCW-1` | GRS JSON Version Converter | GRS JSON バージョンコンバーター |
 | `JCW-2` | GRS JSON Version Converter | GRS JSON バージョンコンバーター |
-| `JCW-3` | Converts a GRS JSON file of GoodRelax Scheduler (GRS) into the format of another version. | GoodRelax Scheduler（GRS）の GRS JSON のファイルを、別の版の形式に変換します。 |
+| `JCW-3` | Converts a GRS JSON file of GoodRelax Scheduler (GRS) into the format of another version. | GoodRelax Scheduler（GRS）の GRS JSON のファイルを、別のバージョンの形式に変換します。 |
 | `JCW-4` | A GRS opens only a GRS JSON file in a format that the GRS can read. The current GRS does not open a file saved by the alpha GRS or by the early beta GRS: convert the file to GRS JSON 1.0.0 on the converter page first, and then open the converted file in the GRS. | GRS は、GRS が読める形式の GRS JSON のファイルだけを開きます。今の GRS は、α 版と先行 β 版の GRS が保存したファイルを開けません。変換ページで GRS JSON 1.0.0 に変換してから、変換したファイルを GRS で開いてください。 |
-| `JCW-5` | **Your file is not uploaded.** The conversion runs only inside your browser. The page sends nothing to any server, and the file stays on your PC. | **ファイルはサーバーにアップロードしません。**変換はすべてあなたのブラウザの中で行います。ページはどのサーバーにも何も送らず、ファイルはあなたの PC から出ません。 |
+| `JCW-5` | **Your file is not uploaded.** The conversion runs only inside your browser. The page sends nothing to any server, and the file stays on your PC. | **ファイルはサーバーにアップロードしません。**変換はすべてあなたのブラウザーの中で行います。ページはどのサーバーにも何も送らず、ファイルはあなたの PC から出ません。 |
 | `JCW-6` | Drop your GRS JSON file | GRS JSON のファイルをドロップする |
 | `JCW-7` | Drop a GRS JSON file (.json) here, or pick the file with the button. | GRS JSON のファイル（.json）をここにドロップするか、ボタンで選んでください。 |
 | `JCW-8` | Pick a file | ファイルを選ぶ |
-| `JCW-9` | Check the version and choose the target | 版を確かめて、変換先の版を選ぶ |
-| `JCW-10` | The versions appear here when you drop a file. | ファイルをドロップすると、ここに版が出ます。 |
+| `JCW-9` | Check the version and choose the target | バージョンを確かめて、変換先のバージョンを選ぶ |
+| `JCW-10` | The versions appear here when you drop a file. | ファイルをドロップすると、ここにバージョンが出ます。 |
 | `JCW-11` | File | ファイル |
-| `JCW-12` | Version of the file | ファイルの版 |
-| `JCW-13` | Convert to | 変換先の版 |
+| `JCW-12` | Version of the file | ファイルのバージョン |
+| `JCW-13` | Convert to | 変換先のバージョン |
 | `JCW-14` | Download the converted file | 変換したファイルをダウンロードする |
 | `JCW-15` | {画面の名（英）} ({判じるキー} {判じる値}) | {画面の名（日）}（{判じるキー} {判じる値}） |
 | `JCW-16` | Convert and download | 変換してダウンロード |
 | `JCW-17` | File name: | ファイル名: |
 | `JCW-18` | GRS JSON {ファイルの grsJsonVersion の値} | GRS JSON {ファイルの grsJsonVersion の値} |
-| `JCW-20` | The file is already the newest version. The file needs no conversion: open the file in the GRS unchanged. | ファイルはもう最新の版です。変換は要りません。そのまま GRS で開いてください。 |
-| `JCW-21` | The converter page does not know the version of the file ({キー} {値}). The version may be newer than the converter page: use the newest converter page. | 変換ページはファイルの版を知りません（{キー} {値}）。変換ページより新しい版かもしれません。最新の変換ページを使ってください。 |
+| `JCW-20` | The file is already the newest version. The file needs no conversion: open the file in the GRS unchanged. | ファイルはもう最新のバージョンです。変換は要りません。そのまま GRS で開いてください。 |
+| `JCW-21` | The converter page does not know the version of the file ({キー} {値}). The version may be newer than the converter page: use the newest converter page. | 変換ページはファイルのバージョンを知りません（{キー} {値}）。変換ページより新しいバージョンかもしれません。最新の変換ページを使ってください。 |
 | `JCW-22` | The file is not a GRS JSON file: the file has none of grsJsonVersion, schemaVersionUtc, or schemaVersion. | ファイルは GRS JSON ではありません（grsJsonVersion も schemaVersionUtc も schemaVersion もありません）。 |
 | `JCW-23` | The file is not JSON: {ブラウザの英語の理由} | ファイルは JSON ではありません: {ブラウザの英語の理由} |
 | `JCW-24` | The file could not be read. | ファイルを読めませんでした。 |
@@ -172,7 +172,7 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 | `JCW-31` | The conversion scripts, the rules of each conversion and how to report a problem are in the converter folder of the GoodRelax Scheduler repository on GitHub. Read README.md in the converter folder first. | 変換スクリプト、変換ごとの決まり、不具合の知らせ方は、GitHub の GoodRelax Scheduler のリポジトリの、変換スクリプトのフォルダにあります。まず変換スクリプトのフォルダの README.md を読んでください。 |
 | `JCW-32` | Convert many files at once on your PC | たくさんのファイルを PC でまとめて変換する |
 | `JCW-33` | If you have many files, you can run the same conversion on your own PC for a whole folder. The PC conversion works without the converter page and without a network. | ファイルが多いときは、同じ変換をあなたの PC で、フォルダごとまとめて実行できます。変換ページもネットワークも要りません。 |
-| `JCW-34` | Install Node.js (version 20 or later). | Node.js（版 20 以上）をインストールします。 |
+| `JCW-34` | Install Node.js (version 20 or later). | Node.js（バージョン 20 以上）をインストールします。 |
 | `JCW-35` | On the GitHub page of the repository, press **Code** and then **Download ZIP**, and unpack the ZIP. You need no git. | GitHub のリポジトリのページで **Code** → **Download ZIP** を押し、ZIP を展開します。git は要りません。 |
 | `JCW-36` | Open a terminal in the unpacked folder and run: | 展開したフォルダでターミナルを開き、次を実行します: |
 | `JCW-37` | The command converts every .json in old-files to GRS JSON 1.0.0 and writes the converted files into converted. The command does not change the original files. | コマンドは、old-files の中のすべての .json を GRS JSON 1.0.0 に変換し、converted に書きます。コマンドは元のファイルを変えません。 |

@@ -41,6 +41,7 @@ tools/generate_entity_types.py  公開する写しの一覧（`PUBLISHED_READ_BY
 ```
 AGENT_API_VALUES_GUARDS              `Agent API` のガードごとの判定（表 T-296 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 AGENT_API_VALUES_INITIAL_AXES        `Agent API` の状態機械の初期の種類（表 T-296 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
+BLOCKER_ROW_OF_CAUSE                 遅延診断の壁の名ごとの行（表 T-316 の「名」の欄、`AV-30`。`delay-diagnostics.ts` が読む。`CR-919`）
 COLOR_NAME_VALUES                   パレット色の名ごとの描く値（表 T-294。`SvgRenderer` が塗る）
 COLUMN_DEFAULTS                      列の既定値（表 T-058 が刷る）
 COLUMN_SHAPES                        列の入力の形・選択肢・下限上限（`erd.json`）
@@ -49,6 +50,7 @@ DEFAULT_CALENDAR_VALUES              既定の暦（表 T-209）
 EDITED_BY_SCREEN                     画面を操作する人が `lastEditedBy` に書く語（表 T-229 の `ED-1`。`CR-768`）
 ENTITY_ROWS                          実体の行（`erd.json`）
 FINDING_LAYERS                       遅延診断の矛盾と疑義の観点ごとの層（表 T-310・表 T-311 の「層」の欄、`DX-3`。`delay-diagnostics.ts` が読む）
+FINDING_ROW_OF_REASON                遅延診断の観点の名ごとの行（表 T-310〜表 T-312 の「名」の欄、`AV-25`。`VC-13` は名が 2 つ。`delay-diagnostics.ts` が読む。`CR-919`）
 FIELD_ENTRY_VALUES_GUARDS            名前付けと入力欄のガードごとの判定（表 T-292 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 FIELD_ENTRY_VALUES_INITIAL_AXES      名前付けと入力欄の各状態機械の初期の種類（表 T-292 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 FILE_FLOW_VALUES_GUARDS              ファイル操作と問いのガードごとの判定（表 T-290 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
@@ -152,6 +154,7 @@ MINIMUM_RELAY_AGENT_API_VERSION      ページが求める GRS Relay の最低�
 RECOMMENDED_RELAY_AGENT_API_VERSION  ページが勧める GRS Relay の版（同上）
 MINIMUM_PAGE_AGENT_API_VERSION       GRS Relay が求めるページの最低の版（`AG-12` の ⑦。同じ原稿から同じ生成器が `mcp-relay-server.ts` に刷る。`CR-905`）
 RECOMMENDED_PAGE_AGENT_API_VERSION   GRS Relay が勧めるページの版（同上）
+COLUMN_KEY_OF_UNSTORED_ROW           `GRS JSON` が保存しない列を `Agent API` が指す鍵（表 T-749。`tools/generate_agent_column_keys.py` が `search-answer.ts` に刷る。`CR-919`）
 ELSEWHERE_DECLARED_FIELDS_MATCH      ほかのコンポーネントが宣言する 表 T-400 の型（`AV-13`・`AV-14`）の欄の名を型で照らす印（同じ生成器。`CR-765`）
 MEMBER_PARAMETERS                    引数を持つメンバごとの引数の名の順（表 T-107 の引数の欄。同じ生成器が `relayed-call.ts` に刷る。`CR-765`）
 READ_PAGE_URL                        取次が自分で答えるメンバ `readPageUrl` の確定名（表 T-107 の `AM-36` の `answeredBy: relay`、`AG-12` の ④。同じ生成器が `mcp-relay-server.ts` に刷る。`CR-846`）

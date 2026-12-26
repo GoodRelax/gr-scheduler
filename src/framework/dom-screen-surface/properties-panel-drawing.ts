@@ -22,16 +22,13 @@ import {
   made,
 } from './dom-screen-surface'
 import { colorFieldElements, colorRowNameBasis, forgetClosedCustomColor, forgetCustomColor, swatchFieldElements } from './color-field-drawing'
-import type { TextEntryControl } from './field-editing'
 import {
-  CONTROL_KEYS,
-  CONTROL_PICKS,
+  type FieldMarks,
+  type TextEntryControl,
   FIELD_ROW_ATTRIBUTE,
   HOST_CHANGE,
   HOST_CLICK,
   SETTLED_AS_ONE_ATTRIBUTE,
-  TYPED_CONTROLS,
-  TYPED_ROWS,
   commitOnPress,
   fieldIdentityOf,
   isEnterTyped,
@@ -341,6 +338,7 @@ function controlElement(
   row: string,
   control: PropertyControl,
   typedByRow: Map<string, TextEntryControl> | null,
+  marks: FieldMarks,
 ): HTMLElement {
   const isSizedAsDate = control.isSizedAsDate === true
   const tag = isSizedAsDate ? 'input' : CONTROL_TAG[control.kind]
@@ -374,9 +372,9 @@ function controlElement(
     fillTypedValue(drawn, control)
   }
 
-  CONTROL_KEYS.set(drawn, { row, key: control.key })
+  marks.controlKeys.set(drawn, { row, key: control.key })
   if (IS_KIND_TYPED_INTO[control.kind]) {
-    TYPED_CONTROLS.add(drawn)
+    marks.typedControls.add(drawn)
     holdTypedEntry(typedByRow, row, control, drawn)
   }
   return drawn as HTMLElement
@@ -384,8 +382,8 @@ function controlElement(
 
 // Spec: T-016, IN-6
 /** @purity non-pure */
-export function surfaceFieldElement(host: Document, row: string, control: PropertyControl): HTMLElement {
-  return controlElement(host, row, control, null)
+export function surfaceFieldElement(host: Document, row: string, control: PropertyControl, marks: FieldMarks): HTMLElement {
+  return controlElement(host, row, control, null, marks)
 }
 
 // Spec: IMPS-58, T-016
@@ -466,7 +464,7 @@ function optionElement(host: Document, value: string, choice: string): HTMLEleme
 
 // Spec: FX-7
 /** @purity non-pure */
-function pressElement(host: Document, row: string, control: PropertyControl, word: string): HTMLElement {
+function pressElement(host: Document, row: string, control: PropertyControl, word: string, marks: FieldMarks): HTMLElement {
   const entry = made(host, 'button', 'font:inherit;flex:none;')
   entry.setAttribute('type', 'button')
   entry.setAttribute('data-field-row', row)
@@ -475,7 +473,7 @@ function pressElement(host: Document, row: string, control: PropertyControl, wor
   entry.setAttribute('value', control.text)
   ;(entry as HTMLButtonElement).value = control.text
   markControl(entry, control)
-  CONTROL_KEYS.set(entry, { row, key: control.key })
+  marks.controlKeys.set(entry, { row, key: control.key })
   commitOnPress(entry, forgetCustomColor)
   return entry
 }
@@ -523,17 +521,17 @@ function onPressHeld(element: HTMLElement, act: () => void): void {
 // Spec: AS-5, AS-7, IC-125, IC-126
 // Why: one carrier writes, as a list choice does; the filter lets go first, or the held field stops the redraw (MH-2).
 /** @purity non-pure */
-function commitAssignee(carrier: HTMLElement, filter: HTMLInputElement, write: { readonly key: PropertyControl['key']; readonly text: string; readonly pick: AssigneePick }): void {
+function commitAssignee(carrier: HTMLElement, filter: HTMLInputElement, write: { readonly key: PropertyControl['key']; readonly text: string; readonly pick: AssigneePick }, marks: FieldMarks): void {
   const isFocused = filter.ownerDocument.activeElement === filter
   openAssigneeList.isFilterRefocused = isFocused
   if (isFocused) filter.blur()
   ;(carrier as HTMLButtonElement).value = write.text
-  CONTROL_KEYS.set(carrier, { row: carrier.getAttribute(FIELD_ROW_ATTRIBUTE) ?? '', key: write.key })
-  CONTROL_PICKS.set(carrier, write.pick)
+  marks.controlKeys.set(carrier, { row: carrier.getAttribute(FIELD_ROW_ATTRIBUTE) ?? '', key: write.key })
+  marks.controlPicks.set(carrier, write.pick)
   carrier.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
 }
 
-type AssigneePick = NonNullable<ReturnType<typeof CONTROL_PICKS.get>>
+type AssigneePick = NonNullable<ReturnType<FieldMarks['controlPicks']['get']>>
 
 /** @purity pure */
 function seatedKeyOf(control: PropertyControl, resourceUid: number | null): PropertyControl['key'] {
@@ -634,14 +632,14 @@ function shownUidsOf(combo: AssigneeComboOf, isSeated: boolean): string {
 
 // Spec: AS-5, SV-4
 /** @purity non-pure */
-function assigneeFilterOf(host: Document, row: string, control: PropertyControl): HTMLInputElement {
+function assigneeFilterOf(host: Document, row: string, control: PropertyControl, marks: FieldMarks): HTMLInputElement {
   const filter = made(host, 'input', propertyControlStyle(control.widthInFontSizes)) as HTMLInputElement
   filter.setAttribute('type', 'text')
   filter.setAttribute('data-assignee-filter', row)
   filter.value = openAssigneeList.typed
   // Why: a text entry (T-292): while it holds the focus its keys are its own, not the single-key shortcuts.
-  TYPED_CONTROLS.add(filter)
-  TYPED_ROWS.set(filter, row)
+  marks.typedControls.add(filter)
+  marks.typedRows.set(filter, row)
   return filter
 }
 
@@ -649,16 +647,16 @@ function assigneeFilterOf(host: Document, row: string, control: PropertyControl)
 /** @purity non-pure */
 function assigneeListElement(
   host: Document,
-  parts: { readonly row: string; readonly control: PropertyControl; readonly combo: AssigneeComboOf },
+  parts: { readonly row: string; readonly control: PropertyControl; readonly combo: AssigneeComboOf; readonly marks: FieldMarks },
   filter: HTMLInputElement,
   carrier: HTMLElement,
 ): HTMLElement {
-  const { row, control, combo } = parts
+  const { row, control, combo, marks } = parts
   const list = made(host, 'div', assigneeListStyle())
   list.setAttribute(ASSIGNEE_LIST_ATTRIBUTE, row)
   const items = made(host, 'div', assigneeItemsStyle())
   const send = (key: PropertyControl['key'], text: string, pick: AssigneePick): void =>
-    commitAssignee(carrier, filter, { key, text, pick })
+    commitAssignee(carrier, filter, { key, text, pick }, marks)
   const redraw = (): void => drawAssigneeItems(host, items, control, combo, send)
   /** @purity non-pure */
   const sendList = (pick: 'all' | 'none'): void => {
@@ -685,6 +683,7 @@ function assigneeDropdownElements(
   control: PropertyControl,
   combo: AssigneeComboOf,
   typedByRow: Map<string, TextEntryControl> | null,
+  marks: FieldMarks,
 ): readonly HTMLElement[] {
   const identity = fieldIdentityOf(row, control)
   const field = made(host, 'span', 'display:flex;flex-direction:column;flex:1 1 100%;min-width:0;')
@@ -694,7 +693,7 @@ function assigneeDropdownElements(
   const shown = closedFieldOf(host, row, control, word)
   const carrier = made(host, 'button', 'display:none;')
   carrier.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-  const filter = assigneeFilterOf(host, row, control)
+  const filter = assigneeFilterOf(host, row, control, marks)
   const isOpen = (): boolean => field.querySelector(`[${ASSIGNEE_LIST_ATTRIBUTE}]`) !== null
   /** @purity non-pure */
   const open = (): void => {
@@ -702,7 +701,7 @@ function assigneeDropdownElements(
     if (openAssigneeList.identity !== identity) Object.assign(openAssigneeList, { typed: '', isDescending: false })
     openAssigneeList.identity = identity
     filter.value = openAssigneeList.typed
-    field.append(assigneeListElement(host, { row, control, combo }, filter, carrier))
+    field.append(assigneeListElement(host, { row, control, combo, marks }, filter, carrier))
     closeAssigneeOnPressElsewhere(host, field)
   }
   holdAssigneeFocus(filter, open, typedByRow, row)
@@ -801,7 +800,7 @@ function linkTailElements(host: Document, control: PropertyControl): readonly HT
 
 // Spec: PTL-15, PTL-16, PTL-17, PR-37, PR-38, CM-105, SQ-1, S-503, FR-006, IMPS-1418
 /** @purity non-pure */
-function linkFieldElements(host: Document, row: string, control: PropertyControl, link: NonNullable<PropertyControl['link']>): readonly HTMLElement[] {
+function linkFieldElements(host: Document, row: string, control: PropertyControl, link: NonNullable<PropertyControl['link']>, marks: FieldMarks): readonly HTMLElement[] {
   const name = made(host, 'span', propertyLinkStyle())
   name.textContent = control.text
   name.setAttribute(FIELD_ROW_ATTRIBUTE, row)
@@ -817,7 +816,7 @@ function linkFieldElements(host: Document, row: string, control: PropertyControl
   ;(unlink as HTMLButtonElement).value = UNLINKED_VALUE
   unlink.textContent = UNLINK_GLYPH
   unlink.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-  CONTROL_KEYS.set(unlink, { row, key: control.key })
+  marks.controlKeys.set(unlink, { row, key: control.key })
   commitOnPress(unlink, forgetCustomColor)
   return [name, unlink]
 }
@@ -880,22 +879,19 @@ function wordsElement(host: Document, words: string): HTMLElement {
 
 // Spec: T-016, FR-006, CV-9, AS-5, PTL-15
 /** @purity non-pure */
-function controlElementsOf(
-  host: Document,
-  field: PropertyField,
-  control: PropertyControl,
-  typedByRow: Map<string, TextEntryControl> | null,
-): readonly HTMLElement[] {
-  if (control.color !== undefined) return colorFieldElements(host, field.row, control, typedByRow)
-  if (control.swatches !== undefined) return swatchFieldElements(host, field, control, typedByRow)
-  if (control.press !== undefined) return [pressElement(host, field.row, control, control.press)]
-  if (control.assignee !== undefined) return assigneeDropdownElements(host, field.row, control, control.assignee, typedByRow)
-  if (control.link !== undefined) return linkFieldElements(host, field.row, control, control.link)
-  if (control.choiceLines !== undefined) return [twoLineChoiceElement(host, field.row, control, control.choiceLines)]
-  return [controlElement(host, field.row, control, typedByRow)]
+function controlElementsOf(host: Document, field: PropertyField, control: PropertyControl, typedByRow: Map<string, TextEntryControl> | null, marks: FieldMarks): readonly HTMLElement[] {
+  if (control.color !== undefined) return colorFieldElements(host, field.row, control, typedByRow, marks)
+  if (control.swatches !== undefined) return swatchFieldElements(host, field, control, typedByRow, marks)
+  if (control.press !== undefined) return [pressElement(host, field.row, control, control.press, marks)]
+  if (control.assignee !== undefined) return assigneeDropdownElements(host, field.row, control, control.assignee, typedByRow, marks)
+  if (control.link !== undefined) return linkFieldElements(host, field.row, control, control.link, marks)
+  if (control.choiceLines !== undefined) return [twoLineChoiceElement(host, { row: field.row, control, marks }, control.choiceLines)]
+  return [controlElement(host, field.row, control, typedByRow, marks)]
 }
 
 type ChoiceLines = NonNullable<PropertyControl['choiceLines']>
+
+type TwoLineChoiceOf = { readonly row: string; readonly control: PropertyControl; readonly marks: FieldMarks }
 
 // Why: the one two-line choice whose list stands; the panel redraws it open until a choice or a press elsewhere.
 const openTwoLineChoice: { identity: string | null } = { identity: null }
@@ -947,7 +943,8 @@ function choiceLinesElement(host: Document, [head, place]: readonly [string, str
 // Why: the host's list draws one line per choice and the zone names take two, so the field draws its own:
 // a press on the field opens the list under it, a press on a choice commits it as a list choice does.
 /** @purity non-pure */
-function twoLineChoiceElement(host: Document, row: string, control: PropertyControl, choiceLines: ChoiceLines): HTMLElement {
+function twoLineChoiceElement(host: Document, drawnFor: TwoLineChoiceOf, choiceLines: ChoiceLines): HTMLElement {
+  const { row, control } = drawnFor
   const identity = fieldIdentityOf(row, control)
   const values = control.choiceValues ?? []
   const field = made(host, 'span', twoLineFieldStyle(control))
@@ -957,7 +954,7 @@ function twoLineChoiceElement(host: Document, row: string, control: PropertyCont
   /** @purity non-pure */
   const open = (): void => {
     openTwoLineChoice.identity = identity
-    field.append(twoLineListElement(host, row, control, choiceLines))
+    field.append(twoLineListElement(host, drawnFor, choiceLines))
     closeOnPressElsewhere(host, field)
   }
   if (openTwoLineChoice.identity === identity) open()
@@ -1010,7 +1007,8 @@ function keepFocusOff(entry: HTMLElement): void {
 }
 
 /** @purity non-pure */
-function twoLineListElement(host: Document, row: string, control: PropertyControl, choiceLines: ChoiceLines): HTMLElement {
+function twoLineListElement(host: Document, drawnFor: TwoLineChoiceOf, choiceLines: ChoiceLines): HTMLElement {
+  const { row, control, marks } = drawnFor
   const list = made(host, 'div', twoLineListStyle())
   list.setAttribute(TWO_LINE_LIST_ATTRIBUTE, row)
   ;(control.choiceValues ?? []).forEach(/** @purity non-pure */ (value, at) => {
@@ -1021,7 +1019,7 @@ function twoLineListElement(host: Document, row: string, control: PropertyContro
     ;(choice as HTMLButtonElement).value = value
     choice.append(choiceLinesElement(host, choiceLines[at] ?? [value, '']))
     if (value === control.text) markChosen(choice, true)
-    CONTROL_KEYS.set(choice, { row, key: control.key })
+    marks.controlKeys.set(choice, { row, key: control.key })
     keepFocusOff(choice)
     // Why: the list goes at once: a choice equal to the value writes nothing, so no redraw would close it.
     choice.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
@@ -1053,6 +1051,7 @@ export function fieldElement(
   host: Document,
   field: PropertyField,
   typedByRow: Map<string, TextEntryControl> | null,
+  marks: FieldMarks,
 ): HTMLElement {
   const line = made(host, 'div', propertyFieldStyle())
   line.setAttribute('data-field-row', field.row)
@@ -1078,7 +1077,7 @@ export function fieldElement(
     controls.append(shown)
   }
   for (const control of field.controls) {
-    const drawn = control.words === undefined ? controlElementsOf(host, field, control, typedByRow) : [wordsElement(host, control.words)]
+    const drawn = control.words === undefined ? controlElementsOf(host, field, control, typedByRow, marks) : [wordsElement(host, control.words)]
     controls.append(...(control.isOwnLine === true ? ownLineOf(host, drawn) : drawn))
   }
   if (field.unit !== undefined) controls.append(unitElement(host, field.unit))
@@ -1115,12 +1114,13 @@ export function fillPropertiesPanel(
   description: PropertiesPanel,
   anchors: Map<string, HTMLElement>,
   typedByRow: Map<string, TextEntryControl>,
+  marks: FieldMarks,
 ): void {
   // Trap: clear first, as anchorsOf does: a leftover row would name a control no longer drawn.
   typedByRow.clear()
   forgetClosedCustomColor(description)
   const folded = foldedGroupsOf(panel)
-  const drawn = description.fields.map((field) => fieldElement(host, field, typedByRow))
+  const drawn = description.fields.map((field) => fieldElement(host, field, typedByRow, marks))
   const entries = description.commands.map((item) => anchoredEntry(host, item, anchors))
   const wayOut = made(host, 'div', propertyWayOutStyle())
   wayOut.setAttribute(WAY_OUT_ATTRIBUTE, 'true')

@@ -853,9 +853,9 @@ const taskGroupTitle = (patch: Partial<TaskGroupTitle> & { taskGroupId: string }
   label: patch.taskGroupId,
   wholeLabel: patch.taskGroupId,
   isLabelTruncated: false,
-  // Why: expander is never null: HF-1 puts the three controls on every task group,
+  // Why: taskGroupButtons is never null: HF-1 puts the three controls on every task group,
   // and having nothing to fold is a state FR-029 draws faint, not an absence.
-  expander: { canOpen: false, canClose: false, canCloseBelow: false },
+  taskGroupButtons: { canOpen: false, canClose: false, canCloseBelow: false },
   isPinned: false,
   isSelected: false,
   ...patch,
@@ -971,7 +971,7 @@ const RICH_VIEW: ScreenView = viewWith({
         label: 'TaskGroupOne',
         depth: 1,
         box: rect(0, 40, 170, 24),
-        expander: { canOpen: true, canClose: false, canCloseBelow: false },
+        taskGroupButtons: { canOpen: true, canClose: false, canCloseBelow: false },
       }),
     ],
   },
@@ -1852,7 +1852,7 @@ describe('SC-1 / SC-4 / SC-5 of 表 T-031 -- what is placed by what', () => {
         taskGroupId: 'g-1',
         label: 'TaskGroupAlpha',
         box: rect(0, 137, 170, 29),
-        expander: { canOpen: true, canClose: true, canCloseBelow: true },
+        taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: true },
       }),
     )
     const inFlow = children.filter((child) => !isOutOfFlow(child))
@@ -1896,12 +1896,12 @@ describe('SC-1 / SC-4 / SC-5 of 表 T-031 -- what is placed by what', () => {
     // match, or the cut moves with the state of the controls.
     const shape = { taskGroupId: 'g-1', label: 'TaskGroupAlpha', box: rect(0, 137, 170, 29) } as const
     const quiet = drawnTaskGroup(
-      taskGroupTitle({ ...shape, expander: { canOpen: false, canClose: false, canCloseBelow: false } }),
+      taskGroupTitle({ ...shape, taskGroupButtons: { canOpen: false, canClose: false, canCloseBelow: false } }),
     )
     // Why: isPinned is held equal: FR-098 gives a pinned task group a ground of its
     // own, a colour and not room, which would change the subject.
     const busy = drawnTaskGroup(
-      taskGroupTitle({ ...shape, expander: { canOpen: true, canClose: true, canCloseBelow: true } }),
+      taskGroupTitle({ ...shape, taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: true } }),
     )
 
     expect(styleOf(busy.row), 'FR-085 (MUST NOT): the task group itself changed size').toBe(
@@ -2274,7 +2274,7 @@ describe('boundaries', () => {
         appHeaderItems: { ...EMPTY_HEADER, documentTitle: null },
         taskGroupPanel: {
           pinnedTitles: [],
-          // Why: expander is no optional part, since HF-1 puts the controls on every task
+          // Why: taskGroupButtons is no optional part, since HF-1 puts the controls on every task
           // group; name still is (FR-058, AT-54), and this task group carries its absence.
           titles: [taskGroupTitle({ taskGroupId: 'g-1', label: null })],
         },
@@ -2410,7 +2410,7 @@ const EVERY_SURFACE_VIEW: ScreenView = viewWith({
       taskGroupTitle({
         taskGroupId: 'g-1',
         label: 'TaskGroupOne',
-        expander: { canOpen: true, canClose: true, canCloseBelow: false },
+        taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
       }),
     ],
   },
@@ -2680,14 +2680,14 @@ describe('FR-029 (MUST) -- the box a shape is drawn in is S-138, on whatever sur
               label: 'ShallowTaskGroup',
               depth: 1,
               box: rect(0, 40, 170, 40),
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
             taskGroupTitle({
               taskGroupId: 'g-deep',
               label: 'DeepTaskGroup',
               depth: 5,
               box: rect(0, 80, 170, 18),
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
         },
@@ -2737,7 +2737,7 @@ describe('FR-029 (MUST) -- the box a shape is drawn in is S-138, on whatever sur
               // Why: six times S-138 tall, so a centered trio would sit far from the top and a
               // set-down one far from where it does.
               box: rect(0, 0, 170, S_138.px * 6),
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
         },

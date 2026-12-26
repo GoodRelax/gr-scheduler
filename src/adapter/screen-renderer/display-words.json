@@ -437,7 +437,7 @@
     "en": "Milestone (File)"
    },
    "hint": {
-    "ja": "ファイル のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "ファイルのマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (File): drag on empty space to create one"
    }
   },
@@ -448,7 +448,7 @@
     "en": "Milestone (Box)"
    },
    "hint": {
-    "ja": "箱 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "箱のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Box): drag on empty space to create one"
    }
   },
@@ -459,7 +459,7 @@
     "en": "Milestone (Floppy Disk)"
    },
    "hint": {
-    "ja": "フロッピーディスク のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "フロッピーディスクのマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Floppy Disk): drag on empty space to create one"
    }
   },
@@ -470,7 +470,7 @@
     "en": "Milestone (Cylinder)"
    },
    "hint": {
-    "ja": "円筒 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "円筒のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Cylinder): drag on empty space to create one"
    }
   },
@@ -481,7 +481,7 @@
     "en": "Milestone (Meeting People)"
    },
    "hint": {
-    "ja": "会議の人 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "会議の人のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Meeting People): drag on empty space to create one"
    }
   },
@@ -492,7 +492,7 @@
     "en": "Milestone (Smiling Face)"
    },
    "hint": {
-    "ja": "笑顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "笑顔のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Smiling Face): drag on empty space to create one"
    }
   },
@@ -503,7 +503,7 @@
     "en": "Milestone (Beer Mug)"
    },
    "hint": {
-    "ja": "ビールジョッキ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "ビールジョッキのマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Beer Mug): drag on empty space to create one"
    }
   },
@@ -3965,7 +3965,7 @@
    "specTableRowId": "RS-21",
    "text": {
     "ja": "稼働する曜日が 1 つも無いカレンダーなので、このプロジェクトカレンダーにできません",
-    "en": "The calendar has no working weekday, so the calendar cannot be the calendar of the open document."
+    "en": "The calendar has no working weekday, so the calendar cannot be the Project Calendar."
    },
    "nextStep": {
     "ja": "稼働する曜日を 1 つ以上選んでください",
@@ -5061,7 +5061,7 @@
   {
    "specTableRowId": "QN-15",
    "text": {
-    "ja": "全体日程シフトを実行して、日程全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
+    "ja": "全体日程シフトを実行して、スケジュール全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
     "en": "Run the Whole Schedule Shift and move the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings the schedule back."
    }
   },
@@ -6796,6 +6796,13 @@
    }
   },
   {
+   "part": "pixels",
+   "text": {
+    "ja": "{n} px",
+    "en": "{n} px"
+   }
+  },
+  {
    "part": "itemCount",
    "text": {
     "ja": "{n} 件",
@@ -7519,10 +7526,17 @@
    }
   },
   {
-   "specTableRowId": "DX-3",
+   "specTableRowId": "DK-1",
    "text": {
-    "ja": "疑義・記載漏れ",
-    "en": "Doubtful or missing"
+    "ja": "疑義",
+    "en": "Suspicion"
+   }
+  },
+  {
+   "specTableRowId": "DK-2",
+   "text": {
+    "ja": "記載漏れ",
+    "en": "Omission"
    }
   },
   {
@@ -7679,10 +7693,10 @@
    }
   },
   {
-   "part": "wall",
+   "part": "diagnosisBlocker",
    "text": {
-    "ja": "{wall}: {cause}",
-    "en": "{wall}: {cause}"
+    "ja": "{diagnosisBlocker}: {cause}",
+    "en": "{diagnosisBlocker}: {cause}"
    }
   },
   {
@@ -7769,13 +7783,6 @@
    "text": {
     "ja": "未着手なのに中断または再開の日を持つ",
     "en": "Not started but has a stop or resume date"
-   }
-  },
-  {
-   "specTableRowId": "VC-8",
-   "text": {
-    "ja": "実績終了があるのに再開の日が有効",
-    "en": "An actual finish but the resume date is still valid"
    }
   },
   {
@@ -8051,14 +8058,14 @@
    }
   },
   {
-   "part": "deleteLinkBetween",
+   "part": "deleteDependencyBetween",
    "text": {
     "ja": "{predecessor} → {successor} を消す",
     "en": "Delete {predecessor} → {successor}"
    }
   },
   {
-   "part": "keepThisLink",
+   "part": "keepDependencyDeleteDuplicates",
    "text": {
     "ja": "依存線を残す",
     "en": "Keep the Dependency Line"
@@ -8072,14 +8079,14 @@
    }
   },
   {
-   "part": "clearPauseValues",
+   "part": "clearSuspensionValues",
    "text": {
     "ja": "中断の値を外す",
     "en": "Clear the Stop and Resume Dates"
    }
   },
   {
-   "part": "markAsStarted",
+   "part": "markStarted",
    "text": {
     "ja": "着手したことにする",
     "en": "Mark as Started"
@@ -8093,7 +8100,7 @@
    }
   },
   {
-   "part": "finishChildrenOnParentFinish",
+   "part": "finishChildrenAtParentActualFinish",
    "text": {
     "ja": "未完了の子をすべて親の実績終了日で完了にする",
     "en": "Finish Every Unfinished Child on the Parent Task's Actual Finish"
@@ -8107,7 +8114,7 @@
    }
   },
   {
-   "part": "finishPredecessorsOnMilestoneDate",
+   "part": "finishPredecessorsAtMilestoneActualFinish",
    "text": {
     "ja": "未完了の先行をすべてマイルストーンの日で完了にする",
     "en": "Finish Every Unfinished Predecessor on the Milestone's Date"
@@ -8121,7 +8128,7 @@
    }
   },
   {
-   "part": "deleteLink",
+   "part": "deleteDependency",
    "text": {
     "ja": "依存線を消す",
     "en": "Delete the Dependency Line"
@@ -8135,14 +8142,14 @@
    }
   },
   {
-   "part": "markAsFinished",
+   "part": "markFinished",
    "text": {
     "ja": "完了にする",
     "en": "Mark as Finished"
    }
   },
   {
-   "part": "markAsStillInProgress",
+   "part": "markStillInProgress",
    "text": {
     "ja": "まだ作業中とする",
     "en": "Mark as Still in Progress"

@@ -11,6 +11,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { diagnoseDelay, workingCalendarOf, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { estimatedFinishesOf } from '../../src/entity/document-model/schedule/delay-diagnostics'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { findingRowOfName } from './cr-919-rows-of-names'
 
 type Loose = Record<string, unknown>
 
@@ -35,7 +36,7 @@ const diagnose = (document: Document): DelayDiagnosticsReport =>
   diagnoseDelay(document, workingCalendarOf(document.scheduleData))
 
 const count = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
-  report.findings.filter((one) => one.row === row && one.uid === uid).length
+  report.findings.filter((one) => findingRowOfName(one.findingReason) === row && one.taskUid === uid).length
 
 const WORDS = JSON.parse(readFileSync(resolve('docs/spec/_source/display-words.json'), 'utf8')) as Record<string, unknown>
 
@@ -232,12 +233,12 @@ describe('T-424 IMPS-589 / IMPS-593 -- the four stages run in order, and only BD
       taskOf(2, { name: 'B', start: at('2027-05-10', 8), finish: at('2027-05-14', 17), predecessorLinks: [after(1)] }),
     ])
     const report = diagnose(document)
-    const a = report.bottlenecks.find((one) => one.uid === 1)
+    const a = report.bottlenecks.find((one) => one.taskUid === 1)
     expect(a, 'A is the bottleneck').toBeDefined()
-    expect(a!.selfDelayMinutes).toBe(1080)
-    expect(a!.pushOutMinutes).toBe(1080)
-    expect(report.bottlenecks.some((one) => one.uid === 2), 'B is only swept along').toBe(false)
-    expect(report.terminalPushOuts.find((one) => one.uid === 2)?.terminalDelayMinutes).toBe(1080)
+    expect(a!.internalDelayMinutes).toBe(1080)
+    expect(a!.delayContributionMinutes).toBe(1080)
+    expect(report.bottlenecks.some((one) => one.taskUid === 2), 'B is only swept along').toBe(false)
+    expect(report.endTaskDelays.find((one) => one.taskUid === 2)?.endTaskDelayMinutes).toBe(1080)
     expect(estimatedFinishesOf(report).get(1)).toBe(at('2027-05-12', 10))
     expect(estimatedFinishesOf(report).get(2)).toBe(at('2027-05-19', 10))
   })

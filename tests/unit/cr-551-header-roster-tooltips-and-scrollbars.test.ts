@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { ScreenPart, ScreenSurface, ScreenView, Tooltip } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
-import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { keepTooltipsInside, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { byRole, selfAndDescendants, surfaceOf, wire, type FakeElement, type Stage } from '../fixtures/fake-browser'
 import { pointerOf, taskGroupDocument, SCREEN } from './cr-541-stage'
@@ -189,11 +189,12 @@ function shown(anchorLeft: number, windowWidth: number, tipWidth: number): FakeN
   const anchor = nodeOf(ANCHOR_WIDTH)
   anchor.rect = { left: anchorLeft, top: 10, right: anchorLeft + ANCHOR_WIDTH, bottom: 34 }
   const tip: Tooltip = { anchor: { kind: 'icon', icon: 'IC-22' }, text: 'a description of the icon', assignment: null }
-  const element = tooltipElement(host as unknown as Document, tip, () => anchor as unknown as HTMLElement) as unknown as FakeNode
+  const marks = tooltipMarksOf()
+  const element = tooltipElement(host as unknown as Document, tip, () => anchor as unknown as HTMLElement, marks) as unknown as FakeNode
   const layer = nodeOf(windowWidth)
   layer.rect = { left: 0, top: 0, right: windowWidth, bottom: 700 }
   layer.children = [element]
-  keepTooltipsInside(layer as unknown as HTMLElement)
+  keepTooltipsInside(layer as unknown as HTMLElement, marks)
   return element
 }
 

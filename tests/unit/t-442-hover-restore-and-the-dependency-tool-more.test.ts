@@ -44,7 +44,7 @@ const boxCenter = (box: Box | null, what: string): Point => {
 }
 
 const areaOf = (one: { loop: { current(): any } }): Box => {
-  const rect = one.loop.current().regions.taskGroupArea
+  const rect = one.loop.current().regions.taskGroupLanes
   return { x0: rect.x, x1: rect.x + rect.width, y0: rect.y, y1: rect.y + rect.height }
 }
 
@@ -79,7 +79,7 @@ describe('T-442 a highlight box in a selection moved past the last task group', 
   // Why: select the upper Task, Shift-add the highlight box, then Shift-drag the lower Task three task groups down.
   const moveDown = (one: bench.Stage, upper: number, lower: number): void => {
     const frame = bench.frameOf(one.loop)
-    const at = (uid: number) => pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupArea), 'GA-9')
+    const at = (uid: number) => pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), 'GA-9')
     bench.pressAndRelease(one, at(upper))
     const drawn = frame.geometry.highlightBoxes.find((h) => h.id === HIGHLIGHT_ID)
     expect(drawn, 'premise: the highlight box is drawn').toBeDefined()

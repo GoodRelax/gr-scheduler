@@ -284,28 +284,28 @@ const REPORT_SCHEDULE = {
 } as unknown as ScheduleData
 
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
-const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
+const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 2 }
 
 const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [
-    { row: 'VC-3', kind: 'contradiction', layer: 1, uid: 1, name: 'Alpha', values: { start: '2026-03-02' }, proposedActualFinish: null },
-    { row: 'VS-1', kind: 'suspicion', layer: 1, uid: 6, name: 'Foxtrot', values: { percentComplete: 0 }, proposedActualFinish: null },
+    { findingReason: 'duplicateDependency', findingType: 'contradiction', fixStageIndex: 0, taskUid: 1, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null },
+    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 6, taskName: 'Foxtrot', values: { percentComplete: 0 }, suggestedActualFinish: null },
   ],
-  bottlenecks: [{ uid: 2, name: 'Bravo', ...QUANTITIES, path: [3, 2] }],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 1,
-  markerStates: [
-    { uid: 1, row: 'DG-1' },
-    { uid: 2, row: 'DG-2' },
-    { uid: 3, row: 'DG-3' },
-    { uid: 4, row: 'DG-4' },
+  bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 1,
+  diagnosisMarks: [
+    { taskUid: 1, diagnosisMark: 'unreliable' },
+    { taskUid: 2, diagnosisMark: 'bottleneck' },
+    { taskUid: 3, diagnosisMark: 'bottleneckPath' },
+    { taskUid: 4, diagnosisMark: 'delay' },
   ],
-  settledPushOuts: [{ uid: 5, name: 'Echo', ...QUANTITIES }],
+  finishedDelayContributions: [{ taskUid: 5, taskName: 'Echo', ...QUANTITIES }],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 } as unknown as DelayDiagnosticsReport
 
 // Spec: DT-1
@@ -572,7 +572,7 @@ describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the leading glyph of a status 
     expect(viewOf(COMMENT_PANEL).glyphAt ?? null).toBeNull()
   })
 
-  it(`DT-1 「${DT_1_GLYPHS}」, and none for the doubtful and the settled`, () => {
+  it(`DT-1 「${DT_1_GLYPHS}」, and none for suspicion, omission and the settled`, () => {
     const view = reportViewOf(OPENED_REPORT)
     expect(view.glyphAt).toBe(REPORT_COLUMNS.indexOf('DT-1'))
     expect(view.rows.length, 'premise: the report holds one row per status').toBe(6)

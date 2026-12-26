@@ -41,17 +41,17 @@ const NON_ROWS: readonly string[] = [
 // Spec: S-451, RW-1
 // Why: an empty diagnosis still raises the window
 const NO_DELAY_FOUND = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: null,
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 0,
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 describe('DFC-2280 -- the manuscript these cases are driven by', () => {

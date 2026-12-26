@@ -55,7 +55,7 @@
 | `AR` | Armed shape | パレットで選んでいる構えの種別 | 仕様書 | `T-023b` | 7 |
 | `AS` | — | 担当を割り当てる入口と規則の条 | 仕様書 | `T-225` | 12 |
 | `AT` | Attribute | エンティティの列 1 つと、その型・交換相手の対応 | 仕様書 | `T-058` | 209 |
-| `AV` | Agent API Value | `Agent API` のメンバが受け渡す値の型 1 つと、その欄（表 T-400） | 仕様書 | `T-400` | 39 |
+| `AV` | Agent API Value | `Agent API` のメンバが受け渡す値の型 1 つと、その欄（表 T-400） | 仕様書 | `T-400` | 41 |
 | `BC` | Band Ceiling | 縦軸の上限（帯の側）を探す手順の段 | 仕様書 | `T-253` | 5 |
 | `BD` | Bottleneck Detection | ボトルネック検出の手順の段 | 仕様書 | `T-313` | 4 |
 | `BF` | Browser Function | ヘルプに載せる、GRS の割当ではないブラウザーの機能 | 仕様書 | `T-255` | 2 |
@@ -89,6 +89,7 @@
 | `DFC` | Defect | 台帳に載る欠陥（⛔ `D-` は配置図の機器と紛れるので使わない） | 台帳 | `docs/development-records/defects.md` ／ `docs/development-records/fixed-defects.md` ／ `docs/development-records/history/backlog-plan-2026-10-04.md` ／ `docs/development-records/history/evidence/measured-2026-09-06.md` ／ `docs/development-records/history/evidence/measured-2026-09-07.md` ／ `docs/development-records/history/evidence/order-2026-09-06.md` | 2086 |
 | `DG` | — | 遅延診断が進捗ステータスマークに与える状態 | 仕様書 | `T-315` | 4 |
 | `DI` | Document Identity | 同じ文書かどうかの見分け方と、上書きの確認の条 | 仕様書 | `T-227` | 6 |
+| `DK` | Diagnosis Kind | 指摘から決まる遅延診断のステータス（表 T-750） | 仕様書 | `T-750` | 2 |
 | `DL` | Delay | 遅れの量の数え方の場合分け | 仕様書 | `T-021b` | 3 |
 | `DM` | Dummy | 実績ダミーの規則の条 | 仕様書 | `T-240` | 9 |
 | `DN` | — | 作ってはならない依存の形 | 仕様書 | `T-018b` | 3 |
@@ -247,11 +248,12 @@
 | `TX` | Time teXt | 日時を見せる所と、その所での日時と長さの形（表 T-375） | 仕様書 | `T-375` | 12 |
 | `TY` | Type | 同じ手順の中で、種別の掴み代が応える順 | 仕様書 | `T-268` | 9 |
 | `U` | UI part | 画面の UI パーツ 1 つ | 仕様書 | `T-103` | 68 |
-| `UD` | Unit Division | ユニットを割る基準 | 仕様書 | `T-276` | 6 |
-| `UF` | — | ユニット 1 つ —— 1 ファイルと、その純粋性と持ち主 | 仕様書（台帳にも 154 行。コピーとして申告済み） | `T-075` | 271 |
+| `UD` | Unit Division | ユニットを割る基準 | 仕様書 | `T-276` | 5 |
+| `UF` | — | ユニット 1 つ —— 1 ファイルと、その純粋性と持ち主 | 仕様書（台帳にも 159 行。コピーとして申告済み） | `T-075` | 275 |
+| `UK` | Unstored column Key | GRS JSON が保存しない列の Agent API の列の鍵（表 T-749） | 仕様書 | `T-749` | 13 |
 | `UN` | Undo | 「元に戻す」の対象と対象外 | 仕様書 | `T-027` | 21 |
 | `UO` | Unit-test Omission | 単体試験を省略してよい場合 1 つ。<br>どの行にも当たらない関数には単体試験を書く | 規則 | `docs/development-rules/04-verification.md` | 11 |
-| `UT` | — | ユニットを割った理由 | 仕様書 | `T-063` | 20 |
+| `UT` | — | ユニットを割った理由 | 仕様書 | `T-063` | 22 |
 | `UW` | User Wording | 利用者が画面の外で読む文の語 1 つ —— 日英の使う語と避ける語（副。<br>画面の語は用語集が正。<br>applies-to に `screen-words` を持つ行は画面の語にも当てる） | 規則 | `docs/development-rules/user-wording.md` | 21 |
 | `UZ` | UI Z-Order | 画面の UI パーツの重ね順（前面から背面へ）の段 | 仕様書 | `T-337` | 12 |
 | `V` | — | ユースケースと、前プロジェクトの要望との対応 | 仕様書 | `T-011` | 26 |

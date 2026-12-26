@@ -14,7 +14,7 @@ Please do not report a vulnerability in a public issue. Use GitHub's private vul
 
 - GRS runs in your browser. Your schedule stays on your PC as a file; GRS itself sends it to no server.
 - GRS Relay listens only on `127.0.0.1`, so only programs on the same PC can reach it.
-- GRS is an alpha. It comes with no promise of support or of a fix within a set time, but every report is read.
+- GRS is a beta. The developer promises no support and no fix within a set time, and reads every report.
 
 ---
 
@@ -26,10 +26,10 @@ Please do not report a vulnerability in a public issue. Use GitHub's private vul
 
 1. このリポジトリの [Security タブ](https://github.com/GoodRelax/gr-scheduler/security) を開く。
 2. **Report a vulnerability** を選ぶ。
-3. 見つけたこと、再現の手順、使った版（ダウンロードページに出ています）を書く。
+3. 見つけたこと、再現の手順、使ったバージョン（ダウンロードページに出ています）を書く。
 
 ### 知っておいてほしいこと
 
-- GRS はブラウザーの中で動きます。日程表のデータはファイルとしてあなたの PC に置かれ、GRS 自身はどのサーバーにも送りません。
+- GRS はブラウザーの中で動きます。スケジュールデータはファイルとしてあなたの PC に置かれ、GRS 自身はどのサーバーにも送りません。
 - GRS Relay が待ち受けるのは `127.0.0.1` だけです。同じ PC のプログラムからしか接続できません。
-- GRS は α 版です。サポートや、決まった期限での修正は約束できません。報告はすべて読みます。
+- GRS は β 版です。開発者は、サポートも、決まった期限での修正も約束しません。開発者は、届いた報告をすべて読みます。

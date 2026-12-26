@@ -29,7 +29,7 @@ interface HeldCeiling {
   readonly schedule: Document['scheduleData']
   readonly settings: DocumentSettings
   readonly drawnZoomX: number
-  readonly taskGroupArea: ScreenRect
+  readonly taskGroupLanes: ScreenRect
   readonly taskGroupControlsHeightPx: number | undefined
   readonly zoomMin: number
   readonly zoomMax: number
@@ -40,16 +40,16 @@ interface HeldCeiling {
 
 /** @purity pure */
 function isSameBand(held: HeldCeiling, context: InputContext, drawnZoomX: number, upTo: number): boolean {
-  const taskGroupArea = context.regions.taskGroupArea
+  const taskGroupLanes = context.regions.taskGroupLanes
   return (
     held.upTo >= upTo &&
     held.schedule === context.document.scheduleData &&
     isSameBandSettings(held.settings, settingsOf(context.document)) &&
     held.drawnZoomX === drawnZoomX &&
-    held.taskGroupArea.x === taskGroupArea.x &&
-    held.taskGroupArea.y === taskGroupArea.y &&
-    held.taskGroupArea.width === taskGroupArea.width &&
-    held.taskGroupArea.height === taskGroupArea.height &&
+    held.taskGroupLanes.x === taskGroupLanes.x &&
+    held.taskGroupLanes.y === taskGroupLanes.y &&
+    held.taskGroupLanes.width === taskGroupLanes.width &&
+    held.taskGroupLanes.height === taskGroupLanes.height &&
     held.taskGroupControlsHeightPx === context.taskGroupControlsHeightPx &&
     held.zoomMin === context.zoomMin &&
     held.zoomMax === context.zoomMax
@@ -99,7 +99,7 @@ function heldCeilingOf(
     schedule: context.document.scheduleData,
     settings: settingsOf(context.document),
     drawnZoomX,
-    taskGroupArea: context.regions.taskGroupArea,
+    taskGroupLanes: context.regions.taskGroupLanes,
     taskGroupControlsHeightPx: context.taskGroupControlsHeightPx,
     zoomMin: context.zoomMin,
     zoomMax: context.zoomMax,

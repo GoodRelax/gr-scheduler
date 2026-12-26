@@ -8,6 +8,7 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import type { DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { findingRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 // Spec: AT-46
 const FF = 0
@@ -67,14 +68,14 @@ function diagnose(document: Document): DelayDiagnosticsReport {
 }
 
 const findingCount = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
-  report.findings.filter((one) => one.row === row && one.uid === uid).length
+  report.findings.filter((one) => findingRowOfName(one.findingReason) === row && one.taskUid === uid).length
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.markerStates.find((one) => one.uid === uid)?.row
+  ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 // Why: CR-710 counts the quantities in working minutes (T-314); these cases read them as working days of S-128 minutes.
 const MINUTES_PER_WORKING_DAY = 480
 const inDays = (minutes: number | undefined): number | undefined => (minutes === undefined ? undefined : minutes / MINUTES_PER_WORKING_DAY)
 const terminalDelayOf = (report: DelayDiagnosticsReport, uid: number): number | undefined =>
-  inDays(report.terminalPushOuts.find((one) => one.uid === uid)?.terminalDelayMinutes)
+  inDays(report.endTaskDelays.find((one) => one.taskUid === uid)?.endTaskDelayMinutes)
 
 const P = 300
 const Q = 301
@@ -181,14 +182,14 @@ describe('CR-633 T-312 VO-3 / T-315 DG-1 / DG-2 -- a predecessor whose missing f
 
   it('DG-2 / DX-4: P is no bottleneck, so its WBS ancestor G is not DG-3', () => {
     const report = diagnose(make())
-    expect(report.bottlenecks.map((one) => one.uid)).not.toContain(P)
+    expect(report.bottlenecks.map((one) => one.taskUid)).not.toContain(P)
     expect(markOf(report, G)).not.toBe('DG-3')
   })
 
   it('T-316: VO-3 raises no wall for P, and DX-7 counts P', () => {
     const report = diagnose(make())
-    expect(report.walls.filter((one) => one.causeUid === P)).toEqual([])
-    expect(report.unreliableCount).toBeGreaterThanOrEqual(1)
+    expect(report.diagnosisBlockers.filter((one) => one.causeTaskUid === P)).toEqual([])
+    expect(report.unreliableTaskCount).toBeGreaterThanOrEqual(1)
   })
 })
 
@@ -207,7 +208,7 @@ describe('CR-633 T-312 VO-5 / FR-136 -- a milestone whose predecessors are all d
   })
 
   it('T-316: no wall stands on M', () => {
-    expect(diagnose(make({})).walls.filter((one) => one.causeUid === M)).toEqual([])
+    expect(diagnose(make({})).diagnosisBlockers.filter((one) => one.causeTaskUid === M)).toEqual([])
   })
 
   it('FR-136: the diagnosis does not write M\'s actualFinish', () => {
@@ -240,9 +241,9 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
   it('JDG-1150: not started, 7 planned days, status 06-04 is day 1 -- ends 06-14 (DQ-2 0, DQ-3 9)', () => {
     const report = single(F(6, 4), { start: S(5, 24), finish: F(6, 1), percentComplete: 0 })
     expect(terminalDelayOf(report, T)).toBe(9)
-    const entry = report.bottlenecks.find((one) => one.uid === T)
-    expect(inDays(entry?.inheritedDelayMinutes)).toBe(0)
-    expect(inDays(entry?.selfDelayMinutes)).toBe(9)
+    const entry = report.bottlenecks.find((one) => one.taskUid === T)
+    expect(inDays(entry?.dependencyDelayMinutes)).toBe(0)
+    expect(inDays(entry?.internalDelayMinutes)).toBe(9)
   })
 
   it('at least 1 day is left when the actual already passed the planned days', () => {
@@ -285,9 +286,9 @@ describe('CR-633 T-313 BD-2 -- which bounds hold a started task', () => {
       taskOf(P, { name: 'Late', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
       taskOf(T, { name: 'Early', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)], actualStart: S(5, 10), percentComplete: 20 }),
     ]))
-    const entry = report.bottlenecks.find((one) => one.uid === T)
-    expect(inDays(entry?.inheritedDelayMinutes)).toBe(0)
-    expect(inDays(entry?.selfDelayMinutes)).toBe(2)
+    const entry = report.bottlenecks.find((one) => one.taskUid === T)
+    expect(inDays(entry?.dependencyDelayMinutes)).toBe(0)
+    expect(inDays(entry?.internalDelayMinutes)).toBe(2)
   })
 
   // Why: CR-710 compares the bound with actualStart by instants (BD-2); P ends at 17:00 on the 10th, T starts 08:00 on the 11th.
@@ -296,7 +297,7 @@ describe('CR-633 T-313 BD-2 -- which bounds hold a started task', () => {
       taskOf(P, { name: 'Slow', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 10), percentComplete: 100 }),
       taskOf(T, { name: 'Waited', start: S(5, 10), finish: F(5, 12), predecessorLinks: [after(P, FS)], actualStart: S(5, 11), percentComplete: 20 }),
     ]))
-    expect(report.bottlenecks.find((one) => one.uid === T)?.inheritedDelayMinutes).toBe(MINUTES_PER_WORKING_DAY)
+    expect(report.bottlenecks.find((one) => one.taskUid === T)?.dependencyDelayMinutes).toBe(MINUTES_PER_WORKING_DAY)
   })
 
   it('an FF bound is used however early the successor started: the predecessor pushes 7 days', () => {
@@ -304,7 +305,7 @@ describe('CR-633 T-313 BD-2 -- which bounds hold a started task', () => {
       taskOf(P, { name: 'Lead', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
       taskOf(T, { name: 'Trail', start: S(5, 3), finish: F(5, 7), predecessorLinks: [after(P, FF)], actualStart: S(5, 3), percentComplete: 20 }),
     ]))
-    expect(report.bottlenecks.find((one) => one.uid === P)?.pushOutMinutes).toBe(7 * MINUTES_PER_WORKING_DAY)
+    expect(report.bottlenecks.find((one) => one.taskUid === P)?.delayContributionMinutes).toBe(7 * MINUTES_PER_WORKING_DAY)
   })
 })
 
@@ -329,12 +330,12 @@ describe('CR-633 FR-135 -- a milestone is never a parent task, even when parentT
   it('T-318 IP-5: M\'s task group draws no span bar, so C1 is a root -- no VO-4 and no DW-2 wall', () => {
     const report = diagnose(make())
     expect(findingCount(report, 'VO-4', C1)).toBe(0)
-    expect(report.walls.some((one) => one.row === 'DW-2' && one.causeUid === C1)).toBe(false)
+    expect(report.diagnosisBlockers.some((one) => one.causeType === 'derivedParentUndetermined' && one.causeTaskUid === C1)).toBe(false)
   })
 
   it('DG-3: no bottleneck path climbs through M', () => {
     const report = diagnose(make())
-    expect(report.bottlenecks.flatMap((one) => one.path)).not.toContain(M)
-    expect(report.derivedParentTasks.map((one) => one.parentUid)).not.toContain(M)
+    expect(report.bottlenecks.flatMap((one) => one.bottleneckAncestorTaskUids)).not.toContain(M)
+    expect(report.derivedParentTasks.map((one) => one.parentTaskUid)).not.toContain(M)
   })
 })

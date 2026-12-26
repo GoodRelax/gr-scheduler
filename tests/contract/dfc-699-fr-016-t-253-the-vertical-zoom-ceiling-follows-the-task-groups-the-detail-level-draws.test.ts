@@ -73,13 +73,13 @@ describe('DFC-699 / FR-016, T-253, FR-018 -- the ceiling is found among the task
     const built = deepTaskGroupBench()
     expect(isDrawn(built, ROOT)).toBe(true)
     expect(isDrawn(built, DEEP), 'FR-018: the deeper task group waits for a closer zoom').toBe(false)
-    expect(tallestBandOf(built)).toBeLessThan(frameOf(built).regions.taskGroupArea.height)
+    expect(tallestBandOf(built)).toBeLessThan(frameOf(built).regions.taskGroupLanes.height)
   })
 
   // Spec: IMPS-1477
   it('the vertical zoom stops where the tallest band first fills the Task Group Lanes, not at a later zoomY', () => {
     const built = deepTaskGroupBench()
-    const height = frameOf(built).regions.taskGroupArea.height
+    const height = frameOf(built).regions.taskGroupLanes.height
     const stops = stopsUpToTheEnd(built)
     const last = stops[stops.length - 1]
     expect(last?.band, 'FR-016: the zoom reaches the first band that fills the Task Group Lanes').toBeGreaterThanOrEqual(height - 1)

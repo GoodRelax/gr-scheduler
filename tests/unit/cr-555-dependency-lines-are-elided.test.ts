@@ -155,7 +155,7 @@ interface SceneSpec {
 interface Scene {
   readonly schedule: Schedule
   readonly settings: Settings
-  readonly regions: { readonly taskGroupArea: Rect }
+  readonly regions: { readonly taskGroupLanes: Rect }
   readonly layout: { readonly taskGroups: readonly Row[]; readonly placements: readonly Placement[]; readonly scrollAreaY?: number }
   readonly geometry: ReturnType<typeof geometryFromLayout>
   readonly selection: Selection
@@ -448,8 +448,8 @@ const neitherEnd = (): Scene =>
 describe('EL-1 -- an end is visible when its plan shape overlaps where its task group is drawn and the Task Group Lanes across', () => {
   it('EL-1: an end whose plan shape lies wholly right of the Task Group Lanes is not visible (EL-4)', () => {
     const scene = predecessorOnly()
-    const taskGroupArea = scene.regions.taskGroupArea
-    expect(placementOf(scene, 2).x, 'premise: Task 2 starts right of the Task Group Lanes').toBeGreaterThan(taskGroupArea.x + taskGroupArea.width)
+    const taskGroupLanes = scene.regions.taskGroupLanes
+    expect(placementOf(scene, 2).x, 'premise: Task 2 starts right of the Task Group Lanes').toBeGreaterThan(taskGroupLanes.x + taskGroupLanes.width)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-4')
   })
 
@@ -463,7 +463,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
       scroll: { day: iso(6) },
     })
     const shape = placementOf(scene, 1)
-    expect(shape.x + shape.width, 'premise: the plan ends exactly on the Task Group Lanes left edge').toBeCloseTo(scene.regions.taskGroupArea.x, 9)
+    expect(shape.x + shape.width, 'premise: the plan ends exactly on the Task Group Lanes left edge').toBeCloseTo(scene.regions.taskGroupLanes.x, 9)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-5')
   })
 
@@ -477,7 +477,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
       scroll: { day: iso(5) },
     })
     const shape = placementOf(scene, 1)
-    expect(shape.x + shape.width, 'premise: the plan reaches into the Task Group Lanes').toBeGreaterThan(scene.regions.taskGroupArea.x)
+    expect(shape.x + shape.width, 'premise: the plan reaches into the Task Group Lanes').toBeGreaterThan(scene.regions.taskGroupLanes.x)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-3')
   })
 
@@ -490,12 +490,12 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
       ],
       scroll: { day: iso(7) },
     })
-    const taskGroupArea = scene.regions.taskGroupArea
+    const taskGroupLanes = scene.regions.taskGroupLanes
     const shape = placementOf(scene, 1)
     const label = scene.geometry.tasks.find((one) => one.taskUid === 1)?.label as Rect | null | undefined
-    expect(shape.x + shape.width, 'premise: the plan ends left of the Task Group Lanes').toBeLessThan(taskGroupArea.x)
+    expect(shape.x + shape.width, 'premise: the plan ends left of the Task Group Lanes').toBeLessThan(taskGroupLanes.x)
     expect(label, 'premise: the name label is drawn').toBeTruthy()
-    expect(label!.x + label!.width, 'premise: the name label reaches into the Task Group Lanes').toBeGreaterThan(taskGroupArea.x + 1)
+    expect(label!.x + label!.width, 'premise: the name label reaches into the Task Group Lanes').toBeGreaterThan(taskGroupLanes.x + 1)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-5')
   })
 
@@ -510,7 +510,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
     })
     const shape = placementOf(scene, 1)
     expect(shape.y + shape.planHeight, 'premise: the plan band lies above the Task Group Lanes').toBeLessThanOrEqual(
-      scene.regions.taskGroupArea.y,
+      scene.regions.taskGroupLanes.y,
     )
     expect(lineOf(scene, 1, 2).elision).toBe('EL-5')
   })
@@ -525,7 +525,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
       scroll: { taskGroupId: 'a', taskGroupOffsetPercent: 50 },
     })
     const shape = placementOf(scene, 1)
-    const top = scene.regions.taskGroupArea.y
+    const top = scene.regions.taskGroupLanes.y
     expect(shape.y < top && shape.y + shape.planHeight > top, 'premise: the Task Group Lanes top cuts the plan band').toBe(true)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-3')
   })
@@ -540,14 +540,14 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
       settings: { pinnedTaskGroupIds: ['P'] },
       scroll: { taskGroupId: 'b' },
     })
-    const taskGroupArea = scene.regions.taskGroupArea
+    const taskGroupLanes = scene.regions.taskGroupLanes
     const under = placementOf(scene, 2)
     const scrollTop = scene.layout.scrollAreaY
     expect(rowOf(scene, 'P').isPinned, 'premise: task group P is pinned').toBe(true)
     expect(scrollTop, 'premise: the layout says where the band ends').toBeTypeOf('number')
     expect(
-      overlaps(under.y, under.y + under.planHeight, taskGroupArea.y, taskGroupArea.y + taskGroupArea.height) &&
-        overlaps(under.x, under.x + under.width, taskGroupArea.x, taskGroupArea.x + taskGroupArea.width),
+      overlaps(under.y, under.y + under.planHeight, taskGroupLanes.y, taskGroupLanes.y + taskGroupLanes.height) &&
+        overlaps(under.x, under.x + under.width, taskGroupLanes.x, taskGroupLanes.x + taskGroupLanes.width),
       'premise: Task 2 lies inside the Task Group Lanes rectangle',
     ).toBe(true)
     expect(under.y + under.planHeight, 'premise: Task 2 lies under the band').toBeLessThanOrEqual(scrollTop!)
@@ -696,7 +696,7 @@ describe('EL-3 .. EL-8 -- which part of the route is drawn', () => {
       ],
       environment: WIDE,
     })
-    expect(wide.regions.taskGroupArea.x, 'premise: the Task Group Lanes starts at the same x').toBe(narrow.regions.taskGroupArea.x)
+    expect(wide.regions.taskGroupLanes.x, 'premise: the Task Group Lanes starts at the same x').toBe(narrow.regions.taskGroupLanes.x)
     expect(lineOf(wide, 1, 2).elision, 'premise: on the wide screen both ends are visible').toBe('EL-3')
     expect(lineOf(narrow, 1, 2).elision).toBe('EL-4')
     expect(show(lineOf(narrow, 1, 2).points)).toBe(show(lineOf(wide, 1, 2).points))
@@ -769,9 +769,9 @@ describe('EL-3 .. EL-8 -- which part of the route is drawn', () => {
   it('EL-6: neither end visible draws nothing, even though the route crosses the Task Group Lanes', () => {
     const scene = neitherEnd()
     const line = lineOf(scene, 1, 2)
-    const taskGroupArea = scene.regions.taskGroupArea
+    const taskGroupLanes = scene.regions.taskGroupLanes
     const xs = line.points.map((one) => one.x)
-    expect(Math.min(...xs) < taskGroupArea.x && Math.max(...xs) > taskGroupArea.x + taskGroupArea.width, 'premise: the route crosses').toBe(true)
+    expect(Math.min(...xs) < taskGroupLanes.x && Math.max(...xs) > taskGroupLanes.x + taskGroupLanes.width, 'premise: the route crosses').toBe(true)
     expect(line.elision).toBe('EL-6')
     expect(line.drawnPoints ?? null).toEqual([])
     expect(line.head === undefined || line.head.length === 0).toBe(true)
@@ -1025,8 +1025,8 @@ describe('GA-24 / T-268 -- the mark is grabbed as part of its line', () => {
   it('EL-6 / FR-108: a line with nothing drawn cannot be grabbed where its route crosses the Task Group Lanes', () => {
     const scene = neitherEnd()
     const line = lineOf(scene, 1, 2)
-    const taskGroupArea = scene.regions.taskGroupArea
-    const across = { x: taskGroupArea.x + taskGroupArea.width / 2, y: line.points[0]!.y }
+    const taskGroupLanes = scene.regions.taskGroupLanes
+    const across = { x: taskGroupLanes.x + taskGroupLanes.width / 2, y: line.points[0]!.y }
     expect(isLine(answerAt(scene, across), 1, 2)).toBe(false)
   })
 })

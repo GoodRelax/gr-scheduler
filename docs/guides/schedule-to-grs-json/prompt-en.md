@@ -23,19 +23,19 @@ You are an expert at reading and converting schedules. Read the attached schedul
 
 # Attachments
 - The original schedule: [file names; list all of them]
-- grs-skeleton.json: an empty GRS document. Use it as the base
-- grs-document.schema.json: the authority on the shape (JSON Schema 2020-12). If attached, follow it strictly
+- grs-skeleton.json: an empty GRS document. Use grs-skeleton.json as the base
+- grs-document.schema.json: the authority on the shape (JSON Schema 2020-12). If attached, follow the schema strictly
 
 # Assumptions
 - Base year: [the year to use when the original does not show one, e.g. 2026]
-- Days off: [e.g. Saturdays and Sundays; if left blank, keep grs-skeleton.json's calendar (Monday to Friday are working days)]
+- Days off: [e.g. Saturdays and Sundays; if left blank, keep grs-skeleton.json's project calendar (Monday to Friday are working days)]
 - How to split task groups: [e.g. one task group per heading at the left edge / one task group per person; if blank, follow the original's layout]
 - Color mode: [palette / free; if blank, palette]
   - palette: a color is {"type": "palette", "name": N}, where N is the closest of these 10 names: "white" "black" "dimGray" (dark gray) "lightGray" (light gray) "red" "blue" "yellow" "green" "orange" "purple". The colors can be chosen again inside GRS later
   - free: besides the palette colors, a color may be {"type": "custom", "light": {"hexColor": "#rrggbb"} } (lowercase hex, the light-theme color only; GRS calculates the dark side). Closer to the original, but the color is not one of GRS's choices
 
 # How to build it
-1. Copy grs-skeleton.json whole and change only the following. Leave every other value ("$schema", calendars, grsJsonVersion and so on) unchanged, and keep "$schema" as the first key: GRS refuses a document without it.
+1. Copy grs-skeleton.json whole and change only the following. Leave every other value ("$schema", calendars, grsJsonVersion and so on) unchanged, and keep "$schema" as the first key, where GRS writes "$schema".
    - scheduleData.project: name / title / startDate / statusDate
    - scheduleData.highestIssuedUid: remove it (GRS takes the highest uid of the document on opening)
    - scheduleData.tasks / taskGroups
@@ -56,7 +56,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - style is {"color": the color of the original's task group band (background), chosen by the color mode}, except that a task group cannot be "black". Leave out style when the band has no color of its own.
    - Always have at least one task group.
 4. Keep horizontal lines (important)
-   - Within one task group, GRS stacks tasks automatically, earliest start first, into the topmost lane where they do not overlap. So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To prevent this:
+   - Within one task group, GRS stacks tasks automatically, earliest start first, into the first lane where they do not overlap, counted from the bottom (documentSettings.taskPlacementDirection "bottomToTop"; with "topToBottom", counted from the top). So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To keep such a line in one lane:
    - Inside a heading row of the original, when two or more tasks or milestones sit in one horizontal line at the same height, treat them as one line. Their shapes may differ (a bar and a ◇ at the same height form one line together).
    - For each line, create a child task group one level below the heading task group (a task group whose parentTaskGroupId is the heading task group's id), and put every item of the line in that child task group. Put only that line's items in the child task group.
    - Give the child task groups siblingIndex 0, 1, 2 … from the line that is highest in the original.
@@ -73,6 +73,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
      - Done: dates in actualStart and actualFinish, percentComplete is 100.
      - In progress: dates in actualStart and stop (the last day the actual has reached), percentComplete as read (left out if unreadable).
      - Not started, or no actuals drawn: leave out actualStart, stop, actualFinish and percentComplete.
+     - GRS counts percentComplete again from these dates and the plan when GRS opens the document, and replaces a value that differs (GRS then tells how many tasks GRS recounted).
      - The last day of the actual must not be before actualStart.
    - Leave out resume, resumeValid, deadline, notes and calendarUid.
    - For a dependency (an arrow joining two tasks), add {"predecessorUid": uid of the earlier task, "type": 1, "linkLag": 0, "lagFormat": 7} to the later task's predecessorLinks. type is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, 480 when it is absent: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × 480 × 10 when project.minutesPerDay is absent). A task with no arrow into it has no predecessorLinks.
@@ -92,7 +93,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
      - A chevron (>===>): "chevron"
      - A thin arrow (--->): "arrow"
      - A line with dots at both ends (*----*): "dumbbell"
-   - A milestone has no taskShape. Its milestoneShape is the closest of "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug". For any other symbol, leave out milestoneShape.
+   - A milestone has no taskShape. Its milestoneShape is the closest of "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug". For any other symbol, still choose the closest one, and list it under "Could not match". A milestone always has milestoneShape: GRS refuses a milestone without one.
    - fill is {"color": the fill color} and stroke is {"color": the outline color, "widthPx": the outline thickness}, both chosen from the original's colors by the color mode. A bar with no fill (outline only) has no fill; a bar with no outline has no stroke. Never leave out both.
    - Match color gradients to the original:
      - A gradient that fades into the background or transparency: use the strong end's color as the fill, and express the fading part as a slope from step 6.
@@ -122,7 +123,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - Every task has grs.taskGroupId and grs.style
    - Every predecessorUid, grs.taskGroupId, parentTaskUid, parentTaskGroupId and assignments' taskUid / resourceUid exists
    - Every task group has a name
-   - No task has finish before start. Milestones have the same start and finish, and a milestoneShape or none, never a taskShape
+   - No task has finish before start. Milestones have the same start and finish, and a milestoneShape, never a taskShape
    - Tasks with slopes are rectangle or chevron, have a finish, and the two slopes together do not exceed the span in calendar days
    - Items that sat in one horizontal line at the same height (even with different shapes) are in one task group that holds only them (except a heading task group that holds nothing but that line). Child task group names are at most 3 words in English and 2 words in Japanese. Task group depth is 3 or less
    - Colors use only the forms the color mode allows, and no style leaves out both fill and stroke
@@ -131,12 +132,12 @@ You are an expert at reading and converting schedules. Read the attached schedul
 
 ## A worked example
 
-For an English schedule with one heading task group, one child task group below it and four tasks, this is the part of `schedule` you rewrite.
+For an English schedule with one heading task group, one child task group below it and four tasks, this is the part of `scheduleData` you rewrite.
 
 - "Draft the plan": an orange bar whose finish end fades out through a gradient (done). The strong orange is the fill, and the 5 fading days are the finish slope
 - "Plan approved", "Budget review", "Budget approved": a ◇, a gray bar and a ◇ at the same height. The shapes are mixed but they form one line, so all three sit in one child task group labeled "Approvals". The heading task group also holds "Draft the plan", so the child task group is needed
 
-Merged into `grs-skeleton.json` (its `scheduleData` takes these two lists), it validates against the schema (checked 2026-11-28). If the color used most in the original is blue, `documentSettings.themeHue` stays at `"blue"`.
+Merged into `grs-skeleton.json` (its `scheduleData` takes these two lists), it validates against the schema and opens in GRS (checked 2026-12-26 against GRS JSON 1.1.0). If the color used most in the original is blue, `documentSettings.themeHue` stays at `"blue"`.
 
 ```json
 {
@@ -147,7 +148,7 @@ Merged into `grs-skeleton.json` (its `scheduleData` takes these two lists), it v
       "start": "2026-04-06T08:00:00",
       "finish": "2026-04-24T17:00:00",
       "actualStart": "2026-04-06T08:00:00",
-      "actualFinish": "2026-04-27T17:00:00",
+      "actualFinish": "2026-04-24T17:00:00",
       "percentComplete": 100,
       "siblingIndex": 0,
       "grs": {
@@ -304,11 +305,11 @@ If you have Python, you can also check only the shape before opening it (skip th
 python -c "import json,sys,jsonschema; s=json.load(open('grs-document.schema.json',encoding='utf-8')); d=json.load(open(sys.argv[1],encoding='utf-8')); e=list(jsonschema.Draft202012Validator(s).iter_errors(d)); print(len(e),'errors'); [print(list(x.absolute_path),x.message[:120]) for x in e[:20]]" out.json
 ```
 
-⚠️ Passing the schema does not cover the document invariants (task group depth, every task in exactly one task group, slope lengths and so on). The full list is the table of `IV-` rows in section 6.1 of `docs/spec/05-07-design.md`.
+⚠️ Passing the schema does not cover the document invariants (task group depth, every task in exactly one task group, slope lengths and so on). The full list is table T-220 (the `IV-` rows) in section 6.1 of `docs/spec/spec-ch6-7.md`.
 
 ## What cannot be matched
 
-- **Horizontal lines**: a name label placed outside its shape also counts toward the width an item takes in its task group (table T-038's `OC-1` in `docs/spec/01-04-requirements.md`). If items in a line sit close together and their names are long, they still split into two lanes inside the child task group.
+- **Horizontal lines**: a name label placed outside its shape also counts toward the width an item takes in its task group (table T-038's `OC-1` in `docs/spec/spec-ch4-01.md`). If items in a line sit close together and their names are long, they still split into two lanes inside the child task group.
 - **Deep task groups**: a task group of depth d (d ≥ 2) is drawn only when the vertical zoom is at least `0.32 × 1.875^(d − 2)` (table T-205's `S-87` / `S-88`). At zoom 1 that is depth 3; depth 4 needs 1.125 and depth 5 needs 2.11, close to the zoom ceiling. That is why the prompt keeps depth at 3.
 - **Gradients**: GRS cannot draw color gradients. A gradient that fades out is approximated by a slope, which slants the end. A slope means "these dates are not yet firm", so a decorative gradient in the original gets a mark with that meaning. A two-color gradient becomes one color.
 - **Colors**: the palette has 10 colors, and shadows and gloss cannot be drawn.
@@ -318,6 +319,6 @@ python -c "import json,sys,jsonschema; s=json.load(open('grs-document.schema.jso
 
 If you only use the app, you can skip this section.
 
-- The authority on the shape is `docs/spec/_source/grs-document.schema.json` (section 6.2 of `docs/spec/05-07-design.md`). The rules here were taken from it, from the `IV-` rows of section 6.1, and from `docs/spec/01-04-requirements.md`'s table T-052 (4.1), table T-012a for slopes (`FD-`), table T-014 for stacking (`ST-`) and table T-017 for the palette (`CL-`). When the specification changes, review this guide, the Japanese version and `grs-skeleton.json`.
+- The authority on the shape is `docs/spec/_source/grs-document.schema.json` (section 6.2 of `docs/spec/spec-ch6-7.md`). The rules here were taken from it, from table T-220 (the `IV-` rows) in section 6.1 of the same file, from table T-052 in `docs/spec/spec-ch4-13.md`, from table T-012a for slopes (`FD-`) and table T-014 for stacking (`ST-`) in `docs/spec/spec-ch4-01.md`, and from table T-017 for the palette (`CL-`) in `docs/spec/spec-ch4-03.md`. When the specification changes, review this guide, the Japanese version and `grs-skeleton.json`.
 - The spellings of the palette colors (`dimGray` and so on) and of the theme hues are the ones the beta schema fixes; this guide follows the schema. The beta shape is frozen (JDG-3807), so a prompt that names an alpha key (`taskVisuals`, `fadeInDays`, `carry` and so on) is out of date.
 - `grs-skeleton.json` was made from the same template by emptying the schedule and keeping one task group; it is a beta document (written by `tools/grs-json-converter/alpha-to-beta.mjs`). ⚠️ It is not a generated file, so `npm run gen:check` does not catch drift. Check 75 of `.claude/skills/spec-graph-check/check.sh` (`check-guide-grs-json.py`) does: it validates `grs-skeleton.json`, and each prompt's worked example merged into it, against the schema, and goes red when a prompt names a key the schema does not define, or leaves out a key the schema requires of a `Task` / `TaskGroup` (the objects the AI writes from scratch). It does not read what the prose says about allowed values.
