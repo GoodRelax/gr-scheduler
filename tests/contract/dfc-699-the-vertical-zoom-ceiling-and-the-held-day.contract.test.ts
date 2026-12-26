@@ -36,7 +36,7 @@ const MIN_HEIGHTS_BELOW_THE_FLOOR = [2000, 6000] as const
 const TASK_GROUP_COUNT = 12
 const POINTER_SHARE = 0.3
 // Why: a millionth of a day is float noise from the anchor round trip,
-// while a day axis started off regions.taskGroupArea.x moves the held day by whole px.
+// while a day axis started off regions.taskGroupLanes.x moves the held day by whole px.
 const DAY_DIGITS = 6
 
 const benches: ShellBench[] = []
@@ -101,7 +101,7 @@ const bandsUpToTheEnd = (built: ShellBench): number[] => {
 
 const ceilingCase = (minHeight: number) => {
   const built = flooredTaskGroupBench(minHeight)
-  const height = frameOf(built).regions.taskGroupArea.height
+  const height = frameOf(built).regions.taskGroupLanes.height
   const scale = Number(built.loop.document().documentSettings?.displayScaleRatio)
   const floorBand = minHeight * scale
   const reached = verticalZoomToItsEnd(built)
@@ -138,7 +138,7 @@ describe('DFC-699 / FR-016, T-253 -- task groups with no floor: the band ceiling
   // Spec: IMPS-1466
   it(`${FR_016_FIRST_BAND_THAT_FILLS} -- the zoom stops at the first band that fills the Task Group Lanes, not past it`, () => {
     const built = stackedTaskGroupBench()
-    const height = frameOf(built).regions.taskGroupArea.height
+    const height = frameOf(built).regions.taskGroupLanes.height
     const bands = bandsUpToTheEnd(built)
     expect(built.loop.document().scheduleData.taskGroups?.[0]?.minHeightPx, 'premise: the task group has no floor').toBeUndefined()
     expect(bands[0], 'premise: the band starts short of the Task Group Lanes').toBeLessThan(height)
@@ -186,7 +186,7 @@ describe('DFC-699 / FR-016, MK-3, SK-16 -- a time-axis zoom leaves the day at it
   it(`MK-3 at a pointer left of the middle -- ${FR_016_POINTER_HOLDS}`, () => {
     const built = timeAxisBench()
     const before = frameOf(built)
-    const area = before.regions.taskGroupArea
+    const area = before.regions.taskGroupLanes
     const x = area.x + area.width * POINTER_SHARE
     const y = area.y + area.height / 2
     const held = daySerialAt(before, x)
@@ -199,12 +199,12 @@ describe('DFC-699 / FR-016, MK-3, SK-16 -- a time-axis zoom leaves the day at it
   it(`SK-16 at the Task Group Lanes middle -- ${FR_016_NO_POINTER_USES_THE_MIDDLE}`, () => {
     const built = timeAxisBench()
     const before = frameOf(built)
-    const area = before.regions.taskGroupArea
+    const area = before.regions.taskGroupLanes
     const middle = area.x + area.width / 2
     const held = daySerialAt(before, middle)
     built.send(keyOf('+', { isShiftPressed: true }))
     const after = frameOf(built)
     expect(after.layout.pxPerDay, 'premise: SK-16 zoomed the time axis').toBeGreaterThan(before.layout.pxPerDay)
-    expect(daySerialAt(after, after.regions.taskGroupArea.x + after.regions.taskGroupArea.width / 2)).toBeCloseTo(held, DAY_DIGITS)
+    expect(daySerialAt(after, after.regions.taskGroupLanes.x + after.regions.taskGroupLanes.width / 2)).toBeCloseTo(held, DAY_DIGITS)
   })
 })

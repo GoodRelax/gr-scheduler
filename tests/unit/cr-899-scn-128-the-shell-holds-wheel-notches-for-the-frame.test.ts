@@ -65,7 +65,7 @@ function stage(partAt: (x: number, y: number) => ScreenPart | null = () => null)
 }
 
 const areaOf = (loop: FrameLoop) => {
-  const area = loop.current()?.regions.taskGroupArea
+  const area = loop.current()?.regions.taskGroupLanes
   if (area === undefined) throw new Error('premise: a frame has run')
   return area
 }

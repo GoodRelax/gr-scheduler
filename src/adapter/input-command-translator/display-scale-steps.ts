@@ -69,8 +69,8 @@ function centerOf(area: ScreenRect): { readonly x: number; readonly y: number } 
 
 // Spec: FR-039, DS-9
 /** @purity pure */
-function taskGroupAreaWidthAt(context: InputContext, afterRegions: ScreenRegions): number {
-  return context.regions.taskGroupArea.width + context.regions.taskGroupPanel.width - afterRegions.taskGroupPanel.width
+function taskGroupLanesWidthAt(context: InputContext, afterRegions: ScreenRegions): number {
+  return context.regions.taskGroupLanes.width + context.regions.taskGroupPanel.width - afterRegions.taskGroupPanel.width
 }
 
 // Spec: FR-039, DS-1, IMPS-1234, IMPS-1255, IMPS-1256, IMPS-1257
@@ -85,11 +85,11 @@ function displayScaleWrites(
   const before = displayRatioOf(settings)
   const after = displayRatioOf({ ...settings, displayScaleRatio: next })
   if (!(before > 0) || !(after > 0)) return [scale]
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   const { x: centerX, y: centerY } = centerOf(area)
   const seat = scrolledAnchor(context, 0, 0)
   const afterRegions = regionsAtDisplayScale(context.regions, settings, next, (context.document.scheduleData.taskGroups ?? []).length)
-  const day = dayAnchorAt(context, centerX - taskGroupAreaWidthAt(context, afterRegions) / 2 / (after / before))
+  const day = dayAnchorAt(context, centerX - taskGroupLanesWidthAt(context, afterRegions) / 2 / (after / before))
   const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
   // Trap: ask PI-5 at the new ratio; the band is not linear in it, so no arithmetic answers.
   const on = zoomOnScreen(context)
@@ -105,7 +105,7 @@ function displayScaleWrites(
   const row =
     landed === null || topEdge === null
       ? null
-      : taskGroupAnchorIn(afterTaskGroups, topEdge + (landed - centerOf(afterRegions.taskGroupArea).y), seat)
+      : taskGroupAnchorIn(afterTaskGroups, topEdge + (landed - centerOf(afterRegions.taskGroupLanes).y), seat)
   return [
     scale,
     ...unstoredZoomWrites(context),

@@ -323,7 +323,7 @@ export function taskGroupGrabFollow(input: PointerInput, context: InputContext):
   // Why: a caller that does not record the carry cannot hold it (as `paletteFollow` refuses).
   if (taskGroupId === null || press.isTaskGroupGrabCarried === undefined) return UNASSIGNED
   if (!isTaskGroupGrabCarried(press, input)) return UNASSIGNED
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   return acted({
     kind: 'followTaskGroupGrab',
     taskGroupId,

@@ -232,7 +232,7 @@ const bodyOfTheBar = (loop: FrameLoop): Point => {
 }
 
 const emptyCanvas = (loop: FrameLoop): Point => {
-  const area = loop.current()!.regions.taskGroupArea
+  const area = loop.current()!.regions.taskGroupLanes
   return { x: area.x + area.width - 4, y: area.y + area.height - 4 }
 }
 

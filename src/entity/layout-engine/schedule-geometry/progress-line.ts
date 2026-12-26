@@ -51,25 +51,25 @@ export function progressLineOf(inputs: GeometryInputs): Path {
 
   const baseX = statusLineXOf(inputs, statusDate)
   const half = layout.rectangleHeight / 2
-  // Why: bucketed by task group and lane: by task group alone each lane rescans its task group, quadratic once Tasks overlap (NFR-013).
-  const byLane = new Map<string, TaskPlacement[][]>()
+  // Why: bucketed by task group and Stack Tier: by task group alone each Stack Tier rescans its task group, quadratic once Tasks overlap (NFR-013).
+  const byStackTier = new Map<string, TaskPlacement[][]>()
   for (const placed of layout.placements) {
-    const lanes = byLane.get(placed.taskGroupId) ?? []
-    const held = lanes[placed.stack] ?? []
+    const stackTiers = byStackTier.get(placed.taskGroupId) ?? []
+    const held = stackTiers[placed.stack] ?? []
     held.push(placed)
-    lanes[placed.stack] = held
-    byLane.set(placed.taskGroupId, lanes)
+    stackTiers[placed.stack] = held
+    byStackTier.set(placed.taskGroupId, stackTiers)
   }
 
   const points: Point[] = [point(baseX, first.y - settings.progressLineOverhang)]
   for (const taskGroup of layout.taskGroups) {
-    const lanes = byLane.get(taskGroup.taskGroupId)
-    // Trap: sort by top, not lane index: with S-58 'up' the index descends in y and the line zig-zags.
-    const lanesByTop = taskGroup.stackTops
-      .map((top, lane) => ({ top, lane }))
+    const stackTiers = byStackTier.get(taskGroup.taskGroupId)
+    // Trap: sort by top, not Stack Tier index: with S-58 'up' the index descends in y and the line zig-zags.
+    const stackTiersByTop = taskGroup.stackTops
+      .map((top, stackTier) => ({ top, stackTier }))
       .sort((a, b) => a.top - b.top)
-    for (const { top, lane } of lanesByTop) {
-      const x = leftmostVertexXOf(inputs, lanes?.[lane] ?? [], statusDate)
+    for (const { top, stackTier } of stackTiersByTop) {
+      const x = leftmostVertexXOf(inputs, stackTiers?.[stackTier] ?? [], statusDate)
       points.push(point(x ?? baseX, top + half))
     }
   }

@@ -856,7 +856,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**"
+      "ja": "発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**。キーが無い文書を開くとき、`GRS` は 4 つの配列の `uid` の最大をこの値にする（表 T-239 の `TC-2`）"
      },
      "schemaNote": {
       "en": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening."
@@ -5083,7 +5083,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）"
+      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）。**省いたタスクは `'rectangle'` で描く**"
      },
      "schemaNote": {
       "en": "The shape of the Plan Bar and the Actual Bar of a task that is not a milestone. \"dumbbell\": a thin line with a dot at each end."
