@@ -432,13 +432,13 @@ function findingTaskText(taskUid: number, language: DisplayLanguage, times: Show
   return filled(wordOf(TASK_WITH_UID_WORD, language), { uid: taskUid, name: name === '' ? wordOf(NO_NAME_WORD, language) : name })
 }
 
-// Spec: FV-16, PR-42
+// Spec: FV-16, IMPS-350, IMPS-352, IMPS-360, IMPS-361, TX-10
 // Why: the values hold no lag format (the Agent API answers them as they are), so the format is read off the dependency.
 /** @purity pure */
 function findingLagText(one: ShownFinding, linkLag: number, language: DisplayLanguage, times: ShownTimesAndTasks): string {
   const { predecessorUid, linkType } = one.values
-  const links = (times.tasks.get(one.taskUid)?.predecessorLinks ?? []).filter((link) => link.predecessorUid === predecessorUid && link.type === linkType)
-  const held = links.find((link) => link.linkLag === linkLag) ?? links[0]
+  const held = times.tasks.get(one.taskUid)?.predecessorLinks?.find(/** @purity pure */ (link) =>
+    link.predecessorUid === predecessorUid && link.type === linkType && (link.linkLag ?? 0) === linkLag)
   if (held === undefined) return ''
   const text = lagText(times.project, { ...held, linkLag }, times.isTimeOfDayVisible ? times.dates.instantOf : null)
   return Number.isFinite(Number(text)) ? filled(wordOf(LAG_DAYS_WORD, language), { lag: text }) : text
@@ -453,14 +453,13 @@ function findingValueText(one: ShownFinding, key: string, language: DisplayLangu
   }
   const dateColumn = FINDING_DATE_COLUMNS.get(key)
   if (dateColumn !== undefined) return findingDateText(one, key, dateColumn, times)
+  if (key === 'linkLag') return findingLagText(one, typeof value === 'number' ? value : 0, language, times)
   if (typeof value !== 'number') return ''
   switch (key) {
     case 'percentComplete':
       return percentText(value)
     case 'linkType':
       return LINK_TYPE_ABBREVIATIONS.get(value) ?? String(value)
-    case 'linkLag':
-      return findingLagText(one, value, language, times)
     default:
       return findingTaskText(value, language, times)
   }

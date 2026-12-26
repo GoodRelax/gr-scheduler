@@ -195,19 +195,19 @@ const NAMES: Readonly<Record<Language, readonly (readonly [number, string])[]>> 
 
 const SUBJECT = 9
 
-const lagLink = (linkLag: number, lagFormat: number) => ({ predecessorUid: 3, type: FS, linkLag, lagFormat })
+const lagLink = (linkLag: number | null, lagFormat: number) => ({ predecessorUid: 3, type: FS, ...(linkLag === null ? {} : { linkLag }), lagFormat })
 
-function scheduleIn(language: Language, link = lagLink(TWO_DAYS, 7), renamed: Readonly<Record<number, string>> = {}): ScheduleData {
+function scheduleIn(language: Language, link = lagLink(TWO_DAYS, 7), renamed: Readonly<Record<number, string>> = {}, otherLinks: readonly object[] = []): ScheduleData {
   return {
     scheduleDataTimeZone: { utcOffset: '+00:00' },
-    project: { minutesPerDay: 480 },
+    project: { minutesPerDay: 480, minutesPerWeek: 2400 },
     tasks: NAMES[language].map(([uid, name]) => ({
       uid,
       name: renamed[uid] ?? name,
       start: S('03-01'),
       finish: F('03-31'),
       milestone: false,
-      ...(uid === SUBJECT ? { predecessorLinks: [link] } : {}),
+      ...(uid === SUBJECT ? { predecessorLinks: [...otherLinks, link] } : {}),
     })),
   } as unknown as ScheduleData
 }
@@ -253,25 +253,48 @@ describe('T-751 -- every finding with values reads as the sentence the owner acc
   }
 })
 
-// Spec: T-751, FV-16, PR-42, IMPS-350, TX-3, TX-7, TX-10, SQ-1
+// Spec: T-751, FV-16, IMPS-350, IMPS-352, IMPS-360, IMPS-361, TX-3, TX-7, TX-10, SQ-1
 describe('T-751 -- the kinds of value', () => {
   const lagged = toldOf('planDatesViolateDependency')
   const told = (language: Language, link: ReturnType<typeof lagLink>, isTimeOfDayVisible = false): string =>
-    reasonsOf(language, reportOf({ ...lagged, values: { ...lagged.values, linkLag: link.linkLag } }), scheduleIn(language, link), isTimeOfDayVisible)[0] ?? ''
+    reasonsOf(language, reportOf({ ...lagged, values: { ...lagged.values, linkLag: link.linkLag ?? null } }), scheduleIn(language, link), isTimeOfDayVisible)[0] ?? ''
 
   it.each([
     ['a lag in days', lagLink(TWO_DAYS, 7), 'ラグ: 2日、', 'Lag: 2d;'],
     ['a lead', lagLink(-TWO_DAYS, 7), 'ラグ: -2日、', 'Lag: -2d;'],
     ['a zero lag', lagLink(0, 7), 'ラグ: 0日、', 'Lag: 0d;'],
+    ['a zero lag typed in hours', lagLink(0, 5), 'ラグ: 0日、', 'Lag: 0d;'],
+    ['an empty lag', lagLink(null, 7), 'ラグ: 0日、', 'Lag: 0d;'],
     ['a lag in hours', lagLink(1800, 5), 'ラグ: 3h、', 'Lag: 3h;'],
-  ] as const)('%s is written as the Lag field of the Properties Panel writes it', (_name, link, ja, en) => {
+    ['a lag in minutes', lagLink(300, 3), 'ラグ: 30m、', 'Lag: 30m;'],
+    ['a lag in elapsed days', lagLink(28800, 8), 'ラグ: 2ed、', 'Lag: 2ed;'],
+    ['a lag in weeks', lagLink(24000, 9), 'ラグ: 1w、', 'Lag: 1w;'],
+  ] as const)('%s in a document that shows no time of day', (_name, link, ja, en) => {
     expect(told('ja', link)).toContain(ja)
     expect(told('en', link)).toContain(en)
   })
 
-  it('a document that shows the time of day tells the time of each date and spells the lag as TX-10', () => {
+  it.each([
+    ['whole days', lagLink(TWO_DAYS, 7), '2d'],
+    ['days and hours', lagLink(6000, 7), '1d 2h'],
+    ['a zero lag', lagLink(0, 7), '0h'],
+    ['an empty lag', lagLink(null, 7), '0h'],
+  ] as const)('%s in a document that shows the time of day is spelled as TX-10 in both languages', (_name, link, spelled) => {
+    expect(told('ja', link, true)).toContain(`ラグ: ${spelled}、`)
+    expect(told('en', link, true)).toContain(`Lag: ${spelled};`)
+  })
+
+  it.each([
+    ['another type', { predecessorUid: 3, type: SS, linkLag: TWO_DAYS, lagFormat: 5 }],
+    ['another lag', { predecessorUid: 3, type: FS, linkLag: 1800, lagFormat: 5 }],
+    ['another predecessor', { predecessorUid: 5, type: FS, linkLag: TWO_DAYS, lagFormat: 5 }],
+  ] as const)('a dependency of %s standing first does not lend its lag format', (_name, other) => {
+    const schedule = scheduleIn('en', lagLink(TWO_DAYS, 7), {}, [other])
+    expect(reasonsOf('en', reportOf(lagged), schedule)).toEqual([lagged.en])
+  })
+
+  it('a document that shows the time of day tells the time of each date', () => {
     const text = told('en', lagLink(TWO_DAYS, 7), true)
-    expect(text).toContain('Lag: 2d;')
     expect(text).toContain('Planned Start: 2027/03/04 8:00;')
     expect(text).toContain('Planned Finish: 2027/03/10 17:00;')
   })
@@ -291,6 +314,12 @@ describe('T-751 -- the kinds of value', () => {
     expect(reasonsOf('en', dangling, scheduleIn('en'))[0]).toContain('(Predecessor: (No name) (UID 77))')
   })
 
+  it.each(LANGUAGES)('%s: a finding with no value is the aspect word alone, with no brackets', (language) => {
+    const one = toldOf('selfDependency')
+    const aspect = one[language].slice(0, one[language].lastIndexOf(language === 'ja' ? '（先行' : ' (Predecessor'))
+    expect(reasonsOf(language, reportOf({ ...one, values: {} }), scheduleIn(language))).toEqual([aspect])
+  })
+
   it('a value with no item name in the table is left out instead of showing its key', () => {
     const one = toldOf('selfDependency')
     expect(reasonsOf('en', reportOf({ ...one, values: { ...one.values, notInTheTable: 1 } }), scheduleIn('en'))).toEqual([one.en])
@@ -300,7 +329,24 @@ describe('T-751 -- the kinds of value', () => {
 const tableKeys = (): readonly string[] =>
   specTable('T-751').rows.flatMap((row) => [...(row.by['値の鍵'] ?? '').matchAll(/`([^`]+)`/g)].map((found) => found[1] ?? ''))
 
-// Spec: T-751, AV-9, AV-25
+const codesIn = (cell: string): readonly string[] => [...cell.matchAll(/`([^`]+)`/g)].map((found) => found[1] ?? '')
+
+// Spec: T-752
+describe('T-752 -- the order of the items', () => {
+  const orders = specTable('T-752').rows.flatMap((row) =>
+    codesIn(row.by['観点'] ?? '').map((aspectRow) => ({ aspectRow, keys: codesIn((row.by['項目の並び（値の鍵、左から）'] ?? '').split('（')[0] ?? '') })))
+
+  it('the table orders every finding reason the sentences cover', () => {
+    expect([...new Set(orders.map((one) => one.aspectRow))].sort()).toEqual([...new Set(TOLD.map((one) => findingRowOf(one.findingReason)))].sort())
+  })
+
+  it.each(TOLD.map((one) => [one.findingReason, one] as const))('%s tells its items in the order of the table', (reason, one) => {
+    const keys = orders.find((order) => order.aspectRow === findingRowOf(reason))?.keys
+    expect(Object.keys(one.values).filter((key) => key !== 'milestone')).toEqual(keys)
+  })
+})
+
+// Spec: T-751, T-752, AV-9, AV-25
 describe('T-751 -- the documents the diagnosis is measured on', () => {
   const reports = SEEDS.map((seed) => {
     const { scheduleData, documentSettings } = seededDocument(seed)
