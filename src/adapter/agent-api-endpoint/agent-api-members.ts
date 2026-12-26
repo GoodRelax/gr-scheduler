@@ -362,13 +362,48 @@ export type PageOpeningOutcome =
     }
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
+// Spec: AV-42
+export type DocumentPartName =
+  | 'documentSettings'
+  | 'changeLogEntries'
+  | 'sourceFormat'
+  | 'importedTopTaskOutlineLevel'
+  | 'mspdiImportCount'
+  | 'lastMspdiImport'
+  | 'highestIssuedUid'
+  | 'calendars'
+  | 'passthroughCalendars'
+  | 'tasks'
+  | 'passthroughTasks'
+  | 'resources'
+  | 'passthroughResources'
+  | 'assignments'
+  | 'passthroughAssignments'
+  | 'taskGroups'
+  | 'baselineTasks'
+  | 'highlightBoxes'
+  | 'commentBoxes'
+
+// Spec: AV-43
+export type DelayDiagnosisPartName =
+  | 'findings'
+  | 'bottlenecks'
+  | 'endTaskDelays'
+  | 'diagnosisBlockers'
+  | 'diagnosisMarks'
+  | 'finishedDelayContributions'
+  | 'derivedParentTasks'
+  | 'delays'
+  | 'fixProposals'
+  | 'fixLog'
+
 // Spec: T-107
 export interface AgentApi {
   readonly pageAgentApiVersion: string
   readonly newestKnownGrsJsonVersion: string
 
   /** @purity semi-pure-mutable */
-  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument
+  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly DocumentPartName[]): ScheduleDocument
   /** @purity semi-pure-mutable */
   readStamp(): DocumentStamp
   /** @purity semi-pure-mutable */
@@ -380,7 +415,7 @@ export interface AgentApi {
   /** @purity semi-pure-mutable */
   readDrawnTasks(): DrawnTasks
   /** @purity semi-pure-mutable */
-  readDelayDiagnosis(parts: readonly string[], limit: number): DelayDiagnosisReport
+  readDelayDiagnosis(parts: readonly DelayDiagnosisPartName[], limit: number): DelayDiagnosisReport
 
   /** @purity non-pure */
   applyCommands(request: WriteRequest): WriteOutcome
@@ -468,6 +503,7 @@ export interface AgentApiWiring {
     | ((incoming: Document, reading: HandedFormatReading, onAsked: (asked: AskedSurface) => void) => Promise<ImportLanding>)
     | undefined
   readonly shownTasks: ShownTasksHolder | undefined
+  readonly readNewTaskGroupId: () => string
   // Why: optional, unlike its siblings: the log is a screen value of the report window, and a page with no window has written none, so an absent source reads as an empty log.
   readonly delayFixLog?: DelayFixLogSource | undefined
   // Why: optional: absent, the holder is stepped through the same use case; the shell's steps also land the screen (FR-100).
@@ -795,9 +831,9 @@ function focusTaskThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, taskU
     return { isAccepted: false, refusal: { ...refusal, missingTaskUids: [taskUid] } }
   }
 
-  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupArea, task.grs.taskGroupId)
+  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupLanes, task.grs.taskGroupId)
   const target = { kind: 'task', taskUid } as const
-  const plan = searchJumpWrites(snapshot.document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupArea, target))
+  const plan = searchJumpWrites(snapshot.document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupLanes, target))
   const commands = [...(wiring.shownTasks?.jumpViewWrites(taskUid) ?? []), ...searchJumpCommands(plan, frame.unstoredZoom ?? null)]
   // Why: WS-1 gets the stamp just read: the caller named a task, not a document it read, so a concurrent edit does not refuse it.
   const written = writeThroughTheOnePath(wiring, snapshot, 'focusTask', stampOf(snapshot.document), commands)
@@ -1039,8 +1075,7 @@ function historyStepsOnHolder(wiring: AgentApiWiring): HistoryStepper {
   /** @purity non-pure */
   const replaceAt = (call: ReplacementCall, expectedStamp: DocumentStamp): ReplaceOutcome => {
     const snapshot = wiring.source.readSnapshot()
-    const input = { expectedStamp, moment: writeMomentOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName }
-    return replaceDocument({ ...input, newTaskGroupId: globalThis.crypto.randomUUID() }, wiring.holder, wiring.audience)
+    return replaceDocument({ expectedStamp, moment: writeMomentOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName, newTaskGroupId: wiring.readNewTaskGroupId() }, wiring.holder, wiring.audience)
   }
   return {
     /** @purity non-pure */
@@ -1089,7 +1124,7 @@ function planAndApply(
       historyLimits: snapshot.historyLimits,
       settingsLimits: snapshot.settingsLimits,
       defaultTaskGroupName: snapshot.defaultTaskGroupName,
-      newTaskGroupId: globalThis.crypto.randomUUID(),
+      newTaskGroupId: wiring.readNewTaskGroupId(),
       editedBy: wiring.writerName,
       updatedAt: snapshot.readAt,
       ...drawnTipsOf(snapshot),

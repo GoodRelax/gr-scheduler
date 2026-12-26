@@ -124,7 +124,7 @@ describe('IMPS-2076 -- with ten thousand lines a frame judges only the ends in v
 
   it('each frame takes exactly the lines with a placed end over the view, and the judgement matches a full one', { timeout: 120_000 }, () => {
     for (const [at, frame] of frames.entries()) {
-      const area = frame.inputs.regions.taskGroupArea
+      const area = frame.inputs.regions.taskGroupLanes
       const settings = drawnSettingsOf(frame.inputs.settings)
       const placedByUid = new Map(frame.layout.placements.map((one) => [one.taskUid, one]))
       const isOver = (uid: number): boolean => {
@@ -151,7 +151,7 @@ describe('SCN-126 -- a continuation mark the scroll brought out answers the pres
   // Why: a mark over the pinned band is cut there (IMPS-787), so the press is taken below the band, inside the lanes.
   const isOpen = (frame: DrawnPicture, line: DrawnDependency): boolean => {
     const dot = line.continuation?.dots[1]
-    const area = frame.inputs.regions.taskGroupArea
+    const area = frame.inputs.regions.taskGroupLanes
     const floor = frame.geometry.pinnedBand?.scrollTop ?? area.y
     return dot !== undefined && dot.y > floor + 10 && dot.y < area.y + area.height - 10 && dot.x > area.x + 10 && dot.x < area.x + area.width - 10
   }
@@ -174,6 +174,6 @@ describe('SCN-126 -- a continuation mark the scroll brought out answers the pres
     const rounded = (mark: DrawnDependency['continuation'] | undefined) =>
       mark === null || mark === undefined ? mark : { ...mark, dots: mark.dots.map((one) => [Math.round(one.x * 100), Math.round(one.y * 100)]) }
     expect(rounded(line.continuation)).toEqual(rounded(fullLine?.continuation))
-    expect(line.continuation!.far.isDownInTaskGroupPlace && line.continuation!.far.isAcrossInTaskGroupArea).toBe(false)
+    expect(line.continuation!.far.isDownInTaskGroupPlace && line.continuation!.far.isAcrossInTaskGroupLanes).toBe(false)
   })
 })

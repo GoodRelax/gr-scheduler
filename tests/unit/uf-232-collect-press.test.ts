@@ -44,7 +44,7 @@ const pressAt = (x: number, y: number, extra: Partial<PointerInput> = {}): Point
 })
 
 const BAR = centerOf(barOf(SCENE, 1))
-const AREA = SCENE.context.regions.taskGroupArea
+const AREA = SCENE.context.regions.taskGroupLanes
 // Why: the bottom-right corner of the Task Group Lanes, below every bar of the scene.
 const EMPTY_LANE = { x: AREA.x + AREA.width - 4, y: AREA.y + AREA.height - 4 }
 const HEADER = { x: 10, y: 10 }
@@ -77,7 +77,7 @@ describe('collectPress: the press a pointer-down hands to the gesture (CS-2, tab
   })
 
   it('PTD-5: a press on an empty lane with nothing armed hits nothing and takes press row PTD-5', () => {
-    expect(regionAtPointer(SCENE.context.regions, EMPTY_LANE.x, EMPTY_LANE.y)).toBe('taskGroupArea')
+    expect(regionAtPointer(SCENE.context.regions, EMPTY_LANE.x, EMPTY_LANE.y)).toBe('taskGroupLanes')
     const press = collectPress(readingsOf(), pressAt(EMPTY_LANE.x, EMPTY_LANE.y), FRAME, null)
     expect(press.hit).toBeNull()
     expect(press.pressRow).toBe('PTD-5')

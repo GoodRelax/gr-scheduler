@@ -61,7 +61,8 @@ describe('FR-155 / T-373 -- the manuscript these cases read', () => {
   })
 
   it('T-373 gives every row one of the four fix types, FA-3 alone by its content', () => {
-    for (const one of T_373.rows) {
+    // Why: a retired row keeps its id and holds no fix type (CR-919 retired FA-8 with VC-8, JDG-4786).
+    for (const one of T_373.rows.filter((row) => !(row.by['観点'] ?? '').startsWith('（欠番'))) {
       const type = (one.by['修正方法'] ?? '').trim()
       if (one.id === 'FA-3') expect(type, one.id).toContain('機械')
       else expect(FOUR_WORDS, one.id).toContain(type)

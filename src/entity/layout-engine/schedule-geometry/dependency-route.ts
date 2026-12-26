@@ -572,7 +572,7 @@ export function farEndIn(end: LinkEnd, facts: DependencyEndGeometry, area: Scree
   const top = isPinned ? area.y : floor
   const bottom = isPinned ? floor : area.y + area.height
   return {
-    isAcrossInTaskGroupArea: overlapOf(end.x, end.x + end.width, area.x, area.x + area.width) > 0,
+    isAcrossInTaskGroupLanes: overlapOf(end.x, end.x + end.width, area.x, area.x + area.width) > 0,
     isDownInTaskGroupPlace: overlapOf(end.top, end.bottom, top, bottom) > 0,
     taskGroupId: facts.taskGroupId,
     middleX: (end.x + (end.x + end.width)) / 2,
@@ -584,7 +584,7 @@ export function farEndIn(end: LinkEnd, facts: DependencyEndGeometry, area: Scree
 // Spec: EL-1
 /** @purity pure */
 export function isSeen(far: FarEndGeometry): boolean {
-  return far.isAcrossInTaskGroupArea && far.isDownInTaskGroupPlace
+  return far.isAcrossInTaskGroupLanes && far.isDownInTaskGroupPlace
 }
 
 // Spec: IMPS-316

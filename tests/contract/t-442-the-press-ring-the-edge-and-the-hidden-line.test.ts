@@ -33,7 +33,7 @@ const MARK = { scheduleCanvasElements: { isProgressStatusMarkVisible: true } }
 
 const at = (one: Stage, uid: number, grab: string): Point => {
   const frame = frameOf(one.loop)
-  return pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupArea), grab)
+  return pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), grab)
 }
 
 const actualOf = (one: Stage, uid: number) => {

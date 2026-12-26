@@ -125,7 +125,7 @@ describe('MK-2: Ctrl+wheel zooms both axes; its vertical half is the same step a
   const ctrlWheelIn = async (stage: ExportStage): Promise<void> => {
     const frame = stage.loop.current()
     if (frame === null) throw new Error('premise: the loop ran a frame')
-    const area = frame.regions.taskGroupArea
+    const area = frame.regions.taskGroupLanes
     await stage.press({
       kind: 'wheel',
       x: area.x + area.width / 2,

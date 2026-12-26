@@ -6,7 +6,9 @@
 import {
   nextIssuedUid,
   taskByUid,
+  projectOf,
   type CalendarDay,
+  type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import type { TaskGroupPlacement } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
@@ -35,7 +37,6 @@ import {
   snapMinutesOfView,
   taskGroupAtY,
   taskShapeKindOf,
-  NO_PROJECT,
   dayTextOf,
   type Armed,
   type InputContext,
@@ -43,6 +44,7 @@ import {
   type TaskShapeKind,
   type PointerPress,
   type TranslatedInput,
+  scheduleDataOf,
 } from './input-command-translator'
 
 // Spec: FR-083, IMPS-1889, IMPS-1894, SP-2, SP-3
@@ -108,19 +110,19 @@ export function commandFromParentTaskDrag(
   if (from === undefined || from.kind !== 'task' || !hasDraggedPastThreshold(press, release)) return CONSUMED_ELSEWHERE
   const into = itemAtPointer(context.geometry, release.x, release.y, grabSizesOf())?.item
   if (into === undefined || into.kind !== 'task') return CONSUMED_ELSEWHERE
-  const parent = taskByUid(context.document.scheduleData, into.taskUid)
+  const parent = taskByUid(scheduleDataOf(context), into.taskUid)
   if (parent === null) return CONSUMED_ELSEWHERE
   if (parent.milestone === true) return nothingToDo('milestoneCannotBeAParent')
   const chosen = taskUidsIn(context.selection)
   const children = chosen.includes(from.taskUid) ? chosen : [from.taskUid]
-  return parentTaskWritesOf(context.document, children, parent.uid)
+  return parentTaskWritesOf(scheduleDataOf(context), children, parent.uid)
 }
 
 // Spec: IMPS-1421, IMPS-1422, RS-95, RS-55
 // Why: only a batch names RS-95; a single child goes on to CM-105, whose HM-4 refusal stays RS-55 (hidden).
 /** @purity pure */
-function parentTaskWritesOf(document: InputContext['document'], children: readonly number[], parentUid: number): TranslatedInput {
-  const wouldFormALoop = children.length > 1 && wbsSubtreesOf(listsOf(document.scheduleData).tasks, children).has(parentUid)
+function parentTaskWritesOf(schedule: ScheduleData, children: readonly number[], parentUid: number): TranslatedInput {
+  const wouldFormALoop = children.length > 1 && wbsSubtreesOf(listsOf(schedule).tasks, children).has(parentUid)
   if (wouldFormALoop) return nothingToDo('childInBatchWouldFormALoop')
   return changed(children.map((uid): DocumentCommand => ({ type: 'editTask', taskUid: uid, set: { parentTaskUid: parentUid } })))
 }
@@ -174,7 +176,7 @@ function createdTaskWrite(context: InputContext, drag: ArmedDrag, days: DraggedD
     early: days.early,
     late: days.late,
   }
-  const span = placedTaskSpanOf(context.layout, context.document.scheduleData.project ?? NO_PROJECT, pull, isMilestone)
+  const span = placedTaskSpanOf(context.layout, projectOf(scheduleDataOf(context)), pull, isMilestone)
   const command: DocumentCommand = {
     type: 'createTask',
     ...shape,
@@ -182,7 +184,7 @@ function createdTaskWrite(context: InputContext, drag: ArmedDrag, days: DraggedD
     finish: span.finish,
     taskGroupId: days.taskGroupId,
   }
-  return changedAndCreated([[command]], { kind: 'task', uid: nextIssuedUid(context.document.scheduleData) })
+  return changedAndCreated([[command]], { kind: 'task', uid: nextIssuedUid(scheduleDataOf(context)) })
 }
 
 // Spec: CM-6, AT-100, AT-101

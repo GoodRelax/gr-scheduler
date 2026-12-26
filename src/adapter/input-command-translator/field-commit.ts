@@ -11,7 +11,6 @@ import {
   dataWallOfViewWall,
   isStoredColor,
   isTimeZoneKey,
-  standardTimeZoneKeyOf,
   timeZoneKeyOf,
   timeZoneRowOf,
   dayOf,
@@ -31,6 +30,8 @@ import {
   textOfInstant,
   textOfStartSide,
   workingCalendarOf,
+  projectOf,
+  scheduleDataZoneKeyOf,
   type CalendarDay,
   type Color,
   type CommentBox,
@@ -59,7 +60,6 @@ import {
 } from '../screen-renderer/screen-renderer'
 import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
 import {
-  NO_PROJECT,
   dayTextOf,
   milestoneGlyphOf,
   placementAt,
@@ -67,6 +67,7 @@ import {
   type InputContext,
   type PlacedPlanActual,
   settingsOf,
+  scheduleDataOf,
 } from './input-command-translator'
 import { statusLineCentered, storedZoomOf, zoomSetOf, zoomXCeiling } from './zoom-and-fit'
 
@@ -267,7 +268,7 @@ function planActualWithColumn(
     if (end === null) return null
     next = { ...task, [planActualState(task) === 'finished' ? 'actualFinish' : 'stop']: end }
   } else {
-    const day = settledDay(text, sideTextOf(schedule.project ?? NO_PROJECT, task, column))
+    const day = settledDay(text, sideTextOf(projectOf(schedule), task, column))
     if (day === undefined) return null
     next = taskWithDate(task, column, day)
   }
@@ -302,7 +303,7 @@ function taskWithDate(task: Task, column: string, day: string | null): Task {
 /** @purity pure */
 function actualEndForLength(schedule: ScheduleData, task: Task, text: string, isTimeOfDayVisible: boolean): string | null {
   if (isTimeOfDayVisible) {
-    const typed = typedLengthOf(text, minutesPerWorkingDayOf(schedule.project ?? NO_PROJECT))
+    const typed = typedLengthOf(text, minutesPerWorkingDayOf(projectOf(schedule)))
     const within = workingCalendarOf(schedule)
     const from = instantOnSide(within, task.actualStart, startSideOf(task))
     if (typed === undefined || typed === null || from === null) return null
@@ -311,7 +312,7 @@ function actualEndForLength(schedule: ScheduleData, task: Task, text: string, is
   const days = settledNumber(text)
   const from = dayOf(task.actualStart)
   if (days === undefined || days === null || from === null) return null
-  return sideTextOf(schedule.project ?? NO_PROJECT, task, 'stop')(lastDayForLength(workingCalendarOf(schedule), from, days))
+  return sideTextOf(projectOf(schedule), task, 'stop')(lastDayForLength(workingCalendarOf(schedule), from, days))
 }
 
 const PLAN_ACTUAL_COLUMNS: readonly string[] = [
@@ -379,7 +380,7 @@ function commandFromTaskColumn(
   isTimeOfDayVisible: boolean,
 ): readonly DocumentCommand[] {
   const uid = task.uid
-  const project = schedule.project ?? NO_PROJECT
+  const project = projectOf(schedule)
 
   if (PLAN_ACTUAL_COLUMNS.includes(column)) {
     const place = planActualWithColumn(schedule, task, column, text, isTimeOfDayVisible)
@@ -622,7 +623,7 @@ function commandFromDependencyColumn(
   if (column !== 'linkLag') return []
   const { predecessorUid, successorUid } = link
   if (settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) {
-    const typed = typedLengthOf(text, minutesPerWorkingDayOf(context.document.scheduleData.project ?? NO_PROJECT))
+    const typed = typedLengthOf(text, minutesPerWorkingDayOf(projectOf(scheduleDataOf(context))))
     if (typed === undefined || typed === null) return []
     const lag: Lag = { type: 'duration', minutes: typed.minutes, displayUnit: DISPLAY_UNIT_OF_LETTER[typed.unit] }
     return [{ type: 'setDependencyLag', predecessorUid, successorUid, lag }]
@@ -639,7 +640,7 @@ type DependencyKey = Extract<FieldCommit['key'], { readonly holder: 'dependency'
 
 /** @purity pure */
 function commandFromDependencyField(key: DependencyKey, text: string, context: InputContext): readonly DocumentCommand[] {
-  const dependency = taskByUid(context.document.scheduleData, key.successorUid)?.predecessorLinks?.[key.ordinal]
+  const dependency = taskByUid(scheduleDataOf(context), key.successorUid)?.predecessorLinks?.[key.ordinal]
   if (dependency === undefined) return []
   const link = { predecessorUid: dependency.predecessorUid, successorUid: key.successorUid }
   return commandFromDependencyColumn(link, key.column, text, context)
@@ -665,7 +666,7 @@ function commandFromParentTaskProgressTolerance(text: string): readonly Document
 /** @purity pure */
 function commandsFromStatusDate(text: string, context: InputContext): readonly DocumentCommand[] {
   const typed = typedDataWallTextOf(text, context)
-  const date = settledDay(typed, (day) => textOfFinishSide(day, context.document.scheduleData.project ?? NO_PROJECT))
+  const date = settledDay(typed, (day) => textOfFinishSide(day, projectOf(scheduleDataOf(context))))
   if (date === undefined) return []
   if (date === null) return [{ type: 'editProject', clear: ['/statusDate'] }]
   return [{ type: 'editProject', set: { statusDate: date } }, ...statusLineCentered(context, date)]
@@ -698,7 +699,7 @@ function commandFromInfoColumn(column: InfoColumn, text: string): readonly Docum
 /** @purity pure */
 function commandsFromStartDate(text: string, context: InputContext): readonly DocumentCommand[] {
   const typed = typedDataWallTextOf(text, context)
-  const date = settledDay(typed, (day) => textOfStartSide(day, context.document.scheduleData.project ?? NO_PROJECT, false))
+  const date = settledDay(typed, (day) => textOfStartSide(day, projectOf(scheduleDataOf(context)), false))
   return date === undefined || date === null ? [] : [{ type: 'editProject', set: { startDate: date } }]
 }
 
@@ -760,7 +761,7 @@ function commandsFromFitSpanFixed(text: string, context: InputContext): readonly
 
 /** @purity pure */
 function commandsFromShownSpanCopy(context: InputContext): readonly DocumentCommand[] {
-  const shown = shownSpanOf(context.layout, context.regions.taskGroupArea)
+  const shown = shownSpanOf(context.layout, context.regions.taskGroupLanes)
   return shown === null ? [] : [fixedFitDayRangeWrite(shown.start, shown.finish)]
 }
 
@@ -922,7 +923,7 @@ function commandFromTaskField(schedule: ScheduleData, uid: number, column: strin
                              isTimeOfDayVisible: boolean): readonly DocumentCommand[] {
   const task = taskByUid(schedule, uid)
   if (task === null) return []
-  const project = schedule.project ?? NO_PROJECT
+  const project = projectOf(schedule)
   const milestoneDay = task.milestone === true ? commandFromMilestoneDay(task, column, text, project) : null
   return milestoneDay ?? commandFromTaskColumn(schedule, task, column, text, isTimeOfDayVisible)
 }
@@ -933,7 +934,7 @@ export function commandFromFieldCommit(
   commit: FieldCommit,
   context: InputContext,
 ): readonly DocumentCommand[] {
-  const schedule = context.document.scheduleData
+  const schedule = scheduleDataOf(context)
   const dark = context.screen.themePreference === 'dark'
   // Why: the column is the key the panel drew, not worked out again here: the selection may
   // have changed between drawing and commit.
@@ -982,7 +983,7 @@ function dataWallTextOf(text: string, column: string, context: InputContext): st
 function typedDataWallTextOf(text: string, context: InputContext): string {
   const settings = settingsOf(context.document)
   const instant = settingOr(settings, 'isTimeOfDayVisible') ? typedInstantOf(text.trim()) : null
-  const data = standardTimeZoneKeyOf(context.document.scheduleData.scheduleDataTimeZone.utcOffset)
+  const data = scheduleDataZoneKeyOf(scheduleDataOf(context))
   const view = viewRegionOf(data, settings.viewTimeZone)
   if (instant === null || view === data) return text
   return textOfInstant(dataWallOfViewWall(zoneClockOf(data), zoneClockOf(view), instant))

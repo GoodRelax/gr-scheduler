@@ -124,13 +124,13 @@ const regionsOf = (
     width: screen.width,
     height: screen.height - screen.appHeaderHeight,
   }
-  const taskGroupAreaWidth =
+  const taskGroupLanesWidth =
     canvas.width -
     SETTINGS_CONSTANTS.canvasPadding -
     taskGroupPanelWidthPx -
     PROPERTIES_PANEL_WIDTH -
     screen.scrollbarThickness
-  const taskGroupAreaHeight =
+  const taskGroupLanesHeight =
     canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
   return {
     appHeader: header,
@@ -139,7 +139,7 @@ const regionsOf = (
     timeRuler: {
       x: canvas.x + taskGroupPanelWidthPx,
       y: canvas.y,
-      width: taskGroupAreaWidth,
+      width: taskGroupLanesWidth,
       height: rulerHeightPx,
     },
     propertiesPanel: {
@@ -148,11 +148,11 @@ const regionsOf = (
       width: PROPERTIES_PANEL_WIDTH,
       height: canvas.height,
     },
-    taskGroupArea: {
+    taskGroupLanes: {
       x: canvas.x + taskGroupPanelWidthPx,
       y: canvas.y + rulerHeightPx,
-      width: taskGroupAreaWidth,
-      height: taskGroupAreaHeight,
+      width: taskGroupLanesWidth,
+      height: taskGroupLanesHeight,
     },
   }
 }

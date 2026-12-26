@@ -170,7 +170,7 @@ describe('CU-3 / DC-9 -- the guide label stands down in the frame an EZ-6 tip sh
       { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 },
       settings, 0,
     )
-    const middle = { x: regions.taskGroupArea.x + regions.taskGroupArea.width / 2, y: regions.taskGroupArea.y + regions.taskGroupArea.height / 2 }
+    const middle = { x: regions.taskGroupLanes.x + regions.taskGroupLanes.width / 2, y: regions.taskGroupLanes.y + regions.taskGroupLanes.height / 2 }
     const session = sessionIn('ja', 'single-vertical')
     const resting = restingOn({ pointer: middle, hintHolderUnderPointer: { kind: 'task', taskUid: TASK.uid } })
     const moving = restingOn({ pointer: middle, hintHolderUnderPointer: { kind: 'task', taskUid: TASK.uid }, pointerRestedMs: 0 })
