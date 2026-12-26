@@ -210,7 +210,8 @@ const filter = (column: string, hiddenValues: string[], fromDate: string | null 
         ...(toDate === null ? {} : { lastDay: toDate.slice(0, 10) }),
       }
 // Spec: AM-3, AG-2
-// Spec: AV-17 (CR-919 section 5, the table of the search columns)
+// Spec: AV-17
+// Why: the table of the search columns in CR-919 section 5.
 const SEARCH_COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
   'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
   'SQ-6': 'taskGroupPath', 'SQ-10': 'isChecked', 'SQ-11': 'percentComplete', 'SQ-12': 'actualStart',
@@ -343,7 +344,8 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
   it('the rows are the rows of the two tables searchRowsOf gives, in the names of AV-40 and AV-41, and the comment box rows are not paged', () => {
     const state = searchState()
     const page = readerOf(state).readSearchRows('', false)
-    // Spec: AV-40, AV-41 (CR-919): the rows in the names of table T-400
+    // Spec: AV-40, AV-41
+// Why: the rows in the names of table T-400 (CR-919).
     const expected = searchAnswerOf(searchRowsOf(state.document.scheduleData, ''))
     expect(page.taskRows).toEqual(expected.taskRows)
     expect(page.commentBoxRows).toEqual(expected.commentBoxRows)
@@ -502,7 +504,8 @@ describe('AV-17 columns -- the task table columns, by the row ids of table T-331
     }
   })
 
-  // Spec: AV-17, JDG-3285 (CR-919 section 5): the key is the name GRS JSON stores the column by, never the row id
+  // Spec: AV-17, JDG-3285
+  // Why: the key is the name GRS JSON stores the column by, never the row id (CR-919 section 5).
   it('the keys are the stored names of the task table rows of table T-331, in the order of the table', () => {
     expect(page().columns.map((column) => column.columnKey)).toEqual(taskColumns.map((row) => SEARCH_COLUMN_KEY_OF_ROW[row.id]))
     expect(page().columns.every((column) => !/^[A-Z]{2,3}-\d+$/.test(column.columnKey))).toBe(true)

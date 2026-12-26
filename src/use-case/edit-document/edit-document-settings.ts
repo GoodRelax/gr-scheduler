@@ -413,10 +413,8 @@ const tableWindowEdited: SettingsEdit<'editTableWindow'> = (document, command) =
   return settingsPut(document, settings, withOptional(settings, 'tableWindows', isEmptyRow(windows) ? undefined : windows))
 }
 
-// Spec: CM-111, T-108
+// Spec: CM-111, CM-120, T-108
 const SETTINGS_GROUPS = setGroupsOf<EditDocumentSettingsSet>()('/scheduleCanvasElements', '/delayDiagnosisSettings')
-
-// Spec: CM-120, T-108
 const VERTICAL_ZOOM_GROUPS = setGroupsOf<EditVerticalZoomSet>()('/verticalZoom')
 
 interface SettingsContext {
@@ -530,7 +528,6 @@ const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays': ruleOf('S-487', isWholeAtLeast(0, Infinity), 'not an integer of 0 or more'),
 }
 
-// Spec: CM-120, FR-016, S-629
 const VERTICAL_ZOOM_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/verticalZoom/ratio': ruleOf('FR-016', Number.isFinite, 'zoom must be a finite number', 'CM-120'),
   '/verticalZoom/automaticallyShownDepth': ruleOf('S-629', isWholeAtLeast(1, SETTINGS_CONSTANTS.maxGroupDepth), 'not a depth of the task group tree', 'CM-120'),
@@ -591,7 +588,6 @@ const settingsEdited: SettingsEdit<'editDocumentSettings'> = (document, command,
   settingsWritten(document, command, limits, DOCUMENT_SETTINGS_WRITING)
 
 // Spec: CM-120, ZE-12, T-108
-// Why: the screen's own write of the vertical zoom: the person's inputs, the fit and the page's CM-117 to CM-119.
 /** @purity pure */
 const verticalZoomEdited: SettingsEdit<'editVerticalZoom'> = (document, command, limits) =>
   settingsWritten(document, command, limits, VERTICAL_ZOOM_WRITING)
@@ -623,7 +619,6 @@ const fitRefused: SettingsEdit<'zoomToFit'> = () =>
   refusedEdit([reject('CM-102', 'FR-055', 'the page has not drawn its screen yet, so it cannot count the fit')])
 
 // Spec: CM-117, CM-118, CM-119, ZE-12
-// Why: the page puts its own vertical zoom writes in place of CM-117 to CM-119; reaching here, no page has drawn a screen to count from.
 /** @purity pure */
 function verticalZoomRefused(row: 'CM-117' | 'CM-118' | 'CM-119'): EditResult {
   return refusedEdit([reject(row, 'ZE-12', 'the page has not drawn its screen yet, so it cannot count the vertical zoom')])

@@ -34,7 +34,7 @@ const TWENTY_TWO = '**`Agent API` は 1 つの面に 30 のメンバをフラッ
 const CALL_SHAPES_ARE_GENERATED =
   '呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない'
 
-// Spec: AM-25, AV-40 (CR-919)
+// Spec: AM-25, AV-40
 const AM_25_STATUS = 'ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す'
 const AM_25_DIAGNOSIS_ELSEWHERE = '診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す'
 const AM_25_NO_DIAGNOSIS = '遅延診断はしない'

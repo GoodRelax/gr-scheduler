@@ -651,7 +651,7 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
     ])
   })
 
-  // Spec: AV-39 (CR-919)
+  // Spec: AV-39
   it('AM-5 answers a frozen copy of the selection in the names of AV-39, keeping the order SL-7b keeps', () => {
     const one = bench()
     one.selection = selectionWith(

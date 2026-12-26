@@ -259,7 +259,7 @@ describe('table T-107 AM-25 / AM-16 and table T-332 SJ-9 -- the clauses these ca
 describe(`AM-25 readSearchRows -- ${AM_25_RETURNS}`, () => {
   it.each(['', 'ｐｍ', 'budget', 'nothing hits this'])('answers the rows searchRowsOf gives for %j', (word) => {
     const one = bench('automatic', 'automatic')
-    // Spec: AV-40, AV-41 (CR-919): the screen's rows, in the names of table T-400
+    // Why: the screen's rows, in the names of table T-400 (AV-40, AV-41, CR-919).
     expect(readSearchRowsOf(one.api, word)).toEqual(searchAnswerOf(searchRowsOf(one.state.document.scheduleData, word)))
   })
 

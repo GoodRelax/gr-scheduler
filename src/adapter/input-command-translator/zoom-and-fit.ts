@@ -98,7 +98,6 @@ export function settingsAtDepth(settings: DocumentSettings, depth: number): Docu
 
 // Spec: CM-111, CM-120, ZE-12
 // Why: only a vertical zoom step and the fit write the depth (JDG-3675); every other zoom write keeps the stored one.
-// The date axis goes in editDocumentSettings and the vertical axis in editVerticalZoom (CR-919).
 /** @purity pure */
 export function zoomSetOf(zoomX: number, zoomY: number): readonly DocumentCommand[] {
   return [
@@ -319,8 +318,7 @@ function verticalZoomToWrites(context: InputContext, targetRatio: number): reado
 }
 
 // Spec: CM-117, CM-118, CM-119, ZE-7, ZE-8, ZE-9, ZE-10, ZE-11, ZE-12
-// Why: the Agent API's vertical zoom takes the road of the vertical (+) and (-) buttons (JDG-3675), counted from the
-// screen drawn before the batch; the ZE-5 message is left out, since no person pressed (ZE-12).
+// Why: the road of the vertical (+) and (-) (JDG-3675), counted from the screen drawn before the batch, with no ZE-5 message.
 /** @purity pure */
 export function agentVerticalZoomWrites(context: InputContext, command: AgentVerticalZoomCommand): readonly DocumentCommand[] {
   if (command.type === 'verticalZoomTo') return verticalZoomToWrites(context, command.targetRatio)

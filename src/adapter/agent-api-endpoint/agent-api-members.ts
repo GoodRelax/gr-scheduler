@@ -6,9 +6,8 @@
 // docs/spec/_source/agent-api-members.json (tables T-107, T-400). Do not edit by hand; npm run gen.
 
 import type { Document, ScheduleDocument } from '../../entity/document-model/document/document'
-// Spec: AV-25 to AV-38
-// Why: the delay diagnosis types table T-400 holds against are made in the files CR-919 section 7.3 names
-// and reach this component through the entry of their own (table T-061 LR-2).
+// Spec: AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33, AV-34, AV-35, AV-36, AV-37, AV-38
+// Why: made in the files CR-919 section 7.3 names, read through the schedule entry (table T-061 LR-2).
 import {
   delayFixCommands,
   delayFixProposalRows,
@@ -522,7 +521,6 @@ export interface AgentApiWiring {
   readonly converterUrl?: string | undefined
   readonly pageFitWrites?: (() => readonly DocumentCommand[] | null) | undefined
   // Spec: CM-117, CM-118, CM-119, ZE-12
-  // Why: null when the page has not drawn its screen yet (notDrawnYet).
   readonly pageVerticalZoomWrites?: ((command: VerticalZoomCommand) => readonly DocumentCommand[] | null) | undefined
   readonly runDelayDiagnostics?: (() => void) | undefined
   // Spec: AM-33, AM-35
@@ -627,9 +625,8 @@ function documentAsRead(document: Document, includesPassthrough: unknown, taskUi
 type ColumnHeading = ReturnType<typeof taskSearchColumnHeadings>[number]
 
 // Spec: AV-17, AV-20, JDG-3285, T-331, T-347, T-371, T-374
-// Why: the screen and the stored views keep the row ids; the Agent API answers the name GRS JSON stores the column by
-// (search-table-filters.ts STORED_COLUMN_OF_ROW), the check columns isChecked, and the fix tables the field names of
-// AV-34 and AV-35 (CR-919 section 5).
+// Why: the screen and the stored views keep the row ids; the Agent API answers the GRS JSON name of each column,
+// isChecked for the check columns and the AV-34 / AV-35 field names for the fix tables (CR-919 section 5).
 const COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
   'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
   'SQ-6': 'taskGroupPath', 'SQ-7': 'text', 'SQ-8': 'taskGroupName', 'SQ-9': 'leaderTargetDay', 'SQ-10': 'isChecked',
@@ -643,7 +640,6 @@ const COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
   'FM-6': 'propertyField', 'FM-7': 'before', 'FM-8': 'after', 'FM-9': 'taskType', 'FM-10': 'fixedBy',
 }
 
-// Trap: a column with no name here would hand the AI a row id; the contract test holds every heading against this table.
 /** @purity pure */
 export function agentColumnKeyOf(column: string): string {
   return COLUMN_KEY_OF_ROW[column] ?? column
@@ -1030,8 +1026,7 @@ function isVerticalZoomCommand(command: DocumentCommand): command is VerticalZoo
 type ExpandedBatch = { readonly ok: true; readonly batch: PlannedBatch } | { readonly ok: false; readonly undrawnIndex: number }
 
 // Spec: CM-102, FR-055, CM-117, CM-118, CM-119, ZE-12
-// Why: every expansion is counted from the screen drawn before the batch, so two vertical zooms move as one and the
-// later one's ratio and depth stand; a command that changes nothing (ZE-11) plans nothing.
+// Why: each expansion counts from the screen drawn before the batch, so of two vertical zooms the later one stands.
 /** @purity semi-pure-mutable */
 function withPageExpansions(wiring: AgentApiWiring, commands: readonly DocumentCommand[]): ExpandedBatch {
   if (!commands.some((command) => command.type === 'zoomToFit' || isVerticalZoomCommand(command))) return { ok: true, batch: plannedAsSent(commands) }

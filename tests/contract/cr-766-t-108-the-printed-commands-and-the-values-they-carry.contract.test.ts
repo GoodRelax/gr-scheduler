@@ -80,7 +80,7 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
     expect(table.headings).toEqual([...T_108_HEADINGS])
   })
 
-  // Spec: CM-117 to CM-120 (CR-919)
+  // Spec: CM-117, CM-118, CM-119, CM-120
   it('it holds 53 rows, one command name each, none of the 67 retired numbers the manuscript keeps', () => {
     expect(RETIRED_IDS).toHaveLength(67)
     expect(commands).toHaveLength(53)

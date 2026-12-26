@@ -153,7 +153,7 @@ const PRINTED_VALUES = {
   pinTaskGroup: ['taskGroupId:key:TaskGroup.id:'],
   unpinTaskGroup: ['taskGroupId:key:TaskGroup.id:'],
   zoomToFit: [],
-  // Spec: CM-117 to CM-120 (CR-919)
+  // Spec: CM-117, CM-118, CM-119, CM-120
   verticalZoomIn: [],
   verticalZoomOut: [],
   verticalZoomTo: ['targetRatio:own::'],

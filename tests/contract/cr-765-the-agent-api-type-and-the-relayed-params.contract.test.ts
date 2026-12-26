@@ -135,7 +135,8 @@ describe('the AgentApi type, member by member (T-107)', () => {
     expectTypeOf<ReturnType<AgentApi['readSearchRows']>>().toEqualTypeOf<SearchWindowPage>()
     expectTypeOf<ReturnType<AgentApi['readDrawnTasks']>>().toEqualTypeOf<DrawnTasks>()
     expectTypeOf<ReturnType<AgentApi['readDelayDiagnosis']>>().toEqualTypeOf<DelayDiagnosisReport>()
-    // Spec: AM-3, AM-25, AV-42 (CR-919: parts is closed to the part names)
+    // Spec: AM-3, AM-25, AV-42
+// Why: parts is closed to the part names (CR-919).
     expectTypeOf<Parameters<AgentApi['readDocument']>>().toEqualTypeOf<
       [includesPassthrough: boolean, taskUids: readonly number[], parts: readonly DocumentPartName[]]
     >()

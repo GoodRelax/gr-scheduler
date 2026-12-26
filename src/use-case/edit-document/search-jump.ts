@@ -289,7 +289,6 @@ export function searchJumpCommands(plan: SearchJumpPlan, unstoredZoom: UnstoredZ
   const scroll = plan.scrollWrite
   if (scroll === null) return plan.showModeWrites
   if (unstoredZoom === null) return [...plan.showModeWrites, scroll]
-  // Why: the date axis rides in the jump's editDocumentSettings, the vertical axis in editVerticalZoom (CM-120, CR-919).
   const write: SettingsEdit = { ...scroll, set: { dayWidthPx: unstoredZoom.dayWidthPx, ...scroll.set } }
   return [...plan.showModeWrites, write, { type: 'editVerticalZoom', set: { verticalZoom: unstoredZoom.verticalZoom } }]
 }

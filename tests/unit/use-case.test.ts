@@ -196,7 +196,7 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(settingsOf(result.document).dayWidthPx).toBe(900)
-    // Spec: CM-120 (CR-919): the vertical zoom is written by editVerticalZoom and clamped alike
+    // Why: the vertical zoom is written by editVerticalZoom (CM-120) and clamped alike (CR-919).
     const vertical = editDocumentSettings(result.document, { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 0.0001 } } }, LIMITS)
     expect(vertical.ok).toBe(true)
     if (!vertical.ok) return
@@ -379,7 +379,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
           },
         },
       },
-      // Spec: CM-120 (CR-919)
+      // Spec: CM-120
       { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 2 } } },
     ])
     expect(plan.ok).toBe(true)
@@ -453,7 +453,7 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         type: 'editDocumentSettings',
         set: { dayWidthPx: 4 * 3.75, scrollPosition: { type: 'automatic' } },
       },
-      // Spec: CM-120 (CR-919)
+      // Spec: CM-120
       { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 4 } } },
     ])
     expect(first.ok).toBe(true)

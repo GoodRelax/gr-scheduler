@@ -1,5 +1,4 @@
-// CR-765 spec-only tests: table T-400, the value types AV-1 to AV-43 the members of T-107 hand over, and the reasons of AV-4.
-// CR-919: the names of Agent API 2.0.0, held one by one against the names the owner ruled (CR-919 sections 0.1 and 5).
+// CR-765 and CR-919 spec-only tests: table T-400, the value types AV-1 to AV-43 of T-107 in the ruled names, and AV-4.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -128,7 +127,7 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   ],
   'AV-7': [['document'], ['grsJsonText']],
   'AV-8': [['drawnTaskUids', 'filteringTableWindows']],
-  // Spec: AV-9 (JDG-3473, JDG-4396 to JDG-4398, JDG-4475, JDG-3564)
+  // Spec: AV-9, JDG-3473, JDG-4396, JDG-4397, JDG-4398, JDG-4475, JDG-3564
   'AV-9': [
     [
       'isDiagnosed',
@@ -168,7 +167,8 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   'AV-20': [['columnKey', 'text']],
   // Spec: AV-21
   'AV-21': [['isAccepted', 'savedFilePath', 'savedFileBytes', 'backupFilePath']],
-  // Spec: AV-22 (JDG-4836: no field names a retired name)
+  // Spec: AV-22, JDG-4836
+// Why: no field names a retired name.
   'AV-22': [['commandIndex', 'commandType', 'jsonPointer', 'reason', 'message', 'min', 'max']],
   // Spec: AV-23
   'AV-23': [['pageUrl', 'isPageConnected', 'isRelayUpdateRecommended', 'isPageUpdateRecommended', 'connectionRefusalReason']],
@@ -177,7 +177,8 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
     ['isAccepted', 'pageUrl', 'isPageConnected', 'isRelayUpdateRecommended', 'isPageUpdateRecommended', 'connectionRefusalReason'],
     ['isAccepted', 'refusal'],
   ],
-  // Spec: AV-25 to AV-38 (BGQA88, BGQA91, JDG-4797 to JDG-4812)
+  // Spec: AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33, AV-34, AV-35, AV-36, AV-37, AV-38
+// Why: the names of BGQA88, BGQA91 and JDG-4797 to JDG-4812.
   'AV-25': [['findingReason', 'findingType', 'fixStageIndex', 'taskUid', 'taskName', 'values', 'suggestedActualFinish']],
   'AV-26': [['taskUid', 'taskName', 'dependencyDelayMinutes', 'internalDelayMinutes', 'delayContributionMinutes', 'reachedEndTaskCount']],
   'AV-27': [['taskUid', 'taskName', 'dependencyDelayMinutes', 'internalDelayMinutes', 'delayContributionMinutes', 'reachedEndTaskCount', 'bottleneckAncestorTaskUids']],
@@ -216,7 +217,8 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   'AV-36': [['taskUid', 'propertyField']],
   'AV-37': [['key', 'word', 'predecessorUid', 'successorUid', 'dateTime', 'taskGroupName', 'after', 'commands']],
   'AV-38': [['predecessorUid', 'successorUid', 'linkType', 'linkLag']],
-  // Spec: AV-39 to AV-41 (BGQA97)
+  // Spec: AV-39, AV-40, AV-41
+// Why: the names of BGQA97.
   'AV-39': [['selectedItems', 'isInSelectionOrder']],
   'AV-40': [
     [
@@ -236,7 +238,8 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
     ],
   ],
   'AV-41': [['commentBoxId', 'text', 'taskGroupName', 'leaderTargetDay', 'taskGroupId']],
-  // Spec: AV-42, AV-43: lists of string values, no fields
+  // Spec: AV-42, AV-43
+  // Why: lists of string values, no fields.
   'AV-42': [],
   'AV-43': [],
 }
@@ -368,9 +371,8 @@ describe('T-400 fields, row by row', () => {
 describe('every row of T-400 is used by a member, and every type a member names is a row of T-400', () => {
   // Why: AV-21 is the one value no member's type names; only the relay answers it (see AV-21)
   it('the rows a member reaches, directly or through the rows it points at, are all forty-one but AV-21, which only the relay answers', () => {
-    // Temporary: AV-16 still types taskRows and commentBoxRows as SearchRows['taskRows'] / ['commentBoxRows'] (PI-1),
-    // so no member reaches AV-40 and AV-41 through a pointer. Until: the Designer points AV-16 at AV-40 and AV-41
-    // (reported from CR-919 wave B); then AV-40 and AV-41 leave this list.
+    // Temporary: AV-16 types its rows as SearchRows (PI-1), so no member reaches AV-40 and AV-41 through a pointer.
+    // Until: the Designer points AV-16 at AV-40 and AV-41 (reported from CR-919 wave B); then both leave this list.
     const notReachedYet = ['AV-21', 'AV-40', 'AV-41']
     expect([...inClosure()].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)))).toEqual(
       values.map((one) => one.id).filter((id) => !notReachedYet.includes(id)),
@@ -442,7 +444,7 @@ describe('every row of T-400 is used by a member, and every type a member names 
 
   it('every type a row of T-400 writes is another row, or points at its publishing row, or at a table that exists', () => {
     const published = specTable('T-064').rows
-    // Why: CR-919 section 0.1 item 2 of ③: a sum shape no field check can hold (DelayFixValue, SelectedItem) and the
+    // Why: CR-919 section 0.1 item 2 of (3): a sum shape no field check can hold (DelayFixValue, SelectedItem) and the
     // values map FindingValues have their shape in the meaning of the field that names them, and their name in externalTypes.
     const shapedInAField = new Set(Object.entries(MANUSCRIPT_EXTERNAL_TYPES).filter(([, note]) => /`AV-\d+` の `\w+`/.test(note.ja)).map(([name]) => name))
     const bare = new Set([...values.map((one) => one.bareName), ...shapedInAField])

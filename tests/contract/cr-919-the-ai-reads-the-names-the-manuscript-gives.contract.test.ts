@@ -1,5 +1,4 @@
-// CR-919: every answer and command name the AI reads is the name the manuscript gives (table T-400, table T-108),
-// one by one, and GRS Relay refuses a part name outside the enum of the tool input (AG-15, AV-42, AV-43).
+// CR-919: every name the AI reads is the manuscript's, one by one, and GRS Relay refuses part names outside the enum.
 
 import { readRepoFile } from '../spec-files'
 import { PassThrough } from 'node:stream'

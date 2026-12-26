@@ -40,8 +40,8 @@ const REQUEST_IS_PRINTED = [
 
 // Why: the resource holds every row of table T-108 (setTaskGroupEditPermission too -- the Agent API refuses it at run time, the resource does not hide it).
 const { commands } = printedCommands()
-// Spec: CM-120, JDG-3671, JDG-3691 (CR-919): a row the manuscript marks agent: false is a command of the screen only,
-// and leaves every shape the AI sees.
+// Spec: CM-120, JDG-3671, JDG-3691
+// Why: a row the manuscript marks agent: false is a command of the screen only and leaves every shape the AI sees.
 const SCREEN_ONLY = new Set(
   (JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'document-commands.json'), 'utf8')) as { rows: { name: string; agent?: boolean }[] }).rows
     .filter((row) => row.agent === false)

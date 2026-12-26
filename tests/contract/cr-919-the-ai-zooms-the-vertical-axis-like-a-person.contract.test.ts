@@ -1,5 +1,4 @@
-// CR-919 section 8: the AI zooms the vertical axis the way a person does (CM-117 to CM-120, ZE-7 to ZE-12),
-// and every screen road that writes the vertical zoom still lands it with the screen command CM-120.
+// CR-919 section 8: the AI zooms the vertical axis as a person does, and every screen road lands it with CM-120.
 
 import { readRepoFile } from '../spec-files'
 
