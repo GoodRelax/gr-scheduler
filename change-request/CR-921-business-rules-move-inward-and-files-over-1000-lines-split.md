@@ -1,6 +1,6 @@
 # CR-921 —— 業務の規則を内の層へ移し、1,000 行を超えるファイルを割る（仕様）
 
-> 状態: ⭐ **仕様（Designer の PR）を当て、PR 198 のレビュー（波 1 と残り）を当てた。** 手で書いた src の移しと割りは 8 節の 9 つの波（1a・1b・1c・2a・2b・2c・3a・3b・3c）の Implementer が行う。2026-12-26、Projects の Designer のスレッド。
+> 状態: ⭐ **仕様（Designer の PR）を当て、PR 198 のレビュー（波 1 と残り）を当てた。** PR 198 の 2 回目のレビュー（R1〜R6）も当てた。手で書いた src の移しと割りは 8 節の 9 つの波（1a・1b・1c・2a・2b・2c・3a・3b・3c）の Implementer が行う。2026-12-26、Projects の Designer のスレッド。
 > 枝: `claude/project-thread-aapmjk`。PR 195（`CR-919`、頭 `61ee792e`）の上に切り、レビューを受けて PR 195（`da8ef674`）・PR 193（`98c39cbc`）・PR 187（`bc20cdce`）を合わせた。波 1 を切る頭は本 PR の頭 1 つである（8 節）。develop `4771f1b4` を含む。
 > 決まり: `JDG-695`（手書きの行が 1,000 を超える src のファイルは割る。検査 100）、`JDG-4153`（コードの大きさと層の負債は β の前に直す）、`JDG-4775`（BGQA86 の問 1 の a: 1,000 行を超える 14 ファイルは全部 β の前に割る）、BGQA86 の問 4（期限切れの SHOULD 13 件は全部 β の前に直す。RVF-49 を含む）、`JDG-4294`（内の名は席が決めてよい）、`JDG-4777`（検査の基準線を問わずに上げる決まりは 2026-12-26 で終える）。**残る問いは 0。** 席が決めたことは 0 の ③（覆してよい）。
 > 新しい ID: 表 T-075 の `UF-258`〜`UF-294`（37 行）、表 T-063 の `UT-20`〜`UT-22`。当てる前（`61ee792e` の木と、開いている PR 172〜199 の枝）に、どの ID も docs・src・tests・tools に書かれていないことを `grep -rn` で確かめた。最初の版が足した `UD-6` は、レビューを受けて取り下げた（表 T-276 は 5 行のまま）。
@@ -109,9 +109,10 @@
 |:---|:---|:---|
 | 185 | `agent-api-members.ts` | 3a |
 | 187・193・195（`da8ef674`、188・190・196 を含む） | 本 PR の枝に合わせた | — |
-| 197（JDG-320） | `item-grab.ts` の `commentBoxShiftWrite`（1b が `annotation-grab.ts` へ移す範囲 586–662 の中） | 1b（PR 197 を先に入れる） |
+| 197（JDG-320、頭 `b978473b`） | `item-grab.ts` の `commentBoxShiftWrite`（1b が `annotation-grab.ts` へ移す範囲 586–662 の中）、`edit-task.ts`・`edit-document.ts`（2a の M6 の行き先） | 1b・2a（PR 197 を PR 195 の上へ載せ直して先に入れる） |
 | 199（用語） | `spec-ch5-01.md` の表 T-063（`UT-4`〜`UT-22`）、遅延診断の契約試験 4 本の引用 | 本 PR（後に入る側が解く）、3b |
 | `CR-919` の波 A・B（未着手） | 波 A: `delay-diagnostics.ts`・`delay-diagnostics-report.ts`・`delay-diagnostics-hold.ts`。波 B: `agent-api-members.ts`・`mcp-relay-server.ts`・`relayed-call.ts` | 3a・3b |
+| 201（`CR-919` の波 A、頭 `3d734d68`） | `delay-diagnostics.ts`・`delay-diagnostics-report.ts`・`delay-diagnostics-hold.ts` ほか。波 A は `UF-272` `implied-parent-derivation.ts` と `UF-258` `delay-fix-tables.ts` へ一部を先に出す見込み（頭 `3d734d68` の説明と差分には、先に出した関数はまだ無い）。`tools/generate_entity_types.py` の `FINDING_LAYERS` を広げる | 2b・3b（8 節） |
 
 ## 5. 規則の行き先（A-2・A-3、`UD-4` の範囲は `61ee792e` の行）
 
@@ -122,7 +123,7 @@
 | — | `screen-session-queries.ts`（`UF-226`） | 25–181（全部） | 読み手は `UF-292` `AdvanceScreenSession` `session-readings.ts`。残りは 5.1 の表。`UF-226` は退く | 1a |
 | M3 | `view-place.ts`（`UF-161`） | 33–228、268–275 | `UF-286` `InputCommandTranslator` `view-place-choice.ts` | 2b |
 | M4 | `delay-diagnostics-hold.ts`（`UF-233`） | 45–119 | 48–74 → `UF-287` `RunDelayDiagnostics` `held-delay-diagnosis.ts`。78–118 → `UF-194` `ScreenRenderer` `delay-diagnostics-report.ts` | 3b |
-| M5 | `document-file-flow.ts`（`UF-165`） | 書く字 226–236、272–285、332–338 → `UF-289` `DocumentCodec` `saved-file-encoding.ts`。文書の設定の既定 194–215 → `DocumentSettings` の既定の値を持つユニット（`SETTINGS_DEFAULTS` を持つ `document-settings.ts`）。直しの束 418–431 → `UF-288`、436–450 → 5.1 の表。開く流れ 627–982 → `UF-277` `SingleHtmlShell` `document-open-flow.ts`。2 つの `Adapter` の語を結ぶ `extensionOfForm`・`saveFormOfExportFormat`（183–190）と、`suggestedFileNameOf`・`chosenFileSave`・`isOverwritableOpenedFile`・`importedFormatOf`・`incomingFileOf`・`documentAsOpened` は殻に残す | 左 | 2a |
+| M5 | `document-file-flow.ts`（`UF-165`） | 書く字 226–236、272–285、332–338 → `UF-289` `DocumentCodec` `saved-file-encoding.ts`。文書の設定の既定 194–215 → `DocumentSettings` の既定の値を持つユニット（`SETTINGS_DEFAULTS` を持つ `document-settings.ts`）。直しの束が立っているかの判じ `isFixBundleStanding`（428–431）→ `UF-4` `EditHistory` `edit-history.ts`（5.1）。束の形 `LandedFixBundle`（419–423）と `HeldNow`（425）は殻に残す。436–450 → 5.1 の表。開く流れ 627–982 → `UF-277` `SingleHtmlShell` `document-open-flow.ts`。2 つの `Adapter` の語を結ぶ `extensionOfForm`・`saveFormOfExportFormat`（183–190）と、`suggestedFileNameOf`・`chosenFileSave`・`isOverwritableOpenedFile`・`importedFormatOf`・`incomingFileOf`・`documentAsOpened` は殻に残す | 左 | 2a |
 | M6 | `document-intake.ts`（`UF-243`） | 57–122、155–162 → `UF-293` `DocumentCodec` `opened-file-decoding.ts`。136–154（WBS の部分木の落とし `CD-1`）→ `UF-11` `edit-task.ts`（`DEFAULT_TASK_GROUP_NAME` は殻が引数で渡す）。`withUnusableDatesDropped` は殻が組む。`UF-243` は退く | 左 | 2a |
 | M7 | `outcome-notices-and-questions.ts`（`UF-225`） | 94–249 | `UF-288` `AdvanceScreenSession` `outcome-notice-reasons.ts`（5.1 の表）。`overwriteQuestionAskersOf` は残り、`UF-225` は `non-pure` になる | 2a |
 | M8 | `page-admission.ts`（`UF-245`） | 51–132、160–179、185–252 | `UF-290` `McpToolTranslator` `relay-page-admission.ts`。⛔ `isSameKey`（180–184、`timingSafeEqual`）は範囲の外 —— `mcp-relay-server.ts` へ移し、`pageAdmissionOf` は鍵が合ったか（真偽）を引数で受ける。ログも `mcp-relay-server.ts` へ。`UF-245` は退く | 3a |
@@ -155,6 +156,7 @@
 | M3 | `isPlaceNamed`・`timeAxisOf`・`dateAtX`・`fitZoom`・`ScreenRegions`・`Document`・`listsOf`・`settingsOf` | `ShowRange`・`ScheduleLayout`・`ScreenRegions`・`Document`・`EditDocument` | 変えずに移す（辺は今ある） |
 | M3 | `isSameData`・`FrameEnvironment`・`isSameEnvironment`（`withViewPlace`・`heldFitViewOf`） | 殻 | 殻に残す —— 前と同じ値かを比べて作り直しを省く関数 |
 | M3 | `ScrollPlace`・`ViewPlace`・`ViewSettings`・`NOT_STORED_ZOOM`・`NOT_STORED_FIT_BOUNDS` | 殻（範囲の外） | 定義を移す —— `UF-286` に置く |
+| M3 | `NOT_STORED_STARTUP_MARGIN_TERMS`（`startupMarginPx`） | 生成器 `tools/generate_entity_types.py`（3983 行）が `view-place.ts` に書く定数 | 定義を移す —— 波 2b が生成器の書き先を `view-place-choice.ts` に変え、`npm run gen` で書き直す。手で写さない |
 | M4 | `delayDiagnosisOf`・`Document`・`FixLogRow`・`HeldDelayDiagnostics`（48–74） | `RunDelayDiagnostics`・`Document`・`Schedule`・殻 | 行き先が名の持ち主 —— `UF-287` は `RunDelayDiagnostics`。`HeldDelayDiagnostics` の定義も `UF-287` へ |
 | M4 | `DelayDiagnosticsReportWindow`・`IconId`・`DisplayLanguage`・`DelayFixTables`・`DELAY_DIAGNOSTICS_REPORT_SURFACE`（78–118） | `ScreenRenderer`・殻の別名 | 行き先が名の持ち主 —— `UF-194` へ。入口の ID 2 つ（`RE_DIAGNOSE_ENTRY`・`DELAY_DIAGNOSTICS_ENTRY`）の定義も移す |
 | M4 | `reportHeldOf` の `settingsOf(document)` | `EditDocument`・`Document`（`ScreenRenderer` から辺が無い） | 引数 —— 文書の設定を殻が渡す |
@@ -163,13 +165,18 @@
 | M5 | `PAGE_BUILT_AT`・`GREATEST_KNOWN_SCHEMA_VERSION`（`writtenVersions`） | 殻の定数 | 引数 |
 | M5 | `ExportFormatId`（`saveFormOfExportFormat`）・`SaveFileForm`（`extensionOfForm`） | `ScreenRenderer`・`FileGateway`（同じ層、辺が無い） | 殻に残す —— 2 つの `Adapter` の語を結ぶ写し（7 節に数える） |
 | M5 | `firstRefusedFixRow` の `editDocument`・`delayFixCommands`・`DelayFixTelling`・`DEFAULT_TASK_GROUP_NAME`・`noticeReasonOfRefusals` | `EditDocument`・`Schedule`・`ScreenRenderer` | 引数 —— `UF-288` は断られた行と断り（`Refusal`、`EditDocument` の型）から告げる理由を返す。`editDocument` で当てて最初に断られる行を探す 8 行は殻に残す（文書と画面の語の両方を読む結線） |
+| M5 | `isFixBundleStanding` の `HeldNow`（`DocumentFileFlowHands['readHeld']`）・`Document`・`LandedFixBundle` | 殻の手の形・`Document`（`AdvanceScreenSession` から辺が無く、`EditDocument` も `Document` の型を公開しない） | 引数 —— 取り消しの履歴の判じ（`RW-16`）は告げる理由を選ぶ `UF-288` の役でない（`UD-1`）。行き先は `UF-4` `EditHistory`（Entity、`edit-history.ts`）とし、手の型に依らない形（済んだ手の並び・今の値・前の値・後の値・手から値を読む関数）で受ける。殻は `held.history` と `held.document` と束の 2 つの文書を渡す（辺 `SingleHtmlShell` → `EditHistory` は今ある）。`LandedFixBundle` は殻の保持の形なので残す |
+| M5 | `WriteMoment`・`ExportedText`（`exportedText`） | 殻（`document-file-flow.ts` の 259–268 行、範囲の外） | 定義を移す —— 欄だけの形なので `UF-289` に置き、殻は読み返す |
+| M5 | `GREATEST_KNOWN_SCHEMA_VERSION`（`projectIdentityFromText`） | 殻の定数 | 引数 —— `writtenVersions` と同じく殻が渡す |
 | M6 | `DEFAULT_TASK_GROUP_NAME` | `ScreenRenderer` | 引数 —— `UF-11` は名を引数で受ける |
 | M7 | `Refusal` | `EditDocument` | 変えずに移す（辺は今ある） |
 | M7 | `PlanRefusal`・`ReplacementRefusal`（`reasonOfWriteRefusal`） | `ApplyDocumentChange` | ⭐ 辺を足す —— `AdvanceScreenSession` → `ApplyDocumentChange`（本 PR の `components.json`） |
 | M7 | `ImportRefusalRow`・`StartupNoticeReason`（`NoticeReason` の部分の型） | 殻（`frame-loop.ts`） | 定義を移す —— `UF-288` に置き、殻は読み返す |
 | M7 | `noWorkingWeekdayReason` の `Document`・`hasNoWorkingWeekday` | `Document`・`ValidateImportedDocument`（辺が無い） | 引数 —— 殻が `hasNoWorkingWeekday(document)` の真偽を渡す |
-| M7 | `grsResetEntryPressedOf`・`discardQuestionOf` の `Document` | `Document`（辺が無い） | 引数 —— 殻が文書から読む値（変わったか）を渡す |
+| M7 | `grsResetEntryPressedOf`・`discardQuestionOf` の `Document` | `Document`（辺が無い） | 引数 —— 2 つが文書から読むのはプロジェクトの題（`scheduleData.project?.title`）だけなので、殻が題（字か `null`）を渡す |
 | M7 | `SpentEntranceSituation`（`NOTICE_REASON_OF_SPENT_ENTRANCE`）・`InputAction`（`changeQuestionRaisedBy`） | `InputCommandTranslator` | 定義を移す —— 2 つは `InputCommandTranslator` の `UF-259` `icon-entry-commands.ts` へ（辺 `InputCommandTranslator` → `AdvanceScreenSession`・`EditDocument`・`Document` は今ある）。2a は 1b の後 |
+| M7 | `changeQuestionRaisedBy` の `Document`・`confirmationOwedBy` | `Document`・`EditDocument` | 変えずに移す —— 行き先の `InputCommandTranslator`（`UF-259`）は `Document`・`EditDocument` への辺を持つので、文書を受けて `confirmationOwedBy` を呼ぶ形を保つ |
+| M7 | 範囲の外（1–93 行）の `CONFIRMATION_MANNER`・`ConfirmationQuestion`・`DISCARD_QUESTION`・`GRS_RESET_QUESTION`・`NOTICE_REASON_OF_WRITE_REFUSAL`・`RefusalSituation` | 殻 | 定義を移す —— 範囲と一緒に `UF-288` へ移す。殻のほかのファイルが読む `CONFIRMATION_MANNER` は、`AdvanceScreenSession` の入口から読み直す。`UF-259` の `changeQuestionRaisedBy` も同じ入口から読む（辺 `InputCommandTranslator` → `AdvanceScreenSession` は今ある）。`NOTICE_REASON_OF_FILE_FAULT`（`FileGateway` の失敗の理由が鍵）は範囲が読まないので殻に残す |
 | M7 | `RasterFaultReason`（`NOTICE_REASON_OF_RASTER_FAULT`） | `ImageExporter`（`AdvanceScreenSession` から読めない。`ImageExporter` → `AdvanceScreenSession` の辺も無い） | 殻に残す —— 鍵と値が別の層の語の 5 行の表（7 節に数える） |
 | M7 | `MergeCandidateLine`（`mergeCandidateLineOf`）・`MappingRefusal` | 殻の別名（元は `ScreenRenderer` の `ScreenViewReadings`・`ImportDocument`） | 殻に残す —— `mergeCandidateLineOf` は `ScreenRenderer` の型を返すので `AdvanceScreenSession` へ出せない。`MappingRefusal` は型の別名で関数でない |
 | M8 | `isSameKey`（`timingSafeEqual`） | `node:crypto` | 殻に残す —— `mcp-relay-server.ts` へ。`pageAdmissionOf` は真偽を引数で受ける |
@@ -183,7 +190,7 @@
 |:---|:---|:---|
 | `delay-diagnostics-report.ts`（1,640） | 883–1641 → `UF-258` `delay-fix-tables.ts` | 3b |
 | `input-command-translator.ts`（1,461） | 793–933、1166–1318、1515–1536 → `UF-259` `icon-entry-commands.ts`。961–1165 → `UF-260` `pointer-commands.ts`。504–697 → `UF-261` `scroll-anchors.ts` | 1b |
-| `properties-panel.ts`（2,592） | 2 つ以上の欄のファイルが読む手伝い（713–727、832–836、1426–1433、1713–1715 ほか）は残す（8 節の波 1c の指示）。430–473、629–880 → `UF-262` `task-fields.ts`。886–1105 → `UF-263` `dependency-fields.ts`。1339–1696、1932–1991 → `UF-264` `document-settings-fields.ts`。1697–1931 → `UF-265` `time-zone-fields.ts`。1992–2304 → `UF-266` `read-only-settings-fields.ts`。2305–2509 → `UF-267` `color-fields.ts` | 1c |
+| `properties-panel.ts`（2,592） | 2 つ以上の欄のファイルが読む手伝い（713–727、832–836、1426–1433、1713–1715 ほか）は残す（8 節の波 1c の指示）。430–473、629–880 → `UF-262` `task-fields.ts`。886–1105 → `UF-263` `dependency-fields.ts`。1339–1696、1932–1991 → `UF-264` `document-settings-fields.ts`。1697–1931 → `UF-265` `time-zone-fields.ts`。1992–2272 → `UF-266` `read-only-settings-fields.ts`（全部の欄を並べる `settingsFields`（2273–2304）は残す）。2305–2509 → `UF-267` `color-fields.ts` | 1c |
 | `dom-screen-surface.ts`（1,531） | 136–669 → `UF-268` `shared-styles-drawing.ts`。1383–1531 → `UF-269` `transient-cues-drawing.ts` | 1c |
 | `delay-diagnostics.ts`（1,440） | 721–1007 → `UF-270` `progress-validity-checks.ts`。1008–1290 → `UF-271` `bottleneck-detection.ts`。413–474、1376–1440 → `UF-272` `implied-parent-derivation.ts` | 3b |
 | `mspdi-codec.ts`（1,316） | 575–765、1076–1238 → `UF-273` `mspdi-tasks.ts`。766–892、1261–1317 → `UF-274` `mspdi-calendars.ts` | 1b |
@@ -207,10 +214,10 @@
 | まとまり（層） | ファイル | 内へ出せる関数 / 行 | 内へ出せない関数 / 行 | 行き先（出せる側） | 波 |
 |:---|---:|:---|:---|:---|:---|
 | A-2・A-3・S-3 の殻のファイル（`shown-tasks-hold`・`tool-windows-hold`・`view-place`・`delay-diagnostics-hold`・`document-file-flow`・`outcome-notices-and-questions`・`mcp-relay-server`） | 7 | 45 / 305 | 67 / 548 | 5 節と 5.1 | 1a・2a・2b・3a・3b |
-| `DomScreenSurface`（Framework） | 16 | 103 / 513 | 111 / 703 | `ScreenRenderer` の同じ画面の部品のユニット（表 T-075 の行が同じ部品を名指すもの） | 2c |
-| `DomInputSource`・`DomSvgSurface`（Framework） | 2 | 13 / 104 | 1 / 9 | `InputCommandTranslator`・`SvgRenderer` | 2c |
+| `DomScreenSurface`（Framework） | 16 | 103 / 513 | 111 / 703 | ファイルごとに 8 節の「波 2c の行き先」の表 | 2c |
+| `DomInputSource`・`DomSvgSurface`（Framework） | 2 | 13 / 104 | 1 / 9 | `input-source.ts`・`svg-surface.ts`（8 節の表） | 2c |
 | `SingleHtmlShell` の残り（Framework） | 29 | 100 / 683 | 60 / 567 | 関数が読む名の持ち主のうち、今ある辺で全部の名を読めるコンポーネント（`AdvanceScreenSession`・`EditDocument`・`InputCommandTranslator`・`ScreenRenderer` ほか） | 3c |
-| `McpRelayServer` の残り（`default-browser`・`web-socket-link`、Framework） | 2 | 0 / 0 | 4 / 54 | 無し | 無し |
+| `McpRelayServer` の残り（`default-browser`・`web-socket-link`、Framework） | 2 | 0 / 0 | 4 / 54 | BGQA102 の答え次第（8 節） | a なら無し、b か c なら 3a |
 | `FileSystemAccessFileStore`（Framework） | 1 | 11 / 54 | 0 / 0 | `FileGateway` の `UF-294` | 2b |
 | `FileGateway`・`AgentApiEndpoint` の `relayed-call`（Adapter）、`NotifyChangeWatchers`（UseCase） | 3 | 14 / 118 | 0 / 0 | `file-gateway.ts` → `UF-294` `file-gateway-results.ts`（新しい行）。`relayed-call.ts` → `UF-280`。`notify-change-watchers.ts` → `UF-25` `change-notice.ts` | 2b・3a |
 | `AgentApiEndpoint` の `agent-api-members`（Adapter） | 1 | 6 節（純粋な側 458 行） | 0 / 0 | `UF-280` | 3a |
@@ -233,12 +240,12 @@
 |:---|:---|:---|:---|:---|
 | 1a | A-2: M1・M2 と `UF-226` → `UF-292`（5.1） | `shown-tasks-hold.ts`・`tool-windows-hold.ts`・`screen-session-queries.ts`（消す）、`UF-284`・`UF-285`・`UF-292`、`notices.ts`、`field-entry.ts`・`frame-loop.ts`（移ってくる 2 つの名）、`advance-screen-session.ts`・`screen-renderer.ts` の入口、`screen-session-queries.ts` を読む 22 ファイルの import の行、`published-entries.json`（自分の名だけ）、表 T-075 の `UF-226` の行、検査 105 の名簿の 1 行、試験 | 本 PR の頭 | 7 時間 |
 | 1b | S-1・S-3 の一部: `input-command-translator.ts`・`item-grab.ts`・`import-document.ts`・`mspdi-codec.ts`・`schedule-task-figures.ts` | 左の 5 ファイル、`UF-259`〜`UF-261`・`UF-273`・`UF-274`・`UF-281`・`UF-282`・`UF-283`、試験 | 本 PR の頭、PR 197（PR 195 の上へ載せ直して先に入れる） | 7 時間 |
-| 1c | S-2: `properties-panel.ts`・`dom-screen-surface.ts`・`search-panel-drawing.ts`・`properties-panel-drawing.ts` | 左の 4 ファイル、`UF-262`〜`UF-269`・`UF-275`・`UF-276`・`UF-278`・`UF-279`、試験 | 本 PR の頭、規則 04 の 5 節の表に `src/framework/dom-screen-surface/**`（11 節） | 8 時間 |
-| 2a | A-3 の殻の側: M5・M6・M7、`document-file-flow.ts` の S-3 | `document-file-flow.ts`・`document-intake.ts`（消す）・`outcome-notices-and-questions.ts`、`UF-277`・`UF-288`・`UF-289`・`UF-293`、`edit-task.ts`、`document-settings.ts`（既定の値）、`icon-entry-commands.ts`（M7 の 2 つ）、`document-codec.ts`・`advance-screen-session.ts`・`input-command-translator.ts` の入口、`published-entries.json`（自分の名だけ）、表 T-075 の `UF-243` の行と `UF-225` の純粋性の欄、検査 105 の名簿の 2 行、試験 | 1a（入口 `advance-screen-session.ts`）、1b（`icon-entry-commands.ts`） | 9 時間 |
-| 2b | A-2 の残り: M3。RVF-49 の `file-system-access-file-store.ts`・`file-gateway.ts`・`notify-change-watchers.ts` | `view-place.ts`、`UF-286`、`file-system-access-file-store.ts`・`file-gateway.ts`・`UF-294`、`notify-change-watchers.ts`・`change-notice.ts`、`input-command-translator.ts` の入口（自分の名だけ）、`published-entries.json`（自分の名だけ）、試験 | 1b（入口 `input-command-translator.ts`） | 5 時間 |
-| 2c | RVF-49 の `DomScreenSurface` 16・`DomInputSource`・`DomSvgSurface`（7 節） | 左の 18 ファイルと、行き先の `ScreenRenderer`・`InputCommandTranslator`・`SvgRenderer` のユニット、試験 | 1c（同じ描き手）、1b（`InputCommandTranslator`） | 7 時間 |
+| 1c | S-2: `properties-panel.ts`・`dom-screen-surface.ts`・`search-panel-drawing.ts`・`properties-panel-drawing.ts`（`settingsFields` は残す） | 左の 4 ファイル、`UF-262`〜`UF-269`・`UF-275`・`UF-276`・`UF-278`・`UF-279`、試験 | 本 PR の頭、規則 04 の 5 節の表に `src/framework/dom-screen-surface/**`（11 節） | 8 時間 |
+| 2a | A-3 の殻の側: M5・M6・M7、`document-file-flow.ts` の S-3 | `document-file-flow.ts`・`document-intake.ts`（消す）・`outcome-notices-and-questions.ts`、`UF-277`・`UF-288`・`UF-289`・`UF-293`、`edit-task.ts`、`edit-history.ts`（M5 の束の判じ）、`document-settings.ts`（既定の値）、`icon-entry-commands.ts`（M7 の 2 つ）、`document-codec.ts`・`advance-screen-session.ts`・`input-command-translator.ts` の入口、`published-entries.json`（自分の名だけ）、表 T-075 の `UF-243` の行と `UF-225` の純粋性の欄、検査 105 の名簿の 2 行、試験 | 1a（入口 `advance-screen-session.ts`）、1b（`icon-entry-commands.ts`）、PR 197（`edit-task.ts`・`edit-document.ts`） | 9 時間 |
+| 2b | A-2 の残り: M3。RVF-49 の `file-system-access-file-store.ts`・`file-gateway.ts`・`notify-change-watchers.ts` | `view-place.ts`、`UF-286`、`tools/generate_entity_types.py`（`NOT_STORED_STARTUP_MARGIN_TERMS` の書き先）と生成物、`file-system-access-file-store.ts`・`file-gateway.ts`・`UF-294`、`notify-change-watchers.ts`・`change-notice.ts`、`input-command-translator.ts` の入口（自分の名だけ）、`published-entries.json`（自分の名だけ）、試験 | 1b（入口 `input-command-translator.ts`）、`CR-919` の波 A（PR 201。同じ生成器の `FINDING_LAYERS` を広げる） | 5 時間 |
+| 2c | RVF-49 の `DomScreenSurface` 16・`DomInputSource`・`DomSvgSurface`（7 節） | 左の 18 ファイルと、下の「波 2c の行き先」の表のファイル、試験 | 1c（同じ描き手）、1b（`InputCommandTranslator`） | 7 時間 |
 | 3a | 取次と Agent API: M8、MCP の答え、`agent-api-members.ts` の S-3 と RVF-49、`relayed-call.ts` の RVF-49 | `page-admission.ts`（消す）・`mcp-relay-server.ts`・`agent-api-members.ts`・`relayed-call.ts`、`UF-280`・`UF-290`・`UF-291`、`mcp-tool-translator.ts` の入口、表 T-075 の `UF-245` の行、検査 105 の名簿の 1 行、試験 | 2b、`CR-919` の波 B、PR 185 | 6 時間 |
-| 3b | 遅延診断: M4、`delay-diagnostics.ts` の S-4、`delay-diagnostics-report.ts` の S-1 | `delay-diagnostics-hold.ts`・`delay-diagnostics.ts`・`delay-diagnostics-report.ts`、`UF-258`・`UF-270`〜`UF-272`・`UF-287`、`run-delay-diagnostics.ts` の入口、試験 | 2a、`CR-919` の波 A | 6 時間 |
+| 3b | 遅延診断: M4、`delay-diagnostics.ts` の S-4、`delay-diagnostics-report.ts` の S-1 | `delay-diagnostics-hold.ts`・`delay-diagnostics.ts`・`delay-diagnostics-report.ts`、`UF-258`・`UF-270`〜`UF-272`・`UF-287`、`run-delay-diagnostics.ts` の入口、試験 | 2a、`CR-919` の波 A（PR 201。先に出した分を範囲から引く） | 6 時間 |
 | 3c | RVF-49 の `SingleHtmlShell` の残り 29 ファイル（7 節） | 左の 29 ファイルと、行き先のユニット、試験 | 2a・2b・2c（同じ入口と殻のファイル） | 9 時間 |
 
 見積もりの合計は約 64 時間（筋ごとに 1a → 2a → 3b が 22 時間、1b → 2b → 3a が 18 時間、1c → 2c → 3c が 24 時間）。最初の版の 42 時間から、RVF-49 の 61 ファイル（波 2c・3c と 2b の一部）で約 22 時間増えた。3 本を並べると、終わりは最も長い筋の 24 時間に Integrator の取り込みを足した時になる。
@@ -252,8 +259,38 @@
 **波 1c の指示**（レビューの M2・M3）:
 
 - ⭐ 2 つ以上の欄のファイル（`UF-262`〜`UF-267`）が読む手伝いは `properties-panel.ts` に残す。少なくとも `NO_ROOM_FLOOR`・`dateEntryWidthOf`・`widthOf`（713–727）、`controlInTime`（832–836）、`settingsControl`（1426–1433）、`readoutLines`（1713–1715）である。波の席は、ほかに 2 つ以上の欄のファイルが読む名を数え、残した名の一覧を報告に書く。
+- ⭐ 全部の欄を並べる `settingsFields`（2273–2304）は `properties-panel.ts` に残す（文書の設定の欄の関数 15 とタイムゾーンの欄の関数 3 を呼ぶ）。
+- ⭐ ほかの欄のファイル 1 つだけが読む名（レビューの数え方で 25）は、読み手の欄のファイルへ移す。2 つ以上が読む名は `properties-panel.ts` に残す。
 - ⛔ 欄のファイル同士は互いを読まない。欄のファイルの頂の段の初期化は、`properties-panel.ts` の名を読まない。
 - ⭐ 移した公開の名は `properties-panel.ts` から公開し直す。`dateEntryWidthOf` は残るので、`screen-renderer.ts:58` の公開と `holiday-settings.ts:22` の import は変わらない。
+
+**波 2c の行き先**（レビューの R5。内へ出せる関数の行き先のファイル）:
+
+| 元（Framework） | 行き先 |
+|:---|:---|
+| `app-header-drawing.ts` | `ScreenRenderer` `app-header-items.ts` |
+| `color-field-drawing.ts` | `ScreenRenderer` `color-fields.ts`（1c が作る） |
+| `command-palette-drawing.ts` | `ScreenRenderer` `command-palette.ts` |
+| `dom-screen-surface.ts`・`shared-styles-drawing.ts`・`transient-cues-drawing.ts` | `ScreenRenderer` `screen-surface.ts` |
+| `field-editing.ts`・`properties-panel-drawing.ts`・`assignee-choice-drawing.ts`・`two-line-choice-drawing.ts` | `ScreenRenderer` `properties-panel.ts` |
+| `holiday-settings-drawing.ts` | `ScreenRenderer` `holiday-settings.ts` |
+| `open-modals-drawing.ts` | `ScreenRenderer` `open-modals.ts` |
+| `screen-frame-drawing.ts` | `ScreenRenderer` `screen-frame.ts` |
+| `search-panel-drawing.ts`・`table-window-grid-drawing.ts`・`table-window-reading.ts` | `ScreenRenderer` `search-panel.ts` |
+| `table-filter-menu-drawing.ts` | `ScreenRenderer` `search-table-filters.ts` |
+| `table-row-window.ts` | `ScreenRenderer` `table-window.ts` |
+| `task-group-panel-drawing.ts` | `ScreenRenderer` `task-group-panel.ts` |
+| `tooltips-drawing.ts` | `ScreenRenderer` `tooltips.ts` |
+| `window-frame-drawing.ts` | `ScreenRenderer` `window-box.ts` |
+| `dom-input-source.ts` | `InputCommandTranslator` `input-source.ts` |
+| `dom-svg-surface.ts` | `SvgRenderer` `svg-surface.ts` |
+
+- ⛔ 波 2c は、3b のファイル（`delay-diagnostics-report.ts`・`delay-fix-tables.ts`）と 1a のファイル（`tool-window-arrangement.ts`・`notices.ts`）に書かない。上の表の行き先より 3b か 1a のファイルが合う関数は、元のファイルに残し、名と理由を報告に書く（3c の席か Designer が行き先を決め直す）。
+- ⭐ 行き先の関数が `ScheduleLayout`・`ScreenRegions` の名を読むときも、行き先は上の表のとおりにする（辺 `ScreenRenderer` → `ScheduleLayout`・`ScreenRegions` は今ある）。
+
+**取次の 2 ファイル**（`default-browser.ts`・`web-socket-link.ts`、BGQA102 に名を載せた）: 内へ出せる関数が 0 なので、BGQA102 の答えで波が決まる。a（今のファイルに残す）なら、どの波も触らず、仕様の例外の行に名を書く。b（写して内へ出す）か c（Framework の中で割る）なら、取次の筋の 3a が扱う（3a の見積もりに 1 時間を足す）。
+
+**波 3b の範囲の引き直し**: `CR-919` の波 A（PR 201）は、`UF-272` `implied-parent-derivation.ts` と `UF-258` `delay-fix-tables.ts` へ一部を先に出す。3b の席は、PR 201 が入った木で 6 節の `delay-diagnostics.ts`・`delay-diagnostics-report.ts` の範囲を関数の名で引き直し、`UF-272`・`UF-258` に既にある関数を範囲から引く。先に出した関数の名は PR 201 の本文か波 A の報告から写す（本 CR を書いた頭 `3d734d68` では、PR 201 の説明にも差分にも、先に出した関数はまだ無い）。
 
 **波 2c・3c の指示**: 関数ごとに 5.1 の 3 つの解き方を当てる。行き先に合うユニットが表 T-075 に無いときは、新しいファイルを作らずに止まり、BOSS-Coordinator に頼む（表 T-075 の行は Designer が足す）。内へ出せない関数は名と行と理由を報告に書く。⚠️ 移した関数に注を足して木の注の割合（検査 55、今 6,653 行で許す上限は 6,687 行）を超えるときは、基準線を上げずに BOSS-Coordinator に問う（`JDG-4777`）。
 
@@ -348,7 +385,7 @@ Feature: Moving a rule inward or splitting a file leaves every behavior unchange
 | `perf-pending.md` | `CR-921`（仕様の PR）は src に空のユニット 37 を足しただけで、フレームごとの道を変えない。測りは各波の取り込みで行う（8 節の終わりの条件の 4） |
 | 規則 04 の 5 節の表 | 「描画」の行に `src/framework/dom-screen-surface/**` を足す（波 1c の前）。毎フレーム DOM を描き、表 T-071a のキャッシュの持ち主も含むのに、検査 66 の対象に入っていない（レビューの M8） |
 | 名簿（CR の一覧） | `CR-921` を open で足す。9 つの波が当てる |
-| `handoff.md` | 波 1a・1b・1c は本 PR の頭から並べて始められる（1b は PR 197 の後）。2a は 1a と 1b の後、2b は 1b の後、2c は 1c と 1b の後、3a は 2b と `CR-919` の波 B の後、3b は 2a と `CR-919` の波 A の後、3c は 2a・2b・2c の後。図は手元で `npm run gen:components` を走らせて作り直す（辺 `AdvanceScreenSession` → `ApplyDocumentChange`） |
+| `handoff.md` | 波 1a・1b・1c は本 PR の頭から並べて始められる（1b は PR 197 の後）。2a は 1a と 1b と PR 197 の後、2b は 1b と `CR-919` の波 A（PR 201）の後、2c は 1c と 1b の後、3a は 2b と `CR-919` の波 B の後、3b は 2a と `CR-919` の波 A の後、3c は 2a・2b・2c の後。図は手元で `npm run gen:components` を走らせて作り直す（辺 `AdvanceScreenSession` → `ApplyDocumentChange`） |
 | `pending-decisions.md` | ③ の 1〜5 と 14 節の名は席が決めた（覆してよい）。7 節の「内へ出せない純粋な関数」は、各波の報告の名と数を写し、持ち主の裁定を待つ（推奨は `LY-5` の例外を認める） |
 
 ## 12. 本 CR の持ち物でない物
@@ -442,3 +479,11 @@ print('files', len(rows), file=sys.stderr)
 | 名（3 節） | 当てた（7 つ）。Low の `-drawing` 2 つも当てた。`delay-fix-tables.ts` は当てない | 14 節 |
 | 切る頭 | 当てた。PR 195・193・187 を合わせた | 8 節 |
 | PR 197・PR 199 | 1b の前提に PR 197。PR 199 は後に入る側が表 T-063 の衝突を解く | 4 節、8 節 |
+| 2 回目 R1（`isFixBundleStanding`） | 当てた。行き先は `UF-4` `EditHistory`、引数で受ける | 5 節の M5、5.1、表 T-075 の `UF-4`・`UF-165` |
+| 2 回目 R2（M7・M5 の漏れた外の名） | 当てた | 5.1 の M5・M7 の行 |
+| 2 回目 R3（`NOT_STORED_STARTUP_MARGIN_TERMS` の生成器） | 当てた。2b の触るファイルに生成器、前提に波 A | 5.1 の M3、8 節の 2b |
+| 2 回目 R4（`settingsFields` と読み手 1 つの名） | 当てた | 6 節、8 節の波 1c の指示 |
+| 2 回目 R5（2c の行き先） | 当てた。ファイルごとに行き先を名指し、3b と 1a のファイルに書かない | 8 節の「波 2c の行き先」 |
+| 2 回目 R6（`W4-adapter.md` の `UF-294`） | 当てた。波 2b | `W4-adapter.md` |
+| 取次の 2 ファイル | BGQA102 の答えで波を決める | 7 節、8 節 |
+| PR 197（`edit-task.ts`）・PR 201 | 2a の前提に PR 197。3b は PR 201 が先に出した分を引く | 4 節、8 節 |
