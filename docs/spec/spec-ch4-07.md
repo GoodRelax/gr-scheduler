@@ -272,7 +272,7 @@ AI は画面を読めないので、案は値で渡す（`FR-134` の理由）�
 | FA-4 | `VC-4` | 選ぶ | 択は 2 つ: 予定日を {date} にする ／ 予定日を {date} にする —— {date} は 1 つ目が予定開始日（`start`）、2 つ目が予定終了日（`finish`）で、`start` と `finish` を、選んだ択の {date} の日にそろえる（利用者が定めた語） | `CM-11` | `PR-35` | FR-155 |
 | FA-5 | `VC-5` | 日付の候補 | `actualStart` を置く —— 候補は `start`、`actualFinish` があって `start` より前なら `actualFinish` の日 | `CM-13` | `PR-4` | FR-155 |
 | FA-6 | `VC-6` | 日付の候補 | `actualStart` を置く —— 候補は `start`、`actualFinish` より後なら `actualFinish` の日 | `CM-13` | `PR-4` | FR-155 |
-| FA-7 | `VC-7` | 選ぶ | 択は 2 つ: 中断の値（`stop` ・ `resume` ・ `resumeValid`）を外す ／ 着手したことにする（`actualStart` を `start` に置き、`stop` があって `start` より前なら `stop` の日に置く） | `CM-13` | `PR-4` | FR-155 |
+| FA-7 | `VC-7` | 同じ `Task` に `VC-6` が立っていなければ選ぶ、立っていれば手で修正 | 選ぶ: 択は 2 つ: 中断の値（`stop` ・ `resume` ・ `resumeValid`）を外す ／ 着手したことにする（`actualStart` を `start` に置き、`stop` があって `start` より前なら `stop` の日に置く）。<br>手で修正: 同じ `Task` に `VC-6` が立つ間、`FA-7` の行はチェックを持たない手で修正の行である —— 中断の値を外すと、`actualFinish` が `actualStart` 無しに残り、表 T-019 のどの状態にも当たらない。<br>⭐ `FA-6` の行を当てると、`Task` は完了（表 T-019 の `PA-5`）になって `stop` が消え、`VC-7` も消える（BGQA98 の問 1 は a） | `CM-13` | `PR-4` | FR-155 |
 | FA-8 | （欠番 —— CR-919 で消した —— 直す元の指摘 表 T-310 の `VC-8` を消した（JDG-4786）） | — | — | — | — | — |
 | FA-9 | `VC-9` | 選ぶ | 択は 2 つ: 親の `actualFinish` を外す ／ 未完了の子をすべて、親の `actualFinish` の日で完了にする（`actualStart` の無い子は `start` を置き、親の `actualFinish` より後なら親の `actualFinish` の日） | `CM-13` | `PR-6` | FR-155 |
 | FA-10 | `VC-10` | 機械 | 親の `actualFinish` を子の最も遅い `actualFinish` にする。<br>親に `actualStart` が無いときは、子の最も早い `actualStart` も置く | `CM-13` | — | FR-155 |
