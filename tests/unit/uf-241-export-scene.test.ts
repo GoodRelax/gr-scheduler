@@ -236,7 +236,7 @@ describe('exportScene with a fixed span: the span picture no window, zoom or scr
   it('IX-13: the span from S-518 to S-519 fills the Task Group Lanes width', () => {
     const scene = sceneOfRig(rigOf({ document: FIXED_SPAN_DOCUMENT }))
     const days = 70
-    expect(scene.settings.dayWidthPx! * days).toBeCloseTo(scene.regions.taskGroupArea.width, 6)
+    expect(scene.settings.dayWidthPx! * days).toBeCloseTo(scene.regions.taskGroupLanes.width, 6)
   })
 
   it('IX-16: a Dual Cursor on the screen leaves the span picture unchanged', () => {

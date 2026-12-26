@@ -57,7 +57,7 @@ describe('FR-016 -- MK-1 moves the chart by the distance the device gave', () =>
     const built = keep(shell(taskGroupDocument(manyTaskGroups(60))))
     const frame = built.loop.current()
     if (frame === null) throw new Error('premise: a frame was drawn')
-    const area = frame.regions.taskGroupArea
+    const area = frame.regions.taskGroupLanes
     const band = frame.layout.taskGroups[0]!.height
     const before = new Map(frame.layout.taskGroups.map((one) => [one.taskGroupId, one.y]))
     built.send(wheelOf(area.x + area.width / 2, area.y + area.height / 2, dy))

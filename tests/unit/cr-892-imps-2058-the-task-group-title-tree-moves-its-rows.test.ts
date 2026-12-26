@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { TaskGroupTitle, TaskGroupPanel } from '../../src/adapter/screen-renderer/screen-renderer'
-import { fillTaskGroupTitleTree } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
+import { fillTaskGroupTitleTree, taskGroupTitleTreeHoldsOf } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { stage, type FakeElement } from '../fixtures/fake-browser'
 
 const taskGroupTitle = (taskGroupId: string, y: number, label = taskGroupId): TaskGroupTitle =>
@@ -27,9 +27,10 @@ const panelOf = (titles: readonly TaskGroupTitle[]): TaskGroupPanel =>
 const treeOf = () => {
   const built = stage()
   const tree = built.host.createElement('div') as unknown as FakeElement
+  const holds = taskGroupTitleTreeHoldsOf()
   const draw = (panel: TaskGroupPanel) => {
     const anchors = new Map<string, HTMLElement>()
-    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, anchors)
+    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, anchors, holds)
     return anchors
   }
   const rows = () => tree.children.filter((one) => one.getAttribute('data-group-id') !== null)

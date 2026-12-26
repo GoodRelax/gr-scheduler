@@ -856,7 +856,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**"
+      "ja": "発番済みの `uid` の最大値。**複製（`FR-033`）の採番はここに従う**。キーが無い文書を開くとき、`GRS` は 4 つの配列の `uid` の最大をこの値にする（表 T-239 の `TC-2`）"
      },
      "schemaNote": {
       "en": "The highest uid that GRS has issued, one counter for tasks, resources, assignments and calendars. When the key is absent, GRS takes the highest uid of the four lists on opening."
@@ -2792,7 +2792,7 @@
       "ja": "ラグを見せる単位。値と記号は交換相手の XSD の列挙（`mspdi_pj12.xsd:2203`）が持つ。⭐ `GRS` が解するのは `7`（稼働日）・`5`（時）・`3`（分）である —— ほかの値は読んで保ち、見せるだけにする（`FR-009`）"
      },
      "schemaNote": {
-      "en": "The unit in which MSPDI shows the lag, as an MSPDI code, for example 3 for minutes, 5 for hours and 7 for days. linkLag holds the length in tenths of a minute whatever the unit. GRS understands only 3, 5 and 7, and keeps any other code as it is."
+      "en": "The unit in which MSPDI shows the lag, as an MSPDI code, for example 3 for minutes, 5 for hours and 7 for days. linkLag holds the length in tenths of a minute whatever the unit. GRS understands only 3, 5 and 7, and keeps any other code unchanged."
      },
      "schema": {
       "type": "integer",
@@ -5083,7 +5083,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）"
+      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）。**省いたタスクは `'rectangle'` で描く**"
      },
      "schemaNote": {
       "en": "The shape of the Plan Bar and the Actual Bar of a task that is not a milestone. \"dumbbell\": a thin line with a dot at each end."

@@ -1091,7 +1091,7 @@ describe('FR-052: the pair a release writes keeps the `Task Group Lanes` above z
     built.send(pointer('move', far, at.y))
     built.send(pointer('up', far, at.y))
     expect(
-      frameOf(built.loop).regions.taskGroupArea.width,
+      frameOf(built.loop).regions.taskGroupLanes.width,
       'FR-052: 判定は `Task Group Lanes` の幅が 0 より大きいことをもって行うこと（MUST）……これが 0 以下になる組を受け付けてはならない（MUST NOT）',
     ).toBeGreaterThan(0)
   })
@@ -1116,6 +1116,6 @@ describe('FR-052: the pair a release writes keeps the `Task Group Lanes` above z
     const canvas = frameOf(built.loop).regions.scheduleCanvas
     built.send(pointer('down', at.x, at.y))
     built.send(pointer('move', canvas.x + canvas.width + 400, at.y))
-    expect(frameOf(built.loop).regions.taskGroupArea.width).toBeGreaterThan(0)
+    expect(frameOf(built.loop).regions.taskGroupLanes.width).toBeGreaterThan(0)
   })
 })

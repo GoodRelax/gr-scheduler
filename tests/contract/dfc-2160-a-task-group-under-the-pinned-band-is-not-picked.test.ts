@@ -90,7 +90,7 @@ describe('DFC-2160: what the pinned band shows is all a pick in it can reach (FR
   })
 
   const bandMarquee = (): { x: number; y: number; width: number; height: number } => {
-    const area = (SCENE.regions as unknown as { taskGroupArea: { x: number; y: number; width: number } }).taskGroupArea
+    const area = (SCENE.regions as unknown as { taskGroupLanes: { x: number; y: number; width: number } }).taskGroupLanes
     return { x: area.x, y: area.y, width: area.width, height: (bandBottom as number) - area.y }
   }
 

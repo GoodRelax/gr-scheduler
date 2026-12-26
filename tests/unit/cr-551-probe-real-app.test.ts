@@ -151,7 +151,7 @@ function seededDocument(settings: Record<string, unknown> = {}): Record<string, 
 
 const marginsOf = (loop: FrameLoop): { left: number; right: number; width: number } => {
   const frame = loop.current()
-  const area = frame?.regions.taskGroupArea
+  const area = frame?.regions.taskGroupLanes
   const placements = frame?.layout.placements ?? []
   if (area === undefined) throw new Error('the shell has no frame')
   return {
@@ -214,7 +214,7 @@ describe('B: GR-21 -- while the grip is held, the view stays inside the whole he
       traveled += step
       built.send(pointerOf('move', at.x + traveled, at.y))
       const now = horizontalBarOf(built)
-      const area = built.loop.current()?.regions.taskGroupArea
+      const area = built.loop.current()?.regions.taskGroupLanes
       const layout = built.loop.current()?.layout
       if (area === undefined || layout === undefined) throw new Error('no frame')
       const contentRight = (layout.contentX0 ?? area.x) + layout.contentWidth
@@ -529,7 +529,7 @@ describe('E: FR-051 E-14 -- the schedule is drawn only on the ground its task gr
     const svg = built.svg()
     const frame = built.loop.current()
     if (frame === undefined || frame === null) throw new Error('no frame')
-    const area = frame.regions.taskGroupArea
+    const area = frame.regions.taskGroupLanes
     const padding = SETTINGS_CONSTANTS.canvasPadding
     const clip = /<clipPath id="(grs-ground-clip-[^"]+)"><rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"\/>/.exec(svg)
     expect(clip, 'a ground clip is drawn').not.toBeNull()

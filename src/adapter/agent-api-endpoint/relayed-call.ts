@@ -22,13 +22,13 @@ type DocumentStamp = WriteRequest['expectedStamp']
 export interface RelayedParams {
   pageAgentApiVersion: {}
   newestKnownGrsJsonVersion: {}
-  readDocument: { includesPassthrough: boolean; taskUids: readonly number[]; parts: readonly string[] }
+  readDocument: { includesPassthrough: boolean; taskUids: readonly number[]; parts: readonly DocumentPartName[] }
   readStamp: {}
   readSelection: {}
   readSearchRows: { word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
   readTableRows: { table: 'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'; word: string; followsScreenFiltersAndSort: boolean; offset: number; limit: number }
   readDrawnTasks: {}
-  readDelayDiagnosis: { parts: readonly string[]; limit: number }
+  readDelayDiagnosis: { parts: readonly DelayDiagnosisPartName[]; limit: number }
   applyCommands: { request: WriteRequest }
   importDocument: { source: ImportSource }
   requestOpenFile: {}

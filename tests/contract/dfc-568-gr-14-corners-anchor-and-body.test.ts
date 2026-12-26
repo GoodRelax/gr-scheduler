@@ -644,7 +644,7 @@ describe('DFC-568 premises: the clauses and the fixture still read this way', ()
   it('the highlight box is wider and taller than four margins, and the comment anchor stands two margins clear of its body', () => {
     const built = stage()
     const box = highlightRect(built.loop)
-    const area = frameOf(built.loop).regions.taskGroupArea
+    const area = frameOf(built.loop).regions.taskGroupLanes
     const inside = (p: Point): boolean =>
       p.x - S_230 > area.x && p.x + S_230 < area.x + area.width && p.y - S_230 > area.y && p.y + S_230 < area.y + area.height
     for (const corner of CORNERS) {

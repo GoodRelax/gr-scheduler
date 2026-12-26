@@ -20,7 +20,7 @@ export const SV_8_TASK_TYPE =
   'タスク種別の列（`SQ-14`・`FR-134` の 表 T-347 の `DT-9`・`FR-155` の 表 T-374 の `FM-9`）で昇順に並べ替えたとき、`GRS` は、表示の言語によらず、行を タスク → マイルストーン の順に並べること。タスク種別の列（`SQ-14`・`DT-9`・`FM-9`）で降順に並べ替えたとき、`GRS` は、表示の言語によらず、行を マイルストーン → タスク の順に並べること —— 字の順で比べると言語ごとに逆になり、言語を替えると行が跳ねる。'
 
 export const SQ_14_VALUE = '`Task.milestone`（`_assets/fig-erd-detail.md` の `AT-30`） —— 真ならマイルストーン、偽か空ならタスク。'
-export const SQ_14_NOT_SHAPE = '`GRS` は、`SQ-14` の値を、描く形（`TaskVisual.shapeKind`）で決めないこと。'
+export const SQ_14_NOT_SHAPE = '`GRS` は、`SQ-14` の値を、描く形（`TaskStyle.taskShape`・`TaskStyle.milestoneShape`）で決めないこと。'
 export const SQ_14_WORDS = '辞書の `taskTypes` の語（タスク ／ マイルストーン）。'
 export const SQ_14_SORT = '`GRS` は、`SQ-14` の並べ替えで、表示の言語によらず、タスク → マイルストーン を昇順とすること（`SV-8`）。'
 export const SQ_14_FILTER = '値の一覧（「タスク」「マイルストーン」）'
@@ -49,7 +49,7 @@ export const T_021B_ALL = '`GRS` は、表 T-021 の `PM-4`（遅れ）を、表
 export const T_315_PRIORITY = '優先順の小さいほうが勝つ。'
 
 export const AM_25_STATUS =
-  '⭐ ステータス（`SQ-5`）は、遅延診断を出していないときの値（`PM-4` か 表 T-019a の状態）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。'
+  '⭐ ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。'
 export const AM_25_NO_DIAGNOSIS =
   '⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。'
 export const AM_25_POINTS_TO = '正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る'

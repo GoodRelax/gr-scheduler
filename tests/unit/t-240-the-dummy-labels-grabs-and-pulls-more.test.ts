@@ -66,7 +66,7 @@ describe('T-240 the dummy of an unstarted Task', () => {
   it('pulled by its end, it places an actual from the plan start to the released day (PE-3, GO-7)', () => {
     const one = stage(benchDocument(MARK))
     const frame = frameOf(one.loop)
-    const end = pointAnswering(scanGrabAreas(frame.geometry, FRESH_UID, frame.taskGroupArea), 'GA-6')
+    const end = pointAnswering(scanGrabAreas(frame.geometry, FRESH_UID, frame.taskGroupLanes), 'GA-6')
     dragTo(one, end, xOfDay(one.loop, '2026-04-14'))
     const task = taskIn(one.loop, FRESH_UID)
     expect(dayPart(task.actualStart)).toBe(dayPart(task.start))
