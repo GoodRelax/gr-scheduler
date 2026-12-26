@@ -119,6 +119,24 @@ test.describe('T-257 / T-344 / T-602 -- the Holiday Settings window on the shipp
     expect((await figureBox(page, 'task-1-plan'))!.x).toBe(plan.x)
   })
 
+  // Spec: WC-4, WC-6
+  for (const locale of ['ja-JP', 'en-US']) {
+    test(`WC-4: the start and end days of an opened exception day and of an added one stand in their fields (${locale})`, async ({ browser }) => {
+      const page = await browser.newPage({ locale })
+      await openedWindow(page)
+      const dates = page.locator(`${LIST} input[type="date"]`)
+      const shown = (): Promise<string[]> => dates.evaluateAll((all) => all.map((one) => (one as HTMLInputElement).value))
+      const openedDays = await shown()
+      expect(openedDays, 'forty one-off days with two fields each; the repeating day has none').toHaveLength(80)
+      expect(openedDays.slice(0, 4)).toEqual(['2027-01-04', '2027-01-04', '2027-01-11', '2027-01-11'])
+      expect(openedDays.filter((one) => one === '')).toEqual([])
+      await page.locator(`${WINDOW} [data-icon="IC-135"]`).click()
+      await settle(page)
+      expect((await shown()).slice(0, 2), 'the added row stands first: today, the pinned clock').toEqual(['2026-12-03', '2026-12-03'])
+      await page.close()
+    })
+  }
+
   // Spec: WC-5
   test('WC-5: a repeating day shows its name and the repeating word, and offers only the delete entry', async ({ page }) => {
     await openedWindow(page)

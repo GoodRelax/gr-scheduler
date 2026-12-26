@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import { isNonRecurringException, type Exception, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { dayOf, isNonRecurringException, textOfDay, type Exception, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   calendarDraftRefusalsOf,
   canAddRange,
@@ -44,6 +44,8 @@ const EXCEPTION_ROW = 'WC-4'
 const WORKING_HOURS_ROW = 'WC-8'
 
 const DAYS_PER_WEEK = 7
+
+const DATE_FIELD_TEXT_LENGTH = 'yyyy-mm-dd'.length
 
 // Why: a plain hyphen-minus between the two clocks, a character the keyboard types (WC-8).
 const RANGE_JOIN = '-'
@@ -321,6 +323,14 @@ function refusedExceptionOrdinals(refusals: readonly CalendarDraftRefusal[]): Re
   }))
 }
 
+// Spec: WC-4, TX-3
+// Trap: a host date entry reads yyyy-mm-dd only and shows any other form, dateText's yyyy/mm/dd too, as empty.
+/** @purity pure */
+function dateFieldTextOf(stored: string | undefined): string {
+  const day = dayOf(stored)
+  return day === null ? '' : textOfDay(day).slice(0, DATE_FIELD_TEXT_LENGTH)
+}
+
 // Spec: WC-4, WC-5, IC-136, IC-137, AT-82, IMPS-728
 // Why: the target is the row's place in the draft's list; a repeating row's name is shown, not edited (WC-5).
 /** @purity pure */
@@ -337,8 +347,8 @@ function exceptionLineOf(exception: Exception, index: number, isRefused: boolean
   const kindWord = isWorking ? holidayWord('dayWorking', language) : iconLabel(EXCEPTION_KIND_ENTRY, language)
   return {
     name: cell('name', name, false),
-    from: cell('fromDate', dateText(exception.fromDate), isRefused),
-    to: cell('toDate', dateText(exception.toDate), isRefused),
+    from: cell('fromDate', dateFieldTextOf(exception.fromDate), isRefused),
+    to: cell('toDate', dateFieldTextOf(exception.toDate), isRefused),
     kind: entryOf(EXCEPTION_KIND_ENTRY, language, { target, word: kindWord, isPressed: isWorking }),
     repeatingText: null,
     remove,

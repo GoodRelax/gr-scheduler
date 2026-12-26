@@ -15,10 +15,10 @@ what this reading does not see.
 | `contract` | TS-5 | VT-2 | 575 | 7352 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 300 | 5174 | 1 | 1 | 2 | 1 |
+| `system` | TS-3 | - | 216 | 1461 | 2 | 0 | 0 | 1 |
+| `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1118 | 14110 | 13 | 1 | 14 | 7 |
+| **all** | | | 1119 | 14114 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -77,12 +77,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (300) -- listing only
+## 6. The unit files kept for now (301) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 60 of 300.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 60 of 301.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -347,6 +347,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | answerRelayedCall (non-pure) | - | T-107 |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | agentApiRelayLinkOf (non-pure), wireAgentApiRelayLink (non-pure) | - | T-077 |
 | `tests/unit/uf-188-relay-connection-dialog-hands.test.ts` | advanceScreenSession (pure), answerRelayConnection (non-pure), openSurfaceNameIn (pure), relayConnectionOf (non-pure), relayLinkSlotOf (non-pure) | - | 5 rows |
+| `tests/unit/uf-204-holiday-settings-date-fields.test.ts` | calendarDraftOf (pure), holidaySettingsOf (pure), withExceptionAdded (untagged) | - | 5 rows |
 | `tests/unit/uf-222-consult-ai-on-schedule.test.ts` | agentChangeUnderReviewOf (pure) | yes | FR-031, UC-013 |
 | `tests/unit/uf-223-page-log.test.ts` | logAgentChangeTakenBack (non-pure), writePageLog (non-pure) | - | FR-031, UC-013 |
 | `tests/unit/uf-232-collect-press.test.ts` | collectPress (semi-pure-mutable), regionAtPointer (pure) | - | FR-052, T-289 |
@@ -1127,7 +1128,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-239-t-457-t-460-drawing-and-naming-on-the-built-page.test.ts` | 7 | FR-001, FR-083, FR-085, FR-091 | - | T-239, T-453, T-457, T-460 | SL-4 | - | - | - | - |
 | `tests/system/t-242-mspdi-dates-apart-from-the-watermark-more.test.ts` | 1 | FR-020 | - | T-242 | WM-5 | - | - | - | - |
 | `tests/system/t-242-t-633-the-watermark-on-the-built-page.test.ts` | 5 | FR-020, FR-086 | - | T-207, T-242, T-633 | S-99a, S-100, WM-2, WM-3 | - | - | - | - |
-| `tests/system/t-257-t-344-t-602-the-holiday-settings-window.test.ts` | 4 | - | - | T-257, T-344, T-602 | RR-2, RR-3, RS-89, WB-9, WC-5 | - | - | - | - |
+| `tests/system/t-257-t-344-t-602-the-holiday-settings-window.test.ts` | 5 | - | - | T-257, T-344, T-602 | RR-2, RR-3, RS-89, WB-9, WC-4, WC-5, WC-6 | - | - | - | - |
 | `tests/system/t-258-the-name-list-confirmation-on-the-shipped-build.test.ts` | 3 | - | - | T-206, T-258, T-389, T-681 | CQ-2, CQ-4, IC-82, QN-1, S-242 | - | - | - | - |
 | `tests/system/t-336-enter-settles-a-name-under-the-minimized-help-more.test.ts` | 2 | FR-036 | - | T-336 | HN-3, IC-23, SK-19 | - | - | - | - |
 | `tests/system/t-349-the-branding-is-a-plain-text-link.test.ts` | 1 | FR-051 | - | T-212, T-349 | BR-5, EZ-2, S-124 | - | - | - | - |
@@ -1449,6 +1450,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | 15 | - | - | T-107 | AG-9a, AG-12, AM-25, ED-2, UF-185, UF-188 | - | - | - | - |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | 7 | - | - | T-077 | AG-12, AG-14, RS-107, UF-188 | - | - | - | - |
 | `tests/unit/uf-188-relay-connection-dialog-hands.test.ts` | 11 | - | - | - | AG-14, RS-99, RS-100, U-69, UF-188 | - | - | - | - |
+| `tests/unit/uf-204-holiday-settings-date-fields.test.ts` | 3 | - | - | - | TX-3, UF-204, WC-4, WC-6, WC-10 | - | - | - | - |
 | `tests/unit/uf-222-consult-ai-on-schedule.test.ts` | 3 | FR-031, UC-013 | - | - | AM-9, CP-56, PI-56, UF-222 | - | - | - | - |
 | `tests/unit/uf-223-page-log.test.ts` | 4 | FR-031, UC-013 | - | - | UF-223 | - | - | - | - |
 | `tests/unit/uf-232-collect-press.test.ts` | 11 | FR-052 | - | T-289 | AR-7, CS-2, GR-21, MK-9a, PTD-1, PTD-2, PTD-3, PTD-5, UF-232 | - | - | - | - |
