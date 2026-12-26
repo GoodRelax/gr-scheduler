@@ -229,7 +229,7 @@ describe('IMPS-670 -- the after cell of a row on a task its edit group does not 
     cascadePrefix: '> ',
     readOnlyReason: READ_ONLY_REASON,
     fixKindOf: (kind) => kind,
-    findingOf: (row) => row,
+    findingOf: (row) => row.findingReason,
     columnOf: (column) => column,
     choiceOf: (choice) => choice.action,
     taskNameOf: (uid) => `Task ${String(uid)}`,
