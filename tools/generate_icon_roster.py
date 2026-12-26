@@ -44,6 +44,7 @@ words. ⛔ No spelling is minted here either.
 
 Run with PYTHONIOENCODING=utf-8.
 """
+import functools
 import io
 import json
 import os
@@ -353,7 +354,14 @@ def fill_arms_shape(icons, lines):
                                             len(named), SHAPE_TABLE))
             icon[ARMS_SHAPE_FIELD] = shapes[named[0]][1]
         elif icon['arms'] == MILESTONE_SHAPE_ARM:
-            marked = [mark for mark in glyphs if mark in icon['entryTo']]
+            # Why: a mark may sit inside a longer mark (the circle inside the
+            # cylinder, CR-918); a mark seen only inside a longer printed mark
+            # is not printed.
+            found = [mark for mark in glyphs if mark in icon['entryTo']]
+            marked = [mark for mark in found
+                      if mark in functools.reduce(lambda text, longer: text.replace(longer, ''),
+                                                  [m for m in found if m != mark and mark in m],
+                                                  icon['entryTo'])]
             if len(marked) != 1:
                 sys.exit('generate_icon_roster: %s arms %s and prints %d of the '
                          'marks %s lists, and exactly one mark must be printed'

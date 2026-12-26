@@ -345,9 +345,9 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
       expect(point.x).toBeLessThanOrEqual(SCREEN.width)
     }
     for (const placement of values.layout.placements) {
-      expect(placement.x).toBeGreaterThanOrEqual(values.regions.taskGroupArea.x)
+      expect(placement.x).toBeGreaterThanOrEqual(values.regions.taskGroupLanes.x)
       expect(placement.x + placement.width).toBeLessThanOrEqual(
-        values.regions.taskGroupArea.x + values.regions.taskGroupArea.width,
+        values.regions.taskGroupLanes.x + values.regions.taskGroupLanes.width,
       )
     }
   })
@@ -364,7 +364,7 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
     const pane = host()
     const values = frameLoop(pane.surface, late, SCREEN).current()!
     const placement = values.layout.placements.find((onePoint) => onePoint.taskUid === 1)!
-    const taskGroupArea = values.regions.taskGroupArea
+    const taskGroupLanes = values.regions.taskGroupLanes
     const actualEnd = placement.actualX! + placement.actualWidth
 
     // Why: a premise: the actual is drawn on the plan (OC-5; a lowered one is OC-6's) and runs past it, which is the
@@ -378,8 +378,8 @@ describe('OP-10 of table T-024a -- a place the person has not chosen yet', () =>
     // Why: compared on NS-3's 0.01 px grid, below which WY-3 measures nothing; the fit divides and multiplies back,
     // so its last unit can land off by a float error, while any overhang a reader could see still fails.
     const onNs3Grid = (px: number): number => Math.round(px * 100) / 100
-    expect(placement.actualX!).toBeGreaterThanOrEqual(taskGroupArea.x)
-    expect(onNs3Grid(actualEnd)).toBeLessThanOrEqual(onNs3Grid(taskGroupArea.x + taskGroupArea.width))
+    expect(placement.actualX!).toBeGreaterThanOrEqual(taskGroupLanes.x)
+    expect(onNs3Grid(actualEnd)).toBeLessThanOrEqual(onNs3Grid(taskGroupLanes.x + taskGroupLanes.width))
 
     // Why: the extent grew, so the fit gives a day less room than for the plan alone; a plan-only measure would draw the overhang off the edge.
     const planOnly = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN).current()!
@@ -565,7 +565,7 @@ describe('ADR-001 and table T-071 -- computed once at the head of a frame', () =
     // Spec: S-177, FR-055
     // Why: the fit keeps the left edge inside a day (scrollDate plus scrollDateFraction, never snapped to
     // the day boundary), so the origin stands up to one day left of the Task Group Lanes and never right of it.
-    const dayOffset = (after.regions.taskGroupArea.x - after.layout.originX) / after.layout.pxPerDay
+    const dayOffset = (after.regions.taskGroupLanes.x - after.layout.originX) / after.layout.pxPerDay
     expect(dayOffset).toBeGreaterThanOrEqual(0)
     expect(dayOffset).toBeLessThan(1)
     expect(after.layout.contentWidth).not.toBe(before.layout.contentWidth)
@@ -769,14 +769,14 @@ describe('SC-4 of table T-031 -- both scrollbars, always', () => {
     const pane = host()
     const screen = screenPane()
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN, screen.wiring)
-    const taskGroupArea = loop.current()!.regions.taskGroupArea
+    const taskGroupLanes = loop.current()!.regions.taskGroupLanes
     const canvas = loop.current()!.regions.scheduleCanvas
     const view = screen.last()
 
     const vertical = scrollbarOf(view, 'vertical')!
     const horizontal = scrollbarOf(view, 'horizontal')!
-    expect(vertical.track.x).toBeGreaterThanOrEqual(taskGroupArea.x + taskGroupArea.width)
-    expect(horizontal.track.y).toBeGreaterThanOrEqual(taskGroupArea.y + taskGroupArea.height)
+    expect(vertical.track.x).toBeGreaterThanOrEqual(taskGroupLanes.x + taskGroupLanes.width)
+    expect(horizontal.track.y).toBeGreaterThanOrEqual(taskGroupLanes.y + taskGroupLanes.height)
 
     for (const bar of view.frame.scrollbars) {
       expect(bar.track.x).toBeGreaterThanOrEqual(canvas.x)
@@ -892,7 +892,7 @@ describe('SC-1 of table T-031 -- the panel and the body hold the SAME task group
     const screen = screenPane()
     const loop = frameLoop(pane.surface, manyTaskGroups(12), SCREEN, screen.wiring)
     const values = loop.current()!
-    const area = values.regions.taskGroupArea
+    const area = values.regions.taskGroupLanes
 
     const outside = values.layout.taskGroups.filter(
       (taskGroup) =>
@@ -909,7 +909,7 @@ describe('SC-1 of table T-031 -- the panel and the body hold the SAME task group
     const screen = screenPane()
     const loop = frameLoop(pane.surface, manyTaskGroups(12), SCREEN, screen.wiring)
     const values = loop.current()!
-    const area = values.regions.taskGroupArea
+    const area = values.regions.taskGroupLanes
 
     const showing = values.layout.taskGroups.filter(
       (taskGroup) => Math.min(taskGroup.y + taskGroup.height, area.y + area.height) > Math.max(taskGroup.y, area.y),
@@ -926,7 +926,7 @@ describe('SC-1 of table T-031 -- the panel and the body hold the SAME task group
     const screen = screenPane()
     const loop = frameLoop(pane.surface, manyTaskGroups(12), SCREEN, screen.wiring)
     const values = loop.current()!
-    const area = values.regions.taskGroupArea
+    const area = values.regions.taskGroupLanes
 
     for (const title of titlesOf(screen.last())) {
       const taskGroup = values.layout.taskGroups.find((one) => one.taskGroupId === title.taskGroupId)!
@@ -961,7 +961,7 @@ describe('CA-4 and FR-051 -- one frame of screen, at the size that frame settled
     const after = scrollbarOf(screen.last(), 'vertical')!.track.x
     expect(after).toBeGreaterThan(before)
     expect(after).toBeGreaterThanOrEqual(
-      loop.current()!.regions.taskGroupArea.x + loop.current()!.regions.taskGroupArea.width,
+      loop.current()!.regions.taskGroupLanes.x + loop.current()!.regions.taskGroupLanes.width,
     )
   })
 
@@ -986,14 +986,14 @@ describe('CA-4 and FR-051 -- one frame of screen, at the size that frame settled
     const pane = host()
     const screen = screenPane()
     const loop = frameLoop(pane.surface, twoTaskGroupDocument(), SCREEN, screen.wiring)
-    const before = loop.current()!.regions.taskGroupArea.width
+    const before = loop.current()!.regions.taskGroupLanes.width
 
     loop.resize({ ...SCREEN, scrollbarThickness: 16 })
     pane.runAnimationFrames()
 
     expect(pane.frames()).toBe(2)
     expect(screen.screens()).toBe(2)
-    expect(loop.current()!.regions.taskGroupArea.width).toBeLessThan(before)
+    expect(loop.current()!.regions.taskGroupLanes.width).toBeLessThan(before)
   })
 
   // Spec: IMPS-1758

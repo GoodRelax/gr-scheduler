@@ -23,6 +23,7 @@ import {
   type TranslatedInput,
   settingsOf,
   taskGroupsById,
+  scheduleDataOf,
 } from './input-command-translator'
 import { taskGroupTurnedTo } from './wheel-input'
 
@@ -121,7 +122,7 @@ function isFoldedIn(tree: TaskGroupGrabTree, taskGroupId: string, placedIds: Rea
 // Why: a task group dropped under another parent is shown there unless that parent is folded (HF-15); siblings keep their values.
 /** @purity pure */
 function droppedShowModeWrites(context: InputContext, heldTaskGroupId: string, landing: TaskGroupGrabLanding): readonly DocumentCommand[] {
-  const data = context.document.scheduleData
+  const data = scheduleDataOf(context)
   const held = (data.taskGroups ?? []).find((one) => one.id === heldTaskGroupId)
   const isReparent = held !== undefined && parentIdOf(held) !== landing.parentId
   const { isIntoFoldedParent } = landing
@@ -142,7 +143,7 @@ export function taskGroupGrabLandingAt(
   at: { readonly x: number; readonly y: number },
   press: PointerPress,
 ): TaskGroupGrabLanding | null {
-  const tree = taskGroupGrabTreeOf((context.document.scheduleData.taskGroups ?? []), heldGroupId)
+  const tree = taskGroupGrabTreeOf((scheduleDataOf(context).taskGroups ?? []), heldGroupId)
   const held = tree.byId.get(heldGroupId)
   if (held === undefined) return null
   const subtree = heldSubtreeOf(tree)
@@ -323,7 +324,7 @@ export function taskGroupGrabFollow(input: PointerInput, context: InputContext):
   // Why: a caller that does not record the carry cannot hold it (as `paletteFollow` refuses).
   if (taskGroupId === null || press.isTaskGroupGrabCarried === undefined) return UNASSIGNED
   if (!isTaskGroupGrabCarried(press, input)) return UNASSIGNED
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   return acted({
     kind: 'followTaskGroupGrab',
     taskGroupId,
@@ -334,7 +335,7 @@ export function taskGroupGrabFollow(input: PointerInput, context: InputContext):
 
 /** @purity pure */
 function isWhereItStands(context: InputContext, heldTaskGroupId: string, landing: TaskGroupGrabLanding): boolean {
-  const taskGroups = (context.document.scheduleData.taskGroups ?? [])
+  const taskGroups = (scheduleDataOf(context).taskGroups ?? [])
   const held = taskGroups.find((one) => one.id === heldTaskGroupId)
   if (held === undefined || parentIdOf(held) !== landing.parentId) return false
   const siblings = taskGroups
@@ -367,7 +368,7 @@ export function commandFromRowGrab(
   const shown = droppedShowModeWrites(context, heldTaskGroupId, landing)
   if (!landing.isPastDepthCap) return changed([move, ...shown])
   // Why: one write, so Yes lands it as one undo step; lifts first, so no command passes S-125 (HM-3a, JDG-2414).
-  const taskGroups = (context.document.scheduleData.taskGroups ?? [])
+  const taskGroups = (scheduleDataOf(context).taskGroups ?? [])
   const lifts = taskGroupLiftMovesAfter(taskGroups, heldTaskGroupId, landing)
   const bundle = liftsThenMoveOf(taskGroupGrabTreeOf(taskGroups, heldTaskGroupId), lifts, landing)
   return acted({ kind: 'changeDocument', writes: [[...bundle, ...shown]], question: DEPTH_CAP_QUESTION })

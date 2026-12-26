@@ -1149,6 +1149,12 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-250 | `table-filter-menu-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
 | UF-251 | `delay-fix-cells-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
 | UF-191 | `window-frame-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-278 | `assignee-choice-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `properties-panel-drawing.ts` から割る） |
+| UF-269 | `transient-cues-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `dom-screen-surface.ts` から割る） |
+| UF-268 | `shared-styles-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `dom-screen-surface.ts` から割る） |
+| UF-275 | `table-window-grid-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `search-panel-drawing.ts` から割る） |
+| UF-276 | `table-window-reading.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `search-panel-drawing.ts` から割る） |
+| UF-279 | `two-line-choice-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `properties-panel-drawing.ts` から割る） |
 
 ### `dom-svg-surface` —— DomSvgSurface（PI-26）
 
@@ -1215,6 +1221,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-240 | `frame-run.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9a） |
 | UF-241 | `export-scene.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9b） |
 | UF-206 | `beneath-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-740`） |
+| UF-277 | `document-open-flow.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 2a —— `document-file-flow.ts` から割る） |
 
 ---
 

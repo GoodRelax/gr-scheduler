@@ -2187,7 +2187,7 @@ test('DFC-210: a bar shape needs a drag, a milestone needs only a press', async 
     const page = opened.page
     const rectangle = entranceBy(T109_PURPOSE, 'SH-1')
     // Why: a diamond, not the circle, as this case reads polygons and the circle is not one.
-    const diamond = entranceBy(T109_PURPOSE, '◇')
+    const diamond = entranceBy(T109_PURPOSE, 'ひし形')
     // Why: FR-053 (MUST) shows only the first S-216 milestone shapes of SH-5 and
     // Why: keeps the rest off the palette until the one list entrance opens them
     // Why: (S-142, closed by default); the diamond is past S-216, so the list is

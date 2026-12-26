@@ -90,7 +90,7 @@ export function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: Poi
   const session = parts.readSession()
   const resolving = at.clickCount >= 2 ? 'doubleClick' : 'press'
   // Trap: without the Task Group Lanes test a bar clipped under the Task Group Panel still takes the press.
-  const isOnLanes = on === null && regionAtPointer(frame.regions, at.x, at.y) === 'taskGroupArea'
+  const isOnLanes = on === null && regionAtPointer(frame.regions, at.x, at.y) === 'taskGroupLanes'
   const pressed = isOnLanes ? itemAtPointer(frame.geometry, at.x, at.y, grabSizesOf(), resolving, landedLinkIn(session)) : null
   // Spec: IMPS-1528, IMPS-1672
   // Why: armed, a label starts a line too; the double-click resolution answers labels (GR-10, GR-11) before other hits.

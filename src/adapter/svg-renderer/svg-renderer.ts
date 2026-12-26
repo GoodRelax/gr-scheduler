@@ -831,7 +831,7 @@ export function pictureDrawingOf(inputs: SvgInputs, reach?: PictureReach) {
   const reading = beneathPointerReadingOf(
     regions, viewer, isOperationStateDrawn ? pointer ?? null : null, isOperationStateDrawn ? hovered ?? null : null,
   )
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   const scrollTop = layout.scrollAreaY ?? area.y
   const { width, height } = pictureSizeOf(regions)
   const drawing = {
@@ -983,7 +983,7 @@ export function marqueeOverlaySvg(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${rounded(width)}"` +
     ` height="${rounded(height)}" viewBox="0 0 ${rounded(width)} ${rounded(height)}"` +
     ` style="${NO_TEXT_SELECTION_STYLE}" aria-hidden="true">` +
-    groundClipped({ area: regions.taskGroupArea, settings }, frame, 'grs-marquee-clip-').join('') +
+    groundClipped({ area: regions.taskGroupLanes, settings }, frame, 'grs-marquee-clip-').join('') +
     '</svg>'
   )
 }

@@ -128,7 +128,7 @@ const REGIONS: ScreenRegions = (() => {
     taskGroupPanel: rect(canvas.x, canvas.y, titleWidth, canvas.height),
     timeRuler: rect(canvas.x + titleWidth, canvas.y, areaWidth, rulerHeightPx),
     propertiesPanel: rect(canvas.x + canvas.width - propertiesWidth, canvas.y, propertiesWidth, canvas.height),
-    taskGroupArea: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, areaWidth, areaHeight),
+    taskGroupLanes: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, areaWidth, areaHeight),
   }
 })()
 

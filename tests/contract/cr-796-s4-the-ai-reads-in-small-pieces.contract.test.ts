@@ -4,6 +4,7 @@ import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
+import { searchAnswerOf } from '../../src/adapter/agent-api-endpoint/search-answer'
 
 import {
   agentApiMembers,
@@ -41,7 +42,7 @@ const HISTORY_LIMITS = {
   maxSteps: NOT_STORED_LIMITS['S-94'],
   maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
 }
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 // Why: the calls under test take optional trailing arguments in the spec; typed loosely so the file compiles either way.
 interface Reader {
@@ -94,6 +95,7 @@ function wiringFor(state: State, writerName: string): AgentApiWiring {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName,
     schemaVersion: String(TEMPLATE['grsJsonVersion']),
@@ -208,6 +210,13 @@ const filter = (column: string, hiddenValues: string[], fromDate: string | null 
         ...(toDate === null ? {} : { lastDay: toDate.slice(0, 10) }),
       }
 // Spec: AM-3, AG-2
+// Spec: AV-17
+const SEARCH_COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
+  'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
+  'SQ-6': 'taskGroupPath', 'SQ-10': 'isChecked', 'SQ-11': 'percentComplete', 'SQ-12': 'actualStart',
+  'SQ-13': 'actualFinish', 'SQ-14': 'taskType',
+}
+
 describe('AM-3 readDocument(includesPassthrough, taskUids) -- the passthrough fields are left out unless asked for', () => {
   it('premise: the starting document holds passthrough keys', () => {
     expect(hasKeyDeep(wholeTemplate(), CARRY_KEYS)).toBe(true)
@@ -331,10 +340,11 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
     expect(page.nextOffset).toBeNull()
   })
 
-  it('the rows are the rows of the two tables searchRowsOf gives, and the comment box rows are not paged', () => {
+  it('the rows are the rows of the two tables searchRowsOf gives, in the names of AV-40 and AV-41, and the comment box rows are not paged', () => {
     const state = searchState()
     const page = readerOf(state).readSearchRows('', false)
-    const expected = searchRowsOf(state.document.scheduleData, '')
+    // Spec: AV-40, AV-41
+    const expected = searchAnswerOf(searchRowsOf(state.document.scheduleData, ''))
     expect(page.taskRows).toEqual(expected.taskRows)
     expect(page.commentBoxRows).toEqual(expected.commentBoxRows)
     expect(page.commentBoxRows).toHaveLength(1)
@@ -482,9 +492,9 @@ describe('AV-17 columns -- the task table columns, by the row ids of table T-331
     expect(ids).toEqual(expect.arrayContaining(['SQ-1', 'SQ-3', 'SQ-11']))
   })
 
-  it('each column has key, ja, en and valueType', () => {
+  it('each column has columnKey, ja, en and valueType', () => {
     for (const column of page().columns) {
-      expect(Object.keys(column).sort()).toEqual(['en', 'ja', 'key', 'valueType'])
+      expect(Object.keys(column).sort()).toEqual(['columnKey', 'en', 'ja', 'valueType'])
       expect(typeof column.ja).toBe('string')
       expect(column.ja.length).toBeGreaterThan(0)
       expect(typeof column.en).toBe('string')
@@ -492,18 +502,21 @@ describe('AV-17 columns -- the task table columns, by the row ids of table T-331
     }
   })
 
-  it('the ids are the task table rows of table T-331, in the order of the table', () => {
-    expect(page().columns.map((column) => column.key)).toEqual(taskColumns.map((row) => row.id))
+  // Spec: AV-17, JDG-3285
+  // Why: the key is the name GRS JSON stores the column by, never the row id (CR-919 section 5).
+  it('the keys are the stored names of the task table rows of table T-331, in the order of the table', () => {
+    expect(page().columns.map((column) => column.columnKey)).toEqual(taskColumns.map((row) => SEARCH_COLUMN_KEY_OF_ROW[row.id]))
+    expect(page().columns.every((column) => !/^[A-Z]{2,3}-\d+$/.test(column.columnKey))).toBe(true)
   })
 
   it('valueType is "date" or "text"; "date" for the columns whose filter picks a span of days, "text" for the rest', () => {
     for (const column of page().columns) {
-      const row = taskColumns.find((one) => one.id === column.key)
+      const row = taskColumns.find((one) => SEARCH_COLUMN_KEY_OF_ROW[one.id] === column.columnKey)
       const isDate = (row === undefined ? '' : filterCellOf(row)).includes('いつから')
-      expect(column.valueType, column.key).toBe(isDate ? 'date' : 'text')
+      expect(column.valueType, column.columnKey).toBe(isDate ? 'date' : 'text')
     }
-    expect(page().columns.find((column) => column.key === 'SQ-3')?.valueType).toBe('date')
-    expect(page().columns.find((column) => column.key === 'SQ-1')?.valueType).toBe('text')
+    expect(page().columns.find((column) => column.columnKey === 'start')?.valueType).toBe('date')
+    expect(page().columns.find((column) => column.columnKey === 'taskName')?.valueType).toBe('text')
   })
 
   it('the columns do not depend on the word, the filters or the page', () => {

@@ -58,7 +58,7 @@ function bandReachesAt(zoomY: number): boolean {
   const tallest = Math.max(...frame.layout.taskGroups.map((taskGroup) => taskGroup.height))
   built.restore()
   benches.pop()
-  return tallest >= frame.regions.taskGroupArea.height
+  return tallest >= frame.regions.taskGroupLanes.height
 }
 
 // Spec: BC-1
@@ -174,7 +174,7 @@ const flooredBandOf = (built: ShellBench): number =>
 // Why: the floor is the only thing that sets the band, so a floor landing exactly on the Task Group Lanes's height makes "equal" a real case.
 function minHeightFillingTheAreaExactly(): number {
   const probe = flooredTaskGroupBench(1)
-  const height = frameOf(probe).regions.taskGroupArea.height
+  const height = frameOf(probe).regions.taskGroupLanes.height
   const scale = Number(probe.loop.document().documentSettings?.displayScaleRatio)
   const center = height / scale
   for (let nudge = -16; nudge <= 16; nudge++) {
@@ -187,7 +187,7 @@ function minHeightFillingTheAreaExactly(): number {
 describe('FR-016 / T-253 BC-2 -- a band exactly as tall as the Task Group Lanes has reached it', () => {
   it(`${BC_2_EQUAL_REACHES} -- the zoom does not rise past the lowest candidate`, () => {
     const built = flooredTaskGroupBench(minHeightFillingTheAreaExactly())
-    expect(flooredBandOf(built), 'premise: the band equals the Task Group Lanes').toBe(frameOf(built).regions.taskGroupArea.height)
+    expect(flooredBandOf(built), 'premise: the band equals the Task Group Lanes').toBe(frameOf(built).regions.taskGroupLanes.height)
     let previous = Number.NaN
     for (let press = 0; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
       previous = zoomYOf(built)

@@ -73,7 +73,7 @@ const scheduleWith = (statusDate: string | null): Schedule => scheduleOf({ tasks
 
 // Spec: DX-10
 const diagnosedDaysOf = (schedule: Schedule, uid: number): number | undefined =>
-  diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === uid)?.days
+  diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).delays.find((one) => one.taskUid === uid)?.delayWorkingDays
 
 const sessionIn = (language: Language): ScreenSession => ({
   ...emptyScreenSession,

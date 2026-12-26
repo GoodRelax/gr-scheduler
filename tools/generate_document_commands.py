@@ -815,8 +815,38 @@ def value_schema(value, doc, columns, schema):
         node = own_schema(value, doc, columns, schema)
     else:
         node = column_schema(manuscript.pointers(value)[0], columns, schema)
+    node = with_text_patterns(node, value)
     if value.get('list'):
         node = {'type': 'array', 'items': node}
+    return node
+
+
+def with_text_patterns(node, value):
+    """The node with the text forms a command takes where the saved column differs (CR-919).
+
+    `textPattern` is the form of a string value. `unpatternedFields` names string
+    fields of the objects a column value holds whose saved pattern the command does
+    not keep: calendar exceptions take a day, a date-time or the text the calendar
+    already holds, so a pattern would stop an AI from sending the held list back.
+    The run-time shape check does not judge a pattern (SHAPE_NOT_JUDGED): the
+    planning refuses a bad text with a reason of its own; the pattern tells the AI
+    the form.
+
+    @purity pure
+    """
+    if 'textPattern' not in value and 'unpatternedFields' not in value:
+        return node
+    node = copy.deepcopy(node)
+    if 'textPattern' in value:
+        if node.get('type') != 'string':
+            stop('value %s has textPattern, but its schema is not a string' % value['name'])
+        node['pattern'] = value['textPattern']
+    for field in value.get('unpatternedFields', []):
+        holder = node['items'] if node.get('type') == 'array' else node
+        inner = holder.get('properties', {}).get(field)
+        if inner is None or inner.get('type') != 'string':
+            stop('value %s names unpatternedFields %s, which is no string field of its schema' % (value['name'], field))
+        inner.pop('pattern', None)
     return node
 
 
@@ -851,7 +881,10 @@ def object_schema(values, doc, columns, schema, description, first=None):
     required = list(properties)
     for value in values:
         node = value_schema(value, doc, columns, schema)
-        told = column_description(value, columns, schema)
+        # CR-919: a value's own English (meaning.en) comes first; else its column's description.
+        own = value.get('meaning', {})
+        told = (english(own, 'value %s' % value['name']) if own.get('en')
+                else column_description(value, columns, schema))
         if told:
             node['description'] = told
         properties[value['name']] = node
@@ -946,6 +979,18 @@ def command_ways(row, doc, columns, schema, description, first):
     return [object_schema(values, doc, columns, schema, description, first) for values in ways]
 
 
+def agent_rows(doc):
+    """The commands of table T-108 the Agent API takes, in the table's order.
+
+    A row with `agent: false` is a command of the screen alone (JDG-3671,
+    JDG-3691): it stays in the TypeScript union and is left out of every
+    schema and enum the Agent API shows.
+
+    @purity pure
+    """
+    return [row for row in doc['rows'] if row.get('agent') is not False]
+
+
 def command_schemas(doc, columns, schema):
     """One alternative per command the Agent API takes, in the table's order.
 
@@ -955,9 +1000,7 @@ def command_schemas(doc, columns, schema):
     @purity pure
     """
     out = []
-    for row in doc['rows']:
-        if row.get('agent') is False:
-            continue
+    for row in agent_rows(doc):
         out += command_ways(row, doc, columns, schema, carried(row),
                             {DISCRIMINATOR: {'const': row['name']}})
     return out
@@ -984,8 +1027,8 @@ def kind_item_schema(doc):
     @purity pure
     """
     told = [KIND_DESCRIPTION] + ['%s: %s' % (row['name'], carried(row).replace('\n', ' '))
-                                 for row in doc['rows']]
-    kind = {'type': 'string', 'enum': [row['name'] for row in doc['rows']], 'description': '\n'.join(told)}
+                                 for row in agent_rows(doc)]
+    kind = {'type': 'string', 'enum': [row['name'] for row in agent_rows(doc)], 'description': '\n'.join(told)}
     return {'type': 'object', 'properties': {DISCRIMINATOR: kind}, 'required': [DISCRIMINATOR]}
 
 
@@ -1086,9 +1129,9 @@ def commands_schema_text(doc, columns, schema):
         ('title', COMMANDS_SCHEMA_TITLE),
         ('description', COMMANDS_SCHEMA_DESCRIPTION),
         # CR-806: one definition per command, keyed by its confirmed name, so readSchema (AM-30) lists them.
-        ('oneOf', [{'$ref': '#/$defs/%s' % row['name']} for row in doc['rows']]),
+        ('oneOf', [{'$ref': '#/$defs/%s' % row['name']} for row in agent_rows(doc)]),
         ('$defs', collections.OrderedDict(
-            (row['name'], command_branch(row, doc, columns, schema)) for row in doc['rows'])),
+            (row['name'], command_branch(row, doc, columns, schema)) for row in agent_rows(doc))),
     ])
     return json.dumps(out, ensure_ascii=False, indent=1) + '\n'
 

@@ -15,11 +15,11 @@ const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 // Spec: FR-132, S-397, T-314
-const FR_132_COMPARED = '押し出し日数（`DQ-4`）を稼働日へ切り上げた数が `S-397` 以上で完了していない `Task` をボトルネックとすること'
+const FR_132_COMPARED = '遅延寄与（`DQ-4`）を稼働日へ切り上げた数が `S-397` 以上で完了していない `Task` をボトルネックとすること'
 const FR_132_IN_MINUTES =
   '`GRS` は、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空のときは `S-128`）を 1 日として稼働日へ切り上げること。'
-const FR_132_SETTLED = '`GRS` は、押し出し日数を `IMPS-592` と同じく切り上げた数が `S-397` 以上の完了したタスクを、レポートの 表 T-317 の `DX-9` に確定した押し出しとして出すこと。'
-const S_397_NOTE = '比べるのは `DQ-4`（稼働時間の分）を稼働日へ切り上げた数である（`FR-132`） —— 30 分の押し出しも 1 稼働日として数える'
+const FR_132_SETTLED = '`GRS` は、遅延寄与を `IMPS-592` と同じく切り上げた数が `S-397` 以上の完了したタスクを、レポートの 表 T-317 の `DX-9` に完了済みの遅延寄与として出すこと。'
+const S_397_NOTE = '比べるのは `DQ-4`（稼働時間の分）を稼働日へ切り上げた数である（`FR-132`） —— 30 分の遅延寄与も 1 稼働日として数える'
 
 describe('the clauses and the row these cases are built from still read as quoted', () => {
   it.each([FR_132_COMPARED, FR_132_IN_MINUTES, FR_132_SETTLED])('FR-132: %s', (clause) => {
@@ -64,15 +64,15 @@ const diagnose = (document: Document, threshold?: number): DelayDiagnosticsRepor
     : diagnoseDelay(document, workingCalendarOf(document.scheduleData), threshold)
 
 const pushOutOf = (report: DelayDiagnosticsReport): number | undefined =>
-  [...report.bottlenecks, ...report.settledPushOuts].find((one) => one.uid === UID)?.pushOutMinutes
-const isBottleneck = (report: DelayDiagnosticsReport): boolean => report.bottlenecks.some((one) => one.uid === UID)
-const isSettled = (report: DelayDiagnosticsReport): boolean => report.settledPushOuts.some((one) => one.uid === UID)
+  [...report.bottlenecks, ...report.finishedDelayContributions].find((one) => one.taskUid === UID)?.delayContributionMinutes
+const isBottleneck = (report: DelayDiagnosticsReport): boolean => report.bottlenecks.some((one) => one.taskUid === UID)
+const isSettled = (report: DelayDiagnosticsReport): boolean => report.finishedDelayContributions.some((one) => one.taskUid === UID)
 
 describe('DFC-2458 FR-132: an open task that pushes its end by 30 working minutes', () => {
   const report = diagnose(startedOpen(may(7, '08:30')))
 
   it('premise: the report is diagnosed and the push-out is counted in minutes, 30', () => {
-    expect(report.outcome).toBe('diagnosed')
+    expect(report.isDiagnosed).toBe(true)
     expect(pushOutOf(report)).toBe(30)
   })
 

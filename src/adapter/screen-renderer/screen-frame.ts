@@ -1,4 +1,4 @@
-// File: ScreenRenderer: the panel dividers, the scrollbar lanes and the wholes they span (GR-21) of ScreenView's frame.
+// File: ScreenRenderer: the panel dividers, the Scroll Tracks and the wholes they span (GR-21) of ScreenView's frame.
 // @unit      UF-61   (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
@@ -88,9 +88,9 @@ function dividersOf(regions: ScreenRegions, settings: DocumentSettings, session:
 function horizontalTrackOf(regions: ScreenRegions, thickness: number): ScreenRect {
   const canvas = regions.scheduleCanvas
   return {
-    x: regions.taskGroupArea.x,
+    x: regions.taskGroupLanes.x,
     y: canvas.y + canvas.height - thickness,
-    width: regions.taskGroupArea.width,
+    width: regions.taskGroupLanes.width,
     height: thickness,
   }
 }
@@ -103,18 +103,18 @@ export function screenFrameFromRegions(
   session: ScreenSession,
   readings: ScreenViewReadings,
 ): ScreenFrame {
-  const taskGroupArea = regions.taskGroupArea
+  const taskGroupLanes = regions.taskGroupLanes
 
-  const gapRightOfTaskGroupArea = regions.propertiesPanel.x - (taskGroupArea.x + taskGroupArea.width)
-  const scrollbarThickness = Math.max(0, gapRightOfTaskGroupArea - SETTINGS_CONSTANTS.canvasPadding)
+  const gapRightOfTaskGroupLanes = regions.propertiesPanel.x - (taskGroupLanes.x + taskGroupLanes.width)
+  const scrollbarThickness = Math.max(0, gapRightOfTaskGroupLanes - SETTINGS_CONSTANTS.canvasPadding)
 
   const horizontalTrack = horizontalTrackOf(regions, scrollbarThickness)
-  // Trap: (FR-051) the panel's left edge, not taskGroupArea's right: canvasPadding lies between, a gap.
+  // Trap: (FR-051) the panel's left edge, not taskGroupLanes's right: canvasPadding lies between, a gap.
   const verticalTrack: ScreenRect = {
     x: regions.propertiesPanel.x - scrollbarThickness,
-    y: taskGroupArea.y,
+    y: taskGroupLanes.y,
     width: scrollbarThickness,
-    height: taskGroupArea.height,
+    height: taskGroupLanes.height,
   }
 
   return {
@@ -154,7 +154,7 @@ export interface VerticalWhole {
 // Why: the content and the view together: after a fit the view runs past the content by the margin (S-332).
 /** @purity pure */
 export function horizontalWholeOf(layout: ScheduleLayout, regions: ScreenRegions): HorizontalWhole {
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   const contentX0 = layout.contentX0 ?? area.x
   const left = Math.min(contentX0, area.x)
   const right = Math.max(contentX0 + layout.contentWidth, area.x + area.width)
@@ -173,14 +173,14 @@ export function verticalWholeOf(layout: ScheduleLayout, regions: ScreenRegions):
 
 /** @purity pure */
 function scrollAreaAndContentTopsOf(layout: ScheduleLayout, regions: ScreenRegions): { readonly scrollTop: number; readonly contentY0: number } {
-  const scrollTop = layout.scrollAreaY ?? regions.taskGroupArea.y
+  const scrollTop = layout.scrollAreaY ?? regions.taskGroupLanes.y
   return { scrollTop, contentY0: layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.y ?? scrollTop }
 }
 
 // Trap: (FR-098) the scrolling remainder's height; the Task Group Lanes's would grow the grip as task groups are pinned.
 /** @purity pure */
 function visibleHeightOf(layout: ScheduleLayout, regions: ScreenRegions): number {
-  return Math.max(0, regions.taskGroupArea.y + regions.taskGroupArea.height - (layout.scrollAreaY ?? regions.taskGroupArea.y))
+  return Math.max(0, regions.taskGroupLanes.y + regions.taskGroupLanes.height - (layout.scrollAreaY ?? regions.taskGroupLanes.y))
 }
 
 // Spec: SC-1, FR-098
@@ -190,13 +190,13 @@ export function scrollExtentOf(
   regions: ScreenRegions,
   whole: { readonly horizontal: HorizontalWhole; readonly vertical: VerticalWhole },
 ): ScreenViewReadings['scrollExtent'] {
-  const contentX0 = layout.contentX0 ?? regions.taskGroupArea.x
+  const contentX0 = layout.contentX0 ?? regions.taskGroupLanes.x
   const { scrollTop, contentY0 } = scrollAreaAndContentTopsOf(layout, regions)
   return {
     contentWidth: whole.horizontal.width,
     contentHeight: whole.vertical.height,
     visibleHeight: visibleHeightOf(layout, regions),
-    offsetX: Math.max(0, regions.taskGroupArea.x - (contentX0 - whole.horizontal.fromContentX0)),
+    offsetX: Math.max(0, regions.taskGroupLanes.x - (contentX0 - whole.horizontal.fromContentX0)),
     offsetY: Math.max(0, scrollTop - (contentY0 - whole.vertical.fromContentY0)),
   }
 }

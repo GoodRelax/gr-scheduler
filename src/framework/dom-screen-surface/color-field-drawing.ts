@@ -5,9 +5,8 @@
 
 import type { PropertiesPanel, PropertyControl, PropertyField } from '../../adapter/screen-renderer/screen-renderer'
 import { NOT_STORED_PROPERTY_FIELD_SIZES, PAINT, SCREEN_COLORS, made } from './dom-screen-surface'
-import type { TextEntryControl } from './field-editing'
+import type { FieldMarks, TextEntryControl } from './field-editing'
 import {
-  CONTROL_KEYS,
   FIELD_ROW_ATTRIBUTE,
   HOST_CLICK,
   PRESSED_ATTRIBUTE,
@@ -23,6 +22,8 @@ type ColorField = NonNullable<PropertyControl['color']>
 type ColorName = NonNullable<ColorField['names']>[number]
 
 type ColorEntrance = ColorField['theme']
+
+type ColorFieldOf = { readonly row: string; readonly control: PropertyControl; readonly marks: FieldMarks }
 
 // Trap: the light side only: S-336 and S-337 hold one color for both themes; a split row needs the theme passed here.
 /** @purity pure */
@@ -101,7 +102,8 @@ export function forgetCustomColor(): void {
 // Spec: CV-9, CV-4
 // Why: the custom entrance commits one #rrggbb; the translator writes it to the side being drawn.
 /** @purity non-pure */
-function hostColorInput(host: Document, row: string, control: PropertyControl, color: ColorField): HTMLElement {
+function hostColorInput(host: Document, field: ColorFieldOf, color: ColorField): HTMLElement {
+  const { row, control, marks } = field
   const custom = made(host, 'input', UNSEEN_COLOR_INPUT)
   custom.setAttribute('type', 'color')
   custom.setAttribute('tabindex', '-1')
@@ -110,7 +112,7 @@ function hostColorInput(host: Document, row: string, control: PropertyControl, c
   custom.setAttribute('data-field-row', row)
   custom.setAttribute('data-color-custom', 'true')
   if (color.customValue !== '') (custom as HTMLInputElement).value = color.customValue
-  CONTROL_KEYS.set(custom, { row, key: control.key })
+  marks.controlKeys.set(custom, { row, key: control.key })
   letGoOnChange(custom)
   return custom
 }
@@ -138,7 +140,7 @@ function swatchButton(host: Document, row: string, style: string, hint: string):
 
 // Spec: CV-9, T-294, IMPS-165
 /** @purity non-pure */
-function colorChoiceElement(host: Document, row: string, control: PropertyControl, name: string): HTMLElement {
+function colorChoiceElement(host: Document, row: string, control: PropertyControl, name: string, marks: FieldMarks): HTMLElement {
   const at = (control.choiceValues ?? []).indexOf(name)
   if (at < 0) return made(host, 'span', swatchBox(choiceSide()))
   const paint = (control.color?.swatches ?? control.swatches)?.[at] ?? ''
@@ -149,7 +151,7 @@ function colorChoiceElement(host: Document, row: string, control: PropertyContro
   ;(choice as HTMLButtonElement).value = name
   choice.setAttribute(COLOR_CHOICE_ATTRIBUTE, name)
   markChosen(choice, isChosen)
-  CONTROL_KEYS.set(choice, { row, key: control.key })
+  marks.controlKeys.set(choice, { row, key: control.key })
   commitOnPress(choice, forgetCustomColor)
   return choice
 }
@@ -168,9 +170,9 @@ function transparentOf(control: PropertyControl, color: ColorField): ColorName {
 
 // Why: an unoffered name keeps its place as an empty slot, so a color stays where it is learned (CV-9).
 /** @purity non-pure */
-function colorSlotElement(host: Document, row: string, control: PropertyControl, one: ColorName): HTMLElement {
+function colorSlotElement(host: Document, row: string, control: PropertyControl, one: ColorName, marks: FieldMarks): HTMLElement {
   if (!one.isOffered) return made(host, 'span', swatchBox(choiceSide()))
-  return colorChoiceElement(host, row, control, one.name)
+  return colorChoiceElement(host, row, control, one.name, marks)
 }
 
 // Spec: IMPS-33, CV-9, S-338, S-186, S-191, S-189a, S-190, S-603
@@ -203,13 +205,8 @@ function glyphSwatchStyle(entrance: ColorEntrance, isChosen: boolean): string {
 }
 
 /** @purity non-pure */
-function customEntryElement(
-  host: Document,
-  row: string,
-  control: PropertyControl,
-  color: ColorField,
-  slot: HTMLElement,
-): HTMLElement {
+function customEntryElement(host: Document, field: ColorFieldOf, color: ColorField, slot: HTMLElement): HTMLElement {
+  const { row, control } = field
   const isChosen = control.text !== UNSET_COLOR_VALUE && !paletteNamesOf(control).includes(control.text) &&
     control.text !== color.transparentName
   const entry = swatchButton(host, row, glyphSwatchStyle(color.custom, isChosen), color.custom.hint)
@@ -219,7 +216,7 @@ function customEntryElement(
   if (typeof entry.addEventListener !== 'function') return entry
   entry.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
     openCustomColor.identity = fieldIdentityOf(row, control)
-    const input = hostColorInput(host, row, control, color) as HTMLInputElement
+    const input = hostColorInput(host, field, color) as HTMLInputElement
     slot.replaceChildren(input)
     if (typeof entry.blur === 'function') entry.blur()
     openHostPicker(input)
@@ -229,7 +226,8 @@ function customEntryElement(
 
 // Spec: CV-9, CV-5, FR-007
 /** @purity non-pure */
-function themeEntryElement(host: Document, row: string, control: PropertyControl, color: ColorField): HTMLElement {
+function themeEntryElement(host: Document, field: ColorFieldOf, color: ColorField): HTMLElement {
+  const { row, control, marks } = field
   const isChosen = control.text === UNSET_COLOR_VALUE
   const entry = swatchButton(host, row, glyphSwatchStyle(color.theme, isChosen), color.theme.hint)
   entry.setAttribute('value', UNSET_COLOR_VALUE)
@@ -237,14 +235,15 @@ function themeEntryElement(host: Document, row: string, control: PropertyControl
   entry.setAttribute('data-color-theme-entry', 'true')
   entry.textContent = color.theme.glyph
   markChosen(entry, isChosen)
-  CONTROL_KEYS.set(entry, { row, key: control.key })
+  marks.controlKeys.set(entry, { row, key: control.key })
   commitOnPress(entry, forgetCustomColor)
   return entry
 }
 
 // Why: a field that refuses transparent keeps the slot empty, so the custom entrance stays in its place (CV-9).
 /** @purity non-pure */
-function transparentEntryElement(host: Document, row: string, control: PropertyControl, color: ColorField): HTMLElement {
+function transparentEntryElement(host: Document, field: ColorFieldOf, color: ColorField): HTMLElement {
+  const { row, control, marks } = field
   const word = color.transparentWord
   if (word === undefined || !transparentOf(control, color).isOffered) {
     const slot = made(host, 'span', swatchBox(choiceSide()))
@@ -258,7 +257,7 @@ function transparentEntryElement(host: Document, row: string, control: PropertyC
   ;(entry as HTMLButtonElement).value = color.transparentName
   entry.setAttribute(COLOR_CHOICE_ATTRIBUTE, color.transparentName)
   markChosen(entry, isChosen)
-  CONTROL_KEYS.set(entry, { row, key: control.key })
+  marks.controlKeys.set(entry, { row, key: control.key })
   commitOnPress(entry, forgetCustomColor)
   return entry
 }
@@ -283,19 +282,21 @@ export function colorFieldElements(
   row: string,
   control: PropertyControl,
   focusByRow: Map<string, TextEntryControl> | null,
+  marks: FieldMarks,
 ): readonly HTMLElement[] {
   const color = control.color
   if (color === undefined) return []
   const perLine = NOT_STORED_PROPERTY_FIELD_SIZES['S-338']
   const named = paletteOrderOf(control, color).filter((one) => one.name !== color.transparentName)
-  const slots = named.map((one) => colorSlotElement(host, row, control, one))
+  const slots = named.map((one) => colorSlotElement(host, row, control, one, marks))
   const slot = made(host, 'span', 'flex:1 1 100%;')
+  const field: ColorFieldOf = { row, control, marks }
   if (openCustomColor.identity === fieldIdentityOf(row, control)) {
-    slot.append(hostColorInput(host, row, control, color))
+    slot.append(hostColorInput(host, field, color))
   }
-  const theme = themeEntryElement(host, row, control, color)
-  const transparent = transparentEntryElement(host, row, control, color)
-  const custom = customEntryElement(host, row, control, color, slot)
+  const theme = themeEntryElement(host, field, color)
+  const transparent = transparentEntryElement(host, field, color)
+  const custom = customEntryElement(host, field, color, slot)
   const grid = made(host, 'div', colorGridStyle(perLine + COLOR_TIER_ENTRANCES))
   grid.append(...slots.slice(0, perLine), theme, made(host, 'span', ''), ...slots.slice(perLine), transparent, custom)
   holdColorFocusTarget(focusByRow, row, [...slots, theme, transparent, custom])
@@ -313,9 +314,10 @@ export function swatchFieldElements(
   field: PropertyField,
   control: PropertyControl,
   focusByRow: Map<string, TextEntryControl> | null,
+  marks: FieldMarks,
 ): readonly HTMLElement[] {
   const grid = made(host, 'div', colorGridStyle(NOT_STORED_PROPERTY_FIELD_SIZES['S-368']))
-  const slots = (control.choiceValues ?? []).map((value) => colorChoiceElement(host, field.row, control, value))
+  const slots = (control.choiceValues ?? []).map((value) => colorChoiceElement(host, field.row, control, value, marks))
   grid.append(...slots)
   holdColorFocusTarget(focusByRow, field.row, slots)
   const palette = made(host, 'div', 'flex:1 1 100%;')

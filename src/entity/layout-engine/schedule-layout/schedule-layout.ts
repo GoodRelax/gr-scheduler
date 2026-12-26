@@ -147,7 +147,7 @@ export interface TaskPlacement {
   readonly fadeOutPx: number
   readonly isFadeInUnset: boolean
   readonly isFadeOutUnset: boolean
-  // Trap: the lane marker, whatever is shown; the drawn one follows RF-1 and reads the toggles itself.
+  // Trap: the marker the Stack Tier packing reads, whatever is shown; the drawn one follows RF-1 and reads the toggles itself.
   readonly markerAnchorX: number | null
   readonly labelPlacement: LabelPlacement
   // Trap: already past the marker and a PA-4 icon; do not add them again.
@@ -173,7 +173,7 @@ export interface TaskGroupPlacement {
   readonly y: number
   readonly height: number
   readonly stackCount: number
-  // Trap: indexed by lane, not sorted by y: with S-58 'up' it descends.
+  // Trap: indexed by Stack Tier, not sorted by y: with S-58 'up' it descends.
   readonly stackTops: readonly number[]
   readonly isPinned?: boolean
 }
@@ -195,6 +195,8 @@ export interface ScheduleLayout {
   readonly droppedPinnedTaskGroupIds?: ReadonlySet<string>
   readonly stackSafetyCapReached: StackSafetyCapStop | null
   readonly shownTaskUids?: ReadonlySet<number> | null
+  // Why: the day of the earliest start of the laid Tasks (IMPS-2051), kept past layoutInView, which moves originDay.
+  readonly firstLaidDay?: CalendarDay | null
 }
 
 // Spec: LC-3, IMPS-2051
@@ -206,7 +208,7 @@ export interface DocumentLayout {
 }
 
 // Spec: LC-3, IMPS-2051
-// Why: the first dated start's day, near the content, whatever the view place: no lane depends on where the view stood.
+// Why: the first dated start's day, near the content, whatever the view place: no Stack Tier depends on where the view stood.
 /** @purity pure */
 function documentOriginOf(
   regions: ScreenRegions,
@@ -214,7 +216,7 @@ function documentOriginOf(
   pxPerDay: number,
 ): Pick<ScheduleLayout, 'originDay' | 'originX'> & { readonly originSerial: number; readonly undatedX: number } {
   const originSerial = firstEdge === null ? 0 : Math.floor(firstEdge)
-  const originX = regions.taskGroupArea.x
+  const originX = regions.taskGroupLanes.x
   const undatedX = firstEdge === null ? originX : xAtEdge(firstEdge, originSerial, pxPerDay, originX)
   return { originDay: firstEdge === null ? null : dayFromSerial(originSerial), originSerial, originX, undatedX }
 }
@@ -549,11 +551,11 @@ function drawnMinHeightPxOf(minHeight: number | undefined, drawn: DrawnSettings)
 }
 
 // Spec: LF-2, VG-2, VG-1, VG-7, ST-9, IMPS-1685, SWS-2
-// Why: a task group with no Task still stacks one rectangle lane, or placing its first Task shifts every task group below.
+// Why: a task group with no Task still stacks one rectangle-high Stack Tier, or placing its first Task shifts every task group below.
 /** @purity pure */
-function packedLanesOf(laneHeights: readonly number[], emptyLane: number, laneGap: number): number {
-  if (laneHeights.length === 0) return emptyLane + laneGap
-  return laneHeights.reduce((sum, h) => sum + h + laneGap, 0)
+function packedStackTiersOf(stackTierHeights: readonly number[], emptyStackTier: number, stackTierGap: number): number {
+  if (stackTierHeights.length === 0) return emptyStackTier + stackTierGap
+  return stackTierHeights.reduce((sum, h) => sum + h + stackTierGap, 0)
 }
 
 // Spec: LF-16, HF-19, IMPS-1334
@@ -607,7 +609,7 @@ function labeledLeftOf(
   at: { readonly x: number; readonly actual: { readonly x: number } | null; readonly nameX: number; readonly outsideWidth: number },
 ): number {
   const { x, actual } = at
-  // Trap: weigh the plan diamond whatever S-227 says, as Math.min(x, actual.x) does: a toggle must not move a lane (T-038).
+  // Trap: weigh the plan diamond whatever S-227 says, as Math.min(x, actual.x) does: a toggle must not move a Stack Tier (T-038).
   const heldAnchor = assigneeAnchorOf(kind, references.held, actual === null ? x : Math.min(x, actual.x), x)
   const planOnlyAnchor = assigneeAnchorOf(kind, references.planOnly, x, x)
   return Math.min(Math.min(heldAnchor, planOnlyAnchor) - at.outsideWidth, x, at.nameX)
@@ -621,36 +623,36 @@ function labeledRightOf(kind: ShapeKind, planRight: number, referenceEnd: number
 
 // Spec: LF-2, VG-6, ST-9
 /** @purity pure */
-function laneHeightsOf(
+function stackTierHeightsOf(
   measured: readonly { readonly kind: ShapeKind; readonly outline: number }[],
-  laneOf: readonly number[],
-  lanes: readonly unknown[],
-  emptyLane: number,
+  stackTierOf: readonly number[],
+  stackTiers: readonly unknown[],
+  emptyStackTier: number,
   settings: DrawnSettings,
 ): number[] {
-  // Trap: no Math.max(...lane): spreading a huge lane throws RangeError.
-  const laneHeights = lanes.map(() => 0)
+  // Trap: no Math.max(...) over the Stack Tiers: spreading a huge list throws RangeError.
+  const stackTierHeights = stackTiers.map(() => 0)
   measured.forEach(/** @purity non-pure */ (item, index) => {
     const reserved = drawnExtentOf(item.kind, settings, item.outline)
-    const lane = laneOf[index]!
-    if (reserved > laneHeights[lane]!) laneHeights[lane] = reserved
+    const stackTier = stackTierOf[index]!
+    if (reserved > stackTierHeights[stackTier]!) stackTierHeights[stackTier] = reserved
   })
-  for (let step = 0; step < laneHeights.length; step++) {
-    if (laneHeights[step] === 0) laneHeights[step] = emptyLane
+  for (let step = 0; step < stackTierHeights.length; step++) {
+    if (stackTierHeights[step] === 0) stackTierHeights[step] = emptyStackTier
   }
-  return laneHeights
+  return stackTierHeights
 }
 
 // Spec: ST-5, LF-2
 /** @purity pure */
-function laneTopsOf(laneHeights: readonly number[], y: number, laneGap: number, settings: DrawnSettings): number[] {
+function stackTierTopsOf(stackTierHeights: readonly number[], y: number, stackTierGap: number, settings: DrawnSettings): number[] {
   const upward = taskPlacementDirectionOf(settings) === 'bottomToTop'
-  const tops = new Array<number>(laneHeights.length)
-  let laneTop = y
-  for (let slot = 0; slot < laneHeights.length; slot++) {
-    const lane = upward ? laneHeights.length - 1 - slot : slot
-    tops[lane] = laneTop
-    laneTop += laneHeights[lane]! + laneGap
+  const tops = new Array<number>(stackTierHeights.length)
+  let stackTierTop = y
+  for (let slot = 0; slot < stackTierHeights.length; slot++) {
+    const stackTier = upward ? stackTierHeights.length - 1 - slot : slot
+    tops[stackTier] = stackTierTop
+    stackTierTop += stackTierHeights[stackTier]! + stackTierGap
   }
   return tops
 }
@@ -683,17 +685,17 @@ export function documentLayoutOf(
   const placements: TaskPlacement[] = []
   const taskGroupPlacements: TaskGroupPlacement[] = []
 
-  let y = regions.taskGroupArea.y
+  let y = regions.taskGroupLanes.y
   // Trap: infinite seeds, not 0: 0 stretches the width to x = 0 when all content sits left of the origin.
   let widest = Number.NEGATIVE_INFINITY
   let leftmost = Number.POSITIVE_INFINITY
-  const emptyLane = drawnExtentOf('rectangle', settings)
-  const laneGap = verticalGapOf(settings)
+  const emptyStackTier = drawnExtentOf('rectangle', settings)
+  const stackTierGap = verticalGapOf(settings)
   let capStop: StackSafetyCapStop | null = null
 
   for (const row of rows) {
     const drawnTasks = (membersByGroup.get(row.id) ?? [])
-      // Why: TV-3 and FR-003 -- a task the filter leaves out is not laid, so the lanes stack what is drawn.
+      // Why: TV-3 and FR-003 -- a task the filter leaves out is not laid, so the Stack Tiers stack what is drawn.
       .filter((text) => shownTaskUids === null || shownTaskUids.has(text.uid))
       .map(/** @purity pure */ (task) => {
         const kind = shapeKindOf(task)
@@ -709,10 +711,10 @@ export function documentLayoutOf(
           a.task.uid - b.task.uid,
       )
 
-    const lanes: { x0: number; x1: number }[][] = []
-    const laneMaxX1: number[] = []
-    const laneMinX0: number[] = []
-    const laneOf: number[] = []
+    const stackTiers: { x0: number; x1: number }[][] = []
+    const stackTierMaxX1: number[] = []
+    const stackTierMinX0: number[] = []
+    const stackTierOf: number[] = []
     const measured = drawnTasks.map(/** @purity pure */ ({ task, kind, glyph, span, oneDay, outline, width }) => {
       const from = reader.edge(task.start, 'start', startSideOf(task))
       const foundAt = from === null ? undatedX : xAtEdge(from, originSerial, pxPerDay, originX)
@@ -756,54 +758,54 @@ export function documentLayoutOf(
     })
 
     for (const item of measured) {
-      let lane = -1
-      for (let step = 0; step < lanes.length; step++) {
-        if (item.occupiedX0 >= laneMaxX1[step]! || item.occupiedX1 <= laneMinX0[step]!) {
-          lane = step
+      let stackTier = -1
+      for (let step = 0; step < stackTiers.length; step++) {
+        if (item.occupiedX0 >= stackTierMaxX1[step]! || item.occupiedX1 <= stackTierMinX0[step]!) {
+          stackTier = step
           break
         }
-        if (lanes[step]!.every((quoted) => item.occupiedX1 <= quoted.x0 || item.occupiedX0 >= quoted.x1)) {
-          lane = step
+        if (stackTiers[step]!.every((quoted) => item.occupiedX1 <= quoted.x0 || item.occupiedX0 >= quoted.x1)) {
+          stackTier = step
           break
         }
       }
-      if (lane < 0) {
-        // Trap: break before the task group is placed: a partial task group leaves laneOf shorter than measured.
-        if (lanes.length >= settings.stackSafetyCap) {
+      if (stackTier < 0) {
+        // Trap: break before the task group is placed: a partial task group leaves stackTierOf shorter than measured.
+        if (stackTiers.length >= settings.stackSafetyCap) {
           capStop = { taskGroupId: row.id, cap: settings.stackSafetyCap }
           break
         }
-        lane = lanes.length
-        lanes.push([])
-        laneMaxX1.push(Number.NEGATIVE_INFINITY)
-        laneMinX0.push(Number.POSITIVE_INFINITY)
+        stackTier = stackTiers.length
+        stackTiers.push([])
+        stackTierMaxX1.push(Number.NEGATIVE_INFINITY)
+        stackTierMinX0.push(Number.POSITIVE_INFINITY)
       }
-      lanes[lane]!.push({ x0: item.occupiedX0, x1: item.occupiedX1 })
-      laneMaxX1[lane] = Math.max(laneMaxX1[lane]!, item.occupiedX1)
-      laneMinX0[lane] = Math.min(laneMinX0[lane]!, item.occupiedX0)
-      laneOf.push(lane)
+      stackTiers[stackTier]!.push({ x0: item.occupiedX0, x1: item.occupiedX1 })
+      stackTierMaxX1[stackTier] = Math.max(stackTierMaxX1[stackTier]!, item.occupiedX1)
+      stackTierMinX0[stackTier] = Math.min(stackTierMinX0[stackTier]!, item.occupiedX0)
+      stackTierOf.push(stackTier)
     }
     if (capStop !== null) break
 
-    const laneHeights = laneHeightsOf(measured, laneOf, lanes, emptyLane, settings)
-    const packed = packedLanesOf(laneHeights, emptyLane, laneGap)
-    const height = Math.max(packed, emptyLane, drawnMinHeightPxOf(row.minHeightPx, settings), bandFloorOf(row.depth, settings))
+    const stackTierHeights = stackTierHeightsOf(measured, stackTierOf, stackTiers, emptyStackTier, settings)
+    const packed = packedStackTiersOf(stackTierHeights, emptyStackTier, stackTierGap)
+    const height = Math.max(packed, emptyStackTier, drawnMinHeightPxOf(row.minHeightPx, settings), bandFloorOf(row.depth, settings))
 
-    const tops = laneTopsOf(laneHeights, y, laneGap, settings)
+    const tops = stackTierTopsOf(stackTierHeights, y, stackTierGap, settings)
 
     measured.forEach(/** @purity non-pure */ (item, index) => {
-      const lane = laneOf[index]!
+      const stackTier = stackTierOf[index]!
       placements.push({
         taskUid: item.task.uid,
         taskGroupId: row.id,
         shapeKind: item.kind,
         milestoneGlyph: item.glyph,
-        stack: lane,
+        stack: stackTier,
         x: item.x,
         width: item.width,
         isPlanOnOneDay: item.oneDay,
         ...placedFadeOf(item.task, item.fade),
-        y: tops[lane]! + drawnEdgeOverhangOf(item.kind, item.outline) + labelLiftOf(item.kind, settings),
+        y: tops[stackTier]! + drawnEdgeOverhangOf(item.kind, item.outline) + labelLiftOf(item.kind, settings),
         outlineWidth: item.outline,
         height: shapeHeightOf(item.kind, settings),
         planHeight: planHeightOf(item.kind, settings),
@@ -834,7 +836,7 @@ export function documentLayoutOf(
       depth: row.depth,
       y,
       height,
-      stackCount: lanes.length,
+      stackCount: stackTiers.length,
       stackTops: tops.length === 0 ? [y] : tops,
     })
     y += height + settings.taskGroupGap
@@ -857,6 +859,7 @@ export function documentLayoutOf(
       tier: rulerTierOf(pxPerDay, storedSettings),
       originDay,
       originX,
+      firstLaidDay: originDay,
       rectangleHeight: planHeightOf('rectangle', settings),
       taskGroups: lifted,
       placements: shifted,

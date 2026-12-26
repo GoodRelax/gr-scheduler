@@ -19,7 +19,7 @@ const REQUIREMENTS = unbroken(READ('docs', 'spec', '01-04-requirements.md'))
 const CHAPTER_6_2_ONE_DEFINITION =
   '起こしたスキーマで、日時の列は 1 つの日時の定義を指すこと。日時の定義は、形を `xsd:dateTime` の字面の `pattern` で言うこと。'
 const CHAPTER_6_2_SCROLL_DATE = '`_assets/tbl-settings.md` の `S-77`（`scrollPosition.leftEdgeDay`）は、日時ではなく日付（`Day`）の定義を指す。'
-const CHAPTER_6_2_NOT_IN_THE_READ = '⚠️ 日時の `pattern` は読む路の照合に載せず、形式の版の新旧も照合では判じない（Chapter 6.1 の `IMPS-1317`）。'
+const CHAPTER_6_2_NOT_IN_THE_READ = '⚠️ 日時の `pattern` は読む路の照合に載せず、形式のバージョンの新旧も照合では判じない（Chapter 6.1 の `IMPS-1317`）。'
 const FR_024_ALWAYS_DATE_TIME = '`GRS` は、日時の列を、日付だけで書かず、いつも日時の形で書くこと'
 
 describe('DFC-1793 the manuscripts these cases are driven by', () => {

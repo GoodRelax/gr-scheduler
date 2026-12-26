@@ -215,7 +215,7 @@ function bodyOf(loop: FrameLoop, uid: number): Point {
 
 // Why: the place a box answers a press is the unit's own answer, so it is found by asking, not computed here.
 function pointOnBox(loop: FrameLoop, kind: 'highlightBox' | 'commentBox'): Point {
-  const area = frameOf(loop).regions.taskGroupArea
+  const area = frameOf(loop).regions.taskGroupLanes
   for (let y = area.y + 1; y < area.y + area.height; y += 2) {
     for (let x = area.x + 1; x < area.x + area.width; x += 2) {
       const hit = hitAt(loop, { x, y })

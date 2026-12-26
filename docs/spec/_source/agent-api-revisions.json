@@ -13,6 +13,11 @@
   {
    "agentApiVersion": "1.1.0",
    "whenPageIsOlder": "recommendUpdate"
+  },
+  {
+   "agentApiVersion": "2.0.0",
+   "whenRelayIsOlder": "refuse",
+   "whenPageIsOlder": "refuse"
   }
  ]
 }

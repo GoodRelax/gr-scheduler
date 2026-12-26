@@ -1517,7 +1517,7 @@ SETTLED_WHERE_IT_STANDS = []
 # DERIVATION this unit alone can carry out. FR-016 (MUST) states the ceiling of
 # the day axis as 「`Task Group Lanes` の幅 ÷（`S-229` × 等倍のときの 1 日の幅）」, and
 # both of the other two terms are already here and nowhere else: the region is
-# `InputContext.regions.taskGroupArea` and the width of one day at 等倍 is read back
+# `InputContext.regions.taskGroupLanes` and the width of one day at 等倍 is read back
 # off the frame's own layout. ⛔ The row's own note forbids the number itself
 # reaching `src/` by hand -- 「`src/` に 10 を打ち込んではならない」 -- which is
 # exactly what a generated block is for.
@@ -2127,6 +2127,9 @@ NOT_STORED_TARGETS = {
     # fills. The relay bundle imports nothing of the page's units, so the row
     # stands again in a relay unit, page-admission.ts.
     'NOT_STORED_RELAY_CONVERTER_ADDRESS': (['S-638'], READ_WHERE_IT_STANDS),
+    # CR-922 (IMPS-2114): how long GRS Relay waits for the page's answer. Only
+    # the relay waits, and the document does not hold the relay's clocks.
+    'NOT_STORED_RELAY_CALL_DEADLINE': (['S-654'], READ_WHERE_IT_STANDS),
     # CR-748: the address of the about page, which the help's link above the
     # basics block opens with the help's language (FR-036). It stands in the
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
@@ -2794,15 +2797,33 @@ import spec_tables  # noqa: E402  (tools/ is the script's own folder)
 REL_REQUIREMENTS = 'docs/spec/01-04-requirements.md'
 FINDING_LAYER_TABLES = ('T-310', 'T-311')
 FINDING_LAYER_COLUMN = u'層'
+# The first cell of a retired row: 「（欠番 —— ...）」 (rule 02 keeps the id; CR-919 retired VC-8).
+RETIRED_ROW_MARK = u'（欠番'
+# CR-919: the name the Agent API answers for each aspect row (AV-25, JDG-3285)
+# and for each wall (AV-30); VC-13 holds two names, one per kind of line.
+FINDING_NAME_TABLES = ('T-310', 'T-311', 'T-312')
+BLOCKER_NAME_TABLE = 'T-316'
+NAME_COLUMN = u'名'
+
+
+def names_in(table, row):
+    """The `code` names of a row's name cell; a retired row holds none."""
+    names = re.findall(r'`([^`]+)`', row.cell(NAME_COLUMN))
+    if not names and not row.cell(NAME_COLUMN).strip().startswith(RETIRED_ROW_MARK):
+        raise SystemExit('table %s row %s holds no name' % (table, row.id))
+    return names
 
 
 def finding_layers_block():
-    """Each aspect row of tables T-310 and T-311 -> its layer (DX-3).
+    """Each aspect row of tables T-310 .. T-312 -> its names, and its layer (DX-3).
 
     The layer column orders the fixes (1 first). delay-diagnostics.ts held a
     hand copy of it, which check 69 found once CR-670 generated the same rows
     as the delayReportAspects dictionary keys; a row added to either table now
-    reaches the finding without an edit in src/.
+    reaches the finding without an edit in src/. A retired row has no layer.
+    CR-919 adds the name column: the names the Agent API answers map to the
+    rows the screen words, and the walls of table T-316 the same way, so no
+    hand copy of a name or a row is left for check 69 to find.
 
     @purity semi-pure-mutable
     """
@@ -2810,12 +2831,27 @@ def finding_layers_block():
     for table in FINDING_LAYER_TABLES:
         for row in spec_tables.read(REL_REQUIREMENTS, table):
             layer = row.cell(FINDING_LAYER_COLUMN).strip()
+            if layer.startswith(RETIRED_ROW_MARK):
+                continue
             if not layer.isdigit():
                 raise SystemExit('table %s row %s holds no layer number: %r'
                                  % (table, row.id, layer))
             got.append((row.id, int(layer)))
-    out = ['// Spec: T-310, T-311, DX-3',
-           'const FINDING_LAYERS: Readonly<Record<string, number>> = {']
+    named = [(name, row.id) for table in FINDING_NAME_TABLES
+             for row in spec_tables.read(REL_REQUIREMENTS, table)
+             for name in names_in(table, row)]
+    walls = [(name, row.id) for row in spec_tables.read(REL_REQUIREMENTS, BLOCKER_NAME_TABLE)
+             for name in names_in(BLOCKER_NAME_TABLE, row)]
+    out = ['// Spec: T-310, T-311, T-312, AV-25',
+           'const FINDING_ROW_OF_REASON = {']
+    out += ["  %s: '%s'," % (name, row_id) for name, row_id in named]
+    out += ['} as const', '',
+            '// Spec: T-316, AV-30',
+            'const BLOCKER_ROW_OF_CAUSE = {']
+    out += ["  %s: '%s'," % (name, row_id) for name, row_id in walls]
+    out += ['} as const', '',
+            '// Spec: T-310, T-311, DX-3',
+            'const FINDING_LAYERS: Readonly<Record<string, number>> = {']
     for row_id, layer in got:
         out.append("  '%s': %d," % (row_id, layer))
     out.append('}')
@@ -3828,13 +3864,14 @@ TARGETS = [
      + not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # The bottleneck threshold stands in the one unit that decides a
-    # bottleneck, delay-diagnostics.ts (CR-561, FR-132), and so does the
-    # layer of each finding (tables T-310 / T-311, DX-3).
+    # bottleneck, delay-diagnostics.ts (CR-561, FR-132), and so do the
+    # layer of each finding (tables T-310 / T-311, DX-3) and the names of
+    # the findings and the walls (tables T-310 .. T-312, T-316; CR-919).
     (os.path.join(MODEL, 'schedule', 'delay-diagnostics.ts'),
      lambda _erd: not_stored_block('NOT_STORED_BOTTLENECK_THRESHOLD') + NEWLINE * 2
      + finding_layers_block(),
      ['docs/spec/_source/settings.json (table T-206)',
-      'docs/spec/01-04-requirements.md (tables T-310, T-311)']),
+      'docs/spec/01-04-requirements.md (tables T-310, T-311, T-312, T-316)']),
     # The fit's margin stands in the one unit that reads it, fit-zoom.ts
     # (CR-554 15.6.7).
     (os.path.join(LAYOUT, 'schedule-layout', 'fit-zoom.ts'),
@@ -3848,6 +3885,10 @@ TARGETS = [
     # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
     (os.path.join(FRAMEWORK, 'mcp-relay-server', 'page-admission.ts'),
      lambda _erd: not_stored_block('NOT_STORED_RELAY_CONVERTER_ADDRESS'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-922: the call deadline stands in the relay unit that waits for the page.
+    (os.path.join(FRAMEWORK, 'mcp-relay-server', 'mcp-relay-server.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_RELAY_CALL_DEADLINE'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-748: the about page's address stands in the unit that builds the
     # help's values and adds the help's language to it (FR-036).

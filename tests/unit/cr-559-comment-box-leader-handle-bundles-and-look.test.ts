@@ -87,7 +87,7 @@ const LF_17_HANDLE_INSIDE = '⚠️ 線先の印（同書の 表 T-023d の結�
 const MISSING_COLUMNS_READ_AS_NULL =
   '`AT-148` 〜 `AT-152` と `AT-168` の列を持たない `CommentBox` の項に、欠けている列を `null` として足すこと。'
 // Spec: IMPS-1309
-const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式の版（`FR-073`）によらずに足すこと。'
+const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式のバージョン（`FR-073`）によらずに足すこと。'
 const SILENTLY = '`GRS` は、欠けている列を足したことを通知しないこと。'
 
 const CM_109_ROW = ['CM-109', 'editCommentBox'] as const
@@ -534,7 +534,7 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
     const note = drawnNote(built.loop)
     expect(note.body.x - note.anchor.x).toBeCloseTo(60, 1)
     expect(note.anchor.y - (note.body.y + note.body.height)).toBeCloseTo(60, 1)
-    const area = valuesOf(built.loop).regions.taskGroupArea
+    const area = valuesOf(built.loop).regions.taskGroupLanes
     expect(note.body.y).toBeGreaterThan(area.y)
     expect(taskGroupBand(built.loop, 'F').y + taskGroupBand(built.loop, 'F').height + 4 * S_292, 'room below the last band').toBeLessThan(SCREEN.height)
     expect(S_292, 'S-292 is narrower than half a day').toBeLessThan(pxPerDay(built.loop) / 2)

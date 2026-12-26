@@ -172,8 +172,10 @@ describe('T-239 TC-11 / IMPS-1886 -- a created task is a root, and a task of one
 })
 
 describe('T-454 IMPS-1895 -- a milestone with no figure chosen is drawn in the AT-101 default', () => {
-  const at101 = bare(specTable('T-058').rows.find((row) => row.id === 'AT-101')?.cells.at(-1) ?? '')
-  const defaultGlyph = /'([a-zA-Z]+)'/.exec(at101)?.[1]
+  // Why: the cell is read raw, because AT-101 also names `Task`, `allOf` and `BL-2`
+  // in code spans (CR-920); the default is the one span that quotes a spelling.
+  const at101 = specTable('T-058').rows.find((row) => row.id === 'AT-101')?.cells.at(-1) ?? ''
+  const defaultGlyph = /`'([a-zA-Z]+)'`/.exec(at101)?.[1]
 
   const milestoneWithout = (): ReturnType<typeof taskOf> => {
     const task = taskOf({ uid: 1, start: 5, finish: 5, name: 'Review', milestone: true })

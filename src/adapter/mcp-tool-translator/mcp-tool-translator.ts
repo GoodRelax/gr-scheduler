@@ -7,6 +7,8 @@
 import type { answerRelayedCall } from '../agent-api-endpoint/agent-api-endpoint'
 import toolDescriptions from './mcp-tool-descriptions.json'
 
+export { schemaResourceOf, SCHEMA_MIME_TYPE, SCHEMA_RESOURCES, SCHEMA_TEXT_OF } from './mcp-protocol-answers'
+
 // Why: read off answerRelayedCall, the name table T-064 PI-17 lists; importing the
 // types by name would cross the folder with names the table does not hold.
 type AgentApi = Parameters<typeof answerRelayedCall>[0]
@@ -91,20 +93,16 @@ function structuredContentOf(result: unknown): Record<string, unknown> | undefin
 function pngDataOf(member: string, result: unknown): string | null {
   const exported = member === EXPORT_PNG ? structuredContentOf(result) : undefined
   if (exported === undefined) return null
-  return exported['isAccepted'] === true && typeof exported['value'] === 'string' ? exported['value'] : null
+  return exported['isAccepted'] === true && typeof exported['exportedContent'] === 'string' ? exported['exportedContent'] : null
 }
 
 // Spec: AG-9a, AG-12
 /** @purity pure */
 export function mcpToolResultOf(member: string, answer: RelayedAnswer): McpToolResult {
-  if ('error' in answer) {
-    return { content: [{ type: 'text', text: answer.error.message }], isError: true }
-  }
+  if ('error' in answer) return { content: [{ type: 'text', text: answer.error.message }], isError: true }
   const { result } = answer
   const pngData = pngDataOf(member, result)
-  if (pngData !== null) {
-    return { content: [{ type: 'image', data: pngData, mimeType: PNG_MIME_TYPE }] }
-  }
+  if (pngData !== null) return { content: [{ type: 'image', data: pngData, mimeType: PNG_MIME_TYPE }] }
   const text = JSON.stringify(result) ?? 'null'
   const structuredContent = structuredContentOf(result)
   return structuredContent === undefined
@@ -143,6 +141,13 @@ export function relayTimedOutResult(member: string, deadlineMs: number): McpTool
   const seconds = String(deadlineMs / MS_PER_SECOND)
   const message = filledText(toolDescriptions.relayRefusals.relayTimedOut, { member, seconds })
   return relayRefusalResult('relayTimedOut', message, { member, waitedSeconds: deadlineMs / MS_PER_SECOND })
+}
+
+// Spec: IMPS-2112, AG-12
+/** @purity pure */
+export function backupNotRestoredMessage(message: string, fileName: string, backupFilePath: string): string {
+  const sentences = filledText(toolDescriptions.relayRefusals.backupNotRestored, { fileName, backupFilePath })
+  return `${message}${message.endsWith('.') ? '' : '.'} ${sentences}`
 }
 
 // Spec: AG-12

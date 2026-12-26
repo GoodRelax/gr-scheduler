@@ -418,7 +418,7 @@ const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
 
 const EXPORT_REGIONS: ScreenRegions = (() => {
   const canvasHeight = EXPORT_SCREEN.height - EXPORT_SCREEN.appHeaderHeight
-  const taskGroupAreaWidth =
+  const taskGroupLanesWidth =
     EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - EXPORT_PANEL_WIDTH_PX
   return {
     appHeader: { x: 0, y: 0, width: EXPORT_SCREEN.width, height: EXPORT_SCREEN.appHeaderHeight },
@@ -437,7 +437,7 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
     timeRuler: {
       x: EXPORT_PANEL_WIDTH_PX,
       y: EXPORT_SCREEN.appHeaderHeight,
-      width: taskGroupAreaWidth,
+      width: taskGroupLanesWidth,
       height: EXPORT_RULER_HEIGHT_PX,
     },
     propertiesPanel: {
@@ -446,10 +446,10 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
       width: 0,
       height: canvasHeight,
     },
-    taskGroupArea: {
+    taskGroupLanes: {
       x: EXPORT_PANEL_WIDTH_PX,
       y: EXPORT_SCREEN.appHeaderHeight + EXPORT_RULER_HEIGHT_PX,
-      width: taskGroupAreaWidth,
+      width: taskGroupLanesWidth,
       height: canvasHeight - EXPORT_RULER_HEIGHT_PX - SETTINGS_CONSTANTS.canvasPadding,
     },
   }
@@ -479,7 +479,7 @@ const EXPORT_VIEW: ScreenView = {
         label: 'a task group that reaches the picture',
         wholeLabel: 'a task group that reaches the picture',
         isLabelTruncated: false,
-        expander: { canOpen: true, canClose: true, canCloseBelow: false },
+        taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         isPinned: false,
         isSelected: false,
       },
@@ -504,7 +504,7 @@ const EXPORT_SCENE: ExportScene = {
 
 const sceneOfScreenHeight = (screenHeight: number): ExportScene => {
   const canvasHeight = screenHeight - EXPORT_SCREEN.appHeaderHeight
-  const withHeight = (rect: ScreenRegions['taskGroupArea']): ScreenRegions['taskGroupArea'] => ({
+  const withHeight = (rect: ScreenRegions['taskGroupLanes']): ScreenRegions['taskGroupLanes'] => ({
     ...rect,
     height: canvasHeight,
   })
@@ -515,8 +515,8 @@ const sceneOfScreenHeight = (screenHeight: number): ExportScene => {
       scheduleCanvas: withHeight(EXPORT_REGIONS.scheduleCanvas),
       taskGroupPanel: withHeight(EXPORT_REGIONS.taskGroupPanel),
       propertiesPanel: withHeight(EXPORT_REGIONS.propertiesPanel),
-      taskGroupArea: {
-        ...EXPORT_REGIONS.taskGroupArea,
+      taskGroupLanes: {
+        ...EXPORT_REGIONS.taskGroupLanes,
         height: canvasHeight - EXPORT_RULER_HEIGHT_PX - SETTINGS_CONSTANTS.canvasPadding,
       },
     },

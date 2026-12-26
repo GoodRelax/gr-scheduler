@@ -6,20 +6,34 @@
 // docs/spec/_source/agent-api-members.json (tables T-107, T-400). Do not edit by hand; npm run gen.
 
 import type { Document, ScheduleDocument } from '../../entity/document-model/document/document'
+// Spec: AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33, AV-34, AV-35, AV-36, AV-37, AV-38
+// Why: made in the files CR-919 section 7.3 names, read through the schedule entry (table T-061 LR-2).
 import {
   delayFixCommands,
   delayFixProposalRows,
   isRecommendedDelayFix,
   proposeDelayFixes,
   searchRowsOf,
-  type delayFixLogRowsOf,
-  type DelayDiagnosticsReport,
+  type Bottleneck,
+  type DelayContribution,
+  type DelayFinding,
+  type DelayFixChoice,
+  type DelayFixLink,
+  type DelayQuantities,
+  type DerivedParentTask,
+  type DiagnosisBlocker,
+  type EndTaskDelay,
   type FixLogRow,
+  type FixLogWriter,
   type FixProposalRow,
+  type ManualEditTarget,
   type ScheduleData,
-  type SearchRows,
+  type TaskDelay,
+  type TaskDiagnosisMark,
 } from '../../entity/document-model/schedule/schedule'
-import type { Selection } from '../../entity/document-model/selection/selection'
+import { selectionAnswerOf, type Selection } from './selection-answer'
+import { agentColumnKeyOf, searchAnswerOf, type CommentBoxSearchRow, type TaskSearchRow } from './search-answer'
+import { plannedAsSent, withPageExpansions, type PageExpansions, type PlannedBatch } from './planned-batch'
 import {
   applyDocumentChange,
   replaceDocument,
@@ -93,10 +107,6 @@ export interface ShownTasksHolder {
   holdJumpTarget(taskUid: number): void
 }
 
-// Spec: FM-10
-// Why: derived from delayFixLogRowsOf, so the writer's shape has one source (delay-fixes.ts FixLogWriter).
-type FixLogWriter = NonNullable<Parameters<typeof delayFixLogRowsOf>[2]>
-
 export interface DelayFixLogSource {
   /** @purity semi-pure-mutable */
   readDelayFixLog(): readonly FixLogRow[]
@@ -148,9 +158,7 @@ export interface Refusal {
   readonly waitedSeconds?: number
   readonly fileName?: string
   readonly existingFilePath?: string
-  readonly saveFolder?: string
-  readonly sentName?: string
-  readonly replacementName?: string
+  readonly saveFolderPath?: string
   readonly converterUrl?: string
   readonly newestKnownGrsJsonVersion?: string
   readonly oldestReadableGrsJsonVersion?: string
@@ -184,7 +192,6 @@ export type RefusalReason =
   | 'grsJsonVersionTooNew'
   | 'grsJsonVersionTooOld'
   | 'documentInvalid'
-  | 'retiredName'
   | 'pageNotConnected'
   | 'relayTimedOut'
   | 'browserNotOpened'
@@ -200,6 +207,7 @@ export type RefusalReason =
   | 'noCalendar'
   | 'fillAndStrokeBothInvisible'
   | 'finishBeforeStart'
+  | 'actualFinishBeforeActualStart'
   | 'lastDayBeforeFirstDay'
   | 'slopeWithoutFinish'
   | 'slopeLongerThanTask'
@@ -231,7 +239,7 @@ export type RefusalReason =
 
 // Spec: AV-5
 export type ExportOutcome<TValue> =
-  | { readonly isAccepted: true; readonly value: TValue }
+  | { readonly isAccepted: true; readonly exportedContent: TValue }
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
 // Spec: AV-6
@@ -248,7 +256,7 @@ export type FocusOutcome =
 export type ImportSource =
   | ScheduleDocument
   | { readonly document: ScheduleDocument }
-  | { readonly text: string }
+  | { readonly grsJsonText: string }
 
 // Spec: AV-8
 export interface DrawnTasks {
@@ -257,9 +265,20 @@ export interface DrawnTasks {
 }
 
 // Spec: AV-9
-export interface DelayDiagnosisReport extends DelayDiagnosticsReport {
+export interface DelayDiagnosisReport {
+  readonly isDiagnosed: boolean
+  readonly statusDate: string | null
+  readonly findings: readonly DelayFinding[]
+  readonly bottlenecks: readonly Bottleneck[]
+  readonly endTaskDelays: readonly EndTaskDelay[]
+  readonly diagnosisBlockers: readonly DiagnosisBlocker[]
+  readonly unreliableTaskCount: number
+  readonly diagnosisMarks: readonly TaskDiagnosisMark[]
+  readonly finishedDelayContributions: readonly DelayQuantities[]
+  readonly derivedParentTasks: readonly DerivedParentTask[]
+  readonly delays: readonly TaskDelay[]
   readonly fixProposals: readonly FixProposalRow[]
-  readonly fixLog: readonly FixLogRow[]
+  readonly fixLogEntries: readonly FixLogRow[]
 }
 
 // Spec: AV-10
@@ -284,8 +303,8 @@ export type ImportOutcome =
 
 // Spec: AV-16
 export interface SearchWindowPage {
-  readonly taskRows: SearchRows['taskRows']
-  readonly commentBoxRows: SearchRows['commentBoxRows']
+  readonly taskRows: readonly TaskSearchRow[]
+  readonly commentBoxRows: readonly CommentBoxSearchRow[]
   readonly columns: readonly TableColumn[]
   readonly taskRowCount: number
   readonly offset: number
@@ -294,7 +313,7 @@ export interface SearchWindowPage {
 
 // Spec: AV-17
 export interface TableColumn {
-  readonly key: string
+  readonly columnKey: string
   readonly ja: string
   readonly en: string
   readonly valueType: 'text' | 'date'
@@ -315,13 +334,13 @@ export type TableRowsOutcome =
 
 // Spec: AV-19
 export interface TableRow {
-  readonly key: number | string
+  readonly rowKey: number | string
   readonly cells: readonly TableCell[]
 }
 
 // Spec: AV-20
 export interface TableCell {
-  readonly column: string
+  readonly columnKey: string
   readonly text: string
 }
 
@@ -329,7 +348,7 @@ export interface TableCell {
 export interface SavedFile {
   readonly isAccepted: true
   readonly savedFilePath: string
-  readonly bytes: number
+  readonly savedFileBytes: number
   readonly backupFilePath: string | null
 }
 
@@ -354,13 +373,48 @@ export type PageOpeningOutcome =
     }
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
+// Spec: AV-42
+export type DocumentPartName =
+  | 'documentSettings'
+  | 'changeLogEntries'
+  | 'sourceFormat'
+  | 'importedTopTaskOutlineLevel'
+  | 'mspdiImportCount'
+  | 'lastMspdiImport'
+  | 'highestIssuedUid'
+  | 'calendars'
+  | 'passthroughCalendars'
+  | 'tasks'
+  | 'passthroughTasks'
+  | 'resources'
+  | 'passthroughResources'
+  | 'assignments'
+  | 'passthroughAssignments'
+  | 'taskGroups'
+  | 'baselineTasks'
+  | 'highlightBoxes'
+  | 'commentBoxes'
+
+// Spec: AV-43
+export type DelayDiagnosisPartName =
+  | 'findings'
+  | 'bottlenecks'
+  | 'endTaskDelays'
+  | 'diagnosisBlockers'
+  | 'diagnosisMarks'
+  | 'finishedDelayContributions'
+  | 'derivedParentTasks'
+  | 'delays'
+  | 'fixProposals'
+  | 'fixLogEntries'
+
 // Spec: T-107
 export interface AgentApi {
   readonly pageAgentApiVersion: string
   readonly newestKnownGrsJsonVersion: string
 
   /** @purity semi-pure-mutable */
-  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument
+  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly DocumentPartName[]): ScheduleDocument
   /** @purity semi-pure-mutable */
   readStamp(): DocumentStamp
   /** @purity semi-pure-mutable */
@@ -372,7 +426,7 @@ export interface AgentApi {
   /** @purity semi-pure-mutable */
   readDrawnTasks(): DrawnTasks
   /** @purity semi-pure-mutable */
-  readDelayDiagnosis(parts: readonly string[], limit: number): DelayDiagnosisReport
+  readDelayDiagnosis(parts: readonly DelayDiagnosisPartName[], limit: number): DelayDiagnosisReport
 
   /** @purity non-pure */
   applyCommands(request: WriteRequest): WriteOutcome
@@ -416,19 +470,36 @@ export interface AgentApi {
   watchChanges(receive: ChangeReceiver): WatchOutcome
 }
 
-// Spec: AV-14, AV-22
+// Spec: AV-14, AV-22, AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33, AV-34, AV-35, AV-36, AV-37, AV-38, AV-39, AV-40, AV-41
 // Why: declared by their own components; their field names are held against table T-400 here.
 type SameFieldNames<TValue, TNames extends PropertyKey> = [keyof TValue] extends [TNames]
   ? ([TNames] extends [keyof TValue] ? true : false)
   : false
 const ELSEWHERE_DECLARED_FIELDS_MATCH: [
   SameFieldNames<ChangeNotice, 'watcher' | 'stamp'>,
-  SameFieldNames<CommandRefusal, 'commandIndex' | 'commandType' | 'jsonPointer' | 'reason' | 'message' | 'sentName' | 'replacementName' | 'min' | 'max'>,
-] = [true, true]
+  SameFieldNames<CommandRefusal, 'commandIndex' | 'commandType' | 'jsonPointer' | 'reason' | 'message' | 'min' | 'max'>,
+  SameFieldNames<DelayFinding, 'findingReason' | 'findingType' | 'fixStageIndex' | 'taskUid' | 'taskName' | 'values' | 'suggestedActualFinish'>,
+  SameFieldNames<DelayQuantities, 'taskUid' | 'taskName' | 'dependencyDelayMinutes' | 'internalDelayMinutes' | 'delayContributionMinutes' | 'reachedEndTaskCount'>,
+  SameFieldNames<Bottleneck, 'taskUid' | 'taskName' | 'dependencyDelayMinutes' | 'internalDelayMinutes' | 'delayContributionMinutes' | 'reachedEndTaskCount' | 'bottleneckAncestorTaskUids'>,
+  SameFieldNames<EndTaskDelay, 'taskUid' | 'taskName' | 'endTaskDelayMinutes' | 'delayContributions'>,
+  SameFieldNames<DelayContribution, 'taskUid' | 'delayContributionMinutes'>,
+  SameFieldNames<DiagnosisBlocker, 'causeType' | 'causeTaskUid' | 'stoppedTaskCount' | 'stoppedTaskUids'>,
+  SameFieldNames<TaskDiagnosisMark, 'taskUid' | 'diagnosisMark'>,
+  SameFieldNames<DerivedParentTask, 'taskUid' | 'parentTaskUid'>,
+  SameFieldNames<TaskDelay, 'taskUid' | 'progressStatus' | 'delayWorkingDays'>,
+  SameFieldNames<FixProposalRow, 'key' | 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixType' | 'choices' | 'chosenChoiceKey' | 'suggestedDay' | 'isChecked' | 'isCheckable' | 'causedBy' | 'refusalReason' | 'manualEditTarget' | 'relatedTaskUids' | 'fixStageIndex' | 'parentTaskDepth' | 'applyIndex' | 'commands'>,
+  SameFieldNames<FixLogRow, 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixedDateTime' | 'fixedBy' | 'applyIndex' | 'isCascade'>,
+  SameFieldNames<ManualEditTarget, 'taskUid' | 'propertyField'>,
+  SameFieldNames<DelayFixChoice, 'key' | 'action' | 'predecessorUid' | 'successorUid' | 'dateTime' | 'taskGroupName' | 'after' | 'commands'>,
+  SameFieldNames<DelayFixLink, 'predecessorUid' | 'successorUid' | 'type' | 'linkLag'>,
+  SameFieldNames<Selection, 'selectedItems' | 'isInSelectionOrder'>,
+  SameFieldNames<TaskSearchRow, 'taskUid' | 'taskName' | 'resourceNames' | 'start' | 'finish' | 'percentComplete' | 'actualStart' | 'actualFinish' | 'progressStatus' | 'progressStatusMark' | 'milestone' | 'taskGroupPath' | 'taskGroupId'>,
+  SameFieldNames<CommentBoxSearchRow, 'commentBoxId' | 'text' | 'taskGroupName' | 'leaderTargetDay' | 'taskGroupId'>,
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '1.1.0'
+const AGENT_API_VERSION = '2.0.0'
 // </generated>
 
 export interface AgentApiWiring {
@@ -443,13 +514,15 @@ export interface AgentApiWiring {
     | ((incoming: Document, reading: HandedFormatReading, onAsked: (asked: AskedSurface) => void) => Promise<ImportLanding>)
     | undefined
   readonly shownTasks: ShownTasksHolder | undefined
+  readonly readNewTaskGroupId: () => string
   // Why: optional, unlike its siblings: the log is a screen value of the report window, and a page with no window has written none, so an absent source reads as an empty log.
   readonly delayFixLog?: DelayFixLogSource | undefined
   // Why: optional: absent, the holder is stepped through the same use case; the shell's steps also land the screen (FR-100).
   readonly historySteps?: HistoryStepper | undefined
   readonly askToOpenFile?: (() => void) | undefined
   readonly converterUrl?: string | undefined
-  readonly pageFitWrites?: (() => readonly DocumentCommand[] | null) | undefined
+  readonly pageFitWrites?: PageExpansions['pageFitWrites']
+  readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
   readonly runDelayDiagnostics?: (() => void) | undefined
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: TableWindowName) => void) | undefined
@@ -532,7 +605,8 @@ function documentPartsOf(document: Document, parts: unknown): Document {
   return { ...keptPartsOf(document, named, KEPT_DOCUMENT_PARTS), scheduleData: keptPartsOf(document.scheduleData, named, KEPT_DOCUMENT_PARTS) }
 }
 
-const KEPT_DIAGNOSIS_PARTS: ReadonlySet<string> = new Set(['outcome', 'statusDate', 'unreliableCount'])
+// Spec: AV-43, AM-19
+const KEPT_DIAGNOSIS_PARTS: ReadonlySet<string> = new Set(['isDiagnosed', 'statusDate', 'unreliableTaskCount'])
 
 /** @purity pure */
 function diagnosticsPartsOf(diagnostics: DelayDiagnosisReport, parts: unknown, limit: unknown): DelayDiagnosisReport {
@@ -553,7 +627,7 @@ type ColumnHeading = ReturnType<typeof taskSearchColumnHeadings>[number]
 
 /** @purity pure */
 function agentColumnOf(heading: ColumnHeading): TableColumn {
-  return { key: heading.column, ja: heading.ja, en: heading.en, valueType: heading.isDate ? 'date' : 'text' }
+  return { columnKey: agentColumnKeyOf(heading.column), ja: heading.ja, en: heading.en, valueType: heading.isDate ? 'date' : 'text' }
 }
 
 const SEARCH_PAGE_LIMIT = 100
@@ -573,10 +647,11 @@ function pageBoundsOf(offset: unknown, limit: unknown): { readonly start: number
 
 /** @purity pure */
 function searchPageOf(document: Document, word: string, followsScreenFiltersAndSort: unknown, offset: unknown, limit: unknown): SearchWindowPage {
-  const found = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '')
+  const heldRows = searchRowsOf(document.scheduleData, typeof word === 'string' ? word : '')
   const held = document.documentSettings?.tableWindows?.searchWindow
   const isAsShown = followsScreenFiltersAndSort !== false && held !== undefined
-  const rows = isAsShown ? filteredSearchRows(found, held) : found
+  const found = searchAnswerOf(heldRows)
+  const rows = isAsShown ? searchAnswerOf(filteredSearchRows(heldRows, held)) : found
   const { start, end } = pageBoundsOf(offset, limit)
   return {
     taskRows: rows.taskRows.slice(start, end),
@@ -599,7 +674,13 @@ const TABLE_COLUMNS: Readonly<Record<AgentTable, readonly TableColumn[]>> = {
 
 /** @purity pure */
 function fixColumnOf(heading: { readonly column: string; readonly ja: string; readonly en: string }): TableColumn {
-  return { key: heading.column, ja: heading.ja, en: heading.en, valueType: 'text' }
+  return { columnKey: agentColumnKeyOf(heading.column), ja: heading.ja, en: heading.en, valueType: 'text' }
+}
+
+// Spec: AV-19, AV-20
+/** @purity pure */
+function agentRowOf(row: { readonly key: number | string; readonly cells: readonly { readonly column: string; readonly text: string }[] }): TableRow {
+  return { rowKey: row.key, cells: row.cells.map((cell) => ({ columnKey: agentColumnKeyOf(cell.column), text: cell.text })) }
 }
 
 // Why: the Agent API reads no screen value: not the screen language (S-99), nor the choice of resources (RO-3).
@@ -612,27 +693,27 @@ function isAgentTable(table: unknown): table is AgentTable {
 }
 
 /** @purity semi-pure-mutable */
-function tableRowsListedOf(document: Document, table: AgentTable, word: string, isAsShown: boolean, log: DelayFixLogSource | undefined): readonly TableRow[] {
+function screenTableRowsOf(document: Document, table: AgentTable, word: string, isAsShown: boolean, log: DelayFixLogSource | undefined) {
   const look = { word, isAsShown, language: TABLE_CELL_LANGUAGE } as const
   const { scheduleData } = document
   const documentSettings = settingsOf(document)
   if (table === 'resourceList') return resourceListTableRows(scheduleData, documentSettings, NO_CHOSEN_RESOURCES, look)
   const report = delayDiagnosisOf(document)
   if (table === 'delayDiagnosisReport') return delayReportTableRows(report, scheduleData, documentSettings, look)
-  const { fixProposals, fixLog } = delayDiagnosisWithFixes(document, log)
+  const { fixProposals, fixLogEntries } = delayDiagnosisWithFixes(document, log)
   const fixTable = table === 'fixLog' ? 'log' : 'proposals'
-  return delayFixTableRows(fixTable, { proposals: fixProposals, log: fixLog }, { scheduleData, documentSettings }, report, look)
+  return delayFixTableRows(fixTable, { proposals: fixProposals, log: fixLogEntries }, { scheduleData, documentSettings }, report, look)
 }
 
 /** @purity semi-pure-mutable */
 function tableRowsPageOf(document: Document, table: AgentTable, look: { readonly word: unknown; readonly followsScreenFiltersAndSort: unknown; readonly log: DelayFixLogSource | undefined }, offset: unknown, limit: unknown): TableRowsOutcome {
-  const rows = tableRowsListedOf(document, table, typeof look.word === 'string' ? look.word : '', look.followsScreenFiltersAndSort !== false, look.log)
+  const rows = screenTableRowsOf(document, table, typeof look.word === 'string' ? look.word : '', look.followsScreenFiltersAndSort !== false, look.log)
   const { start, end } = pageBoundsOf(offset, limit)
   return {
     isAccepted: true,
     table,
     columns: TABLE_COLUMNS[table],
-    rows: rows.slice(start, end),
+    rows: rows.slice(start, end).map(agentRowOf),
     rowCount: rows.length,
     offset: start,
     nextOffset: end < rows.length ? end : null,
@@ -690,7 +771,7 @@ const NO_SHOWN_TASKS: DrawnTasks = { filteringTableWindows: [] }
 function delayDiagnosisWithFixes(document: Document, log: DelayFixLogSource | undefined): DelayDiagnosisReport {
   const report = delayDiagnosisOf(document)
   const fixProposals = delayFixProposalRows(proposeDelayFixes(document, report, []), document.scheduleData)
-  return { ...report, fixProposals, fixLog: log?.readDelayFixLog() ?? [] }
+  return { ...report, fixProposals, fixLogEntries: log?.readDelayFixLog() ?? [] }
 }
 
 // Spec: AM-19, DT-10
@@ -770,9 +851,9 @@ function focusTaskThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, taskU
     return { isAccepted: false, refusal: { ...refusal, missingTaskUids: [taskUid] } }
   }
 
-  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupArea, task.grs.taskGroupId)
+  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupLanes, task.grs.taskGroupId)
   const target = { kind: 'task', taskUid } as const
-  const plan = searchJumpWrites(snapshot.document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupArea, target))
+  const plan = searchJumpWrites(snapshot.document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupLanes, target))
   const commands = [...(wiring.shownTasks?.jumpViewWrites(taskUid) ?? []), ...searchJumpCommands(plan, frame.unstoredZoom ?? null)]
   // Why: WS-1 gets the stamp just read: the caller named a task, not a document it read, so a concurrent edit does not refuse it.
   const written = writeThroughTheOnePath(wiring, snapshot, 'focusTask', stampOf(snapshot.document), commands)
@@ -801,11 +882,11 @@ type HandedText =
   | { readonly ok: false; readonly what: string }
 
 const NONE_OF_THE_SHAPES =
-  'importDocument takes the document, { document } or { text }; none of the three was given'
+  'importDocument takes the document, { document } or { grsJsonText }; none of the three was given'
 
 // Spec: FR-360, IMPS-2019
 // Why: every shape is decoded by the codec, so { document } and the bare document refuse
-// exactly what { text } refuses, with the codec's reason (DFC-911); a repair is never taken.
+// exactly what { grsJsonText } refuses, with the codec's reason (DFC-911); a repair is never taken.
 /** @purity pure */
 function handedDocument(
   handed: ImportSource,
@@ -838,7 +919,7 @@ const REASON_OF_CODEC_REFUSAL: Readonly<Record<CodecRefusalReason, RefusalReason
 function textOfHanded(handed: ImportSource): HandedText {
   if (handed === null || typeof handed !== 'object') return { ok: false, what: NONE_OF_THE_SHAPES }
   const bag = handed as Record<string, unknown>
-  if (typeof bag['text'] === 'string') return { ok: true, json: bag['text'] }
+  if (typeof bag['grsJsonText'] === 'string') return { ok: true, json: bag['grsJsonText'] }
   const named = bag['document']
   if (named !== null && typeof named === 'object') return serializedDocument(named)
   return typeof bag['scheduleData'] === 'object' && bag['scheduleData'] !== null
@@ -897,34 +978,12 @@ function malformedWriteRequestWhat(request: WriteRequest): string | null {
   return null
 }
 
-// Why: the batch the caller sent and, for each planned command, its place in it: withPageFit expands zoomToFit,
-// and AV-22 names the command the caller sent (its index and type), not a part of the expansion.
-interface PlannedBatch {
-  readonly sent: readonly DocumentCommand[]
-  readonly planned: readonly DocumentCommand[]
-  readonly sentIndexOfPlanned: readonly number[]
-}
-
+// Spec: ZE-12, AV-22
 /** @purity pure */
-function plannedAsSent(commands: readonly DocumentCommand[]): PlannedBatch {
-  return { sent: commands, planned: commands, sentIndexOfPlanned: commands.map((_command, at) => at) }
-}
-
-// Spec: CM-102, FR-055
-/** @purity semi-pure-mutable */
-function withPageFit(wiring: AgentApiWiring, commands: readonly DocumentCommand[]): PlannedBatch {
-  if (!commands.some((command) => command.type === 'zoomToFit')) return plannedAsSent(commands)
-  const fit = wiring.pageFitWrites?.() ?? null
-  if (fit === null) return plannedAsSent(commands)
-  const planned: DocumentCommand[] = []
-  const sentIndexOfPlanned: number[] = []
-  for (const [at, command] of commands.entries()) {
-    for (const part of command.type === 'zoomToFit' ? fit : [command]) {
-      planned.push(part)
-      sentIndexOfPlanned.push(at)
-    }
-  }
-  return { sent: commands, planned, sentIndexOfPlanned }
+function undrawnVerticalZoomRefusal(snapshot: AgentSnapshot, commands: readonly DocumentCommand[], at: number): Refusal {
+  const commandType = commands[at]?.type ?? ''
+  const message = 'the page has not drawn its screen yet, so it cannot count the vertical zoom'
+  return agentRefusal('applyCommands', 'notDrawnYet', snapshot, message, [{ commandIndex: at, commandType, reason: 'notDrawnYet', message }])
 }
 
 // Spec: AV-22, AG-3
@@ -1014,8 +1073,7 @@ function historyStepsOnHolder(wiring: AgentApiWiring): HistoryStepper {
   /** @purity non-pure */
   const replaceAt = (call: ReplacementCall, expectedStamp: DocumentStamp): ReplaceOutcome => {
     const snapshot = wiring.source.readSnapshot()
-    const input = { expectedStamp, moment: writeMomentOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName }
-    return replaceDocument({ ...input, newTaskGroupId: globalThis.crypto.randomUUID() }, wiring.holder, wiring.audience)
+    return replaceDocument({ expectedStamp, moment: writeMomentOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName, newTaskGroupId: wiring.readNewTaskGroupId() }, wiring.holder, wiring.audience)
   }
   return {
     /** @purity non-pure */
@@ -1064,7 +1122,7 @@ function planAndApply(
       historyLimits: snapshot.historyLimits,
       settingsLimits: snapshot.settingsLimits,
       defaultTaskGroupName: snapshot.defaultTaskGroupName,
-      newTaskGroupId: globalThis.crypto.randomUUID(),
+      newTaskGroupId: wiring.readNewTaskGroupId(),
       editedBy: wiring.writerName,
       updatedAt: snapshot.readAt,
       ...drawnTipsOf(snapshot),
@@ -1201,7 +1259,7 @@ function issuedFixRowsOf(document: Document, fixKeys: readonly string[]): { rows
   const known = new Set(proposed.map((row) => row.key))
   const picked = fixKeys.length > 0 ? fixKeys.filter((key) => known.has(key)) : proposed.filter(isRecommendedDelayFix).map((row) => row.key)
   const checks = picked.map((key) => ({ key, checked: true, choice: null, date: null }))
-  const rows = proposeDelayFixes(document, report, checks).filter((row) => row.checked && row.isCheckable)
+  const rows = proposeDelayFixes(document, report, checks).filter((row) => row.isChecked && row.isCheckable)
   return { rows, unknown: fixKeys.filter((key) => !known.has(key)) }
 }
 
@@ -1251,7 +1309,7 @@ function exportSvgOf(snapshot: AgentSnapshot): ExportOutcome<string> {
   if (scene === null) return { isAccepted: false, refusal: agentRefusal('exportSvg', 'notDrawnYet', snapshot, 'no frame yet', []) }
   const picture = ImageExporter.exportSvg(scene)
   if (!picture.ok) return { isAccepted: false, refusal: agentRefusal('exportSvg', 'imageTooTall', snapshot, TOO_TALL_MESSAGE, []) }
-  return { isAccepted: true, value: picture.svg }
+  return { isAccepted: true, exportedContent: picture.svg }
 }
 
 /** @purity non-pure */
@@ -1270,7 +1328,7 @@ async function exportPngOf(wiring: AgentApiWiring, snapshot: AgentSnapshot): Pro
     const message = `could not paint it (${painted.png.fault.reason}): ${painted.png.fault.what}`
     return { isAccepted: false, refusal: agentRefusal('exportPng', 'rasterFailed', snapshot, message, []) }
   }
-  return { isAccepted: true, value: painted.png.pngBytes }
+  return { isAccepted: true, exportedContent: painted.png.pngBytes }
 }
 
 /** @purity non-pure */
@@ -1284,16 +1342,16 @@ async function exportEmbeddedHtmlOf(wiring: AgentApiWiring, snapshot: AgentSnaps
     const message = `could not assemble it (${made.fault.reason}): ${made.fault.what}`
     return { isAccepted: false, refusal: agentRefusal('exportEmbeddedHtml', 'embeddedHtmlFailed', snapshot, message, []) }
   }
-  return { isAccepted: true, value: made.html }
+  return { isAccepted: true, exportedContent: made.html }
 }
 
 /** @purity semi-pure-mutable */
 function fixLogTsvOf(document: Document, log: DelayFixLogSource | undefined): ExportOutcome<string> {
-  const { fixProposals, fixLog } = delayDiagnosisWithFixes(document, log)
+  const { fixProposals, fixLogEntries } = delayDiagnosisWithFixes(document, log)
   const report = delayDiagnosisOf(document)
-  const tables = { proposals: fixProposals, log: fixLog }
-  const value = delayFixLogTsvWhole(tables, { scheduleData: document.scheduleData, documentSettings: settingsOf(document) }, report, TABLE_CELL_LANGUAGE)
-  return { isAccepted: true, value }
+  const tables = { proposals: fixProposals, log: fixLogEntries }
+  const exportedContent = delayFixLogTsvWhole(tables, { scheduleData: document.scheduleData, documentSettings: settingsOf(document) }, report, TABLE_CELL_LANGUAGE)
+  return { isAccepted: true, exportedContent }
 }
 
 /** @purity semi-pure-mutable */
@@ -1311,7 +1369,9 @@ function applyCommandsThrough(wiring: AgentApiWiring, request: WriteRequest): Wr
   const snapshot = wiring.source.readSnapshot()
   const malformed = malformedWriteRequestWhat(request)
   if (malformed !== null) return { isAccepted: false, refusal: agentRefusal('applyCommands', 'malformedRequest', snapshot, malformed, []) }
-  const batch = withPageFit(wiring, request.commands)
+  const expanded = withPageExpansions(wiring, request.commands)
+  if (!expanded.ok) return { isAccepted: false, refusal: undrawnVerticalZoomRefusal(snapshot, request.commands, expanded.undrawnIndex) }
+  const { batch } = expanded
   return writeThroughTheOnePath(wiring, snapshot, 'applyCommands', request.expectedStamp, batch.planned, batch)
 }
 
@@ -1342,7 +1402,7 @@ function readingMembersOf(wiring: AgentApiWiring, source: SnapshotSource): Pick<
     /** @purity semi-pure-mutable */
     readStamp: (): DocumentStamp => frozenCopy(stampOf(source.readSnapshot().documentAsWritten)),
     /** @purity semi-pure-mutable */
-    readSelection: (): Selection => frozenCopy(source.readSnapshot().selection),
+    readSelection: (): Selection => frozenCopy(selectionAnswerOf(source.readSnapshot().selection)),
     // Spec: AM-25, AM-19
     // Why: no delay diagnosis here, so late is only a planned day past the status date (T-021b) and
     // (?), the bottleneck and (!!) never show; the precise analysis is readDelayDiagnosis'.
@@ -1393,10 +1453,10 @@ export function agentApiMembers(wiring: AgentApiWiring): AgentApi {
 
     // Spec: AG-7
     /** @purity semi-pure-mutable */
-    exportJson: (): ExportOutcome<string> => ({ isAccepted: true, value: jsonFromDocument(source.readSnapshot().documentAsWritten, writtenVersionsOf(wiring)) }),
+    exportJson: (): ExportOutcome<string> => ({ isAccepted: true, exportedContent: jsonFromDocument(source.readSnapshot().documentAsWritten, writtenVersionsOf(wiring)) }),
 
     /** @purity semi-pure-mutable */
-    exportMspdi: (): ExportOutcome<string> => ({ isAccepted: true, value: mspdiOfSnapshot(source.readSnapshot()) }),
+    exportMspdi: (): ExportOutcome<string> => ({ isAccepted: true, exportedContent: mspdiOfSnapshot(source.readSnapshot()) }),
 
     // Spec: AG-7, AG-8
     /** @purity semi-pure-mutable */

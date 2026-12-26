@@ -14,7 +14,7 @@ import { readRepoFile } from '../spec-files'
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 const KNOWN_VERSION = String((JSON.parse(TEMPLATE_TEXT) as Record<string, unknown>)['grsJsonVersion'])
 const SAMPLE_TEXT = readRepoFile(join(process.cwd(), 'sample-schedule', 'sample-small-website-renewal.en.xml'), 'utf8')
-const LIMITS = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutTaskGroupPanel: 1000 }
+const LIMITS = { zoomMin: 0.02, zoomMax: 240, taskGroupLanesWidthWithoutTaskGroupPanel: 1000 }
 const LAST_SAVED = '2026-12-25T10:00:00'
 
 // Why: the partner's own WBS format, W-<UID> with WBSLevel 9, which no tree number can be mistaken for.

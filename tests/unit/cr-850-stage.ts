@@ -430,7 +430,7 @@ export function cursorScene(scene: Scene) {
   const regions = regionsFromScreen(CURSOR_SCREEN, settings, 0)
   const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const axis = timeAxisOf(settings, regions)
-  const middleY = regions.taskGroupArea.y + regions.taskGroupArea.height / 2
+  const middleY = regions.taskGroupLanes.y + regions.taskGroupLanes.height / 2
   const pointAt = (text: string): Point => ({ x: xOfInstant(axis, instantOf(text) as number), y: middleY })
   const guideSession = {
     ...emptyScreenSession,

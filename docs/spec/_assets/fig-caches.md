@@ -49,7 +49,7 @@ flowchart LR
         C17[CE-17〜CE-23 ツリーの行・表のウィンドウ・休日の窓・吹き出し<br>UF-105・UF-182・UF-250・UF-205・UF-112]:::cache
     end
     subgraph ENT[1 回の計算の中]
-        C24[CE-24 割り付けと形の暦の索引<br>UF-128・UF-5]:::once
+        C24[CE-24 割り付けと形のカレンダーの索引<br>UF-128・UF-5]:::once
         C25[CE-25 遅延診断の索引と覚え<br>UF-184・UF-201]:::once
         C26[CE-26 検索の道筋の索引<br>UF-178]:::once
     end

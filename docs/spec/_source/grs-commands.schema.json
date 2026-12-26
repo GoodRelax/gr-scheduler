@@ -151,6 +151,15 @@
   },
   {
    "$ref": "#/$defs/zoomToFit"
+  },
+  {
+   "$ref": "#/$defs/verticalZoomIn"
+  },
+  {
+   "$ref": "#/$defs/verticalZoomOut"
+  },
+  {
+   "$ref": "#/$defs/verticalZoomTo"
   }
  ],
  "$defs": {
@@ -327,7 +336,9 @@
      "const": "shiftScheduleToStartDay"
     },
     "newStartDay": {
-     "type": "string"
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "The new first day of the schedule, as a day without a time (YYYY-MM-DD). A date-time or a day that cannot be read is refused with unusableDate."
     }
    },
    "required": [
@@ -638,10 +649,12 @@
      "type": "object",
      "properties": {
       "start": {
-       "type": "string"
+       "type": "string",
+       "description": "Where the start side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or a text that a date property of the task already holds. Any other text is refused with unusableDate."
       },
       "finish": {
-       "type": "string"
+       "type": "string",
+       "description": "Where the finish side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or a text that a date property of the task already holds. Any other text is refused with unusableDate."
       }
      },
      "required": [
@@ -1964,12 +1977,10 @@
         "maxLength": 512
        },
        "fromDate": {
-        "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+        "type": "string"
        },
        "toDate": {
-        "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+        "type": "string"
        },
        "dayWorking": {
         "type": "boolean"
@@ -2045,7 +2056,8 @@
        }
       },
       "additionalProperties": false
-     }
+     },
+     "description": "The complete list of exception days after the edit. fromDate and toDate each take a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or the text that an exception of the calendar already holds in the same property. GRS writes fromDate as 00:00:00 and toDate as 23:59:00 of the given day, whatever time the command gives. When the day equals the day of the text that the exception at the same place in the list already holds, GRS keeps that text. Any other text is refused with unusableDate."
     },
     "workingTimes": {
      "type": "array",
@@ -3820,25 +3832,6 @@
        ],
        "description": "The Fit Span: the days that Zoom to Fit and PNG and SVG pictures show."
       },
-      "verticalZoom": {
-       "type": "object",
-       "minProperties": 1,
-       "properties": {
-        "ratio": {
-         "type": "number",
-         "minimum": 1,
-         "maximum": 240,
-         "description": "The vertical size of the Task Graphics as a ratio to the default size."
-        },
-        "automaticallyShownDepth": {
-         "type": "integer",
-         "minimum": 1,
-         "maximum": 5,
-         "description": "The depth to which GRS shows task groups with showMode \"automatic\"."
-        }
-       },
-       "additionalProperties": false
-      },
       "taskGroupPanelWidthPx": {
        "type": "number",
        "minimum": 50
@@ -4823,6 +4816,50 @@
    },
    "required": [
     "type"
+   ],
+   "additionalProperties": false
+  },
+  "verticalZoomIn": {
+   "type": "object",
+   "description": "Zooms the vertical axis in by one press of the vertical (+) button. Send verticalZoomIn alone in a batch, after the edits that change the rows.",
+   "properties": {
+    "type": {
+     "const": "verticalZoomIn"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false
+  },
+  "verticalZoomOut": {
+   "type": "object",
+   "description": "Zooms the vertical axis out by one press of the vertical (-) button. At the smallest vertical ratio, one press shows one level of task groups fewer. Send verticalZoomOut alone in a batch, after the edits that change the rows.",
+   "properties": {
+    "type": {
+     "const": "verticalZoomOut"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false
+  },
+  "verticalZoomTo": {
+   "type": "object",
+   "description": "Presses the vertical (+) or (-) button until the vertical ratio reaches targetRatio, and ends with the vertical ratio at exactly targetRatio, or at the end of the range when targetRatio is outside the range. Send verticalZoomTo alone in a batch, after the edits that change the rows.",
+   "properties": {
+    "type": {
+     "const": "verticalZoomTo"
+    },
+    "targetRatio": {
+     "type": "number",
+     "description": "The vertical ratio after the command."
+    }
+   },
+   "required": [
+    "type",
+    "targetRatio"
    ],
    "additionalProperties": false
   }

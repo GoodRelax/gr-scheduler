@@ -14,12 +14,12 @@ const DR_4_FIRST_KEY =
   '`$schema` / `grsJsonVersion` / `writerBuiltAt` / `documentStamp` / `changeLogEntries` の 5 つを置き、`$schema` を文書の先頭の鍵とすること（MUST）'
 // Spec: IMPS-1012
 const FR_073_FORM =
-  '`GRS` は、形式の版（`grsJsonVersion`）を semver の `MAJOR.MINOR.PATCH`（3 つの 10 進の整数をピリオドで区切り、0 のほかは頭に 0 を付けず、pre-release とビルドの印を付けない）で書くこと。'
-const FR_073_NUMBER_ORDER = '`GRS` は、2 つの版を、メジャー・マイナー・パッチの順に整数として比べること。'
-const FR_073_NO_STRING_ORDER = '`GRS` は、版を文字列の大小で比べないこと。'
+  '`GRS` は、形式のバージョン（`grsJsonVersion`）を semver の `MAJOR.MINOR.PATCH`（3 つの 10 進の整数をピリオドで区切り、0 のほかは頭に 0 を付けず、pre-release とビルドの印を付けない）で書くこと。'
+const FR_073_NUMBER_ORDER = '`GRS` は、2 つのバージョンを、メジャー・マイナー・パッチの順に整数として比べること。'
+const FR_073_NO_STRING_ORDER = '`GRS` は、バージョンを文字列の大小で比べないこと。'
 // Spec: IMPS-1001
 const FR_073_NEWER_UNREADABLE =
-  '`GRS` は、メジャーが動いている `GRS` の造りの知る最大の版（`newestKnownGrsJsonVersion`）と同じで、マイナーかパッチが大きい版を、読めない版とすること。'
+  '`GRS` は、メジャーが動いている `GRS` の造りの知る最大のバージョン（`newestKnownGrsJsonVersion`）と同じで、マイナーかパッチが大きいバージョンを、読めないバージョンとすること。'
 // Spec: IMPS-1014
 const FR_073_RAISE_ONE_PART =
   '文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）か、刊行するスキーマの説明が変わったとき、`GRS` は、`IMPS-1013` の 3 つの数のうち当たる最も上の数を 1 つ上げ、上げた数より下の数を 0 にすること。'
@@ -29,7 +29,7 @@ const CH_6_2_ID = '刊行するスキーマの `$id` は、`_assets/tbl-settings
 // Spec: IMPS-1384
 const CH_6_2_WRITTEN_FIRST =
   '`GRS JSON` をエクスポートするとき、`GRS` は、ルートの先頭の鍵に `"$schema"` を書くこと。`GRS` は、`"$schema"` の値を `S-540` の所とすること。'
-const CH_6_2_ROOT_ACCEPTS = '刊行するスキーマのルートは、`"$schema"` を必須の鍵として受けること。'
+const CH_6_2_ROOT_ACCEPTS = '刊行するスキーマのルートは、`"$schema"` を鍵として受けること。'
 const CH_6_2_NOT_REFUSED_BY_VALUE = '`GRS JSON` を読むとき、`GRS` は、`"$schema"` の値を理由に文書を拒まないこと。'
 const CH_6_2_LEDGER = '刊行するスキーマは、ルートの注釈の語 `x-grsChanges` に、変更の台帳を配列で持つこと。'
 const CH_6_2_NO_LEDGER_WRITTEN = '`GRS JSON` をエクスポートするとき、`GRS` は、変更の台帳を載せないこと。'

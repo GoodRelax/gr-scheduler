@@ -180,7 +180,7 @@ function tallestBandOf(built: Bench): { tallest: number; lanes: number } {
   if (frame === null || frame === undefined) throw new Error('the loop has drawn no frame')
   return {
     tallest: Math.max(...frame.layout.taskGroups.map((one) => one.height)),
-    lanes: frame.regions.taskGroupArea.height,
+    lanes: frame.regions.taskGroupLanes.height,
   }
 }
 

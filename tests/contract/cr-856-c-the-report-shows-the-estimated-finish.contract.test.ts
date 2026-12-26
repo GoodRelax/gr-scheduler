@@ -17,6 +17,7 @@ import { descendants } from '../fixtures/fake-browser'
 import { OPENED_REPORT, reportViewOf } from './cr-721-stage'
 import { windowStage } from './cr-731-window-stage'
 import { specTable, unbroken } from './spec-table'
+import { columnKeyOf } from './cr-919-column-keys'
 
 type Loose = Record<string, unknown>
 type Words = { readonly ja: string; readonly en: string }
@@ -30,7 +31,7 @@ const DOCUMENT_SCHEMA = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-docum
 
 // Why: the clauses quoted byte for byte from docs/spec/spec-ch4-07.md and spec-ch4-06.md (CR-856 section 4).
 const DT_10_ROW =
-  '| DT-10 | 終了見込み | 表 T-314 の `DQ-1`（表 T-313 の `BD-1`）。<br>解析が終了見込みを置かなかった `Task`（表 T-316 の壁が止めた範囲）は空 | yyyy/mm/dd —— 1 つの日。<br>時刻を表示するときの形は `FR-158` の 表 T-375 の `TX-7` に従う | いつから・いつまで（終了見込みの瞬間で比べる） | FR-134 |'
+  '| DT-10 | 終了見込み | 表 T-314 の `DQ-1`（表 T-313 の `BD-1`）。<br>解析が終了見込みを置かなかった `Task`（表 T-316 の診断阻害が止めた範囲）は空 | yyyy/mm/dd —— 1 つの日。<br>時刻を表示するときの形は `FR-158` の 表 T-375 の `TX-7` に従う | いつから・いつまで（終了見込みの瞬間で比べる） | FR-134 |'
 const IMPS_639_ROW =
   '| IMPS-639 | 欄の順 | `GRS` は、表 T-347 の欄を 表 T-347 の行の順に左から並べること —— 表示・ステータス・完了率・タスク種別・タスク・担当・予定開始〜終了・実績開始〜終了・終了見込み・理由。 | FR-134 |'
 const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること。'
@@ -39,7 +40,7 @@ const RW_10_FIXED =
   '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・完了率・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
 const DQ_1_ROW = '| DQ-1 | 終了見込み | `estimatedFinish` | 表 T-313 の `BD-1` |'
 const BD_1_STARTED =
-  '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけ文書の暦の稼働時間を進めた瞬間）とすること。'
+  '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。'
 const BD_1_FLOOR = 'もし残りが `1d`（`FR-054`）を下回る場合、`GRS` は、残りを `1d` とすること。'
 const BD_1_NOT_STARTED =
   '`GRS` は、未着手の `Task` の終了見込みを、max(最早開始, 基準日の日の始まり（`00:00`）) から計画期間（稼働時間の分）を進めた瞬間とすること。'
@@ -147,14 +148,14 @@ const TEMPLATE = JSON.parse(
 ) as Loose & { readonly scheduleData: Loose }
 
 interface TableColumn {
-  readonly key: string
+  readonly columnKey: string
   readonly ja: string
   readonly en: string
   readonly valueType: string
 }
 interface TableRow {
-  readonly key: number | string
-  readonly cells: readonly { readonly column: string; readonly text: string }[]
+  readonly rowKey: number | string
+  readonly cells: readonly { readonly columnKey: string; readonly text: string }[]
 }
 interface TablePage {
   readonly columns: readonly TableColumn[]
@@ -165,7 +166,7 @@ interface Reader {
 }
 
 const CHANGE_WATCHERS = emptyChangeWatchers()
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const STAMP = { scheduleDataUpdatedAt: '2026-10-18T10:00:00Z', documentUpdatedAt: '2026-10-18T10:00:00Z', lastEditedBy: { type: 'user' } }
 
 function readerOf(document: Document): Reader {
@@ -200,6 +201,7 @@ function readerOf(document: Document): Reader {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: 'cr-856 c reader',
     schemaVersion: String(TEMPLATE['grsJsonVersion']),
@@ -276,29 +278,29 @@ function delayedDocument(view?: Loose): Document {
 const page = (document: Document = delayedDocument(), follow = true): TablePage =>
   readerOf(document).readTableRows('delayDiagnosisReport', '', follow)
 const rowOf = (read: TablePage, uid: number): TableRow => {
-  const found = read.rows.find((row) => row.key === uid)
+  const found = read.rows.find((row) => row.rowKey === uid)
   if (found === undefined) throw new Error(`the report has no row ${String(uid)}`)
   return found
 }
-const textIn = (row: TableRow, column: string): string => row.cells.find((one) => one.column === column)?.text ?? ''
+const textIn = (row: TableRow, rowId: string): string => row.cells.find((one) => one.columnKey === columnKeyOf(rowId))?.text ?? ''
 
 // Spec: AM-28, T-347, DT-10
 describe('DT-10 through the Agent API -- readTableRows(delayDiagnosisReport)', () => {
   it('the columns are the rows of table T-347 in order, DT-10 among them, with its dictionary words', () => {
     const { columns } = page()
-    expect(columns.map((one) => one.key)).toEqual(REPORT_IDS)
-    const dt10 = columns.find((one) => one.key === 'DT-10')
+    expect(columns.map((one) => one.columnKey)).toEqual(REPORT_IDS.map(columnKeyOf))
+    const dt10 = columns.find((one) => one.columnKey === columnKeyOf('DT-10'))
     expect(dt10?.ja).toBe(wordOf('DT-10').ja)
     expect(dt10?.en).toBe(wordOf('DT-10').en)
   })
 
   it('DT-10 is a date column: its filter picks a span of days (いつから・いつまで)', () => {
     expect(cellOf('T-347', 'DT-10', 'フィルター')).toContain('いつから')
-    expect(page().columns.find((one) => one.key === 'DT-10')?.valueType).toBe('date')
+    expect(page().columns.find((one) => one.columnKey === columnKeyOf('DT-10'))?.valueType).toBe('date')
   })
 
   it('premise: the three tasks stand in the report', () => {
-    const keys = page().rows.map((row) => row.key)
+    const keys = page().rows.map((row) => row.rowKey)
     expect(keys).toEqual(expect.arrayContaining([STARTED, NOT_STARTED, WALLED]))
   })
 
@@ -317,7 +319,7 @@ describe('DT-10 through the Agent API -- readTableRows(delayDiagnosisReport)', (
 
   it('S-636: a saved sort on estimatedFinish orders the rows by the estimated finish, under followsScreenFiltersAndSort only', () => {
     const keysOf = (direction: string, follow: boolean): Array<number | string> =>
-      page(delayedDocument({ columnSort: { column: 'estimatedFinish', direction } }), follow).rows.map((row) => row.key)
+      page(delayedDocument({ columnSort: { column: 'estimatedFinish', direction } }), follow).rows.map((row) => row.rowKey)
     const ascending = keysOf('ascending', true)
     const descending = keysOf('descending', true)
     expect(ascending.indexOf(STARTED)).toBeLessThan(ascending.indexOf(NOT_STARTED))

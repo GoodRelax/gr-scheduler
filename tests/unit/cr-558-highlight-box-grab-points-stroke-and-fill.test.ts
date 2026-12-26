@@ -63,7 +63,7 @@ const NO_TRANSPARENT_OUTLINE = '`GRS` は、ハイライトボックスの枠の
 const NOT_BOTH_TRANSPARENT = '`GRS` は、塗りと枠の線を同時に透明にすることを許さないこと。'
 const FILL_MAY_BE_TRANSPARENT = '`GRS` は、塗りに透明を選ばせてもよい'
 // Spec: IMPS-1309
-const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式の版（`FR-073`）によらずに足すこと。'
+const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式のバージョン（`FR-073`）によらずに足すこと。'
 const SILENTLY = '`GRS` は、欠けている列を足したことを通知しないこと。'
 
 const cellOf = (table: string, row: string, heading: string): string => {

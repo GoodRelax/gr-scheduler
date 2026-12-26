@@ -60,7 +60,7 @@ describe('IMPS-637 -- a jump from a VO-4 row selects only; the parent task setti
   // Spec: IMPS-637
   it('pressing the name of the orphan row selects it and leaves IC-142 unarmed', async () => {
     const document = twoCandidates()
-    expect((diagnosed(document).findings as readonly { row: string; uid: number }[]).some((one) => one.row === 'VO-4' && one.uid === ORPHAN), 'premise: VO-4 on the orphan').toBe(true)
+    expect((diagnosed(document).findings as readonly { findingReason: string; taskUid: number }[]).some((one) => one.findingReason === 'derivedParentUndetermined' && one.taskUid === ORPHAN), 'premise: VO-4 on the orphan').toBe(true)
     const stage = await windowStage(document)
     await stage.press('IC-107')
     const name = selfAndDescendants(stage.window()!).find((one) => one.tagName === 'TD' && one.getAttribute('data-search-task') === String(ORPHAN))

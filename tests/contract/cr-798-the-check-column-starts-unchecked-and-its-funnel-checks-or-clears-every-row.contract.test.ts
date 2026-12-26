@@ -197,30 +197,30 @@ const REPORT_SCHEDULE = {
 } as unknown as ScheduleData
 
 const REPORT = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
-  findings: [{ row: 'VC-3', kind: 'contradiction', layer: 1, uid: ALPHA, name: 'Alpha', values: { start: '2026-03-02' }, proposedActualFinish: null }],
+  findings: [{ findingReason: 'duplicateDependency', findingType: 'contradiction', fixStageIndex: 0, taskUid: ALPHA, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null }],
   bottlenecks: [
     {
-      uid: BRAVO,
-      name: 'Bravo',
-      inheritedDelayMinutes: 480,
-      selfDelayMinutes: 960,
-      pushOutMinutes: 2400,
-      terminalsReached: 2,
-      path: [CHARLIE, BRAVO],
+      taskUid: BRAVO,
+      taskName: 'Bravo',
+      dependencyDelayMinutes: 480,
+      internalDelayMinutes: 960,
+      delayContributionMinutes: 2400,
+      reachedEndTaskCount: 2,
+      bottleneckAncestorTaskUids: [CHARLIE, BRAVO],
     },
   ],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 0,
-  markerStates: [
-    { uid: ALPHA, row: 'DG-1' },
-    { uid: BRAVO, row: 'DG-2' },
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 0,
+  diagnosisMarks: [
+    { taskUid: ALPHA, diagnosisMark: 'unreliable' },
+    { taskUid: BRAVO, diagnosisMark: 'bottleneck' },
   ],
-  settledPushOuts: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 } as unknown as DelayDiagnosticsReport
 
 interface ReportPane {

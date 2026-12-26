@@ -45,10 +45,10 @@ export function pinnedBandOf(
   const shiftByTaskGroupId = new Map<string, number>()
   const inBand = new Set<string>()
   const dropped = new Set<string>()
-  const taskGroupAreaBottom = regions.taskGroupArea.y + regions.taskGroupArea.height
-  let bandY = regions.taskGroupArea.y
+  const taskGroupLanesBottom = regions.taskGroupLanes.y + regions.taskGroupLanes.height
+  let bandY = regions.taskGroupLanes.y
   for (const taskGroup of banded.values()) {
-    if (dropped.size > 0 || bandY + taskGroup.height > taskGroupAreaBottom) {
+    if (dropped.size > 0 || bandY + taskGroup.height > taskGroupLanesBottom) {
       dropped.add(taskGroup.taskGroupId)
       continue
     }
@@ -56,9 +56,9 @@ export function pinnedBandOf(
     inBand.add(taskGroup.taskGroupId)
     bandY += taskGroup.height + settings.taskGroupGap
   }
-  const height = Math.max(0, bandY - regions.taskGroupArea.y - settings.taskGroupGap)
+  const height = Math.max(0, bandY - regions.taskGroupLanes.y - settings.taskGroupGap)
   // Trap: inBand, not banded: with every pin dropped there is no band and no gap.
-  const scrollAreaY = regions.taskGroupArea.y + (inBand.size === 0 ? 0 : height + settings.taskGroupGap)
+  const scrollAreaY = regions.taskGroupLanes.y + (inBand.size === 0 ? 0 : height + settings.taskGroupGap)
 
   let scrollY = scrollAreaY
   for (const taskGroup of taskGroupPlacements) {
@@ -125,9 +125,9 @@ export function shiftedPlacements(
 // Spec: SJ-8
 // Why: a pin left out of the band (FR-098) is never shown; another undrawn task group takes any room below the pins as enough.
 /** @purity pure */
-export function hasRoomBelowPinsIn(layout: ScheduleLayout, taskGroupArea: ScreenRect, taskGroupId: string | null): boolean {
+export function hasRoomBelowPinsIn(layout: ScheduleLayout, taskGroupLanes: ScreenRect, taskGroupId: string | null): boolean {
   if (taskGroupId !== null && layout.droppedPinnedTaskGroupIds?.has(taskGroupId) === true) return false
-  const room = taskGroupArea.height - (layout.pinnedBandHeight ?? 0)
+  const room = taskGroupLanes.height - (layout.pinnedBandHeight ?? 0)
   const drawn = taskGroupId === null ? undefined : layout.taskGroups.find((taskGroup) => taskGroup.taskGroupId === taskGroupId)
   return drawn === undefined ? room > 0 : room >= drawn.height
 }

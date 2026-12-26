@@ -29,7 +29,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 /** @purity pure */
 function read(text: string): Document {
@@ -85,8 +85,8 @@ describe('CR-646 the manuscript as these cases read it', () => {
     expect(ERD_DETAIL).toContain('| DV-12 | `Project` | `lastSaved` | `Project/LastSaved` | エクスポートするその瞬間の、その場所の時刻（帯を持たず秒まで）')
   })
 
-  it('IV-23 (T-220): every Task is pointed at by exactly one TaskVisual', () => {
-    expect(DESIGN).toContain('| IV-23 | どの `Task` も、ちょうど 1 つの `TaskVisual` から指されること。')
+  it('IV-23 (T-220): every Task nests exactly one TaskStyle in grs.style', () => {
+    expect(DESIGN).toContain('| IV-23 | どの `Task` も、`grs.style` にちょうど 1 つの `TaskStyle` を入れ子で持つこと。')
   })
 })
 

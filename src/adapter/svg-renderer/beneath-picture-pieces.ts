@@ -401,7 +401,7 @@ export function beneathPictureFromSchedule(inputs: SvgInputs, held: BeneathPictu
   if (held !== null && kept !== null) {
     return { ...held, pieces: piecesOf(shownSourcesOf(inputs, held.still, drawn, kept), held.still, drawn, kept.x) }
   }
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   const reach = held !== null && !isSameZoom(held.anchor, layout) ? NO_REACH : { x: area.width, y: area.height }
   const built = pictureDrawingOf(inputs, reach)
   const still = stillPictureOf(inputs, built)

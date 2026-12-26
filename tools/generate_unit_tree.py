@@ -148,20 +148,17 @@ def build():
     return units, entries, declares, publishes, problems
 
 
+# The stub holds the role line and the tags and nothing more: check 55
+# (ruling 17, JDG-62) counts any further header prose as a form breach, so
+# every unit the generator wrote had to be trimmed by hand (CR-882, CR-921).
+# The generator never rewrites a file that exists.
 HEADER = """\
 // %(component)s -- %(role)s
 //
 // @unit      %(uid)s   (docs/spec/05-07-design.md, table T-075)
 // @component %(component)s, layer %(layer)s (table T-062)
 // @purity    %(purity)s
-%(extra)s//
-// Generated as an empty unit by tools/generate_unit_tree.py. Fill it in; the
-// generator never rewrites a file that exists.
-//
-// The signature of what this file publishes is owned here, not in the
-// specification (CR-146). Chapter 6.1 owns the boundary values, and the rule a
-// member obeys stays with the requirement that states it.
-"""
+%(extra)s"""
 
 
 def body(unit, publishes, entries):

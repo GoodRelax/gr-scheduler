@@ -355,7 +355,7 @@ function startedMilestoneFigure(loop: FrameLoop): Point {
 
 // Spec: PTD-5
 function emptyCanvas(loop: FrameLoop): Point {
-  const area = frameOf(loop).regions.taskGroupArea
+  const area = frameOf(loop).regions.taskGroupLanes
   return { x: area.x + area.width - 4, y: area.y + area.height - 4 }
 }
 
