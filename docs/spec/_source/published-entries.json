@@ -6971,6 +6971,38 @@
      }
     },
     {
+     "name": "SCHEMA_RESOURCES",
+     "note": {
+      "ja": [
+       "取次が MCP の資源として出す 2 つのスキーマの、アドレス・名・題・説明の表（`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
+     "name": "SCHEMA_TEXT_OF",
+     "note": {
+      "ja": [
+       "`readSchema` の `part` の値から、返すスキーマの文を引く表（`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
+     "name": "SCHEMA_MIME_TYPE",
+     "note": {
+      "ja": [
+       "スキーマの資源に付ける MIME の型の名（`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
+     "name": "schemaResourceOf",
+     "note": {
+      "ja": [
+       "スキーマの資源 1 つを、`resources/list` の答えの 1 行の形に組む（`_assets/design-mcp-relay.md` の 3.1）"
+      ]
+     }
+    },
+    {
      "name": "relayedCallOf",
      "note": {
       "ja": [

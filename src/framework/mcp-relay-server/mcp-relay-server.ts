@@ -24,6 +24,10 @@ import {
   relayRefusalResult,
   relayTimedOutResult,
   schemaNotes,
+  schemaResourceOf,
+  SCHEMA_MIME_TYPE,
+  SCHEMA_RESOURCES,
+  SCHEMA_TEXT_OF,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
 import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
@@ -84,35 +88,6 @@ const METHOD_NOT_FOUND = -32601
 const INVALID_PARAMS = -32602
 const INTERNAL_ERROR = -32603
 const RESOURCE_NOT_FOUND = -32002
-const SCHEMA_MIME_TYPE = 'application/schema+json'
-// Why: the two resources of design-mcp-relay.md 3.1, the document's first; `text` names the option holding the bytes.
-interface SchemaResource {
-  readonly uri: string
-  readonly name: string
-  readonly title: string
-  readonly description: string
-  readonly text: 'documentSchema' | 'commandsSchema'
-}
-const SCHEMA_RESOURCES: readonly SchemaResource[] = [
-  {
-    uri: 'grs-relay://grs-document.schema.json',
-    name: 'grs-document.schema.json',
-    title: 'GRS JSON document schema',
-    description: 'The JSON Schema of the GRS JSON document, the same version as the page the relay serves.',
-    text: 'documentSchema',
-  },
-  {
-    uri: 'grs-relay://grs-commands.schema.json',
-    name: 'grs-commands.schema.json',
-    title: 'GRS document commands schema',
-    description: 'The JSON Schema of the commands applyCommands takes: every command kind with the fields of each command kind.',
-    text: 'commandsSchema',
-  },
-]
-const SCHEMA_TEXT_OF: Readonly<Record<string, SchemaResource['text']>> = {
-  document: 'documentSchema',
-  commands: 'commandsSchema',
-}
 const NOTES = 'notes'
 const DEF_REFERENCE = /"#\/\$defs\/([^"/]+)"/g
 const CHANGE_NOTICED = 'changeNoticed'
@@ -793,19 +768,6 @@ function initializeResultOf(params: unknown): Record<string, unknown> {
     capabilities: { tools: {}, resources: {} },
     serverInfo: { name: RELAY_NAME, version: RELAY_VERSION },
     instructions: mcpInstructions(),
-  }
-}
-
-// Spec: AG-12
-/** @purity pure */
-function schemaResourceOf(resource: SchemaResource, options: McpRelayOptions): Record<string, unknown> {
-  return {
-    uri: resource.uri,
-    name: resource.name,
-    title: resource.title,
-    description: resource.description,
-    mimeType: SCHEMA_MIME_TYPE,
-    size: Buffer.byteLength(options[resource.text], 'utf8'),
   }
 }
 

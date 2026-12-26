@@ -2130,7 +2130,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `shiftAmountText` | entry | function | `src/adapter/screen-renderer/notices.ts#shiftAmountText` | -- | function shiftAmountText(minutes: number): string |
 | `shownOf` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#shownOf` | PI-37 | 表示のステートマシンから窓の表示（通常・最小化・最大化）を読む。 |
 | `statusGlyphSvg` | entry | function | `src/adapter/screen-renderer/table-window.ts#statusGlyphSvg` | PI-37 | 表のステータスの値の頭に描く絵（`SQ-5`・`DT-1`・`RW-4`）。 |
-| `storedColumnOf` | entry | function | `src/adapter/screen-renderer/search-table-filters.ts#storedColumnOf` | PI-37 | 表の列の行 ID から、`GRS JSON` がその列を保存する名（列のフィルターの `column`）を返す。 |
+| `storedColumnOf` | entry | function | `src/adapter/screen-renderer/search-table-filters.ts#storedColumnOf` | PI-37 | 表の列の行 ID から、`GRS JSON` が列を保存する名（列のフィルターの `column`）を返す。 |
 | `tableAfterVisibilityChange` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableAfterVisibilityChange` | PI-37 | 表示の列の印の入れ外しを、表の値の「表示」の行へ当てる（`FR-151` の 表 T-353 の `TV-2`）。 |
 | `TableRowCells` | entry | interface | `src/adapter/screen-renderer/search-table-filters.ts#TableRowCells` | -- | interface TableRowCells |
 | `tableViewsOnTheirColumns` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableViewsOnTheirColumns` | PI-37 | 表の見え方から、その表に無い列の行 ID（表 T-372 の `column`）を持つ列のフィルターと並べ替えを外す（表 T-024a の `OP-18`）。 |
@@ -3038,7 +3038,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `relayedCallOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayedCallOf` | PI-40 | MCP の道具の呼び出しを、ページへ運ぶ呼び出しに写す |
 | `relayRefusalResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayRefusalResult` | PI-40 | 取次が自ら返す拒否の値（刻印を持たない）。 |
 | `relayTimedOutResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayTimedOutResult` | PI-40 | 取次の締め切りを過ぎた呼び出しの答え。 |
+| `SCHEMA_MIME_TYPE` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_MIME_TYPE` | PI-40 | スキーマの資源に付ける MIME の型の名（`_assets/design-mcp-relay.md` の 3.1） |
+| `SCHEMA_RESOURCES` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_RESOURCES` | PI-40 | 取次が MCP の資源として出す 2 つのスキーマの、アドレス・名・題・説明の表（`_assets/design-mcp-relay.md` の 3.1） |
+| `SCHEMA_TEXT_OF` | entry | const | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SCHEMA_TEXT_OF` | PI-40 | `readSchema` の `part` の値から、返すスキーマの文を引く表（`_assets/design-mcp-relay.md` の 3.1） |
 | `schemaNotes` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#schemaNotes` | PI-40 | `readSchema` が `notes` で返す、書く前に読む短い注意（CR-802）。 |
+| `schemaResourceOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#schemaResourceOf` | PI-40 | スキーマの資源 1 つを、`resources/list` の答えの 1 行の形に組む（`_assets/design-mcp-relay.md` の 3.1） |
+| `SchemaResource` | file only | interface | `src/adapter/mcp-tool-translator/mcp-protocol-answers.ts#SchemaResource` | -- | interface SchemaResource |
 
 ## McpRelayServer (PI-41, `src/framework/mcp-relay-server/mcp-relay-server.ts`)
 
@@ -3191,4 +3196,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1403 name(s) leave through a public entry (764 of them published by table T-064), 1513 more are exported by a file and not by its entry.
+Totals: 1407 name(s) leave through a public entry (768 of them published by table T-064), 1514 more are exported by a file and not by its entry.
