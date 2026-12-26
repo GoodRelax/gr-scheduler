@@ -239,12 +239,12 @@ function assignmentKey(taskUid: number | undefined, resourceUid: number | undefi
   return `${taskUid ?? ''} ${resourceUid ?? ''}`
 }
 
-// Spec: MG-5
-// Why: the pass-through is compared too, because FR-021's round trip makes it content.
+// Spec: MG-5, IMPS-2116
+// Why: the pass-through is compared too (FR-021), all but the DayType 0 rows, which copy the exception days.
 /** @purity pure */
 function calendarContentKey(calendar: Calendar): string {
-  const { uid: _uid, ...content } = calendar
-  return canonicalText(content)
+  const { uid: _uid, grs: { passthrough: { WeekDays: weekDays, ...others } } = { passthrough: {} }, ...content } = calendar
+  return canonicalText([content, others, Object.values(Object(weekDays)).flat().map(canonicalText).filter((row) => !/"DayType":"\s*[+-]?0+\s*"/.test(row))])
 }
 
 // Spec: OP-6

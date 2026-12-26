@@ -155,14 +155,14 @@ describe('IMPS-2108 -- what the partner may write opens as before', () => {
     expect(built.loop.document().scheduleData.tasks?.map((one) => one.uid)).toEqual([1, 5])
   })
 
-  it('Given a calendar whose holiday is a WeekDay with DayType 0 When the person opens the file Then it imports as before and the holiday is written back', async () => {
+  it('Given a calendar whose holiday is a WeekDay with DayType 0 When the person opens the file Then it imports and the holiday is written once, as an Exception (IMPS-2116)', async () => {
     const shifts = `<Calendar><UID>2</UID><Name>Shifts</Name><IsBaseCalendar>1</IsBaseCalendar><BaseCalendarUID>-1</BaseCalendarUID><WeekDays>${WEEK_DAY('2', '1')}${HOLIDAY_WEEK_DAY}</WeekDays></Calendar>`
     const built = await openedWith(mspdiFile({}).replace('</Calendars>', `${shifts}</Calendars>`))
     expect(toldOf(built)).toEqual([])
     expect(built.loop.document().scheduleData.tasks?.map((one) => one.uid)).toEqual([1, 5])
     const written = exported(built)
-    expect(elementTexts(written, 'DayType')).toContain('0')
-    expect(elementTexts(written, 'FromDate')).toContain('2026-04-08T00:00:00')
+    expect(elementTexts(written, 'DayType')).not.toContain('0')
+    expect(elementTexts(written, 'FromDate')).toEqual(['2026-04-08T00:00:00'])
   })
 
   it('Given the project calendar holds a WeekDay with DayType 0 When the person opens the file Then the value 0 is not told as unusable', async () => {
