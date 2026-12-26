@@ -173,7 +173,7 @@ describe('IMPS-682 / IMPS-683 / IMPS-684 -- the order of the proposals table', (
 
   // Spec: IMPS-682
   it('fix kind first: automatic, then choose, then date candidate, then by hand', () => {
-    const kinds = ordered().map((one) => one.fixKind)
+    const kinds = ordered().map((one) => one.fixType)
     expect(new Set(kinds)).toEqual(new Set(KIND_ORDER))
     const ranks = kinds.map((one) => KIND_ORDER.indexOf(one))
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
@@ -181,15 +181,15 @@ describe('IMPS-682 / IMPS-683 / IMPS-684 -- the order of the proposals table', (
 
   // Spec: IMPS-682
   it('among machine rows: the lower layer first, then the deeper parent', () => {
-    const machine = ordered().filter((one) => one.fixKind === 'automatic' && one.causedBy === null)
-    expect(machine[0]?.findingRow).toBe('VC-2')
-    const depths = machine.filter((one) => one.findingRow === 'VC-11').map((one) => one.depth)
+    const machine = ordered().filter((one) => one.fixType === 'automatic' && one.causedBy === null)
+    expect(machine[0]?.findingReason).toBe('VC-2')
+    const depths = machine.filter((one) => one.findingReason === 'VC-11').map((one) => one.parentTaskDepth)
     expect(depths).toEqual([...depths].sort((a, b) => b - a))
   })
 
   // Spec: IMPS-682
   it('among date candidates of one viewpoint: the older start first, then the lower uid', () => {
-    const uids = ordered().filter((one) => one.findingRow === 'VO-1').map((one) => one.taskUid)
+    const uids = ordered().filter((one) => one.findingReason === 'VO-1').map((one) => one.taskUid)
     expect(uids).toEqual([62, 63, 68, 69])
   })
 
@@ -243,7 +243,7 @@ describe('IMPS-670 -- the after cell of a row on a task its edit group does not 
   it('the read-only VC-11 row writes the reason under FM-8, a row of a writable task writes its date', () => {
     const proposalColumns = COLUMNS.filter((one) => one !== 'FM-2' && one !== 'FM-10')
     const at = proposalColumns.indexOf('FM-8')
-    const readOnly = asRows(proposed(READ_ONLY_PARENT())).find((one) => one.refusal !== null)
+    const readOnly = asRows(proposed(READ_ONLY_PARENT())).find((one) => one.refusalReason !== null)
     expect(readOnly, 'premise: a refused row').toBeDefined()
     expect(delayFixProposalCells(readOnly!, words, COLUMNS)[at]).toBe(READ_ONLY_REASON)
     const open = asRows(proposed(ONE_PARENT()))[0]!

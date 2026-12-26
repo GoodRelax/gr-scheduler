@@ -36,74 +36,99 @@ import {
 } from './working-calendar'
 
 export type DelayMarkerRow = 'DG-1' | 'DG-2' | 'DG-3' | 'DG-4'
+// Spec: AV-31, DG-1, DG-2, DG-3, DG-4
+export type DiagnosisMark = 'unreliable' | 'bottleneck' | 'bottleneckPath' | 'delay'
+// Spec: AV-30, DW-1, DW-2, DW-3
+export type DiagnosisBlockerCause = 'contradiction' | 'derivedParentUndetermined' | 'milestoneWithoutPredecessor'
+// Spec: AV-33, DL-1, DL-2, DL-3
+export type DelayedProgressStatus = 'inProgress' | 'notStarted' | 'suspendedWithResumeDate'
 export type FindingKind = 'contradiction' | 'suspicion' | 'omission'
 export type FindingValue = string | number | boolean | null | readonly number[]
+// Spec: AV-25
+export type FindingValues = Readonly<Record<string, FindingValue>>
+
+// Spec: AV-25
 
 export interface DelayFinding {
-  readonly row: string
-  readonly kind: FindingKind
-  readonly layer: number | null
-  readonly uid: number
-  readonly name: string | null
-  readonly values: Readonly<Record<string, FindingValue>>
-  readonly proposedActualFinish: string | null
+  readonly findingReason: string
+  readonly findingType: FindingKind
+  readonly fixStageIndex: number | null
+  readonly taskUid: number
+  readonly taskName: string | null
+  readonly values: FindingValues
+  readonly suggestedActualFinish: string | null
 }
 
+// Spec: AV-26
 export interface DelayQuantities {
-  readonly uid: number
-  readonly name: string | null
-  readonly inheritedDelayMinutes: number
-  readonly selfDelayMinutes: number
-  readonly pushOutMinutes: number
-  readonly terminalsReached: number
+  readonly taskUid: number
+  readonly taskName: string | null
+  readonly dependencyDelayMinutes: number
+  readonly internalDelayMinutes: number
+  readonly delayContributionMinutes: number
+  readonly reachedEndTaskCount: number
 }
 
+// Spec: AV-27
 export interface Bottleneck extends DelayQuantities {
-  readonly path: readonly number[]
+  readonly bottleneckAncestorTaskUids: readonly number[]
 }
 
-export interface TerminalPushOut {
-  readonly uid: number
-  readonly name: string | null
-  readonly terminalDelayMinutes: number
-  readonly givenTo: readonly { readonly uid: number; readonly minutes: number }[]
+// Spec: AV-28
+export interface EndTaskDelay {
+  readonly taskUid: number
+  readonly taskName: string | null
+  readonly endTaskDelayMinutes: number
+  readonly delayContributions: readonly DelayContribution[]
 }
 
-export interface AnalysisWall {
-  readonly row: 'DW-1' | 'DW-2' | 'DW-3'
-  readonly causeUid: number
-  readonly stoppedCount: number
-  readonly stoppedUids: readonly number[]
+// Spec: AV-29
+export interface DelayContribution {
+  readonly taskUid: number
+  readonly delayContributionMinutes: number
 }
 
-export interface DelayMarkerState {
-  readonly uid: number
-  readonly row: DelayMarkerRow
+// Spec: AV-30
+export interface DiagnosisBlocker {
+  readonly causeType: DiagnosisBlockerCause
+  readonly causeTaskUid: number
+  readonly stoppedTaskCount: number
+  readonly stoppedTaskUids: readonly number[]
 }
 
+// Spec: AV-31
+export interface TaskDiagnosisMark {
+  readonly taskUid: number
+  readonly diagnosisMark: DiagnosisMark
+}
+
+// Spec: AV-32
 export interface DerivedParentTask {
-  readonly uid: number
-  readonly parentUid: number
+  readonly taskUid: number
+  readonly parentTaskUid: number
 }
 
-export interface LateDays {
-  readonly uid: number
-  readonly row: string
-  readonly days: number
+// Spec: AV-33
+export interface TaskDelay {
+  readonly taskUid: number
+  readonly progressStatus: DelayedProgressStatus
+  readonly delayWorkingDays: number
 }
 
+// Spec: AV-9
+// Why: the fields of AV-9 but fixProposals and fixLog, which the Agent API adds from the fix tables.
 export interface DelayDiagnosticsReport {
-  readonly outcome: 'diagnosed' | 'notDiagnosed'
+  readonly isDiagnosed: boolean
   readonly statusDate: string | null
   readonly findings: readonly DelayFinding[]
   readonly bottlenecks: readonly Bottleneck[]
-  readonly terminalPushOuts: readonly TerminalPushOut[]
-  readonly walls: readonly AnalysisWall[]
+  readonly endTaskDelays: readonly EndTaskDelay[]
+  readonly diagnosisBlockers: readonly DiagnosisBlocker[]
   readonly unreliableCount: number
-  readonly markerStates: readonly DelayMarkerState[]
-  readonly settledPushOuts: readonly DelayQuantities[]
+  readonly diagnosisMarks: readonly TaskDiagnosisMark[]
+  readonly finishedDelayContributions: readonly DelayQuantities[]
   readonly derivedParentTasks: readonly DerivedParentTask[]
-  readonly lateDays: readonly LateDays[]
+  readonly delays: readonly TaskDelay[]
 }
 
 // Spec: DQ-1, DT-10
@@ -221,14 +246,14 @@ interface Flow {
 }
 
 interface Walls {
-  readonly walls: readonly AnalysisWall[]
+  readonly walls: readonly DiagnosisBlocker[]
   readonly unreliable: ReadonlySet<number>
   readonly cut: ReadonlySet<number>
   readonly undiagnosable: ReadonlySet<number>
 }
 
 interface PushOuts {
-  readonly terminals: readonly TerminalPushOut[]
+  readonly terminals: readonly EndTaskDelay[]
   readonly quantities: readonly DelayQuantities[]
 }
 
@@ -377,7 +402,7 @@ function findingOf(row: string, task: Task, values: Record<string, FindingValue>
   const kind: FindingKind = row.startsWith('VC') ? 'contradiction'
     : row.startsWith('VS') ? 'suspicion' : 'omission'
   const layer = FINDING_LAYERS[row] ?? null
-  return { row, kind, layer, uid: task.uid, name: task.name ?? null, values, proposedActualFinish }
+  return { findingReason: row, findingType: kind, fixStageIndex: layer, taskUid: task.uid, taskName: task.name ?? null, values, suggestedActualFinish: proposedActualFinish }
 }
 
 /** @purity pure */
@@ -1026,19 +1051,19 @@ function downstreamOf(uid: number, successorsOf: ReadonlyMap<number, readonly nu
 // Spec: IMPS-599, IMPS-1433, DW-1, DW-2
 /** @purity pure */
 function wallsOf(facts: Facts, contradictions: readonly DelayFinding[]): Walls {
-  const walls: AnalysisWall[] = []
+  const walls: DiagnosisBlocker[] = []
   const unreliable = new Set<number>()
   const cut = new Set<number>()
   const undiagnosable = new Set<number>()
   /** @purity pure */
-  const mark = (row: AnalysisWall['row'], causeUid: number, reach: readonly number[]): void => {
+  const mark = (row: DiagnosisBlocker['causeType'], causeUid: number, reach: readonly number[]): void => {
     const range = [causeUid, ...reach]
     // Why: DW-2 stops only the climb to an ancestor; the task's own values still compute, so it paints no purple and
     // its VO-4 finding is the mark (CR-863).
     if (row !== 'DW-2') for (const uid of range) unreliable.add(uid)
-    walls.push({ row, causeUid, stoppedCount: range.length, stoppedUids: range })
+    walls.push({ causeType: row, causeTaskUid: causeUid, stoppedTaskCount: range.length, stoppedTaskUids: range })
   }
-  for (const causeUid of new Set(contradictions.map((finding) => finding.uid))) {
+  for (const causeUid of new Set(contradictions.map((finding) => finding.taskUid))) {
     const reach = downstreamOf(causeUid, facts.successorsOf)
     for (const uid of [causeUid, ...reach]) cut.add(uid)
     mark('DW-1', causeUid, reach)
@@ -1222,7 +1247,7 @@ function spreadFrom(terminalUid: number, delay: number, flows: ReadonlyMap<numbe
 // Spec: BD-4, DQ-4, DX-5, IMPS-590, IMPS-591
 /** @purity pure */
 function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosable: ReadonlySet<number>): PushOuts {
-  const terminals: TerminalPushOut[] = []
+  const terminals: EndTaskDelay[] = []
   const totals = new Map<number, { minutes: number; reached: number }>()
   for (const task of facts.tasks) {
     const flow = flows.get(task.uid)
@@ -1231,35 +1256,36 @@ function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undiagnosabl
     if (flow === undefined || finish === null || undiagnosable.has(task.uid) || !isTerminal) continue
     const delay = Math.max(0, facts.reader.minutesBetween(finish, flow.estimatedFinish))
     const givenTo = [...spreadFrom(task.uid, delay, flows)]
-      .filter(([, minutes]) => minutes > 0).map(([uid, minutes]) => ({ uid, minutes }))
+      .filter(([, minutes]) => minutes > 0)
+      .map(([uid, minutes]): DelayContribution => ({ taskUid: uid, delayContributionMinutes: minutes }))
     for (const share of givenTo) {
-      const held = totals.get(share.uid) ?? { minutes: 0, reached: 0 }
-      totals.set(share.uid, { minutes: held.minutes + share.minutes, reached: held.reached + 1 })
+      const held = totals.get(share.taskUid) ?? { minutes: 0, reached: 0 }
+      totals.set(share.taskUid, { minutes: held.minutes + share.delayContributionMinutes, reached: held.reached + 1 })
     }
-    terminals.push({ uid: task.uid, name: task.name ?? null, terminalDelayMinutes: delay, givenTo })
+    terminals.push({ taskUid: task.uid, taskName: task.name ?? null, endTaskDelayMinutes: delay, delayContributions: givenTo })
   }
   const quantities = facts.tasks.flatMap(/** @purity pure */ (task) => {
     const flow = flows.get(task.uid)
     if (flow === undefined || undiagnosable.has(task.uid)) return []
     const total = totals.get(task.uid) ?? { minutes: 0, reached: 0 }
     return [{
-      uid: task.uid, name: task.name ?? null, inheritedDelayMinutes: flow.inheritedDelayMinutes, selfDelayMinutes: flow.selfDelayMinutes,
-      pushOutMinutes: total.minutes, terminalsReached: total.reached,
+      taskUid: task.uid, taskName: task.name ?? null, dependencyDelayMinutes: flow.inheritedDelayMinutes,
+      internalDelayMinutes: flow.selfDelayMinutes, delayContributionMinutes: total.minutes, reachedEndTaskCount: total.reached,
     }]
   })
   return { terminals, quantities }
 }
 
 /** @purity pure */
-function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenecks: readonly Bottleneck[]): readonly DelayMarkerState[] {
-  const red = new Set(bottlenecks.map((one) => one.uid))
-  const pink = new Set(bottlenecks.flatMap((one) => one.path))
-  return facts.tasks.flatMap(/** @purity pure */ (task): DelayMarkerState[] => {
+function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenecks: readonly Bottleneck[]): readonly TaskDiagnosisMark[] {
+  const red = new Set(bottlenecks.map((one) => one.taskUid))
+  const pink = new Set(bottlenecks.flatMap((one) => one.bottleneckAncestorTaskUids))
+  return facts.tasks.flatMap(/** @purity pure */ (task): TaskDiagnosisMark[] => {
     const row: DelayMarkerRow | null = unreliable.has(task.uid) ? 'DG-1'
       : red.has(task.uid) ? 'DG-2'
         : pink.has(task.uid) ? 'DG-3'
           : isDelayed(task, facts.statusDate, facts.ends.startDay) ? 'DG-4' : null
-    return row === null ? [] : [{ uid: task.uid, row }]
+    return row === null ? [] : [{ taskUid: task.uid, diagnosisMark: row }]
   })
 }
 
@@ -1276,9 +1302,9 @@ export function diagnosedMarkerRowsOf(report: DelayDiagnosticsReport, schedule: 
   const rows = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>()
   const ends = endsReaderOf(dayOnSideReader())
   const statusDayOnSide = ends.day(report.statusDate, 'finish') ?? ends.day(report.statusDate, 'start')
-  const pink = new Set(report.bottlenecks.flatMap((one) => one.path))
+  const pink = new Set(report.bottlenecks.flatMap((one) => one.bottleneckAncestorTaskUids))
   const byUid = taskMapOf(schedule.tasks ?? NO_ROWS)
-  for (const { uid, row } of report.markerStates) {
+  for (const { taskUid: uid, diagnosisMark: row } of report.diagnosisMarks) {
     if (row === 'DG-4') continue
     const task = byUid.get(uid)
     const isHeldBack = row !== 'DG-3' && statusDayOnSide !== null && task !== undefined && isNotDueYet(ends, task, statusDayOnSide)
@@ -1292,14 +1318,14 @@ export function diagnosedMarkerRowsOf(report: DelayDiagnosticsReport, schedule: 
 // Why: the tasks these rows name are DG-1 but no wall; the doubt reaches only one recorded date, so the flow goes on.
 /** @purity pure */
 function uidsWith(findings: readonly DelayFinding[], row: 'VO-3' | 'VO-5' | 'VS-6'): ReadonlySet<number> {
-  return new Set(findings.filter((one) => one.row === row).map((one) => one.uid))
+  return new Set(findings.filter((one) => one.findingReason === row).map((one) => one.taskUid))
 }
 
 /** @purity pure */
 function emptyReport(statusDate: string | null): DelayDiagnosticsReport {
   return {
-    outcome: 'notDiagnosed', statusDate, findings: [], bottlenecks: [], terminalPushOuts: [], walls: [],
-    unreliableCount: 0, markerStates: [], settledPushOuts: [], derivedParentTasks: [], lateDays: [],
+    outcome: 'notDiagnosed', statusDate, findings: [], bottlenecks: [], endTaskDelays: [], diagnosisBlockers: [],
+    unreliableCount: 0, diagnosisMarks: [], finishedDelayContributions: [], derivedParentTasks: [], delays: [],
   }
 }
 
@@ -1312,11 +1338,11 @@ function estimatedFinishTextsOf(flows: ReadonlyMap<number, Flow>, undiagnosable:
 
 // Spec: DX-10, PM-4, T-021b
 /** @purity pure */
-function lateDaysOf(facts: Facts): readonly LateDays[] {
-  return facts.tasks.flatMap(/** @purity pure */ (task): LateDays[] => {
+function lateDaysOf(facts: Facts): readonly TaskDelay[] {
+  return facts.tasks.flatMap(/** @purity pure */ (task): TaskDelay[] => {
     const start = delayStart(task)
     if (start === null || !isDelayed(task, facts.statusDate, facts.ends.startDay)) return []
-    return [{ uid: task.uid, row: start.row, days: delayWorkingDays(facts.calendar, task, facts.statusDate, facts.reader.workingDaysBetween, facts.ends.startDay) }]
+    return [{ taskUid: task.uid, progressStatus: start.row, delayWorkingDays: delayWorkingDays(facts.calendar, task, facts.statusDate, facts.reader.workingDaysBetween, facts.ends.startDay) }]
   })
 }
 
@@ -1325,7 +1351,7 @@ function lateDaysOf(facts: Facts): readonly LateDays[] {
 // so a push-out counts against S-397 as the days it is shown with; any minute that pushes is at least 1d.
 /** @purity pure */
 function pushOutWorkingDaysOf(quantities: DelayQuantities, minutesPerDay: number): number {
-  return Math.ceil(quantities.pushOutMinutes / minutesPerDay)
+  return Math.ceil(quantities.delayContributionMinutes / minutesPerDay)
 }
 
 // Spec: FR-130, FR-131, FR-132, FR-133, FR-134, DX-1, IMPS-625, TV-10, IMPS-589, IMPS-600, IMPS-601, IMPS-547, IMPS-550, IMPS-579, IMPS-582, IMPS-1431, DT-10, IMPS-2066
@@ -1354,21 +1380,21 @@ export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCale
   const doubted = new Set([
     ...unreliable, ...omittedFinishUids, ...uidsWith(omissions, 'VO-5'), ...uidsWith(suspicions, 'VS-6'),
   ])
-  const bottlenecks = pushing.filter((one) => isOpen(one.uid) && !omittedFinishUids.has(one.uid))
-    .map((one) => ({ ...one, path: ancestorsOf(one.uid, facts.parentOf) }))
+  const bottlenecks = pushing.filter((one) => isOpen(one.taskUid) && !omittedFinishUids.has(one.taskUid))
+    .map((one) => ({ ...one, bottleneckAncestorTaskUids: ancestorsOf(one.taskUid, facts.parentOf) }))
   return {
     outcome: 'diagnosed',
     statusDate: project.statusDate ?? null,
     findings: [...contradictions, ...suspicions, ...omissions],
     bottlenecks,
-    terminalPushOuts: terminals,
-    walls,
+    endTaskDelays: terminals,
+    diagnosisBlockers: walls,
     unreliableCount: facts.tasks.filter((task) => doubted.has(task.uid)).length,
-    markerStates: markerStatesOf(facts, doubted, bottlenecks),
-    settledPushOuts: pushing.filter((one) => !isOpen(one.uid)),
+    diagnosisMarks: markerStatesOf(facts, doubted, bottlenecks),
+    finishedDelayContributions: pushing.filter((one) => !isOpen(one.taskUid)),
     derivedParentTasks: [...facts.derivations]
-      .flatMap(([uid, one]) => (one.parentUid === null ? [] : [{ uid, parentUid: one.parentUid }])),
-    lateDays: lateDaysOf(facts),
+      .flatMap(([uid, one]) => (one.parentUid === null ? [] : [{ taskUid: uid, parentTaskUid: one.parentUid }])),
+    delays: lateDaysOf(facts),
     estimatedFinishes: estimatedFinishTextsOf(flows, undiagnosable),
   }
 }

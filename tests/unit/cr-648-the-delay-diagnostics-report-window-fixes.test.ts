@@ -68,22 +68,22 @@ const REPORT: DelayDiagnosticsReport = {
   outcome: 'diagnosed',
   statusDate: '2027-06-04T00:00:00',
   findings: [
-    { row: 'VS-1', kind: 'suspicion', layer: 1, uid: 2, name: 'Bravo', values: { percentComplete: 0 }, proposedActualFinish: null },
-    { row: 'VO-5', kind: 'omission', layer: 1, uid: 3, name: 'Milestone', values: {}, proposedActualFinish: '2027-05-07T17:00:00' },
+    { findingReason: 'VS-1', findingType: 'suspicion', fixStageIndex: 1, taskUid: 2, taskName: 'Bravo', values: { percentComplete: 0 }, suggestedActualFinish: null },
+    { findingReason: 'VO-5', findingType: 'omission', fixStageIndex: 1, taskUid: 3, taskName: 'Milestone', values: {}, suggestedActualFinish: '2027-05-07T17:00:00' },
   ],
-  bottlenecks: [{ uid: 2, name: 'Bravo', ...QUANTITIES, path: [2] }, { uid: 1, name: 'Alpha', ...QUANTITIES, path: [1] }],
-  terminalPushOuts: [],
-  walls: [],
+  bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [2] }, { taskUid: 1, taskName: 'Alpha', ...QUANTITIES, bottleneckAncestorTaskUids: [1] }],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
   unreliableCount: 0,
-  markerStates: [
-    { uid: 1, row: 'DG-2' },
-    { uid: 2, row: 'DG-2' },
-    { uid: 3, row: 'DG-1' },
-    { uid: 4, row: 'DG-4' },
+  diagnosisMarks: [
+    { taskUid: 1, diagnosisMark: 'DG-2' },
+    { taskUid: 2, diagnosisMark: 'DG-2' },
+    { taskUid: 3, diagnosisMark: 'DG-1' },
+    { taskUid: 4, diagnosisMark: 'DG-4' },
   ],
-  settledPushOuts: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 // Why: the table's view is handed in beside the window; none is set here.
@@ -160,7 +160,7 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
     }
     const report: DelayDiagnosticsReport = {
       ...REPORT,
-      findings: [{ row: 'VS-6', kind: 'suspicion', layer: 4, uid: 4, name: 'Delta', values, proposedActualFinish: null }],
+      findings: [{ findingReason: 'VS-6', findingType: 'suspicion', fixStageIndex: 4, taskUid: 4, taskName: 'Delta', values, suggestedActualFinish: null }],
     }
     const slots = { parent: '2027/05/03', leftmost: '2027/05/10', rightmost: '2027/05/12', days: '5', tolerance: '1' }
     for (const language of ['ja', 'en'] as const) {

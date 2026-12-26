@@ -660,13 +660,13 @@ const NO_DELAY_FOUND: DelayDiagnosticsReport = {
   statusDate: null,
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
   unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 // Why: a filter stands open, so IC-123 .. IC-126 stand in its menu (RW-2, SV-7).

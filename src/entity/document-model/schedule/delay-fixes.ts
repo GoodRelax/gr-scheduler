@@ -20,7 +20,7 @@ import {
   type DelayFixChoice,
   type DelayFixCommand,
   type DelayFixKind,
-  type DelayFixOpenField,
+  type ManualEditTarget,
   type DelayFixPlacement,
   type DelayFixValue,
   type FixContext,
@@ -33,30 +33,30 @@ export const DELAY_FIX_KINDS: readonly DelayFixKind[] = ['automatic', 'choose', 
 export type DelayFixRefusal = 'readOnly'
 
 export interface DelayFixSubject {
-  readonly fixRow: string
-  readonly findingRow: string
+  readonly findingReason: string
   readonly taskUid: number
   readonly taskName: string | null
-  readonly column: string | null
+  readonly propertyField: string | null
   readonly before: DelayFixValue
 }
 
+// Spec: AV-34
 export interface FixProposalRow extends DelayFixSubject {
   readonly key: string
   readonly after: DelayFixValue | null
-  readonly fixKind: DelayFixKind
+  readonly fixType: DelayFixKind
   readonly choices: readonly DelayFixChoice[]
-  readonly chosen: string | null
-  readonly suggested: string | null
-  readonly checked: boolean
+  readonly chosenChoiceKey: string | null
+  readonly suggestedDay: string | null
+  readonly isChecked: boolean
   readonly isCheckable: boolean
   readonly causedBy: string | null
-  readonly refusal: DelayFixRefusal | null
-  readonly openField: DelayFixOpenField | null
+  readonly refusalReason: DelayFixRefusal | null
+  readonly manualEditTarget: ManualEditTarget | null
   readonly relatedTaskUids: readonly number[]
-  readonly layer: number | null
-  readonly depth: number
-  readonly applyOrder: number
+  readonly fixStageIndex: number | null
+  readonly parentTaskDepth: number
+  readonly applyIndex: number
   readonly commands: readonly DelayFixCommand[]
 }
 
@@ -76,10 +76,11 @@ export interface FixLogWriter {
   readonly name?: string
 }
 
+// Spec: AV-35
 export interface FixLogRow extends DelayFixSubject {
-  readonly fixedAt: string
+  readonly fixedDateTime: string
   readonly fixedBy: FixLogWriter
-  readonly order: number
+  readonly applyIndex: number
   readonly after: DelayFixValue
   readonly isCascade: boolean
 }
@@ -309,13 +310,13 @@ function otherEndOf(finding: DelayFinding): number | null {
 
 /** @purity pure */
 function findingKeyOf(finding: DelayFinding): string {
-  return `${finding.row}:${finding.uid}:${otherEndOf(finding) ?? '-'}`
+  return `${finding.findingReason}:${finding.taskUid}:${otherEndOf(finding) ?? '-'}`
 }
 
 // Spec: RW-16
 /** @purity pure */
 function rowKeyOf(finding: DelayFinding, draft: FixDraft): string {
-  return `${finding.row}:${finding.uid}:${draft.column ?? '-'}:${draft.other ?? '-'}`
+  return `${finding.findingReason}:${finding.taskUid}:${draft.column ?? '-'}:${draft.other ?? '-'}`
 }
 
 /** @purity pure */
@@ -387,32 +388,32 @@ function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFix
   const isCheckable = refusal === null && outcome !== null
   return {
     key: rowKeyOf(finding, draft),
-    fixRow: fixWayOf(finding.row)?.fixRow ?? '',
-    findingRow: finding.row,
-    taskUid: finding.uid,
-    taskName: context.byUid.get(finding.uid)?.name ?? null,
-    column: draft.column,
+    fixRow: fixWayOf(finding.findingReason)?.fixRow ?? '',
+    findingReason: finding.findingReason,
+    taskUid: finding.taskUid,
+    taskName: context.byUid.get(finding.taskUid)?.name ?? null,
+    propertyField: draft.column,
     before: draft.before,
     after: outcome?.after ?? null,
-    fixKind: draft.fixKind,
+    fixType: draft.fixKind,
     choices: draft.choices,
-    chosen: chosen?.key ?? null,
-    suggested: draft.suggested === null ? null : textOfDay(draft.suggested),
-    checked: isCheckable && (check?.checked ?? isCheckedByDefault(draft)),
+    chosenChoiceKey: chosen?.key ?? null,
+    suggestedDay: draft.suggested === null ? null : textOfDay(draft.suggested),
+    isChecked: isCheckable && (check?.checked ?? isCheckedByDefault(draft)),
     isCheckable,
     causedBy: seed.causedBy,
-    refusal,
-    openField: draft.openField,
+    refusalReason: refusal,
+    manualEditTarget: draft.openField,
     relatedTaskUids: draft.related,
-    layer: finding.layer,
-    depth: depthOf(context, finding.uid),
+    fixStageIndex: finding.fixStageIndex,
+    parentTaskDepth: depthOf(context, finding.taskUid),
     commands: outcome?.commands ?? [],
   }
 }
 
 /** @purity pure */
 function draftsOf(context: FixContext, seed: Seed): readonly FixDraft[] {
-  return fixWayOf(seed.finding.row)?.build(context, seed.finding) ?? []
+  return fixWayOf(seed.finding.findingReason)?.build(context, seed.finding) ?? []
 }
 
 /** @purity pure */
@@ -421,7 +422,7 @@ function settleColumn(rules: SettleRules, settled: Settled, seed: Seed, column: 
   const draft = draftsOf(context, seed).find((one) => one.column === column)
   if (draft === undefined || (seed.causedBy !== null && draft.fixKind !== 'automatic')) return settled
   const resolved = rowOf(context, seed, draft, rules.checks.get(rowKeyOf(seed.finding, draft)) ?? null)
-  const row: FixProposalRow = { ...resolved, applyOrder: settled.rows.length }
+  const row: FixProposalRow = { ...resolved, applyIndex: settled.rows.length }
   if (!rules.applies(row)) return withRowShown(settled, row)
   return { context: row.commands.reduce(contextAfter, context), rows: [...settled.rows, row], applied: [...settled.applied, row] }
 }
@@ -446,7 +447,7 @@ function settleCovered(rules: SettleRules, settled: Settled, seed: Seed): Settle
   const draft = draftsOf(original, seed)[0]
   if (draft === undefined || draft.fixKind !== 'automatic') return settled
   const row = { ...rowOf(original, seed, draft, null), causedBy: cause, checked: true, isCheckable: false, commands: [] }
-  return withRowShown(settled, { ...row, applyOrder: settled.rows.length })
+  return withRowShown(settled, { ...row, applyIndex: settled.rows.length })
 }
 
 /** @purity pure */
@@ -458,9 +459,9 @@ function withRowShown(settled: Settled, row: FixProposalRow): Settled {
 // Why: table T-312 gives no layer, so those findings go last rather than first.
 /** @purity pure */
 function inApplyOrder(seeds: readonly Seed[], context: FixContext): readonly Seed[] {
-  const layerOf = (seed: Seed): number => seed.finding.layer ?? Number.POSITIVE_INFINITY
+  const layerOf = (seed: Seed): number => seed.finding.fixStageIndex ?? Number.POSITIVE_INFINITY
   return seeds
-    .map((seed) => ({ seed, depth: depthOf(context, seed.finding.uid) }))
+    .map((seed) => ({ seed, depth: depthOf(context, seed.finding.taskUid) }))
     .sort((a, b) => layerOf(a.seed) - layerOf(b.seed) || b.depth - a.depth)
     .map((one) => one.seed)
 }
@@ -475,7 +476,7 @@ function touchedUidsOf(row: FixProposalRow): ReadonlySet<number> {
 // Why: the last applied row that wrote the finding's Task or one it names; else the last applied row.
 /** @purity pure */
 function causeOf(finding: DelayFinding, applied: readonly FixProposalRow[]): string | null {
-  const named = new Set([finding.uid, ...numbersIn(finding, 'childUids'), ...numbersIn(finding, 'predecessorUids'),
+  const named = new Set([finding.taskUid, ...numbersIn(finding, 'childUids'), ...numbersIn(finding, 'predecessorUids'),
     ...[otherEndOf(finding)].filter((one): one is number => one !== null)])
   const cause = [...applied].reverse().find((row) => [...touchedUidsOf(row)].some((uid) => named.has(uid)))
   return (cause ?? applied.at(-1))?.key ?? null
@@ -488,7 +489,7 @@ function chainSeedsOf(rules: SettleRules, settled: Settled, seen: ReadonlySet<st
   const diagnosed = rules.settings === undefined
     ? { scheduleData: settled.context.schedule } : { scheduleData: settled.context.schedule, documentSettings: rules.settings }
   const found = diagnoseDelay(diagnosed, rules.calendar).findings
-    .filter((finding) => CHAINING_FINDING_ROWS.has(finding.row) && !seen.has(findingKeyOf(finding)))
+    .filter((finding) => CHAINING_FINDING_ROWS.has(finding.findingReason) && !seen.has(findingKeyOf(finding)))
   const seeds = found.map((finding) => ({ finding, causedBy: causeOf(finding, settled.applied) }))
   return inApplyOrder(seeds, settled.context)
 }
@@ -515,13 +516,13 @@ function settledRows(rules: SettleRules, seeds: readonly Seed[]): readonly FixPr
 
 /** @purity pure */
 function isIssued(row: FixProposalRow): boolean {
-  return row.checked && row.isCheckable
+  return row.isChecked && row.isCheckable
 }
 
 // Why: an 'automatic' row the person unchecked; its chain is found by applying it anyway, then shown unpressable.
 /** @purity pure */
 function isWithheld(row: FixProposalRow): boolean {
-  return row.fixKind === 'automatic' && row.isCheckable && !row.checked
+  return row.fixType === 'automatic' && row.isCheckable && !row.isChecked
 }
 
 // Spec: RW-16
@@ -559,13 +560,13 @@ export function proposeDelayFixes(
 // Spec: FR-155, UN-21, IMPS-658
 /** @purity pure */
 export function delayFixCommands(rows: readonly FixProposalRow[]): readonly DelayFixCommand[] {
-  return rows.filter(isIssued).sort((a, b) => a.applyOrder - b.applyOrder).flatMap((row) => row.commands)
+  return rows.filter(isIssued).sort((a, b) => a.applyIndex - b.applyIndex).flatMap((row) => row.commands)
 }
 
 // Why: one way to fix and nothing in the way: the rows adopt-all ticks and the Agent API issues by default.
 /** @purity pure */
 export function isRecommendedDelayFix(row: FixProposalRow): boolean {
-  return (row.fixKind === 'automatic' || (row.fixKind === 'choose' && row.choices.length === 1)) && row.isCheckable
+  return (row.fixType === 'automatic' || (row.fixType === 'choose' && row.choices.length === 1)) && row.isCheckable
 }
 
 // Spec: DX-12, FM-2, FM-10, IMPS-652
@@ -576,14 +577,14 @@ export function delayFixLogRowsOf(rows: readonly FixProposalRow[], fixedAt: stri
 
 /** @purity pure */
 function issuedLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string): readonly Omit<FixLogRow, 'fixedBy'>[] {
-  return rows.filter(isIssued).sort((a, b) => a.applyOrder - b.applyOrder).map((row, order) => ({
+  return rows.filter(isIssued).sort((a, b) => a.applyIndex - b.applyIndex).map((row, order) => ({
     fixedAt,
     order,
     fixRow: row.fixRow,
-    findingRow: row.findingRow,
+    findingRow: row.findingReason,
     taskUid: row.taskUid,
     taskName: row.taskName,
-    column: row.column,
+    column: row.propertyField,
     before: row.before,
     after: row.after ?? EMPTY,
     isCascade: row.causedBy !== null,

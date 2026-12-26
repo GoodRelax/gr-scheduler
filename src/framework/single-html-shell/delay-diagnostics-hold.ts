@@ -69,7 +69,7 @@ export function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposa
   const issued = log.filter((one) => !logAtRun.has(one))
   if (issued.length === 0) return proposals
   const isIssued = (row: R): boolean =>
-    issued.some((one) => one.fixRow === row.fixRow && one.findingRow === row.findingRow && one.taskUid === row.taskUid && one.column === row.column)
+    issued.some((one) => one.fixRow === row.fixRow && one.findingReason === row.findingReason && one.taskUid === row.taskUid && one.propertyField === row.propertyField)
   return proposals.filter((row) => !isIssued(row))
 }
 

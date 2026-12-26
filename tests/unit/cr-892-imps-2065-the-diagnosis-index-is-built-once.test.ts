@@ -75,7 +75,7 @@ describe('IMPS-2065 -- the fixes of one diagnosis read one index of the document
 
   it('Given every row is checked When the fixes are proposed Then the Task list is walked as often as for one finding', () => {
     const applied = proposeDelayFixes(MEASURING, report, ALL_ON(proposeDelayFixes(MEASURING, report, [])))
-    expect(applied.filter((row) => row.checked).length).toBeGreaterThan(10)
+    expect(applied.filter((row) => row.isChecked).length).toBeGreaterThan(10)
     expect(walksOf(report, ALL_ON)).toBe(walksOf(one, ALL_ON))
   })
 
@@ -83,6 +83,6 @@ describe('IMPS-2065 -- the fixes of one diagnosis read one index of the document
     const kept = proposeDelayFixes(MEASURING, report, [])
     const checked = proposeDelayFixes(MEASURING, report, ALL_ON(kept))
     expect({ rows: kept.length, digest: digestOf(kept) }).toEqual(ROWS_BUILT_PER_ROW.picksKept)
-    expect({ rows: checked.length, checked: checked.filter((row) => row.checked).length, digest: digestOf(checked) }).toEqual(ROWS_BUILT_PER_ROW.everyRowChecked)
+    expect({ rows: checked.length, checked: checked.filter((row) => row.isChecked).length, digest: digestOf(checked) }).toEqual(ROWS_BUILT_PER_ROW.everyRowChecked)
   })
 })

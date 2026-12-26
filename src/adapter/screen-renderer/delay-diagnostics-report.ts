@@ -371,12 +371,12 @@ function findingText(
   times: ShownTimes,
 ): string {
   const word = partWordsIn(REASON_WORDS, language)
-  const proposal = one.proposedActualFinish === null ? '' : filled(word('proposal'), { date: dateText(one.proposedActualFinish) })
-  if (one.row === MILESTONE_ACHIEVED_ROW) return `${word('milestoneAchieved')}${proposal}`
-  if (one.row === PARENT_PROGRESS_OUTSIDE_ROW) {
+  const proposal = one.suggestedActualFinish === null ? '' : filled(word('proposal'), { date: dateText(one.suggestedActualFinish) })
+  if (one.findingReason === MILESTONE_ACHIEVED_ROW) return `${word('milestoneAchieved')}${proposal}`
+  if (one.findingReason === PARENT_PROGRESS_OUTSIDE_ROW) {
     return `${filled(word(quantityWordOf(PARENT_PROGRESS_OUTSIDE_PART, times).part), parentProgressSlotsOf(one.values, times))}${proposal}`
   }
-  const aspect = one.kind === 'omission' ? word('missingActual') : rowWordOf(ASPECT_WORDS, one.row, language)
+  const aspect = one.findingType === 'omission' ? word('missingActual') : rowWordOf(ASPECT_WORDS, one.findingReason, language)
   const values = Object.entries(one.values).map(([key, value]) => `${key}=${String(value)}`).join(' ')
   return `${values === '' ? aspect : filled(word('finding'), { aspect, values })}${proposal}`
 }
@@ -397,17 +397,17 @@ function reasonText(row: DelayReportRow, language: DisplayLanguage, times: Shown
       if (held === null) return ''
       const said = quantityWordOf('bottleneck', times)
       const slots = {
-        [said.slot]: quantityText(held.pushOutMinutes, times),
-        inherited: quantityText(held.inheritedDelayMinutes, times),
-        own: quantityText(held.selfDelayMinutes, times),
-        ends: held.terminalsReached,
+        [said.slot]: quantityText(held.delayContributionMinutes, times),
+        inherited: quantityText(held.dependencyDelayMinutes, times),
+        own: quantityText(held.internalDelayMinutes, times),
+        ends: held.reachedEndTaskCount,
       }
       return filled(word(said.part), slots)
     }
     case 'settled': {
       if (reason.quantities === null) return ''
       const said = quantityWordOf('settled', times)
-      return filled(word(said.part), { [said.slot]: quantityText(reason.quantities.pushOutMinutes, times) })
+      return filled(word(said.part), { [said.slot]: quantityText(reason.quantities.delayContributionMinutes, times) })
     }
     case 'bottleneckPath':
       return filled(word('bottleneckPath'), { names: reason.bottleneckNames.join(WORD_JOIN) })
@@ -1022,7 +1022,7 @@ function fixWordOf(part: string, language: DisplayLanguage): string {
 // Why: a finding of the report reads as its DT-7 text; a chain row's finding is no finding of the report, so it reads as its aspect.
 /** @purity pure */
 function fixFindingWordOf(report: DelayDiagnosticsReport | null, findingRow: string, taskUid: number, language: DisplayLanguage, times: ShownTimes): string {
-  const finding = report?.findings.find((one) => one.row === findingRow && one.uid === taskUid)
+  const finding = report?.findings.find((one) => one.findingReason === findingRow && one.taskUid === taskUid)
   if (finding !== undefined) return findingText(finding, language, times)
   if (findingRow === MILESTONE_ACHIEVED_ROW) return partWordOf(REASON_WORDS, 'milestoneAchieved', language)
   if (!ASPECT_WORDS.has(findingRow) && findingRow.startsWith(OMISSION_ROW_HEAD)) return partWordOf(REASON_WORDS, 'missingActual', language)
@@ -1042,7 +1042,7 @@ function fixChoiceWordOf(choice: DelayFixChoice, nameOf: (taskUid: number) => st
   return filled(fixWordOf(choice.word, language), {
     predecessor: choice.predecessorUid === null ? '' : nameOf(choice.predecessorUid),
     successor: choice.successorUid === null ? '' : nameOf(choice.successorUid),
-    date: dateText(choice.date),
+    date: dateText(choice.dateTime),
     taskGroup: choice.taskGroupName ?? '',
   })
 }
@@ -1094,16 +1094,16 @@ function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: D
 // Why: proposeDelayFixes settled each box; a row an earlier row mends stays checked with that row and is held there.
 /** @purity pure */
 function fixCheckOf(row: FixProposalRow): DelayFixCellView['check'] {
-  if (row.fixKind === 'byHand') return 'none'
-  if (row.isCheckable) return row.checked ? 'on' : 'off'
-  if (row.refusal === null && row.fixKind === 'choose' && row.chosen === null) return 'off'
-  return row.checked ? 'held' : 'disabled'
+  if (row.fixType === 'byHand') return 'none'
+  if (row.isCheckable) return row.isChecked ? 'on' : 'off'
+  if (row.refusalReason === null && row.fixType === 'choose' && row.chosenChoiceKey === null) return 'off'
+  return row.isChecked ? 'held' : 'disabled'
 }
 
 // Spec: FR-155, RW-12
 /** @purity pure */
 export function delayFixBundleOf(rows: readonly FixProposalRow[]): readonly FixProposalRow[] {
-  return rows.filter((row) => row.checked && row.isCheckable)
+  return rows.filter((row) => row.isChecked && row.isCheckable)
 }
 
 interface ShownFixRow {
@@ -1149,7 +1149,7 @@ function taskTypeRankOfWord(word: string): number {
 }
 
 /** @purity pure */
-function fixKindWordMatches(type: FixProposalRow['fixKind'], word: string): boolean {
+function fixKindWordMatches(type: FixProposalRow['fixType'], word: string): boolean {
   return fixWordOf(type, 'ja') === word || fixWordOf(type, 'en') === word
 }
 
@@ -1246,28 +1246,28 @@ function fixWidthSamplesIn(all: readonly ShownFixRow[], language: DisplayLanguag
 function fixTargetOf(shown: ShownFixRow): SearchRowView['target'] {
   const row = proposalOf(shown)
   if (row === null) return { kind: 'task', taskUid: shown.row.taskUid }
-  const jumpUid = row.openField?.taskUid ?? row.taskUid
+  const jumpUid = row.manualEditTarget?.taskUid ?? row.taskUid
   return {
     kind: 'task',
     taskUid: jumpUid,
     relatedTaskUids: row.relatedTaskUids.filter((uid) => uid !== jumpUid),
-    openField: row.openField?.field ?? null,
+    openField: row.manualEditTarget?.propertyField ?? null,
   }
 }
 
 // Spec: FM-1, FM-8, T-373
 /** @purity pure */
 function fixCellViewOf(shown: ShownFixRow, row: FixProposalRow, values: DelayFixWindowValues, words: FixWords): DelayFixCellView {
-  const isOpen = row.refusal === null
-  const isDated = isOpen && row.fixKind === 'suggestedDate'
+  const isOpen = row.refusalReason === null
+  const isDated = isOpen && row.fixType === 'suggestedDate'
   return {
     key: row.key,
     check: fixCheckOf(row),
-    choices: isOpen && row.fixKind === 'choose' && row.choices.length > 1
-      ? row.choices.map((choice) => ({ key: choice.key, label: words.cells.choiceOf(choice), isChosen: row.chosen === choice.key }))
+    choices: isOpen && row.fixType === 'choose' && row.choices.length > 1
+      ? row.choices.map((choice) => ({ key: choice.key, label: words.cells.choiceOf(choice), isChosen: row.chosenChoiceKey === choice.key }))
       : null,
     blankChoice: words.cells.choosePlaceholder,
-    date: isDated ? (row.after?.kind === 'date' ? row.after.text : row.suggested) : null,
+    date: isDated ? (row.after?.kind === 'date' ? row.after.text : row.suggestedDay) : null,
     dateNote: isDated ? fixCellOf(shown, FIX_AFTER_COLUMN) : null,
     isCurrent: values.at === row.key,
   }
@@ -1301,7 +1301,7 @@ const REASON_ROW_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords
 function delayFixTellingText(telling: DelayFixTelling, words: FixWords): string {
   const language = words.language
   if (telling.kind === 'fixed') return filled(fixWordOf('fixedNotice', language), { n: telling.count })
-  const row = `${words.cells.findingOf(telling.row.findingRow, telling.row.taskUid)} / ${words.cells.taskNameOf(telling.row.taskUid)}`
+  const row = `${words.cells.findingOf(telling.row.findingReason, telling.row.taskUid)} / ${words.cells.taskNameOf(telling.row.taskUid)}`
   return filled(fixWordOf('refusedNotice', language), { row, reason: rowWordOf(REASON_ROW_WORDS, telling.reason, language) })
 }
 
@@ -1320,7 +1320,7 @@ function delayFixFooterOf(values: DelayFixWindowValues, tables: DelayFixTables, 
 
 /** @purity pure */
 function isAdoptable(row: FixProposalRow): boolean {
-  return isRecommendedDelayFix(row) && !row.checked
+  return isRecommendedDelayFix(row) && !row.isChecked
 }
 
 // Spec: RW-14
@@ -1329,7 +1329,7 @@ function byHandKeysOf(tables: DelayFixTables, values: DelayFixWindowValues, word
   const shown = foundFixRowsOf(shownFixRowsOf('proposals', tables, words), '', values.views.proposals)
   return shown.flatMap(/** @purity pure */ (one) => {
     const row = proposalOf(one)
-    return row === null || row.fixKind === 'automatic' ? [] : [row.key]
+    return row === null || row.fixType === 'automatic' ? [] : [row.key]
   })
 }
 
@@ -1597,8 +1597,8 @@ export function delayDiagnosticsReportWithFixHeading(
 ): DelayDiagnosticsReportWindow {
   const listed = new Set(heading.listedKeys)
   const reached = heading.isChecked
-    ? tables.proposals.filter((row) => listed.has(row.key) && row.isCheckable && !row.checked)
-    : tables.proposals.filter((row) => row.isCheckable && row.checked)
+    ? tables.proposals.filter((row) => listed.has(row.key) && row.isCheckable && !row.isChecked)
+    : tables.proposals.filter((row) => row.isCheckable && row.isChecked)
   const value = heading.isChecked ? CHECK_MARK : ''
   return reached.reduce(
     (held, row) => delayDiagnosticsReportWithPick(held, { kind: 'fixPick', column: FIX_CHECK_COLUMN, key: row.key, part: 'check', value }),

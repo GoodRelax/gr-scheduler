@@ -239,13 +239,13 @@ const NOT_DIAGNOSED: DelayDiagnosticsReport = {
   statusDate: null,
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
   unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 const DIAGNOSED: DelayDiagnosticsReport = { ...NOT_DIAGNOSED, outcome: 'diagnosed', statusDate: '2027-01-08T00:00:00' }
 const NO_TASKS = { tasks: [] } as unknown as ScheduleData

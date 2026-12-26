@@ -236,7 +236,7 @@ function planDocument(plan: Plan): Document {
 
 const contradictionsOn = (document: Document): readonly string[] =>
   diagnoseDelay(document, workingCalendarOf(document.scheduleData)).findings
-    .filter((one) => one.row === 'VC-15' && one.uid === B).map((one) => one.row)
+    .filter((one) => one.findingReason === 'VC-15' && one.taskUid === B).map((one) => one.findingReason)
 
 // Why: the status date sits before both tasks, so no omission and no projected delay can arise.
 const BEFORE = day(3, 17)
@@ -277,9 +277,9 @@ const terminalDelayOfB = (lagFormat: number): number | undefined => {
     lag: tenthsOfDays(2),
     lagFormat,
   })
-  return diagnoseDelay(document, workingCalendarOf(document.scheduleData)).terminalPushOuts
+  return diagnoseDelay(document, workingCalendarOf(document.scheduleData)).endTaskDelays
     // Why: the push-out is counted in working minutes (T-314); read back as working days of S-128 minutes.
-    .map((one) => ({ ...one, days: one.terminalDelayMinutes / S_128 })).find((one) => one.uid === B)?.days
+    .map((one) => ({ ...one, days: one.endTaskDelayMinutes / S_128 })).find((one) => one.taskUid === B)?.days
 }
 
 describe(`BD-2 -- ${BD_2_LAG}`, () => {

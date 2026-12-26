@@ -47,9 +47,9 @@ const RANGE_PARENTS = 6
 const VS_6_PARENTS = NAMED_PARENTS.length + RANGE_PARENTS
 
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.markerStates.find((one) => one.uid === uid)?.row
+  report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark
 const vs6Uids = (report: DelayDiagnosticsReport): readonly number[] =>
-  report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)
+  report.findings.filter((one) => one.findingReason === 'VS-6').map((one) => one.taskUid)
 
 // Spec: T-315, DG-1, VS-6, T-311
 describe('CR-716 -- the rows the large sample is judged by', () => {
@@ -85,7 +85,7 @@ describe('CR-716 DX-8 -- the large sample before CR-790', () => {
   })
 
   it('DX-7: the count not analyzed equals the number of DG-1 tasks and is at least the VS-6 parents', () => {
-    const dg1 = report.markerStates.filter((one) => one.row === 'DG-1').length
+    const dg1 = report.diagnosisMarks.filter((one) => one.diagnosisMark === 'DG-1').length
     expect(report.unreliableCount).toBe(dg1)
     expect(dg1).toBeGreaterThanOrEqual(VS_6_PARENTS)
   })
@@ -97,7 +97,7 @@ describe('CR-716 DX-8 -- the large sample before CR-790', () => {
       const row = rows.find((one) => one.taskUid === uid)
       expect(row?.status, `uid ${uid}`).toBe('DG-1')
       const findings = row?.reason.kind === 'unreliable' ? row.reason.findings : []
-      expect(findings.map((one) => one.row), `uid ${uid}`).toContain('VS-6')
+      expect(findings.map((one) => one.findingReason), `uid ${uid}`).toContain('VS-6')
     }
   })
 })

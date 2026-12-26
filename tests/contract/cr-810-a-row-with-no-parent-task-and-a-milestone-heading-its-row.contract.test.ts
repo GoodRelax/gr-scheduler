@@ -109,10 +109,10 @@ const diagnose = (document: Document): DelayDiagnosticsReport => diagnoseDelay(d
 const proposalsOf = (document: Document, checks: readonly DelayFixCheck[] = []): readonly DelayFixRow[] =>
   proposeDelayFixes(document, diagnose(document), checks)
 
-const wallsOf = (report: DelayDiagnosticsReport, row: string) => report.walls.filter((one) => one.row === row)
-const markerOf = (report: DelayDiagnosticsReport, uid: number) => report.markerStates.find((one) => one.uid === uid)?.row ?? null
+const wallsOf = (report: DelayDiagnosticsReport, row: string) => report.diagnosisBlockers.filter((one) => one.causeType === row)
+const markerOf = (report: DelayDiagnosticsReport, uid: number) => report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark ?? null
 const findingsOf = (report: DelayDiagnosticsReport, row: string, uid?: number) =>
-  report.findings.filter((one) => one.row === row && (uid === undefined || one.uid === uid))
+  report.findings.filter((one) => one.findingReason === row && (uid === undefined || one.taskUid === uid))
 const fixRowsOf = (rows: readonly DelayFixRow[], fixRow: string) => rows.filter((one) => one.fixRow === fixRow)
 
 // Spec: DW-3, FR-136, DG-1, MP-1, MP-2
@@ -123,7 +123,7 @@ describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not 
     const document = documentOf(TOP, [{ uid: 1, group: 'row', start: '2027-05-12', finish: '2027-05-12', milestone: true }])
     const report = diagnose(document)
     expect(report.outcome).toBe('diagnosed')
-    expect(wallsOf(report, 'DW-3').filter((one) => one.causeUid === 1)).toEqual([])
+    expect(wallsOf(report, 'DW-3').filter((one) => one.causeTaskUid === 1)).toEqual([])
     expect(markerOf(report, 1)).not.toBe('DG-1')
   })
 
@@ -134,7 +134,7 @@ describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not 
       { uid: 2, group: 'row', start: '2027-05-12', finish: '2027-05-14' },
     ])
     const report = diagnose(document)
-    expect(wallsOf(report, 'DW-3').filter((one) => one.causeUid === 1)).toEqual([])
+    expect(wallsOf(report, 'DW-3').filter((one) => one.causeTaskUid === 1)).toEqual([])
     expect(markerOf(report, 1)).not.toBe('DG-1')
   })
 
@@ -144,7 +144,7 @@ describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not 
       { uid: 2, group: 'row', start: '2027-05-13', finish: '2027-05-17' },
     ])
     const report = diagnose(document)
-    expect(wallsOf(report, 'DW-3').filter((one) => one.causeUid === 1)).toEqual([])
+    expect(wallsOf(report, 'DW-3').filter((one) => one.causeTaskUid === 1)).toEqual([])
     expect(markerOf(report, 1)).not.toBe('DG-1')
   })
 
@@ -167,14 +167,14 @@ describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not 
 
   it('DW-3: a milestone with no predecessor and a Task on its own row starting an earlier day gets a DW-3 wall and is DG-1', () => {
     const report = diagnose(documentOf(TOP, NOT_AN_ORIGIN))
-    expect(wallsOf(report, 'DW-3').map((one) => one.causeUid)).toEqual([1])
+    expect(wallsOf(report, 'DW-3').map((one) => one.causeTaskUid)).toEqual([1])
     expect(markerOf(report, 1)).toBe('DG-1')
   })
 
   it('DW-3: the head is decided by date, not by the order the Tasks are drawn in', () => {
     const reversed = [...NOT_AN_ORIGIN].reverse()
     const report = diagnose(documentOf(TOP, reversed))
-    expect(wallsOf(report, 'DW-3').map((one) => one.causeUid)).toEqual([1])
+    expect(wallsOf(report, 'DW-3').map((one) => one.causeTaskUid)).toEqual([1])
     expect(markerOf(report, 1)).toBe('DG-1')
   })
 
@@ -191,7 +191,7 @@ describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not 
       ],
     )
     const report = diagnose(document)
-    expect(wallsOf(report, 'DW-3').filter((one) => one.causeUid === 1)).toEqual([])
+    expect(wallsOf(report, 'DW-3').filter((one) => one.causeTaskUid === 1)).toEqual([])
     expect(markerOf(report, 1)).not.toBe('DG-1')
   })
 })
@@ -283,7 +283,7 @@ describe('CR-810 / CR-863 FA-25 -- by hand only: rows with no parent task above 
   it('FA-25: no row, no choose row and no makeParentTaskFromTaskGroup choice', () => {
     const rows = proposalsOf(documentOf(GROUPS, TASKS))
     expect(fixRowsOf(rows, 'FA-25')).toEqual([])
-    expect(rows.filter((one) => one.fixKind === 'choose' && one.findingRow === 'VO-4')).toEqual([])
+    expect(rows.filter((one) => one.fixType === 'choose' && one.findingReason === 'VO-4')).toEqual([])
     expect(rows.flatMap((one) => one.choices).filter((one) => (one.word as string) === 'makeParentTaskFromTaskGroup')).toEqual([])
   })
 
@@ -319,10 +319,10 @@ describe('CR-810 / CR-863 FA-25 -- a VO-4 that remains gets one by-hand row that
     const rows = fixRowsOf(proposalsOf(documentOf(GROUPS, TASKS)), 'FA-25')
     expect(rows.map((one) => one.taskUid).sort()).toEqual([11, 12])
     for (const one of rows) {
-      expect(one.findingRow).toBe('VO-4')
-      expect(one.fixKind).toBe('byHand')
+      expect(one.findingReason).toBe('VO-4')
+      expect(one.fixType).toBe('byHand')
       expect(one.choices).toEqual([])
-      expect(one.openField).toEqual({ taskUid: one.taskUid, field: 'PR-15' })
+      expect(one.manualEditTarget).toEqual({ taskUid: one.taskUid, field: 'PR-15' })
     }
   })
 

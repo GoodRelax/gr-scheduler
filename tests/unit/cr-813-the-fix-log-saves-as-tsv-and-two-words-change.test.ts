@@ -67,13 +67,13 @@ const REPORT: DelayDiagnosticsReport = {
   statusDate: '2027-06-04T00:00:00',
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
   unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 const NO_VIEW: TableView = { ...NO_ROW_CHECKED, columnFilters: [] }
@@ -82,8 +82,8 @@ const LAYOUT = { canvas: { x: 0, y: 40, width: 1000, height: 600 }, textSizeStep
 
 const logRow = (over: Partial<DelayFixLogRow> & Pick<DelayFixLogRow, 'fixedAt' | 'order' | 'taskUid' | 'taskName'>): DelayFixLogRow => ({
   fixRow: 'FA-11',
-  findingRow: 'VC-11',
-  column: 'PR-4',
+  findingReason: 'VC-11',
+  propertyField: 'PR-4',
   fixedBy: { type: 'user' },
   before: { kind: 'date', text: '2027-05-20' },
   after: { kind: 'date', text: '2027-05-22' },
@@ -92,14 +92,14 @@ const logRow = (over: Partial<DelayFixLogRow> & Pick<DelayFixLogRow, 'fixedAt' |
 })
 
 // Why: given out of order on purpose; the default order of the log is newest fixed time first, then the order in the bundle (T-374).
-const OLDEST = logRow({ fixedAt: '2027-05-02T09:00:00', order: 0, taskUid: 1, taskName: 'Alpha' })
-const NEWEST_FIRST_IN_BUNDLE = logRow({ fixedAt: '2027-05-03T10:30:00', order: 0, taskUid: 2, taskName: 'Bravo' })
+const OLDEST = logRow({ fixedDateTime: '2027-05-02T09:00:00', applyIndex: 0, taskUid: 1, taskName: 'Alpha' })
+const NEWEST_FIRST_IN_BUNDLE = logRow({ fixedDateTime: '2027-05-03T10:30:00', applyIndex: 0, taskUid: 2, taskName: 'Bravo' })
 const NEWEST_SECOND_IN_BUNDLE = logRow({
-  fixedAt: '2027-05-03T10:30:00',
-  order: 1,
+  fixedDateTime: '2027-05-03T10:30:00',
+  applyIndex: 1,
   taskUid: 3,
   taskName: 'Gamma\tTab',
-  column: 'PR-8',
+  propertyField: 'PR-8',
   before: { kind: 'flag', value: true },
   after: { kind: 'flag', value: false },
 })

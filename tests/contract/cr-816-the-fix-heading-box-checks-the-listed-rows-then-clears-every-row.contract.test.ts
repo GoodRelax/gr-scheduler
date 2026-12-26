@@ -89,15 +89,15 @@ const CLEARED = press(OPENED, false)
 const CHECKED_ALL = press(CLEARED, true)
 
 const rowsIn = (window: DelayDiagnosticsReportWindow): readonly FixProposalRow[] => tablesOf(window).proposals
-const ofKind = (window: DelayDiagnosticsReportWindow, kind: FixProposalRow['fixKind']): FixProposalRow[] => rowsIn(window).filter((row) => row.fixKind === kind)
+const ofKind = (window: DelayDiagnosticsReportWindow, kind: FixProposalRow['fixType']): FixProposalRow[] => rowsIn(window).filter((row) => row.fixType === kind)
 const keyOf = (row: FixProposalRow): string => row.key
-const checkedKeysIn = (window: DelayDiagnosticsReportWindow): string[] => rowsIn(window).filter((row) => row.checked).map(keyOf)
+const checkedKeysIn = (window: DelayDiagnosticsReportWindow): string[] => rowsIn(window).filter((row) => row.isChecked).map(keyOf)
 const footerNumberOf = (window: DelayDiagnosticsReportWindow): number => Number(/\d+/.exec(viewOf(window).fixFooter!.count)![0])
 const onCellsIn = (window: DelayDiagnosticsReportWindow): number => viewOf(window).rows.filter((row) => 'fix' in row && row.fix?.check === 'on').length
 const taskNamed = (uid: number): string => `Row${String(uid)}x`
 
 const rowOfTask = (window: DelayDiagnosticsReportWindow, uid: number): FixProposalRow => {
-  const found = rowsIn(window).filter((row) => row.taskUid === uid && row.causedBy === null && row.fixKind === 'choose' && row.choices.length === 1)
+  const found = rowsIn(window).filter((row) => row.taskUid === uid && row.causedBy === null && row.fixType === 'choose' && row.choices.length === 1)
   expect(found, `one one-choice row on task ${String(uid)}`).toHaveLength(1)
   return found[0]!
 }
@@ -105,12 +105,12 @@ const rowOfTask = (window: DelayDiagnosticsReportWindow, uid: number): FixPropos
 describe('the scene holds every kind of row the heading has to tell apart', () => {
   it('has automatic, one-choice, two-choice, date candidate, by-hand, read-only and cascade rows', () => {
     const rows = rowsIn(OPENED)
-    expect(rows.some((row) => row.fixKind === 'automatic' && row.isCheckable)).toBe(true)
-    expect(rows.some((row) => row.fixKind === 'choose' && row.choices.length === 1)).toBe(true)
-    expect(rows.some((row) => row.fixKind === 'choose' && row.choices.length >= 2)).toBe(true)
-    expect(rows.some((row) => row.fixKind === 'suggestedDate')).toBe(true)
-    expect(rows.some((row) => row.fixKind === 'byHand')).toBe(true)
-    expect(rows.some((row) => row.refusal === 'readOnly')).toBe(true)
+    expect(rows.some((row) => row.fixType === 'automatic' && row.isCheckable)).toBe(true)
+    expect(rows.some((row) => row.fixType === 'choose' && row.choices.length === 1)).toBe(true)
+    expect(rows.some((row) => row.fixType === 'choose' && row.choices.length >= 2)).toBe(true)
+    expect(rows.some((row) => row.fixType === 'suggestedDate')).toBe(true)
+    expect(rows.some((row) => row.fixType === 'byHand')).toBe(true)
+    expect(rows.some((row) => row.refusalReason === 'readOnly')).toBe(true)
     expect(rows.some((row) => row.causedBy !== null)).toBe(true)
   })
 })
@@ -169,39 +169,39 @@ describe('T-374 FM-1 -- the column opens no filter', () => {
 // Spec: FM-1
 describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row that can take a check', () => {
   it('checks the automatic rows that take a check', () => {
-    const rows = ofKind(CHECKED_ALL, 'automatic').filter((row) => row.causedBy === null && row.refusal === null)
+    const rows = ofKind(CHECKED_ALL, 'automatic').filter((row) => row.causedBy === null && row.refusalReason === null)
     expect(rows.length).toBeGreaterThan(0)
-    for (const row of rows) expect(row.checked, row.key).toBe(true)
+    for (const row of rows) expect(row.isChecked, row.key).toBe(true)
   })
 
   it('checks the choose rows that have one choice, taking that one choice', () => {
     const rows = ofKind(CHECKED_ALL, 'choose').filter((row) => row.choices.length === 1)
     expect(rows.length).toBeGreaterThan(0)
     for (const row of rows) {
-      expect(row.checked, row.key).toBe(true)
-      expect(row.chosen ?? row.choices[0]!.key).toBe(row.choices[0]!.key)
+      expect(row.isChecked, row.key).toBe(true)
+      expect(row.chosenChoiceKey ?? row.choices[0]!.key).toBe(row.choices[0]!.key)
     }
   })
 
   it('checks the date candidate rows too (JDG-2921) and keeps the candidate date they carry', () => {
-    const before = ofKind(CLEARED, 'suggestedDate').filter((row) => row.refusal === null)
-    const after = ofKind(CHECKED_ALL, 'suggestedDate').filter((row) => row.refusal === null)
+    const before = ofKind(CLEARED, 'suggestedDate').filter((row) => row.refusalReason === null)
+    const after = ofKind(CHECKED_ALL, 'suggestedDate').filter((row) => row.refusalReason === null)
     expect(after.length).toBeGreaterThan(0)
-    expect(after.map((row) => row.checked)).toEqual(after.map(() => true))
+    expect(after.map((row) => row.isChecked)).toEqual(after.map(() => true))
     expect(after.map((row) => row.after)).toEqual(before.map((row) => row.after))
   })
 
   it('leaves the by-hand rows without a check', () => {
     const rows = ofKind(CHECKED_ALL, 'byHand')
     expect(rows.length).toBeGreaterThan(0)
-    for (const row of rows) expect(row.checked, row.key).toBe(false)
+    for (const row of rows) expect(row.isChecked, row.key).toBe(false)
   })
 
   // Spec: IMPS-669
   it('leaves the read-only rows without a check', () => {
-    const rows = rowsIn(CHECKED_ALL).filter((row) => row.refusal === 'readOnly')
+    const rows = rowsIn(CHECKED_ALL).filter((row) => row.refusalReason === 'readOnly')
     expect(rows.length).toBeGreaterThan(0)
-    for (const row of rows) expect(row.checked, row.key).toBe(false)
+    for (const row of rows) expect(row.isChecked, row.key).toBe(false)
   })
 
   // Spec: IMPS-663
@@ -209,13 +209,13 @@ describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row
     const rows = ofKind(CHECKED_ALL, 'choose').filter((row) => row.choices.length >= 2)
     expect(rows.length).toBeGreaterThan(0)
     for (const row of rows) {
-      expect(row.checked, row.key).toBe(false)
-      expect(row.chosen, row.key).toBeNull()
+      expect(row.isChecked, row.key).toBe(false)
+      expect(row.chosenChoiceKey, row.key).toBeNull()
     }
   })
 
   it('checks only automatic, choose and date candidate origin rows', () => {
-    const kinds = rowsIn(CHECKED_ALL).filter((row) => row.checked && row.causedBy === null).map((row) => row.fixKind)
+    const kinds = rowsIn(CHECKED_ALL).filter((row) => row.isChecked && row.causedBy === null).map((row) => row.fixType)
     expect(new Set(kinds)).toEqual(new Set(['automatic', 'choose', 'suggestedDate']))
   })
 
@@ -226,8 +226,8 @@ describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row
     const after = press(word, true, listed)
     const unlisted = rowsIn(after).filter((row) => !listed.includes(row.key))
     expect(unlisted.length).toBeGreaterThan(0)
-    for (const row of unlisted) expect(row.checked, row.key).toBe(false)
-    expect(rowOfTask(after, 51).checked).toBe(true)
+    for (const row of unlisted) expect(row.isChecked, row.key).toBe(false)
+    expect(rowOfTask(after, 51).isChecked).toBe(true)
   })
 
   it('does not check a cascade row whose origin is unchecked', () => {
@@ -246,7 +246,7 @@ describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row
 // Spec: FM-1
 describe('T-374 FM-1 -- pressed while checked, the heading clears every row, listed or not', () => {
   it('clears every row of the scene', () => {
-    expect(rowsIn(CLEARED).filter((row) => row.checked && row.isCheckable)).toEqual([])
+    expect(rowsIn(CLEARED).filter((row) => row.isChecked && row.isCheckable)).toEqual([])
     expect(checkedKeysIn(CLEARED)).toEqual([])
   })
 

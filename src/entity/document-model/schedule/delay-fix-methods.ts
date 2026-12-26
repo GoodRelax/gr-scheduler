@@ -26,19 +26,21 @@ import {
 
 export type DelayFixKind = 'automatic' | 'choose' | 'suggestedDate' | 'byHand'
 
+// Spec: AV-38
 export interface DelayFixLink {
   readonly predecessorUid: number
   readonly successorUid: number
   readonly linkType: number
-  readonly lag: number | null
+  readonly linkLag: number | null
 }
 
+// Spec: AV-34
 export type DelayFixValue =
-  | { readonly kind: 'empty' }
-  | { readonly kind: 'date'; readonly text: string }
-  | { readonly kind: 'dates'; readonly texts: readonly (string | null)[] }
-  | { readonly kind: 'flag'; readonly value: boolean }
-  | { readonly kind: 'links'; readonly links: readonly DelayFixLink[] }
+  | { readonly type: 'empty' }
+  | { readonly type: 'dateTime'; readonly dateTime: string }
+  | { readonly type: 'dateTimes'; readonly dateTimes: readonly (string | null)[] }
+  | { readonly type: 'flag'; readonly isResumeDateConfirmed: boolean }
+  | { readonly type: 'links'; readonly links: readonly DelayFixLink[] }
 
 // Why: the same shape as the placement CM-13 takes, so a bundle reaches the edit with no conversion.
 export type DelayFixPlacement =
@@ -72,37 +74,39 @@ export interface DelayFixTaskSet {
   readonly parentTaskUid?: number
 }
 
+// Spec: AV-37
 export type DelayFixChoiceWord =
-  | 'deleteLinkBetween'
-  | 'deleteLink'
-  | 'keepThisLink'
+  | 'deleteDependency'
+  | 'keepDependencyDeleteDuplicates'
   | 'setPlannedDate'
-  | 'clearPauseValues'
-  | 'markAsStarted'
+  | 'clearSuspensionValues'
+  | 'markStarted'
   | 'clearParentActualFinish'
-  | 'finishChildrenOnParentFinish'
+  | 'finishChildrenAtParentActualFinish'
   | 'clearMilestoneActuals'
-  | 'finishPredecessorsOnMilestoneDate'
+  | 'finishPredecessorsAtMilestoneActualFinish'
   | 'moveSuccessorToEarliestDate'
   | 'moveStatusDateToActual'
-  | 'markAsFinished'
-  | 'markAsStillInProgress'
+  | 'markFinished'
+  | 'markStillInProgress'
 
-// Why: predecessorUid, successorUid and date fill the placeholders of the choice's words.
+// Spec: AV-37
+// Why: predecessorUid, successorUid and dateTime fill the placeholders of the choice's words.
 export interface DelayFixChoice {
   readonly key: string
   readonly word: DelayFixChoiceWord
   readonly predecessorUid: number | null
   readonly successorUid: number | null
-  readonly date: string | null
+  readonly dateTime: string | null
   readonly taskGroupName: string | null
   readonly after: DelayFixValue
   readonly commands: readonly DelayFixCommand[]
 }
 
-export interface DelayFixOpenField {
+// Spec: AV-36
+export interface ManualEditTarget {
   readonly taskUid: number
-  readonly field: string
+  readonly propertyField: string
 }
 
 const FINISH_TO_START = 1
@@ -111,7 +115,7 @@ const START_TO_START = 3
 
 const DATE_LENGTH = 'yyyy-mm-dd'.length
 
-export const EMPTY: DelayFixValue = { kind: 'empty' }
+export const EMPTY: DelayFixValue = { type: 'empty' }
 
 export const NO_UIDS: readonly number[] = []
 
@@ -151,7 +155,7 @@ export interface FixDraft {
   readonly choices: readonly DelayFixChoice[]
   readonly suggested: CalendarDay | null
   readonly outcomeOn: ((day: CalendarDay) => FixOutcome | null) | null
-  readonly openField: DelayFixOpenField | null
+  readonly openField: ManualEditTarget | null
   readonly related: readonly number[]
 }
 
@@ -278,8 +282,8 @@ function planOutcome(uid: number, start: string | null, finish: string | null, a
 }
 
 /** @purity pure */
-function field(taskUid: number, specTableRowId: string): DelayFixOpenField {
-  return { taskUid, field: specTableRowId }
+function field(taskUid: number, specTableRowId: string): ManualEditTarget {
+  return { taskUid, propertyField: specTableRowId }
 }
 
 /** @purity pure */
@@ -294,7 +298,7 @@ function choiceOf(
     word,
     predecessorUid: fill.predecessorUid ?? null,
     successorUid: fill.successorUid ?? null,
-    date: fill.date ?? null,
+    dateTime: fill.date ?? null,
     taskGroupName: fill.taskGroupName ?? null,
     after: outcome.after,
     commands: outcome.commands,
@@ -324,7 +328,7 @@ function draftOf(parts: Partial<FixDraft>): FixDraft {
 
 /** @purity pure */
 function linkOf(successorUid: number, dependency: PredecessorLink): DelayFixLink {
-  return { predecessorUid: dependency.predecessorUid, successorUid, linkType: dependency.type, lag: dependency.linkLag ?? null }
+  return { predecessorUid: dependency.predecessorUid, successorUid, linkType: dependency.type, linkLag: dependency.linkLag ?? null }
 }
 
 /** @purity pure */
@@ -388,21 +392,21 @@ function ringOf(context: FixContext, uid: number): ReadonlySet<number> {
 // Spec: FA-1, VC-1
 /** @purity pure */
 function ringDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const ring = ringOf(context, finding.uid)
+  const ring = ringOf(context, finding.taskUid)
   if (ring.size < 2) return []
   const links = (context.schedule.tasks ?? NO_ROWS).filter((task) => ring.has(task.uid)).flatMap((task) => linksOf(task)
     .filter((one) => one.predecessorUid !== task.uid && ring.has(one.predecessorUid)).map((one) => linkOf(task.uid, one)))
   const choices = uniqueLines(links).map((line) =>
     deleteChoiceOf(line, linksValue(links.filter((one) => lineKeyOf(one) !== lineKeyOf(line))), 'deleteLinkBetween'))
-  const related = [...ring].filter((one) => one !== finding.uid)
+  const related = [...ring].filter((one) => one !== finding.taskUid)
   return [draftOf({ fixKind: 'choose', before: linksValue(links), choices, related })]
 }
 
 // Spec: FA-2, VC-2
 /** @purity pure */
 function selfLinkDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.uid)
-  const links = linksOf(task).filter((one) => one.predecessorUid === finding.uid).map((one) => linkOf(finding.uid, one))
+  const task = context.byUid.get(finding.taskUid)
+  const links = linksOf(task).filter((one) => one.predecessorUid === finding.taskUid).map((one) => linkOf(finding.taskUid, one))
   const link = links[0]
   if (link === undefined) return []
   const outcome = { after: EMPTY, commands: [deleteLink(link)] }
@@ -433,11 +437,11 @@ function keepOutcome(links: readonly DelayFixLink[], kept: DelayFixLink): FixOut
 function duplicateDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const other = numberIn(finding, 'predecessorUid')
   if (other === null) return []
-  const links = sameWayLines(context, other, finding.uid)
+  const links = sameWayLines(context, other, finding.taskUid)
   if (links.length < 2) return []
   const first = links[0]
   const base = { other, before: linksValue(links), related: [other] }
-  if (first !== undefined && links.every((one) => one.linkType === first.linkType && one.lag === first.lag)) {
+  if (first !== undefined && links.every((one) => one.linkType === first.linkType && one.linkLag === first.linkLag)) {
     return [draftOf({ ...base, fixKind: 'automatic', outcome: keepOutcome(links, first) })]
   }
   const choices = links.map((kept, at) => choiceOf(`keep:${at}`, 'keepThisLink', kept, keepOutcome(links, kept)))
@@ -447,7 +451,7 @@ function duplicateDrafts(context: FixContext, finding: DelayFinding): readonly F
 // Spec: FA-4, VC-4, PR-35, IMPS-679
 /** @purity pure */
 function milestoneDateDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.uid)
+  const task = context.byUid.get(finding.taskUid)
   if (task === undefined || isSameDay(task.start, task.finish)) return []
   const choices = [task.start, task.finish].flatMap(/** @purity pure */ (text, at) => {
     const day = dayOf(text)
@@ -497,7 +501,7 @@ function suggestedStartDraft(context: FixContext, task: Task, suggested: Calenda
 // Spec: FA-5, FA-6, VC-5, VC-6
 /** @purity pure */
 function actualStartDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.uid)
+  const task = context.byUid.get(finding.taskUid)
   if (task === undefined || task.actualStart !== undefined) return []
   return [suggestedStartDraft(context, task, earlierDay(dayOf(task.start), dayOf(task.actualFinish)))]
 }
@@ -505,14 +509,14 @@ function actualStartDrafts(context: FixContext, finding: DelayFinding): readonly
 // Spec: FA-22, VO-1
 /** @purity pure */
 function notStartedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.uid)
+  const task = context.byUid.get(finding.taskUid)
   return task === undefined || task.actualStart !== undefined ? [] : [suggestedStartDraft(context, task, dayOf(task.start))]
 }
 
 // Spec: FA-7, VC-7
 /** @purity pure */
 function pauseDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.uid)
+  const task = context.byUid.get(finding.taskUid)
   if (task === undefined || task.actualStart !== undefined || (task.stop === undefined && task.resume === undefined)) return []
   const cleared = actualsOutcome(task, { actualStart: undefined }, datesValue([null, null]))
   const day = earlierDay(dayOf(task.start), dayOf(task.stop))
@@ -528,7 +532,7 @@ function pauseDrafts(context: FixContext, finding: DelayFinding): readonly FixDr
 // Spec: FA-8, VC-8, PR-8
 /** @purity pure */
 function resumeValidDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.uid)
+  const task = context.byUid.get(finding.taskUid)
   if (task === undefined || task.actualFinish === undefined || task.resumeValid !== true) return []
   const outcome = actualsOutcome(task, { resumeValid: false }, { kind: 'flag', value: false })
   return [draftOf({ fixKind: 'automatic', column: 'PR-8', before: { kind: 'flag', value: true }, outcome })]
@@ -558,7 +562,7 @@ function uidsOf(tasks: readonly Task[]): readonly number[] {
 // Spec: FA-9, VC-9, PR-6
 /** @purity pure */
 function parentFinishedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const family = statedFamilyOf(context, finding.uid)
+  const family = statedFamilyOf(context, finding.taskUid)
   if (family === null) return [BLANK_DRAFT]
   const { parent, children } = family
   const finish = parent.actualFinish
@@ -579,7 +583,7 @@ function parentFinishedDrafts(context: FixContext, finding: DelayFinding): reado
 // Spec: FA-10, VC-10
 /** @purity pure */
 function parentUnfinishedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const family = statedFamilyOf(context, finding.uid)
+  const family = statedFamilyOf(context, finding.taskUid)
   if (family === null) return [BLANK_DRAFT]
   const { parent, children } = family
   if (isFinishedTask(parent) || !children.every(isFinishedTask)) return []
@@ -592,7 +596,7 @@ function parentUnfinishedDrafts(context: FixContext, finding: DelayFinding): rea
 // Spec: FA-11, VC-11, PR-3, PR-47, IMPS-679
 /** @purity pure */
 function parentPlanDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const family = statedFamilyOf(context, finding.uid)
+  const family = statedFamilyOf(context, finding.taskUid)
   if (family === null) return [BLANK_DRAFT]
   const { parent, children } = family
   const start = endOf(children, 'start', false)
@@ -614,7 +618,7 @@ function parentPlanDrafts(context: FixContext, finding: DelayFinding): readonly 
 // Why: the finish is set only when every child is finished; a finished parent with an open child is VC-9's (FA-9).
 /** @purity pure */
 function parentActualDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const family = statedFamilyOf(context, finding.uid)
+  const family = statedFamilyOf(context, finding.taskUid)
   if (family === null) return [BLANK_DRAFT]
   const { parent, children } = family
   const earliest = endOf(children, 'actualStart', false)
@@ -635,7 +639,7 @@ function parentActualDrafts(context: FixContext, finding: DelayFinding): readonl
 /** @purity pure */
 function linkEndsOf(context: FixContext, finding: DelayFinding): { readonly predecessor: Task; readonly successor: Task } | null {
   const predecessor = context.byUid.get(numberIn(finding, 'predecessorUid') ?? Number.NaN)
-  const successor = context.byUid.get(finding.uid)
+  const successor = context.byUid.get(finding.taskUid)
   return predecessor === undefined || successor === undefined ? null : { predecessor, successor }
 }
 
@@ -676,7 +680,7 @@ function bindingEndDrafts(context: FixContext, finding: DelayFinding): readonly 
 // Spec: FA-14, VC-14, PR-36
 /** @purity pure */
 function milestoneActualDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const milestone = context.byUid.get(finding.uid)
+  const milestone = context.byUid.get(finding.taskUid)
   if (milestone === undefined) return []
   const finish = milestone.actualFinish
   const finishDay = dayOf(finish)
@@ -749,7 +753,7 @@ function planLinkDrafts(context: FixContext, finding: DelayFinding): readonly Fi
 // Spec: FA-16, VS-1
 /** @purity pure */
 function parentChildLinkDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const successor = context.byUid.get(finding.uid)
+  const successor = context.byUid.get(finding.taskUid)
   const link = successor === undefined ? null : linkFrom(successor, numberIn(finding, 'predecessorUid'))
   if (link === null) return []
   const choices = [deleteChoiceOf(link, EMPTY)]
@@ -781,13 +785,13 @@ function linkActualDrafts(_context: FixContext, finding: DelayFinding): readonly
   const predecessorUid = numberIn(finding, 'predecessorUid')
   const column = bindsSuccessorStart(numberIn(finding, 'linkType')) ? 'PR-4' : 'PR-6'
   const related = predecessorUid === null ? NO_UIDS : [predecessorUid]
-  return [draftOf({ other: predecessorUid, openField: field(finding.uid, column), related })]
+  return [draftOf({ other: predecessorUid, openField: field(finding.taskUid, column), related })]
 }
 
 // Spec: FA-20, VS-5, CM-104
 /** @purity pure */
 function statusDateDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.uid)
+  const task = context.byUid.get(finding.taskUid)
   const status = projectOf(context.schedule).statusDate ?? null
   const day = task === undefined ? null : dayOf(extremeText([task.actualStart, task.stop, task.actualFinish], true))
   if (day === null || compareDates(textOfDay(day), status) <= 0) return []
@@ -808,13 +812,13 @@ function descendantsOf(context: FixContext, uid: number): readonly number[] {
 // Spec: FA-21, VS-6
 /** @purity pure */
 function progressSpreadDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  return [draftOf({ related: descendantsOf(context, finding.uid) })]
+  return [draftOf({ related: descendantsOf(context, finding.taskUid) })]
 }
 
 // Spec: FA-23, VO-2
 /** @purity pure */
 function unfinishedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = context.byUid.get(finding.uid)
+  const task = context.byUid.get(finding.taskUid)
   const statusDay = dayOf(projectOf(context.schedule).statusDate)
   if (task === undefined || task.actualFinish !== undefined || task.stop !== undefined) return []
   const finished = actualsOutcome(task, { actualFinish: task.finish }, dateValue(task.finish))
@@ -831,7 +835,7 @@ function unfinishedDrafts(context: FixContext, finding: DelayFinding): readonly 
 // Spec: FA-24, VO-3
 /** @purity pure */
 function finishOmissionDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = openTaskOf(context, finding.uid)
+  const task = openTaskOf(context, finding.taskUid)
   if (task === null) return []
   const started = tasksOf(context, context.successorsOf.get(task.uid) ?? NO_UIDS)
     .filter((one) => one.actualStart !== undefined && linksOf(one)
@@ -855,14 +859,14 @@ function finishOmissionDrafts(context: FixContext, finding: DelayFinding): reado
 // Why: by hand only; a task whose parent row draws no span bar is a root (IP-5), so no row offers to make a parent (CR-863).
 /** @purity pure */
 function undecidedParentDrafts(_context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  return [draftOf({ openField: field(finding.uid, 'PR-15'), related: numbersIn(finding, 'candidateUids') })]
+  return [draftOf({ openField: field(finding.taskUid, 'PR-15'), related: numbersIn(finding, 'candidateUids') })]
 }
 
 // Spec: FA-26, VO-5, MP-4, PR-36, IMPS-1437
 /** @purity pure */
 function achievedDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  const task = openTaskOf(context, finding.uid)
-  const achieved = finding.proposedActualFinish
+  const task = openTaskOf(context, finding.taskUid)
+  const achieved = finding.suggestedActualFinish
   const day = dayOf(achieved)
   if (task === null) return []
   const outcome = day === null || achieved === null ? null

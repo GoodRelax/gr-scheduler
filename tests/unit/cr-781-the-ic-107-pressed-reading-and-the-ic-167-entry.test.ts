@@ -114,13 +114,13 @@ const REPORT: DelayDiagnosticsReport = {
   statusDate: '2026-01-02T00:00:00',
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
   unreliableCount: 0,
-  markerStates: [{ uid: 1, row: 'DG-4' }],
-  settledPushOuts: [],
+  diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'DG-4' }],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 const SCHEDULE = {
   tasks: [

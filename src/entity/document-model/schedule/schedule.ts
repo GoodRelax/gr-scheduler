@@ -183,7 +183,7 @@ export type {
   DelayFixChoiceWord,
   DelayFixCommand,
   DelayFixLink,
-  DelayFixOpenField,
+  ManualEditTarget,
   DelayFixPlacement,
   DelayFixKind,
   DelayFixValue,

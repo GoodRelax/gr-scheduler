@@ -89,7 +89,7 @@ describe('T-318 -- how a parent not written down is resolved', () => {
       { scheduleData: schedule } as unknown as Parameters<typeof diagnoseDelay>[0],
       workingCalendarOf(schedule),
     )
-    const vo4 = report.findings.filter((one) => one.row === 'VO-4').map((one) => one.uid)
+    const vo4 = report.findings.filter((one) => one.findingReason === 'VO-4').map((one) => one.taskUid)
     expect(vo4, 'IP-5: no VO-4 for the top-task-group roots').not.toContain(G)
     expect(vo4, 'IP-5: no VO-4 for the top-task-group roots').not.toContain(R)
     expect(vo4, 'IP-3: the child with two candidates is VO-4').toContain(E)

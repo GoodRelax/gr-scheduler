@@ -103,13 +103,13 @@ const EMPTY_REPORT: DelayDiagnosticsReport = {
   statusDate: '2027-06-04T00:00:00',
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
   unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 const TASK_GROUP = '5c000000-0000-4000-8000-000000000670'
@@ -139,7 +139,7 @@ describe(`CR-670 DT-5 / DT-6 "${DT_5_JOIN}"`, () => {
   ]
   const report: DelayDiagnosticsReport = {
     ...EMPTY_REPORT,
-    markerStates: tasks.map((one) => ({ uid: one.uid, row: 'DG-4' as const })),
+    diagnosisMarks: tasks.map((one) => ({ uid: one.uid, row: 'DG-4' as const })),
   }
   const pattern = DT_5_JOIN.split(' —— ')[0] ?? ''
   const range = (from: string, to: string): string => pattern.replace('yyyy/mm/dd', slash(from)).replace('yyyy/mm/dd', slash(to))
@@ -187,7 +187,7 @@ describe(`CR-670 DT-7 "${DT_7_ASPECT}"`, () => {
   const report: DelayDiagnosticsReport = {
     ...EMPTY_REPORT,
     findings,
-    markerStates: findings.filter((one) => one.row.startsWith('VC')).map((one) => ({ uid: one.uid, row: 'DG-1' as const })),
+    diagnosisMarks: findings.filter((one) => one.findingReason.startsWith('VC')).map((one) => ({ uid: one.taskUid, row: 'DG-1' as const })),
   }
 
   for (const language of LANGUAGES) {
@@ -247,10 +247,10 @@ describe(`CR-670 DX-6 / DT-7 "${DT_7_WALL}"`, () => {
   const report = diagnose(WALLED)
 
   it('DX-6: the wall carries the uids it stopped, the cause among them', () => {
-    const wall = report.walls.find((one) => one.causeUid === CAUSE)
-    expect(wall?.row, 'premise: a contradiction makes a DW-1 wall').toBe('DW-1')
-    expect([...(wall?.stoppedUids ?? [])].sort((a, b) => a - b)).toEqual([CAUSE, NEXT, LAST])
-    expect(wall?.stoppedCount).toBe(3)
+    const wall = report.diagnosisBlockers.find((one) => one.causeTaskUid === CAUSE)
+    expect(wall?.causeType, 'premise: a contradiction makes a DW-1 wall').toBe('DW-1')
+    expect([...(wall?.stoppedTaskUids ?? [])].sort((a, b) => a - b)).toEqual([CAUSE, NEXT, LAST])
+    expect(wall?.stoppedTaskCount).toBe(3)
   })
 
   for (const language of LANGUAGES) {
@@ -281,21 +281,21 @@ describe(`CR-670 DX-10 "${DX_10_DAYS}"`, () => {
   const report = diagnose(LATE)
 
   it('each PM-4 Task has one lateDays entry with its T-021b row and a count of working days', () => {
-    const early = report.lateDays.find((one) => one.uid === EARLY)
-    const later = report.lateDays.find((one) => one.uid === LATER)
-    expect(early?.row).toBe('DL-2')
-    expect(later?.row).toBe('DL-2')
-    expect(Number.isInteger(early?.days)).toBe(true)
-    expect(later?.days ?? 0).toBeGreaterThan(0)
-    expect((early?.days ?? 0) - (later?.days ?? 0), 'one working week apart').toBe(DAYS_BETWEEN)
+    const early = report.delays.find((one) => one.taskUid === EARLY)
+    const later = report.delays.find((one) => one.taskUid === LATER)
+    expect(early?.progressStatus).toBe('DL-2')
+    expect(later?.progressStatus).toBe('DL-2')
+    expect(Number.isInteger(early?.delayWorkingDays)).toBe(true)
+    expect(later?.delayWorkingDays ?? 0).toBeGreaterThan(0)
+    expect((early?.delayWorkingDays ?? 0) - (later?.delayWorkingDays ?? 0), 'one working week apart').toBe(DAYS_BETWEEN)
   })
 
   for (const language of LANGUAGES) {
     it(`${language}: a DG-4 row tells its days through the dictionary's late pattern`, () => {
       const handed: DelayDiagnosticsReport = {
         ...EMPTY_REPORT,
-        markerStates: [{ uid: EARLY, row: 'DG-4' }],
-        lateDays: [{ uid: EARLY, row: 'DL-2', days: 7 }],
+        diagnosisMarks: [{ taskUid: EARLY, diagnosisMark: 'DG-4' }],
+        delays: [{ taskUid: EARLY, progressStatus: 'DL-2', delayWorkingDays: 7 }],
       }
       const view = viewOf(handed, LATE.scheduleData, language)
       const pattern = (DICTIONARY['delayReportReasons']?.find((one) => one['part'] === 'late')?.text as Word)[language]
@@ -306,7 +306,7 @@ describe(`CR-670 DX-10 "${DX_10_DAYS}"`, () => {
 
 describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
   const tasks = [plainTask(1, 'One')]
-  const report: DelayDiagnosticsReport = { ...EMPTY_REPORT, markerStates: [{ uid: 1, row: 'DG-4' }] }
+  const report: DelayDiagnosticsReport = { ...EMPTY_REPORT, diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'DG-4' }] }
 
   it('the status items carry a picture slot (blank for the doubtful and the settled); the base date and not-analyzed items carry none', () => {
     const summary = viewOf(report, scheduleOf(tasks), 'ja').summary

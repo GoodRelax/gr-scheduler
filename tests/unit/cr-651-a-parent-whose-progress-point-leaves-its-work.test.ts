@@ -124,9 +124,9 @@ function diagnose(document: Document): DelayDiagnosticsReport {
 type Finding = DelayDiagnosticsReport['findings'][number]
 
 const vs6Of = (report: DelayDiagnosticsReport): readonly Finding[] =>
-  report.findings.filter((one) => one.row === 'VS-6')
+  report.findings.filter((one) => one.findingReason === 'VS-6')
 const vs6On = (report: DelayDiagnosticsReport, uid: number): readonly Finding[] =>
-  vs6Of(report).filter((one) => one.uid === uid)
+  vs6Of(report).filter((one) => one.taskUid === uid)
 const valuesOf = (finding: Finding | undefined): Loose =>
   ((finding as unknown as { values?: Loose } | undefined)?.values ?? {}) as Loose
 
@@ -267,10 +267,10 @@ describe('CR-651 FR-014 T-022 -- progressPointDayOf answers the day the vertex i
 describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its leaves', () => {
   it('VS-6 left by more than S-487: one finding on the parent, kind suspicion, layer 4', () => {
     const report = diagnose(LEFT_PARENT(S_487_DEFAULT))
-    expect(vs6Of(report).map((one) => one.uid)).toEqual([G])
+    expect(vs6Of(report).map((one) => one.taskUid)).toEqual([G])
     const finding = vs6On(report, G)[0]
-    expect(finding?.kind).toBe('suspicion')
-    expect(finding?.layer).toBe(4)
+    expect(finding?.findingType).toBe('suspicion')
+    expect(finding?.fixStageIndex).toBe(4)
   })
 
   it('VS-6 values: parentPoint, leftmost and rightmost point and uid, working days outside, tolerance', () => {
@@ -298,7 +298,7 @@ describe('CR-651 FR-131 T-311 VS-6 -- the parent point against the points of its
 
   it('VS-6 right side: the parent point right of the rightmost leaf by more than the tolerance', () => {
     const report = diagnose(RIGHT_PARENT(S_487_DEFAULT))
-    expect(vs6Of(report).map((one) => one.uid)).toEqual([G])
+    expect(vs6Of(report).map((one) => one.taskUid)).toEqual([G])
     const values = valuesOf(vs6On(report, G)[0])
     expect(dayText(values['parentPoint'])).toBe(D(5, 20))
     expect(dayText(values['rightmostPoint'])).toBe(D(5, 13))
@@ -388,7 +388,7 @@ describe('CR-651 T-311 VS-6 -- which descendants give a point', () => {
       { id: 'r4', parentId: 'r1', tasks: [inProgress(B2, 'Leaf two', S(5, 3), F(5, 14), F(5, 12), { parentTaskUid: B })] },
     ])
     const report = diagnose(document)
-    expect(vs6Of(report).map((one) => one.uid).sort()).toEqual([A, B])
+    expect(vs6Of(report).map((one) => one.taskUid).sort()).toEqual([A, B])
     const ofA = valuesOf(vs6On(report, A)[0])
     expect(dayText(ofA['leftmostPoint'])).toBe(D(5, 12))
     expect(ofA['leftmostUid']).toBe(B1)
@@ -436,7 +436,7 @@ describe('CR-651 T-311 VS-6 -- parents that are not judged', () => {
 // Why: CR-716 retired the cases "VS-6 paints no marker" -- T-315 DG-1 now names the VS-6 parent.
 describe('CR-651 FR-131 VS-6 is a doubt', () => {
   it('VS-6 every VS-6 finding is a suspicion, never a contradiction', () => {
-    for (const finding of vs6Of(diagnose(RIGHT_PARENT(S_487_DEFAULT)))) expect(finding.kind).toBe('suspicion')
+    for (const finding of vs6Of(diagnose(RIGHT_PARENT(S_487_DEFAULT)))) expect(finding.findingType).toBe('suspicion')
   })
 })
 
@@ -481,7 +481,7 @@ const describeFound = (found: readonly Finding[]): string =>
   found
     .map((one) => {
       const values = valuesOf(one)
-      return `${one.uid}:${dayText(values['parentPoint'])}/${dayText(values['leftmostPoint'])}..${dayText(values['rightmostPoint'])}:${String(outsideDaysOf(values))}`
+      return `${one.taskUid}:${dayText(values['parentPoint'])}/${dayText(values['leftmostPoint'])}..${dayText(values['rightmostPoint'])}:${String(outsideDaysOf(values))}`
     })
     .join(' ')
 
@@ -493,11 +493,11 @@ describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
     expect(dayText(values['parentPoint'])).toBe('2026-09-02')
     expect(dayText(values['leftmostPoint'])).toBe('2026-11-25')
     expect(outsideDaysOf(values)).toBe(55)
-    expect(found[0]?.kind).toBe('suspicion')
+    expect(found[0]?.findingType).toBe('suspicion')
   })
 
   it('VS-6 sample-small-website-renewal.ja.xml: the one VS-6 is on uid 38', () => {
-    expect(vs6Of(diagnose(sample('sample-small-website-renewal.ja.xml'))).map((one) => one.uid)).toEqual([38])
+    expect(vs6Of(diagnose(sample('sample-small-website-renewal.ja.xml'))).map((one) => one.taskUid)).toEqual([38])
   })
 
   // Why: the en twin of the large sample gave identical counts (CR-618 decision 5) and CR-790 froze ja only,
@@ -520,14 +520,14 @@ describe('CR-651 VS-6 -- the MSPDI samples (CR-651 section 0.3)', () => {
 
   it('VS-6 sample-large-erp-program at the default tolerance names exactly the parents CR-651 section 0.3 lists', () => {
     const report = diagnose(sample(LARGE_FILE))
-    expect(vs6Of(report).map((one) => one.uid).sort((a, b) => a - b)).toEqual(LARGE_AT_DEFAULT)
+    expect(vs6Of(report).map((one) => one.taskUid).sort((a, b) => a - b)).toEqual(LARGE_AT_DEFAULT)
   })
 
   // Why: CR-710 places a Stop the file lacks by ActualDuration's working minutes, not rounded days (FR-011).
   it('VS-6 sample-large-erp-program at 7 keeps exactly 208, 200, 182 and 181, at 55, 59, 37 and 55 working days', () => {
     const report = diagnose(withTolerance(sample(LARGE_FILE), WEEKLY_TOLERANCE))
-    expect(vs6Of(report).map((one) => one.uid).sort((a, b) => a - b)).toEqual(LARGE_AT_WEEKLY)
-    const days = new Map(vs6Of(report).map((one) => [one.uid, outsideDaysOf(valuesOf(one))]))
+    expect(vs6Of(report).map((one) => one.taskUid).sort((a, b) => a - b)).toEqual(LARGE_AT_WEEKLY)
+    const days = new Map(vs6Of(report).map((one) => [one.taskUid, outsideDaysOf(valuesOf(one))]))
     expect([days.get(208), days.get(200), days.get(182), days.get(181)]).toEqual([55, 59, 37, 55])
   })
 

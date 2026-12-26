@@ -66,10 +66,10 @@ function diagnose(document: Document): DelayDiagnosticsReport {
 }
 
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.markerStates.find((one) => one.uid === uid)?.row
+  report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark
 const findingCount = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
-  report.findings.filter((one) => one.row === row && one.uid === uid).length
-const dg1Count = (report: DelayDiagnosticsReport): number => report.markerStates.filter((one) => one.row === 'DG-1').length
+  report.findings.filter((one) => one.findingReason === row && one.taskUid === uid).length
+const dg1Count = (report: DelayDiagnosticsReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'DG-1').length
 
 const inProgress = (uid: number, name: string, start: string, finish: string, stop: string, extra: Loose = {}): Loose =>
   taskOf(uid, { name, start, finish, actualStart: start, stop, percentComplete: 30, resumeValid: true, ...extra })
@@ -176,8 +176,8 @@ describe('CR-716 DX-8 / T-315 DG-1 / T-311 VS-6 -- a parent with a VS-6 finding 
   it('no wall is raised for the VS-6 parent: the doubt reaches the parent alone', () => {
     for (const make of [bottleneckBelow, lateParent]) {
       const report = diagnose(make(DEFAULT_TOLERANCE))
-      expect(report.walls.filter((one) => one.causeUid === G)).toEqual([])
-      expect(report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)).toEqual([G])
+      expect(report.diagnosisBlockers.filter((one) => one.causeTaskUid === G)).toEqual([])
+      expect(report.findings.filter((one) => one.findingReason === 'VS-6').map((one) => one.taskUid)).toEqual([G])
     }
   })
 })
@@ -313,7 +313,7 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
     expect(row?.status).toBe('DG-1')
     expect(row?.reason.kind).toBe('unreliable')
     const findings = row?.reason.kind === 'unreliable' ? row.reason.findings : []
-    expect(findings.map((one) => one.row)).toContain('VS-6')
+    expect(findings.map((one) => one.findingReason)).toContain('VS-6')
   })
 
   it('the leaves are listed on their own statuses, not as DG-1', () => {

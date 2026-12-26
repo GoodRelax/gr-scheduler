@@ -62,23 +62,23 @@ const REPORT: DelayDiagnosticsReport = {
   outcome: 'diagnosed',
   statusDate: '2026-01-02T00:00:00',
   findings: [
-    { row: 'VC-3', kind: 'contradiction', layer: 1, uid: 1, name: 'Alpha', values: { start: '2026-03-02' }, proposedActualFinish: null },
-    { row: 'VS-1', kind: 'suspicion', layer: 1, uid: 6, name: 'Foxtrot|Pipe', values: { percentComplete: 0 }, proposedActualFinish: null },
+    { findingReason: 'VC-3', findingType: 'contradiction', fixStageIndex: 1, taskUid: 1, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null },
+    { findingReason: 'VS-1', findingType: 'suspicion', fixStageIndex: 1, taskUid: 6, taskName: 'Foxtrot|Pipe', values: { percentComplete: 0 }, suggestedActualFinish: null },
   ],
-  bottlenecks: [{ uid: 2, name: 'Bravo', ...QUANTITIES, path: [3, 2] }],
-  terminalPushOuts: [],
-  walls: [],
+  bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
   unreliableCount: 1,
-  markerStates: [
-    { uid: 1, row: 'DG-1' },
-    { uid: 2, row: 'DG-2' },
-    { uid: 3, row: 'DG-3' },
-    { uid: 4, row: 'DG-4' },
-    { uid: 2, row: 'DG-4' },
+  diagnosisMarks: [
+    { taskUid: 1, diagnosisMark: 'DG-1' },
+    { taskUid: 2, diagnosisMark: 'DG-2' },
+    { taskUid: 3, diagnosisMark: 'DG-3' },
+    { taskUid: 4, diagnosisMark: 'DG-4' },
+    { taskUid: 2, diagnosisMark: 'DG-4' },
   ],
-  settledPushOuts: [{ uid: 5, name: 'Echo', ...QUANTITIES }],
+  finishedDelayContributions: [{ taskUid: 5, taskName: 'Echo', ...QUANTITIES }],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 const SESSION = { screen: { screenLanguage: 'ja' } } as unknown as ScreenSession
@@ -128,7 +128,7 @@ describe('T-347 -- the rows of the report table (FR-134, DT-1)', () => {
 
   // Spec: IMPS-640
   it('orders a status by the oldest Task.start, then by Task.uid (the doubtful before DG-4, CR-648)', () => {
-    const tied: DelayDiagnosticsReport = { ...REPORT, markerStates: [1, 3, 4].map((uid) => ({ uid, row: 'DG-4' as const })) }
+    const tied: DelayDiagnosticsReport = { ...REPORT, diagnosisMarks: [1, 3, 4].map((uid) => ({ uid, row: 'DG-4' as const })) }
     expect(delayDiagnosticsReportRows(tied, SCHEDULE).map((one) => one.taskUid)).toEqual([1, 6, 4, 3, 5])
   })
 })

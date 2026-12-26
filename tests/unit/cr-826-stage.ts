@@ -52,10 +52,10 @@ export function diagnose(document: Document): DelayDiagnosticsReport {
 export const drawn = (document: Document, report: DelayDiagnosticsReport): ReadonlyMap<number, string> =>
   scheduleEntry.diagnosedMarkerRowsOf(report, document.scheduleData)
 export const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.markerStates.find((one) => one.uid === uid)?.row
-export const dg1Count = (report: DelayDiagnosticsReport): number => report.markerStates.filter((one) => one.row === 'DG-1').length
+  report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark
+export const dg1Count = (report: DelayDiagnosticsReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'DG-1').length
 export const vcFindingsOf = (report: DelayDiagnosticsReport, uid: number): readonly string[] =>
-  report.findings.filter((one) => one.uid === uid && one.row.startsWith('VC-')).map((one) => one.row)
+  report.findings.filter((one) => one.taskUid === uid && one.findingReason.startsWith('VC-')).map((one) => one.findingReason)
 export const statusOf = (document: Document, report: DelayDiagnosticsReport, uid: number): string | undefined =>
   delayDiagnosticsReportRows(report, document.scheduleData).find((one) => one.taskUid === uid)?.status
 
