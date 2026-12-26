@@ -7106,13 +7106,6 @@
    }
   },
   {
-   "part": "missingActual",
-   "text": {
-    "ja": "実績が入力されていない",
-    "en": "Actual not entered"
-   }
-  },
-  {
    "part": "milestoneAchieved",
    "text": {
     "ja": "先行がすべて完了しているので、このマイルストーンは達成済みかもしれない",

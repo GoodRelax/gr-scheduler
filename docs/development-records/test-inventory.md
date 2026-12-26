@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 587 | 7472 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 587 | 7473 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 303 | 5189 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1133 | 14245 | 13 | 1 | 14 | 7 |
+| **all** | | | 1133 | 14246 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -926,7 +926,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-394-the-lag-and-the-kind-of-a-dependency.contract.test.ts` | 9 | FR-038 | - | T-018, T-109, T-394 | AT-48, VC-15 | - | - | - | - |
 | `tests/contract/t-395-the-plan-actual-state.contract.test.ts` | 3 | - | - | T-019, T-395 | - | - | - | - | - |
 | `tests/contract/t-398-the-completion-rate-counts-the-dates.contract.test.ts` | 4 | FR-011, FR-023 | - | T-398 | - | - | - | - | - |
-| `tests/contract/t-423-t-424-the-diagnosis-reads-days-dates-and-words.contract.test.ts` | 17 | - | - | T-310, T-347, T-423, T-424 | BD-1, BD-2, BD-3, BD-4, DQ-3, DT-7, TX-8, TX-10, VC-4, VC-7, VC-10, VC-11, VC-12, VO-1, VO-2, VO-3, VO-5, VS-5 | - | - | - | - |
+| `tests/contract/t-423-t-424-the-diagnosis-reads-days-dates-and-words.contract.test.ts` | 18 | - | - | T-310, T-312, T-347, T-423, T-424 | BD-1, BD-2, BD-3, BD-4, DQ-3, DT-7, TX-8, TX-10, VC-4, VC-7, VC-10, VC-11, VC-12, VO-1, VO-2, VO-3, VO-4, VO-5, VS-5 | - | - | - | - |
 | `tests/contract/t-426-the-report-window-summary-and-the-vo-4-jump.contract.test.ts` | 2 | - | - | T-426 | AR-7, IC-142, IP-3, VO-4 | - | - | - | - |
 | `tests/contract/t-427-fix-order-covered-rows-and-the-bundle.contract.test.ts` | 15 | - | - | T-427 | AM-32, FM-8, VC-2, VC-10, VC-11, VC-12 | - | - | - | - |
 | `tests/contract/t-427-the-fix-table-views-stay-out-of-the-document.contract.test.ts` | 6 | - | - | T-427 | - | - | - | - | - |

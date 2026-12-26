@@ -496,15 +496,21 @@ test('DFC-1940: the reason column tells the aspects and walls in words, never by
   const words = [
     ...listOf('delayReportAspects').map((one) => (one['text'] as Words).ja),
     ...listOf('delayReportWalls').map((one) => (one['text'] as Words).ja),
-    wordOf('delayReportReasons', 'missingActual').ja,
     wordOf('delayReportReasons', 'milestoneAchieved').ja,
     headOf(wordOf('delayReportReasons', 'parentProgressOutside').ja),
   ]
   const unworded = unreliable.filter((one) => !words.some((word) => one.reason.startsWith(word)))
+  // Spec: IMPS-569, IMPS-581
+  const omissionWords = ['VO-1', 'VO-2', 'VO-3', 'VO-4'].map((id) => wordOf('delayReportAspects', id).ja)
+  const omitted = rows.filter((one) => statusOf(one.status) === 'DK-2')
+  const unwordedOmissions = omitted.filter((one) => !omissionWords.some((word) => one.reason.startsWith(word)))
   measured(`${rows.length} rows; reasons with a row ID: ${ids.length}; DG-1 rows ${unreliable.length}, not opening with a dictionary word: ${unworded.map((one) => one.reason).slice(0, 3).join(' | ') || 'none'}`)
   expect(unreliable.length, 'premise: DG-1 rows').toBeGreaterThan(0)
   expect(ids.map((one) => one.reason)).toEqual([])
   expect(unworded.map((one) => one.reason)).toEqual([])
+  expect(new Set(omissionWords).size, 'each omission row has its own word').toBe(4)
+  expect(omitted.length, 'premise: omission rows').toBeGreaterThan(0)
+  expect(unwordedOmissions.map((one) => one.reason)).toEqual([])
 })
 
 // Spec: DT-1, RW-4, FR-133, T-315
