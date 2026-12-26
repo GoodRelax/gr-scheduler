@@ -2,8 +2,8 @@
 
 > 状態: ⭐ **仕様（Designer の PR）を当て、PR 198 のレビュー（波 1 と残り）を当てた。** PR 198 の 2 回目のレビュー（R1〜R6）も当てた。手で書いた src の移しと割りは 8 節の 9 つの波（1a・1b・1c・2a・2b・2c・3a・3b・3c）の Implementer が行う。2026-12-26、Projects の Designer のスレッド。
 > 枝: `claude/project-thread-aapmjk`。PR 195（`CR-919`、頭 `61ee792e`）の上に切り、レビューを受けて PR 195（`da8ef674`）・PR 193（`98c39cbc`）・PR 187（`bc20cdce`）を合わせた。波 1 を切る頭は本 PR の頭 1 つである（8 節）。develop `4771f1b4` を含む。
-> 決まり: `JDG-695`（手書きの行が 1,000 を超える src のファイルは割る。検査 100）、`JDG-4153`（コードの大きさと層の負債は β の前に直す）、`JDG-4775`（BGQA86 の問 1 の a: 1,000 行を超える 14 ファイルは全部 β の前に割る）、BGQA86 の問 4（期限切れの SHOULD 13 件は全部 β の前に直す。RVF-49 を含む）、`JDG-4294`（内の名は席が決めてよい）、`JDG-4777`（検査の基準線を問わずに上げる決まりは 2026-12-26 で終える）。**残る問いは 0。** 席が決めたことは 0 の ③（覆してよい）。
-> 新しい ID: 表 T-075 の `UF-258`〜`UF-294`（37 行）、表 T-063 の `UT-20`〜`UT-22`。当てる前（`61ee792e` の木と、開いている PR 172〜199 の枝）に、どの ID も docs・src・tests・tools に書かれていないことを `grep -rn` で確かめた。最初の版が足した `UD-6` は、レビューを受けて取り下げた（表 T-276 は 5 行のまま）。
+> 決まり: BGQA102 の問 1 の a（内へ出せない純粋な関数は今のファイルに残し、名と理由を仕様に書く）、`JDG-695`（手書きの行が 1,000 を超える src のファイルは割る。検査 100）、`JDG-4153`（コードの大きさと層の負債は β の前に直す）、`JDG-4775`（BGQA86 の問 1 の a: 1,000 行を超える 14 ファイルは全部 β の前に割る）、BGQA86 の問 4（期限切れの SHOULD 13 件は全部 β の前に直す。RVF-49 を含む）、`JDG-4294`（内の名は席が決めてよい）、`JDG-4777`（検査の基準線を問わずに上げる決まりは 2026-12-26 で終える）。**残る問いは 0。** 席が決めたことは 0 の ③（覆してよい）。
+> 新しい ID: 表 T-075 の `UF-258`〜`UF-294`（37 行）、表 T-063 の `UT-20`〜`UT-22`。当てる前（`61ee792e` の木と、開いている PR 172〜199 の枝）に、どの ID も docs・src・tests・tools に書かれていないことを `grep -rn` で確かめた。最初の版が足した `UD-6` は、レビューを受けて取り下げ、BGQA102 の問 1 の a（2026-12-26）を受けて「内へ出せない純粋な関数」の例外として書き直した（表 T-276 は 6 行。`UD-6` は develop に入っていない ID なので、同じ ID を使う）。
 > 材料: `/mnt/project-files/b-layer-name-audit/beta-remaining-work.md` の 1.2（RVF-49）・1.3（A-2・A-3・A-5）・1.4（S-0〜S-4）、`/mnt/project-files/b-layer-name-audit/layer-name-audit.md`、レビュー `/mnt/project-files/b-pr198-review/`、本 CR の数え方の道具と出力 `/mnt/project-files/b-cr921/`。
 
 **触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch5-01.md`、`docs/spec/_source/components.json`（辺 1 本）、`docs/development-records/changelog.md`、`npm run gen` の出力（`tbl-row-id-prefixes.md`・`source-relations.json`・`test-inventory.md`・`public-entry-index.md`）、生成器が書いた空のユニット 37、生成器の雛形 `tools/generate_unit_tree.py`、検査 33 の数 `.claude/skills/spec-graph-check/audit-ch5.py`、検査 24 が読む開発の記録 `docs/development-records/history/W4-adapter.md`・`W5-framework.md`、合わせた PR 195・193・187 の差分（取り込みだけ）。
@@ -23,6 +23,7 @@
 | 5 | 点検 A-4 | `Framework` に `pure` のユニットを置かない（表 T-060 の `LY-5`） | `UF-226`・`UF-243`・`UF-245` が退くと、検査 105 の名簿の 4 行のうち 3 行が消え、残る `UF-225` は `non-pure` になる | 1a・2a・3a |
 | 6 | 点検 A-5 | `CP-25` の責務の欄を 1 文にし、並べた仕事を表 T-075 へ移す | `CP-25` の欄（4 節）、`UF-240` にフレームの先頭の計算を移した | 無し |
 | 7 | RVF-49・BGQA86 の問 4 | pure と non-pure を別のファイルに分ける。全部直す | 両方を持つ 61 ファイルの全部を波に入れた（7 節）。内へ出せない純粋な関数は、ファイルと数と理由を 7 節に書いた | 全部 |
+| 7a | BGQA102 の問 1 の a | 内へ出せない純粋な関数は今のファイルに残し、名と理由を仕様に書く | 表 T-276 の `UD-6`、表 T-075 の 7 行の注（7 節） | 全部 |
 | 8 | `JDG-4294` | 内の名は席が決めてよい。名だけを見せた別の AI で確かめる | 新しいファイル名 37。レビューが名だけを見せた確かめを行い、通じない 6 つと「place」の 2 つの意味を出した。14 節のとおり付け直した | 全部 |
 | 9 | `JDG-4777` | 検査の基準線を問わずに上げない | 本 PR は基準線を 1 つも上げていない。検査 55 の赤は雛形を直して 0 に戻した（② の 4 つ目） | 無し |
 
@@ -37,7 +38,7 @@
 規則 07 の R2（SRP・在り処が 1 つ・層ごとの名前）、R7（純粋性・構造。`LY-5`・`UD-1`〜`UD-5`）、表 T-061 の `LR-1`〜`LR-6`、NDD（命名する人・名だけを見せた確かめ）、規則 02 の 1 節と 3.5、規則 04 の 5 節と 6 節、規則 07 の文の決まり。
 
 - R2（SRP）: `CP-25` の欄が仕事を 7 つ並べていた（A-5）。欄を 1 文にし、ユニットごとの持ち分は表 T-075 の各行が持つ。
-- R7（`LY-5`）と RVF-49 の食い違い: `Framework` の純粋な側を別のファイルにすると、`Framework` に `pure` のユニットができて `LY-5` に背く。2 つを両方満たすのは、純粋な関数を内の層へ出すことだけである。ブラウザーと殻の値を読む純粋な関数は、殻の型を写さずには内へ出せない。最初の版は内へ出せない関数を `UD-6` の例外にしたが、レビュー（H4・H5）とオーナーの「全部直す」を受けて取り下げた。内へ出せない関数は、7 節でファイルと数と理由を書き、持ち主に告げる。
+- R7（`LY-5`）と RVF-49 の食い違い: `Framework` の純粋な側を別のファイルにすると、`Framework` に `pure` のユニットができて `LY-5` に背く。2 つを両方満たすのは、純粋な関数を内の層へ出すことだけである。ブラウザーと殻の値を読む純粋な関数は、殻の型を写さずには内へ出せない。最初の版は内へ出せない関数を `UD-6` の例外にしたが、レビュー（H4・H5）とオーナーの「全部直す」を受けて取り下げた。内へ出せない関数は、7 節でファイルと数と理由を書き、持ち主に問うた。持ち主は BGQA102 の問 1 で a（今のファイルに残し、名と理由を仕様に書く）を選んだので、表 T-276 に `UD-6` を書き、残す関数の名と理由を表 T-075 の行に書いた。
 - `LR-1`〜`LR-6`: 外の名の解き方を 5.1 の表に全部載せた。内から外を読む形は 1 つも選ばない。⭐ 辺は 1 本だけ足す: `AdvanceScreenSession` → `ApplyDocumentChange`（書き込みの断り `PlanRefusal`・`ReplacementRefusal` を告げる理由へ写す。UseCase の間で、`ApplyDocumentChange` から `AdvanceScreenSession` へ届く道は無く、循環しない）。最初の版の「辺を足さない」は誤りだったので直した。ほかの移しは、今ある辺と引数と定義の移しで足りる。
 - 出たこと（生成器）: `tools/generate_unit_tree.py` の雛形が、役の行のあとに 6 行の説明を書いていた。検査 55（裁定 17、`JDG-62`）は説明の行を形の違反に数え、空のユニット 36 で 252 件、木の注の割合で 218 件が赤になった。雛形から説明の 6 行を除き、役の行と 3 つの札だけを書くようにした。検査 24 が「手を付けていない」を雛形と 1 字ずつ比べるので、手で削る道は使えない。
 - 出たこと（検査 33）: `audit-ch5.py` は表 T-063 の行の数を自分で持つ。19 → 22 にし、変更の記録の「2 つより多いユニットを持つ」の文の数も表 T-075 に合わせた。
@@ -69,7 +70,7 @@
 
 | ファイル | 中身 |
 |:---|:---|
-| `docs/spec/spec-ch5-01.md` | 表 T-075 に `UF-258`〜`UF-294` の 37 行と、移す先と退く注（`UF-11`・`UF-19`・`UF-25`・`UF-28`・`UF-30`・`UF-36`・`UF-64`・`UF-67`・`UF-71`・`UF-81`・`UF-98`・`UF-106`・`UF-161`・`UF-165`・`UF-182`・`UF-184`・`UF-187`・`UF-194`・`UF-198`・`UF-225`・`UF-226`・`UF-227`・`UF-233`・`UF-240`・`UF-243`・`UF-245`・`UF-280`）。表 T-063 の `UT-4`〜`UT-8`・`UT-10`〜`UT-13`・`UT-17`〜`UT-19` に割った理由、`UT-20`〜`UT-22`。表 T-074 の `SU-3`（235 → 272）。`CP-25` の責務の欄。表 T-276 の `UD-6` は取り下げた |
+| `docs/spec/spec-ch5-01.md` | 表 T-075 に `UF-258`〜`UF-294` の 37 行と、移す先と退く注（`UF-11`・`UF-19`・`UF-25`・`UF-28`・`UF-30`・`UF-36`・`UF-64`・`UF-67`・`UF-71`・`UF-81`・`UF-98`・`UF-106`・`UF-161`・`UF-165`・`UF-182`・`UF-184`・`UF-187`・`UF-194`・`UF-198`・`UF-225`・`UF-226`・`UF-227`・`UF-233`・`UF-240`・`UF-243`・`UF-245`・`UF-280`）。表 T-063 の `UT-4`〜`UT-8`・`UT-10`〜`UT-13`・`UT-17`〜`UT-19` に割った理由、`UT-20`〜`UT-22`。表 T-074 の `SU-3`（235 → 272）。`CP-25` の責務の欄。表 T-276 の `UD-6`（BGQA102 の問 1 の a で書き直した）。7 ファイルの行に残す関数の名と理由 |
 | `docs/spec/_source/components.json` | 辺 `AdvanceScreenSession` → `ApplyDocumentChange`（1 本） |
 | `docs/development-records/changelog.md` | 1 行（版 `20261226T065546Z`）と、0.29 の行の「2 つより多いユニット」の数 |
 | `tools/generate_unit_tree.py` | 雛形を役の行と 3 つの札だけにした |
@@ -217,7 +218,7 @@
 | `DomScreenSurface`（Framework） | 16 | 103 / 513 | 111 / 703 | ファイルごとに 8 節の「波 2c の行き先」の表 | 2c |
 | `DomInputSource`・`DomSvgSurface`（Framework） | 2 | 13 / 104 | 1 / 9 | `input-source.ts`・`svg-surface.ts`（8 節の表） | 2c |
 | `SingleHtmlShell` の残り（Framework） | 29 | 100 / 683 | 60 / 567 | 関数が読む名の持ち主のうち、今ある辺で全部の名を読めるコンポーネント（`AdvanceScreenSession`・`EditDocument`・`InputCommandTranslator`・`ScreenRenderer` ほか） | 3c |
-| `McpRelayServer` の残り（`default-browser`・`web-socket-link`、Framework） | 2 | 0 / 0 | 4 / 54 | BGQA102 の答え次第（8 節） | a なら無し、b か c なら 3a |
+| `McpRelayServer` の残り（`default-browser`・`web-socket-link`、Framework） | 2 | 0 / 0 | 4 / 54 | 残す（`UD-6`、BGQA102 の a） | 無し |
 | `FileSystemAccessFileStore`（Framework） | 1 | 11 / 54 | 0 / 0 | `FileGateway` の `UF-294` | 2b |
 | `FileGateway`・`AgentApiEndpoint` の `relayed-call`（Adapter）、`NotifyChangeWatchers`（UseCase） | 3 | 14 / 118 | 0 / 0 | `file-gateway.ts` → `UF-294` `file-gateway-results.ts`（新しい行）。`relayed-call.ts` → `UF-280`。`notify-change-watchers.ts` → `UF-25` `change-notice.ts` | 2b・3a |
 | `AgentApiEndpoint` の `agent-api-members`（Adapter） | 1 | 6 節（純粋な側 458 行） | 0 / 0 | `UF-280` | 3a |
@@ -226,10 +227,23 @@
 
 **内へ出せない純粋な関数（持ち主に告げる。黙って例外にしない）**
 
-- 数: 機械の見立てで 243 関数・1,881 行（上の表の「内へ出せない」の合計）。波が 5.1 の解き方を当てると減る。各波は、残した関数の名と行と理由を報告に書き、Integrator が `pending-decisions.md` に写す（11 節）。
+- 数: 機械の見立てで 243 関数・1,881 行（上の表の「内へ出せない」の合計）。波が 5.1 の解き方を当てると減る。各波は、残した関数の名と行と理由を報告に書く。Designer が表 T-075 の行に名と理由を書き足す（`UD-6`）。
 - 理由: 関数がブラウザーか取次のプロセスの値（DOM の要素と寸法・CSS の字・届いた鍵の綴り・`WebSocket`・`node:crypto`）か、殻の値（`FrameEnvironment`・届いた入力の形）を読む。内の層へ出すと、内の層が外の型を読むことになる（`LR-1` に背く）。殻の中で別のファイルにすると、`Framework` に `pure` のユニットができる（`LY-5` に背く）。
 - 純粋な関数が 1 つも内へ出せないファイル（7）: `dom-screen-surface/notices-drawing.ts`・`mcp-relay-server/default-browser.ts`・`mcp-relay-server/web-socket-link.ts`・`single-html-shell/beneath-picture-hold.ts`・`single-html-shell/input-context-collection.ts`・`single-html-shell/task-group-band-ceiling-cache.ts`・`single-html-shell/task-group-grab-scroll.ts`。
-- 持ち主が「`LY-5` の例外を認める」か「外の型を内に写してでも出す」を選ぶまで、内へ出せない関数は今のファイルに残る。⚠️ 席は推奨を持つ: 例外を認める（写した型は 2 か所で変わり、`R2` の在り処が 1 つに背く）。持ち主への問いは BOSS-Coordinator が束ねる。
+- ⭐ **決まった（BGQA102 の問 1 の a）**: 内へ出せない純粋な関数は今のファイルに残し、名と理由を仕様に書く。`Framework` の中で別のファイルに割らず（`LY-5`）、外の型を内の層に写さない（`R2` の在り処が 1 つ）。仕様は表 T-276 の `UD-6`。
+- 本 PR が表 T-075 に名と理由を書いた 7 ファイル（純粋な関数が 1 つも内へ出せないファイル）:
+
+| ユニット | ファイル | 残す関数 | 理由 |
+|:---|:---|:---|:---|
+| `UF-110` | `notices-drawing.ts` | `confirmationRuleStyle` | `DomScreenSurface` の CSS の塗りと寸法を読む |
+| `UF-244` | `default-browser.ts` | `browserToolOf` | Node の OS の名とファイルの道のつなぎ方を読む |
+| `UF-257` | `web-socket-link.ts` | `payloadLengthOf`・`frameOf`・`encodedFrameOf` | Node のバイト列（`Buffer`）を読む |
+| `UF-206` | `beneath-picture-hold.ts` | `keysOf`・`stillChangeOf`・`isSameFrameKey` | 殻の比べの関数で作り直しを省く |
+| `UF-236` | `input-context-collection.ts` | `zoomContextOf` | 殻のフレームの値（`FrameValues`）を読む |
+| `UF-167` | `task-group-band-ceiling-cache.ts` | `isSameBandSettings`・`isSameBand`・`heldCeilingOf` | 殻が保持する帯の値を比べる |
+| `UF-229` | `task-group-grab-scroll.ts` | `turnedGrabScrollPlace` | 殻の書き込みの門（`placeWithTop`）を読む |
+
+- ほかの 39 ファイルの内へ出せない関数は、波 2a・2b・2c・3a・3b・3c が 5.1 の解き方を当てた後に決まる。各波の報告の名と理由を、Designer が表 T-075 の行に書き足す。
 
 ## 8. 波（3 本の Implementer が並べて直せる形）
 
@@ -288,7 +302,7 @@
 - ⛔ 波 2c は、3b のファイル（`delay-diagnostics-report.ts`・`delay-fix-tables.ts`）と 1a のファイル（`tool-window-arrangement.ts`・`notices.ts`）に書かない。上の表の行き先より 3b か 1a のファイルが合う関数は、元のファイルに残し、名と理由を報告に書く（3c の席か Designer が行き先を決め直す）。
 - ⭐ 行き先の関数が `ScheduleLayout`・`ScreenRegions` の名を読むときも、行き先は上の表のとおりにする（辺 `ScreenRenderer` → `ScheduleLayout`・`ScreenRegions` は今ある）。
 
-**取次の 2 ファイル**（`default-browser.ts`・`web-socket-link.ts`、BGQA102 に名を載せた）: 内へ出せる関数が 0 なので、BGQA102 の答えで波が決まる。a（今のファイルに残す）なら、どの波も触らず、仕様の例外の行に名を書く。b（写して内へ出す）か c（Framework の中で割る）なら、取次の筋の 3a が扱う（3a の見積もりに 1 時間を足す）。
+**取次の 2 ファイル**（`default-browser.ts`・`web-socket-link.ts`、BGQA102 に名を載せた）: 内へ出せる関数が 0 で、BGQA102 の答えは a だった。どの波も 2 つのファイルに触らない。残す関数の名と理由は、本 PR が表 T-075 の `UF-244`・`UF-257` に書いた。
 
 **波 3b の範囲の引き直し**: `CR-919` の波 A（PR 201）は、`UF-272` `implied-parent-derivation.ts` と `UF-258` `delay-fix-tables.ts` へ一部を先に出す。3b の席は、PR 201 が入った木で 6 節の `delay-diagnostics.ts`・`delay-diagnostics-report.ts` の範囲を関数の名で引き直し、`UF-272`・`UF-258` に既にある関数を範囲から引く。先に出した関数の名は PR 201 の本文か波 A の報告から写す（本 CR を書いた頭 `3d734d68` では、PR 201 の説明にも差分にも、先に出した関数はまだ無い）。
 
@@ -376,7 +390,7 @@ Feature: Moving a rule inward or splitting a file leaves every behavior unchange
 
 - `npm run gen:check`、`npm run typecheck`、`npm run build`、`bash .claude/skills/spec-graph-check/check.sh` を本 PR の頭で走らせた。
 - 型検査は PR 195（`da8ef674`）と合わせた後の木と同じ数を保つ。本 PR は 0 件足す。
-- 数（予測 → 実測）: `rows` 3753 → 予測 3793（`UF` 37・`UT-20`〜`UT-22`）、実測 3795。差の 2 は、合わせた PR 195（`da8ef674`）が Agent API の表に足した `AV-42`（`DocumentPartName`）と `AV-43`（`DelayDiagnosisPartName`）である（`md-checks.py` の行の ID を `61ee792e`・`0f3b0a41`・本 PR の頭で並べて比べた）。`tables`・`figures`・`uids` は動かない。
+- 数（予測 → 実測）: `rows` 3753 → 予測 3793（`UF` 37・`UT-20`〜`UT-22`）、実測 3796（BGQA102 で `UD-6` を足す前は 3795）。予測との差の 3 は、`UD-6` の 1 行と、合わせた PR 195（`da8ef674`）が Agent API の表に足した `AV-42`（`DocumentPartName`）と `AV-43`（`DelayDiagnosisPartName`）である（`md-checks.py` の行の ID を `61ee792e`・`0f3b0a41`・本 PR の頭で並べて比べた）。`tables`・`figures`・`uids` は動かない。
 
 ## 11. 台帳に写す文（Integrator へ）
 
@@ -386,7 +400,7 @@ Feature: Moving a rule inward or splitting a file leaves every behavior unchange
 | 規則 04 の 5 節の表 | 「描画」の行に `src/framework/dom-screen-surface/**` を足す（波 1c の前）。毎フレーム DOM を描き、表 T-071a のキャッシュの持ち主も含むのに、検査 66 の対象に入っていない（レビューの M8） |
 | 名簿（CR の一覧） | `CR-921` を open で足す。9 つの波が当てる |
 | `handoff.md` | 波 1a・1b・1c は本 PR の頭から並べて始められる（1b は PR 197 の後）。2a は 1a と 1b と PR 197 の後、2b は 1b と `CR-919` の波 A（PR 201）の後、2c は 1c と 1b の後、3a は 2b と `CR-919` の波 B の後、3b は 2a と `CR-919` の波 A の後、3c は 2a・2b・2c の後。図は手元で `npm run gen:components` を走らせて作り直す（辺 `AdvanceScreenSession` → `ApplyDocumentChange`） |
-| `pending-decisions.md` | ③ の 1〜5 と 14 節の名は席が決めた（覆してよい）。7 節の「内へ出せない純粋な関数」は、各波の報告の名と数を写し、持ち主の裁定を待つ（推奨は `LY-5` の例外を認める） |
+| `pending-decisions.md` | ③ の 1〜5 と 14 節の名は席が決めた（覆してよい）。7 節の「内へ出せない純粋な関数」は BGQA102 の問 1 の a で決まった（今のファイルに残し、名と理由を仕様に書く。表 T-276 の `UD-6`）。`rulings.md` に写す |
 
 ## 12. 本 CR の持ち物でない物
 
@@ -485,5 +499,6 @@ print('files', len(rows), file=sys.stderr)
 | 2 回目 R4（`settingsFields` と読み手 1 つの名） | 当てた | 6 節、8 節の波 1c の指示 |
 | 2 回目 R5（2c の行き先） | 当てた。ファイルごとに行き先を名指し、3b と 1a のファイルに書かない | 8 節の「波 2c の行き先」 |
 | 2 回目 R6（`W4-adapter.md` の `UF-294`） | 当てた。波 2b | `W4-adapter.md` |
-| 取次の 2 ファイル | BGQA102 の答えで波を決める | 7 節、8 節 |
+| 取次の 2 ファイル | BGQA102 の答え a で、どの波も触らない | 7 節、8 節 |
+| BGQA102 の答え（問 1 の a） | 表 T-276 に `UD-6` を書き、7 ファイルの残す関数の名と理由を表 T-075 に書いた | 0 の ②、7 節、表 T-276・T-075 |
 | PR 197（`edit-task.ts`）・PR 201 | 2a の前提に PR 197。3b は PR 201 が先に出した分を引く | 4 節、8 節 |
