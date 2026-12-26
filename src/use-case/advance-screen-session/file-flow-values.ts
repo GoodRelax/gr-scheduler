@@ -29,7 +29,6 @@ export interface FileFlowMergeCandidate {
   readonly currentName: string | null
   readonly incomingUid: number
   readonly incomingName: string | null
-  // Why: present only when another incoming task lands on the same current task by origin (MG-3).
   readonly originMatchedName?: string | null
 }
 

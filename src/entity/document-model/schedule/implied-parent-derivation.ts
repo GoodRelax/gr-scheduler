@@ -124,7 +124,6 @@ export function orderedParentCandidates(planned: PlannedDaysOf, child: Task, bar
 /** @purity pure */
 export function parentTaskResolutionOf(task: Task, byUid: ReadonlyMap<number, Task>, derivation: ParentDerivation | undefined,
                                        candidatesOf: () => readonly number[]): ParentTaskResolution | null {
-  // Why: FR-135 reads a stated milestone parent as no parent, so that child falls through to the derivation.
   const statedUid = statedParentUidOf(task, byUid)
   if (statedUid !== null) return byUid.has(statedUid) ? { kind: 'stated', parentUid: statedUid } : null
   if (derivation === undefined) return { kind: 'root' }

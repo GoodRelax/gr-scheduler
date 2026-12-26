@@ -282,7 +282,6 @@ function hasBindingEndHappened(predecessor: Task, linkType: number): boolean {
 }
 
 // Spec: VC-13, AV-25
-// Why: FS and FF bind the predecessor's finish, SS and SF its start; VC-13 names the two apart.
 /** @purity pure */
 function bindsPredecessorFinish(linkType: number): boolean {
   return linkType !== START_TO_START && linkType !== START_TO_FINISH
@@ -1071,7 +1070,6 @@ function boundOf(facts: Facts, link: Link, flows: ReadonlyMap<number, Flow>, len
   if (predecessor === undefined || flow === undefined) return null
   const began = isStarted(predecessor)
     ? (facts.onSide(predecessor.actualStart, startSideOf(predecessor)) ?? flow.earliestStart) : flow.earliestStart
-  // Why: BD-2 flows a lag whose format FR-009 does not read as zero; the diagnostics never count that unit.
   const lagged = (at: number): number => laggedInstant(facts.walk, at, link.lagMinutes ?? 0)
   const startFor = (last: number): number => facts.walk(last, -length)
   switch (link.linkType) {

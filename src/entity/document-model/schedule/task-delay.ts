@@ -32,7 +32,6 @@ export function delayStart(task: Task): { readonly progressStatus: DelayedProgre
 type DayAt = (text: StoredText) => CalendarDay | null
 
 // Spec: IMPS-540, IMPS-544, IMPS-513
-// Why: dayAt lets one Delay Diagnosis read each date text once (IMPS-2068); every other caller reads with dayOf.
 /** @purity pure */
 export function isDelayed(task: Task, statusDate: CalendarDay | null, dayAt: DayAt = dayOf): boolean {
   if (statusDate === null) return false

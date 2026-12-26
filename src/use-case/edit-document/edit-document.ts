@@ -485,8 +485,7 @@ function valueAt(value: object, keys: readonly string[]): unknown {
 }
 
 // Spec: T-108
-// Why: the one tail of the record edits: refused, no edit (the document itself, which the change plan compares by
-// reference), or the written record placed.
+// Why: the one tail of the record edits: refused, no edit (the document itself), or the written record placed.
 /** @purity pure */
 export function editResultOfWrittenRecord<T>(
   document: Document,

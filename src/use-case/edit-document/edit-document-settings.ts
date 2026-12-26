@@ -381,7 +381,6 @@ function isUidList(value: unknown): boolean {
 }
 
 // Spec: CM-112, AG-5, T-372
-// Why: judged at run time, not left to the type; the Agent API hands commands over as data (AG-5).
 /** @purity pure */
 function tableWindowFaultOf(name: TableWindowName, window: TableWindow): string | null {
   const row = window as Readonly<Record<string, unknown>>
@@ -544,7 +543,6 @@ const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
 }
 
 // Spec: CM-111, FR-016, FR-039, FR-156, S-487, S-629, IMPS-577
-// Why: the rules judge the row after the write, and only the leaves the command wrote.
 const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/displayScaleRatio': ruleOf('S-234', (value) => DISPLAY_SCALE_STEPS.includes(value as DisplayScaleRatio), 'not a display scale ratio'),
   '/fontSizePreset': ruleOf('S-70', isOneOf(FONT_SIZE_PRESETS), 'not a font size preset'),
