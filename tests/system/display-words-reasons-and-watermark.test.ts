@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readdirSync } from 'node:fs'
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
-import { specTable, type SpecTable, unbroken } from '../contract/spec-table'
+import { bare, specTable, type SpecTable, unbroken } from '../contract/spec-table'
 import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
@@ -15,6 +15,7 @@ const T025: SpecTable = specTable('T-025')
 const T103: SpecTable = specTable('T-103')
 const T233: SpecTable = specTable('T-233')
 const T234: SpecTable = specTable('T-234')
+const T747: SpecTable = specTable('T-747')
 
 const BASE_SCREEN = screenOf(rowOf(T025, 'MC-6'))
 
@@ -349,13 +350,24 @@ test('SCN-12 DFC-340: the question IC-66 raises is QN-3, asked of the whole sele
     ).not.toBeNull()
     if (confirmation === null) return
 
+    // Why: IMPS-2104 puts the NK-5 mark of table T-747 (the row covering table T-234) ahead of every question sentence.
+    const questionRows = T747.rows.filter((row) => (row.by['印を置くもの'] ?? '').startsWith('表 T-234'))
+    expect(questionRows.map((row) => row.id), 'table T-747 marks the questions with exactly one row').toEqual(['NK-5'])
+    const mark = bare(questionRows[0]?.by['印'] ?? '')
+    expect(mark.length, 'table T-747 row NK-5 writes no mark').toBeGreaterThan(0)
+    const drawnMark = await app.page.evaluate(
+      (selector: string) => document.querySelector(`${selector} [data-head-mark]`)?.textContent ?? null,
+      CONFIRMATION,
+    )
+    expect(drawnMark, 'the confirmation draws no head mark, or not the NK-5 mark IMPS-2104 requires').toBe(mark)
+    const opening = mark + asked
     expect(
-      confirmation.startsWith(asked),
-      `the confirmation does not open with the sentence the manuscript holds for QN-3 ` +
-        `(${JSON.stringify(asked)}); it says ${JSON.stringify(confirmation.slice(0, 120))}`,
+      confirmation.startsWith(opening),
+      `the confirmation does not open with the NK-5 mark and the sentence the manuscript holds for QN-3 ` +
+        `(${JSON.stringify(opening)}); it says ${JSON.stringify(confirmation.slice(0, 120))}`,
     ).toBe(true)
 
-    const named = confirmation.slice(asked.length).trim()
+    const named = confirmation.slice(opening.length).trim()
     expect(
       named.length,
       'the confirmation carries nothing after the question, so it names no task -- FR-099 (MUST) ' +
