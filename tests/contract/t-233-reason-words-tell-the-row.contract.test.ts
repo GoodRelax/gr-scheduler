@@ -173,8 +173,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-103': 'aafb59eb8068a804',
   'RS-104': '18cd564d1e039e90',
   'RS-105': '2219a2546617f308',
-  // Why: CR-915 (PR 169 final review M-1) -- the proposed words of RS-108, read with its scene (2026-12-26); the words wait for the owner's ruling.
-  'RS-108': 'c3a0083806850b38',
+  // Why: CR-915 (PR 169 final review M-1) -- the proposed words of RS-108 (characters and items, the MSPDI file named), read with its scene (2026-12-26); the words wait for the owner's ruling.
+  'RS-108': '2da29cede715bb3c',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {
