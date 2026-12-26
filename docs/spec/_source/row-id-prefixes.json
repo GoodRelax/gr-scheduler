@@ -760,6 +760,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "GK",
+   "standsFor": "GRS-held Key",
+   "meaning": {
+    "en": "One key that GRS keeps for itself in grs.passthrough, starting with #, and the value the key holds",
+    "ja": "GRS が自分のために grs.passthrough に持つ、# で始まる鍵の 1 つと、鍵が持つ値"
+   },
+   "section": "T-748",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "GO",
    "standsFor": "Grab outcome",
    "meaning": {
@@ -1229,6 +1239,16 @@
     "ja": "そのフレームで描いていない（または表示だけの）ために掴めず動かないもの"
    },
    "section": "T-355",
+   "xOwner": "spec"
+  },
+  {
+   "prefix": "NK",
+   "standsFor": "Notice Mark",
+   "meaning": {
+    "en": "One mark that heads a notification or a question, and the notifications and questions it heads",
+    "ja": "通知と問いの頭に置く印の 1 つと、その印を置く通知と問い"
+   },
+   "section": "T-747",
    "xOwner": "spec"
   },
   {

@@ -36,11 +36,13 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import { columnKindOf, isColumnValue } from './grs-json-schema'
 import {
+  GRS_NOTE_KEYS,
   PARENT_ORDERS,
   holdsPj15Only,
   mspdiElementOf,
   passthroughOf,
   projectPassthroughOf,
+  unwritableKeysOf,
   writtenChildren,
   writtenLists,
   writtenMspdiElement,
@@ -56,7 +58,7 @@ import {
   type ClaimedFrame,
   type FadeColumn,
 } from './mspdi-fade-frames'
-import { taskGroupsFromTasks } from './mspdi-imported-task-groups'
+import { taskGroupsFromTasks, tasksInTreeOrder, wbsRebuiltUids } from './mspdi-imported-task-groups'
 import { mspdiFault, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type XmlElement } from './mspdi-xml'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
@@ -78,17 +80,12 @@ export type MspdiDecoding =
 export interface MspdiEncoding {
   readonly text: string
   readonly notices: readonly MspdiNotice[]
+  // Spec: EX-18, EX-20, RS-108
+  readonly leftOut: readonly MspdiNotice[]
 }
 
 // Why: the XSD's namespace, written for a document not imported; reading matches local names in any namespace.
 export const MSPDI_NAMESPACE = 'http://schemas.microsoft.com/project/2007'
-
-// Why: XML reserves names that begin with xml, so the key never meets a carried element of the Project.
-const CARRIED_NAMESPACE = 'xmlns'
-
-// Why: '#' is in no XML name, so the key never meets a carried element; its value is the ActualDuration the
-// stop was counted from, and the stop stays unwritten only while that original is still carried unchanged.
-const STOP_COUNTED_FROM = '#StopCountedFrom'
 
 // Why: element paths, not names; the table keys by path because one name changes shape with its parent.
 export const PATHS = {
@@ -454,7 +451,7 @@ function projectFromRoot(root: XmlElement, namespace: string | null): Project {
   const columns = readColumns(root, 'Project', PROJECT_COLUMNS)
   const read = projectPassthroughOf(root, [...columns.consumed, ...PROJECT_REBUILT])
   // Spec: EX-15
-  const passthrough = namespace === null ? read : { ...read, [CARRIED_NAMESPACE]: namespace }
+  const passthrough = namespace === null ? read : { ...read, [GRS_NOTE_KEYS.importedNamespace]: namespace }
   return { ...columns.values, ...grsOfPassthrough(passthrough) } as Project
 }
 
@@ -663,7 +660,7 @@ function taskDraftOf(element: XmlElement, path: string, ofFile: TaskColumnsOfFil
   const isEmptyRow = typeof start !== 'string' && typeof finish !== 'string' && (typeof name !== 'string' || name === '')
   if (typeof uid !== 'number' || isEmptyRow) return null
   const links = linksOfTask(element, ofFile.summaryTarget)
-  const read = passthroughOf(element, path, [...columns.consumed, ...TASK_REBUILT])
+  const read = withImportedOutlineNumber(passthroughOf(element, path, [...columns.consumed, ...TASK_REBUILT]), element)
   const withLinks = links.carried.length === 0 ? read : { ...read, PredecessorLink: links.carried }
   const fade = fadeOfPassthrough(withLinks, ofFile.fadeColumns)
   const { passthrough, ...slopes } = fade
@@ -680,6 +677,14 @@ function taskDraftOf(element: XmlElement, path: string, ofFile: TaskColumnsOfFil
       },
     },
   }
+}
+
+// Spec: EX-2, DV-16, GK-3
+// Why: the path the file gave the task, kept so a write tells a task GRS moved from one it did not (BGQA83 Q2).
+/** @purity pure */
+function withImportedOutlineNumber(read: Passthrough | undefined, element: XmlElement): Passthrough | undefined {
+  const imported = textColumn(element, 'OutlineNumber')
+  return imported === null ? read : { ...read, [GRS_NOTE_KEYS.importedOutlineNumber]: imported }
 }
 
 interface LinksReading {
@@ -738,10 +743,11 @@ function withStopsFromActualDurations(scheduleData: ScheduleData, run: ImportRun
   return { ...scheduleData, tasks }
 }
 
-// Spec: IMPS-423
+// Spec: IMPS-423, GK-2
+// Why: the stop stays unwritten only while the ActualDuration it was counted from is still carried unchanged.
 /** @purity pure */
 function withStopCountedFrom(task: Task): Task {
-  const passthrough = { ...task.grs.passthrough, [STOP_COUNTED_FROM]: task.grs.passthrough?.['ActualDuration'] ?? '' }
+  const passthrough = { ...task.grs.passthrough, [GRS_NOTE_KEYS.stopCountedFrom]: task.grs.passthrough?.['ActualDuration'] ?? '' }
   return { ...task, grs: { ...task.grs, passthrough } }
 }
 
@@ -890,7 +896,14 @@ function exceptionOf(element: XmlElement): Exception | null {
 // Why: reads the model, not the XML, so a GRS JSON is told the same way. Trap: an element GRS consumes is not seen here.
 /** @purity pure */
 export function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' | 'mspdi15' {
-  const held: readonly (readonly [Passthrough | undefined, string])[] = [
+  const held = carriedValuesOf(scheduleData)
+  return held.some(([one, path]) => one !== undefined && holdsPj15Only(one, path)) ? 'mspdi15' : 'mspdi12'
+}
+
+// Why: every place the document carries MSPDI children, each with the element path it is written under.
+/** @purity pure */
+function carriedValuesOf(scheduleData: ScheduleData): readonly (readonly [Passthrough | undefined, string])[] {
+  return [
     [scheduleData.project?.grs?.passthrough, PATHS.project],
     ...(scheduleData.calendars ?? []).flatMap((calendar) => [
       [calendar.grs?.passthrough, PATHS.calendar] as const,
@@ -908,78 +921,42 @@ export function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' | 'mspdi15
     ...(scheduleData.passthroughResources ?? []).map((row) => [row.mspdiElement, PATHS.resource] as const),
     ...(scheduleData.passthroughAssignments ?? []).map((row) => [row.mspdiElement, PATHS.assignment] as const),
   ]
-  return held.some(([one, path]) => one !== undefined && holdsPj15Only(one, path)) ? 'mspdi15' : 'mspdi12'
 }
 
-// Section: tree order
-
+// Spec: EX-18, RS-108
+// Why: a key no XML element can bear is left out and counted on RS-108 with the chars EX-20 leaves out.
 /** @purity pure */
-function childrenByParent<Row, Key>(
-  rows: readonly Row[],
-  keyOf: (row: Row) => Key,
-  parentOf: (row: Row) => Key | undefined,
-): Map<Key | undefined, Row[]> {
-  const known = new Set(rows.map(keyOf))
-  const family = new Map<Key | undefined, Row[]>()
-  for (const row of rows) {
-    const parentKey = parentOf(row)
-    const parent = parentKey !== undefined && known.has(parentKey) ? parentKey : undefined
-    const kin = family.get(parent)
-    if (kin === undefined) family.set(parent, [row])
-    else kin.push(row)
+function tellUnwritableKeys(scheduleData: ScheduleData, run: ExportRun): void {
+  for (const [held, path] of carriedValuesOf(scheduleData)) {
+    if (held === undefined) continue
+    for (const at of unwritableKeysOf(held, `/${path}`)) run.leftOut.push(notice(at, 'is no XML element name, so it is not written'))
   }
-  return family
-}
-
-// Why: a walk, not a flat sort, so a child follows its parent; a row on a ring is appended, not dropped.
-/** @purity pure */
-export function rowsInTreeOrder<Row, Key>(
-  rows: readonly Row[],
-  keyOf: (row: Row) => Key,
-  parentOf: (row: Row) => Key | undefined,
-  rankOf: (row: Row) => number | undefined,
-): readonly Row[] {
-  if (rows.length < 2) return rows
-  const family = childrenByParent(rows, keyOf, parentOf)
-  const rank = (row: Row): number => rankOf(row) ?? Number.MAX_SAFE_INTEGER
-  for (const kin of family.values()) kin.sort((a, b) => rank(a) - rank(b))
-  const out: Row[] = []
-  const seen = new Set<Key>()
-  const stack: Row[] = [...(family.get(undefined) ?? [])].reverse()
-  for (let row = stack.pop(); row !== undefined; row = stack.pop()) {
-    const key = keyOf(row)
-    if (seen.has(key)) continue
-    seen.add(key)
-    out.push(row)
-    stack.push(...[...(family.get(key) ?? [])].reverse().filter((child) => !seen.has(keyOf(child))))
-  }
-  return [...out, ...rows.filter((row) => !seen.has(keyOf(row)))]
-}
-
-/** @purity pure */
-export function tasksInTreeOrder(tasks: readonly Task[]): readonly Task[] {
-  return rowsInTreeOrder(tasks, (task) => task.uid, (task) => task.parentTaskUid, (task) => task.siblingIndex)
 }
 
 // Section: writing
 
 export interface ExportRun {
   readonly notices: MspdiNotice[]
+  readonly leftOut: MspdiNotice[]
 }
 
 // Spec: FR-021, DV-12, IO-1
 // Why: the moment of the write is handed in (local wall time, no zone, to the second), so this stays pure.
 /** @purity pure */
 export function mspdiFromDocument(document: Document, lastSaved: string): MspdiEncoding {
-  const run: ExportRun = { notices: [] }
+  const run: ExportRun = { notices: [], leftOut: [] }
   const scheduleData = document.scheduleData
+  tellUnwritableKeys(scheduleData, run)
   const root: XmlElement = {
     name: 'Project',
     text: '',
     children: writtenProjectChildren(scheduleData, lastSaved, run),
   }
-  const namespace = scheduleData.project?.grs?.passthrough?.[CARRIED_NAMESPACE]
-  return { text: writtenXml(root, typeof namespace === 'string' ? namespace : MSPDI_NAMESPACE), notices: run.notices }
+  const namespace = scheduleData.project?.grs?.passthrough?.[GRS_NOTE_KEYS.importedNamespace]
+  const written = writtenXml(root, typeof namespace === 'string' ? namespace : MSPDI_NAMESPACE)
+  // Spec: EX-20, RS-108
+  for (const at of written.strippedAt) run.leftOut.push(notice(at, 'held a char XML 1.0 cannot hold, left out of the file'))
+  return { text: written.text, notices: run.notices, leftOut: run.leftOut }
 }
 
 const GRS_SAVE_VERSION = '12'
@@ -1012,7 +989,7 @@ function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string, r
     ['Tasks', writtenTasks(scheduleData, frames, run)],
     ['Resources', writtenResources(scheduleData, run)],
     ['Assignments', writtenAssignments(scheduleData, run)],
-  ], carried, CARRIED_NAMESPACE)
+  ], carried)
   return writtenChildren(PATHS.project, [...named, ...listed.collections], listed.rest)
 }
 
@@ -1089,6 +1066,7 @@ interface TaskWriting {
   readonly base: number
   readonly outlineLevels: ReadonlyMap<number, number>
   readonly numbers: ReadonlyMap<number, string>
+  readonly wbsRebuilt: ReadonlySet<number>
   readonly hasChildren: ReadonlySet<number>
   readonly frames: readonly ClaimedFrame[]
   readonly within: WorkingCalendar
@@ -1101,11 +1079,13 @@ function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[
   const base = scheduleData.importedTopTaskOutlineLevel ?? 1
   const outlineLevels = new Map<number, number>()
   for (const [uid, depth] of taskDepths(ordered)) outlineLevels.set(uid, depth - 1 + base)
+  const numbers = outlineNumbers(ordered, base)
   const writing: TaskWriting = {
     scheduleData,
     base,
     outlineLevels,
-    numbers: outlineNumbers(ordered, base),
+    numbers,
+    wbsRebuilt: wbsRebuiltUids(ordered, { numbers, levels: outlineLevels }, GRS_NOTE_KEYS.importedOutlineNumber),
     hasChildren: new Set(ordered.flatMap((task) => (task.parentTaskUid === undefined ? [] : [task.parentTaskUid]))),
     frames,
     within: workingCalendarOf(scheduleData),
@@ -1176,23 +1156,33 @@ function writtenTask(task: Task, index: number, writing: TaskWriting): XmlElemen
     ...fade.appended,
     ...writtenConstraintOfGrs(task, writing),
   ]
-  return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, writtenTaskPassthrough(fade.passthrough, writing)) }
+  const carried = withRebuiltWbs(writtenTaskPassthrough(fade.passthrough, writing), task.uid, writing)
+  return { name: 'Task', text: '', children: writtenChildren(PATHS.task, named, carried) }
+}
+
+// Spec: EX-2, DV-16, DV-17
+/** @purity pure */
+function withRebuiltWbs(carried: Passthrough | undefined, uid: number, writing: TaskWriting): Passthrough | undefined {
+  const number = writing.numbers.get(uid)
+  const level = writing.outlineLevels.get(uid)
+  if (carried === undefined || number === undefined || !writing.wbsRebuilt.has(uid)) return carried
+  return { ...carried, WBS: number, ...(level === undefined ? {} : { WBSLevel: String(level) }) }
 }
 
 // Spec: IMPS-410, IMPS-422, IMPS-423
 /** @purity pure */
 function writtenTaskColumns(task: Task): PlacedChild[] {
-  const countedFrom = task.grs.passthrough?.[STOP_COUNTED_FROM]
+  const countedFrom = task.grs.passthrough?.[GRS_NOTE_KEYS.stopCountedFrom]
   const isStopCounted = countedFrom !== undefined && countedFrom === (task.grs.passthrough?.['ActualDuration'] ?? '')
   return writtenColumns(task, isStopCounted ? TASK_COLUMNS.filter(([column]) => column !== 'stop') : TASK_COLUMNS)
 }
 
-// Spec: IMPS-1976, IMPS-423
+// Spec: IMPS-1976, EX-18
+// Why: a note ('#') is never left out here by name; the writer leaves every note out by its first character.
 /** @purity pure */
 function writtenTaskPassthrough(carried: Passthrough | undefined, writing: TaskWriting): Passthrough | undefined {
-  if (carried === undefined) return undefined
-  const leaves = isGrsSourced(writing.scheduleData) ? [...CONSTRAINT_LEAVES, STOP_COUNTED_FROM] : [STOP_COUNTED_FROM]
-  return withoutKeys(carried, leaves)
+  if (carried === undefined || !isGrsSourced(writing.scheduleData)) return carried
+  return withoutKeys(carried, CONSTRAINT_LEAVES)
 }
 
 const MUST_START_ON = '2'

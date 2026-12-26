@@ -444,6 +444,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `allOneLevelTargetsOf` | file only | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#allOneLevelTargetsOf` | -- | function allOneLevelTargetsOf( taskGroups: readonly TaskGroup[], treeDrawnIds: ReadonlySet<string>, press: AllOneLevelPress, ): readonly AllOneLevelTarget[] |
 | `COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO` | file only | const | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO` | -- | const COLLAPSE_ALL_ONE_LEVEL_CHOOSES_LEVEL_ZERO = true |
 | `isAllOneLevelArmed` | file only | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#isAllOneLevelArmed` | -- | function isAllOneLevelArmed( taskGroups: readonly TaskGroup[], targets: readonly AllOneLevelTarget[], collapsedIds: ReadonlySet<string>, pinnedIds: ReadonlyS... |
+| `assigneeHaloReachOf` | file only | function | `src/entity/layout-engine/schedule-layout/label-placement.ts#assigneeHaloReachOf` | -- | function assigneeHaloReachOf(fontSize: number, settings: DrawnSettings): number |
 | `nameLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/name-label.ts#nameLabelOf` | -- | function nameLabelOf(task: Task, reader: DayReader, isYearShownInDates: boolean \| null, settings: DrawnSettings): NameLabel |
 | `nameLabelWidthOf` | file only | function | `src/entity/layout-engine/schedule-layout/name-label.ts#nameLabelWidthOf` | -- | function nameLabelWidthOf(named: NameLabel, fontSize: number, settings: DrawnSettings): number |
 | `outsideLabelOf` | file only | function | `src/entity/layout-engine/schedule-layout/percent-label.ts#outsideLabelOf` | -- | function outsideLabelOf(assignee: string, percent: string): string |
@@ -664,6 +665,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `acceptedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
 | `ActualGrabHold` | entry | type | `src/use-case/edit-document/edit-task.ts#ActualGrabHold` | -- | type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint'] |
+| `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | PI-9 | 表示するタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。 |
 | `AnnotationAnchor` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationAnchor` | PI-9 | 型。 |
 | `AnnotationCommand` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationCommand` | -- | type AnnotationCommand = \| |
 | `baseChangeCommandOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseChangeCommandOf` | PI-9 | 選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え） |
@@ -829,6 +831,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `newlyIssuedUidsOf` | file only | function | `src/use-case/edit-document/task-paste.ts#newlyIssuedUidsOf` | -- | function newlyIssuedUidsOf(data: ScheduleData, uids: readonly number[]): { readonly uidOf: ReadonlyMap<number, number>; readonly mark: number } |
 | `pasteTasks` | file only | function | `src/use-case/edit-document/task-paste.ts#pasteTasks` | -- | function pasteTasks( document: Document, command: TaskCommandOf<'pasteTasks'>, within: WorkingCalendar, ): EditResult |
 | `withInferredCopyParents` | file only | function | `src/use-case/edit-document/task-paste.ts#withInferredCopyParents` | -- | function withInferredCopyParents( after: ScheduleData, sources: readonly Task[], paired: readonly Task[], uidOf: ReadonlyMap<number, number>, ): readonly Task[] |
+| `actualOrderRefusalOf` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#actualOrderRefusalOf` | -- | function actualOrderRefusalOf(before: Document, after: Document, command: string): Refusal \| null |
 | `beginTaskActual` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#beginTaskActual` | -- | function beginTaskActual( document: Document, command: TaskCommandOf<'beginTaskActual'>, task: Task, within: WorkingCalendar, ): EditResult |
 | `cycleTaskProgressStatusInDocument` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#cycleTaskProgressStatusInDocument` | -- | function cycleTaskProgressStatusInDocument( document: Document, command: TaskCommandOf<'cycleTaskProgressStatus'>, task: Task, within: WorkingCalendar, ): Ed... |
 | `pastedCopyOf` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#pastedCopyOf` | -- | function pastedCopyOf(task: Task, data: ScheduleData, within: WorkingCalendar): Task |
@@ -1309,18 +1312,22 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `comparedGrsJsonVersions` | file only | function | `src/adapter/document-codec/json-codec.ts#comparedGrsJsonVersions` | -- | function comparedGrsJsonVersions(left: GrsJsonVersionParts, right: GrsJsonVersionParts): number |
 | `GrsJsonVersionParts` | file only | interface | `src/adapter/document-codec/json-codec.ts#GrsJsonVersionParts` | -- | interface GrsJsonVersionParts |
 | `grsJsonVersionPartsOf` | file only | function | `src/adapter/document-codec/json-codec.ts#grsJsonVersionPartsOf` | -- | function grsJsonVersionPartsOf(version: unknown): GrsJsonVersionParts \| null |
+| `GRS_NOTE_KEYS` | file only | const | `src/adapter/document-codec/mspdi-child-placement.ts#GRS_NOTE_KEYS` | -- | const GRS_NOTE_KEYS = |
 | `HeldValues` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#HeldValues` | -- | type HeldValues = Readonly<Record<string, MspdiValue>> |
 | `holdsPj15Only` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#holdsPj15Only` | -- | function holdsPj15Only(held: HeldValues, path: string): boolean |
+| `isGrsNoteKey` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#isGrsNoteKey` | -- | function isGrsNoteKey(name: string): boolean |
 | `isHeldValues` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#isHeldValues` | -- | function isHeldValues(value: MspdiValue \| undefined): value is HeldValues |
+| `isXmlElementName` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#isXmlElementName` | -- | function isXmlElementName(name: string): boolean |
 | `mspdiElementOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#mspdiElementOf` | -- | function mspdiElementOf(element: XmlElement, path: string): MspdiElement \| undefined |
 | `PARENT_ORDERS` | file only | const | `src/adapter/document-codec/mspdi-child-placement.ts#PARENT_ORDERS` | -- | const PARENT_ORDERS: ReadonlyMap<string, ParentOrder> = new Map( |
 | `ParentPath` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#ParentPath` | -- | type ParentPath = keyof typeof childOrder.parents |
 | `passthroughOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#passthroughOf` | -- | function passthroughOf(element: XmlElement, path: string, consumed: readonly string[]): Passthrough \| undefined |
 | `PlacedChild` | file only | interface | `src/adapter/document-codec/mspdi-child-placement.ts#PlacedChild` | -- | interface PlacedChild |
 | `projectPassthroughOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#projectPassthroughOf` | -- | function projectPassthroughOf(root: XmlElement, consumed: readonly string[]): Passthrough \| undefined |
+| `unwritableKeysOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#unwritableKeysOf` | -- | function unwritableKeysOf(held: HeldValues, path: string): readonly string[] |
 | `writtenChildren` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenChildren` | -- | function writtenChildren( path: string, named: readonly PlacedChild[], passthrough: Passthrough \| undefined, ): readonly XmlElement[] |
 | `WrittenLists` | file only | interface | `src/adapter/document-codec/mspdi-child-placement.ts#WrittenLists` | -- | interface WrittenLists |
-| `writtenLists` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenLists` | -- | function writtenLists( lists: readonly (readonly [string, readonly XmlElement[]])[], carried: Passthrough \| undefined, namespaceKey: string, ): WrittenLists |
+| `writtenLists` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenLists` | -- | function writtenLists( lists: readonly (readonly [string, readonly XmlElement[]])[], carried: Passthrough \| undefined, ): WrittenLists |
 | `writtenMspdiElement` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenMspdiElement` | -- | function writtenMspdiElement(name: string, element: MspdiElement, path: string): XmlElement |
 | `BYTE_ORDER_MARK` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#BYTE_ORDER_MARK` | -- | const BYTE_ORDER_MARK = '\uFEFF' |
 | `childOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#childOf` | -- | function childOf(element: XmlElement, name: string): XmlElement \| null |
@@ -1333,8 +1340,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `mspdiVersionOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#mspdiVersionOf` | -- | function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' \| 'mspdi15' |
 | `notice` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#notice` | -- | function notice(at: string, what: string): MspdiNotice |
 | `PATHS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PATHS` | -- | const PATHS = |
-| `rowsInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#rowsInTreeOrder` | -- | function rowsInTreeOrder<Row, Key>( rows: readonly Row[], keyOf: (row: Row) => Key, parentOf: (row: Row) => Key \| undefined, rankOf: (row: Row) => number \| u... |
-| `tasksInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#tasksInTreeOrder` | -- | function tasksInTreeOrder(tasks: readonly Task[]): readonly Task[] |
 | `textColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#textColumn` | -- | function textColumn(element: XmlElement, name: string): string \| null |
 | `wholeNumberOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#wholeNumberOf` | -- | function wholeNumberOf(raw: string \| null \| undefined): number \| null |
 | `withoutLeadingByteOrderMark` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#withoutLeadingByteOrderMark` | -- | function withoutLeadingByteOrderMark(text: string): string |
@@ -1349,11 +1354,16 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WrittenFadeValues` | file only | interface | `src/adapter/document-codec/mspdi-fade-frames.ts#WrittenFadeValues` | -- | interface WrittenFadeValues |
 | `writtenFadeValues` | file only | function | `src/adapter/document-codec/mspdi-fade-frames.ts#writtenFadeValues` | -- | function writtenFadeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenFadeValues |
 | `ImportedTaskGroups` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#ImportedTaskGroups` | -- | interface ImportedTaskGroups |
+| `rowsInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#rowsInTreeOrder` | -- | function rowsInTreeOrder<Row, Key>( rows: readonly Row[], keyOf: (row: Row) => Key, parentOf: (row: Row) => Key \| undefined, rankOf: (row: Row) => number \| u... |
 | `taskGroupsFromTasks` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#taskGroupsFromTasks` | -- | function taskGroupsFromTasks(rows: readonly WbsRow[], maxGroupDepth: number): ImportedTaskGroups |
+| `tasksInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#tasksInTreeOrder` | -- | function tasksInTreeOrder(tasks: readonly Task[]): readonly Task[] |
+| `wbsRebuiltUids` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#wbsRebuiltUids` | -- | function wbsRebuiltUids(tasks: readonly Task[], tree: WrittenTree, importedKey: string): ReadonlySet<number> |
 | `WbsRow` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WbsRow` | -- | interface WbsRow |
+| `WrittenTree` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WrittenTree` | -- | interface WrittenTree |
 | `mspdiFault` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#mspdiFault` | -- | function mspdiFault(at: string, what: string): MspdiFault |
 | `readXml` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#readXml` | -- | function readXml(text: string): XmlReading |
-| `writtenXml` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#writtenXml` | -- | function writtenXml(root: XmlElement, namespace: string): string |
+| `WrittenXml` | file only | interface | `src/adapter/document-codec/mspdi-xml.ts#WrittenXml` | -- | interface WrittenXml |
+| `writtenXml` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#writtenXml` | -- | function writtenXml(root: XmlElement, namespace: string): WrittenXml |
 | `XmlElement` | file only | interface | `src/adapter/document-codec/mspdi-xml.ts#XmlElement` | -- | interface XmlElement |
 
 ## ImageExporter (PI-21, `src/adapter/image-exporter/image-exporter.ts`)
@@ -1434,13 +1444,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RELAY_LINK_CLOSE_ASKED` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_CLOSE_ASKED` | -- | const RELAY_LINK_CLOSE_ASKED: RelayLinkEvent = { type: 'relayLinkCloseAsked' } |
 | `RELAY_LINK_OPEN_ASKED` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_OPEN_ASKED` | -- | const RELAY_LINK_OPEN_ASKED: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: false } |
 | `RELAY_LINK_OPEN_ASKED_BY_DIALOG` | file only | const | `src/framework/single-html-shell/agent-api-relay-link.ts#RELAY_LINK_OPEN_ASKED_BY_DIALOG` | -- | const RELAY_LINK_OPEN_ASKED_BY_DIALOG: RelayLinkEvent = { type: 'relayLinkOpenAsked', isAimedByDialog: true } |
+| `RelayAdmission` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayAdmission` | -- | interface RelayAdmission extends RelayUpdateRecommendation |
 | `RelayConnectionHands` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayConnectionHands` | -- | type RelayConnectionHands = Pick<FrameLoopHands, 'readSession' \| 'readValues' \| 'sendToSession' \| 'ask'> |
 | `relayConnectionOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayConnectionOf` | -- | function relayConnectionOf( parts: Pick<FrameLoopParts, 'screen' \| 'sendToSession' \| 'ask' \| 'readSession' \| 'raiseNotice'>, slot: ReturnType<typeof relayLin... |
 | `RelayLinkEvent` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayLinkEvent` | -- | type RelayLinkEvent = Extract< |
 | `RelayLinkHands` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayLinkHands` | -- | interface RelayLinkHands |
 | `relayLinkSlotOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayLinkSlotOf` | -- | function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands: RelayLinkHands): void } |
 | `relayPageAddressOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayPageAddressOf` | -- | function relayPageAddressOf(heldAddress: string): string \| null |
-| `relayPageAdmittedOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayPageAdmittedOf` | -- | function relayPageAdmittedOf(text: unknown): RelayUpdateRecommendation \| null |
+| `relayPageAdmittedOf` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#relayPageAdmittedOf` | -- | function relayPageAdmittedOf(text: unknown): RelayAdmission \| null |
 | `RelayPlace` | file only | type | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayPlace` | -- | type RelayPlace = Pick<Location, 'hash' \| 'host'> |
 | `RelayUpdateRecommendation` | file only | interface | `src/framework/single-html-shell/agent-api-relay-link.ts#RelayUpdateRecommendation` | -- | interface RelayUpdateRecommendation |
 | `wireAgentApiRelayLink` | file only | function | `src/framework/single-html-shell/agent-api-relay-link.ts#wireAgentApiRelayLink` | -- | function wireAgentApiRelayLink( running: RelayWiringLoop, relayLink: Pick<AgentApiRelayLink, 'aimAt' \| 'aimAtPasted'>, publication: AgentApiPublication, ): void |
@@ -1669,6 +1680,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NOTICE_REASON_OF_FILE_FAULT` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_FILE_FAULT` | -- | const NOTICE_REASON_OF_FILE_FAULT: Readonly< Record<DocumentFileFaultReason, NoticeReason \| null> > = |
 | `NOTICE_REASON_OF_SPENT_ENTRANCE` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_SPENT_ENTRANCE` | -- | const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly< Record<SpentEntranceSituation, NoticeReason> > = |
 | `noticeCountsOfImportRefusals` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#noticeCountsOfImportRefusals` | -- | function noticeCountsOfImportRefusals( refusals: readonly { readonly rule: string }[], ): ReadonlyMap<ImportRefusalRow, number> |
+| `overwriteQuestionAskersOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#overwriteQuestionAskersOf` | -- | function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) |
 | `PAGE_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PAGE_VERSION_QUESTION_ASKED` | -- | const PAGE_VERSION_QUESTION_ASKED: SessionEvent = |
 | `PICTURE_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PICTURE_COPIED_REASON` | -- | const PICTURE_COPIED_REASON: NoticeReason = 'RS-68' |
 | `PROMPT_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PROMPT_COPIED_REASON` | -- | const PROMPT_COPIED_REASON: NoticeReason = 'RS-65' |
@@ -1911,7 +1923,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `colorOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorOf` | PI-37 | `SvgRenderer` の `colorOf` を、`DomScreenSurface` へ渡すためにコピーせずに公開し直したもの。 |
 | `CommandItem` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#CommandItem` | -- | interface CommandItem |
 | `CommandPalette` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#CommandPalette` | -- | interface CommandPalette |
-| `Confirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Confirmation` | -- | interface Confirmation extends RaisedConfirmation |
+| `Confirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Confirmation` | -- | interface Confirmation extends RaisedConfirmation, HeadMarked |
 | `ConfirmationAnswer` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationAnswer` | -- | interface ConfirmationAnswer |
 | `ConfirmationItem` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationItem` | -- | interface ConfirmationItem |
 | `converterAddress` | entry | function | `src/adapter/screen-renderer/notices.ts#converterAddress` | PI-37 | alpha の文書を beta へ変える変換のページの宛先 |
@@ -1976,7 +1988,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `IconId` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#IconId` | -- | type IconId = string |
 | `imageToJsonPromptText` | entry | function | `src/adapter/screen-renderer/app-header-items.ts#imageToJsonPromptText` | PI-37 | `IC-115` がコピーする、画像から `GRS JSON` を作るプロンプトの全文を、画面の言語と版で組む。 |
 | `imageToJsonSchemaFile` | entry | function | `src/adapter/screen-renderer/app-header-items.ts#imageToJsonSchemaFile` | PI-37 | `IC-115` の同じ押下でダウンロードに渡す、`GRS JSON` のスキーマのファイル（表 T-024 の `IO-10`）の名と中身を返す。 |
-| `ImportReportLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ImportReportLine` | -- | interface ImportReportLine |
+| `ImportReportLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ImportReportLine` | -- | interface ImportReportLine extends HeadMarked |
 | `isCanvasElementShown` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#isCanvasElementShown` | -- | function isCanvasElementShown(settings: DocumentSettings, key: CanvasElementKey): boolean |
 | `isFilterValueListed` | entry | function | `src/adapter/screen-renderer/table-window.ts#isFilterValueListed` | PI-37 | 列のフィルターの中の検索欄の語が、その項目の語に当たるか（`FR-151` の 表 T-330 の `SV-7`、比べ方は `SV-4`）。 |
 | `isScheduleColorRow` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#isScheduleColorRow` | PI-37 | `SvgRenderer` の `isScheduleColorRow` を、`DomScreenSurface` へ渡すためにコピーせずに公開し直したもの。 |
@@ -1987,7 +1999,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MarkGlyph` | entry | type | `src/adapter/screen-renderer/table-window.ts#MarkGlyph` | -- | type MarkGlyph = Parameters<typeof markerGlyphSvg>[0] |
 | `MergeCandidateLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#MergeCandidateLine` | -- | interface MergeCandidateLine |
 | `nextSearchPanelTextSizeStep` | entry | function | `src/adapter/screen-renderer/search-panel.ts#nextSearchPanelTextSizeStep` | PI-37 | `IC-127` の押下で、字の大きさの段を表 T-333 の並びの次へ進める（末尾の次は先頭 —— `FR-151` の 表 T-330 の `SV-16`） |
-| `Notice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Notice` | -- | interface Notice |
+| `Notice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Notice` | -- | interface Notice extends HeadMarked |
 | `OpenChoiceLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenChoiceLine` | -- | interface OpenChoiceLine |
 | `OpenChooser` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenChooser` | -- | interface OpenChooser extends OpenSurface |
 | `OPENED_DELAY_DIAGNOSTICS_REPORT` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#OPENED_DELAY_DIAGNOSTICS_REPORT` | PI-37 | 開いたばかりの遅延診断レポートの窓の値（表 T-346 の `RW-1`、`S-451`）。 |
@@ -2010,7 +2022,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PropertyFieldKey` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#PropertyFieldKey` | -- | type PropertyFieldKey = \| |
 | `PropertyLink` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyLink` | -- | interface PropertyLink |
 | `RaisedConfirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedConfirmation` | -- | interface RaisedConfirmation |
-| `RaisedNotice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedNotice` | -- | interface RaisedNotice |
+| `RaisedNotice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedNotice` | -- | interface RaisedNotice extends NoticeCallerName |
 | `resourceListAfterEntry` | entry | function | `src/adapter/screen-renderer/resource-list.ts#resourceListAfterEntry` | PI-37 | 担当リストのウィンドウの入口（表 T-370 の `RO-1`・`RO-2`・表 T-330 の `SV-7`・`SV-8`、表 T-335 の `WB-2`・`WB-3`）を押した後のウィンドウの値を答える。 |
 | `resourceListAfterFilterChange` | entry | function | `src/adapter/screen-renderer/resource-list.ts#resourceListAfterFilterChange` | PI-37 | 列のフィルターの変化と表示の列の印の変化を、担当リストのウィンドウの値へ当てる（表 T-330 の `SV-7`、表 T-353 の `TV-2`）。 |
 | `resourceListColumnHeadings` | entry | function | `src/adapter/screen-renderer/resource-list.ts#resourceListColumnHeadings` | PI-37 | 担当リストの表（表 T-371）の列の一覧（列の行 ID・画面の名・値の種類）。 |
@@ -2113,10 +2125,15 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `holidaySettingsOf` | file only | function | `src/adapter/screen-renderer/holiday-settings.ts#holidaySettingsOf` | -- | function holidaySettingsOf( session: ScreenSession, schedule: ScheduleData, window: HolidaySettingsWindowState \| null, canvas: ScreenRect, ): HolidaySettings... |
 | `confirmationAnswers` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationAnswers` | -- | function confirmationAnswers(language: DisplayLanguage, isKeyAnswered: boolean): readonly ConfirmationAnswer[] |
 | `confirmationFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationFromSession` | -- | function confirmationFromSession( session: ScreenSession, readings: ScreenViewReadings, ): Confirmation \| null |
+| `HeadMarked` | file only | interface | `src/adapter/screen-renderer/notices.ts#HeadMarked` | -- | interface HeadMarked |
 | `linkedWordsOf` | file only | function | `src/adapter/screen-renderer/notices.ts#linkedWordsOf` | -- | function linkedWordsOf(word: string, relayPageAddress: string \| null = null): LinkedWords \| null |
+| `NoticeCallerName` | file only | interface | `src/adapter/screen-renderer/notices.ts#NoticeCallerName` | -- | interface NoticeCallerName |
 | `noticesFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#noticesFromSession` | -- | function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] |
 | `questionCell` | file only | function | `src/adapter/screen-renderer/notices.ts#questionCell` | -- | function questionCell(row: string, language: DisplayLanguage): string \| undefined |
+| `questionHeadMark` | file only | function | `src/adapter/screen-renderer/notices.ts#questionHeadMark` | -- | function questionHeadMark(language: DisplayLanguage): HeadMarked |
+| `reasonHeadMark` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonHeadMark` | -- | function reasonHeadMark(reason: string, language: DisplayLanguage): HeadMarked |
 | `reasonNextStepLink` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonNextStepLink` | -- | function reasonNextStepLink(reason: string, language: DisplayLanguage, relayPageAddress: string \| null = null): LinkedWords \| null |
+| `reasonsHeadMark` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonsHeadMark` | -- | function reasonsHeadMark(reasons: readonly MarkedReason[], language: DisplayLanguage): HeadMarked |
 | `reasonSurfaceWords` | file only | function | `src/adapter/screen-renderer/notices.ts#reasonSurfaceWords` | -- | function reasonSurfaceWords( reason: string, language: DisplayLanguage, ): { readonly text: string; readonly nextStep: string; readonly dismissText: string } |
 | `shownDateTimeOf` | file only | function | `src/adapter/screen-renderer/notices.ts#shownDateTimeOf` | -- | function shownDateTimeOf(stored: string): string |
 | `timeZoneAbbreviationOf` | file only | function | `src/adapter/screen-renderer/notices.ts#timeZoneAbbreviationOf` | -- | function timeZoneAbbreviationOf(key: string, language: DisplayLanguage): string |
@@ -2129,7 +2146,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `helpModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#helpModalFromSession` | -- | function helpModalFromSession( session: ScreenSession, area: HelpWindowArea, versions: HelpVersions = NO_VERSIONS, |
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
 | `RelayConnectionModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayConnectionModal` | -- | interface RelayConnectionModal extends OpenSurface |
-| `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface |
+| `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface, HeadMarked |
 | `assigneeCandidatesOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#assigneeCandidatesOf` | -- | function assigneeCandidatesOf( combo: Pick<AssigneeCombo, 'people' \| 'addWord'>, typed: string, isDescending: boolean, ): readonly AssigneeCandidate[] |
 | `propertiesPanelFromSelection` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#propertiesPanelFromSelection` | -- | function propertiesPanelFromSelection( schedule: ScheduleData, settings: DocumentSettings, selection: Selection, session: ScreenSession, readings: ScreenView... |
 | `widthOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#widthOf` | -- | function widthOf(text: string, choices: readonly string[] \| null, labelCoef: number): number |
@@ -2328,6 +2345,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `turnHeaderCommands` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#turnHeaderCommands` | -- | function turnHeaderCommands(commands: HTMLElement, wheel: WheelEvent): void |
 | `WIDEST_ENTRANCE_VAR` | file only | const | `src/framework/dom-screen-surface/app-header-drawing.ts#WIDEST_ENTRANCE_VAR` | -- | const WIDEST_ENTRANCE_VAR = '--grs-widest-entrance' |
 | `colorFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#colorFieldElements` | -- | function colorFieldElements( host: Document, row: string, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, ): readonly HTMLElement[] |
+| `colorRowNameBasis` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#colorRowNameBasis` | -- | function colorRowNameBasis(): string |
 | `forgetClosedCustomColor` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#forgetClosedCustomColor` | -- | function forgetClosedCustomColor(description: PropertiesPanel): void |
 | `forgetCustomColor` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#forgetCustomColor` | -- | function forgetCustomColor(): void |
 | `swatchFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#swatchFieldElements` | -- | function swatchFieldElements( host: Document, field: PropertyField, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, ): readonly H... |
@@ -2374,6 +2392,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `confirmationAnswerElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#confirmationAnswerElement` | -- | function confirmationAnswerElement( host: Document, answer: Confirmation['answers'][number], ): HTMLElement |
 | `confirmationElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#confirmationElement` | -- | function confirmationElement(host: Document, confirmation: Confirmation): HTMLElement |
 | `dismissButtonElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#dismissButtonElement` | -- | function dismissButtonElement(host: Document, text: string, keyAttribute: string, key: string): HTMLElement |
+| `HEAD_MARK_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/notices-drawing.ts#HEAD_MARK_ATTRIBUTE` | -- | const HEAD_MARK_ATTRIBUTE = 'data-head-mark' |
+| `HeadMarked` | file only | type | `src/framework/dom-screen-surface/notices-drawing.ts#HeadMarked` | -- | type HeadMarked = Pick<Notice, 'mark' \| 'markName'> |
+| `headMarkedLineElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#headMarkedLineElement` | -- | function headMarkedLineElement(host: Document, marked: HeadMarked, text: string, wordsStyle = ''): HTMLElement |
+| `headMarkElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#headMarkElement` | -- | function headMarkElement(host: Document, marked: HeadMarked): HTMLElement |
 | `keepFromInput` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#keepFromInput` | -- | function keepFromInput(element: HTMLElement): void |
 | `LINK_RELATION` | file only | const | `src/framework/dom-screen-surface/notices-drawing.ts#LINK_RELATION` | -- | const LINK_RELATION = 'noopener noreferrer' |
 | `LINK_TARGET` | file only | const | `src/framework/dom-screen-surface/notices-drawing.ts#LINK_TARGET` | -- | const LINK_TARGET = '_blank' |
@@ -2457,7 +2479,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HeadEntries` | file only | interface | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#HeadEntries` | -- | interface HeadEntries |
 | `headEntriesInRunOrder` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headEntriesInRunOrder` | -- | function headEntriesInRunOrder(entries: HeadEntries): readonly HTMLElement[] |
 | `headEntryElements` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headEntryElements` | -- | function headEntryElements(host: Document): HeadEntries |
-| `headFoldedTaskGroupCountRight` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headFoldedTaskGroupCountRight` | -- | function headFoldedTaskGroupCountRight(): string |
+| `headFoldedTaskGroupCountPlace` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headFoldedTaskGroupCountPlace` | -- | function headFoldedTaskGroupCountPlace(): string |
 | `markFoldedTaskGroupCount` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#markFoldedTaskGroupCount` | -- | function markFoldedTaskGroupCount(mark: HTMLElement, count: number, rightPx: string): void |
 | `markHeadEntries` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#markHeadEntries` | -- | function markHeadEntries(entries: HeadEntries, panel: TaskGroupPanel): void |
 | `TASK_GROUP_CONTROL_GROUND_MARK` | file only | const | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#TASK_GROUP_CONTROL_GROUND_MARK` | -- | const TASK_GROUP_CONTROL_GROUND_MARK = 'data-task-group-control-ground' |
@@ -2726,6 +2748,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `McpToolResult` | entry | interface | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#McpToolResult` | -- | interface McpToolResult |
 | `mcpToolResultOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#mcpToolResultOf` | PI-40 | ページの答えを MCP の道具の答えに写す。 |
 | `pageNotConnectedResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#pageNotConnectedResult` | PI-40 | ページが繋がっていないときの答え。 |
+| `pageReconnectedNote` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#pageReconnectedNote` | PI-40 | 取次が同じ起動のあいだにページを受け入れ直した後、次の道具の答えに 1 度だけ添える英語の注（表 T-035 の `AG-12` の ②、CR-916）。 |
 | `relayedCallOf` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayedCallOf` | PI-40 | MCP の道具の呼び出しを、ページへ運ぶ呼び出しに写す |
 | `relayRefusalResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayRefusalResult` | PI-40 | 取次が自ら返す拒否の値（刻印を持たない）。 |
 | `relayTimedOutResult` | entry | function | `src/adapter/mcp-tool-translator/mcp-tool-translator.ts#relayTimedOutResult` | PI-40 | 取次の締め切りを過ぎた呼び出しの答え。 |
@@ -2745,7 +2768,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PageOpening` | file only | interface | `src/framework/mcp-relay-server/default-browser.ts#PageOpening` | -- | interface PageOpening |
 | `AdmissionMemory` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#AdmissionMemory` | -- | interface AdmissionMemory |
 | `admissionMemoryAfter` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admissionMemoryAfter` | -- | function admissionMemoryAfter(memory: AdmissionMemory, admission: PageAdmission, isPageHeld: boolean): AdmissionMemory |
-| `admittedParamsOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admittedParamsOf` | -- | function admittedParamsOf(admission: Taken, versions: RelayVersions): Readonly<Record<string, unknown>> |
+| `admittedParamsOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#admittedParamsOf` | -- | function admittedParamsOf(admission: Taken, versions: RelayVersions, callerName: string \| null = null): Readonly<Record<string, unknown>> |
 | `CLOSE_REFUSED_FOR_PAGE_VERSION` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#CLOSE_REFUSED_FOR_PAGE_VERSION` | -- | const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001 |
 | `CLOSE_REFUSED_FOR_RELAY_VERSION` | file only | const | `src/framework/mcp-relay-server/page-admission.ts#CLOSE_REFUSED_FOR_RELAY_VERSION` | -- | const CLOSE_REFUSED_FOR_RELAY_VERSION = 4000 |
 | `ConnectionRefusalReason` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#ConnectionRefusalReason` | -- | type ConnectionRefusalReason = 'relayAgentApiVersionTooOld' \| 'pageAgentApiVersionTooOld' |
@@ -2755,6 +2778,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isOlder` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isOlder` | -- | function isOlder(version: SemverNumbers, bound: SemverNumbers): boolean |
 | `isPlainRecord` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isPlainRecord` | -- | function isPlainRecord(value: unknown): value is Record<string, unknown> |
 | `isTakenOrigin` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#isTakenOrigin` | -- | function isTakenOrigin(relayOrigin: string, origin: string \| undefined): boolean |
+| `localIsoTimeOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#localIsoTimeOf` | -- | function localIsoTimeOf(time: Date): string |
 | `PageAdmission` | file only | type | `src/framework/mcp-relay-server/page-admission.ts#PageAdmission` | -- | type PageAdmission = { readonly kind: 'wrongKey' } \| RefusedForVersion \| Taken |
 | `pageAdmissionOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#pageAdmissionOf` | -- | function pageAdmissionOf(expectedKey: string, presented: PresentedKey \| null, versions: RelayVersions): PageAdmission |
 | `parsedJsonOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#parsedJsonOf` | -- | function parsedJsonOf(text: string): unknown |
@@ -2768,6 +2792,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `semverNumbersOf` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#semverNumbersOf` | -- | function semverNumbersOf(version: unknown): SemverNumbers \| null |
 | `UpdateRecommendation` | file only | interface | `src/framework/mcp-relay-server/page-admission.ts#UpdateRecommendation` | -- | interface UpdateRecommendation |
 | `versionNoteContent` | file only | function | `src/framework/mcp-relay-server/page-admission.ts#versionNoteContent` | -- | function versionNoteContent(note: string \| null): readonly { readonly type: 'text'; readonly text: string }[] |
+| `CLOSE_GOING_AWAY` | file only | const | `src/framework/mcp-relay-server/web-socket-link.ts#CLOSE_GOING_AWAY` | -- | const CLOSE_GOING_AWAY = 1001 |
+| `CLOSE_POLICY_VIOLATION` | file only | const | `src/framework/mcp-relay-server/web-socket-link.ts#CLOSE_POLICY_VIOLATION` | -- | const CLOSE_POLICY_VIOLATION = 1008 |
+| `closeWebSocket` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#closeWebSocket` | -- | function closeWebSocket(link: WebSocketLink, code: number): void |
+| `openWebSocket` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#openWebSocket` | -- | function openWebSocket(socket: Socket, onText: (text: string) => void, onClosed: () => void): WebSocketLink |
+| `receiveChunk` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#receiveChunk` | -- | function receiveChunk(link: WebSocketLink, chunk: Buffer): void |
+| `sendPing` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#sendPing` | -- | function sendPing(link: WebSocketLink): void |
+| `sendText` | file only | function | `src/framework/mcp-relay-server/web-socket-link.ts#sendText` | -- | function sendText(link: WebSocketLink, text: string): void |
+| `WebSocketLink` | file only | interface | `src/framework/mcp-relay-server/web-socket-link.ts#WebSocketLink` | -- | interface WebSocketLink |
 
 ## PlaceTask (PI-42, `src/use-case/place-task/place-task.ts`)
 
@@ -2873,4 +2905,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1308 name(s) leave through a public entry (678 of them published by table T-064), 1290 more are exported by a file and not by its entry.
+Totals: 1310 name(s) leave through a public entry (680 of them published by table T-064), 1320 more are exported by a file and not by its entry.

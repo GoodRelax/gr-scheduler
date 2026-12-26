@@ -110,7 +110,7 @@ const ENV: ScreenEnvironment = {
 }
 
 const SETTINGS = settingsOf()
-const REGIONS: ScreenRegions = regionsFromScreen(ENV, SETTINGS)
+const REGIONS: ScreenRegions = regionsFromScreen(ENV, SETTINGS, 0)
 
 const ROOT: ScreenSession = {
   ...emptyScreenSession,
@@ -274,7 +274,7 @@ const LAYOUT_SETTINGS: DocumentSettings = settingsOf({
 
 const LAYOUT_REGIONS: ScreenRegions = regionsFromScreen(
   { width: 1200, height: 4000, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 },
-  LAYOUT_SETTINGS,
+  LAYOUT_SETTINGS, 0,
 )
 
 const settingNumber = (key: string): number => {

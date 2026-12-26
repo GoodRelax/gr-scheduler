@@ -241,7 +241,7 @@ const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, 
 
 export function contextOf(document: Document): InputContext {
   const settings = document.documentSettings as DocumentSettings
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const geometry = geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null)
   return {

@@ -399,7 +399,7 @@ interface Report {
 
 function contextOf(taskUid: number, report: Report | null | undefined, marks: readonly number[] = [A, B], grab = 'GA-18'): InputContext {
   const settings = DOCUMENT.documentSettings ?? {}
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(DOCUMENT.scheduleData, settings, regions)
   return {
     document: DOCUMENT,

@@ -427,7 +427,7 @@ export type Placed = { readonly cursorADate: string; readonly cursorBDate: strin
 export function cursorScene(scene: Scene) {
   const document = fixtureDocument(scene)
   const settings = document.documentSettings as DocumentSettings
-  const regions = regionsFromScreen(CURSOR_SCREEN, settings)
+  const regions = regionsFromScreen(CURSOR_SCREEN, settings, 0)
   const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const axis = timeAxisOf(settings, regions)
   const middleY = regions.taskGroupArea.y + regions.taskGroupArea.height / 2

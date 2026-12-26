@@ -3455,6 +3455,27 @@
     "ja": "休日の設定",
     "en": "Working Time"
    }
+  },
+  {
+   "name": "Watermark Unlock",
+   "heading": {
+    "ja": "透かし解除",
+    "en": "Watermark Unlock"
+   }
+  },
+  {
+   "name": "Difference Review",
+   "heading": {
+    "ja": "差分確認",
+    "en": "Difference Review"
+   }
+  },
+  {
+   "name": "Import Report",
+   "heading": {
+    "ja": "インポート結果",
+    "en": "Import Report"
+   }
   }
  ],
  "notices": [
@@ -3922,6 +3943,17 @@
    }
   },
   {
+   "specTableRowId": "RS-105",
+   "text": {
+    "ja": "このブラウザーで前に有効にしたので、Agent API が有効です",
+    "en": "The Agent API is on, as set earlier in this browser."
+   },
+   "nextStep": {
+    "ja": "無効にするときは「Agent API」を押してください",
+    "en": "To turn the Agent API off, press Agent API."
+   }
+  },
+  {
    "specTableRowId": "RS-20",
    "text": {
     "ja": "Agent API を無効にしても、既に渡した参照は取り消せません",
@@ -4238,6 +4270,39 @@
    "nextStep": {
     "ja": "AI に開く所を尋ね、AI が答えたアドレスを開き直してから「Agent API」を押してください",
     "en": "Ask the AI for the address to open, open the address again, then press Agent API."
+   }
+  },
+  {
+   "specTableRowId": "RS-104",
+   "text": {
+    "ja": "GRS Relay が接続を断りました",
+    "en": "GRS Relay refused the connection."
+   },
+   "nextStep": {
+    "ja": "別のタブで Agent API を有効にしているときは、別のタブの「Agent API」を押して無効にしてから、このタブの「Agent API」を押してください。ほかのときは、AI に開く所を尋ね、AI が答えたアドレスを開き直してください",
+    "en": "If the Agent API is on in another tab, press Agent API in the other tab to turn the Agent API off, then press Agent API in this tab. Otherwise, ask the AI for the address to open and open the address again."
+   }
+  },
+  {
+   "specTableRowId": "RS-106",
+   "text": {
+    "ja": "{name} がこの GRS に再接続しました",
+    "en": "{name} reconnected to this GRS."
+   },
+   "nextStep": {
+    "ja": "心当たりが無いときは、「Agent API」を押して無効にしてください",
+    "en": "If you did not expect the reconnection, press Agent API to turn the Agent API off."
+   }
+  },
+  {
+   "specTableRowId": "RS-107",
+   "text": {
+    "ja": "{name} がこの GRS に接続しました",
+    "en": "{name} connected to this GRS."
+   },
+   "nextStep": {
+    "ja": "心当たりが無いときは、「Agent API」を押して無効にしてください",
+    "en": "If you did not expect the connection, press Agent API to turn the Agent API off."
    }
   },
   {
@@ -4612,6 +4677,17 @@
    "nextStep": {
     "ja": "ハイパーリンクが要るときは、MS Project で http か https に直してから取り込み直してください",
     "en": "If you need the hyperlinks, change the hyperlinks to http or https in MS Project, then import again."
+   }
+  },
+  {
+   "specTableRowId": "RS-108",
+   "text": {
+    "ja": "XML に書けない文字や項目を {count} か所で除いて、MSPDI のファイルに書き出しました",
+    "en": "Exported the MSPDI file without the characters and items that XML does not allow ({count} places removed)."
+   },
+   "nextStep": {
+    "ja": "タスクの名前などに、見えない文字が残っていないか確かめてください",
+    "en": "Check the task names and other texts for invisible characters."
    }
   },
   {
@@ -5021,6 +5097,13 @@
    }
   },
   {
+   "specTableRowId": "QN-20",
+   "text": {
+    "ja": "選んだファイルには中身があります。上書きしますか？ 上書きすると、選んだファイルの今の中身は失われます",
+    "en": "The chosen file is not empty. Overwrite the chosen file? Overwriting loses the current contents of the chosen file."
+   }
+  },
+  {
    "specTableRowId": "QN-8",
    "text": {
     "ja": "この操作を続けますか？ 元に戻せない変更が起きます",
@@ -5050,6 +5133,86 @@
    "text": {
     "ja": "OK",
     "en": "OK"
+   }
+  }
+ ],
+ "noticeMarks": [
+  {
+   "specTableRowId": "NK-3",
+   "mark": "✅",
+   "reasons": [
+    "RS-65",
+    "RS-68"
+   ],
+   "manners": [],
+   "questions": false,
+   "gatheredRank": 3,
+   "name": {
+    "ja": "完了",
+    "en": "Done"
+   }
+  },
+  {
+   "specTableRowId": "NK-4",
+   "mark": "🔄",
+   "reasons": [
+    "RS-51",
+    "RS-52",
+    "RS-60",
+    "RS-98"
+   ],
+   "manners": [],
+   "questions": false,
+   "gatheredRank": 2,
+   "name": {
+    "ja": "更新",
+    "en": "Updated"
+   }
+  },
+  {
+   "specTableRowId": "NK-1",
+   "mark": "⛔",
+   "reasons": [
+    "RS-90"
+   ],
+   "manners": [
+    "NT-1",
+    "NT-3a",
+    "NT-6"
+   ],
+   "questions": false,
+   "gatheredRank": 0,
+   "name": {
+    "ja": "失敗",
+    "en": "Failed"
+   }
+  },
+  {
+   "specTableRowId": "NK-2",
+   "mark": "⚠️",
+   "reasons": [],
+   "manners": [
+    "NT-3",
+    "NT-4",
+    "NT-5"
+   ],
+   "questions": false,
+   "gatheredRank": 1,
+   "name": {
+    "ja": "警告",
+    "en": "Warning"
+   }
+  },
+  {
+   "specTableRowId": "NK-5",
+   "mark": "❓",
+   "reasons": [],
+   "manners": [],
+   "questions": true,
+   "gatheredRank": null,
+   "name": {
+    "ja": "確認",
+    "en": "Confirmation"
    }
   }
  ],
@@ -5086,6 +5249,13 @@
    "text": {
     "ja": "Untitled",
     "en": "Untitled"
+   }
+  },
+  {
+   "use": "caller",
+   "text": {
+    "ja": "AI",
+    "en": "An AI"
    }
   }
  ],

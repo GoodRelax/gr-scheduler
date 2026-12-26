@@ -54,6 +54,7 @@ interface PanelIndex extends OpenArming {
   readonly taskGroupIdsHoldingAPersonsHide: ReadonlySet<string>
   readonly rootGroups: readonly TaskGroup[]
   readonly schedule: ScheduleData
+  readonly panelWidthPx?: number | undefined
   // Spec: IV-25
   readonly runningLinkGroupIds?: ReadonlySet<string>
 }
@@ -86,15 +87,15 @@ interface OpenArming {
 
 const TRUNCATION_MARK = '\u2026'
 
-// Spec: IMPS-1964, IMPS-1966
+// Spec: IMPS-1964, IMPS-1966, IMPS-1252
 /** @purity pure */
-function availableLabelWidthPx(depth: number, settings: DrawnSettings): number {
+function availableLabelWidthPx(depth: number, settings: DrawnSettings, panelWidthPx: number | undefined): number {
   const roomForControlsPx = NOT_STORED_TASK_GROUP_CONTROL_SIZES['S-140']
   const roomForGrabStripPx =
     NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES['S-138'] * NOT_STORED_CHROME_SCALE['S-235'] +
     NOT_STORED_TASK_GROUP_GRAB_ROOM_SIZES['S-218']
   const available =
-    (settings.taskGroupPanelWidthPx ?? settingDefaultOf<number>('taskGroupPanelWidthPx')) -
+    (panelWidthPx ?? settings.taskGroupPanelWidthPx ?? settingDefaultOf<number>('taskGroupPanelWidthPx')) -
     depth * settings.taskGroupTitleIndent -
     roomForControlsPx -
     roomForGrabStripPx
@@ -223,7 +224,7 @@ function taskGroupTitleOf(
   const shownLabel =
     wholeLabel === null
       ? null
-      : labelCutToFit(wholeLabel, availableLabelWidthPx(depth, settings), fontSizePx)
+      : labelCutToFit(wholeLabel, availableLabelWidthPx(depth, settings, index.panelWidthPx), fontSizePx)
 
   return {
     taskGroupId: group.id,
@@ -517,10 +518,10 @@ export function taskGroupPanelFromSchedule(
   storedSettings: DocumentSettings,
   _selection: Selection,
   _session: ScreenSession,
-  readings: ScreenViewReadings,
+  readings: ScreenViewReadings, panelWidthPx?: number,
 ): TaskGroupPanel {
   const settings = drawnSettingsOf(storedSettings)
-  const index = panelIndexWithArmingOf(schedule, settings, readings)
+  const index = { ...panelIndexWithArmingOf(schedule, settings, readings), panelWidthPx }
   const pinnedTaskGroupIds = pinnedIdsOf(settings)
   const chosenTaskGroupIds: ReadonlySet<string> = new Set(readings.selectedTaskGroupIds)
   const grabbed = readings.taskGroupGrabbedAt ?? null

@@ -27,7 +27,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, questionCell, reasonSurfaceWords } from './notices'
+import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, type HeadMarked } from './notices'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -125,7 +125,7 @@ function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage):
     .sort((a, b) => PRINTED_REASON_ORDER.indexOf(a.reason) - PRINTED_REASON_ORDER.indexOf(b.reason))
     .map(/** @purity pure */ (one) => {
       const said = reasonSurfaceWords(one.reason, language)
-      return { ...one, text: said.text, nextStep: said.nextStep }
+      return { ...one, ...reasonHeadMark(one.reason, language), text: said.text, nextStep: said.nextStep }
     })
 }
 
@@ -135,6 +135,7 @@ function importReportWords(readings: ScreenViewReadings, language: DisplayLangua
   return {
     droppedTaskNames: readings.droppedTaskNames ?? [],
     ...reasonSurfaceWords(IMPORT_REPORT_REASON, language),
+    ...reasonHeadMark(IMPORT_REPORT_REASON, language),
     ...missingWords(readings, language),
     reportLines: reportLinesOf(readings, language),
   }
@@ -424,7 +425,7 @@ const MERGE_ONLY_ENTRIES: ReadonlySet<string> = new Set(['IC-95', 'IC-96'])
 const OPEN_ANYWAY_ENTRY = 'IC-170'
 
 // Spec: FR-020, U-60
-export interface WatermarkUnlockModal extends OpenSurface {
+export interface WatermarkUnlockModal extends OpenSurface, HeadMarked {
   readonly surface: 'Watermark Unlock'
   readonly question: string
   readonly answers: readonly ConfirmationAnswer[]
@@ -594,6 +595,19 @@ export function helpModalFromSession(
   }
 }
 
+// Spec: WM-7, U-60, IMPS-2104
+/** @purity pure */
+function watermarkUnlockOf(heading: string, commands: readonly CommandItem[], language: DisplayLanguage): WatermarkUnlockModal {
+  return {
+    surface: WATERMARK_UNLOCK,
+    heading,
+    commands,
+    ...questionHeadMark(language),
+    question: questionTextOf(WATERMARK_UNLOCK_QUESTION, language),
+    answers: confirmationAnswers(language, false),
+  }
+}
+
 // Spec: FR-029, FR-038, IMPS-901, WM-6, WM-7, WM-4
 /** @purity pure */
 export function openModalFromSession(
@@ -612,15 +626,7 @@ export function openModalFromSession(
   if (surface === OPEN_CHOOSER) return openChooserOf(session, heading, commands, language)
   if (surface === RELAY_CONNECTION_DIALOG) return relayConnectionDialogOf(commands, language, readings.relayAddressHeld ?? '')
 
-  if (surface === WATERMARK_UNLOCK) {
-    return {
-      surface: WATERMARK_UNLOCK,
-      heading,
-      commands,
-      question: questionTextOf(WATERMARK_UNLOCK_QUESTION, language),
-      answers: confirmationAnswers(language, false),
-    }
-  }
+  if (surface === WATERMARK_UNLOCK) return watermarkUnlockOf(heading, commands, language)
 
   if (surface === DIFFERENCE_REVIEW) {
     const brokenSpots = brokenSpotsWordsOf(readings, language)

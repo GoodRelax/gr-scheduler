@@ -61,6 +61,7 @@ export type {
   VisibleElement,
 } from './edit-document-settings'
 export {
+  additionalTimeZonesKeptIn,
   baseChangeCommandOf,
   baseTimeZonesAfterChange,
   TABLE_WINDOW_NAMES,
@@ -70,6 +71,7 @@ export {
 } from './edit-document-settings'
 
 import { editTask, type TaskCommand } from './edit-task'
+import { actualOrderRefusalOf } from './task-plan-actual'
 import { editTaskGroup, type TaskGroupCommand } from './edit-task-group'
 import { editDependency, type DependencyCommand } from './edit-dependency'
 import { editAnnotation, NO_DRAWN_TIPS, type AnnotationCommand, type DrawnTipLanePercents } from './edit-annotation'
@@ -666,7 +668,16 @@ export function editDocument(
       },
     ])
   }
-  return withinUidCeiling(command, run(document, command, limits, defaultTaskGroupName, drawnTips))
+  const result = run(document, command, limits, defaultTaskGroupName, drawnTips)
+  return withinUidCeiling(command, withinActualOrder(document, command, result))
+}
+
+// Spec: IMPS-403
+/** @purity pure */
+function withinActualOrder(document: Document, command: DocumentCommand, result: EditResult): EditResult {
+  if (!result.ok) return result
+  const refusal = actualOrderRefusalOf(document, result.document, command.type)
+  return refusal === null ? result : refusedEdit([refusal])
 }
 
 // Trap: the uid column's own bound (2147483647, JDG-3564); the fallback is never reached while that column holds a max.
