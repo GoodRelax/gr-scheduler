@@ -70,7 +70,7 @@ export function viewPlacesOf(scene: Scene): readonly ViewPlace[] {
   const bandHeight = laid.laidOut.pinnedBandHeight ?? 0
   const scrolling = laid.laidOut.taskGroups.filter((group) => group.isPinned !== true)
   const first = scrolling[0]?.y ?? 0
-  const halfDays = Math.round(regions.taskGroupArea.width / 2 / laid.laidOut.pxPerDay)
+  const halfDays = Math.round(regions.taskGroupLanes.width / 2 / laid.laidOut.pxPerDay)
   const places: ViewPlace[] = []
   for (let across = 0; across < 3; across += 1) {
     const leftEdgeDay = dayAfter(BASE_DAY, across * halfDays)
@@ -103,7 +103,7 @@ export interface RecordedLine {
     readonly radius: number
     readonly farUid: number
     readonly far: {
-      readonly isAcrossInTaskGroupArea: boolean
+      readonly isAcrossInTaskGroupLanes: boolean
       readonly isDownInTaskGroupPlace: boolean
       readonly taskGroupId: string
       readonly middleX: number
@@ -124,7 +124,7 @@ export function lineDigestOf(lines: readonly RecordedLine[]): string {
   return digestOf(lines.map((line) => {
     const mark = line.continuation
     const far = mark === null ? '' : [
-      pathText(mark.dots), px(mark.radius), mark.farUid, mark.far.isAcrossInTaskGroupArea, mark.far.isDownInTaskGroupPlace,
+      pathText(mark.dots), px(mark.radius), mark.farUid, mark.far.isAcrossInTaskGroupLanes, mark.far.isDownInTaskGroupPlace,
       mark.far.taskGroupId, px(mark.far.middleX), mark.far.undrawnTaskGroupDepth, mark.far.foldedRowId,
     ].join('|')
     return `${line.predecessorUid}>${line.successorUid} ${line.elision} [${pathText(line.drawnPoints)}] [${pathText(line.head)}] ${far}`

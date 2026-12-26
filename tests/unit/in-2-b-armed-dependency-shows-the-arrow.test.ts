@@ -315,12 +315,12 @@ const midY = (box: ScreenRect): number => box.y + box.height / 2
 const center = (box: ScreenRect): Point => ({ x: box.x + box.width / 2, y: midY(box) })
 
 function emptyCanvas(loop: FrameLoop): Point {
-  const area = frameOf(loop).regions.taskGroupArea
+  const area = frameOf(loop).regions.taskGroupLanes
   return { x: area.x + area.width - 4, y: area.y + area.height - 4 }
 }
 
 function onEndpoint(loop: FrameLoop, x: number, y: number): Point {
-  const area = frameOf(loop).regions.taskGroupArea
+  const area = frameOf(loop).regions.taskGroupLanes
   return { x: Math.min(x, area.x + area.width - 1), y }
 }
 

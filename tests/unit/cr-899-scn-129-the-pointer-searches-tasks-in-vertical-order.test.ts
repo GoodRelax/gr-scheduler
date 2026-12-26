@@ -39,7 +39,7 @@ const picturesOf = function* () {
           schedule: scene.schedule, settings: place.settings, regions: place.regions, taskGroupControlsHeightPx: undefined, selection,
           dualCursor: null, delayDiagnostics: undefined, parentTaskFamilies: null, shownTaskUids: scene.shownTaskUids, landedLink: null,
         })
-        yield { name: `${scene.name} ${place.name} ${String(selection.items.length)}`, geometry: picture.geometry, area: place.regions.taskGroupArea }
+        yield { name: `${scene.name} ${place.name} ${String(selection.items.length)}`, geometry: picture.geometry, area: place.regions.taskGroupLanes }
       }
     }
   }

@@ -213,7 +213,7 @@ export function stage(document: Document): Stage {
 }
 
 /** @purity pure */
-export function frameOf(loop: FrameLoop): { geometry: DrawnGeometry; pxPerDay: number; taskGroupArea: Box; ruler: Box } {
+export function frameOf(loop: FrameLoop): { geometry: DrawnGeometry; pxPerDay: number; taskGroupLanes: Box; ruler: Box } {
   const values = loop.current()
   if (values === null) throw new Error('the loop has run no frame')
   const boxOf = (rect: { x: number; y: number; width: number; height: number }): Box => ({
@@ -225,7 +225,7 @@ export function frameOf(loop: FrameLoop): { geometry: DrawnGeometry; pxPerDay: n
   return {
     geometry: values.geometry,
     pxPerDay: values.layout.pxPerDay,
-    taskGroupArea: boxOf(values.regions.taskGroupArea),
+    taskGroupLanes: boxOf(values.regions.taskGroupLanes),
     ruler: boxOf(values.regions.timeRuler),
   }
 }
@@ -276,11 +276,11 @@ export function dayUnder(loop: FrameLoop, x: number): string {
 export function xOfDay(loop: FrameLoop, isoDay: string): number {
   if (dayOf(isoDay) === null) throw new Error(`${isoDay} is not a day`)
   const wanted = isoDay.slice(0, 10)
-  const { taskGroupArea, pxPerDay } = frameOf(loop)
+  const { taskGroupLanes, pxPerDay } = frameOf(loop)
   const step = Math.max(pxPerDay / 16, 0.25)
   let first: number | null = null
   let last: number | null = null
-  for (let x = taskGroupArea.x0 + step; x <= taskGroupArea.x1; x += step) {
+  for (let x = taskGroupLanes.x0 + step; x <= taskGroupLanes.x1; x += step) {
     if (dayUnder(loop, x) !== wanted) continue
     if (first === null) first = x
     last = x

@@ -1,0 +1,155 @@
+// UF-275: the measured default widths of a table window, its rows placed and rewritten, and a cell's glyph (UF-182).
+
+import { describe, expect, it } from 'vitest'
+
+import type { CommandItem } from '../../src/adapter/screen-renderer/screen-renderer'
+import { statusGlyphSvg } from '../../src/adapter/screen-renderer/table-window'
+import {
+  glyphElement,
+  searchTableElement,
+  unmeasuredSizing,
+  type DrawnTable,
+} from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { measureDefaultColumnWidths, rowsPlaced, rowsRewritten } from '../../src/framework/dom-screen-surface/table-window-grid-drawing'
+import type { RowsShown } from '../../src/framework/dom-screen-surface/table-row-window'
+import { selfAndDescendants, stage, styleMap, type FakeElement, type Stage } from '../fixtures/fake-browser'
+
+const FONT_PX = 16
+
+const FILTER_ENTRY = { icon: 'IC-122', isEnabled: true, isPressed: false, isArmed: false, isChosen: false, label: 'Filter' } as unknown as CommandItem
+
+const column = (id: string, heading: string, isFixed: boolean, width: number | null, widthSamples: readonly string[] | null) =>
+  ({ column: id, heading, isFixed, filterEntry: FILTER_ENTRY, width, isFiltered: false, widthSamples })
+
+const COLUMNS = [column('SQ-1', 'Status', true, 80, []), column('SQ-3', 'Task', false, 120, [])]
+
+const ROWS = [
+  { cells: ['a', 'Alpha'], glyph: null, target: { kind: 'task', taskUid: 7 } },
+  { cells: ['b', 'Beta'], glyph: null, target: { kind: 'task', taskUid: 8 } },
+  { cells: ['c', 'Gamma'], glyph: null, target: { kind: 'task', taskUid: 9 } },
+]
+
+const tableOf = (view: Partial<DrawnTable>): DrawnTable => ({ columns: COLUMNS, rows: ROWS, ...view }) as unknown as DrawnTable
+
+const shownOf = (first: number, last: number, heights: readonly number[], topPx: number, wholePx: number): RowsShown =>
+  ({ first, last, topPx, endPx: topPx + 100, wholePx, unreadPx: 0, heights })
+
+const asElement = (node: FakeElement): HTMLElement => node as unknown as HTMLElement
+
+const bodyLines = (box: FakeElement): FakeElement[] =>
+  selfAndDescendants(box).filter((one) => one.tagName === 'TR' && one.getAttribute('data-row-at') !== null)
+
+const pane = (box: FakeElement, name: string): FakeElement | undefined =>
+  selfAndDescendants(box).find((one) => one.getAttribute('data-table-pane') === name)
+
+// Why: the shared fake measures by data-role only; this host gives each heading cell the width its column is given here.
+function measuringHost(built: Stage, widthOfHeading: (column: string) => number): Document {
+  const host = {
+    createElement(tag: string): FakeElement {
+      const element = built.host.createElement(tag) as unknown as FakeElement
+      if (element.tagName !== 'TH') return element
+      Object.defineProperty(element, 'getBoundingClientRect', {
+        value: () => {
+          const width = widthOfHeading(element.getAttribute('data-column') ?? '')
+          return { x: 0, y: 0, width, height: 20, top: 0, left: 0, right: width, bottom: 20 }
+        },
+        configurable: true,
+      })
+      return element
+    },
+  }
+  return host as unknown as Document
+}
+
+describe('measureDefaultColumnWidths', () => {
+  it('SV-18: answers the drawn width of each sampled column\'s heading, rounded up, and leaves the other columns out', () => {
+    const built = stage()
+    const host = measuringHost(built, (id) => (id === 'SQ-3' ? 141.2 : 90.6))
+    const table = tableOf({ columns: [column('SQ-1', 'Status', true, null, null), column('SQ-3', 'Task', false, null, ['Alpha', 'Alpha', 'Beta'])] })
+    const widths = measureDefaultColumnWidths(host, asElement(built.mount), table, FONT_PX)
+    expect([...widths]).toEqual([['SQ-3', 142]])
+  })
+
+  it('RW-9: a heading read as 0 wide drops its column, so the column falls back to the floor', () => {
+    const built = stage()
+    const host = measuringHost(built, (id) => (id === 'SQ-1' ? 0 : 75))
+    const table = tableOf({ columns: [column('SQ-1', 'Status', true, null, ['x']), column('SQ-3', 'Task', false, null, ['Alpha'])] })
+    expect([...measureDefaultColumnWidths(host, asElement(built.mount), table, FONT_PX)]).toEqual([['SQ-3', 75]])
+  })
+
+  it('IMPS-2063: lays out one line per different sample, then takes the measuring box out of the layer', () => {
+    const built = stage()
+    const host = measuringHost(built, () => 60)
+    const table = tableOf({ columns: [column('SQ-3', 'Task', false, null, ['Alpha', 'Beta', 'Alpha'])] })
+    measureDefaultColumnWidths(host, asElement(built.mount), table, FONT_PX)
+    const sheet = built.world.created.find((one) => one.tagName === 'TABLE')
+    expect(sheet?.children.filter((one) => one.tagName === 'TR').map((line) => line.textContent)).toEqual(['Task', 'Alpha', 'Beta'])
+    expect(built.mount.children).toHaveLength(0)
+  })
+
+  it('SV-18: with no sampled column, measures nothing and puts nothing in the layer', () => {
+    const built = stage()
+    const table = tableOf({ columns: [column('SQ-1', 'Status', true, 80, null), column('SQ-3', 'Task', false, 120, null)] })
+    const widths = measureDefaultColumnWidths(built.host, asElement(built.mount), table, FONT_PX)
+    expect(widths.size).toBe(0)
+    expect(built.world.created).toHaveLength(0)
+  })
+})
+
+describe('rowsPlaced', () => {
+  it('IMPS-2059: gives the rows pane the whole height, moves each pane\'s table to the top of the shown rows and raises each read row', () => {
+    const built = stage()
+    const box = searchTableElement(built.host, tableOf({}), FONT_PX, unmeasuredSizing(FONT_PX), shownOf(0, 2, [0, 0], 0, 60)) as unknown as FakeElement
+    rowsPlaced(asElement(box), shownOf(0, 2, [33, 0], 12, 500))
+    const rows = pane(box, 'rows')
+    expect(rows === undefined ? null : styleMap(rows).get('height')).toBe('500px')
+    const tops = selfAndDescendants(rows ?? box).filter((one) => one.tagName === 'TABLE').map((one) => styleMap(one).get('top'))
+    expect(tops).toEqual(['12px', '12px'])
+    const heights = bodyLines(box).map((line) => [line.getAttribute('data-row-at'), styleMap(line).get('height') ?? null])
+    expect(heights).toEqual([['0', '33px'], ['1', null], ['0', '33px'], ['1', null]])
+  })
+
+  it('IMPS-2059: a box with no rows pane is left as it is', () => {
+    const built = stage()
+    const box = built.host.createElement('div') as unknown as FakeElement
+    rowsPlaced(asElement(box), shownOf(0, 1, [20], 0, 20))
+    expect(box.styleWrites).toHaveLength(0)
+  })
+})
+
+describe('rowsRewritten', () => {
+  it('IMPS-2060: draws the newly shown rows into both panes, the fixed columns on the left and the rest on the right', () => {
+    const built = stage()
+    const table = tableOf({})
+    const box = searchTableElement(built.host, table, FONT_PX, unmeasuredSizing(FONT_PX), shownOf(0, 1, [0], 0, 60)) as unknown as FakeElement
+    rowsRewritten(built.host, asElement(box), table, unmeasuredSizing(FONT_PX), shownOf(1, 3, [24, 0], 20, 70))
+    const fixed = pane(box, 'fixedRows')
+    const rest = pane(box, 'restRows')
+    const textsOf = (part: FakeElement | undefined) => (part === undefined ? [] : bodyLines(part).map((line) => [line.getAttribute('data-row-at'), line.textContent]))
+    expect(textsOf(fixed)).toEqual([['1', 'b'], ['2', 'c']])
+    expect(textsOf(rest)).toEqual([['1', 'Beta'], ['2', 'Gamma']])
+    expect(bodyLines(box).map((line) => styleMap(line).get('height') ?? null)).toEqual(['24px', null, '24px', null])
+    const rows = pane(box, 'rows')
+    expect(rows === undefined ? null : styleMap(rows).get('height')).toBe('70px')
+  })
+})
+
+describe('glyphElement', () => {
+  it('SQ-5: holds the status glyph of the row, hidden from assistive reading', () => {
+    const built = stage()
+    const box = glyphElement(built.host, 'PM-2') as unknown as FakeElement
+    const written = built.world.markupWrites.filter((one) => one.node === box).map((one) => one.value)
+    expect(written).toEqual([statusGlyphSvg('PM-2')])
+    expect(written[0]).toContain('data-figure="glyph-PM-2"')
+    expect(box.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('SQ-5: a row with no glyph keeps the room of one and draws nothing in it', () => {
+    const built = stage()
+    const box = glyphElement(built.host, null) as unknown as FakeElement
+    expect(built.world.markupWrites.filter((one) => one.node === box)).toEqual([])
+    expect(box.children).toHaveLength(0)
+    expect(box.tagName).toBe('SPAN')
+    expect(styleMap(box).size).toBeGreaterThan(0)
+  })
+})

@@ -380,7 +380,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dummyInkWidthOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#dummyInkWidthOf` | -- | function dummyInkWidthOf( markerDiameter: number, axis: { readonly pxPerDay: number; readonly isTimeOfDayVisible: boolean }, ): number |
 | `FitToScreen` | entry | interface | `src/entity/layout-engine/schedule-layout/fit-zoom.ts#FitToScreen` | -- | interface FitToScreen |
 | `fitZoom` | entry | function | `src/entity/layout-engine/schedule-layout/fit-zoom.ts#fitZoom` | PI-5 | `FR-055` |
-| `fixedFitSpanOf` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#fixedFitSpanOf` | PI-5 | 文書が全体表示時の期間を固定しているときだけ、その 2 つの日と暦日の数を返す。 |
+| `fixedFitSpanOf` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#fixedFitSpanOf` | PI-5 | 文書が全体表示期間を固定しているときだけ、その 2 つの日と暦日の数を返す。 |
 | `groupDepthLimit` | entry | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#groupDepthLimit` | PI-5 | いまの詳しさの段が描く最も深い段。 |
 | `groupDepthThresholdOf` | entry | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#groupDepthThresholdOf` | PI-5 | その段を描くのに要る倍率。 |
 | `hasRoomBelowPinsIn` | entry | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#hasRoomBelowPinsIn` | PI-5 | タスクグループの領域の中で、固定したタスクグループの帯の下に、そのタスクグループを描く余地が残るか。 |
@@ -465,7 +465,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `zoomYAtPlanHeightFloor` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#zoomYAtPlanHeightFloor` | -- | function zoomYAtPlanHeightFloor(settings: DrawnSettings): number |
 | `scrolledPlacements` | file only | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#scrolledPlacements` | -- | function scrolledPlacements( placements: readonly TaskPlacement[], offsetY: number, pinnedIdsPlaced: ReadonlySet<string>, ): readonly TaskPlacement[] |
 | `scrolledTaskGroups` | file only | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#scrolledTaskGroups` | -- | function scrolledTaskGroups(taskGroups: readonly TaskGroupPlacement[], offsetY: number): readonly TaskGroupPlacement[] |
-| `scrollOffsetOf` | file only | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#scrollOffsetOf` | -- | function scrollOffsetOf( taskGroups: readonly TaskGroupPlacement[], settings: DocumentSettings, taskGroupAreaY: number, ): number |
+| `scrollOffsetOf` | file only | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#scrollOffsetOf` | -- | function scrollOffsetOf( taskGroups: readonly TaskGroupPlacement[], settings: DocumentSettings, taskGroupLanesY: number, ): number |
 | `serialOf` | file only | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#serialOf` | -- | function serialOf(day: CalendarDay): number |
 | `xOnTimeAxis` | file only | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#xOnTimeAxis` | -- | function xOnTimeAxis(originSerial: number, pxPerDay: number, originX: number, day: CalendarDay): number |
 
@@ -665,7 +665,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `acceptedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
 | `ActualGrabHold` | entry | type | `src/use-case/edit-document/edit-task.ts#ActualGrabHold` | -- | type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint'] |
-| `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | PI-9 | 表示するタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。 |
+| `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | PI-9 | 追加のタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。 |
 | `AnnotationAnchor` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationAnchor` | PI-9 | 型。 |
 | `AnnotationCommand` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationCommand` | -- | type AnnotationCommand = \| |
 | `baseChangeCommandOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseChangeCommandOf` | PI-9 | 選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え） |
@@ -777,6 +777,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditTableWindowResourceListWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowResourceListWindowSet` | -- | interface EditTableWindowResourceListWindowSet |
 | `EditTableWindowSearchWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowSearchWindowClear` | -- | type EditTableWindowSearchWindowClear = '/checkedTaskUids' \| '/columnFilters' \| '/columnSort' |
 | `EditTableWindowSearchWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowSearchWindowSet` | -- | interface EditTableWindowSearchWindowSet |
+| `EditVerticalZoomClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditVerticalZoomClear` | -- | type EditVerticalZoomClear = never |
+| `EditVerticalZoomSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditVerticalZoomSet` | -- | interface EditVerticalZoomSet |
 | `EditProjectClear` | file only | type | `src/use-case/edit-document/edit-project.ts#EditProjectClear` | -- | type EditProjectClear = \| '/title' \| '/name' \| '/subject' \| '/category' \| '/company' \| '/manager' \| '/author' \| '/revision' \| '/startDate' \| '/statusDate' co... |
 | `EditProjectSet` | file only | interface | `src/use-case/edit-document/edit-project.ts#EditProjectSet` | -- | interface EditProjectSet |
 | `isAcceptedDay` | file only | function | `src/use-case/edit-document/edit-project.ts#isAcceptedDay` | -- | function isAcceptedDay(day: CalendarDay): boolean |
@@ -934,10 +936,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `answerRelayedCall` | entry | function | `src/adapter/agent-api-endpoint/relayed-call.ts#answerRelayedCall` | PI-17 | `non-pure`。 |
 | `ChangeReceiver` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ChangeReceiver` | -- | type ChangeReceiver = (notice: ChangeNotice) => void |
 | `DrawnTasks` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DrawnTasks` | -- | interface DrawnTasks |
-| `ExportOutcome` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ExportOutcome` | -- | type ExportOutcome<TValue> = \| { readonly isAccepted: true; readonly value: TValue } \| { readonly isAccepted: false; readonly refusal: Refusal } // Spec: AV-... |
+| `ExportOutcome` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ExportOutcome` | -- | type ExportOutcome<TValue> = \| { readonly isAccepted: true; readonly exportedContent: TValue } \| { readonly isAccepted: false; readonly refusal: Refusal } //... |
 | `FocusOutcome` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#FocusOutcome` | -- | type FocusOutcome = \| |
 | `FrameSnapshot` | entry | interface | `src/adapter/agent-api-endpoint/snapshot-source.ts#FrameSnapshot` | -- | interface FrameSnapshot |
-| `ImportSource` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportSource` | -- | type ImportSource = \| ScheduleDocument \| { readonly document: ScheduleDocument } \| { readonly text: string } // Spec: AV-8 export interface DrawnTasks |
+| `ImportSource` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportSource` | -- | type ImportSource = \| ScheduleDocument \| { readonly document: ScheduleDocument } \| { readonly grsJsonText: string } // Spec: AV-8 export interface DrawnTasks |
 | `installAgentApi` | entry | function | `src/adapter/agent-api-endpoint/agent-api-endpoint.ts#installAgentApi` | PI-17 | `non-pure`。 |
 | `Refusal` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#Refusal` | -- | interface Refusal |
 | `RefusalReason` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#RefusalReason` | -- | type RefusalReason = \| 'staleStamp' \| 'notOwnEdit' \| 'dragInProgress' \| 'inPlaceEditInProgress' \| 'questionInProgress' \| 'noticeDeliveryInProgress' \| 'comman... |
@@ -952,8 +954,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WriteRequest` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#WriteRequest` | -- | interface WriteRequest |
 | `agentApiMembers` | file only | function | `src/adapter/agent-api-endpoint/agent-api-members.ts#agentApiMembers` | -- | function agentApiMembers(wiring: AgentApiWiring): AgentApi |
 | `AskedSurface` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#AskedSurface` | -- | type AskedSurface = 'U-61' |
-| `DelayDiagnosisReport` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisReport` | -- | interface DelayDiagnosisReport extends DelayDiagnosticsReport |
+| `DelayDiagnosisPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisPartName` | -- | type DelayDiagnosisPartName = \| 'findings' \| 'bottlenecks' \| 'endTaskDelays' \| 'diagnosisBlockers' \| 'diagnosisMarks' \| 'finishedDelayContributions' \| 'deriv... |
+| `DelayDiagnosisReport` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisReport` | -- | interface DelayDiagnosisReport |
 | `DelayFixLogSource` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayFixLogSource` | -- | interface DelayFixLogSource |
+| `DocumentPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DocumentPartName` | -- | type DocumentPartName = \| 'documentSettings' \| 'changeLogEntries' \| 'sourceFormat' \| 'importedTopTaskOutlineLevel' \| 'mspdiImportCount' \| 'lastMspdiImport' \|... |
 | `HistoryStepper` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#HistoryStepper` | -- | interface HistoryStepper |
 | `ImportLanding` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportLanding` | -- | type ImportLanding = \| boolean \| { readonly landed: false; readonly refusals: readonly InvariantRefusal[] } // <generated -- do not edit by hand> // From doc... |
 | `ImportOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportOutcome` | -- | type ImportOutcome = \| |
@@ -1016,11 +1020,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isDateKeepingDrag` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isDateKeepingDrag` | -- | function isDateKeepingDrag(press: Pick<PointerPress, 'at'>): boolean |
 | `isElementVisible` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isElementVisible` | -- | function isElementVisible(settings: DocumentSettings, element: VisibleElement): boolean |
 | `isLandingMarkKeptBy` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isLandingMarkKeptBy` | PI-18 | 着地の印が出ているとき、その入力が印を残すものか（表 T-303 の `EL-17` ・ `EL-18`）。 |
-| `isOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isOnTaskGroupArea` | -- | function isOnTaskGroupArea(context: InputContext, x: number, y: number): boolean |
+| `isOnTaskGroupLanes` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isOnTaskGroupLanes` | -- | function isOnTaskGroupLanes(context: InputContext, x: number, y: number): boolean |
 | `isParentPickingCtrlClick` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isParentPickingCtrlClick` | -- | function isParentPickingCtrlClick( press: PointerPress, release: { readonly x: number; readonly y: number }, context: Pick<InputContext, 'screen'>, ): boolean |
 | `isPlainEnterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPlainEnterKey` | PI-18 | 修飾なしの Enter のキー入力かを返す。 |
 | `isPointerRelease` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#isPointerRelease` | PI-18 | 入力がポインターを離したもの（`phase` が `up`）かを答え、真なら型を `PointerInput` に絞る。 |
-| `isPressedOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPressedOnTaskGroupArea` | -- | function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean |
+| `isPressedOnTaskGroupLanes` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPressedOnTaskGroupLanes` | -- | function isPressedOnTaskGroupLanes(context: InputContext, press: Pick<PointerPress, 'at'>): boolean |
 | `isScrollbarThumbPress` | entry | function | `src/adapter/input-command-translator/frame-drags.ts#isScrollbarThumbPress` | PI-18 | 押下がスクロールバーのつまみ（表 T-289 の `scrollbarThumb`）で始まったかを答え、真なら押下の `on` に軸が在る形へ絞る。 |
 | `isScrollPositionInForce` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isScrollPositionInForce` | -- | function isScrollPositionInForce(context: InputContext, to: ScrollAnchor): boolean |
 | `isSingleCharacterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSingleCharacterKey` | -- | function isSingleCharacterKey(key: string): boolean |
@@ -1031,7 +1035,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `KeyInput` | entry | interface | `src/adapter/input-command-translator/input-source.ts#KeyInput` | -- | interface KeyInput |
 | `markerOperatedTaskUidOf` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#markerOperatedTaskUidOf` | PI-18 | 進捗ステータスマーク（表 T-266 の `GA-18`）を押して離した入力が状態を巡らせたか、引いて実績の終了を動かした入力なら、その `Task` の `uid` を答える（`FR-130`、表 T-270 の `PE-8`・`PE-10`）。 |
 | `milestoneGlyphOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#milestoneGlyphOf` | -- | function milestoneGlyphOf(name: string): TaskMilestoneGlyph \| null |
-| `NO_PROJECT` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NO_PROJECT` | -- | const NO_PROJECT: Project = {} |
 | `NOT_STORED_HOUR_WIDTH_CEILING` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NOT_STORED_HOUR_WIDTH_CEILING` | -- | const NOT_STORED_HOUR_WIDTH_CEILING: |
 | `NOT_STORED_PROPERTIES_PANEL_FLOOR` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NOT_STORED_PROPERTIES_PANEL_FLOOR` | -- | const NOT_STORED_PROPERTIES_PANEL_FLOOR: |
 | `NOT_STORED_ROW_BAND_CEILING_SEARCH` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NOT_STORED_ROW_BAND_CEILING_SEARCH` | -- | const NOT_STORED_ROW_BAND_CEILING_SEARCH: |
@@ -1052,6 +1055,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pressedRowOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#pressedRowOf` | PI-18 | 押下がどの行で始まったかを答える。 |
 | `PressRow` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#PressRow` | PI-18 | 型。 |
 | `rememberedActualIn` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#rememberedActualIn` | -- | function rememberedActualIn(context: InputContext, taskUid: number): RememberedActual \| null |
+| `scheduleDataOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#scheduleDataOf` | -- | function scheduleDataOf(context: Pick<InputContext, 'document'>): ScheduleData |
 | `screenEventFromFieldCommit` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#screenEventFromFieldCommit` | PI-18 | 確定した欄のうち、画面の値の下書き（表 T-280 の `baseTimeZoneDraftStateMachine`・`timeShiftDraftStateMachine`・`calendarDraftStateMachine`）へ行くものの出来事 —— `FO-14`・`FO-16`・表 T-344 の `...` |
 | `screenEventFromInput` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#screenEventFromInput` | PI-18 | 入力から画面の値の出来事を 1 つ作る。 |
 | `ScrollAnchor` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#ScrollAnchor` | -- | interface ScrollAnchor |
@@ -1200,7 +1204,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pointsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pointsOf` | -- | function pointsOf(path: Path): string |
 | `rounded` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#rounded` | PI-19 | 座標を小数 2 桁へ丸めた文字にする（`NS-3`）。 |
 | `RulerClockRow` | entry | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerClockRow` | PI-19 | 型。 |
-| `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、表示するタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
+| `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、追加のタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
 | `rulerPlanFor` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#rulerPlanFor` | -- | function rulerPlanFor(inputs: SvgInputs, drawn: PictureDrawing): ReturnType<typeof rulerPlanOf> |
 | `SchedulePicture` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SchedulePicture` | -- | type SchedulePicture = 'screen' \| 'export' |
 | `screenPulledGeometryOf` | entry | function | `src/adapter/svg-renderer/pulled-labels.ts#screenPulledGeometryOf` | PI-19 | 画面の絵の左端と描く範囲で、表示位置へ動かした幾何（`PI-6` の `geometryInView` の答え）の中の寄せたラベル（表 T-444）を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2043`）。 |
@@ -1545,13 +1549,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HISTORY_LIMITS` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#HISTORY_LIMITS` | -- | const HISTORY_LIMITS: HistoryLimits = |
 | `historyStepsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#historyStepsOf` | -- | function historyStepsOf( replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome, ): NonNullable<AgentApiWiring['histo... |
 | `placeWithTop` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#placeWithTop` | -- | function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
-| `pruneChoiceTo` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#pruneChoiceTo` | -- | function pruneChoiceTo(hands: FrameLoopHands, remainingObjects: Selection, chosenTaskGroups = hands.readSession().selection.chosenTaskGroups): Selection |
+| `pruneChoiceTo` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#pruneChoiceTo` | -- | function pruneChoiceTo(hands: Pick<FrameLoopHands, 'readSession' \| 'sendToSession'>, remainingObjects: Selection, chosenTaskGroups = hands.readSession().sele... |
 | `replaceHeldDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocument` | -- | function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall): boolean |
 | `replaceHeldDocumentAt` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocumentAt` | -- | function replaceHeldDocumentAt(parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp']): ReplaceOutcome |
 | `settingsLimitsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#settingsLimitsOf` | -- | function settingsLimitsOf(frame: FrameValues \| null): SettingsLimits |
 | `undoneStepCount` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#undoneStepCount` | -- | function undoneStepCount<TStep>(history: EditHistory<TStep>): number |
 | `writeDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeDocument` | -- | function writeDocument( parts: FrameLoopParts, commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit = false, |
-| `writeScrollPlace` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void |
+| `writeScrollPlace` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: Pick<FrameLoopHands, 'writeDocument'>, place: ScrollPlace, frame: FrameValues): void |
 | `DocumentLayoutInputs` | file only | type | `src/framework/single-html-shell/drawn-picture-hold.ts#DocumentLayoutInputs` | -- | type DocumentLayoutInputs = Pick<PictureInputs, 'schedule' \| 'settings' \| 'regions' \| 'taskGroupControlsHeightPx' \| 'shownTaskUids'> |
 | `DrawnPicture` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#DrawnPicture` | -- | interface DrawnPicture |
 | `drawnPictureHoldOf` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#drawnPictureHoldOf` | -- | function drawnPictureHoldOf() |
@@ -1569,7 +1573,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `askWholeScheduleShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askWholeScheduleShift` | -- | function askWholeScheduleShift( hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, newStartDay: string, ): void |
 | `baseChangeCommandsOf` | file only | function | `src/framework/single-html-shell/field-entry.ts#baseChangeCommandsOf` | -- | function baseChangeCommandsOf( draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandOf>[2] }, document: Document, )... |
 | `CHOICE_MOVED` | file only | const | `src/framework/single-html-shell/field-entry.ts#CHOICE_MOVED` | -- | const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' } |
-| `drainFieldEditNotices` | file only | function | `src/framework/single-html-shell/field-entry.ts#drainFieldEditNotices` | -- | function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues \| null): void |
+| `drainFieldEditNotices` | file only | function | `src/framework/single-html-shell/field-entry.ts#drainFieldEditNotices` | -- | function drainFieldEditNotices(hands: Pick<FieldEntryHands, 'screen' \| 'sendToSession'>, frame: FrameValues \| null): void |
 | `FIELD_FOCUS_WITHDRAWN` | file only | const | `src/framework/single-html-shell/field-entry.ts#FIELD_FOCUS_WITHDRAWN` | -- | const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' } |
 | `FIELD_ROW_OF_IN_PLACE_TARGET` | file only | const | `src/framework/single-html-shell/field-entry.ts#FIELD_ROW_OF_IN_PLACE_TARGET` | -- | const FIELD_ROW_OF_IN_PLACE_TARGET: Readonly<Record<InPlaceKind, string>> = |
 | `FieldEntryHands` | file only | type | `src/framework/single-html-shell/field-entry.ts#FieldEntryHands` | -- | type FieldEntryHands = Pick< |
@@ -1580,7 +1584,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `issueCalendarCommand` | file only | function | `src/framework/single-html-shell/field-entry.ts#issueCalendarCommand` | -- | function issueCalendarCommand(hands: CalendarCommandHands, command: CalendarCommand, frame: FrameValues): void |
 | `isTimeShiftWrite` | file only | function | `src/framework/single-html-shell/field-entry.ts#isTimeShiftWrite` | -- | function isTimeShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean |
 | `isWholeScheduleShiftWrite` | file only | function | `src/framework/single-html-shell/field-entry.ts#isWholeScheduleShiftWrite` | -- | function isWholeScheduleShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean |
-| `noteChoiceMoved` | file only | function | `src/framework/single-html-shell/field-entry.ts#noteChoiceMoved` | -- | function noteChoiceMoved(hands: FieldEntryHands, frame: FrameValues \| null): void |
+| `noteChoiceMoved` | file only | function | `src/framework/single-html-shell/field-entry.ts#noteChoiceMoved` | -- | function noteChoiceMoved(hands: Pick<FieldEntryHands, 'sendToSession'>, frame: FrameValues \| null): void |
 | `spendFieldCommit` | file only | function | `src/framework/single-html-shell/field-entry.ts#spendFieldCommit` | -- | function spendFieldCommit(hands: FieldEntryHands, frame: FrameValues): boolean |
 | `tryWantedFieldBeforeInput` | file only | function | `src/framework/single-html-shell/field-entry.ts#tryWantedFieldBeforeInput` | -- | function tryWantedFieldBeforeInput( hands: FieldEntryHands, fieldFocusRetries: Pick<FieldFocusRetries, 'focusWantedField'>, input: HumanInput, ): void |
 | `ENTRY_REPEAT_TIME_ELAPSED` | file only | const | `src/framework/single-html-shell/frame-clock-wakes.ts#ENTRY_REPEAT_TIME_ELAPSED` | -- | const ENTRY_REPEAT_TIME_ELAPSED: SessionEvent = { type: 'entryRepeatTimeElapsed' } |
@@ -1654,7 +1658,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `zoomEntranceEndsHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#zoomEntranceEndsHoldOf` | -- | function zoomEntranceEndsHoldOf() |
 | `HeldPressPreviewHands` | file only | type | `src/framework/single-html-shell/held-press-preview.ts#HeldPressPreviewHands` | -- | type HeldPressPreviewHands = Pick<FrameLoopHands, 'readSession' \| 'readHeld' \| 'readValues' \| 'settingsLimitsOf'> |
 | `heldPropertyPanelWidthOf` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#heldPropertyPanelWidthOf` | -- | function heldPropertyPanelWidthOf( press: PointerPress \| null, at: Point \| null, context: InputContext, ): number \| null |
-| `isLeavingTaskGroupArea` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#isLeavingTaskGroupArea` | -- | function isLeavingTaskGroupArea(propertyPanelWidth: number, regions: ScreenRegions): boolean |
+| `isLeavingTaskGroupLanes` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#isLeavingTaskGroupLanes` | -- | function isLeavingTaskGroupLanes(propertyPanelWidth: number, regions: ScreenRegions): boolean |
 | `marqueeRect` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#marqueeRect` | -- | function marqueeRect( press: PointerPress \| null, at: Point \| null, ): ScreenRect \| null |
 | `previewOfHeldPress` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#previewOfHeldPress` | -- | function previewOfHeldPress( hands: HeldPressPreviewHands, press: PointerPress \| null, at: Point \| null, context: InputContext, frame: FrameValues, ): Docume... |
 | `tentativeDependencyOf` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#tentativeDependencyOf` | -- | function tentativeDependencyOf( hands: HeldPressPreviewHands, press: PointerPress \| null, at: Point \| null, document: Document, settings: DocumentSettings, l... |
@@ -1737,7 +1741,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ScreenLink` | file only | interface | `src/framework/single-html-shell/screen-session-queries.ts#ScreenLink` | -- | interface ScreenLink |
 | `SEARCH_PANEL_SURFACE` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#SEARCH_PANEL_SURFACE` | -- | const SEARCH_PANEL_SURFACE = 'Search Window' |
 | `actionWithJumpViews` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#actionWithJumpViews` | -- | function actionWithJumpViews( translated: ReturnType<typeof commandFromInput>, jumpViewWrites: (taskUid: number) => readonly DocumentCommand[], ): InputActio... |
-| `jumpToSearchHit` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#jumpToSearchHit` | -- | function jumpToSearchHit(hands: FrameLoopHands, cell: SearchJumpCell \| null, frame: FrameValues, report: ReportBeforeJump): void |
+| `jumpToSearchHit` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#jumpToSearchHit` | -- | function jumpToSearchHit(hands: SearchJumpHands, cell: SearchJumpCell \| null, frame: FrameValues, report: ReportBeforeJump): void |
 | `landingAgentHolder` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#landingAgentHolder` | -- | function landingAgentHolder( holder: AgentApiWiring['shownTasks'], oweLanding: JumpLandingHold['owe'], readFrame: () => FrameValues \| null, ): AgentApiWiring... |
 | `owedJumpHolder` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#owedJumpHolder` | -- | function owedJumpHolder(ask: () => void): JumpLandingHold |
 | `searchJumpOnRelease` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#searchJumpOnRelease` | -- | function searchJumpOnRelease(input: HumanInput, press: PointerPress \| null, on: ScreenPart \| null): SearchJumpCell \| null |
@@ -1764,12 +1768,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HeldTableWindows` | file only | interface | `src/framework/single-html-shell/shown-tasks-hold.ts#HeldTableWindows` | -- | interface HeldTableWindows |
 | `isFilteredByChecks` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#isFilteredByChecks` | -- | function isFilteredByChecks(window: TableVisibility): boolean |
 | `ShownTasksHold` | file only | type | `src/framework/single-html-shell/shown-tasks-hold.ts#ShownTasksHold` | -- | type ShownTasksHold = ReturnType<typeof shownTasksHoldOf> |
-| `shownTasksHoldOf` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#shownTasksHoldOf` | -- | function shownTasksHoldOf(hands: FrameLoopHands, windows: HeldTableWindows, diagnosis: Diagnosis) |
+| `shownTasksHoldOf` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#shownTasksHoldOf` | -- | function shownTasksHoldOf(hands: ShownTasksHoldHands, windows: HeldTableWindows, diagnosis: Diagnosis) |
 | `TableViewChanges` | file only | type | `src/framework/single-html-shell/shown-tasks-hold.ts#TableViewChanges` | -- | type TableViewChanges = { readonly [T in VisibilityTable]?: TableView } |
 | `TableViewsHeld` | file only | type | `src/framework/single-html-shell/shown-tasks-hold.ts#TableViewsHeld` | -- | type TableViewsHeld = { readonly [T in VisibilityTable]: TableView } |
 | `TaskGroupBandCeilingCache` | file only | type | `src/framework/single-html-shell/task-group-band-ceiling-cache.ts#TaskGroupBandCeilingCache` | -- | type TaskGroupBandCeilingCache = ReturnType<typeof taskGroupBandCeilingCacheOf> |
 | `taskGroupBandCeilingCacheOf` | file only | function | `src/framework/single-html-shell/task-group-band-ceiling-cache.ts#taskGroupBandCeilingCacheOf` | -- | function taskGroupBandCeilingCacheOf() |
-| `taskGroupGrabCarryOf` | file only | function | `src/framework/single-html-shell/task-group-grab-scroll.ts#taskGroupGrabCarryOf` | -- | function taskGroupGrabCarryOf(hands: FrameLoopHands) |
+| `taskGroupGrabCarryOf` | file only | function | `src/framework/single-html-shell/task-group-grab-scroll.ts#taskGroupGrabCarryOf` | -- | function taskGroupGrabCarryOf(hands: TaskGroupGrabCarryHands) |
 | `heldWindowsOf` | file only | function | `src/framework/single-html-shell/tool-windows-hold.ts#heldWindowsOf` | -- | function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, screen: ScreenLink) |
 | `TABLE_WINDOW_OF_SURFACE` | file only | const | `src/framework/single-html-shell/tool-windows-hold.ts#TABLE_WINDOW_OF_SURFACE` | -- | const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow \| undefined } = |
 | `WindowGrab` | file only | type | `src/framework/single-html-shell/tool-windows-hold.ts#WindowGrab` | -- | type WindowGrab = NonNullable<ScreenPart['windowGrab']> |
@@ -1887,7 +1891,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rulerFontSizePxOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerFontSizePxOf` | PI-35 | ルーラーの字の大きさ（px） |
 | `rulerHeightPxOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerHeightPxOf` | -- | function rulerHeightPxOf(drawn: DrawnSettings): number |
 | `rulerZoneRowHeightOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerZoneRowHeightOf` | PI-35 | タイムゾーンの段 1 つの高さ（3 段の帯の 1 段ぶん） |
-| `rulerZoneRowsOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerZoneRowsOf` | PI-35 | 目盛の帯の下に段を足す表示するタイムゾーン（時刻を表示しているあいだだけ、`FR-017`・`FR-156`） |
+| `rulerZoneRowsOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerZoneRowsOf` | PI-35 | 目盛の帯の下に段を足す追加のタイムゾーン（時刻を表示しているあいだだけ、`FR-017`・`FR-156`） |
 | `ScreenEnvironment` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenEnvironment` | -- | interface ScreenEnvironment |
 | `ScreenRect` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenRect` | PI-35 | 型。 |
 | `ScreenRegions` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenRegions` | PI-35 | 型。 |
@@ -1953,7 +1957,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `delayReportTableRows` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayReportTableRows` | PI-37 | 遅延診断レポートの表に語と列のフィルターと並べ替えを当てた行を、画面に出す文字で答える。 |
 | `DifferenceReviewLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DifferenceReviewLine` | -- | interface DifferenceReviewLine extends MergeCandidateLine |
 | `dismissKeyOf` | entry | function | `src/adapter/screen-renderer/notices.ts#dismissKeyOf` | PI-37 | 表 T-037 の `NT-8` で人が消した告げを名指す鍵 |
-| `DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | PI-37 | 表示するタイムゾーンの 4 つの選ぶ欄（表 T-369 の `FO-15`）の値が、どの欄かを運ぶ区切り |
+| `DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | PI-37 | 追加のタイムゾーンの 4 つの選ぶ欄（表 T-369 の `FO-15`）の値が、どの欄かを運ぶ区切り |
 | `DisplayLanguage` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#DisplayLanguage` | -- | type DisplayLanguage = 'ja' \| 'en' |
 | `displayLanguageOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#displayLanguageOf` | PI-37 | 画面の言語（`S-99`、`screenLanguage`）を答える。 |
 | `downloadPageAddress` | entry | function | `src/adapter/screen-renderer/notices.ts#downloadPageAddress` | PI-37 | ダウンロードページ（`S-350`）の宛先。 |
@@ -2066,8 +2070,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TableWindowState` | entry | interface | `src/adapter/screen-renderer/table-window.ts#TableWindowState` | PI-37 | 型。 |
 | `tableWithScheduleFilterOff` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableWithScheduleFilterOff` | -- | function tableWithScheduleFilterOff(view: TableView): TableView |
 | `tableWithScheduleFilterToggled` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableWithScheduleFilterToggled` | PI-37 | 表の日程抽出の入切を返す（表 T-353 の `TV-5`・`TV-8`）。 |
+| `TaskGroupButtons` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupButtons` | -- | interface TaskGroupButtons |
 | `TaskGroupDropCue` | entry | interface | `src/adapter/screen-renderer/task-group-panel.ts#TaskGroupDropCue` | -- | interface TaskGroupDropCue |
-| `TaskGroupExpander` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupExpander` | -- | interface TaskGroupExpander |
 | `TaskGroupGrabCopy` | entry | interface | `src/adapter/screen-renderer/task-group-panel.ts#TaskGroupGrabCopy` | -- | interface TaskGroupGrabCopy |
 | `TaskGroupPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupPanel` | -- | interface TaskGroupPanel |
 | `TaskGroupTitle` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupTitle` | -- | interface TaskGroupTitle |
@@ -2099,6 +2103,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `BrandingPlace` | file only | interface | `src/adapter/screen-renderer/app-header-items.ts#BrandingPlace` | -- | interface BrandingPlace |
 | `brandingPlaceOf` | file only | function | `src/adapter/screen-renderer/app-header-items.ts#brandingPlaceOf` | -- | function brandingPlaceOf(): BrandingPlace |
 | `displayScaleMessageText` | file only | function | `src/adapter/screen-renderer/app-header-items.ts#displayScaleMessageText` | -- | function displayScaleMessageText( displayScale: number, end: 'max' \| 'min' \| null, language: DisplayLanguage, ): string |
+| `withColorFields` | file only | function | `src/adapter/screen-renderer/color-fields.ts#withColorFields` | -- | function withColorFields(fields: readonly PropertyField[], look: ColorLook): readonly PropertyField[] |
+| `withFieldWords` | file only | function | `src/adapter/screen-renderer/color-fields.ts#withFieldWords` | -- | function withFieldWords(fields: readonly PropertyField[], language: DisplayLanguage, isTimeOfDayVisible: boolean): readonly PropertyField[] |
 | `commandPaletteFromSession` | file only | function | `src/adapter/screen-renderer/command-palette.ts#commandPaletteFromSession` | -- | function commandPaletteFromSession( session: ScreenSession, settings: DocumentSettings, selection: Selection, readings: ScreenViewReadings, schedule?: Schedu... |
 | `DELAY_REPORT_COLUMNS` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DELAY_REPORT_COLUMNS` | -- | const DELAY_REPORT_COLUMNS: readonly string[] = displayWords.delayReportColumns.map((entry) => entry.specTableRowId) |
 | `delayDiagnosticsReportFromWindow` | file only | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportFromWindow` | -- | function delayDiagnosticsReportFromWindow( session: ScreenSession, window: DelayDiagnosticsReportWindow \| null, view: TableView, report: DelayDiagnosticsRepo... |
@@ -2122,6 +2128,27 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayReportTable` | file only | type | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DelayReportTable` | -- | type DelayReportTable = 'diagnosis' \| 'proposals' \| 'log' |
 | `NO_DELAY_FIX_TABLES` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#NO_DELAY_FIX_TABLES` | -- | const NO_DELAY_FIX_TABLES: DelayFixTables = { proposals: [], log: [] } |
 | `NO_DELAY_FIX_VALUES` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#NO_DELAY_FIX_VALUES` | -- | const NO_DELAY_FIX_VALUES: DelayFixWindowValues = |
+| `badgeOf` | file only | function | `src/adapter/screen-renderer/dependency-fields.ts#badgeOf` | -- | function badgeOf(dependency: PredecessorLink, language: DisplayLanguage): PropertyBadge \| null |
+| `DEPENDENCIES_KEY_COLUMN` | file only | const | `src/adapter/screen-renderer/dependency-fields.ts#DEPENDENCIES_KEY_COLUMN` | -- | const DEPENDENCIES_KEY_COLUMN = 'dependencies' |
+| `dependencyFields` | file only | function | `src/adapter/screen-renderer/dependency-fields.ts#dependencyFields` | -- | function dependencyFields( schedule: ScheduleData, dependency: PredecessorLink, successorUid: number, ordinal: number, labelCoef: number, language: DisplayLa... |
+| `LagUnitLength` | file only | type | `src/adapter/screen-renderer/dependency-fields.ts#LagUnitLength` | -- | type LagUnitLength = number \| 'workingDay' \| 'workingWeek' \| 'workingMonth' \| null |
+| `lagWordOf` | file only | function | `src/adapter/screen-renderer/dependency-fields.ts#lagWordOf` | -- | function lagWordOf(project: Project, dependency: PredecessorLink, language: DisplayLanguage, inTime: InstantOnSide \| null): string |
+| `linkedEndsOf` | file only | function | `src/adapter/screen-renderer/dependency-fields.ts#linkedEndsOf` | -- | function linkedEndsOf(schedule: ScheduleData, task: Task, column: string): readonly LinkedEnd[] |
+| `checkField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#checkField` | -- | function checkField(settings: DocumentSettings, column: CheckColumn, language: DisplayLanguage): PropertyField |
+| `documentInfoFields` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#documentInfoFields` | -- | function documentInfoFields(project: ScheduleData['project'], language: DisplayLanguage, inTime: InstantOnSide \| null): readonly PropertyField[] |
+| `documentInfoGroupOf` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#documentInfoGroupOf` | -- | function documentInfoGroupOf(language: DisplayLanguage): NonNullable<PropertiesPanel['documentInfoGroup']> |
+| `drawnWidthField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#drawnWidthField` | -- | function drawnWidthField(readings: ScreenViewReadings, language: DisplayLanguage): PropertyField |
+| `fitSpanField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#fitSpanField` | -- | function fitSpanField(settings: DocumentSettings, language: DisplayLanguage): PropertyField |
+| `parentTaskProgressToleranceField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#parentTaskProgressToleranceField` | -- | function parentTaskProgressToleranceField(workingDays: number, language: DisplayLanguage): PropertyField |
+| `parentTaskProgressToleranceOf` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#parentTaskProgressToleranceOf` | -- | function parentTaskProgressToleranceOf(settings: DocumentSettings): number |
+| `shownInTimeOf` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#shownInTimeOf` | -- | function shownInTimeOf(schedule: ScheduleData, settings: DocumentSettings): InstantOnSide \| null |
+| `shownSpanField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#shownSpanField` | -- | function shownSpanField(settings: DocumentSettings, readings: ScreenViewReadings, language: DisplayLanguage): PropertyField |
+| `statusDateField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#statusDateField` | -- | function statusDateField(statusDate: string \| undefined, language: DisplayLanguage, inTime: InstantOnSide \| null): PropertyField |
+| `steppedSettingField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#steppedSettingField` | -- | function steppedSettingField(settings: DocumentSettings, column: SteppedSetting, language: DisplayLanguage): PropertyField |
+| `taskGroupPanelWidthField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#taskGroupPanelWidthField` | -- | function taskGroupPanelWidthField(settings: DocumentSettings, language: DisplayLanguage): PropertyField |
+| `themeHueField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#themeHueField` | -- | function themeHueField(hue: ThemeHueName, isDarkTheme: boolean, isMonochrome: boolean, language: DisplayLanguage): PropertyField |
+| `themeHueOf` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#themeHueOf` | -- | function themeHueOf(settings: DocumentSettings): ThemeHueName |
+| `wholeScheduleShiftField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#wholeScheduleShiftField` | -- | function wholeScheduleShiftField(schedule: ScheduleData, screen: ScreenSession['screen'], language: DisplayLanguage): PropertyField |
 | `holidaySettingsOf` | file only | function | `src/adapter/screen-renderer/holiday-settings.ts#holidaySettingsOf` | -- | function holidaySettingsOf( session: ScreenSession, schedule: ScheduleData, window: HolidaySettingsWindowState \| null, canvas: ScreenRect, ): HolidaySettings... |
 | `confirmationAnswers` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationAnswers` | -- | function confirmationAnswers(language: DisplayLanguage, isKeyAnswered: boolean): readonly ConfirmationAnswer[] |
 | `confirmationFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationFromSession` | -- | function confirmationFromSession( session: ScreenSession, readings: ScreenViewReadings, ): Confirmation \| null |
@@ -2147,9 +2174,62 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `openModalFromSession` | file only | function | `src/adapter/screen-renderer/open-modals.ts#openModalFromSession` | -- | function openModalFromSession( session: ScreenSession, readings: ScreenViewReadings, settings: DocumentSettings, ): OpenModal \| null |
 | `RelayConnectionModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayConnectionModal` | -- | interface RelayConnectionModal extends OpenSurface |
 | `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface, HeadMarked |
-| `assigneeCandidatesOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#assigneeCandidatesOf` | -- | function assigneeCandidatesOf( combo: Pick<AssigneeCombo, 'people' \| 'addWord'>, typed: string, isDescending: boolean, ): readonly AssigneeCandidate[] |
+| `ACTUAL_LENGTH_ITEM` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#ACTUAL_LENGTH_ITEM` | -- | const ACTUAL_LENGTH_ITEM = 'actualDuration' |
+| `annotationBoundsOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#annotationBoundsOf` | -- | function annotationBoundsOf( entity: PanelEntity, column: string, ): { readonly min: number; readonly max: number; readonly default: number } \| null |
+| `ASCENDING_ENTRY` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#ASCENDING_ENTRY` | -- | const ASCENDING_ENTRY: IconId = 'IC-123' |
+| `assigneeCandidatesOf` | file only | function | `src/adapter/screen-renderer/task-fields.ts#assigneeCandidatesOf` | -- | function assigneeCandidatesOf( combo: Pick<AssigneeCombo, 'people' \| 'addWord'>, typed: string, isDescending: boolean, ): readonly AssigneeCandidate[] |
+| `betaPlaceOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#betaPlaceOf` | -- | function betaPlaceOf(entity: PanelEntity, column: string): BetaPlace |
+| `breakSegmentsOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#breakSegmentsOf` | -- | function breakSegmentsOf(entry: object \| undefined, language: DisplayLanguage): readonly string[] \| undefined |
+| `CHECK_ALL_ENTRY` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#CHECK_ALL_ENTRY` | -- | const CHECK_ALL_ENTRY: IconId = 'IC-125' |
+| `commandItemOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#commandItemOf` | -- | function commandItemOf(icon: IconId, language: DisplayLanguage): CommandItem |
+| `controlInTime` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#controlInTime` | -- | function controlInTime(control: PropertyControl, column: string): PropertyControl |
+| `controlOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#controlOf` | -- | function controlOf( key: PropertyFieldKey, entity: PanelEntity, column: string, text: string, labelCoef: number, ): PropertyControl |
+| `COUNT_SLOT` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#COUNT_SLOT` | -- | const COUNT_SLOT = '{n}' |
+| `DEPENDENCY_ITEMS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#DEPENDENCY_ITEMS` | -- | const DEPENDENCY_ITEMS: readonly DependencyPropertyItem[] = PROPERTY_ITEMS.filter( |
+| `dependencyEndText` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#dependencyEndText` | -- | function dependencyEndText(schedule: ScheduleData, uid: number, language: DisplayLanguage): string |
+| `DESCENDING_ENTRY` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#DESCENDING_ENTRY` | -- | const DESCENDING_ENTRY: IconId = 'IC-124' |
+| `DISABLED_ENTRY` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#DISABLED_ENTRY` | -- | const DISABLED_ENTRY = { isDisabled: true } as const |
+| `itemName` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#itemName` | -- | function itemName(row: string, language: DisplayLanguage, isMilestone = false): string |
+| `LAG_FORMAT_UNITS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#LAG_FORMAT_UNITS` | -- | const LAG_FORMAT_UNITS: ReadonlyMap<number, { readonly symbol: string; readonly length: LagUnitLength }> = new Map([ |
+| `LinkedEnd` | file only | interface | `src/adapter/screen-renderer/properties-panel.ts#LinkedEnd` | -- | interface LinkedEnd |
+| `linkedEndControls` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#linkedEndControls` | -- | function linkedEndControls( schedule: ScheduleData, task: Task, column: string, language: DisplayLanguage, inTime: InstantOnSide \| null, ): readonly Property... |
+| `linkedNameOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#linkedNameOf` | -- | function linkedNameOf(task: Task): string |
+| `MINUTES_PER_ELAPSED_DAY` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#MINUTES_PER_ELAPSED_DAY` | -- | const MINUTES_PER_ELAPSED_DAY = 24 * MINUTES_PER_HOUR |
+| `MINUTES_PER_HOUR` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#MINUTES_PER_HOUR` | -- | const MINUTES_PER_HOUR = 60 |
+| `NAME_SLOT` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#NAME_SLOT` | -- | const NAME_SLOT = '{name}' |
+| `NamedField` | file only | type | `src/adapter/screen-renderer/properties-panel.ts#NamedField` | -- | type NamedField = Pick<PropertyField, 'name' \| 'nameBreakSegments'> |
+| `namedField` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#namedField` | -- | function namedField(name: string, segments: readonly string[] \| undefined): NamedField |
+| `nameWithUid` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#nameWithUid` | -- | function nameWithUid(name: string, uid: number, language: DisplayLanguage): string |
+| `NO_ENTRY_WORDS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#NO_ENTRY_WORDS` | -- | const NO_ENTRY_WORDS = '' |
+| `NO_ROOM_FLOOR` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#NO_ROOM_FLOOR` | -- | const NO_ROOM_FLOOR = 0 |
+| `PanelEntity` | file only | type | `src/adapter/screen-renderer/properties-panel.ts#PanelEntity` | -- | type PanelEntity = AppliesTo \| 'TaskVisual' |
+| `panelValueOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#panelValueOf` | -- | function panelValueOf(entity: PanelEntity, column: string, held: object): unknown |
+| `PART_SEPARATOR` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#PART_SEPARATOR` | -- | const PART_SEPARATOR = ' / ' |
+| `partNamed` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#partNamed` | -- | function partNamed(entries: readonly { readonly part: string }[], part: string, language: DisplayLanguage): NamedField |
+| `projectOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#projectOf` | -- | function projectOf(schedule: ScheduleData): Project |
 | `propertiesPanelFromSelection` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#propertiesPanelFromSelection` | -- | function propertiesPanelFromSelection( schedule: ScheduleData, settings: DocumentSettings, selection: Selection, session: ScreenSession, readings: ScreenView... |
+| `PROPERTY_FIELD_WORDS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#PROPERTY_FIELD_WORDS` | -- | const PROPERTY_FIELD_WORDS = new Map(displayWords.propertyField.map((entry) => [entry.part, entry.text])) |
+| `PropertyItem` | file only | type | `src/adapter/screen-renderer/properties-panel.ts#PropertyItem` | -- | type PropertyItem = |
+| `READ_ONLY_ROWS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#READ_ONLY_ROWS` | -- | const READ_ONLY_ROWS: readonly string[] = propertyItems.items |
+| `READOUT_PX_SLOT` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#READOUT_PX_SLOT` | -- | const READOUT_PX_SLOT = '{px}' |
+| `readoutLines` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#readoutLines` | -- | function readoutLines(lines: readonly string[]): string |
+| `settingsControl` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#settingsControl` | -- | function settingsControl( key: PropertyFieldKey, kind: PropertyControl['kind'], text: string, widthInFontSizes: number, ): PropertyControl |
+| `settingsNamed` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#settingsNamed` | -- | function settingsNamed(key: string, language: DisplayLanguage): NamedField |
+| `settingsWordOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#settingsWordOf` | -- | function settingsWordOf(key: string): (typeof displayWords.settings)[number] \| undefined |
+| `TASK_ITEMS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#TASK_ITEMS` | -- | const TASK_ITEMS: readonly TaskPropertyItem[] = PROPERTY_ITEMS.filter( |
+| `TaskPropertyItem` | file only | type | `src/adapter/screen-renderer/properties-panel.ts#TaskPropertyItem` | -- | type TaskPropertyItem = Extract<PropertyItem, { heldBy: 'task' \| 'taskVisual' \| 'assignment' \| 'derived' }> |
+| `textOfDateColumn` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfDateColumn` | -- | function textOfDateColumn(stored: unknown): string |
+| `textOfDateTimeColumn` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfDateTimeColumn` | -- | function textOfDateTimeColumn(stored: unknown, side: DateTimeSide, inTime: InstantOnSide): string |
+| `textOfValue` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfValue` | -- | function textOfValue(value: unknown): string |
+| `TIME_SHIFT_ENTRY` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#TIME_SHIFT_ENTRY` | -- | const TIME_SHIFT_ENTRY: IconId = 'IC-162' |
+| `TRANSPARENT` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#TRANSPARENT` | -- | const TRANSPARENT = 'transparent' |
+| `TYPED_LAG_FORMATS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#TYPED_LAG_FORMATS` | -- | const TYPED_LAG_FORMATS: readonly number[] = [...LAG_FORMAT_UNITS] |
+| `TYPED_LENGTH_COLUMNS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#TYPED_LENGTH_COLUMNS` | -- | const TYPED_LENGTH_COLUMNS: readonly string[] = ['actualDuration', 'linkLag'] |
+| `UNCHECK_ALL_ENTRY` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#UNCHECK_ALL_ENTRY` | -- | const UNCHECK_ALL_ENTRY: IconId = 'IC-126' |
+| `valueAt` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#valueAt` | -- | function valueAt(settings: DocumentSettings, key: string): unknown |
 | `widthOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#widthOf` | -- | function widthOf(text: string, choices: readonly string[] \| null, labelCoef: number): number |
+| `readOnlySettingsFields` | file only | function | `src/adapter/screen-renderer/read-only-settings-fields.ts#readOnlySettingsFields` | -- | function readOnlySettingsFields(settings: DocumentSettings, schedule: ScheduleData, language: DisplayLanguage): readonly PropertyField[] |
+| `readOnlyWord` | file only | function | `src/adapter/screen-renderer/read-only-settings-fields.ts#readOnlyWord` | -- | function readOnlyWord(part: string, language: DisplayLanguage): string |
 | `RESOURCE_LIST_COLUMNS` | file only | const | `src/adapter/screen-renderer/resource-list.ts#RESOURCE_LIST_COLUMNS` | -- | const RESOURCE_LIST_COLUMNS: readonly string[] = displayWords.resourceListColumns.map((entry) => entry.specTableRowId) |
 | `screenFrameFromRegions` | file only | function | `src/adapter/screen-renderer/screen-frame.ts#screenFrameFromRegions` | -- | function screenFrameFromRegions( regions: ScreenRegions, settings: DocumentSettings, session: ScreenSession, readings: ScreenViewReadings, ): ScreenFrame |
 | `GrabbedWindowName` | file only | type | `src/adapter/screen-renderer/screen-surface.ts#GrabbedWindowName` | -- | type GrabbedWindowName = WindowName \| 'closeOnlyTitledSurface' |
@@ -2243,8 +2323,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withColumnSort` | file only | function | `src/adapter/screen-renderer/table-window.ts#withColumnSort` | -- | function withColumnSort(view: TableView, sort: ColumnSort \| null): TableView |
 | `withShownFilters` | file only | function | `src/adapter/screen-renderer/table-window.ts#withShownFilters` | -- | function withShownFilters(view: TableView, filters: readonly ColumnFilter[]): TableView |
 | `wordOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#wordOf` | -- | function wordOf(held: { readonly [L in DisplayLanguage]: string } \| undefined, language: DisplayLanguage): string |
+| `shownValueOf` | file only | function | `src/adapter/screen-renderer/task-fields.ts#shownValueOf` | -- | function shownValueOf(entity: PanelEntity, column: string, value: unknown): unknown |
+| `taskFields` | file only | function | `src/adapter/screen-renderer/task-fields.ts#taskFields` | -- | function taskFields( schedule: ScheduleData, task: Task, labelCoef: number, language: DisplayLanguage, inTime: InstantOnSide \| null, ): readonly PropertyField[] |
 | `rulerAbbreviationsOf` | file only | function | `src/adapter/screen-renderer/task-group-panel.ts#rulerAbbreviationsOf` | -- | function rulerAbbreviationsOf( regions: ScreenRegions, schedule: ScheduleData, storedSettings: DocumentSettings, language: DisplayLanguage, ): readonly Ruler... |
 | `taskGroupPanelFromSchedule` | file only | function | `src/adapter/screen-renderer/task-group-panel.ts#taskGroupPanelFromSchedule` | -- | function taskGroupPanelFromSchedule( schedule: ScheduleData, storedSettings: DocumentSettings, _selection: Selection, _session: ScreenSession, readings: Scre... |
+| `baseTimeZoneField` | file only | function | `src/adapter/screen-renderer/time-zone-fields.ts#baseTimeZoneField` | -- | function baseTimeZoneField( schedule: ScheduleData, settings: DocumentSettings, screen: ScreenSession['screen'], language: DisplayLanguage, ): PropertyField |
+| `displayTimeZonesFields` | file only | function | `src/adapter/screen-renderer/time-zone-fields.ts#displayTimeZonesFields` | -- | function displayTimeZonesFields(settings: DocumentSettings, language: DisplayLanguage): readonly PropertyField[] |
+| `READOUT_LINE_BREAK` | file only | const | `src/adapter/screen-renderer/time-zone-fields.ts#READOUT_LINE_BREAK` | -- | const READOUT_LINE_BREAK = '\n' |
+| `timeShiftField` | file only | function | `src/adapter/screen-renderer/time-zone-fields.ts#timeShiftField` | -- | function timeShiftField(screen: ScreenSession['screen'], language: DisplayLanguage): PropertyField |
 | `assignmentWords` | file only | function | `src/adapter/screen-renderer/tooltips.ts#assignmentWords` | -- | function assignmentWords(keys: string \| null, press: string \| null, language: DisplayLanguage): string \| null |
 | `baselineHint` | file only | function | `src/adapter/screen-renderer/tooltips.ts#baselineHint` | -- | function baselineHint(baseline: BaselineTask, schedule: ScheduleData \| null, language: DisplayLanguage, times = NO_HINT_TIMES): string |
 | `cursorDateText` | file only | function | `src/adapter/screen-renderer/tooltips.ts#cursorDateText` | -- | function cursorDateText(day: CalendarDay, language: DisplayLanguage): string |
@@ -2266,19 +2352,20 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `anchoredEntry` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#anchoredEntry` | -- | function anchoredEntry( host: Document, item: CommandItem, anchors: Map<string, HTMLElement>, surface?: string, ): HTMLElement |
 | `anchorKey` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#anchorKey` | -- | function anchorKey(anchor: TooltipAnchor): string |
-| `appendAssignment` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#appendAssignment` | -- | function appendAssignment( host: Document, target: HTMLElement, written: string, isWordWrapped: boolean, ): void |
+| `appendAssignment` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#appendAssignment` | -- | function appendAssignment( host: Document, target: HTMLElement, written: string, isWordWrapped: boolean, ): void |
 | `boxStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#boxStyle` | -- | function boxStyle(box: ScreenRect): string |
 | `chromeScaledPx` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#chromeScaledPx` | -- | function chromeScaledPx(px: number): number |
 | `commandEntry` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#commandEntry` | -- | function commandEntry(host: Document, item: CommandItem): HTMLElement |
 | `CONFIRMATION_ANSWER_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#CONFIRMATION_ANSWER_ATTRIBUTE` | -- | const CONFIRMATION_ANSWER_ATTRIBUTE = 'data-confirmation-answer' |
 | `domScreenSurface` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#domScreenSurface` | -- | function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface |
-| `entranceBorderPx` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#entranceBorderPx` | -- | function entranceBorderPx(): number |
-| `entranceGapPx` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#entranceGapPx` | -- | function entranceGapPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number |
-| `entranceOuterHeightPx` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#entranceOuterHeightPx` | -- | function entranceOuterHeightPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number |
-| `entranceOuterWidthPx` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#entranceOuterWidthPx` | -- | function entranceOuterWidthPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number |
-| `entranceStateFill` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#entranceStateFill` | -- | function entranceStateFill(standing: readonly EntranceStateRow[]): string |
-| `entryFaintStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#entryFaintStyle` | -- | function entryFaintStyle(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): string |
-| `entryStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#entryStyle` | -- | function entryStyle(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): string |
+| `dropCueStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#dropCueStyle` | -- | function dropCueStyle(area: ScreenRect): string |
+| `entranceBorderPx` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#entranceBorderPx` | -- | function entranceBorderPx(): number |
+| `entranceGapPx` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#entranceGapPx` | -- | function entranceGapPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number |
+| `entranceOuterHeightPx` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#entranceOuterHeightPx` | -- | function entranceOuterHeightPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number |
+| `entranceOuterWidthPx` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#entranceOuterWidthPx` | -- | function entranceOuterWidthPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number |
+| `entranceStateFill` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#entranceStateFill` | -- | function entranceStateFill(standing: readonly EntranceStateRow[]): string |
+| `entryFaintStyle` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#entryFaintStyle` | -- | function entryFaintStyle(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): string |
+| `entryStyle` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#entryStyle` | -- | function entryStyle(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): string |
 | `fillEntry` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#fillEntry` | -- | function fillEntry( host: Document, entry: HTMLElement, icon: string, aroundTheShape = '', |
 | `HOST_ENTER` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#HOST_ENTER` | -- | const HOST_ENTER = 'Enter' |
 | `IMPORT_REPORT_DISMISS_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#IMPORT_REPORT_DISMISS_ATTRIBUTE` | -- | const IMPORT_REPORT_DISMISS_ATTRIBUTE = 'data-import-report-dismiss' |
@@ -2307,28 +2394,35 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NOTICE_BOX_REASON_SEPARATOR` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#NOTICE_BOX_REASON_SEPARATOR` | -- | const NOTICE_BOX_REASON_SEPARATOR = ' ' |
 | `NOTICE_DISMISS_KEY_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#NOTICE_DISMISS_KEY_ATTRIBUTE` | -- | const NOTICE_DISMISS_KEY_ATTRIBUTE = 'data-notice' |
 | `ORIGIN_MATCH_NOTE_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#ORIGIN_MATCH_NOTE_ATTRIBUTE` | -- | const ORIGIN_MATCH_NOTE_ATTRIBUTE = 'data-origin-match-note' |
-| `pageGroundStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#pageGroundStyle` | PI-38 | 地の色の宣言 |
-| `PAINT` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#PAINT` | -- | const PAINT = |
+| `pageGroundStyle` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#pageGroundStyle` | PI-38 | 地の色の宣言 |
+| `PAINT` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#PAINT` | -- | const PAINT = |
+| `PALETTE_FAINT_CSS` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#PALETTE_FAINT_CSS` | -- | const PALETTE_FAINT_CSS = `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.commandPalette}"]:not(:hover)` + `{opacity:${PALETTE_FAINTNESS};}` export const POINT... |
 | `part` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#part` | -- | function part(host: Document, tag: string, role: string, style: string): HTMLElement |
+| `POINTER_SHAPE_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#POINTER_SHAPE_ATTRIBUTE` | -- | const POINTER_SHAPE_ATTRIBUTE = 'data-pointer-shape-shown' |
+| `POINTER_SHAPE_CSS` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#POINTER_SHAPE_CSS` | -- | const POINTER_SHAPE_CSS = `[${POINTER_SHAPE_ATTRIBUTE}] [data-unit="${UNIT_ROW}"] *{cursor:inherit !important;}` |
 | `REPORT_REASON_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#REPORT_REASON_ATTRIBUTE` | -- | const REPORT_REASON_ATTRIBUTE = 'data-report-reason' |
+| `rippleStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#rippleStyle` | -- | function rippleStyle(ripple: NonNullable<ScreenView['jumpRipple']>, isMonochrome: boolean): string |
 | `ROLE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#ROLE` | -- | const ROLE = |
 | `SCHEDULE_FILTER_BAR_ROLE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#SCHEDULE_FILTER_BAR_ROLE` | -- | const SCHEDULE_FILTER_BAR_ROLE = 'Filtered by Checks Bar' |
 | `SCREEN_COLORS` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#SCREEN_COLORS` | -- | const SCREEN_COLORS: |
-| `SCREEN_Z_ORDER` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#SCREEN_Z_ORDER` | -- | const SCREEN_Z_ORDER: readonly string[] = [ |
-| `SCREEN_Z_ORDER_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#SCREEN_Z_ORDER_ATTRIBUTE` | -- | const SCREEN_Z_ORDER_ATTRIBUTE = 'data-uz' |
+| `SCREEN_Z_ORDER` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#SCREEN_Z_ORDER` | -- | const SCREEN_Z_ORDER: readonly string[] = [ |
+| `SCREEN_Z_ORDER_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#SCREEN_Z_ORDER_ATTRIBUTE` | -- | const SCREEN_Z_ORDER_ATTRIBUTE = 'data-uz' |
 | `ScreenSurfaceWiring` | entry | interface | `src/framework/dom-screen-surface/dom-screen-surface.ts#ScreenSurfaceWiring` | -- | interface ScreenSurfaceWiring |
-| `ScreenTheme` | entry | interface | `src/framework/dom-screen-surface/dom-screen-surface.ts#ScreenTheme` | PI-38 | 型 |
-| `SCROLLBAR_AXIS_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#SCROLLBAR_AXIS_ATTRIBUTE` | -- | const SCROLLBAR_AXIS_ATTRIBUTE = 'data-axis' |
+| `ScreenTheme` | entry | interface | `src/framework/dom-screen-surface/shared-styles-drawing.ts#ScreenTheme` | PI-38 | 型 |
+| `SCROLLBAR_AXIS_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#SCROLLBAR_AXIS_ATTRIBUTE` | -- | const SCROLLBAR_AXIS_ATTRIBUTE = 'data-axis' |
 | `SEARCH_COLUMN_WIDTH_ROWS` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#SEARCH_COLUMN_WIDTH_ROWS` | -- | const SEARCH_COLUMN_WIDTH_ROWS: |
 | `SEPARATE_NOTE_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#SEPARATE_NOTE_ATTRIBUTE` | -- | const SEPARATE_NOTE_ATTRIBUTE = 'data-separate-note' |
-| `showPointerShapeOver` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#showPointerShapeOver` | PI-38 | UI パーツの根にポインターの形を書き、形があるあいだは中の要素にその形を継がせる。 |
-| `STATE_FILLED_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#STATE_FILLED_ATTRIBUTE` | -- | const STATE_FILLED_ATTRIBUTE = 'data-state-filled' |
+| `showPointerShapeOver` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#showPointerShapeOver` | PI-38 | UI パーツの根にポインターの形を書き、形があるあいだは中の要素にその形を継がせる。 |
+| `startJumpRipple` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#startJumpRipple` | -- | function startJumpRipple( host: Document, layer: HTMLElement, ripple: NonNullable<ScreenView['jumpRipple']>, isMonochrome: boolean, ): void |
+| `STATE_FILLED_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#STATE_FILLED_ATTRIBUTE` | -- | const STATE_FILLED_ATTRIBUTE = 'data-state-filled' |
 | `stateGround` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#stateGround` | -- | function stateGround(paint: string, depthTaskGroup: 'S-214' \| 'S-215'): string |
-| `STYLE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#STYLE` | -- | const STYLE = |
+| `STYLE` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#STYLE` | -- | const STYLE = |
 | `TASK_GROUP_CARRIED_MARK` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#TASK_GROUP_CARRIED_MARK` | -- | const TASK_GROUP_CARRIED_MARK = 'data-task-group-carried' |
-| `TASK_GROUP_GRAB_STRIP_MARK` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#TASK_GROUP_GRAB_STRIP_MARK` | -- | const TASK_GROUP_GRAB_STRIP_MARK = 'data-task-group-grab' |
-| `themeStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#themeStyle` | -- | function themeStyle(theme: ScreenTheme): string |
+| `TASK_GROUP_CONTROL_SHOWN_CSS` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#TASK_GROUP_CONTROL_SHOWN_CSS` | -- | const TASK_GROUP_CONTROL_SHOWN_CSS = `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.taskGroupExpander}"],` + `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.tas... |
+| `TASK_GROUP_GRAB_STRIP_MARK` | entry | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#TASK_GROUP_GRAB_STRIP_MARK` | -- | const TASK_GROUP_GRAB_STRIP_MARK = 'data-task-group-grab' |
+| `themeStyle` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#themeStyle` | -- | function themeStyle(theme: ScreenTheme): string |
 | `typefaceStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#typefaceStyle` | -- | function typefaceStyle(): string |
+| `UNIT_ROW` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#UNIT_ROW` | -- | const UNIT_ROW = 'UF-71' |
 | `WindowReaders` | entry | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#WindowReaders` | -- | interface WindowReaders |
 | `appHeaderStyle` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#appHeaderStyle` | -- | function appHeaderStyle(): string |
 | `drawLanguageReading` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#drawLanguageReading` | -- | function drawLanguageReading(host: Document, entry: HTMLElement, language: DisplayLanguage): void |
@@ -2344,11 +2438,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `titleStripWidthStyle` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#titleStripWidthStyle` | -- | function titleStripWidthStyle(brandingSeatPx: number): string |
 | `turnHeaderCommands` | file only | function | `src/framework/dom-screen-surface/app-header-drawing.ts#turnHeaderCommands` | -- | function turnHeaderCommands(commands: HTMLElement, wheel: WheelEvent): void |
 | `WIDEST_ENTRANCE_VAR` | file only | const | `src/framework/dom-screen-surface/app-header-drawing.ts#WIDEST_ENTRANCE_VAR` | -- | const WIDEST_ENTRANCE_VAR = '--grs-widest-entrance' |
-| `colorFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#colorFieldElements` | -- | function colorFieldElements( host: Document, row: string, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, ): readonly HTMLElement[] |
+| `assigneeDropdownElements` | file only | function | `src/framework/dom-screen-surface/assignee-choice-drawing.ts#assigneeDropdownElements` | -- | function assigneeDropdownElements( host: Document, row: string, control: PropertyControl, combo: AssigneeComboOf, typedByRow: Map<string, TextEntryControl> \|... |
+| `colorFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#colorFieldElements` | -- | function colorFieldElements( host: Document, row: string, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, marks: FieldMarks, ): r... |
 | `colorRowNameBasis` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#colorRowNameBasis` | -- | function colorRowNameBasis(): string |
 | `forgetClosedCustomColor` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#forgetClosedCustomColor` | -- | function forgetClosedCustomColor(description: PropertiesPanel): void |
 | `forgetCustomColor` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#forgetCustomColor` | -- | function forgetCustomColor(): void |
-| `swatchFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#swatchFieldElements` | -- | function swatchFieldElements( host: Document, field: PropertyField, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, ): readonly H... |
+| `swatchFieldElements` | file only | function | `src/framework/dom-screen-surface/color-field-drawing.ts#swatchFieldElements` | -- | function swatchFieldElements( host: Document, field: PropertyField, control: PropertyControl, focusByRow: Map<string, TextEntryControl> \| null, marks: FieldM... |
 | `armedLabelStyle` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#armedLabelStyle` | -- | function armedLabelStyle(): string |
 | `fillCommandPalette` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#fillCommandPalette` | -- | function fillCommandPalette(host: Document, layer: Element, palette: CommandPalette \| null, anchors: Map<string, HTMLElement>): HTMLElement \| null |
 | `isPaletteOpenedMinimized` | file only | function | `src/framework/dom-screen-surface/command-palette-drawing.ts#isPaletteOpenedMinimized` | -- | function isPaletteOpenedMinimized( palettePx: PaletteBandPx, bandPx: PaletteBandPx, lanes: PaletteRect, windowPx: PaletteBandPx, sharePercent: number = NOT_S... |
@@ -2371,11 +2466,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `unchosenListOfTick` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#unchosenListOfTick` | -- | function unchosenListOfTick(control: HTMLInputElement \| null, layer: Element): HTMLSelectElement \| null |
 | `CHOSEN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CHOSEN_ATTRIBUTE` | -- | const CHOSEN_ATTRIBUTE = 'data-color-chosen' |
 | `commitOnPress` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#commitOnPress` | -- | function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void |
-| `CONTROL_KEYS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_KEYS` | -- | const CONTROL_KEYS = new WeakMap<object, { row: string; key: PropertyFieldKey }>() |
-| `CONTROL_PICKS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CONTROL_PICKS` | -- | const CONTROL_PICKS = new WeakMap<Element, NonNullable<FieldCommit['pick']>>() |
 | `FIELD_ROW_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#FIELD_ROW_ATTRIBUTE` | -- | const FIELD_ROW_ATTRIBUTE = 'data-field-row' |
-| `fieldEditingOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldEditingOf` | -- | function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) |
+| `fieldEditingOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldEditingOf` | -- | function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, marks: FieldMarks) |
 | `fieldIdentityOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldIdentityOf` | -- | function fieldIdentityOf(row: string, control: PropertyControl): string |
+| `FieldMarks` | file only | interface | `src/framework/dom-screen-surface/field-editing.ts#FieldMarks` | -- | interface FieldMarks |
+| `fieldMarksOf` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#fieldMarksOf` | -- | function fieldMarksOf(): FieldMarks |
 | `HOST_CHANGE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_CHANGE` | -- | const HOST_CHANGE = 'change' |
 | `HOST_CLICK` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#HOST_CLICK` | -- | const HOST_CLICK = 'click' |
 | `isEnterTyped` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#isEnterTyped` | -- | function isEnterTyped(event: Event): boolean |
@@ -2385,8 +2480,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PRESSED_VALUE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#PRESSED_VALUE` | -- | const PRESSED_VALUE = 'true' |
 | `SETTLED_AS_ONE_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#SETTLED_AS_ONE_ATTRIBUTE` | -- | const SETTLED_AS_ONE_ATTRIBUTE = 'data-settled-as-one' |
 | `TextEntryControl` | file only | interface | `src/framework/dom-screen-surface/field-editing.ts#TextEntryControl` | -- | interface TextEntryControl |
-| `TYPED_CONTROLS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#TYPED_CONTROLS` | -- | const TYPED_CONTROLS = new WeakSet<object>() |
-| `TYPED_ROWS` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#TYPED_ROWS` | -- | const TYPED_ROWS = new WeakMap<object, string>() |
 | `HOLIDAY_SETTINGS_TARGET_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/holiday-settings-drawing.ts#HOLIDAY_SETTINGS_TARGET_ATTRIBUTE` | -- | const HOLIDAY_SETTINGS_TARGET_ATTRIBUTE = 'data-holiday-target' |
 | `holidaySettingsWindowPainter` | file only | function | `src/framework/dom-screen-surface/holiday-settings-drawing.ts#holidaySettingsWindowPainter` | -- | function holidaySettingsWindowPainter(host: Document, layer: HTMLElement, fields: HeldSurfaceField) |
 | `confirmationAnswerElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#confirmationAnswerElement` | -- | function confirmationAnswerElement( host: Document, answer: Confirmation['answers'][number], ): HTMLElement |
@@ -2404,14 +2497,20 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `noticeElement` | file only | function | `src/framework/dom-screen-surface/notices-drawing.ts#noticeElement` | -- | function noticeElement(host: Document, notice: Notice): HTMLElement |
 | `helpWindowPainter` | file only | function | `src/framework/dom-screen-surface/open-modals-drawing.ts#helpWindowPainter` | -- | function helpWindowPainter(host: Document, helpLayer: HTMLElement) |
 | `modalElement` | file only | function | `src/framework/dom-screen-surface/open-modals-drawing.ts#modalElement` | -- | function modalElement( host: Document, modal: OpenModal, anchors: Map<string, HTMLElement>, ): DrawnModal |
-| `fieldElement` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#fieldElement` | -- | function fieldElement( host: Document, field: PropertyField, typedByRow: Map<string, TextEntryControl> \| null, ): HTMLElement |
+| `ChoiceLines` | file only | type | `src/framework/dom-screen-surface/properties-panel-drawing.ts#ChoiceLines` | -- | type ChoiceLines = NonNullable<PropertyControl['choiceLines']> |
+| `FIELD_LINE_HEIGHT` | file only | const | `src/framework/dom-screen-surface/properties-panel-drawing.ts#FIELD_LINE_HEIGHT` | -- | const FIELD_LINE_HEIGHT = 1.6 |
+| `fieldElement` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#fieldElement` | -- | function fieldElement( host: Document, field: PropertyField, typedByRow: Map<string, TextEntryControl> \| null, marks: FieldMarks, ): HTMLElement |
+| `fieldSizes` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#fieldSizes` | -- | function fieldSizes(): |
 | `fillPropertiesPanel` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#fillPropertiesPanel` | -- | function fillPropertiesPanel( host: Document, panel: HTMLElement, description: PropertiesPanel, anchors: Map<string, HTMLElement>, typedByRow: Map<string, Te... |
 | `fitPanelFields` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#fitPanelFields` | -- | function fitPanelFields(panel: HTMLElement): void |
+| `markControl` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#markControl` | -- | function markControl(drawn: HTMLElement, control: PropertyControl): void |
 | `markPropertiesPanel` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#markPropertiesPanel` | -- | function markPropertiesPanel(panel: HTMLElement, description: PropertiesPanel): void |
 | `propertiesPanelKeyOf` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#propertiesPanelKeyOf` | -- | function propertiesPanelKeyOf(description: PropertiesPanel \| null): string |
 | `propertiesPanelStyle` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#propertiesPanelStyle` | -- | function propertiesPanelStyle(): string |
+| `propertyControlStyle` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#propertyControlStyle` | -- | function propertyControlStyle(widthInFontSizes: number, sizing: 'fill' \| 'asDate' \| 'date' \| 'keptChoice' = 'fill'): string |
 | `rewritePanelReadouts` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#rewritePanelReadouts` | -- | function rewritePanelReadouts(panel: HTMLElement, description: PropertiesPanel): void |
-| `surfaceFieldElement` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#surfaceFieldElement` | -- | function surfaceFieldElement(host: Document, row: string, control: PropertyControl): HTMLElement |
+| `surfaceFieldElement` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#surfaceFieldElement` | -- | function surfaceFieldElement(host: Document, row: string, control: PropertyControl, marks: FieldMarks): HTMLElement |
+| `TwoLineChoiceOf` | file only | type | `src/framework/dom-screen-surface/properties-panel-drawing.ts#TwoLineChoiceOf` | -- | type TwoLineChoiceOf = { readonly row: string; readonly control: PropertyControl; readonly marks: FieldMarks } |
 | `wheelLinePx` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#wheelLinePx` | -- | function wheelLinePx(wheel: WheelEvent, scroller: HTMLElement): number |
 | `withPropertyLinkJump` | file only | function | `src/framework/dom-screen-surface/properties-panel-drawing.ts#withPropertyLinkJump` | -- | function withPropertyLinkJump(answer: ScreenPart \| null, first: Element \| null): ScreenPart \| null |
 | `fillCappedAppHeader` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#fillCappedAppHeader` | -- | function fillCappedAppHeader(host: Document, header: HTMLElement, items: AppHeaderItems, anchors: Map<string, HTMLElement>): HTMLElement |
@@ -2421,32 +2520,70 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `STARTUP_APP_HEADER_ITEMS` | file only | const | `src/framework/dom-screen-surface/screen-frame-drawing.ts#STARTUP_APP_HEADER_ITEMS` | -- | const STARTUP_APP_HEADER_ITEMS: AppHeaderItems = |
 | `startupAppHeaderHeightPx` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#startupAppHeaderHeightPx` | -- | function startupAppHeaderHeightPx(host: Document, header: HTMLElement, maxHeightPx: number \| undefined): number |
 | `watchAppHeaderHeight` | file only | function | `src/framework/dom-screen-surface/screen-frame-drawing.ts#watchAppHeaderHeight` | -- | function watchAppHeaderHeight(header: HTMLElement, onHeight: (heightPx: number) => void): void |
+| `CELL_PADDING_EM` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#CELL_PADDING_EM` | -- | const CELL_PADDING_EM = 0.25 |
+| `cellStyle` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#cellStyle` | -- | function cellStyle(): string |
+| `COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#COLUMN_ATTRIBUTE` | -- | const COLUMN_ATTRIBUTE = 'data-column' |
 | `ColumnSizing` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#ColumnSizing` | -- | interface ColumnSizing |
-| `columnWidthPx` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#columnWidthPx` | -- | function columnWidthPx(column: SearchColumnView, sizing: ColumnSizing): number |
+| `columnWidthPx` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#columnWidthPx` | -- | function columnWidthPx(column: SearchColumnView, sizing: ColumnSizing): number |
 | `DrawnRow` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnRow` | -- | interface DrawnRow |
 | `DrawnTable` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#DrawnTable` | -- | type DrawnTable = Pick<TableWindowView, 'columns' \| 'rows' \| 'jumpAt' \| 'glyphAt' \| 'showAt' \| 'showHeading' \| 'chosenAt' \| 'fixTable'> |
-| `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterChangeWatch` | -- | function filterChangeWatch( layer: HTMLElement, onChanged: () => void, visibilityColumn: string, listedOf: () => ListedRows \| null = () => null, |
+| `filterChangeWatch` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#filterChangeWatch` | -- | function filterChangeWatch( layer: HTMLElement, onChanged: () => void, visibilityColumn: string, listedOf: () => ListedRows \| null = () => null, |
+| `FILTERED_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#FILTERED_ATTRIBUTE` | -- | const FILTERED_ATTRIBUTE = 'data-filtered-column' |
 | `filterMenuPlaceIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#filterMenuPlaceIn` | -- | function filterMenuPlaceIn(window: Element \| null, column: string): FilterMenuPlace \| null |
+| `FIX_COLUMN_WIDTH_ROWS` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#FIX_COLUMN_WIDTH_ROWS` | -- | const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES } = |
+| `FIX_TABLE_ROLES` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#FIX_TABLE_ROLES` | -- | const FIX_TABLE_ROLES = { proposals: 'Delay Fix Proposals', log: 'Delay Fix Log' } as const |
+| `FIXED_COLUMN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#FIXED_COLUMN_ATTRIBUTE` | -- | const FIXED_COLUMN_ATTRIBUTE = 'data-fixed-column' |
 | `focusSearchWordIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#focusSearchWordIn` | -- | function focusSearchWordIn(panel: HTMLElement): boolean |
-| `measuredWidthFloor` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#measuredWidthFloor` | -- | function measuredWidthFloor(fontPx: number): number |
+| `glyphElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#glyphElement` | -- | function glyphElement(host: Document, glyph: SearchRowView['glyph']): HTMLElement |
+| `headerCellStyle` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#headerCellStyle` | -- | function headerCellStyle(isBordered: boolean): string |
+| `HEADING_LINE_STYLE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#HEADING_LINE_STYLE` | -- | const HEADING_LINE_STYLE = 'display:flex;align-items:center;' |
+| `HEADING_WORD_STYLE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#HEADING_WORD_STYLE` | -- | const HEADING_WORD_STYLE = 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' |
+| `jumpCellStyle` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#jumpCellStyle` | -- | function jumpCellStyle(): string |
+| `measuredWidthFloor` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#measuredWidthFloor` | -- | function measuredWidthFloor(fontPx: number): number |
+| `NO_BORDER_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#NO_BORDER_ATTRIBUTE` | -- | const NO_BORDER_ATTRIBUTE = 'data-no-border' |
+| `PanelDraw` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#PanelDraw` | -- | type PanelDraw = (panel: TableWindowView \| null \| undefined, isChanged: boolean, anchorsOf: () => Map<string, HTMLElement>) => void |
+| `ROW_AT_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#ROW_AT_ATTRIBUTE` | -- | const ROW_AT_ATTRIBUTE = 'data-row-at' |
 | `SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE` | -- | const SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE = 'data-search-comment-box' |
+| `SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE` | -- | const SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE = 'data-search-open-field' |
+| `SEARCH_JUMP_RELATED_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_JUMP_RELATED_ATTRIBUTE` | -- | const SEARCH_JUMP_RELATED_ATTRIBUTE = 'data-search-related' |
 | `SEARCH_JUMP_TASK_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_JUMP_TASK_ATTRIBUTE` | -- | const SEARCH_JUMP_TASK_ATTRIBUTE = 'data-search-task' |
-| `SEARCH_WORD_FIELD_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_WORD_FIELD_ATTRIBUTE` | -- | const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word' |
+| `SEARCH_WORD_FIELD_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-window-reading.ts#SEARCH_WORD_FIELD_ATTRIBUTE` | -- | const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word' |
 | `SEARCH_WORD_ROW` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SEARCH_WORD_ROW` | -- | const SEARCH_WORD_ROW = 'SV-2' |
+| `SearchColumnView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#SearchColumnView` | -- | type SearchColumnView = SearchPanelView['columns'][number] |
 | `searchFilterMenuElement` | file only | function | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#searchFilterMenuElement` | -- | function searchFilterMenuElement( host: Document, menu: SearchFilterMenuView, fontPx: number, anchors: Map<string, HTMLElement>, viewPx: number = Number.POSI... |
 | `searchPanelBoxOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelBoxOf` | -- | function searchPanelBoxOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect |
 | `searchPanelElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelElement` | -- | function searchPanelElement( host: Document, view: TableWindowView, placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing?: ColumnSizi... |
 | `searchPanelFontPxOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelFontPxOf` | -- | function searchPanelFontPxOf(textSizeStep: number, sizes: { readonly [row: string]: number }): number |
 | `searchPanelPainter` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelPainter` | -- | function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_PANEL_IDENTITY, onRowsMoved: () => void = () => un... |
-| `searchTableElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchTableElement` | -- | function searchTableElement( host: Document, view: DrawnTable, fontPx: number, sizing: ColumnSizing = unmeasuredSizing(fontPx), |
+| `searchPanelPlaceOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#searchPanelPlaceOf` | -- | function searchPanelPlaceOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect |
+| `searchTableElement` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#searchTableElement` | -- | function searchTableElement( host: Document, view: DrawnTable, fontPx: number, sizing: ColumnSizing = unmeasuredSizing(fontPx), |
+| `SHOWN_ALL_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#SHOWN_ALL_ATTRIBUTE` | -- | const SHOWN_ALL_ATTRIBUTE = 'data-search-shown-all' |
+| `TABLE_BOX_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#TABLE_BOX_ATTRIBUTE` | -- | const TABLE_BOX_ATTRIBUTE = 'data-table-box' |
+| `TABLE_BOX_STYLE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#TABLE_BOX_STYLE` | -- | const TABLE_BOX_STYLE = 'flex:1;overflow:auto;' |
+| `TABLE_PANE_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#TABLE_PANE_ATTRIBUTE` | -- | const TABLE_PANE_ATTRIBUTE = 'data-table-pane' |
+| `TABLE_PANES` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#TABLE_PANES` | -- | const TABLE_PANES = |
+| `TABLE_STYLE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#TABLE_STYLE` | -- | const TABLE_STYLE = 'border-collapse:collapse;table-layout:fixed;' |
 | `tableBoxIn` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableBoxIn` | -- | function tableBoxIn(window: Element): Element \| null |
-| `tableKeyOf` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableKeyOf` | -- | function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string |
+| `tableKeyOf` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#tableKeyOf` | -- | function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string |
+| `TablePane` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#TablePane` | -- | type TablePane = (typeof TABLE_PANES)[keyof typeof TABLE_PANES] |
+| `tablePaneStyle` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tablePaneStyle` | -- | function tablePaneStyle(pane: TablePane, widthPx: number, heightPx: number): string |
+| `tableRowsKeeper` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#tableRowsKeeper` | -- | function tableRowsKeeper(host: Document, onRowsMoved: () => void) |
 | `TableWindowIdentity` | file only | interface | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowIdentity` | -- | interface TableWindowIdentity |
 | `TableWindowView` | file only | type | `src/framework/dom-screen-surface/search-panel-drawing.ts#TableWindowView` | -- | type TableWindowView = Omit<SearchPanelView, 'table' \| 'rows'> & |
-| `typedWordWatch` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#typedWordWatch` | -- | function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly takeTypedWord: () => string \| null } |
-| `unmeasuredSizing` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#unmeasuredSizing` | -- | function unmeasuredSizing(fontPx: number): ColumnSizing |
+| `typedWordWatch` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#typedWordWatch` | -- | function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly takeTypedWord: () => string \| null } |
+| `UID_JOIN` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#UID_JOIN` | -- | const UID_JOIN = ',' |
+| `unmeasuredSizing` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#unmeasuredSizing` | -- | function unmeasuredSizing(fontPx: number): ColumnSizing |
+| `VISIBILITY_COLUMNS` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#VISIBILITY_COLUMNS` | -- | const VISIBILITY_COLUMNS: readonly string[] = ['SQ-10', 'DT-8', 'RQ-1'] |
+| `VISIBILITY_KEY_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/search-panel-drawing.ts#VISIBILITY_KEY_ATTRIBUTE` | -- | const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key' |
 | `windowStyle` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#windowStyle` | -- | function windowStyle(): string |
 | `wordFieldElement` | file only | function | `src/framework/dom-screen-surface/search-panel-drawing.ts#wordFieldElement` | -- | function wordFieldElement(host: Document, word: string, fontPx: number): HTMLElement |
+| `DROP_CUE_WORDS_STYLE` | file only | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#DROP_CUE_WORDS_STYLE` | -- | const DROP_CUE_WORDS_STYLE = `padding:0.5em 0.75em;background:${PAINT.ground};color:${PAINT.ink};` + `border:1px solid ${PAINT.rule};pointer-events:none;` //... |
+| `EntranceStateRow` | file only | type | `src/framework/dom-screen-surface/shared-styles-drawing.ts#EntranceStateRow` | -- | type EntranceStateRow = (typeof ENTRANCE_STATE_FILL)[number][0] |
+| `glyphStyle` | file only | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#glyphStyle` | -- | function glyphStyle(): string |
+| `hoverCss` | file only | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#hoverCss` | -- | function hoverCss(): string |
+| `markZOrder` | file only | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#markZOrder` | -- | function markZOrder(element: HTMLElement, specTableRowId: string): void |
+| `SCALE_MESSAGE_STYLE` | file only | const | `src/framework/dom-screen-surface/shared-styles-drawing.ts#SCALE_MESSAGE_STYLE` | -- | const SCALE_MESSAGE_STYLE = |
+| `zIndexStyle` | file only | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#zIndexStyle` | -- | function zIndexStyle(specTableRowId: string): string |
 | `ENTRY_ICON_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#ENTRY_ICON_ATTRIBUTE` | -- | const ENTRY_ICON_ATTRIBUTE = 'data-icon' |
 | `FILTER_ENTRY` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FILTER_ENTRY` | -- | const FILTER_ENTRY = 'IC-122' |
 | `FILTER_MENU_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/table-filter-menu-drawing.ts#FILTER_MENU_ATTRIBUTE` | -- | const FILTER_MENU_ATTRIBUTE = 'data-search-filter-menu' |
@@ -2471,10 +2608,25 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rowsShownOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowsShownOf` | -- | function rowsShownOf(heights: RowHeights, first: number, last: number): RowsShown |
 | `rowWindowOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#rowWindowOf` | -- | function rowWindowOf(ways: RowWindowWays) |
 | `unreadRowsOf` | file only | function | `src/framework/dom-screen-surface/table-row-window.ts#unreadRowsOf` | -- | function unreadRowsOf(count: number, guessPx: number): RowHeights |
+| `measureDefaultColumnWidths` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#measureDefaultColumnWidths` | -- | function measureDefaultColumnWidths(host: Document, layer: Element, table: DrawnTable, fontPx: number): ReadonlyMap<string, number> |
+| `rowsPlaced` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#rowsPlaced` | -- | function rowsPlaced(box: Element, shown: RowsShown): void |
+| `rowsRewritten` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#rowsRewritten` | -- | function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void |
+| `visibilityKeyOfRow` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#visibilityKeyOfRow` | -- | function visibilityKeyOfRow(row: DrawnRow): VisibilityKey \| null |
+| `widthOf` | file only | function | `src/framework/dom-screen-surface/table-window-grid-drawing.ts#widthOf` | -- | function widthOf(widths: readonly number[]): number |
+| `drawnWithRowRevealed` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#drawnWithRowRevealed` | -- | function drawnWithRowRevealed(draw: PanelDraw, reveal: (at: number) => void): PanelDraw |
+| `HeldTable` | file only | interface | `src/framework/dom-screen-surface/table-window-reading.ts#HeldTable` | -- | interface HeldTable |
+| `ListedRows` | file only | interface | `src/framework/dom-screen-surface/table-window-reading.ts#ListedRows` | -- | interface ListedRows |
+| `listedRowsOf` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#listedRowsOf` | -- | function listedRowsOf(table: DrawnTable): ListedRows |
+| `panelPlacedOf` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#panelPlacedOf` | -- | function panelPlacedOf(panel: TableWindowView, window: WindowName): PlacedWindow |
+| `placeDrawnPanel` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#placeDrawnPanel` | -- | function placeDrawnPanel( layer: HTMLElement, drawn: HTMLElement, panel: TableWindowView, keepFilterSearch: (menu: TableWindowView['filterMenu']) => void, me... |
+| `redrawInPlace` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#redrawInPlace` | -- | function redrawInPlace( host: Document, drawnPanel: HTMLElement, panel: DrawnTable, box: ScreenRect, table: { readonly fontPx: number; readonly sizing: Colum... |
+| `TableRowsKeeper` | file only | type | `src/framework/dom-screen-surface/table-window-reading.ts#TableRowsKeeper` | -- | type TableRowsKeeper = ReturnType<typeof tableRowsKeeper> |
+| `tableWindowPartAt` | file only | function | `src/framework/dom-screen-surface/table-window-reading.ts#tableWindowPartAt` | -- | function tableWindowPartAt( window: Element \| null, placed: PlacedWindow \| null, asked: PointAsked, role: string, widthFloor: number, ): ScreenPart \| null |
+| `WINDOW_FOCUS` | file only | const | `src/framework/dom-screen-surface/table-window-reading.ts#WINDOW_FOCUS` | -- | const WINDOW_FOCUS = windowFocusOf(FOCUS_MARKS, SEARCH_WORD_FIELD_ATTRIBUTE) |
 | `ADD_CHILD_ROW_ENTRY` | file only | const | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#ADD_CHILD_ROW_ENTRY` | -- | const ADD_CHILD_ROW_ENTRY = 'IC-91' |
 | `DELETE_ROW_ENTRY` | file only | const | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#DELETE_ROW_ENTRY` | -- | const DELETE_ROW_ENTRY = 'IC-82' |
 | `fillTaskGroupGrabCues` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#fillTaskGroupGrabCues` | -- | function fillTaskGroupGrabCues(host: Document, layer: HTMLElement, tree: HTMLElement, panel: TaskGroupPanel): void |
-| `fillTaskGroupTitleTree` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#fillTaskGroupTitleTree` | -- | function fillTaskGroupTitleTree( host: Document, tree: HTMLElement, panel: TaskGroupPanel, anchors: Map<string, HTMLElement>, ): void |
+| `fillTaskGroupTitleTree` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#fillTaskGroupTitleTree` | -- | function fillTaskGroupTitleTree( host: Document, tree: HTMLElement, panel: TaskGroupPanel, anchors: Map<string, HTMLElement>, holds: TaskGroupTitleTreeHolds,... |
 | `foldedTaskGroupCountElement` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#foldedTaskGroupCountElement` | -- | function foldedTaskGroupCountElement(host: Document, count: number, rightPx: string): HTMLElement |
 | `HeadEntries` | file only | interface | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#HeadEntries` | -- | interface HeadEntries |
 | `headEntriesInRunOrder` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#headEntriesInRunOrder` | -- | function headEntriesInRunOrder(entries: HeadEntries): readonly HTMLElement[] |
@@ -2488,14 +2640,27 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskGroupGrabCuesOf` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupGrabCuesOf` | -- | function taskGroupGrabCuesOf(panel: TaskGroupPanel): TaskGroupGrabCues |
 | `taskGroupRowsOf` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupRowsOf` | -- | function taskGroupRowsOf(panel: TaskGroupPanel): TaskGroupPanel |
 | `taskGroupsTopPx` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupsTopPx` | -- | function taskGroupsTopPx(panel: TaskGroupPanel): number \| null |
+| `TaskGroupTitleTreeHolds` | file only | type | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#TaskGroupTitleTreeHolds` | -- | type TaskGroupTitleTreeHolds = WeakMap<HTMLElement, HeldTitleTree> |
+| `taskGroupTitleTreeHoldsOf` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#taskGroupTitleTreeHoldsOf` | -- | function taskGroupTitleTreeHoldsOf(): TaskGroupTitleTreeHolds |
 | `watchTaskGroupLinkDrags` | file only | function | `src/framework/dom-screen-surface/task-group-panel-drawing.ts#watchTaskGroupLinkDrags` | -- | function watchTaskGroupLinkDrags(wiring: Pick<ScreenSurfaceWiring, 'isPressDraggedPast'>): void |
 | `belowReadoutPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#belowReadoutPlace` | -- | function belowReadoutPlace(readout: Box, size: Size, room: Size): { readonly left: number; readonly top: number } |
 | `hyperlinkMarkPartOf` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#hyperlinkMarkPartOf` | -- | function hyperlinkMarkPartOf(first: Element \| null): ScreenPart \| null |
-| `keepTooltipsInside` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#keepTooltipsInside` | -- | function keepTooltipsInside(layer: HTMLElement): void |
+| `keepTooltipsInside` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#keepTooltipsInside` | -- | function keepTooltipsInside(layer: HTMLElement, marks: TooltipMarks): void |
 | `pointTipPlace` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#pointTipPlace` | -- | function pointTipPlace(point: Point, size: Size, room: Size): { readonly left: number; readonly top: number } |
-| `showPointTip` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#showPointTip` | -- | function showPointTip( host: Document, layer: HTMLElement, tip: { readonly lines: readonly string[]; readonly at: Point } \| undefined, tipsLayer?: HTMLElemen... |
+| `showPointTip` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#showPointTip` | -- | function showPointTip( host: Document, layer: HTMLElement, tip: { readonly lines: readonly string[]; readonly at: Point } \| undefined, marks: TooltipMarks, t... |
 | `tooltipAnchorTable` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipAnchorTable` | -- | function tooltipAnchorTable(root: HTMLElement) |
-| `tooltipElement` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipElement` | -- | function tooltipElement( host: Document, tip: Tooltip, anchorFor: (key: string, anchor: TooltipAnchor) => HTMLElement \| undefined, ): HTMLElement |
+| `tooltipElement` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipElement` | -- | function tooltipElement( host: Document, tip: Tooltip, anchorFor: (key: string, anchor: TooltipAnchor) => HTMLElement \| undefined, marks: TooltipMarks, ): HT... |
+| `TooltipMarks` | file only | interface | `src/framework/dom-screen-surface/tooltips-drawing.ts#TooltipMarks` | -- | interface TooltipMarks |
+| `tooltipMarksOf` | file only | function | `src/framework/dom-screen-surface/tooltips-drawing.ts#tooltipMarksOf` | -- | function tooltipMarksOf(): TooltipMarks |
+| `JUMP_RIPPLE_ROLE` | file only | const | `src/framework/dom-screen-surface/transient-cues-drawing.ts#JUMP_RIPPLE_ROLE` | -- | const JUMP_RIPPLE_ROLE = 'Jump Ripple' |
+| `REDUCED_MOTION_QUERY` | file only | const | `src/framework/dom-screen-surface/transient-cues-drawing.ts#REDUCED_MOTION_QUERY` | -- | const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)' |
+| `rippleClipStyle` | file only | function | `src/framework/dom-screen-surface/transient-cues-drawing.ts#rippleClipStyle` | -- | function rippleClipStyle(within: ScreenRect): string |
+| `showDropCue` | file only | function | `src/framework/dom-screen-surface/transient-cues-drawing.ts#showDropCue` | -- | function showDropCue(host: Document, layer: HTMLElement, cue: ScreenView['dropCue']): void |
+| `showJumpRipple` | file only | function | `src/framework/dom-screen-surface/transient-cues-drawing.ts#showJumpRipple` | -- | function showJumpRipple(host: Document, layer: HTMLElement, ripple: ScreenView['jumpRipple'], isMonochrome: boolean): void |
+| `showUnpressableWords` | file only | function | `src/framework/dom-screen-surface/transient-cues-drawing.ts#showUnpressableWords` | -- | function showUnpressableWords( host: Document, scaleMessageLayer: HTMLElement, pointLayers: { readonly readout: HTMLElement; readonly tips: HTMLElement; read... |
+| `closedFieldOf` | file only | function | `src/framework/dom-screen-surface/two-line-choice-drawing.ts#closedFieldOf` | -- | function closedFieldOf(host: Document, row: string, control: PropertyControl, words: HTMLElement): HTMLElement |
+| `LINES_PER_CHOICE` | file only | const | `src/framework/dom-screen-surface/two-line-choice-drawing.ts#LINES_PER_CHOICE` | -- | const LINES_PER_CHOICE = 2 |
+| `twoLineChoiceElement` | file only | function | `src/framework/dom-screen-surface/two-line-choice-drawing.ts#twoLineChoiceElement` | -- | function twoLineChoiceElement(host: Document, drawnFor: TwoLineChoiceOf, choiceLines: ChoiceLines): HTMLElement |
 | `atNextPaint` | file only | function | `src/framework/dom-screen-surface/window-frame-drawing.ts#atNextPaint` | -- | function atNextPaint(read: PaintRead): void |
 | `PaintRead` | file only | type | `src/framework/dom-screen-surface/window-frame-drawing.ts#PaintRead` | -- | type PaintRead = () => (() => void) \| void |
 | `PlacedWindow` | file only | interface | `src/framework/dom-screen-surface/window-frame-drawing.ts#PlacedWindow` | -- | interface PlacedWindow |
@@ -2905,4 +3070,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1310 name(s) leave through a public entry (680 of them published by table T-064), 1320 more are exported by a file and not by its entry.
+Totals: 1318 name(s) leave through a public entry (680 of them published by table T-064), 1477 more are exported by a file and not by its entry.

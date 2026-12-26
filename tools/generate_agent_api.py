@@ -74,6 +74,8 @@ NUMBER_LISTS = ('readonly number[]', 'number[]')
 STRING_LISTS = ('readonly string[]', 'string[]')
 PRIMITIVE_SCHEMAS = {'string': 'string', 'number': 'number', 'boolean': 'boolean'}
 STRING_LITERAL = re.compile(r"^'([^']*)'$")
+# A list of a named type, `readonly Name[]` (CR-919, AG-15: the part names of readDocument and readDelayDiagnosis).
+NAMED_LIST = re.compile(r'^(?:readonly )?([A-Za-z_$][A-Za-z0-9_$]*)\[\]$')
 # An alternative of a union longer than this is printed one field per line.
 LINE_WIDTH = 100
 # CR-796: a description an MCP client reads names no row of the specification
@@ -120,6 +122,59 @@ def load():
         stop('%s does not match %s: %s' % (REL_REVISIONS, REL_REVISIONS_SCHEMA, problems[0].message))
     doc['lowerBounds'] = lower_bounds(revisions['revisions'], doc['version'])
     return doc
+
+
+# CR-919 (AG-15): the parts readDelayDiagnosis and readDocument always keep, so no part name names them.
+DIAGNOSIS_ALWAYS_KEPT = ('isDiagnosed', 'statusDate', 'unreliableCount')
+DOCUMENT_ALWAYS_KEPT = ('$schema', 'grsJsonVersion', 'writerBuiltAt', 'documentStamp', 'project',
+                        'scheduleDataTimeZone', 'scheduleData')
+PART_NAMES_ARGUMENT = 'parts'
+REL_DOCUMENT_SCHEMA = 'docs/spec/_source/grs-document.schema.json'
+
+
+def part_names_of(member, unions):
+    """The values of the union a member's `parts` argument lists, or None when it has none.
+
+    @purity pure
+    """
+    for one in member['arguments']:
+        if one['name'] == PART_NAMES_ARGUMENT:
+            listed = NAMED_LIST.match(one['type'])
+            return list(unions.get(listed.group(1), [])) if listed else []
+    return None
+
+
+def expected_part_names(member_name, doc, document_schema):
+    """The part names a member must list: the keys of its answer it does not always keep.
+
+    readDelayDiagnosis lists the fields of DelayDiagnosisReport; readDocument lists the root keys
+    and the scheduleData keys of GRS JSON, in their order.
+
+    @purity pure
+    """
+    if member_name == 'readDelayDiagnosis':
+        report = [row for row in doc['values']['rows'] if row['name'] == 'DelayDiagnosisReport'][0]
+        return [one['name'] for one in report['fields'] if one['name'] not in DIAGNOSIS_ALWAYS_KEPT]
+    root = list(document_schema['properties'])
+    schedule = list(document_schema['properties']['scheduleData'].get('properties', {}))
+    return [name for name in root + schedule if name not in DOCUMENT_ALWAYS_KEPT]
+
+
+def check_part_names(doc):
+    """Stop when the part names of a member's `parts` argument are not the keys its answer can drop.
+
+    @purity non-pure
+    """
+    document_schema = json.load(io.open(path_of(REL_DOCUMENT_SCHEMA), encoding='utf-8'))
+    unions = literal_unions(doc)
+    for member in doc['members']['rows']:
+        listed = part_names_of(member, unions)
+        if listed is None:
+            continue
+        expected = expected_part_names(member['name'], doc, document_schema)
+        if listed != expected:
+            stop('%s %s: the parts argument lists %s; the answer can drop %s, in this order (AG-15)'
+                 % (member['id'], member['name'], listed, expected))
 
 
 # The Agent API version restarted at 1.0.0 (JDG-4698); a bound no row raises is 1.0.0 (CR-905 12.3).
@@ -198,12 +253,13 @@ def string_literals(type_text):
     return values
 
 
-def mcp_value_schema(type_text, where):
+def mcp_value_schema(type_text, where, unions=None):
     """The MCP input schema of one argument type (design-mcp-relay.md 3.1).
 
     `string`, `number` and `boolean` map to themselves, a list of numbers to
-    an array of numbers, a union of string literals to a string enum, and a
-    named type to an object.
+    an array of numbers, a union of string literals to a string enum, a list of
+    a table T-400 union of string literals (`unions`, by name) to an array of
+    that enum, and a named type to an object.
 
     ⛔ NEVER oneOf, anyOf or a list of types (AG-12 (8)) -- the MCP client
     drops them, so a type that needs one (`X | null`) stops here.
@@ -216,6 +272,9 @@ def mcp_value_schema(type_text, where):
         return {'type': 'array', 'items': {'type': 'number'}}
     if type_text in STRING_LISTS:
         return {'type': 'array', 'items': {'type': 'string'}}
+    listed = NAMED_LIST.match(type_text)
+    if listed and listed.group(1) in (unions or {}):
+        return {'type': 'array', 'items': {'type': 'string', 'enum': list(unions[listed.group(1)])}}
     values = string_literals(type_text)
     if values:
         return {'type': 'string', 'enum': values}
@@ -248,16 +307,34 @@ def english(cell, where):
     return text
 
 
-def mcp_input_schema(member):
+def literal_unions(doc):
+    """Each table T-400 union whose alternatives are all string literals -> its values.
+
+    @purity pure
+    """
+    found = {}
+    for row in doc['values']['rows']:
+        if row.get('shape') != 'union':
+            continue
+        if any('type' not in one for one in row['variants']):
+            continue
+        values = string_literals(' | '.join(one['type'] for one in row['variants']))
+        if values:
+            found[row['name']] = values
+    return found
+
+
+def mcp_input_schema(member, doc=None):
     """The MCP tool input of one member: its arguments, but a member with
     MCP-only keys takes those instead (AG-12 (5)), each with its meaning.
 
     @purity pure
     """
     keys = member.get('mcpOnlyKeys', member['arguments'])
+    unions = literal_unions(doc) if doc is not None else {}
     properties = {}
     for one in keys:
-        schema = mcp_value_schema(one['type'], '%s %s' % (member['id'], one['name']))
+        schema = mcp_value_schema(one['type'], '%s %s' % (member['id'], one['name']), unions)
         schema['description'] = english(one['meaning'], '%s %s' % (member['id'], one['name']))
         properties[one['name']] = schema
     return {'type': 'object', 'properties': properties}
@@ -519,6 +596,7 @@ def main():
     @purity non-pure
     """
     doc = load()
+    check_part_names(doc)
     drifted = []
     for rel, region_of in UNITS:
         text = io.open(path_of(rel), encoding='utf-8', newline='').read()

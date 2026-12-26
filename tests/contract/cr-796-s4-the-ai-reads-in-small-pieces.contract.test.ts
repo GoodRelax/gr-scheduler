@@ -41,7 +41,7 @@ const HISTORY_LIMITS = {
   maxSteps: NOT_STORED_LIMITS['S-94'],
   maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
 }
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 // Why: the calls under test take optional trailing arguments in the spec; typed loosely so the file compiles either way.
 interface Reader {
@@ -94,6 +94,7 @@ function wiringFor(state: State, writerName: string): AgentApiWiring {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName,
     schemaVersion: String(TEMPLATE['grsJsonVersion']),

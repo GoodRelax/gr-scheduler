@@ -782,8 +782,13 @@ interface HeldTitleTree {
   readonly abbreviations: { readonly key: string; readonly element: HTMLElement }[]
 }
 
-// Why: per tree element, so two surfaces never share rows.
-const heldTitleTrees = new WeakMap<HTMLElement, HeldTitleTree>()
+// Why: one table per surface (RVF-51), made by domScreenSurface; keyed by the tree element, so two trees never share rows.
+export type TaskGroupTitleTreeHolds = WeakMap<HTMLElement, HeldTitleTree>
+
+/** @purity pure */
+export function taskGroupTitleTreeHoldsOf(): TaskGroupTitleTreeHolds {
+  return new WeakMap()
+}
 
 // Why: the box only places the row; theme and sizes stay out, as the row paints var(--gr-*) and fixed T-206 sizes.
 /** @purity pure */
@@ -871,10 +876,11 @@ export function fillTaskGroupTitleTree(
   tree: HTMLElement,
   panel: TaskGroupPanel,
   anchors: Map<string, HTMLElement>,
+  holds: TaskGroupTitleTreeHolds,
 ): void {
-  const found = heldTitleTrees.get(tree)
+  const found = holds.get(tree)
   const held: HeldTitleTree = found !== undefined && found.host === host ? found : { host, rows: new Map(), gridLines: [], abbreviations: [] }
-  heldTitleTrees.set(tree, held)
+  holds.set(tree, held)
   const kept = new Map<string, HeldTitleRow>()
   const drawn: HTMLElement[] = []
   for (const title of panel.pinnedTitles) drawn.push(shownTitleRow(host, held, kept, title, true, anchors))

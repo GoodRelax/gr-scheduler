@@ -10,7 +10,6 @@ import type {
   PropertyField,
   ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { ASSIGNEE_LIST_SEPARATOR } from '../../adapter/screen-renderer/screen-renderer'
 import {
   HOST_ENTER,
   NOT_STORED_PROPERTY_FIELD_SIZES,
@@ -18,30 +17,23 @@ import {
   PAINT,
   STYLE,
   anchoredEntry,
-  commandEntry,
   made,
 } from './dom-screen-surface'
 import { colorFieldElements, colorRowNameBasis, forgetClosedCustomColor, forgetCustomColor, swatchFieldElements } from './color-field-drawing'
-import type { TextEntryControl } from './field-editing'
 import {
-  CONTROL_KEYS,
-  CONTROL_PICKS,
+  type FieldMarks,
+  type TextEntryControl,
   FIELD_ROW_ATTRIBUTE,
-  HOST_CHANGE,
-  HOST_CLICK,
   SETTLED_AS_ONE_ATTRIBUTE,
-  TYPED_CONTROLS,
-  TYPED_ROWS,
   commitOnPress,
-  fieldIdentityOf,
-  isEnterTyped,
   letGoOnChange,
-  markChosen,
 } from './field-editing'
+import { assigneeDropdownElements } from './assignee-choice-drawing'
+import { twoLineChoiceElement } from './two-line-choice-drawing'
 
 // Spec: IMPS-30
 /** @purity pure */
-function fieldSizes(): {
+export function fieldSizes(): {
   readonly controlMinHeight: number
   readonly colorMinHeight: number
   readonly namePercent: number
@@ -89,7 +81,7 @@ function propertyWayOutStyle(): string {
   )
 }
 
-const FIELD_LINE_HEIGHT = 1.6
+export const FIELD_LINE_HEIGHT = 1.6
 
 // Spec: IMPS-33, IMPS-105
 /** @purity pure */
@@ -139,10 +131,9 @@ function propertyControlsStyle(): string {
 }
 
 // Spec: IMPS-43, IMPS-50, IMPS-66, PR-5, S-589, S-590, IMPS-52
-// Why: a date or a choice from a fixed list never shrinks below the host's own drawing of it (JDG-2046, JDG-2098):
-// the em floor alone falls short where the host raises small text to its least size.
+// Why: a date or fixed-list choice keeps the host's drawn width (JDG-2046, JDG-2098); the host raises small text.
 /** @purity pure */
-function propertyControlStyle(widthInFontSizes: number, sizing: 'fill' | 'asDate' | 'date' | 'keptChoice' = 'fill'): string {
+export function propertyControlStyle(widthInFontSizes: number, sizing: 'fill' | 'asDate' | 'date' | 'keptChoice' = 'fill'): string {
   const flex = {
     fill: 'flex:1;',
     asDate: `flex:0 1 auto;width:${widthInFontSizes}em;`,
@@ -191,7 +182,7 @@ function sizingOf(control: PropertyControl): 'fill' | 'asDate' | 'date' | 'keptC
 
 // Spec: MH-1, MH-2, PR-8, IN-3
 /** @purity non-pure */
-function markControl(drawn: HTMLElement, control: PropertyControl): void {
+export function markControl(drawn: HTMLElement, control: PropertyControl): void {
   if (control.hint !== undefined) drawn.setAttribute('title', control.hint)
   if (control.isDisabled === true) drawn.setAttribute('disabled', 'true')
 }
@@ -253,8 +244,7 @@ const SINGLE_LINE_ROWS = 1
 const LINE_BREAKS = /[\r\n]+/g
 
 // Spec: IMPS-55, IMPS-56, IMPS-57
-// Trap: no min-width from widthInFontSizes: FR-006 exempts these kinds from the room rule, and a
-// floor wider than the panel pushes the field out past its right edge.
+// Trap: no widthInFontSizes floor (FR-006 exempts these kinds); a floor wider than the panel pushes the field out.
 /** @purity pure */
 function propertyWrappingStyle(): string {
   return (
@@ -316,8 +306,7 @@ function watchWrappingField(field: Element, isSingleLine: boolean): void {
   if (typeof field.addEventListener !== 'function') return
   field.addEventListener('input', /** @purity non-pure */ () => {
     const typed = field as Partial<HTMLTextAreaElement>
-    // Why: a paste into a one-line value drops its breaks, as a text input does; wrapping itself
-    // never writes a break into the value (FR-006).
+    // Why: a paste into a one-line value drops its breaks, as a text input does; wrapping writes none (FR-006).
     if (isSingleLine && typeof typed.value === 'string') {
       const joined = typed.value.replace(LINE_BREAKS, '')
       if (joined !== typed.value) typed.value = joined
@@ -341,6 +330,7 @@ function controlElement(
   row: string,
   control: PropertyControl,
   typedByRow: Map<string, TextEntryControl> | null,
+  marks: FieldMarks,
 ): HTMLElement {
   const isSizedAsDate = control.isSizedAsDate === true
   const tag = isSizedAsDate ? 'input' : CONTROL_TAG[control.kind]
@@ -374,9 +364,9 @@ function controlElement(
     fillTypedValue(drawn, control)
   }
 
-  CONTROL_KEYS.set(drawn, { row, key: control.key })
+  marks.controlKeys.set(drawn, { row, key: control.key })
   if (IS_KIND_TYPED_INTO[control.kind]) {
-    TYPED_CONTROLS.add(drawn)
+    marks.typedControls.add(drawn)
     holdTypedEntry(typedByRow, row, control, drawn)
   }
   return drawn as HTMLElement
@@ -384,8 +374,8 @@ function controlElement(
 
 // Spec: T-016, IN-6
 /** @purity non-pure */
-export function surfaceFieldElement(host: Document, row: string, control: PropertyControl): HTMLElement {
-  return controlElement(host, row, control, null)
+export function surfaceFieldElement(host: Document, row: string, control: PropertyControl, marks: FieldMarks): HTMLElement {
+  return controlElement(host, row, control, null, marks)
 }
 
 // Spec: IMPS-58, T-016
@@ -466,7 +456,7 @@ function optionElement(host: Document, value: string, choice: string): HTMLEleme
 
 // Spec: FX-7
 /** @purity non-pure */
-function pressElement(host: Document, row: string, control: PropertyControl, word: string): HTMLElement {
+function pressElement(host: Document, row: string, control: PropertyControl, word: string, marks: FieldMarks): HTMLElement {
   const entry = made(host, 'button', 'font:inherit;flex:none;')
   entry.setAttribute('type', 'button')
   entry.setAttribute('data-field-row', row)
@@ -475,284 +465,9 @@ function pressElement(host: Document, row: string, control: PropertyControl, wor
   entry.setAttribute('value', control.text)
   ;(entry as HTMLButtonElement).value = control.text
   markControl(entry, control)
-  CONTROL_KEYS.set(entry, { row, key: control.key })
+  marks.controlKeys.set(entry, { row, key: control.key })
   commitOnPress(entry, forgetCustomColor)
   return entry
-}
-
-// Why: the open list, its narrowing and order outlive the redraw after each check; the filter regains the focus.
-const openAssigneeList: { identity: string | null; typed: string; isDescending: boolean; isFilterRefocused: boolean } = {
-  identity: null,
-  typed: '',
-  isDescending: false,
-  isFilterRefocused: false,
-}
-
-type AssigneeComboOf = NonNullable<PropertyControl['assignee']>
-
-const ASSIGNEE_FIELD_ATTRIBUTE = 'data-assignee-field'
-const ASSIGNEE_LIST_ATTRIBUTE = 'data-assignee-list'
-const ASSIGNEE_PERSON_ATTRIBUTE = 'data-assignee-person'
-const ASSIGNEE_ADD_ATTRIBUTE = 'data-assignee-add'
-
-/** @purity pure */
-function assigneeListStyle(): string {
-  return (
-    `flex:1 1 100%;display:flex;flex-direction:column;border:1px solid ${PAINT.rule};` +
-    `background:${PAINT.ground};color:${PAINT.ink};`
-  )
-}
-
-// Spec: AS-5, S-607
-/** @purity pure */
-function assigneeItemsStyle(): string {
-  const height = NOT_STORED_PROPERTY_FIELD_SIZES['S-607'] * LINES_PER_CHOICE * FIELD_LINE_HEIGHT
-  return `display:flex;flex-direction:column;max-height:${height}em;overflow-y:auto;`
-}
-
-// Why: preventDefault keeps the focus where it is; stopPropagation keeps the press from settle-on-press-outside.
-/** @purity non-pure */
-function onPressHeld(element: HTMLElement, act: () => void): void {
-  element.addEventListener('pointerdown', /** @purity non-pure */ (event: Event) => {
-    event.preventDefault()
-    event.stopPropagation()
-    act()
-  })
-}
-
-// Spec: AS-5, AS-7, IC-125, IC-126
-// Why: one carrier writes, as a list choice does; the filter lets go first, or the held field stops the redraw (MH-2).
-/** @purity non-pure */
-function commitAssignee(carrier: HTMLElement, filter: HTMLInputElement, write: { readonly key: PropertyControl['key']; readonly text: string; readonly pick: AssigneePick }): void {
-  const isFocused = filter.ownerDocument.activeElement === filter
-  openAssigneeList.isFilterRefocused = isFocused
-  if (isFocused) filter.blur()
-  ;(carrier as HTMLButtonElement).value = write.text
-  CONTROL_KEYS.set(carrier, { row: carrier.getAttribute(FIELD_ROW_ATTRIBUTE) ?? '', key: write.key })
-  CONTROL_PICKS.set(carrier, write.pick)
-  carrier.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
-}
-
-type AssigneePick = NonNullable<ReturnType<typeof CONTROL_PICKS.get>>
-
-/** @purity pure */
-function seatedKeyOf(control: PropertyControl, resourceUid: number | null): PropertyControl['key'] {
-  return { ...(control.key as Extract<PropertyControl['key'], { holder: 'assignment' }>), resourceUid }
-}
-
-// Spec: AS-5, AS-7, AS-10, IMPS-64
-/** @purity non-pure */
-function assigneeItemElement(
-  host: Document,
-  candidate: ReturnType<AssigneeComboOf['candidatesOf']>[number],
-  isSeated: boolean,
-  press: () => void,
-): HTMLElement {
-  // Why: a div, not a label: a label would flip its own check and raise a change of its own.
-  const item = made(host, 'div', `display:flex;align-items:center;gap:${fieldSizes().nameGap}px;cursor:default;padding:0 0.25em;`)
-  const check = made(host, 'input', 'margin:0;flex:none;pointer-events:none;')
-  check.setAttribute('type', 'checkbox')
-  check.setAttribute('tabindex', '-1')
-  ;(check as HTMLInputElement).checked = isSeated
-  const word = made(host, 'span', 'overflow-wrap:anywhere;')
-  word.textContent = candidate.word
-  item.append(check, word)
-  item.setAttribute(candidate.pick === 'add' ? ASSIGNEE_ADD_ATTRIBUTE : ASSIGNEE_PERSON_ATTRIBUTE, candidate.value)
-  onPressHeld(item, press)
-  return item
-}
-
-// Spec: AS-5, AS-7, AS-10, IC-123, IC-124
-/** @purity non-pure */
-function drawAssigneeItems(
-  host: Document,
-  items: HTMLElement,
-  control: PropertyControl,
-  combo: AssigneeComboOf,
-  send: (key: PropertyControl['key'], text: string, pick: AssigneePick) => void,
-): void {
-  const candidates = combo.candidatesOf(openAssigneeList.typed, openAssigneeList.isDescending)
-  items.replaceChildren(...candidates.map(/** @purity non-pure */ (one) => {
-    const uid = Number(one.value)
-    const isSeated = one.pick === 'candidate' && combo.seated.includes(uid)
-    return assigneeItemElement(host, one, isSeated, /** @purity non-pure */ () => {
-      if (one.pick === 'add') send(seatedKeyOf(control, null), one.value, 'add')
-      else if (isSeated) send(seatedKeyOf(control, uid), UNASSIGN_TOKEN, 'candidate')
-      else send(seatedKeyOf(control, null), one.value, 'candidate')
-    })
-  }))
-}
-
-const UNASSIGN_TOKEN = '-'
-
-// Spec: AS-5, IC-123, IC-124, IC-125, IC-126
-/** @purity non-pure */
-function assigneeHeadElement(
-  host: Document,
-  combo: AssigneeComboOf,
-  redraw: () => void,
-  sendList: (pick: 'all' | 'none') => void,
-): HTMLElement {
-  const checks = combo.checkEntries.map(/** @purity non-pure */ (item, at) => {
-    const entry = commandEntry(host, item)
-    onPressHeld(entry, () => sendList(at === 0 ? 'all' : 'none'))
-    return entry
-  })
-  const sorts = combo.sortEntries.map(/** @purity non-pure */ (item, at) => {
-    const entry = commandEntry(host, { ...item, isPressed: (at === 1) === openAssigneeList.isDescending })
-    onPressHeld(entry, /** @purity non-pure */ () => {
-      openAssigneeList.isDescending = at === 1
-      redraw()
-    })
-    return entry
-  })
-  const head = made(host, 'div', `display:flex;flex-wrap:wrap;gap:${fieldSizes().nameGap}px;`)
-  head.append(...checks, ...sorts)
-  return head
-}
-
-// Spec: AS-5, AS-8, SV-4
-/** @purity non-pure */
-function onAssigneeFilterKey(event: Event, combo: AssigneeComboOf, check: (uid: number) => void): void {
-  if (!isEnterTyped(event)) return
-  event.preventDefault()
-  event.stopPropagation()
-  const typed = openAssigneeList.typed.trim()
-  const named = combo.people.find((one) => one.name === typed)
-  if (named !== undefined && !combo.seated.includes(named.uid)) check(named.uid)
-}
-
-// Spec: AS-5, IC-125, IC-126
-/** @purity pure */
-function shownUidsOf(combo: AssigneeComboOf, isSeated: boolean): string {
-  return combo
-    .candidatesOf(openAssigneeList.typed, openAssigneeList.isDescending)
-    .filter((one) => one.pick === 'candidate' && combo.seated.includes(Number(one.value)) === isSeated)
-    .map((one) => one.value)
-    .join(ASSIGNEE_LIST_SEPARATOR)
-}
-
-// Spec: AS-5, SV-4
-/** @purity non-pure */
-function assigneeFilterOf(host: Document, row: string, control: PropertyControl): HTMLInputElement {
-  const filter = made(host, 'input', propertyControlStyle(control.widthInFontSizes)) as HTMLInputElement
-  filter.setAttribute('type', 'text')
-  filter.setAttribute('data-assignee-filter', row)
-  filter.value = openAssigneeList.typed
-  // Why: a text entry (T-292): while it holds the focus its keys are its own, not the single-key shortcuts.
-  TYPED_CONTROLS.add(filter)
-  TYPED_ROWS.set(filter, row)
-  return filter
-}
-
-// Spec: AS-5, AS-7, AS-10, IC-123, IC-124, IC-125, IC-126
-/** @purity non-pure */
-function assigneeListElement(
-  host: Document,
-  parts: { readonly row: string; readonly control: PropertyControl; readonly combo: AssigneeComboOf },
-  filter: HTMLInputElement,
-  carrier: HTMLElement,
-): HTMLElement {
-  const { row, control, combo } = parts
-  const list = made(host, 'div', assigneeListStyle())
-  list.setAttribute(ASSIGNEE_LIST_ATTRIBUTE, row)
-  const items = made(host, 'div', assigneeItemsStyle())
-  const send = (key: PropertyControl['key'], text: string, pick: AssigneePick): void =>
-    commitAssignee(carrier, filter, { key, text, pick })
-  const redraw = (): void => drawAssigneeItems(host, items, control, combo, send)
-  /** @purity non-pure */
-  const sendList = (pick: 'all' | 'none'): void => {
-    const uids = shownUidsOf(combo, pick === 'none')
-    if (uids !== '') send(seatedKeyOf(control, null), uids, pick)
-  }
-  filter.addEventListener('input', /** @purity non-pure */ () => {
-    openAssigneeList.typed = filter.value
-    redraw()
-  })
-  filter.addEventListener('keydown', (event: Event) =>
-    onAssigneeFilterKey(event, combo, (uid) => send(seatedKeyOf(control, null), String(uid), 'candidate')),
-  )
-  list.append(filter, assigneeHeadElement(host, combo, redraw, sendList), items)
-  redraw()
-  return list
-}
-
-// Spec: AS-1, AS-5, FR-059, AS-13, IMPS-63, IMPS-65
-/** @purity non-pure */
-function assigneeDropdownElements(
-  host: Document,
-  row: string,
-  control: PropertyControl,
-  combo: AssigneeComboOf,
-  typedByRow: Map<string, TextEntryControl> | null,
-): readonly HTMLElement[] {
-  const identity = fieldIdentityOf(row, control)
-  const field = made(host, 'span', 'display:flex;flex-direction:column;flex:1 1 100%;min-width:0;')
-  field.setAttribute(ASSIGNEE_FIELD_ATTRIBUTE, row)
-  const word = made(host, 'span', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;')
-  word.textContent = combo.fieldWord
-  const shown = closedFieldOf(host, row, control, word)
-  const carrier = made(host, 'button', 'display:none;')
-  carrier.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-  const filter = assigneeFilterOf(host, row, control)
-  const isOpen = (): boolean => field.querySelector(`[${ASSIGNEE_LIST_ATTRIBUTE}]`) !== null
-  /** @purity non-pure */
-  const open = (): void => {
-    if (isOpen()) return
-    if (openAssigneeList.identity !== identity) Object.assign(openAssigneeList, { typed: '', isDescending: false })
-    openAssigneeList.identity = identity
-    filter.value = openAssigneeList.typed
-    field.append(assigneeListElement(host, { row, control, combo }, filter, carrier))
-    closeAssigneeOnPressElsewhere(host, field)
-  }
-  holdAssigneeFocus(filter, open, typedByRow, row)
-  field.append(shown, carrier)
-  if (openAssigneeList.identity === identity) open()
-  if (openAssigneeList.isFilterRefocused && isOpen()) refocusAssigneeFilter(filter)
-  shown.addEventListener(HOST_CLICK, () => (isOpen() ? closeAssigneeList(field) : open()))
-  return [field]
-}
-
-// Why: AS-1 focuses the row's typed entry; the filter is that entry, so its focus opens the list first.
-/** @purity non-pure */
-function holdAssigneeFocus(
-  filter: HTMLInputElement,
-  open: () => void,
-  typedByRow: Map<string, TextEntryControl> | null,
-  row: string,
-): void {
-  const focusFilter = filter.focus.bind(filter)
-  filter.focus = /** @purity non-pure */ (options?: FocusOptions): void => {
-    open()
-    focusFilter(options)
-  }
-  typedByRow?.set(row, filter)
-}
-
-/** @purity non-pure */
-function refocusAssigneeFilter(filter: HTMLInputElement): void {
-  openAssigneeList.isFilterRefocused = false
-  queueMicrotask(/** @purity non-pure */ () => {
-    if (filter.isConnected) filter.focus()
-  })
-}
-
-/** @purity non-pure */
-function closeAssigneeList(field: HTMLElement): void {
-  Object.assign(openAssigneeList, { identity: null, typed: '', isDescending: false, isFilterRefocused: false })
-  field.querySelector(`[${ASSIGNEE_LIST_ATTRIBUTE}]`)?.remove()
-}
-
-// Why: a field the panel has since redrawn lets go of the listener.
-/** @purity non-pure */
-function closeAssigneeOnPressElsewhere(host: Document, field: HTMLElement): void {
-  /** @purity non-pure */
-  const onPress = (event: Event): void => {
-    if (field.isConnected && field.contains(event.target as Node)) return
-    host.removeEventListener('pointerdown', onPress, true)
-    if (field.isConnected) closeAssigneeList(field)
-  }
-  host.addEventListener('pointerdown', onPress, true)
 }
 
 const LINK_TASK_ATTRIBUTE = 'data-link-task-uid'
@@ -801,7 +516,7 @@ function linkTailElements(host: Document, control: PropertyControl): readonly HT
 
 // Spec: PTL-15, PTL-16, PTL-17, PR-37, PR-38, CM-105, SQ-1, S-503, FR-006, IMPS-1418
 /** @purity non-pure */
-function linkFieldElements(host: Document, row: string, control: PropertyControl, link: NonNullable<PropertyControl['link']>): readonly HTMLElement[] {
+function linkFieldElements(host: Document, row: string, control: PropertyControl, link: NonNullable<PropertyControl['link']>, marks: FieldMarks): readonly HTMLElement[] {
   const name = made(host, 'span', propertyLinkStyle())
   name.textContent = control.text
   name.setAttribute(FIELD_ROW_ATTRIBUTE, row)
@@ -817,7 +532,7 @@ function linkFieldElements(host: Document, row: string, control: PropertyControl
   ;(unlink as HTMLButtonElement).value = UNLINKED_VALUE
   unlink.textContent = UNLINK_GLYPH
   unlink.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-  CONTROL_KEYS.set(unlink, { row, key: control.key })
+  marks.controlKeys.set(unlink, { row, key: control.key })
   commitOnPress(unlink, forgetCustomColor)
   return [name, unlink]
 }
@@ -880,158 +595,19 @@ function wordsElement(host: Document, words: string): HTMLElement {
 
 // Spec: T-016, FR-006, CV-9, AS-5, PTL-15
 /** @purity non-pure */
-function controlElementsOf(
-  host: Document,
-  field: PropertyField,
-  control: PropertyControl,
-  typedByRow: Map<string, TextEntryControl> | null,
-): readonly HTMLElement[] {
-  if (control.color !== undefined) return colorFieldElements(host, field.row, control, typedByRow)
-  if (control.swatches !== undefined) return swatchFieldElements(host, field, control, typedByRow)
-  if (control.press !== undefined) return [pressElement(host, field.row, control, control.press)]
-  if (control.assignee !== undefined) return assigneeDropdownElements(host, field.row, control, control.assignee, typedByRow)
-  if (control.link !== undefined) return linkFieldElements(host, field.row, control, control.link)
-  if (control.choiceLines !== undefined) return [twoLineChoiceElement(host, field.row, control, control.choiceLines)]
-  return [controlElement(host, field.row, control, typedByRow)]
+function controlElementsOf(host: Document, field: PropertyField, control: PropertyControl, typedByRow: Map<string, TextEntryControl> | null, marks: FieldMarks): readonly HTMLElement[] {
+  if (control.color !== undefined) return colorFieldElements(host, field.row, control, typedByRow, marks)
+  if (control.swatches !== undefined) return swatchFieldElements(host, field, control, typedByRow, marks)
+  if (control.press !== undefined) return [pressElement(host, field.row, control, control.press, marks)]
+  if (control.assignee !== undefined) return assigneeDropdownElements(host, field.row, control, control.assignee, typedByRow, marks)
+  if (control.link !== undefined) return linkFieldElements(host, field.row, control, control.link, marks)
+  if (control.choiceLines !== undefined) return [twoLineChoiceElement(host, { row: field.row, control, marks }, control.choiceLines)]
+  return [controlElement(host, field.row, control, typedByRow, marks)]
 }
 
-type ChoiceLines = NonNullable<PropertyControl['choiceLines']>
+export type ChoiceLines = NonNullable<PropertyControl['choiceLines']>
 
-// Why: the one two-line choice whose list stands; the panel redraws it open until a choice or a press elsewhere.
-const openTwoLineChoice: { identity: string | null } = { identity: null }
-
-const CHOICE_MARK = '▾'
-
-const TWO_LINE_CHOICE_ATTRIBUTE = 'data-two-line-choice'
-
-const TWO_LINE_LIST_ATTRIBUTE = 'data-two-line-list'
-
-// Spec: FO-14, FO-15, FR-006
-// Why: grown from its floor, not from its longest line, so a long place wraps rather than widening the panel.
-/** @purity pure */
-function twoLineFieldStyle(control: PropertyControl): string {
-  return `display:flex;flex-direction:column;flex:1 1 ${control.widthInFontSizes}em;min-width:${control.widthInFontSizes}em;`
-}
-
-// Why: flex:none, or the list's height cap squeezes each choice and its two lines overlap the next.
-/** @purity pure */
-function twoLineEntryStyle(isChosen: boolean): string {
-  return (
-    'font:inherit;box-sizing:border-box;flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;' +
-    `gap:${fieldSizes().nameGap}px;text-align:left;min-height:${fieldSizes().controlMinHeight}px;` +
-    `background:${PAINT.ground};color:${PAINT.ink};border:1px solid ${isChosen ? PAINT.ink : PAINT.rule};`
-  )
-}
-
-const LINES_PER_CHOICE = 2
-
-// Spec: FO-14, FO-15, S-607
-/** @purity pure */
-function twoLineListStyle(): string {
-  const height = NOT_STORED_PROPERTY_FIELD_SIZES['S-607'] * LINES_PER_CHOICE * FIELD_LINE_HEIGHT
-  return `display:flex;flex-direction:column;max-height:${height}em;overflow-y:auto;border:1px solid ${PAINT.rule};`
-}
-
-/** @purity non-pure */
-function choiceLinesElement(host: Document, [head, place]: readonly [string, string]): HTMLElement {
-  const lines = made(host, 'span', 'display:flex;flex-direction:column;min-width:0;')
-  for (const [at, line] of (place === '' ? [head] : [head, place]).entries()) {
-    const shown = made(host, 'span', at === 0 ? 'white-space:nowrap;' : 'overflow-wrap:anywhere;')
-    shown.textContent = line
-    lines.append(shown)
-  }
-  return lines
-}
-
-// Spec: FO-14, FO-15, FR-156, IMPS-740
-// Why: the host's list draws one line per choice and the zone names take two, so the field draws its own:
-// a press on the field opens the list under it, a press on a choice commits it as a list choice does.
-/** @purity non-pure */
-function twoLineChoiceElement(host: Document, row: string, control: PropertyControl, choiceLines: ChoiceLines): HTMLElement {
-  const identity = fieldIdentityOf(row, control)
-  const values = control.choiceValues ?? []
-  const field = made(host, 'span', twoLineFieldStyle(control))
-  field.setAttribute(TWO_LINE_CHOICE_ATTRIBUTE, row)
-  const shown = closedFieldOf(host, row, control, choiceLinesElement(host, choiceLines[values.indexOf(control.text)] ?? [control.text, '']))
-  field.append(shown)
-  /** @purity non-pure */
-  const open = (): void => {
-    openTwoLineChoice.identity = identity
-    field.append(twoLineListElement(host, row, control, choiceLines))
-    closeOnPressElsewhere(host, field)
-  }
-  if (openTwoLineChoice.identity === identity) open()
-  shown.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
-    const list = field.querySelector(`[${TWO_LINE_LIST_ATTRIBUTE}]`)
-    if (list === null) open()
-    else closeTwoLineList(field)
-  })
-  return field
-}
-
-/** @purity non-pure */
-function closeTwoLineList(field: HTMLElement): void {
-  openTwoLineChoice.identity = null
-  field.querySelector(`[${TWO_LINE_LIST_ATTRIBUTE}]`)?.remove()
-}
-
-// Why: a field the panel has since redrawn lets go of the listener.
-/** @purity non-pure */
-function closeOnPressElsewhere(host: Document, field: HTMLElement): void {
-  /** @purity non-pure */
-  const onPress = (event: Event): void => {
-    const isInside = field.isConnected && field.contains(event.target as Node)
-    if (isInside) return
-    host.removeEventListener('pointerdown', onPress, true)
-    if (field.isConnected) closeTwoLineList(field)
-  }
-  host.addEventListener('pointerdown', onPress, true)
-}
-
-// Spec: FO-14, AS-5
-/** @purity non-pure */
-function closedFieldOf(host: Document, row: string, control: PropertyControl, words: HTMLElement): HTMLElement {
-  const shown = made(host, 'button', twoLineEntryStyle(false))
-  shown.setAttribute('type', 'button')
-  shown.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-  shown.setAttribute('data-field-kind', control.kind)
-  markControl(shown, control)
-  const mark = made(host, 'span', '')
-  mark.textContent = CHOICE_MARK
-  shown.append(words, mark)
-  keepFocusOff(shown)
-  return shown
-}
-
-// Why: the field and its choices take no focus, so the panel keeps redrawing (a held control stops it, MH-2).
-/** @purity non-pure */
-function keepFocusOff(entry: HTMLElement): void {
-  entry.addEventListener('mousedown', (event: Event) => event.preventDefault())
-}
-
-/** @purity non-pure */
-function twoLineListElement(host: Document, row: string, control: PropertyControl, choiceLines: ChoiceLines): HTMLElement {
-  const list = made(host, 'div', twoLineListStyle())
-  list.setAttribute(TWO_LINE_LIST_ATTRIBUTE, row)
-  ;(control.choiceValues ?? []).forEach(/** @purity non-pure */ (value, at) => {
-    const choice = made(host, 'button', twoLineEntryStyle(value === control.text))
-    choice.setAttribute('type', 'button')
-    choice.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-    choice.setAttribute('value', value)
-    ;(choice as HTMLButtonElement).value = value
-    choice.append(choiceLinesElement(host, choiceLines[at] ?? [value, '']))
-    if (value === control.text) markChosen(choice, true)
-    CONTROL_KEYS.set(choice, { row, key: control.key })
-    keepFocusOff(choice)
-    // Why: the list goes at once: a choice equal to the value writes nothing, so no redraw would close it.
-    choice.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
-      choice.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
-      closeTwoLineList(list.parentElement ?? list)
-    })
-    list.append(choice)
-  })
-  return list
-}
+export type TwoLineChoiceOf = { readonly row: string; readonly control: PropertyControl; readonly marks: FieldMarks }
 
 // Spec: T-016, MH-3, PR-37, PR-38
 // Why: pre-line, so a read-only row of one line per dependency shows its lines; a readout is rewritten in place (MH-4).
@@ -1053,6 +629,7 @@ export function fieldElement(
   host: Document,
   field: PropertyField,
   typedByRow: Map<string, TextEntryControl> | null,
+  marks: FieldMarks,
 ): HTMLElement {
   const line = made(host, 'div', propertyFieldStyle())
   line.setAttribute('data-field-row', field.row)
@@ -1078,7 +655,7 @@ export function fieldElement(
     controls.append(shown)
   }
   for (const control of field.controls) {
-    const drawn = control.words === undefined ? controlElementsOf(host, field, control, typedByRow) : [wordsElement(host, control.words)]
+    const drawn = control.words === undefined ? controlElementsOf(host, field, control, typedByRow, marks) : [wordsElement(host, control.words)]
     controls.append(...(control.isOwnLine === true ? ownLineOf(host, drawn) : drawn))
   }
   if (field.unit !== undefined) controls.append(unitElement(host, field.unit))
@@ -1087,8 +664,7 @@ export function fieldElement(
 }
 
 // Spec: IMPS-984, IMPS-985
-// Why: laid out as a field row, name left and entry right, but carries no field row: it holds no
-// value; anchored so a press reaches the shell as any entry's does (T-109).
+// Why: laid out as a field row but holds no value, so no field row; anchored like any entry (T-109).
 /** @purity non-pure */
 function headEntryElement(host: Document, entry: PropertiesPanel['commands'][number], anchors: Map<string, HTMLElement>): HTMLElement {
   const line = made(host, 'div', propertyFieldStyle())
@@ -1115,12 +691,13 @@ export function fillPropertiesPanel(
   description: PropertiesPanel,
   anchors: Map<string, HTMLElement>,
   typedByRow: Map<string, TextEntryControl>,
+  marks: FieldMarks,
 ): void {
   // Trap: clear first, as anchorsOf does: a leftover row would name a control no longer drawn.
   typedByRow.clear()
   forgetClosedCustomColor(description)
   const folded = foldedGroupsOf(panel)
-  const drawn = description.fields.map((field) => fieldElement(host, field, typedByRow))
+  const drawn = description.fields.map((field) => fieldElement(host, field, typedByRow, marks))
   const entries = description.commands.map((item) => anchoredEntry(host, item, anchors))
   const wayOut = made(host, 'div', propertyWayOutStyle())
   wayOut.setAttribute(WAY_OUT_ATTRIBUTE, 'true')

@@ -3909,18 +3909,6 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
               },
             },
           },
-          verticalZoom: {
-            type: ['object'],
-            closed: true,
-            properties: {
-              ratio: {
-                type: ['number'],
-              },
-              automaticallyShownDepth: {
-                type: ['integer'],
-              },
-            },
-          },
           taskGroupPanelWidthPx: {
             type: ['number'],
           },
@@ -4330,6 +4318,39 @@ const SHAPE_OF_COMMAND_KIND: Readonly<Record<string, SchemaNode>> = {
     properties: {
       type: {
         enum: ['zoomToFit'],
+      },
+    },
+  },
+  verticalZoomIn: {
+    type: ['object'],
+    required: ['type'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['verticalZoomIn'],
+      },
+    },
+  },
+  verticalZoomOut: {
+    type: ['object'],
+    required: ['type'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['verticalZoomOut'],
+      },
+    },
+  },
+  verticalZoomTo: {
+    type: ['object'],
+    required: ['type', 'targetRatio'],
+    closed: true,
+    properties: {
+      type: {
+        enum: ['verticalZoomTo'],
+      },
+      targetRatio: {
+        type: ['number'],
       },
     },
   },
