@@ -3197,6 +3197,16 @@
      }
     },
     {
+     "name": "additionalTimeZonesKeptIn",
+     "note": {
+      "ja": [
+       "表示するタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。",
+       "切るものが無ければ同じ設定を返す。",
+       "`DocumentCodec` が `GRS JSON` を読むときに呼ぶ —— 設定の欄が受ける数と同じ 1 本を読む"
+      ]
+     }
+    },
+    {
      "name": "timeShiftPreviewOf",
      "note": {
       "ja": [

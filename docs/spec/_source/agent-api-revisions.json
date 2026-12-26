@@ -9,6 +9,10 @@
  "revisions": [
   {
    "agentApiVersion": "1.0.0"
+  },
+  {
+   "agentApiVersion": "1.1.0",
+   "whenPageIsOlder": "recommendUpdate"
   }
  ]
 }
