@@ -156,6 +156,7 @@ describe('IMPS-2113: a batch write that stops on an exception while it applies i
 
     expect(edit.calls, 'premise: the failure came while the commands were being applied').toBe(2)
     expect(written.isAccepted).toBe(false)
+    expect((written as unknown as { refusal: Loose }).refusal['reason']).toBe('internalFault')
     expect(state.document).toBe(before)
     expect(state.document.documentStamp).toEqual(OPENED_STAMP)
     expect(state.history).toBe(historyBefore)
@@ -163,6 +164,27 @@ describe('IMPS-2113: a batch write that stops on an exception while it applies i
     expect(nameOf(state, FIRST_UID), 'the first command of the batch did not stay').not.toBe('first, renamed')
     expect(state.replaced).toBe(0)
     expect(state.delivered, 'no watcher hears of a write that did not land').toBe(0)
+  })
+
+  it('the refusal says internalFault, has the fields every refusal has, and does not call the request malformed', () => {
+    const state = startingState()
+    const api = agentApiMembers(wiringFor(state))
+    const stale = api.applyCommands({ expectedStamp: { ...OPENED_STAMP, documentUpdatedAt: '2020-01-01T00:00:00Z' } as never, commands: THREE_RENAMES })
+    const usual = (stale as unknown as { refusal: Loose }).refusal
+    expect(usual['reason'], 'premise: an ordinary refusal to compare the fields with').toBe('staleStamp')
+    edit.throwAtCall = 2
+
+    const written = api.applyCommands({ expectedStamp: api.readStamp(), commands: THREE_RENAMES })
+
+    expect(written.isAccepted).toBe(false)
+    const refusal = (written as unknown as { refusal: Loose }).refusal
+    expect(refusal['reason']).toBe('internalFault')
+    expect(Object.keys(refusal).sort()).toEqual(Object.keys(usual).sort())
+    expect(refusal['refusedBy']).toBe(usual['refusedBy'])
+    expect(refusal['member']).toBe('applyCommands')
+    expect(refusal['stamp']).toEqual(OPENED_STAMP)
+    expect(String(refusal['message'])).toContain('made to fail while the commands are applied')
+    expect(String(refusal['message']).toLowerCase()).not.toContain('shape')
   })
 
   it('the last command throws: the earlier two do not stay either', () => {

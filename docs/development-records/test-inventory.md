@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 590 | 7505 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 590 | 7506 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 305 | 5206 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1138 | 14295 | 13 | 1 | 14 | 7 |
+| **all** | | | 1138 | 14296 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -733,7 +733,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-920-c3-an-mspdi-value-grs-cannot-use-is-refused.contract.test.ts` | 12 | - | - | - | AT-46, AT-48, AT-73, AT-74, AT-81, AT-82, AT-204, EX-4, RS-109 | - | - | - | - |
 | `tests/contract/cr-922-w1-a-failed-relay-save-keeps-the-earlier-file.contract.test.ts` | 16 | NFR-017 | - | - | AG-12, S-654 | - | - | - | - |
 | `tests/contract/cr-922-w2-a-broken-read-or-write-is-told-and-loses-nothing.contract.test.ts` | 10 | FR-060, FR-087, NFR-017 | - | - | CN-5, DI-4, IF-3, LM-14, OP-2, OP-9, OP-13, OP-15, RS-1, RS-3, RS-4, RS-75, RS-76, SK-11, SK-21 | - | - | - | - |
-| `tests/contract/cr-922-w4-a-batch-write-stopped-by-an-exception-changes-nothing.contract.test.ts` | 6 | NFR-017 | - | - | - | - | - | - | - |
+| `tests/contract/cr-922-w4-a-batch-write-stopped-by-an-exception-changes-nothing.contract.test.ts` | 7 | NFR-017 | - | - | - | - | - | - | - |
 | `tests/contract/cr-922-w4-a-late-write-is-answered-and-its-resend-is-refused.contract.test.ts` | 3 | NFR-017 | - | - | - | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
