@@ -60,11 +60,14 @@ describe('FR-155 / T-373 -- the manuscript these cases read', () => {
     expect([...named].sort()).toEqual([...EVERY_VIEWPOINT].sort())
   })
 
-  it('T-373 gives every row one of the four fix types, FA-3 alone by its content', () => {
+  it('T-373 gives every row one of the four fix types, FA-3 and FA-7 by their content', () => {
     // Why: a retired row keeps its id and holds no fix type (CR-919 retired FA-8 with VC-8, JDG-4786).
     for (const one of T_373.rows.filter((row) => !(row.by['観点'] ?? '').startsWith('（欠番'))) {
       const type = (one.by['修正方法'] ?? '').trim()
       if (one.id === 'FA-3') expect(type, one.id).toContain('機械')
+      // Spec: FA-7, VC-6
+      // Why: FA-7 is chosen, and by hand while VC-6 stands on the same task (BGQA98 question 1 a).
+      else if (one.id === 'FA-7') expect(type, one.id).toMatch(/VC-6.*選ぶ.*手で修正/)
       else expect(FOUR_WORDS, one.id).toContain(type)
     }
   })
