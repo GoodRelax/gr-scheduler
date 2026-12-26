@@ -70,7 +70,7 @@
 7. ⭐ **`CH-8` の価値のことばの欄に「AI 連携」を書いた。** `JDG-3470` が名指したのは `CH-1`・`CH-5` と「AI 連携の目標と課題を 1 つずつ足す」で、その目標と課題は後に `GL-010`・`CH-8` として足された。`VK-8` は `GL-010` を指す。同じく `VK-5` 直感操作は `GL-008`（直接掴んで動かす）、`VK-6` 構造化データは `GL-004`、`VK-7` 単一 HTML は `GL-005` を指す。
 8. ⭐ **表 T-105 の `X-6` の理由の文は席が書いた**（「命令の働きを短い入口の語で言う。直訳の『収まるようにズーム』は入口の語として長い」）。英語と日本語の名は `JDG-3376` のまま。
 9. ⭐ **#8 の PNG の欄は `IO-6`（クリップボード）の PNG にも同じに書く**（`IMPS-963` が `IO-4` と同じ画像と言う）。宿主が貼るときに欄を落としても補わない。
-14. ⭐ **表 T-233 の 2 行の場面の文（`RS-109`・`RS-110`）は席が書いた。** 語（日英の `text`・`nextStep`）は BGQA101 の問 1・問 2 の答えのまま 1 字も変えていない。`RS-109` は `RS-96` の隣、`RS-110` は `RS-98` の隣に置いた（どちらも MSPDI と開く流れの行の並び）。
+14. ⭐ **表 T-233 の 2 行の場面の文（`RS-109`・`RS-110`）は席が書いた。** 語（日英の `text`・`nextStep`）は BGQA101 の問 1・問 2 の答えのまま 1 字も変えていない。ただし `RS-109` の 3 つの文（日英の `text`・日本語の `nextStep`）は、BGQA110 の問 1 の a で代名詞（この・その・this）を指す物の名に替えた。`RS-109` は `RS-96` の隣、`RS-110` は `RS-98` の隣に置いた（どちらも MSPDI と開く流れの行の並び）。
 15. ⭐ **時差の欄の英語の名は `FO-15` の升が持つ。** `IMPS-735` は「表 T-369 の `FO-15` の名（番号 1 〜 4 を添えた名）を持つ選ぶ欄」と `FO-15` を指すように直し、試験 `cr-755` の引用も同じ文にした（Reviewer の M7）。単数の語の置き場（画面の語の辞書のどこに足すか）は波 C6 が決める。
 16. ⭐ **表 T-064 の `PI-9` に `withLostLeaderLinesRemoved` を足した**（BOSS-Coordinator の指示、波 C3 の中の関数の名）。名は `withRangeAdded`・`withWeekdayToggled` と同じ「`with` ＋ 名詞 ＋ 過去分詞」の形で、内の関数の名なので外に出ない。⚠️ コードが無いので、本 PR の頭では検査 26b が赤になる（`PI-9` の `edit-document.ts` が書き出していない）。波 C3 がこの関数を書き出すと緑に戻る。
 11. ⭐ **帯か小数秒の日時は、`Task` の列でも行を落とさず、文書を開かない（`IMPS-2110`）。** BOSS-Coordinator の指示（「タスクを黙って落とす動きは残さない。落ちる道があるなら、文書を開かずに、どの場所のどの値が読めないかを知らせる」）による。帯と小数秒のほかの使えない日付は、今までどおり `FR-341` が行を落とす。今ある `IV-14` の知らせは場所と値を名指さないので、語を `OPQ-84` で問う（7 節）。
@@ -122,8 +122,8 @@
 | 同（ja、時刻を表示するとき） | 全体のスケジュールを {amount} 押し出した（完了済み） | 完了済みのタスクが、全体のスケジュールを {amount} 遅らせた |
 | 同（en） | Pushed the whole schedule out by {days} working days (finished) | The finished task delayed the whole schedule by {days} working days |
 | 同（en、時刻を表示するとき） | Pushed the whole schedule out by {amount} (finished) | The finished task delayed the whole schedule by {amount} |
-| MSPDI の値を断る知らせ（`RS-109`、ja） | — | {element} の {value} は GRS が使えない値なので、このファイルを取り込めません ／ 次の一手: MS Project でその値を直してから、もう一度取り込んでください |
-| 同（en） | — | GRS cannot import this file because {element} holds {value}, which GRS cannot use. ／ Correct the value in MS Project, then import the file again. |
+| MSPDI の値を断る知らせ（`RS-109`、ja） | — | {element} の {value} は GRS が使えない値なので、MS Project のファイルを取り込めません ／ 次の一手: MS Project で GRS が使えない値を直してから、もう一度取り込んでください |
+| 同（en） | — | GRS cannot import the MS Project file because {element} holds {value}, which GRS cannot use. ／ Correct the value in MS Project, then import the file again. |
 | 引出し線を外した知らせ（`RS-110`、ja） | — | 引出し線の先が見つからないので、{count} 本の引出し線を外しました ／ 次の一手: 外したコメントボックスはプロジェクトの開始日の位置にあります。引き直すときは、コメントボックスを選んで線先を動かしてください |
 | 同（en） | — | Removed {count} Leader Lines because the targets of the Leader Lines were not found. ／ The Comment Boxes now stand at the project start date. Select a Comment Box and move the Leader Target to draw the Leader Line again. |
 | 番号の付いた追加のタイムゾーンの行の名（en、`FO-15`。画面は波 C6） | Additional Time Zones 1 〜 4 | Additional Time Zone 1 〜 4 |

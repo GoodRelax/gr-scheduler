@@ -179,7 +179,8 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-108': '2da29cede715bb3c',
   // Why: CR-920 -- words of BGQA101 Q1 = a (RS-109, an MSPDI value outside the schema set) and Q2 = a (RS-110,
   // the leader lines removed), read with their scenes (2026-12-26).
-  'RS-109': '073f2e623f7a1f6f',
+  // Why: BGQA110 Q1 = a -- RS-109 names the file and the value in place of 3 pronouns, read again (2026-12-27).
+  'RS-109': 'ef1fc382adb7c411',
   'RS-110': '46f181b74ea26ca6',
 }
 
