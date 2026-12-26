@@ -572,7 +572,7 @@ describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the leading glyph of a status 
     expect(viewOf(COMMENT_PANEL).glyphAt ?? null).toBeNull()
   })
 
-  it(`DT-1 「${DT_1_GLYPHS}」, and none for the doubtful and the settled`, () => {
+  it(`DT-1 「${DT_1_GLYPHS}」, and none for suspicion, omission and the settled`, () => {
     const view = reportViewOf(OPENED_REPORT)
     expect(view.glyphAt).toBe(REPORT_COLUMNS.indexOf('DT-1'))
     expect(view.rows.length, 'premise: the report holds one row per status').toBe(6)

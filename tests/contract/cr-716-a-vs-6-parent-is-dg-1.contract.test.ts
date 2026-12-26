@@ -263,10 +263,10 @@ describe('CR-716 T-311 -- the other rows of T-311 do not make DG-1', () => {
     ['VS-4', VS_4, 301],
     ['VS-5', VS_5, 310],
     ['VS-3', VS_3, 321],
-  ] as const)('DT-1 %s: the task is told as doubtful, not as DG-1', (_row, make, uid) => {
+  ] as const)('DT-1 %s: the task is told as suspicion (DK-1), not as DG-1', (_row, make, uid) => {
     const document = make()
     const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
-    expect(rows.find((one) => one.taskUid === uid)?.status).toBe('doubtful')
+    expect(rows.find((one) => one.taskUid === uid)?.status).toBe('suspicion')
   })
 })
 
@@ -307,7 +307,7 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
   it.each([
     ['bottleneck below', bottleneckBelow],
     ['late parent', lateParent],
-  ] as const)('%s: the parent is a DG-1 row (not doubtful) whose reason carries the VS-6 finding', (_name, make) => {
+  ] as const)('%s: the parent is a DG-1 row (not suspicion) whose reason carries the VS-6 finding', (_name, make) => {
     const document = make(DEFAULT_TOLERANCE)
     const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
     const row = rows.find((one) => one.taskUid === G)
@@ -331,7 +331,7 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
     expect(rows.filter((one) => one.status === 'DG-1')).toEqual([])
   })
 
-  it('the report counts the row once: DT-1 gives a task one row, and the VS-6 parent is not also listed doubtful', () => {
+  it('the report counts the row once: DT-1 gives a task one row, and the VS-6 parent is not also listed as suspicion', () => {
     const document = bottleneckBelow(DEFAULT_TOLERANCE)
     const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
     expect(rows.filter((one) => one.taskUid === G)).toHaveLength(1)

@@ -91,7 +91,7 @@ describe('CR-716 DX-8 -- the large sample before CR-790', () => {
     expect(dg1).toBeGreaterThanOrEqual(VS_6_PARENTS)
   })
 
-  it('DT-1: every VS-6 parent is listed as DG-1 and not as doubtful; its reason carries VS-6', () => {
+  it('DT-1: every VS-6 parent is listed as DG-1 and not as suspicion; its reason carries VS-6', () => {
     const document = sampleDocument(LARGE_FILE)
     const rows = delayDiagnosticsReportRows(report, document.scheduleData)
     for (const uid of parents) {

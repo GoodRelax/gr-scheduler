@@ -100,17 +100,36 @@ const viewIn = (language: 'ja' | 'en') =>
 const STAMP = { documentName: 'Plan', madeAt: '2027/06/04 10:00' }
 
 describe('CR-648 DT-1 -- the status order and the precedence', () => {
-  it('DT-1: DG-1, the doubtful-or-missing, DG-2, DG-3, DG-4, then the settled', () => {
-    expect(DELAY_REPORT_STATUSES).toEqual(['DG-1', 'doubtful', 'DG-2', 'DG-3', 'DG-4', 'settled'])
+  it('DT-1: DG-1, suspicion (DK-1), omission (DK-2), DG-2, DG-3, DG-4, then the settled', () => {
+    expect(DELAY_REPORT_STATUSES).toEqual(['DG-1', 'suspicion', 'omission', 'DG-2', 'DG-3', 'DG-4', 'settled'])
   })
 
-  it('DT-1: a bottleneck with a T-311 finding is shown doubtful, and the summary does not count it a bottleneck', () => {
+  it('DT-1: a bottleneck with a T-311 finding is shown as suspicion (DK-1), and the summary does not count it a bottleneck', () => {
     const rows = delayDiagnosticsReportRows(REPORT, SCHEDULE)
-    expect(rows.find((one) => one.taskUid === 2)?.status).toBe('doubtful')
+    expect(rows.find((one) => one.taskUid === 2)?.status).toBe('suspicion')
     const bottleneck = wordIn('delayReportStatuses', 'specTableRowId', 'DG-2').ja
     const counted = viewIn('ja')?.summary.find((one) => one.status === 'DG-2')?.text ?? ''
     expect(counted).toContain(bottleneck)
     expect(counted).toContain(' 1 ')
+  })
+
+  // Spec: DK-1, DK-2
+  it('DT-1: a task with only a T-312 finding and no DG-1 is shown as omission (DK-2), in its own word', () => {
+    const omitted: DelayDiagnosticsReport = { ...REPORT, diagnosisMarks: REPORT.diagnosisMarks.filter((one) => one.taskUid !== 3) }
+    expect(delayDiagnosticsReportRows(omitted, SCHEDULE).find((one) => one.taskUid === 3)?.status).toBe('omission')
+    expect(wordIn('delayReportStatuses', 'specTableRowId', 'DK-2')).toEqual({ ja: '記載漏れ', en: 'Omission' })
+    expect(wordIn('delayReportStatuses', 'specTableRowId', 'DK-1')).toEqual({ ja: '疑義', en: 'Suspicion' })
+  })
+
+  // Spec: DK-2
+  it('DT-1: a task with both a T-311 and a T-312 finding is shown as suspicion (DK-1); a DG-1 task stays DG-1', () => {
+    const both: DelayDiagnosticsReport = {
+      ...REPORT,
+      findings: [...REPORT.findings, { ...REPORT.findings[1]!, taskUid: 2, taskName: 'Bravo' }],
+    }
+    const rows = delayDiagnosticsReportRows(both, SCHEDULE)
+    expect(rows.find((one) => one.taskUid === 2)?.status).toBe('suspicion')
+    expect(rows.find((one) => one.taskUid === 3)?.status).toBe('DG-1')
   })
 })
 

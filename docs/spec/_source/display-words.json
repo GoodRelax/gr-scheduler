@@ -6918,10 +6918,17 @@
    }
   },
   {
-   "specTableRowId": "DX-3",
+   "specTableRowId": "DK-1",
    "text": {
-    "ja": "疑義・記載漏れ",
-    "en": "Doubtful or missing"
+    "ja": "疑義",
+    "en": "Suspicion"
+   }
+  },
+  {
+   "specTableRowId": "DK-2",
+   "text": {
+    "ja": "記載漏れ",
+    "en": "Omission"
    }
   },
   {

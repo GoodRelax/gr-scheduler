@@ -461,7 +461,8 @@ const REPORT: DelayDiagnosticsReport = {
 } as unknown as DelayDiagnosticsReport
 
 // Spec: DT-1
-const REPORT_STATUS_ASCENDING: readonly string[] = ['DG-1', 'DX-3', 'DG-2', 'DG-3', 'DG-4', 'DX-9'].map((row) => wordOf('delayReportStatuses', row))
+// Why: the list holds the values the rows hold; no Task of REPORT is an omission (DK-2) alone.
+const REPORT_STATUS_ASCENDING: readonly string[] = ['DG-1', 'DK-1', 'DG-2', 'DG-3', 'DG-4', 'DX-9'].map((row) => wordOf('delayReportStatuses', row))
 
 interface ReportPane {
   readonly window: DelayDiagnosticsReportWindow

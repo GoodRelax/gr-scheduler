@@ -108,7 +108,7 @@ describe('T-347 -- the rows of the report table (FR-134, DT-1)', () => {
   it('holds one row per Task, under the first status of DT-1 it holds', () => {
     expect(rows.map((one) => [one.taskUid, one.status])).toEqual([
       [1, 'DG-1'],
-      [6, 'doubtful'],
+      [6, 'suspicion'],
       [2, 'DG-2'],
       [3, 'DG-3'],
       [4, 'DG-4'],
@@ -127,7 +127,7 @@ describe('T-347 -- the rows of the report table (FR-134, DT-1)', () => {
   })
 
   // Spec: IMPS-640
-  it('orders a status by the oldest Task.start, then by Task.uid (the doubtful before DG-4, CR-648)', () => {
+  it('orders a status by the oldest Task.start, then by Task.uid (the suspicion before DG-4, CR-648)', () => {
     const tied: DelayDiagnosticsReport = { ...REPORT, diagnosisMarks: [1, 3, 4].map((uid) => ({ taskUid: uid, diagnosisMark: 'delay' as const })) }
     expect(delayDiagnosticsReportRows(tied, SCHEDULE).map((one) => one.taskUid)).toEqual([1, 6, 4, 3, 5])
   })
@@ -147,10 +147,11 @@ describe('T-346 -- the report window (RW-2, RW-3, RW-4, RW-9)', () => {
     expect(view?.toolEntries.map((one) => one.icon)).toEqual(['IC-168', 'IC-140', 'IC-108'])
   })
 
+  // Why: the base date, the seven DT-1 statuses (suspicion and omission counted apart, CR-919), then DX-7.
   it('RW-4: the summary counts every status and DX-7, and the view holds no legend (CR-648)', () => {
     expect(view).not.toHaveProperty('legend')
     expect(view?.summary.at(-1)?.text).toContain('1')
-    expect(view?.summary).toHaveLength(8)
+    expect(view?.summary).toHaveLength(9)
   })
 
   // Spec: IMPS-629, IMPS-639
@@ -262,7 +263,7 @@ describe('RW-6 / RW-7 -- the Markdown string and the file name', () => {
       none: 'none',
       columns: ['a', 'b'],
       statuses: Object.fromEntries(
-        ['DG-1', 'doubtful', 'DG-2', 'DG-3', 'DG-4', 'settled'].map((status) => [status, { symbol: '', word: status }]),
+        ['DG-1', 'suspicion', 'omission', 'DG-2', 'DG-3', 'DG-4', 'settled'].map((status) => [status, { symbol: '', word: status }]),
       ) as never,
     }
     const dates = { documentName: 'D', statusDateLine: 'S', madeAt: 'M', summaryLine: 'ONE LINE' }

@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 301 | 5179 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1124 | 14182 | 13 | 1 | 14 | 7 |
+| **all** | | | 1124 | 14184 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -482,7 +482,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-663-the-tooltip-labels-assignee-and-progress.test.ts` | 16 | FR-059 | - | T-348 | AS-13, DT-2, DT-3, PS-5, S-439, S-513, SQ-5, TL-1, TL-7, TL-8 | - | - | - | - |
 | `tests/contract/cr-665-help-columns-and-the-moved-palette-block.contract.test.ts` | 10 | FR-036 | - | T-109, T-256 | HC-3, HC-4, IC-52, IC-53, IC-75, IC-171 | - | - | - | - |
 | `tests/contract/cr-667-percent-complete-counts-both-end-days.contract.test.ts` | 6 | FR-011, FR-012, FR-054 | - | T-236, T-350 | EP-9, OP-6, S-149, WY-2 | - | - | - | - |
-| `tests/contract/cr-670-the-report-joins-dates-with-a-dash-and-speaks-reasons-in-words.contract.test.ts` | 11 | - | - | T-021b, T-310, T-311, T-316, T-347 | AT-46, AV-25, DG-4, DL-2, DT-5, DT-6, DT-7, DX-6, DX-10, PM-4, RW-4, VC-8, VC-13, VS-6 | - | - | - | - |
+| `tests/contract/cr-670-the-report-joins-dates-with-a-dash-and-speaks-reasons-in-words.contract.test.ts` | 11 | - | - | T-021b, T-310, T-311, T-316, T-347 | AT-46, AV-25, DG-4, DL-2, DT-1, DT-5, DT-6, DT-7, DX-6, DX-10, PM-4, RW-4, VC-8, VC-13, VS-6 | - | - | - | - |
 | `tests/contract/cr-673-monochrome-swatches-font-size-stopped-line-arrow-head-and-field-notices.contract.test.ts` | 10 | FR-041, FR-109 | - | T-016, T-019a, T-202, T-236, T-294, T-305 | IC-99, IC-127, IF-9, K-60, PK-4, PS-3, PS-4, S-74, S-151, U-25 | - | - | - | - |
 | `tests/contract/cr-690-the-fit-span-fields-and-the-fixed-fit.test.ts` | 24 | FR-016, FR-025, FR-055, FR-096 | - | T-108, T-206, T-241, T-367 | FX-1, FX-2, FX-3, FX-4, FX-5, FX-6, FX-7, FX-8, IX-8, S-54, S-55, S-75 | - | - | - | - |
 | `tests/contract/cr-690-the-task-group-title-width-fields-and-the-settings-face.test.ts` | 18 | FR-041, FR-052, FR-072, FR-159 | - | T-103, T-108, T-206, T-224, T-368, T-369 | FO-12, FO-15, FO-17, FO-18, K-145, S-79, S-530, S-531, U-25, WF-1, WF-2, WF-3, WF-4 | - | - | - | - |
@@ -507,7 +507,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-712-the-words-and-the-hidden-rows.contract.test.ts` | 13 | FR-016, FR-019, FR-029, FR-382 | - | T-032, T-220, T-233 | HB-3, HF-14, IV-11, IV-12, IV-17, MG-3, MG-10, NT-7, PTL-9, RS-21, RS-27, RS-44, RS-46, RS-55 | - | - | - | - |
 | `tests/contract/cr-714-a-copy-carries-no-parent-links.test.ts` | 11 | FR-058 | - | T-223 | DU-1, DU-2 | - | - | - | - |
 | `tests/contract/cr-715-the-schedule-canvas-range-starts-below-the-app-header.contract.test.ts` | 3 | FR-036 | - | - | U-32 | - | - | - | - |
-| `tests/contract/cr-716-a-vs-6-parent-is-dg-1.contract.test.ts` | 18 | FR-131 | - | T-311, T-315, T-347 | AT-46, DG-1, DG-2, DG-3, DG-4, DL-1, DQ-4, DT-1, DT-7, DX-7, DX-8, S-487, VO-3, VO-5, VS-3, VS-4, VS-5, VS-6 | - | - | - | - |
+| `tests/contract/cr-716-a-vs-6-parent-is-dg-1.contract.test.ts` | 18 | FR-131 | - | T-311, T-315, T-347 | AT-46, DG-1, DG-2, DG-3, DG-4, DK-1, DL-1, DQ-4, DT-1, DT-7, DX-7, DX-8, S-487, VO-3, VO-5, VS-3, VS-4, VS-5, VS-6 | - | - | - | - |
 | `tests/contract/cr-716-the-large-sample-vs-6-parents-are-dg-1.contract.test.ts` | 6 | - | - | T-311, T-315 | DG-1, DT-1, DX-7, DX-8, S-487, VS-6 | - | - | - | - |
 | `tests/contract/cr-717-one-band-rule-for-the-drawing-and-the-hit-test.test.ts` | 8 | FR-098 | - | T-303 | EL-4, EL-19, PI-6 | - | - | - | - |
 | `tests/contract/cr-718-a-bar-shape-released-without-a-drag-carries-rs-53.test.ts` | 5 | FR-001, FR-076 | VT-2 | T-012, T-109, T-290 | RS-53, TC-8 | - | - | - | - |
@@ -578,7 +578,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-760-b-the-status-column-follows-the-marker.contract.test.ts` | 12 | FR-130 | - | T-330, T-331 | DG-1, DG-2, DG-3, DG-4, IC-40, IC-107, PM-4, RW-1, SQ-5, SV-8 | - | - | - | - |
 | `tests/contract/cr-760-c-the-task-type-column-in-four-tables.contract.test.ts` | 17 | - | - | T-330, T-331, T-346, T-347, T-374 | DT-4, DT-8, DT-9, FM-5, FM-9, IC-108, RW-3, RW-6, SQ-1, SQ-14, SV-4, SV-8 | - | - | - | - |
 | `tests/contract/cr-760-d-read-search-rows-does-no-diagnosis.contract.test.ts` | 9 | - | - | T-021, T-107, T-315 | AM-19, AM-25, AV-40, DG-1, DG-2, DG-3, PM-4 | - | - | - | - |
-| `tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test.ts` | 44 | FR-099 | - | T-019a, T-021b, T-330, T-346, T-347, T-370, T-371, T-374 | DT-1, DT-2, DT-4, FM-7, IC-122, IC-123, IC-124, IC-125, IC-126, IC-153, RQ-4, RQ-5, RW-3, RW-9, RW-10, SQ-5, SV-4, SV-7, SV-8 | - | - | - | - |
+| `tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test.ts` | 44 | FR-099 | - | T-019a, T-021b, T-330, T-346, T-347, T-370, T-371, T-374 | DK-2, DT-1, DT-2, DT-4, FM-7, IC-122, IC-123, IC-124, IC-125, IC-126, IC-153, RQ-4, RQ-5, RW-3, RW-9, RW-10, SQ-5, SV-4, SV-7, SV-8 | - | - | - | - |
 | `tests/contract/cr-763-the-jump-landing-ring-is-rose-rounded-and-holds-the-shape-alone.contract.test.ts` | 29 | FR-041 | - | T-020, T-064, T-273, T-294, T-332, T-346 | LP-2, OC-2, PI-19, PM-2, RW-13, S-151, S-555, S-556, S-573, S-587, S-588, SJ-10, ZO-8, ZO-10 | - | - | - | - |
 | `tests/contract/cr-764-rw-19-fr-130-a-diagnosis-marker-press-in-the-shell.contract.test.ts` | 21 | FR-130, FR-133 | - | T-270, T-315, T-346 | DG-1, DG-2, DG-3, DG-4, IC-52, IC-107, IC-168, PE-8, PE-10, RW-1, RW-11, RW-14, RW-19, VO-3 | - | - | - | - |
 | `tests/contract/cr-764-rw-19-the-row-uncovered-and-marked.contract.test.ts` | 23 | - | - | T-346, T-347 | DG-1, DG-3, DG-4, DT-1, DT-5, DT-6, DT-8, PI-18, RW-11, RW-19, SJ-0 | - | - | - | - |
@@ -1266,7 +1266,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-646-grs-json-shape.test.ts` | 29 | FR-022, FR-073 | - | T-224, T-297 | AT-154, AT-155, BK-4, CP-13, IV-23, MG-4, NT-1, OP-5, PF-1, PF-9, PI-13, RS-25, S-58, S-482, S-483, ST-5, ST-6, WT-9, WT-10 | - | - | - | - |
 | `tests/unit/cr-646-mspdi-times-and-last-saved.test.ts` | 26 | FR-021, FR-101 | - | T-059, T-220, T-228 | AT-154, AT-155, DV-12, EX-4, EX-10, EX-11, EX-12, IV-23, NR-1, NR-7, S-482, UF-36, WT-1, WT-9, WT-10, X-5 | - | - | - | - |
 | `tests/unit/cr-646-side-time-writers.test.ts` | 18 | - | - | T-064, T-209, T-350 | AT-154, AT-155, EX-7, K-1, PI-1, S-482, S-483, WT-1, WT-2, WT-3, WT-4, WT-5, WT-6, WT-7, WT-8, WT-10, X-1, X-2 | - | - | - | - |
-| `tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts` | 18 | FR-038, FR-096 | - | T-311, T-312, T-314, T-315, T-333, T-347, T-352 | DG-1, DG-2, DG-3, DG-4, DQ-2, DQ-3, DQ-4, DT-1, DT-2, DT-3, DT-4, DT-5, DT-6, DT-7, DT-8, DT-9, DT-10, FN-1, FN-4, FN-5, IC-108, IC-155, IC-156, RW-4, RW-6, RW-7, RW-10, S-128, S-429, S-430, TX-8, VO-5, VS-6 | - | - | - | - |
+| `tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts` | 20 | FR-038, FR-096 | - | T-311, T-312, T-314, T-315, T-333, T-347, T-352 | DG-1, DG-2, DG-3, DG-4, DK-1, DK-2, DQ-2, DQ-3, DQ-4, DT-1, DT-2, DT-3, DT-4, DT-5, DT-6, DT-7, DT-8, DT-9, DT-10, FN-1, FN-4, FN-5, IC-108, IC-155, IC-156, RW-4, RW-6, RW-7, RW-10, S-128, S-429, S-430, TX-8, VO-5, VS-6 | - | - | - | - |
 | `tests/unit/cr-649-exception-times-duration-and-the-open-chooser-words.test.ts` | 21 | FR-038, FR-054, FR-057 | - | T-033, T-059, T-108, T-350 | CM-39, DV-8, EX-12, IC-71, IC-72, IC-73, S-128, U-56, WT-6, WT-7, WT-10 | - | - | - | - |
 | `tests/unit/cr-651-a-parent-whose-progress-point-leaves-its-work.test.ts` | 37 | FR-011, FR-014, FR-054, FR-073, FR-131, FR-135 | - | T-022, T-108, T-311, T-315 | CM-111, DG-1, PL-1, PL-2, PL-3, PL-4, PL-5, PS-3, S-128, S-487, UN-13, VS-6 | - | - | - | - |
 | `tests/unit/cr-652-palette-rows-and-armed-label.test.ts` | 17 | FR-053 | - | T-109, T-201, T-206 | IC-54, S-8, S-143, S-216, S-234, S-235, S-488, S-489 | - | - | - | - |

@@ -203,16 +203,21 @@ const COLUMNS_ONLY_LANGUAGE: DisplayLanguage = 'en'
 
 const STATUS_SYMBOLS: Readonly<Record<DelayReportStatus, string>> = {
   'DG-1': '?',
-  doubtful: '',
+  suspicion: '',
+  omission: '',
   'DG-2': '\u{1F525}',
   'DG-3': '!!',
   'DG-4': '!',
   settled: '',
 }
 
+// Spec: DK-1, DK-2, DX-9
+const STATUS_ROW_OF_WORD: Readonly<Partial<Record<DelayReportStatus, string>>> = { suspicion: 'DK-1', omission: 'DK-2', settled: 'DX-9' }
+
 const STATUS_GLYPHS: Readonly<Record<DelayReportStatus, MarkGlyph | null>> = {
   'DG-1': 'DG-1',
-  doubtful: null,
+  suspicion: null,
+  omission: null,
   'DG-2': 'DG-2',
   'DG-3': 'DG-3',
   'DG-4': 'PM-4',
@@ -282,10 +287,10 @@ function filled(pattern: string, slots: Readonly<Record<string, string | number>
   return Object.entries(slots).reduce((text, [slot, value]) => text.replace(`{${slot}}`, String(value)), pattern)
 }
 
-// Spec: DT-1, DX-3, DX-9
+// Spec: DT-1, DK-1, DK-2, DX-9
 /** @purity pure */
 function statusWordOf(status: DelayReportStatus, language: DisplayLanguage): string {
-  const row = status === 'doubtful' ? 'DX-3' : status === 'settled' ? 'DX-9' : status
+  const row = STATUS_ROW_OF_WORD[status] ?? status
   return partWordOf(STATUS_WORDS, row, language)
 }
 

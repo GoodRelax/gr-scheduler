@@ -553,9 +553,9 @@ PARENT_TASK_CHOICE_PARTS = ('childTasks', 'tasks', 'links')
 # id IS the key, and `hint_lines` checks each one is still a row of the table.
 # CR-648: the Delay Diagnosis Report window (FR-134, table T-346). The column
 # headings are READ from table T-347, the move `searchColumns` makes with table
-# T-331. The statuses are DT-1's six in its order, each keyed by the row it is
-# made of -- four rows of table T-315, and the two rows of table T-317 DT-1 names
-# for the doubtful-or-missing finding (DX-3) and the settled push-out (DX-9) --
+# T-331. The statuses are DT-1's seven in its order, each keyed by the row it is
+# made of -- four rows of table T-315, suspicion and omission (DK-1 and DK-2 of
+# table T-750, CR-919) and the settled push-out (DX-9 of table T-317) --
 # so no word of the code's vocabulary enters the manuscript. They are HELD HERE
 # and `delay_report_statuses` checks each still stands in its table. The summary line (RW-4), the Markdown labels
 # (RW-6) and the sentence patterns of DT-7 are no table's rows either: HELD
@@ -566,7 +566,9 @@ DELAY_MARKER_ROW = re.compile(r'^\| (DG-\d+[a-z]?) \|')
 DELAY_MARKER_TABLE = 'T-315'
 DELAY_REPORT_ROW = re.compile(r'^\| (DX-\d+[a-z]?) \|')
 DELAY_REPORT_TABLE = 'T-317'
-DELAY_REPORT_STATUSES = ('DG-1', 'DX-3', 'DG-2', 'DG-3', 'DG-4', 'DX-9')
+DELAY_REPORT_KIND_ROW = re.compile(r'^\| (DK-\d+[a-z]?) \|')
+DELAY_REPORT_KIND_TABLE = 'T-750'
+DELAY_REPORT_STATUSES = ('DG-1', 'DK-1', 'DK-2', 'DG-2', 'DG-3', 'DG-4', 'DX-9')
 DELAY_REPORT_SUMMARY_PARTS = ('statusDate', 'afterStatusDate', 'count', 'between',
                               'unreliable', 'notDiagnosed')
 # CR-870 (BGQA21 Q2): notDiagnosed is the whole summary when the run did not
@@ -942,13 +944,17 @@ def delay_report_statuses():
     rows = ([row[0] for row in table_rows(REL_REQUIREMENTS, DELAY_MARKER_ROW,
                                           DELAY_MARKER_TABLE)]
             + [row[0] for row in table_rows(REL_REQUIREMENTS, DELAY_REPORT_ROW,
-                                            DELAY_REPORT_TABLE)])
+                                            DELAY_REPORT_TABLE)]
+            + [row[0] for row in table_rows(REL_REQUIREMENTS,
+                                            DELAY_REPORT_KIND_ROW,
+                                            DELAY_REPORT_KIND_TABLE)])
     missing = [status for status in DELAY_REPORT_STATUSES if status not in rows]
     if missing:
-        raise SystemExit('%s: tables %s and %s have no row %s, so the report '
-                         'statuses cannot be keyed'
+        raise SystemExit('%s: tables %s, %s and %s have no row %s, so the '
+                         'report statuses cannot be keyed'
                          % (REL_REQUIREMENTS, DELAY_MARKER_TABLE,
-                            DELAY_REPORT_TABLE, ', '.join(missing)))
+                            DELAY_REPORT_KIND_TABLE, DELAY_REPORT_TABLE,
+                            ', '.join(missing)))
     return list(DELAY_REPORT_STATUSES)
 
 

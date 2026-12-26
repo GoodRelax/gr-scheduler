@@ -19,9 +19,10 @@ import { propertyRowOf, type DelayFixChoice, type DelayFixKind, type DelayFixLin
 import type { ScheduleData, Task } from './schedule-entities'
 import { assigneeNamesByTaskUid, compareInstants, plannedFinishOf, plannedStartInstantsOf } from './schedule-search'
 
-export type DelayReportStatus = DelayMarkerRow | 'doubtful' | 'settled'
+// Spec: DT-1, DK-1, DK-2, DX-9
+export type DelayReportStatus = DelayMarkerRow | 'suspicion' | 'omission' | 'settled'
 
-export const DELAY_REPORT_STATUSES: readonly DelayReportStatus[] = ['DG-1', 'doubtful', 'DG-2', 'DG-3', 'DG-4', 'settled']
+export const DELAY_REPORT_STATUSES: readonly DelayReportStatus[] = ['DG-1', 'suspicion', 'omission', 'DG-2', 'DG-3', 'DG-4', 'settled']
 
 export interface DelayReportWall {
   readonly row: DiagnosisBlocker['causeType']
@@ -97,13 +98,14 @@ function earlierStatus(held: DelayReportStatus | undefined, status: DelayReportS
   return held === undefined || statusRank(status) < statusRank(held) ? status : held
 }
 
-// Spec: DT-1, DX-3, DX-8, DX-9, IMPS-631, IMPS-638
+// Spec: DT-1, DK-1, DK-2, DX-8, DX-9, IMPS-631, IMPS-638
+// Why: a T-310 finding counts with the T-311 ones (DK-1); its Task also holds DG-1, which ranks first.
 /** @purity pure */
 function delayReportStatusesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, DelayReportStatus> {
   const statuses = new Map<number, DelayReportStatus>()
   const note = (uid: number, status: DelayReportStatus): void => void statuses.set(uid, earlierStatus(statuses.get(uid), status))
   for (const one of report.diagnosisMarks) note(one.taskUid, markerRowOf(one.diagnosisMark))
-  for (const one of report.findings) note(one.taskUid, 'doubtful')
+  for (const one of report.findings) note(one.taskUid, one.findingType === 'omission' ? 'omission' : 'suspicion')
   for (const one of report.finishedDelayContributions) note(one.taskUid, 'settled')
   return statuses
 }
@@ -113,7 +115,8 @@ function delayReportStatusesOf(report: DelayDiagnosticsReport): ReadonlyMap<numb
 function reasonOf(report: DelayDiagnosticsReport, uid: number, status: DelayReportStatus, taskNames: ReadonlyMap<number, string>): DelayReportReason {
   switch (status) {
     case 'DG-1':
-    case 'doubtful':
+    case 'suspicion':
+    case 'omission':
       return {
         kind: 'unreliable',
         findings: report.findings.filter((one) => one.taskUid === uid),
