@@ -21,6 +21,7 @@ import {
   type Loose,
   type TaskSpec,
 } from './cr-731-stage'
+import { findingRowOfName, propertyRowOfName } from './cr-919-rows-of-names'
 import { specTable } from './spec-table'
 
 const SS = 3
@@ -88,12 +89,6 @@ const CASES: readonly RowCase[] = [
   },
   { fixRow: 'FA-6', findingRow: 'VC-6', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualFinish: F('05-14'), percentComplete: 100 })], { statusDate: AFTER_MAY }) },
   { fixRow: 'FA-7', findingRow: 'VC-7', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { stop: F('05-12') })], { statusDate: AFTER_MAY }) },
-  {
-    fixRow: 'FA-8',
-    findingRow: 'VC-8',
-    taskUid: 1,
-    make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10'), actualFinish: F('05-14'), percentComplete: 100, resumeValid: true })], { statusDate: AFTER_MAY }),
-  },
   {
     fixRow: 'FA-9',
     findingRow: 'VC-9',
@@ -195,10 +190,17 @@ const FIX_KIND_OF_WORD: Readonly<Record<string, FixRow['fixKind']>> = {
   手で修正: 'byHand',
 }
 
-// Why: FA-3 names its type by its content; the case of FA-3 has two lines of the same kind and lag, so the machine mends it.
+// Spec: FA-3, FA-7
+// Why: FA-3 and FA-7 name their type by their content. The case of FA-3 has two lines of the same kind and lag, so the
+// machine mends it; the case of FA-7 raises no VC-6, so the person chooses (BGQA98 question 1 a).
 function fixKindOf(fixRow: string): FixRow['fixKind'] {
+  const type = cellOf('T-373', fixRow, '修正方法').trim()
   if (fixRow === 'FA-3') return 'automatic'
-  const kind = FIX_KIND_OF_WORD[cellOf('T-373', fixRow, '修正方法').trim()]
+  if (fixRow === 'FA-7') {
+    expect(type, 'T-373 FA-7 names both types').toMatch(/VC-6.*選ぶ.*手で修正/)
+    return 'choose'
+  }
+  const kind = FIX_KIND_OF_WORD[type]
   if (kind === undefined) throw new Error(`T-373 ${fixRow} names no fix type of the four`)
   return kind
 }
@@ -220,7 +222,9 @@ const commandListOf = (row: FixRow): readonly unknown[] => (row['commands'] as r
 
 describe('T-373 -- the cases cover every fix row of the table', () => {
   it('every FA row of T-373 has one case here, so a new row with no case goes red', () => {
-    expect(CASES.map((one) => one.fixRow)).toEqual(specTable('T-373').rows.map((row) => row.id))
+    // Why: a retired row keeps its id and holds no fix (CR-919 retired FA-8 with VC-8, JDG-4786).
+    const live = specTable('T-373').rows.filter((row) => !(row.by['観点'] ?? '').startsWith('（欠番'))
+    expect(CASES.map((one) => one.fixRow)).toEqual(live.map((row) => row.id))
   })
 })
 
@@ -263,13 +267,13 @@ describe('FA-15 -- every kind of link offers both choices', () => {
   it.each(KINDS)('%s: the VC-15 row offers the move and the deletion', (_name, predecessor, successor) => {
     const document = documentOf([predecessor, successor], { statusDate: BEFORE_MAY })
     const row = rowOf(proposed(document), { fixRow: 'FA-15', findingRow: 'VC-15', taskUid: 2, make: () => document })
-    expect((row.choices ?? []).map((choice) => (choice as Loose)['word'])).toEqual(['moveSuccessorToEarliestDate', 'deleteLink'])
+    expect((row.choices ?? []).map((choice) => (choice as Loose)['action'])).toEqual(['moveSuccessorToEarliestDate', 'deleteDependency'])
   })
 })
 
 describe('FA-14 -- a milestone finished before its predecessor: clear the milestone actuals', () => {
   const choiceKeyOf = (row: FixRow, word: string): string => {
-    const found = (row.choices ?? []).find((choice) => (choice as Loose)['word'] === word) as Loose | undefined
+    const found = (row.choices ?? []).find((choice) => (choice as Loose)['action'] === word) as Loose | undefined
     if (found === undefined) throw new Error(`the FA-14 row offers no ${word}`)
     return found['key'] as string
   }
@@ -283,7 +287,7 @@ describe('FA-14 -- a milestone finished before its predecessor: clear the milest
 
   it('given no choice yet, the row offers both choices in the order of T-373 and is not checked, so adopt-all leaves it', () => {
     const row = fa14(proposed(MILESTONE_DONE_BEFORE_PREDECESSOR()))
-    expect((row.choices ?? []).map((choice) => (choice as Loose)['word'])).toEqual(['clearMilestoneActuals', 'finishPredecessorsOnMilestoneDate'])
+    expect((row.choices ?? []).map((choice) => (choice as Loose)['action'])).toEqual(['clearMilestoneActuals', 'finishPredecessorsAtMilestoneActualFinish'])
     expect(row['checked']).toBe(false)
     expect(row['isCheckable']).toBe(false)
     expect(seam('isRecommendedDelayFix')(row)).toBe(false)
@@ -292,14 +296,14 @@ describe('FA-14 -- a milestone finished before its predecessor: clear the milest
   it('the before cell shows the milestone actual start and actual finish (FM-7), and the field it opens is PR-36', () => {
     const row = fa14(proposed(MILESTONE_DONE_BEFORE_PREDECESSOR()))
     expect(row.column).toBe('PR-36')
-    expect(row.before).toEqual({ kind: 'dates', texts: [S('05-17'), S('05-17')] })
+    expect(row.before).toEqual({ type: 'dateTimes', dateTimes: [S('05-17'), S('05-17')] })
   })
 
   it('when the person chooses to clear the actuals, every actual date of the milestone goes and the plan stays', () => {
     const { document, rows } = chosen('clearMilestoneActuals')
     const row = fa14(rows)
     expect(row['isCheckable']).toBe(true)
-    expect(row.after).toEqual({ kind: 'dates', texts: [null, null] })
+    expect(row.after).toEqual({ type: 'dateTimes', dateTimes: [null, null] })
     const commands = commandsOf(rows)
     const next = written(heldOf(document), commands).document
     const milestone = taskIn(next, 2)
@@ -320,26 +324,62 @@ describe('FA-14 -- a milestone finished before its predecessor: clear the milest
   it('the fix log row keeps the before and after of the cleared actuals', () => {
     const { rows } = chosen('clearMilestoneActuals')
     const log = seam('delayFixLogRowsOf')(rows, '2027-06-01T09:00:00', { type: 'user' }) as readonly Loose[]
-    const entry = log.find((one) => one['fixRow'] === 'FA-14')
+    const entry = log.find((one) => findingRowOfName(one['findingReason']) === 'VC-14')
     expect(entry).toMatchObject({
-      findingRow: 'VC-14',
       taskUid: 2,
-      column: 'PR-36',
-      before: { kind: 'dates', texts: [S('05-17'), S('05-17')] },
-      after: { kind: 'dates', texts: [null, null] },
+      before: { type: 'dateTimes', dateTimes: [S('05-17'), S('05-17')] },
+      after: { type: 'dateTimes', dateTimes: [null, null] },
     })
+    expect(propertyRowOfName(entry?.['propertyField'])).toBe('PR-36')
   })
 
   it('when the person chooses to finish the predecessors, the predecessor finishes on the milestone date and the milestone keeps its actuals', () => {
-    const { document, rows } = chosen('finishPredecessorsOnMilestoneDate')
+    const { document, rows } = chosen('finishPredecessorsAtMilestoneActualFinish')
     const next = written(heldOf(document), commandsOf(rows)).document
     expect(taskIn(next, 1)['actualFinish']).toBe(S('05-17'))
     expect(taskIn(next, 2)['actualFinish']).toBe(S('05-17'))
   })
 })
 
-// Why: VC-7 with VC-6 also standing: "clear the pause values" would leave actualFinish without actualStart, which no
-// T-019 state holds, so FA-7 offers "mark as started" alone; T-373 names no outcome for that pair (reported, not mended).
+// Spec: FA-7, FA-6, VC-6, VC-7, IMPS-665
+// Why: BGQA98 question 1 a -- with VC-6 standing too, "clear the pause values" would leave actualFinish without
+// actualStart, which no T-019 state holds, and "mark as started" alone would count as recommended.
 describe('FA-7 -- pause values on a task that also has an actual finish and no actual start', () => {
-  it.todo('T-373 FA-7 names no outcome for "clear the pause values" when actualFinish stays without actualStart')
+  const PAUSED_AND_FINISHED = (): Document =>
+    documentOf([span(1, '05-10', '05-14', { stop: F('05-12'), actualFinish: F('05-14') })], { statusDate: AFTER_MAY })
+  const FA_7: RowCase = { fixRow: 'FA-7', findingRow: 'VC-7', taskUid: 1, make: PAUSED_AND_FINISHED }
+
+  it('T-373 FA-7 makes the row by hand while VC-6 stands on the same task', () => {
+    expect(cellOf('T-373', 'FA-7', '修正方法')).toMatch(/VC-6.*手で修正/)
+  })
+
+  it('given VC-6 and VC-7 on one task, the FA-7 row is by hand: no choice, no command, no box, and it opens PR-4', () => {
+    const document = PAUSED_AND_FINISHED()
+    expect(findingRowsOf(document), 'the document premise').toEqual(expect.arrayContaining(['VC-6', 'VC-7']))
+    const row = rowOf(proposed(document), FA_7)
+    expect(row.fixKind).toBe('byHand')
+    expect(row.choices ?? []).toEqual([])
+    expect(commandListOf(row)).toEqual([])
+    expect(row['isCheckable']).toBe(false)
+    expect(row.openField).toEqual({ taskUid: 1, field: 'PR-4' })
+    expect(row.before).toEqual({ type: 'dateTimes', dateTimes: [F('05-12'), null] })
+  })
+
+  it('adopt-all and the Agent API default take no row of the task: FA-7 is by hand and FA-6 is a date candidate', () => {
+    const rows = proposed(PAUSED_AND_FINISHED()).filter((row) => row.taskUid === 1)
+    expect(rows.filter((row) => seam('isRecommendedDelayFix')(row) === true)).toEqual([])
+  })
+
+  it('when the person checks the FA-6 row, the task finishes on its actual finish, the stop goes, and VC-6 and VC-7 are gone', () => {
+    const document = PAUSED_AND_FINISHED()
+    const key = rowOf(proposed(document), { fixRow: 'FA-6', findingRow: 'VC-6', taskUid: 1, make: PAUSED_AND_FINISHED }).key as string
+    const rows = proposed(document, [{ key, checked: true, choice: null, date: null }])
+    const next = written(heldOf(document), commandsOf(rows)).document
+    const task = taskIn(next, 1)
+    expect(task['actualStart']).toBe(S('05-10'))
+    expect(task['actualFinish']).toBe(F('05-14'))
+    expect(task['stop']).toBeUndefined()
+    expect(findingRowsOf(next)).not.toEqual(expect.arrayContaining(['VC-6']))
+    expect(findingRowsOf(next)).not.toContain('VC-7')
+  })
 })

@@ -535,11 +535,14 @@ function notStartedDrafts(context: FixContext, finding: DelayFinding): readonly 
   return task === undefined || task.actualStart !== undefined ? [] : [suggestedStartDraft(context, task, dayOf(task.start))]
 }
 
-// Spec: FA-7, VC-7
+// Spec: FA-7, VC-7, VC-6, FA-6
 /** @purity pure */
 function pauseDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const task = context.byUid.get(finding.taskUid)
   if (task === undefined || task.actualStart !== undefined || (task.stop === undefined && task.resume === undefined)) return []
+  const before = datesValue([task.stop, task.resume])
+  const openField = field(task.uid, 'actualStartField')
+  if (task.actualFinish !== undefined) return [draftOf({ column: 'actualStartField', before, openField })]
   const cleared = actualsOutcome(task, { actualStart: undefined }, datesValue([null, null]))
   const day = earlierDay(dayOf(task.start), dayOf(task.stop))
   const started = day === null ? null : actualStartOn(context, task, day)
@@ -547,8 +550,7 @@ function pauseDrafts(context: FixContext, finding: DelayFinding): readonly FixDr
     ...(cleared === null ? [] : [choiceOf('clearSuspensionValues', 'clearSuspensionValues', {}, cleared)]),
     ...(started === null ? [] : [choiceOf('markStarted', 'markStarted', {}, started)]),
   ]
-  const before = datesValue([task.stop, task.resume])
-  return [draftOf({ fixKind: 'choose', column: 'actualStartField', before, choices, openField: field(task.uid, 'actualStartField') })]
+  return [draftOf({ fixKind: 'choose', column: 'actualStartField', before, choices, openField })]
 }
 
 // Spec: FA-9, FA-14
@@ -691,8 +693,6 @@ function bindingEndDrafts(context: FixContext, finding: DelayFinding): readonly 
 }
 
 // Spec: FA-14, VC-14, PR-36
-// Why: clearing the actuals takes every actual date away, as an emptied PR-36 does; clearing actualStart alone left
-// actualFinish, a finish with no start, so the choice was never formed and the row offered one choice only.
 /** @purity pure */
 function milestoneActualDrafts(context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const milestone = context.byUid.get(finding.taskUid)
@@ -702,8 +702,8 @@ function milestoneActualDrafts(context: FixContext, finding: DelayFinding): read
   const open = tasksOf(context, numbersIn(finding, 'predecessorUids'))
     .filter((task) => !isFinishedTask(task))
   if (finish === undefined || open.length === 0) return []
-  const noActuals = { actualStart: undefined, stop: undefined, actualFinish: undefined, resume: undefined }
-  const cleared = actualsOutcome(milestone, noActuals, datesValue([null, null]))
+  const asEmptiedField = { actualStart: undefined, stop: undefined, actualFinish: undefined, resume: undefined }
+  const cleared = actualsOutcome(milestone, asEmptiedField, datesValue([null, null]))
   const choices = [
     ...(cleared === null ? [] : [choiceOf('clearMilestoneActuals', 'clearMilestoneActuals', {}, cleared)]),
     ...(finish === undefined || finishDay === null ? [] : [choiceOf('finishPredecessorsAtMilestoneActualFinish', 'finishPredecessorsAtMilestoneActualFinish', { dateTime: finish }, {
