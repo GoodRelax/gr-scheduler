@@ -176,6 +176,7 @@ export type CommandRefusalReason =
   | 'noCalendar'
   | 'fillAndStrokeBothInvisible'
   | 'finishBeforeStart'
+  | 'actualFinishBeforeActualStart'
   | 'lastDayBeforeFirstDay'
   | 'slopeWithoutFinish'
   | 'slopeLongerThanTask'
@@ -233,7 +234,7 @@ const REASON_OF_INVARIANT: Readonly<Record<string, CommandRefusalReason>> = {
   'IV-18': 'taskGroupParentCycle',
   'IV-19': 'lastTaskGroupBeforeFirst',
   'IV-20': 'noTaskGroup',
-  'IV-21': 'finishBeforeStart',
+  'IV-21': 'actualFinishBeforeActualStart',
   'IV-22': 'milestoneShapeMismatch',
   'IV-24': 'invalidWorkingTimes',
   'IV-25': 'hyperlinkSchemeNotAllowed',
@@ -249,7 +250,7 @@ export function reasonOfInvariant(rule: InvariantRow): CommandRefusalReason {
 const REASON_OF_RULE: Readonly<Record<string, CommandRefusalReason>> = {
   'IV-1': 'duplicateKey', 'IV-2': 'notFound', 'IV-9': 'fillAndStrokeBothInvisible', 'IV-11': 'slopeWithoutFinish',
   'IV-12': 'slopeLongerThanTask', 'IV-14': 'unusableDate', 'IV-19': 'lastTaskGroupBeforeFirst',
-  'IV-21': 'finishBeforeStart', 'IV-24': 'invalidWorkingTimes', 'IV-25': 'hyperlinkSchemeNotAllowed',
+  'IV-21': 'actualFinishBeforeActualStart', 'IV-24': 'invalidWorkingTimes', 'IV-25': 'hyperlinkSchemeNotAllowed',
   'AT-110': 'notFound', 'AT-116': 'notFound', 'FR-004': 'notFound', 'FR-005': 'notFound', 'FR-007': 'notFound',
   'FR-008': 'notFound', 'FR-009': 'notFound', 'FR-032': 'notFound', 'FR-042': 'notFound', 'FR-099': 'notFound',
   'FR-155': 'notFound', 'FR-046': 'unusableDate', 'FR-159': 'unusableDate', 'PF-8': 'unusableDate',

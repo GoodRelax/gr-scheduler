@@ -278,6 +278,7 @@ const FIXED_REASONS = [
   'noCalendar',
   'fillAndStrokeBothInvisible',
   'finishBeforeStart',
+  'actualFinishBeforeActualStart',
   'lastDayBeforeFirstDay',
   'slopeWithoutFinish',
   'slopeLongerThanTask',
@@ -472,7 +473,7 @@ describe('AV-4: the reasons a refusal carries, and what the relay returns of the
 
   it('the quoted reasons are the whole list, one name space with no row-id family', () => {
     expect(printed).toEqual([...FIXED_REASONS])
-    expect(new Set(printed).size).toBe(62)
+    expect(new Set(printed).size).toBe(63)
     const rest = valueRow('AV-4').fieldsCell.split(/<br\s*\/?>/i).map((line) => line.trim())
     expect(rest[0]).toContain('⛔ 1 つの値へ潰さない（`AG-9a`）')
   })
