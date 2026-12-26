@@ -440,6 +440,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "DK",
+   "standsFor": "Diagnosis Kind",
+   "meaning": {
+    "en": "A status of the Delay Diagnosis Report that its findings decide (table T-750)",
+    "ja": "指摘から決まる遅延診断のステータス（表 T-750）"
+   },
+   "section": "T-750",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "DL",
    "standsFor": "Delay",
    "meaning": {
