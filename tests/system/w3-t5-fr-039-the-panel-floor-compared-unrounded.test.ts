@@ -44,16 +44,53 @@ const S_235 = numberIn(cellOf('T-206', 'S-235', '既定'), 'S-235')
 const S_236 = numberIn(cellOf('T-206', 'S-236', '既定'), 'S-236')
 const S_243 = numberIn(cellOf('T-206', 'S-243', '既定'), 'S-243')
 const S_237 = numberIn(cellOf('T-206', 'S-237', '既定'), 'S-237')
+const S_313 = numberIn(cellOf('T-206', 'S-313', '既定'), 'S-313')
+const S_652 = numberIn(cellOf('T-206', 'S-652', '既定'), 'S-652')
+const S_653 = numberIn(cellOf('T-206', 'S-653', '既定'), 'S-653')
 const PANEL_WIDTH_KEY = bare(cellOf('T-203', 'S-79', 'キー'))
 const DISPLAY_SCALE_KEY = bare(cellOf('T-202', 'S-234', 'キー'))
 
-// Spec: FR-039, HF-4, FR-029
+// Spec: FR-029
+const ENTRANCE_OUTER_WIDTH = S_138 + S_243 * 2 + S_237 * 2
+
+// Spec: HF-10
+const HEAD_RUN_ENTRANCES = (() => {
+  const run = /左から\s*(.+?)の順に/.exec(unbroken(cellOf('T-051', 'HF-10', '規則')))
+  if (run === null) throw new Error('HF-10 names no head run order')
+  return run[1].split('・').length
+})()
+
+// Spec: IMPS-1253
+const HEAD_COUNT_FONT_PX = S_138 * 0.75
+
+// Spec: IMPS-1253, IMPS-1967
 /** @purity pure */
-function floorAt(ratio: number): number {
-  return S_37 * ratio * S_125 + S_138 * S_235 + 4 * (S_138 + S_243 * 2 + S_237 * 2) * S_235
+function foldedCountWidth(taskGroupCount: number): number {
+  let width = 0
+  for (const character of `\u25be ${taskGroupCount}`) width += HEAD_COUNT_FONT_PX * (character.charCodeAt(0) < 0x100 ? S_652 : S_653)
+  return width
+}
+
+// Spec: IMPS-1253, HF-4, HF-10, FR-029
+/** @purity pure */
+function entranceFloorAt(ratio: number): number {
+  return S_37 * ratio * S_125 + S_138 * S_235 + 4 * ENTRANCE_OUTER_WIDTH * S_235
+}
+
+// Spec: IMPS-1253
+/** @purity pure */
+function headRunFloor(taskGroupCount: number): number {
+  return HEAD_RUN_ENTRANCES * ENTRANCE_OUTER_WIDTH * S_235 + S_313 + foldedCountWidth(taskGroupCount)
+}
+
+// Spec: IMPS-1253
+/** @purity pure */
+function floorAt(ratio: number, taskGroupCount: number): number {
+  return Math.max(entranceFloorAt(ratio), headRunFloor(taskGroupCount))
 }
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
+const TEMPLATE_TASK_GROUPS = ((JSON.parse(TEMPLATE_TEXT) as { scheduleData: { taskGroups?: unknown[] } }).scheduleData.taskGroups ?? []).length
 
 // Why: a headless browser has no file handles; a dropped file is handed over as one.
 const HOST_STUB = `(() => {
@@ -110,41 +147,49 @@ test.describe('W3-T5 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// Spec: IMPS-1245, IMPS-1246, IMPS-1248, IMPS-1249, IMPS-1250
-test(`FR-039: "${FR_039_UNROUNDED}"`, async ({ browser }) => {
-  // Why: display scale 110 puts the drawn width at a quarter past a pixel and the floor just past a whole pixel,
-  // so a release a quarter px over the floor reads "wider" unrounded but "equal" when both are rounded.
-  const DISPLAY_SCALE = 110
-  const ratio = (DISPLAY_SCALE / 100) * S_236
-  // Why: beta stores the panel width at the drawn ratio of scale 100 (alpha 300 x S-236, MAPPING taskGroupPanelWidthPx), so only the display scale multiplies it.
-  const STORED = 300 * S_236
-  const storedRatio = DISPLAY_SCALE / 100
-  const drawnAtPress = STORED * storedRatio
-  const floor = floorAt(ratio)
-  // Why: each release starts in a fresh browser context, so no earlier drag, open or remembered switch carries over.
-  const release = async (dx: number): Promise<number> => {
-    const context = await browser.newContext({ viewport: VIEWPORT, locale: 'en-US' })
-    const page = await context.newPage()
-    await launch(page)
-    await enableAgentApi(page)
-    const root = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
-    root['documentSettings'][PANEL_WIDTH_KEY] = STORED
-    root['documentSettings'][DISPLAY_SCALE_KEY] = storedRatio
-    await openByDrop(page, JSON.stringify(root))
-    const panel = await page.locator('[data-role="Task Group Panel"]').boundingBox()
-    expect(panel?.width ?? 0, 'premise: the panel is drawn at S-79 times the drawn ratio').toBeCloseTo(drawnAtPress, 2)
-    const start = { x: Math.round((panel?.x ?? 0) + (panel?.width ?? 0)), y: Math.round((panel?.y ?? 0) + 300) }
-    await pressMoveRelease(page, start, dx)
-    const saved = Number((await readDocument(page)).documentSettings[PANEL_WIDTH_KEY])
-    await context.close()
-    return saved
-  }
+// Why: at 125 the head run is the wider half of the floor, at 175 the entrance floor; at both, a release a fraction
+// of a px over the floor reads "wider" unrounded but "equal" when both are rounded.
+const CASES = [
+  { displayScale: 125, governs: 'head run' },
+  { displayScale: 175, governs: 'entrance floor' },
+] as const
 
-  const overDx = Math.ceil(floor - drawnAtPress)
-  const over = drawnAtPress + overDx
-  expect(over, 'premise: the release width is over the floor').toBeGreaterThan(floor)
-  expect(Math.round(over), 'premise: rounded, the release width equals the rounded floor').toBe(Math.round(floor))
-  expect(await release(overDx), `${FR_039_UNROUNDED} / ${FR_039_SAVED}`).toBeCloseTo(over / storedRatio, 2)
+for (const { displayScale, governs } of CASES) {
+  // Spec: IMPS-1245, IMPS-1246, IMPS-1248, IMPS-1249, IMPS-1250, IMPS-1253
+  test(`FR-039 at display scale ${displayScale} (${governs}): "${FR_039_UNROUNDED}"`, async ({ browser }) => {
+    const ratio = (displayScale / 100) * S_236
+    // Why: beta stores the panel width at the drawn ratio of scale 100 (alpha 300 x S-236, MAPPING taskGroupPanelWidthPx), so only the display scale multiplies it.
+    const STORED = 300 * S_236
+    const storedRatio = displayScale / 100
+    const drawnAtPress = STORED * storedRatio
+    const floor = floorAt(ratio, TEMPLATE_TASK_GROUPS)
+    const isHeadRunWider = headRunFloor(TEMPLATE_TASK_GROUPS) > entranceFloorAt(ratio)
+    expect(isHeadRunWider ? 'head run' : 'entrance floor', 'premise: the half of the floor this case drives').toBe(governs)
+    // Why: each release starts in a fresh browser context, so no earlier drag, open or remembered switch carries over.
+    const release = async (dx: number): Promise<number> => {
+      const context = await browser.newContext({ viewport: VIEWPORT, locale: 'en-US' })
+      const page = await context.newPage()
+      await launch(page)
+      await enableAgentApi(page)
+      const root = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
+      root['documentSettings'][PANEL_WIDTH_KEY] = STORED
+      root['documentSettings'][DISPLAY_SCALE_KEY] = storedRatio
+      await openByDrop(page, JSON.stringify(root))
+      const panel = await page.locator('[data-role="Task Group Panel"]').boundingBox()
+      expect(panel?.width ?? 0, 'premise: the panel is drawn at S-79 times the drawn ratio').toBeCloseTo(drawnAtPress, 2)
+      const start = { x: Math.round((panel?.x ?? 0) + (panel?.width ?? 0)), y: Math.round((panel?.y ?? 0) + 300) }
+      await pressMoveRelease(page, start, dx)
+      const saved = Number((await readDocument(page)).documentSettings[PANEL_WIDTH_KEY])
+      await context.close()
+      return saved
+    }
 
-  expect(await release(overDx - 1), `premise: under the floor, ${FR_039_SAVED}`).toBeCloseTo(Math.min(STORED, floor / storedRatio), 2)
-})
+    const overDx = Math.ceil(floor - drawnAtPress)
+    const over = drawnAtPress + overDx
+    expect(over, 'premise: the release width is over the floor').toBeGreaterThan(floor)
+    expect(Math.round(over), 'premise: rounded, the release width equals the rounded floor').toBe(Math.round(floor))
+    expect(await release(overDx), `${FR_039_UNROUNDED} / ${FR_039_SAVED}`).toBeCloseTo(over / storedRatio, 2)
+
+    expect(await release(overDx - 1), `premise: under the floor, ${FR_039_SAVED}`).toBeCloseTo(Math.min(STORED, floor / storedRatio), 2)
+  })
+}
