@@ -10,6 +10,8 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
+  dayOf,
+  instantOf,
   scheduleViolations,
   type Assignment,
   type BaselineTask,
@@ -507,6 +509,22 @@ export function withRowReplaced<T>(rows: readonly T[], held: T, record: T): read
 export function unwrittenEditRefusal(command: string, unwritten: { readonly pointer: string; readonly fault: UnwrittenEditFault }): Refusal {
   const what = unwritten.fault === 'fieldSetAndCleared' ? 'is both set and cleared' : 'is not a property this command clears'
   return reject(command, 'T-108', `${unwritten.pointer} ${what}`, unwritten.fault)
+}
+
+// Spec: IV-14, T-108, JDG-3261
+// Why: a command's date-time is the one GRS JSON form (seconds written, no zone) and names an instant as IV-14 reads it;
+// the read of a file keeps its own reading (CR-920 settles zones there), so only the command side is this strict.
+const COMMAND_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/
+const COMMAND_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+/** @purity pure */
+export function isCommandDateTime(value: unknown): value is string {
+  return typeof value === 'string' && COMMAND_DATE_TIME.test(value) && instantOf(value) !== null
+}
+
+/** @purity pure */
+export function isCommandDay(value: unknown): value is string {
+  return typeof value === 'string' && COMMAND_DAY.test(value) && dayOf(value) !== null
 }
 
 // Spec: AV-4, IV-25, JDG-3185, JDG-3314
