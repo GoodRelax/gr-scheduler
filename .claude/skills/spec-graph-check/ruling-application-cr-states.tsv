@@ -1,4 +1,4 @@
-# Check 106 reads this file. One row per change request that a ruling of rulings.md names in a 指示 state.
+# Check 107 reads this file. One row per change request that a ruling of rulings.md names in a 指示 state.
 # state: open (needs a due date) | landed | withdrawn (both need the date and the evidence: a commit, a PR, or the plan row).
 # A CR that a 指示 row names and this file does not list is red (undeclared-cr): somebody has to say whether it is still open.
 # Seeded 2026-12-26 from develop e2f13ed7: a CR is landed here only when every plan task naming it is at 100 and develop holds its merge.

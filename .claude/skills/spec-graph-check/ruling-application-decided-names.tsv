@@ -1,4 +1,4 @@
-# Check 106 reads this file. One row per name a ruling replaced. Columns: the old name, the decided name, the JDG that decided it,
+# Check 107 reads this file. One row per name a ruling replaced. Columns: the old name, the decided name, the JDG that decided it,
 # where to look (comma-separated globs; empty = src/**/*.ts, src/**/*.json, docs/spec/**/*.md, docs/spec/**/*.json),
 # and a regex that replaces the whole-word match of the old name (empty = whole word). Lines holding "alphaName" are skipped:
 # those are the xProvisional notes, which the provisional kind reports. The Agent API names thread adds its own rows here.

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-u"""Check 106 -- a decided ruling that nothing applies, and every mark that hides one.
+u"""Check 107 -- a decided ruling that nothing applies, and every mark that hides one.
 
 WHY (owner, BGQA87, 2026-12-26): the delay diagnosis names of the Agent API
 were decided on 2026-10-30 and 2026-12-04 (JDG-3473, JDG-3476, JDG-4396..4398,
@@ -363,14 +363,14 @@ def report(findings, open_count, waiver_count, show_all):
         if not show_all and len(rows) > SHOWN_PER_KIND:
             say('      %-16s ... and %d more (--list prints every one)' % (kind, len(rows) - SHOWN_PER_KIND))
     counts = ', '.join('%s %d' % (kind, len(by_kind[kind])) for kind in KINDS if by_kind[kind])
-    say('%s  check 106: %d finding(s)%s. %d ruling row(s) read 指示; %d waiver(s). Baseline 0'
+    say('%s  check 107: %d finding(s)%s. %d ruling row(s) read 指示; %d waiver(s). Baseline 0'
         % ('OK' if not findings else 'FAIL', len(findings), ' (' + counts + ')' if counts else '',
            open_count, waiver_count))
 
 
 def self_test():
     """Builds a scratch tree with one violation of each kind and one clean case of each."""
-    root = tempfile.mkdtemp(prefix='check106-')
+    root = tempfile.mkdtemp(prefix='check107-')
     try:
         def put(relative, text):
             path = os.path.join(root, relative)

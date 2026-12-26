@@ -10,8 +10,8 @@
 #
 # then add up the ranges in the headings (1-4 is four, 5-10 is six, and so
 # on). A heading may carry several numbers because one script answers them.
-# The ranges today are 1 + 4 + 8 + 4 + 82. (Recounted 2026-12-26 at check 106
-# (a decided ruling that nothing applies; 103-105 are held by PR 175): 81 + 1. Recounted 2026-12-12 at check 102
+# The ranges today are 1 + 4 + 8 + 4 + 82. (Recounted 2026-12-26 at check 107
+# (a decided ruling that nothing applies; 103-105 are held by PR 175, 106 by PR 177): 81 + 1. Recounted 2026-12-12 at check 102
 # (the GQA ID on line 1 of an owner GQA): 80 + 1. Recounted 2026-12-06 at check 101
 # (inline script and style hashes against the page's Content-Security-Policy): 79 + 1. Recounted 2026-11-27 at check 99
 # (the part files of the split documents, plan B9): 78 + 1. Recounted 2026-11-25 at check 98
@@ -1475,7 +1475,7 @@ PYTHONIOENCODING=utf-8 python tools/gqa_id_check.py --self-test || failed
 PYTHONIOENCODING=utf-8 python tools/gqa_id_check.py --all || failed
 
 echo ""
-section "106 a decided ruling that nothing applies, and every mark that hides one"
+section "107 a decided ruling that nothing applies, and every mark that hides one"
 # Owner 2026-12-26 (BGQA87, free notes): the delay diagnosis names of the
 # Agent API, decided 2026-10-30 and 2026-12-04, were still the alpha names,
 # because their rows read 「指示 —— CR-851 / CR-857 が当てる」 after both CRs
