@@ -4,6 +4,7 @@
 // @purity    pure
 
 import {
+  DATE_COLUMNS,
   DELAY_FIX_KINDS,
   DELAY_REPORT_STATUSES,
   delayDiagnosticsReportMarkdown,
@@ -405,14 +406,16 @@ type ShownFinding = Extract<DelayReportReason, { kind: 'unreliable' }>['findings
 
 const ITEM_AND_VALUE_JOIN = ': '
 
-// Spec: FV-1, FV-2, FV-3, FV-4, FV-6, FV-7, FV-17, FV-18
-const FINDING_DATE_COLUMNS: Readonly<Record<string, string>> = {
-  start: 'start', finish: 'finish', actualStart: 'actualStart', actualFinish: 'actualFinish', resume: 'resume', stop: 'stop',
-  childStart: 'start', childFinish: 'finish', childActualStart: 'actualStart', childActualFinish: 'actualFinish',
-  predecessorStart: 'start', predecessorFinish: 'finish', predecessorActualStart: 'actualStart', predecessorActualFinish: 'actualFinish',
-}
-
+const CHILD_KEY_HEAD = 'child'
 const PREDECESSOR_KEY_HEAD = 'predecessor'
+
+// Spec: FV-1, FV-2, FV-3, FV-4, FV-6, FV-7, FV-17, FV-18
+const FINDING_DATE_COLUMNS: ReadonlyMap<string, string> = new Map(
+  DATE_COLUMNS.Task.flatMap(/** @purity pure */ (column) => {
+    const tail = `${column.charAt(0).toUpperCase()}${column.slice(1)}`
+    return [[column, column], [`${CHILD_KEY_HEAD}${tail}`, column], [`${PREDECESSOR_KEY_HEAD}${tail}`, column]] as const
+  }),
+)
 
 /** @purity pure */
 function findingDateText(one: ShownFinding, key: string, column: string, times: ShownTimesAndTasks): string {
@@ -448,7 +451,7 @@ function findingValueText(one: ShownFinding, key: string, language: DisplayLangu
   if (value instanceof Array) {
     return value.map((taskUid) => findingTaskText(taskUid, language, times)).join(partWordOf(REASON_WORDS, 'findingTaskSeparator', language))
   }
-  const dateColumn = FINDING_DATE_COLUMNS[key]
+  const dateColumn = FINDING_DATE_COLUMNS.get(key)
   if (dateColumn !== undefined) return findingDateText(one, key, dateColumn, times)
   if (typeof value !== 'number') return ''
   switch (key) {
