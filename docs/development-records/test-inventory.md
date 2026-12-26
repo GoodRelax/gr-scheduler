@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 302 | 5183 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1125 | 14174 | 13 | 1 | 14 | 7 |
+| **all** | | | 1126 | 14180 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -77,12 +77,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (301) -- listing only
+## 6. The unit files kept for now (302) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 60 of 301.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 60 of 302.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -366,6 +366,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-246-text-entry-surfaces.test.ts` | advanceScreenSession (pure), textEntrySurfaceHandlersOf (pure) | yes | 9 rows |
 | `tests/unit/uf-257-web-socket-link.test.ts` | closeWebSocket (non-pure), openWebSocket (non-pure), receiveChunk (non-pure), sendPing (non-pure), sendText (non-pure) | - | 2 rows |
 | `tests/unit/uf-27-28-29.test.ts` | applyDocumentChange (non-pure), displayRatioOf (pure), documentFromJson (pure), emptyChangeWatchers (pure), emptySelection (pure), frameLoop (non-pure), geometryFromLayout (pure), installAgentApi (non-pure), layoutFromSchedule (pure), mspdiFromDocument (pure), notifyChangeWatchers (non-pure), regionsFromScreen (pure), selectionWith (pure), unwatchChanges (non-pure) | - | FR-012, FR-021, FR-022, FR-025, FR-027, FR-028, FR-031, FR-035, FR-039, FR-052, FR-063, FR-065, FR-080, NFR-011, UC-012, T-024, T-027, T-037, T-060, T-107, T-203, T-204, T-332 |
+| `tests/unit/uf-297-planned-batch.test.ts` | plannedAsSent (pure), withPageExpansions (semi-pure-mutable) | - | 6 rows |
 | `tests/unit/uf-36.test.ts` | blankTaskStyle (pure), documentFromJson (pure), documentFromMspdi (pure), jsonFromDocument (pure), mspdiFromDocument (pure) | yes | FR-011, FR-021, FR-023, FR-027, FR-028, FR-054, FR-056, FR-057, FR-058, FR-076, FR-303, T-006a, T-019, T-033, T-037, T-053, T-058, T-059, T-209, T-220, T-748 |
 | `tests/unit/uf-37-38.test.ts` | documentFromJson (pure), exportEmbeddedHtml (semi-pure-mutable), jsonFromDocument (pure) | - | FR-024, FR-027, FR-028, FR-067, FR-073, T-024, T-034, T-035, T-037, T-052, T-064, T-075, T-107 |
 | `tests/unit/uf-39-40.test.ts` | colorOf (pure), drawnSettingsOf (pure), exportPng (semi-pure-mutable), exportSvg (pure), rulerHeightPxOf (pure), taskGroupPanelWidthPxOf (pure) | - | FR-025, FR-028, FR-035, FR-038, FR-039, FR-051, FR-052, FR-055, FR-080, FR-085, FR-098, T-024, T-037, T-041, T-064, T-065, T-076, T-202, T-206, T-233, T-252, T-305 |
@@ -1475,6 +1476,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-246-text-entry-surfaces.test.ts` | 5 | - | - | - | AG-14, RS-41, RS-99, U-60, U-69, UF-246, WM-8, WM-9, WM-10 | - | - | - | - |
 | `tests/unit/uf-257-web-socket-link.test.ts` | 11 | - | - | - | AG-12, UF-257 | - | - | - | - |
 | `tests/unit/uf-27-28-29.test.ts` | 84 | FR-012, FR-021, FR-022, FR-025, FR-027, FR-028, FR-031, FR-035, FR-039, FR-052, FR-063, FR-065, FR-080, NFR-011, UC-012 | - | T-024, T-027, T-037, T-060, T-107, T-203, T-204, T-332 | AG-1, AG-2, AG-3, AG-4, AG-6, AG-7, AG-8, AG-9, AG-9a, AG-10, AG-12, AM-1, AM-2, AM-3, AM-4, AM-5, AM-7, AM-8, AM-11, AM-12, AM-13, AM-14, AM-15, AM-16, AM-17, AM-30, AM-36, AM-37, AT-140, AV-3, AV-14, AV-22, AV-39, BO-1, BT-4, CS-1, CS-2, CS-3, DR-4, IF-6, IF-7, IF-8, IN-1a, IO-3, IO-4, LY-5, NT-1, PI-15, PI-17, S-77, S-78, S-81, S-94, S-95, S-97, S-98, S-217, S-428, SF-10, SJ-2, SJ-5, SJ-6, SL-7b, U-61, UF-27, UF-28, UF-29, UN-8, UN-9, UN-13, UN-16, WS-1, WS-2, WS-3, WS-4, WS-5, WS-7, WY-2 | - | - | - | - |
+| `tests/unit/uf-297-planned-batch.test.ts` | 6 | - | - | - | AV-22, CM-102, CM-117, CM-118, CM-119, UF-297 | - | - | - | - |
 | `tests/unit/uf-36.test.ts` | 160 | FR-011, FR-021, FR-023, FR-027, FR-028, FR-054, FR-056, FR-057, FR-058, FR-076, FR-303 | - | T-006a, T-019, T-033, T-037, T-053, T-058, T-059, T-209, T-220, T-748 | AT-17, AT-20, AT-22, AT-40, AT-41, AT-43, AT-51, AT-73, AT-141, AT-158, AT-159, AT-187, AT-188, CN-5, CP-10, CP-13, DF-1, DF-2, DF-3, DF-4, DF-5, DR-2, DR-3, DR-4, DR-5, DV-1, DV-4, DV-5, DV-6, DV-7, DV-10, DV-11, EX-1, EX-2, EX-3, EX-4, EX-5, EX-6, EX-7, EX-8, EX-9, EX-17, FD-7, G-13, IV-1, IV-6, IV-7, IV-17, IV-23, NR-5, NT-1, NT-5, PI-20, S-106, S-115, S-125, S-128, S-580, UF-36, W-9 | - | - | - | yes |
 | `tests/unit/uf-37-38.test.ts` | 58 | FR-024, FR-027, FR-028, FR-067, FR-073 | - | T-024, T-034, T-035, T-037, T-052, T-064, T-075, T-107 | AG-7, AG-8, AM-15, BT-1, BT-4, CN-5, CN-8, CP-20, DR-4, IF-8, IO-2, IO-7, NT-1, NT-3a, PI-20, UF-37, UF-38 | - | - | - | - |
 | `tests/unit/uf-39-40.test.ts` | 78 | FR-025, FR-028, FR-035, FR-038, FR-039, FR-051, FR-052, FR-055, FR-080, FR-085, FR-098 | - | T-024, T-037, T-041, T-064, T-065, T-076, T-202, T-206, T-233, T-252, T-305 | AG-8, CP-31, DR-5, EP-1, EP-3, EP-5, EP-9, EP-10, EP-11, HF-1, IC-52, IF-6, IO-1, IO-2, IO-3, IO-4, IO-7, IX-10, IX-15, NT-1, NT-3a, PI-21, RS-43, S-33, S-36, S-37, S-38, S-73, S-81, S-146, S-217, SC-1, SC-4, U-46, UF-39, UF-40, UF-58, WY-1, WY-2, WY-3 | - | - | - | - |

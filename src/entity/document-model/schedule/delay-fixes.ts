@@ -538,6 +538,7 @@ export function proposeDelayFixes(
 
 const SECONDS_WRITTEN = /T\d{2}:\d{2}:\d{2}$/
 const DATE_COLUMNS: ReadonlySet<string> = new Set(['start', 'finish', 'actualStart', 'actualFinish', 'stop', 'resume'])
+const textOfInstantOrNull = (instant: number | null): string | null => (instant === null ? null : textOfInstant(instant))
 
 // Spec: IV-14, CM-13, CM-104, IMPS-767
 // Why: a fix copies the document's own texts, and a command takes only the seconds-written form; a text in another
@@ -546,22 +547,18 @@ const DATE_COLUMNS: ReadonlySet<string> = new Set(['start', 'finish', 'actualSta
 function inCommandForm(schedule: ScheduleData, rows: readonly FixProposalRow[]): readonly FixProposalRow[] {
   const read = instantOnSideReader(schedule)
   const byUid = taskMapOf(schedule.tasks ?? [])
-  const formOf = (text: string, side: DateTimeSide, held?: unknown): string => {
-    if (text === held || (!isDateWithoutTime(text) && SECONDS_WRITTEN.test(text))) return text
-    const instant = read(text, side)
-    return instant === null ? text : textOfInstant(instant)
-  }
-  const taskFormOf = <T extends object>(uid: number, values: T): T => {
-    const task = byUid.get(uid) ?? {}
-    const entries = Object.entries(values).map(([key, value]) =>
-      [key, typeof value === 'string' && DATE_COLUMNS.has(key) ? formOf(value, sideOfTaskColumn(task, key), (task as Record<string, unknown>)[key]) : value])
-    return Object.fromEntries(entries) as T
-  }
-  const commandOf = (command: DelayFixCommand): DelayFixCommand => {
-    if (command.type === 'editProject') return { ...command, set: { statusDate: formOf(command.set.statusDate, 'finish') } }
-    if (command.type === 'editTask') return { ...command, set: taskFormOf(command.taskUid, command.set) }
-    return command.type === 'setTaskProgressStatus' ? taskFormOf(command.taskUid, command) : command
-  }
+  const formOf = (text: string, side: DateTimeSide, held?: unknown): string =>
+    text === held || (!isDateWithoutTime(text) && SECONDS_WRITTEN.test(text)) ? text : (textOfInstantOrNull(read(text, side)) ?? text)
+  const valueFormOf = (task: Partial<Task>, key: string, value: unknown): unknown =>
+    typeof value === 'string' && DATE_COLUMNS.has(key) ? formOf(value, sideOfTaskColumn(task, key), (task as Record<string, unknown>)[key]) : value
+  const taskFormOf = <T extends object>(uid: number, values: T): T =>
+    Object.fromEntries(Object.entries(values).map(([key, value]) => [key, valueFormOf(byUid.get(uid) ?? {}, key, value)])) as T
+  const commandOf = (command: DelayFixCommand): DelayFixCommand =>
+    command.type === 'editProject'
+      ? { ...command, set: { statusDate: formOf(command.set.statusDate, 'finish') } }
+      : command.type === 'editTask'
+        ? { ...command, set: taskFormOf(command.taskUid, command.set) }
+        : command.type === 'setTaskProgressStatus' ? taskFormOf(command.taskUid, command) : command
   return rows.map((row) => ({
     ...row,
     commands: row.commands.map(commandOf),
