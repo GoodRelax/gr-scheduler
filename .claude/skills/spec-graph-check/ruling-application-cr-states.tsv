@@ -15,3 +15,6 @@ CR-861	landed	2026-11-27	e7614edf (Merge CR-861); plan task at 100
 CR-863	landed	2026-11-29	a8d1cff6 (Merge CR-863); plan tasks at 100	
 CR-877	landed	2026-12-09	07a75a26 (versions and dist for CR-877); plan task at 100	
 CR-911	landed	2026-12-25	6dff0a6a (GT-2 passed for CR-910, CR-911); plan tasks at 100	
+CR-918	open	2026-12-26	PR 186, 189, 191, 192, 193, 196, 199 (fourth batch)	2027-01-10
+CR-919	open	2026-12-26	PR 195, 201, 203, 208 (fourth batch)	2027-01-10
+CR-920	open	2026-12-26	PR 197, 200, 209, 211, 212 (fourth batch)	2027-01-10
