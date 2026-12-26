@@ -34,7 +34,7 @@ flowchart LR
 
 ## 2. 自分のデータ
 
-1. AI に 3 つを渡します: 自分のシステムの日程データの出力形式の仕様（あればスキーマ）、そのサンプルデータ、[GRS JSON のスキーマ](https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json)。
+1. AI に 3 つを渡します: 自分のシステムのスケジュールデータの出力形式の仕様（あればスキーマ）、そのサンプルデータ、[GRS JSON のスキーマ](https://goodrelax.github.io/gr-scheduler/spec/_source/grs-document.schema.json)。
 2. 次のように頼みます。合わない所は、対話を続けて直させます。
 
    ```text
