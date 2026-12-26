@@ -6,7 +6,7 @@
 > 新しい ID: 表 T-606 の `IMPS-2117`、表 T-233 の `RS-114`（BGQA107 の答えの後。`RS-111`〜`113` は別の PR が使うので、origin の全部の枝と開いている PR の本文で `RS-114` が 0 件であることを確かめた）、付録 A.3 の `OPQ-85`（BGQA107 の答えで閉じて行を除いた。番号は使い回さない）。当てる前に、origin の全部の枝（210 本）の木と、開いている PR の本文で、`CR-923`・`IMPS-2117`・`OPQ-85`・`BGQA107` が 0 件であることを確かめた（13 節の命令）。
 > 残る問い: 0。BGQA107 の問 1 は a（17 節）。時刻の小数秒は 17 節の線で決めた（③ の 4）。
 
-**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch4-11.md`、`docs/spec/A-appendix.md`、BGQA107 の答えを当てるときに足した `docs/spec/_source/notice-reasons.json`・`docs/spec/_source/display-words.json`・`docs/spec/_source/glossary-tables.json` とその生成物（`docs/spec/_assets/tbl-notice-reasons.md`・`docs/spec/_assets/tbl-glossary.md`・`src/use-case/advance-screen-session/notice-values.ts` の生成の区・`src/adapter/screen-renderer/display-words.json`）と、生成物の `docs/development-records/test-inventory.md`（`npm run gen:tests`）と、行の数を数える試験 2 本（`tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` の指紋の 1 行、`tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` の数）、`docs/spec/spec-ch4-13.md`（`EX-4` の例外の文だけ。2 回目の所見の L-12 で足した）、生成物の `docs/spec/_assets/tbl-row-id-prefixes.md`（`row_id_prefixes_json_to_md.py`）と `docs/spec/_source/source-relations.json`（`npm run gen:relations`）。
+**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch4-11.md`、`docs/spec/A-appendix.md`、BGQA107 の答えを当てるときに足した `docs/spec/_source/notice-reasons.json`・`docs/spec/_source/state-machines.json`（22 節の L-9、`calendarDraft` の注だけ。生成物 `docs/spec/_assets/tbl-state-machines.md` と `source-relations.json` の数）・`docs/spec/_source/display-words.json`・`docs/spec/_source/glossary-tables.json` とその生成物（`docs/spec/_assets/tbl-notice-reasons.md`・`docs/spec/_assets/tbl-glossary.md`・`src/use-case/advance-screen-session/notice-values.ts` の生成の区・`src/adapter/screen-renderer/display-words.json`）と、生成物の `docs/development-records/test-inventory.md`（`npm run gen:tests`）と、行の数を数える試験 2 本（`tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` の指紋の 1 行、`tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` の数）、`docs/spec/spec-ch4-13.md`（`EX-4` の例外の文だけ。2 回目の所見の L-12 で足した）、生成物の `docs/spec/_assets/tbl-row-id-prefixes.md`（`row_id_prefixes_json_to_md.py`）と `docs/spec/_source/source-relations.json`（`npm run gen:relations`）。
 
 ---
 
@@ -454,5 +454,16 @@ gh api "repos/GoodRelax/gr-scheduler/pulls?state=open&per_page=100" --jq '.[] | 
 | **下書きの行が開いた時の `AT-81` を覚える（採った）** | 合う（覚えた値は行に付いて動く） | 合う | 無し（下書きの中の値で、文書にも `GRS JSON` にも出ない） | 採る |
 | 持ち回りに読んだ時の `DayWorking` を書き添える | 合う | 合う | `grs.passthrough` に新しい鍵が要る（`GRS JSON` に出る外の名） | 採らない（外の名にオーナーの裁定が要る） |
 
-- 残ること: `Agent API` の `replaceCalendarRules` は下書きを通らないので、`AI` が持ち回りを持つ休みの例外日を、列の時間帯を渡さずに稼働へ切り替えると、持ち回りは残る（`IMPS-2117` に書いた）。`AI` が例外日を読む面が持ち回りを見せるかどうかで、起きるかが変わる。本 CR では測っていない。
+- 残ること（PR 218 の 2 回目の確かめの M-2。どちらも β の後に直す物として台帳に載せる）:
+  - (a) `Agent API` の `replaceCalendarRules` は下書きを通らないので、`AI` が持ち回りを含めて行を返し、持ち回りを持つ休みの例外日を列の時間帯を渡さずに稼働へ切り替えると、持ち回りは残る（`IMPS-2117` に書いた）。`GRS` は `S-580` で数え、書き出しはファイルの時間帯を書くので、数えと書き出しが食い違い、`RS-114` も出ない。
+  - (b) `Agent API` の読み出しは既定で持ち回りを省く（`includesPassthrough` を真にしたときだけ持ち回りを含める）。`AI` が省かれた行のまま `replaceCalendarRules` で例外日の行を返すと、触れていない行も含めて、例外日の持ち回る `WorkingTimes` が消える。`RS-114` の次の一手「直さずに MSPDI へ書き出すと、元の時間帯をそのまま書きます」が、`AI` の当ての後には当たらない。
 - 検査（21 節を当てた後）: `check.sh` は `FAILURES ABOVE -- red: 23 26b 37 58 66 85 97`、`FAIL     below-unbuilt: 403 > 391 held`（前と同じ）。途中で 46 が赤になり、RATIONALE の行を分けて緑に戻した。`npm run gen:check` は `OK     docs/development-records/test-inventory.md is current (1119 test files)`。
+
+## 22. PR 218 の 2 回目の確かめの所見への答え（仕様の頭 `1e5c1b82`。字だけを直し、意味は変えていない）
+
+| # | 答え | 当てた所 |
+|:---|:---|:---|
+| L-8 | 曜日の片方だけの時刻を `IV-24` で断る文を、③ と ④ の間から、④ の後の「例外日の時刻の小数秒で断らない（曜日の扱いは本行が決めない）」の文の隣へ動かした。文の字は 1 字も変えていない | `IMPS-2117` |
+| L-9 | 表 T-280 の `calendarDraftStateMachine` の `drafted` が運ぶ `calendarDraft` の注に、「例外日の行ごとの、下書きを開いた時の `AT-81`」を足した。`IMPS-2117` の文と同じ中身で、新しい決まりではない。`calendarDraft` の名と `rows` は変えていない | `docs/spec/_source/state-machines.json`、生成物の `docs/spec/_assets/tbl-state-machines.md` |
+| M-2 | (b) を 21 節の残りに (a) と並べて書いた。仕様の要求は変えていない | 21 節 |
+- 検査（22 節を当てた後）: `check.sh` は `FAILURES ABOVE -- red: 23 26b 37 58 66 85 97`、`FAIL     below-unbuilt: 403 > 391 held`（前と同じ）。途中の走りで 83（`source-relations.json` の参照の数。注に `FR-054`・`IMPS-2117` を書いたので 2 つの数が 1 ずつ増えた）が赤になり、`npm run gen:relations` で作り直して緑に戻した。`npm run gen:check` は `OK     docs/development-records/test-inventory.md is current (1119 test files)`、`machines:types:check` は OK（`src` の型は変わらない）。
