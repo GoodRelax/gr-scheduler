@@ -55,7 +55,7 @@
 | usecase | SaveAndShareDocument | Stamps the saved document with the time it is written (UC-011). | UC-011 |
 | usecase | MergeSchedules | Names the tasks missing since the last import of the same master (UC-014). | UC-014 |
 | usecase | OperateThroughAgentApi | Reads a refusal of the write path as the reason and rule the agent gets (UC-012). | UC-012 |
-| usecase | RunDelayDiagnostics | Computes the delay diagnosis by the document calendar (UC-015). | UC-015 |
+| usecase | RunDelayDiagnostics | Computes the delay diagnosis by the Project Calendar (UC-015). | UC-015 |
 | usecase | ConsultAiOnSchedule | Names the change an AI agent applied that the next undo takes back (UC-013). | UC-013 |
 
 ## Edges
@@ -116,10 +116,11 @@
 | dependency | ScheduleGeometry | Selection | what is selected | puts handles on selected tasks only |  |
 | dependency | InputCommandTranslator | Selection | make and clear | makes, widens and clears the selection |  |
 | dependency | SingleHtmlShell | DocumentCodec | implements AppShellSource |  |  |
+| dependency | AdvanceScreenSession | ApplyDocumentChange | write refusals | reads the write refusal types to name the notice reason each one raises (CR-921) |  |
 | dependency | AdvanceScreenSession | ScreenState | carried types | reads the remembered-actual and Esc-rung types the screen values carry |  |
 | dependency | AdvanceScreenSession | Selection | panel subject | reads the selection type, and the empty selection, a properties-panel subject is built from |  |
 | dependency | AdvanceScreenSession | EditDocument | carried writes | reads the command type a writing effect carries |  |
-| dependency | AdvanceScreenSession | Schedule | calendar draft | builds the Holiday Settings draft from the document calendar and judges it as CM-39 does |  |
+| dependency | AdvanceScreenSession | Schedule | calendar draft | builds the Holiday Settings draft from the Project Calendar and judges it as CM-39 does |  |
 | dependency | AdvanceScreenSession | DocumentSettings | span limit | reads how many working time spans a day may hold |  |
 | dependency | InputCommandTranslator | ScheduleLayout | pointer to date | turns a pointer position into a date on the time axis |  |
 | dependency | SingleHtmlShell | SvgRenderer | frame | redraws the screen once per frame |  |
