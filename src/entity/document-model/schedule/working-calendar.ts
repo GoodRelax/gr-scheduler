@@ -178,16 +178,26 @@ export class DaySpanTooWide extends Error {
   }
 }
 
+type CalendarWalkFailure = NoWorkingDayReached | DaySpanTooWide
+const isWalkFailure = (value: unknown): value is CalendarWalkFailure => value instanceof NoWorkingDayReached || value instanceof DaySpanTooWide
+const negatedWalk = <F>(walked: number | F): number | F => (typeof walked === 'number' ? -walked : walked)
+
 /** @purity pure */
-export function workingDaysBetween(within: WorkingCalendar, from: CalendarDay, to: CalendarDay): number {
-  return workingDaysAt(indexOfCalendar(within), from, to)
+function walkedOrStopped<T>(walked: T | CalendarWalkFailure): T {
+  if (isWalkFailure(walked)) throw walked
+  return walked
 }
 
 /** @purity pure */
-function workingDaysAt(index: CalendarIndex, from: CalendarDay, to: CalendarDay): number {
+export function workingDaysBetween(within: WorkingCalendar, from: CalendarDay, to: CalendarDay): number {
+  return walkedOrStopped(workingDaysAt(indexOfCalendar(within), from, to))
+}
+
+/** @purity pure */
+function workingDaysAt(index: CalendarIndex, from: CalendarDay, to: CalendarDay): number | DaySpanTooWide {
   const start = serial(from)
   const stop = serial(to)
-  if (Math.abs(stop - start) > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(from, to)
+  if (Math.abs(stop - start) > ACCEPTED_DAY_SPAN) return new DaySpanTooWide(from, to)
   const step = stop < start ? -1 : 1
   let counted = 0
   for (let at = start; at !== stop; at += step) {
@@ -206,30 +216,24 @@ export function dateFromWorkingDays(within: WorkingCalendar, from: CalendarDay, 
 /** @purity pure */
 export function nextWorkingDay(within: WorkingCalendar, from: CalendarDay): CalendarDay {
   const index = indexOfCalendar(within)
-  let at = serial(from) + 1
-  let walked = 0
-  while (!isWorkingDayAt(index, at)) {
-    if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
-    at += 1
-  }
-  return dayFromSerial(at)
+  return dayFromSerial(walkedOrStopped(nearestWorkingSerial(index, serial(from), 1, within.calendar.uid)))
 }
 
 /** @purity pure */
-function previousWorkingSerial(index: CalendarIndex, fromSerial: number, calendarUid: number): number {
-  let at = fromSerial - 1
+function nearestWorkingSerial(index: CalendarIndex, fromSerial: number, step: 1 | -1, calendarUid: number): number | NoWorkingDayReached {
+  let at = fromSerial + step
   let walked = 0
   while (!isWorkingDayAt(index, at)) {
-    if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(calendarUid)
-    at -= 1
+    if (walked++ > ACCEPTED_DAY_SPAN) return new NoWorkingDayReached(calendarUid)
+    at += step
   }
   return at
 }
 
 /** @purity pure */
-function rankZeroSerial(index: CalendarIndex, day: CalendarDay, calendarUid: number): number {
+function rankZeroSerial(index: CalendarIndex, day: CalendarDay, calendarUid: number): number | NoWorkingDayReached {
   const at = serial(day)
-  return isWorkingDayAt(index, at) ? at : previousWorkingSerial(index, at, calendarUid)
+  return isWorkingDayAt(index, at) ? at : nearestWorkingSerial(index, at, -1, calendarUid)
 }
 
 export interface MovedDay {
@@ -252,25 +256,29 @@ export interface WorkingDayShift {
 export function workingDayShiftOf(within: WorkingCalendar, currentStart: CalendarDay, newStart: CalendarDay, daysToMove: readonly CalendarDay[] = []): WorkingDayShift {
   const index = indexOfCalendar(within)
   const uid = within.calendar.uid
-  const fromZero = rankZeroSerial(index, currentStart, uid)
-  const toZero = rankZeroSerial(index, newStart, uid)
+  const fromZero = walkedOrStopped(rankZeroSerial(index, currentStart, uid))
+  const toZero = walkedOrStopped(rankZeroSerial(index, newStart, uid))
   const reach = serialReachOf([fromZero, toZero, ...daysToMove.map(serial)])
   const counts = rankCountsOf(index, fromZero, reach.last - fromZero, fromZero - reach.first + 1)
   const walk = rankWalkOf(index, toZero, uid, lastOf(counts.ahead), lastOf(counts.behind))
-  /** @purity pure */
-  const moveDay = (day: CalendarDay): MovedDay => {
-    const at = serial(day)
-    const isPulled = !isWorkingDayAt(index, at)
-    const source = isPulled ? previousWorkingSerial(index, at, uid) : at
-    return { day: dayFromSerial(serialAtRank(index, walk, rankAt(index, counts, source))), isPulled }
-  }
   return {
     fromZero: dayFromSerial(fromZero),
     toZero: dayFromSerial(toZero),
     isNewStartNonWorking: toZero !== serial(newStart),
-    workingDays: rankAt(index, counts, toZero),
-    moveDay,
+    workingDays: walkedOrStopped(rankAt(index, counts, toZero)),
+    /** @purity pure */
+    moveDay: (day) => walkedOrStopped(movedDayOf(index, counts, walk, day)),
   }
+}
+
+/** @purity pure */
+function movedDayOf(index: CalendarIndex, counts: RankCounts, walk: RankWalk, day: CalendarDay): MovedDay | CalendarWalkFailure {
+  const at = serial(day)
+  const isPulled = !isWorkingDayAt(index, at)
+  const source = isPulled ? nearestWorkingSerial(index, at, -1, walk.calendarUid) : at
+  const rank = isWalkFailure(source) ? source : rankAt(index, counts, source)
+  const landed = isWalkFailure(rank) ? rank : serialAtRank(index, walk, rank)
+  return isWalkFailure(landed) ? landed : { day: dayFromSerial(landed), isPulled }
 }
 
 /** @purity pure */
@@ -318,10 +326,10 @@ function countsFrom(index: CalendarIndex, zero: number, step: 1 | -1, size: numb
 
 // Spec: WH-3
 /** @purity pure */
-function rankAt(index: CalendarIndex, counts: RankCounts, atSerial: number): number {
+function rankAt(index: CalendarIndex, counts: RankCounts, atSerial: number): number | DaySpanTooWide {
   const offset = atSerial - counts.zero
   const size = Math.abs(offset)
-  if (size > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(dayFromSerial(counts.zero), dayFromSerial(atSerial))
+  if (size > ACCEPTED_DAY_SPAN) return new DaySpanTooWide(dayFromSerial(counts.zero), dayFromSerial(atSerial))
   const held = offset >= 0 ? counts.ahead : counts.behind
   if (size >= held.length) return rankAt(index, rankCountsOf(index, counts.zero, offset, -offset), atSerial)
   return offset >= 0 ? (held[size] ?? 0) : -(held[size] ?? 0)
@@ -369,12 +377,12 @@ function workingDaysWalked(index: CalendarIndex, zero: number, step: 1 | -1, ran
 
 // Spec: WH-4
 /** @purity pure */
-function serialAtRank(index: CalendarIndex, walk: RankWalk, rank: number): number {
+function serialAtRank(index: CalendarIndex, walk: RankWalk, rank: number): number | NoWorkingDayReached {
   const isAhead = rank >= 0
   const held = isAhead ? walk.ahead : walk.behind
   const size = Math.abs(rank)
   if (size < held.length) return held[size] ?? walk.zero
-  if (isAhead ? walk.isAheadStopped : walk.isBehindStopped) throw new NoWorkingDayReached(walk.calendarUid)
+  if (isAhead ? walk.isAheadStopped : walk.isBehindStopped) return new NoWorkingDayReached(walk.calendarUid)
   return serialAtRank(index, rankWalkOf(index, walk.zero, walk.calendarUid, isAhead ? size : 0, isAhead ? 0 : size), rank)
 }
 
@@ -560,37 +568,36 @@ export interface WorkingDayWalker {
 /** @purity pure */
 export function workingDayWalkerOf(within: WorkingCalendar): WorkingDayWalker {
   const index = indexOfCalendar(within)
-  /** @purity pure */
-  const dateFrom = (from: CalendarDay, workingDays: number): CalendarDay => {
-    const step = workingDays < 0 ? -1 : 1
-    let remaining = Math.abs(workingDays)
-    let at = serial(from)
-    let walked = 0
-    while (remaining > 0) {
-      if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
-      const covered = step > 0 ? at : at - 1
-      at += step
-      if (isWorkingDayAt(index, covered)) remaining -= 1
-    }
-    return dayFromSerial(at)
-  }
+  const uid = within.calendar.uid
   return {
-    dateFromWorkingDays: dateFrom,
+    /** @purity pure */
+    dateFromWorkingDays: (from, workingDays) => {
+      const end = serialFromWorkingDays(index, uid, serial(from), workingDays)
+      return dayFromSerial(walkedOrStopped(end))
+    },
     /** @purity pure */
     lastDayForLength: (start, length) => {
       if (length === 0) return start
-      if (length < 0) return dateFrom(start, length)
-      let at = serial(start)
-      let remaining = length - 1
-      let walked = 0
-      while (remaining > 0) {
-        if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
-        at += 1
-        if (isWorkingDayAt(index, at)) remaining -= 1
-      }
-      return dayFromSerial(at)
+      const isAhead = length > 0
+      const end = serialFromWorkingDays(index, uid, serial(start) + (isAhead ? 1 : 0), isAhead ? length - 1 : length)
+      return dayFromSerial(walkedOrStopped(end) - (isAhead ? 1 : 0))
     },
   }
+}
+
+/** @purity pure */
+function serialFromWorkingDays(index: CalendarIndex, calendarUid: number, fromSerial: number, workingDays: number): number | NoWorkingDayReached {
+  const step = workingDays < 0 ? -1 : 1
+  let remaining = Math.abs(workingDays)
+  let at = fromSerial
+  let walked = 0
+  while (remaining > 0) {
+    if (walked++ > ACCEPTED_DAY_SPAN) return new NoWorkingDayReached(calendarUid)
+    const covered = step > 0 ? at : at - 1
+    at += step
+    if (isWorkingDayAt(index, covered)) remaining -= 1
+  }
+  return at
 }
 
 export interface MinuteSpan {
@@ -715,11 +722,11 @@ function endDayExclusiveOf(to: number): number {
 }
 
 /** @purity pure */
-function minutesOver(spansOfDay: SpansOfDay, from: number, to: number): number {
+function minutesOver(spansOfDay: SpansOfDay, from: number, to: number): number | DaySpanTooWide {
   const firstDay = Math.floor(from / MINUTES_PER_CALENDAR_DAY)
   const endDayExclusive = endDayExclusiveOf(to)
   if (endDayExclusive - firstDay > ACCEPTED_DAY_SPAN + 1) {
-    throw new DaySpanTooWide(dayFromSerial(firstDay), dayFromSerial(endDayExclusive - 1))
+    return new DaySpanTooWide(dayFromSerial(firstDay), dayFromSerial(endDayExclusive - 1))
   }
   let sum = 0
   for (let at = firstDay; at < endDayExclusive; at += 1) {
@@ -740,12 +747,12 @@ export function workingSpansReader(within: WorkingCalendar): (atSerial: number) 
 // Spec: FR-054, DV-8
 /** @purity pure */
 export function workingMinutesBetween(within: WorkingCalendar, from: number, to: number): number {
-  return workingMinutesAt(timeIndexOf(within), from, to)
+  return walkedOrStopped(workingMinutesAt(timeIndexOf(within), from, to))
 }
 
 /** @purity pure */
-function workingMinutesAt(index: TimeIndex, from: number, to: number): number {
-  if (to <= from) return to === from ? 0 : -workingMinutesAt(index, to, from)
+function workingMinutesAt(index: TimeIndex, from: number, to: number): number | DaySpanTooWide {
+  if (to <= from) return to === from ? 0 : negatedWalk(workingMinutesAt(index, to, from))
   return minutesOver((at) => spansAt(index, at), from, to)
 }
 
@@ -762,16 +769,16 @@ function edgeSpansOf(index: TimeIndex, startSerial: number, endSerial: number): 
 // Spec: FR-011, FR-012, IV-21, IMPS-412
 /** @purity pure */
 export function actualMinutesOf(within: WorkingCalendar, start: number, end: number): number {
-  return end === start ? 0 : actualMinutesAt(timeIndexOf(within), start, end)
+  return end === start ? 0 : walkedOrStopped(actualMinutesAt(timeIndexOf(within), start, end))
 }
 
 // Spec: IMPS-407, IMPS-412, IMPS-415
 /** @purity pure */
-function actualMinutesAt(index: TimeIndex, start: number, end: number): number {
+function actualMinutesAt(index: TimeIndex, start: number, end: number): number | DaySpanTooWide {
   const startSerial = Math.floor(start / MINUTES_PER_CALENDAR_DAY)
   const lastSerialInclusive = endDayExclusiveOf(end) - 1
   const spansOfDay = edgeSpansOf(index, startSerial, lastSerialInclusive)
-  return end > start ? minutesOver(spansOfDay, start, end) : -minutesOver(spansOfDay, end, start)
+  return end > start ? minutesOver(spansOfDay, start, end) : negatedWalk(minutesOver(spansOfDay, end, start))
 }
 
 export interface WorkingTimeCounter {
@@ -786,19 +793,19 @@ export function workingTimeCounterOf(within: WorkingCalendar): WorkingTimeCounte
   const index = timeIndexOf(within)
   const onSide: InstantOnSide = (text, side) => instantOnSideAt(index, text, side)
   return {
-    plannedLengthMinutes: (task) => plannedLengthBy(index, onSide, task),
-    actualLengthMinutes: (task) => lengthBetween(index, actualInstantsBy(onSide, task)),
+    plannedLengthMinutes: (task) => walkedOrStopped(plannedLengthBy(index, onSide, task)),
+    actualLengthMinutes: (task) => walkedOrStopped(lengthBetween(index, actualInstantsBy(onSide, task))),
   }
 }
 
 /** @purity pure */
-function lengthBetween(index: TimeIndex, ends: readonly [number, number] | null): number | null {
+function lengthBetween(index: TimeIndex, ends: readonly [number, number] | null): number | null | DaySpanTooWide {
   return ends === null ? null : ends[1] === ends[0] ? 0 : actualMinutesAt(index, ends[0], ends[1])
 }
 
 // Spec: FR-012, FR-011
 /** @purity pure */
-function plannedLengthBy(index: TimeIndex, onSide: InstantOnSide, task: Task): number | null {
+function plannedLengthBy(index: TimeIndex, onSide: InstantOnSide, task: Task): number | null | DaySpanTooWide {
   const plan = plannedInstantsBy(onSide, task)
   return plan !== null && task.milestone === true ? 0 : lengthBetween(index, plan)
 }
@@ -824,11 +831,11 @@ export function workingCalendarReaderOf(within: WorkingCalendar): WorkingCalenda
     onSide,
     dayOnSide: dayOnSideReader(),
     spansAt: (atSerial) => spansAt(index, atSerial),
-    minutesBetween: (from, to) => workingMinutesAt(index, from, to),
-    actualMinutes: (start, end) => (end === start ? 0 : actualMinutesAt(index, start, end)),
-    instantAfter: (from, minutes) => instantAfterAt(index, within.calendar.uid, from, minutes),
-    plannedLengthMinutes: (task) => plannedLengthBy(index, onSide, task),
-    workingDaysBetween: (from, to) => workingDaysAt(index.days, from, to),
+    minutesBetween: (from, to) => walkedOrStopped(workingMinutesAt(index, from, to)),
+    actualMinutes: (start, end) => (end === start ? 0 : walkedOrStopped(actualMinutesAt(index, start, end))),
+    instantAfter: (from, minutes) => walkedOrStopped(instantAfterAt(index, within.calendar.uid, from, minutes)),
+    plannedLengthMinutes: (task) => walkedOrStopped(plannedLengthBy(index, onSide, task)),
+    workingDaysBetween: (from, to) => walkedOrStopped(workingDaysAt(index.days, from, to)),
   }
 }
 
@@ -872,11 +879,11 @@ export function actualEndOf(task: Task): string | null {
 // On a range boundary both ways stop at the earlier instant, the end of a range (FR-011).
 /** @purity pure */
 export function instantAfterWorkingMinutes(within: WorkingCalendar, from: number, minutes: number): number {
-  return minutes === 0 ? from : instantAfterAt(timeIndexOf(within), within.calendar.uid, from, minutes)
+  return minutes === 0 ? from : walkedOrStopped(instantAfterAt(timeIndexOf(within), within.calendar.uid, from, minutes))
 }
 
 /** @purity pure */
-function instantAfterAt(index: TimeIndex, calendarUid: number, from: number, minutes: number): number {
+function instantAfterAt(index: TimeIndex, calendarUid: number, from: number, minutes: number): number | NoWorkingDayReached {
   if (minutes === 0) return from
   const forward = minutes > 0
   const firstSerial = Math.floor((forward ? from : from - 1) / MINUTES_PER_CALENDAR_DAY)
@@ -894,7 +901,7 @@ function instantAfterAt(index: TimeIndex, calendarUid: number, from: number, min
       remaining -= hi - lo
     }
   }
-  throw new NoWorkingDayReached(calendarUid)
+  return new NoWorkingDayReached(calendarUid)
 }
 
 // Spec: FR-054, RS-89

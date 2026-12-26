@@ -815,11 +815,10 @@ export function clampedSettings(settings: DocumentSettings): ClampResult {
       if (typeof value !== 'number' || !Number.isFinite(value)) continue
 
       const now = boundedValueOf(bound, value, held)
-      if (now !== value) {
-        if (!wasByKey.has(key)) wasByKey.set(key, value)
-        held = replace(held, path, now)
-        moved = true
-      }
+      if (now === value) continue
+      if (!wasByKey.has(key)) wasByKey.set(key, value)
+      held = replace(held, path, now)
+      moved = true
     }
     if (!moved) break
   }
