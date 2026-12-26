@@ -21,7 +21,7 @@ import {
 } from './grs-json-schema'
 import { GRS_NOTE_KEYS } from './mspdi-child-placement'
 import { isObject, withoutLeadingByteOrderMark } from './mspdi-codec'
-import { rowsInTreeOrder, tasksInTreeOrder } from './mspdi-imported-task-groups'
+import { rowsInTreeOrder, tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
 
 export type { JsonFault } from './grs-json-schema'
 

@@ -58,7 +58,8 @@ import {
   type ClaimedFrame,
   type FadeColumn,
 } from './mspdi-fade-frames'
-import { taskGroupsFromTasks, tasksInTreeOrder, wbsRebuiltUids } from './mspdi-imported-task-groups'
+import { tasksInTreeOrder } from '../../entity/document-model/schedule/schedule'
+import { taskGroupsFromTasks, wbsRebuiltUids } from './mspdi-imported-task-groups'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
 
 export type { MspdiFault, MspdiRefusalReason } from './mspdi-xml'
