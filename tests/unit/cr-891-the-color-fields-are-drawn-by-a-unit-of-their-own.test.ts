@@ -15,7 +15,7 @@ import {
   swatchFieldElements,
 } from '../../src/framework/dom-screen-surface/color-field-drawing'
 import { NOT_STORED_PROPERTY_FIELD_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import type { TextEntryControl } from '../../src/framework/dom-screen-surface/field-editing'
+import { fieldMarksOf, type TextEntryControl } from '../../src/framework/dom-screen-surface/field-editing'
 import { descendants, stage, type FakeElement, type Stage } from '../fixtures/fake-browser'
 
 const ROW = 'PR-19'
@@ -84,7 +84,7 @@ function press(built: Stage, node: FakeElement): void {
 }
 
 function drawColor(built: Stage, text: string, row = ROW, focus: Map<string, TextEntryControl> | null = null): FakeElement {
-  const drawn = colorFieldElements(built.host, row, colorControl(text, row), focus)
+  const drawn = colorFieldElements(built.host, row, colorControl(text, row), focus, fieldMarksOf())
   expect(drawn).toHaveLength(1)
   return drawn[0] as unknown as FakeElement
 }
@@ -107,7 +107,7 @@ describe('colorFieldElements: the color field of CV-9', () => {
   it('draws nothing for a control that is not a color field', () => {
     const built = stage()
     const { color: _dropped, ...plain } = colorControl('red')
-    expect(colorFieldElements(built.host, ROW, plain, null)).toEqual([])
+    expect(colorFieldElements(built.host, ROW, plain, null, fieldMarksOf())).toEqual([])
   })
 
   it('lays S-338 named swatches and then the theme entrance on the first line', () => {
@@ -167,7 +167,7 @@ describe('swatchFieldElements: the theme hue field of FR-041', () => {
   it('lays every hue as a swatch in a grid of S-368 columns and marks the value', () => {
     const built = stage()
     const focus = new Map<string, TextEntryControl>()
-    const drawn = swatchFieldElements(built.host, hueField('h60'), hueControl('h60'), focus) as unknown as FakeElement[]
+    const drawn = swatchFieldElements(built.host, hueField('h60'), hueControl('h60'), focus, fieldMarksOf()) as unknown as FakeElement[]
     expect(drawn).toHaveLength(1)
     const grid = drawn[0]?.children[0] as FakeElement
     expect(grid.getAttribute('style')).toContain(`repeat(${NOT_STORED_PROPERTY_FIELD_SIZES['S-368']},max-content)`)
@@ -180,7 +180,7 @@ describe('swatchFieldElements: the theme hue field of FR-041', () => {
   it('shows the value as words beside the grid when no swatch holds it, and focuses the first swatch', () => {
     const built = stage()
     const focus = new Map<string, TextEntryControl>()
-    const drawn = swatchFieldElements(built.host, hueField('h45'), hueControl('h45'), focus) as unknown as FakeElement[]
+    const drawn = swatchFieldElements(built.host, hueField('h45'), hueControl('h45'), focus, fieldMarksOf()) as unknown as FakeElement[]
     expect(drawn).toHaveLength(2)
     expect(drawn[1]?.textContent).toBe('h45')
     const grid = drawn[0]?.children[0] as FakeElement
@@ -190,7 +190,7 @@ describe('swatchFieldElements: the theme hue field of FR-041', () => {
   it('closes an open host color input when a hue swatch is pressed', () => {
     const built = stage()
     press(built, customEntryOf(drawColor(built, 'red')))
-    const drawn = swatchFieldElements(built.host, hueField('h60'), hueControl('h60'), null) as unknown as FakeElement[]
+    const drawn = swatchFieldElements(built.host, hueField('h60'), hueControl('h60'), null, fieldMarksOf()) as unknown as FakeElement[]
     const grid = drawn[0]?.children[0] as FakeElement
     press(built, grid.children[0] as FakeElement)
     expect(customInputOf(drawColor(built, 'red'))).toBeUndefined()
