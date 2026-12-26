@@ -946,7 +946,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 36
+   "count": 37
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1116,7 +1116,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec UIDs",
-   "count": 80
+   "count": 81
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
