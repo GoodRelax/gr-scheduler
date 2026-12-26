@@ -20,7 +20,7 @@ export const SV_8_TASK_TYPE =
   'タスク種別の列（`SQ-14`・`FR-134` の 表 T-347 の `DT-9`・`FR-155` の 表 T-374 の `FM-9`）で昇順に並べ替えたとき、`GRS` は、表示の言語によらず、行を タスク → マイルストーン の順に並べること。タスク種別の列（`SQ-14`・`DT-9`・`FM-9`）で降順に並べ替えたとき、`GRS` は、表示の言語によらず、行を マイルストーン → タスク の順に並べること —— 字の順で比べると言語ごとに逆になり、言語を替えると行が跳ねる。'
 
 export const SQ_14_VALUE = '`Task.milestone`（`_assets/fig-erd-detail.md` の `AT-30`） —— 真ならマイルストーン、偽か空ならタスク。'
-export const SQ_14_NOT_SHAPE = '`GRS` は、`SQ-14` の値を、描く形（`TaskVisual.shapeKind`）で決めないこと。'
+export const SQ_14_NOT_SHAPE = '`GRS` は、`SQ-14` の値を、描く形（`TaskStyle.taskShape`・`TaskStyle.milestoneShape`）で決めないこと。'
 export const SQ_14_WORDS = '辞書の `taskTypes` の語（タスク ／ マイルストーン）。'
 export const SQ_14_SORT = '`GRS` は、`SQ-14` の並べ替えで、表示の言語によらず、タスク → マイルストーン を昇順とすること（`SV-8`）。'
 export const SQ_14_FILTER = '値の一覧（「タスク」「マイルストーン」）'

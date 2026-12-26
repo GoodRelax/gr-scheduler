@@ -398,7 +398,7 @@ Chapter 10 の非機能テストは節目ごとに再計測して結果を足す
 
 | 行 ID | 語 | 意味 |
 | --- | --- | --- |
-| G-1 | `Task` | 日程要素。<br>バーもマイルストーンも `Task` である。<br>マイルストーンかどうかは `Task.milestone`（真偽値）が持ち、`GRS` は `Task.milestone` を交換相手へエクスポートする。<br>どう描くかは `TaskVisual.shapeKind` が持ち、エクスポートしない。<br> 2 つは別の概念であり、**形を変えても `Task.milestone` は変わらない** |
+| G-1 | `Task` | 日程要素。<br>バーもマイルストーンも `Task` である。<br>マイルストーンかどうかは `Task.milestone`（真偽値）が持ち、`GRS` は `Task.milestone` を交換相手へエクスポートする。<br>どう描くかは `Task` の `grs.style`（`TaskStyle`）の `taskShape`（マイルストーンでは `milestoneShape`）が持ち、エクスポートしない。<br> 2 つは別の概念であり、**形を変えても `Task.milestone` は変わらない** |
 | G-2 | `TaskGroup` | `Task` が載る器。<br>入れ子で階層になる（**深さの上限は `FR-004` が持つ**）。<br>画面に描いたものはタスクグループ（`Task Groups`）。<br>⚠️ **WBS の深さはタスクグループの深さと別物で、上限を持たない** |
 | G-3 | `TaskGroupMember` | どの `Task` がどの `TaskGroup` に載るかの対応 |
 | G-4 | 積み段 | 1 本のタスクグループレーンの中の横の段。<br>時間が重なるタスクは別の積み段に置く。<br>**どのタスクをどの積み段に置くかを決めるのは表 T-014 の `ST-2` の自動割当だけであり、文書は積み段を持たない**（人は指定できない —— `ST-6`） |

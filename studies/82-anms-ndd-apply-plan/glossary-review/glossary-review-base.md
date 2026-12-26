@@ -478,7 +478,7 @@
 | 424 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
 | 425 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
-## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（36 語）
+## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（34 語）
 
 辞書の名は持ち主が裁定した名か、レビューで量る名である。裁定した名は CR-855 が改名の手順で仕様へ当てる。
 
@@ -491,9 +491,7 @@
 | P-23 | `predecessorLinkType` | `linkType` | type | type | JDG-3463 JDG-3483 JDG-3490 JDG-3520 JDG-3548 JDG-3628 JDG-3807 |
 | N-12 | `predecessorLink` | `Dependency` | PredecessorLink | PredecessorLink | JDG-3520 JDG-3807 |
 | N-26 | `showMode` | `treeState` | showMode | showMode | JDG-3781 JDG-3807 |
-| P-10 | `taskShape` | `shapeKind` | taskShape | taskShape | JDG-3781 JDG-3807 |
 | P-14 | `taskShapeDumbbell` | `'endpointSpan'` | dumbbell | dumbbell | JDG-3807 |
-| P-16 | `milestoneShape` | `milestoneGlyph` | milestoneShape | milestoneShape | JDG-3781 JDG-3807 |
 | N-13 | `taskStyleType` | `TaskVisual` | TaskStyle | TaskStyle | JDG-3614 JDG-3807 |
 | N-14 | `importOriginType` | `TaskOrigin` | ImportOrigin | ImportOrigin | JDG-3807 |
 | K-125 | `displayScaleRatio` | `displayScale` | Display Scale | 表示の倍率 | JDG-3519 JDG-3781 JDG-3807 |
@@ -548,7 +546,7 @@
 | K-83 | `isTaskGroupGridLinesVisible` | `isGroupGridLinesVisible` | `isTaskGroupGridLinesVisible` | JDG-3745 |
 | K-73 | `taskPlacementDirection` | `stackDirection` | `taskPlacementDirection` | JDG-3731 |
 
-## 仕様の表が辞書に無い名で書く名（51 件）
+## 仕様の表が辞書に無い名で書く名（50 件）
 
 `glossary-tables.json` の名の欄が、置き換えの印（`{written:キー}` ほか）でなく、名をじかに書いている。辞書はこの名を、語の名としても `renames[].from` としても持たない。辞書が改名か語を持てば、CR-855 が欄を置き換えの印に直す。
 
@@ -558,9 +556,8 @@
 | N-7 | `carry` | `passthrough`: `passthrough` |
 | N-7 | `carryElements` | `passthrough`: `passthrough` |
 | P-5 | `actualDuration` | — |
-| P-10 | `shapeKind` | `taskShape`: `taskShape` |
-| P-15 | `milestone` | — |
-| P-16 | `milestoneGlyph` | `milestoneShape`: `milestoneShape` |
+| P-10 | `taskShape` | `taskShape`: `taskShape` |
+| P-16 | `milestoneShape` | `milestoneShape`: `milestoneShape` |
 | P-17 | `actualPlacement` | — |
 | P-19 | `transparent` | — |
 | P-21 | `startSlopeCalendarDays` | `startSlopeCalendarDays`: `startSlopeCalendarDays`, `finishSlopeCalendarDays`: `finishSlopeCalendarDays` |

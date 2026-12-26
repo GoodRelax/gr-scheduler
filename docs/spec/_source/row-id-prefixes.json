@@ -1781,8 +1781,8 @@
    "prefix": "SH",
    "standsFor": "Shape",
    "meaning": {
-    "en": "The shape of a task (`shapeKind`)",
-    "ja": "タスクの形状（`shapeKind`）"
+    "en": "The shape of a task (`taskShape` / `milestoneShape`)",
+    "ja": "タスクの形状（`taskShape` ／ `milestoneShape`）"
    },
    "section": "T-012",
    "xOwner": "spec"
