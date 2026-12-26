@@ -4,12 +4,15 @@
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
+import type { RememberedActual } from '../../entity/document-model/screen-state/screen-state'
 import {
   compareDays,
   dayOf,
+  instantOf,
   taskByUid,
   standardTimeZoneKeyOf,
   textOfDay,
+  textOfInstant,
   viewRegionOf,
   type CalendarDay,
 } from '../../entity/document-model/schedule/schedule'
@@ -343,9 +346,20 @@ function screenEventAfterMarkerPress(
     writes: [
       remembered === null
         ? { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes: snapAt }
-        : { type: 'cycleTaskProgressStatus', taskUid: uid, removedActual: remembered, snapMinutes: snapAt },
+        : { type: 'cycleTaskProgressStatus', taskUid: uid, removedActual: inCommandForm(remembered), snapMinutes: snapAt },
     ],
   }
+}
+
+// Spec: CM-15, JDG-3261
+// Why: a file may hold another readable form (a zone, no seconds); the command takes the GRS JSON form only.
+/** @purity pure */
+function inCommandForm(remembered: RememberedActual): RememberedActual {
+  return (['actualStart', 'stop', 'actualFinish'] as const).reduce<RememberedActual>(/** @purity pure */ (formed, column) => {
+    const text = formed[column]
+    const instant = text === undefined ? null : instantOf(text)
+    return instant === null ? formed : { ...formed, [column]: textOfInstant(instant) }
+  }, remembered)
 }
 
 // Spec: SK-12, SK-15, SK-24, IN-5a, T-280, PI-18, IMPS-1874, SK-13, SK-14, IMPS-812, IMPS-818

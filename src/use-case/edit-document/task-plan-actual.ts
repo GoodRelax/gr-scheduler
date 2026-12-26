@@ -601,6 +601,8 @@ export function cycleTaskProgressStatusInDocument(
   within: WorkingCalendar,
 ): EditResult {
   const remembered = command.removedActual ?? null
+  const unusable = remembered === null ? [] : rememberedDateRefusals(remembered)
+  if (unusable.length > 0) return refusedEdit(unusable)
   const state = planActualState(task)
   const from = dayOf(task.start)
   if (state === 'notStarted' && remembered === null && from === null) {
@@ -614,6 +616,17 @@ export function cycleTaskProgressStatusInDocument(
   const floorDay = from === null || startSide === null ? null : dummyLastText(startSide, from, frame)
   const turned = cycleTaskPlanActualState(task, remembered, { startSide, floorDay, milestone: frame.milestone })
   return acceptedEdit(withTask(document, repriced(within, turned.task)))
+}
+
+// Spec: IV-14, CM-15, JDG-3261
+/** @purity pure */
+function rememberedDateRefusals(remembered: RememberedActual): readonly Refusal[] {
+  const texts = remembered as Readonly<Record<string, string | undefined>>
+  return DATE_COLUMNS.Task.flatMap(/** @purity pure */ (column) => {
+    const text = texts[column]
+    const checked = text === undefined ? null : checkDateTime(text)
+    return checked === null || checked.ok ? [] : [reject('CM-15', 'IV-14', `removedActual.${column} ${checked.what}`)]
+  })
 }
 
 // <generated -- do not edit by hand>

@@ -1,6 +1,6 @@
 // JDG-3261 with IV-14: a command date takes the GRS JSON form only, and an accepted write saves a file that opens again.
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -8,9 +8,9 @@ import { planDocumentChange } from '../../src/use-case/apply-document-change/doc
 import type { DocumentCommand, SettingsLimits, WriteMoment } from '../../src/use-case/apply-document-change/apply-document-change'
 import { commandRefusalOf, isCommandDateTime, isCommandDay, type Refusal } from '../../src/use-case/edit-document/edit-document'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
-import { asDocument, rowIdOf, taskRow } from '../unit/cr-646-stage'
+import { april, asDocument, restoreAnimationFrames, rowIdOf, stage, taskRow } from '../unit/cr-646-stage'
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const UID = 1
 const GROUP = rowIdOf(0)
@@ -47,8 +47,7 @@ interface Written {
 }
 
 /** @purity pure */
-function written(commands: readonly unknown[]): Written {
-  const held = heldDocument()
+function written(commands: readonly unknown[], held: Document = heldDocument()): Written {
   const plan = planDocumentChange({
     defaultTaskGroupName: 'Row',
     newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
@@ -80,7 +79,18 @@ function reopened(document: Document): { readonly isOpened: boolean; readonly ta
 
 const DATE_TIME = '2026-12-09T08:00:00'
 const DAY = '2026-12-09'
-const REFUSED_DATE_TIMES = ['2026-12-09T8:00:00', '2026-12-09Tgarbage', '2026-12-09T08:00:00+09:00', '2026-12-09T08:00:00Z', '2026-12-09 08:00:00', 'garbage']
+const REFUSED_DATE_TIMES = [
+  '2026-12-09T8:00:00',
+  '2026-12-09Tgarbage',
+  '2026-12-09T08:00:00+09:00',
+  '2026-12-09T08:00:00Z',
+  '2026-12-09T08:00:00.000',
+  '2026-12-09T08:00',
+  '2026-12-09 08:00:00',
+  '2026-12-09',
+  '1800-12-09T08:00:00',
+  'garbage',
+]
 const REFUSED_DAYS = ['2026-12-09x', '2026-12-09T00:00:00', '2026-12-09+09:00', 'garbage']
 
 interface Argument {
@@ -92,6 +102,7 @@ interface Argument {
 
 const asTime = (value: string, from: string, to: string): string => value.replace(from, to)
 const progress = (status: string, dates: Record<string, string>): unknown[] => [{ type: 'setTaskProgressStatus', taskUid: UID, progressStatus: status, ...dates }]
+const cycled = (removedActual: Record<string, string>): unknown[] => [{ type: 'cycleTaskProgressStatus', taskUid: UID, removedActual }]
 const leader = (dateTime: string) => ({ type: 'freePoint', dateTime, taskGroupId: GROUP, taskGroupTopOffsetPercent: 50 })
 
 // Spec: T-108, JDG-3261, IV-14
@@ -115,13 +126,13 @@ const ARGUMENTS: readonly Argument[] = [
   {
     name: 'replaceCalendarRules exceptions[].fromDate',
     accepted: ['2026-12-09T00:00:00', DAY],
-    refused: REFUSED_DATE_TIMES.map((v) => asTime(v, 'T08', 'T00')).filter((v) => v !== '2026-12-09 00:00:00'),
+    refused: REFUSED_DATE_TIMES.map((v) => asTime(v, 'T08', 'T00')).filter((v) => v !== '2026-12-09 00:00:00' && v !== DAY),
     commands: (v) => [{ type: 'replaceCalendarRules', exceptions: [{ name: 'x', fromDate: v, toDate: '2026-12-09T23:59:00', dayWorking: false }] }],
   },
   {
     name: 'replaceCalendarRules exceptions[].toDate',
     accepted: ['2026-12-09T23:59:00', DAY],
-    refused: REFUSED_DATE_TIMES.map((v) => asTime(v, 'T08:00', 'T23:59')).filter((v) => v !== '2026-12-09 23:59:00'),
+    refused: REFUSED_DATE_TIMES.map((v) => asTime(v, 'T08:00', 'T23:59')).filter((v) => v !== '2026-12-09 23:59:00' && v !== DAY),
     commands: (v) => [{ type: 'replaceCalendarRules', exceptions: [{ name: 'x', fromDate: '2026-12-09T00:00:00', toDate: v, dayWorking: false }] }],
   },
   {
@@ -165,6 +176,14 @@ const ARGUMENTS: readonly Argument[] = [
       set: { scrollPosition: { type: 'fixed', leftEdgeDay: v, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: GROUP, topEdgeTaskGroupOffsetPercent: 0 } },
     }],
   },
+  { name: 'cycleTaskProgressStatus removedActual.actualStart', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => cycled({ actualStart: v, stop: '2026-12-10T17:00:00' }) },
+  { name: 'cycleTaskProgressStatus removedActual.stop', accepted: [DATE_TIME], refused: REFUSED_DATE_TIMES, commands: (v) => cycled({ actualStart: '2026-12-07T08:00:00', stop: v }) },
+  {
+    name: 'cycleTaskProgressStatus removedActual.actualFinish',
+    accepted: [DATE_TIME],
+    refused: REFUSED_DATE_TIMES,
+    commands: (v) => cycled({ actualStart: '2026-12-07T08:00:00', actualFinish: v }),
+  },
   { name: 'shiftScheduleToStartDay newStartDay', accepted: [DAY], refused: REFUSED_DAYS, commands: (v) => [{ type: 'shiftScheduleToStartDay', newStartDay: v }] },
 ]
 
@@ -174,7 +193,9 @@ const REASON_OF: Readonly<Record<string, string>> = { 'editDocumentSettings set.
 describe('JDG-3261: the command date forms', () => {
   it('a date-time is the GRS JSON form with seconds and no zone, naming an instant', () => {
     expect(isCommandDateTime('2026-12-09T08:00:00')).toBe(true)
-    for (const one of REFUSED_DATE_TIMES) expect(isCommandDateTime(one), one).toBe(false)
+    // Why: the form names an instant; the accepted days (importMinDate) are judged by the rule that reads it.
+    for (const one of REFUSED_DATE_TIMES.filter((v) => !v.startsWith('1800'))) expect(isCommandDateTime(one), one).toBe(false)
+    expect(isCommandDateTime('1800-12-09T08:00:00')).toBe(true)
     expect(isCommandDateTime('2026-02-30T08:00:00')).toBe(false)
     expect(isCommandDateTime('2026-12-09T24:00:00')).toBe(false)
   })
@@ -187,8 +208,8 @@ describe('JDG-3261: the command date forms', () => {
 })
 
 describe('each date argument refuses a value the file could not hold, and the saved file opens again', () => {
-  it('the list holds the 22 arguments', () => {
-    expect(ARGUMENTS).toHaveLength(22)
+  it('the list holds the 25 arguments', () => {
+    expect(ARGUMENTS).toHaveLength(25)
   })
 
   for (const one of ARGUMENTS) {
@@ -226,19 +247,60 @@ describe('IV-14 behind the rules: a write never leaves a date the open refuses',
   it('a date the held document already held is not the write\'s, so an edit of another column goes through', () => {
     const held = heldDocument()
     const odd = { ...held, scheduleData: { ...held.scheduleData, tasks: (held.scheduleData.tasks ?? []).map((one) => ({ ...one, deadline: '2026-12-20T08:00:00+09:00' })) } } as Document
-    const plan = planDocumentChange({
-      defaultTaskGroupName: 'Row',
-      newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
-      document: odd,
-      expectedStamp: odd.documentStamp,
-      commands: [{ type: 'editTask', taskUid: UID, set: { name: 'renamed' } }] as unknown as readonly DocumentCommand[],
-      moment: CALM,
-      history: { done: [], undone: [] },
-      historyLimits: { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 },
-      settingsLimits: LIMITS,
-      editedBy: 'tester',
-      updatedAt: '2026-12-26T00:00:00Z',
-    })
-    expect(plan.ok).toBe(true)
+    expect(written([{ type: 'editTask', taskUid: UID, set: { name: 'renamed' } }], odd).isAccepted).toBe(true)
+  })
+
+  // Why: the held breaches are named by row uid or id, so a row that moves up the list is still the held one.
+  it('deleting a task above a task that already held an unreadable date goes through', () => {
+    const outcome = written([{ type: 'deleteTask', taskUid: UID }], withHeldBreaches())
+    expect(outcome.isAccepted, outcome.reasons.join(', ')).toBe(true)
+  })
+
+  it('deleting a comment box above a box that already held an unreadable date goes through', () => {
+    const outcome = written([{ type: 'deleteCommentBox', commentBoxId: COMMENT }], withHeldBreaches())
+    expect(outcome.isAccepted, outcome.reasons.join(', ')).toBe(true)
+  })
+
+  it('a held breach elsewhere does not let a new one through', () => {
+    const centuries = 300 * 366 * 24 * 60
+    const outcome = written(
+      [{ type: 'pasteTasks', sourceTaskUids: [UID], placement: { shiftMinutes: centuries, taskGroupIdBySourceTaskUid: { [String(UID)]: GROUP } } }],
+      withHeldBreaches(),
+    )
+    expect(outcome.isAccepted).toBe(false)
+    expect(outcome.reasons).toContain('unusableDate')
+  })
+})
+
+const HELD_UNREADABLE = '2026-12-20Tgarbage'
+
+// Why: a file the open refused can still be held (a draft from before IV-14 was strict); the second rows break IV-14.
+/** @purity pure */
+function withHeldBreaches(): Document {
+  const held = heldDocument()
+  const tasks = held.scheduleData.tasks ?? []
+  const boxes = held.scheduleData.commentBoxes ?? []
+  const secondTask = { ...tasks[0], uid: UID + 1, deadline: HELD_UNREADABLE }
+  const secondBox = { ...boxes[0], id: 'a3261000-0000-4000-8000-000000000003', leaderTarget: leader(HELD_UNREADABLE) }
+  const scheduleData = { ...held.scheduleData, highestIssuedUid: 100, tasks: [...tasks, secondTask], commentBoxes: [...boxes, secondBox] }
+  return { ...held, scheduleData } as Document
+}
+
+afterEach(restoreAnimationFrames)
+
+describe('the screen sends a remembered actual back in the command form', () => {
+  // Why: the read keeps a zone a file wrote (CR-920 settles it there), so the screen may remember such a text.
+  it('a marker that takes off a zoned actual and gives it back is accepted, and the actual comes back zone-free', () => {
+    const zoned = { actualStart: `${april(7, '08:00:00')}+09:00`, stop: `${april(9, '17:00:00')}+09:00` }
+    const built = stage(asDocument({ tasks: [taskRow(UID, { start: april(6), finish: april(20, '17:00:00'), ...zoned })] }))
+    const pressMarker = (): void => {
+      const marker = (built.loop.current()?.geometry.tasks ?? []).find((one) => one.taskUid === UID)?.marker
+      if (marker === null || marker === undefined) throw new Error('the task has no progress marker drawn')
+      built.click(marker.center.x, marker.center.y)
+    }
+    for (const _step of ['finished', 'suspended', 'notStarted', 'inProgress']) pressMarker()
+    const back = (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === UID)
+    expect(back?.actualStart).toBe(april(7, '08:00:00'))
+    expect(back?.stop).toBe(april(9, '17:00:00'))
   })
 })

@@ -231,16 +231,16 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
   let held = input.document
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
-  const unreadable = new Set(unreadableDatesOf(held.scheduleData).map((one) => one.at))
+  const unreadable = new Set(unreadableDatesOf(held.scheduleData).map((one) => one.key))
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue
     }
-    const left = result.document.scheduleData === held.scheduleData ? [] : unreadableDatesOf(result.document.scheduleData).filter((one) => !unreadable.has(one.at))
+    const left = result.document.scheduleData === held.scheduleData ? [] : unreadableDatesOf(result.document.scheduleData).filter((one) => !unreadable.has(one.key))
     if (left.length > 0) {
-      refusals.push(...left.map((one) => ({ ...one, commandIndex })))
+      refusals.push(...left.map(({ rule, at, what }) => ({ rule, at, what, commandIndex })))
       continue
     }
     held = result.document
@@ -251,8 +251,28 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
 
 // Spec: IV-14, T-220, WS-3, JDG-3261
 /** @purity pure */
-function unreadableDatesOf(schedule: ScheduleData): readonly InvariantRefusal[] {
-  return scheduleViolations(schedule, {}, [UNREADABLE_DATE_ROW]).map((one) => ({ rule: UNREADABLE_DATE_ROW, at: one.at, what: one.what }))
+function unreadableDatesOf(schedule: ScheduleData): readonly (InvariantRefusal & { readonly key: string })[] {
+  return scheduleViolations(schedule, {}, [UNREADABLE_DATE_ROW]).map((one) => ({ rule: UNREADABLE_DATE_ROW, at: one.at, what: one.what, key: rowKeyOf(schedule, one.at) }))
+}
+
+// Why: a row is named by its uid or id (an exception, with neither, by its text), so deleting another row moves no key.
+/** @purity pure */
+function rowKeyOf(schedule: ScheduleData, at: string): string {
+  const keyed: string[] = []
+  let node: unknown = { scheduleData: schedule }
+  for (const step of at.split('/').slice(1)) {
+    const isRow = Array.isArray(node)
+    node = typeof node === 'object' && node !== null ? (node as Readonly<Record<string, unknown>>)[step] : undefined
+    keyed.push(isRow ? rowNameOf(node) : step)
+  }
+  return keyed.join('/')
+}
+
+/** @purity pure */
+function rowNameOf(row: unknown): string {
+  const named = typeof row === 'object' && row !== null ? (row as Readonly<Record<string, unknown>>) : {}
+  if (named.uid !== undefined) return `uid:${String(named.uid)}`
+  return named.id !== undefined ? `id:${String(named.id)}` : JSON.stringify(row)
 }
 
 const UNREADABLE_DATE_ROW = 'IV-14' as const
