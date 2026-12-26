@@ -1,9 +1,12 @@
 // System cases for SWS-7 of Chapter 6.1 -- table T-218, row TS-3.
 
-import { expect, test, type Browser } from '@playwright/test'
+import { expect, test, type Browser, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { specTable, type SpecRow, type SpecTable } from '../contract/spec-table'
 import { DRAWN_SVG, CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { expectDeclarationsUsable, lastCellOf, rowOf, swsRegistry } from './sws-case'
+import { HOST_STUB, openByDrop } from '../use-case/uc-harness'
 
 const registry = swsRegistry()
 const { swsCase } = registry
@@ -15,6 +18,9 @@ const GRID_ROW = 'NS-3'
 const ID_ROW = 'NS-4'
 const PAIR_ROW = 'NS-5'
 const SCREEN_ROW = 'MC-6'
+
+const TEMPLATE_TEXT = readFileSync(resolve('src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
+const TEMPLATE_FIRST_TASK_GROUP_ID = (JSON.parse(TEMPLATE_TEXT) as { scheduleData: { taskGroups: { id: string }[] } }).scheduleData.taskGroups[0]?.id ?? 'no task group'
 
 // Why: derived from the grid, not written down, so moving the grid moves this;
 // Why: a grid no finer than 1px yields zero places, which is a valid answer.
@@ -101,6 +107,20 @@ function serverUrlOf(baseURL: string | undefined): string {
   return baseURL
 }
 
+// Spec: IMPS-2107, OP-2, NS-5
+// Why: a start from the template renews its ids each time (IMPS-2107), so two starts are two documents;
+// opening one file twice draws the same document twice in one run, as NS-5 pairs them.
+/** @purity non-pure */
+async function drawnAfterOpeningTheTemplate(page: Page): Promise<string> {
+  await page.addInitScript(HOST_STUB)
+  await page.goto('/')
+  await readSettledDrawnSvg(page)
+  await openByDrop(page, 'startup-template.json', TEMPLATE_TEXT)
+  const drawn = await readSettledDrawnSvg(page)
+  expect(drawn.includes(TEMPLATE_FIRST_TASK_GROUP_ID), 'premise: the drawing is of the opened template file, ids as written').toBe(true)
+  return drawn
+}
+
 // Spec: T-231, T-025
 test(
   swsCase({
@@ -171,7 +191,7 @@ test(
     sws: 'SWS-7',
     level: 'System',
     covers: [ID_ROW, PAIR_ROW],
-    given: 'the application up in the reference browser on the screen of the base environment, showing the document it starts with',
+    given: 'the application up in the reference browser on the screen of the base environment, showing the shipped template opened as a GRS JSON file',
     when: 'that same document is drawn twice inside one run and the two drawings are set against each other',
     then: 'they carry the same ids and are otherwise the same drawing, so nothing in either was built from a value that changes per run',
   }),
@@ -183,13 +203,11 @@ test(
     })
 
     const firstPage = await context.newPage()
-    await firstPage.goto('/')
-    const first = await readSettledDrawnSvg(firstPage)
+    const first = await drawnAfterOpeningTheTemplate(firstPage)
     await firstPage.close()
 
     const secondPage = await context.newPage()
-    await secondPage.goto('/')
-    const second = await readSettledDrawnSvg(secondPage)
+    const second = await drawnAfterOpeningTheTemplate(secondPage)
 
     const compared = await secondPage.evaluate(
       /** @purity pure */
