@@ -74,7 +74,7 @@ const REPORT: DelayDiagnosticsReport = {
   bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [2] }, { taskUid: 1, taskName: 'Alpha', ...QUANTITIES, bottleneckAncestorTaskUids: [1] }],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 0,
+  unreliableTaskCount: 0,
   diagnosisMarks: [
     { taskUid: 1, diagnosisMark: 'bottleneck' },
     { taskUid: 2, diagnosisMark: 'bottleneck' },

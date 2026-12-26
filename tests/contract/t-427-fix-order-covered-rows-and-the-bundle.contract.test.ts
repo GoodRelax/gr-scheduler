@@ -231,7 +231,7 @@ describe('IMPS-670 -- the after cell of a row on a task its edit group does not 
     fixKindOf: (kind) => kind,
     findingOf: (row) => row,
     columnOf: (column) => column,
-    choiceOf: (choice) => choice.word,
+    choiceOf: (choice) => choice.action,
     taskNameOf: (uid) => `Task ${String(uid)}`,
     taskTypeWordOf: () => 'task',
     linkTypeOf: (linkType) => String(linkType),

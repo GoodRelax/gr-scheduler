@@ -39,7 +39,8 @@ import {
   type ScreenViewReadings,
   type ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { NO_DELAY_FIX_VALUES, OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { NO_DELAY_FIX_VALUES } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import { OPENED_RESOURCE_LIST } from '../../src/adapter/screen-renderer/resource-list'
 import { OPENED_HOLIDAY_SETTINGS } from '../../src/adapter/screen-renderer/holiday-settings'
 import {
@@ -662,7 +663,7 @@ const NO_DELAY_FOUND: DelayDiagnosticsReport = {
   bottlenecks: [],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 0,
+  unreliableTaskCount: 0,
   diagnosisMarks: [],
   finishedDelayContributions: [],
   derivedParentTasks: [],

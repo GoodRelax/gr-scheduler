@@ -116,7 +116,7 @@ const REPORT: DelayDiagnosticsReport = {
   bottlenecks: [],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 0,
+  unreliableTaskCount: 0,
   diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'delay' }],
   finishedDelayContributions: [],
   derivedParentTasks: [],

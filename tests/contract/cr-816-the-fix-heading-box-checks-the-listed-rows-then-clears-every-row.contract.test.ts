@@ -3,16 +3,18 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  NO_DELAY_FIX_VALUES,
   OPENED_DELAY_DIAGNOSTICS_REPORT,
   delayDiagnosticsReportAfterEntry,
   delayDiagnosticsReportFromWindow,
+  type DelayDiagnosticsReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import {
+  NO_DELAY_FIX_VALUES,
   delayDiagnosticsReportWithFixHeading,
   delayDiagnosticsReportWithPick,
   delayFixValuesOf,
-  type DelayDiagnosticsReportWindow,
   type DelayFixTables,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+} from '../../src/adapter/screen-renderer/delay-fix-tables'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { delayFixProposalRows } from '../../src/entity/document-model/schedule/delay-diagnostics-report-table'
 import type { FixProposalRow } from '../../src/entity/document-model/schedule/delay-fixes'

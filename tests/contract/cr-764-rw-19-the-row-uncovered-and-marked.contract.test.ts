@@ -114,7 +114,7 @@ const REPORT = {
   bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 1,
+  unreliableTaskCount: 1,
   diagnosisMarks: [
     { taskUid: 1, diagnosisMark: 'unreliable' },
     { taskUid: 2, diagnosisMark: 'bottleneck' },

@@ -134,7 +134,7 @@ const REPORT = {
   ],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 0,
+  unreliableTaskCount: 0,
   diagnosisMarks: [
     { taskUid: ALPHA, diagnosisMark: 'unreliable' },
     { taskUid: BRAVO, diagnosisMark: 'bottleneck' },

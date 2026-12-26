@@ -76,7 +76,7 @@ describe('CR-826 FR-133 / DW-3 -- a milestone with no predecessor', () => {
       const report = diagnose(dw3Document(uid))
       expect(report.diagnosisBlockers.some((one) => one.causeType === 'milestoneWithoutPredecessor' && one.causeTaskUid === uid), `DW-3 for ${uid}`).toBe(true)
       expect(markOf(report, uid), `DX-8 for ${uid}`).toBe('DG-1')
-      expect(report.unreliableCount).toBe(dg1Count(report))
+      expect(report.unreliableTaskCount).toBe(dg1Count(report))
     }
   })
 

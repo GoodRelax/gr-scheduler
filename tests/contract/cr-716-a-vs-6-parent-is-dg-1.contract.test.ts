@@ -296,10 +296,10 @@ describe('CR-716 DX-7 -- the count not analyzed equals the number of DG-1 tasks'
     ['the tolerance widened: none', bottleneckBelow(WIDE_TOLERANCE), 0],
     ['a VS-6 parent and a VO-5 milestone', withMilestone(DEFAULT_TOLERANCE), 2],
     ['the same with the tolerance widened: the milestone alone', withMilestone(WIDE_TOLERANCE), 1],
-  ] as const)('%s: unreliableCount is the number of DG-1 tasks (%i)', (_name, document, expected) => {
+  ] as const)('%s: unreliableTaskCount is the number of DG-1 tasks (%i)', (_name, document, expected) => {
     const report = diagnose(document)
     expect(dg1Count(report)).toBe(expected)
-    expect(report.unreliableCount).toBe(expected)
+    expect(report.unreliableTaskCount).toBe(expected)
   })
 })
 

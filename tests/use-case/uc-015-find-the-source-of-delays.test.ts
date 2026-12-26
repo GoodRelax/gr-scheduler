@@ -66,7 +66,7 @@ const open = async (page: Page, given: ScenarioDocument): Promise<void> => {
 type Report = {
   isDiagnosed: boolean
   statusDate: string | null
-  unreliableCount: number
+  unreliableTaskCount: number
   diagnosisMarks: Array<{ taskUid: number; diagnosisMark: string }>
   bottlenecks: Array<{ taskUid: number; delayContributionMinutes: number }>
   diagnosisBlockers: Array<{ causeType: string; stoppedTaskUids: number[] }>

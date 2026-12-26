@@ -185,7 +185,7 @@ describe('CR-863 IP-5 (2) -- a plan of rows only, two levels deep, is not "unrel
     const report = diagnose(ROWS_ONLY())
     expect(report.isDiagnosed).toBe(true)
     expect(dw2WallsOf(report)).toEqual([])
-    expect(report.unreliableCount).toBe(0)
+    expect(report.unreliableTaskCount).toBe(0)
     for (const uid of [A1, A2, B1, B2]) expect(markOf(report, uid), `task ${String(uid)}`).not.toBe('DG-1')
   })
 
@@ -225,7 +225,7 @@ describe('CR-863 IP-5 (2) -- a parent row with only milestones draws no span bar
   })
 
   it('the whole plan counts no unreliable Task', () => {
-    expect(diagnose(MILESTONE_ROW()).unreliableCount).toBe(0)
+    expect(diagnose(MILESTONE_ROW()).unreliableTaskCount).toBe(0)
   })
 })
 
@@ -389,7 +389,7 @@ describe(`CR-863 DW-2 -- ${DW_2_NO_PURPLE}`, () => {
   it('none of Y, X1, X2 is DG-1, and the plan counts no unreliable Task', () => {
     const report = diagnose(CALM())
     for (const uid of [Y, X1, X2, W]) expect(markOf(report, uid), `task ${String(uid)}`).not.toBe('DG-1')
-    expect(report.unreliableCount).toBe(0)
+    expect(report.unreliableTaskCount).toBe(0)
   })
 
   it('the drawn marks carry no DG-1 for them either (FR-133)', () => {

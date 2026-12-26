@@ -373,7 +373,7 @@ function dateCellText(text: string | null, words: DelayFixWords): string {
 /** @purity pure */
 function linkText(link: DelayFixLink, words: DelayFixWords): string {
   const ends = `${words.taskNameOf(link.predecessorUid)} ${LINK_ARROW} ${words.taskNameOf(link.successorUid)}`
-  return `${ends} (${words.linkTypeOf(link.linkType)})`
+  return `${ends} (${words.linkTypeOf(link.type)})`
 }
 
 // Spec: FM-7

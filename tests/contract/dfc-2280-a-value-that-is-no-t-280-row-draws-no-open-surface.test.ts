@@ -47,7 +47,7 @@ const NO_DELAY_FOUND = {
   bottlenecks: [],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 0,
+  unreliableTaskCount: 0,
   diagnosisMarks: [],
   finishedDelayContributions: [],
   derivedParentTasks: [],

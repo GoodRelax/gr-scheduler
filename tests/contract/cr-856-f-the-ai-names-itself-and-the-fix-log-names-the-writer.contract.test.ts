@@ -493,7 +493,7 @@ async function fixedByTheAgent(writerName: string, document: Document = ONE_PARE
 }
 
 const fixLogOf = (stage: WindowStage, reader: string): readonly Json[] =>
-  (apiOf(stage, reader).readDelayDiagnosis([], 0)['fixLog'] as readonly Json[] | undefined) ?? []
+  (apiOf(stage, reader).readDelayDiagnosis([], 0)['fixLogEntries'] as readonly Json[] | undefined) ?? []
 
 // Spec: DX-12, FM-10, ED-2, AV-9
 describe('each Fix Log row of readDelayDiagnosis carries fixedBy, the writer', () => {

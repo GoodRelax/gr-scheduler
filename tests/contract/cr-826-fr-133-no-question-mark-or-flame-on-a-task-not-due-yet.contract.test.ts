@@ -93,8 +93,8 @@ describe('FR-133: ⛔ 外すのは日程表の印だけとし、診断の結果�
 
   it('DX-7: the unreliable count still counts the not-due tasks', () => {
     const report = diagnose(dw1Document())
-    expect(report.unreliableCount).toBe(dg1Count(report))
-    expect(report.unreliableCount).toBeGreaterThanOrEqual(6)
+    expect(report.unreliableTaskCount).toBe(dg1Count(report))
+    expect(report.unreliableTaskCount).toBeGreaterThanOrEqual(6)
   })
 
   // Spec: IMPS-621

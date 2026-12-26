@@ -97,7 +97,7 @@ describe('IMPS-625 -- the diagnosis is one report holding the T-317 fields', () 
       schemaVersion: String(TEMPLATE['grsJsonVersion']),
     } as never) as unknown as { readDelayDiagnosis(parts: readonly string[], limit: number): Record<string, unknown> }
     const report = api.readDelayDiagnosis([], 0)
-    for (const part of ['isDiagnosed', 'statusDate', 'unreliableCount', 'findings', 'bottlenecks', 'endTaskDelays', 'diagnosisBlockers', 'diagnosisMarks', 'fixProposals', 'fixLog']) {
+    for (const part of ['isDiagnosed', 'statusDate', 'unreliableTaskCount', 'findings', 'bottlenecks', 'endTaskDelays', 'diagnosisBlockers', 'diagnosisMarks', 'fixProposals', 'fixLogEntries']) {
       expect(report, `the report holds ${part}`).toHaveProperty(part)
     }
     expect(report['isDiagnosed']).toBe(true)

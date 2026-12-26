@@ -12,10 +12,10 @@ import {
   delayFixLogTsvOf,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  NO_DELAY_FIX_VALUES,
   delayDiagnosticsReportFromWindow,
   type DelayDiagnosticsReportWindow,
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { NO_DELAY_FIX_VALUES } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import {
   delayFixLogTsv,
   type DelayDiagnosticsReport,
@@ -69,7 +69,7 @@ const REPORT: DelayDiagnosticsReport = {
   bottlenecks: [],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 0,
+  unreliableTaskCount: 0,
   diagnosisMarks: [],
   finishedDelayContributions: [],
   derivedParentTasks: [],
