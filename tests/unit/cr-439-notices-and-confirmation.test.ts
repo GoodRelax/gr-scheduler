@@ -9,6 +9,7 @@ import type {
   ScreenSurface,
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
+import { reasonHeadMark } from '../../src/adapter/screen-renderer/notices'
 import {
   domScreenSurface,
   type ScreenTheme,
@@ -148,7 +149,7 @@ describe('CR-439 notices and confirmation -- the clauses still stand', () => {
   })
 })
 
-// Spec: U-57, NT-3, NT-8, NT-9, NT-5, NT-1
+// Spec: U-57, NT-3, NT-8, NT-9, NT-5, NT-1, T-747, IMPS-2104
 describe('notices (U-57)', () => {
   it('one notice in the description, one box on the screen, carrying its text and next step', () => {
     const { built } = drawn([notice()])
@@ -189,11 +190,15 @@ describe('notices (U-57)', () => {
     expect(button.parentNode).toBe(box)
   })
 
-  // Why: it.fails -- the code draws this notice exactly like a refusal; the mismatch goes to the ledger.
-  it.fails('NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a refusal', () => {
+  // Why: CR-915 (DFC-750) -- each notice carries the head mark the adapter gives its reason (table T-747), not a hand-set one.
+  it('NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a refusal', () => {
+    const reasonIn = (manner: string): string =>
+      specTable('T-233').rows.find((row) => bare(row.by['作法'] ?? '') === manner)?.id ?? ''
+    const [refusedReason, cautionedReason] = [reasonIn('NT-1'), reasonIn('NT-5')]
+    expect([refusedReason, cautionedReason].every((one) => one.length > 0), 'table T-233 has a reason told in NT-1 and in NT-5').toBe(true)
     const { built } = drawn([
-      notice({ manner: 'NT-1', mannerText: 'Not accepted', dismissKey: 'a' }),
-      notice({ manner: 'NT-5', mannerText: 'Accepted, with a caution', dismissKey: 'b' }),
+      notice({ manner: 'NT-1', mannerText: 'Not accepted', dismissKey: 'a', ...reasonHeadMark(refusedReason, 'en') }),
+      notice({ manner: 'NT-5', mannerText: 'Accepted, with a caution', dismissKey: 'b', ...reasonHeadMark(cautionedReason, 'en') }),
     ])
     const [refused, accepted] = noticeBoxes(built) as [FakeElement, FakeElement]
     const look = (box: FakeElement): string =>
