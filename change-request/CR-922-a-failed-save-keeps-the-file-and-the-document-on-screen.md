@@ -194,7 +194,7 @@ Feature: NFR-017 故障で操作を終えられなくても文書を失わない
     Given 文書の刻印は S1 である
     And 一括の書き込みの 3 つの命令のうち 2 つ目を当てると例外が起きる
     When AI エージェントは applyCommands を expectedStamp S1 で呼ぶ
-    Then 取次は MCP の誤りを返す
+    Then GRS は理由の区分 internalFault の拒否を値で返す
     And 文書の刻印は S1 のままである
     And 「元に戻す」の履歴の段の数は呼ぶ前と同じである
 
@@ -221,11 +221,12 @@ Feature: NFR-017 故障で操作を終えられなくても文書を失わない
     And GRS は、読む操作が途中で失敗したことを RS-75 で告げる
 ```
 
-## 8. 裁定（✅ BGQA105、問い 0）
+## 8. 裁定（✅ BGQA105・BGQA108、問い 0）
 
 | # | 問い | 裁定 | 当てた所 |
 | --- | --- | --- | --- |
 | ✅1 | W1 で `.bak` を元の名へ戻すことまで失敗したとき（2 つの名替えがどちらも OS に断られたとき）、取次の断り `saveFolderUnavailable` の文に、前の中身の置き場を書き足すか | **a**（2026-12-26、BGQA105 の問 1。オーナーの書き込みはほかに無い）—— 元の名へ戻すことにも失敗したときだけ、断りの文の後ろに 3 文を足す。拒否の値の形（理由の区分と欄）は変えない | `NFR-017` の例外、`IMPS-2112` の 1・2 文目と 5・6 文目、`_assets/design-mcp-relay.md` の 5 節の「保存」、本節の 8.1、6 節の W1、7 節の 3 つ目の場面 |
+| ✅2 | 一括の書き込みが `GRS` の中の故障（命令を当てる途中の例外）で止まったとき、AI に何という理由で断るか | **a の `internalFault`** と、AI 向けの説明の文（2026-12-27 JST、BGQA108 の問 1。オーナーの書き込みは「提案通りでOK。」） —— 拒否を値で返し、`malformedRequest` を使わない。拒否の値の形は変えない | `IMPS-2113` の 3 文目、`_source/agent-api-members.json` の `AV-4`（`internalFault`）、`_source/glossary.json` の `reasonInternalFault`、7 節の 4 つ目の場面、本節の 8.2 |
 
 ### 8.1 足す 3 文（裁定の文。原稿に置くのは W1）
 
@@ -242,6 +243,13 @@ Tell the person to rename {backupFilePath} to {fileName} to get the earlier file
 ⭐ 例の場所は `~/GRS-saves/` で、BGQA105 の例は Windows の場所である。検査 41 が仕様と CR にドライブ文字の絶対の場所を書かせないので、例の場所だけを替えた。3 文の文字列は BGQA105 の a と一字一句同じである（Reviewer の L3）。
 
 ⚠️ 原稿の鍵 `backupNotRestored` は AI に見えない内部の名である（AI が読むのは文だけ）。原稿の形のスキーマ `docs/development-rules/manuscript-schemas/agent-api-members.schema.json` は `relayRefusalTexts` の鍵を閉じて数える（`required` と `additionalProperties: false`）ので、W1 は原稿・スキーマ・生成器（`tools/generate_mcp_tool_descriptions.py`）・読む側（`mcp-tool-translator.ts` と `mcp-relay-server.ts`）を 1 つの波で着地させる（規則 02 の 3.5）。本 PR は原稿に触らない —— 読む側の無い行を先に置くと、生成物と試験の数がずれる。
+
+### 8.2 `internalFault` を当てる直し（Implementer へ、W4）
+
+今のコードは、`agent-api-members.ts` の `writeThroughTheOnePath` の `catch` で `malformedRequest` を返す（違い 5）。`applyCommands` は計画の前に `malformedWriteRequestWhat` で形を確かめ終え（DFC-2856）、`showOnlyTasks`・`focusTask`・`applyFixProposals` は `GRS` が組んだ命令を渡すので、計画の途中の例外は `GRS` の中の故障である。
+
+- 触るファイル: `src/adapter/agent-api-endpoint/agent-api-members.ts`（`catch` の理由を `internalFault` にし、文を「依頼の形の誤り」と言わない文にする）、`tests/contract/cr-922-*.test.ts`。原稿（`_source/agent-api-members.json`・`_source/glossary.json`）と生成物は本 PR が当てた。
+- 望む答え: ① `isAccepted` が `false`、② `reason` が `'internalFault'`、③ 拒否の欄が今の拒否と同じ形（`refusedBy`・`member`・`reason`・`message`・刻印）、④ 文書・刻印・「元に戻す」の履歴が呼ぶ前と同じ。試験は、計画の途中で例外を起こす偽の結線で確かめる。
 
 ## 9. 開いている PR とのぶつかり
 

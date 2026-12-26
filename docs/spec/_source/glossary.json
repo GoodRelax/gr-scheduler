@@ -32991,6 +32991,27 @@
    ]
   },
   {
+   "key": "reasonInternalFault",
+   "label": {
+    "en": "internalFault",
+    "ja": "internalFault"
+   },
+   "definition": {
+    "en": "GRS hit a fault inside GRS while GRS applied the write, and GRS applied nothing: the document, the stamp and the undo history stay as they were before the call. The request had the right shape. The same request can meet the same fault again. Tell the person; do not change the request to get past this refusal.",
+    "ja": "GRS が書き込みを当てる途中で GRS の中の故障が起き、GRS は何も当てなかった。文書・刻印・「元に戻す」の履歴は呼ぶ前のまま残る。依頼の形は正しい。同じ依頼を送り直しても、同じ故障が起きうる。人に伝え、断りを避けるために依頼を変えないこと。"
+   },
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "reasonHistoryEmpty",
    "label": {
     "en": "historyEmpty",

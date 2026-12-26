@@ -185,6 +185,7 @@ export type RefusalReason =
   | 'embeddedHtmlFailed'
   | 'notImplemented'
   | 'malformedRequest'
+  | 'internalFault'
   | 'historyEmpty'
   | 'fixProposalsEmpty'
   | 'importNotApplied'
@@ -1006,8 +1007,8 @@ function writeThroughTheOnePath(
   batch: PlannedBatch = plannedAsSent(commands),
 ): WriteOutcome {
   let outcome
-  // Why: caught despite ST-7: untyped caller input enters here, and planning a malformed
-  // command throws, which FR-028 forbids passing on.
+  // Spec: IMPS-2113
+  // Why: the shape was judged before this path (DFC-2856), so a throw while applying is a fault inside GRS; FR-028 forbids passing it on.
   try {
     outcome = planAndApply(wiring, snapshot, expectedStamp, commands)
   } catch (thrown) {
@@ -1015,9 +1016,9 @@ function writeThroughTheOnePath(
       isAccepted: false,
       refusal: agentRefusal(
         member,
-        'malformedRequest',
+        'internalFault',
         snapshot,
-        `a command of the batch does not have the shape grs-commands.schema.json gives its type: ${messageOf(thrown)}`,
+        `GRS failed while GRS applied the commands. GRS applied none of the commands. Detail: ${messageOf(thrown)}`,
         [],
       ),
     }
