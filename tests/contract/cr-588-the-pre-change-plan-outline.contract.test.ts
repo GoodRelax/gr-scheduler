@@ -43,7 +43,7 @@ const BL_1_FOLDED =
   '人が折りたたんだタスクグループ・格納したタスクグループ（表 T-015 の `HR-1a` / `HR-6`）と、グループ詳細度（表 T-005a の `L-3`）が描かないタスクグループの `Task` には描かない'
 const BL_1_DATES = '② `start`（`AT-136`）と `finish`（`AT-137`）の両方を持つ。'
 const BL_1_S69 = '③ `_assets/tbl-settings.md` の 表 T-202 の `S-69` が真である（`FR-049`）。'
-const BL_1_NOT_S227 = '`GRS` は、輪郭を予定の表示（表 T-202 の `S-227`）で止めないこと。'
+const BL_1_NOT_S227 = '`GRS` は、輪郭を予定バー（表 T-202 の `S-227`）で止めないこと。'
 const BL_2_X = '`GRS` は、輪郭の横を、`start` から `finish` までを、予定バーと同じ日付から位置への換算で置くこと。'
 const BL_2_Y = '`GRS` は、輪郭の縦を、一致する `Task` の予定の形が占める縦の範囲とすること。'
 const BL_2_NOT_S227 =
@@ -58,11 +58,11 @@ const BL_3_VALUES =
 const BL_3_NOT_SAME_DASH =
   '`GRS` は、輪郭の刻みを 表 T-208 の `S-104`（予実の補助線）や 表 T-206 の `S-175`（選択の枠）と同じ組にしないこと。'
 const BL_4 = '`GRS` は、輪郭を表 T-038 の占有に数えないこと'
-const BL_4_WHY = '数えると `S-69` を切り替えるたびに現在の日程の形の置き場が動く'
+const BL_4_WHY = '数えると `S-69` を切り替えるたびに現在のスケジュールの形の置き場が動く'
 const FR_015_ONE_SIDE = '`GRS` は、片側にしか存在しない `Task` を描かないこと。'
 // Why: CR-684 moved FR-108's list into table T-355; the outline is row NG-10, decided by FR-015.
-const FR_108_THE_OVERLAY = '変更前の予定の輪郭'
-const NG_10_ALWAYS = '`GRS` は、変更前の予定の輪郭をいつも掴めないようにすること。'
+const FR_108_THE_OVERLAY = '前回予定の輪郭'
+const NG_10_ALWAYS = '`GRS` は、前回予定の輪郭をいつも掴めないようにすること。'
 const NG_10_OWNER = '`FR-015`'
 const FR_108_NO_GRAB = '`GRS` があるフレームで編集対象を描いていない間、`GRS` は編集対象を掴めないようにすること。'
 const VG_5_SCALED = '枠線（その形の枠線の太さの列 `AT-104` の値、`null` のときは `S-39` に、描く比を掛けた太さ）'

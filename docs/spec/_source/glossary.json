@@ -68,11 +68,11 @@
    "key": "scheduleConcepts",
    "title": {
     "en": "Schedule concepts",
-    "ja": "日程の考え"
+    "ja": "スケジュールの考え"
    },
    "description": {
     "en": "Words of the domain as the specification uses them; concepts only, not JSON keys.",
-    "ja": "仕様書が使う日程の領域のことば。考えだけを持ち、JSON のキーは持たない。"
+    "ja": "仕様書が使うスケジュールの領域のことば。考えだけを持ち、JSON のキーは持たない。"
    }
   },
   {
@@ -1406,7 +1406,7 @@
    },
    "definition": {
     "en": "Compatibility and versioning: every format for storage and exchange carries a version. When a designer changes the shape, the designer tells compatible changes (adding values or optional elements) apart from incompatible changes, and lets a reader learn of an incompatible change through an error.",
-    "ja": "互換性と版: 保存し交換する形式は版を持つ。形を変えるときは、互換な変更（値や省ける要素を足す）と非互換な変更を分け、非互換は読み手がエラーで知れるようにする。"
+    "ja": "互換性とバージョン: 保存し交換する形式はバージョンを持つ。形を変えるときは、互換な変更（値や省ける要素を足す）と非互換な変更を分け、非互換は読み手がエラーで知れるようにする。"
    },
    "xGroup": "designPrinciples",
    "checkedBasis": [
@@ -1477,7 +1477,7 @@
    "key": "namingRules",
    "label": {
     "en": "Naming Rules",
-    "ja": "命名の決まり"
+    "ja": "命名規則"
    },
    "definition": {
     "en": "Naming Rules: the rules that name the keys, types and enumeration values of GRS JSON. The document commands and the Agent API follow the same rules. The rules stand in the order of priority: when two rules conflict, the earlier rule wins. A rule is cited by its key, not by a number. Only this dictionary holds the rules; the schema describes the value of each key at that key.",
@@ -1492,10 +1492,25 @@
     "JDG-3634",
     "JDG-3638",
     "JDG-3652",
-    "JDG-3716"
+    "JDG-3716",
+    "JDG-4829"
    ],
    "xUses": [
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "命名の決まり",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner wrote the name (BGQA93 question 4, CR-918 W1).",
+      "ja": "持ち主が名を書いた（BGQA93 の問 4、CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -1522,7 +1537,7 @@
    "key": "mspdiElementNames",
    "label": {
     "en": "MSPDI Element Names",
-    "ja": "MSPDI の要素の名"
+    "ja": "MSPDI の要素名"
    },
    "definition": {
     "en": "Priority 2: the keys inside `passthrough` and `mspdiElement` keep the MSPDI element names as they are, in PascalCase. The rule wins over `camelCaseKeys` and `mspdiNames`.",
@@ -1533,10 +1548,25 @@
    "checkedBasis": [
     "JDG-3606",
     "JDG-3609",
-    "JDG-3638"
+    "JDG-3638",
+    "JDG-4829"
    ],
    "xUses": [
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "MSPDI の要素の名",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner wrote the name (BGQA93 question 4, CR-918 W1).",
+      "ja": "持ち主が名を書いた（BGQA93 の問 4、CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -1589,11 +1619,11 @@
    "key": "versionKeys",
    "label": {
     "en": "Version Keys",
-    "ja": "版のキー"
+    "ja": "バージョンのキー"
    },
    "definition": {
     "en": "Priority 5: a key that states a version that decides compatibility (the GRS JSON version, the Agent API version) ends in Version and says what it is the version of, and its value is a semver version of three numbers (grsJsonVersion, pageAgentApiVersion). A time that tells builds apart is not called a version and ends in At (writerBuiltAt), as dateTimeTypeSuffixes says. The pattern and an example of the value stay in the description of each key and tool, not in the name.",
-    "ja": "優先 5: 互換を判じる版（GRS JSON の版・Agent API の版）を言うキーは Version で終え、何の版かを名に書き、値は 3 つの数の semver（grsJsonVersion・pageAgentApiVersion）。ビルドを見分ける時刻は版と呼ばず、dateTimeTypeSuffixes のとおり At で終える（writerBuiltAt）。値の pattern と例は名ではなく、各キーと道具の説明が持つ。"
+    "ja": "優先 5: 互換を判じるバージョン（GRS JSON のバージョン・Agent API のバージョン）を言うキーは Version で終え、何のバージョンかを名に書き、値は 3 つの数の semver（grsJsonVersion・pageAgentApiVersion）。ビルドを見分ける時刻はバージョンと呼ばず、dateTimeTypeSuffixes のとおり At で終える（writerBuiltAt）。値の pattern と例は名ではなく、各キーと道具の説明が持つ。"
    },
    "renames": [
     {
@@ -1607,6 +1637,19 @@
       "JDG-4704"
      ],
      "xLanguage": "en"
+    },
+    {
+     "from": "版のキー",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner wrote the name (BGQA93 question 4); 版 is written バージョン (CR-918 W1).",
+      "ja": "持ち主が名を書いた（BGQA93 の問 4）。「版」は「バージョン」と書く（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-4829",
+      "JDG-4658"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "designPrinciples",
@@ -1614,7 +1657,9 @@
    "checkedBasis": [
     "JDG-3625",
     "JDG-3638",
-    "JDG-4704"
+    "JDG-4704",
+    "JDG-4829",
+    "JDG-4658"
    ],
    "xUses": [
     "spec"
@@ -1693,21 +1738,36 @@
    "key": "descriptiveNames",
    "label": {
     "en": "Names Say What They Point At",
-    "ja": "名は指すものを言う"
+    "ja": "名は体を表す"
    },
    "definition": {
-    "en": "Priority 9: a name says what it points at. The only abbreviations are `uid`, `id`, Px and Utc, and the words of web standards dx, dy, min, max and hex. The format name MSPDI is a proper name and counts as no abbreviation. The rule wins over `ownerFreeKeys`: `scheduleDataTimeZone` keeps the owner name so that a reader reads it right.",
-    "ja": "優先 9: 名は、指すものを言う。略は `uid`・`id`・Px・Utc と、Web の決まりが使う語 dx・dy・min・max・hex だけ。形式の名 MSPDI は固有の名で、略に数えない。`ownerFreeKeys` に勝つ: `scheduleDataTimeZone` は、読み違えないよう持ち主の名を残す。"
+    "en": "Priority 9: a name says what it points at. The rule applies NEIM (Name Explaining Its Meaning, rule 07) to the names of GRS JSON. The only abbreviations are `uid`, `id`, Px, Utc and Url, and the words of web standards dx, dy, min, max and hex. The format name MSPDI is a proper name and counts as no abbreviation. The rule wins over `ownerFreeKeys`: `scheduleDataTimeZone` keeps the owner name so that a reader reads it right.",
+    "ja": "優先 9: 名は、指すものを言う。規則 07 の NEIM（名前から意味を読み取れること）を GRS JSON の名に当てた決まり。略は `uid`・`id`・Px・Utc・Url と、Web の決まりが使う語 dx・dy・min・max・hex だけ。形式の名 MSPDI は固有の名で、略に数えない。`ownerFreeKeys` に勝つ: `scheduleDataTimeZone` は、読み違えないよう持ち主の名を残す。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
    "checkedBasis": [
     "JDG-3609",
     "JDG-3638",
-    "JDG-3643"
+    "JDG-3643",
+    "JDG-4829"
    ],
    "xUses": [
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "名は指すものを言う",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner wrote the name (BGQA93 question 4), the same idea as NEIM of rule 07 (CR-918 W1).",
+      "ja": "持ち主が名を書いた（BGQA93 の問 4）。規則 07 の NEIM と同じ考えである（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -1737,8 +1797,8 @@
     "ja": "判別子は type"
    },
    "definition": {
-    "en": "Priority 11: the discriminator that selects the set of keys of its object is `type`. A name that ends in Type serves only a classification that would otherwise take the name type. An enumeration of a state, a direction or a level takes a name that says what it is (`showMode`, `taskPlacementDirection`, `fontSizePreset`). The word kind names no key.",
-    "ja": "優先 11: 自分の欄の組を選ぶ判別子は `type`。Type で終わる名は、名が type になりそうな分類だけに使う。状態・向き・段などの列挙は、それが何かを言う名にする（`showMode`・`taskPlacementDirection`・`fontSizePreset`）。kind は使わない。"
+    "en": "Priority 11: the discriminator that selects the set of keys of its object is `type`. A name that ends in Type serves only a classification that would otherwise take the name type. An enumeration of a state, a direction or a level takes a name that says what it is (`showMode`, `taskPlacementDirection`, `fontSizePreset`). The word kind names no key. The discriminator `type` is required in the object that has it.",
+    "ja": "優先 11: 自分の欄の組を選ぶ判別子は `type`。Type で終わる名は、名が type になりそうな分類だけに使う。状態・向き・段などの列挙は、それが何かを言う名にする（`showMode`・`taskPlacementDirection`・`fontSizePreset`）。kind は使わない。判別子 `type` は、`type` を持つ物の中で必須。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -1821,8 +1881,8 @@
     "ja": "量は単位で終える"
    },
    "definition": {
-    "en": "Priority 15: a quantity ends in its unit (Px, Percent, Minutes, WorkingDays and so on). An object that holds only quantities of one unit puts the unit on the object name and leaves it off its inner keys (`bodyOffsetPx` with `dx` and `dy`).",
-    "ja": "優先 15: 量は単位で終える（Px・Percent・Minutes・WorkingDays など）。同じ単位の量だけを持つ物は、物の名に単位を付け、中のキーには付けない（`bodyOffsetPx` の `dx`・`dy`）。"
+    "en": "Priority 15: a quantity ends in its unit (Px, Percent, Minutes, WorkingDays and so on). An object that holds only quantities of one unit puts the unit on the object name and leaves it off its inner keys (`bodyOffsetPx` with `dx` and `dy`). A number with no unit ends in what it counts: a count ends in Count, the depth of a tree in Depth, and a position counts from 0 and ends in Index (`siblingIndex`); no key ends in Order. The three paging words `offset`, `nextOffset` and `limit` keep their common names and also count from 0.",
+    "ja": "優先 15: 量は単位で終える（Px・Percent・Minutes・WorkingDays など）。同じ単位の量だけを持つ物は、物の名に単位を付け、中のキーには付けない（`bodyOffsetPx` の `dx`・`dy`）。単位の無い数は、何を数えるかで終える: 個数は Count、木の深さは Depth、何番目かは 0 から数えて Index で終える（`siblingIndex`）。Order で終えるキーは使わない。ページ送りの 3 語 `offset`・`nextOffset`・`limit` は通り名のままで、0 から数える。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -2269,7 +2329,7 @@
    },
    "definition": {
     "en": "The XML format that GRS reads and writes to exchange schedules with other tools. The official XML schema is the source of truth for its names.",
-    "ja": "ほかの道具と日程をやり取りするために GRS が読み書きする XML の形式。名前の正は公式の XML スキーマである。"
+    "ja": "ほかの道具とスケジュールをやり取りするために GRS が読み書きする XML の形式。名前の正は公式の XML スキーマである。"
    },
    "xGroup": "externalStandards",
    "checkedBasis": [
@@ -2294,7 +2354,7 @@
    },
    "definition": {
     "en": "The international standard for writing dates and times, such as 2026-10-28T09:00:00. GRS writes dates, times and versions in this form.",
-    "ja": "2026-10-28T09:00:00 のように日付と時刻を書く国際標準。GRS は日付・時刻・版をこの形で書く。"
+    "ja": "2026-10-28T09:00:00 のように日付と時刻を書く国際標準。GRS は日付・時刻・バージョンをこの形で書く。"
    },
    "xGroup": "externalStandards",
    "checkedBasis": [
@@ -2408,7 +2468,7 @@
    },
    "definition": {
     "en": "Intuitive Interaction: the quality of GRS that returns the result of a person's operation to the picture on the spot. While a person grabs a task on the screen and moves it, GRS draws the result of the move in the picture on the spot. When the person lets go, GRS applies the result to the schedule. When the person presses Esc, or loses the pointer before letting go, GRS keeps the schedule as it was.",
-    "ja": "直感操作: 人の操作の結果が、その場で絵に返るという、GRS の特長。人が画面のタスクを掴んで動かしているあいだ、GRS は動かした結果をその場で絵に描く。人が手を離すと、GRS はその結果を日程に当てる。人が Esc を押すか、手を離す前にポインターを失うと、GRS は日程を元のまま保つ。"
+    "ja": "直感操作: 人の操作の結果が、その場で絵に返るという、GRS の特長。人が画面のタスクを掴んで動かしているあいだ、GRS は動かした結果をその場で絵に描く。人が手を離すと、GRS はその結果をスケジュールに当てる。人が Esc を押すか、手を離す前にポインターを失うと、GRS はスケジュールを元のまま保つ。"
    },
    "xGroup": "values",
    "checkedBasis": [
@@ -2418,6 +2478,7 @@
     "JDG-3509",
     "JDG-3513"
    ],
+   "xSpecTableRowId": "VK-5",
    "xUses": [
     "spec"
    ]
@@ -2430,7 +2491,7 @@
    },
    "definition": {
     "en": "Structured Data: the quality of GRS that it exports and imports the schedule as machine-readable data, and makes round trips with an external WBS master that keep all the information.",
-    "ja": "構造化データ: GRS が、日程を機械の読めるデータとして出し入れし、外部 WBS マスタとの間で情報をすべて保ったまま往復させるという、GRS の特長。"
+    "ja": "構造化データ: GRS が、スケジュールを機械の読めるデータとして出し入れし、外部 WBS マスタとの間で情報をすべて保ったまま往復させるという、GRS の特長。"
    },
    "xGroup": "values",
    "checkedBasis": [
@@ -2439,6 +2500,7 @@
     "JDG-3509",
     "JDG-3513"
    ],
+   "xSpecTableRowId": "VK-6",
    "xUses": [
     "spec"
    ]
@@ -2451,7 +2513,7 @@
    },
    "definition": {
     "en": "Single HTML: the quality of GRS that lets a person edit a schedule just by opening one .html file in a browser. A browser is all that the person needs.",
-    "ja": "単一 HTML: 1 つの .html をブラウザーで開くだけで日程を編集できるという、GRS の特長。要るのはブラウザーだけである。"
+    "ja": "単一 HTML: 1 つの .html をブラウザーで開くだけでスケジュールを編集できるという、GRS の特長。要るのはブラウザーだけである。"
    },
    "xGroup": "values",
    "checkedBasis": [
@@ -2460,6 +2522,7 @@
     "JDG-3509",
     "JDG-3513"
    ],
+   "xSpecTableRowId": "VK-7",
    "xUses": [
     "spec"
    ]
@@ -2480,6 +2543,7 @@
     "JDG-3509",
     "JDG-3513"
    ],
+   "xSpecTableRowId": "VK-8",
    "xUses": [
     "spec"
    ]
@@ -2513,7 +2577,7 @@
    },
    "definition": {
     "en": "Task: one piece of work in the schedule. It has a planned start date-time and a planned finish date-time. A milestone is also a kind of task.",
-    "ja": "タスク: 日程の中の 1 つの作業。予定の開始と終了の日時を持つ。マイルストーンもタスクの 1 種である。"
+    "ja": "タスク: スケジュールの中の 1 つの作業。予定の開始と終了の日時を持つ。マイルストーンもタスクの 1 種である。"
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
@@ -3043,7 +3107,7 @@
      "version": "CR-881",
      "reason": {
       "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
-      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの名 Expand Below・Collapse Below は Below のまま残す。"
      },
      "basis": [
       "JDG-4557",
@@ -3055,7 +3119,7 @@
      "version": "CR-881",
      "reason": {
       "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
-      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの名 Expand Below・Collapse Below は Below のまま残す。"
      },
      "basis": [
       "JDG-4557",
@@ -3098,9 +3162,12 @@
    },
    "definition": {
     "en": "Collapsed: the picture that a person's folds and retracts, the vertical zoom and the pins decide does not draw the task group (rows TD-1 to TD-7 of table T-329). The levels the vertical zoom leaves out are collapsed too; a row drawn because of a pin is not. A task group that the schedule filter does not draw (TD-8), or that is only scrolled off the screen, is not collapsed. The folding controls are faint by this term. Where only a person's own fold is meant, write \"collapsed by a person\".",
-    "ja": "折りたたまれている: 人の折りたたみと格納・縦の倍率・ピン止めの 3 つで決まる絵が、そのタスクグループを描かないこと（表 T-329 の TD-1 〜 TD-7）。縦の倍率で省いた段も含み、ピン止めで描いている行は含まない。日程抽出で描かないこと（TD-8）と、スクロールで画面の外にあるだけのことは含まない。折りたたみの操作子の濃さは、この語で決める。人が手でたたんだことだけを言うときは「人が折りたたんだ」と書く。"
+    "ja": "折りたたまれている: 人の折りたたみと格納・縦の倍率・ピン止めの 3 つで決まる絵が、そのタスクグループを描かないこと（表 T-329 の TD-1 〜 TD-7）。縦の倍率で省いた段も含み、ピン止めで描いている行は含まない。日程抽出で描かないこと（TD-8）と、スクロールで画面の外にあるだけのことは含まない。折りたたみのボタンの濃さは、この語で決める。人が手でたたんだことだけを言うときは「人が折りたたんだ」と書く。"
    },
    "xGroup": "scheduleConcepts",
+   "checkedBasis": [
+    "JDG-4555"
+   ],
    "xUses": [
     "spec",
     "screen"
@@ -3421,6 +3488,20 @@
    ],
    "xTags": [
     "workingDay"
+   ],
+   "renames": [
+    {
+     "from": "文書の暦",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled プロジェクトカレンダー in place of 文書の暦 (CR-918 W1).",
+      "ja": "持ち主が「文書の暦」に代えて「プロジェクトカレンダー」を決めた（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3464"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -3436,16 +3517,15 @@
    "avoid": {
     "ja": [
      "ベースライン",
-     "基準線",
-     "変更前の予定",
-     "前回の予定"
+     "基準線"
     ]
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
     "JDG-3431",
     "JDG-3434",
-    "JDG-3513"
+    "JDG-3513",
+    "JDG-3706"
    ],
    "xUses": [
     "spec",
@@ -3453,6 +3533,34 @@
    ],
    "xTags": [
     "plan"
+   ],
+   "renames": [
+    {
+     "from": "変更前の予定",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled 前回予定 and stopped 変更前の予定 (CR-918 W1).",
+      "ja": "持ち主が「前回予定」を決め、「変更前の予定」を使わないとした（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3434",
+      "JDG-3706"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "前回の予定",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled 前回予定 and stopped 前回の予定 (CR-918 W1).",
+      "ja": "持ち主が「前回予定」を決め、「前回の予定」を使わないとした（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3434",
+      "JDG-3706"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -3893,7 +4001,7 @@
   {
    "key": "fixProposal",
    "label": {
-    "en": "Fix Proposals",
+    "en": "Fix Proposal",
     "ja": "修正案"
    },
    "definition": {
@@ -3944,7 +4052,7 @@
    },
    "definition": {
     "en": "The Whole Schedule Shift: moving the dates of the schedule all at once so that the earliest start falls on a new start date, each date keeping how many working days it lies from the start.",
-    "ja": "全体日程シフト: 日程のいちばん早い開始が新しい開始日に来るよう、日程の日付を、開始から何稼働日目かを保って一斉に移すこと。"
+    "ja": "全体日程シフト: スケジュールのいちばん早い開始が新しい開始日に来るよう、スケジュールの日付を、開始から何稼働日目かを保って一斉に移すこと。"
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
@@ -4136,8 +4244,8 @@
     "ja": "hexColor"
    },
    "definition": {
-    "en": "The color value for this theme.",
-    "ja": "このテーマでの色の値。"
+    "en": "The color value for this theme, written as # and six lowercase hexadecimal digits (#rrggbb).",
+    "ja": "このテーマで使う色を、# と小文字の 16 進の 6 桁（#rrggbb）で書いた値。"
    },
    "renames": [
     {
@@ -4422,8 +4530,8 @@
     "ja": "dimGray"
    },
    "definition": {
-    "en": "The palette color dim gray.",
-    "ja": "パレット色の暗い灰色。"
+    "en": "The palette color dim gray, darker than gray. The CSS color darkgray is lighter than gray, so dimGray is not darkgray.",
+    "ja": "パレット色の暗い灰色。灰色より暗い。CSS の darkgray は灰色より明るいので、dimGray を CSS の darkgray と取り違えない。"
    },
    "xGroup": "sharedTypes",
    "xParent": "colorName",
@@ -4810,6 +4918,9 @@
     "ja": "表の列の、変わらない英語の名前。各表は、その表にある列の名前だけを取る。"
    },
    "xGroup": "sharedTypes",
+   "checkedBasis": [
+    "JDG-3514"
+   ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
     "grsJsonSchema",
@@ -5036,7 +5147,7 @@
    },
    "definition": {
     "en": "The list of values of a column filter: the values that the person unchecked. The filter hides every row whose cell in this column holds one of these values. The list writes a status or a type by its fixed name, and any other value by the text that the table shows.",
-    "ja": "列のフィルタの値の一覧で、人がチェックを外した値の並び。この列のセルがこの値のどれかを持つ行を、フィルタが隠す。状態や種別は固定の名前で、ほかの値は見えている文字で書く。"
+    "ja": "列のフィルターの値の一覧で、人がチェックを外した値の並び。この列のセルがこの値のどれかを持つ行を、フィルターが隠す。状態や種別は固定の名前で、ほかの値は見えている文字で書く。"
    },
    "xGroup": "sharedTypes",
    "checkedBasis": [
@@ -5058,7 +5169,7 @@
    },
    "definition": {
     "en": "Whether the filter hides the rows with an empty cell in this column.",
-    "ja": "この列のセルが空の行を、フィルタが隠すかどうか。"
+    "ja": "この列のセルが空の行を、フィルターが隠すかどうか。"
    },
    "xGroup": "sharedTypes",
    "checkedBasis": [
@@ -5079,7 +5190,7 @@
    },
    "definition": {
     "en": "A filter on one column of a table: values hides rows by their shown value, dateRange hides rows whose date is outside a range of days.",
-    "ja": "表の 1 つの列に掛けるフィルタ。values は見えている値で行を隠し、dateRange は日付が日の範囲の外にある行を隠す。"
+    "ja": "表の 1 つの列に掛けるフィルター。values は見えている値で行を隠し、dateRange は日付が日の範囲の外にある行を隠す。"
    },
    "xGroup": "sharedTypes",
    "checkedBasis": [
@@ -7474,6 +7585,25 @@
    ]
   },
   {
+   "key": "taskGroupVisibility",
+   "label": {
+    "en": "taskGroupVisibility",
+    "ja": "taskGroupVisibility"
+   },
+   "definition": {
+    "en": "The result that GRS derives for each task group from showMode, automaticallyShownDepth, the pins and the path to a shown task group below: visible (GRS draws the task group) or invisible (GRS does not draw it). The Schedule Document does not hold the result. The name visibility stays for this derived result, so no key of the document starts with visibility.",
+    "ja": "GRS が、showMode、automaticallyShownDepth、ピン、出ている配下への道から、タスクグループごとに導く結果。visible（GRS はそのタスクグループを描く）か invisible（描かない）。スケジュール文書は結果を持たない。visibility の名はこの導いた結果に取っておき、文書のキーを visibility で始めない。"
+   },
+   "xGroup": "taskGroup",
+   "xParent": "showMode",
+   "checkedBasis": [
+    "JDG-3662"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "allowedEditorGroupName",
    "label": {
     "en": "allowedEditorGroupName",
@@ -7699,7 +7829,7 @@
    "xSince": "2026-11-01T00:00:00Z",
    "xNonLiteral": {
     "en": "The Japanese word is the one schedule makers already use; the literal shape name would not read in a schedule. The English side keeps the shape name chevron.",
-    "ja": "日本語は日程表を作る人が既に使っている語である。図形名の直訳は日程表の文脈で通じない。英語は図形名の chevron のままにする。"
+    "ja": "日本語はスケジュールを作る人が既に使っている語である。図形名の直訳はスケジュールの文脈で通じない。英語は図形名の chevron のままにする。"
    },
    "xUses": [
     "grsJsonSchema",
@@ -7739,7 +7869,7 @@
    },
    "definition": {
     "en": "Endpoint span: a thin line with a dot at each end.",
-    "ja": "端点スパン: 両端に点のある細い線。"
+    "ja": "ダンベル: 両端に点のある細い線。"
    },
    "renames": [
     {
@@ -7801,7 +7931,7 @@
    },
    "definition": {
     "en": "The milestone mark drawn as: circle.",
-    "ja": "マイルストーンマークを「〇」の形で描く。"
+    "ja": "マイルストーンマークを「円」の形で描く。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "xParent": "milestoneShape",
@@ -7870,7 +8000,7 @@
    },
    "definition": {
     "en": "The milestone mark drawn as: diamond.",
-    "ja": "マイルストーンマークを「◇」の形で描く。"
+    "ja": "マイルストーンマークを「ひし形」の形で描く。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "xParent": "milestoneShape",
@@ -7893,7 +8023,7 @@
    },
    "definition": {
     "en": "The milestone mark drawn as: square.",
-    "ja": "マイルストーンマークを「□」の形で描く。"
+    "ja": "マイルストーンマークを「正方形」の形で描く。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "xParent": "milestoneShape",
@@ -7916,7 +8046,7 @@
    },
    "definition": {
     "en": "The milestone mark drawn as: star.",
-    "ja": "マイルストーンマークを「☆」の形で描く。"
+    "ja": "マイルストーンマークを「星」の形で描く。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "xParent": "milestoneShape",
@@ -7939,7 +8069,7 @@
    },
    "definition": {
     "en": "The milestone mark drawn as: triangle pointing up.",
-    "ja": "マイルストーンマークを「△」の形で描く。"
+    "ja": "マイルストーンマークを「上向き三角」の形で描く。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "xParent": "milestoneShape",
@@ -7962,7 +8092,7 @@
    },
    "definition": {
     "en": "The milestone mark drawn as: triangle pointing down.",
-    "ja": "マイルストーンマークを「▽」の形で描く。"
+    "ja": "マイルストーンマークを「下向き三角」の形で描く。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "xParent": "milestoneShape",
@@ -8008,7 +8138,7 @@
    },
    "definition": {
     "en": "The milestone mark drawn as: box.",
-    "ja": "マイルストーンマークを「ボックス」の形で描く。"
+    "ja": "マイルストーンマークを「箱」の形で描く。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "xParent": "milestoneShape",
@@ -8031,7 +8161,7 @@
    },
    "definition": {
     "en": "The milestone mark drawn as: floppy disk.",
-    "ja": "マイルストーンマークを「フロッピー」の形で描く。"
+    "ja": "マイルストーンマークを「フロッピーディスク」の形で描く。"
    },
    "xGroup": "graphicStyleAndOrigin",
    "xParent": "milestoneShape",
@@ -8113,7 +8243,7 @@
    },
    "definition": {
     "en": "The milestone mark drawn as: smiling face.",
-    "ja": "マイルストーンマークを「嬉しい顔」の形で描く。"
+    "ja": "マイルストーンマークを「笑顔」の形で描く。"
    },
    "renames": [
     {
@@ -9944,7 +10074,7 @@
    },
    "definition": {
     "en": "Font Size: the size step of the text that GRS draws on the schedule (small, medium or large). GRS holds the pixel size of each step, and displayScaleRatio scales the pixel size.",
-    "ja": "文字サイズ: GRS が日程に描く文字の大きさの段（small・medium・large）。GRS は各段のピクセルの大きさを持ち、displayScaleRatio がその大きさを拡大・縮小する。"
+    "ja": "文字サイズ: GRS がスケジュールに描く文字の大きさの段（small・medium・large）。GRS は各段のピクセルの大きさを持ち、displayScaleRatio がその大きさを拡大・縮小する。"
    },
    "renames": [
     {
@@ -10052,13 +10182,42 @@
   {
    "key": "dayWidthPx",
    "label": {
-    "en": "Horizontal Zoom",
-    "ja": "横のズーム倍率"
+    "en": "Day Width",
+    "ja": "1 日の幅"
    },
    "definition": {
     "en": "Width of one calendar day on the Time Axis, in CSS pixels at displayScaleRatio 1. When GRS runs Zoom to Fit, GRS sets this value to fit everything that GRS draws (or the fixed Fit Span) into the width of the Task Group Lanes.",
-    "ja": "時間軸の上の暦日 1 日の幅。displayScaleRatio が 1 のときの CSS ピクセルで表す。全体表示をすると、GRS は描くものすべて（または固定した全体表示時の期間）がタスクグループレーンの幅に収まるようにこの値を決める。"
+    "ja": "時間軸の上の暦日 1 日の幅。displayScaleRatio が 1 のときの CSS ピクセルで表す。全体表示をすると、GRS は描くものすべて（または固定した全体表示期間）がタスクグループレーンの幅に収まるようにこの値を決める。"
    },
+   "renames": [
+    {
+     "from": "横のズーム倍率",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Horizontal Zoom",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3519",
@@ -10157,7 +10316,7 @@
    },
    "definition": {
     "en": "When the key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses automaticallyShownDepth as Zoom to Fit does.",
-    "ja": "このキーが無いとき、GRS は「全体を収める」と同じように両方の値を選ぶ。automaticallyShownDepth だけが無いときは、GRS はその値を「全体を収める」と同じように選ぶ。"
+    "ja": "このキーが無いとき、GRS は「全体表示」と同じように両方の値を選ぶ。automaticallyShownDepth だけが無いときは、GRS はその値を「全体表示」と同じように選ぶ。"
    },
    "xGroup": "documentSettings",
    "checkedBasis": [
@@ -10422,11 +10581,11 @@
    "key": "fitDayRangeType",
    "label": {
     "en": "Fix the fit span",
-    "ja": "全体表示時の期間を固定する"
+    "ja": "全体表示期間を固定する"
    },
    "definition": {
     "en": "\"fixed\": the Fit Span runs from firstDay to lastDay with no margin. \"automatic\": the Fit Span covers everything that GRS draws, plus a margin that GRS fixes and does not save.",
-    "ja": "\"fixed\": 全体表示時の期間は firstDay から lastDay まで余白なしで続く。\"automatic\": 全体表示時の期間は、GRS が描くものすべてと余白を覆う。GRS は余白を決めるが、保存しない。"
+    "ja": "\"fixed\": 全体表示期間は firstDay から lastDay まで余白なしで続く。\"automatic\": 全体表示期間は、GRS が描くものすべてと余白を覆う。GRS は余白を決めるが、保存しない。"
    },
    "renames": [
     {
@@ -10439,6 +10598,20 @@
      "basis": [
       "JDG-3708"
      ]
+    },
+    {
+     "from": "全体表示時の期間を固定する",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "documentSettings",
@@ -10466,7 +10639,7 @@
    },
    "definition": {
     "en": "The Fit Span runs from firstDay to lastDay with no margin.",
-    "ja": "全体表示時の期間は firstDay から lastDay まで余白なしで続く。"
+    "ja": "全体表示期間は firstDay から lastDay まで余白なしで続く。"
    },
    "xGroup": "documentSettings",
    "xParent": "fitDayRangeType",
@@ -10490,7 +10663,7 @@
    },
    "definition": {
     "en": "The Fit Span covers everything that GRS draws, plus a margin that GRS fixes and does not save.",
-    "ja": "全体表示時の期間は、GRS が描くものすべてと余白を覆う。GRS は余白を決めるが、保存しない。"
+    "ja": "全体表示期間は、GRS が描くものすべてと余白を覆う。GRS は余白を決めるが、保存しない。"
    },
    "xGroup": "documentSettings",
    "xParent": "fitDayRangeType",
@@ -10510,11 +10683,11 @@
    "key": "fitDayRange",
    "label": {
     "en": "Fit Span",
-    "ja": "全体表示時の期間"
+    "ja": "全体表示期間"
    },
    "definition": {
     "en": "The Fit Span: the days that Zoom to Fit and PNG and SVG pictures show.",
-    "ja": "全体表示時の期間。全体表示時の期間は、「全体を収める」と PNG・SVG の画像が見せる日々である。"
+    "ja": "全体表示期間。全体表示期間は、「全体表示」と PNG・SVG の画像が見せる日々である。"
    },
    "renames": [
     {
@@ -10527,6 +10700,20 @@
      "basis": [
       "JDG-3623"
      ]
+    },
+    {
+     "from": "全体表示時の期間",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "documentSettings",
@@ -10656,13 +10843,42 @@
   {
    "key": "viewTimeZone",
    "label": {
-    "en": "Project Base Time Zone",
-    "ja": "本プロジェクトの基準タイムゾーン"
+    "en": "Display Base Time Zone",
+    "ja": "表示の基準タイムゾーン"
    },
    "definition": {
     "en": "The time zone that the Time Ruler and the shown date-times use: sameAsScheduleData follows project.scheduleDataTimeZone, fixed uses the offset given here.",
     "ja": "タイムルーラーと、出す日時が使うタイムゾーン。sameAsScheduleData は project.scheduleDataTimeZone に従い、fixed はここで与えたオフセットを使う。"
    },
+   "renames": [
+    {
+     "from": "本プロジェクトの基準タイムゾーン",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Project Base Time Zone",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3519",
@@ -10801,8 +11017,8 @@
   {
    "key": "additionalTimeZones",
    "label": {
-    "en": "Display Time Zone",
-    "ja": "表示するタイムゾーン"
+    "en": "Additional Time Zones",
+    "ja": "追加のタイムゾーン"
    },
    "definition": {
     "en": "While GRS shows times of day, each clock adds a row under the Time Ruler.",
@@ -10820,6 +11036,32 @@
       "JDG-3741"
      ],
      "xAppliedToSpec": false
+    },
+    {
+     "from": "表示するタイムゾーン",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3741",
+      "JDG-4827"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Display Time Zone",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3741",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
     }
    ],
    "xGroup": "documentSettings",
@@ -10865,13 +11107,42 @@
   {
    "key": "isPlanBarVisible",
    "label": {
-    "en": "Plan",
-    "ja": "予定の表示"
+    "en": "Plan Bar",
+    "ja": "予定バー"
    },
    "definition": {
     "en": "Whether GRS shows Plan Bars, apart from isActualBarVisible. A new Schedule Document starts with true.",
     "ja": "GRS が予定バーを出すかどうか。isActualBarVisible とは別に決める。新しいスケジュール文書は真で始まる。"
    },
+   "renames": [
+    {
+     "from": "予定の表示",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Plan",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3781",
@@ -10914,13 +11185,42 @@
   {
    "key": "isActualBarVisible",
    "label": {
-    "en": "Actual",
-    "ja": "実績の表示"
+    "en": "Actual Bar",
+    "ja": "実績バー"
    },
    "definition": {
     "en": "Whether GRS shows Actual Bars, apart from isPlanBarVisible. A new Schedule Document starts with true.",
     "ja": "GRS が実績バーを出すかどうか。isPlanBarVisible とは別に決める。新しいスケジュール文書は真で始まる。"
    },
+   "renames": [
+    {
+     "from": "実績の表示",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Actual",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3781",
@@ -11050,13 +11350,28 @@
   {
    "key": "isDependencyLineVisible",
    "label": {
-    "en": "Dependency Lines",
+    "en": "Dependency Line",
     "ja": "依存線"
    },
    "definition": {
     "en": "Whether GRS draws Dependency Lines. A new Schedule Document starts with true.",
     "ja": "GRS が依存線を描くかどうか。新しいスケジュール文書は真で始まる。"
    },
+   "renames": [
+    {
+     "from": "Dependency Lines",
+     "version": "CR-918",
+     "reason": {
+      "en": "Names are singular (JDG-3375 b, CR-918 W2).",
+      "ja": "名は単数にする（JDG-3375 の b、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3375",
+      "JDG-4828"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3781",
@@ -11124,11 +11439,11 @@
    "key": "isTaskGroupGridLinesVisible",
    "label": {
     "en": "Task Group Grid Lines",
-    "ja": "グループ罫線（TaskGroup 境界の横線）"
+    "ja": "タスクグループ罫線"
    },
    "definition": {
-    "en": "Whether GRS draws the Group Grid Lines between task groups, in the Task Group Lanes and in the Task Group Panel. A new Schedule Document starts with true.",
-    "ja": "GRS が、タスクグループレーンとタスクグループパネルで、タスクグループのあいだにグループ罫線を描くかどうか。新しいスケジュール文書は真で始まる。"
+    "en": "Whether GRS draws the Task Group Grid Lines between task groups, in the Task Group Lanes and in the Task Group Panel. A new Schedule Document starts with true.",
+    "ja": "GRS が、タスクグループレーンとタスクグループパネルで、タスクグループのあいだにタスクグループ罫線を描くかどうか。新しいスケジュール文書は真で始まる。"
    },
    "renames": [
     {
@@ -11142,6 +11457,20 @@
       "JDG-3745"
      ],
      "xAppliedToSpec": false
+    },
+    {
+     "from": "グループ罫線（TaskGroup 境界の横線）",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3745",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "documentSettings",
@@ -11692,12 +12021,28 @@
    "key": "pinnedTaskGroupIds",
    "label": {
     "en": "Pinned Task Groups",
-    "ja": "ピン止めの対象"
+    "ja": "ピン止めしたタスクグループ"
    },
    "definition": {
     "en": "The Pinned Task Groups: task groups that stay together at the top of the Task Group Lanes, to compare them with task groups far away. Absent means no pinned task group.",
     "ja": "ピン止めしたタスクグループ。遠くのタスクグループと比べるために、タスクグループレーンの上にまとまって残るタスクグループ。無ければピン止めしたタスクグループは無い。"
    },
+   "renames": [
+    {
+     "from": "ピン止めの対象",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3519",
@@ -11847,7 +12192,7 @@
    },
    "definition": {
     "en": "The column filters of the table, one per filtered column, by the column names of the table. Absent means no column has a filter.",
-    "ja": "この表の列のフィルタ。フィルタを掛けた列ごとに 1 つ、この表の列の名前で持つ。無ければどの列にもフィルタは無い。"
+    "ja": "この表の列のフィルター。フィルターを掛けた列ごとに 1 つ、この表の列の名前で持つ。無ければどの列にもフィルターは無い。"
    },
    "xGroup": "documentSettings",
    "checkedBasis": [
@@ -11980,7 +12325,7 @@
    },
    "definition": {
     "en": "How GRS shows the tables of the Search Window: Schedule Filter, checked rows, column filters and sort.",
-    "ja": "検索ウィンドウの表をどう出すか。日程抽出、チェックした行、列のフィルタ、並べ替え。"
+    "ja": "検索ウィンドウの表をどう出すか。日程抽出、チェックした行、列のフィルター、並べ替え。"
    },
    "xGroup": "documentSettings",
    "xOwner": "tableWindows",
@@ -12004,7 +12349,7 @@
    },
    "definition": {
     "en": "How GRS shows the table of the Delay Diagnosis Report Window: Schedule Filter, checked rows, column filters and sort.",
-    "ja": "遅延診断レポートウィンドウの表をどう出すか。日程抽出、チェックした行、列のフィルタ、並べ替え。"
+    "ja": "遅延診断レポートウィンドウの表をどう出すか。日程抽出、チェックした行、列のフィルター、並べ替え。"
    },
    "renames": [
     {
@@ -12042,7 +12387,7 @@
    },
    "definition": {
     "en": "How GRS shows the table of the Resource List Window: Schedule Filter, checked rows, column filters and sort.",
-    "ja": "担当リストウィンドウの表をどう出すか。日程抽出、チェックした行、列のフィルタ、並べ替え。"
+    "ja": "担当リストウィンドウの表をどう出すか。日程抽出、チェックした行、列のフィルター、並べ替え。"
    },
    "xGroup": "documentSettings",
    "xOwner": "tableWindows",
@@ -12993,7 +13338,7 @@
    },
    "definition": {
     "en": "The key of one row of x-grsChanges, the change ledger of the published GRS JSON schema: the GRS JSON version that landed the change. The rows before 1.0.0 carry the UTC time of the pre-release beta.",
-    "ja": "刊行する GRS JSON のスキーマの変更の台帳 x-grsChanges の 1 行のキー。その変更を入れた GRS JSON の版。1.0.0 より前の行は、先行 β の UTC の時刻を持つ。"
+    "ja": "刊行する GRS JSON のスキーマの変更の台帳 x-grsChanges の 1 行のキー。その変更を入れた GRS JSON のバージョン。1.0.0 より前の行は、先行 β の UTC の時刻を持つ。"
    },
    "renames": [
     {
@@ -13120,7 +13465,7 @@
    },
    "definition": {
     "en": "A Schedule Document: one GRS JSON file. Its root holds the address of the schema, the schema version, the build version, the Schedule Data, the document settings, the document stamp and the change log.",
-    "ja": "スケジュール文書: 1 つの GRS JSON のファイル。根に、スキーマの所、スキーマの版、ビルドの版、スケジュールデータ、文書設定、文書刻印、変更履歴を持つ。"
+    "ja": "スケジュール文書: 1 つの GRS JSON のファイル。根に、スキーマの所、スキーマのバージョン、ビルドのバージョン、スケジュールデータ、文書設定、文書刻印、変更履歴を持つ。"
    },
    "xGroup": "documentRoot",
    "checkedBasis": [
@@ -13552,6 +13897,48 @@
    ]
   },
   {
+   "key": "view",
+   "label": {
+    "en": "View",
+    "ja": "見えている範囲"
+   },
+   "definition": {
+    "en": "The View: the part of the Schedule Canvas that the window shows now. Scrolling and zooming move the View; the Schedule Document does not change.",
+    "ja": "見えている範囲: スケジュールキャンバスのうち、ウィンドウにいま見えている部分。スクロールとズームで動き、スケジュール文書は変わらない。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "scheduleCanvas",
+   "checkedBasis": [
+    "JDG-3348"
+   ],
+   "xSpecTableRowId": "U-70",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "timeAxis",
+   "label": {
+    "en": "Time Axis",
+    "ja": "時間軸"
+   },
+   "definition": {
+    "en": "The Time Axis: the horizontal axis of the Schedule Canvas on which GRS places days and times. The Time Ruler is the band of time scale over the Time Axis, not the Time Axis itself.",
+    "ja": "時間軸: スケジュールキャンバスの横の軸で、GRS が日と時刻を置く軸。タイムルーラーは時間軸の上の目盛の帯であり、時間軸そのものではない。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "scheduleCanvas",
+   "checkedBasis": [
+    "JDG-3348"
+   ],
+   "xSpecTableRowId": "U-71",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "scrollbars",
    "label": {
     "en": "Scrollbars",
@@ -13621,7 +14008,7 @@
    },
    "definition": {
     "en": "The Watermark: text drawn over the schedule that records who showed it on the screen and when.",
-    "ja": "透かし: 誰がいつ画面に出したかを残すために、日程の上に描く文字。"
+    "ja": "透かし: 誰がいつ画面に出したかを残すために、スケジュールの上に描く文字。"
    },
    "xGroup": "screenAreas",
    "xParent": "scheduleCanvas",
@@ -14052,6 +14439,9 @@
    },
    "xGroup": "screenAreas",
    "xParent": "dialog",
+   "checkedBasis": [
+    "JDG-4627"
+   ],
    "xSpecTableRowId": "U-69",
    "xUses": [
     "screen",
@@ -15211,8 +15601,8 @@
     "ja": "タスクグループ罫線"
    },
    "definition": {
-    "en": "The Group Grid Lines: horizontal lines between task groups.",
-    "ja": "グループ罫線: タスクグループのあいだの横の線。"
+    "en": "The Task Group Grid Lines: horizontal lines between task groups.",
+    "ja": "タスクグループ罫線: タスクグループのあいだの横の線。"
    },
    "xGroup": "drawnParts",
    "xParent": "graphics",
@@ -16226,7 +16616,6 @@
      "basis": [
       "JDG-4550"
      ],
-     "xAppliedToSpec": false,
      "xLanguage": "ja"
     }
    ],
@@ -16261,7 +16650,6 @@
      "basis": [
       "JDG-4550"
      ],
-     "xAppliedToSpec": false,
      "xLanguage": "ja"
     }
    ],
@@ -16833,7 +17221,7 @@
    },
    "definition": {
     "en": "The Armed Shape: what the next drag will create or link, chosen on the palette. It is not the Selection, which is what is chosen on the schedule.",
-    "ja": "構えている図形: パレットで選んでいて、次に引いたら作られる、または結ばれるもの。日程表で選んだもの（選択）とは別。"
+    "ja": "構えている図形: パレットで選んでいて、次に引いたら作られる、または結ばれるもの。スケジュールキャンバスで選んだもの（選択）とは別。"
    },
    "xGroup": "otherUiParts",
    "xSpecTableRowId": "U-38",
@@ -16903,7 +17291,7 @@
     "ja": "カーソル"
    },
    "definition": {
-    "en": "The Cursors: the lines that point at dates, as a group. The point of the mouse is the pointer, not a cursor.",
+    "en": "The Cursor: the lines that point at dates, as a group. The point of the mouse is the pointer, not a cursor.",
     "ja": "カーソル: 日付を指す線の総称。マウスが指す点はポインターであって、カーソルではない。"
    },
    "xGroup": "otherUiParts",
@@ -17218,7 +17606,7 @@
    },
    "definition": {
     "en": "MSPDI XML: the exchange format for other scheduling tools.",
-    "ja": "MSPDI XML: ほかの日程の道具とやり取りする形式。"
+    "ja": "MSPDI XML: ほかのスケジュールの道具とやり取りする形式。"
    },
    "xGroup": "otherUiParts",
    "xParent": "exportFormats",
@@ -17646,7 +18034,7 @@
    },
    "definition": {
     "en": "Show the whole schedule",
-    "ja": "日程の全体を表示"
+    "ja": "スケジュールの全体を表示"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-10",
@@ -17973,7 +18361,7 @@
    },
    "definition": {
     "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data",
-    "ja": "AIに、例えばPPTやExcelで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする"
+    "ja": "AIに、例えばPPTやExcelで作ったスケジュールをGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -18152,7 +18540,7 @@
    },
    "definition": {
     "en": "Endpoint Span: drag on empty space to create an endpoint span task",
-    "ja": "端点スパンを構える。何にも当たらない場所をドラッグすると端点スパンのタスクを作る"
+    "ja": "ダンベルを構える。何にも当たらない場所をドラッグするとダンベルのタスクを作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-26",
@@ -18204,7 +18592,7 @@
    },
    "definition": {
     "en": "Milestone (Circle): drag on empty space to create one",
-    "ja": "〇 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "円のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-27",
@@ -18217,19 +18605,23 @@
      "from": "マイルストーン（〇）",
      "version": "CR-855",
      "reason": {
-      "en": "The owner settled the name (BGQA11).",
-      "ja": "持ち主が名を決めた（BGQA11）。"
+      "en": "The owner settled the name (BGQA11). 円 became a former name of the pointer shape PK-5 of table T-269 in BGQA32. CR-918 W1 renamed PK-5 to 白抜きの円 and 塗りの円, so no pointer shape is called 円, and then reused 円 for the milestone (BGQA93 question 1 a, the answer to BGQA92 question 4).",
+      "ja": "持ち主が名を決めた（BGQA11）。「円」は BGQA32 でポインターの形（表 T-269 の PK-5）の前の名になった。CR-918 の W1 で PK-5 を「白抜きの円」「塗りの円」に直し、ポインターの形の「円」を 0 件にしてから、マイルストーンの名に使い直した（BGQA93 の問 1 の a、BGQA92 の問 4 の答え）。"
      },
      "basis": [
       "JDG-3703",
-      "JDG-3901"
+      "JDG-3901",
+      "JDG-4826",
+      "JDG-4817"
      ],
      "xLanguage": "ja"
     }
    ],
    "checkedBasis": [
     "JDG-3703",
-    "JDG-3901"
+    "JDG-3901",
+    "JDG-4826",
+    "JDG-4817"
    ]
   },
   {
@@ -18280,7 +18672,7 @@
    },
    "definition": {
     "en": "Milestone (Diamond): drag on empty space to create one",
-    "ja": "◇ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "ひし形のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-30",
@@ -18316,7 +18708,7 @@
    },
    "definition": {
     "en": "Milestone (Square): drag on empty space to create one",
-    "ja": "□ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "正方形のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-31",
@@ -18352,7 +18744,7 @@
    },
    "definition": {
     "en": "Milestone (Star): drag on empty space to create one",
-    "ja": "☆ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "星のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-32",
@@ -18388,7 +18780,7 @@
    },
    "definition": {
     "en": "Milestone (Triangle Up): drag on empty space to create one",
-    "ja": "△ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "上向き三角のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-33",
@@ -18424,7 +18816,7 @@
    },
    "definition": {
     "en": "Milestone (Triangle Down): drag on empty space to create one",
-    "ja": "▽ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "下向き三角のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-34",
@@ -18480,7 +18872,7 @@
    },
    "definition": {
     "en": "Milestone (Box): drag on empty space to create one",
-    "ja": "ボックス のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "箱 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-84",
@@ -18516,7 +18908,7 @@
    },
    "definition": {
     "en": "Milestone (Floppy Disk): drag on empty space to create one",
-    "ja": "フロッピー のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "フロッピーディスク のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-85",
@@ -18592,7 +18984,7 @@
    },
    "definition": {
     "en": "Milestone (Smiling Face): drag on empty space to create one",
-    "ja": "嬉しい顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "笑顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-88",
@@ -18893,8 +19285,8 @@
     "ja": "タスクグループ罫線"
    },
    "definition": {
-    "en": "Show or hide the Group Grid Lines",
-    "ja": "グループ罫線を表示する。もう一度押すと非表示にする"
+    "en": "Show or hide the Task Group Grid Lines",
+    "ja": "タスクグループ罫線を表示する。もう一度押すと非表示にする"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-43",
@@ -19711,7 +20103,7 @@
    "key": "clearFiltersIcon",
    "label": {
     "en": "Clear Filters",
-    "ja": "フィルタをクリア"
+    "ja": "フィルターをクリア"
    },
    "definition": {
     "en": "Clear every column filter in the table and put the rows back in the original order",
@@ -19719,12 +20111,27 @@
    },
    "xGroup": "icons",
    "checkedBasis": [
-    "JDG-1778"
+    "JDG-1778",
+    "JDG-3375"
    ],
    "xSpecTableRowId": "IC-153",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "フィルタをクリア",
+     "version": "CR-918",
+     "reason": {
+      "en": "Long vowels are written out (CR-918 W1).",
+      "ja": "長音は伸ばす形にそろえる（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3375"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -19852,7 +20259,7 @@
    "key": "filterIcon",
    "label": {
     "en": "Filter",
-    "ja": "フィルタ"
+    "ja": "フィルター"
    },
    "definition": {
     "en": "Open the filter and sort of the column",
@@ -19860,12 +20267,27 @@
    },
    "xGroup": "icons",
    "checkedBasis": [
-    "JDG-1850"
+    "JDG-1850",
+    "JDG-3375"
    ],
    "xSpecTableRowId": "IC-122",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "フィルタ",
+     "version": "CR-918",
+     "reason": {
+      "en": "Long vowels are written out (CR-918 W1).",
+      "ja": "長音は伸ばす形にそろえる（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3375"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -20266,7 +20688,7 @@
    "key": "workingTimeIcon",
    "label": {
     "en": "Working Time…",
-    "ja": "休日の設定"
+    "ja": "休日設定"
    },
    "definition": {
     "en": "Open the window that edits the working weekdays, the exception days, and the week start",
@@ -20275,12 +20697,29 @@
    "xGroup": "icons",
    "checkedBasis": [
     "JDG-1182",
-    "JDG-2374"
+    "JDG-2374",
+    "JDG-3365",
+    "JDG-4829"
    ],
    "xSpecTableRowId": "IC-132",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "休日の設定",
+     "version": "CR-918",
+     "reason": {
+      "en": "No particle inside a name (CR-918 W1).",
+      "ja": "名の途中に助詞を挟まない（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3365",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -21011,6 +21450,9 @@
     "ja": "壊れた所を捨てて、残りを開く"
    },
    "xGroup": "icons",
+   "checkedBasis": [
+    "JDG-4514"
+   ],
    "xSpecTableRowId": "IC-170",
    "xUses": [
     "screen",
@@ -21028,6 +21470,9 @@
     "ja": "ハイパーリンクを新しいタブで開く"
    },
    "xGroup": "icons",
+   "checkedBasis": [
+    "JDG-4569"
+   ],
    "xSpecTableRowId": "IC-171",
    "xUses": [
     "screen",
@@ -21082,7 +21527,7 @@
    },
    "definition": {
     "en": "Shift every schedule date-time by the amount entered; asks first",
-    "ja": "入れた量だけ、日程の日時を一斉にずらす。実行の前に確かめる"
+    "ja": "入れた量だけ、スケジュールの日時を一斉にずらす。実行の前に確かめる"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-162",
@@ -24215,7 +24660,7 @@
    },
    "definition": {
     "en": "The question that asks: \"Run the Time Shift and move every schedule date-time at once? What will be rewritten is shown below. One Undo brings it back.\"",
-    "ja": "次を問う問い: 「タイムシフトを実行して、日程の日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます」"
+    "ja": "次を問う問い: 「タイムシフトを実行して、スケジュールの日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-14",
@@ -26811,7 +27256,7 @@
    },
    "definition": {
     "en": "The height ratio of the dumbbell shape.",
-    "ja": "端点スパンの形の高さの比。"
+    "ja": "ダンベルの形の高さの比。"
    },
    "xGroup": "verticalSizes",
    "xParent": "shapeHeightOf",
@@ -27521,7 +27966,7 @@
    },
    "definition": {
     "en": "The diameter of the dots of an endpoint span.",
-    "ja": "端点スパンの点の径。"
+    "ja": "ダンベルの点の径。"
    },
    "xGroup": "shapeDetails",
    "xSpecTableRowId": "K-137",
@@ -27538,7 +27983,7 @@
    },
    "definition": {
     "en": "The inner radius of the star mark as a ratio to its outer radius.",
-    "ja": "☆ の印の内側の半径の、外側の半径に対する比。"
+    "ja": "星の印の内側の半径の、外側の半径に対する比。"
    },
    "xGroup": "shapeDetails",
    "xSpecTableRowId": "K-48",
@@ -28726,18 +29171,20 @@
   {
    "key": "exportOutcomeValue",
    "label": {
-    "en": "value",
-    "ja": "value"
+    "en": "exportedContent",
+    "ja": "exportedContent"
    },
    "definition": {
-    "en": "The exported value.",
-    "ja": "エクスポートした値。"
+    "en": "The exported content.",
+    "ja": "エクスポートした中身。"
    },
    "xGroup": "valueTypes",
    "xOwner": "ExportOutcome",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -28745,6 +29192,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "value",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -28845,8 +29306,8 @@
   {
    "key": "importSourceText",
    "label": {
-    "en": "text",
-    "ja": "text"
+    "en": "grsJsonText",
+    "ja": "grsJsonText"
    },
    "definition": {
     "en": "GRS JSON given as one string.",
@@ -28856,7 +29317,9 @@
    "xOwner": "ImportSource",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -28864,6 +29327,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "text",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -29537,12 +30014,12 @@
   {
    "key": "tableColumnKey",
    "label": {
-    "en": "key",
-    "ja": "key"
+    "en": "columnKey",
+    "ja": "columnKey"
    },
    "definition": {
-    "en": "The row ID of the column.",
-    "ja": "列の行 ID。"
+    "en": "The key of the column: the name GRS JSON stores the column under (for example taskName); isChecked for the check column of a row.",
+    "ja": "列の鍵。GRS JSON がその列を保存する名（例 taskName）。行のチェックの列は isChecked。"
    },
    "renames": [
     {
@@ -29555,13 +30032,29 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "key",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807",
+      "JDG-3285"
+     ]
     }
    ],
    "xGroup": "valueTypes",
    "xOwner": "TableColumn",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807",
+    "JDG-3285"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -29902,18 +30395,20 @@
   {
    "key": "key",
    "label": {
-    "en": "key",
-    "ja": "key"
+    "en": "rowKey",
+    "ja": "rowKey"
    },
    "definition": {
-    "en": "What the row is about: the uid of a task in the Delay Diagnosis Report, the uid of a resource in the Resource List (unassigned for the row with no resource).",
-    "ja": "行が何についての行か。遅延診断レポートではタスクの uid、担当リストでは担当の uid（担当の無い行は unassigned）。"
+    "en": "What the row is about: the uid of a task in the Delay Diagnosis Report table, the uid of a resource in the Resource List table (unassigned for the row with no resource).",
+    "ja": "行の対象。遅延診断レポートの表はタスクの uid、担当リストの表は担当の uid（担当の無い行は unassigned）。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3512",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -29921,6 +30416,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "key",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -29986,19 +30495,22 @@
   {
    "key": "tableCellColumn",
    "label": {
-    "en": "column",
-    "ja": "column"
+    "en": "columnKey",
+    "ja": "columnKey"
    },
    "definition": {
-    "en": "The row ID of the column of this cell.",
-    "ja": "このセルの列の行 ID。"
+    "en": "The key of the column of this cell: the same value as the columnKey of the column list.",
+    "ja": "このセルが入る列の鍵。列の一覧の columnKey と同じ値。"
    },
    "xGroup": "valueTypes",
    "xOwner": "TableCell",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3781",
-    "JDG-3782"
+    "JDG-3782",
+    "JDG-4780",
+    "JDG-4807",
+    "JDG-3285"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -30006,6 +30518,21 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "column",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807",
+      "JDG-3285"
+     ]
+    }
    ]
   },
   {
@@ -30096,17 +30623,19 @@
   {
    "key": "bytes",
    "label": {
-    "en": "bytes",
-    "ja": "bytes"
+    "en": "savedFileBytes",
+    "ja": "savedFileBytes"
    },
    "definition": {
-    "en": "How many bytes were written.",
-    "ja": "書いたバイト数。"
+    "en": "How many bytes the saved file holds.",
+    "ja": "保存したファイルのバイト数。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -30114,6 +30643,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "bytes",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -30185,6 +30728,9 @@
     "ja": "いま GRS のページが取次につながっているか。人が pageUrl を開く前と、ページがつなぎ直している間は偽。"
    },
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4582"
+   ],
    "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -30273,6 +30819,9 @@
     "ja": "readPageUrl への答え。開くアドレスの全部 pageUrl と、isPageConnected を持つ。"
    },
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4587"
+   ],
    "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -31146,31 +31695,6 @@
    ]
   },
   {
-   "key": "reasonRetiredName",
-   "label": {
-    "en": "retiredName",
-    "ja": "retiredName"
-   },
-   "definition": {
-    "en": "A retired name was sent (a command type, a member name, an argument name or an edit field name).",
-    "ja": "退けた名前を送った（命令の種類、メンバの名、引数の名、編集の欄の名）。"
-   },
-   "xGroup": "refusals",
-   "xParent": "agentApiReason",
-   "xOwner": "reason",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
    "key": "reasonPageNotConnected",
    "label": {
     "en": "pageNotConnected",
@@ -31233,6 +31757,9 @@
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-4608"
+   ],
    "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -32653,6 +33180,9 @@
     }
    ],
    "xGroup": "refusals",
+   "checkedBasis": [
+    "JDG-4482"
+   ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
     "mcpText",
@@ -32699,12 +33229,12 @@
   {
    "key": "saveFolder",
    "label": {
-    "en": "saveFolder",
-    "ja": "saveFolder"
+    "en": "saveFolderPath",
+    "ja": "saveFolderPath"
    },
    "definition": {
-    "en": "The save folder that cannot be used.",
-    "ja": "使えない保存先のフォルダ。"
+    "en": "The path of the save folder that cannot be used.",
+    "ja": "使えない保存先のフォルダの所。"
    },
    "renames": [
     {
@@ -32717,12 +33247,26 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "saveFolder",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
     }
    ],
    "xGroup": "refusals",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -32904,79 +33448,6 @@
    ]
   },
   {
-   "key": "refusalSentName",
-   "label": {
-    "en": "sentName",
-    "ja": "sentName"
-   },
-   "definition": {
-    "en": "The retired name that was sent.",
-    "ja": "送った、退けた名前。"
-   },
-   "renames": [
-    {
-     "from": "name",
-     "version": "GRS JSON beta / Agent API names",
-     "reason": {
-      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
-      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
-     },
-     "basis": [
-      "JDG-3781"
-     ]
-    }
-   ],
-   "xGroup": "refusals",
-   "xOwner": "Refusal",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
-   "key": "replacementName",
-   "label": {
-    "en": "replacementName",
-    "ja": "replacementName"
-   },
-   "definition": {
-    "en": "The name to use instead of a retired name; absent when there is none.",
-    "ja": "退けた名前の代わりに使う名前。無ければ書かない。"
-   },
-   "renames": [
-    {
-     "from": "replacement",
-     "version": "GRS JSON beta / Agent API names",
-     "reason": {
-      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
-      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
-     },
-     "basis": [
-      "JDG-3781"
-     ]
-    }
-   ],
-   "xGroup": "refusals",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
    "key": "min",
    "label": {
     "en": "min",
@@ -33118,7 +33589,7 @@
    },
    "definition": {
     "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the Agent API version of the page, the value of pageAgentApiVersion.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページの Agent API の版で、pageAgentApiVersion の値。"
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページの Agent API のバージョンで、pageAgentApiVersion の値。"
    },
    "xGroup": "members",
    "xParent": "pageAgentApiVersion",
@@ -33140,7 +33611,7 @@
    },
    "definition": {
     "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the oldest Agent API version of GRS Relay that the page connects to, a semver version of three numbers (for example 1.0.0). When the Agent API version of GRS Relay is older, GRS Relay refuses the page with the close code 4000.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GRS Relay の Agent API の最も古い版で、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API の版がこの版より古いとき、GRS Relay は閉じる符号 4000 でページを断る。"
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GRS Relay の Agent API の最も古いバージョンで、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API のバージョンがこのバージョンより古いとき、GRS Relay は閉じる符号 4000 でページを断る。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33161,7 +33632,7 @@
    },
    "definition": {
     "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the Agent API version of GRS Relay that the page recommends, a semver version of three numbers (for example 1.0.0). When the Agent API version of GRS Relay is older, GRS Relay takes the page and sets isRelayUpdateRecommended to true.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GRS Relay の Agent API の版で、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API の版がこの版より古いとき、GRS Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GRS Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API のバージョンがこのバージョンより古いとき、GRS Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33203,7 +33674,7 @@
    },
    "definition": {
     "en": "A parameter of the message relayPageAdmitted that GRS Relay sends to the page when GRS Relay takes the page: the Agent API version of GRS Relay, a semver version of three numbers (for example 1.0.0).",
-    "ja": "GRS Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GRS Relay の Agent API の版で、3 つの数の semver（例 1.0.0）。"
+    "ja": "GRS Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GRS Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33321,6 +33792,9 @@
     "ja": "取次が配る GRS のページのアドレスと、いまページが取次につながっているかを返す。取次が自分で答え、ページがつながる前でも答える。人がアドレスを尋ねたときと、作業を始める前に呼ぶ。"
    },
    "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4581"
+   ],
    "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -33340,6 +33814,9 @@
     "ja": "人の PC の既定のブラウザーで pageUrl を開き、pageUrl と isPageConnected を返す。取次が自分で答え、ページが取次につながっている間は何も開かない。"
    },
    "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4607"
+   ],
    "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -36998,6 +37475,130 @@
    ]
   },
   {
+   "key": "verticalZoomIn",
+   "label": {
+    "en": "verticalZoomIn",
+    "ja": "verticalZoomIn"
+   },
+   "definition": {
+    "en": "Zooms the vertical axis in by one press of the vertical (+) button.",
+    "ja": "縦の (+) ボタンの 1 押しと同じだけ、縦軸を拡げる。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomOut",
+   "label": {
+    "en": "verticalZoomOut",
+    "ja": "verticalZoomOut"
+   },
+   "definition": {
+    "en": "Zooms the vertical axis out by one press of the vertical (-) button.",
+    "ja": "縦の (-) ボタンの 1 押しと同じだけ、縦軸を縮める。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomTo",
+   "label": {
+    "en": "verticalZoomTo",
+    "ja": "verticalZoomTo"
+   },
+   "definition": {
+    "en": "Presses the vertical (+) or (-) button until the vertical ratio reaches targetRatio, and ends with the vertical ratio at exactly targetRatio, or at the end of the range.",
+    "ja": "縦の倍率が targetRatio に着くまで縦の (+) か (-) のボタンを押したときと同じにし、縦の倍率をちょうど targetRatio（範囲の外なら端）にする。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomToTargetRatio",
+   "label": {
+    "en": "targetRatio",
+    "ja": "targetRatio"
+   },
+   "definition": {
+    "en": "The vertical ratio after the command.",
+    "ja": "命令の後の縦の倍率。"
+   },
+   "xGroup": "settingsCommands",
+   "xParent": "verticalZoomTo",
+   "xOwner": "verticalZoomTo",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "editVerticalZoom",
+   "label": {
+    "en": "editVerticalZoom",
+    "ja": "editVerticalZoom"
+   },
+   "definition": {
+    "en": "Writes the vertical ratio and the automatically shown depth for the screen; the Agent API does not take editVerticalZoom.",
+    "ja": "画面が縦の倍率と自動で出す深さを書く内の命令。Agent API は受けない。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-3671",
+    "JDG-3691",
+    "JDG-4294"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "editTableWindow",
    "label": {
     "en": "editTableWindow",
@@ -37107,7 +37708,7 @@
    },
    "definition": {
     "en": "The build version of the app: the UTC time, to the second, of the build; it is written into every output that a machine reads.",
-    "ja": "アプリのビルドの版。ビルドの UTC の秒までの時刻で、機械が読む出力のすべてに書き込む。"
+    "ja": "アプリのビルドのバージョン。ビルドの UTC の秒までの時刻で、機械が読む出力のすべてに書き込む。"
    },
    "xGroup": "deliverables",
    "xParent": "grsApp",
@@ -37218,7 +37819,7 @@
    },
    "definition": {
     "en": "The version of GRS Relay: the time of the last commit that changed its contents, kept in the tools' artifact version file and written into the bundle.",
-    "ja": "GRS Relay の版。中身を最後に変えたコミットの時刻で、道具の成果物の版のファイルが持ち、バンドルへ書き入れる。"
+    "ja": "GRS Relay のバージョン。中身を最後に変えたコミットの時刻で、道具の成果物のバージョンのファイルが持ち、バンドルへ書き入れる。"
    },
    "xGroup": "deliverables",
    "xParent": "grsRelay",
@@ -37249,7 +37850,7 @@
    },
    "definition": {
     "en": "The version of the server sync demo: the time of the last commit that changed its contents.",
-    "ja": "サーバー同期のデモの版。中身を最後に変えたコミットの時刻。"
+    "ja": "サーバー同期のデモのバージョン。中身を最後に変えたコミットの時刻。"
    },
    "xGroup": "deliverables",
    "xParent": "serverSyncDemo",
@@ -37268,6 +37869,9 @@
     "ja": "grs-document.schema.json: 公開する GRS JSON の JSON Schema。"
    },
    "xGroup": "deliverables",
+   "checkedBasis": [
+    "JDG-3489"
+   ],
    "xUses": [
     "spec",
     "grsJsonSchema"
@@ -37287,6 +37891,9 @@
     "ja": "grs-commands.schema.json: applyCommands が受け取る文書の命令の JSON Schema。"
    },
    "xGroup": "deliverables",
+   "checkedBasis": [
+    "JDG-3489"
+   ],
    "xUses": [
     "spec",
     "commandSchema"
@@ -37445,7 +38052,7 @@
    },
    "definition": {
     "en": "The code type of the Schedule Document: the schema version, the Schedule Data, the document settings, the document stamp and the change log.",
-    "ja": "スケジュール文書のコードの型。スキーマの版、スケジュールデータ、文書設定、文書刻印、変更ログ。"
+    "ja": "スケジュール文書のコードの型。スキーマのバージョン、スケジュールデータ、文書設定、文書刻印、変更ログ。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",
@@ -38884,7 +39491,7 @@
    },
    "definition": {
     "en": "The layout of the schedule: the pixels per day, the ruler tier, the origin, and the placement of the task groups.",
-    "ja": "日程の配置。1 日のピクセル数、目盛の段、原点、タスクグループの置き方。"
+    "ja": "スケジュールの配置。1 日のピクセル数、目盛の段、原点、タスクグループの置き方。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
@@ -39054,7 +39661,7 @@
    },
    "definition": {
     "en": "The zoom and scroll that fit the whole schedule, or the fixed Fit Span, into the screen.",
-    "ja": "日程全体（または固定した全体表示時の期間）を画面に収めるズームとスクロール。"
+    "ja": "日程全体（または固定した全体表示期間）を画面に収めるズームとスクロール。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
@@ -39071,7 +39678,7 @@
    },
    "definition": {
     "en": "The fixed Fit Span, when it is fixed and both ends are set.",
-    "ja": "固定していて両端が決まっているときの、全体表示時の期間。"
+    "ja": "固定していて両端が決まっているときの、全体表示期間。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
@@ -39550,7 +40157,7 @@
    },
    "definition": {
     "en": "The only write path. Checks the stamp, applies all or nothing, records history, advances the revision, notifies. (src/use-case/apply-document-change)",
-    "ja": "ただ 1 つの書き込みの道。刻印を確かめ、全部当てるか何も当てないかにし、履歴を記録し、版を進め、知らせる。（src/use-case/apply-document-change）"
+    "ja": "ただ 1 つの書き込みの道。刻印を確かめ、全部当てるか何も当てないかにし、履歴を記録し、バージョンを進め、知らせる。（src/use-case/apply-document-change）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [
@@ -40675,7 +41282,7 @@
    },
    "definition": {
     "en": "Builds the SVG picture of the schedule from the Schedule Data, the settings, the layout, the geometry and the selection.",
-    "ja": "スケジュールデータ・設定・配置・点・選択から、日程の SVG の絵を作る。"
+    "ja": "スケジュールデータ・設定・配置・点・選択から、スケジュールの SVG の絵を作る。"
    },
    "xGroup": "adapterComponents",
    "xParent": "svgRenderer",
@@ -40860,7 +41467,7 @@
    },
    "definition": {
     "en": "AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent.",
-    "ja": "AI のアプリ: 人が AI と会話する、GRS の外のアプリケーション。人は日程の画像を渡すことがあり、Agent API を呼ぶ AI エージェントを載せることがある。GRS はそのエージェントを通してしか AI のアプリとやり取りしない。"
+    "ja": "AI のアプリ: 人が AI と会話する、GRS の外のアプリケーション。人はスケジュールの画像を渡すことがあり、Agent API を呼ぶ AI エージェントを載せることがある。GRS はそのエージェントを通してしか AI のアプリとやり取りしない。"
    },
    "xGroup": "agentApiHead",
    "xParent": "agentApi",

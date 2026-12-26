@@ -219,7 +219,7 @@ describe('CR-764 -- the clauses this file is driven by', () => {
       RW_19_OTHERS_KEPT,
       RW_19_FOURTH,
       RW_19_ONE_MARK,
-      '`GRS` は、いまの行の印を、次に別のタスクのマーカーで ① 〜 ④ を行うまで残すこと。',
+      '`GRS` は、いまの行の印を、次に別のタスクのマークで ① 〜 ④ を行うまで残すこと。',
       '`GRS` は、巡らせる押下でいまの行の印を動かさないこと。',
       RW_19_FIXES_STILL,
     ]) {

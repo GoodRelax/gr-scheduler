@@ -596,6 +596,10 @@ const COMMAND_KINDS_BY_UNION = {
     'pinTaskGroup',
     'unpinTaskGroup',
     'zoomToFit',
+    'verticalZoomIn',
+    'verticalZoomOut',
+    'verticalZoomTo',
+    'editVerticalZoom',
   ],
 } as const
 // </generated>

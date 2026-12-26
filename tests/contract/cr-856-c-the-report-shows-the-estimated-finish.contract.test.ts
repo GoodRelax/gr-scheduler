@@ -30,7 +30,7 @@ const DOCUMENT_SCHEMA = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-docum
 
 // Why: the clauses quoted byte for byte from docs/spec/spec-ch4-07.md and spec-ch4-06.md (CR-856 section 4).
 const DT_10_ROW =
-  '| DT-10 | 終了見込み | 表 T-314 の `DQ-1`（表 T-313 の `BD-1`）。<br>解析が終了見込みを置かなかった `Task`（表 T-316 の壁が止めた範囲）は空 | yyyy/mm/dd —— 1 つの日。<br>時刻を表示するときの形は `FR-158` の 表 T-375 の `TX-7` に従う | いつから・いつまで（終了見込みの瞬間で比べる） | FR-134 |'
+  '| DT-10 | 終了見込み | 表 T-314 の `DQ-1`（表 T-313 の `BD-1`）。<br>解析が終了見込みを置かなかった `Task`（表 T-316 の診断阻害が止めた範囲）は空 | yyyy/mm/dd —— 1 つの日。<br>時刻を表示するときの形は `FR-158` の 表 T-375 の `TX-7` に従う | いつから・いつまで（終了見込みの瞬間で比べる） | FR-134 |'
 const IMPS_639_ROW =
   '| IMPS-639 | 欄の順 | `GRS` は、表 T-347 の欄を 表 T-347 の行の順に左から並べること —— 表示・ステータス・完了率・タスク種別・タスク・担当・予定開始〜終了・実績開始〜終了・終了見込み・理由。 | FR-134 |'
 const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること。'
@@ -39,7 +39,7 @@ const RW_10_FIXED =
   '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・完了率・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
 const DQ_1_ROW = '| DQ-1 | 終了見込み | `estimatedFinish` | 表 T-313 の `BD-1` |'
 const BD_1_STARTED =
-  '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけ文書の暦の稼働時間を進めた瞬間）とすること。'
+  '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。'
 const BD_1_FLOOR = 'もし残りが `1d`（`FR-054`）を下回る場合、`GRS` は、残りを `1d` とすること。'
 const BD_1_NOT_STARTED =
   '`GRS` は、未着手の `Task` の終了見込みを、max(最早開始, 基準日の日の始まり（`00:00`）) から計画期間（稼働時間の分）を進めた瞬間とすること。'

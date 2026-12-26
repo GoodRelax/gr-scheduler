@@ -235,9 +235,9 @@ describe('IN-7 (table T-028) -- tooltips', () => {
 })
 
 const FR_051_BAND_TO_BAR = '`GRS` は、`canvasPadding` の余白にも、タスクグループの帯の地を、縦の `Scrollbars` の左端まで続けて塗ること。'
-const FR_051_NOT_IN_VERTICAL = '`GRS` は、タスクグループの帯の地も日程の形も、縦の `Scrollbars` の帯の中へ描かないこと。'
+const FR_051_NOT_IN_VERTICAL = '`GRS` は、タスクグループの帯の地もスケジュールの形も、縦の `Scrollbars` の帯の中へ描かないこと。'
 const FR_051_BOTTOM = '`GRS` は、横の `Scrollbars` を、`GRS` が占める画面の下端に接して置くこと。'
-const FR_051_NOT_IN_HORIZONTAL = '`GRS` は、日程（タスクグループの帯・形・罫線）を、横の `Scrollbars` の帯の中へ描かないこと。'
+const FR_051_NOT_IN_HORIZONTAL = '`GRS` は、スケジュール（タスクグループの帯・形・罫線）を、横の `Scrollbars` の帯の中へ描かないこと。'
 
 interface Box {
   readonly x: number
@@ -328,7 +328,7 @@ describe('FR-051 -- the scrollbar bands', () => {
   })
 
   // Spec: IMPS-1772
-  it('FR-051: タスクグループの帯の地も日程の形も、縦の Scrollbars の帯の中へ描いてはならない', () => {
+  it('FR-051: タスクグループの帯の地もスケジュールの形も、縦の Scrollbars の帯の中へ描いてはならない', () => {
     // Spec: FR-051
     const built = manyTaskGroups()
     const vertical = built.view().frame.scrollbars.find((one) => one.axis === 'vertical')?.track as Box
@@ -338,7 +338,7 @@ describe('FR-051 -- the scrollbar bands', () => {
   })
 
   // Spec: IMPS-1774
-  it('FR-051: 日程（タスクグループの帯・形・罫線）を横の Scrollbars の帯の中へ描いてはならない', () => {
+  it('FR-051: スケジュール（タスクグループの帯・形・罫線）を横の Scrollbars の帯の中へ描いてはならない', () => {
     // Spec: FR-051
     const built = manyTaskGroups()
     const horizontal = built.view().frame.scrollbars.find((one) => one.axis === 'horizontal')?.track as Box

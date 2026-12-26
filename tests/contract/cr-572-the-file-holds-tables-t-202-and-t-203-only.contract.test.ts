@@ -23,7 +23,7 @@ const ONLY_CONTENT_IS_HELD =
 const WRITE_EVERY_KEY = '`GRS` は、見せ方の群の設定値を、文書が持つ値のとおりにエクスポートすること'
 const NO_CONSTANT_NO_VIEWER_VALUE =
   '`GRS` は、画面のどの操作も書き換えない値（道具の定数）と、見る人の画面の値（`_assets/tbl-settings.md` の 表 T-206）を、見せ方の群に入れないこと'
-const THIS_BUILDS_VERSION = '`GRS` は、載せる形式の版を、この造りの版とすること'
+const THIS_BUILDS_VERSION = '`GRS` は、載せる形式のバージョンを、この造りのバージョンとすること'
 const GROUP_IS_DECIDED_BY_T_052 = 'どちらの群に属するかの判定は表 T-052 が持つ'
 
 const STORED_TABLES = ['T-202', 'T-203'] as const
