@@ -97,6 +97,7 @@ function benchWith(flags: Flags, hasAsker: boolean): Bench {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: 'agent under test',
     schemaVersion: String((TEMPLATE as unknown as Json)['grsJsonVersion']),

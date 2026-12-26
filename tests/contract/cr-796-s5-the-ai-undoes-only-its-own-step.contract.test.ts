@@ -85,6 +85,7 @@ function wiringFor(state: State, writerName: string): AgentApiWiring {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName,
     schemaVersion: String(TEMPLATE['grsJsonVersion']),

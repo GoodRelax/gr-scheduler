@@ -276,6 +276,7 @@ function wiringFor(state: State, pageFitWrites?: (() => readonly DocumentCommand
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     ...(pageFitWrites === undefined ? {} : { pageFitWrites }),
     writerName: AI,

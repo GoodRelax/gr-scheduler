@@ -165,6 +165,7 @@ function bench(statusDate: string | null): Bench {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName,
     schemaVersion: String(state.document.grsJsonVersion),

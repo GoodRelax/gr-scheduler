@@ -443,6 +443,7 @@ export interface AgentApiWiring {
     | ((incoming: Document, reading: HandedFormatReading, onAsked: (asked: AskedSurface) => void) => Promise<ImportLanding>)
     | undefined
   readonly shownTasks: ShownTasksHolder | undefined
+  readonly readNewTaskGroupId: () => string
   // Why: optional, unlike its siblings: the log is a screen value of the report window, and a page with no window has written none, so an absent source reads as an empty log.
   readonly delayFixLog?: DelayFixLogSource | undefined
   // Why: optional: absent, the holder is stepped through the same use case; the shell's steps also land the screen (FR-100).
@@ -1014,8 +1015,7 @@ function historyStepsOnHolder(wiring: AgentApiWiring): HistoryStepper {
   /** @purity non-pure */
   const replaceAt = (call: ReplacementCall, expectedStamp: DocumentStamp): ReplaceOutcome => {
     const snapshot = wiring.source.readSnapshot()
-    const input = { expectedStamp, moment: writeMomentOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName }
-    return replaceDocument({ ...input, newTaskGroupId: globalThis.crypto.randomUUID() }, wiring.holder, wiring.audience)
+    return replaceDocument({ expectedStamp, moment: writeMomentOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName, newTaskGroupId: wiring.readNewTaskGroupId() }, wiring.holder, wiring.audience)
   }
   return {
     /** @purity non-pure */
@@ -1064,7 +1064,7 @@ function planAndApply(
       historyLimits: snapshot.historyLimits,
       settingsLimits: snapshot.settingsLimits,
       defaultTaskGroupName: snapshot.defaultTaskGroupName,
-      newTaskGroupId: globalThis.crypto.randomUUID(),
+      newTaskGroupId: wiring.readNewTaskGroupId(),
       editedBy: wiring.writerName,
       updatedAt: snapshot.readAt,
       ...drawnTipsOf(snapshot),
