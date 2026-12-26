@@ -176,7 +176,7 @@ const progressLineOf = (wish: Wish, language: Language): string | undefined =>
 // Spec: DX-10
 const lateDaysOf = (wish: Wish): number | undefined => {
   const schedule = scheduleFor(wish)
-  return diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === THE_UID)?.days
+  return diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).delays.find((one) => one.taskUid === THE_UID)?.delayWorkingDays
 }
 
 

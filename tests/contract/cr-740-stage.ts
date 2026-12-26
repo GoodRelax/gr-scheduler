@@ -168,7 +168,7 @@ export interface Stage {
   ground(): readonly Point[]
   alphaDummyPoint(): Point
   alphaMarkerPoint(): Point
-  taskGroupAreaPoint(share: number): Point
+  taskGroupLanesPoint(share: number): Point
 }
 
 export function stage(options: StageOptions = {}): Stage {
@@ -296,8 +296,8 @@ export function stage(options: StageOptions = {}): Stage {
       if (marker === null || marker === undefined) throw new Error('premise: T-023d GA-18 places a progress marker on Alpha')
       return { x: marker.center.x + marker.radius / 2, y: marker.center.y }
     },
-    taskGroupAreaPoint: (share) => {
-      const area = values().regions.taskGroupArea
+    taskGroupLanesPoint: (share) => {
+      const area = values().regions.taskGroupLanes
       return { x: area.x + area.width * share, y: area.y + area.height * 0.15 }
     },
   }

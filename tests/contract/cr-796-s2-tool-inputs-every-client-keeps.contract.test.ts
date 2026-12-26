@@ -40,7 +40,15 @@ const PAGE_HTML = new Uint8Array(Buffer.from('<!doctype html><html><body>page</b
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-// Why: the confirmed names of table T-108 are read from the printed table, in table order, never typed here.
+// Why: a row whose manuscript says agent: false (CM-120) is a screen-only command, kept out of every AI input (CR-919).
+function screenOnlyCommandNames(): ReadonlySet<string> {
+  const manuscript = JSON.parse(readRepoFile(join(SPEC, '_source', 'document-commands.json'), 'utf8')) as {
+    rows: { name: string; agent?: boolean }[]
+  }
+  return new Set(manuscript.rows.filter((row) => row.agent === false).map((row) => row.name))
+}
+
+// Why: the confirmed names of table T-108 that the AI may send are read from the printed table, in table order, never typed here.
 function commandNamesOfT108(): string[] {
   const text = readRepoFile(join(SPEC, '_assets', 'tbl-document-commands.md'), 'utf8')
   const names: string[] = []
@@ -51,7 +59,8 @@ function commandNamesOfT108(): string[] {
     if (name === undefined) throw new Error(`no confirmed name in the row: ${line.slice(0, 60)}`)
     names.push(name)
   }
-  return names
+  const screenOnly = screenOnlyCommandNames()
+  return names.filter((name) => !screenOnly.has(name))
 }
 
 interface Tool {
@@ -259,7 +268,7 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
     maxSteps: NOT_STORED_LIMITS['S-94'],
     maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
   }
-  const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+  const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
   function build(): { wiring: AgentApiWiring; read: () => Document } {
     const state = {
@@ -304,6 +313,7 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
       rasterizer: undefined,
       takeInDocument: (async () => true) as unknown as AgentApiWiring['takeInDocument'],
       shownTasks: undefined,
+      readNewTaskGroupId: () => crypto.randomUUID(),
       appShell: undefined,
       writerName: 'agent under test',
       schemaVersion: String((template as unknown as Json)['grsJsonVersion']),

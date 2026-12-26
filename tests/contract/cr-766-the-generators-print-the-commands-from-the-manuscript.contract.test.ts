@@ -129,10 +129,10 @@ describe('on the tree: the units, the printed table and the MCP input all match 
     expect(ran.out).toContain('OK')
   })
 
-  it('the printer of table T-108 exits 0 on --check and counts 49 commands', () => {
+  it('the printer of table T-108 exits 0 on --check and counts 53 commands', () => {
     const ran = check(ROOT, TABLE_PRINTER)
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(ran.out).toContain('49 command(s)')
+    expect(ran.out).toContain('53 command(s)')
   })
 
   it('generate_mcp_tool_descriptions.py --check exits 0', () => {
@@ -142,13 +142,13 @@ describe('on the tree: the units, the printed table and the MCP input all match 
 })
 
 describe('the seams: load_valid, command_schemas and with_command_shapes', () => {
-  it('load_valid() reads the manuscript of the tree as valid, 49 rows', () => {
+  it('load_valid() reads the manuscript of the tree as valid, 53 rows', () => {
     const ran = seam(ROOT, 'doc, columns = printer.load_valid()\nprint(len(doc["rows"]) if doc else columns)')
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(ran.out.trim()).toBe('49')
+    expect(ran.out.trim()).toBe('53')
   })
 
-  it('command_schemas() gives 51 alternatives: every command, editTableWindow three times', () => {
+  it('command_schemas() gives 54 alternatives: every command, editTableWindow three times', () => {
     const ran = seam(
       ROOT,
       [
@@ -159,7 +159,7 @@ describe('the seams: load_valid, command_schemas and with_command_shapes', () =>
       ].join('\n'),
     )
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(JSON.parse(ran.out.trim())).toEqual([51, 3, false])
+    expect(JSON.parse(ran.out.trim())).toEqual([54, 3, false])
   })
 
   it('with_command_shapes() leaves the input of a member that takes no write request as it was', () => {
@@ -282,6 +282,6 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
       ].join('\n'),
     )
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(JSON.parse(ran.out.trim())).toEqual([50, false])
+    expect(JSON.parse(ran.out.trim())).toEqual([53, false])
   })
 })

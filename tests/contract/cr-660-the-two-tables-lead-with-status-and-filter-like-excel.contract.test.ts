@@ -71,8 +71,8 @@ const SQ_5_GLYPHS =
   '未着手は `PM-1a`、進行中は `PM-1`、完了は `PM-2`、中断の 2 つは `PM-3`、遅れは `PM-4`、信用できない・要修正は `DG-1`、ボトルネックは `DG-2` の炎、ボトルネック経路は `DG-3`。'
 const SQ_5_DG_WINS = '値が 表 T-315 の `DG-1` 〜 `DG-3` か 表 T-021 の `PM-4` ならその行'
 const DT_1_GLYPHS = '`DG-1` は `?`、`DG-2` は炎、`DG-3` は `!!`、`DG-4` は 表 T-021 の `PM-4` の `!`'
-const DT_1_NO_GLYPH = '疑義・記載漏れと確定はマーカーを持たないので絵を描かず、絵の幅だけ空けて語の頭をそろえる。'
-const RW_4_GLYPHS = '`DT-1` の窓の絵と同じ —— 疑義・記載漏れと確定は絵の幅だけ空ける'
+const DT_1_NO_GLYPH = '疑義と記載漏れと確定はマーカーを持たないので絵を描かず、絵の幅だけ空けて語の頭をそろえる。'
+const RW_4_GLYPHS = '`DT-1` の窓の絵と同じ —— 疑義と記載漏れと確定は絵の幅だけ空け'
 const SQ_1_LINK = '`GRS` は、`SQ-1` の字を `_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で描くこと。'
 const SQ_11_WRITTEN = '整数の百分率（例: 40%）。'
 const SQ_12_EMPTY = '未着手なら空'
@@ -284,28 +284,28 @@ const REPORT_SCHEDULE = {
 } as unknown as ScheduleData
 
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
-const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
+const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 2 }
 
 const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [
-    { row: 'VC-3', kind: 'contradiction', layer: 1, uid: 1, name: 'Alpha', values: { start: '2026-03-02' }, proposedActualFinish: null },
-    { row: 'VS-1', kind: 'suspicion', layer: 1, uid: 6, name: 'Foxtrot', values: { percentComplete: 0 }, proposedActualFinish: null },
+    { findingReason: 'duplicateDependency', findingType: 'contradiction', fixStageIndex: 0, taskUid: 1, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null },
+    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 6, taskName: 'Foxtrot', values: { percentComplete: 0 }, suggestedActualFinish: null },
   ],
-  bottlenecks: [{ uid: 2, name: 'Bravo', ...QUANTITIES, path: [3, 2] }],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 1,
-  markerStates: [
-    { uid: 1, row: 'DG-1' },
-    { uid: 2, row: 'DG-2' },
-    { uid: 3, row: 'DG-3' },
-    { uid: 4, row: 'DG-4' },
+  bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 1,
+  diagnosisMarks: [
+    { taskUid: 1, diagnosisMark: 'unreliable' },
+    { taskUid: 2, diagnosisMark: 'bottleneck' },
+    { taskUid: 3, diagnosisMark: 'bottleneckPath' },
+    { taskUid: 4, diagnosisMark: 'delay' },
   ],
-  settledPushOuts: [{ uid: 5, name: 'Echo', ...QUANTITIES }],
+  finishedDelayContributions: [{ taskUid: 5, taskName: 'Echo', ...QUANTITIES }],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 } as unknown as DelayDiagnosticsReport
 
 // Spec: DT-1

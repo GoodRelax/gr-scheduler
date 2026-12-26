@@ -18,6 +18,7 @@ import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
 import { specTable, unbroken } from './spec-table'
 import { readStateMachineView } from './state-machine-manuscript'
+import { findingRowOfName, fixRowOfName, propertyRowOfName } from './cr-919-rows-of-names'
 
 export type Loose = Record<string, unknown>
 
@@ -209,13 +210,34 @@ export function diagnosed(document: Document): any {
 }
 
 export function findingRowsOf(document: Document): string[] {
-  return (diagnosed(document).findings as readonly { row: string }[]).map((one) => one.row)
+  return (diagnosed(document).findings as readonly { findingReason: string }[]).map((one) => findingRowOfName(one.findingReason))
+}
+
+// Spec: AV-34, T-373, JDG-3285
+// Why: AV-34 names the finding, the property field and the flags (no row id); these cases speak the rows of T-373,
+// T-310 .. T-312 and T-016, so each row also reads back under its row-id name. An unknown name throws.
+function withRowsOf(row: Readonly<Record<string, unknown>>): FixRow {
+  const target = row['manualEditTarget'] as { readonly taskUid: number; readonly propertyField: string } | null | undefined
+  return {
+    ...row,
+    fixRow: fixRowOfName(row['findingReason']),
+    findingRow: findingRowOfName(row['findingReason']),
+    column: row['propertyField'] === null ? null : propertyRowOfName(row['propertyField']),
+    fixKind: row['fixType'],
+    chosen: row['chosenChoiceKey'],
+    suggested: row['suggestedDay'],
+    checked: row['isChecked'],
+    refusal: row['refusalReason'],
+    openField: target === null || target === undefined ? null : { taskUid: target.taskUid, field: propertyRowOfName(target.propertyField) },
+    layer: typeof row['fixStageIndex'] === 'number' ? row['fixStageIndex'] + 1 : null,
+    depth: row['parentTaskDepth'],
+    applyOrder: row['applyIndex'],
+  } as unknown as FixRow
 }
 
 export function rowsOf(result: unknown): readonly FixRow[] {
-  if (Array.isArray(result)) return result as readonly FixRow[]
-  const inside = (result as { rows?: unknown } | null)?.rows
-  if (Array.isArray(inside)) return inside as readonly FixRow[]
+  const inside = Array.isArray(result) ? result : (result as { rows?: unknown } | null)?.rows
+  if (Array.isArray(inside)) return (inside as readonly Readonly<Record<string, unknown>>[]).map(withRowsOf)
   throw new Error('proposeDelayFixes answered neither a list of DelayFixRow nor an object holding one under rows')
 }
 
@@ -268,7 +290,7 @@ export function commandsOf(rows: readonly FixRow[]): readonly DocumentCommand[] 
 }
 
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 export const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 export const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }

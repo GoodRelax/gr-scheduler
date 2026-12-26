@@ -174,7 +174,7 @@ const headOfTaskGroupTree = (): unknown => {
 const taskGroupsInFirstScreenful = (layout: ScheduleLayout) =>
   layout.taskGroups.filter(
     (taskGroup) =>
-      taskGroup.y < REGIONS.taskGroupArea.y + REGIONS.taskGroupArea.height && taskGroup.y + taskGroup.height > REGIONS.taskGroupArea.y,
+      taskGroup.y < REGIONS.taskGroupLanes.y + REGIONS.taskGroupLanes.height && taskGroup.y + taskGroup.height > REGIONS.taskGroupLanes.y,
   )
 
 const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
@@ -209,8 +209,8 @@ function fitWrite(settings: DocumentSettings): Record<string, unknown> {
   }
   const writes = (action.writes as readonly (readonly DocumentCommand[])[])
     .flat()
-    .filter((one) => one.type === 'editDocumentSettings' && 'verticalZoom' in (one.set ?? {}))
-  expect(writes, 'exactly one CM-111 per press (FR-031)').toHaveLength(1)
+    .filter((one) => one.type === 'editVerticalZoom' && 'verticalZoom' in (one.set ?? {}))
+  expect(writes, 'exactly one CM-120 per press (FR-031)').toHaveLength(1)
   return (writes[0] as unknown as { readonly set: Record<string, unknown> }).set
 }
 
@@ -292,13 +292,13 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
     const first = bootFrame.values.layout.taskGroups[0]
     expect(first, 'the boot drew task groups at all').toBeDefined()
     expect(first?.taskGroupId).toBe(headOfTaskGroupTree())
-    expect(first?.y).toBe(REGIONS.taskGroupArea.y)
+    expect(first?.y).toBe(REGIONS.taskGroupLanes.y)
   })
 
   it('⭐ puts a task group deeper than the first level into the FIRST SCREENFUL, not merely into the layout', () => {
     const drawn = bootFrame.values.layout
     expect(drawn.contentHeight, 'TP-5 keeps this document taller than the Task Group Lanes').toBeGreaterThan(
-      REGIONS.taskGroupArea.height,
+      REGIONS.taskGroupLanes.height,
     )
 
     const seen = taskGroupsInFirstScreenful(drawn)
@@ -333,7 +333,7 @@ describe('FR-018 -- the depths the first frame of the shipped template draws', (
     const first = dayOf(firstDayCovered())
     expect(first, 'the template covers a day').not.toBeNull()
     expect(xFromDay(bootFrame.values.layout, first!)).toBeCloseTo(
-      bootFrame.values.regions.taskGroupArea.x + settingNumber('S-134') / 2 + settingNumber('S-268') / 2,
+      bootFrame.values.regions.taskGroupLanes.x + settingNumber('S-134') / 2 + settingNumber('S-268') / 2,
       6,
     )
     expect(
@@ -362,7 +362,7 @@ describe('FR-055 -- one press still answers the first level on this document', (
     const drawn = layoutFromSchedule(SCHEDULE, withVerticalRatio(SETTINGS, rung), REGIONS)
 
     expect(deepestDrawn(drawn), 'the rung really does open the second level').toBe(2)
-    expect(drawn.contentHeight).toBeGreaterThan(REGIONS.taskGroupArea.height)
+    expect(drawn.contentHeight).toBeGreaterThan(REGIONS.taskGroupLanes.height)
   })
 
   it('answers the first level, because it is the deepest one that fits', () => {

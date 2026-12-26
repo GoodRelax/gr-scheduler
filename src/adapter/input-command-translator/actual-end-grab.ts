@@ -19,6 +19,7 @@ import {
   type ActualEndHold,
   type InputContext,
   type PlacedPlanActual,
+  scheduleDataOf,
 } from './input-command-translator'
 
 const ACTUAL_START_HOLDS: readonly ActualEndHold[] = ['GA-3', 'GA-12']
@@ -52,7 +53,7 @@ function snapFlooredPlacement(context: InputContext, task: Task, place: PlacedPl
   if (snap >= MINUTES_PER_CALENDAR_DAY || task.milestone === true || place.actualStart === undefined) return place
   const column = place.actualFinish === undefined ? 'stop' : 'actualFinish'
   const last = place[column]
-  const within = workingCalendarOf(context.document.scheduleData)
+  const within = workingCalendarOf(scheduleDataOf(context))
   const from = instantOnSide(within, place.actualStart, 'start')
   const to = last === undefined ? null : instantOnSide(within, last, 'finish')
   if (from === null || to === null || to < from || to >= from + snap) return place

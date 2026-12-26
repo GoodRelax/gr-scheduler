@@ -39,7 +39,8 @@ import {
   type ScreenViewReadings,
   type ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { NO_DELAY_FIX_VALUES, OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { NO_DELAY_FIX_VALUES } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import { OPENED_RESOURCE_LIST } from '../../src/adapter/screen-renderer/resource-list'
 import { OPENED_HOLIDAY_SETTINGS } from '../../src/adapter/screen-renderer/holiday-settings'
 import {
@@ -381,15 +382,15 @@ const REGIONS: ScreenRegions = (() => {
   const padding = SETTINGS_CONSTANTS.canvasPadding
   const barThickness = 8
   const canvas = rect(0, headerHeight, width, height - headerHeight)
-  const taskGroupAreaWidth = canvas.width - padding - titleWidth - propertiesWidth - barThickness
-  const taskGroupAreaHeight = canvas.height - rulerHeightPx - padding - barThickness
+  const taskGroupLanesWidth = canvas.width - padding - titleWidth - propertiesWidth - barThickness
+  const taskGroupLanesHeight = canvas.height - rulerHeightPx - padding - barThickness
   return {
     appHeader: rect(0, 0, width, headerHeight),
     scheduleCanvas: canvas,
     taskGroupPanel: rect(canvas.x, canvas.y, titleWidth, canvas.height),
-    timeRuler: rect(canvas.x + titleWidth, canvas.y, taskGroupAreaWidth, rulerHeightPx),
+    timeRuler: rect(canvas.x + titleWidth, canvas.y, taskGroupLanesWidth, rulerHeightPx),
     propertiesPanel: rect(canvas.x + canvas.width - propertiesWidth, canvas.y, propertiesWidth, canvas.height),
-    taskGroupArea: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, taskGroupAreaWidth, taskGroupAreaHeight),
+    taskGroupLanes: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, taskGroupLanesWidth, taskGroupLanesHeight),
   }
 })()
 
@@ -656,17 +657,17 @@ const SEARCH_TASKS_CHECKED = searchFrame('normal', { filters: { open: ASSIGNEE_C
 // Spec: S-451, RW-1
 // Why: the shell holds the report and hands it in as a reading; an empty diagnosis still raises the window.
 const NO_DELAY_FOUND: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: null,
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 0,
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 // Why: a filter stands open, so IC-123 .. IC-126 stand in its menu (RW-2, SV-7).
@@ -692,16 +693,15 @@ const FIX_LOG_FOOTER_ENTRIES: readonly string[] = ['IC-169']
 const ONE_FIX_LOGGED = {
   proposals: [],
   log: [{
-    fixedAt: '2027-05-02T09:00:00',
+    fixedDateTime: '2027-05-02T09:00:00',
     fixedBy: { type: 'user' as const },
-    order: 0,
-    fixRow: 'FA-11',
-    findingRow: 'VC-11',
+    applyIndex: 0,
+    findingReason: 'parentPlanDatesDifferFromChildren' as const,
     taskUid: 1,
     taskName: null,
-    column: null,
-    before: { kind: 'empty' as const },
-    after: { kind: 'empty' as const },
+    propertyField: null,
+    before: { type: 'empty' as const },
+    after: { type: 'empty' as const },
     isCascade: false,
   }],
 }
@@ -1706,7 +1706,7 @@ const RESTING_ON_A_STARTED_TASK = frameWith({
     })),
   },
   readings: sessionWith({
-    pointer: { x: REGIONS.taskGroupArea.x + REGIONS.taskGroupArea.width / 2, y: REGIONS.taskGroupArea.y + REGIONS.taskGroupArea.height / 2 },
+    pointer: { x: REGIONS.taskGroupLanes.x + REGIONS.taskGroupLanes.width / 2, y: REGIONS.taskGroupLanes.y + REGIONS.taskGroupLanes.height / 2 },
     pointerRestedMs: SETTINGS_CONSTANTS.taskHintDelayMs,
     hintHolderUnderPointer: { kind: 'task', taskUid: THE_TASK },
   }),
@@ -1935,8 +1935,8 @@ for (const entry of GENERATED['dualCursorReadout'] ?? []) {
       root: rootWith({ currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } }),
       readings: sessionWith({
         pointer: {
-          x: REGIONS.taskGroupArea.x + REGIONS.taskGroupArea.width / 2,
-          y: REGIONS.taskGroupArea.y + REGIONS.taskGroupArea.height / 2,
+          x: REGIONS.taskGroupLanes.x + REGIONS.taskGroupLanes.width / 2,
+          y: REGIONS.taskGroupLanes.y + REGIONS.taskGroupLanes.height / 2,
         },
       }),
     }),

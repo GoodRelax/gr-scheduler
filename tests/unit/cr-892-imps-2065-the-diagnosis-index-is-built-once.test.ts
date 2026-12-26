@@ -33,7 +33,7 @@ const withTaskWalksCounted = (document: FixedDocument): { readonly document: Fix
 
 const diagnosed = (document: FixedDocument): DelayDiagnosticsReport => {
   const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
-  if (report.outcome !== 'diagnosed') throw new Error('the measuring document carries no status date')
+  if (!report.isDiagnosed) throw new Error('the measuring document carries no status date')
   return report
 }
 
@@ -54,8 +54,9 @@ const ALL_ON = (rows: ReturnType<typeof proposeDelayFixes>): readonly DelayFixCh
 
 const digestOf = (rows: ReturnType<typeof proposeDelayFixes>): string => createHash('sha256').update(JSON.stringify(rows)).digest('hex').slice(0, 16)
 
-// Why: the digests of the rows that develop 5dacd286 gave, when the index was built again for every row.
-const ROWS_BUILT_PER_ROW = { picksKept: { rows: 103, digest: '6064a50308d249fa' }, everyRowChecked: { rows: 99, checked: 28, digest: 'c5dc32232e62e304' } }
+// Why: the digests of the rows that develop 5dacd286 gave, when the index was built again for every row. CR-919 (JDG-3285, JDG-4842)
+// renamed the rows, so the digests were taken again only after those rows, translated name for name, equalled the new ones.
+const ROWS_BUILT_PER_ROW = { picksKept: { rows: 103, digest: 'c9109fc3f6a86d17' }, everyRowChecked: { rows: 99, checked: 28, digest: '669b06f7be5da23d' } }
 
 // Spec: IMPS-2065, NFR-016, SCN-119
 describe('IMPS-2065 -- the fixes of one diagnosis read one index of the document', () => {
@@ -75,7 +76,7 @@ describe('IMPS-2065 -- the fixes of one diagnosis read one index of the document
 
   it('Given every row is checked When the fixes are proposed Then the Task list is walked as often as for one finding', () => {
     const applied = proposeDelayFixes(MEASURING, report, ALL_ON(proposeDelayFixes(MEASURING, report, [])))
-    expect(applied.filter((row) => row.checked).length).toBeGreaterThan(10)
+    expect(applied.filter((row) => row.isChecked).length).toBeGreaterThan(10)
     expect(walksOf(report, ALL_ON)).toBe(walksOf(one, ALL_ON))
   })
 
@@ -83,6 +84,6 @@ describe('IMPS-2065 -- the fixes of one diagnosis read one index of the document
     const kept = proposeDelayFixes(MEASURING, report, [])
     const checked = proposeDelayFixes(MEASURING, report, ALL_ON(kept))
     expect({ rows: kept.length, digest: digestOf(kept) }).toEqual(ROWS_BUILT_PER_ROW.picksKept)
-    expect({ rows: checked.length, checked: checked.filter((row) => row.checked).length, digest: digestOf(checked) }).toEqual(ROWS_BUILT_PER_ROW.everyRowChecked)
+    expect({ rows: checked.length, checked: checked.filter((row) => row.isChecked).length, digest: digestOf(checked) }).toEqual(ROWS_BUILT_PER_ROW.everyRowChecked)
   })
 })

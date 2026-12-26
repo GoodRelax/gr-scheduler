@@ -347,7 +347,7 @@ interface Shell {
   svg(): string
   view(): ScreenView
   lines(): readonly Line[]
-  taskGroupArea(): Rect
+  taskGroupLanes(): Rect
 }
 
 const shellOf = (document: Document): Shell => {
@@ -390,7 +390,7 @@ const shellOf = (document: Document): Shell => {
       return last
     },
     lines: () => frame().geometry.dependencies as unknown as readonly Line[],
-    taskGroupArea: () => frame().regions.taskGroupArea as unknown as Rect,
+    taskGroupLanes: () => frame().regions.taskGroupLanes as unknown as Rect,
   }
 }
 
@@ -418,7 +418,7 @@ const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().do
 const isLandingShown = (shell: Shell): boolean => emphasizedLines(shell.svg(), displayScaleOf(shell)).length > 0
 
 const emptyPlace = (shell: Shell): Pt => {
-  const area = shell.taskGroupArea()
+  const area = shell.taskGroupLanes()
   return { x: area.x + area.width - 30, y: area.y + area.height - 30 }
 }
 
@@ -457,8 +457,8 @@ const pressEntry = (shell: Shell, part: ScreenPart): void => {
   shell.aim(null)
 }
 
-const isInTaskGroupArea = (shell: Shell, uid: number): boolean => {
-  const area = shell.taskGroupArea()
+const isInTaskGroupLanes = (shell: Shell, uid: number): boolean => {
+  const area = shell.taskGroupLanes()
   return (shell.loop.current()?.layout.placements ?? []).some(
     (one) =>
       one.taskUid === uid &&
@@ -472,7 +472,7 @@ const isInTaskGroupArea = (shell: Shell, uid: number): boolean => {
 // Why: an end the view has moved off is not outlined, so the outline is asked of an end inside the Task Group Lanes only.
 const keepsIt = (shell: Shell, clause: string): void => {
   expect(isLandingShown(shell), `${clause} (the emphasized line stays)`).toBe(true)
-  if (isInTaskGroupArea(shell, 1) || isInTaskGroupArea(shell, 2)) {
+  if (isInTaskGroupLanes(shell, 1) || isInTaskGroupLanes(shell, 2)) {
     expect(outlinesOf(shell.svg()).length, `${clause} (the end outline stays)`).toBeGreaterThan(0)
   }
 }
@@ -480,13 +480,13 @@ const keepsIt = (shell: Shell, clause: string): void => {
 describe(`(a) the shell -- EL-17: ${EL_17_VIEW_ONLY}`, () => {
   it.each(WHEEL_ROWS)(`${EL_17_WHEEL} -- a %s wheel keeps it`, (row) => {
     const shell = landedShell()
-    shell.send(wheelAt(middleOf(shell.taskGroupArea()), wheelModifiersOf(row)))
+    shell.send(wheelAt(middleOf(shell.taskGroupLanes()), wheelModifiersOf(row)))
     keepsIt(shell, EL_17_WHEEL)
   })
 
   it(`${EL_17_WHEEL} -- a wheel with Alt and Ctrl together (no row of T-023) keeps it`, () => {
     const shell = landedShell()
-    shell.send(wheelAt(middleOf(shell.taskGroupArea()), { ...MODS, isCtrlPressed: true, isAltPressed: true }))
+    shell.send(wheelAt(middleOf(shell.taskGroupLanes()), { ...MODS, isCtrlPressed: true, isAltPressed: true }))
     keepsIt(shell, EL_17_WHEEL)
   })
 
@@ -497,7 +497,7 @@ describe(`(a) the shell -- EL-17: ${EL_17_VIEW_ONLY}`, () => {
     clickAt(shell, markOf(shell, 1, 2))
     expect(isLandingShown(shell), 'premise: the landing is shown with the panel open').toBe(true)
     shell.aim(partOf('Search Window', null))
-    shell.send(wheelAt(middleOf(shell.taskGroupArea()), MODS))
+    shell.send(wheelAt(middleOf(shell.taskGroupLanes()), MODS))
     shell.aim(null)
     keepsIt(shell, EL_17_WHEEL)
   })
@@ -619,8 +619,8 @@ describe(`(c) the shell -- ${EL_17_STAR}`, () => {
     const shell = landedShell(CHAIN())
     const before = viewOf(shell)
     // Step: scroll sideways and zoom both axes with the mark kept
-    shell.send(wheelAt(middleOf(shell.taskGroupArea()), wheelModifiersOf('MK-5')))
-    shell.send(wheelAt(middleOf(shell.taskGroupArea()), wheelModifiersOf('MK-2')))
+    shell.send(wheelAt(middleOf(shell.taskGroupLanes()), wheelModifiersOf('MK-5')))
+    shell.send(wheelAt(middleOf(shell.taskGroupLanes()), wheelModifiersOf('MK-2')))
     expect(viewOf(shell), 'premise: the view moved').not.toBe(before)
     keepsIt(shell, EL_17_VIEW_ONLY)
     expect(
@@ -640,7 +640,7 @@ const REGIONS = regionsFromScreen(
   ENVIRONMENT as unknown as Parameters<typeof regionsFromScreen>[0],
   SETTINGS_DEFAULTS as unknown as Parameters<typeof regionsFromScreen>[1], 0,
 ) as ScreenRegions
-const IN_TASK_GROUP_AREA = middleOf((REGIONS as unknown as { readonly taskGroupArea: Rect }).taskGroupArea)
+const IN_TASK_GROUP_AREA = middleOf((REGIONS as unknown as { readonly taskGroupLanes: Rect }).taskGroupLanes)
 
 type Press = Pick<PointerPress, 'on' | 'pressRow'>
 const pressOf = (on: ScreenPart | null, pressRow: string): Press => ({ on, pressRow }) as unknown as Press

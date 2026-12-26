@@ -18,10 +18,10 @@ import { validateDocument } from '../fixtures/grs-document'
 const LAST_SAVED_AT = '2026-12-25T09:00:00'
 
 const DF_2_SENTENCE = unbroken(
-  '`GRS` は、解釈しない要素を、その要素の親の `carryElements` に原形のまま置くこと',
+  '`GRS` は、解釈しない要素を、その要素の親の `grs.passthrough` に原形のまま置くこと',
 )
 const DF_3_SENTENCE = unbroken(
-  '交換相手の木では `Tasks` と `Resources` を束ねているのが `Project` なので、`schedule.project.carryElements` に付く',
+  'リストの中の、行の要素でない子（値を持たない空の要素など）は、**そのリストを束ねている `Project` の `grs.passthrough` の、リストと同じ名の鍵に付く** —— 交換相手の木では `Tasks` と `Resources` を束ねているのが `Project` である',
 )
 const NR_6_SENTENCE = unbroken('名前の違う子どうしの順は比べない。')
 

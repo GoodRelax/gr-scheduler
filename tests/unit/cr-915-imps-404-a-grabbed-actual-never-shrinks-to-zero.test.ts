@@ -10,7 +10,7 @@ import { workingTimeCounterOf } from '../../src/entity/document-model/schedule/w
 import { editDocument, type DocumentCommand, type EditResult } from '../../src/use-case/edit-document/edit-document'
 import { documentOf, TIMED_UID } from '../contract/cr-756-stage'
 
-const LIMITS = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutTaskGroupPanel: 1000 }
+const LIMITS = { zoomMin: 0.02, zoomMax: 240, taskGroupLanesWidthWithoutTaskGroupPanel: 1000 }
 const PX_PER_DAY = 400
 
 const running = (isTimeOfDayVisible: boolean, actualStart: string, stop: string): Document => {

@@ -46,6 +46,7 @@ import {
   type Rasterizer,
 } from '../../adapter/image-exporter/image-exporter'
 import {
+  agentVerticalZoomWrites,
   commandFromInput,
   fitWrites,
   hasDraggedPastThreshold,
@@ -549,12 +550,22 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     shownTasks: landingAgentHolder(parts.shownTasks.agentHolder(), parts.owedJump.owe, frameValues.read),
     delayFixLog: documentFileFlow,
     historySteps: historyStepsOf((call, expectedStamp) => replaceHeldDocumentAt(parts, call, expectedStamp)),
+    // Spec: LR-5, CM-27, BK-2
+    // Why: the id of the task group an Agent API write or step makes when it leaves none; read here, so the Adapter reads no random value (RVF-45).
+    /** @purity non-pure */
+    readNewTaskGroupId: () => crypto.randomUUID(),
     converterUrl: converterAddress(),
     // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
     /** @purity non-pure */
     pageFitWrites: () => {
       const frame = frameValues.read()
       return frame === null ? null : fitWrites(collectInputContext(parts, frame)).flat()
+    },
+    // Why: ZE-12: the Agent API's vertical zoom takes the road of the vertical buttons, counted from the screen drawn before the batch.
+    /** @purity non-pure */
+    pageVerticalZoomWrites: (command) => {
+      const frame = frameValues.read()
+      return frame === null ? null : agentVerticalZoomWrites(collectInputContext(parts, frame), command)
     },
     /** @purity non-pure */
     askToOpenFile: () => {
@@ -838,7 +849,7 @@ export function frameLoop(
 // Spec: IMPS-2092, IMPS-1837
 // Why: the same step the IC-75 press takes, sent only to a palette shown expanded; true when it moved.
 /** @purity non-pure */
-function openingPaletteMembersOf(hands: FrameLoopHands): Pick<FrameLoop, 'minimizeOpeningPalette'> {
+function openingPaletteMembersOf(hands: Pick<FrameLoopHands, 'readSession' | 'sendToSession' | 'readValues' | 'ask'>): Pick<FrameLoop, 'minimizeOpeningPalette'> {
   return {
     /** @purity non-pure */
     minimizeOpeningPalette(): boolean {

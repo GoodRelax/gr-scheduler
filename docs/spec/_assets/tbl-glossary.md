@@ -31,13 +31,13 @@
 
 | 行 ID | 確定名（英） | 日本語 |
 | --- | --- | --- |
-| N-1 | `Task` | タスク。<br>`milestone` が真のときマイルストーンである。<br>⚠️ 描画の形は `TaskVisual.shapeKind` が別に持つ。<br>混同しない（往復の規則は `_assets/fig-erd-detail.md` の `AT-30`） |
+| N-1 | `Task` | タスク。<br>`milestone` が真のときマイルストーンである。<br>⚠️ 描画の形は `TaskStyle.taskShape`（マイルストーンでは `TaskStyle.milestoneShape`）が別に持つ。<br>混同しない（往復の規則は `_assets/fig-erd-detail.md` の `AT-30`） |
 | N-2 | `TaskGroup` | タスクグループ |
 | N-3 | `TaskGroupMember` | タスクグループメンバー |
 | N-4a | `item` | **選択対象**。<br>**当たり判定と選択の対象となるものの総称。<br>** 全数は表 T-023c の `SL-1` が持つ。<br>⚠️ **`Task` の別名ではない** —— 外延が広いので 1.12 の命名の規約（同じものを 2 つの語で呼ばない）には当たらない。<br>**`Task` 1 つを指すときは「タスク」と書く** |
 | N-5 | `CommentBox` / `commentBoxes` | コメントボックス 1 つ分の型と、文書が持つその配列の鍵。<br>UI パーツ名は `Comment Box`（`U-14`） |
 | N-6 | `HighlightBox` / `highlightBoxes` | ハイライトボックス 1 つ分の型と、文書が持つその配列の鍵。<br>UI パーツ名は `Highlight Boxes`（`U-15`） |
-| N-7 | `carry` / `carryElements` | インポートした交換形式の項目を、解釈せずにそのまま持ち回るための入れ物 |
+| N-7 | `grs.passthrough` / `passthroughCalendars` / `passthroughTasks` / `passthroughResources` / `passthroughAssignments` | インポートした交換形式の項目を、解釈せずにそのまま持ち回るための入れ物 |
 | N-8 | `Project` | プロジェクト。<br>文書が表す 1 件 |
 | N-9 | `Calendar` | 暦 |
 | N-10 | `Resource` | 担当。<br>⚠️ 「資源」という日本語は、範囲の記述（表 T-002 の `SO-8` / `SO-9`）と外部通信（表 T-003 の `CN-6`）では別の意味である |
@@ -64,14 +64,13 @@
 | P-7 | `resumeValid` | 再開日確定 |
 | P-8 | `percentComplete` | 完了率 |
 | P-9 | `deadline` | 期限 |
-| P-10 | `shapeKind` | タスク形状（5 値。<br>`'milestone'` のときだけ `milestoneGlyph` を見る） |
+| P-10 | `taskShape` | タスク形状（4 値）。<br>マイルストーンでないタスクだけが持つ。<br>マイルストーンは `milestoneShape`（`P-16`）を持つ |
 | P-11 | `'rectangle'` | 矩形（`===`）。<br>**ASCII 表記の正は本表である** |
 | P-12 | `'chevron'` | 矢羽根（`>===>`）。<br>直訳ではない。<br>例外は表 T-105 |
 | P-13 | `'arrow'` | 矢印（`--->`） |
 | P-14 | `'endpointSpan'` | 端点スパン（`*----*`）。<br>「端点」と略さない |
-| P-15 | `'milestone'` | マイルストーン（◇ ほか） |
-| P-16 | `milestoneGlyph` | マイルストーン形状（〇 六角形 五角形 ◇ □ ☆ △ ▽） |
-| P-17 | `actualPlacement` | 実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`shapeKind` から導出する |
+| P-16 | `milestoneShape` | マイルストーン形状（〇 六角形 五角形 ◇ □ ☆ △ ▽） |
+| P-17 | `actualPlacement` | 実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`Task.milestone` と `taskShape` から導出する |
 | P-18 | `strokeColor` / `fillColor` / `strokeWidthPx` | 線色 / 塗り色 / 線の太さ |
 | P-19 | `'transparent'` | 透明。<br>`strokeColor` / `fillColor` / `TaskGroup.color` が取りうる値であり、`tbl-settings.md` の 表 T-294 の保存する綴りの 1 つである（`S-324`）。<br>`null`（選んでいない）とは別物である |
 | P-21 | `startSlopeCalendarDays` / `finishSlopeCalendarDays` | 開始のスロープ（暦日） / 終了のスロープ（暦日） |
@@ -86,7 +85,7 @@
 
 | 行 ID | 確定名（英） | 日本語 |
 | --- | --- | --- |
-| U-1 | `Task Groups` | タスクグループ |
+| U-1 | `Task Group Lane` | タスクグループレーン |
 | U-2 | `Task Bars` | タスクバー（**総称**）。<br>`Plan Bar` と `Actual Bar` をまとめて指す。<br>言い分ける規則は表 T-006b の `A-14` が持つ |
 | U-3 | `Plan Bar` | 予定バー |
 | U-4 | `Actual Bar` | 実績バー |
@@ -132,7 +131,7 @@
 | U-47 | `Task Group Buttons` | タスクグループボタン。<br>⛔ **員数と置き方は 表 T-051 の `HF-1` が持ち、本行は持たない** —— **同じ数が 2 か所に載ると、必ず離れていく** |
 | U-48 | `Pin Button` | ピン止めボタン。<br>置き方は `FR-098` |
 | U-49 | `Resource List` | 担当リスト。<br>文書が持つ担当を表に並べる浮くウィンドウ（`01-04-requirements.md` の `FR-036` の 表 T-335）。<br>出し方と消し方は `FR-099` の 表 T-370 ・ 表 T-371。<br>⚠️ 面（`S-99g`）とは別に、表 T-335 のウィンドウとして開く |
-| U-50 | `Task Group Lanes` | （画面に出ない構造名。<br>日本語を当てない）。<br>`Schedule Canvas` から `Time Ruler` の帯と余白を除いた、`Task Groups` が並ぶ領域。<br> 左右は `Task Group Panel` と `Properties Panel` の内側 |
+| U-50 | `Task Group Lanes` | （画面に出ない構造名。<br>日本語を当てない）。<br>`Schedule Canvas` から `Time Ruler` の帯と余白を除いた、`Task Group Lane` が並ぶ領域。<br> 左右は `Task Group Panel` と `Properties Panel` の内側 |
 | U-52 | `Actual Dummy` | 実績ダミー。<br>**まだ始まっていない実績。<br>** 未着手のタスクに薄く出し、実績と同じ規則で置き、掴ませる。<br>ラベルの基準は表 T-272、掴み代は表 T-266 が持つ。<br>文書のデータとしては存在しない（`FR-043`） |
 | U-51 | `ScreenState` | （画面に出ない構造名。<br>日本語を当てない）。<br>文書に保存しない画面の値をまとめて持つ型の名。<br>⚠️ **「画面の状態」と呼んではならない（MUST NOT）** —— その日本語は `tbl-settings.md` の表 T-203 と、本書の表 T-104 の群（`K-67` 〜 `K-72` / `K-110` / `K-111`）が既に使っている |
 | U-53 | `Tooltip` | ツールチップ。<br>何かに添えて出す説明。<br>出す場面は `FR-092` の `EZ-2`（アイコン）と `EZ-6`（タスク・期限マーク・変更前の予定）／ `FR-037` が、振る舞いは表 T-028 の `IN-3` が持つ。<br>⚠️ **`FR-085` は場面ではない** —— 同要求は打ち切ったタスクグループ名の全文を出すことを禁じており、`IN-3` が「引き金ではなくなった」と述べている。<br>⚠️ **重ねて開く面ではない**（表 T-028 の `IN-4`） |
@@ -152,6 +151,8 @@
 | U-67 | `Filtered by Checks Bar` | チェックで日程抽出バー。<br>3 つの表（検索ウィンドウ・遅延診断レポート・担当リスト）のどれかで日程抽出しているあいだ、そのことと、日程抽出している表の名と、件数を告げ、すべての表の日程抽出を解除する語の入口を持つ帯 —— 語の入口であってアイコンではないので、表 T-109 に行を持たない（`NT-8` の `OK` と同じ）。<br>置き方と語は `01-04-requirements.md` の 表 T-353 の `TV-11` が持つ。<br>⚠️ `Esc` で閉じる面（`tbl-settings.md` の `S-99g`）に数えない —— 帯が消えるのは、すべての表の日程抽出が解除されたときだけである（`TV-8`） |
 | U-68 | `Drop Cue` | ドロップの案内。<br>ファイルを持つドラッグがウィンドウの上に在るあいだ、`Schedule Canvas`（`U-32`）を薄く塗って囲み、ドロップすれば開くことを告げる面。<br>出す規則・形・消す時は `01-04-requirements.md` の 表 T-024a の `OP-17` が持つ。<br>押せるものを持たない |
 | U-69 | `GRS Relay Connection Dialog` | GRS Relay 接続ダイアログ。<br>URL の断片に鍵が無いページ（公開の `GRS` のページ・手元のファイルのページ）で、人が貼る取次のアドレスを受ける面。<br>立てる規則・置くもの・閉じ方は `01-04-requirements.md` の 表 T-035 の `AG-14` が持ち、アドレスの形に合わなかったときの理由は表 T-233 の `RS-99` が持つ。<br>⭐ 打ち込む文字を答えとする面であり、面としての扱いは `U-60` に倣う。<br>⚠️ 入口は表 T-109 の `IC-20` —— `Agent API` が無効の間に押したときだけ立つ |
+| U-70 | `View` | 見えている範囲。<br>スクロールとズームで動き、文書は変わらない |
+| U-71 | `Time Axis` | 時間軸。<br>⚠️ **`Time Ruler`（`U-19`）ではない** —— タイムルーラーは時間軸の上の目盛の帯である |
 
 > 呼び名は `Agent API` とする。  
 > 日本語でも `Agent API` と書く。

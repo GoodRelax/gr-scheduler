@@ -47,7 +47,7 @@ const bench = (displayScaleRatio: number, verticalZoom: Readonly<Record<string, 
 }
 
 const sidewaysWheel = (built: ShellBench, direction: 1 | -1): HumanInput => {
-  const area = built.loop.current()?.regions.taskGroupArea
+  const area = built.loop.current()?.regions.taskGroupLanes
   if (area === undefined) throw new Error('premise: a frame was drawn')
   return {
     kind: 'wheel',

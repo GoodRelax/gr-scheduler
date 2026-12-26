@@ -61,7 +61,8 @@ describe('FR-155 / T-373 -- the manuscript these cases read', () => {
   })
 
   it('T-373 gives every row one of the four fix types, FA-3 alone by its content', () => {
-    for (const one of T_373.rows) {
+    // Why: a retired row keeps its id and holds no fix type (CR-919 retired FA-8 with VC-8, JDG-4786).
+    for (const one of T_373.rows.filter((row) => !(row.by['観点'] ?? '').startsWith('（欠番'))) {
       const type = (one.by['修正方法'] ?? '').trim()
       if (one.id === 'FA-3') expect(type, one.id).toContain('機械')
       else expect(FOUR_WORDS, one.id).toContain(type)
@@ -162,10 +163,9 @@ describe('item 3 -- children first: three levels end with no VC-11 on a second l
   })
 })
 
-describe('the other machine rows -- FA-2, FA-8, FA-10, FA-12, FA-26 mend the finding they stand behind', () => {
+describe('the other machine rows -- FA-2, FA-10, FA-12, FA-26 mend the finding they stand behind', () => {
   const CASES: readonly (readonly [string, string, () => ReturnType<typeof ONE_PARENT>])[] = [
     ['FA-2', 'VC-2', SELF_DEPENDENT],
-    ['FA-8', 'VC-8', RESUME_AFTER_FINISH],
     ['FA-10', 'VC-10', FINISHED_CHILDREN],
     ['FA-12', 'VC-12', FINISHED_CHILDREN],
     ['FA-26', 'VO-5', MILESTONE_DUE],
@@ -177,6 +177,12 @@ describe('the other machine rows -- FA-2, FA-8, FA-10, FA-12, FA-26 mend the fin
     expect(row.fixRow).toBe(fixRow)
     expect(row.fixKind).toBe('automatic')
     expect(findingRowsOf(mended(make()))).not.toContain(findingRow)
+  })
+
+  // Spec: JDG-4786
+  it('JDG-4786: VC-8 and FA-8 are struck out, so resumeValid on a finished task raises no finding and no fix row', () => {
+    expect(findingRowsOf(RESUME_AFTER_FINISH())).toEqual([])
+    expect(proposed(RESUME_AFTER_FINISH())).toEqual([])
   })
 
   it('FA-10 and FA-12: the parent takes the earliest start and the latest finish of its finished children', () => {

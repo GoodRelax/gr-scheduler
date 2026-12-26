@@ -14,6 +14,7 @@ import { BUILT_VERSION } from './cr-731-stage'
 import { windowStage, type WindowStage } from './cr-731-window-stage'
 import { pointerOf } from '../unit/cr-541-stage'
 import { specTable } from './spec-table'
+import { columnKeyOf } from './cr-919-column-keys'
 
 type Loose = Record<string, unknown>
 type Words = { readonly ja: string; readonly en: string }
@@ -79,8 +80,11 @@ describe('CR-856 D -- the manuscript these cases read', () => {
 })
 
 interface TablePage {
-  readonly columns: readonly { readonly key: string; readonly ja: string; readonly en: string }[]
-  readonly rows: readonly { readonly key: unknown; readonly cells: readonly { readonly column: string; readonly text: string }[] }[]
+  readonly columns: readonly { readonly columnKey: string; readonly ja: string; readonly en: string }[]
+  readonly rows: readonly {
+    readonly rowKey: unknown
+    readonly cells: readonly { readonly columnKey: string; readonly text: string }[]
+  }[]
 }
 interface WideApi {
   readTableRows(table: string, word: string, followsScreenFiltersAndSort: boolean, offset: number, limit: number): TablePage
@@ -114,11 +118,11 @@ async function fixedByTheAgent(document: Document = ONE_PARENT()): Promise<Windo
 
 const logOf = (stage: WindowStage): TablePage => apiOf(stage).readTableRows('fixLog', '', true, 0, 100)
 const fixedByCells = (stage: WindowStage): string[] =>
-  logOf(stage).rows.map((row) => row.cells.find((one) => one.column === 'FM-10')?.text ?? '(no FM-10 cell)')
+  logOf(stage).rows.map((row) => row.cells.find((one) => one.columnKey === columnKeyOf('FM-10'))?.text ?? '(no FM-10 cell)')
 
 const BOM = String.fromCharCode(0xfeff)
 function tsvLines(stage: WindowStage): string[][] {
-  const value = String(apiOf(stage).exportFixLogTsv()['value'] ?? '')
+  const value = String(apiOf(stage).exportFixLogTsv()['exportedContent'] ?? '')
   const body = value.startsWith(BOM) ? value.slice(1) : value
   return body
     .split('\r\n')
@@ -130,17 +134,17 @@ function tsvLines(stage: WindowStage): string[][] {
 describe('IMPS-681 -- the Fix Log lays its columns out in the row order of table T-374', () => {
   it('readTableRows(fixLog) lists FM-2, FM-10, FM-4, FM-9, FM-5, FM-6, FM-7, FM-8 with the dictionary words', async () => {
     const { columns } = logOf(await fixedOnTheScreen())
-    expect(columns.map((one) => one.key)).toEqual(LOG_IDS)
-    expect(columns.find((one) => one.key === 'FM-10')?.ja).toBe(columnWord('FM-10').ja)
-    expect(columns.find((one) => one.key === 'FM-10')?.en).toBe(columnWord('FM-10').en)
+    expect(columns.map((one) => one.columnKey)).toEqual(LOG_IDS.map(columnKeyOf))
+    expect(columns.find((one) => one.columnKey === columnKeyOf('FM-10'))?.ja).toBe(columnWord('FM-10').ja)
+    expect(columns.find((one) => one.columnKey === columnKeyOf('FM-10'))?.en).toBe(columnWord('FM-10').en)
   })
 
   it('the proposals table has no Fixed By column: nobody has fixed a proposal yet', async () => {
     const stage = await windowStage(ONE_PARENT())
     await stage.press('IC-107')
-    const keys = apiOf(stage).readTableRows('fixProposals', '', true, 0, 100).columns.map((one) => one.key)
-    expect(keys).not.toContain('FM-10')
-    expect(keys).toEqual(PROPOSAL_IDS)
+    const keys = apiOf(stage).readTableRows('fixProposals', '', true, 0, 100).columns.map((one) => one.columnKey)
+    expect(keys).not.toContain(columnKeyOf('FM-10'))
+    expect(keys).toEqual(PROPOSAL_IDS.map(columnKeyOf))
   })
 })
 

@@ -258,7 +258,7 @@ const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
 
 const EXPORT_REGIONS: ScreenRegions = (() => {
   const canvasHeight = EXPORT_SCREEN.height - EXPORT_SCREEN.appHeaderHeight
-  const taskGroupAreaWidth =
+  const taskGroupLanesWidth =
     EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - EXPORT_PANEL_WIDTH
   return {
     appHeader: { x: 0, y: 0, width: EXPORT_SCREEN.width, height: EXPORT_SCREEN.appHeaderHeight },
@@ -277,7 +277,7 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
     timeRuler: {
       x: EXPORT_PANEL_WIDTH,
       y: EXPORT_SCREEN.appHeaderHeight,
-      width: taskGroupAreaWidth,
+      width: taskGroupLanesWidth,
       height: EXPORT_RULER_HEIGHT,
     },
     propertiesPanel: {
@@ -286,10 +286,10 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
       width: 0,
       height: canvasHeight,
     },
-    taskGroupArea: {
+    taskGroupLanes: {
       x: EXPORT_PANEL_WIDTH,
       y: EXPORT_SCREEN.appHeaderHeight + EXPORT_RULER_HEIGHT,
-      width: taskGroupAreaWidth,
+      width: taskGroupLanesWidth,
       height: canvasHeight - EXPORT_RULER_HEIGHT - SETTINGS_CONSTANTS.canvasPadding,
     },
   }
@@ -327,7 +327,7 @@ const sceneIndentedBy = (indentPx: number): ExportScene => {
           label: PICTURE_TASK_GROUP_NAME,
           wholeLabel: PICTURE_TASK_GROUP_NAME,
           isLabelTruncated: false,
-          expander: { canOpen: true, canClose: true, canCloseBelow: false },
+          taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
           isPinned: false,
           isSelected: false,
         },

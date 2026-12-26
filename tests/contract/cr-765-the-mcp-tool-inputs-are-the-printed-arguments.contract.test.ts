@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { mcpToolList } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import { englishLinesOf, englishOf, keyMeaningEnglish, manuscriptCommands, manuscriptMember } from './cr-796-manuscript-english'
-import { printedMembers, type PrintedArgument, type PrintedMember } from './cr-765-printed-tables'
+import { printedMembers, printedValueTypes, quotedReasonsOf, type PrintedArgument, type PrintedMember } from './cr-765-printed-tables'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const DESCRIPTIONS = join(process.cwd(), 'src', 'adapter', 'mcp-tool-translator', 'mcp-tool-descriptions.json')
@@ -19,7 +19,7 @@ const settled = (text: string): string => text.replace(/\s+/g, ' ')
 const DESIGN = settled(readRepoFile(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8'))
 
 const RULE_OF_TYPES =
-  "入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。"
+  "入力の型は TS の型から導く —— `string` は文字列、`number` は数、`boolean` は真偽、数の並びは数の並び、文字列の並びは文字列の並び（CR-802）、文字列の値の並び（`'a' | 'b'`）は文字列の `enum`、文字列の値の並びに付けた 表 T-400 の名の並び（`readonly DocumentPartName[]`・`readonly DelayDiagnosisPartName[]`）は文字列の `enum` の並び（`readDocument`・`readDelayDiagnosis` の `parts`。取次は列挙に無い名を `malformedRequest` で断る、`AG-15`、CR-919）、名の付いた型はオブジェクト（ただし文字列の値の並びに付けた名 `TableWindowName` は、`editTableWindow` の `tableWindow` の値を並べた文字列の `enum`）。"
 const RULE_OF_MEANINGS = '鍵ごとの説明は引数の欄の意味である。'
 const RULE_KEYS_ARE_ARGUMENT_NAMES = '1 つのオブジェクトとし、鍵はそのメンバの引数の名とする'
 const RULE_NOT_BY_HAND =
@@ -60,6 +60,15 @@ const NAMED_STRING_UNIONS: Readonly<Record<string, () => readonly string[]>> = {
   TableWindowName: () => enumValueOf('editTableWindow', 'tableWindow'),
 }
 
+// Spec: AG-15, AV-42, AV-43
+// Why: a list of a table T-400 union of string values is an array of its string enum (design 3.1, CR-919).
+const NAMED_LIST = /^readonly ([A-Za-z_$][\w$]*)\[\]$/
+const unionValuesOf = (typeName: string): readonly string[] | undefined => {
+  const row = printedValueTypes().values.find((one) => one.bareName === typeName)
+  const values = row === undefined ? [] : quotedReasonsOf(row.fieldsCell)
+  return values.length > 0 ? values : undefined
+}
+
 // Spec: AG-12
 // Why: the description of a key is the English (en) of the meaning in the manuscript; the printed table stays Japanese.
 const schemaOf = (member: PrintedMember, argument: PrintedArgument): Schema => {
@@ -79,6 +88,9 @@ const schemaOf = (member: PrintedMember, argument: PrintedArgument): Schema => {
   }
   const named = NAMED_STRING_UNIONS[argument.typeText]
   if (named !== undefined) return { type: 'string', enum: [...named()], description }
+  const listed = NAMED_LIST.exec(argument.typeText)?.[1]
+  const listedValues = listed === undefined ? undefined : unionValuesOf(listed)
+  if (listedValues !== undefined) return { type: 'array', items: { type: 'string', enum: [...listedValues] }, description }
   return { type: 'object', description }
 }
 

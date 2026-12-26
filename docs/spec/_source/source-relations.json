@@ -349,7 +349,7 @@
    "family": "rows",
    "fields": {
     "evidence": 291,
-    "rows": 229,
+    "rows": 231,
     "xEvidence": 438
    },
    "prefixes": [
@@ -402,7 +402,7 @@
     "WM",
     "ZE"
    ],
-   "count": 958
+   "count": 960
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -766,17 +766,17 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec UIDs",
-   "count": 51
+   "count": 58
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 252
+   "count": 321
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 11
+   "count": 15
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -795,8 +795,13 @@
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
+   "to": "docs/spec/_source/property-items.json",
+   "count": 9
+  },
+  {
+   "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/published-entries.json",
-   "count": 20
+   "count": 14
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -891,12 +896,12 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec UIDs",
-   "count": 77
+   "count": 84
   },
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 49
+   "count": 76
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -915,13 +920,18 @@
   },
   {
    "from": "docs/spec/_source/document-commands.json",
+   "to": "docs/spec/_source/glossary.json",
+   "count": 4
+  },
+  {
+   "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/_source/published-entries.json",
    "count": 2
   },
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 13
+   "count": 15
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -936,7 +946,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 30
+   "count": 32
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1006,7 +1016,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 60
+   "count": 62
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1186,7 +1196,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 825
+   "count": 839
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1196,12 +1206,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 35
+   "count": 66
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 33
+   "count": 36
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1221,7 +1231,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/property-items.json",
-   "count": 1
+   "count": 2
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1236,7 +1246,7 @@
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 192
+   "count": 195
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1351,7 +1361,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 136
+   "count": 139
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1599,7 +1609,7 @@
   "docs/spec/01-04-requirements.md": {
    "A": 16,
    "AC": 5,
-   "AG": 13,
+   "AG": 14,
    "AN": 3,
    "AR": 7,
    "AS": 12,
@@ -1611,7 +1621,7 @@
    "BR": 7,
    "BS": 4,
    "BT": 3,
-   "CD": 6,
+   "CD": 7,
    "CF": 6,
    "CH": 12,
    "CHN": 14,
@@ -1719,7 +1729,7 @@
    "SJ": 11,
    "SK": 28,
    "SL": 10,
-   "SO": 14,
+   "SO": 18,
    "SP": 4,
    "SQ": 14,
    "ST": 10,
@@ -1735,6 +1745,7 @@
    "TV": 13,
    "TX": 12,
    "TY": 9,
+   "UK": 13,
    "UN": 21,
    "UZ": 12,
    "V": 26,
@@ -1753,7 +1764,7 @@
    "WY": 4,
    "XO": 6,
    "XS": 11,
-   "ZE": 6,
+   "ZE": 12,
    "ZN": 39,
    "ZO": 17
   },
@@ -1793,7 +1804,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 5,
-   "UF": 235,
+   "UF": 238,
    "UT": 19,
    "VM": 31,
    "WS": 7
@@ -1806,10 +1817,10 @@
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 30,
-   "AV": 22
+   "AV": 41
   },
   "docs/spec/_source/document-commands.json": {
-   "CM": 49
+   "CM": 53
   },
   "docs/spec/_source/erd.json": {
    "AT": 209,
@@ -1821,8 +1832,8 @@
    "IC": 142,
    "K": 129,
    "N": 15,
-   "P": 22,
-   "U": 66,
+   "P": 21,
+   "U": 68,
    "VK": 4,
    "X": 5
   },
