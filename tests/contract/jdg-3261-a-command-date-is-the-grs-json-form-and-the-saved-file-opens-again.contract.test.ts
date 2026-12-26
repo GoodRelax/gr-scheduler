@@ -3,14 +3,13 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
-import { documentFromMspdi } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { planDocumentChange } from '../../src/use-case/apply-document-change/document-change-plan'
 import type { DocumentCommand, SettingsLimits, WriteMoment } from '../../src/use-case/apply-document-change/apply-document-change'
 import { commandRefusalOf, isCommandDateTime, isCommandDay, type Refusal } from '../../src/use-case/edit-document/edit-document'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { asDocument, mspdiTask, mspdiText, restoreAnimationFrames, rowIdOf, stage, taskRow } from '../unit/cr-646-stage'
-import { here, jsonBytes, shellStage } from './cr-610-file-flow-stage'
+import { OPEN_CHOOSER, UTF8, here, jsonBytes, shellStage } from './cr-610-file-flow-stage'
 
 const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
@@ -338,34 +337,38 @@ afterEach(restoreAnimationFrames)
 // Spec: PV-4, IMPS-1666, IMPS-764, IMPS-2110
 describe('the screen sends a remembered actual back in the command form', () => {
   const ZONED_ACTUAL = '<ActualStart>2027-01-04T08:00:00+09:00</ActualStart><Stop>2027-01-06T17:00:00.000</Stop>'
-  const JANUARY = { type: 'fixed', leftEdgeDay: '2027-01-01', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: GROUP, topEdgeTaskGroupOffsetPercent: 0 }
+  const IMPORTED = 7
 
   // Why: an MSPDI file is the one way an offset can be written into a file the open takes in (IMPS-764 reads it zone-free).
-  it('a taken-off actual read from an MSPDI offset comes back in the command form', () => {
-    const read = documentFromMspdi(mspdiText({ tasks: mspdiTask(7, '2027-01-04T08:00:00', '2027-01-15T17:00:00', ZONED_ACTUAL) }), heldDocument())
-    if (!read.ok) throw new Error('premise: the MSPDI file imports')
-    const imported = (read.document.scheduleData.tasks ?? []).find((one) => one.uid === 7)
-    const actual = { actualStart: imported?.actualStart, stop: imported?.stop }
-    expect(actual).toEqual({ actualStart: '2027-01-04T08:00:00', stop: '2027-01-06T17:00:00' })
-    const task = taskRow(UID, { start: '2027-01-04T08:00:00', finish: '2027-01-15T17:00:00', ...actual })
-    const built = stage(asDocument({ tasks: [task], settings: { scrollPosition: JANUARY } }))
+  it('a taken-off actual read from an MSPDI offset comes back in the command form', async () => {
+    const opening = await shellStage({ document: here() })
+    const xml = mspdiText({ tasks: mspdiTask(IMPORTED, '2027-01-04T08:00:00', '2027-01-15T17:00:00', ZONED_ACTUAL) })
+    await opening.open(opening.file('master.xml', UTF8.encode(xml)))
+    if (opening.last().openModal !== null) await opening.press(OPEN_CHOOSER(), 'IC-71')
+    if (opening.last().confirmation !== null) await opening.answer('proceed')
+    const opened = opening.loop.document()
+    const imported = (opened.scheduleData.tasks ?? []).find((one) => one.uid === IMPORTED)
+    expect({ actualStart: imported?.actualStart, stop: imported?.stop }).toEqual({ actualStart: '2027-01-04T08:00:00', stop: '2027-01-06T17:00:00' })
+    const january = { type: 'fixed', leftEdgeDay: '2027-01-01', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: imported?.grs?.taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }
+    const built = stage({ ...opened, documentSettings: { ...opened.documentSettings, scrollPosition: january } } as Document)
     const pressMarker = (): void => {
-      const marker = (built.loop.current()?.geometry.tasks ?? []).find((one) => one.taskUid === UID)?.marker
+      const marker = (built.loop.current()?.geometry.tasks ?? []).find((one) => one.taskUid === IMPORTED)?.marker
       if (marker === null || marker === undefined) throw new Error('the task has no progress marker drawn')
       built.click(marker.center.x, marker.center.y)
     }
     for (const _step of ['finished', 'suspended', 'notStarted', 'inProgress']) pressMarker()
-    const back = (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === UID)
+    const back = (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === IMPORTED)
     expect(back?.actualStart).toBe('2027-01-04T08:00:00')
     expect(back?.stop).toBe('2027-01-06T17:00:00')
   })
 
   it('a GRS JSON with a zoned actual cannot put the zoned actual on the screen', async () => {
     const built = await shellStage({ document: here() })
-    const zoned = taskRow(7, { name: 'Design', start: '2027-01-04T08:00:00', finish: '2027-01-15T17:00:00', actualStart: '2027-01-04T08:00:00+09:00' })
+    const before = structuredClone(built.loop.document())
+    const zoned = taskRow(IMPORTED, { name: 'Design', start: '2027-01-04T08:00:00', finish: '2027-01-15T17:00:00', actualStart: '2027-01-04T08:00:00+09:00' })
     await built.open(built.file('zoned.json', jsonBytes(asDocument({ tasks: [zoned], scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } } }))))
     const reasons = built.last().notices.flatMap((one) => one.raisedNotices.map((raised) => raised.reason))
     expect(reasons).toContain('RS-112')
-    expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid)).toEqual([1])
+    expect(built.loop.document()).toEqual(before)
   })
 })

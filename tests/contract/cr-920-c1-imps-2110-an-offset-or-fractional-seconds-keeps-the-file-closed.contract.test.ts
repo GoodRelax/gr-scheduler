@@ -3,7 +3,7 @@
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
@@ -269,6 +269,7 @@ describe('IMPS-2110: the place is told in words the person finds in the file', (
     expect(datePlaceText(named!.told.place, 'ja')).toBe('カレンダー「標準」（UID 1）の例外日「年末年始」の始まりの日')
     const english = refusalOf({ zone: '+09:00', exceptions: [{ name: 'New Year', fromDate: '2027-12-29T00:00:00', toDate: '2028-01-03T23:59:00Z', dayWorking: false, type: 1 }] })
     expect(datePlaceText(english!.told.place, 'en')).toBe('the Finish of the Exception Day "New Year" in the calendar "標準" (UID 1)')
+    expect(datePlaceText(english!.told.place, 'ja')).toBe('カレンダー「標準」（UID 1）の例外日「New Year」の終わりの日')
     const plain = { fromDate: '2027-05-03T00:00:00', toDate: '2027-05-03T23:59:00', dayWorking: false, type: 1 }
     const third = refusalOf({ zone: '+09:00', exceptions: [plain, { ...plain, fromDate: '2027-05-04T00:00:00', toDate: '2027-05-04T23:59:00' }, { ...plain, fromDate: '2027-05-05T00:00:00Z', toDate: '2027-05-05T23:59:00' }] })
     expect(datePlaceText(third!.told.place, 'ja')).toBe('カレンダー「標準」（UID 1）の 3 番目の例外日の始まりの日')
@@ -527,7 +528,11 @@ const mspdiOf = (start: string): string => `<?xml version="1.0" encoding="UTF-8"
 </Project>
 `
 
-describe('IMPS-2110 for MSPDI: an offset outside xsd:dateTime or non-zero fractional seconds keeps the file closed, told by RS-112', () => {
+describe('IMPS-2110 for MSPDI: an offset outside xsd:dateTime or non-zero fractional seconds keeps the file closed', () => {
+  // Why: an opened MSPDI takes the system time zone (FR-156), so the machine stands in UTC+09:00 here.
+  beforeEach(() => void vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-540))
+  afterEach(() => vi.restoreAllMocks())
+
   // Why: IMPS-764 drops a well-formed zone only with no fraction left, so the third value is told as the file writes it.
   it.each([
     ['2027-01-04T09:00:00+0900', '2027-01-04T09:00:00+0900'],
@@ -542,10 +547,26 @@ describe('IMPS-2110 for MSPDI: an offset outside xsd:dateTime or non-zero fracti
     expect(stage.loop.document().scheduleData.tasks?.map((one) => one.name)).toEqual(['Kept'])
   })
 
-  it('an MSPDI offset unlike the document is still told by RS-112: no zone is left to compare', () => {
-    const document = fileDocument({ zone: '+09:00', tasks: [designWith('2027-01-04T09:00:00-0500')] }) as unknown as Document
-    expect(offsetDateRefusalOf(document, true)?.reason).toBe('RS-112')
-    expect(offsetDateRefusalOf(document, false)?.reason).toBe('RS-113')
+  // Why: IMPS-764 drops only a well-formed zone, so a malformed offset stays in the text to compare; a non-zero fraction keeps RS-112.
+  it.each([
+    ['2027-01-04T09:00:00-0500', 'RS-113'],
+    ['2027-01-04T09:00:00.000-0500', 'RS-113'],
+    ['2027-01-04T09:00:00+0900', 'RS-112'],
+    ['2027-01-04T09:00:00.500-05:00', 'RS-112'],
+    ['2027-01-04T09:00:00.500-0500', 'RS-112'],
+  ])('an MSPDI value %s in a UTC+09:00 document is told by %s', (value, reason) => {
+    const document = fileDocument({ zone: '+09:00', tasks: [designWith(value)] }) as unknown as Document
+    expect(offsetDateRefusalOf(document, true)?.reason).toBe(reason)
+  })
+
+  it('an MSPDI offset unlike the document is told by RS-113 with no corrected value', async () => {
+    const stage = stageOf('en')
+    await handOverFile(stage, mspdiOf('2027-01-04T09:00:00-0500'), 'master.xml')
+    const texts = toldTexts(stage.last())
+    expect(texts).toContain('GRS cannot open this file because the Planned Start of the task "Design" (UID 7), 2027-01-04T09:00:00-0500, has a time zone offset or fractional seconds.')
+    expect(texts).not.toContain('Change the value to 2027-01-04T09:00:00')
+    expect(stage.last().notices.flatMap((one) => one.raisedNotices.map((raised) => raised.reason))).toContain('RS-113')
+    expect(stage.loop.document().scheduleData.tasks?.map((one) => one.name)).toEqual(['Kept'])
   })
 
   it('zero fractional seconds are dropped on reading, the file opens, and an export writes no fraction (IMPS-764, EX-4)', () => {

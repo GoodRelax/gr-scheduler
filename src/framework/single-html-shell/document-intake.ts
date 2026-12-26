@@ -236,9 +236,11 @@ function isWithinAcceptedDays(text: string): boolean {
   return day !== null && min !== null && max !== null && compareDays(day, min) >= 0 && compareDays(day, max) <= 0
 }
 
+const NON_ZERO_FRACTION = /:\d{2}\.\d*[1-9]/
+
 // Spec: IMPS-2110, RS-112, RS-113, IMPS-764, FR-156
 // Why: the first date only its offset or fractional seconds keep unreadable; an offset unlike the document's time zone is
-// told without a corrected value (GRS converts no offset, IMPS-764); an MSPDI value is told by RS-112, its zone already gone.
+// told without a corrected value (GRS converts no offset, IMPS-764); an MSPDI value with a non-zero fraction is told by RS-112.
 /** @purity pure */
 export function offsetDateRefusalOf(incoming: Document, isMspdi: boolean): OffsetDateRefusal | null {
   const schedule = incoming.scheduleData
@@ -249,7 +251,7 @@ export function offsetDateRefusalOf(incoming: Document, isMspdi: boolean): Offse
       const read = offsetOrFractionTextOf(value)
       if (read === null || !isWithinAcceptedDays(read.corrected)) continue
       const zone = scheduleDataZoneKeyOf(schedule)
-      const isUnlike = !isMspdi && read.offsetMinutes !== null && read.offsetMinutes !== zoneClockOf(zone).offsetMinutes
+      const isUnlike = !(isMspdi && NON_ZERO_FRACTION.test(value)) && read.offsetMinutes !== null && read.offsetMinutes !== zoneClockOf(zone).offsetMinutes
       const place: DatePlace = { ...where, column, at: `${where.at}/${column}` }
       return {
         reason: isUnlike ? OFFSET_UNLIKE_REASON : OFFSET_EQUAL_REASON,
