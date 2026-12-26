@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 578 | 7402 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 579 | 7414 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1122 | 14163 | 13 | 1 | 14 | 7 |
+| **all** | | | 1123 | 14175 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -120,12 +120,12 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-541-merge-replace-and-watchers.test.ts` | documentFromMspdi (pure), emptyChangeWatchers (pure), importDocument (pure), mspdiFromDocument (pure), notifyChangeWatchers (non-pure), unwatchChanges (non-pure), watchChanges (non-pure) | - | 4 rows |
 | `tests/unit/cr-541-panels-help-and-tooltip.test.ts` | domScreenSurface (non-pure), emptySelection (pure), propertiesPanelFromSelection (pure), selectionWith (pure) | - | FR-036, FR-041, FR-072, FR-156, FR-157, FR-158, T-016, T-018, T-369 |
 | `tests/unit/cr-541-task-group-panel-open-all-and-reset.test.ts` | domScreenSurface (non-pure) | - | T-109, T-328 |
-| `tests/unit/cr-550-dual-cursor-readout.test.ts` | blankTaskStyle (pure), calendarSpanOf (pure), dateAtX (pure), dualCursorReadoutOf (pure), emptySelection (pure), geometryFromLayout (pure), guideCursorLabelOf (pure), layoutFromSchedule (pure), regionsFromScreen (pure), showPointTip (non-pure), svgFromSchedule (pure), timeAxisOf (pure), tooltipsFromScreenView (pure), xFromDay (pure) | - | 7 rows |
+| `tests/unit/cr-550-dual-cursor-readout.test.ts` | blankTaskStyle (pure), calendarSpanOf (pure), dateAtX (pure), dualCursorReadoutOf (pure), emptySelection (pure), geometryFromLayout (pure), guideCursorLabelOf (pure), layoutFromSchedule (pure), regionsFromScreen (pure), showPointTip (non-pure), svgFromSchedule (pure), timeAxisOf (pure), tooltipMarksOf (pure), tooltipsFromScreenView (pure), xFromDay (pure) | - | 7 rows |
 | `tests/unit/cr-551-agent-import-checks-every-shape.test.ts` | documentFromJson (pure), installAgentApi (non-pure) | - | T-220 |
 | `tests/unit/cr-551-delete-all-rows-date-fields-and-color-field.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-006, FR-007, FR-038, T-016, T-109, T-234, T-294 |
-| `tests/unit/cr-551-fit-status-line-and-cursors.test.ts` | frameLoop (non-pure), showPointTip (non-pure) | - | FR-046, FR-048, FR-055, FR-082, FR-106, T-023d, T-109 |
+| `tests/unit/cr-551-fit-status-line-and-cursors.test.ts` | frameLoop (non-pure), showPointTip (non-pure), tooltipMarksOf (pure) | - | FR-046, FR-048, FR-055, FR-082, FR-106, T-023d, T-109 |
 | `tests/unit/cr-551-focus-withdrawal-and-frame-color.test.ts` | frameLoop (non-pure) | - | FR-019, FR-038, T-016, T-109, T-236, T-294 |
-| `tests/unit/cr-551-header-roster-tooltips-and-scrollbars.test.ts` | frameLoop (non-pure), keepTooltipsInside (non-pure), tooltipElement (non-pure) | - | FR-041, FR-051, T-028 |
+| `tests/unit/cr-551-header-roster-tooltips-and-scrollbars.test.ts` | frameLoop (non-pure), keepTooltipsInside (non-pure), tooltipElement (non-pure), tooltipMarksOf (pure) | - | FR-041, FR-051, T-028 |
 | `tests/unit/cr-551-monochrome-swatches.test.ts` | frameLoop (non-pure) | - | T-016, T-294 |
 | `tests/unit/cr-551-plan-dates-delay-mark-chevron-and-old-documents.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-002, FR-013, FR-093, FR-094, T-012a, T-251, T-273 |
 | `tests/unit/cr-551-probe-real-app.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-006, FR-051, FR-055, T-016, T-020, T-023d, T-078, T-103, T-206 |
@@ -147,7 +147,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-618-same-day-links-hold.test.ts` | documentFromJson (pure) | yes | FR-011, FR-131, T-310, T-311, T-312, T-313, T-314, T-315, T-316, T-317 |
 | `tests/unit/cr-621-a-window-answers-its-title-band-and-edges.test.ts` | windowPartAt (semi-pure-mutable), windowPartOf (pure) | - | T-337 |
 | `tests/unit/cr-622-the-copyright-link.test.ts` | linkElement (non-pure) | - | FR-069, FR-073 |
-| `tests/unit/cr-624-a-rested-hint-names-its-holder.test.ts` | anchorKey (pure), baselineHint (pure), deadlineHint (pure), guideCursorLabelOf (pure), keepTooltipsInside (non-pure), regionsFromScreen (pure), tooltipElement (non-pure), tooltipsFromScreenView (pure) | - | T-023d |
+| `tests/unit/cr-624-a-rested-hint-names-its-holder.test.ts` | anchorKey (pure), baselineHint (pure), deadlineHint (pure), guideCursorLabelOf (pure), keepTooltipsInside (non-pure), regionsFromScreen (pure), tooltipElement (non-pure), tooltipMarksOf (pure), tooltipsFromScreenView (pure) | - | T-023d |
 | `tests/unit/cr-628-the-branding-seat.test.ts` | appHeaderStyle (pure), brandingPlaceOf (pure), chromeScaledPx (pure), fillAppHeader (non-pure), themeStyle (pure) | - | 16 rows |
 | `tests/unit/cr-631-parent-task-resolutions-and-arrows.test.ts` | diagnoseDelay (pure), emptySelection (pure), parentTaskResolutionsOf (pure), selectionWith (pure), workingCalendarOf (pure) | yes | FR-135, T-318 |
 | `tests/unit/cr-631-wbs-parent-hits-and-hands.test.ts` | advanceScreenSession (pure), armedByEntry (pure), commandFromInput (pure), emptySelection (pure), grabSizesOf (pure), isParentPickingCtrlClick (pure), itemAtPointer (untagged), itemsInMarquee (pure), noticeReasonOfRefusals (pure), parentTaskResolutionsOf (pure), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | FR-135, T-023a, T-023b, T-023c, T-023d, T-351 |
@@ -185,17 +185,17 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-851-a-group-name-the-ruler-step-no-label-position-and-two-fit-writes.test.ts` | commandFromInput (pure), documentFromJson (pure), rulerTierOf (pure) | yes | FR-017, FR-109, T-016, T-052, T-108, T-201 |
 | `tests/unit/cr-851-show-mode-screen-presses.test.ts` | installAgentApi (non-pure) | - | FR-031, T-328 |
 | `tests/unit/cr-851-typed-lag-text-in-the-properties-panel.test.ts` | - | - | FR-009, T-016, T-375 |
-| `tests/unit/cr-870-the-settled-spec-values-meet-the-code.test.ts` | answersAtPointerOf (non-pure), belowReadoutPlace (pure), decodedDocument (pure), delayDiagnosticsReportFromWindow (pure), delayDiagnosticsReportMarkdownOf (pure), documentFromMspdi (pure), familyPointedIn (pure), pressedPointerShapeOf (non-pure), showPointTip (non-pure), tooltipElement (non-pure), underPointerHoldOf (non-pure) | - | FR-009, FR-080, UC-004, UC-007, UC-009, UC-010, UC-015, T-233 |
+| `tests/unit/cr-870-the-settled-spec-values-meet-the-code.test.ts` | answersAtPointerOf (non-pure), belowReadoutPlace (pure), decodedDocument (pure), delayDiagnosticsReportFromWindow (pure), delayDiagnosticsReportMarkdownOf (pure), documentFromMspdi (pure), familyPointedIn (pure), pressedPointerShapeOf (non-pure), showPointTip (non-pure), tooltipElement (non-pure), tooltipMarksOf (pure), underPointerHoldOf (non-pure) | - | FR-009, FR-080, UC-004, UC-007, UC-009, UC-010, UC-015, T-233 |
 | `tests/unit/cr-873-the-watermark-opacity-follows-the-theme.test.ts` | geometryFromLayout (pure), layoutFromSchedule (pure), regionsFromScreen (pure), svgFromSchedule (pure), watermarkSvg (pure) | yes | 8 rows |
 | `tests/unit/cr-884-the-help-version-line.test.ts` | - | - | FR-038, FR-069 |
 | `tests/unit/cr-886-only-a-button-a-key-answers-bolds-its-first-letter.test.ts` | confirmationAnswerElement (non-pure), confirmationFromSession (pure), openModalFromSession (pure) | - | 4 rows |
 | `tests/unit/cr-889-copy-takes-the-visible-selection.test.ts` | editDocument (pure) | yes | T-103, T-266, T-308 |
 | `tests/unit/cr-890-mark-agent-api-link.test.ts` | markAgentApiLink (non-pure) | - | 1 rows |
 | `tests/unit/cr-891-a-press-is-carried-as-a-field-commit.test.ts` | commitOnPress (non-pure), letGoOnChange (non-pure), markChosen (non-pure) | - | 4 rows |
-| `tests/unit/cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test.ts` | colorFieldElements (non-pure), forgetClosedCustomColor (non-pure), forgetCustomColor (non-pure), swatchFieldElements (non-pure) | - | FR-041 |
+| `tests/unit/cr-891-the-color-fields-are-drawn-by-a-unit-of-their-own.test.ts` | colorFieldElements (non-pure), fieldMarksOf (pure), forgetClosedCustomColor (non-pure), forgetCustomColor (non-pure), swatchFieldElements (non-pure) | - | FR-041 |
 | `tests/unit/cr-892-imps-2051-a-scroll-lays-out-nothing.test.ts` | documentLayoutOf (pure), drawnPictureHoldOf (non-pure), emptySelection (pure), layoutFromSchedule (pure), layoutInView (pure), regionsFromScreen (pure) | - | 3 rows |
 | `tests/unit/cr-892-imps-2055-the-part-under-the-pointer-is-read-at-the-next-paint.test.ts` | atNextPaint (non-pure), frameValuesHoldOf (non-pure), owePartReread (non-pure) | - | NFR-002, NFR-003, NFR-014 |
-| `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | fillTaskGroupTitleTree (non-pure) | - | NFR-002 |
+| `tests/unit/cr-892-imps-2058-the-task-group-title-tree-moves-its-rows.test.ts` | fillTaskGroupTitleTree (non-pure), taskGroupTitleTreeHoldsOf (pure) | - | NFR-002 |
 | `tests/unit/cr-892-imps-2065-the-diagnosis-index-is-built-once.test.ts` | diagnoseDelay (pure), proposeDelayFixes (pure), workingCalendarOf (pure) | yes | NFR-016 |
 | `tests/unit/cr-893-imps-2066-the-delay-report-stays-the-same.test.ts` | diagnoseDelay (pure), proposeDelayFixes (pure), workingCalendarOf (pure) | yes | FR-130, FR-155, NFR-016 |
 | `tests/unit/cr-893-imps-2067-2071-one-diagnosis-builds-and-reads-once.test.ts` | diagnoseDelay (pure), workingCalendarOf (pure), workingSpansReader (pure) | yes | NFR-016 |
@@ -244,7 +244,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/dfc-991-the-task-group-boxes-are-measured-by-the-renderer.test.ts` | - | - | FR-098, T-064 |
 | `tests/unit/document-model.test.ts` | DaySpanTooWide (class), NoWorkingDayReached (class), advanceScreenSession (pure), advancedStamp (pure), blankTaskStyle (pure), clampedSettings (pure), compareDays (pure), dateFromWorkingDays (pure), dayOf (pure), delayWorkingDays (pure), documentViolations (pure), emptyHistory (pure), emptySelection (pure), escapeContextOf (pure), escapeTarget (pure), historyWithStep (pure), isDelayed (pure), isSelected (pure), isStampMatched (pure), isWorkingDay (pure), lastPicked (pure), nextStep (pure), planActualState (pure), previousStep (pure), selectionOfAll (pure), selectionWith (pure), selectionWithout (pure), stepCount (pure), textOfDay (pure), workingCalendarOf (pure), workingDaysBetween (pure) | - | FR-010, FR-023, FR-031, FR-046, FR-054, FR-063, FR-101, T-019a, T-021b, T-052, T-202, T-209, T-214, T-280 |
 | `tests/unit/edit-calendar.test.ts` | blankTaskStyle (pure), calendarDraftOf (pure), editCalendar (pure), planDocumentChange (pure), undoEdit (pure) | yes | FR-011, FR-012, FR-054, FR-063, FR-088, FR-300, T-027, T-067, T-108, T-209 |
-| `tests/unit/ez-2-tooltip-one-line-inside-the-window.test.ts` | keepTooltipsInside (non-pure), tooltipElement (non-pure) | - | FR-092, T-206 |
+| `tests/unit/ez-2-tooltip-one-line-inside-the-window.test.ts` | keepTooltipsInside (non-pure), tooltipElement (non-pure), tooltipMarksOf (pure) | - | FR-092, T-206 |
 | `tests/unit/fr-001-fr-083-the-toggle-and-the-drag.test.ts` | advanceScreenSession (pure), commandFromInput (pure), emptySelection (pure), frameLoop (non-pure), geometryFromLayout (pure), layoutFromSchedule (pure), pressedRowOf (pure), regionsFromScreen (pure), screenEventFromInput (pure), selectionOfAll (pure) | - | FR-001, FR-029, FR-031, FR-038, FR-076, FR-083, FR-091, FR-161, T-012, T-016, T-023a, T-023b, T-023c, T-109, T-206, T-233 |
 | `tests/unit/fr-006-panel-fields-drawn.test.ts` | domScreenSurface (non-pure) | - | FR-006, FR-008, FR-038, FR-039, FR-052, FR-072, FR-093, NFR-007, T-016, T-103, T-109, T-201, T-202, T-206, T-225, T-305 |
 | `tests/unit/fr-006-panel-typography.test.ts` | domScreenSurface (non-pure) | - | FR-006, FR-023, FR-029, FR-039, FR-072, FR-083, NFR-007, T-016, T-103, T-202, T-206, T-215, T-305 |
@@ -341,7 +341,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/t-461-the-depth-of-the-hierarchy.test.ts` | documentFromJson (pure), documentFromMspdi (pure), jsonFromDocument (pure), mspdiFromDocument (pure) | yes | T-461 |
 | `tests/unit/t-681-the-manner-of-telling-a-person.test.ts` | confirmationFromSession (pure), installAgentApi (non-pure), reasonSurfaceWords (pure) | - | FR-076, T-233, T-234, T-681 |
 | `tests/unit/t-727-a-left-exit-route-is-the-mirrored-rule.test.ts` | - | - | FR-009, T-222, T-727 |
-| `tests/unit/uf-105-fill-task-group-title-tree.test.ts` | fillTaskGroupTitleTree (non-pure) | - | FR-098 |
+| `tests/unit/uf-105-fill-task-group-title-tree.test.ts` | fillTaskGroupTitleTree (non-pure), taskGroupTitleTreeHoldsOf (pure) | - | FR-098 |
 | `tests/unit/uf-123-session-effects.test.ts` | runSessionEffects (non-pure), unwiredEffect (pure) | - | FR-088, FR-156, FR-157, T-280, T-286, T-289, T-290, T-292, T-293 |
 | `tests/unit/uf-161-an-unmoved-view-hands-back-the-same-settings.test.ts` | heldViewPlaceOf (non-pure), isSameSettingsApartFrom (pure), regionsFromScreen (pure) | - | 3 rows |
 | `tests/unit/uf-165-png-or-notice.test.ts` | pngOrNotice (non-pure) | - | FR-025, FR-080, T-233 |
@@ -715,6 +715,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-915-rs-105-pv-1-imps-738-startup-notice-actual-start-and-four-zones.test.ts` | 6 | FR-065, FR-158 | - | T-350 | NT-4, OP-6, PV-1, RS-51, RS-105, S-482, S-575 | - | - | - | - |
 | `tests/contract/cr-915-wave-b-lines-clear-of-markers-and-labels.contract.test.ts` | 13 | FR-043, FR-049, FR-080 | - | T-222, T-273 | AS-2, LP-7, RP-1, RP-4, S-34, S-302, ZO-3 | - | - | - | - |
 | `tests/contract/cr-916-grs-relay-reconnects-within-a-minute-and-names-the-ai.contract.test.ts` | 24 | - | VT-2 | T-286 | AG-12, ED-2, NT-3, RS-90, RS-105, RS-106, RS-107 | - | - | - | - |
+| `tests/contract/cr-918-imps-764-a-zoned-date-time-from-mspdi.test.ts` | 12 | FR-021 | - | - | EX-4 | - | - | - | - |
 | `tests/contract/cr-918-w2-a-saved-document-opens-after-the-settings-names-change.contract.test.ts` | 5 | - | - | - | K-67, K-77, K-83, K-84, K-110, K-122, K-123, K-141, K-142, K-144, K-145 | - | - | - | - |
 | `tests/contract/cr-918-w4b-a-carried-element-follows-the-row-before-a-deleted-one.test.ts` | 22 | FR-021, FR-023, FR-031, FR-032 | - | T-050 | AT-187, CD-1, CD-2, CD-5, CD-6, CD-7, DF-3, MR-4 | - | - | - | - |
 | `tests/contract/cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test.ts` | 22 | - | - | T-108, T-331, T-371, T-400, T-749 | AG-12, AG-15, AM-3, AM-19, AV-2, AV-3, AV-5, AV-7, AV-16, AV-17, AV-18, AV-19, AV-20, AV-22, AV-39, AV-40, AV-41, AV-42, AV-43, UK-1, UK-13 | - | - | - | - |

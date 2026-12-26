@@ -260,10 +260,10 @@ export function windowFocusOf(marks: readonly string[], wordFieldAttribute: stri
 
 export type PaintRead = () => (() => void) | void
 
+// Why: module-wide (RVF-51): one batch per frame clock, which every surface shares; a paint runs the reads, then their writes.
 const paintReadsOf = new WeakMap<object, PaintRead[]>()
 
 // Spec: IMPS-2055, IMPS-2061
-// Why: the next paint runs every read, then the writes they return; a host with none runs both at once.
 /** @purity non-pure */
 export function atNextPaint(read: PaintRead): void {
   const raf = globalThis.requestAnimationFrame
