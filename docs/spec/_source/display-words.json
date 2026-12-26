@@ -7078,10 +7078,10 @@
    }
   },
   {
-   "part": "wall",
+   "part": "diagnosisBlocker",
    "text": {
-    "ja": "{wall}: {cause}",
-    "en": "{wall}: {cause}"
+    "ja": "{diagnosisBlocker}: {cause}",
+    "en": "{diagnosisBlocker}: {cause}"
    }
   },
   {
@@ -7168,13 +7168,6 @@
    "text": {
     "ja": "未着手なのに中断または再開の日を持つ",
     "en": "Not started but has a stop or resume date"
-   }
-  },
-  {
-   "specTableRowId": "VC-8",
-   "text": {
-    "ja": "実績終了があるのに再開の日が有効",
-    "en": "An actual finish but the resume date is still valid"
    }
   },
   {
@@ -7450,14 +7443,14 @@
    }
   },
   {
-   "part": "deleteLinkBetween",
+   "part": "deleteDependencyBetween",
    "text": {
     "ja": "{predecessor} → {successor} を消す",
     "en": "Delete {predecessor} → {successor}"
    }
   },
   {
-   "part": "keepThisLink",
+   "part": "keepDependencyDeleteDuplicates",
    "text": {
     "ja": "依存線を残す",
     "en": "Keep the Dependency Line"
@@ -7471,14 +7464,14 @@
    }
   },
   {
-   "part": "clearPauseValues",
+   "part": "clearSuspensionValues",
    "text": {
     "ja": "中断の値を外す",
     "en": "Clear the Stop and Resume Dates"
    }
   },
   {
-   "part": "markAsStarted",
+   "part": "markStarted",
    "text": {
     "ja": "着手したことにする",
     "en": "Mark as Started"
@@ -7492,7 +7485,7 @@
    }
   },
   {
-   "part": "finishChildrenOnParentFinish",
+   "part": "finishChildrenAtParentActualFinish",
    "text": {
     "ja": "未完了の子をすべて親の実績終了日で完了にする",
     "en": "Finish Every Unfinished Child on the Parent Task's Actual Finish"
@@ -7506,7 +7499,7 @@
    }
   },
   {
-   "part": "finishPredecessorsOnMilestoneDate",
+   "part": "finishPredecessorsAtMilestoneActualFinish",
    "text": {
     "ja": "未完了の先行をすべてマイルストーンの日で完了にする",
     "en": "Finish Every Unfinished Predecessor on the Milestone's Date"
@@ -7520,7 +7513,7 @@
    }
   },
   {
-   "part": "deleteLink",
+   "part": "deleteDependency",
    "text": {
     "ja": "依存線を消す",
     "en": "Delete the Dependency Line"
@@ -7534,14 +7527,14 @@
    }
   },
   {
-   "part": "markAsFinished",
+   "part": "markFinished",
    "text": {
     "ja": "完了にする",
     "en": "Mark as Finished"
    }
   },
   {
-   "part": "markAsStillInProgress",
+   "part": "markStillInProgress",
    "text": {
     "ja": "まだ作業中とする",
     "en": "Mark as Still in Progress"

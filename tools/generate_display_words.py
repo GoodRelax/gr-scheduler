@@ -575,7 +575,7 @@ DELAY_REPORT_MARKDOWN_PARTS = ('documentName', 'madeAt', 'filter', 'none')
 DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
                              'bottleneckPath', 'late', 'settled',
                              'settledWhenTimeShown',
-                             'finding', 'wall', 'missingActual',
+                             'finding', 'diagnosisBlocker', 'missingActual',
                              'milestoneAchieved', 'parentProgressOutside',
                              'parentProgressOutsideWhenTimeShown',
                              'proposal')
@@ -608,15 +608,15 @@ DELAY_FIX_PARTS = ('fixCount', 'humanCounter', 'automatic', 'choose',
                    # The words of the choices of table T-373's choose rows
                    # (JDG-1950), one per distinct choice word: FA-1, FA-3,
                    # FA-4 (twice, told apart by the date), FA-7, FA-9, FA-14,
-                   # FA-15 and FA-16 (deleteLink), FA-20, FA-23. FA-25 offers
+                   # FA-15 and FA-16 (deleteDependency), FA-20, FA-23. FA-25 offers
                    # none since CR-863.
-                   'deleteLinkBetween', 'keepThisLink', 'setPlannedDate',
-                   'clearPauseValues', 'markAsStarted',
-                   'clearParentActualFinish', 'finishChildrenOnParentFinish',
-                   'clearMilestoneActuals', 'finishPredecessorsOnMilestoneDate',
-                   'moveSuccessorToEarliestDate', 'deleteLink',
-                   'moveStatusDateToActual', 'markAsFinished',
-                   'markAsStillInProgress',
+                   'deleteDependencyBetween', 'keepDependencyDeleteDuplicates', 'setPlannedDate',
+                   'clearSuspensionValues', 'markStarted',
+                   'clearParentActualFinish', 'finishChildrenAtParentActualFinish',
+                   'clearMilestoneActuals', 'finishPredecessorsAtMilestoneActualFinish',
+                   'moveSuccessorToEarliestDate', 'deleteDependency',
+                   'moveStatusDateToActual', 'markFinished',
+                   'markStillInProgress',
                    # The three headings table T-346's RW-20 puts after the Fix
                    # Log columns in the .tsv (CR-813).
                    'tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid',
@@ -1049,7 +1049,10 @@ def roster():
         'delayReportAspects': [row[0] for table in DELAY_ASPECT_TABLES
                                for row in table_rows(REL_REQUIREMENTS,
                                                      DELAY_ASPECT_ROW, table)
-                               if row[0] not in DELAY_ASPECTS_WITH_OWN_WORDS],
+                               # CR-919 retired VC-8 (JDG-4786): its name and
+                               # layer cells hold RETIRED_ROW_MARK, so no word.
+                               if row[0] not in DELAY_ASPECTS_WITH_OWN_WORDS
+                               and not row[1].startswith(RETIRED_ROW_MARK)],
         'delayReportWalls': [row[0] for row in
                              table_rows(REL_REQUIREMENTS, DELAY_WALL_ROW,
                                         DELAY_WALL_TABLE)],

@@ -411,7 +411,7 @@ function reasonText(row: DelayReportRow, language: DisplayLanguage, times: Shown
   switch (reason.kind) {
     case 'unreliable': {
       const findings = reason.findings.map((one) => findingText(one, language, times))
-      const walls = reason.walls.map((one) => filled(word('wall'), { wall: rowWordOf(WALL_WORDS, blockerRowOf(one.row), language), cause: one.causeName }))
+      const walls = reason.walls.map((one) => filled(word('diagnosisBlocker'), { diagnosisBlocker: rowWordOf(WALL_WORDS, blockerRowOf(one.row), language), cause: one.causeName }))
       return [...findings, ...walls].join(WORD_JOIN)
     }
     case 'bottleneck': {
@@ -979,18 +979,11 @@ function fixColumnWordOf(column: string, language: DisplayLanguage): string {
 }
 
 // Spec: FM-8, T-373, AV-37
-// Why: a word part differs from the choice word only where AV-37 renamed the act (JDG-4475); deleteDependency reads
-// "Delete A -> B" among the lines of a dependency loop (FA-1) and "Delete the Dependency Line" elsewhere.
-const FIX_WORD_PART_OF_CHOICE: Readonly<Partial<Record<DelayFixChoiceWord, string>>> = {
-  deleteDependency: 'deleteLink', keepDependencyDeleteDuplicates: 'keepThisLink', clearSuspensionValues: 'clearPauseValues',
-  markStarted: 'markAsStarted', finishChildrenAtParentActualFinish: 'finishChildrenOnParentFinish',
-  finishPredecessorsAtMilestoneActualFinish: 'finishPredecessorsOnMilestoneDate', markFinished: 'markAsFinished',
-  markStillInProgress: 'markAsStillInProgress',
-}
-
+// Why: the word keys are the AV-37 actions (CR-919); deleteDependency reads "Delete A -> B" among the lines of a
+// dependency loop (FA-1), its second key, and "Delete the Dependency Line" elsewhere.
 /** @purity pure */
-function fixWordPartOf(word: DelayFixChoiceWord, findingReason: FindingReason): string {
-  return word === 'deleteDependency' && findingReason === 'dependencyCycle' ? 'deleteLinkBetween' : FIX_WORD_PART_OF_CHOICE[word] ?? word
+function fixWordPartOf(action: DelayFixChoiceWord, findingReason: FindingReason): string {
+  return action === 'deleteDependency' && findingReason === 'dependencyCycle' ? 'deleteDependencyBetween' : action
 }
 
 // Spec: FM-8, T-373
