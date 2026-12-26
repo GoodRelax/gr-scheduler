@@ -149,7 +149,7 @@ export function isFieldFocusWanted(hands: FieldEntryHands): boolean {
 
 // Spec: IF-9, T-292
 /** @purity non-pure */
-export function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues | null): void {
+export function drainFieldEditNotices(hands: Pick<FieldEntryHands, 'screen' | 'sendToSession'>, frame: FrameValues | null): void {
   if (hands.screen === undefined) return
   for (const notice of hands.screen.surface.readFieldEditNotices?.() ?? []) {
     hands.sendToSession(fieldEditEventOf(notice), frame)
@@ -158,7 +158,7 @@ export function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues
 
 // Spec: IN-5a
 /** @purity non-pure */
-export function noteChoiceMoved(hands: FieldEntryHands, frame: FrameValues | null): void {
+export function noteChoiceMoved(hands: Pick<FieldEntryHands, 'sendToSession'>, frame: FrameValues | null): void {
   hands.sendToSession(CHOICE_MOVED, frame)
   hands.sendToSession(FIELD_FOCUS_WITHDRAWN, frame)
 }

@@ -165,6 +165,7 @@ function endpoint(over: Shell = shell(), withholdScene = false): Endpoint {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: 'the contract test for IF-7',
     schemaVersion: startupTemplate.grsJsonVersion,

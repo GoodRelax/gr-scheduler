@@ -34,6 +34,10 @@ const PINNED_TASK_GROUPS_LEAVE_NO_ROOM_REASON: NoticeReason = 'RS-66'
 
 type SearchJumpCell = NonNullable<ScreenPart['searchJumpTarget']>
 
+type JumpLandingHands = Pick<FrameLoopHands, 'readHeld' | 'sendToSession' | 'writeDocument'>
+
+type SearchJumpHands = JumpLandingHands & Pick<FrameLoopHands, 'raiseNotice'>
+
 // Spec: SJ-1, IN-1
 /** @purity pure */
 export function searchJumpOnRelease(input: HumanInput, press: PointerPress | null, on: ScreenPart | null): SearchJumpCell | null {
@@ -87,7 +91,7 @@ interface ReportBeforeJump {
 // Spec: T-332, SJ-0, SJ-2, SJ-3, SJ-4, SJ-5, SJ-6, SJ-8, SJ-10, UN-20, IMPS-630, IMPS-632, IMPS-637
 // Why: placed on this picture; a target this picture does not draw is placed again on the picture its reveal draws (SJ-5).
 /** @purity non-pure */
-export function jumpToSearchHit(hands: FrameLoopHands, cell: SearchJumpCell | null, frame: FrameValues, report: ReportBeforeJump): void {
+export function jumpToSearchHit(hands: SearchJumpHands, cell: SearchJumpCell | null, frame: FrameValues, report: ReportBeforeJump): void {
   if (cell === null) return
   const viewWrites = cell.kind === 'task' ? report.jumpViewWrites(cell.taskUid) : []
   if (report.windows.report()?.shown === 'maximized') report.answerReportEntry(REPORT_RESTORE_ENTRY, null)
@@ -115,7 +119,7 @@ function jumpLandingOf(cell: NonNullable<ScreenPart['searchJumpTarget']>) {
 // Spec: SJ-5, SJ-6, SJ-7, SJ-8, SJ-10, AM-16
 // Why: asked again on the picture after the jump; a target the first picture did not draw is placed now (SJ-5).
 /** @purity non-pure */
-function landJump(hands: FrameLoopHands, owed: OwedJump, frame: FrameValues): boolean {
+function landJump(hands: JumpLandingHands, owed: OwedJump, frame: FrameValues): boolean {
   const { target, isPlacedAgain } = owed
   const document = hands.readHeld().document
   const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupArea, searchHitOf(document.scheduleData, target).taskGroupId)
@@ -134,7 +138,7 @@ interface OwedJump {
 
 interface JumpLandingHold {
   readonly owe: (target: SearchJumpCell, isPlacedAgain: boolean) => void
-  readonly land: (hands: FrameLoopHands, frame: FrameValues) => boolean
+  readonly land: (hands: JumpLandingHands, frame: FrameValues) => boolean
   readonly rippleOf: (
     screen: ScreenSession['screen'], layout: ScheduleLayout, geometry: FrameValues['geometry'], regions: ScreenRegions,
   ) => ScreenViewReadings['jumpRipple']
