@@ -1484,10 +1484,17 @@ section "107 a decided ruling that nothing applies, and every mark that hides on
 # mark, an old name of ruling-application-decided-names.tsv, and an expired
 # 据置き review finding. The only relief is ruling-application-waivers.tsv,
 # each row with a reason and an expiry. MEASURED 2026-12-26 on e2f13ed7:
-# 731 rows read 指示; 896 findings with 26 decided names (landed-cr 465 on 421 rows, undeclared-cr
-# 57, no-applier 251, provisional 15, old-name 92, deferral-expired 16).
+# 794 rows read (731 指示, 2 with 指示 after another word, 61 that say 適用済
+# or 仕様に適用済 and then what is left); 1119 findings with 26 decided names
+# (landed-cr 464, undeclared-cr 113, no-applier 260, provisional 15, old-name
+# 251 now that tests/ is read, deferral-expired 16).
 # MEASURED by breaking it (--self-test): one violation of each kind goes red,
 # each clean case stays green, and a finding reds again once its waiver goes.
+# The nine holes PR 176's verification found (an open CR with no file or a
+# far due date, a CR listed twice, 「適用済 —— ⚠️ コードはまだ」, 指示 after
+# another word, a backquoted 指示, 着地しない in a later sentence, a waiver
+# written in the future, an old name in tests/, 未適用 in Japanese) are in the
+# scratch tree; the version before the fix left all nine green there.
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-unapplied-rulings.py --self-test || failed
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-unapplied-rulings.py || failed
 

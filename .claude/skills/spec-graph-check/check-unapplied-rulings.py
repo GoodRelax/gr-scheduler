@@ -12,31 +12,46 @@ name CR-857. Nothing read those rows: check 43 counts 未着地 only, and check
 carried `xProvisional` notes reading "final, not applied yet", and nothing
 went red for them either.
 
+WHICH RULING ROWS ARE READ (open_rows): a row whose state begins with 指示
+(after **, ⭐, ⚠️ or a backquote); a row whose current state says 「指示 ——」
+after another word; and a row that says 仕様に適用済 or 一部適用, or says
+適用済 and then names what is left (「⚠️ コードはまだ」「残りは」「が当てる」).
+The text after 「旧の状態」 is history and is not read. A CR named in the past
+tense (「CR-851 が当てた分の残りを CR-912 が当てる」) is history too: the row
+waits on CR-912 only.
+
 WHAT GOES RED, one finding per line, each with its kind:
 
-  landed-cr       a ruling reads 指示 and names a CR that
+  landed-cr       a ruling that is read waits on a CR that
                   ruling-application-cr-states.tsv calls landed or withdrawn.
                   The CR is done, so the row is either applied (write the
                   state it reached) or orphaned (hand it to a CR that is open).
-  undeclared-cr   a ruling reads 指示 and names a CR that the CR states file
+  undeclared-cr   a ruling that is read waits on a CR that the CR states file
                   does not list. Nobody has said whether that CR is still open.
   cr-overdue      the CR states file lists a CR as open past its due date.
-  no-applier      a ruling reads 指示 and names no CR, and its state is not a
-                  standing order (着地しない / 毎回守る). 「各席が当てる」 or
+  no-applier      a ruling that is read names no CR, and the first sentence of
+                  its state is not a standing order (着地しない / 毎回守る).
+                  「各席が当てる」 or
                   「後の CR が当てる」 names nobody who can be asked.
   provisional     a manuscript under docs/spec/_source still holds an
                   `xProvisional` item, or src/ or docs/spec/_source holds the
-                  words "not applied yet". A decided-but-not-applied mark is
+                  words "not applied yet", 未適用, 未反映 or 「裁定 … 当てていない」.
+                  A decided-but-not-applied mark is
                   a debt with no date.
   old-name        a name that ruling-application-decided-names.tsv says was
-                  replaced still appears where that row says to look.
+                  replaced still appears where that row says to look (by
+                  default src/, docs/spec/ and tests/; the alpha converter's
+                  tests read the alpha names on purpose and are skipped).
   deferral-expired a review finding (an `RVF-` row under docs/review/) whose
                   response is 据置き and whose state is open has passed the
                   date in its 期限 column (rule 07, appendix A: 期限までに直せ
                   なければ仕分け直す).
-  roster          a row of one of the three files above is malformed: an open
-                  CR without a due date, a landed CR without evidence, a name
-                  row without a ruling, a waiver without a reason or a date.
+  roster          a row of one of the three files above is malformed: a CR with
+                  no file under change-request/, a CR listed twice (the closed
+                  state wins), an open CR without the date its row was written
+                  or due more than 60 days after it, a landed CR without
+                  evidence, a name row without a ruling, a waiver without a
+                  reason or a date, or written after today.
   waiver-expired  a waiver's date has passed.
   waiver-unused   a waiver matches no finding: delete it.
 
@@ -45,6 +60,19 @@ back. Each row names the finding by kind and subject, says why in words, and
 carries an expiry date (YYYY-MM-DD, at most 60 days after the row is written
 -- the check reds a longer one). There is no baseline count: a count lets a
 new finding hide behind an old one that was fixed.
+
+NOT COVERED (no finding; check by hand):
+  - 対象不明 rows (5 on 2026-12-26): what the ruling asks for is unknown, so no
+    CR can apply it. The Integrator closes them or asks the owner.
+  - A 適用済 row that says nothing about what is left: the check cannot tell
+    whether the claim is true. Check 43 proves the IDs it names exist; the
+    sampling of 適用済 rows (b-unapplied-rulings/applied-sample.tsv) is the
+    stand-in.
+  - Whether an open CR really applies the ruling: the check sees the CR's
+    file and its due date, not its text. Check 80 asks the CR to cite the row.
+  - A remainder said in other words than まだ・残る・残り・が当てる.
+⚠️ The result moves with the date: cr-overdue, waiver-expired and
+deferral-expired can turn red on a morning when nothing was committed.
 
 TODAY is the UTC date of the run; `--today YYYY-MM-DD` replaces it (the
 self-test uses it).
@@ -73,16 +101,31 @@ NAMES = '.claude/skills/spec-graph-check/ruling-application-decided-names.tsv'
 WAIVERS = '.claude/skills/spec-graph-check/ruling-application-waivers.tsv'
 SOURCE_JSON = 'docs/spec/_source'
 REVIEWS = 'docs/review'
-DEFAULT_NAME_PATHS = ['src/**/*.ts', 'src/**/*.json', 'docs/spec/**/*.md', 'docs/spec/**/*.json']
+DEFAULT_NAME_PATHS = ['src/**/*.ts', 'src/**/*.json', 'docs/spec/**/*.md', 'docs/spec/**/*.json', 'tests/**/*.ts']
+# The alpha converter reads the alpha names on purpose: its tests feed them in.
+NAME_PATHS_SKIPPED = ('docs/spec/output/', 'tests/unit/grs-json-converter/', 'tests/grs-json-converter/')
+CR_FILES = 'change-request'
 NOT_APPLIED_PATHS = ['src/**/*.ts', 'src/**/*.json', 'docs/spec/_source/**/*.json']
 WAIVER_LONGEST_DAYS = 60
 SHOWN_PER_KIND = 12
 
 ROW = re.compile(r'^\| (JDG-\d+) \|')
 CR_ID = re.compile(r'CR-(\d+)')
-STANDING = re.compile(r'着地しない|毎回守る')
+STANDING = re.compile(r'着地しない(?!とは|かも|わけ)|毎回守る')
+DECORATION = re.compile(r'^[\s*⭐⚠️`]+')
+# 「旧の状態: 指示 —— …」 keeps the history of the row; nothing after it is read.
+HISTORY = re.compile(r'旧の状態|元の状態|前の状態')
+OPEN_INSIDE = re.compile(r'指示`?\s*[—-]')
+PARTIAL_WORDS = ('仕様に適用済', '一部適用')
+# The words that say part of a ruling is still waiting, behind a state that says it was applied.
+REMAINDER = re.compile(u'\u26a0\ufe0f?\\s*(?![\ufe0f（])[^。⭐]*?(?:まだ|残る|残り|が当てる)'
+                       r'|(?:コード|実装|試験|生成物|コメント)[^。]{0,40}?(?:は|が)?(?:まだ|残る)'
+                       r'|が当てる|残りは|が残る(?=[。、（(]|$)|残っている')
+# A CR named in the past tense (「CR-851 が当てた分」) is the history of the row, not the one that applies it.
+PAST_CR = re.compile(r'CR-(\d+)[`」）)\s]*(?:(?!当てる|CR-)[^。、]){0,12}?(?:当てた|着地した|取り込んだ|入れた|入った)')
 DATE = re.compile(r'^(\d{4})-(\d{2})-(\d{2})$')
-NOT_APPLIED = re.compile(r'not applied yet', re.IGNORECASE)
+NOT_APPLIED = re.compile(r'not applied yet|未適用|未反映'
+                         r'|(?:裁定|決定|決めた)[^。]{0,20}?(?:まだ)?当てていない', re.IGNORECASE)
 KINDS = ['landed-cr', 'undeclared-cr', 'cr-overdue', 'no-applier', 'provisional', 'old-name',
          'deferral-expired', 'roster', 'waiver-expired', 'waiver-unused']
 
@@ -141,20 +184,71 @@ def state_of(line):
 
 
 def open_rows(text):
-    """[(ruling id, line number, state)] of every row whose state cell begins with 指示."""
+    """[(ruling id, line number, the clause that names the applier, how the row was read)].
+
+    A row is read when its state still waits on somebody:
+      指示      the state begins with 指示 (after **, ⭐, ⚠️ or a backquote);
+      inside    another word comes first, but the current state says 「指示 ——」
+                (「答えた —— … 指示 —— CR-754 が当てる」);
+      partial   the state says 仕様に適用済 or 一部適用, or says 適用済 (or any
+                other word but 覆された and 未着地) and then names what is left
+                (「適用済 —— … ⚠️ コードはまだ」).
+    Everything after 「旧の状態」 is history and is not read. 覆された rows are
+    not read (the later ruling has its own row), nor 未着地 rows (check 43).
+    """
     found = []
     for number, line in enumerate(text.split('\n'), 1):
         head = ROW.match(line)
         if not head:
             continue
-        state = state_of(line)
-        if state.lstrip('*⭐⚠️ ').startswith('指示'):
-            found.append((head.group(1), number, state))
+        state = DECORATION.sub('', state_of(line))
+        current = HISTORY.split(state)[0]
+        if current.startswith('指示'):
+            found.append((head.group(1), number, current, '指示'))
+            continue
+        if current.startswith('覆された') or current.startswith('未着地') or current.startswith('一部未着地'):
+            continue
+        inside = list(OPEN_INSIDE.finditer(current))
+        if inside:
+            found.append((head.group(1), number, current[inside[-1].start():], 'inside'))
+        elif current.startswith(PARTIAL_WORDS):
+            found.append((head.group(1), number, current, 'partial'))
+        else:
+            left = REMAINDER.search(current)
+            if left:
+                found.append((head.group(1), number, current, 'partial'))
     return found
 
 
-def cr_states(root, findings):
-    """{CR number: (state, due date or None)}; malformed rows become roster findings."""
+def appliers(clause):
+    """The CR numbers a clause hands the ruling to: the ones it names in the present
+    tense, or, when it names none that way, every CR it names (「同書の 8 節の波が当てる」
+    points back at the CR named before it)."""
+    past = set(PAST_CR.findall(clause))
+    every = list(dict.fromkeys(CR_ID.findall(clause)))
+    present = [cr for cr in every if cr not in past]
+    if present:
+        return present
+    if past:
+        # A CR named both in the past and the present tense is caught by `present`.
+        return every
+    return []
+
+
+def standing(clause):
+    """True when the first sentence after the state word says the ruling never lands."""
+    body = re.sub(r'^指示`?\s*[—-]*\s*', '', clause)
+    return bool(STANDING.search(body.split('。')[0]))
+
+
+def cr_states(root, findings, today):
+    """{CR number: (state, due date or None)}; malformed rows become roster findings.
+
+    An open CR names the date its row was written, and its due date falls at most
+    WAIVER_LONGEST_DAYS after that date, which is not after today: an open CR
+    without a near date is a waiver without a limit. Every CR the file lists has a
+    file under change-request/. A CR listed twice is a roster finding, and the
+    closed state wins (a second `open` row cannot hide a landed CR)."""
     states = {}
     for number, cells in tsv_rows(root, CR_STATES):
         cells += [''] * (5 - len(cells))
@@ -165,12 +259,28 @@ def cr_states(root, findings):
             findings.append(finding('roster', cr or '?', where,
                                     'a CR row needs CR-<n> and a state of open, landed or withdrawn'))
             continue
+        if not glob.glob(os.path.join(root, CR_FILES, 'CR-%s-*.md' % match.group(1))):
+            findings.append(finding('roster', cr, where, 'no %s/%s-*.md: the roster names a CR that does not exist'
+                                    % (CR_FILES, cr)))
         if state == 'open' and not date_of(due):
             findings.append(finding('roster', cr, where, 'an open CR needs a due date (YYYY-MM-DD)'))
+        elif state == 'open':
+            written = date_of(when)
+            if not written or written > today:
+                findings.append(finding('roster', cr, where, 'an open CR needs the date its row was written, '
+                                        'not after today, in the date column'))
+            elif (date_of(due) - written).days > WAIVER_LONGEST_DAYS:
+                findings.append(finding('roster', cr, where, 'an open CR may be due at most %d days after its row '
+                                        'was written (%s to %s)' % (WAIVER_LONGEST_DAYS, written, date_of(due))))
         if state != 'open' and (not date_of(when) or not evidence):
             findings.append(finding('roster', cr, where,
                                     'a %s CR needs the date it was %s and the evidence (a commit or a PR)'
                                     % (state, state)))
+        earlier = states.get(match.group(1))
+        if earlier is not None:
+            findings.append(finding('roster', cr, where, '%s is listed twice; the closed state wins' % cr))
+            if earlier[0] != 'open':
+                continue
         states[match.group(1)] = (state, date_of(due))
     return states
 
@@ -178,27 +288,30 @@ def cr_states(root, findings):
 def ruling_findings(text, states, today):
     findings = []
     rows = open_rows(text)
-    for ruling, number, state in rows:
+    for ruling, number, clause, how in rows:
         where = '%s:%d' % (RULINGS, number)
-        crs = list(dict.fromkeys(CR_ID.findall(state)))
+        crs = appliers(clause)
         if not crs:
-            if not STANDING.search(state):
-                findings.append(finding('no-applier', ruling, where, state[:120]))
+            if not standing(clause):
+                findings.append(finding('no-applier', ruling, where, '(%s) %s' % (how, clause[:120])))
             continue
         for cr in crs:
             known = states.get(cr)
             if known is None:
                 findings.append(finding('undeclared-cr', ruling, where,
-                                        'names CR-%s, which %s does not list' % (cr, CR_STATES)))
+                                        '(%s) waits on CR-%s, which %s does not list' % (how, cr, CR_STATES)))
             elif known[0] in ('landed', 'withdrawn'):
                 findings.append(finding('landed-cr', ruling, where,
-                                        'reads 指示 and names CR-%s, which is %s' % (cr, known[0])))
+                                        '(%s) waits on CR-%s, which is %s' % (how, cr, known[0])))
     for cr, (state, due) in sorted(states.items(), key=lambda item: int(item[0])):
         if state == 'open' and due and due < today:
-            waiting = len([1 for _, _, s in rows if re.search(r'CR-%s(?!\d)' % cr, s)])
+            waiting = len([1 for _, _, clause, _ in rows if cr in appliers(clause)])
             findings.append(finding('cr-overdue', 'CR-%s' % cr, CR_STATES,
                                     'open past its due date %s; %d ruling row(s) wait on it' % (due, waiting)))
-    return findings, len(rows)
+    reads = {}
+    for _, _, _, how in rows:
+        reads[how] = reads.get(how, 0) + 1
+    return findings, reads
 
 
 # ---------------------------------------------------------------- marks
@@ -269,7 +382,7 @@ def name_findings(root):
         for one in globs:
             for path in glob.glob(os.path.join(root, one), recursive=True):
                 relative = os.path.relpath(path, root).replace(os.sep, '/')
-                if relative.startswith('docs/spec/output/') or not os.path.isfile(path):
+                if relative.startswith(NAME_PATHS_SKIPPED) or not os.path.isfile(path):
                     continue
                 count = len([1 for line in read(path).split('\n')
                              if token.search(line) and '"alphaName"' not in line])
@@ -323,6 +436,10 @@ def apply_waivers(root, findings, today):
                                  'a waiver needs a kind, a subject, a reason in words, an expiry '
                                  'and the date it was written (YYYY-MM-DD)'))
             continue
+        if start > today:
+            extra.append(finding('roster', subject, where,
+                                 'a waiver cannot be written after today (%s): the 60 days count from today' % start))
+            continue
         if (end - start).days > WAIVER_LONGEST_DAYS:
             extra.append(finding('roster', subject, where,
                                  'a waiver may run at most %d days (%s to %s)' % (WAIVER_LONGEST_DAYS, start, end)))
@@ -344,7 +461,7 @@ def apply_waivers(root, findings, today):
 
 def run(root, today):
     findings = []
-    states = cr_states(root, findings)
+    states = cr_states(root, findings, today)
     ruled, open_count = ruling_findings(read(os.path.join(root, RULINGS)), states, today)
     findings += ruled
     findings += provisional_findings(root)
@@ -363,9 +480,10 @@ def report(findings, open_count, waiver_count, show_all):
         if not show_all and len(rows) > SHOWN_PER_KIND:
             say('      %-16s ... and %d more (--list prints every one)' % (kind, len(rows) - SHOWN_PER_KIND))
     counts = ', '.join('%s %d' % (kind, len(by_kind[kind])) for kind in KINDS if by_kind[kind])
-    say('%s  check 107: %d finding(s)%s. %d ruling row(s) read 指示; %d waiver(s). Baseline 0'
+    reads = ', '.join('%d %s' % (open_count.get(how, 0), how) for how in ('指示', 'inside', 'partial'))
+    say('%s  check 107: %d finding(s)%s. %d ruling row(s) read (%s); %d waiver(s). Baseline 0'
         % ('OK' if not findings else 'FAIL', len(findings), ' (' + counts + ')' if counts else '',
-           open_count, waiver_count))
+           sum(open_count.values()), reads, waiver_count))
 
 
 def self_test():
@@ -385,17 +503,33 @@ def self_test():
             '| JDG-5 | a | b | c | 指示 —— 作業の進め方であり、仕様に着地しない |\n'  # standing: green
             '| JDG-6 | a | b | c | 適用済 —— `CR-10` が当てた |\n'      # applied: green
             '| JDG-7 | a | b | c | 指示 —— `CR-13` が当てる |\n'        # overdue CR (the row itself is fine)
-            '| JDG-8 | a | b | c | 指示 —— `CR-10` が当てる |\n')       # landed-cr, waived
+            '| JDG-8 | a | b | c | 指示 —— `CR-10` が当てる |\n'        # landed-cr, waived
+            # The holes PR 176's verification found (2026-12-26). Each was green before the fix.
+            '| JDG-19 | a | b | c | 指示 —— `CR-99` が当てる |\n'       # hole 1: CR-99 has no file (roster)
+            '| JDG-20 | a | b | c | 適用済 —— 仕様へ着地（`CR-10`）。⚠️ コードはまだ |\n'  # hole 3: partial
+            '| JDG-21 | a | b | c | 答えた —— JDG-2 で決まった。指示 —— `CR-10` が当てる |\n'  # hole 4: inside
+            '| JDG-22 | a | b | c | `指示` —— `CR-10` が当てる |\n'     # hole 5: backquoted
+            '| JDG-23 | a | b | c | 指示 —— 各席が当てる。仕様に着地しないとは限らない |\n'  # hole 6
+            '| JDG-24 | a | b | c | 指示 —— `CR-10` が当てた分の残りを `CR-11` が当てる |\n'  # green: handed on
+            '| JDG-25 | a | b | c | 適用済 —— 読みの ⚠️（12px は利用者はまだ見ていない）は答えが出た |\n'  # green
+            '| JDG-26 | a | b | c | 適用済 —— `CR-10` が当てた。 旧の状態: 指示 —— `CR-12` が当てる |\n')  # green
+        for number in (10, 11, 13, 14):
+            put('%s/CR-%d-a-change.md' % (CR_FILES, number), '# CR-%d\n' % number)
         put(CR_STATES, 'cr\tstate\tdate\tevidence\tdue\n'
             'CR-10\tlanded\t2026-11-29\t0eeb4031c\t\n'
-            'CR-11\topen\t\t\t2027-01-31\n'
-            'CR-13\topen\t\t\t2026-12-01\n'
-            'CR-14\topen\t\t\t\n')                                       # roster: no due
+            'CR-11\topen\t2026-12-20\t\t2027-01-31\n'
+            'CR-13\topen\t2026-11-20\t\t2026-12-01\n'
+            'CR-14\topen\t2026-12-20\t\t\n'                               # roster: no due
+            'CR-99\topen\t2026-12-26\t\t2099-12-31\n'                     # hole 1: no file, due too far
+            'CR-10\topen\t2026-12-26\t\t2027-01-31\n')                    # hole 2: listed twice
         put(NAMES, 'old\tnew\truling\tpaths\tpattern\n'
             'oldName\tnewName\tJDG-9\t\t\n'
             'goneName\tfreshName\tJDG-9\t\t\n'
             'bad\t\tnot-a-ruling\t\t\n')                                  # roster
         put('src/a.ts', 'const oldName = 1 // the old name is here\nconst oldNameLonger = 2\n')
+        put('tests/a.test.ts', 'expect(row.oldName).toBe(1)\n')                # hole 8: tests
+        put('tests/unit/grs-json-converter/b.test.ts', 'const oldName = 1\n')  # the converter: green
+        put('src/b.ts', '// 未適用: まだ当てていない\n')                       # hole 9: Japanese
         put('docs/spec/_source/x.json', json.dumps({'members': [
             {'name': 'm', 'xProvisional': [{'provisionalRow': 'PN-1', 'basis': 'JDG-9',
                                             'alphaName': 'oldName', 'provisionalName': 'newName',
@@ -410,7 +544,8 @@ def self_test():
             'old-name\tnoSuchName\tleft over from an earlier batch of names\t2027-01-10\t2026-12-26\n'
             'deferral-expired\tRVF-9\tan old waiver whose date has passed\t2026-12-20\t2026-12-01\n'
             'landed-cr\tJDG-1\ttoo long a hold for any waiver\t2027-06-01\t2026-12-26\n'
-            'landed-cr\tJDG-1\tx\t2027-01-01\t2026-12-26\n')
+            'landed-cr\tJDG-1\tx\t2027-01-01\t2026-12-26\n'
+            'landed-cr\tJDG-22\twritten in the future to stretch the limit\t2027-04-20\t2027-02-20\n')  # hole 7
         findings, _, _ = run(root, datetime.date(2026, 12, 26))
         got = sorted((one['kind'], one['subject']) for one in findings)
         want = sorted([
@@ -419,8 +554,16 @@ def self_test():
             ('old-name', 'oldName'), ('provisional', 'docs/spec/_source/x.json:PN-1'),
             ('deferral-expired', 'RVF-1'), ('waiver-unused', 'noSuchName'),
             ('waiver-expired', 'RVF-9'), ('roster', 'JDG-1'), ('roster', 'JDG-1'),
+            # the holes
+            ('roster', 'CR-99'), ('roster', 'CR-99'),
+            ('roster', 'CR-10'),
+            ('landed-cr', 'JDG-20'), ('landed-cr', 'JDG-21'), ('landed-cr', 'JDG-22'), ('no-applier', 'JDG-23'),
+            ('roster', 'JDG-22'), ('old-name', 'oldName'), ('provisional', 'src/b.ts:1'),
         ])
         ok = got == want
+        if not ok and '--verbose' in sys.argv:
+            say('got  %s' % got)
+            say('want %s' % sorted(want))
         say('%s  self-test: %d finding(s) on the scratch tree, one of each kind; %s'
             % ('OK' if ok else 'FAIL', len(got), 'as expected' if ok else
                'missing %s, unexpected %s' % (sorted(set(want) - set(got)), sorted(set(got) - set(want)))))
