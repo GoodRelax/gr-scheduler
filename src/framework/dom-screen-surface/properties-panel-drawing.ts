@@ -21,7 +21,7 @@ import {
   commandEntry,
   made,
 } from './dom-screen-surface'
-import { colorFieldElements, forgetClosedCustomColor, forgetCustomColor, swatchFieldElements } from './color-field-drawing'
+import { colorFieldElements, colorRowNameBasis, forgetClosedCustomColor, forgetCustomColor, swatchFieldElements } from './color-field-drawing'
 import type { TextEntryControl } from './field-editing'
 import {
   CONTROL_KEYS,
@@ -101,13 +101,13 @@ function propertyFieldStyle(): string {
   )
 }
 
-// Spec: IMPS-32, IMPS-36, IMPS-37, IMPS-38, IMPS-39, IMPS-40, IMPS-72
+// Spec: IMPS-32, IMPS-36, IMPS-37, IMPS-38, IMPS-39, IMPS-40, IMPS-72, IMPS-33
 // Why: balance picks the break that keeps the longer line shortest; keep-all leaves only the marks (wbr) to break at.
 /** @purity pure */
-function propertyFieldNameStyle(isSegmented = false): string {
+function propertyFieldNameStyle(isSegmented = false, isColorRow = false): string {
   const size = fieldSizes()
   return (
-    `color:${PAINT.quiet};flex:0 0 ${size.namePercent}%;` +
+    `color:${PAINT.quiet};flex:0 0 ${isColorRow ? colorRowNameBasis() : `${size.namePercent}%`};` +
     `text-align:right;font-size:${size.nameTextScale}em;` +
     `text-wrap:balance;overflow-wrap:anywhere;${isSegmented ? 'word-break:keep-all;' : ''}`
   )
@@ -119,8 +119,8 @@ const UNBROKEN_SPACE = '\u00a0'
 
 // Spec: IMPS-36
 /** @purity non-pure */
-function fieldNameElement(host: Document, name: string, segments: readonly string[] | undefined): HTMLElement {
-  const shown = made(host, 'span', propertyFieldNameStyle(segments !== undefined))
+function fieldNameElement(host: Document, name: string, segments: readonly string[] | undefined, isColorRow = false): HTMLElement {
+  const shown = made(host, 'span', propertyFieldNameStyle(segments !== undefined, isColorRow))
   if (segments === undefined) {
     shown.textContent = name
     return shown
@@ -1047,7 +1047,7 @@ function valueElement(host: Document, field: PropertyField): HTMLElement {
   return value
 }
 
-// Spec: T-016, T-058, T-104, IMPS-31, IMPS-69
+// Spec: T-016, T-058, T-104, IMPS-31, IMPS-69, IMPS-33
 /** @purity non-pure */
 export function fieldElement(
   host: Document,
@@ -1058,7 +1058,7 @@ export function fieldElement(
   line.setAttribute('data-field-row', field.row)
   line.setAttribute('data-editable', String(field.isEditable))
   if (field.isSettledAsOne === true) line.setAttribute(SETTLED_AS_ONE_ATTRIBUTE, 'true')
-  const name = fieldNameElement(host, field.name, field.nameBreakSegments)
+  const name = fieldNameElement(host, field.name, field.nameBreakSegments, field.controls.some((one) => one.color !== undefined))
 
   if (field.controls.length === 0) {
     line.append(name, valueElement(host, field))

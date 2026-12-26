@@ -174,7 +174,7 @@ interface Scene {
 
 const sceneOf = (turn: Turn): Scene => {
   const settings = settingsOf(turn)
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const schedule = scheduleOf(turn)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)

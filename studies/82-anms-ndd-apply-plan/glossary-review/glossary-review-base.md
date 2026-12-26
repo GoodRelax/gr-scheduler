@@ -516,7 +516,7 @@
 | U-65 | `holidaySettingsWindow` | `Holiday Settings` | Holiday Settings Window | 休日設定ウィンドウ | JDG-3356 JDG-3365 JDG-3464 |
 | U-60 | `watermarkUnlockDialog` | `Watermark Unlock` | Watermark Unlock Dialog | 透かし解除ダイアログ | JDG-3356 |
 | U-61 | `differenceReviewDialog` | `Difference Review` | Difference Review Dialog | 差分確認ダイアログ | JDG-3356 JDG-3363 |
-| U-62 | `importReportDialog` | `Import Report` | Import Report Dialog | インポート報告ダイアログ | JDG-3356 JDG-3363 JDG-4283 JDG-4519 |
+| U-62 | `importReportDialog` | `Import Report` | Import Report Dialog | インポート結果ダイアログ | JDG-3356 JDG-3363 JDG-4283 JDG-4519 JDG-4768 |
 | U-55 | `confirmationMessage` | `Confirmation` | Confirmation Message | 確認メッセージ | JDG-3363 JDG-3364 |
 | U-1 | `taskGroupLane` | `Task Groups` | Task Group Lane | タスクグループレーン | JDG-3361 JDG-3374 JDG-3733 |
 | U-37 | `watermarkUnlockPassword` | `WatermarkUnlockPassword` | Watermark Unlock Password | 透かし解除パスワード | JDG-4280 |

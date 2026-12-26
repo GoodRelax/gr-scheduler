@@ -1,7 +1,7 @@
 {
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
-  "The words the screen prints: every entry of table T-109 and the explanation EZ-2 shows beside it, the group names of the command palette, the headings of the surfaces table T-103 has named, the manner of every row of table T-037, the words and the next step for every reason of table T-233 and for every row of table T-220 an import refusal carries (FR-076), the sentence every question of table T-234 shows, the two answers NT-7 asks for, the three headings FR-072 asks for, and the assignments of table T-023 that FR-037 offers, and the word for every arm of table T-023b that FR-053 lets the palette put the pointer in, and the seven weekdays the fourth ruler tier prints (FR-017), and the four parts of a task group's min height field that table T-338 asks for (FR-042), and the two words FR-036 prints around the keys (CR-770): the join between two assignments and the plus key.",
+  "The words the screen prints: every entry of table T-109 and the explanation EZ-2 shows beside it, the group names of the command palette, the headings of the surfaces table T-103 has named, the manner of every row of table T-037, the words and the next step for every reason of table T-233 and for every row of table T-220 an import refusal carries (FR-076), the sentence every question of table T-234 shows, the two answers NT-7 asks for, the three headings FR-072 asks for, and the assignments of table T-023 that FR-037 offers, and the word for every arm of table T-023b that FR-053 lets the palette put the pointer in, and the seven weekdays the fourth ruler tier prints (FR-017), and the four parts of a task group's min height field that table T-338 asks for (FR-042), and the two words FR-036 prints around the keys (CR-770): the join between two assignments and the plus key, and the name of every head mark of table T-747 (IMPS-2105, CR-915): the tooltip of the mark, never printed as text.",
   "Generated FROM this file: src/adapter/screen-renderer/display-words.json (tools/generate_display_words.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
   "EVERY ENTRY IS WRITTEN BY THE USER AND AN AGENT MUST NOT INVENT ONE. Table T-109 refuses an English column in as many words, and a word invented by an agent would settle the very names that refusal protects. Fill ja and en here for anything added; nothing else has to change for a word to appear, and the generator counts the written cells on every run.",
@@ -2921,6 +2921,27 @@
     "ja": "休日の設定",
     "en": "Working Time"
    }
+  },
+  {
+   "name": "Watermark Unlock",
+   "heading": {
+    "ja": "透かし解除",
+    "en": "Watermark Unlock"
+   }
+  },
+  {
+   "name": "Difference Review",
+   "heading": {
+    "ja": "差分確認",
+    "en": "Difference Review"
+   }
+  },
+  {
+   "name": "Import Report",
+   "heading": {
+    "ja": "インポート結果",
+    "en": "Import Report"
+   }
   }
  ],
  "notices": [
@@ -3188,6 +3209,17 @@
    "nextStep": {
     "ja": "名前を設定すると、透かしに設定した名前が出ます",
     "en": "Set a name, and the watermark prints the name."
+   }
+  },
+  {
+   "specTableRowId": "RS-105",
+   "text": {
+    "ja": "このブラウザーで前に有効にしたので、Agent API が有効です",
+    "en": "The Agent API is on, as set earlier in this browser."
+   },
+   "nextStep": {
+    "ja": "無効にするときは「Agent API」を押してください",
+    "en": "To turn the Agent API off, press Agent API."
    }
   },
   {
@@ -3507,6 +3539,39 @@
    "nextStep": {
     "ja": "AI に開く所を尋ね、AI が答えたアドレスを開き直してから「Agent API」を押してください",
     "en": "Ask the AI for the address to open, open the address again, then press Agent API."
+   }
+  },
+  {
+   "specTableRowId": "RS-104",
+   "text": {
+    "ja": "GRS Relay が接続を断りました",
+    "en": "GRS Relay refused the connection."
+   },
+   "nextStep": {
+    "ja": "別のタブで Agent API を有効にしているときは、別のタブの「Agent API」を押して無効にしてから、このタブの「Agent API」を押してください。ほかのときは、AI に開く所を尋ね、AI が答えたアドレスを開き直してください",
+    "en": "If the Agent API is on in another tab, press Agent API in the other tab to turn the Agent API off, then press Agent API in this tab. Otherwise, ask the AI for the address to open and open the address again."
+   }
+  },
+  {
+   "specTableRowId": "RS-106",
+   "text": {
+    "ja": "{name} がこの GRS に再接続しました",
+    "en": "{name} reconnected to this GRS."
+   },
+   "nextStep": {
+    "ja": "心当たりが無いときは、「Agent API」を押して無効にしてください",
+    "en": "If you did not expect the reconnection, press Agent API to turn the Agent API off."
+   }
+  },
+  {
+   "specTableRowId": "RS-107",
+   "text": {
+    "ja": "{name} がこの GRS に接続しました",
+    "en": "{name} connected to this GRS."
+   },
+   "nextStep": {
+    "ja": "心当たりが無いときは、「Agent API」を押して無効にしてください",
+    "en": "If you did not expect the connection, press Agent API to turn the Agent API off."
    }
   },
   {
@@ -3884,6 +3949,17 @@
    }
   },
   {
+   "specTableRowId": "RS-108",
+   "text": {
+    "ja": "XML に書けない文字や項目を {count} か所で除いて、MSPDI のファイルに書き出しました",
+    "en": "Exported the MSPDI file without the characters and items that XML does not allow ({count} places removed)."
+   },
+   "nextStep": {
+    "ja": "タスクの名前などに、見えない文字が残っていないか確かめてください",
+    "en": "Check the task names and other texts for invisible characters."
+   }
+  },
+  {
    "specTableRowId": "RS-99",
    "text": {
     "ja": "貼った文字は GRS Relay のアドレスではありません",
@@ -4043,6 +4119,13 @@
    "text": {
     "ja": "このページの版が古いので、GRS Relay に接続できません。GRS Relay が配る新しいページを開きますか？ 新しいページは別のタブで開きます。このページで文書を保存してから、新しいページで文書を開き直してください",
     "en": "This page is an older version, so this page cannot connect to GRS Relay. Open the newer page that GRS Relay serves? The newer page opens in another tab. Save the document on this page, and then open the document again on the newer page."
+   }
+  },
+  {
+   "specTableRowId": "QN-20",
+   "text": {
+    "ja": "選んだファイルには中身があります。上書きしますか？ 上書きすると、選んだファイルの今の中身は失われます",
+    "en": "The chosen file is not empty. Overwrite the chosen file? Overwriting loses the current contents of the chosen file."
    }
   },
   {
@@ -4322,6 +4405,43 @@
    }
   }
  ],
+ "noticeMarks": [
+  {
+   "specTableRowId": "NK-3",
+   "name": {
+    "ja": "完了",
+    "en": "Done"
+   }
+  },
+  {
+   "specTableRowId": "NK-4",
+   "name": {
+    "ja": "更新",
+    "en": "Updated"
+   }
+  },
+  {
+   "specTableRowId": "NK-1",
+   "name": {
+    "ja": "失敗",
+    "en": "Failed"
+   }
+  },
+  {
+   "specTableRowId": "NK-2",
+   "name": {
+    "ja": "警告",
+    "en": "Warning"
+   }
+  },
+  {
+   "specTableRowId": "NK-5",
+   "name": {
+    "ja": "確認",
+    "en": "Confirmation"
+   }
+  }
+ ],
  "confirmationMarks": [
   {
    "mark": "shownOnAnotherTaskGroup",
@@ -4355,6 +4475,13 @@
    "text": {
     "ja": "Untitled",
     "en": "Untitled"
+   }
+  },
+  {
+   "use": "caller",
+   "text": {
+    "ja": "AI",
+    "en": "An AI"
    }
   }
  ],

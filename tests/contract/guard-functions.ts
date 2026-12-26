@@ -17,7 +17,8 @@ export function noticeDisplay(reason: unknown): string | null {
 }
 
 // Spec: NT-3, T-233
-export function wordsRow(reason: unknown): unknown {
+// Why: the row whose words a reason borrows, or the reason itself.
+function wordsRow(reason: unknown): unknown {
   return ROSTER.find((row) => row.id === reason)?.wordsOf ?? reason
 }
 
@@ -32,9 +33,17 @@ export function reasonsOf(standing: unknown): readonly unknown[] {
   })
 }
 
-// Spec: NT-3
-export function wordsRowsOf(standing: unknown): readonly unknown[] {
-  return reasonsOf(standing).map(wordsRow)
+// Spec: NT-3, FR-076, AG-12
+// Why: the pair of the words row and the caller name, which only RS-106 and RS-107 carry.
+export function standingKey(reason: unknown, callerName: unknown): string {
+  return JSON.stringify([wordsRow(reason), callerName ?? null])
+}
+
+// Spec: NT-3, AG-12
+// Why: one standingKey per standing card; null reads as empty.
+export function standingKeysOf(standing: unknown): readonly string[] {
+  if (standing === null) return []
+  return reasonsOf(standing).map((reason, at) => standingKey(reason, ((standing as readonly Record<string, unknown>[])[at] ?? {})['callerName']))
 }
 
 const MINUTES_PER_DAY = 1440
@@ -118,9 +127,9 @@ export function treeFunctions(
 
 export const GUARD_FUNCTIONS: Readonly<Record<string, GuardFunction>> = {
   noticeDisplay,
-  wordsRow,
   reasonsOf,
-  wordsRowsOf,
+  standingKey,
+  standingKeysOf,
   calendarDraftRefusals,
   relayRetryDelayAfter,
 }

@@ -121,7 +121,7 @@ const ENV: ScreenEnvironment = {
   propertyPanelWidth: 0,
 }
 
-const REGIONS = regionsFromScreen(ENV, SETTINGS)
+const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
 
 const contextFor = (document: Document, part: Partial<InputContext> = {}): InputContext => {
   const layout = layoutFromSchedule(document.scheduleData, SETTINGS, REGIONS)

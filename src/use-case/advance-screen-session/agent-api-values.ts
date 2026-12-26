@@ -21,7 +21,7 @@ export interface AgentApiValuesEventCarried {
 
 export type AgentApiValuesEffect =
   | { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice' | 'startRelayRetryTimer'> }
-  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' | 'RS-100' }
+  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' | 'RS-100' | 'RS-104' | 'RS-105' | 'RS-106' }
   | { readonly type: 'startRelayRetryTimer'; readonly delayMs: number }
 
 // <generated -- do not edit by hand>
@@ -147,17 +147,19 @@ function onAgentApiEntryPressed(values: AgentApiValues): AgentApiStep {
   }
 }
 
-// Why: the startup read of S-99b comes back as an event; it neither stores nor tells anything.
+// Why: the startup read of S-99b comes back as an event; it does not store, and an enabling the person did not press tells RS-105.
 /** @purity pure */
 function onRememberedEnablingLoaded(values: AgentApiValues, event: EventOf<'rememberedEnablingLoaded'>): AgentApiStep {
   if (values.currentAgentApiEnablingState.kind !== 'disabled' || !AGENT_API_VALUES_GUARDS.isRememberedEnabled(event)) {
     return unchanged(values)
   }
-  return { state: { ...values, currentAgentApiEnablingState: ENABLED }, effects: NO_EFFECTS }
+  return { state: { ...values, currentAgentApiEnablingState: ENABLED }, effects: [REMEMBERED_ENABLING_TOLD] }
 }
 
-// Why: the waits before each reconnect try (design-mcp-relay.md 5); hasRetryLeft reads the count off its length.
-const RELAY_RETRY_DELAYS_MS = [1000, 2000, 4000, 8000] as const
+const REMEMBERED_ENABLING_TOLD: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-105' }
+
+// Why: four tries 15 s apart decide within a minute whether the page reconnected (BGQA83 Q5); hasRetryLeft reads the length.
+const RELAY_RETRY_DELAYS_MS = [15_000, 15_000, 15_000, 15_000] as const
 
 /** @purity pure */
 function relayRetryDelayAfter(triesMade: number | null): number | null {
@@ -169,6 +171,8 @@ const LINKED: AgentApiRelayLinkState = { kind: 'linked' }
 const ADMITTED: AgentApiRelayLinkState = { kind: 'admitted' }
 const RELAY_LOST: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-90' }
 const RELAY_NOT_REACHED: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-100' }
+const RELAY_REFUSED_FIRST_LINK: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-104' }
+const RELAY_RELINKED: AgentApiValuesEffect = { type: 'raiseNotice', reason: 'RS-106' }
 const RELAY_OF_OLDER_VERSION: AgentApiValuesEffect = { type: 'raiseRelayVersionQuestion' }
 const PAGE_OF_OLDER_VERSION: AgentApiValuesEffect = { type: 'raisePageVersionQuestion' }
 
@@ -214,13 +218,13 @@ function onRelayLinkOpened(values: AgentApiValues): AgentApiStep {
   return unchanged(values)
 }
 
-// Spec: AG-12, IMPS-1068
+// Spec: AG-12, IMPS-1068, RS-106
 // Why: only admission counts as connected: a close before it is a failed try, and after it the relay refuses nothing (CR-890).
 /** @purity pure */
 function onRelayLinkAdmitted(values: AgentApiValues): AgentApiStep {
   const { kind } = values.currentAgentApiRelayLinkState
   if (kind !== 'linked' && kind !== 'relinked') return unchanged(values)
-  return relayLinkStep(values, ADMITTED, NO_EFFECTS)
+  return relayLinkStep(values, ADMITTED, kind === 'relinked' ? [RELAY_RELINKED] : NO_EFFECTS)
 }
 
 // Spec: AG-12, AG-14
@@ -238,7 +242,7 @@ function onRelayLinkClosed(values: AgentApiValues, event: EventOf<'relayLinkClos
     case 'opening':
       return relayLinkStep(values, UNLINKED, AGENT_API_VALUES_GUARDS.isTryAimedByDialog(values) ? [RELAY_NOT_REACHED] : NO_EFFECTS)
     case 'linked':
-      return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_LOST]) : freshRetryStep(values)
+      return isRefused ? relayLinkStep(values, UNLINKED, [RELAY_REFUSED_FIRST_LINK]) : freshRetryStep(values)
     case 'retrying':
     case 'relinked':
       return retryOrGiveUp(values, link.triesMade)

@@ -25,7 +25,6 @@ import { missingTaskNamesOf } from '../../use-case/merge-schedules/merge-schedul
 import type {
   FileFlowImportAnswer,
   FileFlowOpenRoute,
-  FileFlowQuestion,
   FileFlowWriteForm,
   FileOperationState,
   NoticeReason,
@@ -63,6 +62,8 @@ import {
 import { exportPng, exportSvg, type ExportScene, type Rasterizer } from '../../adapter/image-exporter/image-exporter'
 import {
   DEFAULT_TASK_GROUP_NAME,
+  DELAY_DIAGNOSTICS_REPORT_EXTENSION,
+  DELAY_FIX_LOG_EXTENSION,
   delayFixBackupFileNameOf,
   exportFileNameOf,
   tableViewsOnTheirColumns,
@@ -81,7 +82,6 @@ import { isSizeSettled } from './frame-run'
 import { DOCUMENT_EDIT_LANDED, EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
 import {
-  CONFIRMATION_MANNER,
   HEIGHT_CEILING_REASON,
   NOTICE_REASON_OF_RASTER_FAULT,
   SEAM_ABSENT_REASON,
@@ -92,7 +92,7 @@ import {
   noWorkingWeekdayReason,
   noticeCountsOfImportRefusals,
   noticeReasonOfRefusals,
-  type ConfirmationQuestion,
+  overwriteQuestionAskersOf,
 } from './outcome-notices-and-questions'
 import { OPEN_CHOOSER_ROW } from './screen-session-queries'
 import {
@@ -125,8 +125,6 @@ export const DOCUMENT_OPEN_FAILED: SessionEvent = { type: 'documentOpenFailed' }
 export const DOCUMENT_FILE_WRITE_ENDED: SessionEvent = { type: 'documentFileWriteEnded' }
 
 export const EXPORT_CHOOSER_ROW = 'U-54'
-
-const OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-4'
 
 type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitingOpenChoice' }>['incomingFile']
 
@@ -266,6 +264,7 @@ interface WriteMoment {
 interface ExportedText {
   readonly text: string
   readonly unlistedNoticeCount: number
+  readonly leftOutCount: number
 }
 
 // Spec: FR-096, AT-140, DV-12, EX-6, IMPS-994
@@ -273,10 +272,10 @@ interface ExportedText {
 function exportedText(form: SaveFileForm, document: Document, moment: WriteMoment): ExportedText | null {
   switch (form) {
     case 'IO-2':
-      return { text: savedDocumentText(document, moment.savedAt), unlistedNoticeCount: 0 }
+      return { text: savedDocumentText(document, moment.savedAt), unlistedNoticeCount: 0, leftOutCount: 0 }
     case 'IO-1': {
       const encoded = mspdiFromDocument(document, moment.savedLocalAt)
-      return { text: encoded.text, unlistedNoticeCount: encoded.notices.length }
+      return { text: encoded.text, unlistedNoticeCount: encoded.notices.length, leftOutCount: encoded.leftOut.length }
     }
     case 'IO-3':
     case 'IO-4':
@@ -491,31 +490,6 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
       telling = { kind: 'fixed', count: rows.length }
     },
   }
-}
-
-// Why: continuations, not states: the machine's effects settle them (CR-460 decision 5).
-/** @purity non-pure */
-function overwriteQuestionAskersOf(hands: DocumentFileFlowHands) {
-  let settleOverwrite: ((isProceeding: boolean) => void) | null = null
-
-  // Spec: DI-4, QN-4, T-290
-  /** @purity non-pure */
-  function askToWriteOverDestination(): Promise<boolean> {
-    return new Promise<boolean>(/** @purity non-pure */ (answer) => {
-      settleOverwrite = answer
-      const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: OVERWRITE_QUESTION, items: [] }
-      hands.sendFromFlow({ type: 'overwriteQuestionRaised', question })
-    })
-  }
-
-  /** @purity non-pure */
-  function answerOverwriteQuestion(isProceeding: boolean): void {
-    const settle = settleOverwrite
-    settleOverwrite = null
-    settle?.(isProceeding)
-  }
-
-  return { askToWriteOverDestination, answerOverwriteQuestion }
 }
 
 /** @purity non-pure */
@@ -1055,7 +1029,7 @@ async function saveHeldDocumentToFile(
 /** @purity non-pure */
 async function backupHeldDocumentToFile(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile'>,
   store: FileStore,
   saved: Document,
 ): Promise<void> {
@@ -1065,10 +1039,31 @@ async function backupHeldDocumentToFile(
     suggestedFileName: delayFixBackupFileNameOf(saved.scheduleData.project?.title ?? '', readLocalMoment(), extension),
     extension,
     isBecomingOpenedFile: false,
-    askToWriteOver: async (there) => there.kind === 'empty' || (await flow.askToWriteOverDestination()),
+    askToWriteOver: flow.askToWriteOverOtherFile,
   })
   if (writing.ok) return hands.sendFromFlow(DIAGNOSTIC_FIX_BACKUP_SAVED)
   hands.raiseFileFault(writing.fault)
+}
+
+type DelayFileWriteForm = Extract<FileFlowWriteForm, { readonly kind: 'delayReportExport' | 'delayFixRecordExport' }>
+
+// Spec: FR-134, RW-7, RW-20, IO-8, IO-9, T-290
+// Why: no document is written, so the write ends in documentFileWriteEnded and leaves the unsaved edits be (FR-100).
+/** @purity non-pure */
+async function writeDelayFile(
+  hands: Pick<DocumentFileFlowHands, 'raiseFileFault'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverOtherFile'>,
+  store: FileStore,
+  writeForm: DelayFileWriteForm,
+): Promise<void> {
+  const writing = await store.writeChosenFile({
+    bytes: new TextEncoder().encode(writeForm.text),
+    suggestedFileName: writeForm.suggestedFileName,
+    extension: writeForm.kind === 'delayReportExport' ? DELAY_DIAGNOSTICS_REPORT_EXTENSION : DELAY_FIX_LOG_EXTENSION,
+    isBecomingOpenedFile: false,
+    askToWriteOver: flow.askToWriteOverOtherFile,
+  })
+  if (!writing.ok) hands.raiseFileFault(writing.fault)
 }
 
 type SaveRequest = Parameters<typeof saveDocumentFile>[1]
@@ -1083,7 +1078,7 @@ interface AskedWrite {
 /** @purity non-pure */
 function documentFileWriting(
   hands: DocumentFileFlowHands,
-  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'noteFileSaved' | 'isOpenedFileSaved' | 'readFileSaved'>,
+  flow: Pick<DocumentFileFlow, 'askToWriteOverDestination' | 'askToWriteOverOtherFile' | 'noteFileSaved' | 'isOpenedFileSaved' | 'readFileSaved'>,
   store: FileStore,
   write: AskedWrite,
   writeForm: FileFlowWriteForm,
@@ -1096,6 +1091,9 @@ function documentFileWriting(
       return backupHeldDocumentToFile(hands, flow, store, write.asked)
     case 'export':
       return exportHeldDocumentToFile(hands, flow, store, write, writeForm.format as ExportFormatId)
+    case 'delayReportExport':
+    case 'delayFixRecordExport':
+      return writeDelayFile(hands, flow, store, writeForm)
   }
 }
 
@@ -1126,17 +1124,18 @@ async function exportHeldDocumentToFile(
   if (saving.ok) {
     // Trap: leave stackSafetyCapToldFor alone; it is the frame's, and touching it silences the screen.
     if (picture.capStopTaskGroupId !== null) hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
-    if (form === 'IO-1') tellMspdiWritten(hands, written, exported?.unlistedNoticeCount ?? 0)
+    if (form === 'IO-1') tellMspdiWritten(hands, written, exported)
     return
   }
   hands.raiseFileFault(saving.fault)
 }
 
-// Spec: EX-3, EX-6, RS-77, RS-15
+// Spec: EX-3, EX-6, EX-18, EX-20, RS-77, RS-15, RS-108
 /** @purity non-pure */
-function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, written: Document, noticeCount: number): void {
+function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, written: Document, exported: ExportedText | null): void {
   if (holdsWorkValues(written)) hands.raiseNotice(WORK_NOT_REWRITTEN_REASON, null)
-  tellUnlisted(hands, noticeCount)
+  tellUnlisted(hands, exported?.unlistedNoticeCount ?? 0)
+  if ((exported?.leftOutCount ?? 0) > 0) hands.raiseNotice('RS-108', exported?.leftOutCount ?? null)
 }
 
 // Spec: IO-3, IO-4, IO-7, ST-7, IX-6, IX-7

@@ -322,7 +322,7 @@ describe('DFC-3859 (5): a release ends the entry repeat before the NT-8 dismissa
       shownNotices: [{ dismissKey: 'k1', raisedNotices: [{ reason: STANDING_REASON }] }],
     })
     receiveInput(rig.parts, pointerAt('up', EMPTY))
-    expect(rig.sent).toContainEqual({ type: 'noticeDismissPressed', reason: STANDING_REASON })
+    expect(rig.sent).toContainEqual({ type: 'noticeDismissPressed', reason: STANDING_REASON, callerName: null })
     expect(rig.carryOutAction).not.toHaveBeenCalled()
     expect(rig.endEntryRepeat).toHaveBeenCalledTimes(1)
     expect(rig.order.indexOf('endEntryRepeat')).toBeLessThan(rig.order.indexOf('noticeDismissPressed'))

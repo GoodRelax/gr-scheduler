@@ -13,10 +13,8 @@ import {
   type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { writeClipboard, type Clipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
-import type { TableView } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { DocumentFileFault, FileStore } from '../../adapter/file-gateway/file-gateway'
+import type { FileFlowWriteForm, TableView } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
-  DELAY_DIAGNOSTICS_REPORT_EXTENSION,
   DELAY_FIX_LOG_EXTENSION,
   delayDiagnosticsReportAfterEntry,
   delayDiagnosticsReportFileNameOf,
@@ -58,10 +56,8 @@ type FixJumpCell = Extract<DelayReportAsk, { readonly kind: 'fixJump' }>['target
 
 export interface ReportOutlets {
   readonly clipboard: Clipboard | undefined
-  readonly files: FileStore | undefined
-  readonly confirmOverwrite: () => Promise<boolean>
+  readonly askFileWrite: (writeForm: FileFlowWriteForm) => void
   readonly raiseCopyRefused: () => void
-  readonly raiseFileFault: (fault: DocumentFileFault) => void
   readonly holdWindow: (window: DelayDiagnosticsReportWindow | null) => void
   readonly writeView: (view: TableView) => void
   readonly askFixWrite?: (writeForm: DelayFixWriteForm, fixBundle: readonly FixProposalRow[]) => void
@@ -82,8 +78,8 @@ function localMomentOf(now: Date): string {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}T${two(now.getHours())}:${two(now.getMinutes())}`
 }
 
-// Spec: FR-134, RW-6, RW-7, T-227, IMPS-633, IMPS-634
-// Why: a text that is no document: never the opened file (FR-096 holds one export entry), always asked before an occupied file.
+// Spec: FR-134, RW-6, RW-7, T-227, T-290, IMPS-633, IMPS-634
+// Why: the file goes through documentFileWriteAsked like a save, so QN-20's answer reaches the write (DI-4).
 // Trap: started inside the input's own call; deferred, the browser can refuse the clipboard write and the picker.
 /** @purity non-pure */
 function handOutMarkdown(entry: IconId, held: ReportHeld, outlets: ReportOutlets): void {
@@ -97,34 +93,16 @@ function handOutMarkdown(entry: IconId, held: ReportHeld, outlets: ReportOutlets
     void writeClipboard(seam, { kind: 'document', text }).then((writing) => (writing.ok ? undefined : outlets.raiseCopyRefused()))
     return
   }
-  const files = outlets.files
-  if (files === undefined) return
-  void files
-    .writeChosenFile({
-      bytes: new TextEncoder().encode(text),
-      suggestedFileName: delayDiagnosticsReportFileNameOf(held.documentName, held.report.statusDate),
-      extension: DELAY_DIAGNOSTICS_REPORT_EXTENSION,
-      isBecomingOpenedFile: false,
-      askToWriteOver: async (there) => !(there.kind === 'occupied' && there.bytes.byteLength > 0) || (await outlets.confirmOverwrite()),
-    })
-    .then((writing) => (writing.ok ? undefined : outlets.raiseFileFault(writing.fault)))
+  const suggestedFileName = delayDiagnosticsReportFileNameOf(held.documentName, held.report.statusDate)
+  outlets.askFileWrite({ kind: 'delayReportExport', text, suggestedFileName })
 }
 
-// Spec: RW-20, IO-9, IC-169
+// Spec: RW-20, IO-9, IC-169, T-290
 /** @purity non-pure */
 function handOutFixLogTsv(held: ReportHeld, outlets: ReportOutlets): void {
-  const files = outlets.files
-  if (files === undefined) return
   const text = delayFixLogTsvOf(held.window, held.report, held.schedule, held.language, held.fixTables, held.isTimeOfDayVisible, held.viewTimeZone)
-  void files
-    .writeChosenFile({
-      bytes: new TextEncoder().encode(text),
-      suggestedFileName: delayFixLogFileNameOf(held.documentName, localMomentOf(new Date()), DELAY_FIX_LOG_EXTENSION),
-      extension: DELAY_FIX_LOG_EXTENSION,
-      isBecomingOpenedFile: false,
-      askToWriteOver: async (there) => !(there.kind === 'occupied' && there.bytes.byteLength > 0) || (await outlets.confirmOverwrite()),
-    })
-    .then((writing) => (writing.ok ? undefined : outlets.raiseFileFault(writing.fault)))
+  const suggestedFileName = delayFixLogFileNameOf(held.documentName, localMomentOf(new Date()), DELAY_FIX_LOG_EXTENSION)
+  outlets.askFileWrite({ kind: 'delayFixRecordExport', text, suggestedFileName })
 }
 
 // Spec: T-346, IC-108, IC-140, RW-1, TV-8, UN-20, IO-8
@@ -192,8 +170,8 @@ export function answerReportEntry(parts: ReportEntryParts, entry: IconId, filter
   const { windows, documentFileFlow } = parts
   const reportHeld = reportHeldNow(parts, windows.report(), () => windows.fixTablesNow(delayDiagnosticsNow(parts), documentFileFlow))
   return answerDelayDiagnosticsReportEntry(entry, filterColumn, reportHeld, {
-    clipboard: parts.clipboard, files: parts.files, raiseFileFault: parts.raiseFileFault, holdWindow: windows.holdReport,
-    confirmOverwrite: documentFileFlow.askToWriteOverDestination,
+    clipboard: parts.clipboard, holdWindow: windows.holdReport,
+    askFileWrite: (writeForm) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm, fixBundle: null }, parts.readValues()),
     raiseCopyRefused: () => parts.raiseNotice(COPY_REFUSED_REASON, null),
     askFixWrite: (writeForm, fixBundle) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: writeForm }, fixBundle }, parts.readValues()),
     /** @purity non-pure */

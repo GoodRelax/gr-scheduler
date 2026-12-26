@@ -91,18 +91,20 @@ describe('DFC-697 / FR-039 -- the manuscript still holds the rule these cases pr
 describe('DFC-697 / FR-039, DS-1, DS-9, S-234 -- the middle of the Task Group Lanes holds its date and its task group', () => {
   // Spec: IMPS-1255
   it.each([
-    ['SK-22 from the default step', DEFAULT_DISPLAY_SCALE, SK_22],
-    ['SK-23 from the default step', DEFAULT_DISPLAY_SCALE, SK_23],
-    ['SK-22 from the lowest step', LOWEST, SK_22],
-    ['SK-23 from the highest step', HIGHEST, SK_23],
-  ] as const)('%s', (_name, start, press) => {
+    ['SK-22 from the default step', DEFAULT_DISPLAY_SCALE, SK_22, true],
+    ['SK-23 from the default step', DEFAULT_DISPLAY_SCALE, SK_23, true],
+    // Why: at the lowest step the panel stands on the head run's floor (IMPS-1253, CR-916), so its width holds.
+    ['SK-22 from the lowest step', LOWEST, SK_22, false],
+    ['SK-23 from the highest step', HIGHEST, SK_23, true],
+  ] as const)('%s', (_name, start, press, isPanelWidthMoved) => {
     const built = bench(start)
     const before = frameOf(built)
     const held = middleOf(before)
     built.send(press)
     const after = frameOf(built)
     expect(built.loop.document().documentSettings?.displayScaleRatio, 'premise: the press moved the step').not.toBe(start)
-    expect(after.regions.taskGroupArea.width, 'premise: DS-9 moved the Task Group Lanes width').not.toBe(before.regions.taskGroupArea.width)
+    const widthMoved = after.regions.taskGroupArea.width !== before.regions.taskGroupArea.width
+    expect(widthMoved, 'premise: DS-9 moved the Task Group Lanes width unless the floor holds the panel').toBe(isPanelWidthMoved)
     expect(after.regions.taskGroupArea.y, 'premise: DS-1 moved the Task Group Lanes top').not.toBe(before.regions.taskGroupArea.y)
     const landed = middleOf(after)
     expect(landed.day, `${FR_039_HOLD_THE_MIDDLE} -- the date`).toBeCloseTo(held.day, DIGITS)

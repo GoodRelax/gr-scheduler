@@ -479,11 +479,11 @@ describe('GA-15 / GA-16 / GA-17 -- the three diamonds of a milestone', () => {
     const outer = (plan.width * ratio) / 2
     const inner = actual.width / 2 + defaultOf('S-280')
     expect(outer, 'premise: the S-278 square is wider than the actual square').toBeGreaterThan(inner)
-    // Why: the left of the diamond -- LP-7 stands the marker at the base diamond's right edge, and
-    // Why: a marker outside the actual answers before the milestone plan (table T-268, TY-2 over TY-8).
+    // Why: both sides -- LP-7 stands the marker past the outer of the plan and basis diamonds (CR-915), so the marker
+    // Why: (GA-18, TY-2 over TY-8 of table T-268) no longer covers the right of the ring.
     expect(grabAt(MILESTONE, plan.middleX - (inner + outer) / 2, plan.middleY)).toBe('GA-15')
     expect(grabAt(MILESTONE, plan.middleX - outer - 3, plan.middleY)).not.toBe('GA-15')
-    expect(grabAt(MILESTONE, plan.middleX + (inner + outer) / 2, plan.middleY)).toBe('GA-18')
+    expect(grabAt(MILESTONE, plan.middleX + (inner + outer) / 2, plan.middleY)).toBe('GA-15')
   })
 
   it('GA-17 answers on the dummy diamond of a milestone that has not started', () => {

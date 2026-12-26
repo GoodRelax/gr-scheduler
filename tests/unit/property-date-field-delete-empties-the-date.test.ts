@@ -276,7 +276,7 @@ const documentOf = (scheduleData: ScheduleData): Document =>
   }) as unknown as Document
 
 const contextFor = (schedule: ScheduleData): InputContext => {
-  const regions = regionsFromScreen(ENV, SETTINGS)
+  const regions = regionsFromScreen(ENV, SETTINGS, 0)
   const layout = layoutFromSchedule(schedule, SETTINGS, regions)
   const geometry = geometryFromLayout(schedule, SETTINGS, layout, regions, emptySelection(), null)
   return {

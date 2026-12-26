@@ -33,7 +33,7 @@ const SETTINGS: DocumentSettings = {
     topEdgeTaskGroupOffsetPercent: 0,
   },
 }
-const REGIONS = regionsFromScreen(FULL_HD, SETTINGS)
+const REGIONS = regionsFromScreen(FULL_HD, SETTINGS, 0)
 const LAYOUT = layoutFromSchedule(MEASURING.scheduleData, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(MEASURING.scheduleData, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)
 

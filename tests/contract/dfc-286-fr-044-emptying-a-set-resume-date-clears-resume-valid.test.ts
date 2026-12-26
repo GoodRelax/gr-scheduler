@@ -224,7 +224,7 @@ const PA_4 = (): Task => taskOf({ ...STARTED, resumeValid: false })
 const PA_2 = (): Task => taskOf({ ...STARTED, resumeValid: true })
 
 const contextFor = (schedule: ScheduleData): InputContext => {
-  const regions = regionsFromScreen(ENV, SETTINGS)
+  const regions = regionsFromScreen(ENV, SETTINGS, 0)
   const layout = layoutFromSchedule(schedule, SETTINGS, regions)
   const geometry: DrawnGeometry = geometryFromLayout(
     schedule,

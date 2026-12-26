@@ -161,6 +161,35 @@ function drawnTaskGroupPanelWidthPx(settings: DocumentSettings, ratio: number): 
   return Math.max(stored, indents + grabStrip + taskGroupControls)
 }
 
+// Spec: HF-10, HF-12, IMPS-1253
+const HEAD_RUN_ENTRANCES = 7
+
+const HEAD_COUNT_FONT_RATIO = 0.75
+
+const FOLD_COUNT_MARK = '\u25be\u0020'
+
+const LATIN_ONE_END = 0x100
+
+/** @purity pure */
+function foldedCountWidthPx(taskGroupCount: number): number {
+  const fontPx = NOT_STORED_ENTRANCE_SIZES['S-138'] * HEAD_COUNT_FONT_RATIO
+  let width = 0
+  for (const character of FOLD_COUNT_MARK + String(taskGroupCount)) {
+    const isHalfWidth = character.charCodeAt(0) < LATIN_ONE_END
+    width += fontPx * NOT_STORED_PANEL_HEAD_RUN_SIZES[isHalfWidth ? 'S-652' : 'S-653']
+  }
+  return width
+}
+
+// Spec: IMPS-1252, IMPS-1253, IMPS-1967, HF-10
+// Trap: drawnSettingsOf holds the width before this floor; the count is estimated, never measured (CR-916).
+/** @purity pure */
+function headRunFloorPx(drawnWidthPx: number, taskGroupCount: number): number {
+  const entrances = HEAD_RUN_ENTRANCES * entranceOuterWidthPx() * NOT_STORED_CHROME_SCALE['S-235']
+  const headRun = entrances + NOT_STORED_PANEL_HEAD_RUN_SIZES['S-313'] + foldedCountWidthPx(taskGroupCount)
+  return Math.max(drawnWidthPx, headRun)
+}
+
 const DRAWN_AT_RATIO = '__drawnAtDisplayRatio'
 
 // Spec: VG-3, IMPS-802, DS-5, IMPS-1224, IMPS-1225, IMPS-1226, IMPS-1227, IMPS-1252, IMPS-1253
@@ -206,11 +235,12 @@ export function rulerBandHeightOf(drawn: DrawnSettings): number {
   return rulerHeightPxOf(drawn) + rulerZoneRowsOf(drawn).length * rulerZoneRowHeightOf(drawn)
 }
 
-// Spec: UZ-11, IMPS-1254, IMPS-1757, IMPS-1758, IMPS-1761, IMPS-1770, IMPS-1774, SC-3
+// Spec: UZ-11, IMPS-1254, IMPS-1757, IMPS-1758, IMPS-1761, IMPS-1770, IMPS-1774, SC-3, IMPS-1253
 /** @purity pure */
 export function regionsFromScreen(
   env: ScreenEnvironment,
   settings: DocumentSettings,
+  taskGroupCount: number,
 ): ScreenRegions {
   const drawn = drawnSettingsOf(settings)
   const headerHeight = Math.min(env.appHeaderHeight, drawn.appHeaderMaxHeight)
@@ -219,7 +249,7 @@ export function regionsFromScreen(
   const canvasTop = headerHeight + (env.topBandHeight ?? 0)
   const canvas = rect(0, canvasTop, env.width, env.height - canvasTop)
 
-  const titleWidth = taskGroupPanelWidthPxOf(drawn)
+  const titleWidth = headRunFloorPx(taskGroupPanelWidthPxOf(drawn), taskGroupCount)
   const propsWidth = env.propertyPanelWidth
   const bandHeight = rulerBandHeightOf(drawn)
   const bar = env.scrollbarThickness
@@ -247,12 +277,13 @@ export function regionsFromScreen(
   }
 }
 
-// Spec: FR-039, T-252, DS-1
+// Spec: FR-039, T-252, DS-1, IMPS-1253
 /** @purity pure */
 export function regionsAtDisplayScale(
   regions: ScreenRegions,
   settings: DocumentSettings,
   displayScaleRatio: DisplayScaleRatio,
+  taskGroupCount: number,
 ): ScreenRegions {
   const canvas = regions.scheduleCanvas
   const drawn = drawnSettingsOf(settings)
@@ -265,7 +296,7 @@ export function regionsAtDisplayScale(
     propertyPanelWidth: regions.propertiesPanel.width,
     topBandHeight: canvas.y - regions.appHeader.height,
   }
-  return regionsFromScreen(env, { ...settings, displayScaleRatio })
+  return regionsFromScreen(env, { ...settings, displayScaleRatio }, taskGroupCount)
 }
 
 /** @purity pure */
@@ -303,5 +334,16 @@ const NOT_STORED_CHROME_SCALE: {
   readonly 'S-235': number
 } = {
   'S-235': 0.6667,
+}
+
+// Spec: T-206
+const NOT_STORED_PANEL_HEAD_RUN_SIZES: {
+  readonly 'S-313': number
+  readonly 'S-652': number
+  readonly 'S-653': number
+} = {
+  'S-313': 4,
+  'S-652': 0.5,
+  'S-653': 1,
 }
 // </generated>
