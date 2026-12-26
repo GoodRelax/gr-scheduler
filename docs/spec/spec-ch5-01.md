@@ -529,7 +529,7 @@ src/
 | UF-222 | `ConsultAiOnSchedule` | `consult-ai-on-schedule.ts` | `pure` | `CP-56` | — |
 | UF-27 | `AgentApiEndpoint` | `agent-api-endpoint.ts` | `non-pure` | 設置と公開点の管理 | `FR-064`（`OW-3`）・`FR-065`（`OW-2`）・`FR-365`（`OW-2`） |
 | UF-28 | `AgentApiEndpoint` | `agent-api-members.ts` | `non-pure` | 表 T-107 の 30 メンバの結線<br>答えと断りの形は `UF-280` が組む | `FR-028`（`OW-2`） |
-| UF-280 | `AgentApiEndpoint` | `agent-api-answers.ts` | `pure` | `Agent API` の各メンバ（表 T-107）が返す答えと断りの形（表 T-400）を組む —— 読んだ文書の部分、検索と表の頁、渡す文書の字、書き込みと絵の断りの理由、版の値<br>取次が運んだ呼び出しの読み（メンバの名か・引数を取るか）と、画像のバイト列の base64 の字（CR-921 で `UF-185` から移した） | — |
+| UF-280 | `AgentApiEndpoint` | `agent-api-answers.ts` | `pure` | `Agent API` の各メンバ（表 T-107）が返す答えと断りの形（表 T-400）のうち、選択と検索のほかの答えの形を組む —— 読んだ文書の部分、表の頁、渡す文書の字、書き込みと絵の断りの理由、版の値<br>選択の答えと検索の答えは、2 つの答えのユニット（選択の答え・検索の答え）が負い、本ユニットへ移さない<br>取次が運んだ呼び出しの読み（メンバの名か・引数を取るか）と、画像のバイト列の base64 の字（CR-921 で `UF-185` から移した） | — |
 | UF-185 | `AgentApiEndpoint` | `relayed-call.ts` | `non-pure` | 取次が運んだ呼び出しを 1 つずつ、表 T-107 の同じ確定名のメンバへ渡し、答えを運べる値にして返す（`answerRelayedCall`） —— 画像のバイト列は base64 の文字列にし、購読した変更は渡された送り口へ流す（`_assets/design-mcp-relay.md` の 3.2 ・ 3.3）。<br>呼び出しと答えの型（`RelayedCall` ・ `RelayedAnswer`）を宣言する | — |
 | UF-29 | `AgentApiEndpoint` | `snapshot-source.ts` | `—` | `SnapshotSource` の宣言（`IF-7`） | — |
 | UF-30 | `InputCommandTranslator` | `input-command-translator.ts` | `pure` | `CP-18` の残り —— 入力の種類と押した所から、答える兄弟を選ぶ（表 T-023a・表 T-109）。<br>兄弟が共有する語彙と補助 —— 出力の型、日とタスクグループの座標、スクロールの錨 —— を持つ。<br>縦軸の上限の字と帯を、コピーせずに `PI-5`・`PI-37` へ問う<br>入口の答えは `UF-259`、ポインターの割当は `UF-260`、錨とスクロールの位置は `UF-261` が組む | `FR-016`（`OW-3`）・`FR-034`（`OW-1`）・`FR-040`（`OW-4`）・`FR-070`（`OW-3`） |
