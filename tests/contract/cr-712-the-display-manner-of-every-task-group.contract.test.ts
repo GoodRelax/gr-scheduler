@@ -79,7 +79,7 @@ const TIMED = [
   'RS-108', 'RS-110',
 ] as const
 // Why: CR-858 made RS-14 a refusal shown at once (OP-11, JDG-3584), so it left the reported rows.
-const REPORTED = ['RS-16', 'RS-50', 'RS-51', 'RS-52', 'RS-60', 'RS-71', 'RS-72', 'RS-73'] as const
+const REPORTED = ['RS-16', 'RS-50', 'RS-51', 'RS-52', 'RS-60', 'RS-71', 'RS-72', 'RS-73', 'RS-112', 'RS-113'] as const
 const RIDING: Readonly<Record<string, string>> = {
   'RS-7': 'RS-6',
   'RS-9': 'RS-6',
@@ -154,14 +154,14 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   // Why: CR-905 wave 3 added RS-102 and RS-103 (show), the two update recommendations: -> 90, show 43. CR-915 added RS-104 and RS-105 (show): -> 92, show 45.
   // Why: CR-915 (PR 169 final review M-1) added RS-108 (autoDismiss), characters and keys XML does not allow left out of an MSPDI export: -> 93, autoDismiss 23. CR-916 added RS-106 and RS-107 (show): -> 95, show 47.
   // Why: CR-920 added RS-109 (show, NT-1), an MSPDI value GRS cannot use, and RS-110 (autoDismiss, NT-5), leader lines removed: -> 97, show 48, autoDismiss 24.
-  // Why: CR-920 added RS-112 and RS-113 (show, NT-1), a date with an offset or fractional seconds: -> 99, show 50.
-  it('the manuscript holds 99 reasons: show 50 (5 riding), autoDismiss 24, hide 17, report 8', () => {
+  // Why: CR-920 added RS-112 and RS-113 (report, NT-5): date-times converted to the document's time zone: -> 99, report 10.
+  it('the manuscript holds 99 reasons: show 48 (5 riding), autoDismiss 24, hide 17, report 10', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
     expect(ROSTER.reasons).toHaveLength(99)
-    expect(count('show')).toBe(50)
+    expect(count('show')).toBe(48)
     expect(count('autoDismiss')).toBe(24)
     expect(count('hide')).toBe(17)
-    expect(count('report')).toBe(8)
+    expect(count('report')).toBe(10)
     expect(ROSTER.reasons.filter((one) => one.wordsOf !== undefined)).toHaveLength(5)
   })
 

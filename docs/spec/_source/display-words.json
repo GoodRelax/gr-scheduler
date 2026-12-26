@@ -3203,23 +3203,23 @@
   {
    "specTableRowId": "RS-112",
    "text": {
-    "ja": "{place} {value} には時差か小数秒が付いているので、このファイルを開けません",
-    "en": "GRS cannot open this file because {place}, {value}, has a time zone offset or fractional seconds."
+    "ja": "時差か小数秒の付いた日時 {count} 個を、文書のタイムゾーン（{zone}）の時刻に直して開きました。例: {place} {value} → {converted}",
+    "en": "GRS opened the file after converting {count} date-times with a time zone offset or fractional seconds to the time zone of the document ({zone}). Example: {place} {value} → {converted}"
    },
    "nextStep": {
-    "ja": "その値を {corrected} に直してから、もう一度開いてください",
-    "en": "Change the value to {corrected}, then open the file again."
+    "ja": "保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません",
+    "en": "Saving writes the converted times without an offset. The original file does not change."
    }
   },
   {
    "specTableRowId": "RS-113",
    "text": {
-    "ja": "{place} {value} には時差か小数秒が付いているので、このファイルを開けません",
-    "en": "GRS cannot open this file because {place}, {value}, has a time zone offset or fractional seconds."
+    "ja": "取り込んだ文書の時刻を、{fromZone} から、開いている文書のタイムゾーン（{zone}）の時刻に直しました",
+    "en": "GRS converted the times of the imported document from {fromZone} to the time zone of the open document ({zone})."
    },
    "nextStep": {
-    "ja": "日時を文書のタイムゾーン（{zone}）の時刻に直し、末尾の時差（{offset}）を消してから、もう一度開いてください",
-    "en": "Change the date and time to the time zone of the document ({zone}), remove the offset ({offset}), then open the file again."
+    "ja": "保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません",
+    "en": "Saving writes the converted times without an offset. The original file does not change."
    }
   },
   {
