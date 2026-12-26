@@ -110,7 +110,7 @@ const HELD_TASK_GROUP_TITLE_WIDTH = START.documentSettings?.taskGroupPanelWidthP
 const SETTINGS_LIMITS: SettingsLimits = {
   zoomMin: 0.02,
   zoomMax: 64,
-  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
+  taskGroupLanesWidthWithoutTaskGroupPanel: 982,
 }
 
 // Spec: T-206, S-94, S-95

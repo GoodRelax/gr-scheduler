@@ -83,7 +83,7 @@ function taskGroupY(built: Stage, uid: number): number {
 /** @purity non-pure */
 function grabAndRelease(built: Stage, uid: number, grabArea: string, toDay: number): void {
   const frame = frameOf(built.loop)
-  const from = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupArea), grabArea)
+  const from = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), grabArea)
   built.drag(from.x, from.y, xOfDay(built.loop, april(toDay)), from.y)
 }
 
@@ -92,7 +92,7 @@ function grabAndRelease(built: Stage, uid: number, grabArea: string, toDay: numb
 /** @purity non-pure */
 function pullAndRelease(built: Stage, uid: number, grabArea: string, toDay: number): void {
   const frame = frameOf(built.loop)
-  const from = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupArea), grabArea)
+  const from = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), grabArea)
   built.drag(from.x, from.y, xOfDay(built.loop, april(toDay)), from.y - (sizePx('S-208') + 1))
 }
 
@@ -157,7 +157,7 @@ describe('X-1 WT-1 / WT-2 / WT-5: a task moved by its grab areas (T-245) takes t
     const built = stage(grsDocument())
     // Why: the scan finds a GA-9 point; the S-584 gap and the marker beside the dummy answer GA-18 (FR-013).
     const frame = frameOf(built.loop)
-    const from = pointAnswering(scanGrabAreas(frame.geometry, BAR, frame.taskGroupArea), 'GA-9')
+    const from = pointAnswering(scanGrabAreas(frame.geometry, BAR, frame.taskGroupLanes), 'GA-9')
     built.drag(from.x, from.y, from.x + (xOfDay(built.loop, april(9)) - xOfDay(built.loop, april(7))), from.y)
     const task = taskOf(built.loop.document(), BAR)
     expect(task.start?.slice(0, 10), 'premise: the body moved two days').toBe('2026-04-08')
@@ -168,7 +168,7 @@ describe('X-1 WT-1 / WT-2 / WT-5: a task moved by its grab areas (T-245) takes t
     const built = stage(grsDocument(ownTimes))
     // Why: the scan finds a GA-9 point; the S-584 gap and the marker beside the dummy answer GA-18 (FR-013).
     const frame = frameOf(built.loop)
-    const from = pointAnswering(scanGrabAreas(frame.geometry, BAR, frame.taskGroupArea), 'GA-9')
+    const from = pointAnswering(scanGrabAreas(frame.geometry, BAR, frame.taskGroupLanes), 'GA-9')
     built.drag(from.x, from.y, from.x + (xOfDay(built.loop, april(9)) - xOfDay(built.loop, april(7))), from.y)
     const task = taskOf(built.loop.document(), BAR)
     expect(task.start?.slice(0, 10), 'premise: the body moved two days').toBe('2026-04-08')
@@ -236,7 +236,7 @@ describe('X-1 WT-3 / WT-4 / WT-5: actuals placed by their grab areas take the si
   })
 })
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 /** @purity pure */
 function edited(document: Document, command: DocumentCommand): Document {

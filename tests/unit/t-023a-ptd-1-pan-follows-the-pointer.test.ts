@@ -325,7 +325,7 @@ const whereIs = (loop: FrameLoop, uid: number): Where => {
 // Why: in the middle of the Task Group Lanes: a press under the Task Group Panel is outside the order and pans nothing.
 const emptySpot = (loop: FrameLoop): Point => {
   const band = bandOf(loop, EMPTY_TASK_GROUP)
-  const lanes = loop.current()!.regions.taskGroupArea
+  const lanes = loop.current()!.regions.taskGroupLanes
   return { x: lanes.x + lanes.width / 2, y: band.y + band.height / 2 }
 }
 
@@ -610,7 +610,7 @@ describe.each(GESTURES.map((one) => [one.name, one.how] as const))(
       built.send(pointer('move', spot.x, spot.y + BRING_IN_PX, how))
       built.send(pointer('up', spot.x, spot.y + BRING_IN_PX, how))
       const box = planBox(built.loop, FAR_UID)
-      const lanes = built.loop.current()!.regions.taskGroupArea
+      const lanes = built.loop.current()!.regions.taskGroupLanes
       expect(box.x0, 'premise: the pressed bar stands in the Task Group Lanes').toBeGreaterThanOrEqual(lanes.x)
       expect(box.y0, 'premise: the pressed bar stands in the Task Group Lanes').toBeGreaterThanOrEqual(lanes.y)
       const at: Point = { x: (box.x0 + box.x1) / 2, y: midY(box) }

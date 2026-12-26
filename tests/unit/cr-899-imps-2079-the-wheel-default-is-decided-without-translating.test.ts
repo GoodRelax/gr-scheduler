@@ -57,7 +57,7 @@ const contextOf = (pressed: PointerPress | null, isSurfaceStanding: boolean): In
   newHighlightBoxId: 'highlight-box-minted-outside',
 })
 
-const area = REGIONS.taskGroupArea
+const area = REGIONS.taskGroupLanes
 const POINTS = [
   { what: 'the Task Group Lanes', x: area.x + area.width / 2, y: area.y + area.height / 2 },
   { what: 'the App Header', x: REGIONS.appHeader.x + 10, y: REGIONS.appHeader.y + 5 },

@@ -268,7 +268,7 @@ function continuationSend(context: InputContext, item: Hit['item']): TranslatedI
   }
   const isDownOut = far.foldedRowId !== null || far.undrawnTaskGroupDepth !== null || !far.isDownInTaskGroupPlace
   const sent =
-    far.isAcrossInTaskGroupArea && !isDownOut
+    far.isAcrossInTaskGroupLanes && !isDownOut
       ? CONSUMED_ELSEWHERE
       : changedInOrder([farTaskGroupRevealWrites(context, far.foldedRowId), farEndSendWrites(context, far, isDownOut)])
   return { ...sent, landingMarked }
@@ -289,10 +289,10 @@ function farEndSendWrites(
   isDownOut: boolean,
 ): readonly DocumentCommand[] {
   const held = heldScrollAnchorOf(settingsOf(context.document))
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   const isSeated = isPlaceNamed(context.document.scheduleData, held.scrollDate, held.scrollTaskGroupId)
   const kept = isSeated ? held : scrolledAnchor(context, 0, 0)
-  const across = far.isAcrossInTaskGroupArea ? kept : dayAnchorAt(context, far.middleX - area.width / 2)
+  const across = far.isAcrossInTaskGroupLanes ? kept : dayAnchorAt(context, far.middleX - area.width / 2)
   const to: ScrollAnchor = {
     scrollDate: across.scrollDate,
     scrollDateFraction: across.scrollDateFraction,

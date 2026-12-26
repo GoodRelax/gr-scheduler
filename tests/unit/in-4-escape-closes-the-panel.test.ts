@@ -246,7 +246,7 @@ interface Stage {
   helpWindow(): string | null
   aimAt(part: string, entry: string): void
   panelWidth(): number
-  taskGroupAreaWidth(): number
+  taskGroupLanesWidth(): number
 }
 
 function stage(): Stage {
@@ -284,7 +284,7 @@ function stage(): Stage {
       } as ScreenPart)
     },
     panelWidth: () => regions().propertiesPanel.width,
-    taskGroupAreaWidth: () => regions().taskGroupArea.width,
+    taskGroupLanesWidth: () => regions().taskGroupLanes.width,
   }
 }
 
@@ -375,7 +375,7 @@ describe('the manuscript still says what these cases read', () => {
   it('FR-052: the width chosen leaves the `Task Group Lanes` wider than zero', () => {
     // Why: a fixture failing this would be an unlawful document rather than a
     // case about Esc.
-    expect(stage().taskGroupAreaWidth()).toBeGreaterThan(0)
+    expect(stage().taskGroupLanesWidth()).toBeGreaterThan(0)
   })
 
   it('MK-13: a double click on a Task puts the panel on the screen', () => {
@@ -531,10 +531,10 @@ describe('FR-052 and S-99h -- a closed panel leaves no gap at the right edge', (
     // Why: the two widths move together by arithmetic, so this case shows the
     // closing reached the width and not only the drawing.
     const built = withThePanelUp()
-    const before = built.taskGroupAreaWidth()
+    const before = built.taskGroupLanesWidth()
 
     built.send(ESCAPE())
 
-    expect(built.taskGroupAreaWidth() - before, 'FR-052: the残り is what the Task Group Lanes gets').toBe(S_602)
+    expect(built.taskGroupLanesWidth() - before, 'FR-052: the残り is what the Task Group Lanes gets').toBe(S_602)
   })
 })

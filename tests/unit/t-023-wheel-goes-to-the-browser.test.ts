@@ -315,8 +315,8 @@ function stage(): Stage {
     // magnitude is the caller's, never the specification's.
     wheel: (modifiers, sign = 1) => ({
       kind: 'wheel',
-      x: regions().taskGroupArea.x + 40,
-      y: regions().taskGroupArea.y + 40,
+      x: regions().taskGroupLanes.x + 40,
+      y: regions().taskGroupLanes.y + 40,
       modifiers,
       notches: sign,
       scrollPx: { x: 0, y: 120 * sign },

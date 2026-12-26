@@ -1234,7 +1234,7 @@ describe('table T-023d GR-21: the schedule follows the pointer while its grip is
       expect(bar.thumb[length], `${axis}: the thumb has no length to press`).toBeGreaterThan(0)
     }
     const frame = frameOf(built.loop)
-    const area = (built.loop.current() as any).regions.taskGroupArea as { width: number; height: number }
+    const area = (built.loop.current() as any).regions.taskGroupLanes as { width: number; height: number }
     expect(
       (frame.layout as any).contentWidth,
       'wideFixtureDocument: the horizontal content must overflow the Task Group Lanes',
