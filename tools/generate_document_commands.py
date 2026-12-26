@@ -146,11 +146,12 @@ STAMP_TYPE = 'DocumentStamp'
 NAMED_STRING_UNIONS = {'TableWindowName': ('editTableWindow', 'tableWindow')}
 DROPPED_SCHEMA_KEYS = ('description', 'default', '$comment', 'title', 'examples')
 
-# A command reads a date-time the way IMPS-764 reads one on every entrance: a Z or a
-# +HH:MM / +HHMM offset up to 14:00 with minutes up to 59, and fractional seconds, which
-# GRS converts and drops. The document schema keeps its own written form (GRS writes no
-# offset), so only the command schema widens; the conversion function accepts exactly
-# these shapes, and a test holds the two together.
+# A command date-time and day are the form GRS writes plus what IMPS-764 reads: a Z or a
+# +HH:MM / +HHMM offset up to 14:00 with minutes up to 59, and, for a date-time, fractional
+# seconds, which GRS converts and drops. Every text these patterns take is one the
+# conversion function reads (not the other way: the function also reads a date alone in a
+# date-time column). The document schema keeps the written form. Wave C1's test runs the
+# taken and refused examples of cr-766 through convertedDateTimeOf.
 OFFSET_PATTERN = '(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))'
 COMMAND_READ_PATTERNS = {
     '#/$defs/DateTime': '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?' + OFFSET_PATTERN + '?$',
