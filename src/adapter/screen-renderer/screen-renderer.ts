@@ -12,7 +12,6 @@ import type { Selection } from '../../entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { TaskGroupPlacement } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
-  VISIBILITY_TABLES,
   emptySearchPanelSession,
   tableViewOf,
   type ScreenSession,
@@ -69,8 +68,7 @@ import {
 } from './delay-diagnostics-report'
 import { resourceListFromWindow, type ResourceListView } from './resource-list'
 import {
-  isScheduleFilterAppliedIn,
-  scheduleFilterBarOf,
+  scheduleFilterBarIn,
   shownDateTimesOf,
   type ScheduleFilterBarView,
   type TableWindowState,
@@ -855,17 +853,6 @@ function resourceListOf(session: ScreenSession, readings: ScreenViewReadings, so
   return resourceListFromWindow(session, readings.resourceList ?? null, view, source.schedule, readings.selectedResourceUids, layout)
 }
 
-// Spec: TV-1, TV-8, TV-11, TV-12, S-635, S-636, S-637
-/** @purity pure */
-function scheduleFilterBarIn(source: TableWindowSource, readings: ScreenViewReadings, language: DisplayLanguage): ScheduleFilterBarView | null {
-  const schedule = source.schedule
-  const tasks = schedule.tasks ?? []
-  const drawn = readings.drawnTaskUids ?? null
-  const drawnCount = drawn === null ? tasks.length : tasks.filter((task) => drawn.has(task.uid)).length
-  const tables = VISIBILITY_TABLES.filter((table) => isScheduleFilterAppliedIn(source.settings, table))
-  return scheduleFilterBarOf(tables, schedule, drawnCount, language)
-}
-
 /** @purity pure */
 function tableWindowsOf(
   session: ScreenSession,
@@ -880,7 +867,7 @@ function tableWindowsOf(
     ),
     delayDiagnosticsReport: delayDiagnosticsReportOf(session, readings, source),
     resourceList: resourceListOf(session, readings, source),
-    scheduleFilterBar: scheduleFilterBarIn(source, readings, displayLanguageOf(session)),
+    scheduleFilterBar: scheduleFilterBarIn(source.schedule, source.settings, readings.drawnTaskUids ?? null, displayLanguageOf(session)),
   }
 }
 

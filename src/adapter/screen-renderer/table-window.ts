@@ -664,6 +664,20 @@ export function scheduleFilterBarOf(
   return { text, scheduleFilterOffLabel: wordOf(PANEL_WORDS.get('scheduleFilterOff'), language) }
 }
 
+// Spec: TV-1, TV-8, TV-11, TV-12, S-635, S-636, S-637
+/** @purity pure */
+export function scheduleFilterBarIn(
+  schedule: ScheduleData,
+  settings: DocumentSettings,
+  drawn: ReadonlySet<number> | null,
+  language: DisplayLanguage,
+): ScheduleFilterBarView | null {
+  const tasks = schedule.tasks ?? []
+  const drawnCount = drawn === null ? tasks.length : tasks.filter((task) => drawn.has(task.uid)).length
+  const tables = VISIBILITY_TABLES.filter((table) => isScheduleFilterAppliedIn(settings, table))
+  return scheduleFilterBarOf(tables, schedule, drawnCount, language)
+}
+
 // Why: checked while any row of the table is checked, listed or not; the eye reads it too (SQ-10, JDG-2826).
 /** @purity pure */
 export function visibilityHeadingOf(readiness: ScheduleFilterReadiness): 'checked' | 'empty' {
