@@ -1,9 +1,9 @@
 # CR-920 —— 決めたのに当て忘れた取り込み・告知・仕様の文を、β の前に当てる（仕様）
 
-> 状態: ⭐ **仕様（Designer の PR）を当てた。** 手で書く src と試験は 8 節の波 C1〜C6 の Implementer が当てる。2026-12-26、Projects の Designer のスレッド。
+> 状態: ⭐ **仕様（Designer の PR）を当てた。** 手で書く src と試験は 8 節の波 C1〜C7 の Implementer が当てる。2026-12-26、Projects の Designer のスレッド。
 > 枝: `claude/project-thread-l5wa4z`。PR 198（`CR-921`、頭 `a55ff2a4`）の上に切り、PR 199（`CR-918` の W1・W2、頭 `277fe54a`）を合わせた（合わせの commit `8691a344`。衝突 6 ファイルは、`CR-919` の「疑義」と「記載漏れ」の分けと `CR-921` の行を残し、`CR-918` の語（マーク・バージョン）を当てて解いた）。
 > 決まり: 0.1 節の 22 行（裁定 15 件、Reviewer の報告 2 件、BGQA101 と BGQA103 の答え 5 問。#15・#16 は本 PR で当てる物が無い）。**残る問いは 1（❓ OPQ-84: 帯か小数秒の日時で断る知らせの語 4 つ。BGQA103 の問 1。オーナーが UTC から 30 分単位でずれる帯（インドの `+05:30` など）をどう扱うかを問い返したので、BOSS-Coordinator が答えて決める。本 PR は問 1 の文を仕様に入れていない）。** 席が決めたことは 0 の ③（覆してよい）。
-> 新しい ID: 表 T-646 の `IMPS-2108`・`IMPS-2109`、表 T-241 の `IX-18`、表 T-106 の `VK-5`〜`VK-8`、表 T-105 の `X-6`、付録 A.3 の `OPQ-84`、表 T-647 の `IMPS-2110`、表 T-233 の `RS-109`・`RS-110`。`OPQ-83` は本 PR が開け、BGQA101 の答えで閉じた（付録 A.3 の番号は使い回さないので、空けたままにする）。当てる前に、本枝の木と開いている PR の頭（`RS-109`・`RS-110` は 2026-12-26 の 11:30Z に開いていたすべての PR）で、どの ID も docs・src・tests・tools・change-request に書かれていないことを `git grep` で確かめた（`IX-17` は `retired.py` が退かせた番号、`OPQ-81`・`OPQ-82` は台帳が使うので避けた）。
+> 新しい ID: 表 T-646 の `IMPS-2108`・`IMPS-2109`、表 T-241 の `IX-18`、表 T-106 の `VK-5`〜`VK-8`、表 T-105 の `X-6`、付録 A.3 の `OPQ-84`、表 T-647 の `IMPS-2110`、表 T-233 の `RS-109`・`RS-110`、表 T-606 の `IMPS-2116`。`OPQ-83` は本 PR が開け、BGQA101 の答えで閉じた（付録 A.3 の番号は使い回さないので、空けたままにする）。当てる前に、本枝の木と開いている PR の頭（`RS-109`・`RS-110` は 2026-12-26 の 11:30Z、`IMPS-2116` は 12:10Z に開いていたすべての PR。開いた PR は `IMPS-2115` まで使う）で、どの ID も docs・src・tests・tools・change-request に書かれていないことを `git grep` で確かめた（`IX-17` は `retired.py` が退かせた番号、`OPQ-81`・`OPQ-82` は台帳が使うので避けた）。
 > 材料: `/mnt/project-files/b-unapplied-rulings/beta-before-appliers.md`（1 節の「どこにも無い 14 件」）、`/mnt/project-files/b-pr189-191-193-verify/findings.md`（CD-7 と帯）、`/mnt/project-files/b-jdg320-comment-box/findings.md`（IMPS-830）、`/mnt/project-files/b-cr918-w1-w2/report.md`（2 節と 8 節）、`/mnt/project-files/b-pr192-review/pr192-prompt-review.md`（2 節と 3 節）、PR 197 の本文。
 
 **触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch1-3.md`・`spec-ch4-01.md`・`spec-ch4-04.md`・`spec-ch4-06.md`・`spec-ch4-07.md`・`spec-ch4-11.md`・`spec-ch4-12.md`・`spec-ch4-13.md`・`spec-ch4-14.md`・`spec-ch4-17.md`・`spec-ch5-01.md`・`spec-ch6-7.md`・`08-10-test.md`・`A-appendix.md`・`spec-ch4-03.md`、原稿 `published-entries.json`・ `docs/spec/_source/erd.json`・`display-words.json`・`notice-reasons.json`・`glossary.json`・`glossary-tables.json`・`settings.json`・`row-id-prefixes.json`、`npm run gen` と `npm run words` の出力（`docs/spec/_assets/fig-erd-detail.md`・`tbl-glossary.md`・`tbl-row-id-prefixes.md`・`tbl-settings.md`・`tbl-notice-reasons.md`・`tbl-published-entries.md`、`src/use-case/advance-screen-session/notice-values.ts` の生成の区画、`docs/spec/_source/grs-document.schema.json`、`src/adapter/screen-renderer/display-words.json`、`studies/82-anms-ndd-apply-plan/glossary-review/glossary-terms.tsv`）、`npm run gen:relations` の `docs/spec/_source/source-relations.json`、`tools/generate_image_to_grs_json_prompt.py` の `src/adapter/screen-renderer/image-to-grs-json-prompt.json`、仕様の文を引く試験 9 本（`cr-561`・`dfc-2458`・`cr-699`・`cr-860`・`t-239`・`cr-863`・`dfc-1620`・`cr-670`・`cr-856`）・`cr-755`、表 T-233 の行の数と語の照らしを留める試験 2 本（`t-233-reason-words-tell-the-row`・`cr-712-the-display-manner-of-every-task-group`）、`npm run gen:tests` の `docs/development-records/test-inventory.md`。
@@ -72,6 +72,7 @@
 9. ⭐ **#8 の PNG の欄は `IO-6`（クリップボード）の PNG にも同じに書く**（`IMPS-963` が `IO-4` と同じ画像と言う）。宿主が貼るときに欄を落としても補わない。
 14. ⭐ **表 T-233 の 2 行の場面の文（`RS-109`・`RS-110`）は席が書いた。** 語（日英の `text`・`nextStep`）は BGQA101 の問 1・問 2 の答えのまま 1 字も変えていない。`RS-109` は `RS-96` の隣、`RS-110` は `RS-98` の隣に置いた（どちらも MSPDI と開く流れの行の並び）。
 15. ⭐ **時差の欄の英語の名は `FO-15` の升が持つ。** `IMPS-735` は「表 T-369 の `FO-15` の名（番号 1 〜 4 を添えた名）を持つ選ぶ欄」と `FO-15` を指すように直し、試験 `cr-755` の引用も同じ文にした（Reviewer の M7）。単数の語の置き場（画面の語の辞書のどこに足すか）は波 C6 が決める。
+17. ⭐ **`DayType` が `0` の行の読み方（`IMPS-2116`）は MPXJ の読み手に合わせた**（BOSS-Coordinator の指示。4.1 節）。写しを持ち回るか直すか（7 節の問い 1）と、2003 までの版の例外日を書き出す形（問い 2）は、利用者に見える違いが小さいので、席の推奨で書いた。GQA の答えで変えてよい。
 16. ⭐ **表 T-064 の `PI-9` に `withLostLeaderLinesRemoved` を足した**（BOSS-Coordinator の指示、波 C3 の中の関数の名）。名は `withRangeAdded`・`withWeekdayToggled` と同じ「`with` ＋ 名詞 ＋ 過去分詞」の形で、内の関数の名なので外に出ない。⚠️ コードが無いので、本 PR の頭では検査 26b が赤になる（`PI-9` の `edit-document.ts` が書き出していない）。波 C3 がこの関数を書き出すと緑に戻る。
 11. ⭐ **帯か小数秒の日時は、`Task` の列でも行を落とさず、文書を開かない（`IMPS-2110`）。** BOSS-Coordinator の指示（「タスクを黙って落とす動きは残さない。落ちる道があるなら、文書を開かずに、どの場所のどの値が読めないかを知らせる」）による。帯と小数秒のほかの使えない日付は、今までどおり `FR-341` が行を落とす。今ある `IV-14` の知らせは場所と値を名指さないので、語を `OPQ-84` で問う（7 節）。
 12. ⭐ **MSPDI の小数秒は落とさず、`IV-14` に届かせる（`IMPS-2110` で断る）。** `JDG-3261` が「落として取り込む」と言うのは MSPDI の帯だけである。MS Project は小数秒を書かないので、小数秒を持つ MSPDI は手か別の道具が書いたものである。
@@ -105,7 +106,7 @@
 | `A-appendix.md` | 付録 A.3 に `OPQ-84`（`OPQ-83` は開けて、BGQA101 の答えで消した） |
 | `notice-reasons.json`・`display-words.json`（`reasons`） | 表 T-233 に `RS-109`（`NT-1`・出す）・`RS-110`（`NT-5`・時間で消す）と、2 行の日英の語（#20）。生成物 `tbl-notice-reasons.md`・`notice-values.ts` の生成の区画・`src` の `display-words.json` |
 | `spec-ch4-03.md` | 表 T-369 の `FO-15` に英語の単数の名（#21） |
-| `spec-ch4-11.md` | `IMPS-735` が `FO-15` の名を指す（Reviewer の M7）。試験 `cr-755` の引用も同じ文に |
+| `spec-ch4-11.md` | `IMPS-735` が `FO-15` の名を指す（Reviewer の M7）。試験 `cr-755` の引用も同じ文に。表 T-606 に `IMPS-2116`（曜日の行に書いた例外日）と RATIONALE の 4 行 |
 | `published-entries.json` | 表 T-064 の `PI-9` に `withLostLeaderLinesRemoved`（③ の 16）。生成物 `tbl-published-entries.md` |
 | 試験 2 本（行の数と語の照らし） | `t-233-reason-words-tell-the-row` に 2 行の照らしの指紋、`cr-712-the-display-manner-of-every-task-group` に行の数（95 → 97、出す 47 → 48、時間で消す 23 → 24、語を持つ行 90 → 92）と `RS-110` を時間で消す行に。どちらも行を足す CR が毎回書き足す留め金で、弱めていない |
 | `erd.json` | 頭の注に 3 文、`AT-100`・`AT-101` の意味の欄 |
@@ -155,7 +156,7 @@
 |:---|:---|:---|:---|:---|:---|
 | `PredecessorLink/Type` | `AT-46` | 0〜3 | 0〜3 | 無し | `mspdi-enums-ja.md` の 4 値 |
 | `PredecessorLink/LagFormat` | `AT-48` | 25 値（3〜12・19・20・35〜44・51〜53） | 24 値（`53` が無い） | **`53`**（XSD に意味の説明は無い）。列を空にし、要素を持ち回る | 統合役が手元の XSD の 2201 行で 25 値を確かめた。`mspdi-enums-ja.md` の「`DurationFormat` から `21` だけを除いた 25 値」、`docs/review/inventory/A10-mspdi-summaries.md` の N-10 も同じ |
-| `WeekDay/DayType` | `AT-73` | 0〜7 | 1〜7 | **`0`**（例外日）。`weekDaysOfCalendar` が `null` を返し、`WeekDays` を集まりごと持ち回る | 統合役が手元の XSD の 1247 行・1559 行で 8 値を確かめた。`mspdi-enums-ja.md` の 8 値、`mspdi-core-tree.md:128` |
+| `WeekDay/DayType` | `AT-73` | 0〜7 | 1〜7 | **`0`**（例外日）。断らず、`IMPS-2116`（4.1 節）のとおりに読む | 統合役が手元の XSD の 1247 行・1559 行で 8 値を確かめた。`mspdi-enums-ja.md` の 8 値、`mspdi-core-tree.md:128` |
 | `WeekDay/DayWorking`・`Exception/DayWorking` | `AT-74`・`AT-81` | `0`・`1`・`true`・`false`（`xsd:boolean`） | 同じ（`booleanOf` が 4 つを読む） | 無し | `xsd:boolean` の字の集合 |
 | `Exception/Type` | `AT-82` | 1〜9 | 1〜9 | 無し | `mspdi-enums-ja.md` の 9 値 |
 | `Exception/Period` | `AT-204` | 整数（`xsd:integer`、下限も上限も無い。統合役が手元の XSD の 1394 行で確かめた） | 1 以上 | `Type` が `1` でない例外の `1` より小さい整数。列を空にし、要素を持ち回る。⛔ ただし `Type` が `1`（毎日）の例外の `1` より小さい整数は、スキーマに合っても**断る**（下の注） | Microsoft の `Exception` の説明（繰り返しの間隔、`IntegerValue`）と手元の XSD。断る理由はスキーマでなく、`GRS` の読み方（`working-calendar.ts` の `isNonRecurringException`） |
@@ -163,7 +164,29 @@
 
 ⛔ **毎日の例外の `Period` だけは、スキーマに合っても断る。** 今の読み方では、`Period` が `1` より小さいと列が空になり、`isNonRecurringException` が「`Type` が `1` で `Period` が無い」を一度きりの例外と読む。すると繰り返しの規則の `TimePeriod`（例 5 年）の全部が休みに数えられる。`GRS` は `Period` を、毎日の例外が一度きりか繰り返すかを見分けるためだけに読むので、`1` より小さい間隔ではどちらとも決められない。`Type` が無いか `9` の例外は一度きりと決まり、`Type` が `2`〜`8` の例外は繰り返すと決まって数えに使われない —— どちらも `Period` を読まないので、`1` より小さくても断らない。
 
-⭐ 差の値はどれも、今の `readColumns` の「列が持てない値は持ち回り、列を空にする」（`FR-021`・`EX-4`）のまま読む。断る 7 要素の外れた値だけを、その手前で拾う。⚠️ `DayType` が `0` の祝日は、今は稼働日の数えに使われない（`WeekDays` ごと持ち回るので、その文書の曜日も既定の暦で数える）。これは本 CR の前からの動きで、本 CR の持ち物でない（12 節。不具合の候補として 11 節に置く）。
+⭐ 差の値はどれも、今の `readColumns` の「列が持てない値は持ち回り、列を空にする」（`FR-021`・`EX-4`）のまま読む。断る 7 要素の外れた値だけを、その手前で拾う。⚠️ `DayType` が `0` の行は、断らないだけでなく読み方も変える（4.1 節）。今の `weekDaysOfCalendar` は `0` の行を 1 つでも見ると `WeekDays` を集まりごと持ち回り、稼働する曜日が 1 つも無いカレンダーになって `IV-17`（画面は `RS-21`）で断る —— develop の不具合である（波 C3 の作り手が MPXJ の見本 6 本のうち、Project 2007〜2016 が書いた 4 本で確かめた）。
+
+### 4.1 曜日の行に書いた例外日（`IMPS-2116`、表 T-606）
+
+**確かめた根拠**:
+
+| 何を | どこで | 分かったこと |
+|:---|:---|:---|
+| `DayType` の列挙 | 統合役が手元の `mspdi_pj12.xsd` の 1247 行・1559 行 | `0`〜`7` の 8 値。`0` は Exception（例外日） |
+| `0` の行の形 | `studies/01-mspdi/mspdi-core-tree.md:128`〜`134`、`mspdi-pitfalls-ja.md` の C-2 | `0` の行は `TimePeriod`（`FromDate`・`ToDate`）と `DayWorking`・`WorkingTimes` を持つ。`WeekDay/TimePeriod` の説明は「Defines a contiguous set of exception days」。Project 2003 の世代の形で、2007 からは `Exceptions/Exception` |
+| 2 つの形が並ぶファイル | MPXJ の `MSPDIWriter.writeExceptions`（`github.com/joniles/mpxj`、master） | 書き手は `0` の行を「常に」書き、2007 からの版では `Exceptions` も書く。注に「Powerproject appears not to recognise new format data at all, and legacy data is ignored in preference to new data post MSP 2003」 |
+| 読み手の選び方 | MPXJ の `MSPDIReader.readCalendar`・`readDay`・`readExceptionDay` | 先に `Exceptions` を読み、例外日が 1 つも無いときだけ `0` の行を例外日として読む（`readExceptionsFromDays = bc.getCalendarExceptions().isEmpty()`）。`1`〜`7` の行はどちらでも曜日として読む。`0` の行は `TimePeriod` の 2 つの日付で例外日を 1 つ作り、`WorkingTimes` があれば稼働の時間帯にする |
+| 今の GRS | `mspdi-codec.ts` の `weekDaysOfCalendar`・`exceptionsOfCalendar` | `0` の行が 1 つでもあると、`isColumnValue` が `dayType` を採らずに `null` を返し、`WeekDays` を集まりごと持ち回る。曜日の行が無くなり、`IV-17` で断る |
+
+**決めた形**（`IMPS-2116`）:
+
+1. `WeekDays` は `0` の行があっても読む。`1`〜`7` の行は曜日、`0` の行は曜日の行に入れない。
+2. `Exceptions` が `Exception` を 1 つ以上持つカレンダー（2007 からの版）: `0` の行は写しとみなし、数えに使わない（同じ祝日を 2 度数えない）。原形のまま持ち回り、`WeekDays` の中の `1`〜`7` の行の後に読んだ順で書き戻す。
+3. `Exceptions` が無いか、`Exception` を 1 つも持たないカレンダー（2003 までの版）: `TimePeriod` を持つ `0` の行を 1 つずつ、繰り返しの無い `Exception`（`type` なし）として読む。日付は `Exception/TimePeriod` と同じ読み方、`DayWorking` は `AT-81`、`WorkingTimes` は `AT-159`。休日の設定の一覧に出て、直せる。
+4. 3 で例外日にした行は、書き出すとき `Exceptions/Exception` として書き、`0` の行には書かない（同じ例外日を 2 度書かない）。
+5. `TimePeriod` が無いか日付が読めない `0` の行は、数えに使わず原形のまま持ち回る。
+
+⚠️ 2 で持ち回る写しは、`GRS` で例外日を直しても直らない（席の決め。7 節の問い 1）。MS Project 2007 からの版は写しを読まないので、MS Project で開く限り食い違いは見えない。
 
 ## 5. 帯と小数秒の扱い（`IV-14`・`IMPS-764`・`IMPS-2110`）
 
@@ -205,6 +228,15 @@ BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの
 | `RS-109` MSPDI の値を断る | `NT-1`（`RS-96` と同じ） | 出す | `{element}`（要素の道すじ、例 `PredecessorLink/Type`）・`{value}`（読んだ字のまま） |
 | `RS-110` 引出し線を外した | `NT-5`（`RS-98` と同じ） | 時間で消す | `{count}`（外した本数） |
 
+**GQA の候補（`IMPS-2116`。席の推奨で仕様を書いた。答えで変えてよい）**:
+
+| 問い | a（推奨） | b | c |
+|:---|:---|:---|:---|
+| 1. 2007 からの版のファイルで、`GRS` で例外日（祝日）を直してから MSPDI に書き出すとき、古い形の写し（`DayType` が `0` の行）をどうするか | 読んだまま書き戻す。MS Project 2007 からの版は写しを読まないので、MS Project で開けば直した祝日が出る。古い形しか読まない道具（Project 2003・Powerproject）では直す前の祝日が出る | 写しを書かない。古い形しか読まない道具では祝日が 1 つも出ない | 直した後の例外日から写しを作り直す。繰り返しの例外日は日付へ展開できないので写せず、写しは一度きりの例外日だけになる。作る手間がいちばん大きい |
+| 2. 2003 までの版のファイル（`Exceptions` が無い）を読んで書き出すとき、例外日をどの形で書くか | 新しい形の `Exceptions` だけに書く。GRS が書く MSPDI は 2007 からの形なので、MS Project 2007 からの版はそのまま読む | 新しい形と古い形の両方に書く（MPXJ と同じ）。古い形しか読まない道具でも祝日が出るが、書く物が増える | — |
+
+推奨の理由: 1 の a は今の「読めない物は原形のまま持ち回る」（`EX-4`）と同じ筋で、足す仕組みが無い。2 の a は、GRS が書く形（2007 から）にそろい、同じ例外日を 2 か所に書かない。
+
 **OPQ-84（帯か小数秒の日時で断る知らせ）**: 4 つとも決まっていない。BGQA103 の問 1 に、オーナーは「インドはどうする？ UTC から 30 分単位のずれがあるだろ？」と問い返した。BOSS-Coordinator が答えて決めるので、本 PR は問 1 の文を仕様に入れていない。今ある `IV-14` の語（「日付として読めない値か、扱える範囲の外の日付です」／「正しい日付を入れてください」）は、どの場所のどの値かを言えない。要るのは、実体（`Task` ほか）・`uid` か `id`・列の名・値の字を差し込める 1 行（`text` と `nextStep` の日英）である。⚠️ 30 分単位の帯（`+05:30`・`+09:30`）と 45 分単位の帯（`+05:45`）は、`IV-14` と `IMPS-2110` では、ほかの帯と同じく「帯と小数秒を外せば読める値」に当たる（文書を開かずに告げる）。MSPDI の正しい帯は、時差の大きさによらず `JDG-3261` のとおり落として取り込む。答えがこの扱いを変えるなら、`IV-14` と `IMPS-2110` の文も変わる。
 
 ## 8. 波（Implementer が並べて直せる形）
@@ -217,6 +249,7 @@ BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの
 | C4 CD-7 の木の順 | `keysAfterDeletion` に渡す `tasks` を木の順にする。⚠️ 今の `tasksInTreeOrder` は `Adapter`（`mspdi-imported-task-groups.ts`）にあり、UseCase から呼べない（`LR-1`）。内の層に木の順の関数が無ければ、波の席が報告し、BOSS-Coordinator が辺かユニットを足す CR を決める | `src/use-case/edit-document/edit-document.ts`、試験 | 本 PR、PR 189（`withCarriedPositionsKept`）、`CR-919` の波 B（同じ `edit-document.ts`） | 2 時間 |
 | C5 `K-73` のキー名 | `glossary.json` の `taskPlacementDirection` の改名（`from: stackDirection`）から `xAppliedToSpec: false` を外し、`npm run gen`・`npm run words`。`properties-panel.ts` の行の名と `input-command-translator.ts` の入口の名（`IC-101`）が画面の語を鍵 `stackDirection` で引く所を `taskPlacementDirection` に。Integrator が検査 84 の許可リストの 1 行（`screen \| K-73 \| stackDirection \| …`）を消す | `docs/spec/_source/glossary.json`（印 1 つ）と生成物（`tbl-glossary.md`・`display-words.json`・`glossary-terms.tsv`・`glossary-review-base.md`）、`src/adapter/screen-renderer/properties-panel.ts`、`src/adapter/input-command-translator/input-command-translator.ts`、試験（`cr-754-t-380-the-read-only-rows-in-their-groups.test.ts`・`cr-851-palette-names-and-no-ruler-rows.contract.test.ts`・`display-words.contract.test.ts`） | 本 PR、`CR-921` の 1b（`input-command-translator.ts` を分ける）と 1c（`properties-panel.ts` を分ける）。分けた後のファイルの名で直す | 1 時間 |
 | C6 時差の欄の英語の名 | 番号の付いた 4 行の名を、英語は単数の `Additional Time Zone {number}`、日本語は今までどおり `K-145` の名に番号（`FO-15`）。今は `properties-panel.ts` の ``numbered = word => `${word} ${number}` `` が `K-145` の名（複数）に番号を添えている。単数の語の置き場は、画面の語の辞書の `timeZoneField` に部品を 1 つ足す（`tools/generate_display_words.py` の `TIME_ZONE_FIELD_PARTS` にも 1 つ）のが近い。⚠️ 部品の名は内の鍵（外に出ない）だが、語の字（`Additional Time Zone`）は BGQA101 の問 3 の a のとおりにする。試験は英語の 4 行の名と、日本語の名が変わらないこと | `docs/spec/_source/display-words.json`（`timeZoneField` だけ）と生成物、`tools/generate_display_words.py`、`src/adapter/screen-renderer/properties-panel.ts`、試験（`IMPS-735` と `cr-755` の引用は本 PR が直した。`display-words.contract.test.ts` の `NUMBERED_SETTINGS_ROWS`、`cr-690-…settings-face.test.ts` の `NUMBERED_ROWS`） | 本 PR、`CR-921` の 1c（`properties-panel.ts` を分ける）。C5 と同じファイルなので C5 と 1 本にまとめてよい | 1 時間 |
+| C7 曜日の行に書いた例外日 | `IMPS-2116`（4.1 節の 1〜5）。`weekDaysOfCalendar` は `0` の行を飛ばして `1`〜`7` の行を読み、`0` の行は別に集める。`exceptionsOfCalendar` が `Exception` を 1 つ以上返したら、`0` の行を `Calendar` の持ち回りに置き、書き出しで `WeekDays` の `1`〜`7` の行の後に読んだ順で書く。返さなければ、`TimePeriod` を持つ `0` の行を `Exception`（`type` なし、`fromDate`・`toDate`・`dayWorking`・`workingTimes`）に変える。`TimePeriod` の無い `0` の行は持ち回る。書き出し（`writtenWeekDay` の周り）は、変えた例外日を `Exceptions` に書き、`0` の行に書かない。試験: (1) 2003 の形（`Exceptions` なし、`0` の行 2 つ）で例外日 2 つが数えに入り、休日の設定の一覧に出る (2) 2007 の形（同じ祝日を `Exceptions` と `0` の行の両方）で祝日を 1 度だけ数え、書き出しで `0` の行が読んだとおりに戻る (3) `0` の行を持つカレンダーが `IV-17` で断られない（今の不具合の再現） (4) `TimePeriod` の無い `0` の行が持ち回られる (5) 書き出しで、変えた例外日が `Exceptions` に 1 度だけ書かれる。MPXJ の見本は持ち込まず、試験の XML は手で書く | `src/adapter/document-codec/mspdi-codec.ts`（`CR-921` の 1b の後は `mspdi-calendars.ts`）、試験（新しい試験 1 本。今の `cr-710-w1-ex-working-times-and-durations-round-trip.test.ts`・`dfc-557-mspdi-notices-are-told.contract.test.ts` が `WeekDays` を読む所を確かめる） | 本 PR。C3 と同じ `mspdi-codec.ts` を触るので、C3 と 1 本にまとめるか、C3 の後に続ける。`CR-921` の 1b と順を合わせる | 3 時間 |
 
 開いている波とのファイルの重なり（`CR-921` の 8 節、`CR-919` の 7 節、`gh api repos/goodrelax/gr-scheduler/pulls/<n>/files`、2026-12-26）:
 
@@ -228,9 +261,10 @@ BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの
 | C3 | — | `mspdi-codec.ts` | — | `document-intake.ts`・`document-file-flow.ts` | — | — | `display-words.json`（別の鍵） | — | PR 193（`mspdi-codec.ts`）、PR 197 の続き（命令の側が `edit-annotation.ts` を直すなら） |
 | C4 | — | — | — | — | — | — | — | `edit-document.ts` | PR 189 |
 | C5 | — | `input-command-translator.ts` | `properties-panel.ts` | — | — | — | — | — | PR 196（`input-command-translator.ts`） |
+| C7 | — | `mspdi-codec.ts` | — | — | — | — | — | — | C3（`mspdi-codec.ts`）、PR 193（`mspdi-codec.ts`） |
 | C6 | — | — | `properties-panel.ts` | — | — | — | `display-words.json`（別の鍵） | — | C5（`properties-panel.ts`） |
 
-⭐ 並べ方: C2 は本 PR の後すぐに始められる（どの波とも重ならない）。C1 は OPQ-84 の答えと PR 193・PR 197 を待つ（Reviewer は C1 を「始めてよい」と答えたが、その後に `IMPS-2110` を足したので、告げる語が要る）。C3 も本 PR の後すぐに始められる（語は本 PR が入れた）。C4 は PR 189 と `CR-919` の波 B の後。C5 は `CR-921` の 1b・1c と PR 196 の後。C6 は `CR-921` の 1c の後（C5 と 1 本にまとめてよい）。
+⭐ 並べ方: C2 は本 PR の後すぐに始められる（どの波とも重ならない）。C1 は OPQ-84 の答えと PR 193・PR 197 を待つ（Reviewer は C1 を「始めてよい」と答えたが、その後に `IMPS-2110` を足したので、告げる語が要る）。C3 も本 PR の後すぐに始められる（語は本 PR が入れた）。C4 は PR 189 と `CR-919` の波 B の後。C5 は `CR-921` の 1b・1c と PR 196 の後。C6 は `CR-921` の 1c の後（C5 と 1 本にまとめてよい）。C7 は本 PR の後すぐに始められるが、C3 と同じ `mspdi-codec.ts` を触るので C3 とまとめるか続ける（β の前に入れる）。
 
 ## 9. 場面（Gherkin。波の試験と Verifier が照らす場面）
 
@@ -263,7 +297,6 @@ Feature: GRS refuses an MSPDI file whose schedule values GRS cannot use
     When the person opens the file
     Then GRS imports the file
     And GRS shows no notice of RS-109
-    And exporting the document to MSPDI writes the WeekDays element back as read
 
   Scenario: A lag format 53 inside the schema set still imports
     Given an MSPDI XML whose PredecessorLink holds LagFormat 53
@@ -294,6 +327,32 @@ Feature: GRS refuses an MSPDI file whose schedule values GRS cannot use
     When the person opens the file
     Then GRS imports the file
     And exporting the document to MSPDI writes the Resource Type 7 back as read
+
+Feature: GRS reads the exception days written as WeekDay DayType 0
+
+  Scenario: A Project 2003 calendar counts its DayType 0 rows as exception days
+    Given an MSPDI XML whose calendar has no Exceptions element
+    And whose WeekDays hold DayType 1 to 7 with Monday to Friday working
+    And a WeekDay with DayType 0, DayWorking 0 and a TimePeriod from 2027-01-01T00:00:00 to 2027-01-01T23:59:00
+    When the person opens the file
+    Then GRS imports the file
+    And 2027-01-01 is a day off and is listed in the Holiday Settings as one exception day
+    And exporting the document to MSPDI writes 2027-01-01 once, as an Exception under Exceptions, and no WeekDay with DayType 0
+
+  Scenario: A Project 2007 calendar counts each holiday once
+    Given an MSPDI XML whose calendar holds an Exception from 2027-01-01 to 2027-01-01 under Exceptions
+    And whose WeekDays hold DayType 1 to 7 and a WeekDay with DayType 0 for the same 2027-01-01
+    When the person opens the file
+    Then GRS imports the file without refusing it with IV-17
+    And 2027-01-01 is counted as one day off
+    And exporting the document to MSPDI writes the WeekDay with DayType 0 back as read, after the rows for DayType 1 to 7
+
+  Scenario: A DayType 0 row without a TimePeriod is carried
+    Given an MSPDI XML whose calendar has no Exceptions element and a WeekDay with DayType 0 and no TimePeriod
+    When the person opens the file
+    Then GRS imports the file
+    And no day is counted off for that row
+    And exporting the document to MSPDI writes that WeekDay back as read
 
 Feature: GRS opens a file whose Leader Line points at nothing
 
@@ -444,20 +503,20 @@ Feature: The glossary and the settings face name the task placement direction by
 | `rulings.md`（JDG-3432・3470・3376・3372 の状態） | `適用済 —— CR-920`（表 T-106・T-054・T-105・T-006b） |
 | `defects.md`（DFC-4076・DFC-4077） | 状態を「仕様を当てた（CR-920）」に。コードは波 C4（4076）・C1（4077） |
 | `defects.md`（新しい行の候補） | `IMPS-1385` と `AT-100`・`AT-101`・`IV-22` の注の食い違い（PR 192 の Reviewer の 2 節・3 節）—— 仕様を当てた（CR-920） |
-| 名簿（CR の一覧） | `CR-920` を open で足す。波 C1〜C6 が当てる |
+| 名簿（CR の一覧） | `CR-920` を open で足す。波 C1〜C7 が当てる |
 | `rulings.md`（BGQA101 の問 1〜3、BGQA103 の問 2・問 3） | 新しい JDG を 5 つ（または問ごとに）振り、`適用済 —— CR-920`（問 1・2 は表 T-233 の `RS-109`・`RS-110`、問 3 は `FO-15`、BGQA103 の問 2・3 は `IMPS-2108`・`IMPS-2109`）。コードは波 C3・C6 |
 | `pending-decisions.md` | ③ の 1・3・5〜15 は席が決めた（覆してよい）。③ の 4 と ③ の 2 の `IV-2` の文は BGQA103 で決まった。OPQ-84 は BGQA103 の問 1 として BOSS-Coordinator が答えを決める |
-| `defects.md`（新しい行の候補） | MSPDI の `WeekDay` の `DayType` `0`（例外日、Project 2003 の世代の祝日）を GRS は稼働日の数えに使わない —— `weekDaysOfCalendar` が `WeekDays` を集まりごと持ち回り、`studies/01-mspdi/mspdi-pitfalls-ja.md` の C-2 の「②だけを実装すると①の祝日が丸ごと落ちる」に当たる。断りはしない（`CR-920` の `IMPS-2108` が断らないと決めた） |
+| `defects.md`（新しい行） | develop の MSPDI の読み手は、`DayType` が `0` の `WeekDay` を 1 つでも持つカレンダーの曜日の行を全部読まずに持ち回り、`IV-17`（`RS-21`）で断る。Project 2007〜2016 が書いた祝日つきのファイルが開けない。仕様は `CR-920` の `IMPS-2116`、コードは波 C7（β の前） |
+| `rulings.md` か `pending-decisions.md` | `IMPS-2116` の写しの扱い（7 節の問い 1）と 2003 の形の書き出し（問い 2）は席の推奨で書いた。GQA の答えを待つ |
 | `perf-pending.md` | `CR-920`（仕様の PR）は画面の語（`delayReportReasons` の 2 つと `reasons` の 2 行）と説明の文だけを変え、フレームごとの道を変えない。`src/adapter/screen-renderer/display-words.json` に触れたので、検査 66 の 8 件目になる（Reviewer の注） |
 | `.claude/skills/spec-graph-check/source-names-allow.txt`（検査 84 の許可リスト） | 波 C5 が入ったときに `screen \| K-73 \| stackDirection \| Task Placement Direction` の行を消す（C5 の後は何にも当たらず、検査 84 がそう言って赤になる）。本 PR では消さない |
-| `handoff.md` | C2・C3 は本 PR の後すぐ。C1 は OPQ-84 の答えと PR 193・PR 197 の後。C4 は PR 189 と `CR-919` の波 B の後。C5・C6 は `CR-921` の 1b・1c の後 |
+| `handoff.md` | C2・C3 は本 PR の後すぐ。C1 は OPQ-84 の答えと PR 193・PR 197 の後。C4 は PR 189 と `CR-919` の波 B の後。C5・C6 は `CR-921` の 1b・1c の後。C7 は C3 とまとめるか続ける（β の前） |
 
 ## 12. 本 CR の持ち物でない物
 
 - 表 T-314 の「英（コード）」の欄（`DQ-2` `inheritedDelayMinutes`・`DQ-3` `selfDelayMinutes`・`DQ-4` `pushOutMinutes`）: `src` の今の名を書く欄で、`CR-919` の波 A が `src` を `AV-26` の名（`dependencyDelayMinutes`・`internalDelayMinutes`・`delayContributionMinutes`）にそろえるときに一緒に直す。`DQ-4` の名の欄（日本語）は #18 で直した。
 - `Agent API` の命令が日付の部分だけ読める日時を受ける件（`b-jdg320-comment-box/findings.md` の 5 節）: PR 197 の続きが持つ。
 - `CR-918` の W1・W2 の残りの問い 3 つ（PR 199 の報告の 9 節）。
-- MSPDI の `DayType` `0` の祝日を稼働日の数えに使うこと（4 節の ⚠️、11 節の不具合の候補）: 本 CR は断らないことだけを決める。
 - 試験の alpha の見本と alpha→beta の変換の `stackDirection`: 前の形の文書なので、そのまま残す。`src` の 2 か所は波 C5。
 
 ### 12.1 残した「終端」「壁」「押し出す」（別の意味）
