@@ -8,19 +8,29 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 2 |
+| 画面に出る語 | 12 |
 | MCP の説明だけに出る語 | 1 |
 | 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
 | 仕様とコードの中だけの語 | 425 |
-| 確かめ済み（拠り所あり） | 1205 |
-| 計 | 1635 |
+| 確かめ済み（拠り所あり） | 1270 |
+| 計 | 1710 |
 
-## 画面に出る語（2 語）
+## 画面に出る語（12 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `expandAllOneLevelIcon` | Expand All One Level | すべて 1 階層展開 |  | アイコン | Expand every task group one level deeper than shown now: each branch shows one more level |
 | 2 | `collapseAllOneLevelIcon` | Collapse All One Level | すべて 1 階層折りたたみ |  | アイコン | Collapse every task group one level shallower than shown now: each branch hides its deepest level shown |
+| 3 | `findingItemStopDate` | Stop Date | 中断日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the stop of the task (the end of the actual work so far). |
+| 4 | `findingItemParentTaskCandidates` | Parent Task Candidates | 親タスクの候補 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the tasks that may be the parent of a task whose parent is not determined. |
+| 5 | `findingItemChildEarliestPlannedStart` | Earliest Planned Start of the Child Tasks | 子タスクの最も早い予定開始日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the earliest planned start among the child tasks. |
+| 6 | `findingItemChildLatestPlannedFinish` | Latest Planned Finish of the Child Tasks | 子タスクの最も遅い予定終了日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the latest planned finish among the child tasks. |
+| 7 | `findingItemChildEarliestActualStart` | Earliest Actual Start of the Child Tasks | 子タスクの最も早い実績開始日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the earliest actual start among the child tasks. |
+| 8 | `findingItemChildLatestActualFinish` | Latest Actual Finish of the Child Tasks | 子タスクの最も遅い実績終了日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the latest actual finish among the child tasks. |
+| 9 | `findingItemPredecessorPlannedStart` | Predecessor's Planned Start | 先行の予定開始日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the planned start of the predecessor of the dependency. |
+| 10 | `findingItemPredecessorPlannedFinish` | Predecessor's Planned Finish | 先行の予定終了日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the planned finish of the predecessor of the dependency. |
+| 11 | `findingItemPredecessorActualStart` | Predecessor's Actual Start | 先行の実績開始日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the actual start of the predecessor of the dependency. |
+| 12 | `findingItemPredecessorActualFinish` | Predecessor's Actual Finish | 先行の実績終了日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the actual finish of the predecessor of the dependency. |
 
 ## MCP の説明だけに出る語（1 語）
 
@@ -465,13 +475,12 @@
 | 424 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
 | 425 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
-## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（35 語）
+## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（34 語）
 
 辞書の名は持ち主が裁定した名か、レビューで量る名である。裁定した名は CR-855 が改名の手順で仕様へ当てる。
 
 | 行 ID | キー | 仕様の表の名 | 辞書の英語の名 | 辞書の日本語の名 | 拠り所 |
 | --- | --- | --- | --- | --- | --- |
-| N-7 | `passthrough` | `carry` / `carryElements` | passthrough | passthrough | JDG-3807 |
 | P-18 | `paintColor` | `strokeColor` / `fillColor` / `strokeWidthPx` | color | color | JDG-3483 JDG-3490 JDG-3607 JDG-3781 JDG-3807 |
 | P-18 | `strokeColor` | `strokeColor` / `fillColor` / `strokeWidthPx` | color | color | JDG-3483 JDG-3490 JDG-3607 JDG-3781 JDG-3807 |
 | P-18 | `widthPx` | `strokeColor` / `fillColor` / `strokeWidthPx` | widthPx | widthPx | JDG-3483 JDG-3490 JDG-3607 JDG-3781 JDG-3807 |
@@ -536,15 +545,18 @@
 | K-83 | `isTaskGroupGridLinesVisible` | `isGroupGridLinesVisible` | `isTaskGroupGridLinesVisible` | JDG-3745 |
 | K-73 | `taskPlacementDirection` | `stackDirection` | `taskPlacementDirection` | JDG-3731 |
 
-## 仕様の表が辞書に無い名で書く名（49 件）
+## 仕様の表が辞書に無い名で書く名（52 件）
 
 `glossary-tables.json` の名の欄が、置き換えの印（`{written:キー}` ほか）でなく、名をじかに書いている。辞書はこの名を、語の名としても `renames[].from` としても持たない。辞書が改名か語を持てば、CR-855 が欄を置き換えの印に直す。
 
 | 行 ID | 仕様の表の名 | その行の語（キー: 辞書の書き名） |
 | --- | --- | --- |
 | N-3 | `TaskGroupMember` | — |
-| N-7 | `carry` | `passthrough`: `passthrough` |
-| N-7 | `carryElements` | `passthrough`: `passthrough` |
+| N-7 | `grs.passthrough` | `passthrough`: `passthrough` |
+| N-7 | `passthroughCalendars` | `passthrough`: `passthrough` |
+| N-7 | `passthroughTasks` | `passthrough`: `passthrough` |
+| N-7 | `passthroughResources` | `passthrough`: `passthrough` |
+| N-7 | `passthroughAssignments` | `passthrough`: `passthrough` |
 | P-5 | `actualDuration` | — |
 | P-10 | `taskShape` | `taskShape`: `taskShape` |
 | P-16 | `milestoneShape` | `milestoneShape`: `milestoneShape` |

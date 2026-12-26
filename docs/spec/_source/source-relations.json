@@ -137,6 +137,7 @@
     "AR",
     "BF",
     "DG",
+    "DK",
     "DT",
     "DW",
     "DX",
@@ -771,12 +772,12 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 320
+   "count": 321
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 11
+   "count": 15
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -801,7 +802,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/published-entries.json",
-   "count": 16
+   "count": 14
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -901,7 +902,7 @@
   {
    "from": "docs/spec/_source/document-commands.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 73
+   "count": 76
   },
   {
    "from": "docs/spec/_source/document-commands.json",
@@ -1191,27 +1192,27 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 235
+   "count": 237
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 828
+   "count": 895
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 118
+   "count": 119
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 35
+   "count": 67
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 33
+   "count": 37
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1221,7 +1222,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 58
+   "count": 65
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1231,22 +1232,22 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/property-items.json",
-   "count": 1
+   "count": 2
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 134
+   "count": 137
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/state-machines.json",
-   "count": 56
+   "count": 71
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 192
+   "count": 201
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1439,6 +1440,34 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "field": "xSpecTableRowId",
+   "token": "FV-14",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "field": "xSpecTableRowId",
+   "token": "FV-17",
+   "status": "unresolved",
+   "count": 4
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "field": "xSpecTableRowId",
+   "token": "FV-18",
+   "status": "unresolved",
+   "count": 4
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "field": "xSpecTableRowId",
+   "token": "FV-7",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
+   "field": "xSpecTableRowId",
    "token": "K-2",
    "status": "retired",
    "count": 1
@@ -1511,6 +1540,27 @@
    "field": "ja",
    "token": "AT-72",
    "status": "retired",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/row-id-prefixes.json",
+   "field": "en",
+   "token": "T-752",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/row-id-prefixes.json",
+   "field": "ja",
+   "token": "T-752",
+   "status": "unresolved",
+   "count": 1
+  },
+  {
+   "from": "docs/spec/_source/row-id-prefixes.json",
+   "field": "section",
+   "token": "T-752",
+   "status": "unresolved",
    "count": 1
   },
   {
@@ -1638,6 +1688,7 @@
    "DF": 5,
    "DG": 4,
    "DI": 6,
+   "DK": 2,
    "DL": 3,
    "DM": 9,
    "DN": 3,
@@ -1745,6 +1796,7 @@
    "TV": 13,
    "TX": 12,
    "TY": 9,
+   "UK": 13,
    "UN": 21,
    "UZ": 12,
    "V": 26,
@@ -1803,7 +1855,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 272,
+   "UF": 274,
    "UT": 22,
    "VM": 31,
    "WS": 7
