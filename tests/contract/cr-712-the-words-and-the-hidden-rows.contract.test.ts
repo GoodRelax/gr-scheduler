@@ -75,7 +75,7 @@ const IMPORT_REFUSAL_WORDS: readonly (readonly [string, string, string, string, 
   ["IV-4", "親タスクと子タスクの関係が循環しているので、このファイルは開けません", "元のファイルで親タスクと子タスクの関係の循環を解いてから開いてください", "The parents and children of the tasks form a loop, so GRS cannot open the file.", "Break the loop in the original file, then open the file."],
   ["IV-5", "タスクグループの入れ子が段の上限より深いので、このファイルは開けません", "元のファイルで入れ子を浅くしてから開いてください", "Task groups are nested deeper than the level limit, so GRS cannot open the file.", "Make the nesting shallower in the original file, then open the file."],
   ["IV-6", "どのタスクグループにも載っていない（または 2 つ以上に載っている）タスクがあるので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "A task sits on no task group (or on more than one), so GRS cannot open the file.", "Open the file as it was saved."],
-  ["IV-7", "暦が 1 つも無いので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "The file has no calendar, so GRS cannot open the file.", "Open the file as it was saved."],
+  ["IV-7", "カレンダーが 1 つも無いので、このファイルは開けません", "保存したときのファイルをそのまま開いてください", "The file has no calendar, so GRS cannot open the file.", "Open the file as it was saved."],
   // Why: retired by JDG-3315 (CR-851): the unnamed task group row left table T-220 and the dictionary, so it went.
   ["IV-9", "塗りと線の両方が透明なものがあるので、このファイルは開けません", "どちらかに色を付けてください", "An item has both a transparent fill and a transparent line, so GRS cannot open the file.", "Give the fill or the line a color."],
   ["IV-10", "終了の日が、開始の日より前になっているタスクがあるので、このファイルは開けません", "元のファイルで、終了が開始より前のタスクの日付を直してから開いてください", "A task finishes before the task starts, so GRS cannot open the file.", "In the original file, fix the dates of the task that finishes before the task starts, then open the file."],

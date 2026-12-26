@@ -440,7 +440,7 @@
    ],
    "carries": {
     "ja": [
-     "日程全体を新しい開始日へ稼働日で移す（動かす列・動かさないもの・移し方は `01-04-requirements.md` の 表 T-379 —— 1 回の書き込みとする）。",
+     "スケジュール全体を新しい開始日へ稼働日で移す（動かす列・動かさないもの・移し方は `01-04-requirements.md` の 表 T-379 —— 1 回の書き込みとする）。",
      "`Agent API` からの命令は、問わずにそのまま当てる（`CM-98` と同じ扱い）"
     ],
     "en": [
@@ -1155,7 +1155,7 @@
      "name": "pressedTarget",
      "type": "PressedTarget",
      "meaning": {
-      "ja": "押した物 —— 根（`type` が `root`、パネルの頭の操作子）か、1 つのタスクグループ（`type` が `taskGroup`、その帯の操作子）"
+      "ja": "押した物 —— 根（`type` が `root`、パネルの頭のボタン）か、1 つのタスクグループ（`type` が `taskGroup`、その帯のボタン）"
      },
      "xProvisional": [
       {
@@ -1169,7 +1169,7 @@
    ],
    "carries": {
     "ja": [
-     "1 階層展開する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandOneLevelPressed` の升）"
+     "1 階層展開ボタンを押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandOneLevelPressed` の升）"
     ],
     "en": [
      "Does what pressing Expand One Level does: the child task groups of `pressedTarget` are shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.",
@@ -1201,7 +1201,7 @@
      "name": "pressedTarget",
      "type": "PressedTarget",
      "meaning": {
-      "ja": "押した物 —— 根（`type` が `root`、パネルの頭の操作子）か、1 つのタスクグループ（`type` が `taskGroup`、その帯の操作子）"
+      "ja": "押した物 —— 根（`type` が `root`、パネルの頭のボタン）か、1 つのタスクグループ（`type` が `taskGroup`、その帯のボタン）"
      },
      "xProvisional": [
       {
@@ -1215,7 +1215,7 @@
    ],
    "carries": {
     "ja": [
-     "配下を展開する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandBelowPressed` の升）"
+     "配下展開ボタンを押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `expandBelowPressed` の升）"
     ],
     "en": [
      "Does what pressing Expand Below does: every task group below `pressedTarget` is shown, and a hidden task group on the way down to a pressed task group becomes `automatic`.",
@@ -1247,7 +1247,7 @@
      "name": "pressedTarget",
      "type": "PressedTarget",
      "meaning": {
-      "ja": "押した物 —— 根（`type` が `root`、パネルの頭の操作子）か、1 つのタスクグループ（`type` が `taskGroup`、その帯の操作子）"
+      "ja": "押した物 —— 根（`type` が `root`、パネルの頭のボタン）か、1 つのタスクグループ（`type` が `taskGroup`、その帯のボタン）"
      },
      "xProvisional": [
       {
@@ -1261,7 +1261,7 @@
    ],
    "carries": {
     "ja": [
-     "配下を折りたたむ操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `collapseBelowPressed` の升）"
+     "配下折りたたみボタンを押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `collapseBelowPressed` の升）"
     ],
     "en": [
      "Does what pressing Collapse Below does: every task group below `pressedTarget` that is not `hidden` becomes `hiddenUntilZoomIn`; the pressed task group keeps the current show mode.",
@@ -1293,7 +1293,7 @@
      "name": "pressedTarget",
      "type": "PressedTarget",
      "meaning": {
-      "ja": "押した物 —— 根（`type` が `root`、パネルの頭の操作子）か、1 つのタスクグループ（`type` が `taskGroup`、その帯の操作子）"
+      "ja": "押した物 —— 根（`type` が `root`、パネルの頭のボタン）か、1 つのタスクグループ（`type` が `taskGroup`、その帯のボタン）"
      },
      "xProvisional": [
       {
@@ -1307,7 +1307,7 @@
    ],
    "carries": {
     "ja": [
-     "親に格納する操作子を押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `retractIntoParentPressed` の升）",
+     "親に格納ボタンを押したときと同じ表示の方法を書く（人が押したときと同じ結果、表 T-328 の出来事 `retractIntoParentPressed` の升）",
      "根には親が無いので、根を押した物にする命令は断る"
     ],
     "en": [

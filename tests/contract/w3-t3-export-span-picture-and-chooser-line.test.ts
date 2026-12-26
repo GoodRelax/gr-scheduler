@@ -31,16 +31,16 @@ const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'
 
 // Spec: FX-1, S-532, FX-8
 const CLAUSE_SPAN_PICTURE =
-  '文書が全体表示時の期間を固定しているとき（`FR-055` の 表 T-367 の `FX-1`）、`GRS` は、本要求の縮めた絵ではなく、`FR-025` の 表 T-241 の `IX-12` 〜 `IX-16` が定める絵を出すこと'
+  '文書が全体表示期間を固定しているとき（`FR-055` の 表 T-367 の `FX-1`）、`GRS` は、本要求の縮めた絵ではなく、`FR-025` の 表 T-241 の `IX-12` 〜 `IX-16` が定める絵を出すこと'
 const CLAUSE_NO_DUAL_CURSOR = '`GRS` は、期間の絵に描く UI パーツを表 T-076 に従って決めること。`GRS` は、期間の絵に `EP-6` の `Dual Cursor` を描かないこと'
 const CLAUSE_SPAN_LINE =
-  '文書が全体表示時の期間を固定している間（`FR-055` の 表 T-367 の `FX-1`）、`GRS` は、エクスポートの選択面の形式の格子の下に、固定した期間を 1 行で示すこと。'
+  '文書が全体表示期間を固定している間（`FR-055` の 表 T-367 の `FX-1`）、`GRS` は、エクスポートの選択面の形式の格子の下に、固定した期間を 1 行で示すこと。'
 // Spec: IMPS-1045
 const CLAUSE_SPAN_LINE_WORDS =
   '`GRS` は、期間の行の語を、`FR-038` の辞書の `exportChooser` の `fitSpan` の語とすること。`GRS` は、語の中の 2 つの日を、`FR-055` の 表 T-367 の `FX-8` の形で書くこと。'
 // Spec: IMPS-1046
 const CLAUSE_SPAN_LINE_UNFIXED =
-  '文書が全体表示時の期間を固定していない間、`GRS` は、期間の行を出さないこと。文書が全体表示時の期間を固定していない間、`GRS` は、期間の行の場所を空けないこと。'
+  '文書が全体表示期間を固定していない間、`GRS` は、期間の行を出さないこと。文書が全体表示期間を固定していない間、`GRS` は、期間の行の場所を空けないこと。'
 
 const IC_2 = 'IC-2'
 const IC_45 = 'IC-45'

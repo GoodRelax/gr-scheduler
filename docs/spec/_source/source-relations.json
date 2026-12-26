@@ -936,7 +936,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 30
+   "count": 32
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -981,7 +981,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 100
+   "count": 102
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1006,7 +1006,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 60
+   "count": 62
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1031,7 +1031,7 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 101
+   "count": 107
   },
   {
    "from": "docs/spec/_source/glossary.json",
@@ -1611,7 +1611,7 @@
    "BR": 7,
    "BS": 4,
    "BT": 3,
-   "CD": 6,
+   "CD": 7,
    "CF": 6,
    "CH": 12,
    "CHN": 14,
@@ -1719,7 +1719,7 @@
    "SJ": 11,
    "SK": 28,
    "SL": 10,
-   "SO": 14,
+   "SO": 18,
    "SP": 4,
    "SQ": 14,
    "ST": 10,
@@ -1821,8 +1821,8 @@
    "IC": 142,
    "K": 129,
    "N": 15,
-   "P": 22,
-   "U": 66,
+   "P": 21,
+   "U": 68,
    "VK": 4,
    "X": 5
   },

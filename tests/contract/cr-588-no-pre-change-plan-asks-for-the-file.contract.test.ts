@@ -61,7 +61,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 const SETTINGS_TABLE = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
 
-const IC_4_ASKS = '⭐ **重ねる予定が無いときは切り替えず、変更前の予定にするファイルを選ばせる**（表 T-024a の `OP-15`）'
+const IC_4_ASKS = '⭐ **重ねる予定が無いときは切り替えず、前回予定にするファイルを選ばせる**（表 T-024a の `OP-15`）'
 const OP_15_OPENS_THE_CHOOSER = '重ねる予定が無い間、`IC-4` が押されたとき、`GRS` は、`OP-2` のファイル選択と同じ画面を開くこと。`GRS` は、選んだファイルを重ねる用途で開くこと'
 const OP_15_NO_OP_3 = '`GRS` は、その扱いを重ねに定めること'
 const OP_15_NO_OP_4 = '`GRS` は、`OP-4` の確認を掛けないこと —— 現在の文書を捨てない。'
