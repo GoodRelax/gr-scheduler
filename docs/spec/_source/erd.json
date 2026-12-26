@@ -5083,7 +5083,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）"
+      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）。**省いたタスクは `'rectangle'` で描く**"
      },
      "schemaNote": {
       "en": "The shape of the Plan Bar and the Actual Bar of a task that is not a milestone. \"dumbbell\": a thin line with a dot at each end."
