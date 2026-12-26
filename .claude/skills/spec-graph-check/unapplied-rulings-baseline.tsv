@@ -32,7 +32,6 @@ landed-cr	JDG-3209	docs/development-records/rulings.md	1	work	段 C の読み: �
 landed-cr	JDG-3226	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 内
 landed-cr	JDG-3227	docs/development-records/rulings.md	1	missed-internal	段 C の読み: 中身は 一部、範囲は 内
 landed-cr	JDG-3259	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
-landed-cr	JDG-3261	docs/development-records/rulings.md	1	missed-before-beta	beta-triage の 2 節
 landed-cr	JDG-3262	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3263	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 後の裁定で要らなくなった、範囲は 外
 landed-cr	JDG-3265	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
@@ -63,7 +62,6 @@ landed-cr	JDG-3307	docs/development-records/rulings.md	1	stale	段 C の読み: 
 landed-cr	JDG-3308	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3309	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3310	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
-landed-cr	JDG-3311	docs/development-records/rulings.md	1	missed-before-beta	beta-triage の 2 節
 landed-cr	JDG-3312	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3315	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3318	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 内
@@ -233,7 +231,6 @@ landed-cr	JDG-3561	docs/development-records/rulings.md	1	stale	段 C の読み: 
 landed-cr	JDG-3562	docs/development-records/rulings.md	2	missed-internal	段 C の読み: 中身は 一部、範囲は 内
 landed-cr	JDG-3563	docs/development-records/rulings.md	2	missed-api-names	beta-triage の 1 節（Agent API の名の表）
 landed-cr	JDG-3564	docs/development-records/rulings.md	2	missed-api-names	beta-triage の 1 節（Agent API の名の表）
-landed-cr	JDG-3565	docs/development-records/rulings.md	2	missed-before-beta	beta-triage の 2 節
 landed-cr	JDG-3569	docs/development-records/rulings.md	2	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3602	docs/development-records/rulings.md	2	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3603	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
@@ -246,7 +243,6 @@ landed-cr	JDG-3609	docs/development-records/rulings.md	2	stale	段 C の読み: 
 landed-cr	JDG-3610	docs/development-records/rulings.md	2	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3611	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3612	docs/development-records/rulings.md	2	stale	段 C の読み: 中身は 入っている、範囲は 外
-landed-cr	JDG-3613	docs/development-records/rulings.md	1	missed-before-beta	beta-triage の 2 節
 landed-cr	JDG-3614	docs/development-records/rulings.md	2	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3615	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
 landed-cr	JDG-3616	docs/development-records/rulings.md	2	stale	段 C の読み: 中身は 入っている、範囲は 外
@@ -863,66 +859,28 @@ no-applier	JDG-4767	docs/development-records/rulings.md	1	stale	段 C の読み:
 no-applier	JDG-4768	docs/development-records/rulings.md	1	missed-before-beta	beta-triage の 3 節
 no-applier	JDG-4769	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
 no-applier	JDG-4770	docs/development-records/rulings.md	1	stale	段 C の読み: 中身は 入っている、範囲は 外
-no-applier	JDG-4771	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4772	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4773	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4774	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4775	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4776	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4778	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4779	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4780	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4781	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4782	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4783	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4784	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4785	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4786	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4787	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4788	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4789	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4790	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4791	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4792	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4793	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4794	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4795	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4797	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4798	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4799	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4800	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4801	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4802	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4803	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4804	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4805	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4806	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4807	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4808	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4809	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4810	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4811	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4812	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4813	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4814	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4815	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4816	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4817	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4818	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4819	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4820	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4821	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4822	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4823	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4824	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4825	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4826	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4827	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4828	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4829	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4830	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4831	docs/development-records/rulings.md	1	unseen	
-no-applier	JDG-4832	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4833	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4834	docs/development-records/rulings.md	1	unseen	
 no-applier	JDG-4835	docs/development-records/rulings.md	1	unseen	
@@ -980,243 +938,22 @@ unknown-id	JDG-68	docs/development-records/rulings.md	1	stale	beta-triage の 8 
 unknown-id	JDG-850	docs/development-records/rulings.md	1	stale	beta-triage の 8 節
 unknown-id	JDG-896	docs/development-records/rulings.md	1	stale	beta-triage の 8 節
 unknown-id	JDG-922	docs/development-records/rulings.md	1	stale	beta-triage の 8 節
-provisional	docs/spec/_source/agent-api-members.json:PN-10	docs/spec/_source/agent-api-members.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-provisional	docs/spec/_source/agent-api-members.json:PN-12	docs/spec/_source/agent-api-members.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-provisional	docs/spec/_source/agent-api-members.json:PN-8	docs/spec/_source/agent-api-members.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-provisional	docs/spec/_source/agent-api-members.json:PN-9	docs/spec/_source/agent-api-members.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-provisional	docs/spec/_source/document-commands.json:PN-14	docs/spec/_source/document-commands.json	9	stale	名は決めたとおり。仮の印だけが残る
-old-name	DelayDiagnosticsReport	docs/spec/_source/agent-api-members.json	4	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	DelayDiagnosticsReport	docs/spec/_source/published-entries.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	carryElements	docs/spec/_source/agent-api-members.json	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	carryElements	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	1	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	delayDiagnosticsReportRows	docs/spec/_source/published-entries.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	deleteLink	src/entity/document-model/schedule/delay-fix-methods.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	deleteLinkBetween	src/entity/document-model/schedule/delay-fix-methods.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	depth	src/entity/document-model/schedule/delay-fixes.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	src/adapter/screen-renderer/delay-diagnostics-report.ts	7	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	src/entity/document-model/schedule/delay-diagnostics-report-table.ts	4	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	src/entity/document-model/schedule/delay-fix-methods.ts	6	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	src/entity/document-model/schedule/delay-fixes.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	src/framework/single-html-shell/delay-diagnostics-hold.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/contract/cr-618-the-mspdi-samples-read-as-managed-projects.contract.test.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/contract/cr-731-stage.ts	7	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	findingRow	tests/contract/cr-731-t-373-the-rows-a-person-chooses-or-dates.contract.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	findingRow	tests/contract/cr-731-t-373-the-rows-that-mend-themselves.contract.test.ts	4	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/contract/cr-735-one-named-dependency-line.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/contract/cr-752-call-shapes-and-two-fix-rows.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/contract/cr-759-c-one-choice-rows-and-adopt-all.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	findingRow	tests/contract/cr-759-stage.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/contract/cr-810-a-row-with-no-parent-task-and-a-milestone-heading-its-row.contract.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/contract/display-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/contract/t-427-fix-order-covered-rows-and-the-bundle.contract.test.ts	11	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/unit/cr-813-the-fix-log-saves-as-tsv-and-two-words-change.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	findingRow	tests/unit/uf-233-delay-diagnostics-hold.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	finishChildrenOnParentFinish	docs/spec/_source/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	finishChildrenOnParentFinish	src/adapter/screen-renderer/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	finishChildrenOnParentFinish	src/entity/document-model/schedule/delay-fix-methods.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	finishPredecessorsOnMilestoneDate	docs/spec/_source/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	finishPredecessorsOnMilestoneDate	src/adapter/screen-renderer/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	finishPredecessorsOnMilestoneDate	src/entity/document-model/schedule/delay-fix-methods.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	docs/spec/_assets/tbl-agent-api-members.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	docs/spec/_source/agent-api-members.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	docs/spec/spec-ch4-06.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	src/adapter/screen-renderer/delay-diagnostics-report.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	src/entity/document-model/schedule/delay-diagnostics.ts	4	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/contract/cr-561-the-delay-diagnostics-report.contract.test.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/contract/cr-633-delay-diagnostics-judges-by-the-link-ends.contract.test.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/contract/cr-660-the-two-tables-lead-with-status-and-filter-like-excel.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/contract/cr-721-stage.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/contract/cr-764-rw-19-the-row-uncovered-and-marked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/contract/cr-798-the-check-column-starts-unchecked-and-its-funnel-checks-or-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/unit/cr-617-the-delay-diagnostics-report-window.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/unit/cr-618-same-day-links-hold.test.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	keepThisLink	docs/spec/_source/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	keepThisLink	src/adapter/screen-renderer/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	keepThisLink	src/entity/document-model/schedule/delay-fix-methods.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	keepThisLink	tests/system/press/press-c1-delay-documents.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	kind	src/entity/document-model/schedule/delay-diagnostics.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	kind	src/entity/document-model/schedule/delay-fix-methods.ts	5	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	layer	src/entity/document-model/schedule/delay-diagnostics.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	layer	src/entity/document-model/schedule/delay-fixes.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markAsFinished	docs/spec/_source/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markAsFinished	src/adapter/screen-renderer/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markAsFinished	src/entity/document-model/schedule/delay-fix-methods.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markAsStarted	docs/spec/_source/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markAsStarted	src/adapter/screen-renderer/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markAsStarted	src/entity/document-model/schedule/delay-fix-methods.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markAsStillInProgress	docs/spec/_source/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markAsStillInProgress	src/adapter/screen-renderer/display-words.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markAsStillInProgress	src/entity/document-model/schedule/delay-fix-methods.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	docs/spec/_assets/tbl-agent-api-members.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	docs/spec/_source/agent-api-members.json	6	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	docs/spec/_source/glossary.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	src/entity/document-model/schedule/delay-diagnostics-report-table.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	src/entity/document-model/schedule/delay-diagnostics.ts	5	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-633-delay-diagnostics-judges-by-the-link-ends.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-660-the-two-tables-lead-with-status-and-filter-like-excel.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-670-the-report-joins-dates-with-a-dash-and-speaks-reasons-in-words.contract.test.ts	5	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-716-a-vs-6-parent-is-dg-1.contract.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-716-the-large-sample-vs-6-parents-are-dg-1.contract.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-721-stage.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-760-stage.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-764-rw-19-the-row-uncovered-and-marked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-798-the-check-column-starts-unchecked-and-its-funnel-checks-or-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-810-a-row-with-no-parent-task-and-a-milestone-heading-its-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/cr-863-a-plan-without-parent-tasks-is-not-unreliable.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
+old-name	findingRow	tests/contract/t-427-fix-order-covered-rows-and-the-bundle.contract.test.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
+old-name	inheritedDelayMinutes	src/entity/document-model/schedule/delay-diagnostics.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	markerStates	tests/contract/cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test.ts	4	missed-internal	BGQA110 の問 2 の a（JDG-4863）: 1.x の名が断られることを確かめる試験のため、わざと書く。直さない
-old-name	markerStates	tests/contract/dfc-2280-a-value-that-is-no-t-280-row-draws-no-open-surface.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/display-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/contract/t-319-milestone-predecessors-and-the-one-report.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/system/cr-716-a-vs-6-parent-is-dg-1-on-the-built-page.test.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/unit/cr-617-the-delay-diagnostics-report-window.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/unit/cr-781-the-ic-107-pressed-reading-and-the-ic-167-entry.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/unit/cr-813-the-fix-log-saves-as-tsv-and-two-words-change.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/unit/cr-826-no-question-mark-or-flame-on-a-task-not-due-yet.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/unit/cr-826-stage.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/unit/cr-870-the-settled-spec-values-meet-the-code.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	markerStates	tests/use-case/uc-015-find-the-source-of-delays.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	openField	src/adapter/screen-renderer/delay-diagnostics-report.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	openField	src/adapter/screen-renderer/search-panel.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	openField	src/entity/document-model/schedule/delay-fix-methods.ts	18	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	openField	src/entity/document-model/schedule/delay-fixes.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	openField	src/framework/dom-screen-surface/search-panel-drawing.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	openField	src/framework/single-html-shell/delay-diagnostics-report-window.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	openField	src/framework/single-html-shell/frame-loop.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	openField	src/framework/single-html-shell/search-hit-jump.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	openField	tests/contract/cr-810-a-row-with-no-parent-task-and-a-milestone-heading-its-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	openField	tests/contract/t-373-date-candidate-and-by-hand-rows.contract.test.ts	6	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	openField	tests/unit/dfc-3859-the-stages-of-one-input-keep-their-order.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	openField	tests/unit/t-332-search-hit-jump.test.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
+old-name	openField	tests/unit/t-332-search-hit-jump.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	openField	tests/unit/uf-235-input-reception.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	outcome	src/entity/document-model/schedule/delay-diagnostics.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	parentTaskProgressToleranceDays	src/adapter/screen-renderer/delay-diagnostics-report.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	parentTaskProgressToleranceDays	src/entity/document-model/schedule/delay-diagnostics.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	parentTaskProgressToleranceDays	tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	parentTaskProgressToleranceDays	tests/unit/cr-651-a-parent-whose-progress-point-leaves-its-work.test.ts	5	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	path	docs/spec/_source/agent-api-members.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	path	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	path	src/entity/document-model/schedule/delay-diagnostics.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	docs/spec/_assets/tbl-agent-api-members.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	docs/spec/_source/agent-api-members.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	docs/spec/spec-ch4-06.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	src/adapter/screen-renderer/delay-diagnostics-report.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	src/entity/document-model/schedule/delay-diagnostics.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/cr-561-the-delay-diagnostics-report.contract.test.ts	10	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/cr-633-delay-diagnostics-judges-by-the-link-ends.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/cr-660-the-two-tables-lead-with-status-and-filter-like-excel.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/cr-721-stage.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/cr-764-rw-19-the-row-uncovered-and-marked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/cr-798-the-check-column-starts-unchecked-and-its-funnel-checks-or-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/dfc-2458-a-push-out-counts-against-s-397-in-whole-working-days.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/contract/t-423-t-424-the-diagnosis-reads-days-dates-and-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/unit/cr-617-the-delay-diagnostics-report-window.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/unit/cr-618-same-day-links-hold.test.ts	4	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	pushOutMinutes	tests/use-case/uc-015-find-the-source-of-delays.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	row	src/entity/document-model/schedule/delay-diagnostics.ts	4	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	docs/spec/_assets/tbl-agent-api-members.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	docs/spec/_source/agent-api-members.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	docs/spec/spec-ch4-06.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	src/adapter/screen-renderer/delay-diagnostics-report.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	src/entity/document-model/schedule/delay-diagnostics.ts	5	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/cr-561-the-delay-diagnostics-report.contract.test.ts	4	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/cr-633-delay-diagnostics-judges-by-the-link-ends.contract.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/cr-660-the-two-tables-lead-with-status-and-filter-like-excel.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/cr-721-stage.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/cr-764-rw-19-the-row-uncovered-and-marked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/cr-798-the-check-column-starts-unchecked-and-its-funnel-checks-or-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/contract/t-423-t-424-the-diagnosis-reads-days-dates-and-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/unit/cr-617-the-delay-diagnostics-report-window.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/unit/cr-618-same-day-links-hold.test.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	docs/spec/_source/agent-api-members.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	src/entity/document-model/schedule/delay-diagnostics-report-table.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	src/entity/document-model/schedule/delay-diagnostics.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/cr-660-the-two-tables-lead-with-status-and-filter-like-excel.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/cr-670-the-report-joins-dates-with-a-dash-and-speaks-reasons-in-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/cr-721-stage.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/cr-764-rw-19-the-row-uncovered-and-marked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/cr-798-the-check-column-starts-unchecked-and-its-funnel-checks-or-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/dfc-2280-a-value-that-is-no-t-280-row-draws-no-open-surface.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/dfc-2458-a-push-out-counts-against-s-397-in-whole-working-days.contract.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/contract/display-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/unit/cr-617-the-delay-diagnostics-report-window.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/unit/cr-781-the-ic-107-pressed-reading-and-the-ic-167-entry.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/unit/cr-813-the-fix-log-saves-as-tsv-and-two-words-change.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	settledPushOuts	tests/unit/cr-870-the-settled-spec-values-meet-the-code.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalDelayMinutes	docs/spec/_assets/tbl-agent-api-members.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalDelayMinutes	docs/spec/_source/agent-api-members.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalDelayMinutes	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalDelayMinutes	src/entity/document-model/schedule/delay-diagnostics.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalDelayMinutes	tests/contract/cr-633-delay-diagnostics-judges-by-the-link-ends.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalDelayMinutes	tests/contract/t-423-t-424-the-diagnosis-reads-days-dates-and-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalDelayMinutes	tests/unit/cr-644-the-lag-is-stored-in-tenths-of-a-minute-and-shown-in-working-days.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalDelayMinutes	tests/unit/dfc-1620-an-fs-chain-that-starts-the-next-morning-carries-the-whole-delay.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	docs/spec/_assets/tbl-agent-api-members.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	docs/spec/_source/agent-api-members.json	4	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	src/entity/document-model/schedule/delay-diagnostics.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/cr-633-delay-diagnostics-judges-by-the-link-ends.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/cr-660-the-two-tables-lead-with-status-and-filter-like-excel.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/cr-670-the-report-joins-dates-with-a-dash-and-speaks-reasons-in-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/cr-721-stage.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/cr-764-rw-19-the-row-uncovered-and-marked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/cr-798-the-check-column-starts-unchecked-and-its-funnel-checks-or-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/dfc-2280-a-value-that-is-no-t-280-row-draws-no-open-surface.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/display-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/t-319-milestone-predecessors-and-the-one-report.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/contract/t-423-t-424-the-diagnosis-reads-days-dates-and-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/unit/cr-617-the-delay-diagnostics-report-window.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/unit/cr-644-the-lag-is-stored-in-tenths-of-a-minute-and-shown-in-working-days.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/unit/cr-781-the-ic-107-pressed-reading-and-the-ic-167-entry.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/unit/cr-813-the-fix-log-saves-as-tsv-and-two-words-change.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalPushOuts	tests/unit/cr-870-the-settled-spec-values-meet-the-code.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	docs/spec/_assets/tbl-agent-api-members.md	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	docs/spec/_source/agent-api-members.json	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	src/adapter/screen-renderer/delay-diagnostics-report.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	src/entity/document-model/schedule/delay-diagnostics.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	tests/contract/cr-660-the-two-tables-lead-with-status-and-filter-like-excel.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	tests/contract/cr-721-stage.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	tests/contract/cr-761-sv-7-the-value-list-follows-the-sort-and-keeps-unchecked-values.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	tests/contract/cr-764-rw-19-the-row-uncovered-and-marked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	tests/contract/cr-798-the-check-column-starts-unchecked-and-its-funnel-checks-or-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	tests/contract/cr-800-the-heading-box-checks-the-listed-rows-then-clears-every-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	tests/unit/cr-617-the-delay-diagnostics-report-window.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	terminalsReached	tests/unit/cr-648-the-delay-diagnostics-report-window-fixes.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	text	src/entity/document-model/schedule/delay-fix-methods.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	texts	src/entity/document-model/schedule/delay-fix-methods.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	value	src/entity/document-model/schedule/delay-fix-methods.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	walls	docs/spec/_source/agent-api-members.json	7	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	walls	src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	2	missed-api-names	ruling-application-decided-names.tsv の名
+old-name	parentTaskProgressToleranceDays	tests/unit/cr-651-a-parent-whose-progress-point-leaves-its-work.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
+old-name	selfDelayMinutes	src/entity/document-model/schedule/delay-diagnostics.ts	4	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	walls	src/adapter/screen-renderer/delay-diagnostics-report.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	walls	src/entity/document-model/schedule/delay-diagnostics-report-table.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	walls	src/entity/document-model/schedule/delay-diagnostics.ts	8	missed-api-names	ruling-application-decided-names.tsv の名
+old-name	walls	src/entity/document-model/schedule/delay-diagnostics.ts	6	missed-api-names	ruling-application-decided-names.tsv の名
