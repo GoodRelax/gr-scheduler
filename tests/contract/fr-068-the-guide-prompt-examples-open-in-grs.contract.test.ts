@@ -131,7 +131,7 @@ const GUIDE_FILE_NAMES: Readonly<Record<(typeof LANGUAGES)[number], readonly (re
   ja: [
     [
       "- 形の正（JSON Schema 2020-12）: このプロンプトと一緒に渡したファイル grs-document.schema.json。スキーマに厳密に従う\n- 土台の文書: 本文の後ろの `json` の囲み",
-      "- grs-skeleton.json: 空の GRS 文書。これを土台にする\n- grs-document.schema.json: 形の正（JSON Schema 2020-12）。添付があればこれに厳密に従う",
+      "- grs-skeleton.json: 空の GRS 文書。grs-skeleton.json を土台にする\n- grs-document.schema.json: 形の正（JSON Schema 2020-12）。添付があればスキーマに厳密に従う",
     ],
     [
       "書かなければ土台のプロジェクトカレンダー（",
@@ -145,11 +145,11 @@ const GUIDE_FILE_NAMES: Readonly<Record<(typeof LANGUAGES)[number], readonly (re
   en: [
     [
       "- The authority on the shape (JSON Schema 2020-12): the file grs-document.schema.json attached with this prompt. Follow the schema strictly\n- The base document: the `json` block after this text",
-      "- grs-skeleton.json: an empty GRS document. Use it as the base\n- grs-document.schema.json: the authority on the shape (JSON Schema 2020-12). If attached, follow it strictly",
+      "- grs-skeleton.json: an empty GRS document. Use grs-skeleton.json as the base\n- grs-document.schema.json: the authority on the shape (JSON Schema 2020-12). If attached, follow the schema strictly",
     ],
     [
-      "keep the base document's calendar",
-      "keep grs-skeleton.json's calendar",
+      "keep the base document's project calendar",
+      "keep grs-skeleton.json's project calendar",
     ],
     [
       "1. Copy the base document whole and change only the following. Leave every other value (calendars, grsJsonVersion and so on) unchanged.",
