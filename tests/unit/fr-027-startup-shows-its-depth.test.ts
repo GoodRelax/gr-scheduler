@@ -207,7 +207,6 @@ function fitWrite(settings: DocumentSettings): Record<string, unknown> {
   if (action === null || action.kind !== 'changeDocument') {
     throw new Error('SK-18 owes a changeDocument and this press did not ask for one')
   }
-  // Why: the fit writes the vertical zoom with the screen's CM-120, not CM-111 (CR-919).
   const writes = (action.writes as readonly (readonly DocumentCommand[])[])
     .flat()
     .filter((one) => one.type === 'editVerticalZoom' && 'verticalZoom' in (one.set ?? {}))

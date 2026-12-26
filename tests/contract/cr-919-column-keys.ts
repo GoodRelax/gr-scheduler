@@ -45,7 +45,6 @@ export const COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
   'FM-10': 'fixedBy',
 }
 
-// Why: a row id the table above does not hold is a mistake in the test, so it throws rather than passing undefined on.
 export function columnKeyOf(rowId: string): string {
   const key = COLUMN_KEY_OF_ROW[rowId]
   if (key === undefined) throw new Error(`CR-919 section 5 names no column key for ${rowId}`)

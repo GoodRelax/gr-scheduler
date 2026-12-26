@@ -66,7 +66,6 @@ const FIRST_TASK_UID = START.scheduleData.tasks?.[0]?.uid ?? 0
 // Spec: CM-111, UN-8
 const ZOOM = { type: kindOf('CM-111'), set: { dayWidthPx: 2 * (SETTINGS_DEFAULTS['dayWidthPx'] as number) } } as unknown as DocumentCommand
 // Spec: CM-120, UN-8
-// Why: the screen writes the vertical zoom with CM-120, not CM-111 (CR-919).
 const VERTICAL_ZOOM = { type: kindOf('CM-120'), set: { verticalZoom: { ratio: 2 } } } as unknown as DocumentCommand
 // Spec: CM-105, UN-13
 // Why: the folded setTaskName is editTask with the name.

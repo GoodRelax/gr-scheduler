@@ -279,7 +279,6 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
   }
 
   const contextOf = (isPictureAtStoredZoom: boolean): InputContext => ({ ...sceneOf(null, undefined, false, SCENE).context, isPictureAtStoredZoom })
-  // Why: the date axis rides in editDocumentSettings, the vertical axis in the screen's editVerticalZoom (CM-120, CR-919).
   const SET_ZOOM = ['editDocumentSettings set dayWidthPx', 'editVerticalZoom set verticalZoom']
   const SET_SCROLL_POSITION = 'editDocumentSettings set scrollPosition'
   const kindsOf = (answer: ReturnType<typeof panTo>): string[] => {

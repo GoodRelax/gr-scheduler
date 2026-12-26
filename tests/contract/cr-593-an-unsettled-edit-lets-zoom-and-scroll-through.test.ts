@@ -71,7 +71,6 @@ const SCROLL_POSITION = {
 } as const
 const DAY_WIDTH_ZOOMED = 2 * SETTINGS_CONSTANTS.pxPerDayAt1x
 // Spec: CM-120, UN-8
-// Why: the screen writes the vertical zoom with CM-120, never with CM-111 (CR-919).
 const VERTICAL_ZOOM = { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 2 } } } as unknown as DocumentCommand
 
 // Spec: CM-111, CM-120, UN-8

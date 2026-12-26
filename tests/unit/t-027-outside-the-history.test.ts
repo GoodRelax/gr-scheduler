@@ -245,7 +245,6 @@ const KEYED_CASES: readonly OutsideCase[] = [
     } as unknown as DocumentCommand,
     before: [],
   },
-  // Why: the screen writes the vertical zoom with CM-120, not CM-111 (CR-919, ZE-12).
   {
     undoRow: 'UN-8',
     commandRow: 'CM-120',

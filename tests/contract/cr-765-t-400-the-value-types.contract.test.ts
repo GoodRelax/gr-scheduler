@@ -136,13 +136,13 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
       'bottlenecks',
       'endTaskDelays',
       'diagnosisBlockers',
-      'unreliableCount',
+      'unreliableTaskCount',
       'diagnosisMarks',
       'finishedDelayContributions',
       'derivedParentTasks',
       'delays',
       'fixProposals',
-      'fixLog',
+      'fixLogEntries',
     ],
   ],
   'AV-10': [['notice']],
@@ -168,7 +168,6 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   // Spec: AV-21
   'AV-21': [['isAccepted', 'savedFilePath', 'savedFileBytes', 'backupFilePath']],
   // Spec: AV-22, JDG-4836
-// Why: no field names a retired name.
   'AV-22': [['commandIndex', 'commandType', 'jsonPointer', 'reason', 'message', 'min', 'max']],
   // Spec: AV-23
   'AV-23': [['pageUrl', 'isPageConnected', 'isRelayUpdateRecommended', 'isPageUpdateRecommended', 'connectionRefusalReason']],
@@ -178,7 +177,6 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
     ['isAccepted', 'refusal'],
   ],
   // Spec: AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33, AV-34, AV-35, AV-36, AV-37, AV-38
-// Why: the names of BGQA88, BGQA91 and JDG-4797 to JDG-4812.
   'AV-25': [['findingReason', 'findingType', 'fixStageIndex', 'taskUid', 'taskName', 'values', 'suggestedActualFinish']],
   'AV-26': [['taskUid', 'taskName', 'dependencyDelayMinutes', 'internalDelayMinutes', 'delayContributionMinutes', 'reachedEndTaskCount']],
   'AV-27': [['taskUid', 'taskName', 'dependencyDelayMinutes', 'internalDelayMinutes', 'delayContributionMinutes', 'reachedEndTaskCount', 'bottleneckAncestorTaskUids']],
@@ -215,10 +213,9 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   ],
   'AV-35': [['findingReason', 'taskUid', 'taskName', 'propertyField', 'before', 'after', 'fixedDateTime', 'fixedBy', 'applyIndex', 'isCascade']],
   'AV-36': [['taskUid', 'propertyField']],
-  'AV-37': [['key', 'word', 'predecessorUid', 'successorUid', 'dateTime', 'taskGroupName', 'after', 'commands']],
-  'AV-38': [['predecessorUid', 'successorUid', 'linkType', 'linkLag']],
+  'AV-37': [['key', 'action', 'predecessorUid', 'successorUid', 'dateTime', 'taskGroupName', 'after', 'commands']],
+  'AV-38': [['predecessorUid', 'successorUid', 'type', 'linkLag']],
   // Spec: AV-39, AV-40, AV-41
-// Why: the names of BGQA97.
   'AV-39': [['selectedItems', 'isInSelectionOrder']],
   'AV-40': [
     [
@@ -239,7 +236,6 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   ],
   'AV-41': [['commentBoxId', 'text', 'taskGroupName', 'leaderTargetDay', 'taskGroupId']],
   // Spec: AV-42, AV-43
-  // Why: lists of string values, no fields.
   'AV-42': [],
   'AV-43': [],
 }
@@ -371,11 +367,8 @@ describe('T-400 fields, row by row', () => {
 describe('every row of T-400 is used by a member, and every type a member names is a row of T-400', () => {
   // Why: AV-21 is the one value no member's type names; only the relay answers it (see AV-21)
   it('the rows a member reaches, directly or through the rows it points at, are all forty-one but AV-21, which only the relay answers', () => {
-    // Temporary: AV-16 types its rows as SearchRows (PI-1), so no member reaches AV-40 and AV-41 through a pointer.
-    // Until: the Designer points AV-16 at AV-40 and AV-41 (reported from CR-919 wave B); then both leave this list.
-    const notReachedYet = ['AV-21', 'AV-40', 'AV-41']
     expect([...inClosure()].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)))).toEqual(
-      values.map((one) => one.id).filter((id) => !notReachedYet.includes(id)),
+      values.map((one) => one.id).filter((id) => id !== 'AV-21'),
     )
     expect(valueRow('AV-21').sourceCell).toContain('取次だけが返す')
   })

@@ -142,7 +142,6 @@ const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Loose & { readonly scheduleData: Loose }
 
-// Why: CR-919 names a column by its GRS JSON name (columnKey) and a row by rowKey (AV-17, AV-19, AV-20).
 interface TableColumn {
   readonly columnKey: string
   readonly ja: string

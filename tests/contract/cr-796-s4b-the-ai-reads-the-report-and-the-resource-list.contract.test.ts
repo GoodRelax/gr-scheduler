@@ -35,7 +35,6 @@ const HISTORY_LIMITS = {
 }
 const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
-// Why: CR-919 names a column by its GRS JSON name (columnKey) and a row by rowKey (AV-17, AV-19, AV-20).
 interface TableColumn {
   readonly columnKey: string
   readonly ja: string

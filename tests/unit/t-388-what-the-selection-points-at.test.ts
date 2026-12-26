@@ -25,7 +25,6 @@ const benchOf = (groups: readonly TaskGroupSeed[], seats: readonly Seat[], setti
   return built
 }
 
-// Why: CR-919 answers the selection as AV-39: selectedItems of { type, taskUid } and isInSelectionOrder.
 const selectionOf = (built: ShellBench): { selectedItems: { type: string; taskUid: number }[]; isInSelectionOrder: boolean } =>
   installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-388', schemaVersion: TEMPLATE.grsJsonVersion } as never).readSelection() as never
 const selectedUids = (built: ShellBench): readonly number[] => selectionOf(built).selectedItems.filter((one) => one.type === 'task').map((one) => one.taskUid)

@@ -1,5 +1,5 @@
 // File: AgentApiEndpoint: the search rows and the column keys the Agent API answers, in the names of table T-400.
-// @unit      UF-28   (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-296  (docs/spec/05-07-design.md, table T-075)
 // @component AgentApiEndpoint, layer Adapter (table T-062)
 // @purity    pure
 

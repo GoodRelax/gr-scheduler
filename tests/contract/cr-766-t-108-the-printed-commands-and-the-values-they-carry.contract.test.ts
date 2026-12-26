@@ -97,7 +97,6 @@ describe('T-108 is printed from its manuscript into tbl-document-commands.md', (
     expect([...numbers].sort((a, b) => a - b)).toEqual(Array.from({ length: highest }, (_, at) => at + 1))
   })
 
-  // Why: CR-919 adds targetRatio (CM-119) and the set of CM-120, which clears nothing.
   it('the 53 commands carry 111 values (set and clear of an edit row count as two), and name 5 shapes', () => {
     expect(commands.reduce((sum, command) => sum + carriedCountOf(command), 0)).toBe(111)
     expect(shapeNamesOf(commands)).toEqual(SHAPES)

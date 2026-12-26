@@ -211,7 +211,6 @@ const filter = (column: string, hiddenValues: string[], fromDate: string | null 
       }
 // Spec: AM-3, AG-2
 // Spec: AV-17
-// Why: the table of the search columns in CR-919 section 5.
 const SEARCH_COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
   'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
   'SQ-6': 'taskGroupPath', 'SQ-10': 'isChecked', 'SQ-11': 'percentComplete', 'SQ-12': 'actualStart',
@@ -345,7 +344,6 @@ describe('AM-25 readSearchRows -- the answer is SearchWindowPage and the task ro
     const state = searchState()
     const page = readerOf(state).readSearchRows('', false)
     // Spec: AV-40, AV-41
-// Why: the rows in the names of table T-400 (CR-919).
     const expected = searchAnswerOf(searchRowsOf(state.document.scheduleData, ''))
     expect(page.taskRows).toEqual(expected.taskRows)
     expect(page.commentBoxRows).toEqual(expected.commentBoxRows)

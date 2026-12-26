@@ -81,7 +81,6 @@ const SCROLL = cmd({
 // Spec: CM-111, UN-8
 const ZOOM = cmd({ type: kindOf('CM-111'), set: { dayWidthPx: (SETTINGS.dayWidthPx ?? 0) * 1.5 } })
 // Spec: CM-120, UN-8
-// Why: the screen writes the vertical zoom with CM-120, not CM-111 (CR-919).
 const VERTICAL_ZOOM = cmd({ type: kindOf('CM-120'), set: { verticalZoom: { ratio: (SETTINGS.verticalZoom?.ratio ?? 1) * 1.5 } } })
 // Spec: CM-111, UN-7
 const TOGGLE = cmd({

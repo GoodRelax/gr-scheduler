@@ -272,7 +272,6 @@ const writesOf = (out: TranslatedInput): readonly Loose[] => {
   return (action.writes ?? []).flat()
 }
 
-// Why: the zoom rides in two writes, the date axis in CM-111 and the vertical axis in the screen's CM-120 (CR-919).
 const kindOf = (write: Loose): unknown => {
   if (write['type'] === 'editVerticalZoom') return SET_ZOOM
   if (write['type'] !== 'editDocumentSettings') return write['type']

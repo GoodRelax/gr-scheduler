@@ -153,7 +153,6 @@ interface TableColumn {
   readonly en: string
   readonly valueType: string
 }
-// Why: CR-919 names a column by its GRS JSON name (columnKey) and a row by rowKey (AV-17, AV-19, AV-20).
 interface TableRow {
   readonly rowKey: number | string
   readonly cells: readonly { readonly columnKey: string; readonly text: string }[]

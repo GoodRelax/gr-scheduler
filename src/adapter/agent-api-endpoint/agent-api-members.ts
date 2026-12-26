@@ -32,7 +32,7 @@ import {
   type TaskDiagnosisMark,
 } from '../../entity/document-model/schedule/schedule'
 import { selectionAnswerOf, type Selection } from './selection-answer'
-import { agentColumnKeyOf, searchAnswerOf, type CommentBoxSearchRow, type SearchRows, type TaskSearchRow } from './search-answer'
+import { agentColumnKeyOf, searchAnswerOf, type CommentBoxSearchRow, type TaskSearchRow } from './search-answer'
 import { plannedAsSent, withPageExpansions, type PageExpansions, type PlannedBatch } from './planned-batch'
 import {
   applyDocumentChange,

@@ -222,7 +222,6 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
     const document = documentOf({ documentSettings: { dayWidthPx: DAY_WIDTH_MAX, verticalZoom: { ratio: 1 } } })
     const result = editDocumentSettings(document, { type: 'editDocumentSettings', set: { dayWidthPx: DAY_WIDTH_MAX * 2 } }, LIMITS)
     expect(result.ok && result.document === document).toBe(true)
-    // Why: the vertical zoom's own command, CM-120, answers the same document alike (CR-919).
     const vertical = editDocumentSettings(document, { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 1 } } }, LIMITS)
     expect(vertical.ok && vertical.document === document).toBe(true)
   })

@@ -1,5 +1,5 @@
 // File: AgentApiEndpoint: the selection readSelection answers, in the names of table T-400 (AV-39).
-// @unit      UF-28   (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-295  (docs/spec/05-07-design.md, table T-075)
 // @component AgentApiEndpoint, layer Adapter (table T-062)
 // @purity    pure
 

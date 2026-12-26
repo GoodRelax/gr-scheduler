@@ -38,7 +38,6 @@ interface Row {
 }
 
 // Spec: AV-40, T-021, T-315
-// Why: AV-40 names each mark by a word, not by its row id (BGQA97 Q1, CR-919).
 const MARK_WORD_OF_ROW: Readonly<Record<string, string>> = {
   'PM-1a': 'notStarted',
   'PM-1': 'inProgress',

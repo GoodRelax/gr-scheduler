@@ -304,7 +304,6 @@ const renameFirst = (state: State, name: string): DocumentCommand =>
 const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
 // Why: a depth other than the startup template's stored 4 (TP-9), so the write is seen to land.
 const PAGE_FIT_DEPTH = 2
-// Why: the fit writes the horizontal zoom and the scroll with CM-111 and the vertical zoom with the screen's CM-120 (CR-919).
 const fitCommandsOf = (
   state: State,
   over: { readonly dayWidthPx?: number; readonly ratio?: number } = {},

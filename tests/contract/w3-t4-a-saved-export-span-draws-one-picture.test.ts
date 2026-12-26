@@ -245,7 +245,6 @@ describe(`IX-12 -- ${IX_12}`, () => {
     expect(pictureOf(built).svg, `${IX_12}: a smaller window (S-77, S-78)`).toBe(first)
 
     // Spec: CM-111, CM-117
-    // Why: the AI moves the vertical zoom with CM-117 (one press of the vertical [+]), never with CM-111 (CR-919).
     const verticalBefore = JSON.stringify(built.loop.document().documentSettings?.verticalZoom)
     const zoomed = [{ type: kindOf('CM-111'), set: { dayWidthPx: 3 * DAY_WIDTH_AT_ZOOM_ONE } }, { type: kindOf('CM-117') }]
     expect(apply(api, zoomed).isAccepted, 'premise: CM-111 and CM-117 move both zooms').toBe(true)

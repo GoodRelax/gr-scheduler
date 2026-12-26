@@ -49,7 +49,6 @@ const keysOf = (value: unknown): string[] => Object.keys(value as Loose).sort()
 afterEach(restoreAnimationFrames)
 
 let shared: { readonly stage: ExportStage; readonly api: AgentApi } | null = null
-// Why: the startup template holds 1000 tasks and 14 resources; one stage serves every read of this file.
 function staged(): { readonly stage: ExportStage; readonly api: AgentApi } {
   if (shared !== null) return shared
   const stage = exportStage(templateDocument())
