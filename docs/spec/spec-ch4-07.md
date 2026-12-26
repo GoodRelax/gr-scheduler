@@ -162,6 +162,87 @@
 | DK-1 | 疑義（Suspicion） | 表 T-311 の指摘を持ち、表 T-315 の `DG-1` を持たない `Task` —— `VS-6` の親は `DG-1` に出る | FR-134 |
 | DK-2 | 記載漏れ（Omission） | 表 T-312 の指摘だけを持ち、`DG-1` を持たない `Task` —— 疑義と記載漏れの両方の指摘を持つ `Task` は `DK-1` に出る | FR-134 |
 
+**表 T-751 — 遅延診断の指摘の値の項目**
+
+表 T-347 の `DT-7` が、指摘の観点の語の後ろに添える、判定に使った値の項目である（BGQA104）。  
+`GRS` は、鍵の名（`childTaskUids` など）と保存の形（`2027-03-10T17:00:00`・`null`）に代えて、本表の項目の名と値の書き方を画面に出すこと。  
+鍵の名と保存の形は、利用者が知らない名である —— Agent API の答えは鍵の名のまま返す（JDG-4838、JDG-4842）。  
+`GRS` は、観点の語の後ろの括弧に「項目: 値」を並べること —— 日本語は「観点の語（項目: 値、項目: 値）」、英語は「aspect (Item: value; Item: value)」とする。  
+`GRS` は、項目を、表 T-752 の観点ごとの並びで左から並べること。  
+`GRS` は、項目の名に、プロパティパネル（表 T-016）か用語集の語をそのまま使うこと。  
+`GRS` は、画面の辞書に、項目の名を値の鍵ごとに 1 語ずつ持つこと —— `FV-17`・`FV-18` は 1 行に 4 つの鍵を持つので、辞書の語は 4 つずつになる。  
+もし指摘が値を持たない場合（表 T-374 の `FM-4` の連鎖の行など）、`GRS` は、観点の語だけを書き、括弧を書かないこと。  
+`GRS` は、`VS-6` と `VO-5` に本表の形を使わず、`VS-6` を 表 T-311 の告げる語で、`VO-5` を 表 T-312 の問いの語で告げること（表 T-347 の `DT-7`）。
+
+`GRS` は、値を、値の種類ごとに次の形で書くこと:
+
+- 空: 値が無いか、並びが空なら、表 T-330 の `SV-7` の語（「（空白）」 ／ 「(Blanks)」）を書く —— ラグを除き、種類によらない。
+- 日付: yyyy/mm/dd（表 T-347 の `DT-10` と同じ —— 時刻を表示するときの形は `FR-158` の 表 T-375 の `TX-7` に従う）。
+- タスク: 「名前（UID n）」 ／ 「Name (UID n)」 —— 辞書の `dependencyEnd` の文型（プロパティパネルの 表 T-016 の `PR-43` の欄と同じ）。
+- タスクの名前が空か、UID の `Task` が文書に無いとき: 名前に代えて 表 T-331 の `SQ-1` の「（名前なし）」 ／ 「(No name)」を書く（例: 「（名前なし）（UID 7）」）。
+- タスクの並び: タスクの書き方で 1 つずつ書き、日本語は「、」、英語は「, 」でつなぐ。
+- 百分率: 表 T-347 の `DT-3` と同じ整数の百分率（例: 30%）。
+- 依存の種別: 表 T-016 の `PR-41` と同じ略号（FS ・ SS ・ FF ・ SF）。
+- ラグ（時刻を表示しない文書、形式 `7`）: 稼働日の数を辞書の `lagDays` の語に入れる（例: 2日 ／ 2d）—— 正のラグに `+` を付けず、負のラグに `-` を付ける。
+- ラグ（時刻を表示しない文書、ほかの形式）: 形式 `5`・`3` は `IMPS-350` の字面（`3h`・`30m`）、それ以外は `IMPS-361` の字面（`2ed`・`1w`）。
+- ラグ（時刻を表示する文書）: `IMPS-352` と 表 T-375 の `TX-10` の綴り（`2d`・`1d 2h`）。
+- ラグ（`linkLag` が 0 か空）: `IMPS-360` のとおり 0 日とし、時刻を表示しない文書は「0日」 ／ 「0d」、時刻を表示する文書は 表 T-375 の `TX-10` のとおり `0h` と書く —— 空の「（空白）」を使わない。
+
+| 行 ID | 値の鍵 | 項目の名（日本語 ／ 英語） | 値の種類 | traces |
+| --- | --- | --- | --- | --- |
+| FV-1 | `start` | 表 T-016 の `PR-3` の語（予定開始日 ／ Planned Start） | 日付 | FR-134 |
+| FV-2 | `finish` | `PR-47` の語（予定終了日 ／ Planned Finish） | 日付 | FR-134 |
+| FV-3 | `actualStart` | `PR-4` の語（実績開始日 ／ Actual Start） | 日付 | FR-134 |
+| FV-4 | `actualFinish` | `PR-6` の語（実績終了日 ／ Actual Finish） | 日付 | FR-134 |
+| FV-5 | `percentComplete` | `PR-9` の語（完了率 ／ % Complete） | 百分率 | FR-134 |
+| FV-6 | `resume` | `PR-7` の語（再開予定日 ／ Resume Date） | 日付 | FR-134 |
+| FV-7 | `stop` | 用語集の `findingItemStopDate`（中断日 ／ Stop Date） | 日付 | FR-134 |
+| FV-8 | `milestone` | —（書かない —— 観点の語（`VC-4` ・ `VS-2`）がマイルストーンであることを言い切っている） | — | FR-134 |
+| FV-9 | `predecessorUid` | 表 T-016 の `PR-43` の語（先行 ／ Predecessor） | タスク | FR-134 |
+| FV-10 | `predecessorUids` | `PR-37` の語（先行タスク ／ Predecessor Tasks） | タスクの並び | FR-134 |
+| FV-11 | `successorUid` | `PR-44` の語（後続 ／ Successor） | タスク | FR-134 |
+| FV-12 | `parentTaskUid` | `PR-15` の語（親タスク ／ Parent Task） | タスク | FR-134 |
+| FV-13 | `childTaskUids` | 用語集の `childTask` の語（子タスク ／ Child Tasks —— 英語は複数形） | タスクの並び | FR-134 |
+| FV-14 | `candidateParentTaskUids` | 用語集の `findingItemParentTaskCandidates`（親タスクの候補 ／ Parent Task Candidates） | タスクの並び | FR-134 |
+| FV-15 | `linkType` | 表 T-016 の `PR-41` の語（種別 ／ Type） | 依存の種別 | FR-134 |
+| FV-16 | `linkLag` | `PR-42` の語（ラグ ／ Lag） | ラグ | FR-134 |
+| FV-17 | `childStart` ・ `childFinish` ・ `childActualStart` ・ `childActualFinish` | 鍵ごとに用語集の語:<br>`childStart`: `findingItemChildEarliestPlannedStart`（子タスクの最も早い予定開始日 ／ Earliest Planned Start of the Child Tasks）<br>`childFinish`: `findingItemChildLatestPlannedFinish`（子タスクの最も遅い予定終了日 ／ Latest Planned Finish of the Child Tasks）<br>`childActualStart`: `findingItemChildEarliestActualStart`（子タスクの最も早い実績開始日 ／ Earliest Actual Start of the Child Tasks）<br>`childActualFinish`: `findingItemChildLatestActualFinish`（子タスクの最も遅い実績終了日 ／ Latest Actual Finish of the Child Tasks） | 日付 | FR-134 |
+| FV-18 | `predecessorStart` ・ `predecessorFinish` ・ `predecessorActualStart` ・ `predecessorActualFinish` | 鍵ごとに用語集の語:<br>`predecessorStart`: `findingItemPredecessorPlannedStart`（先行の予定開始日 ／ Predecessor's Planned Start）<br>`predecessorFinish`: `findingItemPredecessorPlannedFinish`（先行の予定終了日 ／ Predecessor's Planned Finish）<br>`predecessorActualStart`: `findingItemPredecessorActualStart`（先行の実績開始日 ／ Predecessor's Actual Start）<br>`predecessorActualFinish`: `findingItemPredecessorActualFinish`（先行の実績終了日 ／ Predecessor's Actual Finish） | 日付 | FR-134 |
+
+例（`VC-6`）: 「実績終了があるのに実績開始が無い（実績終了日: 2027/03/10、実績開始日: （空白））」 ／ 「An actual finish but no actual start (Actual Finish: 2027/03/10; Actual Start: (Blanks))」。  
+例（`VC-9`）: 「親が完了なのに、子に未完了がある（実績終了日: 2027/03/20、子タスク: 実装（UID 5）、試験（UID 8））」 ／ 「The parent is finished but a child is not (Actual Finish: 2027/03/20; Child Tasks: Implement (UID 5), Test (UID 8))」。
+
+**表 T-752 — 指摘の観点ごとの値の項目の並び**
+
+表 T-751 の項目を、指摘の観点ごとに左から並べる順である（BGQA104）。  
+観点が判定に使った値の順であり、Agent API の答えの `values` が持つ鍵と同じ鍵を並べる。  
+並びが同じ観点は 1 行にまとめた。  
+`VS-6` と `VO-5` は本表の形を使わない（表 T-751）。
+
+| 行 ID | 観点 | 項目の並び（値の鍵、左から） | traces |
+| --- | --- | --- | --- |
+| FK-1 | 表 T-310 の `VC-1` | `predecessorUids` | FR-134 |
+| FK-2 | `VC-2` ・ `VC-3` | `predecessorUid` | FR-134 |
+| FK-3 | `VC-4` | `start` ・ `finish`（`milestone` は書かない —— 表 T-751 の `FV-8`） | FR-134 |
+| FK-4 | `VC-5` | `percentComplete` ・ `actualStart` | FR-134 |
+| FK-5 | `VC-6` | `actualFinish` ・ `actualStart` | FR-134 |
+| FK-6 | `VC-7` | `percentComplete` ・ `actualStart` ・ `stop` ・ `resume` | FR-134 |
+| FK-7 | `VC-9` ・ `VC-10` | `actualFinish` ・ `childTaskUids` | FR-134 |
+| FK-8 | `VC-11` | `start` ・ `finish` ・ `childStart` ・ `childFinish` | FR-134 |
+| FK-9 | `VC-12` | `actualStart` ・ `actualFinish` ・ `childActualStart` ・ `childActualFinish` | FR-134 |
+| FK-10 | `VC-13` | `predecessorUid` ・ `linkType` ・ `predecessorActualStart` ・ `predecessorActualFinish` ・ `actualFinish` | FR-134 |
+| FK-11 | `VC-14` | `actualFinish` ・ `predecessorUids` | FR-134 |
+| FK-12 | `VC-15` | `predecessorUid` ・ `linkType` ・ `linkLag` ・ `start` ・ `finish` ・ `predecessorStart` ・ `predecessorFinish` | FR-134 |
+| FK-13 | 表 T-311 の `VS-1` | `predecessorUid` ・ `parentTaskUid` | FR-134 |
+| FK-14 | `VS-2` | `childTaskUids`（`milestone` は書かない —— 表 T-751 の `FV-8`） | FR-134 |
+| FK-15 | `VS-3` | `predecessorUid` ・ `actualStart` | FR-134 |
+| FK-16 | `VS-4` | `predecessorUid` ・ `linkType` ・ `actualStart` ・ `actualFinish` ・ `predecessorActualStart` ・ `predecessorActualFinish` | FR-134 |
+| FK-17 | `VS-5` | `actualStart` ・ `stop` ・ `actualFinish` | FR-134 |
+| FK-18 | 表 T-312 の `VO-1` | `start` ・ `actualStart` | FR-134 |
+| FK-19 | `VO-2` | `finish` ・ `actualStart` ・ `actualFinish` ・ `stop` | FR-134 |
+| FK-20 | `VO-3` | `actualFinish` ・ `successorUid` | FR-134 |
+| FK-21 | `VO-4` | `parentTaskUid` ・ `candidateParentTaskUids` | FR-134 |
+
 `GRS` は、遅延診断レポートの語のうち持ち主が書いていない語を、仮に決めた語で扱う（仮: OPQ-17）。
 
 `GRS` は、進行中の実績日の形を、仮に決めた形で扱う（仮: OPQ-18）。
