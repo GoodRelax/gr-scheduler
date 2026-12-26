@@ -7,6 +7,7 @@ import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-setting
 import {
   dayOf,
   instantOf,
+  isNonRecurringException,
   isSameDay,
   isSameWorkingTimeSet,
   nextIssuedUid,
@@ -49,6 +50,8 @@ export type CalendarCommand =
 const DAY_TYPES = [1, 2, 3, 4, 5, 6, 7] as const
 
 const NO_PROJECT: Project = {}
+
+const DAY_TEXT_LENGTH = 'YYYY-MM-DD'.length
 
 interface CalendarParts {
   readonly calendars: readonly Calendar[]
@@ -174,11 +177,17 @@ function isSameList(left: readonly Exception[], right: readonly Exception[]): bo
 }
 
 // Spec: IMPS-2116
-// Why: ordered as edited, not as written, so of two overlapping days the file and the document count the same one.
+// Why: of two overlapping days the first listed counts, so those keep the order given; a day without a start goes last.
 /** @purity pure */
 function inDateOrder(exceptions: readonly Exception[]): readonly Exception[] {
   const at = (one: Exception): number => instantOf(one.fromDate) ?? Number.MAX_SAFE_INTEGER
-  return [...exceptions].sort((a, b) => at(a) - at(b))
+  const sorted = [...exceptions].sort((a, b) => at(a) - at(b))
+  let lastDay = ''
+  for (const { fromDate = '', toDate = fromDate } of sorted.filter(isNonRecurringException)) {
+    if (fromDate.trim().slice(0, DAY_TEXT_LENGTH) <= lastDay) return exceptions
+    lastDay = toDate.trim().slice(0, DAY_TEXT_LENGTH)
+  }
+  return sorted
 }
 
 // Spec: WC-7, FR-031, JDG-3309

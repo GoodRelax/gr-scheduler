@@ -327,6 +327,27 @@ describe('IMPS-2116 -- the exception days are written in one Exceptions, in date
     expect(isWorkingOn(await openedWith(exported(built)), '2027-01-05')).toBe(true)
   })
 
+  it('IMPS-2116: overlapping DayType 0 rows keep the order of the file, so the first listed still counts', async () => {
+    const built = await openedWith(mspdiFile(oldRow(period('2027-01-05'), '1') + oldRow(period(NEW_YEAR, '2027-01-10')), ''))
+    expect(isWorkingOn(built, '2027-01-05')).toBe(true)
+    const reopened = await openedWith(exported(built))
+    expect(elementTexts(exported(reopened), 'FromDate')).toEqual(['2027-01-05T00:00:00', `${NEW_YEAR}T00:00:00`])
+    expect(isWorkingOn(reopened, '2027-01-05')).toBe(true)
+  })
+
+  it('CM-39: overlapping exception days keep the order they were given in', async () => {
+    const built = await openedWith(mspdiFile('', listed(newRow('2027-01-08'))))
+    const edited = editCalendar(built.loop.document(), {
+      type: 'replaceCalendarRules',
+      exceptions: [
+        { fromDate: '2027-01-05', toDate: '2027-01-05', type: 1, dayWorking: true },
+        { fromDate: NEW_YEAR, toDate: '2027-01-10', type: 1, dayWorking: false },
+      ],
+    })
+    if (!edited.ok) throw new Error('premise: CM-39 was refused')
+    expect(elementTexts(written(edited.document), 'FromDate')).toEqual(['2027-01-05T00:00:00', `${NEW_YEAR}T00:00:00`])
+  })
+
   it('CM-39: sending the exception days back in the order of the file changes nothing', async () => {
     const built = await openedWith(mspdiFile(oldRow(period(NEW_YEAR)), listed(newRow('2027-01-05') + newRow(NEW_YEAR))))
     const document = built.loop.document()

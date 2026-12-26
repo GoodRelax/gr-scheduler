@@ -141,11 +141,14 @@ function exceptionOfWeekDay(row: XmlElement): Exception | null {
   return { ...exception, type: DAILY_RECURRENCE_KIND }
 }
 
-// Why: a file is sorted by the start day, or the partner may ignore its exceptions (IMPS-2116); no start goes last.
+// Spec: IMPS-2116
+// Why: of two overlapping days the first listed counts, so sorting them would change which day is off.
 /** @purity pure */
 function inDateOrder(exceptions: readonly Exception[]): readonly Exception[] {
-  const at = (one: Exception): number => instantOf(one.fromDate) ?? Number.MAX_SAFE_INTEGER
-  return [...exceptions].sort((a, b) => at(a) - at(b))
+  const dayTexts = (one: Exception | undefined): readonly string[] => [one?.fromDate ?? '', one?.toDate ?? ''].map((text) => text.trim().slice(0, 10))
+  const sorted = [...exceptions].sort((a, b) => ((a.fromDate ?? '') < (b.fromDate ?? '') ? -1 : 1))
+  const hasOverlap = sorted.some((one, index) => index > 0 && (dayTexts(one)[0] ?? '') <= (dayTexts(sorted[index - 1])[1] ?? ''))
+  return hasOverlap ? exceptions : sorted
 }
 
 /** @purity pure */
@@ -247,7 +250,7 @@ function writtenCalendar(calendar: Calendar): XmlElement {
   const exceptions = joinedRows(EXCEPTIONS, calendar.exceptions?.map(writtenException), carried)
   const weekDays = joinedRows(WEEK_DAYS, calendar.weekDays?.map(writtenWeekDay), carried)
   const isCopied = exceptions.some((one) => one.name === 'Exception')
-  // Why: a row read as an exception day is never carried, so with no Exception left this one is the copy of a deleted holiday.
+  // Why: reading carries no countable row unless an Exception stands, so without one the row is a deleted holiday.
   const kept = isCopied ? weekDays : weekDays.filter((one) => !isCountedExceptionDay(one))
   const hasWeekDays = calendar.weekDays !== undefined || kept.length < weekDays.length
   if (calendar.weekDays !== undefined || (hasWeekDays && kept.length > 0)) named.push(collection(WEEK_DAYS, kept))

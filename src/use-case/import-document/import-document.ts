@@ -14,7 +14,6 @@ import type {
   HighlightBox,
   ImportOrigin,
   LeaderTarget,
-  MspdiValue,
   PredecessorLink,
   Project,
   Resource,
@@ -241,19 +240,11 @@ function assignmentKey(taskUid: number | undefined, resourceUid: number | undefi
 }
 
 // Spec: MG-5, IMPS-2116
-// Why: the pass-through is compared too, because FR-021's round trip makes it content; only the DayType 0 rows are not.
+// Why: the pass-through is compared too (FR-021), all but the DayType 0 rows, which copy the exception days.
 /** @purity pure */
 function calendarContentKey(calendar: Calendar): string {
-  const { uid: _uid, grs, ...content } = calendar
-  const { WeekDays: weekDays, ...others } = grs?.passthrough ?? {}
-  const rows = [weekDays ?? []].flat().flatMap((one) => (typeof one === 'object' && 'WeekDay' in one ? [one.WeekDay].flat() : [one]))
-  return canonicalText({ content, others, rows: rows.filter((row) => !isOldExceptionDay(row)) })
-}
-
-// Spec: IMPS-2116
-/** @purity pure */
-function isOldExceptionDay(row: MspdiValue): boolean {
-  return typeof row === 'object' && 'DayType' in row && /^\s*[+-]?0+\s*$/.test(String(row.DayType))
+  const { uid: _uid, grs: { passthrough: { WeekDays: weekDays, ...others } } = { passthrough: {} }, ...content } = calendar
+  return canonicalText([content, others, Object.values(Object(weekDays)).flat().map(canonicalText).filter((row) => !/"DayType":"\s*[+-]?0+\s*"/.test(row))])
 }
 
 // Spec: OP-6
