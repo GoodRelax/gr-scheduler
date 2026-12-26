@@ -588,7 +588,7 @@ describe('the manuscript still states the rule this file is about', () => {
     expect(
       closingRuleLine(),
       'the schedule shapes the cases below drive stand behind GR-23',
-    ).toContain('日程の形（`GR-23`）')
+    ).toContain('スケジュールの形（`GR-23`）')
   })
 
   it('is a MUST, and forbids a write while the button is down (MUST NOT)', () => {

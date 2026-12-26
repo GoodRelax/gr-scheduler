@@ -58,7 +58,7 @@ const BL_3_VALUES =
 const BL_3_NOT_SAME_DASH =
   '`GRS` は、輪郭の刻みを 表 T-208 の `S-104`（予実の補助線）や 表 T-206 の `S-175`（選択の枠）と同じ組にしないこと。'
 const BL_4 = '`GRS` は、輪郭を表 T-038 の占有に数えないこと'
-const BL_4_WHY = '数えると `S-69` を切り替えるたびに現在の日程の形の置き場が動く'
+const BL_4_WHY = '数えると `S-69` を切り替えるたびに現在のスケジュールの形の置き場が動く'
 const FR_015_ONE_SIDE = '`GRS` は、片側にしか存在しない `Task` を描かないこと。'
 // Why: CR-684 moved FR-108's list into table T-355; the outline is row NG-10, decided by FR-015.
 const FR_108_THE_OVERLAY = '前回予定の輪郭'

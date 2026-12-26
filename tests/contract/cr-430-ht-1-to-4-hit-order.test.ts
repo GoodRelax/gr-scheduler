@@ -26,7 +26,7 @@ import {
 const T_267_FOUR_STEPS = '⭐ 4 つの手順で決めること（MUST）。'
 const T_267_STOPS_EARLY = '前の手順で 1 つに決まれば、後の手順は読まない。'
 const T_267_SCHEDULE_ONLY =
-  '⚠️ 本表と表 T-268 が持つのは日程の形の中の順だけである —— 日程の形でないものの順は 表 T-023d が持つ。'
+  '⚠️ 本表と表 T-268 が持つのはスケジュールの形の中の順だけである —— スケジュールの形でないものの順は 表 T-023d が持つ。'
 const HT_1_OWN_TASK_ONLY = '描いた形の上では、その形のタスクの掴み代だけが応えること（MUST）。'
 const HT_1_NO_NEIGHBOR = '⛔ 上か下の隣のタスクの掴み代を、その形の上へ届かせてはならない（MUST NOT）。'
 const HT_1_SHAPE_BY_SHAPE = '⭐ 描いた形は形ごとに読むこと（MUST）'

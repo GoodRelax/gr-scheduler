@@ -96,7 +96,7 @@
     "en": "Zoom to Fit"
    },
    "hint": {
-    "ja": "日程の全体を表示",
+    "ja": "スケジュールの全体を表示",
     "en": "Show the whole schedule"
    }
   },
@@ -250,7 +250,7 @@
     "en": "Schedule Image-to-JSON Prompt"
    },
    "hint": {
-    "ja": "AIに、例えばPPTやExcelで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする",
+    "ja": "AIに、例えばPPTやExcelで作ったスケジュールをGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする",
     "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data"
    }
   },
@@ -1559,7 +1559,7 @@
     "en": "Time Shift"
    },
    "hint": {
-    "ja": "入れた量だけ、日程の日時を一斉にずらす。実行の前に確かめる",
+    "ja": "入れた量だけ、スケジュールの日時を一斉にずらす。実行の前に確かめる",
     "en": "Shift every schedule date-time by the amount entered; asks first"
    }
   }
@@ -5054,7 +5054,7 @@
   {
    "specTableRowId": "QN-14",
    "text": {
-    "ja": "タイムシフトを実行して、日程の日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
+    "ja": "タイムシフトを実行して、スケジュールの日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
     "en": "Run the Time Shift and move every schedule date-time at once? What will be rewritten is shown below. One Undo brings the schedule back."
    }
   },
@@ -7632,14 +7632,14 @@
   {
    "part": "bottleneck",
    "text": {
-    "ja": "全体の日程を {days} 日遅らせている（持ち込まれた遅れ {inherited} 日・自分で生んだ遅れ {own} 日、届いた終端 {ends}）",
+    "ja": "全体のスケジュールを {days} 日遅らせている（持ち込まれた遅れ {inherited} 日・自分で生んだ遅れ {own} 日、届いた終端 {ends}）",
     "en": "Delaying the whole schedule by {days} working days (inherited {inherited}, own {own}; reaches {ends} end tasks)"
    }
   },
   {
    "part": "bottleneckWhenTimeShown",
    "text": {
-    "ja": "全体の日程を {amount} 遅らせている（持ち込まれた遅れ {inherited}・自分で生んだ遅れ {own}、届いた終端 {ends}）",
+    "ja": "全体のスケジュールを {amount} 遅らせている（持ち込まれた遅れ {inherited}・自分で生んだ遅れ {own}、届いた終端 {ends}）",
     "en": "Delays the whole schedule by {amount} (inherited {inherited}, own {own}; reaches {ends} end tasks)"
    }
   },
@@ -7660,14 +7660,14 @@
   {
    "part": "settled",
    "text": {
-    "ja": "全体の日程を {days} 日押し出した（完了済み）",
+    "ja": "全体のスケジュールを {days} 日押し出した（完了済み）",
     "en": "Pushed the whole schedule out by {days} working days (finished)"
    }
   },
   {
    "part": "settledWhenTimeShown",
    "text": {
-    "ja": "全体の日程を {amount} 押し出した（完了済み）",
+    "ja": "全体のスケジュールを {amount} 押し出した（完了済み）",
     "en": "Pushed the whole schedule out by {amount} (finished)"
    }
   },

@@ -1,8 +1,8 @@
 <!-- SINGLE SOURCE OF TRUTH -- EDIT THIS FILE. The Japanese prompt of FR-068 (turn a schedule image into GRS JSON); this first line is not part of the prompt. Generated from it: src/adapter/screen-renderer/image-to-grs-json-prompt.json. Copied BY HAND, not generated (DFC-1796): the prompt block of docs/guides/schedule-to-grs-json/prompt-ja.md, which names the attached files grs-skeleton.json and grs-document.schema.json where this text names the downloaded schema file grs-document.schema.json and the appended json block -- carry every other change there too. Rebuild: npm run gen -->
-あなたは日程の読み取りと変換の専門家です。添付した日程（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端のスロープ・横並びも、できるだけ元の日程に合わせてください。
+あなたはスケジュールの読み取りと変換の専門家です。添付したスケジュール（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端のスロープ・横並びも、できるだけ元のスケジュールに合わせてください。
 
 # 添付
-- 日程の原本: ［ファイル名。複数なら全部］
+- スケジュールの原本: ［ファイル名。複数なら全部］
 - 形の正（JSON Schema 2020-12）: このプロンプトと一緒に渡したファイル grs-document.schema.json。スキーマに厳密に従う
 - 土台の文書: 本文の後ろの `json` の囲み
 
@@ -74,7 +74,7 @@
      - 両端に点がある線（*----*）: "dumbbell"
    - マイルストーンは taskShape を持たない。milestoneShape を "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug" から最も近いものにする。どれにも当たらない記号では milestoneShape を書かない。
    - fill は {"color": 塗りの色}、stroke は {"color": 輪郭の線の色, "widthPx": 輪郭の太さ}。どちらも原本の色から「色の合わせ方」に従って選ぶ。塗りが無い（輪郭だけの）バーは fill を、輪郭が無いバーは stroke を書かない。fill と stroke を両方とも書かないことはしない。
-   - 色のグラデーションは元の日程に合わせる:
+   - 色のグラデーションは元のスケジュールに合わせる:
      - 背景の色や透明へ薄れていくグラデーションは、濃い側の色を塗りにし、薄れる部分を 6. のスロープで表す。
      - 2 つの色のあいだのグラデーションは、バーの面積の広いほうの色（半々なら中央の色）を塗りにし、「合わせきれなかったこと」に書く。
    - 原本で最も多く使われているバーの色は、パレットの色の代わりに {"type": "theme"} にし、documentSettings.themeHue をその色に最も近い色相の名にする。名は "blue" "blueGreen" "green" "yellowGreen" "yellow" "orange" "red" "redPurple" "purple" "indigo" の 10 語。テーマの色はテーマの色相で描かれ、実績のバーや印の色もそれに揃う。原本がほぼ無彩色なら themeHue は "blue" のままにする。
@@ -83,7 +83,7 @@
 9. 担当（読み取れたときだけ）
    - scheduleData.resources に {"uid": 整数, "name": 担当名, "type": 1, "isCostResource": false}、scheduleData.assignments に {"uid": 整数, "taskUid": uid, "resourceUid": 担当の uid}。uid はタスクと別に 1 から振ってよい。
 10. project
-   - scheduleData.project の name と title に元の日程の題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日（無ければ書かない）を入れる。
+   - scheduleData.project の name と title に元のスケジュールの題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日（無ければ書かない）を入れる。
    - documentSettings.themeHue は 8. のとおり。
 
 # 画像を読むときの決まり

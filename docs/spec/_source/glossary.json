@@ -68,11 +68,11 @@
    "key": "scheduleConcepts",
    "title": {
     "en": "Schedule concepts",
-    "ja": "日程の考え"
+    "ja": "スケジュールの考え"
    },
    "description": {
     "en": "Words of the domain as the specification uses them; concepts only, not JSON keys.",
-    "ja": "仕様書が使う日程の領域のことば。考えだけを持ち、JSON のキーは持たない。"
+    "ja": "仕様書が使うスケジュールの領域のことば。考えだけを持ち、JSON のキーは持たない。"
    }
   },
   {
@@ -2329,7 +2329,7 @@
    },
    "definition": {
     "en": "The XML format that GRS reads and writes to exchange schedules with other tools. The official XML schema is the source of truth for its names.",
-    "ja": "ほかの道具と日程をやり取りするために GRS が読み書きする XML の形式。名前の正は公式の XML スキーマである。"
+    "ja": "ほかの道具とスケジュールをやり取りするために GRS が読み書きする XML の形式。名前の正は公式の XML スキーマである。"
    },
    "xGroup": "externalStandards",
    "checkedBasis": [
@@ -2468,7 +2468,7 @@
    },
    "definition": {
     "en": "Intuitive Interaction: the quality of GRS that returns the result of a person's operation to the picture on the spot. While a person grabs a task on the screen and moves it, GRS draws the result of the move in the picture on the spot. When the person lets go, GRS applies the result to the schedule. When the person presses Esc, or loses the pointer before letting go, GRS keeps the schedule as it was.",
-    "ja": "直感操作: 人の操作の結果が、その場で絵に返るという、GRS の特長。人が画面のタスクを掴んで動かしているあいだ、GRS は動かした結果をその場で絵に描く。人が手を離すと、GRS はその結果を日程に当てる。人が Esc を押すか、手を離す前にポインターを失うと、GRS は日程を元のまま保つ。"
+    "ja": "直感操作: 人の操作の結果が、その場で絵に返るという、GRS の特長。人が画面のタスクを掴んで動かしているあいだ、GRS は動かした結果をその場で絵に描く。人が手を離すと、GRS はその結果をスケジュールに当てる。人が Esc を押すか、手を離す前にポインターを失うと、GRS はスケジュールを元のまま保つ。"
    },
    "xGroup": "values",
    "checkedBasis": [
@@ -2490,7 +2490,7 @@
    },
    "definition": {
     "en": "Structured Data: the quality of GRS that it exports and imports the schedule as machine-readable data, and makes round trips with an external WBS master that keep all the information.",
-    "ja": "構造化データ: GRS が、日程を機械の読めるデータとして出し入れし、外部 WBS マスタとの間で情報をすべて保ったまま往復させるという、GRS の特長。"
+    "ja": "構造化データ: GRS が、スケジュールを機械の読めるデータとして出し入れし、外部 WBS マスタとの間で情報をすべて保ったまま往復させるという、GRS の特長。"
    },
    "xGroup": "values",
    "checkedBasis": [
@@ -2511,7 +2511,7 @@
    },
    "definition": {
     "en": "Single HTML: the quality of GRS that lets a person edit a schedule just by opening one .html file in a browser. A browser is all that the person needs.",
-    "ja": "単一 HTML: 1 つの .html をブラウザーで開くだけで日程を編集できるという、GRS の特長。要るのはブラウザーだけである。"
+    "ja": "単一 HTML: 1 つの .html をブラウザーで開くだけでスケジュールを編集できるという、GRS の特長。要るのはブラウザーだけである。"
    },
    "xGroup": "values",
    "checkedBasis": [
@@ -2573,7 +2573,7 @@
    },
    "definition": {
     "en": "Task: one piece of work in the schedule. It has a planned start date-time and a planned finish date-time. A milestone is also a kind of task.",
-    "ja": "タスク: 日程の中の 1 つの作業。予定の開始と終了の日時を持つ。マイルストーンもタスクの 1 種である。"
+    "ja": "タスク: スケジュールの中の 1 つの作業。予定の開始と終了の日時を持つ。マイルストーンもタスクの 1 種である。"
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
@@ -4048,7 +4048,7 @@
    },
    "definition": {
     "en": "The Whole Schedule Shift: moving the dates of the schedule all at once so that the earliest start falls on a new start date, each date keeping how many working days it lies from the start.",
-    "ja": "全体日程シフト: 日程のいちばん早い開始が新しい開始日に来るよう、日程の日付を、開始から何稼働日目かを保って一斉に移すこと。"
+    "ja": "全体日程シフト: スケジュールのいちばん早い開始が新しい開始日に来るよう、スケジュールの日付を、開始から何稼働日目かを保って一斉に移すこと。"
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
@@ -10070,7 +10070,7 @@
    },
    "definition": {
     "en": "Font Size: the size step of the text that GRS draws on the schedule (small, medium or large). GRS holds the pixel size of each step, and displayScaleRatio scales the pixel size.",
-    "ja": "文字サイズ: GRS が日程に描く文字の大きさの段（small・medium・large）。GRS は各段のピクセルの大きさを持ち、displayScaleRatio がその大きさを拡大・縮小する。"
+    "ja": "文字サイズ: GRS がスケジュールに描く文字の大きさの段（small・medium・large）。GRS は各段のピクセルの大きさを持ち、displayScaleRatio がその大きさを拡大・縮小する。"
    },
    "renames": [
     {
@@ -14004,7 +14004,7 @@
    },
    "definition": {
     "en": "The Watermark: text drawn over the schedule that records who showed it on the screen and when.",
-    "ja": "透かし: 誰がいつ画面に出したかを残すために、日程の上に描く文字。"
+    "ja": "透かし: 誰がいつ画面に出したかを残すために、スケジュールの上に描く文字。"
    },
    "xGroup": "screenAreas",
    "xParent": "scheduleCanvas",
@@ -17602,7 +17602,7 @@
    },
    "definition": {
     "en": "MSPDI XML: the exchange format for other scheduling tools.",
-    "ja": "MSPDI XML: ほかの日程の道具とやり取りする形式。"
+    "ja": "MSPDI XML: ほかのスケジュールの道具とやり取りする形式。"
    },
    "xGroup": "otherUiParts",
    "xParent": "exportFormats",
@@ -18030,7 +18030,7 @@
    },
    "definition": {
     "en": "Show the whole schedule",
-    "ja": "日程の全体を表示"
+    "ja": "スケジュールの全体を表示"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-10",
@@ -18357,7 +18357,7 @@
    },
    "definition": {
     "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data",
-    "ja": "AIに、例えばPPTやExcelで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする"
+    "ja": "AIに、例えばPPTやExcelで作ったスケジュールをGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -21523,7 +21523,7 @@
    },
    "definition": {
     "en": "Shift every schedule date-time by the amount entered; asks first",
-    "ja": "入れた量だけ、日程の日時を一斉にずらす。実行の前に確かめる"
+    "ja": "入れた量だけ、スケジュールの日時を一斉にずらす。実行の前に確かめる"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-162",
@@ -24656,7 +24656,7 @@
    },
    "definition": {
     "en": "The question that asks: \"Run the Time Shift and move every schedule date-time at once? What will be rewritten is shown below. One Undo brings it back.\"",
-    "ja": "次を問う問い: 「タイムシフトを実行して、日程の日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます」"
+    "ja": "次を問う問い: 「タイムシフトを実行して、スケジュールの日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-14",
@@ -39331,7 +39331,7 @@
    },
    "definition": {
     "en": "The layout of the schedule: the pixels per day, the ruler tier, the origin, and the placement of the task groups.",
-    "ja": "日程の配置。1 日のピクセル数、目盛の段、原点、タスクグループの置き方。"
+    "ja": "スケジュールの配置。1 日のピクセル数、目盛の段、原点、タスクグループの置き方。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
@@ -41122,7 +41122,7 @@
    },
    "definition": {
     "en": "Builds the SVG picture of the schedule from the Schedule Data, the settings, the layout, the geometry and the selection.",
-    "ja": "スケジュールデータ・設定・配置・点・選択から、日程の SVG の絵を作る。"
+    "ja": "スケジュールデータ・設定・配置・点・選択から、スケジュールの SVG の絵を作る。"
    },
    "xGroup": "adapterComponents",
    "xParent": "svgRenderer",
@@ -41307,7 +41307,7 @@
    },
    "definition": {
     "en": "AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent.",
-    "ja": "AI のアプリ: 人が AI と会話する、GRS の外のアプリケーション。人は日程の画像を渡すことがあり、Agent API を呼ぶ AI エージェントを載せることがある。GRS はそのエージェントを通してしか AI のアプリとやり取りしない。"
+    "ja": "AI のアプリ: 人が AI と会話する、GRS の外のアプリケーション。人はスケジュールの画像を渡すことがあり、Agent API を呼ぶ AI エージェントを載せることがある。GRS はそのエージェントを通してしか AI のアプリとやり取りしない。"
    },
    "xGroup": "agentApiHead",
    "xParent": "agentApi",

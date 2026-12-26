@@ -64,7 +64,7 @@
    "standsFor": "Analysis",
    "meaning": {
     "en": "An observation of today's tools and schedules that leads to the issues (ANMS v0.36 1.3)",
-    "ja": "要問を導く、今の道具と日程の扱われ方の観察（ANMS v0.36 の 1.3）"
+    "ja": "要問を導く、今の道具とスケジュールの扱われ方の観察（ANMS v0.36 の 1.3）"
    },
    "section": "T-402",
    "xOwner": "spec"
@@ -1432,7 +1432,7 @@
    "standsFor": "",
    "meaning": {
     "en": "A problem that today's way of making schedules has",
-    "ja": "いまの日程の作り方が抱えている問題"
+    "ja": "いまのスケジュールの作り方が抱えている問題"
    },
    "section": "T-001",
    "xOwner": "spec"

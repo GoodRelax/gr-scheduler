@@ -704,7 +704,7 @@
      "id": "U-43",
      "name": "`Grab Area` / `{label:grabPoint}`",
      "japanese": {
-      "ja": "{ja:grabArea} / {ja:grabPoint}。<br>形と大きさの全数は表 T-266、応える順は表 T-267 と表 T-268（日程の形でないものは表 T-023d）が持つ"
+      "ja": "{ja:grabArea} / {ja:grabPoint}。<br>形と大きさの全数は表 T-266、応える順は表 T-267 と表 T-268（スケジュールの形でないものは表 T-023d）が持つ"
      }
     },
     {
