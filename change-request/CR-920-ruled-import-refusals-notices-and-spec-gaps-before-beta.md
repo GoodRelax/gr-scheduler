@@ -62,7 +62,7 @@
 2. ⭐ **引出し線を外した線先の置き場（`IMPS-2109`）**: 文書の開始日の `00:00`・木の順で最初の最上位のタスクグループ・帯の中ほど（50）の自由点とし、本文のずれを `{ dx: 0, dy: 0 }` にした。ずれ 0 の箱は引出し線を描かない（`LF-17`）ので、線だけが消え、箱は開始日に残って選べる。開始日の無い文書は最も早い `Task.start` の日、どちらも無い文書と、`Agent API` に渡された文書と起動の文書は、今のとおり `IV-2` で断る（`IMPS-2019` と同じ筋）。
 3. ⭐ **「決まった集合」（`IMPS-2108`）は、`erd.json` が列に書く列挙・真偽・下限（＝ `mspdi_pj12.xsd` の列挙）とした。** `lagFormat` で `GRS` が読むのは 3・5・7 だけだが、集合の中のほかの番号（例 9 は週）は、`CR-919` が当てた説明のとおり書き換えずに残し、断らない。断るのは集合の外の番号（例 99）だけである。日程に効く要素は、依存の種別・ラグの単位・曜日・稼働する日か（曜日と例外日）・繰り返しの種類・繰り返しの間隔の 7 要素とし、`Resource/Type`・`Project/WeekStartDay` は日程に効かない側（持ち回る）に置いた。
 4. ⭐ **告げるのは最初に見つけた要素と値 1 つだけ（`IMPS-2108`）。** 裁定の文は要素と値を 1 つずつ差し込む形である。`RS-96` と同じく件数を添えない。
-5. ⭐ **形の崩れた MSPDI の帯（`+0900`・`+14:30`・小文字の `z`・秒の無い時刻に付いた帯）は、帯ではなく読めない日時として `IV-14` に回した。** `xsd:dateTime` の外の字なので `JDG-3261` の「MSPDI の帯は落とす」に当たらない。扱いは今ある `IV-14` と同じ —— `Task` の列ならそのタスクを WBS の子ごと落として `RS-50` で並べ（`FR-341`）、ほかの列（`Project`・例外日・自由点・ハイライトボックス・前回予定）なら文書を開かず `IV-14` の語で告げる（`FR-023`）。GRS JSON の帯（`Z`・`±hh:mm`・`±hhmm`）も同じ扱いで、新しい語は要らない。
+5. ⭐ **形の崩れた MSPDI の帯（`+0900`・`+14:30`・小文字の `z`・秒の無い時刻に付いた帯）は、帯ではなく読めない日時として `IV-14` に回した。** `xsd:dateTime` の外の字なので `JDG-3261` の「MSPDI の帯は落とす」に当たらない。帯と小数秒を外せば読める値は、どの列でも行を落とさず、ファイルを開かずに場所と値を告げる（`IMPS-2110`、語は `OPQ-84`）。外しても読めない値（例 `T8:00:00Z`）は、今までどおり `Task` の列なら WBS の子ごと落として `RS-50` で並べ（`FR-341`）、ほかの列なら文書を開かない（`FR-023`）。GRS JSON の帯と小数秒も同じ扱いである。
 6. ⭐ **`IMPS-830` に、開始日の無い文書の置き場を足した**（BOSS-Coordinator の指示）。描くタスク（割り付けが置き、絞り込みが残す `Task`）のうち最も早い `start` の日に描き、その日も無ければ描かず掴ませない。PR 197 の `freePointInstantOf` と同じ動きで、`JDG-320` が置き場を決めていない場合である。⚠️ 日付の読めない `Task` がその日に立つこと（PR 197 の `schedule-layout.ts` の `undatedX`）を定めた行は仕様に無いので、`IMPS-830` はその語に頼らず「描くタスクのうち最も早い `start` の日」と書いた。⚠️ PR 197 の試験 `jdg-320-…contract.test.ts` が引く `IMPS-830` の 3 文は、1 字も変えていない。
 7. ⭐ **`CH-8` の価値のことばの欄に「AI 連携」を書いた。** `JDG-3470` が名指したのは `CH-1`・`CH-5` と「AI 連携の目標と課題を 1 つずつ足す」で、その目標と課題は後に `GL-010`・`CH-8` として足された。`VK-8` は `GL-010` を指す。同じく `VK-5` 直感操作は `GL-008`（直接掴んで動かす）、`VK-6` 構造化データは `GL-004`、`VK-7` 単一 HTML は `GL-005` を指す。
 8. ⭐ **表 T-105 の `X-6` の理由の文は席が書いた**（「命令の働きを短い入口の語で言う。直訳の『収まるようにズーム』は入口の語として長い」）。英語と日本語の名は `JDG-3376` のまま。
@@ -154,7 +154,8 @@
 | MSPDI | `Z`・`±hh:mm`（±14:00 まで） | 帯を落として読む（`IMPS-764`、PR 193） |
 | MSPDI | `+0900`・`+14:30`・`+15:00`・小文字の `z`・`T09:00+09:00` | `IV-14` の読めない値。`IMPS-2110` で開かない（③ の 5） |
 | MSPDI | 小数秒 | 落とさない。`IMPS-2110` で開かない（③ の 12） |
-| 両方 | 日付だけの字に付いた帯（`2027-01-04+09:00`） | 今も `dayOf` が読まない（変わらない。`FR-341` の今の扱い） |
+| 両方 | 日付だけの字に付いた帯（`2027-01-04+09:00`） | 帯を外せば読めるので `IMPS-2110` の値。行を落とさず開かない（今は `dayOf` が読まず、`Task` の列ならタスクを落とす。C1 は `DATE_HEAD` の手前で帯を見分ける） |
+| 両方 | 帯と、外しても読めない形の両方を持つ字（`2026-01-05T8:00:00Z`） | `IMPS-2110` の値でない。今までどおり `FR-341`（`Task` の列）か `FR-023`（ほかの列） |
 | `WorkingTime` の `fromTime`・`toTime`（時刻だけ、`AT-161`・`AT-162`） | `08:00:00+09:00` | 変えない。`IV-14` は日付と日時の列の行で、時刻だけの欄は対象の外（`CR-918` の W4a と同じ）。C1 は時刻だけの路を今のまま読む（Reviewer の F3） |
 | `Agent API` の命令 | 帯付きの日時の引数 | PR 197 の `isCommandDateTime`（`edit-document.ts`）と `checkDateTime` が、もう `IV-14` で断る（試験 `jdg-3261-a-command-date-is-the-grs-json-form-and-the-saved-file-opens-again.contract.test.ts`）。C1 は命令の試験を書かず、PR 197 の試験を指す（Reviewer の F4） |
 
@@ -169,7 +170,8 @@
 - `IMPS-2109`: If an opened GRS JSON holds a comment box whose Leader Target names a task, Highlight Box or task group that the document lacks, then GRS shall, before checking table T-220, turn the Leader Target into a free point at the document's start date, the first top task group and 50, set the body offset to zero, and open the document.
 - `IMPS-2109`: When GRS has removed one or more Leader Lines on opening, GRS shall tell the count after the import.
 - `IV-14`: A date-time text that ends in `Z` or in an offset from UTC, or that holds fractional seconds, shall be unreadable.
-- `IMPS-2110`: If a date or date-time column of an input holds a value that is unreadable only for an offset or fractional seconds, then GRS shall not drop the row, shall not open or import the input, and shall tell the entity, its `uid` or `id`, the column and the value of the first such value in the input.
+- `FR-341`: If a date column of a read row holds a date the document cannot use, and the value stays unusable after removing any offset and fractional seconds, then GRS shall drop the row and import the rest.
+- `IMPS-2110`: If a date or date-time column of an input holds a value with an offset or fractional seconds that is readable once those are removed (a date-only text with an offset included), then GRS shall not drop the row, shall not open or import the input, and shall tell the entity, its `uid` or `id`, the column and the value of the first such value in the input.
 - `IX-18`: When GRS exports a PNG or an SVG from a built page, GRS shall write the page's build time as `grs-built-at` (PNG `tEXt`, SVG `<metadata>`).
 - `IX-18`: While the page holds no build time, GRS shall write neither field.
 - `CD-7`: When GRS deletes a `Task`, GRS shall rewrite a position key to the nearest remaining task before the deleted task in the task tree order.
@@ -282,6 +284,16 @@ Feature: A date-time with an offset or fractional seconds is unreadable in GRS J
     When the person opens the file
     Then GRS does not open the document and tells the entity Project, the column startDate and the value
 
+  Scenario: A date-only text with an offset refuses the document as well
+    Given a GRS JSON whose task "Design" with uid 12 has the start "2027-01-04+09:00"
+    When the person opens the file
+    Then GRS does not open the document and tells the entity Task, the uid 12, the column start and the value
+
+  Scenario: A text that stays unreadable without its offset still drops the task
+    Given a GRS JSON whose task "Design" has the start "2026-01-05T8:00:00Z"
+    When the person opens the file
+    Then GRS imports the document without the task "Design" and lists "Design" under RS-50
+
   Scenario: A task date that is not a date still drops the task
     Given a GRS JSON whose task "Design" has the start "next Monday"
     When the person opens the file
@@ -388,6 +400,8 @@ Feature: The glossary and the settings face name the task placement direction by
 | `spec-ch4-15.md`・`spec-ch5-01.md`・`published-entries.json`・`tbl-published-entries.md`・`glossary.json` の「壁時計」（5 ファイルの 9 行に計 20 か所） | 「壁時計」 | 実時間の時計（wall clock）。診断阻害ではない |
 | `spec-ch6-7.md` の `RP-8` | 「押し出す」 | 引出し線の通り道をずらす動き。遅延寄与ではない |
 | 表 T-314 の「英（コード）」の欄 | `pushOutMinutes` ほか | コードの名。`CR-919` の波 A が持つ（触らない） |
+| `display-words.json`（原稿と `src`）の `delayReportReasons` の鍵 `part: "wall"` と差し込み口 `{wall}` | `wall` | 画面に出ない中の名で、`delay-diagnostics-report.ts` の `word('wall')`・`reason.walls` が読む。変えるなら `diagnosisBlocker` に（`JDG-3473`）。持ち主は `CR-919` の波 A（`display-words.json` と `delay-diagnostics-report.ts` を持ち、`reason.walls` を `AV-9` の名 `diagnosisBlockers` にそろえる波）。本 PR は触らない |
+| `S-397` の注「末端タスクを押したもの」、`FR-132` の RATIONALE「末端タスクを 2 日押す」「押した量で並べる」 | 動詞「押す」 | 名ではないので `JDG-3473`（「押し出し」は名として使わない）に当たらない。画面に出ない仕様の説明の文で、`JDG-4792` が言い直したのは画面の文だけである |
 
 数え方: `grep -rn "終端\|壁" docs/spec src tests docs/guides` で全部を出し、1 行ずつ読んだ。ヘルプとガイド（`docs/guides`・`docs/about`・`docs/download`）に「終端」「壁」は 0 件。
 
@@ -411,6 +425,12 @@ Feature: The glossary and the settings face name the task placement direction by
 | F14 | 当てた。`IMPS-2109` の 1 文目を「開く操作（`IC-1`）で読む `GRS JSON`（`GRS HTML` から取り出したものを含む）」に |
 | I1 | Integrator へ: PR 199 の頭は今 `29cd9ae0`（本枝が合わせた `277fe54a` の後に 1 commit）。取り込むときに合わせ直す |
 | I2 | 0.1 の題を「19 行（裁定 15 件と報告 2 件）」に直した |
+| G1 | 当てた。`FR-341` の STATEMENT を「帯と小数秒を外しても使えない場合」に限った |
+| G2 | 当てた。`IMPS-2110` を「帯と小数秒を外せば読める値」と定め、日付だけの字に付いた帯も本行の値（開かない側）、外しても読めない値は `FR-341` の側と書いた。5 節の表を直した |
+| G3 | 当てた。③ の 5 を `IMPS-2110` の扱いに |
+| G4 | 当てた。`IMPS-1317` の RATIONALE に `IMPS-2110` を指す句 |
+| G5 | 当てた。12.1 節に鍵 `wall`（持ち主は `CR-919` の波 A）と動詞「押す」の 2 行 |
+| G6 | 当てた。`IMPS-2110` の RATIONALE を「帯か小数秒だけの違いで、日付も時刻も読める `Task` が WBS の子ごと消える」に |
 
 ## 13. 測った命令
 
