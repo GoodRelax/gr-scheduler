@@ -65,6 +65,8 @@ export const NOTICE_REASON_OF_FILE_FAULT: Readonly<
   permissionLost: 'RS-1',
   noOpenedFile: 'RS-2',
   unavailable: 'RS-3',
+  readBroke: 'RS-75',
+  writeBroke: 'RS-76',
   notUtf8: 'RS-4',
   notAnOverwriteTarget: 'RS-5',
 }

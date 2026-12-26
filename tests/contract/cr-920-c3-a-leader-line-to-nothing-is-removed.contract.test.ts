@@ -208,7 +208,7 @@ describe('IMPS-2109 -- the Agent API and the embedded startup document keep refu
   ])('Given a lost %s When an agent passes the document to importDocument Then it is refused with IV-2', async (_what, target) => {
     const built = await shellStage()
     const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'cr-920-tester', schemaVersion: TEMPLATE.grsJsonVersion } as never)
-    const outcome = await api.importDocument({ text: JSON.stringify(rootWith([target])) } as never)
+    const outcome = await api.importDocument({ grsJsonText: JSON.stringify(rootWith([target])) } as never)
     await settle()
     await built.repaint()
     expect(outcome.isAccepted).toBe(false)
