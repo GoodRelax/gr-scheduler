@@ -237,6 +237,20 @@ describe('CR-915 EX-2: a task whose parent WBS is rebuilt is rebuilt too, from t
   })
 
   // Spec: DV-16
+  it('rebuilds a task with a carried WBS but no imported path when a rebuilt text meets its WBS', () => {
+    const start = imported(NESTED_TEXT)
+    // Why: Coding as a task GRS made, carrying a WBS and no #ImportedOutlineNumber.
+    const tasks = (start.scheduleData.tasks ?? []).map((task) => {
+      if (task.uid === SCREENS) return { ...task, parentTaskUid: BUILD, siblingIndex: -1 }
+      if (task.uid !== CODING) return task
+      return { ...task, grs: { ...task.grs, passthrough: { WBS: '2.1' } } }
+    })
+    const after = rowsOf({ ...start, scheduleData: { ...start.scheduleData, tasks } })
+    expect(after.get(SCREENS)?.wbs).toBe('2.1')
+    expect(after.get(CODING)?.wbs, 'GRS never writes the rebuilt 2.1 twice').toBe('2.2')
+  })
+
+  // Spec: DV-16
   it('keeps a WBS the file itself wrote twice while no rebuilt text meets it', () => {
     const doubled = NESTED_TEXT.replace('<WBS>2.1</WBS>', '<WBS>1.1.1</WBS>')
     const after = rowsOf(imported(doubled))
