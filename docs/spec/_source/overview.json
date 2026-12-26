@@ -316,7 +316,7 @@
   {
    "name": "RunDelayDiagnostics",
    "shape": "component",
-   "description": "Computes the delay diagnosis by the document calendar (UC-015).",
+   "description": "Computes the delay diagnosis by the Project Calendar (UC-015).",
    "remark": "UC-015"
   },
   {

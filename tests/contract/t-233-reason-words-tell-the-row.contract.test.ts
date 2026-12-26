@@ -92,7 +92,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-16': 'f4991e71c2c6b706',
   'RS-19': '7f9ea53ffca4dfe3',
   'RS-20': '2a8442001507788c',
-  'RS-21': '569afa971268779f',
+  // Why: CR-918 W1/W2 and BGQA99 Q2 -- RS-21, RS-25, RS-52, RS-63, RS-64, RS-68, RS-89, RS-91, RS-100, RS-102, RS-103 and RS-104 were
+  // recorded again after each scene was read with its ja and en words and next steps (2026-12-26); RS-21 en names the Project Calendar (JDG-3464).
+  'RS-21': '8efab40c75c26847',
   'RS-22': '8120989cc9156d3d',
   'RS-23': 'b9fa9d67de247443',
   'RS-24': '83f2b05f0b1cb967',
