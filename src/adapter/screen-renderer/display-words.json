@@ -4637,6 +4637,17 @@
    }
   },
   {
+   "specTableRowId": "RS-108",
+   "text": {
+    "ja": "XML に書けない文字を {count} か所で除いて書き出しました",
+    "en": "Removed characters that XML does not allow from {count} places."
+   },
+   "nextStep": {
+    "ja": "タスクの名前などに、見えない文字が残っていないか確かめてください",
+    "en": "Check the task names and other texts for invisible characters."
+   }
+  },
+  {
    "specTableRowId": "RS-99",
    "text": {
     "ja": "貼った文字は GRS Relay のアドレスではありません",
