@@ -106,6 +106,7 @@ import {
 } from './document-intake'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
+import { offsetDateValueHoldOf, verdictNotingOffsetDate } from './document-open-flow'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
@@ -610,6 +611,7 @@ export function documentFileFlowOf(
     beginWritingDocumentFile,
     ...fileSavedReadingOf(hands),
     ...delayFixBundleHoldOf(hands),
+    ...offsetDateValueHoldOf(),
   }
   return flow
 }
@@ -617,6 +619,8 @@ export function documentFileFlowOf(
 export type DocumentFileFlow = ReturnType<typeof documentFileFlowOf>
 
 type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened'>
+
+type OffsetDateNotingFlow = OpeningFlow & Pick<DocumentFileFlow, 'noteOffsetDateValue'>
 
 interface ReadInFile {
   readonly format: ImportedFormat
@@ -757,7 +761,7 @@ export function documentAsOpened(document: Document): Document {
 // Spec: OP-2, OP-5, OP-12, OP-18, T-230
 /** @purity non-pure */
 export async function openDocumentIntoHold(
-  outer: DocumentFileFlowHands, flow: OpeningFlow, store: FileStore | null,
+  outer: DocumentFileFlowHands, flow: OffsetDateNotingFlow, store: FileStore | null,
   route: OpenRoute,
   handed: HandedImport | null = null,
 ): Promise<boolean> {
@@ -796,13 +800,7 @@ export async function openDocumentIntoHold(
   }
   const readIn = handedIn
 
-  const verdict = validateImportedDocument(
-    {
-      document: incoming,
-      byteLength: readIn.byteLength,
-      emptyRowTaskUids: [],
-    },
-  )
+  const verdict = verdictNotingOffsetDate(flow, readIn.format === 'mspdi', { document: incoming, byteLength: readIn.byteLength, emptyRowTaskUids: [] })
   const dropping = withUnusableDatesDropped(hands, incoming, verdict)
   const droppedNames = dropping.droppedNames
   incoming = dropping.document
@@ -893,7 +891,7 @@ function refusedWith(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reason: 
 /** @purity non-pure */
 async function reopenDocumentIntoHold(
   hands: DocumentFileFlowHands,
-  flow: OpeningFlow,
+  flow: OffsetDateNotingFlow,
   store: FileStore,
 ): Promise<void> {
   const openedFile = await store.readOpenedFileState()
@@ -932,7 +930,7 @@ const ASKED_MERGE_SURFACE = 'U-61'
 
 // Spec: AG-12, AV-15, OP-3, U-61, IMPS-905
 /** @purity non-pure */
-function askingOpeningFlow(flow: OpeningFlow, onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void): OpeningFlow {
+function askingOpeningFlow<F extends OpeningFlow>(flow: F, onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void): F {
   return {
     ...flow,
     /** @purity non-pure */
@@ -955,7 +953,7 @@ function askingOpeningFlow(flow: OpeningFlow, onAsked: (asked: typeof ASKED_MERG
 /** @purity non-pure */
 export async function takeInHandedDocument(
   hands: DocumentFileFlowHands,
-  flow: OpeningFlow,
+  flow: OffsetDateNotingFlow,
   incoming: Document,
   firstReading?: HandedFirstReading,
   onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void = () => undefined,

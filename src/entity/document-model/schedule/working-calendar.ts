@@ -5,7 +5,7 @@
 
 import {
   MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, finishSideDayOf,
-  instantOf, isDateWithoutTime, serial, textOfDay, textOfDayAt,
+  instantOf, isDateWithoutTime, minuteOfClockText, serial, textOfDay, textOfDayAt,
   type CalendarDay, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
@@ -609,7 +609,7 @@ const NO_SPANS: readonly MinuteSpan[] = []
 
 /** @purity pure */
 function minuteOfClock(text: string | undefined, isEnd: boolean): number | null {
-  const at = text === undefined ? null : instantOf(`1970-01-01T${text.trim()}`)
+  const at = text === undefined ? null : minuteOfClockText(text)
   if (at === null) return null
   return isEnd && at === 0 ? MINUTES_PER_CALENDAR_DAY : at
 }

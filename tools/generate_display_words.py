@@ -497,6 +497,20 @@ SEARCH_PANEL_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', '
 # tables share them and no table holds them as rows, so they are HELD HERE,
 # the same move as SEARCH_PANEL_PARTS. KEYS, not words.
 TASK_TYPE_PARTS = ('task', 'milestone')
+# CR-920 C1: the place a notice of RS-112 or RS-113 names (IMPS-2110,
+# OPQ-86): the shapes the place is told in, the entity words and the date
+# columns that no field of the properties panel names (the rest are the
+# properties section's words). No table holds them as rows, so they are HELD
+# HERE, the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+DATE_PLACE_PARTS = ('namedWithUid', 'named', 'unnamed', 'inCalendarNamed',
+                    'inCalendarNumbered', 'calendarOwner', 'overTaskGroups',
+                    'overTaskGroup', 'task', 'project', 'commentBox',
+                    'highlightBox', 'baselineTask', 'calendar', 'exceptionDay',
+                    'taskGroup', 'taskGroups', 'projectStartDate',
+                    'projectStatusDate', 'projectCreationDate',
+                    'leaderTargetDateTime', 'taskStop', 'exceptionFromDate',
+                    'exceptionToDate', 'highlightBoxFirstDay',
+                    'highlightBoxLastDay')
 # CR-722: the Resource List window (FR-099). Its column headings are READ from
 # table T-371, the move `delayReportColumns` makes with table T-347. The
 # name of the row that holds the tasks with no resource (RO-5) and the
@@ -1035,6 +1049,7 @@ def roster():
                                         PLAN_ACTUAL_STATE_TABLE)],
         'searchPanel': list(SEARCH_PANEL_PARTS),
         'taskTypes': list(TASK_TYPE_PARTS),
+        'datePlaces': list(DATE_PLACE_PARTS),
         'resourceListColumns': [row[0] for row in
                                 table_rows(REL_REQUIREMENTS, RESOURCE_LIST_COLUMN_ROW,
                                            RESOURCE_LIST_COLUMN_TABLE)],
@@ -1151,6 +1166,7 @@ SHAPE = {
     'planActualStates': ('specTableRowId', ('text',)),
     'searchPanel': ('part', ('text',)),
     'taskTypes': ('part', ('text',)),
+    'datePlaces': ('part', ('text',)),
     'resourceListColumns': ('specTableRowId', ('text',)),
     'resourceList': ('part', ('text',)),
     'delayReportColumns': ('specTableRowId', ('text',)),
@@ -1325,6 +1341,7 @@ def build(doc, keys_by_row, marks_by_row):
                     'scaleEcho', 'keyNotation', 'dualCursorReadout',
                     'searchColumns',
                     'planActualStates', 'searchPanel', 'taskTypes',
+                    'datePlaces',
                     'resourceListColumns',
                     'resourceList', 'parentTaskChoice',
                     'delayReportColumns',

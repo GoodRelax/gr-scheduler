@@ -261,6 +261,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly openedFileName: string | null
   readonly fileSavedAt: string | null
   readonly fileSavedByteLength: number | null
+  readonly offsetDateValue?: ScreenViewReadings['offsetDateValue']
   readonly isAgentApiEnabled: boolean
   readonly relayAddressHeld: string
   readonly relayPageAddress: string | null
@@ -489,6 +490,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
   return {
     openedFileName: parts.readSession().fileFlow.openedFileName,
     ...parts.documentFileFlow.readFileSaved(),
+    offsetDateValue: parts.documentFileFlow.readOffsetDateValue(),
     isAgentApiEnabled: isAgentApiEnabledIn(parts.readSession()),
     relayAddressHeld: parts.readRelayAddressHeld(),
     relayPageAddress: parts.readRelayPageAddressTold(),

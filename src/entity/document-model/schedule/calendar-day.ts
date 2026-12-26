@@ -34,14 +34,17 @@ const MINUTES_PER_HOUR = 60
 const HOURS_PER_DAY = 24
 const SECONDS_PER_MINUTE = 60
 
-const TIME_TAIL = /^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/
+// Why: a date-time carries neither an offset nor fractional seconds (IV-14, JDG-3261); a time-only column still does.
+const DATE_TIME_TAIL = /^(\d{2}):(\d{2})(?::(\d{2}))?$/
+
+const CLOCK_TAIL = /^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/
 
 const DATE_TIME_SPLIT = /^\d{4}-\d{2}-\d{2}(?:[T ](.*))?$/
 
 // Spec: IMPS-765
 /** @purity pure */
-function minuteOfTimeText(text: string): number | null {
-  const hit = TIME_TAIL.exec(text)
+function minuteOfTimeText(text: string, tail: RegExp): number | null {
+  const hit = tail.exec(text)
   if (hit === null) return null
   const [hour, minute, second] = [Number(hit[1]), Number(hit[2]), Number(hit[3] ?? 0)]
   if (hour >= HOURS_PER_DAY || minute >= MINUTES_PER_HOUR || second >= SECONDS_PER_MINUTE) return null
@@ -65,8 +68,44 @@ function dayWithTimeOf(day: CalendarDay | null, text: StoredText): DayWithTime |
   if (day === null || text === null || text === undefined) return null
   const tail = DATE_TIME_SPLIT.exec(text.trim())?.[1]
   if (tail === undefined) return { day, minute: undefined }
-  const minute = minuteOfTimeText(tail)
+  const minute = minuteOfTimeText(tail, DATE_TIME_TAIL)
   return minute === null ? null : { day, minute }
+}
+
+// Spec: AT-161, AT-162, IMPS-765
+/** @purity pure */
+export function minuteOfClockText(text: string): number | null {
+  return minuteOfTimeText(text.trim(), CLOCK_TAIL)
+}
+
+export interface OffsetOrFractionText {
+  readonly corrected: string
+  readonly offset: string | null
+  readonly offsetMinutes: number | null
+}
+
+const OFFSET_OR_FRACTION = /^(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?)((?<=:\d{2}:\d{2})\.\d+)?(Z|z|[+-]\d{2}:?\d{2})?$/
+
+const OFFSET_PARTS = /^([+-])(\d{2}):?(\d{2})$/
+
+/** @purity pure */
+function offsetMinutesOf(offset: string): number {
+  const parts = OFFSET_PARTS.exec(offset)
+  if (parts === null) return 0
+  const size = Number(parts[2]) * MINUTES_PER_HOUR + Number(parts[3])
+  return parts[1] === '-' ? -size : size
+}
+
+// Spec: IV-14, IMPS-2110
+/** @purity pure */
+export function offsetOrFractionTextOf(text: StoredText): OffsetOrFractionText | null {
+  if (text === null || text === undefined) return null
+  const hit = OFFSET_OR_FRACTION.exec(text.trim())
+  if (hit === null || (hit[2] === undefined && hit[3] === undefined)) return null
+  const corrected = hit[1] as string
+  if (instantOf(corrected) === null) return null
+  const offset = hit[3] ?? null
+  return { corrected, offset, offsetMinutes: offset === null ? null : offsetMinutesOf(offset) }
 }
 
 /** @purity pure */

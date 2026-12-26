@@ -9,13 +9,22 @@ import { editDocument, listsOf, wbsSubtreesOf } from '../../use-case/edit-docume
 import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
+import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
+import {
+  DATE_COLUMNS, compareDays, dayOf, offsetOrFractionTextOf, scheduleDataZoneKeyOf, zoneClockOf,
+} from '../../entity/document-model/schedule/schedule'
 import {
   documentFromEmbeddedHtml,
   documentFromJson,
   documentFromMspdi,
   type ExchangeFormat,
 } from '../../adapter/document-codec/document-codec'
-import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
+import {
+  DEFAULT_TASK_GROUP_NAME,
+  type DatePlace,
+  type DatePlaceEntity,
+  type OffsetDateValueTold,
+} from '../../adapter/screen-renderer/screen-renderer'
 import type { DocumentFileFlowHands } from './document-file-flow'
 
 type SettingsLimitsHands = Pick<DocumentFileFlowHands, 'settingsLimitsOf'>
@@ -150,6 +159,105 @@ export function withTaskSubtreesDropped(
     if (result.ok) document = result.document
   }
   return { document, droppedNames }
+}
+
+const OFFSET_EQUAL_REASON: Extract<NoticeReason, 'RS-112'> = 'RS-112'
+
+const OFFSET_UNLIKE_REASON: Extract<NoticeReason, 'RS-113'> = 'RS-113'
+
+// Why: a name-less entity is told by the head of its text, this many characters long (IMPS-2110).
+const TEXT_HEAD_LENGTH = 20
+
+export interface OffsetDateRefusal {
+  readonly reason: typeof OFFSET_EQUAL_REASON | typeof OFFSET_UNLIKE_REASON
+  readonly told: OffsetDateValueTold
+}
+
+interface DateRow extends Omit<DatePlace, 'column'> {
+  readonly entity: DatePlaceEntity
+  readonly row: object
+  readonly columns: readonly string[]
+}
+
+/** @purity pure */
+function textHeadOf(text: unknown): string | null {
+  return typeof text === 'string' ? Array.from(text).slice(0, TEXT_HEAD_LENGTH).join('') : null
+}
+
+/** @purity pure */
+function nameOrTextHead(name: unknown, text: unknown): string | null {
+  return typeof name === 'string' && name !== '' ? name : textHeadOf(text)
+}
+
+/** @purity pure */
+function rowsOf<T>(list: readonly T[] | undefined, rowOf: (item: T, index: number) => DateRow): readonly DateRow[] {
+  return (list ?? []).map(rowOf)
+}
+
+// Spec: IV-14, IMPS-2110
+// Why: the rows and columns IV-14 sweeps (DATE_COLUMNS), each list where the input holds it, so the first found is the input's first.
+/** @purity pure */
+function dateRowsOf(schedule: ScheduleData): readonly DateRow[] {
+  const taskGroupName = (id: string): string | null => schedule.taskGroups?.find((group) => group.id === id)?.name ?? null
+  const byList: Readonly<Record<string, () => readonly DateRow[]>> = {
+    project: () => schedule.project === undefined ? [] : [{
+      entity: 'project', row: schedule.project, columns: DATE_COLUMNS.Project, name: null, uid: null, at: '/scheduleData/project',
+    }],
+    tasks: () => rowsOf(schedule.tasks, (task, index) => ({
+      entity: task.milestone === true ? 'milestone' : 'task', row: task, columns: DATE_COLUMNS.Task,
+      name: task.name ?? null, uid: task.uid, at: `/scheduleData/tasks/${index}`,
+    })),
+    calendars: () => (schedule.calendars ?? []).flatMap((calendar, calendarIndex) => rowsOf(calendar.exceptions, (exception, index) => ({
+      entity: 'exceptionDay', row: exception, columns: DATE_COLUMNS.Exception, uid: null,
+      name: nameOrTextHead(exception.name, null), number: index + 1, calendar: { name: calendar.name ?? null, uid: calendar.uid },
+      at: `/scheduleData/calendars/${calendarIndex}/exceptions/${index}`,
+    }))),
+    commentBoxes: () => rowsOf(schedule.commentBoxes, (box, index) => ({
+      entity: 'commentBox', row: box.leaderTarget, columns: DATE_COLUMNS.LeaderTarget,
+      name: nameOrTextHead(null, box.text), uid: null, at: `/scheduleData/commentBoxes/${index}/leaderTarget`,
+    })),
+    highlightBoxes: () => rowsOf(schedule.highlightBoxes, (box, index) => ({
+      entity: 'highlightBox', row: box, columns: DATE_COLUMNS.HighlightBox, name: null, uid: null, at: `/scheduleData/highlightBoxes/${index}`,
+      taskGroups: { first: taskGroupName(box.firstTaskGroupId), last: taskGroupName(box.lastTaskGroupId) },
+    })),
+    baselineTasks: () => rowsOf(schedule.baselineTasks, (baseline, index) => ({
+      entity: 'baselineTask', row: baseline, columns: DATE_COLUMNS.BaselineTask,
+      name: baseline.name ?? null, uid: baseline.uid, at: `/scheduleData/baselineTasks/${index}`,
+    })),
+  }
+  return Object.keys(schedule).flatMap((key) => byList[key]?.() ?? [])
+}
+
+/** @purity pure */
+function isWithinAcceptedDays(text: string): boolean {
+  const day = dayOf(text)
+  const min = dayOf(SETTINGS_CONSTANTS.importMinDate)
+  const max = dayOf(SETTINGS_CONSTANTS.importMaxDate)
+  return day !== null && min !== null && max !== null && compareDays(day, min) >= 0 && compareDays(day, max) <= 0
+}
+
+// Spec: IMPS-2110, RS-112, RS-113, IMPS-764, FR-156
+// Why: the first date only its offset or fractional seconds keep unreadable; an offset unlike the document's time zone is
+// told without a corrected value (GRS converts no offset, IMPS-764); an MSPDI value is told by RS-112, its zone already gone.
+/** @purity pure */
+export function offsetDateRefusalOf(incoming: Document, isMspdi: boolean): OffsetDateRefusal | null {
+  const schedule = incoming.scheduleData
+  for (const { row, columns, ...where } of dateRowsOf(schedule)) {
+    const cells: Readonly<Record<string, unknown>> = { ...row }
+    for (const [column, value] of Object.entries(cells)) {
+      if (!columns.includes(column) || typeof value !== 'string') continue
+      const read = offsetOrFractionTextOf(value)
+      if (read === null || !isWithinAcceptedDays(read.corrected)) continue
+      const zone = scheduleDataZoneKeyOf(schedule)
+      const isUnlike = !isMspdi && read.offsetMinutes !== null && read.offsetMinutes !== zoneClockOf(zone).offsetMinutes
+      const place: DatePlace = { ...where, column, at: `${where.at}/${column}` }
+      return {
+        reason: isUnlike ? OFFSET_UNLIKE_REASON : OFFSET_EQUAL_REASON,
+        told: { place, value, corrected: read.corrected, zone, offset: read.offset },
+      }
+    }
+  }
+  return null
 }
 
 // Spec: CV-3, BO-2

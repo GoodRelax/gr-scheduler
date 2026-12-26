@@ -73,12 +73,11 @@ describe('FR-054: instantOf reads the written date and the written time as one v
     expect(instantAt('2026-01-07T08:00:00')).not.toBe(instantAt('2026-01-07T08:01:00'))
   })
 
-  // Spec: IMPS-764
-  it('does not convert a zone: a written offset or Z reads as the same wall clock', () => {
-    const plain = instantAt('2026-01-07T08:00:00')
-    expect(instantAt('2026-01-07T08:00:00Z')).toBe(plain)
-    expect(instantAt('2026-01-07T08:00:00+09:00')).toBe(plain)
-    expect(instantAt('2026-01-07T08:00:00-05:00')).toBe(plain)
+  // Spec: IMPS-764, IV-14
+  it('converts no zone: a GRS JSON date-time that ends in an offset or Z names no instant (IV-14, CR-920)', () => {
+    expect(instantOf('2026-01-07T08:00:00Z')).toBeNull()
+    expect(instantOf('2026-01-07T08:00:00+09:00')).toBeNull()
+    expect(instantOf('2026-01-07T08:00:00-05:00')).toBeNull()
   })
 
   it('reads nothing from null, from a month that does not exist or from an hour that does not exist', () => {

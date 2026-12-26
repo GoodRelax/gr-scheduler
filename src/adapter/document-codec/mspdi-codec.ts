@@ -222,9 +222,9 @@ interface ColumnsReading {
   readonly uid: number | null
 }
 
-// Spec: IMPS-764
-// Why: the xsd:dateTime zone (Z, or an offset up to 14:00); the fraction of a second stays (CR-918 decision 9).
-const DATE_TIME_WITH_ZONE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?)(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/
+// Spec: IMPS-764, IMPS-2110
+// Why: the xsd:dateTime zone (Z, or an offset up to 14:00) and a fraction of zeros go; another fraction stays for IV-14 (CR-920).
+const DATE_TIME_WITH_ZONE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.0+|(\.\d+))?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))?$/
 // Why: the schema's DateTime columns read here; the walker drops the DateTime pattern (CR-643), so the kind cannot tell.
 const DATE_TIME_COLUMNS = new Set(['Project.creationDate', 'Project.startDate', 'Project.statusDate', 'Task.start',
   'Task.finish', 'Task.stop', 'Task.resume', 'Task.actualStart', 'Task.actualFinish', 'Task.deadline', 'Exception.fromDate', 'Exception.toDate'])
@@ -236,7 +236,7 @@ function columnValueOf(definition: string, column: string, text: string): unknow
   const kind = columnKindOf(definition, column)
   const value = kind === 'integer' || kind === 'number' ? wholeNumberOf(text)
     : kind === 'boolean' ? booleanOf(text)
-      : DATE_TIME_COLUMNS.has(`${definition}.${column}`) ? DATE_TIME_WITH_ZONE.exec(text)?.[1] ?? text : text
+      : DATE_TIME_COLUMNS.has(`${definition}.${column}`) ? text.replace(DATE_TIME_WITH_ZONE, '$1$2') : text
   return value !== null && isColumnValue(definition, column, value) ? value : undefined
 }
 
