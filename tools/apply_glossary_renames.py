@@ -10,7 +10,9 @@ names by row id or are printed from the manuscripts, so `npm run gen` carries
 the rename on after this tool (owner policy JDG-3836, JDG-3837).
 
     python tools/apply_glossary_renames.py record <rows.tsv>   record renames
-    python tools/apply_glossary_renames.py apply [--list]      replace, drop the marks
+    python tools/apply_glossary_renames.py apply [--key K]... [--list]
+                                                               replace, drop the marks
+    python tools/apply_glossary_renames.py apply --dry-run [--key K]... [--rows <rows.tsv>] [--list]
     python tools/apply_glossary_renames.py --check [--version V] [--list]
     python tools/apply_glossary_renames.py --self-test
 
@@ -38,20 +40,53 @@ apply
     Replaces every former name of a pending rename in the files below, all
     renames in ONE pass (so X->Y and Y->Z never chain), then removes
     xAppliedToSpec from the applied renames. Run `npm run gen` afterwards.
+    --key K (repeatable) applies only the pending renames of term K.
+    Only the chosen renames are judged (BGQA87): a pending rename outside
+    the choice never stops them. A chosen rename is HELD -- left pending,
+    with every delimited place of its former name listed -- when two pending
+    renames send its former name to two names (円 to 白抜きの円 and to
+    塗りの円: a place does not say which one it means), or when another term
+    still carries the former name, or when its new name is the former name
+    of a pending rename left out of the choice (M -> N chosen, N -> O not:
+    the written N and the N already there could no longer be told apart;
+    choose both, and one pass applies them). The others are applied, and
+    tools/rename/glossary-renames-applied.tsv gets a row for each, which
+    --check reads. When every chosen rename is held, apply writes nothing and
+    exits 1.
     Only a DELIMITED former name is replaced: inside `...`, "...", '...',
     a Japanese bracket pair, **...**, or a whole table cell | ... |. A former
     name that stands loose in a sentence is listed for a person to read
     (--list prints each place), because a loose word may mean something else.
+    A row of tools/rename/glossary-rename-keeps.tsv (path, name, the whole
+    line stripped, why) keeps that name on that line: apply leaves it and
+    --check does not count it (a quote that means something else, such as
+    the ruling text of S-143 that a test quotes as 上下左右). --check lists a
+    row whose line is gone.
     TRAP (seen 2026-11-25): a test may quote, in quotes, a word that stands
     LOOSE in a spec sentence; apply then changes the test's quote but not the
     sentence. Run the tests that read the spec after apply, and put such a
     quote back (or rewrite the sentence) -- the failure names the row.
 
+apply --dry-run
+    Writes nothing. For each chosen rename it prints the delimited places
+    apply would replace, the loose places a person reads (with the word each
+    sits in: 暦 in 暦日), the places in src/, and whether it would be held.
+    --rows <rows.tsv> tries renames that are not recorded yet, in the record
+    columns (key language new basis, optional old), plus `keep` (words, by
+    `;`, that contain the former name and stay: α 版) and `note`. A row with
+    no key is a word of the prose (old is then needed); a row record would
+    refuse is still counted, with the refusal as a note.
+
 --check
     Counts the delimited former names still written in the files below, for
-    every pending rename and, with --version V, for the renames of version V
-    already applied. Exit 1 when any remains. Loose hits are counted, never
-    failed.
+    every pending rename, every rename apply has listed in
+    tools/rename/glossary-renames-applied.tsv (so a former name written back
+    after apply turns it red), and, with --version V, for the renames of
+    version V already applied. A former name that is now the new name of
+    another applied rename (the middle of before -> middle -> after) is not
+    counted: a place cannot say which of the two it means. Exit 1 when any remains or a rename is held (a two-way
+    former name is a rename a person has still to make). Loose hits are
+    counted, never failed. --list prints each place.
 
 FILES (repository-relative)
     docs/spec/**/*.md except generated files (their head carries the
@@ -410,6 +445,129 @@ def write_records(planned):
                 del term['avoid']
 
 
+# ---------------------------------------------- places the keep list keeps
+
+def keeps_file():
+    return os.path.join(ROOT, 'tools', 'rename', 'glossary-rename-keeps.tsv')
+
+
+def load_keeps():
+    """{path: [(name, line, why)]} of tools/rename/glossary-rename-keeps.tsv.
+    Why: a test may quote a former name that means something else there
+    (fr-053 quotes the ruling text of S-143, not the pointer of PK-11). A
+    row names the file, the name and the whole line (stripped) that keeps
+    it; neither apply nor --check touches that name on that line. The list
+    lives beside the tool because a comment in tests/ is ASCII only."""
+    path = keeps_file()
+    if not os.path.isfile(path):
+        return {}
+    keeps = {}
+    with io.open(path, encoding='utf-8', newline='') as f:
+        for row in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            keeps.setdefault(row['path'], []).append((row['name'], row['line'], row.get('why', '')))
+    return keeps
+
+
+KEEPS = {}
+
+
+def applied_file():
+    return os.path.join(ROOT, 'tools', 'rename', 'glossary-renames-applied.tsv')
+
+
+APPLIED_COLUMNS = ('key', 'language', 'from', 'to')
+
+
+def load_applied():
+    """[(key, language, from)] of tools/rename/glossary-renames-applied.tsv:
+    the renames apply has applied since BGQA87. --check counts their former
+    names with no --version, so a former name written back after apply turns
+    it red. Renames applied before the list began are counted only with
+    --version (their former names are common words in many places)."""
+    path = applied_file()
+    if not os.path.isfile(path):
+        return []
+    with io.open(path, encoding='utf-8', newline='') as f:
+        return [(r['key'], r['language'], r['from'])
+                for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)]
+
+
+def remember_applied(clean):
+    """Add the renames apply has just applied to the list --check reads."""
+    path = applied_file()
+    known = set(load_applied())
+    rows = [(t['key'], r.get('xLanguage', ''), old, new) for t, r, old, new in clean
+            if old != new and (t['key'], r.get('xLanguage', ''), old) not in known]
+    if not rows:
+        return
+    fresh = not os.path.isfile(path)
+    if fresh and not os.path.isdir(os.path.dirname(path)):
+        os.makedirs(os.path.dirname(path))
+    with io.open(path, 'a', encoding='utf-8', newline='') as f:
+        if fresh:
+            f.write('\t'.join(APPLIED_COLUMNS) + '\n')
+        for row in rows:
+            f.write('\t'.join(row) + '\n')
+
+
+def watched_renames(doc, chosen):
+    """[(term, rename, old, new)] of the applied renames in the list, not
+    already in chosen."""
+    listed = set(load_applied())
+    have = {id(c[1]) for c in chosen}
+    found = []
+    for term in doc['terms']:
+        if is_contract(term):
+            continue
+        for rename in term.get('renames', []):
+            if id(rename) in have or rename.get('xAppliedToSpec') is False:
+                continue
+            if (term['key'], rename.get('xLanguage', ''), rename['from']) in listed:
+                found.append((term, rename, rename['from'], current_name(term, rename)))
+    return found
+
+
+def kept_lines(lines, path=None):
+    """{line index: {names}} the keep list keeps in the file at path."""
+    entries = KEEPS.get(rel(path), ()) if path else ()
+    kept = {}
+    if not entries:
+        return kept
+    for index, line in enumerate(lines):
+        for name, whole, _why in entries:
+            if line.strip() == whole:
+                kept.setdefault(index, set()).add(name)
+    return kept
+
+
+def stale_keeps():
+    """Rows of the keep list whose line no longer stands in its file."""
+    stale = []
+    for path, entries in KEEPS.items():
+        full = os.path.join(ROOT, path)
+        lines = {l.strip() for l in read(full).splitlines()} if os.path.isfile(full) else set()
+        stale.extend('%s %s' % (path, name) for name, whole, _why in entries if whole not in lines)
+    return stale
+
+
+def replace_kept(text, names, pattern, path=None):
+    """replace_text, except the names the keep list keeps on a line."""
+    kept = kept_lines(text.splitlines(), path) if path else {}
+    if not kept:
+        return replace_text(text, names, pattern)
+    out, total = [], 0
+    for index, line in enumerate(text.splitlines(True)):
+        held = kept.get(index, set()) & set(names)
+        if held:
+            rest = OrderedDict((o, n) for o, n in names.items() if o not in held)
+            line, count = replace_text(line, rest, delimited_pattern(rest)) if rest else (line, 0)
+        else:
+            line, count = replace_text(line, names, pattern)
+        out.append(line)
+        total += count
+    return ''.join(out), total
+
+
 def scan(names, files, edit):
     pattern = delimited_pattern(names) if names else None
     per_file, loose = OrderedDict(), []
@@ -417,34 +575,297 @@ def scan(names, files, edit):
         text = read(path)
         if not pattern or not any(o in text for o in names):
             continue
-        changed, count = replace_text(text, names, pattern)
+        changed, count = replace_kept(text, names, pattern, path)
         if count:
             per_file[rel(path)] = count
             if edit:
                 write(path, changed)
-        for number, old in loose_hits(changed if edit else text, list(names), names):
-            loose.append('%s:%d %s' % (rel(path), number, old))
+        after = changed if edit else text
+        kept = kept_lines(after.splitlines(), path)
+        for number, old in loose_hits(after, list(names), names):
+            if old not in kept.get(number - 1, ()):
+                loose.append('%s:%d %s' % (rel(path), number, old))
     return per_file, loose
 
 
-def apply(listing):
+WORD_CHAR = u'[A-Za-z0-9\u3005\u30a1-\u30fa\u30fc-\u30ff\u4e00-\u9fff\uff10-\uff19\uff21-\uff3a\uff41-\uff5a]'
+
+
+def word_around(line, start, end):
+    """The run of word letters (kanji, katakana, Latin, digits) the hit sits
+    in: 暦 in 暦日 gives 暦日. A person reads these to see what a loose search
+    would hit by mistake."""
+    while start > 0 and re.match(WORD_CHAR, line[start - 1]):
+        start -= 1
+    while end < len(line) and re.match(WORD_CHAR, line[end]):
+        end += 1
+    return line[start:end]
+
+
+def inside_keep(line, start, end, keeps):
+    """The keep word that covers line[start:end], else None."""
+    for keep in keeps:
+        at = line.find(keep)
+        while at >= 0:
+            if at <= start and end <= at + len(keep):
+                return keep
+            at = line.find(keep, at + 1)
+    return None
+
+
+def places(olds, files, keeps=None):
+    """[(path, line number, old, kind, word, keep, kept by marker)] for every
+    place a former name is written: kind is delimited (apply replaces it) or
+    loose (a person reads it). keeps: {old: [words that contain old and stay]}."""
+    olds = list(olds)
+    keeps = keeps or {}
+    pattern = delimited_pattern(olds) if olds else None
+    found = []
+    for path in files:
+        text = read(path)
+        if not pattern or not any(o in text for o in olds):
+            continue
+        lines = text.splitlines()
+        kept = kept_lines(lines, path)
+        for index, line in enumerate(lines):
+            if not any(o in line for o in olds):
+                continue
+            marked = kept.get(index, set())
+            spans = []
+            for m in pattern.finditer(line):
+                if closes(m.group('open'), m.group('close')):
+                    s, e = m.start('name'), m.end('name')
+                    spans.append((s, e))
+                    found.append((rel(path), index + 1, m.group('name'), 'delimited',
+                                  m.group('name'), None, m.group('name') in marked))
+            for old in olds:
+                for m in re.finditer(r'(?<![A-Za-z0-9])%s(?![A-Za-z0-9])' % re.escape(old), line):
+                    s, e = m.start(), m.end()
+                    if any(a <= s and e <= b for a, b in spans):
+                        continue
+                    found.append((rel(path), index + 1, old, 'loose', word_around(line, s, e),
+                                  inside_keep(line, s, e, keeps.get(old, ())), old in marked))
+    return found
+
+
+# ----------------------------------------------------- judging the renames
+
+def judge(selected, pending, doc):
+    """(clean, held) of the selected renames. Only the selected renames are
+    judged: a pending rename outside the selection never stops them (BGQA87:
+    the two-way 円 of BGQA32 refused every other rename). held is
+    [(rename, reason)]: a former name that two pending renames send to two
+    names (which one a place means is not written, so no place is replaced),
+    or a former name another term still carries. A held rename keeps its
+    pending mark, and apply lists the places for a person."""
+    targets = OrderedDict()
+    for _term, _rename, old, new in list(pending) + list(selected):
+        if old != new:
+            targets.setdefault(old, OrderedDict())[new] = True
+    used = names_in_use(doc, {c[0]['key'] for c in selected})
+    clean, held = [], []
+    for chosen in selected:
+        term, _rename, old, new = chosen
+        reasons = []
+        if old != new and len(targets.get(old, ())) > 1:
+            reasons.append('former name %r leads to %s; a place does not say which, so '
+                           'no place is replaced' % (old, ' and to '.join(
+                               repr(n) for n in targets[old])))
+        if old != new and old in used:
+            reasons.append('former name %r is still the name of %s; rename by hand, by row id'
+                           % (old, ', '.join(used[old])))
+        if reasons:
+            held.append((chosen, '; '.join(reasons)))
+        else:
+            clean.append(chosen)
+    # A chain: a chosen rename writes a name that a pending rename left out
+    # of this pass still reads as its former name (before -> middle chosen,
+    # middle -> after not). Applied alone, the written middle and the middle
+    # already there could no longer be told apart; in one pass they can.
+    moved = True
+    while moved:
+        moved = False
+        staying = {id(c) for c in clean}
+        unread = OrderedDict()
+        for c in list(pending) + list(selected):
+            if id(c) not in staying and c[2] != c[3]:
+                unread.setdefault(c[2], c[0]['key'])
+        for chosen in list(clean):
+            _term, _rename, old, new = chosen
+            if old != new and new in unread:
+                clean.remove(chosen)
+                held.append((chosen, 'the new name %r is still the former name of the pending '
+                             'rename of %s; apply that one first, or both together (--key %s)'
+                             % (new, unread[new], unread[new])))
+                moved = True
+    return clean, held
+
+
+def label_of(chosen):
+    term, rename, old, new = chosen
+    return '%s -> %s  (%s%s)' % (old, new, term['key'],
+                                 '/' + rename['xLanguage'] if rename.get('xLanguage') else '')
+
+
+def say_held(held, files, listing=False):
+    """Each held rename, and every delimited place of its former name (the
+    places apply would have replaced); --list adds the loose places."""
+    if not held:
+        return
+    olds = OrderedDict((c[2], True) for c, _why in held)
+    for chosen, why in held:
+        say('HELD     %s: %s' % (label_of(chosen), why))
+    loose = Counter()
+    for path, number, old, kind, word, _keep, marked in places(olds, files):
+        if marked:
+            continue
+        if kind == 'loose':
+            loose[old] += 1
+            if not listing:
+                continue
+        say('  held   %s:%d %s %s%s' % (path, number, kind, old,
+                                        '' if word == old else ' (in %s)' % word))
+    for old, count in loose.items():
+        say('  held   %r also stands loose in %d place(s)%s' % (
+            old, count, '' if listing else ' (--list prints them)'))
+
+
+def read_rows(path):
+    return list(csv.DictReader(io.open(path, encoding='utf-8'), delimiter='\t'))
+
+
+def planned_rows(doc, rows):
+    """[(rename, keeps, notes)] for rows a dry run tries, as record would
+    plan them; nothing is changed. A row with no key is a word rename (a
+    word of the prose, not a term's name: 暦 to カレンダー). A row record
+    would refuse is still counted, with the refusal as a note. Column keep:
+    words, separated by ;, that contain the former name and stay (α 版)."""
+    by_key = {t['key']: t for t in doc['terms']}
+    former = {r['from'] for t in doc['terms'] for r in t.get('renames', [])}
+    planned = []
+    for number, row in enumerate(rows, 2):
+        key = (row.get('key') or '').strip()
+        language = (row.get('language') or '').strip()
+        new = (row.get('new') or '').strip()
+        given = (row.get('old') or '').strip()
+        keeps = [k.strip() for k in (row.get('keep') or '').split(';') if k.strip()]
+        notes = []
+        term = by_key.get(key)
+        if not key:
+            term = {'key': '(word)', 'label': {'en': '', 'ja': ''}, 'xUses': []}
+            old = given
+        elif term is None:
+            notes.append('no term %s' % key)
+            term = {'key': key, 'label': {'en': '', 'ja': ''}, 'xUses': []}
+            old = given
+        else:
+            old = given or term['label'].get(language, '')
+            problems, _p = plan_records(doc, [row])
+            notes.extend('record refuses: ' + re.sub(r'^line \d+: ', '', p) for p in problems)
+        if not old or not new:
+            notes.append('line %d: old and new are both needed' % number)
+            continue
+        if not key and new in former:
+            notes.append('the new name %r is a former name of a term (A.2: a former name is '
+                         'never reused)' % new)
+        if new != old and old in new:
+            keeps.append(new)
+            notes.append('the new name contains the former name; a loose search finds %r too'
+                         % new)
+        rename = OrderedDict([('from', old), ('basis', (row.get('basis') or '').split()),
+                              ('xLanguage', language), ('xAppliedToSpec', False)])
+        planned.append(((term, rename, old, new), keeps, notes + (
+            [row['note']] if (row.get('note') or '').strip() else [])))
+    return planned
+
+
+def dry_run(selected_with, pending, doc, listing):
+    """Print what apply would do, and write nothing."""
+    selected = [s[0] for s in selected_with]
+    clean, held = judge(selected, pending, doc)
+    held_reason = {id(c): why for c, why in held}
+    files = list(target_files())
+    src = report_files()
+    keeps = {}
+    for chosen, words, _notes in selected_with:
+        keeps.setdefault(chosen[2], []).extend(words)
+    olds = OrderedDict((c[2], True) for c in selected if c[2] != c[3])
+    found = places(olds, files, keeps)
+    in_src = places(olds, src, keeps)
+    say('DRY RUN  nothing is written')
+    totals = Counter()
+    for chosen, _words, notes in selected_with:
+        old = chosen[2]
+        mine = [p for p in found if p[2] == old and not p[6]]
+        delimited = [p for p in mine if p[3] == 'delimited']
+        loose = [p for p in mine if p[3] == 'loose']
+        kept = [p for p in loose if p[5]]
+        words = Counter(p[4] for p in loose if not p[5])
+        src_hits = sum(1 for p in in_src if p[2] == old)
+        state = 'HELD' if id(chosen) in held_reason else 'apply'
+        say('%-8s %s: delimited %d in %d file(s), loose %d (%d inside kept words), src %d'
+            % (state, label_of(chosen), len(delimited), len({p[0] for p in delimited}),
+               len(loose) - len(kept), len(kept), src_hits))
+        if id(chosen) in held_reason:
+            say('  held   ' + held_reason[id(chosen)])
+        for note in notes:
+            say('  note   ' + note)
+        if words:
+            say('  words  ' + ', '.join('%s x%d' % w for w in words.most_common(12)))
+        if kept:
+            say('  kept   ' + ', '.join('%s x%d' % w for w in Counter(p[5] for p in kept).most_common()))
+        if listing:
+            for path, number, _o, kind, word, keep, _m in delimited + loose:
+                say('    %-9s %s:%d%s%s' % (kind, path, number,
+                                            '' if word == old else ' (in %s)' % word,
+                                            ' kept' if keep else ''))
+        if state == 'apply':
+            totals['delimited'] += len(delimited)
+        totals['loose'] += len(loose) - len(kept)
+    say('SUMMARY  %d rename(s): apply would replace %d delimited name(s); %d held; %d loose '
+        'place(s) left for a person' % (len(selected), totals['delimited'], len(held),
+                                        totals['loose']))
+    return 0
+
+
+# ---------------------------------------------------------------- apply
+
+def apply(listing, keys=(), dry=False, rows_path=None):
     doc = load_glossary()
-    chosen = [c for c in chosen_renames(doc) if c[1].get('xAppliedToSpec') is False]
-    names, problems = mapping(chosen, doc)
-    if problems:
-        for p in problems:
-            say('  ' + p)
-        say('REFUSED  nothing was written')
+    pending = [c for c in chosen_renames(doc) if c[1].get('xAppliedToSpec') is False]
+    if rows_path:
+        return dry_run(planned_rows(doc, read_rows(rows_path)), pending, doc, listing)
+    known = {t['key'] for t in doc['terms']}
+    unknown = [k for k in keys if k not in known]
+    if unknown:
+        say('REFUSED  no term %s; nothing was written' % ', '.join(unknown))
         return 1
-    per_file, loose = scan(names, list(target_files()), edit=True)
-    for _term, rename, _old, _new in chosen:
+    selected = [c for c in pending if not keys or c[0]['key'] in keys]
+    if keys and not selected:
+        say('REFUSED  %s has no pending rename (a frozen contract term is renamed by '
+            'tools/apply_contract_renames.py); nothing was written' % ', '.join(keys))
+        return 1
+    if dry:
+        return dry_run([(c, [], []) for c in selected], pending, doc, listing)
+    clean, held = judge(selected, pending, doc)
+    files = list(target_files())
+    if not clean:
+        say_held(held, files, listing)
+        say('REFUSED  every chosen rename is held; nothing was written')
+        return 1
+    names = OrderedDict((old, new) for _t, _r, old, new in clean if old != new)
+    per_file, loose = scan(names, files, edit=True)
+    for _term, rename, _old, _new in clean:
         rename.pop('xAppliedToSpec', None)
     save_glossary(doc)
+    remember_applied(clean)
     for path, count in per_file.items():
         say('replaced %4d  %s' % (count, path))
+    say_held(held, files, listing)
     say('OK       %d rename(s) applied: %d replacement(s) in %d file(s); %d loose hit(s) '
-        'left for a person%s' % (len(chosen), sum(per_file.values()), len(per_file), len(loose),
-                                 '' if listing else ' (--list prints them)'))
+        'left for a person%s; %d held (still pending)' % (
+            len(clean), sum(per_file.values()), len(per_file), len(loose),
+            '' if listing else ' (--list prints them)', len(held)))
     if listing:
         for hit in loose:
             say('  loose  ' + hit)
@@ -455,24 +876,48 @@ def apply(listing):
 def check(version, listing):
     doc = load_glossary()
     chosen = chosen_renames(doc, version)
-    names, problems = mapping(chosen, doc)
-    for p in problems:
-        say('  ' + p)
-    per_file, loose = scan(names, list(target_files()), edit=False)
+    chosen += watched_renames(doc, chosen)
+    pending = [c for c in chosen if c[1].get('xAppliedToSpec') is False]
+    _clean, held = judge(chosen, pending, doc)
+    for c, why in held:
+        say('  held   %s: %s' % (label_of(c), why))
+    # A chain applied in one pass (before -> middle, middle -> after): the
+    # middle written now is the new name of an applied rename, not a former
+    # name left, so it is not counted. While that rename is pending, the
+    # middle already written is the other rename's former name, and counts.
+    now_named = OrderedDict()
+    for term, rename, old, new in chosen:
+        if old != new and rename.get('xAppliedToSpec') is not False:
+            now_named.setdefault(new, term['key'])
+    names = OrderedDict()
+    for term, _r, old, new in chosen:
+        if old == new:
+            continue
+        if now_named.get(old, term['key']) != term['key']:
+            say('  shared %r, a former name of %s, is now the name of %s; not counted'
+                % (old, term['key'], now_named[old]))
+            continue
+        names.setdefault(old, new)
+    files = list(target_files())
+    per_file, loose = scan(names, files, edit=False)
     in_src, src_loose = scan(names, report_files(), edit=False)
-    pending = sum(1 for c in chosen if c[1].get('xAppliedToSpec') is False)
     remaining = sum(per_file.values())
     for path, count in list(per_file.items()) + list(in_src.items()):
         say('left     %4d  %s' % (count, path))
     if listing:
+        for path, number, old, kind, _w, _k, marked in places(names, files):
+            if kind == 'delimited' and not marked:
+                say('  left   %s:%d %s' % (path, number, old))
         for hit in loose + src_loose:
             say('  loose  ' + hit)
-    status = 1 if (remaining or problems or in_src) else 0
+    for row in stale_keeps():
+        say('  stale  keep-list row whose line is gone: %s (%s)' % (row, rel(keeps_file())))
+    status = 1 if (remaining or held or in_src) else 0
     say('%s %d rename(s) checked (%d pending%s): %d delimited former name(s) left, '
-        '%d in src by hand, %d loose' % (
-            'FAIL    ' if status else 'OK      ', len(chosen), pending,
+        '%d in src by hand, %d loose, %d held' % (
+            'FAIL    ' if status else 'OK      ', len(chosen), len(pending),
             ', version %s' % version if version else '', remaining,
-            sum(in_src.values()), len(loose) + len(src_loose)))
+            sum(in_src.values()), len(loose) + len(src_loose), len(held)))
     return status
 
 
@@ -534,17 +979,83 @@ def self_test():
     if [name_heads.pair_line(p) for p in fresh] != ['fit\tfitAll', 'searchPanel\tsearchPanelRows']:
         bad += 1
         say('FAIL     head pairs of new labels %r' % fresh)
-    say('%s self-test: %d case(s)' % ('OK      ' if not bad else 'FAIL    ', len(cases) + 7))
+    a, b, c = {'key': 'a'}, {'key': 'b'}, {'key': 'c'}
+    two = [(a, {}, 'X', 'Y'), (b, {}, 'X', 'Z'), (c, {}, 'P', 'Q')]
+    clean, held = judge([two[2]], two, {'terms': []})
+    if clean != [two[2]] or held:
+        bad += 1
+        say('FAIL     an unrelated two-way rename stopped the chosen one: %r %r' % (clean, held))
+    clean, held = judge(two, two, {'terms': []})
+    if clean != [two[2]] or [h[0] for h in held] != two[:2]:
+        bad += 1
+        say('FAIL     a two-way former name was not held: %r %r' % (clean, held))
+    global KEEPS
+    saved, KEEPS = KEEPS, {'tests/k.test.ts': [('Fit All', u"x('Fit All')", 'a quote')]}
+    first, second = (a, {}, 'M', 'N'), (b, {}, 'N', 'O')
+    clean, held = judge([first], [first, second], {'terms': []})
+    together, _h = judge([first, second], [first, second], {'terms': []})
+    if clean or [h[0] for h in held] != [first] or together != [first, second]:
+        bad += 1
+        say('FAIL     a chain applied by halves was not held: %r %r' % (clean, held))
+    kept_text = u"  x('Fit All')\ny('Fit All')\n"
+    got, n = replace_kept(kept_text, names, pattern, os.path.join(ROOT, 'tests', 'k.test.ts'))
+    KEEPS = saved
+    if n != 1 or got != kept_text.replace(u"y('Fit All')", u"y('Show All')"):
+        bad += 1
+        say('FAIL     a row of the keep list: %r' % got)
+    say('%s self-test: %d case(s)' % ('OK      ' if not bad else 'FAIL    ', len(cases) + 11))
     return 1 if bad else 0
 
 
+def apply_arguments(rest):
+    """(keys, dry, rows, listing) of `apply [--key K]... [--dry-run] [--rows FILE]
+    [--list]`, or None for arguments it does not know."""
+    keys, dry, rows, listing = [], False, None, False
+    i = 0
+    while i < len(rest):
+        word = rest[i]
+        if word in ('--key', '--rows') and i + 1 < len(rest):
+            if word == '--key':
+                keys.append(rest[i + 1])
+            else:
+                rows = rest[i + 1]
+            i += 2
+            continue
+        if word == '--dry-run':
+            dry = True
+        elif word == '--list':
+            listing = True
+        else:
+            return None
+        i += 1
+    return keys, dry, rows, listing
+
+
+def set_root(root):
+    """Point the tool at another tree (the tests build one in a temporary
+    folder). The notation table and the head-pair baseline stay the
+    repository's own."""
+    global ROOT, GLOSSARY
+    ROOT = os.path.abspath(root)
+    GLOSSARY = os.path.join(ROOT, 'docs', 'spec', '_source', 'glossary.json')
+
+
 def main(argv):
+    global KEEPS
+    KEEPS = load_keeps()
     if argv[:1] == ['--self-test']:
         return self_test()
     if argv[:1] == ['record'] and len(argv) == 2:
         return record(argv[1])
-    if argv[:1] == ['apply'] and set(argv[1:]) <= {'--list'}:
-        return apply('--list' in argv)
+    if argv[:1] == ['apply']:
+        parsed = apply_arguments(argv[1:])
+        if parsed is not None:
+            keys, dry, rows, listing = parsed
+            if rows and not dry:
+                say('--rows plans renames that are not recorded: give --dry-run, or record '
+                    'them first; nothing was written')
+                return 2
+            return apply(listing, keys, dry, rows)
     if argv[:1] == ['--check']:
         rest = argv[1:]
         version = None
