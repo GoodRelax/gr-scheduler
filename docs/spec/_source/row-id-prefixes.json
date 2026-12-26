@@ -440,6 +440,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "DK",
+   "standsFor": "Diagnosis Kind",
+   "meaning": {
+    "en": "A status of the Delay Diagnosis Report that its findings decide (table T-750)",
+    "ja": "指摘から決まる遅延診断のステータス（表 T-750）"
+   },
+   "section": "T-750",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "DL",
    "standsFor": "Delay",
    "meaning": {
@@ -670,6 +680,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "FK",
+   "standsFor": "Finding Keys",
+   "meaning": {
+    "en": "The order of the value items that one aspect of a delay diagnosis finding shows (table T-752)",
+    "ja": "遅延診断の指摘の観点ごとの、値の項目の並び（表 T-752）"
+   },
+   "section": "T-752",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "FM",
    "standsFor": "",
    "meaning": {
@@ -717,6 +737,16 @@
     "ja": "いま作らないが、後から足せるようにしておくもの"
    },
    "section": "T-039",
+   "xOwner": "spec"
+  },
+  {
+   "prefix": "FV",
+   "standsFor": "Finding Value",
+   "meaning": {
+    "en": "An item of the values that a finding of the Delay Diagnosis Report shows beside the aspect word (table T-751)",
+    "ja": "遅延診断レポートの指摘が観点の語の後ろに添える値の項目（表 T-751）"
+   },
+   "section": "T-751",
    "xOwner": "spec"
   },
   {
@@ -2059,6 +2089,16 @@
    "xMirroredIn": [
     "records"
    ]
+  },
+  {
+   "prefix": "UK",
+   "standsFor": "Unstored column Key",
+   "meaning": {
+    "en": "The Agent API column key of a column that GRS JSON does not store (table T-749)",
+    "ja": "GRS JSON が保存しない列の Agent API の列の鍵（表 T-749）"
+   },
+   "section": "T-749",
+   "xOwner": "spec"
   },
   {
    "prefix": "UN",

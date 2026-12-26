@@ -481,7 +481,7 @@ UI の名前とデータの名前が食い違ったら、**UI の名前を変え
 | W-6 | UI パーツ（散文で指すとき） | PascalCase の複合語（空白あり） | `Task Group Panel` |
 | W-7 | データの属性（散文で指すとき） | `Entity.field` 形式 | `TaskGroupMember.taskGroupId` |
 | W-8 | 交換相手に由来する列 | **語幹は相手のまま、記法は `W-2` に従う** | `StatusDate` → `statusDate` |
-| W-9 | `carry` / `carryElements` の中身 | **相手の綴りをそのまま保つ** | `Cost` / `SaveVersion` |
+| W-9 | `grs.passthrough` と `passthrough…` の群の中身 | **相手の綴りをそのまま保つ** | `Cost` / `SaveVersion` |
 | W-10 | 真偽値 | `GRS` 固有のものは `is` / `has` / `can` で始める。<br>交換相手に由来するものは語幹を変えない | `isPlanVisible` / `milestone` |
 | W-11 | ファイル名・ディレクトリ名 | kebab-case（`W-4` と同じ記法）。<br>語幹は中身の型名・層名と一致する | `ScheduleLayout` → `schedule-layout.ts` ／ `UseCase` → `use-case/` |
 
@@ -493,7 +493,7 @@ UI の名前とデータの名前が食い違ったら、**UI の名前を変え
 > `W-8` で相手の名前が禁止語（`type` `data` `info` `value`）になるときは、意味を足した複合語にすること（MUST）。  
 > 交換相手には `Type` という名の要素が複数あり、そのままコピーすると何の種別かが読めなくなる。
 >
-> 交換相手の綴りが現れてよいのは `carry` と `carryElements` の内側だけである（MUST）。  
+> 交換相手の綴りが現れてよいのは `grs.passthrough` と `passthrough…` の群の内側だけである（MUST）。  
 > `GRS` が解釈する列に相手の綴りを混ぜてはならない（MUST NOT） —— 混ぜると、どこまでを `GRS` が理解しているのかが読めなくなる。
 
 **大文字の略語を識別子に入れてはならない（MUST NOT）。**  

@@ -198,7 +198,7 @@ function diagnosed(document: Document): unknown {
 // Spec: DX-11, DX-12
 /** @purity pure */
 function reportPartOf(value: unknown): unknown {
-  const fixParts = new Set(['fixProposals', 'fixLog'])
+  const fixParts = new Set(['fixProposals', 'fixLogEntries'])
   return Object.fromEntries(Object.entries(value as Loose).filter(([key]) => !fixParts.has(key)))
 }
 

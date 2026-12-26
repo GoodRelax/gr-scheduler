@@ -45,8 +45,12 @@ const COMMANDS_URI = 'grs-relay://grs-commands.schema.json'
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-// Spec: T-108
-const T_108_NAMES = specTable('T-108').rows.map((row) => bare(row.by['確定名'] ?? ''))
+// Spec: T-108, CM-120
+// Why: a row whose manuscript says agent: false (CM-120) is a screen-only command, kept out of the commands schema (CR-919).
+const SCREEN_ONLY = new Set(COMMANDS_SOURCE.rows.filter((row) => row['agent'] === false).map((row) => row['name'] as string))
+const T_108_NAMES = specTable('T-108')
+  .rows.map((row) => bare(row.by['確定名'] ?? ''))
+  .filter((name) => !SCREEN_ONLY.has(name))
 const T_108_ROW = (id: string): ReturnType<typeof specTable>['rows'][number] | undefined =>
   specTable('T-108').rows.find((row) => row.id === id)
 const SOURCE_ROW = (id: string): Json | undefined => COMMANDS_SOURCE.rows.find((row) => row['id'] === id)
@@ -87,12 +91,17 @@ describe('the commands schema holds one definition per command under $defs', () 
     expect(Object.keys(defs).sort()).toEqual([...T_108_NAMES].sort())
   })
 
+  it('the screen-only editVerticalZoom (CM-120) is not a key of $defs', () => {
+    expect(SCREEN_ONLY).toEqual(new Set(['editVerticalZoom']))
+    expect(Object.keys(defs)).not.toContain('editVerticalZoom')
+  })
+
   it('oneOf holds only $ref entries to those definitions, in the order of T-108', () => {
     expect(schema['oneOf']).toEqual(T_108_NAMES.map((name) => ({ $ref: `#/$defs/${name}` })))
   })
 
   it('each definition has its name as properties.type.const and every English carries line in its description', () => {
-    for (const row of COMMANDS_SOURCE.rows) {
+    for (const row of COMMANDS_SOURCE.rows.filter((one) => one['agent'] !== false)) {
       const name = row['name'] as string
       const def = defs[name]
       expect(def, `premise: $defs holds ${name}`).toBeDefined()
@@ -295,21 +304,26 @@ const renameFirst = (state: State, name: string): DocumentCommand =>
 const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
 // Why: a depth other than the startup template's stored 4 (TP-9), so the write is seen to land.
 const PAGE_FIT_DEPTH = 2
-const fitCommandOf = (state: State, over: { readonly dayWidthPx?: number; readonly ratio?: number } = {}): DocumentCommand =>
-  ({
-    type: 'editDocumentSettings',
-    set: {
-      dayWidthPx: over.dayWidthPx ?? 2.5 * DAY_WIDTH_AT_ZOOM_ONE,
-      verticalZoom: { ratio: over.ratio ?? 1, automaticallyShownDepth: PAGE_FIT_DEPTH },
-      scrollPosition: {
-        type: 'fixed',
-        leftEdgeDay: '2026-03-02',
-        leftEdgeDayOffsetPercent: 25,
-        topEdgeTaskGroupId: FIRST_GROUP_ID(state),
-        topEdgeTaskGroupOffsetPercent: 75,
+const fitCommandsOf = (
+  state: State,
+  over: { readonly dayWidthPx?: number; readonly ratio?: number } = {},
+): readonly DocumentCommand[] =>
+  [
+    {
+      type: 'editDocumentSettings',
+      set: {
+        dayWidthPx: over.dayWidthPx ?? 2.5 * DAY_WIDTH_AT_ZOOM_ONE,
+        scrollPosition: {
+          type: 'fixed',
+          leftEdgeDay: '2026-03-02',
+          leftEdgeDayOffsetPercent: 25,
+          topEdgeTaskGroupId: FIRST_GROUP_ID(state),
+          topEdgeTaskGroupOffsetPercent: 75,
+        },
       },
     },
-  }) as unknown as DocumentCommand
+    { type: 'editVerticalZoom', set: { verticalZoom: { ratio: over.ratio ?? 1, automaticallyShownDepth: PAGE_FIT_DEPTH } } },
+  ] as unknown as readonly DocumentCommand[]
 
 const applied = (_state: State, api: ReturnType<typeof agentApiMembers>, commands: readonly DocumentCommand[]): WriteOutcome =>
   api.applyCommands({ expectedStamp: api.readStamp(), commands })
@@ -322,8 +336,8 @@ const ratioOf = (state: State): unknown => (settingsOf(state)['verticalZoom'] as
 describe('AM-7 applyCommands replaces CM-102 with the page own CM-111 write', () => {
   it('accepts the batch and the document settings hold the values the page chose', () => {
     const state = startingState()
-    const chosen = fitCommandOf(state)
-    const api = agentApiMembers(wiringFor(state, () => [chosen]))
+    const chosen = fitCommandsOf(state)
+    const api = agentApiMembers(wiringFor(state, () => chosen))
 
     const outcome = applied(state, api, [FIT_ON_PAGE])
 
@@ -344,7 +358,7 @@ describe('AM-7 applyCommands replaces CM-102 with the page own CM-111 write', ()
   it('clamps the zoom of the page count to the limits', () => {
     const state = startingState()
     const api = agentApiMembers(
-      wiringFor(state, () => [fitCommandOf(state, { dayWidthPx: 1000 * DAY_WIDTH_AT_ZOOM_ONE, ratio: 0.001 })]),
+      wiringFor(state, () => fitCommandsOf(state, { dayWidthPx: 1000 * DAY_WIDTH_AT_ZOOM_ONE, ratio: 0.001 })),
     )
 
     expect(applied(state, api, [FIT_ON_PAGE]).isAccepted).toBe(true)
@@ -355,7 +369,7 @@ describe('AM-7 applyCommands replaces CM-102 with the page own CM-111 write', ()
 
   it('keeps the other command of the batch and replaces only the fit', () => {
     const state = startingState()
-    const api = agentApiMembers(wiringFor(state, () => [fitCommandOf(state)]))
+    const api = agentApiMembers(wiringFor(state, () => fitCommandsOf(state)))
 
     const outcome = applied(state, api, [renameFirst(state, 'renamed with the fit'), FIT_ON_PAGE])
 
@@ -383,9 +397,9 @@ describe('AM-7 applyCommands replaces CM-102 with the page own CM-111 write', ()
   })
 
   // Spec: UN-8
-  it('a batch of only CM-102 stacks no undo step, since CM-111 is view-only', () => {
+  it('a batch of only CM-102 stacks no undo step, since CM-111 and CM-120 are view-only', () => {
     const state = startingState()
-    const api = agentApiMembers(wiringFor(state, () => [fitCommandOf(state)]))
+    const api = agentApiMembers(wiringFor(state, () => fitCommandsOf(state)))
     const before = stepCount(state.history)
 
     expect(applied(state, api, [FIT_ON_PAGE]).isAccepted).toBe(true)
@@ -423,12 +437,13 @@ function inputContextOf(document: Document): InputContext {
 }
 
 describe('the published entry fitWrites counts the fit the page hands to the Agent API', () => {
-  it('its first write group is exactly one editDocumentSettings command', () => {
+  it('its first write group is one editDocumentSettings command and one editVerticalZoom command, in that order', () => {
     const groups = fitWrites(inputContextOf(startDocument()))
 
     expect(groups.length).toBeGreaterThanOrEqual(1)
-    expect(groups[0]).toHaveLength(1)
-    expect(groups[0]?.[0]?.type).toBe('editDocumentSettings')
+    expect(groups[0]?.map((command) => command.type)).toEqual(['editDocumentSettings', 'editVerticalZoom'])
+    const settings = (groups[0]?.[0] as unknown as Loose)['set'] as Loose
+    expect(Object.keys(settings)).not.toContain('verticalZoom')
   })
 
   it('its first group, handed over as pageFitWrites, lands as the document settings', () => {
@@ -439,9 +454,10 @@ describe('the published entry fitWrites counts the fit the page hands to the Age
     expect(applied(state, api, [FIT_ON_PAGE]).isAccepted).toBe(true)
 
     const written = (first[0] as unknown as Loose)['set'] as Loose
+    const writtenZoom = ((first[1] as unknown as Loose)['set'] as Loose)['verticalZoom'] as Loose
     const clamp = (value: number): number => Math.max(SETTINGS_LIMITS.zoomMin, Math.min(SETTINGS_LIMITS.zoomMax, value))
     expect(settingsOf(state)['dayWidthPx']).toBe(clamp((written['dayWidthPx'] as number) / DAY_WIDTH_AT_ZOOM_ONE) * DAY_WIDTH_AT_ZOOM_ONE)
-    expect(ratioOf(state)).toBe(clamp((written['verticalZoom'] as Loose)['ratio'] as number))
+    expect(ratioOf(state)).toBe(writtenZoom['ratio'])
     expect(scrollOf(state)['leftEdgeDay']).toBe((written['scrollPosition'] as Loose)['leftEdgeDay'])
   })
 })

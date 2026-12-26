@@ -236,19 +236,19 @@ describe('SCN-96 -- while measuring with the Dual Cursor, a pointer rested on a 
 // Section: SCN-59
 
 const NOT_DIAGNOSED: DelayDiagnosticsReport = {
-  outcome: 'notDiagnosed',
+  isDiagnosed: false,
   statusDate: null,
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 0,
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
-const DIAGNOSED: DelayDiagnosticsReport = { ...NOT_DIAGNOSED, outcome: 'diagnosed', statusDate: '2027-01-08T00:00:00' }
+const DIAGNOSED: DelayDiagnosticsReport = { ...NOT_DIAGNOSED, isDiagnosed: true, statusDate: '2027-01-08T00:00:00' }
 const NO_TASKS = { tasks: [] } as unknown as ScheduleData
 
 type Word = { readonly ja: string; readonly en: string }

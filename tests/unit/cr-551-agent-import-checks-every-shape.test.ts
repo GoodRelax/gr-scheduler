@@ -57,7 +57,7 @@ function apiOn(): { api: AgentApi; bench: ShellBench } {
 
 const shapesOf = (document: Record<string, any>) =>
   [
-    ['{ text }', { text: JSON.stringify(document) }],
+    ['{ grsJsonText }', { grsJsonText: JSON.stringify(document) }],
     ['{ document }', { document }],
     ['the bare document', document],
   ] as const

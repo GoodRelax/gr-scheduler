@@ -464,7 +464,7 @@ function refused<TOutcome extends { readonly isAccepted: boolean }>(
 
 function exported<TValue>(answer: ExportOutcome<TValue>): TValue {
   if (!answer.isAccepted) throw new Error(`expected a value, was refused: ${JSON.stringify(answer.refusal)}`)
-  return answer.value
+  return answer.exportedContent
 }
 
 function reachable(value: unknown, seen = new Set<unknown>()): readonly object[] {
@@ -496,7 +496,7 @@ function callEveryMember(api: AgentApi): void {
   api.readSelection()
   api.readSearchRows('', true, 0, 100)
   api.applyCommands({ expectedStamp: api.readStamp(), commands: [RENAME] })
-  api.importDocument({ text: '{}' })
+  api.importDocument({ grsJsonText: '{}' })
   api.undoEdit(api.readStamp())
   api.redoEdit(api.readStamp())
   api.exportJson()
@@ -651,7 +651,8 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
     ])
   })
 
-  it('AM-5 answers a frozen copy of the selection, keeping the order SL-7b keeps', () => {
+  // Spec: AV-39
+  it('AM-5 answers a frozen copy of the selection in the names of AV-39, keeping the order SL-7b keeps', () => {
     const one = bench()
     one.selection = selectionWith(
       selectionWith(emptySelection(), { kind: 'task', uid: SECOND_UID }),
@@ -659,10 +660,16 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
     )
     const read = one.api.readSelection()
 
-    expect(read).toEqual(one.selection)
+    expect(read).toEqual({
+      selectedItems: [
+        { type: 'task', taskUid: SECOND_UID },
+        { type: 'task', taskUid: FIRST_UID },
+      ],
+      isInSelectionOrder: one.selection.isOrdered,
+    })
     expect(sharesNothingWith(read, one.selection)).toBe(true)
     expect(everythingFrozen(read)).toBe(true)
-    expect(read.items.map((item) => (item.kind === 'task' ? item.uid : null))).toEqual([
+    expect(read.selectedItems.map((item) => (item.type === 'task' ? item.taskUid : null))).toEqual([
       SECOND_UID,
       FIRST_UID,
     ])
@@ -670,7 +677,7 @@ describe('AM-3 to AM-5 -- AG-4, a frozen copy in both of its words', () => {
 
   it('AM-5 answers the empty selection when nothing is picked (UN-9 keeps it out of the document)', () => {
     const one = bench()
-    expect(one.api.readSelection().items).toEqual([])
+    expect(one.api.readSelection().selectedItems).toEqual([])
     expect(one.api.readDocument(false, [], []) as unknown as Loose).not.toHaveProperty('selection')
   })
 
@@ -1077,7 +1084,7 @@ describe('AM-12 exportMspdi -- wired 2026-09-05, no longer a refusal (AG-7, FR-0
     const answer = one.api.exportMspdi()
 
     expect(answer.isAccepted).toBe(true)
-    if (answer.isAccepted) expect(typeof answer.value).toBe('string')
+    if (answer.isAccepted) expect(typeof answer.exportedContent).toBe('string')
   })
 
   it('adds no rule of its own: the value is exactly what mspdiFromDocument answers for the same document', () => {
@@ -1129,7 +1136,7 @@ describe('the five rows with nowhere to hand the work -- FR-028 and AG-8', () =>
     (api: AgentApi) => Promise<{ readonly member: string } | null>
   > = {
     'AM-8': async (api) => {
-      const answer = await api.importDocument({ text: '{}' })
+      const answer = await api.importDocument({ grsJsonText: '{}' })
       return answer.isAccepted ? null : answer.refusal
     },
     'AM-9': async (api) => {
@@ -1330,7 +1337,7 @@ describe('FR-028 -- accepted or refused, always as a value', () => {
   // as a value; AM-8 is judged on isAccepted, the verdict key of WriteOutcome.
   it('AM-8, AM-14 and AM-15 answer a promise that SETTLES, never one that rejects', async () => {
     const one = bench()
-    await expect(one.api.importDocument({ text: '{}' })).resolves.toHaveProperty('isAccepted')
+    await expect(one.api.importDocument({ grsJsonText: '{}' })).resolves.toHaveProperty('isAccepted')
     await expect(one.api.exportPng()).resolves.toHaveProperty('isAccepted')
     await expect(one.api.exportEmbeddedHtml()).resolves.toHaveProperty('isAccepted')
   })
@@ -1404,7 +1411,7 @@ describe('AM-13 exportSvg -- the picture is the EXPORT (IO-3 of table T-024, S-8
     if (!answer.isAccepted) return
     const canvas = SETTINGS_CONSTANTS.exportCanvas
     // Spec: FR-025, S-217
-    const size = rootSizeOf(answer.value)
+    const size = rootSizeOf(answer.exportedContent)
     expect(size.width).toBe(canvas.width)
     expect(size.height).toBeGreaterThanOrEqual(canvas.height)
     expect(size.height).toBeLessThanOrEqual(SETTINGS_CONSTANTS.exportCanvasHeightCap)

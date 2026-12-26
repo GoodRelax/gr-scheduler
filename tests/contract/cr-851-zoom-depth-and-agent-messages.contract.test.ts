@@ -81,7 +81,7 @@ describe('CR-851 5.1 (CR-853 0 (3) item 2): the embedded HTML export of a zoomed
     const outcome = await apiOn(stage, { appShell }).exportEmbeddedHtml()
     expect(outcome.isAccepted).toBe(true)
     if (!outcome.isAccepted) return
-    const found = new RegExp(`<script[^>]*id="${EMBEDDED_ID}"[^>]*>([\\s\\S]*?)</script>`).exec(outcome.value)
+    const found = new RegExp(`<script[^>]*id="${EMBEDDED_ID}"[^>]*>([\\s\\S]*?)</script>`).exec(outcome.exportedContent)
     expect(found, 'premise: the page holds the embedded document container').not.toBeNull()
     const embedded = JSON.parse(found?.[1] ?? 'null')
     expect(schemaErrorsOf(embedded)).toBe('')
@@ -166,7 +166,7 @@ describe('RS-91 / AV-3: an alpha file handed to importDocument is refused grsJso
   const refusalOfImport = async (root: Record<string, unknown>): Promise<Record<string, unknown>> => {
     const bench = shell(taskGroupDocument(TREE))
     benches.push(bench)
-    const outcome = await apiOn(bench).importDocument({ text: JSON.stringify(root) })
+    const outcome = await apiOn(bench).importDocument({ grsJsonText: JSON.stringify(root) })
     expect(outcome.isAccepted).toBe(false)
     return outcome.isAccepted ? {} : (outcome.refusal as unknown as Record<string, unknown>)
   }

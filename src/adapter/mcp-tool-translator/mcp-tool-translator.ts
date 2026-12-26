@@ -91,7 +91,7 @@ function structuredContentOf(result: unknown): Record<string, unknown> | undefin
 function pngDataOf(member: string, result: unknown): string | null {
   const exported = member === EXPORT_PNG ? structuredContentOf(result) : undefined
   if (exported === undefined) return null
-  return exported['isAccepted'] === true && typeof exported['value'] === 'string' ? exported['value'] : null
+  return exported['isAccepted'] === true && typeof exported['exportedContent'] === 'string' ? exported['exportedContent'] : null
 }
 
 // Spec: AG-9a, AG-12

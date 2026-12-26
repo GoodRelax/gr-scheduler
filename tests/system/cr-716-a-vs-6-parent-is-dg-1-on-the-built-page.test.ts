@@ -24,9 +24,9 @@ const callApi = <T>(page: Page, body: string): Promise<T> =>
   page.evaluate((code) => new Function('api', code)((window as any).grSchedulerAgentApi), body) as Promise<T>
 
 interface Report {
-  readonly findings: readonly { row: string; uid: number }[]
-  readonly markerStates: readonly { uid: number; row: string }[]
-  readonly unreliableCount: number
+  readonly findings: readonly { findingReason: string; taskUid: number }[]
+  readonly diagnosisMarks: readonly { taskUid: number; diagnosisMark: string }[]
+  readonly unreliableTaskCount: number
 }
 
 const reportOf = (answer: unknown): Report => {
@@ -50,7 +50,7 @@ test('SCN-58 SCN-60 SCN-63 DX-8 / T-315 DG-1: on the shipped build every VS-6 pa
   await enableAgentApi(page)
   await openByDrop(page, ERP, readFixture(ERP))
   const report = reportOf(await callApi<unknown>(page, 'return api.readDelayDiagnosis()'))
-  const parents = report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)
+  const parents = report.findings.filter((one) => one.findingReason === 'parentProgressPointOutsideLeafDescendants').map((one) => one.taskUid)
   expect(parents, 'precondition: VS-6 finds the ten parents').toHaveLength(NAMED_PARENTS.length + RANGE_PARENTS)
   for (const uid of NAMED_PARENTS) expect(parents, `uid ${uid}`).toContain(uid)
   const others = parents.filter((uid) => !NAMED_PARENTS.includes(uid))
@@ -59,8 +59,8 @@ test('SCN-58 SCN-60 SCN-63 DX-8 / T-315 DG-1: on the shipped build every VS-6 pa
     expect(uid, `uid ${uid}`).toBeGreaterThanOrEqual(RANGE_FIRST)
     expect(uid, `uid ${uid}`).toBeLessThanOrEqual(RANGE_LAST)
   }
-  const marked = (uid: number): string | undefined => report.markerStates.find((one) => one.uid === uid)?.row
-  for (const uid of parents) expect(marked(uid), `uid ${uid}`).toBe('DG-1')
-  expect(report.unreliableCount).toBe(report.markerStates.filter((one) => one.row === 'DG-1').length)
-  expect(report.unreliableCount).toBeGreaterThanOrEqual(parents.length)
+  const marked = (uid: number): string | undefined => report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark
+  for (const uid of parents) expect(marked(uid), `uid ${uid}`).toBe('unreliable')
+  expect(report.unreliableTaskCount).toBe(report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length)
+  expect(report.unreliableTaskCount).toBeGreaterThanOrEqual(parents.length)
 })

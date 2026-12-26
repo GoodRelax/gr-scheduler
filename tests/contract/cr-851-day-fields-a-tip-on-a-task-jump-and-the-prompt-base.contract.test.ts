@@ -173,7 +173,7 @@ const decoded = (json: Loose): Document => {
 const writtenOf = (stage: Stage): Loose => {
   const outcome = stage.api().exportJson()
   if (!outcome.isAccepted) throw new Error('premise: exportJson is accepted')
-  return JSON.parse(outcome.value) as Loose
+  return JSON.parse(outcome.exportedContent) as Loose
 }
 
 const settingsOf = (stage: Stage): Loose => stage.loop.document().documentSettings as unknown as Loose

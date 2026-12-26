@@ -703,8 +703,8 @@ test.describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the status glyph (area 4)
       }
       for (const [status, glyphs] of byStatus) {
         expect(glyphs.size, `${status} is drawn one way`).toBe(1)
-        const isMarkerless = status === 'DX-3' || status === 'DX-9'
-        expect([...glyphs][0] === null, `${status}: no glyph only for the doubtful and the settled`).toBe(isMarkerless)
+        const isMarkerless = status === 'DK-1' || status === 'DK-2' || status === 'DX-9'
+        expect([...glyphs][0] === null, `${status}: no glyph only for suspicion, omission and the settled`).toBe(isMarkerless)
       }
       const summary = await page.evaluate((report: string) => {
         let line = document.querySelector(`${report} [data-table-box]`)?.previousElementSibling ?? null

@@ -8,7 +8,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
 
 # Assumptions
 - Base year: [the year to use when the original does not show one, e.g. 2026]
-- Days off: [e.g. Saturdays and Sundays; if left blank, keep the base document's calendar (Monday to Friday are working days)]
+- Days off: [e.g. Saturdays and Sundays; if left blank, keep the base document's project calendar (Monday to Friday are working days)]
 - How to split task groups: [e.g. one task group per heading at the left edge / one task group per person; if blank, follow the original's layout]
 - Color mode: [palette / free; if blank, palette]
   - palette: a color is {"type": "palette", "name": N}, where N is the closest of these 10 names: "white" "black" "dimGray" (dark gray) "lightGray" (light gray) "red" "blue" "yellow" "green" "orange" "purple". The colors can be chosen again inside GRS later
@@ -36,7 +36,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - style is {"color": the color of the original's task group band (background), chosen by the color mode}, except that a task group cannot be "black". Leave out style when the band has no color of its own.
    - Always have at least one task group.
 4. Keep horizontal lines (important)
-   - Within one task group, GRS stacks tasks automatically, earliest start first, into the first lane where they do not overlap, counted from the bottom (documentSettings.taskPlacementDirection "bottomToTop"; with "topToBottom", counted from the top). So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To prevent this:
+   - Within one task group, GRS stacks tasks automatically, earliest start first, into the first lane where they do not overlap, counted from the bottom (documentSettings.taskPlacementDirection "bottomToTop"; with "topToBottom", counted from the top). So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To keep such a line in one lane:
    - Inside a heading row of the original, when two or more tasks or milestones sit in one horizontal line at the same height, treat them as one line. Their shapes may differ (a bar and a ◇ at the same height form one line together).
    - For each line, create a child task group one level below the heading task group (a task group whose parentTaskGroupId is the heading task group's id), and put every item of the line in that child task group. Put only that line's items in the child task group.
    - Give the child task groups siblingIndex 0, 1, 2 … from the line that is highest in the original.

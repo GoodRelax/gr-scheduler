@@ -69,7 +69,7 @@ const successorStartedFirst = (predecessorFrom: string): Document =>
   )
 
 const dayOfValue = (value: unknown): string | null => {
-  const text = (value as { text?: unknown } | null)?.text
+  const text = (value as { dateTime?: unknown } | null)?.dateTime
   return typeof text === 'string' ? text.slice(0, 10) : null
 }
 
