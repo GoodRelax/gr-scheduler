@@ -79,10 +79,10 @@ const SCROLL = cmd({
   },
 })
 // Spec: CM-111, UN-8
-const ZOOM = cmd({
-  type: kindOf('CM-111'),
-  set: { dayWidthPx: (SETTINGS.dayWidthPx ?? 0) * 1.5, verticalZoom: { ratio: (SETTINGS.verticalZoom?.ratio ?? 0) * 1.5 } },
-})
+const ZOOM = cmd({ type: kindOf('CM-111'), set: { dayWidthPx: (SETTINGS.dayWidthPx ?? 0) * 1.5 } })
+// Spec: CM-120, UN-8
+// Why: the screen writes the vertical zoom with CM-120, not CM-111 (CR-919).
+const VERTICAL_ZOOM = cmd({ type: kindOf('CM-120'), set: { verticalZoom: { ratio: (SETTINGS.verticalZoom?.ratio ?? 1) * 1.5 } } })
 // Spec: CM-111, UN-7
 const TOGGLE = cmd({
   type: kindOf('CM-111'),
@@ -108,6 +108,7 @@ describe('FR-063 star: a write made only of T-027 outside-history rows moves no 
   it.each([
     ['UN-8 setScrollPosition', SCROLL, (d: Document) => d.documentSettings?.scrollPosition],
     ['UN-8 setZoom', ZOOM, (d: Document) => d.documentSettings?.dayWidthPx],
+    ['UN-8 the vertical zoom (CM-120)', VERTICAL_ZOOM, (d: Document) => d.documentSettings?.verticalZoom?.ratio],
     ['UN-7 setVisibilitySetting', TOGGLE, (d: Document) => d.documentSettings?.scheduleCanvasElements?.isBaselineOutlineVisible],
     ['UN-16 setTaskGroupPanelWidthPx', PANEL_WIDTH, (d: Document) => d.documentSettings?.taskGroupPanelWidthPx],
   ])('%s alone changes the value and keeps all four stamp fields', (_name, command, read) => {
@@ -120,7 +121,7 @@ describe('FR-063 star: a write made only of T-027 outside-history rows moves no 
   })
 
   it('a batch of several outside-history writes keeps the stamp too', () => {
-    const planned = planOf(DOCUMENT, [SCROLL, ZOOM, TOGGLE, PANEL_WIDTH])
+    const planned = planOf(DOCUMENT, [SCROLL, ZOOM, VERTICAL_ZOOM, TOGGLE, PANEL_WIDTH])
     expect(planned.ok).toBe(true)
     if (!planned.ok) return
     expect(planned.document.documentStamp).toEqual(STAMP)

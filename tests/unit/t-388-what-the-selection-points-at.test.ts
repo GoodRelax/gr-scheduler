@@ -25,9 +25,10 @@ const benchOf = (groups: readonly TaskGroupSeed[], seats: readonly Seat[], setti
   return built
 }
 
-const selectionOf = (built: ShellBench): { items: { kind: string; uid: number }[]; isOrdered: boolean } =>
+// Why: CR-919 answers the selection as AV-39: selectedItems of { type, taskUid } and isInSelectionOrder.
+const selectionOf = (built: ShellBench): { selectedItems: { type: string; taskUid: number }[]; isInSelectionOrder: boolean } =>
   installAgentApi({ ...built.loop.agentApiSeams(), writerName: 't-388', schemaVersion: TEMPLATE.grsJsonVersion } as never).readSelection() as never
-const selectedUids = (built: ShellBench): readonly number[] => selectionOf(built).items.filter((one) => one.kind === 'task').map((one) => one.uid)
+const selectedUids = (built: ShellBench): readonly number[] => selectionOf(built).selectedItems.filter((one) => one.type === 'task').map((one) => one.taskUid)
 
 type Pt = { x: number; y: number }
 const centerOf = (points: readonly Pt[]): Pt => {
@@ -89,9 +90,9 @@ describe('T-388 -- a task that stops being drawn leaves the selection', () => {
     pickTask(built, 3)
     pickTask(built, 2, true)
     pickTask(built, 1, true)
-    expect(selectionOf(built), 'premise: an ordered pick 3, 2, 1').toEqual({ items: [3, 2, 1].map((uid) => ({ kind: 'task', uid })), isOrdered: true })
+    expect(selectionOf(built), 'premise: an ordered pick 3, 2, 1').toEqual({ selectedItems: [3, 2, 1].map((taskUid) => ({ type: 'task', taskUid })), isInSelectionOrder: true })
     fold(built, 'g1')
-    expect(selectionOf(built)).toEqual({ items: [3, 1].map((uid) => ({ kind: 'task', uid })), isOrdered: true })
+    expect(selectionOf(built)).toEqual({ selectedItems: [3, 1].map((taskUid) => ({ type: 'task', taskUid })), isInSelectionOrder: true })
   })
 })
 

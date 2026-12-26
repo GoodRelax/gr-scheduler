@@ -279,7 +279,8 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
   }
 
   const contextOf = (isPictureAtStoredZoom: boolean): InputContext => ({ ...sceneOf(null, undefined, false, SCENE).context, isPictureAtStoredZoom })
-  const SET_ZOOM = 'editDocumentSettings set dayWidthPx verticalZoom'
+  // Why: the date axis rides in editDocumentSettings, the vertical axis in the screen's editVerticalZoom (CM-120, CR-919).
+  const SET_ZOOM = ['editDocumentSettings set dayWidthPx', 'editVerticalZoom set verticalZoom']
   const SET_SCROLL_POSITION = 'editDocumentSettings set scrollPosition'
   const kindsOf = (answer: ReturnType<typeof panTo>): string[] => {
     const action = answer.action as { readonly kind: string; readonly writes?: readonly (readonly Loose[])[] } | null
@@ -293,7 +294,7 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
   })
 
   it(`${OP_10_CHOSEN} -- off the stored zoom the answer is setZoom, then setScrollPosition`, () => {
-    expect(kindsOf(panTo(contextOf(false), 80, 60))).toEqual([SET_ZOOM, SET_SCROLL_POSITION])
+    expect(kindsOf(panTo(contextOf(false), 80, 60))).toEqual([...SET_ZOOM, SET_SCROLL_POSITION])
   })
 
   it('the setZoom of the answer is the zoom the picture is drawn at (the document zoom would be the jump)', () => {
@@ -301,7 +302,8 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
     const answer = panTo(context, 80, 60)
     const writes = ((answer.action as { writes: readonly (readonly Loose[])[] }).writes ?? []).flat()
     const zoom = writes.find((one) => one['type'] === 'editDocumentSettings' && 'dayWidthPx' in ((one['set'] ?? {}) as Loose))?.['set'] as Loose | undefined
-    const ratio = (zoom?.['verticalZoom'] as Loose | undefined)?.['ratio']
+    const vertical = writes.find((one) => one['type'] === 'editVerticalZoom')?.['set'] as Loose | undefined
+    const ratio = (vertical?.['verticalZoom'] as Loose | undefined)?.['ratio']
     expect(Number.isFinite(zoom?.['dayWidthPx'])).toBe(true)
     expect(Number.isFinite(ratio)).toBe(true)
     expect(Number(zoom?.['dayWidthPx'])).toBeGreaterThan(0)
@@ -321,7 +323,7 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
       ['MK-1', {}, { x: 0, y: 200 }],
       ['MK-5', { isCtrlPressed: true, isShiftPressed: true }, { x: 150, y: 0 }],
     ] as const)('%s: off the stored zoom, setZoom comes first and setScrollPosition last', (_row, modifiers, scrollPx) => {
-      expect(kindsOf(wheelOn(contextOf(false), modifiers, scrollPx))).toEqual([SET_ZOOM, SET_SCROLL_POSITION])
+      expect(kindsOf(wheelOn(contextOf(false), modifiers, scrollPx))).toEqual([...SET_ZOOM, SET_SCROLL_POSITION])
     })
 
     it.each([

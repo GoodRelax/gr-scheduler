@@ -272,7 +272,9 @@ const writesOf = (out: TranslatedInput): readonly Loose[] => {
   return (action.writes ?? []).flat()
 }
 
+// Why: the zoom rides in two writes, the date axis in CM-111 and the vertical axis in the screen's CM-120 (CR-919).
 const kindOf = (write: Loose): unknown => {
+  if (write['type'] === 'editVerticalZoom') return SET_ZOOM
   if (write['type'] !== 'editDocumentSettings') return write['type']
   const set = (write['set'] ?? {}) as Loose
   if ('scrollPosition' in set) return SET_SCROLL
@@ -282,9 +284,11 @@ const kindOf = (write: Loose): unknown => {
 
 const onlyOf = (writes: readonly Loose[], kind: string): Loose | undefined => {
   const found = writes.filter((one) => kindOf(one) === kind)
-  expect(found.length, `at most one ${kind} is written`).toBeLessThanOrEqual(1)
-  const set = found[0]?.['set'] as Loose | undefined
-  return set === undefined ? undefined : viewOf(set)
+  for (const type of new Set(found.map((one) => String(one['type'])))) {
+    expect(found.filter((one) => one['type'] === type).length, `at most one ${kind} is written as ${type}`).toBeLessThanOrEqual(1)
+  }
+  if (found.length === 0) return undefined
+  return viewOf(Object.assign({}, ...found.map((one) => (one['set'] ?? {}) as Loose)) as Loose)
 }
 
 const viewOf = (settings: Loose): Loose => {
@@ -577,7 +581,7 @@ describe(`UN-8 / PE-12 -- the click writes the view only (${EL_10_UN_8})`, () =>
     ['(i)', offRight],
     ['(ii)', below],
     ['(iii)', deep],
-  ] as const)('%s writes nothing but CM-111', (_name, make) => {
+  ] as const)('%s writes nothing but CM-111 and CM-120', (_name, make) => {
     const scene = make()
     const writes = writesOf(clickOnce(scene, markOf(scene, 1, 2)).out)
     expect(writes.length, MK_13_MARK).toBeGreaterThan(0)

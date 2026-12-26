@@ -161,7 +161,20 @@ export type { SystemTimeZone, StandardTimeZoneKey, TimeZoneRow, ZoneClock } from
 export { delayStart, delayWorkingDays, isDelayed, progressMarkerOf } from './task-delay'
 export type { ProgressMarker } from './task-delay'
 export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingRowOf, parentCandidatesOf, parentTaskResolutionsOf } from './delay-diagnostics'
-export type { DelayDiagnosticsReport, FindingReason, ParentTaskResolution } from './delay-diagnostics'
+export type {
+  Bottleneck,
+  DelayContribution,
+  DelayDiagnosticsReport,
+  DelayFinding,
+  DelayQuantities,
+  DerivedParentTask,
+  DiagnosisBlocker,
+  EndTaskDelay,
+  FindingReason,
+  ParentTaskResolution,
+  TaskDelay,
+  TaskDiagnosisMark,
+} from './delay-diagnostics'
 export {
   DELAY_REPORT_STATUSES,
   compareDelayFixRows,
@@ -177,7 +190,7 @@ export {
   delayFixValueText,
 } from './delay-diagnostics-report-table'
 export { DELAY_FIX_KINDS, delayFixCommands, delayFixLogRowsOf, isRecommendedDelayFix, proposeDelayFixes } from './delay-fixes'
-export type { DelayFixCheck, FixLogRow, DelayFixRefusal, FixProposalRow } from './delay-fixes'
+export type { DelayFixCheck, FixLogRow, FixLogWriter, DelayFixRefusal, FixProposalRow } from './delay-fixes'
 export type {
   DelayFixChoice,
   DelayFixChoiceWord,

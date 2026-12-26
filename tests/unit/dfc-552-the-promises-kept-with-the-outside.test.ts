@@ -38,7 +38,7 @@ const newerDocument = (): Record<string, any> => {
 // Spec: FR-073, FR-022, AM-8, RS-63
 describe('FR-073 / FR-022 / AM-8 (DFC-552 3) -- a newer version handed to importDocument is received and opened, in every shape', () => {
   const shapes: readonly (readonly [string, (document: Record<string, any>) => unknown])[] = [
-    ['{ text }', (document) => ({ text: JSON.stringify(document) })],
+    ['{ grsJsonText }', (document) => ({ grsJsonText: JSON.stringify(document) })],
     ['{ document }', (document) => ({ document })],
     ['the bare document', (document) => document],
   ]

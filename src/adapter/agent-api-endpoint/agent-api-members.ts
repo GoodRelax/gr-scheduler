@@ -6,29 +6,32 @@
 // docs/spec/_source/agent-api-members.json (tables T-107, T-400). Do not edit by hand; npm run gen.
 
 import type { Document, ScheduleDocument } from '../../entity/document-model/document/document'
+// Spec: AV-25 to AV-38
+// Why: the delay diagnosis types table T-400 holds against are made in the files CR-919 section 7.3 names
+// and reach this component through the entry of their own (table T-061 LR-2).
 import {
   delayFixCommands,
   delayFixProposalRows,
   isRecommendedDelayFix,
   proposeDelayFixes,
   searchRowsOf,
+  type Bottleneck,
+  type DelayContribution,
+  type DelayFinding,
+  type DelayFixChoice,
+  type DelayFixLink,
+  type DelayQuantities,
+  type DerivedParentTask,
+  type DiagnosisBlocker,
+  type EndTaskDelay,
+  type FixLogRow,
+  type FixLogWriter,
+  type FixProposalRow,
+  type ManualEditTarget,
   type ScheduleData,
+  type TaskDelay,
+  type TaskDiagnosisMark,
 } from '../../entity/document-model/schedule/schedule'
-// Spec: AV-25 to AV-38
-// Why: CR-919 section 7.3 names the files that export the delay diagnosis types table T-400 holds against.
-import type {
-  Bottleneck,
-  DelayContribution,
-  DelayFinding,
-  DelayQuantities,
-  DerivedParentTask,
-  DiagnosisBlocker,
-  EndTaskDelay,
-  TaskDelay,
-  TaskDiagnosisMark,
-} from '../../entity/document-model/schedule/delay-diagnostics'
-import type { DelayFixChoice, DelayFixLink, ManualEditTarget } from '../../entity/document-model/schedule/delay-fix-methods'
-import type { FixLogRow, FixLogWriter, FixProposalRow } from '../../entity/document-model/schedule/delay-fixes'
 import { selectionAnswerOf, type Selection } from './selection-answer'
 import { searchAnswerOf, type CommentBoxSearchRow, type SearchRows, type TaskSearchRow } from './search-answer'
 import {

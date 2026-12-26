@@ -17,6 +17,7 @@ import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/no
 import { IDLE, SATO, SCHEDULE, TANAKA, wordOf } from './cr-722-stage'
 import { CANVAS, NO_VIEW, OPENED_DELAY_DIAGNOSTICS_REPORT, iconWordOf, sessionIn } from './cr-721-stage'
 import { specTable } from './spec-table'
+import { columnKeyOf } from './cr-919-column-keys'
 
 const SPEC_FILE = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
 
@@ -141,14 +142,18 @@ const TEMPLATE = JSON.parse(
   readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Loose & { readonly scheduleData: Loose }
 
+// Why: CR-919 names a column by its GRS JSON name (columnKey) and a row by rowKey (AV-17, AV-19, AV-20).
 interface TableColumn {
-  readonly key: string
+  readonly columnKey: string
   readonly ja: string
   readonly en: string
 }
 interface TablePage {
   readonly columns: readonly TableColumn[]
-  readonly rows: readonly { readonly key: number | string; readonly cells: readonly { readonly column: string; readonly text: string }[] }[]
+  readonly rows: readonly {
+    readonly rowKey: number | string
+    readonly cells: readonly { readonly columnKey: string; readonly text: string }[]
+  }[]
 }
 interface Reader {
   readTableRows(table: string, word?: string): TablePage
@@ -211,7 +216,7 @@ describe(`IMPS-284 through the Agent API -- readTableRows('resourceList')`, () =
   const page = (): TablePage => readerOf().readTableRows('resourceList', '')
 
   it('the columns are RQ-1, RQ-3, RQ-2, RQ-4, RQ-5, the T-371 row order', () => {
-    expect(page().columns.map((one) => one.key)).toEqual(T_371_IDS)
+    expect(page().columns.map((one) => one.columnKey)).toEqual(T_371_IDS.map(columnKeyOf))
   })
 
   it('the column words are the dictionary words in that order', () => {
@@ -223,6 +228,6 @@ describe(`IMPS-284 through the Agent API -- readTableRows('resourceList')`, () =
   it('each row lists its cells in the same column order', () => {
     const { rows } = page()
     expect(rows.length).toBe(4)
-    for (const row of rows) expect(row.cells.map((one) => one.column), String(row.key)).toEqual(T_371_IDS)
+    for (const row of rows) expect(row.cells.map((one) => one.columnKey), String(row.rowKey)).toEqual(T_371_IDS.map(columnKeyOf))
   })
 })
