@@ -15,8 +15,10 @@ went red for them either.
 WHICH RULING ROWS ARE READ (open_rows): a row whose state begins with 指示
 (after **, ⭐, ⚠️ or a backquote); a row whose current state says 「指示 ——」
 after another word; and a row that says 仕様に適用済 or 一部適用, or says
-適用済 and then names what is left (「⚠️ コードはまだ」「残りは」「が当てる」).
-The text after 「旧の状態」 is history and is not read. A CR named in the past
+適用済 and then names what is left (「⚠️ コードはまだ」「残りは」「が当てる」
+「次の巡」「後の波」「実装待ち」). The text after 「旧の状態:」 is history and is
+not read; 「前の状態」「元の状態」 are prose and are read (rule 06, 7.1). Only rows
+with five cells are read: the rows from before the book have no state. A CR named in the past
 tense (「CR-851 が当てた分の残りを CR-912 が当てる」) is history too: the row
 waits on CR-912 only.
 
@@ -33,6 +35,14 @@ WHAT GOES RED, one finding per line, each with its kind:
                   its state is not a standing order (着地しない / 毎回守る).
                   「各席が当てる」 or
                   「後の CR が当てる」 names nobody who can be asked.
+  state-word      a state begins with none of the eight words rule 06 7.1
+                  allows (指示・適用済・覆された・未着地・一部未着地・仕様に適用済・
+                  一部適用・対象不明). 「答えた」「済み」「TODO」 say nothing the
+                  check can read.
+  unknown-id      a state names a JDG that rulings.md does not hold, or a row
+                  that is not waiting names a CR with no file under
+                  change-request/ and no landed or withdrawn row in the CR
+                  states file (「覆された（JDG-88888）」「CR-9999 が当てた」).
   provisional     a manuscript under docs/spec/_source still holds an
                   `xProvisional` item, or src/ or docs/spec/_source holds the
                   words "not applied yet", 未適用, 未反映 or 「裁定 … 当てていない」.
@@ -46,8 +56,8 @@ WHAT GOES RED, one finding per line, each with its kind:
                   response is 据置き and whose state is open has passed the
                   date in its 期限 column (rule 07, appendix A: 期限までに直せ
                   なければ仕分け直す).
-  roster          a row of one of the three files above is malformed: a CR with
-                  no file under change-request/, a CR listed twice (the closed
+  roster          a row of one of the three files above is malformed: an open CR
+                  with no file under change-request/, a CR listed twice (the closed
                   state wins), an open CR without the date its row was written
                   or due more than 60 days after it, a landed CR without
                   evidence, a name row without a ruling, a waiver without a
@@ -70,7 +80,10 @@ NOT COVERED (no finding; check by hand):
     stand-in.
   - Whether an open CR really applies the ruling: the check sees the CR's
     file and its due date, not its text. Check 80 asks the CR to cite the row.
-  - A remainder said in other words than まだ・残る・残り・が当てる.
+  - A remainder said in other words than 残り・まだ・残る・が当てる・次の巡・
+    後の波・〜待ち. Rule 06 7.1 allows only 「⚠️ 残り: … —— CR-<m> が当てる」;
+    the check cannot red every other wording, because the state cell is prose
+    and a word such as 未着手 is also the name of a task state (「未着手 → 進行中」).
 ⚠️ The result moves with the date: cr-overdue, waiver-expired and
 deferral-expired can turn red on a morning when nothing was committed.
 
@@ -112,22 +125,26 @@ SHOWN_PER_KIND = 12
 ROW = re.compile(r'^\| (JDG-\d+) \|')
 CR_ID = re.compile(r'CR-(\d+)')
 STANDING = re.compile(r'着地しない(?!とは|かも|わけ)|毎回守る')
-DECORATION = re.compile(r'^[\s*⭐⚠️`]+')
+DECORATION = re.compile(r'^[\s*⭐⚠️⛔✅`]+')
 # 「旧の状態: 指示 —— …」 keeps the history of the row; nothing after it is read.
-HISTORY = re.compile(r'旧の状態|元の状態|前の状態')
+# Only this mark (rule 06, 7.1): 「前の状態」「元の状態」 are prose, and what follows them is read.
+HISTORY = re.compile(r'旧の状態[:：]')
+# The words a state may begin with (rule 06, 7.1). Any other first word is a state-word finding.
+STATE_WORDS = ('指示', '適用済', '覆された', '未着地', '一部未着地', '仕様に適用済', '一部適用', '対象不明')
 OPEN_INSIDE = re.compile(r'指示`?\s*[—-]')
 PARTIAL_WORDS = ('仕様に適用済', '一部適用')
 # The words that say part of a ruling is still waiting, behind a state that says it was applied.
 REMAINDER = re.compile(u'\u26a0\ufe0f?\\s*(?![\ufe0f（])[^。⭐]*?(?:まだ|残る|残り|が当てる)'
                        r'|(?:コード|実装|試験|生成物|コメント)[^。]{0,40}?(?:は|が)?(?:まだ|残る)'
-                       r'|が当てる|残りは|が残る(?=[。、（(]|$)|残っている')
+                       r'|が当てる|残りは|が残る(?=[。、（(]|$)|残っている'
+                       r'|次の巡|後の波|(?:実装|仕様|試験|コード)待ち')
 # A CR named in the past tense (「CR-851 が当てた分」) is the history of the row, not the one that applies it.
 PAST_CR = re.compile(r'CR-(\d+)[`」）)\s]*(?:(?!当てる|CR-)[^。、]){0,12}?(?:当てた|着地した|取り込んだ|入れた|入った)')
 DATE = re.compile(r'^(\d{4})-(\d{2})-(\d{2})$')
 NOT_APPLIED = re.compile(r'not applied yet|未適用|未反映'
                          r'|(?:裁定|決定|決めた)[^。]{0,20}?(?:まだ)?当てていない', re.IGNORECASE)
-KINDS = ['landed-cr', 'undeclared-cr', 'cr-overdue', 'no-applier', 'provisional', 'old-name',
-         'deferral-expired', 'roster', 'waiver-expired', 'waiver-unused']
+KINDS = ['landed-cr', 'undeclared-cr', 'cr-overdue', 'no-applier', 'state-word', 'unknown-id', 'provisional',
+         'old-name', 'deferral-expired', 'roster', 'waiver-expired', 'waiver-unused']
 
 
 def say(message):
@@ -183,6 +200,22 @@ def state_of(line):
     return cells[-1] if cells else ''
 
 
+def ruling_rows(text):
+    """[(ruling id, line number, the current state)] of every row with a state
+    cell: five cells (# | 逐語 | 読み | 着地先 | 状態). The rows written before the
+    book (「2026-09-07 以前」) have four cells and no state, and are skipped. The
+    decoration in front of the first word is struck, and the history after
+    「旧の状態:」 is cut off."""
+    found = []
+    for number, line in enumerate(text.split('\n'), 1):
+        head = ROW.match(line)
+        if not head or len(re.split(r'(?<!\\)\|', line.rstrip('\r\n'))) < 7:
+            continue
+        state = DECORATION.sub('', state_of(line))
+        found.append((head.group(1), number, HISTORY.split(state)[0].strip()))
+    return found
+
+
 def open_rows(text):
     """[(ruling id, line number, the clause that names the applier, how the row was read)].
 
@@ -197,27 +230,49 @@ def open_rows(text):
     not read (the later ruling has its own row), nor 未着地 rows (check 43).
     """
     found = []
-    for number, line in enumerate(text.split('\n'), 1):
-        head = ROW.match(line)
-        if not head:
-            continue
-        state = DECORATION.sub('', state_of(line))
-        current = HISTORY.split(state)[0]
+    for ruling, number, current in ruling_rows(text):
         if current.startswith('指示'):
-            found.append((head.group(1), number, current, '指示'))
+            found.append((ruling, number, current, '指示'))
             continue
         if current.startswith('覆された') or current.startswith('未着地') or current.startswith('一部未着地'):
             continue
         inside = list(OPEN_INSIDE.finditer(current))
         if inside:
-            found.append((head.group(1), number, current[inside[-1].start():], 'inside'))
-        elif current.startswith(PARTIAL_WORDS):
-            found.append((head.group(1), number, current, 'partial'))
-        else:
-            left = REMAINDER.search(current)
-            if left:
-                found.append((head.group(1), number, current, 'partial'))
+            found.append((ruling, number, current[inside[-1].start():], 'inside'))
+        elif current.startswith(PARTIAL_WORDS) or REMAINDER.search(current):
+            found.append((ruling, number, current, 'partial'))
     return found
+
+
+def wording_findings(root, text, states):
+    """state-word: a state that begins with none of STATE_WORDS. unknown-id: a state
+    names a JDG that rulings.md does not hold, or a row that is not waiting
+    (覆された, 適用済 and the like) names a CR with no file under change-request/
+    that the CR states file does not list as landed or withdrawn."""
+    findings = []
+    ids = set(ROW.match(line).group(1) for line in text.split('\n') if ROW.match(line))
+    waiting = set(ruling for ruling, _, _, _ in open_rows(text))
+    files = set()
+    for path in glob.glob(os.path.join(root, CR_FILES, '**', 'CR-*.md'), recursive=True):
+        match = re.match(r'CR-(\d+)', os.path.basename(path))
+        if match:
+            files.add(match.group(1))
+    for ruling, number, current in ruling_rows(text):
+        where = '%s:%d' % (RULINGS, number)
+        if not current.startswith(STATE_WORDS):
+            findings.append(finding('state-word', ruling, where,
+                                    'the state begins with none of %s: %s' % ('・'.join(STATE_WORDS), current[:80])))
+        for named in sorted(set(re.findall(r'JDG-\d+', current)) - ids):
+            findings.append(finding('unknown-id', ruling, where, 'names %s, which rulings.md does not hold' % named))
+        if ruling in waiting:
+            continue  # a CR a waiting row names is read by landed-cr, undeclared-cr and roster
+        for cr in sorted(set(CR_ID.findall(current)), key=int):
+            known = states.get(cr)
+            if cr not in files and not (known and known[0] in ('landed', 'withdrawn')):
+                findings.append(finding('unknown-id', ruling, where,
+                                        'names CR-%s, which has no file under %s/ and is not landed or withdrawn in %s'
+                                        % (cr, CR_FILES, CR_STATES)))
+    return findings
 
 
 def appliers(clause):
@@ -259,7 +314,7 @@ def cr_states(root, findings, today):
             findings.append(finding('roster', cr or '?', where,
                                     'a CR row needs CR-<n> and a state of open, landed or withdrawn'))
             continue
-        if not glob.glob(os.path.join(root, CR_FILES, 'CR-%s-*.md' % match.group(1))):
+        if state == 'open' and not glob.glob(os.path.join(root, CR_FILES, 'CR-%s-*.md' % match.group(1))):
             findings.append(finding('roster', cr, where, 'no %s/%s-*.md: the roster names a CR that does not exist'
                                     % (CR_FILES, cr)))
         if state == 'open' and not date_of(due):
@@ -464,6 +519,7 @@ def run(root, today):
     states = cr_states(root, findings, today)
     ruled, open_count = ruling_findings(read(os.path.join(root, RULINGS)), states, today)
     findings += ruled
+    findings += wording_findings(root, read(os.path.join(root, RULINGS)), states)
     findings += provisional_findings(root)
     findings += name_findings(root)
     findings += deferral_findings(root, today)
@@ -512,7 +568,15 @@ def self_test():
             '| JDG-23 | a | b | c | 指示 —— 各席が当てる。仕様に着地しないとは限らない |\n'  # hole 6
             '| JDG-24 | a | b | c | 指示 —— `CR-10` が当てた分の残りを `CR-11` が当てる |\n'  # green: handed on
             '| JDG-25 | a | b | c | 適用済 —— 読みの ⚠️（12px は利用者はまだ見ていない）は答えが出た |\n'  # green
-            '| JDG-26 | a | b | c | 適用済 —— `CR-10` が当てた。 旧の状態: 指示 —— `CR-12` が当てる |\n')  # green
+            '| JDG-26 | a | b | c | 適用済 —— `CR-10` が当てた。 旧の状態: 指示 —— `CR-12` が当てる |\n'  # green
+            # The second round of the verification (2026-12-26). Each was green before the fix.
+            '| JDG-27 | a | b | c | 適用済 —— 前の状態に戻した（`CR-10`）。⚠️ コードはまだ |\n'  # N5: only 旧の状態: cuts
+            '| JDG-28 | a | b | c | 適用済 —— 仕様へ着地（`CR-10`）。コードは後の波で直す |\n'  # N7
+            '| JDG-29 | a | b | c | 覆された（`JDG-88888`、2026-12-26） |\n'                 # N8: no such ruling
+            '| JDG-30 | a | b | c | 適用済 —— `CR-9999` が当てた |\n'                        # N9: no such CR
+            '| JDG-31 | a | b | c | TODO —— 後で見る |\n'                                     # a state word outside the list
+            '| JDG-32 | a | b | c | 適用済 —— 進み順の輪（未着手 → 進行中）を足した |\n'      # green: 未着手 is a task state
+            '| JDG-33 | a | 2026-09-07 | 表 T-1 |\n')                                         # green: the four-cell rows before the book
         for number in (10, 11, 13, 14):
             put('%s/CR-%d-a-change.md' % (CR_FILES, number), '# CR-%d\n' % number)
         put(CR_STATES, 'cr\tstate\tdate\tevidence\tdue\n'
@@ -559,6 +623,9 @@ def self_test():
             ('roster', 'CR-10'),
             ('landed-cr', 'JDG-20'), ('landed-cr', 'JDG-21'), ('landed-cr', 'JDG-22'), ('no-applier', 'JDG-23'),
             ('roster', 'JDG-22'), ('old-name', 'oldName'), ('provisional', 'src/b.ts:1'),
+            # the second round
+            ('state-word', 'JDG-21'), ('landed-cr', 'JDG-27'), ('landed-cr', 'JDG-28'),
+            ('unknown-id', 'JDG-29'), ('unknown-id', 'JDG-30'), ('state-word', 'JDG-31'),
         ])
         ok = got == want
         if not ok and '--verbose' in sys.argv:
