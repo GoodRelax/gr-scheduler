@@ -156,7 +156,7 @@ describe('EditDocument (PI-9) -- the Project aggregate', () => {
   it('T-224 writes the eight editable columns and cannot reach the document name', () => {
     const result = editProject(documentOf(), {
       type: 'editProject',
-      set: { author: 'yamada', company: 'acme', revision: 7, startDate: '2026-01-01' },
+      set: { author: 'yamada', company: 'acme', revision: 7, startDate: '2026-01-01T00:00:00' },
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return
@@ -176,8 +176,8 @@ describe('EditDocument (PI-9) -- the Project aggregate', () => {
   })
 
   it('FR-046 makes erasing the status line a null, with no separate flag', () => {
-    const set = editProject(documentOf(), { type: 'editProject', set: { statusDate: '2026-06-01' } })
-    expect(set.ok && set.document.scheduleData.project?.statusDate).toBe('2026-06-01')
+    const set = editProject(documentOf(), { type: 'editProject', set: { statusDate: '2026-06-01T00:00:00' } })
+    expect(set.ok && set.document.scheduleData.project?.statusDate).toBe('2026-06-01T00:00:00')
     const cleared = editProject(documentOf(), { type: 'editProject', clear: ['/statusDate'] })
     expect(cleared.ok && cleared.document.scheduleData.project?.statusDate).toBeUndefined()
   })
