@@ -121,7 +121,7 @@ const CHILD_TASK_GROUP = 'aaaaaaaa-0000-4000-8000-000000000002'
 // Why: the parent's WBS child is not copied unless it is chosen too (DU-1).
 const PARENT_TASK = 1
 const CHILD_TASK = 2
-// Summary: Filler Tasks, numbered from here, stand on the parent task group only to bring it near the valve.
+// Summary: Filler Tasks, numbered from here, shall stand on the parent task group only to bring the group near the valve.
 const FIRST_FILLER = 100
 
 function task(uid: number, parentUid: number | null, siblingIndex: number, taskGroupId: string): Record<string, unknown> {

@@ -183,7 +183,7 @@ class FakeElement {
     }
   }
 
-  // Summary: the fake records every innerHTML read and assignment as markup (FR-023) and never obeys one.
+  // Summary: The fake shall record every innerHTML read and assignment as markup (FR-023) and never obey any markup.
   get innerHTML(): string {
     this.world.markupWrites.push({ node: this, value: '(read)' })
     return ''

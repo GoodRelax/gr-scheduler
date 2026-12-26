@@ -134,7 +134,7 @@ const SCREEN: FrameEnvironment = {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-// Summary: host drains the requestAnimationFrame queue that node lacks and decides nothing.
+// Summary: `host` shall drain the requestAnimationFrame queue that node lacks and decide nothing.
 function host(): {
   readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }
   readonly drawn: string[]

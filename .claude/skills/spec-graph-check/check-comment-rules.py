@@ -129,6 +129,39 @@ THE R3 KINDS, BESIDE THE OLD FORMS (study 82, stage B2, 2026-11-24)
   no form, prints the held numbers for src/ and tests/, and gates nothing. It
   is the progress meter of B6 and B11.
 
+THE STRICT TESTS READING (RVF-52, RVF-55; switched off until the switch day)
+
+  Two things the lenient reading of tests/ lets through, and the strict one
+  does not (it reads tests/ only; src/ already holds both):
+    - the file header. The role line must be `// File: <Name>: <role>`, and a
+      file that opens with anything else (no comment, a block comment, a
+      kindless role line, the old `// see` line) holds one violating line. The
+      old forms (see / WHY / TRAP / STOP / DEVIATION / STEP) read as in no
+      form, as --new-only reads them.
+    - the Summary. `// Summary:` must hold the word `shall` (one EARS
+      sentence), as the sentence-count rule already asks for one sentence.
+  The switch: STRICT_TESTS_DEFAULT below, or one run at a time with
+  --strict-tests (and --lenient-tests), or CHECK55_STRICT_TESTS=1. While it is
+  False, the lenient reading above is the whole of check 55 for tests/, so no
+  branch goes red; --self-test runs both readings.
+
+  THE SWITCH DAY. Set STRICT_TESTS_DEFAULT = True, in the commit that follows
+  the three steps, in this order, and only when all three hold:
+    1. Every open PR that touches tests/ is merged (the rewrite touches nearly
+       every test file, so it would conflict with each of them), and no other
+       code PR is in flight.
+    2. `python tools/rewrite_test_headers.py --apply` has run once over tests/,
+       the files it lists for a hand (`--list`) have each been given a
+       `// File:` line by a person, the old `see` / `STEP` / `WHY` forms are
+       gone from tests/, and the Summary lines in the files the first wave
+       left out (the ones PR 169-174 and 178 touched) hold `shall`.
+    3. `python .claude/skills/spec-graph-check/check-comment-rules.py
+       --strict-tests` prints OK for tests/ with the tests baseline file
+       unchanged, and `npx vitest run` counts the same tests as before the
+       rewrite.
+  The same commit re-runs `--write-tests-baseline` only if the held number
+  fell; it never raises the baseline.
+
 THE NUMBER HELD (line 1 of comment-rules-baseline.txt)
 
     held = A + B + C + D
@@ -283,6 +316,11 @@ STEP_KINDS = frozenset(['STEP', 'Step'])
 # The old forms --new-only reads as in no form.
 LEGACY_KINDS = frozenset(['see', 'TRAP', 'WHY', 'STOP', 'DEVIATION', 'STEP'])
 NEW_ONLY = [False]
+# RVF-52 / RVF-55: the strict reading of tests/ (docstring, "THE STRICT TESTS
+# READING"). Off until the switch day; --strict-tests / --lenient-tests turn it
+# on / off for one run, and CHECK55_STRICT_TESTS=1 does the same for a shell.
+STRICT_TESTS_DEFAULT = False
+STRICT = [STRICT_TESTS_DEFAULT]
 STEP_PER_TEST = 3
 RULES = {'src': (BUDGET, HEADS), 'tests': (TESTS_BUDGET, TESTS_HEADS)}
 
@@ -315,6 +353,8 @@ OPQ_ROW = re.compile(u'^\\|' + WS + u'*\\**`?(OPQ-[0-9]+)`?\\**' + WS +
                      u'*\\|')
 SENTENCE_END = re.compile(u'[.!?](?=' + WS + u'|$)')
 SPEC_DIR = os.path.join(ROOT, 'docs', 'spec')
+FILE_ROLE = re.compile(u'File:' + WS + u'+[^\\s:][^:]*:' + WS + u'+\\S.*')
+SHALL = re.compile(u'\\bshall\\b')
 # `@purity n/a` is a tag here although the density above counts its line:
 # PURITY_ONLY keeps to the Node measurement, whose value pattern has no slash.
 TAG_ANYWHERE = re.compile(u'@provisional' + WS + u'+PND-[0-9]+|@seam' + WS +
@@ -674,7 +714,7 @@ def judge_block(rows, line_comment, found, stops, tree='src', steps=None):
     return forms
 
 
-def judge_forms(forms, questions, found):
+def judge_forms(forms, questions, found, strict=False):
     """The R3 rules a form's text carries: Until:, Summary length, OPQ rows."""
     kinds = set(kind for kind, _rows in forms)
     for kind, rows in forms:
@@ -684,6 +724,9 @@ def judge_forms(forms, questions, found):
             found.append((number, 'Temporary with no Until:'))
         elif kind == 'Summary':
             sentences = max(1, len(SENTENCE_END.findall(text)))
+            if strict and not SHALL.search(text):
+                found.append((number, 'Summary with no shall; write one EARS '
+                                      'sentence'))
             if sentences > 3:
                 found.append((number, 'Summary of %d sentences; split the '
                                       'processing' % sentences))
@@ -744,7 +787,7 @@ def judge_stop(form, by_line, ledger, found, tree='src'):
                               'marked @provisional %s' % (pnd, letter, pnd)))
 
 
-def judge_header(rows, has_generated, found):
+def judge_header(rows, has_generated, found, strict=False):
     """Violating lines of the comment on the first non-blank line."""
     kinds = []
     role_seen = False
@@ -756,6 +799,9 @@ def judge_header(rows, has_generated, found):
         elif not role_seen:
             kinds.append('role')
             role_seen = True
+            if strict and not FILE_ROLE.fullmatch(body):
+                found.append((_number, 'header role line is not `File: '
+                                       '<Name>: <role>`'))
         else:
             kinds.append('prose')
 
@@ -863,6 +909,14 @@ def measure_text(src, rel, ledger, tree='src', questions=None):
 
     `questions` is the set of open-question IDs; None reads docs/spec.
     """
+    strict = tree == 'tests' and STRICT[0]
+    if strict and not NEW_ONLY[0]:
+        # The strict reading drops the old forms from tests/ (RVF-52).
+        NEW_ONLY[0] = True
+        try:
+            return measure_text(src, rel, ledger, tree, questions)
+        finally:
+            NEW_ONLY[0] = False
     budget, heads = RULES[tree]
     if questions is None:
         questions = open_questions()
@@ -936,6 +990,7 @@ def measure_text(src, rel, ledger, tree='src', questions=None):
                        'rows': rows, 'inline': inline})
 
     findings = []
+    opened = False
     stops = []
     steps = [] if tree == 'tests' else None
     for index, block in enumerate(blocks):
@@ -944,7 +999,8 @@ def measure_text(src, rel, ledger, tree='src', questions=None):
             continue
         if (index == 0 and not block['inline']
                 and block['first'] == first_text_line):
-            judge_header(rows, bool(generated), findings)
+            judge_header(rows, bool(generated), findings, strict)
+            opened = True
         elif block['inline'] and block['kind'] == 'line':
             number, body = rows[0]
             kind = classify(body, True, heads)
@@ -956,11 +1012,15 @@ def measure_text(src, rel, ledger, tree='src', questions=None):
             if kind in STEP_KINDS and steps is not None:
                 steps.append(number)
             if kind in budget:
-                judge_forms([(kind, [(number, body)])], questions, findings)
+                judge_forms([(kind, [(number, body)])], questions, findings,
+                            strict)
         else:
             judge_forms(judge_block(rows, block['kind'] == 'run', findings,
                                     stops, tree, steps),
-                        questions, findings)
+                        questions, findings, strict)
+    if strict and first_text_line is not None and not opened:
+        findings.append((first_text_line, 'the file opens with no `File: '
+                                          '<Name>: <role>` header'))
     for form in stops:
         judge_stop(form, by_line, ledger, findings, tree)
     if steps:
@@ -1354,16 +1414,90 @@ def self_test():
                                              'RED' if red else 'green'))
     if red:
         failures.append('the file put back is not green')
+    failures.extend(self_test_strict(ledger))
     for failure in failures:
         say('FAIL     check 55 self-test: %s' % failure)
     if failures:
         return 1
     say('OK       check 55 self-test: %d break(s) went red and the clean file '
-        'is green' % len(SELF_TEST_BREAKS))
+        'is green; the strict reading, %d more'
+        % (len(SELF_TEST_BREAKS), len(SELF_TEST_STRICT_BREAKS)))
     return 0
 
 
+SELF_TEST_STRICT_CLEAN = SELF_TEST_CLEAN.replace(
+    u'// The file check 55 breaks on purpose.',
+    u'// File: self-test-of-check-55.test: the file check 55 breaks on '
+    u'purpose.').replace(u'// STEP:', u'// Step:').replace(
+    u'    // see FR-013\n', u'').replace(
+    u'    // Spec: FR-013\n',
+    u'    // Spec: FR-013\n'
+    u'    // Summary: The probe shall print its result.\n')
+SELF_TEST_STRICT_BREAKS = (
+    ('a role line with no File: kind',
+     (u'// File: self-test-of-check-55.test: the file',
+      u'// CR-1: the file'), 1),
+    ('a role line File: with no Name',
+     (u'// File: self-test-of-check-55.test: the file',
+      u'// File: the file'), 1),
+    ('an old `see` line as the header',
+     (u'// File: self-test-of-check-55.test: the file check 55 breaks on '
+      u'purpose.', u'// see FR-013'), 1),
+    ('no header at all',
+     (u'// File: self-test-of-check-55.test: the file check 55 breaks on '
+      u'purpose.\n', u''), 1),
+    ('a Summary with no shall',
+     (u'The probe shall print its result.', u'The probe prints its result.'),
+     1),
+    ('an old STEP head',
+     (u'    expect(data).toBe(data);', u'    // STEP: read it\n'
+      u'    expect(data).toBe(data);'), 1),
+)
+
+
+def self_test_strict(ledger):
+    """The strict reading of tests/ (RVF-52, RVF-55): green clean, red broken."""
+    failures = []
+    was = STRICT[0]
+    STRICT[0] = True
+    try:
+        clean = measure_text(SELF_TEST_STRICT_CLEAN, SELF_TEST_REL, ledger,
+                             'tests', SELF_TEST_QUESTIONS)
+        if held_of(clean) != 0:
+            failures.append('strict: the clean file is not green at 0 (held '
+                            '%d: %s)' % (held_of(clean), clean['form']))
+        for name, (old, new), rise in SELF_TEST_STRICT_BREAKS:
+            if old not in SELF_TEST_STRICT_CLEAN:
+                failures.append('strict %s: the text to break is not in the '
+                                'file' % name)
+                continue
+            broken = measure_text(SELF_TEST_STRICT_CLEAN.replace(old, new, 1),
+                                  SELF_TEST_REL, ledger, 'tests',
+                                  SELF_TEST_QUESTIONS)
+            say('         broken on purpose (strict) -- %s: held %d, %s'
+                % (name, held_of(broken),
+                   'RED' if held_of(broken) else 'green'))
+            if held_of(broken) != rise:
+                failures.append('strict %s: expected %d, got %d (%s)'
+                                % (name, rise, held_of(broken),
+                                   broken['form']))
+        STRICT[0] = False
+        lenient = measure_text(
+            SELF_TEST_STRICT_CLEAN.replace(u'// File: self-test-of-check-55.'
+                                           u'test: ', u'// '), SELF_TEST_REL,
+            ledger, 'tests', SELF_TEST_QUESTIONS)
+        if held_of(lenient) != 0:
+            failures.append('the switch off: a kindless role line went red')
+    finally:
+        STRICT[0] = was
+    return failures
+
+
 def main(argv):
+    if '--strict-tests' in argv or os.environ.get('CHECK55_STRICT_TESTS') == '1':
+        STRICT[0] = True
+    if '--lenient-tests' in argv:
+        STRICT[0] = False
     if '--self-test' in argv:
         return self_test()
     ledger = read_ledger()

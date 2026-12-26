@@ -51,7 +51,7 @@ const U_26_PART = bare(rowOf('T-103', 'U-26').by['確定名（英）'] ?? '')
 // Why: a row ID, not a button: a press on the band begins the drag rather than running an entry.
 const T_109_GRAB_BAND = 'IC-53'
 
-// Summary: sameSpelling reads a fullwidth-plus spelling and a plus spelling of one assignment alike.
+// Summary: `sameSpelling` shall read a fullwidth-plus spelling and a plus spelling of one assignment alike.
 const sameSpelling = (cell: string): string =>
   cell.replace(/`/g, '').replace(/＋/g, '+').replace(/\s+/g, '')
 
@@ -140,7 +140,7 @@ const UNSETTLED_SCREEN: FrameEnvironment = {
 interface Host {
   readonly drawn: string[]
   readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
-  // Summary: runAnimationFrames runs what the loop asked frames for, until it asks for no more.
+  // Summary: `runAnimationFrames` shall run what the loop asked frames for, until the loop asks for no more.
   runAnimationFrames(): void
   frames(): number
 }
@@ -181,7 +181,7 @@ function host(): Host {
 interface ScreenPane {
   readonly views: ScreenView[]
   readonly wiring: ScreenWiring
-  // Summary: drawAt sets what readScreenPartAt answers from now on; the case decides, not the fake.
+  // Summary: `drawAt` shall set what `readScreenPartAt` answers from now on, so the case decides and the fake does not.
   drawAt(part: ScreenPart | null): void
   last(): ScreenView
   screens(): number
@@ -695,7 +695,7 @@ describe('GR-19 of table T-023d -- a drag on the band moves the `Command Palette
   // Why: no row holds the palette's corner, so it is read off the surface description; a press
   // may begin anywhere on the band, so the corner moves by the travel, not to the pointer.
 
-  // Summary: paletteCorner answers where the palette floats, as the surface was last told.
+  // Summary: `paletteCorner` shall answer where the palette floats, as the surface was last told.
   function paletteCorner(screen: ScreenPane): { readonly x: number; readonly y: number } {
     const palette = screen.last().commandPalette
     if (palette === null) throw new Error('S-99e says it is showing, so one is described')
@@ -860,7 +860,7 @@ describe('FR-046 and SK-20 -- the day written into statusDate is the LOCAL calen
 describe('FR-063 and ED-1 of table T-229 -- who wrote it, and when', () => {
   const INSTANT = '2026-08-21T13:00:00Z'
 
-  // Summary: frozen gives a host whose clock stands still, so the instant a write stamps is known.
+  // Summary: `frozen` shall give a host whose clock stands still, so the instant a write stamps is known.
   const frozen = (): Host => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(INSTANT))

@@ -574,7 +574,7 @@ function matchesSimple(element: FakeElement, selector: string): boolean {
   return element.tagName === selector.toUpperCase()
 }
 
-// Summary: One row of table T-236 for this rendering, its hue letter H filled in from S-73 as the table writes it.
+// Summary: `t236` shall return one row of table T-236 for this rendering, with the hue letter H filled in from S-73 as the table writes it.
 function t236(specTableRowId: string): string {
   const row = rowOf('T-236', specTableRowId)
   const cell = bare(row.by[THEME.preference === 'dark' ? '暗いテーマ' : '明るいテーマ'] ?? '')

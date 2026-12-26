@@ -129,7 +129,7 @@ function bench(document: Record<string, unknown>): Bench {
   }
 }
 
-// Summary: raise() hands one fake event to every listener of its type on the node and each ancestor, innermost first.
+// Summary: `raise()` shall hand one fake event to every listener of the event's type on the node and each ancestor, innermost first.
 function raise(built: Stage, node: FakeElement, type: string, extra: Record<string, unknown> = {}): FakeEvent {
   const event = {
     type,

@@ -162,7 +162,7 @@ describe('DFC-355 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// Summary: the stand-in handle holds one named file and nothing behind it but its bytes.
+// Summary: The stand-in handle shall hold one named file and nothing behind the file but the bytes of the file.
 function standInHandle(name: string): FileHandle {
   const file: ReadableFile = {
     name,

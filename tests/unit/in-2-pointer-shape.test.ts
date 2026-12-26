@@ -209,7 +209,7 @@ interface Host {
   runAnimationFrames(): void
 }
 
-// Summary: the fake host drains the animation-frame queue and decides nothing about places or shapes.
+// Summary: The fake host shall drain the animation-frame queue and decide nothing about places or shapes.
 function host(): Host {
   const waiting: ((time: number) => void)[] = []
   let handle = 0
@@ -231,7 +231,7 @@ function host(): Host {
   }
 }
 
-// Summary: a stand-in for IF-9's surface that answers Command Palette inside PALETTE_BOX and nothing elsewhere.
+// Summary: `screenPane` shall stand in for IF-9's surface, answering Command Palette inside PALETTE_BOX and nothing elsewhere.
 function screenPane(language: DisplayLanguage = 'en'): ScreenWiring {
   const surface: ScreenSurface = {
     // Why: nothing is kept, as IN-2's answer does not travel on IF-9: the host paints the pointer.
