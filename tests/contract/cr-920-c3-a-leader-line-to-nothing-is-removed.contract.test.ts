@@ -9,7 +9,7 @@ import { EMBEDDED_DOCUMENT_ELEMENT_ID } from '../../src/framework/single-html-sh
 import { withLostLeaderLinesRemoved } from '../../src/use-case/edit-document/edit-document'
 import { validateImportedDocument } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { TEMPLATE } from '../unit/cr-541-stage'
-import { OPEN_CHOOSER, THERE_TASK_GROUP, UTF8, reasonWords, settle, shellAppSource, shellStage, there, type ShellStage } from './cr-610-file-flow-stage'
+import { OPEN_CHOOSER, closeImportReport, THERE_TASK_GROUP, UTF8, reasonWords, settle, shellAppSource, shellStage, there, type ShellStage } from './cr-610-file-flow-stage'
 
 const RS_110 = 'RS-110'
 const LOST_ID = 'cccccccc-0000-4000-8000-00000000000c'
@@ -136,6 +136,15 @@ describe('IMPS-2109 -- a file a person opens loses only the Leader Line that poi
     expect(document.scheduleData.commentBoxes?.[0]).toMatchObject(atHead('2026-04-02'))
   })
 
+  it('Given a child task group stands first in the list When the line is removed Then a top task group holds the point', () => {
+    const root = rootWith([LOST_TASK], (data) => {
+      const [group] = data.taskGroups
+      data.taskGroups = [{ ...group, id: LOST_ID, name: 'child', siblingIndex: 0, parentTaskGroupId: THERE_TASK_GROUP }, group]
+    })
+    const { document } = withLostLeaderLinesRemoved(documentOf(root))
+    expect(document.scheduleData.commentBoxes?.[0]).toMatchObject(atHead('2026-04-02'))
+  })
+
   it('Given neither a start date nor a task When the person opens the file Then the document is refused and no line is removed', async () => {
     const root = rootWith([LOST_HIGHLIGHT], (data) => {
       delete data.project.startDate
@@ -167,6 +176,20 @@ describe('IMPS-2109 -- RS-110 is told after the import only', () => {
     expect(built.last().openModal, 'premise: IC-52 closed the choice').toBeNull()
     expect(titleOf(built)).toBe('Here')
     expect(toldOf(built, RS_110)).toEqual([])
+  })
+
+  it.each([
+    ['IC-72', 'merges', [rs110(1)]],
+    ['IC-73', 'overlays', []],
+  ])('Given a lost target When %s %s the file Then RS-110 tells only the boxes that came in', async (entry, _what, told) => {
+    const built = await shellStage()
+    const root = rootWith([LOST_TASK], (data) => delete data.project.startDate)
+    await built.open(built.file('lost.json', bytesOf(root)))
+    await built.press(OPEN_CHOOSER(), entry)
+    await closeImportReport(built)
+    expect(built.last().openModal, 'premise: the import landed').toBeNull()
+    expect(boxesOf(built)).toHaveLength(told.length)
+    expect(toldOf(built, RS_110)).toEqual(told)
   })
 
   it('Given the document saved after the removal When the person opens it Then nothing is removed again', async () => {

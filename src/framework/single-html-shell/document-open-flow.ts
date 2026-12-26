@@ -4,6 +4,7 @@
 // @purity    non-pure
 
 import type { UnusableMspdiValue } from './document-intake'
+import type { OpenChoice } from '../../use-case/import-document/import-document'
 import type { DocumentFileFlowHands } from './document-file-flow'
 
 export interface OpenedReading {
@@ -14,10 +15,11 @@ export interface OpenedReading {
 export const NOT_NEWER: OpenedReading = { isNewerFormat: false }
 
 // Spec: IMPS-1000, IMPS-1003, IMPS-1008, FR-360, IMPS-2109, RS-110
+// Why: an overlay takes in no Comment Box, so it has no removed Leader Line to tell.
 /** @purity non-pure */
-export function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reading: OpenedReading): void {
+export function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reading: OpenedReading, openChoice: OpenChoice): void {
   if (reading.isNewerFormat) hands.raiseNotice('RS-63', null)
-  const removed = reading.removedLeaderLines ?? 0
+  const removed = openChoice === 'baseline' ? 0 : reading.removedLeaderLines ?? 0
   if (removed > 0) hands.raiseNotice('RS-110', removed)
 }
 

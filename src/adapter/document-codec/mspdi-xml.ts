@@ -61,7 +61,7 @@ function isPeriodOfDailyBelowOne(exception: XmlElement, step: string, text: stri
   return type !== undefined && Number(type.text) === DAILY_EXCEPTION
 }
 
-// Why: only the first child of a name is judged, since the reader takes that one (MR-3 drops the rest).
+// Why: only the first child of a name is judged, since the reader takes that one (MR-3 drops the rest); an empty one reads as an absent one.
 /** @purity pure */
 function unusableChildOf(element: XmlElement): UnusableMspdiValue | null {
   const seen = new Set<string>()
@@ -70,6 +70,7 @@ function unusableChildOf(element: XmlElement): UnusableMspdiValue | null {
     const isSound = SCHEDULE_VALUES.get(step)
     if (isSound === undefined || seen.has(step) || child.children.length > 0) continue
     seen.add(step)
+    if (child.text.trim() === '') continue
     if (!isSound(child.text) || isPeriodOfDailyBelowOne(element, step, child.text)) return { element: step, value: child.text }
   }
   return null

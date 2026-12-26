@@ -680,7 +680,7 @@ function landOpenedDocument(
   openedFileName: string | null = null,
 ): void {
   hands.sendFromFlow({ type: 'documentOpenLanded', ...names, openedFileName, openChoice })
-  tellOpenedReading(hands, newer)
+  tellOpenedReading(hands, newer, openChoice)
 }
 
 // Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457
