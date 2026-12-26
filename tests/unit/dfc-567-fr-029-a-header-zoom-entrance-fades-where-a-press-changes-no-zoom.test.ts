@@ -217,7 +217,7 @@ describe('DFC-567 part 3 -- the ends the walks stop at are the ends the manuscri
   it('IC-13 stops on the FR-016 zoomX ceiling: Task Group Lanes width / (S-229 x S-1 x the S-236 ratio at the default display scale)', () => {
     const built = bench()
     walkToEnd(built, ENTRANCES[1]!)
-    const width = built.loop.current()?.regions.taskGroupArea.width
+    const width = built.loop.current()?.regions.taskGroupLanes.width
     if (width === undefined) throw new Error('the loop has drawn no frame')
     const ratio = S_236 * DEFAULT_DISPLAY_SCALE
     expect(zoomXOf(built), FR_016_ZOOM_X_CEILING).toBeCloseTo(Math.min(width / (S_229 * S_1 * ratio), SCHEMA_ZOOM_X_CEILING), 6)

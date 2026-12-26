@@ -86,8 +86,8 @@ export const ROLE = {
   taskGroupPanel: 'Task Group Panel',
   taskGroupTitleTree: 'Task Group Title Tree',
   pinnedTaskGroup: 'Pinned Task Group',
-  taskGroupExpander: 'Task Group Buttons',
-  taskGroupPin: 'Pin Button',
+  taskGroupButtons: 'Task Group Buttons',
+  pinButton: 'Pin Button',
   propertiesPanel: 'Properties Panel',
   commandPalette: UI_PART_NAMES['U-26'],
   paletteGroups: 'Palette Groups',
@@ -597,14 +597,14 @@ function markZOrder(element: HTMLElement, specTableRowId: string): void {
 const TASK_GROUP_TREE_NOT_CARRIED = `[data-unit="${UNIT_ROW}"] [${TASK_GROUP_CARRIED_MARK}="false"]`
 
 const TASK_GROUP_CONTROL_SHOWN_CSS =
-  `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.taskGroupExpander}"],` +
-  `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.taskGroupPin}"],` +
+  `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.taskGroupButtons}"],` +
+  `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.pinButton}"],` +
   `[data-unit="${UNIT_ROW}"] [${TASK_GROUP_CONTROL_GROUND_MARK}],` +
   `[data-unit="${UNIT_ROW}"] [data-icon="${ADD_CHILD_ROW_ENTRY}"],` +
   `[data-unit="${UNIT_ROW}"] [data-icon="${DELETE_ROW_ENTRY}"]` +
   '{visibility:hidden;}' +
-  `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-role="${ROLE.taskGroupExpander}"],` +
-  `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-role="${ROLE.taskGroupPin}"],` +
+  `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-role="${ROLE.taskGroupButtons}"],` +
+  `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-role="${ROLE.pinButton}"],` +
   `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [${TASK_GROUP_CONTROL_GROUND_MARK}],` +
   `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-icon="${ADD_CHILD_ROW_ENTRY}"],` +
   `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-icon="${DELETE_ROW_ENTRY}"]` +

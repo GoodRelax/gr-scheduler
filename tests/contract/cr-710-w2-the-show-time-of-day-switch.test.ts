@@ -105,7 +105,7 @@ const dayCeilingOf = (stage: ExportStage): number => {
   const frame = stage.loop.current()
   if (frame === null) throw new Error('premise: a frame was drawn')
   // Spec: FR-016, S-229, S-1, FR-039
-  return frame.regions.taskGroupArea.width / (notStored('S-229') * stored('S-1') * RATIO)
+  return frame.regions.taskGroupLanes.width / (notStored('S-229') * stored('S-1') * RATIO)
 }
 
 const CTRL_Z = { kind: 'key', key: 'z', modifiers: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } } as unknown as HumanInput

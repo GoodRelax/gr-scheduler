@@ -234,7 +234,7 @@ const dayAt = (frame: FrameValues, x: number): string => {
 }
 
 const shownDaysOf = (frame: FrameValues): readonly [string, string] => {
-  const area = frame.regions.taskGroupArea
+  const area = frame.regions.taskGroupLanes
   return [dayAt(frame, area.x), dayAt(frame, area.x + area.width - 1)]
 }
 
@@ -348,7 +348,7 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
     const place = viewPlaceOf(stage)
     await commitOn(stage, spanCommit('2026-05-02', '2026-05-30'))
     expect(viewPlaceOf(stage)).toEqual(place)
-    const area = frameOf(stage).regions.taskGroupArea
+    const area = frameOf(stage).regions.taskGroupLanes
     await stage.press(shiftWheelOut(area.x + area.width / 2, area.y + area.height / 2))
     const [start, finish] = shownDaysOf(frameOf(stage))
     expect(start < '2026-05-02' || finish > '2026-05-30', 'the view shows days outside the span').toBe(true)
@@ -358,7 +358,7 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
     const stage = await settingsStage(withFit(...SPAN, true))
     await stage.take('IC-10')
     const frame = frameOf(stage)
-    expect(frame.layout.pxPerDay).toBeCloseTo(frame.regions.taskGroupArea.width / SPAN_DAYS, 6)
+    expect(frame.layout.pxPerDay).toBeCloseTo(frame.regions.taskGroupLanes.width / SPAN_DAYS, 6)
     expect(leftEdgeOf(settingsOf(stage))).toEqual([SPAN[0], 0])
     expect(shownDaysOf(frame)).toEqual(SPAN)
     expect(fieldOf(stage.lastView(), FX_6).readout, FX_6_FOLLOW).toBe(readoutOf(SPAN))
@@ -387,7 +387,7 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
     const stage = exportStage(withFit(...SPAN, false))
     await stage.take('IC-10')
     const frame = frameOf(stage)
-    const area = frame.regions.taskGroupArea
+    const area = frame.regions.taskGroupLanes
     const left = Math.min(...frame.layout.placements.map((one) => one.occupiedX0))
     const right = Math.max(...frame.layout.placements.map((one) => one.occupiedX1))
     expect(left - area.x).toBeCloseTo(area.width * S_332, 0)
@@ -406,7 +406,7 @@ describe('FR-055 T-367 FX-6 / FX-7 -- the shown span and the copy entrance', () 
   it(`${FX_6_FOLLOW} -- a zoom of the time axis rewrites it on the next picture`, async () => {
     const stage = await settingsStage(DOCUMENT)
     const before = fieldOf(stage.lastView(), FX_6).readout
-    const area = frameOf(stage).regions.taskGroupArea
+    const area = frameOf(stage).regions.taskGroupLanes
     await stage.press(shiftWheelOut(area.x + area.width / 2, area.y + area.height / 2))
     const after = fieldOf(stage.lastView(), FX_6).readout
     expect(after).not.toBe(before)

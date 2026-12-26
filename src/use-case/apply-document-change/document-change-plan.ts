@@ -17,7 +17,7 @@ import {
   type EditHistory,
   type HistoryLimits,
 } from '../../entity/document-model/edit-history/edit-history'
-import { withCompletedCustomColors, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { scheduleViolations, withCompletedCustomColors, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import {
   editDocument,
   settingsOf,
@@ -26,6 +26,7 @@ import {
   type DocumentCommand,
   type DrawnTipLanePercents,
   type EditReport,
+  type InvariantRefusal,
   type Refusal,
   type SettingsLimits,
 } from '../edit-document/edit-document'
@@ -224,23 +225,79 @@ function refusalOfMoment(moment: WriteMoment, commands: readonly DocumentCommand
 }
 
 // Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421
-// Why: every command is checked where it lands (JDG-2414); one refusal refuses the whole write.
+// Why: every command is checked where it lands (JDG-2414), against IV-14 too (JDG-3261); one refusal refuses all.
 /** @purity pure */
 function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
   let held = input.document
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
+  let unreadable = countsByKey(unreadableDatesOf(held.scheduleData))
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue
     }
+    const found = result.document.scheduleData === held.scheduleData ? null : unreadableDatesOf(result.document.scheduleData)
+    const left = found === null ? [] : beyondHeld(found, unreadable)
+    if (left.length > 0) {
+      refusals.push(...left.map(({ rule, at, what }) => ({ rule, at, what, commandIndex })))
+      continue
+    }
+    if (found !== null) unreadable = countsByKey(found)
     held = result.document
     for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid)
   }
   return { held, refusals, recountedTaskUids }
 }
+
+// Spec: IV-14, T-220, WS-3, JDG-3261
+/** @purity pure */
+function unreadableDatesOf(schedule: ScheduleData): readonly (InvariantRefusal & { readonly key: string })[] {
+  return scheduleViolations(schedule, {}, [UNREADABLE_DATE_ROW]).map((one) => ({ rule: UNREADABLE_DATE_ROW, at: one.at, what: one.what, key: rowKeyOf(schedule, one.at) }))
+}
+
+// Why: a key is the row's uid or id, the column and the text; an exception has neither, so its copies share one key
+// and only a count above the held count is the write's (deleting or editing another row or column moves no key).
+/** @purity pure */
+function rowKeyOf(schedule: ScheduleData, at: string): string {
+  const keyed: string[] = []
+  let node: unknown = { scheduleData: schedule }
+  for (const step of at.split('/').slice(1)) {
+    const isRow = Array.isArray(node)
+    node = typeof node === 'object' && node !== null ? (node as Readonly<Record<string, unknown>>)[step] : undefined
+    keyed.push(isRow ? rowNameOf(node) : step)
+  }
+  return `${keyed.join('/')}=${JSON.stringify(node)}`
+}
+
+/** @purity pure */
+function rowNameOf(row: unknown): string {
+  const named = typeof row === 'object' && row !== null ? (row as Readonly<Record<string, unknown>>) : {}
+  if (named.uid !== undefined) return `uid:${String(named.uid)}`
+  return named.id !== undefined ? `id:${String(named.id)}` : '*'
+}
+
+/** @purity pure */
+function countsByKey(found: readonly { readonly key: string }[]): ReadonlyMap<string, number> {
+  const counts = new Map<string, number>()
+  for (const one of found) counts.set(one.key, (counts.get(one.key) ?? 0) + 1)
+  return counts
+}
+
+/** @purity pure */
+function beyondHeld<T extends { readonly key: string }>(found: readonly T[], held: ReadonlyMap<string, number>): readonly T[] {
+  const seen = new Map<string, number>()
+  const beyond: T[] = []
+  for (const one of found) {
+    const count = (seen.get(one.key) ?? 0) + 1
+    seen.set(one.key, count)
+    if (count > (held.get(one.key) ?? 0)) beyond.push(one)
+  }
+  return beyond
+}
+
+const UNREADABLE_DATE_ROW = 'IV-14' as const
 
 // Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, CV-3
 /** @purity pure */

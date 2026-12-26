@@ -513,7 +513,7 @@ export function scrollingTaskGroupsOf(layout: ScheduleLayout): readonly TaskGrou
 
 /** @purity pure */
 export function scrollAreaTopOf(context: InputContext): number {
-  return context.layout.scrollAreaY ?? context.regions.taskGroupArea.y
+  return context.layout.scrollAreaY ?? context.regions.taskGroupLanes.y
 }
 
 /** @purity pure */
@@ -688,7 +688,7 @@ export function panTo(context: InputContext, dx: number, dy: number): Translated
 
 /** @purity pure */
 export function scrolledAnchor(context: InputContext, dx: number, dy: number): ScrollAnchor {
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   return {
     ...dayAnchorAt(context, area.x + dx),
     ...taskGroupAnchorAt(context, area.y + dy),
@@ -702,14 +702,14 @@ export function rememberedActualIn(context: InputContext, taskUid: number): Reme
 }
 
 /** @purity pure */
-export function isOnTaskGroupArea(context: InputContext, x: number, y: number): boolean {
-  return regionAtPointer(context.regions, x, y) === 'taskGroupArea'
+export function isOnTaskGroupLanes(context: InputContext, x: number, y: number): boolean {
+  return regionAtPointer(context.regions, x, y) === 'taskGroupLanes'
 }
 
 // Spec: IMPS-1491
 /** @purity pure */
-export function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean {
-  return isOnTaskGroupArea(context, press.at.x, press.at.y)
+export function isPressedOnTaskGroupLanes(context: InputContext, press: Pick<PointerPress, 'at'>): boolean {
+  return isOnTaskGroupLanes(context, press.at.x, press.at.y)
 }
 
 const COPY_DRAG_GRABS: readonly string[] = ['GA-9', 'GA-14', 'GA-15']
@@ -824,16 +824,16 @@ export const ENTRY = {
   interactionRecord: 'IC-76',
   closeSurface: 'IC-52',
   paletteGrabBand: 'IC-53',
-  taskGroupExpanderOpen: 'IC-58',
-  taskGroupExpanderClose: 'IC-59',
-  taskGroupExpanderCloseBelow: 'IC-77',
-  taskGroupExpanderOpenOneLevel: 'IC-90',
+  expandBelowButton: 'IC-58',
+  collapseButton: 'IC-59',
+  collapseBelowButton: 'IC-77',
+  expandOneLevelButton: 'IC-90',
   taskGroupAddChild: 'IC-91',
   taskGroupExpanderOpenAll: 'IC-74',
   taskGroupExpanderCloseAll: 'IC-78',
   taskGroupExpanderOpenLevelZero: 'IC-92',
   taskGroupAddTopTaskGroup: 'IC-93',
-  taskGroupPin: 'IC-60',
+  pinButton: 'IC-60',
   taskGroupDelete: 'IC-82',
   taskGroupDeleteAll: 'IC-106',
   resourceList: 'IC-62',
@@ -1021,7 +1021,7 @@ function isOnTheChart(context: InputContext, input: PointerInput): boolean {
   // not what PE-0 asks for -- the row that names text selection, not the browser's own menus.
   if (at.button === 'right') return false
   const region = regionAtPointer(context.regions, at.x, at.y)
-  return region === 'taskGroupArea' || region === 'timeRuler'
+  return region === 'taskGroupLanes' || region === 'timeRuler'
 }
 
 // Spec: PE-0
@@ -1054,7 +1054,7 @@ function pointerDownAssignment(input: PointerInput, context: InputContext): Tran
   if (input.button === 'right') return UNASSIGNED
   const press = context.pressed
   if (press !== null && press.on !== null) return CONSUMED_ELSEWHERE
-  return isOnTaskGroupArea(context, input.x, input.y) ? CONSUMED_ELSEWHERE : UNASSIGNED
+  return isOnTaskGroupLanes(context, input.x, input.y) ? CONSUMED_ELSEWHERE : UNASSIGNED
 }
 
 // Spec: T-023a, IN-1
@@ -1081,7 +1081,7 @@ function pointerAssignment(input: PointerInput, context: InputContext): Translat
   if (press.on !== null) return commandFromEntry(input, press, context)
   // Trap: judge the region only for a press with no hit; judged by coordinates, AS-1's double
   // click on an assignee label is lost.
-  if (press.hit === null && !isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
+  if (press.hit === null && !isPressedOnTaskGroupLanes(context, press)) return UNASSIGNED
 
   switch (pressedRowOf(press, context)) {
     case 'PTD-7': return copyDragWrite(context, press, input)
@@ -1124,7 +1124,7 @@ export function isLandingMarkKeptBy(
   if (press === null) return false
   const on = press.on
   // Trap: the Task Group Lanes test matches pointerAssignment; a PTD-1 press elsewhere pans nothing.
-  if (on === null) return press.pressRow === 'PTD-1' && regionAtPointer(regions, input.x, input.y) === 'taskGroupArea'
+  if (on === null) return press.pressRow === 'PTD-1' && regionAtPointer(regions, input.x, input.y) === 'taskGroupLanes'
   if (on.scrollbarAxis !== undefined) return true
   return on.entry !== null && VIEW_SCALE_ENTRIES.includes(on.entry)
 }
@@ -1154,7 +1154,7 @@ function panFollow(input: PointerInput, context: InputContext): TranslatedInput 
   if (press.on !== null) return UNASSIGNED
   if (press.pressRow !== 'PTD-1') return UNASSIGNED
   // Trap: the same Task Group Lanes test as pointerAssignment's release; a Time Ruler press pans nothing (IMPS-1491).
-  if (!isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
+  if (!isPressedOnTaskGroupLanes(context, press)) return UNASSIGNED
   // Trap: without followedTo the caller records no piece, so travels from the press add up.
   if (press.followedTo === undefined) return UNASSIGNED
   // Why: a write per move, not a preview settled on release: the anchor is read from the

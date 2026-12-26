@@ -381,15 +381,15 @@ const REGIONS: ScreenRegions = (() => {
   const padding = SETTINGS_CONSTANTS.canvasPadding
   const barThickness = 8
   const canvas = rect(0, headerHeight, width, height - headerHeight)
-  const taskGroupAreaWidth = canvas.width - padding - titleWidth - propertiesWidth - barThickness
-  const taskGroupAreaHeight = canvas.height - rulerHeightPx - padding - barThickness
+  const taskGroupLanesWidth = canvas.width - padding - titleWidth - propertiesWidth - barThickness
+  const taskGroupLanesHeight = canvas.height - rulerHeightPx - padding - barThickness
   return {
     appHeader: rect(0, 0, width, headerHeight),
     scheduleCanvas: canvas,
     taskGroupPanel: rect(canvas.x, canvas.y, titleWidth, canvas.height),
-    timeRuler: rect(canvas.x + titleWidth, canvas.y, taskGroupAreaWidth, rulerHeightPx),
+    timeRuler: rect(canvas.x + titleWidth, canvas.y, taskGroupLanesWidth, rulerHeightPx),
     propertiesPanel: rect(canvas.x + canvas.width - propertiesWidth, canvas.y, propertiesWidth, canvas.height),
-    taskGroupArea: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, taskGroupAreaWidth, taskGroupAreaHeight),
+    taskGroupLanes: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, taskGroupLanesWidth, taskGroupLanesHeight),
   }
 })()
 
@@ -1706,7 +1706,7 @@ const RESTING_ON_A_STARTED_TASK = frameWith({
     })),
   },
   readings: sessionWith({
-    pointer: { x: REGIONS.taskGroupArea.x + REGIONS.taskGroupArea.width / 2, y: REGIONS.taskGroupArea.y + REGIONS.taskGroupArea.height / 2 },
+    pointer: { x: REGIONS.taskGroupLanes.x + REGIONS.taskGroupLanes.width / 2, y: REGIONS.taskGroupLanes.y + REGIONS.taskGroupLanes.height / 2 },
     pointerRestedMs: SETTINGS_CONSTANTS.taskHintDelayMs,
     hintHolderUnderPointer: { kind: 'task', taskUid: THE_TASK },
   }),
@@ -1935,8 +1935,8 @@ for (const entry of GENERATED['dualCursorReadout'] ?? []) {
       root: rootWith({ currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } }),
       readings: sessionWith({
         pointer: {
-          x: REGIONS.taskGroupArea.x + REGIONS.taskGroupArea.width / 2,
-          y: REGIONS.taskGroupArea.y + REGIONS.taskGroupArea.height / 2,
+          x: REGIONS.taskGroupLanes.x + REGIONS.taskGroupLanes.width / 2,
+          y: REGIONS.taskGroupLanes.y + REGIONS.taskGroupLanes.height / 2,
         },
       }),
     }),

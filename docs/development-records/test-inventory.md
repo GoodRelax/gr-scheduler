@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 572 | 7301 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 575 | 7334 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 300 | 5174 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1115 | 14059 | 13 | 1 | 14 | 7 |
+| **all** | | | 1118 | 14092 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -714,6 +714,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-915-rs-105-pv-1-imps-738-startup-notice-actual-start-and-four-zones.test.ts` | 6 | FR-065, FR-158 | - | T-350 | NT-4, OP-6, PV-1, RS-51, RS-105, S-482, S-575 | - | - | - | - |
 | `tests/contract/cr-915-wave-b-lines-clear-of-markers-and-labels.contract.test.ts` | 13 | FR-043, FR-049, FR-080 | - | T-222, T-273 | AS-2, LP-7, RP-1, RP-4, S-34, S-302, ZO-3 | - | - | - | - |
 | `tests/contract/cr-916-grs-relay-reconnects-within-a-minute-and-names-the-ai.contract.test.ts` | 24 | - | VT-2 | T-286 | AG-12, ED-2, NT-3, RS-90, RS-105, RS-106, RS-107 | - | - | - | - |
+| `tests/contract/cr-918-imps-764-a-zoned-date-time-from-mspdi.test.ts` | 12 | FR-021 | - | - | EX-4 | - | - | - | - |
 | `tests/contract/cr-918-w2-a-saved-document-opens-after-the-settings-names-change.contract.test.ts` | 5 | - | - | - | K-67, K-77, K-83, K-84, K-110, K-122, K-123, K-141, K-142, K-144, K-145 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
@@ -872,6 +873,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/if-7-snapshot-source.test.ts` | 14 | FR-025, FR-028, FR-052, FR-080, NFR-002, NFR-003, NFR-011 | - | T-024, T-035, T-041, T-066, T-078, T-204 | AG-9a, AM-13, AM-14, AM-15, BO-1, CS-3, IF-6, IF-7, IF-8, IO-3, MK-13, MN-6, PI-9, S-81, S-95, S-99h, S-217, WY-2 | - | - | - | - |
 | `tests/contract/ix-4-ep-1-the-exported-height-is-whole-and-the-title-stays-inside.test.ts` | 6 | FR-025, FR-080 | - | T-076, T-241 | EP-1, IX-1, IX-2, IX-4, IX-5, IX-9, NS-3, PI-21, S-81, S-217, S-225 | - | - | - | - |
 | `tests/contract/jdg-2414-hm-3a-is-measured-at-each-command.contract.test.ts` | 15 | - | - | T-233 | AG-3, AG-5, AG-9a, AM-7, CM-73, HF-15, HM-3, HM-3a, QN-16, S-125 | - | - | - | - |
+| `tests/contract/jdg-320-a-comment-box-with-an-unreadable-date-stands-at-the-start-date.contract.test.ts` | 6 | FR-054 | - | - | IV-14 | - | - | - | - |
+| `tests/contract/jdg-3261-a-command-date-is-the-grs-json-form-and-the-saved-file-opens-again.contract.test.ts` | 15 | - | - | T-108 | CM-111, IV-14, WT-6, WT-7 | - | - | - | - |
 | `tests/contract/mspdi-xsd-local-only.test.ts` | 2 | - | - | - | - | - | - | - | - |
 | `tests/contract/pnd-318-ga-20-resume-without-stop.test.ts` | 3 | - | - | T-245 | GA-20, GO-10, S-63 | - | - | - | - |
 | `tests/contract/rvf-63-64-70-the-relay-logs-by-level-cuts-the-key-and-caps-what-it-holds.contract.test.ts` | 15 | FR-150 | - | - | AG-6, AG-12 | - | - | - | - |

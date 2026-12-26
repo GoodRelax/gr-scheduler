@@ -72,7 +72,7 @@ const ZOOM = {
 // Why: the folded setTaskName is editTask with the name.
 const RENAME = { type: kindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name: 'w3-t5 renamed' } } as unknown as DocumentCommand
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 

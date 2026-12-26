@@ -705,7 +705,7 @@ export function dualCursorReadoutOf(
   const pointer = readings.pointer
   if (pointer === null || !isDualCursorOn(session)) return null
   const region = regionAtPointer(regions, pointer.x, pointer.y)
-  if (region !== 'taskGroupArea' && region !== 'timeRuler') return null
+  if (region !== 'taskGroupLanes' && region !== 'timeRuler') return null
   const language = displayLanguageOf(session)
   const { cursorADate, cursorBDate } = readoutInstants(regions, settings, session, pointer.x)
   const toView = cursorViewOf(settings, dataRegion)
@@ -736,7 +736,7 @@ export function guideCursorLabelOf(
 ): GuideCursorLabel | null {
   const pointer = readings.pointer
   if (pointer === null || session.screen.guideCursorMode === GUIDE_CURSOR_NONE) return null
-  if (isDualCursorOn(session) || regionAtPointer(regions, pointer.x, pointer.y) !== 'taskGroupArea') return null
+  if (isDualCursorOn(session) || regionAtPointer(regions, pointer.x, pointer.y) !== 'taskGroupLanes') return null
   if (tooltips.some((one) => one.at !== undefined)) return null
   const axis = timeAxisOf(settings, regions)
   const instant = cursorInstantAtX(axis, pointer.x, settings)

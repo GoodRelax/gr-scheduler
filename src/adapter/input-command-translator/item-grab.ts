@@ -12,7 +12,6 @@ import {
   MINUTES_PER_CALENDAR_DAY,
   planActualState,
   taskByUid,
-  textOfDayStart,
   textOfFinishSide,
   textOfInstant,
   textOfStartSide,
@@ -268,7 +267,7 @@ function continuationSend(context: InputContext, item: Hit['item']): TranslatedI
   }
   const isDownOut = far.foldedRowId !== null || far.undrawnTaskGroupDepth !== null || !far.isDownInTaskGroupPlace
   const sent =
-    far.isAcrossInTaskGroupArea && !isDownOut
+    far.isAcrossInTaskGroupLanes && !isDownOut
       ? CONSUMED_ELSEWHERE
       : changedInOrder([farTaskGroupRevealWrites(context, far.foldedRowId), farEndSendWrites(context, far, isDownOut)])
   return { ...sent, landingMarked }
@@ -289,10 +288,10 @@ function farEndSendWrites(
   isDownOut: boolean,
 ): readonly DocumentCommand[] {
   const held = heldScrollAnchorOf(settingsOf(context.document))
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   const isSeated = isPlaceNamed(context.document.scheduleData, held.scrollDate, held.scrollTaskGroupId)
   const kept = isSeated ? held : scrolledAnchor(context, 0, 0)
-  const across = far.isAcrossInTaskGroupArea ? kept : dayAnchorAt(context, far.middleX - area.width / 2)
+  const across = far.isAcrossInTaskGroupLanes ? kept : dayAnchorAt(context, far.middleX - area.width / 2)
   const to: ScrollAnchor = {
     scrollDate: across.scrollDate,
     scrollDateFraction: across.scrollDateFraction,
@@ -629,14 +628,7 @@ function freePointOf(box: CommentBox): FreePoint | null {
   return box.leaderTarget.type === 'freePoint' ? box.leaderTarget : null
 }
 
-// Spec: IMPS-830
-// Why: a free point with no readable date stands at the document's start date, as commentGeometry draws it.
-/** @purity pure */
-function stoodDayOf(context: InputContext, free: FreePoint): CalendarDay | null {
-  return dayOf(free.dateTime) ?? dayOf(context.document.scheduleData.project?.startDate)
-}
-
-// Spec: PE-1, SL-7, FR-019, CM-109
+// Spec: PE-1, SL-7, FR-019, CM-109, IMPS-830
 // Why: the leader alone: the body stands off it (bodyOffsetPx), so it rides along with the moved point.
 /** @purity pure */
 function commentBoxShiftWrite(
@@ -648,17 +640,23 @@ function commentBoxShiftWrite(
 ): DocumentCommand | null {
   const free = freePointOf(box)
   if (free === null) return null
-  const stood = stoodDayOf(context, free)
-  if (stood === null) return null
+  const stoodAt = instantOf(free.dateTime) ?? drawnFreeInstantOf(context, box)
+  if (stoodAt === null) return null
   const at = drawnTaskGroupIndexOf(taskGroups, free.taskGroupId)
   const landed = at === null ? undefined : taskGroups[at + crossed]
   const taskGroupId = landed === undefined ? free.taskGroupId : landed.taskGroupId
   if (days === 0 && taskGroupId === free.taskGroupId) return null
-  const stoodAt = instantOf(free.dateTime) ?? instantOf(textOfDayStart(stood)) ?? 0
   const dateTime = days === 0 ? free.dateTime : textOfInstant(stoodAt + days * MINUTES_PER_CALENDAR_DAY)
   return { type: 'editCommentBox', commentBoxId: box.id, set: { leaderTarget: { ...free, dateTime, taskGroupId } } }
 }
 
+// Why: an unreadable date moves from where commentAnchorPointOf draws it (IMPS-830), so both read one formula.
+/** @purity pure */
+function drawnFreeInstantOf(context: InputContext, box: CommentBox): number | null {
+  const around = { schedule: context.document.scheduleData, layout: context.layout, snaps: [] }
+  const stood = commentAnchorPointOf(around, box)
+  return stood === null ? null : snappedInstantAtX(context.layout, stood.x, 1)
+}
 
 /** @purity pure */
 function draggedDayCount(context: InputContext, press: PointerPress, release: PointerInput): number {

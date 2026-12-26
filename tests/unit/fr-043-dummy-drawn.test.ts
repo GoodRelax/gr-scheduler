@@ -993,10 +993,10 @@ const shellPictures = (schedule: ScheduleData): TwoPictures => {
     geometry: frame.geometry,
     ratio: SETTINGS_CONSTANTS.exportCanvas.width / SCREEN.width,
     lanes: {
-      x0: frame.regions.taskGroupArea.x,
-      y0: frame.regions.taskGroupArea.y,
-      x1: frame.regions.taskGroupArea.x + frame.regions.taskGroupArea.width,
-      y1: frame.regions.taskGroupArea.y + frame.regions.taskGroupArea.height,
+      x0: frame.regions.taskGroupLanes.x,
+      y0: frame.regions.taskGroupLanes.y,
+      x1: frame.regions.taskGroupLanes.x + frame.regions.taskGroupLanes.width,
+      y1: frame.regions.taskGroupLanes.y + frame.regions.taskGroupLanes.height,
     },
   }
 }

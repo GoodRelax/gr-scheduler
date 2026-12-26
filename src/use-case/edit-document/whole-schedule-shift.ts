@@ -31,7 +31,7 @@ import {
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { Document } from '../../entity/document-model/document/document'
 import type { EditResult, Refusal } from './edit-document'
-import { acceptedEdit, listsOf, refusedEdit, reject, withScheduleData } from './edit-document'
+import { acceptedEdit, isCommandDay, listsOf, refusedEdit, reject, withScheduleData } from './edit-document'
 import { isAcceptedDay, isInsideWorkingTime, projectSideOf } from './edit-project'
 
 // <generated -- do not edit by hand>
@@ -196,7 +196,7 @@ type ShiftPlan = { readonly shift: WorkingDayShift | null; readonly currentStart
 // Spec: WH-1, WH-2, WH-3, WH-9
 /** @purity pure */
 function shiftPlanOf(document: Document, newStartDay: string): ShiftPlan {
-  const newStart = dayOf(newStartDay)
+  const newStart = isCommandDay(newStartDay) ? dayOf(newStartDay) : null
   if (newStart === null) return { refusal: reject(COMMAND_ROW, 'FR-159', `not a date: ${newStartDay}`) }
   if (!isAcceptedDay(newStart)) return { refusal: reject(COMMAND_ROW, 'IV-14', `the new start day leaves the accepted days: ${newStartDay}`) }
   const currentStart = earliestPlanStartDayOf(listsOf(document.scheduleData).tasks)

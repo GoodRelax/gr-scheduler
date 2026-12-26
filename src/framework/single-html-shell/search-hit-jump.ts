@@ -94,8 +94,8 @@ export function jumpToSearchHit(hands: FrameLoopHands, cell: SearchJumpCell | nu
   hands.sendToSession(SEARCH_HIT_JUMPED, frame)
   const document = hands.readHeld().document
   const hit = searchHitOf(document.scheduleData, cell)
-  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupArea, hit.taskGroupId)
-  const reach = searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupArea, cell)
+  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupLanes, hit.taskGroupId)
+  const reach = searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupLanes, cell)
   const plan = searchJumpWrites(document, cell, hasRoom, reach)
   const writes = [...viewWrites, ...searchJumpCommands(plan, frame.unstoredZoom)]
   if (writes.length > 0) hands.writeDocument(writes, frame)
@@ -118,8 +118,8 @@ function jumpLandingOf(cell: NonNullable<ScreenPart['searchJumpTarget']>) {
 function landJump(hands: FrameLoopHands, owed: OwedJump, frame: FrameValues): boolean {
   const { target, isPlacedAgain } = owed
   const document = hands.readHeld().document
-  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupArea, searchHitOf(document.scheduleData, target).taskGroupId)
-  const plan = searchJumpWrites(document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupArea, target))
+  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupLanes, searchHitOf(document.scheduleData, target).taskGroupId)
+  const plan = searchJumpWrites(document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupLanes, target))
   if (plan.isBlockedByPinnedTaskGroups) return false
   const placedAgain = isPlacedAgain ? searchJumpCommands({ ...plan, showModeWrites: [] }, frame.unstoredZoom) : []
   if (placedAgain.length > 0) hands.writeDocument(placedAgain, frame)
@@ -164,7 +164,7 @@ export function owedJumpHolder(ask: () => void): JumpLandingHold {
       const mark = screen.currentLandingMarkDisplayState
       if (mark.kind !== 'shown' || mark.landedBy !== 'jump') return undefined
       const ring = jumpLandingRingOf(layout, geometry, mark.landedTarget)
-      return ring === null ? undefined : { ...ring, within: regions.taskGroupArea, landing: landings }
+      return ring === null ? undefined : { ...ring, within: regions.taskGroupLanes, landing: landings }
     },
   }
 }

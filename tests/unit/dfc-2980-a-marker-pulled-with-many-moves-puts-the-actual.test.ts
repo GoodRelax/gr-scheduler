@@ -157,7 +157,7 @@ interface Pull {
 /** @purity non-pure */
 function pull(one: Stage, uid: number, stepPx: number, releaseDay: string): Pull {
   const frame = frameOf(one.loop)
-  const pressedAt = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupArea), 'GA-18')
+  const pressedAt = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), 'GA-18')
   const releaseX = xOfDay(one.loop, releaseDay)
   const planStart = dayPart(taskIn(one.loop, uid).start)
   const direction = releaseX >= pressedAt.x ? 1 : -1
@@ -276,7 +276,7 @@ describe('PE-10 -- a marker anywhere else does nothing when pulled, however many
     const before = structuredClone(taskIn(built.loop, uid))
     const unpressed = structuredClone(drawnTask(built.loop, uid))
     const frame = frameOf(built.loop)
-    const pressedAt = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupArea), 'GA-18')
+    const pressedAt = pointAnswering(scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes), 'GA-18')
     const releaseX = xOfDay(built.loop, april(28))
     expect(unpressed.marker, 'premise: the task draws a marker').not.toBeNull()
     built.send(pointer('down', pressedAt.x, pressedAt.y))

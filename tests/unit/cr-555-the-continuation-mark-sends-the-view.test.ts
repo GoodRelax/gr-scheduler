@@ -137,7 +137,7 @@ interface SceneSpec {
 interface Scene {
   readonly spec: SceneSpec
   readonly settings: Loose
-  readonly taskGroupArea: Rect
+  readonly taskGroupLanes: Rect
   readonly placements: readonly Placement[]
   readonly lines: readonly Line[]
   readonly context: InputContext
@@ -218,7 +218,7 @@ const sceneOf = (spec: SceneSpec, override: Loose = {}): Scene => {
   return {
     spec,
     settings,
-    taskGroupArea: (regions as unknown as { readonly taskGroupArea: Rect }).taskGroupArea,
+    taskGroupLanes: (regions as unknown as { readonly taskGroupLanes: Rect }).taskGroupLanes,
     placements: (layout as unknown as { readonly placements: readonly Placement[] }).placements,
     lines: geometry.dependencies as unknown as readonly Line[],
     context,
@@ -325,7 +325,7 @@ const rowsOf = (scene: Scene): readonly Row[] =>
 // with the fraction of it scrolled past (S-176, 0 or more and under 1 per OP-10a).
 const topTaskGroupOf = (scene: Scene): { readonly taskGroupId: string; readonly offset: number } | undefined => {
   const band = (scene.context.layout as unknown as { readonly pinnedBandHeight?: number }).pinnedBandHeight ?? 0
-  const edge = scene.taskGroupArea.y + band
+  const edge = scene.taskGroupLanes.y + band
   const row = rowsOf(scene).find((one) => one.isPinned !== true && one.y <= edge && edge < one.y + one.height)
   return row === undefined ? undefined : { taskGroupId: row.taskGroupId, offset: (edge - row.y) / row.height }
 }
@@ -438,7 +438,7 @@ describe(`EL-11 -- ${EL_11_SEND}`, () => {
       expect(line.continuation?.farUid, 'premise: the mark leads to the far end').toBe(far)
       const before = placementOf(scene, far)!
       expect(
-        before.x + before.width <= scene.taskGroupArea.x || before.x >= scene.taskGroupArea.x + scene.taskGroupArea.width,
+        before.x + before.width <= scene.taskGroupLanes.x || before.x >= scene.taskGroupLanes.x + scene.taskGroupLanes.width,
         'premise: the far end lies wholly outside the Task Group Lanes across',
       ).toBe(true)
       const { press, out } = clickOnce(scene, markOf(scene, pair[0], pair[1]))
@@ -451,7 +451,7 @@ describe(`EL-11 -- ${EL_11_SEND}`, () => {
       const moved = placementOf(after, far)
       expect(moved, 'the far end is laid out after the send').toBeDefined()
       const mid = moved!.x + moved!.width / 2
-      expect(mid, EL_11_SEND).toBeCloseTo(after.taskGroupArea.x + after.taskGroupArea.width / 2, 2)
+      expect(mid, EL_11_SEND).toBeCloseTo(after.taskGroupLanes.x + after.taskGroupLanes.width / 2, 2)
     })
 
     // Why: the scene stores no task group (S-78 null), so "not sent down" is read off the picture, not off the stored
@@ -490,7 +490,7 @@ describe(`EL-11 -- ${EL_11_SEND}`, () => {
     expect(scroll!['scrollTaskGroupId'], EL_12_PINNED).toBe(heldOf(scene)['scrollTaskGroupId'])
     expect(scroll!['scrollTaskGroupFraction'], EL_12_PINNED).toBe(heldOf(scene)['scrollTaskGroupFraction'])
     const moved = placementOf(sceneAfter(scene, writes), 2)!
-    expect(moved.x + moved.width / 2, EL_11_SEND).toBeCloseTo(scene.taskGroupArea.x + scene.taskGroupArea.width / 2, 2)
+    expect(moved.x + moved.width / 2, EL_11_SEND).toBeCloseTo(scene.taskGroupLanes.x + scene.taskGroupLanes.width / 2, 2)
   })
 })
 
@@ -517,7 +517,7 @@ describe(`EL-12 -- ${EL_12_SEND}`, () => {
       const scene = make()
       const far = placementOf(scene, 2)!
       expect(
-        within(far.x, far.x + far.width, scene.taskGroupArea.x, scene.taskGroupArea.x + scene.taskGroupArea.width),
+        within(far.x, far.x + far.width, scene.taskGroupLanes.x, scene.taskGroupLanes.x + scene.taskGroupLanes.width),
         'premise: Task 2 lies inside the Task Group Lanes across',
       ).toBe(true)
       const scroll = onlyOf(writesOf(clickOnce(scene, markOf(scene, 1, 2)).out), SET_SCROLL)

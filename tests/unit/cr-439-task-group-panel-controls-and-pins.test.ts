@@ -101,7 +101,7 @@ function title(taskGroupId: string, top: number, over: Partial<TaskGroupTitle> =
     label: `task group ${taskGroupId}`,
     wholeLabel: `task group ${taskGroupId}`,
     isLabelTruncated: false,
-    expander: { canOpen: true, canClose: true, canCloseBelow: true },
+    taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: true },
     canOpenOneLevel: true,
     canAddChildTaskGroup: true,
     isPinned: false,
@@ -145,7 +145,7 @@ const taskGroupNode = (built: Stage, taskGroupId: string): FakeElement[] =>
 
 const PINNED = title('g-pinned', 40, { isPinned: true, foldedTaskGroupCount: 4 })
 const PLAIN = title('g-plain', 70, {
-  expander: { canOpen: false, canClose: true, canCloseBelow: true },
+  taskGroupButtons: { canOpen: false, canClose: true, canCloseBelow: true },
 })
 
 describe('CR-439 Task Group Panel -- the clauses still stand', () => {

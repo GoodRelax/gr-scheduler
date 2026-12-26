@@ -268,7 +268,7 @@ interface Scene {
   readonly settings: Loose
   readonly schedule: Loose
   readonly document: Document
-  readonly regions: { readonly taskGroupArea: Rect }
+  readonly regions: { readonly taskGroupLanes: Rect }
   readonly layout: { readonly placements: readonly Placement[]; readonly pxPerDay: number; readonly pinnedBandHeight?: number }
   readonly geometry: { readonly commentBoxes: readonly { readonly id: string; readonly body: Rect }[] }
   readonly selection: Selection
@@ -328,7 +328,7 @@ const withLeftEdgeDay = (fields: Loose, leftEdgeDay: string): Loose => ({ scroll
 function jump(spec: SceneSpec, target: SearchJumpTarget, start: Loose = {}, revealed: SceneSpec = spec): Landed {
   const before = sceneOf(spec, start)
   const picture = sceneOf(revealed, start)
-  const reach = searchJumpReachOf(picture.layout as never, picture.geometry as never, picture.regions.taskGroupArea as never, target)
+  const reach = searchJumpReachOf(picture.layout as never, picture.geometry as never, picture.regions.taskGroupLanes as never, target)
   const plan = searchJumpWrites(before.document, target, true, reach)
   return { plan, before, after: sceneOf(revealed, { ...start, ...scrollFieldsOf(plan) }) }
 }
@@ -344,8 +344,8 @@ const middleOfBox = (scene: Scene, id: string): { readonly x: number; readonly y
   return { x: found.body.x + found.body.width / 2, y: found.body.y + found.body.height / 2 }
 }
 
-const areaMiddleX = (scene: Scene): number => scene.regions.taskGroupArea.x + scene.regions.taskGroupArea.width / 2
-const wantedMiddleY = (scene: Scene): number => scene.regions.taskGroupArea.y + scene.regions.taskGroupArea.height * S_554
+const areaMiddleX = (scene: Scene): number => scene.regions.taskGroupLanes.x + scene.regions.taskGroupLanes.width / 2
+const wantedMiddleY = (scene: Scene): number => scene.regions.taskGroupLanes.y + scene.regions.taskGroupLanes.height * S_554
 
 const FAR = { leftEdgeDay: iso(300), topEdgeTaskGroupId: 'g25', topEdgeTaskGroupOffsetPercent: 40, leftEdgeDayOffsetPercent: 30 }
 const FAR_START = placeAt(FAR.leftEdgeDay, FAR.topEdgeTaskGroupId, FAR.topEdgeTaskGroupOffsetPercent, FAR.leftEdgeDayOffsetPercent)
@@ -375,7 +375,7 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
     const { after } = jump(pinned, TASK(15), FAR_START)
     const band = after.layout.pinnedBandHeight ?? 0
     expect(band, 'premise: the pinned band takes room').toBeGreaterThan(0)
-    const area = after.regions.taskGroupArea
+    const area = after.regions.taskGroupLanes
     const wanted = area.y + band + (area.height - band) * S_554
     expect(Math.abs(middleOfTask(after, 15).y - wanted), SJ_5_MIDDLE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
@@ -458,7 +458,7 @@ describe(`T-332 SJ-5 -- ${SJ_5_FIRST}`, () => {
 })
 
 describe(`T-332 SJ-6 -- ${SJ_6_WIDE}`, () => {
-  const areaWidth = sceneOf(LONG_LIST).regions.taskGroupArea.width
+  const areaWidth = sceneOf(LONG_LIST).regions.taskGroupLanes.width
   const pxPerDay = sceneOf(LONG_LIST).layout.pxPerDay
   const daysFor = (px: number): number => Math.round(px / pxPerDay)
   const withWidth = (days: number, extra: Partial<SceneSpec> = {}): SceneSpec => ({
@@ -479,7 +479,7 @@ describe(`T-332 SJ-6 -- ${SJ_6_WIDE}`, () => {
     const { after } = jump(spec, TASK(15), FAR_START)
     const placed = placementOf(after, 15)
     expect(placed.width, 'premise: the shape is wider than the limit').toBeGreaterThan(areaWidth - 2 * S_428)
-    expect(Math.abs(placed.x - (after.regions.taskGroupArea.x + S_428)), SJ_6_WIDE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
+    expect(Math.abs(placed.x - (after.regions.taskGroupLanes.x + S_428)), SJ_6_WIDE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     expect(Math.abs(middleOfTask(after, 15).y - wantedMiddleY(after)), 'SJ-5 still holds for a wide shape').toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 
@@ -494,7 +494,7 @@ describe(`T-332 SJ-6 -- ${SJ_6_WIDE}`, () => {
     const { after } = jump({ ...spec, tasks: withLabel }, TASK(15), FAR_START)
     const placed = placementOf(after, 15)
     expect(placed.occupiedX0, 'premise: the label hangs left of the date (OC-2)').toBeLessThan(placed.x - 1)
-    expect(Math.abs(placed.occupiedX0 - (after.regions.taskGroupArea.x + S_428)), SJ_6_OCCUPANCY).toBeLessThanOrEqual(WITHIN_A_PIXEL)
+    expect(Math.abs(placed.occupiedX0 - (after.regions.taskGroupLanes.x + S_428)), SJ_6_OCCUPANCY).toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 })
 
@@ -639,7 +639,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_RING}`, () => {
   })
 
   it(`${SJ_10_INSIDE}: the ring is clipped to the ground the task figures are clipped to, which starts at the Task Group Lanes's top left and spans its height`, () => {
-    const area = scene.regions.taskGroupArea
+    const area = scene.regions.taskGroupLanes
     const clipOf = (marker: string): string | null => {
       const before = svg.slice(0, svg.indexOf(marker))
       return [...before.matchAll(/<g clip-path="url\(#([^)]+)\)">/g)].pop()?.[1] ?? null
@@ -911,7 +911,7 @@ const shellOf = (document: Document): Shell => {
       drain()
     },
     svg: () => shown,
-    area: () => frame().regions.taskGroupArea as unknown as Rect,
+    area: () => frame().regions.taskGroupLanes as unknown as Rect,
     placements: () => (frame().layout as unknown as { readonly placements: readonly Placement[] }).placements,
     document: () => loop.document(),
   }

@@ -330,7 +330,7 @@ const sceneOf = (wish: SceneWish): Scene => {
   return {
     geometry,
     ratio: displayRatioAt(displayScale / 100),
-    area: (regions as unknown as { readonly taskGroupArea: Rect }).taskGroupArea,
+    area: (regions as unknown as { readonly taskGroupLanes: Rect }).taskGroupLanes,
     lines,
     drawn,
     placements: typedLayout.placements,
