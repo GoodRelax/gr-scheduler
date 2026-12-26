@@ -304,6 +304,7 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
       rasterizer: undefined,
       takeInDocument: (async () => true) as unknown as AgentApiWiring['takeInDocument'],
       shownTasks: undefined,
+      readNewTaskGroupId: () => crypto.randomUUID(),
       appShell: undefined,
       writerName: 'agent under test',
       schemaVersion: String((template as unknown as Json)['grsJsonVersion']),

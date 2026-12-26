@@ -549,6 +549,10 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     shownTasks: landingAgentHolder(parts.shownTasks.agentHolder(), parts.owedJump.owe, frameValues.read),
     delayFixLog: documentFileFlow,
     historySteps: historyStepsOf((call, expectedStamp) => replaceHeldDocumentAt(parts, call, expectedStamp)),
+    // Spec: LR-5, CM-27, BK-2
+    // Why: the id of the task group an Agent API write or step makes when it leaves none; read here, so the Adapter reads no random value (RVF-45).
+    /** @purity non-pure */
+    readNewTaskGroupId: () => crypto.randomUUID(),
     converterUrl: converterAddress(),
     // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
     /** @purity non-pure */

@@ -107,6 +107,7 @@ function wiringFor(state: State): AgentApiWiring {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: 'cr-796 s4b reader',
     schemaVersion: String(TEMPLATE['grsJsonVersion']),

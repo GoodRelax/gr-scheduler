@@ -211,6 +211,7 @@ function bench(parentShowMode: string, childShowMode: string): Bench {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName,
     schemaVersion: TEMPLATE['grsJsonVersion'] as string,
