@@ -10,7 +10,6 @@ import type {
   PropertyField,
   ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { ASSIGNEE_LIST_SEPARATOR } from '../../adapter/screen-renderer/screen-renderer'
 import {
   HOST_ENTER,
   NOT_STORED_PROPERTY_FIELD_SIZES,
@@ -18,7 +17,6 @@ import {
   PAINT,
   STYLE,
   anchoredEntry,
-  commandEntry,
   made,
 } from './dom-screen-surface'
 import { colorFieldElements, colorRowNameBasis, forgetClosedCustomColor, forgetCustomColor, swatchFieldElements } from './color-field-drawing'
@@ -26,19 +24,16 @@ import {
   type FieldMarks,
   type TextEntryControl,
   FIELD_ROW_ATTRIBUTE,
-  HOST_CHANGE,
-  HOST_CLICK,
   SETTLED_AS_ONE_ATTRIBUTE,
   commitOnPress,
-  fieldIdentityOf,
-  isEnterTyped,
   letGoOnChange,
-  markChosen,
 } from './field-editing'
+import { assigneeDropdownElements } from './assignee-choice-drawing'
+import { twoLineChoiceElement } from './two-line-choice-drawing'
 
 // Spec: IMPS-30
 /** @purity pure */
-function fieldSizes(): {
+export function fieldSizes(): {
   readonly controlMinHeight: number
   readonly colorMinHeight: number
   readonly namePercent: number
@@ -86,7 +81,7 @@ function propertyWayOutStyle(): string {
   )
 }
 
-const FIELD_LINE_HEIGHT = 1.6
+export const FIELD_LINE_HEIGHT = 1.6
 
 // Spec: IMPS-33, IMPS-105
 /** @purity pure */
@@ -139,7 +134,7 @@ function propertyControlsStyle(): string {
 // Why: a date or a choice from a fixed list never shrinks below the host's own drawing of it (JDG-2046, JDG-2098):
 // the em floor alone falls short where the host raises small text to its least size.
 /** @purity pure */
-function propertyControlStyle(widthInFontSizes: number, sizing: 'fill' | 'asDate' | 'date' | 'keptChoice' = 'fill'): string {
+export function propertyControlStyle(widthInFontSizes: number, sizing: 'fill' | 'asDate' | 'date' | 'keptChoice' = 'fill'): string {
   const flex = {
     fill: 'flex:1;',
     asDate: `flex:0 1 auto;width:${widthInFontSizes}em;`,
@@ -188,7 +183,7 @@ function sizingOf(control: PropertyControl): 'fill' | 'asDate' | 'date' | 'keptC
 
 // Spec: MH-1, MH-2, PR-8, IN-3
 /** @purity non-pure */
-function markControl(drawn: HTMLElement, control: PropertyControl): void {
+export function markControl(drawn: HTMLElement, control: PropertyControl): void {
   if (control.hint !== undefined) drawn.setAttribute('title', control.hint)
   if (control.isDisabled === true) drawn.setAttribute('disabled', 'true')
 }
@@ -478,282 +473,6 @@ function pressElement(host: Document, row: string, control: PropertyControl, wor
   return entry
 }
 
-// Why: the open list, its narrowing and order outlive the redraw after each check; the filter regains the focus.
-const openAssigneeList: { identity: string | null; typed: string; isDescending: boolean; isFilterRefocused: boolean } = {
-  identity: null,
-  typed: '',
-  isDescending: false,
-  isFilterRefocused: false,
-}
-
-type AssigneeComboOf = NonNullable<PropertyControl['assignee']>
-
-const ASSIGNEE_FIELD_ATTRIBUTE = 'data-assignee-field'
-const ASSIGNEE_LIST_ATTRIBUTE = 'data-assignee-list'
-const ASSIGNEE_PERSON_ATTRIBUTE = 'data-assignee-person'
-const ASSIGNEE_ADD_ATTRIBUTE = 'data-assignee-add'
-
-/** @purity pure */
-function assigneeListStyle(): string {
-  return (
-    `flex:1 1 100%;display:flex;flex-direction:column;border:1px solid ${PAINT.rule};` +
-    `background:${PAINT.ground};color:${PAINT.ink};`
-  )
-}
-
-// Spec: AS-5, S-607
-/** @purity pure */
-function assigneeItemsStyle(): string {
-  const height = NOT_STORED_PROPERTY_FIELD_SIZES['S-607'] * LINES_PER_CHOICE * FIELD_LINE_HEIGHT
-  return `display:flex;flex-direction:column;max-height:${height}em;overflow-y:auto;`
-}
-
-// Why: preventDefault keeps the focus where it is; stopPropagation keeps the press from settle-on-press-outside.
-/** @purity non-pure */
-function onPressHeld(element: HTMLElement, act: () => void): void {
-  element.addEventListener('pointerdown', /** @purity non-pure */ (event: Event) => {
-    event.preventDefault()
-    event.stopPropagation()
-    act()
-  })
-}
-
-// Spec: AS-5, AS-7, IC-125, IC-126
-// Why: one carrier writes, as a list choice does; the filter lets go first, or the held field stops the redraw (MH-2).
-/** @purity non-pure */
-function commitAssignee(carrier: HTMLElement, filter: HTMLInputElement, write: { readonly key: PropertyControl['key']; readonly text: string; readonly pick: AssigneePick }, marks: FieldMarks): void {
-  const isFocused = filter.ownerDocument.activeElement === filter
-  openAssigneeList.isFilterRefocused = isFocused
-  if (isFocused) filter.blur()
-  ;(carrier as HTMLButtonElement).value = write.text
-  marks.controlKeys.set(carrier, { row: carrier.getAttribute(FIELD_ROW_ATTRIBUTE) ?? '', key: write.key })
-  marks.controlPicks.set(carrier, write.pick)
-  carrier.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
-}
-
-type AssigneePick = NonNullable<ReturnType<FieldMarks['controlPicks']['get']>>
-
-/** @purity pure */
-function seatedKeyOf(control: PropertyControl, resourceUid: number | null): PropertyControl['key'] {
-  return { ...(control.key as Extract<PropertyControl['key'], { holder: 'assignment' }>), resourceUid }
-}
-
-// Spec: AS-5, AS-7, AS-10, IMPS-64
-/** @purity non-pure */
-function assigneeItemElement(
-  host: Document,
-  candidate: ReturnType<AssigneeComboOf['candidatesOf']>[number],
-  isSeated: boolean,
-  press: () => void,
-): HTMLElement {
-  // Why: a div, not a label: a label would flip its own check and raise a change of its own.
-  const item = made(host, 'div', `display:flex;align-items:center;gap:${fieldSizes().nameGap}px;cursor:default;padding:0 0.25em;`)
-  const check = made(host, 'input', 'margin:0;flex:none;pointer-events:none;')
-  check.setAttribute('type', 'checkbox')
-  check.setAttribute('tabindex', '-1')
-  ;(check as HTMLInputElement).checked = isSeated
-  const word = made(host, 'span', 'overflow-wrap:anywhere;')
-  word.textContent = candidate.word
-  item.append(check, word)
-  item.setAttribute(candidate.pick === 'add' ? ASSIGNEE_ADD_ATTRIBUTE : ASSIGNEE_PERSON_ATTRIBUTE, candidate.value)
-  onPressHeld(item, press)
-  return item
-}
-
-// Spec: AS-5, AS-7, AS-10, IC-123, IC-124
-/** @purity non-pure */
-function drawAssigneeItems(
-  host: Document,
-  items: HTMLElement,
-  control: PropertyControl,
-  combo: AssigneeComboOf,
-  send: (key: PropertyControl['key'], text: string, pick: AssigneePick) => void,
-): void {
-  const candidates = combo.candidatesOf(openAssigneeList.typed, openAssigneeList.isDescending)
-  items.replaceChildren(...candidates.map(/** @purity non-pure */ (one) => {
-    const uid = Number(one.value)
-    const isSeated = one.pick === 'candidate' && combo.seated.includes(uid)
-    return assigneeItemElement(host, one, isSeated, /** @purity non-pure */ () => {
-      if (one.pick === 'add') send(seatedKeyOf(control, null), one.value, 'add')
-      else if (isSeated) send(seatedKeyOf(control, uid), UNASSIGN_TOKEN, 'candidate')
-      else send(seatedKeyOf(control, null), one.value, 'candidate')
-    })
-  }))
-}
-
-const UNASSIGN_TOKEN = '-'
-
-// Spec: AS-5, IC-123, IC-124, IC-125, IC-126
-/** @purity non-pure */
-function assigneeHeadElement(
-  host: Document,
-  combo: AssigneeComboOf,
-  redraw: () => void,
-  sendList: (pick: 'all' | 'none') => void,
-): HTMLElement {
-  const checks = combo.checkEntries.map(/** @purity non-pure */ (item, at) => {
-    const entry = commandEntry(host, item)
-    onPressHeld(entry, () => sendList(at === 0 ? 'all' : 'none'))
-    return entry
-  })
-  const sorts = combo.sortEntries.map(/** @purity non-pure */ (item, at) => {
-    const entry = commandEntry(host, { ...item, isPressed: (at === 1) === openAssigneeList.isDescending })
-    onPressHeld(entry, /** @purity non-pure */ () => {
-      openAssigneeList.isDescending = at === 1
-      redraw()
-    })
-    return entry
-  })
-  const head = made(host, 'div', `display:flex;flex-wrap:wrap;gap:${fieldSizes().nameGap}px;`)
-  head.append(...checks, ...sorts)
-  return head
-}
-
-// Spec: AS-5, AS-8, SV-4
-/** @purity non-pure */
-function onAssigneeFilterKey(event: Event, combo: AssigneeComboOf, check: (uid: number) => void): void {
-  if (!isEnterTyped(event)) return
-  event.preventDefault()
-  event.stopPropagation()
-  const typed = openAssigneeList.typed.trim()
-  const named = combo.people.find((one) => one.name === typed)
-  if (named !== undefined && !combo.seated.includes(named.uid)) check(named.uid)
-}
-
-// Spec: AS-5, IC-125, IC-126
-/** @purity pure */
-function shownUidsOf(combo: AssigneeComboOf, isSeated: boolean): string {
-  return combo
-    .candidatesOf(openAssigneeList.typed, openAssigneeList.isDescending)
-    .filter((one) => one.pick === 'candidate' && combo.seated.includes(Number(one.value)) === isSeated)
-    .map((one) => one.value)
-    .join(ASSIGNEE_LIST_SEPARATOR)
-}
-
-// Spec: AS-5, SV-4
-/** @purity non-pure */
-function assigneeFilterOf(host: Document, row: string, control: PropertyControl, marks: FieldMarks): HTMLInputElement {
-  const filter = made(host, 'input', propertyControlStyle(control.widthInFontSizes)) as HTMLInputElement
-  filter.setAttribute('type', 'text')
-  filter.setAttribute('data-assignee-filter', row)
-  filter.value = openAssigneeList.typed
-  // Why: a text entry (T-292): while it holds the focus its keys are its own, not the single-key shortcuts.
-  marks.typedControls.add(filter)
-  marks.typedRows.set(filter, row)
-  return filter
-}
-
-// Spec: AS-5, AS-7, AS-10, IC-123, IC-124, IC-125, IC-126
-/** @purity non-pure */
-function assigneeListElement(
-  host: Document,
-  parts: { readonly row: string; readonly control: PropertyControl; readonly combo: AssigneeComboOf; readonly marks: FieldMarks },
-  filter: HTMLInputElement,
-  carrier: HTMLElement,
-): HTMLElement {
-  const { row, control, combo, marks } = parts
-  const list = made(host, 'div', assigneeListStyle())
-  list.setAttribute(ASSIGNEE_LIST_ATTRIBUTE, row)
-  const items = made(host, 'div', assigneeItemsStyle())
-  const send = (key: PropertyControl['key'], text: string, pick: AssigneePick): void =>
-    commitAssignee(carrier, filter, { key, text, pick }, marks)
-  const redraw = (): void => drawAssigneeItems(host, items, control, combo, send)
-  /** @purity non-pure */
-  const sendList = (pick: 'all' | 'none'): void => {
-    const uids = shownUidsOf(combo, pick === 'none')
-    if (uids !== '') send(seatedKeyOf(control, null), uids, pick)
-  }
-  filter.addEventListener('input', /** @purity non-pure */ () => {
-    openAssigneeList.typed = filter.value
-    redraw()
-  })
-  filter.addEventListener('keydown', (event: Event) =>
-    onAssigneeFilterKey(event, combo, (uid) => send(seatedKeyOf(control, null), String(uid), 'candidate')),
-  )
-  list.append(filter, assigneeHeadElement(host, combo, redraw, sendList), items)
-  redraw()
-  return list
-}
-
-// Spec: AS-1, AS-5, FR-059, AS-13, IMPS-63, IMPS-65
-/** @purity non-pure */
-function assigneeDropdownElements(
-  host: Document,
-  row: string,
-  control: PropertyControl,
-  combo: AssigneeComboOf,
-  typedByRow: Map<string, TextEntryControl> | null,
-  marks: FieldMarks,
-): readonly HTMLElement[] {
-  const identity = fieldIdentityOf(row, control)
-  const field = made(host, 'span', 'display:flex;flex-direction:column;flex:1 1 100%;min-width:0;')
-  field.setAttribute(ASSIGNEE_FIELD_ATTRIBUTE, row)
-  const word = made(host, 'span', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;')
-  word.textContent = combo.fieldWord
-  const shown = closedFieldOf(host, row, control, word)
-  const carrier = made(host, 'button', 'display:none;')
-  carrier.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-  const filter = assigneeFilterOf(host, row, control, marks)
-  const isOpen = (): boolean => field.querySelector(`[${ASSIGNEE_LIST_ATTRIBUTE}]`) !== null
-  /** @purity non-pure */
-  const open = (): void => {
-    if (isOpen()) return
-    if (openAssigneeList.identity !== identity) Object.assign(openAssigneeList, { typed: '', isDescending: false })
-    openAssigneeList.identity = identity
-    filter.value = openAssigneeList.typed
-    field.append(assigneeListElement(host, { row, control, combo, marks }, filter, carrier))
-    closeAssigneeOnPressElsewhere(host, field)
-  }
-  holdAssigneeFocus(filter, open, typedByRow, row)
-  field.append(shown, carrier)
-  if (openAssigneeList.identity === identity) open()
-  if (openAssigneeList.isFilterRefocused && isOpen()) refocusAssigneeFilter(filter)
-  shown.addEventListener(HOST_CLICK, () => (isOpen() ? closeAssigneeList(field) : open()))
-  return [field]
-}
-
-// Why: AS-1 focuses the row's typed entry; the filter is that entry, so its focus opens the list first.
-/** @purity non-pure */
-function holdAssigneeFocus(
-  filter: HTMLInputElement,
-  open: () => void,
-  typedByRow: Map<string, TextEntryControl> | null,
-  row: string,
-): void {
-  const focusFilter = filter.focus.bind(filter)
-  filter.focus = /** @purity non-pure */ (options?: FocusOptions): void => {
-    open()
-    focusFilter(options)
-  }
-  typedByRow?.set(row, filter)
-}
-
-/** @purity non-pure */
-function refocusAssigneeFilter(filter: HTMLInputElement): void {
-  openAssigneeList.isFilterRefocused = false
-  queueMicrotask(/** @purity non-pure */ () => {
-    if (filter.isConnected) filter.focus()
-  })
-}
-
-/** @purity non-pure */
-function closeAssigneeList(field: HTMLElement): void {
-  Object.assign(openAssigneeList, { identity: null, typed: '', isDescending: false, isFilterRefocused: false })
-  field.querySelector(`[${ASSIGNEE_LIST_ATTRIBUTE}]`)?.remove()
-}
-
-// Why: a field the panel has since redrawn lets go of the listener.
-/** @purity non-pure */
-function closeAssigneeOnPressElsewhere(host: Document, field: HTMLElement): void {
-  /** @purity non-pure */
-  const onPress = (event: Event): void => {
-    if (field.isConnected && field.contains(event.target as Node)) return
-    host.removeEventListener('pointerdown', onPress, true)
-    if (field.isConnected) closeAssigneeList(field)
-  }
-  host.addEventListener('pointerdown', onPress, true)
-}
-
 const LINK_TASK_ATTRIBUTE = 'data-link-task-uid'
 
 const UNLINKED_VALUE = ''
@@ -889,147 +608,9 @@ function controlElementsOf(host: Document, field: PropertyField, control: Proper
   return [controlElement(host, field.row, control, typedByRow, marks)]
 }
 
-type ChoiceLines = NonNullable<PropertyControl['choiceLines']>
+export type ChoiceLines = NonNullable<PropertyControl['choiceLines']>
 
-type TwoLineChoiceOf = { readonly row: string; readonly control: PropertyControl; readonly marks: FieldMarks }
-
-// Why: the one two-line choice whose list stands; the panel redraws it open until a choice or a press elsewhere.
-const openTwoLineChoice: { identity: string | null } = { identity: null }
-
-const CHOICE_MARK = '▾'
-
-const TWO_LINE_CHOICE_ATTRIBUTE = 'data-two-line-choice'
-
-const TWO_LINE_LIST_ATTRIBUTE = 'data-two-line-list'
-
-// Spec: FO-14, FO-15, FR-006
-// Why: grown from its floor, not from its longest line, so a long place wraps rather than widening the panel.
-/** @purity pure */
-function twoLineFieldStyle(control: PropertyControl): string {
-  return `display:flex;flex-direction:column;flex:1 1 ${control.widthInFontSizes}em;min-width:${control.widthInFontSizes}em;`
-}
-
-// Why: flex:none, or the list's height cap squeezes each choice and its two lines overlap the next.
-/** @purity pure */
-function twoLineEntryStyle(isChosen: boolean): string {
-  return (
-    'font:inherit;box-sizing:border-box;flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;' +
-    `gap:${fieldSizes().nameGap}px;text-align:left;min-height:${fieldSizes().controlMinHeight}px;` +
-    `background:${PAINT.ground};color:${PAINT.ink};border:1px solid ${isChosen ? PAINT.ink : PAINT.rule};`
-  )
-}
-
-const LINES_PER_CHOICE = 2
-
-// Spec: FO-14, FO-15, S-607
-/** @purity pure */
-function twoLineListStyle(): string {
-  const height = NOT_STORED_PROPERTY_FIELD_SIZES['S-607'] * LINES_PER_CHOICE * FIELD_LINE_HEIGHT
-  return `display:flex;flex-direction:column;max-height:${height}em;overflow-y:auto;border:1px solid ${PAINT.rule};`
-}
-
-/** @purity non-pure */
-function choiceLinesElement(host: Document, [head, place]: readonly [string, string]): HTMLElement {
-  const lines = made(host, 'span', 'display:flex;flex-direction:column;min-width:0;')
-  for (const [at, line] of (place === '' ? [head] : [head, place]).entries()) {
-    const shown = made(host, 'span', at === 0 ? 'white-space:nowrap;' : 'overflow-wrap:anywhere;')
-    shown.textContent = line
-    lines.append(shown)
-  }
-  return lines
-}
-
-// Spec: FO-14, FO-15, FR-156, IMPS-740
-// Why: the host's list draws one line per choice and the zone names take two, so the field draws its own:
-// a press on the field opens the list under it, a press on a choice commits it as a list choice does.
-/** @purity non-pure */
-function twoLineChoiceElement(host: Document, drawnFor: TwoLineChoiceOf, choiceLines: ChoiceLines): HTMLElement {
-  const { row, control } = drawnFor
-  const identity = fieldIdentityOf(row, control)
-  const values = control.choiceValues ?? []
-  const field = made(host, 'span', twoLineFieldStyle(control))
-  field.setAttribute(TWO_LINE_CHOICE_ATTRIBUTE, row)
-  const shown = closedFieldOf(host, row, control, choiceLinesElement(host, choiceLines[values.indexOf(control.text)] ?? [control.text, '']))
-  field.append(shown)
-  /** @purity non-pure */
-  const open = (): void => {
-    openTwoLineChoice.identity = identity
-    field.append(twoLineListElement(host, drawnFor, choiceLines))
-    closeOnPressElsewhere(host, field)
-  }
-  if (openTwoLineChoice.identity === identity) open()
-  shown.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
-    const list = field.querySelector(`[${TWO_LINE_LIST_ATTRIBUTE}]`)
-    if (list === null) open()
-    else closeTwoLineList(field)
-  })
-  return field
-}
-
-/** @purity non-pure */
-function closeTwoLineList(field: HTMLElement): void {
-  openTwoLineChoice.identity = null
-  field.querySelector(`[${TWO_LINE_LIST_ATTRIBUTE}]`)?.remove()
-}
-
-// Why: a field the panel has since redrawn lets go of the listener.
-/** @purity non-pure */
-function closeOnPressElsewhere(host: Document, field: HTMLElement): void {
-  /** @purity non-pure */
-  const onPress = (event: Event): void => {
-    const isInside = field.isConnected && field.contains(event.target as Node)
-    if (isInside) return
-    host.removeEventListener('pointerdown', onPress, true)
-    if (field.isConnected) closeTwoLineList(field)
-  }
-  host.addEventListener('pointerdown', onPress, true)
-}
-
-// Spec: FO-14, AS-5
-/** @purity non-pure */
-function closedFieldOf(host: Document, row: string, control: PropertyControl, words: HTMLElement): HTMLElement {
-  const shown = made(host, 'button', twoLineEntryStyle(false))
-  shown.setAttribute('type', 'button')
-  shown.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-  shown.setAttribute('data-field-kind', control.kind)
-  markControl(shown, control)
-  const mark = made(host, 'span', '')
-  mark.textContent = CHOICE_MARK
-  shown.append(words, mark)
-  keepFocusOff(shown)
-  return shown
-}
-
-// Why: the field and its choices take no focus, so the panel keeps redrawing (a held control stops it, MH-2).
-/** @purity non-pure */
-function keepFocusOff(entry: HTMLElement): void {
-  entry.addEventListener('mousedown', (event: Event) => event.preventDefault())
-}
-
-/** @purity non-pure */
-function twoLineListElement(host: Document, drawnFor: TwoLineChoiceOf, choiceLines: ChoiceLines): HTMLElement {
-  const { row, control, marks } = drawnFor
-  const list = made(host, 'div', twoLineListStyle())
-  list.setAttribute(TWO_LINE_LIST_ATTRIBUTE, row)
-  ;(control.choiceValues ?? []).forEach(/** @purity non-pure */ (value, at) => {
-    const choice = made(host, 'button', twoLineEntryStyle(value === control.text))
-    choice.setAttribute('type', 'button')
-    choice.setAttribute(FIELD_ROW_ATTRIBUTE, row)
-    choice.setAttribute('value', value)
-    ;(choice as HTMLButtonElement).value = value
-    choice.append(choiceLinesElement(host, choiceLines[at] ?? [value, '']))
-    if (value === control.text) markChosen(choice, true)
-    marks.controlKeys.set(choice, { row, key: control.key })
-    keepFocusOff(choice)
-    // Why: the list goes at once: a choice equal to the value writes nothing, so no redraw would close it.
-    choice.addEventListener(HOST_CLICK, /** @purity non-pure */ () => {
-      choice.dispatchEvent(new Event(HOST_CHANGE, { bubbles: true }))
-      closeTwoLineList(list.parentElement ?? list)
-    })
-    list.append(choice)
-  })
-  return list
-}
+export type TwoLineChoiceOf = { readonly row: string; readonly control: PropertyControl; readonly marks: FieldMarks }
 
 // Spec: T-016, MH-3, PR-37, PR-38
 // Why: pre-line, so a read-only row of one line per dependency shows its lines; a readout is rewritten in place (MH-4).

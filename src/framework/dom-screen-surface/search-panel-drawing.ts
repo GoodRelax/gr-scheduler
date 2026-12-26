@@ -4,13 +4,11 @@
 // @purity    non-pure
 
 import {
-  UNASSIGNED_ROW_KEY,
   statusGlyphSvg,
   windowBoxOf,
   windowNormalBoxOf,
   type CommandItem,
   type ScreenPart,
-  type SearchFilterChange,
   type SearchPanelView,
   type VisibilityKey,
   type WindowName,
@@ -21,55 +19,53 @@ import {
   NOT_STORED_SEARCH_PANEL_FONT_SIZES,
   NOT_STORED_SEARCH_PANEL_SIZES,
   PAINT,
-  SEARCH_COLUMN_WIDTH_ROWS,
   anchoredEntry,
   boxStyle,
-  commandEntry,
   entranceOuterHeightPx,
-  entranceOuterWidthPx,
   made,
   part,
 } from './dom-screen-surface'
-import {
-  windowFocusOf,
-  windowPartAt,
-  windowPartOf,
-  windowTitleRowElement,
-  type PlacedWindow,
-  type PointAsked,
-} from './window-frame-drawing'
+import { windowTitleRowElement, type PlacedWindow, type PointAsked } from './window-frame-drawing'
 import { CELL_RULE_PX, rowPxGuessOf, rowWindowOf, rowsShownAtOpen, type RowsShown } from './table-row-window'
 import {
-  ENTRY_ICON_ATTRIBUTE,
-  FILTER_ENTRY,
-  SEARCH_FILTER_BOUND_ATTRIBUTE,
-  SEARCH_FILTER_COLUMN_ATTRIBUTE,
-  SEARCH_FILTER_SEARCH_ATTRIBUTE,
-  SEARCH_FILTER_VALUE_ATTRIBUTE,
-  filterColumnAbove,
   filterLinesKeeper,
-  filterMenuPlacedAfterDraw,
   filterSearchKeeper,
   searchFilterMenuElement,
   withPressedWindowFilter,
   type FilterMenuPlace,
 } from './table-filter-menu-drawing'
 import { FIELD_ROW_ATTRIBUTE } from './field-editing'
+import type { FixCell, ReportView } from './delay-fix-cells-drawing'
 import {
-  DELAY_FIX_KEY_ATTRIBUTE,
-  DELAY_FIX_PART_ATTRIBUTE,
-  FIX_CHECK_COLUMN,
-  fixControlOf,
-  fixPickOf,
-  refuseTick,
-  unchosenListOfTick,
-  type FixCell,
-  type ReportView,
-} from './delay-fix-cells-drawing'
+  SEARCH_WORD_FIELD_ATTRIBUTE,
+  type HeldTable,
+  type ListedRows,
+  listedRowsOf,
+  type TableRowsKeeper,
+  placeDrawnPanel,
+  typedWordWatch,
+  filterChangeWatch,
+  WINDOW_FOCUS,
+  panelPlacedOf,
+  tableKeyOf,
+  redrawInPlace,
+  drawnWithRowRevealed,
+  tableWindowPartAt,
+} from './table-window-reading'
+export { SEARCH_WORD_FIELD_ATTRIBUTE, filterChangeWatch, typedWordWatch, tableKeyOf } from './table-window-reading'
+import {
+  searchTableElement,
+  unmeasuredSizing,
+  rowsPlaced,
+  rowsRewritten,
+  measureDefaultColumnWidths,
+  measuredWidthFloor,
+} from './table-window-grid-drawing'
+export { measuredWidthFloor, unmeasuredSizing, columnWidthPx, searchTableElement } from './table-window-grid-drawing'
 
 export { searchFilterMenuElement }
 
-type SearchColumnView = SearchPanelView['columns'][number]
+export type SearchColumnView = SearchPanelView['columns'][number]
 
 type SearchRowView = SearchPanelView['rows'][number]
 
@@ -124,21 +120,19 @@ const SUMMARY_LINE_STYLE = 'flex:none;display:flex;flex-wrap:wrap;column-gap:1.5
 
 const SUMMARY_ITEM_STYLE = 'white-space:nowrap;'
 
-export const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word'
-
 export const SEARCH_WORD_ROW = 'SV-2'
 
 export const SEARCH_JUMP_TASK_ATTRIBUTE = 'data-search-task'
 
 export const SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE = 'data-search-comment-box'
 
-const SEARCH_JUMP_RELATED_ATTRIBUTE = 'data-search-related'
+export const SEARCH_JUMP_RELATED_ATTRIBUTE = 'data-search-related'
 
-const SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE = 'data-search-open-field'
+export const SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE = 'data-search-open-field'
 
-const TABLE_BOX_ATTRIBUTE = 'data-table-box'
+export const TABLE_BOX_ATTRIBUTE = 'data-table-box'
 
-const FIX_TABLE_ROLES = { proposals: 'Delay Fix Proposals', log: 'Delay Fix Log' } as const
+export const FIX_TABLE_ROLES = { proposals: 'Delay Fix Proposals', log: 'Delay Fix Log' } as const
 
 const DELAY_FIX_FOOTER_ROLE = 'Delay Fix Footer'
 
@@ -151,22 +145,22 @@ const FIX_FOOTER_LINE_STYLE = 'display:flex;flex-wrap:wrap;align-items:center;co
 
 const FIX_LINE_STYLE = 'flex:none;display:flex;align-items:center;column-gap:0.5em;padding:0.25em 0.5em;'
 
-const UID_JOIN = ','
+export const UID_JOIN = ','
 
-const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES } = {
+export const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES } = {
   'FM-4': 'S-481',
   'FM-5': 'S-478',
 }
 
-const COLUMN_ATTRIBUTE = 'data-column'
+export const COLUMN_ATTRIBUTE = 'data-column'
 
-const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key'
+export const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key'
 
-const SHOWN_ALL_ATTRIBUTE = 'data-search-shown-all'
+export const SHOWN_ALL_ATTRIBUTE = 'data-search-shown-all'
 
-const VISIBILITY_COLUMNS: readonly string[] = ['SQ-10', 'DT-8', 'RQ-1']
+export const VISIBILITY_COLUMNS: readonly string[] = ['SQ-10', 'DT-8', 'RQ-1']
 
-const NO_BORDER_ATTRIBUTE = 'data-no-border'
+export const NO_BORDER_ATTRIBUTE = 'data-no-border'
 
 // Trap: PAINT is read at a call, never at load; dom-screen-surface.ts imports this file, so it is not set yet then.
 /** @purity pure */
@@ -180,38 +174,38 @@ export function windowStyle(): string {
 const WORD_FIELD_STYLE = 'flex:none;box-sizing:border-box;width:100%;'
 const WORD_BESIDE_TOOLS_STYLE = 'flex:1 1 0;min-width:0;'
 
-const TABLE_BOX_STYLE = 'flex:1;overflow:auto;'
+export const TABLE_BOX_STYLE = 'flex:1;overflow:auto;'
 
-const TABLE_STYLE = 'border-collapse:collapse;table-layout:fixed;'
+export const TABLE_STYLE = 'border-collapse:collapse;table-layout:fixed;'
 
-const HEADING_WORD_STYLE = 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'
+export const HEADING_WORD_STYLE = 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'
 
-const HEADING_LINE_STYLE = 'display:flex;align-items:center;'
+export const HEADING_LINE_STYLE = 'display:flex;align-items:center;'
 
 const GLYPH_STYLE = 'display:inline-block;width:1em;height:1em;vertical-align:-0.125em;margin-right:0.25em;'
 
-const CELL_PADDING_EM = 0.25
+export const CELL_PADDING_EM = 0.25
 
 /** @purity pure */
-function cellStyle(): string {
+export function cellStyle(): string {
   return `border:${CELL_RULE_PX}px solid ${PAINT.rule};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 ${CELL_PADDING_EM}em;`
 }
 
 // Spec: IMPS-2060
 // Why: no cell is fixed by the host; the panes are (tablePaneStyle), so a scroll re-places no single cell.
 /** @purity pure */
-function headerCellStyle(isBordered: boolean): string {
+export function headerCellStyle(isBordered: boolean): string {
   const clear = isBordered ? `padding-right:calc(${CELL_PADDING_EM}em + ${NOT_STORED_SEARCH_PANEL_SIZES['S-465']}px);` : ''
   return `${cellStyle()}${clear}font-weight:normal;background:${PAINT.panel};cursor:pointer;`
 }
 
-const TABLE_PANE_ATTRIBUTE = 'data-table-pane'
+export const TABLE_PANE_ATTRIBUTE = 'data-table-pane'
 
-const ROW_AT_ATTRIBUTE = 'data-row-at'
+export const ROW_AT_ATTRIBUTE = 'data-row-at'
 
 // Spec: IMPS-2060
 // Why: the corner is the fixed-column part of the heading pane, so it stays at the top and at the left.
-const TABLE_PANES = {
+export const TABLE_PANES = {
   heading: 'heading',
   corner: 'corner',
   headingRest: 'headingRest',
@@ -220,12 +214,12 @@ const TABLE_PANES = {
   restRows: 'restRows',
 } as const
 
-type TablePane = (typeof TABLE_PANES)[keyof typeof TABLE_PANES]
+export type TablePane = (typeof TABLE_PANES)[keyof typeof TABLE_PANES]
 
 // Spec: IMPS-2060, SV-6, RO-7, RW-10
 // Why: the heading pane stands over the rows pane and the fixed-column panes over the rest, front to back.
 /** @purity pure */
-function tablePaneStyle(pane: TablePane, widthPx: number, heightPx: number): string {
+export function tablePaneStyle(pane: TablePane, widthPx: number, heightPx: number): string {
   switch (pane) {
     case 'heading':
       return `position:sticky;top:0;z-index:2;display:flex;width:max-content;background:${PAINT.panel};`
@@ -242,13 +236,13 @@ function tablePaneStyle(pane: TablePane, widthPx: number, heightPx: number): str
   }
 }
 
-const FIXED_COLUMN_ATTRIBUTE = 'data-fixed-column'
+export const FIXED_COLUMN_ATTRIBUTE = 'data-fixed-column'
 
-const FILTERED_ATTRIBUTE = 'data-filtered-column'
+export const FILTERED_ATTRIBUTE = 'data-filtered-column'
 
 // Spec: SQ-1, DT-4, SJ-1, S-503
 /** @purity pure */
-function jumpCellStyle(): string {
+export function jumpCellStyle(): string {
   return `cursor:pointer;color:${PAINT.link};text-decoration:underline;`
 }
 
@@ -259,80 +253,10 @@ export interface ColumnSizing {
   readonly measured: ReadonlyMap<string, number>
 }
 
-// Spec: S-425, SV-18, IC-122, SV-7, S-465, IMPS-690
-/** @purity pure */
-export function measuredWidthFloor(fontPx: number): number {
-  return Math.ceil(entranceOuterWidthPx() + CELL_PADDING_EM * 2 * fontPx + NOT_STORED_SEARCH_PANEL_SIZES['S-465'] + CELL_RULE_PX)
-}
-
-/** @purity pure */
-export function unmeasuredSizing(fontPx: number): ColumnSizing {
-  return { floor: measuredWidthFloor(fontPx), measured: new Map() }
-}
-
-// Spec: IMPS-687
-/** @purity pure */
-function tableRowWidthPx(column: SearchColumnView): number {
-  const row = SEARCH_COLUMN_WIDTH_ROWS[column.column] ?? FIX_COLUMN_WIDTH_ROWS[column.column]
-  if (row === undefined) throw new RangeError(`table T-206 holds no default width for column ${column.column}`)
-  return NOT_STORED_SEARCH_PANEL_SIZES[row]
-}
-
-// Spec: SV-18, RW-9, S-425, S-496
-// Why: the Visibility column keeps its fixed S-496 and has no border to pull, so the floor is not laid on it.
-/** @purity pure */
-export function columnWidthPx(column: SearchColumnView, sizing: ColumnSizing): number {
-  if (VISIBILITY_COLUMNS.includes(column.column)) return column.width ?? tableRowWidthPx(column)
-  const byDefault = column.widthSamples === null ? tableRowWidthPx(column) : (sizing.measured.get(column.column) ?? sizing.floor)
-  return Math.max(column.width ?? byDefault, sizing.floor)
-}
-
-const MEASURE_BOX_STYLE = 'position:fixed;left:0;top:0;width:max-content;visibility:hidden;pointer-events:none;'
-
-const MEASURE_TABLE_STYLE = 'border-collapse:collapse;table-layout:auto;'
-
-// Spec: SV-18, RW-9, SV-17, IMPS-2063
-// Why: one line for each different text; equal texts lay out equally wide, so the set of texts is what counts.
-/** @purity non-pure */
-function measureTableElement(host: Document, column: SearchColumnView, hasGlyph: boolean, fontPx: number): HTMLElement {
-  const table = made(host, 'table', MEASURE_TABLE_STYLE + `font-size:${fontPx}px;`)
-  const head = made(host, 'tr', '')
-  head.replaceChildren(headerCellElement(host, column, null, unmeasuredSizing(fontPx)))
-  const lines = [...new Set(column.widthSamples ?? [])].map(/** @purity non-pure */ (text) => {
-    const line = made(host, 'tr', '')
-    const cell = made(host, 'td', cellStyle())
-    if (hasGlyph) cell.replaceChildren(glyphElement(host, null), text)
-    else cell.textContent = text
-    line.append(cell)
-    return line
-  })
-  table.replaceChildren(head, ...lines)
-  return table
-}
-
-// Spec: SV-18, RW-9
-// Trap: a host with no layout reads 0; such a width is dropped, and the column falls back to the floor.
-/** @purity non-pure */
-function measureDefaultColumnWidths(host: Document, layer: Element, table: DrawnTable, fontPx: number): ReadonlyMap<string, number> {
-  const measured = table.columns.flatMap((column, at) => (column.widthSamples === null ? [] : [{ column, at }]))
-  if (measured.length === 0) return new Map()
-  const box = made(host, 'div', MEASURE_BOX_STYLE)
-  const sheets = measured.map(({ column, at }) => measureTableElement(host, column, at === table.glyphAt, fontPx))
-  box.replaceChildren(...sheets)
-  layer.append(box)
-  const widths = measured.flatMap(/** @purity semi-pure-mutable */ ({ column }, at) => {
-    const heading = sheets[at]?.querySelector('th') ?? null
-    const width = heading === null || typeof heading.getBoundingClientRect !== 'function' ? 0 : heading.getBoundingClientRect().width
-    return width > 0 ? [[column.column, Math.ceil(width)] as const] : []
-  })
-  box.remove()
-  return new Map(widths)
-}
-
 // Spec: SQ-5, DT-1, RW-4, FR-133
 // Trap: innerHTML only for statusGlyphSvg's markup, which carries numbers and row ids, never a document's text.
 /** @purity non-pure */
-function glyphElement(host: Document, glyph: SearchRowView['glyph']): HTMLElement {
+export function glyphElement(host: Document, glyph: SearchRowView['glyph']): HTMLElement {
   const box = made(host, 'span', GLYPH_STYLE)
   box.setAttribute('aria-hidden', 'true')
   if (glyph !== null) box.innerHTML = statusGlyphSvg(glyph)
@@ -348,7 +272,7 @@ export function searchPanelBoxOf(view: TableWindowView, defaultRatio: SizeRatio)
 }
 
 /** @purity pure */
-function searchPanelPlaceOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect {
+export function searchPanelPlaceOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect {
   const canvas = view.canvas
   const size = { width: canvas.width * defaultRatio.width, height: canvas.height * defaultRatio.height }
   const defaultBox = { x: canvas.x, y: canvas.y + canvas.height - size.height, ...size }
@@ -357,7 +281,7 @@ function searchPanelPlaceOf(view: TableWindowView, defaultRatio: SizeRatio): Scr
 
 // Spec: SJ-1
 /** @purity semi-pure-mutable */
-function searchJumpFrom(start: Element, layer: Element): SearchJumpCell | null {
+export function searchJumpFrom(start: Element, layer: Element): SearchJumpCell | null {
   for (let node: Element | null = start; node !== null && node !== layer; node = node.parentElement) {
     const task = node.getAttribute(SEARCH_JUMP_TASK_ATTRIBUTE)
     if (task !== null) return { kind: 'task', taskUid: Number(task), ...fixLandingFrom(node) }
@@ -395,295 +319,6 @@ export function wordFieldElement(host: Document, word: string, fontPx: number): 
   field.setAttribute(FIELD_ROW_ATTRIBUTE, SEARCH_WORD_ROW)
   field.value = word
   return field
-}
-
-// Spec: SV-7, S-183, S-146
-/** @purity pure */
-function filteredHeadingStyle(): string {
-  return `background:${PAINT.filteredHeading};color:${PAINT.ground};`
-}
-
-/** @purity pure */
-function filteredEntryStyle(): string {
-  return `background:transparent;color:${PAINT.ground};border-color:${PAINT.ground};`
-}
-
-// Spec: SV-7, SV-18, FR-106, IMPS-1635, IMPS-1636
-/** @purity non-pure */
-function headerCellElement(
-  host: Document,
-  column: SearchColumnView,
-  showHeading: SearchPanelView['showHeading'] | null,
-  sizing: ColumnSizing,
-): HTMLElement {
-  const isBordered = showHeading === null
-  const cell = made(host, 'th', headerCellStyle(isBordered) + (column.isFiltered ? filteredHeadingStyle() : ''))
-  cell.setAttribute(COLUMN_ATTRIBUTE, column.column)
-  cell.setAttribute('data-width', String(columnWidthPx(column, sizing)))
-  if (column.isFixed) cell.setAttribute(FIXED_COLUMN_ATTRIBUTE, 'true')
-  if (column.isFiltered) cell.setAttribute(FILTERED_ATTRIBUTE, 'true')
-  const line = made(host, 'div', HEADING_LINE_STYLE)
-  const filter = commandEntry(host, column.filterEntry)
-  if (column.isFiltered) filter.setAttribute('style', (filter.getAttribute('style') ?? '') + filteredEntryStyle())
-  filter.setAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE, column.column)
-  if (showHeading !== null && VISIBILITY_COLUMNS.includes(column.column)) {
-    cell.setAttribute(NO_BORDER_ATTRIBUTE, 'true')
-    cell.setAttribute('title', column.heading)
-    line.replaceChildren(shownBoxElement(host, showHeading))
-    cell.replaceChildren(line)
-    return cell
-  }
-  const heading = made(host, 'span', HEADING_WORD_STYLE)
-  heading.textContent = column.heading
-  // Why: FM-1 keeps its word beside the box and its border, so the column name stays readable (T-374).
-  line.replaceChildren(...(showHeading === null ? [heading, filter] : [shownBoxElement(host, showHeading), heading]))
-  cell.replaceChildren(line)
-  return cell
-}
-
-// Spec: SQ-10
-// Why: checked while any row of the table is checked, listed or not (JDG-2826); never half.
-/** @purity non-pure */
-function shownBoxElement(host: Document, showHeading: SearchPanelView['showHeading'] | undefined): HTMLInputElement {
-  const box = made(host, 'input', 'margin:0;flex:none;') as HTMLInputElement
-  box.setAttribute('type', 'checkbox')
-  box.setAttribute(SHOWN_ALL_ATTRIBUTE, 'true')
-  box.checked = showHeading === 'checked'
-  return box
-}
-
-// Spec: SQ-10, DT-8, RQ-1
-/** @purity non-pure */
-function shownRowBox(host: Document, key: VisibilityKey, isShown: boolean): HTMLInputElement {
-  const box = made(host, 'input', 'margin:0;') as HTMLInputElement
-  box.setAttribute('type', 'checkbox')
-  box.setAttribute(VISIBILITY_KEY_ATTRIBUTE, String(key))
-  box.checked = isShown
-  if (isShown) box.setAttribute('checked', '')
-  return box
-}
-
-// Spec: SJ-1, RW-13
-/** @purity non-pure */
-function markJumpCell(cell: HTMLElement, target: Extract<NonNullable<DrawnRow['target']>, { readonly kind: 'task' }>): void {
-  cell.setAttribute(SEARCH_JUMP_TASK_ATTRIBUTE, String(target.taskUid))
-  if ((target.relatedTaskUids ?? []).length > 0) cell.setAttribute(SEARCH_JUMP_RELATED_ATTRIBUTE, (target.relatedTaskUids ?? []).join(UID_JOIN))
-  if (typeof target.openField === 'string') cell.setAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE, target.openField)
-}
-
-// Spec: SJ-1, SV-17, SQ-1, SQ-5, DT-1, DT-4, IMPS-2059, IMPS-2060
-// Why: a row is two lines, one per pane; once read, both take the taller one's height, so they stand level.
-/** @purity non-pure */
-function bodyRowElement(host: Document, row: DrawnRow, places: DrawnPlaces, line: RowLine): HTMLElement {
-  const isCurrent = row.fix?.isCurrent === true || row.isCurrent === true
-  const drawn = made(host, 'tr', '')
-  // Why: written as a property, as rowsPlaced writes it, so a row drawn anew and a row placed read the same.
-  if (line.heightPx > 0) drawn.style.height = `${line.heightPx}px`
-  const key = visibilityKeyOfRow(row)
-  drawn.setAttribute(ROW_AT_ATTRIBUTE, String(line.at))
-  if (typeof row.key === 'number') drawn.setAttribute('data-uid', String(row.key))
-  for (let at = line.from; at < line.to; at += 1) {
-    const text = row.cells[at] ?? ''
-    const isJump = at === places.jumpAt && row.target !== undefined
-    const cell = made(host, 'td', cellStyle() + (isJump ? jumpCellStyle() : '') + (isCurrent ? currentRowFrameOf(at, line.columns.length) : ''))
-    fillBodyCell(host, cell, { row, text, at, key, column: line.columns[at]?.column }, places)
-    if (line.columns[at]?.isFixed === true) cell.setAttribute(FIXED_COLUMN_ATTRIBUTE, 'true')
-    if (isJump && row.target?.kind === 'task') markJumpCell(cell, row.target)
-    if (isJump && row.target?.kind === 'commentBox') cell.setAttribute(SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE, row.target.commentBoxId)
-    drawn.append(cell)
-  }
-  return drawn
-}
-
-interface RowLine {
-  readonly at: number
-  readonly from: number
-  readonly to: number
-  readonly heightPx: number
-  readonly columns: readonly SearchColumnView[]
-}
-
-// Spec: RW-14, RW-19
-// Why: the frame is drawn on the cells, so no frame line stands where the two panes meet.
-/** @purity pure */
-function currentRowFrameOf(at: number, count: number): string {
-  const ink = PAINT.pinned
-  const sides = [`inset 0 2px 0 ${ink}`, `inset 0 -2px 0 ${ink}`, ...(at === 0 ? [`inset 2px 0 0 ${ink}`] : []), ...(at === count - 1 ? [`inset -2px 0 0 ${ink}`] : [])]
-  return `box-shadow:${sides.join(',')};`
-}
-
-// Why: a fix row's own control wins over the Visibility box, so FM-1 shows the fix check (SQ-10, FM-1, FM-8).
-/** @purity non-pure */
-function fillBodyCell(
-  host: Document,
-  cell: HTMLElement,
-  at: { readonly row: DrawnRow; readonly text: string; readonly at: number; readonly key: VisibilityKey | null; readonly column: string | undefined },
-  places: DrawnPlaces,
-): void {
-  const { row, text, key } = at
-  const fixControl = fixControlOf(host, row.fix, at.column)
-  if (at.at === places.glyphAt) cell.replaceChildren(glyphElement(host, row.glyph ?? null), text)
-  else if (at.at === places.showAt && key !== null && (row.fix ?? null) === null) cell.replaceChildren(shownRowBox(host, key, row.isShown === true))
-  else if (at.at === places.chosenAt) cell.replaceChildren(...chosenEntryOf(host, row.chosenEntry))
-  else if (fixControl !== null) cell.replaceChildren(fixControl)
-  else cell.textContent = text
-}
-
-interface DrawnPlaces {
-  readonly jumpAt: number
-  readonly glyphAt: number | null
-  readonly showAt: number | null
-  readonly chosenAt: number | null
-}
-
-/** @purity pure */
-function visibilityKeyOfRow(row: DrawnRow): VisibilityKey | null {
-  if (row.key !== undefined) return row.key
-  return row.target?.kind === 'task' ? row.target.taskUid : null
-}
-
-// Spec: RQ-3, RO-5, IC-67, IC-68
-/** @purity non-pure */
-function chosenEntryOf(host: Document, entry: CommandItem | null | undefined): readonly HTMLElement[] {
-  return entry === null || entry === undefined ? [] : [commandEntry(host, entry)]
-}
-
-interface TableShape {
-  readonly widths: readonly number[]
-  readonly fixedCount: number
-  readonly places: DrawnPlaces
-}
-
-// Spec: SV-6, RO-7, RW-10, SV-18
-/** @purity pure */
-function tableShapeOf(view: DrawnTable, sizing: ColumnSizing): TableShape {
-  const widths = view.columns.map((column) => columnWidthPx(column, sizing))
-  const fixedCount = view.columns.findIndex((column) => !column.isFixed)
-  const places = { jumpAt: view.jumpAt ?? 0, glyphAt: view.glyphAt ?? null, showAt: view.showAt ?? null, chosenAt: view.chosenAt ?? null }
-  return { widths, fixedCount: fixedCount < 0 ? view.columns.length : fixedCount, places }
-}
-
-/** @purity pure */
-function widthOf(widths: readonly number[]): number {
-  return widths.reduce((sum, one) => sum + one, 0)
-}
-
-// Spec: IMPS-2060
-// Why: the fixed columns and the rest, each pane with its own table; a side with no column draws no pane.
-/** @purity pure */
-function paneSpansOf(shape: TableShape, count: number): readonly { readonly isFixed: boolean; readonly from: number; readonly to: number }[] {
-  return [
-    { isFixed: true, from: 0, to: shape.fixedCount },
-    { isFixed: false, from: shape.fixedCount, to: count },
-  ].filter((one) => one.to > one.from)
-}
-
-// Spec: SV-17, SV-18
-/** @purity non-pure */
-function paneTableElement(host: Document, widths: readonly number[], fontPx: number, place: string): HTMLElement {
-  const table = made(host, 'table', TABLE_STYLE + `width:${widthOf(widths)}px;font-size:${fontPx}px;${place}`)
-  const columns = made(host, 'colgroup', '')
-  columns.replaceChildren(...widths.map((one) => made(host, 'col', `width:${one}px;`)))
-  table.append(columns)
-  return table
-}
-
-/** @purity pure */
-function bodyTablePlace(topPx: number): string {
-  return `position:absolute;left:0;top:${topPx}px;`
-}
-
-// Spec: IMPS-2059
-/** @purity non-pure */
-function bodyLinesWritten(host: Document, body: Element, view: DrawnTable, shape: TableShape, span: { readonly from: number; readonly to: number }, shown: RowsShown): void {
-  const lines: HTMLElement[] = []
-  for (let at = shown.first; at < shown.last; at += 1) {
-    const row = view.rows[at]
-    if (row !== undefined) lines.push(bodyRowElement(host, row, shape.places, { at, ...span, heightPx: shown.heights[at - shown.first] ?? 0, columns: view.columns }))
-  }
-  body.replaceChildren(...lines)
-}
-
-// Spec: SV-6, SV-16, SV-17, SV-18, T-331, IMPS-2059, IMPS-2060
-// Why: the rows pane keeps the height of every row, drawn or not, so the scrollbar measures the whole table.
-/** @purity non-pure */
-export function searchTableElement(
-  host: Document,
-  view: DrawnTable,
-  fontPx: number,
-  sizing: ColumnSizing = unmeasuredSizing(fontPx),
-  shown: RowsShown = rowsShownAtOpen(view.rows.length, Number.POSITIVE_INFINITY, rowPxGuessOf(fontPx)),
-): HTMLElement {
-  const box = view.fixTable === undefined || view.fixTable === null ? made(host, 'div', TABLE_BOX_STYLE) : part(host, 'div', FIX_TABLE_ROLES[view.fixTable], TABLE_BOX_STYLE)
-  box.setAttribute(TABLE_BOX_ATTRIBUTE, 'true')
-  const shape = tableShapeOf(view, sizing)
-  const spans = paneSpansOf(shape, view.columns.length)
-  const heading = tablePane(host, TABLE_PANES.heading, 0, 0)
-  heading.replaceChildren(...spans.map(/** @purity non-pure */ (span) => {
-    const widths = shape.widths.slice(span.from, span.to)
-    const pane = tablePane(host, span.isFixed ? TABLE_PANES.corner : TABLE_PANES.headingRest, widthOf(widths), 0)
-    const table = paneTableElement(host, widths, fontPx, 'height:100%;')
-    const head = made(host, 'thead', '')
-    const headings = made(host, 'tr', '')
-    headings.replaceChildren(...view.columns.slice(span.from, span.to).map(/** @purity non-pure */ (column, at) =>
-      headerCellElement(host, column, at + span.from === shape.places.showAt ? (view.showHeading ?? 'empty') : null, sizing)))
-    head.append(headings)
-    table.append(head)
-    pane.append(table)
-    return pane
-  }))
-  const rows = tablePane(host, TABLE_PANES.rows, 0, shown.wholePx)
-  rows.replaceChildren(...spans.map(/** @purity non-pure */ (span) => {
-    const widths = shape.widths.slice(span.from, span.to)
-    const pane = tablePane(host, span.isFixed ? TABLE_PANES.fixedRows : TABLE_PANES.restRows, widthOf(widths), 0)
-    const table = paneTableElement(host, widths, fontPx, bodyTablePlace(shown.topPx))
-    const body = made(host, 'tbody', '')
-    bodyLinesWritten(host, body, view, shape, span, shown)
-    table.append(body)
-    pane.append(table)
-    return pane
-  }))
-  box.replaceChildren(heading, rows)
-  return box
-}
-
-/** @purity non-pure */
-function tablePane(host: Document, pane: TablePane, widthPx: number, heightPx: number): HTMLElement {
-  const drawn = made(host, 'div', tablePaneStyle(pane, widthPx, heightPx))
-  drawn.setAttribute(TABLE_PANE_ATTRIBUTE, pane)
-  return drawn
-}
-
-// Spec: IMPS-2059, IMPS-2060
-// Why: the scroll and the read heights move only the drawn rows and their place; the heading and the box stay.
-/** @purity non-pure */
-function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void {
-  const shape = tableShapeOf(view, sizing)
-  const rows = rowsPanePlaced(box, shown)
-  for (const span of rows === null ? [] : paneSpansOf(shape, view.columns.length)) {
-    const pane = rows?.querySelector(`[${TABLE_PANE_ATTRIBUTE}="${span.isFixed ? TABLE_PANES.fixedRows : TABLE_PANES.restRows}"]`)
-    const body = pane?.querySelector('tbody') ?? null
-    if (body !== null) bodyLinesWritten(host, body, view, shape, span, shown)
-  }
-}
-
-// Spec: IMPS-2059
-/** @purity non-pure */
-function rowsPanePlaced(box: Element, shown: RowsShown): HTMLElement | null {
-  const rows = box.querySelector<HTMLElement>(`[${TABLE_PANE_ATTRIBUTE}="${TABLE_PANES.rows}"]`)
-  if (rows === null) return null
-  rows.style.height = `${shown.wholePx}px`
-  for (const table of rows.querySelectorAll<HTMLElement>('table')) table.style.top = `${shown.topPx}px`
-  return rows
-}
-
-// Spec: IMPS-2059
-/** @purity non-pure */
-function rowsPlaced(box: Element, shown: RowsShown): void {
-  for (const line of rowsPanePlaced(box, shown)?.querySelectorAll<HTMLElement>('tbody tr') ?? []) {
-    const readPx = shown.heights[Number(line.getAttribute(ROW_AT_ATTRIBUTE)) - shown.first] ?? 0
-    if (readPx > 0 && line.style.height !== `${readPx}px`) line.style.height = `${readPx}px`
-  }
 }
 
 // Spec: RW-4
@@ -833,298 +468,7 @@ export function focusSearchWordIn(panel: HTMLElement): boolean {
   return true
 }
 
-type PanelDraw = (panel: TableWindowView | null | undefined, isChanged: boolean, anchorsOf: () => Map<string, HTMLElement>) => void
-
-// Spec: RW-19
-/** @purity non-pure */
-function drawnWithRowRevealed(draw: PanelDraw, reveal: (at: number) => void): PanelDraw {
-  let revealedCount: number | null = null
-  return /** @purity non-pure */ (panel, isChanged, anchorsOf) => {
-    draw(panel, isChanged, anchorsOf)
-    const revealed = panel?.rowRevealed ?? null
-    if (revealed === null || revealed.count === revealedCount || panel?.shown === 'minimized') return
-    revealedCount = revealed.count
-    reveal(revealed.at)
-  }
-}
-
-// Spec: SV-9, SV-12, SV-13
-/** @purity pure */
-function panelPlacedOf(panel: TableWindowView, window: WindowName): PlacedWindow {
-  const ratio = { width: NOT_STORED_SEARCH_PANEL_SIZES['S-421'], height: NOT_STORED_SEARCH_PANEL_SIZES['S-422'] }
-  const place = searchPanelPlaceOf(panel, ratio)
-  return { window, shown: panel.shown, place, box: searchPanelBoxOf(panel, ratio), range: panel.canvas }
-}
-
-// Spec: SV-18
-/** @purity semi-pure-mutable */
-function shownRightOf(tableBox: Element): number {
-  const shown = tableBox.getBoundingClientRect()
-  const inner = tableBox as Partial<HTMLElement>
-  if (typeof inner.clientWidth !== 'number' || inner.clientWidth <= 0) return shown.right
-  return Math.min(shown.right, shown.left + (inner.clientLeft ?? 0) + inner.clientWidth)
-}
-
-// Spec: GR-28, SV-18, RW-9, IMPS-689
-// Why: on the heading row only, within S-465 of a column's right border; an entrance and GR-24 / GR-25 answer first.
-/** @purity semi-pure-mutable */
-function columnBorderAt(window: Element, placed: PlacedWindow, asked: PointAsked, widthFloor: number): NonNullable<ScreenPart['windowGrab']> | null {
-  const head = window.querySelector('thead')
-  const tableBox = tableBoxIn(window)
-  if (head === null || tableBox === null || typeof head.getBoundingClientRect !== 'function') return null
-  const row = head.getBoundingClientRect()
-  if (asked.y < row.top || asked.y > row.bottom) return null
-  const reach = NOT_STORED_SEARCH_PANEL_SIZES['S-465']
-  const shownRight = shownRightOf(tableBox)
-  for (const cell of window.querySelectorAll('thead th')) {
-    if (cell.getAttribute(NO_BORDER_ATTRIBUTE) !== null) continue
-    const drawn = cell.getBoundingClientRect()
-    if (Math.abs(asked.x - drawn.right) > reach || drawn.right > shownRight + reach || asked.x > shownRight) continue
-    const column = cell.getAttribute(COLUMN_ATTRIBUTE) ?? ''
-    const widthAtPress = Number(cell.getAttribute('data-width'))
-    const widthCeiling = Math.max(shownRight - drawn.left, widthFloor)
-    return { window: placed.window, region: 'columnBorder', column, widthAtPress, widthFloor, widthCeiling }
-  }
-  return null
-}
-
-// Spec: SV-7, IF-9
-/** @purity semi-pure-mutable */
-function headingColumnOf(start: Element, window: Element): string | null {
-  for (let node: Element | null = start; node !== null && node !== window; node = node.parentElement) {
-    if (node.tagName === 'TH') return node.getAttribute(COLUMN_ATTRIBUTE)
-  }
-  return null
-}
-
-// Spec: IF-9, GR-24, GR-25, GR-28, SJ-1, SV-7, T-023d
-// Why: the heading word of a column answers as that column's IC-122 (SV-7), below the border band.
-/** @purity semi-pure-mutable */
-function tableWindowPartAt(
-  window: Element | null,
-  placed: PlacedWindow | null,
-  asked: PointAsked,
-  role: string,
-  widthFloor: number,
-): ScreenPart | null {
-  const answer = windowPartAt(window, placed, asked, windowPartOf(role))
-  const first = asked.first
-  if (window === null || placed === null || answer === null || answer.entry !== null || first === null || !window.contains(first)) return answer
-  if (answer.windowGrab !== undefined) return answer
-  const border = columnBorderAt(window, placed, asked, widthFloor)
-  if (border !== null) return { ...answer, windowGrab: border }
-  if (first.getAttribute(SHOWN_ALL_ATTRIBUTE) !== null || first.getAttribute(VISIBILITY_KEY_ATTRIBUTE) !== null) return answer
-  const column = headingColumnOf(first, window)
-  if (column !== null) return { ...answer, entry: FILTER_ENTRY, searchFilterColumn: column }
-  return { ...answer, searchJumpTarget: searchJumpFrom(first, window) }
-}
-
-// Spec: SV-5, SV-10, SV-11, SV-18, IMPS-2062
-// Why: the same rows in the same order keep the drawn table (widths alone are written); other rows build it again.
-/** @purity non-pure */
-function redrawInPlace(
-  host: Document,
-  drawnPanel: HTMLElement,
-  panel: DrawnTable,
-  box: ScreenRect,
-  table: { readonly fontPx: number; readonly sizing: ColumnSizing; readonly isKept: boolean; readonly rows: TableRowsKeeper },
-): void {
-  drawnPanel.setAttribute('style', boxStyle(box) + windowStyle())
-  const drawnTable = tableBoxIn(drawnPanel)
-  if (drawnTable === null) return
-  if (table.isKept) {
-    columnWidthsRewrittenInPlace(drawnTable, panel.columns.map((column) => columnWidthPx(column, table.sizing)))
-    table.rows.keepSizing(table.sizing)
-    return
-  }
-  const shown = table.rows.shownFor(panel, table.fontPx, box.height)
-  const redrawn = searchTableElement(host, panel, table.fontPx, table.sizing, shown)
-  drawnTable.replaceWith(redrawn)
-  table.rows.hold(redrawn, { table: panel, fontPx: table.fontPx, sizing: table.sizing, shown })
-}
-
-// Spec: SV-18, SV-6, MC-8, IMPS-2060
-// Why: a width moves no row; each pane takes the widths of its own columns, and the heading cells keep theirs.
-/** @purity non-pure */
-function columnWidthsRewrittenInPlace(tableBox: Element, widths: readonly number[]): void {
-  const headings = [...tableBox.querySelectorAll('thead th')]
-  const changed = widths.flatMap((width, at) => (Number(headings[at]?.getAttribute('data-width')) === width ? [] : [at]))
-  if (changed.length === 0 || headings.length !== widths.length) return
-  for (const at of changed) headings[at]?.setAttribute('data-width', String(widths[at]))
-  const fixedCount = headings.filter((cell) => cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE)).length
-  for (const pane of tableBox.querySelectorAll<HTMLElement>(`[${TABLE_PANE_ATTRIBUTE}]`)) {
-    const name = pane.getAttribute(TABLE_PANE_ATTRIBUTE)
-    if (name === TABLE_PANES.heading || name === TABLE_PANES.rows) continue
-    const isFixed = name === TABLE_PANES.corner || name === TABLE_PANES.fixedRows
-    const own = isFixed ? widths.slice(0, fixedCount) : widths.slice(fixedCount)
-    const table = pane.querySelector<HTMLElement>('table')
-    pane.style.width = `${widthOf(own)}px`
-    if (table === null) continue
-    table.style.width = `${widthOf(own)}px`
-    const columns = table.querySelectorAll('col')
-    own.forEach(/** @purity non-pure */ (width, at) => columns[at]?.setAttribute('style', `width:${width}px;`))
-  }
-}
-
-// Spec: SV-7, IF-9
-/** @purity semi-pure-mutable */
-function filterChangeOf(control: HTMLInputElement | null, layer: Element, visibilityColumn: string, listedOf: () => ListedRows | null): SearchFilterChange | null {
-  if (control === null || typeof control.getAttribute !== 'function') return null
-  const pick = fixPickOf(control)
-  if (pick !== null) return pick
-  const shown = shownChangeOf(control, layer, visibilityColumn, listedOf)
-  if (shown !== null) return shown
-  const column = filterColumnAbove(control.parentElement, layer, false)
-  if (column === null) return null
-  const value = control.getAttribute(SEARCH_FILTER_VALUE_ATTRIBUTE)
-  if (value !== null) return { kind: 'value', column, value, isShown: control.checked }
-  const bound = control.getAttribute(SEARCH_FILTER_BOUND_ATTRIBUTE)
-  if (bound !== 'since' && bound !== 'until') return null
-  return { kind: 'bound', column, bound, day: control.value === '' ? null : control.value }
-}
-
-/** @purity pure */
-function visibilityKeyFrom(written: string): VisibilityKey {
-  return written === UNASSIGNED_ROW_KEY ? UNASSIGNED_ROW_KEY : Number(written)
-}
-
-// Spec: SQ-10, DT-8, RQ-1, TV-2, IMPS-2059
-// Why: the heading's box names every listed row, so a check leaves the rows not listed; its clear takes every row (SQ-10).
-// The listed rows come from the drawn table's rows, drawn or not; the boxes in the window are only the drawn ones.
-/** @purity semi-pure-mutable */
-function shownChangeOf(control: HTMLInputElement, layer: Element, column: string, listedOf: () => ListedRows | null): SearchFilterChange | null {
-  const one = control.getAttribute(VISIBILITY_KEY_ATTRIBUTE)
-  if (one !== null) return { kind: 'shown', column, keys: [visibilityKeyFrom(one)], isShown: control.checked }
-  if (control.getAttribute(SHOWN_ALL_ATTRIBUTE) === null) return null
-  const known = listedOf()
-  const listed = known?.keys ?? [...layer.querySelectorAll(`[${VISIBILITY_KEY_ATTRIBUTE}]`)].map((box) => visibilityKeyFrom(box.getAttribute(VISIBILITY_KEY_ATTRIBUTE) ?? ''))
-  const fixKeys = known?.fixKeys ?? [...layer.querySelectorAll(`[${DELAY_FIX_PART_ATTRIBUTE}="check"]`)].map((box) => box.getAttribute(DELAY_FIX_KEY_ATTRIBUTE) ?? '')
-  return { kind: 'shown', column, keys: listed, isShown: control.checked, isHeading: true, fixKeys }
-}
-
-interface ListedRows {
-  readonly keys: readonly VisibilityKey[]
-  readonly fixKeys: readonly string[]
-}
-
-// Spec: SQ-10, DT-8, RQ-1, FM-1, IMPS-2059
-// Why: the rows that would carry a Visibility box or a fix check if every row were drawn (fillBodyCell's choice).
-/** @purity pure */
-function listedRowsOf(table: DrawnTable): ListedRows {
-  const showAt = table.showAt ?? null
-  const hasCheck = table.columns.some((column) => column.column === FIX_CHECK_COLUMN)
-  const unfixed = showAt === null ? [] : table.rows.filter((row) => (row.fix ?? null) === null)
-  const keys = unfixed.flatMap((row) => visibilityKeyOfRow(row) ?? [])
-  const fixKeys = hasCheck ? table.rows.flatMap((row) => (row.fix === null || row.fix === undefined || row.fix.check === 'none' ? [] : [row.fix.key])) : []
-  return { keys, fixKeys }
-}
-
-// Why: input, the one event T-078 lets this layer hear; a check mark or a whole date is settled (IF-9, SV-7).
-/** @purity non-pure */
-export function filterChangeWatch(
-  layer: HTMLElement,
-  onChanged: () => void,
-  visibilityColumn: string,
-  listedOf: () => ListedRows | null = () => null,
-): { readonly takeFilterChanges: () => readonly SearchFilterChange[] } {
-  let changes: readonly SearchFilterChange[] = []
-  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
-    const unchosen = unchosenListOfTick(event.target as HTMLInputElement | null, layer)
-    if (unchosen !== null) return refuseTick(event.target as HTMLInputElement, unchosen)
-    const change = filterChangeOf(event.target as HTMLInputElement | null, layer, visibilityColumn, listedOf)
-    if (change === null) return
-    changes = [...changes, change]
-    onChanged()
-  })
-  /** @purity non-pure */
-  const takeFilterChanges = (): readonly SearchFilterChange[] => {
-    const taken = changes
-    changes = []
-    return taken
-  }
-  return { takeFilterChanges }
-}
-
-const FOCUS_MARKS: readonly string[] = [
-  SEARCH_WORD_FIELD_ATTRIBUTE,
-  SEARCH_FILTER_SEARCH_ATTRIBUTE,
-  SEARCH_FILTER_VALUE_ATTRIBUTE,
-  SEARCH_FILTER_BOUND_ATTRIBUTE,
-  ENTRY_ICON_ATTRIBUTE,
-  SEARCH_FILTER_COLUMN_ATTRIBUTE,
-  DELAY_FIX_KEY_ATTRIBUTE,
-  DELAY_FIX_PART_ATTRIBUTE,
-]
-
-const WINDOW_FOCUS = windowFocusOf(FOCUS_MARKS, SEARCH_WORD_FIELD_ATTRIBUTE)
-
-// Spec: SV-2, SV-5, IF-9
-/** @purity non-pure */
-export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly takeTypedWord: () => string | null } {
-  let typed: string | null = null
-  let isComposing = false
-  /** @purity non-pure */
-  const wordFieldOf = (event: Event): HTMLInputElement | null => {
-    const field = event.target as HTMLInputElement | null
-    if (field === null || typeof field.getAttribute !== 'function' || field.getAttribute(SEARCH_WORD_FIELD_ATTRIBUTE) === null) return null
-    return field
-  }
-  // Why: a letter still being converted is not yet a word; sending it redraws the field and drops the composition (DFC-3302).
-  layer.addEventListener('compositionstart', /** @purity non-pure */ (event: Event) => {
-    if (wordFieldOf(event) !== null) isComposing = true
-  })
-  layer.addEventListener('compositionend', /** @purity non-pure */ (event: Event) => {
-    const field = wordFieldOf(event)
-    if (field === null) return
-    isComposing = false
-    typed = field.value
-    onWordTyped()
-  })
-  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
-    const field = wordFieldOf(event)
-    if (field === null) return
-    if (isComposing || (event as { readonly isComposing?: unknown }).isComposing === true) return
-    typed = field.value
-    onWordTyped()
-  })
-  /** @purity non-pure */
-  const takeTypedWord = (): string | null => {
-    const word = typed
-    typed = null
-    return word
-  }
-  return { takeTypedWord }
-}
-
-// Spec: SV-7, SV-18
-/** @purity pure */
-export function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string {
-  return JSON.stringify([table.rows, table.columns.map((column) => ({ ...column, width: null })), fontPx, filterMenu])
-}
-
-// Spec: SV-6, SV-7, SV-9, IMPS-2061
-// Trap: the typed filter word goes back before the filter is placed; it narrows the list the placing measures.
-/** @purity non-pure */
-function placeDrawnPanel(
-  layer: HTMLElement,
-  drawn: HTMLElement,
-  panel: TableWindowView,
-  keepFilterSearch: (menu: TableWindowView['filterMenu']) => void,
-  menuPlace: FilterMenuPlace | null,
-): void {
-  layer.replaceChildren(drawn)
-  keepFilterSearch(panel.filterMenu)
-  filterMenuPlacedAfterDraw(drawn, panel.filterMenu, menuPlace, filterMenuPlaceIn)
-}
-
-interface HeldTable {
-  readonly table: DrawnTable
-  readonly fontPx: number
-  readonly sizing: ColumnSizing
-  readonly shown: RowsShown
-}
-
-type TableRowsKeeper = ReturnType<typeof tableRowsKeeper>
+export type PanelDraw = (panel: TableWindowView | null | undefined, isChanged: boolean, anchorsOf: () => Map<string, HTMLElement>) => void
 
 // Spec: IMPS-2059, IMPS-2061
 /** @purity semi-pure-mutable */
@@ -1140,7 +484,7 @@ function tableRowsReadIn(drawnBox: HTMLElement): ReadonlyMap<number, number> {
 // Spec: IMPS-2059, IMPS-2055, RW-19
 // Why: a scroll tells the shell, so the part under a still pointer is read again at the next paint.
 /** @purity non-pure */
-function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
+export function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
   let rowPxFor = ''
   let box: HTMLElement | null = null
   let held: HeldTable | null = null
