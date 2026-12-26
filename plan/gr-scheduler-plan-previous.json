@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.1.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-25T23:52:16Z",
-    "documentUpdatedAt": "2026-12-25T23:52:16Z",
+    "scheduleDataUpdatedAt": "2026-12-26T04:23:42Z",
+    "documentUpdatedAt": "2026-12-26T04:23:42Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -75,7 +75,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 903,
+    "highestIssuedUid": 911,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-26T09:45:00"
+      "statusDate": "2026-12-26T13:20:00"
     },
     "calendars": [
       {
@@ -8679,7 +8679,7 @@
         "milestone": true,
         "percentComplete": 0,
         "deadline": "2027-01-03T23:59:00",
-        "notes": "JDG-3001: no fixed date; the target is the deadline. pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): owner BGQA86 q4: publishing on 01-03 is a must, at the latest 01-04 by 12:00 (owner holidays end 01-04, nothing on 01-04 afternoon). Forecast 12-28 16:32 if the AI seats run without stopping; with the token budget short until 12-30 19:00 and the open amount of 898, as late as 01-03 evening. Consult points: 12-31 21:00 (stage 3 not merged: drop RVF-69, 49, 48, 52?) and 01-02 21:00 (final merge not done: what else to drop).",
+        "notes": "JDG-3001: no fixed date; the target is the deadline. pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): owner BGQA86 q4: publishing on 01-03 is a must, at the latest 01-04 by 12:00 (owner holidays end 01-04, nothing on 01-04 afternoon). Forecast 12-28 16:32 (pmo-10 10:45: the Designer started 883 at 10:40 without waiting for 881; the owner slot of 12-28 09:00 sets the date) if the AI seats run without stopping; with the token budget short until 12-30 19:00 and the open amount of 898, as late as 01-03 evening. Consult points: 12-31 21:00 (stage 3 not merged: drop RVF-69, 49, 48, 52?) and 01-02 21:00 (final merge not done: what else to drop).",
         "siblingIndex": 42,
         "grs": {
           "style": {
@@ -15816,7 +15816,7 @@
         "name": "🌒 出荷ビルドで押す試験とオーナーのチェックリスト",
         "start": "2026-12-04T08:47:00",
         "finish": "2026-12-28T16:10:00",
-        "stop": "2026-12-26T09:00:00",
+        "stop": "2026-12-26T13:20:00",
         "resumeValid": true,
         "milestone": false,
         "percentComplete": 91,
@@ -17947,10 +17947,13 @@
       {
         "uid": 859,
         "name": "🌑 [>]・[<]・不具合の直し・測り方の直しの取り込みと GT-2(統合役)",
-        "start": "2026-12-26T11:41:00",
-        "finish": "2026-12-26T12:41:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: 1 h placeholder (GT-2 took 22-34 min on 12-20).",
+        "start": "2026-12-26T10:32:00",
+        "finish": "2026-12-26T13:16:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T10:32:00",
+        "actualFinish": "2026-12-26T13:16:00",
+        "notes": "pmo-10 2026-12-26T02:45: 1 h placeholder (GT-2 took 22-34 min on 12-20). pmo-10 2026-12-26T10:20: BGQA90 answered a at 10:13; the integrator starts GT-2. 859 still waits for the CR-916 check (880), so the merge and the UAT do not move. pmo-10 2026-12-26T10:40: GT-2 started 10:32, expected to end about 10:58 (BOSS-Coordinator 10:37). pmo-10 2026-12-26T10:45: GT-2 stopped on 3 red tests (one test to follow PR 174, two heavy tests timed out); two makers fix them, then GT-2 runs again (about 26 min). pmo-10 2026-12-26T13:20: merged into develop at 13:16 (head 4771f1b47, GT-2 passed).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18032,8 +18035,8 @@
       {
         "uid": 862,
         "name": "🌑 オーナー: grs-beta.html の差し替えの PR をマージする(1 回目)",
-        "start": "2026-12-26T09:00:00",
-        "finish": "2026-12-26T09:10:00",
+        "start": "2026-12-26T13:20:00",
+        "finish": "2026-12-26T13:30:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T02:45: owner holiday hours from 09:00. 10 min placeholder.",
         "parentTaskUid": 626,
@@ -18286,10 +18289,10 @@
         "name": "🌒 選んだ不具合の直し(PR 160〜162・164・165 は取り込み済み、波 C と CR-915(PR 169・171・172)が進行中、Implementer)",
         "start": "2026-12-26T02:59:00",
         "finish": "2026-12-26T10:00:00",
-        "stop": "2026-12-26T07:10:00",
-        "resumeValid": true,
-        "percentComplete": 60,
+        "resumeValid": false,
+        "percentComplete": 100,
         "actualStart": "2026-12-26T02:59:00",
+        "actualFinish": "2026-12-26T10:00:00",
         "notes": "pmo-10 2026-12-26T07:10: wave C (save, open and the # key) started 07:07; BOSS-Coordinator: whether it is ready by 12:25 is not known yet. Finish 10:00 is a placeholder.",
         "parentTaskUid": 626,
         "grs": {
@@ -18323,9 +18326,12 @@
       {
         "uid": 870,
         "name": "🌑 不具合の直しの確かめ(Verifier)",
-        "start": "2026-12-26T10:05:00",
-        "finish": "2026-12-26T11:35:00",
-        "percentComplete": 0,
+        "start": "2026-12-26T10:00:00",
+        "finish": "2026-12-26T10:32:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T10:00:00",
+        "actualFinish": "2026-12-26T10:32:00",
         "notes": "pmo-10 2026-12-26T02:45: 1.5 h placeholder.",
         "parentTaskUid": 626,
         "grs": {
@@ -18359,8 +18365,8 @@
       {
         "uid": 871,
         "name": "🌑 grs-beta.html を再度差し替える PR(統合役)",
-        "start": "2026-12-26T12:41:00",
-        "finish": "2026-12-26T13:16:00",
+        "start": "2026-12-26T13:30:00",
+        "finish": "2026-12-26T14:05:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T02:45: 35 min placeholder.",
         "parentTaskUid": 626,
@@ -18401,10 +18407,10 @@
       {
         "uid": 872,
         "name": "🌑 オーナー: grs-beta.html の差し替えの PR をマージする(2 回目)",
-        "start": "2026-12-26T13:16:00",
-        "finish": "2026-12-26T13:26:00",
+        "start": "2026-12-26T14:16:00",
+        "finish": "2026-12-26T14:26:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: 10 min placeholder.",
+        "notes": "pmo-10 2026-12-26T02:45: 10 min placeholder. pmo-10 2026-12-26T10:45: back to 14:16: the owner was told the UAT starts 14:26.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18437,10 +18443,10 @@
       {
         "uid": 873,
         "name": "🌑 オーナー: UAT(公開した grs-beta.html で)",
-        "start": "2026-12-26T13:26:00",
-        "finish": "2026-12-26T16:26:00",
+        "start": "2026-12-26T14:26:00",
+        "finish": "2026-12-26T17:26:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: owner BGQA81 q3: UAT after the feature. 3 h placeholder (the UI test of 12-13 took about 3 h 40 min).",
+        "notes": "pmo-10 2026-12-26T02:45: owner BGQA81 q3: UAT after the feature. 3 h placeholder (the UI test of 12-13 took about 3 h 40 min). pmo-10 2026-12-26T10:40: moved earlier: the second GT-2 started at 10:32. pmo-10 2026-12-26T10:45: back to 14:26-17:26 after the GT-2 reds; the owner was told 14:26.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18473,8 +18479,8 @@
       {
         "uid": 874,
         "name": "🌑 UAT で出た直し(Implementer・Verifier)",
-        "start": "2026-12-26T17:15:00",
-        "finish": "2026-12-26T21:15:00",
+        "start": "2026-12-26T20:16:00",
+        "finish": "2026-12-27T00:16:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T02:45: 4 h placeholder; the size is not known until 873.",
         "parentTaskUid": 626,
@@ -18509,8 +18515,8 @@
       {
         "uid": 875,
         "name": "🌑 UAT の直しの取り込みと GT-2(統合役)",
-        "start": "2026-12-26T21:15:00",
-        "finish": "2026-12-26T22:15:00",
+        "start": "2026-12-27T01:06:00",
+        "finish": "2026-12-27T02:06:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T02:45: 1 h placeholder.",
         "parentTaskUid": 626,
@@ -18618,11 +18624,11 @@
         "uid": 879,
         "name": "🌒 CR-916(GRS Relay の再接続の知らせ、BGQA83 の問 5・BGQA84 の問 1・2)の実装(Implementer)",
         "start": "2026-12-26T06:36:00",
-        "finish": "2026-12-26T10:36:00",
-        "stop": "2026-12-26T07:10:00",
-        "resumeValid": true,
-        "percentComplete": 14,
+        "finish": "2026-12-26T10:20:00",
+        "resumeValid": false,
+        "percentComplete": 100,
         "actualStart": "2026-12-26T06:36:00",
+        "actualFinish": "2026-12-26T10:20:00",
         "notes": "pmo-10 2026-12-26T07:10: in the beta (BOSS-Coordinator 07:07). Spec PR 170 is reviewed; code started 06:36. 4 h placeholder.",
         "parentTaskUid": 626,
         "grs": {
@@ -18648,10 +18654,13 @@
       {
         "uid": 880,
         "name": "🌑 CR-916 の確かめ(Verifier)",
-        "start": "2026-12-26T10:41:00",
-        "finish": "2026-12-26T11:41:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T07:10: one check after the code. 1 h placeholder.",
+        "start": "2026-12-26T10:20:00",
+        "finish": "2026-12-26T10:32:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T10:20:00",
+        "actualFinish": "2026-12-26T10:32:00",
+        "notes": "pmo-10 2026-12-26T07:10: one check after the code. 1 h placeholder. pmo-10 2026-12-26T10:40: covered by the check of PR 173 and the integrator screen check (BOSS-Coordinator 10:37); the screenshot comes after GT-2.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18684,10 +18693,13 @@
       {
         "uid": 881,
         "name": "🌑 段 0: 仕様の文の直し(RVF-102・RVF-88・RVF-16・RVF-29 の前半 11 本)(Designer)",
-        "start": "2026-12-26T09:00:00",
-        "finish": "2026-12-26T14:30:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table D 11 h x 0.5 (calibrated on PR 160-170).",
+        "start": "2026-12-26T10:00:00",
+        "finish": "2026-12-26T10:16:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T10:00:00",
+        "actualFinish": "2026-12-26T10:16:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table D 11 h x 0.5 (calibrated on PR 160-170). pmo-10 2026-12-26T10:45: only the small addition of PR 181 is left (BOSS-Coordinator 10:42). pmo-10 2026-12-26T13:20: PR 181 opened 10:16 and waits for the third merge; its small addition rides with it.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18712,10 +18724,13 @@
       {
         "uid": 882,
         "name": "🌑 段 0: RVF-55・RVF-52 の道具・RVF-50 と RVF-37 の一部・V5 の npm audit(Implementer・Verifier)",
-        "start": "2026-12-26T09:00:00",
-        "finish": "2026-12-26T14:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table 12.5 h x 0.4, two seats.",
+        "start": "2026-12-26T08:55:00",
+        "finish": "2026-12-26T10:02:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T08:55:00",
+        "actualFinish": "2026-12-26T10:02:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table 12.5 h x 0.4, two seats. pmo-10 2026-12-26T13:20: done: PR 178 (09:45) and PR 180 (10:02) wait for the third merge; the npm audit fixes went in with PR 177 (merged 13:16).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18739,11 +18754,14 @@
       },
       {
         "uid": 883,
-        "name": "🌑 段 1: 決めた Agent API の名を全部入れる仕様(遅延診断の 10 個と中の値ほか、Agent API 2.0.0)と V1(Designer)",
-        "start": "2026-12-26T14:30:00",
-        "finish": "2026-12-26T16:30:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): external names first (BOSS-Coordinator). More names may come; 2 h placeholder.",
+        "name": "🌑 段 1: 決めた Agent API の名を全部入れる仕様(遅延診断の 10 個と中の値ほか、Agent API 2.0.0)・改名の画面の言葉・V1(Designer)",
+        "start": "2026-12-26T10:40:00",
+        "finish": "2026-12-26T17:10:00",
+        "stop": "2026-12-26T10:45:00",
+        "resumeValid": true,
+        "percentComplete": 1,
+        "actualStart": "2026-12-26T10:40:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): external names first (BOSS-Coordinator). More names may come; 2 h placeholder. pmo-10 2026-12-26T10:20: BGQA89 q5 b (owner 10:05): the field name for the GRS version in PNG and SVG metadata (JDG-3300) is specified here; BGQA89 q7: the screen words of 日程データ and 日程表 are renamed here too; BGQA91 answers come in before this closes. +30 min. pmo-10 2026-12-26T10:40: BGQA91 answered a at 10:36 (5 questions): the specs of the vertical-zoom command, the split of the two finding kinds, MSPDI for values that cannot be used and the leader line go here. +1 h. Waits for the second merge (859) and for the Designer stage-0 task 881. pmo-10 2026-12-26T10:45: the Designer started the draft at 10:40 (BGQA91 decided); the branch is cut after the second merge reaches develop. No longer waits for 881. pmo-10 2026-12-26T13:20: the Agent API renames grew to 71 and the vertical-zoom commands to 3 (BOSS-Coordinator 13:17). +2 h.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18766,7 +18784,7 @@
         },
         "predecessorLinks": [
           {
-            "predecessorUid": 881,
+            "predecessorUid": 905,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -18776,10 +18794,10 @@
       {
         "uid": 884,
         "name": "🌑 段 1: Agent API の名のコード(2.0.0)(Implementer)",
-        "start": "2026-12-26T16:30:00",
-        "finish": "2026-12-26T18:30:00",
+        "start": "2026-12-26T18:00:00",
+        "finish": "2026-12-26T20:30:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 2 h placeholder.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 2 h placeholder. pmo-10 2026-12-26T10:20: BGQA89 q5 b: write the GRS version into PNG and SVG metadata (small code). +30 min. pmo-10 2026-12-26T13:20: 71 renames in the code instead of about 10. +1 h.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18812,16 +18830,22 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 908,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 885,
         "name": "🌑 段 1: Agent API の名の確かめ(外に出る名、Opus high)(Verifier)",
-        "start": "2026-12-26T18:30:00",
-        "finish": "2026-12-26T19:30:00",
+        "start": "2026-12-26T22:31:00",
+        "finish": "2026-12-27T00:01:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 1 h placeholder.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 1 h placeholder. pmo-10 2026-12-26T10:40: checks 907 too. +30 min.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18848,14 +18872,20 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 907,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 886,
         "name": "🌑 段 1: 決まりの置き場・分割・RVF-49・RVF-28 の仕様の CR(A-2・A-3・A-5・S-0・表 T-075)(Designer)",
-        "start": "2026-12-26T16:30:00",
-        "finish": "2026-12-27T02:05:00",
+        "start": "2026-12-26T17:10:00",
+        "finish": "2026-12-27T02:45:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table D 19 h x 0.5. The narrowest seat. pmo-10 2026-12-26T09:45: the spec of the 31 + 22 omitted rulings (898) rides with this CR.",
         "parentTaskUid": 626,
@@ -18890,8 +18920,8 @@
       {
         "uid": 887,
         "name": "🌑 段 1: その CR の審査(Reviewer)",
-        "start": "2026-12-27T02:05:00",
-        "finish": "2026-12-27T04:05:00",
+        "start": "2026-12-27T02:45:00",
+        "finish": "2026-12-27T04:45:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 2 h placeholder.",
         "parentTaskUid": 626,
@@ -18926,8 +18956,8 @@
       {
         "uid": 888,
         "name": "🌑 段 1 の取り込みと GT-2(統合役)",
-        "start": "2026-12-26T19:30:00",
-        "finish": "2026-12-26T20:35:00",
+        "start": "2026-12-27T00:01:00",
+        "finish": "2026-12-27T01:06:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): batched merges took 3-4 h from PR to develop; 1 h placeholder for the merge and GT-2 itself.",
         "parentTaskUid": 626,
@@ -18968,14 +18998,38 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 906,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 909,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 910,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 911,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 889,
         "name": "🌑 段 2: A-2・RVF-43・S-1(6 本)・S-4・RVF-44・S-2(3 本)・RVF-51・RVF-45(Implementer 3 本)",
-        "start": "2026-12-27T04:05:00",
-        "finish": "2026-12-27T09:05:00",
+        "start": "2026-12-27T04:45:00",
+        "finish": "2026-12-27T09:45:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table I 38 h x 0.4 over 3 seats.",
         "parentTaskUid": 626,
@@ -19016,8 +19070,8 @@
       {
         "uid": 890,
         "name": "🌑 段 2 の確かめ(Verifier)",
-        "start": "2026-12-27T09:05:00",
-        "finish": "2026-12-27T12:05:00",
+        "start": "2026-12-27T09:45:00",
+        "finish": "2026-12-27T12:45:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 3 h placeholder.",
         "parentTaskUid": 626,
@@ -19052,8 +19106,8 @@
       {
         "uid": 891,
         "name": "🌑 段 2: RVF-29 の後半 12 本と RVF-69 の生成の形(Designer)",
-        "start": "2026-12-27T04:05:00",
-        "finish": "2026-12-27T11:05:00",
+        "start": "2026-12-27T04:45:00",
+        "finish": "2026-12-27T11:45:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table D 14 h x 0.5.",
         "parentTaskUid": 626,
@@ -19088,8 +19142,8 @@
       {
         "uid": 892,
         "name": "🌑 段 2 の取り込みと GT-2(統合役)",
-        "start": "2026-12-27T12:05:00",
-        "finish": "2026-12-27T13:35:00",
+        "start": "2026-12-27T12:45:00",
+        "finish": "2026-12-27T14:15:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 1.5 h placeholder.",
         "parentTaskUid": 626,
@@ -19130,8 +19184,8 @@
       {
         "uid": 893,
         "name": "🌑 段 3: A-3 と S-3・RVF-69・RVF-49・RVF-37 と RVF-50 の残り(Implementer 3 本)",
-        "start": "2026-12-27T13:35:00",
-        "finish": "2026-12-27T20:05:00",
+        "start": "2026-12-27T14:15:00",
+        "finish": "2026-12-27T20:45:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table I 49 h x 0.4 over 3 seats. RVF-69 and RVF-49 carry the most risk.",
         "parentTaskUid": 626,
@@ -19166,8 +19220,8 @@
       {
         "uid": 894,
         "name": "🌑 段 3 の確かめ(Verifier)",
-        "start": "2026-12-27T20:05:00",
-        "finish": "2026-12-27T23:05:00",
+        "start": "2026-12-27T20:45:00",
+        "finish": "2026-12-27T23:45:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 3 h placeholder.",
         "parentTaskUid": 626,
@@ -19202,8 +19256,8 @@
       {
         "uid": 895,
         "name": "🌑 段 3 の取り込みと GT-2(統合役)",
-        "start": "2026-12-27T23:05:00",
-        "finish": "2026-12-28T00:35:00",
+        "start": "2026-12-27T23:45:00",
+        "finish": "2026-12-28T01:15:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 1.5 h placeholder. Consult point: if this is not merged by 12-31 21:00, ask the owner at 12-31 21:00 whether to drop RVF-69, RVF-49, RVF-48 and RVF-52.",
         "parentTaskUid": 626,
@@ -19232,14 +19286,20 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 904,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
       {
         "uid": 896,
         "name": "🌑 段 4: RVF-48(48 ファイルの並べ替え)と RVF-52 の当て(試験 1,185 本)(Implementer・Verifier)",
-        "start": "2026-12-28T00:35:00",
-        "finish": "2026-12-28T04:05:00",
+        "start": "2026-12-28T01:15:00",
+        "finish": "2026-12-28T04:45:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): last, after every other code row. 3.5 h placeholder.",
         "parentTaskUid": 626,
@@ -19274,10 +19334,13 @@
       {
         "uid": 897,
         "name": "🌑 原因分析と再発防止: 閉じていない裁定を見つける検査を作る(Implementer)",
-        "start": "2026-12-26T09:00:00",
-        "finish": "2026-12-26T13:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): owner: find the cause and prevent it. 4 h placeholder.",
+        "start": "2026-12-26T08:00:00",
+        "finish": "2026-12-26T08:59:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T08:00:00",
+        "actualFinish": "2026-12-26T08:59:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): owner: find the cause and prevent it. 4 h placeholder. pmo-10 2026-12-26T13:20: done: PR 176 (08:59) waits for the third merge.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19302,10 +19365,10 @@
       {
         "uid": 898,
         "name": "🌑 閉じていない裁定を当てる(入れ忘れ: 見える物 22 行・仕様の文 31 行、BGQA89 の答え次第で小さなコード 3 つ。台帳だけ古い 462 行は統合役の文の案で)",
-        "start": "2026-12-27T12:05:00",
-        "finish": "2026-12-28T00:05:00",
+        "start": "2026-12-27T12:45:00",
+        "finish": "2026-12-28T00:45:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): the amount is not known until the stage C report; 12 h placeholder, the forecast carries this range. pmo-10 2026-12-26T09:45: stage C counted (BOSS-Coordinator 09:42): ledger-only 462 rows (the integrator fixes them by a TSV of sentences; 203 need a decision first); real omissions before the beta: 22 rows visible to people or AI and 31 spec-only rows; 11 rows wait for the owner (BGQA89, 9 questions; recommended answers add 3 small code jobs); 23 rows were already after the beta (uids 211, 212, 213, 243, 245, 246, 298, 46, 35, 29, 30, 297, 19) and stay. About one Designer spec pass and two Implementer waves; goes with the Agent API names of stage 1. The 12 h placeholder stays; the extra Designer time (about 2.5 h) fits in the 2.9 h before the owner slot of 12-28 09:00.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): the amount is not known until the stage C report; 12 h placeholder, the forecast carries this range. pmo-10 2026-12-26T09:45: stage C counted (BOSS-Coordinator 09:42): ledger-only 462 rows (the integrator fixes them by a TSV of sentences; 203 need a decision first); real omissions before the beta: 22 rows visible to people or AI and 31 spec-only rows; 11 rows wait for the owner (BGQA89, 9 questions; recommended answers add 3 small code jobs); 23 rows were already after the beta (uids 211, 212, 213, 243, 245, 246, 298, 46, 35, 29, 30, 297, 19) and stay. About one Designer spec pass and two Implementer waves; goes with the Agent API names of stage 1. The 12 h placeholder stays; the extra Designer time (about 2.5 h) fits in the 2.9 h before the owner slot of 12-28 09:00. pmo-10 2026-12-26T10:20: BGQA89 (owner 10:05): q3 and q4 as recommended (2 small code jobs); q5 b goes to 883 and 884; q7 goes to 883 and 904; q2 is asked again in BGQA91.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19338,8 +19401,8 @@
       {
         "uid": 899,
         "name": "🌑 最後の取り込みと GT-2・検査 100・45・44 の基準線を下げる(統合役)",
-        "start": "2026-12-28T04:05:00",
-        "finish": "2026-12-28T06:05:00",
+        "start": "2026-12-28T04:45:00",
+        "finish": "2026-12-28T06:45:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 2 h placeholder.",
         "parentTaskUid": 626,
@@ -19416,8 +19479,8 @@
       {
         "uid": 901,
         "name": "🌑 grs-beta.html を 3 回目に差し替える PR(統合役)",
-        "start": "2026-12-28T06:05:00",
-        "finish": "2026-12-28T06:35:00",
+        "start": "2026-12-28T06:45:00",
+        "finish": "2026-12-28T07:15:00",
         "percentComplete": 0,
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 30 min placeholder.",
         "parentTaskUid": 626,
@@ -19520,6 +19583,260 @@
             "lagFormat": 7
           }
         ]
+      },
+      {
+        "uid": 904,
+        "name": "🌑 段 3: 改名の読み直しの後半(仕様と試験の文、約 1,720 か所のうち画面の言葉を除く分)(Designer)",
+        "start": "2026-12-27T11:45:00",
+        "finish": "2026-12-27T18:45:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T10:00: two-stage split (BOSS-Coordinator 09:58): screen words go with stage 1 (883, 886), spec and test text here, in the Designer's free time before the stage 3 merge. 47 renames, about 1,720 places to read (false hits included); 6 h estimate (range 4-9 h). The tool fix PR 179 comes with the third merge. pmo-10 2026-12-26T10:20: BGQA89 q7 (owner 10:05): 日程データ and 日程表 are all renamed before the beta (spec 68 places in 3 files, tests 4 places in 4 files; measured by git grep -o in docs/spec and tests; src has none); the reworded approved sentences come by a GQA first. +1 h.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "08aee500-f7c2-4d41-a740-6550d69fb0fa"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 891,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 905,
+        "name": "🌑 オーナー: BGQA91 に答える(BGQA88 の残り 3 問と AI の縦ズームの命令の 1 問)",
+        "start": "2026-12-26T10:15:00",
+        "finish": "2026-12-26T10:36:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T10:15:00",
+        "actualFinish": "2026-12-26T10:36:00",
+        "notes": "pmo-10 2026-12-26T10:20: BOSS-Coordinator 10:15: BGQA88 settled 8 of 11; the other 3 and the vertical-zoom command (BGQA89 q2) are asked again in BGQA91. The answer is needed before the stage-1 spec (883) closes. 30 min placeholder, before the UAT.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
+        }
+      },
+      {
+        "uid": 906,
+        "name": "🌒 PR 176・179 の確かめで見つかった直し(作り手)",
+        "start": "2026-12-26T10:20:00",
+        "finish": "2026-12-26T12:00:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T10:20:00",
+        "actualFinish": "2026-12-26T12:00:00",
+        "notes": "pmo-10 2026-12-26T10:20: BOSS-Coordinator 10:15: the checks of PR 176 and PR 179 found fixes; the makers are fixing them. Both stay in the third merge (888). 1.5 h placeholder. pmo-10 2026-12-26T13:20: taken as done by 12:00 (no report seen); PR 176 and PR 179 wait for the third merge.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        }
+      },
+      {
+        "uid": 907,
+        "name": "🌑 段 1: BGQA91 の 4 つのコード(AI の縦ズームの命令・「疑義」と「記載漏れ」の分割・使えない値の MSPDI・引出し線)(Implementer)",
+        "start": "2026-12-26T20:31:00",
+        "finish": "2026-12-26T22:31:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T10:40: BGQA91 answered a on all 5 questions at 10:36 (BOSS-Coordinator 10:37): 4 code jobs before the beta. 2 h placeholder over the 3 Implementer seats.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 883,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 908,
+        "name": "🌑 オーナー: BGQA97(Agent API の名 17 個)と BGQA98(遅延診断の修正案 1 問)に答える",
+        "start": "2026-12-26T17:30:00",
+        "finish": "2026-12-26T18:00:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T13:20: BOSS-Coordinator 13:17: both wait for the owner; BGQA97 feeds the stage-1 code 884, BGQA98 feeds the FA-7 fix 910. 30 min placeholder after the UAT.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
+        }
+      },
+      {
+        "uid": 909,
+        "name": "🌒 遅延診断の FA-14 の直しの PR と確かめ(Implementer・Verifier)",
+        "start": "2026-12-26T13:20:00",
+        "finish": "2026-12-26T14:20:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T13:20: BOSS-Coordinator 13:17: the code is done; the PR comes next. Goes in the third merge (888). 1 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        }
+      },
+      {
+        "uid": 910,
+        "name": "🌑 遅延診断の FA-7 の直し(BGQA98 の答えの後)(Implementer)",
+        "start": "2026-12-26T20:50:00",
+        "finish": "2026-12-26T21:50:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T13:20: BOSS-Coordinator 13:17: after the BGQA98 answer (908). Goes in the third merge (888). 1 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 908,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 911,
+        "name": "🌑 試験 cr-439 の小さな PR(Implementer)",
+        "start": "2026-12-26T13:20:00",
+        "finish": "2026-12-26T13:50:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T13:20: BOSS-Coordinator 13:17: a small test PR for the third merge (888). 30 min placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        }
       },
       {
         "uid": 625,
@@ -20000,10 +20317,10 @@
         "name": "🌑 β 版のリリースの準備(版・PR・Pages・タグ)",
         "start": "2026-12-12T09:34:00",
         "finish": "2026-12-28T16:32:00",
-        "stop": "2026-12-26T09:00:00",
+        "stop": "2026-12-26T13:20:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 86,
+        "percentComplete": 87,
         "actualStart": "2026-12-12T09:34:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 7 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 70,
@@ -30947,10 +31264,10 @@
         "name": "🌒 228 の後の片付けの合流と測り",
         "start": "2026-11-04T19:00:00",
         "finish": "2026-12-28T21:47:00",
-        "stop": "2026-12-26T09:00:00",
+        "stop": "2026-12-26T13:20:00",
         "resumeValid": true,
         "milestone": false,
-        "percentComplete": 95,
+        "percentComplete": 96,
         "actualStart": "2026-11-04T19:00:00",
         "notes": "pmo-9 2026-12-03T00:27: middle level (owner 12-03): a summary task of 8 tasks; its dates, actuals and links follow the children each round. The tasks are in the task group of the same name below.",
         "siblingIndex": 121,
@@ -37051,6 +37368,46 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change (task name): 898 now names the counted omissions (22 visible rows, 31 spec rows, 3 small code jobs if BGQA89 goes as recommended; 462 ledger-only rows by the integrator). Previous plan saved (7dbf97b5f). CR-833 and CR-837 belong to uid 35 (uid 18 notes: CR-833..838 drafted, applied by 35). The second merge starts its GT-2 about 11:00 at the earliest, inside 859 (11:41-12:41), so the UAT at 13:26 and the forecast 12-28 16:32 do not move."
+    },
+    {
+      "changedAt": "2026-12-26T01:00:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (two stages for the rename reading, about 1,720 places; BOSS-Coordinator 09:58): the screen words go in stage 1 (883, Designer, now 15:30-18:30, one hour longer); the spec and test text go in the new task 904 (Designer, 12-27 13:05-19:05, after 891 and before the stage-3 merge 895). Both finish before the beta. The second merge 859 moved to 12:41-13:41, so the owner merge 872 is 14:16 and the full UAT 873 is 14:26-17:26. Previous plan saved (ab25a8e49). Beta forecast stays 12-28 16:32."
+    },
+    {
+      "changedAt": "2026-12-26T01:20:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (BOSS-Coordinator 10:05 and 10:15): BGQA89 answered. q5 b: the GRS version goes into PNG and SVG metadata (JDG-3300); the field name is specified in 883 and the code is in 884, +30 min each. q7: 日程データ and 日程表 are all renamed before the beta; screen words in 883, spec and test text in 904 (spec 68 places, tests 4), +1 h. q3 and q4 as recommended, in 898; q2 is asked again. BGQA90 answered a at 10:13 and the integrator starts GT-2; 859 still waits for the CR-916 check 880, so the UAT stays 14:26. New owner task 905 (BGQA91: the 3 open BGQA88 questions and the vertical-zoom command, 13:30-14:00, before 883). New task 906 (fixes found in the checks of PR 176 and PR 179, before the third merge 888). Previous plan saved (52e91d76e). Beta forecast 12-28 16:37 (+5 min)."
+    },
+    {
+      "changedAt": "2026-12-26T01:40:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (BOSS-Coordinator 10:37): BGQA91 answered a on all 5 questions at 10:36 (905 finished). The specs of the vertical-zoom command, the split of the two finding kinds, MSPDI for values that cannot be used and the leader line go into 883 (+1 h); the 4 code jobs are the new task 907 (Implementer, 2 h, before the stage-1 check 885, +30 min). The second GT-2 (859) started 10:32, expected to end about 10:58; the CR-916 check (880) is covered by the PR 173 check and the integrator screen check, so 879, 880, 869 and 870 are finished. The owner merge 872 moves to 11:35-11:45 and the full UAT 873 to 11:45-14:45 (from 14:16 and 14:26). Previous plan saved (fd9a66c31). Beta forecast 12-28 17:37 (+1 h, from the BGQA91 specs on the Designer path)."
+    },
+    {
+      "changedAt": "2026-12-26T01:45:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (BOSS-Coordinator 10:42): the second GT-2 stopped on 3 red tests (one test to follow PR 174, two heavy tests timed out); two makers fix them and GT-2 runs again (about 26 min), so 859 now ends about 12:00. The owner merge 872 and the full UAT 873 go back to 14:16 and 14:26-17:26, the times the owner was told. The Designer started the stage-1 spec 883 at 10:40 without waiting for 881 (the dependency 881 to 883 is removed; only the small PR 181 addition of 881 is left, until 11:30); the branch is cut after the second merge reaches develop. Previous plan saved (2fe1d1e7b). Beta forecast 12-28 16:32 (back from 17:37; the owner slot of 12-28 09:00 sets it)."
+    },
+    {
+      "changedAt": "2026-12-26T04:25:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change and actuals (BOSS-Coordinator 13:17): the second merge reached develop at 13:16 (head 4771f1b47, GT-2 passed). 881, 882, 897 and 906 are done (PR 176, 178, 179, 180 and 181 wait for the third merge). 883 grew by 2 h (71 Agent API renames, 3 vertical-zoom commands) and 884 by 1 h. New tasks: 908 (owner answers BGQA97 and BGQA98, 17:30-18:00), 909 (FA-14 PR and check), 910 (FA-7 fix after BGQA98) and 911 (small cr-439 test PR), all before the third merge 888. The owner merge stays 14:16 and the UAT 14:26-17:26. Previous plan saved (2d2c31ca9). Beta forecast stays 12-28 16:32; the slack before the owner slot of 12-28 09:00 shrinks to 1 h 45 min."
     }
   ]
 }
