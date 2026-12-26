@@ -122,8 +122,8 @@ function spansOf(row: WeekDay | Exception): readonly WorkingTime[] {
   return row.workingTimes ?? []
 }
 
-// Spec: FR-088, WC-8, IMPS-730, IMPS-731
-// Why: a weekday holding another set keeps it (FR-088), and so does an exception holding its own spans.
+// Spec: FR-088, WC-8, IMPS-730, IMPS-731, IMPS-2117
+// Why: a weekday holding another set keeps it (FR-088), and so does an exception holding its own spans, even carried ones.
 /** @purity pure */
 function withWorkingTimes(calendar: Calendar, before: WorkingCalendar, workingTimes: readonly WorkingTime[] | undefined): Calendar {
   if (workingTimes === undefined) return calendar
@@ -133,6 +133,7 @@ function withWorkingTimes(calendar: Calendar, before: WorkingCalendar, workingTi
     && (!wasWorking.has(one.dayType) || spansOf(one).length === 0 || isSameWorkingTimeSet(spansOf(one), heldSet))
   const added = (one: Exception): boolean =>
     !before.exceptions.some((held) => isSameValue(held, one)) && one.dayWorking === true && spansOf(one).length === 0
+    && carriedWorkingTimesOf(one) === undefined
   const heldDays = calendar.weekDays ?? []
   const heldExceptions = calendar.exceptions ?? []
   const weekDays = heldDays.map((one) => (takes(one) && !isSameWorkingTimeSet(spansOf(one), workingTimes) ? { ...one, workingTimes } : one))
@@ -222,13 +223,35 @@ function withoutExceptionDayCopies(calendar: Calendar): Calendar {
   return withOptional(calendar, 'grs', Object.keys(passthrough).length === 0 ? undefined : { passthrough })
 }
 
+const WORKING_TIMES = 'WorkingTimes'
+
+/** @purity pure */
+function carriedWorkingTimesOf(exception: Exception | undefined): unknown {
+  const carried = exception?.grs?.passthrough
+  return carried !== undefined && Object.hasOwn(carried, WORKING_TIMES) ? carried[WORKING_TIMES] : undefined
+}
+
+// Spec: IMPS-2117, IMPS-910
+// Why: the value set later wins; a switch needs the same carried times at the same place, so a moved-up row keeps its own.
+/** @purity pure */
+function withCarriedWorkingTimesSettled(one: Exception, before: Exception | undefined): Exception {
+  const carried = carriedWorkingTimesOf(one)
+  if (carried === undefined) return one
+  const isSwitchedToWorking = one.dayWorking === true && before !== undefined && before.dayWorking !== true
+    && isSameValue(carriedWorkingTimesOf(before), carried)
+  if (!isSwitchedToWorking && spansOf(one).length === 0) return one
+  const { [WORKING_TIMES]: _dropped, ...kept } = one.grs?.passthrough ?? {}
+  return withOptional(one, 'grs', Object.keys(kept).length === 0 ? undefined : { ...one.grs, passthrough: kept })
+}
+
 // Spec: FR-057, CM-39, WT-6, WT-7, WT-10, IMPS-910
 // Why: the one writer stamps the times, so the issuers never learn them; a row has no id of its own,
 // so it is matched to the held row at its place in the list.
 /** @purity pure */
 function stampedExceptions(held: readonly Exception[], incoming: readonly Exception[]): Exception[] {
-  return incoming.map(/** @purity pure */ (one, index) => {
+  return incoming.map(/** @purity pure */ (given, index) => {
     const before = held[index]
+    const one = withCarriedWorkingTimesSettled(given, before)
     const fromDate = writtenDayText(before?.fromDate, one.fromDate, textOfDayStart)
     const toDate = writtenDayText(before?.toDate, one.toDate, textOfDayEnd)
     return fromDate === one.fromDate && toDate === one.toDate ? one : withOptional(withOptional(one, 'fromDate', fromDate), 'toDate', toDate)

@@ -56,13 +56,15 @@ export function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading
     const exceptions = [...(listed ?? []), ...(days?.exceptions ?? [])]
     // Why: -1 is the partner's word for no base calendar; GRS holds no such uid and does not inherit.
     const isNoBase = integerColumn(element, 'BaseCalendarUID') === NO_BASE_CALENDAR
+    const strays = listed === null ? [] : exceptionStraysOf(element)
     const consumed = [
       ...columns.consumed,
       ...(isNoBase ? ['BaseCalendarUID'] : []),
       ...(days === null || days.carried.length > 0 ? [] : [WEEK_DAYS]),
-      ...(listed === null ? [] : [EXCEPTIONS]),
+      ...(listed === null || strays.length > 0 ? [] : [EXCEPTIONS]),
     ]
-    const unread = days === null ? element : withWeekDayRows(element, days.carried)
+    const withDays = days === null ? element : withListRows(element, WEEK_DAYS, days.carried)
+    const unread = strays.length === 0 ? withDays : withListRows(withDays, EXCEPTIONS, strays)
     const row = {
       ...columns.values,
       uid: columns.uid,
@@ -72,12 +74,6 @@ export function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading
     }
     return { kind: 'row', uid: columns.uid, row }
   })
-}
-
-// Why: an empty collection is carried as it came; consuming it would drop the element from the round trip.
-/** @purity pure */
-function isWholeCollection(collection: XmlElement, name: string): boolean {
-  return collection.children.length > 0 && collection.children.every((one) => one.name === name)
 }
 
 /** @purity pure */
@@ -137,7 +133,7 @@ const EXCEPTION_DAY_COLUMNS: ColumnPairs = [['dayWorking', 'DayWorking']]
 function exceptionOfWeekDay(row: XmlElement): Exception | null {
   const children = row.children.filter((one) => one.name !== 'DayType')
   const exception = exceptionOf({ ...row, children }, EXCEPTION_DAY_COLUMNS)
-  if (exception?.fromDate === undefined || exception.toDate === undefined) return null
+  if (exception.fromDate === undefined || exception.toDate === undefined) return null
   return { ...exception, type: DAILY_RECURRENCE_KIND }
 }
 
@@ -152,10 +148,10 @@ function inDateOrder(exceptions: readonly Exception[]): readonly Exception[] {
 }
 
 /** @purity pure */
-function withWeekDayRows(calendar: XmlElement, rows: readonly XmlElement[]): XmlElement {
-  const collection = childOf(calendar, WEEK_DAYS)
+function withListRows(calendar: XmlElement, name: string, rows: readonly XmlElement[]): XmlElement {
+  const collection = childOf(calendar, name)
   const children = calendar.children
-    .filter((one) => one === collection || one.name !== WEEK_DAYS)
+    .filter((one) => one === collection || one.name !== name)
     .map((one) => (one === collection ? { ...one, children: rows } : one))
   return { ...calendar, children }
 }
@@ -182,7 +178,32 @@ const NO_BASE_CALENDAR = -1
 
 const WORKING_TIMES_MAX = 5
 
-// Spec: IMPS-759
+const TIME_ZONE_TAIL = /(?:Z|[+-](\d{2}):(\d{2}))$/
+const ZONE_MINUTES_MAX = 14 * 60
+const MINUTES_PER_HOUR = 60
+const ZERO_FRACTION_TAIL = /\.0+$/
+
+/** @purity pure */
+function settledTimeText(text: string): string {
+  const zone = TIME_ZONE_TAIL.exec(text)
+  const [hours, minutes] = [Number(zone?.[1] ?? 0), Number(zone?.[2] ?? 0)]
+  const isDropped = zone !== null && minutes < MINUTES_PER_HOUR && hours * MINUTES_PER_HOUR + minutes <= ZONE_MINUTES_MAX
+  return (isDropped ? text.slice(0, -zone[0].length) : text).replace(ZERO_FRACTION_TAIL, '')
+}
+
+// Spec: IMPS-764, IMPS-2117, EX-4
+// Why: a zone of the IMPS-764 form and a fraction of zeros change no time, so the export writes the time without them.
+/** @purity pure */
+function withSettledTimes(workingTime: XmlElement): XmlElement {
+  const children = workingTime.children.map((one) => {
+    if ((one.name !== 'FromTime' && one.name !== 'ToTime') || one.children.length > 0) return one
+    const text = settledTimeText(one.text)
+    return text === one.text ? one : { ...one, text }
+  })
+  return children.every((one, index) => one === workingTime.children[index]) ? workingTime : { ...workingTime, children }
+}
+
+// Spec: IMPS-759, IMPS-2117
 // Why: an empty WorkingTimes is carried as it came; consuming it would drop the element from the round trip.
 /** @purity pure */
 function workingTimesOf(day: XmlElement, path: string): readonly WorkingTime[] | null {
@@ -191,22 +212,30 @@ function workingTimesOf(day: XmlElement, path: string): readonly WorkingTime[] |
   if (held.children.length > WORKING_TIMES_MAX) return null
   const times: WorkingTime[] = []
   for (const one of held.children) {
-    const columns = readColumns(one, 'WorkingTime', WORKING_TIME_COLUMNS)
-    if (one.name !== 'WorkingTime' || passthroughOf(one, path, columns.consumed) !== undefined) return null
+    if (one.name !== 'WorkingTime') return null
+    const settled = withSettledTimes(one)
+    const columns = readColumns(settled, 'WorkingTime', WORKING_TIME_COLUMNS)
+    if (columns.consumed.length < WORKING_TIME_COLUMNS.length || passthroughOf(settled, path, columns.consumed) !== undefined) return null
     times.push(columns.values as WorkingTime)
   }
   return times
 }
 
-// Spec: IMPS-758
+/** @purity pure */
+function exceptionStraysOf(calendar: XmlElement): readonly XmlElement[] {
+  return (childOf(calendar, EXCEPTIONS)?.children ?? []).filter((one) => one.name !== 'Exception')
+}
+
+// Spec: IMPS-758, IMPS-2117
+// Why: an Exceptions with no Exception is carried as it came; consuming it would drop the element from the round trip.
 /** @purity pure */
 function exceptionsOfCalendar(calendar: XmlElement, calendarUid: number, run: ImportRun): readonly Exception[] | null {
   const collection = childOf(calendar, EXCEPTIONS)
-  if (collection === null || !isWholeCollection(collection, 'Exception')) return null
+  const items = collection === null ? [] : itemsOf(collection, 'Exception')
+  if (items.length === 0) return null
   const exceptions: Exception[] = []
-  for (const [index, element] of itemsOf(collection, 'Exception').entries()) {
+  for (const [index, element] of items.entries()) {
     const exception = exceptionOf(element)
-    if (exception === null) return null
     if (!isNonRecurringException(exception)) {
       run.notices.push(notice(
         `/Project/Calendars/Calendar[uid=${calendarUid}]/Exceptions/Exception[${index + 1}]`,
@@ -218,11 +247,11 @@ function exceptionsOfCalendar(calendar: XmlElement, calendarUid: number, run: Im
   return exceptions
 }
 
+// Why: a WorkingTimes GRS cannot hold (IMPS-2117) is left unconsumed, so it stays in the day's passthrough and the day is still read.
 /** @purity pure */
-function exceptionOf(element: XmlElement, pairs: ColumnPairs = EXCEPTION_COLUMNS): Exception | null {
+function exceptionOf(element: XmlElement, pairs: ColumnPairs = EXCEPTION_COLUMNS): Exception {
   const columns = readColumns(element, 'Exception', pairs)
-  const workingTimes = workingTimesOf(element, PATHS.exceptionWorkingTime)
-  if (workingTimes === null) return null
+  const workingTimes = workingTimesOf(element, PATHS.exceptionWorkingTime) ?? []
   const period = childOf(element, 'TimePeriod')
   const dates = period === null ? null : readColumns(period, 'Exception', PERIOD_COLUMNS)
   const isPeriodRead = period !== null && dates !== null
@@ -283,10 +312,15 @@ function writtenWeekDay(weekDay: WeekDay): XmlElement {
   return { name: 'WeekDay', text: '', children: writtenChildren(PATHS.weekDay, named, weekDay.grs?.passthrough) }
 }
 
-// Spec: EX-13, DV-13, DV-14
+// Spec: EX-13, DV-13, DV-14, IMPS-2117
+// Why: a day holding spans as columns writes those, so a carried WorkingTimes beside them is not written twice.
 /** @purity pure */
 function writtenException(exception: Exception): XmlElement {
-  const carried = exception.grs?.passthrough
+  const held = exception.grs?.passthrough
+  const hasSpans = (exception.workingTimes?.length ?? 0) > 0
+  const carried = hasSpans && held !== undefined && Object.hasOwn(held, WORKING_TIMES)
+    ? Object.fromEntries(Object.entries(held).filter(([name]) => name !== WORKING_TIMES))
+    : held
   const named: PlacedChild[] = [
     ...writtenColumns(exception, EXCEPTION_COLUMNS),
     ...writtenWorkingTimes(PATHS.exceptionWorkingTime, exception.workingTimes),
