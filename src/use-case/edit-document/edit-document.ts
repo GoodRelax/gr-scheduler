@@ -258,7 +258,7 @@ const REASON_OF_RULE: Readonly<Record<string, CommandRefusalReason>> = {
   'AT-118': 'lastDayBeforeFirstDay', 'S-73': 'outOfRange', 'S-487': 'outOfRange', 'AT-104': 'outOfRange',
   'AT-59': 'outOfRange', 'AT-55': 'outOfRange', 'AT-163': 'outOfRange', 'AT-115': 'outOfRange', 'AT-17': 'outOfRange',
   'AT-73': 'outOfRange', 'FD-7': 'outOfRange', 'FR-157': 'outOfRange', 'FR-016': 'outOfRange', 'FR-052': 'outOfRange',
-  'FR-012': 'finishBeforeStart', 'FX-1': 'finishBeforeStart', 'FR-083': 'milestoneShapeMismatch',
+  'FR-012': 'finishBeforeStart', 'FX-1': 'lastDayBeforeFirstDay', 'FR-083': 'milestoneShapeMismatch',
   'HM-4': 'taskGroupParentCycle', 'HM-8': 'siblingListMismatch', 'HM-3a': 'taskGroupTreeTooDeep',
   'FR-033': 'taskGroupTreeTooDeep', 'FR-085': 'taskGroupTreeTooDeep', 'FR-098': 'pinLimitReached',
   'AT-51': 'newTaskGroupIdMissing', 'FR-011': 'taskWithoutDates', 'FR-043': 'alreadyStarted',
