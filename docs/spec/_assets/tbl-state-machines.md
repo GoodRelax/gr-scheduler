@@ -1362,7 +1362,7 @@
 | `taskGroupTree/childTaskGroupAddPressed` | 入力（タスクグループの配下に足すボタン（`IC-91`）か、パネルの頭の足すボタン（`IC-93`、根を押したもの）を押した。足したタスクグループ自身の値（`shown`）は、立てる書き込み（`CM-26`）が持つ）: `IC-91` ・ `IC-93` ・ `HF-14` ・ `HF-17` ・ `HR-8` | `pressedTarget`（押した物。帯のボタンでは `{ "type": "taskGroup", "taskGroupId": <押したタスクグループの id> }`、パネルの頭のボタンでは根を押したので `{ "type": "root" }`（根を `null` で表さない）） | `showModeStateMachine` |
 | `taskGroupTree/taskGroupDropped` | 入力（タスクグループを掴んで離し、親か並びを変えた（`HF-15`））: `HF-15` ・ `CM-73` | `taskGroupId`（落としたタスクグループの id） ／ `isReparent`（親が変わったか（並びだけを変えたときは偽）） ／ `isIntoFoldedParent`（折りたたまれたタスクグループ（子を 1 つも描いていない）の末子として落としたか（`HF-15`）） | `showModeStateMachine` |
 | `taskGroupTree/fitPressed` | 入力（全体表示を求めた。深さ（`automaticallyShownDepth`）と縦の比は、値を戻した後の木で全体表示が選ぶ）: `IC-10` ・ `SK-18` ・ `FR-055` ・ `HF-8` | — | `showModeStateMachine` |
-| `taskGroupTree/verticalZoomInRequested` | 入力（縦軸を拡げる入力。拡げる側の端で倍率を書き換えないとき（`ZE-3`）も送る。縮める入力・日付の軸だけのズーム・`Agent API` の `setZoom` では送らない）: `MK-2` ・ `MK-4` ・ `IC-15` ・ `SK-16a` ・ `ZE-3` | — | `showModeStateMachine` |
+| `taskGroupTree/verticalZoomInRequested` | 入力（縦軸を拡げる入力。拡げる側の端で倍率を書き換えないとき（`ZE-3`）も送る。`Agent API` の `verticalZoomIn`（`ZE-7`）と、縦の倍率を上げる `verticalZoomTo`（`ZE-9`）でも、1 つの命令で 1 回送る（`ZE-12`）。縮める入力・日付の軸だけのズームでは送らない）: `MK-2` ・ `MK-4` ・ `IC-15` ・ `SK-16a` ・ `ZE-3` ・ `ZE-7` ・ `ZE-9` | — | `showModeStateMachine` |
 | `taskGroupTree/taskGroupRevealAsked` | 入力（検索ウィンドウの表の行を押して飛ぶ（`SJ-1`）か、`Agent API` の `focusTask`（`AM-16`）が飛ぶか、依存線の続きマークを押して隠れた配下の端へ送る（`EL-21`）か、日程抽出しているあいだに表の行を「非表示」から「表示」にする（`FR-151` の 表 T-353 の `TV-6`）。⭐ 日程抽出することでは見せない（同行）。⭐ 飛ぶ先がピン止めのため描かれていれば、この出来事を起こさない）: `SJ-1` ・ `AM-16` ・ `EL-21` ・ `TV-6` | `revealTargetId`（飛ぶ先のタスクグループの id） | `showModeStateMachine` |
 
 ### タスクグループの木のガード

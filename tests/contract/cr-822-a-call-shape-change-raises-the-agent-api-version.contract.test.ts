@@ -80,6 +80,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // 1.0.0 was never released and a CR raises the version once (10-versions.md section 2), so 1.0.0 holds wave 3.
   { version: '1.0.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
   { version: '1.1.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
+  // Why: CR-919 puts in the decided names, the vertical zoom commands and the written-out answer types (JDG-4780).
+  { version: '2.0.0', fingerprint: 'c0975c3b8f9e5ecc7471775a4f971fb02fe4a83fe7bfae54ed0ee02de7a198a1' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

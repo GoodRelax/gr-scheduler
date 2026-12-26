@@ -226,15 +226,6 @@
       }
      ]
     }
-   ],
-   "xProvisional": [
-    {
-     "provisionalRow": "PN-14",
-     "basis": "JDG-3672",
-     "alphaName": "PressedTarget",
-     "provisionalName": "PressedTarget",
-     "note": "the shape name is the worker's; the ruling names the argument and its two forms"
-    }
    ]
   }
  ],
@@ -1156,15 +1147,7 @@
      "type": "PressedTarget",
      "meaning": {
       "ja": "押した物 —— 根（`type` が `root`、パネルの頭のボタン）か、1 つのタスクグループ（`type` が `taskGroup`、その帯のボタン）"
-     },
-     "xProvisional": [
-      {
-       "provisionalRow": "PN-14",
-       "basis": "JDG-3672",
-       "alphaName": "pressedTarget",
-       "provisionalName": "pressedTarget"
-      }
-     ]
+     }
     }
    ],
    "carries": {
@@ -1178,15 +1161,7 @@
    },
    "source": {
     "ja": "`FR-004`（表 T-051 の `HF-13`・`HF-16`、`_assets/tbl-state-machines.md` の 表 T-328）"
-   },
-   "xProvisional": [
-    {
-     "provisionalRow": "PN-14",
-     "basis": "JDG-3672",
-     "alphaName": "expandOneLevel",
-     "provisionalName": "expandOneLevel"
-    }
-   ]
+   }
   },
   {
    "id": "CM-114",
@@ -1202,15 +1177,7 @@
      "type": "PressedTarget",
      "meaning": {
       "ja": "押した物 —— 根（`type` が `root`、パネルの頭のボタン）か、1 つのタスクグループ（`type` が `taskGroup`、その帯のボタン）"
-     },
-     "xProvisional": [
-      {
-       "provisionalRow": "PN-14",
-       "basis": "JDG-3672",
-       "alphaName": "pressedTarget",
-       "provisionalName": "pressedTarget"
-      }
-     ]
+     }
     }
    ],
    "carries": {
@@ -1224,15 +1191,7 @@
    },
    "source": {
     "ja": "`FR-004`（表 T-051 の `HF-2`・`HF-10`、`_assets/tbl-state-machines.md` の 表 T-328）"
-   },
-   "xProvisional": [
-    {
-     "provisionalRow": "PN-14",
-     "basis": "JDG-3672",
-     "alphaName": "expandBelow",
-     "provisionalName": "expandBelow"
-    }
-   ]
+   }
   },
   {
    "id": "CM-115",
@@ -1248,15 +1207,7 @@
      "type": "PressedTarget",
      "meaning": {
       "ja": "押した物 —— 根（`type` が `root`、パネルの頭のボタン）か、1 つのタスクグループ（`type` が `taskGroup`、その帯のボタン）"
-     },
-     "xProvisional": [
-      {
-       "provisionalRow": "PN-14",
-       "basis": "JDG-3672",
-       "alphaName": "pressedTarget",
-       "provisionalName": "pressedTarget"
-      }
-     ]
+     }
     }
    ],
    "carries": {
@@ -1270,15 +1221,7 @@
    },
    "source": {
     "ja": "`FR-004`（表 T-051 の `HF-11`・`HF-12`、`_assets/tbl-state-machines.md` の 表 T-328）"
-   },
-   "xProvisional": [
-    {
-     "provisionalRow": "PN-14",
-     "basis": "JDG-3672",
-     "alphaName": "collapseBelow",
-     "provisionalName": "collapseBelow"
-    }
-   ]
+   }
   },
   {
    "id": "CM-116",
@@ -1294,15 +1237,7 @@
      "type": "PressedTarget",
      "meaning": {
       "ja": "押した物 —— 根（`type` が `root`、パネルの頭のボタン）か、1 つのタスクグループ（`type` が `taskGroup`、その帯のボタン）"
-     },
-     "xProvisional": [
-      {
-       "provisionalRow": "PN-14",
-       "basis": "JDG-3672",
-       "alphaName": "pressedTarget",
-       "provisionalName": "pressedTarget"
-      }
-     ]
+     }
     }
    ],
    "carries": {
@@ -1318,15 +1253,7 @@
    },
    "source": {
     "ja": "`FR-004`（表 T-051 の `HF-3`、`_assets/tbl-state-machines.md` の 表 T-328）"
-   },
-   "xProvisional": [
-    {
-     "provisionalRow": "PN-14",
-     "basis": "JDG-3672",
-     "alphaName": "retractIntoParent",
-     "provisionalName": "retractIntoParent"
-    }
-   ]
+   }
   },
   {
    "id": "CM-72",
@@ -2104,8 +2031,6 @@
      "/isTimeOfDayVisible",
      "/dayWidthPx",
      "/fitDayRange",
-     "/verticalZoom/ratio",
-     "/verticalZoom/automaticallyShownDepth",
      "/taskGroupPanelWidthPx",
      "/isTaskGroupPanelWidthFixed",
      "/taskPlacementDirection",
@@ -2130,11 +2055,11 @@
    },
    "carries": {
     "ja": [
-     "文書の見せ方（表示倍率・字の大きさ・色・時差・ズーム・全体表示の期間・表示位置・描く要素・遅延診断の設定ほか）を直す。",
+     "文書の見せ方（表示倍率・字の大きさ・色・時差・横のズーム・全体表示期間・表示位置・描く要素・遅延診断の設定ほか）を直す。",
      "`set` は並べたプロパティを書き、`clear` は並べた任意のプロパティを消す（どちらも編集する物の中の JSON Pointer）。",
      "両方に書いたプロパティは断る。",
      "どちらにも無いプロパティは触らない。",
-     "ピン止めは `pinTaskGroup` ／ `unpinTaskGroup`、表の見え方は `editTableWindow` が書く。"
+     "ピン止めは `pinTaskGroup` ／ `unpinTaskGroup`、表の見え方は `editTableWindow`、縦のズームは `verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo` が書く。"
     ],
     "en": [
      "Edits the document settings, which say how the schedule is shown.",
@@ -2291,6 +2216,113 @@
    },
    "source": {
     "ja": "`FR-055`"
+   }
+  },
+  {
+   "id": "CM-117",
+   "group": {
+    "ja": "見せ方の群"
+   },
+   "name": "verticalZoomIn",
+   "union": "DocumentSettingsCommand",
+   "bundle": false,
+   "values": [],
+   "carries": {
+    "ja": [
+     "縦の (+) ボタン（`IC-15`）を 1 回押したときと同じこと（`spec-ch4-08.md` の 表 T-262 の `ZE-7`）をする",
+     "行を変える編集の後に、それだけの別のバッチで送る",
+     "画面をまだ描いていないページは断る（`notDrawnYet`）"
+    ],
+    "en": [
+     "Zooms the vertical axis in by one press of the vertical (+) button. Send verticalZoomIn alone in a batch, after the edits that change the rows."
+    ]
+   },
+   "source": {
+    "ja": "`FR-016` ／ `FR-031`（表 T-262 の `ZE-7`・`ZE-12`）"
+   }
+  },
+  {
+   "id": "CM-118",
+   "group": {
+    "ja": "見せ方の群"
+   },
+   "name": "verticalZoomOut",
+   "union": "DocumentSettingsCommand",
+   "bundle": false,
+   "values": [],
+   "carries": {
+    "ja": [
+     "縦の (-) ボタン（`IC-14`）を 1 回押したときと同じこと（表 T-262 の `ZE-8`）をする —— 最小の縦の倍率では、タスクグループを 1 段少なく見せる",
+     "行を変える編集の後に、それだけの別のバッチで送る",
+     "画面をまだ描いていないページは断る（`notDrawnYet`）"
+    ],
+    "en": [
+     "Zooms the vertical axis out by one press of the vertical (-) button. At the smallest vertical ratio, one press shows one level of task groups fewer. Send verticalZoomOut alone in a batch, after the edits that change the rows."
+    ]
+   },
+   "source": {
+    "ja": "`FR-016`（表 T-262 の `ZE-8`・`ZE-12`）"
+   }
+  },
+  {
+   "id": "CM-119",
+   "group": {
+    "ja": "見せ方の群"
+   },
+   "name": "verticalZoomTo",
+   "union": "DocumentSettingsCommand",
+   "bundle": false,
+   "values": [
+    {
+     "name": "targetRatio",
+     "type": "number",
+     "meaning": {
+      "ja": "命令の後の縦の倍率（`_assets/tbl-settings.md` の 表 T-203 の `S-76` と同じ尺度、1 が既定の大きさ） —— 範囲の外なら範囲の端（表 T-262 の `ZE-9`・`ZE-10`）"
+     }
+    }
+   ],
+   "carries": {
+    "ja": [
+     "縦の倍率が `targetRatio` に着くまで、縦の (+) か (-) のボタンを押したときと同じことをし、縦の倍率をちょうど `targetRatio` にする（表 T-262 の `ZE-9`〜`ZE-11`）",
+     "向きは `GRS` が選ぶ —— 向きに逆らう呼び方は無い",
+     "行を変える編集の後に、それだけの別のバッチで送る",
+     "画面をまだ描いていないページは断る（`notDrawnYet`）"
+    ],
+    "en": [
+     "Presses the vertical (+) or (-) button until the vertical ratio reaches targetRatio, and ends with the vertical ratio at exactly targetRatio, or at the end of the range when targetRatio is outside the range. Send verticalZoomTo alone in a batch, after the edits that change the rows."
+    ]
+   },
+   "source": {
+    "ja": "`FR-016` ／ `FR-031`（表 T-262 の `ZE-9`〜`ZE-12`）"
+   }
+  },
+  {
+   "id": "CM-120",
+   "group": {
+    "ja": "見せ方の群"
+   },
+   "name": "editVerticalZoom",
+   "union": "DocumentSettingsCommand",
+   "bundle": true,
+   "agent": false,
+   "values": [],
+   "edit": {
+    "object": "documentSettings",
+    "set": [
+     "/verticalZoom/ratio",
+     "/verticalZoom/automaticallyShownDepth"
+    ],
+    "clear": []
+   },
+   "carries": {
+    "ja": [
+     "縦のズームの値（縦の倍率と自動で出す深さ）を書く、画面の内の命令 —— 人の入力（`MK-2`・`MK-4`・`IC-14`・`IC-15`・`SK-16a`・`SK-16c`）、全体表示（`CM-102`）、`CM-117`〜`CM-119` の結果を書く",
+     "`Agent API` は受けない（`agent: false` —— 人にだけ許す書き方の例外を原稿の JSON で持つ、JDG-3671・JDG-3691）",
+     "`set` は並べたプロパティを書く（編集する物の中の JSON Pointer）"
+    ]
+   },
+   "source": {
+    "ja": "`FR-016` ／ `FR-055`（表 T-262）"
    }
   }
  ]

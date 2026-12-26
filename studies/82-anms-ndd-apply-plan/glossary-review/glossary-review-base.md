@@ -9,11 +9,11 @@
 | 区分 | 語の数 |
 | --- | ---: |
 | 画面に出る語 | 2 |
-| MCP の説明だけに出る語 | 2 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 7 |
+| MCP の説明だけに出る語 | 1 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
 | 仕様とコードの中だけの語 | 425 |
-| 確かめ済み（拠り所あり） | 1196 |
-| 計 | 1632 |
+| 確かめ済み（拠り所あり） | 1204 |
+| 計 | 1634 |
 
 ## 画面に出る語（2 語）
 
@@ -22,24 +22,18 @@
 | 1 | `expandAllOneLevelIcon` | Expand All One Level | すべて 1 階層展開 |  | アイコン | Expand every task group one level deeper than shown now: each branch shows one more level |
 | 2 | `collapseAllOneLevelIcon` | Collapse All One Level | すべて 1 階層折りたたみ |  | アイコン | Collapse every task group one level shallower than shown now: each branch hides its deepest level shown |
 
-## MCP の説明だけに出る語（2 語）
+## MCP の説明だけに出る語（1 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `fileName` | fileName | fileName |  | 断りと理由 | The file name, relative to the save folder the person chose in the relay, under which an export is saved. |
-| 2 | `canOverwrite` | canOverwrite | canOverwrite |  | 断りと理由 | Whether an existing file may be replaced; ask the person first. The old file is kept as .bak. |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（7 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（2 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `isPageConnected` | isPageConnected | isPageConnected |  | 受け渡す値の型 | Whether a GRS page holds a connection to GRS Relay now; false before the person opens pageUrl and while the GRS page reconnects. |
-| 2 | `pageConnection` | PageConnection | PageConnection |  | 受け渡す値の型 | The answer to readPageUrl: pageUrl, the whole address to open, and isPageConnected. |
-| 3 | `pageOpeningOutcome` | PageOpeningOutcome | PageOpeningOutcome |  | 受け渡す値の型 | The answer to openPageInBrowser: pageUrl and isPageConnected, or a refusal when GRS Relay cannot start the default browser. |
-| 4 | `reasonBrowserNotOpened` | browserNotOpened | browserNotOpened | reason | 断りと理由 | GRS Relay could not start the default browser of the person's computer to open pageUrl. |
-| 5 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
-| 6 | `readPageUrl` | readPageUrl | readPageUrl |  | メンバ | Returns the address (URL) of the GRS page that GRS Relay serves and whether a GRS page holds a connection to GRS Relay now. GRS Relay answers readPageUrl without the GRS page, even before a GRS page connects. Call readPageUrl when the person asks for the address and before any work starts. |
-| 7 | `openPageInBrowser` | openPageInBrowser | openPageInBrowser |  | メンバ | Opens pageUrl in the default browser of the person's computer and returns pageUrl and isPageConnected. GRS Relay answers openPageInBrowser without the GRS page and opens nothing while a GRS page holds a connection to GRS Relay. |
+| 1 | `pageOpeningOutcome` | PageOpeningOutcome | PageOpeningOutcome |  | 受け渡す値の型 | The answer to openPageInBrowser: pageUrl and isPageConnected, or a refusal when GRS Relay cannot start the default browser. |
+| 2 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
 
 ## 仕様とコードの中だけの語（425 語）
 
