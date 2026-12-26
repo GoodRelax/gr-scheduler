@@ -513,12 +513,13 @@
    }
   },
   "relayRefusalTexts": {
-   "description": "The `what` of a refusal the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5): a lead printed for the reader of the specification, and one English text per reason. A name in braces ({pageUrl}, {member}, {seconds}) is filled by the relay.",
+   "description": "The `what` of a refusal the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5): a lead printed for the reader of the specification, and one English text per reason. A name in braces ({pageUrl}, {member}, {seconds}, {fileName}, {backupFilePath}) is filled by the relay.",
    "type": "object",
    "required": [
     "lead",
     "pageNotConnected",
     "relayTimedOut",
+    "backupNotRestored",
     "browserNotOpened"
    ],
    "additionalProperties": false,
@@ -530,6 +531,9 @@
      "$ref": "#/$defs/englishLines"
     },
     "relayTimedOut": {
+     "$ref": "#/$defs/englishLines"
+    },
+    "backupNotRestored": {
      "$ref": "#/$defs/englishLines"
     },
     "browserNotOpened": {

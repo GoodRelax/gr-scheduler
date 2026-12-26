@@ -80,7 +80,7 @@
    "ja": [
     "取次が自分で拒むときの答えの `what` の文である（表 T-035 の `AG-12`、`_assets/design-mcp-relay.md` の 5）。",
     "読むのは AI なので英語で書き、1 つの文字列を 1 文として空白で繋ぐ。",
-    "波括弧の名（`{pageUrl}`・`{member}`・`{seconds}`）は、取次がその時の値で埋める。"
+    "波括弧の名（`{pageUrl}`・`{member}`・`{seconds}`・`{fileName}`・`{backupFilePath}`）は、取次がその時の値で埋める。"
    ]
   },
   "pageNotConnected": {
@@ -95,6 +95,13 @@
    "en": [
     "{member} did not answer within {seconds} s.",
     "Ask the person whether a question or a window is open on the GRS page."
+   ]
+  },
+  "backupNotRestored": {
+   "en": [
+    "GRS Relay could not put the earlier content back under the name {fileName}.",
+    "The earlier content is in {backupFilePath}.",
+    "Tell the person to rename {backupFilePath} to {fileName} to get the earlier file back."
    ]
   },
   "browserNotOpened": {

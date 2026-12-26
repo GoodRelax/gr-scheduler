@@ -145,6 +145,14 @@ export function relayTimedOutResult(member: string, deadlineMs: number): McpTool
   return relayRefusalResult('relayTimedOut', message, { member, waitedSeconds: deadlineMs / MS_PER_SECOND })
 }
 
+// Spec: IMPS-2112, AG-12
+// Why: the message ends in the operating system's error text, which has no period of its own.
+/** @purity pure */
+export function backupNotRestoredMessage(message: string, fileName: string, backupFilePath: string): string {
+  const sentences = filledText(toolDescriptions.relayRefusals.backupNotRestored, { fileName, backupFilePath })
+  return `${message}${message.endsWith('.') ? '' : '.'} ${sentences}`
+}
+
 // Spec: AG-12
 // Why: printed from relayNoteTexts like the refusals (CR-916); the relay adds it once to a tool answer.
 /** @purity pure */

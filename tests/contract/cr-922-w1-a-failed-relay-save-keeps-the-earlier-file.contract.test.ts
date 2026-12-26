@@ -1,0 +1,313 @@
+// CR-922 W1: every step of GRS Relay's overwrite is made to fail, and the earlier content is still there (NFR-017, IMPS-2112).
+
+import { createHash, randomBytes } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { connect, type Socket } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { PassThrough } from 'node:stream'
+
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { backupNotRestoredMessage } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
+import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
+import { readRepoFile } from '../spec-files'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
+
+type Json = Record<string, unknown>
+type Step = 'writeTemporary' | 'moveToBackup' | 'placeNew' | 'restoreBackup' | 'removeTemporary'
+
+const disk = vi.hoisted(() => ({ failing: new Map<string, string>(), steps: [] as string[] }))
+
+// Why: only the save's own steps are named and can fail; every other call of node:fs/promises goes to the real one.
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const real = await importOriginal<typeof import('node:fs/promises')>()
+  const taken = (step: string, detail: string): void => {
+    disk.steps.push(step)
+    const code = disk.failing.get(step)
+    if (code !== undefined) throw Object.assign(new Error(`${code}: made to fail, ${detail}`), { code })
+  }
+  return {
+    ...real,
+    rename: async (from: string, to: string): Promise<void> => {
+      const step = to.endsWith('.bak') ? 'moveToBackup' : from.endsWith('.bak') ? 'restoreBackup' : 'placeNew'
+      taken(step, `rename '${from}' -> '${to}'`)
+      await real.rename(from, to)
+    },
+    writeFile: async (path: string, bytes: Buffer, options: { flag: string }): Promise<void> => {
+      // Why: a full disk stops a write half way, so the failing write leaves half of the bytes behind.
+      const isFailing = disk.failing.has('writeTemporary')
+      await real.writeFile(path, isFailing ? bytes.subarray(0, bytes.length / 2) : bytes, options)
+      taken('writeTemporary', `write '${path}'`)
+    },
+    unlink: async (path: string): Promise<void> => {
+      taken('removeTemporary', `unlink '${path}'`)
+      await real.unlink(path)
+    },
+  }
+})
+
+const WAIT_MS = 4000
+const POLL_MS = 10
+const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
+const EARLIER = 'the earlier content\r\n\u3042'
+const OLDER = 'the generation before the earlier content'
+const NEWER = 'the new content of the save'
+
+const cleanups: (() => Promise<void> | void)[] = []
+
+afterEach(async () => {
+  disk.failing.clear()
+  disk.steps.length = 0
+  vi.restoreAllMocks()
+  for (const clean of cleanups.splice(0).reverse()) await clean()
+})
+
+async function until<T>(read: () => T | undefined, what: string): Promise<T> {
+  const deadline = Date.now() + WAIT_MS
+  for (;;) {
+    const got = read()
+    if (got !== undefined) return got
+    if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}`)
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS))
+  }
+}
+
+function clientFrame(text: string): Buffer {
+  const payload = Buffer.from(text, 'utf8')
+  const mask = randomBytes(4)
+  const head = Buffer.from([0x81, 0x80 | 126, payload.length >> 8, payload.length & 0xff])
+  return Buffer.concat([head, mask, payload.map((byte, at) => byte ^ mask[at % 4]!)])
+}
+
+// Why: the relay sends whole, unmasked text frames, and the calls of these tests stay under 64 KiB.
+function textsOf(held: Buffer): { readonly texts: string[]; readonly rest: Buffer } {
+  const texts: string[] = []
+  let rest = held
+  while (rest.length >= 4) {
+    const isLong = rest[1] === 126
+    const start = isLong ? 4 : 2
+    const end = start + (isLong ? rest.readUInt16BE(2) : rest[1]!)
+    if (rest.length < end) break
+    if ((rest[0]! & 0x0f) === 1) texts.push(rest.subarray(start, end).toString('utf8'))
+    rest = rest.subarray(end)
+  }
+  return { texts, rest }
+}
+
+/** Connects a page that answers every call with `exportedContent`; a page without content never answers. */
+async function connectPage(relay: McpRelay, exportedContent: string | null): Promise<void> {
+  const socket: Socket = connect(relay.port, '127.0.0.1')
+  cleanups.push(() => void socket.destroy())
+  socket.on('error', () => undefined)
+  const key = randomBytes(16).toString('base64')
+  const accept = createHash('sha1').update(key + WEBSOCKET_GUID).digest('base64')
+  let held = Buffer.alloc(0)
+  let isOpen = false
+  let isAdmitted = false
+  socket.on('data', (chunk: Buffer) => {
+    held = Buffer.concat([held, chunk])
+    if (!isOpen) {
+      const end = held.indexOf('\r\n\r\n')
+      if (end < 0) return
+      isOpen = held.toString('latin1').includes(accept)
+      held = held.subarray(end + 4)
+      const params = { key: relay.pageUrl.slice(relay.pageUrl.indexOf('#') + 1), ...RELAY_PAGE_VERSIONS }
+      socket.write(clientFrame(JSON.stringify({ jsonrpc: '2.0', method: 'relayKeyPresented', params })))
+    }
+    const read = textsOf(held)
+    held = Buffer.from(read.rest)
+    for (const text of read.texts) {
+      const message = JSON.parse(text) as Json
+      if (message['method'] === 'relayPageAdmitted') isAdmitted = true
+      if (message['id'] === undefined || exportedContent === null) continue
+      socket.write(clientFrame(JSON.stringify({ jsonrpc: '2.0', id: message['id'], result: { isAccepted: true, exportedContent } })))
+    }
+  })
+  const origin = `127.0.0.1:${String(relay.port)}`
+  socket.write(
+    `GET / HTTP/1.1\r\nHost: ${origin}\r\nOrigin: http://${origin}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n` +
+      `Sec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`,
+  )
+  await until(() => (isAdmitted ? true : undefined), 'the relay to take the page')
+}
+
+interface Relayed {
+  readonly folder: string
+  callTool(name: string, args: Json): Promise<Json>
+}
+
+async function relayed(exportedContent: string | null): Promise<Relayed> {
+  const folder = realpathSync(mkdtempSync(join(tmpdir(), 'grs-cr922-')))
+  cleanups.push(() => rmSync(folder, { recursive: true, force: true }))
+  const input = new PassThrough()
+  const output = new PassThrough()
+  let written = ''
+  output.on('data', (chunk: Buffer) => (written += chunk.toString('utf8')))
+  const relay = await startMcpRelay({
+    input,
+    output,
+    log: () => undefined,
+    pageHtml: new Uint8Array(Buffer.from('<!doctype html>')),
+    documentSchema: '{}',
+    commandsSchema: '{}',
+    saveFolder: folder,
+  } as Parameters<typeof startMcpRelay>[0])
+  cleanups.push(async () => {
+    input.end()
+    await relay.close()
+  })
+  await connectPage(relay, exportedContent)
+  let lastId = 0
+  return {
+    folder,
+    async callTool(name, args) {
+      const id = ++lastId
+      input.write(`${JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } })}\n`)
+      const answer = await until(
+        () => written.split('\n').slice(0, -1).map((line) => JSON.parse(line) as Json).find((one) => one['id'] === id),
+        `the answer of ${name}`,
+      )
+      return (answer['result'] as Json)['structuredContent'] as Json
+    },
+  }
+}
+
+/** The files of a folder by name, so one comparison sees a lost, a changed and a left-over file alike. */
+function filesOf(folder: string): Record<string, string> {
+  return Object.fromEntries(readdirSync(folder).map((name) => [name, readRepoFile(join(folder, name), 'utf8')]))
+}
+
+async function overwrite(files: Record<string, string>, failing: Partial<Record<Step, string>>): Promise<{ folder: string; answer: Json }> {
+  const { folder, callTool } = await relayed(NEWER)
+  for (const [name, content] of Object.entries(files)) writeFileSync(join(folder, name), content)
+  for (const [step, code] of Object.entries(failing)) disk.failing.set(step, code)
+  return { folder, answer: await callTool('exportJson', { fileName: 'plan.json', canOverwrite: true }) }
+}
+
+const refusalOf = (answer: Json): Json => answer['refusal'] as Json
+const messageOf = (answer: Json): string => String(refusalOf(answer)['message'])
+
+// Why: the sentences of BGQA105 question 1, choice a, letter for letter; the manuscript is compared with them, not read for them.
+const THREE_SENTENCES = [
+  'GRS Relay could not put the earlier content back under the name {fileName}.',
+  'The earlier content is in {backupFilePath}.',
+  'Tell the person to rename {backupFilePath} to {fileName} to get the earlier file back.',
+]
+const threeSentencesOf = (fileName: string, backupFilePath: string): string =>
+  THREE_SENTENCES.join(' ').replaceAll('{fileName}', fileName).replaceAll('{backupFilePath}', backupFilePath)
+
+// Spec: NFR-017, IMPS-2112, AG-12
+describe('IMPS-2112: whichever step of the overwrite fails, plan.json keeps the earlier content under its name', () => {
+  const BOTH = { 'plan.json': EARLIER, 'plan.json.bak': OLDER }
+  const failures: readonly (readonly [string, Partial<Record<Step, string>>, Record<string, string>])[] = [
+    ['writing the temporary file (a full disk)', { writeTemporary: 'ENOSPC' }, BOTH],
+    ['moving the earlier file to .bak', { moveToBackup: 'EPERM' }, BOTH],
+    ['putting the new file in place (EPERM)', { placeNew: 'EPERM' }, { 'plan.json': EARLIER }],
+    ['putting the new file in place (EBUSY)', { placeNew: 'EBUSY' }, { 'plan.json': EARLIER }],
+  ]
+
+  it.each(failures)('%s', async (_step, failing, left) => {
+    const { folder, answer } = await overwrite(BOTH, failing)
+    expect(filesOf(folder)).toEqual(left)
+    expect(answer['isAccepted']).toBe(false)
+    expect(refusalOf(answer)['reason']).toBe('saveFolderUnavailable')
+    expect(messageOf(answer)).toContain(`${join(folder, 'plan.json')} could not be written: Error: ${Object.values(failing)[0]}`)
+    expect(messageOf(answer)).not.toContain('earlier content')
+  })
+
+  it('.bak goes back to its name before the temporary file is removed', async () => {
+    await overwrite({ 'plan.json': EARLIER }, { placeNew: 'EPERM' })
+    expect(disk.steps).toEqual(['writeTemporary', 'moveToBackup', 'placeNew', 'restoreBackup', 'removeTemporary'])
+  })
+
+  it('a temporary file that cannot be removed either does not stop the earlier file from coming back', async () => {
+    const { folder, answer } = await overwrite({ 'plan.json': EARLIER }, { placeNew: 'EPERM', removeTemporary: 'EBUSY' })
+    expect(readRepoFile(join(folder, 'plan.json'), 'utf8')).toBe(EARLIER)
+    expect(messageOf(answer)).toContain('EPERM')
+  })
+
+  it('after a failed save the same save succeeds and keeps the earlier content as .bak', async () => {
+    const { folder, callTool } = await relayed(NEWER)
+    writeFileSync(join(folder, 'plan.json'), EARLIER)
+    disk.failing.set('placeNew', 'EBUSY')
+    await callTool('exportJson', { fileName: 'plan.json', canOverwrite: true })
+    disk.failing.clear()
+    const answer = await callTool('exportJson', { fileName: 'plan.json', canOverwrite: true })
+    expect(answer['isAccepted']).toBe(true)
+    expect(filesOf(folder)).toEqual({ 'plan.json': NEWER, 'plan.json.bak': EARLIER })
+  })
+
+  it('a save of a new name that fails leaves a .bak it did not make alone, and adds no sentence', async () => {
+    const { folder, answer } = await overwrite({ 'plan.json.bak': OLDER }, { placeNew: 'EPERM', restoreBackup: 'EPERM' })
+    expect(filesOf(folder)).toEqual({ 'plan.json.bak': OLDER })
+    expect(disk.steps).not.toContain('restoreBackup')
+    expect(messageOf(answer)).not.toContain('earlier content')
+  })
+})
+
+// Spec: NFR-017, IMPS-2112, AG-12
+describe('IMPS-2112, BGQA105: when .bak cannot go back either, the refusal says where the earlier content is', () => {
+  it('the earlier content stays in .bak, and the three sentences follow the message of today', async () => {
+    const { folder, callTool } = await relayed(NEWER)
+    const sub = join(folder, 'sub')
+    mkdirSync(sub)
+    writeFileSync(join(sub, 'plan.json'), EARLIER)
+    disk.failing.set('placeNew', 'EPERM').set('restoreBackup', 'EBUSY')
+    const answer = await callTool('exportJson', { fileName: 'sub/plan.json', canOverwrite: true })
+
+    expect(filesOf(sub)).toEqual({ 'plan.json.bak': EARLIER })
+    const place = join(sub, 'plan.json')
+    const message = messageOf(answer)
+    expect(message.startsWith(`${place} could not be written: Error: EPERM: `)).toBe(true)
+    expect(message.endsWith(`'. ${threeSentencesOf('plan.json', `${place}.bak`)}`)).toBe(true)
+    expect(message, 'the message tells the first failure, not the failure to go back').not.toContain('EBUSY')
+  })
+
+  it('the refusal has the same fields as a refusal without the three sentences', async () => {
+    const plain = await overwrite({ 'plan.json': EARLIER }, { placeNew: 'EPERM' })
+    const told = await overwrite({ 'plan.json': EARLIER }, { placeNew: 'EPERM', restoreBackup: 'EPERM' })
+    expect(Object.keys(told.answer)).toEqual(Object.keys(plain.answer))
+    expect(Object.keys(refusalOf(told.answer))).toEqual(Object.keys(refusalOf(plain.answer)))
+    expect(refusalOf(told.answer)['reason']).toBe('saveFolderUnavailable')
+    expect(refusalOf(told.answer)['saveFolderPath']).toBe(told.folder)
+    expect(existsSync(join(told.folder, 'plan.json.bak'))).toBe(true)
+  })
+
+  it('the manuscript holds the three sentences the owner chose, letter for letter', () => {
+    const manuscript = JSON.parse(readRepoFile('docs/spec/_source/agent-api-members.json', 'utf8')) as {
+      relayRefusalTexts: Record<string, { en?: string[] }>
+    }
+    expect(manuscript.relayRefusalTexts['backupNotRestored']?.en).toEqual(THREE_SENTENCES)
+  })
+
+  it.each([
+    ['a message without a period gets one', 'It failed', 'It failed. '],
+    ['a message with a period keeps the one it has', 'It failed.', 'It failed. '],
+  ])('%s, then one space', (_label, message, start) => {
+    const told = backupNotRestoredMessage(message, 'plan.json', '/saves/plan.json.bak')
+    expect(told).toBe(start + threeSentencesOf('plan.json', '/saves/plan.json.bak'))
+  })
+
+  it('a file name that looks like a slot is written as it is', () => {
+    const told = backupNotRestoredMessage('It failed', '{backupFilePath}.json', '/saves/x.bak')
+    expect(told).toContain('under the name {backupFilePath}.json. The earlier content is in /saves/x.bak.')
+  })
+})
+
+// Spec: NFR-017, IMPS-2114, S-654
+describe('IMPS-2114: the relay waits for the page as long as S-654 says', () => {
+  it('a call to a silent page sets a timer of the default of S-654', async () => {
+    const settings = JSON.parse(readRepoFile('docs/spec/_source/settings.json', 'utf8')) as {
+      blocks: { rows?: { id: string; default?: { num?: string } }[] }[]
+    }
+    const row = settings.blocks.flatMap((block) => block.rows ?? []).find((one) => one.id === 'S-654')
+    const deadlineMs = Number(row?.default?.num)
+    expect(deadlineMs).toBeGreaterThan(0)
+
+    const { callTool } = await relayed(null)
+    const timers = vi.spyOn(globalThis, 'setTimeout')
+    callTool('readStamp', {}).catch(() => undefined)
+    await until(() => timers.mock.calls.find(([, ms]) => ms === deadlineMs), `a timer of ${String(deadlineMs)} ms`)
+  })
+})

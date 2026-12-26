@@ -4,6 +4,7 @@
  "relayRefusals": {
   "pageNotConnected": "No GRS page is connected to the relay. If the page was connected a moment ago, the page reconnects automatically and retries for up to 1 minute while the relay keeps running: call readStamp again after 15 s, and ask the person only if readStamp still answers pageNotConnected after 1 minute. Ask the person to open {pageUrl} in a browser: the whole address, the part after # included. Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header.",
   "relayTimedOut": "{member} did not answer within {seconds} s. Ask the person whether a question or a window is open on the GRS page.",
+  "backupNotRestored": "GRS Relay could not put the earlier content back under the name {fileName}. The earlier content is in {backupFilePath}. Tell the person to rename {backupFilePath} to {fileName} to get the earlier file back.",
   "browserNotOpened": "GRS Relay could not open {pageUrl} in the default browser of the person's computer. Ask the person to open {pageUrl} in a browser: the whole address, the part after # included. Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
  },
  "relayNotes": {
