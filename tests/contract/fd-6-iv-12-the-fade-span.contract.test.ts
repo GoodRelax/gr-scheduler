@@ -78,7 +78,7 @@ const ENV: ScreenEnvironment = {
   propertyPanelWidth: 0,
 }
 
-const REGIONS = regionsFromScreen(ENV, SETTINGS)
+const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
 
 const START = '2026-01-05T08:00:00'
 // Why: it ends at the day's close, as GRS writes an end (WT-2), so FR-054 reads it as that day.

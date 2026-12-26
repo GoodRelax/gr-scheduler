@@ -110,7 +110,7 @@ function frameOf(threshold: number, shows: boolean, grid = true, scrollDay = MON
     project: { ...(base['project'] as object), calendarUid: 1 },
     calendars: [calendarRowOf({ working: MONDAY_TO_FRIDAY_WITH_SPANS })],
   } as unknown as Schedule
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const svg = svgFromSchedule(schedule, settings, layout, geometry, regions, emptySelection(), 'screen', {

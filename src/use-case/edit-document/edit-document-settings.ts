@@ -296,6 +296,15 @@ export function tableWindowsKeptIn(settings: DocumentSettings, data: ScheduleDat
   return withOptional(settings, 'tableWindows', isEmptyRow(next) ? undefined : next)
 }
 
+// Spec: IMPS-738, OP-6, S-575
+// Why: the panel holds four fields (IMPS-735), so a fifth zone kept would be a value no field can change.
+/** @purity pure */
+export function additionalTimeZonesKeptIn(settings: DocumentSettings): DocumentSettings {
+  const zones = settings.additionalTimeZones
+  if (zones === undefined || zones.length <= MOST_ADDITIONAL_TIME_ZONES) return settings
+  return { ...settings, additionalTimeZones: zones.slice(0, MOST_ADDITIONAL_TIME_ZONES) }
+}
+
 /** @purity pure */
 export function documentWithTableWindowsKept(document: Document): Document {
   const held = settingsOf(document)

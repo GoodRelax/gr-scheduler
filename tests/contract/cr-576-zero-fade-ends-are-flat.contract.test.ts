@@ -154,7 +154,7 @@ function drawn(shapeKind: string, fadeIn: Fade, fadeOut: Fade, options: { actual
     },
     taskPlacementDirection: 'topToBottom',
   })
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = options.selected === true ? SELECTED : emptySelection()
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)

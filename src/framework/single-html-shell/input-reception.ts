@@ -292,7 +292,7 @@ function endPointerPress(
 /** @purity non-pure */
 function dismissNoticeByKey(parts: Pick<FrameLoopParts, 'readShownNotices' | 'sendToSession'>, answered: string, frame: FrameValues): void {
   const tellings = parts.readShownNotices().find((one) => one.dismissKey === answered)?.raisedNotices ?? []
-  for (const told of tellings) parts.sendToSession({ type: 'noticeDismissPressed', reason: told.reason }, frame)
+  for (const told of tellings) parts.sendToSession({ type: 'noticeDismissPressed', reason: told.reason, callerName: told.callerName ?? null }, frame)
 }
 
 // Spec: NT-8, SK-19, T-283

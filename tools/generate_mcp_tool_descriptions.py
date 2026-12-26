@@ -17,6 +17,7 @@ READS   docs/spec/_source/agent-api-members.json, the manuscript of table T-107
 
 The manuscript's relayRefusalTexts (CR-799) also travel: the what of each
 refusal the relay gives itself, so no relay text is written by hand.
+So do its relayNoteTexts (CR-916): the notes the relay adds to a tool answer once.
 So do its schemaNotes (CR-802), the notes readSchema returns with which
 'notes'. They are checked against docs/spec/_source/grs-document.schema.json
 (the npm run gen output): every schema name they say must still be a key or a
@@ -62,12 +63,15 @@ BANNER = (
     'shape (AG-12 (4) (5), design-mcp-relay.md 3.1). instructions is the text the '
     'relay answers MCP initialize with, the mcpInstructions lines joined by newlines '
     '(AG-12 (8)). relayRefusals holds the what of each refusal the relay gives itself, '
-    'one line per sentence joined by spaces; the relay fills each name in braces (CR-799).'
+    'one line per sentence joined by spaces; the relay fills each name in braces (CR-799). '
+    'relayNotes holds the notes the relay adds once to a tool answer, in the same form (CR-916).'
     % (REL_SOURCE, MEMBER_TABLE, REL_SELF)
 )
 
 # CR-799, CR-880: the refusals the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5).
 RELAY_REFUSALS = ('pageNotConnected', 'relayTimedOut', 'browserNotOpened')
+# CR-916: the notes the relay adds once to a tool answer (AG-12 (2), design-mcp-relay.md 3.1).
+RELAY_NOTES = ('pageReconnected',)
 
 
 def say(message):
@@ -177,11 +181,15 @@ def build():
         text = generate_agent_api.english(
             doc['relayRefusalTexts'][reason], 'relayRefusalTexts.%s' % reason)
         refusals[reason] = ' '.join(text.splitlines())
+    relay_notes = {}
+    for note in RELAY_NOTES:
+        text = generate_agent_api.english(doc['relayNoteTexts'][note], 'relayNoteTexts.%s' % note)
+        relay_notes[note] = ' '.join(text.splitlines())
     # CR-802: the notes readSchema hands over with which 'notes' (design-mcp-relay.md 3.1).
     notes = generate_agent_api.english(doc['schemaNotes']['text'], 'schemaNotes')
     check_notes_names(notes, doc)
     return {'$comment': BANNER, 'instructions': instructions, 'relayRefusals': refusals,
-            'schemaNotes': notes, 'tools': tools}
+            'relayNotes': relay_notes, 'schemaNotes': notes, 'tools': tools}
 
 
 def main():

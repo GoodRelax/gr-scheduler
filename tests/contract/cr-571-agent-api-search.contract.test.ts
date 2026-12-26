@@ -136,7 +136,7 @@ const READ_AT = '2026-08-20T08:30:00Z'
 
 function frameOf(document: Document): FrameSnapshot {
   const settings = document.documentSettings ?? {}
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const geometry = geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null)
   return { layout, geometry, regions }

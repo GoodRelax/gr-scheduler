@@ -725,7 +725,7 @@ describe('AG-12 (2) / RS-102 / RS-103 / SCN-154 / SCN-156: an admitted page tell
     const params = { relayAgentApiVersion: '1.2.0', relayBuiltAt: null, isRelayUpdateRecommended: true, isPageUpdateRecommended: false }
     sockets[0]?.emit('message', { data: JSON.stringify({ jsonrpc: '2.0', method: 'relayPageAdmitted', params }) })
     expect(told.at(-1)).toEqual({ type: 'relayLinkAdmitted' })
-    expect(recommended).toEqual([{ isRelayUpdateRecommended: true, isPageUpdateRecommended: false }])
+    expect(recommended).toEqual([{ isRelayUpdateRecommended: true, isPageUpdateRecommended: false, callerName: null }])
   })
 
   it('RS-102 and RS-103 stand once each, however often GRS Relay recommends; RS-103 names the pasted address', async () => {

@@ -90,7 +90,7 @@ type Picture = 'screen' | 'export'
 const pictureOf = (wish: SceneWish, picture: Picture): string => {
   const scene = sceneOf(wish)
   const schedule = scheduleOf(wish)
-  const regions = regionsFromScreen(SCREEN, scene.settings)
+  const regions = regionsFromScreen(SCREEN, scene.settings, 0)
   const layout = layoutFromSchedule(schedule, scene.settings, regions)
   const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, scene.selection, null)
   return svgFromSchedule(

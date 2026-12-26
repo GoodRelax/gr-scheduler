@@ -116,7 +116,7 @@ const SCREEN: ScreenEnvironment = {
   propertyPanelWidth: 0,
 }
 
-const REGIONS: ScreenRegions = regionsFromScreen(SCREEN, SETTINGS)
+const REGIONS: ScreenRegions = regionsFromScreen(SCREEN, SETTINGS, 0)
 
 // Why: the last argument tells the boot the document came from BT-4, which OP-10
 // excludes; a BT-1 or BT-2 boot, where OP-10 is in force, leaves it unset.

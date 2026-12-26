@@ -44,7 +44,7 @@ const svgOf = (document: Document, theme: Theme): string => {
   const settings = document.documentSettings
   if (settings === undefined) throw new Error('premise: the scene holds documentSettings')
   const selection = emptySelection()
-  const regions = regionsFromScreen(ENVIRONMENT as never, settings)
+  const regions = regionsFromScreen(ENVIRONMENT as never, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
   return svgFromSchedule(schedule, settings, layout as never, geometry as never, regions as never, selection, 'screen', {

@@ -3197,6 +3197,16 @@
      }
     },
     {
+     "name": "additionalTimeZonesKeptIn",
+     "note": {
+      "ja": [
+       "表示するタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。",
+       "切るものが無ければ同じ設定を返す。",
+       "`DocumentCodec` が `GRS JSON` を読むときに呼ぶ —— 設定の欄が受ける数と同じ 1 本を読む"
+      ]
+     }
+    },
+    {
      "name": "timeShiftPreviewOf",
      "note": {
       "ja": [
@@ -6250,6 +6260,15 @@
       "ja": [
        "取次が自ら返す拒否の値（刻印を持たない）。",
        "保存の拒否 `badFileName`・`fileExists`・`saveFolderUnavailable` もこれで返す（表 T-035 の `AG-12` の ⑨、`_assets/design-mcp-relay.md` の 5）"
+      ]
+     }
+    },
+    {
+     "name": "pageReconnectedNote",
+     "note": {
+      "ja": [
+       "取次が同じ起動のあいだにページを受け入れ直した後、次の道具の答えに 1 度だけ添える英語の注（表 T-035 の `AG-12` の ②、CR-916）。",
+       "文は `_source/agent-api-members.json` の `relayNoteTexts` の `pageReconnected` から刷る（`_assets/design-mcp-relay.md` の 3.1）"
       ]
      }
     }

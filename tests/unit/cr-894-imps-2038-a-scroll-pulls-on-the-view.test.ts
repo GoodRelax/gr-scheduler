@@ -36,7 +36,7 @@ const SCROLLED = placedAt('2026-05-13', 37, 9)
 const inputsAt = (settings: DocumentSettings): PictureInputs => ({
   schedule: SCHEDULE,
   settings,
-  regions: regionsFromScreen(FULL_HD, settings),
+  regions: regionsFromScreen(FULL_HD, settings, 0),
   taskGroupControlsHeightPx: undefined,
   selection: emptySelection(),
   dualCursor: null,
@@ -47,7 +47,7 @@ const inputsAt = (settings: DocumentSettings): PictureInputs => ({
 
 // Why: the picture a fresh layout at this view place draws, pulled the same way; the reference for the held frame.
 const freshPulledAt = (settings: DocumentSettings): DrawnGeometry => {
-  const regions = regionsFromScreen(FULL_HD, settings)
+  const regions = regionsFromScreen(FULL_HD, settings, 0)
   const layout = layoutFromSchedule(SCHEDULE, settings, regions)
   const laid = geometryFromLayout(SCHEDULE, settings, layout, regions, emptySelection(), null, undefined, null)
   return screenPulledGeometryOf(laid, layout, regions)

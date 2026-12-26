@@ -4,7 +4,8 @@
 WHY THIS EXISTS. Rule 07 (docs/development-rules/07-review-standards.md) is a
 derivative of process-rules/review-standards-ja.md in the gr-sw-maker
 repository (rebuilt 2026-10-24, rebuilt again 2026-11-24 from the confirmed
-copy of version 20261123T131438Z). 07 says: fix a perspective in the master
+copy of version 20261123T131438Z, and 2026-12-26 from version
+20261213T150146Z on the master's main, commit d4ae5fd). 07 says: fix a perspective in the master
 first, then bring 07 up to it. Nothing noticed when 07 fell behind.
 
 THE MASTER IS NOT READ HERE. check.sh closes inside this repository, so this
@@ -34,7 +35,8 @@ and an English text. What 07 adds for GRS alone sits in a GRS section or
 inside a perspective's body, so it is not compared.
 
 WHAT IT DOES NOT SEE. The bodies of the perspectives (their bullet lines);
-whether the master changed since the last refresh.
+whether the master changed since the last refresh (check 103,
+check-review-standards-upstream.py, tells that, as a notice).
 
     python .claude/skills/spec-graph-check/check-review-standards-master.py [--self-test]
     python .claude/skills/spec-graph-check/check-review-standards-master.py --refresh <gr-sw-maker checkout> [--rev main]

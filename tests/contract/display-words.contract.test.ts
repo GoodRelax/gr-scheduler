@@ -114,6 +114,7 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   questions: 'specTableRowId',
   confirmation: 'answer',
   noticeDismiss: 'answer',
+  noticeMarks: 'specTableRowId',
   confirmationMarks: 'mark',
   // Why: fileStatus is keyed by the state before the first write, which no table numbers (FR-101);
   // exportFormats by its row of T-024, as FR-038 bars the format column from the screen.
@@ -292,6 +293,15 @@ const isEntry = (specTableRowId: string): boolean =>
   !/ボタンではない/.test(t109Row(specTableRowId)?.by['何の入口か'] ?? '')
 
 const SURFACE_NAMES = surfacesOf('IC-52')
+
+// Spec: U-60, U-61, U-62
+// Why: a surface IC-52 does not close still heads itself when its T-103 row gives the word to this dictionary (CR-915).
+const HEADED_SURFACE_NAMES = [
+  ...SURFACE_NAMES,
+  ...specTable('T-103')
+    .rows.filter((row) => row.cells.slice(1).join(' ').includes('辞書の `surfaces`'))
+    .map((row) => bare(row.cells[0] ?? '')),
+]
 
 // Why: AT-17's cell is read raw, not through `bare`, because the numbering is in its prose
 // and `bare` would return the first code span instead.
@@ -1045,8 +1055,8 @@ for (const entry of GENERATED['paletteGroups'] ?? []) {
 
 for (const entry of GENERATED['surfaces'] ?? []) {
   const name = keyOf('surfaces', entry)
-  if (!SURFACE_NAMES.includes(name)) {
-    drop('surfaces', name, 'IC-52 of table T-109 does not name that surface')
+  if (!HEADED_SURFACE_NAMES.includes(name)) {
+    drop('surfaces', name, 'neither IC-52 of table T-109 nor the surface s row of table T-103 names that surface')
     continue
   }
   const heading = sceneOf(name).heading
@@ -1604,7 +1614,7 @@ for (const entry of GENERATED['arms'] ?? []) {
   })
 }
 
-for (const section of ['notices', 'reasons', 'questions', 'confirmation', 'noticeDismiss', 'confirmationMarks', 'parentTaskChoice']) {
+for (const section of ['notices', 'reasons', 'questions', 'confirmation', 'noticeDismiss', 'noticeMarks', 'confirmationMarks', 'parentTaskChoice']) {
   for (const entry of GENERATED[section] ?? []) {
     drop(
       section,
@@ -1628,9 +1638,21 @@ for (const section of ['fileStatus', 'exportFormats']) {
   }
 }
 
+// Spec: AG-12, RS-106, RS-107
+// Why: a telling of a link the person did not press names the caller; with no name in the frame the word stands in.
+const UNNAMED_CALLER_USE = 'caller'
+const CALLER_NAME_SLOT = '{name}'
+const unnamedCallerWord = (language: string): string =>
+  ((GENERATED['defaultNames'] ?? []).find((entry) => keyOf('defaultNames', entry) === UNNAMED_CALLER_USE) as
+    { readonly text: Readonly<Record<string, string>> } | undefined)?.text[language] ?? CALLER_NAME_SLOT
+
 // Why: FR-032 writes this word into TaskGroup.name, so no frame prints it as screen text, and a
 // frame that did would find its own input; which language is written is not settled by the spec.
 for (const entry of GENERATED['defaultNames'] ?? []) {
+  if (keyOf('defaultNames', entry) === UNNAMED_CALLER_USE) {
+    drop('defaultNames', UNNAMED_CALLER_USE, 'AG-12 (2) puts it in for {name} of RS-106 and RS-107; the reasons case holds it on those tellings (CR-916)')
+    continue
+  }
   drop(
     'defaultNames',
     keyOf('defaultNames', entry),
@@ -3104,6 +3126,8 @@ describe('CR-194 section 5 / PND-160 -- fill one word of the manuscript and it r
                 ? countSlottedFramesShowing(cell.word, cell.language)
                 : cell.section === 'settings' && NUMBERED_SETTINGS_ROWS.has(cell.key)
                 ? framesShowing(`${printed}${FIRST_ROW_NUMBER}`, cell.language)
+                : cell.section === 'reasons' && printed.includes(CALLER_NAME_SLOT)
+                ? framesShowing(printed.split(CALLER_NAME_SLOT).join(unnamedCallerWord(cell.language)), cell.language)
                 : framesShowing(printed, cell.language)
       expect(
         on.length,

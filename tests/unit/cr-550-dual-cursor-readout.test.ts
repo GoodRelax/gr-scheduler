@@ -195,7 +195,7 @@ const readingsAt = (pointer: { x: number; y: number } | null, part: Record<strin
 
 const stageOf = (stored: Placed) => {
   const settings = settingsOf()
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(SCHEDULE, settings, regions)
   const axis = timeAxisOf(settings, regions)
   const middleY = regions.taskGroupArea.y + regions.taskGroupArea.height / 2

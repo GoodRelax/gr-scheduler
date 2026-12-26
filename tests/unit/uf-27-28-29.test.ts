@@ -222,7 +222,7 @@ const READ_AT = '2026-08-20T08:30:00Z'
 // Spec: ADR-001
 function frameOf(document: Document): FrameSnapshot {
   const settings = document.documentSettings ?? {}
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const geometry = geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null)
   return { layout, geometry, regions }
@@ -587,10 +587,10 @@ describe('AM-1 / AM-2 -- the two versions', () => {
     expect(version).toMatch(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/)
   })
 
-  it('AM-1 starts at 1.0.0 (JDG-4698) -- the tripwire rule 06 asks PND-60 to leave behind', () => {
-    // Why: no table states the starting value, so this case is the tripwire that falls over when
-    // the version is raised without a ruling (CR-905 moved the start from the instant of JDG-2741).
-    expect(bench().api.pageAgentApiVersion).toBe('1.0.0')
+  it('AM-1 is 1.1.0 (JDG-4698, CR-915 12.2-3) -- the tripwire rule 06 asks PND-60 to leave behind', () => {
+    // Why: no table states the value, so this case is the tripwire that falls over when the version is
+    // raised without a ruling (CR-905 started at 1.0.0; the owner chose 1.1.0 for CR-915).
+    expect(bench().api.pageAgentApiVersion).toBe('1.1.0')
   })
 
   it("AM-2 answers the build's version, not the open document's (T-107 AM-2)", () => {

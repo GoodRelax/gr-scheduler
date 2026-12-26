@@ -61,6 +61,8 @@ const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 const notice = (over: Partial<Notice> = {}): Notice => ({
   manner: 'NT-1',
   mannerText: 'Not accepted',
+  mark: '⛔',
+  markName: 'Failed',
   text: 'The finish is before the start',
   nextSteps: ['Move the finish after the start'],
   affectedCount: 3,
@@ -73,6 +75,8 @@ const notice = (over: Partial<Notice> = {}): Notice => ({
 const CONFIRMATION_VIEW: Confirmation = {
   manner: 'NT-7',
   mannerText: 'Confirm',
+  mark: '❓',
+  markName: 'Confirmation',
   question: 'Delete these task groups?',
   text: 'Delete these task groups?',
   items: [

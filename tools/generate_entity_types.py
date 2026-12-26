@@ -1750,6 +1750,12 @@ NOT_STORED_TARGETS = {
     # drawn settings are made. ⛔ That unit may not import the Adapter or the
     # Framework one this row already stands in (Chapter 5.3).
     'NOT_STORED_CHROME_SCALE': (['S-235'], DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
+    # CR-916 (IMPS-1253): the head run's right gap and the two coefficients that
+    # estimate the folded count's width stand where the drawn settings are made,
+    # so the floor under the drawn Task Group Panel is known before anything is
+    # drawn and is the same for the screen and the export. ⛔ Not measured in a
+    # browser: the floor is needed before the first frame.
+    'NOT_STORED_PANEL_HEAD_RUN_SIZES': (['S-313', 'S-652', 'S-653'], DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
     # ⭐ THE SAME GAP, ON THE SIDE THAT DRAWS IT. S-218 stands twice because two
     # units read it and neither may import the other (Chapter 5.3): the Adapter
     # SUBTRACTS it before cutting the name and this unit LAYS it between the
@@ -2071,7 +2077,10 @@ NOT_STORED_TARGETS = {
          'S-197', 'S-198', 'S-335', 'S-338', 'S-368', 'S-530', 'S-531',
          # CR-787: S-607, how many choices the two-line list of FO-14 /
          # FO-15 shows before it scrolls, drawn by the same unit.
-         'S-607'],
+         'S-607',
+         # CR-915: S-189a, the color row's share for its name (IMPS-33),
+         # drawn by the same unit beside S-189.
+         'S-189a'],
         DRAWN_WITH_WHERE_IT_STANDS),
     # NOT FOLDED INTO NOT_STORED_PALETTE_GROUP_RULE_SIZES though both are one
     # rule's thickness drawn by dom-screen-surface.ts: one constant per
@@ -3802,7 +3811,8 @@ TARGETS = [
     (os.path.join(LAYOUT, 'screen-regions', 'screen-regions.ts'),
      lambda _erd: not_stored_block('NOT_STORED_DISPLAY_SCALE_BASE') + NEWLINE * 2
      + not_stored_block('NOT_STORED_ENTRANCE_SIZES') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_CHROME_SCALE'),
+     + not_stored_block('NOT_STORED_CHROME_SCALE') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_PANEL_HEAD_RUN_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # NOT_STORED_TASK_GROUP_CONTROL_OUTER_SIZES used to lead this entry. CR-397 moved
     # the task-group-control floor to `screen-regions.ts`, which composes it from
@@ -4187,6 +4197,11 @@ TARGETS = [
     # outside them (FR-019).
     (os.path.join(USECASE, 'edit-document', 'edit-annotation.ts'),
      lambda _erd: annotation_defaults_block() + NEWLINE * 2 + annotation_bounds_block(),
+     ['docs/spec/_source/settings.json (table T-217)']),
+    # CR-915 (BGQA84 Q4, CV-9): a color chosen on a box fill at opacity 0
+    # writes the opacity field's default (S-371 / S-375) in the same edit.
+    (os.path.join(ADAPTER, 'input-command-translator', 'field-commit.ts'),
+     lambda _erd: annotation_defaults_block(),
      ['docs/spec/_source/settings.json (table T-217)']),
     # CR-558 S-3 / CR-559 S-3: a `null` look column is drawn with table T-217's
     # default. Resolved once here, in the geometry, so the renderer draws

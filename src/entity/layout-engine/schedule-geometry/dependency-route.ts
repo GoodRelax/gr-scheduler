@@ -36,6 +36,7 @@ export interface LinkEnd {
   readonly bottom: number
   readonly middle: number
   readonly drawnBottom: number
+  readonly hasLabelBeforeStart: boolean
 }
 
 export interface SightedEnd {
@@ -76,13 +77,14 @@ export function placedEndOf(placed: TaskPlacement, settings: DrawnSettings): Lin
     bottom: placed.y + band,
     middle: thin ? thinTierMiddle(placed, settings, false) : placed.y + placed.planHeight / 2,
     drawnBottom: placed.y + band + drawnOverhangOf(placed, settings),
+    hasLabelBeforeStart: placed.outsideLabel !== '',
   }
 }
 
 // Spec: EL-2
 /** @purity pure */
 export function standingEndOf(taskUid: number, x: number, width: number, y: number): LinkEnd {
-  return { taskUid, x, width, top: y, bottom: y, middle: y, drawnBottom: y }
+  return { taskUid, x, width, top: y, bottom: y, middle: y, drawnBottom: y, hasLabelBeforeStart: false }
 }
 
 interface Anchored {
@@ -91,6 +93,7 @@ interface Anchored {
   readonly top: number
   readonly bottom: number
   readonly drawnBottom: number
+  readonly hasLabelBeforeEdge: boolean
 }
 
 interface LaneSpan {
@@ -284,7 +287,7 @@ function routeOf(from: Anchored, to: Anchored, linkType: number, settings: Drawn
   if (sameSide(linkType)) return sameSideRouteOf(from, to, x1, course, settings, lanes)
 
   const x2 = to.edge - entryRun
-  if (isSameLane && isAtLeastDrawnPx(to.edge - from.edge, entryRun)) {
+  if (isSameLane && !to.hasLabelBeforeEdge && isAtLeastDrawnPx(to.edge - from.edge, entryRun)) {
     return { pattern: 'RP-1', points: [point(from.edge, from.middle), point(to.edge, to.middle)] }
   }
   const corridor = corridorY(from, to, course, settings, lanes)
@@ -472,6 +475,7 @@ function courseOf(settings: DrawnSettings, from: LinkEnd, to: LinkEnd, linkType:
     top: end.top,
     bottom: end.bottom,
     drawnBottom: end.drawnBottom,
+    hasLabelBeforeEdge: end.hasLabelBeforeStart && !isRightEdge,
   })
   const route = routeOf(anchor(from, right), anchor(to, entryRight), linkType, settings, lanes)
   return { sign, entryRight, pattern: route.pattern, points: route.points.map((vertex) => point(sign * vertex.x, vertex.y)) }

@@ -205,7 +205,7 @@ const frameOf = (tier: Tier, schedule: Schedule, over: Readonly<Record<string, u
     else nested[key.slice(0, dot)] = { ...((nested[key.slice(0, dot)] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
   }
   const settings = nested as unknown as DocumentSettings
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = emptySelection()
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)

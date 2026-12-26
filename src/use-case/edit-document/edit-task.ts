@@ -37,6 +37,7 @@ import { repriced } from './percent-complete'
 import { createTask } from './task-create'
 import { pasteTasks } from './task-paste'
 import {
+  actualOrderRefusalOf,
   beginTaskActual,
   cycleTaskProgressStatusInDocument,
   planDatesEdited,
@@ -359,7 +360,9 @@ export function editTask(document: Document, command: TaskCommand, _defaultTaskG
   if (task === null) {
     return refusedEdit([reject(TABLE_T108_ROWS[command.type], 'IV-2', `no Task with uid ${command.taskUid}`)])
   }
-  return editHeldTask(document, command, task, within)
+  const result = editHeldTask(document, command, task, within)
+  const refusal = result.ok ? actualOrderRefusalOf(document, result.document, TABLE_T108_ROWS[command.type]) : null
+  return refusal === null ? result : refusedEdit([refusal])
 }
 
 // Why: named so the Record reads as keyed over the generated union (check 69).

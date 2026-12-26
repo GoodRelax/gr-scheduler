@@ -47,7 +47,7 @@ import {
   foldedTaskGroupCountElement,
   headEntriesInRunOrder,
   headEntryElements,
-  headFoldedTaskGroupCountRight,
+  headFoldedTaskGroupCountPlace,
   markFoldedTaskGroupCount,
   markHeadEntries,
   taskGroupControlsHeightWatch, watchTaskGroupLinkDrags,
@@ -1124,7 +1124,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   const { appHeader, modalLayer, helpLayer, noticeLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer, holidaySettingsLayer } = layers
 
   const headEntries = headEntryElements(host)
-  const headFoldedTaskGroups = foldedTaskGroupCountElement(host, 0, headFoldedTaskGroupCountRight())
+  const headFoldedTaskGroups = foldedTaskGroupCountElement(host, 0, headFoldedTaskGroupCountPlace())
   const head = headEntriesInRunOrder(headEntries)
   taskGroupPanel.append(...head, headFoldedTaskGroups)
   const panels = { taskGroupPanel, propertiesPanel }
@@ -1264,7 +1264,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       markFoldedTaskGroupCount(
         headFoldedTaskGroups,
         view.taskGroupPanel.foldedTaskGroupCount ?? 0,
-        headFoldedTaskGroupCountRight(),
+        headFoldedTaskGroupCountPlace(),
       )
     }
     if (changed('propertiesPanel') && view.propertiesPanel !== null) {
@@ -1803,6 +1803,7 @@ export const NOT_STORED_PROPERTY_FIELD_SIZES: {
   readonly 'S-530': number
   readonly 'S-531': number
   readonly 'S-607': number
+  readonly 'S-189a': number
 } = {
   'S-186': 17,
   'S-187': 16,
@@ -1820,6 +1821,7 @@ export const NOT_STORED_PROPERTY_FIELD_SIZES: {
   'S-530': 2,
   'S-531': 1,
   'S-607': 8,
+  'S-189a': 33,
 }
 
 // Spec: T-206
