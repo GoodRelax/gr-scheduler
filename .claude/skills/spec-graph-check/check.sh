@@ -1541,24 +1541,29 @@ section "107 a decided ruling that nothing applies, and every mark that hides on
 # because their rows read 「指示 —— CR-851 / CR-857 が当てる」 after both CRs
 # had landed and no check read a 指示 row. Reds a 指示 row whose CR has landed
 # or is undeclared or overdue, a 指示 row with no applier, an xProvisional
-# mark, an old name of ruling-application-decided-names.tsv, and an expired
-# 据置き review finding. The findings of 2026-12-26 are held by key (kind,
-# ruling ID or name, file) in unapplied-rulings-baseline.tsv: a new key or a
-# key that grows is red, a swap is red, a key that shrinks asks to lower it
-# (rebuild: check-unapplied-rulings.py --write-baseline). A held row names
-# what a person found on reading it (real miss, stale ledger, work order,
+# mark and an old name of ruling-application-decided-names.tsv; a 据置き review
+# finding past its date only warns (a date passing alone is not red). The
+# findings of 2026-12-26 are held by key (kind, ruling ID or name, file) in
+# unapplied-rulings-baseline.tsv: a new key or a key that grows is red, a swap
+# across keys is red (a swap inside one key keeps the count and stays green),
+# a key that shrinks asks for --lower, which refuses while any key is new or
+# grown. --accept-new <reasons.tsv> holds a new key only with a class and a
+# reason. Every held row is work still to do: its class says what a person
+# found on reading it (real miss, stale state cell to rewrite, work order,
 # unseen). The other relief is ruling-application-waivers.tsv, each row with
 # a reason and an expiry. MEASURED 2026-12-26 on develop 4771f1b47: 923 rows
 # read (785 指示, 2 with 指示 after another word, 136 that say 適用済 or
-# 仕様に適用済 and then what is left); 1284 findings held under 1215 keys
+# 仕様に適用済 and then what is left); 1268 findings held under 1199 keys
 # (landed-cr 464, undeclared-cr 190, no-applier 315, state-word 17, unknown-id
-# 33, provisional 15, old-name 234, deferral-expired 16): real misses 399
-# (before the beta 70, after 27, Agent API names 255, internal 47), stale 729,
-# work 75, unseen 81.
+# 33, provisional 15, old-name 234): real misses 399 (before the beta 70,
+# after 27, Agent API names 255, internal 47), stale 729, work 75, unseen 65;
+# 16 deferrals past their date warn (26 on 2026-12-29).
 # MEASURED by breaking it (--self-test): one violation of each kind goes red,
 # each clean case stays green, a finding reds again once its waiver goes, and
-# against the baseline a new row, a swap and one more old-name line go red
-# while a fix alone stays green and asks to lower the baseline.
+# against the baseline a new row, a swap across keys and one more old-name
+# line go red, --lower refuses while a key is new and keeps the class a person
+# wrote, --accept-new refuses a key without a reason, a fix alone stays green
+# and asks for --lower, and a deferral past its date warns without red.
 # The holes PR 176's verification found in two rounds are in the scratch tree
 # (an open CR with no file or a far due date, a CR listed twice, 「適用済 ——
 # ⚠️ コードはまだ」, 指示 after another word, a backquoted 指示, 着地しない in a

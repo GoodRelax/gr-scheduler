@@ -312,7 +312,7 @@ D〜I   ⛔ 1 件ずつ。根拠つきの推奨を添えて問う（規則 01 �
 
 検査 107 は、変更要求を閉じるとき以外にも赤を出す。種類ごとに次のように直す。直せないときは、`ruling-application-waivers.tsv` に理由と期限（書いた日から 60 日まで）を書く。
 
-⚠️ 2026-12-26 に在った指摘は、`unapplied-rulings-baseline.tsv` が鍵（種類・裁定の ID か名・ファイル）ごとに持つ。基準線に入った行は「忘れてよい行」ではない。各行の区分（class）が、人が読んで分かったことを示す: `missed-before-beta`（β の前に直す入れ忘れ）・`missed-after-beta`（計画が β の後に置いた入れ忘れ）・`missed-api-names`（Agent API の名）・`missed-internal`（外に見えない入れ忘れ）・`stale`（当たっているか覆されたのに、台帳の書き方が古い）・`work`（作業の指示）・`unseen`（まだ誰も読んでいない）。直したら基準線を下げる（`python .claude/skills/spec-graph-check/check-unapplied-rulings.py --write-baseline`）。⛔ 新しい指摘を基準線に足して緑にしない —— 基準線を作り直すのは、直して数が減ったときと、統合役が取り込みで測り直すときだけ。
+⚠️ 2026-12-26 に在った指摘は、`unapplied-rulings-baseline.tsv` が鍵（種類・裁定の ID か名・ファイル）ごとに持つ。基準線に入った行は「忘れてよい行」ではない。各行の区分（class）が、人が読んで分かったことを示す: `missed-before-beta`（β の前に直す入れ忘れ）・`missed-after-beta`（計画が β の後に置いた入れ忘れ）・`missed-api-names`（Agent API の名）・`missed-internal`（外に見えない入れ忘れ）・`stale`（中身はコードと仕様に入っているか、後の裁定が置き換えたのに、`rulings.md` の状態の欄が「待つ」と書いたまま。台帳の書き方が古く、状態の欄を書き直す仕事が台帳に残っている）・`work`（作業の指示。状態の欄を閉じる文が要る）・`unseen`（まだ誰も読んでいない）。⛔ `missed-before-beta` は β を出す前に 0 にする。直したら基準線を下げる（`python .claude/skills/spec-graph-check/check-unapplied-rulings.py --lower`。新しい鍵か増えた鍵が 1 つでもあれば断る）。⛔ 新しい指摘を基準線に足して緑にしない —— どうしても抱えるときは `--accept-new <reasons.tsv>` で、鍵ごとに区分と理由を書く（理由の無い鍵は断る）。期限を過ぎた据置きのレビューの指摘（`deferral-expired`）は、日付が過ぎただけでは赤にせず、警告として数を出す。
 
 | 検査 107 の種類 | 直し方 |
 |---|---|
@@ -323,6 +323,6 @@ D〜I   ⛔ 1 件ずつ。根拠つきの推奨を添えて問う（規則 01 �
 | `cr-overdue`（期限を過ぎた `open`） | 取り込んで `landed` にするか、新しい期限を書き、書いた日も今日にする。 |
 | `provisional`（`xProvisional`・"not applied yet"・「未適用」・「未反映」） | 印の名を当てる変更要求を名指して当て、印を消す。印を残したまま `適用済` にしない。 |
 | `old-name`（決めた名の古い名が残る） | 名を当てる変更要求で src・原稿・MCP の説明・試験を直す。 |
-| `deferral-expired`（期限を過ぎた据置きのレビューの指摘） | 規則 07 の付録 A のとおり仕分け直す: 直すか、新しい期限で据え置くか、閉じる。 |
+| `deferral-expired`（期限を過ぎた据置きのレビューの指摘。警告で、赤にはしない） | 規則 07 の付録 A のとおり仕分け直す: 直すか、新しい期限で据え置くか、閉じる。 |
 
 ⭐ 検査 107（`check-unapplied-rulings.py`）が、閉じた変更要求を待つ `指示` の行、状態を誰も書いていない変更要求を待つ行、当てる者の名が無い `指示` の行、`xProvisional` の印、古い名、期限切れの据置きを赤にする。2026-12-26 に在った指摘は同じフォルダーの `unapplied-rulings-baseline.tsv` が鍵ごとに持ち、増えた鍵と新しい鍵を赤にする。ほかに緩めるのは `ruling-application-waivers.tsv` だけで、理由と期限（60 日まで）が要る。

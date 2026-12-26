@@ -52,10 +52,10 @@ WHAT GOES RED, one finding per line, each with its kind:
                   replaced still appears where that row says to look (by
                   default src/, docs/spec/ and tests/; the alpha converter's
                   tests read the alpha names on purpose and are skipped).
-  deferral-expired a review finding (an `RVF-` row under docs/review/) whose
-                  response is 据置き and whose state is open has passed the
-                  date in its 期限 column (rule 07, appendix A: 期限までに直せ
-                  なければ仕分け直す).
+  deferral-expired (a warning, never red) a review finding (an `RVF-` row
+                  under docs/review/) whose response is 据置き and whose state is
+                  open has passed the date in its 期限 column (rule 07, appendix
+                  A: 期限までに直せなければ仕分け直す).
   roster          a row of one of the three files above is malformed: an open CR
                   with no file under change-request/, a CR listed twice (the closed
                   state wins), an open CR without the date its row was written
@@ -70,21 +70,32 @@ back. Each row names the finding by kind and subject, says why in words, and
 carries an expiry date (YYYY-MM-DD, at most 60 days after the row is written
 -- the check reds a longer one).
 
-THE BASELINE (unapplied-rulings-baseline.tsv). The findings that were there
-when the check came in (1284 on develop 4771f1b47) are held, one row per key:
-the kind, the subject (the ruling ID, the CR, the name or the review finding)
-and the file without line numbers, with the count the key may have. A key the
-baseline does not hold, or holds fewer times, is red -- so a fixed row cannot
-make room for a new one (a swap reds although the totals are the same). A key
-below its count is green and asks for the baseline to be lowered. Roster
-findings are never held. Each row carries the class a person found on reading
-the ruling (b-unapplied-rulings, 2026-12-26), so a held row does not read as
-one to forget: missed-before-beta, missed-after-beta, missed-api-names and
-missed-internal are real misses; stale is a ruling that is applied or
-overturned while the ledger says otherwise; work is an order about how
-sessions work; unseen is a key nobody has read yet. Rebuild it after a fix
-or at a merge with --write-baseline: the class and the note of every key it
-already held stay, a new key gets unseen.
+THE BASELINE (unapplied-rulings-baseline.tsv). Every row is work still to do,
+not a permission. The findings that were there when the check came in (1268
+on develop 4771f1b47) are held, one row per key: the kind, the subject (the
+ruling ID, the CR or the name) and the file without line numbers, with the
+count the key may have. A key the baseline does not hold, or holds fewer
+times, is red -- so a fixed key cannot make room for a new one (a swap across
+keys reds although the totals are the same; a swap inside one key, one
+old-name line fixed and one added in the same file, keeps the count and stays
+green). A key below its count is green and asks for --lower. Roster findings
+and a CR or waiver past its date are never held. Each row carries the class a
+person found on reading the ruling (b-unapplied-rulings, 2026-12-26):
+missed-before-beta (0 before the beta), missed-after-beta, missed-api-names
+and missed-internal are rulings not applied; stale is a ruling the code and
+spec carry (or a later ruling replaced) while its state cell in rulings.md
+still says it waits -- rewriting that cell is the work left, for the
+Integrator; work is an order about how sessions work; unseen is a key nobody
+has read yet.
+  --lower      writes the baseline down to this run, keeping each class and
+               note; refuses, and writes nothing, while any key is new or grown.
+  --accept-new <reasons.tsv>
+               holds the new and grown keys, each with the class and reason a
+               person wrote for it (kind, subject, path, class, reason);
+               refuses, and writes nothing, if a key has no class or reason.
+
+DEFERRALS PAST THEIR DATE (deferral-expired) only warn: the check names them
+and counts them, and a date passing alone does not red develop.
 
 NOT COVERED (no finding; check by hand):
   - 対象不明 rows (5 on 2026-12-26): what the ruling asks for is unknown, so no
@@ -99,8 +110,8 @@ NOT COVERED (no finding; check by hand):
     後の波・〜待ち. Rule 06 7.1 allows only 「⚠️ 残り: … —— CR-<m> が当てる」;
     the check cannot red every other wording, because the state cell is prose
     and a word such as 未着手 is also the name of a task state (「未着手 → 進行中」).
-⚠️ The result moves with the date: cr-overdue, waiver-expired and
-deferral-expired can turn red on a morning when nothing was committed.
+⚠️ The result moves with the date: cr-overdue and waiver-expired can turn
+red on a morning when nothing was committed; deferral-expired only warns.
 
 TODAY is the UTC date of the run; `--today YYYY-MM-DD` replaces it (the
 self-test uses it).
@@ -554,6 +565,42 @@ def key_of(one):
     return (one['kind'], re.sub(r':\d+$', '', one['subject']), strip(one['where']))
 
 
+# Kinds the baseline never holds: a malformed roster row or a CR or waiver past its date stays red.
+NEVER_HELD = ('roster', 'cr-overdue', 'waiver-expired', 'waiver-unused')
+# Kinds that only warn: a 据置き review finding past its date is counted and named, never red
+# (a date passing is not a change anybody made; rule 07 appendix A asks for it to be sorted again).
+WARNED = ('deferral-expired',)
+LOWER_COMMAND = 'python .claude/skills/spec-graph-check/check-unapplied-rulings.py --lower'
+ACCEPT_COMMAND = 'python .claude/skills/spec-graph-check/check-unapplied-rulings.py --accept-new <reasons.tsv>'
+BASELINE_HEAD = [
+    '# Check 107: every row below is work still to do, not a permission. The check holds these findings so that',
+    '# it can red a new one; a held row is not forgotten. missed-* rows are applied by the CR or thread named in',
+    '# the ruling; stale rows need their state cell rewritten in rulings.md (the Integrator, steps in',
+    '# b-unapplied-rulings/ledger-steps-before-107.md); missed-before-beta must reach 0 before the beta.',
+    '# One row per key (kind, subject, file without line numbers); count is how many findings (for old-name,',
+    '# lines) the key may have. A key that is not here, or that grows, is red. A swap across keys (one key',
+    '# fixed, another key new) is red; a swap inside one key (one old-name line fixed and one added in the',
+    '# same file) keeps the count and stays green.',
+    '# After a fix: ' + LOWER_COMMAND + '  (refuses while any key is new or grown).',
+    '# To hold a new finding: ' + ACCEPT_COMMAND + '  (a reason for each key).',
+    '# class (what a person found on reading the ruling, b-unapplied-rulings 2026-12-26):',
+    '#   missed-before-beta  not applied; fix before the beta    missed-after-beta  not applied; the plan puts it after the beta',
+    '#   missed-api-names    an Agent API name not applied yet    missed-internal  not applied; nobody outside sees it',
+    '#   stale     the code and spec carry the ruling (or a later ruling replaced it), but the state cell in',
+    '#             rulings.md still says it waits: rewriting that cell is the work left',
+    '#   work      an order about how sessions work; the state cell needs its closing words',
+    '#   unseen    nobody has read the row yet',
+    '# note: where the class came from. 「段 C の読み」 is the reading of 722 rows on 2026-12-26: 中身 says whether the',
+    '#   ruling is in the code and spec (入っている, 一部, 入っていない, 後の裁定で要らなくなった, 確かめられない), 範囲 says',
+    '#   who sees it (外 = a person or an AI, 内 = nobody outside). 「beta-triage の n 節」 is a section of',
+    '#   b-unapplied-rulings/beta-triage.md.',
+]
+
+
+def holdable(one):
+    return one['kind'] not in NEVER_HELD and one['kind'] not in WARNED
+
+
 def read_baseline(root):
     """{key: (count, class, note)}; malformed rows are returned as roster findings."""
     held = {}
@@ -561,25 +608,36 @@ def read_baseline(root):
     for number, cells in tsv_rows(root, BASELINE):
         cells += [''] * (6 - len(cells))
         kind, subject, path, count, klass, note = cells[:6]
-        if kind not in KINDS or kind == 'roster' or not subject or not count.isdigit() or klass not in CLASSES:
+        if (kind not in KINDS or kind in NEVER_HELD or kind in WARNED or not subject or not count.isdigit()
+                or klass not in CLASSES):
             problems.append(finding('roster', subject or '?', '%s:%d' % (BASELINE, number),
-                                    'a baseline row needs a kind (not roster), a subject, a path, a count and '
-                                    'a class (%s)' % ', '.join(CLASSES)))
+                                    'a baseline row needs a kind (not %s), a subject, a path, a count and a class (%s)'
+                                    % (', '.join(NEVER_HELD + WARNED), ', '.join(CLASSES))))
             continue
         held[(kind, subject, path)] = (int(count), klass, note)
     return held, problems
 
 
+def totals_of(findings):
+    totals = {}
+    for one in findings:
+        if holdable(one):
+            totals[key_of(one)] = totals.get(key_of(one), 0) + one['weight']
+    return totals
+
+
 def against_baseline(findings, held):
     """(new findings, {key: (now, held)} below the baseline, held findings). A key the baseline
-    does not hold, or holds fewer times, is new; roster findings are never held."""
+    does not hold, or holds fewer times, is new; NEVER_HELD kinds are always new; WARNED kinds
+    are in none of the three."""
     now = {}
     for one in findings:
-        now.setdefault(key_of(one), []).append(one)
+        if one['kind'] not in WARNED:
+            now.setdefault(key_of(one), []).append(one)
     new, below, kept = [], {}, []
     for key, ones in now.items():
         weight = sum(one['weight'] for one in ones)
-        allowed = held.get(key, (0, '', ''))[0] if key[0] != 'roster' else 0
+        allowed = held.get(key, (0, '', ''))[0] if key[0] not in NEVER_HELD else 0
         (new if weight > allowed else kept).extend(ones)
     for key, (count, _, _) in held.items():
         weight = sum(one['weight'] for one in now.get(key, []))
@@ -588,33 +646,72 @@ def against_baseline(findings, held):
     return new, below, kept
 
 
-def write_baseline(root, findings):
-    """Writes the baseline from the findings of this run, keeping the class and note of every key
-    it already held; a key it did not hold gets the class unseen."""
-    held, _ = read_baseline(root)
-    totals = {}
-    for one in findings:
-        if one['kind'] != 'roster':
-            totals[key_of(one)] = totals.get(key_of(one), 0) + one['weight']
-    lines = ['# Check 107 holds these findings. One row per key (kind, subject, file without line numbers);',
-             '# count is the number of findings (for old-name, the lines) the key may have. A key that is not here,',
-             '# or that grows, is red. Rebuild after fixing: python .claude/skills/spec-graph-check/check-unapplied-rulings.py --write-baseline',
-             '# class (what a person found on reading the row, b-unapplied-rulings 2026-12-26):',
-             '#   missed-before-beta  a real miss to fix before the beta    missed-after-beta  a real miss the plan puts after the beta',
-             '#   missed-api-names    an Agent API name the names thread applies    missed-internal  a real miss nobody outside sees',
-             '#   stale     applied or overturned; only the ledger is written in an old way    work  an order about how sessions work',
-             '#   unseen    nobody has read the row yet (new since the reading, or a review finding to sort again)',
-             'kind\tsubject\tpath\tcount\tclass\tnote']
+def write_baseline(root, totals, classes):
+    """Writes one row per key of totals with the (class, note) of classes."""
+    lines = BASELINE_HEAD + ['kind\tsubject\tpath\tcount\tclass\tnote']
     for key in sorted(totals, key=lambda k: (KINDS.index(k[0]), k[1], k[2])):
-        _, klass, note = held.get(key, (0, 'unseen', ''))
+        klass, note = classes[key]
         lines.append('\t'.join([key[0], key[1], key[2], str(totals[key]), klass, note]))
     with io.open(os.path.join(root, BASELINE), 'w', encoding='utf-8', newline='\n') as handle:
         handle.write('\n'.join(lines) + '\n')
     return len(totals)
 
 
+def lower_baseline(root, findings):
+    """Lowers the baseline to this run. Refuses, and writes nothing, while any key is new or has
+    grown: lowering must never take a new finding in. Returns (ok, lines to print)."""
+    held, problems = read_baseline(root)
+    if problems:
+        return False, ['REFUSE --lower: the baseline has %d malformed row(s); fix them first' % len(problems)]
+    new, below, _ = against_baseline(findings, held)
+    grown = sorted(set(key_of(one) for one in new if holdable(one)))
+    if grown:
+        return False, (['REFUSE --lower: %d key(s) are new or have grown; fix them, or hold them with %s'
+                        % (len(grown), ACCEPT_COMMAND)]
+                       + ['  NEW   %s\t%s\t%s' % key for key in grown])
+    totals = totals_of(findings)
+    rows = write_baseline(root, totals, {key: held[key][1:] for key in totals})
+    return True, ['LOWERED %s: %d key(s) went down, %d key(s) left, holding %d finding(s)'
+                  % (BASELINE, len(below), rows, sum(totals.values()))]
+
+
+def accept_new(root, findings, reasons_path):
+    """Holds the new and grown keys, each with the class and reason a person wrote in
+    reasons_path (kind, subject, path, class, reason). Refuses, and writes nothing, if a key has
+    no row with a class and a reason."""
+    held, problems = read_baseline(root)
+    if problems:
+        return False, ['REFUSE --accept-new: the baseline has %d malformed row(s); fix them first' % len(problems)]
+    reasons = {}
+    if os.path.isfile(reasons_path):
+        for line in io.open(reasons_path, encoding='utf-8'):
+            cells = line.rstrip('\n').split('\t')
+            if len(cells) >= 5 and not line.startswith('#') and cells[0] != 'kind':
+                reasons[tuple(cells[:3])] = (cells[3].strip(), cells[4].strip())
+    new, _, _ = against_baseline(findings, held)
+    grown = sorted(set(key_of(one) for one in new if holdable(one)))
+    missing = [key for key in grown
+               if key not in reasons or reasons[key][0] not in CLASSES or not reasons[key][1]]
+    if missing:
+        return False, (['REFUSE --accept-new: %d key(s) have no row with a class (%s) and a reason in %s'
+                        % (len(missing), ', '.join(CLASSES), reasons_path)]
+                       + ['  NEED  %s\t%s\t%s\t<class>\t<reason>' % key for key in missing])
+    totals = totals_of(findings)
+    classes = {}
+    for key in totals:
+        if key not in held:
+            classes[key] = reasons[key]                    # a new key: the class and reason written for it
+        elif key in grown:
+            classes[key] = (held[key][1], held[key][2] + ' / grown: ' + reasons[key][1])
+        else:
+            classes[key] = held[key][1:]
+    write_baseline(root, totals, classes)
+    return True, ['ACCEPTED %s\t%s\t%s\t%s' % (key + (reasons[key][1],)) for key in grown]
+
+
 def report(findings, open_count, waiver_count, show_all, held):
     new, below, kept = against_baseline(findings, held)
+    warned = [one for one in findings if one['kind'] in WARNED]
     by_kind = {kind: [one for one in new if one['kind'] == kind] for kind in KINDS}
     for kind in KINDS:
         rows = by_kind[kind]
@@ -622,27 +719,33 @@ def report(findings, open_count, waiver_count, show_all, held):
             say('FAIL  %-16s %-14s %s  %s' % (kind, one['subject'], one['where'], one['detail']))
         if not show_all and len(rows) > SHOWN_PER_KIND:
             say('      %-16s ... and %d more (--list prints every one)' % (kind, len(rows) - SHOWN_PER_KIND))
+    for one in warned if show_all else warned[:SHOWN_PER_KIND]:
+        say('WARN  %-16s %-14s %s  %s' % (one['kind'], one['subject'], one['where'], one['detail']))
+    if not show_all and len(warned) > SHOWN_PER_KIND:
+        say('      %-16s ... and %d more (--list prints every one)' % ('deferral-expired', len(warned) - SHOWN_PER_KIND))
     if show_all:
         for one in kept:
             say('HELD  %-16s %-14s %s  %s' % (one['kind'], one['subject'], one['where'], one['detail']))
-    for key, (weight, count) in sorted(below.items()):
-        if show_all:
+        for key, (weight, count) in sorted(below.items()):
             say('LOWER %-16s %-14s %s  %d -> %d' % (key[0], key[1], key[2], count, weight))
     by_class = {}
     for one in kept:
         klass = held.get(key_of(one), (0, 'unseen', ''))[1]
         by_class[klass] = by_class.get(klass, 0) + 1
-    counts = ', '.join('%s %d' % (kind, len([1 for one in findings if one['kind'] == kind]))
-                       for kind in KINDS if any(one['kind'] == kind for one in findings))
+    counted = [one for one in findings if one['kind'] not in WARNED]
+    counts = ', '.join('%s %d' % (kind, len([1 for one in counted if one['kind'] == kind]))
+                       for kind in KINDS if any(one['kind'] == kind for one in counted))
     reads = ', '.join('%d %s' % (open_count.get(how, 0), how) for how in ('指示', 'inside', 'partial'))
     classes = ', '.join('%s %d' % (klass, by_class[klass]) for klass in CLASSES if by_class.get(klass))
-    say('%s  check 107: %d new finding(s) over the baseline; %d finding(s) in all (%s); %d held (%s). '
-        '%d ruling row(s) read (%s); %d waiver(s).'
-        % ('OK' if not new else 'FAIL', len(new), len(findings), counts, len(kept), classes,
+    say('%s  check 107: %d new finding(s) over the baseline; %d finding(s) in all (%s); %d held (%s); '
+        '%d review deferral(s) past their date (warning). %d ruling row(s) read (%s); %d waiver(s).'
+        % ('OK' if not new else 'FAIL', len(new), len(counted), counts, len(kept), classes, len(warned),
            sum(open_count.values()), reads, waiver_count))
+    if warned:
+        say('WARN  check 107: %d 据置き review finding(s) are past their date -- sort each again (rule 07, '
+            'appendix A: fix, defer to a new date, or close); a date passing alone is not red' % len(warned))
     if below:
-        say('LOWER check 107: %d key(s) are below the baseline -- lower it: python '
-            '.claude/skills/spec-graph-check/check-unapplied-rulings.py --write-baseline' % len(below))
+        say('LOWER check 107: %d key(s) are below the baseline -- lower it: %s' % (len(below), LOWER_COMMAND))
     return new
 
 
@@ -750,49 +853,68 @@ def self_test():
 
 def baseline_self_test(root, put):
     """The baseline holds findings by key: a new key or a key that grows reds, a key that shrinks
-    asks for the baseline to be lowered, and a swap (one fixed, one new) reds although the count
-    is the same."""
+    asks for --lower, --lower refuses while any key is new or grown, --accept-new holds a key only
+    with a class and a reason, and a 据置き review finding past its date only warns."""
     today = datetime.date(2026, 12, 26)
-    rulings_path = os.path.join(root, RULINGS)
-    base_rulings = read(rulings_path)
+    base_rulings = read(os.path.join(root, RULINGS))
     base_source = read(os.path.join(root, 'src/a.ts'))
+    fixed_one = base_rulings.replace('| JDG-1 | a | b | c | 指示 —— `CR-10` が当てる |',
+                                     '| JDG-1 | a | b | c | 適用済 —— 0eeb4031c |')
+    new_row = '| JDG-34 | a | b | c | 指示 —— `CR-10` が当てる |\n'
+    reasons = os.path.join(root, 'reasons.tsv')
 
     def outcome():
         findings, _, _ = run(root, today)
         held, _ = read_baseline(root)
         new, below, _ = against_baseline(findings, held)
-        return (sorted(key_of(one)[:2] for one in new if one['kind'] != 'roster'),
-                sorted(key[:2] for key in below))
+        return (sorted(key_of(one)[:2] for one in new if holdable(one)), sorted(key[:2] for key in below))
 
     findings, _, _ = run(root, today)
-    write_baseline(root, findings)
+    totals = totals_of(findings)
+    write_baseline(root, totals, {key: ('unseen', '') for key in totals})
     cases = []
     cases.append(('the same tree is green against its own baseline', outcome(), ([], [])))
-    put(RULINGS, base_rulings + '| JDG-34 | a | b | c | 指示 —— `CR-10` が当てる |\n')
+    put(RULINGS, base_rulings + new_row)
     cases.append(('a new row reds', outcome(), ([('landed-cr', 'JDG-34')], [])))
-    put(RULINGS, base_rulings.replace('| JDG-1 | a | b | c | 指示 —— `CR-10` が当てる |',
-                                      '| JDG-1 | a | b | c | 適用済 —— 0eeb4031c |')
-        + '| JDG-34 | a | b | c | 指示 —— `CR-10` が当てる |\n')
-    cases.append(('a swap (JDG-1 fixed, JDG-34 new) reds although the count is the same', outcome(),
+    put(RULINGS, fixed_one + new_row)
+    cases.append(('a swap across keys (JDG-1 fixed, JDG-34 new) reds although the count is the same', outcome(),
                   ([('landed-cr', 'JDG-34')], [('landed-cr', 'JDG-1')])))
+    before = read(os.path.join(root, BASELINE))
+    findings, _, _ = run(root, today)
+    ok, _ = lower_baseline(root, findings)
+    cases.append(('--lower refuses while a key is new, and writes nothing', (ok, read(os.path.join(root, BASELINE)) == before),
+                  (False, True)))
     put(RULINGS, base_rulings)
     put('src/a.ts', base_source + 'const again = oldName\n')
     cases.append(('one more line of an old name in the same file reds', outcome(), ([('old-name', 'oldName')], [])))
     put('src/a.ts', base_source)
-    put(RULINGS, base_rulings.replace('| JDG-1 | a | b | c | 指示 —— `CR-10` が当てる |',
-                                      '| JDG-1 | a | b | c | 適用済 —— 0eeb4031c |'))
+    put(BASELINE, before.replace('landed-cr\tJDG-20\t%s\t1\tunseen\t' % RULINGS,
+                                 'landed-cr\tJDG-20\t%s\t1\tstale\tread by hand' % RULINGS))
+    put(RULINGS, fixed_one)
     cases.append(('a fix alone is green and asks to lower the baseline', outcome(), ([], [('landed-cr', 'JDG-1')])))
-    # The class a person wrote survives a rewrite; a key nobody has read is unseen.
-    text = read(os.path.join(root, BASELINE)).replace('landed-cr\tJDG-20\t%s\t1\tunseen' % RULINGS,
-                                                      'landed-cr\tJDG-20\t%s\t1\tstale' % RULINGS)
-    put(BASELINE, text)
-    put(RULINGS, base_rulings + '| JDG-34 | a | b | c | 指示 —— `CR-10` が当てる |\n')
     findings, _, _ = run(root, today)
-    write_baseline(root, findings)
+    ok, _ = lower_baseline(root, findings)
     held, _ = read_baseline(root)
-    classes = (held.get(('landed-cr', 'JDG-20', RULINGS), (0, '', ''))[1],
-               held.get(('landed-cr', 'JDG-34', RULINGS), (0, '', ''))[1])
-    cases.append(('a rewrite keeps the class a person wrote and marks a new key unseen', classes, ('stale', 'unseen')))
+    cases.append(('--lower drops the fixed key and keeps the class a person wrote',
+                  (ok, ('landed-cr', 'JDG-1', RULINGS) in held, held.get(('landed-cr', 'JDG-20', RULINGS), (0, ''))[1]),
+                  (True, False, 'stale')))
+    put(RULINGS, fixed_one + new_row)
+    findings, _, _ = run(root, today)
+    put('reasons.tsv', 'kind\tsubject\tpath\tclass\treason\nlanded-cr\tJDG-34\t%s\tmissed-internal\t\n' % RULINGS)
+    ok, _ = accept_new(root, findings, reasons)
+    cases.append(('--accept-new refuses a key without a reason', (ok, outcome()[0]), (False, [('landed-cr', 'JDG-34')])))
+    put('reasons.tsv', 'kind\tsubject\tpath\tclass\treason\nlanded-cr\tJDG-34\t%s\tmissed-internal\tthe CR is being reopened\n' % RULINGS)
+    ok, _ = accept_new(root, findings, reasons)
+    held, _ = read_baseline(root)
+    cases.append(('--accept-new holds the key with the class and reason written for it',
+                  (ok, outcome()[0], held.get(('landed-cr', 'JDG-34', RULINGS), (0, '', ''))[1:]),
+                  (True, [], ('missed-internal', 'the CR is being reopened'))))
+    # RVF-1 in the scratch tree is past its date: it warns and is neither new nor held.
+    findings, _, _ = run(root, today)
+    new, _, kept = against_baseline(findings, held)
+    cases.append(('a 据置き review finding past its date warns and does not red',
+                  ([one['subject'] for one in findings if one['kind'] == 'deferral-expired'],
+                   [one for one in new + kept if one['kind'] == 'deferral-expired']), (['RVF-1'], [])))
     put(RULINGS, base_rulings)
     good = True
     for label, got, want in cases:
@@ -814,8 +936,8 @@ def main(argv):
         if one == '--today':
             today = date_of(argv[index + 1]) or today
             index += 1
-        elif one == '--tsv':
-            tsv_out = argv[index + 1]
+        elif one in ('--tsv', '--accept-new'):
+            tsv_out = argv[index + 1] if one == '--tsv' else tsv_out
             index += 1
         elif not one.startswith('--'):
             positional.append(one)
@@ -823,9 +945,19 @@ def main(argv):
     root = positional[0] if positional else os.getcwd()
     findings, open_count, waiver_count = run(root, today)
     if '--write-baseline' in argv:
-        rows = write_baseline(root, findings)
-        say('WROTE %s: %d key(s) holding %d finding(s); roster findings are never held'
-            % (BASELINE, rows, len([1 for one in findings if one['kind'] != 'roster'])))
+        say('REFUSE --write-baseline is gone: use --lower after a fix (it refuses while any key is new or '
+            'grown), or --accept-new <reasons.tsv> to hold a new finding with a reason')
+        return 2
+    if '--lower' in argv or '--accept-new' in argv:
+        if '--lower' in argv:
+            ok, lines = lower_baseline(root, findings)
+        else:
+            at = argv.index('--accept-new')
+            ok, lines = accept_new(root, findings, argv[at + 1] if at + 1 < len(argv) else '')
+        for line in lines:
+            say(line)
+        if not ok:
+            return 1
     held, problems = read_baseline(root)
     findings += problems
     new = report(findings, open_count, waiver_count, '--list' in argv, held)
@@ -834,8 +966,9 @@ def main(argv):
             handle.write('kind\tsubject\twhere\tdetail\theld\n')
             news = set(id(one) for one in new)
             for one in findings:
+                state = 'warn' if one['kind'] in WARNED else 'new' if id(one) in news else 'held'
                 handle.write('\t'.join(one[key].replace('\t', ' ') for key in ('kind', 'subject', 'where', 'detail'))
-                             + '\t' + ('new' if id(one) in news else 'held') + '\n')
+                             + '\t' + state + '\n')
     return 0 if not new else 1
 
 

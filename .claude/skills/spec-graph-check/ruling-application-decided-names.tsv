@@ -1,5 +1,5 @@
 # Check 107 reads this file. One row per name a ruling replaced. Columns: the old name, the decided name, the JDG that decided it,
-# where to look (comma-separated globs; empty = src/**/*.ts, src/**/*.json, docs/spec/**/*.md, docs/spec/**/*.json),
+# where to look (comma-separated globs; empty = src/**/*.ts, src/**/*.json, docs/spec/**/*.md, docs/spec/**/*.json, tests/**/*.ts),
 # and a regex that replaces the whole-word match of the old name (empty = whole word). Lines holding "alphaName" are skipped:
 # those are the xProvisional notes, which the provisional kind reports. The Agent API names thread adds its own rows here.
 # Seeded 2026-12-26: rows 1-10 from the BGQA87 question 1 table; rows 11-28 from the Agent API names thread (decided-names-for-check-106.tsv, owner-ruled names only); the last 6 rows are the owner's answers in BGQA88 (questions 6 and 8) and BGQA91 (questions 1 and 2), cited with JDG-4475 until the Integrator numbers them. BGQA88 question 9 (the fix proposal key built from names) changes a value, not a name, and has no row.
