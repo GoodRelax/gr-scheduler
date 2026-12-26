@@ -10,9 +10,14 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
+  calendarDayTextOf,
+  convertedDateTimeOf,
   dayOf,
   instantOf,
+  scheduleDataZoneKeyOf,
   scheduleViolations,
+  zoneClockOf,
+  type ConvertedDateTime,
   type Assignment,
   type BaselineTask,
   type Calendar,
@@ -670,6 +675,52 @@ const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
 
 const ROUTES: ReadonlyMap<string, AggregateEdit> = new Map(Object.entries(ROUTE_TABLE))
 
+// Spec: IMPS-764, T-108
+// Why: the fields grs-commands.schema.json gives a date-time; '*' is each item of a list.
+const COMMAND_DATE_TIMES: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  editProject: [['set', 'startDate'], ['set', 'statusDate']],
+  createTask: [['start'], ['finish']],
+  editTask: [['set', 'start'], ['set', 'finish'], ['set', 'deadline']],
+  setTaskProgressStatus: [['actualStart'], ['stop'], ['resume'], ['actualFinish']],
+  cycleTaskProgressStatus: [['removedActual', 'actualStart'], ['removedActual', 'actualFinish'], ['removedActual', 'stop']],
+  createCommentBox: [['leaderTarget', 'dateTime']],
+  editCommentBox: [['set', 'leaderTarget', 'dateTime']],
+}
+
+// Why: an exception day is a day of the calendar (IMPS-764); a command's day argument takes the day form alone.
+const COMMAND_CALENDAR_DAYS: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  replaceCalendarRules: [['exceptions', '*', 'fromDate'], ['exceptions', '*', 'toDate']],
+}
+
+/** @purity pure */
+function withCellConverted(value: unknown, path: readonly string[], convert: (text: string) => ConvertedDateTime | null): unknown {
+  const [key, ...rest] = path
+  if (key === undefined) return typeof value === 'string' ? (convert(value)?.value ?? value) : value
+  if (key === '*') return Array.isArray(value) ? value.map((one: unknown) => withCellConverted(one, rest, convert)) : value
+  if (value === null || typeof value !== 'object' || !Object.hasOwn(value, key)) return value
+  const cells: Readonly<Record<string, unknown>> = { ...value }
+  return { ...cells, [key]: withCellConverted(cells[key], rest, convert) }
+}
+
+// Spec: IMPS-764, IV-14
+// Why: a command's offset or fraction is converted to the time zone of the document it lands in before the form check, so
+// the form check refuses only a text no conversion reads.
+/** @purity pure */
+function commandInDocumentTimeZone(document: Document, command: DocumentCommand): DocumentCommand {
+  const dateTimes = COMMAND_DATE_TIMES[command.type] ?? []
+  const days = COMMAND_CALENDAR_DAYS[command.type] ?? []
+  if (dateTimes.length === 0 && days.length === 0) return command
+  // Why: only an offset needs the time zone; without one the conversion is the calendar day's, whatever the zone.
+  const toZone = (text: string): ConvertedDateTime | null => {
+    const day = calendarDayTextOf(text)
+    if (day === null || !day.changes.includes('offset')) return day
+    const zoneMinutes = zoneClockOf(scheduleDataZoneKeyOf(document.scheduleData)).offsetMinutes
+    return convertedDateTimeOf(text, zoneMinutes, zoneMinutes)
+  }
+  const converted = dateTimes.reduce<unknown>((one, path) => withCellConverted(one, path, toZone), command)
+  return days.reduce<unknown>((one, path) => withCellConverted(one, path, calendarDayTextOf), converted) as DocumentCommand
+}
+
 // Spec: CP-9, T-108
 /** @purity pure */
 export function editDocument(
@@ -690,8 +741,9 @@ export function editDocument(
       },
     ])
   }
-  const result = run(document, command, limits, defaultTaskGroupName, drawnTips)
-  return withinUidCeiling(command, withinActualOrder(document, command, result))
+  const landed = commandInDocumentTimeZone(document, command)
+  const result = run(document, landed, limits, defaultTaskGroupName, drawnTips)
+  return withinUidCeiling(landed, withinActualOrder(document, landed, result))
 }
 
 // Spec: IMPS-403

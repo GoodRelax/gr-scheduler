@@ -1,4 +1,4 @@
-// JDG-3261 with IV-14: a command date takes the GRS JSON form only, and an accepted write saves a file that opens again.
+// JDG-3261, IV-14, IMPS-764: a converted command date takes the GRS JSON form, and the saved file opens again.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -84,9 +84,9 @@ const DAY = '2026-12-09'
 const REFUSED_DATE_TIMES = [
   '2026-12-09T8:00:00',
   '2026-12-09Tgarbage',
-  '2026-12-09T08:00:00+09:00',
-  '2026-12-09T08:00:00Z',
-  '2026-12-09T08:00:00.000',
+  '2026-12-09T08:00:00+25:00',
+  '2026-12-09T08:00:00z',
+  '2026-12-09T08:00+09:00',
   '2026-12-09T08:00',
   '2026-12-09 08:00:00',
   '2026-12-09',
@@ -200,12 +200,20 @@ const ARGUMENTS: readonly Argument[] = [
   { name: 'shiftScheduleToStartDay newStartDay', accepted: [DAY], refused: REFUSED_DAYS, commands: (v) => [{ type: 'shiftScheduleToStartDay', newStartDay: v }] },
 ]
 
+// Spec: IMPS-764
+// Why: an offset or a fraction on a date-time argument is converted to the time zone of the document (UTC+09:00 here).
+/** @purity pure */
+function convertedForms(accepted: string): readonly string[] {
+  return /T\d{2}:\d{2}:\d{2}$/.test(accepted) ? [`${accepted}+09:00`, `${accepted}.000`, `${accepted}.250+09:00`] : []
+}
+
 // Why: a scroll position out of shape is refused whole by its own row (CM-111), before any of its days is read.
 const REASON_OF: Readonly<Record<string, string>> = { 'editDocumentSettings set.scrollPosition.leftEdgeDay': 'commandRefused' }
 
 describe('JDG-3261: the command date forms', () => {
   it('a date-time is the GRS JSON form with seconds and no zone, naming an instant', () => {
     expect(isCommandDateTime('2026-12-09T08:00:00')).toBe(true)
+    for (const one of ['2026-12-09T08:00:00+09:00', '2026-12-09T08:00:00Z', '2026-12-09T08:00:00.000']) expect(isCommandDateTime(one), one).toBe(false)
     // Why: the form names an instant; the accepted days (importMinDate) are judged by the rule that reads it.
     for (const one of REFUSED_DATE_TIMES.filter((v) => !v.startsWith('1800'))) expect(isCommandDateTime(one), one).toBe(false)
     expect(isCommandDateTime('1800-12-09T08:00:00')).toBe(true)
@@ -232,7 +240,7 @@ describe('each date argument refuses a value the file could not hold, and the sa
       expect(outcome.reasons).toContain(REASON_OF[one.name] ?? 'unusableDate')
     })
 
-    it.each(one.accepted)(`${one.name} accepts %s, and the saved file opens again with every task`, (value) => {
+    it.each([...one.accepted, ...one.accepted.flatMap(convertedForms)])(`${one.name} accepts %s, and the saved file opens again with every task`, (value) => {
       const outcome = written(one.commands(value))
       expect(outcome.isAccepted, outcome.reasons.join(', ')).toBe(true)
       const back = reopened(outcome.document!)
